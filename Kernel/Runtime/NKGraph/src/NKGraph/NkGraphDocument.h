@@ -40,6 +40,7 @@ namespace nkentseu {
 		static const uint32 NK_EVAL_NO_SOURCE = 0xFFFFFFFFu;
 
 		/**
+		 * @struct NkEvalInput
 		 * @brief Une entree d'une etape du plan : d'ou vient sa valeur.
 		 * @note `srcStep` vaut NK_EVAL_NO_SOURCE pour une entree libre.
 		 * @ingroup NKGraph
@@ -51,6 +52,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkEvalStep
 		 * @brief Une etape du plan aplati : un noeud d'un graphe du document, et ses entrees resolues.
 		 * @ingroup NKGraph
 		 */
@@ -63,6 +65,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkEvalPlan
 		 * @brief Le plan aplati : la liste lineaire des etapes, dans l'ordre d'evaluation.
 		 * @note Exemple compilé : Docs/exemples/Runtime/NKGraph/document_et_plan.cpp
 		 * @ingroup NKGraph
@@ -72,6 +75,7 @@ namespace nkentseu {
 				/** @brief Rempli en cas d'echec : QUEL socket, DANS QUEL groupe. */
 				NkString errorDetail;
 				/**
+				 * @fn Clear
 				 * @brief Vide les etapes et le message d'erreur.
 				 */
 				void Clear() {
@@ -79,6 +83,7 @@ namespace nkentseu {
 					errorDetail = NkString("");
 				}
 				/**
+				 * @fn Size
 				 * @brief Le nombre d'etapes du plan.
 				 * @return La taille de `steps`.
 				 */
@@ -88,6 +93,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @enum NkPlanError
 		 * @brief Le resultat de NkGraphDocument::BuildPlan.
 		 * @ingroup NKGraph
 		 */
@@ -104,6 +110,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkPlanErrorName
 		 * @brief Le nom court d'une erreur de plan, pour les messages.
 		 * @param e L'erreur a nommer.
 		 * @return Une chaine constante (« ok », « cycle », « interface-incompatible »...), « ? » si inconnue.
@@ -112,6 +119,7 @@ namespace nkentseu {
 		const char *NkPlanErrorName(NkPlanError e);
 
 		/**
+		 * @class NkGraphDocument
 		 * @brief Un document de plusieurs graphes nommes : des sous-graphes reutilisables et instancies.
 		 * @note Le detail (frontieres, plan aplati, format) : Docs/reference/fr/NKGraph/NkGraphDocument.md.
 		 * @note Exemple compilé : Docs/exemples/Runtime/NKGraph/document_et_plan.cpp
@@ -120,18 +128,21 @@ namespace nkentseu {
 		class NkGraphDocument {
 			public:
 				/**
+				 * @fn AddGraph
 				 * @brief Ajoute un graphe vide sous ce nom, ou rend celui qui le porte deja.
 				 * @param name Le nom du graphe (nul est lu comme vide).
 				 * @return L'index du graphe dans le document.
 				 */
 				uint32 AddGraph(const char *name);
 				/**
+				 * @fn FindGraph
 				 * @brief Cherche un graphe par son nom.
 				 * @param name Le nom cherche.
 				 * @return Son index, ou -1 s'il n'existe pas.
 				 */
 				int32 FindGraph(const char *name) const;
 				/**
+				 * @fn GraphCount
 				 * @brief Le nombre de graphes du document.
 				 * @return Le nombre de graphes.
 				 */
@@ -139,6 +150,7 @@ namespace nkentseu {
 					return (uint32)mGraphs.Size();
 				}
 				/**
+				 * @fn GraphAt
 				 * @brief Le graphe a cet index, modifiable.
 				 * @param i Index du graphe, inferieur a GraphCount() (non verifie).
 				 * @return Une reference sur le graphe.
@@ -147,6 +159,7 @@ namespace nkentseu {
 					return mGraphs[i];
 				}
 				/**
+				 * @fn GraphAt
 				 * @brief Le graphe a cet index, en lecture.
 				 * @param i Index du graphe, inferieur a GraphCount() (non verifie).
 				 * @return Une reference constante sur le graphe.
@@ -155,6 +168,7 @@ namespace nkentseu {
 					return mGraphs[i];
 				}
 				/**
+				 * @fn GraphName
 				 * @brief Le nom du graphe a cet index.
 				 * @param i Index du graphe, inferieur a GraphCount() (non verifie).
 				 * @return Son nom.
@@ -163,6 +177,7 @@ namespace nkentseu {
 					return mNames[i];
 				}
 				/**
+				 * @fn SetRoot
 				 * @brief Choisit le graphe racine, celui que BuildPlan aplatit.
 				 * @param i Index du graphe racine.
 				 */
@@ -170,6 +185,7 @@ namespace nkentseu {
 					mRoot = i;
 				}
 				/**
+				 * @fn Root
 				 * @brief L'index du graphe racine.
 				 * @return L'index choisi par SetRoot (0 par defaut).
 				 */
@@ -178,6 +194,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn BuildPlan
 				 * @brief Aplatit le document depuis la racine : instances et frontieres disparaissent.
 				 * @param out Le plan rendu ; vide en cas d'echec, avec `errorDetail` rempli.
 				 * @return NkPlanError::NK_PlanError_OK, ou la raison de l'echec.
@@ -186,11 +203,13 @@ namespace nkentseu {
 				NkPlanError BuildPlan(NkEvalPlan &out) const;
 
 				/**
+				 * @fn Serialize
 				 * @brief Ecrit le document en texte : `nkgraphdoc 1`, la racine, puis chaque graphe au format `.nkgraph`.
 				 * @param out Le texte rendu (remplace).
 				 */
 				void Serialize(NkString &out) const;
 				/**
+				 * @fn Deserialize
 				 * @brief Vide le document, puis relit un texte ecrit par Serialize.
 				 * @param text Le texte a lire.
 				 * @return Faux seulement si `text` est nul ou ne commence pas par `nkgraphdoc`.
@@ -198,6 +217,7 @@ namespace nkentseu {
 				 */
 				bool Deserialize(const char *text);
 				/**
+				 * @fn Clear
 				 * @brief Retire tous les graphes et remet la racine a 0.
 				 */
 				void Clear();

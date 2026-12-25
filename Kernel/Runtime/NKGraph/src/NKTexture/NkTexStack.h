@@ -35,6 +35,7 @@ namespace nkentseu {
 		/** @brief Le nombre de canaux d'une matiere : couleur, rugosite, metal, hauteur, occlusion (les entrees de la sortie). */
 		static constexpr uint32 NK_TEX_CHANNELS = 5;
 		/**
+		 * @fn NkTexChannel
 		 * @brief Le nom d'un canal : « couleur », « rugosite », « metal », « hauteur », « occlusion ».
 		 * @param q Le rang du canal ; hors des bornes, celui de la couleur.
 		 * @return Une chaine constante.
@@ -42,6 +43,7 @@ namespace nkentseu {
 		 */
 		const char *NkTexChannel(uint32 q);
 		/**
+		 * @fn NkTexChannelOf
 		 * @brief Le canal que ce mot designe (« relief » vaut « hauteur »).
 		 * @param word Le mot, accents et majuscules ignores.
 		 * @return Le rang du canal, ou -1 si le mot n'en designe aucun.
@@ -50,11 +52,13 @@ namespace nkentseu {
 		int32 NkTexChannelOf(const char *word);
 
 		/**
+		 * @enum NkTexLayerCategory
 		 * @brief Le genre d'un calque : ce qu'il pose sur la matiere de dessous.
 		 * @ingroup NKTexture
 		 */
 		enum class NkTexLayerCategory : uint8 { NK_TexLayerCategory_Color = 0, NK_TexLayerCategory_Material, NK_TexLayerCategory_Image, NK_TexLayerCategory_Pattern, NK_TexLayerCategory_Setting, NK_TexLayerCategory_Paint };
 		/**
+		 * @fn NkTexLayerCategoryName
 		 * @brief Le nom d'un genre de calque, tel que le verbe « pile ajouter » le prend.
 		 * @param g Le genre.
 		 * @return Une chaine constante.
@@ -63,6 +67,7 @@ namespace nkentseu {
 		const char *NkTexLayerCategoryName(NkTexLayerCategory g);
 
 		/**
+		 * @struct NkTexLayerChannel
 		 * @brief Ce qu'un calque fait sur UNE carte de la sortie.
 		 * @ingroup NKTexture
 		 */
@@ -73,6 +78,7 @@ namespace nkentseu {
 				float32 opacity = 1.f; ///< l'opacite propre a cette carte
 		};
 		/**
+		 * @struct NkTexLayer
 		 * @brief Un calque, tel qu'on le LIT dans le graphe : un groupe de noeuds « melange » enfiles devant la sortie.
 		 * @note La pile n'est rangee nulle part : elle se lit dans le graphe (NkTexReadStack), et le verbe « pile » y ecrit.
 		 * @ingroup NKTexture
@@ -96,6 +102,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkTexReadStack
 		 * @brief Lit les calques dans le graphe du document, du BAS vers le HAUT.
 		 * @param d Le document.
 		 * @param out Recoit les calques ; la matiere de base n'en est pas un.
@@ -103,6 +110,7 @@ namespace nkentseu {
 		 */
 		void NkTexReadStack(const NkTexDocument &d, NkVector<NkTexLayer> &out);
 		/**
+		 * @fn NkTexFindLayer
 		 * @brief Cherche un calque par son nom (accents et majuscules ignores).
 		 * @param stack Les calques lus par NkTexReadStack.
 		 * @param name Le nom cherche.
@@ -111,6 +119,7 @@ namespace nkentseu {
 		 */
 		int32 NkTexFindLayer(const NkVector<NkTexLayer> &stack, const char *name);
 		/**
+		 * @fn NkTexStackText
 		 * @brief La pile en mots, du haut vers le bas : ce que « pile » repond, a une personne comme a un modele.
 		 * @param d Le document.
 		 * @param out Recoit le texte.
@@ -118,6 +127,7 @@ namespace nkentseu {
 		 */
 		void NkTexStackText(const NkTexDocument &d, NkString &out);
 		/**
+		 * @fn NkTexStackFilters
 		 * @brief Les reglages qu'un calque peut poser sur ce qu'il y a dessous.
 		 * @return Une chaine constante « teinte|niveaux|... ».
 		 * @ingroup NKTexture
@@ -125,6 +135,7 @@ namespace nkentseu {
 		const char *NkTexStackFilters();
 
 		/**
+		 * @fn NkTexMutationStack
 		 * @brief CONTRE-EPREUVES des bancs.
 		 * @param what 0 : normal ; 1 : ranger un calque oublie de refaire les fils ; 2 : un masque ne suit plus ce qu'il y a dessous.
 		 * @ingroup NKTexture

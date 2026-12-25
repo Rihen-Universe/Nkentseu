@@ -19,6 +19,7 @@ namespace nkentseu {
 	namespace graph {
 
 		/**
+		 * @enum NkGroupError
 		 * @brief La raison d'un refus de NkGroup, NkUngroup ou NkPlaceInstance.
 		 * @note Une raison plutot qu'un booleen, meme regle que NkLinkError : l'interface doit pouvoir DIRE
 		 *       pourquoi elle refuse.
@@ -39,6 +40,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkGroupErrorName
 		 * @brief Le nom court d'une raison de refus, pour les messages.
 		 * @param e La raison a nommer.
 		 * @return Une chaine constante (« ok », « selection-vide », « nom-deja-pris »...).

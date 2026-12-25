@@ -19,6 +19,7 @@ namespace nkentseu {
 	namespace textures {
 
 		/**
+		 * @fn NkTexSmallModel
 		 * @brief Dit si un modele est petit (moins de 5 milliards de parametres) : il se perd dans vingt outils, on lui en donne moins.
 		 * @param parameters La taille annoncee par le service, par exemple « 3.8B » ou « 500M ».
 		 * @return Vrai pour moins de 5 B, ou une taille en M ; faux si le service ne dit pas sa taille.
@@ -34,6 +35,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @class NkTexAgentThread
 		 * @brief L'assistant des textures branche sur un modele de NKConverse, sans jamais bloquer l'image.
 		 * @note L'envoi est hors du fil (NkEnvoiChatIA) : appelle Advance a chaque image. Les outils partent en natif
 		 *       quand le modele sait, sinon decrits dans la consigne ; un refus des outils natifs repasse en texte.
@@ -54,6 +56,7 @@ namespace nkentseu {
 				explicit NkTexAgentThread(NkTexWorkshop &a) : agent(a) {
 				}
 				/**
+				 * @fn Busy
 				 * @brief Dit si une demande est en cours.
 				 * @return Vrai tant que l'assistant n'est pas au repos.
 				 */
@@ -61,6 +64,7 @@ namespace nkentseu {
 					return agent.State() != NkTexAgentState::NK_TexAgentState_Rest;
 				}
 				/**
+				 * @fn Ask
 				 * @brief Lance une demande ; une requete en cours est annulee.
 				 * @param sentence La demande, en langue naturelle.
 				 * @note Un autre modele que celui qui a refuse les outils natifs retente le natif.
@@ -72,6 +76,7 @@ namespace nkentseu {
 					agent.Ask(sentence);
 				}
 				/**
+				 * @fn Stop
 				 * @brief Arrete la demande en cours : la requete est coupee au paquet suivant, sans attendre.
 				 */
 				void Stop() {
@@ -79,6 +84,7 @@ namespace nkentseu {
 					agent.Stop();
 				}
 				/**
+				 * @fn Advance
 				 * @brief Fait avancer la demande ; a appeler a chaque image, ne bloque jamais.
 				 * @return Vrai si quelque chose s'est passe (une reponse, une etape, la fin).
 				 */
@@ -119,6 +125,7 @@ namespace nkentseu {
 					return true;
 				}
 				/**
+				 * @fn TextInProgress
 				 * @brief Ce que le modele est en train d'ecrire, sans ses blocs d'outils.
 				 * @return Le texte recu jusqu'ici ; vide si rien n'est en cours.
 				 */
@@ -126,6 +133,7 @@ namespace nkentseu {
 					return mSend.InProgress() ? converse::NkAITextWithoutTools(mSend.TextInProgress()) : NkString();
 				}
 				/**
+				 * @fn Native
 				 * @brief Dit comment partent les outils.
 				 * @return Vrai : par l'interface du service ; faux : decrits dans la consigne.
 				 */
@@ -138,6 +146,7 @@ namespace nkentseu {
 				float64 seconds = 0.0; ///< passees a attendre le modele
 
 				/**
+				 * @fn Query
 				 * @brief Construit la requete telle qu'elle partira (le banc la lit).
 				 * @param q Recoit la requete : outils (reduits pour un petit modele), messages, images.
 				 */

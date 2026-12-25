@@ -16,6 +16,7 @@ namespace nkentseu {
 	namespace textures {
 
 		/**
+		 * @struct NkTexDominant
 		 * @brief Une couleur dominante d'une matiere, et la part de la tuile qu'elle couvre.
 		 * @ingroup NKTexture
 		 */
@@ -25,6 +26,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkTexMeasures
 		 * @brief Ce qu'on voit d'une matiere, en nombres : couleurs, clarte, surface, relief, motif, couture.
 		 * @ingroup NKTexture
 		 */
@@ -41,6 +43,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkTexColorName
 		 * @brief Le nom francais de la couleur la plus proche : « brun clair », « bleu nuit ».
 		 * @param lin La couleur, lineaire.
 		 * @return Son nom.
@@ -49,6 +52,7 @@ namespace nkentseu {
 		NkString NkTexColorName(const float32 lin[3]);
 
 		/**
+		 * @fn NkTexMeasure
 		 * @brief Mesure les quatre cartes d'une matiere, au processeur.
 		 * @param c Les cartes calculees.
 		 * @param out Recoit les mesures.
@@ -56,6 +60,7 @@ namespace nkentseu {
 		 */
 		void NkTexMeasure(const NkTexMaps &c, NkTexMeasures &out);
 		/**
+		 * @fn NkTexTellMeasures
 		 * @brief Les mesures en phrases courtes. Les nombres sont ceux que les commandes prennent.
 		 * @param m Les mesures.
 		 * @param out Recoit le texte.
@@ -63,6 +68,7 @@ namespace nkentseu {
 		 */
 		void NkTexTellMeasures(const NkTexMeasures &m, NkString &out);
 		/**
+		 * @fn NkTexTellChange
 		 * @brief Ce qui separe deux etats d'une matiere, en phrases courtes.
 		 * @param before Les cartes d'avant.
 		 * @param ma Leurs mesures.
@@ -75,6 +81,7 @@ namespace nkentseu {
 		float32 NkTexTellChange(const NkTexMaps &before, const NkTexMeasures &ma, const NkTexMaps &after, const NkTexMeasures &mp, NkString &out);
 
 		/**
+		 * @fn NkTexSheet
 		 * @brief L'image qu'on montre a un modele : la tuile a plat, puis la matiere sur une boule.
 		 * @param c Les cartes de maintenant.
 		 * @param before Les cartes d'avant, ou nul ; avec elles, deux rangees : avant en haut, maintenant en bas.
@@ -85,6 +92,7 @@ namespace nkentseu {
 		 */
 		bool NkTexSheet(const NkTexMaps &c, const NkTexMaps *before, int32 side, NkTexImage &out);
 		/**
+		 * @fn NkTexPngBase64
 		 * @brief Une image (valeurs deja en sRGB) en PNG, ecrite en base64 : ce que les services prennent.
 		 * @param im L'image.
 		 * @param out Recoit le texte base64 (vide en cas d'echec).

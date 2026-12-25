@@ -22,11 +22,13 @@ namespace nkentseu {
 		static const char *const NK_TP_EXPOSED = "exposes";
 
 		/**
+		 * @enum NkTexFamily
 		 * @brief Le groupe d'un reglage dans le panneau : forme, hasard, couleur, nombre.
 		 * @ingroup NKTexture
 		 */
 		enum class NkTexFamily : uint8 { NK_TexFamily_Shape = 0, NK_TexFamily_Random, NK_TexFamily_Color, NK_TexFamily_Number };
 		/**
+		 * @fn NkTexFamilyOf
 		 * @brief Le groupe d'un reglage, tire de son genre et de son nom.
 		 * @param r Le reglage du catalogue.
 		 * @return NK_TexFamily_Color (couleur, rampe, saturation...), NK_TexFamily_Random (graine, desordre, usure, « _alea »...),
@@ -35,6 +37,7 @@ namespace nkentseu {
 		 */
 		NkTexFamily NkTexFamilyOf(const NkTexSetting &r);
 		/**
+		 * @fn NkTexFamilyName
 		 * @brief Le nom affiche d'un groupe de reglages.
 		 * @param f Le groupe.
 		 * @return Une chaine constante.
@@ -42,6 +45,7 @@ namespace nkentseu {
 		 */
 		const char *NkTexFamilyName(NkTexFamily f);
 		/**
+		 * @fn NkTexUnit
 		 * @brief L'unite d'un reglage : « ° », « mm », « tuile » (une fraction de la tuile), ou rien.
 		 * @param r Le reglage.
 		 * @return Une chaine constante, vide s'il n'a pas d'unite.
@@ -49,6 +53,7 @@ namespace nkentseu {
 		 */
 		const char *NkTexUnit(const NkTexSetting &r);
 		/**
+		 * @fn NkTexDisplay
 		 * @brief Une cle telle qu'on la LIT (« echelle_x » : « échelle x »), accents compris.
 		 * @param key La cle du reglage.
 		 * @return Le texte a afficher.
@@ -56,6 +61,7 @@ namespace nkentseu {
 		 */
 		NkString NkTexDisplay(const char *key);
 		/**
+		 * @fn NkTexIsNumber
 		 * @brief Dit si un reglage est un nombre, donc s'il peut recevoir une image.
 		 * @param r Le reglage.
 		 * @return Vrai pour un reel ou un entier qui n'appartient pas a un calque.
@@ -63,6 +69,7 @@ namespace nkentseu {
 		 */
 		bool NkTexIsNumber(const NkTexSetting &r);
 		/**
+		 * @fn NkTexMainOnes
 		 * @brief Les reglages qu'on montre SUR le noeud, au plus trois : les premiers du catalogue.
 		 * @param n La nature du noeud.
 		 * @param out Recoit les rangs de ces reglages dans `n.reglages`.
@@ -71,6 +78,7 @@ namespace nkentseu {
 		 */
 		uint32 NkTexMainOnes(const NkTexKind &n, uint32 out[3]);
 		/**
+		 * @fn NkTexSeenSettings
 		 * @brief Le nombre de reglages qu'une personne voit (ceux d'un calque appartiennent a la pile).
 		 * @param n La nature du noeud.
 		 * @return Le nombre de reglages hors calque.
@@ -79,6 +87,7 @@ namespace nkentseu {
 		uint32 NkTexSeenSettings(const NkTexKind &n);
 
 		/**
+		 * @fn NkTexStepSize
 		 * @brief Le pas d'un nombre : ce qu'un cran du curseur change, et l'arrondi de ce qu'on tire.
 		 * @param r Le reglage.
 		 * @return Le pas.
@@ -86,6 +95,7 @@ namespace nkentseu {
 		 */
 		float32 NkTexStepSize(const NkTexSetting &r);
 		/**
+		 * @fn NkTexClamp
 		 * @brief Tient une valeur dans les bornes du reglage, et l'arrondit.
 		 * @param r Le reglage.
 		 * @param v La valeur.
@@ -105,12 +115,14 @@ namespace nkentseu {
 		 */
 		constexpr float32 NK_TEX_NODE_IMAGES[3] = {148.f, 104.f, NK_TEX_NODE_LARGE};
 		/**
+		 * @fn NkTexImageNode
 		 * @brief Le cote de la vignette des noeuds, choisi pour tout le programme.
 		 * @return Le cote, en unites du graphe.
 		 * @ingroup NKTexture
 		 */
 		float32 NkTexImageNode();
 		/**
+		 * @fn NkTexPlaceImageNode
 		 * @brief Choisit le cote de la vignette des noeuds, pour tout le programme.
 		 * @param side Le cote, en unites du graphe (une des valeurs de NK_TEX_NODE_IMAGES).
 		 * @ingroup NKTexture
@@ -119,6 +131,7 @@ namespace nkentseu {
 		constexpr float32 NK_TEX_NODE_SETTING = 25.f;	///< un reglage sur le noeud
 		constexpr float32 NK_TEX_NODE_REST = 19.f;	///< « plus de reglages »
 		/**
+		 * @fn NkTexBlockHeight
 		 * @brief La hauteur du bloc d'un noeud : sa vignette, et ses reglages.
 		 * @param n La nature du noeud.
 		 * @param shown Faux : la vignette seule.
@@ -128,6 +141,7 @@ namespace nkentseu {
 		 */
 		float32 NkTexBlockHeight(const NkTexKind &n, bool shown, bool all);
 		/**
+		 * @fn NkTexNodeHeight
 		 * @brief La hauteur de tout le noeud, ses reglages principaux montres.
 		 * @param n La nature du noeud.
 		 * @return La hauteur, en unites du graphe.
@@ -136,6 +150,7 @@ namespace nkentseu {
 		float32 NkTexNodeHeight(const NkTexKind &n);
 
 		/**
+		 * @struct NkTexSocketImage
 		 * @brief Une prise d'image ouverte sur un reglage : le noir de l'image vaut `black`, son blanc vaut `white`.
 		 * @ingroup NKTexture
 		 */
@@ -144,6 +159,7 @@ namespace nkentseu {
 				float32 black = 0.f, white = 1.f; ///< les valeurs du noir et du blanc de l'image
 		};
 		/**
+		 * @fn NkTexReadSockets
 		 * @brief Lit les prises d'image ouvertes d'un noeud (sa propriete NK_TP_SOCKETS).
 		 * @param g Le graphe.
 		 * @param n Le noeud.
@@ -152,6 +168,7 @@ namespace nkentseu {
 		 */
 		void NkTexReadSockets(const graph::NkNodeGraph &g, graph::NkNodeId n, NkVector<NkTexSocketImage> &out);
 		/**
+		 * @fn NkTexWriteSockets
 		 * @brief Ecrit des prises d'image dans le texte de la propriete NK_TP_SOCKETS.
 		 * @param p Les prises.
 		 * @return Le texte, « joint 0 0.1; phase 0 1 ».
@@ -159,6 +176,7 @@ namespace nkentseu {
 		 */
 		NkString NkTexWriteSockets(const NkVector<NkTexSocketImage> &p);
 		/**
+		 * @fn NkTexImageRange
 		 * @brief La plage proposee a l'ouverture d'une prise : un gris moyen garde a peu pres la valeur d'avant.
 		 * @param r Le reglage.
 		 * @param value Sa valeur actuelle.
@@ -169,6 +187,7 @@ namespace nkentseu {
 		void NkTexImageRange(const NkTexSetting &r, float32 value, float32 &black, float32 &white);
 
 		/**
+		 * @struct NkTexExpose
 		 * @brief Un reglage de noeud montre dans ceux de la matiere, sous un nom choisi.
 		 * @ingroup NKTexture
 		 */
@@ -177,6 +196,7 @@ namespace nkentseu {
 				NkString setting, name; ///< la cle du reglage, et le nom montre
 		};
 		/**
+		 * @fn NkTexReadExposed
 		 * @brief Les reglages de la matiere, dans l'ordre des noeuds.
 		 * @param g Le graphe.
 		 * @param out Recoit les reglages exposes.
@@ -185,12 +205,14 @@ namespace nkentseu {
 		void NkTexReadExposed(const graph::NkNodeGraph &g, NkVector<NkTexExpose> &out);
 
 		/**
+		 * @fn NkTexMutationSockets
 		 * @brief CONTRE-EPREUVE des bancs : une image branchee sur un reglage n'est pas lue.
 		 * @param active Vrai pour casser volontairement, faux pour le comportement normal.
 		 * @ingroup NKTexture
 		 */
 		void NkTexMutationSockets(bool active);
 		/**
+		 * @fn NkTexDeafSockets
 		 * @brief Dit si la contre-epreuve NkTexMutationSockets est active.
 		 * @return Vrai si les prises d'image sont volontairement sourdes.
 		 * @ingroup NKTexture

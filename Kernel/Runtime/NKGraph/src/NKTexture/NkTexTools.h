@@ -34,6 +34,7 @@ namespace nkentseu {
 	namespace textures {
 
 		/**
+		 * @struct NkTexTool
 		 * @brief Un outil qu'un modele de langage peut appeler sur une matiere : nom, phrase, schema, exemple.
 		 * @note Chaque outil finit en COMMANDES sur le document de l'atelier : memes refus motives, meme annulation.
 		 * @ingroup NKTexture
@@ -47,12 +48,14 @@ namespace nkentseu {
 				bool essential;			 ///< garde dans le jeu reduit (petits modeles)
 		};
 		/**
+		 * @fn NkTexToolCount
 		 * @brief Le nombre d'outils de la table.
 		 * @return Le nombre d'outils.
 		 * @ingroup NKTexture
 		 */
 		uint32 NkTexToolCount();
 		/**
+		 * @fn NkTexToolAt
 		 * @brief Un outil de la table.
 		 * @param i Son rang ; hors des bornes, le premier outil.
 		 * @return L'outil.
@@ -60,6 +63,7 @@ namespace nkentseu {
 		 */
 		const NkTexTool &NkTexToolAt(uint32 i);
 		/**
+		 * @fn NkTexFindTool
 		 * @brief Cherche un outil par son nom, puis par ses alias.
 		 * @param name Le nom ecrit par le modele.
 		 * @return L'outil, ou nullptr.
@@ -68,6 +72,7 @@ namespace nkentseu {
 		const NkTexTool *NkTexFindTool(const char *name);
 
 		/**
+		 * @struct NkTexEffect
 		 * @brief Ce qu'un appel d'outil a donne.
 		 * @ingroup NKTexture
 		 */
@@ -81,6 +86,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkTexToolsHost
 		 * @brief Ce que l'application permet d'ecrire sur le disque. Un modele ne choisit JAMAIS un chemin : l'application range
 		 * la matiere la ou elle l'entend, ou refuse en disant quel bouton le fait.
 		 * @note Chaque rappel nul est un geste refuse.
@@ -106,6 +112,7 @@ namespace nkentseu {
 		struct NkTexArguments;
 
 		/**
+		 * @class NkTexTooling
 		 * @brief La table des outils appliquee a un atelier : ce qu'un modele appelle, fait comme la main le ferait.
 		 * @note Ni reseau, ni fenetre, ni modele. Un outil qui calcule (regarder, comparer, les variantes) se fait en
 		 *       trois temps pour qu'aucune fenetre ne gele : Call, Compute (n'importe quel fil), Conclude. All fait les trois.
@@ -126,11 +133,13 @@ namespace nkentseu {
 				explicit NkTexTooling(NkTexWorkshop &a) : mA(a) {
 				}
 				/**
+				 * @fn Begin
 				 * @brief Une demande commence : « avant » sera la matiere de maintenant.
 				 */
 				void Begin();
 
 				/**
+				 * @fn Call
 				 * @brief Premier temps d'un appel d'outil, sur le fil de l'application : prepare et copie.
 				 * @param name Le nom de l'outil (ou un alias).
 				 * @param arguments Ses arguments, en JSON (un JSON presque juste est repare).
@@ -139,15 +148,18 @@ namespace nkentseu {
 				 */
 				bool Call(const char *name, const char *arguments, NkTexEffect &e);
 				/**
+				 * @fn Compute
 				 * @brief Deuxieme temps : le calcul, sur n'importe quel fil ; ne touche pas a l'atelier.
 				 */
 				void Compute(); ///< sur n'importe quel fil ; ne touche pas a l'atelier
 				/**
+				 * @fn Conclude
 				 * @brief Troisieme temps, sur le fil de l'application : rend le resultat du calcul.
 				 * @param e Recoit l'effet complet.
 				 */
 				void Conclude(NkTexEffect &e);
 				/**
+				 * @fn All
 				 * @brief Les trois temps d'un trait : Call, puis au besoin Compute et Conclude.
 				 * @param name Le nom de l'outil.
 				 * @param arguments Ses arguments, en JSON.
@@ -214,6 +226,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkTexCall
 		 * @brief Ce qu'un modele a ECRIT au lieu d'appeler : blocs <outil nom="...">, <tool_call>, objets JSON nus ou dans un bloc
 		 * de code, « nom_outil({...}) », et des lignes de commande.
 		 * @ingroup NKTexture
@@ -222,6 +235,7 @@ namespace nkentseu {
 				NkString id, name, arguments; ///< l'identifiant de l'appel, le nom de l'outil, ses arguments JSON
 		};
 		/**
+		 * @fn NkTexCallsOfText
 		 * @brief Releve les appels d'outils qu'un modele a ECRITS dans son texte au lieu de les appeler.
 		 * @param text Le texte du modele.
 		 * @param out Recoit les appels trouves.
@@ -230,6 +244,7 @@ namespace nkentseu {
 		 */
 		void NkTexCallsOfText(const char *text, NkVector<NkTexCall> &out, NkString &prose);
 		/**
+		 * @fn NkTexRepairJson
 		 * @brief Un JSON presque juste, remis d'aplomb : virgule de trop, apostrophes pour guillemets, accolades oubliees.
 		 * @param text Le JSON ecrit par le modele.
 		 * @return Le JSON repare.
@@ -238,6 +253,7 @@ namespace nkentseu {
 		NkString NkTexRepairJson(const char *text);
 
 		/**
+		 * @fn NkTexMutationSwallowedRefusal
 		 * @brief CONTRE-EPREUVE des bancs : un refus se tait (le modele lit « fait »).
 		 * @param active Vrai pour casser volontairement, faux pour le comportement normal.
 		 * @ingroup NKTexture
