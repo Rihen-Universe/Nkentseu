@@ -54,6 +54,10 @@ namespace nkentseu {
 		//    part entiere ; la surface n'est jamais trouee. SOR (voisins, ecartsTypes,
 		//    passes) ne sert qu'aux NUAGES (sommets sans face). L'enveloppe d'edition choisit
 		//    selon la selection : au moins une face entierement choisie -> maillage.
+		/**
+		 * @brief Les réglages du retrait des points isolés : filtre statistique (SOR) sur un nuage, morceaux
+		 *        détachés sur un maillage.
+		 */
 		struct NkIsolesParams {
 				int32 voisins = 16;		 ///< k, borne a [1, 64]
 				float32 ecartsTypes = 3.f; ///< n ; plus petit = plus severe
@@ -69,6 +73,9 @@ namespace nkentseu {
 		// Wc = gaussienne de la distance des centres, Ws = gaussienne de l'ECART DES
 		// NORMALES : c'est Ws qui garde les aretes. `sigmaNormales <= 0` COUPE Ws
 		// (poids 1 partout) : les aretes s'arrondissent -- c'est la contre-epreuve.
+		/**
+		 * @brief Les réglages du lissage qui garde les arêtes (filtrage bilatéral des normales).
+		 */
 		struct NkLissageAretesParams {
 				float32 sigmaNormales = 0.35f; ///< ecart de normales (norme de n_i - n_j) ; <= 0 : coupe
 				float32 rayonSpatial = 1.f;	   ///< x la distance moyenne des centres de faces voisines
@@ -89,6 +96,9 @@ namespace nkentseu {
 		//    degrade au-dela de 6 x (biais de courbure : -0,20 l a 10 x sur la sphere).
 		//    Le prix : un rayon large ARRONDIT les aretes vives (MLS ne les garde pas ;
 		//    c'est le role de NkLisserAretes).
+		/**
+		 * @brief Les réglages de la projection sur une surface lisse par moindres carrés mobiles (MLS).
+		 */
 		struct NkProjectionMLSParams {
 				float32 rayonRelatif = 10.f; ///< h / espacement moyen
 				int32 ordre = 2;			///< 1 = plan, 2 = polynome de degre 2

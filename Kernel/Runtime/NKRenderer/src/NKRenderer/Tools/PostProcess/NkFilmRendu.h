@@ -30,6 +30,10 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief Les réglages et l'état du mode film : nombre de sous-images, lentille, flou de mouvement et
+		 *        gigue.
+		 */
 		struct NkFilmRendu {
 				bool actif = false;	  ///< le graphe porte FilmAccum / FilmStore
 				int32 n = 1;		  ///< sous-images par image de sortie
@@ -45,12 +49,22 @@ namespace nkentseu {
 				bool gigue = true;	  ///< faux : sans decalage sous-pixel (la contre-epreuve NK_FILM_SANS_GIGUE=1)
 		};
 
+		/**
+		 * @brief Le mode film unique du processus.
+		 * @return Une référence sur ses réglages, partagés par l'application et le rendu.
+		 */
 		inline NkFilmRendu &NkFilm() {
 			static NkFilmRendu s;
 			return s;
 		}
 
-		/// La gigue de la sous-image `k` en PIXELS, dans [-0,5, 0,5[ : la suite de Halton (bases 2 et 3) a partir de 1.
+		/**
+		 * @brief La gigue d'une sous-image en PIXELS, dans [-0,5, 0,5[ : la suite de Halton (bases 2 et 3) a
+		 *        partir de 1.
+		 * @param k La sous-image (une valeur négative compte comme 0).
+		 * @param gx Reçoit la gigue horizontale.
+		 * @param gy Reçoit la gigue verticale.
+		 */
 		inline void NkFilmGigue(int32 k, float32 &gx, float32 &gy) {
 			uint32 i = (uint32)(k < 0 ? 0 : k) + 1u;
 			float32 hx = 0.f, f = 0.5f;
