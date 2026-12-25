@@ -167,3 +167,128 @@ TEST_CASE(NKFileSystemCorrections, TypeDepuisLeNom) {
 	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("ReFS") == NkFileSystemType::NK_UNKNOW);
 	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName(nullptr) == NkFileSystemType::NK_UNKNOW);
 }
+
+// =============================================================================
+//  Suite du 25/12 (Linux, banc WSL) : les défauts qui attendaient un banc Linux.
+// =============================================================================
+namespace {
+	class NkTcRecorderL : public NkFileWatcherCallback {
+		public:
+			static const int kMax = 64;
+			NkFileChangeEvent events[kMax];
+			volatile int count = 0;
+			void OnFileChanged(const NkFileChangeEvent &event) override {
+				if (count < kMax) {
+					events[count] = event;
+					count = count + 1;
+				}
+			}
+			bool Has(const NkString &path) const {
+				for (int i = 0; i < count; ++i) {
+					if (events[i].Path == path) return true;
+				}
+				return false;
+			}
+	};
+} // namespace
+
+// 6. Partout : renommer un fichier surveillé donne, sur le NOUVEAU nom, un NK_RENAMED dont OldPath est l'ancien chemin
+// (Windows : cas 5 ; Linux : inotify, même cookie sur IN_MOVED_FROM et IN_MOVED_TO).
+TEST_CASE(NKFileSystemCorrections, WatcherOldPathPartout) {
+	const NkString dir = NkTcRoot() + "/surveille_l";
+	NkDirectory::CreateRecursive(dir.CStr());
+	const NkString ancien = dir + "/avant.txt";
+	const NkString nouveau = dir + "/apres.txt";
+	NkFile::Delete(ancien.CStr());
+	NkFile::Delete(nouveau.CStr());
+	ASSERT_TRUE(NkFile::WriteAllText(ancien.CStr(), "x"));
+
+	NkTcRecorderL rec;
+	NkFileWatcher watcher(dir.CStr(), &rec, false);
+	ASSERT_TRUE(watcher.Start());
+	NkTcSleepMs(300);
+	ASSERT_TRUE(NkFile::Move(ancien.CStr(), nouveau.CStr()));
+	for (int i = 0; i < 40 && rec.count < 2; ++i) {
+		NkTcSleepMs(100);
+	}
+	watcher.Stop();
+
+	bool trouve = false;
+	for (int i = 0; i < rec.count; ++i) {
+		const NkFileChangeEvent &e = rec.events[i];
+		if (e.Type == NkFileChangeType::NK_RENAMED && e.Path == nouveau) {
+			trouve = (e.OldPath == ancien);
+		}
+	}
+	ASSERT_TRUE(trouve);
+	NkFile::Delete(nouveau.CStr());
+}
+
+// 7. Un watcher récursif voit aussi les sous-dossiers (déjà là au démarrage, et créés après le démarrage).
+TEST_CASE(NKFileSystemCorrections, WatcherRecursif) {
+	const NkString dir = NkTcRoot() + "/surveille_r";
+	const NkString sous = dir + "/sous";
+	const NkString neuf = dir + "/neuf";
+	NkDirectory::CreateRecursive(sous.CStr());
+	NkFile::Delete((sous + "/a.txt").CStr());
+	NkFile::Delete((neuf + "/b.txt").CStr());
+
+	NkTcRecorderL rec;
+	NkFileWatcher watcher(dir.CStr(), &rec, true);
+	ASSERT_TRUE(watcher.Start());
+	NkTcSleepMs(300);
+	ASSERT_TRUE(NkFile::WriteAllText((sous + "/a.txt").CStr(), "x"));
+	for (int i = 0; i < 40 && !rec.Has(sous + "/a.txt"); ++i) {
+		NkTcSleepMs(100);
+	}
+	const bool dansSous = rec.Has(sous + "/a.txt");
+
+	NkDirectory::CreateRecursive(neuf.CStr());
+	NkTcSleepMs(400);
+	ASSERT_TRUE(NkFile::WriteAllText((neuf + "/b.txt").CStr(), "y"));
+	for (int i = 0; i < 40 && !rec.Has(neuf + "/b.txt"); ++i) {
+		NkTcSleepMs(100);
+	}
+	const bool dansNeuf = rec.Has(neuf + "/b.txt");
+	watcher.Stop();
+
+	ASSERT_TRUE(dansSous);
+	ASSERT_TRUE(dansNeuf);
+	NkFile::Delete((sous + "/a.txt").CStr());
+	NkFile::Delete((neuf + "/b.txt").CStr());
+}
+
+#if !defined(_WIN32)
+// 8. Linux : Start() rend false quand le dossier à surveiller n'existe pas (avant : true, puis le fil mourait en silence).
+TEST_CASE(NKFileSystemCorrections, WatcherStartEchoue) {
+	NkTcRecorderL rec;
+	NkFileWatcher watcher((NkTcRoot() + "/dossier_qui_n_existe_pas").CStr(), &rec, false);
+	ASSERT_FALSE(watcher.Start());
+	ASSERT_FALSE(watcher.IsWatching());
+}
+#endif
+
+// 9. IsEOF dit vrai dès que la dernière ligne est lue (avant : faux jusqu'à une lecture de plus) ; ReadLines garde ses lignes.
+TEST_CASE(NKFileSystemCorrections, IsEOFApresLaDerniereLigne) {
+	NkDirectory::CreateRecursive(NkTcRoot().CStr());
+	const NkString path = NkTcRoot() + "/lignes.txt";
+	ASSERT_TRUE(NkFile::WriteAllText(path.CStr(), "a\n\nb\n"));
+	NkFile f;
+	ASSERT_TRUE(f.Open(path.CStr(), NkFileMode::NK_READ));
+	ASSERT_TRUE(f.ReadLine() == "a");
+	ASSERT_FALSE(f.IsEOF());
+	ASSERT_TRUE(f.ReadLine() == "");
+	ASSERT_FALSE(f.IsEOF());
+	ASSERT_TRUE(f.ReadLine() == "b");
+	ASSERT_TRUE(f.IsEOF());
+	f.Close();
+
+	ASSERT_TRUE(f.Open(path.CStr(), NkFileMode::NK_READ));
+	NkVector<NkString> lignes = f.ReadLines();
+	ASSERT_EQUAL(3, static_cast<int>(lignes.Size()));
+	ASSERT_TRUE(lignes[0] == "a");
+	ASSERT_TRUE(lignes[1] == "");
+	ASSERT_TRUE(lignes[2] == "b");
+	f.Close();
+	NkFile::Delete(path.CStr());
+}
