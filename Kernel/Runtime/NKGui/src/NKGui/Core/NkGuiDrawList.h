@@ -147,10 +147,16 @@ namespace nkentseu {
 				/**
 				 * @fn CurrentBlend
 				 * @brief Le mode de mélange en vigueur.
-				 * @return Le sommet de la pile de mélange, ou NkGuiBlend::NK_GuiBlend_Alpha si elle est vide.
+				 * @return Le sommet de la pile de mélange (au-delà de 16 niveaux, celui du 16e), ou
+				 *         NkGuiBlend::NK_GuiBlend_Alpha si elle est vide.
 				 */
 				NkGuiBlend CurrentBlend() const noexcept {
-					return blendDepth > 0 ? blendStack[blendDepth - 1] : NkGuiBlend::NK_GuiBlend_Alpha;
+					// (25/12/2026) PushBlend compte au-delà de 16 sans appliquer, mais l'ancienne lecture prenait
+					// blendStack[blendDepth - 1], HORS du tableau (banc Applications/NKGuiDrawTest, « 6 bis »).
+					// Ancien code :
+					//     return blendDepth > 0 ? blendStack[blendDepth - 1] : NkGuiBlend::NK_GuiBlend_Alpha;
+					const int32 d = blendDepth < 16 ? blendDepth : 16;
+					return d > 0 ? blendStack[d - 1] : NkGuiBlend::NK_GuiBlend_Alpha;
 				}
 				/**
 				 * @fn PushBlend
