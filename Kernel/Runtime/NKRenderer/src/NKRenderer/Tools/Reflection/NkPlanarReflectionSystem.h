@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkPlanarReflectionSystem.h
+ * @brief Les reflets plans automatiques : l'application enregistre des plans, le renderer gère leurs cibles
+ *        de rendu et leurs passes.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkPlanarReflectionSystem.h  — NKRenderer Tools/Reflection
 //

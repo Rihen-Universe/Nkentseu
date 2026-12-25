@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkReglagesImage.h
+ * @brief Les réglages d'image du temps réel, une seule description pour toutes les applications.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkReglagesImage.h
 // @License Proprietary - All Rights Reserved (see LICENSE)

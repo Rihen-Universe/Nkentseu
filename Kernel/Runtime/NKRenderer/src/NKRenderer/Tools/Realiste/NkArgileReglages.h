@@ -9,6 +9,13 @@
 // couleur ou les niveaux de gris ; deux prereglages en un clic. Sauves dans le document (objet « argile » du
 // rendu), lus par une liste du mode realiste (lignes `argile_*`) et par des variables (NK_REALISTE_ARGILE_*).
 #pragma once
+/**
+ * @file NkArgileReglages.h
+ * @brief Les réglages du mode argile : éclairage, balance des blancs, exposition, couleur ou niveaux de gris,
+ *        et deux préréglages.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 
 #include "NKCore/NkTypes.h"
 

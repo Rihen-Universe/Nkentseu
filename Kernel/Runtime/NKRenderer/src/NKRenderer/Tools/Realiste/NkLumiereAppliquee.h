@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkLumiereAppliquee.h
+ * @brief L'application de la lumière précalculée sur les surfaces, pour toutes les applications (placer,
+ *        relire ou cuire la carte de lumière).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkLumiereAppliquee.h
 // @License Proprietary - All Rights Reserved (see LICENSE)

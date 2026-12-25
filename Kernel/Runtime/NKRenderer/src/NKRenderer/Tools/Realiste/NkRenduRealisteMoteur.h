@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkRenduRealisteMoteur.h
+ * @brief L'API du rendu réaliste dans le moteur, appelable par toute application 3D sans connaître NKCraft.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkRenduRealisteMoteur.h
 // @License Proprietary - All Rights Reserved (see LICENSE)

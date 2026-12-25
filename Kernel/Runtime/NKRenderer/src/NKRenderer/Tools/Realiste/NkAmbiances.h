@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkAmbiances.h
+ * @brief Les ambiances préréglées (jour, couchant, nuit, chaude, froide) : la même scène en un clic.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkAmbiances.h
 //          (13/11/2026) DEPLACE depuis Applications/NKCraft/src/NKCraft/Render/NkAmbiances.h : le rendu realiste vit

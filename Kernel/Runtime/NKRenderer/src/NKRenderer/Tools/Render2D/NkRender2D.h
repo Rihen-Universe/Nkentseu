@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkRender2D.h
+ * @brief Le rendu 2D : sprites, formes, 9-slice, pile de découpe et regroupement automatique des tracés.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkRender2D.h  — NKRenderer v4.0  (Tools/Render2D/)
 // Sprites, shapes, 9-slice, clip stack, batching automatique.

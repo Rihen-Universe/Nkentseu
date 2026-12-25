@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkLumiereVive.h
+ * @brief La lumière indirecte qui suit les lampes et le soleil : les sondes et la grille de voxels se
+ *        remplissent de nouveau quand l'éclairage change.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkLumiereVive.h — (21/12/2026, rendu-tr-socle-23) LA LUMIÈRE INDIRECTE SUIT LES LAMPES ET LE SOLEIL
 //

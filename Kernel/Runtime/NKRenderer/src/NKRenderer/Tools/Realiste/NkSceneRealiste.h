@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkSceneRealiste.h
+ * @brief La scène du temps réel pour toutes les applications : ce qui suit le découpage en morceaux (matière,
+ *        instance du moteur, appel de dessin).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkSceneRealiste.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
