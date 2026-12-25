@@ -20,7 +20,8 @@
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les traits de type (NkIsSame, NkRemoveReference, NkForward, NkMove...), sans <type_traits>.
  * @ingroup CoreModule
- * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkTraits.md
+ * @note Exemple compilé : Docs/exemples/Foundation/NKCore/traits.cpp (les fragments de a_compiler/NkTraits.md)
+ * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkTraits.md (trace des fragments)
  */
 
 #pragma once
