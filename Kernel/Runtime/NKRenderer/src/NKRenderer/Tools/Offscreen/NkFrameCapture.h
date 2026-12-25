@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkFrameCapture.h
+ * @brief La capture d'images asynchrone, sans attente du GPU, pour l'enregistrement vidéo, les cinématiques et
+ *        les tutoriels.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkFrameCapture.h — NKRenderer (Tools/Offscreen/)
 //

@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkMeshSculpt.h
+ * @brief La sculpture volumique : un trait de brosse appliqué aux sommets réels d'un NkEditMesh.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/MeshSculpt/NkMeshSculpt.h
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen

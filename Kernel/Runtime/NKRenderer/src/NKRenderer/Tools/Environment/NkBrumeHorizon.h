@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkBrumeHorizon.h
+ * @brief La brume couleur de l'horizon du ciel, par un seul chemin pour Noge et NKCraft, sur le brouillard de
+ *        NkSceneContext.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Environment/NkBrumeHorizon.h
 // @License Proprietary - All Rights Reserved (see LICENSE)

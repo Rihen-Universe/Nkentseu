@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkBrushRegistry.h
+ * @brief Le registre des brosses : ce que l'interface énumère, et la seule porte par laquelle une brosse existe.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/MeshSculpt/NkBrushRegistry.h
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen

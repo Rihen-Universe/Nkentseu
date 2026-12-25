@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkBrushDesc.h
+ * @brief Le descripteur d'une brosse de sculpture : une donnée, pas un cas d'énumération.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/MeshSculpt/NkBrushDesc.h
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen

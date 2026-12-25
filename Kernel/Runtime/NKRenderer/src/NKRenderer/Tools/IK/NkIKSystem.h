@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkIKSystem.h
+ * @brief La cinématique inverse du renderer, sur les os du squelette de NkAnimationSystem (méthodes CCD, FBIK...).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkIKSystem.h  — NKRenderer v4.0  (Tools/IK/)
 //

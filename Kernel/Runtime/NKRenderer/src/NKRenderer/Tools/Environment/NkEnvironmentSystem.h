@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkEnvironmentSystem.h
+ * @brief Les ressources de l'éclairage par image (IBL) : cubemap d'irradiance, cubemap préfiltrée et table BRDF.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkEnvironmentSystem.h  — NKRenderer v5.0  (Tools/Environment/)
 //
