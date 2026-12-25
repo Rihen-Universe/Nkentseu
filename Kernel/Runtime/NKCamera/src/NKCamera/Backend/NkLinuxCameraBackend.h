@@ -61,6 +61,9 @@ namespace nkentseu {
 	 * @ingroup CameraBackends
 	 */
 	class NkLinuxCameraBackend : public NKICameraBackend {
+			// Le banc Linux (tests/test_linux_backend.cpp) pose une image sans caméra et appelle les aides privées.
+			friend struct NkLinuxCameraBackendBench;
+
 		public:
 			NkLinuxCameraBackend() = default;
 
