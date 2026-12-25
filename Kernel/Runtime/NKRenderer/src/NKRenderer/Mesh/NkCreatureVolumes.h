@@ -75,12 +75,28 @@ namespace nkentseu {
 
 		/**
 		 * @brief Pose les volumes sur la peau (déplace des sommets, n'en ajoute aucun).
+		 * @param doc Le document de la créature (squelette et sections).
+		 * @param peau La peau, modifiée en place.
+		 * @param volumes Les volumes à poser.
+		 * @param nombre Le nombre de volumes.
+		 * @param rapport Reçoit ce que la pose a fait.
+		 * @param pourquoi Reçoit le refus nommé.
+		 * @param cap La capacité de `pourquoi`, en octets.
 		 * @return false avec un refus nommé : os inconnu, demi-axe ou fusion nuls, peau sans adresses.
 		 */
 		bool NkCreaturePoserVolumes(const NkR32Document &doc, NkR32Peau &peau, const NkCreatureVolume *volumes,
 									uint32 nombre, NkCreatureVolumesRapport &rapport, char *pourquoi, uint32 cap);
 
-		/** @brief Distance signée (approchée, IQ) du point p à l'ellipsoïde du volume v ; r et L lus sur doc. */
+		/**
+		 * @brief Distance signée (approchée, IQ) du point p à l'ellipsoïde du volume v ; r et L lus sur doc.
+		 * @param doc Le document de la créature.
+		 * @param v Le volume.
+		 * @param p Le point, en coordonnées monde.
+		 * @param distance Reçoit la distance signée.
+		 * @param rayonSection Reçoit le rayon de la section de l'os.
+		 * @return false si les repères des os ne se calculent pas ou si le volume est refusé (os inconnu,
+		 *         demi-axe ou fusion nuls, direction avant dégénérée).
+		 */
 		bool NkCreatureDistanceVolume(const NkR32Document &doc, const NkCreatureVolume &v, const NkVec3f &p,
 									  float32 &distance, float32 &rayonSection);
 
@@ -88,11 +104,23 @@ namespace nkentseu {
 		 * @brief (lot 5, le squelette visible) Le repere monde de l'ellipsoide du volume v :
 		 *        centre, axes unitaires (le long de l'os, vers l'avant, en travers) et
 		 *        demi-axes en unites monde, tels que la pose les utilise.
+		 * @param doc Le document de la créature.
+		 * @param v Le volume.
+		 * @param centre Reçoit le centre de l'ellipsoïde.
+		 * @param axes Reçoit les trois axes unitaires.
+		 * @param demiAxes Reçoit les trois demi-axes, en unités monde.
+		 * @return false si les repères des os ne se calculent pas ou si le volume est refusé.
 		 */
 		bool NkCreatureRepereVolume(const NkR32Document &doc, const NkCreatureVolume &v, NkVec3f &centre,
 									NkVec3f axes[3], float32 demiAxes[3]);
 
-		/** @brief L'union lisse polynomiale (smin) de rayon k. */
+		/**
+		 * @brief L'union lisse polynomiale (smin) de rayon k.
+		 * @param a La première distance.
+		 * @param b La seconde distance.
+		 * @param k Le rayon de fusion.
+		 * @return La distance de l'union lissée.
+		 */
 		float32 NkCreatureUnionLisse(float32 a, float32 b, float32 k);
 
 	} // namespace renderer

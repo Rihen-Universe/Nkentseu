@@ -59,11 +59,20 @@ namespace nkentseu {
 		//                assetId.IsNull() ou si l'asset n'est pas dans le
 		//                NkAssetRegistry au moment du Load.
 		// =====================================================================
+		/**
+		 * @brief La référence d'une texture de matériau : son emplacement, son identifiant d'asset et un
+		 *        chemin de repli.
+		 */
 		struct NkMaterialTextureRef {
 				NkString slot;
 				NkAssetId assetId;
 				NkString fallbackPath;
 
+				/**
+				 * @brief Écrit la référence dans une archive.
+				 * @param ar L'archive qui reçoit les trois champs.
+				 * @return Toujours vrai.
+				 */
 				nk_bool Serialize(NkArchive &ar) const noexcept {
 					ar.SetString("slot", slot.View());
 					ar.SetString("assetId", assetId.ToString().View());
@@ -71,6 +80,11 @@ namespace nkentseu {
 					return true;
 				}
 
+				/**
+				 * @brief Relit la référence depuis une archive.
+				 * @param ar L'archive lue.
+				 * @return Toujours vrai.
+				 */
 				nk_bool Deserialize(const NkArchive &ar) noexcept {
 					NkString idStr;
 					(void)ar.GetString("slot", slot);
@@ -88,6 +102,10 @@ namespace nkentseu {
 		// un NkMaterialInstance equivalent a celui qu'on aurait cree en code
 		// via NkMaterial::Create() + setters.
 		// =====================================================================
+		/**
+		 * @brief Le contenu .nkasset d'un matériau : de quoi reconstruire une instance de matériau équivalente
+		 *        à celle créée en code.
+		 */
 		struct NkMaterialAsset : public NkISerializable {
 				// ── Identite ──────────────────────────────────────────────────────
 				NkMaterialType type = NkMaterialType::NK_MaterialType_PBR_Metallic;

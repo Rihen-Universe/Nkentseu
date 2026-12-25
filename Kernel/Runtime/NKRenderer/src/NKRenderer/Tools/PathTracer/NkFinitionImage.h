@@ -38,6 +38,10 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief Les réglages de la finition : halo, étoiles, vignette, aberration, contraste, saturation et
+		 *        chaleur ; neutres par défaut.
+		 */
 		struct NkFinition {
 				float32 bloom = 0.f;		 ///< part de la lumiere au-dessus du seuil rediffusee en halo (0 : aucun)
 				float32 bloomSeuil = 1.f;	 ///< luminance exposee au-dessus de laquelle la lumiere diffuse (1 = le blanc)
@@ -49,20 +53,36 @@ namespace nkentseu {
 				float32 contraste = 1.f;	 ///< puissance du rapport au gris 0,18 (1 : neutre)
 				float32 saturation = 1.f;	 ///< 1 : neutre ; 0 : niveaux de gris
 				float32 chaleur = 0.f;		 ///< + rechauffe, - refroidit (gains R x (1 + 0,1 c), B x (1 - 0,1 c))
+				/**
+				 * @brief La finition change-t-elle l'image ?
+				 * @return true si au moins un réglage s'écarte du neutre.
+				 */
 				bool Actif() const {
 					return bloom > 0.f || eblouissement > 0.f || vignette > 0.f || aberration > 0.f || contraste != 1.f ||
 						   saturation != 1.f || chaleur != 0.f;
 				}
 		};
 
-		/// Applique la finition a `rgb` (L x H x 3, lineaire, deja expose). `tanDemiV` : la tangente du demi-angle
-		/// vertical de la vue (la vignette suit l'angle vrai de chaque pixel).
+		/**
+		 * @brief Applique la finition a une image lineaire, deja exposee.
+		 * @param f Les réglages.
+		 * @param rgb L'image, L x H x 3, modifiée en place.
+		 * @param L La largeur, en pixels.
+		 * @param H La hauteur, en pixels.
+		 * @param tanDemiV La tangente du demi-angle vertical de la vue (la vignette suit l'angle vrai de chaque
+		 *        pixel).
+		 */
 		void NkFinitionAppliquer(const NkFinition &f, float32 *rgb, int32 L, int32 H, float32 tanDemiV);
 
-		/// LE BANC (sans scene) : images synthetiques -- energie du halo et des etoiles conservee, profil radial
-		/// decroissant, etoiles sur leurs axes, vignette = cos^4, decalage rouge / bleu mesure, gris 0,18 fixe et
-		/// saturation nulle grise, finition neutre = identite au bit. NK_FINITION_MUTATION=1 : la contre-epreuve
-		/// (le halo s'ajoute sans se retirer, la vignette en cos^2, l'aberration inversee). Rend le nombre d'echecs.
+		/**
+		 * @brief LE BANC (sans scene) de la finition, sur des images synthetiques.
+		 *
+		 * Energie du halo et des etoiles conservee, profil radial decroissant, etoiles sur leurs axes,
+		 * vignette = cos^4, decalage rouge / bleu mesure, gris 0,18 fixe et saturation nulle grise, finition
+		 * neutre = identite au bit. NK_FINITION_MUTATION=1 : la contre-epreuve (le halo s'ajoute sans se
+		 * retirer, la vignette en cos^2, l'aberration inversee).
+		 * @return Le nombre d'echecs.
+		 */
 		int32 NkFinitionBanc();
 
 	} // namespace renderer

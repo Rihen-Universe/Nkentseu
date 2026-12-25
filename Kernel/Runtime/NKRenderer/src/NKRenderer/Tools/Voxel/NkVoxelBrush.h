@@ -24,6 +24,9 @@ namespace nkentseu {
 		using namespace math;
 
 		// Parametres d'une brosse, cote CPU / outil.
+		/**
+		 * @brief Les réglages d'une brosse de voxels, côté outil : mode, profil, rayon, intensité, couleur.
+		 */
 		struct NkVoxelBrush {
 				NkVoxelBrushMode mode = NkVoxelBrushMode::NK_VoxelBrushMode_Add;
 				NkVoxelFalloff falloff = NkVoxelFalloff::NK_VoxelFalloff_Smooth;
@@ -33,6 +36,9 @@ namespace nkentseu {
 		};
 
 		// Un tampon unique (centre en espace-grille = coordonnees voxel).
+		/**
+		 * @brief Un tampon de la brosse de voxels : un centre dans la grille, un rayon et la pression du stylet.
+		 */
 		struct NkVoxelDab {
 				NkVec3f centerVox = {0, 0, 0}; ///< Centre en voxels (peut etre fractionnaire).
 				float32 radiusVox = 8.f;
@@ -43,6 +49,9 @@ namespace nkentseu {
 		// Bloc GPU (push constants). Aligne 16 octets, layout std430.
 		// ⚠️ Toute modif ici doit etre repercutee dans voxel_edit.*.
 		// ─────────────────────────────────────────────────────────────────────
+		/**
+		 * @brief Le bloc de constantes poussé au noyau voxel_edit (64 octets, disposition std430).
+		 */
 		struct NkVoxelBrushGPU {
 				NkVec3f center;	  // offset 0   — centre en voxels
 				float32 radius;	  // offset 12
@@ -59,6 +68,15 @@ namespace nkentseu {
 
 		// Remplit le bloc push-constant a partir de la brosse + du dab + de
 		// l'origine de la boite dispatchee. La pression module l'intensite.
+		/**
+		 * @brief Remplit le bloc de constantes à partir de la brosse, du tampon et de l'origine de la boîte.
+		 * @param b La brosse.
+		 * @param dab Le tampon ; sa pression module l'intensité.
+		 * @param boxX L'origine en x de la boîte envoyée au GPU.
+		 * @param boxY L'origine en y de la boîte.
+		 * @param boxZ L'origine en z de la boîte.
+		 * @return Le bloc prêt à pousser.
+		 */
 		inline NkVoxelBrushGPU MakeVoxelGPU(const NkVoxelBrush &b, const NkVoxelDab &dab, int32 boxX, int32 boxY,
 											int32 boxZ) noexcept {
 			NkVoxelBrushGPU g{};
