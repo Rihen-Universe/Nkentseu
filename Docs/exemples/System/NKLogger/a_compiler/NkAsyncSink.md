@@ -11,6 +11,15 @@ Il combine découplage producteur/consommateur et garanties de persistance.
 
 ## Exemple 1 : Configuration basique pour application interactive
 
+**Compilés le 25/12/2026 : `../journal_asynchrone.cpp`** (sortie vérifiée par `../journal_asynchrone.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+Les `std::`, `gtest`, `chrono`, `core::Config`, `NkMemorySink` et `NkMetricsSink` des fragments n'existent pas dans Nkentseu : l'exemple utilise NkVector, NkPrintln et un sink de capture écrit pour l'occasion.
+`NKLogger/NkAsyncLogger.h` n'existe pas : la classe est dans `NKLogger/Sinks/NkAsyncSink.h`.
+Défaut du code : NkAsyncLogger n'est pas réellement asynchrone. Il dérive de NkLogger, dont Info() écrit directement dans les sinks par le fil appelant ; Enqueue() n'est appelée par personne (banc `banc_defaut_asynchrone.cpp`, code 1).
+Défaut du code : SetOverflowPolicy et GetOverflowPolicy sont déclarées dans l'en-tête mais jamais définies : tout appel échoue à l'édition des liens. Les politiques de débordement sont donc inutilisables pour l'instant.
+Pour tester, l'exemple appelle Flush() puis relit le sink, au lieu de dormir en espérant que le fil ait écrit.
+
 ```cpp fragment
 #include <NKLogger/NkAsyncLogger.h>
 #include <NKLogger/Sinks/NkConsoleSink.h>

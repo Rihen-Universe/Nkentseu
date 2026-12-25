@@ -23,7 +23,8 @@
  * @brief Une destination asynchrone : les lignes passent par une file d'attente et un fil les écrit plus tard.
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/asynchrone.cpp
- * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkAsyncSink.md
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/journal_asynchrone.cpp (les fragments de a_compiler/NkAsyncSink.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkAsyncSink.md (trace des fragments)
  */
 
 #pragma once
