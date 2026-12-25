@@ -40,6 +40,7 @@ namespace nkentseu {
 		using namespace nkentseu;
 
 		/**
+		 * @class NkWebSocketServer
 		 * @brief Serveur WebSocket a un seul client, pour un pont local entre deux programmes.
 		 */
 		class NKENTSEU_NETWORK_CLASS_EXPORT NkWebSocketServer {
@@ -54,17 +55,20 @@ namespace nkentseu {
 				// recuperable par Port(). Volontairement LOOPBACK : ce canal expose
 				// l'etat de l'editeur, il n'a rien a faire sur le reseau.
 				/**
+				 * @fn Start
 				 * @brief Ouvre l'ecoute.
 				 * @param port le port ; 0 laisse le systeme choisir
 				 * @return vrai si l'ecoute est ouverte
 				 */
 				bool Start(uint16 port = 0) noexcept;
 				/**
+				 * @fn Stop
 				 * @brief Ferme l'ecoute et le client.
 				 */
 				void Stop() noexcept;
 
 				/**
+				 * @fn IsRunning
 				 * @brief Dit si le serveur ecoute.
 				 * @return vrai si l'ecoute est active
 				 */
@@ -74,6 +78,7 @@ namespace nkentseu {
 
 				// Port REELLEMENT attribue (utile quand on a demande 0).
 				/**
+				 * @fn Port
 				 * @brief Rend le port d'ecoute reel.
 				 * @return le port, 0 si l'ecoute est fermee
 				 */
@@ -82,6 +87,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn HasClient
 				 * @brief Dit si un client est connecte.
 				 * @return vrai si un client est connecte
 				 */
@@ -92,12 +98,14 @@ namespace nkentseu {
 				// Avance l'etat : accepte un client, lit ce qui est disponible, repond
 				// aux ping. Ne bloque jamais. A appeler a chaque frame.
 				/**
+				 * @fn Poll
 				 * @brief Fait avancer l'accept, les lectures et les ecritures ; a appeler souvent, sans attendre.
 				 */
 				void Poll() noexcept;
 
 				// Envoie une trame TEXTE. false si aucun client connecte.
 				/**
+				 * @fn SendText
 				 * @brief Envoie un message texte au client.
 				 * @param payload le texte du message
 				 * @return vrai si le message est mis en file
@@ -106,6 +114,7 @@ namespace nkentseu {
 
 				// Depile un message recu. false quand il n'y en a plus.
 				/**
+				 * @fn PopMessage
 				 * @brief Retire le plus ancien message recu.
 				 * @param out recoit le resultat
 				 * @return vrai si un message a ete rendu
@@ -115,6 +124,7 @@ namespace nkentseu {
 				// Chemin d'un en-tete HTTP de la requete d'ouverture (ex. « Authorization »).
 				// Vide si absent. Sert a verifier un jeton d'authentification.
 				/**
+				 * @fn RequestHeader
 				 * @brief Rend la valeur d'un en-tete de la requete d'ouverture.
 				 * @param name le nom de l'en-tete, du protocole ou de l'interface
 				 * @return la valeur de l'en-tete, vide s'il est absent
@@ -128,6 +138,7 @@ namespace nkentseu {
 				// reste libre pour celui qui a le jeton. Usage : le pont IDE de NKCode, jeton de Claude Code
 				// (en-tete « x-claude-code-ide-authorization »). Un nom vide retire l'exigence.
 				/**
+				 * @fn RequireHeader
 				 * @brief Exige un en-tete de la requete d'ouverture ; sinon le client est refuse (401).
 				 * @param name le nom de l'en-tete, du protocole ou de l'interface
 				 * @param value la valeur exigee
@@ -136,6 +147,7 @@ namespace nkentseu {
 
 				// Combien de clients ont ete refuses par RequireHeader depuis Start (bancs, journal).
 				/**
+				 * @fn AuthenticationRefusal
 				 * @brief Rend le nombre de clients refuses faute de l'en-tete exige.
 				 * @return le nombre de refus
 				 */
@@ -149,6 +161,7 @@ namespace nkentseu {
 				// « Failed to connect to NKCode » (retour de Rodolf, 22/10, claude 2.1.306). FACULTATIF : tant que
 				// personne ne l'appelle, la poignee de main reste celle d'avant. Un nom vide retire l'acceptation.
 				/**
+				 * @fn AcceptSubprotocol
 				 * @brief Accepte un sous-protocole que le client peut demander.
 				 * @param name le nom de l'en-tete, du protocole ou de l'interface
 				 */
@@ -156,6 +169,7 @@ namespace nkentseu {
 
 				// Le sous-protocole retenu pour le client courant (vide : aucun).
 				/**
+				 * @fn Subprotocol
 				 * @brief Rend le sous-protocole retenu pour le client courant.
 				 * @return le nom retenu, vide si aucun
 				 */

@@ -12,6 +12,13 @@
 //   de communication avec garanties configurables.
 // =============================================================================
 
+/**
+ * @file NkNetDefines.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Les types, les constantes et les codes de résultat communs à tout le module réseau.
+ * @ingroup NKNetwork
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_NETWORK_NKNETDEFINES_H
@@ -60,6 +67,7 @@
 #include <ws2tcpip.h>
 
 /**
+ * @typedef NkSocketHandle
  * @brief Type opaque pour handle de socket Windows.
  */
 using NkSocketHandle = SOCKET;
@@ -223,6 +231,7 @@ namespace nkentseu {
 
 	namespace net {
 		/**
+		 * @struct NkNetworkConfig
 		 * @brief Reglages globaux du reseau : taille des paquets, delais, limites par defaut.
 		 */
 		struct NkNetworkConfig {
@@ -241,23 +250,27 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @class NkNetworkConfigManager
 		 * @brief Garde la configuration reseau unique du processus ; a configurer avant d'ouvrir le premier socket.
 		 */
 		class NkNetworkConfigManager {
 			public:
 				/**
+				 * @fn Configure
 				 * @brief Configure le module réseau - à appeler AVANT toute initialisation
 				 * @param cfg la configuration a installer
 				 */
 				static void Configure(const NkNetworkConfig &cfg) noexcept;
 
 				/**
+				 * @fn Get
 				 * @brief Retourne la configuration courante
 				 * @return la configuration courante
 				 */
 				[[nodiscard]] static const NkNetworkConfig &Get() noexcept;
 
 				/**
+				 * @fn ResetToDefaults
 				 * @brief Réinitialise aux valeurs par défaut
 				 */
 				static void ResetToDefaults() noexcept;
@@ -299,6 +312,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkNetResultStr
 		 * @brief Convertit un code NkNetResult en chaîne lisible.
 		 * @param r Code de résultat à convertir.
 		 * @return Chaîne statique décrivant le résultat (ne pas libérer).
@@ -364,12 +378,14 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn IsValid
 				 * @brief Vérifie si l'identifiant est valide (non-null).
 				 * @return true si value != 0, false sinon.
 				 */
 				[[nodiscard]] bool IsValid() const noexcept;
 
 				/**
+				 * @fn IsServer
 				 * @brief Vérifie si cet identifiant correspond au serveur.
 				 * @return true si value == 1 (convention serveur), false sinon.
 				 */
@@ -380,18 +396,21 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Invalid
 				 * @brief Retourne un identifiant invalide (value = 0).
 				 * @return NkPeerId avec value = 0.
 				 */
 				[[nodiscard]] static NkPeerId Invalid() noexcept;
 
 				/**
+				 * @fn Server
 				 * @brief Retourne l'identifiant réservé au serveur (value = 1).
 				 * @return NkPeerId avec value = 1.
 				 */
 				[[nodiscard]] static NkPeerId Server() noexcept;
 
 				/**
+				 * @fn Generate
 				 * @brief Génère un nouvel identifiant unique pour un pair client.
 				 * @return NkPeerId avec valeur aléatoire/non-collisante.
 				 * @note Implémentation dans NkNetDefines.cpp pour contrôle centralisé.
@@ -403,6 +422,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn operator==
 				 * @brief Égalité : comparaison des valeurs numériques.
 				 * @param o Autre NkPeerId à comparer.
 				 * @return true si les valeurs sont identiques.
@@ -410,6 +430,7 @@ namespace nkentseu {
 				bool operator==(const NkPeerId &o) const noexcept;
 
 				/**
+				 * @fn operator!=
 				 * @brief Inégalité : inverse de operator==.
 				 * @param o Autre NkPeerId à comparer.
 				 * @return true si les valeurs diffèrent.
@@ -417,6 +438,7 @@ namespace nkentseu {
 				bool operator!=(const NkPeerId &o) const noexcept;
 
 				/**
+				 * @fn operator<
 				 * @brief Ordre partiel : utile pour conteneurs triés (std::map, etc.).
 				 * @param o Autre NkPeerId à comparer.
 				 * @return true si this->value < o.value.
@@ -459,12 +481,14 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn IsValid
 				 * @brief Vérifie si l'identifiant est valide (id != 0).
 				 * @return true si id != 0, false sinon.
 				 */
 				[[nodiscard]] bool IsValid() const noexcept;
 
 				/**
+				 * @fn Invalid
 				 * @brief Retourne un identifiant invalide (id = 0, owner = 0).
 				 * @return NkNetId avec tous les champs à zéro.
 				 */
@@ -475,6 +499,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Pack
 				 * @brief Packe l'identifiant en uint64 pour transmission réseau.
 				 * @return Valeur 64-bit : (owner << 32) | id.
 				 * @note Format little-endian pour cohérence cross-platform.
@@ -482,6 +507,7 @@ namespace nkentseu {
 				[[nodiscard]] uint64 Pack() const noexcept;
 
 				/**
+				 * @fn Unpack
 				 * @brief Dépacke un uint64 reçu en NkNetId.
 				 * @param v Valeur 64-bit reçue du réseau.
 				 * @return NkNetId reconstruit.
@@ -494,6 +520,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn operator==
 				 * @brief Égalité : comparaison des deux champs (id + owner).
 				 * @param o Autre NkNetId à comparer.
 				 * @return true si id et owner sont identiques.
@@ -501,6 +528,7 @@ namespace nkentseu {
 				bool operator==(const NkNetId &o) const noexcept;
 
 				/**
+				 * @fn operator!=
 				 * @brief Inégalité : inverse de operator==.
 				 * @param o Autre NkNetId à comparer.
 				 * @return true si id ou owner diffèrent.
@@ -525,6 +553,7 @@ namespace nkentseu {
 		using NkTimestampMs = uint64;
 
 		/**
+		 * @fn NkNetNowMs
 		 * @brief Obtient le timestamp réseau courant en millisecondes.
 		 * @return Nombre de millisecondes depuis le début de la session.
 		 * @note Implémentation plateforme-specific dans NkNetDefines.cpp.
@@ -596,36 +625,42 @@ namespace nkentseu {
 		// Solution simple : retirer `inline` pour garder un lien classique
 		// entre declaration ici et definition dans NkNetDefines.cpp.
 		/**
+		 * @fn NkHToN16
 		 * @brief Convertit un entier 16 bits de l'ordre de la machine vers l'ordre reseau.
 		 * @param v la valeur a convertir
 		 * @return la valeur en ordre reseau
 		 */
 		NKENTSEU_NETWORK_API uint16 NkHToN16(uint16 v) noexcept;
 		/**
+		 * @fn NkNToH16
 		 * @brief Convertit un entier 16 bits de l'ordre reseau vers l'ordre de la machine.
 		 * @param v la valeur a convertir
 		 * @return la valeur en ordre de la machine
 		 */
 		NKENTSEU_NETWORK_API uint16 NkNToH16(uint16 v) noexcept;
 		/**
+		 * @fn NkHToN32
 		 * @brief Convertit un entier 32 bits de l'ordre de la machine vers l'ordre reseau.
 		 * @param v la valeur a convertir
 		 * @return la valeur en ordre reseau
 		 */
 		NKENTSEU_NETWORK_API uint32 NkHToN32(uint32 v) noexcept;
 		/**
+		 * @fn NkNToH32
 		 * @brief Convertit un entier 32 bits de l'ordre reseau vers l'ordre de la machine.
 		 * @param v la valeur a convertir
 		 * @return la valeur en ordre de la machine
 		 */
 		NKENTSEU_NETWORK_API uint32 NkNToH32(uint32 v) noexcept;
 		/**
+		 * @fn NkHToN64
 		 * @brief @note Implementation logicielle : pas de htonl64 standard POSIX.
 		 * @param v la valeur a convertir
 		 * @return la valeur en ordre reseau
 		 */
 		NKENTSEU_NETWORK_API uint64 NkHToN64(uint64 v) noexcept;
 		/**
+		 * @fn NkNToH64
 		 * @brief Convertit un entier 64 bits de l'ordre reseau vers l'ordre de la machine.
 		 * @param v la valeur a convertir
 		 * @return la valeur en ordre de la machine

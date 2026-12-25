@@ -1,4 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkWebSocketClient.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Un client WebSocket (RFC 6455) natif, pour un jeu ou un outil.
+ * @ingroup NKNetwork
+ */
+
 //
 // NkWebSocketClient.h
 // =============================================================================
@@ -56,6 +63,7 @@ namespace nkentseu {
 	namespace net {
 
 		/**
+		 * @struct NkWebSocketClientOptions
 		 * @brief Reglages d'une connexion WebSocket cliente : chemin, en-tetes, sous-protocole, limites.
 		 */
 		struct NkWebSocketClientOptions {
@@ -90,6 +98,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @enum NkWebSocketClientState
 		 * @brief Etat d'un client WebSocket, de la connexion a la fermeture.
 		 */
 		enum class NkWebSocketClientState : uint8 {
@@ -101,6 +110,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @class NkWebSocketClient
 		 * @brief Client WebSocket (RFC 6455) pilote par Poll : se connecte, echange des messages, se ferme.
 		 */
 		class NKENTSEU_NETWORK_CLASS_EXPORT NkWebSocketClient {
@@ -111,6 +121,7 @@ namespace nkentseu {
 				NkWebSocketClient &operator=(const NkWebSocketClient &) = delete;
 
 				/**
+				 * @fn Connect
 				 * @brief Part se connecter. Une connexion en cours est coupée d'abord.
 				 * @param serveur Son adresse. Un nom se cherche avant, par NkAddress::Resolve, qui peut faire attendre.
 				 * @return false : rien n'est parti (adresse ou option mal écrite) ; LastError() dit pourquoi.
@@ -119,15 +130,18 @@ namespace nkentseu {
 				bool Connect(const NkAddress &serveur, const NkWebSocketClientOptions &options = NkWebSocketClientOptions());
 
 				/**
+				 * @fn Poll
 				 * @brief Reçoit, envoie ce qui est prêt, et rend la main.
 				 */
 				void Poll();
 				/**
+				 * @fn PollAt
 				 * @brief La même chose, avec l'heure de l'appelant en millisecondes (bancs). Ne pas mélanger les deux.
 				 * @param maintenantMs l'heure courante, en millisecondes
 				 */
 				void PollAt(uint64 maintenantMs);
 				/**
+				 * @fn NextEvent
 				 * @brief Retire l'evenement le plus ancien de la file.
 				 * @param event recoit l'evenement
 				 * @return vrai si un evenement a ete rendu dans le parametre
@@ -135,11 +149,13 @@ namespace nkentseu {
 				bool NextEvent(NkWebSocketEvent &event);
 
 				/**
+				 * @fn SendText
 				 * @brief @return false : pas connecté, texte qui n'est pas de l'UTF-8, ou file d'envoi pleine (à renvoyer plus tard).
 				 * @param text le texte du message
 				 */
 				bool SendText(const NkString &text);
 				/**
+				 * @fn SendBinary
 				 * @brief Met un message binaire en file d'envoi.
 				 * @param octets les octets
 				 * @param size le nombre d'octets
@@ -148,6 +164,7 @@ namespace nkentseu {
 				bool SendBinary(const void *octets, usize size);
 
 				/**
+				 * @fn Close
 				 * @brief Ferme proprement : l'adieu part, la réponse du serveur est attendue par Poll.
 				 * @param code le code (RFC 6455)
 				 * @param phrase la phrase de fermeture
@@ -155,6 +172,7 @@ namespace nkentseu {
 				void Close(uint16 code = 1000u, const NkString &phrase = NkString());
 
 				/**
+				 * @fn State
 				 * @brief Rend l'etat courant de la connexion.
 				 * @return l'etat courant
 				 */
@@ -162,6 +180,7 @@ namespace nkentseu {
 					return mState;
 				}
 				/**
+				 * @fn IsOpen
 				 * @brief Dit si le lien est etabli et utilisable.
 				 * @return vrai si le lien est ouvert
 				 */
@@ -169,6 +188,7 @@ namespace nkentseu {
 					return mState == NkWebSocketClientState::NK_WebSocketClientState_Open;
 				}
 				/**
+				 * @fn Protocol
 				 * @brief Le sous-protocole retenu par le serveur ; vide : aucun.
 				 * @return le sous-protocole choisi par le serveur, vide si aucun
 				 */
@@ -176,6 +196,7 @@ namespace nkentseu {
 					return mProtocol;
 				}
 				/**
+				 * @fn SendQueueBytes
 				 * @brief Rend le nombre d'octets en file d'envoi, pas encore partis.
 				 * @return le nombre d'octets en attente
 				 */
@@ -183,6 +204,7 @@ namespace nkentseu {
 					return mOutput.Size() - mSent;
 				}
 				/**
+				 * @fn LastError
 				 * @brief Rend le texte de la derniere erreur, vide s'il n'y en a pas.
 				 * @return le texte de l'erreur, vide si aucune; valable jusqu'au prochain appel
 				 */
@@ -190,6 +212,7 @@ namespace nkentseu {
 					return mError;
 				}
 				/**
+				 * @fn TlsCertificateRejected
 				 * @brief (nkora-enligne-17) wss:// : la dernière connexion a fini parce que le CERTIFICAT du serveur est refusé
 				 * (autorité inconnue, autre nom, épingle) ; revenir à la charge n'y changerait rien. Remis à faux par Connect.
 				 * @return vrai si le certificat du serveur a ete refuse

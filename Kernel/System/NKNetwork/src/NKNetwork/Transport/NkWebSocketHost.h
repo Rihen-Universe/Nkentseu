@@ -1,4 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkWebSocketHost.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Un serveur WebSocket (RFC 6455) à plusieurs clients.
+ * @ingroup NKNetwork
+ */
+
 //
 // NkWebSocketHost.h
 // =============================================================================
@@ -61,6 +68,7 @@ namespace nkentseu {
 	namespace net {
 
 		/**
+		 * @struct NkWebSocketLimits
 		 * @brief Les bornes du serveur. Aucune ne vaut « sans limite » : Start refuse un zéro, et dit lequel.
 		 */
 		struct NkWebSocketLimits {
@@ -89,6 +97,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @enum NkWebSocketRefusal
 		 * @brief Pourquoi le serveur a refusé quelque chose.
 		 */
 		enum class NkWebSocketRefusal : uint8 {
@@ -108,6 +117,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @class NkWebSocketHost
 		 * @brief Serveur WebSocket multi-clients pilote par Poll : accepte, lit, diffuse et ferme.
 		 */
 		class NKENTSEU_NETWORK_CLASS_EXPORT NkWebSocketHost {
@@ -120,17 +130,20 @@ namespace nkentseu {
 				// ── Avant Start ──
 
 				/**
+				 * @fn AcceptProtocol
 				 * @brief Accepte ce sous-protocole (« Sec-WebSocket-Protocol ») quand un client le demande.
 				 * @param name le nom de l'en-tete, du protocole ou de l'interface
 				 */
 				void AcceptProtocol(const char *name);
 				/**
+				 * @fn RequireHeader
 				 * @brief Exige cet en-tête, à cette valeur exacte, dans l'ouverture (un jeton). Sinon « 401 ». Un nom vide retire l'exigence.
 				 * @param name le nom de l'en-tete, du protocole ou de l'interface
 				 * @param value la valeur exigee
 				 */
 				void RequireHeader(const char *name, const NkString &value);
 				/**
+				 * @fn AllowOrigin
 				 * @brief Admet les pages web de cette origine (« https://exemple.com »). « * » : toutes, un choix à peser.
 				 * @param origin l'origine acceptee
 				 */
@@ -139,6 +152,7 @@ namespace nkentseu {
 				// ── Écouter ──
 
 				/**
+				 * @fn Start
 				 * @brief Écoute 127.0.0.1 (cette machine seulement). Port 0 : le système en choisit un, Port() le rend.
 				 * @param port le port ; 0 laisse le systeme choisir
 				 * @param bornes les limites de la connexion
@@ -146,6 +160,7 @@ namespace nkentseu {
 				 */
 				bool Start(uint16 port, const NkWebSocketLimits &bornes = NkWebSocketLimits());
 				/**
+				 * @fn Start
 				 * @brief Écoute `adresse`. 0.0.0.0 ouvre le serveur à tout le réseau, sans chiffrement : le journal prévient.
 				 * @return false : LastError() dit pourquoi (port déjà pris, adresse absente de cette machine, borne à zéro).
 				 * @param adresse l'adresse d'ecoute
@@ -153,6 +168,7 @@ namespace nkentseu {
 				 */
 				bool Start(const NkAddress &adresse, const NkWebSocketLimits &bornes = NkWebSocketLimits());
 				/**
+				 * @fn Stop
 				 * @brief Prévient chaque client (code 1001), attend leur réponse `waitMs` au plus, puis ferme tout.
 				 * Les événements déjà arrivés, et une fermeture par client, restent à lire par NextEvent.
 				 * @param waitMs le delai laisse aux clients pour repondre, en millisecondes
@@ -160,6 +176,7 @@ namespace nkentseu {
 				void Stop(uint32 waitMs = 1000u);
 
 				/**
+				 * @fn IsRunning
 				 * @brief Dit si le serveur ecoute.
 				 * @return vrai si l'ecoute est active
 				 */
@@ -167,6 +184,7 @@ namespace nkentseu {
 					return mEnMarche;
 				}
 				/**
+				 * @fn Address
 				 * @brief L'adresse réellement écoutée, port attribué compris.
 				 * @return l'adresse d'ecoute
 				 */
@@ -174,6 +192,7 @@ namespace nkentseu {
 					return mAddress;
 				}
 				/**
+				 * @fn Port
 				 * @brief Rend le port d'ecoute reel.
 				 * @return le port, 0 si l'ecoute est fermee
 				 */
@@ -181,6 +200,7 @@ namespace nkentseu {
 					return mEnMarche ? mAddress.Port() : static_cast<uint16>(0u);
 				}
 				/**
+				 * @fn LastError
 				 * @brief Rend le texte de la derniere erreur, vide s'il n'y en a pas.
 				 * @return le texte de l'erreur, vide si aucune; valable jusqu'au prochain appel
 				 */
@@ -191,16 +211,19 @@ namespace nkentseu {
 				// ── À chaque tour de boucle ──
 
 				/**
+				 * @fn Poll
 				 * @brief Accepte, lit, écrit ce qui est prêt, et rend la main.
 				 */
 				void Poll();
 				/**
+				 * @fn PollAt
 				 * @brief La même chose, avec l'heure de l'appelant, en millisecondes : elle ne recule jamais. Pour un banc, ou un programme
 				 * qui a son horloge. Ne pas mélanger les deux.
 				 * @param maintenantMs l'heure courante, en millisecondes
 				 */
 				void PollAt(uint64 maintenantMs);
 				/**
+				 * @fn NextEvent
 				 * @brief Prend l'événement suivant. Le serveur cesse de lire ses clients si personne ne les prend.
 				 * @param event recoit l'evenement
 				 * @return vrai si un evenement a ete rendu dans le parametre
@@ -210,12 +233,14 @@ namespace nkentseu {
 				// ── Parler aux clients ──
 
 				/**
+				 * @fn SendText
 				 * @brief @return false : ce client n'est plus là, le texte n'est pas de l'UTF-8, ou le client, trop lent, vient d'être coupé.
 				 * @param client l'identifiant du client
 				 * @param text le texte du message
 				 */
 				bool SendText(uint32 client, const NkString &text);
 				/**
+				 * @fn SendBinary
 				 * @brief Met un message binaire en file d'envoi.
 				 * @param client l'identifiant du client
 				 * @param octets les octets
@@ -224,11 +249,13 @@ namespace nkentseu {
 				 */
 				bool SendBinary(uint32 client, const void *octets, usize size);
 				/**
+				 * @fn BroadcastText
 				 * @brief @return Le nombre de clients servis. @param sauf Un client à passer (0 : aucun).
 				 * @param text le texte du message
 				 */
 				uint32 BroadcastText(const NkString &text, uint32 sauf = 0u);
 				/**
+				 * @fn Disconnect
 				 * @brief Ferme proprement. Plus aucun message de ce client ; son événement Closed vient au prochain NextEvent.
 				 * @param client l'identifiant du client
 				 * @param code le code (RFC 6455)
@@ -239,6 +266,7 @@ namespace nkentseu {
 				// ── Regarder ──
 
 				/**
+				 * @fn ClientCount
 				 * @brief Rend le nombre de clients connectes.
 				 * @return le nombre de clients
 				 */
@@ -246,24 +274,28 @@ namespace nkentseu {
 					return mOpen;
 				}
 				/**
+				 * @fn IsConnected
 				 * @brief Dit si le client donne est connecte.
 				 * @param client l'identifiant du client
 				 * @return vrai si le client est connecte
 				 */
 				bool IsConnected(uint32 client) const noexcept;
 				/**
+				 * @fn ClientAddress
 				 * @brief Rend l'adresse du client donne, vide s'il est parti.
 				 * @param client l'identifiant du client
 				 * @return l'adresse du client
 				 */
 				NkAddress ClientAddress(uint32 client) const noexcept;
 				/**
+				 * @fn SendQueueBytes
 				 * @brief Les octets qui attendent d'être envoyés à ce client.
 				 * @param client l'identifiant du client
 				 * @return le nombre d'octets en attente
 				 */
 				usize SendQueueBytes(uint32 client) const noexcept;
 				/**
+				 * @fn Limits
 				 * @brief Rend les bornes en vigueur.
 				 * @return les bornes
 				 */
@@ -271,17 +303,20 @@ namespace nkentseu {
 					return mBounds;
 				}
 				/**
+				 * @fn Refusals
 				 * @brief Les refus depuis Start, par raison.
 				 * @param reason la cause du refus
 				 * @return le nombre de refus pour cette cause
 				 */
 				uint64 Refusals(NkWebSocketRefusal reason) const noexcept;
 				/**
+				 * @fn RefusalCount
 				 * @brief Rend le nombre total de clients refuses depuis Start.
 				 * @return le nombre de refus
 				 */
 				uint64 RefusalCount() const noexcept;
 				/**
+				 * @fn RefusalText
 				 * @brief La raison en clair (« trop de clients »).
 				 * @param reason la cause du refus
 				 * @return la phrase du refus

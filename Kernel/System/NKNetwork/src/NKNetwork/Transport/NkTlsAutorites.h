@@ -24,6 +24,7 @@ namespace nkentseu {
 	namespace net {
 
 		/**
+		 * @fn NkTlsAndroidAuthorityFolders
 		 * @brief Les dossiers d'autorités d'Android, dans l'ordre où NkTlsClient (mbed-TLS) les essaie, après les fichiers de
 		 *        Linux (« /etc/ssl/certs/ca-certificates.crt »...) : l'APEX de Conscrypt, puis /system.
 		 * @param count Reçoit le nombre de dossiers.
@@ -32,6 +33,7 @@ namespace nkentseu {
 		NKENTSEU_NETWORK_API const char *const *NkTlsAndroidAuthorityFolders(usize &count) noexcept;
 
 		/**
+		 * @fn NkTlsAuthoritiesInFolder
 		 * @brief Le nombre d'autorités que mbed-TLS lit dans `dossier` (le format d'Android, ou un PEM par fichier), par la même
 		 *        fonction que NkTlsClient. Aucun réseau.
 		 * @param folder Le dossier lu (nul : 0).

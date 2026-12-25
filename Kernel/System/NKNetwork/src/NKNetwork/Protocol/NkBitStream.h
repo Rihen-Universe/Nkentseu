@@ -1,3 +1,10 @@
+/**
+ * @file NkBitStream.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief La sérialisation bit à bit des messages réseau, pour réduire la bande passante.
+ * @ingroup NKNetwork
+ */
+
 // =============================================================================
 // NKNetwork/Protocol/NkBitStream.h
 // =============================================================================
@@ -158,6 +165,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn WriteBool
 				 * @brief Écrit un booléen sur 1 bit.
 				 * @param v Valeur à écrire (true = 1, false = 0).
 				 * @note Économie : 1 bit au lieu de 8 bits pour un bool standard.
@@ -165,24 +173,28 @@ namespace nkentseu {
 				void WriteBool(bool v) noexcept;
 
 				/**
+				 * @fn WriteU8
 				 * @brief Écrit un uint8 sur 8 bits.
 				 * @param v Valeur à écrire (0-255).
 				 */
 				void WriteU8(uint8 v) noexcept;
 
 				/**
+				 * @fn WriteU16
 				 * @brief Écrit un uint16 sur 16 bits.
 				 * @param v Valeur à écrire (0-65535).
 				 */
 				void WriteU16(uint16 v) noexcept;
 
 				/**
+				 * @fn WriteU32
 				 * @brief Écrit un uint32 sur 32 bits.
 				 * @param v Valeur à écrire (0-4294967295).
 				 */
 				void WriteU32(uint32 v) noexcept;
 
 				/**
+				 * @fn WriteU64
 				 * @brief Écrit un uint64 sur 64 bits (en deux fois 32 bits).
 				 * @param v Valeur à écrire (0-2^64-1).
 				 * @note Écriture little-endian : low 32 bits d'abord, puis high 32 bits.
@@ -190,24 +202,28 @@ namespace nkentseu {
 				void WriteU64(uint64 v) noexcept;
 
 				/**
+				 * @fn WriteI8
 				 * @brief Écrit un int8 sur 8 bits (cast vers uint8).
 				 * @param v Valeur à écrire (-128 à 127).
 				 */
 				void WriteI8(int8 v) noexcept;
 
 				/**
+				 * @fn WriteI16
 				 * @brief Écrit un int16 sur 16 bits (cast vers uint16).
 				 * @param v Valeur à écrire (-32768 à 32767).
 				 */
 				void WriteI16(int16 v) noexcept;
 
 				/**
+				 * @fn WriteI32
 				 * @brief Écrit un int32 sur 32 bits (cast vers uint32).
 				 * @param v Valeur à écrire (-2147483648 à 2147483647).
 				 */
 				void WriteI32(int32 v) noexcept;
 
 				/**
+				 * @fn WriteF32
 				 * @brief Écrit un float32 en copiant sa représentation binaire IEEE 754.
 				 * @param v Valeur float à écrire.
 				 * @note Utilise std::memcpy pour éviter les violations de strict aliasing.
@@ -220,6 +236,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn WriteF32Q
 				 * @brief Écrit un float32 quantifié sur N bits avec précision configurable.
 				 * @param v Valeur float à écrire.
 				 * @param minV Valeur minimale de la plage de quantification.
@@ -240,6 +257,7 @@ namespace nkentseu {
 				void WriteF32Q(float32 v, float32 minV, float32 maxV, float32 prec) noexcept;
 
 				/**
+				 * @fn WriteInt
 				 * @brief Écrit un entier borné [minV..maxV] sur le nombre minimal de bits.
 				 * @param v Valeur entière à écrire.
 				 * @param minV Borne inférieure inclusive.
@@ -259,6 +277,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn WriteVec3f
 				 * @brief Écrit un vecteur 3D en écrivant chaque composante float32.
 				 * @param v Vecteur à écrire (x, y, z).
 				 * @note 96 bits totaux (32 bits × 3 composantes).
@@ -267,6 +286,7 @@ namespace nkentseu {
 				void WriteVec3f(const NkVec3f &v) noexcept;
 
 				/**
+				 * @fn WriteVec3fQ
 				 * @brief Écrit un vecteur 3D quantifié avec précision configurable.
 				 * @param v Vecteur à écrire (x, y, z).
 				 * @param minV Valeur minimale pour chaque composante.
@@ -277,6 +297,7 @@ namespace nkentseu {
 				void WriteVec3fQ(const NkVec3f &v, float32 minV, float32 maxV, float32 prec) noexcept;
 
 				/**
+				 * @fn WriteQuatf
 				 * @brief Écrit un quaternion avec compression "smallest 3 components".
 				 * @param q Quaternion à écrire (x, y, z, w).
 				 * @note Algorithme :
@@ -291,6 +312,7 @@ namespace nkentseu {
 				void WriteQuatf(const NkQuatf &q) noexcept;
 
 				/**
+				 * @fn WriteString
 				 * @brief Écrit une chaîne C-style avec préfixe de longueur.
 				 * @param s Pointeur vers la chaîne à écrire (peut être nullptr).
 				 * @param maxLen Longueur maximale autorisée (défaut: 256).
@@ -301,6 +323,7 @@ namespace nkentseu {
 				void WriteString(const char *s, uint32 maxLen = 256) noexcept;
 
 				/**
+				 * @fn WriteBytes
 				 * @brief Écrit un buffer brut d'octets avec alignement sur byte.
 				 * @param data Pointeur vers les données à écrire.
 				 * @param size Nombre d'octets à écrire.
@@ -314,6 +337,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn WriteBits
 				 * @brief Écrit numBits bits de la valeur v dans le buffer.
 				 * @param v Valeur contenant les bits à écrire (LSB en premier).
 				 * @param numBits Nombre de bits à écrire (1-32).
@@ -324,6 +348,7 @@ namespace nkentseu {
 				void WriteBits(uint32 v, uint32 numBits) noexcept;
 
 				/**
+				 * @fn AlignToByte
 				 * @brief Aligne le curseur de bit sur la prochaine frontière de byte.
 				 * @note Ajoute des bits de bourrage (padding) si nécessaire.
 				 * @note Requis avant WriteBytes/ReadBytes pour accès mémoire direct.
@@ -335,12 +360,14 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn BitsWritten
 				 * @brief Retourne le nombre total de bits écrits.
 				 * @return Compteur de bits (0 à capacity×8).
 				 */
 				[[nodiscard]] uint32 BitsWritten() const noexcept;
 
 				/**
+				 * @fn BytesWritten
 				 * @brief Retourne le nombre total d'octets écrits (arrondi au supérieur).
 				 * @return (BitsWritten() + 7) / 8.
 				 * @note Utiliser pour connaître la taille réelle à envoyer sur le réseau.
@@ -348,6 +375,7 @@ namespace nkentseu {
 				[[nodiscard]] uint32 BytesWritten() const noexcept;
 
 				/**
+				 * @fn IsOverflowed
 				 * @brief Teste si un dépassement de buffer a été détecté.
 				 * @return true si une écriture a échoué par manque de place.
 				 * @note Une fois true, reste true — toutes les écritures suivantes sont ignorées.
@@ -451,6 +479,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn ReadBool
 				 * @brief Lit un booléen sur 1 bit.
 				 * @return true si bit = 1, false si bit = 0.
 				 * @note Retourne false par défaut si buffer épuisé ou overflow.
@@ -458,24 +487,28 @@ namespace nkentseu {
 				[[nodiscard]] bool ReadBool() noexcept;
 
 				/**
+				 * @fn ReadU8
 				 * @brief Lit un uint8 sur 8 bits.
 				 * @return Valeur lue (0-255), ou 0 si erreur.
 				 */
 				[[nodiscard]] uint8 ReadU8() noexcept;
 
 				/**
+				 * @fn ReadU16
 				 * @brief Lit un uint16 sur 16 bits.
 				 * @return Valeur lue (0-65535), ou 0 si erreur.
 				 */
 				[[nodiscard]] uint16 ReadU16() noexcept;
 
 				/**
+				 * @fn ReadU32
 				 * @brief Lit un uint32 sur 32 bits.
 				 * @return Valeur lue (0-4294967295), ou 0 si erreur.
 				 */
 				[[nodiscard]] uint32 ReadU32() noexcept;
 
 				/**
+				 * @fn ReadU64
 				 * @brief Lit un uint64 sur 64 bits (en deux fois 32 bits).
 				 * @return Valeur lue, ou 0 si erreur.
 				 * @note Lecture little-endian : low 32 bits d'abord, puis high 32 bits.
@@ -483,24 +516,28 @@ namespace nkentseu {
 				[[nodiscard]] uint64 ReadU64() noexcept;
 
 				/**
+				 * @fn ReadI8
 				 * @brief Lit un int8 sur 8 bits (cast depuis uint8).
 				 * @return Valeur lue (-128 à 127), ou 0 si erreur.
 				 */
 				[[nodiscard]] int8 ReadI8() noexcept;
 
 				/**
+				 * @fn ReadI16
 				 * @brief Lit un int16 sur 16 bits (cast depuis uint16).
 				 * @return Valeur lue (-32768 à 32767), ou 0 si erreur.
 				 */
 				[[nodiscard]] int16 ReadI16() noexcept;
 
 				/**
+				 * @fn ReadI32
 				 * @brief Lit un int32 sur 32 bits (cast depuis uint32).
 				 * @return Valeur lue (-2147483648 à 2147483647), ou 0 si erreur.
 				 */
 				[[nodiscard]] int32 ReadI32() noexcept;
 
 				/**
+				 * @fn ReadF32
 				 * @brief Lit un float32 en copiant sa représentation binaire IEEE 754.
 				 * @return Valeur float lue, ou 0.0f si erreur.
 				 * @note Utilise std::memcpy pour éviter les violations de strict aliasing.
@@ -512,6 +549,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn ReadF32Q
 				 * @brief Lit un float32 quantifié et le déquantifie avec précision connue.
 				 * @param minV Valeur minimale de la plage de quantification.
 				 * @param maxV Valeur maximale de la plage de quantification.
@@ -523,6 +561,7 @@ namespace nkentseu {
 				[[nodiscard]] float32 ReadF32Q(float32 minV, float32 maxV, float32 prec) noexcept;
 
 				/**
+				 * @fn ReadInt
 				 * @brief Lit un entier borné [minV..maxV] encodé sur bits optimaux.
 				 * @param minV Borne inférieure inclusive (doit correspondre à l'écriture).
 				 * @param maxV Borne supérieure inclusive (doit correspondre à l'écriture).
@@ -536,6 +575,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn ReadVec3f
 				 * @brief Lit un vecteur 3D en lisant chaque composante float32.
 				 * @return Vecteur {x, y, z} lu, ou {0,0,0} si erreur.
 				 * @note 96 bits totaux lus (32 bits × 3 composantes).
@@ -544,6 +584,7 @@ namespace nkentseu {
 				[[nodiscard]] NkVec3f ReadVec3f() noexcept;
 
 				/**
+				 * @fn ReadVec3fQ
 				 * @brief Lit un vecteur 3D quantifié avec précision connue.
 				 * @param minV Valeur minimale pour chaque composante.
 				 * @param maxV Valeur maximale pour chaque composante.
@@ -554,6 +595,7 @@ namespace nkentseu {
 				[[nodiscard]] NkVec3f ReadVec3fQ(float32 minV, float32 maxV, float32 prec) noexcept;
 
 				/**
+				 * @fn ReadQuatf
 				 * @brief Lit un quaternion compressé "smallest 3 components".
 				 * @return Quaternion reconstruit {x, y, z, w}, ou identité si erreur.
 				 * @note Algorithme symétrique de WriteQuatf :
@@ -567,6 +609,7 @@ namespace nkentseu {
 				[[nodiscard]] NkQuatf ReadQuatf() noexcept;
 
 				/**
+				 * @fn ReadString
 				 * @brief Lit une chaîne C-style avec préfixe de longueur.
 				 * @param out Référence vers NkString à remplir avec la valeur lue.
 				 * @param maxLen Longueur maximale autorisée (défaut: 256).
@@ -577,6 +620,7 @@ namespace nkentseu {
 				void ReadString(NkString &out, uint32 maxLen = 256) noexcept;
 
 				/**
+				 * @fn ReadBytes
 				 * @brief Lit un buffer brut d'octets avec alignement sur byte.
 				 * @param dst Pointeur vers le buffer de destination.
 				 * @param size Nombre d'octets à lire.
@@ -591,6 +635,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn ReadBits
 				 * @brief Lit numBits bits depuis le buffer et retourne la valeur.
 				 * @param numBits Nombre de bits à lire (1-32).
 				 * @return Valeur lue avec bits de poids fort en premier, ou 0 si erreur.
@@ -600,6 +645,7 @@ namespace nkentseu {
 				[[nodiscard]] uint32 ReadBits(uint32 numBits) noexcept;
 
 				/**
+				 * @fn AlignToByte
 				 * @brief Aligne le curseur de bit sur la prochaine frontière de byte.
 				 * @note Saute les bits de bourrage (padding) si nécessaire.
 				 * @note Requis avant WriteBytes/ReadBytes pour accès mémoire direct.
@@ -611,12 +657,14 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn BitsRead
 				 * @brief Retourne le nombre total de bits lus.
 				 * @return Compteur de bits (0 à mSize).
 				 */
 				[[nodiscard]] uint32 BitsRead() const noexcept;
 
 				/**
+				 * @fn BytesRead
 				 * @brief Retourne le nombre total d'octets lus (arrondi au supérieur).
 				 * @return (BitsRead() + 7) / 8.
 				 * @note Utiliser pour debugging ou calcul de progression.
@@ -624,6 +672,7 @@ namespace nkentseu {
 				[[nodiscard]] uint32 BytesRead() const noexcept;
 
 				/**
+				 * @fn BitsLeft
 				 * @brief Retourne le nombre de bits restants à lire dans le buffer.
 				 * @return mSize - mBitPos, ou 0 si déjà à la fin.
 				 * @note Utile pour validation : un paquet bien formé doit avoir BitsLeft() == 0 à la fin.
@@ -631,6 +680,7 @@ namespace nkentseu {
 				[[nodiscard]] uint32 BitsLeft() const noexcept;
 
 				/**
+				 * @fn IsOverflowed
 				 * @brief Teste si un dépassement ou erreur de lecture a été détecté.
 				 * @return true si buffer épuisé prématurément ou lecture invalide.
 				 * @note Une fois true, reste true — toutes les lectures suivantes retournent des valeurs par défaut.
@@ -638,6 +688,7 @@ namespace nkentseu {
 				[[nodiscard]] bool IsOverflowed() const noexcept;
 
 				/**
+				 * @fn IsEmpty
 				 * @brief Teste si le buffer est entièrement consommé.
 				 * @return true si BitsLeft() == 0.
 				 * @note Utile pour validation de fin de paquet dans les protocoles variable-length.

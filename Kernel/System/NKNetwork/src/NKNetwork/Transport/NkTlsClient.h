@@ -36,6 +36,7 @@ namespace nkentseu {
 	namespace net {
 
 		/**
+		 * @class NkTlsClient
 		 * @brief Client TLS au-dessus d'un NkSocket deja connecte : poignee de main, envoi et lecture chiffres.
 		 */
 		class NKENTSEU_NETWORK_CLASS_EXPORT NkTlsClient {
@@ -46,12 +47,14 @@ namespace nkentseu {
 				NkTlsClient &operator=(const NkTlsClient &) = delete;
 
 				/**
+				 * @fn IsSupported
 				 * @brief Vrai la ou ce client sait faire du TLS (Windows : Schannel).
 				 * @return vrai si la condition est vraie
 				 */
 				static bool IsSupported() noexcept;
 
 				/**
+				 * @fn Handshake
 				 * @brief La poignee de main TLS sur `socket` (TCP, connectee, bloquante). `host` : le nom attendu dans le
 				 * certificat (et envoye en SNI). `pinnedDer` / `pinnedSize` : l'epingle (voir l'en-tete), ou nul.
 				 * @param socket le socket connecte, non possede
@@ -66,6 +69,7 @@ namespace nkentseu {
 													uint32 timeoutMs = 10000) noexcept;
 
 				/**
+				 * @fn HandshakeStep
 				 * @brief (nkora-enligne-17, 23/12/2026) LA MEME POIGNEE DE MAIN, PAR ETAPES (le jeu : son image ne s'arrete pas
 				 * pendant la connexion). Chaque appel avance avec les octets DEJA arrives (Select a 0 ms) et rend la main :
 				 * NK_NetResult_OK et `done` faux : rappeler plus tard (le meme socket, les memes host et epingle) ; NK_NetResult_OK et
@@ -83,6 +87,7 @@ namespace nkentseu {
 														usize pinnedSize, bool &done) noexcept;
 
 				/**
+				 * @fn Send
 				 * @brief Chiffre et envoie TOUT `size` octets.
 				 * @param data les octets a envoyer
 				 * @param size le nombre d'octets
@@ -91,6 +96,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult Send(const void *data, uint32 size) noexcept;
 
 				/**
+				 * @fn Recv
 				 * @brief Des octets dechiffres : d'abord ceux deja en attente ; sinon UNE lecture de la socket (bloquante :
 				 * l'appeler quand elle est prete, ou quand Pending() est vrai). `outSize` = 0 et NK_NetResult_OK : un
 				 * enregistrement TLS n'est pas encore entier, rappeler. NK_NetResult_Not_Connected : le serveur a ferme.
@@ -102,6 +108,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult Recv(void *buffer, uint32 capacity, uint32 &outSize) noexcept;
 
 				/**
+				 * @fn Pending
 				 * @brief Des octets deja dechiffres (ou des octets chiffres deja recus) attendent : Recv rendra sans attendre
 				 * la socket.
 				 * @return vrai si des octets dechiffres attendent d'etre lus
@@ -109,11 +116,13 @@ namespace nkentseu {
 				bool Pending() const noexcept;
 
 				/**
+				 * @fn Close
 				 * @brief Le close_notify, puis le contexte libere (la socket reste a l'appelant).
 				 */
 				void Close() noexcept;
 
 				/**
+				 * @fn IsOpen
 				 * @brief Dit si le lien est etabli et utilisable.
 				 * @return vrai si le lien est ouvert
 				 */
@@ -122,6 +131,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn LastError
 				 * @brief Le dernier refus, en clair (« certificat refuse : ... », « poignee de main : ... »).
 				 * @return le texte de l'erreur, vide si aucune; valable jusqu'au prochain appel
 				 */
@@ -130,6 +140,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn CertificateRejected
 				 * @brief Vrai si le dernier refus vient du certificat du serveur (non reconnu, mauvais nom, epingle).
 				 * @return vrai si le certificat a ete refuse a la derniere poignee de main
 				 */

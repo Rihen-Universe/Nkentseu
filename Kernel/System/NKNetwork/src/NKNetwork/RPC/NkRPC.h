@@ -1,3 +1,10 @@
+/**
+ * @file NkRPC.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Les appels de procédure à distance entre clients et serveur.
+ * @ingroup NKNetwork
+ */
+
 // =============================================================================
 // NKNetwork/RPC/NkRPC.h
 // =============================================================================
@@ -282,6 +289,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Register
 				 * @brief Enregistre un handler RPC dans la table de routage.
 				 * @param name Nom unique du RPC au format "ClassName::FunctionName".
 				 * @param type Direction d'exécution (ServerRPC/ClientRPC/MulticastRPC).
@@ -300,6 +308,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn CallServer
 				 * @brief Appelle un ServerRPC : client → serveur.
 				 * @tparam Args Types des arguments à sérialiser (déduits automatiquement).
 				 * @param rpcName Nom du RPC à appeler ("ClassName::FunctionName").
@@ -317,6 +326,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult CallServer(const char *rpcName, Args &&...args) noexcept;
 
 				/**
+				 * @fn CallClient
 				 * @brief Appelle un ClientRPC : serveur → client spécifique.
 				 * @tparam Args Types des arguments à sérialiser (déduits automatiquement).
 				 * @param target Identifiant du client destinataire (NkPeerId).
@@ -334,6 +344,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult CallClient(NkPeerId target, const char *rpcName, Args &&...args) noexcept;
 
 				/**
+				 * @fn Multicast
 				 * @brief Appelle un MulticastRPC : serveur → tous les pairs.
 				 * @tparam Args Types des arguments à sérialiser (déduits automatiquement).
 				 * @param rpcName Nom du RPC à appeler ("ClassName::FunctionName").
@@ -354,6 +365,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn OnRPCReceived
 				 * @brief Traite un paquet RPC brut reçu du réseau.
 				 * @param caller Identifiant du pair ayant envoyé le paquet.
 				 * @param data Pointeur vers le buffer contenant le RPC sérialisé.
@@ -369,6 +381,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn SetConnectionManager
 				 * @brief Définit le gestionnaire de connexion pour l'envoi des RPC.
 				 * @param cm Pointeur vers le NkConnectionManager à utiliser.
 				 * @note Requis avant tout appel à CallServer/CallClient/Multicast.
