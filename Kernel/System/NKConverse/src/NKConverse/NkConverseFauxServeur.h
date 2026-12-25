@@ -55,6 +55,10 @@ namespace nkentseu::converse {
 					/// « Q4_K_M » pour tous (d'ou « 7.6B · Q4_K_M » sur chaque ligne des vues) ; le defaut reste celui d'avant.
 					NkString parametres = NkString("7.6B");
 					NkString quantif = NkString("Q4_K_M");
+					/// (24/12/2026, nkagency-37) LA LIMITE DU SERVICE : les `limite` prochaines conversations de CE modele sont
+					/// refusees en 429 (« rate_limit_error »), comme un vrai service au bout de son quota ; 0 : jamais (le defaut,
+					/// celui d'avant), 0xFFFFFFFF : toujours. Les requetes refusees sont comptees dans Requetes().
+					nkentseu::uint32 limite = 0u;
 			};
 			struct Tour {
 					nkentseu::NkVector<NkString> morceaux;
@@ -302,6 +306,17 @@ namespace nkentseu::converse {
 					}
 				return false;
 			}
+			/// (24/12/2026, nkagency-37) Vrai si la conversation de `nom` doit etre refusee en 429 ; en consomme une.
+			bool LimiteAtteinte(const NkString &nom) {
+				threading::NkLockGuard g(mVerrou);
+				for (nkentseu::usize i = 0; i < modeles.Size(); ++i)
+					if (modeles[i].nom == nom && modeles[i].limite != 0u) {
+						if (modeles[i].limite != 0xFFFFFFFFu)
+							--modeles[i].limite;
+						return true;
+					}
+				return false;
+			}
 			Tour Suivant() {
 				threading::NkLockGuard g(mVerrou);
 				if (mTours.Empty()) {
@@ -494,6 +509,18 @@ namespace nkentseu::converse {
 						e.Append("` does not exist\",\"type\":\"invalid_request_error\"}}");
 					}
 					Repondre(s, 404u, "application/json", e);
+					return;
+				}
+				// (24/12/2026, nkagency-37) la limite du service atteinte pour ce modele : 429, le corps d'erreur de chaque protocole
+				if (LimiteAtteinte(modele)) {
+					if (anthropic)
+						Repondre(s, 429u, "application/json",
+								 NkString("{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"rate limit reached for this model\"}}"));
+					else if (openai)
+						Repondre(s, 429u, "application/json",
+								 NkString("{\"error\":{\"message\":\"Rate limit reached for this model\",\"type\":\"rate_limit_error\"}}"));
+					else
+						Repondre(s, 429u, "application/json", NkString("{\"error\":\"rate limit reached for this model\"}"));
 					return;
 				}
 				if (ollama && !outils && d.Membre(d.Racine(), "tools") >= 0) {
