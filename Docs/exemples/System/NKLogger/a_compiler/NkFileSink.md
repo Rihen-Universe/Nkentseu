@@ -11,6 +11,14 @@ Il combine thread-safety, gestion d'erreurs robuste et extensibilité.
 
 ## Exemple 1 : Configuration basique d'un sink fichier
 
+**Compilés le 25/12/2026 : `../fichier_journal.cpp`** (sortie vérifiée par `../fichier_journal.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- `NkString::Format` est de style printf (`"%d"`), pas à accolades : le `Format("{0}.{1}", ...)` du fragment produit un nom faux ; `NkFileRename`, `NkFileExists`, `NkFileDelete`, `NkReadFileContents`, `NkDateTime`, `GetFileSink`, `core::Config`, gtest n'existent pas : `NkFile::Move/Exists/Delete/ReadAllText` (NKFileSystem), un numéro de jour, des réglages déjà lus.
+- `m_Filename` est PRIVÉ : le fragment l'utilisait dans une classe dérivée (exemples 2 et 3) ; seuls `GetFilenameUnlocked()`, `OpenUnlocked()` et `CloseUnlocked()` sont protégés. Le nom d'un sink existant ne peut pas changer : la rotation quotidienne remplace le sink.
+- DÉFAUT DE DOCUMENTATION ET PIÈGE : appeler `GetFileSize()` dans `CheckRotation()` (exemple 2) bloque, car `Log()` tient déjà le mutex du sink que `GetFileSize()` reprend (mutex non récursif) ; l'exemple interroge `NkFile::GetFileSize` avec `GetFilenameUnlocked()`.
+- Mesuré : avec le constructeur `NkFileSink(chemin, true)` (troncature), `Open()` après `Close()` VIDE de nouveau le fichier (les lignes écrites avant la maintenance disparaissent) ; l'exemple 4 utilise donc le constructeur en ajout. Le niveau du sink (`SetLevel`) filtre bien, mais c'est le motif du logger qui s'applique (voir la page NkConsoleSink).
+
 ```cpp fragment
 #include <NKLogger/Sinks/NkFileSink.h>
 

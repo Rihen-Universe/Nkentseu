@@ -1,0 +1,19 @@
+[INF] File logging enabled: Build/DocExemples/fj_app.log
+[INF] premier message
+[ERR] une erreur
+
+ouvert : oui, taille : 96 octets
+rotations : 3
+fj_taille.log : existe, .1 : existe, .2 : existe, .3 : existe
+jour 1 : message du premier jour
+
+jour 2 : message du deuxieme jour
+
+fermé : ouvert = non
+avant la maintenance
+Logging resumed after maintenance
+
+sink réglé : fichier Build/DocExemples/fj_reglage.log, motif [%L] %v, niveau warning
+ouvert : oui
+le fichier existe : oui, contient le message : oui
+après suppression : absent

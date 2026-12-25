@@ -23,7 +23,8 @@
  * @brief La destination fichier : écrit chaque ligne de journal dans un fichier.
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/fichiers.cpp
- * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkFileSink.md
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/fichier_journal.cpp (les fragments de a_compiler/NkFileSink.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkFileSink.md (trace des fragments)
  */
 
 #pragma once
