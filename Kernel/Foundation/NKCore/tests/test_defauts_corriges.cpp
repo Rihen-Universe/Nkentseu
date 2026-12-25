@@ -54,3 +54,21 @@ TEST_CASE(NKCoreDefauts, TraitDeplacementDistinctDeLaCopie) {
 	ASSERT_TRUE(traits::NkIsMoveConstructible_v<SeulementDeplacable>);
 	ASSERT_FALSE(traits::NkIsCopyConstructible_v<SeulementDeplacable>);
 }
+
+// NkIsTriviallyCopyable ne reconnaissait que les arithmétiques et les pointeurs : une structure simple n'était ni
+// triviale ni POD (std::is_trivial la dit triviale).
+struct StructureSimpleEssai {
+	int x;
+	float y;
+};
+struct StructureNonTrivialeEssai {
+	StructureNonTrivialeEssai() {}
+	StructureNonTrivialeEssai(const StructureNonTrivialeEssai &) {}
+	int x;
+};
+TEST_CASE(NKCoreDefauts, TraitsTrivialiteDesStructures) {
+	ASSERT_TRUE(traits::NkIsTriviallyCopyable_v<StructureSimpleEssai>);
+	ASSERT_TRUE(traits::NkIsTrivial_v<StructureSimpleEssai>);
+	ASSERT_TRUE(traits::NkIsPOD_v<StructureSimpleEssai>);
+	ASSERT_FALSE(traits::NkIsTriviallyCopyable_v<StructureNonTrivialeEssai>);
+}

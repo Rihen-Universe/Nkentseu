@@ -1541,9 +1541,14 @@ namespace nkentseu {
 		 * @tparam T Type à vérifier
 		 * @ingroup ConstructibilityTraits
 		 *
-		 * Retourne true si T peut être copié via memcpy (arithmétique ou pointeur).
+		 * Retourne true si T peut être copié via memcpy (intrinsèque du compilateur ; repli : arithmétique ou pointeur).
 		 */
+#if NK_HAS_INTRINSIC(__is_trivially_copyable)
+		template <typename T> struct NkIsTriviallyCopyable : NkBoolConstant<__is_trivially_copyable(T)> {};
+#else
+		// Approximation : une structure simple serait déclarée non copiable trivialement.
 		template <typename T> struct NkIsTriviallyCopyable : NkBoolConstant<NkIsArithmetic_v<T> || NkIsPointer_v<T>> {};
+#endif
 
 		/**
 		 * @brief Valeur constexpr pour NkIsTriviallyCopyable
