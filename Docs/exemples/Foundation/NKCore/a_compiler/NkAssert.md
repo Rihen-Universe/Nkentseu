@@ -10,6 +10,14 @@ Ce fichier fournit les macros principales pour assertions runtime et compile-tim
 
 ## Exemple 1 : Assertions basiques pour validation de préconditions
 
+**Compilés le 25/12/2026 : `../assertions.cpp`** (sortie vérifiée par `../assertions.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+Une assertion qui échoue avec le gestionnaire PAR DÉFAUT arrête le programme : l'exemple installe un gestionnaire qui capture l'échec et rend « continuer ». `MAX_BUFFER_SIZE`, `HW_SUCCESS`, `std::is_trivially_copyable`, `memcpy`, `NKCore/NkResult.h` et `NK_FOUNDATION_LOG_*` des fragments n'existent pas ou sont interdits ; `NKENTSEU_STATIC_ASSERT` prend DEUX arguments (condition, message), la définition à trois de NkAssert.h étant masquée par celle de NkMacros.h (code mort).
+`NKENTSEU_VERIFY(expression)` évalue toujours son expression et, en débogage, déclenche l'assertion si elle est fausse ; en production il ne fait qu'évaluer. `NKENTSEU_ASSERT` n'évalue pas sa condition en production.
+`NkAssert.h` inclut `NkDebugBreak.h` AVANT `NkConfig.h` : `NKENTSEU_DEBUGBREAK_IF` y est donc vide (voir la note de NkDebugBreak). `m_size >= 0` sur un entier non signé (fragment 4) est toujours vrai : ne l'écris pas.
+Exemple complet partagé avec les pages NkAssertHandler et NkAssertion : `assertions.cpp`.
+
 ```cpp fragment
 #include "NKCore/Assert/NkAssert.h"
 

@@ -28,7 +28,8 @@
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les macros d'assertion : NKENTSEU_ASSERT et ses variantes à l'exécution, et les assertions à la compilation.
  * @ingroup CoreModule
- * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkAssert.md
+ * @note Exemple compilé : Docs/exemples/Foundation/NKCore/assertions.cpp (les fragments de a_compiler/NkAssert.md)
+ * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkAssert.md (trace des fragments)
  */
 
 #pragma once

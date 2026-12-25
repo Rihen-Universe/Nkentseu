@@ -1,0 +1,26 @@
+appel correct : 0 échec(s) capturé(s)
+pointeur nul, taille 0, drapeaux 0x30 : 3 échec(s) capturé(s)
+  expression « tampon != nullptr », message «  », fonction connue : oui
+  expression « taille > 0 », message « La taille doit être positive », fonction connue : oui
+  expression « (drapeaux & ~(MASQUE_VALIDE)) == 0 », message « Drapeaux invalides : seuls les bits 0 à 3 sont admis », fonction connue : oui
+matériel appelé 1 fois, ressources appelées 1 fois (évalués dans tous les modes)
+vérifications : 1 échec(s) capturé(s)
+  expression « AllouerRessources() == SUCCES », message «  », fonction connue : oui
+sérialisé : 4 3 2 1
+ajouts dans une file de 4 : 2 échec(s) capturé(s)
+  expression « !EstPleine() », message «  », fonction connue : oui
+  expression « mTaille <= kCapacite », message «  », fonction connue : oui
+retiré : 5
+mode test : le gestionnaire de capture est installé
+gestionnaire courant est celui de capture : oui
+mode développement : le gestionnaire de développement est installé
+gestionnaire courant est celui de développement : oui
+abandons demandés (module Securite seulement) : 1
+chaîne : A appelé 1 fois, B appelé 1 fois, action finale « ignorer » : oui
+assertion « cache.IsValid() » : ignorée
+filtrage : 1 échec(s) capturé(s)
+  expression « false && "cache.IsValid()" », message « Le cache doit être valide », fonction connue : oui
+rapports métier : 1
+  [503] ModulePaiement : Données de transaction invalides (critique)
+retirer d'une file vide déclenche une assertion : oui
+pousser dans une file vide ne déclenche rien : oui
