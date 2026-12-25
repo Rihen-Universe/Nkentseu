@@ -35,44 +35,98 @@ namespace nkentseu {
 	class NkIDevice;
 	namespace renderer {
 
-		/// Rend une vue sur la carte graphique (la scene doit etre preparee par NkTcPreparer).
-		/// `mutation` : CONTRE-EPREUVE du banc (le nuanceur ne teste plus les ombres). Rend faux et
-		/// ecrit pourquoi si le device n'a pas de calcul ou si le nuanceur est refuse.
+		/**
+		 * @brief Rend une vue sur la carte graphique (la scene doit etre preparee par NkTcPreparer).
+		 * @param device Le device de calcul.
+		 * @param cam La caméra.
+		 * @param r Les réglages du traceur.
+		 * @param png Le chemin de l'image écrite.
+		 * @param stats Reçoit le compte rendu.
+		 * @param mutation CONTRE-EPREUVE du banc (le nuanceur ne teste plus les ombres).
+		 * @return Faux, la raison écrite, si le device n'a pas de calcul, si le nuanceur, le pipeline ou un
+		 *         tampon est refusé, ou si la scène ne s'empaquette pas.
+		 */
 		bool NkTcRendreGPU(NkIDevice *device, const NkTcCamera &cam, const NkTcReglages &r, const char *png, NkTcStats *stats,
 						   bool mutation = false);
 
-		/// (15/11/2026) Libere la PREPARATION GARDEE (NK_TRACEUR_GARDER=1 : nuanceur, tampons, dispositif RTX et
-		/// structures d'acceleration gardes d'une vue a l'autre sur la meme scene). L'appelant la libere a la fin de sa
-		/// liste et avant de preparer une autre scene ; sans la variable, rien n'est garde et l'appel ne fait rien.
+		/**
+		 * @brief (15/11/2026) Libere la PREPARATION GARDEE (NK_TRACEUR_GARDER=1 : nuanceur, tampons, dispositif
+		 *        RTX et structures d'acceleration gardes d'une vue a l'autre sur la meme scene).
+		 *
+		 * L'appelant la libere a la fin de sa liste et avant de preparer une autre scene ; sans la variable, rien
+		 * n'est garde et l'appel ne fait rien.
+		 */
 		void NkTcLibererGPU();
-		/// (17/11/2026, rendu-realiste-2) LES SOMMES BRUTES de `r.spp` echantillons (4 sections de L x H vec4, comme
-		/// NkTcFinaliserSommes les lit), sans fin d'image ni journal par appel : la vue progressive (mode « Realiste » de
-		/// NKCraft) les ajoute d'un appel a l'autre et finit elle-meme (NkTcFinaliserSommesRGBA). Avec
-		/// `r.garderPreparation`, le nuanceur et les tampons restent d'un appel a l'autre ; `r.graineImage` doit changer a
-		/// chaque appel (sinon les memes echantillons reviennent). `*spp` : les echantillons faits.
+		/**
+		 * @brief (17/11/2026, rendu-realiste-2) LES SOMMES BRUTES de `r.spp` echantillons (4 sections de L x H
+		 *        vec4, comme NkTcFinaliserSommes les lit), sans fin d'image ni journal par appel.
+		 *
+		 * La vue progressive (mode « Realiste » de NKCraft) les ajoute d'un appel a l'autre et finit elle-meme
+		 * (NkTcFinaliserSommesRGBA). Avec `r.garderPreparation`, le nuanceur et les tampons restent d'un appel a
+		 * l'autre ; `r.graineImage` doit changer a chaque appel (sinon les memes echantillons reviennent).
+		 * @param device Le device de calcul.
+		 * @param cam La caméra.
+		 * @param r Les réglages du traceur.
+		 * @param o4 Reçoit les sommes.
+		 * @param spp Reçoit les echantillons faits.
+		 * @return Faux dans les mêmes cas que NkTcRendreGPU.
+		 */
 		bool NkTcSommesGPU(NkIDevice *device, const NkTcCamera &cam, const NkTcReglages &r, NkVector<float32> &o4, int32 *spp);
 
-		/// (19/11/2026, temps-reel-realiste-9) ETAPE 5, BRIQUE 3 : LES RAYONS DES SONDES SUR LA CARTE, sur un dispositif Vulkan
-		/// sans fenetre A LUI (le fil de la cuisson ne touche jamais celui de l'image ; le lancer materiel s'il existe). `m`
-		/// sondes d'origines `orig3` (m x 3), `n` rayons chacune dans `dirs` (m x n x 3, sonde par sonde), une graine par
-		/// sonde ; la meme sortie que NkTcRayonsSonde, sonde par sonde (rad3 : m x n x 3 ; dist et dos : m x n). Le nuanceur :
-		/// traceur_chemins.comp.nksl (inchange, lu tel quel) + traceur_sondes.comp.nksl. La scene preparee (NkTcPreparer ou
-		/// NkTcPoserLumieres) est televersee au premier appel apres NkTcSondesGPUFinir. Faux (la raison ecrite une fois) :
-		/// l'appelant retombe sur le processeur. La signature de NkSdReglages::rayonsLot.
+		/**
+		 * @brief (19/11/2026, temps-reel-realiste-9) ETAPE 5, BRIQUE 3 : LES RAYONS DES SONDES SUR LA CARTE, sur
+		 *        un dispositif Vulkan sans fenetre A LUI.
+		 *
+		 * Le fil de la cuisson ne touche jamais celui de l'image ; le lancer materiel s'il existe. La meme sortie
+		 * que NkTcRayonsSonde, sonde par sonde. Le nuanceur : traceur_chemins.comp.nksl (inchange, lu tel quel)
+		 * + traceur_sondes.comp.nksl. La scene preparee (NkTcPreparer ou NkTcPoserLumieres) est televersee au
+		 * premier appel apres NkTcSondesGPUFinir. La signature de NkSdReglages::rayonsLot.
+		 * @param orig3 Les origines des `m` sondes (m x 3).
+		 * @param m Le nombre de sondes.
+		 * @param dirs Les `n` directions de chaque sonde (m x n x 3, sonde par sonde).
+		 * @param n Le nombre de rayons par sonde.
+		 * @param graines Une graine par sonde.
+		 * @param dmax La distance maximale d'un rayon.
+		 * @param r Les réglages du traceur.
+		 * @param rad3 Reçoit la radiance (m x n x 3).
+		 * @param dist Reçoit la distance (m x n).
+		 * @param dos Reçoit le côté touché (m x n).
+		 * @param rayons Reçoit le nombre de rayons lancés.
+		 * @return Faux (la raison ecrite une fois) : l'appelant retombe sur le processeur.
+		 */
 		bool NkTcSondesGPU(const float32 *orig3, int32 m, const float32 *dirs, int32 n, const uint64 *graines, float32 dmax,
 						   const NkTcReglages &r, float32 *rad3, float32 *dist, uint8 *dos, uint64 *rayons);
-		/// (19/11/2026, temps-reel-realiste-10) BRIQUE 3, SUITE : LE LOT ENTIER SUR LA CARTE -- les directions (la spirale de
-		/// Fibonacci tournee par `sonde8` : origine, dmax, quaternion par sonde), les rayons et la REDUCTION en texels.
-		/// Sortie : `texels8` = m x kSdTexels^2 x 8 flottants (irradiance rgb, part du ciel ou -1 si la sonde est eteinte ;
-		/// moyenne, moyenne du carre de la distance, part du ciel de la sphere, 1), dans l'ordre des texels de NkSdCuire.
-		/// La signature de NkSdReglages::lotCarte. Faux : l'appelant fait ce lot (et la suite) autrement.
+		/**
+		 * @brief (19/11/2026, temps-reel-realiste-10) BRIQUE 3, SUITE : LE LOT ENTIER SUR LA CARTE -- les
+		 *        directions, les rayons et la REDUCTION en texels.
+		 *
+		 * Les directions : la spirale de Fibonacci tournee par `sonde8`. La signature de NkSdReglages::lotCarte.
+		 * @param sonde8 Par sonde : origine, dmax, quaternion.
+		 * @param graines Une graine par sonde.
+		 * @param m Le nombre de sondes.
+		 * @param n Le nombre de rayons par sonde.
+		 * @param seuilDos Le seuil de la part de rayons qui touchent un dos, au-delà duquel la sonde s'éteint.
+		 * @param mutation La contre-épreuve du banc.
+		 * @param r Les réglages du traceur.
+		 * @param texels8 Reçoit m x kSdTexels^2 x 8 flottants (irradiance rgb, part du ciel ou -1 si la sonde est
+		 *        eteinte ; moyenne, moyenne du carre de la distance, part du ciel de la sphere, 1), dans l'ordre
+		 *        des texels de NkSdCuire.
+		 * @param rayons Reçoit le nombre de rayons lancés.
+		 * @return Faux : l'appelant fait ce lot (et la suite) autrement.
+		 */
 		bool NkTcSondesLotGPU(const float32 *sonde8, const uint64 *graines, int32 m, int32 n, float32 seuilDos, bool mutation,
 							  const NkTcReglages &r, float32 *texels8, uint64 *rayons);
-		/// La fin d'une cuisson (son chrono au journal) : la scene televersee RESTE ; la cuisson suivante n'en reecrit que les
-		/// lumieres et le ciel (geometrie, cartes et BLAS gardees), sauf si NkTcSondesGPUOublier a ete appele entre-temps.
+		/**
+		 * @brief La fin d'une cuisson (son chrono au journal) : la scene televersee RESTE.
+		 *
+		 * La cuisson suivante n'en reecrit que les lumieres et le ciel (geometrie, cartes et BLAS gardees), sauf
+		 * si NkTcSondesGPUOublier a ete appele entre-temps.
+		 */
 		void NkTcSondesGPUFinir();
-		/// La geometrie, les matieres ou les cartes ont change (NkTcPreparer) : la scene de la carte tombe, la prochaine
-		/// cuisson la televerse en entier. Le dispositif et le nuanceur restent.
+		/**
+		 * @brief La geometrie, les matieres ou les cartes ont change (NkTcPreparer) : la scene de la carte tombe,
+		 *        la prochaine cuisson la televerse en entier. Le dispositif et le nuanceur restent.
+		 */
 		void NkTcSondesGPUOublier();
 
 	} // namespace renderer

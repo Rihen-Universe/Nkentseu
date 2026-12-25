@@ -70,6 +70,10 @@ namespace nkentseu {
 		// ⚠️ Cette enumeration n'est PAS « la liste des brosses ». C'est la liste
 		//    des GESTES ELEMENTAIRES. Dessiner et Creuser sont la meme primitive.
 		// ─────────────────────────────────────────────────────────────────────
+		/**
+		 * @brief Les gestes élémentaires de la sculpture (pas la liste des brosses : plusieurs brosses partagent
+		 *        un geste).
+		 */
 		enum class NkSculptOp : uint8 {
 			NK_SculptOp_Normal = 0, ///< Deplace le long de la normale du sommet.
 			/// Rapproche chaque sommet de la MOYENNE DE SES VOISINS. D'une autre
@@ -93,6 +97,9 @@ namespace nkentseu {
 		};
 
 		// Profil d'attenuation du centre (t=0) vers le bord (t=1) de la brosse.
+		/**
+		 * @brief Le profil d'atténuation de la brosse, du centre (t = 0) vers le bord (t = 1).
+		 */
 		enum class NkSculptFalloffKind : uint8 {
 			NK_SculptFalloffKind_Smooth = 0, ///< smoothstep, module par `durete`.
 			NK_SculptFalloffKind_Linear = 1,
@@ -119,6 +126,10 @@ namespace nkentseu {
 		//    copiable et sans allocation. Une copie de descripteur ne doit jamais
 		//    pouvoir echouer.
 		// ─────────────────────────────────────────────────────────────────────
+		/**
+		 * @brief Le descripteur d'une brosse, lu depuis un fichier : une structure simple, copiable sans
+		 *        allocation, que le registre possède.
+		 */
 		struct NkBrushDesc {
 				static constexpr uint32 kNameCap = 48;
 				static constexpr uint32 kLabelCap = 64;
@@ -164,6 +175,9 @@ namespace nkentseu {
 		//    ferait perdre sa propriete d'etre testable sans rien lier ».
 		//    L'application sait ou sont ses dossiers ; le noyau sait lire.
 		// ─────────────────────────────────────────────────────────────────────
+		/**
+		 * @brief Le résultat de la lecture d'un descripteur : accepté, ou le motif nommé du refus.
+		 */
 		enum class NkBrushParse : uint8 {
 			NK_BrushParse_OK = 0,
 			NK_BrushParse_Err_Magic,		 ///< Premiere ligne utile != « nkbrush <version> ».
@@ -180,10 +194,24 @@ namespace nkentseu {
 		// opposees sur le repli », et la regle qui en sort est qu'un repli muet
 		// est le pire des deux. Une brosse illisible ne doit pas apparaitre en
 		// silence avec des valeurs par defaut -- elle ne doit pas apparaitre.
+		/**
+		 * @brief Lit un descripteur de brosse depuis du texte ; un refus est toujours nommé.
+		 * @param text Le texte (format nkbrush) ; aucune lecture de fichier ici.
+		 * @param len La longueur du texte, en octets.
+		 * @param out Reçoit le descripteur.
+		 * @param errBuf Reçoit la ligne fautive quand il y en a une.
+		 * @param errCap La capacité de `errBuf`, en octets.
+		 * @return NK_BrushParse_OK, ou le motif du refus.
+		 */
 		NkBrushParse ParseBrushDesc(const char *text, uint32 len, NkBrushDesc &out, char *errBuf,
 									uint32 errCap) noexcept;
 
 		// Libelle court d'un motif de refus (pour le journal et l'interface).
+		/**
+		 * @brief Le libellé court d'un motif de refus, pour le journal et l'interface.
+		 * @param r Le motif.
+		 * @return Le libellé.
+		 */
 		const char *NkBrushParseText(NkBrushParse r) noexcept;
 
 		// Poids d'attenuation a la distance normalisee `t` dans [0..1].
@@ -191,6 +219,14 @@ namespace nkentseu {
 		//    dans l'apercu de l'interface et dans la deformation ; deux copies
 		//    divergent, et l'ecart ne se voit que sur une forme, jamais dans un
 		//    compteur. (« Le meme calcul a deux sites, garde a un seul ».)
+		/**
+		 * @brief Le poids d'atténuation de la brosse, calculé en un seul endroit pour l'aperçu et la
+		 *        déformation.
+		 * @param t La distance normalisée au centre, dans [0, 1].
+		 * @param kind Le profil.
+		 * @param hardness La dureté, qui module le profil lisse.
+		 * @return Le poids.
+		 */
 		float32 NkBrushFalloff(float32 t, NkSculptFalloffKind kind, float32 hardness) noexcept;
 
 	} // namespace renderer
