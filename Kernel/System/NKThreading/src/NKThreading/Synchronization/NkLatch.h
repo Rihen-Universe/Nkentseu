@@ -109,6 +109,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn CountDown
 				 * @brief Décrémente le compteur du latch d'une ou plusieurs unités.
 				 * @param count Nombre d'unités à décrémenter (par défaut : 1).
 				 * @note Si count >= mCount, le compteur est mis à zéro directement.
@@ -125,6 +126,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Wait
 				 * @brief Attend que le compteur atteigne zéro.
 				 * @param timeoutMs Durée d'attente maximale en millisecondes.
 				 *        -1 = attente infinie (défaut), 0 = retour immédiat (polling).
@@ -136,6 +138,7 @@ namespace nkentseu {
 				[[nodiscard]] nk_bool Wait(nk_int32 timeoutMs = -1) noexcept;
 
 				/**
+				 * @fn IsReady
 				 * @brief Vérifie si le latch est prêt (compteur à zéro).
 				 * @return true si mCount == 0, false sinon.
 				 * @note Thread-safe : lecture protégée par mutex interne.
@@ -145,6 +148,7 @@ namespace nkentseu {
 				[[nodiscard]] nk_bool IsReady() const noexcept;
 
 				/**
+				 * @fn GetCount
 				 * @brief Récupère la valeur courante du compteur.
 				 * @return Nombre d'unités restantes avant completion.
 				 * @note Thread-safe : lecture protégée par mutex interne.

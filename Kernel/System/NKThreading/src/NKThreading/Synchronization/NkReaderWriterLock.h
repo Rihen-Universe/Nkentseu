@@ -114,6 +114,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn LockRead
 				 * @brief Acquiert le verrou en mode lecture (partagé).
 				 * @note Plusieurs threads peuvent détenir le verrou en lecture simultanément.
 				 * @note Bloque si un writer est actif OU si des writers sont en attente.
@@ -124,6 +125,7 @@ namespace nkentseu {
 				void LockRead() noexcept;
 
 				/**
+				 * @fn TryLockRead
 				 * @brief Tente d'acquérir le verrou en lecture sans blocage.
 				 * @return true si acquis, false si un writer est actif ou en attente.
 				 * @note Retourne immédiatement dans tous les cas (non-bloquant).
@@ -132,6 +134,7 @@ namespace nkentseu {
 				[[nodiscard]] nk_bool TryLockRead() noexcept;
 
 				/**
+				 * @fn UnlockRead
 				 * @brief Libère le verrou en mode lecture.
 				 * @note Décrémente le compteur de readers.
 				 * @note Si ce thread était le dernier reader, notifie un writer en attente.
@@ -145,6 +148,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn LockWrite
 				 * @brief Acquiert le verrou en mode écriture (exclusif).
 				 * @note Seul un thread peut détenir le verrou en écriture à la fois.
 				 * @note Exclut tous les readers et autres writers pendant la détention.
@@ -155,6 +159,7 @@ namespace nkentseu {
 				void LockWrite() noexcept;
 
 				/**
+				 * @fn TryLockWrite
 				 * @brief Tente d'acquérir le verrou en écriture sans blocage.
 				 * @return true si acquis, false si des readers/writers sont actifs ou en attente.
 				 * @note Retourne immédiatement dans tous les cas (non-bloquant).
@@ -163,6 +168,7 @@ namespace nkentseu {
 				[[nodiscard]] nk_bool TryLockWrite() noexcept;
 
 				/**
+				 * @fn UnlockWrite
 				 * @brief Libère le verrou en mode écriture.
 				 * @note Décrémente le compteur de writers.
 				 * @note Notifie tous les readers en attente, puis un writer si présent.

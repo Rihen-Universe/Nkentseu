@@ -64,6 +64,7 @@ namespace nkentseu {
 		// TYPE ALIAS : Task
 		// -------------------------------------------------------------------------
 		/**
+		 * @typedef Task
 		 * @brief Type de tâche exécutable par le thread pool.
 		 * @ingroup ThreadPoolTypes
 		 * @note Fonction sans arguments ni valeur de retour, encapsulée dans NkFunction.
@@ -158,6 +159,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Enqueue
 				 * @brief Soumet une tâche à exécution asynchrone.
 				 * @param task Fonction à exécuter dans le pool (déplacée).
 				 * @note La tâche est ajoutée à la queue et exécutée par un worker disponible.
@@ -167,6 +169,7 @@ namespace nkentseu {
 				void Enqueue(Task task) noexcept;
 
 				/**
+				 * @fn EnqueuePriority
 				 * @brief Soumet une tâche avec priorité d'ordonnancement.
 				 * @param task Fonction à exécuter dans le pool.
 				 * @param priority Priorité dans [-2, +2] : -2=low, 0=normal, +2=high.
@@ -177,6 +180,7 @@ namespace nkentseu {
 				void EnqueuePriority(Task task, nk_int32 priority = 0) noexcept;
 
 				/**
+				 * @fn EnqueueAffinity
 				 * @brief Soumet une tâche avec affinité CPU préférée.
 				 * @param task Fonction à exécuter dans le pool.
 				 * @param cpuCore Index du core CPU préféré (0-based).
@@ -188,6 +192,7 @@ namespace nkentseu {
 				void EnqueueAffinity(Task task, nk_uint32 cpuCore) noexcept;
 
 				/**
+				 * @fn ParallelFor
 				 * @brief Parallélise une boucle sur un range d'itérations.
 				 * @tparam Func Type callable prenant un index (size_t) et retournant void.
 				 * @param count Nombre total d'itérations à paralléliser.
@@ -207,6 +212,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Join
 				 * @brief Attend la completion de toutes les tâches soumises.
 				 * @note Bloque le thread appelant jusqu'à ce que la queue soit vide
 				 *       ET que tous les workers aient terminé leur tâche courante.
@@ -217,6 +223,7 @@ namespace nkentseu {
 				void Join() noexcept;
 
 				/**
+				 * @fn Shutdown
 				 * @brief Arrête gracieusement le pool de threads.
 				 * @note 1. Marque le pool comme shutdown (nouvelles tâches ignorées)
 				 *       2. Notifie tous les workers en attente pour qu'ils terminent
@@ -228,6 +235,7 @@ namespace nkentseu {
 				void Shutdown() noexcept;
 
 				/**
+				 * @fn GetNumWorkers
 				 * @brief Récupère le nombre de worker threads configurés.
 				 * @return Nombre de threads workers (fixé à la construction).
 				 * @note Thread-safe : lecture sans mutex car valeur immutable.
@@ -236,6 +244,7 @@ namespace nkentseu {
 				[[nodiscard]] nk_uint32 GetNumWorkers() const noexcept;
 
 				/**
+				 * @fn SetWorkerPriority
 				 * @brief (19/11/2026, temps-reel-realiste-9) La priorite de scheduling de TOUS les workers (la meme echelle
 				 *        que NkThread::SetPriority : -2 a +2). Un groupe de fond (cuisson, ciel) passe sous le fil de l'image.
 				 * @param priority La priorité, de -2 (la plus basse) à +2 (la plus haute).
@@ -243,6 +252,7 @@ namespace nkentseu {
 				void SetWorkerPriority(nk_int32 priority) noexcept;
 
 				/**
+				 * @fn GetQueueSize
 				 * @brief Récupère le nombre approximatif de tâches en attente.
 				 * @return Taille courante de la queue de tâches.
 				 * @note Valeur instantanée : peut changer immédiatement après la lecture.
@@ -252,6 +262,7 @@ namespace nkentseu {
 				[[nodiscard]] nk_size GetQueueSize() const noexcept;
 
 				/**
+				 * @fn GetTasksCompleted
 				 * @brief Récupère le nombre total de tâches complétées depuis le démarrage.
 				 * @return Compteur cumulatif de tâches exécutées avec succès.
 				 * @note Thread-safe : lecture protégée par mutex interne.
@@ -261,6 +272,7 @@ namespace nkentseu {
 				[[nodiscard]] nk_uint64 GetTasksCompleted() const noexcept;
 
 				/**
+				 * @fn GetGlobal
 				 * @brief Récupère le pool global singleton (lazy initialization).
 				 * @return Référence vers l'instance unique de NkThreadPool.
 				 * @note Thread-safe : initialisation garantie par C++11 magic static.

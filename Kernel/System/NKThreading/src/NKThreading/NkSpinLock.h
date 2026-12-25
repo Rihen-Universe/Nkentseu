@@ -147,6 +147,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Lock
 				 * @brief Verrouille le spin-lock (attente active si nécessaire).
 				 * @note Utilise un fast-path optimisé pour le cas lock libre.
 				 * @note En cas de contention : boucle de spin avec PauseInstruction().
@@ -157,6 +158,7 @@ namespace nkentseu {
 				void Lock() noexcept;
 
 				/**
+				 * @fn TryLock
 				 * @brief Tente de verrouiller sans attente active.
 				 * @return true si acquis immédiatement, false si déjà verrouillé.
 				 * @note Retourne toujours immédiatement (non-bloquant).
@@ -165,6 +167,7 @@ namespace nkentseu {
 				[[nodiscard]] nk_bool TryLock() noexcept;
 
 				/**
+				 * @fn Unlock
 				 * @brief Déverrouille le spin-lock.
 				 * @warning Doit être appelé par le thread détenteur uniquement.
 				 * @warning Appel sans Lock() préalable = comportement indéfini.
@@ -173,6 +176,7 @@ namespace nkentseu {
 				void Unlock() noexcept;
 
 				/**
+				 * @fn IsLocked
 				 * @brief Vérifie l'état courant du verrou (non-bloquant).
 				 * @return true si verrouillé, false si disponible.
 				 * @note Lecture avec mémoire order RELAXED : valeur potentiellement obsolète.
@@ -270,6 +274,7 @@ namespace nkentseu {
 				NkScopedSpinLock(NkScopedSpinLock &&other) noexcept;
 
 				/**
+				 * @fn operator=
 				 * @brief Opérateur d'affectation par déplacement.
 				 * @param other Instance source dont la propriété est transférée.
 				 * @return Référence vers cette instance après transfert.
@@ -292,6 +297,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Unlock
 				 * @brief Libère manuellement le spin-lock avant la destruction du guard.
 				 * @note Rend le guard inactif : le destructeur n'appellera pas Unlock().
 				 * @warning À utiliser avec précaution : risque de fuite de verrou si mal géré.
@@ -299,12 +305,14 @@ namespace nkentseu {
 				void Unlock() noexcept;
 
 				/**
+				 * @fn GetLock
 				 * @brief Accède au spin-lock protégé par ce guard.
 				 * @return Pointeur vers le lock, ou nullptr si le guard a été déplacé.
 				 */
 				[[nodiscard]] NkSpinLock *GetLock() noexcept;
 
 				/**
+				 * @fn GetLock
 				 * @brief Accède au spin-lock protégé (version const).
 				 * @return Pointeur const vers le lock, ou nullptr si déplacé.
 				 */

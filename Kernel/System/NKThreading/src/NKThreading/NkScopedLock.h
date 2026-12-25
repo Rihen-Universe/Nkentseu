@@ -133,6 +133,7 @@ namespace nkentseu {
 		// ALIAS DE TYPE : NkLockGuard
 		// =================================================================
 		/**
+		 * @typedef NkLockGuard
 		 * @brief Alias court pour NkScopedLock<NkMutex>.
 		 * @ingroup ThreadingUtilities
 		 * @note Cas d'usage le plus fréquent : protection avec NkMutex standard.
@@ -162,12 +163,14 @@ namespace nkentseu {
 // et seulement ici (NKThreading.h ne les redeclare plus : un alias de modele ne se declare qu'une fois).
 namespace nkentseu {
 	/**
+	 * @typedef NkLockGuard
 	 * @brief Alias pour NkLockGuard (compatibilité legacy).
 	 * @deprecated Utiliser nkentseu::threading::NkLockGuard directement.
 	 */
 	using NkLockGuard = threading::NkLockGuard;
 
 	/**
+	 * @typedef NkScopedLock
 	 * @brief Alias template pour NkScopedLock (compatibilité legacy).
 	 * @deprecated Utiliser nkentseu::threading::NkScopedLock<T> directement.
 	 * @tparam T Type du mutex à protéger.

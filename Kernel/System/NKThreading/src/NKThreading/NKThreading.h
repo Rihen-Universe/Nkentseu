@@ -298,6 +298,7 @@ namespace nkentseu {
 		constexpr nk_uint32 kVersionEncoded = (kVersionMajor << 16) | (kVersionMinor << 8) | kVersionPatch;
 
 		/**
+		 * @fn GetVersionString
 		 * @brief Chaîne de version lisible pour logging/debugging.
 		 * @return Chaîne formatée "M.m.p" (ex: "2.0.0").
 		 */
@@ -310,6 +311,7 @@ namespace nkentseu {
 		// -----------------------------------------------------------------
 
 		/**
+		 * @fn Yield
 		 * @brief Cède volontairement le temps CPU au scheduler.
 		 * @note Utile dans les boucles d'attente active pour réduire la consommation CPU.
 		 * @note Windows : SwitchToThread(), POSIX : sched_yield()
@@ -324,6 +326,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn GetHardwareConcurrency
 		 * @brief Récupère le nombre de cores logiques disponibles.
 		 * @return Nombre de cores détectés (>= 1).
 		 * @note Thread-safe : lecture de l'info système, pas d'état partagé.
@@ -334,6 +337,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn Pause
 		 * @brief Pause instruction hint pour optimiser les boucles de spin.
 		 * @note x86/x64 : PAUSE, ARM : YIELD, autres : fallback NOP.
 		 * @note Réduit la contention mémoire et la consommation power pendant l'attente active.
@@ -359,6 +363,7 @@ namespace nkentseu {
 	// =====================================================================
 
 	/**
+	 * @typedef NkMutex
 	 * @brief Alias global pour NkMutex (compatibilité legacy).
 	 * @deprecated Utiliser nkentseu::threading::NkMutex directement.
 	 */
@@ -380,12 +385,14 @@ namespace nkentseu {
 	// using NkSpinLock = threading::NkSpinLock;
 
 	/**
+	 * @typedef NkConditionVariable
 	 * @brief Alias global pour NkConditionVariable (compatibilité legacy).
 	 * @deprecated Utiliser nkentseu::threading::NkConditionVariable directement.
 	 */
 	using NkConditionVariable = threading::NkConditionVariable;
 
 	/**
+	 * @typedef NkSemaphore
 	 * @brief Alias global pour NkSemaphore (compatibilité legacy).
 	 * @deprecated Utiliser nkentseu::threading::NkSemaphore directement.
 	 */
@@ -398,48 +405,56 @@ namespace nkentseu {
 	using NkSharedMutex = threading::NkSharedMutex;
 
 	/**
+	 * @typedef NkBarrier
 	 * @brief Alias global pour NkBarrier (compatibilité legacy).
 	 * @deprecated Utiliser nkentseu::threading::NkBarrier directement.
 	 */
 	using NkBarrier = threading::NkBarrier;
 
 	/**
+	 * @typedef NkLatch
 	 * @brief Alias global pour NkLatch (compatibilité legacy).
 	 * @deprecated Utiliser nkentseu::threading::NkLatch directement.
 	 */
 	using NkLatch = threading::NkLatch;
 
 	/**
+	 * @typedef NkEvent
 	 * @brief Alias global pour NkEvent (compatibilité legacy).
 	 * @deprecated Utiliser nkentseu::threading::NkEvent directement.
 	 */
 	using NkEvent = threading::NkEvent;
 
 	/**
+	 * @typedef NkReaderWriterLock
 	 * @brief Alias global pour NkReaderWriterLock (compatibilité legacy).
 	 * @deprecated Utiliser nkentseu::threading::NkReaderWriterLock directement.
 	 */
 	using NkReaderWriterLock = threading::NkReaderWriterLock;
 
 	/**
+	 * @typedef NkReadLock
 	 * @brief Alias global pour NkReadLock (compatibilité legacy).
 	 * @deprecated Utiliser nkentseu::threading::NkReadLock directement.
 	 */
 	using NkReadLock = threading::NkReadLock;
 
 	/**
+	 * @typedef NkWriteLock
 	 * @brief Alias global pour NkWriteLock (compatibilité legacy).
 	 * @deprecated Utiliser nkentseu::threading::NkWriteLock directement.
 	 */
 	using NkWriteLock = threading::NkWriteLock;
 
 	/**
+	 * @typedef NkThread
 	 * @brief Alias global pour NkThread (compatibilité legacy).
 	 * @deprecated Utiliser nkentseu::threading::NkThread directement.
 	 */
 	using NkThread = threading::NkThread;
 
 	/**
+	 * @typedef NkThreadLocal
 	 * @brief Alias global template pour NkThreadLocal (compatibilité legacy).
 	 * @deprecated Utiliser nkentseu::threading::NkThreadLocal<T> directement.
 	 * @tparam T Type de la valeur stockée en thread-local.
@@ -447,18 +462,21 @@ namespace nkentseu {
 	template <typename T> using NkThreadLocal = threading::NkThreadLocal<T>;
 
 	/**
+	 * @typedef NkThreadPool
 	 * @brief Alias global pour NkThreadPool (compatibilité legacy).
 	 * @deprecated Utiliser nkentseu::threading::NkThreadPool directement.
 	 */
 	using NkThreadPool = threading::NkThreadPool;
 
 	/**
+	 * @typedef Task
 	 * @brief Alias global pour Task (compatibilité legacy).
 	 * @deprecated Utiliser nkentseu::threading::Task directement.
 	 */
 	using Task = threading::Task;
 
 	/**
+	 * @typedef NkFuture
 	 * @brief Alias global template pour NkFuture (compatibilité legacy).
 	 * @deprecated Utiliser nkentseu::threading::NkFuture<T> directement.
 	 * @tparam T Type de la valeur retournée par le future.
@@ -466,6 +484,7 @@ namespace nkentseu {
 	template <typename T> using NkFuture = threading::NkFuture<T>;
 
 	/**
+	 * @typedef NkPromise
 	 * @brief Alias global template pour NkPromise (compatibilité legacy).
 	 * @deprecated Utiliser nkentseu::threading::NkPromise<T> directement.
 	 * @tparam T Type de la valeur produite par le promise.
@@ -479,6 +498,7 @@ namespace nkentseu {
 	//   using NkLockGuard = threading::NkLockGuard;
 
 	/**
+	 * @fn Yield
 	 * @brief Alias global pour Yield() (compatibilité legacy).
 	 * @deprecated Utiliser nkentseu::threading::Yield() directement.
 	 */
@@ -487,6 +507,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn Pause
 	 * @brief Alias global pour Pause() (compatibilité legacy).
 	 * @deprecated Utiliser nkentseu::threading::Pause() directement.
 	 */
@@ -495,6 +516,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn GetHardwareConcurrency
 	 * @brief Alias global pour GetHardwareConcurrency() (compatibilité legacy).
 	 * @return Le nombre de fils matériels, comme threading::GetHardwareConcurrency().
 	 * @deprecated Utiliser nkentseu::threading::GetHardwareConcurrency() directement.

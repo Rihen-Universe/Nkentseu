@@ -58,6 +58,7 @@ namespace nkentseu {
 		// ALIAS : NkSharedMutex
 		// -----------------------------------------------------------------
 		/**
+		 * @typedef NkSharedMutex
 		 * @brief Alias pour NkReaderWriterLock avec sémantique shared_mutex.
 		 * @ingroup ThreadingPrimitives
 		 * @note Permet un accès concurrent en lecture, exclusif en écriture.
@@ -70,6 +71,7 @@ namespace nkentseu {
 		// ALIAS : NkSharedLock
 		// -----------------------------------------------------------------
 		/**
+		 * @typedef NkSharedLock
 		 * @brief Alias pour NkReadLock avec sémantique shared_lock.
 		 * @ingroup ThreadingUtilities
 		 * @note Guard RAII pour verrouillage en lecture (mode partagé).
@@ -82,6 +84,7 @@ namespace nkentseu {
 		// ALIAS : NkUniqueLock
 		// -----------------------------------------------------------------
 		/**
+		 * @typedef NkUniqueLock
 		 * @brief Alias pour NkWriteLock avec sémantique unique_lock.
 		 * @ingroup ThreadingUtilities
 		 * @note Guard RAII pour verrouillage en écriture (mode exclusif).
@@ -106,6 +109,7 @@ namespace nkentseu {
 	// ALIAS LEGACY : NkSharedMutex
 	// -----------------------------------------------------------------
 	/**
+	 * @typedef NkSharedMutex
 	 * @brief Alias de compatibilité legacy pour NkSharedMutex.
 	 * @ingroup LegacyCompatibility
 	 * @deprecated Utiliser nkentseu::threading::NkSharedMutex directement.
@@ -117,6 +121,7 @@ namespace nkentseu {
 	// ALIAS LEGACY : NkSharedLock
 	// -----------------------------------------------------------------
 	/**
+	 * @typedef NkSharedLock
 	 * @brief Alias de compatibilité legacy pour NkSharedLock.
 	 * @ingroup LegacyCompatibility
 	 * @deprecated Utiliser nkentseu::threading::NkSharedLock directement.
@@ -128,6 +133,7 @@ namespace nkentseu {
 	// ALIAS LEGACY : NkUniqueLock
 	// -----------------------------------------------------------------
 	/**
+	 * @typedef NkUniqueLock
 	 * @brief Alias de compatibilité legacy pour NkUniqueLock.
 	 * @ingroup LegacyCompatibility
 	 * @deprecated Utiliser nkentseu::threading::NkUniqueLock directement.

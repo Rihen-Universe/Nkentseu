@@ -123,6 +123,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Acquire
 				 * @brief Acquiert une unité du sémaphore (bloquant).
 				 * @note Bloque indéfiniment si mCount == 0 jusqu'à notification.
 				 * @note Décrémente mCount de 1 après acquisition réussie.
@@ -133,6 +134,7 @@ namespace nkentseu {
 				void Acquire() noexcept;
 
 				/**
+				 * @fn TryAcquire
 				 * @brief Tente d'acquérir sans blocage.
 				 * @return true si acquis (mCount > 0), false sinon.
 				 * @note Retourne immédiatement dans tous les cas (non-bloquant).
@@ -141,6 +143,7 @@ namespace nkentseu {
 				[[nodiscard]] nk_bool TryAcquire() noexcept;
 
 				/**
+				 * @fn TryAcquireFor
 				 * @brief Tente d'acquérir avec timeout maximal.
 				 * @param milliseconds Durée d'attente maximale en millisecondes.
 				 * @return true si acquis avant timeout, false sinon.
@@ -154,6 +157,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Release
 				 * @brief Libère une ou plusieurs unités du sémaphore.
 				 * @param count Nombre d'unités à libérer (par défaut : 1).
 				 * @return true si libération réussie, false si overflow détecté.
@@ -168,6 +172,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn GetCount
 				 * @brief Récupère la valeur courante du compteur.
 				 * @return Nombre d'unités actuellement disponibles.
 				 * @note Thread-safe : lecture protégée par mutex interne.
@@ -177,6 +182,7 @@ namespace nkentseu {
 				[[nodiscard]] nk_uint32 GetCount() const noexcept;
 
 				/**
+				 * @fn GetMaxCount
 				 * @brief Récupère la capacité maximale du sémaphore.
 				 * @return Valeur de mMaxCount fixée à la construction.
 				 * @note Immutable après construction : pas de mutex requis.

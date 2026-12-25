@@ -62,6 +62,7 @@ namespace nkentseu {
 	namespace threading {
 
 		/**
+		 * @typedef NkExceptionHandle
 		 * @brief Handle d'exception opaque
 		 *
 		 * Représente une exception capturée de manière type-erased.
@@ -106,7 +107,10 @@ namespace nkentseu {
 				// TYPE ALIAS ET MÉTA-INFORMATIONS
 				// -------------------------------------------------------------
 
-				/** @brief Type de la valeur contenue dans ce futur. */
+				/**
+				 * @typedef ValueType
+				 * @brief Type de la valeur contenue dans ce futur.
+				 */
 				using ValueType = T;
 
 				// -------------------------------------------------------------
@@ -125,7 +129,10 @@ namespace nkentseu {
 				 */
 				NkFuture(const NkFuture &) = default;
 
-				/** @brief Opérateur d'affectation par copie : partage l'état. */
+				/**
+				 * @fn operator=
+				 * @brief Opérateur d'affectation par copie : partage l'état.
+				 */
 				NkFuture &operator=(const NkFuture &) = default;
 
 				/**
@@ -134,7 +141,10 @@ namespace nkentseu {
 				 */
 				NkFuture(NkFuture &&) noexcept = default;
 
-				/** @brief Opérateur d'affectation par déplacement. */
+				/**
+				 * @fn operator=
+				 * @brief Opérateur d'affectation par déplacement.
+				 */
 				NkFuture &operator=(NkFuture &&) noexcept = default;
 
 				/**
@@ -148,6 +158,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Get
 				 * @brief Récupère le résultat (attente bloquante si nécessaire).
 				 * @return Référence constante vers la valeur stockée.
 				 * @note Bloque indéfiniment si le résultat n'est pas encore prêt.
@@ -159,6 +170,7 @@ namespace nkentseu {
 				[[nodiscard]] const T &Get() const noexcept;
 
 				/**
+				 * @fn IsReady
 				 * @brief Vérifie si le résultat est disponible sans bloquer.
 				 * @return true si SetValue() ou SetException() a été appelé, false sinon.
 				 * @note Thread-safe : peut être appelé depuis n'importe quel thread.
@@ -167,6 +179,7 @@ namespace nkentseu {
 				[[nodiscard]] nk_bool IsReady() const noexcept;
 
 				/**
+				 * @fn Wait
 				 * @brief Attend que le résultat soit prêt (sans timeout).
 				 * @note Bloque le thread appelant jusqu'à notification ou erreur.
 				 * @note Utilise NkConditionVariable pour une attente efficace (pas de polling).
@@ -175,6 +188,7 @@ namespace nkentseu {
 				void Wait() const noexcept;
 
 				/**
+				 * @fn WaitFor
 				 * @brief Attend que le résultat soit prêt avec timeout maximal.
 				 * @param milliseconds Durée d'attente maximale en millisecondes.
 				 * @return true si le résultat est devenu prêt, false en cas de timeout.
@@ -278,7 +292,10 @@ namespace nkentseu {
 				 */
 				NkPromise(NkPromise &&) noexcept = default;
 
-				/** @brief Opérateur d'affectation par déplacement. */
+				/**
+				 * @fn operator=
+				 * @brief Opérateur d'affectation par déplacement.
+				 */
 				NkPromise &operator=(NkPromise &&) noexcept = default;
 
 				/**
@@ -292,6 +309,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn GetFuture
 				 * @brief Récupère le futur associé à ce promise.
 				 * @return NkFuture<T> partageant le même état interne.
 				 * @note Peut être appelé multiple fois : retourne toujours le même futur.
@@ -300,6 +318,7 @@ namespace nkentseu {
 				[[nodiscard]] NkFuture<T> GetFuture() const noexcept;
 
 				/**
+				 * @fn SetValue
 				 * @brief Définit la valeur du résultat (copie).
 				 * @param value Valeur à stocker (copiée dans l'état partagé).
 				 * @note Notifie atomiquement tous les threads en attente via mCond.
@@ -308,6 +327,7 @@ namespace nkentseu {
 				void SetValue(const T &value) noexcept;
 
 				/**
+				 * @fn SetValue
 				 * @brief Définit la valeur du résultat (déplacement).
 				 * @param value Valeur à stocker (déplacée dans l'état partagé).
 				 * @note Plus efficace que SetValue(const T&) pour les types coûteux.
@@ -316,6 +336,7 @@ namespace nkentseu {
 				void SetValue(T &&value) noexcept;
 
 				/**
+				 * @fn SetException
 				 * @brief Définit une exception comme résultat.
 				 * @param ex Handle opaque représentant l'exception capturée.
 				 * @note Permet de propager des erreurs entre threads sans throw/catch.
