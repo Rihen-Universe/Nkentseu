@@ -3,6 +3,7 @@
 // =============================================================================
 #include "NkMeshSystem.h"
 #include "NkCubeAtlas.h" // (25/12/2026) le cube, une seule source (NkBuildCubeData)
+#include "NkPrimitiveData.h" // (25/12/2026) les autres primitives, une seule source (NkBuildSphereData...)
 #include "NkGLTFLoader.h"
 #include "NkOBJLoader.h"
 #include "NkSTLLoader.h"
@@ -404,40 +405,40 @@ namespace nkentseu {
 			}
 
 			// ── PLANE ─────────────────────────────────────────────────────────────
+			// (25/12/2026) les sommets viennent de NkBuildPlaneData (NkPrimitiveData.cpp, une seule source). Avant :
+			// NkVertex3D verts[4];
+			// uint32 idx[6];
+			// verts[0] = {{-0.5f, 0, 0.5f}, {0, 1, 0}, {1, 0, 0}, {0, 1}, {0, 1}, PackColor(255, 255, 255)};
+			// verts[1] = {{0.5f, 0, 0.5f}, {0, 1, 0}, {1, 0, 0}, {1, 1}, {1, 1}, PackColor(255, 255, 255)};
+			// verts[2] = {{0.5f, 0, -0.5f}, {0, 1, 0}, {1, 0, 0}, {1, 0}, {1, 0}, PackColor(255, 255, 255)};
+			// verts[3] = {{-0.5f, 0, -0.5f}, {0, 1, 0}, {1, 0, 0}, {0, 0}, {0, 0}, PackColor(255, 255, 255)};
+			// idx[0] = 0; idx[1] = 2; idx[2] = 1; idx[3] = 0; idx[4] = 3; idx[5] = 2;
+			// NkMeshDesc d = NkMeshDesc::Simple(NkVertexLayout::Default3D(), verts, 4, idx, 6);
 			{
-				NkVertex3D verts[4];
-				uint32 idx[6];
-				verts[0] = {{-0.5f, 0, 0.5f}, {0, 1, 0}, {1, 0, 0}, {0, 1}, {0, 1}, PackColor(255, 255, 255)};
-				verts[1] = {{0.5f, 0, 0.5f}, {0, 1, 0}, {1, 0, 0}, {1, 1}, {1, 1}, PackColor(255, 255, 255)};
-				verts[2] = {{0.5f, 0, -0.5f}, {0, 1, 0}, {1, 0, 0}, {1, 0}, {1, 0}, PackColor(255, 255, 255)};
-				verts[3] = {{-0.5f, 0, -0.5f}, {0, 1, 0}, {1, 0, 0}, {0, 0}, {0, 0}, PackColor(255, 255, 255)};
-				idx[0] = 0;
-				idx[1] = 2;
-				idx[2] = 1;
-				idx[3] = 0;
-				idx[4] = 3;
-				idx[5] = 2;
-				NkMeshDesc d = NkMeshDesc::Simple(NkVertexLayout::Default3D(), verts, 4, idx, 6);
+				NkVector<NkVertex3D> verts;
+				NkVector<uint32> idx;
+				NkBuildPlaneData(verts, idx);
+				NkMeshDesc d = NkMeshDesc::Simple(NkVertexLayout::Default3D(), verts.Data(), 4, idx.Data(), 6);
 				d.debugName = "Plane";
 				d.bounds = {{-0.5f, 0, -0.5f}, {0.5f, 0, 0.5f}};
 				mPlane = Create(d);
 			}
 
 			// ── QUAD (NDC, pour fullscreen post-process) ──────────────────────────
+			// (25/12/2026) les sommets viennent de NkBuildQuadData (NkPrimitiveData.cpp). Avant :
+			// NkVertex3D verts[4];
+			// uint32 idx[6];
+			// verts[0] = {{-1, -1, 0}, {0, 0, 1}, {1, 0, 0}, {0, 0}, {0, 0}, PackColor(255, 255, 255)};
+			// verts[1] = {{1, -1, 0}, {0, 0, 1}, {1, 0, 0}, {1, 0}, {1, 0}, PackColor(255, 255, 255)};
+			// verts[2] = {{1, 1, 0}, {0, 0, 1}, {1, 0, 0}, {1, 1}, {1, 1}, PackColor(255, 255, 255)};
+			// verts[3] = {{-1, 1, 0}, {0, 0, 1}, {1, 0, 0}, {0, 1}, {0, 1}, PackColor(255, 255, 255)};
+			// idx[0] = 0; idx[1] = 1; idx[2] = 2; idx[3] = 0; idx[4] = 2; idx[5] = 3;
+			// NkMeshDesc d = NkMeshDesc::Simple(NkVertexLayout::Default3D(), verts, 4, idx, 6);
 			{
-				NkVertex3D verts[4];
-				uint32 idx[6];
-				verts[0] = {{-1, -1, 0}, {0, 0, 1}, {1, 0, 0}, {0, 0}, {0, 0}, PackColor(255, 255, 255)};
-				verts[1] = {{1, -1, 0}, {0, 0, 1}, {1, 0, 0}, {1, 0}, {1, 0}, PackColor(255, 255, 255)};
-				verts[2] = {{1, 1, 0}, {0, 0, 1}, {1, 0, 0}, {1, 1}, {1, 1}, PackColor(255, 255, 255)};
-				verts[3] = {{-1, 1, 0}, {0, 0, 1}, {1, 0, 0}, {0, 1}, {0, 1}, PackColor(255, 255, 255)};
-				idx[0] = 0;
-				idx[1] = 1;
-				idx[2] = 2;
-				idx[3] = 0;
-				idx[4] = 2;
-				idx[5] = 3;
-				NkMeshDesc d = NkMeshDesc::Simple(NkVertexLayout::Default3D(), verts, 4, idx, 6);
+				NkVector<NkVertex3D> verts;
+				NkVector<uint32> idx;
+				NkBuildQuadData(verts, idx);
+				NkMeshDesc d = NkMeshDesc::Simple(NkVertexLayout::Default3D(), verts.Data(), 4, idx.Data(), 6);
 				d.debugName = "NDCQuad";
 				mQuad = Create(d);
 			}
@@ -552,6 +553,14 @@ namespace nkentseu {
 
 		void NkMeshSystem::BuildSphereData(uint32 stacks, uint32 slices, NkVector<NkVertex3D> &v,
 										   NkVector<uint32> &idx) {
+			// (25/12/2026) une seule source : NkBuildSphereData (NkPrimitiveData.cpp), le corps recopie mot pour mot.
+			NkBuildSphereData(stacks, slices, v, idx);
+		}
+
+		// (25/12/2026) L'ANCIEN CORPS, garde en commentaire (il vit maintenant dans NkPrimitiveData.cpp) :
+#if 0
+		void NkMeshSystem::BuildSphereData(uint32 stacks, uint32 slices, NkVector<NkVertex3D> &v,
+										   NkVector<uint32> &idx) {
 			uint32 white = PackColor(255, 255, 255);
 			for (uint32 i = 0; i <= stacks; i++) {
 				const bool pole = (i == 0 || i == stacks);
@@ -616,7 +625,15 @@ namespace nkentseu {
 					}
 				}
 		}
+#endif
 
+		void NkMeshSystem::BuildIcosphereData(uint32 subs, NkVector<NkVertex3D> &v, NkVector<uint32> &idx) {
+			// (25/12/2026) une seule source : NkBuildIcosphereData (NkPrimitiveData.cpp), le corps recopie mot pour mot.
+			NkBuildIcosphereData(subs, v, idx);
+		}
+
+		// (25/12/2026) L'ANCIEN CORPS, garde en commentaire (il vit maintenant dans NkPrimitiveData.cpp) :
+#if 0
 		void NkMeshSystem::BuildIcosphereData(uint32 subs, NkVector<NkVertex3D> &v, NkVector<uint32> &idx) {
 			// Icosahedron base
 			float32 phi = (1.f + sqrtf(5.f)) * 0.5f;
@@ -661,6 +678,7 @@ namespace nkentseu {
 			// TODO: subdivisions
 			(void)subs;
 		}
+#endif
 
 		NkMeshDesc NkMeshDesc::Simple(const NkVertexLayout &l, const void *verts, uint32 vc, const uint32 *inds,
 									  uint32 ic) {
@@ -724,6 +742,9 @@ namespace nkentseu {
 		// Un mesh NEUF par appel (l'appelant garde le handle). Les chapeaux sont
 		// emis dans les deux sens : visibles quelle que soit la politique de
 		// culling, pour un cout negligeable.
+		// (25/12/2026) NkPushCapDisc et les corps des Create*Mesh ci-dessous vivent maintenant dans NkPrimitiveData.cpp
+		// (une seule source pour la forme) ; les anciens corps restent ici en commentaire.
+#if 0
 		static void NkPushCapDisc(NkVector<NkVertex3D> &v, NkVector<uint32> &idx, float32 y,
 								  float32 radius, float32 ny, uint32 segs, uint32 white) {
 			const uint32 base = (uint32)v.Size();
@@ -753,6 +774,7 @@ namespace nkentseu {
 				idx.PushBack(base + 1 + s2);
 			}
 		}
+#endif
 		NkMeshHandle NkMeshSystem::CreateSphereMesh(uint32 stacks, uint32 slices) {
 			if (stacks < 3)
 				stacks = 3;
@@ -849,6 +871,54 @@ namespace nkentseu {
 				return Create(d);
 			}
 		}
+		// (25/12/2026) LES CORPS DES QUATRE GENERATEURS viennent de NkPrimitiveData.cpp (une seule source) ; le
+		// descripteur (nom, boite) reste ici, comme avant. Les anciens corps suivent, en commentaire.
+		NkMeshHandle NkMeshSystem::CreateCylinderMesh(uint32 segs) {
+			NkVector<NkVertex3D> v;
+			NkVector<uint32> idx;
+			NkBuildCylinderData(segs, v, idx);
+			NkMeshDesc d = NkMeshDesc::Simple(NkVertexLayout::Default3D(), v.Data(), (uint32)v.Size(), idx.Data(),
+											  (uint32)idx.Size());
+			d.debugName = "CylinderParam";
+			d.bounds = NkAABB::Unit();
+			return Create(d);
+		}
+
+		NkMeshHandle NkMeshSystem::CreateConeMesh(uint32 segs) {
+			NkVector<NkVertex3D> v;
+			NkVector<uint32> idx;
+			NkBuildConeData(segs, v, idx);
+			NkMeshDesc d = NkMeshDesc::Simple(NkVertexLayout::Default3D(), v.Data(), (uint32)v.Size(), idx.Data(),
+											  (uint32)idx.Size());
+			d.debugName = "ConeParam";
+			d.bounds = NkAABB::Unit();
+			return Create(d);
+		}
+
+		NkMeshHandle NkMeshSystem::CreateTorusMesh(uint32 majorSegs, uint32 minorSegs, float32 minorRadius) {
+			NkVector<NkVertex3D> v;
+			NkVector<uint32> idx;
+			float32 rMin = minorRadius;
+			NkBuildTorusData(majorSegs, minorSegs, minorRadius, v, idx, &rMin);
+			NkMeshDesc d = NkMeshDesc::Simple(NkVertexLayout::Default3D(), v.Data(), (uint32)v.Size(), idx.Data(),
+											  (uint32)idx.Size());
+			d.debugName = "TorusParam";
+			d.bounds = NkAABB{{-0.5f, -rMin, -0.5f}, {0.5f, rMin, 0.5f}};
+			return Create(d);
+		}
+
+		NkMeshHandle NkMeshSystem::CreateCapsuleMesh(uint32 segs, uint32 rings) {
+			NkVector<NkVertex3D> v;
+			NkVector<uint32> idx;
+			NkBuildCapsuleData(segs, rings, v, idx);
+			NkMeshDesc d = NkMeshDesc::Simple(NkVertexLayout::Default3D(), v.Data(), (uint32)v.Size(), idx.Data(),
+											  (uint32)idx.Size());
+			d.debugName = "CapsuleParam";
+			d.bounds = NkAABB{{-0.25f, -0.5f, -0.25f}, {0.25f, 0.5f, 0.25f}};
+			return Create(d);
+		}
+
+#if 0
 		NkMeshHandle NkMeshSystem::CreateCylinderMesh(uint32 segs) {
 			if (segs < 3)
 				segs = 3;
@@ -1039,6 +1109,7 @@ namespace nkentseu {
 				return Create(d);
 			}
 		}
+#endif
 
 	} // namespace renderer
 } // namespace nkentseu
