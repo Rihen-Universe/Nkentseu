@@ -502,8 +502,8 @@ int nkmain(const NkEntryState &state) {
 	// Demander ce dont on se sert est ici la différence entre une application
 	// qui démarre et une que le système abat.
 	NkRendererConfig cfg = NkRendererConfig::ForGame(devInfo.api, W, H);
-	cfg.subsystems = NK_SS_RENDER2D | NK_SS_TEXT | NK_SS_OVERLAY;
-	cfg.quality = NkRenderQuality::NK_LOW;
+	cfg.subsystems = NK_SubsystemFlags_Render_2D | NK_SubsystemFlags_Text | NK_SubsystemFlags_Overlay;
+	cfg.quality = NkRenderQuality::NK_RenderQuality_Low;
 	cfg.hdr = false;
 	cfg.postProcess.bloom = false;
 	cfg.postProcess.ssao = false;
@@ -1126,7 +1126,7 @@ int nkmain(const NkEntryState &state) {
 		sctx.time = total;
 		sctx.ambientIntensity = 0.45f;
 		NkLightDesc key;
-		key.type = NkLightType::NK_DIRECTIONAL;
+		key.type = NkLightType::NK_LightType_Directional;
 		key.direction = { -0.3f, -0.7f, -0.6f };
 		key.color = { 1.f, 0.97f, 0.92f };
 		key.intensity = 2.5f;

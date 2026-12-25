@@ -334,7 +334,7 @@ int nkmain(const NkEntryState &state) {
 	// NkTextureLibrary pour que DrawImage les connaisse — il n'existe aucun
 	// import de texture RHI externe dans la bibliothèque).
 	NkRendererConfig cfgMain = NkRendererConfig::For2D(devInfo.api, W, H);
-	cfgMain.Enable(NK_SS_OFFSCREEN);
+	cfgMain.Enable(NK_SubsystemFlags_Offscreen);
 	// Casque lié : c'est xrWaitFrame qui cadence (72 Hz Quest 2) — la vsync
 	// fenêtre à 60 Hz créerait un double-métronome et du judder dans le casque.
 	if (xrBound) {
@@ -458,10 +458,10 @@ int nkmain(const NkEntryState &state) {
 		NkRendererConfig cfgEye = NkRendererConfig::ForGame(devInfo.api, eyeW, eyeH);
 		// Par œil : la 3D seule. Le 2D/texte/overlay appartient au compositeur,
 		// et chaque sous-système en moins est une passe en moins × 2 yeux.
-		cfgEye.Disable(NK_SS_RENDER2D);
-		cfgEye.Disable(NK_SS_TEXT);
-		cfgEye.Disable(NK_SS_OVERLAY);
-		cfgEye.Enable(NK_SS_OFFSCREEN);
+		cfgEye.Disable(NK_SubsystemFlags_Render_2D);
+		cfgEye.Disable(NK_SubsystemFlags_Text);
+		cfgEye.Disable(NK_SubsystemFlags_Overlay);
+		cfgEye.Enable(NK_SubsystemFlags_Offscreen);
 		if (xrBound) {
 			// VR : le SSAO (effet écran) scintille en TACHES NOIRES sur les
 			// modèles sous les micro-mouvements permanents de la tête —
@@ -766,7 +766,7 @@ int nkmain(const NkEntryState &state) {
 				sctx.time = animTime;
 				sctx.ambientIntensity = 0.15f;
 				NkLightDesc sun;
-				sun.type = NkLightType::NK_DIRECTIONAL;
+				sun.type = NkLightType::NK_LightType_Directional;
 				sun.direction = { -0.4f, -1.f, -0.3f };
 				sun.color = { 1.f, 0.95f, 0.85f };
 				sun.intensity = 3.f;

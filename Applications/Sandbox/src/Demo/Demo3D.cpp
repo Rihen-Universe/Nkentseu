@@ -346,7 +346,7 @@ namespace nkentseu {
 				// Option (touche G off? non — touche dédiée) : montrer la grille en vue axiale ortho.
 				bool viewGridInOrtho = true;
 				// Panel debug : index PCF mode courant pour cycle (P)
-				int32 pcfIdx = (int32)NkPCFMode::PCF5x5;
+				int32 pcfIdx = (int32)NkPCFMode::NK_PCFMode_PCF5_X5;
 				// Phase H : true si le PNG a ete charge avec succes (vs fallback procedural).
 				bool phaseHLoadOk = false;
 				// [ / ] maintenus : ajustent le bias en continu (taux x dt) via l'update
@@ -1318,8 +1318,8 @@ namespace nkentseu {
 			const float32 k = ax.Len();
 			if (k > 1e-4f) {
 				switch (LG::ScaleMeaning(L.type)) {
-					case renderer::NkLightScaleMeaning::Range: L.range *= k; break;
-					case renderer::NkLightScaleMeaning::Dimensions:
+					case renderer::NkLightScaleMeaning::NK_LightScaleMeaning_Range: L.range *= k; break;
+					case renderer::NkLightScaleMeaning::NK_LightScaleMeaning_Dimensions:
 						L.areaWidth *= k;
 						L.areaHeight *= k;
 						break;
@@ -1567,11 +1567,11 @@ namespace nkentseu {
 		static void Demo3D_ExtrudeHE(Demo3DState *st, renderer::NkMeshSystem *ms) {
 			renderer::NkMeshEditCommand c;
 			if (st->editSelMask & 4)
-				c.op = renderer::NkMeshEditOp::Extrude; // FACES
+				c.op = renderer::NkMeshEditOp::NK_MeshEditOp_Extrude; // FACES
 			else if (st->editSelMask & 2)
-				c.op = renderer::NkMeshEditOp::ExtrudeEdges; // ARÊTES
+				c.op = renderer::NkMeshEditOp::NK_MeshEditOp_Extrude_Edges; // ARÊTES
 			else
-				c.op = renderer::NkMeshEditOp::ExtrudeVerts; // SOMMETS
+				c.op = renderer::NkMeshEditOp::NK_MeshEditOp_Extrude_Verts; // SOMMETS
 			c.extrude.individual = st->extrudeIndividual;
 			c.extrude.offset = 0.f; // Blender : zéro déplacement, l'utilisateur bouge ensuite
 			// Repli : en mode FACE sans aucune face entièrement sélectionnée, l'extrusion de
@@ -1579,13 +1579,13 @@ namespace nkentseu {
 			// Blender qui extrude « ce qui est sélectionné ».
 			if (Demo3D_ApplyCmd(st, ms, c))
 				return;
-			if (c.op == renderer::NkMeshEditOp::Extrude) {
-				c.op = renderer::NkMeshEditOp::ExtrudeEdges;
+			if (c.op == renderer::NkMeshEditOp::NK_MeshEditOp_Extrude) {
+				c.op = renderer::NkMeshEditOp::NK_MeshEditOp_Extrude_Edges;
 				if (Demo3D_ApplyCmd(st, ms, c))
 					return;
 			}
-			if (c.op != renderer::NkMeshEditOp::ExtrudeVerts) {
-				c.op = renderer::NkMeshEditOp::ExtrudeVerts;
+			if (c.op != renderer::NkMeshEditOp::NK_MeshEditOp_Extrude_Verts) {
+				c.op = renderer::NkMeshEditOp::NK_MeshEditOp_Extrude_Verts;
 				Demo3D_ApplyCmd(st, ms, c);
 			}
 		}
@@ -1593,14 +1593,14 @@ namespace nkentseu {
 		// DELETE (X) : supprime les faces sélectionnées, compacte — cf. NkEditMesh.
 		static void Demo3D_DeleteHE(Demo3DState *st, renderer::NkMeshSystem *ms) {
 			renderer::NkMeshEditCommand c;
-			c.op = renderer::NkMeshEditOp::Delete;
+			c.op = renderer::NkMeshEditOp::NK_MeshEditOp_Delete;
 			Demo3D_ApplyCmd(st, ms, c);
 		}
 
 		// MERGE (M) : soude les sommets sélectionnés (center/first/last, Shift+M) — cf. NkEditMesh.
 		static void Demo3D_MergeHE(Demo3DState *st, renderer::NkMeshSystem *ms) {
 			renderer::NkMeshEditCommand c;
-			c.op = renderer::NkMeshEditOp::Merge;
+			c.op = renderer::NkMeshEditOp::NK_MeshEditOp_Merge;
 			c.merge.mode = (int32)st->mergeMode;
 			// AT CURSOR : le curseur 3D vit en MONDE, le merge opere en espace
 			// MAILLAGE -> on le ramene par l'ancre d'edition (meme convention que
@@ -1612,7 +1612,7 @@ namespace nkentseu {
 		// CREATE FACE (F) : une face n-gon depuis les sommets sélectionnés — cf. NkEditMesh.
 		static void Demo3D_MakeFaceHE(Demo3DState *st, renderer::NkMeshSystem *ms) {
 			renderer::NkMeshEditCommand c;
-			c.op = renderer::NkMeshEditOp::MakeFace;
+			c.op = renderer::NkMeshEditOp::NK_MeshEditOp_Make_Face;
 			Demo3D_ApplyCmd(st, ms, c);
 		}
 
@@ -1620,7 +1620,7 @@ namespace nkentseu {
 		// commande (donc UN seul undo) — cf. NkEditMesh.
 		static void Demo3D_SubdivideHE(Demo3DState *st, renderer::NkMeshSystem *ms) {
 			renderer::NkMeshEditCommand c;
-			c.op = renderer::NkMeshEditOp::Subdivide;
+			c.op = renderer::NkMeshEditOp::NK_MeshEditOp_Subdivide;
 			c.subdiv.cuts = st->subdivCuts;
 			Demo3D_ApplyCmd(st, ms, c);
 		}
@@ -1629,7 +1629,7 @@ namespace nkentseu {
 		// st->loopCuts = nombre de boucles insérées (Ctrl+Shift+R cycle 1..5, façon molette).
 		static void Demo3D_LoopCutHE(Demo3DState *st, renderer::NkMeshSystem *ms) {
 			renderer::NkMeshEditCommand c;
-			c.op = renderer::NkMeshEditOp::LoopCut;
+			c.op = renderer::NkMeshEditOp::NK_MeshEditOp_Loop_Cut;
 			c.loopcut.cuts = st->loopCuts;
 			Demo3D_ApplyCmd(st, ms, c);
 		}
@@ -1639,7 +1639,7 @@ namespace nkentseu {
 		// d'outil » Blender : Alt+B cycle les segments, Alt+Shift+B cycle la largeur.
 		static void Demo3D_BevelHE(Demo3DState *st, renderer::NkMeshSystem *ms, bool vertexMode) {
 			renderer::NkMeshEditCommand c;
-			c.op = renderer::NkMeshEditOp::Bevel;
+			c.op = renderer::NkMeshEditOp::NK_MeshEditOp_Bevel;
 			c.bevel.offset = st->bevelOffset;
 			c.bevel.segments = st->bevelSegments;
 			c.bevel.vertexOnly = vertexMode;
@@ -1649,7 +1649,7 @@ namespace nkentseu {
 		// INSET FACES (I) — face plus petite à l'intérieur des faces sélectionnées.
 		static void Demo3D_InsetHE(Demo3DState *st, renderer::NkMeshSystem *ms) {
 			renderer::NkMeshEditCommand c;
-			c.op = renderer::NkMeshEditOp::Inset;
+			c.op = renderer::NkMeshEditOp::NK_MeshEditOp_Inset;
 			c.inset.thickness = st->insetThickness;
 			c.inset.depth = st->insetDepth;
 			c.inset.individual = st->insetIndividual;
@@ -1659,7 +1659,7 @@ namespace nkentseu {
 		// EDGE SPLIT (V) — dé-soude les arêtes sélectionnées (déchirure) — cf. NkEditMesh.
 		static void Demo3D_EdgeSplitHE(Demo3DState *st, renderer::NkMeshSystem *ms) {
 			renderer::NkMeshEditCommand c;
-			c.op = renderer::NkMeshEditOp::EdgeSplit;
+			c.op = renderer::NkMeshEditOp::NK_MeshEditOp_Edge_Split;
 			c.esplit.gap = st->splitGap;
 			Demo3D_ApplyCmd(st, ms, c);
 		}
@@ -1669,7 +1669,7 @@ namespace nkentseu {
 		// VERTEX (bit 1), exactement comme le Ctrl+X contextuel de Blender.
 		static void Demo3D_DissolveHE(Demo3DState *st, renderer::NkMeshSystem *ms) {
 			renderer::NkMeshEditCommand c;
-			c.op = renderer::NkMeshEditOp::Dissolve;
+			c.op = renderer::NkMeshEditOp::NK_MeshEditOp_Dissolve;
 			c.dissolve.mode = (st->editSelMask & 4) ? 2 : ((st->editSelMask & 2) ? 1 : 0);
 			Demo3D_ApplyCmd(st, ms, c);
 		}
@@ -1680,7 +1680,7 @@ namespace nkentseu {
 		// le bisect. Façon Blender : le curseur 3D est le centre par défaut du spin.
 		static void Demo3D_SpinHE(Demo3DState *st, renderer::NkMeshSystem *ms) {
 			renderer::NkMeshEditCommand c;
-			c.op = renderer::NkMeshEditOp::Spin;
+			c.op = renderer::NkMeshEditOp::NK_MeshEditOp_Spin;
 			c.spin.center = st->cursor3D;
 			c.spin.axis = (st->spinAxis == 0)   ? NkVec3f{1.f, 0.f, 0.f}
 						  : (st->spinAxis == 2) ? NkVec3f{0.f, 0.f, 1.f}
@@ -1696,7 +1696,7 @@ namespace nkentseu {
 		// MONDE : on passe editAnchor (modèle->monde) à la commande — cf. NkEditMesh.
 		static void Demo3D_BisectHE(Demo3DState *st, renderer::NkMeshSystem *ms, NkVec3f pPoint, NkVec3f pNormal) {
 			renderer::NkMeshEditCommand c;
-			c.op = renderer::NkMeshEditOp::Bisect;
+			c.op = renderer::NkMeshEditOp::NK_MeshEditOp_Bisect;
 			c.planePoint = pPoint;
 			c.planeNormal = pNormal;
 			c.bisectXform = st->editAnchor;
@@ -1745,13 +1745,13 @@ namespace nkentseu {
 			switch (st->modalOp) {
 				case 1:
 				case 2:
-					c.op = renderer::NkMeshEditOp::Bevel;
+					c.op = renderer::NkMeshEditOp::NK_MeshEditOp_Bevel;
 					c.bevel.offset = st->modalVal;
 					c.bevel.segments = st->modalSeg;
 					c.bevel.vertexOnly = (st->modalOp == 2);
 					break;
 				case 3:
-					c.op = renderer::NkMeshEditOp::Inset;
+					c.op = renderer::NkMeshEditOp::NK_MeshEditOp_Inset;
 					c.inset.thickness = st->modalVal;
 					c.inset.depth = st->insetDepth;
 					c.inset.individual = st->insetIndividual;
@@ -1759,12 +1759,12 @@ namespace nkentseu {
 				case 4:
 					// LOOP CUT : molette = NOMBRE de coupes, souris = SLIDE (glissement des
 					// coupes le long de l'anneau, facon Blender).
-					c.op = renderer::NkMeshEditOp::LoopCut;
+					c.op = renderer::NkMeshEditOp::NK_MeshEditOp_Loop_Cut;
 					c.loopcut.cuts = st->modalSeg;
 					c.loopcut.slide = st->modalVal;
 					break;
 				case 5:
-					c.op = renderer::NkMeshEditOp::Spin;
+					c.op = renderer::NkMeshEditOp::NK_MeshEditOp_Spin;
 					c.spin.center = st->cursor3D;
 					c.spin.axis = (st->spinAxis == 0)   ? NkVec3f{1.f, 0.f, 0.f}
 								: (st->spinAxis == 2) ? NkVec3f{0.f, 0.f, 1.f}
@@ -1775,9 +1775,9 @@ namespace nkentseu {
 					c.spinXform = st->editAnchor;
 					break;
 				case 6:
-					c.op = (st->editSelMask & 4)   ? renderer::NkMeshEditOp::Extrude
-							 : (st->editSelMask & 2) ? renderer::NkMeshEditOp::ExtrudeEdges
-													 : renderer::NkMeshEditOp::ExtrudeVerts;
+					c.op = (st->editSelMask & 4)   ? renderer::NkMeshEditOp::NK_MeshEditOp_Extrude
+							 : (st->editSelMask & 2) ? renderer::NkMeshEditOp::NK_MeshEditOp_Extrude_Edges
+													 : renderer::NkMeshEditOp::NK_MeshEditOp_Extrude_Verts;
 					c.extrude.individual = st->extrudeIndividual;
 					c.extrude.offset = st->modalVal;
 					break;
@@ -1785,14 +1785,14 @@ namespace nkentseu {
 					// TO SPHERE : centre = PIVOT courant ramene en espace maillage (les 5 modes
 					// de pivot sont donc reutilises tels quels) ; « origines individuelles »
 					// bascule la spherisation par ilot.
-					c.op = renderer::NkMeshEditOp::ToSphere;
+					c.op = renderer::NkMeshEditOp::NK_MeshEditOp_To_Sphere;
 					c.tosphere.center = st->modalCenterLocal;
 					c.tosphere.factor = st->modalVal;
 					c.tosphere.individual =
 						(st->editGizmo.PivotMode() == renderer::NkGizmo3D::PIVOT_INDIVIDUAL);
 					break;
 				case 8:
-					c.op = renderer::NkMeshEditOp::ShrinkFatten;
+					c.op = renderer::NkMeshEditOp::NK_MeshEditOp_Shrink_Fatten;
 					c.shrinkfatten.offset = st->modalVal;
 					break;
 			}
@@ -2123,7 +2123,7 @@ namespace nkentseu {
 			// réel avance d'un centième de sa plage (ou de 0,05 si la plage est libre).
 			// Sans cette règle, un même geste ferait passer un compteur de 1 à 2 et une
 			// distance de 0,001 à 1,001 — l'un utilisable, l'autre pas.
-			if (p->type == renderer::NkModParamType::Nk_ModParamType_Vec3) {
+			if (p->type == renderer::NkModParamType::NK_ModParamType_Vec3) {
 				NkVec3f v{0.f, 0.f, 0.f};
 				m.GetParamVec3(p->name, v);
 				const float32 stepv = 0.25f * (float32)dir;
@@ -2134,10 +2134,10 @@ namespace nkentseu {
 				float32 v = 0.f;
 				m.GetParam(p->name, v);
 				float32 step = 1.f;
-				if (p->type == renderer::NkModParamType::Nk_ModParamType_Bool)
+				if (p->type == renderer::NkModParamType::NK_ModParamType_Bool)
 					v = (v >= 0.5f) ? 0.f : 1.f;
 				else {
-					if (p->type == renderer::NkModParamType::Nk_ModParamType_Float)
+					if (p->type == renderer::NkModParamType::NK_ModParamType_Float)
 						step = (p->maxV > p->minV) ? (p->maxV - p->minV) * 0.01f : 0.05f;
 					v += step * (float32)dir;
 				}
@@ -2407,15 +2407,15 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 		// Helper d'affichage : nom court de PCFMode
 		static const char *PcfModeName(NkPCFMode m) {
 			switch (m) {
-				case NkPCFMode::NONE:
+				case NkPCFMode::NK_PCFMode_None:
 					return "NONE";
-				case NkPCFMode::PCF3x3:
+				case NkPCFMode::NK_PCFMode_PCF3_X3:
 					return "PCF3x3";
-				case NkPCFMode::PCF5x5:
+				case NkPCFMode::NK_PCFMode_PCF5_X5:
 					return "PCF5x5";
-				case NkPCFMode::POISSON:
+				case NkPCFMode::NK_PCFMode_Poisson:
 					return "POISSON";
-				case NkPCFMode::PCSS:
+				case NkPCFMode::NK_PCFMode_PCSS:
 					return "PCSS";
 			}
 			return "?";
@@ -3453,13 +3453,13 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 			// LE VENT (2026-09-05) : NK_VFX_WIND / NK_SPH_WIND = uniform|vortex|turb|curl:strength[:frequence]
 			auto parseWind = [](const char *s, NkForceField &f) {
 				if (!s || !s[0]) return;
-				if (s[0] == 'u') f.type = NkForceFieldType::UNIFORM;
-				else if (s[0] == 'v') f.type = NkForceFieldType::VORTEX;
-				else if (s[0] == 't') f.type = NkForceFieldType::TURBULENCE;
-				else if (s[0] == 'c') f.type = NkForceFieldType::CURL;
+				if (s[0] == 'u') f.type = NkForceFieldType::NK_ForceFieldType_Uniform;
+				else if (s[0] == 'v') f.type = NkForceFieldType::NK_ForceFieldType_Vortex;
+				else if (s[0] == 't') f.type = NkForceFieldType::NK_ForceFieldType_Turbulence;
+				else if (s[0] == 'c') f.type = NkForceFieldType::NK_ForceFieldType_Curl;
 				const char *c1 = std::strchr(s, ':');
 				if (c1) { f.strength = (float32)std::atof(c1 + 1); const char *c2 = std::strchr(c1 + 1, ':'); if (c2) f.frequency = (float32)std::atof(c2 + 1); }
-				f.direction = (f.type == NkForceFieldType::VORTEX) ? NkVec3f{0.f, 1.5f, 0.f} : NkVec3f{1.f, 0.f, 0.f};
+				f.direction = (f.type == NkForceFieldType::NK_ForceFieldType_Vortex) ? NkVec3f{0.f, 1.5f, 0.f} : NkVec3f{1.f, 0.f, 0.f};
 				f.axis = {0.f, 1.f, 0.f};
 				f.radius = 0.5f;
 			};
@@ -3482,7 +3482,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 			if (const char *wt = std::getenv("NK_WIND_TEST"); wt && wt[0] == '1') {
 				for (int kind = 0; kind < 2; ++kind) {
 					NkForceField f;
-					f.type = kind == 0 ? NkForceFieldType::CURL : NkForceFieldType::TURBULENCE;
+					f.type = kind == 0 ? NkForceFieldType::NK_ForceFieldType_Curl : NkForceFieldType::NK_ForceFieldType_Turbulence;
 					f.strength = 1.f; f.frequency = 2.f; f.seed = 3.f;
 					double sumDiv = 0.0, sumA = 0.0; const float32 e = 0.002f; uint32 nsamp = 0;
 					for (int i = 0; i < 10; ++i) for (int j = 0; j < 10; ++j) for (int k = 0; k < 10; ++k) {
@@ -3566,13 +3566,13 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					fd.maxParticles = nb + 16;
 					fd.sizeStart = fd.sizeEnd = d * 1.6f;
 					fd.colorStart = fd.colorEnd = {0.25f, 0.55f, 1.f, 0.9f};
-					fd.blend = NkBlendMode::NK_ALPHA;
+					fd.blend = NkBlendMode::NK_BlendMode_Alpha;
 					fd.gravity = {0.f, 0.f, 0.f}; // la gravite est celle du solveur
 					fd.solver = &sSph;
 					parseWind(std::getenv("NK_SPH_WIND"), fd.field);
 					// NK_SPH_TARGET=cpu|gpu : la cible du fluide (defaut AUTO = GPU si compute, 2026-09-05)
 					if (const char *tg = std::getenv("NK_SPH_TARGET"); tg && tg[0])
-						fd.simTarget = (tg[0] == 'g') ? NkSimTarget::GPU : (tg[0] == 'c') ? NkSimTarget::CPU : NkSimTarget::AUTO;
+						fd.simTarget = (tg[0] == 'g') ? NkSimTarget::NK_SimTarget_GPU : (tg[0] == 'c') ? NkSimTarget::NK_SimTarget_CPU : NkSimTarget::NK_SimTarget_Auto;
 					NkEmitterId fid = vfx->CreateEmitter(fd);
 					vfx->SpawnBirths(fid, births.Data(), (uint32)births.Size());
 					std::fprintf(stderr, "[SPH PROBE] scene=%s particules=%u h=%g d=%g masse=%g rho0=%g k=%g mu=%g nu=%g chaud=%d (s=%g) n2=%g vmaxfilet=%g pression=%d boite=[%g,%g,%g]-[%g,%g,%g]\n",
@@ -3774,10 +3774,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					// plutot que de toucher un registre partage avec d'autres chantiers.
 					if (auto *mats = ctx.renderer->GetMaterials()) {
 						renderer::NkMaterialTemplateDesc d;
-						d.type = renderer::NkMaterialType::NK_PBR_METALLIC;
+						d.type = renderer::NkMaterialType::NK_MaterialType_PBR_Metallic;
 						d.name = "Ocean_Water";
-						d.queue = renderer::NkRenderQueue::NK_OPAQUE;
-						d.cullMode = renderer::NkCullMode::NK_NONE;
+						d.queue = renderer::NkRenderQueue::NK_RenderQueue_Opaque;
+						d.cullMode = renderer::NkCullMode::NK_CullMode_None;
 						d.vertSrcGL = "Water"; // le HINT : Resources/NKRenderer/Shaders/Water/
 						const NkMatHandle tpl = mats->RegisterTemplate(d);
 						if (auto *inst = mats->CreateInstance(tpl))
@@ -3886,7 +3886,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					if (const char *pm = std::getenv("NK_VFX_MASS"); pm && pm[0]) d.particleMass = (float32)std::atof(pm); // kg : le vent (newtons) / masse
 					// NK_VFX_TARGET=cpu|gpu : la cible de simulation demandee (defaut AUTO = GPU si compute) (2026-09-05).
 					if (const char *tg = std::getenv("NK_VFX_TARGET"); tg && tg[0])
-						d.simTarget = (tg[0] == 'g') ? NkSimTarget::GPU : (tg[0] == 'c') ? NkSimTarget::CPU : NkSimTarget::AUTO;
+						d.simTarget = (tg[0] == 'g') ? NkSimTarget::NK_SimTarget_GPU : (tg[0] == 'c') ? NkSimTarget::NK_SimTarget_CPU : NkSimTarget::NK_SimTarget_Auto;
 					// NK_VFX_DETERMINISTE=1 : fontaine SANS hasard (direction fixe, vitesse fixe, vie fixe ; la rotation
 					// reste tiree mais le disque de repli est symetrique) -- deux cibles doivent donner la meme image (2026-09-05).
 					if (const char *dm = std::getenv("NK_VFX_DETERMINISTE"); dm && dm[0] == '1') {
@@ -3899,13 +3899,13 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					// NK_VFX_BLEND=additive|alpha|opaque : le melange declare (2026-09-04).
 					if (const char *bm = std::getenv("NK_VFX_BLEND"); bm && bm[0]) {
 						if (bm[0] == 'a' && bm[1] == 'l')
-							d.blend = NkBlendMode::NK_ALPHA;
+							d.blend = NkBlendMode::NK_BlendMode_Alpha;
 						else if (bm[0] == 'o')
-							d.blend = NkBlendMode::NK_OPAQUE;
+							d.blend = NkBlendMode::NK_BlendMode_Opaque;
 						else if (bm[0] == 'm')
-							d.blend = NkBlendMode::NK_MULTIPLY; // pas de fabrique : le repli doit se DIRE
+							d.blend = NkBlendMode::NK_BlendMode_Multiply; // pas de fabrique : le repli doit se DIRE
 						else
-							d.blend = NkBlendMode::NK_ADDITIVE;
+							d.blend = NkBlendMode::NK_BlendMode_Additive;
 						std::fprintf(stderr, "[VFX PROBE] blend demande : %s -> mode %u\n", bm, (unsigned)d.blend);
 					}
 					// Borne 2 (2026-09-04). NK_VFX_TEXTURE=damier : un damier 2x2 (magenta / vert,
@@ -4029,7 +4029,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				st->maskedTex = texLib->Create(td);
 				// NB : le template PBR est enregistre sous "Default_PBR" — on passe
 				// par l'overload TYPE (pas de nom en dur qui casse silencieusement).
-				st->maskedMat = NkMaterial::Create(ctx.renderer->GetMaterials(), NkMaterialType::NK_PBR_METALLIC);
+				st->maskedMat = NkMaterial::Create(ctx.renderer->GetMaterials(), NkMaterialType::NK_MaterialType_PBR_Metallic);
 				if (!st->maskedMat)
 					logger.Errorf("[Demo3D] Creation material panneau masked KO\n");
 				if (st->maskedMat && st->maskedTex.IsValid())
@@ -4488,7 +4488,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						return;
 					}
 					if (k == NkKey::NK_F8 || k == NkKey::NK_F9) {
-						const int32 last = (int32)renderer::NkModifierType::SmoothByAngle;
+						const int32 last = (int32)renderer::NkModifierType::NK_ModifierType_Smooth_By_Angle;
 						st->editModTypePick += (k == NkKey::NK_F9) ? 1 : -1;
 						if (st->editModTypePick < 0)
 							st->editModTypePick = last;
@@ -4726,8 +4726,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					if (k == NkKey::NK_S) {
 						const renderer::NkLightScaleMeaning sm = LGZ::ScaleMeaning(SL.type);
 						logger.Info("[Demo3D][LUMIERE] echelle -> {0}\n",
-									sm == renderer::NkLightScaleMeaning::Range		  ? "portee"
-									: sm == renderer::NkLightScaleMeaning::Dimensions ? "dimensions"
+									sm == renderer::NkLightScaleMeaning::NK_LightScaleMeaning_Range		  ? "portee"
+									: sm == renderer::NkLightScaleMeaning::NK_LightScaleMeaning_Dimensions ? "dimensions"
 																				  : "aucun parametre (directionnelle)");
 					}
 				}
@@ -4802,8 +4802,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						case NkKey::NK_F10:
 							cfg.shadowBias = 0.001f;
 							cfg.softness = 0.003f;
-							cfg.quality = NkVSMShadowQuality::PCF5x5;
-							st->pcfIdx = (int32)NkVSMShadowQuality::PCF5x5;
+							cfg.quality = NkVSMShadowQuality::NK_VSMShadowQuality_PCF5_X5;
+							st->pcfIdx = (int32)NkVSMShadowQuality::NK_VSMShadowQuality_PCF5_X5;
 							break;
 						default:
 							break;
@@ -7064,7 +7064,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				// [0] Soleil directionnel
 				NkLightDesc &sun = st->lights[0];
 				sun = NkLightDesc{};
-				sun.type = NkLightType::NK_DIRECTIONAL;
+				sun.type = NkLightType::NK_LightType_Directional;
 				sun.direction = {-0.4f, -1.f, -0.3f};
 				sun.color = {1.f, 0.95f, 0.85f};
 				sun.intensity = 3.f;
@@ -7076,7 +7076,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				// au soleil et au spot. Legerement haute pour ne pas etre dans le sol.
 				NkLightDesc &redLight = st->lights[1];
 				redLight = NkLightDesc{};
-				redLight.type = NkLightType::NK_POINT;
+				redLight.type = NkLightType::NK_LightType_Point;
 				redLight.position = {3.f, 2.5f, 0.f};
 				redLight.color = {1.f, 0.2f, 0.1f};
 				redLight.intensity = 12.f;
@@ -7088,7 +7088,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				// [2] Fill bleue
 				NkLightDesc &blue = st->lights[2];
 				blue = NkLightDesc{};
-				blue.type = NkLightType::NK_POINT;
+				blue.type = NkLightType::NK_LightType_Point;
 				blue.position = {-2.f, 1.f, 1.f};
 				blue.color = {0.2f, 0.5f, 1.f};
 				blue.intensity = 2.5f;
@@ -7099,7 +7099,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				// [3] Spot avec cookie procedural « barreaux » projete au sol.
 				NkLightDesc &spot = st->lights[3];
 				spot = NkLightDesc{};
-				spot.type = NkLightType::NK_SPOT;
+				spot.type = NkLightType::NK_LightType_Spot;
 				spot.position = {3.f, 4.f, 0.f};
 				spot.direction = (NkVec3f{0.f, 0.f, 0.f} - spot.position).Normalized();
 				spot.color = {1.f, 0.95f, 0.85f};
@@ -8929,7 +8929,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					if (st->editDragSnapValid) {
 						st->editHistory.Commit(st->editDragSnap);
 						renderer::NkMeshEditCommand mc;
-						mc.op = renderer::NkMeshEditOp::Move;
+						mc.op = renderer::NkMeshEditOp::NK_MeshEditOp_Move;
 						const uint32 hv = st->editHE.VertCount(), bv = st->editDragSnap.VertCount();
 						for (uint32 i = 0; i < hv && i < bv; ++i) {
 							NkVec3f d = st->editHE.verts[i].pos - st->editDragSnap.verts[i].pos;

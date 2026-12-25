@@ -88,7 +88,7 @@ namespace {
 		c.api = dev->GetApi();
 		c.width = 256;
 		c.height = 256;
-		c.subsystems = NK_SS_RENDER3D; // c est ce drapeau qui declenche InitEnvironment
+		c.subsystems = NK_SubsystemFlags_Render_3D; // c est ce drapeau qui declenche InitEnvironment
 		c.ibl.enabled = iblActive;
 		return c;
 	}

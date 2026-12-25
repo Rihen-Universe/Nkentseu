@@ -233,7 +233,7 @@ namespace nkentseu {
 			st->rig = st->ik.CreateRig(1);
 			NkIKChainDesc desc;
 			desc.name = "arm";
-			desc.solver = NkIKMethod::NK_FABRIK;
+			desc.solver = NkIKMethod::NK_IKMethod_Fabrik;
 			desc.maxIterations = 16;
 			desc.tolerance = 0.0005f;
 			for (uint32 i = 0; i < (uint32)st->chain.Size(); ++i) {
@@ -427,14 +427,14 @@ namespace nkentseu {
 			sc.camera = cam;
 			sc.time = t;
 			NkLightDesc sun;
-			sun.type = NkLightType::NK_DIRECTIONAL;
+			sun.type = NkLightType::NK_LightType_Directional;
 			sun.direction = {-0.4f, -0.8f, -0.5f};
 			sun.color = {1.f, 0.97f, 0.92f};
 			sun.intensity = 2.2f;
 			sun.castShadow = true;
 			sc.lights.PushBack(sun);
 			NkLightDesc fill;
-			fill.type = NkLightType::NK_DIRECTIONAL;
+			fill.type = NkLightType::NK_LightType_Directional;
 			fill.direction = {0.5f, -0.3f, 0.6f};
 			fill.color = {0.6f, 0.7f, 0.9f};
 			fill.intensity = 0.8f;

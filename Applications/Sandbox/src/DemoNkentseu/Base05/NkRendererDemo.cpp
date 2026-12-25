@@ -312,24 +312,24 @@ int nkmain(const NkEntryState &state) {
 	// ── Lumières ──────────────────────────────────────────────────────────────
 
 	// Soleil (directionnel principal)
-	auto sunEntity = scene.CreateLight("Sun", NkLightType::NK_DIRECTIONAL, {0, 10, -5});
+	auto sunEntity = scene.CreateLight("Sun", NkLightType::NK_LightType_Directional, {0, 10, -5});
 	auto *sunLight = sunEntity.GetLight();
-	sunLight->SetType(NkLightType::NK_DIRECTIONAL);
+	sunLight->SetType(NkLightType::NK_LightType_Directional);
 	sunLight->SetColor({1.0f, 0.95f, 0.85f, 1.f});
 	sunLight->SetIntensity(3.f);
 	sunLight->CastShadow(true);
 	sunLight->light.direction = {0.3f, -1.f, 0.5f};
 
 	// Point light rouge (accentuation)
-	auto redLight = scene.CreateLight("RedPoint", NkLightType::NK_POINT, {-3, 1.5f, 0});
+	auto redLight = scene.CreateLight("RedPoint", NkLightType::NK_LightType_Point, {-3, 1.5f, 0});
 	redLight.GetLight()->SetColor({1, 0.2f, 0.1f, 1});
 	redLight.GetLight()->SetIntensity(5.f);
 	redLight.GetLight()->SetRange(8.f);
 	redLight.GetLight()->CastShadow(false);
 
 	// Spot bleu (ambiance)
-	auto blueSpot = scene.CreateLight("BlueSpot", NkLightType::NK_SPOT, {3, 3, 2});
-	blueSpot.GetLight()->SetType(NkLightType::NK_SPOT);
+	auto blueSpot = scene.CreateLight("BlueSpot", NkLightType::NK_LightType_Spot, {3, 3, 2});
+	blueSpot.GetLight()->SetType(NkLightType::NK_LightType_Spot);
 	blueSpot.GetLight()->SetColor({0.3f, 0.5f, 1.f, 1});
 	blueSpot.GetLight()->SetIntensity(8.f);
 	blueSpot.GetLight()->SetRange(10.f);

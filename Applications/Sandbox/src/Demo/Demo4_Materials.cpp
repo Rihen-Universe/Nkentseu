@@ -229,16 +229,16 @@ namespace nkentseu {
 			// cuivre noirci en bas, blend via UV.y) au lieu de Unlit. Visualise
 			// immediatement le mecanisme N-couches.
 			static const NkMaterialType kTypes[5] = {
-				NkMaterialType::NK_PBR_METALLIC, NkMaterialType::NK_PBR_METALLIC,
-				NkMaterialType::NK_TOON,		 NkMaterialType::NK_ANIME,
-				NkMaterialType::NK_UNLIT, // 5e sphere Unlit (Layered pas encore migre en NkSL -> DX KO)
+				NkMaterialType::NK_MaterialType_PBR_Metallic, NkMaterialType::NK_MaterialType_PBR_Metallic,
+				NkMaterialType::NK_MaterialType_Toon,		 NkMaterialType::NK_MaterialType_Anime,
+				NkMaterialType::NK_MaterialType_Unlit, // 5e sphere Unlit (Layered pas encore migre en NkSL -> DX KO)
 			};
 
 			for (int i = 0; i < 5; i++) {
 				st->mats[i] = NkMaterial::Create(matSys, kTypes[i]);
 				if (!st->mats[i] || !st->mats[i]->IsValid()) {
 					logger.Warnf("[Demo4] Materiau [{0}] ({1}) invalide — fallback tint seul\n", i, st->matNames[i]);
-				} else if (kTypes[i] == NkMaterialType::NK_LAYERED) {
+				} else if (kTypes[i] == NkMaterialType::NK_MaterialType_Layered) {
 					// Configure le layered : or brillant (haut) + cuivre noirci (bas).
 					NkPBRParams gold;
 					gold.albedo = {1.00f, 0.78f, 0.20f, 1.f};
@@ -267,7 +267,7 @@ namespace nkentseu {
 			{
 				// Materiau du sol : ReflFloor — shader dédié screen-space UV pour le reflet
 				// roughness=0.05 → 95% de réflectivité (quasi miroir)
-				st->floorMat = NkMaterial::Create(matSys, NkMaterialType::NK_REFL_FLOOR);
+				st->floorMat = NkMaterial::Create(matSys, NkMaterialType::NK_MaterialType_Refl_Floor);
 				if (st->floorMat && st->floorMat->IsValid()) {
 					st->floorMat->SetAlbedo({0.55f, 0.55f, 0.60f})->SetRoughness(0.05f);
 				// NK_REFL_MODEL=<0-3> : force le modele de reflexion au demarrage
@@ -298,7 +298,7 @@ namespace nkentseu {
 					// cotes. Sphere du dessus refletees sur la face avant, sphere du
 					// dessous refletees sur la face arriere.
 					desc.twoSided = true;
-					desc.faceMode = NkPlanarFaceMode::BOTH;
+					desc.faceMode = NkPlanarFaceMode::NK_PlanarFaceMode_Both;
 					if (st->floorMat && st->floorMat->IsValid())
 						desc.targetMaterial = st->floorMat->GetInstHandle();
 					st->reflHandle = refl->Register(desc);
@@ -314,10 +314,10 @@ namespace nkentseu {
 				if (matLib && matLib->IsValid()) {
 					// Construire un NkMaterialAsset code-driven (Gold metallic).
 					NkMaterialAsset gold;
-					gold.type = NkMaterialType::NK_PBR_METALLIC;
+					gold.type = NkMaterialType::NK_MaterialType_PBR_Metallic;
 					gold.name = NkString("Gold");
-					gold.queue = NkRenderQueue::NK_OPAQUE;
-					gold.cullMode = nkentseu::renderer::NkCullMode::NK_NONE;
+					gold.queue = NkRenderQueue::NK_RenderQueue_Opaque;
+					gold.cullMode = nkentseu::renderer::NkCullMode::NK_CullMode_None;
 					gold.pbr.albedo = {1.00f, 0.78f, 0.20f, 1.f};
 					gold.pbr.metallic = 1.0f;
 					gold.pbr.roughness = 0.15f;
@@ -557,7 +557,7 @@ namespace nkentseu {
 
 			// Soleil directionnel
 			NkLightDesc sun;
-			sun.type = NkLightType::NK_DIRECTIONAL;
+			sun.type = NkLightType::NK_LightType_Directional;
 			sun.direction = {-0.5f, -1.f, -0.4f};
 			// Sous NK_GI_TEST, le soleil vient de la DROITE pour frapper la face du
 			// mur rouge tournée vers les sphères : un rebond ne se voit que si la
@@ -573,7 +573,7 @@ namespace nkentseu {
 
 			// Fill bleue douce
 			NkLightDesc fill;
-			fill.type = NkLightType::NK_POINT;
+			fill.type = NkLightType::NK_LightType_Point;
 			fill.position = {0.f, 4.f, 4.f};
 			fill.color = {0.4f, 0.5f, 0.9f};
 			fill.intensity = 2.5f;

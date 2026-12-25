@@ -291,7 +291,7 @@ namespace nkentseu {
 			sctx.time = ctx.totalTime;
 
 			NkLightDesc sun;
-			sun.type = NkLightType::NK_DIRECTIONAL;
+			sun.type = NkLightType::NK_LightType_Directional;
 			sun.direction = {-0.4f, -0.8f, -0.5f};
 			sun.color = {1.f, 0.97f, 0.92f};
 			sun.intensity = 1.5f; // modere : evite que les textures saturees bloom

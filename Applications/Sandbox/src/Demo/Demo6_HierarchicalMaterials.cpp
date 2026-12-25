@@ -78,7 +78,7 @@ namespace nkentseu {
 			st->meshPlane = meshSys->GetPlane();
 
 			// ── Materiau PARENT ────────────────────────────────────────────────────
-			st->parent = NkMaterial::Create(matSys, NkMaterialType::NK_PBR_METALLIC);
+			st->parent = NkMaterial::Create(matSys, NkMaterialType::NK_MaterialType_PBR_Metallic);
 			if (!st->parent || !st->parent->IsValid()) {
 				logger.Errorf("[Demo6] Parent invalide\n");
 				delete st;
@@ -138,7 +138,7 @@ namespace nkentseu {
 					// R : reset override albedo sur childB (re-link au parent)
 					case NkKey::NK_R: {
 						if (state->childB)
-							state->childB->ResetPBROverride(NK_PBR_O_ALBEDO);
+							state->childB->ResetPBROverride(NK_PBROverrideBit_Albedo);
 						logger.Info("[Demo6] childB reset albedo -> follow parent\n");
 						break;
 					}
@@ -146,8 +146,8 @@ namespace nkentseu {
 					// (T est deja utilise par DemoCamera pour toggle auto-orbit)
 					case NkKey::NK_Y: {
 						if (state->childC) {
-							state->childC->ResetPBROverride(NK_PBR_O_METALLIC);
-							state->childC->ResetPBROverride(NK_PBR_O_ROUGHNESS);
+							state->childC->ResetPBROverride(NK_PBROverrideBit_Metallic);
+							state->childC->ResetPBROverride(NK_PBROverrideBit_Roughness);
 						}
 						logger.Info("[Demo6] childC reset metallic+roughness -> follow parent\n");
 						break;
@@ -202,7 +202,7 @@ namespace nkentseu {
 
 			// Lumieres
 			NkLightDesc sun;
-			sun.type = NkLightType::NK_DIRECTIONAL;
+			sun.type = NkLightType::NK_LightType_Directional;
 			sun.direction = {-0.5f, -1.f, -0.4f};
 			sun.color = {1.f, 0.95f, 0.9f};
 			sun.intensity = 3.5f;
@@ -210,7 +210,7 @@ namespace nkentseu {
 			sctx.lights.PushBack(sun);
 
 			NkLightDesc fill;
-			fill.type = NkLightType::NK_POINT;
+			fill.type = NkLightType::NK_LightType_Point;
 			fill.position = {0.f, 4.f, 4.f};
 			fill.color = {0.4f, 0.5f, 0.9f};
 			fill.intensity = 2.5f;

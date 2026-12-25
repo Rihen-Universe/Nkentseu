@@ -108,7 +108,7 @@ namespace nkentseu {
 				p.id = (uint64)(i + 1);
 				p.x = ((float32)i - (float32)(nPanels - 1) * 0.5f) * 8.f;
 				p.label = kSrc[i].label;
-				p.mat = NkMaterial::Create(matSys, NkMaterialType::NK_PBR_METALLIC);
+				p.mat = NkMaterial::Create(matSys, NkMaterialType::NK_MaterialType_PBR_Metallic);
 				if (p.mat)
 					p.mat->SetRoughness(0.85f)->SetMetallic(0.f);
 				st->stream.RegisterTexture(p.id, NkString(kSrc[i].path));
@@ -240,7 +240,7 @@ namespace nkentseu {
 			NkSceneContext sctx;
 			sctx.camera = cam;
 			NkLightDesc sun;
-			sun.type = NkLightType::NK_DIRECTIONAL;
+			sun.type = NkLightType::NK_LightType_Directional;
 			sun.direction = {-0.35f, -0.8f, -0.5f};
 			sun.color = {1.f, 0.98f, 0.95f};
 			sun.intensity = 2.4f;
@@ -267,14 +267,14 @@ namespace nkentseu {
 				dc.transform = NkMat4f::Translate({p.x, 2.2f, 0.f}) * NkMat4f::Scale({4.f, 4.f, 0.15f});
 				dc.aabb = {{p.x - 2.1f, 0.1f, -0.2f}, {p.x + 2.1f, 4.3f, 0.2f}};
 				dc.castShadow = true;
-				if (s == NkStreamState::NK_RESIDENT && p.mat) {
+				if (s == NkStreamState::NK_StreamState_Resident && p.mat) {
 					dc.material = p.mat->GetInstHandle();
 					// Fondu gris -> blanc : la texture "arrive" en douceur.
 					const float32 f = 0.35f + 0.65f * p.fadeIn;
 					dc.tint = {f, f, f};
-				} else if (s == NkStreamState::NK_LOADING) {
+				} else if (s == NkStreamState::NK_StreamState_Loading) {
 					dc.tint = {0.9f, 0.85f, 0.2f}; // jaune : worker en cours
-				} else if (s == NkStreamState::NK_PENDING) {
+				} else if (s == NkStreamState::NK_StreamState_Pending) {
 					dc.tint = {0.9f, 0.55f, 0.15f}; // orange : en file
 				} else {
 					dc.tint = {0.35f, 0.36f, 0.4f}; // gris : pas en VRAM

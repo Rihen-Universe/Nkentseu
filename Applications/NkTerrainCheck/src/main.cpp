@@ -15,7 +15,7 @@
 //
 //   (t1) l'image se lit, le maillage se construit, les nombres sont ceux des
 //        formules -- ecrites AVANT, dans NkTerrainHeightMap.h.
-//        NEGATIF : image 1x1 -> REFUS NOMME (NK_IMAGE_TROP_PETITE).
+//        NEGATIF : image 1x1 -> REFUS NOMME (NK_TerrainStatut_Image_Trop_Petite).
 //
 //   (t2) LA HAUTEUR EST CELLE DE L'IMAGE. Le critere central. Sommet par sommet,
 //        ecart maximal ecrit.
@@ -205,7 +205,7 @@ static void AppliquerMutationPoids(NkVector<NkTerrainPoids> &poids) {
 		// donc l'ecart de somme attendu est 0.5 x 0.017413 = 0.0087. Un
 		// desequilibre qu'aucune image ne montrerait doit quand meme rougir.
 		for (uint32 k = 0; k < (uint32)poids.Size(); ++k)
-			poids[k].w[NK_TERRAIN_ROCHE] *= 1.5f;
+			poids[k].w[NK_TerrainCouche_Roche] *= 1.5f;
 		return;
 	}
 	if (gMutation == Mutation::SPLAT_COUCHE0) {
@@ -370,7 +370,7 @@ static bool ConstruireEtVerifier(const char *nom, const NkImage &img, const NkTe
 								 ResultatTerrain &r) {
 	uint32 N = 0, M = 0;
 	NkTerrainStatut st = NkTerrainLireNiveaux(img, p, r.niveaux, N, M);
-	if (st != NkTerrainStatut::NK_OK) {
+	if (st != NkTerrainStatut::NK_TerrainStatut_OK) {
 		Cas(nom, false, NkFormat("lecture des niveaux : {0}", NkString(NkTerrainStatutNom(st))));
 		return false;
 	}
@@ -378,7 +378,7 @@ static bool ConstruireEtVerifier(const char *nom, const NkImage &img, const NkTe
 	r.M = M;
 
 	st = NkTerrainDepuisHeightMap(img, p, r.mesh);
-	if (st != NkTerrainStatut::NK_OK) {
+	if (st != NkTerrainStatut::NK_TerrainStatut_OK) {
 		Cas(nom, false, NkFormat("construction : {0}", NkString(NkTerrainStatutNom(st))));
 		return false;
 	}
@@ -747,7 +747,7 @@ bool Scene::Monter() {
 	// celle qu'on a demandee (correctif de NkMsaaVulkanCheck du 27/08).
 	if (device->GetApi() != NkGraphicsApi::NK_GFX_API_DX11)
 		return false;
-	if (texLib.Init(device, nullptr) != NkRResult::NK_OK)
+	if (texLib.Init(device, nullptr) != NkRResult::NK_RResult_OK)
 		return false;
 	if (!shaders.Init(device, device->GetApi(), /*useNkSL=*/true))
 		return false;
@@ -1117,7 +1117,7 @@ int main(int argc, char **argv) {
 	{
 		NkEditMesh vide;
 		const NkTerrainStatut st = NkTerrainDepuisHeightMap(imgE, p, vide);
-		Cas("1x1 -> refus nomme", st == NkTerrainStatut::NK_IMAGE_TROP_PETITE,
+		Cas("1x1 -> refus nomme", st == NkTerrainStatut::NK_TerrainStatut_Image_Trop_Petite,
 			NkFormat("statut={0} (attendu NK_IMAGE_TROP_PETITE) . maillage laisse a {1} sommets (attendu 0)",
 					 NkString(NkTerrainStatutNom(st)), vide.VertCount()));
 	}
@@ -1192,7 +1192,7 @@ int main(int argc, char **argv) {
 
 	if (rA.construit) {
 		const NkTerrainStatut st = NkTerrainPoidsDuMaillage(rA.mesh, sp, poidsA);
-		if (st != NkTerrainStatut::NK_OK) {
+		if (st != NkTerrainStatut::NK_TerrainStatut_OK) {
 			Cas("A / p1 production", false, NkFormat("statut={0}", NkString(NkTerrainStatutNom(st))));
 		} else {
 			AppliquerMutationPoids(poidsA);
@@ -1218,7 +1218,7 @@ int main(int argc, char **argv) {
 			const float32 kRocheAttendu = 0.017413f;
 			float32 rocheMin = 2.f, rocheMax = -1.f;
 			for (uint32 k = 0; k < (uint32)poidsA.Size(); ++k) {
-				const float32 wr = poidsA[k].w[NK_TERRAIN_ROCHE];
+				const float32 wr = poidsA[k].w[NK_TerrainCouche_Roche];
 				if (wr < rocheMin)
 					rocheMin = wr;
 				if (wr > rocheMax)
@@ -1244,7 +1244,7 @@ int main(int argc, char **argv) {
 
 	if (rD.construit) {
 		const NkTerrainStatut st = NkTerrainPoidsDuMaillage(rD.mesh, sp, poidsD);
-		if (st != NkTerrainStatut::NK_OK) {
+		if (st != NkTerrainStatut::NK_TerrainStatut_OK) {
 			Cas("D / p1 production", false, NkFormat("statut={0}", NkString(NkTerrainStatutNom(st))));
 		} else {
 			AppliquerMutationPoids(poidsD);
@@ -1257,10 +1257,10 @@ int main(int argc, char **argv) {
 			CompterDominantes(poidsD, domD);
 			uint32 exacts = 0;
 			for (uint32 k = 0; k < (uint32)poidsD.Size(); ++k)
-				if (poidsD[k].w[NK_TERRAIN_TERRE] == 1.f && poidsD[k].w[NK_TERRAIN_HERBE] == 0.f &&
-					poidsD[k].w[NK_TERRAIN_ROCHE] == 0.f && poidsD[k].w[NK_TERRAIN_NEIGE] == 0.f)
+				if (poidsD[k].w[NK_TerrainCouche_Terre] == 1.f && poidsD[k].w[NK_TerrainCouche_Herbe] == 0.f &&
+					poidsD[k].w[NK_TerrainCouche_Roche] == 0.f && poidsD[k].w[NK_TerrainCouche_Neige] == 0.f)
 					++exacts;
-			Cas("D / p2 NEGATIF une seule couche", domD[NK_TERRAIN_TERRE] == (uint32)poidsD.Size() &&
+			Cas("D / p2 NEGATIF une seule couche", domD[NK_TerrainCouche_Terre] == (uint32)poidsD.Size() &&
 													  exacts == (uint32)poidsD.Size(),
 				NkFormat("dominantes herbe={0} terre={1} roche={2} neige={3} . sommets a (0,1,0,0) AU BIT "
 						 "= {4}/{5}",
@@ -1275,7 +1275,7 @@ int main(int argc, char **argv) {
 		uint32 pire255 = 0;
 		const NkTerrainStatut st =
 			NkTerrainSplatmapDepuisPoids(poidsA.Data(), rA.N, rA.M, splat, &pire255);
-		const bool ok = (st == NkTerrainStatut::NK_OK) && splat.IsValid() && splat.Width() == (int32)rA.N;
+		const bool ok = (st == NkTerrainStatut::NK_TerrainStatut_OK) && splat.IsValid() && splat.Width() == (int32)rA.N;
 		// Meme regle que les captures : la splatmap d'une execution mutee ne
 		// porte pas le nom de la vraie. Elle passe par `SavePNG` et non par
 		// `NkOffscreenTarget::Capture`, donc il lui faut son propre renvoi --
