@@ -115,7 +115,7 @@ math::NkRadians EnRadians(math::NkDegrees degres) {
 // [/extrait]
 
 // [extrait:limites]
-// Exemple 6 : limites et valeurs spéciales. NK_FOUNDATION_LOG_* n'existe pas : on rend un texte.
+// Exemple 6 : limites et valeurs spéciales. NK_FOUNDATION_LOG_* écrit sur la sortie d'erreur (instable) : on rend un texte.
 const char *Valider(nk_int64 valeur, nk_size index) {
 	if (valeur < NKENTSEU_INT32_MIN || valeur > NKENTSEU_INT32_MAX) {
 		return "valeur hors de l'intervalle int32";

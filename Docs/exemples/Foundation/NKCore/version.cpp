@@ -13,8 +13,8 @@
 using namespace nkentseu;
 
 // [extrait:version]
-// Exemple 1 : les informations de version. NK_FOUNDATION_LOG_INFO et NkFoundationLog.h n'existent pas ; on affiche avec
-// NkPrintln. L'API est codée dans un entier : major sur 8 bits, minor sur 8 bits, patch sur 16 bits.
+// Exemple 1 : les informations de version. NK_FOUNDATION_LOG_INFO existe mais écrit sur la sortie d'erreur avec le chemin du source (instable) ; on
+// affiche avec NkPrintln. L'API est codée dans un entier : major sur 8 bits, minor sur 8 bits, patch sur 16 bits.
 void AfficherVersion() {
 	NkPrintln("=== Version de NKCore ===");
 	NkPrintln("Cadre     : {}", NKENTSEU_FRAMEWORK_CORE_FULL_NAME);

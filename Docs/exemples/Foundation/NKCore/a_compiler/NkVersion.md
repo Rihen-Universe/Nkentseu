@@ -14,7 +14,7 @@ portable et maintenable, avec support pour les checks conditionnels.
 **Compilés le 25/12/2026 : `../version.cpp`** (sortie vérifiée par `../version.attendu`). Ce qui ne compilait pas ou ne
 valait plus, et ce que l'exemple compilé fait à la place :
 
-`NkFoundationLog.h`, `NK_FOUNDATION_LOG_*`, `printf`/`<cstdio>`, `NKENTSEU_API_VERSION_AT_LEAST` et les fonctions `CoreInitialize*` des fragments n'existent pas : l'exemple affiche avec NkPrintln et teste la version avec `NKENTSEU_VERSION_AT_LEAST` / `NKENTSEU_VERSION_EQUALS`.
+`printf`/`<cstdio>`, `NKENTSEU_API_VERSION_AT_LEAST` et les fonctions `CoreInitialize*` des fragments n'existent pas (la bibliothèque standard est interdite, et il n'y a pas de macro de test de version d'API) ; `NK_FOUNDATION_LOG_*` existe bien (NKPlatform/NkFoundationLog.h) mais écrit sur la sortie d'erreur avec le chemin du fichier source, ce qui rend la sortie instable : l'exemple affiche avec NkPrintln et teste la version avec `NKENTSEU_VERSION_AT_LEAST` / `NKENTSEU_VERSION_EQUALS`.
 `NKENTSEU_API_EXPERIMENTAL` ajoute un avertissement d'obsolescence à chaque appel : n'appelle pas une telle fonction si tu veux zéro avertissement.
 La date de construction (`NKENTSEU_BUILD_TIMESTAMP`) change à chaque compilation : ne la compare jamais dans un test.
 
