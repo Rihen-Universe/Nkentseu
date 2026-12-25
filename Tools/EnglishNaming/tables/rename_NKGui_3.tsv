@@ -1,0 +1,25 @@
+module	kind	old_name	new_name	scope	note
+NKGui	enumerator	nkentseu::nkgui::(unnamed enum)::NK_GUI_ETAT_AUCUN	NK_GUI_STATE_NONE	Kernel/Runtime/NKGui	énumération anonyme, hors de nk_enum_values
+NKGui	enumerator	nkentseu::nkgui::(unnamed enum)::NK_GUI_ETAT_GRISE	NK_GUI_STATE_DISABLED	Kernel/Runtime/NKGui	énumération anonyme, hors de nk_enum_values
+NKGui	enumerator	nkentseu::nkgui::(unnamed enum)::NK_GUI_ETAT_COCHE	NK_GUI_STATE_CHECKED	Kernel/Runtime/NKGui	énumération anonyme, hors de nk_enum_values
+NKGui	enumerator	nkentseu::nkgui::(unnamed enum)::NK_GUI_ETAT_SELECTION	NK_GUI_STATE_SELECTED	Kernel/Runtime/NKGui	énumération anonyme, hors de nk_enum_values
+NKGui	enumerator	nkentseu::nkgui::(unnamed enum)::NK_GUI_ETAT_SURVOLE	NK_GUI_STATE_HOVERED	Kernel/Runtime/NKGui	énumération anonyme, hors de nk_enum_values
+NKGui	enumerator	nkentseu::nkgui::(unnamed enum)::NK_GUI_ETAT_ENFONCE	NK_GUI_STATE_PRESSED	Kernel/Runtime/NKGui	énumération anonyme, hors de nk_enum_values
+NKGui	enumerator	nkentseu::nkgui::(unnamed enum)::NK_GUI_ETAT_OUVERT	NK_GUI_STATE_OPEN	Kernel/Runtime/NKGui	énumération anonyme, hors de nk_enum_values
+NKGui	enumerator	nkentseu::nkgui::(unnamed enum)::NK_GUI_ETAT_REPLIE	NK_GUI_STATE_COLLAPSED	Kernel/Runtime/NKGui	énumération anonyme, hors de nk_enum_values
+NKGui	enumerator	nkentseu::nkgui::(unnamed enum)::NK_GUI_ETAT_MIXTE	NK_GUI_STATE_MIXED	Kernel/Runtime/NKGui	énumération anonyme, hors de nk_enum_values
+NKGui	enumerator	nkentseu::nkgui::(unnamed enum)::NK_GUI_ETAT_HORS_VUE	NK_GUI_STATE_OUT_OF_VIEW	Kernel/Runtime/NKGui	énumération anonyme, hors de nk_enum_values
+NKGui	enumerator	nkentseu::nkgui::(unnamed enum)::NK_GUI_ETAT_VIDE	NK_GUI_STATE_EMPTY	Kernel/Runtime/NKGui	énumération anonyme, hors de nk_enum_values
+NKGui	enumerator	nkentseu::nkgui::(unnamed enum)::NK_GUI_ETAT_COUNT	NK_GUI_STATE_COUNT	Kernel/Runtime/NKGui	énumération anonyme, hors de nk_enum_values
+NKGui	enumerator	nkentseu::nkgui::(unnamed enum)::NK_GUI_ETAT_AUCUN	NK_GUI_STATE_NONE	Applications/NKGuiInteractTest	appelant
+NKGui	enumerator	nkentseu::nkgui::(unnamed enum)::NK_GUI_ETAT_GRISE	NK_GUI_STATE_DISABLED	Applications/NKGuiInteractTest	appelant
+NKGui	enumerator	nkentseu::nkgui::(unnamed enum)::NK_GUI_ETAT_COCHE	NK_GUI_STATE_CHECKED	Applications/NKGuiInteractTest	appelant
+NKGui	enumerator	nkentseu::nkgui::(unnamed enum)::NK_GUI_ETAT_SELECTION	NK_GUI_STATE_SELECTED	Applications/NKGuiInteractTest	appelant
+NKGui	enumerator	nkentseu::nkgui::(unnamed enum)::NK_GUI_ETAT_SURVOLE	NK_GUI_STATE_HOVERED	Applications/NKGuiInteractTest	appelant
+NKGui	enumerator	nkentseu::nkgui::(unnamed enum)::NK_GUI_ETAT_ENFONCE	NK_GUI_STATE_PRESSED	Applications/NKGuiInteractTest	appelant
+NKGui	enumerator	nkentseu::nkgui::(unnamed enum)::NK_GUI_ETAT_OUVERT	NK_GUI_STATE_OPEN	Applications/NKGuiInteractTest	appelant
+NKGui	enumerator	nkentseu::nkgui::(unnamed enum)::NK_GUI_ETAT_REPLIE	NK_GUI_STATE_COLLAPSED	Applications/NKGuiInteractTest	appelant
+NKGui	enumerator	nkentseu::nkgui::(unnamed enum)::NK_GUI_ETAT_MIXTE	NK_GUI_STATE_MIXED	Applications/NKGuiInteractTest	appelant
+NKGui	enumerator	nkentseu::nkgui::(unnamed enum)::NK_GUI_ETAT_HORS_VUE	NK_GUI_STATE_OUT_OF_VIEW	Applications/NKGuiInteractTest	appelant
+NKGui	enumerator	nkentseu::nkgui::(unnamed enum)::NK_GUI_ETAT_VIDE	NK_GUI_STATE_EMPTY	Applications/NKGuiInteractTest	appelant
+NKGui	enumerator	nkentseu::nkgui::(unnamed enum)::NK_GUI_ETAT_COUNT	NK_GUI_STATE_COUNT	Applications/NKGuiInteractTest	appelant

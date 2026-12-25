@@ -201,7 +201,7 @@ static void CasPastillesOnglets() {
 			const NkGuiNote *notes = NkGuiIntrospectNotes(c, n);
 			for (int32 i = 0; i < n; ++i)
 				if (notes[i].nature == NkGuiNature::NK_GuiNature_Tab) {
-					if (notes[i].states & NK_GUI_ETAT_SELECTION)
+					if (notes[i].states & NK_GUI_STATE_SELECTED)
 						return k;
 					++k;
 				}

@@ -22,7 +22,7 @@ namespace nkentseu {
 			/// Ce qu'on peut viser : ce qu'on peut ACTIVER. Un libelle, une
 			/// region calculee ou une mesure ne se focalisent pas.
 			bool Focusable(const NkGuiNote &n) noexcept {
-				if ((n.states & (NK_GUI_ETAT_GRISE | NK_GUI_ETAT_VIDE | NK_GUI_ETAT_HORS_VUE)) != 0) {
+				if ((n.states & (NK_GUI_STATE_DISABLED | NK_GUI_STATE_EMPTY | NK_GUI_STATE_OUT_OF_VIEW)) != 0) {
 					return false;
 				}
 

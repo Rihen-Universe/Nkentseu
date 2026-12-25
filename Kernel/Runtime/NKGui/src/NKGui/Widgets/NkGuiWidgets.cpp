@@ -321,8 +321,8 @@ namespace nkentseu {
 			//    releve — c'est-a-dire exactement les boutons d'un editeur qui
 			//    soigne son apparence, donc ceux qu'on cherche le plus souvent.
 			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Button, id, label, r,
-					   static_cast<uint16>((ctx.IsDisabled() ? NK_GUI_ETAT_GRISE : 0) |
-										   (hovered ? NK_GUI_ETAT_SURVOLE : 0) | (held ? NK_GUI_ETAT_ENFONCE : 0)));
+					   static_cast<uint16>((ctx.IsDisabled() ? NK_GUI_STATE_DISABLED : 0) |
+										   (hovered ? NK_GUI_STATE_HOVERED : 0) | (held ? NK_GUI_STATE_PRESSED : 0)));
 
 			// Hook de style : l'app peut re-skinner totalement le bouton.
 			if (StyleDraw(ctx, NkGuiStyleKind::NK_GuiStyleKind_Button, r, id, label, hovered, held, false, ctx.IsDisabled()))
@@ -358,7 +358,7 @@ namespace nkentseu {
 			// derive une pour le releve seulement — elle sert a comparer deux
 			// releves, jamais a piloter une interaction.
 			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Text, ctx.GetId(s), s, r,
-					   static_cast<uint16>(ctx.IsDisabled() ? NK_GUI_ETAT_GRISE : 0));
+					   static_cast<uint16>(ctx.IsDisabled() ? NK_GUI_STATE_DISABLED : 0));
 		}
 
 		// Découpe `text` en lignes tenant dans `ww` : coupe aux ESPACES (mots), avec
@@ -448,7 +448,7 @@ namespace nkentseu {
 			// derive une pour comparer deux releves. Le releve porte le texte
 			// ENTIER, pas les lignes coupees -- c'est lui qu'un banc compare.
 			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Text, ctx.GetId(text), text, r,
-					   static_cast<uint16>(ctx.IsDisabled() ? NK_GUI_ETAT_GRISE : 0));
+					   static_cast<uint16>(ctx.IsDisabled() ? NK_GUI_STATE_DISABLED : 0));
 			for (int32 i = 0; i < n; ++i) {
 				const float32 baseY = r.y + i * lineH + ctx.font->Ascent();
 				ctx.DL().AddTextRange(face, ctx.font->TexId(), {r.x, baseY}, lb[i], le[i], col);
@@ -474,10 +474,10 @@ namespace nkentseu {
 			const bool pressed = ctx.ButtonBehavior(id, r, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held);
 
 			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Checkbox, id, label, r,
-					   static_cast<uint16>((ctx.IsDisabled() ? NK_GUI_ETAT_GRISE : 0) |
-										   (state == NkGuiCheck::NK_GuiCheck_On ? NK_GUI_ETAT_COCHE : 0) |
-										   (state == NkGuiCheck::NK_GuiCheck_Mixed ? NK_GUI_ETAT_MIXTE : 0) |
-										   (hov ? NK_GUI_ETAT_SURVOLE : 0) | (held ? NK_GUI_ETAT_ENFONCE : 0)));
+					   static_cast<uint16>((ctx.IsDisabled() ? NK_GUI_STATE_DISABLED : 0) |
+										   (state == NkGuiCheck::NK_GuiCheck_On ? NK_GUI_STATE_CHECKED : 0) |
+										   (state == NkGuiCheck::NK_GuiCheck_Mixed ? NK_GUI_STATE_MIXED : 0) |
+										   (hov ? NK_GUI_STATE_HOVERED : 0) | (held ? NK_GUI_STATE_PRESSED : 0)));
 
 			const NkRect boxR = {r.x, r.y + (r.h - box) * 0.5f, box, box};
 			// Hook de style : l'app peut redessiner la case (boîte + coche).
@@ -1095,8 +1095,8 @@ namespace nkentseu {
 			//    champ qui a le focus clavier — un pilote sait alors si sa frappe
 			//    arrivera, avant de taper.
 			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Field, id, label, field,
-					   static_cast<uint16>((ctx.IsDisabled() ? NK_GUI_ETAT_GRISE : 0) |
-										   (focused ? NK_GUI_ETAT_SELECTION : 0)));
+					   static_cast<uint16>((ctx.IsDisabled() ? NK_GUI_STATE_DISABLED : 0) |
+										   (focused ? NK_GUI_STATE_SELECTED : 0)));
 			const bool submitted = TextEditField(ctx, field, buf, bufSize, focused, flags, maxChars);
 
 			if (ctx.font && ctx.font->Valid() && label && LabelEnd(label) != label) {
@@ -1722,7 +1722,7 @@ namespace nkentseu {
 				const float32 margin = h * 0.15f;
 				ctx.DL().AddRectFilled({rv.x, rv.y + margin, 1.f, h - 2.f * margin},
 									   ctx.theme.border);
-				NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Separator, NKGUI_ID_NONE, "", rv, NK_GUI_ETAT_AUCUN);
+				NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Separator, NKGUI_ID_NONE, "", rv, NK_GUI_STATE_NONE);
 				return;
 			}
 
@@ -1739,7 +1739,7 @@ namespace nkentseu {
 				ctx.DL().AddRectFilled({r.x, r.y, r.w, 1.f}, ctx.theme.border);
 			// Sans lui, deux groupes d'un menu se lisent comme une liste plate :
 			// le releve perdrait le decoupage que l'oeil voit a l'ecran.
-			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Separator, NKGUI_ID_NONE, "", r, NK_GUI_ETAT_AUCUN);
+			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Separator, NKGUI_ID_NONE, "", r, NK_GUI_STATE_NONE);
 			// Dans un menu deroulant auto-dimensionne : contribue a la hauteur
 			// mesuree — sinon chaque separateur « vole » sa hauteur consommee et
 			// le DERNIER item du menu sort du popup (partiellement invisible).
@@ -2111,8 +2111,8 @@ namespace nkentseu {
 			//    un menu : c'est lui qui prouve qu'un corps de section est
 			//    reellement dessine -- l'inspecteur en a eu besoin le 29/08.
 			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Section, id, label, r,
-					   static_cast<uint16>((open ? NK_GUI_ETAT_OUVERT : NK_GUI_ETAT_REPLIE) |
-										   (hov ? NK_GUI_ETAT_SURVOLE : 0)));
+					   static_cast<uint16>((open ? NK_GUI_STATE_OPEN : NK_GUI_STATE_COLLAPSED) |
+										   (hov ? NK_GUI_STATE_HOVERED : 0)));
 			ctx.DL().AddRectFilled(r, hov ? ctx.theme.buttonHover : ctx.theme.header, ctx.theme.rounding);
 			const float32 a = h * 0.22f;
 			const NkVec2 cc = {r.x + 12.f, r.y + h * 0.5f};
@@ -2297,9 +2297,9 @@ namespace nkentseu {
 
 			// Avant le hook, meme raison que pour ButtonEx : `StyleDraw` sort.
 			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Element, id, label, r,
-					   static_cast<uint16>((ctx.IsDisabled() ? NK_GUI_ETAT_GRISE : 0) |
-										   (selected ? NK_GUI_ETAT_SELECTION : 0) | (hov ? NK_GUI_ETAT_SURVOLE : 0) |
-										   (held ? NK_GUI_ETAT_ENFONCE : 0)));
+					   static_cast<uint16>((ctx.IsDisabled() ? NK_GUI_STATE_DISABLED : 0) |
+										   (selected ? NK_GUI_STATE_SELECTED : 0) | (hov ? NK_GUI_STATE_HOVERED : 0) |
+										   (held ? NK_GUI_STATE_PRESSED : 0)));
 
 			// Hook de style (re-skin total de la ligne).
 			if (StyleDraw(ctx, NkGuiStyleKind::NK_GuiStyleKind_Selectable, r, id, label, hov, held, selected, ctx.IsDisabled()))
@@ -2649,9 +2649,9 @@ namespace nkentseu {
 				//    c'est justement la difference qu'un critere doit pouvoir
 				//    lire.
 				NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Tab, tid, lib, r,
-						   static_cast<uint16>((selected ? NK_GUI_ETAT_SELECTION : 0)
-											   | (en ? 0 : NK_GUI_ETAT_GRISE)
-											   | (hov ? NK_GUI_ETAT_SURVOLE : 0)));
+						   static_cast<uint16>((selected ? NK_GUI_STATE_SELECTED : 0)
+											   | (en ? 0 : NK_GUI_STATE_DISABLED)
+											   | (hov ? NK_GUI_STATE_HOVERED : 0)));
 				if (opt.icon) {
 					opt.icon(ctx, r, i, selected, en && hov, opt.iconUser);
 				} else {
@@ -2824,7 +2824,7 @@ namespace nkentseu {
 			//    Un panneau cache derriere un onglet arrive ici avec un rectangle
 			//    degenere : il est note quand meme, et marque `vide` — la
 			//    difference avec « absent du releve » est tout l'interet (C2).
-			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Panel, id, (title && *title) ? title : "", r, NK_GUI_ETAT_AUCUN);
+			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Panel, id, (title && *title) ? title : "", r, NK_GUI_STATE_NONE);
 			return BeginScrollFrame(ctx, id, content, false);
 		}
 
@@ -6167,7 +6167,7 @@ namespace nkentseu {
 			ctx.menuBarOverflows = false;
 			ctx.menuBarOverflowOpen = false;
 			ctx.menuBarOverflowCount = 0;
-			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Menu_Bar, ctx.GetId("##barre-menus"), "", rect, NK_GUI_ETAT_AUCUN);
+			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Menu_Bar, ctx.GetId("##barre-menus"), "", rect, NK_GUI_STATE_NONE);
 			return true;
 		}
 
@@ -6272,8 +6272,8 @@ namespace nkentseu {
 			const bool menuUnique = ctx.menuBarPlacedTitles == 0;
 			const char *sign = menuUnique ? "\xE2\x98\xB0" : "\xE2\x80\xA6";
 			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Menu, id, sign, titleR,
-					   static_cast<uint16>((open ? NK_GUI_ETAT_OUVERT : NK_GUI_ETAT_REPLIE) |
-										   (hov ? NK_GUI_ETAT_SURVOLE : 0)));
+					   static_cast<uint16>((open ? NK_GUI_STATE_OPEN : NK_GUI_STATE_COLLAPSED) |
+										   (hov ? NK_GUI_STATE_HOVERED : 0)));
 			if (hov || open)
 				ctx.DL().AddRectFilled(titleR, ctx.theme.buttonHover, 0.f);
 			if (menuUnique) {
@@ -6433,8 +6433,8 @@ namespace nkentseu {
 			//    exactement ce qui a laisse le sous-menu des backends non prouve
 			//    deux tours de suite.
 			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Menu, id, label, titleR,
-					   static_cast<uint16>((open ? NK_GUI_ETAT_OUVERT : NK_GUI_ETAT_REPLIE) |
-										   (hov ? NK_GUI_ETAT_SURVOLE : 0)));
+					   static_cast<uint16>((open ? NK_GUI_STATE_OPEN : NK_GUI_STATE_COLLAPSED) |
+										   (hov ? NK_GUI_STATE_HOVERED : 0)));
 
 			// Titre / entrée.
 			if (style) {
@@ -6592,8 +6592,8 @@ namespace nkentseu {
 			//    critere C3 — sans eux, le grisage exige par Rodolf sur les menus
 			//    des deux applications reste improuvable.
 			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Menu_Entry, id, label, r,
-					   static_cast<uint16>((enabled ? 0 : NK_GUI_ETAT_GRISE) | (checked ? NK_GUI_ETAT_COCHE : 0) |
-										   (hov ? NK_GUI_ETAT_SURVOLE : 0)),
+					   static_cast<uint16>((enabled ? 0 : NK_GUI_STATE_DISABLED) | (checked ? NK_GUI_STATE_CHECKED : 0) |
+										   (hov ? NK_GUI_STATE_HOVERED : 0)),
 					   shortcut);
 
 			const NkColor lc = style	   ? (enabled ? ms.text : ms.greyed)

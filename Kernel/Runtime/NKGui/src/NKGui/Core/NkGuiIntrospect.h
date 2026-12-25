@@ -66,26 +66,26 @@ namespace nkentseu {
 
 		// Etats, en MASQUE : ils se cumulent (une entree peut etre grisee ET
 		// cochee — c'est meme le cas interessant). Seuls des FAITS POSITIFS sont
-		// poses : l'absence de NK_GUI_ETAT_GRISE veut dire « actif », et il n'y a
+		// poses : l'absence de NK_GUI_STATE_DISABLED veut dire « actif », et il n'y a
 		// donc qu'une source de verite par etat.
 		/**
 		 * @enum (anonyme)
-		 * @brief Drapeaux d'état d'une note (NK_GUI_ETAT_*), combinés par OU ; l'absence d'un drapeau vaut l'état
+		 * @brief Drapeaux d'état d'une note (NK_GUI_STATE_*), combinés par OU ; l'absence d'un drapeau vaut l'état
 		 * contraire.
 		 */
 		enum : uint16 {
-			NK_GUI_ETAT_AUCUN = 0,
-			NK_GUI_ETAT_GRISE = 1u << 0,	  ///< non interactif (exige par le critere C3)
-			NK_GUI_ETAT_COCHE = 1u << 1,	  ///< coche visible (exige par le critere C3)
-			NK_GUI_ETAT_SELECTION = 1u << 2,  ///< selectionne (liste, onglet)
-			NK_GUI_ETAT_SURVOLE = 1u << 3,	  ///< sous le pointeur, occlusion resolue
-			NK_GUI_ETAT_ENFONCE = 1u << 4,	  ///< maintenu
-			NK_GUI_ETAT_OUVERT = 1u << 5,	  ///< menu deroule, noeud deplie — etat INTERMEDIAIRE (C4)
-			NK_GUI_ETAT_REPLIE = 1u << 6,	  ///< a du contenu, ferme
-			NK_GUI_ETAT_MIXTE = 1u << 7,	 ///< tri-etat indetermine
-			NK_GUI_ETAT_HORS_VUE = 1u << 8,	 ///< pose hors de la vue -> invisible (C2)
-			NK_GUI_ETAT_VIDE = 1u << 9,		 ///< rectangle degenere (w<=0 ou h<=0) (C2)
-			NK_GUI_ETAT_COUNT = 10
+			NK_GUI_STATE_NONE = 0,
+			NK_GUI_STATE_DISABLED = 1u << 0,	  ///< non interactif (exige par le critere C3)
+			NK_GUI_STATE_CHECKED = 1u << 1,	  ///< coche visible (exige par le critere C3)
+			NK_GUI_STATE_SELECTED = 1u << 2,  ///< selectionne (liste, onglet)
+			NK_GUI_STATE_HOVERED = 1u << 3,	  ///< sous le pointeur, occlusion resolue
+			NK_GUI_STATE_PRESSED = 1u << 4,	  ///< maintenu
+			NK_GUI_STATE_OPEN = 1u << 5,	  ///< menu deroule, noeud deplie — etat INTERMEDIAIRE (C4)
+			NK_GUI_STATE_COLLAPSED = 1u << 6,	  ///< a du contenu, ferme
+			NK_GUI_STATE_MIXED = 1u << 7,	 ///< tri-etat indetermine
+			NK_GUI_STATE_OUT_OF_VIEW = 1u << 8,	 ///< pose hors de la vue -> invisible (C2)
+			NK_GUI_STATE_EMPTY = 1u << 9,		 ///< rectangle degenere (w<=0 ou h<=0) (C2)
+			NK_GUI_STATE_COUNT = 10
 		};
 
 		// ⚠️ DEUX ETATS ONT ETE DECLARES PUIS RETIRES, LE 2026-08-29 :
@@ -98,7 +98,7 @@ namespace nkentseu {
 		//    « personne n'a jamais mesure ca ». C'est la meme famille que le zero
 		//    d'un champ mort, qu'on ne distingue pas du zero d'un champ vivant.
 		//    Le critere C4 (l'etat INTERMEDIAIRE) reste tenu — par
-		//    `NK_GUI_ETAT_OUVERT`, qui, lui, est pose par `BeginMenu` et prouve.
+		//    `NK_GUI_STATE_OPEN`, qui, lui, est pose par `BeginMenu` et prouve.
 		//    Les remettre demandera un producteur reel : `ctx.inputId` pour le
 		//    focus d'un champ texte, une notion d'apercu que NKGui n'a pas.
 
@@ -121,7 +121,7 @@ namespace nkentseu {
 
 				NkGuiId id = NKGUI_ID_NONE;
 				NkGuiNature nature = NkGuiNature::NK_GuiNature_Unknown;
-				uint16 states = NK_GUI_ETAT_AUCUN;
+				uint16 states = NK_GUI_STATE_NONE;
 				int16 level = 0; ///< imbrication : -1 = couche principale, 0..N = niveau de popup
 				NkRect rect = {0.f, 0.f, 0.f, 0.f};
 				char label[LabelMax] = {};
@@ -184,7 +184,7 @@ namespace nkentseu {
 		 * @param label Le libellé affiché, copié et tronqué à NkGuiNote::LabelMax - 1 octets.
 		 * @param rect Le rectangle du contrôle, pris tel quel : dégénéré ou hors vue, il est noté et marqué, jamais
 		 *        filtré.
-		 * @param states Les drapeaux NK_GUI_ETAT_* posés.
+		 * @param states Les drapeaux NK_GUI_STATE_* posés.
 		 * @param annex Texte annexe (raccourci, valeur affichée) ; nul : aucun.
 		 * @note Sans frais quand l'introspection est éteinte : un test de booléen.
 		 */
@@ -251,7 +251,7 @@ namespace nkentseu {
 		 * `nature != Count`, de cette nature). nullptr si absente.
 		 * ⚠️ RENDRE nullptr N'EST PAS « le controle est cache » : c'est « aucun
 		 *    controle de ce nom ne s'est soumis ». Un controle invisible, lui,
-		 *    EST dans le releve avec NK_GUI_ETAT_VIDE ou NK_GUI_ETAT_HORS_VUE.
+		 *    EST dans le releve avec NK_GUI_STATE_EMPTY ou NK_GUI_STATE_OUT_OF_VIEW.
 		 * @param ctx Le contexte NKGui, après EndFrame.
 		 * @param label Le libellé cherché, comparé exactement.
 		 * @param nature La nature exigée ; NkGuiNature::NK_GuiNature_Count : toute nature.
@@ -273,7 +273,7 @@ namespace nkentseu {
 		 * @fn NkGuiStatesText
 		 * @brief Ecrit les etats poses sous forme « coche,grise » dans `buf`.
 		 * Aucun etat pose -> « normal ». Rend le nombre d'octets ecrits.
-		 * @param states Les drapeaux NK_GUI_ETAT_* posés.
+		 * @param states Les drapeaux NK_GUI_STATE_* posés.
 		 * @param buf Le tampon qui reçoit le texte, terminé par zéro.
 		 * @param capacity Taille du tampon, en octets ; 0 ou moins : rien n'est écrit.
 		 * @return Le nombre d'octets écrits, sans le zéro final.

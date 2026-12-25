@@ -517,7 +517,7 @@ migration**. Aucune perte.
 > famille du zero d'un champ mort, qu'on ne distingue pas du zero d'un champ
 > vivant.
 
-**Le critere C4 reste tenu** — par `NK_GUI_ETAT_OUVERT`, qui, lui, est pose par
+**Le critere C4 reste tenu** — par `NK_GUI_STATE_OPEN`, qui, lui, est pose par
 `BeginMenu` et prouve par la recette. Les remettre demandera un producteur
 reel : `ctx.inputId` pour le focus d'un champ texte, et une notion d'apercu que
 NKGui n'a pas.

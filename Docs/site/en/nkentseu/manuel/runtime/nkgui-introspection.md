@@ -29,7 +29,7 @@ The old record published bare rectangles, with three defects:
 1. registration was manual at each call: a forgotten control was absent, as if it did not exist. Here, the widget takes
    the note, once for all its callers;
 2. what was not visible was not published. Here, a degenerate rectangle or one out of view is recorded **and marked**
-   (`NK_GUI_ETAT_VIDE`, `NK_GUI_ETAT_HORS_VUE`): absent and invisible are no longer confused;
+   (`NK_GUI_STATE_EMPTY`, `NK_GUI_STATE_OUT_OF_VIEW`): absent and invisible are no longer confused;
 3. it lived in a single application. Here, it is the base: NKEditorKit and all applications inherit it.
 
 ### Silent by default

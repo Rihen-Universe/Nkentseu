@@ -37,7 +37,7 @@ namespace nkentseu {
 				dst[i] = '\0';
 			}
 
-			const char *const kStateNames[NK_GUI_ETAT_COUNT] = {
+			const char *const kStateNames[NK_GUI_STATE_COUNT] = {
 				"grise", "coche", "selectionne", "survole", "enfonce",
 				"ouvert", "replie", "mixte", "hors-vue", "vide",
 			};
@@ -86,12 +86,12 @@ namespace nkentseu {
 			uint16 e = states;
 			if (nature != NkGuiNature::NK_GuiNature_Measure) {
 				if (rect.w <= 0.f || rect.h <= 0.f)
-					e |= NK_GUI_ETAT_VIDE;
+					e |= NK_GUI_STATE_EMPTY;
 				const float32 vw = static_cast<float32>(ctx.viewW);
 				const float32 vh = static_cast<float32>(ctx.viewH);
 				if (vw > 0.f && vh > 0.f &&
 					(rect.x + rect.w <= 0.f || rect.y + rect.h <= 0.f || rect.x >= vw || rect.y >= vh))
-					e |= NK_GUI_ETAT_HORS_VUE;
+					e |= NK_GUI_STATE_OUT_OF_VIEW;
 			}
 
 			NkGuiNote n;
@@ -113,7 +113,7 @@ namespace nkentseu {
 			if (!ctx.introspect.active)
 				return;
 			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Measure, NkGuiHashStr(key ? key : ""), key, {a, b, c, d},
-					   NK_GUI_ETAT_AUCUN);
+					   NK_GUI_STATE_NONE);
 			NkGuiIntrospectCler(ctx, key);
 		}
 
@@ -169,7 +169,7 @@ namespace nkentseu {
 			if (!buf || capacity <= 0)
 				return 0;
 			int32 n = 0;
-			for (int32 b = 0; b < NK_GUI_ETAT_COUNT; ++b) {
+			for (int32 b = 0; b < NK_GUI_STATE_COUNT; ++b) {
 				if (!(states & (1u << b)))
 					continue;
 				const char *name = kStateNames[b];
@@ -208,9 +208,9 @@ namespace nkentseu {
 
 			for (int32 i = 0; i < n; ++i) {
 				const uint16 e = ctx.introspect.notes[static_cast<uint32>(i)].states;
-				if (e & NK_GUI_ETAT_HORS_VUE)
+				if (e & NK_GUI_STATE_OUT_OF_VIEW)
 					++nOutsideView;
-				if (e & NK_GUI_ETAT_VIDE)
+				if (e & NK_GUI_STATE_EMPTY)
 					++nEmpty;
 			}
 

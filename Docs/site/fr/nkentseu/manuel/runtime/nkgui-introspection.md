@@ -32,7 +32,7 @@ L'ancien relevé publiait des rectangles seuls, avec trois défauts :
 1. l'inscription était manuelle à chaque appel : un contrôle oublié était absent, comme s'il n'existait pas. Ici, c'est
    le widget qui note, une fois pour tous ses appelants ;
 2. ce qui n'était pas visible n'était pas publié. Ici, un rectangle dégénéré ou hors de la vue est relevé **et marqué**
-   (`NK_GUI_ETAT_VIDE`, `NK_GUI_ETAT_HORS_VUE`) : absent et invisible ne se confondent plus ;
+   (`NK_GUI_STATE_EMPTY`, `NK_GUI_STATE_OUT_OF_VIEW`) : absent et invisible ne se confondent plus ;
 3. il vivait dans une seule application. Ici, c'est le socle : NKEditorKit et toutes les applications en héritent.
 
 ### Silencieuse par défaut
