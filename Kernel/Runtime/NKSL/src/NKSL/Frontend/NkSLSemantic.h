@@ -2,6 +2,7 @@
 #pragma once
 /**
  * @file NkSLSemantic.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Analyse sémantique d'un programme NkSL (version 2.1) : types, portées, liaisons, points d'entrée.
  * @ingroup NKSL
  */

@@ -2,6 +2,7 @@
 #pragma once
 /**
  * @file NkSLByteCode.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Jeu d'instructions du bytecode NkSL (cible NK_SLTarget_Bytecode).
  * @ingroup NKSL
  *

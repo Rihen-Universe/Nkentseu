@@ -2,6 +2,7 @@
 #pragma once
 /**
  * @file NkMslConventions.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Où vont les ressources en MSL : une seule convention de numérotation, partagée par ceux qui
  *        écrivent le MSL (NkShaderConverter::SpirvToMsl, le générateur MSL de NKSL) et par celui qui le lie
  *        (NkMetalDevice, NkMetalCommandBuffer).

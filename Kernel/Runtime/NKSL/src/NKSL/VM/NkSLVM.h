@@ -2,6 +2,7 @@
 #pragma once
 /**
  * @file NkSLVM.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Machine virtuelle qui exécute le bytecode NkSL (rendu logiciel).
  * @ingroup NKSL
  *

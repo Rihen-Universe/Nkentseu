@@ -2,6 +2,7 @@
 #pragma once
 /**
  * @file NkSLParser.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Analyseur syntaxique récursif descendant du langage NkSL.
  * @ingroup NKSL
  *

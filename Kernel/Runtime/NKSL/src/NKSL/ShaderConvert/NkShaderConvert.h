@@ -2,6 +2,7 @@
 #pragma once
 /**
  * @file NkShaderConvert.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Conversion de nuanceurs entre GLSL, SPIR-V, HLSL et MSL, résolution des fichiers par leurs
  *        extensions, et cache disque des conversions.
  * @note Convention d'extensions : nom.étage.format, par exemple shader.vert.glsl, shader.frag.spirv,

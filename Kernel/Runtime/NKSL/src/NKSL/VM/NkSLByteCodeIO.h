@@ -2,6 +2,7 @@
 #pragma once
 /**
  * @file NkSLByteCodeIO.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Enregistrer et relire le bytecode NkSL (fichiers .nkbc).
  * @ingroup NKSL
  *

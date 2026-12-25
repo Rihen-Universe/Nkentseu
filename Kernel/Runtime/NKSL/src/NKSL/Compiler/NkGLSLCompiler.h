@@ -2,6 +2,7 @@
 #pragma once
 /**
  * @file NkGLSLCompiler.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Compilation GLSL vers SPIR-V par libglslang (NKGLSlang, dans l'arbre).
  * @ingroup NKSL
  *

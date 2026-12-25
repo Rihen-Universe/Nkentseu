@@ -2,6 +2,7 @@
 #pragma once
 /**
  * @file NkSLAST.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les nœuds de l'arbre syntaxique (AST) du langage NkSL.
  * @ingroup NKSL
  *

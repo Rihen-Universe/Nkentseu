@@ -2,6 +2,7 @@
 #pragma once
 /**
  * @file NKSL.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief En-tête parapluie du module NKSL (Nkentseu Shader Language) : inclure ce seul fichier donne toute
  *        l'API publique (types et options, fonctions de langage, NkSLCompiler et NkSLShaderLibrary,
  *        NkGLSLToSPIRV, NkShaderConverter et les annotations).

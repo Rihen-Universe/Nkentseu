@@ -2,6 +2,7 @@
 #pragma once
 /**
  * @file NkSLTypes.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les types communs de NkSL (version 4.0) : cibles, étages, types de base, options, résultats, réflexion.
  * @ingroup NKSL
  *

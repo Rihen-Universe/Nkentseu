@@ -2,6 +2,7 @@
 #pragma once
 /**
  * @file NkShaderAnnotations.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Préprocesseur d'annotations sémantiques pour les nuanceurs GLSL Vulkan natifs.
  * @ingroup NKSL
  *

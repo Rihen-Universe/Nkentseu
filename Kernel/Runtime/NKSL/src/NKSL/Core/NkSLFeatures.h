@@ -2,6 +2,7 @@
 #pragma once
 /**
  * @file NkSLFeatures.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Capacités avancées par cible (version 4.0) et générateurs d'enveloppes pour les étages avancés.
  * @ingroup NKSL
  *

@@ -2,6 +2,7 @@
 #pragma once
 /**
  * @file NkSLCodeGenBytecode.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Générateur de bytecode : arbre syntaxique NkSL vers NkSLByteProgram.
  * @ingroup NKSL
  *

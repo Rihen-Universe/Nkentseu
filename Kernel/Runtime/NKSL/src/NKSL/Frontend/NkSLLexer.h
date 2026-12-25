@@ -2,6 +2,7 @@
 #pragma once
 /**
  * @file NkSLLexer.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Analyse lexicale du langage NkSL.
  * @ingroup NKSL
  *

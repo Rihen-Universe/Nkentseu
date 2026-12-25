@@ -2,6 +2,7 @@
 #pragma once
 /**
  * @file NkSLCodeGen.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les générateurs de code NkSL (version 4.0) : un par cible, et le relevé des liaisons.
  * @ingroup NKSL
  *

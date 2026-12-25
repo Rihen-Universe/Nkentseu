@@ -2,6 +2,7 @@
 #pragma once
 /**
  * @file NkSLSymbolTable.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Table des symboles de l'analyse sémantique NkSL : portées imbriquées, résolution des noms, surcharges.
  * @ingroup NKSL
  */

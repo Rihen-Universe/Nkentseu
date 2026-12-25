@@ -2,6 +2,7 @@
 #pragma once
 /**
  * @file NkSLCompiler.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le compilateur NkSL (version 4.0) : prétraitement, analyse, génération par cible, cache, bibliothèque.
  * @ingroup NKSL
  *
