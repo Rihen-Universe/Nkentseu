@@ -1,0 +1,19 @@
+Contenu/Scripts/Porte.lua -> lua
+py:Porte -> py
+== machine « lua »
+natives posées : oui ; chargé : oui ; classe « Porte » connue : oui
+  [script] la porte s'ouvre, force 21
+Ouvrir(21) : faite, rend 42 ; Journal appelée 1 fois
+Fermer() : absente
+  [script] la porte s'ouvre, force 80
+Ouvrir(80) : erreur ; l'erreur cite le refus : oui
+texte faux chargé : non ; erreur non vide : oui
+== machine « py »
+natives posées : oui ; chargé : oui ; classe « Porte » connue : oui
+  [script] la porte s'ouvre, force 21
+Ouvrir(21) : faite, rend 42 ; Journal appelée 1 fois
+Fermer() : absente
+  [script] la porte s'ouvre, force 80
+Ouvrir(80) : erreur ; l'erreur cite le refus : oui
+texte faux chargé : non ; erreur non vide : oui
+les deux langages : conformes

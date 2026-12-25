@@ -1,0 +1,2 @@
+module	kind	old_name	new_name	scope	note
+NKScripting	enumerator	nkentseu::scripting::NkValueKind::NK_VEC2	NK_ValueKind_Vec_2		
