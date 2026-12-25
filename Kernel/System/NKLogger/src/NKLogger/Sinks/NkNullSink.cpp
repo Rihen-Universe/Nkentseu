@@ -77,6 +77,7 @@ namespace nkentseu {
 	// DESCRIPTION : Ignore le formatter fourni (no-op avec destruction RAII)
 	// -------------------------------------------------------------------------
 	void NkNullSink::SetFormatter(memory::NkUniquePtr<NkLoggerFormatter> formatter) {
+		MarkOwnPattern();
 		// No-op : ce sink n'utilise pas de formatter interne
 		// Le formatter passé est détruit automatiquement via RAII de NkUniquePtr
 		// Thread-safe : safe pour appel concurrent
@@ -91,6 +92,7 @@ namespace nkentseu {
 	// DESCRIPTION : Ignore le pattern fourni (no-op)
 	// -------------------------------------------------------------------------
 	void NkNullSink::SetPattern(const NkString &pattern) {
+		MarkOwnPattern();
 		// No-op : ce sink n'utilise pas de pattern interne
 		// Thread-safe : safe pour appel concurrent
 		// Aucun état modifié : retour immédiat

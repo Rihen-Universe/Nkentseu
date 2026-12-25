@@ -483,6 +483,19 @@ namespace nkentseu {
 			// -----------------------------------------------------------------
 			// SECTION 4 : MEMBRES PROTÉGÉS (POUR HÉRITAGE)
 			// -----------------------------------------------------------------
+			/**
+			 * @brief Vrai si le motif ou le formateur de ce sink a été fixé directement sur lui (SetPattern/SetFormatter)
+			 * @note Un logger ne propage alors plus SON motif vers ce sink : le réglage propre du sink l'emporte
+			 */
+			[[nodiscard]] bool HasOwnPattern() const noexcept {
+				return m_OwnPattern;
+			}
+
+			/** @brief Marque le motif de ce sink comme propre (à appeler dans SetPattern/SetFormatter des sinks) */
+			void MarkOwnPattern() noexcept {
+				m_OwnPattern = true;
+			}
+
 		protected:
 			// -----------------------------------------------------------------
 			// VARIABLES MEMBRES PROTÉGÉES (ÉTAT PARTAGÉ AVEC LES DÉRIVÉES)
@@ -523,6 +536,9 @@ namespace nkentseu {
 			 * @note Recommandé : définir un nom explicite dans le constructeur dérivé
 			 */
 			NkString m_Name = NkString();
+
+			/** @brief Vrai après SetPattern/SetFormatter appelés sur ce sink : le motif du logger ne l'écrase plus */
+			bool m_OwnPattern = false;
 
 	}; // class NkISink
 

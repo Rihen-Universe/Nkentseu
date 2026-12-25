@@ -108,6 +108,7 @@ namespace nkentseu {
 	// DESCRIPTION : Clonage et propagation du formatter à tous les sous-sinks
 	// -------------------------------------------------------------------------
 	void NkDistributingSink::SetFormatter(memory::NkUniquePtr<NkLoggerFormatter> formatter) {
+		MarkOwnPattern();
 		// Acquisition du mutex pour modification thread-safe de la collection
 		threading::NkScopedLock lock(m_Mutex);
 
@@ -129,6 +130,7 @@ namespace nkentseu {
 	// DESCRIPTION : Propagation directe du pattern à tous les sous-sinks
 	// -------------------------------------------------------------------------
 	void NkDistributingSink::SetPattern(const NkString &pattern) {
+		MarkOwnPattern();
 		// Acquisition du mutex pour itération thread-safe sur m_Sinks
 		threading::NkScopedLock lock(m_Mutex);
 

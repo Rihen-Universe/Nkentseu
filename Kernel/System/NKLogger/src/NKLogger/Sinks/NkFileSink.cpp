@@ -293,6 +293,7 @@ namespace nkentseu {
 	// DESCRIPTION : Définit le formatter avec transfert de propriété thread-safe
 	// -------------------------------------------------------------------------
 	void NkFileSink::SetFormatter(memory::NkUniquePtr<NkLoggerFormatter> formatter) {
+		MarkOwnPattern();
 		// Acquisition du mutex pour modification thread-safe
 		threading::NkScopedLock lock(m_Mutex);
 
@@ -305,6 +306,7 @@ namespace nkentseu {
 	// DESCRIPTION : Met à jour le pattern via le formatter interne
 	// -------------------------------------------------------------------------
 	void NkFileSink::SetPattern(const NkString &pattern) {
+		MarkOwnPattern();
 		// Acquisition du mutex pour modification thread-safe
 		threading::NkScopedLock lock(m_Mutex);
 

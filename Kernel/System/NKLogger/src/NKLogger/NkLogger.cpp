@@ -307,8 +307,8 @@ namespace nkentseu {
 	// DESCRIPTION : Initialise un logger avec nom et configuration par défaut
 	// -------------------------------------------------------------------------
 	NkLogger::NkLogger(const NkString &name)
-		: m_Name(name), m_Level(NkLogLevel::NK_LogLevel_Info), m_Enabled(true),
-		  m_Formatter(memory::NkMakeUnique<NkLoggerFormatter>()), m_SourceLine(0) {
+		: m_Formatter(memory::NkMakeUnique<NkLoggerFormatter>()), m_Name(name), m_Level(NkLogLevel::NK_LogLevel_Info),
+		  m_Enabled(true), m_SourceLine(0) {
 		// Initialisation des métadonnées de source à vide
 		m_SourceFile.Clear();
 		m_FunctionName.Clear();
@@ -473,10 +473,13 @@ namespace nkentseu {
 		// Émission à chaque sink configuré
 		for (auto &sink : m_Sinks) {
 			if (sink) {
-				// Propagation du pattern du logger vers le sink si nécessaire
-				NkLoggerFormatter *sinkFormatter = sink->GetFormatter();
-				if (sinkFormatter && m_Formatter) {
-					sinkFormatter->SetPattern(m_Formatter->GetPattern());
+				// Propagation du pattern du logger vers le sink, SAUF si le sink a son propre motif (SetPattern/SetFormatter
+				// appelés sur lui) : son réglage l'emporte. Le motif n'est réécrit que s'il diffère (pas de réanalyse inutile).
+				if (!sink->HasOwnPattern()) {
+					NkLoggerFormatter *sinkFormatter = sink->GetFormatter();
+					if (sinkFormatter && m_Formatter && sinkFormatter->GetPattern() != m_Formatter->GetPattern()) {
+						sinkFormatter->SetPattern(m_Formatter->GetPattern());
+					}
 				}
 
 				// Appel de Log() sur le sink : filtrage et formatage appliqués côté sink
