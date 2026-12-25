@@ -511,6 +511,15 @@ namespace nkentseu {
 			static NkFileSystemType GetFileSystemType(const NkPath &path);
 
 			/**
+			 * @fn GetFileSystemTypeFromName
+			 * @brief Traduit le nom d'un système de fichiers, tel que le rend le système (« NTFS », « exFAT »...), en NkFileSystemType.
+			 * @param name Nom du système de fichiers ; la casse est ignorée.
+			 * @return NK_NTFS, NK_FAT32, NK_EXFAT, NK_EXT4, NK_EXT3, NK_HFS (« HFS » ou « HFS+ »), NK_APFS, NK_NETWORK (« NFS », « SMB », « CIFS »), sinon NK_UNKNOW.
+			 * @note Sans accès au disque : GetDrives() s'en sert, et le banc l'éprouve sans dépendre des volumes de la machine.
+			 */
+			static NkFileSystemType GetFileSystemTypeFromName(const char *name);
+
+			/**
 			 * @fn IsCaseSensitive
 			 * @brief Vérifie si le système de fichiers est sensible à la casse.
 			 * @param path Chemin C-string sur le volume à interroger.

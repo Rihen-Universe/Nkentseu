@@ -119,13 +119,13 @@ namespace nkentseu {
 						info.Label = volumeName;
 
 						// Mapping du nom de FS vers NkFileSystemType
-						if (strcmp(fileSystemName, "NTFS") == 0) {
-							info.Type = NkFileSystemType::NK_NTFS;
-						} else if (strcmp(fileSystemName, "FAT32") == 0) {
-							info.Type = NkFileSystemType::NK_FAT32;
-						} else if (strcmp(fileSystemName, "exFAT") == 0) {
-							info.Type = NkFileSystemType::NK_EXFAT;
-						}
+						// CORRIGE 25/12/2026 : la correspondance est maintenant GetFileSystemTypeFromName (eprouvee sans
+						// disque) ; elle reconnait aussi les valeurs d'enumeration qui n'etaient jamais produites.
+						// Ancien code, garde :
+						//   if (strcmp(fileSystemName, "NTFS") == 0) { info.Type = NkFileSystemType::NK_NTFS; }
+						//   else if (strcmp(fileSystemName, "FAT32") == 0) { info.Type = NkFileSystemType::NK_FAT32; }
+						//   else if (strcmp(fileSystemName, "exFAT") == 0) { info.Type = NkFileSystemType::NK_EXFAT; }
+						info.Type = GetFileSystemTypeFromName(fileSystemName);
 						// Autres types : restent NK_UNKNOW par défaut
 					}
 
@@ -726,6 +726,29 @@ namespace nkentseu {
 	// =============================================================================
 	//  Implémentation : Informations sur le système de fichiers
 	// =============================================================================
+
+	NkFileSystemType NkFileSystem::GetFileSystemTypeFromName(const char *name) {
+		if (!name) return NkFileSystemType::NK_UNKNOW;
+		// Comparaison sans casse, sans dépendre d'une fonction propre à une plateforme
+		auto same = [](const char *a, const char *b) {
+			while (*a && *b) {
+				char ca = (*a >= 'A' && *a <= 'Z') ? static_cast<char>(*a + 32) : *a;
+				char cb = (*b >= 'A' && *b <= 'Z') ? static_cast<char>(*b + 32) : *b;
+				if (ca != cb) return false;
+				++a; ++b;
+			}
+			return *a == *b;
+		};
+		if (same(name, "NTFS")) return NkFileSystemType::NK_NTFS;
+		if (same(name, "FAT32")) return NkFileSystemType::NK_FAT32;
+		if (same(name, "exFAT")) return NkFileSystemType::NK_EXFAT;
+		if (same(name, "ext4")) return NkFileSystemType::NK_EXT4;
+		if (same(name, "ext3")) return NkFileSystemType::NK_EXT3;
+		if (same(name, "HFS") || same(name, "HFS+")) return NkFileSystemType::NK_HFS;
+		if (same(name, "APFS")) return NkFileSystemType::NK_APFS;
+		if (same(name, "NFS") || same(name, "SMB") || same(name, "CIFS")) return NkFileSystemType::NK_NETWORK;
+		return NkFileSystemType::NK_UNKNOW;
+	}
 
 	NkFileSystemType NkFileSystem::GetFileSystemType(const char *path) {
 		// Délégation à GetDriveInfo() qui détecte déjà le type de FS

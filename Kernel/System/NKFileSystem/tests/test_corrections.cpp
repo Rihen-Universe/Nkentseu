@@ -153,3 +153,17 @@ TEST_CASE(NKFileSystemCorrections, WatcherOldPath) {
 	NkFile::Delete(nouveau.CStr());
 }
 #endif
+
+// GetDriveInfo : la correspondance nom -> type ne dépend d'aucun disque de la machine.
+TEST_CASE(NKFileSystemCorrections, TypeDepuisLeNom) {
+	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("NTFS") == NkFileSystemType::NK_NTFS);
+	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("fat32") == NkFileSystemType::NK_FAT32);
+	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("exFAT") == NkFileSystemType::NK_EXFAT);
+	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("ext4") == NkFileSystemType::NK_EXT4);
+	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("ext3") == NkFileSystemType::NK_EXT3);
+	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("HFS+") == NkFileSystemType::NK_HFS);
+	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("APFS") == NkFileSystemType::NK_APFS);
+	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("CIFS") == NkFileSystemType::NK_NETWORK);
+	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("ReFS") == NkFileSystemType::NK_UNKNOW);
+	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName(nullptr) == NkFileSystemType::NK_UNKNOW);
+}
