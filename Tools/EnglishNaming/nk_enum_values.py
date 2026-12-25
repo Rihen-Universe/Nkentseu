@@ -67,6 +67,9 @@ ACRONYMS = (
     # Tailles d'image nommées et formats de photo (NKCamera, 24/12, refonte) : QVGA, VGA, HD, FHD,
     # HEIF, TIFF.
     "QVGA", "VGA", "HD", "FHD", "HEIF", "TIFF",
+    # Sens d'enroulement d'une face, horaire et antihoraire (NkFrontFace de NKRHI, 25/12, refonte) ; plans et axes
+    # d'un gizmo (GizmoAxis de NKRHI), et nœuds Separate XYZ et Combine XYZ des matériaux.
+    "CW", "CCW", "XY", "XZ", "YZ", "XYZ",
 )
 
 # Mots que suit un nombre collé, comme un nom de type : Vec2, Mat4, Int32 (pas Vec_2).
