@@ -293,8 +293,8 @@ namespace nkentseu {
 				 * @param ry Demi-axe vertical en pixels.
 				 * @param col Couleur du trait.
 				 * @param thickness Épaisseur du trait en pixels.
-				 * @param segs Nombre de segments ; 0 le calcule selon le rayon moyen (128 au plus). À partir de 256,
-				 *             l'écriture déborde le tableau local de 256 points (défaut connu).
+				 * @param segs Nombre de segments ; 0 le calcule selon le rayon moyen (128 au plus). Borné à 255 : les
+				 *             255 + 1 points tiennent dans le tableau local de 256.
 				 */
 				void AddEllipse(NkVec2 center, float32 rx, float32 ry, NkColor col, float32 thickness = 1.f,
 								int32 segs = 0) noexcept;

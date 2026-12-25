@@ -434,8 +434,12 @@ namespace nkentseu {
 
 			// Generate points along the ellipse
 			NkVec2 pts[256]; // stack buffer, enough for typical segs (max 128)
-			if (segs > 256)
-				segs = 256; // clamp to stack size
+			// (25/12/2026) La boucle écrit segs + 1 points (le dernier referme la courbe) : la borne doit être 255, pas
+			// 256, sinon pts[256] est écrit hors du tableau (banc tests/TestEllipseSegments.cpp). Ancienne borne :
+			//     if (segs > 256)
+			//         segs = 256; // clamp to stack size
+			if (segs > 255)
+				segs = 255; // segs + 1 points tiennent dans les 256 du tableau
 
 			for (int32 i = 0; i <= segs; ++i) {
 				float32 a = 2.f * NKUI_PI * i / segs;
