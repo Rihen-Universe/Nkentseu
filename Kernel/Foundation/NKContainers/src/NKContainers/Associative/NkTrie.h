@@ -33,6 +33,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @class NkTrie
 	 * @brief Classe template implémentant un arbre de préfixes (Trie) pour chaînes de caractères
 	 *
 	 * Structure de données arborescente optimisée pour le stockage et la recherche
@@ -226,6 +227,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Insert
 			 * @brief Insère un nouveau mot dans l'arbre de préfixes
 			 * @param word Pointeur vers une chaîne C null-terminated à insérer
 			 * @note Crée les nœuds manquants le long du chemin correspondant au mot
@@ -255,6 +257,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Search
 			 * @brief Recherche la présence exacte d'un mot dans le Trie
 			 * @param word Pointeur vers une chaîne C null-terminated à rechercher
 			 * @return true si le mot existe et termine un chemin valide, false sinon
@@ -279,6 +282,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn StartsWith
 			 * @brief Vérifie si un préfixe donné existe dans l'arbre
 			 * @param prefix Pointeur vers une chaîne C null-terminated représentant le préfixe
 			 * @return true si au moins un mot commence par ce préfixe, false sinon
@@ -307,6 +311,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn FindWordsWithPrefix
 			 * @brief Trouve tous les mots valides commençant par un préfixe donné
 			 * @param prefix Pointeur vers une chaîne C null-terminated représentant le préfixe
 			 * @return Vecteur de pointeurs const char* vers les mots trouvés
@@ -337,6 +342,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Size
 			 * @brief Retourne le nombre total de mots valides stockés dans le Trie
 			 * @return Valeur de type usize représentant la cardinalité du dictionnaire
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -348,6 +354,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Empty
 			 * @brief Teste si le Trie ne contient aucun mot valide
 			 * @return true si mSize == 0, false sinon
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -363,6 +370,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Clear
 			 * @brief Supprime tous les mots et réinitialise le Trie à l'état vide
 			 * @note Détruit récursivement tous les nœuds via DestroyNode(mRoot)
 			 * @note Recrée un nouveau nœud racine pour maintenir l'instance valide

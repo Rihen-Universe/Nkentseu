@@ -33,6 +33,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @enum NkEncodingType
 		 * @brief Énumération des types d'encodage supportés par la bibliothèque
 		 *
 		 * Cette énumération permet d'identifier et de manipuler différents
@@ -67,6 +68,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @enum NkConversionResult
 		 * @brief Codes de retour pour les opérations de conversion d'encodage
 		 *
 		 * Ces valeurs permettent de gérer proprement les erreurs lors des
@@ -92,6 +94,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkDetectBOM
 		 * @brief Détecte le type d'encodage en analysant le BOM (Byte Order Mark)
 		 *
 		 * @param data Pointeur vers les données brutes à analyser
@@ -105,6 +108,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkEncodingType NkDetectBOM(const void *data, usize size);
 
 		/**
+		 * @fn NkIsValidASCII
 		 * @brief Vérifie si une chaîne contient uniquement des caractères ASCII valides
 		 *
 		 * @param str Pointeur vers la chaîne de caractères à valider
@@ -114,6 +118,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkIsValidASCII(const char *str, usize length);
 
 		/**
+		 * @fn NkIsValidUTF8
 		 * @brief Valide la conformité d'une séquence de bytes en UTF-8
 		 *
 		 * @param str Pointeur vers les données UTF-8 à valider
@@ -126,6 +131,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkIsValidUTF8(const char *str, usize length);
 
 		/**
+		 * @fn NkIsValidUTF16
 		 * @brief Valide la conformité d'une séquence UTF-16
 		 *
 		 * @param str Pointeur vers les unités UTF-16 à valider
@@ -135,6 +141,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkIsValidUTF16(const uint16 *str, usize length);
 
 		/**
+		 * @fn NkIsValidUTF32
 		 * @brief Valide la conformité d'une séquence UTF-32
 		 *
 		 * @param str Pointeur vers les codepoints UTF-32 à valider

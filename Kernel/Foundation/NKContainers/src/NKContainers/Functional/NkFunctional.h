@@ -22,6 +22,7 @@ namespace nkentseu {
 	 */
 	template <typename T, typename Enable = void> struct NkHash {
 			/**
+			 * @fn operator()
 			 * @brief Refusé à la compilation : NkHash doit être spécialisé pour T (static_assert)
 			 * @param key La clé (jamais lue : ce gabarit ne compile pas sans spécialisation).
 			 * @return Rien d'utilisable : l'instanciation échoue par static_assert.
@@ -122,6 +123,7 @@ namespace nkentseu {
 	 */
 	template <typename T> struct NkEqual {
 			/**
+			 * @fn operator()
 			 * @brief Vrai si @p lhs == @p rhs
 			 * @param lhs L'opérande de gauche.
 			 * @param rhs L'opérande de droite.
@@ -139,6 +141,7 @@ namespace nkentseu {
 	 */
 	template <typename T> struct NkLess {
 			/**
+			 * @fn operator()
 			 * @brief Vrai si @p lhs < @p rhs
 			 * @param lhs L'opérande de gauche.
 			 * @param rhs L'opérande de droite.
@@ -156,6 +159,7 @@ namespace nkentseu {
 	 */
 	template <typename T> struct NkGreater {
 			/**
+			 * @fn operator()
 			 * @brief Vrai si @p lhs > @p rhs
 			 * @param lhs L'opérande de gauche.
 			 * @param rhs L'opérande de droite.
@@ -173,6 +177,7 @@ namespace nkentseu {
 	 */
 	template <typename T> struct NkLessEqual {
 			/**
+			 * @fn operator()
 			 * @brief Vrai si @p lhs <= @p rhs
 			 * @param lhs L'opérande de gauche.
 			 * @param rhs L'opérande de droite.
@@ -190,6 +195,7 @@ namespace nkentseu {
 	 */
 	template <typename T> struct NkGreaterEqual {
 			/**
+			 * @fn operator()
 			 * @brief Vrai si @p lhs >= @p rhs
 			 * @param lhs L'opérande de gauche.
 			 * @param rhs L'opérande de droite.
@@ -207,6 +213,7 @@ namespace nkentseu {
 	 */
 	template <typename T> struct NkLogicalAnd {
 			/**
+			 * @fn operator()
 			 * @brief Vrai si @p lhs et @p rhs sont vrais (&&)
 			 * @param lhs L'opérande de gauche.
 			 * @param rhs L'opérande de droite.
@@ -224,6 +231,7 @@ namespace nkentseu {
 	 */
 	template <typename T> struct NkLogicalOr {
 			/**
+			 * @fn operator()
 			 * @brief Vrai si @p lhs ou @p rhs est vrai (||)
 			 * @param lhs L'opérande de gauche.
 			 * @param rhs L'opérande de droite.
@@ -241,6 +249,7 @@ namespace nkentseu {
 	 */
 	template <typename T> struct NkLogicalNot {
 			/**
+			 * @fn operator()
 			 * @brief Négation logique de @p value (!)
 			 * @param value La valeur à nier.
 			 * @return !value.

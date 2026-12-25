@@ -30,6 +30,7 @@
 namespace nkentseu {
 
 	/**
+	 * @class NkBinaryTree
 	 * @brief Classe template représentant un arbre binaire de recherche générique
 	 *
 	 * Implémentation d'un arbre binaire simple sans mécanisme d'équilibrage automatique.
@@ -60,6 +61,7 @@ namespace nkentseu {
 			// ====================================================================
 		public:
 			/**
+			 * @struct Node
 			 * @brief Structure interne représentant un nœud de l'arbre
 			 *
 			 * Conteneur élémentaire stockant une valeur et les liens vers les enfants.
@@ -305,6 +307,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par copie avec gestion d'auto-affectation
 			 * @param other Arbre source à copier
 			 * @return Référence vers l'instance courante pour le chaînage
@@ -323,6 +326,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Empty
 			 * @brief Teste si l'arbre ne contient aucun élément
 			 * @return true si l'arbre est vide, false sinon
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -332,6 +336,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Size
 			 * @brief Retourne le nombre total d'éléments stockés
 			 * @return Nombre de nœuds dans l'arbre
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -341,6 +346,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Height
 			 * @brief Calcule la hauteur maximale de l'arbre
 			 * @return Nombre de niveaux entre la racine et la feuille la plus profonde
 			 * @note Complexité O(n) car parcours complet de l'arbre requis
@@ -354,6 +360,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Clear
 			 * @brief Supprime tous les éléments et libère la mémoire associée
 			 * @note Complexité O(n) avec parcours post-ordre pour libération sécurisée
 			 * @note L'arbre est réinitialisé à l'état vide après l'appel
@@ -365,6 +372,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Insert
 			 * @brief Insère une nouvelle valeur en respectant l'ordre binaire
 			 * @param value Valeur à ajouter à l'arbre
 			 * @note Les doublons sont ignorés pour préserver l'unicité des éléments
@@ -379,6 +387,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Contains
 			 * @brief Vérifie la présence d'une valeur dans l'arbre
 			 * @param value Valeur à rechercher
 			 * @return true si trouvée, false sinon
@@ -389,6 +398,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Find
 			 * @brief Recherche une valeur et retourne un pointeur vers celle-ci
 			 * @param value Valeur à rechercher
 			 * @return Pointeur constant vers la valeur trouvée, nullptr si absente
@@ -400,6 +410,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetRoot
 			 * @brief Fournit un accès direct au nœud racine
 			 * @return Pointeur vers le nœud racine (nullptr si arbre vide)
 			 * @note noexcept garantie, opération O(1)
@@ -413,6 +424,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn InOrder
 			 * @brief Parcours en ordre croissant avec application d'un visiteur
 			 * @tparam Func Type du callable accepté (fonction, lambda, functor)
 			 * @param visitor Fonction appliquée à chaque valeur dans l'ordre trié
@@ -423,6 +435,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn PreOrder
 			 * @brief Parcours pré-ordre (racine en premier) avec visiteur
 			 * @tparam Func Type du callable accepté
 			 * @param visitor Fonction appliquée à chaque valeur rencontrée
@@ -433,6 +446,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn PostOrder
 			 * @brief Parcours post-ordre (racine en dernier) avec visiteur
 			 * @tparam Func Type du callable accepté
 			 * @param visitor Fonction appliquée à chaque valeur rencontrée
@@ -443,6 +457,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn LevelOrder
 			 * @brief Parcours niveau par niveau (breadth-first) avec visiteur
 			 * @tparam Func Type du callable accepté
 			 * @param visitor Fonction appliquée à chaque valeur par niveau hiérarchique
@@ -470,6 +485,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Min
 			 * @brief Retourne la valeur minimale de l'arbre (plus à gauche)
 			 * @return Copie de la valeur minimale
 			 * @pre L'arbre ne doit pas être vide (assertion en mode debug)
@@ -484,6 +500,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Max
 			 * @brief Retourne la valeur maximale de l'arbre (plus à droite)
 			 * @return Copie de la valeur maximale
 			 * @pre L'arbre ne doit pas être vide (assertion en mode debug)
@@ -498,6 +515,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn IsBalanced
 			 * @brief Vérifie si l'arbre respecte le critère d'équilibrage AVL
 			 * @return true si pour tout nœud |hauteur_gauche - hauteur_droite| ≤ 1
 			 * @note Complexité O(n) car nécessite le calcul des hauteurs de tous les sous-arbres

@@ -52,6 +52,7 @@
 namespace nkentseu {
 
 	/**
+	 * @struct NkFormatProps
 	 * @brief Propriétés de formatage, issues du mini-langage de spécification.
 	 */
 	struct NkFormatProps {
@@ -67,6 +68,7 @@ namespace nkentseu {
 			NkStringView raw;	  ///< Spécification brute restante (extensions custom)
 
 			/**
+			 * @fn HasWidth
 			 * @brief Vrai si une largeur a été donnée (width >= 0)
 			 * @return Vrai si width >= 0.
 			 */
@@ -75,6 +77,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn HasPrecision
 			 * @brief Vrai si une précision a été donnée (precision >= 0)
 			 * @return Vrai si precision >= 0.
 			 */
@@ -83,6 +86,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ApplyWidth
 			 * @brief Applique largeur et alignement à une chaîne déjà formatée.
 			 * @param content Chaîne à ajuster
 			 * @param numeric Vrai si la valeur est numérique (gère le zéro-padding)
@@ -98,6 +102,7 @@ namespace nkentseu {
 	// ── API publique ─────────────────────────────────────────────────┐
 
 	/**
+	 * @fn NkFormat
 	 * @brief Formatage avec accolades {i:props}
 	 * @param fmt Le modèle : {} prend l'argument suivant, {i} l'argument d'indice i, et :props ajoute un format ({:props}, {i:props}) ; mélanger {} et {i} est refusé.
 	 * @param args Les valeurs à insérer ; chaque type doit avoir son NkFormatter.
@@ -106,6 +111,7 @@ namespace nkentseu {
 	template <typename... Args> NkString NkFormat(NkStringView fmt, const Args &...args);
 
 	/**
+	 * @fn NkPrintf
 	 * @brief Formatage style printf (%…)
 	 * @param fmt Le modèle à la manière de printf (%d, %s, %f…).
 	 * @param args Les valeurs à insérer, dans l'ordre des spécificateurs.
@@ -114,6 +120,7 @@ namespace nkentseu {
 	template <typename... Args> NkString NkPrintf(NkStringView fmt, const Args &...args);
 
 	/**
+	 * @fn NkFormatTo
 	 * @brief Ajoute le résultat d'un NkFormat dans une chaîne existante
 	 * @param out La chaîne à laquelle le résultat est ajouté (son contenu est gardé).
 	 * @param fmt Le modèle à accolades, comme pour NkFormat().
@@ -122,6 +129,7 @@ namespace nkentseu {
 	template <typename... Args> void NkFormatTo(NkString &out, NkStringView fmt, const Args &...args);
 
 	/**
+	 * @fn NkPrintfTo
 	 * @brief Ajoute le résultat d'un NkPrintf dans une chaîne existante
 	 * @param out La chaîne à laquelle le résultat est ajouté (son contenu est gardé).
 	 * @param fmt Le modèle à la manière de printf, comme pour NkPrintf().
@@ -138,6 +146,7 @@ namespace nkentseu {
 	// tableau) et la terminaison qui saute en cas de troncature.
 
 	/**
+	 * @fn NkSPrintf
 	 * @brief Formate dans un TABLEAU, et rend ce tableau. La capacite est DEDUITE du
 	 * type : impossible de se tromper de taille, la terminaison est garantie.
 	 * Remplace `snprintf(buf, sizeof(buf), fmt, ...)`.
@@ -159,6 +168,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkSPrintfN
 	 * @brief Meme chose quand le tampon n'est pas un tableau (capacite explicite).
 	 * A n'employer que la : la version ci-dessus est plus sure.
 	 * @param buf Le tampon qui reçoit le texte, tronqué à cap - 1 caractères et terminé par '\0'.
@@ -992,6 +1002,7 @@ namespace nkentseu {
 
 	// Surcharge pour les conteneurs séquentiels
 	/**
+	 * @fn NkToString
 	 * @brief Texte d'un conteneur séquentiel : « [a, b, c] »
 	 * @param c Conteneur
 	 * @param props Spécification appliquée à chaque élément
@@ -1015,6 +1026,7 @@ namespace nkentseu {
 	// Surcharge pour les conteneurs associatifs (NkHashMap, NkUnorderedMap, NkMap)
 	// L'itérateur retourne un NkPair<const Key, Value> : accès via .First et .Second
 	/**
+	 * @fn NkToString
 	 * @brief Texte d'un conteneur associatif : « {clé: valeur, ...} »
 	 * @param c Conteneur
 	 * @param props Spécification appliquée à chaque clé et à chaque valeur

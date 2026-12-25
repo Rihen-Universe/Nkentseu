@@ -34,6 +34,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkLength
 		 * @brief Retourne la longueur d'une vue de chaîne
 		 *
 		 * @param str Vue de chaîne à mesurer
@@ -45,6 +46,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API usize NkLength(NkStringView str);
 
 		/**
+		 * @fn NkEmpty
 		 * @brief Vérifie si une vue de chaîne est vide
 		 *
 		 * @param str Vue de chaîne à tester
@@ -55,6 +57,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkEmpty(NkStringView str);
 
 		/**
+		 * @fn NkIsNotEmpty
 		 * @brief Vérifie si une vue de chaîne n'est pas vide
 		 *
 		 * @param str Vue de chaîne à tester
@@ -69,6 +72,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkToLower
 		 * @brief Convertit une chaîne en minuscules (ASCII)
 		 *
 		 * @param str Vue de chaîne source
@@ -80,6 +84,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkToLower(NkStringView str);
 
 		/**
+		 * @fn NkToLowerInPlace
 		 * @brief Convertit une chaîne en minuscules in-place
 		 *
 		 * @param str Référence vers la chaîne à modifier
@@ -90,6 +95,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API void NkToLowerInPlace(NkString &str);
 
 		/**
+		 * @fn NkToLower
 		 * @brief Convertit un caractère unique en minuscule (ASCII)
 		 *
 		 * @param ch Caractère à convertir
@@ -98,6 +104,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API char NkToLower(char ch);
 
 		/**
+		 * @fn NkToUpper
 		 * @brief Convertit une chaîne en majuscules (ASCII)
 		 *
 		 * @param str Vue de chaîne source
@@ -106,6 +113,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkToUpper(NkStringView str);
 
 		/**
+		 * @fn NkToUpperInPlace
 		 * @brief Convertit une chaîne en majuscules in-place
 		 *
 		 * @param str Référence vers la chaîne à modifier
@@ -115,6 +123,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API void NkToUpperInPlace(NkString &str);
 
 		/**
+		 * @fn NkToUpper
 		 * @brief Convertit un caractère unique en majuscule (ASCII)
 		 *
 		 * @param ch Caractère à convertir
@@ -123,6 +132,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API char NkToUpper(char ch);
 
 		/**
+		 * @fn NkToggleCase
 		 * @brief Alterne la casse des caractères (minuscule->majuscule et inversement)
 		 *
 		 * @param str Vue de chaîne source
@@ -134,6 +144,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkToggleCase(NkStringView str);
 
 		/**
+		 * @fn NkToggleCaseInPlace
 		 * @brief Alterne la casse in-place
 		 *
 		 * @param str Référence vers la chaîne à modifier
@@ -141,6 +152,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API void NkToggleCaseInPlace(NkString &str);
 
 		/**
+		 * @fn NkSwapCase
 		 * @brief Inverse la casse (alias pour ToggleCase)
 		 *
 		 * @param str Vue de chaîne source
@@ -151,6 +163,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkSwapCase(NkStringView str);
 
 		/**
+		 * @fn NkSwapCaseInPlace
 		 * @brief Inverse la casse in-place (alias pour ToggleCaseInPlace)
 		 *
 		 * @param str Référence vers la chaîne à modifier
@@ -162,6 +175,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkTrimLeft
 		 * @brief Supprime les espaces blancs à gauche (retourne une vue)
 		 *
 		 * @param str Vue de chaîne source
@@ -173,6 +187,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkStringView NkTrimLeft(NkStringView str);
 
 		/**
+		 * @fn NkTrimRight
 		 * @brief Supprime les espaces blancs à droite (retourne une vue)
 		 *
 		 * @param str Vue de chaîne source
@@ -181,6 +196,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkStringView NkTrimRight(NkStringView str);
 
 		/**
+		 * @fn NkTrim
 		 * @brief Supprime les espaces blancs aux deux extrémités (retourne une vue)
 		 *
 		 * @param str Vue de chaîne source
@@ -189,6 +205,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkStringView NkTrim(NkStringView str);
 
 		/**
+		 * @fn NkTrimLeftCopy
 		 * @brief Supprime les espaces blancs à gauche (retourne une copie possédante)
 		 *
 		 * @param str Vue de chaîne source
@@ -199,6 +216,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkTrimLeftCopy(NkStringView str);
 
 		/**
+		 * @fn NkTrimRightCopy
 		 * @brief Supprime les espaces blancs à droite (copie possédante)
 		 *
 		 * @param str Vue de chaîne source
@@ -207,6 +225,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkTrimRightCopy(NkStringView str);
 
 		/**
+		 * @fn NkTrimCopy
 		 * @brief Supprime les espaces blancs aux deux extrémités (copie possédante)
 		 *
 		 * @param str Vue de chaîne source
@@ -215,6 +234,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkTrimCopy(NkStringView str);
 
 		/**
+		 * @fn NkTrimLeftInPlace
 		 * @brief Supprime les espaces blancs à gauche in-place
 		 *
 		 * @param str Référence vers la chaîne à modifier
@@ -225,6 +245,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API void NkTrimLeftInPlace(NkString &str);
 
 		/**
+		 * @fn NkTrimRightInPlace
 		 * @brief Supprime les espaces blancs à droite in-place
 		 *
 		 * @param str Référence vers la chaîne à modifier
@@ -234,6 +255,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API void NkTrimRightInPlace(NkString &str);
 
 		/**
+		 * @fn NkTrimInPlace
 		 * @brief Supprime les espaces blancs aux deux extrémités in-place
 		 *
 		 * @param str Référence vers la chaîne à modifier
@@ -243,6 +265,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API void NkTrimInPlace(NkString &str);
 
 		/**
+		 * @fn NkTrimLeftChars
 		 * @brief Trim avec ensemble de caractères personnalisés (retourne une vue)
 		 *
 		 * @param str Vue de chaîne source
@@ -255,6 +278,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkStringView NkTrimLeftChars(NkStringView str, NkStringView chars);
 
 		/**
+		 * @fn NkTrimRightChars
 		 * @brief Trim droit avec caractères personnalisés (retourne une vue)
 		 *
 		 * @param str Vue de chaîne source
@@ -264,6 +288,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkStringView NkTrimRightChars(NkStringView str, NkStringView chars);
 
 		/**
+		 * @fn NkTrimChars
 		 * @brief Trim bilatéral avec caractères personnalisés (retourne une vue)
 		 *
 		 * @param str Vue de chaîne source
@@ -277,6 +302,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkSplit
 		 * @brief Découpe une chaîne par délimiteur dans un conteneur
 		 *
 		 * @tparam Container Type de conteneur supportant push_back(NkStringView)
@@ -309,6 +335,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkSplit
 		 * @brief Découpe une chaîne par caractère délimiteur dans un conteneur
 		 *
 		 * @tparam Container Type de conteneur supportant push_back(NkStringView)
@@ -333,6 +360,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkSplitAny
 		 * @brief Découpe une chaîne par n'importe lequel des délimiteurs donnés
 		 *
 		 * @tparam Container Type de conteneur supportant push_back(NkStringView)
@@ -368,6 +396,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkSplitNoEmpty
 		 * @brief Découpe une chaîne en excluant les parties vides du résultat
 		 *
 		 * @tparam Container Type de conteneur supportant push_back(NkStringView)
@@ -398,6 +427,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkSplitEach
 		 * @brief Découpe une chaîne avec callback pour traitement immédiat
 		 *
 		 * @tparam Callback Type du foncteur acceptant NkStringView en paramètre
@@ -431,6 +461,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkSplitN
 		 * @brief Découpe une chaîne en limitant le nombre de parties produites
 		 *
 		 * @tparam Container Type de conteneur supportant push_back(NkStringView)
@@ -461,6 +492,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkSplitLines
 		 * @brief Découpe une chaîne par lignes (gestion \n et \r\n)
 		 *
 		 * @tparam Container Type de conteneur supportant push_back(NkStringView)
@@ -497,6 +529,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkJoin
 		 * @brief Concatène un tableau de vues de chaînes avec séparateur
 		 *
 		 * @param strings Pointeur vers le premier élément du tableau de vues
@@ -510,6 +543,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkJoin(const NkStringView *strings, usize count, NkStringView separator);
 
 		/**
+		 * @fn NkJoin
 		 * @brief Concatène un tableau statique de vues de chaînes avec séparateur
 		 *
 		 * @tparam N Taille compile-time du tableau
@@ -525,6 +559,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkJoin
 		 * @brief Concatène un conteneur quelconque de chaînes avec séparateur
 		 *
 		 * @tparam Container Type de conteneur itérable (vector, list, array, etc.)
@@ -563,6 +598,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkJoinTransform
 		 * @brief Concatène un conteneur avec transformation de chaque élément
 		 *
 		 * @tparam Container Type de conteneur itérable
@@ -604,6 +640,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkReplace
 		 * @brief Remplace la première occurrence d'une sous-chaîne
 		 *
 		 * @param str Vue de chaîne source
@@ -617,6 +654,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkReplace(NkStringView str, NkStringView from, NkStringView to);
 
 		/**
+		 * @fn NkReplaceAll
 		 * @brief Remplace toutes les occurrences d'une sous-chaîne
 		 *
 		 * @param str Vue de chaîne source
@@ -630,6 +668,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkReplaceAll(NkStringView str, NkStringView from, NkStringView to);
 
 		/**
+		 * @fn NkReplaceInPlace
 		 * @brief Remplace la première occurrence in-place
 		 *
 		 * @param str Référence vers la chaîne à modifier
@@ -642,6 +681,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API void NkReplaceInPlace(NkString &str, NkStringView from, NkStringView to);
 
 		/**
+		 * @fn NkReplaceAllInPlace
 		 * @brief Remplace toutes les occurrences in-place
 		 *
 		 * @param str Référence vers la chaîne à modifier
@@ -654,6 +694,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API void NkReplaceAllInPlace(NkString &str, NkStringView from, NkStringView to);
 
 		/**
+		 * @fn NkReplaceFirst
 		 * @brief Remplace uniquement la première occurrence (alias pour NkReplace)
 		 *
 		 * @param str Vue de chaîne source
@@ -664,6 +705,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkReplaceFirst(NkStringView str, NkStringView from, NkStringView to);
 
 		/**
+		 * @fn NkReplaceLast
 		 * @brief Remplace uniquement la dernière occurrence
 		 *
 		 * @param str Vue de chaîne source
@@ -676,6 +718,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkReplaceLast(NkStringView str, NkStringView from, NkStringView to);
 
 		/**
+		 * @fn NkReplaceFirstInPlace
 		 * @brief Remplace la première occurrence in-place (alias)
 		 *
 		 * @param str Référence vers la chaîne à modifier
@@ -685,6 +728,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API void NkReplaceFirstInPlace(NkString &str, NkStringView from, NkStringView to);
 
 		/**
+		 * @fn NkReplaceLastInPlace
 		 * @brief Remplace la dernière occurrence in-place
 		 *
 		 * @param str Référence vers la chaîne à modifier
@@ -694,6 +738,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API void NkReplaceLastInPlace(NkString &str, NkStringView from, NkStringView to);
 
 		/**
+		 * @fn NkReplaceCallback
 		 * @brief Remplace les occurrences via callback de transformation
 		 *
 		 * @tparam Callback Type du foncteur (NkStringView match -> NkString replacement)
@@ -735,6 +780,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkStartsWith
 		 * @brief Vérifie si une chaîne commence par un préfixe donné
 		 *
 		 * @param str Vue de chaîne à tester
@@ -747,6 +793,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkStartsWith(NkStringView str, NkStringView prefix);
 
 		/**
+		 * @fn NkStartsWithIgnoreCase
 		 * @brief Vérifie le préfixe en ignorant la casse ASCII
 		 *
 		 * @param str Vue de chaîne à tester
@@ -756,6 +803,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkStartsWithIgnoreCase(NkStringView str, NkStringView prefix);
 
 		/**
+		 * @fn NkEndsWith
 		 * @brief Vérifie si une chaîne se termine par un suffixe donné
 		 *
 		 * @param str Vue de chaîne à tester
@@ -765,6 +813,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkEndsWith(NkStringView str, NkStringView suffix);
 
 		/**
+		 * @fn NkEndsWithIgnoreCase
 		 * @brief Vérifie le suffixe en ignorant la casse ASCII
 		 *
 		 * @param str Vue de chaîne à tester
@@ -774,6 +823,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkEndsWithIgnoreCase(NkStringView str, NkStringView suffix);
 
 		/**
+		 * @fn NkContains
 		 * @brief Vérifie si une chaîne contient une sous-chaîne donnée
 		 *
 		 * @param str Vue de chaîne à tester
@@ -783,6 +833,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkContains(NkStringView str, NkStringView substring);
 
 		/**
+		 * @fn NkContainsIgnoreCase
 		 * @brief Vérifie la présence d'une sous-chaîne (case-insensitive)
 		 *
 		 * @param str Vue de chaîne à tester
@@ -792,6 +843,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkContainsIgnoreCase(NkStringView str, NkStringView substring);
 
 		/**
+		 * @fn NkContainsAny
 		 * @brief Vérifie si str contient au moins un des caractères donnés
 		 *
 		 * @param str Vue de chaîne à tester
@@ -801,6 +853,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkContainsAny(NkStringView str, NkStringView characters);
 
 		/**
+		 * @fn NkContainsNone
 		 * @brief Vérifie si str ne contient AUCUN des caractères donnés
 		 *
 		 * @param str Vue de chaîne à tester
@@ -810,6 +863,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkContainsNone(NkStringView str, NkStringView characters);
 
 		/**
+		 * @fn NkContainsOnly
 		 * @brief Vérifie si str contient UNIQUEMENT les caractères donnés
 		 *
 		 * @param str Vue de chaîne à tester
@@ -822,6 +876,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkContainsOnly(NkStringView str, NkStringView characters);
 
 		/**
+		 * @fn NkFindFirstOf
 		 * @brief Trouve la première occurrence d'un caractère parmi un ensemble
 		 *
 		 * @param str Vue de chaîne à parcourir
@@ -832,6 +887,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API usize NkFindFirstOf(NkStringView str, NkStringView characters, usize start = 0);
 
 		/**
+		 * @fn NkFindLastOf
 		 * @brief Trouve la dernière occurrence d'un caractère parmi un ensemble
 		 *
 		 * @param str Vue de chaîne à parcourir
@@ -841,6 +897,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API usize NkFindLastOf(NkStringView str, NkStringView characters);
 
 		/**
+		 * @fn NkFindFirstNotOf
 		 * @brief Trouve le premier caractère N'APPARTENANT PAS à un ensemble
 		 *
 		 * @param str Vue de chaîne à parcourir
@@ -851,6 +908,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API usize NkFindFirstNotOf(NkStringView str, NkStringView characters, usize start = 0);
 
 		/**
+		 * @fn NkFindLastNotOf
 		 * @brief Trouve le dernier caractère N'APPARTENANT PAS à un ensemble
 		 *
 		 * @param str Vue de chaîne à parcourir
@@ -860,6 +918,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API usize NkFindLastNotOf(NkStringView str, NkStringView characters);
 
 		/**
+		 * @fn NkCount
 		 * @brief Compte le nombre d'occurrences d'une sous-chaîne
 		 *
 		 * @param str Vue de chaîne à analyser
@@ -872,6 +931,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API usize NkCount(NkStringView str, NkStringView substring);
 
 		/**
+		 * @fn NkCount
 		 * @brief Compte le nombre d'occurrences d'un caractère
 		 *
 		 * @param str Vue de chaîne à analyser
@@ -883,6 +943,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API usize NkCount(NkStringView str, char character);
 
 		/**
+		 * @fn NkFindIgnoreCase
 		 * @brief Recherche insensible à la casse d'une sous-chaîne
 		 *
 		 * @param str Vue de chaîne à parcourir
@@ -893,6 +954,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API usize NkFindIgnoreCase(NkStringView str, NkStringView substring, usize start = 0);
 
 		/**
+		 * @fn NkFindLastIgnoreCase
 		 * @brief Recherche arrière insensible à la casse d'une sous-chaîne
 		 *
 		 * @param str Vue de chaîne à parcourir
@@ -906,6 +968,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkSubstringBetween
 		 * @brief Extrait la sous-chaîne située entre deux délimiteurs
 		 *
 		 * @param str Vue de chaîne source
@@ -927,6 +990,7 @@ namespace nkentseu {
 																NkStringView endDelim);
 
 		/**
+		 * @fn NkSubstringBetweenCopy
 		 * @brief Extrait la sous-chaîne entre délimiteurs (copie possédante)
 		 *
 		 * @param str Vue de chaîne source
@@ -941,6 +1005,7 @@ namespace nkentseu {
 																NkStringView endDelim);
 
 		/**
+		 * @fn NkSubstringBefore
 		 * @brief Extrait tout ce qui précède un délimiteur
 		 *
 		 * @param str Vue de chaîne source
@@ -950,6 +1015,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkStringView NkSubstringBefore(NkStringView str, NkStringView delimiter);
 
 		/**
+		 * @fn NkSubstringAfter
 		 * @brief Extrait tout ce qui suit un délimiteur
 		 *
 		 * @param str Vue de chaîne source
@@ -959,6 +1025,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkStringView NkSubstringAfter(NkStringView str, NkStringView delimiter);
 
 		/**
+		 * @fn NkSubstringBeforeLast
 		 * @brief Extrait tout ce qui précède le DERNIER délimiteur
 		 *
 		 * @param str Vue de chaîne source
@@ -970,6 +1037,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkStringView NkSubstringBeforeLast(NkStringView str, NkStringView delimiter);
 
 		/**
+		 * @fn NkSubstringAfterLast
 		 * @brief Extrait tout ce qui suit le DERNIER délimiteur
 		 *
 		 * @param str Vue de chaîne source
@@ -981,6 +1049,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkStringView NkSubstringAfterLast(NkStringView str, NkStringView delimiter);
 
 		/**
+		 * @fn NkFirstChar
 		 * @brief Retourne le premier caractère d'une chaîne
 		 *
 		 * @param str Vue de chaîne source
@@ -991,6 +1060,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API char NkFirstChar(NkStringView str);
 
 		/**
+		 * @fn NkLastChar
 		 * @brief Retourne le dernier caractère d'une chaîne
 		 *
 		 * @param str Vue de chaîne source
@@ -999,6 +1069,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API char NkLastChar(NkStringView str);
 
 		/**
+		 * @fn NkFirstChars
 		 * @brief Extrait les N premiers caractères (retourne une vue)
 		 *
 		 * @param str Vue de chaîne source
@@ -1008,6 +1079,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkStringView NkFirstChars(NkStringView str, usize count);
 
 		/**
+		 * @fn NkLastChars
 		 * @brief Extrait les N derniers caractères (retourne une vue)
 		 *
 		 * @param str Vue de chaîne source
@@ -1017,6 +1089,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkStringView NkLastChars(NkStringView str, usize count);
 
 		/**
+		 * @fn NkMid
 		 * @brief Extrait une sous-chaîne à partir d'une position (alias pour SubStr)
 		 *
 		 * @param str Vue de chaîne source
@@ -1031,6 +1104,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkCapitalize
 		 * @brief Met la première lettre en majuscule, le reste inchangé
 		 *
 		 * @param str Vue de chaîne source
@@ -1042,6 +1116,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkCapitalize(NkStringView str);
 
 		/**
+		 * @fn NkCapitalizeInPlace
 		 * @brief Capitalise la première lettre in-place
 		 *
 		 * @param str Référence vers la chaîne à modifier
@@ -1049,6 +1124,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API void NkCapitalizeInPlace(NkString &str);
 
 		/**
+		 * @fn NkTitleCase
 		 * @brief Met la première lettre de chaque mot en majuscule
 		 *
 		 * @param str Vue de chaîne source
@@ -1060,6 +1136,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkTitleCase(NkStringView str);
 
 		/**
+		 * @fn NkTitleCaseInPlace
 		 * @brief Applique le title case in-place
 		 *
 		 * @param str Référence vers la chaîne à modifier
@@ -1067,6 +1144,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API void NkTitleCaseInPlace(NkString &str);
 
 		/**
+		 * @fn NkReverse
 		 * @brief Inverse l'ordre des caractères
 		 *
 		 * @param str Vue de chaîne source
@@ -1078,6 +1156,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkReverse(NkStringView str);
 
 		/**
+		 * @fn NkReverseInPlace
 		 * @brief Inverse la chaîne in-place
 		 *
 		 * @param str Référence vers la chaîne à modifier
@@ -1087,6 +1166,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API void NkReverseInPlace(NkString &str);
 
 		/**
+		 * @fn NkRemoveChars
 		 * @brief Supprime toutes les occurrences des caractères spécifiés
 		 *
 		 * @param str Vue de chaîne source
@@ -1099,6 +1179,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkRemoveChars(NkStringView str, NkStringView charsToRemove);
 
 		/**
+		 * @fn NkRemoveCharsInPlace
 		 * @brief Supprime les caractères spécifiés in-place
 		 *
 		 * @param str Référence vers la chaîne à modifier
@@ -1109,6 +1190,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API void NkRemoveCharsInPlace(NkString &str, NkStringView charsToRemove);
 
 		/**
+		 * @fn NkRemoveDuplicates
 		 * @brief Supprime les occurrences consécutives d'un caractère
 		 *
 		 * @param str Vue de chaîne source
@@ -1121,6 +1203,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkRemoveDuplicates(NkStringView str, char duplicateChar);
 
 		/**
+		 * @fn NkRemoveDuplicatesInPlace
 		 * @brief Supprime les doublons consécutifs in-place
 		 *
 		 * @param str Référence vers la chaîne à modifier
@@ -1129,6 +1212,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API void NkRemoveDuplicatesInPlace(NkString &str, char duplicateChar);
 
 		/**
+		 * @fn NkRemoveExtraSpaces
 		 * @brief Remplace les séquences d'espaces multiples par un seul espace
 		 *
 		 * @param str Vue de chaîne source
@@ -1140,6 +1224,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkRemoveExtraSpaces(NkStringView str);
 
 		/**
+		 * @fn NkRemoveExtraSpacesInPlace
 		 * @brief Normalise les espaces in-place
 		 *
 		 * @param str Référence vers la chaîne à modifier
@@ -1147,6 +1232,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API void NkRemoveExtraSpacesInPlace(NkString &str);
 
 		/**
+		 * @fn NkInsert
 		 * @brief Insère une sous-chaîne à une position donnée
 		 *
 		 * @param str Vue de chaîne source
@@ -1160,6 +1246,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkInsert(NkStringView str, usize position, NkStringView insertStr);
 
 		/**
+		 * @fn NkInsertInPlace
 		 * @brief Insère une sous-chaîne in-place
 		 *
 		 * @param str Référence vers la chaîne à modifier
@@ -1171,6 +1258,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API void NkInsertInPlace(NkString &str, usize position, NkStringView insertStr);
 
 		/**
+		 * @fn NkErase
 		 * @brief Supprime une plage de caractères
 		 *
 		 * @param str Vue de chaîne source
@@ -1183,6 +1271,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkErase(NkStringView str, usize position, usize count);
 
 		/**
+		 * @fn NkEraseInPlace
 		 * @brief Supprime une plage de caractères in-place
 		 *
 		 * @param str Référence vers la chaîne à modifier
@@ -1198,6 +1287,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkParseInt
 		 * @brief Tente de parser une chaîne comme entier 32 bits signé
 		 *
 		 * @param str Vue de chaîne à parser
@@ -1210,6 +1300,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkParseInt(NkStringView str, int32 &out);
 
 		/**
+		 * @fn NkParseInt64
 		 * @brief Tente de parser comme entier 64 bits signé
 		 *
 		 * @param str Vue de chaîne à parser
@@ -1219,6 +1310,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkParseInt64(NkStringView str, int64 &out);
 
 		/**
+		 * @fn NkParseUInt
 		 * @brief Tente de parser comme entier non-signé 32 bits
 		 *
 		 * @param str Vue de chaîne à parser
@@ -1228,6 +1320,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkParseUInt(NkStringView str, uint32 &out);
 
 		/**
+		 * @fn NkParseUInt64
 		 * @brief Tente de parser comme entier non-signé 64 bits
 		 *
 		 * @param str Vue de chaîne à parser
@@ -1237,6 +1330,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkParseUInt64(NkStringView str, uint64 &out);
 
 		/**
+		 * @fn NkParseFloat
 		 * @brief Tente de parser comme flottant 32 bits
 		 *
 		 * @param str Vue de chaîne à parser
@@ -1248,6 +1342,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkParseFloat(NkStringView str, float32 &out);
 
 		/**
+		 * @fn NkParseDouble
 		 * @brief Tente de parser comme flottant 64 bits
 		 *
 		 * @param str Vue de chaîne à parser
@@ -1257,6 +1352,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkParseDouble(NkStringView str, float64 &out);
 
 		/**
+		 * @fn NkParseBool
 		 * @brief Tente de parser comme valeur booléenne texte
 		 *
 		 * @param str Vue de chaîne à parser
@@ -1272,6 +1368,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkToHex
 		 * @brief Convertit un entier signé 32 bits en hexadécimal
 		 *
 		 * @param value Valeur à convertir
@@ -1284,6 +1381,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkToHex(int32 value, bool prefix = false);
 
 		/**
+		 * @fn NkToHex
 		 * @brief Convertit un entier signé 64 bits en hexadécimal
 		 *
 		 * @param value Valeur à convertir
@@ -1293,6 +1391,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkToHex(int64 value, bool prefix = false);
 
 		/**
+		 * @fn NkToHex
 		 * @brief Convertit un entier non-signé 32 bits en hexadécimal
 		 *
 		 * @param value Valeur à convertir
@@ -1302,6 +1401,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkToHex(uint32 value, bool prefix = false);
 
 		/**
+		 * @fn NkToHex
 		 * @brief Convertit un entier non-signé 64 bits en hexadécimal
 		 *
 		 * @param value Valeur à convertir
@@ -1311,6 +1411,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkToHex(uint64 value, bool prefix = false);
 
 		/**
+		 * @fn NkParseHex
 		 * @brief Tente de parser une chaîne hexadécimale en uint32
 		 *
 		 * @param str Vue de chaîne à parser (avec ou sans préfixe "0x")
@@ -1322,6 +1423,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkParseHex(NkStringView str, uint32 &out);
 
 		/**
+		 * @fn NkParseHex
 		 * @brief Tente de parser une chaîne hexadécimale en uint64
 		 *
 		 * @param str Vue de chaîne à parser
@@ -1335,6 +1437,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkCompareIgnoreCase
 		 * @brief Compare deux chaînes en ignorant la casse ASCII
 		 *
 		 * @param lhs Première chaîne à comparer
@@ -1344,6 +1447,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API int NkCompareIgnoreCase(NkStringView lhs, NkStringView rhs);
 
 		/**
+		 * @fn NkEqualsIgnoreCase
 		 * @brief Teste l'égalité de deux chaînes (case-insensitive ASCII)
 		 *
 		 * @param lhs Première chaîne
@@ -1353,6 +1457,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkEqualsIgnoreCase(NkStringView lhs, NkStringView rhs);
 
 		/**
+		 * @fn NkCompareNatural
 		 * @brief Compare deux chaînes avec tri "naturel" (nombres comparés numériquement)
 		 *
 		 * @param lhs Première chaîne à comparer
@@ -1365,6 +1470,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API int NkCompareNatural(NkStringView lhs, NkStringView rhs);
 
 		/**
+		 * @fn NkCompareNaturalIgnoreCase
 		 * @brief Compare avec tri naturel en ignorant la casse
 		 *
 		 * @param lhs Première chaîne à comparer
@@ -1378,6 +1484,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkIsWhitespace
 		 * @brief Vérifie si un caractère est un espace blanc ASCII
 		 *
 		 * @param ch Caractère à tester
@@ -1386,6 +1493,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkIsWhitespace(char ch);
 
 		/**
+		 * @fn NkIsDigit
 		 * @brief Vérifie si un caractère est un chiffre décimal (0-9)
 		 *
 		 * @param ch Caractère à tester
@@ -1394,6 +1502,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkIsDigit(char ch);
 
 		/**
+		 * @fn NkIsAlpha
 		 * @brief Vérifie si un caractère est une lettre alphabétique ASCII
 		 *
 		 * @param ch Caractère à tester
@@ -1402,6 +1511,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkIsAlpha(char ch);
 
 		/**
+		 * @fn NkIsAlphaNumeric
 		 * @brief Vérifie si un caractère est alphanumérique ASCII
 		 *
 		 * @param ch Caractère à tester
@@ -1410,6 +1520,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkIsAlphaNumeric(char ch);
 
 		/**
+		 * @fn NkIsLower
 		 * @brief Vérifie si un caractère est une minuscule ASCII
 		 *
 		 * @param ch Caractère à tester
@@ -1418,6 +1529,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkIsLower(char ch);
 
 		/**
+		 * @fn NkIsUpper
 		 * @brief Vérifie si un caractère est une majuscule ASCII
 		 *
 		 * @param ch Caractère à tester
@@ -1426,6 +1538,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkIsUpper(char ch);
 
 		/**
+		 * @fn NkIsHexDigit
 		 * @brief Vérifie si un caractère est un chiffre hexadécimal
 		 *
 		 * @param ch Caractère à tester
@@ -1434,6 +1547,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkIsHexDigit(char ch);
 
 		/**
+		 * @fn NkIsPrintable
 		 * @brief Vérifie si un caractère est imprimable ASCII
 		 *
 		 * @param ch Caractère à tester
@@ -1442,6 +1556,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkIsPrintable(char ch);
 
 		/**
+		 * @fn NkIsAllWhitespace
 		 * @brief Vérifie si une chaîne ne contient que des espaces blancs
 		 *
 		 * @param str Vue de chaîne à tester
@@ -1450,6 +1565,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkIsAllWhitespace(NkStringView str);
 
 		/**
+		 * @fn NkIsAllDigits
 		 * @brief Vérifie si une chaîne ne contient que des chiffres décimaux
 		 *
 		 * @param str Vue de chaîne à tester
@@ -1458,6 +1574,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkIsAllDigits(NkStringView str);
 
 		/**
+		 * @fn NkIsAllAlpha
 		 * @brief Vérifie si une chaîne ne contient que des lettres ASCII
 		 *
 		 * @param str Vue de chaîne à tester
@@ -1466,6 +1583,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkIsAllAlpha(NkStringView str);
 
 		/**
+		 * @fn NkIsAllAlphaNumeric
 		 * @brief Vérifie si une chaîne est alphanumérique ASCII
 		 *
 		 * @param str Vue de chaîne à tester
@@ -1474,6 +1592,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkIsAllAlphaNumeric(NkStringView str);
 
 		/**
+		 * @fn NkIsAllHexDigits
 		 * @brief Vérifie si une chaîne ne contient que des chiffres hexadécimaux
 		 *
 		 * @param str Vue de chaîne à tester
@@ -1482,6 +1601,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkIsAllHexDigits(NkStringView str);
 
 		/**
+		 * @fn NkIsAllPrintable
 		 * @brief Vérifie si une chaîne ne contient que des caractères imprimables ASCII
 		 *
 		 * @param str Vue de chaîne à tester
@@ -1490,6 +1610,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkIsAllPrintable(NkStringView str);
 
 		/**
+		 * @fn NkIsNumeric
 		 * @brief Vérifie si une chaîne représente un nombre valide (entier ou flottant)
 		 *
 		 * @param str Vue de chaîne à tester
@@ -1500,6 +1621,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkIsNumeric(NkStringView str);
 
 		/**
+		 * @fn NkIsInteger
 		 * @brief Vérifie si une chaîne représente un entier valide
 		 *
 		 * @param str Vue de chaîne à tester
@@ -1510,6 +1632,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkIsInteger(NkStringView str);
 
 		/**
+		 * @fn NkIsPalindrome
 		 * @brief Vérifie si une chaîne est un palindrome
 		 *
 		 * @param str Vue de chaîne à tester
@@ -1526,6 +1649,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkPadLeft
 		 * @brief Remplit à gauche avec un caractère pour atteindre une largeur cible
 		 *
 		 * @param str Vue de chaîne source
@@ -1539,6 +1663,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkPadLeft(NkStringView str, usize totalWidth, char paddingChar = ' ');
 
 		/**
+		 * @fn NkPadRight
 		 * @brief Remplit à droite avec un caractère pour atteindre une largeur cible
 		 *
 		 * @param str Vue de chaîne source
@@ -1551,6 +1676,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkPadRight(NkStringView str, usize totalWidth, char paddingChar = ' ');
 
 		/**
+		 * @fn NkPadCenter
 		 * @brief Centre la chaîne avec remplissage symétrique
 		 *
 		 * @param str Vue de chaîne source
@@ -1568,6 +1694,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkRepeat
 		 * @brief Répète une sous-chaîne N fois
 		 *
 		 * @param str Vue de chaîne à répéter
@@ -1580,6 +1707,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkRepeat(NkStringView str, usize count);
 
 		/**
+		 * @fn NkRepeat
 		 * @brief Répète un caractère unique N fois
 		 *
 		 * @param ch Caractère à répéter
@@ -1596,6 +1724,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkEscape
 		 * @brief Échappe les caractères spéciaux avec un caractère d'échappement
 		 *
 		 * @param str Vue de chaîne source
@@ -1609,6 +1738,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkEscape(NkStringView str, NkStringView charsToEscape, char escapeChar = '\\');
 
 		/**
+		 * @fn NkUnescape
 		 * @brief Déséchappe une chaîne précédemment échappée
 		 *
 		 * @param str Vue de chaîne échappée à parser
@@ -1621,6 +1751,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkUnescape(NkStringView str, char escapeChar = '\\');
 
 		/**
+		 * @fn NkCEscape
 		 * @brief Échappe une chaîne pour usage dans du code C/C++
 		 *
 		 * @param str Vue de chaîne source
@@ -1632,6 +1763,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkCEscape(NkStringView str);
 
 		/**
+		 * @fn NkCUnescape
 		 * @brief Déséchappe une chaîne C-style
 		 *
 		 * @param str Vue de chaîne échappée C-style à parser
@@ -1642,6 +1774,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkCUnescape(NkStringView str);
 
 		/**
+		 * @fn NkHTMLEscape
 		 * @brief Échappe une chaîne pour insertion sûre dans du HTML
 		 *
 		 * @param str Vue de chaîne source
@@ -1653,6 +1786,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkHTMLEscape(NkStringView str);
 
 		/**
+		 * @fn NkHTMLUnescape
 		 * @brief Déséchappe les entités HTML
 		 *
 		 * @param str Vue de chaîne avec entités HTML à décoder
@@ -1663,6 +1797,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkHTMLUnescape(NkStringView str);
 
 		/**
+		 * @fn NkURLEncode
 		 * @brief Encode une chaîne pour inclusion dans une URL (percent-encoding)
 		 *
 		 * @param str Vue de chaîne source
@@ -1675,6 +1810,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkURLEncode(NkStringView str);
 
 		/**
+		 * @fn NkURLDecode
 		 * @brief Décode une chaîne URL-encodée (percent-decoding)
 		 *
 		 * @param str Vue de chaîne encodée à décoder
@@ -1690,6 +1826,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkHashFNV1a
 		 * @brief Calcule un hash FNV-1a 64 bits d'une chaîne
 		 *
 		 * @param str Vue de chaîne à hasher
@@ -1701,6 +1838,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint64 NkHashFNV1a(NkStringView str);
 
 		/**
+		 * @fn NkHashFNV1aIgnoreCase
 		 * @brief Calcule un hash FNV-1a case-insensitive
 		 *
 		 * @param str Vue de chaîne à hasher
@@ -1711,6 +1849,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint64 NkHashFNV1aIgnoreCase(NkStringView str);
 
 		/**
+		 * @fn NkHashDJB2
 		 * @brief Calcule un hash DJB2 64 bits d'une chaîne
 		 *
 		 * @param str Vue de chaîne à hasher
@@ -1722,6 +1861,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint64 NkHashDJB2(NkStringView str);
 
 		/**
+		 * @fn NkHashSDBM
 		 * @brief Calcule un hash SDBM 64 bits d'une chaîne
 		 *
 		 * @param str Vue de chaîne à hasher
@@ -1737,6 +1877,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkToAscii
 		 * @brief Convertit UTF-8 en ASCII avec remplacement des caractères non-ASCII
 		 *
 		 * @param str Vue de chaîne UTF-8 source
@@ -1749,6 +1890,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkToAscii(NkStringView str, char replacement = '?');
 
 		/**
+		 * @fn NkIsValidAscii
 		 * @brief Vérifie si une chaîne contient uniquement des caractères ASCII valides
 		 *
 		 * @param str Vue de chaîne à tester
@@ -1761,6 +1903,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkGetFileName
 		 * @brief Extrait le nom de fichier depuis un chemin
 		 *
 		 * @param path Vue de chemin à analyser
@@ -1772,6 +1915,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkStringView NkGetFileName(NkStringView path);
 
 		/**
+		 * @fn NkGetFileNameWithoutExtension
 		 * @brief Extrait le nom de fichier sans extension
 		 *
 		 * @param path Vue de chemin à analyser
@@ -1783,6 +1927,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkStringView NkGetFileNameWithoutExtension(NkStringView path);
 
 		/**
+		 * @fn NkGetDirectory
 		 * @brief Extrait le répertoire parent depuis un chemin
 		 *
 		 * @param path Vue de chemin à analyser
@@ -1794,6 +1939,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkStringView NkGetDirectory(NkStringView path);
 
 		/**
+		 * @fn NkGetExtension
 		 * @brief Extrait l'extension de fichier (avec le point)
 		 *
 		 * @param path Vue de chemin à analyser
@@ -1805,6 +1951,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkStringView NkGetExtension(NkStringView path);
 
 		/**
+		 * @fn NkChangeExtension
 		 * @brief Remplace l'extension d'un chemin par une nouvelle
 		 *
 		 * @param path Vue de chemin source
@@ -1817,6 +1964,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkChangeExtension(NkStringView path, NkStringView newExtension);
 
 		/**
+		 * @fn NkCombinePaths
 		 * @brief Combine deux composantes de chemin avec le séparateur approprié
 		 *
 		 * @param path1 Premier élément de chemin
@@ -1829,6 +1977,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkCombinePaths(NkStringView path1, NkStringView path2);
 
 		/**
+		 * @fn NkNormalizePath
 		 * @brief Normalise les séparateurs de chemin vers un caractère cible
 		 *
 		 * @param path Vue de chemin à normaliser
@@ -1841,6 +1990,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkNormalizePath(NkStringView path, char separator = '/');
 
 		/**
+		 * @fn NkIsAbsolutePath
 		 * @brief Vérifie si un chemin est absolu
 		 *
 		 * @param path Vue de chemin à tester
@@ -1857,6 +2007,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkReplaceTemplates
 		 * @brief Remplace les placeholders {{key}} par des valeurs depuis une map
 		 *
 		 * @tparam Map Type de conteneur associatif supportant l'itération (key->value)
@@ -1891,6 +2042,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkRemoveComments
 		 * @brief Supprime les commentaires d'une chaîne source
 		 *
 		 * @param str Vue de chaîne source potentiellement commentée
@@ -1904,6 +2056,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkRemoveComments(NkStringView str, NkStringView commentMarkers = "//#");
 
 		/**
+		 * @fn NkNormalizeLineEndings
 		 * @brief Normalise les fins de ligne vers un format cible
 		 *
 		 * @param str Vue de chaîne source avec fins de ligne potentiellement mixtes
@@ -1916,6 +2069,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkNormalizeLineEndings(NkStringView str, NkStringView newline = "\n");
 
 		/**
+		 * @fn NkCountLines
 		 * @brief Compte le nombre de lignes dans une chaîne
 		 *
 		 * @param str Vue de chaîne à analyser
@@ -1927,6 +2081,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API usize NkCountLines(NkStringView str);
 
 		/**
+		 * @fn NkGetLine
 		 * @brief Extrait une ligne spécifique par numéro (0-indexé)
 		 *
 		 * @param str Vue de chaîne multi-lignes à parcourir
@@ -1943,6 +2098,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkFill
 		 * @brief Remplit une chaîne mutable avec un caractère répété
 		 *
 		 * @param str Référence vers la chaîne à remplir
@@ -1955,6 +2111,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API void NkFill(NkString &str, char ch, usize count);
 
 		/**
+		 * @fn NkFillCopy
 		 * @brief Crée une nouvelle chaîne remplie d'un caractère répété
 		 *
 		 * @param ch Caractère à répéter
@@ -1966,6 +2123,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkFillCopy(char ch, usize count);
 
 		/**
+		 * @fn NkClean
 		 * @brief Nettoie une chaîne : trim + suppression espaces multiples
 		 *
 		 * @param str Vue de chaîne source
@@ -1977,6 +2135,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkClean(NkStringView str);
 
 		/**
+		 * @fn NkCleanInPlace
 		 * @brief Nettoie une chaîne in-place
 		 *
 		 * @param str Référence vers la chaîne à nettoyer
@@ -1986,6 +2145,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API void NkCleanInPlace(NkString &str);
 
 		/**
+		 * @fn NkFillMissing
 		 * @brief Remplit une chaîne avec un caractère pour atteindre une longueur cible
 		 *
 		 * @param str Vue de chaîne source
@@ -2004,6 +2164,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkReplaceChar
 		 * @brief Remplace toutes les occurrences d'un caractère par un autre
 		 *
 		 * @param str Vue de chaîne source
@@ -2016,6 +2177,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkReplaceChar(NkStringView str, char from, char to);
 
 		/**
+		 * @fn NkReplaceCharInPlace
 		 * @brief Remplace un caractère par un autre in-place
 		 *
 		 * @param str Référence vers la chaîne à modifier
@@ -2027,6 +2189,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API void NkReplaceCharInPlace(NkString &str, char from, char to);
 
 		/**
+		 * @fn NkReplaceAllChars
 		 * @brief Alias pour NkReplaceChar (nom alternatif)
 		 *
 		 * @param str Vue de chaîne source
@@ -2037,6 +2200,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkReplaceAllChars(NkStringView str, char from, char to);
 
 		/**
+		 * @fn NkReplaceAllCharsInPlace
 		 * @brief Alias pour NkReplaceCharInPlace (nom alternatif)
 		 *
 		 * @param str Référence vers la chaîne à modifier
@@ -2046,6 +2210,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API void NkReplaceAllCharsInPlace(NkString &str, char from, char to);
 
 		/**
+		 * @fn NkRemoveAt
 		 * @brief Supprime le caractère à une position donnée
 		 *
 		 * @param str Vue de chaîne source
@@ -2057,6 +2222,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkRemoveAt(NkStringView str, usize position);
 
 		/**
+		 * @fn NkRemoveAtInPlace
 		 * @brief Supprime le caractère à une position in-place
 		 *
 		 * @param str Référence vers la chaîne à modifier
@@ -2067,6 +2233,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API void NkRemoveAtInPlace(NkString &str, usize position);
 
 		/**
+		 * @fn NkInsertChar
 		 * @brief Insère un caractère unique à une position donnée
 		 *
 		 * @param str Vue de chaîne source
@@ -2077,6 +2244,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkInsertChar(NkStringView str, usize position, char ch);
 
 		/**
+		 * @fn NkInsertCharInPlace
 		 * @brief Insère un caractère unique in-place
 		 *
 		 * @param str Référence vers la chaîne à modifier
@@ -2092,6 +2260,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkMatchesPattern
 		 * @brief Vérifie si une chaîne correspond à un pattern avec wildcards
 		 *
 		 * @param str Vue de chaîne à tester
@@ -2108,6 +2277,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkMatchesPattern(NkStringView str, NkStringView pattern);
 
 		/**
+		 * @fn NkIsEmail
 		 * @brief Vérifie si une chaîne a un format d'email valide (basique)
 		 *
 		 * @param str Vue de chaîne à tester
@@ -2124,6 +2294,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkIsEmail(NkStringView str);
 
 		/**
+		 * @fn NkIsURL
 		 * @brief Vérifie si une chaîne a un format d'URL valide (basique)
 		 *
 		 * @param str Vue de chaîne à tester
@@ -2139,6 +2310,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API bool NkIsURL(NkStringView str);
 
 		/**
+		 * @fn NkIsIdentifier
 		 * @brief Vérifie si une chaîne est un identifiant valide (style C/C++)
 		 *
 		 * @param str Vue de chaîne à tester
@@ -2159,6 +2331,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkRandomString
 		 * @brief Génère une chaîne aléatoire de longueur donnée
 		 *
 		 * @param length Nombre de caractères à générer
@@ -2178,6 +2351,7 @@ namespace nkentseu {
 			usize length, NkStringView charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789");
 
 		/**
+		 * @fn NkGenerateUUID
 		 * @brief Génère un UUID version 4 (aléatoire) au format standard
 		 *
 		 * @return Nouvelle instance NkString contenant un UUID formaté
@@ -2191,6 +2365,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkGenerateUUID();
 
 		/**
+		 * @fn NkObfuscate
 		 * @brief Applique une obfuscation simple réversible à une chaîne
 		 *
 		 * @param str Vue de chaîne à obfusquer
@@ -2206,6 +2381,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkObfuscate(NkStringView str, uint32 seed = 0);
 
 		/**
+		 * @fn NkDeobfuscate
 		 * @brief Désobfusque une chaîne précédemment obfusquée
 		 *
 		 * @param str Vue de chaîne obfusquée à restaurer
@@ -2217,6 +2393,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkDeobfuscate(NkStringView str, uint32 seed = 0);
 
 		/**
+		 * @fn NkLevenshteinDistance
 		 * @brief Calcule la distance de Levenshtein entre deux chaînes
 		 *
 		 * @param str1 Première chaîne à comparer
@@ -2237,6 +2414,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API usize NkLevenshteinDistance(NkStringView str1, NkStringView str2);
 
 		/**
+		 * @fn NkSimilarity
 		 * @brief Calcule un score de similarité normalisé [0.0 - 1.0] entre deux chaînes
 		 *
 		 * @param str1 Première chaîne à comparer
@@ -2253,6 +2431,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkMakeView
 		 * @brief Crée une vue de chaîne à partir de données brutes + longueur
 		 *
 		 * @param data Pointeur vers les données caractères
@@ -2265,6 +2444,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkStringView NkMakeView(const char *data, usize length);
 
 		/**
+		 * @fn NkMakeView
 		 * @brief Crée une vue de chaîne à partir d'une C-string terminée par null
 		 *
 		 * @param cstr Pointeur vers chaîne C-style
@@ -2280,6 +2460,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @fn NkSafeCopy
 		 * @brief Copie une vue de chaîne dans un buffer avec vérification de bornes
 		 *
 		 * @param dest Pointeur vers le buffer de destination
@@ -2298,6 +2479,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API usize NkSafeCopy(char *dest, usize destSize, NkStringView src);
 
 		/**
+		 * @fn NkSafeConcat
 		 * @brief Concatène une vue de chaîne à un buffer existant avec vérification de bornes
 		 *
 		 * @param dest Pointeur vers le buffer de destination (doit être null-terminated)

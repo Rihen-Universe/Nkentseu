@@ -5,6 +5,11 @@
 // DATE: 2026-02-09
 // VERSION: 1.0.0
 // -----------------------------------------------------------------------------
+/**
+ * @file NkHashMap.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Table de hachage : conteneur associatif non ordonné (NkHashMap), avec son hacheur et son égalité par défaut.
+ */
 
 #pragma once
 
@@ -37,6 +42,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @struct NkHashMapDefaultHasher
 	 * @brief Foncteur de hachage par défaut pour les clés de NkHashMap
 	 *
 	 * Implémente l'algorithme FNV-1a (Fowler-Noll-Vo) pour un hachage
@@ -60,6 +66,7 @@ namespace nkentseu {
 	 */
 	template <typename Key> struct NkHashMapDefaultHasher {
 			/**
+			 * @fn operator()
 			 * @brief Calcule le hash d'une clé en deleguant a `NkHash<Key>`
 			 *        (NKContainers/Functional/NkFunctional.h).
 			 *
@@ -84,6 +91,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkHashMapDefaultEqual
 	 * @brief Foncteur de comparaison d'égalité par défaut pour les clés
 	 *
 	 * Implémente une comparaison basée sur l'opérateur == du type Key.
@@ -97,6 +105,7 @@ namespace nkentseu {
 	 */
 	template <typename Key> struct NkHashMapDefaultEqual {
 			/**
+			 * @fn operator()
 			 * @brief Compare deux clés pour l'égalité
 			 * @param lhs Première clé à comparer (côté gauche)
 			 * @param rhs Seconde clé à comparer (côté droit)
@@ -114,6 +123,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @class NkHashMap
 	 * @brief Classe template implémentant une table de hachage avec chaînage séparé
 	 *
 	 * Conteneur associatif non-ordonné stockant des paires clé-valeur uniques.
@@ -183,6 +193,7 @@ namespace nkentseu {
 #if defined(NK_CPP11)
 
 					/**
+					 * @fn Node
 					 * @brief Constructeur avec forwarding parfait pour C++11+
 					 * @tparam K Type déduit pour la clé (avec référence collapsing)
 					 * @tparam V Type déduit pour la valeur (avec référence collapsing)
@@ -218,6 +229,7 @@ namespace nkentseu {
 					// ====================================================================
 
 					/**
+					 * @fn Node
 					 * @brief Construit la clé par copie et la valeur SUR PLACE
 					 * @tparam Args Types déduits des arguments destinés au constructeur de Value
 					 * @param hash Hash pré-calculé de la clé
@@ -261,6 +273,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @class Iterator
 			 * @brief Itérateur mutable pour parcourir les éléments de la HashMap
 			 *
 			 * Itérateur bidirectionnel qui traverse les buckets séquentiellement
@@ -327,6 +340,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator*
 					 * @brief Opérateur de déréférencement pour accès à la paire clé-valeur
 					 * @return Référence non-const vers la paire stockée dans le nœud courant
 					 * @pre L'itérateur ne doit pas être end() (assertion implicite par accès mNode)
@@ -336,6 +350,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator->
 					 * @brief Opérateur flèche pour accès aux membres de la paire
 					 * @return Pointeur vers la paire stockée dans le nœud courant
 					 * @note Permet it->First et it->Second comme syntaxe familière
@@ -345,6 +360,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator++
 					 * @brief Opérateur de pré-incrémentation : avance et retourne *this
 					 * @return Référence vers l'itérateur avancé pour chaînage
 					 * @note Préférer ++it à it++ pour éviter la copie temporaire
@@ -355,6 +371,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator++
 					 * @brief Opérateur de post-incrémentation : retourne copie puis avance
 					 * @return Copie de l'itérateur avant l'avancement
 					 * @note Crée une copie temporaire : légèrement moins efficace que pré-incrément
@@ -366,6 +383,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator==
 					 * @brief Opérateur d'égalité : compare les pointeurs de nœuds
 					 * @param other Autre itérateur à comparer avec l'instance courante
 					 * @return true si les deux itérateurs pointent vers le même nœud
@@ -376,6 +394,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator!=
 					 * @brief Opérateur d'inégalité : négation de l'égalité
 					 * @param other Autre itérateur à comparer avec l'instance courante
 					 * @return true si les itérateurs pointent vers des nœuds différents
@@ -390,6 +409,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @class ConstIterator
 			 * @brief Itérateur en lecture seule pour parcourir les éléments de la HashMap
 			 *
 			 * Version const de Iterator : permet l'itération sur des HashMap const
@@ -458,6 +478,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator*
 					 * @brief Opérateur de déréférencement const pour accès en lecture
 					 * @return Référence const vers la paire stockée dans le nœud courant
 					 */
@@ -466,6 +487,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator->
 					 * @brief Opérateur flèche const pour accès aux membres en lecture
 					 * @return Pointeur const vers la paire stockée dans le nœud courant
 					 */
@@ -474,6 +496,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator++
 					 * @brief Opérateur de pré-incrémentation const
 					 * @return Référence vers l'itérateur const avancé pour chaînage
 					 */
@@ -483,6 +506,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator++
 					 * @brief Opérateur de post-incrémentation const
 					 * @return Copie de l'itérateur const avant l'avancement
 					 */
@@ -493,6 +517,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator==
 					 * @brief Opérateur d'égalité pour itérateurs const
 					 * @param other Autre itérateur const à comparer
 					 * @return true si les deux pointent vers le même nœud physique
@@ -502,6 +527,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator!=
 					 * @brief Opérateur d'inégalité pour itérateurs const
 					 * @param other Autre itérateur const à comparer
 					 * @return true si les itérateurs pointent vers des nœuds différents
@@ -772,6 +798,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par copie avec gestion d'auto-affectation
 			 * @param other HashMap source à copier
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -802,6 +829,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par déplacement avec transfert de ressources
 			 * @param other HashMap source dont transférer le contenu
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -830,6 +858,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation depuis NkInitializerList
 			 * @param init Nouvelle liste de paires pour remplacer le contenu actuel
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -844,6 +873,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation depuis std::initializer_list
 			 * @param init Nouvelle liste standard de paires pour remplacer le contenu
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -862,6 +892,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Empty
 			 * @brief Teste si la HashMap ne contient aucun élément
 			 * @return true si mSize == 0, false sinon
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -872,6 +903,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Size
 			 * @brief Retourne le nombre d'éléments stockés dans la HashMap
 			 * @return Valeur de type SizeType représentant la cardinalité
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -882,6 +914,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn BucketCount
 			 * @brief Retourne le nombre total de buckets alloués dans la table
 			 * @return Valeur de type SizeType représentant la capacité de hachage
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -892,6 +925,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn LoadFactor
 			 * @brief Calcule le facteur de charge courant de la table de hachage
 			 * @return Ratio mSize / mBucketCount comme float, ou 0.0f si aucun bucket
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -902,6 +936,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn MaxLoadFactor
 			 * @brief Retourne le seuil de load factor configuré pour le réhash automatique
 			 * @return Valeur float représentant le seuil maximal avant déclenchement du réhash
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -912,6 +947,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SetMaxLoadFactor
 			 * @brief Configure le seuil de load factor pour le réhash automatique
 			 * @param factor Nouveau seuil à appliquer (doit être > 0.0f)
 			 * @note Assertion en debug pour valider la valeur fournie
@@ -931,6 +967,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Begin
 			 * @brief Retourne un itérateur mutable vers le premier élément valide
 			 * @return Iterator pointant vers le premier nœud non-null, ou End() si vide
 			 * @note Complexité O(b) où b = nombre de buckets initiaux vides à sauter
@@ -946,6 +983,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Begin
 			 * @brief Retourne un itérateur const vers le premier élément valide
 			 * @return ConstIterator pointant vers le premier nœud non-null, ou End() si vide
 			 * @note Version const pour itération en lecture seule sur HashMap const
@@ -960,6 +998,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn CBegin
 			 * @brief Alias const pour Begin() conforme aux conventions STL
 			 * @return ConstIterator vers le premier élément ou end()
 			 * @note Permet l'usage idiomatique : for (auto it = map.cbegin(); ...)
@@ -969,6 +1008,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn End
 			 * @brief Retourne un itérateur mutable vers la position "fin" (sentinelle)
 			 * @return Iterator avec mNode == nullptr marquant la fin du parcours
 			 * @note Complexité O(1) : construction directe sans recherche
@@ -979,6 +1019,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn End
 			 * @brief Retourne un itérateur const vers la position "fin" (sentinelle)
 			 * @return ConstIterator avec mNode == nullptr marquant la fin du parcours
 			 * @note Version const pour comparaison avec des itérateurs const
@@ -988,6 +1029,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn CEnd
 			 * @brief Alias const pour End() conforme aux conventions STL
 			 * @return ConstIterator vers la position sentinelle de fin
 			 */
@@ -1000,6 +1042,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn begin
 			 * @brief Alias lowercase de Begin() pour compatibilité range-based for
 			 * @return Iterator mutable vers le premier élément
 			 * @note Permet : for (auto& entry : map) { ... }
@@ -1014,6 +1057,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn begin
 			 * @brief Alias lowercase const de Begin() pour range-based for sur const
 			 * @return ConstIterator vers le premier élément
 			 */
@@ -1027,6 +1071,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn cbegin
 			 * @brief Alias lowercase de CBegin() pour compatibilité STL
 			 * @return ConstIterator vers le premier élément
 			 */
@@ -1035,6 +1080,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn end
 			 * @brief Alias lowercase de End() pour compatibilité range-based for
 			 * @return Iterator sentinelle de fin
 			 */
@@ -1043,6 +1089,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn end
 			 * @brief Alias lowercase const de End() pour compatibilité STL
 			 * @return ConstIterator sentinelle de fin
 			 */
@@ -1051,6 +1098,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn cend
 			 * @brief Alias lowercase de CEnd() pour compatibilité STL
 			 * @return ConstIterator sentinelle de fin
 			 */
@@ -1063,6 +1111,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Clear
 			 * @brief Supprime tous les éléments et libère la mémoire des nœuds
 			 * @note Complexité O(n) : destruction de chaque Node via son destructeur
 			 * @note Ne libère pas le tableau de buckets : conserve la capacité allouée
@@ -1083,6 +1132,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Rehash
 			 * @brief Redimensionne explicitement la table de hachage avec un nouveau nombre de buckets
 			 * @param newBucketCount Nouveau nombre de buckets souhaité (minimum 1)
 			 * @note Complexité O(n) : redistribution de tous les éléments existants
@@ -1094,6 +1144,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Reserve
 			 * @brief Réserve de la capacité pour un nombre attendu d'éléments sans réhash prématuré
 			 * @param elementCount Nombre d'éléments anticipé à stocker
 			 * @note Calcule le nombre de buckets requis : elementCount / mMaxLoadFactor + 1
@@ -1111,6 +1162,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Swap
 			 * @brief Échange le contenu de cette HashMap avec une autre en temps constant
 			 * @param other Autre instance de NkHashMap à échanger
 			 * @note noexcept : échange de pointeurs et de métadonnées uniquement
@@ -1140,6 +1192,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Insert
 			 * @brief Insère ou met à jour une paire clé-valeur dans la HashMap
 			 * @param key Clé d'indexation pour l'élément (copiée en const dans le nœud)
 			 * @param value Valeur associée à stocker ou à mettre à jour si la clé existe
@@ -1167,6 +1220,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Insert
 			 * @brief Insère ou met à jour une paire clé-valeur en DÉPLAÇANT la valeur
 			 * @param key Clé d'indexation pour l'élément (toujours copiée)
 			 * @param value Valeur rvalue dont les ressources sont transférées dans la map
@@ -1198,6 +1252,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Emplace
 			 * @brief Construit la valeur SUR PLACE dans le nœud, sans copie ni déplacement
 			 * @tparam Args Types déduits des arguments du constructeur de Value
 			 * @param key Clé d'indexation pour l'élément (copiée, comme partout ailleurs)
@@ -1240,6 +1295,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Erase
 			 * @brief Supprime un élément par clé si présent dans la HashMap
 			 * @param key Clé de l'élément à supprimer
 			 * @return true si l'élément a été trouvé et supprimé, false si clé absente
@@ -1267,6 +1323,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Remove
 			 * @brief Retire l'entrée de clé @p key
 			 * @param key Clé cherchée
 			 * @return true si elle était présente
@@ -1295,6 +1352,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Find
 			 * @brief Recherche une valeur par clé et retourne un pointeur modifiable
 			 * @param key Clé à rechercher dans la HashMap
 			 * @return Pointeur non-const vers la valeur trouvée, ou nullptr si absente
@@ -1307,6 +1365,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Find
 			 * @brief Recherche une valeur par clé et retourne un pointeur en lecture seule
 			 * @param key Clé à rechercher dans la HashMap
 			 * @return Pointeur const vers la valeur trouvée, ou nullptr si absente
@@ -1318,6 +1377,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Contains
 			 * @brief Teste la présence d'une clé dans la HashMap
 			 * @param key Clé à vérifier
 			 * @return true si la clé existe, false sinon
@@ -1329,6 +1389,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn FindIterator
 			 * @brief Recherche une clé et retourne un itérateur mutable vers l'élément
 			 * @param key Clé à localiser dans la HashMap
 			 * @return Iterator vers la paire trouvée, ou End() si clé absente
@@ -1349,6 +1410,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn FindIterator
 			 * @brief Recherche une clé et retourne un itérateur const vers l'élément
 			 * @param key Clé à localiser dans la HashMap
 			 * @return ConstIterator vers la paire trouvée, ou End() si clé absente
@@ -1368,6 +1430,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn TryGet
 			 * @brief Tente d'extraire une valeur par clé avec sémantique optionnelle
 			 * @param key Clé à rechercher
 			 * @param outValue Référence vers la variable de sortie pour recevoir la valeur
@@ -1385,6 +1448,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn At
 			 * @brief Accède à une valeur par clé avec assertion sur présence
 			 * @param key Clé dont accéder à la valeur associée
 			 * @return Référence non-const vers la valeur trouvée
@@ -1399,6 +1463,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn At
 			 * @brief Accède à une valeur par clé en lecture seule avec assertion
 			 * @param key Clé dont accéder à la valeur associée
 			 * @return Référence const vers la valeur trouvée
@@ -1412,6 +1477,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn InsertOrAssign
 			 * @brief Insère une nouvelle paire ou met à jour une existante avec retour de statut
 			 * @param key Clé à insérer ou mettre à jour
 			 * @param value Valeur à associer à la clé
@@ -1434,6 +1500,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn operator[]
 			 * @brief Opérateur d'accès par clé avec insertion automatique si absent
 			 * @param key Clé pour laquelle accéder à la valeur associée
 			 * @return Référence non-const vers la valeur (existante ou nouvellement créée)

@@ -28,6 +28,7 @@
 namespace nkentseu {
 
 	/**
+	 * @class NkBTree
 	 * @brief Classe template implémentant un arbre B (B-Tree) auto-équilibré
 	 *
 	 * Structure de données multi-way tree optimisée pour les systèmes avec accès disque
@@ -297,6 +298,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Insert
 			 * @brief Insère une nouvelle clé en maintenant les invariants de l'arbre B
 			 * @param key Clé à ajouter à la structure
 			 * @note Gère automatiquement le split de la racine si nécessaire (croissance en hauteur)
@@ -315,6 +317,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Search
 			 * @brief Recherche la présence d'une clé dans l'arbre
 			 * @param key Clé cible à localiser
 			 * @return true si trouvée, false sinon
@@ -330,6 +333,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Size
 			 * @brief Retourne le nombre total de clés stockées
 			 * @return Valeur de type usize représentant la cardinalité
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -339,6 +343,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Empty
 			 * @brief Teste si l'arbre ne contient aucune clé
 			 * @return true si vide, false sinon
 			 * @note Opération O(1) sans effet de bord, noexcept garantie

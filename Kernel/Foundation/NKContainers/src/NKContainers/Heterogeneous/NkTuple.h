@@ -493,6 +493,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @fn NkGet
 	 * @brief Accès générique à un élément de tuple par index à la compilation
 	 * @tparam Index Position de l'élément à accéder (0-based)
 	 * @tparam Types Pack de types du tuple
@@ -509,6 +510,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkGet
 	 * @brief Accès générique en lecture seule par index
 	 * @tparam Index Position de l'élément à accéder (0-based)
 	 * @tparam Types Pack de types du tuple
@@ -525,6 +527,7 @@ namespace nkentseu {
 
 #if defined(NK_CPP11)
 	/**
+	 * @fn NkGet
 	 * @brief Accès générique par rvalue reference pour extraction par move
 	 * @tparam Index Position de l'élément à accéder (0-based)
 	 * @tparam Types Pack de types du tuple
@@ -545,6 +548,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @fn NkMakeTuple
 	 * @brief Fonction factory avec déduction automatique des types des arguments
 	 * @tparam Types Types déduits des arguments (après decay pour le stockage)
 	 * @param args Arguments à encapsuler dans le tuple
@@ -562,6 +566,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @fn NkSwap
 	 * @brief Fonction swap non-membre pour Argument-Dependent Lookup (ADL)
 	 * @tparam Types Pack de types du tuple
 	 * @param lhs Premier tuple à échanger
@@ -578,6 +583,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @fn NkTupleSize
 	 * @brief Obtient la taille (nombre d'éléments) d'un tuple à la compilation
 	 * @tparam Types Pack de types du tuple
 	 * @return Valeur constexpr représentant le nombre d'éléments
@@ -600,6 +606,7 @@ namespace nkentseu {
 
 #if defined(NK_CPP11)
 	/**
+	 * @fn NkTupleConcat
 	 * @brief Concatène deux tuples en un nouveau tuple
 	 * @tparam Types1 Pack de types du premier tuple
 	 * @tparam Types2 Pack de types du second tuple

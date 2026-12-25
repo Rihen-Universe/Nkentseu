@@ -70,6 +70,7 @@ namespace nkentseu {
 	// SECTION 3 : CLASSE TEMPLATE NKVECTOR
 	// ====================================================================
 	/**
+	 * @class NkVector
 	 * @brief Tableau dynamique — conteneur séquentiel principal du framework.
 	 * @tparam T Type des éléments stockés dans le vecteur
 	 * @tparam Allocator Type de l'allocateur utilisé pour la gestion mémoire
@@ -134,18 +135,21 @@ namespace nkentseu {
 			// Sous-section : Types membres publics
 			// -----------------------------------------------------------------
 			/**
+			 * @typedef ValueType
 			 * @brief Type des valeurs stockées dans le conteneur
 			 * @ingroup VectorTypes
 			 */
 			using ValueType = T;
 
 			/**
+			 * @typedef AllocatorType
 			 * @brief Type de l'allocateur utilisé pour la gestion mémoire
 			 * @ingroup VectorTypes
 			 */
 			using AllocatorType = Allocator;
 
 			/**
+			 * @typedef SizeType
 			 * @brief Type utilisé pour représenter la taille et les index
 			 * @ingroup VectorTypes
 			 * @note Alias vers nk_size pour cohérence avec le reste du framework
@@ -153,6 +157,7 @@ namespace nkentseu {
 			using SizeType = nk_size;
 
 			/**
+			 * @typedef DifferenceType
 			 * @brief Type utilisé pour les différences entre itérateurs
 			 * @ingroup VectorTypes
 			 * @note Alias vers nkentseu::ptrdiff pour compatibilité arithmétique
@@ -160,30 +165,35 @@ namespace nkentseu {
 			using DifferenceType = nkentseu::ptrdiff;
 
 			/**
+			 * @typedef Reference
 			 * @brief Type de référence mutable aux éléments
 			 * @ingroup VectorTypes
 			 */
 			using Reference = T &;
 
 			/**
+			 * @typedef ConstReference
 			 * @brief Type de référence constante aux éléments
 			 * @ingroup VectorTypes
 			 */
 			using ConstReference = const T &;
 
 			/**
+			 * @typedef Pointer
 			 * @brief Type de pointeur mutable vers les éléments
 			 * @ingroup VectorTypes
 			 */
 			using Pointer = T *;
 
 			/**
+			 * @typedef ConstPointer
 			 * @brief Type de pointeur constant vers les éléments
 			 * @ingroup VectorTypes
 			 */
 			using ConstPointer = const T *;
 
 			/**
+			 * @typedef Iterator
 			 * @brief Type d'itérateur mutable (pointeur brut pour performance)
 			 * @ingroup VectorTypes
 			 * @note Les itérateurs sont des pointeurs bruts pour accès direct O(1)
@@ -191,12 +201,14 @@ namespace nkentseu {
 			using Iterator = T *;
 
 			/**
+			 * @typedef ConstIterator
 			 * @brief Type d'itérateur constant (pointeur constant)
 			 * @ingroup VectorTypes
 			 */
 			using ConstIterator = const T *;
 
 			/**
+			 * @typedef ReverseIterator
 			 * @brief Type d'itérateur inversé mutable
 			 * @ingroup VectorTypes
 			 * @note Adaptateur NkReverseIterator pour parcours en sens inverse
@@ -204,6 +216,7 @@ namespace nkentseu {
 			using ReverseIterator = NkReverseIterator<Iterator>;
 
 			/**
+			 * @typedef ConstReverseIterator
 			 * @brief Type d'itérateur inversé constant
 			 * @ingroup VectorTypes
 			 */
@@ -693,6 +706,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Reverse
 			 * @brief Inverse l'ordre des éléments dans le vecteur in-place
 			 * @ingroup VectorModifiers
 			 *
@@ -722,6 +736,7 @@ namespace nkentseu {
 			// Sous-section : Opérateurs d'affectation
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Assign
 			 * @brief Remplace le contenu par 'count' copies de 'value'
 			 * @param value Valeur à copier dans chaque nouvel élément
 			 * @param count Nombre d'éléments à créer
@@ -752,6 +767,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Assign
 			 * @brief Remplace le contenu par copie d'un tableau brut
 			 * @param values Pointeur vers le tableau source des données
 			 * @param count Nombre d'éléments à copier depuis le tableau
@@ -780,6 +796,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Assign
 			 * @brief Remplace le contenu depuis une NkInitializerList
 			 * @param init Liste d'initialisation contenant les nouvelles valeurs
 			 * @ingroup VectorAssignment
@@ -805,6 +822,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Assign
 			 * @brief Remplace le contenu par copie d'un autre vecteur
 			 * @param other Vecteur source dont copier le contenu
 			 * @ingroup VectorAssignment
@@ -834,6 +852,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par copie — syntaxe v1 = v2
 			 * @param other Vecteur source à copier
 			 * @return Référence vers *this pour chaînage d'opérations
@@ -872,6 +891,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par déplacement — transfert efficace
 			 * @param other Vecteur source dont transférer le contenu
 			 * @return Référence vers *this pour chaînage d'opérations
@@ -911,6 +931,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation depuis NkInitializerList
 			 * @param init Liste d'initialisation contenant les nouvelles valeurs
 			 * @return Référence vers *this pour chaînage d'opérations
@@ -938,6 +959,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation depuis std::initializer_list
 			 * @param init Liste d'initialisation STL standard
 			 * @return Référence vers *this pour chaînage d'opérations
@@ -963,6 +985,7 @@ namespace nkentseu {
 			// Sous-section : Accès aux éléments
 			// -----------------------------------------------------------------
 			/**
+			 * @fn At
 			 * @brief Accès vérifié à un élément par index — version mutable
 			 * @param index Index de l'élément à accéder (0-based)
 			 * @return Référence mutable vers l'élément à l'index spécifié
@@ -991,6 +1014,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn At
 			 * @brief Accès vérifié à un élément par index — version constante
 			 * @param index Index de l'élément à accéder (0-based)
 			 * @return Référence constante vers l'élément à l'index spécifié
@@ -1017,6 +1041,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator[]
 			 * @brief Accès non vérifié à un élément par index — version mutable
 			 * @param index Index de l'élément à accéder (0-based)
 			 * @return Référence mutable vers l'élément à l'index spécifié
@@ -1043,6 +1068,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator[]
 			 * @brief Accès non vérifié à un élément par index — version constante
 			 * @param index Index de l'élément à accéder (0-based)
 			 * @return Référence constante vers l'élément à l'index spécifié
@@ -1071,6 +1097,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Front
 			 * @brief Accès au premier élément — version mutable
 			 * @return Référence mutable vers le premier élément (index 0)
 			 * @ingroup VectorAccess
@@ -1095,6 +1122,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Front
 			 * @brief Accès au premier élément — version constante
 			 * @return Référence constante vers le premier élément (index 0)
 			 * @ingroup VectorAccess
@@ -1118,6 +1146,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Back
 			 * @brief Accès au dernier élément — version mutable
 			 * @return Référence mutable vers le dernier élément (index Size()-1)
 			 * @ingroup VectorAccess
@@ -1142,6 +1171,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Back
 			 * @brief Accès au dernier élément — version constante
 			 * @return Référence constante vers le dernier élément (index Size()-1)
 			 * @ingroup VectorAccess
@@ -1165,6 +1195,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Data
 			 * @brief Accès au pointeur brut sous-jacent — version mutable
 			 * @return Pointeur mutable vers le premier élément (ou nullptr si vide)
 			 * @ingroup VectorAccess
@@ -1190,6 +1221,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Data
 			 * @brief Accès au pointeur brut sous-jacent — version constante
 			 * @return Pointeur constant vers le premier élément (ou nullptr si vide)
 			 * @ingroup VectorAccess
@@ -1219,6 +1251,7 @@ namespace nkentseu {
 			// Sous-section : Itérateurs — Style PascalCase (standard interne)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Begin
 			 * @brief Itérateur mutable vers le début du vecteur
 			 * @return Iterator pointant sur le premier élément (ou End() si vide)
 			 * @ingroup VectorIterators
@@ -1242,6 +1275,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Begin
 			 * @brief Itérateur constant vers le début du vecteur
 			 * @return ConstIterator pointant sur le premier élément (ou End() si vide)
 			 * @ingroup VectorIterators
@@ -1267,6 +1301,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn CBegin
 			 * @brief Itérateur constant explicite vers le début (compatibilité STL)
 			 * @return ConstIterator pointant sur le premier élément
 			 * @ingroup VectorIterators
@@ -1294,6 +1329,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn End
 			 * @brief Itérateur mutable vers la fin du vecteur (one-past-last)
 			 * @return Iterator pointant après le dernier élément
 			 * @ingroup VectorIterators
@@ -1319,6 +1355,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn End
 			 * @brief Itérateur constant vers la fin du vecteur (one-past-last)
 			 * @return ConstIterator pointant après le dernier élément
 			 * @ingroup VectorIterators
@@ -1346,6 +1383,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn CEnd
 			 * @brief Itérateur constant explicite vers la fin (compatibilité STL)
 			 * @return ConstIterator pointant après le dernier élément
 			 * @ingroup VectorIterators
@@ -1362,6 +1400,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn RBegin
 			 * @brief Itérateur inversé mutable vers le dernier élément
 			 * @return ReverseIterator pointant sur le dernier élément (ou REnd() si vide)
 			 * @ingroup VectorIterators
@@ -1387,6 +1426,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn RBegin
 			 * @brief Itérateur inversé constant vers le dernier élément
 			 * @return ConstReverseIterator pointant sur le dernier élément
 			 * @ingroup VectorIterators
@@ -1413,6 +1453,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn CRBegin
 			 * @brief Itérateur inversé constant explicite (compatibilité STL)
 			 * @return ConstReverseIterator pointant sur le dernier élément
 			 * @ingroup VectorIterators
@@ -1429,6 +1470,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn REnd
 			 * @brief Itérateur inversé mutable vers avant le premier élément
 			 * @return ReverseIterator sentinelle marquant la fin du parcours inversé
 			 * @ingroup VectorIterators
@@ -1455,6 +1497,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn REnd
 			 * @brief Itérateur inversé constant vers avant le premier élément
 			 * @return ConstReverseIterator sentinelle pour parcours inversé const
 			 * @ingroup VectorIterators
@@ -1471,6 +1514,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn CREnd
 			 * @brief Itérateur inversé constant explicite (compatibilité STL)
 			 * @return ConstReverseIterator sentinelle pour parcours inversé const
 			 * @ingroup VectorIterators
@@ -1490,6 +1534,7 @@ namespace nkentseu {
 			// Sous-section : Itérateurs — Style minuscule (compatibilité STL)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn begin
 			 * @brief Alias vers Begin() pour compatibilité range-based for
 			 * @return Iterator pointant sur le premier élément
 			 * @ingroup VectorIterators
@@ -1514,6 +1559,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn begin
 			 * @brief Alias vers Begin() const pour compatibilité range-based for const
 			 * @return ConstIterator pointant sur le premier élément
 			 * @ingroup VectorIterators
@@ -1530,6 +1576,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn cbegin
 			 * @brief Alias vers CBegin() pour compatibilité STL cbegin()
 			 * @return ConstIterator pointant sur le premier élément
 			 * @ingroup VectorIterators
@@ -1546,6 +1593,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn end
 			 * @brief Alias vers End() pour compatibilité range-based for
 			 * @return Iterator sentinelle après le dernier élément
 			 * @ingroup VectorIterators
@@ -1562,6 +1610,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn end
 			 * @brief Alias vers End() const pour compatibilité range-based for const
 			 * @return ConstIterator sentinelle après le dernier élément
 			 * @ingroup VectorIterators
@@ -1577,6 +1626,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn cend
 			 * @brief Alias vers CEnd() pour compatibilité STL cend()
 			 * @return ConstIterator sentinelle après le dernier élément
 			 * @ingroup VectorIterators
@@ -1592,6 +1642,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn rbegin
 			 * @brief Alias vers RBegin() pour compatibilité STL rbegin()
 			 * @return ReverseIterator vers le dernier élément
 			 * @ingroup VectorIterators
@@ -1607,6 +1658,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn rbegin
 			 * @brief Alias vers RBegin() const pour compatibilité STL rbegin() const
 			 * @return ConstReverseIterator vers le dernier élément
 			 * @ingroup VectorIterators
@@ -1621,6 +1673,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn crbegin
 			 * @brief Alias vers CRBegin() pour compatibilité STL crbegin()
 			 * @return ConstReverseIterator vers le dernier élément
 			 * @ingroup VectorIterators
@@ -1636,6 +1689,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn rend
 			 * @brief Alias vers REnd() pour compatibilité STL rend()
 			 * @return ReverseIterator sentinelle pour parcours inversé
 			 * @ingroup VectorIterators
@@ -1651,6 +1705,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn rend
 			 * @brief Alias vers REnd() const pour compatibilité STL rend() const
 			 * @return ConstReverseIterator sentinelle pour parcours inversé const
 			 * @ingroup VectorIterators
@@ -1665,6 +1720,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn crend
 			 * @brief Alias vers CREnd() pour compatibilité STL crend()
 			 * @return ConstReverseIterator sentinelle pour parcours inversé const
 			 * @ingroup VectorIterators
@@ -1683,6 +1739,7 @@ namespace nkentseu {
 			// Sous-section : Méthodes de capacité
 			// -----------------------------------------------------------------
 			/**
+			 * @fn IsEmpty
 			 * @brief Vérifie si le vecteur est vide — style PascalCase
 			 * @return true si Size() == 0, false sinon
 			 * @ingroup VectorCapacity
@@ -1706,6 +1763,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Empty
 			 * @brief Vérifie si le vecteur est vide — alias de IsEmpty()
 			 * @return true si Size() == 0, false sinon
 			 * @ingroup VectorCapacity
@@ -1722,6 +1780,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn empty
 			 * @brief Vérifie si le vecteur est vide — compatibilité STL empty()
 			 * @return true si Size() == 0, false sinon
 			 * @ingroup VectorCapacity
@@ -1748,6 +1807,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Size
 			 * @brief Retourne le nombre d'éléments actuellement stockés
 			 * @return Valeur de type SizeType représentant la taille courante
 			 * @ingroup VectorCapacity
@@ -1772,6 +1832,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn size
 			 * @brief Retourne le nombre d'éléments — alias de Size() compatibilité STL
 			 * @return Valeur de type SizeType représentant la taille courante
 			 * @ingroup VectorCapacity
@@ -1788,6 +1849,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Capacity
 			 * @brief Retourne la capacité actuelle du buffer alloué
 			 * @return Valeur de type SizeType représentant la capacité en éléments
 			 * @ingroup VectorCapacity
@@ -1811,6 +1873,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn capacity
 			 * @brief Retourne la capacité — alias de Capacity() compatibilité STL
 			 * @return Valeur de type SizeType représentant la capacité en éléments
 			 * @ingroup VectorCapacity
@@ -1826,6 +1889,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn MaxSize
 			 * @brief Retourne la taille maximale théorique représentable
 			 * @return Valeur de type SizeType représentant la limite supérieure
 			 * @ingroup VectorCapacity
@@ -1852,6 +1916,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Reserve
 			 * @brief Réserve de la capacité pour éviter les réallocations futures
 			 * @param newCapacity Capacité minimale souhaitée en nombre d'éléments
 			 * @ingroup VectorCapacity
@@ -1879,6 +1944,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ShrinkToFit
 			 * @brief Réduit la capacité pour correspondre exactement à la taille
 			 * @ingroup VectorCapacity
 			 *
@@ -1905,6 +1971,7 @@ namespace nkentseu {
 			// Sous-section : Modificateurs de contenu
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Clear
 			 * @brief Détruit tous les éléments et remet la taille à zéro
 			 * @ingroup VectorModifiers
 			 *
@@ -1931,6 +1998,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn PushBack
 			 * @brief Ajoute une copie de l'élément à la fin du vecteur
 			 * @param value Valeur à copier et ajouter
 			 * @ingroup VectorModifiers
@@ -1962,6 +2030,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn PushBack
 			 * @brief Ajoute un élément par déplacement à la fin du vecteur
 			 * @param value Valeur à déplacer et ajouter
 			 * @ingroup VectorModifiers
@@ -1992,6 +2061,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn EmplaceBack
 			 * @brief Construit un élément in-place à la fin du vecteur
 			 * @tparam Args Types des arguments de construction (déduits)
 			 * @param args Arguments forwardés au constructeur de T
@@ -2024,6 +2094,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn PopBack
 			 * @brief Supprime le dernier élément du vecteur
 			 * @ingroup VectorModifiers
 			 *
@@ -2050,6 +2121,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Resize
 			 * @brief Redimensionne le vecteur avec value-initialization des nouveaux éléments
 			 * @param newSize Nouvelle taille cible en nombre d'éléments
 			 * @ingroup VectorModifiers
@@ -2082,6 +2154,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Resize
 			 * @brief Redimensionne le vecteur avec copie d'une valeur de remplissage
 			 * @param newSize Nouvelle taille cible en nombre d'éléments
 			 * @param value Valeur à copier dans les nouveaux éléments si croissance
@@ -2122,6 +2195,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Swap
 			 * @brief Échange le contenu de ce vecteur avec un autre en O(1)
 			 * @param other Autre vecteur avec lequel échanger le contenu
 			 * @ingroup VectorModifiers
@@ -2158,6 +2232,7 @@ namespace nkentseu {
 			// Sous-section : Insertion d'éléments à position arbitraire
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Insert
 			 * @brief Insère une copie d'un élément à une position donnée
 			 * @param pos Itérateur constant vers la position d'insertion
 			 * @param value Valeur à copier et insérer
@@ -2216,6 +2291,7 @@ namespace nkentseu {
 			// Sous-section : Suppression d'éléments à position arbitraire
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Erase
 			 * @brief Supprime un élément à une position donnée
 			 * @param pos Itérateur constant vers l'élément à supprimer
 			 * @return Iterator pointant vers l'élément suivant la suppression
@@ -2254,6 +2330,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Erase
 			 * @brief Supprime une plage d'éléments [first, last)
 			 * @param first Itérateur constant vers le début de la plage à supprimer
 			 * @param last Itérateur constant vers la fin de la plage (exclusive)
@@ -2296,6 +2373,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn RemoveAt
 			 * @brief Retire l'élément d'index @p pos (comme Erase)
 			 * @param pos Index
 			 * @return Itérateur sur l'élément qui suivait
@@ -2305,6 +2383,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn RemoveAt
 			 * @brief Retire @p count éléments à partir de @p pos
 			 * @param pos Premier index
 			 * @param count Nombre d'éléments
@@ -2316,6 +2395,7 @@ namespace nkentseu {
 
 			// ── Recherche lineaire (style STL : Iterator + End() si absent) ──
 			/**
+			 * @fn Find
 			 * @brief Première occurrence de @p value (recherche linéaire)
 			 * @return Itérateur dessus, ou End() si absente
 			 * @param value La valeur cherchée (comparée par ==).
@@ -2328,6 +2408,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Find
 			 * @brief Première occurrence de @p value, version const
 			 * @return Itérateur dessus, ou End() si absente
 			 * @param value La valeur cherchée (comparée par ==).
@@ -2341,6 +2422,7 @@ namespace nkentseu {
 
 			// Index de la 1ere occurrence, ou SizeType(-1) si absent.
 			/**
+			 * @fn IndexOf
 			 * @brief Index de la première occurrence de @p value
 			 * @return L'index, ou SizeType(-1) si absente
 			 * @param value La valeur cherchée (comparée par ==).
@@ -2353,6 +2435,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Contains
 			 * @brief Vrai si @p value est présente (recherche linéaire)
 			 * @param value La valeur cherchée (comparée par ==).
 			 * @return Vrai si value est présente dans le vecteur.
@@ -2370,6 +2453,7 @@ namespace nkentseu {
 	// NkVector, compatible avec les algorithmes génériques et les idiomes C++.
 
 	/**
+	 * @fn NkSwap
 	 * @brief Échange le contenu de deux vecteurs via leur méthode membre Swap
 	 * @tparam T Type des éléments stockés
 	 * @tparam Allocator Type de l'allocateur utilisé
@@ -2397,6 +2481,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator==
 	 * @brief Compare l'égalité élément par élément de deux vecteurs
 	 * @tparam T Type des éléments stockés (doit supporter operator==)
 	 * @tparam Allocator Type de l'allocateur utilisé
@@ -2436,6 +2521,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator!=
 	 * @brief Compare la non-égalité de deux vecteurs (négation de operator==)
 	 * @tparam T Type des éléments stockés
 	 * @tparam Allocator Type de l'allocateur utilisé

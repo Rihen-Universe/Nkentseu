@@ -29,6 +29,7 @@ namespace nkentseu {
 	// =====================================================================
 
 	/**
+	 * @class NkSpan
 	 * @brief Vue légère non-possessive sur une séquence contiguë d'éléments
 	 *
 	 * Cette classe fournit une vue en lecture/écriture sur un tableau contigu
@@ -70,49 +71,58 @@ namespace nkentseu {
 			// -----------------------------------------------------------------
 
 			/**
+			 * @typedef ElementType
 			 * @brief Alias du type d'élément géré par cette vue
 			 * @note Inclut les qualifiers const/volatile du template parameter
 			 */
 			using ElementType = T;
 
 			/**
+			 * @typedef ValueType
 			 * @brief Alias du type de valeur (sans qualifiers)
 			 * @note Utile pour les opérations nécessitant le type "nu"
 			 */
 			using ValueType = traits::NkRemoveCV<T>;
 
 			/**
+			 * @typedef SizeType
 			 * @brief Alias du type utilisé pour les tailles et indices
 			 */
 			using SizeType = usize;
 
 			/**
+			 * @typedef Reference
 			 * @brief Alias pour référence modifiable vers un élément
 			 */
 			using Reference = T &;
 
 			/**
+			 * @typedef ConstReference
 			 * @brief Alias pour référence constante vers un élément
 			 */
 			using ConstReference = const T &;
 
 			/**
+			 * @typedef Pointer
 			 * @brief Alias pour pointeur modifiable vers un élément
 			 */
 			using Pointer = T *;
 
 			/**
+			 * @typedef ConstPointer
 			 * @brief Alias pour pointeur constant vers un élément
 			 */
 			using ConstPointer = const T *;
 
 			/**
+			 * @typedef Iterator
 			 * @brief Alias pour itérateur modifiable (pointeur brut)
 			 * @note Permet l'arithmétique de pointeurs et l'accès direct
 			 */
 			using Iterator = T *;
 
 			/**
+			 * @typedef ConstIterator
 			 * @brief Alias pour itérateur constant (pointeur brut const)
 			 */
 			using ConstIterator = const T *;
@@ -175,6 +185,7 @@ namespace nkentseu {
 			// Constructeur depuis tableau C de taille connue (template)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn NkSpan<T>
 			 * @brief Construit une vue depuis un tableau C statique
 			 * @tparam N Taille du tableau (déduite automatiquement)
 			 * @param arr Référence vers le tableau C source
@@ -192,6 +203,7 @@ namespace nkentseu {
 			// Constructeur depuis conteneur type "vector" (Data()/Size())
 			// -----------------------------------------------------------------
 			/**
+			 * @fn NkSpan<T>
 			 * @brief Construit une vue depuis un conteneur compatible
 			 * @tparam Container Type du conteneur source (déduit automatiquement)
 			 * @param container Référence vers le conteneur source
@@ -227,6 +239,7 @@ namespace nkentseu {
 			// Opérateur d'assignation par copie
 			// -----------------------------------------------------------------
 			/**
+			 * @fn operator=
 			 * @brief Assigne le contenu d'une autre vue
 			 * @param other Vue source à copier
 			 * @return Référence vers this pour chaînage
@@ -246,6 +259,7 @@ namespace nkentseu {
 			// Opérateur d'indice avec vérification debug
 			// -----------------------------------------------------------------
 			/**
+			 * @fn operator[]
 			 * @brief Accède à l'élément à l'index spécifié (avec assertion)
 			 * @param index Position de l'élément (0 <= index < Size())
 			 * @return Référence modifiable vers l'élément demandé
@@ -267,6 +281,7 @@ namespace nkentseu {
 			// Accès au premier élément
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Front
 			 * @brief Retourne une référence au premier élément de la vue
 			 * @return Référence modifiable vers mData[0]
 			 * @warning Assertion si la vue est vide (Size() == 0)
@@ -281,6 +296,7 @@ namespace nkentseu {
 			// Accès au dernier élément
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Back
 			 * @brief Retourne une référence au dernier élément de la vue
 			 * @return Référence modifiable vers mData[Size()-1]
 			 * @warning Assertion si la vue est vide (Size() == 0)
@@ -295,6 +311,7 @@ namespace nkentseu {
 			// Accès au pointeur de données brut
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Data
 			 * @brief Retourne le pointeur vers les données sous-jacentes
 			 * @return Pointeur vers le premier élément, ou nullptr si vide
 			 * @note noexcept, compatible avec les API C attendants T*
@@ -317,6 +334,7 @@ namespace nkentseu {
 			// Itérateur de début (pointeur vers premier élément)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn begin
 			 * @brief Retourne un itérateur vers le premier élément
 			 * @return Pointeur vers mData[0]
 			 * @note Permet l'utilisation dans les boucles range-based for C++11
@@ -335,6 +353,7 @@ namespace nkentseu {
 			// Itérateur de fin (pointeur après le dernier élément)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn end
 			 * @brief Retourne un itérateur vers la position après le dernier élément
 			 * @return Pointeur vers mData[Size()]
 			 * @note Ne doit jamais être déréférencé, sert uniquement de borne de fin
@@ -351,6 +370,7 @@ namespace nkentseu {
 			// Nombre d'éléments dans la vue
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Size
 			 * @brief Retourne le nombre d'éléments dans la vue
 			 * @return Valeur de type SizeType
 			 * @note Complexité : O(1), valeur pré-calculée au construction
@@ -363,6 +383,7 @@ namespace nkentseu {
 			// Taille en octets de la séquence
 			// -----------------------------------------------------------------
 			/**
+			 * @fn SizeBytes
 			 * @brief Retourne la taille totale en octets des données
 			 * @return Size() * sizeof(T)
 			 * @note Utile pour les opérations mémoire (memcpy, allocation, etc.)
@@ -380,6 +401,7 @@ namespace nkentseu {
 			// Vérification de vacuité
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Empty
 			 * @brief Indique si la vue ne contient aucun élément
 			 * @return true si Size() == 0, false sinon
 			 * @note Plus efficace et lisible que Size() == 0
@@ -402,6 +424,7 @@ namespace nkentseu {
 			// Extraction du préfixe : premiers éléments
 			// -----------------------------------------------------------------
 			/**
+			 * @fn First
 			 * @brief Crée une sous-vue contenant les 'count' premiers éléments
 			 * @param count Nombre d'éléments à inclure dans la sous-vue
 			 * @return Nouvelle instance NkSpan pointant au même début que this
@@ -422,6 +445,7 @@ namespace nkentseu {
 			// Extraction du suffixe : derniers éléments
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Last
 			 * @brief Crée une sous-vue contenant les 'count' derniers éléments
 			 * @param count Nombre d'éléments à inclure dans la sous-vue
 			 * @return Nouvelle instance NkSpan pointant vers la fin de this
@@ -442,6 +466,7 @@ namespace nkentseu {
 			// Extraction d'une sous-vue arbitraire
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Subspan
 			 * @brief Crée une sous-vue commençant à 'offset' avec 'count' éléments
 			 * @param offset Position de départ de la sous-vue dans la vue source
 			 * @param count Nombre d'éléments à inclure dans la sous-vue
@@ -470,6 +495,7 @@ namespace nkentseu {
 	// ---------------------------------------------------------------------
 
 	/**
+	 * @fn <deduction guide for NkSpan>
 	 * @brief Guide de déduction : NkSpan depuis tableau C
 	 * @tparam T Type des éléments du tableau
 	 * @tparam N Taille du tableau (déduite automatiquement)
@@ -480,6 +506,7 @@ namespace nkentseu {
 	template <typename T, usize N> NkSpan(T (&arr)[N]) -> NkSpan<T>;
 
 	/**
+	 * @fn <deduction guide for NkSpan>
 	 * @brief Guide de déduction : NkSpan depuis conteneur compatible
 	 * @tparam Container Type du conteneur source
 	 * @param cont Référence vers le conteneur
@@ -496,6 +523,7 @@ namespace nkentseu {
 	// Helper : création depuis pointeur + taille
 	// ---------------------------------------------------------------------
 	/**
+	 * @fn NkMakeSpan
 	 * @brief Factory function pour créer un NkSpan depuis pointeur et taille
 	 * @tparam T Type des éléments (déduit automatiquement)
 	 * @param data Pointeur vers le premier élément
@@ -516,6 +544,7 @@ namespace nkentseu {
 	// Helper : création depuis tableau C de taille connue
 	// ---------------------------------------------------------------------
 	/**
+	 * @fn NkMakeSpan
 	 * @brief Factory function pour créer un NkSpan depuis un tableau C
 	 * @tparam T Type des éléments du tableau
 	 * @tparam N Taille du tableau (déduite automatiquement)
@@ -536,6 +565,7 @@ namespace nkentseu {
 	// Helper : création depuis conteneur compatible
 	// ---------------------------------------------------------------------
 	/**
+	 * @fn NkMakeSpan
 	 * @brief Factory function pour créer un NkSpan depuis un conteneur
 	 * @tparam Container Type du conteneur source (déduit automatiquement)
 	 * @param cont Référence vers le conteneur source

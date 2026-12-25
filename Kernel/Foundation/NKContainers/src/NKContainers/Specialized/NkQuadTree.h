@@ -58,6 +58,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @class NkQuadTree
 	 * @brief Classe template implémentant un QuadTree pour le partitionnement spatial 2D
 	 *
 	 * Structure de données hiérarchique divisant récursivement un plan 2D en 4 quadrants.
@@ -105,6 +106,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @struct Bounds
 			 * @brief Structure représentant une zone englobante axis-aligned (AABB) en 2D
 			 *
 			 * Définit un rectangle aligné sur les axes du repère monde.
@@ -132,6 +134,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn Contains
 					 * @brief Teste si un point 2D est contenu dans la zone
 					 * @param px Coordonnée X du point à tester
 					 * @param py Coordonnée Y du point à tester
@@ -144,6 +147,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn Intersects
 					 * @brief Teste si cette zone intersecte une autre zone AABB
 					 * @param other Autre Bounds à tester pour intersection
 					 * @return true si les deux zones ont une intersection non-nulle
@@ -157,6 +161,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn GetCenter
 					 * @brief Calcule le centre géométrique de la zone
 					 * @return Tableau [cx, cy] des coordonnées du centre
 					 * @note Utile pour les calculs de distance et de subdivision
@@ -175,6 +180,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @struct Entry
 			 * @brief Structure encapsulant un objet indexé avec ses coordonnées spatiales
 			 *
 			 * Conteneur interne associant une donnée utilisateur T à sa position 2D.
@@ -456,6 +462,7 @@ namespace nkentseu {
 			// ====================================================================
 		public:
 			/**
+			 * @fn Empty
 			 * @brief Teste si le QuadTree ne contient aucun objet indexé
 			 * @return true si mSize == 0, false sinon
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -467,6 +474,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Size
 			 * @brief Retourne le nombre total d'objets actuellement indexés
 			 * @return Valeur de type SizeType représentant mSize
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -482,6 +490,7 @@ namespace nkentseu {
 			// ====================================================================
 		public:
 			/**
+			 * @fn Insert
 			 * @brief Insère un nouvel objet à une position 2D dans le QuadTree
 			 * @param data Donnée utilisateur de type T à indexer
 			 * @param x Coordonnée X de la position spatiale de l'objet
@@ -499,6 +508,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Clear
 			 * @brief Supprime tous les objets et réinitialise la structure du QuadTree
 			 * @note Détruit récursivement tous les nœuds via DestroyNode(mRoot)
 			 * @note Recrée un nouveau nœud racine avec les mêmes Bounds que l'original
@@ -518,6 +528,7 @@ namespace nkentseu {
 			// ====================================================================
 		public:
 			/**
+			 * @fn Query
 			 * @brief Exécute une requête par rectangle (AABB) sur le QuadTree
 			 * @tparam Func Type du foncteur/callable de visite (signature: void(const T&))
 			 * @param x Coordonnée X du coin inférieur-gauche de la zone de requête
@@ -537,6 +548,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn QueryRadius
 			 * @brief Exécute une requête par cercle (rayon) sur le QuadTree
 			 * @tparam Func Type du foncteur/callable de visite (signature: void(const T&))
 			 * @param centerX Coordonnée X du centre du cercle de requête
@@ -563,6 +575,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetRootBounds
 			 * @brief Récupère la zone englobante racine du QuadTree
 			 * @return Référence const vers le Bounds du nœud racine
 			 * @note Utile pour les calculs de containment global ou de requêtes englobantes
@@ -574,6 +587,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetAllocator
 			 * @brief Retourne le pointeur vers l'allocateur utilisé par le QuadTree
 			 * @return Pointeur const vers l'instance Allocator gérant la mémoire
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -590,6 +604,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @fn NkSwap
 	 * @brief Fonction utilitaire pour échanger deux QuadTrees en temps constant
 	 * @tparam T Type des données indexées dans les QuadTrees
 	 * @tparam Allocator Type de l'allocateur des QuadTrees

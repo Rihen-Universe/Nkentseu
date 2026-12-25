@@ -50,6 +50,7 @@ namespace nkentseu {
 			// =================================================================
 
 			/**
+			 * @fn NkIsValidCodepoint
 			 * @brief Vérifie si un codepoint est valide dans l'espace Unicode
 			 *
 			 * @param codepoint Valeur uint32 à tester
@@ -63,6 +64,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkCharLength
 			 * @brief Retourne la longueur fixe d'un caractère UTF-32
 			 *
 			 * @param codepoint Codepoint (paramètre ignoré, présent pour uniformité API)
@@ -76,6 +78,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkCountChars
 			 * @brief Compte les caractères dans une séquence UTF-32
 			 *
 			 * @param str Pointeur vers les données (paramètre ignoré)
@@ -89,6 +92,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkNextChar
 			 * @brief Avance au prochain caractère UTF-32
 			 *
 			 * @param str Pointeur vers le caractère courant
@@ -99,6 +103,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkPrevChar
 			 * @brief Recule au caractère UTF-32 précédent
 			 *
 			 * @param str Pointeur vers une position dans la séquence
@@ -114,6 +119,7 @@ namespace nkentseu {
 			// =================================================================
 
 			/**
+			 * @fn NkIsValid
 			 * @brief Valide qu'une séquence UTF-32 ne contient que des codepoints valides
 			 *
 			 * @param str Pointeur vers les données à valider
@@ -129,6 +135,7 @@ namespace nkentseu {
 			// =================================================================
 
 			/**
+			 * @fn NkToUTF8
 			 * @brief Convertit une séquence UTF-32 vers UTF-8
 			 *
 			 * @param src Pointeur vers la source UTF-32
@@ -145,6 +152,7 @@ namespace nkentseu {
 																usize dstLen, usize &charsRead, usize &bytesWritten);
 
 			/**
+			 * @fn NkToUTF16
 			 * @brief Convertit une séquence UTF-32 vers UTF-16
 			 *
 			 * @param src Pointeur vers la source UTF-32

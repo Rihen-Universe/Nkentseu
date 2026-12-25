@@ -64,6 +64,7 @@ namespace nkentseu {
 	// ========================================
 
 	/**
+	 * @struct NkSuccess
 	 * @brief Tag pour construction d'un résultat succès
 	 * @tparam T Type de la valeur de succès
 	 * @ingroup ContainersResultTypes
@@ -79,6 +80,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkError
 	 * @brief Tag pour construction d'un résultat erreur
 	 * @tparam E Type de l'erreur
 	 * @ingroup ContainersResultTypes
@@ -94,6 +96,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @fn NkOk
 	 * @brief Helper pour créer un NkSuccess avec déduction de type
 	 * @tparam T Type déduit de la valeur
 	 * @param value Valeur à encapsuler
@@ -105,6 +108,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkErr
 	 * @brief Helper pour créer un NkError avec déduction de type
 	 * @tparam E Type déduit de l'erreur
 	 * @param error Erreur à encapsuler
@@ -120,6 +124,7 @@ namespace nkentseu {
 	// ========================================
 
 	/**
+	 * @class NkResult
 	 * @brief Type Result représentant un succès (T) ou une erreur (E)
 	 *
 	 * Inspiré de :
@@ -225,6 +230,7 @@ namespace nkentseu {
 			// ========================================
 
 			/**
+			 * @fn operator=
 			 * @brief Copie : détruit le contenu actuel puis copie la valeur ou l'erreur de @p other
 			 * @param other Résultat copié
 			 * @return *this.
@@ -243,6 +249,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Déplacement : détruit le contenu actuel puis prend la valeur ou l'erreur de @p other
 			 * @param other Résultat déplacé
 			 * @return *this.
@@ -265,6 +272,7 @@ namespace nkentseu {
 			// ========================================
 
 			/**
+			 * @fn IsOk
 			 * @brief Retourne true si le résultat est un succès
 			 * @return Vrai si le résultat porte une valeur.
 			 */
@@ -273,6 +281,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn IsErr
 			 * @brief Retourne true si le résultat est une erreur
 			 * @return Vrai si le résultat porte une erreur.
 			 */
@@ -292,6 +301,7 @@ namespace nkentseu {
 			// ========================================
 
 			/**
+			 * @fn Value
 			 * @brief Accès à la valeur lvalue (assert si erreur)
 			 * @return La valeur contenue.
 			 */
@@ -301,6 +311,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Value
 			 * @brief Accès à la valeur const lvalue (assert si erreur)
 			 * @return La valeur contenue (lecture seule).
 			 */
@@ -310,6 +321,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Value
 			 * @brief Accès à la valeur rvalue (assert si erreur)
 			 * @return La valeur contenue, déplacée hors du résultat.
 			 */
@@ -319,6 +331,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ValueOr
 			 * @brief Accès avec valeur par défaut (const lvalue)
 			 * @tparam U Type du fallback
 			 * @param defaultValue Valeur retournée si erreur
@@ -329,6 +342,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ValueOr
 			 * @brief Accès avec valeur par défaut (rvalue)
 			 * @tparam U Type du fallback
 			 * @param defaultValue Valeur retournée si erreur
@@ -339,6 +353,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ValueOrElse
 			 * @brief Accès avec fonction de fallback (const lvalue)
 			 * @tparam F Type du callable retournant T
 			 * @param fallback Appelé si erreur, retourne T
@@ -349,6 +364,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ValueOrElse
 			 * @brief Accès avec fonction de fallback (rvalue)
 			 * @tparam F Type du callable retournant T
 			 * @param fallback Appelé si erreur, retourne T
@@ -359,6 +375,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator->
 			 * @brief Opérateur -> (assert si erreur)
 			 * @return L'adresse de la valeur contenue.
 			 */
@@ -368,6 +385,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator->
 			 * @brief Opérateur -> const (assert si erreur)
 			 * @return L'adresse de la valeur contenue (lecture seule).
 			 */
@@ -377,6 +395,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator*
 			 * @brief Opérateur * lvalue (assert si erreur)
 			 * @return La valeur contenue.
 			 */
@@ -386,6 +405,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator*
 			 * @brief Opérateur * const lvalue (assert si erreur)
 			 * @return La valeur contenue (lecture seule).
 			 */
@@ -399,6 +419,7 @@ namespace nkentseu {
 			// ========================================
 
 			/**
+			 * @fn GetError
 			 * @brief Accès à l'erreur lvalue (assert si succès)
 			 * @return L'erreur contenue.
 			 */
@@ -408,6 +429,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetError
 			 * @brief Accès à l'erreur const lvalue (assert si succès)
 			 * @return L'erreur contenue (lecture seule).
 			 */
@@ -417,6 +439,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetError
 			 * @brief Accès à l'erreur rvalue (assert si succès)
 			 * @return L'erreur contenue, déplacée hors du résultat.
 			 */
@@ -426,6 +449,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ErrorOr
 			 * @brief Accès à l'erreur avec valeur par défaut (const lvalue)
 			 * @tparam U Type du fallback
 			 * @param defaultValue Valeur retournée si succès
@@ -451,6 +475,7 @@ namespace nkentseu {
 			// Le corps de la fonction peut continuer à appeler GetValuePtr() normalement.
 
 			/**
+			 * @fn Map
 			 * @brief Map : transforme la valeur si Ok, propage l'erreur sinon (lvalue)
 			 *
 			 * @tparam F Fonction de transformation T& -> U
@@ -469,6 +494,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Map
 			 * @brief Map : transforme la valeur si Ok, propage l'erreur sinon (const lvalue)
 			 *
 			 * @tparam F Fonction de transformation const T& -> U
@@ -487,6 +513,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Map
 			 * @brief Map : transforme la valeur si Ok, propage l'erreur sinon (rvalue)
 			 *
 			 * @tparam F Fonction de transformation T&& -> U
@@ -504,6 +531,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn MapError
 			 * @brief MapError : transforme l'erreur si Err, propage la valeur sinon (lvalue)
 			 *
 			 * @tparam F Fonction de transformation E& -> NewE
@@ -521,6 +549,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn MapError
 			 * @brief MapError : transforme l'erreur si Err, propage la valeur sinon (const lvalue)
 			 *
 			 * @tparam F Fonction de transformation const E& -> NewE
@@ -539,6 +568,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn AndThen
 			 * @brief AndThen : chaîne des opérations, exécute func si Ok (lvalue)
 			 *
 			 * @tparam F Fonction T& -> NkResult<U, E>
@@ -555,6 +585,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn AndThen
 			 * @brief AndThen : chaîne des opérations, exécute func si Ok (const lvalue)
 			 *
 			 * @tparam F Fonction const T& -> NkResult<U, E>
@@ -571,6 +602,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn AndThen
 			 * @brief AndThen : chaîne des opérations, exécute func si Ok (rvalue)
 			 *
 			 * @tparam F Fonction T&& -> NkResult<U, E>
@@ -587,6 +619,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn OrElse
 			 * @brief OrElse : gestion d'erreur, exécute func si Err (lvalue)
 			 *
 			 * @tparam F Fonction E& -> NkResult<T, NewE>
@@ -603,6 +636,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn OrElse
 			 * @brief OrElse : gestion d'erreur, exécute func si Err (const lvalue)
 			 *
 			 * @tparam F Fonction const E& -> NkResult<T, NewE>
@@ -623,6 +657,7 @@ namespace nkentseu {
 			// ========================================
 
 			/**
+			 * @fn Unwrap
 			 * @brief Unwrap : extrait la valeur, panic si erreur
 			 * @return La valeur, déplacée hors du résultat.
 			 */
@@ -632,6 +667,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Expect
 			 * @brief Expect : extrait la valeur, panic avec message si erreur
 			 * @param message Message d'erreur affiché lors du panic
 			 * @return La valeur, déplacée hors du résultat.
@@ -642,6 +678,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn UnwrapError
 			 * @brief UnwrapError : extrait l'erreur, panic si succès
 			 * @return L'erreur, déplacée hors du résultat.
 			 */
@@ -651,6 +688,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ExpectError
 			 * @brief ExpectError : extrait l'erreur, panic avec message si succès
 			 * @param message Message d'erreur affiché lors du panic
 			 * @return L'erreur, déplacée hors du résultat.
@@ -661,6 +699,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn UnwrapOr
 			 * @brief UnwrapOr : retourne la valeur ou un fallback (const lvalue)
 			 * @tparam U Type du fallback
 			 * @param fallback Valeur retournée si erreur
@@ -671,6 +710,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn UnwrapOrElse
 			 * @brief UnwrapOrElse : retourne la valeur ou le résultat d'un callback (const lvalue)
 			 * @tparam F Type du callable retournant T
 			 * @param fallback Appelé si erreur, retourne T
@@ -774,6 +814,7 @@ namespace nkentseu {
 	// ========================================
 
 	/**
+	 * @struct NkSimpleError
 	 * @brief Type d'erreur simple avec message et code
 	 * @ingroup ContainersResultTypes
 	 */
@@ -788,6 +829,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator==
 			 * @brief Deux erreurs sont égales si leurs codes le sont (le message n'est pas comparé)
 			 * @param other L'erreur à comparer.
 			 * @return Vrai si les deux codes sont égaux.
@@ -798,6 +840,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @typedef NkSimpleResult
 	 * @brief Alias pratique pour Result avec NkSimpleError
 	 * @tparam T Type de la valeur de succès
 	 * @ingroup ContainersResultAliases

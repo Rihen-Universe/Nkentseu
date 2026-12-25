@@ -32,6 +32,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @struct NkArray
 	 * @brief Structure template représentant un tableau de taille fixe
 	 *
 	 * Conteneur offrant une interface moderne et sûre autour d'un tableau C natif,
@@ -114,6 +115,7 @@ namespace nkentseu {
 			// ====================================================================
 		public:
 			/**
+			 * @fn At
 			 * @brief Accès borné à un élément avec vérification d'index en debug
 			 * @param i Index de l'élément à accéder (doit être dans [0, N))
 			 * @return Référence non-const vers l'élément à l'index spécifié
@@ -127,6 +129,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn At
 			 * @brief Accès borné à un élément avec vérification d'index en debug (version const)
 			 * @param i Index de l'élément à accéder (doit être dans [0, N))
 			 * @return Référence const vers l'élément à l'index spécifié
@@ -139,6 +142,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator[]
 			 * @brief Accès non-borné à un élément via operator[]
 			 * @param i Index de l'élément à accéder
 			 * @return Référence non-const vers l'élément à l'index spécifié
@@ -152,6 +156,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator[]
 			 * @brief Accès non-borné à un élément via operator[] (version const)
 			 * @param i Index de l'élément à accéder
 			 * @return Référence const vers l'élément à l'index spécifié
@@ -165,6 +170,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Front
 			 * @brief Accès au premier élément du tableau (version mutable)
 			 * @return Référence non-const vers mData[0]
 			 * @pre N > 0 (accès à mData[0] suppose un tableau non-vide)
@@ -176,6 +182,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Front
 			 * @brief Accès au premier élément du tableau (version const)
 			 * @return Référence const vers mData[0]
 			 * @pre N > 0 (accès à mData[0] suppose un tableau non-vide)
@@ -187,6 +194,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Back
 			 * @brief Accès au dernier élément du tableau (version mutable)
 			 * @return Référence non-const vers mData[N-1]
 			 * @pre N > 0 (accès à mData[N-1] suppose un tableau non-vide)
@@ -198,6 +206,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Back
 			 * @brief Accès au dernier élément du tableau (version const)
 			 * @return Référence const vers mData[N-1]
 			 * @pre N > 0 (accès à mData[N-1] suppose un tableau non-vide)
@@ -209,6 +218,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Data
 			 * @brief Accès au pointeur brut vers le début du tableau (version mutable)
 			 * @return Pointeur non-const vers le premier élément (équivalent à &mData[0])
 			 * @note constexpr : évaluable à la compilation
@@ -220,6 +230,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Data
 			 * @brief Accès au pointeur brut vers le début du tableau (version const)
 			 * @return Pointeur const vers le premier élément (équivalent à &mData[0])
 			 * @note constexpr : évaluable à la compilation
@@ -235,6 +246,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn front
 			 * @brief Alias lowercase de Front() pour compatibilité STL
 			 * @return Référence non-const vers le premier élément
 			 */
@@ -243,6 +255,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn front
 			 * @brief Alias lowercase de Front() pour compatibilité STL (const)
 			 * @return Référence const vers le premier élément
 			 */
@@ -251,6 +264,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn back
 			 * @brief Alias lowercase de Back() pour compatibilité STL
 			 * @return Référence non-const vers le dernier élément
 			 */
@@ -259,6 +273,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn back
 			 * @brief Alias lowercase de Back() pour compatibilité STL (const)
 			 * @return Référence const vers le dernier élément
 			 */
@@ -267,6 +282,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn data
 			 * @brief Alias lowercase de Data() pour compatibilité STL
 			 * @return Pointeur non-const vers le début du tableau
 			 */
@@ -275,6 +291,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn data
 			 * @brief Alias lowercase de Data() pour compatibilité STL (const)
 			 * @return Pointeur const vers le début du tableau
 			 */
@@ -287,6 +304,7 @@ namespace nkentseu {
 			// ====================================================================
 		public:
 			/**
+			 * @fn begin
 			 * @brief Retourne un itérateur mutable vers le premier élément
 			 * @return Iterator (T*) pointant vers mData[0]
 			 * @note constexpr : évaluable à la compilation
@@ -298,6 +316,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn begin
 			 * @brief Retourne un itérateur const vers le premier élément
 			 * @return ConstIterator (const T*) pointant vers mData[0]
 			 * @note constexpr : évaluable à la compilation
@@ -308,6 +327,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn cbegin
 			 * @brief Retourne un itérateur const vers le premier élément (alias cbegin)
 			 * @return ConstIterator (const T*) pointant vers mData[0]
 			 * @note constexpr : évaluable à la compilation
@@ -319,6 +339,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn end
 			 * @brief Retourne un itérateur mutable vers la position "fin" (sentinelle)
 			 * @return Iterator (T*) pointant vers mData[N] (un-past-the-end)
 			 * @note constexpr : évaluable à la compilation
@@ -330,6 +351,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn end
 			 * @brief Retourne un itérateur const vers la position "fin" (sentinelle)
 			 * @return ConstIterator (const T*) pointant vers mData[N]
 			 * @note constexpr : évaluable à la compilation
@@ -340,6 +362,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn cend
 			 * @brief Retourne un itérateur const vers la position "fin" (alias cend)
 			 * @return ConstIterator (const T*) pointant vers mData[N]
 			 * @note constexpr : évaluable à la compilation
@@ -351,6 +374,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn rbegin
 			 * @brief Retourne un itérateur inverse mutable vers le dernier élément
 			 * @return ReverseIterator initialisé avec end() pour parcours arrière
 			 * @note constexpr : évaluable à la compilation
@@ -362,6 +386,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn rbegin
 			 * @brief Retourne un itérateur inverse const vers le dernier élément
 			 * @return ConstReverseIterator initialisé avec end() pour parcours arrière
 			 * @note constexpr : évaluable à la compilation
@@ -372,6 +397,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn rend
 			 * @brief Retourne un itérateur inverse mutable vers la position "fin inverse"
 			 * @return ReverseIterator initialisé avec begin() (sentinelle arrière)
 			 * @note constexpr : évaluable à la compilation
@@ -383,6 +409,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn rend
 			 * @brief Retourne un itérateur inverse const vers la position "fin inverse"
 			 * @return ConstReverseIterator initialisé avec begin() (sentinelle arrière)
 			 * @note constexpr : évaluable à la compilation
@@ -397,6 +424,7 @@ namespace nkentseu {
 			// ====================================================================
 		public:
 			/**
+			 * @fn Empty
 			 * @brief Teste si le tableau ne contient aucun élément
 			 * @return true si N == 0, false sinon
 			 * @note constexpr : évaluable à la compilation, optimisation par le compilateur
@@ -408,6 +436,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Size
 			 * @brief Retourne le nombre d'éléments dans le tableau
 			 * @return Valeur constexpr de type SizeType égale au template parameter N
 			 * @note constexpr : connu à la compilation, peut être utilisé dans des expressions constexpr
@@ -419,6 +448,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn MaxSize
 			 * @brief Retourne la taille maximale possible (identique à Size() pour tableau fixe)
 			 * @return Valeur constexpr de type SizeType égale à N
 			 * @note constexpr : connu à la compilation
@@ -434,6 +464,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn empty
 			 * @brief Alias lowercase de Empty() pour compatibilité STL
 			 * @return true si le tableau est vide (N == 0)
 			 */
@@ -442,6 +473,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn size
 			 * @brief Alias lowercase de Size() pour compatibilité STL
 			 * @return Nombre d'éléments dans le tableau (N)
 			 */
@@ -450,6 +482,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn max_size
 			 * @brief Alias lowercase de MaxSize() pour compatibilité STL
 			 * @return Taille maximale (N, identique à size())
 			 */
@@ -462,6 +495,7 @@ namespace nkentseu {
 			// ====================================================================
 		public:
 			/**
+			 * @fn Fill
 			 * @brief Remplit tous les éléments du tableau avec une valeur donnée
 			 * @param value Référence const vers la valeur à copier dans chaque élément
 			 * @note Complexité O(N) : affectation séquentielle de chaque élément
@@ -475,6 +509,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn fill
 			 * @brief Alias lowercase de Fill() pour compatibilité STL
 			 * @param value Référence const vers la valeur à copier dans chaque élément
 			 */
@@ -483,6 +518,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Swap
 			 * @brief Échange le contenu de ce tableau avec un autre de même type et taille
 			 * @param other Référence vers un autre NkArray<T, N> à échanger
 			 * @note noexcept : utilise traits::NkSwap() élément par élément
@@ -496,6 +532,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn swap
 			 * @brief Alias lowercase de Swap() pour compatibilité STL
 			 * @param other Référence vers un autre NkArray<T, N> à échanger
 			 */
@@ -628,6 +665,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @fn NkSwap
 	 * @brief Fonction swap non-membre pour ADL (Argument-Dependent Lookup)
 	 * @tparam T Type des éléments du tableau
 	 * @tparam N Nombre d'éléments dans le tableau
@@ -641,6 +679,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator==
 	 * @brief Opérateur d'égalité pour comparer deux tableaux élément par élément
 	 * @tparam T Type des éléments (doit supporter operator==)
 	 * @tparam N Nombre d'éléments dans les tableaux
@@ -660,6 +699,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator!=
 	 * @brief Opérateur d'inégalité pour comparer deux tableaux
 	 * @tparam T Type des éléments
 	 * @tparam N Nombre d'éléments dans les tableaux

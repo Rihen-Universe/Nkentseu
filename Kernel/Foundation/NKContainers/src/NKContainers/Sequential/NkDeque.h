@@ -71,6 +71,7 @@ namespace nkentseu {
 	// SECTION 3 : CLASSE TEMPLATE NKDEQUE
 	// ====================================================================
 	/**
+	 * @class NkDeque
 	 * @brief File d'attente double — conteneur séquentiel à accès aléatoire O(1).
 	 * @tparam T Type des éléments stockés dans le deque
 	 * @tparam Allocator Type de l'allocateur utilisé pour la gestion mémoire
@@ -165,12 +166,14 @@ namespace nkentseu {
 			// Sous-section : Types membres publics
 			// -----------------------------------------------------------------
 			/**
+			 * @typedef ValueType
 			 * @brief Type des valeurs stockées dans le conteneur
 			 * @ingroup DequeTypes
 			 */
 			using ValueType = T;
 
 			/**
+			 * @typedef SizeType
 			 * @brief Type utilisé pour représenter la taille et les index
 			 * @ingroup DequeTypes
 			 * @note Alias vers nk_size pour cohérence avec le reste du framework
@@ -178,24 +181,28 @@ namespace nkentseu {
 			using SizeType = nk_size;
 
 			/**
+			 * @typedef Reference
 			 * @brief Type de référence mutable aux éléments
 			 * @ingroup DequeTypes
 			 */
 			using Reference = T &;
 
 			/**
+			 * @typedef ConstReference
 			 * @brief Type de référence constante aux éléments
 			 * @ingroup DequeTypes
 			 */
 			using ConstReference = const T &;
 
 			/**
+			 * @typedef Pointer
 			 * @brief Type de pointeur mutable vers les éléments
 			 * @ingroup DequeTypes
 			 */
 			using Pointer = T *;
 
 			/**
+			 * @typedef ConstPointer
 			 * @brief Type de pointeur constant vers les éléments
 			 * @ingroup DequeTypes
 			 */
@@ -231,19 +238,34 @@ namespace nkentseu {
 					friend class NkDeque;
 
 				public:
-					/** @brief Type des valeurs pointées par l'itérateur */
+					/**
+					 * @typedef ValueType
+					 * @brief Type des valeurs pointées par l'itérateur
+					 */
 					using ValueType = T;
 
-					/** @brief Type de référence mutable retourné par operator* */
+					/**
+					 * @typedef Reference
+					 * @brief Type de référence mutable retourné par operator*
+					 */
 					using Reference = T &;
 
-					/** @brief Type de pointeur mutable retourné par operator-> */
+					/**
+					 * @typedef Pointer
+					 * @brief Type de pointeur mutable retourné par operator->
+					 */
 					using Pointer = T *;
 
-					/** @brief Type pour les différences entre itérateurs */
+					/**
+					 * @typedef DifferenceType
+					 * @brief Type pour les différences entre itérateurs
+					 */
 					using DifferenceType = nkentseu::ptrdiff;
 
-					/** @brief Catégorie d'itérateur : RandomAccess */
+					/**
+					 * @typedef IteratorCategory
+					 * @brief Catégorie d'itérateur : RandomAccess
+					 */
 					using IteratorCategory = NkRandomAccessIteratorTag;
 
 					/**
@@ -263,6 +285,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator*
 					 * @brief Déréférencement — accès à l'élément courant
 					 * @return Référence mutable vers l'élément à l'index courant
 					 * @ingroup DequeIterators
@@ -275,6 +298,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator->
 					 * @brief Accès membre via pointeur — équivalent à &(operator*())
 					 * @return Pointeur mutable vers l'élément à l'index courant
 					 * @ingroup DequeIterators
@@ -287,6 +311,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator++
 					 * @brief Incrémentation préfixe — avance à l'élément suivant
 					 * @return Référence vers *this après avancement
 					 * @ingroup DequeIterators
@@ -300,6 +325,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator++
 					 * @brief Incrémentation postfixe — avance et retourne l'ancienne position
 					 * @return Copie de l'itérateur avant avancement
 					 * @ingroup DequeIterators
@@ -314,6 +340,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator--
 					 * @brief Décrémentation préfixe — recule à l'élément précédent
 					 * @return Référence vers *this après recul
 					 * @ingroup DequeIterators
@@ -327,6 +354,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator--
 					 * @brief Décrémentation postfixe — recule et retourne l'ancienne position
 					 * @return Copie de l'itérateur avant recul
 					 * @ingroup DequeIterators
@@ -341,6 +369,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator+=
 					 * @brief Addition assignée — avance de n positions
 					 * @param n Nombre de positions à avancer (peut être négatif)
 					 * @return Référence vers *this après avancement
@@ -355,6 +384,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator-=
 					 * @brief Soustraction assignée — recule de n positions
 					 * @param n Nombre de positions à reculer (peut être négatif)
 					 * @return Référence vers *this après recul
@@ -369,6 +399,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator+
 					 * @brief Addition — retourne un nouvel itérateur avancé
 					 * @param n Nombre de positions à avancer
 					 * @return Nouvel itérateur à la position courante + n
@@ -382,6 +413,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator-
 					 * @brief Soustraction — retourne un nouvel itérateur reculé
 					 * @param n Nombre de positions à reculer
 					 * @return Nouvel itérateur à la position courante - n
@@ -395,6 +427,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator-
 					 * @brief Distance entre deux itérateurs
 					 * @param other Autre itérateur à comparer
 					 * @return Différence d'index entre cet itérateur et other
@@ -408,6 +441,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator[]
 					 * @brief Accès par index relatif — équivalent à *(it + n)
 					 * @param n Offset relatif depuis la position courante
 					 * @return Référence mutable vers l'élément à l'offset n
@@ -421,6 +455,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator==
 					 * @brief Comparaison d'égalité entre deux itérateurs
 					 * @param o Autre itérateur à comparer
 					 * @return true si les deux itérateurs pointent sur le même élément
@@ -434,6 +469,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator!=
 					 * @brief Comparaison de non-égalité entre deux itérateurs
 					 * @param o Autre itérateur à comparer
 					 * @return true si les itérateurs pointent sur des éléments différents
@@ -447,6 +483,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator<
 					 * @brief Comparaison d'ordre strictement inférieur
 					 * @param o Autre itérateur à comparer
 					 * @return true si cet itérateur précède other dans le deque
@@ -460,6 +497,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator<=
 					 * @brief Comparaison d'ordre inférieur ou égal
 					 * @param o Autre itérateur à comparer
 					 * @return true si cet itérateur précède ou égale other
@@ -470,6 +508,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator>
 					 * @brief Comparaison d'ordre strictement supérieur
 					 * @param o Autre itérateur à comparer
 					 * @return true si cet itérateur suit other dans le deque
@@ -480,6 +519,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator>=
 					 * @brief Comparaison d'ordre supérieur ou égal
 					 * @param o Autre itérateur à comparer
 					 * @return true si cet itérateur suit ou égale other
@@ -517,19 +557,34 @@ namespace nkentseu {
 					friend class NkDeque;
 
 				public:
-					/** @brief Type des valeurs pointées par l'itérateur */
+					/**
+					 * @typedef ValueType
+					 * @brief Type des valeurs pointées par l'itérateur
+					 */
 					using ValueType = T;
 
-					/** @brief Type de référence constante retourné par operator* */
+					/**
+					 * @typedef Reference
+					 * @brief Type de référence constante retourné par operator*
+					 */
 					using Reference = const T &;
 
-					/** @brief Type de pointeur constant retourné par operator-> */
+					/**
+					 * @typedef Pointer
+					 * @brief Type de pointeur constant retourné par operator->
+					 */
 					using Pointer = const T *;
 
-					/** @brief Type pour les différences entre itérateurs */
+					/**
+					 * @typedef DifferenceType
+					 * @brief Type pour les différences entre itérateurs
+					 */
 					using DifferenceType = nkentseu::ptrdiff;
 
-					/** @brief Catégorie d'itérateur : RandomAccess */
+					/**
+					 * @typedef IteratorCategory
+					 * @brief Catégorie d'itérateur : RandomAccess
+					 */
 					using IteratorCategory = NkRandomAccessIteratorTag;
 
 					/**
@@ -560,6 +615,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator*
 					 * @brief Déréférencement — accès en lecture seule à l'élément courant
 					 * @return Référence constante vers l'élément à l'index courant
 					 * @ingroup DequeIterators
@@ -572,6 +628,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator->
 					 * @brief Accès membre via pointeur constant — lecture seule
 					 * @return Pointeur constant vers l'élément à l'index courant
 					 * @ingroup DequeIterators
@@ -584,6 +641,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator++
 					 * @brief Incrémentation préfixe — avance à l'élément suivant
 					 * @return Référence vers *this après avancement
 					 * @ingroup DequeIterators
@@ -597,6 +655,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator++
 					 * @brief Incrémentation postfixe — avance et retourne l'ancienne position
 					 * @return Copie de l'itérateur avant avancement
 					 * @ingroup DequeIterators
@@ -611,6 +670,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator--
 					 * @brief Décrémentation préfixe — recule à l'élément précédent
 					 * @return Référence vers *this après recul
 					 * @ingroup DequeIterators
@@ -624,6 +684,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator--
 					 * @brief Décrémentation postfixe — recule et retourne l'ancienne position
 					 * @return Copie de l'itérateur avant recul
 					 * @ingroup DequeIterators
@@ -638,6 +699,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator+=
 					 * @brief Addition assignée — avance de n positions
 					 * @param n Nombre de positions à avancer (peut être négatif)
 					 * @return Référence vers *this après avancement
@@ -652,6 +714,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator-=
 					 * @brief Soustraction assignée — recule de n positions
 					 * @param n Nombre de positions à reculer (peut être négatif)
 					 * @return Référence vers *this après recul
@@ -666,6 +729,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator+
 					 * @brief Addition — retourne un nouvel itérateur avancé
 					 * @param n Nombre de positions à avancer
 					 * @return Nouvel itérateur à la position courante + n
@@ -679,6 +743,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator-
 					 * @brief Soustraction — retourne un nouvel itérateur reculé
 					 * @param n Nombre de positions à reculer
 					 * @return Nouvel itérateur à la position courante - n
@@ -692,6 +757,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator-
 					 * @brief Distance entre deux itérateurs constants
 					 * @param other Autre itérateur constant à comparer
 					 * @return Différence d'index entre cet itérateur et other
@@ -705,6 +771,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator[]
 					 * @brief Accès par index relatif — équivalent à *(it + n)
 					 * @param n Offset relatif depuis la position courante
 					 * @return Référence constante vers l'élément à l'offset n
@@ -718,6 +785,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator==
 					 * @brief Comparaison d'égalité entre deux itérateurs constants
 					 * @param o Autre itérateur constant à comparer
 					 * @return true si les deux pointent sur le même élément
@@ -731,6 +799,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator!=
 					 * @brief Comparaison de non-égalité entre deux itérateurs constants
 					 * @param o Autre itérateur constant à comparer
 					 * @return true si les itérateurs pointent sur des éléments différents
@@ -744,6 +813,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator<
 					 * @brief Comparaison d'ordre strictement inférieur
 					 * @param o Autre itérateur constant à comparer
 					 * @return true si cet itérateur précède other dans le deque
@@ -757,6 +827,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator<=
 					 * @brief Comparaison d'ordre inférieur ou égal
 					 * @param o Autre itérateur constant à comparer
 					 * @return true si cet itérateur précède ou égale other
@@ -767,6 +838,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator>
 					 * @brief Comparaison d'ordre strictement supérieur
 					 * @param o Autre itérateur constant à comparer
 					 * @return true si cet itérateur suit other dans le deque
@@ -777,6 +849,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator>=
 					 * @brief Comparaison d'ordre supérieur ou égal
 					 * @param o Autre itérateur constant à comparer
 					 * @return true si cet itérateur suit ou égale other
@@ -788,6 +861,7 @@ namespace nkentseu {
 			};
 
 			/**
+			 * @typedef ReverseIterator
 			 * @brief Type d'itérateur inversé mutable
 			 * @ingroup DequeTypes
 			 * @note Adaptateur NkReverseIterator pour parcours en sens inverse
@@ -795,6 +869,7 @@ namespace nkentseu {
 			using ReverseIterator = NkReverseIterator<Iterator>;
 
 			/**
+			 * @typedef ConstReverseIterator
 			 * @brief Type d'itérateur inversé constant
 			 * @ingroup DequeTypes
 			 */
@@ -1123,6 +1198,7 @@ namespace nkentseu {
 			// Sous-section : Opérateurs d'affectation
 			// -----------------------------------------------------------------
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par copie — syntaxe deque1 = deque2
 			 * @param other Deque source à copier
 			 * @return Référence vers *this pour chaînage d'opérations
@@ -1152,6 +1228,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par déplacement — transfert efficace
 			 * @param other Deque source dont transférer le contenu
 			 * @return Référence vers *this pour chaînage d'opérations
@@ -1189,6 +1266,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation depuis NkInitializerList
 			 * @param init Liste d'initialisation contenant les nouvelles valeurs
 			 * @return Référence vers *this pour chaînage d'opérations
@@ -1210,6 +1288,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation depuis std::initializer_list
 			 * @param init Liste d'initialisation STL standard
 			 * @return Référence vers *this pour chaînage d'opérations
@@ -1235,6 +1314,7 @@ namespace nkentseu {
 			// Sous-section : Accès aux éléments
 			// -----------------------------------------------------------------
 			/**
+			 * @fn operator[]
 			 * @brief Accès non vérifié à un élément par index — version mutable
 			 * @param index Index de l'élément à accéder (0-based)
 			 * @return Référence mutable vers l'élément à l'index spécifié
@@ -1256,6 +1336,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator[]
 			 * @brief Accès non vérifié à un élément par index — version constante
 			 * @param index Index de l'élément à accéder (0-based)
 			 * @return Référence constante vers l'élément à l'index spécifié
@@ -1275,6 +1356,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Front
 			 * @brief Accès au premier élément — version mutable
 			 * @return Référence mutable vers le premier élément (index 0)
 			 * @ingroup DequeAccess
@@ -1292,6 +1374,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Front
 			 * @brief Accès au premier élément — version constante
 			 * @return Référence constante vers le premier élément (index 0)
 			 * @ingroup DequeAccess
@@ -1305,6 +1388,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Back
 			 * @brief Accès au dernier élément — version mutable
 			 * @return Référence mutable vers le dernier élément (index Size()-1)
 			 * @ingroup DequeAccess
@@ -1322,6 +1406,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Back
 			 * @brief Accès au dernier élément — version constante
 			 * @return Référence constante vers le dernier élément (index Size()-1)
 			 * @ingroup DequeAccess
@@ -1338,6 +1423,7 @@ namespace nkentseu {
 			// Sous-section : Itérateurs — Style minuscule (compatibilité STL)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn begin
 			 * @brief Itérateur mutable vers le début du deque
 			 * @return Iterator pointant sur le premier élément (ou end() si vide)
 			 * @ingroup DequeIterators
@@ -1354,6 +1440,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn begin
 			 * @brief Itérateur constant vers le début du deque
 			 * @return ConstIterator pointant sur le premier élément (ou end() si vide)
 			 * @ingroup DequeIterators
@@ -1366,6 +1453,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn end
 			 * @brief Itérateur mutable vers la fin du deque (one-past-last)
 			 * @return Iterator pointant après le dernier élément
 			 * @ingroup DequeIterators
@@ -1378,6 +1466,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn end
 			 * @brief Itérateur constant vers la fin du deque (one-past-last)
 			 * @return ConstIterator pointant après le dernier élément
 			 * @ingroup DequeIterators
@@ -1390,6 +1479,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn rbegin
 			 * @brief Itérateur inversé mutable vers le dernier élément
 			 * @return ReverseIterator pointant sur le dernier élément (ou rend() si vide)
 			 * @ingroup DequeIterators
@@ -1402,6 +1492,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn rbegin
 			 * @brief Itérateur inversé constant vers le dernier élément
 			 * @return ConstReverseIterator pointant sur le dernier élément
 			 * @ingroup DequeIterators
@@ -1415,6 +1506,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn rend
 			 * @brief Itérateur inversé mutable vers avant le premier élément
 			 * @return ReverseIterator sentinelle marquant la fin du parcours inversé
 			 * @ingroup DequeIterators
@@ -1428,6 +1520,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn rend
 			 * @brief Itérateur inversé constant vers avant le premier élément
 			 * @return ConstReverseIterator sentinelle pour parcours inversé const
 			 * @ingroup DequeIterators
@@ -1443,6 +1536,7 @@ namespace nkentseu {
 			// Sous-section : Méthodes de capacité
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Empty
 			 * @brief Vérifie si le deque est vide
 			 * @return true si Size() == 0, false sinon
 			 * @ingroup DequeCapacity
@@ -1459,6 +1553,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Size
 			 * @brief Retourne le nombre d'éléments actuellement stockés
 			 * @return Valeur de type SizeType représentant la taille courante
 			 * @ingroup DequeCapacity
@@ -1478,6 +1573,7 @@ namespace nkentseu {
 			// Sous-section : Modificateurs de contenu
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Clear
 			 * @brief Détruit tous les éléments et remet le deque à l'état vide
 			 * @ingroup DequeModifiers
 			 *
@@ -1497,6 +1593,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn PushBack
 			 * @brief Ajoute une copie de l'élément à la fin du deque
 			 * @param value Valeur à copier et ajouter
 			 * @ingroup DequeModifiers
@@ -1532,6 +1629,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn PushFront
 			 * @brief Ajoute une copie de l'élément au début du deque
 			 * @param value Valeur à copier et ajouter
 			 * @ingroup DequeModifiers
@@ -1580,6 +1678,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn EmplaceBack
 			 * @brief Construit un élément SUR PLACE à la fin du deque
 			 * @tparam Args Types déduits des arguments du constructeur de T
 			 * @param args Arguments forwardés au constructeur de T
@@ -1612,6 +1711,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn EmplaceFront
 			 * @brief Construit un élément SUR PLACE au début du deque
 			 * @tparam Args Types déduits des arguments du constructeur de T
 			 * @param args Arguments forwardés au constructeur de T
@@ -1647,6 +1747,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn PushBack
 			 * @brief Ajoute un élément à la fin en le DÉPLAÇANT
 			 * @param value Élément rvalue dont les ressources sont transférées
 			 * @note SURCHARGE : un appel passant une lvalue continue de résoudre vers
@@ -1659,6 +1760,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn PushFront
 			 * @brief Ajoute un élément au début en le DÉPLAÇANT
 			 * @param value Élément rvalue dont les ressources sont transférées
 			 * @note SURCHARGE : un appel passant une lvalue continue de résoudre vers
@@ -1670,6 +1772,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn PopBack
 			 * @brief Supprime le dernier élément du deque
 			 * @ingroup DequeModifiers
 			 *
@@ -1697,6 +1800,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn PopFront
 			 * @brief Supprime le premier élément du deque
 			 * @ingroup DequeModifiers
 			 *

@@ -93,6 +93,7 @@ namespace nkentseu {
 	} // namespace detail
 
 	/**
+	 * @fn NkSort
 	 * @brief Trie [begin, end) en place (quicksort, repli sur l'insertion), ordre non stable
 	 * @param begin Premier élément
 	 * @param end Position après le dernier élément
@@ -135,6 +136,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkSort
 	 * @brief Surcharge par défaut : ordre croissant via `operator<`.
 	 * @param begin Pointeur sur le premier élément de la plage à trier.
 	 * @param end Pointeur juste après le dernier élément de la plage.
@@ -216,6 +218,7 @@ namespace nkentseu {
 	} // namespace detail
 
 	/**
+	 * @fn NkStableSort
 	 * @brief Trie [begin, end) en place, de façon STABLE (tri fusion)
 	 * @param begin Premier élément
 	 * @param end Position après le dernier élément
@@ -238,6 +241,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkStableSort
 	 * @brief Surcharge par défaut : ordre croissant via `operator<`.
 	 * @param begin Pointeur sur le premier élément de la plage à trier.
 	 * @param end Pointeur juste après le dernier élément de la plage.

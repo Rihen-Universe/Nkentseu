@@ -35,6 +35,7 @@ namespace nkentseu {
 	// ========================================================================
 
 	/**
+	 * @struct NkUnorderedSetDefaultHasher
 	 * @brief Foncteur de hachage par défaut pour les éléments de NkUnorderedSet
 	 *
 	 * Implémente l'algorithme FNV-1a (Fowler-Noll-Vo) pour un hachage
@@ -58,6 +59,7 @@ namespace nkentseu {
 	 */
 	template <typename T> struct NkUnorderedSetDefaultHasher {
 			/**
+			 * @fn operator()
 			 * @brief Calcule le hash d'un élément selon l'algorithme FNV-1a
 			 * @param value Référence const vers l'élément à hacher
 			 * @return Valeur de type usize représentant le hash calculé
@@ -102,6 +104,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkUnorderedSetDefaultEqual
 	 * @brief Foncteur de comparaison d'égalité par défaut pour les éléments
 	 *
 	 * Implémente une comparaison basée sur l'opérateur == du type T.
@@ -116,6 +119,7 @@ namespace nkentseu {
 	 */
 	template <typename T> struct NkUnorderedSetDefaultEqual {
 			/**
+			 * @fn operator()
 			 * @brief Compare deux éléments pour l'égalité
 			 * @param lhs Premier élément à comparer (côté gauche)
 			 * @param rhs Second élément à comparer (côté droit)
@@ -133,6 +137,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @class NkUnorderedSet
 	 * @brief Classe template implémentant un ensemble non-ordonné via table de hachage
 	 *
 	 * Conteneur associatif non-ordonné stockant des éléments uniques.
@@ -207,6 +212,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn Node
 					 * @brief Construit la valeur SUR PLACE dans le nœud
 					 * @tparam Args Types déduits des arguments destinés au constructeur de T
 					 * @param hash Hash pré-calculé de la valeur
@@ -438,6 +444,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par copie avec gestion d'auto-affectation
 			 * @param other UnorderedSet source à copier
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -473,6 +480,7 @@ namespace nkentseu {
 #if defined(NK_CPP11)
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par déplacement avec transfert de ressources
 			 * @param other UnorderedSet source dont transférer le contenu
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -503,6 +511,7 @@ namespace nkentseu {
 #endif // defined(NK_CPP11)
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation depuis NkInitializerList
 			 * @param init Nouvelle liste d'éléments pour remplacer le contenu actuel
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -517,6 +526,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation depuis std::initializer_list
 			 * @param init Nouvelle liste standard d'éléments pour remplacer le contenu
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -535,6 +545,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Empty
 			 * @brief Teste si le UnorderedSet ne contient aucun élément
 			 * @return true si mSize == 0, false sinon
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -545,6 +556,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Size
 			 * @brief Retourne le nombre d'éléments stockés dans le UnorderedSet
 			 * @return Valeur de type SizeType représentant la cardinalité
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -559,6 +571,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Clear
 			 * @brief Supprime tous les éléments et libère la mémoire des nœuds
 			 * @note Complexité O(n) : destruction de chaque Node via son destructeur
 			 * @note Ne libère pas le tableau de buckets : conserve la capacité allouée
@@ -579,6 +592,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Insert
 			 * @brief Insère un nouvel élément dans le UnorderedSet si absent
 			 * @param value Référence const vers l'élément à insérer
 			 * @return true si l'insertion a eu lieu, false si l'élément était déjà présent
@@ -606,6 +620,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Insert
 			 * @brief Insère un élément en le DÉPLAÇANT dans l'ensemble
 			 * @param value Élément rvalue dont les ressources sont transférées
 			 * @return true si l'élément a été inséré, false s'il était déjà présent
@@ -635,6 +650,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Emplace
 			 * @brief Construit l'élément SUR PLACE dans le nœud, sans copie ni déplacement
 			 * @tparam Args Types déduits des arguments du constructeur de T
 			 * @param args Arguments forwardés au constructeur de T
@@ -672,6 +688,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Erase
 			 * @brief Supprime un élément par valeur si présent dans le UnorderedSet
 			 * @param value Élément à supprimer
 			 * @return true si l'élément a été trouvé et supprimé, false si absent
@@ -703,6 +720,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Contains
 			 * @brief Teste la présence d'un élément dans le UnorderedSet
 			 * @param value Élément à vérifier
 			 * @return true si l'élément existe, false sinon

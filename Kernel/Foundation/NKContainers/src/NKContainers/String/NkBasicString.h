@@ -30,6 +30,7 @@ namespace nkentseu {
 	// =====================================================================
 
 	/**
+	 * @struct NkCharTraits
 	 * @brief Traits génériques pour opérations sur caractères
 	 *
 	 * Cette structure fournit des opérations de base sur les caractères
@@ -47,6 +48,7 @@ namespace nkentseu {
 			// -----------------------------------------------------------------
 
 			/**
+			 * @typedef CharType
 			 * @brief Alias du type de caractère géré
 			 */
 			using CharType = CharT;
@@ -56,6 +58,7 @@ namespace nkentseu {
 			// -----------------------------------------------------------------
 
 			/**
+			 * @fn Null
 			 * @brief Retourne le caractère nul terminal pour ce type
 			 * @return CharT(0) — le caractère de fin de chaîne
 			 * @note constexpr pour évaluation à la compilation
@@ -65,6 +68,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Length
 			 * @brief Calcule la longueur d'une C-string terminée par nul
 			 * @param str Pointeur vers la chaîne à mesurer
 			 * @return Nombre de caractères avant le nul terminal, ou 0 si nullptr
@@ -85,6 +89,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Compare
 			 * @brief Compare deux séquences de caractères sur count éléments
 			 * @param s1 Pointeur vers la première séquence
 			 * @param s2 Pointeur vers la deuxième séquence
@@ -107,6 +112,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Copy
 			 * @brief Copie count caractères de src vers dest
 			 * @param dest Pointeur vers la destination
 			 * @param src Pointeur vers la source
@@ -123,6 +129,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Move
 			 * @brief Déplace count caractères de src vers dest (gère chevauchements)
 			 * @param dest Pointeur vers la destination
 			 * @param src Pointeur vers la source
@@ -145,6 +152,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Fill
 			 * @brief Remplit count positions avec le caractère ch
 			 * @param dest Pointeur vers la zone à remplir
 			 * @param ch Caractère de remplissage
@@ -160,6 +168,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Find
 			 * @brief Recherche la première occurrence de ch dans str
 			 * @param str Pointeur vers la chaîne à parcourir
 			 * @param count Nombre de caractères à examiner
@@ -183,6 +192,7 @@ namespace nkentseu {
 	// =====================================================================
 
 	/**
+	 * @class NkBasicString
 	 * @brief Chaîne de caractères générique avec Small String Optimization (SSO)
 	 *
 	 * Cette classe implémente une chaîne dynamique avec optimisation pour
@@ -206,16 +216,19 @@ namespace nkentseu {
 			// -----------------------------------------------------------------
 
 			/**
+			 * @typedef CharType
 			 * @brief Alias du type de caractère géré par cette instance
 			 */
 			using CharType = CharT;
 
 			/**
+			 * @typedef TraitsType
 			 * @brief Alias de la classe de traits associée
 			 */
 			using TraitsType = Traits;
 
 			/**
+			 * @typedef SizeType
 			 * @brief Alias du type utilisé pour les tailles et indices
 			 */
 			using SizeType = usize;
@@ -401,6 +414,7 @@ namespace nkentseu {
 			// Assignation par copie
 			// -----------------------------------------------------------------
 			/**
+			 * @fn operator=
 			 * @brief Assigne le contenu d'une autre chaîne par copie
 			 * @param other Chaîne source à copier
 			 * @return Référence vers this pour chaînage
@@ -419,6 +433,7 @@ namespace nkentseu {
 			// Assignation par déplacement (move)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn operator=
 			 * @brief Assigne par transfert de ressources (move)
 			 * @param other Chaîne source dont les ressources sont transférées
 			 * @return Référence vers this pour chaînage
@@ -455,6 +470,7 @@ namespace nkentseu {
 			// Assignation depuis C-string
 			// -----------------------------------------------------------------
 			/**
+			 * @fn operator=
 			 * @brief Assigne le contenu d'une C-string
 			 * @param str Pointeur vers la chaîne source
 			 * @return Référence vers this pour chaînage
@@ -474,6 +490,7 @@ namespace nkentseu {
 			// Assignation depuis un caractère unique
 			// -----------------------------------------------------------------
 			/**
+			 * @fn operator=
 			 * @brief Assigne un seul caractère à la chaîne
 			 * @param ch Caractère à assigner
 			 * @return Référence vers this pour chaînage
@@ -493,6 +510,7 @@ namespace nkentseu {
 			// Opérateur d'indice (non-const)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn operator[]
 			 * @brief Accède au caractère à l'index spécifié (avec assertion debug)
 			 * @param index Position du caractère (0 <= index < Length())
 			 * @return Référence modifiable vers le caractère
@@ -507,6 +525,7 @@ namespace nkentseu {
 			// Opérateur d'indice (const)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn operator[]
 			 * @brief Accède au caractère à l'index spécifié (version const)
 			 * @param index Position du caractère (0 <= index < Length())
 			 * @return Référence constante vers le caractère
@@ -520,6 +539,7 @@ namespace nkentseu {
 			// Méthode At (non-const)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn At
 			 * @brief Accède au caractère avec vérification de borne explicite
 			 * @param index Position du caractère
 			 * @return Référence modifiable vers le caractère
@@ -534,6 +554,7 @@ namespace nkentseu {
 			// Méthode At (const)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn At
 			 * @brief Accède au caractère avec vérification (version const)
 			 * @param index Position du caractère
 			 * @return Référence constante vers le caractère
@@ -547,6 +568,7 @@ namespace nkentseu {
 			// Accès au premier caractère (non-const)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Front
 			 * @brief Retourne une référence modifiable au premier caractère
 			 * @return Référence vers mData[0]
 			 * @warning Assertion si la chaîne est vide
@@ -560,6 +582,7 @@ namespace nkentseu {
 			// Accès au premier caractère (const)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Front
 			 * @brief Retourne une référence constante au premier caractère
 			 * @return Référence constante vers mData[0]
 			 */
@@ -572,6 +595,7 @@ namespace nkentseu {
 			// Accès au dernier caractère (non-const)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Back
 			 * @brief Retourne une référence modifiable au dernier caractère
 			 * @return Référence vers mData[Length()-1]
 			 * @warning Assertion si la chaîne est vide
@@ -585,6 +609,7 @@ namespace nkentseu {
 			// Accès au dernier caractère (const)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Back
 			 * @brief Retourne une référence constante au dernier caractère
 			 * @return Référence constante vers mData[Length()-1]
 			 */
@@ -597,6 +622,7 @@ namespace nkentseu {
 			// Accès aux données brutes (const)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Data
 			 * @brief Retourne un pointeur constant vers les données
 			 * @return Pointeur vers le premier caractère, toujours nul-terminé
 			 * @note noexcept, compatible avec les API C attendants const CharT*
@@ -609,6 +635,7 @@ namespace nkentseu {
 			// Accès aux données brutes (non-const)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Data
 			 * @brief Retourne un pointeur modifiable vers les données
 			 * @return Pointeur vers le premier caractère
 			 * @warning La modification directe peut invalider l'état interne
@@ -621,6 +648,7 @@ namespace nkentseu {
 			// Accès C-string compatible (alias de Data)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn CStr
 			 * @brief Alias de Data() pour compatibilité sémantique C-string
 			 * @return Pointeur constant vers les données nul-terminées
 			 * @note Identique à Data(), mais nom plus explicite pour interop C
@@ -637,6 +665,7 @@ namespace nkentseu {
 			// Longueur actuelle de la chaîne
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Length
 			 * @brief Retourne le nombre de caractères dans la chaîne
 			 * @return Valeur de type SizeType
 			 * @note Complexité : O(1), valeur pré-calculée
@@ -649,6 +678,7 @@ namespace nkentseu {
 			// Taille (alias pour compatibilité STL)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Size
 			 * @brief Alias de Length() pour compatibilité avec les conteneurs STL
 			 * @return Nombre de caractères dans la chaîne
 			 */
@@ -660,6 +690,7 @@ namespace nkentseu {
 			// Capacité allouée
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Capacity
 			 * @brief Retourne le nombre maximal de caractères pouvant être stockés
 			 * @return Capacité actuelle (SSO_CAPACITY ou capacité heap)
 			 * @note Ne pas confondre avec Length() — Capacity >= Length toujours
@@ -672,6 +703,7 @@ namespace nkentseu {
 			// Vérification de vacuité
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Empty
 			 * @brief Indique si la chaîne ne contient aucun caractère
 			 * @return true si Length() == 0, false sinon
 			 */
@@ -683,6 +715,7 @@ namespace nkentseu {
 			// Pré-allocation de capacité
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Reserve
 			 * @brief Réserve de la mémoire pour au moins newCapacity caractères
 			 * @param newCapacity Nouvelle capacité minimale souhaitée
 			 * @note Ne réduit jamais la capacité, ignore si newCapacity <= Capacity()
@@ -710,6 +743,7 @@ namespace nkentseu {
 			// Réduction de capacité à la taille utile
 			// -----------------------------------------------------------------
 			/**
+			 * @fn ShrinkToFit
 			 * @brief Réduit la capacité pour correspondre à la longueur actuelle
 			 * @note Peut basculer de heap vers SSO si Length() <= SSO_CAPACITY
 			 * @warning Peut déclencher une réallocation et copie des données
@@ -733,6 +767,7 @@ namespace nkentseu {
 			// Vidage complet de la chaîne
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Clear
 			 * @brief Réinitialise la chaîne à l'état vide
 			 * @note Ne libère pas la mémoire allouée (voir ShrinkToFit() pour cela)
 			 * @warning noexcept, opération très rapide O(1)
@@ -746,6 +781,7 @@ namespace nkentseu {
 			// Redimensionnement avec caractère de remplissage par défaut
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Resize
 			 * @brief Redimensionne la chaîne, remplit avec le caractère nul si extension
 			 * @param count Nouvelle longueur souhaitée
 			 * @note Si count < Length() : tronque ; si count > Length() : étend avec Null()
@@ -758,6 +794,7 @@ namespace nkentseu {
 			// Redimensionnement avec caractère de remplissage personnalisé
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Resize
 			 * @brief Redimensionne la chaîne avec caractère de remplissage spécifié
 			 * @param count Nouvelle longueur souhaitée
 			 * @param ch Caractère à utiliser pour l'extension
@@ -783,6 +820,7 @@ namespace nkentseu {
 			// Ajout depuis C-string terminée par nul
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Append
 			 * @brief Ajoute le contenu d'une C-string à la fin
 			 * @param str Pointeur vers la chaîne à ajouter
 			 * @return Référence vers this pour chaînage
@@ -800,6 +838,7 @@ namespace nkentseu {
 			// Ajout depuis pointeur + longueur explicite
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Append
 			 * @brief Ajoute length caractères depuis str à la fin
 			 * @param str Pointeur vers les données à ajouter
 			 * @param length Nombre de caractères à ajouter
@@ -822,6 +861,7 @@ namespace nkentseu {
 			// Ajout depuis une autre NkBasicString
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Append
 			 * @brief Ajoute le contenu d'une autre chaîne à la fin
 			 * @param str Chaîne source à concaténer
 			 * @return Référence vers this pour chaînage
@@ -835,6 +875,7 @@ namespace nkentseu {
 			// Ajout de répétitions d'un caractère
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Append
 			 * @brief Ajoute count répétitions du caractère ch à la fin
 			 * @param count Nombre de répétitions à ajouter
 			 * @param ch Caractère à répéter
@@ -857,6 +898,7 @@ namespace nkentseu {
 			// Ajout d'un caractère unique
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Append
 			 * @brief Ajoute un seul caractère à la fin de la chaîne
 			 * @param ch Caractère à ajouter
 			 * @return Référence vers this pour chaînage
@@ -873,6 +915,7 @@ namespace nkentseu {
 			// Opérateur += pour C-string
 			// -----------------------------------------------------------------
 			/**
+			 * @fn operator+=
 			 * @brief Opérateur de concaténation avec C-string
 			 * @param str Chaîne C à concaténer
 			 * @return Référence vers this pour chaînage
@@ -886,6 +929,7 @@ namespace nkentseu {
 			// Opérateur += pour NkBasicString
 			// -----------------------------------------------------------------
 			/**
+			 * @fn operator+=
 			 * @brief Opérateur de concaténation avec NkBasicString
 			 * @param str Chaîne à concaténer
 			 * @return Référence vers this pour chaînage
@@ -899,6 +943,7 @@ namespace nkentseu {
 			// Opérateur += pour caractère unique
 			// -----------------------------------------------------------------
 			/**
+			 * @fn operator+=
 			 * @brief Opérateur de concaténation avec un caractère
 			 * @param ch Caractère à concaténer
 			 * @return Référence vers this pour chaînage
@@ -912,6 +957,7 @@ namespace nkentseu {
 			// Insertion depuis C-string à une position
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Insert
 			 * @brief Insère une C-string à la position spécifiée
 			 * @param pos Position d'insertion (0 <= pos <= Length())
 			 * @param str Chaîne C à insérer
@@ -944,6 +990,7 @@ namespace nkentseu {
 			// Insertion depuis NkBasicString à une position
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Insert
 			 * @brief Insère une NkBasicString à la position spécifiée
 			 * @param pos Position d'insertion
 			 * @param str Chaîne à insérer
@@ -958,6 +1005,7 @@ namespace nkentseu {
 			// Insertion de répétitions d'un caractère
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Insert
 			 * @brief Insère count répétitions de ch à la position spécifiée
 			 * @param pos Position d'insertion
 			 * @param count Nombre de répétitions à insérer
@@ -986,6 +1034,7 @@ namespace nkentseu {
 			// Suppression de caractères (Erase)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Erase
 			 * @brief Supprime count caractères à partir de la position pos
 			 * @param pos Position de début de suppression (défaut: 0)
 			 * @param count Nombre de caractères à supprimer (défaut: npos = jusqu'à la fin)
@@ -1013,6 +1062,7 @@ namespace nkentseu {
 			// Ajout en fin (PushBack)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn PushBack
 			 * @brief Ajoute un caractère à la fin de la chaîne
 			 * @param ch Caractère à ajouter
 			 * @note Alias vers Append(ch), nom plus sémantique pour usage type conteneur
@@ -1025,6 +1075,7 @@ namespace nkentseu {
 			// Suppression du dernier caractère (PopBack)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn PopBack
 			 * @brief Supprime le dernier caractère de la chaîne
 			 * @note Décrémente Length() et met à jour le nul terminal
 			 * @warning Assertion si la chaîne est vide
@@ -1039,6 +1090,7 @@ namespace nkentseu {
 			// Échange de contenu entre deux chaînes
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Swap
 			 * @brief Échange le contenu de cette chaîne avec une autre
 			 * @param other Chaîne avec laquelle échanger
 			 * @note Implémentation via move pour efficacité, noexcept
@@ -1057,6 +1109,7 @@ namespace nkentseu {
 			// Extraction de sous-chaîne
 			// -----------------------------------------------------------------
 			/**
+			 * @fn SubStr
 			 * @brief Crée une nouvelle chaîne contenant une sous-partie
 			 * @param pos Position de départ (défaut: 0)
 			 * @param count Nombre maximal de caractères (défaut: npos = jusqu'à la fin)
@@ -1077,6 +1130,7 @@ namespace nkentseu {
 			// Comparaison avec une autre NkBasicString
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Compare
 			 * @brief Compare cette chaîne avec une autre lexicographiquement
 			 * @param other Chaîne de référence pour la comparaison
 			 * @return -1 si *this < other, 0 si égales, +1 si *this > other
@@ -1105,6 +1159,7 @@ namespace nkentseu {
 			// Comparaison avec une C-string
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Compare
 			 * @brief Compare cette chaîne avec une C-string
 			 * @param str C-string de référence pour la comparaison
 			 * @return -1/0/+1 selon l'ordre lexicographique
@@ -1122,6 +1177,7 @@ namespace nkentseu {
 			// Recherche de sous-chaîne depuis C-string
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Find
 			 * @brief Recherche la première occurrence d'une C-string
 			 * @param str C-string à rechercher
 			 * @param pos Position de départ de la recherche (défaut: 0)
@@ -1158,6 +1214,7 @@ namespace nkentseu {
 			// Recherche de caractère unique
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Find
 			 * @brief Recherche la première occurrence d'un caractère
 			 * @param ch Caractère à rechercher
 			 * @param pos Position de départ (défaut: 0)
@@ -1173,6 +1230,7 @@ namespace nkentseu {
 			// Recherche inverse de caractère
 			// -----------------------------------------------------------------
 			/**
+			 * @fn RFind
 			 * @brief Recherche la dernière occurrence d'un caractère
 			 * @param ch Caractère à rechercher
 			 * @param pos Position de départ de la recherche inverse (défaut: npos = fin)
@@ -1200,6 +1258,7 @@ namespace nkentseu {
 			// Vérification de préfixe
 			// -----------------------------------------------------------------
 			/**
+			 * @fn StartsWith
 			 * @brief Vérifie si la chaîne commence par le préfixe spécifié
 			 * @param prefix C-string représentant le préfixe recherché
 			 * @return true si les premiers caractères correspondent exactement
@@ -1223,6 +1282,7 @@ namespace nkentseu {
 			// Vérification de suffixe
 			// -----------------------------------------------------------------
 			/**
+			 * @fn EndsWith
 			 * @brief Vérifie si la chaîne se termine par le suffixe spécifié
 			 * @param suffix C-string représentant le suffixe recherché
 			 * @return true si les derniers caractères correspondent exactement
@@ -1246,6 +1306,7 @@ namespace nkentseu {
 			// Vérification de présence d'un caractère
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Contains
 			 * @brief Vérifie si la chaîne contient le caractère spécifié
 			 * @param ch Caractère à rechercher
 			 * @return true si Find(ch) != npos, false sinon
@@ -1263,6 +1324,7 @@ namespace nkentseu {
 			// Nombre d'unités de code (code units)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn CodeUnitCount
 			 * @brief Retourne le nombre d'unités de code dans la chaîne
 			 * @return Équivalent à Length() pour cette implémentation
 			 * @note Pour UTF-8/16/32 : une unité de code = un CharT
@@ -1276,6 +1338,7 @@ namespace nkentseu {
 			// Nombre de points de code (code points) — approximation
 			// -----------------------------------------------------------------
 			/**
+			 * @fn CodePointCount
 			 * @brief Retourne une estimation du nombre de codepoints Unicode
 			 * @return Actuellement équivalent à Length() (approximation)
 			 * @warning Pour UTF-8/16, un codepoint peut nécessiter plusieurs CharT
@@ -1424,6 +1487,7 @@ namespace nkentseu {
 	// Alias pour chaîne UTF-8 (char)
 	// -----------------------------------------------------------------
 	/**
+	 * @typedef NkString8
 	 * @brief Alias pour NkBasicString<char> — encodage UTF-8 recommandé
 	 * @note Type par défaut pour la majorité des usages dans le projet
 	 */
@@ -1433,6 +1497,7 @@ namespace nkentseu {
 	// Alias pour chaîne UTF-16 (char16_t)
 	// -----------------------------------------------------------------
 	/**
+	 * @typedef NkString16
 	 * @brief Alias pour NkBasicString<char16_t> — encodage UTF-16
 	 * @note Utile pour l'interopérabilité avec les API Windows ou Java
 	 */
@@ -1442,6 +1507,7 @@ namespace nkentseu {
 	// Alias pour chaîne UTF-32 (char32_t)
 	// -----------------------------------------------------------------
 	/**
+	 * @typedef NkString32
 	 * @brief Alias pour NkBasicString<char32_t> — encodage UTF-32
 	 * @note Chaque codepoint Unicode tient sur un seul CharT, mais mémoire intensive
 	 */
@@ -1451,6 +1517,7 @@ namespace nkentseu {
 	// Alias pour chaîne wide (wchar_t, plateforme-dépendant)
 	// -----------------------------------------------------------------
 	/**
+	 * @typedef NkWString
 	 * @brief Alias pour NkBasicString<wchar_t> — encodage wide natif
 	 * @note wchar_t = 2 octets sur Windows (UTF-16), 4 octets sur Linux (UTF-32)
 	 * @warning À éviter pour du code portable, préférer NkString8/16/32 explicites
@@ -1470,6 +1537,7 @@ namespace nkentseu {
 	// Conversions UTF-8 → autres encodages
 	// -----------------------------------------------------------------
 	/**
+	 * @fn NkToUTF16
 	 * @brief Convertit une chaîne UTF-8 vers UTF-16
 	 * @param utf8Str Chaîne source en UTF-8
 	 * @return Nouvelle chaîne en UTF-16
@@ -1478,6 +1546,7 @@ namespace nkentseu {
 	NKENTSEU_CONTAINERS_API NkString16 NkToUTF16(const NkString8 &utf8Str);
 
 	/**
+	 * @fn NkToUTF32
 	 * @brief Convertit une chaîne UTF-8 vers UTF-32
 	 * @param utf8Str Chaîne source en UTF-8
 	 * @return Nouvelle chaîne en UTF-32
@@ -1489,6 +1558,7 @@ namespace nkentseu {
 	// Conversions autres encodages → UTF-8
 	// -----------------------------------------------------------------
 	/**
+	 * @fn NkToUTF8
 	 * @brief Convertit une chaîne UTF-16 vers UTF-8
 	 * @param utf16Str Chaîne source en UTF-16
 	 * @return Nouvelle chaîne en UTF-8
@@ -1497,6 +1567,7 @@ namespace nkentseu {
 	NKENTSEU_CONTAINERS_API NkString8 NkToUTF8(const NkString16 &utf16Str);
 
 	/**
+	 * @fn NkToUTF8
 	 * @brief Convertit une chaîne UTF-32 vers UTF-8
 	 * @param utf32Str Chaîne source en UTF-32
 	 * @return Nouvelle chaîne en UTF-8
@@ -1507,6 +1578,7 @@ namespace nkentseu {
 	// Conversions avec wchar_t (plateforme-dépendant)
 	// -----------------------------------------------------------------
 	/**
+	 * @fn NkToWide
 	 * @brief Convertit une chaîne UTF-8 vers wide string natif
 	 * @param str Chaîne source en UTF-8
 	 * @return Nouvelle chaîne en wchar_t
@@ -1515,6 +1587,7 @@ namespace nkentseu {
 	NKENTSEU_CONTAINERS_API NkWString NkToWide(const NkString8 &str);
 
 	/**
+	 * @fn NkFromWide
 	 * @brief Convertit une wide string natif vers UTF-8
 	 * @param wstr Chaîne source en wchar_t
 	 * @return Nouvelle chaîne en UTF-8

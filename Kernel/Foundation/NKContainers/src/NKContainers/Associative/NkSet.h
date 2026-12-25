@@ -36,6 +36,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @struct NkSetLess
 	 * @brief Foncteur de comparaison par défaut pour NkSet
 	 *
 	 * Implémente un ordre strict faible basé sur l'opérateur <.
@@ -50,6 +51,7 @@ namespace nkentseu {
 	 */
 	template <typename T> struct NkSetLess {
 			/**
+			 * @fn operator()
 			 * @brief Opérateur de comparaison pour deux éléments
 			 * @param lhs Premier élément à comparer (côté gauche)
 			 * @param rhs Second élément à comparer (côté droit)
@@ -67,6 +69,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @class NkSet
 	 * @brief Classe template implémentant un ensemble ordonné via arbre Rouge-Noir
 	 *
 	 * Conteneur associatif ordonné stockant des éléments uniques,
@@ -146,6 +149,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn Node
 					 * @brief Construit la valeur SUR PLACE dans le nœud
 					 * @tparam Args Types déduits des arguments destinés au constructeur de T
 					 * @param parent Pointeur vers le nœud parent
@@ -179,6 +183,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @class Iterator
 			 * @brief Itérateur bidirectionnel pour parcourir les éléments triés du Set
 			 *
 			 * Itérateur qui suit l'ordre in-order de l'arbre (gauche, racine, droite),
@@ -265,6 +270,7 @@ namespace nkentseu {
 					// ====================================================================
 
 					/**
+					 * @fn operator*
 					 * @brief Opérateur de déréférencement pour accès en lecture seule à la valeur
 					 * @return Référence const vers la valeur stockée dans le nœud courant
 					 * @pre L'itérateur ne doit pas être end() (accès à mNode supposé valide)
@@ -275,6 +281,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator->
 					 * @brief Opérateur flèche pour accès aux membres de la valeur en lecture seule
 					 * @return Pointeur const vers la valeur stockée dans le nœud courant
 					 * @note Permet it->member comme syntaxe familière pour les types complexes
@@ -284,6 +291,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator++
 					 * @brief Opérateur de pré-incrémentation : avance vers le successeur in-order
 					 * @return Référence vers l'itérateur avancé pour chaînage
 					 * @note Préférer ++it à it++ pour éviter la copie temporaire
@@ -295,6 +303,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator++
 					 * @brief Opérateur de post-incrémentation : retourne copie puis avance
 					 * @return Copie de l'itérateur avant l'avancement
 					 * @note Crée une copie temporaire : légèrement moins efficace que pré-incrément
@@ -310,6 +319,7 @@ namespace nkentseu {
 					// ====================================================================
 
 					/**
+					 * @fn operator==
 					 * @brief Opérateur d'égalité : compare les pointeurs de nœuds
 					 * @param o Autre itérateur à comparer avec l'instance courante
 					 * @return true si les deux itérateurs pointent vers le même nœud
@@ -320,6 +330,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator!=
 					 * @brief Opérateur d'inégalité : négation de l'égalité
 					 * @param o Autre itérateur à comparer avec l'instance courante
 					 * @return true si les itérateurs pointent vers des nœuds différents
@@ -330,6 +341,7 @@ namespace nkentseu {
 			};
 
 			/**
+			 * @typedef ConstIterator
 			 * @brief Alias pour l'itérateur en lecture seule
 			 * @note Dans cette implémentation, ConstIterator == Iterator
 			 * @note La const-correctness est assurée par les méthodes const de NkSet
@@ -646,6 +658,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par copie avec gestion d'auto-affectation
 			 * @param other Set source à copier
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -672,6 +685,7 @@ namespace nkentseu {
 #if defined(NK_CPP11)
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par déplacement avec transfert de ressources
 			 * @param other Set source dont transférer le contenu
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -696,6 +710,7 @@ namespace nkentseu {
 #endif // defined(NK_CPP11)
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation depuis NkInitializerList
 			 * @param init Nouvelle liste d'éléments pour remplacer le contenu actuel
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -711,6 +726,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation depuis std::initializer_list
 			 * @param init Nouvelle liste standard d'éléments pour remplacer le contenu
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -729,6 +745,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn begin
 			 * @brief Retourne un itérateur mutable vers le premier élément (valeur minimale)
 			 * @return Iterator pointant vers le nœud le plus à gauche, ou end() si vide
 			 * @note Complexité O(log n) : descente depuis la racine vers la feuille gauche
@@ -739,6 +756,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn begin
 			 * @brief Retourne un itérateur const vers le premier élément (valeur minimale)
 			 * @return ConstIterator pointant vers le nœud le plus à gauche, ou end() si vide
 			 * @note Version const pour itération en lecture seule sur Set const
@@ -748,6 +766,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn end
 			 * @brief Retourne un itérateur mutable vers la position "fin" (sentinelle)
 			 * @return Iterator avec mNode == nullptr marquant la fin du parcours
 			 * @note Complexité O(1) : construction directe sans recherche
@@ -758,6 +777,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn end
 			 * @brief Retourne un itérateur const vers la position "fin" (sentinelle)
 			 * @return ConstIterator avec mNode == nullptr marquant la fin du parcours
 			 * @note Version const pour comparaison avec des itérateurs const
@@ -771,6 +791,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Empty
 			 * @brief Teste si le Set ne contient aucun élément
 			 * @return true si mSize == 0, false sinon
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -781,6 +802,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Size
 			 * @brief Retourne le nombre d'éléments stockés dans le Set
 			 * @return Valeur de type SizeType représentant la cardinalité
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -795,6 +817,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Clear
 			 * @brief Supprime tous les éléments et libère la mémoire des nœuds
 			 * @note Complexité O(n) : destruction post-order de chaque Node
 			 * @note Réinitialise mRoot à nullptr et mSize à 0
@@ -807,6 +830,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Insert
 			 * @brief Insère un nouvel élément dans le Set ordonné si absent
 			 * @param value Référence const vers l'élément à insérer
 			 * @return true si l'insertion a eu lieu, false si l'élément était déjà présent
@@ -846,6 +870,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Insert
 			 * @brief Insère un élément en le DÉPLAÇANT dans l'ensemble
 			 * @param value Élément rvalue dont les ressources sont transférées
 			 * @return true si l'élément a été inséré, false s'il était déjà présent
@@ -887,6 +912,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Emplace
 			 * @brief Construit l'élément SUR PLACE dans le nœud, sans copie ni déplacement
 			 * @tparam Args Types déduits des arguments du constructeur de T
 			 * @param args Arguments forwardés au constructeur de T
@@ -938,6 +964,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Contains
 			 * @brief Teste la présence d'un élément dans le Set
 			 * @param value Élément à vérifier
 			 * @return true si l'élément existe, false sinon
@@ -960,6 +987,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Find
 			 * @brief Recherche un élément et retourne un itérateur mutable vers lui
 			 * @param value Élément à localiser dans le Set
 			 * @return Iterator vers l'élément trouvé, ou end() si absent
@@ -986,6 +1014,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Erase
 			 * @brief Supprime un élément par valeur si présent dans le Set
 			 * @param value Élément à supprimer
 			 * @return true si l'élément a été trouvé et supprimé, false si absent

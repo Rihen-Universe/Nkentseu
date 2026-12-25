@@ -36,6 +36,7 @@ namespace nkentseu {
 			// =================================================================
 
 			/**
+			 * @fn NkIsASCII
 			 * @brief Vérifie si un caractère appartient à l'ensemble ASCII (0-127)
 			 *
 			 * @param ch Caractère à tester
@@ -48,6 +49,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkIsValid
 			 * @brief Valide qu'une chaîne entière ne contient que des caractères ASCII
 			 *
 			 * @param str Pointeur vers la chaîne à valider
@@ -57,6 +59,7 @@ namespace nkentseu {
 			NKENTSEU_CONTAINERS_API bool NkIsValid(const char *str, usize length) noexcept;
 
 			/**
+			 * @fn NkIsControl
 			 * @brief Détermine si un caractère est un caractère de contrôle ASCII
 			 *
 			 * @param ch Caractère à tester
@@ -67,6 +70,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkIsPrintable
 			 * @brief Vérifie si un caractère est imprimable en ASCII
 			 *
 			 * @param ch Caractère à tester
@@ -77,6 +81,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkIsWhitespace
 			 * @brief Identifie les caractères d'espacement ASCII
 			 *
 			 * @param ch Caractère à tester
@@ -87,6 +92,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkIsDigit
 			 * @brief Vérifie si un caractère est un chiffre décimal (0-9)
 			 *
 			 * @param ch Caractère à tester
@@ -97,6 +103,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkIsAlpha
 			 * @brief Vérifie si un caractère est une lettre alphabétique (A-Z, a-z)
 			 *
 			 * @param ch Caractère à tester
@@ -107,6 +114,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkIsAlphaNumeric
 			 * @brief Vérifie si un caractère est alphanumérique (lettre ou chiffre)
 			 *
 			 * @param ch Caractère à tester
@@ -117,6 +125,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkIsUpper
 			 * @brief Vérifie si un caractère est une majuscule (A-Z)
 			 *
 			 * @param ch Caractère à tester
@@ -127,6 +136,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkIsLower
 			 * @brief Vérifie si un caractère est une minuscule (a-z)
 			 *
 			 * @param ch Caractère à tester
@@ -137,6 +147,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkIsHexDigit
 			 * @brief Vérifie si un caractère est un chiffre hexadécimal (0-9, A-F, a-f)
 			 *
 			 * @param ch Caractère à tester
@@ -147,6 +158,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkIsPunctuation
 			 * @brief Vérifie si un caractère est un signe de ponctuation ASCII
 			 *
 			 * @param ch Caractère à tester
@@ -164,6 +176,7 @@ namespace nkentseu {
 			// =================================================================
 
 			/**
+			 * @fn NkToUpper
 			 * @brief Convertit un caractère en majuscule si possible
 			 *
 			 * @param ch Caractère à convertir
@@ -176,6 +189,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkToLower
 			 * @brief Convertit un caractère en minuscule si possible
 			 *
 			 * @param ch Caractère à convertir
@@ -190,6 +204,7 @@ namespace nkentseu {
 			// =================================================================
 
 			/**
+			 * @fn NkToDigit
 			 * @brief Convertit un caractère chiffre en sa valeur numérique
 			 *
 			 * @param ch Caractère chiffre ('0'-'9')
@@ -200,6 +215,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkToHexDigit
 			 * @brief Convertit un caractère hexadécimal en sa valeur numérique
 			 *
 			 * @param ch Caractère hex ('0'-'9', 'A'-'F', 'a'-'f')
@@ -219,6 +235,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkFromDigit
 			 * @brief Convertit une valeur numérique en caractère chiffre
 			 *
 			 * @param digit Valeur entière à convertir (0-9)
@@ -229,6 +246,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkFromHexDigit
 			 * @brief Convertit une valeur hexadécimale en caractère correspondant
 			 *
 			 * @param digit Valeur 0-15 à convertir
@@ -250,6 +268,7 @@ namespace nkentseu {
 			// =================================================================
 
 			/**
+			 * @fn NkCompareIgnoreCase
 			 * @brief Compare deux chaînes ASCII sans tenir compte de la casse
 			 *
 			 * @param lhs Première chaîne à comparer
@@ -260,6 +279,7 @@ namespace nkentseu {
 			NKENTSEU_CONTAINERS_API int32 NkCompareIgnoreCase(const char *lhs, const char *rhs, usize length) noexcept;
 
 			/**
+			 * @fn NkEqualsIgnoreCase
 			 * @brief Teste l'égalité de deux chaînes ASCII en ignorant la casse
 			 *
 			 * @param lhs Première chaîne
@@ -270,6 +290,7 @@ namespace nkentseu {
 			NKENTSEU_CONTAINERS_API bool NkEqualsIgnoreCase(const char *lhs, const char *rhs, usize length) noexcept;
 
 			/**
+			 * @fn NkToUpperInPlace
 			 * @brief Convertit une chaîne en majuscules in-place
 			 *
 			 * @param str Chaîne à modifier (doit être mutable)
@@ -280,6 +301,7 @@ namespace nkentseu {
 			NKENTSEU_CONTAINERS_API void NkToUpperInPlace(char *str, usize length) noexcept;
 
 			/**
+			 * @fn NkToLowerInPlace
 			 * @brief Convertit une chaîne en minuscules in-place
 			 *
 			 * @param str Chaîne à modifier (doit être mutable)

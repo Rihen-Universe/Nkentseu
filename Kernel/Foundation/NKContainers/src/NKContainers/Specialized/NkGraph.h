@@ -59,6 +59,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @class NkGraph
 	 * @brief Classe template implémentant un graphe générique avec sommets et arêtes pondérées
 	 *
 	 * Structure de données représentant un graphe mathématique avec support natif pour :
@@ -107,6 +108,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @struct Edge
 			 * @brief Structure représentant une arête pondérée du graphe
 			 *
 			 * Contient les informations essentielles d'une connexion entre deux sommets :
@@ -180,6 +182,7 @@ namespace nkentseu {
 			// ====================================================================
 		public:
 			/**
+			 * @fn AddVertex
 			 * @brief Ajoute un nouveau sommet au graphe s'il n'existe pas déjà
 			 * @param vertex Identifiant du sommet à ajouter (copie par référence const)
 			 * @note Opération idempotente : aucun effet si le sommet existe déjà (Contains check)
@@ -195,6 +198,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn HasVertex
 			 * @brief Vérifie l'existence d'un sommet dans le graphe
 			 * @param vertex Identifiant du sommet à rechercher
 			 * @return true si le sommet existe dans la structure d'adjacence, false sinon
@@ -207,6 +211,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn RemoveVertex
 			 * @brief Supprime un sommet et toutes les arêtes qui lui sont associées
 			 * @param vertex Identifiant du sommet à supprimer du graphe
 			 * @note Étape 1 : Supprime toutes les arêtes entrantes vers ce sommet depuis d'autres sommets
@@ -245,6 +250,7 @@ namespace nkentseu {
 			// ====================================================================
 		public:
 			/**
+			 * @fn AddEdge
 			 * @brief Ajoute une arête pondérée entre deux sommets (création automatique des sommets)
 			 * @param from Sommet source de l'arête
 			 * @param to Sommet destination de l'arête
@@ -274,6 +280,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn HasEdge
 			 * @brief Vérifie l'existence d'une arête entre deux sommets spécifiques
 			 * @param from Sommet source de l'arête recherchée
 			 * @param to Sommet destination de l'arête recherchée
@@ -298,6 +305,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn RemoveEdge
 			 * @brief Supprime une arête spécifique entre deux sommets
 			 * @param from Sommet source de l'arête à supprimer
 			 * @param to Sommet destination de l'arête à supprimer
@@ -339,6 +347,7 @@ namespace nkentseu {
 			// ====================================================================
 		public:
 			/**
+			 * @fn GetNeighbors
 			 * @brief Récupère la liste des voisins directs d'un sommet donné
 			 * @param vertex Sommet cible dont on souhaite obtenir les voisins
 			 * @return Pointeur const vers la VertexList des voisins, ou nullptr si sommet inexistant
@@ -352,6 +361,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetDegree
 			 * @brief Calcule et retourne le degré (nombre de connexions) d'un sommet
 			 * @param vertex Sommet cible dont on souhaite calculer le degré
 			 * @return Nombre d'arêtes incidentes au sommet (taille de sa liste de voisins)
@@ -366,6 +376,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn VertexCount
 			 * @brief Retourne le nombre total de sommets uniques dans le graphe
 			 * @return Valeur de type SizeType représentant mVertexCount
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -377,6 +388,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn EdgeCount
 			 * @brief Retourne le nombre total d'arêtes dans le graphe
 			 * @return Valeur de type SizeType représentant mEdgeCount
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -388,6 +400,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn IsDirected
 			 * @brief Indique si le graphe est orienté (dirigé) ou non
 			 * @return true pour un graphe dirigé, false pour un graphe non-dirigé
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -399,6 +412,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Empty
 			 * @brief Vérifie si le graphe est vide (aucun sommet enregistré)
 			 * @return true si mVertexCount == 0, false sinon
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -410,6 +424,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetAllocator
 			 * @brief Retourne le pointeur vers l'allocateur utilisé par le graphe
 			 * @return Pointeur const vers l'instance Allocator gérant la mémoire du graphe
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -425,6 +440,7 @@ namespace nkentseu {
 			// ====================================================================
 		public:
 			/**
+			 * @fn DFS
 			 * @brief Parcours en profondeur (DFS - Depth First Search) avec foncteur de visite
 			 * @tparam Func Type du foncteur/callable de visite (signature attendue: void(const VertexType&))
 			 * @param start Sommet de départ pour initier le parcours DFS
@@ -441,6 +457,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn BFS
 			 * @brief Parcours en largeur (BFS - Breadth First Search) avec foncteur de visite
 			 * @tparam Func Type du foncteur/callable de visite (signature attendue: void(const VertexType&))
 			 * @param start Sommet de départ pour initier le parcours BFS
@@ -513,6 +530,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @fn NkSwap
 	 * @brief Fonction utilitaire pour échanger deux graphes en temps constant
 	 * @tparam VertexType Type des sommets des graphes à échanger
 	 * @tparam Allocator Type de l'allocateur des graphes à échanger
