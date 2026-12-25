@@ -23,7 +23,8 @@
  * @brief NkLoggerFormatter : met une ligne de journal en forme selon un motif (date, niveau, nom, message...).
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/motifs.cpp
- * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkLoggerFormatter.md
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/formateur.cpp (les fragments de a_compiler/NkLoggerFormatter.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkLoggerFormatter.md (trace des fragments)
  */
 
 #pragma once
