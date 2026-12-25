@@ -101,6 +101,10 @@ namespace nkentseu {
 			d.material.density = massKg / (vol > 1e-6f ? vol : 1e-6f);
 			mMass = massKg;
 			mHalf = half; // l'aire frontale s'en déduit (traînée)
+			// Un second appel REMPLACE la caisse (25/12/2026) : avant, l'ancienne restait dans le monde, sans voiture,
+			// et la nouvelle s'ajoutait à côté.
+			if (mChassis != NK_INVALID_BODY)
+				mWorld.DestroyBody(mChassis);
 			// forme en repère MONDE (contrat CreateBody)
 			mChassis = mWorld.CreateBody(d, collision::NkShape::Box3D(worldPos, half));
 			mTuned = false;

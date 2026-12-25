@@ -218,6 +218,7 @@ int RunCorrectionsTests(int &pass, int &fail) {
 	gPass = &pass;
 	gFail = &fail;
 	JointIdsSurviveDestroy();
+	ChassisReplacedNotDuplicated();
 	return fail;
 }
 
@@ -226,7 +227,6 @@ int RunCorrectionsTests(int &pass, int &fail) {
 int RunPendingCorrectionsTests(int &pass, int &fail) {
 	gPass = &pass;
 	gFail = &fail;
-	ChassisReplacedNotDuplicated();
 	EventsKeptAcrossSubsteps(false);
 	EventsKeptAcrossSubsteps(true);
 	PartContactMostTouched();
