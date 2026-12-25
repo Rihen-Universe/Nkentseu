@@ -42,6 +42,8 @@
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKPlatform/NkCompilerDetect.h"
+// NkConfig.h définit NKENTSEU_DEBUG, que ce fichier teste plus bas : sans lui NKENTSEU_DEBUGBREAK_IF était vide.
+#include "NKCore/NkConfig.h"
 
 // -------------------------------------------------------------------------
 // SECTION 2 : MACRO PRINCIPALE NKENTSEU_DEBUGBREAK

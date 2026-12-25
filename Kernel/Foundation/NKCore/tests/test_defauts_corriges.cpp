@@ -22,3 +22,16 @@ NKENTSEU_DEPRECATED_MESSAGE("essai") inline int AncienneFonctionEssai() {
 TEST_CASE(NKCoreDefauts, MacroDeprecatedMessageDefinie) {
 	ASSERT_TRUE(true); // la preuve est la compilation de ce fichier
 }
+
+// NkDebugBreak.h testait NKENTSEU_DEBUG sans inclure NkConfig.h : NKENTSEU_DEBUGBREAK_IF était vide quand l'en-tête était
+// inclus en premier. On compare le texte de l'expansion, sans jamais déclencher un point d'arrêt.
+#define NK_ESSAI_TEXTE(x) #x
+#define NK_ESSAI_EXPANSION(x) NK_ESSAI_TEXTE(x)
+TEST_CASE(NKCoreDefauts, DebugBreakIfActifEnDebogage) {
+#if defined(NKENTSEU_DEBUG)
+	const char *expansion = NK_ESSAI_EXPANSION(NKENTSEU_DEBUGBREAK_IF(c));
+	ASSERT_TRUE(expansion[0] == 'd' && expansion[1] == 'o'); // « do { ... } while (0) », et non « ((void)0) »
+#else
+	ASSERT_TRUE(true);
+#endif
+}
