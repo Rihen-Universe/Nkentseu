@@ -21,6 +21,7 @@ namespace nkentseu {
 	namespace textures {
 
 		/**
+		 * @fn NkTexDiff
 		 * @brief Les commandes qui menent du graphe de `doc` a `copy`.
 		 * @param doc Le document, dans son etat actuel.
 		 * @param copy La copie du graphe editee par la toile.
@@ -32,6 +33,7 @@ namespace nkentseu {
 		void NkTexDiff(const NkTexDocument &doc, const graph::NkNodeGraph &copy, NkVector<NkString> &commands);
 
 		/**
+		 * @fn NkTexApplyDiff
 		 * @brief Joue en UN lot (un seul cran d'annulation) les commandes qui menent du document a `copy`.
 		 * @param doc Le document a modifier.
 		 * @param copy La copie du graphe editee par la toile.
@@ -42,6 +44,7 @@ namespace nkentseu {
 		bool NkTexApplyDiff(NkTexDocument &doc, const graph::NkNodeGraph &copy, NkString &render);
 
 		/**
+		 * @fn NkTexMutationDiff
 		 * @brief CONTRE-EPREUVE des bancs : les fils coupes ne sont plus ecrits.
 		 * @param active Vrai pour casser volontairement l'ecart, faux pour le comportement normal.
 		 * @ingroup NKTexture

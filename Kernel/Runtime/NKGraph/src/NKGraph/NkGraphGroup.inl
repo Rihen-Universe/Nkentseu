@@ -78,6 +78,7 @@ namespace nkentseu {
 		} // namespace detail
 
 		/**
+		 * @fn NkPlaceInstance
 		 * @brief Pose dans un graphe une instance d'un sous-graphe, en refusant tout de suite la recursion.
 		 * @param doc Le document qui contient les deux graphes.
 		 * @param graphIdx Index du graphe qui recoit l'instance.
@@ -167,6 +168,7 @@ namespace nkentseu {
 		// dependrait de la capacite du vecteur — donc invisible sur les petits
 		// documents, et brutal sur les gros.
 		/**
+		 * @fn NkGroup
 		 * @brief Regroupe une selection de noeuds dans un nouveau sous-graphe, remplace par une instance.
 		 * @param doc Le document ; il recoit le nouveau graphe.
 		 * @param graphIdx Index du graphe ou se trouve la selection.
@@ -465,6 +467,7 @@ namespace nkentseu {
 		// desagrement ; un index qui glisse est un defaut plausible et faux.
 		// La purge des definitions inutilisees est une operation A PART.
 		/**
+		 * @fn NkUngroup
 		 * @brief Degroupe : remplace une instance par une copie des noeuds de son sous-graphe, rebranchee.
 		 * @param doc Le document qui contient le graphe et le sous-graphe.
 		 * @param graphIdx Index du graphe qui contient l'instance.

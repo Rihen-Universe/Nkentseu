@@ -22,6 +22,7 @@ namespace nkentseu {
 	namespace textures {
 
 		/**
+		 * @fn NkTexShapeNodes
 		 * @brief La famille des formes du catalogue (NkTexShapeNodes.cpp). Les familles qui suivent sont dans
 		 * l'ordre du catalogue, chacune dans son fichier.
 		 * @param n Recoit le nombre de types de la famille.
@@ -29,36 +30,42 @@ namespace nkentseu {
 		 */
 		const NkTexKind *NkTexShapeNodes(uint32 &n);
 		/**
+		 * @fn NkTexNoiseNodes
 		 * @brief La famille des bruits du catalogue (NkTexNoiseNodes.cpp).
 		 * @param n Recoit le nombre de types de la famille.
 		 * @return Le tableau des types de la famille.
 		 */
 		const NkTexKind *NkTexNoiseNodes(uint32 &n);
 		/**
+		 * @fn NkTexBaseNodes
 		 * @brief La famille de base du catalogue (NkTexBaseNodes.cpp).
 		 * @param n Recoit le nombre de types de la famille.
 		 * @return Le tableau des types de la famille.
 		 */
 		const NkTexKind *NkTexBaseNodes(uint32 &n);
 		/**
+		 * @fn NkTexDeformNodes
 		 * @brief La famille des deformations du catalogue (NkTexDeformNodes.cpp).
 		 * @param n Recoit le nombre de types de la famille.
 		 * @return Le tableau des types de la famille.
 		 */
 		const NkTexKind *NkTexDeformNodes(uint32 &n);
 		/**
+		 * @fn NkTexReliefNodes
 		 * @brief La famille du relief du catalogue (NkTexReliefNodes.cpp).
 		 * @param n Recoit le nombre de types de la famille.
 		 * @return Le tableau des types de la famille.
 		 */
 		const NkTexKind *NkTexReliefNodes(uint32 &n);
 		/**
+		 * @fn NkTexColorNodes
 		 * @brief La famille de la couleur du catalogue (NkTexColorNodes.cpp).
 		 * @param n Recoit le nombre de types de la famille.
 		 * @return Le tableau des types de la famille.
 		 */
 		const NkTexKind *NkTexColorNodes(uint32 &n);
 		/**
+		 * @fn NkTexBlendNodes
 		 * @brief La famille des melanges du catalogue (NkTexBlendNodes.cpp).
 		 * @param n Recoit le nombre de types de la famille.
 		 * @return Le tableau des types de la famille.
@@ -70,6 +77,7 @@ namespace nkentseu {
 			extern bool gNotPeriodic; ///< la contre-epreuve du raccord
 
 			/**
+			 * @fn Floor
 			 * @brief L'entier inferieur ou egal (vers moins l'infini, meme pour un negatif).
 			 * @param x Le reel.
 			 * @return Le plancher de `x`.
@@ -79,6 +87,7 @@ namespace nkentseu {
 				return (x < (float32)i) ? i - 1 : i;
 			}
 			/**
+			 * @fn Frac
 			 * @brief La partie fractionnaire, toujours dans [0, 1) : replie une coordonnee sur la tuile.
 			 * @param x Le reel.
 			 * @return x - Plancher(x).
@@ -87,6 +96,7 @@ namespace nkentseu {
 				return x - (float32)Floor(x);
 			}
 			/**
+			 * @fn PositiveMod
 			 * @brief Le reste positif de a par p, meme pour un `a` negatif.
 			 * @param a Le dividende.
 			 * @param p Le diviseur, positif.
@@ -97,6 +107,7 @@ namespace nkentseu {
 				return r < 0 ? r + p : r;
 			}
 			/**
+			 * @fn Mod
 			 * @brief Replie une case de grille sur la tuile (PositiveMod) ; sous la contre-epreuve NkTexMutationNonPeriodic, ne replie pas.
 			 * @param a La case.
 			 * @param p Le nombre de cases de la tuile.
@@ -106,6 +117,7 @@ namespace nkentseu {
 				return gNotPeriodic ? a : PositiveMod(a, p);
 			}
 			/**
+			 * @fn Clamp
 			 * @brief Borne une valeur entre deux limites.
 			 * @param x La valeur.
 			 * @param a La limite basse.
@@ -116,6 +128,7 @@ namespace nkentseu {
 				return x < a ? a : (x > b ? b : x);
 			}
 			/**
+			 * @fn Absolute
 			 * @brief La valeur absolue.
 			 * @param x Le reel.
 			 * @return |x|.
@@ -124,6 +137,7 @@ namespace nkentseu {
 				return x < 0.f ? -x : x;
 			}
 			/**
+			 * @fn Smooth
 			 * @brief La courbe de lissage quintique 6t^5 - 15t^4 + 10t^3 (pentes et courbures nulles en 0 et 1).
 			 * @param t La position, de 0 a 1.
 			 * @return La valeur lissee.
@@ -132,6 +146,7 @@ namespace nkentseu {
 				return t * t * t * (t * (t * 6.f - 15.f) + 10.f);
 			}
 			/**
+			 * @fn SmoothStep
 			 * @brief Une marche douce (smoothstep) de 0 en `a` a 1 en `b` ; si a == b, un seuil net.
 			 * @param a Le debut de la marche.
 			 * @param b Sa fin.
@@ -145,6 +160,7 @@ namespace nkentseu {
 				return t * t * (3.f - 2.f * t);
 			}
 			/**
+			 * @fn Blend
 			 * @brief L'interpolation lineaire entre deux valeurs.
 			 * @param a La valeur en t = 0.
 			 * @param b La valeur en t = 1.
@@ -155,6 +171,7 @@ namespace nkentseu {
 				return a + (b - a) * t;
 			}
 			/**
+			 * @fn Hash
 			 * @brief Le hachage entier d'une case de grille : le hasard reproductible des bruits.
 			 * @param x La colonne de la case.
 			 * @param y Sa ligne.
@@ -167,6 +184,7 @@ namespace nkentseu {
 				return h ^ (h >> 16);
 			}
 			/**
+			 * @fn Random
 			 * @brief Un hasard reproductible dans [0, 1) pour une case de grille (24 bits de Hash).
 			 * @param x La colonne de la case.
 			 * @param y Sa ligne.
@@ -177,6 +195,7 @@ namespace nkentseu {
 				return (float32)(Hash(x, y, g) & 0xFFFFFFu) / 16777216.f;
 			}
 			/**
+			 * @fn ValueNoise
 			 * @brief Un bruit de valeurs, de 0 a 1 : un hasard par coin de grille, interpole par Smooth ; replie sur la tuile.
 			 * @param u La position horizontale, en fraction de tuile.
 			 * @param v La position verticale, en fraction de tuile.
@@ -193,6 +212,7 @@ namespace nkentseu {
 				return Blend(Blend(Random(a, c, g), Random(b, c, g), fx), Blend(Random(a, d, g), Random(b, d, g), fx), fy);
 			}
 			/**
+			 * @fn Fbm
 			 * @brief Des octaves de ValueNoise sommees (chacune deux fois plus fine et deux fois plus faible), ramenees a 0..1.
 			 * @param u La position horizontale, en fraction de tuile.
 			 * @param v La position verticale, en fraction de tuile.
@@ -213,6 +233,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GradientNoise
 			 * @brief Un bruit de PENTES, de -1 a 1 : chaque coin de la grille tire une direction, pas une valeur. Ses bosses ne
 			 * s'alignent pas sur la grille (ValueNoise fait des carres des qu'on en suit les cretes).
 			 * @param u La position horizontale, en fraction de tuile.
@@ -235,6 +256,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ParallelRows
 			 * @brief Les lignes d'une image, partagees entre les coeurs. Chaque ligne n'ecrit que
 			 * chez elle : le resultat ne depend pas de l'ordre.
 			 * @param h Le nombre de lignes ; sous 64, ou sans deux coeurs, elles se font sur ce fil.
@@ -253,6 +275,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @struct View
 			 * @brief Ce qu'un noeud voit : ses entrees (ou leur constante) et ses reglages.
 			 * @ingroup NKTexture
 			 */
@@ -270,6 +293,7 @@ namespace nkentseu {
 					float32 pblack[NK_TEX_SETTINGS_MAX] = {}, pwhite[NK_TEX_SETTINGS_MAX] = {};
 
 					/**
+					 * @fn At
 					 * @brief Le reglage `k` a l'endroit (u, v) : son nombre, ou ce que dit l'image branchee dessus.
 					 * @param k Le rang du reglage.
 					 * @param u La position horizontale, en fraction de tuile.
@@ -284,6 +308,7 @@ namespace nkentseu {
 						return Clamp(Blend(pblack[k], pwhite[k], g), nat->settings[k].minimum, nat->settings[k].maximum);
 					}
 					/**
+					 * @fn MaxAt
 					 * @brief Le plus grand que ce reglage peut valoir.
 					 * @param k Le rang du reglage.
 					 * @return Le nombre du reglage, ou la plus grande de ses deux bornes si une image y est branchee.
@@ -293,6 +318,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn Gray
 					 * @brief Le gris de l'entree `k` au pixel (x, y), ou sa constante si rien n'y est branche.
 					 * @param k Le rang de l'entree.
 					 * @param x La colonne.
@@ -303,6 +329,7 @@ namespace nkentseu {
 						return in[k] ? in[k]->Gray(x, y) : def[k][0];
 					}
 					/**
+					 * @fn Channel
 					 * @brief Un canal de l'entree `k` au pixel (x, y), ou celui de sa constante.
 					 * @param k Le rang de l'entree.
 					 * @param x La colonne.
@@ -314,6 +341,7 @@ namespace nkentseu {
 						return in[k] ? in[k]->Channel(x, y, c) : def[k][defColor[k] ? c : 0];
 					}
 					/**
+					 * @fn Channels
 					 * @brief Le nombre de canaux de l'entree `k`.
 					 * @param k Le rang de l'entree.
 					 * @return 1 ou 3 : ceux de l'image branchee, ou ceux de la constante.
@@ -322,6 +350,7 @@ namespace nkentseu {
 						return in[k] ? in[k]->channels : (defColor[k] ? 3 : 1);
 					}
 					/**
+					 * @fn Read
 					 * @brief Bilineaire et replie : (u, v) en fraction de tuile.
 					 * @param k Le rang de l'entree.
 					 * @param u La position horizontale, en fraction de tuile.
@@ -340,6 +369,7 @@ namespace nkentseu {
 						return Blend(Blend(m.Channel(xa, ya, c), m.Channel(xb, ya, c), fx), Blend(m.Channel(xa, yb, c), m.Channel(xb, yb, c), fx), fy);
 					}
 					/**
+					 * @fn ReadGray
 					 * @brief Le gris au meme endroit (la luminance d'une couleur).
 					 * @param k Le rang de l'entree.
 					 * @param u La position horizontale, en fraction de tuile.
@@ -352,6 +382,7 @@ namespace nkentseu {
 						return 0.2126f * Read(k, u, v, 0) + 0.7152f * Read(k, u, v, 1) + 0.0722f * Read(k, u, v, 2);
 					}
 					/**
+					 * @fn Seed
 					 * @brief Le reglage `k` lu comme une graine.
 					 * @param k Le rang du reglage.
 					 * @return Son nombre en entier ; 0 s'il est negatif.
@@ -360,6 +391,7 @@ namespace nkentseu {
 						return (uint32)(r[k] < 0.f ? 0.f : r[k]);
 					}
 					/**
+					 * @fn Integer
 					 * @brief Le reglage `k` lu comme un entier (ou le rang d'un choix).
 					 * @param k Le rang du reglage.
 					 * @return Son nombre, tronque.
@@ -370,17 +402,20 @@ namespace nkentseu {
 			};
 
 			/**
+			 * @fn CurrentWeights
 			 * @brief UNE PARTIE DES PIXELS (16/12/2026) : quand une image pilote un reglage, le noeud se calcule une fois par
 			 * niveau, et seulement la ou ce niveau sert (poids non nul). Nul le reste du temps : rien ne change.
 			 * @return Les poids poses sur ce fil (un par pixel), ou nullptr.
 			 */
 			const float32 *CurrentWeights();
 			/**
+			 * @fn SetWeights
 			 * @brief Pose les poids de ce fil (voir CurrentWeights).
 			 * @param p Un poids par pixel, ou nullptr pour tout calculer.
 			 */
 			void SetWeights(const float32 *p);
 			/**
+			 * @struct WithoutMask
 			 * @brief Une passe interieure (un flou en deux temps) a besoin de TOUS ses pixels.
 			 * @ingroup NKTexture
 			 */
@@ -402,6 +437,7 @@ namespace nkentseu {
 			};
 
 			/**
+			 * @fn ForEachPixel
 			 * @brief Remplit une image `size` x `size` : `f(x, y, u, v, p)` est appele au centre de chaque pixel
 			 * ((u, v) en fraction de tuile) et ecrit ses canaux dans `p`. Avec des poids poses, seuls les pixels de poids non nul
 			 * sont calcules. Les lignes se partagent entre les coeurs (ParallelRows).
@@ -429,6 +465,7 @@ namespace nkentseu {
 				});
 			}
 			/**
+			 * @fn ForEachPixelGray
 			 * @brief Deux ou trois gris d'un coup : `f(u, v, s)` remplit s[0], s[1], s[2], un par sortie du noeud.
 			 * @param e Ce que voit le noeud ; sa taille et son nombre de sorties.
 			 * @param o Les images de sortie, une par sortie du noeud, toutes grises.
@@ -449,6 +486,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Equals
 			 * @brief Deux textes sont-ils egaux, caractere pour caractere ?
 			 * @param a Le premier texte.
 			 * @param b Le second.
@@ -457,6 +495,7 @@ namespace nkentseu {
 			bool Equals(const char *a, const char *b);
 
 			/**
+			 * @fn ForEachPixelLike
 			 * @brief Autant de canaux que l'entree 0 : une image deplacee reste en gris, ou en couleur. `f(x, y, u, v, p, n)`.
 			 * @param e Ce que voit le noeud.
 			 * @param o L'image a remplir.
@@ -467,6 +506,7 @@ namespace nkentseu {
 				ForEachPixel(o, e.size, n, [&](int32 x, int32 y, float32 u, float32 v, float32 *p) { f(x, y, u, v, p, n); });
 			}
 			/**
+			 * @fn Distances
 			 * @brief La distance (en fraction de tuile, `scope` au plus) au plus proche point blanc de l'entree `k`
 			 * (au-dessus de `threshold`), ou au plus proche point noir si `inside`. Repliee : la tuile suivante compte.
 			 * @param e Ce que voit le noeud.
@@ -478,6 +518,7 @@ namespace nkentseu {
 			 */
 			void Distances(const View &e, uint32 k, float32 threshold, bool inside, float32 scope, NkTexImage &o);
 			/**
+			 * @fn BlurGray
 			 * @brief Le gris de l'entree `k`, adouci (gaussien, `sigma` en fraction de tuile), tous ses pixels.
 			 * @param e Ce que voit le noeud.
 			 * @param k Le rang de l'entree.

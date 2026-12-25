@@ -66,12 +66,14 @@ namespace nkentseu {
 		static constexpr uint32 NK_TEX_SETTINGS_MAX = 24;
 
 		/**
+		 * @enum NkTexCategory
 		 * @brief Le genre d'un reglage : un reel borne, un entier, un choix parmi des mots, une couleur, une rampe, un texte.
 		 * @ingroup NKTexture
 		 */
 		enum class NkTexCategory : uint8 { NK_TexCategory_Real = 0, NK_TexCategory_Integer, NK_TexCategory_Choice, NK_TexCategory_Color, NK_TexCategory_Ramp, NK_TexCategory_Text };
 
 		/**
+		 * @struct NkTexSocket
 		 * @brief Une prise d'un type de noeud (entree ou sortie) : son nom, gris ou couleur, et sa constante quand rien n'y est branche.
 		 * @ingroup NKTexture
 		 */
@@ -83,6 +85,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkTexSetting
 		 * @brief Un reglage d'un type de noeud : son nom, son genre, ses bornes, son defaut et son aide.
 		 * @ingroup NKTexture
 		 */
@@ -108,12 +111,14 @@ namespace nkentseu {
 			struct View;
 		}
 		/**
+		 * @typedef NkTexNodeComputeFn
 		 * @brief Le calcul d'un noeud : une image par sortie. false : `err` dit pourquoi.
 		 * @ingroup NKTexture
 		 */
 		using NkTexNodeComputeFn = bool (*)(const texcalcul::View &e, float32 tileM, NkTexImage *o, NkString &err);
 
 		/**
+		 * @struct NkTexKind
 		 * @brief Un TYPE de noeud du catalogue des textures : sa cle, ses prises, ses reglages et son calcul.
 		 * @ingroup NKTexture
 		 */
@@ -145,18 +150,21 @@ namespace nkentseu {
 				bool byElement = false;
 
 				/**
+				 * @fn FindInput
 				 * @brief Le rang d'une entree, par son nom.
 				 * @param name Le nom de l'entree.
 				 * @return Son rang dans `inputs`, ou -1 si le type n'a pas cette entree.
 				 */
 				int32 FindInput(const char *name) const;
 				/**
+				 * @fn FindOutput
 				 * @brief Le rang d'une sortie, par son nom.
 				 * @param name Le nom de la sortie.
 				 * @return Son rang dans `outputs`, ou -1 si le type n'a pas cette sortie.
 				 */
 				int32 FindOutput(const char *name) const;
 				/**
+				 * @fn FindSetting
 				 * @brief Le rang d'un reglage, par son nom.
 				 * @param name Le nom du reglage.
 				 * @return Son rang dans `settings`, ou -1 si le type n'a pas ce reglage.
@@ -165,17 +173,20 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkTexKindCount
 		 * @brief Le nombre de types de noeud du catalogue.
 		 * @return Ce nombre.
 		 */
 		uint32 NkTexKindCount();
 		/**
+		 * @fn NkTexKindAt
 		 * @brief Un type de noeud du catalogue, par son rang.
 		 * @param i Son rang, de 0 a NkTexKindCount() - 1 ; hors bornes, le premier type est rendu.
 		 * @return Le type de noeud.
 		 */
 		const NkTexKind &NkTexKindAt(uint32 i);
 		/**
+		 * @fn NkTexFindKind
 		 * @brief Par cle exacte, puis par synonyme ; accents et majuscules ignores. nullptr sinon.
 		 * @param key La cle ou un synonyme du type (« bruit », « noise »).
 		 * @return Le type trouve, ou nullptr.
@@ -183,6 +194,7 @@ namespace nkentseu {
 		const NkTexKind *NkTexFindKind(const char *key);
 
 		/**
+		 * @fn NkTexNormalize
 		 * @brief Minuscules sans accents (UTF-8 latin) : « Échelle_X » -> « echelle_x ».
 		 * @param s Le texte, en UTF-8.
 		 * @return Le texte en minuscules, sans accents.
@@ -190,6 +202,7 @@ namespace nkentseu {
 		NkString NkTexNormalize(const char *s);
 
 		/**
+		 * @struct NkTexImage
 		 * @brief Une image du graphe : 1 canal (gris) ou 3 (couleur lineaire), lignes du haut
 		 * vers le bas, v croissant vers le bas comme les cartes existantes.
 		 * @ingroup NKTexture
@@ -199,6 +212,7 @@ namespace nkentseu {
 				NkVector<float32> px;
 
 				/**
+				 * @fn Valid
 				 * @brief L'image a-t-elle une taille et des canaux ?
 				 * @return true si w, h et canaux sont tous positifs.
 				 */
@@ -206,6 +220,7 @@ namespace nkentseu {
 					return w > 0 && h > 0 && channels > 0;
 				}
 				/**
+				 * @fn Create
 				 * @brief Donne a l'image sa taille et son nombre de canaux, et dimensionne ses pixels.
 				 * @param l La largeur, en pixels.
 				 * @param ht La hauteur, en pixels.
@@ -213,6 +228,7 @@ namespace nkentseu {
 				 */
 				void Create(int32 l, int32 ht, int32 c);
 				/**
+				 * @fn Gray
 				 * @brief La valeur grise d'un pixel : la luminance si l'image est en couleur.
 				 * @param x La colonne, de 0 a w - 1 (non verifiee).
 				 * @param y La ligne, de 0 a h - 1 (non verifiee).
@@ -220,6 +236,7 @@ namespace nkentseu {
 				 */
 				float32 Gray(int32 x, int32 y) const;
 				/**
+				 * @fn Channel
 				 * @brief Un canal d'un pixel ; une image grise rend son gris pour chaque canal.
 				 * @param x La colonne, de 0 a w - 1 (non verifiee).
 				 * @param y La ligne, de 0 a h - 1 (non verifiee).
@@ -230,6 +247,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkTexMaps
 		 * @brief Les quatre cartes d'une matiere, au standard glTF : couleur lineaire,
 		 * normale dans 0..1 (convention OpenGL de NkMatieresProcedurales), ORM
 		 * (r occlusion, g rugosite, b metal), hauteur 0..1.
@@ -244,6 +262,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkTexReadColor
 		 * @brief Une couleur « #rrggbb » (ou « r g b » de 0 a 1, lineaire) vers le lineaire.
 		 * @param s Le texte : « #rrggbb », trois nombres, ou un nom (« brun », « bleu_nuit »).
 		 * @param out Recoit la couleur lineaire.
@@ -251,18 +270,21 @@ namespace nkentseu {
 		 */
 		bool NkTexReadColor(const char *s, float32 out[3]);
 		/**
+		 * @fn NkTexWriteColor
 		 * @brief Une couleur lineaire vers « #rrggbb » (sRGB), chaque canal borne a 0..1.
 		 * @param lin La couleur lineaire.
 		 * @return Le texte « #rrggbb ».
 		 */
 		NkString NkTexWriteColor(const float32 lin[3]);
 		/**
+		 * @fn NkTexToSRGB
 		 * @brief Un canal lineaire vers sRGB.
 		 * @param c La valeur lineaire.
 		 * @return La valeur sRGB.
 		 */
 		float32 NkTexToSRGB(float32 c);
 		/**
+		 * @fn NkTexTint
 		 * @brief Tourne la teinte (degres), multiplie saturation et lumiere d'une couleur lineaire.
 		 * @param in La couleur lineaire de depart.
 		 * @param rotation La rotation de teinte, en degres.
@@ -272,6 +294,7 @@ namespace nkentseu {
 		 */
 		void NkTexTint(const float32 in[3], float32 rotation, float32 saturation, float32 light, float32 *out);
 		/**
+		 * @fn NkTexFromSRGB
 		 * @brief Un canal sRGB vers le lineaire.
 		 * @param c La valeur sRGB.
 		 * @return La valeur lineaire.
@@ -279,6 +302,7 @@ namespace nkentseu {
 		float32 NkTexFromSRGB(float32 c);
 
 		/**
+		 * @struct NkTexRampStop
 		 * @brief Une rampe « 0 #101010 ; 0.5 #804020 ; 1 #ffffff » : positions croissantes.
 		 * @ingroup NKTexture
 		 */
@@ -287,6 +311,7 @@ namespace nkentseu {
 				float32 c[3] = {0.f, 0.f, 0.f};
 		};
 		/**
+		 * @fn NkTexReadRamp
 		 * @brief Lit une rampe « 0 #101010 ; 0.5 #804020 ; 1 #ffffff » : des positions de 0 a 1, croissantes, et leurs couleurs.
 		 * @param s Le texte de la rampe.
 		 * @param out Recoit les arrets ; videe avant d'etre remplie.
@@ -296,6 +321,7 @@ namespace nkentseu {
 		bool NkTexReadRamp(const char *s, NkVector<NkTexRampStop> &out, NkString *error = nullptr);
 
 		/**
+		 * @class NkTexEvaluator
 		 * @brief Le calcul, avec une MEMOIRE PAR NOEUD : un noeud dont ni les reglages ni les
 		 * entrees n'ont change garde son image (c'est ce qui rend l'apercu direct).
 		 * @ingroup NKTexture
@@ -313,6 +339,7 @@ namespace nkentseu {
 				float32 instant = 0.f;
 
 				/**
+				 * @fn Compute
 				 * @brief Calcule tout le graphe en `size` x `size` (16 a 4096). `all` : aussi les
 				 * noeuds que la sortie ne lit pas (les vignettes du canevas).
 				 * @param g Le graphe de la matiere.
@@ -326,6 +353,7 @@ namespace nkentseu {
 				bool Compute(const graph::NkNodeGraph &g, int32 size, NkTexMaps &out, NkString *error = nullptr,
 							  bool all = false);
 				/**
+				 * @fn ImageOf
 				 * @brief L'image d'un noeud a la derniere evaluation (nullptr : pas calculee).
 				 * @param n Le noeud.
 				 * @param output Le rang de sa sortie.
@@ -333,6 +361,7 @@ namespace nkentseu {
 				 */
 				const NkTexImage *ImageOf(graph::NkNodeId n, uint32 output = 0) const;
 				/**
+				 * @fn LastComputed
 				 * @brief Le nombre de noeuds recalcules par le dernier Compute.
 				 * @return Ce nombre.
 				 */
@@ -340,6 +369,7 @@ namespace nkentseu {
 					return mComputed;
 				}
 				/**
+				 * @fn LastReused
 				 * @brief Le nombre de noeuds repris de la memoire (inchanges) par le dernier Compute.
 				 * @return Ce nombre.
 				 */
@@ -347,6 +377,7 @@ namespace nkentseu {
 					return mReused;
 				}
 				/**
+				 * @fn Forget
 				 * @brief Vide la memoire par noeud : le prochain Compute refait tout.
 				 */
 				void Forget() {
@@ -365,6 +396,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkTexSeam
 		 * @brief L'ecart de RACCORD d'une image : le saut moyen entre le bord droit et le bord
 		 * gauche (et haut / bas), divise par le saut moyen entre voisins interieurs.
 		 * Environ 1 : sans couture ; au-dela de 2 : une couture se voit.
@@ -375,6 +407,7 @@ namespace nkentseu {
 
 		// ── VOIR SANS CARTE GRAPHIQUE (NkTexPreview.cpp) ──────────────────────────
 		/**
+		 * @fn NkTexSphere
 		 * @brief La matiere sur une boule eclairee, `repeat` tuiles sur un demi-tour : le brillant et le
 		 * relief ne se lisent pas sur une carte a plat. Couleur lineaire.
 		 * @param c Les cartes de la matiere ; couleur, normale et orm doivent etre valides.
@@ -385,6 +418,7 @@ namespace nkentseu {
 		 */
 		bool NkTexSphere(const NkTexMaps &c, int32 size, float32 repeat, NkTexImage &out);
 		/**
+		 * @fn NkTexFlat
 		 * @brief La matiere posee a plat, `times` x `times` tuiles, sous la meme lumiere que la boule ; trouee, elle laisse voir un fond clair.
 		 * @param c Les cartes de la matiere ; couleur, normale et orm doivent etre valides.
 		 * @param size Le cote de l'image, en pixels (16 a 4096).
@@ -394,6 +428,7 @@ namespace nkentseu {
 		 */
 		bool NkTexFlat(const NkTexMaps &c, int32 size, float32 times, NkTexImage &out);
 		/**
+		 * @fn NkTexRepeat
 		 * @brief La tuile repetee `times` x `times` : une couture ou une tache qui revient s'y voit.
 		 * @param im La tuile.
 		 * @param size Le cote de l'image, en pixels (16 au moins).
@@ -404,6 +439,7 @@ namespace nkentseu {
 		bool NkTexRepeat(const NkTexImage &im, int32 size, int32 times, NkTexImage &out);
 
 		/**
+		 * @fn NkTexMutationNonPeriodic
 		 * @brief CONTRE-EPREUVE des bancs : vrai, les bruits ne se replient plus au bord.
 		 * @param active true pour casser le repli, false pour revenir au fonctionnement normal.
 		 */

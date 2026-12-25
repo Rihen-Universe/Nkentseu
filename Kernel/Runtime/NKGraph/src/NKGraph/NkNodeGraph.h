@@ -20,6 +20,7 @@ namespace nkentseu {
 	namespace graph {
 
 		/**
+		 * @enum NkTypeKind
 		 * @brief Le genre d'un type : une feuille, ou un composite qui porte une structure.
 		 * @note L'identite d'un type = son nom qualifie ET, pour un composite, son empreinte de structure
 		 *       (decision de Rodolf du 2026-08-23) : Docs/reference/fr/NKGraph/NkNodeGraph.md.
@@ -33,6 +34,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkTypeKindName
 		 * @brief Le nom court d'un genre de type, pour les messages et le fichier.
 		 * @param k Le genre a nommer.
 		 * @return Une chaine constante.
@@ -41,6 +43,7 @@ namespace nkentseu {
 		const char *NkTypeKindName(NkTypeKind k);
 
 		/**
+		 * @struct NkTypeMember
 		 * @brief Un membre d'un type composite : un champ, ou un enumerateur.
 		 * @ingroup NKGraph
 		 */
@@ -51,6 +54,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @typedef NkTypeId
 		 * @brief Identifiant d'un type de socket dans le registre d'un graphe.
 		 * @note Le coeur ne sait pas ce qu'il designe : seulement que deux identifiants egaux sont compatibles.
 		 * @ingroup NKGraph
@@ -60,11 +64,13 @@ namespace nkentseu {
 		static const NkTypeId NK_TYPE_INVALID = 0;
 
 		/**
+		 * @typedef NkNodeId
 		 * @brief Identifiant STABLE d'un noeud : il survit aux suppressions et aux reordonnancements.
 		 * @ingroup NKGraph
 		 */
 		using NkNodeId = uint32;
 		/**
+		 * @typedef NkLinkId
 		 * @brief Identifiant STABLE d'un lien (0 = aucun lien).
 		 * @ingroup NKGraph
 		 */
@@ -73,12 +79,14 @@ namespace nkentseu {
 		static const NkNodeId NK_NODE_INVALID = 0;
 
 		/**
+		 * @enum NkSocketDir
 		 * @brief Le sens d'une socket : entree ou sortie.
 		 * @ingroup NKGraph
 		 */
 		enum class NkSocketDir : uint8 { NK_SocketDir_Input = 0, NK_SocketDir_Output = 1 };
 
 		/**
+		 * @struct NkGraphValue
 		 * @brief Une valeur portee par le graphe : un type du registre, N reels et un texte.
 		 * @note « Jamais renseignee » (type == NK_TYPE_INVALID) et « renseignee a vide » sont deux etats
 		 *       differents ; le premier ne s'ecrit pas dans le fichier. Detail : Docs/reference/fr/NKGraph/NkNodeGraph.md.
@@ -90,6 +98,7 @@ namespace nkentseu {
 				NkString text; ///< le texte : chemin de fichier, cle d'enumeration...
 
 				/**
+				 * @fn IsSet
 				 * @brief Dit si la valeur a ete renseignee.
 				 * @return Vrai si `type` n'est pas NK_TYPE_INVALID.
 				 */
@@ -97,6 +106,7 @@ namespace nkentseu {
 					return type != NK_TYPE_INVALID;
 				}
 				/**
+				 * @fn Clear
 				 * @brief Remet la valeur a l'etat « jamais renseignee ».
 				 */
 				void Clear() {
@@ -105,6 +115,7 @@ namespace nkentseu {
 					text = NkString("");
 				}
 				/**
+				 * @fn Equals
 				 * @brief Compare deux valeurs EXACTEMENT : meme type, memes reels bit a bit, meme texte.
 				 * @param o La valeur a comparer.
 				 * @return Vrai si les deux valeurs sont identiques.
@@ -114,6 +125,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkValueReal
 		 * @brief Fabrique une valeur d'un seul reel.
 		 * @param t Le type de la valeur.
 		 * @param v Le reel.
@@ -122,6 +134,7 @@ namespace nkentseu {
 		 */
 		inline NkGraphValue NkValueReal(NkTypeId t, float32 v);
 		/**
+		 * @fn NkValueVec
 		 * @brief Fabrique une valeur de plusieurs reels (vecteur, couleur, matrice).
 		 * @param t Le type de la valeur.
 		 * @param v Les reels ; nul donne une valeur sans reel.
@@ -131,6 +144,7 @@ namespace nkentseu {
 		 */
 		inline NkGraphValue NkValueVec(NkTypeId t, const float32 *v, uint32 n);
 		/**
+		 * @fn NkValueText
 		 * @brief Fabrique une valeur texte.
 		 * @param t Le type de la valeur.
 		 * @param s Le texte ; nul est lu comme vide.
@@ -140,6 +154,7 @@ namespace nkentseu {
 		inline NkGraphValue NkValueText(NkTypeId t, const char *s);
 
 		/**
+		 * @struct NkGraphProp
 		 * @brief Une propriete de noeud ou de lien : ce qui n'est pas une entree (operation, chemin d'image...).
 		 * @ingroup NKGraph
 		 */
@@ -149,6 +164,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @enum NkSocketFamily
 		 * @brief La famille d'une socket : COMMENT elle se branche (le type dit CE QUI passe).
 		 * @note Un axe separe du type (§ 20.2 de la specification design) : un type « exec » dans le registre
 		 *       garderait les arites des donnees sans que rien le signale. Detail : Docs/reference/fr/NKGraph/NkNodeGraph.md.
@@ -163,6 +179,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkSocketFamilyName
 		 * @brief Le nom court d'une famille de socket.
 		 * @param f La famille a nommer.
 		 * @return Une chaine constante.
@@ -171,6 +188,7 @@ namespace nkentseu {
 		const char *NkSocketFamilyName(NkSocketFamily f);
 
 		/**
+		 * @struct NkSocket
 		 * @brief Une socket d'un noeud : un nom, un type, un sens, une famille, et la valeur d'une entree libre.
 		 * @ingroup NKGraph
 		 */
@@ -192,6 +210,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkNode
 		 * @brief Un noeud du graphe : son type, son libelle, sa position, ses sockets et ses proprietes.
 		 * @ingroup NKGraph
 		 */
@@ -208,6 +227,7 @@ namespace nkentseu {
 				bool alive = true; ///< faux une fois supprime (le noeud reste dans la table)
 
 				/**
+				 * @fn FindSocket
 				 * @brief Cherche une socket par son nom et son sens.
 				 * @param name Le nom de la socket.
 				 * @param dir Son sens.
@@ -226,6 +246,7 @@ namespace nkentseu {
 		static const uint32 NK_NKGRAPH_VERSION = 5;
 
 		/**
+		 * @struct NkLink
 		 * @brief Un lien : une sortie d'un noeud branchee sur une entree d'un autre, et ses qualifications.
 		 * @note En memoire, un lien designe ses sockets par leur INDEX, qui ne bouge jamais (aucune operation ne
 		 *       retire ni n'insere une socket) ; le fichier, lui, les designe par leur NOM depuis la version 2.
@@ -254,6 +275,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @enum NkLinkError
 		 * @brief La raison d'un refus de NkNodeGraph::Connect.
 		 * @note Une raison plutot qu'un booleen : l'interface doit pouvoir DIRE pourquoi elle refuse.
 		 * @ingroup NKGraph
@@ -273,6 +295,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkLinkErrorName
 		 * @brief Le nom court d'une raison de refus de connexion.
 		 * @param e La raison a nommer.
 		 * @return Une chaine constante.
@@ -281,6 +304,7 @@ namespace nkentseu {
 		const char *NkLinkErrorName(NkLinkError e);
 
 		/**
+		 * @enum NkGraphIssue
 		 * @brief Ce qu'une passe de validation (NkNodeGraph::Validate) peut trouver.
 		 * @note L'invalide est REPRESENTABLE et DETECTE : la validation rend un diagnostic, jamais un refus de
 		 *       structure. Le pourquoi : Docs/reference/fr/NKGraph/NkNodeGraph.md.
@@ -303,6 +327,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkGraphIssueName
 		 * @brief Le nom court d'un probleme de validation.
 		 * @param i Le probleme a nommer.
 		 * @return Une chaine constante.
@@ -311,6 +336,7 @@ namespace nkentseu {
 		const char *NkGraphIssueName(NkGraphIssue i);
 
 		/**
+		 * @struct NkGraphDiag
 		 * @brief Un diagnostic de validation, qui DESIGNE son noeud ou son lien.
 		 * @ingroup NKGraph
 		 */
@@ -322,6 +348,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @class NkNodeGraph
 		 * @brief Un graphe de noeuds a sockets typees : le modele pur, sans aucun type metier.
 		 * @note Le pourquoi (trois couches, garde-fou n°1, familles, versions du format) :
 		 *       Docs/reference/fr/NKGraph/NkNodeGraph.md.
@@ -332,18 +359,21 @@ namespace nkentseu {
 			public:
 				// ── TYPES ────────────────────────────────────────────────────────
 				/**
+				 * @fn RegisterType
 				 * @brief Enregistre un type feuille par son nom, ou rend celui qui le porte deja.
 				 * @param name Le nom du type (de preference qualifie : `espace::nom`).
 				 * @return Son identifiant (idempotent : deux consommateurs recoivent le meme).
 				 */
 				NkTypeId RegisterType(const char *name);
 				/**
+				 * @fn FindType
 				 * @brief Cherche un type par son nom.
 				 * @param name Le nom cherche.
 				 * @return Son identifiant, ou NK_TYPE_INVALID.
 				 */
 				NkTypeId FindType(const char *name) const;
 				/**
+				 * @fn TypeName
 				 * @brief Le nom d'un type.
 				 * @param t L'identifiant du type.
 				 * @return Son nom, ou nullptr si l'identifiant n'existe pas.
@@ -351,6 +381,7 @@ namespace nkentseu {
 				const NkString *TypeName(NkTypeId t) const;
 
 				/**
+				 * @fn RegisterCompositeType
 				 * @brief Enregistre un type COMPOSITE, dont la structure fait partie de l'identite.
 				 * @param name Le nom du type, non vide.
 				 * @param kind Son genre : NK_TypeKind_Enum, NK_TypeKind_Struct ou NK_TypeKind_Union (NK_TypeKind_Leaf est refuse).
@@ -363,12 +394,14 @@ namespace nkentseu {
 											   uint32 count, NkString *outError = nullptr);
 
 				/**
+				 * @fn TypeKind
 				 * @brief Le genre d'un type.
 				 * @param t L'identifiant du type.
 				 * @return Son genre ; Leaf pour un identifiant inconnu.
 				 */
 				NkTypeKind TypeKind(NkTypeId t) const;
 				/**
+				 * @fn TypeFingerprint
 				 * @brief L'empreinte de structure d'un type composite.
 				 * @param t L'identifiant du type.
 				 * @param out Recoit l'empreinte ; peut etre nul.
@@ -376,12 +409,14 @@ namespace nkentseu {
 				 */
 				bool TypeFingerprint(NkTypeId t, uint64 *out) const;
 				/**
+				 * @fn TypeMemberCount
 				 * @brief Le nombre de membres d'un type composite.
 				 * @param t L'identifiant du type.
 				 * @return Le nombre de membres ; 0 pour une feuille ou un identifiant inconnu.
 				 */
 				uint32 TypeMemberCount(NkTypeId t) const;
 				/**
+				 * @fn TypeMemberAt
 				 * @brief Un membre d'un type composite.
 				 * @param t L'identifiant du type.
 				 * @param i L'index du membre.
@@ -390,12 +425,14 @@ namespace nkentseu {
 				const NkTypeMember *TypeMemberAt(NkTypeId t, uint32 i) const;
 
 				/**
+				 * @fn IsValidQualifiedName
 				 * @brief Verifie la FORME d'un nom qualifie `espace::sous_espace::nom`, sans rien resoudre.
 				 * @param n Le nom a verifier.
 				 * @return Vrai si chaque partie commence par une lettre ou `_`, suivie de lettres, chiffres ou `_`.
 				 */
 				static bool IsValidQualifiedName(const char *n);
 				/**
+				 * @fn SplitQualifiedName
 				 * @brief Separe un nom qualifie en sa partie « espace » et sa partie simple (pour l'affichage).
 				 * @param n Le nom.
 				 * @param outSpace Recoit l'espace, vide si le nom n'est pas qualifie ; peut etre nul.
@@ -405,6 +442,7 @@ namespace nkentseu {
 				static void SplitQualifiedName(const char *n, NkString *outSpace, NkString *outSimple);
 
 				/**
+				 * @fn AllowConversion
 				 * @brief Autorise une conversion IMPLICITE dirigee : `from` peut alimenter `to`.
 				 * @param from Le type de la valeur.
 				 * @param to Le type de la socket qui l'accepte.
@@ -412,6 +450,7 @@ namespace nkentseu {
 				 */
 				void AllowConversion(NkTypeId from, NkTypeId to);
 				/**
+				 * @fn Accepts
 				 * @brief Dit si une socket d'un type accepte une valeur d'un autre.
 				 * @param socketType Le type de la socket.
 				 * @param valueType Le type de la valeur.
@@ -420,6 +459,7 @@ namespace nkentseu {
 				bool Accepts(NkTypeId socketType, NkTypeId valueType) const;
 
 				/**
+				 * @fn ConversionCount
 				 * @brief Le nombre de conversions autorisees.
 				 * @return Le nombre de conversions.
 				 */
@@ -427,6 +467,7 @@ namespace nkentseu {
 					return (uint32)mConversions.Size();
 				}
 				/**
+				 * @fn ConversionAt
 				 * @brief Lit une conversion autorisee (pour recopier le registre d'un parent dans un groupe).
 				 * @param i L'index de la conversion.
 				 * @param outFrom Recoit le type source ; peut etre nul.
@@ -445,6 +486,7 @@ namespace nkentseu {
 
 				// ── NOEUDS ───────────────────────────────────────────────────────
 				/**
+				 * @fn AddNode
 				 * @brief Ajoute un noeud sans socket.
 				 * @param type La CLE du type de noeud (ex. « mesh.extrude ») ; nul est lu comme vide.
 				 * @param label Le libelle affiche ; nul reprend `type`.
@@ -452,6 +494,7 @@ namespace nkentseu {
 				 */
 				NkNodeId AddNode(const char *type, const char *label = nullptr);
 				/**
+				 * @fn AddSocket
 				 * @brief Ajoute une socket a la fin des sockets d'un noeud.
 				 * @param n Le noeud.
 				 * @param name Le nom de la socket, unique dans son sens.
@@ -463,6 +506,7 @@ namespace nkentseu {
 				bool AddSocket(NkNodeId n, const char *name, NkTypeId type, NkSocketDir dir,
 							   NkSocketFamily family = NkSocketFamily::NK_SocketFamily_Data);
 				/**
+				 * @fn RemoveNode
 				 * @brief Supprime un noeud ET toutes ses connexions.
 				 * @param n Le noeud.
 				 * @return Faux si le noeud n'existe pas.
@@ -470,6 +514,7 @@ namespace nkentseu {
 				 */
 				bool RemoveNode(NkNodeId n);
 				/**
+				 * @fn Find
 				 * @brief Cherche un noeud vivant, pour le modifier.
 				 * @param n L'identifiant.
 				 * @return Le noeud, ou nullptr s'il n'existe pas ou a ete supprime.
@@ -477,12 +522,14 @@ namespace nkentseu {
 				 */
 				NkNode *Find(NkNodeId n);
 				/**
+				 * @fn Find
 				 * @brief Cherche un noeud vivant, en lecture.
 				 * @param n L'identifiant.
 				 * @return Le noeud, ou nullptr s'il n'existe pas ou a ete supprime.
 				 */
 				const NkNode *Find(NkNodeId n) const;
 				/**
+				 * @fn NodeCount
 				 * @brief Le nombre de noeuds VIVANTS.
 				 * @return Le nombre de noeuds non supprimes.
 				 */
@@ -490,6 +537,7 @@ namespace nkentseu {
 
 				// ── VALEURS : DEFAUT DE SOCKET ───────────────────────────────
 				/**
+				 * @fn SetSocketDefault
 				 * @brief Pose la valeur d'une entree non connectee.
 				 * @param n Le noeud.
 				 * @param socket Le NOM de la socket (jamais son index).
@@ -500,6 +548,7 @@ namespace nkentseu {
 				 */
 				bool SetSocketDefault(NkNodeId n, const char *socket, NkSocketDir dir, const NkGraphValue &v);
 				/**
+				 * @fn SocketDefault
 				 * @brief La valeur d'une entree non connectee.
 				 * @param n Le noeud.
 				 * @param socket Le nom de la socket.
@@ -510,6 +559,7 @@ namespace nkentseu {
 
 				// ── VALEURS : PROPRIETE DE NOEUD ─────────────────────────────
 				/**
+				 * @fn SetProp
 				 * @brief Pose une propriete d'un noeud ; la meme cle posee deux fois REMPLACE.
 				 * @param n Le noeud.
 				 * @param name La cle, non vide.
@@ -518,6 +568,7 @@ namespace nkentseu {
 				 */
 				bool SetProp(NkNodeId n, const char *name, const NkGraphValue &v);
 				/**
+				 * @fn FindProp
 				 * @brief Lit une propriete d'un noeud.
 				 * @param n Le noeud.
 				 * @param name La cle.
@@ -525,6 +576,7 @@ namespace nkentseu {
 				 */
 				const NkGraphValue *FindProp(NkNodeId n, const char *name) const;
 				/**
+				 * @fn RemoveProp
 				 * @brief Retire une propriete d'un noeud.
 				 * @param n Le noeud.
 				 * @param name La cle.
@@ -532,6 +584,7 @@ namespace nkentseu {
 				 */
 				bool RemoveProp(NkNodeId n, const char *name);
 				/**
+				 * @fn PropCount
 				 * @brief Le nombre de proprietes d'un noeud.
 				 * @param n Le noeud.
 				 * @return Le nombre de proprietes ; 0 si le noeud n'existe pas.
@@ -539,6 +592,7 @@ namespace nkentseu {
 				uint32 PropCount(NkNodeId n) const;
 
 				/**
+				 * @fn RawNodeCount
 				 * @brief La taille BRUTE de la table des noeuds, noeuds morts compris.
 				 * @return Le nombre d'entrees de la table (validation, outillage) ; NodeCount ne compte que les vivants.
 				 */
@@ -546,6 +600,7 @@ namespace nkentseu {
 					return (uint32)mNodes.Size();
 				}
 				/**
+				 * @fn RawNodeAt
 				 * @brief Une entree BRUTE de la table des noeuds, morte ou vivante.
 				 * @param i L'index dans la table.
 				 * @return Le noeud (regarder `alive`), ou nullptr hors des bornes.
@@ -556,6 +611,7 @@ namespace nkentseu {
 
 				// ── CONNEXIONS ───────────────────────────────────────────────────
 				/**
+				 * @fn Connect
 				 * @brief Branche une sortie d'un noeud sur une entree d'un autre.
 				 * @param from Le noeud source.
 				 * @param fromSocket Le nom de sa socket de SORTIE.
@@ -569,23 +625,27 @@ namespace nkentseu {
 				NkLinkError Connect(NkNodeId from, const char *fromSocket, NkNodeId to, const char *toSocket,
 									NkLinkId *outId = nullptr);
 				/**
+				 * @fn Disconnect
 				 * @brief Debranche un lien.
 				 * @param link L'identifiant du lien.
 				 * @return Faux si le lien n'existe pas ou est deja debranche.
 				 */
 				bool Disconnect(NkLinkId link);
 				/**
+				 * @fn LinkCount
 				 * @brief Le nombre de liens VIVANTS.
 				 * @return Le nombre de liens.
 				 */
 				uint32 LinkCount() const;
 				/**
+				 * @fn LinkAt
 				 * @brief Le i-eme lien VIVANT.
 				 * @param i Son rang parmi les liens vivants, inferieur a LinkCount().
 				 * @return Le lien, ou nullptr hors des bornes.
 				 */
 				const NkLink *LinkAt(uint32 i) const;
 				/**
+				 * @fn IncomingOf
 				 * @brief Le lien qui alimente une entree.
 				 * @param n Le noeud.
 				 * @param socketIndex L'index de la socket d'entree dans NkNode::sockets.
@@ -594,6 +654,7 @@ namespace nkentseu {
 				const NkLink *IncomingOf(NkNodeId n, int32 socketIndex) const;
 
 				/**
+				 * @fn LinkFamily
 				 * @brief La famille d'un lien : celle de sa socket source.
 				 * @param l Le lien.
 				 * @return Sa famille ; Data si la source n'existe plus.
@@ -603,18 +664,21 @@ namespace nkentseu {
 
 				// ── QUALIFIER UN LIEN ────────────────────────────────────────
 				/**
+				 * @fn FindLink
 				 * @brief Cherche un lien vivant, pour le modifier.
 				 * @param l L'identifiant du lien.
 				 * @return Le lien, ou nullptr.
 				 */
 				NkLink *FindLink(NkLinkId l);
 				/**
+				 * @fn FindLink
 				 * @brief Cherche un lien vivant, en lecture.
 				 * @param l L'identifiant du lien.
 				 * @return Le lien, ou nullptr.
 				 */
 				const NkLink *FindLink(NkLinkId l) const;
 				/**
+				 * @fn SetLinkProp
 				 * @brief Pose un reglage d'un lien ; la meme cle posee deux fois REMPLACE (comme SetProp).
 				 * @param l Le lien.
 				 * @param name La cle, non vide.
@@ -623,6 +687,7 @@ namespace nkentseu {
 				 */
 				bool SetLinkProp(NkLinkId l, const char *name, const NkGraphValue &v);
 				/**
+				 * @fn FindLinkProp
 				 * @brief Lit un reglage d'un lien.
 				 * @param l Le lien.
 				 * @param name La cle.
@@ -630,6 +695,7 @@ namespace nkentseu {
 				 */
 				const NkGraphValue *FindLinkProp(NkLinkId l, const char *name) const;
 				/**
+				 * @fn RemoveLinkProp
 				 * @brief Retire un reglage d'un lien.
 				 * @param l Le lien.
 				 * @param name La cle.
@@ -637,12 +703,14 @@ namespace nkentseu {
 				 */
 				bool RemoveLinkProp(NkLinkId l, const char *name);
 				/**
+				 * @fn LinkPropCount
 				 * @brief Le nombre de reglages d'un lien.
 				 * @param l Le lien.
 				 * @return Le nombre de reglages ; 0 si le lien n'existe pas.
 				 */
 				uint32 LinkPropCount(NkLinkId l) const;
 				/**
+				 * @fn SetLinkSubgraph
 				 * @brief Pose le graphe de CONDITION d'un lien (son nom dans le document).
 				 * @param l Le lien.
 				 * @param nameGraph Le nom du graphe ; nul ou vide retire la condition.
@@ -650,6 +718,7 @@ namespace nkentseu {
 				 */
 				bool SetLinkSubgraph(NkLinkId l, const char *nameGraph);
 				/**
+				 * @fn LinkSubgraph
 				 * @brief Le graphe de condition d'un lien.
 				 * @param l Le lien.
 				 * @return nullptr si le lien n'existe pas ; une chaine vide s'il n'a pas de condition.
@@ -658,12 +727,14 @@ namespace nkentseu {
 
 				// ── ORDRE D'EVALUATION ───────────────────────────────────────────
 				/**
+				 * @fn TopoSort
 				 * @brief Trie les noeuds vivants, les producteurs avant les consommateurs.
 				 * @param out Recoit les identifiants dans l'ordre d'evaluation.
 				 * @return Faux s'il existe un CYCLE : c'est un refus, pas un ordre approche.
 				 */
 				bool TopoSort(NkVector<NkNodeId> &out) const;
 				/**
+				 * @fn HasCycle
 				 * @brief Dit si le graphe contient un cycle.
 				 * @return Vrai si TopoSort echoue.
 				 */
@@ -671,6 +742,7 @@ namespace nkentseu {
 
 				// ── VALIDATION : UNE PASSE, JAMAIS UNE PRECONDITION ──────────
 				/**
+				 * @fn Validate
 				 * @brief Cherche TOUS les problemes du graphe, pas seulement le premier.
 				 * @param out Recoit un diagnostic par probleme, chacun designant son noeud ou son lien.
 				 * @return Le nombre de problemes (0 = sain).
@@ -679,11 +751,13 @@ namespace nkentseu {
 
 				// ── SERIALISATION `.nkgraph` ─────────────────────────────────────
 				/**
+				 * @fn Serialize
 				 * @brief Ecrit le graphe au format texte `.nkgraph`, une directive par ligne (version NK_NKGRAPH_VERSION).
 				 * @param out Le texte rendu (remplace).
 				 */
 				void Serialize(NkString &out) const;
 				/**
+				 * @fn Deserialize
 				 * @brief Vide le graphe, puis relit un texte `.nkgraph` (versions 1 a NK_NKGRAPH_VERSION).
 				 * @param text Le texte a lire.
 				 * @param outError Recoit, en cas de refus SEULEMENT, ce qui manque (la socket et son noeud) ; peut etre nul.
@@ -692,6 +766,7 @@ namespace nkentseu {
 				bool Deserialize(const char *text, NkString *outError = nullptr);
 
 				/**
+				 * @fn Clear
 				 * @brief Retire noeuds, liens, conversions et noms de types ; les compteurs d'identifiants repartent a 1.
 				 * @note Les DEFINITIONS des types composites ne sont pas videes (releve le 24/12/2026) : un type
 				 *       re-enregistre ensuite peut relire l'ancienne definition de son index.
@@ -722,6 +797,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @class NkGraphHistory
 		 * @brief Annuler et refaire sur un NkNodeGraph, par instantanes serialises.
 		 * @note Des instantanes plutot que des commandes inverses : justes par construction. Le cout et le pourquoi :
 		 *       Docs/reference/fr/NKGraph/NkGraphHistory.md.
@@ -730,39 +806,46 @@ namespace nkentseu {
 		class NkGraphHistory {
 			public:
 				/**
+				 * @fn Reset
 				 * @brief Vide l'historique et prend l'etat initial.
 				 * @param g Le graphe dans son etat de depart.
 				 */
 				void Reset(const NkNodeGraph &g);  ///< etat initial, vide l'historique
 				/**
+				 * @fn Commit
 				 * @brief Enregistre l'etat du graphe, APRES chaque modification.
 				 * @param g Le graphe modifie.
 				 * @note Abandonne ce qu'on pouvait refaire ; au-dela de la limite, l'etat le plus ancien part.
 				 */
 				void Commit(const NkNodeGraph &g); ///< APRES chaque modification
 				/**
+				 * @fn Undo
 				 * @brief Revient a l'etat precedent.
 				 * @param g Le graphe, reecrit depuis l'instantane.
 				 * @return Faux s'il n'y a rien a annuler, ou si la relecture echoue.
 				 */
 				bool Undo(NkNodeGraph &g);
 				/**
+				 * @fn Redo
 				 * @brief Refait l'etat annule.
 				 * @param g Le graphe, reecrit depuis l'instantane.
 				 * @return Faux s'il n'y a rien a refaire, ou si la relecture echoue.
 				 */
 				bool Redo(NkNodeGraph &g);
 				/**
+				 * @fn UndoDepth
 				 * @brief Le nombre d'annulations encore possibles.
 				 * @return La position du curseur dans l'historique.
 				 */
 				uint32 UndoDepth() const; ///< nombre d'annulations encore possibles
 				/**
+				 * @fn RedoDepth
 				 * @brief Le nombre de retablissements possibles.
 				 * @return Le nombre d'etats apres le curseur.
 				 */
 				uint32 RedoDepth() const;
 				/**
+				 * @fn SetLimit
 				 * @brief Le nombre d'instantanes gardes (128 par defaut).
 				 * @param n La limite ; une valeur inferieure a 2 devient 2.
 				 */

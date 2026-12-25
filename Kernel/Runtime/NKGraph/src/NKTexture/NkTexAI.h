@@ -33,11 +33,13 @@ namespace nkentseu {
 	namespace textures {
 
 		/**
+		 * @enum NkTexAIRole
 		 * @brief Qui parle dans un message de la conversation : la consigne (systeme), l'utilisateur ou le modele.
 		 * @ingroup NKTexture
 		 */
 		enum class NkTexAIRole : uint8 { NK_TexAIRole_System = 0, NK_TexAIRole_User, NK_TexAIRole_Assistant };
 		/**
+		 * @struct NkTexAIMessage
 		 * @brief Un message envoye au modele de langage : son role et son texte.
 		 * @ingroup NKTexture
 		 */
@@ -47,12 +49,14 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @enum NkTexAIMode
 		 * @brief NK_TexAIMode_Create part d'un graphe vide (et d'un modele de la bibliotheque s'il y en a un) ;
 		 * NK_TexAIMode_Modify garde le document et refuse de l'ecraser. NK_TexAIMode_Auto choisit d'apres la phrase.
 		 * @ingroup NKTexture
 		 */
 		enum class NkTexAIMode : uint8 { NK_TexAIMode_Auto = 0, NK_TexAIMode_Create, NK_TexAIMode_Modify };
 		/**
+		 * @enum NkTexAIState
 		 * @brief Ce que rend NkTexAISession::Receive : il faut encore une reponse du modele (NK_TexAIState_Still),
 		 * la copie est prete a poser (NK_TexAIState_Finished), ou rien d'utilisable n'est venu (NK_TexAIState_Failure).
 		 * @ingroup NKTexture
@@ -60,6 +64,7 @@ namespace nkentseu {
 		enum class NkTexAIState : uint8 { NK_TexAIState_Still = 0, NK_TexAIState_Finished, NK_TexAIState_Failure };
 
 		/**
+		 * @fn NkTexNearestPreset
 		 * @brief Le modele de la bibliotheque dont les mots sont dans la phrase (nullptr : aucun).
 		 * @param sentence La demande, en texte libre ; elle est normalisee avant la recherche. Apres « sur »,
 		 *        la matiere du dessous l'emporte (« de la peinture sur un beton » donne le beton).
@@ -68,6 +73,7 @@ namespace nkentseu {
 		 */
 		const NkTexPreset *NkTexNearestPreset(const char *sentence);
 		/**
+		 * @fn NkTexAIKnownWord
 		 * @brief Le mot dit-il quelque chose a notre lexique (couleur, matiere, adjectif, geste) ou a personne ?
 		 * @param word Le mot a juger, deja normalise.
 		 * @param sentence La phrase d'ou vient le mot, ou nullptr ; donnee, un mot cle compose qui contient `word`
@@ -77,6 +83,7 @@ namespace nkentseu {
 		 */
 		bool NkTexAIKnownWord(const char *word, const char *sentence = nullptr);
 		/**
+		 * @fn NkTexAICompose
 		 * @brief Le modele dont un mot cle a plusieurs mots (« ciel_etoile ») se lit dans la phrase ; avec `word`, un mot cle qui
 		 * le contient. Sert quand aucun mot seul ne suffit : « ciel » et « nuit » sont d'abord des bleus.
 		 * @param sentence La demande, normalisee avant la recherche ; « ciel etoilee » et « ciels etoiles » se lisent aussi.
@@ -87,6 +94,7 @@ namespace nkentseu {
 		const NkTexPreset *NkTexAICompose(const char *sentence, const char *word = nullptr);
 
 		/**
+		 * @fn NkTexAIParseAnswer
 		 * @brief La reponse d'un modele -> des commandes, une par ligne : puces, numeros, blocs de
 		 * code, commentaires et phrases retires ; un verbe oublie (« a -> b », « bruit t
 		 * echelle_x=4 ») est remis. Les phrases vont dans `prose`. Rend le nombre de lignes.
@@ -99,6 +107,7 @@ namespace nkentseu {
 		uint32 NkTexAIParseAnswer(const NkTexDocument &doc, const char *answer, NkVector<NkString> &lines, NkString &prose);
 
 		/**
+		 * @fn NkTexAIDescribe
 		 * @brief Le document DECRIT (et non ecrit en commandes) : un noeud par ligne, ses reglages, ce qui
 		 * l'alimente ; une couche tient en une ligne. Un petit modele a qui l'on montre des
 		 * commandes les recopie (mesure du 15/12) ; a qui l'on decrit un graphe, il repond.
@@ -114,6 +123,7 @@ namespace nkentseu {
 		void NkTexAIDescribe(const NkTexDocument &doc, NkString &out, const char *request = nullptr, bool count = false);
 
 		/**
+		 * @fn NkTexAISuggestions
 		 * @brief Les PROPOSITIONS : pour chaque mot connu de la demande, une commande toute faite.
 		 * `create` : la demande cree une matiere, et `doc` est le modele de depart. `approach` : une couleur n'est
 		 * connue qu'a moitie (« vert amande »), celle d'un modele de langage peut etre plus juste.
@@ -128,24 +138,28 @@ namespace nkentseu {
 
 		// ── LES MOTS (NkTexAIWords.cpp) ───────────────────────────────────────────
 		/**
+		 * @fn NkTexAIReadSentence
 		 * @brief La phrase normalisee, fautes d'une lettre corrigees, anglais traduit : « une moquete » -> « une moquette ».
 		 * @param sentence La phrase brute de l'utilisateur.
 		 * @return La phrase relue, prete pour les autres fonctions de lecture.
 		 */
 		NkString NkTexAIReadSentence(const char *sentence);
 		/**
+		 * @fn NkTexAIEmptyWord
 		 * @brief Un mot qui ne dit rien de l'image (« fais », « une », « truc »).
 		 * @param word Le mot normalise.
 		 * @return true si le mot a moins de trois lettres, est dans la liste des mots vides, ou n'est fait que de chiffres.
 		 */
 		bool NkTexAIEmptyWord(const char *word);
 		/**
+		 * @fn NkTexAIUnknownWords
 		 * @brief Les mots de la demande que ni la bibliotheque, ni les couleurs, ni le lexique ne connaissent.
 		 * @param sentence La demande brute ; elle est relue par NkTexAIReadSentence.
 		 * @param out Les mots inconnus ; videe avant d'etre remplie.
 		 */
 		void NkTexAIUnknownWords(const char *sentence, NkVector<NkString> &out);
 		/**
+		 * @fn NkTexAIImpossible
 		 * @brief La demande veut une odeur, un son, un gout : `what` le dit en une phrase.
 		 * @param sentence La demande brute ; elle est normalisee ici.
 		 * @param what Recoit la phrase d'explication quand la demande est impossible ; intact sinon.
@@ -153,6 +167,7 @@ namespace nkentseu {
 		 */
 		bool NkTexAIImpossible(const char *sentence, NkString &what);
 		/**
+		 * @fn NkTexAINarrate
 		 * @brief Les commandes redites en francais, pour l'utilisateur : « assombrie, couche « rouille » posee ».
 		 * @param commands Les commandes appliquees, une par entree.
 		 * @param out Recoit le recit, ajoute a la suite de son contenu, les gestes separes par des virgules.
@@ -160,12 +175,14 @@ namespace nkentseu {
 		void NkTexAINarrate(const NkVector<NkString> &commands, NkString &out);
 
 		/**
+		 * @fn NkTexAIInstruction
 		 * @brief La consigne : constante, donc gardee en memoire par le service d'un appel a l'autre.
 		 * @param out Recoit la consigne, ajoutee a la suite de son contenu.
 		 */
 		void NkTexAIInstruction(NkString &out);
 
 		/**
+		 * @class NkTexAISession
 		 * @brief Une conversation avec un modele de langage pour creer ou modifier une matiere : la session
 		 * travaille sur une copie du document, et seul Apply touche au document de l'utilisateur.
 		 * @note Le deroule (Begin, Messages, Receive, Apply) est decrit en tete de ce fichier.
@@ -188,6 +205,7 @@ namespace nkentseu {
 				bool careful = true;
 
 				/**
+				 * @fn Begin
 				 * @brief Ouvre une session : copie le document, oublie la session d'avant, et prepare le premier message.
 				 * @param doc Le document de l'utilisateur ; il est copie (son historique compris) et ne bouge pas.
 				 * @param request La demande de l'utilisateur, en texte libre (nullptr vaut une demande vide).
@@ -196,6 +214,7 @@ namespace nkentseu {
 				 */
 				void Begin(const NkTexDocument &doc, const char *request, NkTexAIMode mode = NkTexAIMode::NK_TexAIMode_Auto);
 				/**
+				 * @fn Messages
 				 * @brief Ce qu'il faut envoyer au modele, dans l'ordre.
 				 * @return Les messages de la conversation, la consigne d'abord.
 				 */
@@ -203,6 +222,7 @@ namespace nkentseu {
 					return mMessages;
 				}
 				/**
+				 * @fn Receive
 				 * @brief Lit une reponse du modele, joue ses commandes sur la copie, et prepare la relance si
 				 * des refus ou des defauts restent.
 				 * @param answer Le texte brut rendu par le modele (nullptr vaut une reponse vide).
@@ -211,6 +231,7 @@ namespace nkentseu {
 				 */
 				NkTexAIState Receive(const char *answer);
 				/**
+				 * @fn Apply
 				 * @brief Joue les commandes acceptees sur le document, en UN lot. `render` : ce qui a ete
 				 * fait, pour l'utilisateur. Faux : rien n'a ete pose.
 				 * @param doc Le document de l'utilisateur ; « annuler » et « retablir » de tete s'y jouent hors du lot.
@@ -221,6 +242,7 @@ namespace nkentseu {
 				bool Apply(NkTexDocument &doc, NkString &render) const;
 
 				/**
+				 * @fn Mode
 				 * @brief Le mode retenu par Begin (AUTO y est deja tranche).
 				 * @return NK_TexAIMode_Create ou NK_TexAIMode_Modify.
 				 */
@@ -228,6 +250,7 @@ namespace nkentseu {
 					return mMode;
 				}
 				/**
+				 * @fn Commands
 				 * @brief Les commandes acceptees sur la copie, dans l'ordre.
 				 * @return La liste que Apply jouera.
 				 */
@@ -235,6 +258,7 @@ namespace nkentseu {
 					return mDone;
 				}
 				/**
+				 * @fn Issues
 				 * @brief Ce qui reste a corriger apres la derniere reponse.
 				 * @return Le texte des defauts ; vide s'il ne reste rien.
 				 */
@@ -242,6 +266,7 @@ namespace nkentseu {
 					return mIssues;
 				}
 				/**
+				 * @fn Prose
 				 * @brief Les phrases du modele qui ne sont pas des commandes.
 				 * @return Toutes les phrases ecartees des reponses recues, a la suite.
 				 */
@@ -249,6 +274,7 @@ namespace nkentseu {
 					return mProse;
 				}
 				/**
+				 * @fn AnswerCount
 				 * @brief Le nombre de reponses du modele recues depuis Begin.
 				 * @return Ce nombre (Receive l'augmente de un a chaque appel).
 				 */
@@ -256,12 +282,14 @@ namespace nkentseu {
 					return mAnswers;
 				}
 				/**
+				 * @fn Proposals
 				 * @brief Les propositions de la demande, telles qu'un modele pourrait les rendre (le modele de
 				 * la bibliotheque compris) : la REFERENCE « sans modele », et le recours quand il echoue.
 				 * @param out Recoit (apres avoir ete vide) une commande par ligne, « modele ... » en tete s'il y a lieu.
 				 */
 				void Proposals(NkString &out) const;
 				/**
+				 * @fn Message
 				 * @brief Ce qu'on dit a l'utilisateur, en francais : fait, pas fait, impossible, question.
 				 * @return Le message, ecrit quand la session conclut.
 				 */
@@ -269,6 +297,7 @@ namespace nkentseu {
 					return mMessage;
 				}
 				/**
+				 * @fn Impossible
 				 * @brief Une part de la demande n'est pas une image (une odeur, un son...) : c'est dit dans Message.
 				 * @return true si NkTexAIImpossible a reconnu la demande a Begin.
 				 */
@@ -276,6 +305,7 @@ namespace nkentseu {
 					return mImpossible;
 				}
 				/**
+				 * @fn AsksQuestion
 				 * @brief L'IA demande une precision (dans Message).
 				 * @return true si le modele a pose une question au lieu d'agir.
 				 */
@@ -318,12 +348,14 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkTexMutationAINoFeedback
 		 * @brief CONTRE-EPREUVE des bancs : vrai, les refus ne reviennent plus au modele, les propositions
 		 * oubliees ne sont plus jouees, et les fautes ne sont plus corrigees.
 		 * @param active true pour arreter les retours, false pour revenir au fonctionnement normal.
 		 */
 		void NkTexMutationAINoFeedback(bool active);
 		/**
+		 * @fn NkTexMutationAI
 		 * @brief L'etat de la contre-epreuve posee par NkTexMutationAINoFeedback.
 		 * @return true si les retours au modele sont coupes.
 		 */

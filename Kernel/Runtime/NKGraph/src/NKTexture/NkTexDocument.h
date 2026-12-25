@@ -38,6 +38,7 @@ namespace nkentseu {
 		class NkTexDocument;
 
 		/**
+		 * @struct NkTexOverlay
 		 * @brief UNE COUCHE : une matiere posee par-dessus (rouille, mousse, rayures, briques). Le
 		 * verbe « couche » s'ecrit en commandes ordinaires : le graphe reste modifiable.
 		 * @ingroup NKTexture
@@ -56,22 +57,26 @@ namespace nkentseu {
 				NkString material;  ///< un modele de la bibliotheque : la couche est CETTE matiere (lierre : feuillage)
 		};
 		/**
+		 * @fn NkTexOverlayPatterns
 		 * @brief Les motifs d'une couche : « taches|rayures|... », pour les refus, l'interface et l'IA.
 		 * @return La liste des motifs, separes par « | ».
 		 */
 		const char *NkTexOverlayPatterns();
 		/**
+		 * @fn NkTexOverlayMeasures
 		 * @brief Combien de motifs ont ete mesures pour leur quantite : une mesure retenue ne se refait pas.
 		 * @return Le nombre de mesures retenues jusqu'ici.
 		 */
 		uint32 NkTexOverlayMeasures();
 		/**
+		 * @fn NkTexOverlayPattern
 		 * @brief Le motif que ce mot designe (« tache » -> « taches »), ou nullptr.
 		 * @param word Le mot a lire.
 		 * @return La cle du motif, ou nullptr si le mot n'en designe aucun.
 		 */
 		const char *NkTexOverlayPattern(const char *word);
 		/**
+		 * @fn NkTexOverlayText
 		 * @brief Les commandes qui posent la couche sur `d`. Faux : refus motive dans `rep`.
 		 * @param d Le document sur lequel la couche se pose (il n'est pas modifie).
 		 * @param c La couche ; elle doit changer au moins une chose (couleur, rugosite, metal, relief ou matiere).
@@ -82,6 +87,7 @@ namespace nkentseu {
 		bool NkTexOverlayText(const NkTexDocument &d, const NkTexOverlay &c, NkString &lines, NkString &rep);
 
 		/**
+		 * @fn NkTexMaskText
 		 * @brief Les commandes d'un MASQUE de calque sous le nom `name` : un motif de couche, ou « relief » (les hauts),
 		 * « occlusion » (les creux larges). `height`, `occlusion` : ce qu'il y a dessous (« noeud.prise », ou vide).
 		 * `value` : la prise qui porte le masque ; vide : tout est couvert.
@@ -103,6 +109,7 @@ namespace nkentseu {
 							  const char *height, const char *occlusion, NkString &lines, NkString &value, NkString &rep);
 
 		/**
+		 * @struct NkTexHost
 		 * @brief Ce que l'application prete au document (facultatif).
 		 * @ingroup NKTexture
 		 */
@@ -115,6 +122,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @class NkTexDocument
 		 * @brief Le document d'une texture nodale : son graphe, son titre, sa tuile, et l'historique
 		 * d'annulation. Execute est la seule porte qui le modifie.
 		 * @note Le langage des commandes et le format .nktexg sont decrits en tete de ce fichier.
@@ -127,10 +135,12 @@ namespace nkentseu {
 				 */
 				NkTexDocument();
 				/**
+				 * @fn New
 				 * @brief Remet un graphe neuf : titre « Texture », une seule sortie. L'historique n'est pas touche.
 				 */
 				void New();
 				/**
+				 * @fn TakeState
 				 * @brief L'etat d'un autre document, sans son historique : une copie de travail, pour un autre fil. Au bit pres : un
 				 * document ecrit puis relu peut bouger d'un dernier chiffre.
 				 * @param d Le document dont l'etat est copie.
@@ -141,6 +151,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Execute
 				 * @brief LA PORTE. `answer` : le resultat, ou le refus motive. Une ligne vide ou un
 				 * commentaire (#) est acceptee et ne fait rien.
 				 * @param line Une commande, du verbe a ses arguments.
@@ -150,6 +161,7 @@ namespace nkentseu {
 				bool Execute(const char *line, NkString &answer);
 
 				/**
+				 * @fn ExecuteText
 				 * @brief Un texte de plusieurs lignes, en UN lot. Rend le nombre de refus ; chaque refus
 				 * est situe (« ligne 3 : ... »). `allOrNothing` : au premier refus, l'etat d'avant revient.
 				 * @param text Les commandes, une par ligne.
@@ -161,16 +173,19 @@ namespace nkentseu {
 				uint32 ExecuteText(const char *text, NkString &answer, bool allOrNothing = false, uint32 *outDone = nullptr);
 
 				/**
+				 * @fn OpenBatch
 				 * @brief Ouvre un lot : les commandes jusqu'a CloseBatch comptent pour un seul cran d'annulation.
 				 * Les lots s'emboitent ; seul le plus exterieur compte.
 				 */
 				void OpenBatch();
 				/**
+				 * @fn CloseBatch
 				 * @brief Ferme le lot ouvert par OpenBatch ; si le plus exterieur a change le document, il devient un cran.
 				 */
 				void CloseBatch();
 
 				/**
+				 * @fn OpenJob
 				 * @brief UN CHANTIER (16/12/2026) : l'assistant travaille en plusieurs étapes, et chacune peut être
 				 * défaite seule (il se corrige). « SetJobActing(true) » ouvre la main de l'assistant,
 				 * « SetJobActing(false) » la ferme ; CloseJob fond SES étapes en UN seul cran. Un geste de
@@ -178,6 +193,7 @@ namespace nkentseu {
 				 */
 				void OpenJob();
 				/**
+				 * @fn SetJobActing
 				 * @brief Dit si les commandes qui suivent sont celles de l'assistant (elles appartiennent au chantier)
 				 * ou celles de l'utilisateur. Sans chantier ouvert, rien.
 				 * @param yes true : la main est a l'assistant ; false : a l'utilisateur.
@@ -186,11 +202,13 @@ namespace nkentseu {
 					mActs = yes && mJob != 0;
 				}
 				/**
+				 * @fn CloseJob
 				 * @brief Ferme le chantier : ses etapes se fondent en un seul cran, et ce qu'il a essaye puis rejete
 				 * ne se retablit pas. Sans chantier ouvert, rien.
 				 */
 				void CloseJob();
 				/**
+				 * @fn InJob
 				 * @brief Un chantier est-il ouvert ?
 				 * @return true entre OpenJob et CloseJob.
 				 */
@@ -198,16 +216,19 @@ namespace nkentseu {
 					return mJob != 0;
 				}
 				/**
+				 * @fn Undo
 				 * @brief Revient au cran d'avant ; pendant un lot, defait le lot en cours.
 				 * @return true si quelque chose a ete defait ; false sinon.
 				 */
 				bool Undo();
 				/**
+				 * @fn Redo
 				 * @brief Refait le dernier cran annule.
 				 * @return false pendant un lot ou s'il n'y a rien a retablir ; true sinon.
 				 */
 				bool Redo();
 				/**
+				 * @fn UndoCount
 				 * @brief Le nombre de crans que l'on peut annuler.
 				 * @return Ce nombre.
 				 */
@@ -215,6 +236,7 @@ namespace nkentseu {
 					return (uint32)mPass.Size();
 				}
 				/**
+				 * @fn RedoCount
 				 * @brief Le nombre de crans que l'on peut retablir.
 				 * @return Ce nombre.
 				 */
@@ -223,6 +245,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Write
 				 * @brief Le texte du document. `positions` : avec les « placer » (le fichier) ; sans, la
 				 * version courte qu'on donne a une IA.
 				 * @param out Recoit le texte (apres avoir ete vide).
@@ -230,6 +253,7 @@ namespace nkentseu {
 				 */
 				void Write(NkString &out, bool positions = true) const;
 				/**
+				 * @fn Read
 				 * @brief Remplace le document (annulable). Au premier refus, rien ne change.
 				 * @param text Le document, en commandes (le format .nktexg).
 				 * @param error Si non nul, recoit les refus quand la lecture echoue.
@@ -238,6 +262,7 @@ namespace nkentseu {
 				bool Read(const char *text, NkString *error = nullptr);
 
 				/**
+				 * @fn Graph
 				 * @brief Le graphe de la matiere, en lecture : seul Execute le modifie.
 				 * @return Le graphe courant.
 				 */
@@ -245,6 +270,7 @@ namespace nkentseu {
 					return mE.g;
 				}
 				/**
+				 * @fn Title
 				 * @brief Le titre de la matiere.
 				 * @return Le titre (« Texture » pour un document neuf).
 				 */
@@ -252,6 +278,7 @@ namespace nkentseu {
 					return mE.title;
 				}
 				/**
+				 * @fn Size
 				 * @brief La taille de calcul voulue par le document, en pixels.
 				 * @return Le cote des cartes (1024 par defaut).
 				 */
@@ -259,6 +286,7 @@ namespace nkentseu {
 					return mE.size;
 				}
 				/**
+				 * @fn Tile
 				 * @brief La taille d'une tuile de la matiere, en metres.
 				 * @return La tuile (1 par defaut).
 				 */
@@ -266,6 +294,7 @@ namespace nkentseu {
 					return mE.tile;
 				}
 				/**
+				 * @fn Version
 				 * @brief Monte a chaque changement (l'apercu se recalcule quand il bouge).
 				 * @return Le numero de version courant.
 				 */
@@ -273,12 +302,14 @@ namespace nkentseu {
 					return mVersion;
 				}
 				/**
+				 * @fn FindNode
 				 * @brief Le noeud vivant qui porte ce nom.
 				 * @param name Le nom du noeud.
 				 * @return Son identifiant, ou NK_NODE_INVALID s'il est absent.
 				 */
 				graph::NkNodeId FindNode(const char *name) const;
 				/**
+				 * @fn ColorNode
 				 * @brief Le noeud qui donne sa couleur a la MATIERE, sous ses couches : une rampe, ou (si `ramp`
 				 * est faux) une couleur unie. NK_NODE_INVALID : aucun.
 				 * @param ramp Vrai : seule une rampe convient ; faux : une rampe ou un noeud uniforme.
@@ -287,6 +318,7 @@ namespace nkentseu {
 				graph::NkNodeId ColorNode(bool ramp = false) const;
 
 				/**
+				 * @fn Compute
 				 * @brief Calcule les cartes (memoire par noeud gardee d'un appel a l'autre).
 				 * @param size Le cote des cartes, en pixels (16 a 4096).
 				 * @param out Recoit les cartes.
@@ -296,6 +328,7 @@ namespace nkentseu {
 				 */
 				bool Compute(int32 size, NkTexMaps &out, NkString *error = nullptr, bool all = false);
 				/**
+				 * @fn ExportToFolder
 				 * @brief Ecrit les quatre cartes en PNG et le document `.nktexg` dans `folder`.
 				 * Rien n'a change depuis le dernier export au meme endroit : les fichiers sont la, il ne refait rien.
 				 * @param folder Le dossier ; les fichiers y portent le nom du titre (« titre_couleur.png », « titre.nktexg »).
@@ -305,6 +338,7 @@ namespace nkentseu {
 				 */
 				bool ExportToFolder(const char *folder, int32 size, NkString &answer);
 				/**
+				 * @struct Export
 				 * @brief Le dernier export : sa version, sa taille, son chemin de base et sa reponse, pour ne pas le refaire.
 				 */
 				struct Export {
@@ -363,6 +397,7 @@ namespace nkentseu {
 				void ArrangeNew();
 			public:
 				/**
+				 * @fn SpreadOut
 				 * @brief Ecarte les rangees d'un fichier d'avant les reglages sur les noeuds. Vrai : des noeuds ont bouge.
 				 * @return true si des noeuds ont bouge.
 				 */
@@ -384,12 +419,14 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkTexMutationJob
 		 * @brief CONTRE-EPREUVE des bancs : vrai, un chantier fermé garde toutes ses étapes (autant de Ctrl+Z).
 		 * @param active true pour garder les etapes, false pour revenir au fonctionnement normal.
 		 */
 		void NkTexMutationJob(bool active);
 
 		/**
+		 * @fn NkTexVerb
 		 * @brief Le verbe qu'une personne ou un modele voulait dire (« supprimer » -> « retirer ») ;
 		 * nullptr : ce mot n'est pas un verbe.
 		 * @param word Le mot a lire ; il est normalise.
@@ -398,12 +435,14 @@ namespace nkentseu {
 		const char *NkTexVerb(const char *word);
 
 		/**
+		 * @fn NkTexCatalogText
 		 * @brief Le catalogue, pour une IA : une ligne par type de noeud (son aide, ses entrees, ses sorties,
 		 * ses reglages et leurs defauts). La fiche d'un seul type est NkTexKindSheet.
 		 * @param out Recoit le catalogue, ajoute a la suite.
 		 */
 		void NkTexCatalogText(NkString &out);
 		/**
+		 * @fn NkTexKindSheet
 		 * @brief La fiche d'un type de noeud : son aide, ses entrees, ses sorties et ce qu'attend chaque reglage.
 		 * @param type La cle ou un synonyme du type.
 		 * @param out Recoit la fiche, ou le refus, ajoute a la suite.
@@ -412,6 +451,7 @@ namespace nkentseu {
 		bool NkTexKindSheet(const char *type, NkString &out);
 
 		/**
+		 * @fn NkTexWritePNG
 		 * @brief Ecrit une image du graphe en PNG (couleur : encodee en sRGB si `srgb`).
 		 * `opacity` (de la meme taille) devient la transparence de l'image ; nulle ou vide : tout est plein.
 		 * @param im L'image a ecrire.
@@ -423,12 +463,14 @@ namespace nkentseu {
 		bool NkTexWritePNG(const NkTexImage &im, const char *path, bool srgb, const NkTexImage *opacity = nullptr);
 
 		/**
+		 * @fn NkTexWriteNumber
 		 * @brief Un nombre au plus court, relu a l'identique par NkTexReadNumber.
 		 * @param v Le nombre.
 		 * @return Le texte le plus court (de 0 a 9 decimales) qui se relit a l'identique ; « -0 » s'ecrit « 0 ».
 		 */
 		NkString NkTexWriteNumber(float32 v);
 		/**
+		 * @fn NkTexReadNumber
 		 * @brief Lit un nombre : un signe, des chiffres, un point ou une virgule, et un « % » final qui divise par 100.
 		 * @param s Le texte ; les espaces de tete sont sautees, rien ne doit suivre le nombre.
 		 * @param out Recoit le nombre ; intact en cas d'echec.
@@ -438,6 +480,7 @@ namespace nkentseu {
 
 		// ── LA BIBLIOTHEQUE DE DEPART (NkTexPresets.cpp) ─────────────────────────
 		/**
+		 * @struct NkTexPreset
 		 * @brief Un modele de la bibliotheque de depart : sa cle, son titre, ses mots cles et son document.
 		 * @ingroup NKTexture
 		 */
@@ -448,17 +491,20 @@ namespace nkentseu {
 				const char *text;	  ///< le document
 		};
 		/**
+		 * @fn NkTexPresetCount
 		 * @brief Le nombre de modeles de la bibliotheque.
 		 * @return Ce nombre.
 		 */
 		uint32 NkTexPresetCount();
 		/**
+		 * @fn NkTexPresetAt
 		 * @brief Un modele de la bibliotheque, par son rang.
 		 * @param i Son rang ; hors bornes, le premier modele est rendu.
 		 * @return Le modele.
 		 */
 		const NkTexPreset &NkTexPresetAt(uint32 i);
 		/**
+		 * @fn NkTexFindPreset
 		 * @brief Un modele par sa cle, ou par un de ses mots cles (« parquet » mene au bois).
 		 * @param key La cle ou le mot ; il est normalise.
 		 * @return Le modele, ou nullptr.
@@ -466,6 +512,7 @@ namespace nkentseu {
 		const NkTexPreset *NkTexFindPreset(const char *key);
 
 		/**
+		 * @fn NkTexHowItIsMade
 		 * @brief « COMMENT C'EST FAIT » (NkTexExamples.cpp) : les commandes qui refont un motif pret avec les seuls elements de
 		 * base. Le dernier noeud s'appelle « refait ». nullptr : pas encore ecrit pour ce motif.
 		 * @param key La cle du motif.
@@ -473,6 +520,7 @@ namespace nkentseu {
 		 */
 		const char *NkTexHowItIsMade(const char *key);
 		/**
+		 * @fn NkTexRemakeText
 		 * @brief Les memes commandes, avec des noms libres dans `d` (la commande « refaire nom »). `last` : le noeud a regarder.
 		 * @param d Le document ou les commandes seront jouees (pour choisir des noms libres).
 		 * @param key La cle du motif.

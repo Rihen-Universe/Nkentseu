@@ -192,7 +192,7 @@
   "nkentseu::textures::NkTexAgentThread::Busy()|8f6cdfdecf": "Tells whether a request is in progress.",
   "nkentseu::textures::NkTexAgentThread::Native()|863a9b8b15": "Tells how the tools are sent.",
   "nkentseu::textures::NkTexAgentThread::NkTexAgentThread(NkTexWorkshop &)|8ead2f9681": "Plugs the assistant into a workshop.",
-  "nkentseu::textures::NkTexAgentThread::Query(converse::NkRequeteIA &)|d55b471a79": "Builds the query as it will be sent (the bench reads it).",
+  "nkentseu::textures::NkTexAgentThread::Query(converse::NkAIRequest &)|d55b471a79": "Builds the query as it will be sent (the bench reads it).",
   "nkentseu::textures::NkTexAgentThread::Stop()|7c022f7ab8": "Stops the current request: the query is cut at the next packet, without waiting.",
   "nkentseu::textures::NkTexAgentThread::TextInProgress()|2ef18236a1": "What the model is writing, without its tool blocks.",
   "nkentseu::textures::NkTexAgentThread|9bd1562fe3": "The texture assistant plugged into a NKConverse model, without ever blocking the frame.",
