@@ -922,7 +922,10 @@ int nkmain(const NkEntryState &state) {
 			if (elapsedSeconds < targetSeconds) {
 				NkChrono::SleepNanoseconds(int64((targetSeconds - elapsedSeconds) * 1e9));
 			}
-			frameLimiter.Reset();
+			// Ancienne ligne (25/12) : le temps écoulé que rend Reset() ([[nodiscard]]) était ignoré sans le dire
+			// (-Wunused-result). On ne veut que repartir de zéro : le retour est écarté exprès.
+			// frameLimiter.Reset();
+			(void)frameLimiter.Reset();
 		}
 
 		// Cadence réelle toutes les ~144 frames (2 s à 72 Hz) quand le casque
