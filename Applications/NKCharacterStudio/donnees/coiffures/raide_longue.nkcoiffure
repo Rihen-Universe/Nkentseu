@@ -1,0 +1,15 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# (24/12/2026) une coiffure du studio : cle valeur (voir createur/NKCsCreateur/NkCsMeches.h)
+# raide et longue, raie au milieu, chatain fonce
+raie milieu
+longueur 0.35
+variation 0.08
+gravite 1
+soulevement 0.2
+volume 0.006
+densite 120
+touffes 300
+force_touffes 0.4
+eumelanine 1.3
+pheomelanine 0.2
+graine 1

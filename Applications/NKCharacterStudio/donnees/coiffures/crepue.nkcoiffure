@@ -1,0 +1,19 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# (24/12/2026) une coiffure du studio : cle valeur (voir createur/NKCsCreateur/NkCsMeches.h)
+# crepue (afro court), noir
+raie epi
+longueur 0.08
+variation 0.2
+gravite 0.1
+soulevement 0.9
+volume 0.02
+densite 130
+rayon_boucle 0.002
+pas_boucle 0.006
+coherence 0.3
+frisottis 0.003
+meches_folles 0.05
+epaisseur 0.00008
+eumelanine 8
+pheomelanine 0.1
+graine 4

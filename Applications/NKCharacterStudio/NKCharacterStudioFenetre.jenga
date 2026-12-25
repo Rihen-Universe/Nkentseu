@@ -1,5 +1,5 @@
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-"""NKCharacterStudioFenetre — la fenetre du studio de personnages (24/12/2026, nkavatar-createur-1).
+"""NKCharacterStudioFenetre — la fenetre du studio de personnages (24/12/2026).
 
 Rodolf a lance NKCharacterStudio.exe le 24/12 : une ligne de commande. Ce projet est la fenetre : la coquille du kit
 (NKEditorKit), une vue 3D du personnage qu'on tourne a la souris, un curseur par parametre du corps et du visage,
@@ -26,7 +26,9 @@ with project("NKCharacterStudioFenetre"):
     language("C++")
     cppdialect("C++17")
     location(".")
-    files(["fenetre/**.cpp"])
+    # (24/12) les cheveux : le coeur des meches du createur (createur/NKCsCreateur), le meme que
+    # celui de NKCsCreateur --meches, compile ici par son chemin (seulement les meches et le maillage, pas l'apercu).
+    files(["fenetre/**.cpp", "createur/NKCsCreateur/NkCsMeches.cpp", "createur/NKCsCreateur/NkCsMaillage.cpp"])
 
     # La coquille du kit (comme NKEditorKitDemo) + la chaine de NKRenderer dont NkAvatarZonesParam a besoin pour ses
     # chargeurs (comme NKCharacterStudio). NKAnima n'y est pas : la fenetre n'appelle pas le validateur du rig.
@@ -34,7 +36,7 @@ with project("NKCharacterStudioFenetre"):
         ["NKEditorKit", "NKCanvas", "NKGui", "NKRenderer", "NKRHI", "NKSL", "NKReflection", "NKWindow", "NKEvent",
          "NKGlad", "NKFont", "NKImage", "NKFileSystem", "NKSerialization", "NKLogger", "NKMath", "NKTime", "NKStream",
          "NKContainers", "NKMemory", "NKCore", "NKPlatform", "NKThreading", "NKGLSlang", "NKSPIRVCross"],
-        extra_includes=["fenetre", "src", "%{wks.location}/Applications/NKCraft/src",
+        extra_includes=["fenetre", "createur", "src", "%{wks.location}/Applications/NKCraft/src",
                         "%{wks.location}/Kernel/Runtime/NKGeometry/src", "%{NKGlad.location}/include"]
                        + ([VULKAN_INCLUDE] if VULKAN_INCLUDE else []),
         extra_defines=[f"NKENTSEU_ENABLE_VULKAN_BACKEND={1 if WANT_VULKAN else 0}"],

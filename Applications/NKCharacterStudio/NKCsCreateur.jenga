@@ -1,0 +1,52 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+"""NKCsCreateur — les fonctions du createur de personnages qui manquaient au studio (24/12/2026).
+
+Rodolf (24/12, vers 03 h) : carte blanche pour atteindre le niveau des createurs de personnages de reference.
+Le tableau d'ecart est dans le dossier de travail. Lot 1 : les cheveux
+en meches proceduraux (createur/NKCsCreateur/NkCsMeches.h).
+
+Projet A PART de NKCharacterStudio le temps du chantier : un autre agent travaille dans l'executable du studio
+(NkCsRig.h, NkCsValidateur.cpp) ; ce projet ne touche ni ses sources ni son executable. Les fichiers de createur/ se
+fondront dans le studio plus tard (une ligne de main.cpp par commande).
+
+Branche dans Nkentseu.jenga par
+    with includeprive("Applications/NKCharacterStudio/NKCsCreateur.jenga"): pass
+"""
+from Jenga import *
+from jengaconfig import *
+
+with project("NKCsCreateur"):
+    consoleapp()
+    language("C++")
+    cppdialect("C++17")
+    location(".")
+    files(["createur/**.cpp"])
+    # lecture et ecriture de fichiers, conteneurs, maths ; NkGeoTexte (NKGeometry) est en ligne : en-tete seulement
+    nkentseudependson(
+        # (24/12, avant la premiere construction) NKStream, NKTime, NKLogger, NKThreading ajoutes : ce que NKFileSystem
+        # peut tirer a l'edition de liens (meme liste que le banc de NKAgency, qui lit aussi des fichiers)
+        ["NKFileSystem", "NKStream", "NKTime", "NKLogger", "NKThreading", "NKMath", "NKContainers", "NKMemory", "NKCore",
+         "NKPlatform"],
+        extra_includes=["createur", "%{wks.location}/Kernel/Runtime/NKGeometry/src"],
+    )
+
+    objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
+    targetdir("%{wks.location}/Build/Bin/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
+
+    with filter("system:Windows && !options:windows-runtime=uwp && !system:XboxSeries && !system:XboxOne"):
+        usetoolchain(TC_WINDOWS)
+        defines(["WIN32_LEAN_AND_MEAN", "_UNICODE", "UNICODE"])
+    with filter("system:Linux"):
+        usetoolchain("clang-native")
+        links(["pthread"])
+    with filter("system:macOS"):
+        usetoolchain("clang-native")
+
+    with filter("config:Debug"):
+        defines(["_DEBUG", "DEBUG"])
+        optimize("Off")
+        symbols(True)
+    with filter("config:Release"):
+        defines(["NDEBUG"])
+        optimize("Speed")
+        symbols(False)

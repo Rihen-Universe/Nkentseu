@@ -1,0 +1,18 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# (24/12/2026) une coiffure du studio : cle valeur (voir createur/NKCsCreateur/NkCsMeches.h)
+# bouclee (anglaises), brun tres fonce
+raie milieu
+longueur 0.20
+variation 0.15
+gravite 0.4
+soulevement 0.5
+volume 0.012
+densite 110
+rayon_boucle 0.006
+pas_boucle 0.025
+coherence 0.8
+frisottis 0.0015
+meches_folles 0.02
+eumelanine 5
+pheomelanine 0.3
+graine 3

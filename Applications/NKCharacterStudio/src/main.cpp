@@ -9,8 +9,10 @@
 //   --subdiviser <cage.obj> <sortie.obj> <niveaux>       Catmull-Clark par-dessus une cage (NkCsLissage.h)
 //   --valider <maillage.obj> [brut.obj]                  le validateur (NkCsValidateur.h)
 //   --valider-rig <donnees> <reglages.nkmh|->            le squelette regresse sous des poses types
-// Se lance depuis la racine Nkentseu\ ; aucune fenetre.
+//   (sans argument)                                      lance la fenetre, NKCharacterStudioFenetre.exe (24/12)
+// Se lance depuis la racine Nkentseu\ ; aucune fenetre a lui (la fenetre est un autre executable).
 // -----------------------------------------------------------------------------
+#include "NKCharacterStudio/NkCsLancerFenetre.h"
 #include "NKCharacterStudio/NkCsLissage.h"
 #include "NKCharacterStudio/NkCsValidateur.h"
 #include "NKCharacterStudio/NkCsVisage.h"
@@ -51,6 +53,13 @@ int main(int argc, char **argv) {
 			return 2;
 		}
 		return (int)studio::NkCsSubdiviser(argv[2], argv[3], n);
+	}
+	// (24/12, « oui » du coordinateur) SANS argument (un double-clic) : la fenetre du studio,
+	// NKCharacterStudioFenetre.exe posee a cote ; absente, l'aide comme avant. Avec des arguments, rien ne change.
+	if (argc == 1) {
+		int32 code = 0;
+		if (studio::NkCsLancerFenetre(code))
+			return (int)code;
 	}
 	NkPrintfSortie("NKCharacterStudio : --visage <f.nkchar> <sortie.obj> | --nkchar-aller-retour <f.nkchar> <copie> | "
 				   "--source-mh <donnees> <reglages.nkmh> <sortie.obj> | --subdiviser <cage.obj> <sortie.obj> <niveaux>\n");
