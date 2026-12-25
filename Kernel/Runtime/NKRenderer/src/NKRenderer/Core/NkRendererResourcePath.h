@@ -1,5 +1,12 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkRendererResourcePath.h
+ * @brief Trouve le dossier Resources/NKRenderer quel que soit le dossier de lancement : le chemin relatif d'abord,
+ *        puis le premier dossier qui le contient en remontant depuis l'exécutable.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkRendererResourcePath.h — OU TROUVER `Resources/NKRenderer`, quel que soit
 // le dossier depuis lequel l'application a ete lancee.

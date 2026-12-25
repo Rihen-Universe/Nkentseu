@@ -12,6 +12,12 @@
 // L'editeur futur (Nogee/) iterera sur les NkIDrawable des assets en scene
 // pour les afficher en preview.
 // =============================================================================
+/**
+ * @file NkIDrawable.h
+ * @brief L'interface de tout objet qui produit des tracés (Submit), et sa catégorie de visibilité.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 #include "NkRendererTypes.h"
 #include "NkSceneContext.h"
 

@@ -11,6 +11,12 @@
 // (ex : pivot vide), drawable sans etre transformable (ex : skybox, debug HUD),
 // ou les deux (la majorite : meshes, lights, particles).
 // =============================================================================
+/**
+ * @file NkITransformable.h
+ * @brief L'interface de tout objet qui a une transformation dans le monde, et la transformation locale NkTransform.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 #include "NkRendererTypes.h"
 #include "NKMath/NkMat.h"
 #include "NKMath/NkVec.h"
