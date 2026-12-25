@@ -11,6 +11,12 @@
 // d'implementation de NkRender3D. Les sous-systemes (Shadow, VFX, Animation)
 // peuvent egalement le consommer pour rester synchronises.
 // =============================================================================
+/**
+ * @file NkSceneContext.h
+ * @brief Le contexte d'une image de rendu 3D (caméra, lumières, IBL, brouillard, temps), passé à NkRender3D::BeginScene.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 #include "NkRendererTypes.h"
 #include "NkCamera.h"
 

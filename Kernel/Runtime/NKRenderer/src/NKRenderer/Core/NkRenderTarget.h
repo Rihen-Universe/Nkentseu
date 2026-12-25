@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkRenderTarget.h
+ * @brief Le rendu dans une texture (NkRenderTarget), une enveloppe de haut niveau sur NkOffscreenTarget.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkRenderTarget.h — NKRenderer v4.0  (Core/)
 //

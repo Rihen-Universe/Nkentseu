@@ -13,6 +13,12 @@
 //  - Codes negatifs = erreur recoverable
 //  - Codes severement negatifs = erreur fatale (perte de device, OOM, etc.)
 // =============================================================================
+/**
+ * @file NkRendererResult.h
+ * @brief Les codes de résultat du renderer (NkRResult) et les aides pour les vérifier.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 #include "NKCore/NkTypes.h"
 
 namespace nkentseu {
