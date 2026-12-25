@@ -203,17 +203,17 @@ namespace nkentseu {
 					return 8;
 				case NkSLBaseType::NK_SLBaseType_Half: // FP16 natif (additif) — 2 octets
 					return 2;
-				case NkSLBaseType::NK_SLBaseType_Ivec_2:
-				case NkSLBaseType::NK_SLBaseType_Uvec_2:
+				case NkSLBaseType::NK_SLBaseType_Ivec2:
+				case NkSLBaseType::NK_SLBaseType_Uvec2:
 				case NkSLBaseType::NK_SLBaseType_Vec2:
 					return 8;
-				case NkSLBaseType::NK_SLBaseType_Dvec_2:
+				case NkSLBaseType::NK_SLBaseType_Dvec2:
 					return 16;
-				case NkSLBaseType::NK_SLBaseType_Ivec_3:
-				case NkSLBaseType::NK_SLBaseType_Uvec_3:
+				case NkSLBaseType::NK_SLBaseType_Ivec3:
+				case NkSLBaseType::NK_SLBaseType_Uvec3:
 				case NkSLBaseType::NK_SLBaseType_Vec3:
-				case NkSLBaseType::NK_SLBaseType_Ivec_4:
-				case NkSLBaseType::NK_SLBaseType_Uvec_4:
+				case NkSLBaseType::NK_SLBaseType_Ivec4:
+				case NkSLBaseType::NK_SLBaseType_Uvec4:
 				case NkSLBaseType::NK_SLBaseType_Vec4:
 					return 16;
 				case NkSLBaseType::NK_SLBaseType_Mat2:

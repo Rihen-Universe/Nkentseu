@@ -142,54 +142,54 @@ namespace nkentseu {
 				return NkSLBaseType::NK_SLBaseType_Double;
 			case NkSLTokenKind::NK_SLTokenKind_Kw_Half: // FP16 natif (additif)
 				return NkSLBaseType::NK_SLBaseType_Half;
-			case NkSLTokenKind::NK_SLTokenKind_Kw_Ivec_2:
-				return NkSLBaseType::NK_SLBaseType_Ivec_2;
-			case NkSLTokenKind::NK_SLTokenKind_Kw_Ivec_3:
-				return NkSLBaseType::NK_SLBaseType_Ivec_3;
-			case NkSLTokenKind::NK_SLTokenKind_Kw_Ivec_4:
-				return NkSLBaseType::NK_SLBaseType_Ivec_4;
-			case NkSLTokenKind::NK_SLTokenKind_Kw_Uvec_2:
-				return NkSLBaseType::NK_SLBaseType_Uvec_2;
-			case NkSLTokenKind::NK_SLTokenKind_Kw_Uvec_3:
-				return NkSLBaseType::NK_SLBaseType_Uvec_3;
-			case NkSLTokenKind::NK_SLTokenKind_Kw_Uvec_4:
-				return NkSLBaseType::NK_SLBaseType_Uvec_4;
+			case NkSLTokenKind::NK_SLTokenKind_Kw_Ivec2:
+				return NkSLBaseType::NK_SLBaseType_Ivec2;
+			case NkSLTokenKind::NK_SLTokenKind_Kw_Ivec3:
+				return NkSLBaseType::NK_SLBaseType_Ivec3;
+			case NkSLTokenKind::NK_SLTokenKind_Kw_Ivec4:
+				return NkSLBaseType::NK_SLBaseType_Ivec4;
+			case NkSLTokenKind::NK_SLTokenKind_Kw_Uvec2:
+				return NkSLBaseType::NK_SLBaseType_Uvec2;
+			case NkSLTokenKind::NK_SLTokenKind_Kw_Uvec3:
+				return NkSLBaseType::NK_SLBaseType_Uvec3;
+			case NkSLTokenKind::NK_SLTokenKind_Kw_Uvec4:
+				return NkSLBaseType::NK_SLBaseType_Uvec4;
 			case NkSLTokenKind::NK_SLTokenKind_Kw_Vec2:
 				return NkSLBaseType::NK_SLBaseType_Vec2;
 			case NkSLTokenKind::NK_SLTokenKind_Kw_Vec3:
 				return NkSLBaseType::NK_SLBaseType_Vec3;
 			case NkSLTokenKind::NK_SLTokenKind_Kw_Vec4:
 				return NkSLBaseType::NK_SLBaseType_Vec4;
-			case NkSLTokenKind::NK_SLTokenKind_Kw_Dvec_2:
-				return NkSLBaseType::NK_SLBaseType_Dvec_2;
-			case NkSLTokenKind::NK_SLTokenKind_Kw_Dvec_3:
-				return NkSLBaseType::NK_SLBaseType_Dvec_3;
-			case NkSLTokenKind::NK_SLTokenKind_Kw_Dvec_4:
-				return NkSLBaseType::NK_SLBaseType_Dvec_4;
+			case NkSLTokenKind::NK_SLTokenKind_Kw_Dvec2:
+				return NkSLBaseType::NK_SLBaseType_Dvec2;
+			case NkSLTokenKind::NK_SLTokenKind_Kw_Dvec3:
+				return NkSLBaseType::NK_SLBaseType_Dvec3;
+			case NkSLTokenKind::NK_SLTokenKind_Kw_Dvec4:
+				return NkSLBaseType::NK_SLBaseType_Dvec4;
 			case NkSLTokenKind::NK_SLTokenKind_Kw_Mat2:
 				return NkSLBaseType::NK_SLBaseType_Mat2;
 			case NkSLTokenKind::NK_SLTokenKind_Kw_Mat3:
 				return NkSLBaseType::NK_SLBaseType_Mat3;
 			case NkSLTokenKind::NK_SLTokenKind_Kw_Mat4:
 				return NkSLBaseType::NK_SLBaseType_Mat4;
-			case NkSLTokenKind::NK_SLTokenKind_Kw_Mat2_X3:
-				return NkSLBaseType::NK_SLBaseType_Mat2_X3;
-			case NkSLTokenKind::NK_SLTokenKind_Kw_Mat2_X4:
-				return NkSLBaseType::NK_SLBaseType_Mat2_X4;
-			case NkSLTokenKind::NK_SLTokenKind_Kw_Mat3_X2:
-				return NkSLBaseType::NK_SLBaseType_Mat3_X2;
-			case NkSLTokenKind::NK_SLTokenKind_Kw_Mat3_X4:
-				return NkSLBaseType::NK_SLBaseType_Mat3_X4;
-			case NkSLTokenKind::NK_SLTokenKind_Kw_Mat4_X2:
-				return NkSLBaseType::NK_SLBaseType_Mat4_X2;
-			case NkSLTokenKind::NK_SLTokenKind_Kw_Mat4_X3:
-				return NkSLBaseType::NK_SLBaseType_Mat4_X3;
-			case NkSLTokenKind::NK_SLTokenKind_Kw_Dmat_2:
-				return NkSLBaseType::NK_SLBaseType_Dmat_2;
-			case NkSLTokenKind::NK_SLTokenKind_Kw_Dmat_3:
-				return NkSLBaseType::NK_SLBaseType_Dmat_3;
-			case NkSLTokenKind::NK_SLTokenKind_Kw_Dmat_4:
-				return NkSLBaseType::NK_SLBaseType_Dmat_4;
+			case NkSLTokenKind::NK_SLTokenKind_Kw_Mat2x3:
+				return NkSLBaseType::NK_SLBaseType_Mat2x3;
+			case NkSLTokenKind::NK_SLTokenKind_Kw_Mat2x4:
+				return NkSLBaseType::NK_SLBaseType_Mat2x4;
+			case NkSLTokenKind::NK_SLTokenKind_Kw_Mat3x2:
+				return NkSLBaseType::NK_SLBaseType_Mat3x2;
+			case NkSLTokenKind::NK_SLTokenKind_Kw_Mat3x4:
+				return NkSLBaseType::NK_SLBaseType_Mat3x4;
+			case NkSLTokenKind::NK_SLTokenKind_Kw_Mat4x2:
+				return NkSLBaseType::NK_SLBaseType_Mat4x2;
+			case NkSLTokenKind::NK_SLTokenKind_Kw_Mat4x3:
+				return NkSLBaseType::NK_SLBaseType_Mat4x3;
+			case NkSLTokenKind::NK_SLTokenKind_Kw_Dmat2:
+				return NkSLBaseType::NK_SLBaseType_Dmat2;
+			case NkSLTokenKind::NK_SLTokenKind_Kw_Dmat3:
+				return NkSLBaseType::NK_SLBaseType_Dmat3;
+			case NkSLTokenKind::NK_SLTokenKind_Kw_Dmat4:
+				return NkSLBaseType::NK_SLBaseType_Dmat4;
 			case NkSLTokenKind::NK_SLTokenKind_Kw_Sampler_2D:
 				return NkSLBaseType::NK_SLBaseType_Sampler_2D;
 			case NkSLTokenKind::NK_SLTokenKind_Kw_Sampler_2D_Shadow:
@@ -1155,7 +1155,7 @@ namespace nkentseu {
 	PARSE_BINARY(ParseBitwiseXor, ParseBitwiseAnd, NkSLTokenKind::NK_SLTokenKind_Op_Xor)
 	PARSE_BINARY(ParseBitwiseAnd, ParseEquality, NkSLTokenKind::NK_SLTokenKind_Op_And)
 	PARSE_BINARY(ParseEquality, ParseRelational, NkSLTokenKind::NK_SLTokenKind_Op_Eq, NkSLTokenKind::NK_SLTokenKind_Op_Neq)
-	PARSE_BINARY(ParseRelational, ParseShift, NkSLTokenKind::NK_SLTokenKind_Op_LT, NkSLTokenKind::NK_SLTokenKind_Op_Gt, NkSLTokenKind::NK_SLTokenKind_Op_LE,
+	PARSE_BINARY(ParseRelational, ParseShift, NkSLTokenKind::NK_SLTokenKind_Op_Lt, NkSLTokenKind::NK_SLTokenKind_Op_Gt, NkSLTokenKind::NK_SLTokenKind_Op_Le,
 				 NkSLTokenKind::NK_SLTokenKind_Op_Ge)
 	PARSE_BINARY(ParseShift, ParseAdditive, NkSLTokenKind::NK_SLTokenKind_Op_Left_Shift, NkSLTokenKind::NK_SLTokenKind_Op_Right_Shift)
 	PARSE_BINARY(ParseAdditive, ParseMultiplicative, NkSLTokenKind::NK_SLTokenKind_Op_Plus, NkSLTokenKind::NK_SLTokenKind_Op_Minus)

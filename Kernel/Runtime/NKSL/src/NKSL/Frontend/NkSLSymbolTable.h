@@ -57,20 +57,20 @@ namespace nkentseu {
 			/**
 			 * @fn IsVector
 			 * @brief Indique si le type est un vecteur.
-			 * @return true de NK_SLBaseType_Ivec_2 à NK_SLBaseType_Dvec_4 : les vecteurs, mais aussi, à tort, uint, float et double.
+			 * @return true de NK_SLBaseType_Ivec2 à NK_SLBaseType_Dvec4 : les vecteurs, mais aussi, à tort, uint, float et double.
 			 * @note DÉFAUT CONNU (24/12/2026) : même cause que IsScalar, l'énumération entrelace les deux familles.
 			 */
 			bool IsVector() const {
-				return base >= NkSLBaseType::NK_SLBaseType_Ivec_2 && base <= NkSLBaseType::NK_SLBaseType_Dvec_4;
+				return base >= NkSLBaseType::NK_SLBaseType_Ivec2 && base <= NkSLBaseType::NK_SLBaseType_Dvec4;
 			}
 
 			/**
 			 * @fn IsMatrix
 			 * @brief Indique si le type est une matrice.
-			 * @return true de NK_SLBaseType_Mat2 à NK_SLBaseType_Dmat_4.
+			 * @return true de NK_SLBaseType_Mat2 à NK_SLBaseType_Dmat4.
 			 */
 			bool IsMatrix() const {
-				return base >= NkSLBaseType::NK_SLBaseType_Mat2 && base <= NkSLBaseType::NK_SLBaseType_Dmat_4;
+				return base >= NkSLBaseType::NK_SLBaseType_Mat2 && base <= NkSLBaseType::NK_SLBaseType_Dmat4;
 			}
 
 			/**

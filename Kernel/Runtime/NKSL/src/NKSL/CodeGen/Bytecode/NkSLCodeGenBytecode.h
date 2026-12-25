@@ -43,7 +43,7 @@ namespace nkentseu {
 
 		private:
 			// ── Catégories de symboles ───────────────────────────────────────────
-			enum class SymKind : uint8 { NK_SymKind_Input, NK_SymKind_Output, NK_SymKind_Uniform, NK_SymKind_Local, NK_SymKind_Sampler, NK_SymKind_Ubo_Instance };
+			enum class SymKind : uint8 { NK_SymKind_Input, NK_SymKind_Output, NK_SymKind_Uniform, NK_SymKind_Local, NK_SymKind_Sampler, NK_SymKind_UBO_Instance };
 
 			struct Sym {
 					SymKind kind;

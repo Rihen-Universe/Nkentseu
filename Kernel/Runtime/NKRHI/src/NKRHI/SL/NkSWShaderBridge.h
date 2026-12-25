@@ -130,13 +130,13 @@ namespace nkentseu {
 					return 12;
 				case NkSLBaseType::NK_SLBaseType_Vec4:
 					return 16;
-				case NkSLBaseType::NK_SLBaseType_Uvec_4:
+				case NkSLBaseType::NK_SLBaseType_Uvec4:
 					return 4;
-				case NkSLBaseType::NK_SLBaseType_Ivec_2:
+				case NkSLBaseType::NK_SLBaseType_Ivec2:
 					return 8;
-				case NkSLBaseType::NK_SLBaseType_Ivec_3:
+				case NkSLBaseType::NK_SLBaseType_Ivec3:
 					return 12;
-				case NkSLBaseType::NK_SLBaseType_Ivec_4:
+				case NkSLBaseType::NK_SLBaseType_Ivec4:
 					return 16;
 				default:
 					return 4;
@@ -163,7 +163,7 @@ namespace nkentseu {
 			if (location == 1) {
 				if (type == NkSLBaseType::NK_SLBaseType_Vec2)
 					return AttrSemantic::UV;
-				if (type == NkSLBaseType::NK_SLBaseType_Vec3 || type == NkSLBaseType::NK_SLBaseType_Vec4 || type == NkSLBaseType::NK_SLBaseType_Uvec_4)
+				if (type == NkSLBaseType::NK_SLBaseType_Vec3 || type == NkSLBaseType::NK_SLBaseType_Vec4 || type == NkSLBaseType::NK_SLBaseType_Uvec4)
 					return AttrSemantic::COLOR;
 			}
 
@@ -272,7 +272,7 @@ namespace nkentseu {
 					z = RdF(src, a.offset + 8);
 					w = RdF(src, a.offset + 12);
 					break;
-				case NkSLBaseType::NK_SLBaseType_Uvec_4: {
+				case NkSLBaseType::NK_SLBaseType_Uvec4: {
 					const uint8 *cp = src + a.offset;
 					x = cp[0] / 255.f;
 					y = cp[1] / 255.f;
@@ -280,7 +280,7 @@ namespace nkentseu {
 					w = cp[3] / 255.f;
 					break;
 				}
-				case NkSLBaseType::NK_SLBaseType_Ivec_2: {
+				case NkSLBaseType::NK_SLBaseType_Ivec2: {
 					int32 ix, iy;
 					memcpy(&ix, src + a.offset, 4);
 					memcpy(&iy, src + a.offset + 4, 4);
@@ -288,7 +288,7 @@ namespace nkentseu {
 					y = (float)iy;
 					break;
 				}
-				case NkSLBaseType::NK_SLBaseType_Ivec_3: {
+				case NkSLBaseType::NK_SLBaseType_Ivec3: {
 					int32 ix, iy, iz;
 					memcpy(&ix, src + a.offset, 4);
 					memcpy(&iy, src + a.offset + 4, 4);
@@ -422,7 +422,7 @@ namespace nkentseu {
 							cr = x;
 							cg = y;
 							cb = z;
-							ca = (attrs[i].type == NkSLBaseType::NK_SLBaseType_Vec4 || attrs[i].type == NkSLBaseType::NK_SLBaseType_Uvec_4)
+							ca = (attrs[i].type == NkSLBaseType::NK_SLBaseType_Vec4 || attrs[i].type == NkSLBaseType::NK_SLBaseType_Uvec4)
 									 ? w
 									 : 1.f;
 							break;

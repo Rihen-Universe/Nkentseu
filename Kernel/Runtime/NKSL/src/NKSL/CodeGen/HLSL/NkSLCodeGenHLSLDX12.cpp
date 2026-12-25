@@ -140,19 +140,19 @@ namespace nkentseu {
 				return "bool";
 			case NkSLBaseType::NK_SLBaseType_Int:
 				return "int";
-			case NkSLBaseType::NK_SLBaseType_Ivec_2:
+			case NkSLBaseType::NK_SLBaseType_Ivec2:
 				return "int2";
-			case NkSLBaseType::NK_SLBaseType_Ivec_3:
+			case NkSLBaseType::NK_SLBaseType_Ivec3:
 				return "int3";
-			case NkSLBaseType::NK_SLBaseType_Ivec_4:
+			case NkSLBaseType::NK_SLBaseType_Ivec4:
 				return "int4";
 			case NkSLBaseType::NK_SLBaseType_Uint:
 				return "uint";
-			case NkSLBaseType::NK_SLBaseType_Uvec_2:
+			case NkSLBaseType::NK_SLBaseType_Uvec2:
 				return "uint2";
-			case NkSLBaseType::NK_SLBaseType_Uvec_3:
+			case NkSLBaseType::NK_SLBaseType_Uvec3:
 				return "uint3";
-			case NkSLBaseType::NK_SLBaseType_Uvec_4:
+			case NkSLBaseType::NK_SLBaseType_Uvec4:
 				return "uint4";
 			case NkSLBaseType::NK_SLBaseType_Float:
 				return "float";
@@ -166,11 +166,11 @@ namespace nkentseu {
 				return "double";
 			case NkSLBaseType::NK_SLBaseType_Half: // FP16 natif (additif) — mot-clé HLSL natif
 				return "half";
-			case NkSLBaseType::NK_SLBaseType_Dvec_2:
+			case NkSLBaseType::NK_SLBaseType_Dvec2:
 				return "double2";
-			case NkSLBaseType::NK_SLBaseType_Dvec_3:
+			case NkSLBaseType::NK_SLBaseType_Dvec3:
 				return "double3";
-			case NkSLBaseType::NK_SLBaseType_Dvec_4:
+			case NkSLBaseType::NK_SLBaseType_Dvec4:
 				return "double4";
 			case NkSLBaseType::NK_SLBaseType_Mat2:
 				return "column_major float2x2";
@@ -178,17 +178,17 @@ namespace nkentseu {
 				return "column_major float3x3";
 			case NkSLBaseType::NK_SLBaseType_Mat4:
 				return "column_major float4x4";
-			case NkSLBaseType::NK_SLBaseType_Mat2_X3:
+			case NkSLBaseType::NK_SLBaseType_Mat2x3:
 				return "column_major float2x3";
-			case NkSLBaseType::NK_SLBaseType_Mat2_X4:
+			case NkSLBaseType::NK_SLBaseType_Mat2x4:
 				return "column_major float2x4";
-			case NkSLBaseType::NK_SLBaseType_Mat3_X2:
+			case NkSLBaseType::NK_SLBaseType_Mat3x2:
 				return "column_major float3x2";
-			case NkSLBaseType::NK_SLBaseType_Mat3_X4:
+			case NkSLBaseType::NK_SLBaseType_Mat3x4:
 				return "column_major float3x4";
-			case NkSLBaseType::NK_SLBaseType_Mat4_X2:
+			case NkSLBaseType::NK_SLBaseType_Mat4x2:
 				return "column_major float4x2";
-			case NkSLBaseType::NK_SLBaseType_Mat4_X3:
+			case NkSLBaseType::NK_SLBaseType_Mat4x3:
 				return "column_major float4x3";
 			case NkSLBaseType::NK_SLBaseType_Sampler_2D:
 				return "Texture2D";

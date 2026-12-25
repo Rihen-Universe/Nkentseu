@@ -425,19 +425,19 @@ namespace nkentseu {
 				return "bool";
 			case NkSLBaseType::NK_SLBaseType_Int:
 				return "int";
-			case NkSLBaseType::NK_SLBaseType_Ivec_2:
+			case NkSLBaseType::NK_SLBaseType_Ivec2:
 				return "ivec2";
-			case NkSLBaseType::NK_SLBaseType_Ivec_3:
+			case NkSLBaseType::NK_SLBaseType_Ivec3:
 				return "ivec3";
-			case NkSLBaseType::NK_SLBaseType_Ivec_4:
+			case NkSLBaseType::NK_SLBaseType_Ivec4:
 				return "ivec4";
 			case NkSLBaseType::NK_SLBaseType_Uint:
 				return "uint";
-			case NkSLBaseType::NK_SLBaseType_Uvec_2:
+			case NkSLBaseType::NK_SLBaseType_Uvec2:
 				return "uvec2";
-			case NkSLBaseType::NK_SLBaseType_Uvec_3:
+			case NkSLBaseType::NK_SLBaseType_Uvec3:
 				return "uvec3";
-			case NkSLBaseType::NK_SLBaseType_Uvec_4:
+			case NkSLBaseType::NK_SLBaseType_Uvec4:
 				return "uvec4";
 			case NkSLBaseType::NK_SLBaseType_Float:
 				return "float";
@@ -660,15 +660,15 @@ namespace nkentseu {
 							 // on reste conservateur aussi pour le widening half->float ici).
 							 {"half", NkSLBaseType::NK_SLBaseType_Half},
 							 {"vec2", NkSLBaseType::NK_SLBaseType_Vec2},	  {"vec3", NkSLBaseType::NK_SLBaseType_Vec3},
-							 {"vec4", NkSLBaseType::NK_SLBaseType_Vec4},	  {"ivec2", NkSLBaseType::NK_SLBaseType_Ivec_2},
-							 {"ivec3", NkSLBaseType::NK_SLBaseType_Ivec_3},	  {"ivec4", NkSLBaseType::NK_SLBaseType_Ivec_4},
-							 {"uvec2", NkSLBaseType::NK_SLBaseType_Uvec_2},	  {"uvec3", NkSLBaseType::NK_SLBaseType_Uvec_3},
-							 {"uvec4", NkSLBaseType::NK_SLBaseType_Uvec_4},	  {"mat2", NkSLBaseType::NK_SLBaseType_Mat2},
+							 {"vec4", NkSLBaseType::NK_SLBaseType_Vec4},	  {"ivec2", NkSLBaseType::NK_SLBaseType_Ivec2},
+							 {"ivec3", NkSLBaseType::NK_SLBaseType_Ivec3},	  {"ivec4", NkSLBaseType::NK_SLBaseType_Ivec4},
+							 {"uvec2", NkSLBaseType::NK_SLBaseType_Uvec2},	  {"uvec3", NkSLBaseType::NK_SLBaseType_Uvec3},
+							 {"uvec4", NkSLBaseType::NK_SLBaseType_Uvec4},	  {"mat2", NkSLBaseType::NK_SLBaseType_Mat2},
 							 {"mat3", NkSLBaseType::NK_SLBaseType_Mat3},	  {"mat4", NkSLBaseType::NK_SLBaseType_Mat4},
-							 {"mat2x2", NkSLBaseType::NK_SLBaseType_Mat2},	  {"mat2x3", NkSLBaseType::NK_SLBaseType_Mat2_X3},
-							 {"mat2x4", NkSLBaseType::NK_SLBaseType_Mat2_X4}, {"mat3x2", NkSLBaseType::NK_SLBaseType_Mat3_X2},
-							 {"mat3x4", NkSLBaseType::NK_SLBaseType_Mat3_X4}, {"mat4x2", NkSLBaseType::NK_SLBaseType_Mat4_X2},
-							 {"mat4x3", NkSLBaseType::NK_SLBaseType_Mat4_X3}, {nullptr, NkSLBaseType::NK_SLBaseType_Unknown}};
+							 {"mat2x2", NkSLBaseType::NK_SLBaseType_Mat2},	  {"mat2x3", NkSLBaseType::NK_SLBaseType_Mat2x3},
+							 {"mat2x4", NkSLBaseType::NK_SLBaseType_Mat2x4}, {"mat3x2", NkSLBaseType::NK_SLBaseType_Mat3x2},
+							 {"mat3x4", NkSLBaseType::NK_SLBaseType_Mat3x4}, {"mat4x2", NkSLBaseType::NK_SLBaseType_Mat4x2},
+							 {"mat4x3", NkSLBaseType::NK_SLBaseType_Mat4x3}, {nullptr, NkSLBaseType::NK_SLBaseType_Unknown}};
 
 		for (int i = 0; kConstructors[i].name; i++) {
 			if (call->callee == kConstructors[i].name)
@@ -769,23 +769,23 @@ namespace nkentseu {
 			if (base.ScalarBase() == NkSLBaseType::NK_SLBaseType_Float)
 				result.base = NkSLBaseType::NK_SLBaseType_Vec2;
 			if (base.ScalarBase() == NkSLBaseType::NK_SLBaseType_Int)
-				result.base = NkSLBaseType::NK_SLBaseType_Ivec_2;
+				result.base = NkSLBaseType::NK_SLBaseType_Ivec2;
 			if (base.ScalarBase() == NkSLBaseType::NK_SLBaseType_Uint)
-				result.base = NkSLBaseType::NK_SLBaseType_Uvec_2;
+				result.base = NkSLBaseType::NK_SLBaseType_Uvec2;
 		} else if (n == 3) {
 			if (base.ScalarBase() == NkSLBaseType::NK_SLBaseType_Float)
 				result.base = NkSLBaseType::NK_SLBaseType_Vec3;
 			if (base.ScalarBase() == NkSLBaseType::NK_SLBaseType_Int)
-				result.base = NkSLBaseType::NK_SLBaseType_Ivec_3;
+				result.base = NkSLBaseType::NK_SLBaseType_Ivec3;
 			if (base.ScalarBase() == NkSLBaseType::NK_SLBaseType_Uint)
-				result.base = NkSLBaseType::NK_SLBaseType_Uvec_3;
+				result.base = NkSLBaseType::NK_SLBaseType_Uvec3;
 		} else if (n == 4) {
 			if (base.ScalarBase() == NkSLBaseType::NK_SLBaseType_Float)
 				result.base = NkSLBaseType::NK_SLBaseType_Vec4;
 			if (base.ScalarBase() == NkSLBaseType::NK_SLBaseType_Int)
-				result.base = NkSLBaseType::NK_SLBaseType_Ivec_4;
+				result.base = NkSLBaseType::NK_SLBaseType_Ivec4;
 			if (base.ScalarBase() == NkSLBaseType::NK_SLBaseType_Uint)
-				result.base = NkSLBaseType::NK_SLBaseType_Uvec_4;
+				result.base = NkSLBaseType::NK_SLBaseType_Uvec4;
 		} else {
 			Error(line, "Swizzle with more than 4 components");
 		}

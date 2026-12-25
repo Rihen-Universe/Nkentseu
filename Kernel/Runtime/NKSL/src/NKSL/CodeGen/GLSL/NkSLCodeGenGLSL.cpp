@@ -27,19 +27,19 @@ namespace nkentseu {
 				return "bool";
 			case NkSLBaseType::NK_SLBaseType_Int:
 				return "int";
-			case NkSLBaseType::NK_SLBaseType_Ivec_2:
+			case NkSLBaseType::NK_SLBaseType_Ivec2:
 				return "ivec2";
-			case NkSLBaseType::NK_SLBaseType_Ivec_3:
+			case NkSLBaseType::NK_SLBaseType_Ivec3:
 				return "ivec3";
-			case NkSLBaseType::NK_SLBaseType_Ivec_4:
+			case NkSLBaseType::NK_SLBaseType_Ivec4:
 				return "ivec4";
 			case NkSLBaseType::NK_SLBaseType_Uint:
 				return "uint";
-			case NkSLBaseType::NK_SLBaseType_Uvec_2:
+			case NkSLBaseType::NK_SLBaseType_Uvec2:
 				return "uvec2";
-			case NkSLBaseType::NK_SLBaseType_Uvec_3:
+			case NkSLBaseType::NK_SLBaseType_Uvec3:
 				return "uvec3";
-			case NkSLBaseType::NK_SLBaseType_Uvec_4:
+			case NkSLBaseType::NK_SLBaseType_Uvec4:
 				return "uvec4";
 			case NkSLBaseType::NK_SLBaseType_Float:
 				return "float";
@@ -58,11 +58,11 @@ namespace nkentseu {
 				return "accelerationStructureEXT";
 			case NkSLBaseType::NK_SLBaseType_Ray_Query:
 				return "rayQueryEXT";
-			case NkSLBaseType::NK_SLBaseType_Dvec_2:
+			case NkSLBaseType::NK_SLBaseType_Dvec2:
 				return "dvec2";
-			case NkSLBaseType::NK_SLBaseType_Dvec_3:
+			case NkSLBaseType::NK_SLBaseType_Dvec3:
 				return "dvec3";
-			case NkSLBaseType::NK_SLBaseType_Dvec_4:
+			case NkSLBaseType::NK_SLBaseType_Dvec4:
 				return "dvec4";
 			case NkSLBaseType::NK_SLBaseType_Mat2:
 				return "mat2";
@@ -70,23 +70,23 @@ namespace nkentseu {
 				return "mat3";
 			case NkSLBaseType::NK_SLBaseType_Mat4:
 				return "mat4";
-			case NkSLBaseType::NK_SLBaseType_Mat2_X3:
+			case NkSLBaseType::NK_SLBaseType_Mat2x3:
 				return "mat2x3";
-			case NkSLBaseType::NK_SLBaseType_Mat2_X4:
+			case NkSLBaseType::NK_SLBaseType_Mat2x4:
 				return "mat2x4";
-			case NkSLBaseType::NK_SLBaseType_Mat3_X2:
+			case NkSLBaseType::NK_SLBaseType_Mat3x2:
 				return "mat3x2";
-			case NkSLBaseType::NK_SLBaseType_Mat3_X4:
+			case NkSLBaseType::NK_SLBaseType_Mat3x4:
 				return "mat3x4";
-			case NkSLBaseType::NK_SLBaseType_Mat4_X2:
+			case NkSLBaseType::NK_SLBaseType_Mat4x2:
 				return "mat4x2";
-			case NkSLBaseType::NK_SLBaseType_Mat4_X3:
+			case NkSLBaseType::NK_SLBaseType_Mat4x3:
 				return "mat4x3";
-			case NkSLBaseType::NK_SLBaseType_Dmat_2:
+			case NkSLBaseType::NK_SLBaseType_Dmat2:
 				return "dmat2";
-			case NkSLBaseType::NK_SLBaseType_Dmat_3:
+			case NkSLBaseType::NK_SLBaseType_Dmat3:
 				return "dmat3";
-			case NkSLBaseType::NK_SLBaseType_Dmat_4:
+			case NkSLBaseType::NK_SLBaseType_Dmat4:
 				return "dmat4";
 			case NkSLBaseType::NK_SLBaseType_Sampler_2D:
 				return "sampler2D";
@@ -302,17 +302,17 @@ namespace nkentseu {
 					size = 4;
 					break;
 				case NkSLBaseType::NK_SLBaseType_Vec2:
-				case NkSLBaseType::NK_SLBaseType_Ivec_2:
+				case NkSLBaseType::NK_SLBaseType_Ivec2:
 					align = 8;
 					size = 8;
 					break;
 				case NkSLBaseType::NK_SLBaseType_Vec3:
-				case NkSLBaseType::NK_SLBaseType_Ivec_3:
+				case NkSLBaseType::NK_SLBaseType_Ivec3:
 					align = 16;
 					size = 12;
 					break;
 				case NkSLBaseType::NK_SLBaseType_Vec4:
-				case NkSLBaseType::NK_SLBaseType_Ivec_4:
+				case NkSLBaseType::NK_SLBaseType_Ivec4:
 					align = 16;
 					size = 16;
 					break;
@@ -905,19 +905,19 @@ namespace nkentseu {
 				return "bool";
 			case NkSLBaseType::NK_SLBaseType_Int:
 				return "int";
-			case NkSLBaseType::NK_SLBaseType_Ivec_2:
+			case NkSLBaseType::NK_SLBaseType_Ivec2:
 				return "ivec2";
-			case NkSLBaseType::NK_SLBaseType_Ivec_3:
+			case NkSLBaseType::NK_SLBaseType_Ivec3:
 				return "ivec3";
-			case NkSLBaseType::NK_SLBaseType_Ivec_4:
+			case NkSLBaseType::NK_SLBaseType_Ivec4:
 				return "ivec4";
 			case NkSLBaseType::NK_SLBaseType_Uint:
 				return "uint";
-			case NkSLBaseType::NK_SLBaseType_Uvec_2:
+			case NkSLBaseType::NK_SLBaseType_Uvec2:
 				return "uvec2";
-			case NkSLBaseType::NK_SLBaseType_Uvec_3:
+			case NkSLBaseType::NK_SLBaseType_Uvec3:
 				return "uvec3";
-			case NkSLBaseType::NK_SLBaseType_Uvec_4:
+			case NkSLBaseType::NK_SLBaseType_Uvec4:
 				return "uvec4";
 			case NkSLBaseType::NK_SLBaseType_Float:
 				return "float";
@@ -929,11 +929,11 @@ namespace nkentseu {
 				return "vec4";
 			case NkSLBaseType::NK_SLBaseType_Double:
 				return "double";
-			case NkSLBaseType::NK_SLBaseType_Dvec_2:
+			case NkSLBaseType::NK_SLBaseType_Dvec2:
 				return "dvec2";
-			case NkSLBaseType::NK_SLBaseType_Dvec_3:
+			case NkSLBaseType::NK_SLBaseType_Dvec3:
 				return "dvec3";
-			case NkSLBaseType::NK_SLBaseType_Dvec_4:
+			case NkSLBaseType::NK_SLBaseType_Dvec4:
 				return "dvec4";
 			case NkSLBaseType::NK_SLBaseType_Mat2:
 				return "mat2";
@@ -941,23 +941,23 @@ namespace nkentseu {
 				return "mat3";
 			case NkSLBaseType::NK_SLBaseType_Mat4:
 				return "mat4";
-			case NkSLBaseType::NK_SLBaseType_Mat2_X3:
+			case NkSLBaseType::NK_SLBaseType_Mat2x3:
 				return "mat2x3";
-			case NkSLBaseType::NK_SLBaseType_Mat2_X4:
+			case NkSLBaseType::NK_SLBaseType_Mat2x4:
 				return "mat2x4";
-			case NkSLBaseType::NK_SLBaseType_Mat3_X2:
+			case NkSLBaseType::NK_SLBaseType_Mat3x2:
 				return "mat3x2";
-			case NkSLBaseType::NK_SLBaseType_Mat3_X4:
+			case NkSLBaseType::NK_SLBaseType_Mat3x4:
 				return "mat3x4";
-			case NkSLBaseType::NK_SLBaseType_Mat4_X2:
+			case NkSLBaseType::NK_SLBaseType_Mat4x2:
 				return "mat4x2";
-			case NkSLBaseType::NK_SLBaseType_Mat4_X3:
+			case NkSLBaseType::NK_SLBaseType_Mat4x3:
 				return "mat4x3";
-			case NkSLBaseType::NK_SLBaseType_Dmat_2:
+			case NkSLBaseType::NK_SLBaseType_Dmat2:
 				return "dmat2";
-			case NkSLBaseType::NK_SLBaseType_Dmat_3:
+			case NkSLBaseType::NK_SLBaseType_Dmat3:
 				return "dmat3";
-			case NkSLBaseType::NK_SLBaseType_Dmat_4:
+			case NkSLBaseType::NK_SLBaseType_Dmat4:
 				return "dmat4";
 			case NkSLBaseType::NK_SLBaseType_Sampler_2D:
 				return "sampler2D";

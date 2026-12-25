@@ -124,15 +124,15 @@ namespace nkentseu {
 			return true;
 		}
 		if (name == "ivec2") {
-			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Ivec_2;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Ivec2;
 			return true;
 		}
 		if (name == "ivec3") {
-			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Ivec_3;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Ivec3;
 			return true;
 		}
 		if (name == "ivec4") {
-			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Ivec_4;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Ivec4;
 			return true;
 		}
 		if (name == "mat3") {
@@ -162,11 +162,11 @@ namespace nkentseu {
 				return "vec3";
 			case NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Vec4:
 				return "vec4";
-			case NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Ivec_2:
+			case NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Ivec2:
 				return "ivec2";
-			case NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Ivec_3:
+			case NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Ivec3:
 				return "ivec3";
-			case NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Ivec_4:
+			case NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Ivec4:
 				return "ivec4";
 			case NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Mat3:
 				return "mat3";

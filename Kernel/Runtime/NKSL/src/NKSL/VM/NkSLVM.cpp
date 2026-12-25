@@ -157,7 +157,7 @@ namespace nkentseu {
 				case NkSLOp::NK_SLOp_Op_Loadk:
 					A = prog.constants[(uint32)in.imm];
 					break;
-				case NkSLOp::NK_SLOp_Op_Mov:
+				case NkSLOp::NK_SLOp_Op_MOV:
 					A = reg[in.b];
 					break;
 
@@ -287,13 +287,13 @@ namespace nkentseu {
 					A = VMatMul(reg[in.b], reg[in.c]);
 					break;
 
-				case NkSLOp::NK_SLOp_Op_LT:
+				case NkSLOp::NK_SLOp_Op_Lt:
 					A = VScalar(reg[in.b].v[0] < reg[in.c].v[0] ? 1.f : 0.f);
 					break;
 				case NkSLOp::NK_SLOp_Op_Gt:
 					A = VScalar(reg[in.b].v[0] > reg[in.c].v[0] ? 1.f : 0.f);
 					break;
-				case NkSLOp::NK_SLOp_Op_LE:
+				case NkSLOp::NK_SLOp_Op_Le:
 					A = VScalar(reg[in.b].v[0] <= reg[in.c].v[0] ? 1.f : 0.f);
 					break;
 				case NkSLOp::NK_SLOp_Op_Ge:
@@ -336,13 +336,13 @@ namespace nkentseu {
 					A = VScalar(a);
 					break;
 				}
-				case NkSLOp::NK_SLOp_Op_Cmp_LT:
+				case NkSLOp::NK_SLOp_Op_Cmp_Lt:
 					A = VBin(reg[in.b], reg[in.c], [](float x, float y) { return x < y ? 1.f : 0.f; });
 					break;
 				case NkSLOp::NK_SLOp_Op_Cmp_Gt:
 					A = VBin(reg[in.b], reg[in.c], [](float x, float y) { return x > y ? 1.f : 0.f; });
 					break;
-				case NkSLOp::NK_SLOp_Op_Cmp_LE:
+				case NkSLOp::NK_SLOp_Op_Cmp_Le:
 					A = VBin(reg[in.b], reg[in.c], [](float x, float y) { return x <= y ? 1.f : 0.f; });
 					break;
 				case NkSLOp::NK_SLOp_Op_Cmp_Ge:

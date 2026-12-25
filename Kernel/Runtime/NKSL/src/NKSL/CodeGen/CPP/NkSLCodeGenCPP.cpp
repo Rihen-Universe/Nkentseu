@@ -25,19 +25,19 @@ namespace nkentseu {
 				return "bool";
 			case NkSLBaseType::NK_SLBaseType_Int:
 				return "int32";
-			case NkSLBaseType::NK_SLBaseType_Ivec_2:
+			case NkSLBaseType::NK_SLBaseType_Ivec2:
 				return "NkVec2i";
-			case NkSLBaseType::NK_SLBaseType_Ivec_3:
+			case NkSLBaseType::NK_SLBaseType_Ivec3:
 				return "NkVec3i";
-			case NkSLBaseType::NK_SLBaseType_Ivec_4:
+			case NkSLBaseType::NK_SLBaseType_Ivec4:
 				return "NkVec4i";
 			case NkSLBaseType::NK_SLBaseType_Uint:
 				return "uint32";
-			case NkSLBaseType::NK_SLBaseType_Uvec_2:
+			case NkSLBaseType::NK_SLBaseType_Uvec2:
 				return "NkVec2u";
-			case NkSLBaseType::NK_SLBaseType_Uvec_3:
+			case NkSLBaseType::NK_SLBaseType_Uvec3:
 				return "NkVec3u";
-			case NkSLBaseType::NK_SLBaseType_Uvec_4:
+			case NkSLBaseType::NK_SLBaseType_Uvec4:
 				return "NkVec4u";
 			case NkSLBaseType::NK_SLBaseType_Float:
 				return "float32";
@@ -49,11 +49,11 @@ namespace nkentseu {
 				return "NkVec4f";
 			case NkSLBaseType::NK_SLBaseType_Double:
 				return "float64";
-			case NkSLBaseType::NK_SLBaseType_Dvec_2:
+			case NkSLBaseType::NK_SLBaseType_Dvec2:
 				return "NkVec2d";
-			case NkSLBaseType::NK_SLBaseType_Dvec_3:
+			case NkSLBaseType::NK_SLBaseType_Dvec3:
 				return "NkVec3d";
-			case NkSLBaseType::NK_SLBaseType_Dvec_4:
+			case NkSLBaseType::NK_SLBaseType_Dvec4:
 				return "NkVec4d";
 			case NkSLBaseType::NK_SLBaseType_Mat2:
 				return "NkMat2f";

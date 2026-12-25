@@ -27,41 +27,41 @@ namespace nkentseu {
 		{"double", NkSLTokenKind::NK_SLTokenKind_Kw_Double},
 		{"half", NkSLTokenKind::NK_SLTokenKind_Kw_Half}, // FP16 natif (additif)
 		// Vecteurs bool
-		{"bvec2", NkSLTokenKind::NK_SLTokenKind_Kw_Bvec_2},
-		{"bvec3", NkSLTokenKind::NK_SLTokenKind_Kw_Bvec_3},
-		{"bvec4", NkSLTokenKind::NK_SLTokenKind_Kw_Bvec_4},
+		{"bvec2", NkSLTokenKind::NK_SLTokenKind_Kw_Bvec2},
+		{"bvec3", NkSLTokenKind::NK_SLTokenKind_Kw_Bvec3},
+		{"bvec4", NkSLTokenKind::NK_SLTokenKind_Kw_Bvec4},
 		// Vecteurs int
-		{"ivec2", NkSLTokenKind::NK_SLTokenKind_Kw_Ivec_2},
-		{"ivec3", NkSLTokenKind::NK_SLTokenKind_Kw_Ivec_3},
-		{"ivec4", NkSLTokenKind::NK_SLTokenKind_Kw_Ivec_4},
+		{"ivec2", NkSLTokenKind::NK_SLTokenKind_Kw_Ivec2},
+		{"ivec3", NkSLTokenKind::NK_SLTokenKind_Kw_Ivec3},
+		{"ivec4", NkSLTokenKind::NK_SLTokenKind_Kw_Ivec4},
 		// Vecteurs uint
-		{"uvec2", NkSLTokenKind::NK_SLTokenKind_Kw_Uvec_2},
-		{"uvec3", NkSLTokenKind::NK_SLTokenKind_Kw_Uvec_3},
-		{"uvec4", NkSLTokenKind::NK_SLTokenKind_Kw_Uvec_4},
+		{"uvec2", NkSLTokenKind::NK_SLTokenKind_Kw_Uvec2},
+		{"uvec3", NkSLTokenKind::NK_SLTokenKind_Kw_Uvec3},
+		{"uvec4", NkSLTokenKind::NK_SLTokenKind_Kw_Uvec4},
 		// Vecteurs float
 		{"vec2", NkSLTokenKind::NK_SLTokenKind_Kw_Vec2},
 		{"vec3", NkSLTokenKind::NK_SLTokenKind_Kw_Vec3},
 		{"vec4", NkSLTokenKind::NK_SLTokenKind_Kw_Vec4},
 		// Vecteurs double
-		{"dvec2", NkSLTokenKind::NK_SLTokenKind_Kw_Dvec_2},
-		{"dvec3", NkSLTokenKind::NK_SLTokenKind_Kw_Dvec_3},
-		{"dvec4", NkSLTokenKind::NK_SLTokenKind_Kw_Dvec_4},
+		{"dvec2", NkSLTokenKind::NK_SLTokenKind_Kw_Dvec2},
+		{"dvec3", NkSLTokenKind::NK_SLTokenKind_Kw_Dvec3},
+		{"dvec4", NkSLTokenKind::NK_SLTokenKind_Kw_Dvec4},
 		// Matrices
 		{"mat2", NkSLTokenKind::NK_SLTokenKind_Kw_Mat2},
 		{"mat3", NkSLTokenKind::NK_SLTokenKind_Kw_Mat3},
 		{"mat4", NkSLTokenKind::NK_SLTokenKind_Kw_Mat4},
-		{"mat2x2", NkSLTokenKind::NK_SLTokenKind_Kw_Mat2_X2},
-		{"mat2x3", NkSLTokenKind::NK_SLTokenKind_Kw_Mat2_X3},
-		{"mat2x4", NkSLTokenKind::NK_SLTokenKind_Kw_Mat2_X4},
-		{"mat3x2", NkSLTokenKind::NK_SLTokenKind_Kw_Mat3_X2},
-		{"mat3x3", NkSLTokenKind::NK_SLTokenKind_Kw_Mat3_X3},
-		{"mat3x4", NkSLTokenKind::NK_SLTokenKind_Kw_Mat3_X4},
-		{"mat4x2", NkSLTokenKind::NK_SLTokenKind_Kw_Mat4_X2},
-		{"mat4x3", NkSLTokenKind::NK_SLTokenKind_Kw_Mat4_X3},
-		{"mat4x4", NkSLTokenKind::NK_SLTokenKind_Kw_Mat4_X4},
-		{"dmat2", NkSLTokenKind::NK_SLTokenKind_Kw_Dmat_2},
-		{"dmat3", NkSLTokenKind::NK_SLTokenKind_Kw_Dmat_3},
-		{"dmat4", NkSLTokenKind::NK_SLTokenKind_Kw_Dmat_4},
+		{"mat2x2", NkSLTokenKind::NK_SLTokenKind_Kw_Mat2x2},
+		{"mat2x3", NkSLTokenKind::NK_SLTokenKind_Kw_Mat2x3},
+		{"mat2x4", NkSLTokenKind::NK_SLTokenKind_Kw_Mat2x4},
+		{"mat3x2", NkSLTokenKind::NK_SLTokenKind_Kw_Mat3x2},
+		{"mat3x3", NkSLTokenKind::NK_SLTokenKind_Kw_Mat3x3},
+		{"mat3x4", NkSLTokenKind::NK_SLTokenKind_Kw_Mat3x4},
+		{"mat4x2", NkSLTokenKind::NK_SLTokenKind_Kw_Mat4x2},
+		{"mat4x3", NkSLTokenKind::NK_SLTokenKind_Kw_Mat4x3},
+		{"mat4x4", NkSLTokenKind::NK_SLTokenKind_Kw_Mat4x4},
+		{"dmat2", NkSLTokenKind::NK_SLTokenKind_Kw_Dmat2},
+		{"dmat3", NkSLTokenKind::NK_SLTokenKind_Kw_Dmat3},
+		{"dmat4", NkSLTokenKind::NK_SLTokenKind_Kw_Dmat4},
 		// Samplers
 		{"sampler2D", NkSLTokenKind::NK_SLTokenKind_Kw_Sampler_2D},
 		{"sampler2DShadow", NkSLTokenKind::NK_SLTokenKind_Kw_Sampler_2D_Shadow},
@@ -535,7 +535,7 @@ namespace nkentseu {
 					tok.text += '<';
 					tok.kind = twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Left_Shift_Assign, NkSLTokenKind::NK_SLTokenKind_Op_Left_Shift);
 				} else
-					tok.kind = twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_LE, NkSLTokenKind::NK_SLTokenKind_Op_LT);
+					tok.kind = twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Le, NkSLTokenKind::NK_SLTokenKind_Op_Lt);
 				break;
 			case '>':
 				if (Match('>')) {

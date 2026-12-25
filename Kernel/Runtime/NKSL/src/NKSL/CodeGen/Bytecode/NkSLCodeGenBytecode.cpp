@@ -43,17 +43,17 @@ namespace nkentseu {
 				size = 4;
 				break;
 			case NkSLBaseType::NK_SLBaseType_Vec2:
-			case NkSLBaseType::NK_SLBaseType_Ivec_2:
+			case NkSLBaseType::NK_SLBaseType_Ivec2:
 				align = 8;
 				size = 8;
 				break;
 			case NkSLBaseType::NK_SLBaseType_Vec3:
-			case NkSLBaseType::NK_SLBaseType_Ivec_3:
+			case NkSLBaseType::NK_SLBaseType_Ivec3:
 				align = 16;
 				size = 12;
 				break;
 			case NkSLBaseType::NK_SLBaseType_Vec4:
-			case NkSLBaseType::NK_SLBaseType_Ivec_4:
+			case NkSLBaseType::NK_SLBaseType_Ivec4:
 				align = 16;
 				size = 16;
 				break;
@@ -189,7 +189,7 @@ namespace nkentseu {
 				if (!b->instanceName.Empty()) {
 					mUboInstance = b->instanceName;
 					Sym inst;
-					inst.kind = SymKind::NK_SymKind_Ubo_Instance;
+					inst.kind = SymKind::NK_SymKind_UBO_Instance;
 					inst.block = blockIdx;
 					mSyms[b->instanceName] = inst;
 				}
@@ -282,11 +282,11 @@ namespace nkentseu {
 		if (n == "all")
 			return NkSLOp::NK_SLOp_Op_All;
 		if (n == "lessThan")
-			return NkSLOp::NK_SLOp_Op_Cmp_LT;
+			return NkSLOp::NK_SLOp_Op_Cmp_Lt;
 		if (n == "greaterThan")
 			return NkSLOp::NK_SLOp_Op_Cmp_Gt;
 		if (n == "lessThanEqual")
-			return NkSLOp::NK_SLOp_Op_Cmp_LE;
+			return NkSLOp::NK_SLOp_Op_Cmp_Le;
 		if (n == "greaterThanEqual")
 			return NkSLOp::NK_SLOp_Op_Cmp_Ge;
 		if (n == "equal")
@@ -467,7 +467,7 @@ namespace nkentseu {
 				if (m->object && m->object->kind == NkSLNodeKind::NK_SLNodeKind_Expr_Ident) {
 					auto *obj = static_cast<NkSLIdentNode *>(m->object);
 					auto *os = mSyms.Find(obj->name);
-					if (os && os->kind == SymKind::NK_SymKind_Ubo_Instance) {
+					if (os && os->kind == SymKind::NK_SymKind_UBO_Instance) {
 						auto *fs = mSyms.Find(obj->name + "." + m->member);
 						if (!fs)
 							fs = mSyms.Find(m->member);
@@ -521,13 +521,13 @@ namespace nkentseu {
 				else if (o == "%")
 					op = NkSLOp::NK_SLOp_Op_Mod;
 				else if (o == "<") {
-					op = NkSLOp::NK_SLOp_Op_LT;
+					op = NkSLOp::NK_SLOp_Op_Lt;
 					oc = 1;
 				} else if (o == ">") {
 					op = NkSLOp::NK_SLOp_Op_Gt;
 					oc = 1;
 				} else if (o == "<=") {
-					op = NkSLOp::NK_SLOp_Op_LE;
+					op = NkSLOp::NK_SLOp_Op_Le;
 					oc = 1;
 				} else if (o == ">=") {
 					op = NkSLOp::NK_SLOp_Op_Ge;
@@ -566,7 +566,7 @@ namespace nkentseu {
 						return rr;
 					}
 					uint16 old = AllocReg();
-					Emit(NkSLOp::NK_SLOp_Op_Mov, old, rr); // postfix : valeur d'avant
+					Emit(NkSLOp::NK_SLOp_Op_MOV, old, rr); // postfix : valeur d'avant
 					Emit(aop, rr, rr, kreg);
 					*outCount = oc;
 					return old;
@@ -578,7 +578,7 @@ namespace nkentseu {
 					Emit(NkSLOp::NK_SLOp_Op_Not, r, rr);
 					oc = 1;
 				} else
-					Emit(NkSLOp::NK_SLOp_Op_Mov, r, rr);
+					Emit(NkSLOp::NK_SLOp_Op_MOV, r, rr);
 				*outCount = oc;
 				return r;
 			}
@@ -591,13 +591,13 @@ namespace nkentseu {
 				int32 jzPos = (int32)mProg->code.Size() - 1;
 				uint8 ac;
 				uint16 ar = GenExpr(n->children.Size() > 1 ? n->children[1] : nullptr, &ac);
-				Emit(NkSLOp::NK_SLOp_Op_Mov, res, ar);
+				Emit(NkSLOp::NK_SLOp_Op_MOV, res, ar);
 				Emit(NkSLOp::NK_SLOp_Op_Jmp, 0, 0, 0, 0);
 				int32 jmpPos = (int32)mProg->code.Size() - 1;
 				mProg->code[jzPos].imm = (int32)mProg->code.Size();
 				uint8 bc;
 				uint16 br = GenExpr(n->children.Size() > 2 ? n->children[2] : nullptr, &bc);
-				Emit(NkSLOp::NK_SLOp_Op_Mov, res, br);
+				Emit(NkSLOp::NK_SLOp_Op_MOV, res, br);
 				mProg->code[jmpPos].imm = (int32)mProg->code.Size();
 				*outCount = ac;
 				return res;
@@ -659,7 +659,7 @@ namespace nkentseu {
 					uint16 base = mNextReg;
 					for (usize i = 0; i < argRegs.Size(); ++i) {
 						uint16 dst = AllocReg();
-						Emit(NkSLOp::NK_SLOp_Op_Mov, dst, argRegs[i]);
+						Emit(NkSLOp::NK_SLOp_Op_MOV, dst, argRegs[i]);
 					}
 					uint16 r = AllocReg();
 					Emit(NkSLOp::NK_SLOp_Op_Construct, r, base, 0, (int32)call->args.Size(), ctorCount);
@@ -790,7 +790,7 @@ namespace nkentseu {
 				return;
 			}
 			if (s->kind == SymKind::NK_SymKind_Local) {
-				Emit(NkSLOp::NK_SLOp_Op_Mov, s->reg, rhsReg);
+				Emit(NkSLOp::NK_SLOp_Op_MOV, s->reg, rhsReg);
 				return;
 			}
 			Error(lhs->line, NkString("affectation non supportée: ") + id->name);
@@ -839,7 +839,7 @@ namespace nkentseu {
 				if (v->initializer) {
 					uint8 ic;
 					uint16 ir = GenExpr(v->initializer, &ic);
-					Emit(NkSLOp::NK_SLOp_Op_Mov, reg, ir);
+					Emit(NkSLOp::NK_SLOp_Op_MOV, reg, ir);
 					s.count = ic;
 				}
 				mSyms[v->name] = s;
@@ -904,7 +904,7 @@ namespace nkentseu {
 					if (ret->value) {
 						uint8 rc;
 						uint16 rr = GenExpr(ret->value, &rc);
-						Emit(NkSLOp::NK_SLOp_Op_Mov, mInline[mInline.Size() - 1].resultReg, rr);
+						Emit(NkSLOp::NK_SLOp_Op_MOV, mInline[mInline.Size() - 1].resultReg, rr);
 					}
 					Emit(NkSLOp::NK_SLOp_Op_Jmp, 0, 0, 0, 0);
 					mInline[mInline.Size() - 1].retJumps.PushBack((int32)mProg->code.Size() - 1);

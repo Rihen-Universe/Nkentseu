@@ -265,7 +265,7 @@ namespace nkentseu {
 			bool isSampler = NkSLTypeIsSampler(v->type->baseType);
 			bool isImage = NkSLTypeIsImage(v->type->baseType);
 			bool isSubpass = (v->type->baseType == NkSLBaseType::NK_SLBaseType_Subpass_Input ||
-							  v->type->baseType == NkSLBaseType::NK_SLBaseType_Subpass_Input_Ms);
+							  v->type->baseType == NkSLBaseType::NK_SLBaseType_Subpass_Input_MS);
 			// (13/11/2026, plan RTX etape 2) layout(set=N, binding=M) uniform accelerationStructureEXT ...
 			const bool isAccel = v->type->baseType == NkSLBaseType::NK_SLBaseType_Accel_Struct;
 

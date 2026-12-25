@@ -60,7 +60,7 @@ namespace nkentseu {
 
 		// Chargement / déplacement
 		NK_SLOp_Op_Loadk,	  // a = const[imm]
-		NK_SLOp_Op_Mov,		  // a = b
+		NK_SLOp_Op_MOV,		  // a = b
 		NK_SLOp_Op_Load_In,	  // a = inputs[imm..imm+count) ; count dans 'aux'
 		NK_SLOp_Op_Load_Uni,  // a = uniforms@byteOffset(imm) ; count dans 'aux'
 		NK_SLOp_Op_Store_Out, // outputs[imm..] = b ; count dans 'aux'
@@ -81,9 +81,9 @@ namespace nkentseu {
 		NK_SLOp_Op_Matmul, // a = b * c  (mat*mat, mat*vec, vec*mat selon counts)
 
 		// Comparaisons / logique (résultat scalaire 0/1)
-		NK_SLOp_Op_LT,
+		NK_SLOp_Op_Lt,
 		NK_SLOp_Op_Gt,
-		NK_SLOp_Op_LE,
+		NK_SLOp_Op_Le,
 		NK_SLOp_Op_Ge,
 		NK_SLOp_Op_Eq,
 		NK_SLOp_Op_Ne,
@@ -92,9 +92,9 @@ namespace nkentseu {
 		NK_SLOp_Op_Not,
 		NK_SLOp_Op_Any,
 		NK_SLOp_Op_All, // réduction bvecN → scalaire (any/all)
-		NK_SLOp_Op_Cmp_LT,
+		NK_SLOp_Op_Cmp_Lt,
 		NK_SLOp_Op_Cmp_Gt,
-		NK_SLOp_Op_Cmp_LE,
+		NK_SLOp_Op_Cmp_Le,
 		NK_SLOp_Op_Cmp_Ge,
 		NK_SLOp_Op_Cmp_Eq,
 		NK_SLOp_Op_Cmp_Ne, // comparaisons composante (lessThan…)

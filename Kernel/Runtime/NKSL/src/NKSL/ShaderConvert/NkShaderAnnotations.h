@@ -83,9 +83,9 @@ namespace nkentseu {
 		NK_ShaderAnnotationKind_Type_Vec2,
 		NK_ShaderAnnotationKind_Type_Vec3,
 		NK_ShaderAnnotationKind_Type_Vec4,
-		NK_ShaderAnnotationKind_Type_Ivec_2,
-		NK_ShaderAnnotationKind_Type_Ivec_3,
-		NK_ShaderAnnotationKind_Type_Ivec_4,
+		NK_ShaderAnnotationKind_Type_Ivec2,
+		NK_ShaderAnnotationKind_Type_Ivec3,
+		NK_ShaderAnnotationKind_Type_Ivec4,
 		NK_ShaderAnnotationKind_Type_Mat3,
 		NK_ShaderAnnotationKind_Type_Mat4,
 	};

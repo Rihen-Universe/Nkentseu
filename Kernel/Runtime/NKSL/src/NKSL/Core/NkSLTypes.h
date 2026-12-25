@@ -303,33 +303,33 @@ namespace nkentseu {
 		NK_SLBaseType_Void,
 		NK_SLBaseType_Bool,
 		NK_SLBaseType_Int,
-		NK_SLBaseType_Ivec_2,
-		NK_SLBaseType_Ivec_3,
-		NK_SLBaseType_Ivec_4,
+		NK_SLBaseType_Ivec2,
+		NK_SLBaseType_Ivec3,
+		NK_SLBaseType_Ivec4,
 		NK_SLBaseType_Uint,
-		NK_SLBaseType_Uvec_2,
-		NK_SLBaseType_Uvec_3,
-		NK_SLBaseType_Uvec_4,
+		NK_SLBaseType_Uvec2,
+		NK_SLBaseType_Uvec3,
+		NK_SLBaseType_Uvec4,
 		NK_SLBaseType_Float,
 		NK_SLBaseType_Vec2,
 		NK_SLBaseType_Vec3,
 		NK_SLBaseType_Vec4,
 		NK_SLBaseType_Double,
-		NK_SLBaseType_Dvec_2,
-		NK_SLBaseType_Dvec_3,
-		NK_SLBaseType_Dvec_4,
+		NK_SLBaseType_Dvec2,
+		NK_SLBaseType_Dvec3,
+		NK_SLBaseType_Dvec4,
 		NK_SLBaseType_Mat2,
 		NK_SLBaseType_Mat3,
 		NK_SLBaseType_Mat4,
-		NK_SLBaseType_Mat2_X3,
-		NK_SLBaseType_Mat2_X4,
-		NK_SLBaseType_Mat3_X2,
-		NK_SLBaseType_Mat3_X4,
-		NK_SLBaseType_Mat4_X2,
-		NK_SLBaseType_Mat4_X3,
-		NK_SLBaseType_Dmat_2,
-		NK_SLBaseType_Dmat_3,
-		NK_SLBaseType_Dmat_4,
+		NK_SLBaseType_Mat2x3,
+		NK_SLBaseType_Mat2x4,
+		NK_SLBaseType_Mat3x2,
+		NK_SLBaseType_Mat3x4,
+		NK_SLBaseType_Mat4x2,
+		NK_SLBaseType_Mat4x3,
+		NK_SLBaseType_Dmat2,
+		NK_SLBaseType_Dmat3,
+		NK_SLBaseType_Dmat4,
 		// Samplers
 		NK_SLBaseType_Sampler_2D,
 		NK_SLBaseType_Sampler_2D_Shadow,
@@ -375,7 +375,7 @@ namespace nkentseu {
 		NK_SLBaseType_Uimage_2D_Array, // <- derniere image
 		// Vulkan specifics
 		NK_SLBaseType_Subpass_Input,	 // subpassInput (Vulkan input attachment)
-		NK_SLBaseType_Subpass_Input_Ms, // subpassInputMS (multisampled)
+		NK_SLBaseType_Subpass_Input_MS, // subpassInputMS (multisampled)
 		// Struct / Array
 		NK_SLBaseType_Struct,
 		NK_SLBaseType_Array,
@@ -385,7 +385,7 @@ namespace nkentseu {
 		// Placé en tout dernier (après NK_SLBaseType_Unknown) pour ne DÉCALER AUCUNE valeur
 		// numérique existante de cet enum (les checks par plage ailleurs dans le
 		// codebase — IsScalar/IsVector/IsMatrix/NkSLTypeIsSampler/NkSLTypeIsImage —
-		// comparent des bornes explicites (ex. <= NK_SLBaseType_Double, <= NK_SLBaseType_Dvec_4) : les
+		// comparent des bornes explicites (ex. <= NK_SLBaseType_Double, <= NK_SLBaseType_Dvec4) : les
 		// décaler aurait pu inclure/exclure silencieusement d'autres types.
 		// NK_SLBaseType_Half est donc traité par des `case` explicites partout où c'est
 		// nécessaire, jamais par extension d'une plage existante.
@@ -444,8 +444,8 @@ namespace nkentseu {
 	 */
 	inline bool NkSLTypeIsMatrix(NkSLBaseType t) {
 		return t == NkSLBaseType::NK_SLBaseType_Mat2 || t == NkSLBaseType::NK_SLBaseType_Mat3 || t == NkSLBaseType::NK_SLBaseType_Mat4 ||
-			   t == NkSLBaseType::NK_SLBaseType_Mat2_X3 || t == NkSLBaseType::NK_SLBaseType_Mat2_X4 || t == NkSLBaseType::NK_SLBaseType_Mat3_X2 ||
-			   t == NkSLBaseType::NK_SLBaseType_Mat3_X4 || t == NkSLBaseType::NK_SLBaseType_Mat4_X2 || t == NkSLBaseType::NK_SLBaseType_Mat4_X3;
+			   t == NkSLBaseType::NK_SLBaseType_Mat2x3 || t == NkSLBaseType::NK_SLBaseType_Mat2x4 || t == NkSLBaseType::NK_SLBaseType_Mat3x2 ||
+			   t == NkSLBaseType::NK_SLBaseType_Mat3x4 || t == NkSLBaseType::NK_SLBaseType_Mat4x2 || t == NkSLBaseType::NK_SLBaseType_Mat4x3;
 	}
 
 	// =============================================================================
