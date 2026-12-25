@@ -22,7 +22,7 @@ namespace nkentseu {
 			constexpr uint32 kSectionPL2D = 0x44324C50; // 'PL2D' : LA marque du squelette 2D
 
 			// ── Les octets (meme facture que .nkanimctl : sections etiquetees) ──
-			struct Ecrivain {
+			struct Writer {
 					NkVector<nk_uint8> buf;
 					void raw(const void *p, usize n) {
 						const nk_uint8 *b = (const nk_uint8 *)p;
@@ -46,18 +46,18 @@ namespace nkentseu {
 							raw(s.CStr(), n);
 						}
 					}
-					void section(uint32 tag, const Ecrivain &s) {
+					void section(uint32 tag, const Writer &s) {
 						u32(tag);
 						u32((uint32)s.buf.Size());
 						raw(s.buf.Data(), s.buf.Size());
 					}
 			};
 
-			struct Lecteur {
+			struct Reader {
 					const nk_uint8 *p;
 					usize n, off = 0;
 					bool ok = true;
-					Lecteur(const nk_uint8 *d, usize len) : p(d), n(len) {
+					Reader(const nk_uint8 *d, usize len) : p(d), n(len) {
 					}
 					bool need(usize c) {
 						if (!ok || off + c > n) {
@@ -98,9 +98,9 @@ namespace nkentseu {
 					}
 					/// Un compte lu du fichier, borne par ce qui reste (un fichier abime
 					/// n'annonce pas des milliards d'os -- la lecon du 30/09, NkAnimation.cpp).
-					uint32 compte(usize tailleMin) {
+					uint32 count(usize minSize) {
 						const uint32 c = u32();
-						if (!ok || (tailleMin > 0 && c > (n - off) / tailleMin)) {
+						if (!ok || (minSize > 0 && c > (n - off) / minSize)) {
 							ok = false;
 							return 0u;
 						}
@@ -108,11 +108,11 @@ namespace nkentseu {
 					}
 			};
 
-			NkVec2f Transformer(const NkMat4f &m, const NkVec2f &p) {
+			NkVec2f TransformPoint(const NkMat4f &m, const NkVec2f &p) {
 				return NkVec2f(m.m00 * p.x + m.m10 * p.y + m.m30, m.m01 * p.x + m.m11 * p.y + m.m31);
 			}
 
-			void CopierNom(char *dst, const char *src) {
+			void CopyName(char *dst, const char *src) {
 				std::memset(dst, 0, NkBoneDef::kMaxBoneNameLen);
 				if (src != nullptr) {
 					std::strncpy(dst, src, NkBoneDef::kMaxBoneNameLen - 1);
@@ -121,14 +121,14 @@ namespace nkentseu {
 
 			/// Recalcule le monde (et l'inverse) de `j` et de tous ses descendants
 			/// depuis leurs locaux `local` (indices du squelette).
-			void RefaireMonde(NkSkeletonDef &s, const NkVector<NkMat4f> &local) {
+			void RebuildWorld(NkSkeletonDef &s, const NkVector<NkMat4f> &local) {
 				const uint32 n = s.Count();
-				NkVector<NkMat4f> monde;
-				monde.Resize(n);
-				s.LocalToWorld(local.Data(), monde.Data());
+				NkVector<NkMat4f> world;
+				world.Resize(n);
+				s.LocalToWorld(local.Data(), world.Data());
 				for (uint32 k = 0; k < n; ++k) {
-					s.bones[k].bindPose = monde[k];
-					s.bones[k].inverseBindPose = monde[k].Inverse();
+					s.bones[k].bindPose = world[k];
+					s.bones[k].inverseBindPose = world[k].Inverse();
 				}
 			}
 		} // namespace
@@ -227,19 +227,19 @@ namespace nkentseu {
 			if (property.Size() <= lp + 2 || std::strncmp(p, pre, lp) != 0) {
 				return false;
 			}
-			const char *fin = std::strstr(p + lp, "].");
-			if (fin == nullptr) {
+			const char *end = std::strstr(p + lp, "].");
+			if (end == nullptr) {
 				return false;
 			}
-			const char *champ = fin + 2;
-			if (std::strcmp(champ, "image") == 0) {
+			const char *field = end + 2;
+			if (std::strcmp(field, "image") == 0) {
 				order = false;
-			} else if (std::strcmp(champ, "ordre") == 0) {
+			} else if (std::strcmp(field, "ordre") == 0) {
 				order = true;
 			} else {
 				return false;
 			}
-			slot = NkString(p + lp, (usize)(fin - (p + lp)));
+			slot = NkString(p + lp, (usize)(end - (p + lp)));
 			return !slot.Empty();
 		}
 
@@ -261,7 +261,7 @@ namespace nkentseu {
 				return -1;
 			}
 			NkBoneDef b;
-			CopierNom(b.name, name);
+			CopyName(b.name, name);
 			b.parent = parent;
 			const NkMat4f l = NkBone2DToMatrix(local);
 			b.bindPose = parent >= 0 ? skeleton.bones[(uint32)parent].bindPose * l : l;
@@ -274,18 +274,18 @@ namespace nkentseu {
 
 		int32 NkSkeleton2D::AddBoneHeadTail(const char *name, int32 parent, const NkVec2f &head, const NkVec2f &tail) {
 			const float32 dx = tail.x - head.x, dy = tail.y - head.y;
-			const float32 longueur = std::sqrt(dx * dx + dy * dy);
-			const float32 angleMonde = longueur > 1e-6f ? std::atan2(dy, dx) : 0.f;
+			const float32 length = std::sqrt(dx * dx + dy * dy);
+			const float32 worldAngle = length > 1e-6f ? std::atan2(dy, dx) : 0.f;
 			// Le local = l'inverse du monde du parent * le monde voulu.
-			NkBone2D monde;
-			monde.x = head.x;
-			monde.y = head.y;
-			monde.angle = angleMonde;
-			NkBone2D local = monde;
+			NkBone2D world;
+			world.x = head.x;
+			world.y = head.y;
+			world.angle = worldAngle;
+			NkBone2D local = world;
 			if (parent >= 0 && (uint32)parent < Count()) {
-				local = NkBone2DFromMatrix(skeleton.bones[(uint32)parent].inverseBindPose * NkBone2DToMatrix(monde));
+				local = NkBone2DFromMatrix(skeleton.bones[(uint32)parent].inverseBindPose * NkBone2DToMatrix(world));
 			}
-			return AddBone(name, parent, local, longueur);
+			return AddBone(name, parent, local, length);
 		}
 
 		NkBone2D NkSkeleton2D::BindLocal2D(uint32 j) const {
@@ -303,7 +303,7 @@ namespace nkentseu {
 				loc[k] = skeleton.BindLocal(k);
 			}
 			loc[j] = NkBone2DToMatrix(local);
-			RefaireMonde(skeleton, loc);
+			RebuildWorld(skeleton, loc);
 		}
 
 		void NkSkeleton2D::BindPose2D(NkVector<NkBone2D> &out) const {
@@ -332,11 +332,11 @@ namespace nkentseu {
 				return NkVec2f(0.f, 0.f);
 			}
 			const float32 l = j < (uint32)lengths.Size() ? lengths[j] : 0.f;
-			return Transformer(world[j], NkVec2f(l, 0.f));
+			return TransformPoint(world[j], NkVec2f(l, 0.f));
 		}
 
 		bool NkSkeleton2D::Validate(const char **why) const {
-			auto faute = [why](const char *w) {
+			auto fail = [why](const char *w) {
 				if (why != nullptr) {
 					*why = w;
 				}
@@ -344,26 +344,26 @@ namespace nkentseu {
 			};
 			const uint32 n = Count();
 			if ((uint32)lengths.Size() != n) {
-				return faute("une longueur par os");
+				return fail("une longueur par os");
 			}
 			for (uint32 k = 0; k < n; ++k) {
 				const int32 p = Parent(k);
 				if (p >= (int32)n || p < -1 || p == (int32)k) {
-					return faute("un parent hors du squelette");
+					return fail("un parent hors du squelette");
 				}
 				if (!NkIsPlanar(skeleton.bones[k].bindPose, 1e-3f)) {
-					return faute("un os SORT DU PLAN (mode 2D)");
+					return fail("un os SORT DU PLAN (mode 2D)");
 				}
 				if (lengths[k] < 0.f) {
-					return faute("une longueur negative");
+					return fail("une longueur negative");
 				}
 			}
 			if (n > 0 && (uint32)skeleton.topo.Size() != n) {
-				return faute("l'ordre topologique (un cycle ?)");
+				return fail("l'ordre topologique (un cycle ?)");
 			}
 			for (uint32 i = 0; i < (uint32)slots.Size(); ++i) {
 				if (slots[i].bone < -1 || slots[i].bone >= (int32)n) {
-					return faute("un emplacement sur un os inconnu");
+					return fail("un emplacement sur un os inconnu");
 				}
 			}
 			return true;
@@ -385,7 +385,7 @@ namespace nkentseu {
 				// lui qui fait le lien au squelette a la relecture.
 				clip.boneTracks[k].name = NkString(skeleton.bones[k].name);
 				if (keyBind && clip.boneTracks[k].Empty()) {
-					clip.boneTracks[k].AddKey(0.f, NkBone2DToMatrix(BindLocal2D(k)), NkInterpMode::NK_LINEAR);
+					clip.boneTracks[k].AddKey(0.f, NkBone2DToMatrix(BindLocal2D(k)), NkInterpMode::NK_InterpMode_Linear);
 				}
 			}
 			clip.jointTopo.Resize((uint32)skeleton.topo.Size());
@@ -396,22 +396,22 @@ namespace nkentseu {
 
 		// ── .nkskel ─────────────────────────────────────────────────────────
 		void NkSkeleton2D::SaveToBytes(NkVector<nk_uint8> &out) const {
-			Ecrivain w;
+			Writer w;
 			w.u32(kMagicSkel);
 			w.u32(kVersionSkel);
 			w.u32(2); // deux sections
-			Ecrivain os;
-			os.u32(Count());
+			Writer boneWriter;
+			boneWriter.u32(Count());
 			for (uint32 k = 0; k < Count(); ++k) {
 				const NkBoneDef &b = skeleton.bones[k];
-				os.str(NkString(b.name));
-				os.i32(b.parent);
+				boneWriter.str(NkString(b.name));
+				boneWriter.i32(b.parent);
 				for (uint32 c = 0; c < 16; ++c) {
-					os.f32(b.bindPose.data[c]);
+					boneWriter.f32(b.bindPose.data[c]);
 				}
 			}
-			w.section(kSectionBONE, os);
-			Ecrivain pl;
+			w.section(kSectionBONE, boneWriter);
+			Writer pl;
 			pl.u32(1); // version de la section
 			pl.u32((uint32)lengths.Size());
 			for (uint32 k = 0; k < (uint32)lengths.Size(); ++k) {
@@ -435,14 +435,14 @@ namespace nkentseu {
 
 		namespace {
 			/// La section 'BONE' -> le squelette (monde, inverse, topo).
-			bool LireOs(Lecteur &r, NkSkeletonDef &s) {
-				const uint32 n = r.compte(4 + 4 + 64);
+			bool ReadBone(Reader &r, NkSkeletonDef &s) {
+				const uint32 n = r.count(4 + 4 + 64);
 				s.bones.Clear();
 				s.bones.Resize(n);
 				for (uint32 k = 0; k < n && r.ok; ++k) {
 					NkBoneDef &b = s.bones[k];
-					const NkString nom = r.str();
-					CopierNom(b.name, nom.CStr());
+					const NkString name = r.str();
+					CopyName(b.name, name.CStr());
 					b.parent = r.i32();
 					for (uint32 c = 0; c < 16; ++c) {
 						b.bindPose.data[c] = r.f32();
@@ -461,8 +461,8 @@ namespace nkentseu {
 			}
 
 			/// Parcourt les sections : rend la section 'BONE' et la 'PL2D' (pointeurs dans data).
-			bool Sections(const nk_uint8 *data, usize size, const nk_uint8 *&os, usize &nos, const nk_uint8 *&pl, usize &npl) {
-				Lecteur r(data, size);
+			bool Sections(const nk_uint8 *data, usize size, const nk_uint8 *&boneSection, usize &boneCount, const nk_uint8 *&pl, usize &npl) {
+				Reader r(data, size);
 				if (r.u32() != kMagicSkel) {
 					return false;
 				}
@@ -470,49 +470,49 @@ namespace nkentseu {
 				if (!r.ok || version == 0 || version > kVersionSkel) {
 					return false;
 				}
-				const uint32 nb = r.compte(8);
-				os = pl = nullptr;
-				nos = npl = 0;
+				const uint32 nb = r.count(8);
+				boneSection = pl = nullptr;
+				boneCount = npl = 0;
 				for (uint32 i = 0; i < nb && r.ok; ++i) {
 					const uint32 tag = r.u32();
-					const uint32 taille = r.u32();
-					if (!r.need(taille)) {
+					const uint32 size = r.u32();
+					if (!r.need(size)) {
 						return false;
 					}
 					if (tag == kSectionBONE) {
-						os = data + r.off;
-						nos = taille;
+						boneSection = data + r.off;
+						boneCount = size;
 					} else if (tag == kSectionPL2D) {
 						pl = data + r.off;
-						npl = taille;
+						npl = size;
 					}
-					r.off += taille; // une section inconnue est SAUTEE
+					r.off += size; // une section inconnue est SAUTEE
 				}
-				return r.ok && os != nullptr;
+				return r.ok && boneSection != nullptr;
 			}
 		} // namespace
 
 		bool NkSkeleton2D::LoadFromBytes(const nk_uint8 *data, usize size, bool *was2D) {
-			const nk_uint8 *os = nullptr, *pl = nullptr;
-			usize nos = 0, npl = 0;
+			const nk_uint8 *boneSection = nullptr, *pl = nullptr;
+			usize boneCount = 0, npl = 0;
 			if (was2D != nullptr) {
 				*was2D = false;
 			}
-			if (data == nullptr || !Sections(data, size, os, nos, pl, npl)) {
+			if (data == nullptr || !Sections(data, size, boneSection, boneCount, pl, npl)) {
 				logger.Warn("[NKAnima] .nkskel illisible (magic, version ou section 'BONE')");
 				return false;
 			}
 			NkSkeleton2D lu;
-			Lecteur ro(os, nos);
-			if (!LireOs(ro, lu.skeleton)) {
+			Reader ro(boneSection, boneCount);
+			if (!ReadBone(ro, lu.skeleton)) {
 				logger.Warn("[NKAnima] .nkskel : section 'BONE' abimee (ou cycle)");
 				return false;
 			}
 			const uint32 n = lu.Count();
 			if (pl != nullptr) {
-				Lecteur rp(pl, npl);
+				Reader rp(pl, npl);
 				const uint32 version = rp.u32();
-				const uint32 nl = rp.compte(4);
+				const uint32 nl = rp.count(4);
 				lu.lengths.Resize(n, 0.f);
 				for (uint32 k = 0; k < nl && rp.ok; ++k) {
 					const float32 l = rp.f32();
@@ -520,12 +520,12 @@ namespace nkentseu {
 						lu.lengths[k] = l;
 					}
 				}
-				const uint32 ns = rp.compte(4 + 4 + 4 + 8);
+				const uint32 ns = rp.count(4 + 4 + 4 + 8);
 				for (uint32 i = 0; i < ns && rp.ok; ++i) {
 					NkSlot2DDef s;
 					s.name = rp.str();
 					s.bone = rp.i32();
-					const uint32 na = rp.compte(4);
+					const uint32 na = rp.count(4);
 					for (uint32 a = 0; a < na && rp.ok; ++a) {
 						s.attachments.PushBack(rp.str());
 					}
@@ -554,9 +554,9 @@ namespace nkentseu {
 					}
 				}
 			}
-			const char *pourquoi = nullptr;
-			if (!lu.Validate(&pourquoi)) {
-				logger.Warn("[NKAnima] .nkskel refuse en 2D : {0}", pourquoi != nullptr ? pourquoi : "?");
+			const char *reason = nullptr;
+			if (!lu.Validate(&reason)) {
+				logger.Warn("[NKAnima] .nkskel refuse en 2D : {0}", reason != nullptr ? reason : "?");
 				return false;
 			}
 			*this = lu;
@@ -581,14 +581,14 @@ namespace nkentseu {
 
 		bool NkLoadSkeletonDef(const NkString &path, NkSkeletonDef &out, bool *is2D) {
 			NkVector<nk_uint8> bytes = NkFile::ReadAllBytes(path.CStr());
-			const nk_uint8 *os = nullptr, *pl = nullptr;
-			usize nos = 0, npl = 0;
-			if (bytes.Empty() || !Sections(bytes.Data(), bytes.Size(), os, nos, pl, npl)) {
+			const nk_uint8 *boneSection = nullptr, *pl = nullptr;
+			usize boneCount = 0, npl = 0;
+			if (bytes.Empty() || !Sections(bytes.Data(), bytes.Size(), boneSection, boneCount, pl, npl)) {
 				return false;
 			}
-			Lecteur r(os, nos);
+			Reader r(boneSection, boneCount);
 			NkSkeletonDef lu;
-			if (!LireOs(r, lu)) {
+			if (!ReadBone(r, lu)) {
 				return false;
 			}
 			if (is2D != nullptr) {
@@ -639,15 +639,15 @@ namespace nkentseu {
 		// =====================================================================
 		const char *NkSkeleton2DTemplateName(NkSkeleton2DTemplate t) {
 			switch (t) {
-				case NkSkeleton2DTemplate::NK_HUMANOID:
+				case NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Humanoid:
 					return "Humanoide";
-				case NkSkeleton2DTemplate::NK_QUADRUPED:
+				case NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Quadruped:
 					return "Quadrupede";
-				case NkSkeleton2DTemplate::NK_BIRD:
+				case NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Bird:
 					return "Oiseau";
-				case NkSkeleton2DTemplate::NK_CREATURE:
+				case NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Creature:
 					return "Creature libre";
-				case NkSkeleton2DTemplate::NK_HUMANOID_PROFILE:
+				case NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Humanoid_Profile:
 					return "Humanoide de profil";
 				default:
 					return "?";
@@ -672,21 +672,21 @@ namespace nkentseu {
 			/// Un os du modele : nom, parent (nom), tete et queue en FRACTIONS de la
 			/// boite (x : -0,5..0,5 de la largeur autour du centre ; y : 0..1 de la
 			/// hauteur depuis le bas).
-			struct OsModele {
-					const char *nom;
+			struct TemplateBone {
+					const char *name;
 					const char *parent;
 					float32 tx, ty, qx, qy;
 			};
 
-			bool Construire(const OsModele *os, uint32 n, const NkVec2f &lo, const NkVec2f &hi, NkSkeleton2D &out) {
+			bool Build(const TemplateBone *bones, uint32 n, const NkVec2f &lo, const NkVec2f &hi, NkSkeleton2D &out) {
 				out.Clear();
 				const float32 w = hi.x - lo.x, h = hi.y - lo.y;
 				const float32 cx = (lo.x + hi.x) * 0.5f;
 				for (uint32 i = 0; i < n; ++i) {
-					const int32 p = os[i].parent != nullptr ? out.FindBone(os[i].parent) : -1;
-					const NkVec2f tete(cx + os[i].tx * w, lo.y + os[i].ty * h);
-					const NkVec2f queue(cx + os[i].qx * w, lo.y + os[i].qy * h);
-					if (out.AddBoneHeadTail(os[i].nom, p, tete, queue) < 0) {
+					const int32 p = bones[i].parent != nullptr ? out.FindBone(bones[i].parent) : -1;
+					const NkVec2f head(cx + bones[i].tx * w, lo.y + bones[i].ty * h);
+					const NkVec2f tail(cx + bones[i].qx * w, lo.y + bones[i].qy * h);
+					if (out.AddBoneHeadTail(bones[i].name, p, head, tail) < 0) {
 						return false;
 					}
 				}
@@ -699,9 +699,9 @@ namespace nkentseu {
 				return false;
 			}
 			switch (t) {
-				case NkSkeleton2DTemplate::NK_HUMANOID: {
+				case NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Humanoid: {
 					// De face. Les bras pendent le long du corps, les pieds en dehors.
-					static const OsModele k[] = {
+					static const TemplateBone k[] = {
 						{"Hanches", nullptr, 0.f, 0.47f, 0.f, 0.57f},
 						{"Torse", "Hanches", 0.f, 0.57f, 0.f, 0.74f},
 						{"Cou", "Torse", 0.f, 0.74f, 0.f, 0.80f},
@@ -719,11 +719,11 @@ namespace nkentseu {
 						{"JambeD", "CuisseD", 0.12f, 0.26f, 0.12f, 0.06f},
 						{"PiedD", "JambeD", 0.12f, 0.06f, 0.20f, 0.01f},
 					};
-					return Construire(k, sizeof(k) / sizeof(k[0]), lo, hi, out);
+					return Build(k, sizeof(k) / sizeof(k[0]), lo, hi, out);
 				}
-				case NkSkeleton2DTemplate::NK_QUADRUPED: {
+				case NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Quadruped: {
 					// De profil, tourne vers +X. G et D se recouvrent (decales d'un rien).
-					static const OsModele k[] = {
+					static const TemplateBone k[] = {
 						{"Bassin", nullptr, -0.28f, 0.62f, -0.05f, 0.64f},
 						{"Dos", "Bassin", -0.05f, 0.64f, 0.22f, 0.66f},
 						{"Cou", "Dos", 0.22f, 0.66f, 0.32f, 0.80f},
@@ -739,10 +739,10 @@ namespace nkentseu {
 						{"CuisseArD", "Bassin", -0.27f, 0.60f, -0.23f, 0.34f},
 						{"PatteArD", "CuisseArD", -0.23f, 0.34f, -0.28f, 0.04f},
 					};
-					return Construire(k, sizeof(k) / sizeof(k[0]), lo, hi, out);
+					return Build(k, sizeof(k) / sizeof(k[0]), lo, hi, out);
 				}
-				case NkSkeleton2DTemplate::NK_BIRD: {
-					static const OsModele k[] = {
+				case NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Bird: {
+					static const TemplateBone k[] = {
 						{"Corps", nullptr, -0.18f, 0.42f, 0.16f, 0.50f},
 						{"Cou", "Corps", 0.16f, 0.50f, 0.24f, 0.70f},
 						{"Tete", "Cou", 0.24f, 0.70f, 0.36f, 0.76f},
@@ -757,12 +757,12 @@ namespace nkentseu {
 						{"CuisseD", "Corps", -0.02f, 0.40f, 0.00f, 0.20f},
 						{"TarseD", "CuisseD", 0.00f, 0.20f, 0.06f, 0.01f},
 					};
-					return Construire(k, sizeof(k) / sizeof(k[0]), lo, hi, out);
+					return Build(k, sizeof(k) / sizeof(k[0]), lo, hi, out);
 				}
-				case NkSkeleton2DTemplate::NK_HUMANOID_PROFILE: {
+				case NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Humanoid_Profile: {
 					// De profil, tourne vers +X : la jambe et le bras D DEVANT, G derriere
 					// (decales : on les choisit a l'oeil).
-					static const OsModele k[] = {
+					static const TemplateBone k[] = {
 						{"Hanches", nullptr, -0.02f, 0.47f, 0.f, 0.57f},
 						{"Torse", "Hanches", 0.f, 0.57f, 0.02f, 0.74f},
 						{"Cou", "Torse", 0.02f, 0.74f, 0.04f, 0.80f},
@@ -780,14 +780,14 @@ namespace nkentseu {
 						{"JambeD", "CuisseD", 0.06f, 0.26f, 0.05f, 0.06f},
 						{"PiedD", "JambeD", 0.05f, 0.06f, 0.16f, 0.02f},
 					};
-					return Construire(k, sizeof(k) / sizeof(k[0]), lo, hi, out);
+					return Build(k, sizeof(k) / sizeof(k[0]), lo, hi, out);
 				}
-				case NkSkeleton2DTemplate::NK_CREATURE: {
+				case NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Creature: {
 					// Aucune forme imposee : une racine au centre, le reste se pose.
-					static const OsModele k[] = {
+					static const TemplateBone k[] = {
 						{"Racine", nullptr, 0.f, 0.35f, 0.f, 0.65f},
 					};
-					return Construire(k, 1u, lo, hi, out);
+					return Build(k, 1u, lo, hi, out);
 				}
 				default:
 					return false;
@@ -803,7 +803,7 @@ namespace nkentseu {
 			float32 d = std::sqrt(dx * dx + dy * dy);
 			const float32 base = d > 1e-7f ? std::atan2(dy, dx) : 0.f;
 			const float32 lmax = l1 + l2, lmin = std::fabs(l1 - l2);
-			bool atteinte = true;
+			bool reached = true;
 			if (l1 <= 1e-7f || l2 <= 1e-7f) {
 				angle1 = base;
 				angle2 = base;
@@ -817,7 +817,7 @@ namespace nkentseu {
 			}
 			if (d < lmin) {
 				d = lmin;
-				atteinte = d - std::sqrt(dx * dx + dy * dy) < 1e-5f;
+				reached = d - std::sqrt(dx * dx + dy * dy) < 1e-5f;
 			}
 			// Loi des cosinus : alpha a la racine, beta au coude (angle interieur).
 			float32 ca = (l1 * l1 + d * d - l2 * l2) / (2.f * l1 * d);
@@ -828,7 +828,7 @@ namespace nkentseu {
 			const float32 sg = bendPositive ? 1.f : -1.f;
 			angle1 = NkWrapAngle(base + sg * alpha);
 			angle2 = NkWrapAngle(angle1 - sg * (kPi - beta));
-			return atteinte;
+			return reached;
 		}
 
 		bool NkApplyTwoBoneIK2DWorld(const NkMat4f &worldUpper, const NkMat4f &worldMid, NkBone2D &localUpper,
@@ -836,16 +836,16 @@ namespace nkentseu {
 									 float32 weight) {
 			// La geometrie : racine = tete du bras ; milieu = tete de l'avant-bras ;
 			// bout = l'effecteur. Les longueurs viennent de la pose (echelles comprises).
-			const NkVec2f racine(worldUpper.m30, worldUpper.m31);
-			const NkVec2f milieu(worldMid.m30, worldMid.m31);
-			const NkVec2f bout = Transformer(worldMid, effector);
-			const float32 l1 = std::sqrt((milieu.x - racine.x) * (milieu.x - racine.x) + (milieu.y - racine.y) * (milieu.y - racine.y));
-			const float32 l2 = std::sqrt((bout.x - milieu.x) * (bout.x - milieu.x) + (bout.y - milieu.y) * (bout.y - milieu.y));
+			const NkVec2f root(worldUpper.m30, worldUpper.m31);
+			const NkVec2f middle(worldMid.m30, worldMid.m31);
+			const NkVec2f tip = TransformPoint(worldMid, effector);
+			const float32 l1 = std::sqrt((middle.x - root.x) * (middle.x - root.x) + (middle.y - root.y) * (middle.y - root.y));
+			const float32 l2 = std::sqrt((tip.x - middle.x) * (tip.x - middle.x) + (tip.y - middle.y) * (tip.y - middle.y));
 			float32 a1 = 0.f, a2 = 0.f;
-			const bool ok = NkSolveTwoBoneIK2D(racine, l1, l2, target, bendPositive, a1, a2);
+			const bool ok = NkSolveTwoBoneIK2D(root, l1, l2, target, bendPositive, a1, a2);
 			// Les angles MONDE actuels des deux segments -> la rotation a ajouter.
-			const float32 s1 = std::atan2(milieu.y - racine.y, milieu.x - racine.x);
-			const float32 s2 = std::atan2(bout.y - milieu.y, bout.x - milieu.x);
+			const float32 s1 = std::atan2(middle.y - root.y, middle.x - root.x);
+			const float32 s2 = std::atan2(tip.y - middle.y, tip.x - middle.x);
 			const float32 w = weight < 0.f ? 0.f : (weight > 1.f ? 1.f : weight);
 			const float32 d1 = NkWrapAngle(a1 - s1) * w;
 			// Le segment 2 tourne deja de d1 avec son parent : il ne lui reste que la difference.
@@ -856,10 +856,10 @@ namespace nkentseu {
 		}
 
 		bool NkTwoBoneBendIsPositive2D(const NkMat4f &worldUpper, const NkMat4f &worldMid, const NkVec2f &effector) {
-			const NkVec2f racine(worldUpper.m30, worldUpper.m31);
-			const NkVec2f milieu(worldMid.m30, worldMid.m31);
-			const NkVec2f bout = Transformer(worldMid, effector);
-			const float32 cx = (bout.x - racine.x) * (milieu.y - racine.y) - (bout.y - racine.y) * (milieu.x - racine.x);
+			const NkVec2f root(worldUpper.m30, worldUpper.m31);
+			const NkVec2f middle(worldMid.m30, worldMid.m31);
+			const NkVec2f tip = TransformPoint(worldMid, effector);
+			const float32 cx = (tip.x - root.x) * (middle.y - root.y) - (tip.y - root.y) * (middle.x - root.x);
 			return cx >= 0.f;
 		}
 
@@ -869,15 +869,15 @@ namespace nkentseu {
 			if (mid >= n || local == nullptr) {
 				return false;
 			}
-			const int32 hautI = s.Parent(mid);
-			if (hautI < 0) {
+			const int32 upperI = s.Parent(mid);
+			if (upperI < 0) {
 				return false; // il faut DEUX os
 			}
-			const uint32 haut = (uint32)hautI;
-			NkVector<NkMat4f> monde;
-			monde.Resize(n);
-			s.PoseToWorld(local, monde.Data());
-			return NkApplyTwoBoneIK2DWorld(monde[haut], monde[mid], local[haut], local[mid], effector, target, bendPositive, weight);
+			const uint32 upper = (uint32)upperI;
+			NkVector<NkMat4f> world;
+			world.Resize(n);
+			s.PoseToWorld(local, world.Data());
+			return NkApplyTwoBoneIK2DWorld(world[upper], world[mid], local[upper], local[mid], effector, target, bendPositive, weight);
 		}
 
 		// =====================================================================
@@ -890,15 +890,15 @@ namespace nkentseu {
 			}
 			for (uint32 k = 0; k < (uint32)pose.props.Size(); ++k) {
 				const NkPropValue &v = pose.props[k];
-				NkString nom;
-				bool estOrdre = false;
-				if (!v.target.Empty() || v.weight <= 0.5f || !NkParseSlot2DProperty(v.property, nom, estOrdre)) {
+				NkString name;
+				bool isOrdered = false;
+				if (!v.target.Empty() || v.weight <= 0.5f || !NkParseSlot2DProperty(v.property, name, isOrdered)) {
 					continue;
 				}
 				for (uint32 i = 0; i < (uint32)s.slots.Size(); ++i) {
-					if (s.slots[i].name == nom) {
+					if (s.slots[i].name == name) {
 						const int32 x = (int32)std::floor(v.value.x + 0.5f);
-						(estOrdre ? order : attachment)[i] = x;
+						(isOrdered ? order : attachment)[i] = x;
 					}
 				}
 			}

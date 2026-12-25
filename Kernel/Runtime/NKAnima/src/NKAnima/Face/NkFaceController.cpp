@@ -130,9 +130,9 @@ namespace nkentseu {
 				// Phase 0–0.5 : fermeture, 0.5–1.0 : réouverture
 				nk_float32 closedness = (mBlinkPhase < 0.5f) ? mBlinkPhase * 2.f : (1.f - mBlinkPhase) * 2.f;
 				closedness = NkClamp(closedness, 0.f, 1.f);
-				SetAUImmediate(NkActionUnitId::AU43, closedness);
+				SetAUImmediate(NkActionUnitId::NK_ActionUnitId_AU43, closedness);
 				if (mBlinkPhase >= 1.f) {
-					SetAUImmediate(NkActionUnitId::AU43, 0.f);
+					SetAUImmediate(NkActionUnitId::NK_ActionUnitId_AU43, 0.f);
 					mBlinking = false;
 				}
 			}

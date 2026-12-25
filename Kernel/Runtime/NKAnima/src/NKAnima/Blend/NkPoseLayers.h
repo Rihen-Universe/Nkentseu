@@ -24,47 +24,96 @@
 // articulations au lieu d'aller droit. L'hote garde ces gestes-la.
 // =============================================================================
 
+/**
+ * @file NkPoseLayers.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief La pile de couches de pose : des couches de remplacement ou additives, pondérées par couche et par os,
+ *        posées sur une pose de base.
+ * @ingroup NKAnima
+ */
+
 #include "NKAnima/Blend/NkAnimMix.h"
 
 namespace nkentseu {
 	namespace anim {
 
-		enum class NkPoseLayerMode : uint8 { NK_POSE_OVERRIDE = 0, NK_POSE_ADDITIVE };
+		/**
+		 * @brief Le mode d'une couche : elle remplace la pose en dessous (NK_PoseLayerMode_Override) ou s'y ajoute
+		 *        (NK_PoseLayerMode_Additive).
+		 * @ingroup NKAnima
+		 */
+		enum class NkPoseLayerMode : uint8 { NK_PoseLayerMode_Override = 0, NK_PoseLayerMode_Additive };
 
-		/// UNE COUCHE : une pose fabriquee par l'hote, son poids, un poids par os.
+		/**
+		 * @brief UNE COUCHE : une pose fabriquee par l'hote, son poids, un poids par os.
+		 */
 		struct NkPoseLayer {
 				NkString name;
-				NkPoseLayerMode mode = NkPoseLayerMode::NK_POSE_OVERRIDE;
+				NkPoseLayerMode mode = NkPoseLayerMode::NK_PoseLayerMode_Override;
 				float32 weight = 1.f;		   ///< 0 : la couche ne touche a rien
 				NkAnimPose pose;			   ///< REMPLACEMENT : la pose visee ; ADDITIF : l'ecart a ajouter
 				NkVector<float32> boneWeights; ///< un poids par os (vide : tous a 1)
 		};
 
-		/// LA PILE. Les couches sont evaluees dans l'ordre ou elles ont ete ajoutees.
+		/**
+		 * @brief LA PILE. Les couches sont evaluees dans l'ordre ou elles ont ete ajoutees.
+		 */
 		class NkPoseLayerStack {
 			public:
+				/**
+				 * @brief Retire toutes les couches.
+				 */
 				void Clear() {
 					mLayers.Clear();
 				}
-				/// Ajoute une couche au-dessus des autres ; la reference rendue se remplit sur place.
-				NkPoseLayer &Add(const char *name, NkPoseLayerMode mode = NkPoseLayerMode::NK_POSE_OVERRIDE, float32 weight = 1.f);
+				/**
+				 * @brief Ajoute une couche au-dessus des autres ; la référence rendue se remplit sur place.
+				 * @param name Le nom de la couche.
+				 * @param mode Remplacement (par défaut) ou additif.
+				 * @param weight Le poids de la couche, de 0 (elle ne touche à rien) à 1.
+				 * @return La couche ajoutée ; la référence reste valide jusqu'au prochain Add ou Clear.
+				 */
+				NkPoseLayer &Add(const char *name, NkPoseLayerMode mode = NkPoseLayerMode::NK_PoseLayerMode_Override, float32 weight = 1.f);
+				/**
+				 * @brief Le nombre de couches.
+				 * @return Le nombre de couches.
+				 */
 				[[nodiscard]] uint32 Count() const {
 					return (uint32)mLayers.Size();
 				}
+				/**
+				 * @brief La couche `i`, de la plus basse (0) à la plus haute.
+				 * @param i L'indice de la couche, inférieur à Count().
+				 * @return La couche, modifiable.
+				 */
 				[[nodiscard]] NkPoseLayer &Layer(uint32 i) {
 					return mLayers[i];
 				}
+				/**
+				 * @brief La couche `i`, de la plus basse (0) à la plus haute.
+				 * @param i L'indice de la couche, inférieur à Count().
+				 * @return La couche, en lecture.
+				 */
 				[[nodiscard]] const NkPoseLayer &Layer(uint32 i) const {
 					return mLayers[i];
 				}
 
-				/// out = la base, puis chaque couche. `base` et `out` peuvent etre la meme pose.
+				/**
+				 * @brief Évalue la pile : `out` reçoit la base, puis chaque couche de bas en haut.
+				 * @param base La pose de base.
+				 * @param out La pose finale ; peut être la même pose que `base`.
+				 */
 				void Evaluate(const NkAnimPose &base, NkAnimPose &out) const;
 
-				/// QUI TIENT CET OS ? La part FINALE de chaque couche de REMPLACEMENT sur l'os
-				/// `bone` (ce qu'il reste d'elle apres les remplacements poses au-dessus), et
-				/// celle de la base : leur somme vaut 1. Une couche ADDITIVE recoit son poids
-				/// sur cet os (elle ne retire rien aux autres).
+				/**
+				 * @brief Qui tient cet os : la part finale de chaque couche de remplacement sur l'os `bone`, et celle de la base,
+				 *        dont la somme vaut 1.
+				 * La part d'une couche de remplacement est ce qu'il reste d'elle après les remplacements posés au-dessus ; une
+				 * couche additive reçoit son poids sur cet os, sans rien retirer aux autres.
+				 * @param bone L'indice de l'os.
+				 * @param parts Reçoit une part par couche, dans l'ordre des couches.
+				 * @param basePart Reçoit la part de la base.
+				 */
 				void Contributions(uint32 bone, NkVector<float32> &parts, float32 &basePart) const;
 
 			private:

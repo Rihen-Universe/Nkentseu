@@ -120,12 +120,12 @@ namespace nkentseu {
 				// La fin de chaque sous-arbre : en remontant l'ordre, le max des fins des enfants.
 				for (uint32 k = count; k-- > 0;) {
 					const uint32 j = mOrder[k];
-					uint32 fin = k + 1u;
+					uint32 end = k + 1u;
 					for (uint32 c = 0; c < count; ++c) {
-						if (mParent[c] == (int32)j && mEnd[c] > fin)
-							fin = mEnd[c];
+						if (mParent[c] == (int32)j && mEnd[c] > end)
+							end = mEnd[c];
 					}
-					mEnd[j] = fin;
+					mEnd[j] = end;
 				}
 				return true;
 			}
@@ -142,10 +142,10 @@ namespace nkentseu {
 									uint32 suffixCount) const noexcept {
 				for (uint32 j = 0; j < Count(); ++j) {
 					const char *n = mNames[j].CStr();
-					bool mot = false;
-					for (uint32 w = 0; w < wordCount && !mot; ++w)
-						mot = ContainsNoCase(n, words[w]);
-					if (!mot)
+					bool word = false;
+					for (uint32 w = 0; w < wordCount && !word; ++w)
+						word = ContainsNoCase(n, words[w]);
+					if (!word)
 						continue;
 					if (suffixCount == 0u)
 						return (int32)j;
@@ -167,8 +167,8 @@ namespace nkentseu {
 			}
 
 			void NkRtRig::RefreshDescendants(uint32 j, const math::NkMat4f *local, math::NkMat4f *world) const noexcept {
-				const uint32 fin = mEnd[j];
-				for (uint32 k = mPos[j] + 1u; k < fin; ++k) {
+				const uint32 end = mEnd[j];
+				for (uint32 k = mPos[j] + 1u; k < end; ++k) {
 					const uint32 c = mOrder[k];
 					world[c] = world[(uint32)mParent[c]] * local[c];
 				}
@@ -183,13 +183,13 @@ namespace nkentseu {
 
 			// ── L'humanoide d'essai ───────────────────────────────────────────────
 			void NkRtMakeTestHumanoid(NkRtTestHumanoid &out, bool twistedBind) {
-				struct Os {
-						const char *nom;
+				struct Bone {
+						const char *name;
 						int32 parent;
 						float32 x, y, z;
 				};
 				// De face vers +Z, la gauche du personnage vers +X, pieds au sol (y = 0).
-				static const Os kOs[] = {
+				static const Bone kBones[] = {
 					{"hips", -1, 0.f, 0.95f, 0.f},				 // 0
 					{"spine", 0, 0.f, 1.08f, -0.01f},			 // 1
 					{"chest", 1, 0.f, 1.28f, -0.01f},			 // 2
@@ -214,15 +214,15 @@ namespace nkentseu {
 					{"ponytail.2", 20, 0.f, 1.48f, -0.16f},		 // 21
 					{"ponytail.3", 21, 0.f, 1.36f, -0.17f},		 // 22
 				};
-				const uint32 n = (uint32)(sizeof(kOs) / sizeof(kOs[0]));
+				const uint32 n = (uint32)(sizeof(kBones) / sizeof(kBones[0]));
 				out.parents.Resize(n);
 				out.bindLocal.Resize(n);
 				out.names.Resize(n);
-				NkVector<math::NkMat4f> monde;
-				monde.Resize(n);
+				NkVector<math::NkMat4f> world;
+				world.Resize(n);
 				for (uint32 j = 0; j < n; ++j) {
-					out.parents[j] = kOs[j].parent;
-					out.names[j] = kOs[j].nom;
+					out.parents[j] = kBones[j].parent;
+					out.names[j] = kBones[j].name;
 					NkRtQuat q = QIdentity();
 					if (twistedBind) {
 						// Une rotation de repos arbitraire mais reproductible, par os.
@@ -231,11 +231,11 @@ namespace nkentseu {
 													 V3(0.f, 1.f, 0.f)),
 										   0.4f + 0.37f * (float32)(j % 5u));
 					}
-					monde[j] = MatFrom(q, V3(1.f, 1.f, 1.f), V3(kOs[j].x, kOs[j].y, kOs[j].z));
+					world[j] = MatFrom(q, V3(1.f, 1.f, 1.f), V3(kBones[j].x, kBones[j].y, kBones[j].z));
 				}
 				for (uint32 j = 0; j < n; ++j) {
-					const int32 p = kOs[j].parent;
-					out.bindLocal[j] = p >= 0 ? monde[(uint32)p].Inverse() * monde[j] : monde[j];
+					const int32 p = kBones[j].parent;
+					out.bindLocal[j] = p >= 0 ? world[(uint32)p].Inverse() * world[j] : world[j];
 				}
 				out.hips = 0;
 				out.spine = 1;

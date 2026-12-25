@@ -25,6 +25,14 @@
 //    par rapport a la base : la conversion est faite a l'import / a l'export.
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkShapeKeys.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Les formes clés d'un maillage : une base et des formes absolues, leurs curseurs, leurs pinceaux de
+ *        sculpture, leur miroir, et leurs pilotes par les os.
+ * @ingroup NKAnima
+ */
+
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
 #include "NKMath/NKMath.h"
@@ -34,36 +42,55 @@ namespace nkentseu {
 
 		struct NkSkinMesh;
 
-		/// (05/10) LES PINCEAUX DE SCULPTURE d'une forme (Blender) : SAISIR (le
-		/// deplacement, MoveVertices), LISSER (le decalage tend vers celui des
-		/// voisins), GONFLER / DEGONFLER (le long de la normale), EFFACER (retour
-		/// vers la forme de reference).
+		/**
+		 * @brief (05/10) LES PINCEAUX DE SCULPTURE d'une forme : SAISIR (le
+		 * deplacement, MoveVertices), LISSER (le decalage tend vers celui des
+		 * voisins), GONFLER / DEGONFLER (le long de la normale), EFFACER (retour
+		 * vers la forme de reference).
+		 */
 		enum class NkShapeBrush : uint8 {
-			NK_ShapeBrush_Saisir = 0,
-			NK_ShapeBrush_Lisser,
-			NK_ShapeBrush_Gonfler,
-			NK_ShapeBrush_Degonfler,
-			NK_ShapeBrush_Effacer,
+			NK_ShapeBrush_Grab = 0,
+			NK_ShapeBrush_Smooth,
+			NK_ShapeBrush_Inflate,
+			NK_ShapeBrush_Deflate,
+			NK_ShapeBrush_Erase,
 			NK_ShapeBrush_Count
 		};
+		/**
+		 * @brief Le nom affiché d'un pinceau.
+		 * @param b Le pinceau.
+		 * @return « Saisir », « Lisser », « Gonfler », « Dégonfler » ou « Effacer » ; « ? » hors de l'énumération. Chaîne
+		 *         statique.
+		 * @ingroup NKAnima
+		 */
 		const char *NkShapeBrushName(NkShapeBrush b);
 
 		class NkAnimationClip;
 
-		/// Ce qui pilote une forme (en plus de son curseur).
+		/**
+		 * @brief Ce qui pilote une forme (en plus de son curseur).
+		 */
 		enum class NkShapeDriverKind : uint8 {
-			NK_ShapeDriverKind_Aucun = 0,
-			NK_ShapeDriverKind_Rotation_Os, ///< l'angle d'un os par rapport a son repos
+			NK_ShapeDriverKind_None = 0,
+			NK_ShapeDriverKind_Bone_Rotation, ///< l'angle d'un os par rapport a son repos
 		};
 
+		/**
+		 * @brief Le pilote d'une forme : l'angle d'un os, par rapport à son repos, ramené de [angleMin, angleMax] à [0, 1].
+		 * @ingroup NKAnima
+		 */
 		struct NkShapeDriver {
-				NkShapeDriverKind kind = NkShapeDriverKind::NK_ShapeDriverKind_Aucun;
+				NkShapeDriverKind kind = NkShapeDriverKind::NK_ShapeDriverKind_None;
 				NkString bone;		   ///< le nom de l'os qui pilote
 				uint8 axis = 3;		   ///< 0 X, 1 Y, 2 Z (angle autour de l'axe local), 3 angle total
 				float32 angleMin = 0.f;	 ///< degres : la forme vaut 0 ici...
 				float32 angleMax = 90.f; ///< ...et 1 la
 		};
 
+		/**
+		 * @brief Une forme clé : des positions absolues (une par sommet), sa valeur, son curseur et sa forme de référence.
+		 * @ingroup NKAnima
+		 */
 		struct NkShapeKey {
 				NkString name;
 				NkVector<math::NkVec3f> positions; ///< absolues, une par sommet
@@ -74,62 +101,169 @@ namespace nkentseu {
 				NkShapeDriver driver;
 		};
 
+		/**
+		 * @brief L'ensemble des formes clés d'un maillage ; keys[0] est la base (« Base »), qui ne se pondère pas.
+		 * Utilisé depuis un seul fil (l'éditeur ou le lecteur qui le possède).
+		 * @ingroup NKAnima
+		 */
 		class NkShapeKeySet {
 			public:
 				/// keys[0] est la BASE (« Base ») ; elle ne se pondere pas.
 				NkVector<NkShapeKey> keys;
 
+				/**
+				 * @brief Le nombre de formes, la base comprise.
+				 * @return La taille de `keys`.
+				 */
 				uint32 Count() const {
 					return (uint32)keys.Size();
 				}
+				/**
+				 * @brief Le nombre de sommets.
+				 * @return Le nombre de positions de la base ; 0 sans base.
+				 */
 				uint32 VertexCount() const {
 					return keys.Empty() ? 0u : (uint32)keys[0].positions.Size();
 				}
+				/**
+				 * @brief La base est-elle posée ?
+				 * @return true s'il y a au moins une forme.
+				 */
 				bool HasBasis() const {
 					return !keys.Empty();
 				}
+				/**
+				 * @brief La forme d'un nom.
+				 * @param name Le nom cherché (comparaison exacte).
+				 * @return L'indice de la forme, ou -1.
+				 */
 				int32 Find(const char *name) const;
-				/// Pose la base (efface les formes si le nombre de sommets change).
+				/**
+				 * @brief Pose la base ; efface les autres formes si le nombre de sommets change.
+				 * @param pos Les positions de repos, dans l'espace du modèle (copiées).
+				 * @param n Le nombre de sommets.
+				 */
 				void SetBasis(const math::NkVec3f *pos, uint32 n);
-				/// Une forme NEUVE, copie de la base (on la sculpte ensuite).
+				/**
+				 * @brief Ajoute une forme neuve, copie de la base, qu'on sculpte ensuite.
+				 * @param name Le nom voulu, rendu unique (UniqueName).
+				 * @return L'indice de la forme ; -1 sans base.
+				 */
 				int32 AddFromBasis(const char *name);
-				/// Une forme depuis des POSITIONS donnees (« forme depuis la pose » : le
-				/// maillage deforme tel qu'il est a l'ecran devient une cible).
+				/**
+				 * @brief Ajoute une forme depuis des positions données : le maillage déformé tel qu'il est à l'écran devient une
+				 *        cible.
+				 * @param name Le nom voulu, rendu unique.
+				 * @param pos Les positions absolues (copiées).
+				 * @param n Le nombre de sommets ; doit égaler VertexCount().
+				 * @return L'indice de la forme ; -1 sans base, si `pos` est nul ou si `n` ne correspond pas.
+				 */
 				int32 AddFromPositions(const char *name, const math::NkVec3f *pos, uint32 n);
-				/// Le MELANGE courant devient une forme (« New Shape from Mix » de Blender).
+				/**
+				 * @brief Le mélange courant (Evaluate) devient une forme.
+				 * @param name Le nom voulu, rendu unique.
+				 * @return L'indice de la forme ; -1 sans base.
+				 */
 				int32 AddFromMix(const char *name);
+				/**
+				 * @brief Retire une forme ; celles qui s'y référaient se réfèrent à la base.
+				 * @param k L'indice de la forme.
+				 * @return false pour la base ou hors bornes.
+				 */
 				bool Remove(uint32 k);
-				/// Renomme (unique) ; rend le nom pose.
+				/**
+				 * @brief Renomme une forme, en rendant le nom unique.
+				 * @param k L'indice de la forme.
+				 * @param name Le nom voulu.
+				 * @return Le nom posé ; vide hors bornes.
+				 */
 				NkString Rename(uint32 k, const char *name);
-				NkString UniqueName(const char *souhait, int32 sauf = -1) const;
+				/**
+				 * @brief Un nom libre : `wanted` s'il est libre, sinon `wanted` suivi de « .001 », « .002 »...
+				 * @param wanted Le nom voulu ; nul ou vide donne « Forme ».
+				 * @param skip L'indice d'une forme à ne pas compter (celle qu'on renomme) ; -1 pour aucune.
+				 * @return Le nom libre (nouvelle chaîne).
+				 */
+				NkString UniqueName(const char *wanted, int32 skip = -1) const;
+				/**
+				 * @brief La valeur d'une forme, bornée à son curseur [sliderMin, sliderMax].
+				 * @param k L'indice de la forme ; la base et hors bornes sont ignorés.
+				 * @param v La valeur.
+				 */
 				void SetValue(uint32 k, float32 v);
-				/// Deplace des sommets d'une forme. `symetrie` : le miroir de chaque
-				/// sommet (table `mirror`, -1 aucun) recoit le deplacement en miroir X.
+				/**
+				 * @brief Déplace des sommets d'une forme.
+				 * @param k L'indice de la forme.
+				 * @param verts Les indices des sommets.
+				 * @param factors Le facteur de chaque sommet (l'atténuation du pinceau), de 0 à 1.
+				 * @param n Le nombre de sommets.
+				 * @param delta Le déplacement, dans l'espace du modèle.
+				 * @param symmetry true : le miroir de chaque sommet reçoit le déplacement en miroir X.
+				 * @param mirror La table des miroirs (-1 : aucun) ; peut être nulle sans symétrie.
+				 */
 				void MoveVertices(uint32 k, const uint32 *verts, const float32 *factors, uint32 n, const math::NkVec3f &delta,
-								  bool symetrie, const NkVector<int32> *mirror);
-				/// (05/10) Un coup de PINCEAU de sculpture (sauf Saisir : MoveVertices).
-				/// `amount` : la hauteur de Gonfler / Degonfler (unite du maillage) ;
-				/// `mesh` : les voisins (Lisser), les normales (Gonfler), le miroir.
+								  bool symmetry, const NkVector<int32> *mirror);
+				/**
+				 * @brief Un coup de pinceau de sculpture, sauf Saisir (qui passe par MoveVertices).
+				 * @param k L'indice de la forme.
+				 * @param brush Le pinceau.
+				 * @param verts Les indices des sommets touchés.
+				 * @param factors Le facteur de chaque sommet, de 0 à 1.
+				 * @param n Le nombre de sommets.
+				 * @param amount La hauteur de Gonfler ou Dégonfler, dans l'unité du maillage.
+				 * @param mesh Le maillage : les voisins (Lisser), les normales (Gonfler), le miroir.
+				 * @param symmetry true : le miroir de chaque sommet reçoit le coup en miroir X.
+				 */
 				void SculptVertices(uint32 k, NkShapeBrush brush, const uint32 *verts, const float32 *factors, uint32 n, float32 amount,
-									const NkSkinMesh &mesh, bool symetrie);
-				/// Le MIROIR X d'une forme : « sourire.L » -> « sourire.R » (nouvelle
-				/// forme ou mise a jour). Rend l'indice, -1 si refus.
-				int32 Mirror(uint32 k, const NkVector<int32> &mirror, const char *nouveauNom = nullptr);
+									const NkSkinMesh &mesh, bool symmetry);
+				/**
+				 * @brief Le miroir X d'une forme : « sourire.L » donne « sourire.R » (nouvelle forme ou mise à jour).
+				 * @param k L'indice de la forme.
+				 * @param mirror La table des miroirs, une entrée par sommet (-1 : aucun).
+				 * @param newName Optionnel (nullptr) : le nom de la forme miroir ; sinon déduit du côté.
+				 * @return L'indice de la forme miroir ; -1 pour la base, hors bornes ou si la table ne correspond pas.
+				 */
+				int32 Mirror(uint32 k, const NkVector<int32> &mirror, const char *newName = nullptr);
 
-				/// Le resultat a des valeurs donnees (null : les valeurs des formes).
+				/**
+				 * @brief Le maillage déformé pour des valeurs données.
+				 * @param out Reçoit une position par sommet.
+				 * @param values Optionnel (nullptr) : une valeur par forme ; sinon les valeurs des formes.
+				 */
 				void Evaluate(NkVector<math::NkVec3f> &out, const float32 *values = nullptr) const;
-				/// L'apport d'UNE forme a sa valeur (pour la visualiser seule).
+				/**
+				 * @brief L'apport d'une seule forme à sa valeur pleine, pour la visualiser seule : ses positions moins celles de
+				 *        sa référence.
+				 * @param k L'indice de la forme ; la base et hors bornes laissent `out` tel quel.
+				 * @param out Reçoit un déplacement par sommet.
+				 */
 				void Delta(uint32 k, NkVector<math::NkVec3f> &out) const;
-				/// Les PILOTES : pour chaque forme pilotee, sa valeur depuis les rotations
-				/// LOCALES des os (par rapport au repos). `boneNames`, `restLocal`,
-				/// `poseLocal` : un par os. Rend le nombre de formes changees.
+				/**
+				 * @brief Les pilotes : pour chaque forme pilotée, sa valeur depuis les rotations locales des os (par rapport au
+				 *        repos).
+				 * @param boneNames Le nom de chaque os.
+				 * @param restLocal Le repos local de chaque os.
+				 * @param poseLocal La pose locale de chaque os.
+				 * @param boneCount Le nombre d'os.
+				 * @return Le nombre de formes dont la valeur a changé.
+				 */
 				uint32 ApplyDrivers(const NkString *boneNames, const math::NkMat4f *restLocal, const math::NkMat4f *poseLocal,
 									uint32 boneCount);
-				/// Les valeurs d'une PISTE de clip (morphTracks, par nom) a `t`. Rend le
-				/// nombre de formes jouees.
+				/**
+				 * @brief Les valeurs des pistes de formes d'un clip (morphTracks, appariées par nom) à un instant.
+				 * @param clip Le clip.
+				 * @param t L'instant du clip, en secondes.
+				 * @return Le nombre de formes jouées.
+				 */
 				uint32 ApplyClip(const NkAnimationClip &clip, float32 t);
 
-				/// L'angle (degres) que mesure un pilote entre deux reperes locaux.
+				/**
+				 * @brief L'angle que mesure un pilote entre deux repères locaux.
+				 * @param d Le pilote (son axe).
+				 * @param restLocal Le repos local de l'os.
+				 * @param poseLocal La pose locale de l'os.
+				 * @return L'angle, en degrés.
+				 */
 				static float32 DriverAngle(const NkShapeDriver &d, const math::NkMat4f &restLocal, const math::NkMat4f &poseLocal);
 		};
 

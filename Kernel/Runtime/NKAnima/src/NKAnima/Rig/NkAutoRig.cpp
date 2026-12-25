@@ -21,19 +21,19 @@ namespace nkentseu {
 
 		const char *NkRigTemplateName(NkRigTemplate t) {
 			switch (t) {
-				case NkRigTemplate::NK_RigTemplate_Humanoide: return "Humanoide";
-				case NkRigTemplate::NK_RigTemplate_Quadrupede: return "Quadrupede";
-				case NkRigTemplate::NK_RigTemplate_Chaine: return "Chaine (queue, tentacule, serpent)";
+				case NkRigTemplate::NK_RigTemplate_Humanoid: return "Humanoide";
+				case NkRigTemplate::NK_RigTemplate_Quadruped: return "Quadrupede";
+				case NkRigTemplate::NK_RigTemplate_Chain: return "Chaine (queue, tentacule, serpent)";
 				default: return "?";
 			}
 		}
 
 		const char *NkRigControlKindName(NkRigControlKind k) {
 			switch (k) {
-				case NkRigControlKind::NK_RigControlKind_IK_Deux_Os: return "IK a deux os";
-				case NkRigControlKind::NK_RigControlKind_Colonne: return "Colonne";
-				case NkRigControlKind::NK_RigControlKind_Racine: return "Racine";
-				case NkRigControlKind::NK_RigControlKind_Regard: return "Regard";
+				case NkRigControlKind::NK_RigControlKind_IK_Two_Bone: return "IK a deux os";
+				case NkRigControlKind::NK_RigControlKind_Spine: return "Colonne";
+				case NkRigControlKind::NK_RigControlKind_Root: return "Racine";
+				case NkRigControlKind::NK_RigControlKind_Look_At: return "Regard";
 				default: return "?";
 			}
 		}
@@ -43,7 +43,7 @@ namespace nkentseu {
 					const char *id;
 					const char *label;
 			};
-			const Def kHumanoide[] = {
+			const Def kHumanoid[] = {
 				{"sommet_tete", "Sommet de la tête"}, {"menton", "Menton"},
 				{"epaule.L", "Épaule gauche"},		   {"epaule.R", "Épaule droite"},
 				{"coude.L", "Coude gauche"},		   {"coude.R", "Coude droit"},
@@ -54,7 +54,7 @@ namespace nkentseu {
 				{"cheville.R", "Cheville droite"},	   {"orteils.L", "Orteils gauches"},
 				{"orteils.R", "Orteils droits"},
 			};
-			const Def kQuadrupede[] = {
+			const Def kQuadruped[] = {
 				{"museau", "Bout du museau"},			 {"crane", "Crâne"},
 				{"garrot", "Garrot"},					 {"bassin", "Bassin"},
 				{"queue_base", "Base de la queue"},		 {"queue_bout", "Bout de la queue"},
@@ -67,40 +67,40 @@ namespace nkentseu {
 				{"jarret_ar.L", "Jarret gauche"},		 {"jarret_ar.R", "Jarret droit"},
 				{"patte_ar.L", "Patte arrière gauche"},	 {"patte_ar.R", "Patte arrière droite"},
 			};
-			const Def kChaine[] = {{"debut", "Début de la chaîne"}, {"fin", "Fin de la chaîne"}};
+			const Def kChain[] = {{"debut", "Début de la chaîne"}, {"fin", "Fin de la chaîne"}};
 
-			void Liste(NkRigTemplate t, const Def *&d, uint32 &n) {
-				if (t == NkRigTemplate::NK_RigTemplate_Quadrupede) {
-					d = kQuadrupede;
-					n = (uint32)(sizeof(kQuadrupede) / sizeof(kQuadrupede[0]));
-				} else if (t == NkRigTemplate::NK_RigTemplate_Chaine) {
-					d = kChaine;
+			void TemplateDefs(NkRigTemplate t, const Def *&d, uint32 &n) {
+				if (t == NkRigTemplate::NK_RigTemplate_Quadruped) {
+					d = kQuadruped;
+					n = (uint32)(sizeof(kQuadruped) / sizeof(kQuadruped[0]));
+				} else if (t == NkRigTemplate::NK_RigTemplate_Chain) {
+					d = kChain;
 					n = 2;
 				} else {
-					d = kHumanoide;
-					n = (uint32)(sizeof(kHumanoide) / sizeof(kHumanoide[0]));
+					d = kHumanoid;
+					n = (uint32)(sizeof(kHumanoid) / sizeof(kHumanoid[0]));
 				}
 			}
 
-			void Poser(NkVector<NkRigLandmark> &l, const char *id, const NkVec3f &p) {
+			void SetLandmark(NkVector<NkRigLandmark> &l, const char *id, const NkVec3f &p) {
 				const int32 i = NkRigFindLandmark(l, id);
 				if (i >= 0) {
 					l[(uint32)i].position = p;
 				}
 			}
-			NkVec3f Lire(const NkVector<NkRigLandmark> &l, const char *id, const NkVec3f &repli = V(0.f, 0.f, 0.f)) {
+			NkVec3f LandmarkAt(const NkVector<NkRigLandmark> &l, const char *id, const NkVec3f &fallback = V(0.f, 0.f, 0.f)) {
 				const int32 i = NkRigFindLandmark(l, id);
-				return i >= 0 ? l[(uint32)i].position : repli;
+				return i >= 0 ? l[(uint32)i].position : fallback;
 			}
 			/// « coude » + cote -> « coude.L »
-			NkString Cote(const char *base, bool gauche) {
+			NkString SidedName(const char *base, bool left) {
 				NkString s(base);
-				s.Append(gauche ? ".L" : ".R");
+				s.Append(left ? ".L" : ".R");
 				return s;
 			}
 
 			// ── LES COUPES horizontales du maillage ───────────────────────────────
-			struct Ilot {
+			struct Island {
 					float32 x0 = 0.f, x1 = 0.f;
 					float32 sx = 0.f, sz = 0.f;
 					uint32 n = 0;
@@ -113,7 +113,7 @@ namespace nkentseu {
 			};
 			/// Les ilots (le long de X) de la coupe y : les aretes qui traversent le
 			/// plan donnent des points, rassembles par cases de largeur `pas`.
-			void Coupe(const NkSkinMesh &m, float32 y, float32 xmin, float32 pas, uint32 cases, NkVector<Ilot> &out) {
+			void Slice(const NkSkinMesh &m, float32 y, float32 xmin, float32 step, uint32 cases, NkVector<Island> &out) {
 				out.Clear();
 				NkVector<uint32> nb;
 				NkVector<float32> sx, sz;
@@ -130,7 +130,7 @@ namespace nkentseu {
 						}
 						const float32 k = (y - p.y) / (q.y - p.y);
 						const float32 x = p.x + (q.x - p.x) * k, z = p.z + (q.z - p.z) * k;
-						int32 c = (int32)((x - xmin) / pas);
+						int32 c = (int32)((x - xmin) / step);
 						c = c < 0 ? 0 : (c >= (int32)cases ? (int32)cases - 1 : c);
 						nb[(uint32)c] += 1;
 						sx[(uint32)c] += x;
@@ -156,15 +156,15 @@ namespace nkentseu {
 						++c;
 						continue;
 					}
-					Ilot il;
-					il.x0 = xmin + (float32)c * pas;
+					Island il;
+					il.x0 = xmin + (float32)c * step;
 					while (c < cases && occ[c]) {
 						il.n += nb[c];
 						il.sx += sx[c];
 						il.sz += sz[c];
 						++c;
 					}
-					il.x1 = xmin + (float32)c * pas;
+					il.x1 = xmin + (float32)c * step;
 					if (il.n > 0) {
 						out.PushBack(il);
 					}
@@ -172,7 +172,7 @@ namespace nkentseu {
 			}
 
 			/// L'ilot qui contient x (ou le plus proche), -1 si aucun.
-			int32 IlotDe(const NkVector<Ilot> &il, float32 x) {
+			int32 IslandOf(const NkVector<Island> &il, float32 x) {
 				int32 best = -1;
 				float32 d = 1e30f;
 				for (uint32 i = 0; i < (uint32)il.Size(); ++i) {
@@ -186,7 +186,7 @@ namespace nkentseu {
 			}
 
 			/// L'axe principal d'un nuage (iteration de puissance sur la covariance).
-			NkVec3f AxePrincipal(const NkVector<NkVec3f> &p, const NkVec3f &c) {
+			NkVec3f PrincipalAxis(const NkVector<NkVec3f> &p, const NkVec3f &c) {
 				float32 xx = 0, xy = 0, xz = 0, yy = 0, yz = 0, zz = 0;
 				for (uint32 i = 0; i < (uint32)p.Size(); ++i) {
 					const NkVec3f d = Sub(p[i], c);
@@ -204,7 +204,7 @@ namespace nkentseu {
 				return v;
 			}
 
-			NkVec3f Centre(const NkVector<NkVec3f> &p) {
+			NkVec3f Center(const NkVector<NkVec3f> &p) {
 				NkVec3f s = V(0.f, 0.f, 0.f);
 				for (uint32 i = 0; i < (uint32)p.Size(); ++i) {
 					s = Add(s, p[i]);
@@ -213,13 +213,13 @@ namespace nkentseu {
 			}
 
 			/// Le centre de la section du membre en P (points proches du plan normal a d).
-			NkVec3f CentreSection(const NkVector<NkVec3f> &p, const NkVec3f &P, const NkVec3f &d, float32 epaisseur, float32 rayon) {
+			NkVec3f SectionCenter(const NkVector<NkVec3f> &p, const NkVec3f &P, const NkVec3f &d, float32 thickness, float32 radius) {
 				NkVec3f s = V(0.f, 0.f, 0.f);
 				uint32 n = 0;
 				for (uint32 i = 0; i < (uint32)p.Size(); ++i) {
 					const NkVec3f q = Sub(p[i], P);
 					const float32 a = Dot(q, d);
-					if (std::fabs(a) < epaisseur && Len(Sub(q, Mul(d, a))) < rayon) {
+					if (std::fabs(a) < thickness && Len(Sub(q, Mul(d, a))) < radius) {
 						s = Add(s, p[i]);
 						++n;
 					}
@@ -246,22 +246,22 @@ namespace nkentseu {
 			return -1;
 		}
 
-		bool NkRigMoveLandmark(NkVector<NkRigLandmark> &l, const char *id, const NkVec3f &p, bool symetrie) {
+		bool NkRigMoveLandmark(NkVector<NkRigLandmark> &l, const char *id, const NkVec3f &p, bool symmetry) {
 			const int32 i = NkRigFindLandmark(l, id);
 			if (i < 0) {
 				return false;
 			}
 			l[(uint32)i].position = p;
-			l[(uint32)i].manuel = true;
-			if (symetrie) {
+			l[(uint32)i].manual = true;
+			if (symmetry) {
 				const NkString m = NkArmature::MirrorName(id);
 				const int32 j = m.Empty() ? -1 : NkRigFindLandmark(l, m.CStr());
 				if (j >= 0) {
-					l[(uint32)j].position = MiroirX(p);
-					l[(uint32)j].manuel = true;
+					l[(uint32)j].position = MirrorX(p);
+					l[(uint32)j].manual = true;
 				} else {
 					// Un repere du milieu reste sur le plan de symetrie.
-					l[(uint32)i].position.x = NkArmature::SideOfName(id) == NkBoneSide::NK_BoneSide_Centre ? 0.f : p.x;
+					l[(uint32)i].position.x = NkArmature::SideOfName(id) == NkBoneSide::NK_BoneSide_Center ? 0.f : p.x;
 				}
 			}
 			return true;
@@ -270,7 +270,7 @@ namespace nkentseu {
 		void NkRigDefaultLandmarks(NkRigTemplate t, const NkVec3f &bmin, const NkVec3f &bmax, NkVector<NkRigLandmark> &out) {
 			const Def *d = nullptr;
 			uint32 n = 0;
-			Liste(t, d, n);
+			TemplateDefs(t, d, n);
 			out.Clear();
 			for (uint32 i = 0; i < n; ++i) {
 				NkRigLandmark r;
@@ -281,44 +281,44 @@ namespace nkentseu {
 			const NkVec3f e = Sub(bmax, bmin);
 			const float32 cx = (bmin.x + bmax.x) * 0.5f, cz = (bmin.z + bmax.z) * 0.5f;
 			auto P = [&](float32 fx, float32 fy, float32 fz) { return V(cx + fx * e.x * 0.5f, bmin.y + fy * e.y, cz + fz * e.z * 0.5f); };
-			if (t == NkRigTemplate::NK_RigTemplate_Humanoide) {
+			if (t == NkRigTemplate::NK_RigTemplate_Humanoid) {
 				// Un T : proportions moyennes (hauteur 1 ; aine a 0,47 ; epaules a 0,81).
-				Poser(out, "sommet_tete", P(0.f, 1.f, 0.f));
-				Poser(out, "menton", P(0.f, 0.87f, 0.f));
-				Poser(out, "aine", P(0.f, 0.47f, 0.f));
+				SetLandmark(out, "sommet_tete", P(0.f, 1.f, 0.f));
+				SetLandmark(out, "menton", P(0.f, 0.87f, 0.f));
+				SetLandmark(out, "aine", P(0.f, 0.47f, 0.f));
 				for (int32 s = 0; s < 2; ++s) {
 					const bool g = s == 0;
 					const float32 k = g ? 1.f : -1.f;
-					Poser(out, Cote("epaule", g).CStr(), P(k * 0.22f, 0.81f, 0.f));
-					Poser(out, Cote("coude", g).CStr(), P(k * 0.52f, 0.81f, 0.f));
-					Poser(out, Cote("poignet", g).CStr(), P(k * 0.80f, 0.81f, 0.f));
-					Poser(out, Cote("main", g).CStr(), P(k * 1.f, 0.81f, 0.f));
-					Poser(out, Cote("genou", g).CStr(), P(k * 0.11f, 0.25f, 0.f));
-					Poser(out, Cote("cheville", g).CStr(), P(k * 0.11f, 0.04f, 0.f));
-					Poser(out, Cote("orteils", g).CStr(), P(k * 0.11f, 0.01f, 0.9f));
+					SetLandmark(out, SidedName("epaule", g).CStr(), P(k * 0.22f, 0.81f, 0.f));
+					SetLandmark(out, SidedName("coude", g).CStr(), P(k * 0.52f, 0.81f, 0.f));
+					SetLandmark(out, SidedName("poignet", g).CStr(), P(k * 0.80f, 0.81f, 0.f));
+					SetLandmark(out, SidedName("main", g).CStr(), P(k * 1.f, 0.81f, 0.f));
+					SetLandmark(out, SidedName("genou", g).CStr(), P(k * 0.11f, 0.25f, 0.f));
+					SetLandmark(out, SidedName("cheville", g).CStr(), P(k * 0.11f, 0.04f, 0.f));
+					SetLandmark(out, SidedName("orteils", g).CStr(), P(k * 0.11f, 0.01f, 0.9f));
 				}
-			} else if (t == NkRigTemplate::NK_RigTemplate_Quadrupede) {
-				Poser(out, "museau", P(0.f, 0.85f, 1.f));
-				Poser(out, "crane", P(0.f, 0.95f, 0.75f));
-				Poser(out, "garrot", P(0.f, 0.7f, 0.45f));
-				Poser(out, "bassin", P(0.f, 0.7f, -0.55f));
-				Poser(out, "queue_base", P(0.f, 0.72f, -0.75f));
-				Poser(out, "queue_bout", P(0.f, 0.8f, -1.f));
+			} else if (t == NkRigTemplate::NK_RigTemplate_Quadruped) {
+				SetLandmark(out, "museau", P(0.f, 0.85f, 1.f));
+				SetLandmark(out, "crane", P(0.f, 0.95f, 0.75f));
+				SetLandmark(out, "garrot", P(0.f, 0.7f, 0.45f));
+				SetLandmark(out, "bassin", P(0.f, 0.7f, -0.55f));
+				SetLandmark(out, "queue_base", P(0.f, 0.72f, -0.75f));
+				SetLandmark(out, "queue_bout", P(0.f, 0.8f, -1.f));
 				for (int32 s = 0; s < 2; ++s) {
 					const bool g = s == 0;
 					const float32 k = g ? 1.f : -1.f;
-					Poser(out, Cote("epaule_av", g).CStr(), P(k * 0.5f, 0.6f, 0.45f));
-					Poser(out, Cote("coude_av", g).CStr(), P(k * 0.5f, 0.35f, 0.4f));
-					Poser(out, Cote("poignet_av", g).CStr(), P(k * 0.5f, 0.12f, 0.45f));
-					Poser(out, Cote("patte_av", g).CStr(), P(k * 0.5f, 0.02f, 0.5f));
-					Poser(out, Cote("hanche_ar", g).CStr(), P(k * 0.5f, 0.6f, -0.55f));
-					Poser(out, Cote("genou_ar", g).CStr(), P(k * 0.5f, 0.38f, -0.45f));
-					Poser(out, Cote("jarret_ar", g).CStr(), P(k * 0.5f, 0.18f, -0.65f));
-					Poser(out, Cote("patte_ar", g).CStr(), P(k * 0.5f, 0.02f, -0.6f));
+					SetLandmark(out, SidedName("epaule_av", g).CStr(), P(k * 0.5f, 0.6f, 0.45f));
+					SetLandmark(out, SidedName("coude_av", g).CStr(), P(k * 0.5f, 0.35f, 0.4f));
+					SetLandmark(out, SidedName("poignet_av", g).CStr(), P(k * 0.5f, 0.12f, 0.45f));
+					SetLandmark(out, SidedName("patte_av", g).CStr(), P(k * 0.5f, 0.02f, 0.5f));
+					SetLandmark(out, SidedName("hanche_ar", g).CStr(), P(k * 0.5f, 0.6f, -0.55f));
+					SetLandmark(out, SidedName("genou_ar", g).CStr(), P(k * 0.5f, 0.38f, -0.45f));
+					SetLandmark(out, SidedName("jarret_ar", g).CStr(), P(k * 0.5f, 0.18f, -0.65f));
+					SetLandmark(out, SidedName("patte_ar", g).CStr(), P(k * 0.5f, 0.02f, -0.6f));
 				}
 			} else {
-				Poser(out, "debut", P(0.f, 0.5f, -1.f));
-				Poser(out, "fin", P(0.f, 0.5f, 1.f));
+				SetLandmark(out, "debut", P(0.f, 0.5f, -1.f));
+				SetLandmark(out, "fin", P(0.f, 0.5f, 1.f));
 			}
 		}
 
@@ -326,7 +326,7 @@ namespace nkentseu {
 		// LA DETECTION
 		// =====================================================================
 		namespace {
-			bool DetecterHumanoide(const NkSkinMesh &m, const NkAutoRigOptions &opt, NkVector<NkRigLandmark> &l, NkAutoRigReport &rp) {
+			bool DetectHumanoid(const NkSkinMesh &m, const NkAutoRigOptions &opt, NkVector<NkRigLandmark> &l, NkAutoRigReport &rp) {
 				const NkVec3f bmin = m.bmin, bmax = m.bmax;
 				const float32 H = bmax.y - bmin.y, W = bmax.x - bmin.x;
 				const float32 cx = (bmin.x + bmax.x) * 0.5f;
@@ -334,73 +334,73 @@ namespace nkentseu {
 					rp.message = NkString("maillage plat");
 					return false;
 				}
-				rp.hauteur = H;
-				const uint32 nc = opt.coupes < 24 ? 24 : opt.coupes;
-				rp.coupes = nc;
+				rp.height = H;
+				const uint32 nc = opt.slices < 24 ? 24 : opt.slices;
+				rp.slices = nc;
 				const uint32 cases = 200;
-				const float32 pas = W * 1.02f / (float32)cases;
+				const float32 step = W * 1.02f / (float32)cases;
 				const float32 xmin = bmin.x - W * 0.01f;
-				NkVector<NkVector<Ilot>> coupes;
-				coupes.Resize(nc);
+				NkVector<NkVector<Island>> slices;
+				slices.Resize(nc);
 				NkVector<float32> ys;
 				ys.Resize(nc, 0.f);
 				for (uint32 s = 0; s < nc; ++s) {
 					ys[s] = bmin.y + H * ((float32)s + 0.5f) / (float32)nc;
-					Coupe(m, ys[s], xmin, pas, cases, coupes[s]);
+					Slice(m, ys[s], xmin, step, cases, slices[s]);
 				}
 				// ── L'AINE : la plus haute coupe ou les jambes sont SEPAREES (un vide
 				//    au milieu, un ilot de chaque cote), en montant depuis le sol.
-				float32 aineY = -1e30f;
-				uint32 manque = 0;
+				float32 groinY = -1e30f;
+				uint32 missing = 0;
 				for (uint32 s = (uint32)(nc * 0.03f); s < (uint32)(nc * 0.7f); ++s) {
-					const NkVector<Ilot> &il = coupes[s];
-					bool vide = true, g = false, d = false;
+					const NkVector<Island> &il = slices[s];
+					bool empty = true, g = false, d = false;
 					for (uint32 i = 0; i < (uint32)il.Size(); ++i) {
 						if (il[i].x0 <= cx && il[i].x1 >= cx) {
-							vide = false;
+							empty = false;
 						}
 						g = g || il[i].x0 > cx;
 						d = d || il[i].x1 < cx;
 					}
-					if (vide && g && d) {
-						aineY = ys[s] + H * 0.5f / (float32)nc;
-						manque = 0;
-					} else if (aineY > -1e29f && ++manque >= 2) {
+					if (empty && g && d) {
+						groinY = ys[s] + H * 0.5f / (float32)nc;
+						missing = 0;
+					} else if (groinY > -1e29f && ++missing >= 2) {
 						break;
 					}
 				}
-				if (aineY < -1e29f) {
+				if (groinY < -1e29f) {
 					rp.message = NkString("aine introuvable : aucune coupe ne montre deux jambes separees (le personnage est-il debout, Y en haut ?)");
 					return false;
 				}
-				rp.aineY = aineY;
+				rp.groinY = groinY;
 				// ── LA DEMI-LARGEUR DU TRONC : mediane, entre l'aine et la poitrine.
-				NkVector<float32> demi;
+				NkVector<float32> half;
 				for (uint32 s = 0; s < nc; ++s) {
-					if (ys[s] < aineY + 0.06f * H || ys[s] > aineY + 0.28f * H) {
+					if (ys[s] < groinY + 0.06f * H || ys[s] > groinY + 0.28f * H) {
 						continue;
 					}
-					const int32 i = IlotDe(coupes[s], cx);
+					const int32 i = IslandOf(slices[s], cx);
 					if (i >= 0) {
-						const Ilot &il = coupes[s][(uint32)i];
-						demi.PushBack((cx - il.x0) > (il.x1 - cx) ? (cx - il.x0) : (il.x1 - cx));
+						const Island &il = slices[s][(uint32)i];
+						half.PushBack((cx - il.x0) > (il.x1 - cx) ? (cx - il.x0) : (il.x1 - cx));
 					}
 				}
-				if (demi.Empty()) {
+				if (half.Empty()) {
 					rp.message = NkString("tronc introuvable au-dessus de l'aine");
 					return false;
 				}
-				NkSort(demi.Data(), demi.Data() + demi.Size());
-				const float32 demiTronc = demi[(uint32)demi.Size() / 2u];
-				rp.demiTronc = demiTronc;
+				NkSort(half.Data(), half.Data() + half.Size());
+				const float32 halfTrunk = half[(uint32)half.Size() / 2u];
+				rp.halfTrunk = halfTrunk;
 				// ── LES BRAS : les sommets loin du tronc, au-dessus des hanches.
-				NkVec3f epaule[2], coude[2], poignet[2], main[2];
+				NkVec3f shoulder[2], elbow[2], wrist[2], main[2];
 				for (int32 s = 0; s < 2; ++s) {
 					const float32 k = s == 0 ? 1.f : -1.f;
 					NkVector<NkVec3f> pts;
 					for (uint32 v = 0; v < m.VertexCount(); ++v) {
 						const NkVec3f &p = m.positions[v];
-						if (p.y > aineY - 0.08f * H && k * (p.x - cx) > demiTronc * 1.3f) {
+						if (p.y > groinY - 0.08f * H && k * (p.x - cx) > halfTrunk * 1.3f) {
 							pts.PushBack(p);
 						}
 					}
@@ -408,8 +408,8 @@ namespace nkentseu {
 						rp.message = NkString::Format("bras %s introuvable (rien au-dela de 1,3 fois le tronc)", s == 0 ? "gauche" : "droit");
 						return false;
 					}
-					const NkVec3f c = Centre(pts);
-					NkVec3f d = AxePrincipal(pts, c);
+					const NkVec3f c = Center(pts);
+					NkVec3f d = PrincipalAxis(pts, c);
 					if (k * d.x < 0.f) {
 						d = Mul(d, -1.f);
 					}
@@ -418,25 +418,25 @@ namespace nkentseu {
 						const float32 t = Dot(Sub(pts[i], c), d);
 						tMax = t > tMax ? t : tMax;
 					}
-					const NkVec3f bout = Add(c, Mul(d, tMax));
+					const NkVec3f tip = Add(c, Mul(d, tMax));
 					NkVec3f S;
 					if (std::fabs(d.x) > 0.25f) {
-						const float32 t = (cx + k * demiTronc * 0.85f - c.x) / d.x;
+						const float32 t = (cx + k * halfTrunk * 0.85f - c.x) / d.x;
 						S = Add(c, Mul(d, t));
 					} else {
 						// Bras le long du corps : l'epaule au haut du nuage.
-						float32 haut = -1e30f;
+						float32 top = -1e30f;
 						for (uint32 i = 0; i < (uint32)pts.Size(); ++i) {
-							haut = pts[i].y > haut ? pts[i].y : haut;
+							top = pts[i].y > top ? pts[i].y : top;
 						}
-						S = V(cx + k * demiTronc * 0.85f, haut - 0.03f * H, c.z);
+						S = V(cx + k * halfTrunk * 0.85f, top - 0.03f * H, c.z);
 					}
 					const float32 ep = 0.015f * H, ray = 0.08f * H;
-					epaule[s] = S;
-					coude[s] = CentreSection(pts, Lerp(S, bout, 0.42f), d, ep, ray);
-					poignet[s] = CentreSection(pts, Lerp(S, bout, 0.755f), d, ep, ray);
-					main[s] = Lerp(S, bout, 0.985f);
-					// (08/12/2026, etude-rig-tripo-20, D8) reperesDansLeVolume : l'epaule prend la profondeur du milieu
+					shoulder[s] = S;
+					elbow[s] = SectionCenter(pts, Lerp(S, tip, 0.42f), d, ep, ray);
+					wrist[s] = SectionCenter(pts, Lerp(S, tip, 0.755f), d, ep, ray);
+					main[s] = Lerp(S, tip, 0.985f);
+					// (08/12/2026, etude-rig-tripo-20, D8) landmarksInsideVolume : l'epaule prend la profondeur du milieu
 					// du corps dans la tranche |x - S.x| < ep, |y - S.y| < ep de TOUT le maillage (le nuage du bras
 					// s'arrete a 1,3 demi-tronc, avant l'epaule). Coude, poignet et main, deja calcules depuis S, ne
 					// bougent pas. Moins de 3 sommets dans la tranche : l'epaule d'avant.
@@ -445,125 +445,125 @@ namespace nkentseu {
 					// l'epaule n'est pas a 1,5 ep sous le dessus du corps dans la colonne etroite (|x - S.x| < ep/2,
 					// |z - zc| < ep, y de S.y - ray a S.y + 2 ep, sous la tete), elle y descend, et la profondeur est
 					// reprise a la nouvelle hauteur.
-					if (opt.reperesDansLeVolume) {
-						auto milieuZ = [&](float32 y0, float32 &zc) {
+					if (opt.landmarksInsideVolume) {
+						auto middleZ = [&](float32 y0, float32 &zc) {
 							float32 zMin = 1e30f, zMax = -1e30f;
-							uint32 nTranche = 0;
+							uint32 nSlice = 0;
 							for (uint32 v = 0; v < m.VertexCount(); ++v) {
 								const NkVec3f &p = m.positions[v];
 								const float32 ex = p.x - S.x, ey = p.y - y0; // (sans std:: : bornes ecrites des deux cotes)
 								if (ex < ep && ex > -ep && ey < ep && ey > -ep) {
 									zMin = p.z < zMin ? p.z : zMin;
 									zMax = p.z > zMax ? p.z : zMax;
-									++nTranche;
+									++nSlice;
 								}
 							}
-							if (nTranche >= 3) {
+							if (nSlice >= 3) {
 								zc = (zMin + zMax) * 0.5f;
 							}
-							return nTranche >= 3;
+							return nSlice >= 3;
 						};
 						float32 zc = S.z, yc = S.y;
-						if (milieuZ(S.y, zc)) {
-							float32 yDessus = -1e30f;
-							uint32 nColonne = 0;
+						if (middleZ(S.y, zc)) {
+							float32 yAbove = -1e30f;
+							uint32 nSpine = 0;
 							for (uint32 v = 0; v < m.VertexCount(); ++v) {
 								const NkVec3f &p = m.positions[v];
 								const float32 ex = p.x - S.x, ez = p.z - zc, ey = p.y - S.y;
 								if (ex < 0.5f * ep && ex > -0.5f * ep && ez < ep && ez > -ep && ey > -ray && ey < 2.f * ep) {
-									yDessus = p.y > yDessus ? p.y : yDessus;
-									++nColonne;
+									yAbove = p.y > yAbove ? p.y : yAbove;
+									++nSpine;
 								}
 							}
-							if (nColonne >= 3 && yc > yDessus - 1.5f * ep) {
-								yc = yDessus - 1.5f * ep;
-								(void)milieuZ(yc, zc);
+							if (nSpine >= 3 && yc > yAbove - 1.5f * ep) {
+								yc = yAbove - 1.5f * ep;
+								(void)middleZ(yc, zc);
 							}
-							epaule[s] = V(S.x, yc, zc);
+							shoulder[s] = V(S.x, yc, zc);
 						}
 					}
 				}
 				// ── LE COU : la coupe la plus etroite entre les epaules et le sommet.
-				const float32 epauleY = (epaule[0].y + epaule[1].y) * 0.5f;
-				float32 couY = epauleY + 0.05f * H, couL = 1e30f, couZ = 0.f;
+				const float32 shoulderY = (shoulder[0].y + shoulder[1].y) * 0.5f;
+				float32 neckY = shoulderY + 0.05f * H, neckL = 1e30f, neckZ = 0.f;
 				for (uint32 s = 0; s < nc; ++s) {
-					if (ys[s] < epauleY + 0.02f * H || ys[s] > epauleY + 0.55f * (bmax.y - epauleY)) {
+					if (ys[s] < shoulderY + 0.02f * H || ys[s] > shoulderY + 0.55f * (bmax.y - shoulderY)) {
 						continue;
 					}
-					const int32 i = IlotDe(coupes[s], cx);
+					const int32 i = IslandOf(slices[s], cx);
 					if (i < 0) {
 						continue;
 					}
-					const Ilot &il = coupes[s][(uint32)i];
-					if (il.x1 - il.x0 < couL) {
-						couL = il.x1 - il.x0;
-						couY = ys[s];
-						couZ = il.Cz();
+					const Island &il = slices[s][(uint32)i];
+					if (il.x1 - il.x0 < neckL) {
+						neckL = il.x1 - il.x0;
+						neckY = ys[s];
+						neckZ = il.Cz();
 					}
 				}
-				float32 teteZ = couZ;
+				float32 headZ = neckZ;
 				{
 					const uint32 s = nc - 2u;
-					const int32 i = IlotDe(coupes[s], cx);
-					teteZ = i >= 0 ? coupes[s][(uint32)i].Cz() : couZ;
+					const int32 i = IslandOf(slices[s], cx);
+					headZ = i >= 0 ? slices[s][(uint32)i].Cz() : neckZ;
 				}
 				// ── LES JAMBES : le centre de la section de chaque jambe ; les orteils.
-				NkVec3f genou[2], cheville[2], orteils[2];
+				NkVec3f knee[2], ankle[2], toes[2];
 				for (int32 s = 0; s < 2; ++s) {
 					const float32 k = s == 0 ? 1.f : -1.f;
-					auto CentreJambe = [&](float32 y) -> NkVec3f {
-						NkVector<Ilot> il;
-						Coupe(m, y, xmin, pas, cases, il);
+					auto LegCenter = [&](float32 y) -> NkVec3f {
+						NkVector<Island> il;
+						Slice(m, y, xmin, step, cases, il);
 						int32 best = -1;
 						for (uint32 i = 0; i < (uint32)il.Size(); ++i) {
 							if (k * (il[i].Cx() - cx) > 0.f && (best < 0 || il[i].n > il[(uint32)best].n)) {
 								best = (int32)i;
 							}
 						}
-						return best >= 0 ? V(il[(uint32)best].Cx(), y, il[(uint32)best].Cz()) : V(cx + k * demiTronc * 0.5f, y, 0.f);
+						return best >= 0 ? V(il[(uint32)best].Cx(), y, il[(uint32)best].Cz()) : V(cx + k * halfTrunk * 0.5f, y, 0.f);
 					};
-					genou[s] = CentreJambe(bmin.y + (aineY - bmin.y) * 0.53f);
-					cheville[s] = CentreJambe(bmin.y + (aineY - bmin.y) * 0.085f);
+					knee[s] = LegCenter(bmin.y + (groinY - bmin.y) * 0.53f);
+					ankle[s] = LegCenter(bmin.y + (groinY - bmin.y) * 0.085f);
 					// Les orteils : le sommet du pied le plus en avant (+Z).
 					float32 zMax = -1e30f;
-					NkVec3f bout = cheville[s];
+					NkVec3f tip = ankle[s];
 					for (uint32 v = 0; v < m.VertexCount(); ++v) {
 						const NkVec3f &p = m.positions[v];
 						if (p.y < bmin.y + 0.06f * H && k * (p.x - cx) > 0.f && p.z > zMax) {
 							zMax = p.z;
-							bout = p;
+							tip = p;
 						}
 					}
-					orteils[s] = V(bout.x, bmin.y + 0.015f * H, bout.z);
+					toes[s] = V(tip.x, bmin.y + 0.015f * H, tip.z);
 				}
 				// La profondeur du bassin.
-				float32 aineZ = 0.f;
+				float32 groinZ = 0.f;
 				{
-					NkVector<Ilot> il;
-					Coupe(m, aineY + 0.03f * H, xmin, pas, cases, il);
-					const int32 i = IlotDe(il, cx);
-					aineZ = i >= 0 ? il[(uint32)i].Cz() : 0.f;
+					NkVector<Island> il;
+					Slice(m, groinY + 0.03f * H, xmin, step, cases, il);
+					const int32 i = IslandOf(il, cx);
+					groinZ = i >= 0 ? il[(uint32)i].Cz() : 0.f;
 				}
-				Poser(l, "sommet_tete", V(cx, bmax.y, teteZ));
-				Poser(l, "menton", V(cx, couY + 0.03f * H, couZ));
-				Poser(l, "aine", V(cx, aineY, aineZ));
+				SetLandmark(l, "sommet_tete", V(cx, bmax.y, headZ));
+				SetLandmark(l, "menton", V(cx, neckY + 0.03f * H, neckZ));
+				SetLandmark(l, "aine", V(cx, groinY, groinZ));
 				for (int32 s = 0; s < 2; ++s) {
 					const bool g = s == 0;
-					Poser(l, Cote("epaule", g).CStr(), epaule[s]);
-					Poser(l, Cote("coude", g).CStr(), coude[s]);
-					Poser(l, Cote("poignet", g).CStr(), poignet[s]);
-					Poser(l, Cote("main", g).CStr(), main[s]);
-					Poser(l, Cote("genou", g).CStr(), genou[s]);
-					Poser(l, Cote("cheville", g).CStr(), cheville[s]);
-					Poser(l, Cote("orteils", g).CStr(), orteils[s]);
+					SetLandmark(l, SidedName("epaule", g).CStr(), shoulder[s]);
+					SetLandmark(l, SidedName("coude", g).CStr(), elbow[s]);
+					SetLandmark(l, SidedName("poignet", g).CStr(), wrist[s]);
+					SetLandmark(l, SidedName("main", g).CStr(), main[s]);
+					SetLandmark(l, SidedName("genou", g).CStr(), knee[s]);
+					SetLandmark(l, SidedName("cheville", g).CStr(), ankle[s]);
+					SetLandmark(l, SidedName("orteils", g).CStr(), toes[s]);
 				}
 				rp.message = NkString::Format("humanoide : hauteur %.3f, aine a %.0f %% de la hauteur, tronc %.3f de large, %u coupes ; "
 											  "suppose debout, Y en haut, face a +Z",
-											  (double)H, (double)((aineY - bmin.y) / H * 100.f), (double)(demiTronc * 2.f), nc);
+											  (double)H, (double)((groinY - bmin.y) / H * 100.f), (double)(halfTrunk * 2.f), nc);
 				return true;
 			}
 
-			bool DetecterQuadrupede(const NkSkinMesh &m, NkVector<NkRigLandmark> &l, NkAutoRigReport &rp) {
+			bool DetectQuadruped(const NkSkinMesh &m, NkVector<NkRigLandmark> &l, NkAutoRigReport &rp) {
 				const NkVec3f bmin = m.bmin, bmax = m.bmax;
 				const float32 H = bmax.y - bmin.y, W = bmax.x - bmin.x, L = bmax.z - bmin.z;
 				const float32 cx = (bmin.x + bmax.x) * 0.5f;
@@ -571,25 +571,25 @@ namespace nkentseu {
 					rp.message = NkString("maillage plat");
 					return false;
 				}
-				rp.hauteur = H;
+				rp.height = H;
 				// ── LES QUATRE PATTES : les sommets pres du sol, en quatre quarts.
-				NkVector<NkVec3f> bas;
+				NkVector<NkVec3f> lowPoints;
 				float32 z0 = 1e30f, z1 = -1e30f;
 				for (uint32 v = 0; v < m.VertexCount(); ++v) {
 					const NkVec3f &p = m.positions[v];
 					if (p.y < bmin.y + 0.12f * H) {
-						bas.PushBack(p);
+						lowPoints.PushBack(p);
 						z0 = p.z < z0 ? p.z : z0;
 						z1 = p.z > z1 ? p.z : z1;
 					}
 				}
 				const float32 zMil = (z0 + z1) * 0.5f;
-				NkVec3f somme[4] = {V(0, 0, 0), V(0, 0, 0), V(0, 0, 0), V(0, 0, 0)};
+				NkVec3f sum[4] = {V(0, 0, 0), V(0, 0, 0), V(0, 0, 0), V(0, 0, 0)};
 				uint32 nb[4] = {0, 0, 0, 0}; // 0 av.L, 1 av.R, 2 ar.L, 3 ar.R
-				for (uint32 i = 0; i < (uint32)bas.Size(); ++i) {
-					const NkVec3f &p = bas[i];
+				for (uint32 i = 0; i < (uint32)lowPoints.Size(); ++i) {
+					const NkVec3f &p = lowPoints[i];
 					const uint32 q = (p.z >= zMil ? 0u : 2u) + (p.x >= cx ? 0u : 1u);
-					somme[q] = Add(somme[q], p);
+					sum[q] = Add(sum[q], p);
 					++nb[q];
 				}
 				for (uint32 q = 0; q < 4; ++q) {
@@ -597,137 +597,137 @@ namespace nkentseu {
 						rp.message = NkString("quatre pattes introuvables pres du sol (le corps est-il le long de Z, Y en haut ?)");
 						return false;
 					}
-					somme[q] = Mul(somme[q], 1.f / (float32)nb[q]);
+					sum[q] = Mul(sum[q], 1.f / (float32)nb[q]);
 				}
-				const float32 zAv = (somme[0].z + somme[1].z) * 0.5f, zAr = (somme[2].z + somme[3].z) * 0.5f;
+				const float32 zAv = (sum[0].z + sum[1].z) * 0.5f, zAr = (sum[2].z + sum[3].z) * 0.5f;
 				// ── LE VENTRE ET LE DOS entre les pattes.
-				float32 ventre = 1e30f, dos = -1e30f;
+				float32 belly = 1e30f, back = -1e30f;
 				for (uint32 v = 0; v < m.VertexCount(); ++v) {
 					const NkVec3f &p = m.positions[v];
 					if (std::fabs(p.x - cx) < W * 0.12f && p.z < zAv && p.z > zAr) {
-						ventre = p.y < ventre ? p.y : ventre;
-						dos = p.y > dos ? p.y : dos;
+						belly = p.y < belly ? p.y : belly;
+						back = p.y > back ? p.y : back;
 					}
 				}
-				if (ventre > 1e29f) {
-					ventre = bmin.y + 0.45f * H;
-					dos = bmin.y + 0.75f * H;
+				if (belly > 1e29f) {
+					belly = bmin.y + 0.45f * H;
+					back = bmin.y + 0.75f * H;
 				}
-				const float32 ys = ventre + 0.6f * (dos - ventre);
+				const float32 ys = belly + 0.6f * (back - belly);
 				// ── LA TETE (vers +Z) et LA QUEUE (vers -Z).
-				NkVec3f museau = V(cx, ys, bmax.z);
+				NkVec3f snout = V(cx, ys, bmax.z);
 				float32 zMax = -1e30f, zMin = 1e30f;
-				NkVec3f queue = V(cx, ys, bmin.z);
+				NkVec3f tail = V(cx, ys, bmin.z);
 				for (uint32 v = 0; v < m.VertexCount(); ++v) {
 					const NkVec3f &p = m.positions[v];
-					if (p.y > ventre && p.z > zMax) {
+					if (p.y > belly && p.z > zMax) {
 						zMax = p.z;
-						museau = p;
+						snout = p;
 					}
-					if (p.y > ventre && p.z < zMin) {
+					if (p.y > belly && p.z < zMin) {
 						zMin = p.z;
-						queue = p;
+						tail = p;
 					}
 				}
-				NkVector<NkVec3f> tete;
+				NkVector<NkVec3f> head;
 				for (uint32 v = 0; v < m.VertexCount(); ++v) {
 					const NkVec3f &p = m.positions[v];
-					if (p.z > museau.z - 0.2f * L && p.y > ventre) {
-						tete.PushBack(p);
+					if (p.z > snout.z - 0.2f * L && p.y > belly) {
+						head.PushBack(p);
 					}
 				}
-				const NkVec3f crane = tete.Empty() ? museau : Centre(tete);
+				const NkVec3f skull = head.Empty() ? snout : Center(head);
 				// LA QUEUE : la ou la coupe (en Z) du corps devient ETROITE derriere les
 				// pattes arriere, puis les centres de ses deux bouts.
-				float32 largeurRef = 0.f;
-				auto Largeur = [&](float32 z) -> float32 {
+				float32 widthRef = 0.f;
+				auto Width = [&](float32 z) -> float32 {
 					float32 x0 = 1e30f, x1 = -1e30f;
 					for (uint32 v = 0; v < m.VertexCount(); ++v) {
 						const NkVec3f &p = m.positions[v];
-						if (std::fabs(p.z - z) < L / 120.f && p.y > ventre) {
+						if (std::fabs(p.z - z) < L / 120.f && p.y > belly) {
 							x0 = p.x < x0 ? p.x : x0;
 							x1 = p.x > x1 ? p.x : x1;
 						}
 					}
 					return x1 > x0 ? x1 - x0 : 0.f;
 				};
-				largeurRef = Largeur(zAr);
-				float32 zQueue = zAr - 0.1f * L;
+				widthRef = Width(zAr);
+				float32 zTail = zAr - 0.1f * L;
 				for (float32 z = zAr; z > bmin.z; z -= L / 80.f) {
-					if (Largeur(z) < 0.4f * largeurRef) {
-						zQueue = z;
+					if (Width(z) < 0.4f * widthRef) {
+						zTail = z;
 						break;
 					}
 				}
 				NkVector<NkVec3f> qpts;
-				float32 zBout = 1e30f;
+				float32 zTip = 1e30f;
 				for (uint32 v = 0; v < m.VertexCount(); ++v) {
 					const NkVec3f &p = m.positions[v];
-					if (p.z < zQueue && p.y > ventre) {
+					if (p.z < zTail && p.y > belly) {
 						qpts.PushBack(p);
-						zBout = p.z < zBout ? p.z : zBout;
+						zTip = p.z < zTip ? p.z : zTip;
 					}
 				}
-				NkVec3f queueBase = V(cx, ys, zQueue), queueBout = V(cx, queue.y, queue.z);
+				NkVec3f tailBase = V(cx, ys, zTail), tailTip = V(cx, tail.y, tail.z);
 				if (qpts.Size() >= 6) {
-					NkVector<NkVec3f> debut, fin;
+					NkVector<NkVec3f> start, end;
 					for (uint32 i = 0; i < (uint32)qpts.Size(); ++i) {
-						if (qpts[i].z > zQueue - 0.05f * L) {
-							debut.PushBack(qpts[i]);
+						if (qpts[i].z > zTail - 0.05f * L) {
+							start.PushBack(qpts[i]);
 						}
-						if (qpts[i].z < zBout + 0.04f * L) {
-							fin.PushBack(qpts[i]);
+						if (qpts[i].z < zTip + 0.04f * L) {
+							end.PushBack(qpts[i]);
 						}
 					}
-					if (!debut.Empty()) {
-						queueBase = Centre(debut);
+					if (!start.Empty()) {
+						tailBase = Center(start);
 					}
-					if (!fin.Empty()) {
-						queueBout = Centre(fin);
+					if (!end.Empty()) {
+						tailTip = Center(end);
 					}
 				}
-				Poser(l, "museau", V(cx, museau.y, museau.z));
-				Poser(l, "crane", V(cx, crane.y, crane.z));
-				Poser(l, "garrot", V(cx, ys, zAv));
-				Poser(l, "bassin", V(cx, ys, zAr));
-				Poser(l, "queue_base", V(cx, queueBase.y, queueBase.z));
-				Poser(l, "queue_bout", V(cx, queueBout.y, queueBout.z));
-				const float32 haut = ventre + 0.35f * (ys - ventre);
+				SetLandmark(l, "museau", V(cx, snout.y, snout.z));
+				SetLandmark(l, "crane", V(cx, skull.y, skull.z));
+				SetLandmark(l, "garrot", V(cx, ys, zAv));
+				SetLandmark(l, "bassin", V(cx, ys, zAr));
+				SetLandmark(l, "queue_base", V(cx, tailBase.y, tailBase.z));
+				SetLandmark(l, "queue_bout", V(cx, tailTip.y, tailTip.z));
+				const float32 top = belly + 0.35f * (ys - belly);
 				for (int32 s = 0; s < 2; ++s) {
 					const bool g = s == 0;
-					const NkVec3f av = somme[s], ar = somme[2 + s];
-					const NkVec3f topAv = V(av.x, haut, av.z), pAv = V(av.x, bmin.y + 0.02f * H, av.z);
-					const NkVec3f topAr = V(ar.x, haut, ar.z), pAr = V(ar.x, bmin.y + 0.02f * H, ar.z);
-					Poser(l, Cote("epaule_av", g).CStr(), topAv);
-					Poser(l, Cote("coude_av", g).CStr(), Add(Lerp(topAv, pAv, 0.42f), V(0.f, 0.f, -0.02f * L)));
-					Poser(l, Cote("poignet_av", g).CStr(), Lerp(topAv, pAv, 0.78f));
-					Poser(l, Cote("patte_av", g).CStr(), pAv);
-					Poser(l, Cote("hanche_ar", g).CStr(), topAr);
-					Poser(l, Cote("genou_ar", g).CStr(), Add(Lerp(topAr, pAr, 0.38f), V(0.f, 0.f, 0.03f * L)));
-					Poser(l, Cote("jarret_ar", g).CStr(), Add(Lerp(topAr, pAr, 0.7f), V(0.f, 0.f, -0.03f * L)));
-					Poser(l, Cote("patte_ar", g).CStr(), pAr);
+					const NkVec3f av = sum[s], ar = sum[2 + s];
+					const NkVec3f topAv = V(av.x, top, av.z), pAv = V(av.x, bmin.y + 0.02f * H, av.z);
+					const NkVec3f topAr = V(ar.x, top, ar.z), pAr = V(ar.x, bmin.y + 0.02f * H, ar.z);
+					SetLandmark(l, SidedName("epaule_av", g).CStr(), topAv);
+					SetLandmark(l, SidedName("coude_av", g).CStr(), Add(Lerp(topAv, pAv, 0.42f), V(0.f, 0.f, -0.02f * L)));
+					SetLandmark(l, SidedName("poignet_av", g).CStr(), Lerp(topAv, pAv, 0.78f));
+					SetLandmark(l, SidedName("patte_av", g).CStr(), pAv);
+					SetLandmark(l, SidedName("hanche_ar", g).CStr(), topAr);
+					SetLandmark(l, SidedName("genou_ar", g).CStr(), Add(Lerp(topAr, pAr, 0.38f), V(0.f, 0.f, 0.03f * L)));
+					SetLandmark(l, SidedName("jarret_ar", g).CStr(), Add(Lerp(topAr, pAr, 0.7f), V(0.f, 0.f, -0.03f * L)));
+					SetLandmark(l, SidedName("patte_ar", g).CStr(), pAr);
 				}
 				rp.message = NkString::Format("quadrupede : longueur %.3f, ventre a %.0f %% de la hauteur ; suppose debout, tete vers +Z", (double)L,
-											  (double)((ventre - bmin.y) / H * 100.f));
+											  (double)((belly - bmin.y) / H * 100.f));
 				return true;
 			}
 
-			bool DetecterChaine(const NkSkinMesh &m, NkVector<NkRigLandmark> &l, NkAutoRigReport &rp) {
+			bool DetectChain(const NkSkinMesh &m, NkVector<NkRigLandmark> &l, NkAutoRigReport &rp) {
 				if (m.VertexCount() < 2) {
 					rp.message = NkString("maillage vide");
 					return false;
 				}
-				const NkVec3f c = Centre(m.positions);
-				const NkVec3f d = AxePrincipal(m.positions, c);
+				const NkVec3f c = Center(m.positions);
+				const NkVec3f d = PrincipalAxis(m.positions, c);
 				float32 t0 = 1e30f, t1 = -1e30f;
 				for (uint32 v = 0; v < m.VertexCount(); ++v) {
 					const float32 t = Dot(Sub(m.positions[v], c), d);
 					t0 = t < t0 ? t : t0;
 					t1 = t > t1 ? t : t1;
 				}
-				const float32 marge = (t1 - t0) * 0.03f;
-				Poser(l, "debut", Add(c, Mul(d, t0 + marge)));
-				Poser(l, "fin", Add(c, Mul(d, t1 - marge)));
+				const float32 margin = (t1 - t0) * 0.03f;
+				SetLandmark(l, "debut", Add(c, Mul(d, t0 + margin)));
+				SetLandmark(l, "fin", Add(c, Mul(d, t1 - margin)));
 				rp.message = NkString::Format("chaine le long de l'axe principal (%.2f, %.2f, %.2f), longueur %.3f", (double)d.x, (double)d.y, (double)d.z,
 											  (double)(t1 - t0));
 				return true;
@@ -739,13 +739,13 @@ namespace nkentseu {
 			NkAutoRigReport local;
 			NkAutoRigReport &rp = report != nullptr ? *report : local;
 			rp = NkAutoRigReport{};
-			NkSkinMesh copie;
+			NkSkinMesh copy;
 			const NkSkinMesh *pm = &meshIn;
 			if (!(meshIn.Diagonal() > 0.f) && meshIn.VertexCount() > 0) {
-				copie.positions = meshIn.positions;
-				copie.indices = meshIn.indices;
-				copie.BuildTopology();
-				pm = &copie;
+				copy.positions = meshIn.positions;
+				copy.indices = meshIn.indices;
+				copy.BuildTopology();
+				pm = &copy;
 			}
 			const NkSkinMesh &m = *pm;
 			NkRigDefaultLandmarks(t, m.bmin, m.bmax, out);
@@ -754,12 +754,12 @@ namespace nkentseu {
 				return false;
 			}
 			bool ok = false;
-			if (t == NkRigTemplate::NK_RigTemplate_Humanoide) {
-				ok = DetecterHumanoide(m, opt, out, rp);
-			} else if (t == NkRigTemplate::NK_RigTemplate_Quadrupede) {
-				ok = DetecterQuadrupede(m, out, rp);
+			if (t == NkRigTemplate::NK_RigTemplate_Humanoid) {
+				ok = DetectHumanoid(m, opt, out, rp);
+			} else if (t == NkRigTemplate::NK_RigTemplate_Quadruped) {
+				ok = DetectQuadruped(m, out, rp);
 			} else {
-				ok = DetecterChaine(m, out, rp);
+				ok = DetectChain(m, out, rp);
 			}
 			rp.ok = ok;
 			return ok;
@@ -770,80 +770,80 @@ namespace nkentseu {
 		// =====================================================================
 		bool NkRigBuildArmature(NkRigTemplate t, const NkVector<NkRigLandmark> &l, const NkAutoRigOptions &opt, NkArmature &a) {
 			a = NkArmature();
-			if (t == NkRigTemplate::NK_RigTemplate_Chaine) {
-				const NkVec3f d = Lire(l, "debut"), f = Lire(l, "fin");
-				const uint32 n = opt.maillonsChaine < 1 ? 1 : (opt.maillonsChaine > 48 ? 48 : opt.maillonsChaine);
-				int32 prec = -1;
+			if (t == NkRigTemplate::NK_RigTemplate_Chain) {
+				const NkVec3f d = LandmarkAt(l, "debut"), f = LandmarkAt(l, "fin");
+				const uint32 n = opt.chainLinks < 1 ? 1 : (opt.chainLinks > 48 ? 48 : opt.chainLinks);
+				int32 prev = -1;
 				for (uint32 k = 0; k < n; ++k) {
-					prec = a.Add("chaine", Lerp(d, f, (float32)k / (float32)n), Lerp(d, f, (float32)(k + 1) / (float32)n), prec, prec >= 0);
+					prev = a.Add("chaine", Lerp(d, f, (float32)k / (float32)n), Lerp(d, f, (float32)(k + 1) / (float32)n), prev, prev >= 0);
 				}
 				return a.Count() == n;
 			}
-			if (t == NkRigTemplate::NK_RigTemplate_Quadrupede) {
-				const NkVec3f bassin = Lire(l, "bassin"), garrot = Lire(l, "garrot"), crane = Lire(l, "crane"), museau = Lire(l, "museau");
-				const int32 hips = a.Add("hips", bassin, Lerp(bassin, garrot, 1.f / 3.f));
-				const int32 spine = a.Add("spine", a.bones[(uint32)hips].tail, Lerp(bassin, garrot, 2.f / 3.f), hips, true);
-				const int32 chest = a.Add("chest", a.bones[(uint32)spine].tail, garrot, spine, true);
-				const int32 neck = a.Add("neck", garrot, crane, chest, true);
-				(void)a.Add("head", crane, museau, neck, true);
-				const NkVec3f qb = Lire(l, "queue_base"), qf = Lire(l, "queue_bout");
-				int32 prec = hips;
+			if (t == NkRigTemplate::NK_RigTemplate_Quadruped) {
+				const NkVec3f pelvis = LandmarkAt(l, "bassin"), withers = LandmarkAt(l, "garrot"), skull = LandmarkAt(l, "crane"), snout = LandmarkAt(l, "museau");
+				const int32 hips = a.Add("hips", pelvis, Lerp(pelvis, withers, 1.f / 3.f));
+				const int32 spine = a.Add("spine", a.bones[(uint32)hips].tail, Lerp(pelvis, withers, 2.f / 3.f), hips, true);
+				const int32 chest = a.Add("chest", a.bones[(uint32)spine].tail, withers, spine, true);
+				const int32 neck = a.Add("neck", withers, skull, chest, true);
+				(void)a.Add("head", skull, snout, neck, true);
+				const NkVec3f qb = LandmarkAt(l, "queue_base"), qf = LandmarkAt(l, "queue_bout");
+				int32 prev = hips;
 				for (uint32 k = 0; k < 3; ++k) {
-					prec = a.Add("tail", Lerp(qb, qf, (float32)k / 3.f), Lerp(qb, qf, (float32)(k + 1) / 3.f), prec, k > 0);
+					prev = a.Add("tail", Lerp(qb, qf, (float32)k / 3.f), Lerp(qb, qf, (float32)(k + 1) / 3.f), prev, k > 0);
 				}
 				for (int32 s = 0; s < 2; ++s) {
 					const bool g = s == 0;
-					const int32 ua = a.Add(Cote("upperarm", g).CStr(), Lire(l, Cote("epaule_av", g).CStr()), Lire(l, Cote("coude_av", g).CStr()), chest, false);
-					const int32 fa = a.Add(Cote("forearm", g).CStr(), a.bones[(uint32)ua].tail, Lire(l, Cote("poignet_av", g).CStr()), ua, true);
-					(void)a.Add(Cote("hand", g).CStr(), a.bones[(uint32)fa].tail, Lire(l, Cote("patte_av", g).CStr()), fa, true);
-					const int32 th = a.Add(Cote("thigh", g).CStr(), Lire(l, Cote("hanche_ar", g).CStr()), Lire(l, Cote("genou_ar", g).CStr()), hips, false);
-					const int32 sh = a.Add(Cote("shin", g).CStr(), a.bones[(uint32)th].tail, Lire(l, Cote("jarret_ar", g).CStr()), th, true);
-					(void)a.Add(Cote("foot", g).CStr(), a.bones[(uint32)sh].tail, Lire(l, Cote("patte_ar", g).CStr()), sh, true);
+					const int32 ua = a.Add(SidedName("upperarm", g).CStr(), LandmarkAt(l, SidedName("epaule_av", g).CStr()), LandmarkAt(l, SidedName("coude_av", g).CStr()), chest, false);
+					const int32 fa = a.Add(SidedName("forearm", g).CStr(), a.bones[(uint32)ua].tail, LandmarkAt(l, SidedName("poignet_av", g).CStr()), ua, true);
+					(void)a.Add(SidedName("hand", g).CStr(), a.bones[(uint32)fa].tail, LandmarkAt(l, SidedName("patte_av", g).CStr()), fa, true);
+					const int32 th = a.Add(SidedName("thigh", g).CStr(), LandmarkAt(l, SidedName("hanche_ar", g).CStr()), LandmarkAt(l, SidedName("genou_ar", g).CStr()), hips, false);
+					const int32 sh = a.Add(SidedName("shin", g).CStr(), a.bones[(uint32)th].tail, LandmarkAt(l, SidedName("jarret_ar", g).CStr()), th, true);
+					(void)a.Add(SidedName("foot", g).CStr(), a.bones[(uint32)sh].tail, LandmarkAt(l, SidedName("patte_ar", g).CStr()), sh, true);
 				}
 				return true;
 			}
 			// ── HUMANOIDE ───────────────────────────────────────────────────────
-			const NkVec3f aine = Lire(l, "aine"), menton = Lire(l, "menton"), sommet = Lire(l, "sommet_tete");
-			const NkVec3f epG = Lire(l, "epaule.L"), epD = Lire(l, "epaule.R");
-			const float32 H = sommet.y - Lire(l, "cheville.L").y > 1e-4f ? sommet.y - Lire(l, "cheville.L").y : 1.f;
-			const float32 zColonne = (aine.z + menton.z) * 0.5f;
-			const NkVec3f p0 = V(aine.x, aine.y + 0.04f * H, aine.z);
-			const NkVec3f pn = V(aine.x, (epG.y + epD.y) * 0.5f + 0.01f * H, zColonne);
-			const uint32 nv = opt.vertebres < 2 ? 2 : (opt.vertebres > 6 ? 6 : opt.vertebres);
-			static const char *const kNoms[6] = {"hips", "spine", "chest", "chest.001", "chest.002", "chest.003"};
-			const char *noms[6] = {"hips", "spine", "chest", "chest.001", "chest.002", "chest.003"};
+			const NkVec3f groin = LandmarkAt(l, "aine"), chin = LandmarkAt(l, "menton"), vertex = LandmarkAt(l, "sommet_tete");
+			const NkVec3f epG = LandmarkAt(l, "epaule.L"), epD = LandmarkAt(l, "epaule.R");
+			const float32 H = vertex.y - LandmarkAt(l, "cheville.L").y > 1e-4f ? vertex.y - LandmarkAt(l, "cheville.L").y : 1.f;
+			const float32 zSpine = (groin.z + chin.z) * 0.5f;
+			const NkVec3f p0 = V(groin.x, groin.y + 0.04f * H, groin.z);
+			const NkVec3f pn = V(groin.x, (epG.y + epD.y) * 0.5f + 0.01f * H, zSpine);
+			const uint32 nv = opt.vertebrae < 2 ? 2 : (opt.vertebrae > 6 ? 6 : opt.vertebrae);
+			static const char *const kNames[6] = {"hips", "spine", "chest", "chest.001", "chest.002", "chest.003"};
+			const char *names[6] = {"hips", "spine", "chest", "chest.001", "chest.002", "chest.003"};
 			if (nv == 2) {
-				noms[1] = "chest";
+				names[1] = "chest";
 			}
-			(void)kNoms;
-			int32 prec = -1;
+			(void)kNames;
+			int32 prev = -1;
 			for (uint32 k = 0; k < nv; ++k) {
-				prec = a.Add(noms[k], Lerp(p0, pn, (float32)k / (float32)nv), Lerp(p0, pn, (float32)(k + 1) / (float32)nv), prec, prec >= 0);
+				prev = a.Add(names[k], Lerp(p0, pn, (float32)k / (float32)nv), Lerp(p0, pn, (float32)(k + 1) / (float32)nv), prev, prev >= 0);
 			}
-			const int32 hips = 0, chest = prec;
-			const int32 neck = a.Add("neck", pn, V(menton.x, menton.y, menton.z), chest, true);
-			(void)a.Add("head", a.bones[(uint32)neck].tail, sommet, neck, true);
+			const int32 hips = 0, chest = prev;
+			const int32 neck = a.Add("neck", pn, V(chin.x, chin.y, chin.z), chest, true);
+			(void)a.Add("head", a.bones[(uint32)neck].tail, vertex, neck, true);
 			int32 uaS[2] = {-1, -1}; // (07/12, etude-rig-tripo-6) bras et avant-bras, pour leurs os de torsion
 			int32 faS[2] = {-1, -1};
 			for (int32 s = 0; s < 2; ++s) {
 				const bool g = s == 0;
-				const NkVec3f ep = Lire(l, Cote("epaule", g).CStr()), co = Lire(l, Cote("coude", g).CStr());
-				const NkVec3f po = Lire(l, Cote("poignet", g).CStr()), ma = Lire(l, Cote("main", g).CStr());
-				const NkVec3f clav = V(pn.x + (ep.x - pn.x) * 0.18f, pn.y - 0.015f * H, (pn.z + ep.z) * 0.5f);
-				const int32 sh = a.Add(Cote("shoulder", g).CStr(), clav, ep, chest, false);
-				const int32 ua = a.Add(Cote("upperarm", g).CStr(), ep, co, sh, true);
-				const int32 fa = a.Add(Cote("forearm", g).CStr(), co, po, ua, true);
-				(void)a.Add(Cote("hand", g).CStr(), po, ma, fa, true);
+				const NkVec3f ep = LandmarkAt(l, SidedName("epaule", g).CStr()), co = LandmarkAt(l, SidedName("coude", g).CStr());
+				const NkVec3f po = LandmarkAt(l, SidedName("poignet", g).CStr()), ma = LandmarkAt(l, SidedName("main", g).CStr());
+				const NkVec3f clavicle = V(pn.x + (ep.x - pn.x) * 0.18f, pn.y - 0.015f * H, (pn.z + ep.z) * 0.5f);
+				const int32 sh = a.Add(SidedName("shoulder", g).CStr(), clavicle, ep, chest, false);
+				const int32 ua = a.Add(SidedName("upperarm", g).CStr(), ep, co, sh, true);
+				const int32 fa = a.Add(SidedName("forearm", g).CStr(), co, po, ua, true);
+				(void)a.Add(SidedName("hand", g).CStr(), po, ma, fa, true);
 				uaS[s] = ua;
 				faS[s] = fa;
-				const NkVec3f ge = Lire(l, Cote("genou", g).CStr()), ch = Lire(l, Cote("cheville", g).CStr());
-				const NkVec3f ot = Lire(l, Cote("orteils", g).CStr());
-				const NkVec3f hanche = V(ge.x, p0.y - 0.035f * H, (aine.z + ge.z) * 0.5f);
-				const int32 th = a.Add(Cote("thigh", g).CStr(), hanche, ge, hips, false);
-				const int32 sn = a.Add(Cote("shin", g).CStr(), ge, ch, th, true);
-				const NkVec3f balle = V(Lerp(ch, ot, 0.7f).x, ot.y + 0.01f * H, Lerp(ch, ot, 0.7f).z);
-				const int32 ft = a.Add(Cote("foot", g).CStr(), ch, balle, sn, true);
-				(void)a.Add(Cote("toe", g).CStr(), balle, ot, ft, true);
+				const NkVec3f ge = LandmarkAt(l, SidedName("genou", g).CStr()), ch = LandmarkAt(l, SidedName("cheville", g).CStr());
+				const NkVec3f ot = LandmarkAt(l, SidedName("orteils", g).CStr());
+				const NkVec3f hip = V(ge.x, p0.y - 0.035f * H, (groin.z + ge.z) * 0.5f);
+				const int32 th = a.Add(SidedName("thigh", g).CStr(), hip, ge, hips, false);
+				const int32 sn = a.Add(SidedName("shin", g).CStr(), ge, ch, th, true);
+				const NkVec3f ball = V(Lerp(ch, ot, 0.7f).x, ot.y + 0.01f * H, Lerp(ch, ot, 0.7f).z);
+				const int32 ft = a.Add(SidedName("foot", g).CStr(), ch, ball, sn, true);
+				(void)a.Add(SidedName("toe", g).CStr(), ball, ot, ft, true);
 			}
 			// (07/12/2026, etude-rig-tripo-6) LES OS DE TORSION (Rodolf, 07/12 : « ajoute », « partout ou c'est
 			// necessaire »). Ajoutes APRES les 21 autres : leurs indices ne bougent pas. Avant-bras (papillote
@@ -851,12 +851,12 @@ namespace nkentseu {
 			// deja sous 10 % : rien. Criteres : Tests\agents_14-10\etude-rig-tripo-6\CRITERES_6.md (F). Masque
 			// d'etude NK_RIG_TORSION (1 avant-bras, 2 bras, 4 cou ; 7 par defaut) : chaque os juge avec et sans lui.
 			// Os NON connecte, NON deformant pendant le calcul des poids (NkRigDocument::AutoWeights les partage).
-			const char *masqueTexte = env::GetEnvVar("NK_RIG_TORSION");
-			const int32 masque = (masqueTexte != nullptr && masqueTexte[0] >= '0' && masqueTexte[0] <= '7') ? (int32)(masqueTexte[0] - '0') : 7;
-			const auto torsion = [&a](const NkString &nom, int32 parent, float32 debut, float32 fin, const NkString &source, float32 fraction) {
+			const char *maskText = env::GetEnvVar("NK_RIG_TORSION");
+			const int32 mask = (maskText != nullptr && maskText[0] >= '0' && maskText[0] <= '7') ? (int32)(maskText[0] - '0') : 7;
+			const auto torsion = [&a](const NkString &name, int32 parent, float32 start, float32 end, const NkString &source, float32 fraction) {
 				// Copies par VALEUR : Add peut reallouer a.bones.
 				const NkVec3f ph = a.bones[(uint32)parent].head, pq = a.bones[(uint32)parent].tail;
-				const int32 t = a.Add(nom.CStr(), Lerp(ph, pq, debut), Lerp(ph, pq, fin), parent, false);
+				const int32 t = a.Add(name.CStr(), Lerp(ph, pq, start), Lerp(ph, pq, end), parent, false);
 				if (t >= 0) {
 					a.bones[(uint32)t].twistSource = source;
 					a.bones[(uint32)t].twistFraction = fraction;
@@ -864,27 +864,27 @@ namespace nkentseu {
 			};
 			for (int32 s = 0; s < 2; ++s) {
 				const bool g = s == 0;
-				if ((masque & 1) != 0 && faS[s] >= 0) {
-					torsion(Cote("forearm_twist", g), faS[s], 0.5f, 1.f, Cote("hand", g), 0.5f);
+				if ((mask & 1) != 0 && faS[s] >= 0) {
+					torsion(SidedName("forearm_twist", g), faS[s], 0.5f, 1.f, SidedName("hand", g), 0.5f);
 				}
-				if ((masque & 2) != 0 && uaS[s] >= 0) {
-					torsion(Cote("upperarm_twist", g), uaS[s], 0.f, 0.5f, Cote("upperarm", g), -0.5f);
+				if ((mask & 2) != 0 && uaS[s] >= 0) {
+					torsion(SidedName("upperarm_twist", g), uaS[s], 0.f, 0.5f, SidedName("upperarm", g), -0.5f);
 				}
 			}
-			if ((masque & 4) != 0) {
+			if ((mask & 4) != 0) {
 				torsion(NkString("neck_twist"), neck, 0.5f, 1.f, NkString("head"), 0.5f);
 			}
 			// (08/12/2026, etude-rig-tripo-34, PLAN_epaule_rig etape 4) L'OS D'AIDE DE L'EPAULE, sous NK_RIG34_AIDE=1 SEULEMENT :
 			// le squelette Rihen ne change pas par defaut (la decision d'ajouter ces os appartient a Rodolf). Ajoute APRES tous
 			// les autres os : leurs indices ne bougent pas. upperarm_swing : parent shoulder, tete a l'epaule, queue au quart du
 			// bras, deformant, swingSource upperarm, fraction 0,5 ; NK_RIG34_AIDE_F=0 ou 1 : les contre-epreuves de CRITERES_34.
-			const char *varAide = env::GetEnvVar("NK_RIG34_AIDE");
-			if (varAide != nullptr && varAide[0] == '1') {
-				const char *varAideF = env::GetEnvVar("NK_RIG34_AIDE_F");
+			const char *varHelper = env::GetEnvVar("NK_RIG34_AIDE");
+			if (varHelper != nullptr && varHelper[0] == '1') {
+				const char *varHelperF = env::GetEnvVar("NK_RIG34_AIDE_F");
 				// (etude-rig-tripo-36, CRITERES_36 section 0) « 0.d » (un chiffre apres la virgule) vaut d/10 ; « 0 » et « 1 » comme avant.
-				float32 fAide = (varAideF != nullptr && varAideF[0] == '0') ? 0.f : ((varAideF != nullptr && varAideF[0] == '1') ? 1.f : 0.5f);
-				if (varAideF != nullptr && varAideF[0] == '0' && varAideF[1] == '.' && varAideF[2] >= '0' && varAideF[2] <= '9' && varAideF[3] == '\0') {
-					fAide = (float32)(varAideF[2] - '0') / 10.f;
+				float32 fHelper = (varHelperF != nullptr && varHelperF[0] == '0') ? 0.f : ((varHelperF != nullptr && varHelperF[0] == '1') ? 1.f : 0.5f);
+				if (varHelperF != nullptr && varHelperF[0] == '0' && varHelperF[1] == '.' && varHelperF[2] >= '0' && varHelperF[2] <= '9' && varHelperF[3] == '\0') {
+					fHelper = (float32)(varHelperF[2] - '0') / 10.f;
 				}
 				for (int32 s = 0; s < 2; ++s) {
 					const bool g = s == 0;
@@ -893,12 +893,12 @@ namespace nkentseu {
 						continue;
 					}
 					// Copies par VALEUR : Add peut reallouer a.bones.
-					const int32 shAide = a.bones[(uint32)ua].parent;
+					const int32 shHelper = a.bones[(uint32)ua].parent;
 					const NkVec3f epA = a.bones[(uint32)ua].head, coA = a.bones[(uint32)ua].tail;
-					const int32 ha = a.Add(Cote("upperarm_swing", g).CStr(), epA, Lerp(epA, coA, 0.25f), shAide, false);
+					const int32 ha = a.Add(SidedName("upperarm_swing", g).CStr(), epA, Lerp(epA, coA, 0.25f), shHelper, false);
 					if (ha >= 0) {
-						a.bones[(uint32)ha].swingSource = Cote("upperarm", g);
-						a.bones[(uint32)ha].swingFraction = fAide;
+						a.bones[(uint32)ha].swingSource = SidedName("upperarm", g);
+						a.bones[(uint32)ha].swingFraction = fHelper;
 					}
 				}
 			}
@@ -910,35 +910,35 @@ namespace nkentseu {
 		// =====================================================================
 		void NkRigGenerateControls(NkRigTemplate t, const NkArmature &arm, NkVector<NkRigControl> &out) {
 			out.Clear();
-			auto Ik = [&](const char *nom, const char *a, const char *b, const char *c, const NkVec3f &dirPole) {
+			auto Ik = [&](const char *name, const char *a, const char *b, const char *c, const NkVec3f &dirPole) {
 				const int32 ia = arm.Find(a), ib = arm.Find(b), ic = arm.Find(c);
 				if (ia < 0 || ib < 0 || ic < 0) {
 					return;
 				}
 				NkRigControl k;
-				k.name = NkString(nom);
-				k.kind = NkRigControlKind::NK_RigControlKind_IK_Deux_Os;
+				k.name = NkString(name);
+				k.kind = NkRigControlKind::NK_RigControlKind_IK_Two_Bone;
 				k.chain.PushBack(ia);
 				k.chain.PushBack(ib);
 				k.chain.PushBack(ic);
 				k.target = arm.bones[(uint32)ic].head;
-				const NkVec3f coude = arm.bones[(uint32)ib].head;
+				const NkVec3f elbow = arm.bones[(uint32)ib].head;
 				const float32 l = arm.Length((uint32)ia) + arm.Length((uint32)ib);
 				// Le pole : du cote ou le coude (le genou) est deja plie, sinon `dirPole`.
-				const NkVec3f milieu = Lerp(arm.bones[(uint32)ia].head, arm.bones[(uint32)ic].head, 0.5f);
-				NkVec3f plie = Sub(coude, milieu);
-				const NkVec3f axe = Norm(Sub(arm.bones[(uint32)ic].head, arm.bones[(uint32)ia].head));
-				plie = Sub(plie, Mul(axe, Dot(plie, axe)));
-				const NkVec3f dir = Len(plie) > l * 0.02f ? Norm(plie) : dirPole;
-				k.pole = Add(coude, Mul(dir, l * 0.6f));
+				const NkVec3f middle = Lerp(arm.bones[(uint32)ia].head, arm.bones[(uint32)ic].head, 0.5f);
+				NkVec3f bent = Sub(elbow, middle);
+				const NkVec3f axis = Norm(Sub(arm.bones[(uint32)ic].head, arm.bones[(uint32)ia].head));
+				bent = Sub(bent, Mul(axis, Dot(bent, axis)));
+				const NkVec3f dir = Len(bent) > l * 0.02f ? Norm(bent) : dirPole;
+				k.pole = Add(elbow, Mul(dir, l * 0.6f));
 				out.PushBack(k);
 			};
-			auto Chaine = [&](const char *nom, NkRigControlKind kind, const char *const *os, uint32 n, bool bout) {
+			auto Chain = [&](const char *name, NkRigControlKind kind, const char *const *bones, uint32 n, bool tip) {
 				NkRigControl k;
-				k.name = NkString(nom);
+				k.name = NkString(name);
 				k.kind = kind;
 				for (uint32 i = 0; i < n; ++i) {
-					const int32 b = arm.Find(os[i]);
+					const int32 b = arm.Find(bones[i]);
 					if (b >= 0) {
 						k.chain.PushBack(b);
 					}
@@ -947,58 +947,58 @@ namespace nkentseu {
 					return;
 				}
 				const uint32 last = (uint32)k.chain[(uint32)k.chain.Size() - 1u];
-				k.target = bout ? arm.bones[last].tail : arm.bones[(uint32)k.chain[0]].head;
+				k.target = tip ? arm.bones[last].tail : arm.bones[(uint32)k.chain[0]].head;
 				out.PushBack(k);
 			};
-			const NkVec3f avant = V(0.f, 0.f, 1.f), arriere = V(0.f, 0.f, -1.f);
-			if (t == NkRigTemplate::NK_RigTemplate_Humanoide) {
-				static const char *const kRacine[1] = {"hips"};
-				static const char *const kColonne[4] = {"hips", "spine", "chest", "chest.001"};
-				Chaine("racine", NkRigControlKind::NK_RigControlKind_Racine, kRacine, 1, false);
-				Chaine("colonne", NkRigControlKind::NK_RigControlKind_Colonne, kColonne, 4, true);
-				Ik("IK_bras.L", "upperarm.L", "forearm.L", "hand.L", arriere);
-				Ik("IK_bras.R", "upperarm.R", "forearm.R", "hand.R", arriere);
-				Ik("IK_jambe.L", "thigh.L", "shin.L", "foot.L", avant);
-				Ik("IK_jambe.R", "thigh.R", "shin.R", "foot.R", avant);
-				static const char *const kTete[1] = {"head"};
-				Chaine("regard", NkRigControlKind::NK_RigControlKind_Regard, kTete, 1, true);
-			} else if (t == NkRigTemplate::NK_RigTemplate_Quadrupede) {
-				static const char *const kRacine[1] = {"hips"};
-				static const char *const kColonne[3] = {"hips", "spine", "chest"};
-				Chaine("racine", NkRigControlKind::NK_RigControlKind_Racine, kRacine, 1, false);
-				Chaine("colonne", NkRigControlKind::NK_RigControlKind_Colonne, kColonne, 3, true);
-				Ik("IK_patte_av.L", "upperarm.L", "forearm.L", "hand.L", arriere);
-				Ik("IK_patte_av.R", "upperarm.R", "forearm.R", "hand.R", arriere);
-				Ik("IK_patte_ar.L", "thigh.L", "shin.L", "foot.L", avant);
-				Ik("IK_patte_ar.R", "thigh.R", "shin.R", "foot.R", avant);
-				static const char *const kTete[1] = {"head"};
-				Chaine("regard", NkRigControlKind::NK_RigControlKind_Regard, kTete, 1, true);
+			const NkVec3f forward = V(0.f, 0.f, 1.f), backward = V(0.f, 0.f, -1.f);
+			if (t == NkRigTemplate::NK_RigTemplate_Humanoid) {
+				static const char *const kRoot[1] = {"hips"};
+				static const char *const kSpine[4] = {"hips", "spine", "chest", "chest.001"};
+				Chain("racine", NkRigControlKind::NK_RigControlKind_Root, kRoot, 1, false);
+				Chain("colonne", NkRigControlKind::NK_RigControlKind_Spine, kSpine, 4, true);
+				Ik("IK_bras.L", "upperarm.L", "forearm.L", "hand.L", backward);
+				Ik("IK_bras.R", "upperarm.R", "forearm.R", "hand.R", backward);
+				Ik("IK_jambe.L", "thigh.L", "shin.L", "foot.L", forward);
+				Ik("IK_jambe.R", "thigh.R", "shin.R", "foot.R", forward);
+				static const char *const kHead[1] = {"head"};
+				Chain("regard", NkRigControlKind::NK_RigControlKind_Look_At, kHead, 1, true);
+			} else if (t == NkRigTemplate::NK_RigTemplate_Quadruped) {
+				static const char *const kRoot[1] = {"hips"};
+				static const char *const kSpine[3] = {"hips", "spine", "chest"};
+				Chain("racine", NkRigControlKind::NK_RigControlKind_Root, kRoot, 1, false);
+				Chain("colonne", NkRigControlKind::NK_RigControlKind_Spine, kSpine, 3, true);
+				Ik("IK_patte_av.L", "upperarm.L", "forearm.L", "hand.L", backward);
+				Ik("IK_patte_av.R", "upperarm.R", "forearm.R", "hand.R", backward);
+				Ik("IK_patte_ar.L", "thigh.L", "shin.L", "foot.L", forward);
+				Ik("IK_patte_ar.R", "thigh.R", "shin.R", "foot.R", forward);
+				static const char *const kHead[1] = {"head"};
+				Chain("regard", NkRigControlKind::NK_RigControlKind_Look_At, kHead, 1, true);
 			} else {
-				NkVector<const char *> os;
+				NkVector<const char *> bones;
 				for (uint32 b = 0; b < arm.Count(); ++b) {
-					os.PushBack(arm.bones[b].name.CStr());
+					bones.PushBack(arm.bones[b].name.CStr());
 				}
-				Chaine("chaine", NkRigControlKind::NK_RigControlKind_Colonne, os.Data(), (uint32)os.Size(), true);
+				Chain("chaine", NkRigControlKind::NK_RigControlKind_Spine, bones.Data(), (uint32)bones.Size(), true);
 			}
 		}
 
 		// =====================================================================
 		// L'IK A DEUX OS
 		// =====================================================================
-		bool NkSolveTwoBoneIK(const NkVec3f &a, const NkVec3f &b, const NkVec3f &c, const NkVec3f &cible, const NkVec3f &pole, NkVec3f &bOut,
+		bool NkSolveTwoBoneIK(const NkVec3f &a, const NkVec3f &b, const NkVec3f &c, const NkVec3f &target, const NkVec3f &pole, NkVec3f &bOut,
 							  NkVec3f &cOut) {
 			const float32 lab = Dist(a, b), lbc = Dist(b, c);
-			const NkVec3f at = Sub(cible, a);
+			const NkVec3f at = Sub(target, a);
 			float32 lat = Len(at);
 			const NkVec3f dir = Norm(at, Norm(Sub(c, a)));
-			bool atteint = true;
-			const float32 maxi = (lab + lbc) * 0.99999f, mini = std::fabs(lab - lbc) * 1.00001f + 1e-7f;
-			if (lat > maxi) {
-				lat = maxi;
-				atteint = false;
-			} else if (lat < mini) {
-				lat = mini;
-				atteint = false;
+			bool reached = true;
+			const float32 maximum = (lab + lbc) * 0.99999f, minimum = std::fabs(lab - lbc) * 1.00001f + 1e-7f;
+			if (lat > maximum) {
+				lat = maximum;
+				reached = false;
+			} else if (lat < minimum) {
+				lat = minimum;
+				reached = false;
 			}
 			// La direction du coude : le pole projete sur le plan normal a `dir`.
 			NkVec3f vp = Sub(pole, a);
@@ -1016,30 +1016,30 @@ namespace nkentseu {
 			const float32 sinA = std::sqrt(1.f - cosA * cosA);
 			bOut = Add(a, Add(Mul(dir, lab * cosA), Mul(n, lab * sinA)));
 			cOut = Add(a, Mul(dir, lat));
-			return atteint;
+			return reached;
 		}
 
 		namespace {
 			/// La rotation minimale de u vers v (axe, angle).
-			void FromTo(const NkVec3f &u0, const NkVec3f &v0, NkVec3f &axe, float32 &angle) {
+			void FromTo(const NkVec3f &u0, const NkVec3f &v0, NkVec3f &axis, float32 &angle) {
 				const NkVec3f u = Norm(u0), v = Norm(v0);
 				const NkVec3f c = Cross(u, v);
 				const float32 s = Len(c), d = Dot(u, v);
 				angle = std::atan2(s, d);
 				if (s > 1e-7f) {
-					axe = Mul(c, 1.f / s);
+					axis = Mul(c, 1.f / s);
 				} else {
-					axe = std::fabs(u.y) < 0.9f ? Norm(Cross(u, V(0.f, 1.f, 0.f))) : Norm(Cross(u, V(1.f, 0.f, 0.f)));
+					axis = std::fabs(u.y) < 0.9f ? Norm(Cross(u, V(0.f, 1.f, 0.f))) : Norm(Cross(u, V(1.f, 0.f, 0.f)));
 				}
 			}
 			/// Tourne une matrice monde autour du point p (axes ET position).
-			NkMat4f TournerAutour(const NkMat4f &m, const NkVec3f &axe, float32 angle, const NkVec3f &p) {
+			NkMat4f RotateAboutPoint(const NkMat4f &m, const NkVec3f &axis, float32 angle, const NkVec3f &p) {
 				if (std::fabs(angle) < 1e-9f) {
 					return m;
 				}
 				NkMat4f r = m;
-				const NkVec3f x = Tourner(AxeX(m), axe, angle), y = Tourner(AxeY(m), axe, angle), z = Tourner(AxeZ(m), axe, angle);
-				const NkVec3f o = Add(p, Tourner(Sub(Origine(m), p), axe, angle));
+				const NkVec3f x = RotateVector(AxisX(m), axis, angle), y = RotateVector(AxisY(m), axis, angle), z = RotateVector(AxisZ(m), axis, angle);
+				const NkVec3f o = Add(p, RotateVector(Sub(Origin(m), p), axis, angle));
 				r.m00 = x.x;
 				r.m01 = x.y;
 				r.m02 = x.z;
@@ -1056,22 +1056,22 @@ namespace nkentseu {
 			}
 		} // namespace
 
-		bool NkApplyTwoBoneIK(NkMat4f *world, uint32 ia, uint32 ib, uint32 ic, const NkVec3f &cible, const NkVec3f &pole) {
-			const NkVec3f a = Origine(world[ia]), b = Origine(world[ib]), c = Origine(world[ic]);
+		bool NkApplyTwoBoneIK(NkMat4f *world, uint32 ia, uint32 ib, uint32 ic, const NkVec3f &target, const NkVec3f &pole) {
+			const NkVec3f a = Origin(world[ia]), b = Origin(world[ib]), c = Origin(world[ic]);
 			NkVec3f b2, c2;
-			const bool ok = NkSolveTwoBoneIK(a, b, c, cible, pole, b2, c2);
-			NkVec3f axe1;
+			const bool ok = NkSolveTwoBoneIK(a, b, c, target, pole, b2, c2);
+			NkVec3f axis1;
 			float32 ang1;
-			FromTo(Sub(b, a), Sub(b2, a), axe1, ang1);
-			world[ia] = TournerAutour(world[ia], axe1, ang1, a);
-			world[ib] = TournerAutour(world[ib], axe1, ang1, a);
-			world[ic] = TournerAutour(world[ic], axe1, ang1, a);
-			const NkVec3f cApres = Origine(world[ic]);
-			NkVec3f axe2;
+			FromTo(Sub(b, a), Sub(b2, a), axis1, ang1);
+			world[ia] = RotateAboutPoint(world[ia], axis1, ang1, a);
+			world[ib] = RotateAboutPoint(world[ib], axis1, ang1, a);
+			world[ic] = RotateAboutPoint(world[ic], axis1, ang1, a);
+			const NkVec3f cAfter = Origin(world[ic]);
+			NkVec3f axis2;
 			float32 ang2;
-			FromTo(Sub(cApres, b2), Sub(c2, b2), axe2, ang2);
-			world[ib] = TournerAutour(world[ib], axe2, ang2, b2);
-			world[ic] = TournerAutour(world[ic], axe2, ang2, b2);
+			FromTo(Sub(cAfter, b2), Sub(c2, b2), axis2, ang2);
+			world[ib] = RotateAboutPoint(world[ib], axis2, ang2, b2);
+			world[ic] = RotateAboutPoint(world[ic], axis2, ang2, b2);
 			return ok;
 		}
 

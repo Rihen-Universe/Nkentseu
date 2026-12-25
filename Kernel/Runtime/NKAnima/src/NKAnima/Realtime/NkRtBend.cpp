@@ -10,9 +10,9 @@ namespace nkentseu {
 		namespace rt {
 
 			namespace {
-				bool Dans(uint32 joint, const uint32 *liste, uint32 n) {
+				bool IsIn(uint32 joint, const uint32 *list, uint32 n) {
 					for (uint32 i = 0; i < n; ++i) {
-						if (liste[i] == joint) {
+						if (list[i] == joint) {
 							return true;
 						}
 					}
@@ -23,7 +23,7 @@ namespace nkentseu {
 			NkRtQuat NkRtBendHelperRotation(const NkRtQuat &childRef, const NkRtQuat &childLocal, float32 share) noexcept {
 				// MUTATION bend_no_half : l'os d'aide ne prend rien de la flexion (il reste
 				// avec le parent) -- la peau qui lui est rattachee ne plie plus.
-				const float32 part = NkRtMutated(NK_RT_MUT_BEND_NO_HALF) ? 0.f : share;
+				const float32 part = NkRtMutated(NK_RtMutation_Bend_No_Half) ? 0.f : share;
 				// Sans flexion (la pose EST la reference), ou sans part : la reference, au
 				// bit pres. La comparaison se fait sur les rotations RECUES, pas sur leur
 				// ecart calcule : conj(ref) * ref n'est l'identite qu'a l'arrondi pres
@@ -45,9 +45,9 @@ namespace nkentseu {
 					if (weights[i] <= 0.f) {
 						continue;
 					}
-					if (Dans(joints[i], parentSide, parentCount)) {
+					if (IsIn(joints[i], parentSide, parentCount)) {
 						wp += weights[i];
-					} else if (Dans(joints[i], childSide, childCount)) {
+					} else if (IsIn(joints[i], childSide, childCount)) {
 						wc += weights[i];
 					}
 				}
@@ -56,33 +56,33 @@ namespace nkentseu {
 				}
 				// Le plus petit cote est vide ; le plus grand garde la difference, dans les
 				// proportions de ses joints ; l'os d'aide prend le reste.
-				const bool hautGrand = wp >= wc;
-				const float32 grand = hautGrand ? wp : wc, petit = hautGrand ? wc : wp;
-				const float32 garde = (grand - petit) / grand;
-				int32 libre = -1;
+				const bool upperLarger = wp >= wc;
+				const float32 larger = upperLarger ? wp : wc, smaller = upperLarger ? wc : wp;
+				const float32 guard = (larger - smaller) / larger;
+				int32 freeSlot = -1;
 				for (uint32 i = 0; i < influenceCount; ++i) {
 					if (weights[i] <= 0.f) {
-						libre = libre < 0 ? (int32)i : libre;
+						freeSlot = freeSlot < 0 ? (int32)i : freeSlot;
 						continue;
 					}
-					const bool haut = Dans(joints[i], parentSide, parentCount), bas = !haut && Dans(joints[i], childSide, childCount);
-					if ((haut && hautGrand) || (bas && !hautGrand)) {
-						weights[i] *= garde;
+					const bool upper = IsIn(joints[i], parentSide, parentCount), lower = !upper && IsIn(joints[i], childSide, childCount);
+					if ((upper && upperLarger) || (lower && !upperLarger)) {
+						weights[i] *= guard;
 						if (weights[i] <= 0.f) {
-							libre = libre < 0 ? (int32)i : libre;
+							freeSlot = freeSlot < 0 ? (int32)i : freeSlot;
 						}
-					} else if (haut || bas) {
+					} else if (upper || lower) {
 						weights[i] = 0.f;
-						libre = libre < 0 ? (int32)i : libre;
+						freeSlot = freeSlot < 0 ? (int32)i : freeSlot;
 					}
 				}
 				// Une case est libre : le petit cote en occupait au moins une.
-				if (libre < 0) {
+				if (freeSlot < 0) {
 					return 0.f;
 				}
-				joints[libre] = helperJoint;
-				weights[libre] = 2.f * petit;
-				return 2.f * petit;
+				joints[freeSlot] = helperJoint;
+				weights[freeSlot] = 2.f * smaller;
+				return 2.f * smaller;
 			}
 
 			float32 NkRtBlendRadius(float32 angle, float32 b) noexcept {

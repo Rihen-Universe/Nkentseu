@@ -1,0 +1,158 @@
+module	kind	old_name	new_name	scope	note
+NKAnima	enumerator	nkentseu::anim::NkLayerMode::NK_OVERRIDE	NK_LayerMode_Override		
+NKAnima	enumerator	nkentseu::anim::NkLayerMode::NK_ADDITIVE	NK_LayerMode_Additive		
+NKAnima	enumerator	nkentseu::anim::NkInertializeMutation::NK_IN_MUT_NONE	NK_InertializeMutation_None		préfixe commun retiré : In_Mut
+NKAnima	enumerator	nkentseu::anim::NkInertializeMutation::NK_IN_MUT_LINEAR	NK_InertializeMutation_Linear		préfixe commun retiré : In_Mut
+NKAnima	enumerator	nkentseu::anim::NkInertializeMutation::NK_IN_MUT_NO_OFFSET	NK_InertializeMutation_No_Offset		préfixe commun retiré : In_Mut
+NKAnima	enumerator	nkentseu::anim::NkInertializeMutation::NK_IN_MUT_NO_SHORTEN	NK_InertializeMutation_No_Shorten		préfixe commun retiré : In_Mut
+NKAnima	enumerator	nkentseu::anim::NkPoseLayerMode::NK_POSE_OVERRIDE	NK_PoseLayerMode_Override		préfixe commun retiré : Pose
+NKAnima	enumerator	nkentseu::anim::NkPoseLayerMode::NK_POSE_ADDITIVE	NK_PoseLayerMode_Additive		préfixe commun retiré : Pose
+NKAnima	enumerator	nkentseu::anim::NkAnimStateMachine::NkCondKind::BOOL_TRUE	NK_CondKind_Bool_True		
+NKAnima	enumerator	nkentseu::anim::NkAnimStateMachine::NkCondKind::FLOAT_GREATER	NK_CondKind_Float_Greater		
+NKAnima	enumerator	nkentseu::anim::NkAnimStateMachine::NkCondKind::FLOAT_LESS	NK_CondKind_Float_Less		
+NKAnima	enumerator	nkentseu::anim::NkAnimStateMachine::NkCondKind::BOOL_FALSE	NK_CondKind_Bool_False		
+NKAnima	enumerator	nkentseu::anim::NkAnimStateMachine::NkCondKind::TRIGGER	NK_CondKind_Trigger		
+NKAnima	enumerator	nkentseu::anim::NkAnimStateMachine::NkCondKind::TIME_IN_STATE	NK_CondKind_Time_In_State		
+NKAnima	enumerator	nkentseu::anim::NkAnimStateMachine::NkParamKind::BOOL	NK_ParamKind_Bool		
+NKAnima	enumerator	nkentseu::anim::NkAnimStateMachine::NkParamKind::FLOAT	NK_ParamKind_Float		
+NKAnima	enumerator	nkentseu::anim::NkAnimStateMachine::NkParamKind::TRIGGER	NK_ParamKind_Trigger		
+NKAnima	enumerator	nkentseu::anim::NkAnimStateMachineMutation::NK_SM_MUT_NONE	NK_AnimStateMachineMutation_None		préfixe commun retiré : Sm_Mut
+NKAnima	enumerator	nkentseu::anim::NkAnimStateMachineMutation::NK_SM_MUT_EXIT_FROM_FADE_END	NK_AnimStateMachineMutation_Exit_From_Fade_End		préfixe commun retiré : Sm_Mut
+NKAnima	enumerator	nkentseu::anim::NkAnimationClip::NkPropertyKind::NK_NUMBER	NK_PropertyKind_Number		
+NKAnima	enumerator	nkentseu::anim::NkAnimationClip::NkPropertyKind::NK_VEC2	NK_PropertyKind_Vec2		
+NKAnima	enumerator	nkentseu::anim::NkAnimationClip::NkPropertyKind::NK_VEC3	NK_PropertyKind_Vec3		
+NKAnima	enumerator	nkentseu::anim::NkAnimationClip::NkPropertyKind::NK_VEC4	NK_PropertyKind_Vec4		
+NKAnima	enumerator	nkentseu::anim::NkAnimationClip::NkPropertyKind::NK_COLOR	NK_PropertyKind_Color		
+NKAnima	enumerator	nkentseu::anim::NkAnimationClip::NkPropertyKind::NK_STEP	NK_PropertyKind_Step		
+NKAnima	enumerator	nkentseu::anim::NkAnimationClip::NkPropertyKind::NK_QUAT	NK_PropertyKind_Quat		
+NKAnima	enumerator	nkentseu::anim::NkFadeCurve::NK_LINEAR	NK_FadeCurve_Linear		
+NKAnima	enumerator	nkentseu::anim::NkFadeCurve::NK_SMOOTH	NK_FadeCurve_Smooth		
+NKAnima	enumerator	nkentseu::anim::NkFadeCurve::NK_EASE_IN	NK_FadeCurve_Ease_In		
+NKAnima	enumerator	nkentseu::anim::NkFadeCurve::NK_EASE_OUT	NK_FadeCurve_Ease_Out		
+NKAnima	enumerator	nkentseu::anim::NkFadeCurve::NK_COUNT	NK_FadeCurve_Count		
+NKAnima	enumerator	nkentseu::anim::NkInterpMode::NK_STEP	NK_InterpMode_Step		
+NKAnima	enumerator	nkentseu::anim::NkInterpMode::NK_LINEAR	NK_InterpMode_Linear		
+NKAnima	enumerator	nkentseu::anim::NkInterpMode::NK_CUBIC	NK_InterpMode_Cubic		
+NKAnima	enumerator	nkentseu::anim::NkInterpMode::NK_EASE_IN	NK_InterpMode_Ease_In		
+NKAnima	enumerator	nkentseu::anim::NkInterpMode::NK_EASE_OUT	NK_InterpMode_Ease_Out		
+NKAnima	enumerator	nkentseu::anim::NkInterpMode::NK_EASE_IN_OUT	NK_InterpMode_Ease_In_Out		
+NKAnima	enumerator	nkentseu::anim::NkInterpMode::NK_BOUNCE	NK_InterpMode_Bounce		
+NKAnima	enumerator	nkentseu::anim::NkInterpMode::NK_ELASTIC	NK_InterpMode_Elastic		
+NKAnima	enumerator	nkentseu::anim::NkInterpMode::NK_BACK	NK_InterpMode_Back		
+NKAnima	enumerator	nkentseu::anim::NkPlayMode::NK_ONCE	NK_PlayMode_Once		
+NKAnima	enumerator	nkentseu::anim::NkPlayMode::NK_LOOP	NK_PlayMode_Loop		
+NKAnima	enumerator	nkentseu::anim::NkPlayMode::NK_PING_PONG	NK_PlayMode_Ping_Pong		
+NKAnima	enumerator	nkentseu::anim::NkPlayMode::NK_CLAMP	NK_PlayMode_Clamp		
+NKAnima	enumerator	nkentseu::anim::NkTangentMode::NK_AUTO	NK_TangentMode_Auto		
+NKAnima	enumerator	nkentseu::anim::NkTangentMode::NK_USER	NK_TangentMode_User		
+NKAnima	enumerator	nkentseu::anim::NkTangentMode::NK_BREAK	NK_TangentMode_Break		
+NKAnima	enumerator	nkentseu::anim::NkTangentMode::NK_FLAT	NK_TangentMode_Flat		
+NKAnima	enumerator	nkentseu::anim::NkClipEventMutation::NK_EV_MUT_NONE	NK_ClipEventMutation_None		préfixe commun retiré : Ev_Mut
+NKAnima	enumerator	nkentseu::anim::NkClipEventMutation::NK_EV_MUT_CLOSED	NK_ClipEventMutation_Closed		préfixe commun retiré : Ev_Mut
+NKAnima	enumerator	nkentseu::anim::NkClipEventMutation::NK_EV_MUT_NO_LOOP	NK_ClipEventMutation_No_Loop		préfixe commun retiré : Ev_Mut
+NKAnima	enumerator	nkentseu::anim::NkAnimationEditor::NkAnimEditKind::INSERT_KEY	NK_AnimEditKind_Insert_Key		
+NKAnima	enumerator	nkentseu::anim::NkAnimationEditor::NkAnimEditKind::DELETE_KEY	NK_AnimEditKind_Delete_Key		
+NKAnima	enumerator	nkentseu::anim::NkAnimationEditor::NkAnimEditKind::MOVE_KEY	NK_AnimEditKind_Move_Key		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU1	NK_ActionUnitId_AU1		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU2	NK_ActionUnitId_AU2		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU4	NK_ActionUnitId_AU4		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU5	NK_ActionUnitId_AU5		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU6	NK_ActionUnitId_AU6		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU7	NK_ActionUnitId_AU7		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU9	NK_ActionUnitId_AU9		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU10	NK_ActionUnitId_AU10		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU11	NK_ActionUnitId_AU11		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU12	NK_ActionUnitId_AU12		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU13	NK_ActionUnitId_AU13		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU14	NK_ActionUnitId_AU14		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU15	NK_ActionUnitId_AU15		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU16	NK_ActionUnitId_AU16		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU17	NK_ActionUnitId_AU17		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU18	NK_ActionUnitId_AU18		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU20	NK_ActionUnitId_AU20		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU22	NK_ActionUnitId_AU22		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU23	NK_ActionUnitId_AU23		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU24	NK_ActionUnitId_AU24		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU25	NK_ActionUnitId_AU25		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU26	NK_ActionUnitId_AU26		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU27	NK_ActionUnitId_AU27		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU28	NK_ActionUnitId_AU28		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU41	NK_ActionUnitId_AU41		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU42	NK_ActionUnitId_AU42		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU43	NK_ActionUnitId_AU43		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU44	NK_ActionUnitId_AU44		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU45	NK_ActionUnitId_AU45		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU46	NK_ActionUnitId_AU46		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU51	NK_ActionUnitId_AU51		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU52	NK_ActionUnitId_AU52		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU53	NK_ActionUnitId_AU53		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU54	NK_ActionUnitId_AU54		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU55	NK_ActionUnitId_AU55		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU56	NK_ActionUnitId_AU56		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU57	NK_ActionUnitId_AU57		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::AU58	NK_ActionUnitId_AU58		
+NKAnima	enumerator	nkentseu::anim::NkActionUnitId::COUNT	NK_ActionUnitId_Count		
+NKAnima	enumerator	nkentseu::anim::NkShapeComboMode::NK_PRODUCT	NK_ShapeComboMode_Product		
+NKAnima	enumerator	nkentseu::anim::NkShapeComboMode::NK_MIN	NK_ShapeComboMode_Min		
+NKAnima	enumerator	nkentseu::anim::NkShapeComboMutation::NK_SC_MUT_NONE	NK_ShapeComboMutation_None		préfixe commun retiré : Sc_Mut
+NKAnima	enumerator	nkentseu::anim::NkShapeComboMutation::NK_SC_MUT_NO_INBETWEEN	NK_ShapeComboMutation_No_Inbetween		préfixe commun retiré : Sc_Mut
+NKAnima	enumerator	nkentseu::anim::NkShapeComboMutation::NK_SC_MUT_COMBO_OFF	NK_ShapeComboMutation_Combo_Off		préfixe commun retiré : Sc_Mut
+NKAnima	enumerator	nkentseu::anim::NkShapeComboMutation::NK_SC_MUT_RAMP_LINEAR	NK_ShapeComboMutation_Ramp_Linear		préfixe commun retiré : Sc_Mut
+NKAnima	enumerator	nkentseu::anim::NkShapeComboMutation::NK_SC_MUT_TWO_MASTERS	NK_ShapeComboMutation_Two_Masters		préfixe commun retiré : Sc_Mut
+NKAnima	enumerator	nkentseu::anim::NkPathLoopMode::NK_ONCE	NK_PathLoopMode_Once		
+NKAnima	enumerator	nkentseu::anim::NkPathLoopMode::NK_LOOP	NK_PathLoopMode_Loop		
+NKAnima	enumerator	nkentseu::anim::NkPathLoopMode::NK_PINGPONG	NK_PathLoopMode_Pingpong		
+NKAnima	enumerator	nkentseu::anim::NkPathTargetMode::NK_GLOBAL_ROOT	NK_PathTargetMode_Global_Root		
+NKAnima	enumerator	nkentseu::anim::NkPathTargetMode::NK_SINGLE_BONE	NK_PathTargetMode_Single_Bone		
+NKAnima	enumerator	nkentseu::anim::NkPathTargetMode::NK_IK_EFFECTOR	NK_PathTargetMode_IK_Effector		
+NKAnima	enumerator	nkentseu::anim::NkRootMotionMutation::NK_RM_MUT_NONE	NK_RootMotionMutation_None		préfixe commun retiré : Rm_Mut
+NKAnima	enumerator	nkentseu::anim::NkRootMotionMutation::NK_RM_MUT_NO_WRAP	NK_RootMotionMutation_No_Wrap		préfixe commun retiré : Rm_Mut
+NKAnima	enumerator	nkentseu::anim::NkRootMotionMutation::NK_RM_MUT_WORLD_FRAME	NK_RootMotionMutation_World_Frame		préfixe commun retiré : Rm_Mut
+NKAnima	enumerator	nkentseu::anim::NkRootMotionMutation::NK_RM_MUT_STRIP_OFF	NK_RootMotionMutation_Strip_Off		préfixe commun retiré : Rm_Mut
+NKAnima	enumerator	nkentseu::anim::NkRootMotionMutation::NK_RM_MUT_YAW_WRAPPED	NK_RootMotionMutation_Yaw_Wrapped		préfixe commun retiré : Rm_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRagdollPhase::Animated	NK_RagdollPhase_Animated		
+NKAnima	enumerator	nkentseu::anim::rt::NkRagdollPhase::Falling	NK_RagdollPhase_Falling		
+NKAnima	enumerator	nkentseu::anim::rt::NkRagdollPhase::Ragdoll	NK_RagdollPhase_Ragdoll		
+NKAnima	enumerator	nkentseu::anim::rt::NkRagdollPhase::GettingUp	NK_RagdollPhase_Getting_Up		
+NKAnima	enumerator	nkentseu::anim::rt::NkRtConstraintMutation::NK_RTC_MUT_NONE	NK_RtConstraintMutation_None		préfixe commun retiré : Rtc_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtConstraintMutation::NK_RTC_MUT_CHAIN_NO_ANCHOR	NK_RtConstraintMutation_Chain_No_Anchor		préfixe commun retiré : Rtc_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtConstraintMutation::NK_RTC_MUT_CHAIN_POLE_OFF	NK_RtConstraintMutation_Chain_Pole_Off		préfixe commun retiré : Rtc_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtConstraintMutation::NK_RTC_MUT_AIM_NO_LIMIT	NK_RtConstraintMutation_Aim_No_Limit		préfixe commun retiré : Rtc_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtConstraintMutation::NK_RTC_MUT_AIM_NO_UP	NK_RtConstraintMutation_Aim_No_Up		préfixe commun retiré : Rtc_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtConstraintMutation::NK_RTC_MUT_LIMIT_OFF	NK_RtConstraintMutation_Limit_Off		préfixe commun retiré : Rtc_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtConstraintMutation::NK_RTC_MUT_WEIGHT_FULL	NK_RtConstraintMutation_Weight_Full		préfixe commun retiré : Rtc_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtConstraintMutation::NK_RTC_MUT_SPLINE_CHORD	NK_RtConstraintMutation_Spline_Chord		préfixe commun retiré : Rtc_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtConstraintMutation::NK_RTC_MUT_CHAIN_NO_CHECK	NK_RtConstraintMutation_Chain_No_Check		préfixe commun retiré : Rtc_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtConstraintMutation::NK_RTC_MUT_SOFT_REACH_OFF	NK_RtConstraintMutation_Soft_Reach_Off		préfixe commun retiré : Rtc_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtConstraintMutation::NK_RTC_MUT_POLE_FLAT	NK_RtConstraintMutation_Pole_Flat		préfixe commun retiré : Rtc_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtConstraintMutation::NK_RTC_MUT_BEND_FREE	NK_RtConstraintMutation_Bend_Free		préfixe commun retiré : Rtc_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtConstraintMutation::NK_RTC_MUT_COPY_WORLD_NAIVE	NK_RtConstraintMutation_Copy_World_Naive		préfixe commun retiré : Rtc_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtCopySpace::NK_WORLD	NK_RtCopySpace_World		
+NKAnima	enumerator	nkentseu::anim::rt::NkRtCopySpace::NK_LOCAL	NK_RtCopySpace_Local		
+NKAnima	enumerator	nkentseu::anim::rt::NkRtMutation::NK_RT_MUT_NONE	NK_RtMutation_None		préfixe commun retiré : RT_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtMutation::NK_RT_MUT_SPRING_EXPLICIT	NK_RtMutation_Spring_Explicit		préfixe commun retiré : RT_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtMutation::NK_RT_MUT_FOOTIK_NO_PELVIS	NK_RtMutation_Footik_No_Pelvis		préfixe commun retiré : RT_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtMutation::NK_RT_MUT_FOOTIK_OFF	NK_RtMutation_Footik_Off		préfixe commun retiré : RT_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtMutation::NK_RT_MUT_RAGDOLL_FROM_BIND	NK_RtMutation_Ragdoll_From_Bind		préfixe commun retiré : RT_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtMutation::NK_RT_MUT_RAGDOLL_NO_VELOCITY	NK_RtMutation_Ragdoll_No_Velocity		préfixe commun retiré : RT_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtMutation::NK_RT_MUT_GETUP_SNAP	NK_RtMutation_Getup_Snap		préfixe commun retiré : RT_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtMutation::NK_RT_MUT_COST	NK_RtMutation_Cost		préfixe commun retiré : RT_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtMutation::NK_RT_MUT_BALANCE_OFF	NK_RtMutation_Balance_Off		préfixe commun retiré : RT_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtMutation::NK_RT_MUT_TWIST_NO_CARRY	NK_RtMutation_Twist_No_Carry		préfixe commun retiré : RT_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtMutation::NK_RT_MUT_TWIST_NO_SPREAD	NK_RtMutation_Twist_No_Spread		préfixe commun retiré : RT_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtMutation::NK_RT_MUT_TWIST_PARENT_FRAME	NK_RtMutation_Twist_Parent_Frame		préfixe commun retiré : RT_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtMutation::NK_RT_MUT_TWOBONE_NO_ROLL	NK_RtMutation_Twobone_No_Roll		préfixe commun retiré : RT_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtMutation::NK_RT_MUT_BEND_NO_HALF	NK_RtMutation_Bend_No_Half		préfixe commun retiré : RT_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtMutation::NK_RT_MUT_MIRROR_OFF	NK_RtMutation_Mirror_Off		préfixe commun retiré : RT_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtMutation::NK_RT_MUT_TURN_NO_SPREAD	NK_RtMutation_Turn_No_Spread		préfixe commun retiré : RT_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtMutation::NK_RT_MUT_EASE_LINEAR	NK_RtMutation_Ease_Linear		préfixe commun retiré : RT_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtMutation::NK_RT_MUT_LAYERS_NO_WEIGHT	NK_RtMutation_Layers_No_Weight		préfixe commun retiré : RT_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtMutation::NK_RT_MUT_GAIT_NO_STRIDE	NK_RtMutation_Gait_No_Stride		préfixe commun retiré : RT_Mut
+NKAnima	enumerator	nkentseu::anim::rt::NkRtTwistMode::NK_RT_TWIST_FOLLOW_CHILD	NK_RtTwistMode_Follow_Child		préfixe commun retiré : RT_Twist
+NKAnima	enumerator	nkentseu::anim::rt::NkRtTwistMode::NK_RT_TWIST_HOLD_PARENT	NK_RtTwistMode_Hold_Parent		préfixe commun retiré : RT_Twist
+NKAnima	enumerator	nkentseu::anim::NkSkeleton2DTemplate::NK_HUMANOID	NK_Skeleton2DTemplate_Humanoid		
+NKAnima	enumerator	nkentseu::anim::NkSkeleton2DTemplate::NK_QUADRUPED	NK_Skeleton2DTemplate_Quadruped		
+NKAnima	enumerator	nkentseu::anim::NkSkeleton2DTemplate::NK_BIRD	NK_Skeleton2DTemplate_Bird		
+NKAnima	enumerator	nkentseu::anim::NkSkeleton2DTemplate::NK_CREATURE	NK_Skeleton2DTemplate_Creature		
+NKAnima	enumerator	nkentseu::anim::NkSkeleton2DTemplate::NK_HUMANOID_PROFILE	NK_Skeleton2DTemplate_Humanoid_Profile		
+NKAnima	enumerator	nkentseu::anim::NkSkeleton2DTemplate::NK_COUNT	NK_Skeleton2DTemplate_Count		

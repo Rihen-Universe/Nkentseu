@@ -143,7 +143,7 @@ namespace nkentseu {
 						saved ? 1 : 0, loaded ? 1 : 0, st->roundTripOK ? 1 : 0, st->jointCount, st->frameCount);
 					if (loaded) {
 						st->player.SetClip(&st->clip);
-						st->player.Play(anim::NkPlayMode::NK_LOOP, 1.f);
+						st->player.Play(anim::NkPlayMode::NK_PlayMode_Loop, 1.f);
 					}
 				}
 
@@ -173,9 +173,9 @@ namespace nkentseu {
 						int32 sIdle = sm.AddState(NkString("idle"), st->blendClips[0]);
 						int32 sWalk = sm.AddState(NkString("walk"), st->blendClips[1]);
 						sm.AddTransition(sIdle, sWalk, NkString("speed"),
-										 anim::NkAnimStateMachine::NkCondKind::FLOAT_GREATER, 0.5f, 0.2f);
+										 anim::NkAnimStateMachine::NkCondKind::NK_CondKind_Float_Greater, 0.5f, 0.2f);
 						sm.AddTransition(sWalk, sIdle, NkString("speed"),
-										 anim::NkAnimStateMachine::NkCondKind::FLOAT_LESS, 0.2f, 0.2f);
+										 anim::NkAnimStateMachine::NkCondKind::NK_CondKind_Float_Less, 0.2f, 0.2f);
 						// Evenements de transition : compte les debuts et fins.
 						int32 evStart = 0;
 						int32 evEnd = 0;

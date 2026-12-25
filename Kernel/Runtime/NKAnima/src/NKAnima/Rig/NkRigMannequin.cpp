@@ -36,23 +36,23 @@ namespace nkentseu {
 				return k1 > 1e-12f ? k0 * (k0 - 1.f) / k1 : -r.x;
 			}
 
-			struct Forme {
+			struct Shape {
 					NkMannequinKind kind;
-					float32 angleBras = 0.f; ///< radians sous l'horizontale
+					float32 armAngle = 0.f; ///< radians sous l'horizontale
 
 					/// Tourne un point du bras autour de l'epaule (pose en A).
-					NkVec3f Bras(const NkVec3f &p, float32 s) const {
-						if (angleBras == 0.f) {
+					NkVec3f Arm(const NkVec3f &p, float32 s) const {
+						if (armAngle == 0.f) {
 							return p;
 						}
 						const NkVec3f pivot = V(s * 0.17f, 1.41f, 0.f);
 						const float32 dx = p.x - pivot.x, dy = p.y - pivot.y;
-						const float32 c = std::cos(angleBras), sn = std::sin(angleBras) * s;
+						const float32 c = std::cos(armAngle), sn = std::sin(armAngle) * s;
 						return V(pivot.x + dx * c + dy * sn, pivot.y - dx * sn + dy * c, p.z);
 					}
 
 					float32 Distance(const NkVec3f &p) const {
-						if (kind == NkMannequinKind::NK_MannequinKind_Quadrupede) {
+						if (kind == NkMannequinKind::NK_MannequinKind_Quadruped) {
 							float32 d = Ellipsoide(p, V(0.f, 0.5f, -0.02f), V(0.15f, 0.14f, 0.36f));
 							d = Smin(d, Ellipsoide(p, V(0.f, 0.5f, 0.18f), V(0.16f, 0.16f, 0.18f)), 0.05f);
 							d = Smin(d, Capsule(p, V(0.f, 0.56f, 0.28f), V(0.f, 0.7f, 0.42f), 0.09f, 0.07f), 0.04f);
@@ -81,9 +81,9 @@ namespace nkentseu {
 						for (int32 k = 0; k < 2; ++k) {
 							const float32 s = k == 0 ? 1.f : -1.f;
 							// Bras, avant-bras, main (plate), pouce.
-							d = Smin(d, Capsule(p, Bras(V(s * 0.17f, 1.41f, 0.f), s), Bras(V(s * 0.46f, 1.41f, 0.f), s), 0.05f, 0.042f), 0.025f);
-							d = Smin(d, Capsule(p, Bras(V(s * 0.46f, 1.41f, 0.f), s), Bras(V(s * 0.71f, 1.41f, 0.f), s), 0.042f, 0.033f), 0.015f);
-							d = Smin(d, Ellipsoide(p, Bras(V(s * 0.8f, 1.405f, 0.f), s), V(0.085f, 0.026f, 0.048f)), 0.02f);
+							d = Smin(d, Capsule(p, Arm(V(s * 0.17f, 1.41f, 0.f), s), Arm(V(s * 0.46f, 1.41f, 0.f), s), 0.05f, 0.042f), 0.025f);
+							d = Smin(d, Capsule(p, Arm(V(s * 0.46f, 1.41f, 0.f), s), Arm(V(s * 0.71f, 1.41f, 0.f), s), 0.042f, 0.033f), 0.015f);
+							d = Smin(d, Ellipsoide(p, Arm(V(s * 0.8f, 1.405f, 0.f), s), V(0.085f, 0.026f, 0.048f)), 0.02f);
 							// Jambe : cuisse, tibia, pied (vers +Z).
 							d = Smin(d, Capsule(p, V(s * 0.095f, 0.92f, 0.f), V(s * 0.095f, 0.49f, 0.01f), 0.075f, 0.052f), 0.03f);
 							d = Smin(d, Capsule(p, V(s * 0.095f, 0.49f, 0.01f), V(s * 0.095f, 0.085f, -0.005f), 0.05f, 0.035f), 0.02f);
@@ -96,27 +96,27 @@ namespace nkentseu {
 
 		bool NkMakeMannequin(NkMannequinKind kind, NkSkinMesh &out, uint32 resolution) {
 			out = NkSkinMesh();
-			Forme f;
+			Shape f;
 			f.kind = kind;
-			f.angleBras = kind == NkMannequinKind::NK_MannequinKind_Humanoide_A ? 0.698f : 0.f;
+			f.armAngle = kind == NkMannequinKind::NK_MannequinKind_Humanoid_A ? 0.698f : 0.f;
 			NkVec3f bmin, bmax;
-			float32 hauteur;
-			if (kind == NkMannequinKind::NK_MannequinKind_Quadrupede) {
+			float32 height;
+			if (kind == NkMannequinKind::NK_MannequinKind_Quadruped) {
 				bmin = V(-0.22f, -0.02f, -0.68f);
 				bmax = V(0.22f, 0.86f, 0.72f);
-				hauteur = 0.86f;
+				height = 0.86f;
 			} else {
 				bmin = V(-0.92f, -0.02f, -0.14f);
 				bmax = V(0.92f, 1.77f, 0.2f);
-				hauteur = 1.77f;
+				height = 1.77f;
 			}
 			const uint32 res = resolution < 32 ? 32 : (resolution > 220 ? 220 : resolution);
-			const float32 h = hauteur / (float32)res;
+			const float32 h = height / (float32)res;
 			// La grille est SYMETRIQUE en X (noeuds en x = (i - (nx-1)/2) h) : le maillage
 			// l'est alors au flottant pres, et chaque sommet trouve son miroir exact.
-			const int32 demiX = (int32)std::ceil(bmax.x / h) + 2;
-			const int32 nx = 2 * demiX + 1;
-			const NkVec3f o = V(-(float32)demiX * h, bmin.y - 2.f * h, bmin.z - 2.f * h);
+			const int32 halfX = (int32)std::ceil(bmax.x / h) + 2;
+			const int32 nx = 2 * halfX + 1;
+			const NkVec3f o = V(-(float32)halfX * h, bmin.y - 2.f * h, bmin.z - 2.f * h);
 			const int32 ny = (int32)std::ceil((bmax.y - bmin.y) / h) + 5;
 			const int32 nz = (int32)std::ceil((bmax.z - bmin.z) / h) + 5;
 			auto N = [&](int32 i, int32 j, int32 k) { return (uint32)((k * ny + j) * nx + i); };
@@ -131,36 +131,36 @@ namespace nkentseu {
 				}
 			}
 			// UN SOMMET PAR CELLULE TRAVERSEE : la moyenne des points de passage sur ses aretes.
-			NkVector<int32> sommetDe;
-			sommetDe.Resize((usize)nx * (usize)ny * (usize)nz, -1);
-			static const int32 kCoins[8][3] = {{0, 0, 0}, {1, 0, 0}, {0, 1, 0}, {1, 1, 0}, {0, 0, 1}, {1, 0, 1}, {0, 1, 1}, {1, 1, 1}};
-			static const int32 kAretes[12][2] = {{0, 1}, {2, 3}, {4, 5}, {6, 7}, {0, 2}, {1, 3}, {4, 6}, {5, 7}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
+			NkVector<int32> vertexOf;
+			vertexOf.Resize((usize)nx * (usize)ny * (usize)nz, -1);
+			static const int32 kCorners[8][3] = {{0, 0, 0}, {1, 0, 0}, {0, 1, 0}, {1, 1, 0}, {0, 0, 1}, {1, 0, 1}, {0, 1, 1}, {1, 1, 1}};
+			static const int32 kEdges[12][2] = {{0, 1}, {2, 3}, {4, 5}, {6, 7}, {0, 2}, {1, 3}, {4, 6}, {5, 7}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
 			for (int32 k = 0; k + 1 < nz; ++k) {
 				for (int32 j = 0; j + 1 < ny; ++j) {
 					for (int32 i = 0; i + 1 < nx; ++i) {
 						float32 v[8];
-						uint32 signes = 0;
+						uint32 signs = 0;
 						for (int32 c = 0; c < 8; ++c) {
-							v[c] = val[N(i + kCoins[c][0], j + kCoins[c][1], k + kCoins[c][2])];
-							signes |= (v[c] < 0.f ? 1u : 0u) << c;
+							v[c] = val[N(i + kCorners[c][0], j + kCorners[c][1], k + kCorners[c][2])];
+							signs |= (v[c] < 0.f ? 1u : 0u) << c;
 						}
-						if (signes == 0 || signes == 0xFFu) {
+						if (signs == 0 || signs == 0xFFu) {
 							continue;
 						}
 						NkVec3f s = V(0.f, 0.f, 0.f);
 						uint32 n = 0;
 						for (int32 e = 0; e < 12; ++e) {
-							const int32 a = kAretes[e][0], b = kAretes[e][1];
+							const int32 a = kEdges[e][0], b = kEdges[e][1];
 							if ((v[a] < 0.f) == (v[b] < 0.f)) {
 								continue;
 							}
 							const float32 t = v[a] / (v[a] - v[b]);
-							const NkVec3f pa = P(i + kCoins[a][0], j + kCoins[a][1], k + kCoins[a][2]);
-							const NkVec3f pb = P(i + kCoins[b][0], j + kCoins[b][1], k + kCoins[b][2]);
+							const NkVec3f pa = P(i + kCorners[a][0], j + kCorners[a][1], k + kCorners[a][2]);
+							const NkVec3f pb = P(i + kCorners[b][0], j + kCorners[b][1], k + kCorners[b][2]);
 							s = Add(s, Lerp(pa, pb, t));
 							++n;
 						}
-						sommetDe[N(i, j, k)] = (int32)out.positions.Size();
+						vertexOf[N(i, j, k)] = (int32)out.positions.Size();
 						out.positions.PushBack(Mul(s, 1.f / (float32)n));
 					}
 				}
@@ -177,33 +177,33 @@ namespace nkentseu {
 				const NkVec3f &p0 = out.positions[(uint32)c0], &p1 = out.positions[(uint32)c1];
 				const NkVec3f &p2 = out.positions[(uint32)c2], &p3 = out.positions[(uint32)c3];
 				const float32 d02 = Dist(p0, p2), d13 = Dist(p1, p3);
-				bool par02 = d02 < d13;
+				bool via02 = d02 < d13;
 				if (std::fabs(d02 - d13) <= 1e-6f * (d02 + d13)) {
-					par02 = std::fabs(p0.x) + std::fabs(p2.x) <= std::fabs(p1.x) + std::fabs(p3.x);
+					via02 = std::fabs(p0.x) + std::fabs(p2.x) <= std::fabs(p1.x) + std::fabs(p3.x);
 				}
 				const int32 t[6] = {c0, c1, c2, c0, c2, c3};
 				const int32 u[6] = {c0, c1, c3, c1, c2, c3};
 				for (int32 q = 0; q < 6; ++q) {
-					out.indices.PushBack((uint32)(par02 ? t[q] : u[q]));
+					out.indices.PushBack((uint32)(via02 ? t[q] : u[q]));
 				}
 			};
 			auto C = [&](int32 i, int32 j, int32 k) -> int32 {
 				if (i < 0 || j < 0 || k < 0 || i + 1 >= nx || j + 1 >= ny || k + 1 >= nz) {
 					return -1;
 				}
-				return sommetDe[N(i, j, k)];
+				return vertexOf[N(i, j, k)];
 			};
 			for (int32 k = 0; k < nz; ++k) {
 				for (int32 j = 0; j < ny; ++j) {
 					for (int32 i = 0; i < nx; ++i) {
-						const bool dedans = val[N(i, j, k)] < 0.f;
-						if (i + 1 < nx && dedans != (val[N(i + 1, j, k)] < 0.f)) {
+						const bool inside = val[N(i, j, k)] < 0.f;
+						if (i + 1 < nx && inside != (val[N(i + 1, j, k)] < 0.f)) {
 							Quad(C(i, j - 1, k - 1), C(i, j, k - 1), C(i, j, k), C(i, j - 1, k));
 						}
-						if (j + 1 < ny && dedans != (val[N(i, j + 1, k)] < 0.f)) {
+						if (j + 1 < ny && inside != (val[N(i, j + 1, k)] < 0.f)) {
 							Quad(C(i - 1, j, k - 1), C(i, j, k - 1), C(i, j, k), C(i - 1, j, k));
 						}
-						if (k + 1 < nz && dedans != (val[N(i, j, k + 1)] < 0.f)) {
+						if (k + 1 < nz && inside != (val[N(i, j, k + 1)] < 0.f)) {
 							Quad(C(i - 1, j - 1, k), C(i, j - 1, k), C(i, j, k), C(i - 1, j, k));
 						}
 					}
@@ -215,20 +215,20 @@ namespace nkentseu {
 			// Deux lissages legers (les sommets de surface nets font des marches).
 			out.BuildTopology();
 			for (int32 passe = 0; passe < 2; ++passe) {
-				NkVector<NkVec3f> lisse = out.positions;
-				for (uint32 r = 0; r < (uint32)out.soudes.Size(); ++r) {
-					const uint32 a = out.adjDebut[r], z = out.adjDebut[r + 1];
+				NkVector<NkVec3f> smooth = out.positions;
+				for (uint32 r = 0; r < (uint32)out.welded.Size(); ++r) {
+					const uint32 a = out.adjStart[r], z = out.adjStart[r + 1];
 					if (z <= a) {
 						continue;
 					}
 					NkVec3f s = V(0.f, 0.f, 0.f);
 					for (uint32 q = a; q < z; ++q) {
-						s = Add(s, out.positions[out.soudes[out.adj[q]]]);
+						s = Add(s, out.positions[out.welded[out.adj[q]]]);
 					}
-					const uint32 v = out.soudes[r];
-					lisse[v] = Lerp(out.positions[v], Mul(s, 1.f / (float32)(z - a)), 0.5f);
+					const uint32 v = out.welded[r];
+					smooth[v] = Lerp(out.positions[v], Mul(s, 1.f / (float32)(z - a)), 0.5f);
 				}
-				out.positions = lisse;
+				out.positions = smooth;
 			}
 			// L'ORIENTATION : chaque triangle regarde dehors (le gradient de la distance).
 			const uint32 nt = out.TriangleCount();

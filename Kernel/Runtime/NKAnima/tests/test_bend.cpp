@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// NKAnima/tests/test_pli.cpp — LE BANC DE L'OS D'AIDE D'UNE ARTICULATION QUI PLIE
+// NKAnima/tests/test_bend.cpp — LE BANC DE L'OS D'AIDE D'UNE ARTICULATION QUI PLIE
 // (Realtime/NkRtBend.h, 13/10/2026).
 //
 // D'ou il vient : le coude du patient virtuel de PV3DE s'ecrasait a forte flexion
@@ -43,7 +43,7 @@ namespace {
 	struct Mutations {
 			Mutations() {
 				const char *e = std::getenv("NK_RT_MUTATION");
-				NkRtSetMutations((e != nullptr && std::strstr(e, "bend_no_half") != nullptr) ? (uint32)NK_RT_MUT_BEND_NO_HALF : 0u);
+				NkRtSetMutations((e != nullptr && std::strstr(e, "bend_no_half") != nullptr) ? (uint32)NK_RtMutation_Bend_No_Half : 0u);
 			}
 			~Mutations() {
 				NkRtSetMutations(0u);
@@ -57,30 +57,30 @@ namespace {
 // sur des reperes quelconques ; sans flexion, la reference au bit pres.
 //                                                        [mutation : bend_no_half]
 // -----------------------------------------------------------------------------
-TEST_CASE(NKAnima, PL1_Os_d_aide_a_la_moitie_de_la_flexion) {
+TEST_CASE(NKAnima, PL1_Helper_bone_at_half_the_flexion) {
 	Mutations _m;
-	float32 pireAngle = 0.f, pireAxe = 0.f;
-	for (int32 tordu = 0; tordu < 2; ++tordu) {
+	float32 worstAngle = 0.f, worstAxis = 0.f;
+	for (int32 twisted = 0; twisted < 2; ++twisted) {
 		NkRtTestHumanoid h;
-		NkRtMakeTestHumanoid(h, tordu != 0);
+		NkRtMakeTestHumanoid(h, twisted != 0);
 		const NkRtQuat ref = QFromMat(h.bindLocal[(usize)h.foreArmR]);
-		const NkVec3f axeAvant = Normalize(Origin(h.bindLocal[(usize)h.handR]), V3(0.f, 1.f, 0.f));
-		const NkVec3f charniere = AnyPerpendicular(axeAvant);
+		const NkVec3f forwardAxis = Normalize(Origin(h.bindLocal[(usize)h.handR]), V3(0.f, 1.f, 0.f));
+		const NkVec3f hinge = AnyPerpendicular(forwardAxis);
 		for (float32 deg : {20.f, 90.f, 140.f, 160.f}) {
-			const NkRtQuat plie = QMul(ref, QFromAxisAngle(charniere, Rad(deg)));
-			const NkRtQuat aide = NkRtBendHelperRotation(ref, plie);
-			const NkVec3f r = QToRotVec(QMul(QConj(ref), aide));
-			pireAngle = std::fmax(pireAngle, std::fabs(Deg(Dot(r, charniere)) - deg * 0.5f));
-			pireAxe = std::fmax(pireAxe, Length(Sub(r, Scale(charniere, Dot(r, charniere)))));
+			const NkRtQuat bent = QMul(ref, QFromAxisAngle(hinge, Rad(deg)));
+			const NkRtQuat helper = NkRtBendHelperRotation(ref, bent);
+			const NkVec3f r = QToRotVec(QMul(QConj(ref), helper));
+			worstAngle = std::fmax(worstAngle, std::fabs(Deg(Dot(r, hinge)) - deg * 0.5f));
+			worstAxis = std::fmax(worstAxis, Length(Sub(r, Scale(hinge, Dot(r, hinge)))));
 		}
-		const NkRtQuat repos = NkRtBendHelperRotation(ref, ref);
-		ASSERT_TRUE_MSG(std::memcmp(&repos, &ref, sizeof(ref)) == 0, "sans flexion, l'os d'aide est a la reference, au bit pres");
+		const NkRtQuat rest = NkRtBendHelperRotation(ref, ref);
+		ASSERT_TRUE_MSG(std::memcmp(&rest, &ref, sizeof(ref)) == 0, "sans flexion, l'os d'aide est a la reference, au bit pres");
 	}
 	std::printf("  [PL1] flexions de 20, 90, 140 et 160 deg, deux jeux de reperes : l'os d'aide a %.3f deg de la moitie, a %.2e rad de la "
 				"charniere\n",
-				(double)pireAngle, (double)pireAxe);
-	ASSERT_TRUE_MSG(pireAngle < 0.05f, "l'os d'aide prend la moitie de la flexion (a 0,05 degre)");
-	ASSERT_TRUE_MSG(pireAxe < 1e-3f, "autour du meme axe que l'articulation");
+				(double)worstAngle, (double)worstAxis);
+	ASSERT_TRUE_MSG(worstAngle < 0.05f, "l'os d'aide prend la moitie de la flexion (a 0,05 degre)");
+	ASSERT_TRUE_MSG(worstAxis < 1e-3f, "autour du meme axe que l'articulation");
 }
 
 // -----------------------------------------------------------------------------
@@ -89,29 +89,29 @@ TEST_CASE(NKAnima, PL1_Os_d_aide_a_la_moitie_de_la_flexion) {
 // bas et le sien), un sommet porte d'un seul cote n'est pas touche (au bit pres),
 // un sommet a parts egales passe en entier sur l'os d'aide.
 // -----------------------------------------------------------------------------
-TEST_CASE(NKAnima, PL2_Repartition_des_poids_autour_de_l_articulation) {
+TEST_CASE(NKAnima, PL2_Weight_distribution_around_the_joint) {
 	Mutations _m;
 	// Les joints : 0 l'os du haut, 1 son os de torsion, 2 l'os du bas, 3 le sien, 9 l'os d'aide, 5 un voisin.
-	const uint32 haut[2] = {0u, 1u}, bas[2] = {2u, 3u};
+	const uint32 top[2] = {0u, 1u}, low[2] = {2u, 3u};
 	{
 		uint32 j[4] = {0u, 1u, 2u, 3u};
 		float32 w[4] = {0.45f, 0.25f, 0.20f, 0.10f}; // haut 0,70 ; bas 0,30
-		const float32 passe = NkRtBendReweight(j, w, 4u, haut, 2u, bas, 2u, 9u);
-		float32 somme = 0.f, surAide = 0.f, surHaut = 0.f, surBas = 0.f;
+		const float32 passe = NkRtBendReweight(j, w, 4u, top, 2u, low, 2u, 9u);
+		float32 sum = 0.f, onHelper = 0.f, onTop = 0.f, onLow = 0.f;
 		uint32 cases = 0;
 		for (int32 i = 0; i < 4; ++i) {
-			somme += w[i];
+			sum += w[i];
 			cases += w[i] > 0.f ? 1u : 0u;
-			surAide += (w[i] > 0.f && j[i] == 9u) ? w[i] : 0.f;
-			surHaut += (w[i] > 0.f && (j[i] == 0u || j[i] == 1u)) ? w[i] : 0.f;
-			surBas += (w[i] > 0.f && (j[i] == 2u || j[i] == 3u)) ? w[i] : 0.f;
+			onHelper += (w[i] > 0.f && j[i] == 9u) ? w[i] : 0.f;
+			onTop += (w[i] > 0.f && (j[i] == 0u || j[i] == 1u)) ? w[i] : 0.f;
+			onLow += (w[i] > 0.f && (j[i] == 2u || j[i] == 3u)) ? w[i] : 0.f;
 		}
 		std::printf("  [PL2] haut 0,70 / bas 0,30, quatre cases pleines : os d'aide %.3f (passe %.3f), haut %.3f, bas %.3f, somme %.6f, %u "
 					"cases\n",
-					(double)surAide, (double)passe, (double)surHaut, (double)surBas, (double)somme, cases);
-		ASSERT_TRUE_MSG(std::fabs(somme - 1.f) < 1e-6f, "la somme des poids est gardee");
-		ASSERT_TRUE_MSG(std::fabs(surAide - 0.6f) < 1e-6f && std::fabs(passe - 0.6f) < 1e-6f, "l'os d'aide recoit deux fois le plus petit cote");
-		ASSERT_TRUE_MSG(std::fabs(surHaut - 0.4f) < 1e-6f && surBas == 0.f, "le grand cote garde la difference, le petit est vide");
+					(double)onHelper, (double)passe, (double)onTop, (double)onLow, (double)sum, cases);
+		ASSERT_TRUE_MSG(std::fabs(sum - 1.f) < 1e-6f, "la somme des poids est gardee");
+		ASSERT_TRUE_MSG(std::fabs(onHelper - 0.6f) < 1e-6f && std::fabs(passe - 0.6f) < 1e-6f, "l'os d'aide recoit deux fois le plus petit cote");
+		ASSERT_TRUE_MSG(std::fabs(onTop - 0.4f) < 1e-6f && onLow == 0.f, "le grand cote garde la difference, le petit est vide");
 		ASSERT_TRUE_MSG(cases <= 4u, "le nombre de cases occupees n'augmente pas");
 		// Les proportions du grand cote sont gardees : 0,45 / 0,25.
 		float32 a = 0.f, b = 0.f;
@@ -126,20 +126,20 @@ TEST_CASE(NKAnima, PL2_Repartition_des_poids_autour_de_l_articulation) {
 		float32 w[4] = {0.8f, 0.2f, 0.f, 0.f};
 		const uint32 j0[4] = {j[0], j[1], j[2], j[3]};
 		const float32 w0[4] = {w[0], w[1], w[2], w[3]};
-		const float32 passe = NkRtBendReweight(j, w, 4u, haut, 2u, bas, 2u, 9u);
+		const float32 passe = NkRtBendReweight(j, w, 4u, top, 2u, low, 2u, 9u);
 		ASSERT_TRUE_MSG(passe == 0.f && std::memcmp(j, j0, sizeof(j0)) == 0 && std::memcmp(w, w0, sizeof(w0)) == 0,
 						"un sommet porte d'un seul cote n'est pas touche, au bit pres");
 	}
 	{
 		uint32 j[4] = {0u, 2u, 5u, 0u};
 		float32 w[4] = {0.4f, 0.4f, 0.2f, 0.f};
-		(void)NkRtBendReweight(j, w, 4u, haut, 2u, bas, 2u, 9u);
-		float32 surAide = 0.f, autres = 0.f;
+		(void)NkRtBendReweight(j, w, 4u, top, 2u, low, 2u, 9u);
+		float32 onHelper = 0.f, others = 0.f;
 		for (int32 i = 0; i < 4; ++i) {
-			surAide += (w[i] > 0.f && j[i] == 9u) ? w[i] : 0.f;
-			autres += (w[i] > 0.f && (j[i] == 0u || j[i] == 2u)) ? w[i] : 0.f;
+			onHelper += (w[i] > 0.f && j[i] == 9u) ? w[i] : 0.f;
+			others += (w[i] > 0.f && (j[i] == 0u || j[i] == 2u)) ? w[i] : 0.f;
 		}
-		ASSERT_TRUE_MSG(std::fabs(surAide - 0.8f) < 1e-6f && autres == 0.f, "a parts egales, le sommet passe en entier sur l'os d'aide");
+		ASSERT_TRUE_MSG(std::fabs(onHelper - 0.8f) < 1e-6f && others == 0.f, "a parts egales, le sommet passe en entier sur l'os d'aide");
 	}
 }
 
@@ -152,78 +152,78 @@ TEST_CASE(NKAnima, PL2_Repartition_des_poids_autour_de_l_articulation) {
 // comparee a la mesure analytique (NkRtBlendRadius, NkRtBendRadius). Sans flexion,
 // la peau avec os d'aide est celle sans.                 [mutation : bend_no_half]
 // -----------------------------------------------------------------------------
-TEST_CASE(NKAnima, PL3_Le_volume_du_coude_tient_a_forte_flexion) {
+TEST_CASE(NKAnima, PL3_Elbow_volume_holds_at_strong_flexion) {
 	Mutations _m;
 	NkRtTestHumanoid h;
 	NkRtMakeTestHumanoid(h, true);
 	NkRtRig rig;
 	ASSERT_TRUE(rig.Build(h.parents.Data(), (uint32)h.parents.Size(), h.names.Data()));
 	const uint32 n = rig.Count();
-	NkVector<NkMat4f> local, monde, liaison;
+	NkVector<NkMat4f> local, world, link;
 	local.Resize(n);
-	monde.Resize(n);
-	liaison.Resize(n);
+	world.Resize(n);
+	link.Resize(n);
 	for (uint32 j = 0; j < n; ++j) {
 		local[j] = h.bindLocal[j];
 	}
-	rig.LocalToWorld(local.Data(), liaison.Data());
+	rig.LocalToWorld(local.Data(), link.Data());
 	const uint32 U = (uint32)h.upperArmR, F = (uint32)h.foreArmR;
 	const NkRtQuat ref = QFromMat(h.bindLocal[F]);
-	const NkVec3f axeAvant = Normalize(Origin(h.bindLocal[(usize)h.handR]), V3(0.f, 1.f, 0.f));
-	const NkVec3f charniere = AnyPerpendicular(axeAvant);
-	const NkVec3f pivot = Origin(liaison[F]);
+	const NkVec3f forwardAxis = Normalize(Origin(h.bindLocal[(usize)h.handR]), V3(0.f, 1.f, 0.f));
+	const NkVec3f hinge = AnyPerpendicular(forwardAxis);
+	const NkVec3f pivot = Origin(link[F]);
 	// Un point de peau a 4 cm du pivot, perpendiculaire a la charniere (dans le monde, a la liaison).
-	const NkVec3f axeMonde = Normalize(QRotate(QFromMat(liaison[F]), charniere), V3(1.f, 0.f, 0.f));
-	const NkVec3f rayon = Scale(AnyPerpendicular(axeMonde), 0.04f);
-	const NkVec3f point = Add(pivot, rayon);
-	const NkMat4f invU = liaison[U].Inverse(), invF = liaison[F].Inverse();
+	const NkVec3f worldAxis = Normalize(QRotate(QFromMat(link[F]), hinge), V3(1.f, 0.f, 0.f));
+	const NkVec3f radius = Scale(AnyPerpendicular(worldAxis), 0.04f);
+	const NkVec3f point = Add(pivot, radius);
+	const NkMat4f invU = link[U].Inverse(), invF = link[F].Inverse();
 	for (float32 deg : {0.f, 140.f}) {
-		const NkRtQuat plie = QMul(ref, QFromAxisAngle(charniere, Rad(deg)));
-		local[F] = MatFrom(plie, V3(1.f, 1.f, 1.f), Origin(h.bindLocal[F]));
-		rig.LocalToWorld(local.Data(), monde.Data());
+		const NkRtQuat bent = QMul(ref, QFromAxisAngle(hinge, Rad(deg)));
+		local[F] = MatFrom(bent, V3(1.f, 1.f, 1.f), Origin(h.bindLocal[F]));
+		rig.LocalToWorld(local.Data(), world.Data());
 		// L'os d'aide : enfant du bras, au pivot du coude, a la moitie de la flexion ; la
 		// matrice de liaison de l'avant-bras.
-		const NkMat4f aide = monde[U] * MatFrom(NkRtBendHelperRotation(ref, plie), V3(1.f, 1.f, 1.f), Origin(h.bindLocal[F]));
-		const NkMat4f peauU = monde[U] * invU, peauF = monde[F] * invF, peauA = aide * invF;
-		float32 pireSans = 1e9f, pireAvec = 1e9f, milieuSans = 0.f, milieuAvec = 0.f, pireEcartAnalytique = 0.f, pireEcartRepos = 0.f;
+		const NkMat4f helper = world[U] * MatFrom(NkRtBendHelperRotation(ref, bent), V3(1.f, 1.f, 1.f), Origin(h.bindLocal[F]));
+		const NkMat4f skinU = world[U] * invU, skinF = world[F] * invF, skinA = helper * invF;
+		float32 worstWithout = 1e9f, worstWith = 1e9f, middleWithout = 0.f, middleWith = 0.f, worstAnalyticGap = 0.f, worstRestGap = 0.f;
 		for (int32 k = 0; k <= 20; ++k) {
 			const float32 b = (float32)k / 20.f;
 			// Sans os d'aide : le melange lineaire des deux os.
-			const NkVec3f pu = TransformPoint(peauU, point), pf = TransformPoint(peauF, point), pa = TransformPoint(peauA, point);
-			const NkVec3f sans = Add(Scale(pu, 1.f - b), Scale(pf, b));
+			const NkVec3f pu = TransformPoint(skinU, point), pf = TransformPoint(skinF, point), pa = TransformPoint(skinA, point);
+			const NkVec3f without = Add(Scale(pu, 1.f - b), Scale(pf, b));
 			// Avec : les poids repartis par l'outil.
 			uint32 j[4] = {0u, 2u, 0u, 0u};
 			float32 w[4] = {1.f - b, b, 0.f, 0.f};
-			const uint32 haut[1] = {0u}, bas[1] = {2u};
-			(void)NkRtBendReweight(j, w, 4u, haut, 1u, bas, 1u, 9u);
-			NkVec3f avec = V3(0.f, 0.f, 0.f);
+			const uint32 top[1] = {0u}, low[1] = {2u};
+			(void)NkRtBendReweight(j, w, 4u, top, 1u, low, 1u, 9u);
+			NkVec3f with = V3(0.f, 0.f, 0.f);
 			for (int32 i = 0; i < 4; ++i) {
 				if (w[i] > 0.f) {
-					avec = Madd(avec, j[i] == 0u ? pu : (j[i] == 2u ? pf : pa), w[i]);
+					with = Madd(with, j[i] == 0u ? pu : (j[i] == 2u ? pf : pa), w[i]);
 				}
 			}
-			const float32 rs = Distance(sans, pivot) / 0.04f, ra = Distance(avec, pivot) / 0.04f;
-			pireSans = std::fmin(pireSans, rs);
-			pireAvec = std::fmin(pireAvec, ra);
+			const float32 rs = Distance(without, pivot) / 0.04f, ra = Distance(with, pivot) / 0.04f;
+			worstWithout = std::fmin(worstWithout, rs);
+			worstWith = std::fmin(worstWith, ra);
 			if (k == 10) {
-				milieuSans = rs;
-				milieuAvec = ra;
+				middleWithout = rs;
+				middleWith = ra;
 			}
-			pireEcartAnalytique = std::fmax(pireEcartAnalytique, std::fabs(rs - NkRtBlendRadius(Rad(deg), b)));
-			pireEcartAnalytique = std::fmax(pireEcartAnalytique, std::fabs(ra - NkRtBendRadius(Rad(deg), b)));
-			pireEcartRepos = std::fmax(pireEcartRepos, Distance(sans, avec));
+			worstAnalyticGap = std::fmax(worstAnalyticGap, std::fabs(rs - NkRtBlendRadius(Rad(deg), b)));
+			worstAnalyticGap = std::fmax(worstAnalyticGap, std::fabs(ra - NkRtBendRadius(Rad(deg), b)));
+			worstRestGap = std::fmax(worstRestGap, Distance(without, with));
 		}
 		if (deg == 0.f) {
-			std::printf("  [PL3] sans flexion : la peau avec os d'aide a %.2e m de la peau sans\n", (double)pireEcartRepos);
-			ASSERT_TRUE_MSG(pireEcartRepos < 1e-6f, "sans flexion, la peau avec os d'aide est celle sans");
+			std::printf("  [PL3] sans flexion : la peau avec os d'aide a %.2e m de la peau sans\n", (double)worstRestGap);
+			ASSERT_TRUE_MSG(worstRestGap < 1e-6f, "sans flexion, la peau avec os d'aide est celle sans");
 			continue;
 		}
 		std::printf("  [PL3] coude plie de 140 deg, 21 points de l'anneau : SANS os d'aide le pire garde %.3f de son rayon (le milieu %.3f = "
 					"cos 70) ; AVEC, %.3f (le milieu %.3f) ; mesure analytique a %.1e pres\n",
-					(double)pireSans, (double)milieuSans, (double)pireAvec, (double)milieuAvec, (double)pireEcartAnalytique);
-		ASSERT_TRUE_MSG(std::fabs(milieuSans - std::cos(Rad(70.f))) < 2e-3f, "sans os d'aide, le point du milieu tombe a cos(70) de son rayon");
-		ASSERT_TRUE_MSG(milieuAvec > 0.999f, "avec l'os d'aide, le point du milieu garde tout son rayon");
-		ASSERT_TRUE_MSG(pireAvec > 0.81f, "avec l'os d'aide, aucun point de l'anneau ne garde moins de 81 % de son rayon (cos 35)");
-		ASSERT_TRUE_MSG(pireEcartAnalytique < 2e-3f, "la peau reelle suit la mesure analytique (NkRtBlendRadius, NkRtBendRadius)");
+					(double)worstWithout, (double)middleWithout, (double)worstWith, (double)middleWith, (double)worstAnalyticGap);
+		ASSERT_TRUE_MSG(std::fabs(middleWithout - std::cos(Rad(70.f))) < 2e-3f, "sans os d'aide, le point du milieu tombe a cos(70) de son rayon");
+		ASSERT_TRUE_MSG(middleWith > 0.999f, "avec l'os d'aide, le point du milieu garde tout son rayon");
+		ASSERT_TRUE_MSG(worstWith > 0.81f, "avec l'os d'aide, aucun point de l'anneau ne garde moins de 81 % de son rayon (cos 35)");
+		ASSERT_TRUE_MSG(worstAnalyticGap < 2e-3f, "la peau reelle suit la mesure analytique (NkRtBlendRadius, NkRtBendRadius)");
 	}
 }

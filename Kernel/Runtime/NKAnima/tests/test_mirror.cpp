@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// NKAnima/tests/test_miroir.cpp — LE BANC DU MIROIR D'UNE POSE
+// NKAnima/tests/test_mirror.cpp — LE BANC DU MIROIR D'UNE POSE
 // (Blend/NkPoseMirror.h, 13/10/2026).
 //
 // D'ou il vient : le patient virtuel de PV3DE ferme le poing gauche en miroir du
@@ -35,21 +35,21 @@ namespace {
 	struct Mutations {
 			Mutations() {
 				const char *e = std::getenv("NK_RT_MUTATION");
-				NkRtSetMutations((e != nullptr && std::strstr(e, "mirror_off") != nullptr) ? (uint32)NK_RT_MUT_MIRROR_OFF : 0u);
+				NkRtSetMutations((e != nullptr && std::strstr(e, "mirror_off") != nullptr) ? (uint32)NK_RtMutation_Mirror_Off : 0u);
 			}
 			~Mutations() {
 				NkRtSetMutations(0u);
 			}
 	};
 
-	NkQuatf VersQuat(const NkRtQuat &q) {
+	NkQuatf ToQuat(const NkRtQuat &q) {
 		return NkQuatf(q.x, q.y, q.z, q.w);
 	}
-	NkRtQuat DepuisQuat(const NkQuatf &q) {
+	NkRtQuat FromQuat(const NkQuatf &q) {
 		return Q(q.x, q.y, q.z, q.w);
 	}
 	/// Le retournement par le plan de normale n : p - 2 (p . n) n.
-	NkVec3f Retourner(const NkVec3f &p, const NkVec3f &n) {
+	NkVec3f Flip(const NkVec3f &p, const NkVec3f &n) {
 		return Madd(p, n, -2.f * Dot(p, n));
 	}
 
@@ -63,32 +63,32 @@ namespace {
 // mesuree dans PV3DE) ; deux miroirs rendent la rotation de depart.
 //                                                          [mutation : mirror_off]
 // -----------------------------------------------------------------------------
-TEST_CASE(NKAnima, MI1_Le_miroir_d_une_rotation_est_S_R_S) {
+TEST_CASE(NKAnima, MI1_The_mirror_of_a_rotation_is_S_R_S) {
 	Mutations _m;
-	const NkVec3f normales[3] = {V3(1.f, 0.f, 0.f), V3(0.f, 0.f, 1.f), Normalize(V3(0.36f, 0.48f, 0.8f), V3(1.f, 0.f, 0.f))};
+	const NkVec3f normals[3] = {V3(1.f, 0.f, 0.f), V3(0.f, 0.f, 1.f), Normalize(V3(0.36f, 0.48f, 0.8f), V3(1.f, 0.f, 0.f))};
 	const NkVec3f axes[3] = {Normalize(V3(1.f, 2.f, 3.f), V3(1.f, 0.f, 0.f)), Normalize(V3(-2.f, 0.5f, 1.f), V3(1.f, 0.f, 0.f)), V3(0.f, 1.f, 0.f)};
 	const float32 angles[2] = {0.7f, 2.4f};
-	const NkVec3f vecteurs[3] = {V3(1.f, 0.f, 0.f), V3(0.3f, -1.2f, 0.5f), V3(-0.4f, 0.2f, 2.f)};
-	float32 pire = 0.f, pireDouble = 0.f;
-	for (const NkVec3f &n : normales) {
-		for (const NkVec3f &axe : axes) {
+	const NkVec3f vectors[3] = {V3(1.f, 0.f, 0.f), V3(0.3f, -1.2f, 0.5f), V3(-0.4f, 0.2f, 2.f)};
+	float32 worst = 0.f, worstDouble = 0.f;
+	for (const NkVec3f &n : normals) {
+		for (const NkVec3f &axis : axes) {
 			for (float32 angle : angles) {
-				const NkRtQuat q = QFromAxisAngle(axe, angle);
-				const NkQuatf m = NkMirrorRotation(VersQuat(q), n);
-				for (const NkVec3f &p : vecteurs) {
-					const NkVec3f attendu = Retourner(QRotate(q, Retourner(p, n)), n);
-					pire = std::fmax(pire, Distance(QRotate(DepuisQuat(m), p), attendu));
+				const NkRtQuat q = QFromAxisAngle(axis, angle);
+				const NkQuatf m = NkMirrorRotation(ToQuat(q), n);
+				for (const NkVec3f &p : vectors) {
+					const NkVec3f expected = Flip(QRotate(q, Flip(p, n)), n);
+					worst = std::fmax(worst, Distance(QRotate(FromQuat(m), p), expected));
 				}
 				const NkQuatf mm = NkMirrorRotation(m, n);
-				pireDouble = std::fmax(pireDouble, std::fabs(mm.x - q.x) + std::fabs(mm.y - q.y) + std::fabs(mm.z - q.z) + std::fabs(mm.w - q.w));
+				worstDouble = std::fmax(worstDouble, std::fabs(mm.x - q.x) + std::fabs(mm.y - q.y) + std::fabs(mm.z - q.z) + std::fabs(mm.w - q.w));
 			}
 		}
 	}
 	std::printf("  [MI1] 3 normales x 6 rotations x 3 vecteurs : la rotation miroir a %.2e de S * R * S ; deux miroirs a %.2e de la rotation de depart\n",
-				(double)pire, (double)pireDouble);
-	ASSERT_TRUE_MSG(pire < 1e-5f, "tourner par la rotation miroir = retourner, tourner, retourner");
-	ASSERT_TRUE_MSG(pireDouble < 1e-6f, "deux miroirs rendent la rotation de depart");
-	const NkQuatf id = NkMirrorRotation(NkQuatf(0.f, 0.f, 0.f, 1.f), normales[2]);
+				(double)worst, (double)worstDouble);
+	ASSERT_TRUE_MSG(worst < 1e-5f, "tourner par la rotation miroir = retourner, tourner, retourner");
+	ASSERT_TRUE_MSG(worstDouble < 1e-6f, "deux miroirs rendent la rotation de depart");
+	const NkQuatf id = NkMirrorRotation(NkQuatf(0.f, 0.f, 0.f, 1.f), normals[2]);
 	ASSERT_TRUE_MSG(id.x == 0.f && id.y == 0.f && id.z == 0.f && id.w == 1.f, "l'identite reste l'identite");
 	// La regle du Biped (normale Z), au bit pres.
 	const NkQuatf q(0.31f, -0.22f, 0.57f, 0.73f);
@@ -104,7 +104,7 @@ TEST_CASE(NKAnima, MI1_Le_miroir_d_une_rotation_est_S_R_S) {
 // monde). Deux miroirs rendent la pose de depart. Un os sans paire est copie.
 //                                                          [mutation : mirror_off]
 // -----------------------------------------------------------------------------
-TEST_CASE(NKAnima, MI2_La_pose_miroir_met_le_bras_gauche_a_l_image_du_droit) {
+TEST_CASE(NKAnima, MI2_The_mirror_pose_makes_the_left_arm_match_the_right) {
 	Mutations _m;
 	const int32 parents[7] = {-1, 0, 1, 2, 0, 4, 5};
 	const NkVec3f places[7] = {V3(0.f, 0.f, 0.f),	V3(0.2f, 1.4f, 0.f),  V3(0.3f, 0.f, 0.f), V3(0.25f, 0.f, 0.f),
@@ -115,54 +115,54 @@ TEST_CASE(NKAnima, MI2_La_pose_miroir_met_le_bras_gauche_a_l_image_du_droit) {
 		pose.bones[(usize)j].t = places[j];
 	}
 	// Le bras DROIT pose ; le gauche au repos.
-	pose.bones[1].r = VersQuat(QFromAxisAngle(Normalize(V3(0.2f, 0.3f, 1.f), V3(0.f, 0.f, 1.f)), -0.9f));
-	pose.bones[2].r = VersQuat(QFromAxisAngle(V3(0.f, 1.f, 0.f), -1.3f));
-	pose.bones[3].r = VersQuat(QFromAxisAngle(Normalize(V3(1.f, 0.4f, -0.2f), V3(1.f, 0.f, 0.f)), 0.6f));
-	NkVector<int32> paires;
+	pose.bones[1].r = ToQuat(QFromAxisAngle(Normalize(V3(0.2f, 0.3f, 1.f), V3(0.f, 0.f, 1.f)), -0.9f));
+	pose.bones[2].r = ToQuat(QFromAxisAngle(V3(0.f, 1.f, 0.f), -1.3f));
+	pose.bones[3].r = ToQuat(QFromAxisAngle(Normalize(V3(1.f, 0.4f, -0.2f), V3(1.f, 0.f, 0.f)), 0.6f));
+	NkVector<int32> pairs;
 	for (int32 p : {0, 4, 5, 6, 1, 2, 3}) {
-		paires.PushBack(p);
+		pairs.PushBack(p);
 	}
-	NkAnimPose miroir;
+	NkAnimPose mirror;
 	const NkVec3f X = V3(1.f, 0.f, 0.f);
-	NkMirrorPose(pose, paires, X, miroir);
-	auto Monde = [&](const NkAnimPose &p, NkMat4f *monde) {
+	NkMirrorPose(pose, pairs, X, mirror);
+	auto World = [&](const NkAnimPose &p, NkMat4f *world) {
 		NkVector<NkMat4f> local;
 		p.ToLocalMatrices(local);
 		for (int32 j = 0; j < 7; ++j) {
-			monde[j] = parents[j] < 0 ? local[(usize)j] : monde[parents[j]] * local[(usize)j];
+			world[j] = parents[j] < 0 ? local[(usize)j] : world[parents[j]] * local[(usize)j];
 		}
 	};
 	NkMat4f a[7], b[7];
-	Monde(pose, a);
-	Monde(miroir, b);
-	float32 pirePlace = 0.f, pireMain = 0.f;
+	World(pose, a);
+	World(mirror, b);
+	float32 worstPlace = 0.f, worstHand = 0.f;
 	for (int32 k = 0; k < 3; ++k) { // epaule, coude, main : la gauche du miroir contre la droite de depart
-		pirePlace = std::fmax(pirePlace, Distance(Origin(b[4 + k]), Retourner(Origin(a[1 + k]), X)));
+		worstPlace = std::fmax(worstPlace, Distance(Origin(b[4 + k]), Flip(Origin(a[1 + k]), X)));
 	}
 	// L'orientation de la main : un point porte par la main (a 10 cm, de travers).
-	const NkVec3f doigt = V3(0.07f, 0.05f, -0.05f);
-	pireMain = Distance(TransformPoint(b[6], Retourner(doigt, X)), Retourner(TransformPoint(a[3], doigt), X));
+	const NkVec3f finger = V3(0.07f, 0.05f, -0.05f);
+	worstHand = Distance(TransformPoint(b[6], Flip(finger, X)), Flip(TransformPoint(a[3], finger), X));
 	std::printf("  [MI2] le bras gauche de la pose miroir : ses trois articulations a %.2e m de l'image du bras droit, un point de la main a %.2e m\n",
-				(double)pirePlace, (double)pireMain);
-	ASSERT_TRUE_MSG(pirePlace < 1e-5f, "l'epaule, le coude et la main gauches sont l'image des droits par le plan x = 0");
-	ASSERT_TRUE_MSG(pireMain < 1e-5f, "la main gauche est orientee en miroir de la droite");
+				(double)worstPlace, (double)worstHand);
+	ASSERT_TRUE_MSG(worstPlace < 1e-5f, "l'epaule, le coude et la main gauches sont l'image des droits par le plan x = 0");
+	ASSERT_TRUE_MSG(worstHand < 1e-5f, "la main gauche est orientee en miroir de la droite");
 	// Deux miroirs : la pose de depart (dans la meme pose : in == out).
-	NkAnimPose retour = miroir;
-	NkMirrorPose(retour, paires, X, retour);
-	float32 pireRetour = 0.f;
+	NkAnimPose roundTrip = mirror;
+	NkMirrorPose(roundTrip, pairs, X, roundTrip);
+	float32 worstReturn = 0.f;
 	for (int32 j = 0; j < 7; ++j) {
-		const NkBoneTRS &u = retour.bones[(usize)j], &v = pose.bones[(usize)j];
-		pireRetour = std::fmax(pireRetour, std::fabs(u.r.x - v.r.x) + std::fabs(u.r.y - v.r.y) + std::fabs(u.r.z - v.r.z) + std::fabs(u.r.w - v.r.w) +
+		const NkBoneTRS &u = roundTrip.bones[(usize)j], &v = pose.bones[(usize)j];
+		worstReturn = std::fmax(worstReturn, std::fabs(u.r.x - v.r.x) + std::fabs(u.r.y - v.r.y) + std::fabs(u.r.z - v.r.z) + std::fabs(u.r.w - v.r.w) +
 											   std::fabs(u.t.x - v.t.x) + std::fabs(u.t.y - v.t.y) + std::fabs(u.t.z - v.t.z));
 	}
-	ASSERT_TRUE_MSG(pireRetour < 1e-6f, "deux miroirs rendent la pose de depart");
+	ASSERT_TRUE_MSG(worstReturn < 1e-6f, "deux miroirs rendent la pose de depart");
 	// Un os sans paire est copie tel quel.
-	NkVector<int32> sans;
+	NkVector<int32> without;
 	for (int32 j = 0; j < 7; ++j) {
-		sans.PushBack(-1);
+		without.PushBack(-1);
 	}
-	NkAnimPose copie;
-	NkMirrorPose(pose, sans, X, copie);
-	ASSERT_TRUE_MSG(copie.bones.Size() == 7u && copie.bones[2].r.y == pose.bones[2].r.y && copie.bones[1].t.x == pose.bones[1].t.x,
+	NkAnimPose copy;
+	NkMirrorPose(pose, without, X, copy);
+	ASSERT_TRUE_MSG(copy.bones.Size() == 7u && copy.bones[2].r.y == pose.bones[2].r.y && copy.bones[1].t.x == pose.bones[1].t.x,
 					"un os sans paire est copie tel quel");
 }

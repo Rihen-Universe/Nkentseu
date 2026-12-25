@@ -71,7 +71,7 @@ namespace nkentseu {
 			uint32 nb = (uint32)mClip->boneTracks.Size();
 			for (uint32 b = 0; b < nb; ++b) {
 				NkMat4f v = (b < (uint32)vals.Size()) ? vals[b] : NkMat4f::Identity();
-				NkInterpMode im = (b < (uint32)interps.Size()) ? (NkInterpMode)interps[b] : NkInterpMode::NK_LINEAR;
+				NkInterpMode im = (b < (uint32)interps.Size()) ? (NkInterpMode)interps[b] : NkInterpMode::NK_InterpMode_Linear;
 				// remplace une clé existante au même temps si présente
 				int32 ex = mClip->boneTracks[b].FindKeyAtTime(t, mTol);
 				if (ex >= 0)
@@ -83,7 +83,7 @@ namespace nkentseu {
 
 		NkAnimationEditor::Cmd NkAnimationEditor::capturePose(float32 t) const {
 			Cmd c;
-			c.type = NkAnimEditKind::DELETE_KEY;
+			c.type = NkAnimEditKind::NK_AnimEditKind_Delete_Key;
 			c.t0 = t;
 			if (!mClip)
 				return c;
@@ -97,7 +97,7 @@ namespace nkentseu {
 					c.interps[b] = (uint8)mClip->boneTracks[b].GetKey((uint32)i).interp;
 				} else {
 					c.values[b] = NkMat4f::Identity();
-					c.interps[b] = (uint8)NkInterpMode::NK_LINEAR;
+					c.interps[b] = (uint8)NkInterpMode::NK_InterpMode_Linear;
 				}
 			}
 			return c;
@@ -141,10 +141,10 @@ namespace nkentseu {
 			NkVector<uint8> interps;
 			interps.Resize(nb);
 			for (uint32 b = 0; b < nb; ++b)
-				interps[b] = (uint8)NkInterpMode::NK_LINEAR;
+				interps[b] = (uint8)NkInterpMode::NK_InterpMode_Linear;
 			doInsert(t, boneLocals, interps);
 			Cmd c;
-			c.type = NkAnimEditKind::INSERT_KEY;
+			c.type = NkAnimEditKind::NK_AnimEditKind_Insert_Key;
 			c.t0 = t; // undo = delete(t)
 			pushUndo(c);
 		}
@@ -165,7 +165,7 @@ namespace nkentseu {
 				tNew = 0.f;
 			doMove(tOld, tNew);
 			Cmd c;
-			c.type = NkAnimEditKind::MOVE_KEY;
+			c.type = NkAnimEditKind::NK_AnimEditKind_Move_Key;
 			c.t0 = tOld;
 			c.t1 = tNew;
 			pushUndo(c);
@@ -225,21 +225,21 @@ namespace nkentseu {
 			mUndo.Erase(mUndo.End() - 1);
 			Cmd inv; // commande inverse, poussée dans redo
 			switch (c.type) {
-				case NkAnimEditKind::INSERT_KEY: // annuler insert = capturer puis delete
+				case NkAnimEditKind::NK_AnimEditKind_Insert_Key: // annuler insert = capturer puis delete
 					inv = capturePose(c.t0);
-					inv.type = NkAnimEditKind::INSERT_KEY; // pour redo : re-insert
+					inv.type = NkAnimEditKind::NK_AnimEditKind_Insert_Key; // pour redo : re-insert
 					inv.t0 = c.t0;
 					doDelete(c.t0);
 					break;
-				case NkAnimEditKind::DELETE_KEY: // annuler delete = re-insert les valeurs mémorisées
+				case NkAnimEditKind::NK_AnimEditKind_Delete_Key: // annuler delete = re-insert les valeurs mémorisées
 					doInsert(c.t0, c.values, c.interps);
 					inv = c;
-					inv.type = NkAnimEditKind::DELETE_KEY; // pour redo : delete
+					inv.type = NkAnimEditKind::NK_AnimEditKind_Delete_Key; // pour redo : delete
 					break;
-				case NkAnimEditKind::MOVE_KEY: // annuler move = move retour
+				case NkAnimEditKind::NK_AnimEditKind_Move_Key: // annuler move = move retour
 					doMove(c.t1, c.t0);
 					inv = c;
-					inv.type = NkAnimEditKind::MOVE_KEY;
+					inv.type = NkAnimEditKind::NK_AnimEditKind_Move_Key;
 					inv.t0 = c.t1;
 					inv.t1 = c.t0;
 					break;
@@ -254,22 +254,22 @@ namespace nkentseu {
 			mRedo.Erase(mRedo.End() - 1);
 			Cmd inv;
 			switch (c.type) {
-				case NkAnimEditKind::INSERT_KEY: // refaire insert (valeurs mémorisées par l'undo)
+				case NkAnimEditKind::NK_AnimEditKind_Insert_Key: // refaire insert (valeurs mémorisées par l'undo)
 					doInsert(c.t0, c.values, c.interps);
 					inv = capturePose(c.t0);
-					inv.type = NkAnimEditKind::INSERT_KEY;
+					inv.type = NkAnimEditKind::NK_AnimEditKind_Insert_Key;
 					inv.t0 = c.t0;
 					break;
-				case NkAnimEditKind::DELETE_KEY:
+				case NkAnimEditKind::NK_AnimEditKind_Delete_Key:
 					inv = capturePose(c.t0);
-					inv.type = NkAnimEditKind::DELETE_KEY;
+					inv.type = NkAnimEditKind::NK_AnimEditKind_Delete_Key;
 					inv.t0 = c.t0;
 					doDelete(c.t0);
 					break;
-				case NkAnimEditKind::MOVE_KEY:
+				case NkAnimEditKind::NK_AnimEditKind_Move_Key:
 					doMove(c.t0, c.t1);
 					inv = c;
-					inv.type = NkAnimEditKind::MOVE_KEY;
+					inv.type = NkAnimEditKind::NK_AnimEditKind_Move_Key;
 					inv.t0 = c.t1;
 					inv.t1 = c.t0;
 					break;

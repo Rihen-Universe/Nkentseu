@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// NKAnima/tests/test_formes_combinaison.cpp : LE BANC DES FORMES DE COMBINAISON ET
+// NKAnima/tests/test_combination_shapes.cpp : LE BANC DES FORMES DE COMBINAISON ET
 // DES INTERMEDIAIRES (Morph/NkShapeCombos.h, 14/10/2026).
 //
 // Le critere est celui du facial (note du 13/09) : UN SOMMET BOUGE, mesure en
@@ -42,10 +42,10 @@ namespace {
 				const char *e = std::getenv("NK_RT_MUTATION");
 				uint32 bits = 0u;
 				if (e != nullptr) {
-					bits |= std::strstr(e, "combo_no_inbetween") ? (uint32)NK_SC_MUT_NO_INBETWEEN : 0u;
-					bits |= std::strstr(e, "combo_off") ? (uint32)NK_SC_MUT_COMBO_OFF : 0u;
-					bits |= std::strstr(e, "combo_ramp_linear") ? (uint32)NK_SC_MUT_RAMP_LINEAR : 0u;
-					bits |= std::strstr(e, "combo_two_masters") ? (uint32)NK_SC_MUT_TWO_MASTERS : 0u;
+					bits |= std::strstr(e, "combo_no_inbetween") ? (uint32)NK_ShapeComboMutation_No_Inbetween : 0u;
+					bits |= std::strstr(e, "combo_off") ? (uint32)NK_ShapeComboMutation_Combo_Off : 0u;
+					bits |= std::strstr(e, "combo_ramp_linear") ? (uint32)NK_ShapeComboMutation_Ramp_Linear : 0u;
+					bits |= std::strstr(e, "combo_two_masters") ? (uint32)NK_ShapeComboMutation_Two_Masters : 0u;
 				}
 				NkShapeComboSetMutations(bits);
 			}
@@ -61,35 +61,35 @@ namespace {
 		v.z = z;
 		return v;
 	}
-	float32 Ecart(const NkVec3f &a, const NkVec3f &b) {
+	float32 Gap(const NkVec3f &a, const NkVec3f &b) {
 		return std::sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y) + (a.z - b.z) * (a.z - b.z));
 	}
 
 	/// Le visage de trois sommets et ses formes : 0 base, 1 bouche_ouverte, 2 son
 	/// intermediaire, 3 sourire, 4 sourire_ouvert (corrective).
-	struct Visage {
+	struct Face {
 			NkShapeKeySet set;
-			int32 ouverte = -1, milieu = -1, sourire = -1, correctif = -1;
-			void Monter() {
+			int32 open = -1, middle = -1, smile = -1, corrective = -1;
+			void Climb() {
 				const NkVec3f base[3] = {P(0.f, 0.f, 0.f), P(1.f, 0.f, 0.f), P(0.f, 1.f, 0.f)};
 				set.SetBasis(base, 3);
 				NkVec3f f[3] = {base[0], base[1], base[2]};
 				f[0] = P(0.f, -1.f, 0.f);
-				ouverte = set.AddFromPositions("bouche_ouverte", f, 3);
+				open = set.AddFromPositions("bouche_ouverte", f, 3);
 				f[0] = P(0.3f, -0.5f, 0.f); // l'arc de la machoire : pas le milieu (0, -0,5)
-				milieu = set.AddFromPositions("bouche_ouverte_50", f, 3);
+				middle = set.AddFromPositions("bouche_ouverte_50", f, 3);
 				f[0] = base[0];
 				f[1] = P(1.f, 0.2f, 0.f);
-				sourire = set.AddFromPositions("sourire", f, 3);
+				smile = set.AddFromPositions("sourire", f, 3);
 				f[1] = base[1];
 				f[2] = P(0.f, 1.3f, 0.f);
-				correctif = set.AddFromPositions("sourire_ouvert", f, 3);
+				corrective = set.AddFromPositions("sourire_ouvert", f, 3);
 			}
 			/// Le maillage pour des curseurs donnes, par les combinaisons.
-			void Jouer(const NkShapeCombos &c, const float32 *curseurs, NkVector<NkVec3f> &out) const {
-				float32 poids[8] = {};
-				c.Resolve(curseurs, poids, set.Count());
-				set.Evaluate(out, poids);
+			void Play(const NkShapeCombos &c, const float32 *sliders, NkVector<NkVec3f> &out) const {
+				float32 weight[8] = {};
+				c.Resolve(sliders, weight, set.Count());
+				set.Evaluate(out, weight);
 			}
 	};
 
@@ -100,52 +100,52 @@ namespace {
 // pres ; a 0,5 : la machoire EST l'intermediaire (sur son arc) ; a 1 : la forme
 // pleine ; a 0,25 et 0,75 : les milieux des deux segments.  [mutation : combo_no_inbetween]
 // -----------------------------------------------------------------------------
-TEST_CASE(NKAnima, FC1_L_intermediaire_est_atteint_a_sa_station) {
+TEST_CASE(NKAnima, FC1_The_in_between_is_reached_at_its_station) {
 	Mutations _m;
-	Visage v;
-	v.Monter();
-	ASSERT_TRUE(v.correctif == 4);
+	Face v;
+	v.Climb();
+	ASSERT_TRUE(v.corrective == 4);
 	NkShapeCombos c;
 	NkShapeInBetween g;
-	g.primary = v.ouverte;
-	g.shapes.PushBack(v.milieu);
+	g.primary = v.open;
+	g.shapes.PushBack(v.middle);
 	g.at.PushBack(0.5f);
 	c.inBetweens.PushBack(g);
 	ASSERT_TRUE_MSG(c.Validate(v.set.Count()), "le groupe est coherent");
 	float32 cur[5] = {0.f, 0.f, 0.f, 0.f, 0.f};
 	NkVector<NkVec3f> out;
-	v.Jouer(c, cur, out);
-	const bool baseIntacte = std::memcmp(out.Data(), v.set.keys[0].positions.Data(), sizeof(NkVec3f) * 3) == 0;
+	v.Play(c, cur, out);
+	const bool baseIntact = std::memcmp(out.Data(), v.set.keys[0].positions.Data(), sizeof(NkVec3f) * 3) == 0;
 	const float32 stations[4] = {0.25f, 0.5f, 0.75f, 1.f};
-	const NkVec3f attendus[4] = {P(0.15f, -0.25f, 0.f), P(0.3f, -0.5f, 0.f), P(0.15f, -0.75f, 0.f), P(0.f, -1.f, 0.f)};
-	float32 pire = 0.f;
+	const NkVec3f expectedValues[4] = {P(0.15f, -0.25f, 0.f), P(0.3f, -0.5f, 0.f), P(0.15f, -0.75f, 0.f), P(0.f, -1.f, 0.f)};
+	float32 worst = 0.f;
 	NkVec3f a50 = P(0.f, 0.f, 0.f);
 	for (int32 i = 0; i < 4; ++i) {
-		cur[v.ouverte] = stations[i];
-		v.Jouer(c, cur, out);
-		pire = std::fmax(pire, Ecart(out[0], attendus[i]));
+		cur[v.open] = stations[i];
+		v.Play(c, cur, out);
+		worst = std::fmax(worst, Gap(out[0], expectedValues[i]));
 		if (i == 1) {
 			a50 = out[0];
 		}
 	}
 	std::printf("  [FC1] curseur 0 : base au bit pres = %d ; curseur 0,5 : machoire en (%.4f, %.4f), l'intermediaire en (0,3000, -0,5000) ; "
 				"pire ecart aux 4 stations %.2e\n",
-				baseIntacte ? 1 : 0, (double)a50.x, (double)a50.y, (double)pire);
-	ASSERT_TRUE_MSG(baseIntacte, "curseur 0 : la base au bit pres");
-	ASSERT_TRUE_MSG(pire < 1e-6f, "chaque station est atteinte, et la course est droite entre deux stations");
+				baseIntact ? 1 : 0, (double)a50.x, (double)a50.y, (double)worst);
+	ASSERT_TRUE_MSG(baseIntact, "curseur 0 : la base au bit pres");
+	ASSERT_TRUE_MSG(worst < 1e-6f, "chaque station est atteinte, et la course est droite entre deux stations");
 
 	// Un groupe incoherent est refuse et ignore.
-	NkShapeCombos faux;
+	NkShapeCombos wrong;
 	NkShapeInBetween gf = g;
 	gf.at[0] = 1.2f;
-	faux.inBetweens.PushBack(gf);
-	ASSERT_TRUE_MSG(!faux.Validate(v.set.Count()), "une station hors de ]0, 1[ est refusee");
+	wrong.inBetweens.PushBack(gf);
+	ASSERT_TRUE_MSG(!wrong.Validate(v.set.Count()), "une station hors de ]0, 1[ est refusee");
 	// Une forme menee deux fois (intermediaire ET corrective) est refusee.
 	NkShapeCombos double_;
 	double_.inBetweens.PushBack(g);
 	NkShapeCombination kc;
-	kc.shape = v.milieu;
-	kc.drivers.PushBack(v.sourire);
+	kc.shape = v.middle;
+	kc.drivers.PushBack(v.smile);
 	double_.combinations.PushBack(kc);
 	ASSERT_TRUE_MSG(!double_.Validate(v.set.Count()), "une forme menee par deux maitres est refusee");
 }
@@ -156,36 +156,36 @@ TEST_CASE(NKAnima, FC1_L_intermediaire_est_atteint_a_sa_station) {
 // monte de 0,3 ; les deux a 0,5, de 0,075 (produit) ou de 0,15 (minimum).
 //                                                           [mutation : combo_off]
 // -----------------------------------------------------------------------------
-TEST_CASE(NKAnima, FC2_La_corrective_vit_de_la_combinaison) {
+TEST_CASE(NKAnima, FC2_The_corrective_lives_on_the_combination) {
 	Mutations _m;
-	Visage v;
-	v.Monter();
+	Face v;
+	v.Climb();
 	NkShapeCombos c;
 	NkShapeCombination k;
-	k.shape = v.correctif;
-	k.drivers.PushBack(v.sourire);
-	k.drivers.PushBack(v.ouverte);
+	k.shape = v.corrective;
+	k.drivers.PushBack(v.smile);
+	k.drivers.PushBack(v.open);
 	c.combinations.PushBack(k);
 	ASSERT_TRUE(c.Validate(v.set.Count()));
 	NkVector<NkVec3f> out;
 	float32 cur[5] = {0.f, 0.f, 0.f, 1.f, 0.f};
-	v.Jouer(c, cur, out);
-	const float32 seul = out[2].y;
-	cur[v.ouverte] = 1.f;
-	v.Jouer(c, cur, out);
-	const float32 deux = out[2].y;
-	cur[v.ouverte] = 0.5f;
-	cur[v.sourire] = 0.5f;
-	v.Jouer(c, cur, out);
-	const float32 produit = out[2].y;
-	c.combinations[0].mode = NkShapeComboMode::NK_MIN;
-	v.Jouer(c, cur, out);
+	v.Play(c, cur, out);
+	const float32 single = out[2].y;
+	cur[v.open] = 1.f;
+	v.Play(c, cur, out);
+	const float32 two = out[2].y;
+	cur[v.open] = 0.5f;
+	cur[v.smile] = 0.5f;
+	v.Play(c, cur, out);
+	const float32 product = out[2].y;
+	c.combinations[0].mode = NkShapeComboMode::NK_ShapeComboMode_Min;
+	v.Play(c, cur, out);
 	const float32 minimum = out[2].y;
 	std::printf("  [FC2] joue : sourire seul y = %.4f (1), les deux a 1 y = %.4f (1,3), les deux a 0,5 : produit %.4f (1,075), minimum %.4f (1,15)\n",
-				(double)seul, (double)deux, (double)produit, (double)minimum);
-	ASSERT_TRUE_MSG(std::fabs(seul - 1.f) < 1e-6f, "un seul pilote : la corrective dort");
-	ASSERT_TRUE_MSG(std::fabs(deux - 1.3f) < 1e-6f, "les deux pilotes pleins : la corrective pleine");
-	ASSERT_TRUE_MSG(std::fabs(produit - 1.075f) < 1e-6f && std::fabs(minimum - 1.15f) < 1e-6f, "produit et minimum a mi-course");
+				(double)single, (double)two, (double)product, (double)minimum);
+	ASSERT_TRUE_MSG(std::fabs(single - 1.f) < 1e-6f, "un seul pilote : la corrective dort");
+	ASSERT_TRUE_MSG(std::fabs(two - 1.3f) < 1e-6f, "les deux pilotes pleins : la corrective pleine");
+	ASSERT_TRUE_MSG(std::fabs(product - 1.075f) < 1e-6f && std::fabs(minimum - 1.15f) < 1e-6f, "produit et minimum a mi-course");
 }
 
 // -----------------------------------------------------------------------------
@@ -194,32 +194,32 @@ TEST_CASE(NKAnima, FC2_La_corrective_vit_de_la_combinaison) {
 // 0,35 le quart de la course donne 0,15625 (3u^2 - 2u^3), pas 0,25 (la droite), a
 // 0,9 tout.                              [mutations : combo_ramp_linear ; combo_off]
 // -----------------------------------------------------------------------------
-TEST_CASE(NKAnima, FC3_Une_forme_pilotee_par_une_autre_par_une_courbe) {
+TEST_CASE(NKAnima, FC3_A_shape_driven_by_another_through_a_curve) {
 	Mutations _m;
-	Visage v;
-	v.Monter();
+	Face v;
+	v.Climb();
 	NkShapeCombos c;
 	NkShapeCombination k;
-	k.shape = v.correctif;
-	k.drivers.PushBack(v.sourire);
+	k.shape = v.corrective;
+	k.drivers.PushBack(v.smile);
 	k.ramp.inMin = 0.2f;
 	k.ramp.inMax = 0.8f;
 	k.ramp.smooth = true;
 	c.combinations.PushBack(k);
-	const float32 entrees[4] = {0.1f, 0.35f, 0.5f, 0.9f};
-	const float32 attendus[4] = {0.f, 0.15625f, 0.5f, 1.f};
-	float32 pire = 0.f, a35 = 0.f;
+	const float32 inputs[4] = {0.1f, 0.35f, 0.5f, 0.9f};
+	const float32 expectedValues[4] = {0.f, 0.15625f, 0.5f, 1.f};
+	float32 worst = 0.f, a35 = 0.f;
 	NkVector<NkVec3f> out;
 	for (int32 i = 0; i < 4; ++i) {
-		float32 cur[5] = {0.f, 0.f, 0.f, entrees[i], 0.f};
-		v.Jouer(c, cur, out);
-		const float32 poids = (out[2].y - 1.f) / 0.3f; // ce que la joue a parcouru de sa course
-		pire = std::fmax(pire, std::fabs(poids - attendus[i]));
+		float32 cur[5] = {0.f, 0.f, 0.f, inputs[i], 0.f};
+		v.Play(c, cur, out);
+		const float32 weight = (out[2].y - 1.f) / 0.3f; // ce que la joue a parcouru de sa course
+		worst = std::fmax(worst, std::fabs(weight - expectedValues[i]));
 		if (i == 1) {
-			a35 = poids;
+			a35 = weight;
 		}
 	}
 	std::printf("  [FC3] rampe douce 0,2 -> 0,8 : a 0,35 la joue a fait %.5f de sa course (0,15625 ; la droite donnerait 0,25) ; pire ecart %.2e\n",
-				(double)a35, (double)pire);
-	ASSERT_TRUE_MSG(pire < 1e-5f, "la corrective suit la courbe de sa pilote");
+				(double)a35, (double)worst);
+	ASSERT_TRUE_MSG(worst < 1e-5f, "la corrective suit la courbe de sa pilote");
 }

@@ -9,13 +9,13 @@ namespace nkentseu {
 		namespace rt {
 
 			namespace {
-				char Bas(char c) {
+				char LowerChar(char c) {
 					return (c >= 'A' && c <= 'Z') ? (char)(c + 32) : c;
 				}
-				bool Contient(const char *nom, const char *mot) {
-					for (; *nom != '\0'; ++nom) {
-						const char *a = nom, *b = mot;
-						while (*a != '\0' && *b != '\0' && Bas(*a) == Bas(*b)) {
+				bool Contains(const char *name, const char *word) {
+					for (; *name != '\0'; ++name) {
+						const char *a = name, *b = word;
+						while (*a != '\0' && *b != '\0' && LowerChar(*a) == LowerChar(*b)) {
 							++a;
 							++b;
 						}
@@ -24,18 +24,18 @@ namespace nkentseu {
 					}
 					return false;
 				}
-				bool EstColonne(const char *nom) {
-					return Contient(nom, "spine") || Contient(nom, "chest") || Contient(nom, "neck") ||
-						   Contient(nom, "hip") || Contient(nom, "pelvis") || Contient(nom, "head") ||
-						   Contient(nom, "torso") || Contient(nom, "colonne") || Contient(nom, "cou");
+				bool IsSpine(const char *name) {
+					return Contains(name, "spine") || Contains(name, "chest") || Contains(name, "neck") ||
+						   Contains(name, "hip") || Contains(name, "pelvis") || Contains(name, "head") ||
+						   Contains(name, "torso") || Contains(name, "colonne") || Contains(name, "cou");
 				}
 				/// Distance entre les bouts de deux segments (l1, l2) qui font l'angle `theta`.
-				float32 Ouverture(float32 l1, float32 l2, float32 theta) {
+				float32 OpeningAngle(float32 l1, float32 l2, float32 theta) {
 					const float32 d2 = l1 * l1 + l2 * l2 - 2.f * l1 * l2 * std::cos(theta);
 					return std::sqrt(d2 > 0.f ? d2 : 0.f);
 				}
 				/// Un repere orthonorme depuis deux directions (u, puis v dans le plan).
-				NkRtQuat Repere(const NkVec3f &u0, const NkVec3f &v0) {
+				NkRtQuat FrameRotation(const NkVec3f &u0, const NkVec3f &v0) {
 					const NkVec3f u = Normalize(u0, V3(0.f, 1.f, 0.f));
 					const NkVec3f w = Normalize(Cross(u, v0), AnyPerpendicular(u));
 					const NkVec3f v = Cross(w, u);
@@ -46,13 +46,13 @@ namespace nkentseu {
 			} // namespace
 
 			// ── NkPoseRagdoll ──────────────────────────────────────────────────────
-			void NkPoseRagdoll::Contraindre(uint32 a, uint32 b, float32 mini, float32 maxi, bool os) {
-				Contrainte c;
+			void NkPoseRagdoll::Constrain(uint32 a, uint32 b, float32 minimum, float32 maximum, bool isBone) {
+				Constraint c;
 				c.a = a;
 				c.b = b;
-				c.mini = mini;
-				c.maxi = maxi;
-				c.os = os;
+				c.minimum = minimum;
+				c.maximum = maximum;
+				c.isBone = isBone;
 				mC.PushBack(c);
 			}
 
@@ -77,59 +77,59 @@ namespace nkentseu {
 				}
 				// Les os : rigides.
 				for (uint32 j = 0; j < n; ++j) {
-					const int32 par = rig.Parent(j);
-					if (par >= 0) {
-						const float32 l = Distance(p[j], p[(uint32)par]);
-						Contraindre((uint32)par, j, l, l, true);
+					const int32 parentIndex = rig.Parent(j);
+					if (parentIndex >= 0) {
+						const float32 l = Distance(p[j], p[(uint32)parentIndex]);
+						Constrain((uint32)parentIndex, j, l, l, true);
 					}
 				}
 				// La flexion de chaque articulation : grand-parent <-> enfant, borne.
 				for (uint32 j = 0; j < n; ++j) {
-					const int32 par = rig.Parent(j);
-					if (par < 0)
+					const int32 parentIndex = rig.Parent(j);
+					if (parentIndex < 0)
 						continue;
-					const int32 gp = rig.Parent((uint32)par);
+					const int32 gp = rig.Parent((uint32)parentIndex);
 					if (gp < 0)
 						continue;
 					// Un joint « branche » (bassin, poitrine) est rigidifie plus bas.
-					if (rig.ChildCount((uint32)par) > 1u)
+					if (rig.ChildCount((uint32)parentIndex) > 1u)
 						continue;
-					const float32 l1 = Distance(p[(uint32)gp], p[(uint32)par]), l2 = Distance(p[(uint32)par], p[j]);
-					const NkVec3f u = Normalize(Sub(p[(uint32)gp], p[(uint32)par]), V3(0.f, 1.f, 0.f));
-					const NkVec3f v = Normalize(Sub(p[j], p[(uint32)par]), V3(0.f, -1.f, 0.f));
+					const float32 l1 = Distance(p[(uint32)gp], p[(uint32)parentIndex]), l2 = Distance(p[(uint32)parentIndex], p[j]);
+					const NkVec3f u = Normalize(Sub(p[(uint32)gp], p[(uint32)parentIndex]), V3(0.f, 1.f, 0.f));
+					const NkVec3f v = Normalize(Sub(p[j], p[(uint32)parentIndex]), V3(0.f, -1.f, 0.f));
 					const float32 theta = std::acos(Clamp(Dot(u, v), -1.f, 1.f)); // 180 deg : tendu
-					const bool colonne = EstColonne(rig.Name((uint32)par));
-					const float32 flex = colonne ? settings.spineMaxBend : settings.limbMaxBend;
+					const bool spine = IsSpine(rig.Name((uint32)parentIndex));
+					const float32 flex = spine ? settings.spineMaxBend : settings.limbMaxBend;
 					float32 thetaMin = 3.14159265f - flex;
 					if (thetaMin > theta)
 						thetaMin = theta;
 					float32 thetaMax = 3.14159265f;
-					if (colonne) {
+					if (spine) {
 						// La colonne ne se plie pas en arriere au-dela de son repos + flex/2.
 						thetaMin = theta - flex;
 						if (thetaMin < 0.35f)
 							thetaMin = 0.35f;
 					}
-					Contraindre((uint32)gp, j, Ouverture(l1, l2, thetaMin), Ouverture(l1, l2, thetaMax), false);
+					Constrain((uint32)gp, j, OpeningAngle(l1, l2, thetaMin), OpeningAngle(l1, l2, thetaMax), false);
 				}
 				// Les « branches » (2 enfants ou plus) : un corps rigide, avec une
 				// particule virtuelle hors de leur plan.
 				for (uint32 j = 0; j < n; ++j) {
 					if (rig.ChildCount(j) < 2u)
 						continue;
-					NkVector<uint32> grappe;
-					grappe.PushBack(j);
+					NkVector<uint32> cluster;
+					cluster.PushBack(j);
 					for (uint32 c = 0; c < n; ++c)
 						if (rig.Parent(c) == (int32)j)
-							grappe.PushBack(c);
-					const int32 par = rig.Parent(j);
-					if (par >= 0)
-						grappe.PushBack((uint32)par);
+							cluster.PushBack(c);
+					const int32 parentIndex = rig.Parent(j);
+					if (parentIndex >= 0)
+						cluster.PushBack((uint32)parentIndex);
 					// La normale du plan : depuis deux enfants les moins alignes.
 					NkVec3f nrm = V3(0.f, 0.f, 0.f);
-					for (uint32 a = 1; a < (uint32)grappe.Size(); ++a)
-						for (uint32 b = a + 1; b < (uint32)grappe.Size(); ++b) {
-							const NkVec3f c = Cross(Sub(p[grappe[a]], p[j]), Sub(p[grappe[b]], p[j]));
+					for (uint32 a = 1; a < (uint32)cluster.Size(); ++a)
+						for (uint32 b = a + 1; b < (uint32)cluster.Size(); ++b) {
+							const NkVec3f c = Cross(Sub(p[cluster[a]], p[j]), Sub(p[cluster[b]], p[j]));
 							if (Length(c) > Length(nrm))
 								nrm = c;
 						}
@@ -140,25 +140,25 @@ namespace nkentseu {
 					mVirtOwner.PushBack(j);
 					mVirtLocal.PushBack(TransformPoint(bindWorld[j].Inverse(), pv));
 					p.PushBack(pv);
-					grappe.PushBack(iv);
-					for (uint32 a = 0; a < (uint32)grappe.Size(); ++a)
-						for (uint32 b = a + 1; b < (uint32)grappe.Size(); ++b) {
-							const uint32 ia = grappe[a], ib = grappe[b];
+					cluster.PushBack(iv);
+					for (uint32 a = 0; a < (uint32)cluster.Size(); ++a)
+						for (uint32 b = a + 1; b < (uint32)cluster.Size(); ++b) {
+							const uint32 ia = cluster[a], ib = cluster[b];
 							// Le parent de la branche : il garde sa propre flexion.
-							if ((par >= 0 && (ia == (uint32)par || ib == (uint32)par)) && ia != iv && ib != iv &&
+							if ((parentIndex >= 0 && (ia == (uint32)parentIndex || ib == (uint32)parentIndex)) && ia != iv && ib != iv &&
 								ia != j && ib != j)
 								continue;
 							const float32 l = Distance(p[ia], p[ib]);
-							Contraindre(ia, ib, l, l, false);
+							Constrain(ia, ib, l, l, false);
 						}
 				}
 				const uint32 total = (uint32)p.Size();
 				mX.Resize(total);
 				mXPrev.Resize(total);
 				mInvMass.Resize(total);
-				mSolOk.Resize(total, (uint8)0);
-				mSolP.Resize(total);
-				mSolN.Resize(total);
+				mGroundOk.Resize(total, (uint8)0);
+				mGroundP.Resize(total);
+				mGroundN.Resize(total);
 				for (uint32 i = 0; i < total; ++i) {
 					mX[i] = p[i];
 					mXPrev[i] = p[i];
@@ -172,7 +172,7 @@ namespace nkentseu {
 				// L'avant du corps : des chevilles vers les orteils.
 				NkVec3f av = V3(0.f, 0.f, 0.f);
 				for (uint32 j = 0; j < n; ++j) {
-					if (Contient(rig.Name(j), "toe") && rig.Parent(j) >= 0) {
+					if (Contains(rig.Name(j), "toe") && rig.Parent(j) >= 0) {
 						const NkVec3f d = Sub(p[j], p[(uint32)rig.Parent(j)]);
 						av = Add(av, V3(d.x, 0.f, d.z));
 					}
@@ -192,31 +192,31 @@ namespace nkentseu {
 				if (mRig == nullptr)
 					return;
 				const NkRtRig &rig = *mRig;
-				const math::NkMat4f *depart = NkRtMutated(NK_RT_MUT_RAGDOLL_FROM_BIND) ? mBind.Data() : now;
-				const bool sansVitesse = NkRtMutated(NK_RT_MUT_RAGDOLL_NO_VELOCITY) || prev == nullptr || dtPrev <= 0.f;
+				const math::NkMat4f *departure = NkRtMutated(NK_RtMutation_Ragdoll_From_Bind) ? mBind.Data() : now;
+				const bool noVelocity = NkRtMutated(NK_RtMutation_Ragdoll_No_Velocity) || prev == nullptr || dtPrev <= 0.f;
 				const float32 h = settings.substep;
 				const uint32 n = mJoints;
 				for (uint32 j = 0; j < (uint32)mX.Size(); ++j) {
 					NkVec3f x, xa;
 					if (j < n) {
-						x = Origin(depart[j]);
-						xa = sansVitesse ? x : Origin(prev[j]);
+						x = Origin(departure[j]);
+						xa = noVelocity ? x : Origin(prev[j]);
 					} else {
 						const uint32 o = mVirtOwner[j - n];
-						x = TransformPoint(depart[o], mVirtLocal[j - n]);
-						xa = sansVitesse ? x : TransformPoint(prev[o], mVirtLocal[j - n]);
+						x = TransformPoint(departure[o], mVirtLocal[j - n]);
+						xa = noVelocity ? x : TransformPoint(prev[o], mVirtLocal[j - n]);
 					}
-					const NkVec3f v = sansVitesse ? V3(0.f, 0.f, 0.f) : Scale(Sub(x, xa), 1.f / dtPrev);
+					const NkVec3f v = noVelocity ? V3(0.f, 0.f, 0.f) : Scale(Sub(x, xa), 1.f / dtPrev);
 					mX[j] = x;
 					mXPrev[j] = Madd(x, v, -h);
 				}
 				for (uint32 j = 0; j < n; ++j) {
-					mR0[j] = QFromMat(depart[j]);
-					mS0[j] = AxisScales(depart[j]);
+					mR0[j] = QFromMat(departure[j]);
+					mS0[j] = AxisScales(departure[j]);
 					const int32 c = rig.FirstChild(j);
 					mD0[j] = c >= 0 ? Sub(mX[(uint32)c], mX[j]) : V3(0.f, 0.f, 0.f);
 					if (mVirtual[j] >= 0 && c >= 0)
-						mF0[j] = Repere(Sub(mX[(uint32)c], mX[j]), Sub(mX[(uint32)mVirtual[j]], mX[j]));
+						mF0[j] = FrameRotation(Sub(mX[(uint32)c], mX[j]), Sub(mX[(uint32)mVirtual[j]], mX[j]));
 					else
 						mF0[j] = QIdentity();
 					mDelta[j] = QIdentity();
@@ -251,13 +251,13 @@ namespace nkentseu {
 					nsub = 16u;
 				const float32 hh = dt / (float32)nsub;
 				const uint32 total = (uint32)mX.Size();
-				const float32 amort = 1.f - Clamp(s.damping * hh, 0.f, 0.5f);
+				const float32 damping = 1.f - Clamp(s.damping * hh, 0.f, 0.5f);
 				float32 vmax = 0.f;
 				for (uint32 sub = 0; sub < nsub; ++sub) {
 					// Verlet : la vitesse implicite (x - xPrev), la gravite.
 					for (uint32 i = 0; i < total; ++i) {
 						const NkVec3f x = mX[i];
-						const NkVec3f v = Scale(Sub(x, mXPrev[i]), amort);
+						const NkVec3f v = Scale(Sub(x, mXPrev[i]), damping);
 						mXPrev[i] = x;
 						mX[i] = Add(Add(x, v), V3(0.f, s.gravity * hh * hh, 0.f));
 					}
@@ -265,38 +265,38 @@ namespace nkentseu {
 					for (uint32 i = 0; i < total; ++i) {
 						NkRtRayHit hit;
 						const NkVec3f o = Madd(mX[i], V3(0.f, 1.f, 0.f), 0.6f);
-						mSolOk[i] = ground.Cast(o, V3(0.f, -1.f, 0.f), 0.6f + s.radius + 0.6f, hit) ? 1u : 0u;
-						mSolP[i] = hit.point;
-						mSolN[i] = Normalize(hit.normal, V3(0.f, 1.f, 0.f));
+						mGroundOk[i] = ground.Cast(o, V3(0.f, -1.f, 0.f), 0.6f + s.radius + 0.6f, hit) ? 1u : 0u;
+						mGroundP[i] = hit.point;
+						mGroundN[i] = Normalize(hit.normal, V3(0.f, 1.f, 0.f));
 					}
 					// Les contraintes (Gauss-Seidel) ; le sol AVANT chaque passe : la derniere
 					// operation est une passe de contraintes (les os restent justes).
 					for (uint32 it = 0; it < s.iterations; ++it) {
 						for (uint32 i = 0; i < total; ++i) {
-							if (mSolOk[i] == 0u)
+							if (mGroundOk[i] == 0u)
 								continue;
-							const float32 dist = Dot(Sub(mX[i], mSolP[i]), mSolN[i]) - s.radius;
+							const float32 dist = Dot(Sub(mX[i], mGroundP[i]), mGroundN[i]) - s.radius;
 							if (dist < 0.f)
-								mX[i] = Madd(mX[i], mSolN[i], -dist);
+								mX[i] = Madd(mX[i], mGroundN[i], -dist);
 						}
 						for (uint32 k = 0; k < (uint32)mC.Size(); ++k) {
-							const Contrainte &c = mC[k];
+							const Constraint &c = mC[k];
 							const NkVec3f d = Sub(mX[c.b], mX[c.a]);
 							const float32 l = Length(d);
 							if (l < 1e-9f)
 								continue;
-							float32 cible = l;
-							if (l < c.mini)
-								cible = c.mini;
-							else if (l > c.maxi)
-								cible = c.maxi;
+							float32 target = l;
+							if (l < c.minimum)
+								target = c.minimum;
+							else if (l > c.maximum)
+								target = c.maximum;
 							else
 								continue;
 							const float32 wa = mInvMass[c.a], wb = mInvMass[c.b];
 							const float32 ws = wa + wb;
 							if (ws <= 0.f)
 								continue;
-							const NkVec3f corr = Scale(d, (l - cible) / (l * ws));
+							const NkVec3f corr = Scale(d, (l - target) / (l * ws));
 							mX[c.a] = Madd(mX[c.a], corr, wa);
 							mX[c.b] = Madd(mX[c.b], corr, -wb);
 						}
@@ -304,14 +304,14 @@ namespace nkentseu {
 					// Le contact : sans rebond (la vitesse normale s'annule), et le frottement
 					// freine la vitesse tangente -- sur la VITESSE (xPrev), pas la position.
 					for (uint32 i = 0; i < total; ++i) {
-						if (mSolOk[i] == 0u)
+						if (mGroundOk[i] == 0u)
 							continue;
-						const float32 dist = Dot(Sub(mX[i], mSolP[i]), mSolN[i]) - s.radius;
+						const float32 dist = Dot(Sub(mX[i], mGroundP[i]), mGroundN[i]) - s.radius;
 						if (dist > 0.005f)
 							continue;
 						const NkVec3f v = Sub(mX[i], mXPrev[i]);
-						const float32 vn = Dot(v, mSolN[i]);
-						const NkVec3f vt = Sub(v, Scale(mSolN[i], vn));
+						const float32 vn = Dot(v, mGroundN[i]);
+						const NkVec3f vt = Sub(v, Scale(mGroundN[i], vn));
 						const NkVec3f v2 = Scale(vt, 1.f - s.friction);
 						mXPrev[i] = Sub(mX[i], v2);
 					}
@@ -326,27 +326,27 @@ namespace nkentseu {
 			}
 
 			float32 NkPoseRagdoll::MaxBoneStretch() const {
-				float32 pire = 0.f;
+				float32 worst = 0.f;
 				for (uint32 k = 0; k < (uint32)mC.Size(); ++k) {
-					const Contrainte &c = mC[k];
-					if (!c.os || c.maxi <= 1e-6f)
+					const Constraint &c = mC[k];
+					if (!c.isBone || c.maximum <= 1e-6f)
 						continue;
-					const float32 e = std::fabs(Distance(mX[c.a], mX[c.b]) - c.maxi) / c.maxi;
-					if (e > pire)
-						pire = e;
+					const float32 e = std::fabs(Distance(mX[c.a], mX[c.b]) - c.maximum) / c.maximum;
+					if (e > worst)
+						worst = e;
 				}
-				return pire;
+				return worst;
 			}
 
-			void NkPoseRagdoll::Recalculer() const {
+			void NkPoseRagdoll::Recompute() const {
 				const NkRtRig &rig = *mRig;
 				for (uint32 k = 0; k < mJoints; ++k) {
 					const uint32 j = rig.Order()[k];
-					const int32 par = rig.Parent(j);
-					const NkRtQuat dp = par >= 0 ? mDelta[(uint32)par] : QIdentity();
+					const int32 parentIndex = rig.Parent(j);
+					const NkRtQuat dp = parentIndex >= 0 ? mDelta[(uint32)parentIndex] : QIdentity();
 					const int32 c = rig.FirstChild(j);
 					if (mVirtual[j] >= 0 && c >= 0) {
-						const NkRtQuat f = Repere(Sub(mX[(uint32)c], mX[j]), Sub(mX[(uint32)mVirtual[j]], mX[j]));
+						const NkRtQuat f = FrameRotation(Sub(mX[(uint32)c], mX[j]), Sub(mX[(uint32)mVirtual[j]], mX[j]));
 						mDelta[j] = QNormalize(QMul(f, QConj(mF0[j])));
 					} else if (c >= 0 && Length(mD0[j]) > 1e-6f) {
 						const NkVec3f d0 = QRotate(dp, mD0[j]);
@@ -360,14 +360,14 @@ namespace nkentseu {
 			void NkPoseRagdoll::ReadPose(math::NkMat4f *out) const {
 				if (mRig == nullptr)
 					return;
-				Recalculer();
+				Recompute();
 				for (uint32 j = 0; j < mJoints; ++j)
 					out[j] = MatFrom(QMul(mDelta[j], mR0[j]), mS0[j], mX[j]);
 			}
 
 			// ── NkRagdollBlend ─────────────────────────────────────────────────────
 			bool NkRagdollBlend::Setup(const NkRtRig &rig, const math::NkMat4f *bindWorld, const NkPoseMass *mass) {
-				mPhase = NkRagdollPhase::Animated;
+				mPhase = NkRagdollPhase::NK_RagdollPhase_Animated;
 				mTime = mBlend = 0.f;
 				mReloc = NkMat4f::Identity();
 				mRelocActive = false;
@@ -391,21 +391,21 @@ namespace nkentseu {
 										 const NkVec3f &dv) {
 				if (!ragdoll.Ready())
 					return;
-				if (mPhase == NkRagdollPhase::Animated || mPhase == NkRagdollPhase::GettingUp)
+				if (mPhase == NkRagdollPhase::NK_RagdollPhase_Animated || mPhase == NkRagdollPhase::NK_RagdollPhase_Getting_Up)
 					ragdoll.Start(now, prev, dtPrev);
 				ragdoll.ApplyImpulse(joint, dv);
-				mPhase = NkRagdollPhase::Falling;
+				mPhase = NkRagdollPhase::NK_RagdollPhase_Falling;
 				mTime = 0.f;
 				mBlend = 0.f;
 			}
 
 			void NkRagdollBlend::StartGetUp() {
-				if (mPhase == NkRagdollPhase::Ragdoll || mPhase == NkRagdollPhase::Falling) {
+				if (mPhase == NkRagdollPhase::NK_RagdollPhase_Ragdoll || mPhase == NkRagdollPhase::NK_RagdollPhase_Falling) {
 					ragdoll.ReadPose(mFrozen.Data());
-					mPhase = NkRagdollPhase::GettingUp;
+					mPhase = NkRagdollPhase::NK_RagdollPhase_Getting_Up;
 					mTime = 0.f;
 					mBlend = 0.f;
-					mRecalagePret = false;
+					mRealignmentReady = false;
 				}
 			}
 
@@ -418,7 +418,7 @@ namespace nkentseu {
 				return true;
 			}
 
-			void NkRagdollBlend::Melanger(const NkRtRig &rig, const math::NkMat4f *a, const math::NkMat4f *b, float32 t,
+			void NkRagdollBlend::Blend(const NkRtRig &rig, const math::NkMat4f *a, const math::NkMat4f *b, float32 t,
 										  math::NkMat4f *out) {
 				rig.WorldToLocal(a, mLa.Data());
 				rig.WorldToLocal(b, mLb.Data());
@@ -427,41 +427,41 @@ namespace nkentseu {
 				rig.LocalToWorld(mLa.Data(), out);
 			}
 
-			void NkRagdollBlend::CalculerRecalage(const NkRtRig &rig, const math::NkMat4f *anim) {
+			void NkRagdollBlend::ComputeRealignment(const NkRtRig &rig, const math::NkMat4f *anim) {
 				// Le bassin = la premiere racine.
-				uint32 bassin = 0;
+				uint32 pelvis = 0;
 				for (uint32 j = 0; j < rig.Count(); ++j) {
 					if (rig.Parent(j) < 0) {
-						bassin = j;
+						pelvis = j;
 						break;
 					}
 				}
 				const NkVec3f av0 = ragdoll.BindForward();
-				const NkRtQuat qAnim = QFromMat(anim[bassin]);
-				const NkRtQuat qRag = QFromMat(mFrozen[bassin]);
+				const NkRtQuat qAnim = QFromMat(anim[pelvis]);
+				const NkRtQuat qRag = QFromMat(mFrozen[pelvis]);
 				// L'avant et le haut du corps, au repos -> dans chaque pose (par le bassin).
-				const NkVec3f haut0 = V3(0.f, 1.f, 0.f);
+				const NkVec3f top0 = V3(0.f, 1.f, 0.f);
 				const NkRtQuat qBind = QFromMat(mBindPelvis);
-				const NkRtQuat versAnim = QMul(qAnim, QConj(qBind));
-				const NkRtQuat versRag = QMul(qRag, QConj(qBind));
-				const NkVec3f avAnim = QRotate(versAnim, av0);
-				const NkVec3f avRag = QRotate(versRag, av0);
-				const NkVec3f hautRag = QRotate(versRag, haut0);
+				const NkRtQuat toAnim = QMul(qAnim, QConj(qBind));
+				const NkRtQuat toRag = QMul(qRag, QConj(qBind));
+				const NkVec3f avAnim = QRotate(toAnim, av0);
+				const NkVec3f avRag = QRotate(toRag, av0);
+				const NkVec3f topRag = QRotate(toRag, top0);
 				mFaceUp = avRag.y > 0.f;
 				// Le cap du ragdoll couche : le long du corps (vers la tete sur le ventre,
 				// vers les pieds sur le dos) ; debout ou assis : son avant.
 				NkVec3f cap = V3(avRag.x, 0.f, avRag.z);
 				if (std::fabs(avRag.y) > 0.6f) {
-					cap = V3(hautRag.x, 0.f, hautRag.z);
+					cap = V3(topRag.x, 0.f, topRag.z);
 					if (mFaceUp)
 						cap = Scale(cap, -1.f);
 				}
 				cap = Normalize(cap, V3(avAnim.x, 0.f, avAnim.z));
 				const NkVec3f capAnim = Normalize(V3(avAnim.x, 0.f, avAnim.z), cap);
-				const float32 lacet = std::atan2(Dot(Cross(capAnim, cap), V3(0.f, 1.f, 0.f)), Dot(capAnim, cap));
-				const NkVec3f pa = Origin(anim[bassin]), pr = Origin(mFrozen[bassin]);
+				const float32 yaw = std::atan2(Dot(Cross(capAnim, cap), V3(0.f, 1.f, 0.f)), Dot(capAnim, cap));
+				const NkVec3f pa = Origin(anim[pelvis]), pr = Origin(mFrozen[pelvis]);
 				// delta = T(pr.xz) * Ry(lacet) * T(-pa.xz)
-				const NkRtQuat ry = QFromAxisAngle(V3(0.f, 1.f, 0.f), lacet);
+				const NkRtQuat ry = QFromAxisAngle(V3(0.f, 1.f, 0.f), yaw);
 				NkMat4f delta = MatFrom(ry, V3(1.f, 1.f, 1.f), V3(0.f, 0.f, 0.f));
 				const NkVec3f t = Sub(V3(pr.x, 0.f, pr.z), QRotate(ry, V3(pa.x, 0.f, pa.z)));
 				SetOrigin(delta, t);
@@ -473,17 +473,17 @@ namespace nkentseu {
 			void NkRagdollBlend::Update(const NkRtRig &rig, math::NkMat4f *world, float32 dt, const NkRtGround &ground) {
 				const uint32 n = rig.Count();
 				switch (mPhase) {
-					case NkRagdollPhase::Animated:
+					case NkRagdollPhase::NK_RagdollPhase_Animated:
 						return;
-					case NkRagdollPhase::Falling:
-					case NkRagdollPhase::Ragdoll: {
+					case NkRagdollPhase::NK_RagdollPhase_Falling:
+					case NkRagdollPhase::NK_RagdollPhase_Ragdoll: {
 						ragdoll.Step(dt, ground);
 						ragdoll.ReadPose(mRag.Data());
 						mTime += dt;
-						if (mPhase == NkRagdollPhase::Falling) {
+						if (mPhase == NkRagdollPhase::NK_RagdollPhase_Falling) {
 							mBlend = settings.fadeIn > 1e-5f ? Clamp(mTime / settings.fadeIn, 0.f, 1.f) : 1.f;
 							if (mBlend >= 1.f) {
-								mPhase = NkRagdollPhase::Ragdoll;
+								mPhase = NkRagdollPhase::NK_RagdollPhase_Ragdoll;
 								mTime = 0.f;
 							}
 						} else {
@@ -493,43 +493,43 @@ namespace nkentseu {
 							for (uint32 j = 0; j < n; ++j)
 								world[j] = mRag[j];
 						} else {
-							Melanger(rig, world, mRag.Data(), SmoothStep(0.f, 1.f, mBlend), mTmp.Data());
+							Blend(rig, world, mRag.Data(), SmoothStep(0.f, 1.f, mBlend), mTmp.Data());
 							for (uint32 j = 0; j < n; ++j)
 								world[j] = mTmp[j];
 						}
-						if (mPhase == NkRagdollPhase::Ragdoll && settings.autoGetUp &&
+						if (mPhase == NkRagdollPhase::NK_RagdollPhase_Ragdoll && settings.autoGetUp &&
 							ragdoll.RestTime() >= settings.getUpDelay) {
 							for (uint32 j = 0; j < n; ++j)
 								mFrozen[j] = mRag[j];
-							mPhase = NkRagdollPhase::GettingUp;
+							mPhase = NkRagdollPhase::NK_RagdollPhase_Getting_Up;
 							mTime = 0.f;
 							mBlend = 0.f;
-							mRecalagePret = false;
+							mRealignmentReady = false;
 						}
 						return;
 					}
-					case NkRagdollPhase::GettingUp: {
-						if (!mRecalagePret) {
-							CalculerRecalage(rig, world);
+					case NkRagdollPhase::NK_RagdollPhase_Getting_Up: {
+						if (!mRealignmentReady) {
+							ComputeRealignment(rig, world);
 							// Cette image : la pose entrante n'a pas encore le nouveau recalage.
 							for (uint32 j = 0; j < n; ++j)
 								world[j] = mDeltaFrame * world[j];
-							mRecalagePret = true;
+							mRealignmentReady = true;
 						}
 						mTime += dt;
 						mBlend = settings.getUpDuration > 1e-5f ? Clamp(mTime / settings.getUpDuration, 0.f, 1.f) : 1.f;
 						const float32 w = SmoothStep(0.f, 1.f, mBlend);
 						if (mBlend >= 1.f) {
-							mPhase = NkRagdollPhase::Animated;
+							mPhase = NkRagdollPhase::NK_RagdollPhase_Animated;
 							mTime = 0.f;
-							if (NkRtMutated(NK_RT_MUT_GETUP_SNAP)) {
+							if (NkRtMutated(NK_RtMutation_Getup_Snap)) {
 								// MUTATION : le recalage est oublie a la fin -- la pose saute.
 								mReloc = NkMat4f::Identity();
 								mRelocActive = false;
 							}
 							return;
 						}
-						Melanger(rig, mFrozen.Data(), world, w, mTmp.Data());
+						Blend(rig, mFrozen.Data(), world, w, mTmp.Data());
 						for (uint32 j = 0; j < n; ++j)
 							world[j] = mTmp[j];
 						return;

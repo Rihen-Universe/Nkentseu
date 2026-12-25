@@ -110,11 +110,11 @@ namespace nkentseu {
 		float32 NkFadeWeight(float32 u, NkFadeCurve curve) {
 			u = u < 0.f ? 0.f : (u > 1.f ? 1.f : u);
 			switch (curve) {
-				case NkFadeCurve::NK_SMOOTH:
+				case NkFadeCurve::NK_FadeCurve_Smooth:
 					return u * u * (3.f - 2.f * u);
-				case NkFadeCurve::NK_EASE_IN:
+				case NkFadeCurve::NK_FadeCurve_Ease_In:
 					return u * u;
-				case NkFadeCurve::NK_EASE_OUT:
+				case NkFadeCurve::NK_FadeCurve_Ease_Out:
 					return 1.f - (1.f - u) * (1.f - u);
 				default:
 					return u;
@@ -123,13 +123,13 @@ namespace nkentseu {
 
 		const char *NkFadeCurveName(NkFadeCurve curve) {
 			switch (curve) {
-				case NkFadeCurve::NK_SMOOTH:
+				case NkFadeCurve::NK_FadeCurve_Smooth:
 					return "Douce";
-				case NkFadeCurve::NK_EASE_IN:
+				case NkFadeCurve::NK_FadeCurve_Ease_In:
 					return "Entree";
-				case NkFadeCurve::NK_EASE_OUT:
+				case NkFadeCurve::NK_FadeCurve_Ease_Out:
 					return "Sortie";
-				case NkFadeCurve::NK_LINEAR:
+				case NkFadeCurve::NK_FadeCurve_Linear:
 					return "Lineaire";
 				default:
 					return "?";
@@ -170,16 +170,16 @@ namespace nkentseu {
 			}
 			if (k < (uint32)tangents.Size()) {
 				const NkPropertyTangent &tg = tangents[k];
-				if (tg.mode == NkTangentMode::NK_USER) {
+				if (tg.mode == NkTangentMode::NK_TangentMode_User) {
 					in = out = tg.out[c];
 					return;
 				}
-				if (tg.mode == NkTangentMode::NK_BREAK) {
+				if (tg.mode == NkTangentMode::NK_TangentMode_Break) {
 					in = tg.in[c];
 					out = tg.out[c];
 					return;
 				}
-				if (tg.mode == NkTangentMode::NK_FLAT) {
+				if (tg.mode == NkTangentMode::NK_TangentMode_Flat) {
 					return;
 				}
 			}
@@ -201,7 +201,7 @@ namespace nkentseu {
 
 		NkVec4f NkAnimationClip::NkPropertyTrack::Evaluate(float32 t) const {
 			const uint32 n = curve.KeyCount();
-			if (n < 2 || kind == NkPropertyKind::NK_STEP || t <= curve.GetKey(0).time || t >= curve.GetKey(n - 1).time) {
+			if (n < 2 || kind == NkPropertyKind::NK_PropertyKind_Step || t <= curve.GetKey(0).time || t >= curve.GetKey(n - 1).time) {
 				return curve.Evaluate(t);
 			}
 			uint32 hi = 1;
@@ -210,7 +210,7 @@ namespace nkentseu {
 			}
 			const NkKeyframe<NkVec4f> &a = curve.GetKey(hi - 1);
 			// (24/11/2026) UNE ROTATION : slerp sur un segment lineaire (la norme glTF), sur l'arc le plus court.
-			if (kind == NkPropertyKind::NK_QUAT && a.interp == NkInterpMode::NK_LINEAR) {
+			if (kind == NkPropertyKind::NK_PropertyKind_Quat && a.interp == NkInterpMode::NK_InterpMode_Linear) {
 				const NkKeyframe<NkVec4f> &b = curve.GetKey(hi);
 				const float32 d = b.time - a.time;
 				const float32 u = d > 1e-6f ? (t - a.time) / d : 0.f;
@@ -232,7 +232,7 @@ namespace nkentseu {
 						r[k] /= l;
 				return r;
 			}
-			if (a.interp != NkInterpMode::NK_CUBIC) {
+			if (a.interp != NkInterpMode::NK_InterpMode_Cubic) {
 				return curve.Evaluate(t);
 			}
 			// Hermite cubique : la « Courbe » des frises, sur les pentes des cles.
@@ -249,7 +249,7 @@ namespace nkentseu {
 				KeySlopes(hi, c, inB, outB);
 				r[c] = h00 * a.value[c] + h10 * d * outA + h01 * b.value[c] + h11 * d * inB;
 			}
-			if (kind == NkPropertyKind::NK_QUAT) { // (24/11/2026) la norme glTF : la sortie cubique d'une rotation est normee
+			if (kind == NkPropertyKind::NK_PropertyKind_Quat) { // (24/11/2026) la norme glTF : la sortie cubique d'une rotation est normee
 				const float32 l = sqrtf(r.x * r.x + r.y * r.y + r.z * r.z + r.w * r.w);
 				if (l > 1e-12f)
 					for (uint32 c = 0; c < 4; ++c)
@@ -358,7 +358,7 @@ namespace nkentseu {
 			// (2026-10-01) Un clip a pistes de PROPRIETES : corps v2 + sections, dont
 			// 'PROP'. Le numero 3 reste celui de la machine du 29/09 : un clip ne le
 			// reprend pas, sinon un lecteur d'hier le prendrait pour une machine.
-			constexpr uint32 kNkAnimVersionProprietes = 4;
+			constexpr uint32 kNkAnimPropertiesVersion = 4;
 			constexpr uint32 kNkAnimSectionPROP = 0x504F5250; // 'PROP' (little-endian)
 			// (2026-10-01 soir) Les tangentes posees a la main des pistes de propriete,
 			// les pistes de CLIPS (NLA), les courbes des fondus de transition.
@@ -519,18 +519,18 @@ namespace nkentseu {
 				// geant, puis une boucle sans fin — mesure du 30/09, un .nkanimctl
 				// mal etiquete lu comme clip bloquait le banc vingt minutes. Un
 				// fichier valide n'est jamais touche par la borne.
-				auto borne = [&r](uint32 compte, usize taille) -> uint32 {
-					if (!r.ok || compte > (r.n - r.off) / taille) {
+				auto bound = [&r](uint32 count, usize size) -> uint32 {
+					if (!r.ok || count > (r.n - r.off) / size) {
 						r.ok = false;
 						return 0u;
 					}
-					return compte;
+					return count;
 				};
 				c.name = r.str();
 				c.duration = r.f32();
 				c.fps = r.f32();
 				c.loop = (r.u8() != 0);
-				uint32 nb = borne(r.u32(), 9); // nom vide (4) + drapeau (1) + nombre de cles (4)
+				uint32 nb = bound(r.u32(), 9); // nom vide (4) + drapeau (1) + nombre de cles (4)
 				c.boneTracks.Clear();
 				c.boneTracks.Resize(nb);
 				c.boneCount = nb;
@@ -538,7 +538,7 @@ namespace nkentseu {
 					NkAnimationTrack<NkMat4f> &tr = c.boneTracks[b];
 					tr.name = r.str();
 					tr.enabled = (r.u8() != 0);
-					uint32 nk = borne(r.u32(), 4 + 16 * sizeof(float32) + 1); // temps + matrice + interp
+					uint32 nk = bound(r.u32(), 4 + 16 * sizeof(float32) + 1); // temps + matrice + interp
 					for (uint32 k = 0; k < nk; ++k) {
 						float32 t = r.f32();
 						NkMat4f m = r.mat();
@@ -553,15 +553,15 @@ namespace nkentseu {
 				c.jointTopo.Clear();
 				if (ver >= 2) {
 					c.skeletalLocal = (r.u8() != 0);
-					uint32 np = borne(r.u32(), 4);
+					uint32 np = bound(r.u32(), 4);
 					c.jointParent.Resize(np);
 					for (uint32 j = 0; j < np; ++j)
 						c.jointParent[j] = r.i32();
-					uint32 ni = borne(r.u32(), 16 * sizeof(float32));
+					uint32 ni = bound(r.u32(), 16 * sizeof(float32));
 					c.jointInverseBind.Resize(ni);
 					for (uint32 j = 0; j < ni; ++j)
 						c.jointInverseBind[j] = r.mat();
-					uint32 nt = borne(r.u32(), 4);
+					uint32 nt = bound(r.u32(), 4);
 					c.jointTopo.Resize(nt);
 					for (uint32 j = 0; j < nt; ++j)
 						c.jointTopo[j] = r.u32();
@@ -571,10 +571,10 @@ namespace nkentseu {
 				// masques par os, le reciblage, la frise et le squelette 2D d'Unkeny
 				// retrouvent leurs os par nom). Un clip sans noms reste sans noms.
 				c.jointNames.Clear();
-				bool nomme = false;
+				bool named = false;
 				for (uint32 b = 0; b < nb; ++b)
-					nomme = nomme || !c.boneTracks[b].name.Empty();
-				if (nomme) {
+					named = named || !c.boneTracks[b].name.Empty();
+				if (named) {
 					c.jointNames.Resize(nb);
 					for (uint32 b = 0; b < nb; ++b)
 						c.jointNames[b] = c.boneTracks[b].name;
@@ -588,25 +588,25 @@ namespace nkentseu {
 			w.u32(kNkAnimMagic);
 			// Sans piste de propriete : v2, OCTET POUR OCTET comme avant le 01/10 --
 			// un moteur d'hier relit tout clip qu'il savait deja lire.
-			const bool proprietes = !propertyTracks.Empty();
+			const bool properties = !propertyTracks.Empty();
 			// (01/10 soir) Des tangentes posees a la main, des pistes de clips :
 			// deux sections de plus, seulement si elles ont quelque chose a dire.
-			bool tangentes = false;
-			for (uint32 i = 0; i < (uint32)propertyTracks.Size() && !tangentes; ++i) {
+			bool tangents = false;
+			for (uint32 i = 0; i < (uint32)propertyTracks.Size() && !tangents; ++i) {
 				for (uint32 k = 0; k < (uint32)propertyTracks[i].tangents.Size(); ++k) {
-					tangentes = tangentes || propertyTracks[i].tangents[k].mode != NkTangentMode::NK_AUTO;
+					tangents = tangents || propertyTracks[i].tangents[k].mode != NkTangentMode::NK_TangentMode_Auto;
 				}
 			}
 			const bool sequence = !clipTracks.Empty();
 			// (02/10, rig 3D) Les pistes de FORMES : une section de plus, seulement s'il y en a.
-			const bool formes = !morphTracks.Empty();
-			const uint32 nbSections = (proprietes ? 1u : 0u) + (tangentes ? 1u : 0u) + (sequence ? 1u : 0u) + (formes ? 1u : 0u);
-			w.u32(nbSections > 0 ? kNkAnimVersionProprietes : kNkAnimVersion);
+			const bool shapes = !morphTracks.Empty();
+			const uint32 nbSections = (properties ? 1u : 0u) + (tangents ? 1u : 0u) + (sequence ? 1u : 0u) + (shapes ? 1u : 0u);
+			w.u32(nbSections > 0 ? kNkAnimPropertiesVersion : kNkAnimVersion);
 			WriteClipBody(w, *this);
 			if (nbSections > 0) {
 				w.u32(nbSections);
 			}
-			if (proprietes) {
+			if (properties) {
 				// [nbSections] puis 'PROP' : [version(u32)=1] [nbPistes(u32)]
 				//   par piste : [cible] [propriete] [genre(u8)] [active(u8)] [nbCles(u32)]
 				//     par cle : [temps(f32)] [x y z w (4*f32)] [interp(u8)]
@@ -634,7 +634,7 @@ namespace nkentseu {
 				w.u32((uint32)sct.buf.Size());
 				w.raw(sct.buf.Data(), sct.buf.Size());
 			}
-			if (tangentes) {
+			if (tangents) {
 				// 'TANG' : [version(u32)=1] [nbPistes(u32)] par piste : [nbCles(u32)]
 				//   par cle : [mode(u8)] et, si USER ou BREAK : [entree xyzw] [sortie xyzw]
 				ByteWriter sct;
@@ -646,7 +646,7 @@ namespace nkentseu {
 					for (uint32 k = 0; k < p.curve.KeyCount(); ++k) {
 						const NkPropertyTangent tg = k < (uint32)p.tangents.Size() ? p.tangents[k] : NkPropertyTangent();
 						sct.u8((uint8)tg.mode);
-						if (tg.mode == NkTangentMode::NK_USER || tg.mode == NkTangentMode::NK_BREAK) {
+						if (tg.mode == NkTangentMode::NK_TangentMode_User || tg.mode == NkTangentMode::NK_TangentMode_Break) {
 							for (uint32 c = 0; c < 4; ++c) {
 								sct.f32(tg.in[c]);
 							}
@@ -694,7 +694,7 @@ namespace nkentseu {
 				w.u32((uint32)sct.buf.Size());
 				w.raw(sct.buf.Data(), sct.buf.Size());
 			}
-			if (formes) {
+			if (shapes) {
 				// 'MRPH' : [version(u32)=1] [nbPistes(u32)] par piste : [nom] [active(u8)]
 				//   [nbCles(u32)] par cle : [temps(f32)] [valeur(f32)] [interp(u8)]
 				ByteWriter sct;
@@ -751,7 +751,7 @@ namespace nkentseu {
 							  path.CStr());
 				return false;
 			}
-			if (ver < 1 || (ver > kNkAnimVersion && ver != kNkAnimVersionProprietes)) {
+			if (ver < 1 || (ver > kNkAnimVersion && ver != kNkAnimPropertiesVersion)) {
 				logger.Errorf("[NkAnimClip] version %u non supportee : %s\n", ver, path.CStr());
 				return false;
 			}
@@ -762,21 +762,21 @@ namespace nkentseu {
 			morphNames.Clear();
 			// 'TANG' peut preceder ou suivre 'PROP' : appliquee apres la boucle.
 			const nk_uint8 *tang = nullptr;
-			uint32 tangTaille = 0;
-			if (r.ok && ver == kNkAnimVersionProprietes) {
+			uint32 tangSize = 0;
+			if (r.ok && ver == kNkAnimPropertiesVersion) {
 				// Les sections : 'PROP' lue, toute autre SAUTEE grace a sa taille.
 				const uint32 nbSections = r.u32();
 				for (uint32 sc = 0; sc < nbSections && r.ok; ++sc) {
 					const uint32 tag = r.u32();
-					const uint32 taille = r.u32();
-					if (!r.need(taille)) {
+					const uint32 size = r.u32();
+					if (!r.need(size)) {
 						break;
 					}
-					ByteReader s(r.p + r.off, taille);
-					r.off += taille;
+					ByteReader s(r.p + r.off, size);
+					r.off += size;
 					if (tag == kNkAnimSectionTANG) {
 						tang = s.p;
-						tangTaille = taille;
+						tangSize = size;
 						continue;
 					}
 					if (tag == kNkAnimSectionMRPH) {
@@ -801,7 +801,7 @@ namespace nkentseu {
 								const float32 t = s.f32();
 								const float32 v = s.f32();
 								const uint8 interp = s.u8();
-								tr.AddKey(t, v, (NkInterpMode)(interp <= (uint8)NkInterpMode::NK_BACK ? interp : 1u));
+								tr.AddKey(t, v, (NkInterpMode)(interp <= (uint8)NkInterpMode::NK_InterpMode_Back ? interp : 1u));
 							}
 							if (s.ok) {
 								morphNames.PushBack(tr.name);
@@ -867,8 +867,8 @@ namespace nkentseu {
 						NkPropertyTrack p;
 						p.target = s.str();
 						p.property = s.str();
-						const uint8 genre = s.u8();
-						p.kind = genre <= (uint8)NkPropertyKind::NK_STEP ? (NkPropertyKind)genre : NkPropertyKind::NK_NUMBER;
+						const uint8 kind = s.u8();
+						p.kind = kind <= (uint8)NkPropertyKind::NK_PropertyKind_Step ? (NkPropertyKind)kind : NkPropertyKind::NK_PropertyKind_Number;
 						p.curve.enabled = s.u8() != 0;
 						p.curve.name = p.property;
 						uint32 nk = s.u32();
@@ -884,7 +884,7 @@ namespace nkentseu {
 							v.z = s.f32();
 							v.w = s.f32();
 							const uint8 interp = s.u8();
-							p.curve.AddKey(t, v, (NkInterpMode)(interp <= (uint8)NkInterpMode::NK_BACK ? interp : 1u));
+							p.curve.AddKey(t, v, (NkInterpMode)(interp <= (uint8)NkInterpMode::NK_InterpMode_Back ? interp : 1u));
 						}
 						propertyTracks.PushBack(p);
 					}
@@ -894,7 +894,7 @@ namespace nkentseu {
 				}
 			}
 			if (tang != nullptr) {
-				ByteReader s(tang, tangTaille);
+				ByteReader s(tang, tangSize);
 				if (s.u32() == 1u) {
 					const uint32 np = s.u32();
 					for (uint32 i = 0; i < np && s.ok && i < (uint32)propertyTracks.Size(); ++i) {
@@ -904,8 +904,8 @@ namespace nkentseu {
 						for (uint32 k = 0; k < nk && s.ok; ++k) {
 							NkPropertyTangent tg;
 							const uint8 mode = s.u8();
-							tg.mode = mode <= (uint8)NkTangentMode::NK_FLAT ? (NkTangentMode)mode : NkTangentMode::NK_AUTO;
-							if (mode == (uint8)NkTangentMode::NK_USER || mode == (uint8)NkTangentMode::NK_BREAK) {
+							tg.mode = mode <= (uint8)NkTangentMode::NK_TangentMode_Flat ? (NkTangentMode)mode : NkTangentMode::NK_TangentMode_Auto;
+							if (mode == (uint8)NkTangentMode::NK_TangentMode_User || mode == (uint8)NkTangentMode::NK_TangentMode_Break) {
 								for (uint32 c = 0; c < 4; ++c) {
 									tg.in[c] = s.f32();
 								}
@@ -995,13 +995,13 @@ namespace nkentseu {
 		// valait l'identite (l'os s'effondrait sur son parent) -- le meme repli que
 		// NkSampleClip (Blend/NkAnimMix.cpp), pour que le lecteur et le melange
 		// jouent la meme pose.
-		static NkMat4f ReposLocal(const NkAnimationClip *clip, uint32 i) {
+		static NkMat4f RestLocal(const NkAnimationClip *clip, uint32 i) {
 			if (!clip->skeletalLocal || i >= (uint32)clip->jointInverseBind.Size()) {
 				return NkMat4f::Identity();
 			}
 			const int32 p = i < (uint32)clip->jointParent.Size() ? clip->jointParent[i] : -1;
-			const NkMat4f monde = clip->jointInverseBind[i].Inverse();
-			return (p >= 0 && (uint32)p < (uint32)clip->jointInverseBind.Size()) ? clip->jointInverseBind[(uint32)p] * monde : monde;
+			const NkMat4f world = clip->jointInverseBind[i].Inverse();
+			return (p >= 0 && (uint32)p < (uint32)clip->jointInverseBind.Size()) ? clip->jointInverseBind[(uint32)p] * world : world;
 		}
 
 		// Blend TRS-NLerp de deux matrices BONE-LOCALES (cf. header). Extrait de
@@ -1029,7 +1029,7 @@ namespace nkentseu {
 		void NkAnimationClip::BuildSpriteFlipBook(uint32 frameCount, float32 spriteFPS) {
 			float32 frameDur = 1.f / spriteFPS;
 			for (uint32 i = 0; i < frameCount; i++)
-				spriteFrame.AddKey(i * frameDur, (int32)i, NkInterpMode::NK_STEP);
+				spriteFrame.AddKey(i * frameDur, (int32)i, NkInterpMode::NK_InterpMode_Step);
 			RecalcDuration();
 		}
 
@@ -1039,9 +1039,9 @@ namespace nkentseu {
 			c->name = name;
 			c->duration = 60.f / fmaxf(rpm, 0.001f);
 			// Rotation complète : deux keyframes (0 → 360)
-			c->rotation.AddKey(0.f, {0, 0, 0, 1}, NkInterpMode::NK_LINEAR);
+			c->rotation.AddKey(0.f, {0, 0, 0, 1}, NkInterpMode::NK_InterpMode_Linear);
 			c->rotation.AddKey(c->duration, {0, sinf(NK_PI) * axis.y, 0, cosf(NK_PI) * axis.y},
-							   NkInterpMode::NK_LINEAR);
+							   NkInterpMode::NK_InterpMode_Linear);
 			return c;
 		}
 
@@ -1050,9 +1050,9 @@ namespace nkentseu {
 			auto *c = memory::NkGetDefaultAllocator().New<NkAnimationClip>();
 			c->name = name;
 			float32 per = 1.f / fmaxf(freq, 0.001f);
-			c->lightIntensity.AddKey(0.f, minI, NkInterpMode::NK_EASE_IN_OUT);
-			c->lightIntensity.AddKey(per * 0.5f, maxI, NkInterpMode::NK_EASE_IN_OUT);
-			c->lightIntensity.AddKey(per, minI, NkInterpMode::NK_EASE_IN_OUT);
+			c->lightIntensity.AddKey(0.f, minI, NkInterpMode::NK_InterpMode_Ease_In_Out);
+			c->lightIntensity.AddKey(per * 0.5f, maxI, NkInterpMode::NK_InterpMode_Ease_In_Out);
+			c->lightIntensity.AddKey(per, minI, NkInterpMode::NK_InterpMode_Ease_In_Out);
 			c->duration = per;
 			c->loop = true;
 			return c;
@@ -1079,7 +1079,7 @@ namespace nkentseu {
 				float32 env = 1.f - t / dur; // enveloppe d'atténuation
 				float32 ox = (((i * 12345 + 7) % 100) / 100.f * 2.f - 1.f) * intensity * env;
 				float32 oy = (((i * 23456 + 3) % 100) / 100.f * 2.f - 1.f) * intensity * env;
-				c->cameraPosition.AddKey(t, {ox, oy, 0}, NkInterpMode::NK_LINEAR);
+				c->cameraPosition.AddKey(t, {ox, oy, 0}, NkInterpMode::NK_InterpMode_Linear);
 			}
 			return c;
 		}
@@ -1105,7 +1105,7 @@ namespace nkentseu {
 					mat[0][2] = sa;
 					mat[2][2] = ca;
 					mat[3][1] = (float32)b * 0.15f;
-					c->boneTracks[b].AddKey(t, mat, NkInterpMode::NK_LINEAR);
+					c->boneTracks[b].AddKey(t, mat, NkInterpMode::NK_InterpMode_Linear);
 				}
 			}
 			return c;
@@ -1177,13 +1177,13 @@ namespace nkentseu {
 				return;
 			}
 			switch (mMode) {
-				case NkPlayMode::NK_LOOP:
+				case NkPlayMode::NK_PlayMode_Loop:
 					while (t >= dur)
 						t -= dur;
 					while (t < 0.f)
 						t += dur;
 					break;
-				case NkPlayMode::NK_PING_PONG: {
+				case NkPlayMode::NK_PlayMode_Ping_Pong: {
 					float32 cycle = 2.f * dur;
 					while (t >= cycle)
 						t -= cycle;
@@ -1191,11 +1191,11 @@ namespace nkentseu {
 						t = cycle - t;
 					break;
 				}
-				case NkPlayMode::NK_CLAMP:
+				case NkPlayMode::NK_PlayMode_Clamp:
 					if (t > dur)
 						t = dur;
 					break;
-				case NkPlayMode::NK_ONCE:
+				case NkPlayMode::NK_PlayMode_Once:
 					if (t >= dur) {
 						t = dur;
 						mPlaying = false;
@@ -1258,7 +1258,7 @@ namespace nkentseu {
 						s.boneMatrices[i] = SampleBoneLocalSlerp(clip->boneTracks[i], t);
 						continue;
 					}
-					s.boneMatrices[i] = ReposLocal(clip, i);
+					s.boneMatrices[i] = RestLocal(clip, i);
 					// (24/11/2026, nkcraft-import-complet) UN OS ANIME PAR SES PISTES DE PROPRIETES (une action importee
 					// sans perte, NKCraft) : sa locale = ces pistes, les composantes non animees venant de son repos --
 					// la MEME evaluation que NKCraft (EvaluateNodeTRS). Un clip sans telles pistes ne change pas.
@@ -1419,7 +1419,7 @@ namespace nkentseu {
 		// (08/12/2026, etude-rig-tripo-13) Les os de torsion des arbres de melange et de la machine d'etats : le MEME
 		// chemin que NkAnimationPlayer::Update (ApplyToSkin sur les matrices de peau finales, avec la liaison inverse du
 		// clip de reference). Sans contrainte, ou si les tailles ne s'accordent pas, l'etat ne change pas (CRITERES_13, K8).
-		static void AppliquerTorsionSquelette(const NkTwistConstraint *twist, const NkAnimationClip *ref, NkAnimationState &s) {
+		static void ApplySkeletonTwist(const NkTwistConstraint *twist, const NkAnimationClip *ref, NkAnimationState &s) {
 			if (twist == nullptr || ref == nullptr || (uint32)ref->jointInverseBind.Size() != (uint32)s.boneMatrices.Size()) {
 				return;
 			}
@@ -1434,7 +1434,7 @@ namespace nkentseu {
 			for (uint32 i = 0; i < clip->boneCount; i++)
 				outLocal[i] = (i < (uint32)clip->boneTracks.Size() && !clip->boneTracks[i].Empty())
 								  ? SampleBoneLocalSlerp(clip->boneTracks[i], t)
-								  : ReposLocal(clip, i);
+								  : RestLocal(clip, i);
 		}
 
 		void NkBlendTree1D::AddClip(const NkAnimationClip *clip, float32 pos) {
@@ -1518,7 +1518,7 @@ namespace nkentseu {
 				}
 			}
 
-			AppliquerTorsionSquelette(mTwist, A, mState); // (08/12/2026, etude-rig-tripo-13) apres le melange et la FK
+			ApplySkeletonTwist(mTwist, A, mState); // (08/12/2026, etude-rig-tripo-13) apres le melange et la FK
 			// Morph weights : blend lineaire si les deux clips en ont.
 			const uint32 nmA = (uint32)A->morphTracks.Size();
 			const uint32 nmB = (uint32)B->morphTracks.Size();
@@ -1615,7 +1615,7 @@ namespace nkentseu {
 					EvalSkeletalLocal(skel, mNormTime * skel->duration, mLocalPose);
 				mState.boneMatrices = mLocalPose;
 				skel->ApplyFKSkinning(mState.boneMatrices);
-				AppliquerTorsionSquelette(mTwist, skel, mState); // (08/12/2026, etude-rig-tripo-13) apres le melange et la FK
+				ApplySkeletonTwist(mTwist, skel, mState); // (08/12/2026, etude-rig-tripo-13) apres le melange et la FK
 			} else {
 				mLocalPose.Clear();
 			}
@@ -1696,35 +1696,35 @@ namespace nkentseu {
 		}
 
 		void NkAnimStateMachine::SetBool(const NkString &name, bool v) {
-			DeclareParamRef(name, NkParamKind::BOOL).value = v ? 1.f : 0.f;
+			DeclareParamRef(name, NkParamKind::NK_ParamKind_Bool).value = v ? 1.f : 0.f;
 		}
 
 		void NkAnimStateMachine::SetFloat(const NkString &name, float32 v) {
-			DeclareParamRef(name, NkParamKind::FLOAT).value = v;
+			DeclareParamRef(name, NkParamKind::NK_ParamKind_Float).value = v;
 		}
 
 		float32 NkAnimStateMachine::GetFloat(const NkString &name) const {
-			const Param *p = FindParamPtr(name, NkParamKind::FLOAT);
+			const Param *p = FindParamPtr(name, NkParamKind::NK_ParamKind_Float);
 			return p ? p->value : 0.f;
 		}
 
 		bool NkAnimStateMachine::GetBool(const NkString &name) const {
-			const Param *p = FindParamPtr(name, NkParamKind::BOOL);
+			const Param *p = FindParamPtr(name, NkParamKind::NK_ParamKind_Bool);
 			return p && p->value != 0.f;
 		}
 
 		void NkAnimStateMachine::SetTrigger(const NkString &name) {
-			DeclareParamRef(name, NkParamKind::TRIGGER).value = 1.f;
+			DeclareParamRef(name, NkParamKind::NK_ParamKind_Trigger).value = 1.f;
 		}
 
 		void NkAnimStateMachine::ResetTrigger(const NkString &name) {
-			if (Param *p = FindParamPtr(name, NkParamKind::TRIGGER)) {
+			if (Param *p = FindParamPtr(name, NkParamKind::NK_ParamKind_Trigger)) {
 				p->value = 0.f;
 			}
 		}
 
 		bool NkAnimStateMachine::GetTrigger(const NkString &name) const {
-			const Param *p = FindParamPtr(name, NkParamKind::TRIGGER);
+			const Param *p = FindParamPtr(name, NkParamKind::NK_ParamKind_Trigger);
 			return p && p->value != 0.f;
 		}
 
@@ -1738,7 +1738,7 @@ namespace nkentseu {
 		}
 
 		NkAnimStateMachine::NkParamKind NkAnimStateMachine::GetParamKind(uint32 i) const {
-			return i < (uint32)Params().Size() ? Params()[i].kind : NkParamKind::FLOAT;
+			return i < (uint32)Params().Size() ? Params()[i].kind : NkParamKind::NK_ParamKind_Float;
 		}
 
 		float32 NkAnimStateMachine::GetParamValue(uint32 i) const {
@@ -2080,14 +2080,14 @@ namespace nkentseu {
 
 		int32 NkAnimStateMachine::FindState(const NkString &nameOrPath) const {
 			const char *p = nameOrPath.CStr();
-			bool chemin = false;
+			bool path = false;
 			for (const char *q = p; *q; ++q) {
 				if (*q == '/') {
-					chemin = true;
+					path = true;
 					break;
 				}
 			}
-			if (!chemin) {
+			if (!path) {
 				for (uint32 i = 0; i < (uint32)mStates.Size(); ++i) {
 					if (mStates[i].name == nameOrPath) {
 						return (int32)i;
@@ -2099,11 +2099,11 @@ namespace nkentseu {
 			int32 parent = NK_ROOT;
 			int32 found = -1;
 			while (*p) {
-				const char *fin = p;
-				while (*fin && *fin != '/') {
-					++fin;
+				const char *end = p;
+				while (*end && *end != '/') {
+					++end;
 				}
-				const NkString seg(p, (usize)(fin - p));
+				const NkString seg(p, (usize)(end - p));
 				found = -1;
 				for (uint32 i = 0; i < (uint32)mStates.Size(); ++i) {
 					if (mStates[i].parent == parent && mStates[i].name == seg) {
@@ -2115,7 +2115,7 @@ namespace nkentseu {
 					return -1;
 				}
 				parent = found;
-				p = *fin ? fin + 1 : fin;
+				p = *end ? end + 1 : end;
 			}
 			return found;
 		}
@@ -2168,18 +2168,18 @@ namespace nkentseu {
 			c.threshold = threshold;
 			mTransitions[(uint32)transition].conds.PushBack(c);
 			switch (kind) {
-				case NkCondKind::BOOL_TRUE:
-				case NkCondKind::BOOL_FALSE:
-					DeclareParamRef(param, NkParamKind::BOOL);
+				case NkCondKind::NK_CondKind_Bool_True:
+				case NkCondKind::NK_CondKind_Bool_False:
+					DeclareParamRef(param, NkParamKind::NK_ParamKind_Bool);
 					break;
-				case NkCondKind::FLOAT_GREATER:
-				case NkCondKind::FLOAT_LESS:
-					DeclareParamRef(param, NkParamKind::FLOAT);
+				case NkCondKind::NK_CondKind_Float_Greater:
+				case NkCondKind::NK_CondKind_Float_Less:
+					DeclareParamRef(param, NkParamKind::NK_ParamKind_Float);
 					break;
-				case NkCondKind::TRIGGER:
-					DeclareParamRef(param, NkParamKind::TRIGGER);
+				case NkCondKind::NK_CondKind_Trigger:
+					DeclareParamRef(param, NkParamKind::NK_ParamKind_Trigger);
 					break;
-				case NkCondKind::TIME_IN_STATE:
+				case NkCondKind::NK_CondKind_Time_In_State:
 					break; // aucun parametre : c'est l'horloge de la machine
 			}
 			return true;
@@ -2187,26 +2187,26 @@ namespace nkentseu {
 
 		bool NkAnimStateMachine::CondTrue(const Condition &c, int32 source) const {
 			switch (c.kind) {
-				case NkCondKind::BOOL_TRUE: {
-					const Param *p = FindParamPtr(c.param, NkParamKind::BOOL);
+				case NkCondKind::NK_CondKind_Bool_True: {
+					const Param *p = FindParamPtr(c.param, NkParamKind::NK_ParamKind_Bool);
 					return p && p->value != 0.f;
 				}
-				case NkCondKind::BOOL_FALSE: {
-					const Param *p = FindParamPtr(c.param, NkParamKind::BOOL);
+				case NkCondKind::NK_CondKind_Bool_False: {
+					const Param *p = FindParamPtr(c.param, NkParamKind::NK_ParamKind_Bool);
 					return !(p && p->value != 0.f);
 				}
-				case NkCondKind::TRIGGER: {
-					const Param *p = FindParamPtr(c.param, NkParamKind::TRIGGER);
+				case NkCondKind::NK_CondKind_Trigger: {
+					const Param *p = FindParamPtr(c.param, NkParamKind::NK_ParamKind_Trigger);
 					return p && p->value != 0.f;
 				}
-				case NkCondKind::TIME_IN_STATE: {
+				case NkCondKind::NK_CondKind_Time_In_State: {
 					const float32 t = GetTimeInState(source);
 					return t >= 0.f && t >= c.threshold;
 				}
 				default: {
-					const Param *p = FindParamPtr(c.param, NkParamKind::FLOAT);
+					const Param *p = FindParamPtr(c.param, NkParamKind::NK_ParamKind_Float);
 					const float32 v = p ? p->value : 0.f;
-					return (c.kind == NkCondKind::FLOAT_GREATER) ? (v > c.threshold) : (v < c.threshold);
+					return (c.kind == NkCondKind::NK_CondKind_Float_Greater) ? (v > c.threshold) : (v < c.threshold);
 				}
 			}
 		}
@@ -2266,7 +2266,7 @@ namespace nkentseu {
 			return gAnimStateMachineMutations;
 		}
 
-		void NkAnimStateMachine::MarkEntered(int32 from, int32 to, float32 depuis) {
+		void NkAnimStateMachine::MarkEntered(int32 from, int32 to, float32 since) {
 			int32 pa[NK_MAX_DEPTH];
 			int32 pb[NK_MAX_DEPTH];
 			const int32 na = BuildPath(from, pa);
@@ -2279,7 +2279,7 @@ namespace nkentseu {
 			}
 			for (; d < NK_MAX_DEPTH; ++d) {
 				// mEnteredAt[d] = mClock; (avant le 10/12/2026 : l'entree datee de la fin du fondu)
-				mEnteredAt[d] = mClock - depuis;
+				mEnteredAt[d] = mClock - since;
 			}
 		}
 
@@ -2335,7 +2335,7 @@ namespace nkentseu {
 		}
 
 		bool NkAnimStateMachine::SetTransitionCurve(int32 t, NkFadeCurve curve) {
-			if (t < 0 || t >= (int32)mTransitions.Size() || (uint8)curve >= (uint8)NkFadeCurve::NK_COUNT) {
+			if (t < 0 || t >= (int32)mTransitions.Size() || (uint8)curve >= (uint8)NkFadeCurve::NK_FadeCurve_Count) {
 				return false;
 			}
 			mTransitions[(uint32)t].curve = curve;
@@ -2343,7 +2343,7 @@ namespace nkentseu {
 		}
 
 		NkFadeCurve NkAnimStateMachine::GetTransitionCurve(uint32 t) const {
-			return t < (uint32)mTransitions.Size() ? mTransitions[t].curve : NkFadeCurve::NK_LINEAR;
+			return t < (uint32)mTransitions.Size() ? mTransitions[t].curve : NkFadeCurve::NK_FadeCurve_Linear;
 		}
 
 		int32 NkAnimStateMachine::FindTransitionTo(int32 from, int32 to) const {
@@ -2492,7 +2492,7 @@ namespace nkentseu {
 					// seuls : un « saut » pose en meme temps qu'un « attaque » ne
 					// perd pas l'attaque.
 					for (uint32 k = 0; k < (uint32)tr.conds.Size(); ++k) {
-						if (tr.conds[k].kind == NkCondKind::TRIGGER) {
+						if (tr.conds[k].kind == NkCondKind::NK_CondKind_Trigger) {
 							ResetTrigger(tr.conds[k].param);
 						}
 					}
@@ -2552,10 +2552,10 @@ namespace nkentseu {
 					mNext = -1;
 					// MarkEntered(prev, mCurrent);
 					// (10/12/2026) Le clip d'arrivee a deja joue tout le fondu (mFadeDur - mFadeT : le fondu, plus le
-					// depassement du dernier pas) : l'entree est datee de son DEBUT, et TIME_IN_STATE compte depuis le
+					// depassement du dernier pas) : l'entree est datee de son DEBUT, et NK_CondKind_Time_In_State compte depuis le
 					// debut du clip (le temps de sortie de Unity). Mutation de banc : l'ancienne date, la fin du fondu.
-					const bool depuisFinDuFondu = (gAnimStateMachineMutations & NK_SM_MUT_EXIT_FROM_FADE_END) != 0u;
-					MarkEntered(prev, mCurrent, depuisFinDuFondu ? 0.f : mFadeDur - mFadeT);
+					const bool sinceFadeEnd = (gAnimStateMachineMutations & NK_AnimStateMachineMutation_Exit_From_Fade_End) != 0u;
+					MarkEntered(prev, mCurrent, sinceFadeEnd ? 0.f : mFadeDur - mFadeT);
 					if (mTransitionCb)
 						mTransitionCb(mStates[(uint32)prev].name, mStates[(uint32)mCurrent].name,
 									  /*finished=*/true);
@@ -2567,7 +2567,7 @@ namespace nkentseu {
 			if (refTorsion == nullptr && mCurrent >= 0 && mCurrent < (int32)mStates.Size()) {
 				refTorsion = mStates[(uint32)mCurrent].clip;
 			}
-			AppliquerTorsionSquelette(mTwist, refTorsion, mState);
+			ApplySkeletonTwist(mTwist, refTorsion, mState);
 		}
 
 		// ── Etat d'execution ─────────────────────────────────────────────────────
@@ -2637,17 +2637,17 @@ namespace nkentseu {
 			// (2026-10-01) La disposition de l'editeur, s'il y en a une, dans une
 			// SECONDE section ('GRPH') : sans elle, le fichier est octet pour octet
 			// celui d'avant ; avec, un lecteur d'avant la saute.
-			bool disposition = !mPseudos.Empty();
-			for (uint32 i = 0; i < (uint32)mStates.Size() && !disposition; ++i) {
-				disposition = mStates[i].edPlaced;
+			bool layout = !mPseudos.Empty();
+			for (uint32 i = 0; i < (uint32)mStates.Size() && !layout; ++i) {
+				layout = mStates[i].edPlaced;
 			}
 			// (01/10 soir) Les COURBES de fondu, s'il y en a une qui n'est pas lineaire
 			// (section 'FADE') : sans elle, le fichier reste celui d'avant.
-			bool courbes = false;
-			for (uint32 i = 0; i < (uint32)mTransitions.Size() && !courbes; ++i) {
-				courbes = mTransitions[i].curve != NkFadeCurve::NK_LINEAR;
+			bool curves = false;
+			for (uint32 i = 0; i < (uint32)mTransitions.Size() && !curves; ++i) {
+				curves = mTransitions[i].curve != NkFadeCurve::NK_FadeCurve_Linear;
 			}
-			w.u32(1u + (disposition ? 1u : 0u) + (courbes ? 1u : 0u));
+			w.u32(1u + (layout ? 1u : 0u) + (curves ? 1u : 0u));
 			ByteWriter s;
 			s.u32(1); // version de la section HFSM
 			s.u32((uint32)mStates.Size());
@@ -2689,7 +2689,7 @@ namespace nkentseu {
 			w.u32(kNkAnimSectionHFSM);
 			w.u32((uint32)s.buf.Size());
 			w.raw(s.buf.Data(), s.buf.Size());
-			if (disposition) {
+			if (layout) {
 				// 'GRPH' : [version(u32)=1] [nbEtats(u32)] par etat : [place(u8)] [x(f32)] [y(f32)]
 				//   [nbNiveaux(u32)] par niveau : [machine(i32)] 2 x ([place(u8)] [x(f32)] [y(f32)])
 				ByteWriter g;
@@ -2713,7 +2713,7 @@ namespace nkentseu {
 				w.u32((uint32)g.buf.Size());
 				w.raw(g.buf.Data(), g.buf.Size());
 			}
-			if (courbes) {
+			if (curves) {
 				// 'FADE' : [version(u32)=1] [nbTransitions(u32)] par transition : [courbe(u8)]
 				ByteWriter f;
 				f.u32(1);
@@ -2757,38 +2757,38 @@ namespace nkentseu {
 				return false;
 			}
 			const uint32 nbSections = r.u32();
-			bool trouve = false;
+			bool found = false;
 			NkAnimStateMachine lu;
 			// La disposition de l'editeur ('GRPH'), appliquee APRES la boucle : elle
 			// peut venir avant ou apres la section des etats.
 			const nk_uint8 *grph = nullptr;
-			uint32 grphTaille = 0;
+			uint32 grphSize = 0;
 			const nk_uint8 *fade = nullptr; // (01/10 soir) les courbes de fondu
-			uint32 fadeTaille = 0;
+			uint32 fadeSize = 0;
 			for (uint32 sct = 0; sct < nbSections && r.ok; ++sct) {
 				const uint32 tag = r.u32();
-				const uint32 taille = r.u32();
-				if (!r.need(taille)) {
+				const uint32 size = r.u32();
+				if (!r.need(size)) {
 					break;
 				}
 				if (tag == kNkAnimSectionGRPH && grph == nullptr) {
 					grph = r.p + r.off;
-					grphTaille = taille;
-					r.off += taille;
+					grphSize = size;
+					r.off += size;
 					continue;
 				}
 				if (tag == kNkAnimSectionFADE && fade == nullptr) {
 					fade = r.p + r.off;
-					fadeTaille = taille;
-					r.off += taille;
+					fadeSize = size;
+					r.off += size;
 					continue;
 				}
-				if (tag != kNkAnimSectionHFSM || trouve) {
-					r.off += taille; // section inconnue : sautee, pas refusee
+				if (tag != kNkAnimSectionHFSM || found) {
+					r.off += size; // section inconnue : sautee, pas refusee
 					continue;
 				}
-				ByteReader s(r.p + r.off, taille);
-				r.off += taille;
+				ByteReader s(r.p + r.off, size);
+				r.off += size;
 				const uint32 sv = s.u32();
 				if (sv != 1) {
 					logger.Errorf("[NkAnimSM] section HFSM v%u non supportee\n", sv);
@@ -2799,12 +2799,12 @@ namespace nkentseu {
 					State st;
 					st.name = s.str();
 					st.parent = s.i32();
-					const uint8 genre = s.u8();
+					const uint8 kind = s.u8();
 					st.ref = s.str();
 					st.tag = s.i32();
 					st.entry = s.i32();
-					st.composite = genre == 4;
-					st.refKind = genre <= 3 ? genre : (uint8)0;
+					st.composite = kind == 4;
+					st.refKind = kind <= 3 ? kind : (uint8)0;
 					// Le parent doit PRECEDER l'enfant (c'est l'ordre d'ecriture) :
 					// sinon profondeur et chemin seraient faux sans le dire.
 					if (st.parent != NK_ROOT &&
@@ -2817,14 +2817,14 @@ namespace nkentseu {
 						logger.Errorf("[NkAnimSM] etat %u : trop profond\n", i);
 						return false;
 					}
-					if (genre == 1 && !st.ref.Empty()) {
+					if (kind == 1 && !st.ref.Empty()) {
 						st.clip = resolver.clip ? resolver.clip(st.ref) : nullptr;
-					} else if (genre == 2 && !st.ref.Empty()) {
+					} else if (kind == 2 && !st.ref.Empty()) {
 						st.tree = resolver.tree1D ? resolver.tree1D(st.ref) : nullptr;
-					} else if (genre == 3 && !st.ref.Empty()) {
+					} else if (kind == 3 && !st.ref.Empty()) {
 						st.tree2d = resolver.tree2D ? resolver.tree2D(st.ref) : nullptr;
 					}
-					if (genre >= 1 && genre <= 3 && !st.ref.Empty() && !st.clip && !st.tree && !st.tree2d) {
+					if (kind >= 1 && kind <= 3 && !st.ref.Empty() && !st.clip && !st.tree && !st.tree2d) {
 						logger.Warn("[NkAnimSM] etat '{0}' : '{1}' non resolu, l'etat reste vide\n", st.name.CStr(),
 									st.ref.CStr());
 					}
@@ -2838,7 +2838,7 @@ namespace nkentseu {
 					p.kind = (NkParamKind)s.u8();
 					p.defaultValue = s.f32();
 					p.value = p.defaultValue;
-					if ((uint8)p.kind > (uint8)NkParamKind::TRIGGER) {
+					if ((uint8)p.kind > (uint8)NkParamKind::NK_ParamKind_Trigger) {
 						logger.Errorf("[NkAnimSM] parametre '%s' : genre inconnu\n", p.name.CStr());
 						return false;
 					}
@@ -2859,7 +2859,7 @@ namespace nkentseu {
 						c.param = s.str();
 						c.kind = (NkCondKind)s.u8();
 						c.threshold = s.f32();
-						if ((uint8)c.kind > (uint8)NkCondKind::TIME_IN_STATE) {
+						if ((uint8)c.kind > (uint8)NkCondKind::NK_CondKind_Time_In_State) {
 							logger.Errorf("[NkAnimSM] condition de genre inconnu\n");
 							return false;
 						}
@@ -2871,24 +2871,24 @@ namespace nkentseu {
 					logger.Errorf("[NkAnimSM] section HFSM tronquee\n");
 					return false;
 				}
-				trouve = true;
+				found = true;
 			}
 			if (!r.ok) {
 				logger.Errorf("[NkAnimSM] fichier de machine tronque\n");
 				return false;
 			}
-			if (!trouve) {
+			if (!found) {
 				logger.Errorf("[NkAnimSM] aucune section HFSM dans ce fichier\n");
 				return false;
 			}
 			// La definition remplace l'ancienne ; le rappel et le partage de
 			// parametres, qui sont du CABLAGE et non de la definition, restent.
 			if (fade != nullptr) {
-				ByteReader f(fade, fadeTaille);
+				ByteReader f(fade, fadeSize);
 				if (f.u32() == 1u && f.u32() == (uint32)lu.mTransitions.Size()) {
 					for (uint32 i = 0; i < (uint32)lu.mTransitions.Size() && f.ok; ++i) {
 						const uint8 c = f.u8();
-						lu.mTransitions[i].curve = c < (uint8)NkFadeCurve::NK_COUNT ? (NkFadeCurve)c : NkFadeCurve::NK_LINEAR;
+						lu.mTransitions[i].curve = c < (uint8)NkFadeCurve::NK_FadeCurve_Count ? (NkFadeCurve)c : NkFadeCurve::NK_FadeCurve_Linear;
 					}
 				}
 			}
@@ -2909,7 +2909,7 @@ namespace nkentseu {
 			// d'etats), ignoree sinon -- elle n'a jamais d'effet sur la machine.
 			mPseudos.Clear();
 			if (grph != nullptr) {
-				ByteReader g(grph, grphTaille);
+				ByteReader g(grph, grphSize);
 				if (g.u32() == 1u && g.u32() == (uint32)mStates.Size()) {
 					for (uint32 i = 0; i < (uint32)mStates.Size() && g.ok; ++i) {
 						mStates[i].edPlaced = g.u8() != 0;

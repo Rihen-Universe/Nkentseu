@@ -1,0 +1,14 @@
+piste : 3 clés, durée 2.00 s
+t = 0,25 s : 0.2500 (entrée et sortie douces)
+t = 0,50 s : 1.0000
+t = 1,50 s : 3.0000 (segment linéaire)
+t = 9,00 s : 4.0000 (après la dernière clé : sa valeur)
+clé au temps 1 : indice 1
+clip « ProceduralWalk » : 4 os, durée 1.00 s, 17 clés sur l'os 0
+temps 0.25 s, image 7, cycle 0.25 : os 1 à la hauteur 0.15, lacet 8.59 degrés
+  marqueur « pas » atteint
+temps 0.50 s, image 15, cycle 0.50 : os 1 à la hauteur 0.15, lacet -14.89 degrés
+temps 0.75 s, image 22, cycle 0.75 : os 1 à la hauteur 0.15, lacet -8.59 degrés
+marqueurs atteints : 1
+après Stop : en lecture non, temps 0.00 s
+clip libéré

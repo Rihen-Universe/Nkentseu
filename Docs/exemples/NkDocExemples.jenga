@@ -29,6 +29,7 @@ def _projet_exemple(module, source):
     # son dossier d'inclusion et les modules qu'il lit.
     hors = _SANS_REGISTRE.get(module)
     deps = ([module] if hors is None else list(hors["deps"])) + [m for m in _BASE if m != module]
+    deps += [m for m in _DEPS_EN_PLUS.get(module, []) if m not in deps]
     with project(f"NkDocEx_{module}_{nom}"):
         consoleapp()
         language("C++")
@@ -55,6 +56,13 @@ def _projet_exemple(module, source):
 # Bloc séparé pour que la fusion reste simple : un autre module sans registre s'ajoute ici, une ligne.
 _SANS_REGISTRE = {
     "NKGraph": {"deps": [], "includes": ["%{wks.location}/Kernel/Runtime/NKGraph/src"]},
+}
+
+# ── Modules lus DIRECTEMENT par l'exemple, en plus de son module et de _BASE (25/12/2026, doc-code-2) ──────────
+# NkDocEx_NKAnima_marche inclut NKMath/NkFunctions.h lui-même : il lie NKMath sans compter sur une dépendance
+# transmise par NKAnima. Un autre cas s'ajoute ici, une ligne.
+_DEPS_EN_PLUS = {
+    "NKAnima": ["NKMath"],
 }
 
 

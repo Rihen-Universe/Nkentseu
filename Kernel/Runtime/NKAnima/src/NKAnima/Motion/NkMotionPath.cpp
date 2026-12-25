@@ -233,7 +233,7 @@ namespace nkentseu {
 			mDistance += speed * dt * static_cast<float32>(mDir);
 
 			switch (loop) {
-				case NkPathLoopMode::NK_ONCE:
+				case NkPathLoopMode::NK_PathLoopMode_Once:
 					if (mDistance >= full) {
 						mDistance = full;
 						out.finished = true;
@@ -241,12 +241,12 @@ namespace nkentseu {
 						mDistance = 0.f;
 					}
 					break;
-				case NkPathLoopMode::NK_LOOP:
+				case NkPathLoopMode::NK_PathLoopMode_Loop:
 					mDistance = mDistance - full * math::NkFloor(mDistance / full);
 					if (mDistance < 0.f)
 						mDistance += full;
 					break;
-				case NkPathLoopMode::NK_PINGPONG:
+				case NkPathLoopMode::NK_PathLoopMode_Pingpong:
 					if (mDistance > full) {
 						mDistance = full - (mDistance - full);
 						mDir = -1;
@@ -312,7 +312,7 @@ namespace nkentseu {
 				pf.curve.points.PushBack(NkVec3f{2.f, 0.f, 0.f});
 				pf.curve.points.PushBack(NkVec3f{3.f, 0.f, 0.f});
 				pf.speed = 1.0f;
-				pf.loop = NkPathLoopMode::NK_LOOP;
+				pf.loop = NkPathLoopMode::NK_PathLoopMode_Loop;
 				// après 1.5 s à vitesse 1 → distance 1.5 → x≈1.5.
 				NkPathFollow::NkPathTarget tg{};
 				for (int i = 0; i < 15; ++i)
@@ -328,14 +328,14 @@ namespace nkentseu {
 					ok = false;
 			}
 
-			// --- Test 4 : NK_ONCE s'arrête à la fin (finished). ---
+			// --- Test 4 : NK_PathLoopMode_Once s'arrête à la fin (finished). ---
 			{
 				NkPathFollow pf;
 				pf.curve.points.PushBack(NkVec3f{0.f, 0.f, 0.f});
 				pf.curve.points.PushBack(NkVec3f{1.f, 0.f, 0.f});
 				pf.curve.points.PushBack(NkVec3f{2.f, 0.f, 0.f});
 				pf.speed = 2.0f;
-				pf.loop = NkPathLoopMode::NK_ONCE;
+				pf.loop = NkPathLoopMode::NK_PathLoopMode_Once;
 				NkPathFollow::NkPathTarget tg{};
 				for (int i = 0; i < 20; ++i)
 					tg = pf.Advance(0.1f); // 20*0.1*2 = 4 unités > longueur 2

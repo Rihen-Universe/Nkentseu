@@ -131,7 +131,7 @@ namespace nkentseu {
 					NkString p("Build/Bin/Debug-Windows/renderdemo/cesiumman_walk.nkanim");
 					if (baked.SaveBinary(p) && st->clip.LoadBinary(p)) {
 						st->player.SetClip(&st->clip);
-						st->player.Play(anim::NkPlayMode::NK_LOOP, 1.f);
+						st->player.Play(anim::NkPlayMode::NK_PlayMode_Loop, 1.f);
 					}
 				}
 			}

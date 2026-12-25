@@ -32,32 +32,64 @@
 //   - NkRtDistributeTurn  : la chaine entiere.
 // =============================================================================
 
+/**
+ * @file NkRtChainTurn.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Une rotation répartie sur une chaîne d'os (le regard : le haut du tronc, le cou, la tête), en fonctions
+ *        pures.
+ * @ingroup NKAnima
+ */
+
 #include "NKAnima/Realtime/NkRtMath.h"
 
 namespace nkentseu {
 	namespace anim {
 		namespace rt {
 
-			/// UNE ROTATION EN TROIS ANGLES (radians) autour de trois axes UNITAIRES du monde,
-			/// composes dans l'ordre : R = R(axes[0], angles[0]) * R(axes[1], angles[1]) *
-			/// R(axes[2], angles[2]).
+			/**
+			 * @brief UNE ROTATION EN TROIS ANGLES (radians) autour de trois axes UNITAIRES du monde,
+			 * composes dans l'ordre : R = R(axes[0], angles[0]) * R(axes[1], angles[1]) *
+			 * R(axes[2], angles[2]).
+			 */
 			struct NkRtTurn {
 					NkVec3f axes[3] = {{0.f, 1.f, 0.f}, {1.f, 0.f, 0.f}, {0.f, 0.f, 1.f}};
 					float32 angles[3] = {0.f, 0.f, 0.f};
 			};
 
-			/// La rotation du monde de la part `share` : les trois angles multiplies par elle.
+			/**
+			 * @brief La rotation du monde de la part `share` : les trois angles de `turn` multipliés par elle, composés dans
+			 *        l'ordre R0 * R1 * R2.
+			 * @param turn Les trois axes du monde et leurs angles (radians).
+			 * @param share La part prise (1 : la rotation entière).
+			 * @return La rotation du monde de cette part.
+			 * @ingroup NKAnima
+			 */
 			[[nodiscard]] NkRtQuat NkRtTurnRotation(const NkRtTurn &turn, float32 share = 1.f) noexcept;
 
-			/// LA ROTATION LOCALE D'UN OS QUI PREND UNE ROTATION DU MONDE, son parent etant
-			/// oriente `parentWorld` : parentWorld^-1 * worldRotation * parentWorld * local.
+			/**
+			 * @brief La rotation locale d'un os qui prend une rotation du monde, son parent étant orienté `parentWorld`.
+			 * Elle vaut parentWorld^-1 * worldRotation * parentWorld * local.
+			 * @param parentWorld L'orientation du parent dans le monde (pose de référence).
+			 * @param worldRotation La rotation du monde à donner à l'os.
+			 * @param local La rotation locale de référence de l'os.
+			 * @return La nouvelle rotation locale.
+			 * @ingroup NKAnima
+			 */
 			[[nodiscard]] NkRtQuat NkRtTurnBoneInWorld(const NkRtQuat &parentWorld, const NkRtQuat &worldRotation, const NkRtQuat &local) noexcept;
 
-			/// REPARTIT LA ROTATION SUR LA CHAINE. Pour chaque os `k` (de la base vers le
-			/// bout) : `shares[k]` sa part, `parentWorld[k]` l'orientation de SON parent dans
-			/// la pose de reference, `refLocal[k]` sa rotation locale de reference ;
-			/// `outLocal[k]` recoit sa rotation locale. Sans angle (les trois a zero), ou pour
-			/// une part nulle : la reference, AU BIT PRES.
+			/**
+			 * @brief Répartit la rotation `turn` sur une chaîne d'os, de la base vers le bout.
+			 * Autour d'un seul axe, les parts s'ajoutent exactement le long de la chaîne ; avec plusieurs angles, le dernier
+			 * os arrive à quelques degrés de la rotation entière (voulu : la tête se tourne, elle ne vise rien).
+			 * @param turn Les trois axes du monde et leurs angles.
+			 * @param shares La part de chaque os (`count` valeurs).
+			 * @param parentWorld L'orientation du parent de chaque os dans la pose de référence (`count` valeurs).
+			 * @param refLocal La rotation locale de référence de chaque os (`count` valeurs).
+			 * @param count Le nombre d'os de la chaîne.
+			 * @param outLocal Reçoit la rotation locale de chaque os (`count` valeurs).
+			 * @note Sans angle (les trois à zéro), ou pour une part nulle, l'os reçoit sa référence au bit près.
+			 * @ingroup NKAnima
+			 */
 			void NkRtDistributeTurn(const NkRtTurn &turn, const float32 *shares, const NkRtQuat *parentWorld, const NkRtQuat *refLocal, uint32 count,
 									NkRtQuat *outLocal) noexcept;
 

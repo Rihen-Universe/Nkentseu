@@ -40,7 +40,7 @@ namespace nkentseu {
 				return q.Normalized();
 			}
 
-			NkBoneTRS Decomposer(const NkMat4f &m) {
+			NkBoneTRS Decompose(const NkMat4f &m) {
 				NkBoneTRS b;
 				NkMat4f r;
 				m.DecomposeTRS(b.t, r, b.s);
@@ -50,16 +50,16 @@ namespace nkentseu {
 
 			/// Un os d'une piste de matrices, au temps t : TRS lineaire / NLERP entre
 			/// deux cles (le meme geste que SampleBoneLocalSlerp ; palier tenu).
-			NkBoneTRS EchantillonOs(const NkAnimationTrack<NkMat4f> &tr, float32 t) {
+			NkBoneTRS SampleBone(const NkAnimationTrack<NkMat4f> &tr, float32 t) {
 				const uint32 n = tr.KeyCount();
 				if (n == 0) {
 					return NkBoneTRS();
 				}
 				if (n == 1 || t <= tr.GetKey(0).time) {
-					return Decomposer(tr.GetKey(0).value);
+					return Decompose(tr.GetKey(0).value);
 				}
 				if (t >= tr.GetKey(n - 1).time) {
-					return Decomposer(tr.GetKey(n - 1).value);
+					return Decompose(tr.GetKey(n - 1).value);
 				}
 				uint32 hi = 1;
 				while (hi < n && tr.GetKey(hi).time <= t) {
@@ -67,18 +67,18 @@ namespace nkentseu {
 				}
 				const NkKeyframe<NkMat4f> &ka = tr.GetKey(hi - 1);
 				const NkKeyframe<NkMat4f> &kb = tr.GetKey(hi);
-				const NkBoneTRS a = Decomposer(ka.value);
-				if (ka.interp == NkInterpMode::NK_STEP) {
+				const NkBoneTRS a = Decompose(ka.value);
+				if (ka.interp == NkInterpMode::NK_InterpMode_Step) {
 					return a;
 				}
-				const NkBoneTRS b = Decomposer(kb.value);
+				const NkBoneTRS b = Decompose(kb.value);
 				const float32 d = kb.time - ka.time;
 				// (R30, 02/10) La COURBE de la cle (douce, entree, sortie, rebond...),
 				// comme toute autre piste : la frise d'Unkeny les propose sur les os.
 				// Lineaire et « cubique » (que les pistes de matrices tracent en droite)
 				// gardent l'interpolation d'avant, octet pour octet.
 				float32 u = d > 1e-6f ? (t - ka.time) / d : 0.f;
-				if (ka.interp != NkInterpMode::NK_LINEAR && ka.interp != NkInterpMode::NK_CUBIC) {
+				if (ka.interp != NkInterpMode::NK_InterpMode_Linear && ka.interp != NkInterpMode::NK_InterpMode_Cubic) {
 					u = NkAnimationTrack<float32>::Ease(u, ka.interp);
 				}
 				NkBoneTRS r;
@@ -88,16 +88,16 @@ namespace nkentseu {
 				return r;
 			}
 
-			bool EstSousObjet(const NkString &objet, const NkString &ancetre) {
-				if (ancetre.Empty() || objet == ancetre) {
+			bool IsSubObject(const NkString &object, const NkString &ancestor) {
+				if (ancestor.Empty() || object == ancestor) {
 					return true;
 				}
-				const usize n = ancetre.Size();
-				return objet.Size() > n && objet.CStr()[n] == '/' && std::strncmp(objet.CStr(), ancetre.CStr(), n) == 0;
+				const usize n = ancestor.Size();
+				return object.Size() > n && object.CStr()[n] == '/' && std::strncmp(object.CStr(), ancestor.CStr(), n) == 0;
 			}
 
 			// ── Les octets du fichier (.nkanimctl) ──────────────────────────────
-			struct Ecrivain {
+			struct Writer {
 					NkVector<nk_uint8> buf;
 					void raw(const void *p, usize n) {
 						const nk_uint8 *b = (const nk_uint8 *)p;
@@ -123,11 +123,11 @@ namespace nkentseu {
 					}
 			};
 
-			struct Lecteur {
+			struct Reader {
 					const nk_uint8 *p;
 					usize n, off = 0;
 					bool ok = true;
-					Lecteur(const nk_uint8 *d, usize len) : p(d), n(len) {
+					Reader(const nk_uint8 *d, usize len) : p(d), n(len) {
 					}
 					bool need(usize c) {
 						if (off + c > n) {
@@ -168,19 +168,19 @@ namespace nkentseu {
 					}
 			};
 
-			void Section(Ecrivain &w, uint32 tag, const Ecrivain &s) {
+			void Section(Writer &w, uint32 tag, const Writer &s) {
 				w.u32(tag);
 				w.u32((uint32)s.buf.Size());
 				w.raw(s.buf.Data(), s.buf.Size());
 			}
 
-			float32 ValeurParam(const NkAnimStateMachine &sm, const NkString &nom) {
-				if (nom.Empty()) {
+			float32 ParamValue(const NkAnimStateMachine &sm, const NkString &name) {
+				if (name.Empty()) {
 					return 0.f;
 				}
-				int32 i = sm.FindParam(nom, NkAnimStateMachine::NkParamKind::FLOAT);
+				int32 i = sm.FindParam(name, NkAnimStateMachine::NkParamKind::NK_ParamKind_Float);
 				if (i < 0) {
-					i = sm.FindParam(nom, NkAnimStateMachine::NkParamKind::BOOL);
+					i = sm.FindParam(name, NkAnimStateMachine::NkParamKind::NK_ParamKind_Bool);
 				}
 				return i >= 0 ? sm.GetParamValue((uint32)i) : 0.f;
 			}
@@ -231,7 +231,7 @@ namespace nkentseu {
 		void NkAnimPose::FromLocalMatrices(const NkVector<NkMat4f> &in) {
 			bones.Resize(in.Size());
 			for (uint32 j = 0; j < (uint32)in.Size(); ++j) {
-				bones[j] = Decomposer(in[j]);
+				bones[j] = Decompose(in[j]);
 			}
 		}
 
@@ -274,14 +274,14 @@ namespace nkentseu {
 				// « setup pose » de Spine), derive des inverses de repos du clip :
 				// local = inverseRepos(parent) x repos(os). Il valait l'identite --
 				// l'os s'effondrait sur son parent des qu'un clip ne le clait pas.
-				const bool repos = clip.skeletalLocal && (uint32)clip.jointInverseBind.Size() >= clip.boneCount;
+				const bool rest = clip.skeletalLocal && (uint32)clip.jointInverseBind.Size() >= clip.boneCount;
 				for (uint32 j = 0; j < clip.boneCount; ++j) {
 					if (j < (uint32)clip.boneTracks.Size() && !clip.boneTracks[j].Empty()) {
-						out.bones[j] = EchantillonOs(clip.boneTracks[j], t);
-					} else if (repos) {
+						out.bones[j] = SampleBone(clip.boneTracks[j], t);
+					} else if (rest) {
 						const int32 p = j < (uint32)clip.jointParent.Size() ? clip.jointParent[j] : -1;
-						const NkMat4f monde = clip.jointInverseBind[j].Inverse();
-						out.bones[j] = Decomposer(p >= 0 && (uint32)p < clip.boneCount ? clip.jointInverseBind[(uint32)p] * monde : monde);
+						const NkMat4f world = clip.jointInverseBind[j].Inverse();
+						out.bones[j] = Decompose(p >= 0 && (uint32)p < clip.boneCount ? clip.jointInverseBind[(uint32)p] * world : world);
 					} else {
 						out.bones[j] = NkBoneTRS();
 					}
@@ -319,17 +319,17 @@ namespace nkentseu {
 			if (entries.Empty()) {
 				return 1.f;
 			}
-			int32 meilleure = -1;
-			usize longueur = 0;
+			int32 best = -1;
+			usize length = 0;
 			for (uint32 i = 0; i < (uint32)entries.Size(); ++i) {
 				const Entry &e = entries[i];
-				const bool touche = target == e.path || (e.children && EstSousObjet(target, e.path));
-				if (touche && (meilleure < 0 || e.path.Size() >= longueur)) {
-					meilleure = (int32)i;
-					longueur = e.path.Size();
+				const bool touches = target == e.path || (e.children && IsSubObject(target, e.path));
+				if (touches && (best < 0 || e.path.Size() >= length)) {
+					best = (int32)i;
+					length = e.path.Size();
 				}
 			}
-			return meilleure >= 0 ? entries[(uint32)meilleure].weight : 0.f;
+			return best >= 0 ? entries[(uint32)best].weight : 0.f;
 		}
 
 		void NkAnimMask::BoneWeights(const NkAnimationClip &skel, NkVector<float32> &out) const {
@@ -345,13 +345,13 @@ namespace nkentseu {
 				out[j] = 0.f;
 				// L'articulation, puis ses ancetres : la premiere entree qui la nomme.
 				int32 k = (int32)j;
-				bool trouve = false;
-				for (uint32 garde = 0; k >= 0 && !trouve && garde < 256; ++garde) {
-					const NkString &nom = (uint32)k < (uint32)skel.jointNames.Size() ? skel.jointNames[(uint32)k] : NkString();
-					for (uint32 e = 0; e < (uint32)entries.Size() && !nom.Empty(); ++e) {
-						if (entries[e].path == nom && (entries[e].children || k == (int32)j)) {
+				bool found = false;
+				for (uint32 guard = 0; k >= 0 && !found && guard < 256; ++guard) {
+					const NkString &name = (uint32)k < (uint32)skel.jointNames.Size() ? skel.jointNames[(uint32)k] : NkString();
+					for (uint32 e = 0; e < (uint32)entries.Size() && !name.Empty(); ++e) {
+						if (entries[e].path == name && (entries[e].children || k == (int32)j)) {
 							out[j] = entries[e].weight;
-							trouve = true;
+							found = true;
 						}
 					}
 					k = (uint32)k < (uint32)skel.jointParent.Size() ? skel.jointParent[(uint32)k] : -1;
@@ -433,7 +433,7 @@ namespace nkentseu {
 				if (tot <= 1e-9f) {
 					continue;
 				}
-				if (pb.kind == PK::NK_STEP) {
+				if (pb.kind == PK::NK_PropertyKind_Step) {
 					// Un palier ne glisse pas : il bascule a mi-chemin.
 					if (wb >= wa) {
 						pa.value = pb.value;
@@ -470,7 +470,7 @@ namespace nkentseu {
 			for (uint32 i = 0; i < (uint32)pose.props.Size(); ++i) {
 				const NkPropValue &pp = pose.props[i];
 				const int32 ir = reference.FindProp(pp.target, pp.property);
-				if (ir < 0 || pp.kind == PK::NK_STEP) {
+				if (ir < 0 || pp.kind == PK::NK_PropertyKind_Step) {
 					continue; // un palier ne s'additionne pas
 				}
 				NkPropValue d = pp;
@@ -487,7 +487,7 @@ namespace nkentseu {
 				return;
 			}
 			const uint32 n = base.bones.Size() < delta.bones.Size() ? (uint32)base.bones.Size() : (uint32)delta.bones.Size();
-			const NkQuatf identite;
+			const NkQuatf identity;
 			for (uint32 j = 0; j < n; ++j) {
 				const float32 ww = w * (boneWeights != nullptr && j < (uint32)boneWeights->Size() ? (*boneWeights)[j] : 1.f);
 				if (ww <= 0.f) {
@@ -496,7 +496,7 @@ namespace nkentseu {
 				NkBoneTRS &b = base.bones[j];
 				const NkBoneTRS &d = delta.bones[j];
 				b.t = {b.t.x + d.t.x * ww, b.t.y + d.t.y * ww, b.t.z + d.t.z * ww};
-				b.r = (b.r * Nlerp(identite, d.r, ww)).Normalized();
+				b.r = (b.r * Nlerp(identity, d.r, ww)).Normalized();
 				b.s = {b.s.x * (1.f + (d.s.x - 1.f) * ww), b.s.y * (1.f + (d.s.y - 1.f) * ww), b.s.z * (1.f + (d.s.z - 1.f) * ww)};
 			}
 			for (uint32 i = 0; i < (uint32)base.morphs.Size() && i < (uint32)delta.morphs.Size(); ++i) {
@@ -505,7 +505,7 @@ namespace nkentseu {
 			for (uint32 i = 0; i < (uint32)delta.props.Size(); ++i) {
 				const NkPropValue &pd = delta.props[i];
 				const int32 ib = base.FindProp(pd.target, pd.property);
-				if (ib < 0 || pd.kind == PK::NK_STEP) {
+				if (ib < 0 || pd.kind == PK::NK_PropertyKind_Step) {
 					continue;
 				}
 				const float32 ww = w * (mask != nullptr ? mask->TargetWeight(pd.target) : 1.f);
@@ -567,7 +567,7 @@ namespace nkentseu {
 			// 2D : « gradient band » (le Freeform Cartesian d'Unity) -- chaque
 			// echantillon pese le MINIMUM de ses bandes vers les autres ; exact sur
 			// chaque point, continu entre eux, sans triangulation.
-			float32 somme = 0.f;
+			float32 sum = 0.f;
 			for (uint32 i = 0; i < n; ++i) {
 				float32 h = 1e30f;
 				for (uint32 j = 0; j < n; ++j) {
@@ -584,11 +584,11 @@ namespace nkentseu {
 				}
 				h = h > 1e29f ? 1.f : (h < 0.f ? 0.f : h);
 				out[i] = h;
-				somme += h;
+				sum += h;
 			}
-			if (somme > 1e-9f) {
+			if (sum > 1e-9f) {
 				for (uint32 i = 0; i < n; ++i) {
-					out[i] /= somme;
+					out[i] /= sum;
 				}
 				return;
 			}
@@ -610,9 +610,9 @@ namespace nkentseu {
 			out.Clear();
 			NkVector<float32> w;
 			bs.Weights(x, y, w);
-			float32 total = 0.f, duree = 0.f;
+			float32 total = 0.f, duration = 0.f;
 			NkAnimPose p;
-			bool premier = true;
+			bool first = true;
 			phase = phase - std::floor(phase);
 			for (uint32 i = 0; i < (uint32)bs.samples.Size(); ++i) {
 				if (w[i] <= 1e-5f || !lookup) {
@@ -626,17 +626,17 @@ namespace nkentseu {
 				const float32 d = clip->duration > 1e-4f ? clip->duration : 1.f;
 				// Phases SYNCHRONISEES : tous a la meme fraction de leur cycle.
 				NkSampleClip(*clip, phase * d, p, &lookup);
-				duree += w[i] * d / rate;
+				duration += w[i] * d / rate;
 				total += w[i];
-				if (premier) {
+				if (first) {
 					out = p;
-					premier = false;
+					first = false;
 				} else {
 					NkBlendPose(out, p, w[i] / total);
 				}
 			}
 			if (outDuration != nullptr) {
-				*outDuration = total > 1e-6f ? duree / total : 1.f;
+				*outDuration = total > 1e-6f ? duration / total : 1.f;
 			}
 			return total > 0.f;
 		}
@@ -649,17 +649,17 @@ namespace nkentseu {
 			if (!lookup) {
 				return;
 			}
-			NkAnimPose piste, p, ref, delta;
-			NkVector<float32> poidsOs;
+			NkAnimPose track, p, ref, delta;
+			NkVector<float32> boneWeight;
 			for (uint32 ti = 0; ti < (uint32)tracks.Size(); ++ti) {
 				const NkClipStripTrack &tr = tracks[ti];
 				if (tr.muted || tr.weight <= 0.f) {
 					continue;
 				}
 				const NkAnimMask *mask = NkFindMask(masks, tr.mask);
-				piste.Clear();
-				float32 somme = 0.f;
-				bool premier = true;
+				track.Clear();
+				float32 sum = 0.f;
+				bool first = true;
 				for (uint32 k = 0; k < (uint32)tr.strips.Size(); ++k) {
 					const NkClipStrip &st = tr.strips[k];
 					const float32 w = st.WeightAt(t);
@@ -676,34 +676,34 @@ namespace nkentseu {
 						// L'additif se mesure a la premiere image de SON clip (UE5).
 						NkSampleClip(*clip, 0.f, ref, &lookup, masks, depth + 1);
 						NkMakeAdditive(p, ref, delta);
-						poidsOs.Clear();
+						boneWeight.Clear();
 						if (mask != nullptr && io.skeleton != nullptr) {
-							mask->BoneWeights(*io.skeleton, poidsOs);
+							mask->BoneWeights(*io.skeleton, boneWeight);
 						}
-						NkApplyAdditive(io, delta, w * tr.weight, poidsOs.Empty() ? nullptr : &poidsOs, mask);
+						NkApplyAdditive(io, delta, w * tr.weight, boneWeight.Empty() ? nullptr : &boneWeight, mask);
 						continue;
 					}
 					// Les clips d'une piste qui se chevauchent : moyenne PONDEREE.
-					somme += w;
-					if (premier) {
-						piste = p;
-						premier = false;
+					sum += w;
+					if (first) {
+						track = p;
+						first = false;
 					} else {
-						NkBlendPose(piste, p, w / somme);
+						NkBlendPose(track, p, w / sum);
 					}
 				}
-				if (tr.additive || somme <= 0.f) {
+				if (tr.additive || sum <= 0.f) {
 					continue;
 				}
 				// La piste se pose sur le dessous : son poids x sa couverture (un
 				// clip seul a mi-fondu ne couvre que la moitie).
-				const float32 influence = tr.weight * (somme > 1.f ? 1.f : somme);
-				poidsOs.Clear();
-				const NkAnimationClip *sq = io.skeleton != nullptr ? io.skeleton : piste.skeleton;
+				const float32 influence = tr.weight * (sum > 1.f ? 1.f : sum);
+				boneWeight.Clear();
+				const NkAnimationClip *sq = io.skeleton != nullptr ? io.skeleton : track.skeleton;
 				if (mask != nullptr && sq != nullptr) {
-					mask->BoneWeights(*sq, poidsOs);
+					mask->BoneWeights(*sq, boneWeight);
 				}
-				NkBlendPose(io, piste, influence, poidsOs.Empty() ? nullptr : &poidsOs, mask);
+				NkBlendPose(io, track, influence, boneWeight.Empty() ? nullptr : &boneWeight, mask);
 			}
 		}
 
@@ -782,12 +782,12 @@ namespace nkentseu {
 			if (out.Size() < 12) {
 				return;
 			}
-			Ecrivain w;
-			uint32 ajout = 0;
+			Writer w;
+			uint32 added = 0;
 			if (!layers.Empty()) {
 				// 'LAYR' : [version=1] [n] par couche : [nom] [poids] [mode(u8)] [masque]
 				//   [parametre de poids] [taille(u32)] [la machine, fichier complet]
-				Ecrivain s;
+				Writer s;
 				s.u32(1);
 				s.u32((uint32)layers.Size());
 				for (uint32 i = 0; i < (uint32)layers.Size(); ++i) {
@@ -803,12 +803,12 @@ namespace nkentseu {
 					s.raw(m.Data(), m.Size());
 				}
 				Section(w, kSectionLAYR, s);
-				++ajout;
+				++added;
 			}
 			if (!blendSpaces.Empty()) {
 				// 'BLND' : [version=1] [n] par arbre : [nom] [dims(u8)] [paramX] [paramY]
 				//   [synchro(u8)] [nbEch] par echantillon : [clip] [x] [y] [vitesse]
-				Ecrivain s;
+				Writer s;
 				s.u32(1);
 				s.u32((uint32)blendSpaces.Size());
 				for (uint32 i = 0; i < (uint32)blendSpaces.Size(); ++i) {
@@ -827,12 +827,12 @@ namespace nkentseu {
 					}
 				}
 				Section(w, kSectionBLND, s);
-				++ajout;
+				++added;
 			}
 			if (!masks.Empty()) {
 				// 'MASK' : [version=1] [n] par masque : [nom] [nbEntrees] par entree :
 				//   [chemin] [poids] [descendants(u8)]
-				Ecrivain s;
+				Writer s;
 				s.u32(1);
 				s.u32((uint32)masks.Size());
 				for (uint32 i = 0; i < (uint32)masks.Size(); ++i) {
@@ -845,14 +845,14 @@ namespace nkentseu {
 					}
 				}
 				Section(w, kSectionMASK, s);
-				++ajout;
+				++added;
 			}
-			if (ajout == 0) {
+			if (added == 0) {
 				return; // une machine seule : le fichier d'avant, octet pour octet
 			}
 			uint32 nb = 0;
 			std::memcpy(&nb, out.Data() + 8, 4);
-			nb += ajout;
+			nb += added;
 			std::memcpy(out.Data() + 8, &nb, 4);
 			for (uint32 i = 0; i < (uint32)w.buf.Size(); ++i) {
 				out.PushBack(w.buf[i]);
@@ -866,7 +866,7 @@ namespace nkentseu {
 			layers.Clear();
 			blendSpaces.Clear();
 			masks.Clear();
-			Lecteur r(data, size);
+			Reader r(data, size);
 			if (r.u32() != kMagicCtl) {
 				return true; // un .nkanim v3 (machine du 29/09) : la base seule
 			}
@@ -874,12 +874,12 @@ namespace nkentseu {
 			const uint32 nb = r.u32();
 			for (uint32 sct = 0; sct < nb && r.ok; ++sct) {
 				const uint32 tag = r.u32();
-				const uint32 taille = r.u32();
-				if (!r.need(taille)) {
+				const uint32 size = r.u32();
+				if (!r.need(size)) {
 					break;
 				}
-				Lecteur s(r.p + r.off, taille);
-				r.off += taille;
+				Reader s(r.p + r.off, size);
+				r.off += size;
 				if (tag == kSectionLAYR && s.u32() == 1u) {
 					const uint32 n = s.u32();
 					for (uint32 i = 0; i < n && s.ok && i + 1 < NK_ANIM_MAX_LAYERS; ++i) {
@@ -887,7 +887,7 @@ namespace nkentseu {
 						l.name = s.str();
 						l.weight = s.f32();
 						const uint8 mode = s.u8();
-						l.mode = mode == 1 ? NkLayerMode::NK_ADDITIVE : NkLayerMode::NK_OVERRIDE;
+						l.mode = mode == 1 ? NkLayerMode::NK_LayerMode_Additive : NkLayerMode::NK_LayerMode_Override;
 						l.mask = s.str();
 						l.weightParam = s.str();
 						const uint32 tm = s.u32();
@@ -966,68 +966,68 @@ namespace nkentseu {
 		// =====================================================================
 		namespace {
 			/// La pose d'un etat feuille : son clip, ou son arbre de melange.
-			bool PoseEtat(const NkAnimStateMachine &sm, int32 etat, float32 ecoule, float32 phase, const NkAnimController *ctl,
-						  const NkAnimStateMachine &params, const NkClipLookup &lookup, NkAnimPose &out, float32 *duree) {
+			bool PoseOfState(const NkAnimStateMachine &sm, int32 state, float32 elapsed, float32 phase, const NkAnimController *ctl,
+						  const NkAnimStateMachine &params, const NkClipLookup &lookup, NkAnimPose &out, float32 *duration) {
 				out.Clear();
-				if (etat < 0 || etat >= sm.GetStateCount() || !lookup) {
+				if (state < 0 || state >= sm.GetStateCount() || !lookup) {
 					return false;
 				}
-				const uint8 genre = sm.GetStateRefKind(etat);
-				const NkString &ref = sm.GetStateRef(etat);
+				const uint8 kind = sm.GetStateRefKind(state);
+				const NkString &ref = sm.GetStateRef(state);
 				if (ref.Empty()) {
 					return false;
 				}
 				const NkVector<NkAnimMask> *masks = ctl != nullptr ? &ctl->masks : nullptr;
-				if (genre == 1) {
+				if (kind == 1) {
 					const NkAnimationClip *clip = lookup(ref);
 					if (clip == nullptr) {
 						return false;
 					}
-					NkSampleClip(*clip, NkClipTime(*clip, ecoule), out, &lookup, masks);
-					if (duree != nullptr) {
-						*duree = clip->duration > 1e-4f ? clip->duration : 1.f;
+					NkSampleClip(*clip, NkClipTime(*clip, elapsed), out, &lookup, masks);
+					if (duration != nullptr) {
+						*duration = clip->duration > 1e-4f ? clip->duration : 1.f;
 					}
 					return true;
 				}
-				if ((genre == 2 || genre == 3) && ctl != nullptr) {
+				if ((kind == 2 || kind == 3) && ctl != nullptr) {
 					const NkBlendSpaceDef *bs = ctl->FindBlendSpace(ref);
 					if (bs == nullptr) {
 						return false;
 					}
-					return NkSampleBlendSpace(*bs, ValeurParam(params, bs->paramX), ValeurParam(params, bs->paramY), phase,
-											  lookup, out, duree);
+					return NkSampleBlendSpace(*bs, ParamValue(params, bs->paramX), ParamValue(params, bs->paramY), phase,
+											  lookup, out, duration);
 				}
 				return false;
 			}
 
-			void EvaluerMachine(const NkAnimStateMachine &sm, const NkAnimLayerRuntime &lr, const NkAnimController *ctl,
+			void EvaluateMachine(const NkAnimStateMachine &sm, const NkAnimLayerRuntime &lr, const NkAnimController *ctl,
 								const NkAnimStateMachine &params, const NkClipLookup &lookup, NkAnimPose &out,
-								NkAnimPose *reference, float32 *dureeCur, float32 *dureeNext) {
+								NkAnimPose *reference, float32 *durationCur, float32 *durationNext) {
 				const NkAnimStateMachine::NkRuntime &rt = lr.rt;
-				PoseEtat(sm, rt.current, rt.currentTime, lr.phaseCur, ctl, params, lookup, out, dureeCur);
+				PoseOfState(sm, rt.current, rt.currentTime, lr.phaseCur, ctl, params, lookup, out, durationCur);
 				if (reference != nullptr) {
-					PoseEtat(sm, rt.current, 0.f, 0.f, ctl, params, lookup, *reference, nullptr);
+					PoseOfState(sm, rt.current, 0.f, 0.f, ctl, params, lookup, *reference, nullptr);
 				}
 				if (rt.next < 0) {
 					return;
 				}
 				// Le FONDU en cours, par la courbe de SA transition.
-				NkAnimPose suivant;
-				PoseEtat(sm, rt.next, rt.nextTime, lr.phaseNext, ctl, params, lookup, suivant, dureeNext);
+				NkAnimPose next;
+				PoseOfState(sm, rt.next, rt.nextTime, lr.phaseNext, ctl, params, lookup, next, durationNext);
 				const float32 u = rt.fadeDur > 1e-6f ? 1.f - (rt.fadeT > 0.f ? rt.fadeT / rt.fadeDur : 0.f) : 1.f;
 				const int32 t = sm.FindTransitionTo(rt.current, rt.next);
-				const NkFadeCurve courbe = t >= 0 ? sm.GetTransitionCurve((uint32)t) : NkFadeCurve::NK_LINEAR;
-				NkBlendPose(out, suivant, NkFadeWeight(u, courbe));
+				const NkFadeCurve curve = t >= 0 ? sm.GetTransitionCurve((uint32)t) : NkFadeCurve::NK_FadeCurve_Linear;
+				NkBlendPose(out, next, NkFadeWeight(u, curve));
 				if (reference != nullptr) {
 					NkAnimPose r2;
-					PoseEtat(sm, rt.next, 0.f, 0.f, ctl, params, lookup, r2, nullptr);
-					NkBlendPose(*reference, r2, NkFadeWeight(u, courbe));
+					PoseOfState(sm, rt.next, 0.f, 0.f, ctl, params, lookup, r2, nullptr);
+					NkBlendPose(*reference, r2, NkFadeWeight(u, curve));
 				}
 			}
 
 			/// Les PHASES des arbres suivent les changements d'etat : le suivant
 			/// devenu courant garde la sienne, un fondu neuf repart de zero.
-			void AvancerPhases(NkAnimLayerRuntime &lr, float32 dt) {
+			void AdvancePhases(NkAnimLayerRuntime &lr, float32 dt) {
 				const NkAnimStateMachine::NkRuntime &rt = lr.rt;
 				if (rt.current != lr.lastCur) {
 					if (rt.current == lr.lastNext && lr.lastNext >= 0) {
@@ -1052,7 +1052,7 @@ namespace nkentseu {
 
 			/// Les parametres d'une couche sont ceux de la BASE (memes noms) ; un
 			/// declencheur que la couche CONSOMME l'est aussi dans la base.
-			void CopierParams(const NkAnimStateMachine &base, NkAnimStateMachine &m) {
+			void CopyParams(const NkAnimStateMachine &base, NkAnimStateMachine &m) {
 				for (uint32 i = 0; i < m.GetParamCount(); ++i) {
 					const int32 j = base.FindParam(m.GetParamName(i), m.GetParamKind(i));
 					if (j >= 0) {
@@ -1065,7 +1065,7 @@ namespace nkentseu {
 		void NkEvaluateMachine(const NkAnimStateMachine &sm, const NkAnimLayerRuntime &lr, const NkAnimController *ctl,
 							   const NkAnimStateMachine &params, const NkClipLookup &lookup, NkAnimPose &out,
 							   NkAnimPose *reference) {
-			EvaluerMachine(sm, lr, ctl, params, lookup, out, reference, nullptr, nullptr);
+			EvaluateMachine(sm, lr, ctl, params, lookup, out, reference, nullptr, nullptr);
 		}
 
 		void NkAdvanceController(NkAnimController &ctl, NkAnimControllerRuntime &rt, float32 dt, const NkClipLookup &lookup,
@@ -1079,21 +1079,21 @@ namespace nkentseu {
 					ctl.base.Update(dt);
 					lr.rt = ctl.base.GetRuntime();
 				}
-				AvancerPhases(lr, dt);
-				EvaluerMachine(ctl.base, lr, &ctl, ctl.base, lookup, out, nullptr, &lr.durCur, &lr.durNext);
+				AdvancePhases(lr, dt);
+				EvaluateMachine(ctl.base, lr, &ctl, ctl.base, lookup, out, nullptr, &lr.durCur, &lr.durNext);
 			}
 			// 2. Les COUCHES, dans l'ordre : chacune remplace (sous son masque) ou
 			//    s'ajoute a ce qui est dessous.
-			NkAnimPose couche, ref, delta;
-			NkVector<float32> poidsOs;
+			NkAnimPose layer, ref, delta;
+			NkVector<float32> boneWeight;
 			for (uint32 i = 0; i < (uint32)ctl.layers.Size() && i + 1 < NK_ANIM_MAX_LAYERS; ++i) {
 				NkAnimLayer &L = ctl.layers[i];
 				NkAnimLayerRuntime &lr = rt.layers[i + 1];
-				CopierParams(ctl.base, L.machine);
+				CopyParams(ctl.base, L.machine);
 				// Les declencheurs poses AVANT : ceux que la couche consomme partent aussi de la base.
 				NkVector<uint32> poses;
 				for (uint32 k = 0; k < L.machine.GetParamCount(); ++k) {
-					if (L.machine.GetParamKind(k) == NkAnimStateMachine::NkParamKind::TRIGGER && L.machine.GetParamValue(k) > 0.5f) {
+					if (L.machine.GetParamKind(k) == NkAnimStateMachine::NkParamKind::NK_ParamKind_Trigger && L.machine.GetParamValue(k) > 0.5f) {
 						poses.PushBack(k);
 					}
 				}
@@ -1105,27 +1105,27 @@ namespace nkentseu {
 						ctl.base.ResetTrigger(L.machine.GetParamName(poses[k]));
 					}
 				}
-				AvancerPhases(lr, dt);
+				AdvancePhases(lr, dt);
 				float32 w = L.weight;
 				if (!L.weightParam.Empty()) {
-					w *= Clamp01(ValeurParam(ctl.base, L.weightParam));
+					w *= Clamp01(ParamValue(ctl.base, L.weightParam));
 				}
-				const bool additif = L.mode == NkLayerMode::NK_ADDITIVE;
-				EvaluerMachine(L.machine, lr, &ctl, ctl.base, lookup, couche, additif ? &ref : nullptr, &lr.durCur, &lr.durNext);
-				if (w <= 0.f || couche.Empty()) {
+				const bool additive = L.mode == NkLayerMode::NK_LayerMode_Additive;
+				EvaluateMachine(L.machine, lr, &ctl, ctl.base, lookup, layer, additive ? &ref : nullptr, &lr.durCur, &lr.durNext);
+				if (w <= 0.f || layer.Empty()) {
 					continue;
 				}
 				const NkAnimMask *mask = ctl.FindMask(L.mask);
-				poidsOs.Clear();
-				const NkAnimationClip *sq = out.skeleton != nullptr ? out.skeleton : couche.skeleton;
+				boneWeight.Clear();
+				const NkAnimationClip *sq = out.skeleton != nullptr ? out.skeleton : layer.skeleton;
 				if (mask != nullptr && sq != nullptr) {
-					mask->BoneWeights(*sq, poidsOs);
+					mask->BoneWeights(*sq, boneWeight);
 				}
-				if (additif) {
-					NkMakeAdditive(couche, ref, delta);
-					NkApplyAdditive(out, delta, w, poidsOs.Empty() ? nullptr : &poidsOs, mask);
+				if (additive) {
+					NkMakeAdditive(layer, ref, delta);
+					NkApplyAdditive(out, delta, w, boneWeight.Empty() ? nullptr : &boneWeight, mask);
 				} else {
-					NkBlendPose(out, couche, w, poidsOs.Empty() ? nullptr : &poidsOs, mask);
+					NkBlendPose(out, layer, w, boneWeight.Empty() ? nullptr : &boneWeight, mask);
 				}
 			}
 			// 3. (08/12/2026, etude-rig-tripo-14) La torsion du squelette : appliquee par ToSkinning, apres la FK.

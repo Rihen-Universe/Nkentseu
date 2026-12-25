@@ -26,7 +26,7 @@ namespace nkentseu {
 			}
 			// (08/12/2026, etude-rig-tripo-34) Contre-epreuve du banc --banc-aide (CRITERES_34 section 3) : NK_RIG34_MUT=1, le
 			// lien d'aide suit q entier (la torsion n'est pas retiree). Lue une fois par processus.
-			bool MutationAide() {
+			bool HelperMutated() {
 				static const int32 lu = []() -> int32 {
 					const char *v = env::GetEnvVar("NK_RIG34_MUT");
 					return (v != nullptr && v[0] == '1') ? 1 : 0;
@@ -109,16 +109,16 @@ namespace nkentseu {
 					const float32 tu = q.x * l.axis.x + q.y * l.axis.y + q.z * l.axis.z;
 					const float32 nt = math::NkSqrt(tu * tu + q.w * q.w);
 					const rt::NkRtQuat qt = nt > 1e-12f ? rt::Q(tu * l.axis.x / nt, tu * l.axis.y / nt, tu * l.axis.z / nt, q.w / nt) : rt::QIdentity();
-					rt::NkRtQuat sw = MutationAide() ? q : rt::QMul(q, rt::QConj(qt)); // MUTATION (NK_RIG34_MUT=1 seulement) : q
+					rt::NkRtQuat sw = HelperMutated() ? q : rt::QMul(q, rt::QConj(qt)); // MUTATION (NK_RIG34_MUT=1 seulement) : q
 					if (sw.w < 0.f) {
 						sw = rt::Q(-sw.x, -sw.y, -sw.z, -sw.w);
 					}
 					const float32 sv = math::NkSqrt(sw.x * sw.x + sw.y * sw.y + sw.z * sw.z);
 					rt::NkRtQuat part = rt::QIdentity();
 					if (sv > 1e-12f) { // slerp(I, swing, f) : meme axe, angle multiplie par f
-						const float32 demi = 0.5f * l.fraction * (2.f * math::NkAtan2(sv, sw.w));
-						const float32 sn = math::NkSin(demi) / sv;
-						part = rt::Q(sw.x * sn, sw.y * sn, sw.z * sn, math::NkCos(demi));
+						const float32 half = 0.5f * l.fraction * (2.f * math::NkAtan2(sv, sw.w));
+						const float32 sn = math::NkSin(half) / sv;
+						part = rt::Q(sw.x * sn, sw.y * sn, sw.z * sn, math::NkCos(half));
 					}
 					const rt::NkRtQuat dpa = Delta(world, rest, l.parent);
 					const rt::NkRtQuat tota = rt::QMul(dpa, part);

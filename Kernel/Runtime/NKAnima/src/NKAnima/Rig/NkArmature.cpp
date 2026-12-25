@@ -21,66 +21,66 @@ namespace nkentseu {
 
 			/// Les paires de cotes reconnues dans un nom : la premiere moitie est la
 			/// GAUCHE. Suffixes, prefixes, puis mots (dans cet ordre de priorite).
-			struct Paire {
+			struct Pair {
 					const char *g;
 					const char *d;
 			};
-			const Paire kSuffixes[] = {{".L", ".R"}, {".l", ".r"}, {"_L", "_R"}, {"_l", "_r"}, {"-L", "-R"}, {" L", " R"}};
-			const Paire kPrefixes[] = {{"L_", "R_"}, {"l_", "r_"}, {"L.", "R."}};
+			const Pair kSuffixes[] = {{".L", ".R"}, {".l", ".r"}, {"_L", "_R"}, {"_l", "_r"}, {"-L", "-R"}, {" L", " R"}};
+			const Pair kPrefixes[] = {{"L_", "R_"}, {"l_", "r_"}, {"L.", "R."}};
 			// Les infixes (« arm_joint_L_2 » de CesiumMan, « hand.L.001 ») avant les mots.
-			const Paire kMots[] = {{"_L_", "_R_"}, {"_l_", "_r_"}, {".L.", ".R."}, {"-L-", "-R-"},
+			const Pair kWords[] = {{"_L_", "_R_"}, {"_l_", "_r_"}, {".L.", ".R."}, {"-L-", "-R-"},
 								   {"Left", "Right"}, {"left", "right"}, {"LEFT", "RIGHT"}, {"Gauche", "Droite"}, {"gauche", "droite"}, {"GAUCHE", "DROITE"}};
 
-			bool FinitPar(const char *s, const char *f) {
+			bool EndsWith(const char *s, const char *f) {
 				const usize ls = std::strlen(s), lf = std::strlen(f);
 				return ls > lf && std::strcmp(s + ls - lf, f) == 0;
 			}
-			bool CommencePar(const char *s, const char *p) {
+			bool StartsWith(const char *s, const char *p) {
 				const usize lp = std::strlen(p);
 				return std::strlen(s) > lp && std::strncmp(s, p, lp) == 0;
 			}
 
 			/// Le nom miroir, et le cote du nom de depart (0 = aucun, 1 = gauche, 2 = droite).
-			NkString Miroir(const char *nom, int32 &cote) {
-				cote = 0;
-				if (nom == nullptr || nom[0] == '\0') {
+			NkString MirroredName(const char *name, int32 &side) {
+				side = 0;
+				if (name == nullptr || name[0] == '\0') {
 					return NkString();
 				}
-				const usize l = std::strlen(nom);
-				for (const Paire &p : kSuffixes) {
+				const usize l = std::strlen(name);
+				for (const Pair &p : kSuffixes) {
 					for (int32 k = 0; k < 2; ++k) {
-						const char *de = k == 0 ? p.g : p.d;
-						const char *vers = k == 0 ? p.d : p.g;
-						if (FinitPar(nom, de)) {
-							cote = k + 1;
-							NkString r(nom, (usize)(l - std::strlen(de)));
-							r.Append(vers);
+						const char *from = k == 0 ? p.g : p.d;
+						const char *to = k == 0 ? p.d : p.g;
+						if (EndsWith(name, from)) {
+							side = k + 1;
+							NkString r(name, (usize)(l - std::strlen(from)));
+							r.Append(to);
 							return r;
 						}
 					}
 				}
-				for (const Paire &p : kPrefixes) {
+				for (const Pair &p : kPrefixes) {
 					for (int32 k = 0; k < 2; ++k) {
-						const char *de = k == 0 ? p.g : p.d;
-						const char *vers = k == 0 ? p.d : p.g;
-						if (CommencePar(nom, de)) {
-							cote = k + 1;
-							NkString r(vers);
-							r.Append(nom + std::strlen(de));
+						const char *from = k == 0 ? p.g : p.d;
+						const char *to = k == 0 ? p.d : p.g;
+						if (StartsWith(name, from)) {
+							side = k + 1;
+							NkString r(to);
+							r.Append(name + std::strlen(from));
 							return r;
 						}
 					}
 				}
-				for (const Paire &p : kMots) {
+				for (const Pair &p : kWords) {
 					for (int32 k = 0; k < 2; ++k) {
-						const char *de = k == 0 ? p.g : p.d;
-						const char *vers = k == 0 ? p.d : p.g;
-						const char *trouve = std::strstr(nom, de);
-						if (trouve != nullptr) {
-							cote = k + 1;
-							NkString r(nom, (usize)(trouve - nom));
-							r.Append(vers);
-							r.Append(trouve + std::strlen(de));
+						const char *from = k == 0 ? p.g : p.d;
+						const char *to = k == 0 ? p.d : p.g;
+						const char *found = std::strstr(name, from);
+						if (found != nullptr) {
+							side = k + 1;
+							NkString r(name, (usize)(found - name));
+							r.Append(to);
+							r.Append(found + std::strlen(from));
 							return r;
 						}
 					}
@@ -89,7 +89,7 @@ namespace nkentseu {
 			}
 
 			/// Le repere d'un os par la convention de Blender (voir l'en-tete).
-			void AxesOs(const NkVec3f &head, const NkVec3f &tail, float32 roll, NkVec3f &x, NkVec3f &y, NkVec3f &z) {
+			void BoneAxes(const NkVec3f &head, const NkVec3f &tail, float32 roll, NkVec3f &x, NkVec3f &y, NkVec3f &z) {
 				y = Norm(Sub(tail, head));
 				NkVec3f x0, z0;
 				const float32 c = y.y;
@@ -146,8 +146,8 @@ namespace nkentseu {
 			}
 			const NkArmatureBone &b = bones[i];
 			NkVec3f x, y, z;
-			AxesOs(b.head, b.tail, b.roll, x, y, z);
-			return Repere(x, y, z, b.head);
+			BoneAxes(b.head, b.tail, b.roll, x, y, z);
+			return Frame(x, y, z, b.head);
 		}
 
 		NkMat4f NkArmature::JointMatrix(uint32 i) const {
@@ -165,32 +165,32 @@ namespace nkentseu {
 		}
 
 		NkBoneSide NkArmature::SideOfName(const char *name) {
-			int32 cote = 0;
-			(void)Miroir(name, cote);
-			return cote == 1 ? NkBoneSide::NK_BoneSide_Gauche : (cote == 2 ? NkBoneSide::NK_BoneSide_Droite : NkBoneSide::NK_BoneSide_Centre);
+			int32 side = 0;
+			(void)MirroredName(name, side);
+			return side == 1 ? NkBoneSide::NK_BoneSide_Left : (side == 2 ? NkBoneSide::NK_BoneSide_Right : NkBoneSide::NK_BoneSide_Center);
 		}
 
 		NkBoneSide NkArmature::Side(uint32 i) const {
 			if (i >= Count()) {
-				return NkBoneSide::NK_BoneSide_Centre;
+				return NkBoneSide::NK_BoneSide_Center;
 			}
-			const NkBoneSide parNom = SideOfName(bones[i].name.CStr());
-			if (parNom != NkBoneSide::NK_BoneSide_Centre) {
-				return parNom;
+			const NkBoneSide byName = SideOfName(bones[i].name.CStr());
+			if (byName != NkBoneSide::NK_BoneSide_Center) {
+				return byName;
 			}
 			const float32 x = (bones[i].head.x + bones[i].tail.x) * 0.5f;
 			const float32 tol = 1e-3f + Length(i) * 0.05f;
-			return x > tol ? NkBoneSide::NK_BoneSide_Gauche : (x < -tol ? NkBoneSide::NK_BoneSide_Droite : NkBoneSide::NK_BoneSide_Centre);
+			return x > tol ? NkBoneSide::NK_BoneSide_Left : (x < -tol ? NkBoneSide::NK_BoneSide_Right : NkBoneSide::NK_BoneSide_Center);
 		}
 
 		NkString NkArmature::MirrorName(const char *name) {
-			int32 cote = 0;
-			return Miroir(name, cote);
+			int32 side = 0;
+			return MirroredName(name, side);
 		}
 
 		bool NkArmature::IsAncestor(uint32 ancestor, uint32 i) const {
 			int32 c = (int32)i;
-			for (uint32 garde = 0; c >= 0 && garde <= Count(); ++garde) {
+			for (uint32 guard = 0; c >= 0 && guard <= Count(); ++guard) {
 				if ((uint32)c == ancestor) {
 					return true;
 				}
@@ -202,27 +202,27 @@ namespace nkentseu {
 		bool NkArmature::Topo(NkVector<uint32> &out) const {
 			const uint32 n = Count();
 			out.Clear();
-			NkVector<uint8> fait;
-			fait.Resize(n, 0);
-			uint32 emis = 0;
-			for (uint32 tour = 0; emis < n && tour <= n; ++tour) {
-				const uint32 avant = emis;
+			NkVector<uint8> done;
+			done.Resize(n, 0);
+			uint32 emitted = 0;
+			for (uint32 iteration = 0; emitted < n && iteration <= n; ++iteration) {
+				const uint32 before = emitted;
 				for (uint32 i = 0; i < n; ++i) {
-					if (fait[i]) {
+					if (done[i]) {
 						continue;
 					}
 					const int32 p = bones[i].parent;
-					if (p < 0 || p >= (int32)n || fait[(uint32)p]) {
+					if (p < 0 || p >= (int32)n || done[(uint32)p]) {
 						out.PushBack(i);
-						fait[i] = 1;
-						++emis;
+						done[i] = 1;
+						++emitted;
 					}
 				}
-				if (emis == avant) {
+				if (emitted == before) {
 					return false;
 				}
 			}
-			return emis == n;
+			return emitted == n;
 		}
 
 		void NkArmature::RestJointWorld(NkVector<NkMat4f> &out) const {
@@ -244,47 +244,47 @@ namespace nkentseu {
 		// =====================================================================
 		// OPERATIONS
 		// =====================================================================
-		NkString NkArmature::UniqueName(const char *souhait, int32 sauf) const {
-			NkString base(souhait != nullptr && souhait[0] != '\0' ? souhait : "Os");
-			auto Pris = [&](const NkString &n) {
+		NkString NkArmature::UniqueName(const char *wanted, int32 skip) const {
+			NkString base(wanted != nullptr && wanted[0] != '\0' ? wanted : "Os");
+			auto IsTaken = [&](const NkString &n) {
 				for (uint32 i = 0; i < Count(); ++i) {
-					if ((int32)i != sauf && bones[i].name == n) {
+					if ((int32)i != skip && bones[i].name == n) {
 						return true;
 					}
 				}
 				return false;
 			};
-			if (!Pris(base)) {
+			if (!IsTaken(base)) {
 				return base;
 			}
 			// « Os.003 » -> on repart de « Os » (le suffixe numerique de Blender).
-			NkString racine = base;
-			const usize l = racine.Size();
-			if (l > 4 && racine[(uint32)(l - 4)] == '.' && racine[(uint32)(l - 3)] >= '0' && racine[(uint32)(l - 3)] <= '9' &&
-				racine[(uint32)(l - 2)] >= '0' && racine[(uint32)(l - 2)] <= '9' && racine[(uint32)(l - 1)] >= '0' &&
-				racine[(uint32)(l - 1)] <= '9') {
-				racine = NkString(base.CStr(), l - 4);
+			NkString root = base;
+			const usize l = root.Size();
+			if (l > 4 && root[(uint32)(l - 4)] == '.' && root[(uint32)(l - 3)] >= '0' && root[(uint32)(l - 3)] <= '9' &&
+				root[(uint32)(l - 2)] >= '0' && root[(uint32)(l - 2)] <= '9' && root[(uint32)(l - 1)] >= '0' &&
+				root[(uint32)(l - 1)] <= '9') {
+				root = NkString(base.CStr(), l - 4);
 			}
 			// Un nom de cote garde son suffixe de cote A LA FIN (« doigt.001.L ») : la
 			// symetrie le relit.
-			NkString cote;
-			for (const Paire &p : kSuffixes) {
-				for (int32 k = 0; k < 2 && cote.Empty(); ++k) {
+			NkString side;
+			for (const Pair &p : kSuffixes) {
+				for (int32 k = 0; k < 2 && side.Empty(); ++k) {
 					const char *s = k == 0 ? p.g : p.d;
-					if (FinitPar(racine.CStr(), s)) {
-						cote = NkString(s);
-						racine = NkString(racine.CStr(), racine.Size() - std::strlen(s));
+					if (EndsWith(root.CStr(), s)) {
+						side = NkString(s);
+						root = NkString(root.CStr(), root.Size() - std::strlen(s));
 					}
 				}
 			}
 			for (uint32 n = 1; n < 1000; ++n) {
 				char suf[16];
 				std::snprintf(suf, sizeof(suf), ".%03u", n);
-				NkString essai = racine;
-				essai.Append(suf);
-				essai.Append(cote.CStr());
-				if (!Pris(essai)) {
-					return essai;
+				NkString candidate = root;
+				candidate.Append(suf);
+				candidate.Append(side.CStr());
+				if (!IsTaken(candidate)) {
+					return candidate;
 				}
 			}
 			return base;
@@ -332,18 +332,18 @@ namespace nkentseu {
 			const NkArmatureBone src = bones[i];
 			const uint32 n = cuts + 1;
 			// Les enfants d'AVANT (les nouveaux os seront ajoutes apres eux).
-			NkVector<uint32> enfants;
+			NkVector<uint32> children;
 			for (uint32 k = 0; k < Count(); ++k) {
 				if (bones[k].parent == (int32)i) {
-					enfants.PushBack(k);
+					children.PushBack(k);
 				}
 			}
 			bones[i].tail = Lerp(src.head, src.tail, 1.f / (float32)n);
-			int32 precedent = (int32)i;
+			int32 previous = (int32)i;
 			for (uint32 s = 1; s < n; ++s) {
 				const NkVec3f a = Lerp(src.head, src.tail, (float32)s / (float32)n);
 				const NkVec3f b = Lerp(src.head, src.tail, (float32)(s + 1) / (float32)n);
-				const int32 k = Add(src.name.CStr(), a, b, precedent, true);
+				const int32 k = Add(src.name.CStr(), a, b, previous, true);
 				NkArmatureBone &nb = bones[(uint32)k];
 				nb.roll = src.roll;
 				nb.deform = src.deform;
@@ -351,10 +351,10 @@ namespace nkentseu {
 				nb.envelope = src.envelope;
 				nb.segments = src.segments;
 				nb.jointOffset = src.jointOffset; // meme direction, meme roulis : meme repere de joint
-				precedent = k;
+				previous = k;
 			}
-			for (uint32 e = 0; e < (uint32)enfants.Size(); ++e) {
-				bones[enfants[e]].parent = precedent;
+			for (uint32 e = 0; e < (uint32)children.Size(); ++e) {
+				bones[children[e]].parent = previous;
 			}
 			return true;
 		}
@@ -390,13 +390,13 @@ namespace nkentseu {
 				return;
 			}
 			bones[i].head = p;
-			const int32 par = bones[i].parent;
-			if (bones[i].connected && par >= 0) {
+			const int32 parentIndex = bones[i].parent;
+			if (bones[i].connected && parentIndex >= 0) {
 				// La tete est COLLEE a la queue du parent : elle l'entraine, et avec
 				// elle les tetes des freres connectes.
-				bones[(uint32)par].tail = p;
+				bones[(uint32)parentIndex].tail = p;
 				for (uint32 k = 0; k < Count(); ++k) {
-					if (bones[k].parent == par && bones[k].connected) {
+					if (bones[k].parent == parentIndex && bones[k].connected) {
 						bones[k].head = p;
 					}
 				}
@@ -457,46 +457,46 @@ namespace nkentseu {
 			if (i >= Count()) {
 				return -1;
 			}
-			const NkBoneSide cote = Side(i);
-			if (cote == NkBoneSide::NK_BoneSide_Centre) {
+			const NkBoneSide side = Side(i);
+			if (side == NkBoneSide::NK_BoneSide_Center) {
 				return -1;
 			}
-			NkString nomMiroir = MirrorName(bones[i].name.CStr());
-			if (nomMiroir.Empty()) {
+			NkString mirrorName = MirrorName(bones[i].name.CStr());
+			if (mirrorName.Empty()) {
 				// Un os de cote sans suffixe : il recoit le sien, son miroir l'autre.
 				NkString n = bones[i].name;
-				n.Append(cote == NkBoneSide::NK_BoneSide_Gauche ? ".L" : ".R");
+				n.Append(side == NkBoneSide::NK_BoneSide_Left ? ".L" : ".R");
 				Rename(i, n.CStr());
-				nomMiroir = MirrorName(bones[i].name.CStr());
+				mirrorName = MirrorName(bones[i].name.CStr());
 			}
 			const NkArmatureBone src = bones[i];
-			int32 parentMiroir = src.parent;
+			int32 mirrorParent = src.parent;
 			if (src.parent >= 0) {
 				const NkString np = MirrorName(bones[(uint32)src.parent].name.CStr());
 				const int32 pj = np.Empty() ? -1 : Find(np.CStr());
 				if (pj >= 0) {
-					parentMiroir = pj;
+					mirrorParent = pj;
 				}
 			}
-			int32 j = Find(nomMiroir.CStr());
+			int32 j = Find(mirrorName.CStr());
 			if (j < 0) {
-				j = Add(nomMiroir.CStr(), MiroirX(src.head), MiroirX(src.tail), parentMiroir, false);
+				j = Add(mirrorName.CStr(), MirrorX(src.head), MirrorX(src.tail), mirrorParent, false);
 			} else if (j == (int32)i) {
 				return -1;
 			}
 			NkArmatureBone &m = bones[(uint32)j];
-			if (parentMiroir < 0 || !IsAncestor((uint32)j, (uint32)parentMiroir)) {
-				m.parent = parentMiroir;
+			if (mirrorParent < 0 || !IsAncestor((uint32)j, (uint32)mirrorParent)) {
+				m.parent = mirrorParent;
 			}
-			m.head = MiroirX(src.head);
-			m.tail = MiroirX(src.tail);
+			m.head = MirrorX(src.head);
+			m.tail = MirrorX(src.tail);
 			m.connected = src.connected && m.parent >= 0;
 			m.roll = -src.roll;
 			m.deform = src.deform;
 			m.group = src.group;
 			m.envelope = src.envelope;
 			m.segments = src.segments;
-			m.jointOffset = MiroirMatriceX(src.jointOffset);
+			m.jointOffset = MirrorMatrixX(src.jointOffset);
 			return j;
 		}
 
@@ -509,100 +509,100 @@ namespace nkentseu {
 				return a;
 			}
 			// L'echelle du squelette : sa plus grande etendue (pour les feuilles isolees).
-			NkVec3f mn = Origine(world[0]), mx = mn;
+			NkVec3f mn = Origin(world[0]), mx = mn;
 			for (uint32 i = 1; i < n; ++i) {
-				const NkVec3f p = Origine(world[i]);
+				const NkVec3f p = Origin(world[i]);
 				mn = V(p.x < mn.x ? p.x : mn.x, p.y < mn.y ? p.y : mn.y, p.z < mn.z ? p.z : mn.z);
 				mx = V(p.x > mx.x ? p.x : mx.x, p.y > mx.y ? p.y : mx.y, p.z > mx.z ? p.z : mx.z);
 			}
-			const float32 echelle = Len(Sub(mx, mn)) > 1e-4f ? Len(Sub(mx, mn)) : 1.f;
+			const float32 scale = Len(Sub(mx, mn)) > 1e-4f ? Len(Sub(mx, mn)) : 1.f;
 			a.bones.Resize(n);
 			for (uint32 i = 0; i < n; ++i) {
 				NkArmatureBone &b = a.bones[i];
 				b.uid = a.NewUid();
 				b.parent = (parent[i] >= 0 && (uint32)parent[i] < n && parent[i] != (int32)i) ? parent[i] : -1;
-				b.head = Origine(world[i]);
-				char defaut[24];
-				std::snprintf(defaut, sizeof(defaut), "os_%u", i);
-				b.name = (names != nullptr && !names[i].Empty()) ? names[i] : NkString(defaut);
+				b.head = Origin(world[i]);
+				char fallback[24];
+				std::snprintf(fallback, sizeof(fallback), "os_%u", i);
+				b.name = (names != nullptr && !names[i].Empty()) ? names[i] : NkString(fallback);
 			}
 			// Les QUEUES : vers les enfants.
 			for (uint32 i = 0; i < n; ++i) {
 				NkArmatureBone &b = a.bones[i];
-				NkVector<uint32> enfants;
+				NkVector<uint32> children;
 				for (uint32 k = 0; k < n; ++k) {
-					if (a.bones[k].parent == (int32)i && Dist(a.bones[k].head, b.head) > echelle * 1e-4f) {
-						enfants.PushBack(k);
+					if (a.bones[k].parent == (int32)i && Dist(a.bones[k].head, b.head) > scale * 1e-4f) {
+						children.PushBack(k);
 					}
 				}
 				bool pose = false;
-				if (enfants.Size() == 1) {
-					b.tail = a.bones[enfants[0]].head;
+				if (children.Size() == 1) {
+					b.tail = a.bones[children[0]].head;
 					pose = true;
-				} else if (enfants.Size() > 1) {
+				} else if (children.Size() > 1) {
 					// Plusieurs enfants (bassin -> colonne + cuisses, poitrine -> cou +
 					// clavicules) : celui du MILIEU s'il y en a un et que les autres sont
 					// de cote ; sinon leur moyenne (une main vers ses doigts).
-					int32 milieu = -1, central = 0;
-					float32 ecart = 0.f;
-					for (uint32 e = 0; e < (uint32)enfants.Size(); ++e) {
-						const float32 dx = std::fabs(a.bones[enfants[e]].head.x - b.head.x);
-						ecart = dx > ecart ? dx : ecart;
+					int32 middle = -1, central = 0;
+					float32 gap = 0.f;
+					for (uint32 e = 0; e < (uint32)children.Size(); ++e) {
+						const float32 dx = std::fabs(a.bones[children[e]].head.x - b.head.x);
+						gap = dx > gap ? dx : gap;
 					}
-					for (uint32 e = 0; e < (uint32)enfants.Size(); ++e) {
-						const float32 dx = std::fabs(a.bones[enfants[e]].head.x - b.head.x);
-						if (dx < ecart * 0.25f) {
-							milieu = (int32)enfants[e];
+					for (uint32 e = 0; e < (uint32)children.Size(); ++e) {
+						const float32 dx = std::fabs(a.bones[children[e]].head.x - b.head.x);
+						if (dx < gap * 0.25f) {
+							middle = (int32)children[e];
 							++central;
 						}
 					}
-					if (central == 1 && ecart > echelle * 1e-3f) {
-						b.tail = a.bones[(uint32)milieu].head;
+					if (central == 1 && gap > scale * 1e-3f) {
+						b.tail = a.bones[(uint32)middle].head;
 					} else {
 						NkVec3f s = V(0.f, 0.f, 0.f);
-						for (uint32 e = 0; e < (uint32)enfants.Size(); ++e) {
-							s = rigm::Add(s, a.bones[enfants[e]].head);
+						for (uint32 e = 0; e < (uint32)children.Size(); ++e) {
+							s = rigm::Add(s, a.bones[children[e]].head);
 						}
-						b.tail = Mul(s, 1.f / (float32)enfants.Size());
+						b.tail = Mul(s, 1.f / (float32)children.Size());
 					}
-					pose = Dist(b.tail, b.head) > echelle * 1e-4f;
+					pose = Dist(b.tail, b.head) > scale * 1e-4f;
 				}
 				if (!pose) {
 					// Une FEUILLE : prolongee dans la direction du parent, a la moitie
 					// de sa longueur ; une racine isolee, le long de son axe Y.
-					NkVec3f dir = Norm(AxeY(world[i]));
-					float32 l = echelle * 0.05f;
+					NkVec3f dir = Norm(AxisY(world[i]));
+					float32 l = scale * 0.05f;
 					if (b.parent >= 0) {
 						const NkVec3f ph = a.bones[(uint32)b.parent].head;
-						if (Dist(ph, b.head) > echelle * 1e-4f) {
+						if (Dist(ph, b.head) > scale * 1e-4f) {
 							dir = Norm(Sub(b.head, ph));
 							l = Dist(ph, b.head) * 0.5f;
 						}
 					}
-					l = l > echelle * 0.01f ? l : echelle * 0.01f;
+					l = l > scale * 0.01f ? l : scale * 0.01f;
 					b.tail = rigm::Add(b.head, Mul(dir, l));
 				}
 			}
 			// CONNECTE : la tete est sur la queue du parent.
 			for (uint32 i = 0; i < n; ++i) {
 				NkArmatureBone &b = a.bones[i];
-				b.connected = b.parent >= 0 && Dist(b.head, a.bones[(uint32)b.parent].tail) < echelle * 1e-4f;
+				b.connected = b.parent >= 0 && Dist(b.head, a.bones[(uint32)b.parent].tail) < scale * 1e-4f;
 			}
 			// ROULIS puis DECALAGE : JointMatrix(i) doit rendre world[i].
 			for (uint32 i = 0; i < n; ++i) {
 				NkArmatureBone &b = a.bones[i];
 				NkVec3f x0, y, z0;
-				AxesOs(b.head, b.tail, 0.f, x0, y, z0);
+				BoneAxes(b.head, b.tail, 0.f, x0, y, z0);
 				// L'axe du joint le plus perpendiculaire a l'os, projete sur son plan.
-				const NkVec3f jx = Norm(AxeX(world[i]), V(1.f, 0.f, 0.f));
-				const NkVec3f jz = Norm(AxeZ(world[i]), V(0.f, 0.f, 1.f));
-				const bool parX = std::fabs(Dot(jx, y)) <= std::fabs(Dot(jz, y));
-				const NkVec3f cible = parX ? jx : jz;
-				const NkVec3f proj = Sub(cible, Mul(y, Dot(cible, y)));
+				const NkVec3f jx = Norm(AxisX(world[i]), V(1.f, 0.f, 0.f));
+				const NkVec3f jz = Norm(AxisZ(world[i]), V(0.f, 0.f, 1.f));
+				const bool alongX = std::fabs(Dot(jx, y)) <= std::fabs(Dot(jz, y));
+				const NkVec3f target = alongX ? jx : jz;
+				const NkVec3f proj = Sub(target, Mul(y, Dot(target, y)));
 				float32 roll = 0.f;
 				if (Len(proj) > 1e-4f) {
 					const NkVec3f d = Norm(proj);
-					const NkVec3f ref = parX ? x0 : z0; // aligne X sur X du joint (ou Z sur Z)
+					const NkVec3f ref = alongX ? x0 : z0; // aligne X sur X du joint (ou Z sur Z)
 					// x = x0 cos r - z0 sin r est x0 tourne de +r autour de +Y (main
 					// droite) : le roulis est l'angle signe de `ref` a `d` autour de Y.
 					roll = std::atan2(Dot(Cross(ref, d), y), Dot(ref, d));

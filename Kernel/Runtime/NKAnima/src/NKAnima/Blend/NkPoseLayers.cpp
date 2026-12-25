@@ -11,15 +11,15 @@ namespace nkentseu {
 		namespace {
 			/// Le poids d'une couche. MUTATION layers_no_weight : il est ignore (1 partout) --
 			/// une couche a moitie posee s'impose en entier.
-			float32 Poids(const NkPoseLayer &l) {
-				if (rt::NkRtMutated(rt::NK_RT_MUT_LAYERS_NO_WEIGHT)) {
+			float32 LayerWeight(const NkPoseLayer &l) {
+				if (rt::NkRtMutated(rt::NK_RtMutation_Layers_No_Weight)) {
 					return 1.f;
 				}
 				return l.weight < 0.f ? 0.f : (l.weight > 1.f ? 1.f : l.weight);
 			}
 			/// Le poids de la couche sur un os : 1 sans masque, et 1 au-dela du masque (la
 			/// meme regle que NkBlendPose et NkApplyAdditive).
-			float32 PoidsOs(const NkPoseLayer &l, uint32 bone) {
+			float32 LayerBoneWeight(const NkPoseLayer &l, uint32 bone) {
 				return (l.boneWeights.Empty() || bone >= (uint32)l.boneWeights.Size()) ? 1.f : l.boneWeights[bone];
 			}
 		} // namespace
@@ -38,34 +38,34 @@ namespace nkentseu {
 				out = base;
 			}
 			for (const NkPoseLayer &l : mLayers) {
-				const float32 w = Poids(l);
+				const float32 w = LayerWeight(l);
 				if (w <= 0.f) {
 					continue; // la couche ne touche a rien, au bit pres
 				}
-				const NkVector<float32> *os = l.boneWeights.Empty() ? nullptr : &l.boneWeights;
-				if (l.mode == NkPoseLayerMode::NK_POSE_ADDITIVE) {
-					NkApplyAdditive(out, l.pose, w, os);
+				const NkVector<float32> *perBone = l.boneWeights.Empty() ? nullptr : &l.boneWeights;
+				if (l.mode == NkPoseLayerMode::NK_PoseLayerMode_Additive) {
+					NkApplyAdditive(out, l.pose, w, perBone);
 				} else {
-					NkBlendPose(out, l.pose, w, os);
+					NkBlendPose(out, l.pose, w, perBone);
 				}
 			}
 		}
 
 		void NkPoseLayerStack::Contributions(uint32 bone, NkVector<float32> &parts, float32 &basePart) const {
 			parts.Resize(mLayers.Size());
-			float32 reste = 1.f; // ce que les remplacements poses au-dessus laissent passer
+			float32 remaining = 1.f; // ce que les remplacements poses au-dessus laissent passer
 			for (usize i = mLayers.Size(); i-- > 0;) {
 				const NkPoseLayer &l = mLayers[i];
-				float32 w = Poids(l) * PoidsOs(l, bone);
+				float32 w = LayerWeight(l) * LayerBoneWeight(l, bone);
 				w = w < 0.f ? 0.f : (w > 1.f ? 1.f : w);
-				if (l.mode == NkPoseLayerMode::NK_POSE_ADDITIVE) {
+				if (l.mode == NkPoseLayerMode::NK_PoseLayerMode_Additive) {
 					parts[i] = w;
 				} else {
-					parts[i] = w * reste;
-					reste *= 1.f - w;
+					parts[i] = w * remaining;
+					remaining *= 1.f - w;
 				}
 			}
-			basePart = reste;
+			basePart = remaining;
 		}
 
 	} // namespace anim

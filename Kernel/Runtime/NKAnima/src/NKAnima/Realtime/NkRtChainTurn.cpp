@@ -24,13 +24,13 @@ namespace nkentseu {
 				if (shares == nullptr || parentWorld == nullptr || refLocal == nullptr || outLocal == nullptr) {
 					return;
 				}
-				const bool sansAngle = turn.angles[0] == 0.f && turn.angles[1] == 0.f && turn.angles[2] == 0.f;
+				const bool noAngle = turn.angles[0] == 0.f && turn.angles[1] == 0.f && turn.angles[2] == 0.f;
 				// MUTATION turn_no_spread : rien n'est reparti -- le dernier os de la chaine
 				// prend toute la rotation, les autres gardent leur reference.
-				const bool seul = NkRtMutated(NK_RT_MUT_TURN_NO_SPREAD);
+				const bool noSpread = NkRtMutated(NK_RtMutation_Turn_No_Spread);
 				for (uint32 k = 0; k < count; ++k) {
-					const float32 part = seul ? (k + 1u == count ? 1.f : 0.f) : shares[k];
-					if (sansAngle || part == 0.f) {
+					const float32 part = noSpread ? (k + 1u == count ? 1.f : 0.f) : shares[k];
+					if (noAngle || part == 0.f) {
 						outLocal[k] = refLocal[k]; // la reference, au bit pres
 						continue;
 					}

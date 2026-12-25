@@ -19,12 +19,20 @@
 //     v1 = (v0 + h (k (cible - x0) + c v_cible + g)) / (1 + h (c + d) + h^2 k)
 // Elle est inconditionnellement stable : une raideur de 5 000 a 15 images par
 // seconde converge au lieu d'exploser. C'est le critere « le ressort converge sans
-// exploser » du banc ; la mutation NK_RT_MUT_SPRING_EXPLICIT (Euler explicite, un
+// exploser » du banc ; la mutation NK_RtMutation_Spring_Explicit (Euler explicite, un
 // seul pas par image) le fait rougir.
 //
 // Temps reel : cout par image = (os des chaines) x (sous-pas) + le rafraichissement
 // du sous-arbre de chaque os tourne. Aucune allocation apres Setup.
 // =============================================================================
+
+/**
+ * @file NkSpringBones.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le mouvement secondaire à ressorts : des chaînes d'os (queue de cheval, queue, antenne, sangle) qui suivent
+ *        l'animation avec retard, dépassement et poids.
+ * @ingroup NKAnima
+ */
 
 #include "NKAnima/Realtime/NkRtGround.h"
 #include "NKAnima/Realtime/NkRtMath.h"
@@ -34,6 +42,10 @@ namespace nkentseu {
 	namespace anim {
 		namespace rt {
 
+			/**
+			 * @brief Le réglage du ressort d'une chaîne.
+			 * @ingroup NKAnima
+			 */
 			struct NkSpringParams {
 					float32 stiffness = 90.f; ///< k (1/s^2) : le rappel vers la pose animee
 					float32 damping = 9.f;	  ///< c (1/s)   : sur la vitesse RELATIVE a la cible
@@ -42,36 +54,78 @@ namespace nkentseu {
 					float32 maxAngle = 1.3f;  ///< ecart maximal a l'os anime (radians)
 			};
 
+			/**
+			 * @brief Une sphère de collision portée par un joint (la tête, le dos) : les pointes n'y entrent pas.
+			 * @ingroup NKAnima
+			 */
 			struct NkSpringCollider {
 					int32 joint = -1;					  ///< le joint qui porte la sphere
 					NkVec3f offset = {0.f, 0.f, 0.f};	  ///< dans le repere de ce joint
 					float32 radius = 0.1f;
 			};
 
+			/**
+			 * @brief Les chaînes d'os à ressorts d'un personnage.
+			 * Chaque os porte une particule à sa pointe, rappelée vers la pointe animée sous son parent déjà corrigé.
+			 * L'intégration est implicite (Euler rétrograde) en sous-pas fixes : elle est stable quelle que soit la raideur.
+			 * Aucune allocation après Setup ; une instance par personnage.
+			 * @ingroup NKAnima
+			 */
 			class NkSpringBones {
 				public:
-					/// Ajoute une chaine : `joints` du plus proche du corps au bout. Le
-					/// parent du premier est l'ANCRE (il suit l'animation). Rend l'indice
-					/// de la chaine, ou -1. A appeler apres Setup.
+					/**
+					 * @brief Ajoute une chaîne, à appeler après Setup.
+					 * @param joints Les joints de la chaîne, du plus proche du corps au bout ; le parent du premier est l'ancre (il
+					 *               suit l'animation).
+					 * @param count Le nombre de joints.
+					 * @param params Le réglage du ressort (copié).
+					 * @param weight Le dosage, de 0 (l'animation) à 1.
+					 * @return L'indice de la chaîne, ou -1.
+					 */
 					int32 AddChain(const uint32 *joints, uint32 count, const NkSpringParams &params, float32 weight = 1.f);
-					/// Les chaines dont le nom des os contient l'un des mots (« ponytail »,
-					/// « hair », « tail », « spring », « jiggle »...) : chaque suite d'os
-					/// ainsi nommes, du parent a l'enfant, devient une chaine.
+					/**
+					 * @brief Ajoute les chaînes dont le nom des os contient l'un des mots (« ponytail », « hair », « tail », «
+					 *        spring », « jiggle »...) : chaque suite d'os ainsi nommés, du parent à l'enfant, devient une chaîne.
+					 * @param words Les mots cherchés.
+					 * @param wordCount Le nombre de mots.
+					 * @param params Le réglage du ressort de chaque chaîne (copié).
+					 * @return Le nombre de chaînes ajoutées ; 0 avant Setup.
+					 */
 					uint32 AddChainsByName(const char *const *words, uint32 wordCount, const NkSpringParams &params);
 
-					/// Le squelette et sa pose de repos MONDE (les longueurs, les pointes).
+					/**
+					 * @brief Pose le squelette et sa pose de repos monde (les longueurs, les pointes).
+					 * @param rig Le squelette ; gardé par adresse, il doit vivre plus longtemps que l'instance.
+					 * @param bindWorld La pose de repos monde, une matrice par joint (copiée).
+					 * @return false si `bindWorld` est nul ou le squelette vide.
+					 */
 					bool Setup(const NkRtRig &rig, const math::NkMat4f *bindWorld);
-					/// Les particules sur la pose donnee, vitesses nulles (debut, teleportation).
+					/**
+					 * @brief Pose les particules sur la pose donnée, vitesses nulles (début, téléportation).
+					 * @param world La pose monde, une matrice par joint.
+					 */
 					void Reset(const math::NkMat4f *world);
-					/// Une image : corrige `world` (pose animee entrante, deja en monde) en
-					/// place. `local` = la pose animee locale (pour rafraichir les sous-arbres).
-					/// `ground` (facultatif) : les pointes ne traversent pas le sol de l'hote.
+					/**
+					 * @brief Calcule une image : corrige en place la pose animée entrante, déjà en monde.
+					 * @param rig Le squelette.
+					 * @param local La pose animée locale, pour rafraîchir les sous-arbres.
+					 * @param world La pose animée monde ; modifiée en place.
+					 * @param dt Le pas de temps, en secondes (découpé en sous-pas d'au plus maxSubstep).
+					 * @param ground Optionnel (nullptr) : le sol de l'hôte, que les pointes ne traversent pas.
+					 */
 					void Apply(const NkRtRig &rig, const math::NkMat4f *local, math::NkMat4f *world, float32 dt,
 							   const NkRtGround *ground = nullptr);
 
+					/**
+					 * @brief Ajoute une sphère de collision.
+					 * @param c La sphère (copiée).
+					 */
 					void AddCollider(const NkSpringCollider &c) {
 						mColliders.PushBack(c);
 					}
+					/**
+					 * @brief Retire toutes les sphères de collision.
+					 */
 					void ClearColliders() {
 						mColliders.Clear();
 					}
@@ -81,24 +135,48 @@ namespace nkentseu {
 					float32 teleportDistance = 1.0f; ///< un saut de l'ancre plus grand : Reset
 					float32 groundRadius = 0.02f;	 ///< distance gardee au sol par les pointes (m)
 
+					/**
+					 * @brief Le nombre de chaînes.
+					 * @return Le nombre de chaînes ajoutées.
+					 */
 					[[nodiscard]] uint32 ChainCount() const noexcept {
 						return (uint32)mChains.Size();
 					}
-					/// La chaine `i` : son reglage (modifiable) et son dosage (0 : l'animation).
+					/**
+					 * @brief Le réglage de la chaîne `i`, modifiable.
+					 * @param i L'indice de la chaîne (non vérifié).
+					 * @return Le réglage, possédé par l'instance.
+					 */
 					NkSpringParams &Params(uint32 i) {
 						return mChains[i].params;
 					}
+					/**
+					 * @brief Le dosage de la chaîne `i`, modifiable : 0 rend l'animation, 1 le ressort.
+					 * @param i L'indice de la chaîne (non vérifié).
+					 * @return Le dosage, possédé par l'instance.
+					 */
 					float32 &Weight(uint32 i) {
 						return mChains[i].weight;
 					}
-					/// L'ecart angulaire (radians) entre l'os simule et l'os anime, le plus
-					/// grand de la derniere image -- ce que le banc et les demos lisent.
+					/**
+					 * @brief Le plus grand écart angulaire entre l'os simulé et l'os animé à la dernière image, que le banc et les
+					 *        démos lisent.
+					 * @return L'écart, en radians.
+					 */
 					[[nodiscard]] float32 LastMaxDeviation() const noexcept {
 						return mLastMaxDev;
 					}
-					/// La pointe simulee du `k`-ieme os de la chaine `i` (monde).
+					/**
+					 * @brief La pointe simulée du `k`-ième os de la chaîne `i`.
+					 * @param i L'indice de la chaîne.
+					 * @param k L'indice de l'os dans la chaîne.
+					 * @return La pointe, dans le monde ; {0, 0, 0} hors des bornes.
+					 */
 					[[nodiscard]] NkVec3f Tip(uint32 i, uint32 k) const;
-					/// La plus grande vitesse de pointe de la derniere image (m/s).
+					/**
+					 * @brief La plus grande vitesse de pointe de la dernière image.
+					 * @return La vitesse, en m/s.
+					 */
 					[[nodiscard]] float32 LastMaxSpeed() const noexcept {
 						return mLastMaxSpeed;
 					}

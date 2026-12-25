@@ -1,5 +1,13 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkRtBend.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief L'os d'aide d'une articulation qui plie (coude, genou) : sa rotation à mi-flexion, la répartition des poids
+ *        de peau, et la mesure du volume gardé.
+ * @ingroup NKAnima
+ */
+
 // =============================================================================
 // Realtime/NkRtBend.h — L'OS D'AIDE D'UNE ARTICULATION QUI PLIE (coude, genou)
 // (13/10/2026).
@@ -53,33 +61,56 @@ namespace nkentseu {
 	namespace anim {
 		namespace rt {
 
-			/// LA ROTATION LOCALE DE L'OS D'AIDE. Il est l'enfant du MEME parent que l'os
-			/// qui plie, au meme pivot, avec la meme matrice de liaison. `childRef` : la
-			/// rotation locale de l'os qui plie dans sa pose de liaison ; `childLocal` : sa
-			/// rotation locale courante. L'os d'aide prend la part `share` (0,5 : la
-			/// bissectrice) de ce qui les separe : childRef * (childRef^-1 * childLocal)^share.
-			/// Sans flexion, c'est childRef au bit pres.
+			/**
+			 * @brief La rotation locale de l'os d'aide : la part `share` de ce qui sépare la rotation courante de l'os qui
+			 *        plie de sa rotation de liaison.
+			 * Elle vaut childRef * (childRef^-1 * childLocal)^share. L'os d'aide est l'enfant du même parent que l'os qui
+			 * plie, au même pivot, avec la même matrice de liaison.
+			 * @param childRef La rotation locale de l'os qui plie, dans sa pose de liaison.
+			 * @param childLocal La rotation locale courante de l'os qui plie.
+			 * @param share La part prise (0,5 par défaut : la bissectrice).
+			 * @return La rotation locale de l'os d'aide ; childRef au bit près sans flexion.
+			 * @ingroup NKAnima
+			 */
 			[[nodiscard]] NkRtQuat NkRtBendHelperRotation(const NkRtQuat &childRef, const NkRtQuat &childLocal, float32 share = 0.5f) noexcept;
 
-			/// REPARTIT LE POIDS DE PEAU d'un sommet a cheval sur l'articulation. `joints`
-			/// / `weights` : ses influences (`influenceCount` au plus, poids nul = case
-			/// libre). `parentSide` / `childSide` : les joints du cote du haut et du cote du
-			/// bas (l'os et, s'il en a, ses os de torsion). Si le sommet est porte des deux
-			/// cotes (wp et wc), l'os d'aide `helperJoint` recoit 2 x min(wp, wc), le plus
-			/// petit cote est vide, le plus grand garde la difference (ses joints dans les
-			/// memes proportions) : la somme des poids ne change pas, et le nombre de cases
-			/// occupees n'augmente jamais. Un sommet porte d'un seul cote n'est pas touche.
-			/// Rend le poids passe a l'os d'aide.
+			/**
+			 * @brief Répartit le poids de peau d'un sommet à cheval sur l'articulation, au profit de l'os d'aide.
+			 * Si le sommet est porté des deux côtés (poids wp en haut, wc en bas), l'os d'aide reçoit 2 x min(wp, wc), le plus
+			 * petit côté est vidé, le plus grand garde la différence (ses os dans les mêmes proportions). La somme des poids
+			 * ne change pas et le nombre de cases occupées n'augmente jamais.
+			 * @param joints Les os qui influencent le sommet (`influenceCount` cases), réécrits.
+			 * @param weights Leurs poids (un poids nul : case libre), réécrits.
+			 * @param influenceCount Le nombre de cases d'influence du sommet.
+			 * @param parentSide Les os du côté du haut (l'os et ses os de torsion).
+			 * @param parentCount Le nombre d'os du côté du haut.
+			 * @param childSide Les os du côté du bas.
+			 * @param childCount Le nombre d'os du côté du bas.
+			 * @param helperJoint L'indice de l'os d'aide.
+			 * @return Le poids passé à l'os d'aide ; 0 pour un sommet porté d'un seul côté (il n'est pas touché).
+			 * @ingroup NKAnima
+			 */
 			float32 NkRtBendReweight(uint32 *joints, float32 *weights, uint32 influenceCount, const uint32 *parentSide, uint32 parentCount,
 									 const uint32 *childSide, uint32 childCount, uint32 helperJoint) noexcept;
 
-			/// LA MESURE. Ce qu'un point de peau garde de sa distance au pivot quand il est
-			/// le melange lineaire de deux os tournes de `angle` (radians) l'un par rapport
-			/// a l'autre, a la fraction `b` du second (0 : le premier os seul, 1 : le
-			/// second) : sqrt((1-b)^2 + b^2 + 2 b (1-b) cos(angle)). A b = 0,5 : cos(angle/2).
+			/**
+			 * @brief La mesure : ce qu'un point de peau garde de sa distance au pivot quand il est le mélange linéaire de deux
+			 *        os tournés l'un par rapport à l'autre.
+			 * Elle vaut sqrt((1-b)^2 + b^2 + 2 b (1-b) cos(angle)) ; à b = 0,5, cos(angle / 2).
+			 * @param angle L'angle entre les deux os, en radians.
+			 * @param b La fraction du second os, de 0 (le premier seul) à 1 (le second seul).
+			 * @return La part de la distance au pivot gardée (1 : aucune perte de volume).
+			 * @ingroup NKAnima
+			 */
 			[[nodiscard]] float32 NkRtBlendRadius(float32 angle, float32 b) noexcept;
-			/// La meme, avec un os d'aide a mi-flexion et les poids repartis par
-			/// NkRtBendReweight : le point se melange entre deux os a angle / 2.
+			/**
+			 * @brief La même mesure avec un os d'aide à mi-flexion et les poids répartis par NkRtBendReweight : le point se
+			 *        mélange entre deux os à angle / 2.
+			 * @param angle L'angle de flexion, en radians.
+			 * @param b La fraction du second os, de 0 à 1.
+			 * @return La part de la distance au pivot gardée.
+			 * @ingroup NKAnima
+			 */
 			[[nodiscard]] float32 NkRtBendRadius(float32 angle, float32 b) noexcept;
 
 		} // namespace rt
