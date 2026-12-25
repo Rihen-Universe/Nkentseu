@@ -33,6 +33,7 @@ namespace nkentseu::converse {
 
 	namespace callbackdetail {
 		/**
+		 * @fn Decode
 		 * @brief Décode un composant d'URL : « %XX » devient l'octet, « + » devient une espace.
 		 * @param s le texte encodé.
 		 * @return le texte décodé.
@@ -67,6 +68,7 @@ namespace nkentseu::converse {
 			return o;
 		}
 		/**
+		 * @fn Parameter
 		 * @brief Lit la valeur d'un paramètre dans une chaîne de requête « a=1&b=2 », décodée.
 		 * @param request la chaîne de requête, sans le « ? ».
 		 * @param name le nom du paramètre.
@@ -90,6 +92,7 @@ namespace nkentseu::converse {
 			return false;
 		}
 		/**
+		 * @fn Number
 		 * @brief Écrit un entier non signé en décimal.
 		 * @param v la valeur.
 		 * @return le texte décimal de v.
@@ -109,6 +112,7 @@ namespace nkentseu::converse {
 	} // namespace retourdetail
 
 	/**
+	 * @class NkOAuthLocalCallback
 	 * @brief L'écoute d'UN retour de navigateur sur 127.0.0.1.
 	 * @ingroup ConverseModule
 	 */
@@ -122,6 +126,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn Start
 			 * @brief Ouvre l'écoute sur 127.0.0.1, au premier port libre à partir de premier (40 essais).
 			 * Une écoute précédente est d'abord fermée.
 			 * @param expectedState le « state » tiré pour cette tentative ; un retour qui porte un autre état est
@@ -149,6 +154,7 @@ namespace nkentseu::converse {
 				return mPort != 0u;
 			}
 			/**
+			 * @fn Stop
 			 * @brief Ferme l'écoute et toutes les connexions en cours.
 			 */
 			void Stop() {
@@ -159,6 +165,7 @@ namespace nkentseu::converse {
 				mPort = 0u;
 			}
 			/**
+			 * @fn Active
 			 * @brief Dit si l'écoute est ouverte.
 			 * @return true si un port est tenu.
 			 */
@@ -166,6 +173,7 @@ namespace nkentseu::converse {
 				return mPort != 0u;
 			}
 			/**
+			 * @fn Address
 			 * @brief L'adresse de retour à donner au fournisseur : « http://127.0.0.1:<port><chemin> ».
 			 * @return l'adresse complète.
 			 */
@@ -174,6 +182,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn Probe
 			 * @brief Regarde, sans bloquer, si le navigateur est revenu avec un code.
 			 * Après un retour, l'écoute est fermée : un seul retour par tentative.
 			 * @param code vidé, puis reçoit le code d'autorisation (vide en cas de refus).
@@ -298,6 +307,7 @@ namespace nkentseu::converse {
 	};
 
 	/**
+	 * @fn NkOAuthAppCallback
 	 * @brief L'écoute unique de l'application, pour les services posés dans le kit (une connexion à la fois).
 	 * @return une référence vers l'instance unique.
 	 */
@@ -306,6 +316,7 @@ namespace nkentseu::converse {
 		return r;
 	}
 	/**
+	 * @fn NkOAuthStartCallback
 	 * @brief Démarre l'écoute de l'application et donne l'adresse de retour (service NkAiConnexionServices du kit).
 	 * @param state le « state » tiré pour cette tentative.
 	 * @param address reçoit l'adresse de retour à donner au fournisseur.
@@ -318,6 +329,7 @@ namespace nkentseu::converse {
 		return true;
 	}
 	/**
+	 * @fn NkOAuthProbeCallback
 	 * @brief Sonde l'écoute de l'application (voir NkOAuthLocalCallback::Probe).
 	 * @param code reçoit le code d'autorisation.
 	 * @param error reçoit la raison d'un refus.
@@ -327,6 +339,7 @@ namespace nkentseu::converse {
 		return NkOAuthAppCallback().Probe(code, error);
 	}
 	/**
+	 * @fn NkOAuthStopCallback
 	 * @brief Ferme l'écoute de l'application.
 	 */
 	inline void NkOAuthStopCallback() {

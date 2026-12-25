@@ -36,12 +36,14 @@
 namespace nkentseu::converse {
 
 	/**
+	 * @enum NkAIChatState
 	 * @brief L'état d'un tour de conversation en flux : en cours, fini ou annulé.
 	 * @ingroup ConverseModule
 	 */
 	enum class NkAIChatState : nkentseu::uint8 { NK_AIChatState_In_Progress = 0, NK_AIChatState_Finished, NK_AIChatState_Cancelled };
 
 	/**
+	 * @struct NkAIChatTask
 	 * @brief L'objet que partagent l'interface et le fil d'un tour en flux : réglages, clé et requête à l'aller ;
 	 *        texte reçu, morceaux et réponse au retour.
 	 * Le texte et le compte de morceaux se lisent sous le verrou ; la réponse se lit après la publication de l'état.
@@ -64,6 +66,7 @@ namespace nkentseu::converse {
 			nkentseu::NkAtomic<nkentseu::uint32> parts{2u};
 
 			/**
+			 * @fn State
 			 * @brief L'état du tour, lu avec l'ordre mémoire « acquire ».
 			 * @return l'état courant.
 			 */
@@ -71,6 +74,7 @@ namespace nkentseu::converse {
 				return static_cast<NkAIChatState>(state.Load(nkentseu::NkMemoryOrder::NK_MemoryOrder_Acquire));
 			}
 			/**
+			 * @fn Release
 			 * @brief Rend sa part de l'objet ; le dernier des deux (interface, fil) qui lâche le libère.
 			 * @note Après cet appel, l'appelant ne touche plus l'objet, ni en lecture ni en écriture.
 			 */
@@ -81,6 +85,7 @@ namespace nkentseu::converse {
 	};
 
 	/**
+	 * @fn NkAIChatWork
 	 * @brief Le travail du fil : discute avec le fournisseur, ajoute chaque morceau reçu au texte, puis publie la fin
 	 *        et lâche.
 	 * @param t la tâche (rien ne se passe si elle est nulle).
@@ -104,6 +109,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @class NkAIChatSend
 	 * @brief La poignée côté interface d'un tour en flux : Lancer, lire le texte qui arrive, Recolter, Annuler.
 	 * @ingroup ConverseModule
 	 */
@@ -113,6 +119,7 @@ namespace nkentseu::converse {
 				Cancel(); // ⚠️ le destructeur annule, il n'attend pas
 			}
 			/**
+			 * @fn InProgress
 			 * @brief Dit si un tour est en vol.
 			 * @return true entre Lancer et la récolte (ou l'annulation).
 			 */
@@ -120,6 +127,7 @@ namespace nkentseu::converse {
 				return mTask != nullptr;
 			}
 			/**
+			 * @fn Launch
 			 * @brief Lance un tour de conversation en flux sur un fil détaché.
 			 * @param r les réglages du fournisseur.
 			 * @param key la clé du fournisseur (copiée dans la tâche, effacée à la fin du tour).
@@ -145,6 +153,7 @@ namespace nkentseu::converse {
 				return true;
 			}
 			/**
+			 * @fn TextInProgress
 			 * @brief Le texte reçu jusqu'ici, copié sous le verrou, pour l'afficher pendant le flux.
 			 * @param chunks s'il n'est pas nul, reçoit le nombre de morceaux reçus.
 			 * @return une copie du texte, ou une chaîne vide si aucun tour n'est en vol.
@@ -158,6 +167,7 @@ namespace nkentseu::converse {
 				return mTask->text;
 			}
 			/**
+			 * @fn Harvest
 			 * @brief À appeler à chaque image : rend true une seule fois, quand le tour s'achève, et libère la
 			 *        poignée.
 			 * @param out reçoit la réponse du tour.
@@ -178,6 +188,7 @@ namespace nkentseu::converse {
 				return true;
 			}
 			/**
+			 * @fn Cancel
 			 * @brief Arrêter : le travailleur coupe la requête au paquet suivant.
 			 */
 			void Cancel() {
@@ -189,6 +200,7 @@ namespace nkentseu::converse {
 				mSeconds = mClock.Elapsed().ToSeconds();
 			}
 			/**
+			 * @fn Images
 			 * @brief Le nombre d'images passées pendant l'attente : la preuve que la fenêtre n'a pas gelé.
 			 * @return le compte des Recolter appelés pendant que le tour tournait.
 			 */
@@ -196,6 +208,7 @@ namespace nkentseu::converse {
 				return mImages;
 			}
 			/**
+			 * @fn Seconds
 			 * @brief Le temps écoulé : pendant l'attente, la mesure en direct ; après, la durée du dernier tour.
 			 * @return des secondes.
 			 */
@@ -214,6 +227,7 @@ namespace nkentseu::converse {
 	//  LA SONDE : lister les modeles / tester la connexion, sans geler
 	// ═══════════════════════════════════════════════════════════════════════
 	/**
+	 * @struct NkAIProbeTask
 	 * @brief L'objet partagé d'une sonde (lister les modèles ou tester la connexion) qui tourne sur un autre fil.
 	 * @ingroup ConverseModule
 	 */
@@ -227,6 +241,7 @@ namespace nkentseu::converse {
 			nkentseu::NkAtomicBool finished{false};
 			nkentseu::NkAtomic<nkentseu::uint32> parts{2u};
 			/**
+			 * @fn Release
 			 * @brief Rend sa part de l'objet ; le dernier des deux (interface, fil) qui lâche le libère.
 			 */
 			void Release() {
@@ -236,6 +251,7 @@ namespace nkentseu::converse {
 	};
 
 	/**
+	 * @class NkAIProbe
 	 * @brief La poignée côté interface d'une sonde de fournisseur : lister les modèles ou tester la connexion, sans
 	 *        geler.
 	 * @ingroup ConverseModule
@@ -246,6 +262,7 @@ namespace nkentseu::converse {
 				Forget();
 			}
 			/**
+			 * @fn InProgress
 			 * @brief Dit si une sonde est en vol.
 			 * @return true entre Lancer et la récolte (ou l'oubli).
 			 */
@@ -253,6 +270,7 @@ namespace nkentseu::converse {
 				return mTask != nullptr;
 			}
 			/**
+			 * @fn Launch
 			 * @brief Lance une sonde sur un fil détaché ; une sonde précédente est d'abord oubliée.
 			 * @param r les réglages du fournisseur.
 			 * @param key la clé du fournisseur (effacée dès la fin de la sonde).
@@ -277,6 +295,7 @@ namespace nkentseu::converse {
 				thread.Detach();
 			}
 			/**
+			 * @fn Harvest
 			 * @brief Rend true une seule fois, quand la sonde a fini ; les sorties sont alors remplies.
 			 * @param diag reçoit le diagnostic.
 			 * @param message reçoit le message lisible.
@@ -297,6 +316,7 @@ namespace nkentseu::converse {
 				return true;
 			}
 			/**
+			 * @fn Forget
 			 * @brief Abandonne la sonde en cours sans l'attendre : son résultat ne sera jamais lu.
 			 */
 			void Forget() {

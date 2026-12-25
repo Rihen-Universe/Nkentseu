@@ -47,6 +47,7 @@
 namespace nkentseu::converse {
 
 	/**
+	 * @struct NkConverseModelInfo
 	 * @brief Ce qu'on sait d'un modèle : nom, taille en paramètres, quantification, famille, octets et capacités.
 	 * Capacités : pensée (« thinking »), vision, outils ; alias dit qu'un nom Claude est un alias du CLI (« opus »).
 	 * @ingroup ConverseModule
@@ -67,6 +68,7 @@ namespace nkentseu::converse {
 	//  L'EFFORT -> LE BUDGET DE REPONSE
 	// ═══════════════════════════════════════════════════════════════════════
 	/**
+	 * @fn NkConverseBudgetEffort
 	 * @brief Traduit un cran d'effort du panneau en budget de réponse, en jetons.
 	 * Une seule table pour tous les hôtes : 512, 2048, 8192, puis aucun plafond au cran le plus haut.
 	 * @param step le cran choisi, de 0 à crans - 1.
@@ -86,6 +88,7 @@ namespace nkentseu::converse {
 
 	namespace modelsdetail {
 		/**
+		 * @fn Compact
 		 * @brief Retire d'un JSON les blancs hors des chaînes, pour que les lecteurs à la lettre (« "cle":" ») le
 		 *        lisent.
 		 * Les blancs dans les chaînes et les guillemets échappés restent.
@@ -121,6 +124,7 @@ namespace nkentseu::converse {
 		}
 
 		/**
+		 * @fn Field
 		 * @brief Lit la chaîne qui suit « "cle":" » jusqu'au guillemet fermant, dans une plage du texte.
 		 * @param j le texte JSON compact.
 		 * @param from la position où commencer la recherche.
@@ -146,6 +150,7 @@ namespace nkentseu::converse {
 			return true;
 		}
 		/**
+		 * @fn Number
 		 * @brief Lit l'entier qui suit « "cle": », dans une plage du texte.
 		 * @param j le texte JSON compact.
 		 * @param from la position où commencer la recherche.
@@ -168,6 +173,7 @@ namespace nkentseu::converse {
 		}
 
 		/**
+		 * @fn Capture
 		 * @brief Lance une ligne de commande et récupère sa sortie (sortie standard et erreurs mêlées).
 		 * @param line la ligne de commande complète.
 		 * @param output reçoit la sortie.
@@ -240,6 +246,7 @@ namespace nkentseu::converse {
 	//  OLLAMA
 	// ═══════════════════════════════════════════════════════════════════════
 	/**
+	 * @fn NkConverseOllamaModels
 	 * @brief Liste les modèles d'un service Ollama (/api/tags).
 	 * @param host l'adresse du service (« http://127.0.0.1:11434 » si nulle).
 	 * @param out vidé, puis reçoit les modèles.
@@ -308,6 +315,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkConverseOllamaLoaded
 	 * @brief Dit si un modèle est chargé en mémoire par Ollama, et où (/api/ps, ce que montre « ollama ps »).
 	 * @param host l'adresse du service (« http://127.0.0.1:11434 » si nulle).
 	 * @param name le nom du modèle.
@@ -350,6 +358,7 @@ namespace nkentseu::converse {
 	//  CLAUDE (le CLI)
 	// ═══════════════════════════════════════════════════════════════════════
 	/**
+	 * @fn NkConverseClaudeModels
 	 * @brief Les noms de modèles que « claude --help » documente pour --model.
 	 * @param out vidé, puis reçoit les modèles.
 	 * @param pattern en cas d'échec, la raison (CLI absent, aide sans l'option).
@@ -421,6 +430,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkConverseBase64File
 	 * @brief Le contenu d'un fichier en base64, pour le champ « images » d'Ollama.
 	 * @param path le chemin du fichier.
 	 * @param out reçoit le texte base64.
@@ -450,6 +460,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkConverseDescribeModel
 	 * @brief Une ligne de description d'un modèle : taille, lieu et usage, tirés de ses capacités et de sa famille.
 	 * @param m le modèle.
 	 * @param remote true pour un modèle du CLI Claude (distant), false pour un modèle local.

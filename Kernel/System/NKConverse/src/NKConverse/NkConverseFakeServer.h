@@ -53,6 +53,7 @@
 namespace nkentseu::converse {
 
 	/**
+	 * @class NkFakeAIServer
 	 * @brief Un faux serveur local qui parle comme Ollama, un serveur compatible OpenAI et l'API Anthropic, pour les
 	 *        bancs.
 	 * Il écoute sur 127.0.0.1, rejoue des tours préparés (texte en morceaux, appels d'outils, refus) et garde ce
@@ -62,6 +63,7 @@ namespace nkentseu::converse {
 	class NkFakeAIServer {
 		public:
 			/**
+			 * @struct Model
 			 * @brief Un modèle que le faux serveur annonce : nom, outils, vision, taille et quantification.
 			 */
 			struct Model {
@@ -77,6 +79,7 @@ namespace nkentseu::converse {
 					NkString quant = NkString("Q4_K_M");
 			};
 			/**
+			 * @struct Turn
 			 * @brief Une réponse préparée : des morceaux de texte, des appels d'outils, ou un refus du modèle
 			 *        (Anthropic).
 			 */
@@ -112,6 +115,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn Start
 			 * @brief Ouvre l'écoute sur 127.0.0.1, au premier port libre à partir de premier (40 essais), et lance le
 			 *        fil du serveur.
 			 * @param first le premier port essayé.
@@ -139,6 +143,7 @@ namespace nkentseu::converse {
 				return true;
 			}
 			/**
+			 * @fn Stop
 			 * @brief Arrête le fil du serveur (en l'attendant) et ferme l'écoute.
 			 */
 			void Stop() {
@@ -152,6 +157,7 @@ namespace nkentseu::converse {
 				mPort = 0u;
 			}
 			/**
+			 * @fn Port
 			 * @brief Le port d'écoute.
 			 * @return le port, ou 0 si le serveur est arrêté.
 			 */
@@ -159,6 +165,7 @@ namespace nkentseu::converse {
 				return mPort;
 			}
 			/**
+			 * @fn Address
 			 * @brief L'adresse de base du serveur : « http://127.0.0.1:<port> ».
 			 * @return l'adresse.
 			 */
@@ -169,6 +176,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn Push
 			 * @brief Ajoute un tour à la file des réponses ; chaque requête de conversation en consomme un.
 			 * @param t le tour à rejouer.
 			 */
@@ -177,6 +185,7 @@ namespace nkentseu::converse {
 				mTurns.PushBack(t);
 			}
 			/**
+			 * @fn PushText
 			 * @brief Raccourci : ajoute un tour de texte, livré en morceaux.
 			 * @param chunks les morceaux de texte, dans l'ordre.
 			 * @param n leur nombre.
@@ -188,6 +197,7 @@ namespace nkentseu::converse {
 				Push(t);
 			}
 			/**
+			 * @fn PushTool
 			 * @brief Raccourci : ajoute un tour qui appelle un outil, précédé d'un texte si on le donne.
 			 * @param name le nom de l'outil appelé.
 			 * @param argumentsJson les arguments en JSON (« {} » si nul).
@@ -204,6 +214,7 @@ namespace nkentseu::converse {
 				Push(t);
 			}
 			/**
+			 * @fn RemainingTurns
 			 * @brief Le nombre de tours préparés qui n'ont pas encore servi.
 			 * @return la taille de la file.
 			 */
@@ -212,6 +223,7 @@ namespace nkentseu::converse {
 				return static_cast<nkentseu::uint32>(mTurns.Size());
 			}
 			/**
+			 * @fn Requests
 			 * @brief Le nombre de requêtes de conversation reçues.
 			 * @return le nombre de corps gardés.
 			 */
@@ -220,6 +232,7 @@ namespace nkentseu::converse {
 				return static_cast<nkentseu::uint32>(mBody.Size());
 			}
 			/**
+			 * @fn Request
 			 * @brief Le corps d'une requête de conversation reçue.
 			 * @param i son rang, dans l'ordre d'arrivée.
 			 * @return le corps, ou une chaîne vide si i est hors limites.
@@ -229,6 +242,7 @@ namespace nkentseu::converse {
 				return i < mBody.Size() ? mBody[i] : NkString();
 			}
 			/**
+			 * @fn LastRequest
 			 * @brief Le corps de la dernière requête de conversation reçue.
 			 * @return le corps, ou une chaîne vide s'il n'y en a pas.
 			 */
@@ -237,6 +251,7 @@ namespace nkentseu::converse {
 				return mBody.Empty() ? NkString() : mBody[mBody.Size() - 1];
 			}
 			/**
+			 * @fn Calls
 			 * @brief Le nombre de requêtes reçues, tous chemins confondus (« GET /api/tags »...).
 			 * @return le nombre de chemins gardés.
 			 */
@@ -245,6 +260,7 @@ namespace nkentseu::converse {
 				return static_cast<nkentseu::uint32>(mPaths.Size());
 			}
 			/**
+			 * @fn Paths
 			 * @brief Tous les chemins demandés, un par ligne (« DELETE /api/delete »...).
 			 * @return le texte des chemins.
 			 */
@@ -256,6 +272,7 @@ namespace nkentseu::converse {
 				return t;
 			}
 			/**
+			 * @fn Headers
 			 * @brief Les en-têtes de chaque requête reçue, pour que le banc vérifie ce qui est réellement parti.
 			 * Pour chaque requête : « METHODE /chemin », puis une ligne par en-tête, puis « ==== » sur sa ligne.
 			 * @return le texte de toutes les requêtes, dans l'ordre.
@@ -273,6 +290,7 @@ namespace nkentseu::converse {
 			 */
 			bool requireVersion = false;
 			/**
+			 * @fn ModelNames
 			 * @brief Les noms des modèles encore servis (après un DELETE /api/delete), séparés par des virgules.
 			 * @return la liste des noms.
 			 */

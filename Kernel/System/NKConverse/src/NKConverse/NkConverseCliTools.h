@@ -39,6 +39,7 @@
 namespace nkentseu::converse {
 
 	/**
+	 * @struct NkCliTool
 	 * @brief Un outil officiel. Les drapeaux viennent de la documentation de chaque éditeur (date dans `source`).
 	 * @ingroup ConverseModule
 	 */
@@ -52,6 +53,7 @@ namespace nkentseu::converse {
 	};
 
 	/**
+	 * @fn NkCliTools
 	 * @brief Les outils officiels en ligne de commande connus : Claude Code, Codex, Gemini CLI, Grok Build et Copilot
 	 *        CLI.
 	 * Pour chacun : identifiant, nom, exécutable, arguments du mode sans tête, geste de connexion et source vérifiée.
@@ -74,6 +76,7 @@ namespace nkentseu::converse {
 		return k;
 	}
 	/**
+	 * @fn NkCliToolFind
 	 * @brief Cherche un outil connu par son identifiant (« codex », « gemini-cli »...).
 	 * @param id l'identifiant.
 	 * @return l'outil, ou nullptr s'il est inconnu.
@@ -90,6 +93,7 @@ namespace nkentseu::converse {
 	namespace toolsdetail {
 		constexpr int32 kMax = 16;
 		/**
+		 * @struct State
 		 * @brief L'état partagé des outils : ceux que l'utilisateur a accordés, les remplacements des bancs, le
 		 *        compte des lancements.
 		 */
@@ -101,6 +105,7 @@ namespace nkentseu::converse {
 				uint32 launches = 0; ///< combien de fois un outil a été lancé (le banc le lit)
 		};
 		/**
+		 * @fn E
 		 * @brief L'état unique des outils.
 		 * @return une référence vers l'instance unique.
 		 */
@@ -109,6 +114,7 @@ namespace nkentseu::converse {
 			return e;
 		}
 		/**
+		 * @fn SafeArgument
 		 * @brief Prépare une invite pour la passer en argument : guillemets, %, ^, !, retours et tabulations
 		 *        neutralisés.
 		 * @param prompt l'invite.
@@ -133,6 +139,7 @@ namespace nkentseu::converse {
 	} // namespace outilsdetail
 
 	/**
+	 * @fn NkCliToolGrant
 	 * @brief Accorde le droit de lancer un outil ; à appeler au seul clic « Utiliser cet outil » de l'interface.
 	 * @param id l'identifiant de l'outil.
 	 */
@@ -145,6 +152,7 @@ namespace nkentseu::converse {
 			e.granted[e.nGranted++] = id;
 	}
 	/**
+	 * @fn NkCliToolRemove
 	 * @brief Retire l'accord donné à un outil.
 	 * @param id l'identifiant de l'outil.
 	 */
@@ -158,6 +166,7 @@ namespace nkentseu::converse {
 			}
 	}
 	/**
+	 * @fn NkCliToolGranted
 	 * @brief Dit si l'utilisateur a accordé un outil.
 	 * @param id l'identifiant de l'outil.
 	 * @return true si l'outil a été accordé et pas retiré.
@@ -170,6 +179,7 @@ namespace nkentseu::converse {
 		return false;
 	}
 	/**
+	 * @fn NkCliToolLaunches
 	 * @brief Combien de fois un outil a été lancé depuis le démarrage (les bancs le lisent).
 	 * @return le nombre de lancements.
 	 */
@@ -177,6 +187,7 @@ namespace nkentseu::converse {
 		return toolsdetail::E().launches;
 	}
 	/**
+	 * @fn NkCliToolReplace
 	 * @brief Bancs seulement : remplace l'exécutable d'un outil par un faux outil (jamais le vrai dans un banc).
 	 * @param id l'identifiant de l'outil.
 	 * @param command le début de ligne complet, déjà entre guillemets (« "C:/.../NKCode.exe" --faux-outil-cli »).
@@ -196,6 +207,7 @@ namespace nkentseu::converse {
 
 	namespace toolsdetail {
 		/**
+		 * @fn Executable
 		 * @brief Le début de la ligne de commande d'un outil : son remplacement de banc s'il existe, sinon son
 		 *        exécutable.
 		 * @param o l'outil.
@@ -209,6 +221,7 @@ namespace nkentseu::converse {
 			return NkString("\"") + o.executable + "\"";
 		}
 		/**
+		 * @fn Launch
 		 * @brief Le seul portail de lancement d'un outil : il vérifie l'accord, puis passe par le lanceur de
 		 *        l'application.
 		 * @param o l'outil.
@@ -242,6 +255,7 @@ namespace nkentseu::converse {
 	} // namespace outilsdetail
 
 	/**
+	 * @fn NkCliToolVerify
 	 * @brief Après l'accord, vérifie qu'un outil répond à « --version » (service outilVerifier du kit).
 	 * Aucun fichier de l'outil n'est lu : sa connexion se vérifie au premier message, où son propre refus s'affiche.
 	 * @param id l'identifiant de l'outil.
@@ -269,6 +283,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @class NkConverseBackendCliTool
 	 * @brief LE DORSAL : une conversation passe par l'outil choisi, avec SA connexion.
 	 * @ingroup ConverseModule
 	 */

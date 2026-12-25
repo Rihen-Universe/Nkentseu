@@ -57,6 +57,7 @@
 namespace nkentseu::converse {
 
 	/**
+	 * @struct NkAIHeader
 	 * @brief Un en-tête HTTP : son nom et sa valeur.
 	 * @ingroup ConverseModule
 	 */
@@ -66,6 +67,7 @@ namespace nkentseu::converse {
 	};
 
 	/**
+	 * @struct NkAIHttpRequest
 	 * @brief Une requête HTTP vers un fournisseur : méthode (POST ou GET), adresse, en-têtes, corps et délai.
 	 * Le délai est un délai d'inactivité en flux, un délai total sinon (300 s par défaut : le premier appel d'un
 	 * modèle local le charge depuis le disque).
@@ -85,6 +87,7 @@ namespace nkentseu::converse {
 	};
 
 	/**
+	 * @struct NkAIHttpResult
 	 * @brief Le résultat d'une requête : statut (0 si personne n'a répondu), corps entier, erreur et en-têtes de
 	 *        réponse.
 	 * viaCurl dit que la requête est passée par curl ; annule, que le lecteur du flux a demandé l'arrêt.
@@ -104,6 +107,7 @@ namespace nkentseu::converse {
 	};
 
 	/**
+	 * @typedef NkAIHttpStream
 	 * @brief Le lecteur d'une réponse en flux : il reçoit le statut puis chaque morceau (début, longueur), et rend
 	 *        false pour arrêter.
 	 * @ingroup ConverseModule
@@ -113,6 +117,7 @@ namespace nkentseu::converse {
 	namespace transportdetail {
 
 		/**
+		 * @fn StartsWith
 		 * @brief Dit si un texte commence par un préfixe.
 		 * @param s le texte.
 		 * @param p le préfixe.
@@ -123,6 +128,7 @@ namespace nkentseu::converse {
 		}
 
 		/**
+		 * @fn TemporaryFile
 		 * @brief Un nom de fichier temporaire unique (processus, compteur, horloge), dans TEMP ou TMP.
 		 * @param suffix la fin du nom, par exemple « corps.json ».
 		 * @return le chemin complet ; le fichier n'est pas créé.
@@ -151,6 +157,7 @@ namespace nkentseu::converse {
 		}
 
 		/**
+		 * @fn CurlExe
 		 * @brief L'exécutable curl : celui de Windows d'abord (System32, présent depuis 1803), sinon celui du PATH.
 		 * @return le chemin ou le nom de l'exécutable.
 		 */
@@ -169,6 +176,7 @@ namespace nkentseu::converse {
 		}
 
 		/**
+		 * @fn LaunchStreaming
 		 * @brief Lance une ligne de commande et livre sa sortie (stdout et stderr) au fil de l'eau.
 		 * @param line la ligne de commande complète.
 		 * @param onRead reçoit chaque morceau de sortie ; s'il rend false, le processus est arrêté.
@@ -250,6 +258,7 @@ namespace nkentseu::converse {
 		}
 
 		/**
+		 * @fn HasContentType
 		 * @brief Dit si l'appelant a posé son propre en-tête « Content-Type » (un formulaire OAuth, par exemple).
 		 * Dans ce cas le « application/json » par défaut n'est pas ajouté : avec deux Content-Type, le serveur lit le
 		 * premier.
@@ -267,6 +276,7 @@ namespace nkentseu::converse {
 		}
 
 		/**
+		 * @fn ViaNKNetwork
 		 * @brief Envoie la requête par NKNetwork (http, ou https quand TLS est compilé).
 		 * @param rq la requête.
 		 * @param res reçoit le résultat.
@@ -303,6 +313,7 @@ namespace nkentseu::converse {
 		}
 
 		/**
+		 * @fn ViaCurl
 		 * @brief Envoie la requête par curl, en-têtes et corps passés par des fichiers temporaires.
 		 * La clé n'apparaît donc jamais sur la ligne de commande.
 		 * @param rq la requête.
@@ -413,6 +424,7 @@ namespace nkentseu::converse {
 	} // namespace transportdetail
 
 	/**
+	 * @fn NkAIHttp
 	 * @brief Envoie une requête HTTP à un fournisseur, en flux si un lecteur est donné.
 	 * Le chemin NKNetwork passe d'abord ; une adresse https sans TLS compilé passe ensuite par curl, et le résultat
 	 * le dit.

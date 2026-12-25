@@ -49,6 +49,7 @@
 namespace nkentseu::converse {
 
 	/**
+	 * @class NkConverseBackendOllama
 	 * @brief Dorsal Ollama : il envoie l'invite à un service Ollama local par HTTP (NKNetwork) et lit sa réponse.
 	 * L'hôte et le modèle sont des réglages ; le délai vient de NK_OLLAMA_DELAI (300 s par défaut, car le premier
 	 * appel charge le modèle depuis le disque).
@@ -68,6 +69,7 @@ namespace nkentseu::converse {
 			nkentseu::uint32 timeoutMs = ReadTimeoutSetting();
 
 			/**
+			 * @fn ReadTimeoutSetting
 			 * @brief Lit le délai d'appel dans NK_OLLAMA_DELAI, en millisecondes.
 			 * @return la valeur lue ; 300000 si la variable est absente, vide, nulle ou contient autre chose que des
 			 *         chiffres.
@@ -131,6 +133,7 @@ namespace nkentseu::converse {
 			NkString lastReasoning;
 
 			/**
+			 * @fn BodyFor
 			 * @brief Le corps JSON que Complete enverrait pour cette invite, bâti par la même fonction.
 			 * Sert aux bancs à vérifier la requête sans appeler le service.
 			 * @param prompt l'invite complète.

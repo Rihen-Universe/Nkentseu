@@ -24,6 +24,7 @@ namespace nkentseu {
 
 		namespace oauthdetail {
 			/**
+			 * @fn Escape
 			 * @brief Ajoute un texte à une chaîne JSON en échappant guillemets et barres obliques inverses, et en
 			 *        retirant les caractères de contrôle.
 			 * @param s le texte à ajouter.
@@ -41,6 +42,7 @@ namespace nkentseu {
 				}
 			}
 			/**
+			 * @fn Field
 			 * @brief Lit la valeur texte d'un champ JSON par une recherche simple, sans analyseur.
 			 * @param json le texte JSON.
 			 * @param name le nom du champ cherché (sa première occurrence).
@@ -71,6 +73,7 @@ namespace nkentseu {
 				return false;
 			}
 			/**
+			 * @fn Clear
 			 * @brief Écrase de zéros le contenu d'une chaîne, puis la vide, pour ne pas laisser un secret en mémoire.
 			 * @param s la chaîne à effacer.
 			 */
@@ -83,6 +86,7 @@ namespace nkentseu {
 		} // namespace oauthdetail
 
 		/**
+		 * @fn NkOAuthExchangeCodePkce
 		 * @brief Échange un code d'autorisation (avec son vérificateur PKCE) contre une clé, auprès de l'adresse du
 		 *        jeton.
 		 * La réponse du service est effacée de la mémoire après lecture.

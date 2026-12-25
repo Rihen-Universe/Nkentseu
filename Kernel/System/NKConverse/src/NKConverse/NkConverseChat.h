@@ -24,6 +24,7 @@ namespace nkentseu::converse {
 
 	// ── UN TOUR DE PAROLE ───────────────────────────────────────────────────
 	/**
+	 * @enum NkSpeaker
 	 * @brief Qui parle dans un tour : l'humain (Moi) ou le dorsal (IA).
 	 * @ingroup ConverseModule
 	 */
@@ -34,6 +35,7 @@ namespace nkentseu::converse {
 	};
 
 	/**
+	 * @fn NkSpeakerName
 	 * @brief Le mot qui écrit l'orateur dans les fichiers : « moi » ou « ia ».
 	 * @param q l'orateur.
 	 * @return « moi » pour Moi, « ia » sinon.
@@ -42,6 +44,7 @@ namespace nkentseu::converse {
 		return q == NkSpeaker::NK_Speaker_Me ? "moi" : "ia";
 	}
 	/**
+	 * @fn NkSpeakerParse
 	 * @brief Relit un orateur écrit par NkSpeakerName.
 	 * @param s le mot lu (peut être nul).
 	 * @return IA si le texte commence par « ia », Moi sinon.
@@ -51,6 +54,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @struct NkConverseTurn
 	 * @brief Un tour de parole : qui parle et ce qu'il dit.
 	 * @ingroup ConverseModule
 	 */
@@ -66,6 +70,7 @@ namespace nkentseu::converse {
 	// l'aller-retour est EXACT — la sonde le prouve sur un texte qui contient
 	// les deux caracteres pieges.
 	/**
+	 * @fn NkEscape
 	 * @brief Écrit un texte sur une seule ligne : « \ » devient « \\ », un saut de ligne devient « \n », un CR seul
 	 *        disparaît.
 	 * L'aller-retour avec NkUnescape est exact.
@@ -86,6 +91,7 @@ namespace nkentseu::converse {
 		}
 	}
 	/**
+	 * @fn NkUnescape
 	 * @brief Rend le texte d'origine d'une ligne écrite par NkEscape.
 	 * @param p la ligne échappée (peut être nulle).
 	 * @param out reçoit le texte, à la suite de son contenu.
@@ -119,6 +125,7 @@ namespace nkentseu::converse {
 	//     dessine pas ». Une conversation qui aurait acces au document
 	//     finirait, un jour, par le modifier « juste un peu ».
 	/**
+	 * @class NkConverseConversation
 	 * @brief Une conversation libre avec un dorsal, pour définir une interface avant de la dessiner.
 	 * Elle ne prend aucun document en paramètre : discuter ne dessine pas, par construction.
 	 * @ingroup ConverseModule
@@ -133,6 +140,7 @@ namespace nkentseu::converse {
 			NkString subject;
 
 			/**
+			 * @fn Turns
 			 * @brief Les tours de la conversation, dans l'ordre.
 			 * @return une référence vers la liste des tours.
 			 */
@@ -140,6 +148,7 @@ namespace nkentseu::converse {
 				return mTurns;
 			}
 			/**
+			 * @fn Count
 			 * @brief Le nombre de tours.
 			 * @return le nombre de tours.
 			 */
@@ -147,6 +156,7 @@ namespace nkentseu::converse {
 				return (nkentseu::uint32)mTurns.Size();
 			}
 			/**
+			 * @fn IsEmpty
 			 * @brief Dit si la conversation n'a aucun tour.
 			 * @return true si elle est vide.
 			 */
@@ -154,12 +164,14 @@ namespace nkentseu::converse {
 				return mTurns.Size() == 0;
 			}
 			/**
+			 * @fn Clear
 			 * @brief Retire tous les tours (le sujet reste).
 			 */
 			void Clear() {
 				mTurns.Clear();
 			}
 			/**
+			 * @fn Add
 			 * @brief Pose un tour à la main, sans dorsal : pour rejouer une conversation enregistrée, ou pour un
 			 *        banc.
 			 * @param speaker l'orateur.
@@ -173,6 +185,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn Send
 			 * @brief Envoie un tour humain : l'ajoute, demande au dorsal, puis ajoute sa réponse comme tour IA.
 			 * @param backend le dorsal à appeler.
 			 * @param text ce que l'humain a tapé.
@@ -207,6 +220,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn Transcribe
 			 * @brief La transcription lisible, une ligne par tour (« moi> ... », « ia> ... »), pour le panneau et la
 			 *        spécification.
 			 * @param out reçoit la transcription, à la suite de son contenu.
@@ -221,6 +235,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn BuildPrompt
 			 * @brief L'invite de conversation : poser des questions et résumer les besoins, sans produire de
 			 *        document.
 			 * Publique pour que les bancs puissent la lire.
@@ -260,6 +275,7 @@ namespace nkentseu::converse {
 	//      tour moi = <echappe>
 	//      tour ia  = <echappe>
 	/**
+	 * @struct NkSpecification
 	 * @brief Le document de spécification (format « nkuispec 1 ») : un nom, un titre, des exigences et les tours
 	 *        d'origine.
 	 * Même patron que « nkuidoc 1 » : une ligne d'en-tête, puis des lignes « clé = valeur ».
@@ -273,6 +289,7 @@ namespace nkentseu::converse {
 			nkentseu::NkVector<NkConverseTurn> turns; ///< la tracabilite : d'ou viennent les exigences
 
 			/**
+			 * @fn IsEmpty
 			 * @brief Dit si la spécification est vide (pas de nom).
 			 * @return true si le nom est vide.
 			 */
@@ -280,6 +297,7 @@ namespace nkentseu::converse {
 				return name.Length() == 0;
 			}
 			/**
+			 * @fn CountRequirements
 			 * @brief Le nombre d'exigences.
 			 * @return le nombre d'exigences.
 			 */
@@ -289,6 +307,7 @@ namespace nkentseu::converse {
 
 			// ── FABRIQUER, SANS AUCUN MODELE ────────────────────────────────
 			/**
+			 * @fn FromConversation
 			 * @brief Fabrique une spécification sans modèle : chaque tour humain non vide devient une exigence.
 			 * Les réponses du dorsal ne deviennent pas des exigences ; elles restent dans les tours, pour la
 			 * traçabilité.
@@ -311,6 +330,7 @@ namespace nkentseu::converse {
 
 			// ── AFFINER AVEC UN DORSAL — et n'ecraser QUE si ca reussit ──────
 			/**
+			 * @fn Refine
 			 * @brief Demande au dorsal de reformuler l'échange en exigences, une par ligne.
 			 * @param c la conversation.
 			 * @param backend le dorsal à appeler.
@@ -358,6 +378,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn ReadRequirements
 			 * @brief Relève les lignes qui commencent par « - », « * » ou un nombre suivi de « . » ou « ) ».
 			 * @param text le texte à lire.
 			 * @param out vidé, puis reçoit le contenu de chaque ligne retenue.
@@ -400,6 +421,7 @@ namespace nkentseu::converse {
 
 			// ── ECRIRE ET RELIRE ────────────────────────────────────────────
 			/**
+			 * @fn Write
 			 * @brief Écrit la spécification au format « nkuispec 1 » (exigences et tours échappés sur une ligne).
 			 * @param out reçoit le texte du fichier (son contenu précédent est remplacé).
 			 */
@@ -425,6 +447,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn Read
 			 * @brief Relit un texte au format « nkuispec 1 » ; la spécification est d'abord remise à vide.
 			 * @param text le texte du fichier.
 			 * @return true si l'en-tête « nkuispec 1 » a été trouvé ; false pour un autre fichier ou un texte nul.
@@ -469,6 +492,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn ForGenerator
 			 * @brief Le texte envoyé au générateur : le titre et la liste des exigences, sans la transcription.
 			 * @param out reçoit le texte ; vide si la spécification est vide.
 			 */
@@ -487,6 +511,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn StartsWith
 			 * @brief Dit si une chaîne commence par un préfixe.
 			 * @param s la chaîne (peut être nulle).
 			 * @param prefix le préfixe (peut être nul).

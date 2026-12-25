@@ -24,6 +24,7 @@
 namespace nkentseu::converse {
 
 	/**
+	 * @struct NkAILocalCandidate
 	 * @brief Un serveur local candidat : où il écoute, et comment il liste ses modèles.
 	 * @ingroup ConverseModule
 	 */
@@ -36,6 +37,7 @@ namespace nkentseu::converse {
 	};
 
 	/**
+	 * @fn NkAILocalCandidates
 	 * @brief Les quatre serveurs de modèles locaux connus : Ollama, LM Studio, llama.cpp et vLLM, à leur adresse
 	 *        habituelle.
 	 * @param n reçoit le nombre de candidats.
@@ -54,6 +56,7 @@ namespace nkentseu::converse {
 
 	namespace localdetail {
 		/**
+		 * @fn IsLocal
 		 * @brief Dit si une adresse vise cette machine (« http://127.0.0.1: » en tête).
 		 * @param a l'adresse à tester (peut être nulle).
 		 * @return true pour une adresse locale, false sinon ou si a est nulle.
@@ -62,6 +65,7 @@ namespace nkentseu::converse {
 			return a && NkString(a).StartsWith("http://127.0.0.1:");
 		}
 		/**
+		 * @fn Number
 		 * @brief Écrit un entier non signé en décimal, sans bibliothèque standard.
 		 * @param v la valeur à écrire.
 		 * @return le texte décimal de v.
@@ -81,6 +85,7 @@ namespace nkentseu::converse {
 	} // namespace locauxdetail
 
 	/**
+	 * @fn NkAIDetectAmong
 	 * @brief Sonde des candidats locaux et note ceux qui répondent par une liste de modèles.
 	 * Une adresse qui n'est pas 127.0.0.1 est sautée : la recherche ne sort jamais de la machine.
 	 * @param k le tableau des candidats.
@@ -124,6 +129,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkAIDetectLocal
 	 * @brief Cherche les quatre serveurs locaux connus, sous la forme qu'attend le kit
 	 *        (NkAiConnexionServices::detecter).
 	 * @param report reçoit une ligne par serveur trouvé (voir NkAIDetectAmong).
