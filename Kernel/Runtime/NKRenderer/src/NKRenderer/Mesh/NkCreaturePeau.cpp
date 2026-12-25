@@ -504,10 +504,76 @@ namespace nkentseu {
 				if (!e) {
 					return 1u;
 				}
-				if (e[0] < '1' || e[0] > '3') {
+				// (lot 13) =4 : la compensation par DECALAGE le long de la normale du raccord (voir
+				// le bloc 5d). Avant : `if (e[0] < '1' || e[0] > '3')`.
+				if (e[0] < '1' || e[0] > '4') {
 					return 0u;
 				}
 				return (uint32)(e[0] - '0');
+			}
+
+			// (lot 13, creature-2) L'ETALEMENT DU POIDS DE LA COMPENSATION : NK_G2A_RACCORD_ETALE=<passes>
+			// (0 ou absent : eteint ; NK_G2A_MUTE=9 l'eteint). Le poids w de l'homothetie (=1 a =3) est
+			// diffuse sur le graphe des sommets, w <- w / 2 + moyenne des voisins / 2, <passes> fois : la
+			// frontiere du poids, ou l'homothetie plie la peau, s'etale sur plus d'anneaux. Le poids de la
+			// PROJECTION ne change pas. Voir le bloc 5d.
+			// MESURE (24/12 11 h, garrot / lezard / muscle / nuque, buts 35,3 / 27,6 / 52,6 / 35,3, defaut
+			// 40,6 / 27,5 / 70,7 / 42,6) : 2 passes : 38,0 / 27,5 / 60,2 / 52,4 ; 4 passes : 38,3 / 27,4 /
+			// 57,1 / 54,9 ; 8 passes : 37,6 / 27,3 / 57,1 / 54,8. Le muscle gagne 13,6 degres et le garrot 3,
+			// MAIS la nuque perd 12 (garde des oreilles rouge, `tete` 54,9 > 43,5) : levier ETEINT. Piste
+			// suivante : un nombre de passes par jonction (la tete aux oreilles n'en veut pas).
+			uint32 PassesEtaleRaccord(uint32 mute) {
+				if (mute == 9u) {
+					return 0u;
+				}
+				// (25/12/2026, lot 13 essai 5, oui du coordinateur) LE DEFAUT DEVIENT 8 PASSES, avec
+				// l'etalement par jonction (NK_G2A_RACCORD_ETALE_LAME, defaut 2,5, voir le bloc 5d).
+				// Garrot / lezard / muscle / nuque, 0 rouge sur 275 dans les deux cas :
+				//   ancien defaut (0 passe)              : 40,6 / 27,5 / 70,7 / 42,6 ;
+				//   nouveau defaut (8 passes, lame 2,5)  : 37,6 / 27,3 / 57,1 / 42,6.
+				// NK_G2A_RACCORD_ETALE=0 rend l'ancien defaut. L'ancienne ligne, gardee :
+				// const float32 p = DecimalEnv("NK_G2A_RACCORD_ETALE", 0.f);
+				const float32 p = DecimalEnv("NK_G2A_RACCORD_ETALE", 8.f);
+				return p > 0.f ? (uint32)p : 0u;
+			}
+
+			// (lot 13, creature-2, 25/12) L'ETALEMENT PAR JONCTION : NK_G2A_RACCORD_ETALE_LAME=<rapport>
+			// (0 ou absent : eteint, toutes les jonctions s'etalent comme avant). Une jonction dont un
+			// enfant est une LAME (demi-largeur / demi-hauteur, ou l'inverse, >= <rapport> en un des
+			// points s = 0 ; 0,25 ; 0,5 ; 0,75 ; 1) ne s'etale pas : l'oreille plate fait reculer la
+			// nuque de 12 degres sous l'etalement, quand le garrot y gagne 3 et le muscle 13,6.
+			// Regle geometrique, sans nom d'os. Criteres ecrits AVANT (ETAT_creature-2.md, essai 5).
+			// MESURE (25/12 04 h 10, garrot / lezard / muscle / nuque, buts 35,3 / 27,6 / 52,6 / 35,3,
+			// defaut 40,6 / 27,5 / 70,7 / 42,6, journal du defaut identique a celui du lot 13) :
+			// ETALE=4, LAME=2 : 38,3 / 27,4 / 57,1 / 42,6, 0 rouge sur 275, volumes x 1,000 (muscle x 1,001) ;
+			// ETALE=2 : 38,0 / 27,5 / 60,2 / 42,6 ; ETALE=8 : 37,6 / 27,3 / 57,1 / 42,6, 0 rouge (muscle x 1,003) ;
+			// ETALE=16 : 36,4 / 27,2 / 58,7 / 42,7, 3 rouges (`colonne.2` 32,5 > 32,3).
+			// Seuil : LAME=1,5 arrete tout (un enfant du garrot a un rapport entre 1,5 et 2 : 40,6 / 70,7
+			// inchanges) ; LAME=2, 2,5 et 3 donnent la meme chose ; 2,5 est le seuil du harnais pour
+			// une oreille « aplatie ». Contre-epreuves : ETALE=4 sans LAME, ou LAME=100, redonnent le rouge
+			// des oreilles (`tete` 54,9 > 43,5) ; NK_G3_MUTE=5 : 12 rouges. Levier ETEINT par defaut :
+			// le passage au defaut (ETALE=8, LAME=2,5) est propose au coordinateur, pas decide ici.
+			// (25/12/2026, plus tard) PASSAGE AU DEFAUT accepte par le coordinateur : absent vaut
+			// maintenant 2,5 (et 8 passes) ; NK_G2A_RACCORD_ETALE_LAME=0 rend l'etalement a toutes les
+			// jonctions, NK_G2A_RACCORD_ETALE=0 l'ancien defaut sans etalement.
+			bool JonctionPorteUneLame(const NkR32Document &doc, const JonctionRaccord &j, float32 rapport) {
+				if (rapport <= 0.f) {
+					return false;
+				}
+				// j.os[0] est l'os porteur ; ses enfants suivent.
+				for (uint32 i = 1u; i < j.n; ++i) {
+					for (uint32 k = 0u; k <= 4u; ++k) {
+						float32 a = 0.f;
+						float32 b = 0.f;
+						NkR32Section(doc.os[j.os[i]], 0.25f * (float32)k, a, b);
+						const float32 petit = a < b ? a : b;
+						const float32 grand = a < b ? b : a;
+						if (petit > 1e-9f && grand >= rapport * petit) {
+							return true;
+						}
+					}
+				}
+				return false;
 			}
 
 			// Le volume signe d'un maillage de polygones (eventail depuis le premier sommet).
@@ -2336,6 +2402,10 @@ namespace nkentseu {
 				// raccord compense en volume (NK_G2A_RACCORD_VOLUME).
 				NkVector<float32> poidsR;
 				poidsR.Resize(nTous);
+				// (lot 13) la normale SORTANTE de la surface du raccord au point projete (gradient
+				// de ChampRaccord), pour la compensation par decalage (NK_G2A_RACCORD_VOLUME=4).
+				NkVector<NkVec3f> normR;
+				normR.Resize(nTous);
 				for (uint32 p = 0u; p < nOs; ++p) {
 					if (nEnfants[p] < 2u) {
 						continue;
@@ -2372,6 +2442,7 @@ namespace nkentseu {
 						const NkVec3f p0f = sommets[v].pos;
 						cible[v] = p0f;
 						poidsR[v] = 0.f;
+						normR[v] = V3(0.f, 0.f, 0.f);
 						bool dans = false;
 						for (uint32 i = 0u; i < j.n; ++i) {
 							dans = dans || (uint32)adrSommets[v].os == j.os[i];
@@ -2417,6 +2488,19 @@ namespace nkentseu {
 						}
 						const float64 w = duCube ? 1.0 : h * h * (3.0 - 2.0 * h);
 						poidsR[v] = (float32)w;
+						{
+							// (lot 13) la normale au point projete, par differences centrees.
+							const D3 gq = Dd((ChampRaccord(doc, reps, j, DPlus(q, Dd(eps, 0.0, 0.0)), nullptr) -
+											  ChampRaccord(doc, reps, j, DMoins(q, Dd(eps, 0.0, 0.0)), nullptr)),
+											 (ChampRaccord(doc, reps, j, DPlus(q, Dd(0.0, eps, 0.0)), nullptr) -
+											  ChampRaccord(doc, reps, j, DMoins(q, Dd(0.0, eps, 0.0)), nullptr)),
+											 (ChampRaccord(doc, reps, j, DPlus(q, Dd(0.0, 0.0, eps)), nullptr) -
+											  ChampRaccord(doc, reps, j, DMoins(q, Dd(0.0, 0.0, eps)), nullptr)));
+							const float64 lq = math::NkSqrt(DScal(gq, gq));
+							if (lq > 1e-20) {
+								normR[v] = V3((float32)(gq.x / lq), (float32)(gq.y / lq), (float32)(gq.z / lq));
+							}
+						}
 						cible[v] = V3((float32)(p0.x + (q.x - p0.x) * w), (float32)(p0.y + (q.y - p0.y) * w),
 									  (float32)(p0.z + (q.z - p0.z) * w));
 					}
@@ -2430,6 +2514,8 @@ namespace nkentseu {
 					const uint32 nL = (uint32)liste.Size();
 					NkVector<NkVec3f> sym;
 					sym.Resize(nL);
+					NkVector<NkVec3f> symN;
+					symN.Resize(nL);
 					for (uint32 i = 0u; i < nL; ++i) {
 						const uint32 v = liste[i];
 						const NkVec3f image = V3(-sommets[v].pos.x, sommets[v].pos.y, sommets[v].pos.z);
@@ -2443,13 +2529,18 @@ namespace nkentseu {
 							}
 						}
 						sym[i] = cible[v];
+						symN[i] = normR[v];
 						if (miroir != 0xFFFFFFFFu) {
 							const NkVec3f m = cible[miroir];
 							sym[i] = V3((cible[v].x - m.x) * 0.5f, (cible[v].y + m.y) * 0.5f, (cible[v].z + m.z) * 0.5f);
+							// (lot 13) la normale du raccord, miroir de la meme facon.
+							const NkVec3f mn = normR[miroir];
+							symN[i] = V3((normR[v].x - mn.x) * 0.5f, (normR[v].y + mn.y) * 0.5f, (normR[v].z + mn.z) * 0.5f);
 						}
 					}
 					for (uint32 i = 0u; i < nL; ++i) {
 						cible[liste[i]] = sym[i];
+						normR[liste[i]] = symN[i];
 					}
 					// (lot 11) LE RACCORD COMPENSE EN VOLUME (NK_G2A_RACCORD_VOLUME=1, ETEINT) : les
 					// sommets projetes sont ramenes vers le centre de la jonction, p = c + (1 + (s - 1) w)
@@ -2457,12 +2548,96 @@ namespace nkentseu {
 					// pour que le volume du maillage revienne a sa valeur d'avant la projection.
 					// Une homothetie garde les angles la ou w = 1 ; le cout est a la frontiere du poids.
 					const uint32 modeVolume = RaccordVolume(mute);
-					if (modeVolume > 0u) {
+					// (lot 13, creature-2) =4 : LA COMPENSATION PAR DECALAGE. Chaque sommet projete
+					// recule de lambda x w le long de la normale du raccord (normR), lambda cherche par
+					// dichotomie (30 pas) pour rendre le volume d'avant la projection. L'homothetie
+					// (=1 a =3) deplace un sommet en proportion de sa distance au centre, la plus
+					// grande a la FRONTIERE du poids, ou le pli se forme ; le decalage est uniforme.
+					// MESURE (09:35, garrot / lezard / muscle / nuque, buts 35,3 / 27,6 / 52,6 / 35,3,
+					// defaut 40,6 / 27,5 / 70,7 / 42,6) : f = 1,5 : 49,9 / 29,0 / 67,9 / 47,3, tubes des
+					// oreilles 144,2, 3 gardes rouges ; f = 1,25 : 49,6 / 31,8 / 68,3 / 47,6 ; f = 2 :
+					// 51,0 / 27,4 / 65,1 / 47,9. REFUTE (le decalage creuse tout le cube) : ETEINT.
+					if (modeVolume == 4u) {
+						NkVector<NkVec3f> essai;
+						essai.Resize(nTous);
+						for (uint32 v = 0u; v < nTous; ++v) {
+							essai[v] = sommets[v].pos;
+						}
+						float64 v0 = VolumePolygones(essai, boucles, debut);
+						v0 = v0 < 0.0 ? -v0 : v0;
+						float32 lBas = -0.5f * (float32)j.R;
+						float32 lHaut = (float32)j.R;
+						for (uint32 it = 0u; it < 30u; ++it) {
+							const float32 l = 0.5f * (lBas + lHaut);
+							for (uint32 v = 0u; v < nTous; ++v) {
+								essai[v] = Moins(cible[v], Fois(normR[v], l * poidsR[v]));
+							}
+							float64 v1 = VolumePolygones(essai, boucles, debut);
+							v1 = v1 < 0.0 ? -v1 : v1;
+							if (v1 > v0) {
+								lBas = l;
+							} else {
+								lHaut = l;
+							}
+						}
+						const float32 l = 0.5f * (lBas + lHaut);
+						for (uint32 v = 0u; v < nTous; ++v) {
+							cible[v] = Moins(cible[v], Fois(normR[v], l * poidsR[v]));
+						}
+					}
+					if (modeVolume > 0u && modeVolume < 4u) {
 						for (uint32 v = 0u; v < nTous; ++v) {
 							if (modeVolume == 2u) {
 								poidsR[v] = poidsR[v] >= 1.f ? 1.f : 0.f;
 							} else if (modeVolume == 3u) {
 								poidsR[v] = poidsR[v] * poidsR[v];
+							}
+						}
+						// (lot 13, creature-2) L'ETALEMENT (NK_G2A_RACCORD_ETALE=<passes>, ETEINT) : le
+						// poids de l'homothetie diffuse sur les voisins par les aretes des faces (chaque
+						// arete vue par ses deux faces : la moyenne reste uniforme sur une peau fermee).
+						// (25/12) ancienne ligne, avant l'etalement par jonction (levier
+						// NK_G2A_RACCORD_ETALE_LAME, eteint par defaut) :
+						// const uint32 passesEtale = PassesEtaleRaccord(mute);
+						// (25/12/2026) le seuil de lame par defaut devient 2,5 (le seuil « aplatie » du
+						// harnais), avec 8 passes par defaut : 40,6 / 27,5 / 70,7 / 42,6 -> 37,6 / 27,3 /
+						// 57,1 / 42,6 (garrot / lezard / muscle / nuque), 0 rouge. Ancien defaut, garde :
+						// JonctionPorteUneLame(doc, j, DecimalEnv("NK_G2A_RACCORD_ETALE_LAME", 0.f)) ? 0u
+						const uint32 passesEtale =
+							JonctionPorteUneLame(doc, j, DecimalEnv("NK_G2A_RACCORD_ETALE_LAME", 2.5f)) ? 0u
+																									   : PassesEtaleRaccord(mute);
+						if (passesEtale > 0u) {
+							NkVector<float32> somme;
+							NkVector<float32> nb;
+							somme.Resize(nTous);
+							nb.Resize(nTous);
+							for (uint32 pas = 0u; pas < passesEtale; ++pas) {
+								for (uint32 v = 0u; v < nTous; ++v) {
+									somme[v] = 0.f;
+									nb[v] = 0.f;
+								}
+								for (uint32 fEt = 0u; fEt + 1u < (uint32)debut.Size(); ++fEt) {
+									const uint32 dEt = debut[fEt];
+									const uint32 nEt = debut[fEt + 1u] - dEt;
+									for (uint32 kEt = 0u; kEt < nEt; ++kEt) {
+										const uint32 sa = boucles[dEt + kEt];
+										const uint32 sb = boucles[dEt + (kEt + 1u) % nEt];
+										somme[sa] += poidsR[sb];
+										nb[sa] += 1.f;
+										somme[sb] += poidsR[sa];
+										nb[sb] += 1.f;
+									}
+								}
+								for (uint32 v = 0u; v < nTous; ++v) {
+									if (nb[v] > 0.f) {
+										somme[v] = 0.5f * poidsR[v] + 0.5f * somme[v] / nb[v];
+									} else {
+										somme[v] = poidsR[v];
+									}
+								}
+								for (uint32 v = 0u; v < nTous; ++v) {
+									poidsR[v] = somme[v];
+								}
 							}
 						}
 						NkVector<NkVec3f> essai;
