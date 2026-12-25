@@ -591,8 +591,11 @@
 			void Logf(NkLogLevel level, const char* format, Args&&... args) {
 				if (!ShouldLog(level)) return;
 				
+				// (25/12/2026) std::forward<Args>(args) remplacé ici et dans les huit autres méthodes par
+				// traits::NkForward<Args>(args) : pas de bibliothèque standard ; l'en-tête recevait std::forward de
+				// NkFormat.h sans l'inclure.
 				// Utilisation directe de NkPrintf de NkFormat.h
-				NkString formattedMessage = NkPrintf(NkStringView(format), std::forward<Args>(args)...);
+				NkString formattedMessage = NkPrintf(NkStringView(format), traits::NkForward<Args>(args)...);
 				
 				LogInternal(level, formattedMessage, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
@@ -633,7 +636,7 @@
 					// Pas d'arguments : utiliser directement la chaîne
 					formattedMessage = NkString(format);
 				} else {
-					formattedMessage = NkPrintf(NkStringView(format), std::forward<Args>(args)...);
+					formattedMessage = NkPrintf(NkStringView(format), traits::NkForward<Args>(args)...);
 				}
 				
 				LogInternal(level, formattedMessage, file, line, func);
@@ -652,7 +655,7 @@
 			template<typename... Args>
 			void Tracef(const char* format, Args&&... args) {
 				if (!ShouldLog(NkLogLevel::NK_LogLevel_Trace)) return;
-				NkString message = NkPrintf(NkStringView(format), std::forward<Args>(args)...);
+				NkString message = NkPrintf(NkStringView(format), traits::NkForward<Args>(args)...);
 				LogInternal(NkLogLevel::NK_LogLevel_Trace, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
@@ -665,7 +668,7 @@
 			template<typename... Args>
 			void Debugf(const char* format, Args&&... args) {
 				if (!ShouldLog(NkLogLevel::NK_LogLevel_Debug)) return;
-				NkString message = NkPrintf(NkStringView(format), std::forward<Args>(args)...);
+				NkString message = NkPrintf(NkStringView(format), traits::NkForward<Args>(args)...);
 				LogInternal(NkLogLevel::NK_LogLevel_Debug, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
@@ -678,7 +681,7 @@
 			template<typename... Args>
 			void Infof(const char* format, Args&&... args) {
 				if (!ShouldLog(NkLogLevel::NK_LogLevel_Info)) return;
-				NkString message = NkPrintf(NkStringView(format), std::forward<Args>(args)...);
+				NkString message = NkPrintf(NkStringView(format), traits::NkForward<Args>(args)...);
 				LogInternal(NkLogLevel::NK_LogLevel_Info, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
@@ -691,7 +694,7 @@
 			template<typename... Args>
 			void Warnf(const char* format, Args&&... args) {
 				if (!ShouldLog(NkLogLevel::NK_LogLevel_Warn)) return;
-				NkString message = NkPrintf(NkStringView(format), std::forward<Args>(args)...);
+				NkString message = NkPrintf(NkStringView(format), traits::NkForward<Args>(args)...);
 				LogInternal(NkLogLevel::NK_LogLevel_Warn, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
@@ -704,7 +707,7 @@
 			template<typename... Args>
 			void Errorf(const char* format, Args&&... args) {
 				if (!ShouldLog(NkLogLevel::NK_LogLevel_Error)) return;
-				NkString message = NkPrintf(NkStringView(format), std::forward<Args>(args)...);
+				NkString message = NkPrintf(NkStringView(format), traits::NkForward<Args>(args)...);
 				LogInternal(NkLogLevel::NK_LogLevel_Error, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
@@ -717,7 +720,7 @@
 			template<typename... Args>
 			void Criticalf(const char* format, Args&&... args) {
 				if (!ShouldLog(NkLogLevel::NK_LogLevel_Critical)) return;
-				NkString message = NkPrintf(NkStringView(format), std::forward<Args>(args)...);
+				NkString message = NkPrintf(NkStringView(format), traits::NkForward<Args>(args)...);
 				LogInternal(NkLogLevel::NK_LogLevel_Critical, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
@@ -730,7 +733,7 @@
 			template<typename... Args>
 			void Fatalf(const char* format, Args&&... args) {
 				if (!ShouldLog(NkLogLevel::NK_LogLevel_Fatal)) return;
-				NkString message = NkPrintf(NkStringView(format), std::forward<Args>(args)...);
+				NkString message = NkPrintf(NkStringView(format), traits::NkForward<Args>(args)...);
 				LogInternal(NkLogLevel::NK_LogLevel_Fatal, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
