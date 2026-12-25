@@ -55,7 +55,8 @@
 #include "NKCore/Text/NkIGlyphSource.h"
 #include "NKLogger/NkLog.h"
 #include <cmath>
-#include <cstring>
+// #include <cstring> // 25/12/2026 (lot 1) : strcmp, strncmp, strlen, strncpy, strncat remplacées par les Svg* ci-dessous,
+//                    // memset et memcpy par NKMemory
 #include <cstdlib>
 #include <utility>
 #include <new>
@@ -65,6 +66,58 @@ namespace nkentseu {
 	using namespace nkentseu::memory;
 
 	namespace { // file-local helpers (anonymous namespace)
+
+		// ─────────────────────────────────────────────────────────────────────────────
+		// SECTION 0 (25/12/2026, lot 1 sans bibliothèque standard) — les chaînes C du codec, écrites ici avec le
+		// comportement exact des fonctions de <cstring> qu'elles remplacent (std::strcmp, std::strncmp, std::strlen,
+		// std::strncpy, std::strncat). Le banc des SVG témoins compare le rendu avant et après, octet pour octet.
+		// ─────────────────────────────────────────────────────────────────────────────
+		/// Comme std::strcmp : différence des premiers octets (non signés) qui diffèrent, 0 si les chaînes sont égales.
+		int SvgStrCmp(const char *a, const char *b) noexcept {
+			const unsigned char *p = reinterpret_cast<const unsigned char *>(a), *q = reinterpret_cast<const unsigned char *>(b);
+			while (*p && *p == *q) {
+				++p;
+				++q;
+			}
+			return int(*p) - int(*q);
+		}
+		/// Comme std::strncmp : au plus n octets comparés, arrêt au premier zéro commun.
+		int SvgStrNCmp(const char *a, const char *b, usize n) noexcept {
+			for (usize i = 0; i < n; ++i) {
+				const unsigned char x = static_cast<unsigned char>(a[i]), y = static_cast<unsigned char>(b[i]);
+				if (x != y)
+					return int(x) - int(y);
+				if (!x)
+					return 0;
+			}
+			return 0;
+		}
+		/// Comme std::strlen.
+		usize SvgStrLen(const char *s) noexcept {
+			usize n = 0;
+			while (s[n])
+				++n;
+			return n;
+		}
+		/// Comme std::strncpy : au plus n octets copiés ; le reste jusqu'à n est rempli de zéros ; PAS de zéro final si
+		/// la source a n octets ou plus (les appelants le posent eux-mêmes).
+		char *SvgStrNCpy(char *d, const char *s, usize n) noexcept {
+			usize i = 0;
+			for (; i < n && s[i]; ++i)
+				d[i] = s[i];
+			for (; i < n; ++i)
+				d[i] = 0;
+			return d;
+		}
+		/// Comme std::strncat : au plus n octets de s ajoutés au bout de d, puis un zéro.
+		char *SvgStrNCat(char *d, const char *s, usize n) noexcept {
+			const usize l = SvgStrLen(d);
+			usize i = 0;
+			for (; i < n && s[i]; ++i)
+				d[l + i] = s[i];
+			d[l + i] = 0;
+			return d;
+		}
 
 		// ─────────────────────────────────────────────────────────────────────────────
 		// SECTION 1 — Helpers parsing texte
@@ -526,31 +579,31 @@ namespace nkentseu {
 				++p;
 
 			NkSVGTransform t = Identity();
-			if (std::strcmp(op, "matrix") == 0 && nargs >= 6) {
+			if (SvgStrCmp(op, "matrix") == 0 && nargs >= 6) {
 				t.a = args[0];
 				t.b = args[1];
 				t.c = args[2];
 				t.d = args[3];
 				t.e = args[4];
 				t.f = args[5];
-			} else if (std::strcmp(op, "translate") == 0) {
+			} else if (SvgStrCmp(op, "translate") == 0) {
 				t = Translate(args[0], nargs > 1 ? args[1] : 0.f);
-			} else if (std::strcmp(op, "scale") == 0) {
+			} else if (SvgStrCmp(op, "scale") == 0) {
 				t = Scale(args[0], nargs > 1 ? args[1] : args[0]);
-			} else if (std::strcmp(op, "rotate") == 0) {
+			} else if (SvgStrCmp(op, "rotate") == 0) {
 				if (nargs >= 3) {
 					// rotate(angle cx cy) = T(cx,cy) * R(angle) * T(-cx,-cy)
 					t = Translate(args[1], args[2]) * Rotate(args[0]) * Translate(-args[1], -args[2]);
 				} else {
 					t = Rotate(args[0]);
 				}
-			} else if (std::strcmp(op, "skewX") == 0) {
+			} else if (SvgStrCmp(op, "skewX") == 0) {
 				const float32 rd = args[0] * 0.017453292519943295f;
 				t.a = 1.f;
 				t.b = 0.f;
 				t.c = std::tan(rd);
 				t.d = 1.f;
-			} else if (std::strcmp(op, "skewY") == 0) {
+			} else if (SvgStrCmp(op, "skewY") == 0) {
 				const float32 rd = args[0] * 0.017453292519943295f;
 				t.a = 1.f;
 				t.b = std::tan(rd);
@@ -821,7 +874,7 @@ namespace nkentseu {
 
 				bool Known(const char *name) const noexcept {
 					for (int32 i = 0; i < nb; ++i)
-						if (std::strcmp(names[i], name) == 0)
+						if (SvgStrCmp(names[i], name) == 0)
 							return true;
 					return false;
 				}
@@ -832,7 +885,7 @@ namespace nkentseu {
 						return false;
 					if (nb >= kMax)
 						return false;
-					std::strncpy(names[nb], name, 39);
+					SvgStrNCpy(names[nb], name, 39);
 					names[nb][39] = 0;
 					++nb;
 					return true;
@@ -863,7 +916,7 @@ namespace nkentseu {
 		/// Trouve l'attribut par nom dans la liste (case sensitive).
 		const char *FindAttr(const AttrPair *attrs, int32 n, const char *name) noexcept {
 			for (int32 i = 0; i < n; ++i) {
-				if (std::strcmp(attrs[i].name, name) == 0)
+				if (SvgStrCmp(attrs[i].name, name) == 0)
 					return attrs[i].value;
 			}
 			return nullptr;
@@ -1250,39 +1303,39 @@ namespace nkentseu {
 		void ApplyAttrToStyle(NkSVGStyle &s, const char *name, const char *value) noexcept {
 			if (!name || !value)
 				return;
-			if (std::strcmp(name, "fill") == 0)
+			if (SvgStrCmp(name, "fill") == 0)
 				s.fill = NkSVGColor::Parse(value);
-			else if (std::strcmp(name, "stroke") == 0)
+			else if (SvgStrCmp(name, "stroke") == 0)
 				s.stroke = NkSVGColor::Parse(value);
-			else if (std::strcmp(name, "stroke-width") == 0)
+			else if (SvgStrCmp(name, "stroke-width") == 0)
 				s.strokeWidth = ParseFloat(value);
-			else if (std::strcmp(name, "opacity") == 0)
+			else if (SvgStrCmp(name, "opacity") == 0)
 				s.opacity = ParseFloat(value);
-			else if (std::strcmp(name, "fill-opacity") == 0)
+			else if (SvgStrCmp(name, "fill-opacity") == 0)
 				s.fillOpacity = ParseFloat(value);
-			else if (std::strcmp(name, "stroke-opacity") == 0)
+			else if (SvgStrCmp(name, "stroke-opacity") == 0)
 				s.strokeOpacity = ParseFloat(value);
-			else if (std::strcmp(name, "fill-rule") == 0)
-				s.fillEvenOdd = (std::strcmp(value, "evenodd") == 0);
-			else if (std::strcmp(name, "display") == 0)
-				s.visible = std::strcmp(value, "none") != 0;
-			else if (std::strcmp(name, "visibility") == 0)
-				s.visible = std::strcmp(value, "hidden") != 0;
-			else if (std::strcmp(name, "stroke-linecap") == 0) {
-				if (std::strcmp(value, "round") == 0)
+			else if (SvgStrCmp(name, "fill-rule") == 0)
+				s.fillEvenOdd = (SvgStrCmp(value, "evenodd") == 0);
+			else if (SvgStrCmp(name, "display") == 0)
+				s.visible = SvgStrCmp(value, "none") != 0;
+			else if (SvgStrCmp(name, "visibility") == 0)
+				s.visible = SvgStrCmp(value, "hidden") != 0;
+			else if (SvgStrCmp(name, "stroke-linecap") == 0) {
+				if (SvgStrCmp(value, "round") == 0)
 					s.strokeLineCap = NkSVGLineCap::NK_SVGLineCap_Round;
-				else if (std::strcmp(value, "square") == 0)
+				else if (SvgStrCmp(value, "square") == 0)
 					s.strokeLineCap = NkSVGLineCap::NK_SVGLineCap_Square;
 				else
 					s.strokeLineCap = NkSVGLineCap::NK_SVGLineCap_Butt;
-			} else if (std::strcmp(name, "stroke-linejoin") == 0) {
-				if (std::strcmp(value, "round") == 0)
+			} else if (SvgStrCmp(name, "stroke-linejoin") == 0) {
+				if (SvgStrCmp(value, "round") == 0)
 					s.strokeLineJoin = NkSVGLineJoin::NK_SVGLineJoin_Round;
-				else if (std::strcmp(value, "bevel") == 0)
+				else if (SvgStrCmp(value, "bevel") == 0)
 					s.strokeLineJoin = NkSVGLineJoin::NK_SVGLineJoin_Bevel;
 				else
 					s.strokeLineJoin = NkSVGLineJoin::NK_SVGLineJoin_Miter;
-			} else if (std::strcmp(name, "stroke-dasharray") == 0) {
+			} else if (SvgStrCmp(name, "stroke-dasharray") == 0) {
 				s.nDashes = 0;
 				if (StrCaseCmp(value, "none") != 0) {
 					const char *p = value;
@@ -1307,19 +1360,19 @@ namespace nkentseu {
 					if (sum <= 0.f)
 						s.nDashes = 0;
 				}
-			} else if (std::strcmp(name, "stroke-dashoffset") == 0) {
+			} else if (SvgStrCmp(name, "stroke-dashoffset") == 0) {
 				s.dashOffset = ParseFloat(value);
-			} else if (std::strcmp(name, "mix-blend-mode") == 0) {
+			} else if (SvgStrCmp(name, "mix-blend-mode") == 0) {
 				// PEINTS parce qu'ils ne coutent rien : le rasteriseur lit deja la
 				// destination pour composer. Les autres modes demanderaient un calque
 				// isole par groupe -- ils sont nommes au decodage, pas devines.
-				if (std::strcmp(value, "multiply") == 0)
+				if (SvgStrCmp(value, "multiply") == 0)
 					s.blend = NkSVGBlend::NK_SVGBlend_Multiply;
-				else if (std::strcmp(value, "screen") == 0)
+				else if (SvgStrCmp(value, "screen") == 0)
 					s.blend = NkSVGBlend::NK_SVGBlend_Screen;
 				else
 					s.blend = NkSVGBlend::NK_SVGBlend_Normal;
-			} else if (std::strcmp(name, "stroke-miterlimit") == 0) {
+			} else if (SvgStrCmp(name, "stroke-miterlimit") == 0) {
 				const float32 ml = ParseFloat(value);
 				s.strokeMiterLimit = (ml >= 1.f) ? ml : 1.f;
 			}
@@ -1470,7 +1523,7 @@ namespace nkentseu {
 			const char *p = start;
 			while (p < end) {
 				// trouver « <style »
-				while (p < end && !(p[0] == '<' && (p + 6) < end && std::strncmp(p + 1, "style", 5) == 0 &&
+				while (p < end && !(p[0] == '<' && (p + 6) < end && SvgStrNCmp(p + 1, "style", 5) == 0 &&
 									(IsSpace(p[6]) || p[6] == '>')))
 					++p;
 				if (p >= end)
@@ -1480,22 +1533,22 @@ namespace nkentseu {
 				if (p < end)
 					++p;
 				const char *bodyStart = p;
-				while (p + 7 < end && !(p[0] == '<' && p[1] == '/' && std::strncmp(p + 2, "style", 5) == 0))
+				while (p + 7 < end && !(p[0] == '<' && p[1] == '/' && SvgStrNCmp(p + 2, "style", 5) == 0))
 					++p;
 				const char *bodyEnd = p;
 
 				// le corps, sans le CDATA ni les commentaires
 				const char *c = bodyStart;
 				while (c < bodyEnd) {
-					if (std::strncmp(c, "<![CDATA[", 9) == 0) {
+					if (SvgStrNCmp(c, "<![CDATA[", 9) == 0) {
 						c += 9;
 						continue;
 					}
-					if (std::strncmp(c, "]]>", 3) == 0) {
+					if (SvgStrNCmp(c, "]]>", 3) == 0) {
 						c += 3;
 						continue;
 					}
-					if (std::strncmp(c, "/*", 2) == 0) {
+					if (SvgStrNCmp(c, "/*", 2) == 0) {
 						c += 2;
 						while (c + 1 < bodyEnd && !(c[0] == '*' && c[1] == '/'))
 							++c;
@@ -1562,15 +1615,15 @@ namespace nkentseu {
 
 		/// La regle s'applique-t-elle a cet element ?
 		bool CorrespondCSS(const CssRule &r, const char *tag, const char *classes, const char *id) noexcept {
-			if (r.type[0] && (!tag || std::strcmp(r.type, tag) != 0))
+			if (r.type[0] && (!tag || SvgStrCmp(r.type, tag) != 0))
 				return false;
-			if (r.id[0] && (!id || std::strcmp(r.id, id) != 0))
+			if (r.id[0] && (!id || SvgStrCmp(r.id, id) != 0))
 				return false;
 			if (r.cls[0]) {
 				if (!classes)
 					return false;
 				// `class` porte une LISTE de noms separes par des blancs
-				const usize n = std::strlen(r.cls);
+				const usize n = SvgStrLen(r.cls);
 				const char *p = classes;
 				while (*p) {
 					while (*p && IsSpace(*p))
@@ -1578,7 +1631,7 @@ namespace nkentseu {
 					const char *start = p;
 					while (*p && !IsSpace(*p))
 						++p;
-					if ((usize)(p - start) == n && std::strncmp(start, r.cls, n) == 0)
+					if ((usize)(p - start) == n && SvgStrNCmp(start, r.cls, n) == 0)
 						return true;
 				}
 				return false;
@@ -1600,7 +1653,7 @@ namespace nkentseu {
 
 			// 1. les attributs de presentation (le plus faible)
 			for (int32 i = 0; i < n; ++i) {
-				if (std::strcmp(attrs[i].name, "style") == 0)
+				if (SvgStrCmp(attrs[i].name, "style") == 0)
 					continue;
 				ApplyAttrToStyle(s, attrs[i].name, attrs[i].value);
 			}
@@ -1655,7 +1708,7 @@ namespace nkentseu {
 			if (!v)
 				return false;
 			const char *p = SkipWS(v);
-			if (std::strncmp(p, "url(", 4) != 0)
+			if (SvgStrNCmp(p, "url(", 4) != 0)
 				return false;
 			p += 4;
 			p = SkipWS(p);
@@ -1675,7 +1728,7 @@ namespace nkentseu {
 		bool GetCSSProp(const char *css, const char *prop, char *out, usize outSz) noexcept {
 			if (!css)
 				return false;
-			const usize plen = std::strlen(prop);
+			const usize plen = SvgStrLen(prop);
 			const char *p = css;
 			while (*p) {
 				const char *ns = p;
@@ -1687,7 +1740,7 @@ namespace nkentseu {
 					++n0;
 				while (nend > n0 && IsSpace(nend[-1]))
 					--nend;
-				const bool match = ((usize)(nend - n0) == plen) && std::strncmp(n0, prop, plen) == 0;
+				const bool match = ((usize)(nend - n0) == plen) && SvgStrNCmp(n0, prop, plen) == 0;
 				if (*p == ':') {
 					++p;
 					while (*p && IsSpace(*p))
@@ -1716,7 +1769,7 @@ namespace nkentseu {
 		void UpdateRefFromValue(char *ref, const char *value) noexcept {
 			char tmp[64];
 			if (value && ParseUrlRef(value, tmp, sizeof(tmp))) {
-				std::strncpy(ref, tmp, 63);
+				SvgStrNCpy(ref, tmp, 63);
 				ref[63] = 0;
 			} else if (value) {
 				ref[0] = 0; // couleur solide ou "none" : annule un gradient herite
@@ -1734,9 +1787,9 @@ namespace nkentseu {
 					UpdateRefFromValue(strokeRef, buf);
 			}
 			for (int32 i = 0; i < n; ++i) {
-				if (std::strcmp(attrs[i].name, "fill") == 0)
+				if (SvgStrCmp(attrs[i].name, "fill") == 0)
 					UpdateRefFromValue(fillRef, attrs[i].value);
-				else if (std::strcmp(attrs[i].name, "stroke") == 0)
+				else if (SvgStrCmp(attrs[i].name, "stroke") == 0)
 					UpdateRefFromValue(strokeRef, attrs[i].value);
 			}
 		}
@@ -1972,7 +2025,7 @@ namespace nkentseu {
 		NkImage ImageFromDataURL(const char *href, bool &wasDataURL) noexcept {
 			wasDataURL = false;
 			NkImage empty;
-			if (!href || std::strncmp(href, "data:", 5) != 0)
+			if (!href || SvgStrNCmp(href, "data:", 5) != 0)
 				return empty;
 			wasDataURL = true;
 			// on saute jusqu'a la virgule ; on exige base64 (le pourcent-encodage
@@ -1984,7 +2037,7 @@ namespace nkentseu {
 				return empty;
 			bool b64 = false;
 			for (const char *p = href + 5; p < comma; ++p) {
-				if (std::strncmp(p, "base64", 6) == 0) {
+				if (SvgStrNCmp(p, "base64", 6) == 0) {
 					b64 = true;
 					break;
 				}
@@ -1994,7 +2047,7 @@ namespace nkentseu {
 				return empty;
 			}
 			const char *payload = comma + 1;
-			const usize nChars = std::strlen(payload);
+			const usize nChars = SvgStrLen(payload);
 			if (nChars == 0)
 				return empty;
 			// 4 caracteres -> 3 octets ; on alloue large, NkDecode rend la taille exacte
@@ -2032,18 +2085,18 @@ namespace nkentseu {
 			const bool absolute = (href[0] == '/' || href[0] == '\\' ||
 								 (href[0] && href[1] == ':' && (href[2] == '/' || href[2] == '\\')));
 			if (absolute || !base || !*base) {
-				std::strncpy(out, href, outSz - 1);
+				SvgStrNCpy(out, href, outSz - 1);
 				out[outSz - 1] = 0;
 				return;
 			}
-			std::strncpy(out, base, outSz - 1);
+			SvgStrNCpy(out, base, outSz - 1);
 			out[outSz - 1] = 0;
-			usize l = std::strlen(out);
+			usize l = SvgStrLen(out);
 			if (l > 0 && out[l - 1] != '/' && out[l - 1] != '\\' && l + 1 < outSz) {
 				out[l++] = '/';
 				out[l] = 0;
 			}
-			std::strncat(out, href, outSz - l - 1);
+			SvgStrNCat(out, href, outSz - l - 1);
 		}
 
 		/// Lit « <align> [meet|slice] » en entier : l'ajustement ET les deux
@@ -2054,12 +2107,12 @@ namespace nkentseu {
 			if (!par)
 				return;
 			const char *p = SkipWS(par);
-			if (std::strncmp(p, "none", 4) == 0) {
+			if (SvgStrNCmp(p, "none", 4) == 0) {
 				fit = FitKind::NK_FitKind_None;
 				return;
 			}
 			for (const char *q = p; *q; ++q)
-				if (std::strncmp(q, "slice", 5) == 0) {
+				if (SvgStrNCmp(q, "slice", 5) == 0) {
 					fit = FitKind::NK_FitKind_Slice;
 					break;
 				}
@@ -2070,11 +2123,11 @@ namespace nkentseu {
 			// jeton de huit caracteres, en tete : on le lit LA, une fois.
 			//   « x » + Min|Mid|Max + « Y » + Min|Mid|Max
 			if (p[0] == 'x' && p[1] && p[2] && p[3] && p[4] == 'Y' && p[5] && p[6] && p[7]) {
-				if (std::strncmp(p + 1, "Min", 3) == 0) ax = Align::NK_Align_Min;
-				else if (std::strncmp(p + 1, "Max", 3) == 0) ax = Align::NK_Align_Max;
+				if (SvgStrNCmp(p + 1, "Min", 3) == 0) ax = Align::NK_Align_Min;
+				else if (SvgStrNCmp(p + 1, "Max", 3) == 0) ax = Align::NK_Align_Max;
 				else ax = Align::NK_Align_Mid;
-				if (std::strncmp(p + 5, "Min", 3) == 0) ay = Align::NK_Align_Min;
-				else if (std::strncmp(p + 5, "Max", 3) == 0) ay = Align::NK_Align_Max;
+				if (SvgStrNCmp(p + 5, "Min", 3) == 0) ay = Align::NK_Align_Min;
+				else if (SvgStrNCmp(p + 5, "Max", 3) == 0) ay = Align::NK_Align_Max;
 				else ay = Align::NK_Align_Mid;
 			}
 		}
@@ -2276,11 +2329,11 @@ namespace nkentseu {
 			for (usize i = 0; i < n && o + 1 < outSz; ++i) {
 				char c = src[i];
 				if (c == '&') { // entites
-					if (std::strncmp(src + i, "&amp;", 5) == 0) { c = '&'; i += 4; }
-					else if (std::strncmp(src + i, "&lt;", 4) == 0) { c = '<'; i += 3; }
-					else if (std::strncmp(src + i, "&gt;", 4) == 0) { c = '>'; i += 3; }
-					else if (std::strncmp(src + i, "&quot;", 6) == 0) { c = '"'; i += 5; }
-					else if (std::strncmp(src + i, "&apos;", 6) == 0) { c = '\''; i += 5; }
+					if (SvgStrNCmp(src + i, "&amp;", 5) == 0) { c = '&'; i += 4; }
+					else if (SvgStrNCmp(src + i, "&lt;", 4) == 0) { c = '<'; i += 3; }
+					else if (SvgStrNCmp(src + i, "&gt;", 4) == 0) { c = '>'; i += 3; }
+					else if (SvgStrNCmp(src + i, "&quot;", 6) == 0) { c = '"'; i += 5; }
+					else if (SvgStrNCmp(src + i, "&apos;", 6) == 0) { c = '\''; i += 5; }
 					else if (src[i + 1] == '#') {
 						usize j = i + 2;
 						int32 code = 0;
@@ -2376,7 +2429,7 @@ namespace nkentseu {
 		/// plus (`x += g->advanceX`), et le temoin croise compare les deux.
 		float32 FragmentWidth(NkIGlyphSource &src, const TextFragment &fr) noexcept {
 			const char *p = fr.txt;
-			const char *end = p + std::strlen(p);
+			const char *end = p + SvgStrLen(p);
 			float32 w = 0.f;
 			while (p < end) {
 				const uint32 cp = DecoderUTF8(p, end);
@@ -2393,7 +2446,7 @@ namespace nkentseu {
 			PathBuilder pb(sh);
 			GlyphSink sink(pb);
 			const char *p = fr.txt;
-			const char *end = p + std::strlen(p);
+			const char *end = p + SvgStrLen(p);
 			while (p < end) {
 				const uint32 cp = DecoderUTF8(p, end);
 				if (cp == 0u)
@@ -2414,7 +2467,7 @@ namespace nkentseu {
 		void ContoursOnPath(Shape &sh, NkIGlyphSource &src, const TextFragment &fr, const TextPath &path,
 							   float32 &distance, float32 extraSpace = 0.f) noexcept {
 			const char *p = fr.txt;
-			const char *end = p + std::strlen(p);
+			const char *end = p + SvgStrLen(p);
 			while (p < end) {
 				const uint32 cp = DecoderUTF8(p, end);
 				if (cp == 0u)
@@ -2509,7 +2562,7 @@ namespace nkentseu {
 			// d'un ancetre creverait les contre-formes (le O deviendrait plein, le e
 			// perdrait son oeil) : la regle du texte n'est pas celle du dessin.
 			sh.style.fillEvenOdd = false;
-			std::strncpy(sh.fillRef, ts.frags[0].fillRef, 63);
+			SvgStrNCpy(sh.fillRef, ts.frags[0].fillRef, 63);
 
 			bool simulatedBold = false;
 			for (uint32 i = 0; i < ts.frags.Size(); ++i) {
@@ -2645,7 +2698,7 @@ namespace nkentseu {
 						++p;
 					if (p < end)
 						++p;
-					if (nStack > 0 && std::strcmp(stack[nStack - 1].tag, name) == 0) {
+					if (nStack > 0 && SvgStrCmp(stack[nStack - 1].tag, name) == 0) {
 						--nStack;
 						const int32 idx = stack[nStack].idx;
 						if (idx >= 0) {
@@ -2697,8 +2750,8 @@ namespace nkentseu {
 				int32 idx = -1;
 				if (id[0] && out.Size() < 4096u) {
 					IdRange r;
-					std::strncpy(r.id, id, sizeof(r.id) - 1);
-					std::strncpy(r.tag, name, sizeof(r.tag) - 1);
+					SvgStrNCpy(r.id, id, sizeof(r.id) - 1);
+					SvgStrNCpy(r.tag, name, sizeof(r.tag) - 1);
 					r.fullStart = tagStart;
 					r.innerStart = p;
 					r.endInner = p;
@@ -2708,7 +2761,7 @@ namespace nkentseu {
 				}
 				if (!selfClose && nStack < kMaxStack) {
 					stack[nStack].idx = idx;
-					std::strncpy(stack[nStack].tag, name, sizeof(stack[nStack].tag) - 1);
+					SvgStrNCpy(stack[nStack].tag, name, sizeof(stack[nStack].tag) - 1);
 					stack[nStack].tag[sizeof(stack[nStack].tag) - 1] = 0;
 					++nStack;
 				}
@@ -2726,9 +2779,9 @@ namespace nkentseu {
 												  "style",	 "clipPath", "mask",  "pattern",  "stop",  "filter",  "linearGradient",
 												  "radialGradient"};
 			for (usize i = 0; i < sizeof(kKnown) / sizeof(kKnown[0]); ++i)
-				if (std::strcmp(t, kKnown[i]) == 0)
+				if (SvgStrCmp(t, kKnown[i]) == 0)
 					return true;
-			return std::strncmp(t, "fe", 2) == 0; // les primitives de filtre se disent ailleurs
+			return SvgStrNCmp(t, "fe", 2) == 0; // les primitives de filtre se disent ailleurs
 		}
 
 		/// Retrouve un element par son id (« #id » ou « id »).
@@ -2739,7 +2792,7 @@ namespace nkentseu {
 			if (!*id)
 				return nullptr;
 			for (uint32 i = 0; i < ctx.index.Size(); ++i)
-				if (std::strcmp(ctx.index[i].id, id) == 0)
+				if (SvgStrCmp(ctx.index[i].id, id) == 0)
 					return &ctx.index[i];
 			return nullptr;
 		}
@@ -2956,7 +3009,7 @@ namespace nkentseu {
 
 				if (kind == 3) {
 					// Closing tag : depile la stack / la profondeur defs / finalise un gradient.
-					if (std::strcmp(tagBuf, "text") == 0) {
+					if (SvgStrCmp(tagBuf, "text") == 0) {
 						// LE CHEMIN D'UN <textPath> est relu ICI, depuis l'element
 						// reference : on a l'index des id, et le `d` d'un <path> se
 						// reparse avec le meme PathBuilder que partout ailleurs.
@@ -3016,9 +3069,9 @@ namespace nkentseu {
 						FinishText(shapes, text, glyphs, skips, hasPath ? &path : nullptr);
 						continue;
 					}
-					if (std::strcmp(tagBuf, "tspan") == 0 || std::strcmp(tagBuf, "textPath") == 0)
+					if (SvgStrCmp(tagBuf, "tspan") == 0 || SvgStrCmp(tagBuf, "textPath") == 0)
 						continue;
-					if (std::strcmp(tagBuf, "filter") == 0) {
+					if (SvgStrCmp(tagBuf, "filter") == 0) {
 						if (inFilter) {
 							filters.PushBack(std::move(curFilter));
 							curFilter.Clear();
@@ -3026,7 +3079,7 @@ namespace nkentseu {
 						}
 						continue;
 					}
-					if (std::strcmp(tagBuf, "pattern") == 0) {
+					if (SvgStrCmp(tagBuf, "pattern") == 0) {
 						if (inPattern) {
 							for (uint32 k = shapesBeforePattern; k < shapes.Size(); ++k)
 								curPattern.shapes.PushBack(std::move(shapes[k]));
@@ -3039,7 +3092,7 @@ namespace nkentseu {
 						}
 						continue;
 					}
-					if (std::strcmp(tagBuf, "clipPath") == 0 || std::strcmp(tagBuf, "mask") == 0) {
+					if (SvgStrCmp(tagBuf, "clipPath") == 0 || SvgStrCmp(tagBuf, "mask") == 0) {
 						if (inClip) {
 							// LES FORMES DU CLIP SORTENT DE LA LISTE A PEINDRE : elles
 							// decrivent une decoupe, elles ne se dessinent pas.
@@ -3054,13 +3107,13 @@ namespace nkentseu {
 						}
 						continue;
 					}
-					if (std::strcmp(tagBuf, "g") == 0 && depth > 0) {
+					if (SvgStrCmp(tagBuf, "g") == 0 && depth > 0) {
 						--depth;
-					} else if ((std::strcmp(tagBuf, "defs") == 0 || std::strcmp(tagBuf, "symbol") == 0) &&
+					} else if ((SvgStrCmp(tagBuf, "defs") == 0 || SvgStrCmp(tagBuf, "symbol") == 0) &&
 							   defsDepth > 0) {
 						--defsDepth;
-					} else if ((std::strcmp(tagBuf, "linearGradient") == 0 ||
-								std::strcmp(tagBuf, "radialGradient") == 0) &&
+					} else if ((SvgStrCmp(tagBuf, "linearGradient") == 0 ||
+								SvgStrCmp(tagBuf, "radialGradient") == 0) &&
 							   buildingGrad) {
 						gradients.PushBack(std::move(curGrad));
 						curGrad = Gradient();
@@ -3071,7 +3124,7 @@ namespace nkentseu {
 
 				ParseState &cur = stack[depth];
 
-				if (std::strcmp(tagBuf, "svg") == 0 && !gotSvg) {
+				if (SvgStrCmp(tagBuf, "svg") == 0 && !gotSvg) {
 					const char *vb = FindAttr(attrs, numAttrs, "viewBox");
 					if (vb) {
 						const char *pp = vb;
@@ -3099,7 +3152,7 @@ namespace nkentseu {
 					continue;
 				}
 
-				if (std::strcmp(tagBuf, "g") == 0) {
+				if (SvgStrCmp(tagBuf, "g") == 0) {
 					// Ouverture <g> : push un nouveau state derive de cur.
 					// BUG FIX : on ne pop QU'A la fermeture </g>, pas a la sortie du
 					// tag courant. Les <path> enfants heritent ainsi du transform/style.
@@ -3118,7 +3171,7 @@ namespace nkentseu {
 							char refClip[64];
 							if (clp && ParseUrlRef(clp, refClip, sizeof(refClip)) &&
 								next.nClips < (int32)(sizeof(next.clipRefs) / sizeof(next.clipRefs[0]))) {
-								std::strncpy(next.clipRefs[next.nClips], refClip, 63);
+								SvgStrNCpy(next.clipRefs[next.nClips], refClip, 63);
 								next.clipRefs[next.nClips][63] = 0;
 								++next.nClips;
 							}
@@ -3126,7 +3179,7 @@ namespace nkentseu {
 						const char *flt = FindAttr(attrs, numAttrs, "filter");
 						char refFilter[64];
 						if (flt && ParseUrlRef(flt, refFilter, sizeof(refFilter))) {
-							std::strncpy(next.filterRef, refFilter, 63);
+							SvgStrNCpy(next.filterRef, refFilter, 63);
 							next.filterRef[63] = 0;
 							next.filterInst = ++nextInstance;
 						}
@@ -3137,18 +3190,18 @@ namespace nkentseu {
 				}
 
 				// ── <pattern> : ses formes sont CAPTEES pour devenir une tuile ───
-				if (std::strcmp(tagBuf, "pattern") == 0) {
+				if (SvgStrCmp(tagBuf, "pattern") == 0) {
 					curPattern.Clear();
 					const char *pid = FindAttr(attrs, numAttrs, "id");
 					if (pid) {
-						std::strncpy(curPattern.id, pid, 63);
+						SvgStrNCpy(curPattern.id, pid, 63);
 						curPattern.id[63] = 0;
 					}
 					const char *ph = FindAttr(attrs, numAttrs, "href");
 					if (!ph)
 						ph = FindAttr(attrs, numAttrs, "xlink:href");
 					if (ph) {
-						std::strncpy(curPattern.href, (*ph == '#') ? ph + 1 : ph, 63);
+						SvgStrNCpy(curPattern.href, (*ph == '#') ? ph + 1 : ph, 63);
 						curPattern.href[63] = 0;
 					}
 					curPattern.x = ParsePct(FindAttr(attrs, numAttrs, "x"), 0.f);
@@ -3156,9 +3209,9 @@ namespace nkentseu {
 					curPattern.w = ParsePct(FindAttr(attrs, numAttrs, "width"), 0.f);
 					curPattern.h = ParsePct(FindAttr(attrs, numAttrs, "height"), 0.f);
 					const char *pu = FindAttr(attrs, numAttrs, "patternUnits");
-					curPattern.userSpace = (pu && std::strcmp(pu, "userSpaceOnUse") == 0);
+					curPattern.userSpace = (pu && SvgStrCmp(pu, "userSpaceOnUse") == 0);
 					const char *pcu = FindAttr(attrs, numAttrs, "patternContentUnits");
-					curPattern.contentUserSpace = !(pcu && std::strcmp(pcu, "objectBoundingBox") == 0);
+					curPattern.contentUserSpace = !(pcu && SvgStrCmp(pcu, "objectBoundingBox") == 0);
 					const char *pt = FindAttr(attrs, numAttrs, "patternTransform");
 					if (pt)
 						curPattern.xform = NkSVGTransform::Parse(pt);
@@ -3188,16 +3241,16 @@ namespace nkentseu {
 				}
 
 				// ── <clipPath> et <mask> : leurs formes sont CAPTEES, pas peintes ─
-				if (std::strcmp(tagBuf, "clipPath") == 0 || std::strcmp(tagBuf, "mask") == 0) {
+				if (SvgStrCmp(tagBuf, "clipPath") == 0 || SvgStrCmp(tagBuf, "mask") == 0) {
 					curClip.Clear();
 					curClip.mask = (tagBuf[0] == 'm');
 					const char *cid = FindAttr(attrs, numAttrs, "id");
 					if (cid) {
-						std::strncpy(curClip.id, cid, 63);
+						SvgStrNCpy(curClip.id, cid, 63);
 						curClip.id[63] = 0;
 					}
 					const char *cu = FindAttr(attrs, numAttrs, curClip.mask ? "maskContentUnits" : "clipPathUnits");
-					curClip.userSpace = !(cu && std::strcmp(cu, "objectBoundingBox") == 0);
+					curClip.userSpace = !(cu && SvgStrCmp(cu, "objectBoundingBox") == 0);
 					if (curClip.mask) {
 						// mask-type, en attribut ou en propriete de style
 						const char *mt = FindAttr(attrs, numAttrs, "mask-type");
@@ -3205,7 +3258,7 @@ namespace nkentseu {
 						const char *css = FindAttr(attrs, numAttrs, "style");
 						if (!mt && css && GetCSSProp(css, "mask-type", buf, sizeof(buf)))
 							mt = buf;
-						curClip.typeAlpha = (mt && std::strcmp(mt, "alpha") == 0);
+						curClip.typeAlpha = (mt && SvgStrCmp(mt, "alpha") == 0);
 					}
 					inClip = true;
 					shapesBeforeClip = shapes.Size();
@@ -3223,11 +3276,11 @@ namespace nkentseu {
 				}
 
 				// ── <filter> et ses primitives ───────────────────────────────────
-				if (std::strcmp(tagBuf, "filter") == 0) {
+				if (SvgStrCmp(tagBuf, "filter") == 0) {
 					curFilter.Clear();
 					const char *fid = FindAttr(attrs, numAttrs, "id");
 					if (fid) {
-						std::strncpy(curFilter.id, fid, 63);
+						SvgStrNCpy(curFilter.id, fid, 63);
 						curFilter.id[63] = 0;
 					}
 					inFilter = true;
@@ -3238,18 +3291,18 @@ namespace nkentseu {
 					}
 					continue;
 				}
-				if (std::strncmp(tagBuf, "fe", 2) == 0) {
+				if (SvgStrNCmp(tagBuf, "fe", 2) == 0) {
 					if (!inFilter)
 						continue;
 					// feMergeNode n'est pas une primitive : c'est une ENTREE de la
 					// derniere feMerge ouverte.
-					if (std::strcmp(tagBuf, "feMergeNode") == 0) {
+					if (SvgStrCmp(tagBuf, "feMergeNode") == 0) {
 						if (!curFilter.prims.IsEmpty()) {
 							Primitive &p = curFilter.prims[curFilter.prims.Size() - 1];
 							const char *mi = FindAttr(attrs, numAttrs, "in");
 							if (p.type == PrimType::NK_PrimType_Merge && p.nMerges < 8) {
 								if (mi) {
-									std::strncpy(p.merges[p.nMerges], mi, 31);
+									SvgStrNCpy(p.merges[p.nMerges], mi, 31);
 									p.merges[p.nMerges][31] = 0;
 								} else {
 									p.merges[p.nMerges][0] = 0;
@@ -3260,21 +3313,21 @@ namespace nkentseu {
 						continue;
 					}
 					Primitive p;
-					if (std::strcmp(tagBuf, "feGaussianBlur") == 0)
+					if (SvgStrCmp(tagBuf, "feGaussianBlur") == 0)
 						p.type = PrimType::NK_PrimType_Blur;
-					else if (std::strcmp(tagBuf, "feOffset") == 0)
+					else if (SvgStrCmp(tagBuf, "feOffset") == 0)
 						p.type = PrimType::NK_PrimType_Offset;
-					else if (std::strcmp(tagBuf, "feFlood") == 0)
+					else if (SvgStrCmp(tagBuf, "feFlood") == 0)
 						p.type = PrimType::NK_PrimType_Flood;
-					else if (std::strcmp(tagBuf, "feComposite") == 0)
+					else if (SvgStrCmp(tagBuf, "feComposite") == 0)
 						p.type = PrimType::NK_PrimType_Composite;
-					else if (std::strcmp(tagBuf, "feColorMatrix") == 0)
+					else if (SvgStrCmp(tagBuf, "feColorMatrix") == 0)
 						p.type = PrimType::NK_PrimType_Color_Matrix;
-					else if (std::strcmp(tagBuf, "feBlend") == 0)
+					else if (SvgStrCmp(tagBuf, "feBlend") == 0)
 						p.type = PrimType::NK_PrimType_Blend;
-					else if (std::strcmp(tagBuf, "feMerge") == 0)
+					else if (SvgStrCmp(tagBuf, "feMerge") == 0)
 						p.type = PrimType::NK_PrimType_Merge;
-					else if (std::strcmp(tagBuf, "feDropShadow") == 0)
+					else if (SvgStrCmp(tagBuf, "feDropShadow") == 0)
 						p.type = PrimType::NK_PrimType_Drop_Shadow;
 					else {
 						if (skips.Record(tagBuf))
@@ -3287,17 +3340,17 @@ namespace nkentseu {
 					}
 					const char *ai = FindAttr(attrs, numAttrs, "in");
 					if (ai) {
-						std::strncpy(p.in, ai, 31);
+						SvgStrNCpy(p.in, ai, 31);
 						p.in[31] = 0;
 					}
 					const char *ai2 = FindAttr(attrs, numAttrs, "in2");
 					if (ai2) {
-						std::strncpy(p.in2, ai2, 31);
+						SvgStrNCpy(p.in2, ai2, 31);
 						p.in2[31] = 0;
 					}
 					const char *ar = FindAttr(attrs, numAttrs, "result");
 					if (ar) {
-						std::strncpy(p.result, ar, 31);
+						SvgStrNCpy(p.result, ar, 31);
 						p.result[31] = 0;
 					}
 					// stdDeviation accepte « x » ou « x y »
@@ -3326,18 +3379,18 @@ namespace nkentseu {
 					p.color.none = false;
 					const char *op = FindAttr(attrs, numAttrs, "operator");
 					if (op) {
-						if (std::strcmp(op, "in") == 0) p.op = OpComposite::NK_OpComposite_In;
-						else if (std::strcmp(op, "out") == 0) p.op = OpComposite::NK_OpComposite_Out;
-						else if (std::strcmp(op, "atop") == 0) p.op = OpComposite::NK_OpComposite_Atop;
-						else if (std::strcmp(op, "xor") == 0) p.op = OpComposite::NK_OpComposite_Xor;
-						else if (std::strcmp(op, "arithmetic") == 0) p.op = OpComposite::NK_OpComposite_Arithmetic;
+						if (SvgStrCmp(op, "in") == 0) p.op = OpComposite::NK_OpComposite_In;
+						else if (SvgStrCmp(op, "out") == 0) p.op = OpComposite::NK_OpComposite_Out;
+						else if (SvgStrCmp(op, "atop") == 0) p.op = OpComposite::NK_OpComposite_Atop;
+						else if (SvgStrCmp(op, "xor") == 0) p.op = OpComposite::NK_OpComposite_Xor;
+						else if (SvgStrCmp(op, "arithmetic") == 0) p.op = OpComposite::NK_OpComposite_Arithmetic;
 					}
 					const char *mo = FindAttr(attrs, numAttrs, "mode");
 					if (mo) {
-						if (std::strcmp(mo, "multiply") == 0) p.fusion = OpBlend::NK_OpBlend_Multiply;
-						else if (std::strcmp(mo, "screen") == 0) p.fusion = OpBlend::NK_OpBlend_Screen;
-						else if (std::strcmp(mo, "darken") == 0) p.fusion = OpBlend::NK_OpBlend_Darken;
-						else if (std::strcmp(mo, "lighten") == 0) p.fusion = OpBlend::NK_OpBlend_Lighten;
+						if (SvgStrCmp(mo, "multiply") == 0) p.fusion = OpBlend::NK_OpBlend_Multiply;
+						else if (SvgStrCmp(mo, "screen") == 0) p.fusion = OpBlend::NK_OpBlend_Screen;
+						else if (SvgStrCmp(mo, "darken") == 0) p.fusion = OpBlend::NK_OpBlend_Darken;
+						else if (SvgStrCmp(mo, "lighten") == 0) p.fusion = OpBlend::NK_OpBlend_Lighten;
 					}
 					p.k1 = ParseFloat(FindAttr(attrs, numAttrs, "k1"));
 					p.k2 = ParseFloat(FindAttr(attrs, numAttrs, "k2"));
@@ -3351,7 +3404,7 @@ namespace nkentseu {
 							p.mat[i] = 0.f;
 						p.mat[0] = p.mat[6] = p.mat[12] = p.mat[18] = 1.f; // identite
 						p.hasMatrix = true;
-						if (!ty || std::strcmp(ty, "matrix") == 0) {
+						if (!ty || SvgStrCmp(ty, "matrix") == 0) {
 							if (va) {
 								const char *pp = va;
 								for (int32 i = 0; i < 20 && *pp; ++i) {
@@ -3361,14 +3414,14 @@ namespace nkentseu {
 									p.mat[i] = ParseFloat(pp, &pp);
 								}
 							}
-						} else if (std::strcmp(ty, "saturate") == 0) {
+						} else if (SvgStrCmp(ty, "saturate") == 0) {
 							const float32 sv = va ? ParseFloat(va) : 1.f;
 							p.mat[0] = 0.213f + 0.787f * sv; p.mat[1] = 0.715f - 0.715f * sv; p.mat[2] = 0.072f - 0.072f * sv;
 							p.mat[5] = 0.213f - 0.213f * sv; p.mat[6] = 0.715f + 0.285f * sv; p.mat[7] = 0.072f - 0.072f * sv;
 							p.mat[10] = 0.213f - 0.213f * sv; p.mat[11] = 0.715f - 0.715f * sv; p.mat[12] = 0.072f + 0.928f * sv;
 							p.mat[3] = p.mat[4] = p.mat[8] = p.mat[9] = p.mat[13] = p.mat[14] = 0.f;
 							p.mat[18] = 1.f;
-						} else if (std::strcmp(ty, "luminanceToAlpha") == 0) {
+						} else if (SvgStrCmp(ty, "luminanceToAlpha") == 0) {
 							for (int32 i = 0; i < 20; ++i)
 								p.mat[i] = 0.f;
 							p.mat[15] = 0.2125f;
@@ -3384,7 +3437,7 @@ namespace nkentseu {
 
 				// <defs> : on N'ignore PLUS le bloc -> on entre dedans pour capter les
 				// gradients ; un compteur empeche le rendu des shapes qu'il contient.
-				if (std::strcmp(tagBuf, "defs") == 0) {
+				if (SvgStrCmp(tagBuf, "defs") == 0) {
 					if (kind == 1)
 						++defsDepth;
 					continue;
@@ -3393,19 +3446,19 @@ namespace nkentseu {
 				// par <use>, et <use> lui passe alors son INTERIEUR : cette balise
 				// n'apparait donc jamais dans un fragment instancie. Une seule regle,
 				// sans exception a verifier.
-				if (std::strcmp(tagBuf, "symbol") == 0) {
+				if (SvgStrCmp(tagBuf, "symbol") == 0) {
 					if (kind == 1)
 						++defsDepth;
 					continue;
 				}
 
 				// Gradients : <linearGradient> / <radialGradient> (+ <stop> enfants).
-				if (std::strcmp(tagBuf, "linearGradient") == 0 || std::strcmp(tagBuf, "radialGradient") == 0) {
+				if (SvgStrCmp(tagBuf, "linearGradient") == 0 || SvgStrCmp(tagBuf, "radialGradient") == 0) {
 					curGrad = Gradient();
 					curGrad.kind = (tagBuf[0] == 'l') ? GradKind::NK_GradKind_Linear : GradKind::NK_GradKind_Radial;
 					const char *id = FindAttr(attrs, numAttrs, "id");
 					if (id) {
-						std::strncpy(curGrad.id, id, 63);
+						SvgStrNCpy(curGrad.id, id, 63);
 						curGrad.id[63] = 0;
 					}
 					const char *href = FindAttr(attrs, numAttrs, "xlink:href");
@@ -3413,11 +3466,11 @@ namespace nkentseu {
 						href = FindAttr(attrs, numAttrs, "href");
 					if (href) {
 						const char *hp = (*href == '#') ? href + 1 : href;
-						std::strncpy(curGrad.href, hp, 63);
+						SvgStrNCpy(curGrad.href, hp, 63);
 						curGrad.href[63] = 0;
 					}
 					const char *gu = FindAttr(attrs, numAttrs, "gradientUnits");
-					curGrad.userSpace = (gu && std::strcmp(gu, "userSpaceOnUse") == 0);
+					curGrad.userSpace = (gu && SvgStrCmp(gu, "userSpaceOnUse") == 0);
 					curGrad.hasUnits = (gu != nullptr);
 					const char *gt = FindAttr(attrs, numAttrs, "gradientTransform");
 					if (gt) {
@@ -3427,9 +3480,9 @@ namespace nkentseu {
 					const char *sp = FindAttr(attrs, numAttrs, "spreadMethod");
 					curGrad.hasSpread = (sp != nullptr);
 					if (sp) {
-						if (std::strcmp(sp, "reflect") == 0)
+						if (SvgStrCmp(sp, "reflect") == 0)
 							curGrad.spread = GradSpread::NK_GradSpread_Reflect;
-						else if (std::strcmp(sp, "repeat") == 0)
+						else if (SvgStrCmp(sp, "repeat") == 0)
 							curGrad.spread = GradSpread::NK_GradSpread_Repeat;
 					}
 					if (curGrad.kind == GradKind::NK_GradKind_Linear) {
@@ -3471,7 +3524,7 @@ namespace nkentseu {
 					}
 					continue;
 				}
-				if (std::strcmp(tagBuf, "stop") == 0) {
+				if (SvgStrCmp(tagBuf, "stop") == 0) {
 					if (buildingGrad)
 						curGrad.stops.PushBack(ReadStop(attrs, numAttrs));
 					continue;
@@ -3479,8 +3532,8 @@ namespace nkentseu {
 
 				// Tags structurels ignores (contenu sans shape direct). <style> est
 				// SAUTE, pas applique : les classes CSS ne sont pas resolues -> on le dit.
-				if (std::strcmp(tagBuf, "title") == 0 || std::strcmp(tagBuf, "desc") == 0 ||
-					std::strcmp(tagBuf, "metadata") == 0 || std::strcmp(tagBuf, "style") == 0) {
+				if (SvgStrCmp(tagBuf, "title") == 0 || SvgStrCmp(tagBuf, "desc") == 0 ||
+					SvgStrCmp(tagBuf, "metadata") == 0 || SvgStrCmp(tagBuf, "style") == 0) {
 					// (le contenu de <style> a ete lu par la PRE-PASSE CollectCSS :
 					//  ici on ne fait que sauter le bloc dans le flux)
 					// Skip jusqu'au closing equivalent.
@@ -3515,7 +3568,7 @@ namespace nkentseu {
 				}
 
 				// ── <use> : INSTANCIER UN ELEMENT DEJA DECRIT AILLEURS ───────────
-				if (std::strcmp(tagBuf, "use") == 0) {
+				if (SvgStrCmp(tagBuf, "use") == 0) {
 					// TOUT CE QU'ON LIT DU <use> EST COPIE MAINTENANT : la recursion
 					// reutilise les memes buffers d'attributs et les ecrasera.
 					const char *hrefAttr = FindAttr(attrs, numAttrs, "href");
@@ -3524,7 +3577,7 @@ namespace nkentseu {
 					char href[128];
 					href[0] = 0;
 					if (hrefAttr) {
-						std::strncpy(href, hrefAttr, sizeof(href) - 1);
+						SvgStrNCpy(href, hrefAttr, sizeof(href) - 1);
 						href[sizeof(href) - 1] = 0;
 					}
 					const float32 ux = ParseFloat(FindAttr(attrs, numAttrs, "x"));
@@ -3567,7 +3620,7 @@ namespace nkentseu {
 					// balise ne se rend pas), et leur viewBox devient une echelle si
 					// le <use> donne une taille.
 					const bool container =
-						(std::strcmp(target->tag, "symbol") == 0 || std::strcmp(target->tag, "svg") == 0);
+						(SvgStrCmp(target->tag, "symbol") == 0 || SvgStrCmp(target->tag, "svg") == 0);
 					const char *fragStart = container ? target->innerStart : target->fullStart;
 					const char *fragEnd = container ? target->endInner : target->endFull;
 					if (!fragStart || !fragEnd || fragEnd <= fragStart)
@@ -3576,7 +3629,7 @@ namespace nkentseu {
 						// la viewBox du symbole, relue a la main dans son tag ouvrant
 						float32 sx = 1.f, sy = 1.f;
 						const char *vbp = target->fullStart;
-						while (vbp < target->innerStart && std::strncmp(vbp, "viewBox", 7) != 0)
+						while (vbp < target->innerStart && SvgStrNCmp(vbp, "viewBox", 7) != 0)
 							++vbp;
 						if (vbp < target->innerStart) {
 							vbp += 7;
@@ -3613,15 +3666,15 @@ namespace nkentseu {
 				// ── <text> / <tspan> : le contenu VIT ENTRE LES BALISES ──────────
 				//    Le lecteur de tags saute le texte ; ici on le prend a la source,
 				//    depuis la position juste apres le « > » de la balise ouvrante.
-				if (std::strcmp(tagBuf, "text") == 0 || std::strcmp(tagBuf, "tspan") == 0 ||
-					std::strcmp(tagBuf, "textPath") == 0) {
-					const bool isText = (std::strcmp(tagBuf, "text") == 0);
-					if (std::strcmp(tagBuf, "textPath") == 0 && text.active) {
+				if (SvgStrCmp(tagBuf, "text") == 0 || SvgStrCmp(tagBuf, "tspan") == 0 ||
+					SvgStrCmp(tagBuf, "textPath") == 0) {
+					const bool isText = (SvgStrCmp(tagBuf, "text") == 0);
+					if (SvgStrCmp(tagBuf, "textPath") == 0 && text.active) {
 						const char *hp = FindAttr(attrs, numAttrs, "href");
 						if (!hp)
 							hp = FindAttr(attrs, numAttrs, "xlink:href");
 						if (hp) {
-							std::strncpy(text.pathRef, (*hp == '#') ? hp + 1 : hp, 63);
+							SvgStrNCpy(text.pathRef, (*hp == '#') ? hp + 1 : hp, 63);
 							text.pathRef[63] = 0;
 						}
 					}
@@ -3640,23 +3693,23 @@ namespace nkentseu {
 						text.y = ParseFloat(FindAttr(attrs, numAttrs, "y"));
 						text.xform = loc.xform;
 						const char *anc = FindAttr(attrs, numAttrs, "text-anchor");
-						if (anc && std::strcmp(anc, "middle") == 0)
+						if (anc && SvgStrCmp(anc, "middle") == 0)
 							text.anchor = 1;
-						else if (anc && (std::strcmp(anc, "end") == 0))
+						else if (anc && (SvgStrCmp(anc, "end") == 0))
 							text.anchor = 2;
 						const char *xmlSpace = FindAttr(attrs, numAttrs, "xml:space");
-						text.preserve = (xmlSpace && std::strcmp(xmlSpace, "preserve") == 0);
+						text.preserve = (xmlSpace && SvgStrCmp(xmlSpace, "preserve") == 0);
 						const char *db = FindAttr(attrs, numAttrs, "dominant-baseline");
 						if (db) {
-							if (std::strcmp(db, "middle") == 0 || std::strcmp(db, "central") == 0)
+							if (SvgStrCmp(db, "middle") == 0 || SvgStrCmp(db, "central") == 0)
 								text.line = Baseline::NK_Baseline_Middle;
-							else if (std::strcmp(db, "hanging") == 0 ||
-									 std::strcmp(db, "text-before-edge") == 0)
+							else if (SvgStrCmp(db, "hanging") == 0 ||
+									 SvgStrCmp(db, "text-before-edge") == 0)
 								text.line = Baseline::NK_Baseline_Hanging;
-							else if (std::strcmp(db, "text-after-edge") == 0 ||
-									 std::strcmp(db, "ideographic") == 0)
+							else if (SvgStrCmp(db, "text-after-edge") == 0 ||
+									 SvgStrCmp(db, "ideographic") == 0)
 								text.line = Baseline::NK_Baseline_Bottom;
-							else if (std::strcmp(db, "auto") != 0 && std::strcmp(db, "alphabetic") != 0 &&
+							else if (SvgStrCmp(db, "auto") != 0 && SvgStrCmp(db, "alphabetic") != 0 &&
 									 skips.Record("dominant-baseline-valeur"))
 								logger.Warn("[SVG] dominant-baseline=\"{0}\" inconnu -- `y` reste la ligne de "
 											"base.",
@@ -3666,7 +3719,7 @@ namespace nkentseu {
 						if (tl)
 							text.wantedLength = ParseFloat(tl);
 						const char *la = FindAttr(attrs, numAttrs, "lengthAdjust");
-						text.adjustGlyphs = (la && std::strcmp(la, "spacingAndGlyphs") == 0);
+						text.adjustGlyphs = (la && SvgStrCmp(la, "spacingAndGlyphs") == 0);
 					}
 					if (!text.active) {
 						// un <tspan> hors de tout <text> : rien a poser
@@ -3675,7 +3728,7 @@ namespace nkentseu {
 
 					TextFragment fr;
 					fr.style = loc.style;
-					std::strncpy(fr.fillRef, loc.fillRef, 63);
+					SvgStrNCpy(fr.fillRef, loc.fillRef, 63);
 					const char *fs = FindAttr(attrs, numAttrs, "font-size");
 					if (!fs && isText)
 						fs = nullptr;
@@ -3685,7 +3738,7 @@ namespace nkentseu {
 					if (!ff && !text.frags.IsEmpty())
 						ff = text.frags[text.frags.Size() - 1].family;
 					if (ff) {
-						std::strncpy(fr.family, ff, sizeof(fr.family) - 1);
+						SvgStrNCpy(fr.family, ff, sizeof(fr.family) - 1);
 						fr.family[sizeof(fr.family) - 1] = 0;
 					}
 					const char *fw = FindAttr(attrs, numAttrs, "font-weight");
@@ -3736,28 +3789,28 @@ namespace nkentseu {
 					char refClip[64];
 					if (clp && ParseUrlRef(clp, refClip, sizeof(refClip)) &&
 						local.nClips < (int32)(sizeof(local.clipRefs) / sizeof(local.clipRefs[0]))) {
-						std::strncpy(local.clipRefs[local.nClips], refClip, 63);
+						SvgStrNCpy(local.clipRefs[local.nClips], refClip, 63);
 						local.clipRefs[local.nClips][63] = 0;
 						++local.nClips;
 					}
 				}
 
 				const uint32 shapeBefore = shapes.Size();
-				if (std::strcmp(tagBuf, "rect") == 0)
+				if (SvgStrCmp(tagBuf, "rect") == 0)
 					ShapeFromRect(shapes, attrs, numAttrs, local);
-				else if (std::strcmp(tagBuf, "circle") == 0)
+				else if (SvgStrCmp(tagBuf, "circle") == 0)
 					ShapeFromCircle(shapes, attrs, numAttrs, local);
-				else if (std::strcmp(tagBuf, "ellipse") == 0)
+				else if (SvgStrCmp(tagBuf, "ellipse") == 0)
 					ShapeFromEllipse(shapes, attrs, numAttrs, local);
-				else if (std::strcmp(tagBuf, "line") == 0)
+				else if (SvgStrCmp(tagBuf, "line") == 0)
 					ShapeFromLine(shapes, attrs, numAttrs, local);
-				else if (std::strcmp(tagBuf, "polyline") == 0)
+				else if (SvgStrCmp(tagBuf, "polyline") == 0)
 					ShapeFromPolygon(shapes, attrs, numAttrs, local, false);
-				else if (std::strcmp(tagBuf, "polygon") == 0)
+				else if (SvgStrCmp(tagBuf, "polygon") == 0)
 					ShapeFromPolygon(shapes, attrs, numAttrs, local, true);
-				else if (std::strcmp(tagBuf, "path") == 0)
+				else if (SvgStrCmp(tagBuf, "path") == 0)
 					ShapeFromPath(shapes, attrs, numAttrs, local);
-				else if (std::strcmp(tagBuf, "image") == 0)
+				else if (SvgStrCmp(tagBuf, "image") == 0)
 					ShapeFromImage(shapes, attrs, numAttrs, local, baseDir, skips);
 				else if (skips.Record(tagBuf)) {
 					// L'ELEMENT QU'ON NE SAIT PAS SE DIT, une fois par nom. Le silence
@@ -3768,17 +3821,17 @@ namespace nkentseu {
 				// Propage le CTM + les refs de gradient aux shapes nouvellement creees.
 				for (uint32 si = shapeBefore; si < shapes.Size(); ++si) {
 					shapes[si].ctm = local.xform;
-					std::strncpy(shapes[si].filterRef, local.filterRef, 63);
+					SvgStrNCpy(shapes[si].filterRef, local.filterRef, 63);
 					shapes[si].filterRef[63] = 0;
 					shapes[si].filterInst = local.filterInst;
 					shapes[si].nClips = local.nClips;
 					for (int32 c = 0; c < local.nClips; ++c) {
-						std::strncpy(shapes[si].clipRefs[c], local.clipRefs[c], 63);
+						SvgStrNCpy(shapes[si].clipRefs[c], local.clipRefs[c], 63);
 						shapes[si].clipRefs[c][63] = 0;
 					}
-					std::strncpy(shapes[si].fillRef, local.fillRef, 63);
+					SvgStrNCpy(shapes[si].fillRef, local.fillRef, 63);
 					shapes[si].fillRef[63] = 0;
-					std::strncpy(shapes[si].strokeRef, local.strokeRef, 63);
+					SvgStrNCpy(shapes[si].strokeRef, local.strokeRef, 63);
 					shapes[si].strokeRef[63] = 0;
 				}
 			}
@@ -4143,7 +4196,8 @@ namespace nkentseu {
 			ScanEdge edges[kMaxEdges];
 
 			for (int32 py = y0; py < y1; ++py) {
-				std::memset(covRow, 0, (usize)W);
+				// std::memset(covRow, 0, (usize)W); // avant le 25/12/2026 (lot 1)
+				NkMemSet(covRow, 0, (usize)W);
 
 				// Pour chaque sub-scanline (2x AA).
 				for (int32 ss = 0; ss < kSS; ++ss) {
@@ -4826,7 +4880,8 @@ namespace nkentseu {
 		NkImage CopyImage(const NkImage &src) noexcept {
 			NkImage d = NkImage::Alloc(src.Width(), src.Height(), NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 			if (d.IsValid() && src.Pixels() && d.Pixels())
-				std::memcpy(d.Pixels(), src.Pixels(), (usize)src.Width() * (usize)src.Height() * 4u);
+				// std::memcpy(d.Pixels(), src.Pixels(), (usize)src.Width() * (usize)src.Height() * 4u); // avant le 25/12/2026 (lot 1)
+				NkMemCopy(d.Pixels(), src.Pixels(), (usize)src.Width() * (usize)src.Height() * 4u);
 			return d;
 		}
 
@@ -4948,10 +5003,10 @@ namespace nkentseu {
 			auto find = [&](const char *name) -> const NkImage * {
 				if (!name || !name[0])
 					return nullptr;
-				if (std::strcmp(name, "SourceGraphic") == 0)
+				if (SvgStrCmp(name, "SourceGraphic") == 0)
 					return &source;
 				for (uint32 i = 0; i < named.Size(); ++i)
-					if (std::strcmp(named[i].name, name) == 0)
+					if (SvgStrCmp(named[i].name, name) == 0)
 						return &named[i].img;
 				return nullptr;
 			};
@@ -4962,7 +5017,7 @@ namespace nkentseu {
 				// ── l'entree : nommee, ou la sortie de la primitive precedente ──
 				NkImage input;
 				const NkImage *ref = find(p.in);
-				if (!ref && p.in[0] && std::strcmp(p.in, "SourceAlpha") == 0) {
+				if (!ref && p.in[0] && SvgStrCmp(p.in, "SourceAlpha") == 0) {
 					if (!sourceAlpha.IsValid())
 						sourceAlpha = AlphaOnly(source);
 					ref = &sourceAlpha;
@@ -5034,7 +5089,7 @@ namespace nkentseu {
 					case PrimType::NK_PrimType_Blend: {
 						const NkImage *b2 = find(p.in2);
 						NkImage two;
-						if (!b2 && p.in2[0] && std::strcmp(p.in2, "SourceAlpha") == 0) {
+						if (!b2 && p.in2[0] && SvgStrCmp(p.in2, "SourceAlpha") == 0) {
 							if (!sourceAlpha.IsValid())
 								sourceAlpha = AlphaOnly(source);
 							b2 = &sourceAlpha;
@@ -5057,7 +5112,7 @@ namespace nkentseu {
 						// feMerge empile ses entrees dans l'ordre : la premiere DESSOUS.
 						for (int32 m = 0; m < p.nMerges; ++m) {
 							const NkImage *src2 = find(p.merges[m]);
-							if (!src2 && p.merges[m][0] && std::strcmp(p.merges[m], "SourceAlpha") == 0) {
+							if (!src2 && p.merges[m][0] && SvgStrCmp(p.merges[m], "SourceAlpha") == 0) {
 								if (!sourceAlpha.IsValid())
 									sourceAlpha = AlphaOnly(source);
 								src2 = &sourceAlpha;
@@ -5110,7 +5165,7 @@ namespace nkentseu {
 					continue;
 				if (p.result[0] && named.Size() < 16u) {
 					FilterResult r;
-					std::strncpy(r.name, p.result, sizeof(r.name) - 1);
+					SvgStrNCpy(r.name, p.result, sizeof(r.name) - 1);
 					r.img = CopyImage(output);
 					named.PushBack(std::move(r));
 				}
@@ -5137,7 +5192,7 @@ namespace nkentseu {
 			if (!impl || !id || !id[0])
 				return nullptr;
 			for (uint32 i = 0; i < impl->patterns.Size(); ++i)
-				if (std::strcmp(impl->patterns[i].id, id) == 0)
+				if (SvgStrCmp(impl->patterns[i].id, id) == 0)
 					return &impl->patterns[i];
 			return nullptr;
 		}
@@ -5147,7 +5202,7 @@ namespace nkentseu {
 			if (!impl || !id || !id[0])
 				return nullptr;
 			for (uint32 i = 0; i < impl->clips.Size(); ++i)
-				if (std::strcmp(impl->clips[i].id, id) == 0)
+				if (SvgStrCmp(impl->clips[i].id, id) == 0)
 					return &impl->clips[i];
 			return nullptr;
 		}
@@ -5157,7 +5212,7 @@ namespace nkentseu {
 			if (!impl || !id || !id[0])
 				return nullptr;
 			for (uint32 i = 0; i < impl->filters.Size(); ++i)
-				if (std::strcmp(impl->filters[i].id, id) == 0)
+				if (SvgStrCmp(impl->filters[i].id, id) == 0)
 					return impl->filters[i].prims.IsEmpty() ? nullptr : &impl->filters[i];
 			return nullptr;
 		}
@@ -5167,7 +5222,7 @@ namespace nkentseu {
 			if (!impl || !id || !id[0])
 				return nullptr;
 			for (uint32 i = 0; i < impl->gradients.Size(); ++i) {
-				if (std::strcmp(impl->gradients[i].id, id) == 0)
+				if (SvgStrCmp(impl->gradients[i].id, id) == 0)
 					return &impl->gradients[i];
 			}
 			return nullptr;
@@ -5553,7 +5608,7 @@ namespace nkentseu {
 		// LE DOSSIER DU FICHIER : un href relatif se resout par rapport au .svg qui
 		// le porte, jamais par rapport au repertoire courant du processus.
 		char base[1024];
-		std::strncpy(base, path, sizeof(base) - 1);
+		SvgStrNCpy(base, path, sizeof(base) - 1);
 		base[sizeof(base) - 1] = 0;
 		usize cut = 0;
 		for (usize i = 0; base[i]; ++i)
@@ -5663,7 +5718,7 @@ namespace nkentseu {
 			const bool shareable = cp->userSpace;
 			if (shareable) {
 				for (uint32 i = 0; i < masks.Size(); ++i)
-					if (std::strcmp(masks[i].id, ref) == 0)
+					if (SvgStrCmp(masks[i].id, ref) == 0)
 						return masks[i].px.IsEmpty() ? nullptr : &masks[i].px[0];
 			}
 			// bbox de la forme a decouper (en destination), pour objectBoundingBox
@@ -5734,7 +5789,7 @@ namespace nkentseu {
 					paintStroke(buffer, src, loc, toDest, nullptr);
 			}
 			MaskCache mc;
-			std::strncpy(mc.id, ref, sizeof(mc.id) - 1);
+			SvgStrNCpy(mc.id, ref, sizeof(mc.id) - 1);
 			mc.px.Resize((usize)outW * (usize)outH);
 			const uint8 *tp = buffer.Pixels();
 			for (int32 i = 0; i < outW * outH; ++i) {
@@ -5844,7 +5899,7 @@ namespace nkentseu {
 			std::snprintf(key, sizeof(key), "%s|%d|%d", ref, (int32)(perX * 4.f), (int32)(perY * 4.f));
 			TileCache *tc = nullptr;
 			for (uint32 i = 0; i < tiles.Size(); ++i)
-				if (std::strcmp(tiles[i].id, key) == 0)
+				if (SvgStrCmp(tiles[i].id, key) == 0)
 					tc = &tiles[i];
 			if (!tc) {
 				int32 tw = (int32)std::ceil(perX), th = (int32)std::ceil(perY);
@@ -5853,7 +5908,7 @@ namespace nkentseu {
 				if (tw > 2048) tw = 2048;
 				if (th > 2048) th = 2048;
 				TileCache newTile;
-				std::strncpy(newTile.id, key, sizeof(newTile.id) - 1);
+				SvgStrNCpy(newTile.id, key, sizeof(newTile.id) - 1);
 				newTile.img = NkImage::Alloc(tw, th, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 				if (!newTile.img.IsValid())
 					return false;
