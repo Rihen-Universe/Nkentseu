@@ -35,6 +35,10 @@ namespace nkentseu {
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #endif
+		/**
+		 * @brief Le contexte d'une scène pour une image : caméra, lumières, environnement, temps, brouillard et
+		 *        mode de débogage, copiés par valeur au début de la scène.
+		 */
 		struct NkSceneContext {
 				// ── Camera (par valeur — copie a chaque frame, pas de lifetime issue)
 				NkCamera3D camera;

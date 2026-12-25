@@ -32,7 +32,11 @@ namespace nkentseu {
 	namespace renderer {
 		struct NkSkyParams;
 
-		/// La couleur de l'horizon du ciel (radiance linéaire, la même échelle que le ciel affiché) pour la brume.
+		/**
+		 * @brief La couleur de l'horizon du ciel, pour la brume.
+		 * @param ciel Les paramètres du ciel (le soleil, le trouble de l'air), lus par le modèle Hosek.
+		 * @return La radiance linéaire de l'horizon, à la même échelle que le ciel affiché.
+		 */
 		math::NkVec3f NkBrumeCouleurHorizon(const NkSkyParams &ciel);
 	} // namespace renderer
 } // namespace nkentseu

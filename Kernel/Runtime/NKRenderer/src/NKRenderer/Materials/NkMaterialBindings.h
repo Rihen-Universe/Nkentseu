@@ -48,6 +48,10 @@ namespace nkentseu {
 		// le binding 8 par l'UBO du materiau — d'ou le saut de 7 a 9. L'histoire
 		// est dans NkMaterialSystem.cpp : un second Add(4, SAMPLER) ecrasait
 		// l'Add(4, UBO) dans le tableau de descripteurs GL.
+		/**
+		 * @brief Les numéros de liaison du set 2, les ressources par instance de matériau (textures, bloc
+		 *        uniforme du matériau en 8, masques et détails plus loin).
+		 */
 		enum : unsigned int {
 			NK_MATBIND_ALBEDO = 3,
 			NK_MATBIND_NORMAL_OR_MATCAP = 4,

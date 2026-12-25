@@ -76,6 +76,7 @@ namespace nkentseu {
 		 * @param[out] out La peau : maillage, adresse de chaque face (`Face::origine`
 		 *                 = f + 1, comme en G0) et adresse de chaque sommet.
 		 * @param[out] pourquoi Refus nomme (embranchement, anneaux impairs, os trop court...).
+		 * @param[in]  cap La capacité de `pourquoi`, en octets.
 		 * @return false si la peau ne se construit pas.
 		 * @post Deterministe : meme document -> meme maillage AU BIT.
 		 */

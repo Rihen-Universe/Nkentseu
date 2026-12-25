@@ -162,7 +162,14 @@ namespace nkentseu {
 		/**
 		 * @brief Mesure la peau `peau` construite depuis `doc` (qui doit porter les
 		 *        adresses de sommets : generateur 2).
+		 * @param doc Le document de la créature dont la peau est construite.
+		 * @param peau La peau à mesurer.
+		 * @param m Reçoit les mesures.
+		 * @param pourquoi Reçoit la raison d'un échec.
+		 * @param cap La capacité de `pourquoi`, en octets.
 		 * @param poids Les poids du banc de pose (construction, ou le temoin rigide).
+		 * @return true si la mesure est faite ; false si la peau ne porte pas l'adresse de ses sommets ou si
+		 *         les repères des os ne se calculent pas (raison dans `pourquoi`).
 		 */
 		bool NkCreatureMesurer(const NkR32Document &doc, const NkR32Peau &peau, NkCreatureMesure &m, char *pourquoi,
 							   uint32 cap, NkCreaturePoids poids = NkCreaturePoids::NK_CreaturePoids_Construction);

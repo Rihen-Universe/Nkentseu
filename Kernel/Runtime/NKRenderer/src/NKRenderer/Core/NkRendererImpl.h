@@ -39,6 +39,10 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief L'implémentation concrète de NkRenderer : elle possède les sous-systèmes du rendu et conduit
+		 *        chaque image, de BeginFrame à EndFrame.
+		 */
 		class NkRendererImpl final : public NkRenderer {
 			public:
 				NkRendererImpl(NkIDevice *device, const NkRendererConfig &cfg);
