@@ -1,0 +1,10 @@
+valeur reçue par le consommateur : 500500
+données reçues
+futur prêt après SetException : oui
+tâche terminée, travail = 7
+lecteurs : 42 42
+après la suite : 41
+sans promesse satisfaite : repli (résultat -1)
+promesse satisfaite : obtenu (résultat 9)
+prêt avant : non, après le transfert : oui (valeur 500500), lu deux fois : 1001000
+résultats du lanceur : 500500 500501 500502

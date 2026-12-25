@@ -34,7 +34,8 @@
  * @brief Le résultat futur d'un calcul asynchrone (NkFuture) et sa promesse (NkPromise).
  * @ingroup ThreadingPrimitives
  * @note Exemple compilé : Docs/exemples/System/NKThreading/futurs.cpp
- * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkFuture.md
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/futur_pool.cpp (les fragments de a_compiler/NkFuture.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkFuture.md (trace des fragments)
  */
 
 #pragma once

@@ -6,6 +6,25 @@ Déplacés le 24/12/2026 depuis la fin de `Kernel/System/NKThreading/src/NKThrea
 compilé : chaque bloc est un fragment, à vérifier avant usage. Les compiler et les ranger avec les exemples
 compilés du module reste à faire.
 
+**Compilés le 25/12/2026 : `../futur_pool.cpp`** (sortie vérifiée par `../futur_pool.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- `std::thread`, `std::string`, `std::move`, `std::forward`, `std::is_same_v`, `std::function`, `try/catch` : la
+  bibliothèque standard et les exceptions n'entrent pas dans le code Nkentseu ; `NkThread`, `NkString`,
+  `traits::NkMove`, des paramètres de modèle à la place ;
+- exemples 2 et 9 : `NkThreadPool::Enqueue(tâche)` rend `void`, pas un `NkFuture` (`NkFuture<std::string> future =
+  pool.Enqueue(...)` ne compile pas) ; l'exemple fabrique la promesse et le futur, et la tâche du pool écrit le
+  résultat (la classe `LanceurDeTaches` de l'exemple 9 fait ce travail) ;
+- exemple 3 : `CaptureCurrentException` n'existe pas ; `SetException` prend un `NkExceptionHandle` qui est un
+  `void *` opaque, et le futur n'a AUCUN accesseur pour le relire : « check exception handle » n'a pas de
+  contrepartie dans l'interface (voir le rapport du chantier : manque de l'API) ; l'exemple prouve seulement que le
+  futur devient prêt. Le commentaire `/\* ... */` du fragment était une faute de frappe ;
+- exemple 6 : `decltype(Func{}(T{}))` demande des types construisibles par défaut et un fil détaché : l'exemple écrit
+  `Enchainer<T, TResultat, TSuite>` joué dans un `NkThread` joint ;
+- `ExpensiveComputation`, `FetchDataFromNetwork`, `RiskyOperation`, `Consumer1`, `Consumer2`, `UseValue` et les
+  autres noms non définis sont remplacés par de petits corps réels ; `AsyncTask` (exemple 9, jamais utilisée) est
+  écartée.
+
 ```cpp fragment
 // ---------------------------------------------------------------------
 // Exemple 1 : Pattern async basique avec retour de valeur
