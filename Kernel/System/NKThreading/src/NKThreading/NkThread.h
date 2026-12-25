@@ -111,7 +111,7 @@ namespace nkentseu {
 				/**
 				 * @typedef ThreadFunc
 				 * @brief Type de fonction exécutable par le thread.
-				 * @note Basé sur NkFunction<void()> pour flexibilité maximale.
+				 * @note Basé sur NkFunction<void(void *userData)> : la fonction reçoit un pointeur de données (nullptr par défaut), même si elle l'ignore.
 				 */
 				using ThreadFunc = NkFunction<void(void *userData)>;
 
@@ -136,7 +136,7 @@ namespace nkentseu {
 				/**
 				 * @fn NkThread
 				 * @brief Constructeur avec fonction : crée et démarre le thread.
-				 * @tparam Func Type callable compatible avec void().
+				 * @tparam Func Type callable compatible avec void(void *) : une lambda s'écrit `[](void *) { ... }` ; `[]() { ... }` ne compile pas.
 				 * @param func Fonction à exécuter dans le nouveau thread.
 				 * @note Garantie noexcept : les échecs de création sont gérés en interne.
 				 * @note Le thread démarre immédiatement après construction.
