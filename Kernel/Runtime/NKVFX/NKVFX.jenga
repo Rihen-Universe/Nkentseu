@@ -45,7 +45,7 @@ with project("NKVFX"):
     # l'a exige, pas avant -- c'est la regle de ce module.
     # (10/12/2026, vfx-4) NKVFXCore : le noyau sans hote (lumiere emise, distorsion, ruban). Decision de Rodolf du 10/12
     # vers 23:27 : il entre dans NKVFX maintenant. La dependance est HONOREE par src/NKVFX/NkVfxLumieresEmises.cpp (des
-    # braises 3D deviennent quelques lumieres, par vfx::NkVfxRegrouperEmissions) ; son en-tete n'inclut rien de
+    # braises 3D deviennent quelques lumieres, par vfx::NkVfxGroupEmissions) ; son en-tete n'inclut rien de
     # NKVFXCore, les consommateurs qui listent leurs chemins a la main (Noge.jenga) n'ont rien a changer.
     # (24/12/2026, export-plateformes-1) NKGlad, comme NKRenderer (rendererDeps) : NkVfxEffet.h inclut NkParticleStore.h,
     # qui inclut NKRHI/Core/NkDeviceInitInfo.h, et celui-ci inclut <glad/egl.h> sur Android et Wayland. Sans ce chemin,

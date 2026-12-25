@@ -27,7 +27,7 @@ namespace {
 		return x < 0.f ? -x : x;
 	}
 
-	vfx::NkVfxEmission3D Braise(float32 x, float32 y, float32 z, float32 e) {
+	vfx::NkVfxEmission3D Ember(float32 x, float32 y, float32 z, float32 e) {
 		vfx::NkVfxEmission3D m;
 		m.x = x;
 		m.y = y;
@@ -38,7 +38,7 @@ namespace {
 		return m;
 	}
 
-	float32 EnergieLumieres(const vfx::NkVfxLumiere3D *l, uint32 n) {
+	float32 LightEnergy(const vfx::NkVfxLight3D *l, uint32 n) {
 		float32 s = 0.f;
 		for (uint32 i = 0; i < n; ++i) {
 			s += l[i].r + l[i].g + l[i].b;
@@ -46,7 +46,7 @@ namespace {
 		return s;
 	}
 
-	float32 EnergieBraises(const vfx::NkVfxEmission3D *m, uint32 n) {
+	float32 EmberEnergy(const vfx::NkVfxEmission3D *m, uint32 n) {
 		float32 s = 0.f;
 		for (uint32 i = 0; i < n; ++i) {
 			s += m[i].r + m[i].g + m[i].b;
@@ -55,53 +55,53 @@ namespace {
 	}
 
 	/// Les braises de L2 et L3 : une cellule, énergies 1 et 3, hauteurs 1 et 3.
-	uint32 DeuxBraises(vfx::NkVfxLumiere3D *l) {
-		vfx::NkVfxEmission3D m[2] = {Braise(0.1f, 1.f, 0.7f, 1.f), Braise(0.5f, 3.f, 0.7f, 3.f)};
-		return vfx::NkVfxLumieresDesBraises(m, 2u, 1.f, l, 4u, nullptr);
+	uint32 TwoEmbers(vfx::NkVfxLight3D *l) {
+		vfx::NkVfxEmission3D m[2] = {Ember(0.1f, 1.f, 0.7f, 1.f), Ember(0.5f, 3.f, 0.7f, 3.f)};
+		return vfx::NkVfxLightsFromEmbers(m, 2u, 1.f, l, 4u, nullptr);
 	}
 
-	vfx::NkVfxEmission3D gBeaucoup[1030];
+	vfx::NkVfxEmission3D gMany[1030];
 } // namespace
 
 TEST_CASE(NKVFXLumieresEmises, L1_EnergieConserveePlafond) {
 	vfx::NkVfxEmission3D m[5];
 	for (uint32 i = 0; i < 5u; ++i) {
-		m[i] = Braise(2.f * static_cast<float32>(i) + 0.5f, 1.f, 0.5f, 1.f + static_cast<float32>(i));
+		m[i] = Ember(2.f * static_cast<float32>(i) + 0.5f, 1.f, 0.5f, 1.f + static_cast<float32>(i));
 	}
-	vfx::NkVfxLumiere3D l[4];
-	vfx::NkVfxBilanLumieres3D b;
-	const uint32 n = vfx::NkVfxLumieresDesBraises(m, 5u, 1.f, l, 2u, &b);
-	const float32 total = EnergieBraises(m, 5u);
-	ASSERT_TRUE_MSG(n == 2u && b.lumieres == 2u && b.fusionnees == 3u, "2 lumieres rendues, 3 groupes fusionnes et comptes");
-	ASSERT_TRUE_MSG(AbsF(EnergieLumieres(l, n) - total) <= 1e-5f * total, "plafond qui mord : energie conservee");
+	vfx::NkVfxLight3D l[4];
+	vfx::NkVfxLightStats3D b;
+	const uint32 n = vfx::NkVfxLightsFromEmbers(m, 5u, 1.f, l, 2u, &b);
+	const float32 total = EmberEnergy(m, 5u);
+	ASSERT_TRUE_MSG(n == 2u && b.lights == 2u && b.merged == 3u, "2 lumieres rendues, 3 groupes fusionnes et comptes");
+	ASSERT_TRUE_MSG(AbsF(LightEnergy(l, n) - total) <= 1e-5f * total, "plafond qui mord : energie conservee");
 	// NEGATIF : la meme mesure sur une sortie amputee d'une lumiere doit tomber (le critere voit une perte).
-	ASSERT_TRUE_MSG(AbsF(EnergieLumieres(l, n - 1u) - total) > 1e-5f * total, "negatif : une lumiere en moins se voit");
+	ASSERT_TRUE_MSG(AbsF(LightEnergy(l, n - 1u) - total) > 1e-5f * total, "negatif : une lumiere en moins se voit");
 }
 
 TEST_CASE(NKVFXLumieresEmises, L2_AxesDuPlan) {
-	vfx::NkVfxLumiere3D l[4];
-	const uint32 n = DeuxBraises(l);
+	vfx::NkVfxLight3D l[4];
+	const uint32 n = TwoEmbers(l);
 	ASSERT_TRUE_MSG(n == 1u, "une cellule, une lumiere");
 	ASSERT_TRUE_MSG(AbsF(l[0].x - 0.4f) <= 1e-6f && AbsF(l[0].z - 0.7f) <= 1e-6f, "barycentre x = 0,4 et z = 0,7");
 }
 
 TEST_CASE(NKVFXLumieresEmises, L3_HauteurPonderee) {
-	vfx::NkVfxLumiere3D l[4];
-	const uint32 n = DeuxBraises(l);
+	vfx::NkVfxLight3D l[4];
+	const uint32 n = TwoEmbers(l);
 	ASSERT_TRUE_MSG(n == 1u, "une cellule, une lumiere");
 	ASSERT_TRUE_MSG(AbsF(l[0].y - 2.5f) <= 1e-5f, "hauteur ponderee par l'energie = 2,5 (pas la moyenne simple 2)");
 }
 
 TEST_CASE(NKVFXLumieresEmises, L4_RienEnSilence) {
 	for (uint32 i = 0; i < 1030u; ++i) {
-		gBeaucoup[i] = Braise(0.5f, 2.f, 0.5f, 1.f);
+		gMany[i] = Ember(0.5f, 2.f, 0.5f, 1.f);
 	}
-	gBeaucoup[0].y = gBeaucoup[0].y - gBeaucoup[0].y;
-	gBeaucoup[0].y = gBeaucoup[0].y / gBeaucoup[0].y; // NaN (0/0), sans bibliotheque
-	vfx::NkVfxLumiere3D l[4];
-	vfx::NkVfxBilanLumieres3D b;
-	const uint32 n = vfx::NkVfxLumieresDesBraises(gBeaucoup, 1030u, 1.f, l, 4u, &b);
-	ASSERT_TRUE_MSG(b.refusees == 6u && b.braises == 1024u, "6 braises refusees comptees, 1024 retenues");
-	ASSERT_TRUE_MSG(n == 1u && l[0].nb == 1024u, "une lumiere de 1024 braises");
+	gMany[0].y = gMany[0].y - gMany[0].y;
+	gMany[0].y = gMany[0].y / gMany[0].y; // NaN (0/0), sans bibliotheque
+	vfx::NkVfxLight3D l[4];
+	vfx::NkVfxLightStats3D b;
+	const uint32 n = vfx::NkVfxLightsFromEmbers(gMany, 1030u, 1.f, l, 4u, &b);
+	ASSERT_TRUE_MSG(b.rejected == 6u && b.embers == 1024u, "6 braises refusees comptees, 1024 retenues");
+	ASSERT_TRUE_MSG(n == 1u && l[0].count == 1024u, "une lumiere de 1024 braises");
 	ASSERT_TRUE_MSG(l[0].y == 2.f, "la braise de hauteur NaN n'entre pas dans la hauteur");
 }

@@ -25,36 +25,36 @@
 using namespace nkentseu;
 
 namespace {
-	volatile uint64 gPuits = 0;
+	volatile uint64 gSink = 0;
 
-	void TickProportionnel(void *, uint32 resolution) {
+	void TickProportional(void *, uint32 resolution) {
 		uint64 s = 0;
 		for (uint32 i = 0; i < resolution * 2000u; ++i)
 			s += (uint64)i * 2654435761u;
-		gPuits = s;
+		gSink = s;
 	}
 
 	void TickConstant(void *, uint32) {
 		uint64 s = 0;
 		for (uint32 i = 0; i < 20000u; ++i)
 			s += (uint64)i * 2654435761u;
-		gPuits = s;
+		gSink = s;
 	}
 } // namespace
 
 TEST_CASE(NKVFXEnteteLiveness, L1_Mediane) {
-	float64 impair[5] = {5.0, 1.0, 4.0, 2.0, 3.0};
-	ASSERT_TRUE(vfx::detail::NkMedian(impair, 5) == 3.0);
-	float64 pair[4] = {4.0, 1.0, 3.0, 2.0};
-	ASSERT_TRUE(vfx::detail::NkMedian(pair, 4) == 2.5);
-	ASSERT_TRUE(vfx::detail::NkMedian(pair, 0) == 0.0);
+	float64 odd[5] = {5.0, 1.0, 4.0, 2.0, 3.0};
+	ASSERT_TRUE(vfx::detail::NkMedian(odd, 5) == 3.0);
+	float64 even[4] = {4.0, 1.0, 3.0, 2.0};
+	ASSERT_TRUE(vfx::detail::NkMedian(even, 4) == 2.5);
+	ASSERT_TRUE(vfx::detail::NkMedian(even, 0) == 0.0);
 }
 
 TEST_CASE(NKVFXEnteteLiveness, L2_LeTickSExecute) {
-	const vfx::NkLivenessReport vivant = vfx::NkMeasureLiveness(&TickProportionnel, nullptr, 8u, 32u, 7u, 3u);
-	ASSERT_TRUE_MSG(vivant.ratio > 2.0, "un tick proportionnel a la resolution doit rendre un rapport > 2");
-	const vfx::NkLivenessReport plat = vfx::NkMeasureLiveness(&TickConstant, nullptr, 8u, 32u, 7u, 3u);
-	ASSERT_TRUE_MSG(plat.ratio > 0.0 && plat.ratio < 2.0, "un tick qui ignore la resolution doit rendre un rapport < 2");
-	const vfx::NkLivenessReport rien = vfx::NkMeasureLiveness(nullptr, nullptr, 8u, 32u, 7u, 3u);
-	ASSERT_TRUE(rien.ratio == 0.0);
+	const vfx::NkLivenessReport alive = vfx::NkMeasureLiveness(&TickProportional, nullptr, 8u, 32u, 7u, 3u);
+	ASSERT_TRUE_MSG(alive.ratio > 2.0, "un tick proportionnel a la resolution doit rendre un rapport > 2");
+	const vfx::NkLivenessReport flat = vfx::NkMeasureLiveness(&TickConstant, nullptr, 8u, 32u, 7u, 3u);
+	ASSERT_TRUE_MSG(flat.ratio > 0.0 && flat.ratio < 2.0, "un tick qui ignore la resolution doit rendre un rapport < 2");
+	const vfx::NkLivenessReport nothing = vfx::NkMeasureLiveness(nullptr, nullptr, 8u, 32u, 7u, 3u);
+	ASSERT_TRUE(nothing.ratio == 0.0);
 }

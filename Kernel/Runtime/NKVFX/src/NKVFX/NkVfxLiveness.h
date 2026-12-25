@@ -1,55 +1,41 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKVFX/NkVfxLiveness.h — LE CONTRÔLE DE VIE : « ça s'exécute », pas seulement
-// « ça s'enregistre » (2026-09-12).
-//
-// ── LE DÉFAUT MAISON, ET LE SEUL TÉMOIN QUI LE SÉPARE ─────────────────────────
-// Huit fois dans ce dépôt, un paramètre DÉCLARÉ n'était pas HONORÉ : un système
-// enregistré que rien n'exécutait, une valeur écrite que personne ne lisait. Un
-// compteur d'appels ne le voit pas — il compte des intentions. Un seul témoin
-// sépare les deux :
-//
-//     SI LE TEMPS PAR IMAGE NE BOUGE PAS QUAND ON DOUBLE LA RÉSOLUTION,
-//     LE SYSTÈME NE TOURNE PAS.
-//
-// Cet en-tête mesure exactement cela, pour N'IMPORTE QUEL hôte — le producteur
-// nu dans un banc, ou un monde ECS entier dans une sonde. Il ne connaît pas ce
-// qu'il chronomètre : on lui donne un « tick » opaque et une résolution.
-//
-// ── CE QU'IL REND, ET CE QU'IL NE REND PAS ────────────────────────────────────
-// Un RAPPORT (temps à haute résolution / temps à basse résolution), jamais un
-// seuil absolu en millisecondes : une machine chargée ou un Debug lent
-// déplacent les deux mesures ensemble, pas leur rapport. Les deux résolutions
-// sont ALTERNÉES à chaque échantillon (A, B, A, B...) pour que la dérive de
-// fréquence du processeur frappe les deux de la même manière ; et c'est la
-// MÉDIANE qui est retenue, pas la moyenne — une interruption du système
-// d'exploitation ne fait pas mentir une médiane.
-//
-// Pour une grille de (cols+1)(rows+1) sommets, doubler cols ET rows quadruple
-// le travail : un tick vivant rend un rapport proche de 4 ; un tick qui
-// n'enregistre que le paramètre rend un rapport proche de 1. Le seuil de
-// jugement appartient à l'appelant, qui connaît sa complexité.
-// =============================================================================
+
+/**
+ * @file NkVfxLiveness.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le contrôle de vie : un système s'exécute-t-il vraiment, ou ne fait-il que s'enregistrer ?
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkvfx-controle-de-vie.md
+ * @ingroup NKVFX
+ */
+
 #include "NKTime/NkChrono.h"
-// (22/10/2026) L'en-tete emploie NK_FORCE_INLINE, defini par NKMath/NkFunctions.h : sans cette inclusion, un
-// programme qui n'incluait QUE NkVfxLiveness.h ne compilait pas (« unknown type name 'NK_FORCE_INLINE' » ;
-// releve par l'epreuve des kits du 21/10). Banc : NKVFX/tests/test_entete_liveness.cpp.
+// NK_FORCE_INLINE vient de NkFunctions.h : sans lui, un programme qui n'inclut que cet en-tête ne compile pas
+// (banc : NKVFX/tests/test_entete_liveness.cpp).
 #include "NKMath/NkFunctions.h"
 
 namespace nkentseu {
 	namespace vfx {
 
-		// Un tick opaque : l'hôte fait UNE image (ou un appel) à la résolution
-		// demandée. Il ne rend rien ; ce qui compte est le temps qu'il y passe.
+		/**
+		 * @typedef NkLivenessTick
+		 * @brief Un tick opaque : l'hôte fait UNE image (ou un appel) à la résolution demandée.
+		 * @param ctx Le contexte de l'hôte, passé tel quel par NkMeasureLiveness.
+		 * @param resolution La résolution de cet appel (par exemple le nombre de colonnes d'une grille).
+		 * @note Il ne rend rien : seul compte le temps qu'il y passe.
+		 */
 		typedef void (*NkLivenessTick)(void *ctx, uint32 resolution);
 
+		/**
+		 * @struct NkLivenessReport
+		 * @brief Le rapport d'une mesure de vie : les deux résolutions, leurs médianes et leur rapport.
+		 */
 		struct NkLivenessReport {
-				uint32 resLow = 0, resHigh = 0;
-				float64 usLow = 0.0;  // médiane, microsecondes, à resLow
-				float64 usHigh = 0.0; // médiane, microsecondes, à resHigh
-				float64 ratio = 0.0;  // usHigh / usLow ; 0 si usLow est nul (rien mesuré)
-				uint32 samples = 0;
+				uint32 resLow = 0, resHigh = 0; ///< les deux résolutions mesurées
+				float64 usLow = 0.0;  ///< médiane, en microsecondes, à resLow
+				float64 usHigh = 0.0; ///< médiane, en microsecondes, à resHigh
+				float64 ratio = 0.0;  ///< usHigh / usLow ; 0 si usLow est nul (rien mesuré)
+				uint32 samples = 0;	  ///< échantillons retenus (32 au plus ; 0 si rien n'a été mesuré)
 		};
 
 		namespace detail {
@@ -72,17 +58,25 @@ namespace nkentseu {
 
 			NK_FORCE_INLINE float64 NkTimeTicks(NkLivenessTick tick, void *ctx, uint32 res,
 												uint32 count) noexcept {
-				NkChrono chrono;
+				NkChrono timer;
 				for (uint32 k = 0; k < count; ++k)
 					tick(ctx, res);
-				return chrono.Elapsed().ToMicroseconds() / (float64)(count == 0u ? 1u : count);
+				return timer.Elapsed().ToMicroseconds() / (float64)(count == 0u ? 1u : count);
 			}
 		} // namespace detail
 
-		// Mesure `samples` échantillons alternés ; chaque échantillon chronomètre
-		// `ticksPerSample` ticks consécutifs et en rend le temps moyen par tick.
-		// Un tick de chauffe à chaque résolution précède la mesure — le premier
-		// appel paie ses défauts de cache et ne doit pas peser.
+		/**
+		 * @fn NkMeasureLiveness
+		 * @brief Mesure le temps d'un tick à deux résolutions, en alternant, et rend le rapport des médianes.
+		 * @param tick Le tick à chronométrer ; nul : rapport vide.
+		 * @param ctx Le contexte passé à chaque appel de `tick`.
+		 * @param resLow La résolution basse.
+		 * @param resHigh La résolution haute.
+		 * @param samples Le nombre d'échantillons par résolution, borné à 32 ; zéro : rapport vide.
+		 * @param ticksPerSample Les ticks consécutifs chronométrés par échantillon (zéro vaut 1).
+		 * @return Le rapport : médianes en microsecondes par tick, et `ratio` = usHigh / usLow.
+		 * @note Un tick de chauffe à chaque résolution précède la mesure. Le seuil de jugement appartient à l'appelant.
+		 */
 		inline NkLivenessReport NkMeasureLiveness(NkLivenessTick tick, void *ctx, uint32 resLow,
 												  uint32 resHigh, uint32 samples,
 												  uint32 ticksPerSample) noexcept {

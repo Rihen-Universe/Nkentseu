@@ -25,7 +25,7 @@
 using namespace nkentseu;
 
 namespace {
-	const char kFeu[] = "nkvfx 2\n"
+	const char kFire[] = "nkvfx 2\n"
 						"systeme graine=1 plafond=1024 espace=monde dimension=2d\n"
 						"emetteur nom=feu graine=1 max=160\n"
 						"apparition debit=70 duree=1 rafale=0 boucle=oui zone=disque rayon=0.18 largeur=0 decalageX=0 decalageY=0\n"
@@ -42,23 +42,23 @@ namespace {
 		return x < 0.f ? -x : x;
 	}
 
-	constexpr uint32 kPas = 30u;
+	constexpr uint32 kSteps = 30u;
 
-	/// Le stockage de l'effet, avancé de kPas pas (sans device : les enregistrements se bâtissent quand même).
-	renderer::NkIParticleStore *Avancer(vfx::NkVfxEffetInfo &info) {
-		vfx::NkVfxPlan plan;
-		plan.origine = {2.f, 3.f, 4.f};
-		plan.axeX = {0.f, 0.f, 1.f};
-		plan.axeY = {0.f, 1.f, 0.f};
-		renderer::NkIParticleStore *s = vfx::NkVfxCreerStockageEffet(kFeu, static_cast<uint32>(sizeof(kFeu) - 1u), plan, &info);
+	/// Le stockage de l'effet, avancé de kSteps pas (sans device : les enregistrements se bâtissent quand même).
+	renderer::NkIParticleStore *Advance(vfx::NkVfxEffectInfo &info) {
+		vfx::NkVfxPlane plane;
+		plane.origin = {2.f, 3.f, 4.f};
+		plane.axisX = {0.f, 0.f, 1.f};
+		plane.axisY = {0.f, 1.f, 0.f};
+		renderer::NkIParticleStore *s = vfx::NkVfxCreateEffectStore(kFire, static_cast<uint32>(sizeof(kFire) - 1u), plane, &info);
 		if (s == nullptr)
 			return nullptr;
-		for (uint32 k = 0; k < kPas; ++k)
-			vfx::NkVfxAvancerEffet(s, 1.f / 60.f);
+		for (uint32 k = 0; k < kSteps; ++k)
+			vfx::NkVfxAdvanceEffect(s, 1.f / 60.f);
 		return s;
 	}
 
-	void Detruire(renderer::NkIParticleStore *s) {
+	void Destroy(renderer::NkIParticleStore *s) {
 		if (s != nullptr) {
 			s->Shutdown(nullptr);
 			memory::NkGetDefaultAllocator().Delete(s);
@@ -66,22 +66,22 @@ namespace {
 	}
 
 	/// Le producteur TÉMOIN : même texte, mêmes pas, sans rien de NKVFX.
-	struct Temoin {
+	struct Witness {
 			vfx::NkVfxSystem s;
-			vfx::NkVfxParticle reservoir[1024];
+			vfx::NkVfxParticle pool[1024];
 			vfx::NkVfxProducer p;
-			bool Lancer() {
-				if (!vfx::NkVfxReadText(kFeu, static_cast<uint32>(sizeof(kFeu) - 1u), s))
+			bool Launch() {
+				if (!vfx::NkVfxReadText(kFire, static_cast<uint32>(sizeof(kFire) - 1u), s))
 					return false;
-				p.Start(s, reservoir, 1024u);
-				for (uint32 k = 0; k < kPas; ++k)
+				p.Start(s, pool, 1024u);
+				for (uint32 k = 0; k < kSteps; ++k)
 					(void)p.Advance(1.f / 60.f);
 				return true;
 			}
 	};
 
 	/// Vrai si chaque enregistrement est la particule témoin dans le plan (ax, ay) autour de (2, 3, 4).
-	bool DansLePlan(const renderer::NkParticleInstance *r, uint32 n, const Temoin &t, math::NkVec3f ax, math::NkVec3f ay) {
+	bool InPlane(const renderer::NkParticleInstance *r, uint32 n, const Witness &t, math::NkVec3f ax, math::NkVec3f ay) {
 		if (n != t.p.Count())
 			return false;
 		const vfx::NkVfxParticle *q = t.p.Particles();
@@ -96,53 +96,53 @@ namespace {
 		return true;
 	}
 
-	Temoin gTemoin; // 1024 particules : hors de la pile (un banc qui déborde la pile ment)
+	Witness gWitness; // 1024 particules : hors de la pile (un banc qui déborde la pile ment)
 } // namespace
 
 TEST_CASE(NKVFXEffet, E1_LePlan) {
-	vfx::NkVfxEffetInfo info;
-	renderer::NkIParticleStore *s = Avancer(info);
+	vfx::NkVfxEffectInfo info;
+	renderer::NkIParticleStore *s = Advance(info);
 	ASSERT_TRUE_MSG(s != nullptr, "le feu se lit");
-	ASSERT_TRUE_MSG(gTemoin.Lancer(), "le témoin se lit");
-	uint32 n = 0u, pas = 0u;
-	const renderer::NkParticleInstance *r = vfx::NkVfxInstancesEffet(s, n, &pas);
-	ASSERT_TRUE_MSG(pas == kPas, "30 pas faits");
+	ASSERT_TRUE_MSG(gWitness.Launch(), "le témoin se lit");
+	uint32 n = 0u, steps = 0u;
+	const renderer::NkParticleInstance *r = vfx::NkVfxEffectInstances(s, n, &steps);
+	ASSERT_TRUE_MSG(steps == kSteps, "30 pas faits");
 	ASSERT_TRUE_MSG(n >= 10u, "au moins 10 particules");
-	ASSERT_TRUE_MSG(DansLePlan(r, n, gTemoin, {0.f, 0.f, 1.f}, {0.f, 1.f, 0.f}), "chaque particule dans le plan (+z, +y)");
-	ASSERT_TRUE_MSG(!DansLePlan(r, n, gTemoin, {0.f, 1.f, 0.f}, {0.f, 0.f, 1.f}), "négatif : les axes échangés se voient");
-	Detruire(s);
+	ASSERT_TRUE_MSG(InPlane(r, n, gWitness, {0.f, 0.f, 1.f}, {0.f, 1.f, 0.f}), "chaque particule dans le plan (+z, +y)");
+	ASSERT_TRUE_MSG(!InPlane(r, n, gWitness, {0.f, 1.f, 0.f}, {0.f, 0.f, 1.f}), "négatif : les axes échangés se voient");
+	Destroy(s);
 }
 
 TEST_CASE(NKVFXEffet, E2_LaCouleur) {
-	vfx::NkVfxEffetInfo info;
-	renderer::NkIParticleStore *s = Avancer(info);
-	ASSERT_TRUE_MSG(s != nullptr && gTemoin.Lancer(), "le feu et le témoin se lisent");
+	vfx::NkVfxEffectInfo info;
+	renderer::NkIParticleStore *s = Advance(info);
+	ASSERT_TRUE_MSG(s != nullptr && gWitness.Launch(), "le feu et le témoin se lisent");
 	uint32 n = 0u;
-	const renderer::NkParticleInstance *r = vfx::NkVfxInstancesEffet(s, n);
-	ASSERT_TRUE_MSG(n == gTemoin.p.Count() && n > 0u, "même nombre de particules");
+	const renderer::NkParticleInstance *r = vfx::NkVfxEffectInstances(s, n);
+	ASSERT_TRUE_MSG(n == gWitness.p.Count() && n > 0u, "même nombre de particules");
 	bool ok = true;
 	for (uint32 i = 0; i < n; ++i) {
-		const uint32 c = gTemoin.p.Particles()[i].color;
+		const uint32 c = gWitness.p.Particles()[i].color;
 		ok = ok && (r[i].color & 0xFFu) == (c >> 24) && (r[i].color >> 24) == (c & 0xFFu);
 	}
 	ASSERT_TRUE_MSG(ok, "rouge dans l'octet bas, alpha dans l'octet haut");
-	Detruire(s);
+	Destroy(s);
 }
 
 TEST_CASE(NKVFXEffet, E3_CeQueLHoteLit) {
-	vfx::NkVfxEffetInfo info;
-	renderer::NkIParticleStore *s = Avancer(info);
+	vfx::NkVfxEffectInfo info;
+	renderer::NkIParticleStore *s = Advance(info);
 	ASSERT_TRUE_MSG(s != nullptr, "le feu se lit");
-	ASSERT_TRUE_MSG(info.plafond == 1024u && info.emetteurs == 1u, "le plafond du feu");
-	ASSERT_TRUE_MSG(info.additif, "additif");
-	Detruire(s);
+	ASSERT_TRUE_MSG(info.cap == 1024u && info.emitters == 1u, "le plafond du feu");
+	ASSERT_TRUE_MSG(info.additive, "additif");
+	Destroy(s);
 }
 
 TEST_CASE(NKVFXEffet, E4_RienEnSilence) {
-	const char faux[] = "nkvfx 2\nsysteme graine=1 plafond=abc\nfin\n";
-	vfx::NkVfxEffetInfo info;
+	const char bad[] = "nkvfx 2\nsysteme graine=1 plafond=abc\nfin\n";
+	vfx::NkVfxEffectInfo info;
 	renderer::NkIParticleStore *s =
-		vfx::NkVfxCreerStockageEffet(faux, static_cast<uint32>(sizeof(faux) - 1u), vfx::NkVfxPlan{}, &info);
+		vfx::NkVfxCreateEffectStore(bad, static_cast<uint32>(sizeof(bad) - 1u), vfx::NkVfxPlane{}, &info);
 	ASSERT_TRUE_MSG(s == nullptr, "un texte faux est refusé");
-	ASSERT_TRUE_MSG(info.raison != nullptr && info.ligneErreur > 0u, "avec sa raison et sa ligne");
+	ASSERT_TRUE_MSG(info.reason != nullptr && info.errorLine > 0u, "avec sa raison et sa ligne");
 }
