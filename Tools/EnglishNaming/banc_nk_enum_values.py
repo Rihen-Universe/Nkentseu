@@ -72,6 +72,18 @@ PROPOSALS = [
       "OP_LT": "NK_SLOp_Op_Lt", "OP_CMP_NE": "NK_SLOp_Op_Cmp_Ne"}),
     ("NkSLBaseType", ["NK_SLBaseType_Ivec_2", "NK_SLBaseType_Mat2_X3"],
      {"NK_SLBaseType_Ivec_2": "NK_SLBaseType_Ivec2", "NK_SLBaseType_Mat2_X3": "NK_SLBaseType_Mat2x3"}),
+    # (25/12) Seconde passe : un préfixe que porte aussi une valeur déjà conforme reste (avant : NK_SLOp_MOV à côté
+    # de NK_SLOp_Op_Add, NK_ShaderAnnotationKind_Ivec2 à côté de NK_ShaderAnnotationKind_Type_Vec2).
+    ("NkSLOp", ["NK_SLOp_Op_Add", "NK_SLOp_Op_Mov", "NK_SLOp_Op_LT", "NK_SLOp_Op_Cmp_LE"],
+     {"NK_SLOp_Op_Mov": "NK_SLOp_Op_MOV", "NK_SLOp_Op_LT": "NK_SLOp_Op_Lt", "NK_SLOp_Op_Cmp_LE": "NK_SLOp_Op_Cmp_Le",
+      "NK_SLOp_Op_Add": "(absente)"}),
+    ("NkShaderAnnotationKind", ["NK_ShaderAnnotationKind_Color", "NK_ShaderAnnotationKind_Type_Vec2",
+                                "NK_ShaderAnnotationKind_Type_Ivec_2", "NK_ShaderAnnotationKind_Type_Ivec_3"],
+     {"NK_ShaderAnnotationKind_Type_Ivec_2": "NK_ShaderAnnotationKind_Type_Ivec2",
+      "NK_ShaderAnnotationKind_Type_Ivec_3": "NK_ShaderAnnotationKind_Type_Ivec3"}),
+    # Une valeur conforme qui ne porte pas le préfixe le laisse retirer des autres, comme avant.
+    ("NkMouseButton", ["NK_MB_LEFT", "NK_MB_RIGHT", "NK_MouseButton_Max"],
+     {"NK_MB_LEFT": "NK_MouseButton_Left", "NK_MB_RIGHT": "NK_MouseButton_Right", "NK_MouseButton_Max": "(absente)"}),
 ]
 
 # (type, valeur, conforme attendu)
