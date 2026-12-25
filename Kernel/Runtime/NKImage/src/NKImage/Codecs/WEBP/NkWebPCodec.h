@@ -21,6 +21,7 @@
 namespace nkentseu {
 
 	/**
+	 * @class NkWebPCodec
 	 * @brief Codec WebP : décodage avec ou sans pertes (transparence comprise), encodage sans perte (VP8L).
 	 *
 	 * Fonctions statiques sans état partagé : plusieurs fils peuvent les appeler en même temps.
@@ -28,6 +29,7 @@ namespace nkentseu {
 	class NKENTSEU_IMAGE_API NkWebPCodec {
 		public:
 			/**
+			 * @fn Decode
 			 * @brief Décode un buffer WebP en mémoire.
 			 * @param data Contenu complet du fichier WebP (en-tête RIFF compris), lu pendant l'appel seulement.
 			 * @param size Taille de `data` en octets.
@@ -36,6 +38,7 @@ namespace nkentseu {
 			 */
 			static NkImage Decode(const uint8 *data, usize size) noexcept;
 			/**
+			 * @fn Encode
 			 * @brief Encode une image en WebP sans perte (VP8L) dans un tampon mémoire.
 			 * @param img Image à encoder.
 			 * @param out Reçoit le tampon alloué par NkAlloc ; l'appelant le libère avec memory::NkFree.
@@ -54,12 +57,14 @@ namespace nkentseu {
 					uint64 buf = 0;
 					int32 bits = 0;
 					/**
+					 * @fn WriteBits
 					 * @brief Ajoute `val` sur `n` bits au flux, poids faible d'abord (ordre VP8L).
 					 * @param val Valeur à écrire ; elle doit tenir dans `n` bits, elle n'est pas masquée.
 					 * @param n Nombre de bits à écrire.
 					 */
 					void WriteBits(uint32 val, int32 n) noexcept;
 					/**
+					 * @fn Flush
 					 * @brief Écrit dans le flux les bits encore en attente, en complétant le dernier octet par des zéros.
 					 */
 					void Flush() noexcept;

@@ -41,6 +41,7 @@ namespace nkentseu {
 	// `NkTextureLibrary::ReglagesDepuisOptions(NkLoadOptions{})` produit avec
 	// `NkTexOvenSettings{}`. Toucher a l'un sans l'autre le fait rougir.
 	/**
+	 * @struct NkTexOvenSettings
 	 * @brief Réglages de cuisson d'une texture : espace de couleur, mipmaps, adressage, filtrage et compression.
 	 *
 	 * Les valeurs par défaut DOIVENT rester celles de `NkLoadOptions` (NKRenderer) : elles entrent dans l'empreinte du
@@ -84,6 +85,7 @@ namespace nkentseu {
 	// NkTextureOven
 	// =========================================================================
 	/**
+	 * @class NkTextureOven
 	 * @brief Le four : transforme une image décodée en charge utile d'un actif `.nktex` (pixels au format accepté par
 	 * le GPU, mipmaps précalculées, compression par blocs si elle convient).
 	 *
@@ -94,6 +96,7 @@ namespace nkentseu {
 	class NkTextureOven {
 		public:
 			/**
+			 * @fn LastDecision
 			 * @brief Ce que le dernier Bake() a décidé, en clair, pour que le moteur puisse l'imprimer.
 			 *
 			 * Une décision automatique qu'on ne voit pas est une décision qu'on ne peut pas contredire — et c'est
@@ -107,6 +110,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn CodeFormat
 			 * @brief Donne le code de format GPU (`NKTEXFMT_*`) qui correspond à un format de pixel.
 			 * @param f Format de pixel de l'image.
 			 * @param srgb true pour une carte de couleur (RGBA8 en sRGB), false pour une donnée.
@@ -133,6 +137,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn UploadableFormat
 			 * @brief Donne le format vers lequel convertir une image que le GPU refuserait.
 			 * @param f Format de pixel de l'image.
 			 * @return NK_ImagePixelFormat_RGBA32 pour RGB24 (pas de RGB8 côté GPU) ; sinon le format d'entrée, qui
@@ -150,6 +155,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn PackRows
 			 * @brief Recopie les lignes d'une image SERRÉES, sans le bourrage de fin de ligne.
 			 *
 			 * `NkImage` aligne son pas de ligne sur 4 octets ; le fichier porte un pas explicite et sans trou.
@@ -165,6 +171,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn LooksLikeNormalMap
 			 * @brief Reconnaît une carte de normales tangentielles par son CONTENU, pas par son nom de fichier.
 			 *
 			 * Une normale tangentielle encode (x, y, z) avec z > 0 : B proche de 255 partout et R, G autour de 128.
@@ -206,6 +213,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ChooseCompression
 			 * @brief Décide de la compression d'une image en mode AUTO, et dit pourquoi.
 			 *
 			 * Brut si l'alpha est utile, si c'est une carte de normales ou si l'image n'est pas en 8 bits par canal ;
@@ -240,6 +248,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn HasUsefulAlpha
 			 * @brief Dit si l'alpha d'une image porte une information (au moins un pixel qui n'est pas opaque).
 			 *
 			 * Un alpha entièrement opaque n'en porte pas : le jeter ne perd rien.
@@ -264,6 +273,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn CompressionRejectReason
 			 * @brief Dit pourquoi une compression demandée ne peut pas s'appliquer à une image.
 			 *
 			 * Un refus muet ferait croire à une compression appliquée.
@@ -284,6 +294,7 @@ namespace nkentseu {
 
 			// ── LE FOUR ──────────────────────────────────────────────────────
 			/**
+			 * @fn Bake
 			 * @brief Cuit une image décodée en charge utile `.nktex` : conversion vers un format téléversable, chaîne
 			 * de mipmaps, compression par blocs éventuelle, puis encodage.
 			 *
@@ -403,6 +414,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn BakeFromPixels
 			 * @brief Cuit des pixels DÉJÀ décodés : le chemin de la cuisson paresseuse du moteur.
 			 *
 			 * Sans lui, un premier chargement décoderait deux fois : une pour téléverser, une pour cuire.
@@ -430,6 +442,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn BakeFile
 			 * @brief Charge un fichier image puis le cuit (commodité de l'outil de cuisson).
 			 * @param imagePath Chemin UTF-8 du fichier image.
 			 * @param settings Réglages de cuisson.
@@ -470,6 +483,7 @@ namespace nkentseu {
 	// au lieu de les servir a tort.
 	// =========================================================================
 	/**
+	 * @class NkTexCacheNaming
 	 * @brief Où vit un actif cuit et sous quel nom : la seule définition, partagée par l'outil de cuisson et le moteur.
 	 *
 	 * L'empreinte porte le CONTENU de la source, les réglages de cuisson et la version de la charge utile, jamais la
@@ -478,6 +492,7 @@ namespace nkentseu {
 	class NkTexCacheNaming {
 		public:
 			/**
+			 * @fn RootDir
 			 * @brief Donne le dossier du cache des actifs cuits.
 			 * @return "Build/Cache/Assets", chemin relatif au dossier courant (la racine du dépôt pour nos applications).
 			 */
@@ -486,6 +501,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Fingerprint
 			 * @brief Calcule l'empreinte (FNV-1a sur 64 bits) d'une source et de ses réglages de cuisson.
 			 *
 			 * Hache le contenu du fichier par blocs de 64 Ko, sa longueur, les réglages (sRGB, mipmaps, adressage,
@@ -550,6 +566,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Path
 			 * @brief Donne le chemin de l'actif cuit qui correspond à une empreinte.
 			 * @param fingerprint Empreinte rendue par Fingerprint().
 			 * @return "<RootDir()>/<empreinte en 16 chiffres hexadécimaux majuscules>.nktex".

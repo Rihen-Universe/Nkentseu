@@ -36,6 +36,7 @@
 namespace nkentseu {
 
 	/**
+	 * @struct NkGIFFrame
 	 * @brief Une frame composite d'une animation GIF. L'image est deja composee
 	 * (avec les frames precedentes selon les disposal methods) -- le caller
 	 * peut l'afficher tel quel sans gerer le blending.
@@ -53,6 +54,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkGIFAnimation
 	 * @brief Resultat de DecodeAnimation : liste des frames + metadonnees globales.
 	 * Allouer/liberer EXCLUSIVEMENT via NkGIFCodec::FreeAnimation : le tableau
 	 * `frames` est de la memoire brute dont les NkGIFFrame sont construites et
@@ -67,6 +69,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @class NkGIFCodec
 	 * @brief Codec GIF : décodage d'une image ou d'une animation entière, encodage d'une image.
 	 *
 	 * Fonctions statiques sans état partagé : plusieurs fils peuvent les appeler en même temps.
@@ -74,6 +77,7 @@ namespace nkentseu {
 	class NKENTSEU_IMAGE_API NkGIFCodec {
 		public:
 			/**
+			 * @fn Decode
 			 * @brief Décode la PREMIÈRE frame d'un GIF en RGBA32. Backward-compat.
 			 * Pour les GIF animés, utiliser DecodeAnimation() qui retourne toutes
 			 * les frames + leurs delays.
@@ -84,6 +88,7 @@ namespace nkentseu {
 			static NkImage Decode(const uint8 *data, usize size) noexcept;
 
 			/**
+			 * @fn DecodeAnimation
 			 * @brief Décode TOUTES les frames d'un GIF animé (multi-frame).
 			 * @param data Contenu complet du fichier GIF, lu pendant l'appel seulement.
 			 * @param size Taille de `data` en octets.
@@ -93,12 +98,14 @@ namespace nkentseu {
 			static NkGIFAnimation *DecodeAnimation(const uint8 *data, usize size) noexcept;
 
 			/**
+			 * @fn FreeAnimation
 			 * @brief Libère une NkGIFAnimation (détruit ses frames — donc leurs images — et sa struct).
 			 * @param anim Animation rendue par DecodeAnimation() ; nullptr est accepté. Inutilisable après l'appel.
 			 */
 			static void FreeAnimation(NkGIFAnimation *anim) noexcept;
 
 			/**
+			 * @fn Encode
 			 * @brief Encode en GIF89a avec quantification médiane coupure 256 couleurs.
 			 * Gère la transparence (canal alpha → entrée palette dédiée).
 			 * @param img Image à encoder.
@@ -109,6 +116,7 @@ namespace nkentseu {
 			static bool Encode(const NkImage &img, uint8 *&out, usize &outSize) noexcept;
 
 			/**
+			 * @fn Save
 			 * @brief Encode l'image en GIF (voir Encode()) et l'écrit dans un fichier .gif.
 			 * @param img Image à écrire.
 			 * @param path Chemin du fichier de sortie (remplacé s'il existe).

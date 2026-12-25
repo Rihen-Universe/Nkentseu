@@ -48,6 +48,7 @@
 namespace nkentseu {
 
 	/**
+	 * @class NkEXRCodec
 	 * @brief Codec OpenEXR : décodage des fichiers scanline single-part, encodage en flottants 32 bits sans compression.
 	 *
 	 * Fonctions statiques sans état partagé : plusieurs fils peuvent les appeler en même temps.
@@ -55,6 +56,7 @@ namespace nkentseu {
 	class NKENTSEU_IMAGE_API NkEXRCodec {
 		public:
 			/**
+			 * @fn Decode
 			 * @brief Décode un buffer EXR en NkImage RGB96F ou RGBA128F.
 			 * @param data  Buffer EXR complet (en-tête + table des décalages + blocs), lu pendant l'appel seulement.
 			 * @param size  Taille du buffer en octets.
@@ -65,6 +67,7 @@ namespace nkentseu {
 			static NkImage Decode(const uint8 *data, usize size) noexcept;
 
 			/**
+			 * @fn Encode
 			 * @brief Encode une NkImage en EXR (scanline single-part, compression NONE, canaux
 			 * FLOAT 32-bit R/G/B[/A]). Les entrées 8-bit sont converties en float [0,1].
 			 * @param img Image à encoder.

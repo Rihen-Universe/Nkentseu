@@ -34,6 +34,7 @@ namespace nkentseu {
 	namespace webp {
 
 		/**
+		 * @fn NkWebPRead
 		 * @brief Lit un fichier WebP complet (en-tête RIFF compris). Rend une image
 		 * NK_ImagePixelFormat_RGBA32 si le fichier porte de la transparence, NK_ImagePixelFormat_RGB24 sinon, et une
 		 * image INVALIDE si le fichier est abîmé : jamais une image inventée.

@@ -10,6 +10,7 @@
 
 namespace nkentseu {
 	/**
+	 * @class NkQOICodec
 	 * @brief Codec QOI : décodage et encodage en mémoire.
 	 *
 	 * Fonctions statiques sans état partagé : plusieurs fils peuvent les appeler en même temps.
@@ -17,6 +18,7 @@ namespace nkentseu {
 	class NKENTSEU_IMAGE_API NkQOICodec {
 		public:
 			/**
+			 * @fn Decode
 			 * @brief Décode un QOI. Rend l'image PAR VALEUR ; image INVALIDE si échec.
 			 * @param d Contenu complet du fichier QOI, lu pendant l'appel seulement.
 			 * @param s Taille de `d` en octets.
@@ -24,6 +26,7 @@ namespace nkentseu {
 			 */
 			static NkImage Decode(const uint8 *d, usize s) noexcept;
 			/**
+			 * @fn Encode
 			 * @brief Encode une image en QOI dans un tampon mémoire ; une image à 1 ou 2 canaux est d'abord convertie
 			 * en RGBA32.
 			 * @param img Image à encoder.

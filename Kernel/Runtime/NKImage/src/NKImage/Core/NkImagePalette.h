@@ -30,6 +30,7 @@
 namespace nkentseu {
 
 	/**
+	 * @struct NkImageSpan
 	 * @brief Intervalle [start, end[ de lignes ou de colonnes, en pixels.
 	 */
 	struct NkImageSpan {
@@ -38,6 +39,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @enum NkImageAxis
 	 * @brief Axe de projection pour Spans.
 	 */
 	enum class NkImageAxis : uint8 {
@@ -46,6 +48,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @class NkImagePalette
 	 * @brief Outils de palette sur une image 8 bits : réduction à k couleurs, couleur de fond, effacement du fond,
 	 * bandes occupées.
 	 *
@@ -55,6 +58,7 @@ namespace nkentseu {
 	class NKENTSEU_IMAGE_API NkImagePalette {
 		public:
 			/**
+			 * @fn Quantize
 			 * @brief Quantification par k-means (k <= 64, pixels d'alpha >= 128 seulement).
 			 *
 			 * Problème : trouver k couleurs c_1..c_k qui minimisent la somme, sur les
@@ -84,6 +88,7 @@ namespace nkentseu {
 								 uint32 seed = 1u, int32 iterations = 12);
 
 			/**
+			 * @fn EstimateBg
 			 * @brief Couleur de fond : médiane, canal par canal, des pixels du bord de l'image.
 			 * @param image Image 8 bits à examiner.
 			 * @return La couleur estimée ; blanc opaque si l'image est invalide ou HDR.
@@ -91,6 +96,7 @@ namespace nkentseu {
 			static math::NkColor EstimateBg(const NkImage &image);
 
 			/**
+			 * @fn RemoveBackground
 			 * @brief Rend transparents les pixels proches de `background` (écart maximal par canal
 			 * <= tolerance) ET reliés au bord par un chemin de pixels du même type
 			 * (remplissage par diffusion, 4 voisins). Un blanc à l'INTÉRIEUR du dessin
@@ -104,6 +110,7 @@ namespace nkentseu {
 			static int32 RemoveBackground(NkImage &image, const math::NkColor &background, int32 tolerance);
 
 			/**
+			 * @fn Spans
 			 * @brief Bandes occupées. Un pixel est « occupé » s'il est opaque (alpha >= 128)
 			 * et plus loin que `tolerance` du fond. Chaque ligne (axe NK_ImageAxis_Rows) ou
 			 * colonne est occupée si elle contient un pixel occupé dans `zone`
