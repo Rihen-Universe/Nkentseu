@@ -52,6 +52,8 @@
 // Verrou d'ecriture du registre (thread-safety des Register*). NKReflection
 // depend deja de NKThreading (cf. NKReflection.jenga).
 #include "NKThreading/NkMutex.h"
+// (25/12/2026) NKENTSEU_DISABLE_WARNING_* : sourdine locale de -Winvalid-offsetof dans NKENTSEU_REFLECT_PROPERTY_FLAGS.
+#include "NKPlatform/NkCompilerDetect.h"
 
 // -------------------------------------------------------------------------
 // SECTION 2 : EN-TETES STANDARD MINIMAUX
@@ -567,7 +569,14 @@ public:                                                                         
 	static ::nkentseu::reflection::NkProperty &Get##PropertyName##Property() {                                         \
 		static ::nkentseu::reflection::NkProperty property(                                                            \
 			#PropertyName, ::nkentseu::reflection::NkTypeOf<decltype(((SelfType *)0)->PropertyName)>(),                \
-			offsetof(SelfType, PropertyName));                                                                         \
+			/* avant le 25/12 : offsetof(SelfType, PropertyName));                                                  */ \
+			/* NKENTSEU_REFLECT_CLASS ajoute virtual GetClass() : la classe n'est pas de disposition standard, et   */ \
+			/* offsetof y est « conditionnellement pris en charge » (C++17). Nos compilateurs l'acceptent et le     */ \
+			/* calculent exactement pour une classe sans base virtuelle, et la réflexion en dépend : on tait        */ \
+			/* -Winvalid-offsetof autour de ce SEUL offsetof (même pragma pour Clang et GCC ; MSVC ne le donne      */ \
+			/* pas). Banc : tests/test_offsetof_heritage.cpp (décalages contre pointeurs de membres réels).         */ \
+			NKENTSEU_DISABLE_WARNING_PUSH NKENTSEU_DISABLE_WARNING_CLANG("-Winvalid-offsetof")                         \
+				offsetof(SelfType, PropertyName) NKENTSEU_DISABLE_WARNING_POP);                                        \
 		return property;                                                                                               \
 	}                                                                                                                  \
 	/* Registrar inline-static : enregistre automatiquement la propriete */                                            \
