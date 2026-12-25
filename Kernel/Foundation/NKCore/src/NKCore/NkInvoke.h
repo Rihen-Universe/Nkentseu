@@ -186,9 +186,9 @@ namespace nkentseu {
 			  typename traits::NkEnableIf_t<!std::is_member_function_pointer_v<traits::NkRemoveReference_t<F>> &&
 												!std::is_member_object_pointer_v<traits::NkRemoveReference_t<F>>,
 											int> = 0>
-	constexpr decltype(auto)
-	NkInvoke(F &&function,
-			 Args &&...args) noexcept(noexcept(traits::NkForward<F>(function)(traits::NkForward<Args>(args)...))) {
+	constexpr auto
+	NkInvoke(F &&function, Args &&...args) noexcept(noexcept(traits::NkForward<F>(function)(traits::NkForward<Args>(args)...)))
+		-> decltype(traits::NkForward<F>(function)(traits::NkForward<Args>(args)...)) {
 		return traits::NkForward<F>(function)(traits::NkForward<Args>(args)...);
 	}
 
@@ -210,8 +210,9 @@ namespace nkentseu {
 	template <
 		typename MemFn, typename Obj, typename... Args,
 		typename traits::NkEnableIf_t<std::is_member_function_pointer_v<traits::NkRemoveReference_t<MemFn>>, int> = 0>
-	constexpr decltype(auto) NkInvoke(MemFn &&memberFunction, Obj &&object, Args &&...args) noexcept(noexcept(
-		(detail::NkInvokeObject(traits::NkForward<Obj>(object)).*memberFunction)(traits::NkForward<Args>(args)...))) {
+	constexpr auto NkInvoke(MemFn &&memberFunction, Obj &&object, Args &&...args) noexcept(noexcept(
+		(detail::NkInvokeObject(traits::NkForward<Obj>(object)).*memberFunction)(traits::NkForward<Args>(args)...)))
+		-> decltype((detail::NkInvokeObject(traits::NkForward<Obj>(object)).*memberFunction)(traits::NkForward<Args>(args)...)) {
 		return (detail::NkInvokeObject(traits::NkForward<Obj>(object)).*
 				memberFunction)(traits::NkForward<Args>(args)...);
 	}
@@ -232,9 +233,9 @@ namespace nkentseu {
 	template <
 		typename MemObj, typename Obj,
 		typename traits::NkEnableIf_t<std::is_member_object_pointer_v<traits::NkRemoveReference_t<MemObj>>, int> = 0>
-	constexpr decltype(auto)
-	NkInvoke(MemObj &&memberObject,
-			 Obj &&object) noexcept(noexcept(detail::NkInvokeObject(traits::NkForward<Obj>(object)).*memberObject)) {
+	constexpr auto
+	NkInvoke(MemObj &&memberObject, Obj &&object) noexcept(noexcept(detail::NkInvokeObject(traits::NkForward<Obj>(object)).*memberObject))
+		-> decltype(detail::NkInvokeObject(traits::NkForward<Obj>(object)).*memberObject) {
 		return detail::NkInvokeObject(traits::NkForward<Obj>(object)).*memberObject;
 	}
 
@@ -315,16 +316,18 @@ namespace nkentseu {
 	template <typename F, typename... Args> class NkIsInvocable {
 		private:
 			// Surcharge sélectionnée si NkInvoke<F, Args...> est bien formé
-			template <typename Dummy = void>
+			// F et Args sont repassés en paramètres du modèle de fonction : sans cela l'expression ne dépend d'aucun
+			// paramètre de la fonction et son échec serait une erreur dure au lieu d'écarter la surcharge.
+			template <typename G, typename... A>
 			static auto Test(int)
-				-> decltype(NkInvoke(traits::NkDeclval<F>(), traits::NkDeclval<Args>()...), traits::NkTrueType{});
+				-> decltype(NkInvoke(traits::NkDeclval<G>(), traits::NkDeclval<A>()...), traits::NkTrueType{});
 
 			// Fallback sélectionné si la surcharge principale est SFINAE-out
-			template <typename Dummy = void> static auto Test(...) -> traits::NkFalseType;
+			template <typename G, typename... A> static auto Test(...) -> traits::NkFalseType;
 
 		public:
 			/** @brief true si F est invocable avec Args..., false sinon */
-			static constexpr nk_bool value = decltype(Test<>(0))::value;
+			static constexpr nk_bool value = decltype(Test<F, Args...>(0))::value;
 	};
 
 	/**

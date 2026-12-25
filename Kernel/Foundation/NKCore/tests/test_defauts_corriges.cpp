@@ -2,6 +2,7 @@
 // Défauts du code de NKCore corrigés, chacun avec son essai (rouge avant la correction, vert après).
 // NkDebugBreak.h est inclus EN PREMIER : c'est son ordre d'inclusion qui était fautif.
 #include "NKCore/Assert/NkDebugBreak.h"
+#include "NKCore/NkInvoke.h"
 #include "NKCore/NkTraits.h"
 #include "NKCore/NkVariant.h"
 #include "NKCore/NkVersion.h"
@@ -71,4 +72,13 @@ TEST_CASE(NKCoreDefauts, TraitsTrivialiteDesStructures) {
 	ASSERT_TRUE(traits::NkIsTrivial_v<StructureSimpleEssai>);
 	ASSERT_TRUE(traits::NkIsPOD_v<StructureSimpleEssai>);
 	ASSERT_FALSE(traits::NkIsTriviallyCopyable_v<StructureNonTrivialeEssai>);
+}
+
+// NkIsInvocable_v était une erreur de compilation (et non « faux ») quand l'appel est impossible : NkInvoke avait un type
+// de retour déduit (decltype(auto)), dont l'échec est dans le corps, et le trait ne dépendait d'aucun paramètre de sa
+// fonction d'essai.
+TEST_CASE(NKCoreDefauts, InvocableFauxSansErreurDeCompilation) {
+	auto lambda = [](int x) { return x + 1; };
+	ASSERT_FALSE((NkIsInvocable_v<decltype(lambda)>));
+	ASSERT_TRUE((NkIsInvocable_v<decltype(lambda), int>));
 }
