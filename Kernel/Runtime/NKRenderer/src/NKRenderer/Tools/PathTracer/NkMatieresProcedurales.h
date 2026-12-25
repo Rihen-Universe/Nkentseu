@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkMatieresProcedurales.h
+ * @brief Les matières physiques calculées par notre code (enduit, pierre, bois, carrelage), sans aucune image
+ *        téléchargée.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkMatieresProcedurales.h

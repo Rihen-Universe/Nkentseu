@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkSondesIrradiance.h
+ * @brief Les sondes d'irradiance cuites par le traceur : une grille régulière, deux cartes octaédriques de
+ *        8 x 8 texels par sonde.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // @File    NKRenderer/Tools/PathTracer/NkSondesIrradiance.h

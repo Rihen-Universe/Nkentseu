@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkMatieresPhoto.h
+ * @brief Les matières tirées de photos sous licence CC0 (couleur, normale, rugosité, déplacement), rangées hors
+ *        de git.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkMatieresPhoto.h

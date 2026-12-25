@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkSceneArchviz.h
+ * @brief La description de scène commune au traceur de chemins et à sa référence : la même géométrie, les
+ *        mêmes matières et les mêmes lumières.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkSceneArchviz.h

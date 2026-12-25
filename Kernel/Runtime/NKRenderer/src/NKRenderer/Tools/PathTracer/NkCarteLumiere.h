@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkCarteLumiere.h
+ * @brief La carte de lumière cuite par le traceur : l'éclairement direct de chaque surface, rangé en texels.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // @File    NKRenderer/Tools/PathTracer/NkCarteLumiere.h

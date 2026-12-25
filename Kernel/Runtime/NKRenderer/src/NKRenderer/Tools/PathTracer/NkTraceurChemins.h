@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkTraceurChemins.h
+ * @brief Notre traceur de chemins sur le processeur, sur toutes les unités de calcul : l'image de « Rendre
+ *        l'image ».
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkTraceurChemins.h

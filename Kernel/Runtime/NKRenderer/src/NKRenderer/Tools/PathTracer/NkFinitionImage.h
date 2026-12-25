@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkFinitionImage.h
+ * @brief La finition de l'image du traceur (effets d'objectif et d'étalonnage), appliquée avant le rendu des
+ *        tons ; tous les réglages valent zéro par défaut.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkFinitionImage.h

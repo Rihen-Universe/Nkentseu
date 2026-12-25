@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkSondesReflet.h
+ * @brief Les sondes de reflet cuites par le traceur : la radiance nette de toutes les directions et la
+ *        distance de ce qui est vu, pour les surfaces polies.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // @File    NKRenderer/Tools/PathTracer/NkSondesReflet.h

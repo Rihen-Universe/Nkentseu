@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkTraceurGPU.h
+ * @brief Le traceur de chemins sur la carte graphique : la même image que NkTraceurChemins, sur la même scène
+ *        préparée.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkTraceurGPU.h
