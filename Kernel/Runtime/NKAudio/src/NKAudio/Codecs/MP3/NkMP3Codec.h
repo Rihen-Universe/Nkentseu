@@ -36,6 +36,7 @@ namespace nkentseu {
 	namespace audio {
 
 		/**
+		 * @class NkMP3Codec
 		 * @brief Décodeur MP3 (MPEG-1 et MPEG-2 Layer 3) sans dépendance : un fichier MP3 entier en mémoire devient un
 		 *        NkAudioSample float32 entrelacé.
 		 * @ingroup AudioCodecs
@@ -44,6 +45,7 @@ namespace nkentseu {
 		class NKENTSEU_AUDIO_API NkMP3Codec {
 			public:
 				/**
+				 * @fn Decode
 				 * @brief Decode un buffer MP3 complet en NkAudioSample (float32 interleaved).
 				 * @param data       Pointeur vers le buffer MP3 (peut commencer par ID3v2).
 				 * @param size       Taille du buffer en octets.

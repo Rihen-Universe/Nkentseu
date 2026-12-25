@@ -34,6 +34,7 @@ namespace nkentseu {
 	namespace audio {
 
 		/**
+		 * @class NkFLACCodec
 		 * @brief Décodeur FLAC sans dépendance : un fichier FLAC entier en mémoire devient un NkAudioSample float32 entrelacé.
 		 * @ingroup AudioCodecs
 		 * @note Classe sans état : seulement des fonctions statiques. Appelée par NkAudioLoader pour NkAudioFormat::NK_AudioFormat_FLAC.
@@ -41,6 +42,7 @@ namespace nkentseu {
 		class NKENTSEU_AUDIO_API NkFLACCodec {
 			public:
 				/**
+				 * @fn Decode
 				 * @brief Decode un buffer FLAC complet en NkAudioSample (float32 interleaved).
 				 * @param data       Pointeur vers le debut du fichier FLAC (magic "fLaC").
 				 * @param size       Taille du buffer en octets.

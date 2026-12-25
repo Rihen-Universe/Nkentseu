@@ -40,6 +40,7 @@ namespace nkentseu {
 	namespace audio {
 
 		/**
+		 * @class NkAudioStreamPlayer
 		 * @brief Lecteur en continu : un fil de décodage remplit un tampon circulaire depuis un NkIAudioStream, et le fil
 		 *        audio y puise ses trames par ReadFrames(), sans verrou.
 		 * @ingroup AudioStreaming
@@ -52,6 +53,7 @@ namespace nkentseu {
 				~NkAudioStreamPlayer();
 
 				/**
+				 * @fn Init
 				 * @brief Initialise le player avec la config sortie.
 				 * @param sampleRate      Sample rate cible (= celui du backend audio).
 				 * @param channels        Canaux sortie (1 ou 2).
@@ -62,11 +64,13 @@ namespace nkentseu {
 				bool Init(int32 sampleRate, int32 channels, int32 ringBufferFrames = 88200) noexcept;
 
 				/**
+				 * @fn Shutdown
 				 * @brief Stop, join le thread worker, libere les ressources.
 				 */
 				void Shutdown() noexcept;
 
 				/**
+				 * @fn Play
 				 * @brief Démarre la lecture d'un flux, qui remplace (et libère) le flux en cours s'il y en a un.
 				 * @param stream Flux à lire, alloué par l'allocateur par défaut de NKMemory (comme le rend
 				 *               OpenAudioStream()) : le lecteur en prend possession et le libère par
@@ -77,11 +81,13 @@ namespace nkentseu {
 				bool Play(NkIAudioStream *stream, bool loop = false) noexcept;
 
 				/**
+				 * @fn Stop
 				 * @brief Arrete la lecture, libere le stream actuel.
 				 */
 				void Stop() noexcept;
 
 				/**
+				 * @fn Pause
 				 * @brief Pause / resume (le thread worker tourne toujours mais ne decode plus).
 				 */
 				void Pause() noexcept {
@@ -89,6 +95,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Resume
 				 * @brief Reprend la lecture après Pause(), là où elle s'était arrêtée.
 				 */
 				void Resume() noexcept {
@@ -96,6 +103,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ReadFrames
 				 * @brief Lit jusqu'a maxFrames frames depuis le ring buffer.
 				 * Appel attendu depuis le thread audio - lock-free en lecture.
 				 * Retourne le nombre de frames effectivement ecrites.
@@ -107,6 +115,7 @@ namespace nkentseu {
 				int32 ReadFrames(float32 *outBuf, int32 maxFrames) noexcept;
 
 				/**
+				 * @fn IsPlaying
 				 * @brief True si stream actif et pas EOF + en lecture (non-pause).
 				 * @return true si un flux est en cours de décodage et que le lecteur n'est pas en pause.
 				 */
@@ -115,6 +124,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetVolume
 				 * @brief Volume scalaire applique a la sortie (1.0 = neutre).
 				 * @param v Gain linéaire appliqué par ReadFrames() (1.0 : inchangé, 0 : silence).
 				 */
@@ -123,6 +133,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetVolume
 				 * @brief Gain appliqué à la sortie.
 				 * @return Le gain linéaire donné à SetVolume() (1.0 par défaut).
 				 */
@@ -131,6 +142,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetSpeed
 				 * @brief Vitesse de lecture (1.0 = normale). Multiplie le ratio de reechantillonnage
 				 * cote PRODUCTEUR (thread worker) : un changement prend effet une fois le ring
 				 * buffer draine (~1-2s) SAUF si on force un flush (voir SeekContent/FlushRing).
@@ -141,6 +153,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetSpeed
 				 * @brief Vitesse de lecture courante.
 				 * @return Le facteur de vitesse (1.0 : normale), déjà borné à 0,01 au minimum.
 				 */
@@ -149,6 +162,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetPositionSeconds
 				 * @brief Position de lecture en SECONDES DE CONTENU (pas le temps mixeur/ring look-ahead).
 				 * Avancee par le thread AUDIO (cote consommateur, dans ReadFrames) au rythme de
 				 * l'horloge reelle du backend x la vitesse courante -> utilisable comme horloge
@@ -161,6 +175,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SeekContent
 				 * @brief Repositionne le CONTENU (stream + horloge de position) ; vide le ring buffer
 				 * (les donnees deja decodees a l'ancienne position/vitesse sont invalidees).
 				 * Thread-safe (verrouille comme Play/Stop) ; sans effet si aucun stream actif.
@@ -169,12 +184,14 @@ namespace nkentseu {
 				void SeekContent(float32 seconds) noexcept;
 
 				/**
+				 * @fn FlushRing
 				 * @brief Vide le ring buffer SANS changer la position du stream sous-jacent (utile pour
 				 * appliquer un changement de vitesse "immediatement" plutot qu'apres ~1-2s).
 				 */
 				void FlushRing() noexcept;
 
 				/**
+				 * @fn IsActive
 				 * @brief True si le thread PRODUCTEUR est associe a un stream et n'a pas encore atteint
 				 * sa fin (EOF sans boucle) OU si Stop() n'a pas ete appele. ⚠️ Passe a false DES
 				 * que le decodage source est termine, MEME S'IL RESTE DU CONTENU DEJA DECODE
@@ -188,6 +205,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn IsFinished
 				 * @brief True uniquement quand il n'y a VRAIMENT plus rien a jouer : producteur termine
 				 * (IsActive()==false) ET ring buffer vide (aucune frame deja decodee en attente).
 				 * C'est la bonne question pour une horloge de synchronisation externe (ex. video) :

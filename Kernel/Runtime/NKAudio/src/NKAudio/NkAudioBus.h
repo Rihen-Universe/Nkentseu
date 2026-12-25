@@ -42,6 +42,7 @@ namespace nkentseu {
 		class NkAudioBus;
 
 		/**
+		 * @class NkAudioBus
 		 * @brief Bus audio hierarchique.
 		 *
 		 * Un bus represente un point de routage : les voix sont assignees
@@ -65,6 +66,7 @@ namespace nkentseu {
 				// ── Identite & hierarchie ────────────────────────────────────
 
 				/**
+				 * @fn GetName
 				 * @brief Nom du bus, tel que donné au constructeur (tronqué à MAX_NAME_LEN - 1 caractères).
 				 * @return Le nom, chaîne C possédée par le bus ; « Unnamed » si le constructeur a reçu nullptr.
 				 */
@@ -73,6 +75,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetParent
 				 * @brief Bus parent dans la hiérarchie.
 				 * @return Le parent, ou nullptr pour la racine (Master).
 				 */
@@ -81,6 +84,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetChildCount
 				 * @brief Nombre de sous-bus attachés à ce bus.
 				 * @return Le nombre d'enfants, au plus MAX_CHILDREN.
 				 */
@@ -89,6 +93,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetChild
 				 * @brief Donne un sous-bus par son rang.
 				 * @param idx Rang de l'enfant, de 0 à GetChildCount() - 1.
 				 * @return L'enfant, ou nullptr si idx est hors bornes.
@@ -96,6 +101,7 @@ namespace nkentseu {
 				NkAudioBus *GetChild(int32 idx) const noexcept;
 
 				/**
+				 * @fn FindDescendant
 				 * @brief Cherche un bus descendant (recherche recursive par nom).
 				 * @param name Nom cherché, comparé exactement ; le bus lui-même n'est pas examiné.
 				 * @return Le premier descendant de ce nom (en profondeur d'abord), ou nullptr.
@@ -105,12 +111,14 @@ namespace nkentseu {
 				// ── Volume & etat ────────────────────────────────────────────
 
 				/**
+				 * @fn SetVolume
 				 * @brief Règle le volume propre du bus.
 				 * @param volume Gain linéaire (1.0 : inchangé) ; une valeur négative est ramenée à 0.
 				 */
 				void SetVolume(float32 volume) noexcept;
 
 				/**
+				 * @fn GetVolume
 				 * @brief Volume propre du bus, sans les parents.
 				 * @return Le gain linéaire donné à SetVolume() (1.0 par défaut).
 				 */
@@ -119,6 +127,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetEffectiveVolume
 				 * @brief Volume effectif = volume_local * volume_parent (recursif).
 				 * @return Le gain linéaire appliqué aux voix de ce bus : 0 si ce bus ou un parent est muet, multiplié
 				 *         par (1 - quantité de ducking) quand le bus source du sidechain a une voix active.
@@ -126,6 +135,7 @@ namespace nkentseu {
 				float32 GetEffectiveVolume() const noexcept;
 
 				/**
+				 * @fn SetMute
 				 * @brief Rend le bus muet (et, par le volume effectif, tous ses descendants), ou lui rend le son.
 				 * @param mute true : muet.
 				 */
@@ -134,6 +144,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn IsMuted
 				 * @brief Dit si ce bus lui-même est muet (sans regarder les parents).
 				 * @return true si SetMute(true) est en vigueur.
 				 */
@@ -142,6 +153,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetSolo
 				 * @brief Marque le bus « solo ».
 				 * @param solo true : solo.
 				 * @note Le drapeau est seulement mémorisé : ni le moteur ni le volume effectif ne le lisent encore.
@@ -151,6 +163,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn IsSoloed
 				 * @brief Dit si le bus est marqué « solo ».
 				 * @return La valeur donnée à SetSolo().
 				 */
@@ -161,6 +174,7 @@ namespace nkentseu {
 				// ── Effets DSP ───────────────────────────────────────────────
 
 				/**
+				 * @fn AddEffect
 				 * @brief Ajoute un effet a la chaine du bus.
 				 * @return true si succes, false si chaine pleine (MAX_EFFECTS).
 				 * @param effect Effet ajouté en fin de chaîne ; il reste à l'appelant, le bus ne le détruit pas. nullptr
@@ -168,16 +182,19 @@ namespace nkentseu {
 				 */
 				bool AddEffect(NkIAudioEffect *effect) noexcept;
 				/**
+				 * @fn RemoveEffect
 				 * @brief Retire un effet de la chaîne (les suivants remontent d'un rang) ; sans effet s'il n'y est pas.
 				 * @param effect Effet à retirer ; il n'est pas détruit.
 				 */
 				void RemoveEffect(NkIAudioEffect *effect) noexcept;
 				/**
+				 * @fn ClearEffects
 				 * @brief Vide la chaîne d'effets, sans détruire les effets.
 				 */
 				void ClearEffects() noexcept;
 
 				/**
+				 * @fn GetEffectCount
 				 * @brief Nombre d'effets dans la chaîne du bus.
 				 * @return Le nombre d'effets, au plus MAX_EFFECTS.
 				 */
@@ -188,6 +205,7 @@ namespace nkentseu {
 				// ── Sidechain (ducking) ──────────────────────────────────────
 
 				/**
+				 * @fn SetSidechainFromBus
 				 * @brief Active le ducking : ce bus est attenue quand le bus source
 				 *        joue. Typique : musique ducks pendant dialogue.
 				 *
@@ -200,11 +218,13 @@ namespace nkentseu {
 				void SetSidechainFromBus(NkAudioBus *sourceBus, float32 amount = 0.7f,
 										 float32 threshold = 0.05f) noexcept;
 				/**
+				 * @fn ClearSidechain
 				 * @brief Coupe le ducking : le volume effectif ne dépend plus d'un bus source.
 				 */
 				void ClearSidechain() noexcept;
 
 				/**
+				 * @fn GetSidechainSource
 				 * @brief Bus source du ducking.
 				 * @return Le bus source, ou nullptr sans ducking.
 				 */
@@ -215,6 +235,7 @@ namespace nkentseu {
 				// ── Internal (utilise par NkAudioEngine) ───────────────────────
 
 				/**
+				 * @fn ProcessChain
 				 * @brief Applique au tampon la chaîne d'effets du bus, puis son volume effectif (prévu pour le fil
 				 *        audio, qui ne l'appelle pas encore).
 				 * @param outBuf   Tampon entrelacé, traité sur place : les effets de la chaîne, puis le volume effectif ;
@@ -227,6 +248,7 @@ namespace nkentseu {
 				void ProcessChain(float32 *outBuf, int32 frames, int32 channels) noexcept;
 
 				/**
+				 * @fn AttachChild
 				 * @brief Ajout enfant (appele par GetOrCreateBus).
 				 * @param child Sous-bus à attacher ; le parent ne le possède pas.
 				 * @return false si child est nul ou si MAX_CHILDREN enfants sont déjà attachés ; true sinon.
@@ -234,21 +256,25 @@ namespace nkentseu {
 				bool AttachChild(NkAudioBus *child) noexcept;
 
 				/**
+				 * @fn IncrementActiveVoices
 				 * @brief Compteur de voix actives sur ce bus (gere par NkAudioEngine).
 				 * Utilise par le sidechain pour detecter quand le bus joue.
 				 */
 				void IncrementActiveVoices() noexcept;
 				/**
+				 * @fn DecrementActiveVoices
 				 * @brief Retire une voix active du compteur, sans descendre sous zéro (sûr depuis le fil audio).
 				 */
 				void DecrementActiveVoices() noexcept;
 				/**
+				 * @fn GetActiveVoiceCount
 				 * @brief Nombre de voix qui jouent sur ce bus.
 				 * @return Le compteur tenu par le moteur (lecture atomique).
 				 */
 				int32 GetActiveVoiceCount() const noexcept;
 
 				/**
+				 * @fn HasActiveVoice
 				 * @brief Dit si au moins une voix joue sur ce bus (ce que lit le ducking des autres bus).
 				 * @return true si GetActiveVoiceCount() est positif.
 				 */

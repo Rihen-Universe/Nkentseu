@@ -41,6 +41,7 @@ namespace nkentseu {
 		// ── Interface ────────────────────────────────────────────────────────
 
 		/**
+		 * @class NkIAudioStream
 		 * @brief Source de son lue par morceaux : on demande des trames float32 entrelacées au fil de la lecture, sans
 		 *        tenir tout le fichier décodé en mémoire.
 		 * @ingroup AudioStreaming
@@ -51,6 +52,7 @@ namespace nkentseu {
 				virtual ~NkIAudioStream() = default;
 
 				/**
+				 * @fn ReadFrames
 				 * @brief Lit jusqu'à maxFrames trames float32 entrelacées dans outBuf, à partir de la position courante.
 				 * @param outBuf    Tampon de sortie, d'au moins maxFrames * GetChannels() valeurs.
 				 * @param maxFrames Nombre de trames demandées.
@@ -59,6 +61,7 @@ namespace nkentseu {
 				virtual int32 ReadFrames(float32 *outBuf, int32 maxFrames) noexcept = 0;
 
 				/**
+				 * @fn Seek
 				 * @brief Place la lecture sur une trame donnée (0 = début).
 				 * @param frameIdx Indice de la trame visée.
 				 * @return true si la position a été prise, false sinon.
@@ -66,22 +69,26 @@ namespace nkentseu {
 				virtual bool Seek(nk_int64 frameIdx) noexcept = 0;
 
 				/**
+				 * @fn GetFrameCount
 				 * @brief Nombre total de trames du flux.
 				 * @return Le nombre de trames ; -1 si inconnu (flux sans fin).
 				 */
 				virtual nk_int64 GetFrameCount() const noexcept = 0;
 
 				/**
+				 * @fn GetSampleRate
 				 * @brief Taux d'échantillonnage du flux.
 				 * @return Le taux en Hz.
 				 */
 				virtual int32 GetSampleRate() const noexcept = 0;
 				/**
+				 * @fn GetChannels
 				 * @brief Nombre de canaux entrelacés dans chaque trame.
 				 * @return Le nombre de canaux (1 mono, 2 stéréo...).
 				 */
 				virtual int32 GetChannels() const noexcept = 0;
 				/**
+				 * @fn IsEOF
 				 * @brief Dit si la lecture a atteint la fin du flux.
 				 * @return true quand toutes les trames ont été lues.
 				 */
@@ -94,6 +101,7 @@ namespace nkentseu {
 		// nkentseu::memory::NkGetDefaultAllocator().Delete(stream) (PAS `delete`).
 		// Retourne nullptr en cas d'echec.
 		/**
+		 * @fn OpenAudioStream
 		 * @brief Ouvre le flux qui convient à un fichier, choisi d'après son extension : WAV et AIFF lus en continu,
 		 *        conteneurs vidéo (mp4, m4a, m4v, mov, webm, mkv, 3gp, 3g2) par NkContainerAudioStream, FLAC, MP3 (et
 		 *        .mpga) et OGG décodés en entier dans un NkMemoryStream.
@@ -107,6 +115,7 @@ namespace nkentseu {
 		// Lecture chunked d'un WAV depuis le fichier (FILE*). Faible memoire.
 
 		/**
+		 * @class NkWavStream
 		 * @brief Flux WAV lu par morceaux dans le fichier (peu de mémoire) ; PCM entier ou flottant converti en float32.
 		 * @ingroup AudioStreaming
 		 * @note Passe par NkFile, qui lit aussi les fichiers rangés dans les ressources d'un APK Android.
@@ -117,6 +126,7 @@ namespace nkentseu {
 				~NkWavStream() override;
 
 				/**
+				 * @fn Open
 				 * @brief Ouvre un fichier WAV et lit son en-tête (format, canaux, taux, début des données).
 				 * @param path Chemin du fichier (chaîne C terminée par zéro).
 				 * @return true si le fichier est prêt à être lu, false s'il est absent ou mal formé.
@@ -163,6 +173,7 @@ namespace nkentseu {
 		// ⚠️ le 8-bit AIFF est SIGNÉ (contrairement au 8-bit WAV qui est non signé).
 
 		/**
+		 * @class NkAiffStream
 		 * @brief Flux AIFF (Apple, gros-boutiste) lu par morceaux dans le fichier, converti en float32.
 		 * @ingroup AudioStreaming
 		 * @note Le PCM 8 bits d'un AIFF est signé, contrairement à celui d'un WAV. L'AIFC compressé est refusé par Open().
@@ -173,6 +184,7 @@ namespace nkentseu {
 				~NkAiffStream() override;
 
 				/**
+				 * @fn Open
 				 * @brief Ouvre un fichier AIFF et lit ses blocs COMM et SSND (canaux, taux, début des données).
 				 * @param path Chemin du fichier (chaîne C terminée par zéro).
 				 * @return true si le fichier est prêt à être lu, false s'il est absent, mal formé ou compressé.
@@ -215,6 +227,7 @@ namespace nkentseu {
 		// la memoire. Plus simple que d'instrumenter chaque decodeur en streaming.
 
 		/**
+		 * @class NkMemoryStream
 		 * @brief Flux sur un NkAudioSample déjà décodé en mémoire (FLAC, MP3, OGG décodés en entier).
 		 * @ingroup AudioStreaming
 		 * @note Prend possession de l'NkAudioSample reçu et le libère à sa destruction.

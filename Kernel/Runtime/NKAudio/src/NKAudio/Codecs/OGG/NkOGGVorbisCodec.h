@@ -34,6 +34,7 @@ namespace nkentseu {
 	namespace audio {
 
 		/**
+		 * @struct NkOGGVorbisEncoderConfig
 		 * @brief Configuration de l'encodeur OGG Vorbis.
 		 * @ingroup AudioCodecs
 		 */
@@ -45,6 +46,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @class NkOGGVorbisCodec
 		 * @brief Décodeur Ogg Vorbis sans dépendance : un fichier .ogg entier en mémoire devient un NkAudioSample float32
 		 *        entrelacé.
 		 * @ingroup AudioCodecs
@@ -53,6 +55,7 @@ namespace nkentseu {
 		class NKENTSEU_AUDIO_API NkOGGVorbisCodec {
 			public:
 				/**
+				 * @fn Decode
 				 * @brief Decode un buffer OGG Vorbis complet en NkAudioSample.
 				 * @param data       Pointeur vers le debut du fichier OGG ("OggS" magic).
 				 * @param size       Taille du buffer en octets.

@@ -21,6 +21,7 @@ namespace nkentseu {
 
 		// Paramètres de débruitage/normalisation.
 		/**
+		 * @struct NkDenoiseOptions
 		 * @brief Réglages du nettoyage : passe-haut, soustraction spectrale, porte de bruit et normalisation de crête,
 		 *        chaque étape activable à part.
 		 * @ingroup AudioCapture
@@ -51,6 +52,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkDenoiser
 		 * @brief Débruite et normalise un enregistrement complet, hors temps réel (par exemple un WAV pris au micro).
 		 * @ingroup AudioCapture
 		 * @note Seulement des fonctions statiques. Chaque canal est traité indépendamment ; le profil de bruit est pris
@@ -60,6 +62,7 @@ namespace nkentseu {
 			public:
 				// Traite un signal MONO. `out` reçoit `frames` échantillons nettoyés.
 				/**
+				 * @fn ProcessMono
 				 * @brief Nettoie un signal mono : copie l'entrée dans out, puis applique les étapes activées dans opt.
 				 * @param in         Échantillons d'entrée (frames valeurs) ; non modifiés.
 				 * @param frames     Nombre d'échantillons.
@@ -73,6 +76,7 @@ namespace nkentseu {
 
 				// Traite un signal INTERLEAVED (channels canaux), canal par canal.
 				/**
+				 * @fn Process
 				 * @brief Nettoie un signal entrelacé, canal par canal, avec ProcessMono().
 				 * @param interleaved Échantillons entrelacés (frames * channels valeurs) ; non modifiés.
 				 * @param frames      Nombre de trames (un échantillon par canal).
@@ -87,6 +91,7 @@ namespace nkentseu {
 
 				// Auto-test headless : bruit blanc + sinus → le plancher de bruit chute, le sinus survit.
 				/**
+				 * @fn SelfTest
 				 * @brief Auto-test sans fenêtre : un sinus noyé dans un bruit blanc garde son sinus et perd son bruit, et un
 				 *        signal faible est remonté par la normalisation.
 				 * @return true si les trois mesures passent (niveau efficace du bruit de queue baissé de plus de 30 %,
