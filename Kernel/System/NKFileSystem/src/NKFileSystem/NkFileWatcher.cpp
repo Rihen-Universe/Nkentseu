@@ -158,6 +158,11 @@ namespace nkentseu {
 		OVERLAPPED overlapped = {};
 		overlapped.hEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
 
+		// CORRIGÉ 25/12/2026 : OldPath n'était jamais renseigné. Windows rend deux notifications pour un renommage
+		// (l'ancien nom, puis le nouveau) : on retient l'ancien chemin, et le nouveau nom le porte dans OldPath.
+		// Les deux événements restent émis, comme avant : le changement ne fait qu'ajouter OldPath.
+		NkString pendingOldPath;
+
 		// Boucle principale de surveillance : tant que mIsWatching est true
 		while (mIsWatching) {
 			// Lancement de la lecture asynchrone des changements
@@ -211,8 +216,13 @@ namespace nkentseu {
 								event.Type = NkFileChangeType::NK_MODIFIED;
 								break;
 							case FILE_ACTION_RENAMED_OLD_NAME:
+								event.Type = NkFileChangeType::NK_RENAMED;
+								pendingOldPath = event.Path;
+								break;
 							case FILE_ACTION_RENAMED_NEW_NAME:
 								event.Type = NkFileChangeType::NK_RENAMED;
+								event.OldPath = pendingOldPath;
+								pendingOldPath = NkString();
 								break;
 							default:
 								event.Type = NkFileChangeType::NK_MODIFIED;
@@ -382,6 +392,10 @@ namespace nkentseu {
 		const size_t bufferLen = 1024 * (eventSize + 16);
 		char buffer[1024 * (sizeof(struct inotify_event) + 16)];
 
+		// Renommage en deux temps (voir plus bas) : le cookie et le chemin de l'ancien nom
+		uint32_t pendingMoveCookie = 0;
+		NkString pendingMoveFrom;
+
 		// Boucle principale de surveillance avec polling via select()
 		while (mIsWatching) {
 			// Configuration de fd_set pour select()
@@ -447,6 +461,17 @@ namespace nkentseu {
 						changeEvent.Type = NkFileChangeType::NK_MODIFIED;
 					} else if (event->mask & (IN_MOVED_FROM | IN_MOVED_TO)) {
 						changeEvent.Type = NkFileChangeType::NK_RENAMED;
+						// CORRIGÉ 25/12/2026 : OldPath renseigné. inotify donne le même `cookie` à IN_MOVED_FROM
+						// (ancien nom) et IN_MOVED_TO (nouveau) : on retient l'ancien, et le nouveau le porte.
+						// (Non éprouvé sur cette machine : le banc OldPath tourne sous Windows.)
+						if (event->mask & IN_MOVED_FROM) {
+							pendingMoveCookie = event->cookie;
+							pendingMoveFrom = changeEvent.Path;
+						} else if (pendingMoveCookie != 0 && pendingMoveCookie == event->cookie) {
+							changeEvent.OldPath = pendingMoveFrom;
+							pendingMoveCookie = 0;
+							pendingMoveFrom = NkString();
+						}
 					} else if (event->mask & IN_ATTRIB) {
 						changeEvent.Type = NkFileChangeType::NK_ATTRIBUTE_CHANGED;
 					} else {
