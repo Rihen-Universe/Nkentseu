@@ -35,6 +35,7 @@ namespace nkentseu {
 	namespace collision {
 
 		/**
+		 * @fn NkOBB2DAxes
 		 * @brief Les deux axes d'une boîte 2D orientée.
 		 * @param rot La rotation de la boîte, en radians.
 		 * @param u Reçoit l'axe local x tourné : (cos rot, sin rot).
@@ -47,6 +48,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkOBB2DProjRadius
 		 * @brief La demi-longueur de l'ombre d'une boîte 2D orientée sur un axe.
 		 * @param h Les demi-côtés de la boîte.
 		 * @param u Le premier axe de la boîte (NkOBB2DAxes).
@@ -60,6 +62,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkOBB2DvsOBB2D
 		 * @brief Test fin de deux boîtes 2D orientées, sur leurs quatre axes.
 		 * @param c0 Le centre de la boîte A.
 		 * @param h0 Les demi-côtés de la boîte A.
@@ -105,6 +108,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkOBB2DvsCircle
 		 * @brief Test fin d'une boîte 2D orientée et d'un cercle.
 		 * @param bc Le centre de la boîte (A).
 		 * @param bh Les demi-côtés de la boîte.

@@ -36,6 +36,7 @@ namespace nkentseu {
 	namespace collision {
 
 		/**
+		 * @struct NkShape
 		 * @brief Une forme de collision 2D ou 3D, compacte et copiable sans coût.
 		 * @note Les champs p0, p1, radius et height changent de sens selon le type, pour éviter
 		 *       une union : passe par les fabriques (Sphere, Box3D, Capsule2D...). Les tableaux
@@ -66,6 +67,7 @@ namespace nkentseu {
 				// ── Fabriques 2D (z ignoré) ──────────────────────────────────────
 
 				/**
+				 * @fn Point2D
 				 * @brief Un point 2D (sans surface).
 				 * @param p Le point.
 				 * @return La forme, de rayon nul.
@@ -79,6 +81,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Segment2D
 				 * @brief Un segment 2D d'épaisseur nulle.
 				 * @param a La première extrémité.
 				 * @param b La seconde extrémité.
@@ -94,6 +97,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Circle2D
 				 * @brief Un cercle.
 				 * @param c Le centre.
 				 * @param r Le rayon.
@@ -108,6 +112,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Box2D
 				 * @brief Une boîte 2D, orientée par un angle.
 				 * @param center Le centre.
 				 * @param halfExtents Les demi-côtés (demi-largeur, demi-hauteur).
@@ -124,6 +129,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Capsule2D
 				 * @brief Une capsule 2D : le segment [a, b] gonflé d'un rayon.
 				 * @param a La première extrémité du segment.
 				 * @param b La seconde extrémité du segment.
@@ -140,6 +146,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Triangle2D
 				 * @brief Un triangle 2D.
 				 * @param verts3 Trois sommets (z ignoré), gardés vivants par l'appelant.
 				 * @return La forme, qui pointe vers verts3.
@@ -154,6 +161,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Polygon2D
 				 * @brief Un polygone convexe 2D.
 				 * @param verts Les sommets dans le sens trigonométrique (z ignoré), gardés vivants par l'appelant.
 				 * @param n Le nombre de sommets.
@@ -172,6 +180,7 @@ namespace nkentseu {
 				// ── Fabriques 3D ─────────────────────────────────────────────────
 
 				/**
+				 * @fn Sphere
 				 * @brief Une sphère.
 				 * @param c Le centre.
 				 * @param r Le rayon.
@@ -186,6 +195,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Box3D
 				 * @brief Une boîte 3D alignée sur les axes.
 				 * @param center Le centre.
 				 * @param halfExtents Les demi-côtés.
@@ -200,6 +210,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn OBB3D
 				 * @brief Une boîte 3D orientée.
 				 * @param center Le centre.
 				 * @param halfExtents Les demi-côtés, dans le repère de la boîte.
@@ -217,6 +228,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Capsule3D
 				 * @brief Une capsule 3D : le segment [a, b] gonflé d'un rayon.
 				 * @param a La première extrémité du segment.
 				 * @param b La seconde extrémité du segment.
@@ -233,6 +245,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Cylinder3D
 				 * @brief Un cylindre.
 				 * @param center Le centre.
 				 * @param axisUnit L'axe, unitaire.
@@ -252,6 +265,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Cone3D
 				 * @brief Un cône.
 				 * @param baseCenter Le centre du disque de base.
 				 * @param axisUnit L'axe, unitaire, de la base vers la pointe.
@@ -271,6 +285,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Triangle3D
 				 * @brief Un triangle 3D.
 				 * @param verts3 Trois sommets, gardés vivants par l'appelant.
 				 * @return La forme, qui pointe vers verts3.
@@ -285,6 +300,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Convex3D
 				 * @brief Une enveloppe convexe, donnée par ses sommets.
 				 * @param verts Les sommets, gardés vivants par l'appelant.
 				 * @param n Le nombre de sommets.
@@ -300,6 +316,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Plane3D
 				 * @brief Un demi-espace infini, borné par un plan.
 				 * @param point Un point du plan.
 				 * @param normalUnit La normale, unitaire, tournée vers l'extérieur.
@@ -317,6 +334,7 @@ namespace nkentseu {
 				// ── Concaves / composite (statiques sauf compound) ───────────────
 
 				/**
+				 * @fn Trimesh3D
 				 * @brief Une soupe de triangles (statique).
 				 * @param verts Les sommets, gardés vivants par l'appelant.
 				 * @param vertN Le nombre de sommets.
@@ -337,6 +355,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Heightfield3D
 				 * @brief Un champ de hauteur : une grille régulière de hauteurs Y.
 				 * @param origin Le coin de la grille aux plus petits x et z ; origin.y s'ajoute à chaque hauteur.
 				 * @param cellX Le pas de la grille le long de X.
@@ -361,6 +380,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Chain2D
 				 * @brief Une ligne brisée 2D (sol, terrain) : un segment entre deux sommets consécutifs.
 				 * @param verts Les sommets (z ignoré), gardés vivants par l'appelant.
 				 * @param n Le nombre de sommets.
@@ -376,6 +396,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Compound
 				 * @brief Une forme composée de sous-formes.
 				 * @param children Les sous-formes, gardées vivantes par l'appelant.
 				 * @param n Le nombre de sous-formes.
@@ -394,6 +415,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkBoxAligned
 		 * @brief Dit si une boîte 3D est alignée sur les axes, donc éligible aux tests rapides de boîtes.
 		 * @param s La forme (son orientation seule est lue).
 		 * @return true si les parties x, y et z du quaternion valent moins de 1e-5 en valeur absolue ;
@@ -405,6 +427,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkComputeAABB3D
 		 * @brief La boîte englobante alignée d'une forme 3D, pour la phase large.
 		 * @param s La forme.
 		 * @return La boîte qui contient la forme. Le plan rend une boîte immense (±1e18) ; un type
@@ -533,6 +556,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkComputeAABB2D
 		 * @brief La boîte englobante alignée d'une forme 2D, pour la phase large.
 		 * @param s La forme.
 		 * @return La boîte qui contient la forme (la boîte 2D tient compte de sa rotation). Le

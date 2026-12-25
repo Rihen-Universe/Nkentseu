@@ -47,6 +47,7 @@ namespace nkentseu {
 	namespace collision {
 
 		/**
+		 * @fn NkRayPolygon2D
 		 * @brief Rayon 2D contre un polygone convexe donné par ses sommets (Cyrus et Beck).
 		 * @param ray Le rayon (direction unitaire).
 		 * @param v Les sommets, dans n'importe quel sens de parcours (z ignoré).
@@ -114,6 +115,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkRayOBB2D
 		 * @brief Rayon 2D contre une boîte orientée (plaques dans le repère de la boîte).
 		 * @param ray Le rayon (direction unitaire).
 		 * @param c Le centre de la boîte.
@@ -173,6 +175,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkRaySegment2D
 		 * @brief Rayon 2D contre un segment d'épaisseur nulle.
 		 * @param ray Le rayon (direction unitaire).
 		 * @param a La première extrémité du segment.
@@ -207,6 +210,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkRayCapsule2D
 		 * @brief Rayon 2D contre une capsule : le rectangle du segment et deux cercles, le plus petit t.
 		 * @param ray Le rayon (direction unitaire).
 		 * @param a La première extrémité du segment.
@@ -261,6 +265,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkRayShape2D
 		 * @brief Rayon 2D contre UNE forme 2D quelconque, selon son type.
 		 * @param ray Le rayon (direction unitaire).
 		 * @param s La forme : cercle, boîte, segment, capsule, triangle, polygone ou ligne brisée.

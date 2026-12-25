@@ -41,6 +41,7 @@ namespace nkentseu {
 	namespace collision {
 
 		/**
+		 * @struct NkPoly2
 		 * @brief Un polygone convexe 2D de travail, dans le sens trigonométrique, avec ses normales.
 		 * @ingroup CollisionModule
 		 */
@@ -51,6 +52,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkShapeIsPoly2
 		 * @brief Dit si un type de forme est un polygone 2D au sens de NkBuildPoly2.
 		 * @param t Le type.
 		 * @return true pour la boîte 2D, le polygone et le triangle 2D.
@@ -60,6 +62,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkBuildPoly2
 		 * @brief Construit le polygone de travail d'une forme polygonale 2D.
 		 * @param s Une boîte 2D, un polygone ou un triangle 2D, avec des sommets valides.
 		 * @return Le polygone dans le sens trigonométrique (remis dans ce sens au besoin), avec ses
@@ -106,6 +109,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkMaxSeparation2
 		 * @brief La plus grande séparation de B le long des normales des arêtes de A (axes séparateurs).
 		 * @param A Le polygone dont les arêtes servent d'axes.
 		 * @param B L'autre polygone.
@@ -130,6 +134,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkClipSeg2
 		 * @brief Découpe un segment par le demi-plan n · x <= offset.
 		 * @param io Les deux extrémités du segment, remplacées par celles du morceau gardé.
 		 * @param n La normale du demi-plan.
@@ -155,6 +160,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkCollidePolygons2D
 		 * @brief Test fin de deux polygones 2D (boîte, polygone, triangle), avec un ou deux points.
 		 * @param sa La forme A.
 		 * @param sb La forme B.
@@ -233,6 +239,7 @@ namespace nkentseu {
 		//  Manifold MULTI-POINTS 3D — box-box (OBB) : EPA (normale) + clipping de face
 		// =====================================================================
 		/**
+		 * @struct NkBoxFrame
 		 * @brief Le repère d'une boîte 3D orientée : centre, axes et demi-côtés.
 		 * @ingroup CollisionModule
 		 */
@@ -243,6 +250,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkBoxFrameOf
 		 * @brief Le repère d'une boîte 3D.
 		 * @param s La boîte (NK_ShapeType_Box_3D).
 		 * @return Son centre, ses axes tournés par son orientation et ses demi-côtés.
@@ -260,6 +268,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkClipPolyPlane3
 		 * @brief Découpe un polygone 3D par le demi-espace n · x <= offset (Sutherland et Hodgman).
 		 * @param poly Les sommets du polygone, remplacés par ceux du morceau gardé (8 places).
 		 * @param count Le nombre de sommets en entrée.
@@ -296,6 +305,7 @@ namespace nkentseu {
 		// déclare séparées que des boîtes nettement écartées : dans le doute, le GJK décide comme avant.
 		// Levier de contre-épreuve : NkBoxBox3DSATGuard() = false rend exactement le chemin d'avant.
 		/**
+		 * @fn NkBoxBox3DSATGuard
 		 * @brief Levier de contre-épreuve de la garde des 15 axes du box-box : vrai (par défaut), les axes
 		 *        exacts passent avant le GJK ; faux rend exactement le chemin d'avant.
 		 * @return Une référence sur l'interrupteur, à lire ou à changer.
@@ -306,6 +316,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkBoxBox3DSeparated
 		 * @brief Test exact des 15 axes séparateurs de deux boîtes orientées (3 normales de faces de A,
 		 *        3 de B, 9 produits vectoriels d'arêtes) ; un axe dégénéré est sauté.
 		 * @param A La boîte A.
@@ -343,6 +354,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkCollideBoxBox3D
 		 * @brief Test fin de deux boîtes 3D orientées, avec jusqu'à quatre points.
 		 * @param sa La boîte A.
 		 * @param sb La boîte B.

@@ -39,6 +39,7 @@ namespace nkentseu {
 	namespace collision {
 
 		/**
+		 * @fn NkAABBArea
 		 * @brief L'aire de la surface d'une boîte 3D (heuristique de surface de l'arbre).
 		 * @param b La boîte.
 		 * @return 2 (dx dy + dy dz + dz dx).
@@ -49,6 +50,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkAABBUnion
 		 * @brief La plus petite boîte qui contient deux boîtes.
 		 * @param a La première boîte.
 		 * @param b La seconde boîte.
@@ -62,6 +64,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkAABBContains
 		 * @brief Dit si une boîte en contient entièrement une autre.
 		 * @param a La boîte qui contient.
 		 * @param b La boîte contenue.
@@ -73,6 +76,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @class NkDbvh
 		 * @brief L'arbre dynamique de boîtes englobantes : insère, déplace, retire des feuilles et
 		 *        trouve celles qu'une boîte ou un rayon touche.
 		 * @note Un seul fil d'exécution à la fois : aucune méthode n'est protégée. Le guide :
@@ -92,6 +96,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Insert
 				 * @brief Insère une feuille.
 				 * @param tight La boîte serrée de l'objet ; l'arbre la garde grossie de la marge.
 				 * @param userId La valeur rendue par les requêtes pour cette feuille.
@@ -109,6 +114,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Remove
 				 * @brief Retire une feuille et rend son nœud à la liste libre.
 				 * @param proxy Le mandataire rendu par Insert ; négatif, rien ne se passe.
 				 */
@@ -120,6 +126,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Update
 				 * @brief Met à jour la boîte d'une feuille qui a bougé.
 				 * @param proxy Le mandataire rendu par Insert.
 				 * @param tight La nouvelle boîte serrée.
@@ -138,6 +145,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn UserId
 				 * @brief La valeur portée par une feuille.
 				 * @param proxy Le mandataire rendu par Insert (non vérifié).
 				 * @return Le userId donné à Insert.
@@ -147,6 +155,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Query
 				 * @brief Les feuilles dont la boîte (grossie) chevauche une boîte.
 				 * @param box La boîte cherchée.
 				 * @param out Vidé, puis rempli des userId trouvés, sans ordre garanti.
@@ -175,6 +184,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn RayCast
 				 * @brief Les feuilles dont la boîte (grossie) est traversée par un rayon : un tri large, le
 				 *        test exact reste à faire.
 				 * @param ray Le rayon, jusqu'à ray.maxT.
@@ -204,7 +214,10 @@ namespace nkentseu {
 					}
 				}
 
-				/** @brief Vide l'arbre : tous les mandataires deviennent invalides. */
+				/**
+				 * @fn Clear
+				 * @brief Vide l'arbre : tous les mandataires deviennent invalides.
+				 */
 				void Clear() {
 					mNodes.Clear();
 					mRoot = kNull;
@@ -212,6 +225,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Height
 				 * @brief La hauteur de l'arbre.
 				 * @return 0 pour un arbre vide ou réduit à une feuille ; sinon la hauteur de la racine.
 				 */
@@ -228,6 +242,7 @@ namespace nkentseu {
 						uint32 userId = 0;
 
 						/**
+						 * @fn IsLeaf
 						 * @brief Dit si le nœud est une feuille.
 						 * @return true si le nœud n'a pas d'enfant.
 						 */

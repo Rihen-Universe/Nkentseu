@@ -39,6 +39,7 @@ namespace nkentseu {
 		// ── Convexe vs Triangle mesh (statique) ──────────────────────────────
 
 		/**
+		 * @fn NkConvexVsTrimesh3D
 		 * @brief Test fin d'une soupe de triangles et d'une forme convexe 3D.
 		 * @param mesh La soupe de triangles (A), avec sommets et indices.
 		 * @param convex La forme convexe (B).
@@ -76,6 +77,7 @@ namespace nkentseu {
 		// ── Convexe vs Heightfield (grille rows*cols, 2 triangles par cellule) ─
 
 		/**
+		 * @fn NkConvexVsHeightfield3D
 		 * @brief Test fin d'un champ de hauteur et d'une forme convexe 3D.
 		 * @param hf Le champ de hauteur (A), au moins 2 x 2 hauteurs et des pas positifs.
 		 * @param convex La forme convexe (B).
@@ -149,6 +151,7 @@ namespace nkentseu {
 		// ── Rayon vs Heightfield, EXACT (25/11/2026, monde ouvert étape 2) ─────
 
 		/**
+		 * @fn NkRayHeightfield3D
 		 * @brief Rayon EXACT contre un champ de hauteur, sur la même surface que le contact.
 		 * @param ray Le rayon (direction unitaire).
 		 * @param hf Le champ de hauteur (NK_ShapeType_Heightfield_3D), au moins 2 x 2 hauteurs.
@@ -281,6 +284,7 @@ namespace nkentseu {
 		// ── Convexe vs Chain 2D (polyligne, segments consécutifs) ─────────────
 
 		/**
+		 * @fn NkConvexVsChain2D
 		 * @brief Test fin d'une ligne brisée 2D et d'une forme convexe 2D.
 		 * @param chain La ligne brisée (A), au moins deux sommets.
 		 * @param convex La forme convexe 2D (B).

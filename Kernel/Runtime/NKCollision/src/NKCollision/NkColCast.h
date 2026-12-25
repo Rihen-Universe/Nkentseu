@@ -85,6 +85,7 @@ namespace nkentseu {
 		} // namespace detail
 
 		/**
+		 * @fn NkConvexCast3D
 		 * @brief Lance une forme convexe A le long d'une direction jusqu'à toucher une forme convexe B.
 		 * @param A La forme lancée.
 		 * @param dir La direction du lancer (unitaire conseillée : t est alors une distance).
@@ -132,6 +133,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkRayConvex3D
 		 * @brief Rayon contre n'importe quelle forme convexe 3D : un point lancé par NkConvexCast3D.
 		 * @param ray Le rayon (direction unitaire).
 		 * @param shape La forme convexe.

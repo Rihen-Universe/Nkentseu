@@ -47,6 +47,7 @@ namespace nkentseu {
 		// ── Marges (rayon des formes arrondies) ──────────────────────────────
 
 		/**
+		 * @fn NkShapeMargin
 		 * @brief La marge d'une forme : le rayon dont son cœur est gonflé.
 		 * @param s La forme.
 		 * @return Le rayon pour la sphère, la capsule 3D, le cercle et la capsule 2D ; 0 pour les autres.
@@ -66,6 +67,7 @@ namespace nkentseu {
 		// ── Fonctions de support — CŒUR 3D (sans marge), monde ───────────────
 
 		/**
+		 * @fn NkSupportCore3D
 		 * @brief Le point du cœur d'une forme 3D le plus loin dans une direction (sans la marge).
 		 * @param s La forme convexe.
 		 * @param d La direction, pas forcément unitaire.
@@ -128,6 +130,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkSupport3D
 		 * @brief Le point d'une forme 3D le plus loin dans une direction, marge comprise.
 		 * @param s La forme convexe.
 		 * @param d La direction, pas forcément unitaire.
@@ -148,6 +151,7 @@ namespace nkentseu {
 		// ── Fonctions de support — CŒUR 2D (sans marge) ──────────────────────
 
 		/**
+		 * @fn NkSupportCore2D
 		 * @brief Le point du cœur d'une forme 2D le plus loin dans une direction (sans la marge).
 		 * @param s La forme convexe 2D.
 		 * @param d La direction, pas forcément unitaire.
@@ -196,6 +200,7 @@ namespace nkentseu {
 		// ── Centre représentatif (oriente la normale A->B, comme le reste du module) ──
 
 		/**
+		 * @fn NkShapeCenter3D
 		 * @brief Un centre représentatif d'une forme 3D, qui sert à orienter la normale de A vers B.
 		 * @param s La forme.
 		 * @return Le milieu du segment (capsule), le milieu de l'axe (cône), la moyenne des sommets
@@ -217,6 +222,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkShapeCenter2D
 		 * @brief Un centre représentatif d'une forme 2D, qui sert à orienter la normale de A vers B.
 		 * @param s La forme.
 		 * @return Le milieu du segment (segment, capsule), la moyenne des sommets (triangle,
@@ -670,6 +676,7 @@ namespace nkentseu {
 		} // namespace detail
 
 		/**
+		 * @fn NkGJKEPA3D
 		 * @brief Test fin générique de deux formes convexes 3D (GJK, puis EPA si les cœurs se pénètrent).
 		 * @param A La première forme convexe.
 		 * @param B La seconde forme convexe.
@@ -970,6 +977,7 @@ namespace nkentseu {
 		} // namespace detail
 
 		/**
+		 * @fn NkGJKEPA2D
 		 * @brief Test fin générique de deux formes convexes 2D (GJK, puis EPA si les cœurs se pénètrent).
 		 * @param A La première forme convexe.
 		 * @param B La seconde forme convexe.
