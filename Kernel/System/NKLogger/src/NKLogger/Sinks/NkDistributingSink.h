@@ -23,7 +23,8 @@
  * @brief Une destination qui renvoie chaque ligne à plusieurs sous-destinations.
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/asynchrone.cpp
- * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkDistributingSink.md
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/sink_distributeur.cpp (les fragments de a_compiler/NkDistributingSink.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkDistributingSink.md (trace des fragments)
  */
 
 #pragma once

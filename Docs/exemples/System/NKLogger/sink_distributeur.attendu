@@ -1,0 +1,19 @@
+[WRN] disque presque plein
+fichier courant : 43 octets, archive : 56 octets
+courant contient 'detail' : non, archive contient 'detail' : oui
+pendant la session : 1 message, 1 sink
+après la session : 0 sink
+court  : bonjour
+detail : [warning] <bonjour>
+herite : [WRN] bonjour
+sink tardif, motif : ''
+distributeur : 2 sinks, motif '[%L] %v'
+  sink 0 : niveau Info, actif oui
+  sink 1 : niveau Trace, actif non
+contient a : oui
+  taille après un second AddSink(a) (pas de doublon évité) : 3
+après ClearSinks : 0 sinks, motif ''
+reçus : 1 1 1 (attendu 1 1 1)
+après SetEnabled(false) : 1 1 1
+[WRN] alerte reglage
+sinks créés : 3, fichier : message présent
