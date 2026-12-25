@@ -27,6 +27,7 @@ namespace nkentseu {
 	class NkOpenGLDevice;
 
 	/**
+	 * @class NkOpenGLCommandBuffer
 	 * @brief Un NkICommandBuffer OpenGL : chaque appel range une fonction dans le journal ; rien ne touche GL
 	 *        avant Execute.
 	 * @note L'enregistrement peut se faire sur n'importe quel fil ; Execute doit tourner sur le fil du contexte GL.
@@ -65,6 +66,7 @@ namespace nkentseu {
 
 			// ── Exécution (appelé par NkOpenGLDevice::Submit) ───────────────────────────
 			/**
+			 * @fn Execute
 			 * @brief Rejoue le journal sur le contexte GL courant ; appelé par NkOpenGLDevice::Submit.
 			 * @param dev Le périphérique propriétaire.
 			 */

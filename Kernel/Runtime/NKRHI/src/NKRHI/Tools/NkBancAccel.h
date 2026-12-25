@@ -13,6 +13,7 @@
 namespace nkentseu {
 
 	/**
+	 * @fn NkRhiBancAccel
 	 * @brief Le banc des structures d'accélération (BLAS, TLAS) : un dispositif Vulkan SANS fenêtre qui les
 	 *        demande, une BLAS (un carré de deux triangles) et une TLAS de deux instances (translation, rotation,
 	 *        échelle non uniforme), des rayons lancés par rayQuery dans un nuanceur de calcul, comparés

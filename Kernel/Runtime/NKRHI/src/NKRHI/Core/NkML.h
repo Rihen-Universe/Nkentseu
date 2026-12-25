@@ -50,7 +50,10 @@ namespace nkentseu {
 	// =============================================================================
 	// TensorShape — dimensions d'un tenseur
 	// =============================================================================
-	/** @brief Dimensions d'un tenseur, de la plus lente à la plus rapide (par exemple [N, C, H, W]). */
+	/**
+	 * @struct NkTensorShape
+	 * @brief Dimensions d'un tenseur, de la plus lente à la plus rapide (par exemple [N, C, H, W]).
+	 */
 	struct NkTensorShape {
 			NkVector<uint32> dims; // [N, C, H, W] ou [batch, seq, d_model] etc.
 
@@ -72,6 +75,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NumElements
 			 * @brief Nombre d'éléments.
 			 * @return Le produit des dimensions ; 0 pour une forme vide.
 			 */
@@ -85,6 +89,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NumBytes
 			 * @brief Taille en octets, à quatre octets (float32) par élément.
 			 * @return NumElements() * 4.
 			 */
@@ -93,6 +98,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Rank
 			 * @brief Rang (nombre de dimensions).
 			 * @return La taille de dims.
 			 */
@@ -101,6 +107,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator[]
 			 * @brief Une dimension, sans contrôle de borne.
 			 * @param i Indice de la dimension.
 			 * @return dims[i].
@@ -110,6 +117,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator==
 			 * @brief Compare deux formes.
 			 * @param o Autre forme.
 			 * @return Vrai si les dimensions sont les mêmes, dans le même ordre.
@@ -119,6 +127,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator!=
 			 * @brief Compare deux formes.
 			 * @param o Autre forme.
 			 * @return Vrai si les dimensions diffèrent.
@@ -128,6 +137,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ToString
 			 * @brief Texte de la forme, par exemple « [2,3] ».
 			 * @return Le texte.
 			 */
@@ -146,6 +156,7 @@ namespace nkentseu {
 	// NkTensor — tenseur GPU (wrapper autour d'un NkBufferHandle)
 	// =============================================================================
 	/**
+	 * @struct NkTensor
 	 * @brief Tenseur de float32 rangé dans un tampon de stockage du GPU, avec sa forme et, au besoin, le tampon de son
 	 *        gradient.
 	 * @note Une simple valeur : la copier ne copie pas le tampon. NkMLContext::DestroyTensor le libère.
@@ -158,6 +169,7 @@ namespace nkentseu {
 			NkString name;
 
 			/**
+			 * @fn IsValid
 			 * @brief Dit si le tenseur a un tampon.
 			 * @return Vrai si buffer est valide.
 			 */
@@ -166,6 +178,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NumElements
 			 * @brief Nombre d'éléments.
 			 * @return shape.NumElements().
 			 */
@@ -174,6 +187,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NumBytes
 			 * @brief Taille en octets.
 			 * @return shape.NumBytes().
 			 */
@@ -183,6 +197,7 @@ namespace nkentseu {
 
 			// Shape helpers
 			/**
+			 * @fn Rows
 			 * @brief Nombre de lignes : l'avant-dernière dimension.
 			 * @return Elle, ou 1 sous le rang 2.
 			 */
@@ -191,6 +206,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Cols
 			 * @brief Nombre de colonnes : la dernière dimension.
 			 * @return Elle, ou 1 pour une forme vide.
 			 */
@@ -199,6 +215,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Batch
 			 * @brief Taille du lot : la première dimension à partir du rang 3.
 			 * @return Elle, ou 1 sous le rang 3.
 			 */
@@ -211,6 +228,7 @@ namespace nkentseu {
 	// NkMLContext — contexte ML/compute construit sur NkIDevice
 	// =============================================================================
 	/**
+	 * @class NkMLContext
 	 * @brief Contexte de calcul neuronal : crée les tenseurs, compile et garde en cache les nuanceurs de calcul,
 	 *        lance les opérations sur le périphérique.
 	 * @ingroup RHIModule
@@ -228,16 +246,21 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Init
 			 * @brief Relie le contexte à un périphérique, crée la disposition par défaut (quatre tampons de stockage)
 			 *        et le tenseur de travail des réductions.
 			 * @param device Périphérique, non possédé.
 			 * @return Faux si device est nul, invalide, ou sans calcul (caps.computeShaders).
 			 */
 			bool Init(NkIDevice *device);
-			/** @brief Attend le GPU, détruit pipelines, nuanceurs, disposition et tenseur de travail, puis délie. */
+			/**
+			 * @fn Shutdown
+			 * @brief Attend le GPU, détruit pipelines, nuanceurs, disposition et tenseur de travail, puis délie.
+			 */
 			void Shutdown();
 
 			/**
+			 * @fn IsReady
 			 * @brief Dit si Init a réussi.
 			 * @return Vrai si le contexte est prêt.
 			 */
@@ -249,6 +272,7 @@ namespace nkentseu {
 			// Gestion des tenseurs
 			// =========================================================================
 			/**
+			 * @fn CreateTensor
 			 * @brief Crée un tenseur (tampon de stockage de NumBytes octets, non initialisé).
 			 * @param shape        Forme.
 			 * @param requiresGrad Vrai pour créer aussi le tampon du gradient, mis à zéro.
@@ -258,6 +282,7 @@ namespace nkentseu {
 			NkTensor CreateTensor(const NkTensorShape &shape, bool requiresGrad = false, const char *name = nullptr);
 
 			/**
+			 * @fn CreateTensor
 			 * @brief Comme CreateTensor(NkTensorShape...), à partir d'une liste de dimensions.
 			 * @param dims         Dimensions.
 			 * @param requiresGrad Vrai pour créer aussi le tampon du gradient.
@@ -270,12 +295,14 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DestroyTensor
 			 * @brief Détruit le tampon du tenseur et celui de son gradient, puis le remet à vide.
 			 * @param t Tenseur.
 			 */
 			void DestroyTensor(NkTensor &t);
 
 			/**
+			 * @fn Upload
 			 * @brief Copie des valeurs du CPU dans le tenseur (WriteBuffer).
 			 * @param t     Tenseur.
 			 * @param data  Valeurs.
@@ -284,6 +311,7 @@ namespace nkentseu {
 			 */
 			bool Upload(NkTensor &t, const float32 *data, uint32 count = 0);
 			/**
+			 * @fn Download
 			 * @brief Relit des valeurs du tenseur vers le CPU (ReadBuffer).
 			 * @param t     Tenseur.
 			 * @param out   Destination, d'au moins count valeurs.
@@ -293,28 +321,33 @@ namespace nkentseu {
 			bool Download(const NkTensor &t, float32 *out, uint32 count = 0);
 
 			/**
+			 * @fn FillZero
 			 * @brief Met le tenseur à zéro (ClearBuffer sur le GPU).
 			 * @param t Tenseur.
 			 */
 			void FillZero(NkTensor &t);
 			/**
+			 * @fn FillOnes
 			 * @brief Met chaque élément à 1.
 			 * @param t Tenseur.
 			 */
 			void FillOnes(NkTensor &t);
 			/**
+			 * @fn FillConst
 			 * @brief Met chaque élément à une valeur (préparée sur le CPU puis envoyée).
 			 * @param t   Tenseur.
 			 * @param val Valeur.
 			 */
 			void FillConst(NkTensor &t, float32 val);
 			/**
+			 * @fn InitXavier
 			 * @brief Initialisation de Xavier : tirage uniforme dans [-sqrt(6 / (fan_in + fan_out)), +sqrt(...)].
 			 * @param t Tenseur (fan_in : avant-dernière dimension, fan_out : dernière).
 			 * @note Le tirage n'est pas rejouable : la graine vient du système à chaque appel.
 			 */
 			void InitXavier(NkTensor &t);
 			/**
+			 * @fn InitHe
 			 * @brief Initialisation de He, pour ReLU : tirage normal centré d'écart type sqrt(2 / fan_in).
 			 * @param t Tenseur (fan_in : avant-dernière dimension).
 			 * @note Le tirage n'est pas rejouable : la graine vient du système à chaque appel.
@@ -327,6 +360,7 @@ namespace nkentseu {
 
 			// ── Algèbre linéaire ──────────────────────────────────────────────────────
 			/**
+			 * @fn MatMul
 			 * @brief Produit matriciel C = A x B (A : [M,K], B : [K,N], C : [M,N]).
 			 * @param A          Matrice de gauche.
 			 * @param B          Matrice de droite.
@@ -338,6 +372,7 @@ namespace nkentseu {
 						bool transposeB = false);
 
 			/**
+			 * @fn MatMulAdd
 			 * @brief C = A x B, puis ajoute bias (taille N) à chaque ligne de C.
 			 * @param A    Matrice de gauche.
 			 * @param B    Matrice de droite.
@@ -347,6 +382,7 @@ namespace nkentseu {
 			void MatMulAdd(const NkTensor &A, const NkTensor &B, const NkTensor &bias, NkTensor &C);
 
 			/**
+			 * @fn BatchMatMul
 			 * @brief Produit matriciel par lot C[b] = A[b] x B[b].
 			 * @param A          Matrices de gauche.
 			 * @param B          Matrices de droite.
@@ -359,6 +395,7 @@ namespace nkentseu {
 							 bool transposeB = false);
 
 			/**
+			 * @fn Add
 			 * @brief C = alpha * A + beta * B, élément par élément.
 			 * @param A     Premier tenseur.
 			 * @param B     Second tenseur.
@@ -370,6 +407,7 @@ namespace nkentseu {
 			void Add(const NkTensor &A, const NkTensor &B, NkTensor &C, float32 alpha = 1.f, float32 beta = 1.f);
 
 			/**
+			 * @fn Mul
 			 * @brief C = A * B, élément par élément.
 			 * @param A Premier tenseur.
 			 * @param B Second tenseur.
@@ -379,6 +417,7 @@ namespace nkentseu {
 			void Mul(const NkTensor &A, const NkTensor &B, NkTensor &C);
 
 			/**
+			 * @fn Transpose
 			 * @brief B = transposée de A ([M,N] vers [N,M]).
 			 * @param A Source.
 			 * @param B Résultat.
@@ -387,7 +426,10 @@ namespace nkentseu {
 			void Transpose(const NkTensor &A, NkTensor &B);
 
 			// ── Convolution ───────────────────────────────────────────────────────────
-			/** @brief Réglages de Conv2D : pas, marges, dilatation et groupes, sur la hauteur et la largeur. */
+			/**
+			 * @struct Conv2DParams
+			 * @brief Réglages de Conv2D : pas, marges, dilatation et groupes, sur la hauteur et la largeur.
+			 */
 			struct Conv2DParams {
 					uint32 strideH = 1, strideW = 1;
 					uint32 padH = 0, padW = 0;
@@ -400,6 +442,7 @@ namespace nkentseu {
 			};
 
 			/**
+			 * @fn Conv2D
 			 * @brief Convolution 2D plus biais.
 			 * @param input  Entrée [N, C_in, H, W].
 			 * @param weight Noyaux [C_out, C_in/groups, kH, kW].
@@ -413,12 +456,14 @@ namespace nkentseu {
 
 			// ── Activations ───────────────────────────────────────────────────────────
 			/**
+			 * @fn ReLU
 			 * @brief out = max(in, 0), élément par élément.
 			 * @param in  Entrée.
 			 * @param out Sortie.
 			 */
 			void ReLU(const NkTensor &in, NkTensor &out);
 			/**
+			 * @fn LeakyReLU
 			 * @brief out = in si in > 0, sinon alpha * in.
 			 * @param in    Entrée.
 			 * @param out   Sortie.
@@ -426,24 +471,28 @@ namespace nkentseu {
 			 */
 			void LeakyReLU(const NkTensor &in, NkTensor &out, float32 alpha = 0.01f);
 			/**
+			 * @fn GELU
 			 * @brief Activation GELU, élément par élément (nuanceur NkMLShaders::GELU).
 			 * @param in  Entrée.
 			 * @param out Sortie.
 			 */
 			void GELU(const NkTensor &in, NkTensor &out);
 			/**
+			 * @fn Sigmoid
 			 * @brief out = 1 / (1 + exp(-in)).
 			 * @param in  Entrée.
 			 * @param out Sortie.
 			 */
 			void Sigmoid(const NkTensor &in, NkTensor &out);
 			/**
+			 * @fn Tanh
 			 * @brief out = tanh(in).
 			 * @param in  Entrée.
 			 * @param out Sortie.
 			 */
 			void Tanh(const NkTensor &in, NkTensor &out);
 			/**
+			 * @fn Softmax
 			 * @brief Softmax le long d'un axe.
 			 * @param in   Entrée.
 			 * @param out  Sortie.
@@ -452,6 +501,7 @@ namespace nkentseu {
 			 */
 			void Softmax(const NkTensor &in, NkTensor &out, int32 axis = -1);
 			/**
+			 * @fn LogSoftmax
 			 * @brief Logarithme du softmax le long d'un axe.
 			 * @param in   Entrée.
 			 * @param out  Sortie.
@@ -460,6 +510,7 @@ namespace nkentseu {
 			 */
 			void LogSoftmax(const NkTensor &in, NkTensor &out, int32 axis = -1);
 			/**
+			 * @fn Swish
 			 * @brief out = in / (1 + exp(-in)) (Swish, aussi appelée SiLU).
 			 * @param in  Entrée.
 			 * @param out Sortie.
@@ -467,6 +518,7 @@ namespace nkentseu {
 			void Swish(const NkTensor &in, NkTensor &out);
 
 			/**
+			 * @fn SiLU
 			 * @brief Autre nom de Swish.
 			 * @param in  Entrée.
 			 * @param out Sortie.
@@ -477,6 +529,7 @@ namespace nkentseu {
 
 			// ── Normalisations ────────────────────────────────────────────────────────
 			/**
+			 * @fn LayerNorm
 			 * @brief Normalise chaque ligne (dernière dimension) : (in - moyenne) / sqrt(variance + eps) * weight + bias.
 			 * @param in     Entrée.
 			 * @param weight Échelle, une par colonne.
@@ -488,6 +541,7 @@ namespace nkentseu {
 						   float32 eps = 1e-5f);
 
 			/**
+			 * @fn BatchNorm
 			 * @brief Normalisation par lot.
 			 * @param in          Entrée.
 			 * @param weight      Échelle.
@@ -504,6 +558,7 @@ namespace nkentseu {
 						   bool training = false);
 
 			/**
+			 * @fn RMSNorm
 			 * @brief Normalisation par la moyenne quadratique.
 			 * @param in     Entrée.
 			 * @param weight Échelle.
@@ -515,6 +570,7 @@ namespace nkentseu {
 
 			// ── Attention (Transformer) ───────────────────────────────────────────────
 			/**
+			 * @fn ScaledDotProductAttention
 			 * @brief Attention softmax(Q x K^T * scale) x V ; tenseurs [lot, têtes, séquence, d_tête].
 			 * @param Q     Requêtes.
 			 * @param K     Clés.
@@ -529,6 +585,7 @@ namespace nkentseu {
 
 			// ── Embedding ─────────────────────────────────────────────────────────────
 			/**
+			 * @fn EmbeddingLookup
 			 * @brief out[i] = table[indices[i]].
 			 * @param table   Table [vocabulaire, dimension].
 			 * @param indices Indices [lot, séquence].
@@ -538,6 +595,7 @@ namespace nkentseu {
 			void EmbeddingLookup(const NkTensor &table, const NkTensor &indices, NkTensor &out);
 
 			/**
+			 * @fn Dropout
 			 * @brief Abandon aléatoire (sans effet hors entraînement).
 			 * @param in       Entrée.
 			 * @param out      Sortie.
@@ -549,6 +607,7 @@ namespace nkentseu {
 
 			// ── Pooling ───────────────────────────────────────────────────────────────
 			/**
+			 * @fn MaxPool2D
 			 * @brief Maximum sur des fenêtres kH x kW.
 			 * @param in      Entrée [N, C, H, W].
 			 * @param out     Sortie.
@@ -560,6 +619,7 @@ namespace nkentseu {
 			 */
 			void MaxPool2D(const NkTensor &in, NkTensor &out, uint32 kH, uint32 kW, uint32 strideH, uint32 strideW);
 			/**
+			 * @fn AvgPool2D
 			 * @brief Moyenne sur des fenêtres kH x kW.
 			 * @param in      Entrée [N, C, H, W].
 			 * @param out     Sortie.
@@ -571,6 +631,7 @@ namespace nkentseu {
 			 */
 			void AvgPool2D(const NkTensor &in, NkTensor &out, uint32 kH, uint32 kW, uint32 strideH, uint32 strideW);
 			/**
+			 * @fn GlobalAvgPool
 			 * @brief Moyenne de chaque canal sur toute l'image ([N,C,H,W] vers [N,C]).
 			 * @param in  Entrée.
 			 * @param out Sortie.
@@ -580,6 +641,7 @@ namespace nkentseu {
 
 			// ─── Reshape / Slice ─────────────────────────────────────────────────────
 			/**
+			 * @fn Reshape
 			 * @brief Même tampon, autre forme ; aucune copie.
 			 * @param t        Tenseur.
 			 * @param newShape Nouvelle forme, de même nombre d'éléments (vérifié par assert).
@@ -587,6 +649,7 @@ namespace nkentseu {
 			 */
 			NkTensor Reshape(const NkTensor &t, const NkTensorShape &newShape);
 			/**
+			 * @fn Copy
 			 * @brief Copie le contenu de src dans dst (CopyBuffer de src.NumBytes() octets).
 			 * @param src Source.
 			 * @param dst Destination, au moins aussi grande.
@@ -597,6 +660,7 @@ namespace nkentseu {
 			// Fonctions de perte
 			// =========================================================================
 			/**
+			 * @fn MSELoss
 			 * @brief Erreur quadratique moyenne, calculée sur le GPU puis relue.
 			 * @param pred   Prédiction.
 			 * @param target Cible, de même taille.
@@ -604,6 +668,7 @@ namespace nkentseu {
 			 */
 			float32 MSELoss(const NkTensor &pred, const NkTensor &target);
 			/**
+			 * @fn MAELoss
 			 * @brief Erreur absolue moyenne.
 			 * @param pred   Prédiction.
 			 * @param target Cible.
@@ -612,6 +677,7 @@ namespace nkentseu {
 			 */
 			float32 MAELoss(const NkTensor &pred, const NkTensor &target);
 			/**
+			 * @fn CrossEntropy
 			 * @brief Entropie croisée.
 			 * @param logits Scores bruts.
 			 * @param labels Étiquettes.
@@ -620,6 +686,7 @@ namespace nkentseu {
 			 */
 			float32 CrossEntropy(const NkTensor &logits, const NkTensor &labels);
 			/**
+			 * @fn BCELoss
 			 * @brief Entropie croisée binaire.
 			 * @param pred   Probabilités prédites.
 			 * @param target Cible.
@@ -628,6 +695,7 @@ namespace nkentseu {
 			 */
 			float32 BCELoss(const NkTensor &pred, const NkTensor &target);
 			/**
+			 * @fn CosineSimilarity
 			 * @brief Similarité cosinus de deux tenseurs.
 			 * @param A Premier tenseur.
 			 * @param B Second tenseur.
@@ -640,6 +708,7 @@ namespace nkentseu {
 			// Backward pass (gradients)
 			// =========================================================================
 			/**
+			 * @fn ReLUBackward
 			 * @brief Gradient de ReLU : gradIn = gradOut là où out > 0, sinon 0.
 			 * @param out     Sortie de ReLU.
 			 * @param gradOut Gradient reçu.
@@ -648,6 +717,7 @@ namespace nkentseu {
 			void ReLUBackward(const NkTensor &out, const NkTensor &gradOut, NkTensor &gradIn);
 
 			/**
+			 * @fn MatMulBackward
 			 * @brief Gradient du produit matriciel : gradA = gradC x B^T, gradB = A^T x gradC.
 			 * @param A     Matrice de gauche du produit.
 			 * @param B     Matrice de droite du produit.
@@ -659,6 +729,7 @@ namespace nkentseu {
 								NkTensor &gradB);
 
 			/**
+			 * @fn LayerNormBackward
 			 * @brief Gradient de LayerNorm.
 			 * @param in         Entrée de la normalisation.
 			 * @param weight     Échelle.
@@ -673,6 +744,7 @@ namespace nkentseu {
 								   NkTensor &gradIn, NkTensor &gradWeight, NkTensor &gradBias);
 
 			/**
+			 * @fn SoftmaxCrossEntropyBackward
 			 * @brief Gradient fusionné softmax + entropie croisée : (softmax - étiquette) / taille du lot.
 			 * @param logits     Scores bruts [lot, classes].
 			 * @param labels     Étiquettes.
@@ -683,7 +755,10 @@ namespace nkentseu {
 			// =========================================================================
 			// Optimiseurs
 			// =========================================================================
-			/** @brief Réglages d'AdamW : pas d'apprentissage, beta1, beta2, epsilon, décroissance des poids. */
+			/**
+			 * @struct AdamConfig
+			 * @brief Réglages d'AdamW : pas d'apprentissage, beta1, beta2, epsilon, décroissance des poids.
+			 */
 			struct AdamConfig {
 					float32 lr = 1e-3f;
 					float32 beta1 = 0.9f;
@@ -692,7 +767,10 @@ namespace nkentseu {
 					float32 weightDecay = 0.01f; // AdamW weight decay
 			};
 
-			/** @brief État d'AdamW pour un paramètre : premier et second moments, et le numéro du pas. */
+			/**
+			 * @struct AdamState
+			 * @brief État d'AdamW pour un paramètre : premier et second moments, et le numéro du pas.
+			 */
 			struct AdamState {
 					NkTensor m;	  // premier moment (momentum)
 					NkTensor v;	  // deuxième moment (variance)
@@ -700,18 +778,21 @@ namespace nkentseu {
 			};
 
 			/**
+			 * @fn CreateAdamState
 			 * @brief Crée l'état d'AdamW d'un paramètre : deux tenseurs de sa forme, mis à zéro.
 			 * @param param Paramètre.
 			 * @return L'état ; à libérer par DestroyAdamState.
 			 */
 			AdamState CreateAdamState(const NkTensor &param);
 			/**
+			 * @fn DestroyAdamState
 			 * @brief Détruit les deux moments et remet le pas à zéro.
 			 * @param state État.
 			 */
 			void DestroyAdamState(AdamState &state);
 
 			/**
+			 * @fn AdamWStep
 			 * @brief Un pas d'AdamW sur place : param *= 1 - lr * wd, mise à jour des moments, correction du biais, puis
 			 *        param -= lr * m_corrigé / (sqrt(v_corrigé) + eps).
 			 * @param param Paramètre, modifié.
@@ -721,17 +802,24 @@ namespace nkentseu {
 			 */
 			void AdamWStep(NkTensor &param, const NkTensor &grad, AdamState &state, const AdamConfig &cfg);
 
-			/** @brief Réglages de la descente de gradient : pas, inertie, décroissance des poids. */
+			/**
+			 * @struct SGDConfig
+			 * @brief Réglages de la descente de gradient : pas, inertie, décroissance des poids.
+			 */
 			struct SGDConfig {
 					float32 lr = 0.01f, momentum = 0.9f, weightDecay = 0.f;
 			};
 
-			/** @brief État de la descente de gradient : la vitesse d'un paramètre. */
+			/**
+			 * @struct SGDState
+			 * @brief État de la descente de gradient : la vitesse d'un paramètre.
+			 */
 			struct SGDState {
 					NkTensor velocity;
 			};
 
 			/**
+			 * @fn CreateSGDState
 			 * @brief Crée l'état de descente de gradient d'un paramètre.
 			 * @param param Paramètre.
 			 * @return L'état.
@@ -739,6 +827,7 @@ namespace nkentseu {
 			 */
 			SGDState CreateSGDState(const NkTensor &param);
 			/**
+			 * @fn SGDStep
 			 * @brief Un pas de descente de gradient avec inertie.
 			 * @param param Paramètre, modifié.
 			 * @param grad  Son gradient.
@@ -751,15 +840,22 @@ namespace nkentseu {
 			// =========================================================================
 			// Utilitaires
 			// =========================================================================
-			/** @brief Attend que le périphérique ait tout fini (WaitIdle). */
+			/**
+			 * @fn Sync
+			 * @brief Attend que le périphérique ait tout fini (WaitIdle).
+			 */
 			void Sync();
 
-			/** @brief Statistiques d'un tenseur : minimum, maximum, moyenne et écart type (de population). */
+			/**
+			 * @struct TensorStats
+			 * @brief Statistiques d'un tenseur : minimum, maximum, moyenne et écart type (de population).
+			 */
 			struct TensorStats {
 					float32 min, max, mean, std;
 			};
 
 			/**
+			 * @fn ComputeStats
 			 * @brief Relit le tenseur sur le CPU et calcule ses statistiques.
 			 * @param t Tenseur, non vide.
 			 * @return Les statistiques.
@@ -767,6 +863,7 @@ namespace nkentseu {
 			TensorStats ComputeStats(const NkTensor &t);
 
 			/**
+			 * @fn PrintTensor
 			 * @brief Écrit dans le journal (niveau info) le nom, la forme et les premières valeurs d'un tenseur.
 			 * @param t        Tenseur.
 			 * @param maxElems Nombre de valeurs au plus.
@@ -775,6 +872,7 @@ namespace nkentseu {
 			void PrintTensor(const NkTensor &t, uint32 maxElems = 16, const char *prefix = "");
 
 			/**
+			 * @fn AllClose
 			 * @brief Dit si deux tenseurs sont proches : |a - b| <= atol + rtol * |b| pour chaque élément.
 			 * @param A    Premier tenseur.
 			 * @param B    Second tenseur, référence de l'écart relatif.
@@ -785,6 +883,7 @@ namespace nkentseu {
 			bool AllClose(const NkTensor &A, const NkTensor &B, float32 atol = 1e-4f, float32 rtol = 1e-4f);
 
 			/**
+			 * @fn GetOrCompilePipeline
 			 * @brief Rend le pipeline de calcul rangé sous une clé, ou compile la source GLSL et le crée.
 			 * @param key     Clé du cache.
 			 * @param glslSrc Source GLSL du nuanceur de calcul.
@@ -824,6 +923,7 @@ namespace nkentseu {
 
 		// ── MatMul (tuile 16×16 pour la localité cache) ───────────────────────────────
 		/**
+		 * @fn MatMul
 		 * @brief Source GLSL 430 du produit matriciel par tuiles de 16 x 16 en mémoire partagée.
 		 * @return La source, statique.
 		 */
@@ -873,6 +973,7 @@ namespace nkentseu {
 
 		// ── MatMulAdd (GEMM + bias) ───────────────────────────────────────────────────
 		/**
+		 * @fn MatMulAdd
 		 * @brief Source GLSL 430 du produit matriciel plus biais.
 		 * @return La source, statique.
 		 * @note NkMLContext::MatMulAdd ne s'en sert pas : il enchaîne MatMul et un nuanceur d'ajout du biais.
@@ -907,6 +1008,7 @@ namespace nkentseu {
 
 		// ── ReLU ─────────────────────────────────────────────────────────────────────
 		/**
+		 * @fn ReLU
 		 * @brief Source GLSL 430 de ReLU, élément par élément.
 		 * @return La source, statique.
 		 */
@@ -923,6 +1025,7 @@ namespace nkentseu {
 
 		// ── GELU (exact) ──────────────────────────────────────────────────────────────
 		/**
+		 * @fn GELU
 		 * @brief Source GLSL 430 de GELU exacte : x * 0,5 * (1 + erf(x / sqrt(2))).
 		 * @return La source, statique.
 		 */
@@ -943,6 +1046,7 @@ namespace nkentseu {
 
 		// ── Sigmoid ───────────────────────────────────────────────────────────────────
 		/**
+		 * @fn Sigmoid
 		 * @brief Source GLSL 430 de la sigmoïde, élément par élément.
 		 * @return La source, statique.
 		 */
@@ -959,6 +1063,7 @@ namespace nkentseu {
 
 		// ── Softmax (réduction par ligne) ────────────────────────────────────────────
 		/**
+		 * @fn Softmax
 		 * @brief Source GLSL 430 du softmax par ligne (maximum, somme des exponentielles, normalisation).
 		 * @return La source, statique.
 		 * @note Aucune fonction de NkMLContext ne s'en sert : NkMLContext::Softmax n'est pas implantée.
@@ -996,6 +1101,7 @@ namespace nkentseu {
 
 		// ── LayerNorm ─────────────────────────────────────────────────────────────────
 		/**
+		 * @fn LayerNorm
 		 * @brief Source GLSL 430 de LayerNorm, un groupe de travail par ligne.
 		 * @return La source, statique.
 		 */
@@ -1032,6 +1138,7 @@ namespace nkentseu {
 
 		// ── AdamW step ────────────────────────────────────────────────────────────────
 		/**
+		 * @fn AdamWStep
 		 * @brief Source GLSL 430 d'un pas d'AdamW (décroissance des poids, moments, correction du biais).
 		 * @return La source, statique.
 		 */
@@ -1063,6 +1170,7 @@ namespace nkentseu {
 
 		// ── MSE Loss (réduction) ─────────────────────────────────────────────────────
 		/**
+		 * @fn MSELoss
 		 * @brief Source GLSL 430 de la somme des carrés des écarts, réduite par groupe en mémoire partagée.
 		 * @return La source, statique.
 		 * @note Le total se fait par atomicAdd sur un float, que le GLSL 430 de base ne connaît pas (il faut
@@ -1090,6 +1198,7 @@ namespace nkentseu {
 
 		// ── SoftmaxCrossEntropy Backward ─────────────────────────────────────────────
 		/**
+		 * @fn CrossEntropyBackward
 		 * @brief Source GLSL 430 du gradient fusionné softmax + entropie croisée : (p - étiquette) / taille du lot.
 		 * @return La source, statique.
 		 */

@@ -45,6 +45,7 @@ namespace nkentseu {
 		inline thread_local bool tl_fragDepthSet = false;
 
 		/**
+		 * @struct NkSWRenderState
 		 * @brief L'état de rendu tiré du pipeline, copié par valeur dans chaque tâche (aucun partage entre fils).
 		 * @note colorFloat choisit une cible RGBA32F (16 octets par pixel, valeurs linéaires non bornées) ; sinon
 		 *       la cible est en BGRA8.
@@ -66,7 +67,10 @@ namespace nkentseu {
 		};
 
 		// Batch de textures (aligné sur swfast::NkSWTextureBatch : tex[]+count)
-		/** @brief Les textures liées à un dessin : jusqu'à 8 pointeurs non possédés, et leur nombre. */
+		/**
+		 * @struct NkSWTexBatch
+		 * @brief Les textures liées à un dessin : jusqu'à 8 pointeurs non possédés, et leur nombre.
+		 */
 		struct NkSWTexBatch {
 				const NkSWTexture *tex[8] = {};
 				uint32 count = 0;
@@ -75,7 +79,10 @@ namespace nkentseu {
 		// =============================================================================
 		// Sommet en clip-space portant toutes les varyings (pour le clipping)
 		// =============================================================================
-		/** @brief Un sommet en espace de découpe (avant la division par w) avec toutes ses variables interpolées. */
+		/**
+		 * @struct ClipVert
+		 * @brief Un sommet en espace de découpe (avant la division par w) avec toutes ses variables interpolées.
+		 */
 		struct ClipVert {
 				math::NkVec4 pos; // clip-space (x,y,z,w) — AVANT division
 				math::NkVec4 color;
@@ -85,6 +92,7 @@ namespace nkentseu {
 				uint32 attrCount = 0;
 
 				/**
+				 * @fn From
 				 * @brief Copie un sommet sorti du nuanceur de sommets.
 				 * @param v Le sommet.
 				 * @return Le sommet de découpe ; au plus 16 attributs gardés.
@@ -102,6 +110,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ToVertex
 				 * @brief L'opération inverse de From.
 				 * @return Un NkVertexSoftware avec la position, la couleur, les UV, la normale et les attributs.
 				 */
@@ -120,6 +129,7 @@ namespace nkentseu {
 
 		// Interpolation linéaire de deux sommets clip-space (utilisé par le clipping)
 		/**
+		 * @fn LerpClip
 		 * @brief L'interpolation linéaire de deux sommets de découpe, variable par variable.
 		 * @param a Le sommet à t = 0.
 		 * @param b Le sommet à t = 1.
@@ -153,6 +163,7 @@ namespace nkentseu {
 		// Sutherland–Hodgman : entrée = triangle (3), sortie = polygone convexe (≤4).
 		// =============================================================================
 		/**
+		 * @fn NearDist
 		 * @brief La distance signée d'un sommet au plan proche.
 		 * @param v Le sommet.
 		 * @return z + w : positive ou nulle à l'intérieur (z NDC dans [-1, 1]).
@@ -162,6 +173,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn ClipNear
 		 * @brief Découpe un triangle au plan proche (Sutherland-Hodgman), avant la division par w.
 		 * @param in Le triangle.
 		 * @param out Reçoit le polygone convexe résultant.
@@ -195,6 +207,7 @@ namespace nkentseu {
 		// Comparaison de profondeur selon depthOp
 		// =============================================================================
 		/**
+		 * @fn DepthPass
 		 * @brief Le test de profondeur.
 		 * @param op La comparaison du pipeline (valeur inconnue : NK_CompareOp_Less).
 		 * @param zn La profondeur du fragment, dans [0, 1].
@@ -229,6 +242,7 @@ namespace nkentseu {
 		// s* = couleur source (0..1), d* = couleur destination (0..1)
 		// =============================================================================
 		/**
+		 * @fn BlendFactor
 		 * @brief Le facteur de mélange (r, g, b, a) d'un NkBlendFactor.
 		 * @param f Le facteur (valeur non traitée : 1).
 		 * @param sr Rouge de la source, dans [0, 1].
@@ -302,6 +316,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn Clamp01
 		 * @brief Borne un nombre à [0, 1].
 		 * @param v La valeur.
 		 * @return v ramené dans [0, 1].
@@ -312,6 +327,7 @@ namespace nkentseu {
 
 		// Écrit un pixel (src en 0..1) selon l'état de blend
 		/**
+		 * @fn OutputPixel
 		 * @brief Écrit un fragment dans un pixel 8 bits, selon l'état de mélange.
 		 * @param p Le pixel (4 octets, ordre du tampon couleur).
 		 * @param st L'état de rendu.
@@ -351,6 +367,7 @@ namespace nkentseu {
 		// Variante FLOAT (RT HDR RGBA32F, ordre RGBA) : écrit les valeurs linéaires SANS clamp
 		// → conserve le HDR (>1.0) pour le tonemap. Blend en float. fp pointe sur 4 float32.
 		/**
+		 * @fn OutputPixelF
 		 * @brief Écrit un fragment dans un pixel flottant RGBA32F, sans borner (le HDR au-delà de 1 est gardé).
 		 * @param fp Le pixel : 4 float32, ordre RGBA.
 		 * @param st L'état de rendu.
@@ -394,6 +411,7 @@ namespace nkentseu {
 		// Auto-suffisant (varyings embarquées) → stockable dans un buffer de triangles
 		// pré-projetés, sans pointeur vers un ClipVert transitoire (cf. binning tuilé).
 		/**
+		 * @struct ScreenVert
 		 * @brief Un sommet projeté à l'écran (après la division par w), avec ses variables : il se suffit à lui-même
 		 *        et se range dans un tampon de triangles déjà projetés.
 		 * @note Champs non initialisés : passer par Project.
@@ -410,6 +428,7 @@ namespace nkentseu {
 
 		// Viewport optionnel (w==0 => plein RT). Sous-rect = slots du shadow atlas.
 		/**
+		 * @struct NkSWViewport
 		 * @brief Une fenêtre d'affichage facultative, en pixels ; w == 0 veut dire toute la cible.
 		 * @note Sert aux sous-rectangles (emplacements de l'atlas d'ombres). flipY : y NDC vers le haut.
 		 */
@@ -419,6 +438,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn Project
 		 * @brief Projette un sommet de découpe à l'écran.
 		 * @param v Le sommet.
 		 * @param W La largeur de la cible, en pixels.
@@ -454,6 +474,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn Orient2D
 		 * @brief La fonction d'arête : deux fois l'aire signée du triangle (a, b, c).
 		 * @param ax Abscisse de a.
 		 * @param ay Ordonnée de a.
@@ -473,6 +494,7 @@ namespace nkentseu {
 		//                        mathematics-physics-for-computer-graphics/interpolation/bilinear-filtering
 		// =============================================================================
 		/**
+		 * @fn ReadTexel
 		 * @brief Lit un texel 8 bits, coordonnées bornées au bord.
 		 * @param d Les texels, ligne par ligne.
 		 * @param texW La largeur de la texture.
@@ -507,6 +529,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn SampleNearest
 		 * @brief Échantillonne au plus proche, bord borné.
 		 * @param d Les texels.
 		 * @param texW La largeur.
@@ -526,6 +549,7 @@ namespace nkentseu {
 
 		// Bilinéaire, convention centre-texel (u*W-0.5), clamp-to-edge
 		/**
+		 * @fn SampleBilinear
 		 * @brief Échantillonne en bilinéaire (centres des texels à u * W - 0,5), bord borné.
 		 * @param d Les texels.
 		 * @param texW La largeur.
@@ -559,6 +583,7 @@ namespace nkentseu {
 		// Rasterisation d'UN triangle screen-space (barycentrique, perspective-correct)
 		// =============================================================================
 		/**
+		 * @fn RasterScreenTriangle
 		 * @brief Pixellise un triangle déjà projeté : fonctions d'arêtes, variables corrigées de la perspective,
 		 *        profondeur, nuanceur de fragments, mélange.
 		 * @param A Premier sommet.
@@ -777,13 +802,17 @@ namespace nkentseu {
 		// =============================================================================
 		// Triangle prêt à rasteriser (déjà clippé + projeté). Auto-suffisant → stockable
 		// dans un buffer pour le binning tuilé (setup fait une seule fois par frame).
-		/** @brief Un triangle prêt à pixelliser (découpé et projeté), rangeable pour le découpage en tuiles. */
+		/**
+		 * @struct ReadyTri
+		 * @brief Un triangle prêt à pixelliser (découpé et projeté), rangeable pour le découpage en tuiles.
+		 */
 		struct ReadyTri {
 				ScreenVert s[3];
 		};
 
 		// Clip near-plane + projection d'un triangle clip-space → 0..2 ReadyTri (fan).
 		/**
+		 * @fn ClipProject
 		 * @brief Découpe un triangle au plan proche puis le projette, en éventail de 0 à 2 triangles.
 		 * @param v0 Premier sommet, en espace de découpe.
 		 * @param v1 Deuxième sommet.
@@ -825,6 +854,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn DrawTriangle
 		 * @brief Dessine un triangle en espace de découpe : ClipProject puis RasterScreenTriangle sur chaque morceau.
 		 * @param v0 Premier sommet, sorti du nuanceur de sommets.
 		 * @param v1 Deuxième sommet.

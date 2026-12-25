@@ -30,6 +30,7 @@ namespace nkentseu {
 		// Singleton du compilateur NkSL (thread-safe via std::call_once)
 		// =============================================================================
 		/**
+		 * @fn GetCompiler
 		 * @brief Le compilateur NkSL partagé, créé au premier appel (sans cache disque).
 		 * @return Une référence vers le compilateur.
 		 * @note La première création est protégée entre fils ; après ShutdownCompiler, la référence rendue est
@@ -37,12 +38,16 @@ namespace nkentseu {
 		 */
 		NkSLCompiler &GetCompiler();
 		/**
+		 * @fn InitCompiler
 		 * @brief (Re)crée le compilateur partagé avec un dossier de cache ; l'ancien est vidé sur disque puis détruit.
 		 * @param cacheDir Le dossier du cache ; vide : pas de cache.
 		 * @note À appeler une fois au démarrage, depuis un seul fil.
 		 */
 		void InitCompiler(const NkString &cacheDir = "");
-		/** @brief Vide le cache du compilateur partagé sur disque, puis le détruit. */
+		/**
+		 * @fn ShutdownCompiler
+		 * @brief Vide le cache du compilateur partagé sur disque, puis le détruit.
+		 */
 		void ShutdownCompiler();
 
 		// =============================================================================
@@ -65,6 +70,7 @@ namespace nkentseu {
 		//   NK_GFX_API_DX11 → NK_SLTarget_HLSL_DX11
 		// =============================================================================
 		/**
+		 * @fn ApiToTarget
 		 * @brief La cible NkSL par défaut d'une API graphique.
 		 * @param api L'API.
 		 * @return GLSL (OpenGL), SPIR-V (Vulkan), HLSL DX11 ou DX12, MSL (Metal), C++ (logiciel) ; GLSL sinon.
@@ -90,6 +96,7 @@ namespace nkentseu {
 
 		// Retourne du GLSL texte (jamais SPIR-V binaire)
 		/**
+		 * @fn ApiToGLSLTarget
 		 * @brief La cible GLSL texte d'une API (jamais de SPIR-V binaire).
 		 * @param api L'API.
 		 * @return NK_GLSL_VULKAN pour Vulkan (GLSL 4.50 avec set et binding), NK_GLSL sinon.
@@ -105,6 +112,7 @@ namespace nkentseu {
 
 		// Retourne le HLSL approprié selon la version DX
 		/**
+		 * @fn ApiToHLSLTarget
 		 * @brief La cible HLSL d'une API.
 		 * @param api L'API.
 		 * @return NK_HLSL_DX12 pour DirectX 12, NK_HLSL_DX11 pour toute autre API.
@@ -119,6 +127,7 @@ namespace nkentseu {
 		// Créer un shader depuis source NkSL
 		// =============================================================================
 		/**
+		 * @fn CreateShaderFromSource
 		 * @brief Compile un texte NkSL pour l'API du périphérique et crée le nuanceur.
 		 * @param device Le périphérique (nul : poignée nulle).
 		 * @param source Le texte NkSL.
@@ -131,7 +140,10 @@ namespace nkentseu {
 											  const NkVector<NkSLStage> &stages, const NkString &name = "shader",
 											  const NkSLCompileOptions &opts = {});
 
-		/** @brief Un nuanceur créé, la réflexion de son premier étage, et la réussite. */
+		/**
+		 * @struct ShaderWithReflection
+		 * @brief Un nuanceur créé, la réflexion de son premier étage, et la réussite.
+		 */
 		struct ShaderWithReflection {
 				NkShaderHandle handle;
 				NkSLReflection reflection;
@@ -139,6 +151,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn CreateShaderWithReflection
 		 * @brief Comme CreateShaderFromSource, en rendant aussi la réflexion du premier étage.
 		 * @param device Le périphérique (nul : échec).
 		 * @param source Le texte NkSL.
@@ -158,6 +171,7 @@ namespace nkentseu {
 		// Créer depuis un fichier .nksl
 		// =============================================================================
 		/**
+		 * @fn CreateShaderFromFile
 		 * @brief Lit un fichier .nksl (par NKFileSystem) puis appelle CreateShaderFromSource.
 		 * @param device Le périphérique.
 		 * @param filePath Le chemin du fichier, qui sert aussi de nom.
@@ -169,6 +183,7 @@ namespace nkentseu {
 											const NkVector<NkSLStage> &stages, const NkSLCompileOptions &opts = {});
 
 		/**
+		 * @fn CreateShaderFromFileWithReflection
 		 * @brief Lit un fichier .nksl puis appelle CreateShaderWithReflection.
 		 * @param device Le périphérique.
 		 * @param filePath Le chemin du fichier, qui sert aussi de nom.
@@ -184,6 +199,7 @@ namespace nkentseu {
 		// Reflection seule
 		// =============================================================================
 		/**
+		 * @fn GetReflection
 		 * @brief La réflexion d'un étage, sans rien compiler pour une API.
 		 * @param source Le texte NkSL.
 		 * @param stage L'étage.
@@ -196,6 +212,7 @@ namespace nkentseu {
 		// NkShaderDesc
 		// =============================================================================
 		/**
+		 * @fn BuildShaderDesc
 		 * @brief Remplit une NkShaderDesc pour une API, sans créer de nuanceur.
 		 * @param api L'API visée.
 		 * @param source Le texte NkSL.
@@ -210,6 +227,7 @@ namespace nkentseu {
 							 const NkSLCompileOptions &opts = {});
 
 		/**
+		 * @fn BuildShaderDescWithReflection
 		 * @brief Comme BuildShaderDesc, en rendant aussi la réflexion du premier étage.
 		 * @param api L'API visée.
 		 * @param source Le texte NkSL.
@@ -230,6 +248,7 @@ namespace nkentseu {
 		// Validation
 		// =============================================================================
 		/**
+		 * @fn Validate
 		 * @brief Vérifie un texte NkSL sans le compiler pour une cible.
 		 * @param source Le texte.
 		 * @param filename Le nom, pour les messages.
@@ -241,6 +260,7 @@ namespace nkentseu {
 		// Debug — code généré
 		// =============================================================================
 		/**
+		 * @fn GetGeneratedSource
 		 * @brief Diagnostic : le texte généré pour une API et un étage.
 		 * @param api L'API ; pour Vulkan, le GLSL Vulkan est rendu à la place du SPIR-V binaire.
 		 * @param source Le texte NkSL.
@@ -255,6 +275,7 @@ namespace nkentseu {
 		// Génération automatique du layout
 		// =============================================================================
 		/**
+		 * @fn GenerateLayoutCPP
 		 * @brief Écrit en C++ la disposition des sommets tirée de la réflexion d'un étage.
 		 * @param source Le texte NkSL.
 		 * @param stage L'étage (en général les sommets).
@@ -266,6 +287,7 @@ namespace nkentseu {
 								   const NkString &filename = "shader");
 
 		/**
+		 * @fn GenerateLayoutJSON
 		 * @brief Écrit en JSON la disposition tirée de la réflexion d'un étage.
 		 * @param source Le texte NkSL.
 		 * @param stage L'étage.

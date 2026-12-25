@@ -73,27 +73,46 @@ namespace nkentseu {
 	// =============================================================================
 	// Types internes
 	// =============================================================================
-	/** @brief Vecteur à quatre composantes du dorsal logiciel (math::NkVec4). */
+	/**
+	 * @typedef NkSWVec4
+	 * @brief Vecteur à quatre composantes du dorsal logiciel (math::NkVec4).
+	 */
 	using NkSWVec4 = math::NkVec4;
-	/** @brief Vecteur à trois composantes du dorsal logiciel (math::NkVec3). */
+	/**
+	 * @typedef NkSWVec3
+	 * @brief Vecteur à trois composantes du dorsal logiciel (math::NkVec3).
+	 */
 	using NkSWVec3 = math::NkVec3;
-	/** @brief Vecteur à deux composantes du dorsal logiciel (math::NkVec2). */
+	/**
+	 * @typedef NkSWVec2
+	 * @brief Vecteur à deux composantes du dorsal logiciel (math::NkVec2).
+	 */
 	using NkSWVec2 = math::NkVec2;
-	/** @brief Couleur RGBA en flottants du dorsal logiciel (math::NkVec4). */
+	/**
+	 * @typedef NkSWColor
+	 * @brief Couleur RGBA en flottants du dorsal logiciel (math::NkVec4).
+	 */
 	using NkSWColor = math::NkVec4;
 
 	// =============================================================================
-	/** @brief Tampon du dorsal logiciel : ses octets en mémoire du CPU, sa description, son état de projection. */
+	/**
+	 * @struct NkSWBuffer
+	 * @brief Tampon du dorsal logiciel : ses octets en mémoire du CPU, sa description, son état de projection.
+	 */
 	struct NkSWBuffer {
 			NkVector<uint8> data;
 			NkBufferDesc desc;
 			bool mapped = false;
 	};
 
-	/** @brief Échantillonneur du dorsal logiciel : sa description. */
+	/**
+	 * @struct NkSWSampler
+	 * @brief Échantillonneur du dorsal logiciel : sa description.
+	 */
 	struct NkSWSampler {
 			NkSamplerDesc desc;
 			/**
+			 * @fn Sample
 			 * @brief Échantillonne une image.
 			 * @param pixels Octets de l'image.
 			 * @param width  Largeur en pixels.
@@ -108,7 +127,10 @@ namespace nkentseu {
 							 float32 v) const;
 	};
 
-	/** @brief Texture du dorsal logiciel : un tableau d'octets par niveau de mip, sa description, son échantillonneur. */
+	/**
+	 * @struct NkSWTexture
+	 * @brief Texture du dorsal logiciel : un tableau d'octets par niveau de mip, sa description, son échantillonneur.
+	 */
 	struct NkSWTexture {
 			NkVector<NkVector<uint8>> mips; // mip[0] = niveau 0
 			NkTextureDesc desc;
@@ -116,6 +138,7 @@ namespace nkentseu {
 			NkSWSampler defaultSampler;
 
 			/**
+			 * @fn Width
 			 * @brief Largeur d'un niveau de mip.
 			 * @param mip Niveau.
 			 * @return width >> mip, au moins 1.
@@ -125,6 +148,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Height
 			 * @brief Hauteur d'un niveau de mip.
 			 * @param mip Niveau.
 			 * @return height >> mip, au moins 1.
@@ -134,6 +158,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Bpp
 			 * @brief Octets par pixel du format.
 			 * @return NkFormatBytesPerPixel(desc.format).
 			 */
@@ -142,6 +167,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Sample
 			 * @brief Échantillonne la texture.
 			 * @param u   Coordonnée horizontale normalisée.
 			 * @param v   Coordonnée verticale normalisée.
@@ -150,6 +176,7 @@ namespace nkentseu {
 			 */
 			NkSWColor Sample(float32 u, float32 v, uint32 mip = 0) const;
 			/**
+			 * @fn Read
 			 * @brief Lit un pixel (coordonnées ramenées dans l'image).
 			 * @param x   Colonne.
 			 * @param y   Ligne.
@@ -158,6 +185,7 @@ namespace nkentseu {
 			 */
 			NkSWColor Read(uint32 x, uint32 y, uint32 mip = 0) const;
 			/**
+			 * @fn Write
 			 * @brief Écrit un pixel.
 			 * @param x   Colonne.
 			 * @param y   Ligne.
@@ -168,6 +196,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSWShader
 	 * @brief Nuanceur du dorsal logiciel : fonctions de sommets, de fragments et de calcul, drapeaux du rastériseur,
 	 *        et programmes bytecode NkSL possédés (libérés par DestroyShader).
 	 */
@@ -194,7 +223,10 @@ namespace nkentseu {
 			NkSLByteProgram *vmCompute = nullptr;
 	};
 
-	/** @brief Pipeline du dorsal logiciel : nuanceur, profondeur, mélange, faces écartées, topologie, pas des sommets. */
+	/**
+	 * @struct NkSWPipeline
+	 * @brief Pipeline du dorsal logiciel : nuanceur, profondeur, mélange, faces écartées, topologie, pas des sommets.
+	 */
 	struct NkSWPipeline {
 			uint64 shaderId = 0;
 			bool isCompute = false;
@@ -210,26 +242,41 @@ namespace nkentseu {
 			uint32 vertexStride = 0;
 	};
 
-	/** @brief Passe de rendu du dorsal logiciel : sa description (lue pour le choix effacer ou garder). */
+	/**
+	 * @struct NkSWRenderPass
+	 * @brief Passe de rendu du dorsal logiciel : sa description (lue pour le choix effacer ou garder).
+	 */
 	struct NkSWRenderPass {
 			NkRenderPassDesc desc;
 	};
 
-	/** @brief Framebuffer du dorsal logiciel : la texture de couleur, celle de profondeur, et la taille. */
+	/**
+	 * @struct NkSWFramebuffer
+	 * @brief Framebuffer du dorsal logiciel : la texture de couleur, celle de profondeur, et la taille.
+	 */
 	struct NkSWFramebuffer {
 			uint64 colorId = 0;
 			uint64 depthId = 0;
 			uint32 w = 0, h = 0;
 	};
 
-	/** @brief Disposition de jeu de descripteurs du dorsal logiciel : sa description. */
+	/**
+	 * @struct NkSWDescSetLayout
+	 * @brief Disposition de jeu de descripteurs du dorsal logiciel : sa description.
+	 */
 	struct NkSWDescSetLayout {
 			NkDescriptorSetLayoutDesc desc;
 	};
 
-	/** @brief Jeu de descripteurs du dorsal logiciel : la liste de ses liaisons. */
+	/**
+	 * @struct NkSWDescSet
+	 * @brief Jeu de descripteurs du dorsal logiciel : la liste de ses liaisons.
+	 */
 	struct NkSWDescSet {
-			/** @brief Une liaison : emplacement, sorte, et identifiants du tampon, de la texture, de l'échantillonneur. */
+			/**
+			 * @struct Binding
+			 * @brief Une liaison : emplacement, sorte, et identifiants du tampon, de la texture, de l'échantillonneur.
+			 */
 			struct Binding {
 					uint32 slot = 0;
 					NkDescriptorType type{};
@@ -241,7 +288,10 @@ namespace nkentseu {
 			NkVector<Binding> bindings;
 	};
 
-	/** @brief Barrière du dorsal logiciel : signalée dès la soumission, le rendu étant synchrone. */
+	/**
+	 * @struct NkSWFence
+	 * @brief Barrière du dorsal logiciel : signalée dès la soumission, le rendu étant synchrone.
+	 */
 	struct NkSWFence {
 			bool signaled = false;
 	};
@@ -252,12 +302,16 @@ namespace nkentseu {
 	static constexpr uint32 kMaxTextures = 8;
 	static constexpr uint32 kMaxUBOs = 8;
 
-	/** @brief Jusqu'à kMaxTextures textures passées au nuanceur de fragments. */
+	/**
+	 * @struct NkSWTextureBatch
+	 * @brief Jusqu'à kMaxTextures textures passées au nuanceur de fragments.
+	 */
 	struct NkSWTextureBatch {
 			const NkSWTexture *tex[kMaxTextures] = {};
 			uint32 count = 0;
 
 			/**
+			 * @fn operator[]
 			 * @brief Une texture du lot.
 			 * @param i Indice.
 			 * @return La texture, ou nullptr si i >= count.
@@ -267,13 +321,17 @@ namespace nkentseu {
 			}
 	};
 
-	/** @brief Jusqu'à kMaxUBOs tampons uniformes (adresse et taille) passés aux nuanceurs. */
+	/**
+	 * @struct NkSWUniformBatch
+	 * @brief Jusqu'à kMaxUBOs tampons uniformes (adresse et taille) passés aux nuanceurs.
+	 */
 	struct NkSWUniformBatch {
 			const void *ubo[kMaxUBOs] = {};
 			uint32 sizes[kMaxUBOs] = {};
 			uint32 count = 0;
 
 			/**
+			 * @fn operator[]
 			 * @brief Un tampon uniforme du lot.
 			 * @param i Indice.
 			 * @return Son adresse, ou nullptr si i >= count.
@@ -286,7 +344,10 @@ namespace nkentseu {
 	// =============================================================================
 	// Rastériseur interne
 	// =============================================================================
-	/** @brief État d'un tracé du rastériseur : cibles, pipeline, nuanceur, données de sommets et d'uniformes. */
+	/**
+	 * @struct NkSWRasterState
+	 * @brief État d'un tracé du rastériseur : cibles, pipeline, nuanceur, données de sommets et d'uniformes.
+	 */
 	struct NkSWRasterState {
 			NkSWTexture *colorTarget = nullptr;
 			NkSWTexture *depthTarget = nullptr;
@@ -300,12 +361,14 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSWRasterizer
 	 * @brief Rastériseur du dorsal logiciel, à deux usages : tracer des sommets transformés avec l'état d'un pipeline
 	 *        (SetState puis Draw*), ou dessiner des primitives 2D en couleurs dans sa propre image RGBA8 (pixels,
 	 *        depth, découpe).
 	 */
 	struct NkSWRasterizer {
 			/**
+			 * @fn SetState
 			 * @brief Fixe l'état des tracés suivants.
 			 * @param state État (cibles, pipeline, nuanceur, données).
 			 */
@@ -314,12 +377,14 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DrawTriangles
 			 * @brief Trace une liste de triangles (trois sommets par triangle) avec l'état courant.
 			 * @param vertices Sommets.
 			 * @param count    Nombre de sommets.
 			 */
 			void DrawTriangles(const NkVertexSoftware *vertices, uint32 count);
 			/**
+			 * @fn DrawTriangle
 			 * @brief Trace un triangle avec l'état courant.
 			 * @param v0 Premier sommet.
 			 * @param v1 Deuxième sommet.
@@ -327,23 +392,34 @@ namespace nkentseu {
 			 */
 			void DrawTriangle(const NkVertexSoftware &v0, const NkVertexSoftware &v1, const NkVertexSoftware &v2);
 			/**
+			 * @fn DrawLine
 			 * @brief Trace un segment avec l'état courant.
 			 * @param v0 Première extrémité.
 			 * @param v1 Seconde extrémité.
 			 */
 			void DrawLine(const NkVertexSoftware &v0, const NkVertexSoftware &v1);
 			/**
+			 * @fn DrawPoint
 			 * @brief Trace un point avec l'état courant.
 			 * @param v0 Le sommet.
 			 */
 			void DrawPoint(const NkVertexSoftware &v0);
 
-			/** @brief Position d'un sommet 2D : x et y en pixels, z en profondeur. */
+			/**
+			 * @typedef Vertex
+			 * @brief Position d'un sommet 2D : x et y en pixels, z en profondeur.
+			 */
 			using Vertex = math::NkVec3;
-			/** @brief Couleur d'un sommet 2D (math::NkColor). */
+			/**
+			 * @typedef Color
+			 * @brief Couleur d'un sommet 2D (math::NkColor).
+			 */
 			using Color = math::NkColor;
 
-			/** @brief Sommet 2D coloré. */
+			/**
+			 * @struct VertexColor
+			 * @brief Sommet 2D coloré.
+			 */
 			struct VertexColor {
 					Vertex position;
 					Color color;
@@ -387,6 +463,7 @@ namespace nkentseu {
 			bool depthEnabled = true;
 
 			/**
+			 * @fn Resize
 			 * @brief Donne à l'image une nouvelle taille (RGBA8, effacée en noir transparent), remet la découpe
 			 *        à toute l'image et la profondeur à 1 si elle est active.
 			 * @param w Largeur en pixels.
@@ -410,6 +487,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Clear
 			 * @brief Remplit toute l'image d'une couleur et remet la profondeur à 1.
 			 * @param r Rouge.
 			 * @param g Vert.
@@ -425,6 +503,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ClearDepth
 			 * @brief Remet chaque profondeur à une valeur ; sans effet si la profondeur est coupée.
 			 * @param clearValue Valeur.
 			 */
@@ -444,6 +523,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn EnableDepthBuffer
 			 * @brief Active la profondeur (tableau recréé à la taille de l'image) ou la coupe (tableau vidé).
 			 * @param enabled    Vrai pour l'activer.
 			 * @param clearValue Valeur de départ.
@@ -460,6 +540,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn HasDepthBuffer
 			 * @brief Dit si une profondeur utilisable existe.
 			 * @return Vrai si elle est active et a la taille de l'image.
 			 */
@@ -469,6 +550,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn RowPtr
 			 * @brief Début d'une ligne de pixels, sans contrôle de borne.
 			 * @param y Ligne.
 			 * @return Le pointeur vers son premier octet.
@@ -478,6 +560,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn RowPtr
 			 * @brief Début d'une ligne de pixels, en lecture, sans contrôle de borne.
 			 * @param y Ligne.
 			 * @return Le pointeur vers son premier octet.
@@ -487,6 +570,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SetPixel
 			 * @brief Écrit un pixel sans mélange ni profondeur ; ignoré hors de l'image.
 			 * @param x Colonne.
 			 * @param y Ligne.
@@ -502,6 +586,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DrawPoint
 			 * @brief Dessine un point 2D, avec découpe, test de profondeur et mélange.
 			 * @param x     Colonne.
 			 * @param y     Ligne.
@@ -525,6 +610,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DrawLine
 			 * @brief Dessine un segment 2D (Bresenham), la profondeur interpolée d'un bout à l'autre.
 			 * @param x0    Colonne de départ.
 			 * @param y0    Ligne de départ.
@@ -567,6 +653,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DrawRect
 			 * @brief Dessine le contour d'un rectangle.
 			 * @param x     Colonne du coin.
 			 * @param y     Ligne du coin.
@@ -593,6 +680,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn FillRect
 			 * @brief Remplit un rectangle, limité à la découpe.
 			 * @param x     Colonne du coin.
 			 * @param y     Ligne du coin.
@@ -625,6 +713,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DrawTriangle
 			 * @brief Dessine le contour d'un triangle 2D (trois segments).
 			 * @param v0    Premier sommet.
 			 * @param v1    Deuxième sommet.
@@ -646,6 +735,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DrawTriangle
 			 * @brief Dessine le contour d'un triangle 2D donné par coordonnées entières.
 			 * @param x0    Colonne du premier sommet.
 			 * @param y0    Ligne du premier sommet.
@@ -671,6 +761,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn FillTriangle
 			 * @brief Remplit un triangle 2D d'une couleur unie (avec profondeur interpolée).
 			 * @param v0    Premier sommet.
 			 * @param v1    Deuxième sommet.
@@ -688,6 +779,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn FillTriangle
 			 * @brief Remplit un triangle 2D donné par coordonnées entières, d'une couleur unie.
 			 * @param x0    Colonne du premier sommet.
 			 * @param y0    Ligne du premier sommet.
@@ -713,6 +805,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn FillTriangleInterpolated
 			 * @brief Remplit un triangle 2D en interpolant la couleur de ses sommets.
 			 * @param v0    Premier sommet coloré.
 			 * @param v1    Deuxième sommet coloré.
@@ -725,6 +818,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn FillTriangleInterpolated
 			 * @brief Remplit un triangle 2D (fonctions d'arête, centres de pixels, les deux sens), couleur et profondeur
 			 *        interpolées ; un triangle plat est dessiné en contour.
 			 * @param v0    Premier sommet.
@@ -807,6 +901,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SetClipRect
 			 * @brief Limite le dessin à un rectangle (ramené dans l'image ; vide si hors de l'image).
 			 * @param x Colonne du coin.
 			 * @param y Ligne du coin.
@@ -834,7 +929,10 @@ namespace nkentseu {
 				clipMaxY = static_cast<uint32>(y1);
 			}
 
-			/** @brief Rend toute l'image à la découpe. */
+			/**
+			 * @fn ResetClipRect
+			 * @brief Rend toute l'image à la découpe.
+			 */
 			void ResetClipRect() {
 				clipMinX = 0;
 				clipMinY = 0;
@@ -843,6 +941,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Swap
 			 * @brief Échange l'image, la profondeur, la taille et la découpe avec un autre rastériseur.
 			 * @param other L'autre rastériseur.
 			 */
@@ -860,6 +959,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn IsValid
 			 * @brief Dit si l'image existe.
 			 * @return Vrai si la taille est non nulle et les pixels alloués.
 			 */
@@ -976,6 +1076,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSoftwareContextData
 	 * @brief Ressources natives de présentation du dorsal logiciel, propres à chaque plateforme (section DIB sous
 	 *        Windows, XImage sous X11, tampon partagé sous Wayland, fenêtre native sous Android et HarmonyOS...).
 	 */
@@ -1044,6 +1145,7 @@ namespace nkentseu {
 	// NkSoftwareDevice
 	// =============================================================================
 	/**
+	 * @class NkSoftwareDevice
 	 * @brief Périphérique logiciel : implante NkIDevice sur le CPU. Les commandes enregistrées sont rejouées à la
 	 *        soumission, de façon synchrone ; l'image est copiée vers la fenêtre native à la présentation.
 	 * @ingroup RHIModule
@@ -1172,48 +1274,56 @@ namespace nkentseu {
 
 			// Accès interne
 			/**
+			 * @fn GetBuf
 			 * @brief Tampon interne d'après son identifiant.
 			 * @param id Identifiant (handle.id).
 			 * @return Le tampon, ou nullptr.
 			 */
 			NkSWBuffer *GetBuf(uint64 id);
 			/**
+			 * @fn GetTex
 			 * @brief Texture interne d'après son identifiant.
 			 * @param id Identifiant.
 			 * @return La texture, ou nullptr.
 			 */
 			NkSWTexture *GetTex(uint64 id);
 			/**
+			 * @fn GetSamp
 			 * @brief Échantillonneur interne d'après son identifiant.
 			 * @param id Identifiant.
 			 * @return L'échantillonneur, ou nullptr.
 			 */
 			NkSWSampler *GetSamp(uint64 id);
 			/**
+			 * @fn GetShader
 			 * @brief Nuanceur interne d'après son identifiant.
 			 * @param id Identifiant.
 			 * @return Le nuanceur, ou nullptr.
 			 */
 			NkSWShader *GetShader(uint64 id);
 			/**
+			 * @fn GetPipe
 			 * @brief Pipeline interne d'après son identifiant.
 			 * @param id Identifiant.
 			 * @return Le pipeline, ou nullptr.
 			 */
 			NkSWPipeline *GetPipe(uint64 id);
 			/**
+			 * @fn GetDescSet
 			 * @brief Jeu de descripteurs interne d'après son identifiant.
 			 * @param id Identifiant.
 			 * @return Le jeu, ou nullptr.
 			 */
 			NkSWDescSet *GetDescSet(uint64 id);
 			/**
+			 * @fn GetFBO
 			 * @brief Framebuffer interne d'après son identifiant.
 			 * @param id Identifiant.
 			 * @return Le framebuffer, ou nullptr.
 			 */
 			NkSWFramebuffer *GetFBO(uint64 id);
 			/**
+			 * @fn GetRP
 			 * @brief Passe de rendu interne d'après son identifiant (lue pour le choix effacer ou garder).
 			 * @param id Identifiant.
 			 * @return La passe, ou nullptr.
@@ -1221,16 +1331,19 @@ namespace nkentseu {
 			NkSWRenderPass *GetRP(uint64 id); // pour respecter le loadOp (clear vs load)
 
 			/**
+			 * @fn Present
 			 * @brief Présente l'image : le rappel presentCallback s'il est fourni, sinon copie vers la surface native.
 			 */
 			void Present();
 			/**
+			 * @fn BackbufferPixels
 			 * @brief Pixels de l'image à présenter, en lecture.
 			 * @return L'image résolue si le suréchantillonnage (NK_SW_SSAA) est actif, sinon le niveau 0 de la couleur
 			 *         de la chaîne d'échange ; nullptr si elle manque.
 			 */
 			const uint8 *BackbufferPixels() const;
 			/**
+			 * @fn BackbufferSize
 			 * @brief Taille de l'image à présenter.
 			 * @return Un pointeur d'octets (type surprenant pour une taille).
 			 * @note Déclarée mais sans corps : un appel ne se lie pas. Utiliser BackbufferWidth et BackbufferHeight.
@@ -1238,6 +1351,7 @@ namespace nkentseu {
 			const uint8 *BackbufferSize() const;
 
 			/**
+			 * @fn BackbufferWidth
 			 * @brief Largeur de l'image du périphérique.
 			 * @return La largeur en pixels.
 			 */
@@ -1246,6 +1360,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn BackbufferHeight
 			 * @brief Hauteur de l'image du périphérique.
 			 * @return La hauteur en pixels.
 			 */
@@ -1254,6 +1369,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SetHarmonyNativeWindow
 			 * @brief HarmonyOS : reçoit la fenêtre native du XComponent (appelé à la création de la surface) ;
 			 *        sans effet ailleurs.
 			 * @param ohNativeWindow Pointeur OHNativeWindow.
@@ -1261,6 +1377,7 @@ namespace nkentseu {
 			void SetHarmonyNativeWindow(void *ohNativeWindow);
 
 			/**
+			 * @fn SetRtCamera
 			 * @brief Lancer de rayons logiciel (NK_SW_RT=1) : donne la caméra qui sert à remonter la géométrie des
 			 *        tracés vers le monde.
 			 * @param view Matrice de vue.
@@ -1269,6 +1386,7 @@ namespace nkentseu {
 			void SetRtCamera(const math::NkMat4f &view, const math::NkMat4f &proj);
 
 			/**
+			 * @fn RtCollecting
 			 * @brief Dit si les tracés sont collectés pour le lancer de rayons.
 			 * @return Vrai si NK_SW_RT=1 et une caméra est donnée.
 			 */
@@ -1277,6 +1395,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn RtAddTriangle
 			 * @brief Ajoute à la scène du lancer de rayons un triangle donné en coordonnées de découpe, ramené au monde.
 			 * @param a Premier sommet.
 			 * @param b Deuxième sommet.
@@ -1288,6 +1407,7 @@ namespace nkentseu {
 			static constexpr uint32 kMaxCurSets = 4;
 
 			/**
+			 * @fn SwSetCurDescSet
 			 * @brief Rejeu : lie un jeu de descripteurs à un indice (ignoré au-delà de kMaxCurSets) et change la
 			 *        génération des liaisons.
 			 * @param i  Indice du jeu.
@@ -1301,6 +1421,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SwCurDescSets
 			 * @brief Jeux de descripteurs liés pendant le rejeu.
 			 * @return Un tableau de kMaxCurSets identifiants (0 : aucun).
 			 */
@@ -1308,7 +1429,10 @@ namespace nkentseu {
 				return mCurDescSets;
 			}
 
-			/** @brief Rejeu : délie les jeux, vide les constantes poussées, remet la fenêtre d'affichage pleine. */
+			/**
+			 * @fn SwResetCurDescSets
+			 * @brief Rejeu : délie les jeux, vide les constantes poussées, remet la fenêtre d'affichage pleine.
+			 */
 			void SwResetCurDescSets() {
 				for (uint32 i = 0; i < kMaxCurSets; ++i)
 					mCurDescSets[i] = 0;
@@ -1322,6 +1446,7 @@ namespace nkentseu {
 			// pendant la rasterisation multi-thread d'un draw → sert de clé à un cache thread_local
 			// de résolution (set,binding)->ptr (évite d'itérer/balayer les sets PAR PIXEL).
 			/**
+			 * @fn SwBindGen
 			 * @brief Génération des liaisons, qui change à chaque changement de jeu de descripteurs.
 			 * @return La génération ; constante pendant la rastérisation d'un tracé.
 			 */
@@ -1330,6 +1455,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SwSetViewport
 			 * @brief Rejeu : fixe la fenêtre d'affichage ; une largeur nulle veut dire toute la cible.
 			 * @param v Fenêtre d'affichage.
 			 */
@@ -1338,6 +1464,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SwCurViewport
 			 * @brief Fenêtre d'affichage du rejeu.
 			 * @return Une référence vers elle.
 			 */
@@ -1346,6 +1473,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SwSetPushConstants
 			 * @brief Rejeu : garde une copie des constantes poussées.
 			 * @param d Octets (peut être nul).
 			 * @param n Nombre d'octets.
@@ -1357,6 +1485,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SwPushData
 			 * @brief Constantes poussées du rejeu.
 			 * @return Leurs octets, ou nullptr s'il n'y en a pas.
 			 */
@@ -1365,6 +1494,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SwGetUBOBytes
 			 * @brief Octets du tampon uniforme lié en (set, binding) ; à défaut, au même binding d'un autre jeu lié.
 			 * @param set     Indice du jeu.
 			 * @param binding Numéro de liaison.
@@ -1373,6 +1503,7 @@ namespace nkentseu {
 			 */
 			const uint8 *SwGetUBOBytes(uint32 set, uint32 binding);
 			/**
+			 * @fn SwGetTexAt
 			 * @brief Texture liée en (set, binding) ; à défaut, au même binding d'un autre jeu lié.
 			 * @param set     Indice du jeu.
 			 * @param binding Numéro de liaison.
@@ -1380,6 +1511,7 @@ namespace nkentseu {
 			 */
 			const NkSWTexture *SwGetTexAt(uint32 set, uint32 binding);
 			/**
+			 * @fn SwFindUBOInSet
 			 * @brief Octets du tampon uniforme (simple ou dynamique) lié en (set, binding), dans ce seul jeu.
 			 * @param set     Indice du jeu.
 			 * @param binding Numéro de liaison.
@@ -1387,6 +1519,7 @@ namespace nkentseu {
 			 */
 			const uint8 *SwFindUBOInSet(uint32 set, uint32 binding); // helper : un seul set slot
 			/**
+			 * @fn SwFindTexInSet
 			 * @brief Texture échantillonnée liée en (set, binding), dans ce seul jeu.
 			 * @param set     Indice du jeu.
 			 * @param binding Numéro de liaison.
@@ -1395,6 +1528,7 @@ namespace nkentseu {
 			const NkSWTexture *SwFindTexInSet(uint32 set, uint32 binding);
 
 			/**
+			 * @fn SwSetCurStride
 			 * @brief Rejeu : fixe le pas des sommets.
 			 * @param s Pas en octets.
 			 */
@@ -1403,6 +1537,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SwCurStride
 			 * @brief Pas des sommets du rejeu.
 			 * @return Le pas en octets.
 			 */
@@ -1411,6 +1546,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SwSetCurInstance
 			 * @brief Rejeu : fixe l'indice d'instance courant (gl_InstanceID), lu par les nuanceurs instanciés.
 			 * @param i Indice (0 pour un tracé non instancié).
 			 */
@@ -1419,6 +1555,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SwCurInstance
 			 * @brief Indice d'instance du rejeu.
 			 * @return L'indice.
 			 */

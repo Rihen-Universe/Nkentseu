@@ -21,6 +21,7 @@ namespace nkentseu {
 	// Chaque ressource GPU est identifiée par un NkRhiHandle<Tag> typé.
 	// =============================================================================
 	/**
+	 * @struct NkRhiHandle
 	 * @brief Poignée opaque et typée d'une ressource GPU : un identifiant de 64 bits, 0 voulant dire « aucune ».
 	 * @tparam Tag Type vide qui distingue les sortes de ressources (un tampon ne se passe pas pour une texture).
 	 * @ingroup RHIModule
@@ -29,6 +30,7 @@ namespace nkentseu {
 			uint64 id = 0;
 
 			/**
+			 * @fn IsValid
 			 * @brief Dit si la poignée désigne une ressource.
 			 * @return Vrai si l'identifiant n'est pas nul.
 			 */
@@ -37,6 +39,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator==
 			 * @brief Compare deux poignées de même sorte.
 			 * @param o Autre poignée.
 			 * @return Vrai si les deux identifiants sont égaux.
@@ -46,6 +49,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator!=
 			 * @brief Compare deux poignées de même sorte.
 			 * @param o Autre poignée.
 			 * @return Vrai si les deux identifiants diffèrent.
@@ -55,6 +59,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Null
 			 * @brief Fabrique la poignée nulle.
 			 * @return Une poignée d'identifiant 0, invalide.
 			 */
@@ -64,72 +69,145 @@ namespace nkentseu {
 	};
 
 	// Tags pour les handles
-	/** @brief Étiquette des poignées de tampon (NkBufferHandle). */
+	/**
+	 * @struct NkTagBuffer
+	 * @brief Étiquette des poignées de tampon (NkBufferHandle).
+	 */
 	struct NkTagBuffer {};
 
-	/** @brief Étiquette des poignées de texture (NkTextureHandle). */
+	/**
+	 * @struct NkTagTexture
+	 * @brief Étiquette des poignées de texture (NkTextureHandle).
+	 */
 	struct NkTagTexture {};
 
-	/** @brief Étiquette des poignées d'échantillonneur (NkSamplerHandle). */
+	/**
+	 * @struct NkTagSampler
+	 * @brief Étiquette des poignées d'échantillonneur (NkSamplerHandle).
+	 */
 	struct NkTagSampler {};
 
-	/** @brief Étiquette des poignées de nuanceur (NkShaderHandle). */
+	/**
+	 * @struct NkTagShader
+	 * @brief Étiquette des poignées de nuanceur (NkShaderHandle).
+	 */
 	struct NkTagShader {};
 
-	/** @brief Étiquette des poignées de pipeline (NkPipelineHandle). */
+	/**
+	 * @struct NkTagPipeline
+	 * @brief Étiquette des poignées de pipeline (NkPipelineHandle).
+	 */
 	struct NkTagPipeline {};
 
-	/** @brief Étiquette des poignées de passe de rendu (NkRenderPassHandle). */
+	/**
+	 * @struct NkTagRenderPass
+	 * @brief Étiquette des poignées de passe de rendu (NkRenderPassHandle).
+	 */
 	struct NkTagRenderPass {};
 
-	/** @brief Étiquette des poignées de framebuffer (NkFramebufferHandle). */
+	/**
+	 * @struct NkTagFramebuffer
+	 * @brief Étiquette des poignées de framebuffer (NkFramebufferHandle).
+	 */
 	struct NkTagFramebuffer {};
 
-	/** @brief Étiquette des poignées de barrière CPU-GPU (NkFenceHandle). */
+	/**
+	 * @struct NkTagFence
+	 * @brief Étiquette des poignées de barrière CPU-GPU (NkFenceHandle).
+	 */
 	struct NkTagFence {};
 
-	/** @brief Étiquette des poignées de sémaphore GPU-GPU (NkSemaphoreHandle). */
+	/**
+	 * @struct NkTagSemaphore
+	 * @brief Étiquette des poignées de sémaphore GPU-GPU (NkSemaphoreHandle).
+	 */
 	struct NkTagSemaphore {};
 
-	/** @brief Étiquette des poignées de jeu de descripteurs (NkDescSetHandle). */
+	/**
+	 * @struct NkTagDescSet
+	 * @brief Étiquette des poignées de jeu de descripteurs (NkDescSetHandle).
+	 */
 	struct NkTagDescSet {};
 
-	/** @brief Étiquette des poignées de tas sans liaison, dit « bindless » (NkBindlessHeapHandle). */
+	/**
+	 * @struct NkTagBindlessHeap
+	 * @brief Étiquette des poignées de tas sans liaison, dit « bindless » (NkBindlessHeapHandle).
+	 */
 	struct NkTagBindlessHeap {};
 
 	// (13/11/2026, plan RTX etape 1) une structure d'acceleration du lancer de rayons materiel (BLAS ou TLAS)
-	/** @brief Étiquette des poignées de structure d'accélération du lancer de rayons, BLAS ou TLAS (NkAccelStructHandle). */
+	/**
+	 * @struct NkTagAccelStruct
+	 * @brief Étiquette des poignées de structure d'accélération du lancer de rayons, BLAS ou TLAS (NkAccelStructHandle).
+	 */
 	struct NkTagAccelStruct {};
 
-	/** @brief Poignée d'un tampon GPU. */
+	/**
+	 * @typedef NkBufferHandle
+	 * @brief Poignée d'un tampon GPU.
+	 */
 	using NkBufferHandle = NkRhiHandle<NkTagBuffer>;
-	/** @brief Poignée d'une texture GPU. */
+	/**
+	 * @typedef NkTextureHandle
+	 * @brief Poignée d'une texture GPU.
+	 */
 	using NkTextureHandle = NkRhiHandle<NkTagTexture>;
-	/** @brief Poignée d'un échantillonneur. */
+	/**
+	 * @typedef NkSamplerHandle
+	 * @brief Poignée d'un échantillonneur.
+	 */
 	using NkSamplerHandle = NkRhiHandle<NkTagSampler>;
-	/** @brief Poignée d'un nuanceur compilé (toutes ses étapes). */
+	/**
+	 * @typedef NkShaderHandle
+	 * @brief Poignée d'un nuanceur compilé (toutes ses étapes).
+	 */
 	using NkShaderHandle = NkRhiHandle<NkTagShader>;
-	/** @brief Poignée d'un pipeline graphique ou de calcul. */
+	/**
+	 * @typedef NkPipelineHandle
+	 * @brief Poignée d'un pipeline graphique ou de calcul.
+	 */
 	using NkPipelineHandle = NkRhiHandle<NkTagPipeline>;
-	/** @brief Poignée d'une passe de rendu. */
+	/**
+	 * @typedef NkRenderPassHandle
+	 * @brief Poignée d'une passe de rendu.
+	 */
 	using NkRenderPassHandle = NkRhiHandle<NkTagRenderPass>;
-	/** @brief Poignée d'un framebuffer (les cibles d'une passe). */
+	/**
+	 * @typedef NkFramebufferHandle
+	 * @brief Poignée d'un framebuffer (les cibles d'une passe).
+	 */
 	using NkFramebufferHandle = NkRhiHandle<NkTagFramebuffer>;
-	/** @brief Poignée d'une barrière que le CPU attend. */
+	/**
+	 * @typedef NkFenceHandle
+	 * @brief Poignée d'une barrière que le CPU attend.
+	 */
 	using NkFenceHandle = NkRhiHandle<NkTagFence>;
-	/** @brief Poignée d'un jeu de descripteurs. */
+	/**
+	 * @typedef NkDescSetHandle
+	 * @brief Poignée d'un jeu de descripteurs.
+	 */
 	using NkDescSetHandle = NkRhiHandle<NkTagDescSet>;
-	/** @brief Poignée d'un sémaphore entre files GPU. */
+	/**
+	 * @typedef NkSemaphoreHandle
+	 * @brief Poignée d'un sémaphore entre files GPU.
+	 */
 	using NkSemaphoreHandle = NkRhiHandle<NkTagSemaphore>;
-	/** @brief Poignée d'un tas de descripteurs sans liaison. */
+	/**
+	 * @typedef NkBindlessHeapHandle
+	 * @brief Poignée d'un tas de descripteurs sans liaison.
+	 */
 	using NkBindlessHeapHandle = NkRhiHandle<NkTagBindlessHeap>;
-	/** @brief Poignée d'une structure d'accélération du lancer de rayons (BLAS ou TLAS). */
+	/**
+	 * @typedef NkAccelStructHandle
+	 * @brief Poignée d'une structure d'accélération du lancer de rayons (BLAS ou TLAS).
+	 */
 	using NkAccelStructHandle = NkRhiHandle<NkTagAccelStruct>;
 
 	// =============================================================================
 	// Formats pixel / vertex
 	// =============================================================================
 	/**
+	 * @enum NkGPUFormat
 	 * @brief Format d'un texel ou d'un attribut de sommet, commun à tous les dorsaux.
 	 * @note NK_GPUFormat_Count n'est pas un format : il compte les valeurs.
 	 */
@@ -204,6 +282,7 @@ namespace nkentseu {
 
 	// Utilitaires format
 	/**
+	 * @fn NkFormatIsDepth
 	 * @brief Dit si le format est un format de profondeur (avec ou sans gabarit).
 	 * @param f Format à tester.
 	 * @return Vrai pour D16, D24S8, D32 et D32S8.
@@ -214,6 +293,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkFormatHasStencil
 	 * @brief Dit si le format de profondeur porte aussi un gabarit (stencil).
 	 * @param f Format à tester.
 	 * @return Vrai pour D24S8 et D32S8.
@@ -223,6 +303,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkFormatIsSrgb
 	 * @brief Dit si le format stocke ses couleurs en espace sRGB.
 	 * @param f Format à tester.
 	 * @return Vrai pour les variantes _SRGB (RGBA8, BGRA8, BC1, BC3, BC7, ASTC 4x4) et pour ETC2 RGB.
@@ -264,6 +345,7 @@ namespace nkentseu {
 	// =============================================================================
 
 	/**
+	 * @fn NkFormatIsBlockCompressed
 	 * @brief Dit si le format est compressé par blocs (BC, ETC2, ASTC).
 	 * @param f Format à tester.
 	 * @return Vrai pour BC1, BC3, BC5, BC7, ETC2 et ASTC 4x4.
@@ -292,6 +374,7 @@ namespace nkentseu {
 	// existe quand meme parce qu'ASTC a d'autres tailles (5x5, 8x8...) et que le
 	// jour ou on les ajoutera, c'est ICI que ça se passera, pas dans un dorsal.
 	/**
+	 * @fn NkFormatBlockDim
 	 * @brief Donne la taille en pixels d'un bloc du format.
 	 * @param f  Format.
 	 * @param bw Reçoit la largeur du bloc : 4 pour un format par blocs, 1 sinon.
@@ -309,6 +392,7 @@ namespace nkentseu {
 
 	// Octets d'UN bloc. Pour un format lineaire, c'est l'octet-par-pixel.
 	/**
+	 * @fn NkFormatBytesPerBlock
 	 * @brief Donne le nombre d'octets d'un bloc d'un format compressé.
 	 * @param f Format.
 	 * @return 8 pour BC1 et ETC2 RGB, 16 pour les autres formats par blocs, 0 pour un format linéaire.
@@ -337,6 +421,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkFormatBytesPerPixel
 	 * @brief Donne le nombre d'octets d'un pixel d'un format linéaire (déclaration anticipée, définie plus bas).
 	 * @param f Format.
 	 * @return Octets par pixel, ou 0 pour un format par blocs ou un format que la table ne connaît pas.
@@ -346,6 +431,7 @@ namespace nkentseu {
 	// Pas de ligne : octets d'une rangee de pixels, ou d'une rangee de BLOCS.
 	// C'est la fonction que les dorsaux doivent appeler.
 	/**
+	 * @fn NkFormatRowPitch
 	 * @brief Donne le pas d'une rangée : les octets d'une rangée de pixels, ou d'une rangée de blocs.
 	 * @param f     Format.
 	 * @param width Largeur en pixels.
@@ -366,6 +452,7 @@ namespace nkentseu {
 	// s'arrondit au bloc superieur : une texture 6x6 en BC1 occupe 2x2 blocs,
 	// pas 2x1,5.
 	/**
+	 * @fn NkFormatImageSize
 	 * @brief Donne la taille en octets d'un niveau de texture.
 	 * @param f      Format.
 	 * @param width  Largeur en pixels.
@@ -388,6 +475,7 @@ namespace nkentseu {
 	// format est compresse. Un dorsal qui boucle sur `height` au lieu de ça
 	// ecrirait quatre fois trop.
 	/**
+	 * @fn NkFormatRowCount
 	 * @brief Donne le nombre de rangées à copier pour un niveau.
 	 * @param f      Format.
 	 * @param height Hauteur en pixels.
@@ -436,10 +524,14 @@ namespace nkentseu {
 	// Défini par l'utilisateur via NkGPUFormat — le RHI ne préjuge pas de la structure
 	// des vertices. Utiliser NkGPUFormat pour décrire chaque attribut.
 	// =============================================================================
-	/** @brief Format d'un attribut de sommet : le même type que NkGPUFormat. */
+	/**
+	 * @typedef NkVertexFormat
+	 * @brief Format d'un attribut de sommet : le même type que NkGPUFormat.
+	 */
 	using NkVertexFormat = NkGPUFormat;
 
 	/**
+	 * @fn NkVertexFormatSize
 	 * @brief Donne la taille en octets d'un attribut de sommet.
 	 * @param f Format de l'attribut.
 	 * @return Le résultat de NkFormatBytesPerPixel(f).
@@ -452,13 +544,19 @@ namespace nkentseu {
 	// =============================================================================
 	// Index format
 	// =============================================================================
-	/** @brief Largeur des indices d'un tampon d'indices : 16 ou 32 bits. */
+	/**
+	 * @enum NkIndexFormat
+	 * @brief Largeur des indices d'un tampon d'indices : 16 ou 32 bits.
+	 */
 	enum class NkIndexFormat : uint32 { NK_IndexFormat_Uint16, NK_IndexFormat_Uint32 };
 
 	// =============================================================================
 	// Usage des ressources (buffers, textures)
 	// =============================================================================
-	/** @brief Qui lit et qui écrit une ressource (GPU seul, CPU vers GPU, GPU vers CPU, ou fixée à la création). */
+	/**
+	 * @enum NkResourceUsage
+	 * @brief Qui lit et qui écrit une ressource (GPU seul, CPU vers GPU, GPU vers CPU, ou fixée à la création).
+	 */
 	enum class NkResourceUsage : uint32 {
 		NK_ResourceUsage_Default = 0,	  // GPU read/write, pas d'accès CPU direct
 		NK_ResourceUsage_Upload = 1,	  // CPU write → GPU read (staging, uniforms dynamiques)
@@ -469,7 +567,10 @@ namespace nkentseu {
 	// =============================================================================
 	// Flags de bind (utilisation de la ressource dans le pipeline)
 	// =============================================================================
-	/** @brief Drapeaux combinables : les usages d'une ressource dans le pipeline (sommets, uniformes, cible...). */
+	/**
+	 * @enum NkBindFlags
+	 * @brief Drapeaux combinables : les usages d'une ressource dans le pipeline (sommets, uniformes, cible...).
+	 */
 	enum class NkBindFlags : uint32 {
 		NK_BindFlags_None = 0,
 		NK_BindFlags_Vertex_Buffer = 1 << 0,
@@ -486,6 +587,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @fn operator|
 	 * @brief Réunit deux jeux de drapeaux.
 	 * @param a Premier jeu.
 	 * @param b Second jeu.
@@ -496,6 +598,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator&
 	 * @brief Garde les drapeaux communs à deux jeux.
 	 * @param a Premier jeu.
 	 * @param b Second jeu.
@@ -506,6 +609,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator~
 	 * @brief Inverse un jeu de drapeaux (pour en retirer avec &).
 	 * @param a Jeu à inverser.
 	 * @return Le complément bit à bit.
@@ -519,6 +623,7 @@ namespace nkentseu {
 	// }
 
 	/**
+	 * @fn NkHasFlag
 	 * @brief Dit si un jeu de drapeaux contient au moins un des drapeaux demandés.
 	 * @param flags Jeu à examiner.
 	 * @param bit   Drapeau (ou drapeaux) cherché.
@@ -531,19 +636,28 @@ namespace nkentseu {
 	// =============================================================================
 	// Type de buffer
 	// =============================================================================
-	/** @brief Rôle principal d'un tampon : sommets, indices, uniformes, stockage, arguments indirects ou transit. */
+	/**
+	 * @enum NkBufferType
+	 * @brief Rôle principal d'un tampon : sommets, indices, uniformes, stockage, arguments indirects ou transit.
+	 */
 	enum class NkBufferType : uint32 { NK_BufferType_Vertex, NK_BufferType_Index, NK_BufferType_Uniform, NK_BufferType_Storage, NK_BufferType_Indirect, NK_BufferType_Staging };
 
 	// =============================================================================
 	// Type de texture
 	// =============================================================================
-	/** @brief Forme d'une texture : 1D, 2D, 3D, cube, tableau 2D ou tableau de cubes. */
+	/**
+	 * @enum NkTextureType
+	 * @brief Forme d'une texture : 1D, 2D, 3D, cube, tableau 2D ou tableau de cubes.
+	 */
 	enum class NkTextureType : uint32 { NK_TextureType_Tex_1D, NK_TextureType_Tex_2D, NK_TextureType_Tex_3D, NK_TextureType_Cube, NK_TextureType_Tex_2D_Array, NK_TextureType_Cube_Array };
 
 	// =============================================================================
 	// Sample count (MSAA)
 	// =============================================================================
-	/** @brief Nombre d'échantillons par pixel (multi-échantillonnage, MSAA) ; la valeur est le nombre lui-même. */
+	/**
+	 * @enum NkSampleCount
+	 * @brief Nombre d'échantillons par pixel (multi-échantillonnage, MSAA) ; la valeur est le nombre lui-même.
+	 */
 	enum class NkSampleCount : uint32 {
 		NK_SampleCount_S1 = 1,
 		NK_SampleCount_S2 = 2,
@@ -561,13 +675,19 @@ namespace nkentseu {
 	// NkShaderStage = nom historique RHI de l'étage de shader. L'enum unique est
 	// NkSLStage (possédé par NKSL, NkSLShaderStage.h) ; on en porte le nom ici.
 	// Les opérateurs |, &, ~ et NkSLStageToString viennent de NkSLShaderStage.h.
-	/** @brief Étapes de nuanceur (sommets, fragments, calcul...) : le nom historique du RHI pour NkSLStage de NKSL. */
+	/**
+	 * @typedef NkShaderStage
+	 * @brief Étapes de nuanceur (sommets, fragments, calcul...) : le nom historique du RHI pour NkSLStage de NKSL.
+	 */
 	using NkShaderStage = NkSLStage;
 
 	// =============================================================================
 	// Push Constant Range
 	// =============================================================================
-	/** @brief Plage de constantes poussées : les étapes qui la voient, son décalage et sa taille en octets. */
+	/**
+	 * @struct NkPushConstantRange
+	 * @brief Plage de constantes poussées : les étapes qui la voient, son décalage et sa taille en octets.
+	 */
 	struct NkPushConstantRange {
 			NkShaderStage stages = NkShaderStage::NK_SLStage_All_Graphics;
 			uint32 offset = 0;
@@ -577,7 +697,10 @@ namespace nkentseu {
 	// =============================================================================
 	// Topology primitive
 	// =============================================================================
-	/** @brief Manière d'assembler les sommets en primitives (triangles, lignes, points, patchs de tessellation). */
+	/**
+	 * @enum NkPrimitiveTopology
+	 * @brief Manière d'assembler les sommets en primitives (triangles, lignes, points, patchs de tessellation).
+	 */
 	enum class NkPrimitiveTopology : uint32 {
 		NK_PrimitiveTopology_Triangle_List,
 		NK_PrimitiveTopology_Triangle_Strip,
@@ -591,17 +714,29 @@ namespace nkentseu {
 	// =============================================================================
 	// Fill / Cull mode
 	// =============================================================================
-	/** @brief Remplissage des polygones : plein, fil de fer ou points. */
+	/**
+	 * @enum NkFillMode
+	 * @brief Remplissage des polygones : plein, fil de fer ou points.
+	 */
 	enum class NkFillMode : uint32 { NK_FillMode_Solid, NK_FillMode_Wireframe, NK_FillMode_Point };
-	/** @brief Faces écartées avant la rastérisation : aucune, avant ou arrière. */
+	/**
+	 * @enum NkCullMode
+	 * @brief Faces écartées avant la rastérisation : aucune, avant ou arrière.
+	 */
 	enum class NkCullMode : uint32 { NK_CullMode_None, NK_CullMode_Front, NK_CullMode_Back };
-	/** @brief Sens d'enroulement qui désigne la face avant : antihoraire (CCW) ou horaire (CW). */
+	/**
+	 * @enum NkFrontFace
+	 * @brief Sens d'enroulement qui désigne la face avant : antihoraire (CCW) ou horaire (CW).
+	 */
 	enum class NkFrontFace : uint32 { NK_FrontFace_CCW, NK_FrontFace_CW };
 
 	// =============================================================================
 	// Depth / Stencil ops
 	// =============================================================================
-	/** @brief Comparaison des tests de profondeur, de gabarit et des échantillonneurs de comparaison. */
+	/**
+	 * @enum NkCompareOp
+	 * @brief Comparaison des tests de profondeur, de gabarit et des échantillonneurs de comparaison.
+	 */
 	enum class NkCompareOp : uint32 {
 		NK_CompareOp_Never,
 		NK_CompareOp_Less,
@@ -613,7 +748,10 @@ namespace nkentseu {
 		NK_CompareOp_Always
 	};
 
-	/** @brief Action sur la valeur de gabarit après un test (garder, zéro, remplacer, incrémenter...). */
+	/**
+	 * @enum NkStencilOp
+	 * @brief Action sur la valeur de gabarit après un test (garder, zéro, remplacer, incrémenter...).
+	 */
 	enum class NkStencilOp : uint32 {
 		NK_StencilOp_Keep,
 		NK_StencilOp_Zero,
@@ -628,7 +766,10 @@ namespace nkentseu {
 	// =============================================================================
 	// Blend
 	// =============================================================================
-	/** @brief Facteur qui multiplie la source ou la destination dans le mélange des couleurs. */
+	/**
+	 * @enum NkBlendFactor
+	 * @brief Facteur qui multiplie la source ou la destination dans le mélange des couleurs.
+	 */
 	enum class NkBlendFactor : uint32 {
 		NK_BlendFactor_Zero,
 		NK_BlendFactor_One,
@@ -645,19 +786,31 @@ namespace nkentseu {
 		NK_BlendFactor_Src_Alpha_Saturate
 	};
 
-	/** @brief Opération qui combine source et destination pondérées : somme, différences, minimum ou maximum. */
+	/**
+	 * @enum NkBlendOp
+	 * @brief Opération qui combine source et destination pondérées : somme, différences, minimum ou maximum.
+	 */
 	enum class NkBlendOp : uint32 { NK_BlendOp_Add, NK_BlendOp_Sub, NK_BlendOp_Rev_Sub, NK_BlendOp_Min, NK_BlendOp_Max };
 
 	// =============================================================================
 	// Filter / Address mode (samplers)
 	// =============================================================================
-	/** @brief Filtrage d'un échantillonneur à l'agrandissement et à la réduction : plus proche, linéaire ou cubique. */
+	/**
+	 * @enum NkFilter
+	 * @brief Filtrage d'un échantillonneur à l'agrandissement et à la réduction : plus proche, linéaire ou cubique.
+	 */
 	enum class NkFilter : uint32 { NK_Filter_Nearest, NK_Filter_Linear, NK_Filter_Cubic };
 
-	/** @brief Filtrage entre niveaux de mip : aucun (niveau 0 seul), plus proche ou linéaire. */
+	/**
+	 * @enum NkMipFilter
+	 * @brief Filtrage entre niveaux de mip : aucun (niveau 0 seul), plus proche ou linéaire.
+	 */
 	enum class NkMipFilter : uint32 { NK_MipFilter_None, NK_MipFilter_Nearest, NK_MipFilter_Linear };
 
-	/** @brief Traitement des coordonnées de texture hors de [0, 1] : répéter, miroir, coller au bord ou à la bordure. */
+	/**
+	 * @enum NkAddressMode
+	 * @brief Traitement des coordonnées de texture hors de [0, 1] : répéter, miroir, coller au bord ou à la bordure.
+	 */
 	enum class NkAddressMode : uint32 {
 		NK_AddressMode_Repeat,
 		NK_AddressMode_Mirrored_Repeat,
@@ -666,21 +819,33 @@ namespace nkentseu {
 		NK_AddressMode_Mirror_Clamp_To_Edge
 	};
 
-	/** @brief Couleur lue hors de la texture en mode NK_AddressMode_Clamp_To_Border : noir transparent, noir ou blanc opaques. */
+	/**
+	 * @enum NkBorderColor
+	 * @brief Couleur lue hors de la texture en mode NK_AddressMode_Clamp_To_Border : noir transparent, noir ou blanc opaques.
+	 */
 	enum class NkBorderColor : uint32 { NK_BorderColor_Transparent_Black, NK_BorderColor_Opaque_Black, NK_BorderColor_Opaque_White };
 
 	// =============================================================================
 	// Attachment load / store
 	// =============================================================================
-	/** @brief Contenu d'une attache au début d'une passe : conservé, effacé, ou indifférent. */
+	/**
+	 * @enum NkLoadOp
+	 * @brief Contenu d'une attache au début d'une passe : conservé, effacé, ou indifférent.
+	 */
 	enum class NkLoadOp : uint32 { NK_LoadOp_Load, NK_LoadOp_Clear, NK_LoadOp_Dont_Care };
-	/** @brief Sort d'une attache à la fin d'une passe : écrite, indifférente, ou résolue (multi-échantillonnage). */
+	/**
+	 * @enum NkStoreOp
+	 * @brief Sort d'une attache à la fin d'une passe : écrite, indifférente, ou résolue (multi-échantillonnage).
+	 */
 	enum class NkStoreOp : uint32 { NK_StoreOp_Store, NK_StoreOp_Dont_Care, NK_StoreOp_Resolve };
 
 	// =============================================================================
 	// Pipeline stage (pour les barrières)
 	// =============================================================================
-	/** @brief Étapes du pipeline, combinables, qui bornent une barrière (ce qui doit finir, ce qui doit attendre). */
+	/**
+	 * @enum NkPipelineStage
+	 * @brief Étapes du pipeline, combinables, qui bornent une barrière (ce qui doit finir, ce qui doit attendre).
+	 */
 	enum class NkPipelineStage : uint32 {
 		NK_PipelineStage_None = 0,
 		NK_PipelineStage_Top_Of_Pipe = 1 << 0,
@@ -698,6 +863,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @fn operator|
 	 * @brief Réunit deux jeux d'étapes du pipeline.
 	 * @param a Premier jeu.
 	 * @param b Second jeu.
@@ -710,7 +876,10 @@ namespace nkentseu {
 	// =============================================================================
 	// Resource state (état courant d'une ressource)
 	// =============================================================================
-	/** @brief État d'utilisation courant d'une ressource, qu'une barrière fait passer d'un usage à l'autre. */
+	/**
+	 * @enum NkResourceState
+	 * @brief État d'utilisation courant d'une ressource, qu'une barrière fait passer d'un usage à l'autre.
+	 */
 	enum class NkResourceState : uint32 {
 		NK_ResourceState_Undefined,
 		NK_ResourceState_Common,
@@ -732,7 +901,10 @@ namespace nkentseu {
 	// =============================================================================
 	// Queue type — pour le multi-queue submit
 	// =============================================================================
-	/** @brief File de soumission : graphique (principale), calcul asynchrone, copie, ou présentation. */
+	/**
+	 * @enum NkQueueType
+	 * @brief File de soumission : graphique (principale), calcul asynchrone, copie, ou présentation.
+	 */
 	enum class NkQueueType : uint32 {
 		NK_QueueType_Graphics = 0, // graphics + compute + copy (queue principale)
 		NK_QueueType_Compute = 1,	 // compute + copy (async compute queue)
@@ -744,6 +916,7 @@ namespace nkentseu {
 	// Viewport et scissor
 	// =============================================================================
 	/**
+	 * @struct NkViewport
 	 * @brief Zone de l'image où la rastérisation projette la scène : origine, taille et plage de profondeur.
 	 * @note flipY vaut vrai par défaut : sous Vulkan, l'axe Y est retourné pour suivre la convention d'OpenGL ;
 	 *       une passe d'ombre le met à faux.
@@ -762,25 +935,40 @@ namespace nkentseu {
 			}
 	};
 
-	/** @brief Rectangle entier en pixels (math::NkIntRect). */
+	/**
+	 * @typedef NkRect2D
+	 * @brief Rectangle entier en pixels (math::NkIntRect).
+	 */
 	using NkRect2D = math::NkIntRect;
 
-	/** @brief Rectangle de découpe : les pixels hors de lui ne sont pas écrits. */
+	/**
+	 * @typedef NkScissor
+	 * @brief Rectangle de découpe : les pixels hors de lui ne sont pas écrits.
+	 */
 	using NkScissor = NkRect2D;
 
 	// =============================================================================
 	// Clear values
 	// =============================================================================
-	/** @brief Couleur d'effacement, en flottants (math::NkColorF). */
+	/**
+	 * @typedef NkClearColor
+	 * @brief Couleur d'effacement, en flottants (math::NkColorF).
+	 */
 	using NkClearColor = math::NkColorF;
 
-	/** @brief Valeurs d'effacement d'une attache de profondeur : profondeur (1 par défaut) et gabarit (0). */
+	/**
+	 * @struct NkClearDepth
+	 * @brief Valeurs d'effacement d'une attache de profondeur : profondeur (1 par défaut) et gabarit (0).
+	 */
 	struct NkClearDepth {
 			float32 depth = 1.f;
 			uint32 stencil = 0;
 	};
 
-	/** @brief Valeur d'effacement d'une attache : une couleur ou une profondeur-gabarit ; noir opaque par défaut. */
+	/**
+	 * @union NkClearValue
+	 * @brief Valeur d'effacement d'une attache : une couleur ou une profondeur-gabarit ; noir opaque par défaut.
+	 */
 	union NkClearValue {
 			NkClearColor color;
 			NkClearDepth depthStencil;
@@ -792,7 +980,10 @@ namespace nkentseu {
 	// =============================================================================
 	// Résultat d'opération RHI
 	// =============================================================================
-	/** @brief Résultat d'une opération du RHI : NK_OK ou la cause de l'échec. */
+	/**
+	 * @enum NkRHIResult
+	 * @brief Résultat d'une opération du RHI : NK_OK ou la cause de l'échec.
+	 */
 	enum class NkRHIResult : uint32 {
 		NK_RHIResult_OK = 0,
 		NK_RHIResult_Out_Of_Memory,
@@ -805,6 +996,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @fn NkSucceeded
 	 * @brief Dit si une opération a réussi.
 	 * @param r Résultat à tester.
 	 * @return Vrai pour NK_OK seulement.
@@ -814,6 +1006,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkRHIResultName
 	 * @brief Donne le nom lisible d'un résultat, pour les journaux.
 	 * @param r Résultat.
 	 * @return Une chaîne constante (« Ok », « OutOfMemory »...).

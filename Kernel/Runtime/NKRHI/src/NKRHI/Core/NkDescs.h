@@ -24,7 +24,10 @@ namespace nkentseu {
 	// =============================================================================
 	// Buffer
 	// =============================================================================
-	/** @brief Description d'un tampon GPU : taille, rôle, usage, drapeaux de liaison et données initiales. */
+	/**
+	 * @struct NkBufferDesc
+	 * @brief Description d'un tampon GPU : taille, rôle, usage, drapeaux de liaison et données initiales.
+	 */
 	struct NkBufferDesc {
 			uint64 sizeBytes = 0;
 			NkBufferType type = NkBufferType::NK_BufferType_Vertex;
@@ -35,6 +38,7 @@ namespace nkentseu {
 
 			// Helpers statiques
 			/**
+			 * @fn Vertex
 			 * @brief Tampon de sommets immuable, rempli à la création.
 			 * @param sz   Taille en octets.
 			 * @param data Données initiales (nullptr : non initialisé).
@@ -46,6 +50,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn VertexDynamic
 			 * @brief Tampon de sommets que le CPU réécrit (usage NK_ResourceUsage_Upload).
 			 * @param sz Taille en octets.
 			 * @return La description.
@@ -55,6 +60,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Index
 			 * @brief Tampon d'indices immuable, rempli à la création.
 			 * @param sz   Taille en octets.
 			 * @param data Données initiales (nullptr : non initialisé).
@@ -65,6 +71,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn IndexDynamic
 			 * @brief Tampon d'indices que le CPU réécrit (usage NK_ResourceUsage_Upload).
 			 * @param sz Taille en octets.
 			 * @return La description.
@@ -74,6 +81,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Uniform
 			 * @brief Tampon d'uniformes (constantes) que le CPU réécrit (usage NK_ResourceUsage_Upload).
 			 * @param sz Taille en octets.
 			 * @return La description (liaison NK_UNIFORM_BUFFER).
@@ -83,6 +91,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Storage
 			 * @brief Tampon de stockage, lu et écrit par les nuanceurs (SSBO ou UAV).
 			 * @param sz      Taille en octets.
 			 * @param cpuRead Vrai pour que le CPU puisse relire le tampon (usage NK_ResourceUsage_Readback au lieu de NK_ResourceUsage_Default).
@@ -95,6 +104,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Staging
 			 * @brief Tampon de transit que le CPU remplit avant une copie vers le GPU.
 			 * @param sz Taille en octets.
 			 * @return La description (type NK_BufferType_Staging, usage NK_ResourceUsage_Upload, sans liaison).
@@ -108,6 +118,7 @@ namespace nkentseu {
 	// Texture
 	// =============================================================================
 	/**
+	 * @struct NkTextureDesc
 	 * @brief Description d'une texture : forme, format, dimensions, niveaux, échantillons, usages et données du mip 0.
 	 * @note mipLevels = 0 demande toute la chaîne de mips ; rowPitch = 0 laisse le RHI calculer le pas.
 	 */
@@ -133,6 +144,7 @@ namespace nkentseu {
 
 			// ── Helpers ──
 			/**
+			 * @fn Tex2D
 			 * @brief Texture 2D échantillonnable.
 			 * @param w    Largeur en pixels.
 			 * @param h    Hauteur en pixels.
@@ -146,6 +158,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn RenderTarget
 			 * @brief Cible de rendu couleur, échantillonnable ensuite.
 			 * @param w    Largeur en pixels.
 			 * @param h    Hauteur en pixels.
@@ -167,6 +180,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DepthStencil
 			 * @brief Cible de profondeur (et de gabarit selon le format), échantillonnable ensuite.
 			 * @param w    Largeur en pixels.
 			 * @param h    Hauteur en pixels.
@@ -188,6 +202,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Cubemap
 			 * @brief Texture cube (six faces carrées), échantillonnable.
 			 * @param sz   Côté d'une face en pixels.
 			 * @param fmt  Format (RGBA16 flottant par défaut).
@@ -200,6 +215,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Tex3D
 			 * @brief Texture 3D (volume), échantillonnable et inscriptible par les nuanceurs.
 			 * @param w   Largeur en pixels.
 			 * @param h   Hauteur en pixels.
@@ -223,7 +239,10 @@ namespace nkentseu {
 	// =============================================================================
 	// Sampler
 	// =============================================================================
-	/** @brief Description d'un échantillonneur : filtres, adressage, plage de LOD, anisotropie et comparaison. */
+	/**
+	 * @struct NkSamplerDesc
+	 * @brief Description d'un échantillonneur : filtres, adressage, plage de LOD, anisotropie et comparaison.
+	 */
 	struct NkSamplerDesc {
 			NkFilter magFilter = NkFilter::NK_Filter_Linear;
 			NkFilter minFilter = NkFilter::NK_Filter_Linear;
@@ -241,6 +260,7 @@ namespace nkentseu {
 
 			// Presets
 			/**
+			 * @fn Linear
 			 * @brief Échantillonneur par défaut : filtrage linéaire partout, adressage répété.
 			 * @return La description.
 			 */
@@ -249,6 +269,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Nearest
 			 * @brief Échantillonneur au plus proche (texels nets, mips au plus proche), adressage répété.
 			 * @return La description.
 			 */
@@ -261,6 +282,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Anisotropic
 			 * @brief Échantillonneur linéaire avec filtrage anisotrope.
 			 * @param n Anisotropie maximale (1 : désactivée, 16 : le plus haut).
 			 * @return La description.
@@ -272,6 +294,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Shadow
 			 * @brief Échantillonneur de comparaison pour les cartes d'ombre (moins ou égal, collé au bord).
 			 * @return La description.
 			 */
@@ -285,6 +308,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Clamp
 			 * @brief Échantillonneur linéaire dont les coordonnées collent au bord sur les trois axes.
 			 * @return La description.
 			 */
@@ -298,7 +322,10 @@ namespace nkentseu {
 	// =============================================================================
 	// Vertex layout
 	// =============================================================================
-	/** @brief Un attribut de sommet : son emplacement dans le nuanceur, son flux, son format et son décalage. */
+	/**
+	 * @struct NkVertexAttribute
+	 * @brief Un attribut de sommet : son emplacement dans le nuanceur, son flux, son format et son décalage.
+	 */
 	struct NkVertexAttribute {
 			uint32 location = 0; // slot dans le shader
 			uint32 binding = 0;	 // quel vertex buffer stream
@@ -308,20 +335,27 @@ namespace nkentseu {
 			uint32 semanticIdx = 0;
 	};
 
-	/** @brief Un flux de sommets : son numéro, son pas en octets, et s'il avance par sommet ou par instance. */
+	/**
+	 * @struct NkVertexBinding
+	 * @brief Un flux de sommets : son numéro, son pas en octets, et s'il avance par sommet ou par instance.
+	 */
 	struct NkVertexBinding {
 			uint32 binding = 0;
 			uint32 stride = 0;
 			bool perInstance = false; // false=per-vertex, true=per-instance
 	};
 
-	/** @brief Disposition des sommets : la liste des attributs et celle des flux. */
+	/**
+	 * @struct NkVertexLayout
+	 * @brief Disposition des sommets : la liste des attributs et celle des flux.
+	 */
 	struct NkVertexLayout {
 			NkVector<NkVertexAttribute> attributes;
 			NkVector<NkVertexBinding> bindings;
 
 			// Builder fluide
 			/**
+			 * @fn AddAttribute
 			 * @brief Ajoute un attribut de sommet.
 			 * @param loc    Emplacement (location) dans le nuanceur.
 			 * @param bind   Numéro du flux qui le porte.
@@ -338,6 +372,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn AddBinding
 			 * @brief Ajoute un flux de sommets.
 			 * @param bind      Numéro du flux.
 			 * @param stride    Pas en octets entre deux éléments.
@@ -354,6 +389,7 @@ namespace nkentseu {
 	// ================== For Software rendering ===========================
 	// =====================================================================
 	/**
+	 * @struct NkVertexSoftware
 	 * @brief Sommet du rendu logiciel : position, normale, UV, couleur, et jusqu'à 16 flottants d'attributs libres.
 	 * @note Les accesseurs ignorent en silence un attribut qui dépasserait les 16 cases.
 	 */
@@ -369,6 +405,7 @@ namespace nkentseu {
 			uint32 attrCount = 0;
 
 			/**
+			 * @fn SetAttrVec3
 			 * @brief Écrit trois flottants dans les attributs libres et agrandit attrCount si besoin.
 			 * @param base Indice de la première case (0 à 13).
 			 * @param x    Première composante.
@@ -385,6 +422,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SetAttrVec4
 			 * @brief Écrit quatre flottants dans les attributs libres et agrandit attrCount si besoin.
 			 * @param base Indice de la première case (0 à 12).
 			 * @param x    Première composante.
@@ -403,6 +441,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetAttrVec3
 			 * @brief Lit trois flottants des attributs libres.
 			 * @param base Indice de la première case.
 			 * @return Le vecteur lu, ou un vecteur nul si la plage dépasse les 16 cases.
@@ -412,6 +451,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetAttrVec4
 			 * @brief Lit quatre flottants des attributs libres.
 			 * @param base Indice de la première case.
 			 * @return Le vecteur lu, ou un vecteur nul si la plage dépasse les 16 cases.
@@ -423,22 +463,34 @@ namespace nkentseu {
 	};
 
 	// Signature des shaders logiciels
-	/** @brief Nuanceur de sommets logiciel : reçoit les données et l'indice d'un sommet, rend le sommet transformé. */
+	/**
+	 * @typedef NkVertexShaderSoftware
+	 * @brief Nuanceur de sommets logiciel : reçoit les données et l'indice d'un sommet, rend le sommet transformé.
+	 */
 	using NkVertexShaderSoftware =
 		NkFunction<NkVertexSoftware(const void *vertexData, uint32 vertexIndex, const void *uniformData)>;
 
-	/** @brief Nuanceur de pixels logiciel : reçoit le sommet interpolé, rend la couleur RGBA du pixel. */
+	/**
+	 * @typedef NkPixelShaderSoftware
+	 * @brief Nuanceur de pixels logiciel : reçoit le sommet interpolé, rend la couleur RGBA du pixel.
+	 */
 	using NkPixelShaderSoftware = NkFunction<math::NkVec4f(const NkVertexSoftware &interpolated,
 														   const void *uniformData, const void *texSampler)>;
 
-	/** @brief Nuanceur de calcul logiciel : reçoit le nombre de groupes sur X, Y et Z et les uniformes. */
+	/**
+	 * @typedef NkComputeShaderSoftware
+	 * @brief Nuanceur de calcul logiciel : reçoit le nombre de groupes sur X, Y et Z et les uniformes.
+	 */
 	using NkComputeShaderSoftware =
 		NkFunction<void(uint32 groupCountX, uint32 groupCountY, uint32 groupCountZ, const void *uniformData)>;
 
 	// =============================================================================
 	// Rasterizer state
 	// =============================================================================
-	/** @brief État de rastérisation : remplissage, faces écartées, sens de la face avant, biais de profondeur. */
+	/**
+	 * @struct NkRasterizerDesc
+	 * @brief État de rastérisation : remplissage, faces écartées, sens de la face avant, biais de profondeur.
+	 */
 	struct NkRasterizerDesc {
 			NkFillMode fillMode = NkFillMode::NK_FillMode_Solid;
 			NkCullMode cullMode = NkCullMode::NK_CullMode_Back;
@@ -452,6 +504,7 @@ namespace nkentseu {
 			float32 depthBiasClamp = 0.f;
 
 			/**
+			 * @fn Default
 			 * @brief État par défaut : plein, faces arrière écartées, face avant antihoraire.
 			 * @return La description.
 			 */
@@ -460,6 +513,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NoCull
 			 * @brief Comme Default, mais aucune face n'est écartée.
 			 * @return La description.
 			 */
@@ -470,6 +524,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Wireframe
 			 * @brief Comme Default, mais en fil de fer.
 			 * @return La description.
 			 */
@@ -480,6 +535,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ShadowMap
 			 * @brief État d'une passe d'ombre : biais de profondeur (constant 1,25, pente 1,75) et faces AVANT écartées.
 			 * @return La description.
 			 */
@@ -496,7 +552,10 @@ namespace nkentseu {
 	// =============================================================================
 	// Depth / Stencil state
 	// =============================================================================
-	/** @brief Test de gabarit d'une face : actions sur échec, échec de profondeur et succès, comparaison, masques. */
+	/**
+	 * @struct NkStencilOpState
+	 * @brief Test de gabarit d'une face : actions sur échec, échec de profondeur et succès, comparaison, masques.
+	 */
 	struct NkStencilOpState {
 			NkStencilOp failOp = NkStencilOp::NK_StencilOp_Keep;
 			NkStencilOp depthFailOp = NkStencilOp::NK_StencilOp_Keep;
@@ -507,7 +566,10 @@ namespace nkentseu {
 			uint32 reference = 0;
 	};
 
-	/** @brief État de profondeur et de gabarit : test, écriture, comparaison, et gabarit des faces avant et arrière. */
+	/**
+	 * @struct NkDepthStencilDesc
+	 * @brief État de profondeur et de gabarit : test, écriture, comparaison, et gabarit des faces avant et arrière.
+	 */
 	struct NkDepthStencilDesc {
 			bool depthTestEnable = true;
 			bool depthWriteEnable = true;
@@ -516,6 +578,7 @@ namespace nkentseu {
 			NkStencilOpState front, back;
 
 			/**
+			 * @fn Default
 			 * @brief État par défaut : test et écriture de profondeur, comparaison « plus petit », sans gabarit.
 			 * @return La description.
 			 */
@@ -524,6 +587,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NoDepth
 			 * @brief Ni test ni écriture de profondeur.
 			 * @return La description.
 			 */
@@ -535,6 +599,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ReadOnly
 			 * @brief Test de profondeur sans écriture (objets transparents, par exemple).
 			 * @return La description.
 			 */
@@ -545,6 +610,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DepthEqual
 			 * @brief Test « égal » sans écriture : la passe qui suit une pré-passe de profondeur.
 			 * @return La description.
 			 */
@@ -556,6 +622,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ReverseZ
 			 * @brief Profondeur inversée : comparaison « plus grand », avec écriture.
 			 * @return La description.
 			 * @note Le framebuffer doit alors s'effacer à une profondeur de 0, pas de 1.
@@ -570,7 +637,10 @@ namespace nkentseu {
 	// =============================================================================
 	// Blend state (par attachment)
 	// =============================================================================
-	/** @brief Mélange d'une attache couleur : activation, facteurs et opérations de la couleur et de l'alpha, masque. */
+	/**
+	 * @struct NkBlendAttachment
+	 * @brief Mélange d'une attache couleur : activation, facteurs et opérations de la couleur et de l'alpha, masque.
+	 */
 	struct NkBlendAttachment {
 			bool blendEnable = false;
 			NkBlendFactor srcColor = NkBlendFactor::NK_BlendFactor_One;
@@ -582,6 +652,7 @@ namespace nkentseu {
 			uint8 colorWriteMask = 0xF; // RGBA
 
 			/**
+			 * @fn Opaque
 			 * @brief Sans mélange : la source remplace la destination.
 			 * @return La description.
 			 */
@@ -590,6 +661,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Alpha
 			 * @brief Transparence classique : couleur = src * alpha + dst * (1 - alpha).
 			 * @return La description.
 			 */
@@ -604,6 +676,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn PreMultAlpha
 			 * @brief Transparence à alpha prémultiplié : couleur = src + dst * (1 - alpha).
 			 * @return La description.
 			 */
@@ -618,6 +691,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Additive
 			 * @brief Mélange additif : couleur = src + dst (lueurs, particules).
 			 * @return La description.
 			 */
@@ -631,6 +705,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkBlendDesc
 	 * @brief État de mélange du pipeline : un mélange par attache couleur, alpha-to-coverage, constantes de mélange.
 	 * @note Le constructeur pose une attache opaque : les fabriques ne règlent que la première attache.
 	 */
@@ -644,6 +719,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Opaque
 			 * @brief Une attache opaque.
 			 * @return La description.
 			 */
@@ -652,6 +728,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Alpha
 			 * @brief Une attache en transparence classique (NkBlendAttachment::Alpha).
 			 * @return La description.
 			 */
@@ -662,6 +739,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Additive
 			 * @brief Une attache en mélange additif (NkBlendAttachment::Additive).
 			 * @return La description.
 			 */
@@ -676,6 +754,7 @@ namespace nkentseu {
 	// Shader source / bytecode
 	// =============================================================================
 	/**
+	 * @struct NkShaderStageDesc
 	 * @brief Une étape d'un nuanceur : son étape, et sa source ou son binaire pour chaque dorsal.
 	 * @note Chaque dorsal lit le champ qui le concerne : GLSL pour OpenGL, HLSL ou DXIL pour DirectX, SPIR-V pour
 	 *       Vulkan, MSL ou IR Metal pour Metal, fonctions CPU pour le rendu logiciel.
@@ -707,12 +786,16 @@ namespace nkentseu {
 			const char *entryPoint = "main"; // "VSMain"/"PSMain" pour HLSL
 	};
 
-	/** @brief Description d'un nuanceur : la liste de ses étapes et un nom de débogage. */
+	/**
+	 * @struct NkShaderDesc
+	 * @brief Description d'un nuanceur : la liste de ses étapes et un nom de débogage.
+	 */
 	struct NkShaderDesc {
 			NkVector<NkShaderStageDesc> stages;
 			const char *debugName = nullptr;
 
 			/**
+			 * @fn AddStage
 			 * @brief Ajoute une étape déjà remplie.
 			 * @param s Étape à copier dans la liste.
 			 * @return La description elle-même, pour enchaîner les appels.
@@ -723,6 +806,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn AddGLSL
 			 * @brief Ajoute une étape en source GLSL (dorsal OpenGL).
 			 * @param stage Étape (sommets, fragments...).
 			 * @param src   Source GLSL, gardée par pointeur : elle doit vivre jusqu'à la création.
@@ -738,6 +822,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn AddHLSL
 			 * @brief Ajoute une étape en source HLSL (dorsaux DirectX 11 et 12).
 			 * @param stage Étape.
 			 * @param src   Source HLSL, gardée par pointeur.
@@ -753,6 +838,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn AddMSL
 			 * @brief Ajoute une étape en source MSL (dorsal Metal).
 			 * @param stage Étape.
 			 * @param src   Source MSL, gardée par pointeur.
@@ -768,6 +854,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn AddSPIRV
 			 * @brief Ajoute une étape en binaire SPIR-V (dorsal Vulkan) ; les octets sont copiés.
 			 * @param stage Étape.
 			 * @param data  Début du binaire.
@@ -783,6 +870,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn AddSW
 			 * @brief Ajoute une étape en source pour le dorsal logiciel.
 			 * @param stage Étape.
 			 * @param src   Source, gardée par pointeur.
@@ -796,6 +884,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn AddSWFn
 			 * @brief Ajoute une étape logicielle par un pointeur opaque vers sa fonction CPU.
 			 * @param stage Étape.
 			 * @param data  Pointeur vers la fonction (NkVertexShaderSoftware, NkPixelShaderSoftware...).
@@ -811,6 +900,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn AddSWVertex
 			 * @brief Ajoute une étape de sommets logicielle à partir d'une fonction ; une copie est allouée sur le tas.
 			 * @param fn Fonction du nuanceur de sommets.
 			 * @return La description elle-même.
@@ -827,6 +917,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn AddSWFragment
 			 * @brief Ajoute une étape de fragments logicielle à partir d'une fonction ; une copie est allouée sur le tas.
 			 * @param fn Fonction du nuanceur de pixels.
 			 * @return La description elle-même.
@@ -841,6 +932,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn AddSWCompute
 			 * @brief Ajoute une étape de calcul logicielle à partir d'une fonction ; une copie est allouée sur le tas.
 			 * @param fn Fonction du nuanceur de calcul.
 			 * @return La description elle-même.
@@ -869,7 +961,10 @@ namespace nkentseu {
 	// =============================================================================
 	// Render Pass (attachments color + depth + resolve MSAA)
 	// =============================================================================
-	/** @brief Une attache d'une passe de rendu : format, échantillons, chargement, stockage et valeur d'effacement. */
+	/**
+	 * @struct NkAttachmentDesc
+	 * @brief Une attache d'une passe de rendu : format, échantillons, chargement, stockage et valeur d'effacement.
+	 */
 	struct NkAttachmentDesc {
 			NkGPUFormat format = NkGPUFormat::NK_GPUFormat_RGBA8_SRGB;
 			NkSampleCount samples = NkSampleCount::NK_SampleCount_S1;
@@ -880,6 +975,7 @@ namespace nkentseu {
 			NkClearValue clearValue;
 
 			/**
+			 * @fn Color
 			 * @brief Attache couleur.
 			 * @param fmt  Format (RGBA8 sRGB par défaut).
 			 * @param load Chargement au début de la passe (effacement par défaut, en noir opaque).
@@ -894,6 +990,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Depth
 			 * @brief Attache de profondeur, effacée à 1 (gabarit à 0).
 			 * @param fmt Format de profondeur (D32 par défaut).
 			 * @return La description.
@@ -906,6 +1003,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ColorLoad
 			 * @brief Attache couleur dont le contenu précédent est conservé (NK_LoadOp_Load).
 			 * @param fmt Format (RGBA8 sRGB par défaut).
 			 * @return La description.
@@ -916,6 +1014,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkRenderPassDesc
 	 * @brief Description d'une passe de rendu : attaches couleur, profondeur facultative, résolution MSAA facultative.
 	 * @note finalForPresent sert à la DERNIÈRE passe qui écrit dans la chaîne d'échange : sous Vulkan, l'image finit
 	 *       alors prête à présenter, sinon vkQueuePresentKHR la refuse.
@@ -934,6 +1033,7 @@ namespace nkentseu {
 			bool finalForPresent = false;
 
 			/**
+			 * @fn AddColor
 			 * @brief Ajoute une attache couleur à la fin de la liste.
 			 * @param a Attache.
 			 * @return La description elle-même, pour enchaîner les appels.
@@ -944,6 +1044,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SetDepth
 			 * @brief Pose l'attache de profondeur (et met hasDepth à vrai).
 			 * @param a Attache.
 			 * @return La description elle-même.
@@ -955,6 +1056,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SetResolve
 			 * @brief Pose l'attache de résolution du multi-échantillonnage (et met hasResolve à vrai).
 			 * @param a Attache.
 			 * @return La description elle-même.
@@ -967,6 +1069,7 @@ namespace nkentseu {
 
 			// Presets
 			/**
+			 * @fn Forward
 			 * @brief Passe directe : une attache couleur et une de profondeur, toutes deux effacées.
 			 * @param color Format de la couleur.
 			 * @param depth Format de la profondeur.
@@ -989,6 +1092,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ShadowMap
 			 * @brief Passe d'ombre : une seule attache de profondeur, sans couleur.
 			 * @param depth Format de la profondeur.
 			 * @return La description.
@@ -1000,6 +1104,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GBuffer
 			 * @brief Passe de G-buffer du rendu différé : albédo (RGBA8 sRGB), normale (RGBA16F), ORM (RGBA8),
 			 *        émission (RGBA16F), et une profondeur D32.
 			 * @return La description.
@@ -1019,7 +1124,10 @@ namespace nkentseu {
 	// =============================================================================
 	// Framebuffer (lie un RenderPass à des textures concrètes)
 	// =============================================================================
-	/** @brief Description d'un framebuffer : la passe qu'il sert et les textures réelles de ses attaches. */
+	/**
+	 * @struct NkFramebufferDesc
+	 * @brief Description d'un framebuffer : la passe qu'il sert et les textures réelles de ses attaches.
+	 */
 	struct NkFramebufferDesc {
 			NkRenderPassHandle renderPass;
 			NkVector<NkTextureHandle> colorAttachments;
@@ -1035,6 +1143,7 @@ namespace nkentseu {
 	// Graphics Pipeline
 	// =============================================================================
 	/**
+	 * @struct NkGraphicsPipelineDesc
 	 * @brief Description d'un pipeline graphique : nuanceur, sommets, topologie, états fixes, passe cible.
 	 * @note Les constantes poussées et les dispositions de jeux de descripteurs se déclarent ici : Vulkan et
 	 *       DirectX 12 en ont besoin pour bâtir la disposition du pipeline.
@@ -1061,6 +1170,7 @@ namespace nkentseu {
 			const char *debugName = nullptr;
 
 			/**
+			 * @fn AddPushConstant
 			 * @brief Déclare une plage de constantes poussées.
 			 * @param stages Étapes qui la lisent.
 			 * @param offset Décalage en octets.
@@ -1076,7 +1186,10 @@ namespace nkentseu {
 	// =============================================================================
 	// Compute Pipeline
 	// =============================================================================
-	/** @brief Description d'un pipeline de calcul : nuanceur, constantes poussées et dispositions de descripteurs. */
+	/**
+	 * @struct NkComputePipelineDesc
+	 * @brief Description d'un pipeline de calcul : nuanceur, constantes poussées et dispositions de descripteurs.
+	 */
 	struct NkComputePipelineDesc {
 			NkShaderHandle shader;
 
@@ -1090,6 +1203,7 @@ namespace nkentseu {
 			const char *debugName = nullptr;
 
 			/**
+			 * @fn AddPushConstant
 			 * @brief Déclare une plage de constantes poussées (exigée par Vulkan, implicite sous OpenGL et DirectX).
 			 * @param stages Étapes qui la lisent.
 			 * @param offset Décalage en octets.
@@ -1110,7 +1224,10 @@ namespace nkentseu {
 	//   - timestamps GPU optionnels
 	//   - hint pour les backends qui pré-allouent
 	// =============================================================================
-	/** @brief Description d'une passe de calcul : nom de débogage, horodatage GPU facultatif, nombre de dispatchs prévu. */
+	/**
+	 * @struct NkComputePassDesc
+	 * @brief Description d'une passe de calcul : nom de débogage, horodatage GPU facultatif, nombre de dispatchs prévu.
+	 */
 	struct NkComputePassDesc {
 			const char *debugName = nullptr;
 			bool enableTimestamp = false; // mesure du temps GPU de la passe
@@ -1121,6 +1238,7 @@ namespace nkentseu {
 	// Descriptor binding (uniform buffer, texture, sampler, storage)
 	// =============================================================================
 	/**
+	 * @enum NkDescriptorType
 	 * @brief Sorte de ressource qu'un descripteur relie à un nuanceur (uniformes, stockage, texture, échantillonneur...).
 	 * @note NK_DescriptorType_Acceleration_Structure (une TLAS lue par rayQuery) n'est prise en charge que par Vulkan avec le lancer
 	 *       de rayons activé.
@@ -1140,7 +1258,10 @@ namespace nkentseu {
 		NK_DescriptorType_Acceleration_Structure,
 	};
 
-	/** @brief Une liaison d'une disposition de descripteurs : numéro, sorte, taille du tableau et étapes qui la voient. */
+	/**
+	 * @struct NkDescriptorBinding
+	 * @brief Une liaison d'une disposition de descripteurs : numéro, sorte, taille du tableau et étapes qui la voient.
+	 */
 	struct NkDescriptorBinding {
 			uint32 binding = 0;
 			NkDescriptorType type = NkDescriptorType::NK_DescriptorType_Uniform_Buffer;
@@ -1148,13 +1269,17 @@ namespace nkentseu {
 			NkShaderStage stages = NkShaderStage::NK_SLStage_All_Graphics;
 	};
 
-	/** @brief Disposition d'un jeu de descripteurs : la liste de ses liaisons, et s'il est sans liaison (bindless). */
+	/**
+	 * @struct NkDescriptorSetLayoutDesc
+	 * @brief Disposition d'un jeu de descripteurs : la liste de ses liaisons, et s'il est sans liaison (bindless).
+	 */
 	struct NkDescriptorSetLayoutDesc {
 			NkVector<NkDescriptorBinding> bindings;
 			bool isBindless = false;
 			const char *debugName = nullptr;
 
 			/**
+			 * @fn Add
 			 * @brief Ajoute une liaison.
 			 * @param binding Numéro de la liaison.
 			 * @param type    Sorte de ressource.
@@ -1170,6 +1295,7 @@ namespace nkentseu {
 
 			// Binding d'un tableau de N ressources — pour bindless descriptor indexing
 			/**
+			 * @fn AddBindless
 			 * @brief Ajoute un tableau de ressources indexé dans le nuanceur, et marque la disposition sans liaison.
 			 * @param binding  Numéro de la liaison.
 			 * @param type     Sorte de ressource.
@@ -1184,6 +1310,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn TotalBindingCount
 			 * @brief Compte les liaisons déclarées.
 			 * @return Le nombre de liaisons (un tableau compte pour une).
 			 */
@@ -1195,7 +1322,10 @@ namespace nkentseu {
 	// =============================================================================
 	// Write descriptor (mise à jour d'un descriptor set)
 	// =============================================================================
-	/** @brief Une écriture dans un jeu de descripteurs : quelle liaison reçoit quel tampon, texture ou structure. */
+	/**
+	 * @struct NkDescriptorWrite
+	 * @brief Une écriture dans un jeu de descripteurs : quelle liaison reçoit quel tampon, texture ou structure.
+	 */
 	struct NkDescriptorWrite {
 			NkDescSetHandle set;
 			uint32 binding = 0;
@@ -1220,6 +1350,7 @@ namespace nkentseu {
 	// BLAS : des triangles. Le dispositif COPIE les positions et les indices depuis la memoire centrale (le traceur
 	// a deja sa geometrie au processeur) ; rien n'est garde apres la construction.
 	/**
+	 * @struct NkBlasDesc
 	 * @brief Description d'une BLAS (structure d'accélération de triangles) : positions et indices en mémoire centrale.
 	 * @note Le périphérique copie les données ; rien n'est gardé après la construction.
 	 */
@@ -1235,7 +1366,10 @@ namespace nkentseu {
 
 	// une instance de BLAS dans une TLAS : la transformation 3 x 4 PAR LIGNES (rotation | translation), comme
 	// VkTransformMatrixKHR et D3D12_RAYTRACING_INSTANCE_DESC
-	/** @brief Une instance de BLAS dans une TLAS : transformation 3 x 4 par lignes, identifiant, masque et BLAS. */
+	/**
+	 * @struct NkTlasInstance
+	 * @brief Une instance de BLAS dans une TLAS : transformation 3 x 4 par lignes, identifiant, masque et BLAS.
+	 */
 	struct NkTlasInstance {
 			float32 transform[12] = {1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f};
 			uint32 instanceId = 0; ///< 24 bits : gl_InstanceCustomIndexEXT / rayQueryGetIntersectionInstanceCustomIndexEXT
@@ -1243,7 +1377,10 @@ namespace nkentseu {
 			NkAccelStructHandle blas;
 	};
 
-	/** @brief Description d'une TLAS (structure d'accélération de haut niveau) : son tableau d'instances. */
+	/**
+	 * @struct NkTlasDesc
+	 * @brief Description d'une TLAS (structure d'accélération de haut niveau) : son tableau d'instances.
+	 */
 	struct NkTlasDesc {
 			const NkTlasInstance *instances = nullptr;
 			uint32 instanceCount = 0;
@@ -1253,7 +1390,10 @@ namespace nkentseu {
 	// =============================================================================
 	// Barrier de ressource (transition d'état)
 	// =============================================================================
-	/** @brief Barrière sur un tampon : son état avant et après, et les étapes qui bornent la transition. */
+	/**
+	 * @struct NkBufferBarrier
+	 * @brief Barrière sur un tampon : son état avant et après, et les étapes qui bornent la transition.
+	 */
 	struct NkBufferBarrier {
 			NkBufferHandle buffer;
 			NkResourceState stateBefore = NkResourceState::NK_ResourceState_Common;
@@ -1262,7 +1402,10 @@ namespace nkentseu {
 			NkPipelineStage dstStage = NkPipelineStage::NK_PipelineStage_All_Commands;
 	};
 
-	/** @brief Barrière sur une texture : états, étapes, et plage de mips et de couches (toutes par défaut). */
+	/**
+	 * @struct NkTextureBarrier
+	 * @brief Barrière sur une texture : états, étapes, et plage de mips et de couches (toutes par défaut).
+	 */
 	struct NkTextureBarrier {
 			NkTextureHandle texture;
 			NkResourceState stateBefore = NkResourceState::NK_ResourceState_Common;
@@ -1278,12 +1421,16 @@ namespace nkentseu {
 	// =============================================================================
 	// Copy region (buffer ↔ buffer, buffer ↔ texture, texture ↔ texture)
 	// =============================================================================
-	/** @brief Région d'une copie de tampon à tampon : décalages source et destination, taille en octets. */
+	/**
+	 * @struct NkBufferCopyRegion
+	 * @brief Région d'une copie de tampon à tampon : décalages source et destination, taille en octets.
+	 */
 	struct NkBufferCopyRegion {
 			uint64 srcOffset = 0, dstOffset = 0, size = 0;
 	};
 
 	/**
+	 * @struct NkBufferTextureCopyRegion
 	 * @brief Région d'une copie entre tampon et texture : décalage et pas du tampon, mip, couche et boîte de texels.
 	 * @note bufferRowPitch = 0 veut dire des rangées serrées ; width et height n'ont pas de valeur par défaut.
 	 */
@@ -1295,7 +1442,10 @@ namespace nkentseu {
 			uint32 width, height, depth = 1;
 	};
 
-	/** @brief Région d'une copie de texture à texture : mips, couches, origines et taille de la boîte. */
+	/**
+	 * @struct NkTextureCopyRegion
+	 * @brief Région d'une copie de texture à texture : mips, couches, origines et taille de la boîte.
+	 */
 	struct NkTextureCopyRegion {
 			uint32 srcMip = 0, srcLayer = 0;
 			uint32 dstMip = 0, dstLayer = 0;
@@ -1307,13 +1457,19 @@ namespace nkentseu {
 	// =============================================================================
 	// Draw / Dispatch indirect args (layout mémoire GPU)
 	// =============================================================================
-	/** @brief Arguments d'un dessin indirect, tels que le GPU les lit dans un tampon. */
+	/**
+	 * @struct NkDrawIndirectArgs
+	 * @brief Arguments d'un dessin indirect, tels que le GPU les lit dans un tampon.
+	 */
 	struct NkDrawIndirectArgs {
 			uint32 vertexCount = 0, instanceCount = 1;
 			uint32 firstVertex = 0, firstInstance = 0;
 	};
 
-	/** @brief Arguments d'un dessin indexé indirect, tels que le GPU les lit dans un tampon. */
+	/**
+	 * @struct NkDrawIndexedIndirectArgs
+	 * @brief Arguments d'un dessin indexé indirect, tels que le GPU les lit dans un tampon.
+	 */
 	struct NkDrawIndexedIndirectArgs {
 			uint32 indexCount = 0, instanceCount = 1;
 			uint32 firstIndex = 0;
@@ -1321,7 +1477,10 @@ namespace nkentseu {
 			uint32 firstInstance = 0;
 	};
 
-	/** @brief Arguments d'un dispatch indirect : nombre de groupes sur X, Y et Z. */
+	/**
+	 * @struct NkDispatchIndirectArgs
+	 * @brief Arguments d'un dispatch indirect : nombre de groupes sur X, Y et Z.
+	 */
 	struct NkDispatchIndirectArgs {
 			uint32 groupsX = 1, groupsY = 1, groupsZ = 1;
 	};
@@ -1330,6 +1489,7 @@ namespace nkentseu {
 	// Swapchain
 	// =============================================================================
 	/**
+	 * @struct NkSwapchainDesc
 	 * @brief Description d'une chaîne d'échange : taille, formats, échantillons, nombre d'images, vsync, HDR.
 	 * @note NkISwapchain.h définit aussi une NkSwapchainDesc : les deux en-têtes ne s'incluent pas ensemble.
 	 */
@@ -1348,7 +1508,10 @@ namespace nkentseu {
 	// =============================================================================
 	// Bindless descriptor heap
 	// =============================================================================
-	/** @brief Capacités d'un tas sans liaison : nombre maximal de textures, tampons et échantillonneurs. */
+	/**
+	 * @struct NkBindlessHeapDesc
+	 * @brief Capacités d'un tas sans liaison : nombre maximal de textures, tampons et échantillonneurs.
+	 */
 	struct NkBindlessHeapDesc {
 			uint32 maxSampledTextures = 65536;
 			uint32 maxStorageTextures = 16384;
@@ -1362,6 +1525,7 @@ namespace nkentseu {
 	// Submit info — soumission avec semaphores (GPU-GPU sync sans CPU)
 	// =============================================================================
 	/**
+	 * @struct NkSubmitInfo
 	 * @brief Soumission de tampons de commandes : sémaphores attendus et signalés, et barrière signalée à la fin.
 	 * @note waitStages compte un élément par sémaphore attendu.
 	 */

@@ -29,6 +29,7 @@ namespace nkentseu {
 	class NkVulkanDevice;
 
 	/**
+	 * @class NkVulkanCommandBuffer
 	 * @brief Un NkICommandBuffer sur un VkCommandBuffer : variantes MSAA et liaisons orphelines vérifiées à la
 	 *        liaison (NkVulkanDevice).
 	 * @note Un fil par tampon pendant l'enregistrement.
@@ -51,6 +52,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetVkCommandBuffer
 			 * @brief Le VkCommandBuffer natif (non possédé).
 			 * @return VK_NULL_HANDLE si l'allocation a échoué.
 			 */

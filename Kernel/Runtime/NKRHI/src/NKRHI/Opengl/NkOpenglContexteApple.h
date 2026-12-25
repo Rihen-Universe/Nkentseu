@@ -21,6 +21,7 @@ namespace nkentseu {
 	// Cree un contexte 4.1 core, l'attache a `vue` (NSView*, peut etre nul : rendu
 	// hors ecran seulement) et le rend courant. Faux si aucun format n'est accorde.
 	/**
+	 * @fn NkGLAppleCreerContexte
 	 * @brief Crée un contexte OpenGL 4.1 core, l'attache à une vue et le rend courant.
 	 * @param vue Une NSView* ; nulle : rendu hors écran seulement.
 	 * @param vsync Vrai pour synchroniser la présentation sur l'écran.
@@ -32,6 +33,7 @@ namespace nkentseu {
 
 	// [contexte flushBuffer] : presente le tampon arriere.
 	/**
+	 * @fn NkGLApplePresenter
 	 * @brief Présente le tampon arrière ([contexte flushBuffer]).
 	 * @param contexte Le contexte rendu par NkGLAppleCreerContexte.
 	 */
@@ -39,6 +41,7 @@ namespace nkentseu {
 
 	// [contexte update] : apres un redimensionnement de la vue.
 	/**
+	 * @fn NkGLAppleMettreAJour
 	 * @brief Met le contexte à jour après un redimensionnement de la vue ([contexte update]).
 	 * @param contexte Le contexte.
 	 */
@@ -46,6 +49,7 @@ namespace nkentseu {
 
 	// Detache, libere, remet les handles a nul.
 	/**
+	 * @fn NkGLAppleDetruire
 	 * @brief Détache et libère le contexte et son format, puis remet les deux poignées à nul.
 	 * @param contexte Le contexte.
 	 * @param formatPixel Son format de pixel.

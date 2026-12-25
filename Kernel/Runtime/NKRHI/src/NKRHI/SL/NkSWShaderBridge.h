@@ -74,7 +74,10 @@ namespace nkentseu {
 		// =============================================================================
 		// Sémantique d'un attribut vertex
 		// =============================================================================
-		/** @brief Ce que représente un attribut de sommet ; AUTO laisse le pont le deviner par type et emplacement. */
+		/**
+		 * @enum AttrSemantic
+		 * @brief Ce que représente un attribut de sommet ; AUTO laisse le pont le deviner par type et emplacement.
+		 */
 		enum class AttrSemantic : uint8 {
 			NK_AttrSemantic_Position = 0, // vec2/vec3/vec4 — coordonnées spatiales
 			NK_AttrSemantic_Color,		  // vec3/vec4/uvec4 — couleur RGBA ou RGB
@@ -89,7 +92,10 @@ namespace nkentseu {
 		// Mapping vertex : associe une location à une sémantique
 		// Permet à l'utilisateur de surcharger la détection automatique.
 		// =============================================================================
-		/** @brief La sémantique imposée à chaque emplacement de sommet (16 au plus), pour remplacer la déduction. */
+		/**
+		 * @struct NkSWVertexMapping
+		 * @brief La sémantique imposée à chaque emplacement de sommet (16 au plus), pour remplacer la déduction.
+		 */
 		struct NkSWVertexMapping {
 				static constexpr uint32 kMaxLocations = 16;
 
@@ -104,6 +110,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Set
 				 * @brief Impose la sémantique d'un emplacement.
 				 * @param location L'emplacement (location) ; 16 ou plus : ignoré.
 				 * @param sem La sémantique.
@@ -116,6 +123,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Get
 				 * @brief La sémantique d'un emplacement.
 				 * @param location L'emplacement.
 				 * @return Celle imposée, AUTO si aucune, GENERIC pour un emplacement de 16 ou plus.
@@ -130,7 +138,10 @@ namespace nkentseu {
 		// =============================================================================
 		// Description d'un attribut résolu
 		// =============================================================================
-		/** @brief Un attribut résolu : emplacement, décalage en octets, type, taille, sémantique, case générique. */
+		/**
+		 * @struct AttrDesc
+		 * @brief Un attribut résolu : emplacement, décalage en octets, type, taille, sémantique, case générique.
+		 */
 		struct AttrDesc {
 				uint32 location = 0;
 				uint32 offset = 0;
@@ -144,6 +155,7 @@ namespace nkentseu {
 		// Taille en bytes d'un type NkSL vertex
 		// =============================================================================
 		/**
+		 * @fn ByteSize
 		 * @brief La taille en octets d'un attribut de sommet NkSL.
 		 * @param t Le type.
 		 * @return 4 par composante flottante ou entière ; NK_UVEC4 compte 4 (couleur tassée en 4 octets) ; 4 pour
@@ -185,6 +197,7 @@ namespace nkentseu {
 		// Si l'utilisateur a des conventions différentes → fournir NkSWVertexMapping.
 		// =============================================================================
 		/**
+		 * @fn AutoSemantic
 		 * @brief Devine la sémantique d'un attribut par son emplacement et son type, jamais par son nom.
 		 * @param location L'emplacement : 0 est toujours la position.
 		 * @param type Le type NkSL.
@@ -229,6 +242,7 @@ namespace nkentseu {
 		// Construire le layout depuis la reflection (stage vertex uniquement)
 		// =============================================================================
 		/**
+		 * @fn BuildLayout
 		 * @brief La disposition des sommets tirée de la réflexion de l'étage de sommets, triée par emplacement.
 		 * @param vertRefl La réflexion de l'étage de sommets.
 		 * @param outStride Reçoit le pas d'un sommet, en octets (attributs serrés, sans alignement).
@@ -292,6 +306,7 @@ namespace nkentseu {
 		// Helpers de lecture
 		// =============================================================================
 		/**
+		 * @fn RdF
 		 * @brief Lit un flottant non aligné.
 		 * @param p Le début du sommet.
 		 * @param off Le décalage en octets.
@@ -304,6 +319,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn ReadAttr
 		 * @brief Lit un attribut de sommet en quatre flottants.
 		 * @param src Le début du sommet.
 		 * @param a L'attribut.
@@ -370,6 +386,7 @@ namespace nkentseu {
 		// Projection mat4 column-major × (x,y,z,1)
 		// =============================================================================
 		/**
+		 * @fn ProjMV
 		 * @brief Multiplie une matrice 4 × 4 (colonnes d'abord) par le point (vx, vy, vz, 1).
 		 * @param m Les 16 flottants de la matrice, colonne par colonne.
 		 * @param vx Abscisse du point.
@@ -391,6 +408,7 @@ namespace nkentseu {
 		// Texture nearest-neighbor (lecture directe, sans virtual)
 		// =============================================================================
 		/**
+		 * @fn SampleTexNN
 		 * @brief Échantillonne au plus proche le niveau 0 d'une texture, UV répétés.
 		 * @param tex La texture (nulle ou vide : blanc opaque).
 		 * @param u La coordonnée horizontale (seule la partie fractionnaire compte).
@@ -435,6 +453,7 @@ namespace nkentseu {
 		// Résultat
 		// =============================================================================
 		/**
+		 * @struct NkSWBridgeResult
 		 * @brief Le résultat du pont : les deux fonctions logicielles, les réflexions, le pas des sommets, et les
 		 *        nombres d'échantillonneurs et de tampons uniformes déclarés.
 		 * @note `error` décrit l'échec quand `success` est faux.
@@ -455,6 +474,7 @@ namespace nkentseu {
 		// Fabriquer la lambda vertex
 		// =============================================================================
 		/**
+		 * @fn MakeVertexFn
 		 * @brief Fabrique la fonction de sommets logicielle qui lit la disposition donnée.
 		 * @param attrs Les attributs (copiés dans la fonction).
 		 * @param stride Le pas d'un sommet, en octets.
@@ -590,6 +610,7 @@ namespace nkentseu {
 		// Voir NkSWResourceBatch ci-dessous.
 		// =============================================================================
 		/**
+		 * @fn MakeFragmentFn
 		 * @brief Fabrique la fonction de fragments logicielle : la couleur interpolée, multipliée par la texture 0.
 		 * @param texCount Le nombre d'échantillonneurs déclarés ; 0 : couleur seule.
 		 * @return La fonction ; avec plusieurs textures, seule la première est lue.
@@ -642,6 +663,7 @@ namespace nkentseu {
 		// Charger le texte d'un fichier
 		// =============================================================================
 		/**
+		 * @fn LoadFile
 		 * @brief Lit un fichier texte par NKFileSystem.
 		 * @param path Le chemin.
 		 * @param out Reçoit le texte.
@@ -659,6 +681,7 @@ namespace nkentseu {
 		// Compiler depuis deux sources séparées
 		// =============================================================================
 		/**
+		 * @fn NkCompileSources
 		 * @brief Compile deux textes NkSL (sommets « vert_main », fragments « frag_main ») vers la cible C++ et
 		 *        fabrique les fonctions logicielles.
 		 * @param vertSrc Le texte de l'étage de sommets.
@@ -760,6 +783,7 @@ namespace nkentseu {
 		// Compiler depuis deux fichiers
 		// =============================================================================
 		/**
+		 * @fn NkCompileFiles
 		 * @brief Lit deux fichiers puis appelle NkCompileSources.
 		 * @param vertPath Le fichier de l'étage de sommets.
 		 * @param fragPath Le fichier de l'étage de fragments.
@@ -790,6 +814,7 @@ namespace nkentseu {
 		// n'ont pas de locations conflictuelles. Préférer deux fichiers séparés.
 		// =============================================================================
 		/**
+		 * @fn NkCompileFile
 		 * @brief Lit un fichier qui contient les deux étages, puis appelle NkCompileSources avec le même texte.
 		 * @param path Le fichier.
 		 * @param mapping Les sémantiques imposées (facultatif).
@@ -810,6 +835,7 @@ namespace nkentseu {
 		// Compiler depuis source inline
 		// =============================================================================
 		/**
+		 * @fn NkCompile
 		 * @brief Compile deux textes en mémoire (noms « <name>.vert » et « <name>.frag »).
 		 * @param vertSrc Le texte de l'étage de sommets.
 		 * @param fragSrc Le texte de l'étage de fragments.
@@ -827,6 +853,7 @@ namespace nkentseu {
 
 		// Surcharge fichier unique (compatibilité)
 		/**
+		 * @fn NkCompile
 		 * @brief Compile un seul texte contenant les deux étages (compatibilité).
 		 * @param src Le texte.
 		 * @param name La base des noms.
@@ -839,9 +866,15 @@ namespace nkentseu {
 		}
 
 		// Alias pour compatibilité
-		/** @brief Alias de nkentseu::NkVertexShaderSoftware, pour compatibilité. */
+		/**
+		 * @typedef NkVertexShaderSoftware
+		 * @brief Alias de nkentseu::NkVertexShaderSoftware, pour compatibilité.
+		 */
 		using NkVertexShaderSoftware = ::nkentseu::NkVertexShaderSoftware;
-		/** @brief Alias de nkentseu::NkPixelShaderSoftware, pour compatibilité. */
+		/**
+		 * @typedef NkPixelShaderSoftware
+		 * @brief Alias de nkentseu::NkPixelShaderSoftware, pour compatibilité.
+		 */
 		using NkPixelShaderSoftware = ::nkentseu::NkPixelShaderSoftware;
 
 	} // namespace swbridge

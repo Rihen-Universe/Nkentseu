@@ -37,7 +37,10 @@ namespace nkentseu {
 	namespace swtrace {
 
 		// ── Math vectoriel local (indépendant de NKMath) ─────────────────────────
-		/** @brief Un vecteur 3D de flottants, local au lancer de rayons (nul par défaut). */
+		/**
+		 * @struct V3
+		 * @brief Un vecteur 3D de flottants, local au lancer de rayons (nul par défaut).
+		 */
 		struct V3 {
 				float x = 0, y = 0, z = 0;
 
@@ -49,6 +52,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn operator+
 		 * @brief La somme de deux vecteurs.
 		 * @param a Premier terme.
 		 * @param b Second terme.
@@ -59,6 +63,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn operator-
 		 * @brief La différence de deux vecteurs.
 		 * @param a Le vecteur de départ.
 		 * @param b Le vecteur retranché.
@@ -69,6 +74,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn operator*
 		 * @brief Un vecteur multiplié par un nombre.
 		 * @param a Le vecteur.
 		 * @param s Le facteur.
@@ -79,6 +85,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn Dot
 		 * @brief Le produit scalaire.
 		 * @param a Premier vecteur.
 		 * @param b Second vecteur.
@@ -89,6 +96,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn Cross
 		 * @brief Le produit vectoriel.
 		 * @param a Premier vecteur.
 		 * @param b Second vecteur.
@@ -99,6 +107,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn Normalize
 		 * @brief Le vecteur rendu unitaire.
 		 * @param a Le vecteur.
 		 * @return a / |a| ; `a` inchangé si sa longueur est sous 1e-8.
@@ -108,12 +117,18 @@ namespace nkentseu {
 			return l > 1e-8f ? V3(a.x / l, a.y / l, a.z / l) : a;
 		}
 
-		/** @brief Un rayon : son origine `o` et sa direction `d` (unitaire). */
+		/**
+		 * @struct Ray
+		 * @brief Un rayon : son origine `o` et sa direction `d` (unitaire).
+		 */
 		struct Ray {
 				V3 o, d;
 		}; // origine, direction (normalisée)
 
-		/** @brief Un triangle de la scène : trois sommets, une couleur (0 à 1) et une réflectivité (0 à 1). */
+		/**
+		 * @struct Tri
+		 * @brief Un triangle de la scène : trois sommets, une couleur (0 à 1) et une réflectivité (0 à 1).
+		 */
 		struct Tri {
 				V3 v0, v1, v2;
 				V3 color;
@@ -123,6 +138,7 @@ namespace nkentseu {
 		// ── Intersection Möller-Trumbore ─────────────────────────────────────────
 		// Retourne true + t (distance) si le rayon touche le triangle (t > tMin).
 		/**
+		 * @fn IntersectMT
 		 * @brief L'intersection rayon-triangle de Möller et Trumbore, des deux côtés du triangle.
 		 * @param r Le rayon.
 		 * @param tri Le triangle.
@@ -156,6 +172,7 @@ namespace nkentseu {
 		// ── Accélération BVH (median split) ──────────────────────────────────────
 		// Réf. Scratchapixel : ray-tracing-polygon-mesh/* (acceleration structures).
 		/**
+		 * @fn AxisVal
 		 * @brief Une composante d'un vecteur par son numéro d'axe.
 		 * @param v Le vecteur.
 		 * @param a 0 pour x, 1 pour y, toute autre valeur pour z.
@@ -165,12 +182,16 @@ namespace nkentseu {
 			return a == 0 ? v.x : (a == 1 ? v.y : v.z);
 		}
 
-		/** @brief Une boîte alignée sur les axes, vide au départ (lo à +1e30, hi à -1e30). */
+		/**
+		 * @struct AABB
+		 * @brief Une boîte alignée sur les axes, vide au départ (lo à +1e30, hi à -1e30).
+		 */
 		struct AABB {
 				V3 lo{1e30f, 1e30f, 1e30f};
 				V3 hi{-1e30f, -1e30f, -1e30f};
 
 				/**
+				 * @fn Grow
 				 * @brief Agrandit la boîte pour contenir un point.
 				 * @param p Le point.
 				 */
@@ -186,6 +207,7 @@ namespace nkentseu {
 
 		// Slab test : retourne tNear (>=0, clampé) si la boîte est touchée avant tMax, sinon -1.
 		/**
+		 * @fn RayAABB
 		 * @brief Le test rayon-boîte par les plans (« slab test »).
 		 * @param o L'origine du rayon.
 		 * @param invD L'inverse de chaque composante de la direction.
@@ -211,6 +233,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @struct BVHNode
 		 * @brief Un nœud du BVH : sa boîte, sa plage dans BVH::idx, et ses deux enfants.
 		 * @note Une feuille a left == right == -1 et count > 0 ; un nœud interne a count == 0.
 		 */
@@ -220,6 +243,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct BVH
 		 * @brief Une hiérarchie de boîtes englobantes sur un tableau de triangles, coupée à la médiane.
 		 * @note Ne possède pas les triangles : `tris` doit vivre aussi longtemps que le BVH. La lecture (Closest,
 		 *       Any) est sûre depuis plusieurs fils ; Build ne l'est pas.
@@ -231,6 +255,7 @@ namespace nkentseu {
 				NkVector<BVHNode> nodes;
 
 				/**
+				 * @fn Centroid
 				 * @brief Le centre de gravité d'un triangle.
 				 * @param t L'indice du triangle dans `tris`.
 				 * @return La moyenne de ses trois sommets.
@@ -242,6 +267,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Subdivide
 				 * @brief Construit récursivement le nœud de la plage [start, start + count) de `idx`.
 				 * @param start Le début de la plage.
 				 * @param count Le nombre de triangles ; 2 ou moins : feuille.
@@ -297,6 +323,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Build
 				 * @brief (Re)construit le BVH sur un tableau de triangles.
 				 * @param t Les triangles (non copiés : doivent survivre au BVH).
 				 * @param cnt Leur nombre ; 0 ou moins : BVH vide.
@@ -314,6 +341,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Closest
 				 * @brief Le triangle le plus proche touché par un rayon.
 				 * @param r Le rayon.
 				 * @param tMin La distance minimale acceptée.
@@ -352,6 +380,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Any
 				 * @brief Dit si un triangle quelconque coupe le rayon entre tMin et maxT (rayon d'ombre).
 				 * @param r Le rayon.
 				 * @param tMin La distance minimale acceptée.
@@ -386,6 +415,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn TriNormal
 		 * @brief La normale géométrique d'un triangle.
 		 * @param t Le triangle.
 		 * @return (v1 - v0) × (v2 - v0), rendue unitaire (sens donné par l'ordre des sommets).
@@ -395,6 +425,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn Clamp01
 		 * @brief Borne un nombre à [0, 1].
 		 * @param v La valeur.
 		 * @return v ramené dans [0, 1].
@@ -405,6 +436,7 @@ namespace nkentseu {
 
 		// Base orthonormale (t,b) autour de n (Frisvad simplifié)
 		/**
+		 * @fn Basis
 		 * @brief Une base orthonormale (t, b) autour d'une normale.
 		 * @param n La normale, unitaire.
 		 * @param t Reçoit la tangente.
@@ -422,6 +454,7 @@ namespace nkentseu {
 		// Plus grand ⇒ pénombre plus large. ~0.09 ≈ soleil « doux ».
 		// ── Réglages de qualité d'échantillonnage : preset Full (still) ou Live (rapide) ──
 		/**
+		 * @struct Quality
 		 * @brief Les réglages d'échantillonnage : rayons d'ombre, largeur de pénombre, rayons d'occlusion, portée de
 		 *        l'occlusion, rebonds de réflexion.
 		 * @note Les valeurs par défaut sont celles de Full().
@@ -434,6 +467,7 @@ namespace nkentseu {
 				int maxDepth = 2;	   // rebonds de réflexion
 
 				/**
+				 * @fn Full
 				 * @brief Le préréglage pour une image fixe.
 				 * @return 32 rayons d'ombre, 16 d'occlusion, 2 rebonds.
 				 */
@@ -442,6 +476,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Live
 				 * @brief Le préréglage rapide, pour un aperçu interactif.
 				 * @return 10 rayons d'ombre, 8 d'occlusion, 1 rebond.
 				 */
@@ -457,6 +492,7 @@ namespace nkentseu {
 		// ── Ambient occlusion Monte-Carlo (hémisphère cosinus, spirale Vogel) ────
 		// Assombrit les creux/contacts (rayons bloqués par géométrie proche).
 		/**
+		 * @fn AmbientOcclusion
 		 * @brief L'occlusion ambiante en un point : la part des rayons de l'hémisphère qui ne rencontrent rien.
 		 * @param p Le point de surface.
 		 * @param nrm Sa normale, unitaire.
@@ -488,6 +524,7 @@ namespace nkentseu {
 		// Réf. Scratchapixel : monte-carlo-methods-in-practice/monte-carlo-methods,
 		//                      introduction-to-lighting/* (lumières surfaciques).
 		/**
+		 * @fn Shade
 		 * @brief La couleur d'un point : Lambert, ombre douce vers un disque de lumière, et occlusion ambiante.
 		 * @param hitP Le point touché.
 		 * @param nrm Sa normale, tournée vers le rayon.
@@ -534,6 +571,7 @@ namespace nkentseu {
 		// Réf. Scratchapixel : introduction-to-ray-tracing/adding-reflection-and-refraction,
 		//                      introduction-to-shading/reflection-refraction-fresnel.
 		/**
+		 * @fn TraceRay
 		 * @brief La couleur vue le long d'un rayon, avec réflexions récursives pondérées par Fresnel-Schlick.
 		 * @param r Le rayon.
 		 * @param bvh La scène.
@@ -577,6 +615,7 @@ namespace nkentseu {
 		// Caméra = matrices view/proj (convention NKRHI). Rayons reconstruits par inverse
 		// view-proj (comme Tools/Grid3D). Fonctionne pour perspective ET orthographique.
 		/**
+		 * @fn RenderScene
 		 * @brief Rend une scène entière par lancer de rayons dans une image RGBA8 (ou BGRA8).
 		 * @param out L'image de sortie, W × H × 4 octets, ligne par ligne de haut en bas.
 		 * @param W Sa largeur en pixels.
@@ -650,6 +689,7 @@ namespace nkentseu {
 
 		// ── Scène de démo BPR (sol réfléchissant + cube + sphère) → nb de triangles ──
 		/**
+		 * @fn BuildDemoScene
 		 * @brief Remplit la scène de démonstration : un sol réfléchissant, un cube rouge, une sphère bleue.
 		 * @param tris Le tableau à remplir.
 		 * @param cap Sa capacité en triangles ; ce qui dépasse est omis.
@@ -694,6 +734,7 @@ namespace nkentseu {
 		// ── Rendu BPR LIVE dans le backbuffer (ordre natif), caméra orbitale animée ──
 		// Utilisé par le device software quand NK_SW_RT=1 : chaque Present ray-trace la scène.
 		/**
+		 * @fn RenderLive
 		 * @brief Rend la scène de démonstration en qualité Live, caméra en orbite lente ; appelé à chaque Present
 		 *        du périphérique logiciel quand NK_SW_RT=1.
 		 * @param backbuf L'image de présentation, W × H × 4 octets (nulle : rien).
@@ -722,6 +763,7 @@ namespace nkentseu {
 		// ── Self-test : ray-trace une scène (sol + cube + ombre) → fichier PPM ────
 		// Déclenché par NK_SW_RT_TEST=1. Valide la fondation ray-tracing.
 		/**
+		 * @fn SelfTest
 		 * @brief Rend la scène de démonstration en qualité Full (640 × 360) et l'écrit en PPM (P6).
 		 * @param ppmPath Le chemin du fichier écrit ; s'il ne s'ouvre pas, rien n'est écrit, sans erreur.
 		 * @note Déclenché par NK_SW_RT_TEST=1. Tampons statiques : un seul appelant à la fois.

@@ -46,6 +46,7 @@ namespace nkentseu {
 		// Pool vertex HEAP
 		// =============================================================================
 		/**
+		 * @struct NkSWVertexPool
 		 * @brief La réserve de sommets transformés d'un fil, sur le tas (un tableau sur la pile débordait).
 		 * @note Une réserve par fil (tl_vertPool) ; la mémoire vient de l'allocateur par défaut et se rend à la
 		 *       destruction.
@@ -60,6 +61,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Alloc
 				 * @brief Rend un tableau d'au moins n sommets (au plus kMaxVerts), réalloué à kMaxVerts la première
 				 *        fois.
 				 * @param n Le nombre de sommets voulu ; ramené en silence à kMaxVerts (65 536) s'il le dépasse.
@@ -99,6 +101,7 @@ namespace nkentseu {
 #endif // [mort v4] FillSpanFast
 
 		/**
+		 * @fn FastClearColor
 		 * @brief Remplit une image RGBA8 (ordre natif de NkSWPixel) d'une seule couleur, par paquets SIMD.
 		 * @param pixels Les pixels, w * h * 4 octets.
 		 * @param w La largeur en pixels.
@@ -141,6 +144,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn FastClearDepth
 		 * @brief Remet une profondeur à 1.0 (le plus loin) sur toute l'image.
 		 * @param buf La profondeur, w * h flottants.
 		 * @param w La largeur en pixels.
@@ -335,6 +339,7 @@ namespace nkentseu {
 		static constexpr uint32 kMaxTextures = 8;
 
 		/**
+		 * @struct NkSWTextureBatch
 		 * @brief Les textures liées d'un tracé (8 au plus), dans l'ordre des liaisons du jeu de descripteurs.
 		 */
 		struct NkSWTextureBatch {
@@ -510,6 +515,7 @@ namespace nkentseu {
 	   // Ressources résolues
 	   // =============================================================================
 		/**
+		 * @struct NkSWResolvedResources
 		 * @brief Tout ce qu'un tracé lit, résolu une fois : cibles couleur et profondeur, nuanceur, constantes,
 		 *        textures, états du pipeline, tampon de sommets et vue.
 		 * @note Les pointeurs empruntent la mémoire du périphérique : valables jusqu'à la prochaine création ou
@@ -544,6 +550,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn ResolveResources
 		 * @brief Résout les ressources d'un tracé.
 		 * @param dev Le périphérique logiciel.
 		 * @param pipelineId Le pipeline lié.
@@ -664,6 +671,7 @@ namespace nkentseu {
 		// Rasteriser une liste de triangles (batch)
 		// =============================================================================
 		/**
+		 * @fn RasterizeList
 		 * @brief Pixellise une liste de sommets transformés selon la topologie du pipeline, par tuiles sur le
 		 *        groupe de fils.
 		 * @param verts Les sommets, déjà passés par le nuanceur de sommets.
@@ -831,6 +839,7 @@ namespace nkentseu {
 		// ExecuteDrawFast
 		// =============================================================================
 		/**
+		 * @fn ExecuteDrawFast
 		 * @brief Exécute un tracé non indexé : résolution, nuanceur de sommets, pixellisation de chaque instance.
 		 * @param dev Le périphérique logiciel.
 		 * @param pipelineId Le pipeline lié.
@@ -924,6 +933,7 @@ namespace nkentseu {
 		// ExecuteDrawIndexedFast
 		// =============================================================================
 		/**
+		 * @fn ExecuteDrawIndexedFast
 		 * @brief Exécute un tracé indexé.
 		 * @param dev Le périphérique logiciel.
 		 * @param pipelineId Le pipeline lié.
@@ -1027,6 +1037,7 @@ namespace nkentseu {
 		// Lit les arguments depuis un buffer et appelle ExecuteDrawFast
 		// =============================================================================
 		/**
+		 * @fn ExecuteDrawIndirectFast
 		 * @brief Exécute un tracé non indexé dont les arguments (nombre de sommets, d'instances, premier sommet,
 		 *        première instance : 4 uint32) se lisent dans un tampon.
 		 * @param dev Le périphérique logiciel.
@@ -1080,6 +1091,7 @@ namespace nkentseu {
 		// Lit les arguments depuis un buffer et appelle ExecuteDrawIndexedFast
 		// =============================================================================
 		/**
+		 * @fn ExecuteDrawIndexedIndirectFast
 		 * @brief Exécute un tracé indexé dont les arguments (nombre d'indices, d'instances, premier indice,
 		 *        décalage de sommet, première instance : 5 mots de 32 bits) se lisent dans un tampon.
 		 * @param dev Le périphérique logiciel.

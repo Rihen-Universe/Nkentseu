@@ -22,6 +22,7 @@ namespace nkentseu {
 	// Chaque commande est un NkFunction<void(NkSoftwareDevice*)>
 	// enregistrée à l'appel de Begin()/End() et rejouée dans Execute()
 	/**
+	 * @class NkSoftwareCommandBuffer
 	 * @brief Un NkICommandBuffer logiciel : chaque appel range une NkFunction<void(NkSoftwareDevice*)>, rejouée
 	 *        par Execute.
 	 * @note Toujours valide. Un fil par tampon pendant l'enregistrement.
@@ -58,6 +59,7 @@ namespace nkentseu {
 
 			// Replay toutes les commandes enregistrées
 			/**
+			 * @fn Execute
 			 * @brief Rejoue toutes les commandes enregistrées, dans l'ordre ; appelé par NkSoftwareDevice::Submit.
 			 * @param dev Le périphérique qui les exécute.
 			 */

@@ -23,6 +23,7 @@ namespace nkentseu {
 	class NkDirectX11Device;
 
 	/**
+	 * @class NkDirectX11CommandBuffer
 	 * @brief Un NkICommandBuffer sur un ID3D11DeviceContext différé ; End en tire une liste de commandes.
 	 * @note Un fil par tampon pendant l'enregistrement. Les relectures texture vers tampon sont faites
 	 *       à Execute, après la liste de commandes.
@@ -45,6 +46,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Execute
 			 * @brief Rejoue la liste enregistrée sur le contexte immédiat, puis copie les relectures en attente
 			 *        dans leurs tampons ; appelé par NkDirectX11Device::Submit.
 			 * @param dev Le périphérique propriétaire.

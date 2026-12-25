@@ -51,11 +51,20 @@ struct IDXGIAdapter1;
 #endif
 #include <windows.h>
 // Pointeurs de fonctions WGL ARB (utilisés quand NK_NO_GLAD2 est défini)
-/** @brief Pointeur vers wglCreateContextAttribsARB (Windows). */
+/**
+ * @typedef PFNWGLCREATECONTEXTATTRIBSARBPROC
+ * @brief Pointeur vers wglCreateContextAttribsARB (Windows).
+ */
 using PFNWGLCREATECONTEXTATTRIBSARBPROC = HGLRC(WINAPI *)(HDC, HGLRC, const int *);
-/** @brief Pointeur vers wglChoosePixelFormatARB (Windows). */
+/**
+ * @typedef PFNWGLCHOOSEPIXELFORMATARBPROC
+ * @brief Pointeur vers wglChoosePixelFormatARB (Windows).
+ */
 using PFNWGLCHOOSEPIXELFORMATARBPROC = BOOL(WINAPI *)(HDC, const int *, const FLOAT *, UINT, int *, UINT *);
-/** @brief Pointeur vers wglSwapIntervalEXT (Windows). */
+/**
+ * @typedef PFNWGLSWAPINTERVALEXTPROC
+ * @brief Pointeur vers wglSwapIntervalEXT (Windows).
+ */
 using PFNWGLSWAPINTERVALEXTPROC = BOOL(WINAPI *)(int);
 
 #elif defined(NKENTSEU_WINDOWING_XLIB)
@@ -120,17 +129,25 @@ using UIView = struct objc_object;
 
 namespace nkentseu {
 
-	/** @brief Chargeur de fonctions OpenGL : rend l'adresse d'une fonction d'après son nom. */
+	/**
+	 * @typedef NkGLGetProcAddressFn
+	 * @brief Chargeur de fonctions OpenGL : rend l'adresse d'une fonction d'après son nom.
+	 */
 	using NkGLGetProcAddressFn = void *(*)(const char *);
-	/** @brief Rappel de présentation : s'il est fourni, il REMPLACE la présentation native (OpenGL et logiciel). */
+	/**
+	 * @typedef NkPresentCallback
+	 * @brief Rappel de présentation : s'il est fourni, il REMPLACE la présentation native (OpenGL et logiciel).
+	 */
 	using NkPresentCallback = NkFunction<void()>;
 	/**
+	 * @typedef NkResizeCallback
 	 * @brief Rappel appelé après le redimensionnement du périphérique (OpenGL et logiciel), avec la nouvelle largeur
 	 *        et la nouvelle hauteur ; sa valeur de retour n'est pas lue.
 	 */
 	using NkResizeCallback = NkFunction<bool(uint32, uint32)>;
 
 	/**
+	 * @struct NkDeviceInitInfo
 	 * @brief Paramètres de création d'un périphérique : API, contexte, surface native, taille, état réduit, rappels.
 	 * @note api et width/height l'emportent sur context.api et surface.width/height quand ils sont posés : lire
 	 *       NkDeviceInitApi, NkDeviceInitWidth et NkDeviceInitHeight plutôt que les champs.
@@ -149,6 +166,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @fn NkDeviceInitApi
 	 * @brief API effective d'une création de périphérique.
 	 * @param init Paramètres de création.
 	 * @return init.api s'il est posé, sinon init.context.api.
@@ -160,6 +178,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkDeviceInitWidth
 	 * @brief Largeur effective d'une création de périphérique.
 	 * @param init Paramètres de création.
 	 * @return init.width s'il est positif, sinon la largeur de la surface.
@@ -169,6 +188,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkDeviceInitHeight
 	 * @brief Hauteur effective d'une création de périphérique.
 	 * @param init Paramètres de création.
 	 * @return init.height s'il est positif, sinon la hauteur de la surface.
@@ -178,6 +198,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkDeviceInitComputeEnabledForApi
 	 * @brief Dit si un dorsal doit activer le calcul (compute) ; c'est ce que lisent les dorsaux.
 	 * @param init Paramètres de création.
 	 * @param api API du dorsal.

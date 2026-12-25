@@ -17,6 +17,7 @@
 namespace nkentseu {
 
 	/**
+	 * @struct NkGrid3DConfig
 	 * @brief Les réglages de la grille : pas en unités du monde, subdivisions, étendue, fondu, épaisseurs des
 	 *        lignes et couleurs (RGBA de 0 à 255).
 	 */
@@ -40,6 +41,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @class NkGrid3D
 	 * @brief La grille de sol : elle possède son nuanceur, son pipeline et un jeu de descripteurs (un
 	 *        échantillonneur factice) ; le destructeur appelle Shutdown.
 	 * @note Sur le fil du périphérique.
@@ -50,6 +52,7 @@ namespace nkentseu {
 			~NkGrid3D();
 
 			/**
+			 * @fn Init
 			 * @brief Crée le nuanceur, le pipeline (bande de triangles, sans profondeur, mélange alpha) et le jeu
 			 *        de descripteurs.
 			 * @param device Le périphérique ; il doit survivre à la grille.
@@ -59,11 +62,13 @@ namespace nkentseu {
 			 */
 			bool Init(NkIDevice *device, NkRenderPassHandle renderPass);
 			/**
+			 * @fn Shutdown
 			 * @brief Détruit les objets GPU de la grille ; sans effet si elle n'est pas initialisée.
 			 */
 			void Shutdown();
 
 			/**
+			 * @fn IsValid
 			 * @brief Dit si Init a réussi.
 			 * @return Vrai si la grille peut se tracer.
 			 */
@@ -72,6 +77,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SetConfig
 			 * @brief Remplace les réglages ; pris en compte au prochain Draw.
 			 * @param cfg Les nouveaux réglages, copiés.
 			 */
@@ -80,6 +86,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetConfig
 			 * @brief Les réglages actuels.
 			 * @return Une référence valable tant que la grille vit.
 			 */
@@ -88,6 +95,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Draw
 			 * @brief Enregistre le tracé de la grille (4 sommets sans tampon) dans un tampon de commandes ouvert
 			 *        dans la passe donnée à Init.
 			 * @param cmd Le tampon de commandes ; nul, ou grille non initialisée : rien.

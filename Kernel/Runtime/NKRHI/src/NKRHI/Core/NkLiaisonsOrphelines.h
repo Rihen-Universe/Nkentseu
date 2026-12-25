@@ -24,6 +24,7 @@
 namespace nkentseu {
 
 	/**
+	 * @fn NkRhiLiaisonsMutation
 	 * @brief La contre-epreuve du banc des liaisons orphelines : avec NK_RHI_LIAISONS_MUTATION=1, les dorsaux DX11,
 	 *        DX12 et Vulkan ne verifient plus leurs liaisons (le comportement d'avant le 02/12).
 	 * @return vrai si la variable est posee (lue une fois par processus).
@@ -36,6 +37,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkRhiSoumissionMutation
 	 * @brief (trr23, demande de noyaux-vitesse) La contre-epreuve du banc des erreurs du peripherique :
 	 *        NK_RHI_SOUMISSION_MUTATION=1 fait IGNORER le retour des soumissions (le comportement d'avant le 02/12) ;
 	 *        le banc NkRhiBancErreurs doit alors rougir. Aucune application ne doit la poser.
@@ -47,6 +49,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkRhiRetoursLus
 	 * @brief (02/12/2026, trr24, demande de noyaux-vitesse) Le RELEVE DES RETOURS LUS : avec NK_RHI_RETOURS_LUS=1, un
 	 *        dispositif note le nom de chaque appel dont il a lu le retour (Vulkan : VerifierResultat ; OpenGL :
 	 *        glGetGraphicsResetStatus apres la presentation) et le journalise a l'extinction.
@@ -59,6 +62,7 @@ namespace nkentseu {
 		return sReleve;
 	}
 	/**
+	 * @fn NkRhiEffacementMutation
 	 * @brief (02/12/2026, trr25) La contre-epreuve du banc de l'effacement (NkRhiBancEffacement) : avec
 	 *        NK_RHI_EFFACEMENT_MUTATION=1, le ClearBuffer de DX11 et de DX12 (trr26) n'enregistre PAS le remplissage
 	 *        (l'ancien « vrai » menteur) : le banc doit rougir. Aucune application ne la pose.
@@ -69,6 +73,7 @@ namespace nkentseu {
 		return sMutation;
 	}
 	/**
+	 * @fn NkRhiGlPerteSimulee
 	 * @brief (trr24) Le banc OpenGL de la perte du contexte : avec NK_RHI_GL_PERTE_SIMULEE=1, le premier
 	 *        glGetGraphicsResetStatus lu apres la presentation est REMPLACE par GL_UNKNOWN_CONTEXT_RESET.
 	 * @return vrai si la variable est posee (lue une fois par processus).
