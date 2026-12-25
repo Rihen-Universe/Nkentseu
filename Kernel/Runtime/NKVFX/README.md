@@ -26,10 +26,10 @@ seulement). NKCollision et NKPhysics ne sont pas déclarées : elles viendront a
 d'une même cellule deviennent une lumière, au barycentre de leur énergie, à la hauteur moyenne pondérée par l'énergie.
 
 ```cpp
-vfx::NkVfxLumiere3D lumieres[4];
-vfx::NkVfxBilanLumieres3D bilan;
-const uint32 n = vfx::NkVfxLumieresDesBraises(braises, 2u, 1.f, lumieres, 4u, &bilan);
-// n == 1 ; lumieres[0] : x = 0,4, z = 0,7, y = 2,5 (et non 2, la moyenne simple), nb = 2
+vfx::NkVfxLight3D lights[4];
+vfx::NkVfxLightStats3D stats;
+const uint32 n = vfx::NkVfxLightsFromEmbers(embers, 2u, 1.f, lights, 4u, &stats);
+// n == 1 ; lights[0] : x = 0,4, z = 0,7, y = 2,5 (et non 2, la moyenne simple), count = 2
 ```
 
 ```text

@@ -1,6 +1,6 @@
 ---
 titre: NKVFX: from 3D embers to the lights of the scene
-resume: Hundreds of embers cannot be hundreds of lights. NkVfxLumieresDesBraises groups them on the horizontal plane through the hostless core of NKVFXCore; each group becomes a point light, energy is conserved, and nothing vanishes without being counted.
+resume: Hundreds of embers cannot be hundreds of lights. NkVfxLightsFromEmbers groups them on the horizontal plane through the hostless core of NKVFXCore; each group becomes a point light, energy is conserved, and nothing vanishes without being counted.
 ordre: 82
 versions: dev
 cles: nkvfx emitted lights embers grouping cell plane energy conserved report cap nkvfxcore core height
@@ -14,14 +14,14 @@ A fire throws hundreds of embers; the renderer cannot carry hundreds of lights. 
 
 ## How it works
 
-`NkVfxLumieresDesBraises` receives embers (`NkVfxEmission3D`: position, y up, and energy, that is linear colour ×
+`NkVfxLightsFromEmbers` receives embers (`NkVfxEmission3D`: position, y up, and energy, that is linear colour ×
 intensity × alpha) and a cell size.
 
 1. The horizontal plane (x, z) of the scene becomes the plane (x, y) of the hostless core:
    `vfx::NkVfxGroupEmissions`, the same computation as the light 2D drawing, groups the embers by square cells of
    `cellule`.
-2. Each group becomes **one** point light (`NkVfxLumiere3D`), at the energy barycentre of its embers on the plane, with
-   the sum of their energy and their count (`nb`, merges included).
+2. Each group becomes **one** point light (`NkVfxLight3D`), at the energy barycentre of its embers on the plane, with
+   the sum of their energy and their count (`count`, merges included).
 3. When the light cap bites, energy is **conserved**: the core pours a dropped group into the nearest kept one.
 
 Lights come out sorted by cell (z then x). The function returns their count.
@@ -35,17 +35,17 @@ come with the 3D of the core: it is not an oversight, it is a named limit.
 
 ## Nothing vanishes without being counted
 
-The computation is deterministic and allocates nothing: at most `NK_VFX_BRAISES_3D_MAX` (1,024) embers read per call,
-the conversion buffer fitting on the stack, and at most `NK_VFX_LUMIERES_3D_MAX` (64) lights returned. The report
-(`NkVfxBilanLumieres3D`) counts everything:
+The computation is deterministic and allocates nothing: at most `NK_VFX_EMBERS_3D_MAX` (1,024) embers read per call,
+the conversion buffer fitting on the stack, and at most `NK_VFX_LIGHTS_3D_MAX` (64) lights returned. The report
+(`NkVfxLightStats3D`) counts everything:
 
 | Field | What it counts |
 | --- | --- |
-| `braises` | the embers kept by the core (energy > 0) |
-| `refusees` | the embers beyond `NK_VFX_BRAISES_3D_MAX`, not read |
-| `lumieres` | the lights returned |
-| `fusionnees` | the groups dropped by the cap, poured into the nearest kept one |
-| `debordees` | the embers that fell outside the work of the core (too many cells) |
+| `embers` | the embers kept by the core (energy > 0) |
+| `rejected` | the embers beyond `NK_VFX_EMBERS_3D_MAX`, not read |
+| `lights` | the lights returned |
+| `merged` | the groups dropped by the cap, poured into the nearest kept one |
+| `overflowed` | the embers that fell outside the work of the core (too many cells) |
 
 ## The bench
 

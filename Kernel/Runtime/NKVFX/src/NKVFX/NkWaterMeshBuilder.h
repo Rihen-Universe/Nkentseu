@@ -3,6 +3,7 @@
 
 /**
  * @file NkWaterMeshBuilder.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le producteur d'eau : d'une caméra à des sommets et des indices, sans connaître aucun hôte.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkvfx-eau.md
  * @ingroup NKVFX
@@ -16,6 +17,7 @@ namespace nkentseu {
 	namespace vfx {
 
 		/**
+		 * @struct NkWaterMeshParams
 		 * @brief Les paramètres d'un appel du producteur d'eau : grille, houle, perturbation, temps et couleur.
 		 * @note Chaque défaut rend le résultat d'avant au bit (pas de perturbation, couleur constante). Le fond est plat,
 		 *       faute de terrain : ce que cela rend faux est dans la page du manuel.
@@ -38,6 +40,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkWaterPackColor
 		 * @brief Empaquette une couleur pour NkVertexLayout::Default3D : l'octet de poids faible est le ROUGE.
 		 * @param c La couleur linéaire, bornée à [0, 1] par canal.
 		 * @param a L'alpha, borné à [0, 1].
@@ -54,6 +57,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkWaterSurfaceColor
 		 * @brief La couleur d'un point de surface : Beer-Lambert sur le fond plat, PUIS l'écume qui blanchit.
 		 * @param p Les paramètres (optique, fond, couleur de l'écume, plan de repos).
 		 * @param waveY La hauteur de vague autour de zéro, telle que la rend NkWaterEval.
@@ -71,16 +75,17 @@ namespace nkentseu {
 			// ici : une seconde copie divergerait un jour.
 			const float32 depth =
 				math::NkWaterDepth(p.grid.baseY + waveY, p.grid.baseY - p.bottomDepth);
-			const math::NkVec3f eau = math::NkWaterShade(p.optics, p.bottomColor, depth);
+			const math::NkVec3f water = math::NkWaterShade(p.optics, p.bottomColor, depth);
 			// `NkWaterFoam` prend la hauteur AUTOUR DE ZÉRO : `crestHeight` est une
 			// hauteur de crête au-dessus du repos, pas une altitude absolue.
 			const float32 f = math::NkWaterFoam(p.optics, depth, waveY, jacobianXZ);
 			if (foamOut != nullptr)
 				*foamOut = f;
-			return eau + (p.foamColor - eau) * f;
+			return water + (p.foamColor - water) * f;
 		}
 
 		/**
+		 * @fn NkWaterVertexCount
 		 * @brief Le nombre de sommets écrits, depuis la grille seule : (cols + 1) x (rows + 1).
 		 * @param g La grille.
 		 * @return Le nombre de sommets.
@@ -91,6 +96,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkWaterIndexCount
 		 * @brief Le nombre d'indices du pavage, depuis la grille seule.
 		 * @param g La grille.
 		 * @return math::NkProjectedGridIndexCount(g.cols, g.rows).
@@ -100,6 +106,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkWaterBuildIndices
 		 * @brief Écrit les indices du pavage de la grille (délégué à NKMath, sans copie).
 		 * @param g La grille.
 		 * @param out Reçoit les indices.
@@ -112,6 +119,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkWaterBuildVertices
 		 * @brief Remplit les sommets de la surface d'eau de cette image, déplacés par la houle et la perturbation.
 		 * @param proj La projection de la caméra.
 		 * @param view La vue de la caméra.

@@ -26,14 +26,14 @@ namespace nkentseu {
 			if (!g.visible)
 				return 0u; // l'eau n'est pas dans le champ, et la grille le DIT
 
-			uint32 manquants = 0u;
+			uint32 missingCount = 0u;
 			for (uint32 j = 0; j <= p.grid.rows; ++j) {
 				for (uint32 i = 0; i <= p.grid.cols; ++i) {
 					const uint32 slot = j * (p.grid.cols + 1u) + i;
 
 					math::NkVec3f base;
 					if (!math::NkProjectedGridVertex(g, p.grid, i, j, base)) {
-						++manquants;
+						++missingCount;
 						continue; // on ne fabrique PAS de sommet de remplacement
 					}
 
@@ -78,8 +78,8 @@ namespace nkentseu {
 			}
 
 			if (missing != nullptr)
-				*missing = manquants;
-			if (manquants != 0u)
+				*missing = missingCount;
+			if (missingCount != 0u)
 				return 0u; // un maillage à trous ne se livre pas à moitié
 
 			return need;

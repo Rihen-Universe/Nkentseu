@@ -16,61 +16,61 @@ namespace nkentseu {
 		namespace {
 			/// Vrai si la contre-épreuve `nom` est demandée (NK_WS_MUTATION, la variable de tous les bancs). Une vit ici :
 			/// `vfx-effet-plan` (x et y du .nkvfx échangés sur les axes du plan : le critère E1 du banc doit rougir).
-			bool MutationDemandee(const char *nom) noexcept {
+			bool MutationRequested(const char *name) noexcept {
 				const char *m = env::GetEnvVar("NK_WS_MUTATION");
-				if (m == nullptr || nom == nullptr) {
+				if (m == nullptr || name == nullptr) {
 					return false;
 				}
-				while (*m != '\0' && *m == *nom) {
+				while (*m != '\0' && *m == *name) {
 					++m;
-					++nom;
+					++name;
 				}
-				return *m == '\0' && *nom == '\0';
+				return *m == '\0' && *name == '\0';
 			}
 
 			/// (24/12/2026, nogee-materiaux-2) LA FORME « TRAIT » EN 3D. La goutte de pluie (l'étincelle) est un trait de
 			/// pos - vitesse/30 à pos, la convention d'Unkeny 2D (NkUnkenyRenduEffets.cpp : « ce que l'oeil garde d'une
 			/// goutte qui tombe »). L'instance 3D n'a qu'une taille et une rotation dans l'écran (24 octets, rien pour
-			/// étirer) : le trait devient une CHAÎNE de sprites, de 1 à kSpritesParTrait, espacés d'environ une taille.
+			/// étirer) : le trait devient une CHAÎNE de sprites, de 1 à kSpritesPerStreak, espacés d'environ une taille.
 			/// AVANT : la forme était ignorée, la goutte restait un point de 3,5 cm (cause H2 de la pluie invisible).
 			/// Contre-épreuve : NK_WS_MUTATION=vfx-trait-point rend le point d'avant (le critère F4 du banc rougit).
-			constexpr uint32 kSpritesParTrait = 8u;
+			constexpr uint32 kSpritesPerStreak = 8u;
 
 			/// 0xRRGGBBAA (producteur) -> RGBA8, le rouge dans l'octet bas (NkParticleStoreCPU, NkParticleInstance).
-			uint32 VersInstance(uint32 c) noexcept {
+			uint32 ToInstance(uint32 c) noexcept {
 				const uint32 r = (c >> 24) & 0xFFu, g = (c >> 16) & 0xFFu, b = (c >> 8) & 0xFFu, a = c & 0xFFu;
 				return (a << 24) | (b << 16) | (g << 8) | r;
 			}
 
-			/// Le stockage d'un émetteur nourri par le producteur. Il ne bouge jamais après Demarrer (le producteur garde
-			/// l'adresse du système et du réservoir) : il vit sur le tas, de NkVfxCreerStockageEffet à la destruction de
+			/// Le stockage d'un émetteur nourri par le producteur. Il ne bouge jamais après Start (le producteur garde
+			/// l'adresse du système et du réservoir) : il vit sur le tas, de NkVfxCreateEffectStore à la destruction de
 			/// l'émetteur par NkVFXSystem.
-			class NkVfxStockageEffet final : public renderer::NkIParticleStore {
+			class NkVfxEffectStore final : public renderer::NkIParticleStore {
 				public:
-					NkVfxSystem systeme;
-					NkVfxPlan plan;
-					NkVector<NkVfxParticle> reservoir;
+					NkVfxSystem system;
+					NkVfxPlane plane;
+					NkVector<NkVfxParticle> pool;
 					NkVector<renderer::NkParticleInstance> instances; ///< bâtis à chaque pas, même sans device (bancs)
-					NkVfxProducer producteur;
-					uint32 pasFaits = 0u;
-					bool demarre = false;
+					NkVfxProducer producer;
+					uint32 stepsDone = 0u;
+					bool started = false;
 
-					bool Demarrer(NkIDevice *device) noexcept {
+					bool Start(NkIDevice *device) noexcept {
 						mDevice = device;
-						mCapacite = systeme.cap > 0u ? systeme.cap : 1u;
-						// (24/12/2026, nogee-materiaux-2) un émetteur à forme « trait » : jusqu'à kSpritesParTrait instances
+						mCapacity = system.cap > 0u ? system.cap : 1u;
+						// (24/12/2026, nogee-materiaux-2) un émetteur à forme « trait » : jusqu'à kSpritesPerStreak instances
 						// par particule (voir Pas) ; le tampon d'instances est agrandi d'autant, jamais dépassé.
-						bool trait = false;
-						for (uint32 e = 0; e < systeme.emitterCount; ++e)
-							trait = trait || systeme.emitters[e].shape == NkVfxShape::NK_VfxShape_Streak;
-						mInstancesMax = mCapacite * (trait ? kSpritesParTrait : 1u);
-						reservoir.Resize(mCapacite);
+						bool streak = false;
+						for (uint32 e = 0; e < system.emitterCount; ++e)
+							streak = streak || system.emitters[e].shape == NkVfxShape::NK_VfxShape_Streak;
+						mInstancesMax = mCapacity * (streak ? kSpritesPerStreak : 1u);
+						pool.Resize(mCapacity);
 						instances.Clear();
 						instances.Reserve(mInstancesMax);
-						producteur.Start(systeme, reservoir.Data(), mCapacite);
-						pasFaits = 0u;
-						mVivantes = 0u;
-						demarre = true;
+						producer.Start(system, pool.Data(), mCapacity);
+						stepsDone = 0u;
+						mAlive = 0u;
+						started = true;
 						mVbo = mDevice != nullptr ? mDevice->CreateBuffer(NkBufferDesc::VertexDynamic(
 														static_cast<uint64>(mInstancesMax) * sizeof(renderer::NkParticleInstance)))
 												  : NkBufferHandle{};
@@ -78,38 +78,38 @@ namespace nkentseu {
 					}
 
 					/// Un pas : le producteur avance de `dt`, puis ses particules sont posées dans le plan autour de `o`.
-					uint32 Pas(float32 dt, const math::NkVec3f &o) noexcept {
-						if (!demarre)
-							(void)Demarrer(nullptr);
-						pasFaits += producteur.Advance(dt);
-						const bool echange = MutationDemandee("vfx-effet-plan");
-						const math::NkVec3f ax = echange ? plan.axeY : plan.axeX;
-						const math::NkVec3f ay = echange ? plan.axeX : plan.axeY;
-						const NkVfxParticle *p = producteur.Particles();
-						const uint32 n = producteur.Count();
-						const bool point = MutationDemandee("vfx-trait-point");
+					uint32 Simulate(float32 dt, const math::NkVec3f &o) noexcept {
+						if (!started)
+							(void)Start(nullptr);
+						stepsDone += producer.Advance(dt);
+						const bool swapped = MutationRequested("vfx-effet-plan");
+						const math::NkVec3f ax = swapped ? plane.axisY : plane.axisX;
+						const math::NkVec3f ay = swapped ? plane.axisX : plane.axisY;
+						const NkVfxParticle *p = producer.Particles();
+						const uint32 n = producer.Count();
+						const bool point = MutationRequested("vfx-trait-point");
 						instances.Clear();
 						for (uint32 i = 0; i < n; ++i) {
 							renderer::NkParticleInstance r;
 							r.size = p[i].size;
-							r.color = VersInstance(p[i].color);
+							r.color = ToInstance(p[i].color);
 							r.rotation = p[i].angle;
 							// La chaîne d'un trait (k = 1 : le point d'avant) : de la queue pos - (vx, vy)/30 à la tête pos,
-							// k sprites, le plus petit k qui les espace d'au plus une taille, borné à kSpritesParTrait et
+							// k sprites, le plus petit k qui les espace d'au plus une taille, borné à kSpritesPerStreak et
 							// à la place qui reste dans le tampon (une particule de plus garde au moins sa tête).
 							const uint8 em = p[i].emitter;
-							const bool trait = !point && em < systeme.emitterCount &&
-											   systeme.emitters[em].shape == NkVfxShape::NK_VfxShape_Streak;
+							const bool streak = !point && em < system.emitterCount &&
+											   system.emitters[em].shape == NkVfxShape::NK_VfxShape_Streak;
 							const float32 dx = p[i].vx / 30.f, dy = p[i].vy / 30.f;
 							uint32 k = 1u;
-							if (trait && r.size > 0.f) {
+							if (streak && r.size > 0.f) {
 								const float32 l2 = dx * dx + dy * dy;
-								while (k < kSpritesParTrait && (float32)(k * k) * r.size * r.size < l2)
+								while (k < kSpritesPerStreak && (float32)(k * k) * r.size * r.size < l2)
 									++k;
-								const uint32 reste = mInstancesMax - (uint32)instances.Size();
-								const uint32 apres = n - 1u - i; // les particules suivantes gardent une tête chacune
-								const uint32 libre = reste > apres ? reste - apres : 1u;
-								k = k < libre ? k : libre;
+								const uint32 remaining = mInstancesMax - (uint32)instances.Size();
+								const uint32 following = n - 1u - i; // les particules suivantes gardent une tête chacune
+								const uint32 available = remaining > following ? remaining - following : 1u;
+								k = k < available ? k : available;
 							}
 							for (uint32 j = 0; j < k; ++j) {
 								// t = 1 : la tête (pos) ; t = 0 : la queue (pos - vitesse/30)
@@ -120,13 +120,13 @@ namespace nkentseu {
 								instances.PushBack(r);
 							}
 						}
-						mVivantes = n;
+						mAlive = n;
 						return n;
 					}
 
 					bool Init(NkIDevice *device, const renderer::NkEmitterDesc &desc) override {
 						(void)desc;
-						return Demarrer(device);
+						return Start(device);
 					}
 
 					void Shutdown(NkIDevice *device) override {
@@ -145,8 +145,8 @@ namespace nkentseu {
 					void Step(NkICommandBuffer *cmd, const renderer::NkEmitterDesc &desc, float32 dt,
 							  renderer::NkParticleStepStats &stats) override {
 						(void)cmd;
-						const math::NkVec3f o = plan.lirePosition != nullptr ? plan.lirePosition(desc) : plan.origine;
-						const uint32 n = Pas(dt, o);
+						const math::NkVec3f o = plane.readPosition != nullptr ? plane.readPosition(desc) : plane.origin;
+						const uint32 n = Simulate(dt, o);
 						stats.alive += n;
 						if (n == 0u || mDevice == nullptr || !mVbo.IsValid())
 							return;
@@ -154,9 +154,9 @@ namespace nkentseu {
 						// est une chaîne (Pas) ; avant : n particules (égal tant que la forme était ignorée).
 						// mDevice->WriteBuffer(mVbo, instances.Data(), n * static_cast<uint32>(sizeof(renderer::NkParticleInstance)));
 						// stats.uploadBytes += n * static_cast<uint32>(sizeof(renderer::NkParticleInstance));
-						const uint32 octets = static_cast<uint32>(instances.Size()) * static_cast<uint32>(sizeof(renderer::NkParticleInstance));
-						mDevice->WriteBuffer(mVbo, instances.Data(), octets);
-						stats.uploadBytes += octets;
+						const uint32 bytes = static_cast<uint32>(instances.Size()) * static_cast<uint32>(sizeof(renderer::NkParticleInstance));
+						mDevice->WriteBuffer(mVbo, instances.Data(), bytes);
+						stats.uploadBytes += bytes;
 					}
 
 					NkBufferHandle InstanceBuffer() const override {
@@ -169,7 +169,7 @@ namespace nkentseu {
 					/// (24/12/2026, nogee-materiaux-2) les PARTICULES vivantes (avant : les instances, égales tant que la
 					/// forme « trait » n'était pas une chaîne). DrawCount, lui, compte les instances à tirer.
 					uint32 AliveCount() const override {
-						return mVivantes;
+						return mAlive;
 					}
 					bool IsGPU() const override {
 						return false;
@@ -178,54 +178,54 @@ namespace nkentseu {
 				private:
 					NkIDevice *mDevice = nullptr;
 					NkBufferHandle mVbo;
-					uint32 mCapacite = 0u;
-					uint32 mInstancesMax = 0u; ///< la taille du tampon d'instances (mCapacite, fois 8 avec un trait)
-					uint32 mVivantes = 0u;	   ///< les particules du dernier pas
+					uint32 mCapacity = 0u;
+					uint32 mInstancesMax = 0u; ///< la taille du tampon d'instances (mCapacity, fois 8 avec un trait)
+					uint32 mAlive = 0u;	   ///< les particules du dernier pas
 			};
 		} // namespace
 
-		renderer::NkIParticleStore *NkVfxCreerStockageEffet(const char *texte, uint32 taille, const NkVfxPlan &plan,
-															 NkVfxEffetInfo *info) noexcept {
-			NkVfxEffetInfo lu;
+		renderer::NkIParticleStore *NkVfxCreateEffectStore(const char *text, uint32 size, const NkVfxPlane &plane,
+															 NkVfxEffectInfo *info) noexcept {
+			NkVfxEffectInfo parsed;
 			NkVfxSystem s;
-			NkVfxFormatError erreur;
-			if (texte == nullptr || taille == 0u || !NkVfxReadText(texte, taille, s, &erreur)) {
-				lu.ligneErreur = erreur.line;
-				lu.raison = erreur.reason != nullptr ? erreur.reason : "texte vide";
+			NkVfxFormatError error;
+			if (text == nullptr || size == 0u || !NkVfxReadText(text, size, s, &error)) {
+				parsed.errorLine = error.line;
+				parsed.reason = error.reason != nullptr ? error.reason : "texte vide";
 				if (info != nullptr)
-					*info = lu;
+					*info = parsed;
 				return nullptr;
 			}
-			lu.plafond = s.cap;
-			lu.emetteurs = s.emitterCount;
+			parsed.cap = s.cap;
+			parsed.emitters = s.emitterCount;
 			for (uint32 e = 0; e < s.emitterCount; ++e)
-				lu.additif = lu.additif || s.emitters[e].additive;
+				parsed.additive = parsed.additive || s.emitters[e].additive;
 			if (info != nullptr)
-				*info = lu;
-			NkVfxStockageEffet *st = memory::NkGetDefaultAllocator().New<NkVfxStockageEffet>();
+				*info = parsed;
+			NkVfxEffectStore *st = memory::NkGetDefaultAllocator().New<NkVfxEffectStore>();
 			if (st == nullptr)
 				return nullptr;
-			st->systeme = s;
-			st->plan = plan;
+			st->system = s;
+			st->plane = plane;
 			return st;
 		}
 
-		void NkVfxAvancerEffet(renderer::NkIParticleStore *s, float32 dt) noexcept {
+		void NkVfxAdvanceEffect(renderer::NkIParticleStore *s, float32 dt) noexcept {
 			if (s == nullptr)
 				return;
-			NkVfxStockageEffet *e = static_cast<NkVfxStockageEffet *>(s);
-			(void)e->Pas(dt, e->plan.origine);
+			NkVfxEffectStore *e = static_cast<NkVfxEffectStore *>(s);
+			(void)e->Simulate(dt, e->plane.origin);
 		}
 
-		const renderer::NkParticleInstance *NkVfxInstancesEffet(const renderer::NkIParticleStore *s, uint32 &nombre,
-																uint32 *pas) noexcept {
-			nombre = 0u;
+		const renderer::NkParticleInstance *NkVfxEffectInstances(const renderer::NkIParticleStore *s, uint32 &count,
+																uint32 *steps) noexcept {
+			count = 0u;
 			if (s == nullptr)
 				return nullptr;
-			const NkVfxStockageEffet *e = static_cast<const NkVfxStockageEffet *>(s);
-			nombre = static_cast<uint32>(e->instances.Size());
-			if (pas != nullptr)
-				*pas = e->pasFaits;
+			const NkVfxEffectStore *e = static_cast<const NkVfxEffectStore *>(s);
+			count = static_cast<uint32>(e->instances.Size());
+			if (steps != nullptr)
+				*steps = e->stepsDone;
 			return e->instances.Data();
 		}
 

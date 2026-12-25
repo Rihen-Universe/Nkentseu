@@ -3,6 +3,7 @@
 
 /**
  * @file NkVfxLiveness.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le contrôle de vie : un système s'exécute-t-il vraiment, ou ne fait-il que s'enregistrer ?
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkvfx-controle-de-vie.md
  * @ingroup NKVFX
@@ -17,6 +18,7 @@ namespace nkentseu {
 	namespace vfx {
 
 		/**
+		 * @typedef NkLivenessTick
 		 * @brief Un tick opaque : l'hôte fait UNE image (ou un appel) à la résolution demandée.
 		 * @param ctx Le contexte de l'hôte, passé tel quel par NkMeasureLiveness.
 		 * @param resolution La résolution de cet appel (par exemple le nombre de colonnes d'une grille).
@@ -25,6 +27,7 @@ namespace nkentseu {
 		typedef void (*NkLivenessTick)(void *ctx, uint32 resolution);
 
 		/**
+		 * @struct NkLivenessReport
 		 * @brief Le rapport d'une mesure de vie : les deux résolutions, leurs médianes et leur rapport.
 		 */
 		struct NkLivenessReport {
@@ -55,14 +58,15 @@ namespace nkentseu {
 
 			NK_FORCE_INLINE float64 NkTimeTicks(NkLivenessTick tick, void *ctx, uint32 res,
 												uint32 count) noexcept {
-				NkChrono chrono;
+				NkChrono timer;
 				for (uint32 k = 0; k < count; ++k)
 					tick(ctx, res);
-				return chrono.Elapsed().ToMicroseconds() / (float64)(count == 0u ? 1u : count);
+				return timer.Elapsed().ToMicroseconds() / (float64)(count == 0u ? 1u : count);
 			}
 		} // namespace detail
 
 		/**
+		 * @fn NkMeasureLiveness
 		 * @brief Mesure le temps d'un tick à deux résolutions, en alternant, et rend le rapport des médianes.
 		 * @param tick Le tick à chronométrer ; nul : rapport vide.
 		 * @param ctx Le contexte passé à chaque appel de `tick`.
