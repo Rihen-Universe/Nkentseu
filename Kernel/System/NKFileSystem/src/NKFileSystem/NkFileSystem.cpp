@@ -626,11 +626,78 @@ namespace nkentseu {
 		return GetAbsolutePath(path.CStr());
 	}
 
+	// CORRIGÉ 25/12/2026 : GetRelativePath ignorait `from` et rendait `to` tel quel (non implémenté).
+	// Le calcul est textuel, sans accès au disque : racines comparées (une lettre de lecteur sans casse sous
+	// Windows), composants communs retirés, un « .. » par composant restant de `from`, puis le reste de `to`.
+	// Racines différentes, ou un seul des deux chemins absolu : `to` est rendu tel quel, comme avant.
+	// Ancien code, gardé :
+	//   (void)from;
+	//   return NkString(to ? to : "");
+	namespace {
+		bool NkFsSameComponent(const NkString &a, const NkString &b) {
+#ifdef _WIN32
+			return _stricmp(a.CStr(), b.CStr()) == 0;
+#else
+			return strcmp(a.CStr(), b.CStr()) == 0;
+#endif
+		}
+
+		// Les composants d'un chemin déjà normalisé en « / », racine exclue ; « . » et les vides sont sautés.
+		void NkFsSplitComponents(const NkString &path, usize rootLength, NkVector<NkString> &out) {
+			const char *p = path.CStr() + rootLength;
+			while (*p) {
+				while (*p == '/') {
+					++p;
+				}
+				const char *begin = p;
+				while (*p && *p != '/') {
+					++p;
+				}
+				if (p > begin && !(p - begin == 1 && begin[0] == '.')) {
+					out.PushBack(NkString(begin, static_cast<usize>(p - begin)));
+				}
+			}
+		}
+	} // namespace
+
 	NkString NkFileSystem::GetRelativePath(const char *from, const char *to) {
-		// Implémentation basique : retourne 'to' tel quel
-		// Pour un calcul robuste, utiliser une bibliothèque de manipulation de chemins
-		(void)from;
-		return NkString(to ? to : "");
+		if (!to) {
+			return NkString();
+		}
+		if (!from || !from[0]) {
+			return NkString(to);
+		}
+		const NkPath pathFrom(from);
+		const NkPath pathTo(to);
+		const NkString rootFrom = pathFrom.GetRoot();
+		const NkString rootTo = pathTo.GetRoot();
+		if (rootFrom.Empty() != rootTo.Empty() || !NkFsSameComponent(rootFrom, rootTo)) {
+			return NkString(to);
+		}
+		NkVector<NkString> partsFrom;
+		NkVector<NkString> partsTo;
+		NkFsSplitComponents(pathFrom.ToString(), rootFrom.Length(), partsFrom);
+		NkFsSplitComponents(pathTo.ToString(), rootTo.Length(), partsTo);
+
+		usize common = 0;
+		while (common < partsFrom.Size() && common < partsTo.Size() &&
+			   NkFsSameComponent(partsFrom[common], partsTo[common])) {
+			++common;
+		}
+		NkString result;
+		for (usize i = common; i < partsFrom.Size(); ++i) {
+			if (!result.Empty()) {
+				result += "/";
+			}
+			result += "..";
+		}
+		for (usize i = common; i < partsTo.Size(); ++i) {
+			if (!result.Empty()) {
+				result += "/";
+			}
+			result += partsTo[i];
+		}
+		return result.Empty() ? NkString(".") : result;
 	}
 
 	NkString NkFileSystem::GetRelativePath(const NkPath &from, const NkPath &to) {
