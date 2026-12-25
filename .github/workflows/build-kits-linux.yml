@@ -1,6 +1,6 @@
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 # =============================================================================
-# build-kits-linux.yml : LES KITS R3D ET NKXR POUR LINUX x86_64 (1.2.0, moteur de main), fabriqués par la CI.
+# build-kits-linux.yml : LES KITS R3D ET NKXR POUR LINUX x86_64 (1.2.1, moteur de main), fabriqués par la CI.
 #
 # POURQUOI : un apprenant fait un projet VR sous Linux (24/12/2026). Les kits R3D et NKXR n'existent que pour
 # Windows x86_64 (r3d-v1.1.0 : clang 18, libc++ statique) et macOS (r3d-v1.2.0, build-kits-mac.yml, 21/12/2026).
@@ -22,7 +22,7 @@
 # RIEN N'EST PUBLIÉ ICI : la publication est faite par le coordinateur, sur l'accord de Rodolf.
 #
 # LANCEMENT : en poussant la branche kits-linux-2412, ou à la main (le fichier doit être sur la branche par défaut) :
-#   gh workflow run build-kits-linux.yml --ref <branche> [-f version=1.2.0] [-f jenga_ref=<ref qui FABRIQUE>]
+#   gh workflow run build-kits-linux.yml --ref <branche> [-f version=1.2.1] [-f jenga_ref=<ref qui FABRIQUE>]
 #
 # LIMITE : essayé sur les machines Ubuntu de GitHub (écran virtuel Xvfb, OpenGL logiciel de Mesa), pas encore sur
 # le poste d'un apprenant avec une vraie carte graphique.
@@ -36,7 +36,7 @@ on:
         description: "Version des kits (dans le kit, son LISEZMOI et le nom de l'archive)"
         required: false
         type: string
-        default: "1.2.0"
+        default: "1.2.1"
       jenga_ref:
         description: "Ref de Jenga qui FABRIQUE les kits (vide = f924ed8, celle des kits 1.1.0 et 1.2.0 ; elle connait --kit-version)"
         required: false
@@ -58,7 +58,9 @@ env:
   # Jenga qui fabrique : f924ed8 (11/12/2026), la ref des kits 1.1.0 et des kits Mac 1.2.0 ; le tag v2.12.1 ne
   # connait pas `jenga kit --kit-version`. L'apprenant, lui, a le tag v<config/JENGA_VERSION>.
   JENGA_REF_FORCEE: ${{ inputs.jenga_ref || 'f924ed841b61cc5d6e3c799fe67cbbd51bb349ee' }}
-  VERSION_KITS: ${{ inputs.version || '1.2.0' }}
+  # 1.2.1 et non 1.2.0 : le moteur de ces kits (main du 24/12) n'est pas celui des kits Mac 1.2.0 (fb4fca1c1,
+  # 21/12 ; 93 fichiers de Kernel/Runtime ont changé depuis). La règle du 21/12 : un autre moteur, une autre version.
+  VERSION_KITS: ${{ inputs.version || '1.2.1' }}
 
 jobs:
   # ===========================================================================
