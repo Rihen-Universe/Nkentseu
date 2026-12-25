@@ -15,7 +15,7 @@ l'instrumentation du code NKCore.
 valait plus, et ce que l'exemple compilé fait à la place :
 
 `printf`/`<cstdio>`, `NK_FOUNDATION_LOG_*` (sortie stderr instable) et les types `Data`, `Result`, `Frame`... des fragments n'existent pas : l'exemple écrit les siens et branche les journaux sur une liste de messages.
-`NKENTSEU_LOG_ERROR/WARNING/INFO(msg)` prennent UN SEUL argument : le format `printf` avec arguments des fragments 5 et 6 ne compile pas, il faut composer le texte avant. Ces macros sont des squelettes : sans `NKENTSEU_LOG_*_CONTEXT_IMPL` défini AVANT l'inclusion, elles appellent `nkentseu::log::Error/Warning/Info`, jamais définies (échec à l'édition des liens).
+`NKENTSEU_LOG_ERROR/WARNING/INFO(msg)` prennent UN SEUL argument : le format `printf` avec arguments des fragments 5 et 6 ne compile pas, il faut composer le texte avant. Ces macros sont des squelettes : sans `NKENTSEU_LOG_*_CONTEXT_IMPL` défini AVANT l'inclusion, elles appellent `nkentseu::log::Error/Warning/Info`, de simples coquilles qui ne font RIEN : les messages sont perdus sans bruit.
 `NKENTSEU_TODO`, `NKENTSEU_FIXME` et `NKENTSEU_NOTE` produisent un message de compilation que clang compte comme avertissement (`-W#pragma-messages`) : à n'écrire que pour le signaler volontairement. `NKENTSEU_ASSERT_MSG` vient de `Assert/NkAssert.h` ; `NKENTSEU_PROFILE_SCOPE` est vide tant que `NKENTSEU_ENABLE_PROFILING` n'est pas défini.
 `NKENTSEU_TEST_EQUAL` affiche les EXPRESSIONS comparées, pas leurs valeurs.
 
