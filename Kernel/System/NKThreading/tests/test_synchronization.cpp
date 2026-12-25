@@ -211,9 +211,16 @@ TEST_CASE(NKThreadingSync, ReaderWriterLockBasicAndWriters) {
 
 	NkBarrier startBarrier(kWorkers + 1u);
 	nkentseu::nk_uint32 counter = 0u;
+	// NkBarrier::Wait() est [[nodiscard]] : il rend vrai pour le seul thread arrivé en dernier. L'ancien appel
+	// ignorait ce retour (-Wunused-result, 25/12) ; le test le compte maintenant : exactement un « dernier ».
+	nkentseu::nk_uint32 lastArrivals = 0u;
 
 	auto Writer = [&](void *) {
-		startBarrier.Wait();
+		// Ancien appel, retour ignoré (avertissement -Wunused-result) : startBarrier.Wait();
+		if (startBarrier.Wait()) {
+			NkWriteLock lock(rwLock);
+			++lastArrivals;
+		}
 		for (nkentseu::nk_uint32 i = 0u; i < kIncrementsPerWorker; ++i) {
 			NkWriteLock lock(rwLock);
 			++counter;
@@ -225,10 +232,15 @@ TEST_CASE(NKThreadingSync, ReaderWriterLockBasicAndWriters) {
 		writers[i] = NkThread(Writer);
 	}
 
-	startBarrier.Wait();
+	// Ancien appel, retour ignoré (avertissement -Wunused-result) : startBarrier.Wait();
+	if (startBarrier.Wait()) {
+		NkWriteLock lock(rwLock);
+		++lastArrivals;
+	}
 	for (nkentseu::nk_uint32 i = 0u; i < kWorkers; ++i) {
 		writers[i].Join();
 	}
 
 	ASSERT_EQUAL(kWorkers * kIncrementsPerWorker, counter);
+	ASSERT_EQUAL(1u, lastArrivals);
 }
