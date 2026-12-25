@@ -166,7 +166,12 @@ def distinctive_names(rows):
         # Un mot simple en minuscules (`valeur`, `nouveau`) se lit aussi dans les
         # commentaires en français : il n'est jamais traité comme texte. Seul un nom
         # composé (`LectureAnsi`, `nk_temoin`) est assez reconnaissable.
-        looks_like_code = "_" in old_short or any(char.isupper() for char in old_short[1:])
+        # (25/12) Un mot tout en majuscules sans souligné (`POSITION`, `TEXCOORD`, `RGBA32`) n'est pas non plus
+        # reconnaissable : sémantique HLSL, sigle de la prose. Il ne passait pour du code que par ses majuscules ;
+        # seule la casse MÊLÉE (une minuscule et une majuscule après la première lettre) le prouve désormais.
+        # Avant : looks_like_code = "_" in old_short or any(char.isupper() for char in old_short[1:])
+        mixed_case = any(char.islower() for char in old_short) and any(char.isupper() for char in old_short[1:])
+        looks_like_code = "_" in old_short or mixed_case
         if len(new_names) == 1 and len(old_short) >= 6 and looks_like_code:
             result[old_short] = next(iter(new_names))
     return result
@@ -448,7 +453,16 @@ def _process_file(job):
     if arguments is None or not rows_by_short:
         return result
 
-    unit, errors = nk_clang.parse(path, arguments, header=is_header)
+    # (25/12) Un fichier que libclang ne sait pas charger (preview.c, du HLSL à la racine) levait
+    # TranslationUnitLoadError : l'exception remontait du pool et TOUT le renommage était perdu, rien
+    # n'était écrit. Elle reste désormais à ce fichier : il est signalé (parse_error) et ne reçoit que le
+    # repli texte, les autres fichiers sont renommés.
+    # Avant : unit, errors = nk_clang.parse(path, arguments, header=is_header)
+    try:
+        unit, errors = nk_clang.parse(path, arguments, header=is_header)
+    except nk_clang.cindex.TranslationUnitLoadError as error:
+        result["error"] = f"TranslationUnitLoadError : {error}"
+        return result
     if errors:
         result["error"] = errors[0]
 
@@ -818,6 +832,10 @@ def command_apply(options):
 
     db_path = options.db or os.path.join(root, "Build", "compile_commands.json")
     database = CompileDatabase(db_path, options.db_root or root, root)
+    if getattr(options, "file_table", None):
+        from nk_rename_files import load_table as load_file_table
+        moved = database.apply_file_renames(load_file_table(options.file_table))
+        print(f"table des fichiers : {moved} unité(s) suivie(s) sous leur nouveau nom")
     distinctive = distinctive_names(rows)
     comment_only = set()
     candidates = find_candidates(root, rows, distinctive, comment_only)
@@ -974,6 +992,10 @@ def main():
             command.add_argument("--dry-run", action="store_true")
             command.add_argument("--jobs", type=int, default=4)
             command.add_argument("--report", default=None)
+            # (25/12) Une base écrite avant un renommage de fichiers cite les anciens noms : sans cette table,
+            # les fichiers renommés n'avaient pas d'arguments de compilation et ne passaient qu'au repli texte.
+            command.add_argument("--file-table", default=None,
+                                 help="table des noms de fichiers (nk_rename_files.py) : suit les unités renommées")
             command.add_argument("--all-modules", action="store_true",
                                  help="toutes les lignes de la table, sans --module (rejeu du chef de la refonte)")
 
