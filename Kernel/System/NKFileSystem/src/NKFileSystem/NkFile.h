@@ -433,10 +433,24 @@ namespace nkentseu {
 
 			/**
 			 * @fn Flush
-			 * @brief Force l'écriture des buffers en attente vers le disque.
-			 * @note Utile avant un crash ou pour garantir la persistance immédiate
+			 * @brief Pousse les octets en tampon vers le système (fflush).
+			 * @return false si le système les refuse (disque plein, plage verrouillée, erreur d'entrée-sortie) ou si le
+			 *         fichier n'est pas ouvert en écriture possible ; true sinon.
+			 * @note Le système peut encore garder les octets en mémoire : pour qu'ils survivent à une coupure de
+			 *       courant, appeler Sync.
 			 */
-			void Flush();
+			bool Flush();
+			// void Flush(); // jusqu'au 25/12/2026 : le retour de fflush était perdu
+
+			/**
+			 * @fn Sync
+			 * @brief Pousse les octets en tampon jusqu'au disque : fflush, puis _commit (Windows) ou fsync.
+			 * @return false si l'une des deux étapes échoue, ou si le fichier n'est pas ouvert (ou est un asset).
+			 * @note Ajouté le 25/12/2026 pour l'écriture sûre des points de sauvegarde (NKGpt) : un point renommé
+			 *       doit être un point écrit sur le disque, pas un fichier que le système remplira de zéros après
+			 *       une coupure.
+			 */
+			bool Sync();
 
 			// -------------------------------------------------------------
 			// SOUS-SECTION 2.3.10 : Propriétés

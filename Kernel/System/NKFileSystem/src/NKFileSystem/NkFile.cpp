@@ -32,9 +32,11 @@
 // En-têtes plateforme pour les opérations système (stat, GetFileAttributes, etc.)
 #ifdef _WIN32
 #include <windows.h>
+#include <io.h> // (25/12/2026) _commit, _fileno : NkFile::Sync
 #include "NKFileSystem/NkFsLarge.h" // (22/10) NkFsMutationAnsi : la contre-epreuve commune
 #else
 #include <sys/stat.h>
+#include <unistd.h> // (25/12/2026) fsync : NkFile::Sync
 #endif
 
 // En-têtes Android NDK pour AAssetManager (fallback assets/ dans l'APK)
@@ -764,11 +766,40 @@ namespace nkentseu {
 	//  Buffers et synchronisation
 	// =============================================================================
 
-	void NkFile::Flush() {
-		// Sans effet sur les assets Android (read-only).
-		if (mIsOpen && !mIsAsset) {
-			fflush(static_cast<FILE *>(mHandle));
+	// (25/12/2026) Flush rend le résultat de fflush. Ancienne version :
+	// void NkFile::Flush() {
+	//	// Sans effet sur les assets Android (read-only).
+	//	if (mIsOpen && !mIsAsset) {
+	//		fflush(static_cast<FILE *>(mHandle));
+	//	}
+	// }
+	bool NkFile::Flush() {
+		// Sans effet sur les assets Android (read-only) : rien à pousser, rien d'échoué.
+		if (!mIsOpen || !mHandle) {
+			return false;
 		}
+		if (mIsAsset) {
+			return true;
+		}
+		return fflush(static_cast<FILE *>(mHandle)) == 0;
+	}
+
+	// (25/12/2026) Sync : jusqu'au disque. fflush ne pousse que le tampon de la bibliothèque C vers le système ;
+	// _commit (Windows) ou fsync demande au système d'écrire physiquement. Sans cela, une coupure de courant peut
+	// laisser un fichier renommé rempli de zéros (cf. l'écriture sûre des points de sauvegarde de NKGpt).
+	bool NkFile::Sync() {
+		if (!mIsOpen || !mHandle || mIsAsset) {
+			return false;
+		}
+		FILE *f = static_cast<FILE *>(mHandle);
+		if (fflush(f) != 0) {
+			return false;
+		}
+#if defined(_WIN32)
+		return _commit(_fileno(f)) == 0;
+#else
+		return fsync(fileno(f)) == 0;
+#endif
 	}
 
 	// =============================================================================
