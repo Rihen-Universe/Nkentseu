@@ -574,6 +574,12 @@ namespace nkentseu {
 			 */
 			bool m_TokensValid;
 
+			/**
+			 * @brief Vrai si le motif écrit un « Z » juste après l'heure (ISO 8601 : « 12:30:45.123Z »)
+			 * @note Dans ce cas les jetons de date et d'heure sont écrits en UTC (et non en heure locale), pour que le Z dise vrai
+			 */
+			bool m_Utc = false;
+
 	}; // class NkLoggerFormatter
 
 	// ---------------------------------------------------------------------

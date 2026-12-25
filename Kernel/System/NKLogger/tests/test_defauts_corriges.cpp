@@ -56,3 +56,35 @@ TEST_CASE(NKLoggerDistributingSink, MotifRetenuEtPasDeDoublon) {
 	ASSERT_EQUAL(static_cast<usize>(1), distributeur.GetSinkCount());
 	ASSERT_TRUE(console->GetPattern() == "D: %v");
 }
+
+// Le « Z » des motifs JSON et ISO 8601 annonce de l'UTC : l'heure doit être convertie en UTC (elle restait locale).
+// 1705329045 s = 2024-01-15 14:30:45 UTC. Sans le Z, l'heure reste locale.
+TEST_CASE(NKLoggerFormatter, ZAnnonceDeLUtc) {
+	NkLogMessage message(NkLogLevel::NK_LogLevel_Info, "x", "serveur.cpp", 42, "F", "essai");
+	message.timestamp = 1705329045123000000ULL;
+	NkLoggerFormatter iso(NkLoggerFormatter::NK_ISO8601_PATTERN);
+	ASSERT_TRUE(iso.Format(message, false).Find("2024-01-15T14:30:45.123000Z") != NkString::npos);
+	NkLoggerFormatter json(NkLoggerFormatter::NK_JSON_PATTERN);
+	ASSERT_TRUE(json.Format(message, false).Find("\"time\":\"2024-01-15T14:30:45.123000Z\"") != NkString::npos);
+}
+
+// LogInternal recopiait le motif du logger dans le formateur de chaque sink avant chaque message : un SetPattern fait sur
+// un sink était écrasé. Maintenant un sink qui a son propre motif le garde ; un sink sans motif propre suit le logger.
+TEST_CASE(NKLoggerLogger, MotifPropreDuSinkRespecte) {
+	NkLogger journal("essai7");
+	journal.SetPattern("LOGGER: %v");
+	auto propre = memory::NkMakeShared<NkConsoleSink>();
+	propre->SetColorEnabled(false);
+	propre->SetPattern("SINK: %v");
+	auto suiveur = memory::NkMakeShared<NkConsoleSink>();
+	suiveur->SetColorEnabled(false);
+	journal.AddSink(propre);
+	journal.AddSink(suiveur);
+	journal.Info("message");
+	ASSERT_TRUE(propre->GetPattern() == "SINK: %v");
+	ASSERT_TRUE(suiveur->GetPattern() == "LOGGER: %v");
+	journal.SetPattern("AUTRE: %v");
+	journal.Info("message");
+	ASSERT_TRUE(propre->GetPattern() == "SINK: %v");
+	ASSERT_TRUE(suiveur->GetPattern() == "AUTRE: %v");
+}

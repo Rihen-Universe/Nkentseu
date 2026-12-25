@@ -304,6 +304,21 @@ namespace nkentseu {
 			}
 		}
 
+		// Un « Z » littéral juste après un jeton d'heure (%S, %e, %f) annonce de l'UTC : la date et l'heure sont alors
+		// converties en UTC, sinon le Z mentirait (heure locale étiquetée UTC).
+		m_Utc = false;
+		for (usize i = 1; i < m_Tokens.Size(); ++i) {
+			const NkPatternToken::Type avant = m_Tokens[i - 1].type;
+			const bool apresHeure = avant == NkPatternToken::Type::NK_PatternToken_Second ||
+									avant == NkPatternToken::Type::NK_PatternToken_Millis ||
+									avant == NkPatternToken::Type::NK_PatternToken_Micros;
+			if (apresHeure && m_Tokens[i].type == NkPatternToken::Type::NK_PatternToken_Literal &&
+				m_Tokens[i].value.Size() > 0 && m_Tokens[i].value[0] == 'Z') {
+				m_Utc = true;
+				break;
+			}
+		}
+
 		// Marquer les tokens comme valides pour les prochains appels Format()
 		m_TokensValid = true;
 	}
@@ -323,42 +338,42 @@ namespace nkentseu {
 
 			case NkPatternToken::Type::NK_PatternToken_Year: {
 				// Année sur 4 chiffres depuis la structure tm locale
-				const tm timeInfo = message.GetLocalTime();
+				const tm timeInfo = m_Utc ? message.GetUTCTime() : message.GetLocalTime();
 				result += FormatNumber(timeInfo.tm_year + 1900, 4);
 				break;
 			}
 
 			case NkPatternToken::Type::NK_PatternToken_Month: {
 				// Mois sur 2 chiffres (tm_mon est 0-based : janvier = 0)
-				const tm timeInfo = message.GetLocalTime();
+				const tm timeInfo = m_Utc ? message.GetUTCTime() : message.GetLocalTime();
 				result += FormatNumber(timeInfo.tm_mon + 1, 2);
 				break;
 			}
 
 			case NkPatternToken::Type::NK_PatternToken_Day: {
 				// Jour du mois sur 2 chiffres
-				const tm timeInfo = message.GetLocalTime();
+				const tm timeInfo = m_Utc ? message.GetUTCTime() : message.GetLocalTime();
 				result += FormatNumber(timeInfo.tm_mday, 2);
 				break;
 			}
 
 			case NkPatternToken::Type::NK_PatternToken_Hour: {
 				// Heure (0-23) sur 2 chiffres
-				const tm timeInfo = message.GetLocalTime();
+				const tm timeInfo = m_Utc ? message.GetUTCTime() : message.GetLocalTime();
 				result += FormatNumber(timeInfo.tm_hour, 2);
 				break;
 			}
 
 			case NkPatternToken::Type::NK_PatternToken_Minute: {
 				// Minute (0-59) sur 2 chiffres
-				const tm timeInfo = message.GetLocalTime();
+				const tm timeInfo = m_Utc ? message.GetUTCTime() : message.GetLocalTime();
 				result += FormatNumber(timeInfo.tm_min, 2);
 				break;
 			}
 
 			case NkPatternToken::Type::NK_PatternToken_Second: {
 				// Seconde (0-59) sur 2 chiffres
-				const tm timeInfo = message.GetLocalTime();
+				const tm timeInfo = m_Utc ? message.GetUTCTime() : message.GetLocalTime();
 				result += FormatNumber(timeInfo.tm_sec, 2);
 				break;
 			}
