@@ -6,6 +6,12 @@
 // DATE: 2026-09-29
 // VERSION: 0.1.0
 // -----------------------------------------------------------------------------
+/**
+ * @file NkCreatureScene.h
+ * @brief Le lecteur du .nkscene version 2, partie squelette et profils du générateur de créatures, vers un NkR32Document.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 //
 // SPECIFICATION : 04-generateur-creatures-nkcraft.md §4 (le format), §4.2 (le
 // vocabulaire). Le document reste du TEXTE, une directive par ligne.

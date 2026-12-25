@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkFBXLoader.h
+ * @brief Le chargeur FBX écrit sans la bibliothèque standard, binaire et texte : arbre de nœuds et géométrie.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkFBXLoader.h — NKRenderer (Mesh/)
 //

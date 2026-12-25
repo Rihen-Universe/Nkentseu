@@ -1,5 +1,11 @@
 // =============================================================================
 // NKRenderer/Mesh/NkGLTFAnimBake.h
+/**
+ * @file NkGLTFAnimBake.h
+ * @brief La cuisson d'une animation glTF en clip éditable, par une fonction libre placée du côté de glTF.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // Cuisson d'une animation glTF en clip editable : FONCTION LIBRE, du cote glTF.
 //

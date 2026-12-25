@@ -6,6 +6,13 @@
 // DATE: 2026-09-29
 // VERSION: 0.1.0
 // -----------------------------------------------------------------------------
+/**
+ * @file NkCreaturePeau.h
+ * @brief La peau G1 du générateur de créatures : un tube de quads continu par chaîne d'os, avec boucles
+ *        d'articulation et capuchons en quads.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 //
 // SPECIFICATION : Applications/NKCraft/design/04-generateur-creatures-nkcraft.md
 //   §2 (la topologie par construction), §5.1 (tubes), §5.3 (capuchons), §5.4

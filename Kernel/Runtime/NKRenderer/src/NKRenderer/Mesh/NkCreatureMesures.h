@@ -6,6 +6,12 @@
 // DATE: 2026-09-29
 // VERSION: 0.1.0
 // -----------------------------------------------------------------------------
+/**
+ * @file NkCreatureMesures.h
+ * @brief Les critères de topologie mesurés sur une peau de créature : ce que chaque palier (G1, G2...) doit tenir.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 //
 // SPECIFICATION : 04-generateur-creatures-nkcraft.md §2.1 et §6.
 //

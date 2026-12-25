@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkDAELoader.h
+ * @brief Le chargeur COLLADA (.dae) écrit sans la bibliothèque standard : géométrie lue dans un petit DOM XML,
+ *        axe Z vers le haut converti en Y.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkDAELoader.h — NKRenderer (Mesh/)
 //
