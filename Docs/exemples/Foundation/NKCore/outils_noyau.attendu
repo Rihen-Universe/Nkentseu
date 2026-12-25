@@ -1,0 +1,22 @@
+fichier non vide : oui, ligne positive : oui, fonction : AfficherContexte
+date de construction non vide : oui
+config valide : succès
+config nulle : pointeur nul signalé
+config invalide : refusée
+  journal : AVERTISSEMENT dans InitialiserSousSysteme : Check failed: config != nullptr
+  journal : AVERTISSEMENT dans InitialiserSousSysteme : Check failed: config->EstValide()
+TraiterImage(5) = 10, TraiterImage(0) = -1
+ChargerRessource("brique.png") : réussi
+ChargerRessource("xabsent.png") : échoué
+ChargerRessource("") : échoué
+  journal : INFO dans ChargerRessource : Chargement de : brique.png
+  journal : INFO dans ChargerRessource : Chargé avec succès
+  journal : INFO dans ChargerRessource : Chargement de : xabsent.png
+  journal : AVERTISSEMENT dans ChargerRessource : Fichier introuvable
+  journal : INFO dans ChargerRessource : Chargement de : 
+  journal : ERREUR dans ChargerRessource : Le chemin est nul ou vide
+total du lot (les éléments invalides sont sautés) : 10
+avertissements enregistrés : 2
+TestUtilitairesMath : réussi
+TestQuiEchoue : échoué (comme prévu)
+  journal : ERREUR dans TestQuiEchoue : Test failed: Cet attendu est faux exprès (actual: Borner(15, 0, 10), expected: 99)

@@ -27,7 +27,8 @@
  * @brief Ce que le compilateur sait de l'endroit compilé (fichier, ligne, fonction, date), et des macros de
  *        débogage bâties dessus (concaténation, messages, vérifications, journal).
  * @ingroup CoreModule
- * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkBuiltin.md
+ * @note Exemple compilé : Docs/exemples/Foundation/NKCore/outils_noyau.cpp (les fragments de a_compiler/NkBuiltin.md)
+ * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkBuiltin.md (trace des fragments)
  */
 
 #pragma once
