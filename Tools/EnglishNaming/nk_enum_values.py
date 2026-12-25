@@ -47,6 +47,9 @@ ACRONYMS = (
     "OK", "ECS", "FSM", "TTS", "ASR", "LLM", "RNG", "CRC", "MD5", "SHA", "ZIP", "GZIP", "LZ4", "ZSTD", "MSVC",
     "GCC", "LLVM", "MinGW", "NaN", "USB", "HID", "BLE", "NFC", "GPS", "IMU", "OCR", "LSB", "MSB", "CPP",
     "GUI", "GLFW", "SDL", "TBN", "RHI", "LB", "RB", "LT", "RT", "LX", "LY", "RX", "RY", "DPad", "OEM", "SPH", "PCF", "PCSS", "CSM", "VSM", "ESM", "LUT", "HZB", "GI", "DDGI",
+    # Rendu (NKRenderer, 25/12/2026) : effets, occlusion ambiante, tampons uniformes et de stockage, post-traitement,
+    # débruiteurs OIDN et NRD, IK par CCD et IK du corps entier.
+    "VFX", "AO", "UBO", "SSBO", "PP", "OIDN", "NRD", "CCD", "FBIK",
     # Formats d'image et compressions EXR (NKImage).
     "PPM", "PGM", "PBM", "QOI", "ICO", "EXR", "CDATA", "PI", "RLE", "ZIPS", "PIZ", "PXR", "DWAA", "DWAB",
     # Écritures figées qui ne sont pas des sigles : l'os B-Bone de Blender (NKAnima), la police

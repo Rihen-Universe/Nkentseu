@@ -309,7 +309,7 @@
   "nkentseu::physics::NkPhysicsWorld::TriggerExit()|bf1919e0f6": "Zones left at the last substep.",
   "nkentseu::physics::NkPhysicsWorld::TriggerStay()|7a066e85a6": "Zones still overlapped at the last substep.",
   "nkentseu::physics::NkPhysicsWorld::UnregisterVehicle(class NkVehicle *)|efff2195a8": "Unregisters a vehicle; ignored if it is not registered. The NkVehicle destructor calls it.",
-  "nkentseu::physics::NkPhysicsWorld|408f963a80": "Rigid body simulation world. It owns an NKCollision detection world, where each body has its twin (collisionId). Each substep: vehicles, forces into velocities, detection, events, contacts, joints, positions (with continuous detection for NK_BodyFlags_Ccd bodies), penetration correction, shape synchronization, sleeping.",
+  "nkentseu::physics::NkPhysicsWorld|9ce057cb20": "Rigid body simulation world. It owns an NKCollision detection world, where each body has its twin (collisionId). Each substep: vehicles, forces into velocities, detection, events, contacts, joints, positions (with continuous detection for NK_BodyFlags_CCD bodies), penetration correction, shape synchronization, sleeping.",
   "nkentseu::physics::NkPourP2D(NkParticles2D &, uint32, const NkVec2f &, float32, int32, uint32 &)|8eff4087d0": "Adds up to `n` particles around `pos` to body `corps`, which must be the LAST one (contiguity). Refuses to spawn inside another particle.",
   "nkentseu::physics::NkPresetP2D|46f367db33": "Bench-measured presets of the NkParticles2D bodies: balloon, blob, slime, jelly, water, honey, sand, crystal, fabric, rope, bridge (NK_PresetP2D_Count gives their number).",
   "nkentseu::physics::NkQuatf|8d5777f9de": "32-bit float quaternion, taken from NKMath (nkentseu::math::NkQuatf).",

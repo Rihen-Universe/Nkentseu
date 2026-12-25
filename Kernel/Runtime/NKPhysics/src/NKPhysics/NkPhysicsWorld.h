@@ -101,7 +101,7 @@ namespace nkentseu {
 		/**
 		 * @brief Monde de simulation du corps rigide. Il possède un monde de détection NKCollision, où chaque corps a
 		 *        son double (collisionId). Chaque sous-pas : véhicules, forces vers vitesses, détection, événements,
-		 *        contacts, articulations, positions (avec détection continue pour les corps NK_BodyFlags_Ccd),
+		 *        contacts, articulations, positions (avec détection continue pour les corps NK_BodyFlags_CCD),
 		 *        correction de pénétration, synchronisation des formes, sommeil.
 		 * @ingroup PhysicsModule
 		 */

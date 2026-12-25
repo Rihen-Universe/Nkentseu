@@ -80,7 +80,7 @@ NKPhysics	enumerator	nkentseu::physics::NkBodyFlags::NK_BODY_NONE	NK_BodyFlags_N
 NKPhysics	enumerator	nkentseu::physics::NkBodyFlags::NK_BODY_FIXED_ROT	NK_BodyFlags_Fixed_Rot		préfixe commun retiré : Body
 NKPhysics	enumerator	nkentseu::physics::NkBodyFlags::NK_BODY_NO_GRAVITY	NK_BodyFlags_No_Gravity		préfixe commun retiré : Body
 NKPhysics	enumerator	nkentseu::physics::NkBodyFlags::NK_BODY_TRIGGER	NK_BodyFlags_Trigger		préfixe commun retiré : Body
-NKPhysics	enumerator	nkentseu::physics::NkBodyFlags::NK_BODY_CCD	NK_BodyFlags_Ccd		préfixe commun retiré : Body
+NKPhysics	enumerator	nkentseu::physics::NkBodyFlags::NK_BODY_CCD	NK_BodyFlags_CCD		préfixe commun retiré : Body
 NKPhysics	enumerator	nkentseu::physics::NkBodyFlags::NK_BODY_SLEEPING	NK_BodyFlags_Sleeping		préfixe commun retiré : Body
 NKPhysics	enumerator	nkentseu::physics::NkBodyType::STATIC	NK_BodyType_Static		
 NKPhysics	enumerator	nkentseu::physics::NkBodyType::KINEMATIC	NK_BodyType_Kinematic		

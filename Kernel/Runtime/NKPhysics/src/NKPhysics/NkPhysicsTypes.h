@@ -53,7 +53,7 @@ namespace nkentseu {
 			NK_BodyFlags_Fixed_Rot = 1u << 0,  // bloque la rotation (personnage 2D, etc.)
 			NK_BodyFlags_No_Gravity = 1u << 1, // ignore la gravité du monde
 			NK_BodyFlags_Trigger = 1u << 2,	  // détecte mais ne résout pas (zone)
-			NK_BodyFlags_Ccd = 1u << 3,		  // détection continue (corps rapide)
+			NK_BodyFlags_CCD = 1u << 3,		  // détection continue (corps rapide)
 			NK_BodyFlags_Sleeping = 1u << 4,	  // endormi (hors solveur jusqu'au réveil)
 		};
 

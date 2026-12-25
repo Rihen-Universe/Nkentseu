@@ -1093,7 +1093,7 @@ namespace nkentseu {
 				const NkVec3f tr = b.linearVelocity * dt;
 				bool moved = false;
 				// M11 : balayage des corps rapides marqués CCD (évite de traverser un mur fin).
-				if ((b.flags & NK_BodyFlags_Ccd) && b.type == NkBodyType::NK_BodyType_Dynamic) {
+				if ((b.flags & NK_BodyFlags_CCD) && b.type == NkBodyType::NK_BodyType_Dynamic) {
 					float32 minExt = 1e30f;
 					if (collision::NkBody *cb = mCollision.GetBody(b.collisionId)) {
 						const collision::NkAABB3D bb = collision::NkComputeAABB3D(cb->shape);

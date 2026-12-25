@@ -91,6 +91,12 @@ CONFORMITY = [
     ("NkGamepadButton", "NK_GamepadButton_LT", True),
     ("NkPixelFormat", "NK_PixelFormat_RGBA8_Unorm", True),
     ("NkTextureType", "NK_TextureType_Texture_2D_Array", True),
+    # (25/12) Sigles du rendu gardés en capitales (NKRenderer) ; leur forme mêlée n'est pas conforme.
+    ("NkDrawableCategory", "NK_DrawableCategory_VFX", True),
+    ("NkFrameBinding", "NK_FrameBinding_Lights_SSBO", True),
+    ("NkIKMethod", "NK_IKMethod_CCD", True),
+    ("NkIKMethod", "NK_IKMethod_FBIK", True),
+    ("NkIKMethod", "NK_IKMethod_Ccd", False),
     ("NkKeyType", "LeftShift", False),
     ("NkKeyType", "NK_KEY_TYPE_LEFT_SHIFT", False),
     ("NkKeyType", "NK_KeyType_LeftShift", False),

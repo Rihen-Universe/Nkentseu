@@ -538,7 +538,7 @@ int main() {
 		bd.type = NkBodyType::NK_BodyType_Dynamic;
 		bd.position = {0.f, 0.f, 0.f};
 		bd.linearVelocity = {600.f, 0.f, 0.f};
-		bd.flags = NK_BodyFlags_Ccd;
+		bd.flags = NK_BodyFlags_CCD;
 		const NkBodyId ball = world.CreateBody(bd, collision::NkShape::Sphere({0, 0, 0}, 0.2f));
 		for (int i = 0; i < 10; ++i)
 			world.Step(1.f / 60.f);
