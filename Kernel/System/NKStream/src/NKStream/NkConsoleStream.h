@@ -8,6 +8,13 @@
 
 #pragma once
 
+/**
+ * @file NkConsoleStream.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le flux console (NkConsoleStream) : entrée, sortie et erreur standard, avec choix de l'encodage.
+ * @ingroup NKStream
+ */
+
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKPlatform/NkPlatformInline.h"
 #include "NKCore/NkTypes.h"
@@ -30,6 +37,7 @@ namespace nkentseu {
 	///////////////////////////////////////////////////////////////////////////////
 
 	/**
+	 * @class NkConsoleStream
 	 * @brief Flux console : lit l'entrée standard, écrit sur la sortie ou l'erreur standard.
 	 *
 	 * Sous Windows, l'écriture passe par WriteConsoleW (encodage UTF-16 LE) ou WriteConsoleA (sinon), et la lecture
@@ -39,10 +47,15 @@ namespace nkentseu {
 	 * @warning (24/12/2026, constat de documentation) IsEOF, virtuelle pure de NkStream, n'est pas définie ici : la
 	 *          classe reste ABSTRAITE et ne peut pas être instanciée telle quelle. Aucun code du dépôt public ne
 	 *          l'instancie (NKLogger a sa propre énumération homonyme NkConsoleStream, dans NkConsoleSink.h).
+	 *
+	 * @ingroup NKStream
 	 */
 	class NKSTREAM_API NkConsoleStream : public NkStream {
 		public:
-			/** @brief Le flux standard visé. */
+			/**
+			 * @enum StreamType
+			 * @brief Le flux standard visé.
+			 */
 			enum StreamType {
 				NK_INPUT,  ///< Entrée standard.
 				NK_OUTPUT, ///< Sortie standard.
@@ -66,7 +79,10 @@ namespace nkentseu {
 #endif
 			}
 
-			/** @brief Sans effet : la console est toujours ouverte. @return true. */
+			/**
+			 * @brief Sans effet : la console est toujours ouverte.
+			 * @return true.
+			 */
 			bool Open(const char *, uint32) override {
 				return true;
 			}
@@ -118,27 +134,48 @@ namespace nkentseu {
 #endif
 			}
 
-			/** @brief Lit `count` caractères de type CharT. @return Nombre de caractères complets lus. */
+			/**
+			 * @fn Read
+			 * @brief Lit `count` caractères de type CharT sur l'entrée standard (copie octet pour octet).
+			 * @param buffer Destination, d'au moins `count` caractères.
+			 * @param count  Nombre de caractères demandés.
+			 * @return Nombre de caractères complets lus (0 si le flux n'est pas l'entrée).
+			 */
 			template <typename CharT> usize Read(CharT *buffer, usize count) {
 				return ReadRaw(buffer, count * sizeof(CharT)) / sizeof(CharT);
 			}
 
-			/** @brief Écrit `count` caractères de type CharT. @return Nombre de caractères complets écrits. */
+			/**
+			 * @fn Write
+			 * @brief Écrit `count` caractères de type CharT sur la sortie (ou l'erreur) standard.
+			 * @param data  Source, d'au moins `count` caractères.
+			 * @param count Nombre de caractères à écrire.
+			 * @return Nombre de caractères complets écrits.
+			 */
 			template <typename CharT> usize Write(const CharT *data, usize count) {
 				return WriteRaw(data, count * sizeof(CharT)) / sizeof(CharT);
 			}
 
-			/** @brief Non pris en charge par la console. @return false. */
+			/**
+			 * @brief Non pris en charge par la console.
+			 * @return false.
+			 */
 			bool Seek(usize) override {
 				return false;
 			}
 
-			/** @brief Pas de position sur la console. @return 0. */
+			/**
+			 * @brief Pas de position sur la console.
+			 * @return 0.
+			 */
 			usize Tell() const override {
 				return 0;
 			}
 
-			/** @brief Pas de taille sur la console. @return 0. */
+			/**
+			 * @brief Pas de taille sur la console.
+			 * @return 0.
+			 */
 			usize Size() const override {
 				return 0;
 			}

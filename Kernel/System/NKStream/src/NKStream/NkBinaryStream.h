@@ -8,6 +8,13 @@
 
 #pragma once
 
+/**
+ * @file NkBinaryStream.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le flux en mémoire (NkBinaryStream) : un tampon d'octets emprunté ou possédé, qui grandit à l'écriture.
+ * @ingroup NKStream
+ */
+
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKPlatform/NkPlatformInline.h"
 #include "NKCore/NkTypes.h"
@@ -27,6 +34,7 @@
 namespace nkentseu {
 
 	/**
+	 * @class NkBinaryStream
 	 * @brief Flux en mémoire : lecture et écriture dans un tampon d'octets.
 	 *
 	 * Deux façons de le construire :
@@ -36,6 +44,8 @@ namespace nkentseu {
 	 *
 	 * Le contenu commence vide (Size() vaut 0) même sur un tampon emprunté déjà rempli : on y écrit, puis on relit
 	 * après Seek(0). Open et Close n'ont pas d'effet : le flux est toujours ouvert.
+	 *
+	 * @ingroup NKStream
 	 */
 	class NKSTREAM_API NkBinaryStream : public NkStream {
 		public:
@@ -63,7 +73,10 @@ namespace nkentseu {
 				}
 			}
 
-			/** @brief Sans effet : un flux mémoire est toujours ouvert. @return true. */
+			/**
+			 * @brief Sans effet : un flux mémoire est toujours ouvert.
+			 * @return true.
+			 */
 			bool Open(const char *, uint32) override {
 				return true;
 			}
@@ -134,6 +147,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Resize
 			 * @brief Fixe la taille du contenu ; le tampon grandit si besoin. Les octets ajoutés ne sont PAS mis à
 			 *        zéro.
 			 * @param newSize Nouvelle taille, en octets.
@@ -144,6 +158,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Reserve
 			 * @brief Agrandit la capacité à l'avance (sans changer le contenu ni sa taille).
 			 * @param newCapacity Capacité voulue ; sans effet si elle est déjà atteinte.
 			 */
@@ -154,6 +169,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Data
 			 * @brief Début du tampon, en lecture.
 			 * @return Pointeur valide jusqu'à la prochaine écriture qui fait grandir le tampon.
 			 */
@@ -162,6 +178,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Data
 			 * @brief Début du tampon, en écriture.
 			 * @return Pointeur valide jusqu'à la prochaine écriture qui fait grandir le tampon.
 			 */
@@ -170,7 +187,10 @@ namespace nkentseu {
 			}
 
 		private:
-			/// Garantit au moins `required` octets de capacité (doublement, ou exactement `required` si plus grand).
+			/**
+			 * @brief Garantit au moins `required` octets de capacité (doublement, ou exactement `required` si plus grand).
+			 * @param required Capacité voulue, en octets ; sans effet si la capacité suffit déjà.
+			 */
 			void EnsureCapacity(usize required) {
 				if (required > mCapacity) {
 					usize newCapacity = mCapacity * 2;
@@ -181,7 +201,10 @@ namespace nkentseu {
 				}
 			}
 
-			/// Passe sur un tampon neuf possédé par le flux, en recopiant le contenu.
+			/**
+			 * @brief Passe sur un tampon neuf possédé par le flux, en recopiant le contenu.
+			 * @param newCapacity Capacité du tampon neuf, en octets.
+			 */
 			void Reallocate(usize newCapacity) {
 				uint8 *newBuffer = new uint8[newCapacity];
 				if (mBuffer && mSize > 0) {
