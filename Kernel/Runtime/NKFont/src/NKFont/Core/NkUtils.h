@@ -23,6 +23,7 @@
 namespace nkentseu {
 
 	/**
+	 * @struct NkEdge
 	 * @brief Un segment de droite d'un contour, de p0 à p1 (en pixels, après l'échelle).
 	 * @ingroup NKFont
 	 */
@@ -34,6 +35,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkShape
 	 * @brief Une forme fermée faite de segments, que lisent NkRasterizer, NkMSDFGenerator et NkBuildShapeFromGlyph.
 	 * @ingroup NKFont
 	 */
@@ -47,6 +49,7 @@ namespace nkentseu {
 	// ============================================================
 
 	/**
+	 * @class NkRasterizer
 	 * @brief Rasteriseur simple par échantillons : la couverture de chaque pixel d'une NkShape.
 	 * @ingroup NKFont
 	 */
@@ -54,6 +57,7 @@ namespace nkentseu {
 		public:
 			// Rasterization coverage classique (AA)
 			/**
+			 * @fn RasterizeCoverage
 			 * @brief Écrit dans out la couverture de chaque pixel, de 0 (dehors) à 255 (entièrement dedans).
 			 * @param shape La forme à remplir (règle du nombre d'enroulements non nul).
 			 * @param out Image de sortie, un octet par pixel ; l'appelant la possède et la dimensionne.
@@ -69,6 +73,7 @@ namespace nkentseu {
 
 			// Test point inside (non-zero winding)
 			/**
+			 * @fn PointInShape
 			 * @brief Dit si un point est dans la forme (règle du nombre d'enroulements non nul).
 			 * @param shape La forme.
 			 * @param x Abscisse du point, dans le repère des segments.
@@ -82,6 +87,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkMSDFPixel
 	 * @brief Un pixel de champ de distance à trois canaux (rouge, vert, bleu), chacun de 0 à 1.
 	 * @ingroup NKFont
 	 */
@@ -91,12 +97,14 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @class NkMSDFGenerator
 	 * @brief Générateur de champ de distance signée d'une NkShape.
 	 * @ingroup NKFont
 	 */
 	class NkMSDFGenerator {
 		public:
 			/**
+			 * @fn GenerateMSDF
 			 * @brief Écrit le champ de distance signée de la forme : 0,5 sur le bord, plus haut dedans, plus bas dehors.
 			 * @param shape La forme.
 			 * @param out Image de sortie de width x height pixels, lignes contiguës ; l'appelant la possède.
@@ -113,12 +121,14 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @class NkDilation
 	 * @brief Dilatation d'une image d'un octet par pixel : chaque pixel prend le maximum de ses 8 voisins.
 	 * @ingroup NKFont
 	 */
 	class NkDilation {
 		public:
 			/**
+			 * @fn Apply
 			 * @brief Dilate l'image sur place, iterations fois ; les pixels du bord ne changent pas.
 			 * @param pixels L'image, modifiée sur place.
 			 * @param width Largeur en pixels.
@@ -138,6 +148,7 @@ namespace nkentseu {
 		// ============================================================
 
 		/**
+		 * @fn NkBuildShapeFromGlyph
 		 * @brief Construit un NkShape à partir d'un glyphe (TTF/CFF)
 		 *
 		 * - Décode les vertices via GetGlyphShape

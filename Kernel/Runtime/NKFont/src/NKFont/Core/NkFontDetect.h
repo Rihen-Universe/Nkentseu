@@ -39,6 +39,7 @@ namespace nkentseu {
 	// ============================================================
 
 	/**
+	 * @enum NkFontKind
 	 * @brief Classification du type de fonte détectée.
 	 * @ingroup NKFont
 	 */
@@ -63,6 +64,7 @@ namespace nkentseu {
 	// ============================================================
 
 	/**
+	 * @struct NkFontProfile
 	 * @brief Résultat de l'analyse automatique d'une fonte.
 	 *
 	 * Contient les réglages optimaux à utiliser dans NkFontConfig.
@@ -113,6 +115,7 @@ namespace nkentseu {
 	// ============================================================
 
 	/**
+	 * @class NkFontDetector
 	 * @brief Analyse une fonte pour déterminer son type et ses réglages optimaux.
 	 * @note Exemple compilé : Docs/exemples/Runtime/NKFont/premier_atlas.cpp (l'exemple qui était ici citait
 	 *       MakeOptimalConfig, qui n'existe pas ; il est gardé dans Docs/reference/fr/NKFont/NkFontDetector.md).
@@ -121,6 +124,7 @@ namespace nkentseu {
 	class NkFontDetector {
 		public:
 			/**
+			 * @fn Analyze
 			 * @brief Analyse une face de fonte et retourne son profil.
 			 *
 			 * Examine un échantillon de glyphes pour déterminer si la fonte
@@ -138,6 +142,7 @@ namespace nkentseu {
 										 nkft_int32 testCount = 0);
 
 			/**
+			 * @fn AnalyzeBuffer
 			 * @brief Analyse directement depuis un buffer TTF (initialise en interne).
 			 * @param data Les octets de la police ; l'appelant les garde.
 			 * @param size Taille de data en octets.
@@ -147,6 +152,7 @@ namespace nkentseu {
 			static NkFontProfile AnalyzeBuffer(const nkft_uint8 *data, nkft_size size, nkft_int32 faceIndex = 0);
 
 			/**
+			 * @fn AnalyzeFile
 			 * @brief Analyse directement depuis un fichier.
 			 * @param path Chemin du fichier sur le disque (lu par fopen : pas les assets d'un APK).
 			 * @param faceIndex Indice de la face dans une collection (TTC), 0 sinon.
@@ -155,6 +161,7 @@ namespace nkentseu {
 			static NkFontProfile AnalyzeFile(const char *path, nkft_int32 faceIndex = 0);
 
 			/**
+			 * @fn ApplyOptimalConfig
 			 * @brief Crée un NkFontConfig optimal basé sur le profil détecté.
 			 *
 			 * @param profile  Profil retourné par Analyze().
@@ -165,6 +172,7 @@ namespace nkentseu {
 			static void ApplyOptimalConfig(const NkFontProfile &profile, nkft_float32 sizePx, NkFontConfig *outConfig);
 
 			/**
+			 * @fn RecommendsNearestFilter
 			 * @brief Retourne le filtre GPU recommandé pour ce profil.
 			 * @return true = NK_NEAREST, false = NK_LINEAR.
 			 * @param profile Le profil d'Analyze.
@@ -172,6 +180,7 @@ namespace nkentseu {
 			static bool RecommendsNearestFilter(const NkFontProfile &profile);
 
 			/**
+			 * @fn SnapSize
 			 * @brief Retourne la taille d'affichage corrigée.
 			 *
 			 * Pour les polices bitmap, snap à la taille native la plus proche.

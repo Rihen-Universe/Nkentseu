@@ -36,73 +36,87 @@
 // ============================================================
 
 /**
+ * @typedef nkft_uint8
  * @brief Entier non signé de 8 bits (alias de nkentseu::uint8).
  * @ingroup NKFont
  */
 using nkft_uint8 = nkentseu::uint8;
 /**
+ * @typedef nkft_uint16
  * @brief Entier non signé de 16 bits (alias de nkentseu::uint16).
  * @ingroup NKFont
  */
 using nkft_uint16 = nkentseu::uint16;
 /**
+ * @typedef nkft_uint32
  * @brief Entier non signé de 32 bits (alias de nkentseu::uint32).
  * @ingroup NKFont
  */
 using nkft_uint32 = nkentseu::uint32;
 /**
+ * @typedef nkft_uint64
  * @brief Entier non signé de 64 bits (alias de nkentseu::uint64).
  * @ingroup NKFont
  */
 using nkft_uint64 = nkentseu::uint64;
 /**
+ * @typedef nkft_int8
  * @brief Entier signé de 8 bits (alias de nkentseu::int8).
  * @ingroup NKFont
  */
 using nkft_int8 = nkentseu::int8;
 /**
+ * @typedef nkft_int16
  * @brief Entier signé de 16 bits (alias de nkentseu::int16).
  * @ingroup NKFont
  */
 using nkft_int16 = nkentseu::int16;
 /**
+ * @typedef nkft_int32
  * @brief Entier signé de 32 bits (alias de nkentseu::int32).
  * @ingroup NKFont
  */
 using nkft_int32 = nkentseu::int32;
 /**
+ * @typedef nkft_int64
  * @brief Entier signé de 64 bits (alias de nkentseu::int64).
  * @ingroup NKFont
  */
 using nkft_int64 = nkentseu::int64;
 /**
+ * @typedef nkft_float32
  * @brief Flottant de 32 bits (alias de nkentseu::float32).
  * @ingroup NKFont
  */
 using nkft_float32 = nkentseu::float32;
 /**
+ * @typedef nkft_float64
  * @brief Flottant de 64 bits (alias de nkentseu::float64).
  * @ingroup NKFont
  */
 using nkft_float64 = nkentseu::float64;
 /**
+ * @typedef nkft_bool
  * @brief Booléen de NKFont (alias de nkentseu::nk_bool).
  * @ingroup NKFont
  */
 using nkft_bool = nkentseu::nk_bool;
 /**
+ * @typedef nkft_size
  * @brief Taille en octets (alias de nkentseu::usize).
  * @ingroup NKFont
  */
 using nkft_size = nkentseu::usize;
 
 /**
+ * @typedef NkFontCodepoint
  * @brief Codepoint Unicode (valeur entière d'un caractère Unicode).
  * @ingroup NKFont
  */
 using NkFontCodepoint = nkentseu::uint32;
 
 /**
+ * @typedef NkGlyphId
  * @brief Index de glyphe dans la table interne de la fonte.
  * @ingroup NKFont
  */
@@ -181,12 +195,14 @@ static constexpr NkFontCodepoint NKFONT_CODEPOINT_MAX = 0x0010FFFFu;
 namespace nkentseu {
 
 	/**
+	 * @typedef NkRecti
 	 * @brief Rectangle entier (alias de math::NkIntRect).
 	 * @ingroup NKFont
 	 */
 	using NkRecti = math::NkIntRect;
 
 	/**
+	 * @typedef NkRectf
 	 * @brief Rectangle flottant (alias de math::NkFloatRect).
 	 * @ingroup NKFont
 	 */

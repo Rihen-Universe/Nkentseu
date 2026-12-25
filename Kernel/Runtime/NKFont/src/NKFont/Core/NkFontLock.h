@@ -25,6 +25,7 @@ namespace nkentseu {
 	namespace nkfont {
 
 		/**
+		 * @fn NkFontLock
 		 * @brief Rend le verrou récursif que prend tout code qui touche les tampons statiques du rasteriseur.
 		 * @return Le même verrou à chaque appel, créé au premier appel et gardé jusqu'à la fin du programme.
 		 * @note NkFontAtlas::Build, NkMakeGlyphBitmap et NkMakeGlyphBitmapSnapped le prennent déjà : tu n'as pas
