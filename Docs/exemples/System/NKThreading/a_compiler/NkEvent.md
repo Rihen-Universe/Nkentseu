@@ -10,7 +10,7 @@ compilés du module reste à faire.
 valait plus, et ce que l'exemple compilé fait à la place :
 
 - Tout le code de la bibliothèque standard (`std::`, exceptions, gtest, chrono) et les macros `NK_LOG_*` / `NKCore/NkLogger.h` (inexistants) sont retirés ; `NkPrintln("{}")` les remplace.
-- `NkThread::Yield` n'existe pas : une pause se fait avec `NkSemaphore(0).TryAcquireFor(ms)`. `NkThreadPool` n'a pas de `Join()` (le `Shutdown` exécute les tâches restantes) et `Enqueue` ne rend pas de futur.
+- `NkThread::Yield` n'existe pas : une pause se fait avec `NkSemaphore(0).TryAcquireFor(ms)`. `Enqueue` ne rend pas de futur (voir `groupe_fils.cpp` pour `Join()` et un futur par promesse).
 - `NkConditionVariable::WaitUntil` attend un `NkScopedLockMutex` et une échéance absolue (`GetMonotonicTimeMs() + délai`), pas un `NkMutex` ni un délai ; son prédicat est évalué mutex pris et ne doit pas le reprendre (interblocage prouvé).
 - Les tests de durée (45 à 100 ms) et `PulseEphemeralBehavior`, qui dépendent de l'ordonnancement, ne sont pas repris ; Pulse sans fil en attente ne fait rien, et `Set` en AutoReset sans attendant laisse le signal posé jusqu'à sa consommation.
 - Exemple CMake écarté (macro `NKENTSEU_THREADING_DEBUG` cassée) ; le tableau d'événements n'est pas compilable (`NkEvent` non copiable) ; l'enveloppe de débogage cache des méthodes non virtuelles.

@@ -6,6 +6,16 @@ Déplacés le 24/12/2026 depuis la fin de `Kernel/System/NKThreading/src/NKThrea
 compilé : chaque bloc est un fragment, à vérifier avant usage. Les compiler et les ranger avec les exemples
 compilés du module reste à faire.
 
+**Compilés le 25/12/2026 : `../groupe_fils.cpp`** (sortie vérifiée par `../groupe_fils.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- Tout le code de la bibliothèque standard (`std::vector`, `std::atomic`, `std::function`, `std::move`, `std::accumulate`, exceptions, gtest, chrono, `std::thread`) est remplacé par `NkVector`, `NkAtomic`, `traits::NkMove` ; `NKCore/NkLogger.h` et `NK_LOG_*` n'existent pas : `NkPrintln("{}")`.
+- `NkThread::Yield` n'existe pas : l'attente active du MapReduce est remplacée par `Join()` (qui attend aussi les travaux lancés par `ParallelFor`, lequel ne bloque pas).
+- Pas d'exception dans NKThreading : l'exemple 7 consigne l'échec par un code et un compteur atomique ; l'exemple 10 passe par un `NkSharedPtr<NkPromise<T>>` (`SetException` stocke un `void*` sans accesseur, voir NkFuture).
+- Priorité et affinité sont de simples enveloppes de `Enqueue` ; l'exemple 14, déjà en commentaire, et l'exemple 15 (extension future) ne sont pas du code compilable. Exemple 11 (CMake) et 12 (gtest) non repris ; ses vérifications sont refaites par `NkPrintln`.
+- Une tâche soumise après `Shutdown()` est bien ignorée ; `Join()` après `Shutdown()` ne bloque pas.
+- L'enveloppe de débogage (exemple 13) MASQUE `Enqueue` et `Join` (non virtuels) : seuls les appels faits sur le type de l'enveloppe sont tracés.
+
 ```cpp fragment
 // ---------------------------------------------------------------------
 // Exemple 1 : Usage basique - soumission de tâches simples

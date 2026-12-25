@@ -1,0 +1,14 @@
+basique : somme de 0 à 99 = 4950
+ParallelFor : total = 2.49964e+07
+pipeline : sortie = 420
+pool global : tâches faites = 1
+priorité et affinité : tâches exécutées = 2
+pool : 3 travailleurs, 0 en attente, 40 terminées
+gestion d'erreur : 7 échecs consignés sur 50 tâches
+MapReduce : somme des carrés de 1 à 100 = 338350
+grain 256 : 3998000, grain 1 : 3998000, compteur atomique : 1000
+futur : résultat = 42
+Enqueue puis Join : 100 tâches ; ParallelFor correct : oui
+tâche soumise après Shutdown exécutée : non
+GetGlobal depuis 10 fils : 10 tâches exécutées
+pool instrumenté : 2 Enqueue, 1 Join tracés

@@ -32,7 +32,8 @@
  * @brief Le groupe de fils de travail, avec vol de tâches entre les files.
  * @ingroup ThreadPoolTypes
  * @note Exemple compilé : Docs/exemples/System/NKThreading/pool.cpp
- * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkThreadPool.md
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/groupe_fils.cpp (les fragments de a_compiler/NkThreadPool.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkThreadPool.md (trace des fragments)
  */
 
 #pragma once

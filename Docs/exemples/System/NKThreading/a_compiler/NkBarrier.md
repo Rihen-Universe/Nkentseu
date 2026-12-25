@@ -22,7 +22,7 @@ valait plus, et ce que l'exemple compilé fait à la place :
   attend ensuite pour de bon (la barrière compte 4 fils). L'exemple répète `Reset()` jusqu'à ce que les autres fils soient
   partis ; même remarque pour le test `ResetForcesCompletion` de l'exemple 8, dont la « petite pause de 10 ms »
   ne prouve rien ;
-- exemple 7 : `NkThreadPool` n'a pas de `Join()` : c'est `Shutdown()` (qui exécute les tâches restantes), et `Enqueue`
+- exemple 7 : `Join()` du pool est remplacé par `Shutdown()` (qui exécute les tâches restantes) ; `Enqueue`
   prend une tâche sans paramètre ; exemple 2 : `std::atomic<double>` remplacé par un entier dans un `NkAtomic` ;
 - exemple 9 est du CMake (écarté) ; exemple 10 : l'enveloppe cache `Wait()` (non virtuel) et ne compte que les appels
   faits sur elle ;
