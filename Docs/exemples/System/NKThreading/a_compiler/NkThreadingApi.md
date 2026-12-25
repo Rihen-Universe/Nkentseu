@@ -35,7 +35,7 @@ valait plus, et ce que l'exemple compilé fait à la place :
 - exemple 7 : `NK_FOUNDATION_LOG_INFO` existe (NKPlatform/NkFoundationLog.h), `InitializeWindowsThreadingOptimizations`
   et ses frères n'existent pas ; `NKENTSEU_STRINGIZE`, utilisé par NkThreadingApi.h sous `NKENTSEU_THREADING_DEBUG`,
   n'existe pas non plus : définir `NKENTSEU_THREADING_DEBUG` arrête la compilation (« pragma message requires
-  parenthesized string », défaut du CODE, signalé, non corrigé) ;
+  parenthesized string », défaut du CODE, CORRIGÉ le 25/12/2026 : l'en-tête met désormais la valeur en chaîne par une macro locale) ;
 - exemple 8 : `NKENTSEU_ALIGN_64` placé sur la STRUCTURE n'aligne que la structure : les trois compteurs restent aux
   décalages 0, 8 et 16 dans une structure de 64 octets (mesuré), contrairement au commentaire « Offset 0-63, 64-127,
   128-191 » ; pour une ligne de cache par compteur, l'attribut va sur CHAQUE membre (192 octets, décalages 0, 64,

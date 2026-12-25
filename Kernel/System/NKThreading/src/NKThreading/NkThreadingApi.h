@@ -224,6 +224,9 @@
 // SECTION 7 : MESSAGES DE DEBUG OPTIONNELS
 // -------------------------------------------------------------------------
 #ifdef NKENTSEU_THREADING_DEBUG
+// NKENTSEU_STRINGIZE n'existe nulle part (corrigé le 25/12/2026) : mise en chaîne locale, avec développement de la macro.
+#define NKENTSEU_THREADING_STRINGIZE_IMPL(x) #x
+#define NKENTSEU_THREADING_STRINGIZE(x) NKENTSEU_THREADING_STRINGIZE_IMPL(x)
 #pragma message("NKThreading Export Config:")
 #if defined(NKENTSEU_THREADING_BUILD_SHARED_LIB)
 #pragma message("  NKThreading mode: Shared (export)")
@@ -234,7 +237,7 @@
 #else
 #pragma message("  NKThreading mode: DLL import (default)")
 #endif
-#pragma message("  NKENTSEU_THREADING_API = " NKENTSEU_STRINGIZE(NKENTSEU_THREADING_API))
+#pragma message("  NKENTSEU_THREADING_API = " NKENTSEU_THREADING_STRINGIZE(NKENTSEU_THREADING_API))
 #endif
 
 #endif // NKENTSEU_THREADING_NKTHREADINGAPI_H
