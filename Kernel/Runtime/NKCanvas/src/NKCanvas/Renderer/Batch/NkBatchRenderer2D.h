@@ -26,6 +26,7 @@ namespace nkentseu {
 
 		// ── A single draw group (one GPU draw call) ──────────────────────────────
 		/**
+		 * @struct NkBatchGroup
 		 * @brief Un groupe de dessin (un appel GPU) : la texture et le mode de mélange partagés, et la plage d'indices
 		 *        qu'il couvre.
 		 * @ingroup CanvasModule
@@ -39,6 +40,7 @@ namespace nkentseu {
 
 		// =========================================================================
 		/**
+		 * @class NkBatchRenderer2D
 		 * @brief La base commune des moteurs 2D (OpenGL, Vulkan, DirectX 11 et 12, Metal, logiciel) : elle accumule
 		 *        sommets et indices sur le processeur, les groupe par texture et mode de mélange, et passe les lots au
 		 *        backend (SubmitBatches) à la fin de la trame (End) et à chaque changement d'état (mélange, découpe,
@@ -88,12 +90,14 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ReferenceCenter
 				 * @brief Centre du rectangle de reference des politiques d'ajustement.
 				 * @return Le centre du rectangle de conception (mDesignSize / 2), en unités de la vue.
 				 */
 				NkVec2f ReferenceCenter() const noexcept;
 
 				/**
+				 * @fn SetViewInternal
 				 * @brief Pose la vue SANS la marquer custom. Reserve a la machinerie interne
 				 * (NkRenderTexture installe la vue de sa cible offscreen le temps d'un
 				 * rendu, puis restaure) : marquer custom ici, ce serait confisquer le

@@ -37,6 +37,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
+		 * @fn NkRihenLogoSVG
 		 * @brief Le logo complet de Rihen, en SVG, tel quel. 1920x562.
 		 *
 		 * ⚠️ Chaine BRUTE : le SVG contient des guillemets a chaque attribut.
@@ -59,6 +60,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkRihenLogoWidth
 		 * @brief La largeur de rasterisation, en pixels.
 		 *
 		 * 1024 px de large : le logo fait 1920x562, soit un rapport de 3,41. A
@@ -71,6 +73,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkRihenLogoHeight
 		 * @brief La hauteur de rasterisation, deduite du rapport d'origine.
 		 * @return 300 (pixels).
 		 */
@@ -79,6 +82,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkRihenLogoTexId
 		 * @brief L'identifiant de texture, distinct de tous les autres.
 		 *
 		 * ⚠️ Les polices de `NkCanvasGuiApp` occupent `0x4E4B4654` et les deux

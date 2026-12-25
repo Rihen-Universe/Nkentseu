@@ -42,6 +42,7 @@ namespace nkentseu {
 		class NkShader;	 // pas encore implemente dans NKCanvas — placeholder
 
 		/**
+		 * @struct NkRenderStates
 		 * @brief L'état d'un dessin, à la manière de sf::RenderStates : transformation 2D, mode de mélange
 		 *        (NK_BlendMode_Alpha par défaut), texture et shader (nullptr par défaut : couleur des sommets, pipeline
 		 *        2D du backend).
@@ -83,6 +84,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Default
 				 * @brief Etat par defaut (factory accessible en const&).
 				 * @return Une instance statique construite par défaut, partagée.
 				 */

@@ -10,6 +10,7 @@
 namespace nkentseu {
 
 	/**
+	 * @class NkGpuPolicy
 	 * @brief Le choix de la carte graphique, partagé par les backends : indications posées avant la création du
 	 *        contexte, correspondance entre fabricant et identifiant PCI, noms lisibles pour le journal. Sous Windows,
 	 *        le fichier .cpp exporte aussi NvOptimusEnablement et AmdPowerXpressRequestHighPerformance, qui demandent
@@ -21,6 +22,7 @@ namespace nkentseu {
 			// Apply process-level hints before creating the graphics context.
 			// For OpenGL this is best-effort and platform/driver dependent.
 			/**
+			 * @fn ApplyPreContext
 			 * @brief Journalise l'API, la préférence et le fabricant demandés ; puis, pour OpenGL, OpenGL ES et WebGL
 			 *        seulement, et si desc.gpu.enableOpenGLPlatformHints est vrai, pose les indications du système.
 			 *        Sous Linux, ce sont des variables d'environnement (DRI_PRIME, et sous X11
@@ -33,6 +35,7 @@ namespace nkentseu {
 
 			// Helper for backend-specific adapter filtering (DXGI/Vulkan PCI IDs).
 			/**
+			 * @fn MatchesVendorPciId
 			 * @brief Dit si un identifiant de fabricant PCI (DXGI, Vulkan) correspond au fabricant voulu.
 			 * @param pciVendorId L'identifiant PCI du fabricant (par exemple 0x10DE pour Nvidia ; AMD accepte 0x1002 et
 			 *                    0x1022).
@@ -43,12 +46,14 @@ namespace nkentseu {
 			static bool MatchesVendorPciId(uint32 pciVendorId, NkGpuVendor vendor);
 
 			/**
+			 * @fn PreferenceName
 			 * @brief Le nom lisible d'une préférence de carte, pour le journal.
 			 * @param preference La préférence à nommer.
 			 * @return « Default », « LowPower », « HighPerformance », ou « Unknown » ; une chaîne statique.
 			 */
 			static const char *PreferenceName(NkGpuPreference preference);
 			/**
+			 * @fn VendorName
 			 * @brief Le nom lisible d'un fabricant, pour le journal.
 			 * @param vendor Le fabricant à nommer.
 			 * @return « Any », « Nvidia », « AMD », « Intel », « Apple », « Qualcomm », « ARM », « Microsoft », ou «

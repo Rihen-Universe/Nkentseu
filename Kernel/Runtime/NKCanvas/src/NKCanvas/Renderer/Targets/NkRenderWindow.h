@@ -52,6 +52,7 @@ namespace nkentseu {
 		class NkIRenderer2D;
 
 		/**
+		 * @class NkRenderWindow
 		 * @brief La cible de rendu d'une fenêtre : elle crée le contexte graphique (NkContextFactory) et le moteur 2D
 		 *        (NkRenderer2DFactory) de la NkWindow donnée, ouvre et ferme la trame autour de Clear et Display, suit
 		 *        le redimensionnement, le changement de DPI et la perte de surface, et sait capturer l'image présentée.
@@ -92,6 +93,7 @@ namespace nkentseu {
 
 				// ── Validite ───────────────────────────────────────────────────
 				/**
+				 * @fn IsValid
 				 * @brief Retourne true si le contexte + renderer ont ete cree avec succes.
 				 * @return Vrai si le contexte existe et si le moteur 2D est créé et valide.
 				 */
@@ -154,18 +156,20 @@ namespace nkentseu {
 				bool Capture(const char *path) const override;
 
 				/**
+				 * @fn PrepareCapture
 				 * @brief A appeler AVANT l'image a capturer (au moins une image avant) : les
 				 * dorsaux qui ne gardent pas l'image presentee s'y preparent (OpenGL, Metal,
 				 * Direct3D 12 et Vulkan gardent une copie de chaque image presentee a partir
 				 * de la). Sans effet en Direct3D 11 et en logiciel. NkCanvasApp --capture et
 				 * NK_CAPTURE_IMAGE l'appellent.
 				 * (21/12/2026) `garder` faux : on cesse de garder les images (la copie coute a chaque image).
-				 * @param garder Vrai pour garder les images présentées à partir de maintenant, faux pour cesser (la
+				 * @param keep Vrai pour garder les images présentées à partir de maintenant, faux pour cesser (la
 				 *               copie coûte à chaque image).
 				 */
 				void PrepareCapture(bool keep = true);
 
 				/**
+				 * @fn CaptureToImage
 				 * @brief Capture le backbuffer présenté DANS `out` (RGBA32, en mémoire) au lieu d'un fichier,
 				 * pour enregistrer une vidéo du rendu (cf. NKMedia NkVideoRecorder). Direct3D 11, Direct3D 12, Metal,
 				 * logiciel, OpenGL (ES, WebGL) et Vulkan.
@@ -177,6 +181,7 @@ namespace nkentseu {
 
 				// ── Acces avance ───────────────────────────────────────────────
 				/**
+				 * @fn GetContext
 				 * @brief Le contexte graphique de la fenêtre.
 				 * @return Le contexte, ou nullptr si sa création a échoué.
 				 */
@@ -185,6 +190,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetContext
 				 * @brief Le contexte graphique de la fenêtre (lecture seule).
 				 * @return Le contexte, ou nullptr si sa création a échoué.
 				 */
@@ -193,6 +199,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetWindow
 				 * @brief La fenêtre cible.
 				 * @return La NkWindow donnée au constructeur ; elle n'appartient pas à la cible.
 				 */
@@ -201,6 +208,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetWindow
 				 * @brief La fenêtre cible (lecture seule).
 				 * @return La NkWindow donnée au constructeur.
 				 */
@@ -220,6 +228,7 @@ namespace nkentseu {
 				// doivent appeler la meme routine.
 
 				/**
+				 * @fn OnResize
 				 * @brief A appeler depuis le handler NkWindowResizeEvent.
 				 * width/height en pixels PHYSIQUES (post-DPI).
 				 * @param width Nouvelle largeur, en pixels physiques.
@@ -231,6 +240,7 @@ namespace nkentseu {
 				bool OnResize(uint32 width, uint32 height) noexcept;
 
 				/**
+				 * @fn OnDpiChange
 				 * @brief A appeler depuis le handler NkWindowDpiEvent. Recalcule la
 				 * taille physique courante via NkWindow::GetSize() et delegue
 				 * a OnResize. (Le NkWindow a deja absorbe le DPI change a ce
@@ -240,6 +250,7 @@ namespace nkentseu {
 				bool OnDpiChange() noexcept;
 
 				/**
+				 * @fn RecreateSurface
 				 * @brief À appeler au retour d'arrière-plan (Android : NkWindowShownEvent).
 				 * Recrée la surface de présentation depuis le native window courant
 				 * (sinon écran noir après un passage en arrière-plan).

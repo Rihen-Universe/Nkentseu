@@ -49,6 +49,7 @@ namespace nkentseu {
 		// Bridge immediate-mode NKUI -> NKCanvas. Possede les textures uploadees
 		// (atlas police / images), indexees par le texId NKUI.
 		/**
+		 * @class NkUICanvasBackend
 		 * @brief DÉPRÉCIÉ (NKUI est remplacé par NKGui ; utiliser NkGuiCanvasBackend). Le pont qui rend les listes de
 		 *        dessin de NKUI (NkUIContext) par le moteur 2D de NKCanvas, et possède les textures téléversées (atlas
 		 *        de police, images) rangées par l'identifiant de texture de NKUI. Les méthodes ne sont compilées
@@ -68,12 +69,14 @@ namespace nkentseu {
 
 				// renderer : NkIRenderer2D actif (cf. NkRenderWindow / NkRenderer2D).
 				/**
+				 * @fn Init
 				 * @brief Retient le moteur 2D qui dessinera.
 				 * @param renderer Le moteur 2D actif ; il n'appartient pas au pont.
 				 * @return Vrai si le moteur n'est pas nul.
 				 */
 				bool Init(NkIRenderer2D *renderer);
 				/**
+				 * @fn Destroy
 				 * @brief Libère toutes les textures du pont, vide ses tampons et oublie le moteur. Appelé aussi par le
 				 *        destructeur.
 				 */
@@ -82,6 +85,7 @@ namespace nkentseu {
 				// Rend toutes les couches du contexte NKUI. A appeler entre
 				// Begin()/End() de la cible. fbW/fbH = taille framebuffer (clip).
 				/**
+				 * @fn Submit
 				 * @brief Téléverse d'abord les atlas de police que NKUI marque comme modifiés, puis dessine toutes les
 				 *        couches du contexte NKUI, commande par commande, avec leur découpe et leur texture. À appeler
 				 *        entre Begin et End de la cible ; ne fait rien sans moteur.
@@ -94,6 +98,7 @@ namespace nkentseu {
 				// Upload / mise a jour d'une texture NKUI (texId != 0).
 				// RGBA8 : data = w*h*4. Gray8 : data = w*h (etendu en RGBA blanc + alpha).
 				/**
+				 * @fn UploadTextureRGBA8
 				 * @brief Crée ou met à jour la texture d'un identifiant NKUI à partir de pixels RGBA8 ; la texture est
 				 *        recréée si sa taille change, et filtrée en linéaire.
 				 * @param texId L'identifiant de texture de NKUI, non nul.
@@ -105,6 +110,7 @@ namespace nkentseu {
 				 */
 				bool UploadTextureRGBA8(uint32 texId, const uint8 *data, int32 width, int32 height);
 				/**
+				 * @fn UploadTextureGray8
 				 * @brief Comme UploadTextureRGBA8, pour une image à un octet par pixel : chaque octet devient l'alpha
 				 *        d'un pixel blanc.
 				 * @param texId L'identifiant de texture de NKUI, non nul.
@@ -115,6 +121,7 @@ namespace nkentseu {
 				 */
 				bool UploadTextureGray8(uint32 texId, const uint8 *data, int32 width, int32 height);
 				/**
+				 * @fn HasTexture
 				 * @brief Dit si le pont possède déjà une texture pour cet identifiant.
 				 * @param texId L'identifiant de texture de NKUI.
 				 * @return Vrai si une texture existe ; toujours faux pour 0.

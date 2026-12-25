@@ -19,6 +19,7 @@ namespace nkentseu {
 
 	// -------------------------------------------------------------------------
 	/**
+	 * @struct NkSoftwareFramebuffer
 	 * @brief Une image en mémoire centrale pour le rendu logiciel : pixels de 4 octets (BGRA sous Windows, RGBA
 	 *        ailleurs, voir NkSWPixel.h), tampon de profondeur facultatif et rectangle de rognage, avec ses primitives
 	 *        de dessin (points, segments, rectangles, triangles).
@@ -26,15 +27,18 @@ namespace nkentseu {
 	 */
 	struct NkSoftwareFramebuffer {
 			/**
+			 * @typedef Vertex
 			 * @brief Un sommet : x et y en pixels, z la profondeur (plus petit = plus proche).
 			 */
 			using Vertex = math::NkVec3;
 			/**
+			 * @typedef Color
 			 * @brief Une couleur à quatre composantes de 0 à 255 (math::NkColor).
 			 */
 			using Color = math::NkColor;
 
 			/**
+			 * @struct VertexColor
 			 * @brief Un sommet et sa couleur, pour FillTriangleInterpolated.
 			 */
 			struct VertexColor {
@@ -64,6 +68,7 @@ namespace nkentseu {
 			bool depthEnabled = true;
 
 			/**
+			 * @fn Resize
 			 * @brief Change la taille de l'image : les pixels repassent à zéro (noir transparent), le rognage couvre
 			 *        toute l'image et, si la profondeur est active, elle repart à 1.
 			 * @param w La largeur en pixels.
@@ -87,6 +92,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Clear
 			 * @brief Remplit toute l'image d'une couleur (sans tenir compte du rognage), et remet la profondeur à 1 si
 			 *        elle est active.
 			 * @param r Le rouge (0 par défaut).
@@ -104,6 +110,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ClearDepth
 			 * @brief Remplit le tampon de profondeur d'une valeur ; rien si la profondeur est coupée. Le tampon est
 			 *        recréé s'il n'a plus la taille de l'image.
 			 * @param clearValue La valeur écrite (1 par défaut, le plus lointain).
@@ -124,6 +131,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn EnableDepthBuffer
 			 * @brief Active la profondeur, et crée alors le tampon rempli de clearValue, ou la coupe et libère le
 			 *        tampon.
 			 * @param enabled Vrai pour activer (par défaut), faux pour couper.
@@ -141,6 +149,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn HasDepthBuffer
 			 * @brief Dit si un tampon de profondeur utilisable existe.
 			 * @return Vrai si la profondeur est active et que son tampon a la taille de l'image.
 			 */
@@ -150,6 +159,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn RowPtr
 			 * @brief Donne le début d'une ligne de pixels, sans vérifier y.
 			 * @param y La ligne (0 en haut), à garder sous height.
 			 * @return Le premier octet de la ligne ; la suivante est stride octets plus loin.
@@ -159,6 +169,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn RowPtr
 			 * @brief Donne le début d'une ligne de pixels, en lecture seule, sans vérifier y.
 			 * @param y La ligne (0 en haut), à garder sous height.
 			 * @return Le premier octet de la ligne.
@@ -168,6 +179,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SetPixel
 			 * @brief Écrit un pixel tel quel : hors de l'image, rien ; le rognage, la profondeur et le mélange ne sont
 			 *        pas appliqués.
 			 * @param x La colonne.
@@ -184,6 +196,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetPixel
 			 * @brief Lit un pixel, quel que soit l'ordre des octets en mémoire.
 			 * @param x La colonne.
 			 * @param y La ligne.
@@ -199,6 +212,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DrawPoint
 			 * @brief Dessine un point : rien hors de l'image ou du rognage, ni si le test de profondeur échoue ; sinon
 			 *        le pixel est écrit, mélangé si blend est vrai et a inférieur à 255.
 			 * @param x La colonne (peut être négative : le point est alors ignoré).
@@ -225,6 +239,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DrawLine
 			 * @brief Dessine un segment d'un pixel de large (algorithme de Bresenham), extrémités comprises ; chaque
 			 *        pixel passe par DrawPoint, avec une profondeur interpolée de z0 à z1.
 			 * @param x0 Colonne du début.
@@ -268,6 +283,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DrawRect
 			 * @brief Dessine le contour d'un rectangle, d'un pixel de large, par quatre DrawLine ; rien si w ou h n'est
 			 *        pas positif.
 			 * @param x La colonne du coin haut gauche.
@@ -295,6 +311,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn FillRect
 			 * @brief Remplit un rectangle, rogné par le rectangle de rognage, ligne par ligne. La profondeur n'est ni
 			 *        testée ni écrite. Sans mélange, l'alpha écrit est 255.
 			 * @param x La colonne du coin haut gauche.
@@ -331,6 +348,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DrawTriangle
 			 * @brief Dessine les trois côtés d'un triangle (coordonnées arrondies au pixel) par DrawLine, avec la
 			 *        profondeur de chaque sommet.
 			 * @param v0 Premier sommet.
@@ -353,6 +371,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DrawTriangle
 			 * @brief Dessine les trois côtés d'un triangle donné en pixels entiers (voir l'autre DrawTriangle).
 			 * @param x0 Colonne du premier sommet.
 			 * @param y0 Ligne du premier sommet.
@@ -378,6 +397,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn FillTriangle
 			 * @brief Remplit un triangle d'une couleur unie (FillTriangleInterpolated avec la même couleur aux trois
 			 *        sommets).
 			 * @param v0 Premier sommet.
@@ -396,6 +416,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn FillTriangle
 			 * @brief Remplit un triangle donné en pixels entiers (voir l'autre FillTriangle).
 			 * @param x0 Colonne du premier sommet.
 			 * @param y0 Ligne du premier sommet.
@@ -421,6 +442,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn FillTriangleInterpolated
 			 * @brief Remplit un triangle dont chaque sommet porte sa couleur (voir l'autre FillTriangleInterpolated).
 			 * @param v0 Premier sommet et sa couleur.
 			 * @param v1 Deuxième sommet et sa couleur.
@@ -433,6 +455,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn FillTriangleInterpolated
 			 * @brief Remplit un triangle, dans les deux sens de rotation, en dégradé : un pixel est peint si son centre
 			 *        est dans le triangle (bords compris) et dans le rognage ; couleur et profondeur sont interpolées
 			 *        par coordonnées barycentriques, puis la profondeur est testée et écrite. Un triangle d'aire nulle
@@ -517,6 +540,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SetClipRect
 			 * @brief Pose le rectangle de rognage (un seul, pas une pile), intersecté avec l'image ; un rectangle vide
 			 *        ou hors de l'image rogne tout.
 			 * @param x La colonne du coin haut gauche.
@@ -546,6 +570,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ResetClipRect
 			 * @brief Rend le rognage à toute l'image.
 			 */
 			void ResetClipRect() {
@@ -556,6 +581,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Swap
 			 * @brief Échange tout le contenu (pixels, profondeur, tailles, rognage, réglage de profondeur) avec une
 			 *        autre image, sans copie.
 			 * @param other L'autre image.
@@ -574,6 +600,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn IsValid
 			 * @brief Dit si l'image a des pixels.
 			 * @return Vrai si la largeur et la hauteur sont positives et les pixels alloués.
 			 */
@@ -679,6 +706,7 @@ namespace nkentseu {
 
 	// -------------------------------------------------------------------------
 	/**
+	 * @struct NkSoftwareContextData
 	 * @brief Les poignées natives qui présentent l'image à l'écran, selon la plateforme (DIBSection sous Windows,
 	 *        XImage sous Xlib, tampon partagé sous Wayland, etc.), et la taille présentée.
 	 * @ingroup CanvasModule
@@ -724,6 +752,7 @@ namespace nkentseu {
 
 	// -------------------------------------------------------------------------
 	/**
+	 * @class NkSoftwareContext
 	 * @brief Le contexte graphique logiciel : le dessin se fait sur le processeur dans une image arrière
 	 *        (NkSoftwareFramebuffer) ; EndFrame l'échange avec l'image avant, que Present copie dans la fenêtre par le
 	 *        moyen natif de la plateforme.
@@ -750,6 +779,7 @@ namespace nkentseu {
 			bool SupportsCompute() const override;
 
 			/**
+			 * @fn GetBackBuffer
 			 * @brief Donne l'image arrière, celle où l'on dessine pendant l'image courante ; BeginFrame la remplit de
 			 *        noir.
 			 * @return L'image arrière (possédée par le contexte).
@@ -759,6 +789,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetFrontBuffer
 			 * @brief Donne l'image avant : la dernière image terminée par EndFrame, celle que Present envoie à la
 			 *        fenêtre.
 			 * @return L'image avant (possédée par le contexte).

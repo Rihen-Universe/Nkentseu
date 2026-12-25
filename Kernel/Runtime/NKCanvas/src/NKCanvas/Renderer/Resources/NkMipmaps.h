@@ -35,6 +35,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
+		 * @fn NkMipLevelCount
 		 * @brief Nombre de niveaux d'une image w x h (niveau 0 compris) : 1 + floor(log2(max(w, h))).
 		 * @param w Largeur du niveau 0, en pixels.
 		 * @param h Hauteur du niveau 0, en pixels.
@@ -43,16 +44,18 @@ namespace nkentseu {
 		uint32 NkMipLevelCount(uint32 w, uint32 h);
 
 		/**
+		 * @fn NkMipLevelSize
 		 * @brief Taille du niveau `niveau` : max(1, d >> niveau).
 		 * @param w Largeur du niveau 0, en pixels.
 		 * @param h Hauteur du niveau 0, en pixels.
-		 * @param niveau Le niveau voulu, 0 pour l'image d'origine ; à partir de 32, les tailles valent 1.
+		 * @param level Le niveau voulu, 0 pour l'image d'origine ; à partir de 32, les tailles valent 1.
 		 * @param lw Reçoit la largeur du niveau, au moins 1.
 		 * @param lh Reçoit la hauteur du niveau, au moins 1.
 		 */
 		void NkMipLevelSize(uint32 w, uint32 h, uint32 level, uint32 &lw, uint32 &lh);
 
 		/**
+		 * @struct NkMipChain
 		 * @brief Les niveaux 1..n-1 d'une image, contigus (le niveau 0 reste celui de l'appelant).
 		 * @ingroup CanvasModule
 		 */
@@ -63,14 +66,16 @@ namespace nkentseu {
 				uint32 height = 0;
 
 				/**
+				 * @fn Level
 				 * @brief Octets du niveau `niveau` ; `base` = les pixels du niveau 0.
 				 * @param base Les pixels du niveau 0, gardés par l'appelant.
-				 * @param niveau Le niveau voulu.
+				 * @param level Le niveau voulu.
 				 * @return base pour le niveau 0, l'adresse du niveau dans pixels pour les niveaux 1 à levels - 1,
 				 *         nullptr au-delà.
 				 */
 				const uint8 *Level(const uint8 *base, uint32 level) const;
 				/**
+				 * @fn ByteSize
 				 * @brief Octets des niveaux 1..n-1 (le niveau 0 n'est pas compte).
 				 * @return Le nombre d'octets de pixels, niveau 0 non compris.
 				 */
@@ -80,21 +85,25 @@ namespace nkentseu {
 		};
 
 		/**
-		 * @brief Calcule les niveaux de `rgba` (w x h, RGBA8 jointif, droit). `premultiplie` = false : moyenne naive des
+		 * @fn NkBuildMipChain
+		 * @brief Calcule les niveaux de `rgba` (w x h, RGBA8 jointif, droit). `premultiplie` = false : moyenne naive
+		 *        des
 		 * quatre canaux (contre-epreuve des bancs : le liseré reapparait). Rend false si rien a faire (w ou h = 0).
 		 * @param rgba Les pixels du niveau 0, RGBA8 non prémultiplié, w x h, jointifs.
 		 * @param w Largeur du niveau 0, en pixels.
 		 * @param h Hauteur du niveau 0, en pixels.
 		 * @param out Reçoit les niveaux 1 et suivants ; il est vidé d'abord, et width, height et levels y sont posés.
-		 * @param premultiplie Vrai (défaut) pour moyenner en alpha prémultiplié ; faux pour la moyenne naïve des quatre
-		 *                     canaux, qui sert de contre-épreuve aux bancs.
+		 * @param premultiplied Vrai (défaut) pour moyenner en alpha prémultiplié ; faux pour la moyenne naïve des
+		 *                     quatre canaux, qui sert de contre-épreuve aux bancs.
 		 * @return Vrai si la chaîne est calculée (ou si l'image n'a qu'un niveau) ; faux si rgba est nul ou si une
 		 *         taille est nulle.
 		 */
 		bool NkBuildMipChain(const uint8 *rgba, uint32 w, uint32 h, NkMipChain &out, bool premultiplied = true);
 
 		/**
-		 * @brief CONTRE-EPREUVES DES BANCS SEULEMENT (jamais posee par un jeu) : 0 = aucune ; 1 = chaque niveau est pris au
+		 * @fn NkMipmapsBenchMutation
+		 * @brief CONTRE-EPREUVES DES BANCS SEULEMENT (jamais posee par un jeu) : 0 = aucune ; 1 = chaque niveau est
+		 *        pris au
 		 * niveau 0 (un texel sur 2^n, aucune moyenne) ; 2 = le niveau 1 est decale d'un pixel ; 3 = moyenne naive
 		 * (alpha non premultiplie). Le banc doit alors ROUGIR : sinon il ne mesure rien.
 		 * @param mode 0 pour aucune mutation ; 1 chaque niveau pris au niveau 0 sans moyenne ; 2 le niveau 1 décalé
@@ -103,13 +112,15 @@ namespace nkentseu {
 		void NkMipmapsBenchMutation(int32 mode);
 
 		/**
+		 * @fn NkMipmapsSetImage
 		 * @brief Un identifiant d'image (televersee par NkGuiCanvasBackend::UploadImageRGBA) veut-il ses niveaux ? Le
 		 * moteur de jeu pose le reglage avant de televerser ; absent = false (le comportement d'avant).
 		 * @param texId L'identifiant de l'image, celui de NkGuiCanvasBackend::UploadImageRGBA.
-		 * @param actif Vrai pour lui demander ses niveaux, faux pour ne plus les demander.
+		 * @param active Vrai pour lui demander ses niveaux, faux pour ne plus les demander.
 		 */
 		void NkMipmapsSetImage(uint32 texId, bool active);
 		/**
+		 * @fn NkMipmapsRequestedImage
 		 * @brief Dit si une image a demandé ses niveaux par NkMipmapsSetImage. Le registre est global et sans verrou
 		 *        : un seul fil doit s'en servir.
 		 * @param texId L'identifiant de l'image.

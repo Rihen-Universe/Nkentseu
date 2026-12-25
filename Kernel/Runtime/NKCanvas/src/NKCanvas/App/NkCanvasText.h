@@ -51,6 +51,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
+		 * @fn NkTextWidth
 		 * @brief Largeur d'une chaine, en pixels. 0 si la police ou le texte manque.
 		 * @param f La police ; peut être nulle.
 		 * @param s Le texte, chaîne terminée par zéro ; peut être nul.
@@ -61,10 +62,11 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkTextLineHeight
 		 * @brief Hauteur d'une ligne. `secours` sert quand la police n'est pas chargee —
 		 * une mise en page qui divise par zero est pire qu'une mise en page fausse.
 		 * @param f La police ; peut être nulle ou sans face chargée.
-		 * @param secours La hauteur rendue quand la police n'est pas chargée.
+		 * @param backup La hauteur rendue quand la police n'est pas chargée.
 		 * @return La hauteur de ligne de la police, ou secours.
 		 */
 		inline float32 NkTextLineHeight(nkgui::NkGuiFont *f, float32 backup) noexcept {
@@ -72,6 +74,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkDrawText
 		 * @brief Texte cale a gauche, `topY` etant le HAUT du texte.
 		 * `maxWidth >= 0` tronque proprement au lieu de deborder.
 		 * @param dl La liste de dessin de NKGui où écrire.
@@ -90,6 +93,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkTextCentered
 		 * @brief Texte centre horizontalement sur `cx`.
 		 * @param dl La liste de dessin de NKGui où écrire.
 		 * @param f La police ; sans police chargée, rien n'est écrit.
@@ -104,6 +108,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkTextCenteredSize
 		 * @brief Texte centre horizontalement sur `cx`, a une TAILLE donnee (hauteur de ligne en
 		 * pixels). La police est chargee a une taille de base ; on l'echelonne par
 		 *     echelle = taille / hauteur de ligne de base,
@@ -117,7 +122,7 @@ namespace nkentseu {
 		 * @param topY Le haut du texte, en pixels.
 		 * @param s Le texte.
 		 * @param c La couleur du texte.
-		 * @param taille La hauteur de ligne voulue, en pixels ; nulle ou négative, rien n'est écrit.
+		 * @param size La hauteur de ligne voulue, en pixels ; nulle ou négative, rien n'est écrit.
 		 */
 		inline void NkTextCenteredSize(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *f, float32 cx, float32 topY,
 										const char *s, const nkgui::NkColor &c, float32 size) noexcept {
@@ -131,10 +136,11 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkTextRightAligned
 		 * @brief Texte cale a droite de `droite`.
 		 * @param dl La liste de dessin de NKGui où écrire.
 		 * @param f La police ; sans police chargée, rien n'est écrit.
-		 * @param droite L'abscisse où finit le texte, en pixels.
+		 * @param right L'abscisse où finit le texte, en pixels.
 		 * @param topY Le haut du texte, en pixels.
 		 * @param s Le texte.
 		 * @param c La couleur du texte.
@@ -145,6 +151,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkTextInBox
 		 * @brief Centre dans une boite, horizontalement ET verticalement.
 		 * C'est la forme d'un libelle de bouton — celle qu'on veut neuf fois sur
 		 * dix, et que personne n'ecrit juste du premier coup.

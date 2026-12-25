@@ -12,6 +12,7 @@ namespace nkentseu {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 
 	/**
+	 * @enum NkPFDFlags
 	 * @brief Les drapeaux du PIXELFORMATDESCRIPTOR de Windows (mêmes valeurs que PFD_*), combinables avec l'opérateur |
 	 *        ; NK_PFDFlags_Default vaut fenêtre, OpenGL et double tampon. Les anciens alias en casse mixte
 	 *        (DrawToWindow, Default...) portent désormais le nom de la valeur principale.
@@ -42,6 +43,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @fn operator|
 	 * @brief Combine deux ensembles de drapeaux (OU bit à bit).
 	 * @param a Le premier ensemble de drapeaux.
 	 * @param b Le second ensemble de drapeaux.
@@ -52,6 +54,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @enum NkPFDPixelType
 	 * @brief Le type de pixel du format (PFD_TYPE_RGBA ou PFD_TYPE_COLORINDEX) ; les anciens alias RGBA et
 	 *        ColorIndex portent désormais le nom de la valeur principale.
 	 * @ingroup CanvasModule
@@ -67,6 +70,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkWGLFallbackPixelFormat
 	 * @brief Le format de pixel de l'amorce WGL sous Windows : celui posé sur une fenêtre jetable pour créer le
 	 *        contexte provisoire qui charge les extensions WGL, avant le vrai format. Par défaut 32 bits de couleur
 	 *        dont 8 d'alpha, 24 de profondeur, 8 de stencil, double tampon. Hors Windows, la structure est vide et ses
@@ -85,6 +89,7 @@ namespace nkentseu {
 			NkPFDFlags flags = NkPFDFlags::NK_PFDFlags_Default;
 
 			/**
+			 * @fn Minimal
 			 * @brief Un format réduit : 24 bits de couleur sans alpha, 16 de profondeur, sans stencil.
 			 * @return Le format réduit.
 			 */
@@ -98,6 +103,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Standard
 			 * @brief Le format par défaut de la structure.
 			 * @return Le format par défaut.
 			 */
@@ -106,6 +112,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn HighPrecision
 			 * @brief Un format à 32 bits de profondeur (le reste par défaut).
 			 * @return Le format à profondeur 32 bits.
 			 */
@@ -117,6 +124,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SingleBuffer
 			 * @brief Le format par défaut, mais à simple tampon (fenêtre et OpenGL, sans double tampon).
 			 * @return Le format à simple tampon.
 			 */

@@ -32,6 +32,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
+		 * @struct NkSWVertex
 		 * @brief Un sommet tel que le balayage le lit : position en pixels, couleur 0..255, uv.
 		 * @ingroup CanvasModule
 		 */
@@ -42,6 +43,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkSWSpan
 		 * @brief Les valeurs portees par une ligne au premier pixel couvert, et leur pas par pixel.
 		 * @ingroup CanvasModule
 		 */
@@ -53,11 +55,12 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkSWCoveredLines
 		 * @brief Les lignes dont le centre tombe dans [yHaut, yBas) : de `premiere` a `derniere` comprises.
-		 * @param yHaut Le haut de la zone, en pixels (bord inclus).
-		 * @param yBas Le bas de la zone, en pixels (bord exclu).
-		 * @param premiere Reçoit l'indice de la première ligne couverte, ceil(yHaut - 0,5).
-		 * @param derniere Reçoit l'indice de la dernière ligne couverte, ceil(yBas - 0,5) - 1 ; inférieur à premiere si
+		 * @param yTop Le haut de la zone, en pixels (bord inclus).
+		 * @param yBottom Le bas de la zone, en pixels (bord exclu).
+		 * @param first Reçoit l'indice de la première ligne couverte, ceil(yHaut - 0,5).
+		 * @param last Reçoit l'indice de la dernière ligne couverte, ceil(yBas - 0,5) - 1 ; inférieur à premiere si
 		 *                 aucune ligne n'est couverte.
 		 */
 		inline void NkSWCoveredLines(float32 yTop, float32 yBottom, int32 &first, int32 &last) noexcept {
@@ -66,11 +69,12 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkSWCoveredPixels
 		 * @brief Les pixels d'une ligne dont le centre tombe dans [xLeft, xRight) : de `premier` a `dernier` compris.
 		 * @param xLeft Le bord gauche, en pixels (inclus).
 		 * @param xRight Le bord droit, en pixels (exclu).
-		 * @param premier Reçoit l'indice du premier pixel couvert, ceil(xLeft - 0,5).
-		 * @param dernier Reçoit l'indice du dernier pixel couvert, ceil(xRight - 0,5) - 1 ; inférieur à premier si
+		 * @param first Reçoit l'indice du premier pixel couvert, ceil(xLeft - 0,5).
+		 * @param last Reçoit l'indice du dernier pixel couvert, ceil(xRight - 0,5) - 1 ; inférieur à premier si
 		 *                aucun pixel n'est couvert.
 		 */
 		inline void NkSWCoveredPixels(float32 xLeft, float32 xRight, int32 &first, int32 &last) noexcept {
@@ -79,6 +83,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkSWUniformChannel
 		 * @brief Un canal est UNI sur un span quand il varie de moins d'un demi-niveau sur TOUTE sa longueur (le chemin
 		 * rapide peint alors une seule valeur). Avant le 19/11, le test portait sur le pas PAR PIXEL : un degrade
 		 * lent (un halo qui s'eteint sur 150 pixels) passait pour uni et devenait un aplat par ligne.
@@ -93,6 +98,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkSWOnEdge
 		 * @brief La valeur d'une arete (a -> b) a la hauteur y. Le parametre est borne a l'arete : une ligne n'est
 		 * balayee que si son centre est dans le triangle, mais l'arrondi peut deborder d'un epsilon.
 		 * @param a Le sommet de départ de l'arête.
@@ -123,7 +129,8 @@ namespace nkentseu {
 		}
 
 		/**
-		 * @brief Balaye un triangle dans la zone [cx0, cx1) x [cy0, cy1) et appelle `peindre(const NkSWSpan &)` pour
+		 * @fn NkSWScanTriangle
+		 * @brief Balaye un triangle dans la zone [cx0, cx1) x [cy0, cy1) et appelle `paint(const NkSWSpan &)` pour
 		 * chaque ligne non vide.
 		 * @param s0 Le premier sommet du triangle, en pixels (l'ordre n'importe pas : la fonction les trie par y).
 		 * @param s1 Le deuxième sommet du triangle.
@@ -132,8 +139,8 @@ namespace nkentseu {
 		 * @param cy0 Le bord haut de la zone de découpe, en pixels (inclus).
 		 * @param cx1 Le bord droit de la zone de découpe, en pixels (exclu).
 		 * @param cy1 Le bord bas de la zone de découpe, en pixels (exclu).
-		 * @param peindre L'appelable reçu pour chaque ligne non vide, avec un const NkSWSpan & : les pixels x0 à x1 de
-		 *                la ligne y, la valeur au centre de x0 et le pas par pixel.
+		 * @param paint L'appelable reçu pour chaque ligne non vide, avec un const NkSWSpan & : les pixels x0 à x1 de la
+		 *              ligne y, la valeur au centre de x0 et le pas par pixel.
 		 */
 		template <typename FnSpan>
 		inline void NkSWScanTriangle(const NkSWVertex &s0, const NkSWVertex &s1, const NkSWVertex &s2, int32 cx0,

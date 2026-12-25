@@ -79,6 +79,7 @@ namespace nkentseu {
 		class NkTexture;
 
 		/**
+		 * @class NkMaterial
 		 * @brief Un matériau 2D : un nuanceur (NkShader) qu'il ne possède pas, un mode de mélange, une texture
 		 *        principale, et des valeurs d'uniformes et de textures gardées par nom. Apply les pose sur le nuanceur
 		 *        ; States les pose puis rend les états de rendu à passer à target.Draw(objet, materiau.States()).
@@ -95,16 +96,19 @@ namespace nkentseu {
 				NkMaterial(const NkMaterial &) = default;
 				NkMaterial(NkMaterial &&) noexcept = default;
 				/**
+				 * @fn operator=
 				 * @brief Copie le nuanceur référencé, le mélange, la texture principale, les uniformes et les textures.
 				 */
 				NkMaterial &operator=(const NkMaterial &) = default;
 				/**
+				 * @fn operator=
 				 * @brief Déplace le contenu d'un autre matériau.
 				 */
 				NkMaterial &operator=(NkMaterial &&) noexcept = default;
 
 				// ── Shader rattache ────────────────────────────────────────────
 				/**
+				 * @fn SetShader
 				 * @brief Rattache le nuanceur.
 				 * @param s Le nuanceur, qui doit vivre plus longtemps que le matériau ; nullptr pour aucun.
 				 */
@@ -113,6 +117,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetShader
 				 * @brief Le nuanceur rattaché.
 				 * @return Le nuanceur, ou nullptr.
 				 */
@@ -121,6 +126,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetShader
 				 * @brief Le nuanceur rattaché, en lecture.
 				 * @return Le nuanceur, ou nullptr.
 				 */
@@ -130,6 +136,7 @@ namespace nkentseu {
 
 				// ── Etats GPU par defaut ───────────────────────────────────────
 				/**
+				 * @fn SetBlendMode
 				 * @brief Change le mode de mélange rendu par States.
 				 * @param m Le mode de mélange.
 				 */
@@ -138,6 +145,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetBlendMode
 				 * @brief Le mode de mélange.
 				 * @return Le mode de mélange (NK_BlendMode_Alpha par défaut).
 				 */
@@ -146,6 +154,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetMainTexture
 				 * @brief Change la texture principale rendue par States.
 				 * @param tex La texture, non possédée ; nullptr pour aucune.
 				 */
@@ -154,6 +163,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetMainTexture
 				 * @brief La texture principale.
 				 * @return La texture, ou nullptr.
 				 */
@@ -163,6 +173,7 @@ namespace nkentseu {
 
 				// ── Uniformes scalaires/vectoriels (cumules, Apply() les pose) ─
 				/**
+				 * @fn SetFloat
 				 * @brief Garde un uniforme flottant ; une valeur de même nom et de même type est remplacée.
 				 * @param name Le nom de l'uniforme dans le nuanceur.
 				 * @param v La valeur.
@@ -172,6 +183,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetVec2
 				 * @brief Garde un uniforme vec2 ; une valeur de même nom et de même type est remplacée.
 				 * @param name Le nom de l'uniforme.
 				 * @param x La composante x.
@@ -183,6 +195,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetVec3
 				 * @brief Garde un uniforme vec3 ; une valeur de même nom et de même type est remplacée.
 				 * @param name Le nom de l'uniforme.
 				 * @param x La composante x.
@@ -195,6 +208,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetVec4
 				 * @brief Garde un uniforme vec4 ; une valeur de même nom et de même type est remplacée.
 				 * @param name Le nom de l'uniforme.
 				 * @param x La composante x.
@@ -208,6 +222,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetColor
 				 * @brief Garde une couleur comme uniforme vec4, chaque canal ramené de 0..255 à 0..1.
 				 * @param name Le nom de l'uniforme.
 				 * @param c La couleur.
@@ -218,6 +233,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetMat4
 				 * @brief Garde un uniforme mat4 ; une valeur de même nom et de même type est remplacée.
 				 * @param name Le nom de l'uniforme.
 				 * @param mat16 Les 16 flottants de la matrice, non nuls, tels que le nuanceur les attend.
@@ -228,6 +244,7 @@ namespace nkentseu {
 
 				// ── Uniforme texture (slot indexe) ─────────────────────────────
 				/**
+				 * @fn SetTexture
 				 * @brief Garde une texture à lier à un uniforme d'échantillonneur ; une liaison de même nom est
 				 *        remplacée.
 				 * @param name Le nom de l'uniforme d'échantillonneur.
@@ -251,6 +268,7 @@ namespace nkentseu {
 
 				// ── Application des uniformes au shader (avant draw) ───────────
 				/**
+				 * @fn Apply
 				 * @brief Upload tous les uniformes accumules sur le NkShader rattache.
 				 * Appele automatiquement par States() — l'app peut aussi
 				 * l'invoquer manuellement (ex. apres avoir change un uniform
@@ -285,6 +303,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn States
 				 * @brief Retourne un NkRenderStates pret a passer a target.Draw(drawable, mat.States()).
 				 * L'Apply() est invoque implicitement (uniformes uploades juste avant).
 				 * @return Les états de rendu : le mélange, la texture principale et le nuanceur du matériau, la
@@ -303,6 +322,7 @@ namespace nkentseu {
 			private:
 				struct Uniform {
 						/**
+						 * @enum Kind
 						 * @brief Le type d'un uniforme gardé : flottant, vec2, vec3, vec4 ou mat4.
 						 */
 						enum Kind : uint8 { NK_Uniform_Float, NK_Uniform_Vec2, NK_Uniform_Vec3, NK_Uniform_Vec4, NK_Uniform_Mat4 };

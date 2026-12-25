@@ -42,6 +42,7 @@ namespace nkentseu {
 	// Descripteurs
 	// -----------------------------------------------------------------------
 	/**
+	 * @struct NkComputeBufferDesc
 	 * @brief La description d'un tampon de calcul : taille en octets, lecture par le processeur (relecture), écriture
 	 *        par le processeur (envoi), accès atomiques, et données initiales facultatives.
 	 * @ingroup CanvasModule
@@ -56,6 +57,7 @@ namespace nkentseu {
 
 	// Handles opaques (pas de templates pour rester compatible C linkage)
 	/**
+	 * @struct NkComputeBuffer
 	 * @brief Un tampon de calcul : un handle opaque propre au backend, sa taille en octets, et valid (faux si la
 	 *        création a échoué).
 	 * @ingroup CanvasModule
@@ -67,6 +69,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkComputeShader
 	 * @brief Un nuanceur de calcul : un handle opaque propre au backend, et valid.
 	 * @ingroup CanvasModule
 	 */
@@ -76,6 +79,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkComputePipeline
 	 * @brief Un pipeline de calcul (le nuanceur prêt à lancer) : un handle opaque propre au backend, et valid.
 	 * @ingroup CanvasModule
 	 */
@@ -88,6 +92,7 @@ namespace nkentseu {
 	// NkIComputeContext
 	// -----------------------------------------------------------------------
 	/**
+	 * @class NkIComputeContext
 	 * @brief L'interface d'un contexte de calcul (GPGPU) : tampons, nuanceurs de calcul, pipelines, liaison, lancement
 	 *        par groupes, synchronisation et capacités. Un contexte s'obtient autonome
 	 *        (NkContextFactory::CreateCompute) ou à partir d'un contexte graphique dont il partage le périphérique
@@ -101,28 +106,33 @@ namespace nkentseu {
 
 			// Cycle de vie
 			/**
+			 * @fn IsValid
 			 * @brief Dit si le contexte est prêt.
 			 * @return Vrai après une initialisation réussie et avant Shutdown.
 			 */
 			virtual bool IsValid() const = 0;
 			/**
+			 * @fn Shutdown
 			 * @brief Libère le contexte et ce qu'il possède ; IsValid devient faux.
 			 */
 			virtual void Shutdown() = 0;
 
 			// --- Buffers ---
 			/**
+			 * @fn CreateBuffer
 			 * @brief Crée un tampon de calcul.
 			 * @param desc La description du tampon.
 			 * @return Le tampon ; valid est faux si la création a échoué.
 			 */
 			virtual NkComputeBuffer CreateBuffer(const NkComputeBufferDesc &desc) = 0;
 			/**
+			 * @fn DestroyBuffer
 			 * @brief Libère un tampon et le remet à l'état vide.
 			 * @param buf Le tampon à libérer.
 			 */
 			virtual void DestroyBuffer(NkComputeBuffer &buf) = 0;
 			/**
+			 * @fn WriteBuffer
 			 * @brief Copie des données du processeur vers un tampon.
 			 * @param buf Le tampon de destination.
 			 * @param data Les octets à copier.
@@ -133,6 +143,7 @@ namespace nkentseu {
 			 */
 			virtual bool WriteBuffer(NkComputeBuffer &buf, const void *data, uint64 bytes, uint64 offset = 0) = 0;
 			/**
+			 * @fn ReadBuffer
 			 * @brief Copie des données d'un tampon vers le processeur (relecture).
 			 * @param buf Le tampon à lire ; il doit avoir été créé lisible (cpuReadable) quand le backend l'exige.
 			 * @param outData La mémoire qui reçoit les octets.
@@ -146,6 +157,7 @@ namespace nkentseu {
 			// source : GLSL (OpenGL), HLSL (DX), MSL (Metal), chemin vers .spv (Vulkan)
 			// entry  : nom du kernel (ex: "CSMain" pour HLSL, "main" pour GLSL)
 			/**
+			 * @fn CreateShaderFromSource
 			 * @brief Compile un nuanceur de calcul à partir de sa source.
 			 * @param source La source dans le langage du backend : GLSL (OpenGL), HLSL (DirectX), MSL (Metal) ; pour
 			 *               Vulkan, le chemin d'un fichier .spv.
@@ -154,6 +166,7 @@ namespace nkentseu {
 			 */
 			virtual NkComputeShader CreateShaderFromSource(const char *source, const char *entry = "main") = 0;
 			/**
+			 * @fn CreateShaderFromFile
 			 * @brief Lit un fichier de nuanceur de calcul et le compile.
 			 * @param path Le chemin du fichier.
 			 * @param entry Le nom de la fonction d'entrée (« main » par défaut).
@@ -161,6 +174,7 @@ namespace nkentseu {
 			 */
 			virtual NkComputeShader CreateShaderFromFile(const char *path, const char *entry = "main") = 0;
 			/**
+			 * @fn DestroyShader
 			 * @brief Libère un nuanceur de calcul.
 			 * @param shader Le nuanceur à libérer.
 			 */
@@ -168,12 +182,14 @@ namespace nkentseu {
 
 			// --- Pipelines ---
 			/**
+			 * @fn CreatePipeline
 			 * @brief Crée le pipeline d'un nuanceur.
 			 * @param shader Le nuanceur compilé.
 			 * @return Le pipeline ; valid est faux si la création a échoué.
 			 */
 			virtual NkComputePipeline CreatePipeline(const NkComputeShader &shader) = 0;
 			/**
+			 * @fn DestroyPipeline
 			 * @brief Libère un pipeline.
 			 * @param pipeline Le pipeline à libérer.
 			 */
@@ -181,17 +197,20 @@ namespace nkentseu {
 
 			// --- Dispatch ---
 			/**
+			 * @fn BindBuffer
 			 * @brief Lie un tampon à un emplacement du nuanceur, pour le prochain lancement.
 			 * @param slot L'emplacement (binding) dans le nuanceur.
 			 * @param buf Le tampon à lier.
 			 */
 			virtual void BindBuffer(uint32 slot, NkComputeBuffer &buf) = 0;
 			/**
+			 * @fn BindPipeline
 			 * @brief Choisit le pipeline du prochain lancement.
 			 * @param pipeline Le pipeline à utiliser.
 			 */
 			virtual void BindPipeline(const NkComputePipeline &pipeline) = 0;
 			/**
+			 * @fn Dispatch
 			 * @brief Lance le pipeline lié sur groupX x groupY x groupZ groupes.
 			 * @param groupX Le nombre de groupes en x.
 			 * @param groupY Le nombre de groupes en y (1 par défaut).
@@ -201,46 +220,55 @@ namespace nkentseu {
 
 			// --- Synchronisation ---
 			/**
+			 * @fn WaitIdle
 			 * @brief Attend que le GPU ait fini tout le travail envoyé (bloquant).
 			 */
 			virtual void WaitIdle() = 0;	  // GPU idle — bloquant
 			/**
+			 * @fn MemoryBarrier
 			 * @brief Pose une barrière mémoire entre deux lancements, pour que le second voie les écritures du premier.
 			 */
 			virtual void MemoryBarrier() = 0; // Barrière entre dispatches GPU→GPU
 
 			// --- Capacités ---
 			/**
+			 * @fn GetApi
 			 * @brief L'API du contexte.
 			 * @return L'API, par exemple NK_GFX_API_VULKAN.
 			 */
 			virtual NkGraphicsApi GetApi() const = 0;
 			/**
+			 * @fn GetMaxGroupSizeX
 			 * @brief La taille maximale d'un groupe en x.
 			 * @return Le nombre maximal de fils par groupe en x.
 			 */
 			virtual uint32 GetMaxGroupSizeX() const = 0;
 			/**
+			 * @fn GetMaxGroupSizeY
 			 * @brief La taille maximale d'un groupe en y.
 			 * @return Le nombre maximal de fils par groupe en y.
 			 */
 			virtual uint32 GetMaxGroupSizeY() const = 0;
 			/**
+			 * @fn GetMaxGroupSizeZ
 			 * @brief La taille maximale d'un groupe en z.
 			 * @return Le nombre maximal de fils par groupe en z.
 			 */
 			virtual uint32 GetMaxGroupSizeZ() const = 0;
 			/**
+			 * @fn GetSharedMemoryBytes
 			 * @brief La mémoire partagée d'un groupe.
 			 * @return La taille de la mémoire partagée par groupe, en octets.
 			 */
 			virtual uint64 GetSharedMemoryBytes() const = 0;
 			/**
+			 * @fn SupportsAtomics
 			 * @brief Dit si les opérations atomiques sont prises en charge.
 			 * @return Vrai si elles le sont.
 			 */
 			virtual bool SupportsAtomics() const = 0;
 			/**
+			 * @fn SupportsFloat64
 			 * @brief Dit si les flottants 64 bits sont pris en charge.
 			 * @return Vrai si ils le sont.
 			 */
@@ -248,6 +276,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @typedef NkComputeContextPtr
 	 * @brief Le pointeur unique d'un contexte de calcul, libéré par l'allocateur par défaut (celui de
 	 *        NkContextFactory).
 	 */

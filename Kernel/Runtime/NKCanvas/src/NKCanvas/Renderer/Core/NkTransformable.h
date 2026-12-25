@@ -45,6 +45,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
+		 * @class NkTransformable
 		 * @brief La base des objets 2D qu'on place, tourne et met à l'échelle (comme sf::Transformable) : position,
 		 *        rotation, échelle et pivot (origin), d'où elle tire une NkTransform gardée en cache, T =
 		 *        translation(position) x rotation x échelle x translation(-origin), et son inverse, recalculées
@@ -59,10 +60,12 @@ namespace nkentseu {
 				NkTransformable(const NkTransformable &) = default;
 				NkTransformable(NkTransformable &&) noexcept = default;
 				/**
+				 * @fn operator=
 				 * @brief Copie la position, la rotation, l'échelle, le pivot et les caches.
 				 */
 				NkTransformable &operator=(const NkTransformable &) = default;
 				/**
+				 * @fn operator=
 				 * @brief Déplace la position, la rotation, l'échelle, le pivot et les caches.
 				 */
 				NkTransformable &operator=(NkTransformable &&) noexcept = default;
@@ -70,6 +73,7 @@ namespace nkentseu {
 				// ── Setters ─────────────────────────────────────────────────────
 
 				/**
+				 * @fn SetPosition
 				 * @brief Place le drawable a la position monde (x, y).
 				 * @param position La position du pivot dans le monde.
 				 */
@@ -80,6 +84,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetPosition
 				 * @brief Place l'objet à la position (x, y) du monde.
 				 * @param x La coordonnée x, dans le monde.
 				 * @param y La coordonnée y, dans le monde.
@@ -89,6 +94,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetRotation
 				 * @brief Fixe l'angle de rotation autour de `origin`.
 				 *
 				 * L'angle est un math::NkAngle, PAS un flottant : c'est le type qui
@@ -112,6 +118,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetScale
 				 * @brief Fixe les facteurs d'echelle autour de `origin`.
 				 * @param scale Les facteurs d'échelle en x et en y ; (1, 1) par défaut.
 				 */
@@ -122,6 +129,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetScale
 				 * @brief Fixe les facteurs d'échelle autour du pivot.
 				 * @param sx Le facteur d'échelle en x.
 				 * @param sy Le facteur d'échelle en y.
@@ -131,6 +139,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetOrigin
 				 * @brief Fixe le pivot local (rotation et scale se font autour).
 				 * Exemple : pour un sprite 64x64 que tu veux faire tourner
 				 * autour de son centre, SetOrigin({32, 32}).
@@ -143,6 +152,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetOrigin
 				 * @brief Fixe le pivot local (rotation et échelle se font autour).
 				 * @param x La coordonnée x du pivot, en coordonnées locales.
 				 * @param y La coordonnée y du pivot, en coordonnées locales.
@@ -154,6 +164,7 @@ namespace nkentseu {
 				// ── Getters ─────────────────────────────────────────────────────
 
 				/**
+				 * @fn GetPosition
 				 * @brief La position du pivot dans le monde.
 				 * @return La position, (0, 0) par défaut.
 				 */
@@ -162,6 +173,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetRotation
 				 * @brief L'angle courant. Il est RAMENE dans (-180, 180] par NkAngle : un
 				 * objet qui a fait dix tours rend l'angle equivalent, pas le cumul.
 				 * Un jeu qui a besoin du nombre de tours le compte lui-meme.
@@ -172,6 +184,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetScale
 				 * @brief Les facteurs d'échelle.
 				 * @return Les facteurs d'échelle, (1, 1) par défaut.
 				 */
@@ -180,6 +193,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetOrigin
 				 * @brief Le pivot local.
 				 * @return Le pivot, en coordonnées locales.
 				 */
@@ -190,6 +204,7 @@ namespace nkentseu {
 				// ── Mutators incrementaux ───────────────────────────────────────
 
 				/**
+				 * @fn Move
 				 * @brief Translation : position += offset.
 				 * @param offset Le décalage ajouté à la position, dans le monde.
 				 */
@@ -201,6 +216,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Move
 				 * @brief Déplace l'objet : position += (dx, dy).
 				 * @param dx Le décalage en x.
 				 * @param dy Le décalage en y.
@@ -210,6 +226,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Rotate
 				 * @brief Rotation cumulative : rotation += delta.
 				 * Le cumul se fait en interne SANS ramener l'angle dans un
 				 * intervalle : mille petits pas restent exacts. C'est seulement
@@ -223,6 +240,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Scale
 				 * @brief Scale cumulatif (multiplicatif) : scale *= factors.
 				 * @param factors Les facteurs qui multiplient l'échelle actuelle, axe par axe.
 				 */
@@ -234,6 +252,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Scale
 				 * @brief Multiplie l'échelle : scale *= (sx, sy).
 				 * @param sx Le facteur appliqué en x.
 				 * @param sy Le facteur appliqué en y.
@@ -245,6 +264,7 @@ namespace nkentseu {
 				// ── Acces a la transformation calculee (avec cache) ─────────────
 
 				/**
+				 * @fn GetTransform
 				 * @brief Retourne la NkTransform combinee, recalculee si necessaire.
 				 *
 				 * Matrice cible (SFML-style) :
@@ -289,6 +309,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetInverseTransform
 				 * @brief Retourne l'inverse de la transformation (utile pour mapper
 				 * des coords ecran vers local). Cache distinct.
 				 * @return L'inverse de la transformation, pour ramener un point du monde en coordonnées locales.

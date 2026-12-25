@@ -118,6 +118,7 @@ namespace nkentseu {
 		// ── Pas de compilateur runtime : retourne {} ─────────────────────────────────
 		// Les shaders pré-compilés (NkRenderer2DVkSpv.inl) sont obligatoires.
 		/**
+		 * @fn NkCompileVertGLSL
 		 * @brief Version sans compilateur (ni NK_VK2D_USE_SHADERC ni NK_VK2D_USE_GLSLANG défini) : ne compile rien.
 		 * @return Toujours un tableau vide ; les SPIR-V précompilés sont alors requis.
 		 */
@@ -126,6 +127,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkCompileFragGLSL
 		 * @brief Version sans compilateur du nuanceur de fragments : ne compile rien.
 		 * @return Toujours un tableau vide ; les SPIR-V précompilés sont alors requis.
 		 */

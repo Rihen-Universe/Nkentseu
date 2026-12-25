@@ -24,23 +24,27 @@ namespace nkentseu {
 	// Retourne un handle pour pouvoir supprimer le callback plus tard.
 	// =========================================================================
 	/**
+	 * @typedef NkSwapchainCallbackHandle
 	 * @brief L'identifiant d'un rappel de recréation de la chaîne d'échange, pour le retirer ensuite ;
 	 *        NK_INVALID_CALLBACK_HANDLE (0) quand rien n'a été inscrit.
 	 */
 	using NkSwapchainCallbackHandle = uint32;
 	static constexpr NkSwapchainCallbackHandle NK_INVALID_CALLBACK_HANDLE = 0;
 	/**
+	 * @typedef NkSwapchainCleanFn
 	 * @brief Le rappel appelé AVANT la destruction de la chaîne d'échange (pour détruire pipelines et cibles qui en
 	 *        dépendent) ; sans argument, il accepte les lambdas avec captures.
 	 */
 	using NkSwapchainCleanFn = NkFunction<void()>; // appel sans argument — supporte lambdas et captures
 	/**
+	 * @typedef NkSwapchainRecreateFn
 	 * @brief Le rappel appelé APRÈS la recréation de la chaîne d'échange (pour reconstruire ce qui en dépend) ; sans
 	 *        argument.
 	 */
 	using NkSwapchainRecreateFn = NkFunction<void()>;
 
 	/**
+	 * @class NkIGraphicsContext
 	 * @brief L'interface d'un contexte graphique de NKCanvas : création sur une fenêtre, trame (BeginFrame, EndFrame,
 	 *        Present), redimensionnement et recréation de surface, synchronisation verticale, rappels de recréation de
 	 *        la chaîne d'échange, informations, accès natif et calcul. Implémentée par les contextes OpenGL, Vulkan,
@@ -53,6 +57,7 @@ namespace nkentseu {
 
 			// Cycle de vie
 			/**
+			 * @fn Initialize
 			 * @brief Crée le contexte sur la fenêtre donnée.
 			 * @param window La fenêtre dont le contexte prend la surface.
 			 * @param desc La description du contexte ; seuls les réglages de son API servent.
@@ -60,10 +65,12 @@ namespace nkentseu {
 			 */
 			virtual bool Initialize(const NkWindow &window, const NkContextDesc &desc) = 0;
 			/**
+			 * @fn Shutdown
 			 * @brief Détruit le contexte et ses ressources ; IsValid devient faux.
 			 */
 			virtual void Shutdown() = 0;
 			/**
+			 * @fn IsValid
 			 * @brief Dit si le contexte est prêt à rendre.
 			 * @return Vrai après un Initialize réussi et avant Shutdown.
 			 */
@@ -71,16 +78,19 @@ namespace nkentseu {
 
 			// Boucle de rendu
 			/**
+			 * @fn BeginFrame
 			 * @brief Ouvre une trame : acquiert l'image de la chaîne et prépare l'enregistrement.
 			 * @return Vrai si la trame peut être dessinée ; faux si l'image n'a pu être acquise (fenêtre réduite,
 			 *         surface perdue...), et rien ne doit alors être dessiné.
 			 */
 			virtual bool BeginFrame() = 0;
 			/**
+			 * @fn EndFrame
 			 * @brief Ferme l'enregistrement de la trame et l'envoie au GPU.
 			 */
 			virtual void EndFrame() = 0;
 			/**
+			 * @fn Present
 			 * @brief Présente l'image de la trame à l'écran.
 			 */
 			virtual void Present() = 0;
@@ -92,6 +102,7 @@ namespace nkentseu {
 			// AVANT BeginFrame -> NkRenderWindow::Clear l'appelle. Sans ca, leur fond
 			// reste une couleur en dur (gris) au lieu de celle demandee par la scene.
 			/**
+			 * @fn SetClearColor
 			 * @brief La couleur de fond (0..1) que BeginFrame utilise pour vider l'image. Sans effet par défaut :
 			 *        OpenGL et DirectX vident par le moteur 2D ; Vulkan et le logiciel vident dans BeginFrame et ont
 			 *        besoin de cette couleur avant (NkRenderWindow::Clear l'appelle).
@@ -101,6 +112,7 @@ namespace nkentseu {
 
 			// Rend le contexte courant pour le thread appelant (no-op sur les backends non-GL)
 			/**
+			 * @fn MakeCurrent
 			 * @brief Rend le contexte courant pour le fil appelant (OpenGL) ; sans effet ailleurs.
 			 * @return Vrai si le contexte est courant ; toujours vrai par défaut.
 			 */
@@ -109,6 +121,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ReleaseCurrent
 			 * @brief Libère le contexte courant du fil appelant (OpenGL) ; sans effet ailleurs.
 			 */
 			virtual void ReleaseCurrent() {
@@ -116,6 +129,7 @@ namespace nkentseu {
 
 			// Surface
 			/**
+			 * @fn OnResize
 			 * @brief Suit le changement de taille de la fenêtre : recrée ou redimensionne la chaîne d'échange.
 			 * @param width La nouvelle largeur, en pixels physiques.
 			 * @param height La nouvelle hauteur, en pixels physiques.
@@ -123,6 +137,7 @@ namespace nkentseu {
 			 */
 			virtual bool OnResize(uint32 width, uint32 height) = 0;
 			/**
+			 * @fn ChangeSamples
 			 * @brief (03/12/2026, antialiasing-1) LE LISSAGE CHANGE EN COURS DE ROUTE (un menu du jeu, un script) : les
 			 * echantillons du MSAA de la fenetre, 0 ou 1 = coupe. Rend les echantillons OBTENUS (1 = sans MSAA), ou -1
 			 * quand ce dorsal ne sait pas les changer sans recreer la fenetre (le reglage vaut alors au prochain
@@ -140,6 +155,7 @@ namespace nkentseu {
 			// est détruite puis recréée -> l'ancienne surface EGL devient invalide
 			// (écran noir). Défaut : no-op (backends desktop sans ce besoin).
 			/**
+			 * @fn RecreateSurface
 			 * @brief Recrée la surface de présentation depuis la fenêtre native actuelle, sans perdre le contexte
 			 *        (Android : retour d'arrière-plan ; Wayland : redimensionnement). Sans effet par défaut.
 			 * @return Vrai si la surface est recréée ; toujours vrai par défaut.
@@ -149,11 +165,13 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SetVSync
 			 * @brief Active ou coupe la synchronisation verticale.
 			 * @param enabled Vrai pour la synchronisation verticale.
 			 */
 			virtual void SetVSync(bool enabled) = 0;
 			/**
+			 * @fn GetVSync
 			 * @brief Dit si la synchronisation verticale est active.
 			 * @return Vrai si elle est active.
 			 */
@@ -161,6 +179,7 @@ namespace nkentseu {
 
 			// Callbacks de recréation de swapchain (défaut : no-op pour les backends sans swapchain)
 			/**
+			 * @fn AddCleanUpCallback
 			 * @brief Inscrit un rappel appelé avant chaque destruction de la chaîne d'échange. Seuls Vulkan et DirectX
 			 *        12 en appellent ; ailleurs, rien n'est inscrit.
 			 * @param fn Le rappel.
@@ -172,6 +191,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn AddRecreateCallback
 			 * @brief Inscrit un rappel appelé après chaque recréation de la chaîne d'échange. Seuls Vulkan et DirectX
 			 *        12 en appellent ; ailleurs, rien n'est inscrit.
 			 * @param fn Le rappel.
@@ -183,12 +203,14 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn RemoveCleanUpCallback
 			 * @brief Retire un rappel de destruction par son identifiant ; sans effet par défaut.
 			 */
 			virtual void RemoveCleanUpCallback(NkSwapchainCallbackHandle) {
 			}
 
 			/**
+			 * @fn RemoveRecreateCallback
 			 * @brief Retire un rappel de recréation par son identifiant ; sans effet par défaut.
 			 */
 			virtual void RemoveRecreateCallback(NkSwapchainCallbackHandle) {
@@ -196,16 +218,19 @@ namespace nkentseu {
 
 			// Infos
 			/**
+			 * @fn GetApi
 			 * @brief L'API graphique du contexte.
 			 * @return L'API, par exemple NK_GFX_API_VULKAN.
 			 */
 			virtual NkGraphicsApi GetApi() const = 0;
 			/**
+			 * @fn GetInfo
 			 * @brief Les informations sur le contexte et la carte.
 			 * @return Une copie de NkContextInfo (nom de la carte, version, mémoire...).
 			 */
 			virtual NkContextInfo GetInfo() const = 0;
 			/**
+			 * @fn GetDesc
 			 * @brief La description donnée à Initialize.
 			 * @return Une copie de la description.
 			 */
@@ -213,6 +238,7 @@ namespace nkentseu {
 
 			// Accès natif opaque — caster via NkNativeContext::XXX()
 			/**
+			 * @fn GetNativeContextData
 			 * @brief Les données natives du contexte, à convertir par les fonctions de NkNativeContextAccess.h.
 			 * @return Un pointeur vers la structure de données propre à l'API (NkOpenGLContextData,
 			 *         NkVulkanContextData...), gardée par le contexte.
@@ -221,6 +247,7 @@ namespace nkentseu {
 
 			// Compute
 			/**
+			 * @fn SupportsCompute
 			 * @brief Dit si ce contexte sait faire du calcul (compute) partagé.
 			 * @return Vrai si un contexte de calcul peut être tiré de celui-ci (NkContextFactory::ComputeFromGraphics).
 			 */
@@ -228,6 +255,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @typedef NkGraphicsContextPtr
 	 * @brief Le pointeur unique d'un contexte graphique : il le libère par l'allocateur par défaut, celui de
 	 *        NkContextFactory ; le destructeur du contexte appelle Shutdown s'il est encore valide.
 	 */

@@ -33,6 +33,7 @@ namespace nkentseu {
 	class NkWindow;
 
 	/**
+	 * @class NkContextFactory
 	 * @brief La fabrique des contextes graphiques et de calcul : elle alloue le contexte de l'API demandée par
 	 *        l'allocateur de NKMemory, l'initialise, et le détruit avec le même allocateur. Plusieurs contextes peuvent
 	 *        coexister ; un contexte de calcul peut être autonome ou partager le périphérique d'un contexte graphique.
@@ -44,6 +45,7 @@ namespace nkentseu {
 			// Crée et retourne un contexte graphique complet (avec surface/swapchain).
 			// L'appelant est propriétaire : détruire via Destroy(), jamais delete.
 			/**
+			 * @fn Create
 			 * @brief Crée et initialise le contexte graphique de desc.api sur la fenêtre, après avoir posé les
 			 *        indications de choix de carte (NkGpuPolicy::ApplyPreContext). Le contexte se libère par Destroy,
 			 *        jamais par delete.
@@ -59,6 +61,7 @@ namespace nkentseu {
 			// liberation via NKMemory (symetrique de Create). No-op si nullptr.
 			// REGLE : ne JAMAIS faire `delete` (objet alloue par NKMemory).
 			/**
+			 * @fn Destroy
 			 * @brief Arrête (Shutdown) puis libère un contexte créé par Create ou CreateWithFallback. Ne fait rien si
 			 *        le pointeur est nul.
 			 * @param ctx Le contexte à détruire.
@@ -67,6 +70,7 @@ namespace nkentseu {
 
 			// Vérifie si une API est disponible sur la plateforme courante
 			/**
+			 * @fn IsApiSupported
 			 * @brief Dit si une API est disponible sur la plateforme compilée (NkGraphicsApiIsAvailable).
 			 * @param api L'API à tester.
 			 * @return Vrai si l'API est disponible.
@@ -76,6 +80,7 @@ namespace nkentseu {
 			// Chaîne de fallback : essaie les APIs dans l'ordre jusqu'au premier succès.
 			// Ordre conseillé : {DX12, DX11, Metal, Vulkan, OpenGL, Software}
 			/**
+			 * @fn CreateWithFallback
 			 * @brief Essaie les API dans l'ordre donné, chacune avec sa description par défaut
 			 *        (NkContextDesc::MakeOpenGL, MakeVulkan...), et rend le premier contexte créé. Les API absentes de
 			 *        la plateforme sont sautées.
@@ -94,6 +99,7 @@ namespace nkentseu {
 			// `desc.compute.enable` et le backend ciblé doivent être activés.
 			// L'appelant est propriétaire.
 			/**
+			 * @fn CreateCompute
 			 * @brief Crée un contexte de calcul autonome, sans surface ni chaîne d'échange, et l'initialise (Init).
 			 *        Seul le contexte logiciel s'initialise vraiment ainsi aujourd'hui : l'Init autonome de Vulkan,
 			 *        DirectX 11, DirectX 12 et OpenGL rend toujours faux.
@@ -109,6 +115,7 @@ namespace nkentseu {
 			// Partage le device/queue — pas de création de device supplémentaire.
 			// Nécessite `gfx->GetDesc().compute.enable == true`.
 			/**
+			 * @fn ComputeFromGraphics
 			 * @brief Crée un contexte de calcul qui partage le périphérique et la file d'un contexte graphique
 			 *        existant, sans nouveau périphérique.
 			 * @param gfx Le contexte graphique valide ; le calcul doit être activé dans sa description et pris en
@@ -122,6 +129,7 @@ namespace nkentseu {
 			// Detruit un contexte compute cree par CreateCompute()/ComputeFromGraphics :
 			// liberation via NKMemory. No-op si nullptr.
 			/**
+			 * @fn DestroyCompute
 			 * @brief Libère un contexte de calcul créé par CreateCompute ou ComputeFromGraphics, avec l'allocateur de
 			 *        NKMemory. Ne fait rien si le pointeur est nul.
 			 * @param ctx Le contexte de calcul à détruire.

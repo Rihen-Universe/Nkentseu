@@ -67,6 +67,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
+		 * @class NkCanvasGuiApp
 		 * @brief La coquille NkCanvasApp avec l'étage NKGui, en en-tête seul (pas de .cpp, pour ne pas imposer NKGui
 		 *        aux dépendants de NKCanvas) : contexte NKGui, backend, trois polices à identifiants de texture
 		 *        distincts, taille de police qui suit l'écran, liste d'affichage prête à chaque trame.

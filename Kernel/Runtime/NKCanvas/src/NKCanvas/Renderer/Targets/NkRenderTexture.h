@@ -44,6 +44,7 @@ namespace nkentseu {
 		class NkTexture;
 
 		/**
+		 * @class NkRenderTexture
 		 * @brief Une cible de rendu hors écran : un tampon d'image et sa texture de couleur, créés par le
 		 *        NkRenderTextureBackend installé par le moteur 2D. On y dessine entre Clear et Display, puis on lit la
 		 *        texture (GetColorTextureGPUId) pour un post-traitement, une mini-carte ou un affichage dans
@@ -62,6 +63,7 @@ namespace nkentseu {
 				NkRenderTexture &operator=(const NkRenderTexture &) = delete;
 
 				/**
+				 * @fn Create
 				 * @brief Cree le framebuffer offscreen via le dispatch backend actif.
 				 * Le `renderer` du target principal doit avoir ete initialise
 				 * (il a installe le NkRenderTextureBackend par son Initialize).
@@ -75,11 +77,13 @@ namespace nkentseu {
 				bool Create(NkIRenderer2D &renderer, uint32 width, uint32 height);
 
 				/**
+				 * @fn Destroy
 				 * @brief Libere le framebuffer (idempotent).
 				 */
 				void Destroy();
 
 				/**
+				 * @fn IsValid
 				 * @brief Vrai tant que le tampon existe (handle non nul).
 				 * @return Vrai si le tampon existe.
 				 */
@@ -88,6 +92,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetHandle
 				 * @brief L'identifiant du tampon donné par le backend ; 0 si rien n'est créé.
 				 * @return L'identifiant du tampon, ou 0.
 				 */
@@ -96,6 +101,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetColorTextureGPUId
 				 * @brief GPU id de la color texture (utilisable par NkTexture::SetGPUId
 				 * ou par un shader user qui veut la sampler).
 				 * @return L'identifiant GPU de la texture de couleur ; 0 si rien n'est créé ou si le backend ne sait

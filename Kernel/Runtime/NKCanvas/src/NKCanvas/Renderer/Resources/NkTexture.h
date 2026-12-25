@@ -28,6 +28,7 @@ namespace nkentseu {
 
 		// Texture filtering modes
 		/**
+		 * @enum NkTextureFilter
 		 * @brief Filtrage d'une texture : NK_TextureFilter_Nearest prend le texel le plus proche (pixel art net,
 		 *        niveaux de détail ignorés), NK_TextureFilter_Linear interpole (trilinéaire si la texture a des
 		 *        niveaux).
@@ -40,6 +41,7 @@ namespace nkentseu {
 
 		// Texture wrapping modes
 		/**
+		 * @enum NkTextureWrap
 		 * @brief Répétition d'une texture hors de [0, 1] : NK_TextureWrap_Clamp borne au bord, NK_TextureWrap_Repeat
 		 *        répète, NK_TextureWrap_Mirror_Repeat répète en miroir.
 		 * @ingroup CanvasModule
@@ -52,6 +54,7 @@ namespace nkentseu {
 
 		// =========================================================================
 		/**
+		 * @class NkTexture
 		 * @brief Une texture 2D RGBA8 (comme sf::Texture) : une copie des pixels en mémoire centrale, et une texture du
 		 *        dorsal installé par le moteur de rendu (NkTextureSetBackend), désignée par GetGPUId. Non copiable,
 		 *        déplaçable ; le destructeur appelle Destroy. Sans dorsal installé, les chargements échouent.
@@ -72,6 +75,7 @@ namespace nkentseu {
 				// Movable
 				NkTexture(NkTexture &&other) noexcept;
 				/**
+				 * @fn operator=
 				 * @brief Prend la texture d'une autre : détruit d'abord celle-ci (Destroy), puis reprend taille,
 				 *        pixels, identifiant du dorsal, réglages et niveaux de l'autre, qui n'est plus valide ensuite.
 				 * @param other La texture à vider dans celle-ci.
@@ -81,6 +85,7 @@ namespace nkentseu {
 
 				// ── Create / load ─────────────────────────────────────────────────────
 				/**
+				 * @fn Create
 				 * @brief Crée une texture unie de width x height, remplie de fillColor, en passant par une NkImage puis
 				 *        LoadFromImage.
 				 * @param renderer Le moteur de rendu ; seulement retenu par la texture.
@@ -94,6 +99,7 @@ namespace nkentseu {
 							const NkColor2D &fillColor = NkColor2D::Transparent);
 
 				/**
+				 * @fn LoadFromFile
 				 * @brief Charge une image depuis un fichier (NkImage::Load) puis la passe à LoadFromImage.
 				 * @param renderer Le moteur de rendu ; seulement retenu par la texture.
 				 * @param path Le chemin du fichier image.
@@ -101,6 +107,7 @@ namespace nkentseu {
 				 */
 				bool LoadFromFile(NkIRenderer2D &renderer, const char *path);
 				/**
+				 * @fn LoadFromImage
 				 * @brief Crée la texture à partir d'une image, ou d'une partie de l'image si area n'est pas vide.
 				 *        L'image est d'abord ramenée en RGBA8 compact (une image HDR passe par
 				 *        NkImage::ConvertToTexture, les canaux manquants sont complétés, alpha 255) ; l'ancienne
@@ -117,6 +124,7 @@ namespace nkentseu {
 				 */
 				bool LoadFromImage(NkIRenderer2D &renderer, const NkImage &image, const NkRect2i &area = NkRect2i{});
 				/**
+				 * @fn LoadFromMemory
 				 * @brief Décode une image encodée en mémoire (PNG, JPEG, etc., selon NkImage::LoadFromMemory) puis la
 				 *        passe à LoadFromImage.
 				 * @param renderer Le moteur de rendu ; seulement retenu par la texture.
@@ -128,6 +136,7 @@ namespace nkentseu {
 
 				// Update sub-region (fast path — no full re-upload)
 				/**
+				 * @fn Update
 				 * @brief Remplace une zone de la texture par des pixels RGBA8 ; la copie en mémoire centrale suit. Une
 				 *        zone qui sort de la texture est refusée. Sur une texture à niveaux, seule la texture entière
 				 *        peut être remplacée : ses niveaux sont refaits et la texture du dorsal est recréée (GetGPUId
@@ -143,6 +152,7 @@ namespace nkentseu {
 				 */
 				bool Update(const uint8 *pixels, uint32 width, uint32 height, uint32 destX, uint32 destY);
 				/**
+				 * @fn Update
 				 * @brief Remplace une zone de la texture par une image, comme l'autre Update. Attention : les pixels de
 				 *        l'image sont lus tels quels, sans conversion ; l'image doit déjà être en RGBA8 compact.
 				 * @param image L'image à copier.
@@ -154,6 +164,7 @@ namespace nkentseu {
 
 				// Download back to CPU (slow)
 				/**
+				 * @fn CopyToImage
 				 * @brief Devrait relire la texture vers une image ; pas écrite : écrit un avertissement et rend une
 				 *        image vide.
 				 * @return Toujours une NkImage vide aujourd'hui (GetCPUPixels donne la copie en mémoire centrale).
@@ -162,18 +173,21 @@ namespace nkentseu {
 
 				// ── Params ────────────────────────────────────────────────────────────
 				/**
+				 * @fn SetFilter
 				 * @brief Change le filtrage. Il est envoyé au dorsal tout de suite si la texture existe ; réglé avant
 				 *        un chargement, il est gardé (GetFilter) mais pas appliqué à la texture créée ensuite.
 				 * @param filter Le filtrage voulu.
 				 */
 				void SetFilter(NkTextureFilter filter);
 				/**
+				 * @fn SetWrap
 				 * @brief Change la répétition. Elle est envoyée au dorsal tout de suite si la texture existe ; réglée
 				 *        avant un chargement, elle est gardée (GetWrap) mais pas appliquée à la texture créée ensuite.
 				 * @param wrap La répétition voulue.
 				 */
 				void SetWrap(NkTextureWrap wrap);
 				/**
+				 * @fn GenerateMipmap
 				 * @brief (mips-1) Calcule les niveaux reduits d'une texture DEJA chargee (a partir de ses pixels CPU)
 				 *        et
 				 * allume le reglage. Le GPUId CHANGE (la texture du dorsal est recreee) : relire GetGPUId().
@@ -181,6 +195,7 @@ namespace nkentseu {
 				void GenerateMipmap();
 
 				/**
+				 * @fn SetMipmaps
 				 * @brief (mips-1) Reglage par texture, ETEINT par defaut : lu au prochain Create / LoadFrom* /
 				 *        LoadFromRGBA.
 				 * Eteint, rien ne change (aucun niveau, meme rendu octet pour octet). Allume : niveaux calcules UNE
@@ -189,13 +204,14 @@ namespace nkentseu {
 				 * Une mise a jour PARTIELLE (Update d'une region) d'une texture a niveaux est REFUSEE (false + journal)
 				 *        ;
 				 * une mise a jour de la texture ENTIERE refait tous les niveaux. Jamais de niveau perime.
-				 * @param actif Vrai pour calculer les niveaux au prochain chargement.
+				 * @param active Vrai pour calculer les niveaux au prochain chargement.
 				 */
 				void SetMipmaps(bool active) {
 					mWantMips = active;
 				}
 
 				/**
+				 * @fn GetMipmaps
 				 * @brief Dit si les niveaux de détail sont demandés.
 				 * @return Vrai si SetMipmaps(true) ou GenerateMipmap a allumé le réglage.
 				 */
@@ -204,6 +220,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetMipLevelCount
 				 * @brief Niveaux de la texture creee (1 = le niveau 0 seul).
 				 * @return Le nombre de niveaux de la texture du dorsal (1 sans niveaux réduits, ou si le dorsal n'en
 				 *         sait pas créer).
@@ -213,8 +230,9 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetMipPixels
 				 * @brief Pixels RGBA du niveau demande pour le dorsal logiciel (nullptr si absent ou liberes).
-				 * @param niveau Le niveau voulu (0 = l'image entière).
+				 * @param level Le niveau voulu (0 = l'image entière).
 				 * @return Les pixels RGBA8 de ce niveau, ou nullptr sans copie en mémoire centrale, ou pour un niveau
 				 *         réduit quand le dorsal n'échantillonne pas en mémoire centrale (seul le dorsal logiciel garde
 				 *         ces niveaux).
@@ -226,6 +244,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn LoadFromRGBA
 				 * @brief (mips-1) Charge des pixels RGBA8 jointifs (w*h*4 octets) : meme chose que LoadFromImage, sans
 				 *        NkImage.
 				 * @param renderer Le moteur de rendu ; seulement retenu par la texture.
@@ -238,6 +257,7 @@ namespace nkentseu {
 				bool LoadFromRGBA(NkIRenderer2D &renderer, const uint8 *rgba, uint32 width, uint32 height);
 
 				/**
+				 * @fn Reserve
 				 * @brief (gels-12) Une texture VIDE (transparente) de w x h, sans image intermediaire : pour la remplir
 				 *        ensuite par
 				 * bandes (Update d'une region), une bande par image, au lieu d'un seul envoi de toute la texture.
@@ -250,6 +270,7 @@ namespace nkentseu {
 				bool Reserve(NkIRenderer2D &renderer, uint32 width, uint32 height);
 
 				/**
+				 * @fn GetFilter
 				 * @brief Donne le filtrage réglé.
 				 * @return Le dernier filtrage passé à SetFilter (NK_TextureFilter_Linear par défaut), même s'il n'a pas
 				 *         pu être appliqué.
@@ -259,6 +280,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetWrap
 				 * @brief Donne la répétition réglée.
 				 * @return La dernière répétition passée à SetWrap (NK_TextureWrap_Clamp par défaut), même si elle n'a
 				 *         pas pu être appliquée.
@@ -269,6 +291,7 @@ namespace nkentseu {
 
 				// ── Info ──────────────────────────────────────────────────────────────
 				/**
+				 * @fn GetWidth
 				 * @brief Donne la largeur de la texture.
 				 * @return La largeur en pixels (0 après Destroy).
 				 */
@@ -277,6 +300,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetHeight
 				 * @brief Donne la hauteur de la texture.
 				 * @return La hauteur en pixels (0 après Destroy).
 				 */
@@ -285,6 +309,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn IsValid
 				 * @brief Dit si la texture désigne une ressource du dorsal.
 				 * @return Vrai si GetHandle n'est pas nul ou si GetGPUId ne vaut pas 0.
 				 */
@@ -293,6 +318,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetSize
 				 * @brief Donne la taille de la texture en flottants.
 				 * @return (largeur, hauteur) en pixels.
 				 */
@@ -302,6 +328,7 @@ namespace nkentseu {
 
 				// Normalized UV rect for sub-texture
 				/**
+				 * @fn GetTexCoords
 				 * @brief Convertit un rectangle en pixels en coordonnées de texture normalisées.
 				 * @param rect Le rectangle en pixels ; largeur et hauteur nulles pour la texture entière.
 				 * @return (gauche / largeur, haut / hauteur, largeur / largeur de la texture, hauteur / hauteur de la
@@ -313,6 +340,7 @@ namespace nkentseu {
 				// Internal — used by backend renderers to bind the texture.
 				// Cast to the appropriate backend type.
 				/**
+				 * @fn GetHandle
 				 * @brief Donne le pointeur natif posé par un dorsal (SetHandle), à convertir vers le type du dorsal.
 				 * @return Le pointeur natif, ou nullptr (aucun dorsal actuel ne le pose par NkTexture).
 				 */
@@ -321,6 +349,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetGPUId
 				 * @brief Donne l'identifiant de la texture dans le dorsal installé (le nom de texture pour OpenGL).
 				 * @return L'identifiant, ou 0 sans texture du dorsal.
 				 */
@@ -329,6 +358,7 @@ namespace nkentseu {
 				} // identifiant du dorsal installe (nom de texture OpenGL en OpenGL)
 
 				/**
+				 * @fn SetHandle
 				 * @brief Pose le pointeur natif. La texture ne le libère pas : Destroy le remet seulement à nullptr.
 				 * @param h Le pointeur natif.
 				 */
@@ -337,6 +367,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetGPUId
 				 * @brief Pose l'identifiant du dorsal. Attention : Destroy le rendra au dorsal (Destroy du dorsal),
 				 *        comme une texture créée par NkTexture.
 				 * @param id L'identifiant du dorsal.
@@ -348,6 +379,7 @@ namespace nkentseu {
 				// ── White 1x1 texture ─────────────────────────────────────────────────
 				// Pensee pour la geometrie sans texture ; rend toujours nullptr (chaque moteur a la sienne).
 				/**
+				 * @fn GetWhiteTexture
 				 * @brief Devait donner la texture blanche 1x1 du moteur ; pas écrite : les moteurs emploient leur
 				 *        propre texture blanche.
 				 * @param renderer Le moteur de rendu (ignoré).
@@ -356,6 +388,7 @@ namespace nkentseu {
 				static NkTexture *GetWhiteTexture(NkIRenderer2D &renderer);
 
 				/**
+				 * @fn LiveOnGPU
 				 * @brief (28/11/2026, nkora-plantage-07) Les textures VIVANTES du dorsal courant : creees par une
 				 *        NkTexture
 				 * (LoadFromImage) et pas encore detruites ; remis a zero quand un dorsal s'enregistre ou se retire
@@ -368,6 +401,7 @@ namespace nkentseu {
 				static int32 LiveOnGPU();
 
 				/**
+				 * @fn Destroy
 				 * @brief Détruit la texture : libère la copie en mémoire centrale et les niveaux, rend l'identifiant au
 				 *        dorsal, remet taille et pointeur natif à zéro. Le réglage SetMipmaps, le filtrage et la
 				 *        répétition sont gardés.
@@ -375,6 +409,7 @@ namespace nkentseu {
 				void Destroy();
 
 				/**
+				 * @fn GetCPUPixels
 				 * @brief Donne la copie des pixels en mémoire centrale.
 				 * @return Les pixels RGBA8 compacts du niveau 0, ou nullptr s'il n'y en a pas.
 				 */
@@ -383,6 +418,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn HasCPUPixels
 				 * @brief Dit si la texture garde une copie de ses pixels en mémoire centrale.
 				 * @return Vrai si GetCPUPixels n'est pas nul.
 				 */

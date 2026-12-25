@@ -48,6 +48,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
+		 * @fn NkRihenBrandSVG
 		 * @brief Le symbole Rihen, en SVG, tel quel.
 		 *
 		 * ⚠️ Chaine BRUTE (`R"NKSVG(...)NKSVG"`) : le SVG contient des
@@ -64,6 +65,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkRihenBrandSize
 		 * @brief La taille de rasterisation.
 		 *
 		 * 256 px : assez pour un ecran dense sans peser. Le symbole est carre,
@@ -76,6 +78,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkRihenBrandTexId
 		 * @brief L'identifiant de texture reserve au symbole.
 		 *
 		 * ⚠️ IL DOIT ETRE DISTINCT DE CEUX DES POLICES. `NkCanvasGuiApp` pose

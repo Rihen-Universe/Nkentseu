@@ -51,6 +51,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
+		 * @struct NkSheetGrid
 		 * @brief Parametres d'une planche en grille reguliere.
 		 * @ingroup CanvasModule
 		 */
@@ -64,6 +65,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkSheetCell
 		 * @brief Une case de la planche : son nom (47 caractères au plus) et son rectangle en pixels de l'image.
 		 * @ingroup CanvasModule
 		 */
@@ -73,6 +75,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @class NkSpriteSheet
 		 * @brief Les rectangles nommés d'une planche de dessins (sprite sheet) : découpés en grille régulière ou
 		 *        détectés sur fond uni, puis nommés, pour écrire sprite.SetTextureRect(*planche.Find("Burger")). Chaque
 		 *        construction remplace les cases précédentes et les nomme « case_<indice> ».
@@ -81,6 +84,7 @@ namespace nkentseu {
 		class NkSpriteSheet {
 			public:
 				/**
+				 * @fn BuildGrid
 				 * @brief Decoupe en grille. Rend le nombre de rectangles (colonnes x lignes), 0 si invalide.
 				 * @param imageWidth La largeur de l'image, en pixels.
 				 * @param imageHeight La hauteur de l'image, en pixels.
@@ -91,11 +95,12 @@ namespace nkentseu {
 				int32 BuildGrid(int32 imageWidth, int32 imageHeight, const NkSheetGrid &g);
 
 				/**
+				 * @fn BuildAuto
 				 * @brief Detection sur fond uni (voir l'en-tete). `fond` : couleur du fond ;
 				 * `tolerance` : ecart par canal tolere ; `gapMin` : lignes vides pour
 				 * separer deux dessins ; `sizeMin` : plus petite bande retenue.
 				 * @param image L'image de la planche.
-				 * @param fond La couleur du fond.
+				 * @param background La couleur du fond.
 				 * @param tolerance L'écart toléré par canal pour qu'un pixel compte comme du fond.
 				 * @param gapMin Le nombre de lignes (ou colonnes) vides qui sépare deux dessins.
 				 * @param sizeMin La plus petite bande retenue, en pixels.
@@ -105,22 +110,27 @@ namespace nkentseu {
 								int32 sizeMin = 8);
 
 				/**
+				 * @fn Tighten
 				 * @brief Resserre chaque rectangle sur les pixels occupes (autres que le fond) qu'il
 				 * contient : retire les marges vides d'une zone utile trop genereuse.
 				 * Un rectangle sans aucun pixel occupe est laisse tel quel.
 				 * @param image L'image de la planche.
-				 * @param fond La couleur du fond.
+				 * @param background La couleur du fond.
 				 * @param tolerance L'écart toléré par canal.
 				 */
 				void Tighten(const NkImage &image, const math::NkColor &background, int32 tolerance);
 
 				/**
-				 * @brief (07/11, 1.5.8) EXTRAIT la sous-image `indice` de `image` : copie du rectangle, FOND retire (les pixels proches de `fond` ET reliés au bord par un
-				 * chemin de pixels de fond deviennent transparents ; les blancs INTERIEURS a l'icone restent opaques), puis recadrage serre sur le contenu (+1 pixel).
-				 * Faux si l'indice est hors planche, le rectangle trop petit (< 2 pixels) ou la sous-image entierement du fond. Vient de FoodHunt (SpriteSheet::Extract).
+				 * @fn Extract
+				 * @brief (07/11, 1.5.8) EXTRAIT la sous-image `indice` de `image` : copie du rectangle, FOND retire
+				 *        (les pixels proches de `fond` ET reliés au bord par un
+				 * chemin de pixels de fond deviennent transparents ; les blancs INTERIEURS a l'icone restent opaques),
+				 *        puis recadrage serre sur le contenu (+1 pixel).
+				 * Faux si l'indice est hors planche, le rectangle trop petit (< 2 pixels) ou la sous-image entierement
+				 *        du fond. Vient de FoodHunt (SpriteSheet::Extract).
 				 * @param image L'image de la planche.
-				 * @param indice L'indice de la case, dans l'ordre de lecture.
-				 * @param fond La couleur du fond.
+				 * @param index L'indice de la case, dans l'ordre de lecture.
+				 * @param background La couleur du fond.
 				 * @param tolerance L'écart toléré par canal.
 				 * @param out Reçoit la sous-image RGBA, fond rendu transparent et recadrée.
 				 * @return Vrai si la sous-image est extraite.
@@ -128,20 +138,23 @@ namespace nkentseu {
 				bool Extract(const NkImage &image, int32 index, const math::NkColor &background, int32 tolerance, NkImage &out) const;
 
 				/**
+				 * @fn SetNames
 				 * @brief Noms dans l'ordre de lecture : `noms[0]` pour le premier rectangle, etc.
-				 * @param noms Les noms, un par case dans l'ordre de lecture ; un nom nul donne un nom vide ; chaque nom
-				 *             est coupé à 47 caractères.
+				 * @param names Les noms, un par case dans l'ordre de lecture ; un nom nul donne un nom vide ; chaque
+				 *             nom est coupé à 47 caractères.
 				 * @param n Le nombre de noms ; les noms au-delà du nombre de cases sont ignorés.
 				 */
 				void SetNames(const char *const *names, int32 n);
 				/**
+				 * @fn Rename
 				 * @brief Renomme une case.
-				 * @param indice L'indice de la case ; hors planche, rien ne change.
-				 * @param nom Le nouveau nom, coupé à 47 caractères ; nullptr donne un nom vide.
+				 * @param index L'indice de la case ; hors planche, rien ne change.
+				 * @param name Le nouveau nom, coupé à 47 caractères ; nullptr donne un nom vide.
 				 */
 				void Rename(int32 index, const char *name);
 
 				/**
+				 * @fn Count
 				 * @brief Le nombre de cases.
 				 * @return Le nombre de cases de la planche.
 				 */
@@ -149,15 +162,17 @@ namespace nkentseu {
 					return static_cast<int32>(mCases.Size());
 				}
 				/**
+				 * @fn Get
 				 * @brief La case d'un indice.
-				 * @param indice L'indice de la case.
+				 * @param index L'indice de la case.
 				 * @return La case, ou nullptr si l'indice est hors planche ; l'adresse change après une nouvelle
 				 *         construction.
 				 */
 				const NkSheetCell *Get(int32 index) const noexcept;
 				/**
+				 * @fn Find
 				 * @brief Rectangle d'un nom, nullptr s'il n'existe pas.
-				 * @param nom Le nom cherché, comparé à l'exact ; nullptr ne trouve rien.
+				 * @param name Le nom cherché, comparé à l'exact ; nullptr ne trouve rien.
 				 * @return Le rectangle de la première case de ce nom, ou nullptr.
 				 */
 				const math::NkRect2i *Find(const char *name) const noexcept;

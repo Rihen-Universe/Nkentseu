@@ -19,6 +19,7 @@
 namespace nkentseu {
 
 	/**
+	 * @class NkDX11ComputeContext
 	 * @brief Le calcul (compute shaders) sur Direct3D 11, par l'appareil et le contexte immédiat d'un contexte
 	 *        graphique Direct3D 11.
 	 * @ingroup CanvasModule
@@ -29,6 +30,7 @@ namespace nkentseu {
 			~NkDX11ComputeContext() override;
 
 			/**
+			 * @fn Init
 			 * @brief Le contexte autonome, NON écrit : rend toujours faux (journal « Standalone DX11 compute: use
 			 *        InitFromGraphicsContext »).
 			 * @param desc Ignoré.
@@ -36,6 +38,7 @@ namespace nkentseu {
 			 */
 			bool Init(const NkContextDesc &desc);
 			/**
+			 * @fn InitFromGraphicsContext
 			 * @brief Reprend l'appareil et le contexte immédiat du contexte graphique. Ne fait rien si gfx est nul ou
 			 *        invalide.
 			 * @param gfx Un contexte graphique Direct3D 11 valide.

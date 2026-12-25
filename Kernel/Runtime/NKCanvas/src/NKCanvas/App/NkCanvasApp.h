@@ -89,6 +89,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
+		 * @struct NkCanvasAppConfig
 		 * @brief Reglages lus UNE FOIS, avant la creation de la fenetre.
 		 *
 		 * A remplir dans le constructeur de la classe derivee : c'est le seul
@@ -205,6 +206,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkLayoutInfo
 		 * @brief Ce que la coquille a deja lu pour l'application a chaque changement
 		 * de taille — rotation comprise.
 		 * @ingroup CanvasModule
@@ -216,6 +218,7 @@ namespace nkentseu {
 				float32 density = 1.f;	   ///< facteur d'echelle de l'ecran (DPI)
 
 				/**
+				 * @fn IsPortrait
 				 * @brief Dit si l'écran est en portrait.
 				 * @return Vrai si la hauteur est au moins égale à la largeur (un écran carré compte comme portrait).
 				 */
@@ -228,6 +231,7 @@ namespace nkentseu {
 		// NkCanvasApp
 		// =====================================================================
 		/**
+		 * @class NkCanvasApp
 		 * @brief La coquille d'application 2D sur NKCanvas : on en hérite, on remplit ses méthodes virtuelles (OnInit,
 		 *        OnUpdate, OnRender, OnEvent, OnPointer, OnLayout, OnPause, OnResume...), et elle crée la fenêtre et la
 		 *        cible de rendu, tient la boucle et sa cadence, lit la ligne de commande (taille, dorsal, capture,
@@ -244,6 +248,7 @@ namespace nkentseu {
 				NkCanvasApp &operator=(const NkCanvasApp &) = delete;
 
 				/**
+				 * @fn Run
 				 * @brief Point d'entree de la maniere moderne.
 				 *
 				 * ⚠️ ON NE DEFINIT PAS DE NOUVEAU main. `nkmain` EST deja le
@@ -271,6 +276,7 @@ namespace nkentseu {
 
 				// --- Services offerts a l'application -------------------------
 				/**
+				 * @fn Config
 				 * @brief La configuration de l'application, modifiable (à remplir avant la création de la fenêtre, dans
 				 *        OnCommandLine par exemple).
 				 * @return La configuration, modifiable.
@@ -279,6 +285,7 @@ namespace nkentseu {
 					return mConfig;
 				}
 				/**
+				 * @fn Config
 				 * @brief La configuration de l'application, en lecture.
 				 * @return La configuration, en lecture seule.
 				 */
@@ -287,6 +294,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Window
 				 * @brief La fenêtre de l'application.
 				 * @return La NkWindow tenue par la coquille.
 				 */
@@ -294,6 +302,7 @@ namespace nkentseu {
 					return mWindow;
 				}
 				/**
+				 * @fn Target
 				 * @brief La cible de rendu de la fenêtre.
 				 * @return La NkRenderWindow ; elle n'existe qu'entre la création de la fenêtre et la fin de Execute (à
 				 *         ne pas appeler dans OnCommandLine).
@@ -302,6 +311,7 @@ namespace nkentseu {
 					return *mTarget;
 				}
 				/**
+				 * @fn Layout
 				 * @brief La mise en page lue à la dernière mesure : taille, zone sûre, densité.
 				 * @return La NkLayoutInfo courante, calculée avant OnInit.
 				 */
@@ -310,6 +320,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Smoothing
 				 * @brief (03/12/2026, antialiasing-1) LE LISSAGE EN VIGUEUR : 0 = coupe, sinon les echantillons voulus
 				 * (Config().lissage resolu par la ligne de commande, l'environnement et la plateforme).
 				 * @return Le nombre d'échantillons voulu, 0 si le lissage est coupé.
@@ -318,7 +329,9 @@ namespace nkentseu {
 					return mSmoothing;
 				}
 				/**
-				 * @brief Les echantillons du MSAA VRAIMENT obtenus de la fenetre : 1 = sans (dorsal sans MSAA dans NKCanvas :
+				 * @fn ObtainedSamples
+				 * @brief Les echantillons du MSAA VRAIMENT obtenus de la fenetre : 1 = sans (dorsal sans MSAA dans
+				 *        NKCanvas :
 				 * Vulkan, DX12, logiciel ; ou pilote qui l'a refuse). C'est ce chiffre que les bancs comparent.
 				 * @return Le nombre d'échantillons obtenu, 1 sans MSAA.
 				 */
@@ -326,22 +339,28 @@ namespace nkentseu {
 					return mSamples;
 				}
 				/**
-				 * @brief Change le lissage EN COURS DE ROUTE (un menu, un script). La frange des traits suit tout de suite ;
+				 * @fn ChangeSmoothing
+				 * @brief Change le lissage EN COURS DE ROUTE (un menu, un script). La frange des traits suit tout de
+				 *        suite ;
 				 * le MSAA aussi sur DX11 et OpenGL de bureau. Rend faux quand une partie attend le prochain demarrage
 				 * (le dorsal ne sait pas changer ses echantillons sans recreer la fenetre) : le journal le dit.
-				 * @param lissage Le lissage voulu : un nombre d'échantillons (1 vaut 0, au plus 8), 0 pour couper, une
-				 *                valeur négative pour le défaut de la plateforme.
+				 * @param smoothing Le lissage voulu : un nombre d'échantillons (1 vaut 0, au plus 8), 0 pour couper,
+				 *                une valeur négative pour le défaut de la plateforme.
 				 * @return Vrai si le changement vaut tout de suite ; faux s'il n'agira qu'au prochain démarrage.
 				 */
 				bool ChangeSmoothing(int32 smoothing);
 				/**
-				 * @brief Le defaut de la plateforme : 4 sur un ordinateur ; 2 sur un telephone (Android, iOS, HarmonyOS : un
+				 * @fn DefaultSmoothing
+				 * @brief Le defaut de la plateforme : 4 sur un ordinateur ; 2 sur un telephone (Android, iOS, HarmonyOS
+				 *        : un
 				 * ecran dense, ou 2 echantillons suffisent a l'oeil, pour la moitie de la memoire de la surface).
 				 * @return 4 sur un ordinateur, 2 sur Android, iOS et HarmonyOS.
 				 */
 				static int32 DefaultSmoothing() noexcept;
 				/**
-				 * @brief (03/12/2026, antialiasing-2) LE TEXTE COUPE EN VIGUEUR (Config().textSmoothingOff resolu par la ligne de
+				 * @fn TextSmoothingOff
+				 * @brief (03/12/2026, antialiasing-2) LE TEXTE COUPE EN VIGUEUR (Config().textSmoothingOff resolu par
+				 *        la ligne de
 				 * commande et l'environnement).
 				 * @return Vrai si le texte coupé est en vigueur.
 				 */
@@ -349,10 +368,13 @@ namespace nkentseu {
 					return mTextSmoothingOff;
 				}
 				/**
-				 * @brief Change le texte coupe EN COURS DE ROUTE (un menu, un script) : NkCanvasGuiApp retéléverse ses trois
-				 * polices tout de suite (OnTextSmoothingOffChange) ; une police que l'application televerse elle-meme suit a
+				 * @fn ChangeTextSmoothingOff
+				 * @brief Change le texte coupe EN COURS DE ROUTE (un menu, un script) : NkCanvasGuiApp retéléverse ses
+				 *        trois
+				 * polices tout de suite (OnTextSmoothingOffChange) ; une police que l'application televerse elle-meme
+				 *        suit a
 				 * son prochain televersement.
-				 * @param coupe Vrai pour activer le texte coupé, faux pour le couper ; ne fait rien si la valeur ne
+				 * @param cut Vrai pour activer le texte coupé, faux pour le couper ; ne fait rien si la valeur ne
 				 *              change pas.
 				 */
 				void ChangeTextSmoothingOff(bool cut) {
@@ -363,14 +385,18 @@ namespace nkentseu {
 					OnTextSmoothingOffChange();
 				}
 				/**
-				 * @brief Ce que le dorsal d'interface doit appliquer : TextSmoothingOff(), sauf sous la contre-epreuve des bancs
+				 * @fn TextSmoothingOffForBackend
+				 * @brief Ce que le dorsal d'interface doit appliquer : TextSmoothingOff(), sauf sous la contre-epreuve
+				 *        des bancs
 				 * NK_LISSAGE_MUTATION=texte-ignore (le reglage lu, mais jamais transmis : le banc doit rougir).
 				 * @return TextSmoothingOff(), sauf si NK_LISSAGE_MUTATION vaut « texte-ignore » : faux alors.
 				 */
 				bool TextSmoothingOffForBackend() const noexcept;
 
 				/**
-				 * @brief (04/12/2026, unkeny-precompile-4) LE DORSAL DEMANDE et LE DORSAL RETENU (valables des OnInit). Ils
+				 * @fn RequestedBackend
+				 * @brief (04/12/2026, unkeny-precompile-4) LE DORSAL DEMANDE et LE DORSAL RETENU (valables des OnInit).
+				 *        Ils
 				 * different seulement apres un REPLI DE DORSAL (Config().backendFallback) : l'application peut alors le
 				 * dire dans SON journal (le journal du logger d'une version Release ne garde que les erreurs).
 				 * @return L'API demandée par la configuration ou la ligne de commande.
@@ -379,6 +405,7 @@ namespace nkentseu {
 					return mRequestedBackend;
 				}
 				/**
+				 * @fn ChosenBackend
 				 * @brief L'API retenue au démarrage (valable dès OnInit) ; elle diffère de RequestedBackend seulement
 				 *        après un repli de dorsal.
 				 * @return L'API du contexte graphique créé.
@@ -388,6 +415,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Time
 				 * @brief Secondes ecoulees depuis OnInit, plafond applique.
 				 * @return Le temps écoulé depuis OnInit, en secondes (la somme des pas de temps plafonnés).
 				 */
@@ -396,6 +424,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Quit
 				 * @brief Demande l'arret. La trame courante se termine proprement.
 				 */
 				void Quit() noexcept {
@@ -403,6 +432,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn IsSuspended
 				 * @brief true entre OnPause et OnResume : la surface native n'existe
 				 * pas. Rien ne doit etre dessine dans cet etat.
 				 * @return Vrai entre OnPause et OnResume.
@@ -532,7 +562,8 @@ namespace nkentseu {
 				virtual void OnDeviceUnrecoverable() {
 				}
 				/**
-				 * (03/12/2026, antialiasing-2) TextSmoothingOff() vient de changer (ChangeTextSmoothingOff) : NkCanvasGuiApp
+				 * (03/12/2026, antialiasing-2) TextSmoothingOff() vient de changer (ChangeTextSmoothingOff) :
+				 *        NkCanvasGuiApp
 				 * retéléverse ses polices.
 				 */
 				virtual void OnTextSmoothingOffChange() {
@@ -593,12 +624,15 @@ namespace nkentseu {
 				}
 
 				/**
-				 * (17/12/2026, fenetres-natives, W5) UNE IMAGE HORS DE LA BOUCLE : la mise en page relue (la taille de la
+				 * (17/12/2026, fenetres-natives, W5) UNE IMAGE HORS DE LA BOUCLE : la mise en page relue (la taille de
+				 *        la
 				 * fenetre a pu changer), puis effacer, OnRender, presenter -- sans depiler les evenements ni appeler
 				 * OnUpdate. Pour le rappel de la boucle MODALE de Windows (deplacer, redimensionner :
-				 * NkEventSystem::SetSizeMoveFrameCallback), pendant laquelle la boucle de Run() est bloquee : sans image,
+				 * NkEventSystem::SetSizeMoveFrameCallback), pendant laquelle la boucle de Run() est bloquee : sans
+				 *        image,
 				 * la fenetre reste figee ou etiree tant que le bord est tenu. Rend vrai si une image a ete presentee.
-				 * Personne ne l'appelle par defaut : une application s'y abonne elle-meme (UnkenyEditor, NkEditeurApp.cpp).
+				 * Personne ne l'appelle par defaut : une application s'y abonne elle-meme (UnkenyEditor,
+				 *        NkEditeurApp.cpp).
 				 */
 				bool OneFrameOutsideLoop();
 

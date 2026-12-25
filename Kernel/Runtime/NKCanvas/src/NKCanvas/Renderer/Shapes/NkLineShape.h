@@ -33,6 +33,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
+		 * @class NkLineShape
 		 * @brief Un segment épais dessiné comme un quadrilatère : les deux extrémités A et B, décalées de la moitié de
 		 *        l'épaisseur le long de la normale au segment, donnent les 4 coins. Le remplissage, le contour, la
 		 *        texture et la transformation viennent de NkShape. Si A et B sont confondus, les 4 coins valent A et
@@ -49,6 +50,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetA
 				 * @brief Déplace l'extrémité A et recalcule les coins.
 				 * @param a La nouvelle extrémité A, en coordonnées locales.
 				 */
@@ -58,6 +60,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetB
 				 * @brief Déplace l'extrémité B et recalcule les coins.
 				 * @param b La nouvelle extrémité B, en coordonnées locales.
 				 */
@@ -67,6 +70,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetEndpoints
 				 * @brief Pose les deux extrémités à la fois et recalcule les coins une seule fois.
 				 * @param a La nouvelle extrémité A, en coordonnées locales.
 				 * @param b La nouvelle extrémité B, en coordonnées locales.
@@ -78,6 +82,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetThickness
 				 * @brief Change l'épaisseur du trait et recalcule les coins.
 				 * @param t L'épaisseur, en unités locales (mesurée en travers du segment) ; elle n'est pas bornée.
 				 */
@@ -87,6 +92,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetA
 				 * @brief L'extrémité A.
 				 * @return L'extrémité A, en coordonnées locales.
 				 */
@@ -95,6 +101,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetB
 				 * @brief L'extrémité B.
 				 * @return L'extrémité B, en coordonnées locales.
 				 */
@@ -103,6 +110,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetThickness
 				 * @brief L'épaisseur du trait.
 				 * @return L'épaisseur, en unités locales (1 par défaut).
 				 */

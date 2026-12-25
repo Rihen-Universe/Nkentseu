@@ -23,6 +23,7 @@
 namespace nkentseu {
 
 	/**
+	 * @fn NkGraphicsApiName
 	 * @brief Le nom lisible d'une API graphique.
 	 * @param api L'API.
 	 * @return Une chaîne statique : "OpenGL", "OpenGL ES", "WebGL", "Vulkan", "DirectX 11", "DirectX 12", "Metal",
@@ -52,6 +53,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkGraphicsApiIsAvailable
 	 * @brief Dit si une API a un backend sur la plateforme de compilation : Windows (OpenGL, DirectX 11 et 12), macOS
 	 *        (OpenGL, Metal), iOS (OpenGL ES, Metal), Android (OpenGL ES), Emscripten (WebGL), autres (OpenGL) ; le
 	 *        logiciel partout ; Vulkan partout sauf Emscripten si NKENTSEU_ENABLE_VULKAN_BACKEND vaut 1.

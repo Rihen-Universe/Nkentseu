@@ -14,6 +14,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
+		 * @class NkSoftwareRenderer2D
 		 * @brief Le moteur de rendu 2D du backend logiciel : il dessine les lots de NkBatchRenderer2D sur le processeur
 		 *        (remplissages SSE2 ou NEON), dans le tampon de NkSoftwareContext.
 		 * @ingroup CanvasModule

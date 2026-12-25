@@ -10,6 +10,7 @@
 namespace nkentseu {
 
 	/**
+	 * @struct NkContextInfo
 	 * @brief Ce qu'un contexte graphique dit de lui-même (GetInfo) : API, carte, fabricant, version, mémoire vidéo,
 	 *        limites, taille de la fenêtre. maxMSAASamples n'est rempli par aucun backend (il reste à 1) ; vramMB ne
 	 *        l'est ni par OpenGL ni par le logiciel (il reste à 0).

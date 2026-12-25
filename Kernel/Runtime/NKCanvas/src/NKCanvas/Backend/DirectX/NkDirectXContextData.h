@@ -39,6 +39,7 @@ namespace nkentseu {
 	// DX11
 	// =========================================================================
 	/**
+	 * @struct NkDX11ContextData
 	 * @brief Les objets Direct3D 11 d'un contexte : appareil, contexte immédiat, chaîne d'échange, cibles de rendu et
 	 *        de profondeur, cible multi-échantillon résolue vers le tampon arrière avant Present (vide si msaaCount
 	 *        vaut 1), fenêtre, taille, infos de la carte. Le calcul passe par le même appareil et le même contexte.
@@ -71,6 +72,7 @@ namespace nkentseu {
 	// DX12
 	// =========================================================================
 	/**
+	 * @struct NkDX12ContextData
 	 * @brief Les objets Direct3D 12 d'un contexte : fabrique, adaptateur, appareil, files graphique et de calcul,
 	 *        chaîne d'échange, tas de descripteurs, tampons arrière et de profondeur, allocateurs de commandes par
 	 *        image, listes de commandes (rendu et calcul), une fence et sa valeur par image, synchronisation verticale.

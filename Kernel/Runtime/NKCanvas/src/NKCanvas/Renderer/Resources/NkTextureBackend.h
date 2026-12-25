@@ -51,6 +51,7 @@ namespace nkentseu {
 		enum class NkTextureWrap : uint8;
 
 		/**
+		 * @struct NkTextureBackend
 		 * @brief La table de rappels par laquelle NkTexture crée, met à jour, détruit et règle ses textures sur le
 		 *        backend actif, sans en dépendre. Pixels RGBA8 non prémultipliés ; l'identifiant rendu par Create vaut
 		 *        0 en cas d'échec. CreateMips est facultatif (nullptr : niveau 0 seul).
@@ -77,6 +78,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkTextureSetBackend
 		 * @brief Enregistre la table de dispatch active. Appele par chaque backend
 		 * a la fin de son Initialize() ; remplace les callbacks precedents.
 		 * Un Initialize successif ecrase. Apres Shutdown, idealement on

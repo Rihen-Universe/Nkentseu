@@ -75,6 +75,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
+		 * @class NkCanvasSplash
 		 * @brief L'ecran d'ouverture, commun a toutes les applications NkCanvasApp.
 		 *
 		 * Emploi, et il tient en trois lignes :
@@ -96,6 +97,7 @@ namespace nkentseu {
 			public:
 				// ── Le SEUL reglage ──────────────────────────────────────────
 				/**
+				 * @fn SetGame
 				 * @brief Le nom du jeu, unique element qui differe d'une application a
 				 * l'autre.
 				 *
@@ -112,6 +114,7 @@ namespace nkentseu {
 
 				// ── Deroulement ──────────────────────────────────────────────
 				/**
+				 * @fn Advance
 				 * @brief Avance d'une trame. Rend `true` tant que l'ouverture tient
 				 * l'ecran — l'appelant s'arrete la.
 				 * @param deltaTime Le temps écoulé depuis la trame précédente, en secondes ; il est ramené entre 0 et
@@ -142,6 +145,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Skip
 				 * @brief Termine l'ouverture tout de suite (au toucher, par exemple) : Termine rend vrai et Dessiner ne
 				 *        peint plus rien.
 				 */
@@ -152,6 +156,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Resume
 				 * @brief Relance l'ouverture depuis le premier volet, au temps zéro.
 				 */
 				void Resume() noexcept {
@@ -161,6 +166,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Finished
 				 * @brief Dit si l'ouverture est finie (passée ou sautée).
 				 * @return Vrai si l'ouverture est finie.
 				 */
@@ -170,6 +176,7 @@ namespace nkentseu {
 
 				// ── Dessin ───────────────────────────────────────────────────
 				/**
+				 * @fn Draw
 				 * @brief Peint le volet courant dans `ecran`.
 				 *
 				 * Trois polices, parce que les trois tailles portent trois
@@ -186,10 +193,10 @@ namespace nkentseu {
 				 * le symbole et le mot ecrit avec la police, c'est-a-dire sur ce
 				 * qui existait avant le 13 septembre 2026.
 				 * @param dl La liste de dessin de NKGui où peindre.
-				 * @param titre La police du grand titre (RIHEN, NKENTSEU) ; peut être la même que les deux autres.
-				 * @param corps La police du corps (la ligne des modules et le nom du jeu).
-				 * @param petite La petite police (RIHEN UNIVERSE, la signature, l'invite « toucher pour passer »).
-				 * @param ecran Le rectangle de l'écran entier, en pixels ; les tailles sont mises à l'échelle de son
+				 * @param title La police du grand titre (RIHEN, NKENTSEU) ; peut être la même que les deux autres.
+				 * @param body La police du corps (la ligne des modules et le nom du jeu).
+				 * @param isSmall La petite police (RIHEN UNIVERSE, la signature, l'invite « toucher pour passer »).
+				 * @param screen Le rectangle de l'écran entier, en pixels ; les tailles sont mises à l'échelle de son
 				 *              petit côté (720 px de référence, échelle bornée entre 0,55 et 2,2).
 				 * @param logoTexId L'identifiant de texture du symbole Rihen rastérisé ; 0 dessine un anneau orange à
 				 *                  sa place.

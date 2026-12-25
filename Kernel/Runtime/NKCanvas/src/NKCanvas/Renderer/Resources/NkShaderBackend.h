@@ -38,6 +38,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
+		 * @struct NkShaderSources
 		 * @brief Bundle de sources passees a Create. Chaque pointeur peut etre null
 		 * si la source pour ce langage n'est pas fournie.
 		 * @ingroup CanvasModule
@@ -56,6 +57,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkShaderBackend
 		 * @brief La table de rappels par laquelle NkShader compile, détruit, active ses programmes et règle leurs
 		 *        variables sur le backend actif. Seul OpenGL en enregistre une vraie ; les autres backends installent
 		 *        le stub (NkShaderInstallUnsupportedBackend).
@@ -78,6 +80,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkShaderSetBackend
 		 * @brief Enregistre la table de dispatch active (appele par chaque backend
 		 * renderer en fin d'Initialize). Remplace les callbacks precedents.
 		 * @param backend La table du backend ; elle remplace la précédente.
@@ -85,6 +88,7 @@ namespace nkentseu {
 		void NkShaderSetBackend(const NkShaderBackend &backend);
 
 		/**
+		 * @fn NkShaderInstallUnsupportedBackend
 		 * @brief Helper d'installation d'un backend stub pour les renderers qui n'ont
 		 * pas encore d'implementation shader user-custom (Software/Vulkan/
 		 * DX11/DX12/Metal au 2026-05-30). Tous les callbacks sont no-op (Create

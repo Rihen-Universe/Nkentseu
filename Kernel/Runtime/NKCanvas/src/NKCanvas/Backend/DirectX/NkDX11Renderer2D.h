@@ -28,6 +28,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
+		 * @class NkDX11Renderer2D
 		 * @brief Le moteur de rendu 2D du backend Direct3D 11 : il envoie les lots de NkBatchRenderer2D par des tampons
 		 *        dynamiques.
 		 * @ingroup CanvasModule

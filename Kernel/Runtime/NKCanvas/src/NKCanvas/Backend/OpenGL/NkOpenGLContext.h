@@ -17,6 +17,7 @@
 namespace nkentseu {
 
 	/**
+	 * @class NkOpenGLContext
 	 * @brief Le contexte OpenGL de NKCanvas : il crée le contexte du système (WGL sous Windows, GLX sous Xlib et XCB,
 	 *        EGL sous Wayland, Android et HarmonyOS, NSOpenGL sous macOS, WebGL sous Emscripten ; sous iOS, InitEAGL
 	 *        n'est pas écrit : il journalise une erreur et échoue), charge les fonctions, présente l'image et peut
@@ -64,6 +65,7 @@ namespace nkentseu {
 			// Crée un contexte fils partageant les textures/buffers (asset loader thread)
 			// Caller prend ownership — nullptr si partage non supporté
 			/**
+			 * @fn CreateSharedContext
 			 * @brief Crée un second contexte qui partage les textures et les tampons de celui-ci (pour un fil de
 			 *        chargement) : il est initialisé sur la fenêtre donnée avec la même description.
 			 * @param window La fenêtre sur laquelle le contexte partagé est créé.
@@ -73,6 +75,7 @@ namespace nkentseu {
 			NkOpenGLContext *CreateSharedContext(const NkWindow &window);
 
 			/**
+			 * @fn KeepLastFrame
 			 * @brief (03/12/2026, antialiasing-1) LA CAPTURE EN OPENGL : avant, NkRenderWindow::Capture rendait false sur
 			 * OpenGL, OpenGL ES et WebGL (la note « la capture du kit ne marche que sur DX11 »), et le lissage de ces
 			 * dorsaux ne se mesurait pas. `KeepLastFrame(true)` lit l'image JUSTE AVANT sa presentation
@@ -83,6 +86,7 @@ namespace nkentseu {
 			 */
 			void KeepLastFrame(bool keep);
 			/**
+			 * @fn ReadLastFrame
 			 * @brief L'image gardee, en RGBA8, rangee de HAUT en bas. Faux tant qu'aucune image n'a ete lue.
 			 * @param rgba Reçoit une copie des pixels, 4 octets par pixel, rangée du haut vers le bas.
 			 * @param width Reçoit la largeur de l'image gardée, en pixels.
@@ -91,6 +95,7 @@ namespace nkentseu {
 			 */
 			bool ReadLastFrame(NkVector<uint8> &rgba, uint32 &width, uint32 &height) const;
 			/**
+			 * @fn ObtainedSamples
 			 * @brief Les echantillons du tampon par defaut, tels que le pilote les a donnes (GL_SAMPLES) : 0 ou 1 sans MSAA.
 			 * @return Le nombre d'échantillons rapporté par le pilote ; 0 tant qu'il n'a pas été lu.
 			 */

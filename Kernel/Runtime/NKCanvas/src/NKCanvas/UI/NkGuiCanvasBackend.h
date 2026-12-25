@@ -41,6 +41,7 @@ namespace nkentseu {
 		// de son atlas), est simplement multiplie par k : juste, mais moins net.
 		// =============================================================================
 		/**
+		 * @struct NkGlyphScale
 		 * @brief La case d'un glyphe dans la table de recalage d'une police convertie (NkScaleTable) : sa clé (les
 		 *        bits de u0 et v0 dans l'atlas), son haut en points (entier) et en pixels physiques, et sa taille en
 		 *        pixels physiques (wp vaut -1 pour une case vide).
@@ -56,6 +57,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkScaleBits
 		 * @brief Donne les 32 bits d'un float tels quels, copiés octet par octet ; sert de clé exacte aux coordonnées
 		 *        de texture.
 		 * @param f Le float à lire.
@@ -72,6 +74,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkScaleRounded
 		 * @brief Arrondit au plus proche, la moitié s'éloignant de zéro (-0,5 donne -1).
 		 * @param v La valeur à arrondir.
 		 * @return La valeur entière la plus proche, en float.
@@ -81,6 +84,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkScaleAlignGlyph
 		 * @brief Le recalage d'UN quad de glyphe (pur, verifie par le banc de l'echelle). Entree : le quad en points tel
 		 * qu'AddText l'a pose. Sortie : le quad en pixels, coin entier, taille de l'atlas. Faux = pas un glyphe a
 		 * sa taille d'atlas (texte a l'echelle) : l'appelant garde la simple multiplication.
@@ -115,6 +119,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @struct NkScaleTable
 		 * @brief La table d'une police convertie, par texId : une table de hachage ouverte (puissance de deux).
 		 * @ingroup CanvasModule
 		 */
@@ -127,6 +132,7 @@ namespace nkentseu {
 				nkentseu::uint32 mask = 0u;
 
 				/**
+				 * @fn Find
 				 * @brief Cherche la case d'un glyphe par sa clé (sondage linéaire dans la table de hachage).
 				 * @param u Les bits de la coordonnée u du coin haut gauche du glyphe dans l'atlas (NkScaleBits).
 				 * @param v Les bits de la coordonnée v du même coin.
@@ -152,6 +158,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkScaleConvertFace
 		 * @brief Ramene une face rasterisee a sa taille PHYSIQUE en points (k > 1) et remplit sa table. Rend vrai si la face
 		 * a ete convertie (fausse si k vaut 1 ou si la face l'est deja).
 		 * @param face La police rasterisée à sa taille physique ; ses métriques et ses glyphes sont divisés par k EN
@@ -220,6 +227,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkScaleConvertFont
 		 * @brief Convertit une police (rasterisee a sa taille physique) et range sa table sous son texId dans `tables`.
 		 * @param f La police NKGui ; rien si sa face est nulle.
 		 * @param k L'échelle de rendu (pixels par point).
@@ -246,6 +254,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkFindScaleTable
 		 * @brief La table d'un texId parmi `n` (nullptr si aucune).
 		 * @param tables Le tableau des tables (nul accepté).
 		 * @param n Le nombre de tables.
@@ -262,6 +271,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkScaleApplyList
 		 * @brief (28/11/2026, blueprint-refonte-3) Une liste d'affichage en points -> en pixels, EN PLACE : les captures la
 		 * rasterisent ensuite a la taille physique (NkGuiDrawListRaster, NKGui). Le meme recalage des glyphes que le
 		 * dorsal (NkScaleAlignGlyph). Rend le nombre de glyphes recales.
@@ -329,6 +339,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @class NkGuiCanvasBackend
 		 * @brief Le pont entre NKGui et NKCanvas : il dessine une nkgui::NkGuiDrawList par un NkIRenderer2D (rognage,
 		 *        mode de mélange, texture de chaque commande), et tient les textures que NKGui désigne par texId (atlas
 		 *        de police en gris étendus en blanc et alpha, images RGBA). Il porte l'échelle de rendu (points vers
@@ -340,6 +351,7 @@ namespace nkentseu {
 			public:
 				// (28/11/2026, blueprint-refonte-3) L'ECHELLE DE RENDU (voir NkGlyphScale) : 1 = l'identite.
 				/**
+				 * @fn SetScale
 				 * @brief Pose l'échelle de rendu : chaque sommet et chaque rognage sont multipliés par k au dessin.
 				 * @param k Pixels par point (1 = identité) ; une valeur nulle ou négative pose 1.
 				 */
@@ -347,6 +359,7 @@ namespace nkentseu {
 					mScale = (k > 0.f) ? k : 1.f;
 				}
 				/**
+				 * @fn Scale
 				 * @brief Donne l'échelle de rendu.
 				 * @return Pixels par point (1 par défaut).
 				 */
@@ -354,6 +367,7 @@ namespace nkentseu {
 					return mScale;
 				}
 				/**
+				 * @fn ConvertFont
 				 * @brief Convertit la police (rasterisee a sa taille physique) et garde sa table de recalage sous son texId.
 				 * @param f La police NKGui, rasterisée à sa taille physique (taille en points multipliée par
 				 *          l'échelle).
@@ -364,6 +378,7 @@ namespace nkentseu {
 					return NkScaleConvertFont(f, mScale, mTables);
 				}
 				/**
+				 * @fn ScaleTable
 				 * @brief Pour les bancs : la table d'un texId (nullptr si aucune).
 				 * @param texId L'identifiant de texture de la police.
 				 * @return La table de recalage de cette police, ou nullptr.
@@ -388,6 +403,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Init
 				 * @brief Retient le moteur de rendu 2D qui dessinera ; ne crée rien.
 				 * @param renderer Le moteur de rendu (gardé par adresse).
 				 * @return Vrai si renderer n'est pas nul.
@@ -414,6 +430,7 @@ namespace nkentseu {
 				//  Rend le nombre de textures refaites ; `echecs` : celles qui n'ont
 				//  pas pu l'etre (pas de copie CPU, ou le dorsal refuse).
 				/**
+				 * @fn ForgetGPU
 				 * @brief À appeler AVANT la destruction du dorsal perdu : chaque texture tenue oublie son identifiant
 				 *        de dorsal sans le rendre (le dorsal mort a déjà vidé son registre, et ses identifiants seront
 				 *        réemployés par le nouveau), et le moteur de rendu est oublié. Les copies en mémoire centrale
@@ -434,11 +451,12 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn RecreateGPU
 				 * @brief À appeler APRÈS la création du nouveau dorsal : chaque texture tenue est refaite depuis sa
 				 *        copie en mémoire centrale, avec son filtrage et sa répétition, sous le même texId ; les
 				 *        applications n'ont rien à renvoyer.
 				 * @param renderer Le nouveau moteur de rendu (retenu comme par Init).
-				 * @param echecs En sortie si non nul : le nombre de textures qui n'ont pas pu être refaites (pas de
+				 * @param failures En sortie si non nul : le nombre de textures qui n'ont pas pu être refaites (pas de
 				 *               copie en mémoire centrale, ou le dorsal refuse).
 				 * @return Le nombre de textures refaites.
 				 */
@@ -466,6 +484,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn HeldTextures
 				 * @brief Les textures que ce dorsal d'interface tient (polices + images) : un nombre STABLE quand une
 				 * application retéléverse sous les memes identifiants (les bancs de NKORA le mesurent).
 				 * @return Le nombre de textures tenues, polices et images ; il reste stable quand une application
@@ -476,16 +495,18 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetTextSmoothingOff
 				 * @brief (03/12/2026, antialiasing-2) LE TEXTE COUPE (NkCanvasApp::TextSmoothingOff, le pixel art « texte
 				 * compris ») : les atlas televerses APRES cet appel sont seuilles a 50 % (alpha 0 ou 255, rien entre)
 				 * et lus au plus proche. Faux (defaut) : la couverture de l'atlas telle quelle, lue en lineaire.
-				 * @param coupe Vrai pour seuiller les atlas à 50 % (alpha 0 ou 255) et les lire au plus proche ; faux
+				 * @param cut Vrai pour seuiller les atlas à 50 % (alpha 0 ou 255) et les lire au plus proche ; faux
 				 *              pour la couverture telle quelle, lue en linéaire.
 				 */
 				void SetTextSmoothingOff(bool cut) noexcept {
 					mTextSmoothingOff = cut;
 				}
 				/**
+				 * @fn TextSmoothingOff
 				 * @brief Dit si le texte coupé est en vigueur.
 				 * @return Le dernier réglage passé à SetTextSmoothingOff (faux par défaut).
 				 */
@@ -496,6 +517,7 @@ namespace nkentseu {
 				// Upload (ou ré-upload) d'un atlas alpha8 sous l'id `texId` : étend gray ->
 				// RGBA (blanc + alpha = couverture du glyphe).
 				/**
+				 * @fn UploadFontGray8
 				 * @brief Envoie (ou renvoie) un atlas de police en gris sous texId : chaque pixel devient blanc,
 				 *        d'alpha égal à sa couverture (0 ou 255 en texte coupé). La texture est créée, ou refaite si la
 				 *        taille change ; sinon elle est mise à jour, et son filtrage suit le texte coupé.
@@ -578,6 +600,7 @@ namespace nkentseu {
 				//      appelable depuis un fil de fond ;
 				//   2. SetAtlas : sur le fil de l'interface, UNE bande de lignes par appel (creation vide, puis envoi des bandes).
 				/**
+				 * @struct AtlasPrepare
 				 * @brief Un atlas de police déjà étendu en RGBA par PrepareAtlas, en attente d'envoi par bandes
 				 *        (SetAtlas) : ses pixels, sa taille, les lignes déjà envoyées et le réglage de texte coupé du
 				 *        moment.
@@ -591,12 +614,13 @@ namespace nkentseu {
 
 				// (gels-13) STATIQUE : ne lit AUCUN membre du dorsal ; `coupe` (TextSmoothingOff) est lu par l'appelant sur le fil principal.
 				/**
+				 * @fn PrepareAtlas
 				 * @brief Première moitié d'un envoi d'atlas en deux temps : étend le gris en RGBA en mémoire seulement,
 				 *        sans toucher au dorsal ; peut tourner sur un fil de fond.
 				 * @param gray Les w * h octets de couverture, ligne par ligne.
 				 * @param w Largeur de l'atlas, en pixels.
 				 * @param h Hauteur de l'atlas, en pixels.
-				 * @param coupe Le réglage de texte coupé, lu par l'appelant sur le fil de l'interface (TextSmoothingOff).
+				 * @param cut Le réglage de texte coupé, lu par l'appelant sur le fil de l'interface (TextSmoothingOff).
 				 * @return L'atlas préparé, à passer à SetAtlas ou à libérer par ReleaseAtlas ; nullptr si gray est
 				 *         nul, pour une taille nulle ou si l'allocation échoue.
 				 */
@@ -624,6 +648,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ReleaseAtlas
 				 * @brief Libère un atlas préparé (rien s'il est nul).
 				 * @param p L'atlas préparé par PrepareAtlas.
 				 */
@@ -633,11 +658,12 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetAtlas
 				 * @brief 1 = l'atlas est pose (p libere), 0 = encore des bandes (rappeler a l'image suivante), -1 = echec ou texte
 				 * coupe change entre-temps (p libere : l'appelant retombe sur UploadFontGray8).
 				 * @param texId L'identifiant que NKGui donne à cet atlas (0 fait échouer).
 				 * @param p L'atlas préparé ; remis à nullptr (et libéré) quand l'envoi est fini ou échoue.
-				 * @param bande Le nombre de lignes envoyées par appel (128 par défaut).
+				 * @param band Le nombre de lignes envoyées par appel (128 par défaut).
 				 * @return 1 si l'atlas est posé ; 0 s'il reste des bandes (rappeler à l'image suivante ; le premier
 				 *         appel ne fait que créer la texture vide quand elle manque ou change de taille) ; -1 en cas
 				 *         d'échec, sans moteur de rendu, pour texId 0, ou si le texte coupé a changé depuis la
@@ -708,6 +734,7 @@ namespace nkentseu {
 				// Upload (ou ré-upload) d'une VRAIE image RGBA (4 octets/pixel, tight) sous
 				// `texId` → texture résolue par Submit pour les commandes Image().
 				/**
+				 * @fn UploadImageRGBA
 				 * @brief Envoie (ou renvoie) une image RGBA sous texId, pour les commandes Image de NKGui. La texture
 				 *        est refaite si la taille change ou si la demande de niveaux de détail de ce texId
 				 *        (NkMipmapsRequestedImage) a changé ; sinon elle est mise à jour. Filtrage linéaire.
@@ -819,6 +846,7 @@ namespace nkentseu {
 				//     derriere le meme appel. Ce qu'elle permet, c'est de savoir s'il
 				//     faut descendre la -- ou ailleurs.
 				/**
+				 * @struct NkSubmitRecord
 				 * @brief Le relevé des temps et des comptes de Submit, allumé par la variable d'environnement NK_PHASES
 				 *        (2 : un chronomètre par commande, 3 : un seul autour de la boucle) : conversion, rebasage,
 				 *        ressources, appels au dorsal, réallocations, transitions de texture, de mélange et de rognage.
@@ -875,6 +903,7 @@ namespace nkentseu {
 						nkentseu::int64 transTZeroCropIdentical = 0;
 				};
 				/**
+				 * @fn Record
 				 * @brief Donne le relevé partagé par tous les ponts du processus.
 				 * @return Le relevé unique (variable statique).
 				 */
@@ -884,6 +913,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SubmitBefore
 				 * @brief NK_ENVOI_AVANT : le chemin d'avant, garde pour COMPARER dans le meme binaire (1 : une decoupe par
 				 * commande ; 2 : un tampon neuf par envoi, dans le dorsal DirectX 11 ; 4 : une image neuve envoyee deux fois ;
 				 * 7 : tout). 8, la CONTRE-EPREUVE des bancs : la premiere decoupe posee n'est plus changee, l'image est
@@ -902,6 +932,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Submit
 				 * @brief Dessine une liste d'affichage NKGui : les sommets passent à l'échelle de rendu, chaque
 				 *        commande pose son rognage (gardé tant que la suivante garde le même), son mode de mélange et
 				 *        sa texture (cherchée par texId parmi les polices puis les images), puis ses triangles par

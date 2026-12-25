@@ -46,6 +46,7 @@ namespace nkentseu {
 		struct NkRenderStates; // NkRenderStates.h  — etat compose (etape A.2, fait)
 
 		/**
+		 * @class NkDrawable
 		 * @brief Ce qui sait se dessiner sur une cible, comme sf::Drawable : formes, sprites, textes, tableaux de
 		 *        sommets. NkRenderTarget::Draw(drawable, states) appelle sa méthode Draw.
 		 * @ingroup CanvasModule
@@ -55,6 +56,7 @@ namespace nkentseu {
 				virtual ~NkDrawable() noexcept = default;
 
 				/**
+				 * @fn Draw
 				 * @brief Methode de rendu : le drawable se dessine sur `target`, en
 				 * composant son propre etat avec `states`.
 				 * `const` : un drawable ne mute pas pendant son rendu ;

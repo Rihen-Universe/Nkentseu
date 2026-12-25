@@ -19,6 +19,7 @@ namespace nkentseu {
 
 #if NKENTSEU_HAS_VULKAN_HEADERS
 	/**
+	 * @struct NkVulkanComputeData
 	 * @brief Les objets Vulkan d'un contexte de calcul : appareil (emprunté au contexte graphique), file, pool et
 	 *        tampon de commandes, fence. ownsDevice est faux : l'appareil n'est jamais détruit ici.
 	 * @ingroup CanvasModule
@@ -36,6 +37,7 @@ namespace nkentseu {
 #endif
 
 	/**
+	 * @class NkVulkanComputeContext
 	 * @brief Le calcul (compute shaders) sur Vulkan, branché sur l'appareil d'un contexte graphique Vulkan.
 	 * @ingroup CanvasModule
 	 */
@@ -45,6 +47,7 @@ namespace nkentseu {
 			~NkVulkanComputeContext() override;
 
 			/**
+			 * @fn Init
 			 * @brief Le contexte autonome, NON écrit : rend toujours faux (journal « Standalone Vulkan compute not yet
 			 *        implemented »).
 			 * @param desc Ignoré.
@@ -52,6 +55,7 @@ namespace nkentseu {
 			 */
 			bool Init(const NkContextDesc &desc);
 			/**
+			 * @fn InitFromGraphicsContext
 			 * @brief Emprunte l'appareil du contexte graphique, sa file de calcul (ou, à défaut, sa file graphique), et
 			 *        crée un pool de commandes dédié. Ne fait rien si gfx est nul ou invalide.
 			 * @param gfx Un contexte graphique Vulkan valide.

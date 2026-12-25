@@ -17,18 +17,21 @@ namespace nkentseu {
 
 		// ── Color (RGBA, 0-255) ──────────────────────────────────────────────────
 		/**
+		 * @typedef NkColor2D
 		 * @brief La couleur RGBA du rendu 2D, 8 bits par canal : un alias de math::NkColor.
 		 */
 		using NkColor2D = math::NkColor;
 
 		// ── 2D integer vector ────────────────────────────────────────────────────
 		/**
+		 * @typedef NkVec2i
 		 * @brief Le vecteur 2D d'entiers (pixels) : un alias de math::NkVec2i.
 		 */
 		using NkVec2i = math::NkVec2i;
 
 		// ── 2D float vector ──────────────────────────────────────────────────────
 		/**
+		 * @typedef NkVec2f
 		 * @brief Le vecteur 2D de flottants (coordonnées du monde) : un alias de math::NkVec2f.
 		 */
 		using NkVec2f = math::NkVec2f;
@@ -37,25 +40,30 @@ namespace nkentseu {
 		// (cf. NKMath/NkRectangle.h — ce sont des types purement math). NkRect2i et
 		// NkRect2f restent identiques a math::NkIntRect / NkFloatRect (meme NkRectT).
 		/**
+		 * @typedef NkRect2i
 		 * @brief Le rectangle en entiers 32 bits (découpe, fenêtre d'affichage, interface) : un alias de
 		 *        math::NkRect2i.
 		 */
 		using NkRect2i = math::NkRect2i; // int32  — clip, viewport, UI
 		/**
+		 * @typedef NkRect2f
 		 * @brief Le rectangle en flottants 32 bits (géométrie 2D) : un alias de math::NkRect2f.
 		 */
 		using NkRect2f = math::NkRect2f; // float32 — geometrie 2D
 		/**
+		 * @typedef NkRect2u
 		 * @brief Le rectangle en entiers non signés 32 bits : un alias de math::NkRect2u.
 		 */
 		using NkRect2u = math::NkRect2u; // uint32
 		/**
+		 * @typedef NkRect2d
 		 * @brief Le rectangle en flottants 64 bits : un alias de math::NkRect2d.
 		 */
 		using NkRect2d = math::NkRect2d; // float64
 
 		// ── 2D transform (position, rotation in radians, scale, origin) ──────────
 		/**
+		 * @struct NkTransform2D
 		 * @brief Une transformation 2D simple : position, rotation en radians, échelle et pivot (origin) en coordonnées
 		 *        locales.
 		 * @ingroup CanvasModule
@@ -69,6 +77,7 @@ namespace nkentseu {
 				// Returns a 4x4 (column-major, but we store as float[16]) matrix
 				// compatible with standard OpenGL/Vulkan/DX uniform layouts.
 				/**
+				 * @fn ToMatrix4
 				 * @brief Écrit la matrice 4x4 de la transformation, rangée par colonnes : translation(position) x
 				 *        rotation x échelle x translation(-origin).
 				 * @param out Le tableau de 16 flottants qui reçoit la matrice (m[colonne * 4 + ligne]).
@@ -78,6 +87,7 @@ namespace nkentseu {
 
 		// ── View (2D camera orthographic) ────────────────────────────────────────
 		/**
+		 * @struct NkView2D
 		 * @brief La caméra orthographique 2D : le centre et la taille de la zone visible, en coordonnées du monde, et
 		 *        une rotation en radians. L'axe Y descend.
 		 * @ingroup CanvasModule
@@ -88,6 +98,7 @@ namespace nkentseu {
 				float32 rotation = 0.f;
 
 				/**
+				 * @fn ToProjectionMatrix
 				 * @brief Écrit la projection orthographique de la vue, rangée par colonnes : la zone visible va sur
 				 *        [-1, 1] en X et en Y, le haut de la vue (center.y - size.y / 2) en haut de l'écran ; la
 				 *        rotation tourne les axes de la projection ; Z reste inchangé.
@@ -108,6 +119,7 @@ namespace nkentseu {
 		// DE REFERENCE (design size) : la resolution pour laquelle le jeu est
 		// dessine. Sans elle, il n'y a rien a ajuster.
 		/**
+		 * @enum NkResizePolicy
 		 * @brief Ce que devient l'image quand la fenêtre change de taille : suivre la fenêtre (défaut), étirer, ajuster
 		 *        avec bandes, ajuster en rognant, agrandir d'un facteur entier, ou laisser l'application décider. Les
 		 *        politiques d'ajustement travaillent par rapport à une taille de référence (design size).
@@ -162,6 +174,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkResizePolicyName
 		 * @brief Nom lisible d'une politique, pour les journaux et les rapports.
 		 * @param p La politique à nommer.
 		 * @return « FollowWindow », « Stretch », « FitLetterbox », « FitCrop », « IntegerScale » ou « Manual » ; «
@@ -187,6 +200,7 @@ namespace nkentseu {
 
 		// ── Blending mode ────────────────────────────────────────────────────────
 		/**
+		 * @enum NkBlendMode
 		 * @brief Le mode de mélange d'un dessin : alpha, addition, multiplication, aucun (remplacement), et depuis le
 		 *        04/09/2026 écran, assombrir, éclaircir et addition pure, ceux que l'état de mélange du GPU donne sans
 		 *        lire la destination. Un backend qui ne connaît pas un mode peint en alpha.
@@ -214,6 +228,7 @@ namespace nkentseu {
 		// par le batcher (compatible cross-API : Vulkan/DX/Metal n'ont pas de
 		// QUADS natif).
 		/**
+		 * @enum NkPrimitiveType
 		 * @brief Le type de primitive d'un tableau de sommets : points, lignes, ligne brisée, triangles, bande de
 		 *        triangles, éventail de triangles. Pas de quadrilatères : ils sont découpés en deux triangles.
 		 * @ingroup CanvasModule
@@ -229,6 +244,7 @@ namespace nkentseu {
 
 		// ── Vertex for 2D rendering ──────────────────────────────────────────────
 		/**
+		 * @struct NkVertex2D
 		 * @brief Le sommet 2D envoyé au GPU : position (x, y), coordonnées de texture (u, v) et couleur RGBA sur 8 bits
 		 *        par canal.
 		 * @ingroup CanvasModule
@@ -243,12 +259,14 @@ namespace nkentseu {
 		// NkVertex2D est conserve comme nom canonique du POD pour la compat des
 		// sous-systemes existants (NkIRenderer2D::DrawVertices, batchers, etc.).
 		/**
+		 * @typedef NkVertex
 		 * @brief Un autre nom de NkVertex2D, sans le « 2D », pour les nouvelles API.
 		 */
 		using NkVertex = NkVertex2D;
 
 		// ── Render stats (per frame) ─────────────────────────────────────────────
 		/**
+		 * @struct NkRenderStats2D
 		 * @brief Les compteurs d'une trame du moteur 2D : appels de dessin, sommets, indices, changements de texture,
 		 *        envois au backend (vidages) et tampons neufs demandés au pilote.
 		 * @ingroup CanvasModule
