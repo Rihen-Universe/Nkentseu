@@ -31,6 +31,12 @@
 // =============================================================================
 
 #pragma once
+/**
+ * @file NkCreatureVolumes.h
+ * @brief Les muscles posés sur la peau d'une créature : des volumes fondus sur lesquels la peau se pose.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 
 #include "NKRenderer/Mesh/NkMeshR32.h"
 

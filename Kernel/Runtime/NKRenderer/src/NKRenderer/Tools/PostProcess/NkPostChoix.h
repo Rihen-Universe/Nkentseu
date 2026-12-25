@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkPostChoix.h
+ * @brief Les choix de réglage des passes (NkPostConfig contre la variable de mesure), en un seul endroit et
+ *        sans effet de bord, pour qu'un banc les éprouve.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PostProcess/NkPostChoix.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
