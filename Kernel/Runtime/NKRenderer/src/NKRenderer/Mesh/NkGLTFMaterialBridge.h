@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkGLTFMaterialBridge.h
+ * @brief Le pont entre les matériaux glTF décodés et le système de matériaux : une instance de matériau par
+ *        matériau glTF, images envoyées en textures.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkGLTFMaterialBridge.h  — NKRenderer v5.0  (Mesh/)
 //

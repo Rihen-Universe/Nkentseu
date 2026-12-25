@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkMeshFamilles.h
+ * @brief Les familles d'objets paramétriques en bibliothèque partagée (paramètres, pièces, liaisons).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkMeshFamilles.h

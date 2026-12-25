@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkGLTFLoader.h
+ * @brief Le chargeur glTF 2.0 (.gltf et .glb) écrit sans la bibliothèque standard, vers le format commun NkGLTFMeshData.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkGLTFLoader.h  — NKRenderer v4.0  (Mesh/)
 //

@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkGLTFWriter.h
+ * @brief L'écrivain glTF 2.0 binaire (.glb), le pendant de NkGLTFLoader : maillage riggé, poids et formes.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // FICHIER: NKRenderer/Mesh/NkGLTFWriter.h
