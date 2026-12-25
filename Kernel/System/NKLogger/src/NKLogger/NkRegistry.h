@@ -35,7 +35,10 @@ namespace nkentseu {
 	// CLASSE: NkRegistry
 	// DESCRIPTION: Registre global singleton pour la gestion des loggers
 	// -------------------------------------------------------------------------
-	/** @brief Registre global (singleton) des loggers : création, recherche par nom, logger par défaut, niveau et motif globaux */
+	/**
+	 * @class NkRegistry
+	 * @brief Registre global (singleton) des loggers : création, recherche par nom, logger par défaut, niveau et motif globaux
+	 */
 	class NKENTSEU_LOGGER_API NkRegistry {
 		public:
 			// ---------------------------------------------------------------------
@@ -43,17 +46,20 @@ namespace nkentseu {
 			// ---------------------------------------------------------------------
 
 			/**
+			 * @fn Instance
 			 * @brief Obtient l'instance singleton du registre
 			 * @return Référence à l'instance du registre
 			 */
 			static NkRegistry &Instance();
 
 			/**
+			 * @fn Initialize
 			 * @brief Initialise le registre avec des paramètres par défaut
 			 */
 			static void Initialize();
 
 			/**
+			 * @fn Shutdown
 			 * @brief Nettoie le registre (détruit tous les loggers)
 			 */
 			static void Shutdown();
@@ -63,6 +69,7 @@ namespace nkentseu {
 			// ---------------------------------------------------------------------
 
 			/**
+			 * @fn Register
 			 * @brief Enregistre un logger dans le registre
 			 * @param logger NkLogger à enregistrer
 			 * @return true si enregistré, false si nom déjà existant
@@ -70,6 +77,7 @@ namespace nkentseu {
 			bool Register(memory::NkSharedPtr<NkLogger> logger);
 
 			/**
+			 * @fn Unregister
 			 * @brief Désenregistre un logger du registre
 			 * @param name Nom du logger à désenregistrer
 			 * @return true si désenregistré, false si non trouvé
@@ -77,6 +85,7 @@ namespace nkentseu {
 			bool Unregister(const NkString &name);
 
 			/**
+			 * @fn Get
 			 * @brief Obtient un logger par son nom
 			 * @param name Nom du logger
 			 * @return Pointeur vers le logger, nullptr si non trouvé
@@ -84,6 +93,7 @@ namespace nkentseu {
 			memory::NkSharedPtr<NkLogger> Get(const NkString &name);
 
 			/**
+			 * @fn GetOrCreate
 			 * @brief Obtient un logger par son nom (crée si non existant)
 			 * @param name Nom du logger
 			 * @return Pointeur vers le logger (existant ou nouvellement créé)
@@ -91,6 +101,7 @@ namespace nkentseu {
 			memory::NkSharedPtr<NkLogger> GetOrCreate(const NkString &name);
 
 			/**
+			 * @fn Exists
 			 * @brief Vérifie si un logger existe
 			 * @param name Nom du logger
 			 * @return true si existe, false sinon
@@ -98,17 +109,20 @@ namespace nkentseu {
 			bool Exists(const NkString &name) const;
 
 			/**
+			 * @fn Clear
 			 * @brief Supprime tous les loggers du registre
 			 */
 			void Clear();
 
 			/**
+			 * @fn GetLoggerNames
 			 * @brief Obtient la liste de tous les noms de loggers
 			 * @return Vecteur des noms de loggers
 			 */
 			NkVector<NkString> GetLoggerNames() const;
 
 			/**
+			 * @fn GetLoggerCount
 			 * @brief Obtient le nombre de loggers enregistrés
 			 * @return Nombre de loggers
 			 */
@@ -119,47 +133,55 @@ namespace nkentseu {
 			// ---------------------------------------------------------------------
 
 			/**
+			 * @fn SetGlobalLevel
 			 * @brief Définit le niveau de log global
 			 * @param level Niveau de log global
 			 */
 			void SetGlobalLevel(NkLogLevel level);
 
 			/**
+			 * @fn GetGlobalLevel
 			 * @brief Obtient le niveau de log global
 			 * @return Niveau de log global
 			 */
 			NkLogLevel GetGlobalLevel() const;
 
 			/**
+			 * @fn SetGlobalPattern
 			 * @brief Définit le pattern global
 			 * @param pattern Pattern de formatage global
 			 */
 			void SetGlobalPattern(const NkString &pattern);
 
 			/**
+			 * @fn GetGlobalPattern
 			 * @brief Obtient le pattern global
 			 * @return Pattern de formatage global
 			 */
 			NkString GetGlobalPattern() const;
 
 			/**
+			 * @fn FlushAll
 			 * @brief Force le flush de tous les loggers
 			 */
 			void FlushAll();
 
 			/**
+			 * @fn SetDefaultLogger
 			 * @brief Définit le logger par défaut
 			 * @param logger NkLogger par défaut
 			 */
 			void SetDefaultLogger(memory::NkSharedPtr<NkLogger> logger);
 
 			/**
+			 * @fn GetDefaultLogger
 			 * @brief Obtient le logger par défaut
 			 * @return Pointeur vers le logger par défaut
 			 */
 			memory::NkSharedPtr<NkLogger> GetDefaultLogger();
 
 			/**
+			 * @fn CreateDefaultLogger
 			 * @brief Crée un logger par défaut avec console sink
 			 * @return Pointeur vers le nouveau logger par défaut
 			 */
@@ -218,6 +240,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 
 	/**
+	 * @fn GetLogger
 	 * @brief Obtient un logger par son nom
 	 * @param name Nom du logger
 	 * @return Pointeur vers le logger
@@ -225,12 +248,14 @@ namespace nkentseu {
 	NKENTSEU_LOGGER_API memory::NkSharedPtr<NkLogger> GetLogger(const NkString &name);
 
 	/**
+	 * @fn GetDefaultLogger
 	 * @brief Obtient le logger par défaut
 	 * @return Pointeur vers le logger par défaut
 	 */
 	NKENTSEU_LOGGER_API memory::NkSharedPtr<NkLogger> GetDefaultLogger();
 
 	/**
+	 * @fn CreateLogger
 	 * @brief Crée un logger avec un nom spécifique
 	 * @param name Nom du logger
 	 * @return Nouveau logger
@@ -238,11 +263,13 @@ namespace nkentseu {
 	NKENTSEU_LOGGER_API memory::NkSharedPtr<NkLogger> CreateLogger(const NkString &name);
 
 	/**
+	 * @fn DropAll
 	 * @brief Supprime tous les loggers
 	 */
 	NKENTSEU_LOGGER_API void DropAll();
 
 	/**
+	 * @fn Drop
 	 * @brief Supprime un logger spécifique
 	 * @param name Nom du logger à supprimer
 	 */

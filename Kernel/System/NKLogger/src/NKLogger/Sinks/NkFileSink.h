@@ -310,6 +310,7 @@ namespace nkentseu {
 			 */
 
 			/**
+			 * @fn Open
 			 * @brief Ouvre le fichier cible (si non déjà ouvert)
 			 * @return true si ouvert avec succès, false en cas d'échec
 			 * @ingroup FileSinkConfig
@@ -334,6 +335,7 @@ namespace nkentseu {
 			bool Open();
 
 			/**
+			 * @fn Close
 			 * @brief Ferme le fichier cible et libère le FILE*
 			 * @ingroup FileSinkConfig
 			 *
@@ -353,6 +355,7 @@ namespace nkentseu {
 			void Close();
 
 			/**
+			 * @fn IsOpen
 			 * @brief Vérifie si le fichier cible est actuellement ouvert
 			 * @return true si m_FileStream != nullptr, false sinon
 			 * @ingroup FileSinkConfig
@@ -372,6 +375,7 @@ namespace nkentseu {
 			bool IsOpen() const;
 
 			/**
+			 * @fn GetFilename
 			 * @brief Obtient le chemin du fichier cible
 			 * @return Copie de la chaîne NkString contenant le chemin
 			 * @ingroup FileSinkConfig
@@ -389,6 +393,7 @@ namespace nkentseu {
 			NkString GetFilename() const;
 
 			/**
+			 * @fn SetFilename
 			 * @brief Définit un nouveau chemin de fichier cible
 			 * @param filename Nouveau chemin du fichier de log
 			 * @ingroup FileSinkConfig
@@ -408,6 +413,7 @@ namespace nkentseu {
 			void SetFilename(const NkString &filename);
 
 			/**
+			 * @fn GetFileSize
 			 * @brief Obtient la taille actuelle du fichier sur disque
 			 * @return Taille en octets, ou 0 si fichier inexistant/inaccessible
 			 * @ingroup FileSinkConfig
@@ -429,6 +435,7 @@ namespace nkentseu {
 			usize GetFileSize() const;
 
 			/**
+			 * @fn SetTruncate
 			 * @brief Définit le mode d'ouverture du fichier (truncate vs append)
 			 * @param truncate true pour écraser (mode "wb"), false pour ajouter (mode "ab")
 			 * @ingroup FileSinkConfig
@@ -448,6 +455,7 @@ namespace nkentseu {
 			void SetTruncate(bool truncate);
 
 			/**
+			 * @fn GetTruncate
 			 * @brief Obtient le mode d'ouverture courant
 			 * @return true si mode truncate ("wb"), false si mode append ("ab")
 			 * @ingroup FileSinkConfig

@@ -213,6 +213,7 @@ namespace nkentseu {
 			 */
 
 			/**
+			 * @fn SetRotationTime
 			 * @brief Définit l'heure et la minute de déclenchement de la rotation
 			 * @param hour Nouvelle heure de rotation (0-23)
 			 * @param minute Nouvelle minute de rotation (0-59)
@@ -233,6 +234,7 @@ namespace nkentseu {
 			void SetRotationTime(int hour, int minute);
 
 			/**
+			 * @fn GetRotationHour
 			 * @brief Obtient l'heure de rotation configurée
 			 * @return Heure de rotation (0-23)
 			 * @ingroup DailySinkConfig
@@ -250,6 +252,7 @@ namespace nkentseu {
 			int GetRotationHour() const;
 
 			/**
+			 * @fn GetRotationMinute
 			 * @brief Obtient la minute de rotation configurée
 			 * @return Minute de rotation (0-59)
 			 * @ingroup DailySinkConfig
@@ -268,6 +271,7 @@ namespace nkentseu {
 			int GetRotationMinute() const;
 
 			/**
+			 * @fn SetMaxDays
 			 * @brief Définit le nombre maximum de jours de backups à conserver
 			 * @param maxDays Nouveau nombre maximum (0 = conservation illimitée)
 			 * @ingroup DailySinkConfig
@@ -287,6 +291,7 @@ namespace nkentseu {
 			void SetMaxDays(usize maxDays);
 
 			/**
+			 * @fn GetMaxDays
 			 * @brief Obtient le nombre maximum de jours configuré pour la conservation
 			 * @return Nombre maximum de jours à conserver (0 = illimité)
 			 * @ingroup DailySinkConfig
@@ -306,6 +311,7 @@ namespace nkentseu {
 			usize GetMaxDays() const;
 
 			/**
+			 * @fn Rotate
 			 * @brief Force la rotation du fichier indépendamment de la date courante
 			 * @return true si rotation effectuée avec succès, false en cas d'échec
 			 * @ingroup DailySinkConfig

@@ -176,6 +176,7 @@
 			 */
 
 			/**
+			 * @fn AddSink
 			 * @brief Ajoute un sink à la liste de destinations de ce logger
 			 * @ingroup LoggerSinks
 			 *
@@ -200,6 +201,7 @@
 			void AddSink(memory::NkSharedPtr<NkISink> sink);
 
 			/**
+			 * @fn ClearSinks
 			 * @brief Supprime tous les sinks attachés à ce logger
 			 * @ingroup LoggerSinks
 			 *
@@ -218,6 +220,7 @@
 			void ClearSinks();
 
 			/**
+			 * @fn GetSinkCount
 			 * @brief Obtient le nombre de sinks actuellement attachés
 			 * @return Nombre de sinks dans la liste interne
 			 * @ingroup LoggerSinks
@@ -244,6 +247,7 @@
 			 */
 
 			/**
+			 * @fn SetFormatter
 			 * @brief Définit le formatter utilisé par tous les sinks de ce logger
 			 * @ingroup LoggerFormat
 			 *
@@ -264,6 +268,7 @@
 			void SetFormatter(memory::NkUniquePtr<NkLoggerFormatter> formatter);
 
 			/**
+			 * @fn SetPattern
 			 * @brief Définit le pattern de formatage via création interne de formatter
 			 * @ingroup LoggerFormat
 			 *
@@ -296,6 +301,7 @@
 			 */
 
 			/**
+			 * @fn SetLevel
 			 * @brief Définit le niveau minimum de log pour ce logger
 			 * @ingroup LoggerLevel
 			 *
@@ -317,6 +323,7 @@
 			void SetLevel(NkLogLevel level);
 
 			/**
+			 * @fn GetLevel
 			 * @brief Obtient le niveau minimum de log configuré
 			 * @return NkLogLevel représentant le seuil de filtrage actuel
 			 * @ingroup LoggerLevel
@@ -333,6 +340,7 @@
 			NkLogLevel GetLevel() const;
 
 			/**
+			 * @fn ShouldLog
 			 * @brief Vérifie si un niveau de log donné devrait être traité
 			 * @param level Niveau à évaluer
 			 * @return true si level >= m_Level ET logger activé, false sinon
@@ -374,6 +382,7 @@
 			 */
 
 			/**
+			 * @fn Log
 			 * @brief Log typé avec formatage positionnel et arguments variadiques
 			 * @tparam Args Types des arguments à formater (déduits automatiquement)
 			 * @param level Niveau de log pour ce message
@@ -403,6 +412,7 @@
 			void Log(NkLogLevel level, NkStringView format, Args&&... args);
 
 			/**
+			 * @fn Trace
 			 * @brief Log trace avec formatage positionnel
 			 * @tparam Args Types des arguments (déduits automatiquement)
 			 * @param format Chaîne de format avec placeholders
@@ -422,6 +432,7 @@
 			void Trace(NkStringView format, Args&&... args);
 
 			/**
+			 * @fn Debug
 			 * @brief Log debug avec formatage positionnel
 			 * @tparam Args Types des arguments (déduits automatiquement)
 			 * @param format Chaîne de format avec placeholders
@@ -441,6 +452,7 @@
 			void Debug(NkStringView format, Args&&... args);
 
 			/**
+			 * @fn Info
 			 * @brief Log info avec formatage positionnel
 			 * @tparam Args Types des arguments (déduits automatiquement)
 			 * @param format Chaîne de format avec placeholders
@@ -460,6 +472,7 @@
 			void Info(NkStringView format, Args&&... args);
 
 			/**
+			 * @fn Warn
 			 * @brief Log warning avec formatage positionnel
 			 * @tparam Args Types des arguments (déduits automatiquement)
 			 * @param format Chaîne de format avec placeholders
@@ -479,6 +492,7 @@
 			void Warn(NkStringView format, Args&&... args);
 
 			/**
+			 * @fn Error
 			 * @brief Log error avec formatage positionnel
 			 * @tparam Args Types des arguments (déduits automatiquement)
 			 * @param format Chaîne de format avec placeholders
@@ -498,6 +512,7 @@
 			void Error(NkStringView format, Args&&... args);
 
 			/**
+			 * @fn Critical
 			 * @brief Log critical avec formatage positionnel
 			 * @tparam Args Types des arguments (déduits automatiquement)
 			 * @param format Chaîne de format avec placeholders
@@ -517,6 +532,7 @@
 			void Critical(NkStringView format, Args&&... args);
 
 			/**
+			 * @fn Fatal
 			 * @brief Log fatal avec formatage positionnel
 			 * @tparam Args Types des arguments (déduits automatiquement)
 			 * @param format Chaîne de format avec placeholders
@@ -553,6 +569,7 @@
 			 */
 
 			/**
+			 * @fn Logf
 			 * @brief Log avec format string style printf et arguments variadiques
 			 * @param level Niveau de log pour ce message
 			 * @param format Chaîne de format style printf (%s, %d, %.2f, etc.)
@@ -581,6 +598,7 @@
 			}
 
 			/**
+			 * @fn Logf
 			 * @brief Log printf-style avec informations de source explicites
 			 * @param level Niveau de log pour ce message
 			 * @param file Chemin du fichier source (__FILE__)
@@ -626,6 +644,7 @@
             // DESCRIPTION : Wrappers typés vers Logf pour convenance d'usage
             // -------------------------------------------------------------------------
 			/**
+			 * @fn Tracef
 			 * @brief Journalise au niveau TRACE un message formaté à la printf (NkPrintf)
 			 * @param format Chaîne de format
 			 * @param args Arguments du format
@@ -638,6 +657,7 @@
 			}
 
 			/**
+			 * @fn Debugf
 			 * @brief Journalise au niveau DEBUG un message formaté à la printf ; voir Tracef
 			 * @param format Chaîne de format
 			 * @param args Arguments du format
@@ -650,6 +670,7 @@
 			}
 
 			/**
+			 * @fn Infof
 			 * @brief Journalise au niveau INFO un message formaté à la printf ; voir Tracef
 			 * @param format Chaîne de format
 			 * @param args Arguments du format
@@ -662,6 +683,7 @@
 			}
 
 			/**
+			 * @fn Warnf
 			 * @brief Journalise au niveau WARN un message formaté à la printf ; voir Tracef
 			 * @param format Chaîne de format
 			 * @param args Arguments du format
@@ -674,6 +696,7 @@
 			}
 
 			/**
+			 * @fn Errorf
 			 * @brief Journalise au niveau ERROR un message formaté à la printf ; voir Tracef
 			 * @param format Chaîne de format
 			 * @param args Arguments du format
@@ -686,6 +709,7 @@
 			}
 
 			/**
+			 * @fn Criticalf
 			 * @brief Journalise au niveau CRITICAL un message formaté à la printf ; voir Tracef
 			 * @param format Chaîne de format
 			 * @param args Arguments du format
@@ -698,6 +722,7 @@
 			}
 
 			/**
+			 * @fn Fatalf
 			 * @brief Journalise au niveau FATAL un message formaté à la printf ; voir Tracef
 			 * @param format Chaîne de format
 			 * @param args Arguments du format
@@ -723,6 +748,7 @@
 			 */
 
 			/**
+			 * @fn Log
 			 * @brief Écrit une ligne VIDE au niveau `level`, avec la source posée par Source().
 			 * @param level Niveau de la ligne ; rien n'est écrit si ShouldLog(level) est faux.
 			 * @ingroup LoggerLogStream
@@ -734,42 +760,49 @@
 			void Log(NkLogLevel level);
 
 			/**
+			 * @fn Trace
 			 * @brief Écrit une ligne vide au niveau TRACE ; voir Log(NkLogLevel).
 			 * @ingroup LoggerLogStream
 			 */
 			void Trace();
 
 			/**
+			 * @fn Debug
 			 * @brief Écrit une ligne vide au niveau DEBUG ; voir Log(NkLogLevel).
 			 * @ingroup LoggerLogStream
 			 */
 			void Debug();
 
 			/**
+			 * @fn Info
 			 * @brief Écrit une ligne vide au niveau INFO ; voir Log(NkLogLevel).
 			 * @ingroup LoggerLogStream
 			 */
 			void Info();
 
 			/**
+			 * @fn Warn
 			 * @brief Écrit une ligne vide au niveau WARN ; voir Log(NkLogLevel).
 			 * @ingroup LoggerLogStream
 			 */
 			void Warn();
 
 			/**
+			 * @fn Error
 			 * @brief Écrit une ligne vide au niveau ERROR ; voir Log(NkLogLevel).
 			 * @ingroup LoggerLogStream
 			 */
 			void Error();
 
 			/**
+			 * @fn Critical
 			 * @brief Écrit une ligne vide au niveau CRITICAL ; voir Log(NkLogLevel).
 			 * @ingroup LoggerLogStream
 			 */
 			void Critical();
 
 			/**
+			 * @fn Fatal
 			 * @brief Écrit une ligne vide au niveau FATAL ; voir Log(NkLogLevel).
 			 * @ingroup LoggerLogStream
 			 */
@@ -789,6 +822,7 @@
 			 */
 
 			/**
+			 * @fn Logf
 			 * @brief Écrit une ligne VIDE au niveau `level` (même effet que Log(NkLogLevel)).
 			 * @param level Niveau de la ligne ; rien n'est écrit si ShouldLog(level) est faux.
 			 * @ingroup LoggerLogStream
@@ -799,42 +833,49 @@
 			void Logf(NkLogLevel level);
 
 			/**
+			 * @fn Tracef
 			 * @brief Écrit une ligne vide au niveau TRACE ; voir Logf(NkLogLevel).
 			 * @ingroup LoggerLogStream
 			 */
 			void Tracef();
 
 			/**
+			 * @fn Debugf
 			 * @brief Écrit une ligne vide au niveau DEBUG ; voir Logf(NkLogLevel).
 			 * @ingroup LoggerLogStream
 			 */
 			void Debugf();
 
 			/**
+			 * @fn Infof
 			 * @brief Écrit une ligne vide au niveau INFO ; voir Logf(NkLogLevel).
 			 * @ingroup LoggerLogStream
 			 */
 			void Infof();
 
 			/**
+			 * @fn Warnf
 			 * @brief Écrit une ligne vide au niveau WARN ; voir Logf(NkLogLevel).
 			 * @ingroup LoggerLogStream
 			 */
 			void Warnf();
 
 			/**
+			 * @fn Errorf
 			 * @brief Écrit une ligne vide au niveau ERROR ; voir Logf(NkLogLevel).
 			 * @ingroup LoggerLogStream
 			 */
 			void Errorf();
 
 			/**
+			 * @fn Criticalf
 			 * @brief Écrit une ligne vide au niveau CRITICAL ; voir Logf(NkLogLevel).
 			 * @ingroup LoggerLogStream
 			 */
 			void Criticalf();
 
 			/**
+			 * @fn Fatalf
 			 * @brief Écrit une ligne vide au niveau FATAL ; voir Logf(NkLogLevel).
 			 * @ingroup LoggerLogStream
 			 */
@@ -856,6 +897,7 @@
 			 */
 
 			/**
+			 * @fn Source
 			 * @brief Configure les métadonnées de source pour le prochain log
 			 * @param sourceFile Chemin du fichier source (__FILE__) ou nullptr
 			 * @param sourceLine Numéro de ligne source (__LINE__) ou 0
@@ -889,6 +931,7 @@
 			 */
 
 			/**
+			 * @fn Flush
 			 * @brief Force l'écriture immédiate des buffers de tous les sinks
 			 * @ingroup LoggerUtils
 			 *
@@ -911,6 +954,7 @@
 			virtual void Flush();
 
 			/**
+			 * @fn GetName
 			 * @brief Obtient le nom identifiant ce logger
 			 * @return Référence constante vers la chaîne de nom interne
 			 * @ingroup LoggerUtils
@@ -931,6 +975,7 @@
 			const NkString& GetName() const;
 
 			/**
+			 * @fn IsEnabled
 			 * @brief Vérifie si ce logger est actuellement activé
 			 * @return true si le logger traite les messages, false s'il les ignore
 			 * @ingroup LoggerUtils
@@ -950,6 +995,7 @@
 			bool IsEnabled() const;
 
 			/**
+			 * @fn SetEnabled
 			 * @brief Active ou désactive temporairement ce logger
 			 * @param enabled true pour activer, false pour désactiver
 			 * @ingroup LoggerUtils

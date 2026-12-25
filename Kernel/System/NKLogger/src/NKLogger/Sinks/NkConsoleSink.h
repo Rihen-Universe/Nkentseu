@@ -354,6 +354,7 @@ namespace nkentseu {
 			 */
 
 			/**
+			 * @fn SetColorEnabled
 			 * @brief Active ou désactive l'usage des couleurs dans la sortie console
 			 * @param enable true pour activer les couleurs (si supporté), false pour désactiver
 			 * @ingroup ConsoleSinkConfig
@@ -374,6 +375,7 @@ namespace nkentseu {
 			void SetColorEnabled(bool enable);
 
 			/**
+			 * @fn IsColorEnabled
 			 * @brief Vérifie si les couleurs sont activées pour ce sink
 			 * @return true si m_UseColors == true, false sinon
 			 * @ingroup ConsoleSinkConfig
@@ -392,6 +394,7 @@ namespace nkentseu {
 			bool IsColorEnabled() const;
 
 			/**
+			 * @fn SetStream
 			 * @brief Définit le flux de console principal pour ce sink
 			 * @param stream Nouveau flux à utiliser (NK_ConsoleStream_Out ou NK_ConsoleStream_Err)
 			 * @ingroup ConsoleSinkConfig
@@ -409,6 +412,7 @@ namespace nkentseu {
 			void SetStream(NkConsoleStream stream);
 
 			/**
+			 * @fn GetStream
 			 * @brief Obtient le flux de console configuré pour ce sink
 			 * @return NkConsoleStream courant (NK_ConsoleStream_Out ou NK_ConsoleStream_Err)
 			 * @ingroup ConsoleSinkConfig
@@ -426,6 +430,7 @@ namespace nkentseu {
 			NkConsoleStream GetStream() const;
 
 			/**
+			 * @fn SetUseStderrForErrors
 			 * @brief Configure l'usage de stderr pour les niveaux d'erreur
 			 * @param enable true pour router Error/Critical/Fatal vers stderr, false pour tout vers m_Stream
 			 * @ingroup ConsoleSinkConfig
@@ -446,6 +451,7 @@ namespace nkentseu {
 			void SetUseStderrForErrors(bool enable);
 
 			/**
+			 * @fn IsUsingStderrForErrors
 			 * @brief Vérifie si le sink route les erreurs vers stderr
 			 * @return true si m_UseStderrForErrors == true, false sinon
 			 * @ingroup ConsoleSinkConfig

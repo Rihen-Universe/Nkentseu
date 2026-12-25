@@ -132,6 +132,7 @@
 			 */
 
 			/**
+			 * @fn Instance
 			 * @brief Obtient l'instance singleton du logger par défaut
 			 * @return Référence vers l'instance unique de NkLog
 			 * @ingroup LogSingleton
@@ -152,6 +153,7 @@
 			static NkLog& Instance();
 
 			/**
+			 * @fn Initialize
 			 * @brief Initialise le logger par défaut avec configuration personnalisée
 			 * @param name Nom identifiant le logger (défaut: "default")
 			 * @param pattern Pattern de formatage style spdlog (défaut: NK_DETAILED_PATTERN)
@@ -179,6 +181,7 @@
 			);
 
 			/**
+			 * @fn Shutdown
 			 * @brief Nettoie et prépare la destruction du logger par défaut
 			 * @ingroup LogSingleton
 			 *
@@ -218,6 +221,7 @@
 			 */
 
 			/**
+			 * @fn Named
 			 * @brief Définit le nom du logger et retourne *this pour chaînage
 			 * @param name Nouveau nom identifiant le logger
 			 * @return Référence vers ce logger pour chaînage fluide
@@ -240,6 +244,7 @@
 			NkLog& Named(const NkString& name);
 
 			/**
+			 * @fn Level
 			 * @brief Définit le niveau minimum de log et retourne *this pour chaînage
 			 * @param level Nouveau seuil de filtrage des messages
 			 * @return Référence vers ce logger pour chaînage fluide
@@ -262,6 +267,7 @@
 			NkLog& Level(NkLogLevel level);
 
 			/**
+			 * @fn Pattern
 			 * @brief Définit le pattern de formatage et retourne *this pour chaînage
 			 * @param pattern Nouveau pattern style spdlog à appliquer
 			 * @return Référence vers ce logger pour chaînage fluide

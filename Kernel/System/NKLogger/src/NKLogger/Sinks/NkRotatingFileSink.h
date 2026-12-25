@@ -204,6 +204,7 @@ namespace nkentseu {
 			 */
 
 			/**
+			 * @fn SetMaxSize
 			 * @brief Définit la taille maximum déclenchant la rotation
 			 * @param maxSize Nouvelle limite en octets
 			 * @ingroup RotatingSinkConfig
@@ -223,6 +224,7 @@ namespace nkentseu {
 			void SetMaxSize(usize maxSize);
 
 			/**
+			 * @fn GetMaxSize
 			 * @brief Obtient la taille maximum configurée pour la rotation
 			 * @return Limite en octets
 			 * @ingroup RotatingSinkConfig
@@ -240,6 +242,7 @@ namespace nkentseu {
 			usize GetMaxSize() const;
 
 			/**
+			 * @fn SetMaxFiles
 			 * @brief Définit le nombre maximum de fichiers historiques à conserver
 			 * @param maxFiles Nouveau nombre maximum (0 = désactiver la conservation)
 			 * @ingroup RotatingSinkConfig
@@ -259,6 +262,7 @@ namespace nkentseu {
 			void SetMaxFiles(usize maxFiles);
 
 			/**
+			 * @fn GetMaxFiles
 			 * @brief Obtient le nombre maximum de fichiers historiques configuré
 			 * @return Nombre maximum de fichiers à conserver
 			 * @ingroup RotatingSinkConfig
@@ -277,6 +281,7 @@ namespace nkentseu {
 			usize GetMaxFiles() const;
 
 			/**
+			 * @fn Rotate
 			 * @brief Force la rotation du fichier indépendamment de la taille courante
 			 * @return true si rotation effectuée avec succès, false en cas d'échec
 			 * @ingroup RotatingSinkConfig

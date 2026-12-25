@@ -265,6 +265,7 @@ namespace nkentseu {
 			 */
 
 			/**
+			 * @fn SetPattern
 			 * @brief Définit un nouveau pattern de formatage
 			 * @ingroup FormatterConfig
 			 *
@@ -283,6 +284,7 @@ namespace nkentseu {
 			void SetPattern(const NkString &pattern);
 
 			/**
+			 * @fn GetPattern
 			 * @brief Obtient le pattern de formatage courant
 			 * @ingroup FormatterConfig
 			 *
@@ -306,6 +308,7 @@ namespace nkentseu {
 			 */
 
 			/**
+			 * @fn Format
 			 * @brief Formate un message de log sans couleurs
 			 * @ingroup FormatterFormat
 			 *
@@ -323,6 +326,7 @@ namespace nkentseu {
 			NkString Format(const NkLogMessage &message);
 
 			/**
+			 * @fn Format
 			 * @brief Formate un message de log avec option de couleurs
 			 * @ingroup FormatterFormat
 			 *

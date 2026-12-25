@@ -271,6 +271,7 @@ namespace nkentseu {
 			 */
 
 			/**
+			 * @fn Reset
 			 * @brief Réinitialise tous les champs aux valeurs par défaut
 			 * @ingroup LogMessageUtils
 			 *
@@ -292,6 +293,7 @@ namespace nkentseu {
 			void Reset();
 
 			/**
+			 * @fn IsValid
 			 * @brief Vérifie la validité minimale du message pour traitement
 			 * @return true si message non vide ET timestamp valide, false sinon
 			 * @ingroup LogMessageUtils
@@ -313,6 +315,7 @@ namespace nkentseu {
 			bool IsValid() const;
 
 			/**
+			 * @fn GetLocalTime
 			 * @brief Convertit le timestamp en structure tm locale (thread-safe)
 			 * @return Structure tm avec date/heure locale du système
 			 * @ingroup LogMessageUtils
@@ -332,6 +335,7 @@ namespace nkentseu {
 			tm GetLocalTime() const;
 
 			/**
+			 * @fn GetUTCTime
 			 * @brief Convertit le timestamp en structure tm UTC (thread-safe)
 			 * @return Structure tm avec date/heure UTC
 			 * @ingroup LogMessageUtils
@@ -349,6 +353,7 @@ namespace nkentseu {
 			tm GetUTCTime() const;
 
 			/**
+			 * @fn GetMillis
 			 * @brief Obtient le timestamp en millisecondes depuis epoch
 			 * @return uint64 représentant les millisecondes
 			 * @ingroup LogMessageUtils
@@ -366,6 +371,7 @@ namespace nkentseu {
 			uint64 GetMillis() const;
 
 			/**
+			 * @fn GetMicros
 			 * @brief Obtient le timestamp en microsecondes depuis epoch
 			 * @return uint64 représentant les microsecondes
 			 * @ingroup LogMessageUtils
@@ -383,6 +389,7 @@ namespace nkentseu {
 			uint64 GetMicros() const;
 
 			/**
+			 * @fn GetSeconds
 			 * @brief Obtient le timestamp en secondes depuis epoch (avec fraction)
 			 * @return double représentant les secondes avec précision nanoseconde
 			 * @ingroup LogMessageUtils
