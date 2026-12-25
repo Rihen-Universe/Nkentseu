@@ -31,7 +31,8 @@
  * @brief La barrière : N fils s'attendent avant de passer ensemble à l'étape suivante.
  * @ingroup ThreadingPrimitives
  * @note Exemple compilé : Docs/exemples/System/NKThreading/attendre.cpp
- * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkBarrier.md
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/barriere.cpp (les fragments de a_compiler/NkBarrier.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkBarrier.md (trace des fragments)
  */
 
 #pragma once

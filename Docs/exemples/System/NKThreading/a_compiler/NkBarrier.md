@@ -6,6 +6,30 @@ Déplacés le 24/12/2026 depuis la fin de `Kernel/System/NKThreading/src/NKThrea
 compilé : chaque bloc est un fragment, à vérifier avant usage. Les compiler et les ranger avec les exemples
 compilés du module reste à faire.
 
+**Compilés le 25/12/2026 : `../barriere.cpp`** (sortie vérifiée par `../barriere.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- `std::vector<NkThread>`, `std::vector<NkBarrier>`, `emplace_back`, `std::function`, `std::atomic`,
+  `std::this_thread`, `std::chrono`, `gtest`, `NK_LOG_DEBUG`, `NKCore/NkLogger.h` : la bibliothèque standard n'entre
+  pas dans le code Nkentseu et `NKCore/NkLogger.h` n'existe pas ; `NkVector<NkThread>` (déplaçable), `NkAtomic`,
+  un type appelable en paramètre de modèle à la place ;
+- `NkBarrier` ne se copie ni ne se déplace (constructeur de copie supprimé, pas de déplacement) : `std::vector<NkBarrier>`
+  et `mBarriers.emplace_back(...)` (exemple 5) ne peuvent pas marcher ; l'exemple range des pointeurs vers des barrières
+  allouées ;
+- `NkBarrier::Wait()` est `[[nodiscard]]` : un `barrier.Wait();` seul, écrit partout dans la page, provoque un avertissement
+  du compilateur ; l'exemple écrit `(void)barriere.Wait();` ;
+- exemple 4 : un seul `Reset()` ne libère QUE les fils déjà arrivés à `Wait()` ; un fil qui n'y est pas encore arrivé
+  attend ensuite pour de bon (la barrière compte 4 fils). L'exemple répète `Reset()` jusqu'à ce que les autres fils soient
+  partis ; même remarque pour le test `ResetForcesCompletion` de l'exemple 8, dont la « petite pause de 10 ms »
+  ne prouve rien ;
+- exemple 7 : `NkThreadPool` n'a pas de `Join()` : c'est `Shutdown()` (qui exécute les tâches restantes), et `Enqueue`
+  prend une tâche sans paramètre ; exemple 2 : `std::atomic<double>` remplacé par un entier dans un `NkAtomic` ;
+- exemple 9 est du CMake (écarté) ; exemple 10 : l'enveloppe cache `Wait()` (non virtuel) et ne compte que les appels
+  faits sur elle ;
+- `ComputeLocalData`, `ExchangeBoundaryData`, `ComputePartialSum`, `UseResult`, `RunWorkerTask`, `InitializeSharedResources`,
+  `DoWorkStep`, `InitializeData`, `ProcessChunk`, `DoPhase1`, `DoPhase2`, `AggregateResults` : noms non définis,
+  remplacés par de petits corps réels.
+
 ```cpp fragment
 // ---------------------------------------------------------------------
 // Exemple 1 : Synchronisation de phase simple (pattern classique)

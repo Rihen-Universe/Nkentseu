@@ -1,0 +1,11 @@
+simulation de 4 fils sur 10 pas : somme finale 42
+réduction sur 8 fils : somme 204 vue de la même façon par tous, un seul dernier arrivé : oui
+4 travailleurs partis ensemble : 4, démarrés avant le GO : 0
+après le Reset répété, fils encore bloqués : 0
+pipeline de 3 étages, 2 fils par étage, 5 itérations : 30 traitements
+action du dernier : 1 fois, reprises de tous après la synchro : 3, phases d'un fil seul : 1 1
+barrière sur un pool de 8 : 20 itérations globales, 8 tâches finies
+synchronisation de base : 4 atteints, 1 fil a reçu true
+5 phases, 3 fils : un seul dernier arrivé par phase : oui
+Reset sans le quatrième fil : 3 fils sur 3 ont pu continuer
+barrière « SynchroSimulation » : 2 entrées, 2 sorties
