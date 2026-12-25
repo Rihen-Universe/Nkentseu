@@ -356,7 +356,7 @@ struct WatercolorScene {
 			auto *mats = renderer->GetMaterials();
 
 			// Matériau aquarelle pour chaque objet
-			NkMatId matPainting = mats->Create(NkMaterialType::NK_WATERCOLOR);
+			NkMatId matPainting = mats->Create(NkMaterialType::NK_MaterialType_Watercolor);
 			auto *mp = mats->Get(matPainting);
 			mp->pbr.albedo = {0.8f, 0.7f, 0.5f, 1.f};
 			mats->MarkDirty(matPainting);
@@ -408,7 +408,7 @@ struct AtmosphericScene {
 
 			// Matériau volume pour brouillard volumétrique
 			auto *mats = renderer->GetMaterials();
-			NkMatId matFog = mats->Create(NkMaterialType::NK_VOLUME);
+			NkMatId matFog = mats->Create(NkMaterialType::NK_MaterialType_Volume);
 			auto *mf = mats->Get(matFog);
 			mf->pbr.albedo = {0.8f, 0.85f, 0.9f, 0.3f};
 			mf->pbr.subsurface = 1.f; // scattering

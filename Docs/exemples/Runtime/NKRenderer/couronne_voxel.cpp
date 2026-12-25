@@ -38,7 +38,7 @@ int main() {
 			opacite[i] = 0u;
 		for (uint32 i = 0; i < n * 3u; ++i)
 			albedo[i] = 0u;
-		couronne.forme = forme == 0 ? renderer::NK_VOXEL_FORME_BOITE : renderer::NK_VOXEL_FORME_ELLIPSOIDE;
+		couronne.forme = forme == 0 ? renderer::NK_VoxelForme_Boite : renderer::NK_VoxelForme_Ellipsoide;
 		const uint32 marques = NkVoxelAOSystem::VoxeliserOccludeur(couronne, grille, opacite.Data(), albedo.Data());
 		NkPrintln("{} : {} voxels marques ; opacite au centre {:.2f}, au coin de la boite {:.2f}",
 				  forme == 0 ? "boite" : "ellipsoide", marques,
