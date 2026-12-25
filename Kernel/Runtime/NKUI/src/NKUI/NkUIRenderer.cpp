@@ -283,10 +283,136 @@ namespace nkentseu {
 		}
 
 		// ============================================================
-		// Sauvegarde en fichier PNG (fallback PPM)
+		// Sauvegarde en fichier PNG
 		// ============================================================
+		// (25/12/2026) SavePNG écrivait en réalité un PPM nommé « <path>.ppm » (banc tests/TestSavePng.cpp). Elle écrit
+		// maintenant un vrai PNG (RVBA 8 bits, flux zlib à blocs stockés, sans compression ni dépendance) au chemin
+		// donné ; l'ancien écrivain PPM est gardé tel quel sous le nom SavePPM, plus bas.
+
+		namespace {
+
+			void NkPngMettre32(uint8 *d, uint32 v) noexcept {
+				d[0] = static_cast<uint8>(v >> 24);
+				d[1] = static_cast<uint8>(v >> 16);
+				d[2] = static_cast<uint8>(v >> 8);
+				d[3] = static_cast<uint8>(v);
+			}
+
+			// Écrit dans le fichier en tenant le CRC-32 du morceau PNG en cours (polynôme 0xEDB88320).
+			struct NkPngFlux {
+					FILE *f = nullptr;
+					uint32 crc = 0xFFFFFFFFu;
+					bool ok = true;
+
+					void Ecrire(const uint8 *d, usize n) noexcept {
+						if (n == 0)
+							return;
+						ok = ok && ::fwrite(d, 1, n, f) == n;
+						for (usize i = 0; i < n; ++i) {
+							crc ^= d[i];
+							for (int32 k = 0; k < 8; ++k)
+								crc = (crc & 1u) ? (0xEDB88320u ^ (crc >> 1)) : (crc >> 1);
+						}
+					}
+
+					// Ouvre un morceau : sa longueur (hors CRC) puis son type (dans le CRC).
+					void Ouvrir(const char *type, uint32 longueur) noexcept {
+						uint8 l[4];
+						NkPngMettre32(l, longueur);
+						ok = ok && ::fwrite(l, 1, 4, f) == 4;
+						crc = 0xFFFFFFFFu;
+						Ecrire(reinterpret_cast<const uint8 *>(type), 4);
+					}
+
+					// Ferme le morceau : son CRC.
+					void Fermer() noexcept {
+						uint8 c[4];
+						NkPngMettre32(c, crc ^ 0xFFFFFFFFu);
+						ok = ok && ::fwrite(c, 1, 4, f) == 4;
+					}
+			};
+
+		} // namespace
 
 		bool NkUICPURenderer::SavePNG(const char *path) const noexcept {
+			if (!mPixels || !path || !path[0] || mW <= 0 || mH <= 0) {
+				return false;
+			}
+			// Les lignes brutes : un octet de filtre (0, aucun) puis les pixels RVBA.
+			const usize ligne = 1 + static_cast<usize>(mW) * 4;
+			const usize brut = ligne * static_cast<usize>(mH);
+			uint8 *donnees = static_cast<uint8 *>(memory::NkAlloc(brut));
+			if (!donnees) {
+				return false;
+			}
+			for (int32 y = 0; y < mH; ++y) {
+				uint8 *l = donnees + static_cast<usize>(y) * ligne;
+				l[0] = 0;
+				::memcpy(l + 1, mPixels + static_cast<usize>(y) * static_cast<usize>(mW) * 4,
+						 static_cast<usize>(mW) * 4);
+			}
+			uint32 a = 1, b = 0; // Adler-32 des données brutes, pour la fin du flux zlib
+			for (usize i = 0; i < brut; ++i) {
+				a = (a + donnees[i]) % 65521u;
+				b = (b + a) % 65521u;
+			}
+			const usize blocs = (brut + 65534) / 65535; // blocs stockés de 65 535 octets au plus
+			const usize idat = 2 + brut + 5 * blocs + 4;
+
+			NkPngFlux flux;
+			flux.f = ::fopen(path, "wb");
+			if (!flux.f) {
+				memory::NkFree(donnees);
+				return false;
+			}
+			static const uint8 kSignature[8] = {0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
+			flux.ok = ::fwrite(kSignature, 1, 8, flux.f) == 8;
+
+			uint8 ihdr[13];
+			NkPngMettre32(ihdr, static_cast<uint32>(mW));
+			NkPngMettre32(ihdr + 4, static_cast<uint32>(mH));
+			ihdr[8] = 8;  // 8 bits par canal
+			ihdr[9] = 6;  // RVBA
+			ihdr[10] = 0; // compression : deflate
+			ihdr[11] = 0; // filtrage : adaptatif (ici toujours 0)
+			ihdr[12] = 0; // sans entrelacement
+			flux.Ouvrir("IHDR", 13);
+			flux.Ecrire(ihdr, 13);
+			flux.Fermer();
+
+			flux.Ouvrir("IDAT", static_cast<uint32>(idat));
+			// En-tête zlib : deflate, fenêtre de 32 Kio, sans dictionnaire ; 0x7801 est bien un multiple de 31.
+			const uint8 zlib[2] = {0x78, 0x01};
+			flux.Ecrire(zlib, 2);
+			for (usize pos = 0; pos < brut;) {
+				const usize n = (brut - pos < 65535) ? (brut - pos) : 65535;
+				const uint32 len = static_cast<uint32>(n);
+				const uint32 nlen = len ^ 0xFFFFu;
+				const uint8 entete[5] = {static_cast<uint8>((pos + n == brut) ? 1 : 0), static_cast<uint8>(len),
+										 static_cast<uint8>(len >> 8), static_cast<uint8>(nlen),
+										 static_cast<uint8>(nlen >> 8)};
+				flux.Ecrire(entete, 5);
+				flux.Ecrire(donnees + pos, n);
+				pos += n;
+			}
+			uint8 adler[4];
+			NkPngMettre32(adler, (b << 16) | a);
+			flux.Ecrire(adler, 4);
+			flux.Fermer();
+
+			flux.Ouvrir("IEND", 0);
+			flux.Fermer();
+
+			const bool ferme = ::fclose(flux.f) == 0;
+			memory::NkFree(donnees);
+			return flux.ok && ferme;
+		}
+
+		// ============================================================
+		// Sauvegarde en fichier PPM (l'ancien SavePNG, gardé tel quel)
+		// ============================================================
+
+		bool NkUICPURenderer::SavePPM(const char *path) const noexcept {
 			if (!mPixels || !path) {
 				return false;
 			}
