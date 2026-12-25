@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkVoxelAOSystem.h
+ * @brief L'occlusion ambiante par voxels : l'application enregistre des boîtes occultantes, voxelisées dans une
+ *        grille.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkVoxelAOSystem.h — NKRenderer v5.0 (Tools/VoxelAO/)
 //

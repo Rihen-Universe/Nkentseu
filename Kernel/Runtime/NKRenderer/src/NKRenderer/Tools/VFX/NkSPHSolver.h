@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkSPHSolver.h
+ * @brief Le fluide SPH sur le stockage des particules : un émetteur dont le solveur est un NkSPHSolver.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkSPHSolver.h — fluide SPH sur le stockage des particules (2026-09-04).

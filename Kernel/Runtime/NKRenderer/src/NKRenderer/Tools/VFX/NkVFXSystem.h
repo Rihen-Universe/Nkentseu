@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkVFXSystem.h
+ * @brief Les effets visuels : particules sur le processeur ou le GPU, traînées, décalques projetés et reflets
+ *        d'objectif.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkVFXSystem.h  — NKRenderer v4.0  (Tools/VFX/)

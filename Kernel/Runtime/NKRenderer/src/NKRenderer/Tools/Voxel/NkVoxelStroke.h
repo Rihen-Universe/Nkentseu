@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkVoxelStroke.h
+ * @brief Le tracé 3D : les tampons accumulés le long du geste et la boîte des voxels touchés depuis le dernier
+ *        envoi au GPU.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkVoxelStroke.h  — NKRenderer v5.0  (Tools/Voxel/)
 //

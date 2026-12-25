@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkVoxelSystem.h
+ * @brief La façade d'édition et de rendu d'un volume de voxels : une passe de calcul puis une marche de rayon
+ *        dans NkRenderGraph.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkVoxelSystem.h  — NKRenderer v5.0  (Tools/Voxel/)
 //

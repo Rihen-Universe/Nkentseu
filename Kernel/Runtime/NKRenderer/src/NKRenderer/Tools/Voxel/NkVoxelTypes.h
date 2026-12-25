@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkVoxelTypes.h
+ * @brief Les types de base de l'édition de voxels : des calculs GPU bornés par la boîte de la brosse, le
+ *        pendant 3D du sculpt pixol.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkVoxelTypes.h  — NKRenderer v5.0  (Tools/Voxel/)
 //

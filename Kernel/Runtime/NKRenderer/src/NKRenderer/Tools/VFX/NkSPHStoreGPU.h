@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkSPHStoreGPU.h
+ * @brief Le fluide DFSPH sur le GPU, derrière NkIParticleStore : les mêmes étapes que NkSPHSolver.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkSPHStoreGPU.h — le fluide DFSPH sur GPU (2026-09-05), derrière NkIParticleStore.

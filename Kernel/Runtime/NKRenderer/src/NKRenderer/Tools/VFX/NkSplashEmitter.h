@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkSplashEmitter.h
+ * @brief L'émetteur qui consomme les contacts du fluide et fait naître des gouttes ; un adaptateur mince.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkSplashEmitter.h — l'ÉMETTEUR qui consomme les contacts du fluide et fait

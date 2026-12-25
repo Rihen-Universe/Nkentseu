@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkVoxelBrickPool.h
+ * @brief Squelette, hors de la première version : des briques de voxels pour des volumes plus gros qu'une
+ *        grille dense.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkVoxelBrickPool.h  — NKRenderer v5.0  (Tools/Voxel/)
 //

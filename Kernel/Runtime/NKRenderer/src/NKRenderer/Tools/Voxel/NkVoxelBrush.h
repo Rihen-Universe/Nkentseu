@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkVoxelBrush.h
+ * @brief La brosse 3D, son tampon le long d'un tracé, et le bloc de constantes poussé au noyau (NkVoxelBrushGPU).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkVoxelBrush.h  — NKRenderer v5.0  (Tools/Voxel/)
 //
