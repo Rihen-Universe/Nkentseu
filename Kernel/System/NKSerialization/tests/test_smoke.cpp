@@ -19,6 +19,7 @@
 #include "NKSerialization/Binary/NkBinaryWriter.h"
 #include "NKSerialization/Native/NkNativeFormat.h"
 #include "NKSerialization/Asset/NkAssetMetadata.h"
+#include "NKFileSystem/NkPath.h" // (25/12) dossier temporaire du système pour les fichiers d'essai
 
 using namespace nkentseu;
 
@@ -401,7 +402,11 @@ static void TestAssetIO() {
 	for (nk_size i = 0; i < 2048u; ++i)
 		payload[i] = static_cast<nk_uint8>(i & 0xFF);
 
-	const char *tmpPath = "/tmp/test_asset.nkasset";
+	// const char *tmpPath = "/tmp/test_asset.nkasset";
+	// (avant le 25/12) Sous Windows, « /tmp » désigne \tmp du lecteur courant, absent de C: : « Cannot create asset
+	// file » et 7 FAIL. Le dossier temporaire du système marche partout.
+	const NkPath tmpAsset = NkPath::GetTempDirectory() / "test_asset.nkasset";
+	const char *tmpPath = tmpAsset.CStr();
 	NkString err;
 	EXPECT_TRUE(NkAssetIO::Write(tmpPath, meta, payload.Data(), payload.Size(), &err));
 	if (!err.Empty())
@@ -453,7 +458,10 @@ static void TestAssetRegistry() {
 
 	EXPECT_EQ(reg.Count(), 2u);
 
-	const char *regPath = "/tmp/test_registry.nkreg";
+	// const char *regPath = "/tmp/test_registry.nkreg";
+	// (avant le 25/12) Même défaut que tmpPath plus haut : « Cannot open registry file » et 5 FAIL sous Windows.
+	const NkPath tmpRegistre = NkPath::GetTempDirectory() / "test_registry.nkreg";
+	const char *regPath = tmpRegistre.CStr();
 	NkString err;
 	EXPECT_TRUE(reg.SaveRegistry(regPath, &err));
 	if (!err.Empty())
