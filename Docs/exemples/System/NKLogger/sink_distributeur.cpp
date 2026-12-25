@@ -206,7 +206,7 @@ int main() {
 		NkPrintln("court  : {}", court->Dernier().CStr());
 		NkPrintln("detail : {}", detail->Dernier().CStr());
 		NkPrintln("herite : {}", herite->Dernier().CStr());
-		// Un sink ajouté APRÈS le SetPattern global ne le reçoit pas.
+		// Un sink ajouté APRÈS le SetPattern global reçoit le motif retenu par le distributeur (corrigé le 26/12/2026).
 		auto tardif = memory::NkMakeShared<SinkCompteur>();
 		distributeur.AddSink(tardif);
 		NkPrintln("sink tardif, motif : '{}'", tardif->GetPattern().CStr());
@@ -226,7 +226,7 @@ int main() {
 		AfficherEtat(distributeur);
 		NkPrintln("contient a : {}", distributeur.ContainsSink(a) ? "oui" : "non");
 		distributeur.AddSink(a);
-		NkPrintln("  taille après un second AddSink(a) (pas de doublon évité) : {}", static_cast<nk_uint64>(distributeur.GetSinkCount()));
+		NkPrintln("  taille après un second AddSink(a) (un sink déjà présent est refusé) : {}", static_cast<nk_uint64>(distributeur.GetSinkCount()));
 		distributeur.ClearSinks();
 		NkPrintln("après ClearSinks : {} sinks, motif '{}'", static_cast<nk_uint64>(distributeur.GetSinkCount()), distributeur.GetPattern().CStr());
 	}

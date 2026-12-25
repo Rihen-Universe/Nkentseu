@@ -6,12 +6,12 @@ après la session : 0 sink
 court  : bonjour
 detail : [warning] <bonjour>
 herite : [WRN] bonjour
-sink tardif, motif : ''
+sink tardif, motif : '[%L] %v'
 distributeur : 2 sinks, motif '[%L] %v'
   sink 0 : niveau Info, actif oui
   sink 1 : niveau Trace, actif non
 contient a : oui
-  taille après un second AddSink(a) (pas de doublon évité) : 3
+  taille après un second AddSink(a) (un sink déjà présent est refusé) : 2
 après ClearSinks : 0 sinks, motif ''
 reçus : 1 1 1 (attendu 1 1 1)
 après SetEnabled(false) : 1 1 1

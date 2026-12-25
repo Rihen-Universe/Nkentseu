@@ -2,7 +2,7 @@ motif par défaut : [%Y-%m-%d %H:%M:%S.%e] [%L] [%n] [%t] -> %v
 [INF] [default] [12345] -> Application v2.1.0 started
 sans couleur : [INF] Server listening on port 8080
 avec couleur : 9 caractères de plus, commence par « [ » : oui
-NK_JSON_PATTERN : {"time":"%Y-%m-%dT%H:%M:%S.%fZ","level":"%l","thread":%t,"logger":"%n","file":"%s","line":%#,"function":"%f","message":"%v"}
+NK_JSON_PATTERN : {"time":"%Y-%m-%dT%H:%M:%S.%fZ","level":"%l","thread":%t,"logger":"%n","file":"%s","line":%#,"function":"%F","message":"%v"}
 {"level":"info","thread":12345,"logger":"nkentseu.network","file":"serveur.cpp","line":42,"function":"123000","message":"Connection established"}
 [WRN] Resource /api/users not found (error 0x194)
 [WRN] {0} reste littéral : Resource /api/users not found (error 0x194)
@@ -13,4 +13,4 @@ NK_JSON_PATTERN : {"time":"%Y-%m-%dT%H:%M:%S.%fZ","level":"%l","thread":%t,"logg
 NK_SIMPLE_PATTERN : %v
 NK_SHORT_PATTERN : %H:%M:%S %L %v
 NK_COLOR_PATTERN : [%Y-%m-%d %H:%M:%S.%e] [%^%L%$] [%n] [%t] -> %v
-NK_DETAILED_PATTERN : [%Y-%m-%d %H:%M:%S.%e] [%L] [%n] [thread %t] [%s:%# in %f] -> %v
+NK_DETAILED_PATTERN : [%Y-%m-%d %H:%M:%S.%e] [%L] [%n] [thread %t] [%s:%# in %F] -> %v

@@ -15,8 +15,8 @@ Il combine flexibilité de configuration et thread-safety pour usage production.
 valait plus, et ce que l'exemple compilé fait à la place :
 
 Les `gtest`, `core::Config`, `logger.Info(...)` et `NkLogLevelToString` des fragments n'existent pas ou ne compilent pas : l'exemple utilise un sink de comptage maison, des réglages passés en paramètres et NkPrintln.
-Le motif du distributeur (`SetPattern`) n'est propagé qu'aux sinks DÉJÀ ajoutés : un sink ajouté ensuite n'a pas de motif. De même, `GetPattern` rend celui du premier sink. À régler après les ajouts.
-`AddSink` n'évite pas les doublons : ajouter deux fois le même sink le fait recevoir chaque message deux fois.
+Le motif du distributeur (`SetPattern`) est retenu et appliqué aussi aux sinks ajoutés ENSUITE (corrigé le 26/12/2026). `GetPattern` rend celui du premier sink.
+`AddSink` refuse un sink déjà présent (corrigé le 26/12/2026 : avant, il recevait chaque message deux fois).
 Le niveau et l'état du distributeur filtrent avant les sous-sinks (`SetEnabled(false)` coupe toute diffusion) ; `SetLevel` du distributeur n'est PAS propagé aux sous-sinks, chacun garde le sien.
 
 ```cpp fragment
