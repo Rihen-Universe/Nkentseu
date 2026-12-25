@@ -6,6 +6,32 @@ Déplacés le 24/12/2026 depuis la fin de `Kernel/System/NKThreading/src/NKThrea
 compilé : chaque bloc est un fragment, à vérifier avant usage. Les compiler et les ranger avec les exemples
 compilés du module reste à faire.
 
+**Compilés le 25/12/2026 : `../verrou_actif.cpp`** (sortie vérifiée par `../verrou_actif.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- `NkSpinLock` est AUSSI le nom d'une autre classe, dans `NKCore/NkAtomic.h` (`nkentseu::NkSpinLock`) : avec
+  `using namespace nkentseu;` et `using namespace nkentseu::memory;` ensemble le nom est ambigu (le compilateur
+  le dit). Le fragment n'écrit que `using namespace nkentseu::memory;` : c'est la bonne forme, mais elle
+  casse dès qu'un fichier utilise aussi `using namespace nkentseu;` (cas général de l'exemple compilé, qui importe
+  donc seulement les noms dont il a besoin). Double nom signalé au rapport, non corrigé ;
+- `std::move`, `std::atomic`, `std::memory_order_*`, `std::vector`, `std::thread`, `<gtest/gtest.h>`, les
+  exceptions : la bibliothèque standard n'entre pas dans le code Nkentseu ; `traits::NkMove`, `NkAtomic`, `NkVector`,
+  `NkThread` à la place ; les tests (exemple 12) deviennent des vérifications affichées ;
+- exemple 3 : `ContinueProcessing` était appelée avant sa déclaration (erreur de compilation) ;
+- exemple 5 : la « pile lock-free » prend un verrou : elle n'est pas sans verrou ; l'exemple la nomme pile
+  protégée, la tête est un pointeur simple sous le verrou ;
+- exemple 6 : `NkScopedLock` sans qualification est ambigu (voir NkScopedLock) : `threading::NkScopedLock` ;
+- exemple 7 : le backoff « adaptatif » (phase de 32 tours puis `ThreadYield`) est décrit en commentaire, pas
+  montré ; exemple 8 : la macro s'appelle `NKENTSEU_CACHE_LINE_SIZE` (et non `NK_CACHE_LINE_SIZE`) ; l'exemple
+  vérifie que `alignof(NkSpinLock)` vaut la ligne de cache (64 octets ici) ; « jusqu'à 10x plus rapide » n'est pas
+  mesuré ;
+- exemple 10 : `NKCore/NkTimer.h`, `nkentseu::core::NkTimer`, `ElapsedNanoseconds()` et `NK_LOG_WARNING`
+  n'existent pas (le chronomètre est `NkChrono`, dans NKTime, un autre module) ; l'exemple détecte la contention par
+  un `TryLock` raté avant le `Lock` bloquant ;
+- exemple 11 est du CMake (écarté) ; `RiskyOperation`, `Compute`, `someCondition`, `QueueForLaterProcessing`,
+  `ProcessData`, `PerformExtendedOperation`, `UpdateSharedState` : noms non définis, remplacés par de petits
+  corps réels ; `volatile bool dataReady` n'est pas un drapeau inter-fils sûr : l'exemple l'écrit simple.
+
 ```cpp fragment
 // ---------------------------------------------------------------------
 // Exemple 1 : Protection d'un compteur partagé (cas d'usage typique)

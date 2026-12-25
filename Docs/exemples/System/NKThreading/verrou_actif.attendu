@@ -1,0 +1,13 @@
+compteur après 8 fils de 10000 incréments : 80000
+verrou libre : traité, verrou pris : repli, traitées 1, remises à plus tard 1
+traitements étendus : 1, verrou rendu : oui
+état partagé 2, travail hors section 1, verrou rendu : oui
+pile : 6 nœuds dépilés, somme 21, pile vide ensuite : oui
+section courte : 2, section longue sous NkMutex : 5050
+alignement de NkSpinLock égal à la ligne de cache (64 octets) : oui
+compteur 1, essai libre : oui, essai verrou pris : non
+verrou profilé : compteur 4000, le nombre d'attentes est lu sans erreur : oui
+Lock/Unlock : libre oui, pris oui, libre oui
+TryLock : réussi puis échoué puis (après Unlock) réussi
+8 fils x 10000 : 80000
+déplacement : garde d'origine invalide oui, verrou toujours tenu oui, libéré ensuite oui

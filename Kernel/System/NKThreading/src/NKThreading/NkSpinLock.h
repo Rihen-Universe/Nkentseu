@@ -32,7 +32,8 @@
  * @brief Le verrou à attente active, pour les sections critiques très courtes.
  * @ingroup ThreadingPrimitives
  * @note Exemple compilé : Docs/exemples/System/NKThreading/verrous.cpp
- * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkSpinLock.md
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/verrou_actif.cpp (les fragments de a_compiler/NkSpinLock.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkSpinLock.md (trace des fragments)
  */
 
 #pragma once
