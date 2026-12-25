@@ -130,11 +130,11 @@ namespace nkentseu {
 						return C::NK_TypeCategory_Enum;
 
 					// Structures composites (vecteurs/mat/objets imbriques).
-					case NkFieldType::NK_FieldType_Vec_2:
-					case NkFieldType::NK_FieldType_Vec_3:
-					case NkFieldType::NK_FieldType_Vec_4:
+					case NkFieldType::NK_FieldType_Vec2:
+					case NkFieldType::NK_FieldType_Vec3:
+					case NkFieldType::NK_FieldType_Vec4:
 					case NkFieldType::NK_FieldType_Quat:
-					case NkFieldType::NK_FieldType_Mat_4:
+					case NkFieldType::NK_FieldType_Mat4:
 					case NkFieldType::NK_FieldType_Object:
 						return C::NK_TypeCategory_Struct;
 

@@ -59,11 +59,11 @@ namespace nkentseu {
 				NK_FieldType_String = 12,
 
 				// ── Mathématiques ─────────────────────────────────────────────────────
-				NK_FieldType_Vec_2 = 20,
-				NK_FieldType_Vec_3 = 21,
-				NK_FieldType_Vec_4 = 22,
+				NK_FieldType_Vec2 = 20,
+				NK_FieldType_Vec3 = 21,
+				NK_FieldType_Vec4 = 22,
 				NK_FieldType_Quat = 23,
-				NK_FieldType_Mat_4 = 24,
+				NK_FieldType_Mat4 = 24,
 
 				// ── ECS ───────────────────────────────────────────────────────────────
 				NK_FieldType_Entity_ID = 30,

@@ -89,9 +89,9 @@ static void TestMapping() {
 	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::NK_FieldType_Bool) == C::NK_TypeCategory_Bool);
 	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::NK_FieldType_String) == C::NK_TypeCategory_String);
 	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::NK_FieldType_Enum) == C::NK_TypeCategory_Enum);
-	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::NK_FieldType_Vec_3) == C::NK_TypeCategory_Struct);
+	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::NK_FieldType_Vec3) == C::NK_TypeCategory_Struct);
 	EXPECT_TRUE(FieldTypeIsScalar(NkFieldType::NK_FieldType_Float_32));
-	EXPECT_TRUE(!FieldTypeIsScalar(NkFieldType::NK_FieldType_Vec_3));
+	EXPECT_TRUE(!FieldTypeIsScalar(NkFieldType::NK_FieldType_Vec3));
 }
 
 // =============================================================================
