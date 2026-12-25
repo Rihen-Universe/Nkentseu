@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkPostProcessStack.h
+ * @brief La pile des effets après le rendu (halo, occlusion ambiante en espace écran...), réglée par
+ *        NkPostConfig et exécutée sur l'image HDR.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NkPostProcessStack.h  — NKRenderer v4.0  (Tools/PostProcess/)

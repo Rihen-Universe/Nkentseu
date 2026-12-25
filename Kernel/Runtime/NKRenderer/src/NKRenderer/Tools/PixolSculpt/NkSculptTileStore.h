@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkSculptTileStore.h
+ * @brief Squelette, hors de la première version : la voie de la vraie géométrie multirésolution, rangée par
+ *        tuiles et par écarts (NkSculptTile, NkSculptDelta).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkSculptTileStore.h  — NKRenderer v5.0  (Tools/PixolSculpt/)
 //

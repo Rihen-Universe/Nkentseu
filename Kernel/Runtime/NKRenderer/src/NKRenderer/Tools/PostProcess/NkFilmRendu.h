@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkFilmRendu.h
+ * @brief Le mode film du temps réel : chaque image de sortie est la moyenne de n sous-images décalées, faite en
+ *        lumière linéaire avant le halo et le rendu des tons.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PostProcess/NkFilmRendu.h
 // @License Proprietary - All Rights Reserved (see LICENSE)

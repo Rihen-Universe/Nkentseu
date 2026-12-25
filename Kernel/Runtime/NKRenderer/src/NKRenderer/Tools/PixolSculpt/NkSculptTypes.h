@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkSculptTypes.h
+ * @brief Les types de base du sculpt en espace écran : un tampon d'image pixol modifié par des calculs GPU
+ *        bornés, au lieu de plus de polygones.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkSculptTypes.h  — NKRenderer v5.0  (Tools/PixolSculpt/)
 //

@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkPixolBrush.h
+ * @brief La brosse du sculpt en espace écran (NkPixolBrush), ses tampons (NkPixolDab) et sa forme pour le GPU.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PixolSculpt/NkPixolBrush.h
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
