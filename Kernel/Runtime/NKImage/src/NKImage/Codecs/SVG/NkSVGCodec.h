@@ -5,8 +5,8 @@
  * @brief Lecture et rastérisation logicielle de SVG vers une NkImage RGBA32, et accès aux
  *        formes vectorielles (contours, triangulation).
  * @ingroup NKImage
- * @note Deux points du bandeau ci-dessous sont dépassés. Encode et EncodeToFile ne sont
- *       PAS écrits : ils rendent toujours false. La liste « Pas supporté » date du
+ * @note Deux points du bandeau ci-dessous sont dépassés. Encode et EncodeToFile sont écrits
+ *       depuis le 25/12/2026 (avant : des bouchons). La liste « Pas supporté » date du
  *       19/05/2026 : le code traite depuis, au moins en partie, use, symbol, style,
  *       clipPath, mask et pattern ; pour un fichier donné, la vérité est ce que disent
  *       SkippedCount() et SkippedAt(). Explications et cycle de vie :
@@ -626,21 +626,23 @@ namespace nkentseu {
 
 			/**
 			 * @fn Encode
-			 * @brief PRÉVU, NON ÉCRIT : encoder une NkImage en SVG en l'enrobant dans un
-			 *        <image href="data:image/png;base64,..."> de même taille (pas une
-			 *        vectorisation).
-			 * @param img Image source (ignorée aujourd'hui).
-			 * @param out Non modifié aujourd'hui.
-			 * @param outSize Non modifié aujourd'hui.
-			 * @return Toujours false : la fonction n'est pas encore écrite.
+			 * @brief Encode une NkImage en SVG en l'enrobant dans un <image href="data:image/png;base64,...">
+			 *        de même taille (pas une vectorisation).
+			 * @param img Image source ; une image en flottants passe d'abord en RGBA32 ou RGB24 par
+			 *        NkImage::Convert, qui ne lit pas encore les flottants (défaut noté le 25/12/2026).
+			 * @param out Reçoit le texte SVG, alloué par NkAlloc ; l'appelant le libère avec memory::NkFree.
+			 * @param outSize Reçoit la taille du texte en octets.
+			 * @return true si l'encodage a réussi ; false pour une image invalide ou un échec du PNG.
+			 * @note Écrite le 25/12/2026 (avant : un bouchon qui rendait toujours false). Le document se relit
+			 *       par Decode, qui lit les <image> en « data:image/png;base64 ».
 			 */
 			static bool Encode(const NkImage &img, uint8 *&out, usize &outSize) noexcept;
 			/**
 			 * @fn EncodeToFile
-			 * @brief PRÉVU, NON ÉCRIT : écrire une NkImage dans un fichier .svg (voir Encode).
-			 * @param img Image source (ignorée aujourd'hui).
-			 * @param path Chemin du fichier (rien n'est écrit aujourd'hui).
-			 * @return Toujours false : la fonction n'est pas encore écrite.
+			 * @brief Écrit une NkImage dans un fichier .svg (le document de Encode).
+			 * @param img Image source.
+			 * @param path Chemin du fichier, remplacé s'il existe.
+			 * @return true si le document est encodé et écrit en entier.
 			 */
 			static bool EncodeToFile(const NkImage &img, const char *path) noexcept;
 	};
