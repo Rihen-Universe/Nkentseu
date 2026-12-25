@@ -54,7 +54,10 @@
 #include "NKContainers/String/Encoding/NkBase64.h"
 #include "NKCore/Text/NkIGlyphSource.h"
 #include "NKLogger/NkLog.h"
-#include <cmath>
+#include "NKMath/NkFunctions.h" // 25/12/2026 (lot 2) : les maths du codec par NKMath
+// #include <cmath> // 25/12/2026 (lot 2) : std::sqrt, fabs, floor, ceil, sin, cos, tan, fmin, fmax, pow, exp, acos
+//                  // remplacées par math::NkSqrt, NkFabs, NkFloor, NkCeil, NkSin, NkCos, NkTan, NkMin, NkMax, NkPow,
+//                  // NkExp, NkAcos
 // #include <cstring> // 25/12/2026 (lot 1) : strcmp, strncmp, strlen, strncpy, strncat remplacées par les Svg* ci-dessous,
 //                    // memset et memcpy par NKMemory
 #include <cstdlib>
@@ -185,7 +188,7 @@ namespace nkentseu {
 					e = e * 10 + (*p - '0');
 					++p;
 				}
-				v *= std::pow(10.0, (float64)(esign * e));
+				v *= math::NkPow(10.0, (float64)(esign * e));
 			}
 			if (endOut)
 				*endOut = p;
@@ -524,7 +527,7 @@ namespace nkentseu {
 
 	NkSVGTransform NkSVGTransform::Rotate(float32 deg) noexcept {
 		const float32 r = deg * 0.017453292519943295f;
-		const float32 c = std::cos(r), s = std::sin(r);
+		const float32 c = math::NkCos(r), s = math::NkSin(r);
 		return {c, s, -s, c, 0, 0};
 	}
 
@@ -601,12 +604,12 @@ namespace nkentseu {
 				const float32 rd = args[0] * 0.017453292519943295f;
 				t.a = 1.f;
 				t.b = 0.f;
-				t.c = std::tan(rd);
+				t.c = math::NkTan(rd);
 				t.d = 1.f;
 			} else if (SvgStrCmp(op, "skewY") == 0) {
 				const float32 rd = args[0] * 0.017453292519943295f;
 				t.a = 1.f;
-				t.b = std::tan(rd);
+				t.b = math::NkTan(rd);
 				t.c = 0.f;
 				t.d = 1.f;
 			}
@@ -968,7 +971,7 @@ namespace nkentseu {
 				void Close() noexcept {
 					if (!inContour)
 						return;
-					if (std::fabs(curX - startX) > 1e-5f || std::fabs(curY - startY) > 1e-5f) {
+					if (math::NkFabs(curX - startX) > 1e-5f || math::NkFabs(curY - startY) > 1e-5f) {
 						sh.xs.PushBack(startX);
 						sh.ys.PushBack(startY);
 						sh.contourLen[sh.contourLen.Size() - 1]++;
@@ -996,8 +999,8 @@ namespace nkentseu {
 			}
 			// Distance des points de controle a la ligne (x0,y0)-(x3,y3).
 			const float32 dx = x3 - x0, dy = y3 - y0;
-			const float32 d1 = std::fabs((x1 - x3) * dy - (y1 - y3) * dx);
-			const float32 d2 = std::fabs((x2 - x3) * dy - (y2 - y3) * dx);
+			const float32 d1 = math::NkFabs((x1 - x3) * dy - (y1 - y3) * dx);
+			const float32 d2 = math::NkFabs((x2 - x3) * dy - (y2 - y3) * dx);
 			const float32 len2 = dx * dx + dy * dy;
 			if (depth >= minDepth && (d1 + d2) * (d1 + d2) <= kTol2 * len2) {
 				pb.LineTo(x3, y3);
@@ -1039,10 +1042,10 @@ namespace nkentseu {
 				pb.LineTo(x2, y2);
 				return;
 			}
-			rx = std::fabs(rx);
-			ry = std::fabs(ry);
+			rx = math::NkFabs(rx);
+			ry = math::NkFabs(ry);
 			const float32 rad = angleDeg * 0.017453292519943295f;
-			const float32 cosA = std::cos(rad), sinA = std::sin(rad);
+			const float32 cosA = math::NkCos(rad), sinA = math::NkSin(rad);
 			// Step 1 : (x1', y1')
 			const float32 dx2 = (x1 - x2) * 0.5f, dy2 = (y1 - y2) * 0.5f;
 			const float32 x1p = cosA * dx2 + sinA * dy2;
@@ -1052,7 +1055,7 @@ namespace nkentseu {
 			const float32 x1ps = x1p * x1p, y1ps = y1p * y1p;
 			const float32 cr = x1ps / rxs + y1ps / rys;
 			if (cr > 1.f) {
-				const float32 s = std::sqrt(cr);
+				const float32 s = math::NkSqrt(cr);
 				rx *= s;
 				ry *= s;
 				rxs = rx * rx;
@@ -1060,7 +1063,7 @@ namespace nkentseu {
 			}
 			float32 sq = (rxs * rys - rxs * y1ps - rys * x1ps) / (rxs * y1ps + rys * x1ps);
 			sq = (sq < 0.f) ? 0.f : sq;
-			const float32 coef = (largeArc == sweep ? -1.f : 1.f) * std::sqrt(sq);
+			const float32 coef = (largeArc == sweep ? -1.f : 1.f) * math::NkSqrt(sq);
 			const float32 cxp = coef * (rx * y1p) / ry;
 			const float32 cyp = -coef * (ry * x1p) / rx;
 			// Step 3 : (cx, cy)
@@ -1072,7 +1075,7 @@ namespace nkentseu {
 				const float32 lenSq = (ux * ux + uy * uy) * (vx * vx + vy * vy);
 				if (lenSq <= 0.f)
 					return 0.f;
-				float32 a = std::acos(std::fmax(-1.f, std::fmin(1.f, dot / std::sqrt(lenSq))));
+				float32 a = math::NkAcos(math::NkMax(-1.f, math::NkMin(1.f, dot / math::NkSqrt(lenSq))));
 				if (ux * vy - uy * vx < 0.f)
 					a = -a;
 				return a;
@@ -1086,11 +1089,11 @@ namespace nkentseu {
 			else if (sweep && dtheta < 0)
 				dtheta += 6.283185307179586f;
 			// Step 5 : approxime par 1 Bezier par quart de tour max.
-			const int32 nSegs = (int32)std::ceil(std::fabs(dtheta) / 1.5707963267948966f);
+			const int32 nSegs = (int32)math::NkCeil(math::NkFabs(dtheta) / 1.5707963267948966f);
 			if (nSegs <= 0)
 				return;
 			const float32 dt = dtheta / (float32)nSegs;
-			const float32 t = (4.f / 3.f) * std::tan(dt * 0.25f);
+			const float32 t = (4.f / 3.f) * math::NkTan(dt * 0.25f);
 			// (19/12/2026, unkeny-alpha3-2) chaque morceau d'arc coupe au moins en pas de kArcStep (pi / 64), comme les cercles
 			// (voir kQuarterTurnDepth) : un quart de tour donne 32 segments, un arc plus court d'autant moins.
 			int32 arcDepth = 0;
@@ -1105,8 +1108,8 @@ namespace nkentseu {
 			for (int32 i = 0; i < nSegs; ++i) {
 				const float32 a0 = theta1 + dt * (float32)i;
 				const float32 a1 = theta1 + dt * (float32)(i + 1);
-				const float32 ca0 = std::cos(a0), sa0 = std::sin(a0);
-				const float32 ca1 = std::cos(a1), sa1 = std::sin(a1);
+				const float32 ca0 = math::NkCos(a0), sa0 = math::NkSin(a0);
+				const float32 ca1 = math::NkCos(a1), sa1 = math::NkSin(a1);
 				const float32 ex = cosA * (rx * ca1) - sinA * (ry * sa1) + cx;
 				const float32 ey = sinA * (rx * ca1) + cosA * (ry * sa1) + cy;
 				const float32 c1x = cosA * (rx * (ca0 - t * sa0)) - sinA * (ry * (sa0 + t * ca0)) + cx;
@@ -3055,7 +3058,7 @@ namespace nkentseu {
 									for (uint32 k = 1; k < path.xs.Size(); ++k) {
 										const float32 ddx = path.xs[k] - path.xs[k - 1u];
 										const float32 ddy = path.ys[k] - path.ys[k - 1u];
-										path.total += std::sqrt(ddx * ddx + ddy * ddy);
+										path.total += math::NkSqrt(ddx * ddx + ddy * ddy);
 										path.cumulative.PushBack(path.total);
 									}
 									hasPath = (path.xs.Size() >= 2u && path.total > 1e-4f);
@@ -3950,7 +3953,7 @@ namespace nkentseu {
 					float32 disc = b * b - a * c;
 					if (disc < 0.f)
 						disc = 0.f;
-					const float32 k = (-b + std::sqrt(disc)) / a;
+					const float32 k = (-b + math::NkSqrt(disc)) / a;
 					t = (k > 1e-6f) ? (1.f / k) : 1.f;
 				}
 			}
@@ -3961,10 +3964,10 @@ namespace nkentseu {
 				if (t > 1.f)
 					t = 1.f;
 			} else if (gp.spread == GradSpread::NK_GradSpread_Repeat) {
-				t = t - std::floor(t);
+				t = t - math::NkFloor(t);
 			} else { // Reflect
-				float32 u = std::fabs(t);
-				u = u - 2.f * std::floor(u * 0.5f);
+				float32 u = math::NkFabs(t);
+				u = u - 2.f * math::NkFloor(u * 0.5f);
 				if (u > 1.f)
 					u = 2.f - u;
 				t = u;
@@ -3989,7 +3992,7 @@ namespace nkentseu {
 		/// Inverse d'une affine [a c e ; b d f]. @return false si degeneree (det ~ 0).
 		bool Invert(const NkSVGTransform &m, NkSVGTransform &out) noexcept {
 			const float32 det = m.a * m.d - m.b * m.c;
-			if (std::fabs(det) < 1e-12f)
+			if (math::NkFabs(det) < 1e-12f)
 				return false;
 			const float32 inv = 1.f / det;
 			out.a = m.d * inv;
@@ -4006,7 +4009,7 @@ namespace nkentseu {
 			const int32 w = src.Width(), h = src.Height(), ch = src.Channels();
 			const uint8 *px = src.Pixels();
 			float32 sx = fx - 0.5f, sy = fy - 0.5f;
-			int32 x0 = (int32)std::floor(sx), y0 = (int32)std::floor(sy);
+			int32 x0 = (int32)math::NkFloor(sx), y0 = (int32)math::NkFloor(sy);
 			const float32 tx = sx - (float32)x0, ty = sy - (float32)y0;
 			int32 x1 = x0 + 1, y1 = y0 + 1;
 			auto bound = [](int32 v, int32 hi) { return v < 0 ? 0 : (v >= hi ? hi - 1 : v); };
@@ -4062,8 +4065,8 @@ namespace nkentseu {
 				if (sh.ys[i] < miny) miny = sh.ys[i];
 				if (sh.ys[i] > maxy) maxy = sh.ys[i];
 			}
-			int32 x0 = (int32)std::floor(minx), x1 = (int32)std::ceil(maxx);
-			int32 y0 = (int32)std::floor(miny), y1 = (int32)std::ceil(maxy);
+			int32 x0 = (int32)math::NkFloor(minx), x1 = (int32)math::NkCeil(maxx);
+			int32 y0 = (int32)math::NkFloor(miny), y1 = (int32)math::NkCeil(maxy);
 			if (x0 < 0) x0 = 0;
 			if (y0 < 0) y0 = 0;
 			if (x1 > W) x1 = W;
@@ -4171,8 +4174,8 @@ namespace nkentseu {
 				if (sh.ys[i] > maxY)
 					maxY = sh.ys[i];
 			}
-			int32 y0 = (int32)std::floor(minY);
-			int32 y1 = (int32)std::ceil(maxY);
+			int32 y0 = (int32)math::NkFloor(minY);
+			int32 y1 = (int32)math::NkCeil(maxY);
 			if (y0 < 0)
 				y0 = 0;
 			if (y1 > H)
@@ -4246,8 +4249,8 @@ namespace nkentseu {
 							float32 xR = edges[i + 1].x;
 							if (xL > xR)
 								std::swap(xL, xR);
-							int32 ixL = (int32)std::floor(xL);
-							int32 ixR = (int32)std::ceil(xR);
+							int32 ixL = (int32)math::NkFloor(xL);
+							int32 ixR = (int32)math::NkCeil(xR);
 							if (ixL < 0)
 								ixL = 0;
 							if (ixR > W)
@@ -4255,7 +4258,7 @@ namespace nkentseu {
 							for (int32 x = ixL; x < ixR; ++x) {
 								const float32 pL = (float32)x;
 								const float32 pR = (float32)(x + 1);
-								float32 cov = std::fmin(pR, xR) - std::fmax(pL, xL);
+								float32 cov = math::NkMin(pR, xR) - math::NkMax(pL, xL);
 								if (cov <= 0.f)
 									continue;
 								if (cov > 1.f)
@@ -4281,8 +4284,8 @@ namespace nkentseu {
 								float32 xR = edges[i].x;
 								if (xL > xR)
 									std::swap(xL, xR);
-								int32 ixL = (int32)std::floor(xL);
-								int32 ixR = (int32)std::ceil(xR);
+								int32 ixL = (int32)math::NkFloor(xL);
+								int32 ixR = (int32)math::NkCeil(xR);
 								if (ixL < 0)
 									ixL = 0;
 								if (ixR > W)
@@ -4290,7 +4293,7 @@ namespace nkentseu {
 								for (int32 x = ixL; x < ixR; ++x) {
 									const float32 pL = (float32)x;
 									const float32 pR = (float32)(x + 1);
-									float32 cov = std::fmin(pR, xR) - std::fmax(pL, xL);
+									float32 cov = math::NkMin(pR, xR) - math::NkMax(pL, xL);
 									if (cov <= 0.f)
 										continue;
 									if (cov > 1.f)
@@ -4328,8 +4331,8 @@ namespace nkentseu {
 						// tout le carrelage. Une tuile, quelle que soit la surface.
 						float32 mx = (float32)x + 0.5f, my = (float32)py + 0.5f;
 						pattern->inv.Apply(mx, my);
-						float32 u = mx - pattern->periodX * std::floor(mx / pattern->periodX);
-						float32 v = my - pattern->periodY * std::floor(my / pattern->periodY);
+						float32 u = mx - pattern->periodX * math::NkFloor(mx / pattern->periodX);
+						float32 v = my - pattern->periodY * math::NkFloor(my / pattern->periodY);
 						const float32 fx = u * (float32)pattern->tile->Width() / pattern->periodX;
 						const float32 fy = v * (float32)pattern->tile->Height() / pattern->periodY;
 						float32 c4[4];
@@ -4431,8 +4434,8 @@ namespace nkentseu {
 			float32 px[N], py[N];
 			for (int32 i = 0; i < N; ++i) {
 				const float32 a = (float32)i * (6.283185307179586f / (float32)N);
-				px[i] = cx + r * std::cos(a);
-				py[i] = cy + r * std::sin(a);
+				px[i] = cx + r * math::NkCos(a);
+				py[i] = cy + r * math::NkSin(a);
 			}
 			PushPolyCCW(dst, px, py, N);
 		}
@@ -4477,7 +4480,7 @@ namespace nkentseu {
 					continue;
 				// ou en est-on dans le motif ? `stroke-dashoffset` decale le depart.
 				float32 phase = st.dashOffset * scale;
-				phase = phase - period * std::floor(phase / period);
+				phase = phase - period * math::NkFloor(phase / period);
 				int32 idx = 0;
 				bool full = true;
 				while (phase >= pattern[idx]) {
@@ -4521,7 +4524,7 @@ namespace nkentseu {
 					float32 ax = src.xs[(uint32)(start + k)], ay = src.ys[(uint32)(start + k)];
 					const float32 bx = src.xs[(uint32)(start + k + 1)], by = src.ys[(uint32)(start + k + 1)];
 					float32 dx = bx - ax, dy = by - ay;
-					float32 L = std::sqrt(dx * dx + dy * dy);
+					float32 L = math::NkSqrt(dx * dx + dy * dy);
 					if (L < 1e-9f)
 						continue;
 					dx /= L;
@@ -4568,8 +4571,8 @@ namespace nkentseu {
 				if (len < 2)
 					continue;
 
-				const bool closed = (std::fabs(src.xs[start] - src.xs[start + len - 1]) < 1e-4f &&
-									 std::fabs(src.ys[start] - src.ys[start + len - 1]) < 1e-4f);
+				const bool closed = (math::NkFabs(src.xs[start] - src.xs[start + len - 1]) < 1e-4f &&
+									 math::NkFabs(src.ys[start] - src.ys[start + len - 1]) < 1e-4f);
 				const int32 nPts = closed ? (len - 1) : len;
 				if (nPts < 2)
 					continue;
@@ -4586,7 +4589,7 @@ namespace nkentseu {
 					float32 ax = PX(i0), ay = PY(i0);
 					float32 bx = PX(i1), by = PY(i1);
 					float32 dx = bx - ax, dy = by - ay;
-					const float32 l = std::sqrt(dx * dx + dy * dy);
+					const float32 l = math::NkSqrt(dx * dx + dy * dy);
 					if (l < 1e-6f)
 						continue;
 					dx /= l;
@@ -4617,8 +4620,8 @@ namespace nkentseu {
 					const int32 next = (v + 1) % nPts;
 					float32 idx = PX(v) - PX(prev), idy = PY(v) - PY(prev);
 					float32 odx = PX(next) - PX(v), ody = PY(next) - PY(v);
-					const float32 li = std::sqrt(idx * idx + idy * idy);
-					const float32 lo = std::sqrt(odx * odx + ody * ody);
+					const float32 li = math::NkSqrt(idx * idx + idy * idy);
+					const float32 lo = math::NkSqrt(odx * odx + ody * ody);
 					if (li < 1e-6f || lo < 1e-6f)
 						continue;
 					idx /= li;
@@ -4640,7 +4643,7 @@ namespace nkentseu {
 					if (doMiter) {
 						// Bisectrice des perpendiculaires -> direction du miter.
 						float32 bx = niX + noX, by = niY + noY;
-						const float32 bl = std::sqrt(bx * bx + by * by);
+						const float32 bl = math::NkSqrt(bx * bx + by * by);
 						if (bl < 1e-4f) {
 							doMiter = false; // U-turn : pas de miter, bevel.
 						} else {
@@ -4731,7 +4734,7 @@ namespace nkentseu {
 					weight[0] = 1.f;
 					return;
 				}
-				radius = (int32)std::ceil(sigma * 3.f);
+				radius = (int32)math::NkCeil(sigma * 3.f);
 				if (radius < 1)
 					radius = 1;
 				if (radius > kMaxRadius)
@@ -4741,7 +4744,7 @@ namespace nkentseu {
 				float32 sum = 0.f;
 				for (int32 i = 0; i < n; ++i) {
 					const float32 d = (float32)(i - radius);
-					weight[i] = std::exp(-(d * d) / two);
+					weight[i] = math::NkExp(-(d * d) / two);
 					sum += weight[i];
 				}
 				for (int32 i = 0; i < n; ++i)
@@ -5283,7 +5286,7 @@ namespace nkentseu {
 				const float32 ddx = gp.fx - gp.cx, ddy = gp.fy - gp.cy;
 				const float32 d2 = ddx * ddx + ddy * ddy;
 				if (gp.r > 1e-6f && d2 > gp.r * gp.r * 0.9801f) { // 0.99 r
-					const float32 d = std::sqrt(d2);
+					const float32 d = math::NkSqrt(d2);
 					const float32 k = (gp.r * 0.99f) / d;
 					gp.fx = gp.cx + ddx * k;
 					gp.fy = gp.cy + ddy * k;
@@ -5511,7 +5514,7 @@ namespace nkentseu {
 			const float32 lx = sh->xs[(uint32)(start + len - 1)];
 			const float32 ly = sh->ys[(uint32)(start + len - 1)];
 			int32 n = len;
-			if (std::fabs(fx - lx) < 1e-5f && std::fabs(fy - ly) < 1e-5f) {
+			if (math::NkFabs(fx - lx) < 1e-5f && math::NkFabs(fy - ly) < 1e-5f) {
 				n = len - 1;
 			}
 			if (n < 3)
@@ -5673,8 +5676,8 @@ namespace nkentseu {
 			// via la moyenne des facteurs du mView (mView est diagonal en pratique).
 			const bool hasStroke = (!src.style.stroke.none || src.strokeRef[0]) && src.style.strokeWidth > 0.f;
 			if (hasStroke) {
-				const float32 sx = std::sqrt(to.a * to.a + to.b * to.b);
-				const float32 sy = std::sqrt(to.c * to.c + to.d * to.d);
+				const float32 sx = math::NkSqrt(to.a * to.a + to.b * to.b);
+				const float32 sy = math::NkSqrt(to.c * to.c + to.d * to.d);
 				const float32 swPx = src.style.strokeWidth * ((sx + sy) * 0.5f);
 				if (swPx >= 0.1f) {
 					Shape strokeShape;
@@ -5876,8 +5879,8 @@ namespace nkentseu {
 			if (bh <= 0.f) bh = 1.f;
 
 			// la periode et l'origine, en PIXELS de destination
-			const float32 scaleX = std::sqrt(mView.a * mView.a + mView.b * mView.b);
-			const float32 scaleY = std::sqrt(mView.c * mView.c + mView.d * mView.d);
+			const float32 scaleX = math::NkSqrt(mView.a * mView.a + mView.b * mView.b);
+			const float32 scaleY = math::NkSqrt(mView.c * mView.c + mView.d * mView.d);
 			float32 perX, perY, ox, oy;
 			if (m->userSpace) {
 				perX = m->w * scaleX;
@@ -5902,7 +5905,7 @@ namespace nkentseu {
 				if (SvgStrCmp(tiles[i].id, key) == 0)
 					tc = &tiles[i];
 			if (!tc) {
-				int32 tw = (int32)std::ceil(perX), th = (int32)std::ceil(perY);
+				int32 tw = (int32)math::NkCeil(perX), th = (int32)math::NkCeil(perY);
 				if (tw < 1) tw = 1;
 				if (th < 1) th = 1;
 				if (tw > 2048) tw = 2048;
@@ -6026,8 +6029,8 @@ namespace nkentseu {
 		// d'instance : deux freres qui portent le meme filtre font deux ombres, pas
 		// une ombre sur leur union.
 		// ─────────────────────────────────────────────────────────────────────────
-		const float32 scaleX = std::sqrt(mView.a * mView.a + mView.b * mView.b);
-		const float32 scaleY = std::sqrt(mView.c * mView.c + mView.d * mView.d);
+		const float32 scaleX = math::NkSqrt(mView.a * mView.a + mView.b * mView.b);
+		const float32 scaleY = math::NkSqrt(mView.c * mView.c + mView.d * mView.d);
 		uint32 i = 0;
 		while (i < impl->shapes.Size()) {
 			const int32 inst = impl->shapes[i].filterInst;
