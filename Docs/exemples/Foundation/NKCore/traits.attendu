@@ -4,6 +4,6 @@ Pointage<int> est un pointeur brut
 Longueur : char 5, wchar_t 5, char8_t 5, char16_t 6, char32_t 6
 nk_uint64 : chemin natif
 nk_uint128 : chemin natif
-StructureSimple : triviale non, POD non, disposition standard oui
+StructureSimple : triviale oui, POD oui, disposition standard oui
 2000000 2000000000000
 Carre(5) = 25, Cube(3) = 27

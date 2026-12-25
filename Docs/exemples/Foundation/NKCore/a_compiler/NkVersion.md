@@ -15,7 +15,7 @@ portable et maintenable, avec support pour les checks conditionnels.
 valait plus, et ce que l'exemple compilé fait à la place :
 
 `printf`/`<cstdio>`, `NKENTSEU_API_VERSION_AT_LEAST` et les fonctions `CoreInitialize*` des fragments n'existent pas (la bibliothèque standard est interdite, et il n'y a pas de macro de test de version d'API) ; `NK_FOUNDATION_LOG_*` existe bien (NKPlatform/NkFoundationLog.h) mais écrit sur la sortie d'erreur avec le chemin du fichier source, ce qui rend la sortie instable : l'exemple affiche avec NkPrintln et teste la version avec `NKENTSEU_VERSION_AT_LEAST` / `NKENTSEU_VERSION_EQUALS`.
-`NKENTSEU_API_EXPERIMENTAL` s'écrit avec `NKENTSEU_DEPRECATED_MESSAGE`, macro qui n'est définie nulle part : l'utiliser ne compile pas (défaut du code, banc `banc_defaut_deprecated_message.cpp`). L'exemple 4 ne montre donc que `NKENTSEU_API_STABLE` et `NKENTSEU_API_INTERNAL`.
+`NKENTSEU_API_EXPERIMENTAL` s'écrit avec `NKENTSEU_DEPRECATED_MESSAGE`, macro qui n'est définie nulle part : l'utiliser ne compile pas (défaut du code, banc `banc_defaut_deprecated_message.cpp`). L'exemple 4 ne montre donc que `NKENTSEU_API_STABLE` et `NKENTSEU_API_INTERNAL`. CORRIGÉ le 26/12/2026 : `NKENTSEU_DEPRECATED_MESSAGE` est définie (NkCoreApi.h) et `NKENTSEU_API_EXPERIMENTAL` utilise `NKENTSEU_DEPRECATED_MSG`.
 La date de construction (`NKENTSEU_BUILD_TIMESTAMP`) change à chaque compilation : ne la compare jamais dans un test.
 
 ```cpp fragment

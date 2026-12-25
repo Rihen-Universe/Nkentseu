@@ -68,9 +68,8 @@ const char *TraiterCentVingtHuit(const T &) {
 // [/extrait]
 
 // [extrait:etendus]
-// Exemple 5 : les traits étendus. IMPORTANT : dans le code actuel, NkIsTriviallyCopyable ne reconnaît que les types
-// arithmétiques et les pointeurs ; une structure simple n'est donc PAS « triviale » pour NkIsTrivial ni « POD »
-// (voir la note de la page). Les valeurs ci-dessous sont celles que le code rend.
+// Exemple 5 : les traits étendus. NkIsTriviallyCopyable s'appuie sur l'intrinsèque du compilateur (corrigé le
+// 26/12/2026) : une structure simple est « triviale » et « POD ». Les valeurs ci-dessous sont celles que le code rend.
 struct StructureSimple {
 	int x;
 	float y;

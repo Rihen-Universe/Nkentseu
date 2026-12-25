@@ -14,7 +14,7 @@ Ce fichier fournit une union discriminée type-safe pour stockage polymorphique.
 valait plus, et ce que l'exemple compilé fait à la place :
 
 `std::cout`, `std::optional`, `std::string`, `std::vector`, `std::move`, `std::decay_t`, `nk_string` et le suffixe `_nkstr` des fragments n'existent pas dans Nkentseu : NkString, NkOptional, NkVector, NkPrintln les remplacent. `NK_ASSERT` n'existe pas non plus (c'est `NKENTSEU_ASSERT`).
-Défaut du code : `GetChecked<T>()` appelle `NK_ASSERT`, macro qui n'existe pas : toute instanciation échoue à la compilation. Banc : `banc_defaut_variant_getchecked.cpp` (erreur de compilation). L'exemple utilise `Get<T>()` après `HoldsAlternative`.
+Défaut du code : `GetChecked<T>()` appelle `NK_ASSERT`, macro qui n'existe pas : toute instanciation échoue à la compilation. Banc : `banc_defaut_variant_getchecked.cpp` (erreur de compilation). L'exemple utilise `Get<T>()` après `HoldsAlternative`. CORRIGÉ le 26/12/2026 : `GetChecked<T>()` utilise `NKENTSEU_ASSERT` et compile.
 `NkVisit` et `Visit` rendent void : un visiteur ne peut pas renvoyer un résultat à l'appelant (le fragment 2 le supposait) ; l'exemple dépose le résultat dans le visiteur. Un variant ne peut pas contenir un type incomplet (déclaration anticipée) : les nœuds récursifs sont des pointeurs.
 `Emplace<T>(args...)` construit sur place : pour un type non copiable, construire un temporaire puis le passer coûte un déplacement de plus (mesuré : 0 contre 1).
 

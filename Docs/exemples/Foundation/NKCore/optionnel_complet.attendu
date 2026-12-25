@@ -16,7 +16,7 @@ Point(10, 20)
 Essais : 3, délai : 30 s, description : Sans description
 Essais : 5, délai : 2.5 s, description : serveur de test
 CopierOuRepli : 42
-NkIsMoveConstructible_v<NkUniquePtr<int>> : faux (défaut)
+NkIsMoveConstructible_v<NkUniquePtr<int>> : vrai
 DeplacerOuRepli sur un optionnel vide : repli nul oui
 '123' -> 123 (succès)
 'abc' -> échec de lecture

@@ -15,7 +15,7 @@ valait plus, et ce que l'exemple compilé fait à la place :
 
 Un point d'arrêt déclenché SANS débogueur arrête le processus : l'exemple n'exécute jamais un `NKENTSEU_DEBUGBREAK_IF` dont la condition est vraie, et ses assertions ne cassent que si un drapeau est levé (il ne l'est pas).
 `NKCore/NkFoundationLog.h`, `NKENTSEU_MAX_INT64` et `NKCore/NkBuiltin.h` pour `NKENTSEU_BUILTIN_*` du fragment sont inexacts : le journal est `NKPlatform/NkFoundationLog.h` (sortie instable), les contextes `NKENTSEU_BUILTIN_FILE/LINE/FUNCTION` sont dans `NKCore/NkPlatform.h`, et le maximum s'écrit `NkNumericLimits<nk_int64>::max()`.
-Défaut du code : `Assert/NkDebugBreak.h` teste `NKENTSEU_DEBUG` sans inclure `NkConfig.h`, qui la définit : inclus seul, `NKENTSEU_DEBUGBREAK_IF` est VIDE même en débogage. Inclus `NKCore/NkConfig.h` avant. Banc : `banc_defaut_debugbreak_config.cpp` (le macro se développe en `((void)0)`, code 1).
+Défaut du code : `Assert/NkDebugBreak.h` teste `NKENTSEU_DEBUG` sans inclure `NkConfig.h`, qui la définit : inclus seul, `NKENTSEU_DEBUGBREAK_IF` est VIDE même en débogage. Inclus `NKCore/NkConfig.h` avant. Banc : `banc_defaut_debugbreak_config.cpp` (le macro se développe en `((void)0)`, code 1). CORRIGÉ le 26/12/2026 : `NkDebugBreak.h` inclut `NkConfig.h` ; l'inclure avant n'est plus nécessaire.
 En version de production, `NKENTSEU_DEBUGBREAK_IF` est vide : sa condition n'est même pas évaluée.
 
 **Compilés le 25/12/2026 : `../point_arret.cpp`** (sortie vérifiée par `../point_arret.attendu`). Ce qui ne compilait pas ou ne
@@ -23,7 +23,7 @@ valait plus, et ce que l'exemple compilé fait à la place :
 
 Un point d'arrêt déclenché SANS débogueur arrête le processus : l'exemple n'exécute jamais un `NKENTSEU_DEBUGBREAK_IF` dont la condition est vraie, et ses assertions ne cassent que si un drapeau est levé (il ne l'est pas).
 `NKCore/NkFoundationLog.h`, `NKENTSEU_MAX_INT64` et `NKCore/NkBuiltin.h` pour `NKENTSEU_BUILTIN_*` du fragment sont inexacts : le journal est `NKPlatform/NkFoundationLog.h` (sortie instable), les contextes `NKENTSEU_BUILTIN_FILE/LINE/FUNCTION` sont dans `NKCore/NkPlatform.h`, et le maximum s'écrit `NkNumericLimits<nk_int64>::max()`.
-Défaut du code : `Assert/NkDebugBreak.h` teste `NKENTSEU_DEBUG` sans inclure `NkConfig.h`, qui la définit : inclus seul, `NKENTSEU_DEBUGBREAK_IF` est VIDE même en débogage. Inclus `NKCore/NkConfig.h` avant. Banc : `banc_defaut_debugbreak_config.cpp` (le macro se développe en `((void)0)`, code 1).
+Défaut du code : `Assert/NkDebugBreak.h` teste `NKENTSEU_DEBUG` sans inclure `NkConfig.h`, qui la définit : inclus seul, `NKENTSEU_DEBUGBREAK_IF` est VIDE même en débogage. Inclus `NKCore/NkConfig.h` avant. Banc : `banc_defaut_debugbreak_config.cpp` (le macro se développe en `((void)0)`, code 1). CORRIGÉ le 26/12/2026 : `NkDebugBreak.h` inclut `NkConfig.h` ; l'inclure avant n'est plus nécessaire.
 En version de production, `NKENTSEU_DEBUGBREAK_IF` est vide : sa condition n'est même pas évaluée.
 
 ```cpp fragment

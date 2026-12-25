@@ -16,7 +16,7 @@ valait plus, et ce que l'exemple compilé fait à la place :
 
 `std::string`, `std::unique_ptr`, `std::function`, `std::unordered_map`, `std::enable_if_t`, `std::decay_t`, `std::cout`, `printf` et `<type_traits>` des fragments sont interdits côté Nkentseu : l'exemple utilise NkString, NkUniquePtr, NkVector, NkEnableIf_t et NkPrintln. Sans `std::function`, une fabrique est un pointeur de fonction (lambda sans capture) et un rappel garde son callable tel quel (un type par callable).
 `&Personne::m_age` du fragment 2 vise un membre PRIVÉ : cela ne compile pas depuis l'extérieur, le membre de données doit être public.
-Défaut du code : `NkIsInvocable_v<F, Args...>` est une ERREUR de compilation, et non `faux`, quand l'appel est impossible (la spécification `noexcept` de `NkInvoke` n'est pas favorable à la substitution). La surcharge de repli du fragment 3 (appel impossible, rendre nullptr) ne peut donc pas s'écrire. Banc : `banc_defaut_invocable.cpp` (erreur de compilation).
+Défaut du code : `NkIsInvocable_v<F, Args...>` est une ERREUR de compilation, et non `faux`, quand l'appel est impossible (la spécification `noexcept` de `NkInvoke` n'est pas favorable à la substitution). La surcharge de repli du fragment 3 (appel impossible, rendre nullptr) ne peut donc pas s'écrire. Banc : `banc_defaut_invocable.cpp` (erreur de compilation). CORRIGÉ le 26/12/2026 : `NkIsInvocable_v` vaut `faux` quand l'appel est impossible (type de retour de `NkInvoke` en fin de signature) ; la surcharge de repli du fragment 3 redevient possible.
 Pour un membre, `NkInvoke(&Classe::Methode, objet_ou_pointeur, args...)` : l'objet est le premier argument, par référence ou par pointeur.
 
 ```cpp fragment

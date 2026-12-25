@@ -10,7 +10,7 @@ compilés du module reste à faire.
 valait plus, et ce que l'exemple compilé fait à la place :
 
 `NKENTSEU_CORE_EXTERN_C_BEGIN/END`, `NKENTSEU_CORE_DEPRECATED_MESSAGE` et la classe `CoreManager` (et son en-tête `NKCore/CoreManager.h`) n'existent pas : le lien C vient de NKPlatform (`NKENTSEU_EXTERN_C_BEGIN/END`), la dépréciation de `NKENTSEU_DEPRECATED`. Les fragments CMake (exemples 3 et 4) restent illustratifs.
-Défaut du code : `NKENTSEU_DEPRECATED_MESSAGE(msg)` est utilisée par NkCoreApi.h, NkVersion.h (`NKENTSEU_API_EXPERIMENTAL`), NkContainersApi.h et NkMathApi.h mais n'est définie NULLE PART : toute utilisation échoue à la compilation. Banc : `banc_defaut_deprecated_message.cpp` (erreur de compilation).
+Défaut du code : `NKENTSEU_DEPRECATED_MESSAGE(msg)` est utilisée par NkCoreApi.h, NkVersion.h (`NKENTSEU_API_EXPERIMENTAL`), NkContainersApi.h et NkMathApi.h mais n'est définie NULLE PART : toute utilisation échoue à la compilation. Banc : `banc_defaut_deprecated_message.cpp` (erreur de compilation). CORRIGÉ le 26/12/2026 : NkCoreApi.h définit désormais `NKENTSEU_DEPRECATED_MESSAGE(msg)` (rattachée à `NKENTSEU_DEPRECATED_MSG`).
 Dans une construction statique (`NKENTSEU_CORE_STATIC_LIB`), `NKENTSEU_CORE_API` est vide ; `NKENTSEU_CORE_API_FORCE_INLINE` reste utilisable sur une méthode.
 
 ```cpp fragment

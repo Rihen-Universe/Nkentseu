@@ -124,8 +124,8 @@ template <typename T>
 traits::NkEnableIf_t<traits::NkIsCopyConstructible_v<T>, T> CopierOuRepli(const NkOptional<T> &opt, const T &repli) {
 	return opt.ValueOr(repli);
 }
-// NkIsMoveConstructible_v est ici un simple alias de NkIsCopyConstructible_v : il est FAUX pour un type qui ne se
-// déplace que (NkUniquePtr). La contrainte du fragment est donc retirée, sinon l'appel ne compile pas.
+// NkIsMoveConstructible_v est vrai pour un type qui ne se déplace que (NkUniquePtr) depuis la correction du 26/12/2026.
+// La contrainte du fragment est laissée de côté ici : elle n'est plus nécessaire à la compilation de l'exemple.
 template <typename T>
 T DeplacerOuRepli(NkOptional<T> &&opt, T &&repli) {
 	return opt.HasValue() ? traits::NkMove(opt.Value()) : traits::NkMove(repli);
@@ -189,7 +189,7 @@ int main() {
 	NkPrintln("CopierOuRepli : {}", CopierOuRepli(nombre, 0));
 	NkOptional<memory::NkUniquePtr<nk_int32>> pointeur;
 	auto repli = DeplacerOuRepli(traits::NkMove(pointeur), memory::NkUniquePtr<nk_int32>());
-	NkPrintln("NkIsMoveConstructible_v<NkUniquePtr<int>> : {}", traits::NkIsMoveConstructible_v<memory::NkUniquePtr<nk_int32>> ? "vrai" : "faux (défaut)");
+	NkPrintln("NkIsMoveConstructible_v<NkUniquePtr<int>> : {}", traits::NkIsMoveConstructible_v<memory::NkUniquePtr<nk_int32>> ? "vrai" : "faux");
 	NkPrintln("DeplacerOuRepli sur un optionnel vide : repli nul {}", repli ? "non" : "oui");
 	// [/extrait]
 	// [extrait:erreur_usage]

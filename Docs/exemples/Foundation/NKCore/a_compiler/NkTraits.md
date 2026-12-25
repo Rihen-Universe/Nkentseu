@@ -16,7 +16,7 @@ valait plus, et ce que l'exemple compilé fait à la place :
 
 `std::unique_ptr`, `ProcessCharacter`, `ProcessNative128`, `_mul128` et les `IsIntegral_v` sans préfixe des fragments n'existent pas ou ne conviennent pas : l'exemple reste sans bibliothèque standard.
 `traits_alias` reprend les mêmes noms AVEC leur préfixe Nk (`NkIsIntegral_v`, pas `IsIntegral_v`).
-Défaut du code : `NkIsTriviallyCopyable` ne reconnaît que les types arithmétiques et les pointeurs ; une structure simple `{int; float}` n'est donc ni `NkIsTrivial_v` ni `NkIsPOD_v`, contrairement à ce que dit l'exemple 5 d'origine. Banc : `banc_defaut_traits_struct.cpp` (code 1).
+Défaut du code : `NkIsTriviallyCopyable` ne reconnaît que les types arithmétiques et les pointeurs ; une structure simple `{int; float}` n'est donc ni `NkIsTrivial_v` ni `NkIsPOD_v`, contrairement à ce que dit l'exemple 5 d'origine. Banc : `banc_defaut_traits_struct.cpp` (code 1). CORRIGÉ le 26/12/2026 : `NkIsTriviallyCopyable` utilise l'intrinsèque du compilateur ; la structure simple est triviale et POD.
 
 ```cpp fragment
 #include "NKCore/NkTraits.h"
