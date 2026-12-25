@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkSTLLoader.h
+ * @brief Le chargeur STL, binaire et texte, écrit sans la bibliothèque standard.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkSTLLoader.h — NKRenderer (Mesh/)
 //

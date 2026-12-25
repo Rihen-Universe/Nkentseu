@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkPLYLoader.h
+ * @brief Le chargeur PLY (Stanford), texte et binaire petit-boutiste, écrit sans la bibliothèque standard.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkPLYLoader.h — NKRenderer (Mesh/)
 //

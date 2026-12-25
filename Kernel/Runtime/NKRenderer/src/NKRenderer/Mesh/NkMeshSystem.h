@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkMeshSystem.h
+ * @brief Le système des maillages du renderer : description, sous-maillages et niveaux de détail, création et
+ *        primitives (sphère, icosphère, plan...).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkMeshSystem.h  — NKRenderer v4.0  (Mesh/)
 // =============================================================================

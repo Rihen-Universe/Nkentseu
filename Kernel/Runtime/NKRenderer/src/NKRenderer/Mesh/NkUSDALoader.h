@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkUSDALoader.h
+ * @brief Le chargeur USD texte (.usda) écrit sans la bibliothèque standard : maillages, normales et coordonnées
+ *        de texture, polygones triangulés en éventail.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkUSDALoader.h — NKRenderer (Mesh/)
 //

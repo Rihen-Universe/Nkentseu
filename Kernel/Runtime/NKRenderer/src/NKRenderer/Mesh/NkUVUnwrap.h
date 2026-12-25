@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkUVUnwrap.h
+ * @brief Le dépliage UV (LSCM) : découpe en îlots le long des coutures, coordonnées de texture, et mesure de la
+ *        déformation.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    NkUVUnwrap.h
 // @Brief   DEPLIAGE UV (LSCM) : decoupe un maillage en ilots le long de ses

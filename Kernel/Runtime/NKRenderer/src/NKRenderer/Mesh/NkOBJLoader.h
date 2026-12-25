@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkOBJLoader.h
+ * @brief Le chargeur Wavefront OBJ (avec .mtl) écrit sans la bibliothèque standard.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkOBJLoader.h — NKRenderer (Mesh/)
 //

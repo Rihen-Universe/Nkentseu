@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkMeshNettoyageParams.h
+ * @brief Les réglages des trois opérations de nettoyage, seuls, pour que la commande d'édition puisse les porter.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    NkMeshNettoyageParams.h
 // @Brief   Les REGLAGES des trois operations de nettoyage (NkMeshNettoyage.h),

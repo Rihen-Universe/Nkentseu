@@ -7,6 +7,13 @@
 // DATE: 2026-09-29
 // VERSION: 0.1.0
 // -----------------------------------------------------------------------------
+/**
+ * @file NkMeshR32.h
+ * @brief Les adresses stables sur la peau d'une créature, et la pile d'opérations rejouée par-dessus une base
+ *        régénérée (palier G0 du générateur de créatures).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 //
 // SPECIFICATION
 //   Applications/NKCraft/design/04-generateur-creatures-nkcraft.md :
