@@ -1,9 +1,26 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// NkNoopCameraBackend.h : le dorsal vide, pour les serveurs, les bancs et les plateformes sans caméra.
+
+/**
+ * @file NkNoopCameraBackend.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief NkNoopCameraBackend : aucune caméra listée, un flux « ouvert » qui ne livre aucune image ; photo et enregistrement échouent.
+ * @defgroup CameraBackends Dorsaux de plateforme
+ * @ingroup NKCamera
+ *
+ * Un dorsal par plateforme, dans src/NKCamera/Backend/ ; NkCameraSystem choisit le sien à la compilation
+ * (NkCameraBackend).
+ */
+
 #pragma once
-// NkNoopCameraBackend.h — Stub headless (serveurs, tests, plateformes non supportées)
 #include "NKCamera/NKICameraBackend.h"
 
 namespace nkentseu {
+	/**
+	 * @class NkNoopCameraBackend
+	 * @brief Le dorsal vide : Init réussit, la liste des caméras est vide, StartStreaming réussit sans jamais livrer d'image, photo et enregistrement échouent.
+	 * @ingroup CameraBackends
+	 */
 	class NkNoopCameraBackend : public NKICameraBackend {
 		public:
 			bool Init() override {
@@ -21,12 +38,12 @@ namespace nkentseu {
 			}
 
 			bool StartStreaming(const NkCameraConfig &) override {
-				mState = NkCameraState::NK_CAM_STATE_STREAMING;
+				mState = NkCameraState::NK_CameraState_Streaming;
 				return true;
 			}
 
 			void StopStreaming() override {
-				mState = NkCameraState::NK_CAM_STATE_CLOSED;
+				mState = NkCameraState::NK_CameraState_Closed;
 			}
 
 			NkCameraState GetState() const override {
@@ -51,7 +68,7 @@ namespace nkentseu {
 			}
 
 			bool StartVideoRecord(const NkVideoRecordConfig &cfg) override {
-				if (cfg.mode == NkVideoRecordConfig::Mode::IMAGE_SEQUENCE_ONLY)
+				if (cfg.mode == NkVideoRecordConfig::Mode::NK_Mode_Image_Sequence_Only)
 					mLastError = "IMAGE_SEQUENCE_ONLY mode is not implemented on NOOP backend";
 				else
 					mLastError = "Noop camera backend cannot record";
@@ -90,7 +107,7 @@ namespace nkentseu {
 			}
 
 		private:
-			NkCameraState mState = NkCameraState::NK_CAM_STATE_CLOSED;
+			NkCameraState mState = NkCameraState::NK_CameraState_Closed;
 			NkString mLastError;
 	};
 } // namespace nkentseu

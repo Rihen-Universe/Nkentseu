@@ -1,6 +1,5 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkPhotoEssai — l'application d'essai de « choisir une image » et de « l'appareil photo » sur un vrai système.
+// main.cpp : NkPhotoEssai, l'application d'essai de « choisir une image » et de « l'appareil photo » sur un vrai système.
 //
 // Rien à l'écran : elle obéit à un fichier. Le banc (adb, hdc) pose <dossier privé>/nk_photo/essai.cmd, une commande par
 // ligne ; elle l'exécute, l'efface, et écrit ce qui arrive dans <dossier privé>/nk_photo/essai.txt et dans le journal du
@@ -12,7 +11,6 @@
 // Au démarrage, elle reprend un choix laissé par un lancement précédent (application tuée pendant le choix).
 //
 // Construite seulement si NK_PHOTO_ESSAI=1 (voir NKCamera.jenga) : elle n'entre dans aucune construction ordinaire.
-// =============================================================================
 
 #include "NKWindow/NKWindow.h"
 #include "NKWindow/NKMain.h"
@@ -43,74 +41,74 @@ NKENTSEU_DEFINE_APP_DATA(([]() {
 
 namespace {
 
-	const char *const kEtats[] = {"fermee", "demande", "ouverture", "direct", "suspendue", "echec"};
+	const char *const kStates[] = {"fermee", "demande", "ouverture", "direct", "suspendue", "echec"};
 	const char *const kPermissions[] = {"accordee", "jamais_demandee", "en_attente", "refusee", "refusee_pour_de_bon"};
 
-	struct Essai {
-			NkPhotoPicker choix;
-			NkSyntheticCameraBackend synthetique;
-			NkCameraBackend reelle;
-			bool reellePrete = false;
-			NkPhotoCamera cameraReelle{&reelle};
-			NkPhotoCamera cameraSynthetique{&synthetique};
-			NkPhotoCamera *camera = &cameraReelle;
-			NkString dossier;
-			NkPhotoPickState dernierChoix = NkPhotoPickState::NK_PHOTO_PICK_IDLE;
-			uint32 dernierEtat = 0;
+	struct Trial {
+			NkPhotoPicker picker;
+			NkSyntheticCameraBackend synthetic;
+			NkCameraBackend real;
+			bool realReady = false;
+			NkPhotoCamera realCamera{&real};
+			NkPhotoCamera syntheticCamera{&synthetic};
+			NkPhotoCamera *camera = &realCamera;
+			NkString folder;
+			NkPhotoPickState lastPickState = NkPhotoPickState::NK_PhotoPickState_Idle;
+			uint32 lastState = 0;
 			uint64 images = 0;
-			bool fini = false;
+			bool finished = false;
 
-			void Dire(const NkString &ligne) {
-				logger.Infof("[essai] %s", ligne.CStr());
-				const NkString chemin = dossier + "/essai.txt";
-				NkFile::AppendAllText(chemin.CStr(), (ligne + "\n").CStr());
+			void Say(const NkString &line) {
+				logger.Infof("[essai] %s", line.CStr());
+				const NkString path = folder + "/essai.txt";
+				NkFile::AppendAllText(path.CStr(), (line + "\n").CStr());
 			}
 
-			NKICameraBackend &Dorsal() {
-				if (camera == &cameraSynthetique)
-					return synthetique;
-				if (!reellePrete)
-					reellePrete = reelle.Init();
-				return reelle;
+			NKICameraBackend &ActiveBackend() {
+				if (camera == &syntheticCamera)
+					return synthetic;
+				if (!realReady)
+					realReady = real.Init();
+				return real;
 			}
 
-			void Garder(const char *quoi, const NkImage &image, const NkString &nom) {
-				const NkString chemin = dossier + "/" + nom + ".png";
-				const NkPhotoError e = NkPhotoSave(image, chemin);
-				Dire(NkFormat("{0} {1} {2}x{3} {4} coins {5}", quoi, nom, image.Width(), image.Height(), NkPhotoErrorToken(e), Coins(image)));
+			void Keep(const char *what, const NkImage &image, const NkString &name) {
+				const NkString path = folder + "/" + name + ".png";
+				const NkPhotoError e = NkPhotoSave(image, path);
+				Say(NkFormat("{0} {1} {2}x{3} {4} coins {5}", what, name, image.Width(), image.Height(), NkPhotoErrorToken(e), Corners(image)));
 			}
 
-			/// Les quatre coins, en lettres : haut gauche, haut droit, bas gauche, bas droit. Les images du banc disent RVBJ
-			/// (rouge, vert, bleu, jaune) quand elles sont droites : jugé sans sortir le fichier du téléphone.
-			static NkString Coins(const NkImage &image) {
+			// Les quatre coins, en lettres : haut gauche, haut droit, bas gauche, bas droit. Les images du banc disent RVBJ
+			// (rouge, vert, bleu, jaune) quand elles sont droites : jugé sans sortir le fichier du téléphone.
+			static NkString Corners(const NkImage &image) {
 				NkString s;
 				const int32 w = image.Width();
 				const int32 h = image.Height();
 				for (int32 i = 0; i < 4 && w >= 16 && h >= 16 && image.Channels() == 4; ++i) {
 					const uint8 *p = image.RowPtr(i < 2 ? h / 8 : h - 1 - h / 8) + usize((i & 1) ? w - 1 - w / 8 : w / 8) * 4;
 					const bool r = p[0] > 128;
-					const bool v = p[1] > 128;
+					const bool g = p[1] > 128;
 					const bool b = p[2] > 128;
-					s.Append(r && v && !b ? 'J' : r && !v && !b ? 'R' : v && !r && !b ? 'V' : b && !r && !v ? 'B' : '?');
+					s.Append(r && g && !b ? 'J' : r && !g && !b ? 'R' : g && !r && !b ? 'V' : b && !r && !g ? 'B' : '?');
 				}
 				return s;
 			}
 
-			/// Le doigt, quand le banc ne peut pas écrire dans le dossier privé : l'écran est coupé en dix bandes.
-			void Toucher(float32 y, uint32 hauteur) {
-				const char *const bandes[10][4] = {{"etat"},	 {"cameras"},	  {"choisir", "photo", "1024", "1"}, {"ouvrir", "avant"},
+			// Le doigt, quand le banc ne peut pas écrire dans le dossier privé : l'écran est coupé en dix bandes.
+			void Touch(float32 y, uint32 height) {
+				const char *const bands[10][4] = {{"etat"},	 {"cameras"},	  {"choisir", "photo", "1024", "1"}, {"ouvrir", "avant"},
 												   {"vue", "v"}, {"photo", "p"}, {"changer"},						{"fermer"},
 												   {"cycles", "10"}, {"synthetique"}};
-				const int32 rang = hauteur > 0 ? int32(y * 10.f / float32(hauteur)) : -1;
-				if (rang < 0 || rang > 9)
+				const int32 index = height > 0 ? int32(y * 10.f / float32(height)) : -1;
+				if (index < 0 || index > 9)
 					return;
-				NkVector<NkString> mots;
-				for (int32 i = 0; i < 4 && bandes[rang][i]; ++i)
-					mots.PushBack(bandes[rang][i]);
-				Commande(mots);
+				NkVector<NkString> words;
+				for (int32 i = 0; i < 4 && bands[index][i]; ++i)
+					words.PushBack(bands[index][i]);
+				Command(words);
 			}
 
-			void Commande(const NkVector<NkString> &m) {
+			void Command(const NkVector<NkString> &m) {
 				const NkString &c = m[0];
 				const NkString a = m.Size() > 1 ? m[1] : NkString("photo");
 				if (c == "choisir") {
@@ -122,37 +120,37 @@ namespace {
 						if (m[i] == "telle")
 							r.applyOrientation = false;
 						else if (m[i] == "garder")
-							r.damaged = NkPhotoDamaged::NK_PHOTO_DAMAGED_KEEP;
+							r.damaged = NkPhotoDamaged::NK_PhotoDamaged_Keep;
 						else if (m[i] == "exif")
 							r.stripMetadata = false;
 						else if (m[i] == "origine")
 							r.keepOriginal = true;
 					}
-					Dire(NkFormat("choisir {0} : {1}", a, choix.Open(r) ? "parti" : NkPhotoErrorToken(choix.GetError())));
+					Say(NkFormat("choisir {0} : {1}", a, picker.Open(r) ? "parti" : NkPhotoErrorToken(picker.GetError())));
 				}
 				else if (c == "synthetique" || c == "reelle") {
 					camera->Close();
-					camera = c == "reelle" ? &cameraReelle : &cameraSynthetique;
+					camera = c == "reelle" ? &realCamera : &syntheticCamera;
 				}
 				else if (c == "cameras") {
-					for (const NkCameraDevice &d : Dorsal().EnumerateDevices()) {
-						Dire(NkFormat("camera {0} {1} capteur {2} modes {3}", d.id,
-									  d.facing == NkCameraFacing::NK_CAMERA_FACING_FRONT  ? "avant"
-									  : d.facing == NkCameraFacing::NK_CAMERA_FACING_BACK ? "arriere"
+					for (const NkCameraDevice &d : ActiveBackend().EnumerateDevices()) {
+						Say(NkFormat("camera {0} {1} capteur {2} modes {3}", d.id,
+									  d.facing == NkCameraFacing::NK_CameraFacing_Front  ? "avant"
+									  : d.facing == NkCameraFacing::NK_CameraFacing_Back ? "arriere"
 																						  : "autre",
 									  d.sensorOrientation, d.modes.Size()));
 					}
 				}
 				else if (c == "ouvrir") {
 					NkPhotoCameraConfig config;
-					config.facing = a == "arriere" ? NkCameraFacing::NK_CAMERA_FACING_BACK : NkCameraFacing::NK_CAMERA_FACING_FRONT;
+					config.facing = a == "arriere" ? NkCameraFacing::NK_CameraFacing_Back : NkCameraFacing::NK_CameraFacing_Front;
 					if (m.Size() > 3) {
 						config.width = uint32(m[2].ToInt32(1280));
 						config.height = uint32(m[3].ToInt32(720));
 					}
 					images = 0;
-					const bool parti = camera->Open(config);
-					Dire(NkFormat("ouvrir {0} : {1}", a, parti ? "parti" : NkPhotoCameraErrorToken(camera->GetError())));
+					const bool launched = camera->Open(config);
+					Say(NkFormat("ouvrir {0} : {1}", a, launched ? "parti" : NkPhotoCameraErrorToken(camera->GetError())));
 				}
 				else if (c == "fermer")
 					camera->Close();
@@ -161,106 +159,106 @@ namespace {
 				else if (c == "reprendre")
 					camera->OnResume();
 				else if (c == "changer")
-					Dire(NkFormat("changer : {0}", camera->Switch() ? "oui" : "non"));
+					Say(NkFormat("changer : {0}", camera->Switch() ? "oui" : "non"));
 				else if (c == "photo") {
 					NkImage image;
 					if (camera->TakePhoto(image))
-						Garder("photo", image, a);
+						Keep("photo", image, a);
 					else
-						Dire("photo : aucune image");
+						Say("photo : aucune image");
 				}
 				else if (c == "vue")
-					Garder("vue", camera->GetPreview(), a);
+					Keep("vue", camera->GetPreview(), a);
 				else if (c == "etat") {
-					const uint32 p = uint32(Dorsal().GetPermission());
-					Dire(NkFormat("etat {0} permission {1} selecteur {2} rotation {3} images {4} detail {5}",
-								  kEtats[uint32(camera->GetState())], kPermissions[p < 5 ? p : 3],
-								  NkPhotoPicker::IsAvailable() ? "oui" : "non", Dorsal().GetDisplayRotation(), images,
+					const uint32 p = uint32(ActiveBackend().GetPermission());
+					Say(NkFormat("etat {0} permission {1} selecteur {2} rotation {3} images {4} detail {5}",
+								  kStates[uint32(camera->GetState())], kPermissions[p < 5 ? p : 3],
+								  NkPhotoPicker::IsAvailable() ? "oui" : "non", ActiveBackend().GetDisplayRotation(), images,
 								  camera->GetErrorDetail()));
 				}
 				else if (c == "cycles") {
 					// Ouvrir, voir une image, fermer, n fois de suite : ni blocage, ni caméra gardée, ni mémoire qui monte.
 					const int32 n = m.Size() > 1 ? m[1].ToInt32(50) : 50;
-					int32 vues = 0;
-					float64 pire = 0.0;
+					int32 views = 0;
+					float64 worst = 0.0;
 					for (int32 i = 0; i < n; ++i) {
 						const float64 t0 = NkChrono::Now().seconds;
 						camera->Open({});
-						while (NkChrono::Now().seconds - t0 < 10.0 && (camera->GetState() == NkPhotoCameraState::NK_PHOTO_CAMERA_ASKING ||
-																	   camera->GetState() == NkPhotoCameraState::NK_PHOTO_CAMERA_OPENING)) {
+						while (NkChrono::Now().seconds - t0 < 10.0 && (camera->GetState() == NkPhotoCameraState::NK_PhotoCameraState_Asking ||
+																	   camera->GetState() == NkPhotoCameraState::NK_PhotoCameraState_Opening)) {
 							camera->Update();
 							NkChrono::SleepMilliseconds(5);
 						}
-						vues += camera->GetState() == NkPhotoCameraState::NK_PHOTO_CAMERA_LIVE ? 1 : 0;
+						views += camera->GetState() == NkPhotoCameraState::NK_PhotoCameraState_Live ? 1 : 0;
 						camera->Close();
 						const float64 d = NkChrono::Now().seconds - t0;
-						pire = d > pire ? d : pire;
+						worst = d > worst ? d : worst;
 					}
-					Dire(NkFormat("cycles {0} : {1} avec image, le plus long {2} ms", n, vues, int32(pire * 1000.0)));
+					Say(NkFormat("cycles {0} : {1} avec image, le plus long {2} ms", n, views, int32(worst * 1000.0)));
 				}
 				else if (c == "quitter")
-					fini = true;
+					finished = true;
 				else
-					Dire(NkString("commande inconnue : ") + c);
+					Say(NkString("commande inconnue : ") + c);
 			}
 
-			void LireCommandes() {
-				const NkString chemin = dossier + "/essai.cmd";
-				if (!NkFile::Exists(chemin.CStr()))
+			void ReadCommands() {
+				const NkString path = folder + "/essai.cmd";
+				if (!NkFile::Exists(path.CStr()))
 					return;
-				const NkString texte = NkFile::ReadAllText(chemin.CStr());
-				NkFile::Delete(chemin.CStr());
-				NkVector<NkString> mots;
-				NkString mot;
-				for (usize i = 0; i <= texte.Size(); ++i) {
-					const char c = i < texte.Size() ? texte[i] : '\n';
+				const NkString text = NkFile::ReadAllText(path.CStr());
+				NkFile::Delete(path.CStr());
+				NkVector<NkString> words;
+				NkString word;
+				for (usize i = 0; i <= text.Size(); ++i) {
+					const char c = i < text.Size() ? text[i] : '\n';
 					if (c != ' ' && c != '\n' && c != '\r') {
-						mot.Append(c);
+						word.Append(c);
 						continue;
 					}
-					if (!mot.Empty())
-						mots.PushBack(mot);
-					mot.Clear();
-					if (c == '\n' && !mots.Empty()) {
-						Commande(mots);
-						mots.Clear();
+					if (!word.Empty())
+						words.PushBack(word);
+					word.Clear();
+					if (c == '\n' && !words.Empty()) {
+						Command(words);
+						words.Clear();
 					}
 				}
 			}
 
-			void Suivre() {
-				choix.Update();
-				if (choix.GetState() != dernierChoix) {
-					dernierChoix = choix.GetState();
-					if (dernierChoix == NkPhotoPickState::NK_PHOTO_PICK_CHOSEN) {
+			void Follow() {
+				picker.Update();
+				if (picker.GetState() != lastPickState) {
+					lastPickState = picker.GetState();
+					if (lastPickState == NkPhotoPickState::NK_PhotoPickState_Chosen) {
 						NkPhotoPickResult r;
-						choix.TakeResult(r);
-						dernierChoix = choix.GetState();
+						picker.TakeResult(r);
+						lastPickState = picker.GetState();
 						for (const NkString &f : r.files) {
 							NkImage image;
-							const bool lue = image.Load(f.CStr(), 4) && image.IsValid();
-							Dire(NkFormat("choisie {0} {1}x{2} {3} coins {4}", r.slot, lue ? image.Width() : 0, lue ? image.Height() : 0, f,
-										  lue ? Coins(image) : NkString()));
+							const bool loaded = image.Load(f.CStr(), 4) && image.IsValid();
+							Say(NkFormat("choisie {0} {1}x{2} {3} coins {4}", r.slot, loaded ? image.Width() : 0, loaded ? image.Height() : 0, f,
+										  loaded ? Corners(image) : NkString()));
 						}
 						for (const NkString &f : r.originals)
-							Dire(NkFormat("origine {0} {1} octets", f, NkFile::GetFileSize(f.CStr())));
+							Say(NkFormat("origine {0} {1} octets", f, NkFile::GetFileSize(f.CStr())));
 						if (r.damaged)
-							Dire(NkFormat("abimee {0} lignes sur {1}", r.rowsRead, r.rowsTotal));
+							Say(NkFormat("abimee {0} lignes sur {1}", r.rowsRead, r.rowsTotal));
 					}
-					else if (dernierChoix == NkPhotoPickState::NK_PHOTO_PICK_CANCELLED)
-						Dire("choix annule");
-					else if (dernierChoix == NkPhotoPickState::NK_PHOTO_PICK_REFUSED)
-						Dire(NkFormat("choix refuse : {0}, abimee {1}, {2} lignes sur {3}", NkPhotoErrorToken(choix.GetError()),
-									  choix.GetRefusedInfo().damaged ? "oui" : "non", choix.GetRefusedInfo().rowsRead,
-									  choix.GetRefusedInfo().rowsTotal));
+					else if (lastPickState == NkPhotoPickState::NK_PhotoPickState_Cancelled)
+						Say("choix annule");
+					else if (lastPickState == NkPhotoPickState::NK_PhotoPickState_Refused)
+						Say(NkFormat("choix refuse : {0}, abimee {1}, {2} lignes sur {3}", NkPhotoErrorToken(picker.GetError()),
+									  picker.GetRefusedInfo().damaged ? "oui" : "non", picker.GetRefusedInfo().rowsRead,
+									  picker.GetRefusedInfo().rowsTotal));
 				}
-				const uint64 avant = camera->GetPreviewVersion();
+				const uint64 previousVersion = camera->GetPreviewVersion();
 				camera->Update();
-				images += camera->GetPreviewVersion() != avant ? 1 : 0;
-				const uint32 etat = uint32(camera->GetState());
-				if (etat != dernierEtat) {
-					dernierEtat = etat;
-					Dire(NkFormat("camera {0} {1} {2}x{3} {4}", kEtats[etat], NkPhotoCameraErrorToken(camera->GetError()),
+				images += camera->GetPreviewVersion() != previousVersion ? 1 : 0;
+				const uint32 state = uint32(camera->GetState());
+				if (state != lastState) {
+					lastState = state;
+					Say(NkFormat("camera {0} {1} {2}x{3} {4}", kStates[state], NkPhotoCameraErrorToken(camera->GetError()),
 								  camera->GetPreview().Width(), camera->GetPreview().Height(), camera->GetErrorDetail()));
 				}
 			}
@@ -276,30 +274,30 @@ int nkmain(const NkEntryState &state) {
 	if (!window.Create(cfg))
 		return -1;
 
-	Essai essai;
-	essai.dossier = essai.choix.GetFolder();
-	if (essai.dossier.Empty())
-		essai.dossier = "nk_photo_essai";
-	if (!NkDirectory::Exists(essai.dossier.CStr()))
-		NkDirectory::CreateRecursive(essai.dossier.CStr());
-	essai.choix.SetFolder(essai.dossier);
-	essai.Dire(NkFormat("depart selecteur {0} dossier {1}", NkPhotoPicker::IsAvailable() ? "oui" : "non", essai.dossier));
-	if (essai.choix.Recover("photo"))
-		essai.Dire("choix repris du lancement precedent");
+	Trial trial;
+	trial.folder = trial.picker.GetFolder();
+	if (trial.folder.Empty())
+		trial.folder = "nk_photo_essai";
+	if (!NkDirectory::Exists(trial.folder.CStr()))
+		NkDirectory::CreateRecursive(trial.folder.CStr());
+	trial.picker.SetFolder(trial.folder);
+	trial.Say(NkFormat("depart selecteur {0} dossier {1}", NkPhotoPicker::IsAvailable() ? "oui" : "non", trial.folder));
+	if (trial.picker.Recover("photo"))
+		trial.Say("choix repris du lancement precedent");
 
 	NkEventSystem &ev = NkEvents();
 	ev.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { window.Close(); });
 	ev.AddEventCallback<NkTouchBeginEvent>([&](NkTouchBeginEvent *e) {
 		if (e->GetNumTouches() > 0)
-			essai.Toucher(e->GetTouch(0).clientY, window.GetSize().y);
+			trial.Touch(e->GetTouch(0).clientY, window.GetSize().y);
 	});
-	while (window.IsOpen() && !essai.fini) {
+	while (window.IsOpen() && !trial.finished) {
 		ev.PollEvents();
-		essai.LireCommandes();
-		essai.Suivre();
+		trial.ReadCommands();
+		trial.Follow();
 		NkChrono::SleepMilliseconds(15);
 	}
-	essai.camera->Close();
-	essai.Dire("fin");
+	trial.camera->Close();
+	trial.Say("fin");
 	return 0;
 }

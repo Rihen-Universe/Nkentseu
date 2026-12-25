@@ -1,10 +1,19 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// NkWin32CameraBackend.h : le dorsal Windows de la capture caméra (Media Foundation, chargée à l'exécution).
+
+/**
+ * @file NkWin32CameraBackend.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief NkWin32CameraBackend : Media Foundation pour l'énumération (MFEnumDeviceSources), le flux (lecteur de
+ *        source) et la vidéo (écrivain de flux) ; ses fonctions sont chargées à l'exécution.
+ * @ingroup CameraBackends
+ *
+ * La caméra se choisit par son rang (MFEnumDeviceSources puis ActivateObject). Bibliothèques : mf, mfplat,
+ * mfreadwrite, mfuuid, ole32 ; les fonctions de Media Foundation se cherchent à l'exécution (voir
+ * MediaFoundationPresent), pour qu'une application démarre aussi sur un Windows « N ».
+ */
+
 #pragma once
-// =============================================================================
-// NkWin32CameraBackend.h — Media Foundation (Windows 7+)
-// CORRIGÉ: sélection device par index via MFEnumDeviceSources + ActivateObject
-// Libs: mf.lib mfplat.lib mfreadwrite.lib mfuuid.lib ole32.lib
-// =============================================================================
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -36,6 +45,11 @@ using Microsoft::WRL::ComPtr;
 
 namespace nkentseu {
 
+	/**
+	 * @class NkWin32CameraBackend
+	 * @brief Le dorsal Windows : Media Foundation, chargée à l'exécution, pour l'énumération, le flux et l'enregistrement.
+	 * @ingroup CameraBackends
+	 */
 	class NkWin32CameraBackend : public NKICameraBackend {
 		public:
 			NkWin32CameraBackend() = default;
@@ -44,67 +58,134 @@ namespace nkentseu {
 				Shutdown();
 			}
 
-			/// (15/12/2026, unkeny-photo-4) MEDIA FOUNDATION SE CHARGE A L'EXECUTION. Les Windows « N » ne l'ont pas : importee en
-			/// statique, elle empechait toute application liee a NKCamera de DEMARRER, meme sans camera (mesure : code 127 ;
-			/// /DELAYLOAD n'y fait rien, lld ne differe pas les bibliotheques d'import de MinGW). Ces fonctions portent le nom
-			/// des vraies : les appels de cette classe passent par elles, sans changer. Absente : Init rend faux, et le dit.
-			/// NK_WS_MUTATION=camera-sans-sonde retire la sonde d'Init (contre-epreuve).
-			static bool MediaFoundationPresente() {
+			/**
+			 * @fn MediaFoundationPresent
+			 * @brief (15/12/2026, unkeny-photo-4) MEDIA FOUNDATION SE CHARGE A L'EXECUTION. Les Windows « N » ne l'ont pas : importee en
+			 * statique, elle empechait toute application liee a NKCamera de DEMARRER, meme sans camera (mesure : code 127 ;
+			 * /DELAYLOAD n'y fait rien, lld ne differe pas les bibliotheques d'import de MinGW). Ces fonctions portent le nom
+			 * des vraies : les appels de cette classe passent par elles, sans changer. Absente : Init rend faux, et le dit.
+			 * NK_WS_MUTATION=camera-sans-sonde retire la sonde d'Init (contre-epreuve).
+			 * @return vrai si les trois bibliothèques de Media Foundation répondent (toujours vrai sous UWP)
+			 */
+			static bool MediaFoundationPresent() {
 #if defined(NKENTSEU_PLATFORM_UWP)
 				return true;
 #else
 				const char *mutation = env::GetEnvVar("NK_WS_MUTATION");
 				if (mutation != nullptr && NkStringView(mutation) == NkStringView("camera-sans-sonde"))
 					return true;
-				return Adresse(L"mfplat.dll", "MFStartup") != nullptr && Adresse(L"mf.dll", "MFEnumDeviceSources") != nullptr &&
-					   Adresse(L"mfreadwrite.dll", "MFCreateSourceReaderFromMediaSource") != nullptr;
+				return Address(L"mfplat.dll", "MFStartup") != nullptr && Address(L"mf.dll", "MFEnumDeviceSources") != nullptr &&
+					   Address(L"mfreadwrite.dll", "MFCreateSourceReaderFromMediaSource") != nullptr;
 #endif
 			}
 
 #if !defined(NKENTSEU_PLATFORM_UWP)
-			static FARPROC Adresse(const wchar_t *dll, const char *nom) {
+			/**
+			 * @fn Address
+			 * @brief L'adresse d'une fonction d'une bibliothèque, chargée au premier appel et gardée jusqu'à la fin du processus.
+			 * @param dll le nom de la bibliothèque
+			 * @param name le nom de la fonction
+			 * @return son adresse, ou nullptr si la bibliothèque ou la fonction manque
+			 */
+			static FARPROC Address(const wchar_t *dll, const char *name) {
 				const HMODULE m = LoadLibraryW(dll); // gardee chargee jusqu'a la fin du processus
-				return m != nullptr ? GetProcAddress(m, nom) : nullptr;
+				return m != nullptr ? GetProcAddress(m, name) : nullptr;
 			}
-			/// L'adresse de `nom` sous le type de la vraie fonction (decltype ne l'importe pas).
+			/**
+			 * @fn Function
+			 * @brief L'adresse de `name` sous le type de la vraie fonction (decltype ne l'importe pas).
+			 * @param dll le nom de la bibliothèque
+			 * @param name le nom de la fonction
+			 * @return la fonction typée, ou nullptr
+			 */
 			template <typename F>
-			static F Fonction(const wchar_t *dll, const char *nom) {
-				return reinterpret_cast<F>(reinterpret_cast<void *>(Adresse(dll, nom)));
+			static F Function(const wchar_t *dll, const char *name) {
+				return reinterpret_cast<F>(reinterpret_cast<void *>(Address(dll, name)));
 			}
-			static HRESULT MFStartup(ULONG version, DWORD drapeaux = MFSTARTUP_FULL) {
-				static const auto f = Fonction<decltype(&::MFStartup)>(L"mfplat.dll", "MFStartup");
-				return f != nullptr ? f(version, drapeaux) : E_NOTIMPL;
+			/**
+			 * @fn MFStartup
+			 * @brief Appelle MFStartup de mfplat.dll, chargée à l'exécution.
+			 * @param version la version de Media Foundation
+			 * @param flags les options de démarrage
+			 * @return le code de la vraie fonction, ou E_NOTIMPL si elle manque
+			 */
+			static HRESULT MFStartup(ULONG version, DWORD flags = MFSTARTUP_FULL) {
+				static const auto f = Function<decltype(&::MFStartup)>(L"mfplat.dll", "MFStartup");
+				return f != nullptr ? f(version, flags) : E_NOTIMPL;
 			}
+			/**
+			 * @fn MFShutdown
+			 * @brief Appelle MFShutdown de mfplat.dll, chargée à l'exécution.
+			 * @return le code de la vraie fonction, ou E_NOTIMPL si elle manque
+			 */
 			static HRESULT MFShutdown() {
-				static const auto f = Fonction<decltype(&::MFShutdown)>(L"mfplat.dll", "MFShutdown");
+				static const auto f = Function<decltype(&::MFShutdown)>(L"mfplat.dll", "MFShutdown");
 				return f != nullptr ? f() : E_NOTIMPL;
 			}
-			static HRESULT MFCreateAttributes(IMFAttributes **attributs, UINT32 nombre) {
-				static const auto f = Fonction<decltype(&::MFCreateAttributes)>(L"mfplat.dll", "MFCreateAttributes");
-				return f != nullptr ? f(attributs, nombre) : E_NOTIMPL;
+			/**
+			 * @fn MFCreateAttributes
+			 * @brief Appelle MFCreateAttributes de mfplat.dll, chargée à l'exécution.
+			 * @param attributes reçoit les attributs créés
+			 * @param count le nombre d'attributs prévus
+			 * @return le code de la vraie fonction, ou E_NOTIMPL si elle manque
+			 */
+			static HRESULT MFCreateAttributes(IMFAttributes **attributes, UINT32 count) {
+				static const auto f = Function<decltype(&::MFCreateAttributes)>(L"mfplat.dll", "MFCreateAttributes");
+				return f != nullptr ? f(attributes, count) : E_NOTIMPL;
 			}
+			/**
+			 * @fn MFCreateMediaType
+			 * @brief Appelle MFCreateMediaType de mfplat.dll, chargée à l'exécution.
+			 * @param type reçoit le type créé
+			 * @return le code de la vraie fonction, ou E_NOTIMPL si elle manque
+			 */
 			static HRESULT MFCreateMediaType(IMFMediaType **type) {
-				static const auto f = Fonction<decltype(&::MFCreateMediaType)>(L"mfplat.dll", "MFCreateMediaType");
+				static const auto f = Function<decltype(&::MFCreateMediaType)>(L"mfplat.dll", "MFCreateMediaType");
 				return f != nullptr ? f(type) : E_NOTIMPL;
 			}
-			static HRESULT MFEnumDeviceSources(IMFAttributes *attributs, IMFActivate ***sources, UINT32 *nombre) {
-				static const auto f = Fonction<decltype(&::MFEnumDeviceSources)>(L"mf.dll", "MFEnumDeviceSources");
-				return f != nullptr ? f(attributs, sources, nombre) : E_NOTIMPL;
+			/**
+			 * @fn MFEnumDeviceSources
+			 * @brief Appelle MFEnumDeviceSources de mf.dll, chargée à l'exécution.
+			 * @param attributes les attributs de la recherche
+			 * @param sources reçoit le tableau des sources
+			 * @param count reçoit leur nombre
+			 * @return le code de la vraie fonction, ou E_NOTIMPL si elle manque
+			 */
+			static HRESULT MFEnumDeviceSources(IMFAttributes *attributes, IMFActivate ***sources, UINT32 *count) {
+				static const auto f = Function<decltype(&::MFEnumDeviceSources)>(L"mf.dll", "MFEnumDeviceSources");
+				return f != nullptr ? f(attributes, sources, count) : E_NOTIMPL;
 			}
-			static HRESULT MFCreateSourceReaderFromMediaSource(IMFMediaSource *source, IMFAttributes *attributs, IMFSourceReader **lecteur) {
+			/**
+			 * @fn MFCreateSourceReaderFromMediaSource
+			 * @brief Appelle MFCreateSourceReaderFromMediaSource de mfreadwrite.dll, chargée à l'exécution.
+			 * @param source la source (la caméra)
+			 * @param attributes les attributs du lecteur
+			 * @param reader reçoit le lecteur
+			 * @return le code de la vraie fonction, ou E_NOTIMPL si elle manque
+			 */
+			static HRESULT MFCreateSourceReaderFromMediaSource(IMFMediaSource *source, IMFAttributes *attributes, IMFSourceReader **reader) {
 				static const auto f =
-					Fonction<decltype(&::MFCreateSourceReaderFromMediaSource)>(L"mfreadwrite.dll", "MFCreateSourceReaderFromMediaSource");
-				return f != nullptr ? f(source, attributs, lecteur) : E_NOTIMPL;
+					Function<decltype(&::MFCreateSourceReaderFromMediaSource)>(L"mfreadwrite.dll", "MFCreateSourceReaderFromMediaSource");
+				return f != nullptr ? f(source, attributes, reader) : E_NOTIMPL;
 			}
-			static HRESULT MFCreateSinkWriterFromURL(LPCWSTR chemin, IMFByteStream *flux, IMFAttributes *attributs, IMFSinkWriter **ecrivain) {
-				static const auto f = Fonction<decltype(&::MFCreateSinkWriterFromURL)>(L"mfreadwrite.dll", "MFCreateSinkWriterFromURL");
-				return f != nullptr ? f(chemin, flux, attributs, ecrivain) : E_NOTIMPL;
+			/**
+			 * @fn MFCreateSinkWriterFromURL
+			 * @brief Appelle MFCreateSinkWriterFromURL de mfreadwrite.dll, chargée à l'exécution.
+			 * @param url le fichier à écrire
+			 * @param byteStream un flux d'octets, ou nullptr
+			 * @param attributes les attributs de l'écrivain
+			 * @param writer reçoit l'écrivain
+			 * @return le code de la vraie fonction, ou E_NOTIMPL si elle manque
+			 */
+			static HRESULT MFCreateSinkWriterFromURL(LPCWSTR url, IMFByteStream *byteStream, IMFAttributes *attributes, IMFSinkWriter **writer) {
+				static const auto f = Function<decltype(&::MFCreateSinkWriterFromURL)>(L"mfreadwrite.dll", "MFCreateSinkWriterFromURL");
+				return f != nullptr ? f(url, byteStream, attributes, writer) : E_NOTIMPL;
 			}
 #endif
 
 			// ------------------------------------------------------------------
 			bool Init() override {
-				if (!MediaFoundationPresente()) {
+				if (!MediaFoundationPresent()) {
 					mLastError = "Media Foundation is missing on this Windows";
 					return false;
 				}
@@ -148,7 +229,7 @@ namespace nkentseu {
 				for (UINT32 i = 0; i < count; ++i) {
 					NkCameraDevice dev;
 					dev.index = i;
-					dev.facing = NkCameraFacing::NK_CAMERA_FACING_EXTERNAL;
+					dev.facing = NkCameraFacing::NK_CameraFacing_External;
 
 					WCHAR buf[256] = {};
 					UINT32 len = 0;
@@ -181,7 +262,7 @@ namespace nkentseu {
 			// StartStreaming — sélection par index CORRECTE
 			// ------------------------------------------------------------------
 			bool StartStreaming(const NkCameraConfig &config) override {
-				if (mState != NkCameraState::NK_CAM_STATE_CLOSED)
+				if (mState != NkCameraState::NK_CameraState_Closed)
 					StopStreaming();
 
 				// 1. Énumérer à nouveau pour obtenir IMFActivate frais
@@ -273,7 +354,7 @@ namespace nkentseu {
 
 				// 5. Démarrer le thread de capture
 				mRunning = true;
-				mState = NkCameraState::NK_CAM_STATE_STREAMING;
+				mState = NkCameraState::NK_CameraState_Streaming;
 				mCaptureThread = threading::NkThread([this](void *) { CaptureLoop(); });
 				return true;
 			}
@@ -288,7 +369,7 @@ namespace nkentseu {
 					mSource->Shutdown();
 					mSource.Reset();
 				}
-				mState = NkCameraState::NK_CAM_STATE_CLOSED;
+				mState = NkCameraState::NK_CameraState_Closed;
 			}
 
 			NkCameraState GetState() const override {
@@ -328,6 +409,11 @@ namespace nkentseu {
 					return false;
 				// Conversion NV12→RGBA8 puis sauvegarde via stb
 				// La conversion est gérée par NkCameraSystem::SaveFrameToFile
+				/**
+				 * @fn NkSaveFrame
+				 * @brief Déclaration morte : NkSaveFrame n'est défini nulle part et n'est jamais appelé ; la photo s'écrit plus bas, en PPM.
+				 * @return (jamais appelée)
+				 */
 				extern bool NkSaveFrame(const NkCameraFrame &, const NkString &, int);
 				// Appel direct stbi depuis ici
 				// NV12→RGBA8
@@ -372,7 +458,7 @@ namespace nkentseu {
 			bool StartVideoRecord(const NkVideoRecordConfig &config) override {
 				if (mSinkWriter || !mReady())
 					return false;
-				if (config.mode == NkVideoRecordConfig::Mode::IMAGE_SEQUENCE_ONLY) {
+				if (config.mode == NkVideoRecordConfig::Mode::NK_Mode_Image_Sequence_Only) {
 					mLastError = "IMAGE_SEQUENCE_ONLY mode is not implemented on Win32 backend yet";
 					return false;
 				}
@@ -410,7 +496,7 @@ namespace nkentseu {
 				mSinkWriter->BeginWriting();
 
 				mRecordStart = NkChrono::Now();
-				mState = NkCameraState::NK_CAM_STATE_RECORDING;
+				mState = NkCameraState::NK_CameraState_Recording;
 				return true;
 			}
 
@@ -419,12 +505,12 @@ namespace nkentseu {
 					return;
 				mSinkWriter->Finalize();
 				mSinkWriter.Reset();
-				if (mState == NkCameraState::NK_CAM_STATE_RECORDING)
-					mState = NkCameraState::NK_CAM_STATE_STREAMING;
+				if (mState == NkCameraState::NK_CameraState_Recording)
+					mState = NkCameraState::NK_CameraState_Streaming;
 			}
 
 			bool IsRecording() const override {
-				return mState == NkCameraState::NK_CAM_STATE_RECORDING;
+				return mState == NkCameraState::NK_CameraState_Recording;
 			}
 
 			float GetRecordingDurationSeconds() const override {
@@ -604,7 +690,7 @@ namespace nkentseu {
 
 			bool mMFReady = false;
 			bool mCOMInited = false;
-			NkCameraState mState = NkCameraState::NK_CAM_STATE_CLOSED;
+			NkCameraState mState = NkCameraState::NK_CameraState_Closed;
 			NkString mLastError;
 
 			ComPtr<IMFMediaSource> mSource;

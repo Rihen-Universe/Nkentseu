@@ -97,6 +97,11 @@ CONFORMITY = [
     ("NkIKMethod", "NK_IKMethod_CCD", True),
     ("NkIKMethod", "NK_IKMethod_FBIK", True),
     ("NkIKMethod", "NK_IKMethod_Ccd", False),
+    # (25/12) Tailles d'image et formats de photo gardés en capitales (NKCamera), fusionnés avec ceux du rendu.
+    ("NkCameraResolution", "NK_CameraResolution_QVGA", True),
+    ("NkCameraResolution", "NK_CameraResolution_FHD", True),
+    ("NkPhotoFormat", "NK_PhotoFormat_HEIF", True),
+    ("NkCameraResolution", "NK_CameraResolution_Qvga", False),
     ("NkKeyType", "LeftShift", False),
     ("NkKeyType", "NK_KEY_TYPE_LEFT_SHIFT", False),
     ("NkKeyType", "NK_KeyType_LeftShift", False),

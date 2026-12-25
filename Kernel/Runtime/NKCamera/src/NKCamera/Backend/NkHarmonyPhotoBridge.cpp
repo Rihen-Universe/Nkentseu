@@ -1,10 +1,8 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkHarmonyPhotoBridge.cpp — HarmonyOS : le pont NAPI de la photo (voir l'en-tête).
-//
+// NkHarmonyPhotoBridge.cpp : HarmonyOS, le pont NAPI de la photo (voir l'en-tête).
+
 // NkHarmonyOS.h (NKWindow) appelle NkHarmonyOnNapiInitPhoto au chargement de la bibliothèque, par un symbole FAIBLE :
 // une application qui n'utilise pas NKCamera ne lie rien de ceci.
-// =============================================================================
 
 #include "NKCamera/Backend/NkHarmonyPhotoBridge.h"
 
@@ -22,22 +20,22 @@ namespace nkentseu {
 
 	namespace {
 
-		struct NkDemandePhoto {
-				NkString dossier;
-				NkString nom;
-				uint32 grandCote = 0;
-				uint32 combien = 1;
+		struct NkArkPickRequest {
+				NkString folder;
+				NkString name;
+				uint32 maxSide = 0;
+				uint32 maxCount = 1;
 		};
 
-		threading::NkMutex gVerrou;
-		NkString gDossierPrive;
-		napi_threadsafe_function gOuvrir = nullptr;
-		napi_threadsafe_function gDemander = nullptr;
-		NkAtomicInt32 gPermission{nk_int32(NkCameraPermission::NK_CAMERA_PERMISSION_NOT_ASKED)};
-		NkAtomicBool gDerriere{false};
+		threading::NkMutex gLock;
+		NkString gPrivateFolder;
+		napi_threadsafe_function gOpen = nullptr;
+		napi_threadsafe_function gAsk = nullptr;
+		NkAtomicInt32 gPermission{nk_int32(NkCameraPermission::NK_CameraPermission_Not_Asked)};
+		NkAtomicBool gInBackground{false};
 		NkAtomicInt32 gRotation{0};
 
-		NkString Texte(napi_env env, napi_value v) {
+		NkString NapiString(napi_env env, napi_value v) {
 			size_t n = 0;
 			if (napi_get_value_string_utf8(env, v, nullptr, 0, &n) != napi_ok || n == 0)
 				return NkString();
@@ -48,61 +46,61 @@ namespace nkentseu {
 			return s;
 		}
 
-		// Sur le thread de l'interface : appelle la fonction ArkTS (dossier, nom, grandCote, combien).
-		void AppelerOuvrir(napi_env env, napi_value fonction, void *, void *donnees) {
-			memory::NkUniquePtr<NkDemandePhoto> d(static_cast<NkDemandePhoto *>(donnees));
-			if (!env || !fonction || !d)
+		// Sur le thread de l'interface : appelle la fonction ArkTS (folder, name, maxSide, maxCount).
+		void CallOpen(napi_env env, napi_value function, void *, void *data) {
+			memory::NkUniquePtr<NkArkPickRequest> d(static_cast<NkArkPickRequest *>(data));
+			if (!env || !function || !d)
 				return;
 			napi_value a[4];
-			napi_create_string_utf8(env, d->dossier.CStr(), d->dossier.Size(), &a[0]);
-			napi_create_string_utf8(env, d->nom.CStr(), d->nom.Size(), &a[1]);
-			napi_create_uint32(env, d->grandCote, &a[2]);
-			napi_create_uint32(env, d->combien, &a[3]);
-			napi_value rien;
-			napi_get_undefined(env, &rien);
-			napi_call_function(env, rien, fonction, 4, a, nullptr);
+			napi_create_string_utf8(env, d->folder.CStr(), d->folder.Size(), &a[0]);
+			napi_create_string_utf8(env, d->name.CStr(), d->name.Size(), &a[1]);
+			napi_create_uint32(env, d->maxSide, &a[2]);
+			napi_create_uint32(env, d->maxCount, &a[3]);
+			napi_value undefinedValue;
+			napi_get_undefined(env, &undefinedValue);
+			napi_call_function(env, undefinedValue, function, 4, a, nullptr);
 		}
 
-		void AppelerDemander(napi_env env, napi_value fonction, void *, void *) {
-			if (!env || !fonction)
+		void CallAsk(napi_env env, napi_value function, void *, void *) {
+			if (!env || !function)
 				return;
-			napi_value rien;
-			napi_get_undefined(env, &rien);
-			napi_call_function(env, rien, fonction, 0, nullptr, nullptr);
+			napi_value undefinedValue;
+			napi_get_undefined(env, &undefinedValue);
+			napi_call_function(env, undefinedValue, function, 0, nullptr, nullptr);
 		}
 
-		napi_threadsafe_function Relier(napi_env env, napi_value fonction, napi_threadsafe_function_call_js appel) {
+		napi_threadsafe_function BindFunction(napi_env env, napi_value function, napi_threadsafe_function_call_js callJs) {
 			napi_valuetype type = napi_undefined;
-			napi_typeof(env, fonction, &type);
+			napi_typeof(env, function, &type);
 			if (type != napi_function)
 				return nullptr;
-			napi_value nom;
-			napi_create_string_utf8(env, "NkPhoto", NAPI_AUTO_LENGTH, &nom);
+			napi_value name;
+			napi_create_string_utf8(env, "NkPhoto", NAPI_AUTO_LENGTH, &name);
 			napi_threadsafe_function f = nullptr;
-			napi_create_threadsafe_function(env, fonction, nullptr, nom, 0, 1, nullptr, nullptr, nullptr, appel, &f);
+			napi_create_threadsafe_function(env, function, nullptr, name, 0, 1, nullptr, nullptr, nullptr, callJs, &f);
 			return f;
 		}
 
 		// nkPhotoInstaller(dossierPrive, ouvrir, demanderCamera)
-		napi_value Installer(napi_env env, napi_callback_info info) {
+		napi_value InstallBridge(napi_env env, napi_callback_info info) {
 			size_t n = 3;
 			napi_value a[3] = {nullptr, nullptr, nullptr};
 			napi_get_cb_info(env, info, &n, a, nullptr, nullptr);
 			if (n < 3)
 				return nullptr;
-			const NkString dossier = Texte(env, a[0]);
-			napi_threadsafe_function ouvrir = Relier(env, a[1], AppelerOuvrir);
-			napi_threadsafe_function demander = Relier(env, a[2], AppelerDemander);
-			threading::NkScopedLock<threading::NkMutex> lk(gVerrou);
+			const NkString folder = NapiString(env, a[0]);
+			napi_threadsafe_function openFunction = BindFunction(env, a[1], CallOpen);
+			napi_threadsafe_function askFunction = BindFunction(env, a[2], CallAsk);
+			threading::NkScopedLock<threading::NkMutex> lk(gLock);
 			// Une activité recréée présente des fonctions neuves : les anciennes appartiennent à une page morte.
-			if (gOuvrir)
-				napi_release_threadsafe_function(gOuvrir, napi_tsfn_abort);
-			if (gDemander)
-				napi_release_threadsafe_function(gDemander, napi_tsfn_abort);
-			gDossierPrive = dossier;
-			gOuvrir = ouvrir;
-			gDemander = demander;
-			logger.Infof("[NkHarmonyPhoto] pont pose, dossier %s", dossier.CStr());
+			if (gOpen)
+				napi_release_threadsafe_function(gOpen, napi_tsfn_abort);
+			if (gAsk)
+				napi_release_threadsafe_function(gAsk, napi_tsfn_abort);
+			gPrivateFolder = folder;
+			gOpen = openFunction;
+			gAsk = askFunction;
+			logger.Infof("[NkHarmonyPhoto] pont pose, dossier %s", folder.CStr());
 			return nullptr;
 		}
 
@@ -111,9 +109,9 @@ namespace nkentseu {
 			size_t n = 1;
 			napi_value a = nullptr;
 			napi_get_cb_info(env, info, &n, &a, nullptr, nullptr);
-			int32_t etat = 0;
-			if (n == 1 && napi_get_value_int32(env, a, &etat) == napi_ok && etat >= 0 && etat <= 4)
-				gPermission.Store(etat);
+			int32_t state = 0;
+			if (n == 1 && napi_get_value_int32(env, a, &state) == napi_ok && state >= 0 && state <= 4)
+				gPermission.Store(state);
 			return nullptr;
 		}
 
@@ -122,78 +120,85 @@ namespace nkentseu {
 			size_t n = 1;
 			napi_value a = nullptr;
 			napi_get_cb_info(env, info, &n, &a, nullptr, nullptr);
-			int32_t quarts = 0;
-			if (n == 1 && napi_get_value_int32(env, a, &quarts) == napi_ok)
-				gRotation.Store((quarts & 3) * 90);
+			int32_t quarters = 0;
+			if (n == 1 && napi_get_value_int32(env, a, &quarters) == napi_ok)
+				gRotation.Store((quarters & 3) * 90);
 			return nullptr;
 		}
 
 		// nkPhotoArrierePlan(cachee)
-		napi_value ArrierePlan(napi_env env, napi_callback_info info) {
+		napi_value OnBackground(napi_env env, napi_callback_info info) {
 			size_t n = 1;
 			napi_value a = nullptr;
 			napi_get_cb_info(env, info, &n, &a, nullptr, nullptr);
-			bool cachee = false;
-			if (n == 1 && napi_get_value_bool(env, a, &cachee) == napi_ok)
-				gDerriere.Store(cachee);
+			bool hidden = false;
+			if (n == 1 && napi_get_value_bool(env, a, &hidden) == napi_ok)
+				gInBackground.Store(hidden);
 			return nullptr;
 		}
 
 	} // namespace
 
+	// Le pont est posé quand ArkTS a donné ses fonctions.
 	bool NkHarmonyPhotoReady() {
-		threading::NkScopedLock<threading::NkMutex> lk(gVerrou);
-		return gOuvrir != nullptr && !gDossierPrive.Empty();
+		threading::NkScopedLock<threading::NkMutex> lk(gLock);
+		return gOpen != nullptr && !gPrivateFolder.Empty();
 	}
 
+	// Le dossier privé donné par ArkTS.
 	NkString NkHarmonyPhotoFilesDir() {
-		threading::NkScopedLock<threading::NkMutex> lk(gVerrou);
-		return gDossierPrive;
+		threading::NkScopedLock<threading::NkMutex> lk(gLock);
+		return gPrivateFolder;
 	}
 
+	// Envoie la demande au fil de l'interface ; ArkTS la rend.
 	bool NkHarmonyPhotoPick(const NkString &folder, const NkString &slot, uint32 maxSide, uint32 maxCount) {
-		threading::NkScopedLock<threading::NkMutex> lk(gVerrou);
-		if (!gOuvrir)
+		threading::NkScopedLock<threading::NkMutex> lk(gLock);
+		if (!gOpen)
 			return false;
-		memory::NkUniquePtr<NkDemandePhoto> d = memory::NkMakeUnique<NkDemandePhoto>();
-		d->dossier = folder;
-		d->nom = slot;
-		d->grandCote = maxSide;
-		d->combien = maxCount > 0 ? maxCount : 1;
-		if (napi_call_threadsafe_function(gOuvrir, d.Get(), napi_tsfn_nonblocking) != napi_ok)
+		memory::NkUniquePtr<NkArkPickRequest> d = memory::NkMakeUnique<NkArkPickRequest>();
+		d->folder = folder;
+		d->name = slot;
+		d->maxSide = maxSide;
+		d->maxCount = maxCount > 0 ? maxCount : 1;
+		if (napi_call_threadsafe_function(gOpen, d.Get(), napi_tsfn_nonblocking) != napi_ok)
 			return false;
-		(void)d.Release(); // rendue par AppelerOuvrir
+		(void)d.Release(); // rendue par CallOpen
 		return true;
 	}
 
+	// La permission, tenue à jour par ArkTS.
 	NkCameraPermission NkHarmonyCameraPermission() {
 		return NkCameraPermission(uint32(gPermission.Load()));
 	}
 
+	// La rotation de l'écran, tenue à jour par ArkTS.
 	int32 NkHarmonyDisplayRotation() {
 		return gRotation.Load();
 	}
 
+	// Pose la question par ArkTS ; la permission est en attente jusqu'à la réponse.
 	bool NkHarmonyAskCamera() {
-		threading::NkScopedLock<threading::NkMutex> lk(gVerrou);
-		if (!gDemander)
+		threading::NkScopedLock<threading::NkMutex> lk(gLock);
+		if (!gAsk)
 			return false;
-		gPermission.Store(nk_int32(NkCameraPermission::NK_CAMERA_PERMISSION_PENDING));
-		return napi_call_threadsafe_function(gDemander, nullptr, napi_tsfn_nonblocking) == napi_ok;
+		gPermission.Store(nk_int32(NkCameraPermission::NK_CameraPermission_Pending));
+		return napi_call_threadsafe_function(gAsk, nullptr, napi_tsfn_nonblocking) == napi_ok;
 	}
 
+	// L'arrière-plan, tenu à jour par ArkTS.
 	bool NkHarmonyInBackground() {
-		return gDerriere.Load();
+		return gInBackground.Load();
 	}
 
 } // namespace nkentseu
 
 extern "C" __attribute__((visibility("default"))) void NkHarmonyOnNapiInitPhoto(napi_env env, napi_value exports) {
 	const napi_property_descriptor p[] = {
-		{"nkPhotoInstaller", nullptr, nkentseu::Installer, nullptr, nullptr, nullptr, napi_enumerable, nullptr},
+		{"nkPhotoInstaller", nullptr, nkentseu::InstallBridge, nullptr, nullptr, nullptr, napi_enumerable, nullptr},
 		{"nkPhotoPermission", nullptr, nkentseu::Permission, nullptr, nullptr, nullptr, napi_enumerable, nullptr},
 		{"nkPhotoRotation", nullptr, nkentseu::Rotation, nullptr, nullptr, nullptr, napi_enumerable, nullptr},
-		{"nkPhotoArrierePlan", nullptr, nkentseu::ArrierePlan, nullptr, nullptr, nullptr, napi_enumerable, nullptr},
+		{"nkPhotoArrierePlan", nullptr, nkentseu::OnBackground, nullptr, nullptr, nullptr, napi_enumerable, nullptr},
 	};
 	napi_define_properties(env, exports, sizeof(p) / sizeof(p[0]), p);
 }

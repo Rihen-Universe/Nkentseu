@@ -1,7 +1,5 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkCameraSystem.cpp — Implémentation complète et fonctionnelle
-// =============================================================================
+// NkCameraSystem.cpp : la façade de la capture caméra (cycle, flux, file, photo, enregistrement, conversions) et NkMultiCamera.
 
 #include "NkCameraSystem.h"
 #include "NKCamera/NkCamera2D.h"
@@ -35,6 +33,7 @@ namespace nkentseu {
 		return true;
 	}
 
+	// Arrête l'enregistrement et le flux, puis libère le dorsal.
 	void NkCameraSystem::Shutdown() {
 		if (!mReady)
 			return;
@@ -56,6 +55,7 @@ namespace nkentseu {
 		return mBackend.EnumerateDevices();
 	}
 
+	// Relaie la fonction des branchements au dorsal.
 	void NkCameraSystem::SetHotPlugCallback(NkCameraHotPlugCallback cb) {
 		if (mReady)
 			mBackend.SetHotPlugCallback(traits::NkMove(cb));
@@ -81,25 +81,30 @@ namespace nkentseu {
 		return mBackend.StartStreaming(cfg);
 	}
 
+	// Arrête le flux du dorsal.
 	void NkCameraSystem::StopStreaming() {
 		if (mReady)
 			mBackend.StopStreaming();
 	}
 
+	// L'état du dorsal, ou fermé si le système n'est pas prêt.
 	NkCameraState NkCameraSystem::GetState() const {
-		return mReady ? mBackend.GetState() : NkCameraState::NK_CAM_STATE_CLOSED;
+		return mReady ? mBackend.GetState() : NkCameraState::NK_CameraState_Closed;
 	}
 
+	// Des images arrivent en flux comme en enregistrement.
 	bool NkCameraSystem::IsStreaming() const {
 		auto s = GetState();
-		return s == NkCameraState::NK_CAM_STATE_STREAMING || s == NkCameraState::NK_CAM_STATE_RECORDING;
+		return s == NkCameraState::NK_CameraState_Streaming || s == NkCameraState::NK_CameraState_Recording;
 	}
 
+	// La fonction des images se pose sous le verrou des images.
 	void NkCameraSystem::SetFrameCallback(NkFrameCallback cb) {
 		threading::NkScopedLock<threading::NkMutex> lk(mFrameMutex);
 		mUserCallback = traits::NkMove(cb);
 	}
 
+	// Copie la dernière image sous le verrou.
 	bool NkCameraSystem::GetLastFrame(NkCameraFrame &out) {
 		threading::NkScopedLock<threading::NkMutex> lk(mFrameMutex);
 		if (!mHasFrame)
@@ -108,12 +113,14 @@ namespace nkentseu {
 		return true;
 	}
 
+	// Active la file et fixe sa taille.
 	void NkCameraSystem::EnableFrameQueue(uint32 maxSize) {
 		threading::NkScopedLock<threading::NkMutex> lk(mQueueMutex);
 		mQueueEnabled = true;
 		mMaxQueueSize = maxSize;
 	}
 
+	// Rend l'image la plus récente et vide la file.
 	bool NkCameraSystem::DrainFrameQueue(NkCameraFrame &out) {
 		threading::NkScopedLock<threading::NkMutex> lk(mQueueMutex);
 		if (mFrameQueue.Empty())
@@ -137,6 +144,7 @@ namespace nkentseu {
 		return mBackend.CapturePhoto(out);
 	}
 
+	// Photo du dorsal, ou dernière image reçue, écrite par SaveFrameToFile.
 	NkString NkCameraSystem::CapturePhotoToFile(const NkString &path) {
 		if (!mReady)
 			return "";
@@ -169,10 +177,10 @@ namespace nkentseu {
 		if (cfg.outputPath.Empty())
 			cfg.outputPath = GenerateAutoPath("video", cfg.container);
 
-		// Mode IMAGE_SEQUENCE_ONLY : pris en charge par NkCameraSystem
+		// Mode NK_Mode_Image_Sequence_Only : pris en charge par NkCameraSystem
 		// (cross-platform via NKImage). outputPath sert de préfixe
 		// ou de dossier — on ajoute "_NNNNNN.ext" pour chaque frame.
-		if (cfg.mode == NkVideoRecordConfig::Mode::IMAGE_SEQUENCE_ONLY) {
+		if (cfg.mode == NkVideoRecordConfig::Mode::NK_Mode_Image_Sequence_Only) {
 			threading::NkScopedLock<threading::NkMutex> lk(mFrameMutex);
 			mImageSequenceActive = true;
 			mImageSequenceDir = cfg.outputPath; // préfixe complet attendu
@@ -185,18 +193,19 @@ namespace nkentseu {
 			return true;
 		}
 
-		// Mode VIDEO_ONLY / AUTO : déléguer au backend natif (H.264, etc.)
+		// Mode NK_Mode_Video_Only / NK_Mode_Auto : déléguer au backend natif (H.264, etc.)
 		bool ok = mBackend.StartVideoRecord(cfg);
-		if (!ok && cfg.mode == NkVideoRecordConfig::Mode::AUTO) {
-			// Fallback transparent : si le backend natif refuse en AUTO,
+		if (!ok && cfg.mode == NkVideoRecordConfig::Mode::NK_Mode_Auto) {
+			// Fallback transparent : si le backend natif refuse en NK_Mode_Auto,
 			// on bascule en séquence d'images.
 			NkVideoRecordConfig fallback = cfg;
-			fallback.mode = NkVideoRecordConfig::Mode::IMAGE_SEQUENCE_ONLY;
+			fallback.mode = NkVideoRecordConfig::Mode::NK_Mode_Image_Sequence_Only;
 			return StartVideoRecord(fallback);
 		}
 		return ok;
 	}
 
+	// Arrête la suite d'images, puis l'enregistrement du dorsal.
 	void NkCameraSystem::StopVideoRecord() {
 		if (!mReady)
 			return;
@@ -208,6 +217,7 @@ namespace nkentseu {
 		mBackend.StopVideoRecord();
 	}
 
+	// Une suite d'images en cours compte comme un enregistrement.
 	bool NkCameraSystem::IsRecording() const {
 		if (!mReady)
 			return false;
@@ -219,6 +229,7 @@ namespace nkentseu {
 		return mBackend.IsRecording();
 	}
 
+	// La durée se mesure à l'horloge pour une suite d'images, sinon par le dorsal.
 	float NkCameraSystem::GetRecordingDurationSeconds() const {
 		if (!mReady)
 			return 0.f;
@@ -240,6 +251,7 @@ namespace nkentseu {
 		return mReady && mBackend.SetAutoFocus(v);
 	}
 
+	// Les réglages suivants se relaient au dorsal, si le système est prêt.
 	bool NkCameraSystem::SetAutoExposure(bool v) {
 		return mReady && mBackend.SetAutoExposure(v);
 	}
@@ -272,6 +284,7 @@ namespace nkentseu {
 		return mReady ? mBackend.GetWidth() : 0;
 	}
 
+	// Les informations suivantes viennent du dorsal, si le système est prêt.
 	uint32 NkCameraSystem::GetHeight() const {
 		return mReady ? mBackend.GetHeight() : 0;
 	}
@@ -308,9 +321,9 @@ namespace nkentseu {
 				// Le rappel utilisateur reçoit la même demande de miroir que
 				// `GetLastFrame` : deux chemins qui livreraient des images
 				// différentes seraient un piège, pas une souplesse.
-				NkCameraFrame copie = frame;
-				copie.flipHorizontal = mFlipHorizontal;
-				mUserCallback(copie);
+				NkCameraFrame copy = frame;
+				copy.flipHorizontal = mFlipHorizontal;
+				mUserCallback(copy);
 			}
 
 			if (mImageSequenceActive) {
@@ -329,7 +342,7 @@ namespace nkentseu {
 			mFrameQueue.Push(frame);
 		}
 
-		// Mode IMAGE_SEQUENCE_ONLY : sauve hors lock (I/O potentiellement lent)
+		// Mode NK_Mode_Image_Sequence_Only : sauve hors lock (I/O potentiellement lent)
 		if (doSequence) {
 			// Composition directe : plus de tampon `char[24]` intermédiaire, donc
 			// plus de troncature possible si l'index venait à grandir.
@@ -347,18 +360,21 @@ namespace nkentseu {
 		mRefCaptured = false; // réinitialiser la référence
 	}
 
+	// Activer le pilotage reprend une orientation de référence.
 	void NkCameraSystem::SetVirtualCameraMapping(bool enable) {
 		mVirtualMappingEnabled = enable;
 		if (enable)
 			mRefCaptured = false; // prendre une nouvelle référence
 	}
 
+	// L'orientation vient du dorsal.
 	bool NkCameraSystem::GetCurrentOrientation(NkCameraOrientation &out) const {
 		if (!mReady)
 			return false;
 		return const_cast<NkCameraBackend &>(mBackend).GetOrientation(out);
 	}
 
+	// Écart à la référence, sensibilités, lissage, puis position ou rotation de la caméra 2D.
 	void NkCameraSystem::UpdateVirtualCamera(float dt) {
 		(void)dt;
 		if (!mVirtualMappingEnabled || !mVirtualCamera || !mReady)
@@ -433,9 +449,9 @@ namespace nkentseu {
 	// change rien à l'écran. Le repli est une compatibilité assumée, pas une
 	// mesure ; c'est pour ça qu'il s'accompagne d'un avertissement.
 	static bool NkFrameUsesVideoRange(const NkCameraFrame &frame) {
-		if (frame.range == NkColorRange::NK_COLOR_RANGE_VIDEO)
+		if (frame.range == NkColorRange::NK_ColorRange_Video)
 			return true;
-		if (frame.range == NkColorRange::NK_COLOR_RANGE_FULL)
+		if (frame.range == NkColorRange::NK_ColorRange_Full)
 			return false;
 
 		// Repli historique : I420 était décodé en plage pleine, les autres en
@@ -466,17 +482,18 @@ namespace nkentseu {
 	// *« Toujours utiliser Nkentseu »* ne se voit dans aucun `grep` : un helper
 	// local qui double le Kernel ne casse rien, ne prévient personne, et se
 	// contente d'exister.
-	static void NkMiroirRGBA8(NkCameraFrame &frame) {
-		NkImage vue = NkImage::Wrap(frame.data.Data(), (int32)frame.width, (int32)frame.height,
+	static void NkMirrorRGBA8(NkCameraFrame &frame) {
+		NkImage view = NkImage::Wrap(frame.data.Data(), (int32)frame.width, (int32)frame.height,
 									NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
-		if (!vue.IsValid())
+		if (!view.IsValid())
 			return;
-		vue.FlipHorizontal();
+		view.FlipHorizontal();
 		// Vue NON PROPRIÉTAIRE et modèle valeur : plus rien à libérer à la main.
 		// Le destructeur ne touche aux pixels que si `mOwning` est vrai, ce qui
 		// n'est pas le cas d'un `Wrap` — les pixels appartiennent à `frame`.
 	}
 
+	// Convertit en RGBA8 selon le format ; les formules YUV suivent la plage déclarée.
 	static bool NkConvertToRGBA8Impl(NkCameraFrame &frame) {
 		if (frame.format == NkPixelFormat::NK_PIXEL_RGBA8)
 			return true;
@@ -688,6 +705,7 @@ namespace nkentseu {
 		return false;
 	}
 
+	// Convertit, puis applique une seule fois le miroir demandé.
 	bool NkCameraSystem::ConvertToRGBA8(NkCameraFrame &frame) {
 		if (!NkConvertToRGBA8Impl(frame))
 			return false;
@@ -703,12 +721,13 @@ namespace nkentseu {
 		// est identique à l'originale, et on conclut que le réglage ne marche
 		// pas alors qu'il marche trop.
 		if (frame.flipHorizontal) {
-			NkMiroirRGBA8(frame);
+			NkMirrorRGBA8(frame);
 			frame.flipHorizontal = false;
 		}
 		return true;
 	}
 
+	// Écrit l'image par NKImage, après conversion d'une copie en RGBA8.
 	bool NkCameraSystem::SaveFrameToFile(const NkCameraFrame &frame, const NkString &path, int quality) {
 		if (!frame.IsValid())
 			return false;
@@ -735,6 +754,7 @@ namespace nkentseu {
 		return ok;
 	}
 
+	// Préfixe, horodatage compact et extension.
 	NkString NkCameraSystem::GenerateAutoPath(const NkString &prefix, const NkString &ext) {
 		// Horodatage par NKTime, plus par la bibliotheque C. `StampCompact`
 		// rend faux si l'heure est illisible et laisse alors une chaine VIDE :
@@ -758,12 +778,14 @@ namespace nkentseu {
 			mBackend.SetFrameCallback([this](const NkCameraFrame &f) { OnFrame(f); });
 	}
 
+	// Arrête le flux et libère son dorsal.
 	NkMultiCamera::Stream::~Stream() {
 		Stop();
 		if (mBackendReady)
 			mBackend.Shutdown();
 	}
 
+	// Ouvre la caméra de ce flux, au rang du flux.
 	bool NkMultiCamera::Stream::Start(const NkCameraConfig &cfgIn) {
 		if (!mBackendReady)
 			return false;
@@ -774,6 +796,7 @@ namespace nkentseu {
 		return mBackend.StartStreaming(cfg);
 	}
 
+	// Arrête l'enregistrement et le flux.
 	void NkMultiCamera::Stream::Stop() {
 		if (!mBackendReady)
 			return;
@@ -781,6 +804,7 @@ namespace nkentseu {
 		mBackend.StopStreaming();
 	}
 
+	// Garde la dernière image et la pousse dans la file.
 	void NkMultiCamera::Stream::OnFrame(const NkCameraFrame &f) {
 		{
 			threading::NkScopedLock<threading::NkMutex> lk(mMutex);
@@ -795,6 +819,7 @@ namespace nkentseu {
 		}
 	}
 
+	// Copie la dernière image sous le verrou.
 	bool NkMultiCamera::Stream::GetLastFrame(NkCameraFrame &out) {
 		threading::NkScopedLock<threading::NkMutex> lk(mMutex);
 		if (!mHasFrame)
@@ -803,6 +828,7 @@ namespace nkentseu {
 		return true;
 	}
 
+	// Rend l'image la plus récente et vide la file.
 	bool NkMultiCamera::Stream::DrainFrame(NkCameraFrame &out) {
 		threading::NkScopedLock<threading::NkMutex> lk(mQueueMutex);
 		if (mQueue.Empty())
@@ -813,20 +839,24 @@ namespace nkentseu {
 		return true;
 	}
 
+	// Active la file et fixe sa taille.
 	void NkMultiCamera::Stream::EnableQueue(uint32 sz) {
 		threading::NkScopedLock<threading::NkMutex> lk(mQueueMutex);
 		mQueueEnabled = true;
 		mMaxQueue = sz;
 	}
 
+	// L'état du dorsal, ou fermé s'il n'a pas pu être préparé.
 	NkCameraState NkMultiCamera::Stream::GetState() const {
-		return mBackendReady ? mBackend.GetState() : NkCameraState::NK_CAM_STATE_CLOSED;
+		return mBackendReady ? mBackend.GetState() : NkCameraState::NK_CameraState_Closed;
 	}
 
+	// Le message du dorsal.
 	NkString NkMultiCamera::Stream::GetLastError() const {
 		return mBackendReady ? mBackend.GetLastError() : "camera backend init failed";
 	}
 
+	// Photo du dorsal, ou dernière image reçue, écrite par SaveFrameToFile.
 	bool NkMultiCamera::Stream::CapturePhotoToFile(const NkString &path) {
 		if (!mBackendReady)
 			return false;
@@ -860,6 +890,7 @@ namespace nkentseu {
 		return *mStreams.Back();
 	}
 
+	// Ferme les flux de cette caméra.
 	void NkMultiCamera::Close(uint32 deviceIndex) {
 		for (usize i = 0; i < mStreams.Size();) {
 			if (mStreams[i]->DeviceIndex() == deviceIndex)
@@ -869,10 +900,12 @@ namespace nkentseu {
 		}
 	}
 
+	// Ferme tous les flux.
 	void NkMultiCamera::CloseAll() {
 		mStreams.Clear();
 	}
 
+	// Le flux de cette caméra, ou nullptr.
 	NkMultiCamera::Stream *NkMultiCamera::Get(uint32 deviceIndex) {
 		for (auto &s : mStreams)
 			if (s->DeviceIndex() == deviceIndex)

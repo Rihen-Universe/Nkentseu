@@ -1,0 +1,476 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKCamera (Kernel/Runtime/NKCamera) : les noms français du module (24/12, vague du soir, etude-createurs-2).
+# Portée : le fichier pour les locales, paramètres et noms d'espace anonyme ; le module pour les membres privés
+# des dorsaux (utilisés aussi par les .mm et les bancs). Aucun nom public d'en-tête n'était français.
+NKCamera	function	(anonymous)::Avancer	Advance	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	parameter	(anonymous)::Avancer()::tours	turns	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	function	(anonymous)::Coins	Corners	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	function	(anonymous)::Contient	Contains	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	parameter	(anonymous)::Contient()::texte	text	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	function	(anonymous)::Corrompre	Corrupt	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	function	(anonymous)::Couper	Truncate	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	function	(anonymous)::Dossier	Folder	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	parameter	(anonymous)::Dossier()::nom	name	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	function	(anonymous)::EnJPEGOriente	ToOrientedJPEG	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	(anonymous)::EnJPEGOriente()::couche	sideways	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	parameter	(anonymous)::EnJPEGOriente()::droite	upright	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	function	(anonymous)::EnPNG	ToPNG	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	class	(anonymous)::FournisseurDuBanc	BenchProvider	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	(anonymous)::FournisseurDuBanc::Launch()::copie	copy	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	(anonymous)::FournisseurDuBanc::Launch()::texte	text	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	field	(anonymous)::FournisseurDuBanc::ouvertures	openings	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	field	(anonymous)::FournisseurDuBanc::reponse	answer	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	function	(anonymous)::Memes	Same	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	function	(anonymous)::MemesLignes	SameRows	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	parameter	(anonymous)::MemesLignes()::lignes	rows	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	function	(anonymous)::Quartiers	Quadrants	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	function	(anonymous)::Refus	Refusal	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	function	(anonymous)::Teinte	Shade	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	variable	(anonymous)::kDossier	kFolder	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	variable	(anonymous)::kDroit	kUpright	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	variable	(anonymous)::kMiroir	kMirrored	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoCameraArrierePlanChangementEtInterruptionTestCase::Run()::ouvertures	openings	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoCameraArrierePlanChangementEtInterruptionTestCase::Run()::seule	alone	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoCameraArrierePlanChangementEtInterruptionTestCase::Run()::une	one	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoCameraArrierePlanOublieParLeJeuTestCase::Run()::demande	request	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoCameraArrierePlanOublieParLeJeuTestCase::Run()::jamaisOuverte	neverOpened	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoCameraArrierePlanOublieParLeJeuTestCase::Run()::neuve	fresh	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoCameraChoixDuModeTestCase::Run()::liste	list	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoCameraDroiteDansToutesLesTenuesTestCase::Run()::cotes	sides	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoCameraDroiteDansToutesLesTenuesTestCase::Run()::debout	portrait	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoCameraDroiteDansToutesLesTenuesTestCase::Run()::haut	tall	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoCameraDroiteDansToutesLesTenuesTestCase::Run()::prise	shot	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	struct	NKPhotoCameraPermissionsEtRefusTestCase::Run()::Cas	Case	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	field	NKPhotoCameraPermissionsEtRefusTestCase::Run()::Cas::attendu	expected	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	field	NKPhotoCameraPermissionsEtRefusTestCase::Run()::Cas::reponse	answer	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoCameraPermissionsEtRefusTestCase::Run()::cas	cases	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoImportChaqueOctetAbimeSansPlanterTestCase::Run()::graine	seed	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoImportChaqueOctetAbimeSansPlanterTestCase::Run()::lus	readCount	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoImportHuitOrientationsEXIFTestCase::Run()::carre	square	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoImportHuitOrientationsEXIFTestCase::Run()::petite	small	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoImportPNGReluAuPixelTestCase::Run()::faux	wrong	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoImportRecadrageTestCase::Run()::carre	square	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoImportRecadrageTestCase::Run()::loin	far	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoImportRecadrageTestCase::Run()::rond	disc	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoImportReduiteEtSansMetadonneesTestCase::Run()::chemin	path	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoImportReduiteEtSansMetadonneesTestCase::Run()::ecrit	written	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoImportRefusNommesTestCase::Run()::bombe	bomb	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoImportRefusNommesTestCase::Run()::coupeJpg	truncatedJpg	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoImportRefusNommesTestCase::Run()::coupePng	truncatedPng	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoImportRefusNommesTestCase::Run()::entete	header	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoImportRefusNommesTestCase::Run()::texte	text	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsGarderNeDesarmePasLaSecuriteTestCase::Run()::bombe	bomb	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsGarderNeDesarmePasLaSecuriteTestCase::Run()::cadre	frameSize	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsGarderNeDesarmePasLaSecuriteTestCase::Run()::faux	wrong	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsGarderNeDesarmePasLaSecuriteTestCase::Run()::graine	seed	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsGarderNeDesarmePasLaSecuriteTestCase::Run()::grand	longSide	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsGarderNeDesarmePasLaSecuriteTestCase::Run()::lus	readCount	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsGarderNeDesarmePasLaSecuriteTestCase::Run()::perdus	lost	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsGarderNeDesarmePasLaSecuriteTestCase::Run()::saine	intact	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsGarderNeDesarmePasLaSecuriteTestCase::Run()::tout	all	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsLaDemandeVaJusquAuSelecteurTestCase::Run()::coupee	truncated	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsLaDemandeVaJusquAuSelecteurTestCase::Run()::neuf	fresh	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsLaDemandeVaJusquAuSelecteurTestCase::Run()::relue	reread	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsLaDemandeVaJusquAuSelecteurTestCase::Run()::voie	path	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	struct	NKPhotoOptionsLeSystemeNeDitPasToutTestCase::Run()::Cas	Case	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	field	NKPhotoOptionsLeSystemeNeDitPasToutTestCase::Run()::Cas::abimee	damaged	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	field	NKPhotoOptionsLeSystemeNeDitPasToutTestCase::Run()::Cas::garder	keep	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	field	NKPhotoOptionsLeSystemeNeDitPasToutTestCase::Run()::Cas::largeur	width	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	field	NKPhotoOptionsLeSystemeNeDitPasToutTestCase::Run()::Cas::octets	bytes	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	field	NKPhotoOptionsLeSystemeNeDitPasToutTestCase::Run()::Cas::origine	original	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	field	NKPhotoOptionsLeSystemeNeDitPasToutTestCase::Run()::Cas::tait	silent	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsLeSystemeNeDitPasToutTestCase::Run()::cas	cases	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsLeSystemeNeDitPasToutTestCase::Run()::geante	giant	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsLeSystemeNeDitPasToutTestCase::Run()::relue	reread	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsLeSystemeNeDitPasToutTestCase::Run()::saine	intact	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsMetadonneesEtOriginalTestCase::Run()::chemin	path	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsMetadonneesEtOriginalTestCase::Run()::coupee	truncated	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsMetadonneesEtOriginalTestCase::Run()::ecrit	written	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsMetadonneesEtOriginalTestCase::Run()::relue	reread	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsPhotoAbimeeTestCase::Run()::abimees	damagedOnes	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsPhotoAbimeeTestCase::Run()::attendue	expected	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsPhotoAbimeeTestCase::Run()::avant	before	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsPhotoAbimeeTestCase::Run()::entiere	whole	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsPhotoAbimeeTestCase::Run()::garder	keep	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsPhotoAbimeeTestCase::Run()::oui	yes	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsPhotoAbimeeTestCase::Run()::refuser	refuse	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsPhotoAbimeeTestCase::Run()::rien	none	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsPhotoAbimeeTestCase::Run()::saine	intact	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsRedresserLaPhotoTestCase::Run()::droite	upright	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsRedresserLaPhotoTestCase::Run()::rangee	stored	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsRedresserLaPhotoTestCase::Run()::sans	without	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoOptionsRedresserLaPhotoTestCase::Run()::telle	asIs	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoPickerApplicationTueePendantLeChoixTestCase::Run()::dehors	outside	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoPickerApplicationTueePendantLeChoixTestCase::Run()::fin	end	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoPickerApplicationTueePendantLeChoixTestCase::Run()::mort	dead	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoPickerApplicationTueePendantLeChoixTestCase::Run()::muet	silent	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoPickerApplicationTueePendantLeChoixTestCase::Run()::neuf	fresh	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoPickerApplicationTueePendantLeChoixTestCase::Run()::tard	late	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	local	NKPhotoPickerChoisirAnnulerRefuserTestCase::Run()::banc	bench	Kernel/Runtime/NKCamera/tests/test_photo.cpp	
+NKCamera	function	nkentseu::(anonymous)::Egal	Equal	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	parameter	nkentseu::(anonymous)::Egal()::texte	text	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	function	nkentseu::(anonymous)::EstAbimee	IsDamaged	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	parameter	nkentseu::(anonymous)::EstAbimee()::chemin	path	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	function	nkentseu::(anonymous)::GlisserExif	InsertExif	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::(anonymous)::GlisserExif()::ajout	added	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::(anonymous)::GlisserExif()::cadre	frameSize	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::(anonymous)::GlisserExif()::debut	start	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::(anonymous)::GlisserExif()::met	inserts	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	parameter	nkentseu::(anonymous)::GlisserExif()::octets	bytes	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	parameter	nkentseu::(anonymous)::GlisserExif()::taille	size	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	parameter	nkentseu::(anonymous)::GlisserExif()::tampon	buffer	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::(anonymous)::GlisserExif()::tete	head	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	function	nkentseu::(anonymous)::Importer	ImportOne	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::(anonymous)::Importer()::ecrit	written	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::(anonymous)::Importer()::ecriture	writing	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::(anonymous)::Importer()::lue	loaded	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::(anonymous)::Importer()::marque	marker	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	function	nkentseu::(anonymous)::LireBE16	ReadBE16	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	function	nkentseu::(anonymous)::LireBE32	ReadBE32	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	function	nkentseu::(anonymous)::LireDebut	ReadStart	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	parameter	nkentseu::(anonymous)::LireDebut()::chemin	path	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::(anonymous)::LireDebut()::fichier	file	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::(anonymous)::LireDebut()::tete	head	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	function	nkentseu::(anonymous)::LireDemande	ReadRequest	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::(anonymous)::LireDemande()::(lambda)::operator()()::cle	key	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	parameter	nkentseu::(anonymous)::LireDemande()::(lambda)::operator()()::defaut	fallback	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::(anonymous)::LireDemande()::(lambda)::operator()()::mot	word	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	parameter	nkentseu::(anonymous)::LireDemande()::(lambda)::operator()()::nom	name	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	parameter	nkentseu::(anonymous)::LireDemande()::chemin	path	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::(anonymous)::LireDemande()::cote	side	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::(anonymous)::LireDemande()::texte	text	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::(anonymous)::LireDemande()::valeur	value	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	function	nkentseu::(anonymous)::LireLE16	ReadLE16	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	function	nkentseu::(anonymous)::LireLE24	ReadLE24	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	function	nkentseu::(anonymous)::LireLE32	ReadLE32	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	struct	nkentseu::(anonymous)::NkJetonErreur	NkErrorTokenEntry	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::(anonymous)::NkSystemPickProvider::Launch()::choisir	choose	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::(anonymous)::NkSystemPickProvider::Launch()::demande	requestCopy	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	corrigé à la main : le nom anglais rencontrait le paramètre (redéfinition)
+NKCamera	local	nkentseu::(anonymous)::NkSystemPickProvider::Launch()::dossier	folderCopy	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	corrigé à la main : le nom anglais rencontrait le paramètre (redéfinition)
+NKCamera	local	nkentseu::(anonymous)::NkSystemPickProvider::Launch()::fil	thread	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	function	nkentseu::(anonymous)::NomValide	ValidName	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	function	nkentseu::(anonymous)::Octet	ToByte	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	corrigé à la main : Byte est ambigu avec le type de windows.h
+NKCamera	local	nkentseu::(anonymous)::OrientationExif()::entree	entry	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::(anonymous)::OrientationExif()::nombre	count	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::(anonymous)::OrientationExif()::petit	little	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::(anonymous)::OrientationExif()::valeur	value	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	function	nkentseu::(anonymous)::ParDefaut	IsDefault	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	function	nkentseu::(anonymous)::PoserBE32	PutBE32	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	function	nkentseu::(anonymous)::PoserDemande	WriteRequest	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	parameter	nkentseu::(anonymous)::PoserDemande()::chemin	path	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::(anonymous)::PoserDemande()::texte	text	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	function	nkentseu::(anonymous)::PoserResultat	WriteAnswer	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	parameter	nkentseu::(anonymous)::PoserResultat()::corps	body	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::(anonymous)::PoserResultat()::provisoire	temporary	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::(anonymous)::PoserResultat()::texte	text	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	function	nkentseu::(anonymous)::PrendreExif	TakeExif	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::(anonymous)::PrendreExif()::bloc	block	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::(anonymous)::PrendreExif()::court	isShort	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::(anonymous)::PrendreExif()::longueur	length	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::(anonymous)::PrendreExif()::marque	marker	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::(anonymous)::PrendreExif()::nombre	count	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::(anonymous)::PrendreExif()::petit	little	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::(anonymous)::PrendreExif()::taille	size	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	function	nkentseu::(anonymous)::SonderBMP	ProbeBMP	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::(anonymous)::SonderBMP()::attendu	expected	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::(anonymous)::SonderBMP()::debut	start	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::(anonymous)::SonderBMP()::ligne	row	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	function	nkentseu::(anonymous)::SonderJPEG	ProbeJPEG	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::(anonymous)::SonderJPEG()::longueur	length	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::(anonymous)::SonderJPEG()::marque	marker	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	function	nkentseu::(anonymous)::SonderPNG	ProbePNG	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::(anonymous)::SonderPNG()::longueur	length	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	function	nkentseu::(anonymous)::SonderWEBP	ProbeWEBP	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	variable	nkentseu::(anonymous)::kEntete	kHeader	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	variable	nkentseu::(anonymous)::kJetons	kTokens	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	method	nkentseu::NkAndroidCameraBackend::AppelActivite	CallActivity	Kernel/Runtime/NKCamera	
+NKCamera	local	nkentseu::NkAndroidCameraBackend::AppelActivite()::activite	activity	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	local	nkentseu::NkAndroidCameraBackend::AppelActivite()::attache	attached	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	parameter	nkentseu::NkAndroidCameraBackend::AppelActivite()::booleen	isBoolean	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	local	nkentseu::NkAndroidCameraBackend::AppelActivite()::classe	javaClass	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	local	nkentseu::NkAndroidCameraBackend::AppelActivite()::fait	done	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	local	nkentseu::NkAndroidCameraBackend::AppelActivite()::methode	method	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	parameter	nkentseu::NkAndroidCameraBackend::AppelActivite()::nom	name	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	parameter	nkentseu::NkAndroidCameraBackend::AppelActivite()::rendu	result	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	method	nkentseu::NkAndroidCameraBackend::AppelObjet	CallObject	Kernel/Runtime/NKCamera	
+NKCamera	local	nkentseu::NkAndroidCameraBackend::AppelObjet()::classe	javaClass	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	local	nkentseu::NkAndroidCameraBackend::AppelObjet()::methode	method	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	parameter	nkentseu::NkAndroidCameraBackend::AppelObjet()::nom	name	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	parameter	nkentseu::NkAndroidCameraBackend::AppelObjet()::objet	object	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	local	nkentseu::NkAndroidCameraBackend::AppelObjet()::rendu	result	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	method	nkentseu::NkAndroidCameraBackend::CodeDuStatut	StatusCode	Kernel/Runtime/NKCamera	
+NKCamera	local	nkentseu::NkAndroidCameraBackend::GetDisplayRotation()::activite	activity	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	local	nkentseu::NkAndroidCameraBackend::GetDisplayRotation()::attache	attached	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	local	nkentseu::NkAndroidCameraBackend::GetDisplayRotation()::classe	javaClass	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	local	nkentseu::NkAndroidCameraBackend::GetDisplayRotation()::ecran	display	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	local	nkentseu::NkAndroidCameraBackend::GetDisplayRotation()::gestion	windowManager	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	local	nkentseu::NkAndroidCameraBackend::GetDisplayRotation()::methode	method	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	local	nkentseu::NkAndroidCameraBackend::GetDisplayRotation()::quarts	quarters	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	local	nkentseu::NkAndroidCameraBackend::GetPermission()::attend	waiting	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	local	nkentseu::NkAndroidCameraBackend::GetPermission()::devant	foreground	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	local	nkentseu::NkAndroidCameraBackend::GetPermission()::etat	state	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	local	nkentseu::NkAndroidCameraBackend::IsAppInBackground()::etat	state	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	method	nkentseu::NkAndroidCameraBackend::LireImage	ReadImage	Kernel/Runtime/NKCamera	
+NKCamera	local	nkentseu::NkAndroidCameraBackend::LireImage()::du	dstURow	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	local	nkentseu::NkAndroidCameraBackend::LireImage()::lecture	reading	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	method	nkentseu::NkAndroidCameraBackend::PoserErreur	SetError	Kernel/Runtime/NKCamera	
+NKCamera	local	nkentseu::NkAndroidCameraBackend::RequestPermission()::posee	asked	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	local	nkentseu::NkAndroidCameraBackend::StartStreaming()::choix	choice	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	local	nkentseu::NkAndroidCameraBackend::StartStreaming()::raison	reason	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	local	nkentseu::NkAndroidCameraBackend::StopStreaming()::lecture	reading	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkAndroidCameraBackend.h	
+NKCamera	local	nkentseu::NkCameraChooseMode()::croise	cross	Kernel/Runtime/NKCamera/src/NKCamera/NkCameraTypes.h	
+NKCamera	local	nkentseu::NkCameraChooseMode()::ecart	gap	Kernel/Runtime/NKCamera/src/NKCamera/NkCameraTypes.h	
+NKCamera	local	nkentseu::NkCameraChooseMode()::meilleur	best	Kernel/Runtime/NKCamera/src/NKCamera/NkCameraTypes.h	
+NKCamera	local	nkentseu::NkCameraChooseMode()::meilleurCout	bestCost	Kernel/Runtime/NKCamera/src/NKCamera/NkCameraTypes.h	
+NKCamera	local	nkentseu::NkCameraSystem::OnFrame()::copie	copy	Kernel/Runtime/NKCamera/src/NKCamera/NkCameraSystem.cpp	
+NKCamera	method	nkentseu::NkHarmonyCameraBackend::Copier	CopyImage	Kernel/Runtime/NKCamera	
+NKCamera	local	nkentseu::NkHarmonyCameraBackend::Copier()::adresse	address	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyCameraBackend.h	
+NKCamera	local	nkentseu::NkHarmonyCameraBackend::Copier()::combien	count	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyCameraBackend.h	
+NKCamera	local	nkentseu::NkHarmonyCameraBackend::Copier()::couleur	color	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyCameraBackend.h	
+NKCamera	local	nkentseu::NkHarmonyCameraBackend::Copier()::lignes	rows	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyCameraBackend.h	
+NKCamera	local	nkentseu::NkHarmonyCameraBackend::Copier()::lumiere	luma	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyCameraBackend.h	
+NKCamera	local	nkentseu::NkHarmonyCameraBackend::Copier()::octets	bytes	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyCameraBackend.h	
+NKCamera	local	nkentseu::NkHarmonyCameraBackend::Copier()::pas	stride	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyCameraBackend.h	
+NKCamera	local	nkentseu::NkHarmonyCameraBackend::Copier()::tampon	buffer	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyCameraBackend.h	
+NKCamera	local	nkentseu::NkHarmonyCameraBackend::Copier()::valeurs	values	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyCameraBackend.h	
+NKCamera	method	nkentseu::NkHarmonyCameraBackend::Echec	Fail	Kernel/Runtime/NKCamera	
+NKCamera	local	nkentseu::NkHarmonyCameraBackend::EnumerateDevices()::liste	list	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyCameraBackend.h	
+NKCamera	method	nkentseu::NkHarmonyCameraBackend::Lire	Read	Kernel/Runtime/NKCamera	
+NKCamera	local	nkentseu::NkHarmonyCameraBackend::Lire()::lue	copied	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyCameraBackend.h	
+NKCamera	parameter	nkentseu::NkHarmonyCameraBackend::Lire()::recepteur	receiver	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyCameraBackend.h	
+NKCamera	method	nkentseu::NkHarmonyCameraBackend::Ouvrir	OpenCamera	Kernel/Runtime/NKCamera	
+NKCamera	local	nkentseu::NkHarmonyCameraBackend::Ouvrir()::choix	choice	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyCameraBackend.h	
+NKCamera	local	nkentseu::NkHarmonyCameraBackend::Ouvrir()::identifiant	identifier	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyCameraBackend.h	
+NKCamera	local	nkentseu::NkHarmonyCameraBackend::Ouvrir()::profil	profile	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyCameraBackend.h	
+NKCamera	local	nkentseu::NkHarmonyCameraBackend::Ouvrir()::profils	profiles	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyCameraBackend.h	
+NKCamera	local	nkentseu::NkHarmonyCameraBackend::Ouvrir()::rappels	callbacks	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyCameraBackend.h	
+NKCamera	local	nkentseu::NkHarmonyCameraBackend::Ouvrir()::taille	size	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyCameraBackend.h	
+NKCamera	method	nkentseu::NkHarmonyCameraBackend::PoserErreur	SetError	Kernel/Runtime/NKCamera	
+NKCamera	function	nkentseu::NkHarmonyCameraBackend::Profils	Profiles	Kernel/Runtime/NKCamera	
+NKCamera	local	nkentseu::NkHarmonyCameraBackend::StartStreaming()::fait	done	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyCameraBackend.h	
+NKCamera	local	nkentseu::NkHarmonyCameraBackend::StartStreaming()::raison	reason	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyCameraBackend.h	
+NKCamera	method	nkentseu::NkHarmonyCameraBackend::SurErreurEntree	OnInputError	Kernel/Runtime/NKCamera	
+NKCamera	method	nkentseu::NkHarmonyCameraBackend::SurImage	OnImage	Kernel/Runtime/NKCamera	
+NKCamera	parameter	nkentseu::NkHarmonyCameraBackend::SurImage()::recepteur	receiver	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyCameraBackend.h	
+NKCamera	method	nkentseu::NkHarmonyCameraBackend::Verifier	Check	Kernel/Runtime/NKCamera	
+NKCamera	parameter	nkentseu::NkHarmonyCameraBackend::Verifier()::objet	object	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyCameraBackend.h	
+NKCamera	field	nkentseu::NkHarmonyCameraBackend::mEntree	mInput	Kernel/Runtime/NKCamera	
+NKCamera	field	nkentseu::NkHarmonyCameraBackend::mErreur	mError	Kernel/Runtime/NKCamera	
+NKCamera	field	nkentseu::NkHarmonyCameraBackend::mGestion	mManager	Kernel/Runtime/NKCamera	
+NKCamera	field	nkentseu::NkHarmonyCameraBackend::mRang	mIndex	Kernel/Runtime/NKCamera	
+NKCamera	field	nkentseu::NkHarmonyCameraBackend::mRecepteur	mReceiver	Kernel/Runtime/NKCamera	
+NKCamera	field	nkentseu::NkHarmonyCameraBackend::mSortie	mOutput	Kernel/Runtime/NKCamera	
+NKCamera	variable	nkentseu::NkHarmonyCameraBackend::sActif	sActive	Kernel/Runtime/NKCamera	
+NKCamera	variable	nkentseu::NkHarmonyCameraBackend::sVerrou	sLock	Kernel/Runtime/NKCamera	
+NKCamera	local	nkentseu::NkLinuxCameraBackend::GetOrientation()::(lambda)::operator()()::contenu	content	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkLinuxCameraBackend.h	
+NKCamera	function	nkentseu::NkMiroirRGBA8	NkMirrorRGBA8	Kernel/Runtime/NKCamera	
+NKCamera	local	nkentseu::NkMiroirRGBA8()::vue	view	Kernel/Runtime/NKCamera/src/NKCamera/NkCameraSystem.cpp	
+NKCamera	local	nkentseu::NkPhotoCamera::Start()::connu	known	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoCamera.cpp	
+NKCamera	local	nkentseu::NkPhotoCamera::Start()::flux	stream	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoCamera.cpp	
+NKCamera	local	nkentseu::NkPhotoCamera::Start()::rang	index	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoCamera.cpp	
+NKCamera	local	nkentseu::NkPhotoCamera::Start()::voulu	wanted	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoCamera.cpp	
+NKCamera	local	nkentseu::NkPhotoCamera::Switch()::autre	other	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoCamera.cpp	
+NKCamera	local	nkentseu::NkPhotoCamera::Switch()::cible	target	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoCamera.cpp	
+NKCamera	local	nkentseu::NkPhotoCamera::Update()::derriere	behind	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoCamera.cpp	
+NKCamera	local	nkentseu::NkPhotoCamera::Update()::miroir	mirror	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoCamera.cpp	
+NKCamera	local	nkentseu::NkPhotoCamera::Upright()::copie	copy	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoCamera.cpp	
+NKCamera	local	nkentseu::NkPhotoCamera::Upright()::pas	stride	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoCamera.cpp	
+NKCamera	local	nkentseu::NkPhotoCamera::Upright()::vue	view	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoCamera.cpp	
+NKCamera	local	nkentseu::NkPhotoCrop()::coupe	cropped	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::NkPhotoCrop()::ligne	row	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::NkPhotoCrop()::rayon	radius	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::NkPhotoCrop()::reduit	reduced	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::NkPhotoCrop()::taillee	sized	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::NkPhotoImportFile()::octets	bytes	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::NkPhotoImportFile()::taille	size	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::NkPhotoImportMemory()::choix	choice	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::NkPhotoImportMemory()::converti	converted	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::NkPhotoImportMemory()::grand	longSide	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::NkPhotoImportMemory()::rapport	ratio	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::NkPhotoImportMemory()::reduite	reduced	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::NkPhotoImportMemory()::sonde	probe	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::NkPhotoOrient()::couche	sideways	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::NkPhotoOrient()::ligne	row	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::NkPhotoOrient()::sortie	output	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::ImportInto()::corps	body	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::ImportInto()::erreur	error	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::ImportInto()::une	one	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::Open()::ancien	previous	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::Open()::dossier	folder	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::ReadResult()::attendu	expected	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::ReadResult()::barre	slash	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::ReadResult()::brute	raw	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::ReadResult()::brutes	raws	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::ReadResult()::celleDuSysteme	systemOne	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::ReadResult()::chemin	path	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::ReadResult()::debut	start	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::ReadResult()::dehors	outside	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::ReadResult()::demande	request	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::ReadResult()::dossier	folder	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::ReadResult()::entete	header	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::ReadResult()::erreur	error	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::ReadResult()::etat	state	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::ReadResult()::fin	end	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::ReadResult()::ligne	row	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::ReadResult()::lues	rowsRead	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::ReadResult()::origine	original	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::ReadResult()::raison	reason	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::ReadResult()::rendue	returned	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::ReadResult()::restent	remaining	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::ReadResult()::tete	head	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::ReadResult()::texte	text	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::Recover()::dossier	folder	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::TakeResult()::dossier	folder	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::TakeResult()::garde	kept	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::TakeResult()::liste	list	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::TakeResult()::listes	lists	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::TakeResult()::motif	pattern	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::Update()::attend	waiting	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoPicker::WriteChosen()::corps	body	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	
+NKCamera	local	nkentseu::NkPhotoProbe()::fin	end	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::NkPhotoSave()::courante	current	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::NkPhotoSave()::essai	attempt	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::NkPhotoSave()::octets	bytes	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::NkPhotoSave()::provisoire	temporary	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::NkPhotoSave()::qualite	quality	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::NkPhotoSave()::reduite	reduced	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::NkPhotoSave()::taille	size	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	local	nkentseu::NkPhotoSave()::tampon	buffer	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoImport.cpp	
+NKCamera	method	nkentseu::NkSyntheticCameraBackend::Ajouter	AddDevice	Kernel/Runtime/NKCamera	
+NKCamera	parameter	nkentseu::NkSyntheticCameraBackend::Ajouter()::capteur	sensor	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkSyntheticCameraBackend.h	
+NKCamera	parameter	nkentseu::NkSyntheticCameraBackend::Ajouter()::liste	list	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkSyntheticCameraBackend.h	
+NKCamera	local	nkentseu::NkSyntheticCameraBackend::Ajouter()::tailles	sizes	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkSyntheticCameraBackend.h	
+NKCamera	local	nkentseu::NkSyntheticCameraBackend::EnumerateDevices()::liste	list	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkSyntheticCameraBackend.h	
+NKCamera	method	nkentseu::NkSyntheticCameraBackend::Filmer	Shoot	Kernel/Runtime/NKCamera	
+NKCamera	local	nkentseu::NkSyntheticCameraBackend::Filmer()::demi	half	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkSyntheticCameraBackend.h	
+NKCamera	local	nkentseu::NkSyntheticCameraBackend::Filmer()::demiLargeur	halfWidth	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkSyntheticCameraBackend.h	
+NKCamera	local	nkentseu::NkSyntheticCameraBackend::Filmer()::inclinaison	tilt	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkSyntheticCameraBackend.h	
+NKCamera	local	nkentseu::NkSyntheticCameraBackend::Filmer()::tenue	grip	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkSyntheticCameraBackend.h	
+NKCamera	local	nkentseu::NkSyntheticCameraBackend::SceneColor()::droite	right	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkSyntheticCameraBackend.h	
+NKCamera	local	nkentseu::NkSyntheticCameraBackend::SceneColor()::haut	up	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkSyntheticCameraBackend.h	
+NKCamera	local	nkentseu::NkSyntheticCameraBackend::StartStreaming()::liste	list	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkSyntheticCameraBackend.h	
+NKCamera	method	nkentseu::NkSyntheticCameraBackend::Tourner	Rotate	Kernel/Runtime/NKCamera	
+NKCamera	local	nkentseu::NkSyntheticCameraBackend::Tourner()::ancien	previous	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkSyntheticCameraBackend.h	
+NKCamera	parameter	nkentseu::NkSyntheticCameraBackend::Tourner()::quarts	quarters	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkSyntheticCameraBackend.h	
+NKCamera	field	nkentseu::NkSyntheticCameraBackend::mAttente	mWaiting	Kernel/Runtime/NKCamera	
+NKCamera	method	nkentseu::NkWin32CameraBackend::Adresse	Address	Kernel/Runtime/NKCamera	
+NKCamera	parameter	nkentseu::NkWin32CameraBackend::Adresse()::nom	name	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkWin32CameraBackend.h	
+NKCamera	function	nkentseu::NkWin32CameraBackend::Fonction	Function	Kernel/Runtime/NKCamera	
+NKCamera	parameter	nkentseu::NkWin32CameraBackend::Fonction()::nom	name	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkWin32CameraBackend.h	
+NKCamera	parameter	nkentseu::NkWin32CameraBackend::MFCreateAttributes()::attributs	attributes	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkWin32CameraBackend.h	
+NKCamera	parameter	nkentseu::NkWin32CameraBackend::MFCreateAttributes()::nombre	count	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkWin32CameraBackend.h	
+NKCamera	parameter	nkentseu::NkWin32CameraBackend::MFCreateSinkWriterFromURL()::attributs	attributes	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkWin32CameraBackend.h	
+NKCamera	parameter	nkentseu::NkWin32CameraBackend::MFCreateSinkWriterFromURL()::chemin	url	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkWin32CameraBackend.h	
+NKCamera	parameter	nkentseu::NkWin32CameraBackend::MFCreateSinkWriterFromURL()::ecrivain	writer	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkWin32CameraBackend.h	
+NKCamera	parameter	nkentseu::NkWin32CameraBackend::MFCreateSinkWriterFromURL()::flux	byteStream	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkWin32CameraBackend.h	
+NKCamera	parameter	nkentseu::NkWin32CameraBackend::MFCreateSourceReaderFromMediaSource()::attributs	attributes	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkWin32CameraBackend.h	
+NKCamera	parameter	nkentseu::NkWin32CameraBackend::MFCreateSourceReaderFromMediaSource()::lecteur	reader	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkWin32CameraBackend.h	
+NKCamera	parameter	nkentseu::NkWin32CameraBackend::MFEnumDeviceSources()::attributs	attributes	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkWin32CameraBackend.h	
+NKCamera	parameter	nkentseu::NkWin32CameraBackend::MFEnumDeviceSources()::nombre	count	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkWin32CameraBackend.h	
+NKCamera	parameter	nkentseu::NkWin32CameraBackend::MFStartup()::drapeaux	flags	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkWin32CameraBackend.h	
+NKCamera	method	nkentseu::NkWin32CameraBackend::MediaFoundationPresente	MediaFoundationPresent	Kernel/Runtime/NKCamera	
+NKCamera	token	PNGReluAuPixel	PNGReadBackToThePixel	Kernel/Runtime/NKCamera/tests/test_photo.cpp	nom du cas de banc (TEST_CASE)
+NKCamera	token	HuitOrientationsEXIF	EightEXIFOrientations	Kernel/Runtime/NKCamera/tests/test_photo.cpp	nom du cas de banc (TEST_CASE)
+NKCamera	token	RefusNommes	NamedRefusals	Kernel/Runtime/NKCamera/tests/test_photo.cpp	nom du cas de banc (TEST_CASE)
+NKCamera	token	ChaqueOctetAbimeSansPlanter	EveryByteDamagedWithoutCrash	Kernel/Runtime/NKCamera/tests/test_photo.cpp	nom du cas de banc (TEST_CASE)
+NKCamera	token	ReduiteEtSansMetadonnees	ReducedAndWithoutMetadata	Kernel/Runtime/NKCamera/tests/test_photo.cpp	nom du cas de banc (TEST_CASE)
+NKCamera	token	RedresserLaPhoto	StraightenThePhoto	Kernel/Runtime/NKCamera/tests/test_photo.cpp	nom du cas de banc (TEST_CASE)
+NKCamera	token	TailleMaximale	MaximumSize	Kernel/Runtime/NKCamera/tests/test_photo.cpp	nom du cas de banc (TEST_CASE)
+NKCamera	token	PhotoAbimee	DamagedPhoto	Kernel/Runtime/NKCamera/tests/test_photo.cpp	nom du cas de banc (TEST_CASE)
+NKCamera	token	GarderNeDesarmePasLaSecurite	KeepDoesNotDisarmSafety	Kernel/Runtime/NKCamera/tests/test_photo.cpp	nom du cas de banc (TEST_CASE)
+NKCamera	token	MetadonneesEtOriginal	MetadataAndOriginal	Kernel/Runtime/NKCamera/tests/test_photo.cpp	nom du cas de banc (TEST_CASE)
+NKCamera	token	LaDemandeVaJusquAuSelecteur	RequestReachesThePicker	Kernel/Runtime/NKCamera/tests/test_photo.cpp	nom du cas de banc (TEST_CASE)
+NKCamera	token	LeSystemeNeDitPasTout	SystemDoesNotTellEverything	Kernel/Runtime/NKCamera/tests/test_photo.cpp	nom du cas de banc (TEST_CASE)
+NKCamera	token	Recadrage	Cropping	Kernel/Runtime/NKCamera/tests/test_photo.cpp	nom du cas de banc (TEST_CASE)
+NKCamera	token	ChoisirAnnulerRefuser	ChooseCancelRefuse	Kernel/Runtime/NKCamera/tests/test_photo.cpp	nom du cas de banc (TEST_CASE)
+NKCamera	token	ApplicationTueePendantLeChoix	AppKilledDuringTheChoice	Kernel/Runtime/NKCamera/tests/test_photo.cpp	nom du cas de banc (TEST_CASE)
+NKCamera	token	DroiteDansToutesLesTenues	UprightInEveryGrip	Kernel/Runtime/NKCamera/tests/test_photo.cpp	nom du cas de banc (TEST_CASE)
+NKCamera	token	PermissionsEtRefus	PermissionsAndRefusals	Kernel/Runtime/NKCamera/tests/test_photo.cpp	nom du cas de banc (TEST_CASE)
+NKCamera	token	ArrierePlanChangementEtInterruption	BackgroundSwitchAndInterruption	Kernel/Runtime/NKCamera/tests/test_photo.cpp	nom du cas de banc (TEST_CASE)
+NKCamera	token	ArrierePlanOublieParLeJeu	BackgroundForgottenByTheGame	Kernel/Runtime/NKCamera/tests/test_photo.cpp	nom du cas de banc (TEST_CASE)
+NKCamera	token	CinquanteOuvertures	FiftyOpenings	Kernel/Runtime/NKCamera/tests/test_photo.cpp	nom du cas de banc (TEST_CASE)
+NKCamera	token	ChoixDuMode	ModeChoice	Kernel/Runtime/NKCamera/tests/test_photo.cpp	nom du cas de banc (TEST_CASE)
+NKCamera	parameter	nkentseu::NkHarmonyCameraBackend::Echec()::quoi	what	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyCameraBackend.h	corrigé à la main (code d'une autre plateforme) : ligne gardée pour le rejeu
+NKCamera	parameter	nkentseu::NkHarmonyCameraBackend::Verifier()::quoi	what	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyCameraBackend.h	corrigé à la main (code d'une autre plateforme) : ligne gardée pour le rejeu
+NKCamera	local	nkentseu::(anonymous)::NkSystemPickProvider::Appeler()::activite	activity	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	corrigé à la main (code d'une autre plateforme) : ligne gardée pour le rejeu
+NKCamera	local	nkentseu::(anonymous)::NkSystemPickProvider::Appeler()::attache	attached	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	corrigé à la main (code d'une autre plateforme) : ligne gardée pour le rejeu
+NKCamera	local	nkentseu::(anonymous)::NkSystemPickProvider::Appeler()::classe	javaClass	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	corrigé à la main (code d'une autre plateforme) : ligne gardée pour le rejeu
+NKCamera	local	nkentseu::(anonymous)::NkSystemPickProvider::Appeler()::methode	method	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	corrigé à la main (code d'une autre plateforme) : ligne gardée pour le rejeu
+NKCamera	local	nkentseu::(anonymous)::NkSystemPickProvider::Appeler()::parti	launched	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	corrigé à la main (code d'une autre plateforme) : ligne gardée pour le rejeu
+NKCamera	local	nkentseu::(anonymous)::NkSystemPickProvider::Appeler()::dossier	jFolder	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	corrigé à la main (code d'une autre plateforme) : le repli de texte avait masqué le paramètre
+NKCamera	local	nkentseu::(anonymous)::NkSystemPickProvider::Appeler()::nom	jName	Kernel/Runtime/NKCamera/src/NKCamera/NkPhotoPicker.cpp	corrigé à la main (code d'une autre plateforme) : le repli de texte avait masqué le paramètre
+NKCamera	local	main()::prise	shot	Docs/exemples/Runtime/NKCamera/camera_synthetique.cpp	corrigé à la main : exemple hors de la base de compilation
+NKCamera	local	main()::demandes	requests	Docs/exemples/Runtime/NKCamera/camera_synthetique.cpp	corrigé à la main : exemple hors de la base de compilation
+NKCamera	local	main()::rang	index	Docs/exemples/Runtime/NKCamera/camera_synthetique.cpp	corrigé à la main : exemple hors de la base de compilation
+NKCamera	struct	(anonymous)::Essai	Trial	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	variable	(anonymous)::kEtats	kStates	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	field	(anonymous)::Essai::choix	picker	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	field	(anonymous)::Essai::synthetique	synthetic	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	field	(anonymous)::Essai::reelle	real	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	field	(anonymous)::Essai::reellePrete	realReady	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	field	(anonymous)::Essai::cameraReelle	realCamera	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	field	(anonymous)::Essai::cameraSynthetique	syntheticCamera	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	field	(anonymous)::Essai::dossier	folder	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	field	(anonymous)::Essai::dernierChoix	lastPickState	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	field	(anonymous)::Essai::dernierEtat	lastState	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	field	(anonymous)::Essai::fini	finished	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	method	(anonymous)::Essai::Dire	Say	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	method	(anonymous)::Essai::Dorsal	ActiveBackend	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	method	(anonymous)::Essai::Garder	Keep	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	method	(anonymous)::Essai::Coins	Corners	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	method	(anonymous)::Essai::Toucher	Touch	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	method	(anonymous)::Essai::Commande	Command	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	method	(anonymous)::Essai::LireCommandes	ReadCommands	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	method	(anonymous)::Essai::Suivre	Follow	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	parameter	(anonymous)::Essai::Dire()::ligne	line	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::Dire()::chemin	path	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	parameter	(anonymous)::Essai::Garder()::quoi	what	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	parameter	(anonymous)::Essai::Garder()::nom	name	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::Garder()::chemin	path	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::Coins()::v	g	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	parameter	(anonymous)::Essai::Toucher()::hauteur	height	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::Toucher()::bandes	bands	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::Toucher()::rang	index	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::Toucher()::mots	words	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::Commande()::parti	launched	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::Commande()::vues	views	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::Commande()::pire	worst	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::LireCommandes()::chemin	path	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::LireCommandes()::texte	text	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::LireCommandes()::mots	words	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::LireCommandes()::mot	word	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::Suivre()::lue	loaded	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::Suivre()::avant	previousVersion	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::Suivre()::etat	state	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	nkmain()::essai	trial	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	struct	nkentseu::(anonymous)::NkDemandePhoto	NkArkPickRequest	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	field	nkentseu::(anonymous)::NkDemandePhoto::dossier	folder	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	field	nkentseu::(anonymous)::NkDemandePhoto::nom	name	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	field	nkentseu::(anonymous)::NkDemandePhoto::grandCote	maxSide	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	field	nkentseu::(anonymous)::NkDemandePhoto::combien	maxCount	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	variable	nkentseu::(anonymous)::gVerrou	gLock	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	variable	nkentseu::(anonymous)::gDossierPrive	gPrivateFolder	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	variable	nkentseu::(anonymous)::gOuvrir	gOpen	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	variable	nkentseu::(anonymous)::gDemander	gAsk	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	variable	nkentseu::(anonymous)::gDerriere	gInBackground	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	function	nkentseu::(anonymous)::Texte	NapiString	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	function	nkentseu::(anonymous)::AppelerOuvrir	CallOpen	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	function	nkentseu::(anonymous)::AppelerDemander	CallAsk	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	function	nkentseu::(anonymous)::Relier	BindFunction	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	function	nkentseu::(anonymous)::Installer	InstallBridge	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	function	nkentseu::(anonymous)::ArrierePlan	OnBackground	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	parameter	nkentseu::(anonymous)::AppelerOuvrir()::fonction	function	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	parameter	nkentseu::(anonymous)::AppelerOuvrir()::donnees	data	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	local	nkentseu::(anonymous)::AppelerOuvrir()::rien	undefinedValue	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	parameter	nkentseu::(anonymous)::AppelerDemander()::fonction	function	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	local	nkentseu::(anonymous)::AppelerDemander()::rien	undefinedValue	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	parameter	nkentseu::(anonymous)::Relier()::fonction	function	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	parameter	nkentseu::(anonymous)::Relier()::appel	callJs	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	local	nkentseu::(anonymous)::Relier()::nom	name	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	local	nkentseu::(anonymous)::Installer()::dossier	folder	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	local	nkentseu::(anonymous)::Installer()::ouvrir	openFunction	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	local	nkentseu::(anonymous)::Installer()::demander	askFunction	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	local	nkentseu::(anonymous)::Permission()::etat	state	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	local	nkentseu::(anonymous)::Rotation()::quarts	quarters	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées
+NKCamera	local	nkentseu::(anonymous)::ArrierePlan()::cachee	hidden	Kernel/Runtime/NKCamera/src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp	code HarmonyOS non analysable sous Windows : repli de texte ; un seul nom neuf par ancien nom ; chaînes vues par ArkTS inchangées

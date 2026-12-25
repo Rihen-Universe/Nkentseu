@@ -1,6 +1,6 @@
 # NKCamera — Roadmap
 
-État actuel (mai 2026) : module **livré** sur P1+P2. Capture caméra physique cross-platform avec backend par OS sélectionné via macros. Backends production sur Windows (Media Foundation), Linux (V4L2), Android (Camera2 NDK + MediaCodec), macOS (AVFoundation), iOS (AVFoundation + CMMotionManager), **Web (getUserMedia + Asyncify)**. Conversion formats unifiée RGBA8/BGRA8/RGB8/YUYV/NV12/**YUV420 I420**/**MJPEG** (via NkJPEGCodec). `SaveFrameToFile` réactivé via NKImage (PNG/JPG/BMP/TGA/QOI). Mode `IMAGE_SEQUENCE_ONLY` cross-platform implémenté dans `NkCameraSystem` (sauve chaque frame en PNG/JPG numérotée). Interface renommée `NKICameraBackend`. Manquent encore : contrôles manuels avancés (ISO, exposition manuelle, balance custom), HDR multi-frame, filtres temps réel, détection visages/QR.
+État actuel (mai 2026) : module **livré** sur P1+P2. Capture caméra physique cross-platform avec backend par OS sélectionné via macros. Backends production sur Windows (Media Foundation), Linux (V4L2), Android (Camera2 NDK + MediaCodec), macOS (AVFoundation), iOS (AVFoundation + CMMotionManager), **Web (getUserMedia + Asyncify)**. Conversion formats unifiée RGBA8/BGRA8/RGB8/YUYV/NV12/**YUV420 I420**/**MJPEG** (via NkJPEGCodec). `SaveFrameToFile` réactivé via NKImage (PNG/JPG/BMP/TGA/QOI). Mode `NK_Mode_Image_Sequence_Only` cross-platform implémenté dans `NkCameraSystem` (sauve chaque frame en PNG/JPG numérotée). Interface renommée `NKICameraBackend`. Manquent encore : contrôles manuels avancés (ISO, exposition manuelle, balance custom), HDR multi-frame, filtres temps réel, détection visages/QR.
 
 ---
 
@@ -25,7 +25,7 @@
 | Backend Noop (headless, tests) | Livré | — | — |
 | Capture photo (CapturePhoto + CapturePhotoToFile) | Livré | — | — |
 | Enregistrement vidéo (StartVideoRecord) | Livré | — | — |
-| Mode IMAGE_SEQUENCE_ONLY (fallback PNG/JPG cross-platform) | Livré | — | — |
+| Mode NK_Mode_Image_Sequence_Only (fallback PNG/JPG cross-platform) | Livré | — | — |
 | Contrôles : AutoFocus, AutoExposure, AutoWhiteBalance | Livré | — | — |
 | Contrôles : Zoom, Flash, Torch, FocusPoint | Livré (mobile) | — | — |
 | Conversion frame -> RGBA8 (ConvertToRGBA8) | Livré | — | — |
@@ -52,7 +52,7 @@ Légende : Livré · Partiel · En cours · TODO · Abandonné
 | Android | NkAndroidCameraBackend | Livré | Camera2 NDK + MediaCodec + MediaMuxer (JNI) | Livré | Livré | Livré (Android Sensor) | 836 |
 | macOS | NkCocoaCameraBackend | Livré | AVFoundation + AVAssetWriter | Livré (H.264) | Livré | non | 99 |
 | iOS | NkUIKitCameraBackend | Livré | AVFoundation + CMMotionManager | Livré | Livré | Livré | 80 |
-| Emscripten / Web | NkEmscriptenCameraBackend | Livré | getUserMedia + canvas.getImageData + ASYNCIFY (setInterval pump) | IMAGE_SEQUENCE_ONLY uniquement | Livré (depuis frame courante) | non | ~310 |
+| Emscripten / Web | NkEmscriptenCameraBackend | Livré | getUserMedia + canvas.getImageData + ASYNCIFY (setInterval pump) | NK_Mode_Image_Sequence_Only uniquement | Livré (depuis frame courante) | non | ~310 |
 | Autre / serveur / UWP / Xbox | NkNoopCameraBackend | Stub (toujours échec) | aucune | non | non | non | 39 |
 
 Total backends : 7 ; tous compilent et fonctionnent sur leur cible. UWP et Xbox utilisent actuellement le Noop.
@@ -81,7 +81,7 @@ Total backends : 7 ; tous compilent et fonctionnent sur leur cible. UWP et Xbox 
 - `NkCameraDevice` avec modes (width × height × fps × format)
 - `NkCameraConfig` avec presets (QVGA, VGA, HD, FHD, 4K) + auto-focus / exposure / white balance
 - `NkCameraFrame` avec timestamp, stride, accès pixel RGBA helper
-- `NkVideoRecordConfig` avec modes AUTO / VIDEO_ONLY / IMAGE_SEQUENCE_ONLY
+- `NkVideoRecordConfig` avec modes NK_Mode_Auto / NK_Mode_Video_Only / NK_Mode_Image_Sequence_Only
 - `NkCameraState` machine d'état (CLOSED / OPENING / STREAMING / RECORDING / PAUSED / ERROR)
 - Callbacks : `NkFrameCallback`, `NkCameraHotPlugCallback`
 
@@ -110,7 +110,7 @@ Total backends : 7 ; tous compilent et fonctionnent sur leur cible. UWP et Xbox 
 - `CapturePhoto` : frame courante capturée vers `NkPhotoCaptureResult`
 - `CapturePhotoToFile` (mobile / desktop natif)
 - `StartVideoRecord` / `StopVideoRecord` avec config codec (h264 / aac / mp4 par défaut)
-- Mode AUTO choisit la meilleure voie native disponible
+- Le mode NK_Mode_Auto choisit la meilleure voie native disponible
 - `GetRecordingDurationSeconds`
 
 ### Phase 6 — Contrôles caméra physique
@@ -486,7 +486,7 @@ demandée) ; il est maintenant fermé des deux côtés.
 - macOS backend déclare `NK_PIXEL_BGRA8` en sortie (cohérent avec CoreVideo) — `ConvertToRGBA8` swap les canaux côté CPU avant upload GPU
 - Android requiert `android.permission.CAMERA` + `SetJNIEnv` avant `Init()`
 - Linux IMU dépend de la présence d'un device IIO accéléromètre (laptops convertibles surtout) — pas garanti
-- Le backend Web ne supporte pas l'enregistrement vidéo natif : utiliser `NkVideoRecordConfig::Mode::IMAGE_SEQUENCE_ONLY` (chaque frame sauvée individuellement)
+- Le backend Web ne supporte pas l'enregistrement vidéo natif : utiliser `NkVideoRecordConfig::Mode::NK_Mode_Image_Sequence_Only` (chaque frame sauvée individuellement)
 
 ---
 

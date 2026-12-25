@@ -1,7 +1,5 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkCocoaCameraBackend.mm — Implementation AVFoundation macOS
-// =============================================================================
+// NkCocoaCameraBackend.mm : le corps du dorsal macOS de la capture caméra (AVFoundation).
 
 #import <AVFoundation/AVFoundation.h>
 #import <CoreVideo/CoreVideo.h>
@@ -97,11 +95,11 @@ namespace nkentseu {
 			dev.id = [[d uniqueID] UTF8String];
 			dev.name = [[d localizedName] UTF8String];
 			if (d.position == AVCaptureDevicePositionFront)
-				dev.facing = NkCameraFacing::NK_CAMERA_FACING_FRONT;
+				dev.facing = NkCameraFacing::NK_CameraFacing_Front;
 			else if (d.position == AVCaptureDevicePositionBack)
-				dev.facing = NkCameraFacing::NK_CAMERA_FACING_BACK;
+				dev.facing = NkCameraFacing::NK_CameraFacing_Back;
 			else
-				dev.facing = NkCameraFacing::NK_CAMERA_FACING_EXTERNAL;
+				dev.facing = NkCameraFacing::NK_CameraFacing_External;
 
 			// Modes
 			for (AVCaptureDeviceFormat *fmt in d.formats) {
@@ -165,7 +163,7 @@ namespace nkentseu {
 		mWidth = config.width;
 		mHeight = config.height;
 		mFPS = config.fps;
-		mState = NkCameraState::NK_CAM_STATE_STREAMING;
+		mState = NkCameraState::NK_CameraState_Streaming;
 		return true;
 	}
 
@@ -177,7 +175,7 @@ namespace nkentseu {
 			CFBridgingRelease(mSession);
 			mSession = nullptr;
 		}
-		mState = NkCameraState::NK_CAM_STATE_CLOSED;
+		mState = NkCameraState::NK_CameraState_Closed;
 	}
 
 	// ---------------------------------------------------------------------------
@@ -241,7 +239,7 @@ namespace nkentseu {
 	}
 
 	bool NkCocoaCameraBackend::StartVideoRecord(const NkVideoRecordConfig &config) {
-		if (config.mode == NkVideoRecordConfig::Mode::IMAGE_SEQUENCE_ONLY) {
+		if (config.mode == NkVideoRecordConfig::Mode::NK_Mode_Image_Sequence_Only) {
 			mLastError = "IMAGE_SEQUENCE_ONLY mode is not implemented on Cocoa backend yet";
 			return false;
 		}
@@ -272,7 +270,7 @@ namespace nkentseu {
 		mAssetInput = const_cast<void *>(CFBridgingRetain(input));
 		mRecordStart = NkChrono::Now();
 		mRecording = true;
-		mState = NkCameraState::NK_CAM_STATE_RECORDING;
+		mState = NkCameraState::NK_CameraState_Recording;
 		return true;
 	}
 
@@ -293,8 +291,8 @@ namespace nkentseu {
 			mAssetWriter = nullptr;
 			mAssetInput = nullptr;
 		}
-		if (mState == NkCameraState::NK_CAM_STATE_RECORDING)
-			mState = NkCameraState::NK_CAM_STATE_STREAMING;
+		if (mState == NkCameraState::NK_CameraState_Recording)
+			mState = NkCameraState::NK_CameraState_Streaming;
 	}
 
 	bool NkCocoaCameraBackend::IsRecording() const {

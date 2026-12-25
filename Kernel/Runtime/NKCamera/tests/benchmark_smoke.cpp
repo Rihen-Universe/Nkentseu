@@ -1,4 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// benchmark_smoke.cpp : la mesure de durée de NkCameraPixelFormatToString, un million d'appels.
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 
@@ -9,6 +11,7 @@
 
 using namespace nkentseu;
 
+// Un million de noms de format, chronométrés ; le total est écrit dans le journal.
 TEST_CASE(NKCameraBenchmark, PixelFormatToStringLoop) {
 	constexpr int kIters = 1000000;
 

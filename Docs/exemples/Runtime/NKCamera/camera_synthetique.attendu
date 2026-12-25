@@ -1,0 +1,9 @@
+ouverture : oui
+en direct : oui
+photo : 480 x 640
+dos, capteur 90, écran 0 : 90 degrés
+dos, capteur 90, écran 90 : 0 degrés
+avant, capteur 270, écran 90 : 0 degrés
+1280 x 720 : mode 1 (1280 x 720)
+800 x 600 : mode 0 (640 x 480)
+1600 x 900 : mode 1 (1280 x 720)

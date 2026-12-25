@@ -1,6 +1,15 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// NkUIKitCameraBackend.h : le dorsal iOS de la capture caméra (AVFoundation, et CMMotionManager pour l'orientation).
+
+/**
+ * @file NkUIKitCameraBackend.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief NkUIKitCameraBackend : AVFoundation pour le flux et la photo, CMMotionManager pour l'orientation. Le corps
+ *        est dans NkUIKitCameraBackend.mm.
+ * @ingroup CameraBackends
+ */
+
 #pragma once
-// NkUIKitCameraBackend.h — iOS AVFoundation + CMMotionManager IMU
 #include "NKCamera/NKICameraBackend.h"
 #include "NKCore/NkTraits.h"
 #include "NKThreading/NkMutex.h"
@@ -13,6 +22,11 @@
 
 namespace nkentseu {
 
+	/**
+	 * @class NkUIKitCameraBackend
+	 * @brief Le dorsal iOS : AVFoundation pour le flux et la photo, CMMotionManager pour l'orientation.
+	 * @ingroup CameraBackends
+	 */
 	class NkUIKitCameraBackend : public NKICameraBackend {
 		public:
 			NkUIKitCameraBackend();
@@ -82,13 +96,27 @@ namespace nkentseu {
 			}
 
 			// Appelé depuis le delegate ObjC
+			/**
+			 * @fn _OnVideoFrame
+			 * @brief Reçoit une image d'AVFoundation, appelé par le délégué Objective-C, et la livre.
+			 * @param pixelBuffer le CVPixelBufferRef de l'image, passé sans son type
+			 * @param ts l'horodatage, en microsecondes
+			 */
 			void _OnVideoFrame(void *pixelBuffer, uint64 ts);
+			/**
+			 * @fn _OnPhotoCapture
+			 * @brief Reçoit le résultat d'une photo, appelé par le délégué Objective-C.
+			 * @param data les octets de la photo, ou nullptr
+			 * @param len leur nombre
+			 * @param ok vrai si la photo est prise
+			 * @param err le message d'erreur, ou nullptr
+			 */
 			void _OnPhotoCapture(void *data, size_t len, bool ok, const char *err);
 
 		private:
 			void *mPriv; // UIKitPrivate* (Pimpl pour éviter headers ObjC)
 
-			NkCameraState mState = NkCameraState::NK_CAM_STATE_CLOSED;
+			NkCameraState mState = NkCameraState::NK_CameraState_Closed;
 			uint32 mWidth = 0, mHeight = 0, mFPS = 30, mFrameIdx = 0;
 			NkString mLastError;
 			bool mRecording = false;

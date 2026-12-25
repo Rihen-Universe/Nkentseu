@@ -6,7 +6,7 @@
 // Ouvre la camera d'index 0, affiche le flux video plein ecran dans une
 // fenetre 1280x720 (texture mise a jour chaque frame). Raccourcis :
 //   P     : prise de photo PNG (NkCameraSystem::SaveFrameToFile)
-//   R     : demarre / arrete un enregistrement IMAGE_SEQUENCE_ONLY
+//   R     : demarre / arrete un enregistrement NK_Mode_Image_Sequence_Only
 //   Echap : quitte la demo
 // =============================================================================
 
