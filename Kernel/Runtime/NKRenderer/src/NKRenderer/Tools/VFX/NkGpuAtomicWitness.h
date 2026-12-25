@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkGpuAtomicWitness.h
+ * @brief Le témoin des opérations atomiques sur tampon de NkSL : N invocations, un compteur qui doit valoir N.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkGpuAtomicWitness.h — le TÉMOIN des atomiques sur tampon de NkSL (2026-09-05).

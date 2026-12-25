@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkParticleStoreGPU.h
+ * @brief Le stockage GPU de l'état des particules ordinaires : des tampons de stockage intégrés par un noyau
+ *        de calcul NkSL.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkParticleStoreGPU.h — stockage GPU de l'état des particules ORDINAIRES (2026-09-05)

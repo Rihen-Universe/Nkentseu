@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkShadowSystem.h
+ * @brief Les ombres de la lumière directionnelle en cascades (CSM), filtrées selon NkPCFMode et réglées par
+ *        NkShadowSystemConfig.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkShadowSystem.h  — NKRenderer v4.0  (Tools/Shadow/)
 // =============================================================================

@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkFluidGrid.h
+ * @brief La fumée : un fluide eulérien sur grille 3D (advection semi-lagrangienne puis projection de la
+ *        pression).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkFluidGrid.h — FUMÉE : fluide EULÉRIEN sur grille 3D (2026-09-05).

@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkFluidGridRaymarch.h
+ * @brief Le rendu de volume d'une NkFluidGrid par marche de rayon, de l'avant vers l'arrière.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkFluidGridRaymarch.h — RENDU DE VOLUME d'une NkFluidGrid par MARCHE DE RAYON.

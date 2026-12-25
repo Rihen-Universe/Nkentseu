@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkForceField.h
+ * @brief Le vent : un champ de forces externe commun, lu par les particules et par le fluide SPH, sur le
+ *        processeur et sur le GPU.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkForceField.h — le VENT : une source de force externe commune (2026-09-05).

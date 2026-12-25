@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkVirtualShadowMaps.h
+ * @brief Les ombres de plusieurs lumières dans un seul système (cascades directionnelles, spots, points),
+ *        rangées dans un atlas.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkVirtualShadowMaps.h — NKRenderer Tools/Shadow (style UE5 simplifie)
 //
