@@ -25,7 +25,8 @@
  * @brief NkLogger : un journal nommé, avec son niveau, son motif et ses destinations (sinks).
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/premier_journal.cpp
- * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkLogger.md
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/logger_principal.cpp (les fragments de a_compiler/NkLogger.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkLogger.md (trace des fragments)
  */
 
 #pragma once

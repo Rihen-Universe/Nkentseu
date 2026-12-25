@@ -1,0 +1,22 @@
+[INF] [MyApp.Main] Application started v2.5
+[DBG] [MyApp.Main] Config loaded from config.ini
+sinks : 2, niveau : debug, fichier : contient Info
+le Debug est-il dans le fichier : non
+[INF] Processing request 17 for user alice
+[DBG] Payload: {"id": 17, "action": "export"}
+[INF] Received 10 bytes from legacy system: abcde
+[WRN] Deprecated API called with length=10
+[INF] Health check passed
+[WRN] Memory usage above threshold
+[ERR] Connection timeout to database
+[INF] Status: 12 services up
+[DBG] custom_file.cpp:42 CustomFunction : Custom source metadata attached to this message
+[INF] :  : sans Source : les metadonnees ont ete consommees
+[INF] Event sauvegarde succeeded (code 200)
+[WRN] Event redirection warning: code 301
+[ERR] Event connexion failed with code 503
+[ERR] Event connexion failed with code 503
+[INF] Global : Global log message
+[INF] message par macro 1
+[INF] avec accolades {0}
+[WRN] avertissement par macro

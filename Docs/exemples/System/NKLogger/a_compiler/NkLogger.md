@@ -11,6 +11,15 @@ Il combine formatage positionnel, style printf et stream-style pour flexibilité
 
 ## Exemple 1 : Configuration basique d'un logger avec sinks multiples
 
+**Compilés le 25/12/2026 : `../logger_principal.cpp`** (sortie vérifiée par `../logger_principal.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- `NKLogger/NkConsoleSink.h` et `NKLogger/NkFileSink.h` sont en réalité `NKLogger/Sinks/NkConsoleSink.h` et `Sinks/NkFileSink.h` ; `core::Config`, `NkLogLevelFromString` (le nom réel est `NkStringToLogLevel`), `NkMemorySink`, `NkFileSink("app.log")` sans dossier créé ne sont pas utilisables comme écrits.
+- `logger.Info(preformatted)` avec un `NkString` NE COMPILE PAS (conversion ambiguë vers `NkStringView`) : passer `preformatted.CStr()`. `Logf(niveau, fichier, ligne, fonction, format, ...)` existe, comme le fragment l'écrit, mais la macro `LOG_WITH_CONTEXT` avec `##__VA_ARGS__` n'est pas reprise : `Source(...)` suffit.
+- Les macros `NK_LOG_TRACE/DEBUG/INFO/WARN/ERROR/CRITICAL/FATAL(pointeurLogger, ...)` et `NK_LOG_FLUSH` EXISTENT dans `NkLogger.h` (au contraire de ce qu'on lit dans d'autres pages) : elles prennent un POINTEUR de logger et appellent `Logf` en style printf. `NK_LOG_INFO(p, "x {0}", 1)` écrit donc `x {0}` ; il faut `"x %d"`.
+- Les métadonnées de `Source()` sont consommées par le message suivant (le message d'après affiche `:  :` avec le motif `%s:%# %F`). Le motif du logger s'impose aux sinks ; le niveau d'un sink filtre ensuite (le message Debug n'atteint pas le fichier de niveau Info). Les messages sont nettoyés : « les metadonnees ont ete consommees » (accents retirés par `NkSanitizeLogText`, comme le dit la page).
+- `SetLevel` et `SetEnabled` fonctionnent à chaud : un logger désactivé n'écrit plus rien (l'exemple 6 le montre).
+
 ```cpp fragment
 #include <NKLogger/NkLogger.h>
 #include <NKLogger/NkConsoleSink.h>
