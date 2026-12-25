@@ -188,16 +188,16 @@ namespace nkentseu {
 			// (09/12/2026, hall-temps-reel-13) d'abord le fichier qui porte la cle, puis l'ancien nom (relu seulement)
 			const bool aCle = NkRrCheminCle(nom, cle, "", b.fichier, sizeof(b.fichier));
 			if (!refaire && aCle && NkClRelire(b.fichier, cle, a, v)) {
-				b.origine = NkRrOrigine::Relue;
+				b.origine = NkRrOrigine::NK_RrOrigine_Relue;
 				return true;
 			}
 			if (!refaire && cle != 0u && nom && NkClRelire(nom, cle, a, v)) {
-				b.origine = NkRrOrigine::RelueAncien;
+				b.origine = NkRrOrigine::NK_RrOrigine_Relue_Ancien;
 				(void)NkSnprintf(b.fichier, sizeof(b.fichier), "%s", nom);
 				return true;
 			}
 			const bool ok = NkClCuire(a, r, rg, carteGraphique ? &NkTcSondesGPU : nullptr, v, &b.carte, groupe);
-			b.origine = ok ? NkRrOrigine::Cuite : NkRrOrigine::Refusee;
+			b.origine = ok ? NkRrOrigine::NK_RrOrigine_Cuite : NkRrOrigine::NK_RrOrigine_Refusee;
 			// (09/12/2026, hall-temps-reel-13) ecrite sous le nom qui porte la cle, jamais sous l'ancien nom (qu'une autre
 			// liste, d'une autre cle, a pu ecrire)
 			b.gardee = ok && aCle && NkClEcrire(b.fichier, cle, a, v);
@@ -211,19 +211,19 @@ namespace nkentseu {
 				cle ^= 0x9E3779B97F4A7C15ull;
 			(void)NkRrCheminCle(nom, cle, ".reflets", b.fichier, sizeof(b.fichier));
 			if (!refaire && b.fichier[0] && NkSrRelire(b.fichier, cle, r, v)) {
-				b.origine = NkRrOrigine::Relue;
+				b.origine = NkRrOrigine::NK_RrOrigine_Relue;
 				return true;
 			}
 			char ancien[544] = {0};
 			if (cle != 0u && nom && nom[0])
 				(void)NkSnprintf(ancien, sizeof(ancien), "%s.reflets", nom);
 			if (!refaire && ancien[0] && NkSrRelire(ancien, cle, r, v)) {
-				b.origine = NkRrOrigine::RelueAncien;
+				b.origine = NkRrOrigine::NK_RrOrigine_Relue_Ancien;
 				(void)NkSnprintf(b.fichier, sizeof(b.fichier), "%s", ancien);
 				return true;
 			}
 			const bool ok = NkSrCuire(r, rg, carteGraphique ? &NkTcSondesGPU : nullptr, v, &b.reflets, groupe);
-			b.origine = ok ? NkRrOrigine::Cuite : NkRrOrigine::Refusee;
+			b.origine = ok ? NkRrOrigine::NK_RrOrigine_Cuite : NkRrOrigine::NK_RrOrigine_Refusee;
 			b.gardee = ok && b.fichier[0] && NkSrEcrire(b.fichier, cle, r, v);
 			return ok;
 		}
@@ -284,17 +284,17 @@ namespace nkentseu {
 
 		const char *NkRrNomLecture(NkRrLecture l) {
 			switch (l) {
-				case NkRrLecture::Lue:
+				case NkRrLecture::NK_RrLecture_Lue:
 					return "lue";
-				case NkRrLecture::Absente:
+				case NkRrLecture::NK_RrLecture_Absente:
 					return "absente";
-				case NkRrLecture::Etrangere:
+				case NkRrLecture::NK_RrLecture_Etrangere:
 					return "pas un fichier de lumiere (ou une autre version)";
-				case NkRrLecture::Tronquee:
+				case NkRrLecture::NK_RrLecture_Tronquee:
 					return "tronquee";
-				case NkRrLecture::AutreScene:
+				case NkRrLecture::NK_RrLecture_Autre_Scene:
 					return "celle d'autres surfaces : a refaire";
-				case NkRrLecture::SansReflets: // (24/12/2026, rendu-tr-socle-37)
+				case NkRrLecture::NK_RrLecture_Sans_Reflets: // (24/12/2026, rendu-tr-socle-37)
 					return "sans les sondes de reflet que le bloc demande : a recuire";
 			}
 			return "?";
@@ -302,8 +302,8 @@ namespace nkentseu {
 
 		// (24/12/2026, rendu-tr-socle-37) voir l'en-tete : un fichier sans aucune sonde de reflet, quand le bloc en demande, est refuse
 		NkRrLecture NkRrLectureSelonReflets(NkRrLecture l, int32 demandees, int32 dansFichier) {
-			if (l == NkRrLecture::Lue && demandees > 0 && dansFichier <= 0 && !Mutation("reflets"))
-				return NkRrLecture::SansReflets;
+			if (l == NkRrLecture::NK_RrLecture_Lue && demandees > 0 && dansFichier <= 0 && !Mutation("reflets"))
+				return NkRrLecture::NK_RrLecture_Sans_Reflets;
 			return l;
 		}
 
@@ -356,26 +356,26 @@ namespace nkentseu {
 
 		NkRrLecture NkRrRelireLumiere(const char *chemin, const NkClAtlas &a, const NkSdGrille &g, NkRrPrecalculApplique &p) {
 			if (!chemin || !chemin[0] || !NkFile::Exists(chemin))
-				return NkRrLecture::Absente;
+				return NkRrLecture::NK_RrLecture_Absente;
 			const NkVector<nk_uint8> f = NkFile::ReadAllBytes(chemin);
 			LaEntete e;
 			if (f.Size() < sizeof(LaEntete))
-				return NkRrLecture::Etrangere;
+				return NkRrLecture::NK_RrLecture_Etrangere;
 			memory::NkCopy(&e, f.Data(), sizeof(LaEntete));
 			if (e.magie != kLaMagie || e.version != kLaVersion)
-				return NkRrLecture::Etrangere;
+				return NkRrLecture::NK_RrLecture_Etrangere;
 			if (e.W <= 0 || e.H <= 0 || e.D <= 0 || e.W > 2048 || e.H > 2048 || e.D > 2048)
-				return NkRrLecture::Tronquee;
+				return NkRrLecture::NK_RrLecture_Tronquee;
 			const usize octets = (usize)e.W * (usize)e.H * (usize)e.D * 4u * sizeof(uint16);
 			if (f.Size() != sizeof(LaEntete) + octets)
-				return NkRrLecture::Tronquee;
+				return NkRrLecture::NK_RrLecture_Tronquee;
 			const NkRrEmpreinte emp = NkRrEmpreinteAtlas(a);
 			const int32 tranches = a.Pret() ? a.tranches : 0;
 			const bool memes = e.disposition == emp.disposition && Proche(e.milieu, emp.milieu, 1e-3f) && e.nx == g.nx && e.ny == g.ny &&
 							   e.nz == g.nz && Proche(e.origine, g.origine, 1e-3f) && math::NkFabs(e.pas - g.pas) <= 1e-4f &&
 							   e.D == 2 * g.ny + tranches + 2 * e.reflets;
 			if (!memes && !Mutation("empreinte"))
-				return NkRrLecture::AutreScene;
+				return NkRrLecture::NK_RrLecture_Autre_Scene;
 			NkSdVolume &v = p.volume;
 			for (int32 q = 0; q < 3; ++q)
 				v.grille.origine[q] = e.origine[q];
@@ -390,7 +390,7 @@ namespace nkentseu {
 			v.texels.Resize(octets / sizeof(uint16));
 			memory::NkCopy(v.texels.Data(), f.Data() + sizeof(LaEntete), octets);
 			p.mode = e.mode;
-			return NkRrLecture::Lue;
+			return NkRrLecture::NK_RrLecture_Lue;
 		}
 
 		// ── LE CHARGEMENT D'UNE SCENE ────────────────────────────────────────────────────────────────────────────────
@@ -419,7 +419,7 @@ namespace nkentseu {
 			b.lecture = NkRrRelireLumiere(b.fichier, atlas, g, p);
 			// (24/12/2026, rendu-tr-socle-37) les sondes de reflet que la qualite du bloc demande (NkRrLectureSelonReflets)
 			b.lecture = NkRrLectureSelonReflets(b.lecture, reg.reflets, p.volume.reflets);
-			if (b.lecture == NkRrLecture::Lue)
+			if (b.lecture == NkRrLecture::NK_RrLecture_Lue)
 				return true;
 			// les surfaces gardent des uv2 qui ne menent nulle part : sans sondes liees, le nuanceur ne les lit pas ; mais une
 			// lumiere d'ailleurs, liee plus tard, les lirait de travers
@@ -564,7 +564,7 @@ namespace nkentseu {
 				usize faux = p.volume.texels.Size() == v.texels.Size() ? 0u : 1u;
 				for (usize k = 0; faux == 0u && k < v.texels.Size(); ++k)
 					faux += p.volume.texels[k] != v.texels[k] ? 1u : 0u;
-				verdict(ecrit && l == NkRrLecture::Lue && faux == 0u && p.mode == 2.125f && p.volume.reflets == 3 && p.volume.D == v.D &&
+				verdict(ecrit && l == NkRrLecture::NK_RrLecture_Lue && faux == 0u && p.mode == 2.125f && p.volume.reflets == 3 && p.volume.D == v.D &&
 							Proche(p.volume.grille.origine, g.origine, 0.f),
 						"la lumiere entiere relue : volume a l'octet, grille, reflets et mode");
 			}
@@ -578,7 +578,7 @@ namespace nkentseu {
 				int32 uv = autre.s[0].Size() == a.s[0].Size() ? 0 : 1;
 				for (usize k = 0; uv == 0 && k < a.s[0].Size(); ++k)
 					uv += (autre.s[0][k].uv2.x != a.s[0][k].uv2.x || autre.s[0][k].uv2.y != a.s[0][k].uv2.y) ? 1 : 0;
-				verdict(uv == 0 && NkRrRelireLumiere(nklp, at2, g, p) == NkRrLecture::Lue,
+				verdict(uv == 0 && NkRrRelireLumiere(nklp, at2, g, p) == NkRrLecture::NK_RrLecture_Lue,
 						"la meme scene dans une autre application (arrondis) : memes uv2, fichier accepte");
 				// une AUTRE scene : le mur plus long d'un demi-metre
 				PieceBanc loin;
@@ -588,7 +588,7 @@ namespace nkentseu {
 				(void)NkRrPlacerGrilleSondes(loin.mn, loin.mx, 0.5f, kNkLaBudgetSondes, g3);
 				(void)NkRrPlacerCarteLumiere(loin.f, 4u, g3, rc, at3, bp2);
 				NkRrPrecalculApplique q;
-				verdict(NkRrRelireLumiere(nklp, at3, g3, q) == NkRrLecture::AutreScene && q.volume.texels.Empty(),
+				verdict(NkRrRelireLumiere(nklp, at3, g3, q) == NkRrLecture::NK_RrLecture_Autre_Scene && q.volume.texels.Empty(),
 						"le fichier d'une autre scene est refuse, rien n'est pose");
 			}
 			{
@@ -601,8 +601,8 @@ namespace nkentseu {
 				(void)NkFile::WriteAllBytes(court, f);
 				f[0] = 0;
 				(void)NkFile::WriteAllBytes(faux, f);
-				verdict(NkRrRelireLumiere(court, at, g, q) == NkRrLecture::Tronquee && NkRrRelireLumiere(faux, at, g, q) == NkRrLecture::Etrangere &&
-							NkRrRelireLumiere("x/pas_de_fichier.nklp", at, g, q) == NkRrLecture::Absente,
+				verdict(NkRrRelireLumiere(court, at, g, q) == NkRrLecture::NK_RrLecture_Tronquee && NkRrRelireLumiere(faux, at, g, q) == NkRrLecture::NK_RrLecture_Etrangere &&
+							NkRrRelireLumiere("x/pas_de_fichier.nklp", at, g, q) == NkRrLecture::NK_RrLecture_Absente,
 						"un fichier tronque, etranger ou absent : chacun son nom");
 				(void)NkFile::Delete(court);
 				(void)NkFile::Delete(faux);
@@ -646,8 +646,8 @@ namespace nkentseu {
 					NkRrPrecalculApplique q1;
 					NkRrBilanChargement b1;
 					const bool pris0 = NkRrChargerLumierePrecalculee(scene, sans2.f, 4u, sans2.mn, sans2.mx, q1, b1);
-					verdict(ecrit0 && !pris && b0.lecture == NkRrLecture::SansReflets && sans.AvecUv2(0) == 0 && pris0 &&
-								b1.lecture == NkRrLecture::Lue && q1.volume.reflets == 0,
+					verdict(ecrit0 && !pris && b0.lecture == NkRrLecture::NK_RrLecture_Sans_Reflets && sans.AvecUv2(0) == 0 && pris0 &&
+								b1.lecture == NkRrLecture::NK_RrLecture_Lue && q1.volume.reflets == 0,
 							"un fichier SANS sondes de reflet que la qualite demande : refuse ; « reflets 0 » au bloc : accepte");
 					(void)NkFile::WriteAllText(scene, texte); // le bloc d'avant, et le fichier d'avant, pour la suite
 					(void)NkRrEcrireLumiere(nklp, at, v, 2.125f);

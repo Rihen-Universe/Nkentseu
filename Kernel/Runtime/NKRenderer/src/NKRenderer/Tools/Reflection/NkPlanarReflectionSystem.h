@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkPlanarReflectionSystem.h
+ * @brief Les reflets plans automatiques : l'application enregistre des plans, le renderer gère leurs cibles
+ *        de rendu et leurs passes.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkPlanarReflectionSystem.h  — NKRenderer Tools/Reflection
 //
@@ -38,11 +45,11 @@ namespace nkentseu {
 		class NkTextureLibrary;
 
 		// Mode d'affichage des faces du sol miroir (style Blender) :
-		//   FRONT_ONLY = face avant visible avec reflet, face arriere = discard
-		//   BACK_ONLY  = face arriere visible (debug surtout), face avant = discard
+		//   NK_PlanarFaceMode_Front_Only = face avant visible avec reflet, face arriere = discard
+		//   NK_PlanarFaceMode_Back_Only  = face arriere visible (debug surtout), face avant = discard
 		//   BOTH       = les deux faces visibles, chacune avec son propre RT
 		//                (twoSided force auto -> active la 2eme passe miroir)
-		enum class NkPlanarFaceMode : uint8 { FRONT_ONLY = 0, BACK_ONLY = 1, BOTH = 2 };
+		enum class NkPlanarFaceMode : uint8 { NK_PlanarFaceMode_Front_Only = 0, NK_PlanarFaceMode_Back_Only = 1, NK_PlanarFaceMode_Both = 2 };
 
 		struct NkPlanarReflectionDesc {
 				// Plane equation : N . (P - point) = 0. Normale orientee vers le
@@ -65,7 +72,7 @@ namespace nkentseu {
 				// Cull mode pour le sol miroir lui-meme (lecture par le shader
 				// via uniform faceMode dans le UBO materiau). Independant du
 				// pipeline cullMode.
-				NkPlanarFaceMode faceMode = NkPlanarFaceMode::FRONT_ONLY;
+				NkPlanarFaceMode faceMode = NkPlanarFaceMode::NK_PlanarFaceMode_Front_Only;
 
 				// Si true : alloue un 2eme RT pour la face arriere (objets cote -N)
 				// et fait une passe miroir supplementaire avec clip plane inverse.

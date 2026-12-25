@@ -440,7 +440,7 @@ static void MergeBattery() {
 				m2.verts[i].sel = 1;
 		}
 		NkMergeParams mp;
-		mp.mode = NkMergeParams::Collapse;
+		mp.mode = NkMergeParams::NK_Mode_Collapse;
 		const bool ok = m2.MergeSelectedVerts(mp);
 		Emit("cube/merge-collapse-2ilots", Signature(m2));
 		(void)ok;
@@ -453,7 +453,7 @@ static void MergeBattery() {
 		m2.BuildFromIndexed(v.Data(), (uint32)v.Size(), idx.Data(), (uint32)idx.Size(), true);
 		m2.SelectAll();
 		NkMergeParams mp;
-		mp.mode = NkMergeParams::ByDistance;
+		mp.mode = NkMergeParams::NK_Mode_By_Distance;
 		mp.distance = 0.1f; // < arete (1.0) : aucune fusion inter-coins attendue
 		const bool ok = m2.MergeSelectedVerts(mp);
 		char nm[96];
@@ -474,9 +474,9 @@ static void ExtrudeBattery() {
 			const char *name;
 			int32 dir;
 	};
-	const Case cs[3] = {{"region", NkExtrudeParams::Region},
-						{"along-normals", NkExtrudeParams::AlongNormals},
-						{"to-cursor", NkExtrudeParams::ToCursor}};
+	const Case cs[3] = {{"region", NkExtrudeParams::NK_Direction_Region},
+						{"along-normals", NkExtrudeParams::NK_Direction_Along_Normals},
+						{"to-cursor", NkExtrudeParams::NK_Direction_To_Cursor}};
 	for (int32 i = 0; i < 3; i++) {
 		NkEditMesh m;
 		m.BuildFromIndexed(v.Data(), (uint32)v.Size(), idx.Data(), (uint32)idx.Size(), true);
@@ -509,8 +509,8 @@ static void Lot5Battery() {
 			bool symX;
 	};
 	const Case cs[4] = {{"move-simple", false, 0, false},
-						{"move-proportional-smooth", true, NkProportionalParams::Smooth, false},
-						{"move-proportional-sharp", true, NkProportionalParams::Sharp, false},
+						{"move-proportional-smooth", true, NkProportionalParams::NK_Falloff_Smooth, false},
+						{"move-proportional-sharp", true, NkProportionalParams::NK_Falloff_Sharp, false},
 						{"move-symetrie-X", false, 0, true}};
 	for (int32 i = 0; i < 4; i++) {
 		NkEditMesh m;
@@ -533,13 +533,13 @@ static void Lot5Battery() {
 		char buf[256];
 		snprintf(buf, sizeof(buf),
 				 "smooth(0,.25,.5,.75)=%.3f/%.3f/%.3f/%.3f sphere(.5)=%.3f sharp(.5)=%.3f const(.9)=%.3f",
-				 (double)NkEditMesh::ProportionalWeight(0.f, 1.f, NkProportionalParams::Smooth),
-				 (double)NkEditMesh::ProportionalWeight(0.25f, 1.f, NkProportionalParams::Smooth),
-				 (double)NkEditMesh::ProportionalWeight(0.5f, 1.f, NkProportionalParams::Smooth),
-				 (double)NkEditMesh::ProportionalWeight(0.75f, 1.f, NkProportionalParams::Smooth),
-				 (double)NkEditMesh::ProportionalWeight(0.5f, 1.f, NkProportionalParams::Sphere),
-				 (double)NkEditMesh::ProportionalWeight(0.5f, 1.f, NkProportionalParams::Sharp),
-				 (double)NkEditMesh::ProportionalWeight(0.9f, 1.f, NkProportionalParams::Constant));
+				 (double)NkEditMesh::ProportionalWeight(0.f, 1.f, NkProportionalParams::NK_Falloff_Smooth),
+				 (double)NkEditMesh::ProportionalWeight(0.25f, 1.f, NkProportionalParams::NK_Falloff_Smooth),
+				 (double)NkEditMesh::ProportionalWeight(0.5f, 1.f, NkProportionalParams::NK_Falloff_Smooth),
+				 (double)NkEditMesh::ProportionalWeight(0.75f, 1.f, NkProportionalParams::NK_Falloff_Smooth),
+				 (double)NkEditMesh::ProportionalWeight(0.5f, 1.f, NkProportionalParams::NK_Falloff_Sphere),
+				 (double)NkEditMesh::ProportionalWeight(0.5f, 1.f, NkProportionalParams::NK_Falloff_Sharp),
+				 (double)NkEditMesh::ProportionalWeight(0.9f, 1.f, NkProportionalParams::NK_Falloff_Constant));
 		if (gLineCount < 512) {
 			snprintf(gLines[gLineCount], 256, "%-34s %s", "courbes/influence", buf);
 			gLineCount++;
@@ -594,13 +594,13 @@ static void SelOrderBattery() {
 		// maillage resultant en porte la trace, donc la signature suffit.
 		NkEditMesh mf = m;
 		NkMergeParams mp;
-		mp.mode = NkMergeParams::First;
+		mp.mode = NkMergeParams::NK_Mode_First;
 		const bool okF = mf.MergeSelectedVerts(mp);
 		char nm[96];
 		snprintf(nm, sizeof(nm), "ordre/merge-first-%s%s", rev ? "BA" : "AB", okF ? "" : " [REFUSE]");
 		Emit(nm, Signature(mf));
 		NkEditMesh ml = m;
-		mp.mode = NkMergeParams::Last;
+		mp.mode = NkMergeParams::NK_Mode_Last;
 		const bool okL = ml.MergeSelectedVerts(mp);
 		snprintf(nm, sizeof(nm), "ordre/merge-last-%s%s", rev ? "BA" : "AB", okL ? "" : " [REFUSE]");
 		Emit(nm, Signature(ml));
@@ -936,7 +936,7 @@ static void CatmullBattery() {
 		NkEditMesh m;
 		m.BuildFromIndexed(v.Data(), (uint32)v.Size(), idx.Data(), (uint32)idx.Size(), true);
 		NkMeshModifier mod;
-		mod.type = NkModifierType::Subsurf;
+		mod.type = NkModifierType::NK_ModifierType_Subsurf;
 		mod.subsurfSimple = true;
 		mod.subsurfLevels = 1;
 		mod.Apply(m);
@@ -954,7 +954,7 @@ static void CatmullBattery() {
 		NkEditMesh m;
 		m.BuildFromIndexed(v.Data(), (uint32)v.Size(), idx.Data(), (uint32)idx.Size(), true);
 		NkMeshModifier mod;
-		mod.type = NkModifierType::Subsurf;
+		mod.type = NkModifierType::NK_ModifierType_Subsurf;
 		mod.subsurfSimple = false;
 		mod.subsurfLevels = lv;
 		mod.Apply(m);
@@ -1014,10 +1014,10 @@ static void ModStackBattery() {
 	base.BuildFromIndexed(v.Data(), (uint32)v.Size(), idx.Data(), (uint32)idx.Size(), true);
 
 	NkMeshModifier mir;
-	mir.type = NkModifierType::Mirror;
+	mir.type = NkModifierType::NK_ModifierType_Mirror;
 	mir.mirrorAxis = 0;
 	NkMeshModifier arr;
-	arr.type = NkModifierType::Array;
+	arr.type = NkModifierType::NK_ModifierType_Array;
 	arr.arrayCount = 3;
 	arr.arrayOffset = {2.f, 0.f, 0.f};
 
@@ -1066,7 +1066,7 @@ static void ModStackBattery() {
 		const uint32 n0 = st.Count();
 		st.Duplicate(0); // la copie s'insere JUSTE APRES l'original
 		const uint32 n1 = st.Count();
-		const bool dupAfter = (st.Count() >= 2) && (st.modifiers[1].type == NkModifierType::Mirror);
+		const bool dupAfter = (st.Count() >= 2) && (st.modifiers[1].type == NkModifierType::NK_ModifierType_Mirror);
 		const bool idNeuf = (st.Count() >= 2) && (st.modifiers[1].id != st.modifiers[0].id);
 		st.Remove(1);
 		const uint32 n2 = st.Count();
@@ -1130,10 +1130,10 @@ static void ModStackBattery() {
 			NkModifierParams((NkModifierType)t, n);
 			tot += n;
 		}
-		snprintf(buf, sizeof(buf), "%s=%u %s=%u %s=%u total=%u", NkModifierTypeName(NkModifierType::Mirror),
-				 NkMeshModifier{NkModifierType::Mirror}.ParamCount(), NkModifierTypeName(NkModifierType::Array),
-				 NkMeshModifier{NkModifierType::Array}.ParamCount(), NkModifierTypeName(NkModifierType::Subsurf),
-				 NkMeshModifier{NkModifierType::Subsurf}.ParamCount(), tot);
+		snprintf(buf, sizeof(buf), "%s=%u %s=%u %s=%u total=%u", NkModifierTypeName(NkModifierType::NK_ModifierType_Mirror),
+				 NkMeshModifier{NkModifierType::NK_ModifierType_Mirror}.ParamCount(), NkModifierTypeName(NkModifierType::NK_ModifierType_Array),
+				 NkMeshModifier{NkModifierType::NK_ModifierType_Array}.ParamCount(), NkModifierTypeName(NkModifierType::NK_ModifierType_Subsurf),
+				 NkMeshModifier{NkModifierType::NK_ModifierType_Subsurf}.ParamCount(), tot);
 		if (gLineCount < 512) {
 			snprintf(gLines[gLineCount], 256, "%-34s %s", "pile/inventaire-parametres", buf);
 			gLineCount++;
@@ -1182,7 +1182,7 @@ static void ModsBattery() {
 	  // bord=0 apres, alors que la grille en avait 32.
 		NkEditMesh m = mk(true);
 		NkMeshModifier mod;
-		mod.type = NkModifierType::Solidify;
+		mod.type = NkModifierType::NK_ModifierType_Solidify;
 		mod.solidifyThickness = 0.1f;
 		mod.solidifyRim = true;
 		mod.Apply(m);
@@ -1191,7 +1191,7 @@ static void ModsBattery() {
 	{ // Sans bordure : la coque reste OUVERTE -> le bord doit reapparaitre.
 		NkEditMesh m = mk(true);
 		NkMeshModifier mod;
-		mod.type = NkModifierType::Solidify;
+		mod.type = NkModifierType::NK_ModifierType_Solidify;
 		mod.solidifyThickness = 0.1f;
 		mod.solidifyRim = false;
 		mod.Apply(m);
@@ -1200,7 +1200,7 @@ static void ModsBattery() {
 	{
 		NkEditMesh m = mk(false);
 		NkMeshModifier mod;
-		mod.type = NkModifierType::Triangulate;
+		mod.type = NkModifierType::NK_ModifierType_Triangulate;
 		mod.triangulateMinVerts = 4;
 		mod.Apply(m);
 		Emit("mod/triangulate-cube", Signature(m));
@@ -1208,7 +1208,7 @@ static void ModsBattery() {
 	{ // minVerts = 5 : les quads du cube doivent RESTER des quads.
 		NkEditMesh m = mk(false);
 		NkMeshModifier mod;
-		mod.type = NkModifierType::Triangulate;
+		mod.type = NkModifierType::NK_ModifierType_Triangulate;
 		mod.triangulateMinVerts = 5;
 		mod.Apply(m);
 		Emit("mod/triangulate-min5-inerte", Signature(m));
@@ -1216,7 +1216,7 @@ static void ModsBattery() {
 	{
 		NkEditMesh m = mk(false);
 		NkMeshModifier mod;
-		mod.type = NkModifierType::Weld;
+		mod.type = NkModifierType::NK_ModifierType_Weld;
 		mod.weldDistance = 0.6f; // > demi-arete : des coins voisins doivent fusionner
 		mod.Apply(m);
 		Emit("mod/weld-0.6", Signature(m));
@@ -1224,7 +1224,7 @@ static void ModsBattery() {
 	{
 		NkEditMesh m = mk(false);
 		NkMeshModifier mod;
-		mod.type = NkModifierType::Bevel;
+		mod.type = NkModifierType::NK_ModifierType_Bevel;
 		mod.bevelWidth = 0.1f;
 		mod.bevelSegments = 1;
 		mod.Apply(m);
@@ -1233,7 +1233,7 @@ static void ModsBattery() {
 	{
 		NkEditMesh m = mk(true);
 		NkMeshModifier mod;
-		mod.type = NkModifierType::Screw;
+		mod.type = NkModifierType::NK_ModifierType_Screw;
 		mod.screwSteps = 6;
 		mod.screwAngle = 180.f;
 		mod.Apply(m);
@@ -1242,14 +1242,14 @@ static void ModsBattery() {
 	{
 		NkEditMesh m = mk(false);
 		NkMeshModifier mod;
-		mod.type = NkModifierType::EdgeSplit;
+		mod.type = NkModifierType::NK_ModifierType_Edge_Split;
 		mod.Apply(m);
 		Emit("mod/edgesplit-cube", Signature(m));
 	}
 	{
 		NkEditMesh m = mk(false);
 		NkMeshModifier mod;
-		mod.type = NkModifierType::Decimate;
+		mod.type = NkModifierType::NK_ModifierType_Decimate;
 		mod.Apply(m);
 		Emit("mod/decimate-cube", Signature(m));
 	}
@@ -1258,7 +1258,7 @@ static void ModsBattery() {
 		for (int32 k = 0; k < 2; k++) {
 			NkEditMesh m = mk(false);
 			NkMeshModifier mod;
-			mod.type = NkModifierType::Build;
+			mod.type = NkModifierType::NK_ModifierType_Build;
 			mod.buildRatio = k ? 1.f : 0.5f;
 			mod.Apply(m);
 			Emit(k ? "mod/build-1.0" : "mod/build-0.5", Signature(m));
@@ -1274,7 +1274,7 @@ static void ModsBattery() {
 		m.SetVertSelection(fl.Data(), (uint32)fl.Size());
 		(void)pa;
 		NkMeshModifier mod;
-		mod.type = NkModifierType::Mask;
+		mod.type = NkModifierType::NK_ModifierType_Mask;
 		mod.Apply(m);
 		Emit("mod/mask-face-avant", Signature(m));
 	}
@@ -1303,7 +1303,7 @@ static void ModsBattery() {
 					b0 = d;
 			}
 			NkMeshModifier mod;
-			mod.type = NkModifierType::Cast;
+			mod.type = NkModifierType::NK_ModifierType_Cast;
 			mod.castType = t % 3;
 			mod.castFactor = 1.f;
 			mod.Apply(m);
@@ -1331,7 +1331,7 @@ static void ModsBattery() {
 			NkEditMesh m = mk(false);
 			const float32 r0 = rayonMax(m);
 			NkMeshModifier mod;
-			mod.type = NkModifierType::SimpleDeform;
+			mod.type = NkModifierType::NK_ModifierType_Simple_Deform;
 			mod.deformMode = d;
 			mod.deformAngle = 90.f;
 			mod.deformFactor = 0.5f;
@@ -1346,7 +1346,7 @@ static void ModsBattery() {
 		NkEditMesh m = mk(false);
 		const float32 r0 = rayonMax(m);
 		NkMeshModifier mod;
-		mod.type = NkModifierType::Smooth;
+		mod.type = NkModifierType::NK_ModifierType_Smooth;
 		mod.smoothFactor = 0.5f;
 		mod.smoothRepeat = 3;
 		mod.Apply(m);
@@ -1361,7 +1361,7 @@ static void ModsBattery() {
 		for (int32 k = 0; k < 2; k++) {
 			NkEditMesh m = mk(true);
 			NkMeshModifier mod;
-			mod.type = NkModifierType::Wave;
+			mod.type = NkModifierType::NK_ModifierType_Wave;
 			mod.waveHeight = 0.3f;
 			mod.waveWidth = 0.2f;
 			mod.wavePhase = k ? 1.57f : 0.f;
@@ -1379,7 +1379,7 @@ static void ModsBattery() {
 		for (int32 k = 0; k < 2; k++) {
 			NkEditMesh m = mk(false);
 			NkMeshModifier mod;
-			mod.type = NkModifierType::SmoothByAngle;
+			mod.type = NkModifierType::NK_ModifierType_Smooth_By_Angle;
 			mod.autoSmoothAngle = k ? 100.f : 30.f;
 			mod.Apply(m);
 			uint32 sm = 0, fl2 = 0;
@@ -1401,7 +1401,7 @@ static void ModsBattery() {
 	// INVENTAIRE : ce que l'editeur de courbes verra.
 	{
 		uint32 tot = 0, types = 0;
-		for (int32 t = 0; t <= (int32)NkModifierType::SmoothByAngle; t++) {
+		for (int32 t = 0; t <= (int32)NkModifierType::NK_ModifierType_Smooth_By_Angle; t++) {
 			uint32 n = 0;
 			NkModifierParams((NkModifierType)t, n);
 			tot += n;
@@ -3529,7 +3529,7 @@ static void MaterialBattery() {
 		const uint32 vAvant = (uint32)m.verts.Size();
 		m.SelectAll();
 		NkMergeParams mp;
-		mp.mode = NkMergeParams::ByDistance;
+		mp.mode = NkMergeParams::NK_Mode_By_Distance;
 		mp.distance = 0.001f;
 		const bool ok = m.MergeSelectedVerts(mp);
 		Put("{0:<34} slot1 {1} -> {2} | sommets {3} -> {4} ok={5}", "mat/survie-soudure", avant, countMat(m, 1),
@@ -5423,9 +5423,9 @@ static void AccessBattery() {
 	// (miroir puis tableau ne donne pas tableau puis miroir).
 	{
 		NkMeshModifier mir;
-		mir.type = NkModifierType::Mirror;
+		mir.type = NkModifierType::NK_ModifierType_Mirror;
 		NkMeshModifier arr;
-		arr.type = NkModifierType::Array;
+		arr.type = NkModifierType::NK_ModifierType_Array;
 		arr.arrayCount = 3;
 		NkModifierStack st;
 		const uint32 idMir = st.Add(mir);
@@ -5466,7 +5466,7 @@ static void AccessBattery() {
 				facesAvant++;
 
 		NkMeshEditCommand c;
-		c.op = NkMeshEditOp::Subdivide;
+		c.op = NkMeshEditOp::NK_MeshEditOp_Subdivide;
 		c.subdiv.cuts = 1;
 		for (uint32 i = 0; i < (uint32)base.verts.Size(); ++i)
 			c.selection.PushBack(i);
@@ -5479,7 +5479,7 @@ static void AccessBattery() {
 		const uint32 n2 = rec.Count();
 		// `At` doit rendre ce qui a ete empile, sinon le rejeu porterait sur
 		// autre chose que la session enregistree.
-		const int32 relu = (rec.Count() == 2u && rec.At(0).op == NkMeshEditOp::Subdivide) ? 1 : 0;
+		const int32 relu = (rec.Count() == 2u && rec.At(0).op == NkMeshEditOp::NK_MeshEditOp_Subdivide) ? 1 : 0;
 
 		NkEditMesh cible = base;
 		const uint32 applique = rec.ReplayOnto(cible);
@@ -6050,7 +6050,7 @@ static void SmoothHeritageBattery() {
 				ok = m.InsetSelectedFaces(ip);
 			} else {
 				NkMergeParams mp;
-				mp.mode = NkMergeParams::ByDistance;
+				mp.mode = NkMergeParams::NK_Mode_By_Distance;
 				mp.distance = 0.001f;
 				ok = m.MergeSelectedVerts(mp);
 			}
@@ -6437,7 +6437,7 @@ static void MatModBattery() {
 		NkEditMesh m;
 		cubePeint(m);
 		NkMeshModifier mo;
-		mo.type = NkModifierType::Mirror;
+		mo.type = NkModifierType::NK_ModifierType_Mirror;
 		mo.mirrorAxis = 0;
 		mo.mirrorMerge = false;
 		mo.Apply(m);
@@ -6451,7 +6451,7 @@ static void MatModBattery() {
 		NkEditMesh m;
 		cubePeint(m);
 		NkMeshModifier mo;
-		mo.type = NkModifierType::Array;
+		mo.type = NkModifierType::NK_ModifierType_Array;
 		mo.arrayCount = 3;
 		mo.Apply(m);
 		m.RebuildEdges();
@@ -6465,7 +6465,7 @@ static void MatModBattery() {
 		NkEditMesh m;
 		cubePeint(m);
 		NkMeshModifier mo;
-		mo.type = NkModifierType::Triangulate;
+		mo.type = NkModifierType::NK_ModifierType_Triangulate;
 		mo.triangulateMinVerts = 4;
 		mo.Apply(m);
 		m.RebuildEdges();
@@ -6482,7 +6482,7 @@ static void MatModBattery() {
 		NkEditMesh m;
 		cubePeint(m);
 		NkMeshModifier mo;
-		mo.type = NkModifierType::Triangulate;
+		mo.type = NkModifierType::NK_ModifierType_Triangulate;
 		mo.triangulateMinVerts = 3;
 		mo.Apply(m);
 		m.RebuildEdges();
@@ -6510,7 +6510,7 @@ static void MatModBattery() {
 		m.RebuildEdges();
 		const uint32 avant = vivantes(m);
 		NkMeshModifier mo;
-		mo.type = NkModifierType::Solidify;
+		mo.type = NkModifierType::NK_ModifierType_Solidify;
 		mo.solidifyThickness = 0.05f;
 		mo.solidifyRim = true;
 		mo.Apply(m);
@@ -6537,7 +6537,7 @@ static void MatModBattery() {
 				m.verts[loop[k]].sel = 1;
 		}
 		NkMeshModifier mo;
-		mo.type = NkModifierType::Mask;
+		mo.type = NkModifierType::NK_ModifierType_Mask;
 		mo.maskInvert = false;
 		mo.Apply(m);
 		m.RebuildEdges();
@@ -6550,7 +6550,7 @@ static void MatModBattery() {
 		NkEditMesh m;
 		cubePeint(m);
 		NkMeshModifier mo;
-		mo.type = NkModifierType::Build;
+		mo.type = NkModifierType::NK_ModifierType_Build;
 		mo.buildRatio = 0.5f;
 		mo.Apply(m);
 		m.RebuildEdges();
@@ -6923,11 +6923,11 @@ static void PerfBattery() {
 			const char *nom;
 			NkModifierType t;
 	};
-	const Cas cs[5] = {{"Mirror", NkModifierType::Mirror},
-					   {"Array (x3)", NkModifierType::Array},
-					   {"Triangulate", NkModifierType::Triangulate},
-					   {"Solidify (+ tranche)", NkModifierType::Solidify},
-					   {"Mask", NkModifierType::Mask}};
+	const Cas cs[5] = {{"Mirror", NkModifierType::NK_ModifierType_Mirror},
+					   {"Array (x3)", NkModifierType::NK_ModifierType_Array},
+					   {"Triangulate", NkModifierType::NK_ModifierType_Triangulate},
+					   {"Solidify (+ tranche)", NkModifierType::NK_ModifierType_Solidify},
+					   {"Mask", NkModifierType::NK_ModifierType_Mask}};
 	for (uint32 c = 0; c < 5u; ++c) {
 		NkMeshModifier mo;
 		mo.type = cs[c].t;
@@ -6948,7 +6948,7 @@ static void PerfBattery() {
 	printf("\n  [diagnostic] ou part le temps\n");
 	{
 		NkMeshModifier mo;
-		mo.type = NkModifierType::Solidify;
+		mo.type = NkModifierType::NK_ModifierType_Solidify;
 		mo.solidifyRim = false;
 		PerfLigne("Solidify SANS tranche de bord", 5u, [&]() {
 			NkEditMesh d = src;
@@ -7388,7 +7388,7 @@ static void PorteeBattery() {
 		if (prep)
 			return 0u;
 		NkMeshModifier mo;
-		mo.type = NkModifierType::Triangulate;
+		mo.type = NkModifierType::NK_ModifierType_Triangulate;
 		mo.Apply(d);
 		return 0u;
 	});
@@ -7396,7 +7396,7 @@ static void PorteeBattery() {
 		if (prep)
 			return 0u;
 		NkMeshModifier mo;
-		mo.type = NkModifierType::Mirror;
+		mo.type = NkModifierType::NK_ModifierType_Mirror;
 		mo.mirrorMerge = false;
 		mo.Apply(d);
 		return 0u;
@@ -8106,19 +8106,19 @@ static void MatModRestantsBattery() {
 		}, t, regle);
 	};
 
-	ligne("matmod/subsurf", NkModifierType::Subsurf, [](NkMeshModifier &mo) {
+	ligne("matmod/subsurf", NkModifierType::NK_ModifierType_Subsurf, [](NkMeshModifier &mo) {
 		mo.subsurfLevels = 1;
 		mo.subsurfSimple = false;
 	});
 	// WELD : il FUSIONNE des sommets, donc il peut fusionner des faces -- c est le
 	// seul des cinq ou une couleur a le droit de disparaitre. `slots vivants` le
 	// dira sans qu on ait a fixer d avance lequel gagne.
-	ligne("matmod/weld", NkModifierType::Weld, [](NkMeshModifier &mo) { mo.weldDistance = 0.001f; });
-	ligne("matmod/bevel", NkModifierType::Bevel, [](NkMeshModifier &mo) {
+	ligne("matmod/weld", NkModifierType::NK_ModifierType_Weld, [](NkMeshModifier &mo) { mo.weldDistance = 0.001f; });
+	ligne("matmod/bevel", NkModifierType::NK_ModifierType_Bevel, [](NkMeshModifier &mo) {
 		mo.bevelWidth = 0.05f;
 		mo.bevelSegments = 1;
 	});
-	ligne("matmod/edgesplit", NkModifierType::EdgeSplit, [](NkMeshModifier &mo) { mo.edgeSplitAngle = 30.f; });
+	ligne("matmod/edgesplit", NkModifierType::NK_ModifierType_Edge_Split, [](NkMeshModifier &mo) { mo.edgeSplitAngle = 30.f; });
 	// ⚠ DECIMATE NE TOURNE PAS SUR LE CUBE, ET LA LIGNE ETAIT VERTE QUAND MEME.
 	// Ecrite d abord comme les quatre autres, elle rendait `agit=0` : Decimate
 	// dissout les aretes QUASI COPLANAIRES, et un cube n en a aucune. Le
@@ -8139,7 +8139,7 @@ static void MatModRestantsBattery() {
 				s = (uint16)((s % 6u) + 1u);
 			}
 		m.RebuildEdges();
-	}, NkModifierType::Decimate, [](NkMeshModifier &mo) { mo.decimateAngle = 5.f; });
+	}, NkModifierType::NK_ModifierType_Decimate, [](NkMeshModifier &mo) { mo.decimateAngle = 5.f; });
 
 	// -- SmoothByAngle : l AUTRE moitie de FaceAttrib ------------------------
 	// Il ne touche pas le slot, il pose `smooth`. Deux seuils, expres : un seuil
@@ -8151,7 +8151,7 @@ static void MatModRestantsBattery() {
 		NkEditMesh m;
 		cubePeint(m);
 		NkMeshModifier mo;
-		mo.type = NkModifierType::SmoothByAngle;
+		mo.type = NkModifierType::NK_ModifierType_Smooth_By_Angle;
 		mo.autoSmoothAngle = 30.f;
 		mo.Apply(m);
 		uint32 lisses30 = 0;
@@ -8161,7 +8161,7 @@ static void MatModRestantsBattery() {
 		NkEditMesh m2;
 		cubePeint(m2);
 		NkMeshModifier mo2;
-		mo2.type = NkModifierType::SmoothByAngle;
+		mo2.type = NkModifierType::NK_ModifierType_Smooth_By_Angle;
 		mo2.autoSmoothAngle = 100.f;
 		mo2.Apply(m2);
 		uint32 lisses100 = 0;
@@ -9431,15 +9431,15 @@ static void EnPlaceBattery() {
 		// differents, et une seule ligne n en exercerait qu un.
 		NkExtrudeParams r;
 		r.offset = 0.1f;
-		r.direction = NkExtrudeParams::Region;
+		r.direction = NkExtrudeParams::NK_Direction_Region;
 		LigneEnPlace("enplace/sphere-region", m, r);
 		NkExtrudeParams an;
 		an.offset = 0.1f;
-		an.direction = NkExtrudeParams::AlongNormals;
+		an.direction = NkExtrudeParams::NK_Direction_Along_Normals;
 		LigneEnPlace("enplace/sphere-along-normals", m, an);
 		NkExtrudeParams tc;
 		tc.offset = 0.5f;
-		tc.direction = NkExtrudeParams::ToCursor;
+		tc.direction = NkExtrudeParams::NK_Direction_To_Cursor;
 		tc.target = {0.f, 1.f, 0.f};
 		LigneEnPlace("enplace/sphere-to-cursor", m, tc);
 	}
@@ -9692,7 +9692,7 @@ static void IntPrepare(NkEditMesh &m, const NkVec3f *centres, uint32 n, bool int
 }
 static int32 IntExtrude(NkEditMesh &m) {
 	NkExtrudeParams p;
-	p.direction = NkExtrudeParams::Region;
+	p.direction = NkExtrudeParams::NK_Direction_Region;
 	p.offset = 0.2f;
 	return m.ExtrudeSelectedFaces(p) ? IntFacesVivantes(m) : -1;
 }
@@ -9874,7 +9874,7 @@ static int32 IntentionBattery() {
 		}();
 		auto commande = [&](const NkEditMesh &src) -> NkMeshEditCommand {
 			NkMeshEditCommand c;
-			c.op = NkMeshEditOp::Extrude;
+			c.op = NkMeshEditOp::NK_MeshEditOp_Extrude;
 			c.extrude.individual = false;
 			c.extrude.offset = 0.2f;
 			for (uint32 i = 0; i < src.VertCount(); ++i)
@@ -10014,7 +10014,7 @@ static int32 IntentionBattery() {
 		NkEditMesh m;
 		IntPrepare(m, opposees, 2, true);
 		NkExtrudeParams p;
-		p.direction = NkExtrudeParams::Region;
+		p.direction = NkExtrudeParams::NK_Direction_Region;
 		p.offset = 0.2f;
 		const bool ok = m.ExtrudeSelectedFaces(p);
 		IntVerdict("aretes/extrusion decalage 0.2", 28, ok ? (int32)m.EdgeCount() : -1);
@@ -10023,7 +10023,7 @@ static int32 IntentionBattery() {
 		NkEditMesh m;
 		IntPrepare(m, opposees, 2, true);
 		NkExtrudeParams p;
-		p.direction = NkExtrudeParams::Region;
+		p.direction = NkExtrudeParams::NK_Direction_Region;
 		p.offset = 0.f;
 		const bool ok = m.ExtrudeSelectedFaces(p);
 		printf("[intention]   CONSTAT aretes/decalage 0 (celui du modeleur)          : %d   faces=%d\n",

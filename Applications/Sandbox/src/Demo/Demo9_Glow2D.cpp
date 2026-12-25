@@ -4,7 +4,7 @@
 //
 // Demontre la nouvelle pipeline Glow2D dans NkRender2D : sprite avec halo
 // radial additif parametrable. Plus tard (v1), ce sera unifie dans
-// NkMaterialSystem comme un template NK_GLOW_2D.
+// NkMaterialSystem comme un template NK_MaterialType_Glow_2D.
 //
 // Affiche 3 sprites cote-a-cote :
 //   - gauche : sprite normal (DrawSprite classique)

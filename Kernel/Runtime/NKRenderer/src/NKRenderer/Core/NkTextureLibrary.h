@@ -13,6 +13,13 @@
 //   - Default textures (delegues vers NkResources)
 //   - Backend custom optionnel via NkImageLoaderFn
 // =============================================================================
+/**
+ * @file NkTextureLibrary.h
+ * @brief La bibliothèque de textures du renderer : chargement par NKImage, cache par chemin avec compte de
+ *        références, mipmaps, cubemaps, HDR et cibles de rendu.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 #include "NkRendererTypes.h"
 #include "NkRendererResult.h"
 #include "NKRHI/Core/NkIDevice.h"

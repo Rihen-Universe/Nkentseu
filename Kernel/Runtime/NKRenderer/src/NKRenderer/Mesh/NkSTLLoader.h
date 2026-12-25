@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkSTLLoader.h
+ * @brief Le chargeur STL, binaire et texte, écrit sans la bibliothèque standard.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkSTLLoader.h — NKRenderer (Mesh/)
 //
@@ -18,6 +24,12 @@
 
 namespace nkentseu {
 	namespace renderer {
+		/**
+		 * @brief Charge un fichier .stl dans le format de maillage commun.
+		 * @param path Le chemin du fichier.
+		 * @param out Reçoit le maillage.
+		 * @return false si le fichier est introuvable, vide ou sans géométrie.
+		 */
 		bool LoadSTL(const NkString &path, NkGLTFMeshData &out);
 	}
 } // namespace nkentseu

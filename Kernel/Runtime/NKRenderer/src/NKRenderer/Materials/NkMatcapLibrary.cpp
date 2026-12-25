@@ -34,23 +34,23 @@ namespace nkentseu {
 			// kind selectionne les familles qui ne se decrivent pas par de simples
 			// coefficients (damiers de controle, aplats toon, metal anisotrope).
 			enum Kind : uint8 {
-				K_STUDIO = 0,	 // diffus + speculaire + rim : le cas general
-				K_HEMI,			 // degrade ciel/sol, tres mat (argiles)
-				K_METAL,		 // horizon net + reflets durs
-				K_TOON,			 // aplats quantifies
-				K_CHECK_NORMAL,	 // damier sur la normale : controle du lissage
-				K_CHECK_REFLECT, // damier sur la reflexion : controle des UV/reflets
-				K_ANISO,		 // metal brosse (speculaire etire)
-				K_SKIN,			 // diffusion sous-surfacique approchee
+				NK_Kind_Studio = 0,	 // diffus + speculaire + rim : le cas general
+				NK_Kind_Hemi,			 // degrade ciel/sol, tres mat (argiles)
+				NK_Kind_Metal,		 // horizon net + reflets durs
+				NK_Kind_Toon,			 // aplats quantifies
+				NK_Kind_Check_Normal,	 // damier sur la normale : controle du lissage
+				NK_Kind_Check_Reflect, // damier sur la reflexion : controle des UV/reflets
+				NK_Kind_Aniso,		 // metal brosse (speculaire etire)
+				NK_Kind_Skin,			 // diffusion sous-surfacique approchee
 				// ── FORMULES HISTORIQUES ──────────────────────────────────────────
 				// Reproduction EXACTE des 4 matcaps procedurales qui vivaient dans
 				// pbr.frag avant l'atlas (Studio/Clay/Metal/Toon). Elles avaient ete
 				// SUPPRIMEES au passage a l'atlas ; Rihen les voulait conservees.
 				// Formules recopiees a l'identique, pas reinterpretees.
-				K_OLD_STUDIO,
-				K_OLD_CLAY,
-				K_OLD_METAL,
-				K_OLD_TOON
+				NK_Kind_Old_Studio,
+				NK_Kind_Old_Clay,
+				NK_Kind_Old_Metal,
+				NK_Kind_Old_Toon
 			};
 
 			struct Preset {
@@ -74,88 +74,88 @@ namespace nkentseu {
 			// 30 presets couvrant les familles de la bibliotheque de Blender.
 			const Preset kPresets[NkMatcapLibrary::kCount] = {
 				// ── Basiques (lecture de forme neutre) ────────────────────────
-				{"basic_1", K_STUDIO, {0.78f, 0.78f, 0.80f}, {0.95f, 0.96f, 1.00f}, {0.28f, 0.27f, 0.26f},
+				{"basic_1", NK_Kind_Studio, {0.78f, 0.78f, 0.80f}, {0.95f, 0.96f, 1.00f}, {0.28f, 0.27f, 0.26f},
 				 {0.32f, 0.53f, 0.78f}, 0.62f, 0.35f, 28.f, 0.22f, 3.f, {0.85f, 0.90f, 1.00f}, 0.20f, 0.045f, 0.f},
-				{"basic_2", K_STUDIO, {0.62f, 0.64f, 0.68f}, {0.88f, 0.92f, 1.00f}, {0.20f, 0.20f, 0.22f},
+				{"basic_2", NK_Kind_Studio, {0.62f, 0.64f, 0.68f}, {0.88f, 0.92f, 1.00f}, {0.20f, 0.20f, 0.22f},
 				 {-0.42f, 0.46f, 0.78f}, 0.66f, 0.28f, 18.f, 0.30f, 2.4f, {0.90f, 0.94f, 1.00f}, 0.17f, 0.045f, 0.f},
-				{"basic_dark", K_STUDIO, {0.34f, 0.35f, 0.38f}, {0.60f, 0.63f, 0.72f}, {0.08f, 0.08f, 0.10f},
+				{"basic_dark", NK_Kind_Studio, {0.34f, 0.35f, 0.38f}, {0.60f, 0.63f, 0.72f}, {0.08f, 0.08f, 0.10f},
 				 {0.28f, 0.50f, 0.82f}, 0.58f, 0.42f, 40.f, 0.34f, 3.4f, {0.70f, 0.78f, 1.00f}, 0.09f, 0.030f, 0.f},
-				{"basic_side", K_STUDIO, {0.72f, 0.72f, 0.74f}, {0.90f, 0.92f, 0.98f}, {0.22f, 0.22f, 0.24f},
+				{"basic_side", NK_Kind_Studio, {0.72f, 0.72f, 0.74f}, {0.90f, 0.92f, 0.98f}, {0.22f, 0.22f, 0.24f},
 				 {0.86f, 0.18f, 0.48f}, 0.72f, 0.30f, 24.f, 0.18f, 3.f, {1.00f, 0.98f, 0.92f}, 0.14f, 0.045f, 0.f},
 
 				// ── Ceramiques ────────────────────────────────────────────────
-				{"ceramic_dark", K_STUDIO, {0.22f, 0.24f, 0.30f}, {0.52f, 0.58f, 0.72f}, {0.05f, 0.05f, 0.07f},
+				{"ceramic_dark", NK_Kind_Studio, {0.22f, 0.24f, 0.30f}, {0.52f, 0.58f, 0.72f}, {0.05f, 0.05f, 0.07f},
 				 {0.30f, 0.55f, 0.78f}, 0.50f, 0.85f, 90.f, 0.30f, 4.f, {0.60f, 0.72f, 1.00f}, 0.07f, 0.028f, 0.f},
-				{"ceramic_lightbulb", K_STUDIO, {0.92f, 0.90f, 0.84f}, {1.00f, 0.98f, 0.92f}, {0.42f, 0.40f, 0.38f},
+				{"ceramic_lightbulb", NK_Kind_Studio, {0.92f, 0.90f, 0.84f}, {1.00f, 0.98f, 0.92f}, {0.42f, 0.40f, 0.38f},
 				 {0.20f, 0.60f, 0.77f}, 0.55f, 0.75f, 70.f, 0.35f, 2.6f, {1.00f, 0.96f, 0.86f}, 0.28f, 0.055f, 0.f},
 
 				// ── Damiers de controle ───────────────────────────────────────
-				{"check_normal_y", K_CHECK_NORMAL, {0.85f, 0.85f, 0.88f}, {0.f, 0.f, 0.f}, {0.f, 0.f, 0.f},
+				{"check_normal_y", NK_Kind_Check_Normal, {0.85f, 0.85f, 0.88f}, {0.f, 0.f, 0.f}, {0.f, 0.f, 0.f},
 				 {0.f, 0.f, 1.f}, 0.f, 0.f, 0.f, 0.f, 0.f, {0.f, 0.f, 0.f}, 0.f, 0.040f, 8.f},
-				{"check_rim_light", K_CHECK_NORMAL, {0.90f, 0.90f, 0.92f}, {0.f, 0.f, 0.f}, {0.f, 0.f, 0.f},
+				{"check_rim_light", NK_Kind_Check_Normal, {0.90f, 0.90f, 0.92f}, {0.f, 0.f, 0.f}, {0.f, 0.f, 0.f},
 				 {0.f, 0.f, 1.f}, 0.f, 0.f, 0.f, 0.55f, 2.2f, {1.00f, 1.00f, 1.00f}, 0.f, 0.045f, 12.f},
-				{"check_rim_dark", K_CHECK_NORMAL, {0.30f, 0.30f, 0.33f}, {0.f, 0.f, 0.f}, {0.f, 0.f, 0.f},
+				{"check_rim_dark", NK_Kind_Check_Normal, {0.30f, 0.30f, 0.33f}, {0.f, 0.f, 0.f}, {0.f, 0.f, 0.f},
 				 {0.f, 0.f, 1.f}, 0.f, 0.f, 0.f, 0.60f, 2.2f, {0.75f, 0.85f, 1.00f}, 0.f, 0.025f, 12.f},
-				{"reflection_check_horizontal", K_CHECK_REFLECT, {0.80f, 0.80f, 0.82f}, {0.f, 0.f, 0.f},
+				{"reflection_check_horizontal", NK_Kind_Check_Reflect, {0.80f, 0.80f, 0.82f}, {0.f, 0.f, 0.f},
 				 {0.f, 0.f, 0.f}, {0.f, 0.f, 1.f}, 0.f, 0.f, 0.f, 0.f, 0.f, {0.f, 0.f, 0.f}, 0.f, 0.040f, 1.f},
-				{"reflection_check_vertical", K_CHECK_REFLECT, {0.80f, 0.80f, 0.82f}, {0.f, 0.f, 0.f},
+				{"reflection_check_vertical", NK_Kind_Check_Reflect, {0.80f, 0.80f, 0.82f}, {0.f, 0.f, 0.f},
 				 {0.f, 0.f, 0.f}, {0.f, 0.f, 1.f}, 0.f, 0.f, 0.f, 0.f, 0.f, {0.f, 0.f, 0.f}, 0.f, 0.040f, 2.f},
 
 				// ── Argiles (mates, degrade ciel/sol) ─────────────────────────
-				{"clay_brown", K_HEMI, {0.58f, 0.40f, 0.28f}, {0.86f, 0.70f, 0.55f}, {0.14f, 0.09f, 0.06f},
+				{"clay_brown", NK_Kind_Hemi, {0.58f, 0.40f, 0.28f}, {0.86f, 0.70f, 0.55f}, {0.14f, 0.09f, 0.06f},
 				 {0.30f, 0.60f, 0.74f}, 0.55f, 0.06f, 8.f, 0.14f, 3.f, {0.90f, 0.75f, 0.60f}, 0.16f, 0.040f, 0.f},
-				{"clay_muddy", K_HEMI, {0.44f, 0.42f, 0.34f}, {0.68f, 0.66f, 0.58f}, {0.11f, 0.10f, 0.09f},
+				{"clay_muddy", NK_Kind_Hemi, {0.44f, 0.42f, 0.34f}, {0.68f, 0.66f, 0.58f}, {0.11f, 0.10f, 0.09f},
 				 {-0.30f, 0.62f, 0.72f}, 0.52f, 0.05f, 8.f, 0.12f, 3.f, {0.72f, 0.70f, 0.62f}, 0.14f, 0.035f, 0.f},
-				{"clay_studio", K_HEMI, {0.72f, 0.68f, 0.64f}, {0.98f, 0.96f, 0.94f}, {0.24f, 0.22f, 0.21f},
+				{"clay_studio", NK_Kind_Hemi, {0.72f, 0.68f, 0.64f}, {0.98f, 0.96f, 0.94f}, {0.24f, 0.22f, 0.21f},
 				 {0.26f, 0.66f, 0.70f}, 0.58f, 0.10f, 14.f, 0.18f, 2.8f, {1.00f, 0.98f, 0.95f}, 0.20f, 0.050f, 0.f},
-				{"matte_gray", K_HEMI, {0.66f, 0.66f, 0.66f}, {0.92f, 0.93f, 0.96f}, {0.20f, 0.20f, 0.21f},
+				{"matte_gray", NK_Kind_Hemi, {0.66f, 0.66f, 0.66f}, {0.92f, 0.93f, 0.96f}, {0.20f, 0.20f, 0.21f},
 				 {0.30f, 0.58f, 0.76f}, 0.60f, 0.05f, 8.f, 0.12f, 3.f, {0.90f, 0.92f, 1.00f}, 0.18f, 0.045f, 0.f},
-				{"red_wax", K_HEMI, {0.66f, 0.20f, 0.16f}, {0.92f, 0.46f, 0.36f}, {0.16f, 0.04f, 0.04f},
+				{"red_wax", NK_Kind_Hemi, {0.66f, 0.20f, 0.16f}, {0.92f, 0.46f, 0.36f}, {0.16f, 0.04f, 0.04f},
 				 {0.28f, 0.58f, 0.76f}, 0.56f, 0.12f, 16.f, 0.20f, 2.6f, {1.00f, 0.55f, 0.42f}, 0.14f, 0.038f, 0.f},
 
 				// ── Pierres et resines ────────────────────────────────────────
-				{"jade", K_SKIN, {0.16f, 0.52f, 0.38f}, {0.42f, 0.90f, 0.70f}, {0.03f, 0.14f, 0.10f},
+				{"jade", NK_Kind_Skin, {0.16f, 0.52f, 0.38f}, {0.42f, 0.90f, 0.70f}, {0.03f, 0.14f, 0.10f},
 				 {0.34f, 0.56f, 0.76f}, 0.50f, 0.55f, 60.f, 0.40f, 2.2f, {0.55f, 1.00f, 0.80f}, 0.10f, 0.030f, 0.55f},
-				{"resin", K_SKIN, {0.82f, 0.70f, 0.48f}, {1.00f, 0.94f, 0.78f}, {0.24f, 0.18f, 0.10f},
+				{"resin", NK_Kind_Skin, {0.82f, 0.70f, 0.48f}, {1.00f, 0.94f, 0.78f}, {0.24f, 0.18f, 0.10f},
 				 {0.24f, 0.58f, 0.78f}, 0.48f, 0.65f, 80.f, 0.42f, 2.0f, {1.00f, 0.92f, 0.72f}, 0.16f, 0.045f, 0.60f},
-				{"pearl", K_STUDIO, {0.88f, 0.86f, 0.90f}, {1.00f, 0.98f, 1.00f}, {0.34f, 0.32f, 0.38f},
+				{"pearl", NK_Kind_Studio, {0.88f, 0.86f, 0.90f}, {1.00f, 0.98f, 1.00f}, {0.34f, 0.32f, 0.38f},
 				 {0.22f, 0.56f, 0.80f}, 0.48f, 0.70f, 46.f, 0.45f, 2.2f, {1.00f, 0.86f, 0.94f}, 0.26f, 0.055f, 0.f},
-				{"skin", K_SKIN, {0.78f, 0.55f, 0.46f}, {1.00f, 0.80f, 0.70f}, {0.26f, 0.10f, 0.09f},
+				{"skin", NK_Kind_Skin, {0.78f, 0.55f, 0.46f}, {1.00f, 0.80f, 0.70f}, {0.26f, 0.10f, 0.09f},
 				 {0.28f, 0.56f, 0.78f}, 0.52f, 0.30f, 34.f, 0.34f, 2.4f, {1.00f, 0.62f, 0.52f}, 0.16f, 0.045f, 0.75f},
-				{"glass_dark", K_METAL, {0.10f, 0.12f, 0.16f}, {0.40f, 0.48f, 0.62f}, {0.02f, 0.02f, 0.04f},
+				{"glass_dark", NK_Kind_Metal, {0.10f, 0.12f, 0.16f}, {0.40f, 0.48f, 0.62f}, {0.02f, 0.02f, 0.04f},
 				 {0.30f, 0.52f, 0.80f}, 0.16f, 1.00f, 140.f, 0.62f, 2.6f, {0.70f, 0.84f, 1.00f}, 0.03f, 0.022f, 0.f},
 
 				// ── Metaux ────────────────────────────────────────────────────
-				{"metal_shiny", K_METAL, {0.72f, 0.74f, 0.78f}, {0.96f, 0.98f, 1.00f}, {0.10f, 0.11f, 0.14f},
+				{"metal_shiny", NK_Kind_Metal, {0.72f, 0.74f, 0.78f}, {0.96f, 0.98f, 1.00f}, {0.10f, 0.11f, 0.14f},
 				 {0.32f, 0.52f, 0.79f}, 0.30f, 1.00f, 110.f, 0.45f, 3.2f, {0.88f, 0.94f, 1.00f}, 0.06f, 0.030f, 0.f},
-				{"metal_lead", K_METAL, {0.40f, 0.41f, 0.44f}, {0.66f, 0.68f, 0.74f}, {0.08f, 0.08f, 0.10f},
+				{"metal_lead", NK_Kind_Metal, {0.40f, 0.41f, 0.44f}, {0.66f, 0.68f, 0.74f}, {0.08f, 0.08f, 0.10f},
 				 {0.30f, 0.54f, 0.78f}, 0.34f, 0.45f, 34.f, 0.30f, 3.f, {0.70f, 0.74f, 0.82f}, 0.07f, 0.028f, 0.f},
-				{"metal_carpaint", K_METAL, {0.14f, 0.20f, 0.46f}, {0.45f, 0.60f, 1.00f}, {0.02f, 0.03f, 0.10f},
+				{"metal_carpaint", NK_Kind_Metal, {0.14f, 0.20f, 0.46f}, {0.45f, 0.60f, 1.00f}, {0.02f, 0.03f, 0.10f},
 				 {0.30f, 0.54f, 0.78f}, 0.30f, 1.00f, 150.f, 0.55f, 2.6f, {0.80f, 0.90f, 1.00f}, 0.05f, 0.026f, 0.f},
-				{"metal_anisotropic", K_ANISO, {0.62f, 0.63f, 0.66f}, {0.92f, 0.94f, 1.00f}, {0.10f, 0.10f, 0.12f},
+				{"metal_anisotropic", NK_Kind_Aniso, {0.62f, 0.63f, 0.66f}, {0.92f, 0.94f, 1.00f}, {0.10f, 0.10f, 0.12f},
 				 {0.30f, 0.54f, 0.78f}, 0.30f, 0.90f, 60.f, 0.38f, 3.f, {0.86f, 0.90f, 1.00f}, 0.07f, 0.030f, 0.f},
-				{"chrome", K_METAL, {0.86f, 0.88f, 0.92f}, {1.00f, 1.00f, 1.00f}, {0.06f, 0.07f, 0.10f},
+				{"chrome", NK_Kind_Metal, {0.86f, 0.88f, 0.92f}, {1.00f, 1.00f, 1.00f}, {0.06f, 0.07f, 0.10f},
 				 {0.34f, 0.50f, 0.79f}, 0.22f, 1.00f, 180.f, 0.55f, 3.6f, {0.92f, 0.96f, 1.00f}, 0.05f, 0.030f, 0.f},
-				{"gold", K_METAL, {0.90f, 0.68f, 0.24f}, {1.00f, 0.86f, 0.48f}, {0.16f, 0.10f, 0.02f},
+				{"gold", NK_Kind_Metal, {0.90f, 0.68f, 0.24f}, {1.00f, 0.86f, 0.48f}, {0.16f, 0.10f, 0.02f},
 				 {0.32f, 0.52f, 0.79f}, 0.34f, 0.95f, 90.f, 0.42f, 3.f, {1.00f, 0.88f, 0.50f}, 0.08f, 0.032f, 0.f},
-				{"copper", K_METAL, {0.80f, 0.42f, 0.28f}, {1.00f, 0.66f, 0.48f}, {0.14f, 0.06f, 0.04f},
+				{"copper", NK_Kind_Metal, {0.80f, 0.42f, 0.28f}, {1.00f, 0.66f, 0.48f}, {0.14f, 0.06f, 0.04f},
 				 {0.32f, 0.52f, 0.79f}, 0.34f, 0.90f, 80.f, 0.42f, 3.f, {1.00f, 0.70f, 0.52f}, 0.08f, 0.032f, 0.f},
 
 				// ── Stylise ───────────────────────────────────────────────────
-				{"toon", K_TOON, {0.80f, 0.82f, 0.86f}, {1.00f, 1.00f, 1.00f}, {0.24f, 0.24f, 0.28f},
+				{"toon", NK_Kind_Toon, {0.80f, 0.82f, 0.86f}, {1.00f, 1.00f, 1.00f}, {0.24f, 0.24f, 0.28f},
 				 {0.30f, 0.55f, 0.78f}, 0.90f, 0.f, 0.f, 0.f, 0.f, {0.f, 0.f, 0.f}, 0.f, 0.045f, 4.f},
-				{"blue_studio", K_STUDIO, {0.42f, 0.52f, 0.72f}, {0.72f, 0.84f, 1.00f}, {0.10f, 0.13f, 0.22f},
+				{"blue_studio", NK_Kind_Studio, {0.42f, 0.52f, 0.72f}, {0.72f, 0.84f, 1.00f}, {0.10f, 0.13f, 0.22f},
 				 {0.30f, 0.55f, 0.78f}, 0.62f, 0.45f, 40.f, 0.30f, 2.8f, {0.80f, 0.90f, 1.00f}, 0.12f, 0.038f, 0.f},
 
 				// ── Les 4 HISTORIQUES (ids 30..33), ajoutees en FIN pour ne pas
 				// decaler les 30 existantes (les indices sont une API : NK_MATCAP=n).
-				{"studio_ancien", K_OLD_STUDIO, {1.f, 1.f, 1.f}, {0.f, 0.f, 0.f}, {0.f, 0.f, 0.f},
+				{"studio_ancien", NK_Kind_Old_Studio, {1.f, 1.f, 1.f}, {0.f, 0.f, 0.f}, {0.f, 0.f, 0.f},
 				 {0.32f, 0.53f, 0.78f}, 0.f, 0.f, 0.f, 0.f, 0.f, {0.f, 0.f, 0.f}, 0.f, 0.045f, 0.f},
-				{"clay_ancien", K_OLD_CLAY, {1.f, 1.f, 1.f}, {0.f, 0.f, 0.f}, {0.f, 0.f, 0.f},
+				{"clay_ancien", NK_Kind_Old_Clay, {1.f, 1.f, 1.f}, {0.f, 0.f, 0.f}, {0.f, 0.f, 0.f},
 				 {0.f, 1.f, 0.f}, 0.f, 0.f, 0.f, 0.f, 0.f, {0.f, 0.f, 0.f}, 0.f, 0.045f, 0.f},
-				{"metal_ancien", K_OLD_METAL, {1.f, 1.f, 1.f}, {0.f, 0.f, 0.f}, {0.f, 0.f, 0.f},
+				{"metal_ancien", NK_Kind_Old_Metal, {1.f, 1.f, 1.f}, {0.f, 0.f, 0.f}, {0.f, 0.f, 0.f},
 				 {0.30f, 0.50f, 0.80f}, 0.f, 0.f, 0.f, 0.f, 0.f, {0.f, 0.f, 0.f}, 0.f, 0.030f, 0.f},
-				{"toon_ancien", K_OLD_TOON, {1.f, 1.f, 1.f}, {0.f, 0.f, 0.f}, {0.f, 0.f, 0.f},
+				{"toon_ancien", NK_Kind_Old_Toon, {1.f, 1.f, 1.f}, {0.f, 0.f, 0.f}, {0.f, 0.f, 0.f},
 				 {0.30f, 0.55f, 0.78f}, 0.f, 0.f, 0.f, 0.f, 0.f, {0.f, 0.f, 0.f}, 0.f, 0.045f, 0.f},
 			};
 
@@ -183,7 +183,7 @@ namespace nkentseu {
 				const float32 hemi = ny * 0.5f + 0.5f;
 
 				switch (p.kind) {
-					case K_CHECK_NORMAL: {
+					case NK_Kind_Check_Normal: {
 						// Damier plaque sur la SPHERE (coordonnees spheriques de la normale).
 						// Sert a lire d'un coup d'oeil la continuite du lissage : une facette
 						// mal soudee casse la grille de facon tres visible.
@@ -196,7 +196,7 @@ namespace nkentseu {
 							out[c] = p.base[c] * t + p.rimInt * fres * p.rimCol[c];
 						break;
 					}
-					case K_CHECK_REFLECT: {
+					case NK_Kind_Check_Reflect: {
 						// Damier sur le vecteur REFLECHI (direction de vue = +Z) :
 						//     r = 2 (n.v) n - v,  avec v = (0,0,1)
 						// Le motif GLISSE sur la surface quand l'objet tourne, au lieu d'y
@@ -216,7 +216,7 @@ namespace nkentseu {
 							out[c] = p.base[c] * t;
 						break;
 					}
-					case K_TOON: {
+					case NK_Kind_Toon: {
 						// Aplats francs + liseré sombre au bord : la signature du rendu
 						// cel-shading. On quantifie apres avoir remonte le contraste, sinon
 						// les paliers se lisent comme des anneaux concentriques flous.
@@ -229,7 +229,7 @@ namespace nkentseu {
 							out[c] = p.base[c] * q * edge;
 						break;
 					}
-					case K_ANISO: {
+					case NK_Kind_Aniso: {
 						// Speculaire ETIRE : on comprime la composante horizontale de la
 						// normale AVANT de renormaliser, ce qui allonge la tache dans cette
 						// direction — signature du metal brosse. Sans la renormalisation, la
@@ -250,7 +250,7 @@ namespace nkentseu {
 						}
 						break;
 					}
-					case K_SKIN: {
+					case NK_Kind_Skin: {
 						// Approche de diffusion sous-surfacique : on decale le terme diffus
 						// vers le rouge et on ajoute une transmission au bord (wrap lighting).
 						const float32 wrap = Clamp01((nx * kx + ny * ky + nz * kz) * 0.5f + 0.5f);
@@ -264,7 +264,7 @@ namespace nkentseu {
 						}
 						break;
 					}
-					case K_METAL: {
+					case NK_Kind_Metal: {
 						// Metal : peu de diffus, un horizon net (le "sol" se reflete dans la
 						// moitie basse) et un speculaire dur.
 						const float32 spec = powf(ndl, p.specPow);
@@ -276,7 +276,7 @@ namespace nkentseu {
 						}
 						break;
 					}
-					case K_HEMI: {
+					case NK_Kind_Hemi: {
 						const float32 spec = p.specPow > 0.f ? powf(ndl, p.specPow) : 0.f;
 						for (int32 c = 0; c < 3; c++) {
 							const float32 env = p.bottom[c] + (p.top[c] - p.bottom[c]) * hemi;
@@ -285,30 +285,30 @@ namespace nkentseu {
 						}
 						break;
 					}
-					case K_OLD_STUDIO: {
+					case NK_Kind_Old_Studio: {
 						const float32 key = Clamp01(nx * 0.32f + ny * 0.53f + nz * 0.78f);
 						const float32 fill = Clamp01(nx * -0.60f + ny * 0.10f + nz * 0.79f);
 						const float32 rim = powf(1.f - Clamp01(nz), 3.f);
 						out[0] = out[1] = out[2] = Clamp01(0.25f + 0.50f * key + 0.18f * fill + 0.22f * rim);
 						break;
 					}
-					case K_OLD_CLAY: {
+					case NK_Kind_Old_Clay: {
 						out[0] = out[1] = out[2] = Clamp01(0.30f + 0.50f * (ny * 0.5f + 0.5f));
 						break;
 					}
-					case K_OLD_METAL: {
+					case NK_Kind_Old_Metal: {
 						const float32 key = Clamp01(nx * 0.30f + ny * 0.50f + nz * 0.80f);
 						const float32 spec = powf(key, 20.f);
 						const float32 fres = powf(1.f - Clamp01(nz), 4.f);
 						out[0] = out[1] = out[2] = Clamp01(0.14f + 0.42f * key + 0.7f * spec + 0.5f * fres);
 						break;
 					}
-					case K_OLD_TOON: {
+					case NK_Kind_Old_Toon: {
 						const float32 key = Clamp01(nx * 0.30f + ny * 0.55f + nz * 0.78f);
 						out[0] = out[1] = out[2] = (key > 0.62f) ? 0.82f : ((key > 0.32f) ? 0.55f : 0.30f);
 						break;
 					}
-					case K_STUDIO:
+					case NK_Kind_Studio:
 					default: {
 						const float32 spec = p.specPow > 0.f ? powf(ndl, p.specPow) : 0.f;
 						// remplissage venant du cote oppose a la cle : evite les noirs bouches

@@ -156,7 +156,7 @@ int nkmain(const NkEntryState &state) {
 		sctx.ambientIntensity = 0.15f;
 
 		NkLightDesc sun;
-		sun.type = NkLightType::NK_DIRECTIONAL;
+		sun.type = NkLightType::NK_LightType_Directional;
 		sun.direction = {-0.4f, -1.f, -0.3f};
 		sun.color = {1.f, 0.95f, 0.85f};
 		sun.intensity = 3.f;

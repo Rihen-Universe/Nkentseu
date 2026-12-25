@@ -85,7 +85,7 @@ namespace nkentseu {
 				// rotation, couleur, taille -- les memes formules qu'avant.
 				const NkVec3f g = desc.gravity;
 				mTime += dt;
-				const bool wind = desc.field.type != NkForceFieldType::NONE; // le vent (newtons) / masse s'ajoute à la gravité (2026-09-05)
+				const bool wind = desc.field.type != NkForceFieldType::NK_ForceFieldType_None; // le vent (newtons) / masse s'ajoute à la gravité (2026-09-05)
 				const float32 invMass = desc.particleMass > 1e-12f ? 1.f / desc.particleMass : 0.f;
 				for (uint32 i = 0; i < capacity; ++i) {
 					if (!A[i])

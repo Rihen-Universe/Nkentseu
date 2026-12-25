@@ -1,5 +1,12 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkTextureCache.h
+ * @brief Le cache des actifs cuits dans Build/Cache/Assets : chaque fichier est nommé par l'empreinte du contenu
+ *        source et des options de cuisson.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkTextureCache.h — LE CACHE D'ACTIFS CUITS
 //

@@ -132,10 +132,10 @@ int nkmain(const NkEntryState &state) {
 
 	// Le renderer de la scène : la 3D, sans 2D, vers la cible.
 	NkRendererConfig cfgScene = NkRendererConfig::ForGame(devInit.api, devInit.width, devInit.height);
-	cfgScene.Disable(NK_SS_RENDER2D);
-	cfgScene.Disable(NK_SS_TEXT);
-	cfgScene.Disable(NK_SS_OVERLAY);
-	cfgScene.Enable(NK_SS_OFFSCREEN);
+	cfgScene.Disable(NK_SubsystemFlags_Render_2D);
+	cfgScene.Disable(NK_SubsystemFlags_Text);
+	cfgScene.Disable(NK_SubsystemFlags_Overlay);
+	cfgScene.Enable(NK_SubsystemFlags_Offscreen);
 	NkRenderer *rScene = NkRenderer::Create(device, cfgScene);
 	if (rScene == nullptr || !rScene->Initialize()) {
 		logger.Errorf("[MonProjetR3D] le renderer de la scene n'a pas pu s'initialiser\n");
@@ -178,7 +178,7 @@ int nkmain(const NkEntryState &state) {
 			r3d->SetIBLStrength(0.35f);
 
 			NkLightDesc soleil;
-			soleil.type = NkLightType::NK_DIRECTIONAL;
+			soleil.type = NkLightType::NK_LightType_Directional;
 			soleil.direction = { -0.5f, -1.f, -0.35f };
 			soleil.color = { 1.f, 0.96f, 0.88f };
 			soleil.intensity = 3.f;

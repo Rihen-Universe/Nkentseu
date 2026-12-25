@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkMeshLoaderUtil.h
+ * @brief Les aides partagées par les chargeurs de maillage (OBJ, STL, PLY, FBX) : lecture des nombres à la main,
+ *        couleurs, englobant et normales lisses.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkMeshLoaderUtil.h — NKRenderer (Mesh/)
 //

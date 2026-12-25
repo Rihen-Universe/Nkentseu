@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkSculptStroke.h
+ * @brief Le tracé de sculpture : les tampons accumulés le long du geste et le rectangle des tuiles touchées
+ *        depuis le dernier envoi au GPU.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkSculptStroke.h  — NKRenderer v5.0  (Tools/PixolSculpt/)
 //

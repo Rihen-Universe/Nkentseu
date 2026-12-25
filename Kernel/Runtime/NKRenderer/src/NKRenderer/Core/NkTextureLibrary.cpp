@@ -29,8 +29,8 @@ namespace nkentseu {
 		// =====================================================================
 		NkRResult NkTextureLibrary::Init(NkIDevice *device, NkResources *resources) {
 			if (!device) {
-				NkRSetLastError(NkRResult::NK_ERR_INVALID_DEVICE, "NkTextureLibrary::Init device==nullptr");
-				return NkRResult::NK_ERR_INVALID_DEVICE;
+				NkRSetLastError(NkRResult::NK_RResult_Err_Invalid_Device, "NkTextureLibrary::Init device==nullptr");
+				return NkRResult::NK_RResult_Err_Invalid_Device;
 			}
 			mDevice = device;
 			mResources = resources;
@@ -53,8 +53,8 @@ namespace nkentseu {
 				sd.addressU = sd.addressV = sd.addressW = NkAddressMode::NK_REPEAT;
 				NkSamplerHandle s = mDevice->CreateSampler(sd);
 				if (!s.IsValid()) {
-					NkRSetLastError(NkRResult::NK_ERR_OUT_OF_MEMORY, "NkTextureLibrary fallback sampler failed");
-					return NkRResult::NK_ERR_OUT_OF_MEMORY;
+					NkRSetLastError(NkRResult::NK_RResult_Err_Out_Of_Memory, "NkTextureLibrary fallback sampler failed");
+					return NkRResult::NK_RResult_Err_Out_Of_Memory;
 				}
 
 				auto Make1x1 = [&](uint8 r, uint8 g, uint8 b, uint8 a, const char *name) {
@@ -81,7 +81,7 @@ namespace nkentseu {
 				if (auto *eW = mTextures.Find(mWhite.id))
 					eW->ownsSampler = true;
 			}
-			return NkRResult::NK_OK;
+			return NkRResult::NK_RResult_OK;
 		}
 
 		void NkTextureLibrary::Shutdown() {
@@ -387,7 +387,7 @@ namespace nkentseu {
 
 		NkTexHandle NkTextureLibrary::Load(const NkString &path, const NkLoadOptions &opts) {
 			if (path.Empty()) {
-				NkRSetLastError(NkRResult::NK_ERR_IO, "NkTextureLibrary::Load empty path");
+				NkRSetLastError(NkRResult::NK_RResult_Err_IO, "NkTextureLibrary::Load empty path");
 				return mError;
 			}
 
@@ -477,7 +477,7 @@ namespace nkentseu {
 				// Message de log plus clair (path inclus). Le fallback est le
 				// magenta marker qui rend immediatement visible le probleme.
 				logger.Error("[NkTextureLibrary] Echec chargement texture : {0}\n", path.CStr());
-				NkRSetLastError(NkRResult::NK_ERR_IO, "NkTextureLibrary::Load decode error");
+				NkRSetLastError(NkRResult::NK_RResult_Err_IO, "NkTextureLibrary::Load decode error");
 				return mError;
 			}
 
@@ -531,7 +531,7 @@ namespace nkentseu {
 				if (!LoadWithNKImage(paths[i], faces[i])) {
 					for (int j = 0; j < i; j++)
 						FreeImageData(faces[j]);
-					NkRSetLastError(NkRResult::NK_ERR_IO, "NkTextureLibrary::LoadCubemap face missing");
+					NkRSetLastError(NkRResult::NK_RResult_Err_IO, "NkTextureLibrary::LoadCubemap face missing");
 					return mError;
 				}
 				if (i == 0) {
@@ -541,7 +541,7 @@ namespace nkentseu {
 					// Toutes les faces doivent etre de meme taille
 					for (int j = 0; j <= i; j++)
 						FreeImageData(faces[j]);
-					NkRSetLastError(NkRResult::NK_ERR_BAD_FORMAT,
+					NkRSetLastError(NkRResult::NK_RResult_Err_Bad_Format,
 									"NkTextureLibrary::LoadCubemap faces de taille differente");
 					return mError;
 				}

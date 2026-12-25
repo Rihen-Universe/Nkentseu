@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkCamera.h
+ * @brief Les caméras du renderer : la base NkCamera (vue, projection, tampon commun), NkCamera3D et NkCamera2D.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkCamera.h  — NKRenderer v5.0  (Core/)
 //

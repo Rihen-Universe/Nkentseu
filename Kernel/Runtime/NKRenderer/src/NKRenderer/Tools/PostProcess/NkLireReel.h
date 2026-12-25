@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkLireReel.h
+ * @brief Le lecteur de réels des réglages du rendu lus dans l'environnement, sans la bibliothèque standard (il
+ *        remplace atof et atoi).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PostProcess/NkLireReel.h
 // @License Proprietary - All Rights Reserved (see LICENSE)

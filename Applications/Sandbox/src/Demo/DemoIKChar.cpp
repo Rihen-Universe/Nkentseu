@@ -266,12 +266,12 @@ namespace nkentseu {
 			NkIKChainDesc desc;
 			desc.name = "limb";
 			// Solveur configurable : NK_IK_SOLVER=fabrik|ccd|twobone (defaut fabrik).
-			desc.solver = NkIKMethod::NK_FABRIK;
+			desc.solver = NkIKMethod::NK_IKMethod_Fabrik;
 			if (const char *sv = getenv("NK_IK_SOLVER")) {
 				if (sv[0] == 'c' || sv[0] == 'C')
-					desc.solver = NkIKMethod::NK_CCD;
+					desc.solver = NkIKMethod::NK_IKMethod_CCD;
 				else if (sv[0] == 't' || sv[0] == 'T')
-					desc.solver = NkIKMethod::NK_TWO_BONE;
+					desc.solver = NkIKMethod::NK_IKMethod_Two_Bone;
 			}
 			desc.maxIterations = 16;
 			desc.tolerance = 0.0005f;
@@ -593,14 +593,14 @@ namespace nkentseu {
 			sctx.camera = cam;
 			sctx.time = t;
 			NkLightDesc sun;
-			sun.type = NkLightType::NK_DIRECTIONAL;
+			sun.type = NkLightType::NK_LightType_Directional;
 			sun.direction = {-0.4f, -0.8f, -0.5f};
 			sun.color = {1.f, 0.97f, 0.92f};
 			sun.intensity = 2.4f;
 			sun.castShadow = true;
 			sctx.lights.PushBack(sun);
 			NkLightDesc fill;
-			fill.type = NkLightType::NK_DIRECTIONAL;
+			fill.type = NkLightType::NK_LightType_Directional;
 			fill.direction = {0.5f, -0.3f, 0.6f};
 			fill.color = {0.6f, 0.7f, 0.9f};
 			fill.intensity = 0.8f;

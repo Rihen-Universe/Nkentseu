@@ -198,7 +198,7 @@ namespace {
 		NkSceneContext ctx;
 		CameraFace(ctx);
 		NkLightDesc soleil;
-		soleil.type = NkLightType::NK_DIRECTIONAL;
+		soleil.type = NkLightType::NK_LightType_Directional;
 		// Venue de l'axe de la camera, legerement d'en haut : le reflet tombe
 		// sur la face visible des deux spheres.
 		soleil.direction = {0.f, -0.35f, -1.f};
@@ -252,7 +252,7 @@ namespace {
 			NkSceneContext ctx;
 			CameraFace(ctx);
 			NkLightDesc lampe;
-			lampe.type = NkLightType::NK_POINT;
+			lampe.type = NkLightType::NK_LightType_Point;
 			lampe.position = {0.f, 0.f, 3.f};
 			lampe.color = {1.f, 1.f, 1.f};
 			lampe.intensity = 200.f; // W (loi physique, defaut) : I = P / 4PI
@@ -414,7 +414,7 @@ namespace {
 			NkSceneContext ctx;
 			CameraFace(ctx);
 			NkLightDesc soleil;
-			soleil.type = NkLightType::NK_DIRECTIONAL;
+			soleil.type = NkLightType::NK_LightType_Directional;
 			// Pas exactement verticale : une direction parallele au « haut » du
 			// repere de la lumiere degenere la matrice d'ombre.
 			soleil.direction = {0.05f, -1.f, 0.02f};
@@ -484,7 +484,7 @@ namespace {
 		NkSceneContext ctx;
 		CameraFace(ctx);
 		NkLightDesc soleil;
-		soleil.type = NkLightType::NK_DIRECTIONAL;
+		soleil.type = NkLightType::NK_LightType_Directional;
 		soleil.direction = {0.05f, -1.f, 0.02f};
 		soleil.color = {1.f, 1.f, 1.f};
 		soleil.intensity = 3.f;
@@ -580,7 +580,7 @@ namespace {
 		NkSceneContext ctx;
 		CameraFace(ctx);
 		NkLightDesc soleil;
-		soleil.type = NkLightType::NK_DIRECTIONAL;
+		soleil.type = NkLightType::NK_LightType_Directional;
 		soleil.direction = {0.f, 0.f, -1.f};
 		soleil.color = {1.f, 1.f, 1.f};
 		soleil.intensity = 1.5f;
@@ -719,7 +719,7 @@ namespace {
 		NkSceneContext ctx;
 		CameraFace(ctx);
 		NkLightDesc soleil;
-		soleil.type = NkLightType::NK_DIRECTIONAL;
+		soleil.type = NkLightType::NK_LightType_Directional;
 		soleil.direction = {0.f, -0.6f, -0.8f};
 		soleil.color = {1.f, 1.f, 1.f};
 		soleil.intensity = 3.f;
@@ -794,13 +794,13 @@ namespace {
 		printf("\n--- scene planche (stylise) : realiste | cartoon | rihen ---\n");
 		NkMeshHandle sph = b.meshes->GetSphere();
 		NkMeshHandle cube = b.meshes->GetCube();
-		const NkRenderStyle styles[3] = {NkRenderStyle::NK_STYLE_REALISTE, NkRenderStyle::NK_STYLE_CARTOON,
-										 NkRenderStyle::NK_STYLE_RIHEN};
+		const NkRenderStyle styles[3] = {NkRenderStyle::NK_RenderStyle_Realiste, NkRenderStyle::NK_RenderStyle_Cartoon,
+										 NkRenderStyle::NK_RenderStyle_Rihen};
 		const NkStyledMaterialDesc matieres[4] = {
-			{NkMatiere::NK_MATIERE_PLASTIQUE, {0.8f, 0.15f, 0.12f}, -1.f},
-			{NkMatiere::NK_MATIERE_METAL, {1.0f, 0.78f, 0.34f}, -1.f},
-			{NkMatiere::NK_MATIERE_PEAU, {0.85f, 0.62f, 0.5f}, -1.f},
-			{NkMatiere::NK_MATIERE_TISSU, {0.2f, 0.3f, 0.7f}, -1.f},
+			{NkMatiere::NK_Matiere_Plastique, {0.8f, 0.15f, 0.12f}, -1.f},
+			{NkMatiere::NK_Matiere_Metal, {1.0f, 0.78f, 0.34f}, -1.f},
+			{NkMatiere::NK_Matiere_Peau, {0.85f, 0.62f, 0.5f}, -1.f},
+			{NkMatiere::NK_Matiere_Tissu, {0.2f, 0.3f, 0.7f}, -1.f},
 		};
 		const float32 xs[4] = {-1.65f, -0.55f, 0.55f, 1.65f};
 		NkVector<uint8> imgs[3];
@@ -823,7 +823,7 @@ namespace {
 				dcs.PushBack(dc);
 			}
 			NkStyledMaterial solM = NkCreateStyledMaterial(
-				mats, styles[s], {NkMatiere::NK_MATIERE_PLASTIQUE, {0.55f, 0.55f, 0.52f}, 0.8f});
+				mats, styles[s], {NkMatiere::NK_Matiere_Plastique, {0.55f, 0.55f, 0.52f}, 0.8f});
 			NkDrawCall3D sol;
 			sol.mesh = cube;
 			sol.transform = NkMat4f::Identity();
@@ -834,7 +834,7 @@ namespace {
 			sol.aabb = {{-4.f, -0.6f, -3.f}, {4.f, -0.45f, 3.f}};
 			solM.ApplyTo(sol);
 			// Le sol n'a pas de contour : il couperait l'image d'un trait.
-			if (solM.instance && styles[s] != NkRenderStyle::NK_STYLE_REALISTE)
+			if (solM.instance && styles[s] != NkRenderStyle::NK_RenderStyle_Realiste)
 				solM.instance->SetHullOutline(0.f, {0.f, 0.f, 0.f});
 			dcs.PushBack(sol);
 
@@ -846,13 +846,13 @@ namespace {
 			ctx.camera.SetAspect(kW, kH);
 			ctx.camera.SetNearFar(0.1f, 100.f);
 			NkLightDesc soleil;
-			soleil.type = NkLightType::NK_DIRECTIONAL;
+			soleil.type = NkLightType::NK_LightType_Directional;
 			soleil.direction = {-0.45f, -0.8f, -0.4f};
 			soleil.color = {1.f, 0.97f, 0.92f};
 			soleil.intensity = 3.f;
 			ctx.lights.PushBack(soleil);
 			NkLightDesc remplissage;
-			remplissage.type = NkLightType::NK_DIRECTIONAL;
+			remplissage.type = NkLightType::NK_LightType_Directional;
 			remplissage.direction = {0.6f, -0.3f, -0.5f};
 			remplissage.color = {0.75f, 0.85f, 1.f};
 			remplissage.intensity = 0.6f;

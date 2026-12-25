@@ -15,6 +15,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
+/**
+ * @file NkPoseDebugDraw.h
+ * @brief Le dessin de débogage de l'équilibre d'une pose (centre de masse et appuis), par les primitives de NkRender3D.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 
 #include "NKCore/NkTypes.h"
 #include "NKMath/NKMath.h"
@@ -26,6 +32,10 @@ namespace nkentseu {
 		class NkRender3D; // fwd
 
 		// Options d'affichage du debug M3.
+		/**
+		 * @brief Ce que le dessin de débogage de l'équilibre affiche : centre de masse, polygone d'appui,
+		 *        aplomb, flèche de bascule, et leurs tailles.
+		 */
 		struct NkPoseDebugVizOptions {
 				bool drawCOM = true;		 // sphère au centre de masse
 				bool drawSupport = true;	 // arêtes + coins du polygone de support
@@ -35,11 +45,26 @@ namespace nkentseu {
 				float32 supportRadius = 0.02f; // rayon des sphères de coin
 		};
 
+		/**
+		 * @brief Le dessin de débogage de l'équilibre d'une pose (centre de masse et appuis), par NkRender3D.
+		 */
 		struct NkPoseDebugDraw {
 			public:
 				// Dessine le debug M3 pour une pose. `jointWorld` = positions monde des joints (count),
 				// `mass` = modèle de masse associé, `supportPts` = coins d'appui au sol (supportCount).
 				// `comVelocity` (option, pour la flèche de bascule) = vitesse monde du COM.
+				/**
+				 * @brief Dessine l'équilibre d'une pose.
+				 * @param r3d Le rendu 3D qui reçoit les tracés.
+				 * @param jointWorld Les positions monde des articulations.
+				 * @param count Le nombre d'articulations.
+				 * @param mass Le modèle de masse associé à la pose.
+				 * @param supportPts Les coins d'appui au sol.
+				 * @param supportCount Le nombre de coins d'appui.
+				 * @param groundNormal La normale du sol.
+				 * @param opt Ce qu'il faut afficher.
+				 * @param comVelocity La vitesse monde du centre de masse, pour la flèche de bascule.
+				 */
 				static void Draw(NkRender3D &r3d, const math::NkVec3f *jointWorld, int32 count, const anim::NkPoseMass &mass,
 								 const math::NkVec3f *supportPts, int32 supportCount,
 								 const math::NkVec3f &groundNormal = math::NkVec3f{0.f, 1.f, 0.f},

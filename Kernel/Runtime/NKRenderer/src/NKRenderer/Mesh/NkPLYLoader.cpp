@@ -16,50 +16,50 @@ namespace nkentseu {
 			using namespace meshutil;
 
 			enum PlyType : uint8 {
-				PT_CHAR,
-				PT_UCHAR,
-				PT_SHORT,
-				PT_USHORT,
-				PT_INT,
-				PT_UINT,
-				PT_FLOAT,
-				PT_DOUBLE,
-				PT_NONE
+				NK_PlyType_Char,
+				NK_PlyType_Uchar,
+				NK_PlyType_Short,
+				NK_PlyType_Ushort,
+				NK_PlyType_Int,
+				NK_PlyType_Uint,
+				NK_PlyType_Float,
+				NK_PlyType_Double,
+				NK_PlyType_None
 			};
 
 			PlyType ParseType(const NkString &s) {
 				if (s == NkString("char") || s == NkString("int8"))
-					return PT_CHAR;
+					return NK_PlyType_Char;
 				if (s == NkString("uchar") || s == NkString("uint8"))
-					return PT_UCHAR;
+					return NK_PlyType_Uchar;
 				if (s == NkString("short") || s == NkString("int16"))
-					return PT_SHORT;
+					return NK_PlyType_Short;
 				if (s == NkString("ushort") || s == NkString("uint16"))
-					return PT_USHORT;
+					return NK_PlyType_Ushort;
 				if (s == NkString("int") || s == NkString("int32"))
-					return PT_INT;
+					return NK_PlyType_Int;
 				if (s == NkString("uint") || s == NkString("uint32"))
-					return PT_UINT;
+					return NK_PlyType_Uint;
 				if (s == NkString("float") || s == NkString("float32"))
-					return PT_FLOAT;
+					return NK_PlyType_Float;
 				if (s == NkString("double") || s == NkString("float64"))
-					return PT_DOUBLE;
-				return PT_NONE;
+					return NK_PlyType_Double;
+				return NK_PlyType_None;
 			}
 
 			uint32 TypeSize(PlyType t) {
 				switch (t) {
-					case PT_CHAR:
-					case PT_UCHAR:
+					case NK_PlyType_Char:
+					case NK_PlyType_Uchar:
 						return 1;
-					case PT_SHORT:
-					case PT_USHORT:
+					case NK_PlyType_Short:
+					case NK_PlyType_Ushort:
 						return 2;
-					case PT_INT:
-					case PT_UINT:
-					case PT_FLOAT:
+					case NK_PlyType_Int:
+					case NK_PlyType_Uint:
+					case NK_PlyType_Float:
 						return 4;
-					case PT_DOUBLE:
+					case NK_PlyType_Double:
 						return 8;
 					default:
 						return 0;
@@ -67,14 +67,14 @@ namespace nkentseu {
 			}
 
 			bool IsFloatType(PlyType t) {
-				return t == PT_FLOAT || t == PT_DOUBLE;
+				return t == NK_PlyType_Float || t == NK_PlyType_Double;
 			}
 
 			struct PlyProp {
 					NkString name;
-					PlyType type = PT_NONE; // type scalaire (ou type des elements si liste)
+					PlyType type = NK_PlyType_None; // type scalaire (ou type des elements si liste)
 					bool isList = false;
-					PlyType countType = PT_NONE;
+					PlyType countType = NK_PlyType_None;
 			};
 
 			struct PlyElem {
@@ -89,28 +89,28 @@ namespace nkentseu {
 					return 0.0;
 				float64 r = 0.0;
 				switch (t) {
-					case PT_CHAR:
+					case NK_PlyType_Char:
 						r = (float64)(int8)d[0];
 						break;
-					case PT_UCHAR:
+					case NK_PlyType_Uchar:
 						r = (float64)d[0];
 						break;
-					case PT_SHORT:
+					case NK_PlyType_Short:
 						r = (float64)(int16)ReadU16LE(d);
 						break;
-					case PT_USHORT:
+					case NK_PlyType_Ushort:
 						r = (float64)ReadU16LE(d);
 						break;
-					case PT_INT:
+					case NK_PlyType_Int:
 						r = (float64)(int32)ReadU32LE(d);
 						break;
-					case PT_UINT:
+					case NK_PlyType_Uint:
 						r = (float64)ReadU32LE(d);
 						break;
-					case PT_FLOAT:
+					case NK_PlyType_Float:
 						r = (float64)ReadF32LE(d);
 						break;
-					case PT_DOUBLE:
+					case NK_PlyType_Double:
 						r = ReadF64LE(d);
 						break;
 					default:

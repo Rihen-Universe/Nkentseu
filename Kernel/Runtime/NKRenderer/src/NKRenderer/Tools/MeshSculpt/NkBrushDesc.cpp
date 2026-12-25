@@ -120,14 +120,14 @@ namespace nkentseu {
 			//    « elle marche ». « lisser » y entre AUJOURD'HUI parce que
 			//    `NkSculptApplyStroke` la traite, pas parce qu'on la prevoit.
 			const NamedOp kOps[] = {
-				{"normale", NkSculptOp::NK_SCULPT_OP_NORMAL},
-				{"normal", NkSculptOp::NK_SCULPT_OP_NORMAL},
-				{"lisser", NkSculptOp::NK_SCULPT_OP_SMOOTH},
-				{"lissage", NkSculptOp::NK_SCULPT_OP_SMOOTH},
-				{"smooth", NkSculptOp::NK_SCULPT_OP_SMOOTH},
-				{"masque", NkSculptOp::NK_SCULPT_OP_MASK},
-				{"masquer", NkSculptOp::NK_SCULPT_OP_MASK},
-				{"mask", NkSculptOp::NK_SCULPT_OP_MASK},
+				{"normale", NkSculptOp::NK_SculptOp_Normal},
+				{"normal", NkSculptOp::NK_SculptOp_Normal},
+				{"lisser", NkSculptOp::NK_SculptOp_Smooth},
+				{"lissage", NkSculptOp::NK_SculptOp_Smooth},
+				{"smooth", NkSculptOp::NK_SculptOp_Smooth},
+				{"masque", NkSculptOp::NK_SculptOp_Mask},
+				{"masquer", NkSculptOp::NK_SculptOp_Mask},
+				{"mask", NkSculptOp::NK_SculptOp_Mask},
 			};
 
 			struct NamedFalloff {
@@ -136,35 +136,35 @@ namespace nkentseu {
 			};
 
 			const NamedFalloff kFalloffs[] = {
-				{"doux", NkSculptFalloffKind::NK_FALLOFF_SMOOTH},
-				{"smooth", NkSculptFalloffKind::NK_FALLOFF_SMOOTH},
-				{"lineaire", NkSculptFalloffKind::NK_FALLOFF_LINEAR},
-				{"linear", NkSculptFalloffKind::NK_FALLOFF_LINEAR},
-				{"constant", NkSculptFalloffKind::NK_FALLOFF_CONSTANT},
-				{"net", NkSculptFalloffKind::NK_FALLOFF_SHARP},
-				{"sharp", NkSculptFalloffKind::NK_FALLOFF_SHARP},
-				{"sphere", NkSculptFalloffKind::NK_FALLOFF_SPHERE},
+				{"doux", NkSculptFalloffKind::NK_SculptFalloffKind_Smooth},
+				{"smooth", NkSculptFalloffKind::NK_SculptFalloffKind_Smooth},
+				{"lineaire", NkSculptFalloffKind::NK_SculptFalloffKind_Linear},
+				{"linear", NkSculptFalloffKind::NK_SculptFalloffKind_Linear},
+				{"constant", NkSculptFalloffKind::NK_SculptFalloffKind_Constant},
+				{"net", NkSculptFalloffKind::NK_SculptFalloffKind_Sharp},
+				{"sharp", NkSculptFalloffKind::NK_SculptFalloffKind_Sharp},
+				{"sphere", NkSculptFalloffKind::NK_SculptFalloffKind_Sphere},
 			};
 
 		} // namespace
 
 		const char *NkBrushParseText(NkBrushParse r) noexcept {
 			switch (r) {
-				case NkBrushParse::NK_BRUSH_OK:
+				case NkBrushParse::NK_BrushParse_OK:
 					return "ok";
-				case NkBrushParse::NK_BRUSH_ERR_MAGIC:
+				case NkBrushParse::NK_BrushParse_Err_Magic:
 					return "ligne de magie 'nkbrush <version>' absente";
-				case NkBrushParse::NK_BRUSH_ERR_VERSION:
+				case NkBrushParse::NK_BrushParse_Err_Version:
 					return "version de format inconnue";
-				case NkBrushParse::NK_BRUSH_ERR_NO_NAME:
+				case NkBrushParse::NK_BrushParse_Err_No_Name:
 					return "aucun champ 'nom' : la brosse n'a pas d'identite";
-				case NkBrushParse::NK_BRUSH_ERR_UNKNOWN_OP:
+				case NkBrushParse::NK_BrushParse_Err_Unknown_Op:
 					return "operation inconnue (primitive non implementee)";
-				case NkBrushParse::NK_BRUSH_ERR_UNKNOWN_FALLOFF:
+				case NkBrushParse::NK_BrushParse_Err_Unknown_Falloff:
 					return "profil d'attenuation inconnu";
-				case NkBrushParse::NK_BRUSH_ERR_BAD_NUMBER:
+				case NkBrushParse::NK_BrushParse_Err_Bad_Number:
 					return "champ numerique illisible";
-				case NkBrushParse::NK_BRUSH_ERR_OUT_OF_RANGE:
+				case NkBrushParse::NK_BrushParse_Err_Out_Of_Range:
 					return "valeur hors des bornes declarees";
 			}
 			return "motif inconnu";
@@ -176,19 +176,19 @@ namespace nkentseu {
 			if (t > 1.f)
 				t = 1.f;
 			switch (kind) {
-				case NkSculptFalloffKind::NK_FALLOFF_CONSTANT:
+				case NkSculptFalloffKind::NK_SculptFalloffKind_Constant:
 					return 1.f;
-				case NkSculptFalloffKind::NK_FALLOFF_LINEAR:
+				case NkSculptFalloffKind::NK_SculptFalloffKind_Linear:
 					return 1.f - t;
-				case NkSculptFalloffKind::NK_FALLOFF_SHARP: {
+				case NkSculptFalloffKind::NK_SculptFalloffKind_Sharp: {
 					const float32 u = 1.f - t;
 					return u * u * u;
 				}
-				case NkSculptFalloffKind::NK_FALLOFF_SPHERE: {
+				case NkSculptFalloffKind::NK_SculptFalloffKind_Sphere: {
 					const float32 q = 1.f - t * t;
 					return (q <= 0.f) ? 0.f : sqrtf(q);
 				}
-				case NkSculptFalloffKind::NK_FALLOFF_SMOOTH:
+				case NkSculptFalloffKind::NK_SculptFalloffKind_Smooth:
 				default: {
 					// smoothstep inverse, puis exposant module par la durete :
 					// durete 0 -> tres doux, durete 1 -> bord franc.
@@ -215,7 +215,7 @@ namespace nkentseu {
 				errBuf[0] = 0;
 			out = NkBrushDesc{};
 			if (!text || len == 0)
-				return NkBrushParse::NK_BRUSH_ERR_MAGIC;
+				return NkBrushParse::NK_BrushParse_Err_Magic;
 
 			bool sawMagic = false;
 			bool sawName = false;
@@ -243,15 +243,15 @@ namespace nkentseu {
 					while (m < 7 && b + m < e && text[b + m] == kMagic[m])
 						++m;
 					if (m != 7)
-						return NkBrushParse::NK_BRUSH_ERR_MAGIC;
+						return NkBrushParse::NK_BrushParse_Err_Magic;
 					uint32 p = b + 7;
 					while (p < e && IsSpace(text[p]))
 						++p;
 					uint32 ver = 0;
 					if (!ParseU32(text + p, e - p, ver))
-						return NkBrushParse::NK_BRUSH_ERR_MAGIC;
+						return NkBrushParse::NK_BrushParse_Err_Magic;
 					if (ver != kNkBrushFormatVersion)
-						return NkBrushParse::NK_BRUSH_ERR_VERSION;
+						return NkBrushParse::NK_BrushParse_Err_Version;
 					sawMagic = true;
 					continue;
 				}
@@ -276,7 +276,7 @@ namespace nkentseu {
 
 				if (StrEqI(key, "nom")) {
 					if (vl == 0)
-						return NkBrushParse::NK_BRUSH_ERR_NO_NAME;
+						return NkBrushParse::NK_BrushParse_Err_No_Name;
 					CopyClamped(out.name, NkBrushDesc::kNameCap, vs, vl);
 					sawName = true;
 				} else if (StrEqI(key, "libelle")) {
@@ -299,7 +299,7 @@ namespace nkentseu {
 					if (!found) {
 						if (errBuf && errCap)
 							CopyClamped(errBuf, errCap, vs, vl);
-						return NkBrushParse::NK_BRUSH_ERR_UNKNOWN_OP;
+						return NkBrushParse::NK_BrushParse_Err_Unknown_Op;
 					}
 				} else if (StrEqI(key, "profil")) {
 					char v[32] = {};
@@ -314,7 +314,7 @@ namespace nkentseu {
 					if (!found) {
 						if (errBuf && errCap)
 							CopyClamped(errBuf, errCap, vs, vl);
-						return NkBrushParse::NK_BRUSH_ERR_UNKNOWN_FALLOFF;
+						return NkBrushParse::NK_BrushParse_Err_Unknown_Falloff;
 					}
 				} else {
 					float32 f = 0.f;
@@ -344,21 +344,21 @@ namespace nkentseu {
 					if (!numeric) {
 						if (errBuf && errCap)
 							CopyClamped(errBuf, errCap, text + b, e - b);
-						return NkBrushParse::NK_BRUSH_ERR_BAD_NUMBER;
+						return NkBrushParse::NK_BrushParse_Err_Bad_Number;
 					}
 				}
 			}
 
 			if (!sawMagic)
-				return NkBrushParse::NK_BRUSH_ERR_MAGIC;
+				return NkBrushParse::NK_BrushParse_Err_Magic;
 			if (!sawName)
-				return NkBrushParse::NK_BRUSH_ERR_NO_NAME;
+				return NkBrushParse::NK_BrushParse_Err_No_Name;
 
 			// COHERENCE DES BORNES. Une brosse dont le maximum est sous le minimum
 			// donnerait une glissiere vide dans l'interface : le defaut serait
 			// visible, mais seulement a l'ecran, donc tard.
 			if (out.radiusMax < out.radiusMin || out.strengthMax < out.strengthMin)
-				return NkBrushParse::NK_BRUSH_ERR_OUT_OF_RANGE;
+				return NkBrushParse::NK_BrushParse_Err_Out_Of_Range;
 			// `sens` n'a que deux valeurs qui aient un sens physique.
 			if (out.dir >= 0.f)
 				out.dir = 1.f;
@@ -366,7 +366,7 @@ namespace nkentseu {
 				out.dir = -1.f;
 
 			out.valid = true;
-			return NkBrushParse::NK_BRUSH_OK;
+			return NkBrushParse::NK_BrushParse_OK;
 		}
 
 	} // namespace renderer

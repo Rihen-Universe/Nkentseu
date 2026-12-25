@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkLightGizmo.h
+ * @brief La représentation des lumières à l'écran : pour chaque type, un widget qui montre ses vrais paramètres
+ *        (portée, direction, angles du cône).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkLightGizmo.h — REPRESENTATION VISUELLE DES LUMIERES (facon Blender)
 //
@@ -45,9 +52,9 @@ namespace nkentseu {
 		// Ce qu'une poignee d'echelle signifie pour un type de lumiere donne.
 		// Sert a l'editeur pour n'exposer que les manipulations qui ont un effet.
 		enum class NkLightScaleMeaning : uint8 {
-			None = 0,	// aucune (directionnelle)
-			Range,		// portee (ponctuelle, spot)
-			Dimensions, // largeur/hauteur (area)
+			NK_LightScaleMeaning_None = 0,	// aucune (directionnelle)
+			NK_LightScaleMeaning_Range,		// portee (ponctuelle, spot)
+			NK_LightScaleMeaning_Dimensions, // largeur/hauteur (area)
 		};
 
 		class NkLightGizmo {
@@ -71,7 +78,7 @@ namespace nkentseu {
 				//                    passer a une vraie texture ne touchera que BodyIcon().
 				//   Solid3D          l'ancien octaedre, conserve : utile en debogage pour
 				//                    verifier une position en profondeur.
-				enum class Style : uint8 { BlenderWire = 0, UnrealBillboard = 1, Solid3D = 2 };
+				enum class Style : uint8 { NK_Style_Blender_Wire = 0, NK_Style_Unreal_Billboard = 1, NK_Style_Solid_3D = 2 };
 
 				static Style &StyleRef() {
 					// NK_LIGHT_STYLE (0/1/2) permet de comparer les trois sans recompiler.
@@ -132,9 +139,9 @@ namespace nkentseu {
 
 				static NkLightScaleMeaning ScaleMeaning(NkLightType t) {
 					switch (t) {
-						case NkLightType::NK_DIRECTIONAL: return NkLightScaleMeaning::None;
-						case NkLightType::NK_AREA: return NkLightScaleMeaning::Dimensions;
-						default: return NkLightScaleMeaning::Range;
+						case NkLightType::NK_LightType_Directional: return NkLightScaleMeaning::NK_LightScaleMeaning_None;
+						case NkLightType::NK_LightType_Area: return NkLightScaleMeaning::NK_LightScaleMeaning_Dimensions;
+						default: return NkLightScaleMeaning::NK_LightScaleMeaning_Range;
 					}
 				}
 
@@ -142,12 +149,12 @@ namespace nkentseu {
 					// Une directionnelle n'a pas de position utile : le shader n'utilise que
 					// sa direction. La deplacer donnerait un retour visuel sans aucun effet
 					// sur l'image — donc on ne le propose pas.
-					return t != NkLightType::NK_DIRECTIONAL;
+					return t != NkLightType::NK_LightType_Directional;
 				}
 
 				static bool CanRotate(NkLightType t) {
 					// Une ponctuelle est ISOTROPE : la tourner ne change rien.
-					return t != NkLightType::NK_POINT;
+					return t != NkLightType::NK_LightType_Point;
 				}
 
 				// Rayon a l'ecran du corps du widget, en unites monde, pour que le
@@ -172,9 +179,9 @@ namespace nkentseu {
 					const NkVec4f col = ColorFor(selected, active);
 					const float32 r = BodyRadius(camDistance);
 					switch (L.type) {
-						case NkLightType::NK_DIRECTIONAL: DrawSun(L, col, r, drawLine, drawTri); break;
-						case NkLightType::NK_SPOT: DrawSpot(L, col, r, selected, drawLine, drawTri); break;
-						case NkLightType::NK_AREA: DrawArea(L, col, r, drawLine, drawTri); break;
+						case NkLightType::NK_LightType_Directional: DrawSun(L, col, r, drawLine, drawTri); break;
+						case NkLightType::NK_LightType_Spot: DrawSpot(L, col, r, selected, drawLine, drawTri); break;
+						case NkLightType::NK_LightType_Area: DrawArea(L, col, r, drawLine, drawTri); break;
 						default: DrawPoint(L, col, r, selected, drawLine, drawTri); break;
 					}
 				}
@@ -196,10 +203,10 @@ namespace nkentseu {
 				static Style ParseStyleEnv() {
 					const char *v = getenv("NK_LIGHT_STYLE");
 					if (v && v[0] == '1')
-						return Style::UnrealBillboard;
+						return Style::NK_Style_Unreal_Billboard;
 					if (v && v[0] == '2')
-						return Style::Solid3D;
-					return Style::BlenderWire; // defaut : le plus discret, et sans asset
+						return Style::NK_Style_Solid_3D;
+					return Style::NK_Style_Blender_Wire; // defaut : le plus discret, et sans asset
 				}
 
 				// CORPS du marqueur — seul element qui depend du design. Les indications
@@ -209,8 +216,8 @@ namespace nkentseu {
 				static void Body(NkVec3f c, float32 r, NkVec4f col, NkLightType type, DrawLine drawLine,
 								 DrawTri drawTri) {
 					switch (StyleRef()) {
-						case Style::UnrealBillboard: BodyIcon(c, r, col, type, drawLine, drawTri); break;
-						case Style::Solid3D: BodySolid(c, r, col, drawTri); break;
+						case Style::NK_Style_Unreal_Billboard: BodyIcon(c, r, col, type, drawLine, drawTri); break;
+						case Style::NK_Style_Solid_3D: BodySolid(c, r, col, drawTri); break;
 						default: BodyWire(c, r, col, type, drawLine); break;
 					}
 				}
@@ -235,7 +242,7 @@ namespace nkentseu {
 				template <class DrawLine>
 				static void BodyWire(NkVec3f c, float32 r, NkVec4f col, NkLightType type, DrawLine drawLine) {
 					ScreenCircle(c, r * 0.42f, col, 10, false, drawLine);
-					ScreenCircle(c, r, col, 20, type == NkLightType::NK_POINT, drawLine);
+					ScreenCircle(c, r, col, 20, type == NkLightType::NK_LightType_Point, drawLine);
 				}
 
 				// DESIGN UNREAL : quad face camera + glyphe par type. Le fond assombri
@@ -254,7 +261,7 @@ namespace nkentseu {
 					drawLine(d, e, col);
 					drawLine(e, a, col);
 					const float32 g = r * 0.58f;
-					if (type == NkLightType::NK_DIRECTIONAL) {
+					if (type == NkLightType::NK_LightType_Directional) {
 						// Soleil : disque + rayons courts.
 						ScreenCircle(c, g * 0.45f, col, 10, false, drawLine);
 						for (int32 i = 0; i < 8; i++) {
@@ -262,12 +269,12 @@ namespace nkentseu {
 							const NkVec3f dir = cr * cosf(an) + cu * sinf(an);
 							drawLine(c + dir * (g * 0.66f), c + dir * g, col);
 						}
-					} else if (type == NkLightType::NK_SPOT) {
+					} else if (type == NkLightType::NK_LightType_Spot) {
 						// Projecteur : triangle pointe en haut.
 						drawLine(c + cu * g, c - cr * g - cu * g, col);
 						drawLine(c + cu * g, c + cr * g - cu * g, col);
 						drawLine(c - cr * g - cu * g, c + cr * g - cu * g, col);
-					} else if (type == NkLightType::NK_AREA) {
+					} else if (type == NkLightType::NK_LightType_Area) {
 						// Surfacique : rectangle.
 						const float32 h = g * 0.62f;
 						drawLine(c - cr * g - cu * h, c + cr * g - cu * h, col);
@@ -282,7 +289,7 @@ namespace nkentseu {
 					}
 				}
 
-				// Corps PLEIN d'origine (octaedre), conserve sous Style::Solid3D : utile
+				// Corps PLEIN d'origine (octaedre), conserve sous Style::NK_Style_Solid_3D : utile
 				// en debogage pour verifier une position en profondeur.
 				template <class DrawTri> static void BodySolid(NkVec3f c, float32 r, NkVec4f col, DrawTri drawTri) {
 					const NkVec3f px = {c.x + r, c.y, c.z}, nx = {c.x - r, c.y, c.z};

@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkSsrDecision.h
+ * @brief La décision d'activer les reflets en espace écran, en un seul endroit et sans effet de bord, pour
+ *        qu'un banc l'éprouve.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PostProcess/NkSsrDecision.h
 // @License Proprietary - All Rights Reserved (see LICENSE)

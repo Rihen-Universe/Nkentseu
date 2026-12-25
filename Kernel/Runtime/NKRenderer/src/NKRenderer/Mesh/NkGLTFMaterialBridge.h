@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkGLTFMaterialBridge.h
+ * @brief Le pont entre les matériaux glTF décodés et le système de matériaux : une instance de matériau par
+ *        matériau glTF, images envoyées en textures.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkGLTFMaterialBridge.h  — NKRenderer v5.0  (Mesh/)
 //
@@ -28,12 +35,21 @@ namespace nkentseu {
 		// que NkGLTFMeshData::materials). Si un materiau echoue, son handle est
 		// invalide (IsValid()==false) et l'appelant retombe sur le tint/PBR
 		// par-drawcall.
+		/**
+		 * @brief Le résultat du pont : une instance de matériau par matériau glTF, dans l'ordre de
+		 *        NkGLTFMeshData::materials, et les textures créées.
+		 */
 		struct NkGLTFMaterialSet {
 				NkVector<NkMatInstHandle> instances; // 1 par materiau glTF
 				NkVector<NkTexHandle> textures;		 // 1 par image glTF (debug/lifetime)
 
 				// Retourne le handle d'instance pour l'index materiau glTF donne
 				// (-1 ou hors borne -> handle invalide).
+				/**
+				 * @brief L'instance de matériau d'un matériau glTF.
+				 * @param materialIndex L'indice du matériau glTF.
+				 * @return La poignée de l'instance ; une poignée nulle si l'indice vaut -1 ou sort des bornes.
+				 */
 				NkMatInstHandle InstanceForMaterial(int32 materialIndex) const {
 					if (materialIndex < 0 || (uint32)materialIndex >= instances.Size())
 						return NkMatInstHandle::Null();
@@ -46,6 +62,15 @@ namespace nkentseu {
 		// const : on ne lit que materials/images.
 		// Retourne true si au moins un materiau a ete cree (false si aucun
 		// materiau dans le glTF — l'appelant utilise alors le PBR par-drawcall).
+		/**
+		 * @brief Construit les instances de matériau et les textures depuis les données glTF.
+		 * @param data Le modèle glTF ; seuls ses matériaux et ses images sont lus.
+		 * @param matSys Le système de matériaux du renderer (valide).
+		 * @param texLib La bibliothèque de textures du renderer (valide).
+		 * @param out Reçoit les instances et les textures.
+		 * @return true si au moins un matériau est créé ; false si `matSys` ou `texLib` est nul, si le glTF
+		 *         n'a aucun matériau, ou si aucun ne se crée (l'appelant utilise alors le PBR par dessin).
+		 */
 		bool BuildGLTFMaterials(const NkGLTFMeshData &data, NkMaterialSystem *matSys, NkTextureLibrary *texLib,
 								NkGLTFMaterialSet &out);
 

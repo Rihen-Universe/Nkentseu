@@ -370,7 +370,7 @@ namespace nkentseu {
 			// le banc aurait mesure exactement le CONTRAIRE de ce qu'il annonce.
 			// La surcharge par `NkMaterialType` passe par `sys->DefaultPBR()` et
 			// ne depend d'aucune chaine.
-			st->matOccultant = NkMaterial::Create(matSys, NkMaterialType::NK_PBR_METALLIC);
+			st->matOccultant = NkMaterial::Create(matSys, NkMaterialType::NK_MaterialType_PBR_Metallic);
 			if (!st->matOccultant || !st->matOccultant->IsValid()) {
 				logger.Errorf("[BancOmbre] instance de materiau introuvable — "
 							  "sans elle le mode d'ombre vaut 0 et le banc mesurerait le contraire\n");
@@ -436,7 +436,7 @@ namespace nkentseu {
 			// metallique -- pour que la SEULE difference soit la facon dont la
 			// surface est soumise. Toute divergence est alors imputable au chemin.
 			if (st->vue == 3 && BancInt("NK_BANC_LUM_MAT", 0) != 0) {
-				st->matSol = NkMaterial::Create(matSys, NkMaterialType::NK_PBR_METALLIC);
+				st->matSol = NkMaterial::Create(matSys, NkMaterialType::NK_MaterialType_PBR_Metallic);
 				if (!st->matSol || !st->matSol->IsValid()) {
 					logger.Errorf("[BancOmbre] REFUS : materiau du sol invalide\n");
 					NkMaterial::Destroy(st->matOccultant);
@@ -450,7 +450,7 @@ namespace nkentseu {
 			}
 
 			if (st->vue == 5) {
-				st->matMiroir = NkMaterial::Create(matSys, NkMaterialType::NK_REFL_FLOOR);
+				st->matMiroir = NkMaterial::Create(matSys, NkMaterialType::NK_MaterialType_Refl_Floor);
 				if (!st->matMiroir || !st->matMiroir->IsValid()) {
 					logger.Errorf("[BancOmbre] REFUS : materiau ReflFloor invalide\n");
 					NkMaterial::Destroy(st->matOccultant);
@@ -718,7 +718,7 @@ namespace nkentseu {
 				// quelle que soit l'echelle du plan. La distance est CONSTANTE entre
 				// les deux conditions — c'est la condition du temoin.
 				NkLightDesc pt;
-				pt.type = NkLightType::NK_POINT;
+				pt.type = NkLightType::NK_LightType_Point;
 				pt.position = {0.f, BancFloat("NK_BANC_LUM_HAUTEUR", 3.f), 0.f};
 				pt.color = {1.f, 1.f, 1.f};
 				pt.intensity = BancFloat("NK_BANC_LUM_PUISSANCE", 100.f);
@@ -769,7 +769,7 @@ namespace nkentseu {
 				// `sctx.ambientIntensity` ici : le champ est MORT, le moteur ne le
 				// lit pas -- l'ambiante reelle est l'IBL de la config, 0,05.)
 				NkLightDesc lum;
-				lum.type = NkLightType::NK_DIRECTIONAL;
+				lum.type = NkLightType::NK_LightType_Directional;
 				lum.direction = {0.f, 0.f, -1.f};
 				lum.color = {1.f, 1.f, 1.f};
 				lum.intensity = BancFloat("NK_BANC_SOURCE_LUM", 3.f);
@@ -779,7 +779,7 @@ namespace nkentseu {
 				r3d->BeginScene(sctx);
 			} else {
 			NkLightDesc soleil;
-			soleil.type = NkLightType::NK_DIRECTIONAL;
+			soleil.type = NkLightType::NK_LightType_Directional;
 			soleil.direction = dirSoleil;
 			soleil.color = {1.f, 0.97f, 0.92f};
 			soleil.intensity = 3.0f;

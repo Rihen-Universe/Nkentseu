@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkAnimationSystem.h
+ * @brief La façade de rendu de l'animation : matrices de skinning, maillages skinnés, pelure d'oignon, formes
+ *        calculées sur le GPU et dessin du squelette.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NKRenderer/Tools/Animation/NkAnimationSystem.h
 // -----------------------------------------------------------------------------

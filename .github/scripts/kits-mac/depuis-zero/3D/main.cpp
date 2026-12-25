@@ -89,10 +89,10 @@ int nkmain(const NkEntryState &state) {
 	od.name = "MonProjet3D_Cible";
 	NkOffscreenTarget *cible = ecran->CreateOffscreen(od);
 	NkRendererConfig cfgScene = NkRendererConfig::ForGame(devInit.api, devInit.width, devInit.height);
-	cfgScene.Disable(NK_SS_RENDER2D);
-	cfgScene.Disable(NK_SS_TEXT);
-	cfgScene.Disable(NK_SS_OVERLAY);
-	cfgScene.Enable(NK_SS_OFFSCREEN);
+	cfgScene.Disable(NK_SubsystemFlags_Render_2D);
+	cfgScene.Disable(NK_SubsystemFlags_Text);
+	cfgScene.Disable(NK_SubsystemFlags_Overlay);
+	cfgScene.Enable(NK_SubsystemFlags_Offscreen);
 	NkRenderer *scene = (cible != nullptr) ? NkRenderer::Create(device, cfgScene) : nullptr;
 	if (scene == nullptr || !scene->Initialize()) {
 		logger.Errorf("[3D depuis zero] la cible ou le renderer de la scene a ete refuse\n");
@@ -133,7 +133,7 @@ int nkmain(const NkEntryState &state) {
 			sctx.time = (float32)image / 60.f;
 			r3d->SetIBLStrength(0.35f);
 			NkLightDesc soleil;
-			soleil.type = NkLightType::NK_DIRECTIONAL;
+			soleil.type = NkLightType::NK_LightType_Directional;
 			soleil.direction = { -0.4f, -1.f, -0.5f };
 			soleil.color = { 1.f, 1.f, 1.f };
 			soleil.intensity = 3.f;

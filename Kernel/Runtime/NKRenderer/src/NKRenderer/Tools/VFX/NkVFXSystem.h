@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkVFXSystem.h
+ * @brief Les effets visuels : particules sur le processeur ou le GPU, traînées, décalques projetés et reflets
+ *        d'objectif.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkVFXSystem.h  — NKRenderer v4.0  (Tools/VFX/)
@@ -22,22 +29,22 @@ namespace nkentseu {
 		// Descripteur d'émetteur
 		// =========================================================================
 		enum class NkEmitterShape : uint8 {
-			POINT,
-			SPHERE,
-			BOX,
-			CONE,
-			DISK,
-			EDGE,
+			NK_EmitterShape_Point,
+			NK_EmitterShape_Sphere,
+			NK_EmitterShape_Box,
+			NK_EmitterShape_Cone,
+			NK_EmitterShape_Disk,
+			NK_EmitterShape_Edge,
 		};
 		// Cible de simulation PAR EMETTEUR (Rodolf, 04/09) : AUTO = GPU si le device a le
 		// compute, sinon CPU dit au journal. Remplace NkSimMode/simMode, declare le
 		// 10/05 et jamais lu ni ecrit par personne (grep : deux lignes, les siennes).
 		// Le stockage GPU n'est PAS livre (plan (B), DECISIONS) : GPU/AUTO-avec-compute
 		// retombent sur le CPU et le DISENT, une fois par emetteur.
-		enum class NkSimTarget : uint8 { AUTO, CPU, GPU };
+		enum class NkSimTarget : uint8 { NK_SimTarget_Auto, NK_SimTarget_CPU, NK_SimTarget_GPU };
 
 		struct NkEmitterDesc {
-				NkEmitterShape shape = NkEmitterShape::POINT;
+				NkEmitterShape shape = NkEmitterShape::NK_EmitterShape_Point;
 				NkVec3f position = {0, 0, 0};
 				float32 radius = 1.f;
 				NkVec3f boxSize = {1, 1, 1};
@@ -56,8 +63,8 @@ namespace nkentseu {
 				NkVec3f velocityDir = {0, 1, 0}; // direction initiale
 				float32 velocityRand = 1.f;		 // 0=précis, 1=aléatoire
 				NkTexHandle texture;
-				NkBlendMode blend = NkBlendMode::NK_ADDITIVE;
-				NkSimTarget simTarget = NkSimTarget::AUTO;
+				NkBlendMode blend = NkBlendMode::NK_BlendMode_Additive;
+				NkSimTarget simTarget = NkSimTarget::NK_SimTarget_Auto;
 				NkIParticleSolver *solver = nullptr; // nul = gravite ; sinon ses forces (SPH) sur le stockage CPU
 				NkForceField field;					 // le VENT (newtons), lu par les quatre chemins (2026-09-05)
 				float32 particleMass = 1.f;			 // kg, EXPLICITE : la force du vent est divisée par elle (le SPH ignore ce champ : Mass() calibrée)
@@ -89,7 +96,7 @@ namespace nkentseu {
 				NkVec4f colorStart = {1, 1, 1, 1};
 				NkVec4f colorEnd = {1, 1, 1, 0};
 				NkTexHandle texture;
-				NkBlendMode blend = NkBlendMode::NK_ADDITIVE;
+				NkBlendMode blend = NkBlendMode::NK_BlendMode_Additive;
 				float32 minDistance = 0.05f; // distance min entre deux points
 		};
 
@@ -216,7 +223,7 @@ namespace nkentseu {
 						// L'ETAT vit derriere l'interface (2026-09-04, plan (B)) : CPU SoA aujourd'hui,
 						// GPU SSBO quand il sera livre. Le dessin ne lit que InstanceBuffer()/DrawCount().
 						NkIParticleStore *store = nullptr;
-						NkSimTarget resolved = NkSimTarget::CPU; // ce que AUTO a donne, dit une fois
+						NkSimTarget resolved = NkSimTarget::NK_SimTarget_CPU; // ce que AUTO a donne, dit une fois
 						NkVector<NkParticleBirth> births; // les naissances de l'image, poussees d'un coup
 				};
 

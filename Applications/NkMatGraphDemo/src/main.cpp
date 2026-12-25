@@ -211,7 +211,7 @@ bool DemoContexte::Monter() {
 		logger.Info("device DX11 headless : KO");
 		return false;
 	}
-	if (texLib.Init(device, nullptr) != NkRResult::NK_OK) {
+	if (texLib.Init(device, nullptr) != NkRResult::NK_RResult_OK) {
 		logger.Info("NkTextureLibrary : KO");
 		return false;
 	}

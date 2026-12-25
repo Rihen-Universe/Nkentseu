@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkMeshNettoyage.h
+ * @brief Le nettoyage d'un nuage de points ou d'un maillage bruité (reconstruction, générateurs, scans) : points
+ *        isolés, lissage et autres opérations.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    NkMeshNettoyage.h
 // @Brief   NETTOYER un nuage de points ou un maillage bruite (reconstruction

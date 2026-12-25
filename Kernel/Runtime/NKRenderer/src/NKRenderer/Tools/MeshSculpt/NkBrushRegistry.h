@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkBrushRegistry.h
+ * @brief Le registre des brosses : ce que l'interface énumère, et la seule porte par laquelle une brosse existe.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/MeshSculpt/NkBrushRegistry.h
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
@@ -46,6 +52,10 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief Le registre des brosses de sculpture, sans plafond fixe : la seule porte par laquelle une brosse
+		 *        existe.
+		 */
 		class NkBrushRegistry {
 			public:
 				// ⚠️ PAS DE PLAFOND FIXE. Celui du kit (64) a deja coute une fois :
@@ -60,22 +70,53 @@ namespace nkentseu {
 				// d'une brosse livree doit la REMPLACER dans la liste -- c'est ce
 				// qu'attend quelqu'un qui personnalise « Dessiner », et c'est deja
 				// la regle des themes du produit.
+				/**
+				 * @brief Ajoute une brosse, ou REMPLACE celle qui porte le même nom.
+				 * @param d Le descripteur de la brosse.
+				 * @return L'index de la brosse, ou -1 si le descripteur est invalide.
+				 */
 				int32 Add(const NkBrushDesc &d) noexcept;
 
 				// Lit un descripteur depuis du TEXTE et l'ajoute. Rend le motif de
 				// refus ; en cas de refus, RIEN n'est ajoute.
+				/**
+				 * @brief Lit un descripteur depuis du texte et l'ajoute ; en cas de refus, rien n'est ajouté.
+				 * @param text Le texte du descripteur (format nkbrush).
+				 * @param len La longueur du texte, en octets.
+				 * @param errBuf Reçoit le message du refus.
+				 * @param errCap La capacité de `errBuf`, en octets.
+				 * @return NK_BrushParse_OK, ou le motif du refus.
+				 */
 				NkBrushParse AddFromText(const char *text, uint32 len, char *errBuf, uint32 errCap) noexcept;
 
+				/**
+				 * @brief Le nombre de brosses enregistrées.
+				 * @return Le nombre de brosses.
+				 */
 				[[nodiscard]] uint16 Count() const noexcept {
 					return (uint16)mItems.Size();
 				}
 
 				// Rend une COPIE (cf. l'en-tete). false si l'index est hors borne.
+				/**
+				 * @brief Copie la brosse d'un index.
+				 * @param i L'index.
+				 * @param out Reçoit une copie du descripteur.
+				 * @return false si l'index est hors borne.
+				 */
 				[[nodiscard]] bool At(uint16 i, NkBrushDesc &out) const noexcept;
 
 				// Index de la brosse portant ce nom, ou -1.
+				/**
+				 * @brief L'index de la brosse qui porte un nom.
+				 * @param name Le nom cherché.
+				 * @return L'index, ou -1.
+				 */
 				[[nodiscard]] int32 IndexOf(const char *name) const noexcept;
 
+				/**
+				 * @brief Vide le registre.
+				 */
 				void Clear() noexcept {
 					mItems.Clear();
 				}

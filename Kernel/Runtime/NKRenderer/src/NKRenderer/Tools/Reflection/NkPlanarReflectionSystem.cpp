@@ -42,8 +42,8 @@ namespace nkentseu {
 				return false;
 
 			// 2eme RT pour la face arriere si twoSided ou faceMode == BOTH.
-			const bool needsBack = p.desc.twoSided || p.desc.faceMode == NkPlanarFaceMode::BOTH ||
-								   p.desc.faceMode == NkPlanarFaceMode::BACK_ONLY;
+			const bool needsBack = p.desc.twoSided || p.desc.faceMode == NkPlanarFaceMode::NK_PlanarFaceMode_Both ||
+								   p.desc.faceMode == NkPlanarFaceMode::NK_PlanarFaceMode_Back_Only;
 			if (needsBack) {
 				NkRenderTargetDesc rtDescNeg = rtDesc;
 				rtDescNeg.name = rtDesc.name + NkString("_Back");
@@ -64,8 +64,8 @@ namespace nkentseu {
 			mPlanes.PushBack(p);
 			NkPlanarReflectionHandle h;
 			h.idx = (uint32)mPlanes.Size() - 1u;
-			const bool needsBack = p.desc.twoSided || p.desc.faceMode == NkPlanarFaceMode::BOTH ||
-								   p.desc.faceMode == NkPlanarFaceMode::BACK_ONLY;
+			const bool needsBack = p.desc.twoSided || p.desc.faceMode == NkPlanarFaceMode::NK_PlanarFaceMode_Both ||
+								   p.desc.faceMode == NkPlanarFaceMode::NK_PlanarFaceMode_Back_Only;
 			logger.Info("[NkPlanarReflectionSystem] Registered plane idx={0} ({1}x{2} hdr={3} twoSided={4})\n", h.idx,
 						desc.rtWidth, desc.rtHeight, desc.hdr ? 1 : 0, needsBack ? 1 : 0);
 			return h;
@@ -126,8 +126,8 @@ namespace nkentseu {
 				const NkVec3f N = p.desc.normal.Normalized();
 				const float32 d = -N.Dot(p.desc.point);
 
-				const bool needsBack = p.desc.twoSided || p.desc.faceMode == NkPlanarFaceMode::BOTH ||
-									   p.desc.faceMode == NkPlanarFaceMode::BACK_ONLY;
+				const bool needsBack = p.desc.twoSided || p.desc.faceMode == NkPlanarFaceMode::NK_PlanarFaceMode_Both ||
+									   p.desc.faceMode == NkPlanarFaceMode::NK_PlanarFaceMode_Back_Only;
 
 				// (09/12/2026, hall-temps-reel-6) LA CIBLE PBR (NkPlanarReflectionDesc::pbr) : une passe, le plan avec chaque
 				// dessin (planPbr), le RT efface a alpha 0 (rien de reflechi), puis le slot « emissive » de chaque cible

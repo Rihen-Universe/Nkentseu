@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkMeshFamilleFichier.h
+ * @brief Les familles d'objets décrites par des fichiers : le C++ ne garde que l'interprète qui les lit.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkMeshFamilleFichier.h

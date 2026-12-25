@@ -2347,7 +2347,7 @@ namespace nkentseu {
 
 			// -- 3. Normales par sommet, restreintes a la SELECTION ---------------
 			NkVector<NkVec3f> vertN;
-			if (p.direction == NkExtrudeParams::AlongNormals) {
+			if (p.direction == NkExtrudeParams::NK_Direction_Along_Normals) {
 				NkVector<uint32> cano;
 				BuildVertexMerge(cano);
 				auto cn = [&](uint32 v) { return (v < (uint32)cano.Size()) ? cano[v] : v; };
@@ -2374,12 +2374,12 @@ namespace nkentseu {
 				}
 			}
 			auto extrudePos = [&](const NkVec3f &base, uint32 srcIdx) -> NkVec3f {
-				if (p.direction == NkExtrudeParams::ToCursor) {
+				if (p.direction == NkExtrudeParams::NK_Direction_To_Cursor) {
 					const NkVec3f d = p.target - base;
 					const float32 t = (p.offset > 0.f) ? p.offset : 1.f;
 					return base + d * (t > 1.f ? 1.f : t);
 				}
-				if (p.direction == NkExtrudeParams::AlongNormals && srcIdx < (uint32)vertN.Size())
+				if (p.direction == NkExtrudeParams::NK_Direction_Along_Normals && srcIdx < (uint32)vertN.Size())
 					return base + vertN[srcIdx] * off;
 				return base + avgN * off;
 			};
@@ -2711,7 +2711,7 @@ namespace nkentseu {
 			// duplique par face partirait dans plusieurs directions et le maillage se
 			// dechirerait le long des coutures.
 			NkVector<NkVec3f> vertN;
-			if (p.direction == NkExtrudeParams::AlongNormals) {
+			if (p.direction == NkExtrudeParams::NK_Direction_Along_Normals) {
 				NkVector<uint32> canon;
 				BuildVertexMerge(canon);
 				auto cn = [&](uint32 v) { return (v < (uint32)canon.Size()) ? canon[v] : v; };
@@ -2746,14 +2746,14 @@ namespace nkentseu {
 
 			// Deplacement d'UN sommet duplique, selon la variante demandee.
 			auto extrudePos = [&](const NkVec3f &base, uint32 srcIdx) -> NkVec3f {
-				if (p.direction == NkExtrudeParams::ToCursor) {
+				if (p.direction == NkExtrudeParams::NK_Direction_To_Cursor) {
 					// Chacun rejoint le point cible : les sommets convergent, la region
 					// se ferme en pointe. offset sert de FRACTION du chemin (1 = au point).
 					const NkVec3f d = p.target - base;
 					const float32 t = (p.offset > 0.f) ? p.offset : 1.f;
 					return base + d * (t > 1.f ? 1.f : t);
 				}
-				if (p.direction == NkExtrudeParams::AlongNormals && srcIdx < (uint32)vertN.Size())
+				if (p.direction == NkExtrudeParams::NK_Direction_Along_Normals && srcIdx < (uint32)vertN.Size())
 					return base + vertN[srcIdx] * off;
 				return base + avgN * off;
 			};
@@ -2788,7 +2788,7 @@ namespace nkentseu {
 						uint32 vi = fv[s + k];
 						NkVertex3D nv = pv[vi];
 						// ToCursor primes sur la normale de face : la cible est absolue.
-						nv.pos = (p.direction == NkExtrudeParams::ToCursor) ? extrudePos(nv.pos, vi)
+						nv.pos = (p.direction == NkExtrudeParams::NK_Direction_To_Cursor) ? extrudePos(nv.pos, vi)
 																						   : nv.pos + fn * off;
 						dup[k] = (uint32)pv.Size();
 						pv.PushBack(nv);
@@ -3110,7 +3110,7 @@ namespace nkentseu {
 				// le remap, la reconstruction, le vidage de la selection -- est commun,
 				// et c'est pour ca qu'il n'y a qu'une implementation.
 				bool selF = false;
-				if (mode == DeleteMode::Verts) {
+				if (mode == DeleteMode::NK_DeleteMode_Verts) {
 					// « Vertices » de Blender : le sommet part, et TOUT ce qui s'appuie
 					// dessus part avec lui.
 					for (uint32 k = s; k < e && !selF; k++) {
@@ -3118,7 +3118,7 @@ namespace nkentseu {
 						if (vi < (uint32)verts.Size() && verts[vi].sel)
 							selF = true;
 					}
-				} else if (mode == DeleteMode::Edges) {
+				} else if (mode == DeleteMode::NK_DeleteMode_Edges) {
 					// « Edges » de Blender : deux sommets CONSECUTIFS de la boucle, donc
 					// une arete de CETTE face. Le dernier segment referme la boucle.
 					const uint32 n = e - s;
@@ -3480,7 +3480,7 @@ namespace nkentseu {
 			for (uint32 i = 0; i < (uint32)map.Size(); i++)
 				map[i] = (int32)i;
 
-			if (p.mode == NkMergeParams::Collapse) {
+			if (p.mode == NkMergeParams::NK_Mode_Collapse) {
 				// COLLAPSE : un merge PAR ILOT CONNEXE de la selection, chacun vers son
 				// propre centre — c'est ce qui le distingue de Center (merge global).
 				// Connexite etablie sur l'identite SOUDEE via les aretes : union-find.
@@ -3544,7 +3544,7 @@ namespace nkentseu {
 					map[i] = (int32)rep2;
 					pv[rep2].pos = *sum.Find(r) * (1.f / (float32)(*cnt.Find(r)));
 				}
-			} else if (p.mode == NkMergeParams::ByDistance) {
+			} else if (p.mode == NkMergeParams::NK_Mode_By_Distance) {
 				// BY DISTANCE (« Remove Doubles ») : grappes de sommets selectionnes plus
 				// proches que le seuil, chaque grappe vers son centre. Quantification
 				// spatiale au pas du seuil — meme technique que BuildVertexMerge, mais au
@@ -3593,10 +3593,10 @@ namespace nkentseu {
 					pv[it->Second].pos = (*csum.Find(it->First)) * (1.f / (float32)(*ccnt.Find(it->First)));
 			} else {
 				// Center / First / Last / AtCursor : UN seul representant global.
-				const int32 rep = (p.mode == NkMergeParams::Last) ? last : first;
-				NkVec3f target = (p.mode == NkMergeParams::First)	   ? pv[(uint32)first].pos
-								 : (p.mode == NkMergeParams::Last)	   ? pv[(uint32)last].pos
-								 : (p.mode == NkMergeParams::AtCursor) ? p.point
+				const int32 rep = (p.mode == NkMergeParams::NK_Mode_Last) ? last : first;
+				NkVec3f target = (p.mode == NkMergeParams::NK_Mode_First)	   ? pv[(uint32)first].pos
+								 : (p.mode == NkMergeParams::NK_Mode_Last)	   ? pv[(uint32)last].pos
+								 : (p.mode == NkMergeParams::NK_Mode_At_Cursor) ? p.point
 																	   : c;
 				pv[(uint32)rep].pos = target;
 				for (uint32 i = 0; i < (uint32)pv.Size(); i++)
@@ -4056,12 +4056,12 @@ namespace nkentseu {
 			if (t > 1.f)
 				t = 1.f;
 			switch (falloff) {
-				case NkProportionalParams::Sphere: return sqrtf(1.f - (1.f - t) * (1.f - t));
-				case NkProportionalParams::Root: return sqrtf(t);
-				case NkProportionalParams::Sharp: return t * t;
-				case NkProportionalParams::Linear: return t;
-				case NkProportionalParams::Constant: return 1.f;
-				case NkProportionalParams::Smooth:
+				case NkProportionalParams::NK_Falloff_Sphere: return sqrtf(1.f - (1.f - t) * (1.f - t));
+				case NkProportionalParams::NK_Falloff_Root: return sqrtf(t);
+				case NkProportionalParams::NK_Falloff_Sharp: return t * t;
+				case NkProportionalParams::NK_Falloff_Linear: return t;
+				case NkProportionalParams::NK_Falloff_Constant: return 1.f;
+				case NkProportionalParams::NK_Falloff_Smooth:
 				default:
 					// Hermite 3t^2-2t^3 : tangente NULLE aux deux bouts, donc aucune
 					// cassure ni au sommet tire ni a la limite du rayon. C'est ce qui
@@ -6620,7 +6620,7 @@ namespace nkentseu {
 			if (!faceSel.Empty())
 				m.SetFaceSelection(faceSel.Data(), (uint32)faceSel.Size());
 			switch (op) {
-				case NkMeshEditOp::Sculpt: {
+				case NkMeshEditOp::NK_MeshEditOp_Sculpt: {
 					// UN COUP DE BROSSE. La commande porte TOUT ce dont le geste depend
 					// (cf. NkSculptCmdParams) : rien n'est relu depuis un fichier de
 					// brosse a l'execution, donc rejouer la session reproduit le geste
@@ -6662,7 +6662,7 @@ namespace nkentseu {
 					//    qui ne defait rien.
 					return r.applied;
 				}
-				case NkMeshEditOp::SculptTransform: {
+				case NkMeshEditOp::NK_MeshEditOp_Sculpt_Transform: {
 					// L'OUTIL TRANSFORM DE SCULPTURE. Il agit sur la partie NON
 					// MASQUEE -- c'est le premier consommateur du masque.
 					//
@@ -6761,7 +6761,7 @@ namespace nkentseu {
 					m.RecomputeNormals();
 					return true;
 				}
-				case NkMeshEditOp::MaskAll: {
+				case NkMeshEditOp::NK_MeshEditOp_Mask_All: {
 					// LE MASQUE EN BLOC. Rend VRAI seulement si quelque chose a CHANGE :
 					// `Demo3D_ApplyCmd` s'en sert pour ne pas commiter une etape
 					// d'annulation qui ne defait rien -- « tout demasquer » sur un
@@ -6780,21 +6780,21 @@ namespace nkentseu {
 						m.MaskClearAll();
 					return (m.MaskExists() != avaitTableau) || (m.MaskSum() != avant);
 				}
-				case NkMeshEditOp::Extrude:
+				case NkMeshEditOp::NK_MeshEditOp_Extrude:
 					return m.ExtrudeSelectedFaces(extrude);
-				case NkMeshEditOp::ExtrudeVerts:
+				case NkMeshEditOp::NK_MeshEditOp_Extrude_Verts:
 					return m.ExtrudeSelectedVertices(extrude);
-				case NkMeshEditOp::ExtrudeEdges:
+				case NkMeshEditOp::NK_MeshEditOp_Extrude_Edges:
 					return m.ExtrudeSelectedEdges(extrude);
-				case NkMeshEditOp::Delete:
+				case NkMeshEditOp::NK_MeshEditOp_Delete:
 					return m.DeleteSelectedFaces();
-				case NkMeshEditOp::DeleteEdges:
+				case NkMeshEditOp::NK_MeshEditOp_Delete_Edges:
 					return m.DeleteSelectedEdges();
-				case NkMeshEditOp::DeleteVerts:
+				case NkMeshEditOp::NK_MeshEditOp_Delete_Verts:
 					return m.DeleteSelectedVerts();
-				case NkMeshEditOp::Merge:
+				case NkMeshEditOp::NK_MeshEditOp_Merge:
 					return m.MergeSelectedVerts(merge);
-				case NkMeshEditOp::MakeFace:
+				case NkMeshEditOp::NK_MeshEditOp_Make_Face:
 					// F facon Blender : la MEME touche cree une ARETE avec deux sommets
 					// selectionnes, et une FACE a partir de trois. Cette bascule est le
 					// comportement de Blender, pas une commodite : avec deux sommets il
@@ -6804,34 +6804,34 @@ namespace nkentseu {
 					if (m.MakeEdgeFromSelected())
 						return true;
 					return m.MakeFaceFromSelected();
-				case NkMeshEditOp::Subdivide:
+				case NkMeshEditOp::NK_MeshEditOp_Subdivide:
 					return m.SubdivideSelectedFaces(subdiv);
-				case NkMeshEditOp::LoopCut:
+				case NkMeshEditOp::NK_MeshEditOp_Loop_Cut:
 					return m.LoopCutFromSelectedEdge(loopcut);
-				case NkMeshEditOp::Bisect:
+				case NkMeshEditOp::NK_MeshEditOp_Bisect:
 					return m.BisectByPlane(planePoint, planeNormal, bisectXform);
-				case NkMeshEditOp::Bevel:
+				case NkMeshEditOp::NK_MeshEditOp_Bevel:
 					return m.BevelSelected(bevel);
-				case NkMeshEditOp::Inset:
+				case NkMeshEditOp::NK_MeshEditOp_Inset:
 					return m.InsetSelectedFaces(inset);
-				case NkMeshEditOp::EdgeSplit:
+				case NkMeshEditOp::NK_MeshEditOp_Edge_Split:
 					return m.SplitSelectedEdges(esplit);
-				case NkMeshEditOp::Spin:
+				case NkMeshEditOp::NK_MeshEditOp_Spin:
 					return m.SpinSelected(spin, spinXform);
-				case NkMeshEditOp::Dissolve:
+				case NkMeshEditOp::NK_MeshEditOp_Dissolve:
 					return m.DissolveSelected(dissolve);
-				case NkMeshEditOp::ToSphere:
+				case NkMeshEditOp::NK_MeshEditOp_To_Sphere:
 					return m.ToSphereSelected(tosphere);
-				case NkMeshEditOp::ShrinkFatten:
+				case NkMeshEditOp::NK_MeshEditOp_Shrink_Fatten:
 					return m.ShrinkFattenSelected(shrinkfatten);
 				// (18/11/2026) LE NETTOYAGE : un appel chacune, la logique vit dans NkMeshNettoyage.
-				case NkMeshEditOp::NettoyerIsoles:
+				case NkMeshEditOp::NK_MeshEditOp_Nettoyer_Isoles:
 					return NkEditNettoyerIsoles(m, isoles);
-				case NkMeshEditOp::LisserAretes:
+				case NkMeshEditOp::NK_MeshEditOp_Lisser_Aretes:
 					return NkEditLisserAretes(m, lissage);
-				case NkMeshEditOp::ProjeterSurface:
+				case NkMeshEditOp::NK_MeshEditOp_Projeter_Surface:
 					return NkEditProjeterMLS(m, projMLS);
-				case NkMeshEditOp::Move: {
+				case NkMeshEditOp::NK_MeshEditOp_Move: {
 					bool changed = false;
 					for (uint32 k = 0; k < (uint32)selection.Size() && k < (uint32)moveDeltas.Size(); ++k) {
 						const uint32 vi = selection[k];
@@ -7440,7 +7440,7 @@ namespace nkentseu {
 				c = c + m.verts[i].pos;
 			c = c * (1.f / (float32)vc);
 			float32 rAvg = 0.f, ymin = 1e30f, ymax = -1e30f;
-			const int32 ax = (p.type == NkModifierType::Wave) ? p.waveAxis : p.deformAxis;
+			const int32 ax = (p.type == NkModifierType::NK_ModifierType_Wave) ? p.waveAxis : p.deformAxis;
 			auto comp = [&](const NkVec3f &v, int32 a) { return (a == 0) ? v.x : (a == 1 ? v.y : v.z); };
 			for (uint32 i = 0; i < vc; ++i) {
 				rAvg += (m.verts[i].pos - c).Len();
@@ -7453,7 +7453,7 @@ namespace nkentseu {
 			rAvg /= (float32)vc;
 			const float32 span = (ymax - ymin) > 1e-6f ? (ymax - ymin) : 1.f;
 
-			if (p.type == NkModifierType::Smooth) {
+			if (p.type == NkModifierType::NK_ModifierType_Smooth) {
 				// Relaxation laplacienne sur l'identite SOUDEE : sans soudure, un cube
 				// aux sommets dupliques n'aurait aucun voisin et rien ne bougerait.
 				NkVector<uint32> pairs;
@@ -7497,7 +7497,7 @@ namespace nkentseu {
 
 			for (uint32 i = 0; i < vc; ++i) {
 				NkVec3f v = m.verts[i].pos - c;
-				if (p.type == NkModifierType::Cast) {
+				if (p.type == NkModifierType::NK_ModifierType_Cast) {
 					const float32 R = (p.castRadius > 1e-6f) ? p.castRadius : rAvg;
 					NkVec3f tgt = v;
 					if (p.castType == 0) { // SPHERE
@@ -7524,7 +7524,7 @@ namespace nkentseu {
 							tgt = v * (R / mx);
 					}
 					v = v + (tgt - v) * p.castFactor;
-				} else if (p.type == NkModifierType::SimpleDeform) {
+				} else if (p.type == NkModifierType::NK_ModifierType_Simple_Deform) {
 					const float32 t = (comp(v, ax) - ymin) / span; // 0..1 le long de l'axe
 					if (p.deformMode == 0) { // TORSION
 						const float32 a = p.deformAngle * 3.14159265f / 180.f * t;
@@ -7583,7 +7583,7 @@ namespace nkentseu {
 							v.y *= inv;
 						}
 					}
-				} else if (p.type == NkModifierType::Wave) {
+				} else if (p.type == NkModifierType::NK_ModifierType_Wave) {
 					// Onde RADIALE dans le plan perpendiculaire a l'axe : c'est la forme
 					// de Blender (rides concentriques), pas une sinusoide le long d'un axe.
 					NkVec3f r = v;
@@ -7656,7 +7656,7 @@ namespace nkentseu {
 			// puis restaurent — sinon le resultat dependrait de ce que l'utilisateur
 			// avait clique avant d'ajouter le modificateur, ce qui serait imprevisible.
 			switch (type) {
-				case NkModifierType::Triangulate: {
+				case NkModifierType::NK_ModifierType_Triangulate: {
 					NkVector<NkVertex3D> tv;
 					NkVector<uint32> ti;
 					NkVector<NkEmId> tf;
@@ -7716,18 +7716,18 @@ namespace nkentseu {
 					m.RebuildEdges();
 					return;
 				}
-				case NkModifierType::Weld: {
+				case NkModifierType::NK_ModifierType_Weld: {
 					const NkVector<uint8> keep = NkEmSaveSel(m);
 					m.SelectAll();
 					NkMergeParams mp;
-					mp.mode = NkMergeParams::ByDistance;
+					mp.mode = NkMergeParams::NK_Mode_By_Distance;
 					mp.distance = (weldDistance > 0.f) ? weldDistance : 1e-4f;
 					m.MergeSelectedVerts(mp);
 					NkEmRestoreSel(m, keep);
 					m.RebuildEdges();
 					return;
 				}
-				case NkModifierType::Bevel: {
+				case NkModifierType::NK_ModifierType_Bevel: {
 					const NkVector<uint8> keep = NkEmSaveSel(m);
 					m.SelectAll();
 					NkBevelParams bp;
@@ -7738,7 +7738,7 @@ namespace nkentseu {
 					m.RebuildEdges();
 					return;
 				}
-				case NkModifierType::EdgeSplit: {
+				case NkModifierType::NK_ModifierType_Edge_Split: {
 					const NkVector<uint8> keep = NkEmSaveSel(m);
 					m.SelectAll();
 					NkEdgeSplitParams ep;
@@ -7747,7 +7747,7 @@ namespace nkentseu {
 					m.RebuildEdges();
 					return;
 				}
-				case NkModifierType::Decimate: {
+				case NkModifierType::NK_ModifierType_Decimate: {
 					const NkVector<uint8> keep = NkEmSaveSel(m);
 					m.SelectAll();
 					NkDissolveParams dp;
@@ -7756,7 +7756,7 @@ namespace nkentseu {
 					m.RebuildEdges();
 					return;
 				}
-				case NkModifierType::Screw: {
+				case NkModifierType::NK_ModifierType_Screw: {
 					const NkVector<uint8> keep = NkEmSaveSel(m);
 					m.SelectAll();
 					NkSpinParams sp;
@@ -7772,17 +7772,17 @@ namespace nkentseu {
 					m.RebuildEdges();
 					return;
 				}
-				case NkModifierType::Solidify: NkEmModSolidify(m, *this); return;
-				case NkModifierType::Build: NkEmModFaceSubset(m, *this, true); return;
-				case NkModifierType::Mask: NkEmModFaceSubset(m, *this, false); return;
-				case NkModifierType::Cast:
-				case NkModifierType::SimpleDeform:
-				case NkModifierType::Smooth:
-				case NkModifierType::Wave: NkEmModDeform(m, *this); return;
-				case NkModifierType::SmoothByAngle: NkEmModAutoSmooth(m, *this); return;
+				case NkModifierType::NK_ModifierType_Solidify: NkEmModSolidify(m, *this); return;
+				case NkModifierType::NK_ModifierType_Build: NkEmModFaceSubset(m, *this, true); return;
+				case NkModifierType::NK_ModifierType_Mask: NkEmModFaceSubset(m, *this, false); return;
+				case NkModifierType::NK_ModifierType_Cast:
+				case NkModifierType::NK_ModifierType_Simple_Deform:
+				case NkModifierType::NK_ModifierType_Smooth:
+				case NkModifierType::NK_ModifierType_Wave: NkEmModDeform(m, *this); return;
+				case NkModifierType::NK_ModifierType_Smooth_By_Angle: NkEmModAutoSmooth(m, *this); return;
 				default: break;
 			}
-			if (type == NkModifierType::Subsurf) {
+			if (type == NkModifierType::NK_ModifierType_Subsurf) {
 				const int32 lv = (subsurfLevels < 1) ? 1 : subsurfLevels;
 				if (!subsurfSimple) {
 					// CATMULL-CLARK : le vrai lissage. C'etait la lacune — le
@@ -7815,7 +7815,7 @@ namespace nkentseu {
 			if (baseVC == 0 || fc == 0)
 				return;
 
-			if (type == NkModifierType::Mirror) {
+			if (type == NkModifierType::NK_ModifierType_Mirror) {
 				NkVector<NkVertex3D> pv = base; // sortie sommets (base + miroir)
 				NkVector<int32> mir;
 				mir.Resize(baseVC);
@@ -7914,133 +7914,133 @@ namespace nkentseu {
 		// Les noms sont des CLES : ne jamais les renommer une fois publies, une courbe
 		// d'animation ou un fichier enregistre les designerait encore.
 		static const NkModParam kParamsMirror[] = {
-			{"mirror_axis", "Axe", NkModParamType::Nk_ModParamType_Int, offsetof(NkMeshModifier, mirrorAxis), 0.f, 2.f},
-			{"mirror_merge", "Souder au plan", NkModParamType::Nk_ModParamType_Bool, offsetof(NkMeshModifier, mirrorMerge), 0.f, 1.f},
-			{"mirror_merge_dist", "Distance de soudure", NkModParamType::Nk_ModParamType_Float,
+			{"mirror_axis", "Axe", NkModParamType::NK_ModParamType_Int, offsetof(NkMeshModifier, mirrorAxis), 0.f, 2.f},
+			{"mirror_merge", "Souder au plan", NkModParamType::NK_ModParamType_Bool, offsetof(NkMeshModifier, mirrorMerge), 0.f, 1.f},
+			{"mirror_merge_dist", "Distance de soudure", NkModParamType::NK_ModParamType_Float,
 			 offsetof(NkMeshModifier, mirrorMergeDist), 0.f, 1.f},
 		};
 		static const NkModParam kParamsArray[] = {
-			{"array_count", "Nombre", NkModParamType::Nk_ModParamType_Int, offsetof(NkMeshModifier, arrayCount), 1.f, 256.f},
-			{"array_offset", "Decalage", NkModParamType::Nk_ModParamType_Vec3, offsetof(NkMeshModifier, arrayOffset), 0.f, 0.f},
+			{"array_count", "Nombre", NkModParamType::NK_ModParamType_Int, offsetof(NkMeshModifier, arrayCount), 1.f, 256.f},
+			{"array_offset", "Decalage", NkModParamType::NK_ModParamType_Vec3, offsetof(NkMeshModifier, arrayOffset), 0.f, 0.f},
 		};
 		static const NkModParam kParamsSubsurf[] = {
-			{"subsurf_levels", "Niveaux", NkModParamType::Nk_ModParamType_Int, offsetof(NkMeshModifier, subsurfLevels), 0.f, 6.f},
-			{"subsurf_simple", "Simple (lineaire)", NkModParamType::Nk_ModParamType_Bool, offsetof(NkMeshModifier, subsurfSimple), 0.f,
+			{"subsurf_levels", "Niveaux", NkModParamType::NK_ModParamType_Int, offsetof(NkMeshModifier, subsurfLevels), 0.f, 6.f},
+			{"subsurf_simple", "Simple (lineaire)", NkModParamType::NK_ModParamType_Bool, offsetof(NkMeshModifier, subsurfSimple), 0.f,
 			 1.f},
 		};
 
 		static const NkModParam kParamsSolidify[] = {
-			{"solidify_thickness", "Epaisseur", NkModParamType::Nk_ModParamType_Float, offsetof(NkMeshModifier, solidifyThickness),
+			{"solidify_thickness", "Epaisseur", NkModParamType::NK_ModParamType_Float, offsetof(NkMeshModifier, solidifyThickness),
 			 0.f, 2.f},
-			{"solidify_offset", "Decalage", NkModParamType::Nk_ModParamType_Float, offsetof(NkMeshModifier, solidifyOffset), -1.f, 1.f},
-			{"solidify_rim", "Fermer le bord", NkModParamType::Nk_ModParamType_Bool, offsetof(NkMeshModifier, solidifyRim), 0.f, 1.f},
+			{"solidify_offset", "Decalage", NkModParamType::NK_ModParamType_Float, offsetof(NkMeshModifier, solidifyOffset), -1.f, 1.f},
+			{"solidify_rim", "Fermer le bord", NkModParamType::NK_ModParamType_Bool, offsetof(NkMeshModifier, solidifyRim), 0.f, 1.f},
 		};
 		static const NkModParam kParamsTriangulate[] = {
-			{"triangulate_min_verts", "Cotes minimum", NkModParamType::Nk_ModParamType_Int,
+			{"triangulate_min_verts", "Cotes minimum", NkModParamType::NK_ModParamType_Int,
 			 offsetof(NkMeshModifier, triangulateMinVerts), 3.f, 16.f},
 		};
 		static const NkModParam kParamsWeld[] = {
-			{"weld_distance", "Distance", NkModParamType::Nk_ModParamType_Float, offsetof(NkMeshModifier, weldDistance), 0.f, 1.f},
+			{"weld_distance", "Distance", NkModParamType::NK_ModParamType_Float, offsetof(NkMeshModifier, weldDistance), 0.f, 1.f},
 		};
 		static const NkModParam kParamsBevel[] = {
-			{"bevel_width", "Largeur", NkModParamType::Nk_ModParamType_Float, offsetof(NkMeshModifier, bevelWidth), 0.f, 1.f},
-			{"bevel_segments", "Segments", NkModParamType::Nk_ModParamType_Int, offsetof(NkMeshModifier, bevelSegments), 1.f, 12.f},
+			{"bevel_width", "Largeur", NkModParamType::NK_ModParamType_Float, offsetof(NkMeshModifier, bevelWidth), 0.f, 1.f},
+			{"bevel_segments", "Segments", NkModParamType::NK_ModParamType_Int, offsetof(NkMeshModifier, bevelSegments), 1.f, 12.f},
 		};
 		static const NkModParam kParamsScrew[] = {
-			{"screw_steps", "Pas", NkModParamType::Nk_ModParamType_Int, offsetof(NkMeshModifier, screwSteps), 2.f, 128.f},
-			{"screw_angle", "Angle", NkModParamType::Nk_ModParamType_Float, offsetof(NkMeshModifier, screwAngle), -720.f, 720.f},
-			{"screw_height", "Hauteur", NkModParamType::Nk_ModParamType_Float, offsetof(NkMeshModifier, screwHeight), -10.f, 10.f},
-			{"screw_axis", "Axe", NkModParamType::Nk_ModParamType_Int, offsetof(NkMeshModifier, screwAxis), 0.f, 2.f},
+			{"screw_steps", "Pas", NkModParamType::NK_ModParamType_Int, offsetof(NkMeshModifier, screwSteps), 2.f, 128.f},
+			{"screw_angle", "Angle", NkModParamType::NK_ModParamType_Float, offsetof(NkMeshModifier, screwAngle), -720.f, 720.f},
+			{"screw_height", "Hauteur", NkModParamType::NK_ModParamType_Float, offsetof(NkMeshModifier, screwHeight), -10.f, 10.f},
+			{"screw_axis", "Axe", NkModParamType::NK_ModParamType_Int, offsetof(NkMeshModifier, screwAxis), 0.f, 2.f},
 		};
 		static const NkModParam kParamsEdgeSplit[] = {
-			{"edge_split_angle", "Angle", NkModParamType::Nk_ModParamType_Float, offsetof(NkMeshModifier, edgeSplitAngle), 0.f, 180.f},
+			{"edge_split_angle", "Angle", NkModParamType::NK_ModParamType_Float, offsetof(NkMeshModifier, edgeSplitAngle), 0.f, 180.f},
 		};
 		static const NkModParam kParamsDecimate[] = {
-			{"decimate_angle", "Angle planaire", NkModParamType::Nk_ModParamType_Float, offsetof(NkMeshModifier, decimateAngle), 0.f,
+			{"decimate_angle", "Angle planaire", NkModParamType::NK_ModParamType_Float, offsetof(NkMeshModifier, decimateAngle), 0.f,
 			 90.f},
 		};
 		static const NkModParam kParamsBuild[] = {
-			{"build_ratio", "Proportion", NkModParamType::Nk_ModParamType_Float, offsetof(NkMeshModifier, buildRatio), 0.f, 1.f},
+			{"build_ratio", "Proportion", NkModParamType::NK_ModParamType_Float, offsetof(NkMeshModifier, buildRatio), 0.f, 1.f},
 		};
 		static const NkModParam kParamsMask[] = {
-			{"mask_invert", "Inverser", NkModParamType::Nk_ModParamType_Bool, offsetof(NkMeshModifier, maskInvert), 0.f, 1.f},
+			{"mask_invert", "Inverser", NkModParamType::NK_ModParamType_Bool, offsetof(NkMeshModifier, maskInvert), 0.f, 1.f},
 		};
 		static const NkModParam kParamsCast[] = {
-			{"cast_type", "Forme", NkModParamType::Nk_ModParamType_Int, offsetof(NkMeshModifier, castType), 0.f, 2.f},
-			{"cast_factor", "Facteur", NkModParamType::Nk_ModParamType_Float, offsetof(NkMeshModifier, castFactor), -2.f, 2.f},
-			{"cast_radius", "Rayon", NkModParamType::Nk_ModParamType_Float, offsetof(NkMeshModifier, castRadius), 0.f, 10.f},
+			{"cast_type", "Forme", NkModParamType::NK_ModParamType_Int, offsetof(NkMeshModifier, castType), 0.f, 2.f},
+			{"cast_factor", "Facteur", NkModParamType::NK_ModParamType_Float, offsetof(NkMeshModifier, castFactor), -2.f, 2.f},
+			{"cast_radius", "Rayon", NkModParamType::NK_ModParamType_Float, offsetof(NkMeshModifier, castRadius), 0.f, 10.f},
 		};
 		static const NkModParam kParamsSimpleDeform[] = {
-			{"deform_mode", "Mode", NkModParamType::Nk_ModParamType_Int, offsetof(NkMeshModifier, deformMode), 0.f, 3.f},
-			{"deform_angle", "Angle", NkModParamType::Nk_ModParamType_Float, offsetof(NkMeshModifier, deformAngle), -360.f, 360.f},
-			{"deform_factor", "Facteur", NkModParamType::Nk_ModParamType_Float, offsetof(NkMeshModifier, deformFactor), -2.f, 2.f},
-			{"deform_axis", "Axe", NkModParamType::Nk_ModParamType_Int, offsetof(NkMeshModifier, deformAxis), 0.f, 2.f},
+			{"deform_mode", "Mode", NkModParamType::NK_ModParamType_Int, offsetof(NkMeshModifier, deformMode), 0.f, 3.f},
+			{"deform_angle", "Angle", NkModParamType::NK_ModParamType_Float, offsetof(NkMeshModifier, deformAngle), -360.f, 360.f},
+			{"deform_factor", "Facteur", NkModParamType::NK_ModParamType_Float, offsetof(NkMeshModifier, deformFactor), -2.f, 2.f},
+			{"deform_axis", "Axe", NkModParamType::NK_ModParamType_Int, offsetof(NkMeshModifier, deformAxis), 0.f, 2.f},
 		};
 		static const NkModParam kParamsSmooth[] = {
-			{"smooth_factor", "Facteur", NkModParamType::Nk_ModParamType_Float, offsetof(NkMeshModifier, smoothFactor), 0.f, 1.f},
-			{"smooth_repeat", "Repetitions", NkModParamType::Nk_ModParamType_Int, offsetof(NkMeshModifier, smoothRepeat), 1.f, 20.f},
+			{"smooth_factor", "Facteur", NkModParamType::NK_ModParamType_Float, offsetof(NkMeshModifier, smoothFactor), 0.f, 1.f},
+			{"smooth_repeat", "Repetitions", NkModParamType::NK_ModParamType_Int, offsetof(NkMeshModifier, smoothRepeat), 1.f, 20.f},
 		};
 		static const NkModParam kParamsWave[] = {
-			{"wave_height", "Hauteur", NkModParamType::Nk_ModParamType_Float, offsetof(NkMeshModifier, waveHeight), -2.f, 2.f},
-			{"wave_width", "Largeur", NkModParamType::Nk_ModParamType_Float, offsetof(NkMeshModifier, waveWidth), 0.01f, 10.f},
-			{"wave_phase", "Phase", NkModParamType::Nk_ModParamType_Float, offsetof(NkMeshModifier, wavePhase), -100.f, 100.f},
-			{"wave_axis", "Axe", NkModParamType::Nk_ModParamType_Int, offsetof(NkMeshModifier, waveAxis), 0.f, 2.f},
+			{"wave_height", "Hauteur", NkModParamType::NK_ModParamType_Float, offsetof(NkMeshModifier, waveHeight), -2.f, 2.f},
+			{"wave_width", "Largeur", NkModParamType::NK_ModParamType_Float, offsetof(NkMeshModifier, waveWidth), 0.01f, 10.f},
+			{"wave_phase", "Phase", NkModParamType::NK_ModParamType_Float, offsetof(NkMeshModifier, wavePhase), -100.f, 100.f},
+			{"wave_axis", "Axe", NkModParamType::NK_ModParamType_Int, offsetof(NkMeshModifier, waveAxis), 0.f, 2.f},
 		};
 		static const NkModParam kParamsAutoSmooth[] = {
-			{"auto_smooth_angle", "Angle", NkModParamType::Nk_ModParamType_Float, offsetof(NkMeshModifier, autoSmoothAngle), 0.f,
+			{"auto_smooth_angle", "Angle", NkModParamType::NK_ModParamType_Float, offsetof(NkMeshModifier, autoSmoothAngle), 0.f,
 			 180.f},
 		};
 
 		const char *NkModifierTypeName(NkModifierType t) {
 			switch (t) {
-				case NkModifierType::Mirror: return "Miroir";
-				case NkModifierType::Array: return "Tableau";
-				case NkModifierType::Subsurf: return "Subdivision de surface";
-				case NkModifierType::Solidify: return "Solidifier";
-				case NkModifierType::Triangulate: return "Trianguler";
-				case NkModifierType::Weld: return "Souder";
-				case NkModifierType::Bevel: return "Chanfrein";
-				case NkModifierType::Screw: return "Vis (revolution)";
-				case NkModifierType::EdgeSplit: return "Separer les aretes";
-				case NkModifierType::Decimate: return "Simplifier";
-				case NkModifierType::Build: return "Construction";
-				case NkModifierType::Mask: return "Masque";
-				case NkModifierType::Cast: return "Projeter";
-				case NkModifierType::SimpleDeform: return "Deformation simple";
-				case NkModifierType::Smooth: return "Lisser";
-				case NkModifierType::Wave: return "Onde";
-				case NkModifierType::SmoothByAngle: return "Ombrage par angle";
+				case NkModifierType::NK_ModifierType_Mirror: return "Miroir";
+				case NkModifierType::NK_ModifierType_Array: return "Tableau";
+				case NkModifierType::NK_ModifierType_Subsurf: return "Subdivision de surface";
+				case NkModifierType::NK_ModifierType_Solidify: return "Solidifier";
+				case NkModifierType::NK_ModifierType_Triangulate: return "Trianguler";
+				case NkModifierType::NK_ModifierType_Weld: return "Souder";
+				case NkModifierType::NK_ModifierType_Bevel: return "Chanfrein";
+				case NkModifierType::NK_ModifierType_Screw: return "Vis (revolution)";
+				case NkModifierType::NK_ModifierType_Edge_Split: return "Separer les aretes";
+				case NkModifierType::NK_ModifierType_Decimate: return "Simplifier";
+				case NkModifierType::NK_ModifierType_Build: return "Construction";
+				case NkModifierType::NK_ModifierType_Mask: return "Masque";
+				case NkModifierType::NK_ModifierType_Cast: return "Projeter";
+				case NkModifierType::NK_ModifierType_Simple_Deform: return "Deformation simple";
+				case NkModifierType::NK_ModifierType_Smooth: return "Lisser";
+				case NkModifierType::NK_ModifierType_Wave: return "Onde";
+				case NkModifierType::NK_ModifierType_Smooth_By_Angle: return "Ombrage par angle";
 			}
 			return "?";
 		}
 
 		const NkModParam *NkModifierParams(NkModifierType t, uint32 &count) {
 			switch (t) {
-				case NkModifierType::Mirror:
+				case NkModifierType::NK_ModifierType_Mirror:
 					count = (uint32)(sizeof(kParamsMirror) / sizeof(kParamsMirror[0]));
 					return kParamsMirror;
-				case NkModifierType::Array:
+				case NkModifierType::NK_ModifierType_Array:
 					count = (uint32)(sizeof(kParamsArray) / sizeof(kParamsArray[0]));
 					return kParamsArray;
-				case NkModifierType::Subsurf:
+				case NkModifierType::NK_ModifierType_Subsurf:
 					count = (uint32)(sizeof(kParamsSubsurf) / sizeof(kParamsSubsurf[0]));
 					return kParamsSubsurf;
 #define NK_MOD_TABLE(T, A)                                                                                             \
 	case NkModifierType::T: count = (uint32)(sizeof(A) / sizeof(A[0])); return A
-				NK_MOD_TABLE(Solidify, kParamsSolidify);
-				NK_MOD_TABLE(Triangulate, kParamsTriangulate);
-				NK_MOD_TABLE(Weld, kParamsWeld);
-				NK_MOD_TABLE(Bevel, kParamsBevel);
-				NK_MOD_TABLE(Screw, kParamsScrew);
-				NK_MOD_TABLE(EdgeSplit, kParamsEdgeSplit);
-				NK_MOD_TABLE(Decimate, kParamsDecimate);
-				NK_MOD_TABLE(Build, kParamsBuild);
-				NK_MOD_TABLE(Mask, kParamsMask);
-				NK_MOD_TABLE(Cast, kParamsCast);
-				NK_MOD_TABLE(SimpleDeform, kParamsSimpleDeform);
-				NK_MOD_TABLE(Smooth, kParamsSmooth);
-				NK_MOD_TABLE(Wave, kParamsWave);
-				NK_MOD_TABLE(SmoothByAngle, kParamsAutoSmooth);
+				NK_MOD_TABLE(NK_ModifierType_Solidify, kParamsSolidify);
+				NK_MOD_TABLE(NK_ModifierType_Triangulate, kParamsTriangulate);
+				NK_MOD_TABLE(NK_ModifierType_Weld, kParamsWeld);
+				NK_MOD_TABLE(NK_ModifierType_Bevel, kParamsBevel);
+				NK_MOD_TABLE(NK_ModifierType_Screw, kParamsScrew);
+				NK_MOD_TABLE(NK_ModifierType_Edge_Split, kParamsEdgeSplit);
+				NK_MOD_TABLE(NK_ModifierType_Decimate, kParamsDecimate);
+				NK_MOD_TABLE(NK_ModifierType_Build, kParamsBuild);
+				NK_MOD_TABLE(NK_ModifierType_Mask, kParamsMask);
+				NK_MOD_TABLE(NK_ModifierType_Cast, kParamsCast);
+				NK_MOD_TABLE(NK_ModifierType_Simple_Deform, kParamsSimpleDeform);
+				NK_MOD_TABLE(NK_ModifierType_Smooth, kParamsSmooth);
+				NK_MOD_TABLE(NK_ModifierType_Wave, kParamsWave);
+				NK_MOD_TABLE(NK_ModifierType_Smooth_By_Angle, kParamsAutoSmooth);
 #undef NK_MOD_TABLE
 			}
 			count = 0;
@@ -8082,19 +8082,19 @@ namespace nkentseu {
 
 		bool NkMeshModifier::GetParam(const char *name, float32 &out) const {
 			const NkModParam *p = FindParam(name);
-			if (!p || p->type == NkModParamType::Nk_ModParamType_Vec3)
+			if (!p || p->type == NkModParamType::NK_ModParamType_Vec3)
 				return false;
 			const uint8 *base = (const uint8 *)this + p->offset;
 			switch (p->type) {
-				case NkModParamType::Nk_ModParamType_Bool: out = (*(const bool *)base) ? 1.f : 0.f; return true;
-				case NkModParamType::Nk_ModParamType_Int: out = (float32)(*(const int32 *)base); return true;
+				case NkModParamType::NK_ModParamType_Bool: out = (*(const bool *)base) ? 1.f : 0.f; return true;
+				case NkModParamType::NK_ModParamType_Int: out = (float32)(*(const int32 *)base); return true;
 				default: out = *(const float32 *)base; return true;
 			}
 		}
 
 		bool NkMeshModifier::SetParam(const char *name, float32 v) {
 			const NkModParam *p = FindParam(name);
-			if (!p || p->type == NkModParamType::Nk_ModParamType_Vec3)
+			if (!p || p->type == NkModParamType::NK_ModParamType_Vec3)
 				return false;
 			// Ecretage sur les bornes PUBLIEES : une courbe d'animation depasse
 			// facilement (interpolation, rebond), et un arrayCount negatif ou un niveau
@@ -8107,17 +8107,17 @@ namespace nkentseu {
 			}
 			uint8 *base = (uint8 *)this + p->offset;
 			switch (p->type) {
-				case NkModParamType::Nk_ModParamType_Bool: *(bool *)base = (v >= 0.5f); return true;
+				case NkModParamType::NK_ModParamType_Bool: *(bool *)base = (v >= 0.5f); return true;
 				// Arrondi au plus proche et non troncature : une courbe qui passe par
 				// 2,999 vise 3, pas 2.
-				case NkModParamType::Nk_ModParamType_Int: *(int32 *)base = (int32)(v < 0.f ? v - 0.5f : v + 0.5f); return true;
+				case NkModParamType::NK_ModParamType_Int: *(int32 *)base = (int32)(v < 0.f ? v - 0.5f : v + 0.5f); return true;
 				default: *(float32 *)base = v; return true;
 			}
 		}
 
 		bool NkMeshModifier::GetParamVec3(const char *name, NkVec3f &out) const {
 			const NkModParam *p = FindParam(name);
-			if (!p || p->type != NkModParamType::Nk_ModParamType_Vec3)
+			if (!p || p->type != NkModParamType::NK_ModParamType_Vec3)
 				return false;
 			out = *(const NkVec3f *)((const uint8 *)this + p->offset);
 			return true;
@@ -8125,7 +8125,7 @@ namespace nkentseu {
 
 		bool NkMeshModifier::SetParamVec3(const char *name, const NkVec3f &v) {
 			const NkModParam *p = FindParam(name);
-			if (!p || p->type != NkModParamType::Nk_ModParamType_Vec3)
+			if (!p || p->type != NkModParamType::NK_ModParamType_Vec3)
 				return false;
 			*(NkVec3f *)((uint8 *)this + p->offset) = v;
 			return true;

@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkSculptPipelines.h
+ * @brief Le registre des pipelines de calcul du sculpt pixol, compilés et gardés par NkComputeContext.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PixolSculpt/NkSculptPipelines.h
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen

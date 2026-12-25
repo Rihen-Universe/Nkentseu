@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkShaderLibrary.h
+ * @brief Le cache des shaders compilés, avec rechargement à chaud pendant le développement.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkShaderLibrary.h  — NKRenderer v4.0  (Shader/)
 // Cache de shaders compilés, hot-reload en développement.

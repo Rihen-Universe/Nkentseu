@@ -185,14 +185,14 @@ namespace nkentseu {
 			// Cela evite : collision de noms avec NkRender3D ("PBR" enregistre
 			// au step 6 vs step 9), et echec d'init si GlslToGlsl echoue.
 			auto reg = [this](NkMaterialType t, const char *name, const char *shaderDir,
-							  NkRenderQueue q = NkRenderQueue::NK_OPAQUE,
+							  NkRenderQueue q = NkRenderQueue::NK_RenderQueue_Opaque,
 							  // NK_NONE par défaut : la passe miroir applique mirror_matrix
 							  // (det=-1) qui inverse le winding des triangles. Avec BACK cull,
 							  // les sphères miroir disparaissent. NoCull permet la double-passe
 							  // sans état de cull dynamique. Coût négligeable sur scènes
 							  // raisonnables, à raffiner avec un toggle CB plus tard si besoin.
-							  NkCullMode cull = NkCullMode::NK_NONE,
-							  NkFillMode fill = NkFillMode::NK_SOLID) -> NkMatHandle {
+							  NkCullMode cull = NkCullMode::NK_CullMode_None,
+							  NkFillMode fill = NkFillMode::NK_FillMode_Solid) -> NkMatHandle {
 				NkMaterialTemplateDesc d;
 				d.type = t;
 				d.name = name;
@@ -205,34 +205,34 @@ namespace nkentseu {
 				return RegisterTemplate(d);
 			};
 
-			mTmplPBR = reg(NkMaterialType::NK_PBR_METALLIC, "Default_PBR", "PBR");
-			mTmplToon = reg(NkMaterialType::NK_TOON, "Default_Toon", "Toon");
+			mTmplPBR = reg(NkMaterialType::NK_MaterialType_PBR_Metallic, "Default_PBR", "PBR");
+			mTmplToon = reg(NkMaterialType::NK_MaterialType_Toon, "Default_Toon", "Toon");
 			// Toon ENCRE et EMISSIF : leurs shaders existaient, le registre les
 			// oubliait — Create() retombait sur Toon/PBR (constate par Rihen).
-			mTmplToonInk = reg(NkMaterialType::NK_TOON_INK, "Default_ToonInk", "ToonInk");
-			mTmplEmissive = reg(NkMaterialType::NK_EMISSIVE, "Default_Emissive", "Emissive");
-			mTmplUnlit = reg(NkMaterialType::NK_UNLIT, "Default_Unlit", "Unlit");
-			mTmplWire = reg(NkMaterialType::NK_WIREFRAME_MAT, "Default_Wireframe", "PBR", NkRenderQueue::NK_OPAQUE,
-							NkCullMode::NK_NONE, NkFillMode::NK_WIREFRAME);
-			mTmplSkin = reg(NkMaterialType::NK_SKIN, "Default_Skin", "Skin");
-			mTmplHair = reg(NkMaterialType::NK_HAIR, "Default_Hair", "Hair", NkRenderQueue::NK_ALPHA_TEST);
-			mTmplAnime = reg(NkMaterialType::NK_ANIME, "Default_Anime", "Anime");
+			mTmplToonInk = reg(NkMaterialType::NK_MaterialType_Toon_Ink, "Default_ToonInk", "ToonInk");
+			mTmplEmissive = reg(NkMaterialType::NK_MaterialType_Emissive, "Default_Emissive", "Emissive");
+			mTmplUnlit = reg(NkMaterialType::NK_MaterialType_Unlit, "Default_Unlit", "Unlit");
+			mTmplWire = reg(NkMaterialType::NK_MaterialType_Wireframe_Mat, "Default_Wireframe", "PBR", NkRenderQueue::NK_RenderQueue_Opaque,
+							NkCullMode::NK_CullMode_None, NkFillMode::NK_FillMode_Wireframe);
+			mTmplSkin = reg(NkMaterialType::NK_MaterialType_Skin, "Default_Skin", "Skin");
+			mTmplHair = reg(NkMaterialType::NK_MaterialType_Hair, "Default_Hair", "Hair", NkRenderQueue::NK_RenderQueue_Alpha_Test);
+			mTmplAnime = reg(NkMaterialType::NK_MaterialType_Anime, "Default_Anime", "Anime");
 			// Famille REALISTE (11 aout) : leurs shaders existaient depuis
 			// toujours mais aucun gabarit ne les nommait — Create() retombait
 			// sur PBR et les types etaient indiscernables. Chacun a desormais
 			// sa paire NkSL moderne (MaterialUBO set=2 binding=8).
 			// Le VERRE va dans la file TRANSPARENTE : une vitre opaque n'est
 			// pas une vitre.
-			mTmplGlass = reg(NkMaterialType::NK_GLASS, "Default_Glass", "Glass",
-							 NkRenderQueue::NK_TRANSPARENT);
-			mTmplCloth = reg(NkMaterialType::NK_CLOTH, "Default_Cloth", "Cloth");
-			mTmplCarPaint = reg(NkMaterialType::NK_CAR_PAINT, "Default_CarPaint", "CarPaint");
+			mTmplGlass = reg(NkMaterialType::NK_MaterialType_Glass, "Default_Glass", "Glass",
+							 NkRenderQueue::NK_RenderQueue_Transparent);
+			mTmplCloth = reg(NkMaterialType::NK_MaterialType_Cloth, "Default_Cloth", "Cloth");
+			mTmplCarPaint = reg(NkMaterialType::NK_MaterialType_Car_Paint, "Default_CarPaint", "CarPaint");
 			// Le FEUILLAGE decoupe son alpha : file ALPHA_TEST, sans cull (une
 			// feuille se voit des deux cotes).
-			mTmplFoliage = reg(NkMaterialType::NK_FOLIAGE, "Default_Foliage", "Foliage",
-							   NkRenderQueue::NK_ALPHA_TEST);
-			mTmplArchviz = reg(NkMaterialType::NK_ARCHIVIZ, "Default_Archviz", "PBR");
-			mTmplReflFloor = reg(NkMaterialType::NK_REFL_FLOOR, "Default_ReflFloor", "ReflFloor");
+			mTmplFoliage = reg(NkMaterialType::NK_MaterialType_Foliage, "Default_Foliage", "Foliage",
+							   NkRenderQueue::NK_RenderQueue_Alpha_Test);
+			mTmplArchviz = reg(NkMaterialType::NK_MaterialType_Archiviz, "Default_Archviz", "PBR");
+			mTmplReflFloor = reg(NkMaterialType::NK_MaterialType_Refl_Floor, "Default_ReflFloor", "ReflFloor");
 			// M.1 v0 : Layered material (2 layers PBR + masque vertex-color).
 			// Shader Resources/.../Shaders/Layered/NkSL/layered.{vert,frag}.nksl
 			// (VRAI dialecte NkSL → generateur HLSL DIRECT pour DX11/DX12, evite
@@ -240,11 +240,11 @@ namespace nkentseu {
 			// prefere automatiquement le .nksl s'il existe, fallback .vk.glsl sinon.
 			// L'instance Layered ecrit un NkLayeredParams (208B) dans son UBO
 			// au lieu du NkPBRParams (96B) standard — cf. BindInstance branch.
-			mTmplLayered = reg(NkMaterialType::NK_LAYERED, "Default_Layered", "Layered");
+			mTmplLayered = reg(NkMaterialType::NK_MaterialType_Layered, "Default_Layered", "Layered");
 			// M.1 v1 : 8 layers PBR simplifies (albedo+metallic+roughness) avec
 			// masks parametriques. Shader Resources/.../Shaders/LayeredV1/VK/.
 			// L'instance ecrit NkLayeredV1Params (~336B) au lieu du PBR (96B).
-			mTmplLayeredV1 = reg(NkMaterialType::NK_LAYERED_V1, "Default_LayeredV1", "LayeredV1");
+			mTmplLayeredV1 = reg(NkMaterialType::NK_MaterialType_Layered_V1, "Default_LayeredV1", "LayeredV1");
 			// (20/11/2026, trr16) LE BANC DE LA LISTE DES CANAUX (NK_CANAUX_TEMOIN=1, une fois au demarrage) : une instance
 			// PBR de passage recoit « detail » (connu : aucun bandeau attendu) puis « canal_banc_inconnu » (le bandeau
 			// attendu) par la VRAIE porte SetTexture ; le journal tranche. Sans la variable : rien.
@@ -347,20 +347,20 @@ namespace nkentseu {
 			inst->mPBR.ao = 1.f;
 
 			// Per-instance GPU UBO. Taille selon type :
-			//   NK_LAYERED    -> sizeof(NkLayeredParams)   (~208 B, 2 PBR + mask)
-			//   NK_LAYERED_V1 -> sizeof(NkLayeredV1Params) (~336 B, 8 PBRLayer + masks)
+			//   NK_MaterialType_Layered    -> sizeof(NkLayeredParams)   (~208 B, 2 PBR + mask)
+			//   NK_MaterialType_Layered_V1 -> sizeof(NkLayeredV1Params) (~336 B, 8 PBRLayer + masks)
 			//   autres        -> sizeof(NkPBRParams)       (96 B, suffit Toon/Anime aussi)
 			const NkMaterialType matType = GetTemplateType(tmpl);
 			uint64 uboBytes = sizeof(NkPBRParams);
-			if (matType == NkMaterialType::NK_LAYERED)
+			if (matType == NkMaterialType::NK_MaterialType_Layered)
 				uboBytes = sizeof(NkLayeredParams);
-			else if (matType == NkMaterialType::NK_LAYERED_V1)
+			else if (matType == NkMaterialType::NK_MaterialType_Layered_V1)
 				uboBytes = sizeof(NkLayeredV1Params);
 			// (07/12/2026, rendu-dessine-1) NkToonParams passe a 256 octets (palette, encre,
 			// decoupe) : le UBO des types Toon suit, sinon l'ecriture et la plage de 256
 			// deborderaient un tampon de 96. Ancien commentaire : « 96 B, suffit Toon/Anime aussi ».
-			else if (matType == NkMaterialType::NK_TOON || matType == NkMaterialType::NK_TOON_INK ||
-					 matType == NkMaterialType::NK_ANIME)
+			else if (matType == NkMaterialType::NK_MaterialType_Toon || matType == NkMaterialType::NK_MaterialType_Toon_Ink ||
+					 matType == NkMaterialType::NK_MaterialType_Anime)
 				uboBytes = sizeof(NkToonParams);
 			inst->mUBO = mDevice->CreateBuffer(NkBufferDesc::Uniform(uboBytes));
 
@@ -448,40 +448,40 @@ namespace nkentseu {
 
 				// Copie le champ corresp depuis ce parent
 				switch (bit) {
-					case NK_PBR_O_ALBEDO:
+					case NK_PBROverrideBit_Albedo:
 						child->mPBR.albedo = mPBR.albedo;
 						break;
-					case NK_PBR_O_EMISSIVE:
+					case NK_PBROverrideBit_Emissive:
 						child->mPBR.emissive = mPBR.emissive;
 						child->mPBR.emissiveStrength = mPBR.emissiveStrength;
 						break;
-					case NK_PBR_O_METALLIC:
+					case NK_PBROverrideBit_Metallic:
 						child->mPBR.metallic = mPBR.metallic;
 						break;
-					case NK_PBR_O_ROUGHNESS:
+					case NK_PBROverrideBit_Roughness:
 						child->mPBR.roughness = mPBR.roughness;
 						break;
-					case NK_PBR_O_AO:
+					case NK_PBROverrideBit_AO:
 						child->mPBR.ao = mPBR.ao;
 						break;
-					case NK_PBR_O_NORMAL_STR:
+					case NK_PBROverrideBit_Normal_Str:
 						child->mPBR.normalStrength = mPBR.normalStrength;
 						break;
-					case NK_PBR_O_CLEARCOAT:
+					case NK_PBROverrideBit_Clearcoat:
 						child->mPBR.clearcoat = mPBR.clearcoat;
 						child->mPBR.clearcoatRough = mPBR.clearcoatRough;
 						break;
-					case NK_PBR_O_SUBSURFACE:
+					case NK_PBROverrideBit_Subsurface:
 						child->mPBR.subsurface = mPBR.subsurface;
 						child->mPBR.subsurfaceColor = mPBR.subsurfaceColor;
 						break;
-					case NK_PBR_O_ANISOTROPY:
+					case NK_PBROverrideBit_Anisotropy:
 						child->mPBR.anisotropy = mPBR.anisotropy;
 						break;
-					case NK_PBR_O_SHEEN:
+					case NK_PBROverrideBit_Sheen:
 						child->mPBR.sheen = mPBR.sheen;
 						break;
-					case NK_PBR_O_REFL_FLOOR:
+					case NK_PBROverrideBit_Refl_Floor:
 						child->mPBR.reflFloorFaceMode = mPBR.reflFloorFaceMode;
 						child->mPBR.reflBlend = mPBR.reflBlend;
 						break;
@@ -501,37 +501,37 @@ namespace nkentseu {
 					continue;
 
 				switch (bit) {
-					case NK_TOON_O_ALBEDO:
+					case NK_ToonOverrideBit_Albedo:
 						child->mToon.albedoColor = mToon.albedoColor;
 						break;
-					case NK_TOON_O_SHADOW_TH:
+					case NK_ToonOverrideBit_Shadow_Th:
 						child->mToon.shadowThreshold = mToon.shadowThreshold;
 						break;
-					case NK_TOON_O_SHADOW_SMOOTH:
+					case NK_ToonOverrideBit_Shadow_Smooth:
 						child->mToon.shadowSmooth = mToon.shadowSmooth;
 						break;
-					case NK_TOON_O_SHADOW_COLOR:
+					case NK_ToonOverrideBit_Shadow_Color:
 						child->mToon.shadowColor = mToon.shadowColor;
 						break;
-					case NK_TOON_O_OUTLINE:
+					case NK_ToonOverrideBit_Outline:
 						child->mToon.outlineWidth = mToon.outlineWidth;
 						child->mToon.outlineColor = mToon.outlineColor;
 						child->mOutlineDemande = mOutlineDemande;
 						break;
-					case NK_TOON_O_RIM:
+					case NK_ToonOverrideBit_Rim:
 						child->mToon.rimIntensity = mToon.rimIntensity;
 						child->mToon.rimColor = mToon.rimColor;
 						break;
-					case NK_TOON_O_SPEC:
+					case NK_ToonOverrideBit_Spec:
 						child->mToon.specHardness = mToon.specHardness;
 						break;
-					case NK_TOON_O_MATCAP:
+					case NK_ToonOverrideBit_Matcap:
 						child->mToon.matcapStrength = mToon.matcapStrength;
 						break;
-					case NK_TOON_O_BANDS:
+					case NK_ToonOverrideBit_Bands:
 						child->mToon.bands = mToon.bands;
 						break;
-					case NK_TOON_O_DESSIN: // (07/12/2026, rendu-dessine-1)
+					case NK_ToonOverrideBit_Dessin: // (07/12/2026, rendu-dessine-1)
 						child->mToon.dessin = mToon.dessin;
 						child->mToon.encre = mToon.encre;
 						for (uint32 k = 0; k < 8u; ++k)
@@ -680,18 +680,18 @@ namespace nkentseu {
 				return;
 			if (inst->mDirty && inst->mDescSet.IsValid()) {
 				// Determine which params to upload based on material type.
-				//   NK_LAYERED     -> NkLayeredParams   (2 PBR + mask).
-				//   NK_LAYERED_V1  -> NkLayeredV1Params (8 PBRLayer + masks).
-				//   NK_TOON / NK_TOON_INK / NK_ANIME -> NkToonParams.
+				//   NK_MaterialType_Layered     -> NkLayeredParams   (2 PBR + mask).
+				//   NK_MaterialType_Layered_V1  -> NkLayeredV1Params (8 PBRLayer + masks).
+				//   NK_MaterialType_Toon / NK_MaterialType_Toon_Ink / NK_MaterialType_Anime -> NkToonParams.
 				//   autres -> NkPBRParams (defaut).
 				if (inst->mUBO.IsValid()) {
 					NkMaterialType matType = GetTemplateType(inst->mTemplate);
-					if (matType == NkMaterialType::NK_LAYERED) {
+					if (matType == NkMaterialType::NK_MaterialType_Layered) {
 						mDevice->WriteBuffer(inst->mUBO, &inst->mLayered, sizeof(NkLayeredParams));
-					} else if (matType == NkMaterialType::NK_LAYERED_V1) {
+					} else if (matType == NkMaterialType::NK_MaterialType_Layered_V1) {
 						mDevice->WriteBuffer(inst->mUBO, &inst->mLayeredV1, sizeof(NkLayeredV1Params));
-					} else if (matType == NkMaterialType::NK_TOON || matType == NkMaterialType::NK_TOON_INK ||
-							   matType == NkMaterialType::NK_ANIME) {
+					} else if (matType == NkMaterialType::NK_MaterialType_Toon || matType == NkMaterialType::NK_MaterialType_Toon_Ink ||
+							   matType == NkMaterialType::NK_MaterialType_Anime) {
 						mDevice->WriteBuffer(inst->mUBO, &inst->mToon, sizeof(NkToonParams));
 					} else {
 						mDevice->WriteBuffer(inst->mUBO, &inst->mPBR, sizeof(NkPBRParams));
@@ -720,7 +720,7 @@ namespace nkentseu {
 				// normalize(+-T +-B +-geomN).
 				auto GetTexOr = [&](const NkString &name, NkTexHandle fallback) -> NkTextureHandle {
 					for (auto &p : inst->mParams)
-						if (p.kind == NkMaterialInstance::Param::Kind::TEX && p.name == name)
+						if (p.kind == NkMaterialInstance::Param::Kind::NK_Param_Tex && p.name == name)
 							return texLib->GetRHIHandle(p.tex);
 					return texLib->GetRHIHandle(fallback);
 				};
@@ -754,7 +754,7 @@ namespace nkentseu {
 				{
 					bool found = false;
 					for (auto &p : inst->mParams)
-						if (p.kind == NkMaterialInstance::Param::Kind::TEX && p.name == "matcap") {
+						if (p.kind == NkMaterialInstance::Param::Kind::NK_Param_Tex && p.name == "matcap") {
 							slot4Tex = texLib->GetRHIHandle(p.tex);
 							found = true;
 							break;
@@ -768,7 +768,7 @@ namespace nkentseu {
 				// l'echelle a zero (defaut) court-circuite la boucle cote shader.
 				NkTextureHandle heightTex = GetTex("height");
 				// Masque des couches : blanc = masque plein. Voir le commentaire de
-				// NK_LAYER_MASK_TEX_R sur le choix de ce repli.
+				// NK_LayerMaskSource_Tex_R sur le choix de ce repli.
 				NkTextureHandle maskTex = GetTex("mask");
 				// (09/11/2026) la carte de DETAIL : la normale plate 1x1 sans carte (jamais un
 				// emplacement vide : le liant DX11 saute un SRV nul et laisserait la texture
@@ -781,12 +781,12 @@ namespace nkentseu {
 				{
 					NkMaterialType matType = GetTemplateType(inst->mTemplate);
 					uint64 uboRange = sizeof(NkPBRParams);
-					if (matType == NkMaterialType::NK_LAYERED)
+					if (matType == NkMaterialType::NK_MaterialType_Layered)
 						uboRange = sizeof(NkLayeredParams);
-					else if (matType == NkMaterialType::NK_LAYERED_V1)
+					else if (matType == NkMaterialType::NK_MaterialType_Layered_V1)
 						uboRange = sizeof(NkLayeredV1Params);
-					else if (matType == NkMaterialType::NK_TOON || matType == NkMaterialType::NK_TOON_INK ||
-							 matType == NkMaterialType::NK_ANIME)
+					else if (matType == NkMaterialType::NK_MaterialType_Toon || matType == NkMaterialType::NK_MaterialType_Toon_Ink ||
+							 matType == NkMaterialType::NK_MaterialType_Anime)
 						uboRange = sizeof(NkToonParams);
 					writes[0].set = inst->mDescSet;
 					writes[0].binding = NK_MATBIND_UBO;
@@ -834,7 +834,7 @@ namespace nkentseu {
 			if (!inst)
 				return false;
 			auto *tmplEntry = mTemplates.Find(inst->mTemplate.id);
-			return tmplEntry && tmplEntry->desc.queue == NkRenderQueue::NK_TRANSPARENT;
+			return tmplEntry && tmplEntry->desc.queue == NkRenderQueue::NK_RenderQueue_Transparent;
 		}
 
 		// (06/12/2026, cour-temps-reel-11) L'EAU EN DEUX PASSES : voir la declaration (NkMaterialSystem.h).
@@ -891,7 +891,7 @@ namespace nkentseu {
 		}
 
 		float32 NkMaterialSystem::InstanceEncrePx(NkMaterialInstance *inst) {
-			if (!inst || GetTemplateType(inst->mTemplate) != NkMaterialType::NK_TOON)
+			if (!inst || GetTemplateType(inst->mTemplate) != NkMaterialType::NK_MaterialType_Toon)
 				return 0.f;
 			const float32 w = inst->GetToon().dessin.z;
 			return w > 0.f ? w : 0.f;
@@ -992,11 +992,11 @@ namespace nkentseu {
 			// D.1 : NoCull par defaut — meme raison que PBR pipeline (NkRender3D::EnsurePBRPipeline) :
 			// les meshes primitifs (icosphere, etc.) n'ont pas de winding CCW garanti.
 			pd.rasterizer = NkRasterizerDesc::NoCull();
-			if (t.desc.cullMode == NkCullMode::NK_BACK)
+			if (t.desc.cullMode == NkCullMode::NK_CullMode_Back)
 				pd.rasterizer.cullMode = nkentseu::NkCullMode::NK_BACK;
-			else if (t.desc.cullMode == NkCullMode::NK_FRONT)
+			else if (t.desc.cullMode == NkCullMode::NK_CullMode_Front)
 				pd.rasterizer.cullMode = nkentseu::NkCullMode::NK_FRONT;
-			if (t.desc.fillMode == NkFillMode::NK_WIREFRAME || forceWireframe)
+			if (t.desc.fillMode == NkFillMode::NK_FillMode_Wireframe || forceWireframe)
 				pd.rasterizer.fillMode = nkentseu::NkFillMode::NK_WIREFRAME;
 
 			// Depth
@@ -1015,12 +1015,12 @@ namespace nkentseu {
 			// melanger. D'ou un verre parfaitement opaque malgre un alpha
 			// Fresnel correct (« est-ce que le verre peut etre transparent ? »,
 			// Rihen, 12 aout). Declarer la file suffit desormais.
-			const bool queueTrans = (t.desc.queue == NkRenderQueue::NK_TRANSPARENT);
+			const bool queueTrans = (t.desc.queue == NkRenderQueue::NK_RenderQueue_Transparent);
 			switch (t.desc.blendMode) {
-				case NkBlendMode::NK_ALPHA:
+				case NkBlendMode::NK_BlendMode_Alpha:
 					pd.blend = NkBlendDesc::Alpha();
 					break;
-				case NkBlendMode::NK_ADDITIVE:
+				case NkBlendMode::NK_BlendMode_Additive:
 					pd.blend = NkBlendDesc::Additive();
 					break;
 				default:
@@ -1029,7 +1029,7 @@ namespace nkentseu {
 					// nuanceur PBR (sa variante PBRSsrP y sort normale, rugosite, poids) la declare ecrite ; les autres
 					// pipelines de la passe la gardent sans ecriture (le dorsal complete).
 					if (mSsrMrt && !queueTrans && !forceWireframe &&
-						(t.desc.type == NkMaterialType::NK_PBR_METALLIC || t.desc.type == NkMaterialType::NK_ARCHIVIZ))
+						(t.desc.type == NkMaterialType::NK_MaterialType_PBR_Metallic || t.desc.type == NkMaterialType::NK_MaterialType_Archiviz))
 						pd.blend.attachments.PushBack(NkBlendAttachment::Opaque());
 					break;
 			}
@@ -1070,7 +1070,7 @@ namespace nkentseu {
 				}
 			}
 			// (28/11/2026, noge-realisme-2) la couverture alpha du feuillage (SetFeuillageCouverture, NkMaterialSystem.h)
-			if (mFeuillageCouverture && t.desc.type == NkMaterialType::NK_FOLIAGE && !queueTrans && !forceWireframe)
+			if (mFeuillageCouverture && t.desc.type == NkMaterialType::NK_MaterialType_Foliage && !queueTrans && !forceWireframe)
 				pd.blend.alphaToCoverage = true;
 
 			// LA PROFONDEUR RESTE ECRITE, meme en file transparente. Couper
@@ -1120,7 +1120,7 @@ namespace nkentseu {
 
 		NkMaterialType NkMaterialSystem::GetTemplateType(NkMatHandle h) const {
 			auto *e = mTemplates.Find(h.id);
-			return e ? e->desc.type : NkMaterialType::NK_PBR_METALLIC;
+			return e ? e->desc.type : NkMaterialType::NK_MaterialType_PBR_Metallic;
 		}
 
 		void NkMaterialSystem::FlushCompilations() {
@@ -1139,15 +1139,15 @@ namespace nkentseu {
 		NkMaterialInstance *NkMaterialInstance::SetAlbedo(NkVec3f c, float32 a) {
 			mPBR.albedo = {c.x, c.y, c.z, a};
 			mToon.albedoColor = {c.x, c.y, c.z, a};
-			MarkPBRChanged(NK_PBR_O_ALBEDO);
-			MarkToonChanged(NK_TOON_O_ALBEDO);
+			MarkPBRChanged(NK_PBROverrideBit_Albedo);
+			MarkToonChanged(NK_ToonOverrideBit_Albedo);
 			return this;
 		}
 
 		NkMaterialInstance *NkMaterialInstance::SetMetallic(float32 v) {
 			mPBR.metallic = v;
 			mToon.metallic = v; // teinte spec Toon/Anime : 0=blanc, 1=albedo
-			MarkPBRChanged(NK_PBR_O_METALLIC);
+			MarkPBRChanged(NK_PBROverrideBit_Metallic);
 			// Pas de bit Toon dédié pour metallic (partage de la valeur — accept
 			// que le metallic Toon suit le PBR via le meme setter, override
 			// groupe sur le bit PBR_METALLIC seul).
@@ -1156,21 +1156,21 @@ namespace nkentseu {
 
 		NkMaterialInstance *NkMaterialInstance::SetRoughness(float32 v) {
 			mPBR.roughness = v;
-			MarkPBRChanged(NK_PBR_O_ROUGHNESS);
+			MarkPBRChanged(NK_PBROverrideBit_Roughness);
 			return this;
 		}
 
 		NkMaterialInstance *NkMaterialInstance::SetEmissive(NkVec3f c, float32 str) {
 			mPBR.emissive = {c.x, c.y, c.z, 1};
 			mPBR.emissiveStrength = str;
-			MarkPBRChanged(NK_PBR_O_EMISSIVE);
+			MarkPBRChanged(NK_PBROverrideBit_Emissive);
 			return this;
 		}
 
 		NkMaterialInstance *NkMaterialInstance::SetSubsurface(float32 v, NkVec3f c) {
 			mPBR.subsurface = v;
 			mPBR.subsurfaceColor = {c.x, c.y, c.z, 1};
-			MarkPBRChanged(NK_PBR_O_SUBSURFACE);
+			MarkPBRChanged(NK_PBROverrideBit_Subsurface);
 			return this;
 		}
 
@@ -1179,45 +1179,45 @@ namespace nkentseu {
 		// complet, 11 aout — demande de Rihen : « tout ce qui est public »).
 		NkMaterialInstance *NkMaterialInstance::SetAnisotropy(float32 v) {
 			mPBR.anisotropy = v;
-			MarkPBRChanged(NK_PBR_O_ANISOTROPY);
+			MarkPBRChanged(NK_PBROverrideBit_Anisotropy);
 			return this;
 		}
 
 		NkMaterialInstance *NkMaterialInstance::SetSheen(float32 v) {
 			mPBR.sheen = v;
-			MarkPBRChanged(NK_PBR_O_SHEEN);
+			MarkPBRChanged(NK_PBROverrideBit_Sheen);
 			return this;
 		}
 
 		NkMaterialInstance *NkMaterialInstance::SetClearcoat(float32 v, float32 r) {
 			mPBR.clearcoat = v;
 			mPBR.clearcoatRough = r;
-			MarkPBRChanged(NK_PBR_O_CLEARCOAT);
+			MarkPBRChanged(NK_PBROverrideBit_Clearcoat);
 			return this;
 		}
 
 		NkMaterialInstance *NkMaterialInstance::SetToonThreshold(float32 v) {
 			mToon.shadowThreshold = v;
-			MarkToonChanged(NK_TOON_O_SHADOW_TH);
+			MarkToonChanged(NK_ToonOverrideBit_Shadow_Th);
 			return this;
 		}
 
 		NkMaterialInstance *NkMaterialInstance::SetToonSmooth(float32 v) {
 			mToon.shadowSmooth = v;
-			MarkToonChanged(NK_TOON_O_SHADOW_SMOOTH);
+			MarkToonChanged(NK_ToonOverrideBit_Shadow_Smooth);
 			return this;
 		}
 
 		NkMaterialInstance *NkMaterialInstance::SetToonShadowColor(NkVec3f c) {
 			mToon.shadowColor = {c.x, c.y, c.z, 1};
-			MarkToonChanged(NK_TOON_O_SHADOW_COLOR);
+			MarkToonChanged(NK_ToonOverrideBit_Shadow_Color);
 			return this;
 		}
 
 		NkMaterialInstance *NkMaterialInstance::SetOutline(float32 w, NkVec3f c) {
 			mToon.outlineWidth = w;
 			mToon.outlineColor = {c.x, c.y, c.z, 1};
-			MarkToonChanged(NK_TOON_O_OUTLINE);
+			MarkToonChanged(NK_ToonOverrideBit_Outline);
 			return this;
 		}
 
@@ -1236,13 +1236,13 @@ namespace nkentseu {
 		NkMaterialInstance *NkMaterialInstance::SetRim(float32 intensity, NkVec3f c) {
 			mToon.rimIntensity = intensity;
 			mToon.rimColor = {c.x, c.y, c.z, 1};
-			MarkToonChanged(NK_TOON_O_RIM);
+			MarkToonChanged(NK_ToonOverrideBit_Rim);
 			return this;
 		}
 
 		NkMaterialInstance *NkMaterialInstance::SetSpecHardness(float32 v) {
 			mToon.specHardness = v;
-			MarkToonChanged(NK_TOON_O_SPEC);
+			MarkToonChanged(NK_ToonOverrideBit_Spec);
 			return this;
 		}
 
@@ -1252,7 +1252,7 @@ namespace nkentseu {
 
 		NkMaterialInstance *NkMaterialInstance::SetMatcapStrength(float32 v) {
 			mToon.matcapStrength = v;
-			MarkToonChanged(NK_TOON_O_MATCAP);
+			MarkToonChanged(NK_ToonOverrideBit_Matcap);
 			return this;
 		}
 
@@ -1260,7 +1260,7 @@ namespace nkentseu {
 			// Borne : moins de 2 tons n'a pas de sens (2 = l'ancien cel) ; au-dela
 			// de 8 les paliers ne se distinguent plus d'un degrade.
 			mToon.bands = n < 2.f ? 2.f : (n > 8.f ? 8.f : n);
-			MarkToonChanged(NK_TOON_O_BANDS);
+			MarkToonChanged(NK_ToonOverrideBit_Bands);
 			return this;
 		}
 
@@ -1277,7 +1277,7 @@ namespace nkentseu {
 					mToon.palette[k] = {0.f, 0.f, 0.f, 2.f}; // seuil hors d'atteinte : jamais choisie
 			}
 			mToon.dessin.x = (float32)n;
-			MarkToonChanged(NK_TOON_O_DESSIN);
+			MarkToonChanged(NK_ToonOverrideBit_Dessin);
 			return this;
 		}
 
@@ -1286,31 +1286,31 @@ namespace nkentseu {
 			mToon.dessin.w = (largeurPx > 0.f && interieurPx > 0.f) ? interieurPx : 0.f;
 			// (07/12/2026, rendu-dessine-2) encre.a porte l'option « couleurs exactes » (SetCouleursExactes) : gardee.
 			mToon.encre = {couleur.x, couleur.y, couleur.z, mToon.encre.w};
-			MarkToonChanged(NK_TOON_O_DESSIN);
+			MarkToonChanged(NK_ToonOverrideBit_Dessin);
 			return this;
 		}
 
 		NkMaterialInstance *NkMaterialInstance::SetCouleursExactes(bool oui) {
 			mToon.encre.w = oui ? 2.f : 1.f;
-			MarkToonChanged(NK_TOON_O_DESSIN);
+			MarkToonChanged(NK_ToonOverrideBit_Dessin);
 			return this;
 		}
 
 		NkMaterialInstance *NkMaterialInstance::SetDecoupeAlpha(float32 seuil) {
 			mToon.dessin.y = seuil > 0.f ? (seuil < 1.f ? seuil : 1.f) : 0.f;
-			MarkToonChanged(NK_TOON_O_DESSIN);
+			MarkToonChanged(NK_ToonOverrideBit_Dessin);
 			return this;
 		}
 
 		NkMaterialInstance *NkMaterialInstance::SetReflFloorFaceMode(int32 mode) {
 			mPBR.reflFloorFaceMode = (float32)mode;
-			MarkPBRChanged(NK_PBR_O_REFL_FLOOR);
+			MarkPBRChanged(NK_PBROverrideBit_Refl_Floor);
 			return this;
 		}
 
 		NkMaterialInstance *NkMaterialInstance::SetReflFloorBlend(float32 blend) {
 			mPBR.reflBlend = blend;
-			MarkPBRChanged(NK_PBR_O_REFL_FLOOR);
+			MarkPBRChanged(NK_PBROverrideBit_Refl_Floor);
 			return this;
 		}
 
@@ -1423,14 +1423,14 @@ namespace nkentseu {
 				}
 			}
 			for (auto &p : mParams)
-				if (p.name == n && p.kind == Param::Kind::TEX) {
+				if (p.name == n && p.kind == Param::Kind::NK_Param_Tex) {
 					p.tex = t;
 					MarkNamedChanged(n);
 					return this;
 				}
 			Param p;
 			p.name = n;
-			p.kind = Param::Kind::TEX;
+			p.kind = Param::Kind::NK_Param_Tex;
 			p.tex = t;
 			mParams.PushBack(p);
 			MarkNamedChanged(n);
@@ -1443,7 +1443,7 @@ namespace nkentseu {
 
 		NkMaterialInstance *NkMaterialInstance::SetNormalMap(NkTexHandle t, float32 s) {
 			mPBR.normalStrength = s;
-			MarkPBRChanged(NK_PBR_O_NORMAL_STR);
+			MarkPBRChanged(NK_PBROverrideBit_Normal_Str);
 			return SetTexture("normal", t);
 		}
 
@@ -1475,7 +1475,7 @@ namespace nkentseu {
 		NkMaterialInstance *NkMaterialInstance::SetFloat(const NkString &n, float32 v) {
 			Param p;
 			p.name = n;
-			p.kind = Param::Kind::F;
+			p.kind = Param::Kind::NK_Param_F;
 			p.f = v;
 			DedupNamedParam(p);
 			MarkNamedChanged(n);
@@ -1485,7 +1485,7 @@ namespace nkentseu {
 		NkMaterialInstance *NkMaterialInstance::SetVec3(const NkString &n, NkVec3f v) {
 			Param p;
 			p.name = n;
-			p.kind = Param::Kind::V3;
+			p.kind = Param::Kind::NK_Param_V3;
 			p.v3 = v;
 			DedupNamedParam(p);
 			MarkNamedChanged(n);
@@ -1495,7 +1495,7 @@ namespace nkentseu {
 		NkMaterialInstance *NkMaterialInstance::SetVec4(const NkString &n, NkVec4f v) {
 			Param p;
 			p.name = n;
-			p.kind = Param::Kind::V4;
+			p.kind = Param::Kind::NK_Param_V4;
 			p.v4 = v;
 			DedupNamedParam(p);
 			MarkNamedChanged(n);
@@ -1505,7 +1505,7 @@ namespace nkentseu {
 		NkMaterialInstance *NkMaterialInstance::SetVec2(const NkString &n, NkVec2f v) {
 			Param p;
 			p.name = n;
-			p.kind = Param::Kind::V2;
+			p.kind = Param::Kind::NK_Param_V2;
 			p.v2 = v;
 			DedupNamedParam(p);
 			MarkNamedChanged(n);
@@ -1515,7 +1515,7 @@ namespace nkentseu {
 		NkMaterialInstance *NkMaterialInstance::SetInt(const NkString &n, int32 v) {
 			Param p;
 			p.name = n;
-			p.kind = Param::Kind::I;
+			p.kind = Param::Kind::NK_Param_I;
 			p.i = v;
 			DedupNamedParam(p);
 			MarkNamedChanged(n);
@@ -1525,7 +1525,7 @@ namespace nkentseu {
 		NkMaterialInstance *NkMaterialInstance::SetBool(const NkString &n, bool v) {
 			Param p;
 			p.name = n;
-			p.kind = Param::Kind::B;
+			p.kind = Param::Kind::NK_Param_B;
 			p.b = v;
 			DedupNamedParam(p);
 			MarkNamedChanged(n);
@@ -1537,7 +1537,7 @@ namespace nkentseu {
 		}
 
 		NkRenderQueue NkMaterialInstance::GetQueue() const {
-			return NkRenderQueue::NK_OPAQUE;
+			return NkRenderQueue::NK_RenderQueue_Opaque;
 		}
 
 	} // namespace renderer

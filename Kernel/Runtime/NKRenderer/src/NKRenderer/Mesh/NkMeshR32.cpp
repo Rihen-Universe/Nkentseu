@@ -264,14 +264,14 @@ namespace nkentseu {
 			// ========================================
 
 			enum class NkR32Genre : uint8 {
-				Nk_R32Genre_Partie = 0,
-				Nk_R32Genre_Adresse,
-				Nk_R32Genre_Critere,
-				Nk_R32Genre_Groupe
+				NK_R32Genre_Partie = 0,
+				NK_R32Genre_Adresse,
+				NK_R32Genre_Critere,
+				NK_R32Genre_Groupe
 			};
 
 			struct NkR32Designation {
-					NkR32Genre genre = NkR32Genre::Nk_R32Genre_Partie;
+					NkR32Genre genre = NkR32Genre::NK_R32Genre_Partie;
 					char os[NK_R32_NOM_MAX] = {0};
 					float32 s0 = 0.f;
 					float32 s1 = 1.f;
@@ -289,27 +289,27 @@ namespace nkentseu {
 				const char *p = texte;
 				SauterEspaces(p);
 				if (Attendre(p, "zone:") || Attendre(p, "boucle:")) {
-					cause = NkR32Cause::Nk_R32Cause_DesignationPasEnG0;
+					cause = NkR32Cause::NK_R32Cause_Designation_Pas_En_G0;
 					Dire(pourquoi, cap,
 						 "`%s` : les designations par zone de visage et par boucle arrivent en G1/G4, pas en G0",
 						 texte);
 					return false;
 				}
-				cause = NkR32Cause::Nk_R32Cause_DesignationInconnue;
+				cause = NkR32Cause::NK_R32Cause_Designation_Inconnue;
 				if (Attendre(p, "partie:")) {
-					d.genre = NkR32Genre::Nk_R32Genre_Partie;
+					d.genre = NkR32Genre::NK_R32Genre_Partie;
 					if (!LireNom(p, d.os, NK_R32_NOM_MAX)) {
 						Dire(pourquoi, cap, "`%s` : nom d'os attendu apres `partie:`", texte);
 						return false;
 					}
 				} else if (Attendre(p, "groupe:")) {
-					d.genre = NkR32Genre::Nk_R32Genre_Groupe;
+					d.genre = NkR32Genre::NK_R32Genre_Groupe;
 					if (!LireNom(p, d.groupe, NK_R32_NOM_MAX)) {
 						Dire(pourquoi, cap, "`%s` : nom de groupe attendu apres `groupe:`", texte);
 						return false;
 					}
 				} else if (Attendre(p, "adresse:")) {
-					d.genre = NkR32Genre::Nk_R32Genre_Adresse;
+					d.genre = NkR32Genre::NK_R32Genre_Adresse;
 					const bool lu = Attendre(p, "(") && LireNom(p, d.os, NK_R32_NOM_MAX) && Attendre(p, ",") &&
 									LireReel(p, d.s0) && Attendre(p, "..") && LireReel(p, d.s1) &&
 									Attendre(p, ",") && LireReel(p, d.a0) && Attendre(p, "..") && LireReel(p, d.a1) &&
@@ -323,7 +323,7 @@ namespace nkentseu {
 						return false;
 					}
 				} else if (Attendre(p, "faces:normale>")) {
-					d.genre = NkR32Genre::Nk_R32Genre_Critere;
+					d.genre = NkR32Genre::NK_R32Genre_Critere;
 					SauterEspaces(p);
 					const char signe = *p;
 					const char axe = p[1];
@@ -355,7 +355,7 @@ namespace nkentseu {
 					Dire(pourquoi, cap, "`%s` : texte en trop apres la designation", texte);
 					return false;
 				}
-				cause = NkR32Cause::Nk_R32Cause_Aucune;
+				cause = NkR32Cause::NK_R32Cause_Aucune;
 				return true;
 			}
 
@@ -529,24 +529,24 @@ namespace nkentseu {
 					NkVector<NkR32Boite> suivantes;
 					for (uint32 k = 0u; k < (uint32)boites.Size(); ++k) {
 						NkR32Boite b = boites[k];
-						if (!Egal(b.os, l.a) && !(l.type == NkR32LigneeType::Nk_R32LigneeType_Fusion && Egal(b.os, l.b))) {
+						if (!Egal(b.os, l.a) && !(l.type == NkR32LigneeType::NK_R32LigneeType_Fusion && Egal(b.os, l.b))) {
 							suivantes.PushBack(b);
 							continue;
 						}
 						switch (l.type) {
-							case NkR32LigneeType::Nk_R32LigneeType_Renomme: {
+							case NkR32LigneeType::NK_R32LigneeType_Renomme: {
 								const NkR32Confirmation *c = ChercherConfirmation(conf, nConf, l.a, l.b);
 								if (!c && mute != 4) {
-									res.statut = NkR32Statut::Nk_R32Statut_AConfirmer;
-									res.cause = NkR32Cause::Nk_R32Cause_RenommageAConfirmer;
+									res.statut = NkR32Statut::NK_R32Statut_A_Confirmer;
+									res.cause = NkR32Cause::NK_R32Cause_Renommage_A_Confirmer;
 									Dire(res.message, NK_R32_MESSAGE_MAX,
 										 "la retouche %u vise `%s`, renomme en `%s` : report PROPOSE, a confirmer",
 										 indiceOp, l.a, l.b);
 									return false;
 								}
 								if (c && !c->estAccepte) {
-									res.statut = NkR32Statut::Nk_R32Statut_Orpheline;
-									res.cause = NkR32Cause::Nk_R32Cause_RenommageRefuse;
+									res.statut = NkR32Statut::NK_R32Statut_Orpheline;
+									res.cause = NkR32Cause::NK_R32Cause_Renommage_Refuse;
 									Dire(res.message, NK_R32_MESSAGE_MAX,
 										 "la retouche %u vise `%s` ; le report vers `%s` a ete REFUSE : orpheline",
 										 indiceOp, l.a, l.b);
@@ -557,7 +557,7 @@ namespace nkentseu {
 								suivantes.PushBack(b);
 								break;
 							}
-							case NkR32LigneeType::Nk_R32LigneeType_Coupe: {
+							case NkR32LigneeType::NK_R32LigneeType_Coupe: {
 								estReporte = true;
 								if (mute == 2) {
 									// MUTATION : le morceau du haut, s inchange.
@@ -582,7 +582,7 @@ namespace nkentseu {
 								}
 								break;
 							}
-							case NkR32LigneeType::Nk_R32LigneeType_Fusion: {
+							case NkR32LigneeType::NK_R32LigneeType_Fusion: {
 								const float32 t = l.t;
 								if (Egal(b.os, l.a)) {
 									b.s0 = b.s0 * t;
@@ -597,7 +597,7 @@ namespace nkentseu {
 								suivantes.PushBack(b);
 								break;
 							}
-							case NkR32LigneeType::Nk_R32LigneeType_Reoriente: {
+							case NkR32LigneeType::NK_R32LigneeType_Reoriente: {
 								if (b.refVersion == l.versionAvant) {
 									if (mute != 1) {
 										// L'angle dont la reference a tourne autour de l'os. Un point a
@@ -617,9 +617,9 @@ namespace nkentseu {
 								suivantes.PushBack(b);
 								break;
 							}
-							case NkR32LigneeType::Nk_R32LigneeType_Supprime: {
-								res.statut = NkR32Statut::Nk_R32Statut_Orpheline;
-								res.cause = NkR32Cause::Nk_R32Cause_OsDisparu;
+							case NkR32LigneeType::NK_R32LigneeType_Supprime: {
+								res.statut = NkR32Statut::NK_R32Statut_Orpheline;
+								res.cause = NkR32Cause::NK_R32Cause_OS_Disparu;
 								Dire(res.message, NK_R32_MESSAGE_MAX,
 									 "la retouche %u vise `%s`, qui a ete supprime : orpheline GARDEE", indiceOp,
 									 l.a);
@@ -632,8 +632,8 @@ namespace nkentseu {
 				for (uint32 k = 0u; k < (uint32)boites.Size(); ++k) {
 					const int32 io = doc.Trouver(boites[k].os);
 					if (io < 0) {
-						res.statut = NkR32Statut::Nk_R32Statut_Orpheline;
-						res.cause = NkR32Cause::Nk_R32Cause_OsDisparu;
+						res.statut = NkR32Statut::NK_R32Statut_Orpheline;
+						res.cause = NkR32Cause::NK_R32Cause_OS_Disparu;
 						Dire(res.message, NK_R32_MESSAGE_MAX,
 							 "la retouche %u vise `%s`, qui n'existe plus : orpheline GARDEE", indiceOp,
 							 boites[k].os);
@@ -644,8 +644,8 @@ namespace nkentseu {
 						const bool memeVersion = (o.versionReference == boites[k].refVersion);
 						const bool memeVecteur = ProcheV3(o.reference, boites[k].refInstantane, NK_R32_EPS_REFERENCE);
 						if (!memeVersion || !memeVecteur) {
-							res.statut = NkR32Statut::Nk_R32Statut_Orpheline;
-							res.cause = NkR32Cause::Nk_R32Cause_ReferenceChangeeHorsVersion;
+							res.statut = NkR32Statut::NK_R32Statut_Orpheline;
+							res.cause = NkR32Cause::NK_R32Cause_Reference_Changee_Hors_Version;
 							Dire(res.message, NK_R32_MESSAGE_MAX,
 								 "la retouche %u : la reference d'orientation de `%s` a change HORS "
 								 "versionnement (gelee v%u, trouvee v%u, vecteur %s) ; reporter la placerait "
@@ -702,7 +702,7 @@ namespace nkentseu {
 						  NkVector<uint32> &faces, NkR32Cause &cause) {
 				faces.Clear();
 				const NkEditMesh &m = e.maillage;
-				if (d.genre == NkR32Genre::Nk_R32Genre_Groupe) {
+				if (d.genre == NkR32Genre::NK_R32Genre_Groupe) {
 					int32 g = -1;
 					for (uint32 i = 0u; i < (uint32)e.groupes.Size(); ++i) {
 						if (Egal(e.groupes[i].nom, d.groupe)) {
@@ -710,7 +710,7 @@ namespace nkentseu {
 						}
 					}
 					if (g < 0) {
-						cause = NkR32Cause::Nk_R32Cause_GroupeInconnu;
+						cause = NkR32Cause::NK_R32Cause_Groupe_Inconnu;
 						return false;
 					}
 					NkVector<uint8> dedans;
@@ -741,21 +741,21 @@ namespace nkentseu {
 							continue;
 						}
 						const char *osBase = OsDeBase(e, o->faceBase);
-						if (d.genre == NkR32Genre::Nk_R32Genre_Partie) {
+						if (d.genre == NkR32Genre::NK_R32Genre_Partie) {
 							if (OsDansBoites(osBase, boites)) {
 								faces.PushBack(f);
 							}
-						} else if (d.genre == NkR32Genre::Nk_R32Genre_Critere) {
+						} else if (d.genre == NkR32Genre::NK_R32Genre_Critere) {
 							const bool dansPortee = (d.os[0] == 0) || OsDansBoites(osBase, boites);
 							if (dansPortee && Scal(m.faces[f].normal, axe) > d.seuil) {
 								faces.PushBack(f);
 							}
 						} else {
-							if (o->role != NkR32Role::Nk_R32Role_Base) {
+							if (o->role != NkR32Role::NK_R32Role_Base) {
 								continue;
 							}
 							const NkR32AdresseFace &adr = e.peau.adresses[o->faceBase];
-							if (adr.lieu != NkR32Lieu::Nk_R32Lieu_Tube) {
+							if (adr.lieu != NkR32Lieu::NK_R32Lieu_Tube) {
 								continue;
 							}
 							for (uint32 k = 0u; k < (uint32)boites.Size(); ++k) {
@@ -777,7 +777,7 @@ namespace nkentseu {
 				// moins la moitie du MEILLEUR recouvrement, si ENSEMBLE elles couvrent
 				// la moitie de la boite ; sinon la boite ne vise vraiment rien.
 				// Mutation 5 : sans ce repli (le banc G1 doit rougir, cas 3).
-				if (faces.Empty() && d.genre == NkR32Genre::Nk_R32Genre_Adresse && Mutation() != 5) {
+				if (faces.Empty() && d.genre == NkR32Genre::NK_R32Genre_Adresse && Mutation() != 5) {
 					NkVector<uint32> candidats;
 					NkVector<float32> aires;
 					float32 meilleure = 0.f;
@@ -790,11 +790,11 @@ namespace nkentseu {
 							continue;
 						}
 						const NkR32Origine *o = OrigineDe(e, f);
-						if (!o || o->role != NkR32Role::Nk_R32Role_Base) {
+						if (!o || o->role != NkR32Role::NK_R32Role_Base) {
 							continue;
 						}
 						const NkR32AdresseFace &adr = e.peau.adresses[o->faceBase];
-						if (adr.lieu != NkR32Lieu::Nk_R32Lieu_Tube) {
+						if (adr.lieu != NkR32Lieu::NK_R32Lieu_Tube) {
 							continue;
 						}
 						const char *osBase = OsDeBase(e, o->faceBase);
@@ -822,7 +822,7 @@ namespace nkentseu {
 					}
 				}
 				if (faces.Empty()) {
-					cause = NkR32Cause::Nk_R32Cause_CibleVide;
+					cause = NkR32Cause::NK_R32Cause_Cible_Vide;
 					return false;
 				}
 				return true;
@@ -831,16 +831,16 @@ namespace nkentseu {
 			// Boites de depart d'une designation (avant lignee).
 			void BoitesInitiales(const NkR32Designation &d, NkVector<NkR32Boite> &boites) {
 				boites.Clear();
-				if (d.genre == NkR32Genre::Nk_R32Genre_Groupe) {
+				if (d.genre == NkR32Genre::NK_R32Genre_Groupe) {
 					return;
 				}
-				if (d.genre == NkR32Genre::Nk_R32Genre_Critere && d.os[0] == 0) {
+				if (d.genre == NkR32Genre::NK_R32Genre_Critere && d.os[0] == 0) {
 					return;
 				}
 				NkR32Boite b;
 				Copier(b.os, d.os, NK_R32_NOM_MAX);
 				Copier(b.osOrigine, d.os, NK_R32_NOM_MAX);
-				if (d.genre == NkR32Genre::Nk_R32Genre_Adresse) {
+				if (d.genre == NkR32Genre::NK_R32Genre_Adresse) {
 					b.s0 = d.s0;
 					b.s1 = d.s1;
 					// ⚠️ `0.917..1.083` et `-0.083..0.083` sont le MEME arc que `0.917..0.083` :
@@ -942,7 +942,7 @@ namespace nkentseu {
 						}
 					}
 					if (tousChoisis) {
-						const uint32 nid = NouvelleOrigine(e, id, op, NkR32Role::Nk_R32Role_Bout);
+						const uint32 nid = NouvelleOrigine(e, id, op, NkR32Role::NK_R32Role_Bout);
 						m.faces[f].origine = nid;
 						bouts.PushBack(nid);
 						// UN GROUPE SUIT LE BOUT DE SES MEMBRES. Sans cela, extruder
@@ -959,7 +959,7 @@ namespace nkentseu {
 						}
 					} else {
 						if (flancDe[id] == 0u) {
-							flancDe[id] = NouvelleOrigine(e, id, op, NkR32Role::Nk_R32Role_Flanc);
+							flancDe[id] = NouvelleOrigine(e, id, op, NkR32Role::NK_R32Role_Flanc);
 						}
 						m.faces[f].origine = flancDe[id];
 					}
@@ -1001,16 +1001,16 @@ namespace nkentseu {
 				NkMeshEditCommand cmd;
 				Commande(m, faces, cmd);
 				switch (op.verbe) {
-					case NkR32Verbe::Nk_R32Verbe_Extruder: {
+					case NkR32Verbe::NK_R32Verbe_Extruder: {
 						if (!(op.valeur > 0.f)) {
 							Dire(pourquoi, cap,
 								 "extruder demande une distance POSITIVE (un creux passe par `inserer` a "
 								 "profondeur negative)");
 							return false;
 						}
-						cmd.op = NkMeshEditOp::Extrude;
+						cmd.op = NkMeshEditOp::NK_MeshEditOp_Extrude;
 						cmd.extrude.offset = op.valeur;
-						cmd.extrude.direction = NkExtrudeParams::Region;
+						cmd.extrude.direction = NkExtrudeParams::NK_Direction_Region;
 						cmd.extrude.individual = false;
 						if (!cmd.Apply(m)) {
 							Dire(pourquoi, cap, "l'extrusion a echoue sur %u faces", (uint32)faces.Size());
@@ -1026,8 +1026,8 @@ namespace nkentseu {
 						PoserGroupe(e, op.groupe, bouts);
 						return true;
 					}
-					case NkR32Verbe::Nk_R32Verbe_Inserer: {
-						cmd.op = NkMeshEditOp::Inset;
+					case NkR32Verbe::NK_R32Verbe_Inserer: {
+						cmd.op = NkMeshEditOp::NK_MeshEditOp_Inset;
 						cmd.inset.thickness = op.valeur;
 						cmd.inset.depth = op.valeur2;
 						cmd.inset.individual = false;
@@ -1045,11 +1045,11 @@ namespace nkentseu {
 						PoserGroupe(e, op.groupe, bouts);
 						return true;
 					}
-					case NkR32Verbe::Nk_R32Verbe_Deplacer:
-					case NkR32Verbe::Nk_R32Verbe_Echelle: {
+					case NkR32Verbe::NK_R32Verbe_Deplacer:
+					case NkR32Verbe::NK_R32Verbe_Echelle: {
 						NkVector<NkVec3f> deltas;
 						deltas.Resize((uint32)cmd.selection.Size());
-						if (op.verbe == NkR32Verbe::Nk_R32Verbe_Deplacer) {
+						if (op.verbe == NkR32Verbe::NK_R32Verbe_Deplacer) {
 							// LE REPERE LOCAL : la normale de la cible, la tangente de l'os,
 							// la bitangente. Il suit l'os quand l'os tourne ou s'allonge.
 							const NkVec3f n = NormaleMoyenne(m, faces);
@@ -1081,7 +1081,7 @@ namespace nkentseu {
 								deltas[k] = Moins(Plus(c, Fois(Moins(p, c), op.valeur)), p);
 							}
 						}
-						cmd.op = NkMeshEditOp::Move;
+						cmd.op = NkMeshEditOp::NK_MeshEditOp_Move;
 						cmd.moveDeltas = deltas;
 						if (!cmd.Apply(m)) {
 							Dire(pourquoi, cap, "le deplacement n'a rien change");
@@ -1092,8 +1092,8 @@ namespace nkentseu {
 						PoserGroupe(e, op.groupe, origCible);
 						return true;
 					}
-					case NkR32Verbe::Nk_R32Verbe_Supprimer: {
-						cmd.op = NkMeshEditOp::Delete;
+					case NkR32Verbe::NK_R32Verbe_Supprimer: {
+						cmd.op = NkMeshEditOp::NK_MeshEditOp_Delete;
 						if (!cmd.Apply(m)) {
 							Dire(pourquoi, cap, "la suppression a echoue");
 							return false;
@@ -1111,20 +1111,20 @@ namespace nkentseu {
 
 			const char *NomAuteur(NkR32Auteur a) {
 				switch (a) {
-					case NkR32Auteur::Nk_R32Auteur_Humain: return "humain";
-					case NkR32Auteur::Nk_R32Auteur_Auto:   return "auto";
-					case NkR32Auteur::Nk_R32Auteur_Ia:     return "ia";
+					case NkR32Auteur::NK_R32Auteur_Humain: return "humain";
+					case NkR32Auteur::NK_R32Auteur_Auto:   return "auto";
+					case NkR32Auteur::NK_R32Auteur_Ia:     return "ia";
 				}
 				return "humain";
 			}
 
 			const char *NomVerbe(NkR32Verbe v) {
 				switch (v) {
-					case NkR32Verbe::Nk_R32Verbe_Extruder:  return "extruder";
-					case NkR32Verbe::Nk_R32Verbe_Deplacer:  return "deplacer";
-					case NkR32Verbe::Nk_R32Verbe_Echelle:   return "echelle";
-					case NkR32Verbe::Nk_R32Verbe_Inserer:   return "inserer";
-					case NkR32Verbe::Nk_R32Verbe_Supprimer: return "supprimer";
+					case NkR32Verbe::NK_R32Verbe_Extruder:  return "extruder";
+					case NkR32Verbe::NK_R32Verbe_Deplacer:  return "deplacer";
+					case NkR32Verbe::NK_R32Verbe_Echelle:   return "echelle";
+					case NkR32Verbe::NK_R32Verbe_Inserer:   return "inserer";
+					case NkR32Verbe::NK_R32Verbe_Supprimer: return "supprimer";
 				}
 				return "extruder";
 			}
@@ -1392,7 +1392,7 @@ namespace nkentseu {
 				}
 			}
 			NkR32Lignee l;
-			l.type = NkR32LigneeType::Nk_R32LigneeType_Renomme;
+			l.type = NkR32LigneeType::NK_R32LigneeType_Renomme;
 			Copier(l.a, ancien, NK_R32_NOM_MAX);
 			Copier(l.b, nouveau, NK_R32_NOM_MAX);
 			lignee.PushBack(l);
@@ -1471,7 +1471,7 @@ namespace nkentseu {
 			}
 			os = nouveaux;
 			NkR32Lignee l;
-			l.type = NkR32LigneeType::Nk_R32LigneeType_Coupe;
+			l.type = NkR32LigneeType::NK_R32LigneeType_Coupe;
 			Copier(l.a, nom, NK_R32_NOM_MAX);
 			Copier(l.b, haut, NK_R32_NOM_MAX);
 			Copier(l.c, bas, NK_R32_NOM_MAX);
@@ -1594,7 +1594,7 @@ namespace nkentseu {
 			}
 			os = nouveaux;
 			NkR32Lignee l;
-			l.type = NkR32LigneeType::Nk_R32LigneeType_Fusion;
+			l.type = NkR32LigneeType::NK_R32LigneeType_Fusion;
 			Copier(l.a, haut, NK_R32_NOM_MAX);
 			Copier(l.b, bas, NK_R32_NOM_MAX);
 			Copier(l.c, nouveau, NK_R32_NOM_MAX);
@@ -1612,7 +1612,7 @@ namespace nkentseu {
 			}
 			NkR32Os &o = os[(uint32)i];
 			NkR32Lignee l;
-			l.type = NkR32LigneeType::Nk_R32LigneeType_Reoriente;
+			l.type = NkR32LigneeType::NK_R32LigneeType_Reoriente;
 			Copier(l.a, nom, NK_R32_NOM_MAX);
 			l.refAvant = o.reference;
 			l.refApres = nouvelleReference;
@@ -1645,7 +1645,7 @@ namespace nkentseu {
 			}
 			os = nouveaux;
 			NkR32Lignee l;
-			l.type = NkR32LigneeType::Nk_R32LigneeType_Supprime;
+			l.type = NkR32LigneeType::NK_R32LigneeType_Supprime;
 			Copier(l.a, nom, NK_R32_NOM_MAX);
 			lignee.PushBack(l);
 			return true;
@@ -1792,7 +1792,7 @@ namespace nkentseu {
 						debut.PushBack((uint32)boucles.Size());
 						NkR32AdresseFace adr;
 						adr.os = (uint16)io;
-						adr.lieu = NkR32Lieu::Nk_R32Lieu_Tube;
+						adr.lieu = NkR32Lieu::NK_R32Lieu_Tube;
 						adr.s0 = (float32)i / (float32)pas;
 						adr.s1 = (float32)(i + 1u) / (float32)pas;
 						adr.a0 = (float32)j / (float32)M;
@@ -1810,7 +1810,7 @@ namespace nkentseu {
 					debut.PushBack((uint32)boucles.Size());
 					NkR32AdresseFace adr;
 					adr.os = (uint16)io;
-					adr.lieu = NkR32Lieu::Nk_R32Lieu_BoutDebut;
+					adr.lieu = NkR32Lieu::NK_R32Lieu_Bout_Debut;
 					adr.a1 = 1.f;
 					out.adresses.PushBack(adr);
 				}
@@ -1821,7 +1821,7 @@ namespace nkentseu {
 					debut.PushBack((uint32)boucles.Size());
 					NkR32AdresseFace adr;
 					adr.os = (uint16)io;
-					adr.lieu = NkR32Lieu::Nk_R32Lieu_BoutFin;
+					adr.lieu = NkR32Lieu::NK_R32Lieu_Bout_Fin;
 					adr.s0 = 1.f;
 					adr.s1 = 1.f;
 					adr.a1 = 1.f;
@@ -1913,9 +1913,9 @@ namespace nkentseu {
 
 		bool NkR32Pile::Ajouter(const NkR32Document &doc, const NkR32Operation &op, char *pourquoi, uint32 cap) {
 			NkR32Designation d;
-			NkR32Cause cause = NkR32Cause::Nk_R32Cause_Aucune;
+			NkR32Cause cause = NkR32Cause::NK_R32Cause_Aucune;
 			if (!LireDesignation(op.cible, d, cause, pourquoi, cap)) {
-				if (cause != NkR32Cause::Nk_R32Cause_DesignationPasEnG0) {
+				if (cause != NkR32Cause::NK_R32Cause_Designation_Pas_En_G0) {
 					return false;
 				}
 			}
@@ -1923,7 +1923,7 @@ namespace nkentseu {
 			o.epoque = (uint32)doc.lignee.Size();
 			o.refVersion = 0u;
 			o.refInstantane = V3(0.f, 0.f, 0.f);
-			if (cause == NkR32Cause::Nk_R32Cause_Aucune && d.genre == NkR32Genre::Nk_R32Genre_Adresse) {
+			if (cause == NkR32Cause::NK_R32Cause_Aucune && d.genre == NkR32Genre::NK_R32Genre_Adresse) {
 				const int32 i = doc.Trouver(d.os);
 				if (i < 0) {
 					Dire(pourquoi, cap, "`%s` : l'os `%s` n'existe pas dans le document", op.cible, d.os);
@@ -1978,11 +1978,11 @@ namespace nkentseu {
 				bool lu = Attendre(c, "op") && Attendre(c, "auteur=") && LireNom(c, mot, 32u);
 				if (lu) {
 					if (Egal(mot, "humain")) {
-						o.auteur = NkR32Auteur::Nk_R32Auteur_Humain;
+						o.auteur = NkR32Auteur::NK_R32Auteur_Humain;
 					} else if (Egal(mot, "auto")) {
-						o.auteur = NkR32Auteur::Nk_R32Auteur_Auto;
+						o.auteur = NkR32Auteur::NK_R32Auteur_Auto;
 					} else if (Egal(mot, "ia")) {
-						o.auteur = NkR32Auteur::Nk_R32Auteur_Ia;
+						o.auteur = NkR32Auteur::NK_R32Auteur_Ia;
 					} else {
 						lu = false;
 					}
@@ -1990,15 +1990,15 @@ namespace nkentseu {
 				lu = lu && Attendre(c, "verbe=") && LireNom(c, mot, 32u);
 				if (lu) {
 					if (Egal(mot, "extruder")) {
-						o.verbe = NkR32Verbe::Nk_R32Verbe_Extruder;
+						o.verbe = NkR32Verbe::NK_R32Verbe_Extruder;
 					} else if (Egal(mot, "deplacer")) {
-						o.verbe = NkR32Verbe::Nk_R32Verbe_Deplacer;
+						o.verbe = NkR32Verbe::NK_R32Verbe_Deplacer;
 					} else if (Egal(mot, "echelle")) {
-						o.verbe = NkR32Verbe::Nk_R32Verbe_Echelle;
+						o.verbe = NkR32Verbe::NK_R32Verbe_Echelle;
 					} else if (Egal(mot, "inserer")) {
-						o.verbe = NkR32Verbe::Nk_R32Verbe_Inserer;
+						o.verbe = NkR32Verbe::NK_R32Verbe_Inserer;
 					} else if (Egal(mot, "supprimer")) {
-						o.verbe = NkR32Verbe::Nk_R32Verbe_Supprimer;
+						o.verbe = NkR32Verbe::NK_R32Verbe_Supprimer;
 					} else {
 						lu = false;
 					}
@@ -2085,20 +2085,20 @@ namespace nkentseu {
 				const NkR32Operation &op = pile.ops[k];
 				NkR32Resultat res;
 				if (estInterrompu) {
-					res.statut = NkR32Statut::Nk_R32Statut_Orpheline;
-					res.cause = NkR32Cause::Nk_R32Cause_RejeuInterrompu;
+					res.statut = NkR32Statut::NK_R32Statut_Orpheline;
+					res.cause = NkR32Cause::NK_R32Cause_Rejeu_Interrompu;
 					Dire(res.message, NK_R32_MESSAGE_MAX, "la retouche %u n'a pas ete rejouee (rejeu interrompu)", k);
 					out.resultats.PushBack(res);
 					continue;
 				}
 				out.maillage.RecomputeNormals();
 				NkR32Designation d;
-				NkR32Cause cause = NkR32Cause::Nk_R32Cause_Aucune;
+				NkR32Cause cause = NkR32Cause::NK_R32Cause_Aucune;
 				char raison[NK_R32_MESSAGE_MAX];
 				raison[0] = 0;
 				bool estAppliquable = LireDesignation(op.cible, d, cause, raison, NK_R32_MESSAGE_MAX);
 				if (!estAppliquable) {
-					res.statut = NkR32Statut::Nk_R32Statut_Orpheline;
+					res.statut = NkR32Statut::NK_R32Statut_Orpheline;
 					res.cause = cause;
 					Dire(res.message, NK_R32_MESSAGE_MAX, "la retouche %u : %s", k, raison);
 				}
@@ -2106,18 +2106,18 @@ namespace nkentseu {
 				bool estReporte = false;
 				if (estAppliquable) {
 					BoitesInitiales(d, boites);
-					const bool verifierRef = (d.genre == NkR32Genre::Nk_R32Genre_Adresse);
+					const bool verifierRef = (d.genre == NkR32Genre::NK_R32Genre_Adresse);
 					estAppliquable = TraverserLignee(doc, op, k, confirmations, nbConfirmations, verifierRef, boites,
 													 estReporte, res);
 				}
 				NkVector<uint32> faces;
 				if (estAppliquable) {
-					NkR32Cause c2 = NkR32Cause::Nk_R32Cause_Aucune;
+					NkR32Cause c2 = NkR32Cause::NK_R32Cause_Aucune;
 					if (!Resoudre(out, d, boites, faces, c2)) {
 						estAppliquable = false;
-						res.statut = NkR32Statut::Nk_R32Statut_Orpheline;
+						res.statut = NkR32Statut::NK_R32Statut_Orpheline;
 						res.cause = c2;
-						if (c2 == NkR32Cause::Nk_R32Cause_GroupeInconnu) {
+						if (c2 == NkR32Cause::NK_R32Cause_Groupe_Inconnu) {
 							Dire(res.message, NK_R32_MESSAGE_MAX,
 								 "la retouche %u vise le groupe `%s`, qu'aucune operation n'a produit", k, d.groupe);
 						} else {
@@ -2130,7 +2130,7 @@ namespace nkentseu {
 				if (estAppliquable) {
 					for (uint32 f = 0u; f < (uint32)faces.Size(); ++f) {
 						const NkR32Origine *o = OrigineDe(out, faces[f]);
-						if (o && o->role == NkR32Role::Nk_R32Role_Base) {
+						if (o && o->role == NkR32Role::NK_R32Role_Base) {
 							baseVisees.PushBack(o->faceBase);
 						}
 					}
@@ -2138,14 +2138,14 @@ namespace nkentseu {
 				if (estAppliquable) {
 					if (!Appliquer(out, op, (int32)k, faces, reps, doc, raison, NK_R32_MESSAGE_MAX)) {
 						estAppliquable = false;
-						res.statut = NkR32Statut::Nk_R32Statut_Orpheline;
-						res.cause = NkR32Cause::Nk_R32Cause_OperationEchouee;
+						res.statut = NkR32Statut::NK_R32Statut_Orpheline;
+						res.cause = NkR32Cause::NK_R32Cause_Operation_Echouee;
 						Dire(res.message, NK_R32_MESSAGE_MAX, "la retouche %u : %s", k, raison);
 					}
 				}
 				if (estAppliquable) {
-					res.statut = estReporte ? NkR32Statut::Nk_R32Statut_Reportee : NkR32Statut::Nk_R32Statut_Appliquee;
-					res.cause = NkR32Cause::Nk_R32Cause_Aucune;
+					res.statut = estReporte ? NkR32Statut::NK_R32Statut_Reportee : NkR32Statut::NK_R32Statut_Appliquee;
+					res.cause = NkR32Cause::NK_R32Cause_Aucune;
 					res.facesVisees = (uint32)faces.Size();
 					Dire(res.message, NK_R32_MESSAGE_MAX, "la retouche %u : %s sur %u faces", k,
 						 estReporte ? "REPORTEE" : "appliquee", res.facesVisees);
@@ -2153,7 +2153,7 @@ namespace nkentseu {
 						Ajouter(res.message, NK_R32_MESSAGE_MAX,
 								" -- ATTENTION : la reference d'orientation a ete reorientee (versionnee), a verifier");
 					}
-					if (d.genre == NkR32Genre::Nk_R32Genre_Adresse && !boites.Empty()) {
+					if (d.genre == NkR32Genre::NK_R32Genre_Adresse && !boites.Empty()) {
 						bool viaFusion = false;
 						for (uint32 b = 0u; b < (uint32)boites.Size(); ++b) {
 							viaFusion = viaFusion || boites[b].estViaFusion;
@@ -2234,13 +2234,13 @@ namespace nkentseu {
 					continue;
 				}
 				const NkR32Origine *o = OrigineDe(etat, f);
-				if (!o || o->role != NkR32Role::Nk_R32Role_Base) {
+				if (!o || o->role != NkR32Role::NK_R32Role_Base) {
 					Dire(pourquoi, cap,
 						 "la face %u n'est pas une face d'origine de la peau : la viser par `groupe:` ou `faces:`", f);
 					return false;
 				}
 				const NkR32AdresseFace &adr = etat.peau.adresses[o->faceBase];
-				if (adr.lieu != NkR32Lieu::Nk_R32Lieu_Tube) {
+				if (adr.lieu != NkR32Lieu::NK_R32Lieu_Tube) {
 					Dire(pourquoi, cap, "la face %u ferme un bout d'os : G0 ne sait pas l'adresser", f);
 					return false;
 				}
@@ -2331,7 +2331,7 @@ namespace nkentseu {
 		bool NkR32Designer(const NkR32Etat &etat, const char *cible, NkVector<uint32> &faces, char *pourquoi,
 						   uint32 cap) {
 			NkR32Designation d;
-			NkR32Cause cause = NkR32Cause::Nk_R32Cause_Aucune;
+			NkR32Cause cause = NkR32Cause::NK_R32Cause_Aucune;
 			if (!LireDesignation(cible, d, cause, pourquoi, cap)) {
 				return false;
 			}
@@ -2378,27 +2378,27 @@ namespace nkentseu {
 
 		const char *NkR32StatutNom(NkR32Statut s) {
 			switch (s) {
-				case NkR32Statut::Nk_R32Statut_Appliquee:  return "appliquee";
-				case NkR32Statut::Nk_R32Statut_Reportee:   return "reportee";
-				case NkR32Statut::Nk_R32Statut_Orpheline:  return "orpheline";
-				case NkR32Statut::Nk_R32Statut_AConfirmer: return "a-confirmer";
+				case NkR32Statut::NK_R32Statut_Appliquee:  return "appliquee";
+				case NkR32Statut::NK_R32Statut_Reportee:   return "reportee";
+				case NkR32Statut::NK_R32Statut_Orpheline:  return "orpheline";
+				case NkR32Statut::NK_R32Statut_A_Confirmer: return "a-confirmer";
 			}
 			return "?";
 		}
 
 		const char *NkR32CauseNom(NkR32Cause c) {
 			switch (c) {
-				case NkR32Cause::Nk_R32Cause_Aucune:                      return "aucune";
-				case NkR32Cause::Nk_R32Cause_OsDisparu:                   return "os-disparu";
-				case NkR32Cause::Nk_R32Cause_RenommageAConfirmer:         return "renommage-a-confirmer";
-				case NkR32Cause::Nk_R32Cause_RenommageRefuse:             return "renommage-refuse";
-				case NkR32Cause::Nk_R32Cause_ReferenceChangeeHorsVersion: return "reference-changee-hors-version";
-				case NkR32Cause::Nk_R32Cause_CibleVide:                   return "cible-vide";
-				case NkR32Cause::Nk_R32Cause_DesignationInconnue:         return "designation-inconnue";
-				case NkR32Cause::Nk_R32Cause_DesignationPasEnG0:          return "designation-pas-en-g0";
-				case NkR32Cause::Nk_R32Cause_GroupeInconnu:               return "groupe-inconnu";
-				case NkR32Cause::Nk_R32Cause_OperationEchouee:            return "operation-echouee";
-				case NkR32Cause::Nk_R32Cause_RejeuInterrompu:             return "rejeu-interrompu";
+				case NkR32Cause::NK_R32Cause_Aucune:                      return "aucune";
+				case NkR32Cause::NK_R32Cause_OS_Disparu:                   return "os-disparu";
+				case NkR32Cause::NK_R32Cause_Renommage_A_Confirmer:         return "renommage-a-confirmer";
+				case NkR32Cause::NK_R32Cause_Renommage_Refuse:             return "renommage-refuse";
+				case NkR32Cause::NK_R32Cause_Reference_Changee_Hors_Version: return "reference-changee-hors-version";
+				case NkR32Cause::NK_R32Cause_Cible_Vide:                   return "cible-vide";
+				case NkR32Cause::NK_R32Cause_Designation_Inconnue:         return "designation-inconnue";
+				case NkR32Cause::NK_R32Cause_Designation_Pas_En_G0:          return "designation-pas-en-g0";
+				case NkR32Cause::NK_R32Cause_Groupe_Inconnu:               return "groupe-inconnu";
+				case NkR32Cause::NK_R32Cause_Operation_Echouee:            return "operation-echouee";
+				case NkR32Cause::NK_R32Cause_Rejeu_Interrompu:             return "rejeu-interrompu";
 			}
 			return "?";
 		}

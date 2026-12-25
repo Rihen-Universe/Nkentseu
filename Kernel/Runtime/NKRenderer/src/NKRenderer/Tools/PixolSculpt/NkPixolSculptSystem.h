@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkPixolSculptSystem.h
+ * @brief La façade du sculpt en espace écran : le canevas, l'état du tracé et deux passes de calcul dans
+ *        NkRenderGraph (brosse puis résolution).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkPixolSculptSystem.h  — NKRenderer v5.0  (Tools/PixolSculpt/)
 //

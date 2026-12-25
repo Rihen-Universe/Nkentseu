@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkMeshDecimate.h
+ * @brief La décimation par quadriques d'erreur (QEM), par contraction d'arêtes.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    NkMeshDecimate.h
 // @Brief   Decimation QEM (quadriques d'erreur) par contraction d'aretes.

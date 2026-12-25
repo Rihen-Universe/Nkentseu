@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkMatieresPhoto.h
+ * @brief Les matières tirées de photos sous licence CC0 (couleur, normale, rugosité, déplacement), rangées hors
+ *        de git.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkMatieresPhoto.h
@@ -40,7 +47,9 @@
 namespace nkentseu {
 	namespace renderer {
 
-		/// Les cartes cuites d'une matiere a photo.
+		/**
+		 * @brief Les cartes cuites d'une matiere a photo.
+		 */
 		struct NkPhotoJeu {
 				bool ok = false;
 				char couleur[520] = {0}; ///< couleur cuite (PNG sRGB)
@@ -51,21 +60,36 @@ namespace nkentseu {
 				float32 medRug = 1.f;				 ///< mediane de la rugosite de la photo (idem)
 		};
 
-		/// Cuit (ou retrouve) les cartes de la photo `nom` (« source/nom », relatif a `racine`) pour une matiere
-		/// de couleur lineaire `couleur` et de rugosite `rugosite`, a `taille` texels de cote, dans `cache`.
-		/// `contraste` : la variation de la photo autour de sa mediane, en puissance (1 : telle quelle ; 0,5 :
-		/// adoucie -- un mur fraichement peint est plus uni que la photo d'un enduit use).
-		/// Faux si une image source manque ou si l'ecriture echoue (la matiere reste alors sans photo).
+		/**
+		 * @brief Cuit (ou retrouve) les cartes d'une photo pour une matiere.
+		 * @param racine Le dossier des photos.
+		 * @param nom La photo, « source/nom », relative a `racine`.
+		 * @param couleur La couleur lineaire de la matiere (trois composantes).
+		 * @param rugosite La rugosite de la matiere.
+		 * @param contraste La variation de la photo autour de sa mediane, en puissance (1 : telle quelle ;
+		 *        0,5 : adoucie -- un mur fraichement peint est plus uni que la photo d'un enduit use).
+		 * @param cache Le dossier ou les cartes cuites sont gardees.
+		 * @param taille Le cote des cartes, en texels.
+		 * @param out Reçoit les cartes.
+		 * @return Faux si une image source manque ou si l'ecriture echoue (la matiere reste alors sans photo).
+		 */
 		bool NkPhotoPreparer(const char *racine, const char *nom, const float32 *couleur, float32 rugosite, float32 contraste,
 							 const char *cache, int32 taille, NkPhotoJeu &out);
 
-		/// LE BANC (sans carte graphique) : pour chaque photo de `noms` (separees par des virgules) -- la
-		/// mediane de la couleur cuite = la couleur decrite, celle de la rugosite cuite = la rugosite decrite,
-		/// et le SENS de la normale cuite : correlation de ses x et y avec la pente descendante du deplacement
-		/// (-dh/du, -dh/dv). Un axe dont |correlation| < 0,1 est INDECIDABLE (deplacement sans relief : placage,
-		/// cuir) ; un axe decidable negatif est un echec ; il faut au moins 10 photos au y decidable.
-		/// NK_PHOTO_MUTATION=1 : le vert n'est plus inverse (contre-epreuve, le sens doit rougir). Rend le
-		/// nombre d'echecs ; ecrit le compte rendu sur la sortie.
+		/**
+		 * @brief LE BANC (sans carte graphique) des cartes cuites.
+		 *
+		 * Pour chaque photo : la mediane de la couleur cuite = la couleur decrite, celle de la rugosite cuite
+		 * = la rugosite decrite, et le SENS de la normale cuite : correlation de ses x et y avec la pente
+		 * descendante du deplacement (-dh/du, -dh/dv). Un axe dont |correlation| < 0,1 est INDECIDABLE
+		 * (deplacement sans relief : placage, cuir) ; un axe decidable negatif est un echec ; il faut au moins
+		 * 10 photos au y decidable. NK_PHOTO_MUTATION=1 : le vert n'est plus inverse (contre-epreuve, le sens
+		 * doit rougir). Le compte rendu est ecrit sur la sortie.
+		 * @param racine Le dossier des photos.
+		 * @param noms Les photos, separees par des virgules.
+		 * @param cache Le dossier des cartes cuites.
+		 * @return Le nombre d'echecs.
+		 */
 		int32 NkPhotoBanc(const char *racine, const char *noms, const char *cache);
 
 	} // namespace renderer

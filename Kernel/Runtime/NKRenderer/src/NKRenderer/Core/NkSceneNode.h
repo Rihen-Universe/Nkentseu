@@ -18,6 +18,12 @@
 //  - Pas d'Update() per-frame : tant qu'on ne touche pas aux setters,
 //    le cache reste valide indefiniment.
 // =============================================================================
+/**
+ * @file NkSceneNode.h
+ * @brief Le nœud de scène par défaut (NkSceneNode) : transformation, parent et enfants, matrice monde recalculée à la demande.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 #include "NkITransformable.h"
 #include "NKContainers/Sequential/NkVector.h"
 

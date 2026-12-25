@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkSondesReflet.h
+ * @brief Les sondes de reflet cuites par le traceur : la radiance nette de toutes les directions et la
+ *        distance de ce qui est vu, pour les surfaces polies.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // @File    NKRenderer/Tools/PathTracer/NkSondesReflet.h
@@ -35,6 +42,10 @@ namespace nkentseu {
 		constexpr int32 kSrNiveaux = 6; ///< niveaux de flou, le net compris
 		constexpr int32 kSrMax = 32;	///< sondes au plus (la boucle du nuanceur)
 
+		/**
+		 * @brief Les réglages des sondes de reflet : nombre, rayons, part de ciel, dégagement, yeux, et les
+		 *        options datées (énergie des pics, lampes, flou par seaux, complément).
+		 */
 		struct NkSrReglages {
 				int32 nombre = 16;		  ///< sondes demandees
 				int32 rayons = 64;		  ///< rayons par texel du niveau 0
@@ -59,6 +70,9 @@ namespace nkentseu {
 				int32 completer = 0;
 		};
 
+		/**
+		 * @brief Le compte rendu d'une cuisson : durée, rayons, candidates, sondes posées, côté, lampes vues.
+		 */
 		struct NkSrStats {
 				float64 ms = 0.0;
 				uint64 rayons = 0;
@@ -66,22 +80,61 @@ namespace nkentseu {
 				int32 lampesVues = 0; ///< lampes posees, toutes sondes confondues
 		};
 
-		/// Le cote N du niveau 0 dans des tranches W x H (un multiple de 32, 256 au plus) ; 0 : trop petites.
+		/**
+		 * @brief Le cote N du niveau 0 dans des tranches W x H.
+		 * @param W La largeur des tranches.
+		 * @param H La hauteur des tranches.
+		 * @return Un multiple de 32, 256 au plus ; 0 si les tranches sont trop petites.
+		 */
 		int32 NkSrCote(int32 W, int32 H);
 
-		/// Choisit les places (les sondes d'irradiance allumees, dedans, degagees, que les yeux voient ou voient par un
-		/// relais ; les plus eloignees les unes des autres, plus serrees pres des yeux). Rend leur nombre (`pos` : 3 par sonde).
+		/**
+		 * @brief Choisit les places des sondes de reflet.
+		 *
+		 * Les sondes d'irradiance allumees, dedans, degagees, que les yeux voient ou voient par un relais ; les
+		 * plus eloignees les unes des autres, plus serrees pres des yeux.
+		 * @param v Le volume des sondes d'irradiance.
+		 * @param r Les réglages.
+		 * @param pos Reçoit les places, 3 flottants par sonde.
+		 * @param candidates Reçoit le nombre de places candidates (peut être nul).
+		 * @return Le nombre de places choisies.
+		 */
 		int32 NkSrPlacer(const NkSdVolume &v, const NkSrReglages &r, NkVector<float32> &pos, int32 *candidates = nullptr);
 
-		/// Cuit les sondes de reflet sur la scene PREPAREE du traceur et les ajoute au volume (`v.D` et `v.reflets`
-		/// grandissent), avec les lampes de cette scene (NkTcSources). `rayonsLot` : comme NkClCuire.
+		/**
+		 * @brief Cuit les sondes de reflet sur la scene PREPAREE du traceur et les ajoute au volume (`v.D` et
+		 *        `v.reflets` grandissent), avec les lampes de cette scene (NkTcSources).
+		 * @param r Les réglages des sondes de reflet.
+		 * @param sondes Les réglages des sondes d'irradiance.
+		 * @param rayonsLot Comme NkClCuire : le traceur de la carte graphique ; nul ou refusé, le processeur.
+		 * @param v Le volume, qui grandit.
+		 * @param st Reçoit le compte rendu (peut être nul).
+		 * @param groupe Le groupe de fils de calcul (peut être nul).
+		 * @return false si les réglages ou le volume ne conviennent pas (aucune tranche, volume déjà doté de
+		 *         reflets, trop de tranches), si aucune place n'est choisie, ou si un lot échoue.
+		 */
 		bool NkSrCuire(const NkSrReglages &r, const NkSdReglages &sondes,
 					   bool (*rayonsLot)(const float32 *, int32, const float32 *, int32, const uint64 *, float32,
 										 const NkTcReglages &, float32 *, float32 *, uint8 *, uint64 *),
 					   NkSdVolume &v, NkSrStats *st, threading::NkThreadPool *groupe = nullptr);
 
-		/// Le fichier (comme NkClEcrire / NkClRelire) : `cle`, celle de la carte de lumiere (NkClCle), melee aux reglages d'ici.
+		/**
+		 * @brief Écrit les sondes de reflet dans un fichier (comme NkClEcrire).
+		 * @param chemin Le chemin du fichier.
+		 * @param cle La clé de la carte de lumière (NkClCle), mêlée aux réglages d'ici.
+		 * @param r Les réglages.
+		 * @param v Le volume, qui doit porter des reflets.
+		 * @return false si le chemin est vide, si le volume n'a pas de reflets, ou si l'écriture échoue.
+		 */
 		bool NkSrEcrire(const char *chemin, uint64 cle, const NkSrReglages &r, const NkSdVolume &v);
+		/**
+		 * @brief Relit les sondes de reflet d'un fichier (comme NkClRelire).
+		 * @param chemin Le chemin du fichier.
+		 * @param cle La clé de la carte de lumière (NkClCle), mêlée aux réglages d'ici.
+		 * @param r Les réglages.
+		 * @param v Le volume, sans reflets encore, qui les reçoit.
+		 * @return false si le fichier manque, ou si son en-tête, sa clé ou sa taille ne correspondent pas.
+		 */
 		bool NkSrRelire(const char *chemin, uint64 cle, const NkSrReglages &r, NkSdVolume &v);
 
 	} // namespace renderer

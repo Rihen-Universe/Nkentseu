@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkVoxelVolume.h
+ * @brief Le volume de voxels : des images de stockage 3D (densité, matériau, couleur), écrites par les brosses
+ *        et lues par la marche de rayon.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkVoxelVolume.h  — NKRenderer v5.0  (Tools/Voxel/)
 //

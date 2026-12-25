@@ -5,7 +5,7 @@
 // Demontre l'API runtime EnableSubsystem / DisableSubsystem / IsSubsystemActive.
 //
 // Scenario :
-//   - Demarre avec NK_SS_RENDER2D + NK_SS_TEXT + NK_SS_OVERLAY (config minimaliste)
+//   - Demarre avec NK_SubsystemFlags_Render_2D + NK_SubsystemFlags_Text + NK_SubsystemFlags_Overlay (config minimaliste)
 //   - Toutes les 2 secondes, active ou desactive un sous-systeme et logue l'etat
 //   - Le rendu 2D affiche en continu un fond colore + texte avec l'etat courant
 //
@@ -47,22 +47,22 @@ namespace nkentseu {
 			if (st->toggleTimer >= 2.0f) {
 				st->toggleTimer = 0.f;
 				const NkSubsystemFlags rotate[] = {
-					NK_SS_RENDER3D,		// active 3D
-					NK_SS_SHADOW,		// ajoute shadows
-					NK_SS_POST_PROCESS, // ajoute post-process
-					NK_SS_VFX,			// ajoute VFX
-					NK_SS_ANIMATION,	// ajoute animation
-					NK_SS_RENDER3D,		// desactive 3D (cascade : ferme aussi shadow/anim)
+					NK_SubsystemFlags_Render_3D,		// active 3D
+					NK_SubsystemFlags_Shadow,		// ajoute shadows
+					NK_SubsystemFlags_Post_Process, // ajoute post-process
+					NK_SubsystemFlags_VFX,			// ajoute VFX
+					NK_SubsystemFlags_Animation,	// ajoute animation
+					NK_SubsystemFlags_Render_3D,		// desactive 3D (cascade : ferme aussi shadow/anim)
 				};
 				const uint32 N = (uint32)(sizeof(rotate) / sizeof(rotate[0]));
 				NkSubsystemFlags target = rotate[st->toggleStep % N];
 				st->toggleStep++;
 
-				const char *targetName = target == NK_SS_RENDER3D		? "RENDER3D"
-										 : target == NK_SS_SHADOW		? "SHADOW"
-										 : target == NK_SS_POST_PROCESS ? "POST_PROCESS"
-										 : target == NK_SS_VFX			? "VFX"
-										 : target == NK_SS_ANIMATION	? "ANIMATION"
+				const char *targetName = target == NK_SubsystemFlags_Render_3D		? "RENDER3D"
+										 : target == NK_SubsystemFlags_Shadow		? "SHADOW"
+										 : target == NK_SubsystemFlags_Post_Process ? "POST_PROCESS"
+										 : target == NK_SubsystemFlags_VFX			? "VFX"
+										 : target == NK_SubsystemFlags_Animation	? "ANIMATION"
 																		: "?";
 
 				if (ctx.renderer->IsSubsystemActive(target)) {

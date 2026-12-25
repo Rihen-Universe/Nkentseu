@@ -37,7 +37,7 @@ namespace nkentseu {
 			st->rig = st->ik.CreateRig(/*skeletonId*/ 1);
 			NkIKChainDesc desc;
 			desc.name = "demo_chain";
-			desc.solver = NkIKMethod::NK_FABRIK;
+			desc.solver = NkIKMethod::NK_IKMethod_Fabrik;
 			desc.maxIterations = 16;
 			desc.tolerance = 0.0005f;
 			for (uint32 i = 0; i < st->nbones; ++i) {
@@ -104,7 +104,7 @@ namespace nkentseu {
 			sctx.camera = cam;
 			sctx.time = t;
 			NkLightDesc sun;
-			sun.type = NkLightType::NK_DIRECTIONAL;
+			sun.type = NkLightType::NK_LightType_Directional;
 			sun.direction = {-0.4f, -0.8f, -0.5f};
 			sun.color = {1.f, 0.98f, 0.95f};
 			sun.intensity = 3.2f; // scène bien éclairée
@@ -112,7 +112,7 @@ namespace nkentseu {
 			sctx.lights.PushBack(sun);
 			// 2e lumière d'appoint (fill) côté opposé pour révéler le volume.
 			NkLightDesc fill;
-			fill.type = NkLightType::NK_DIRECTIONAL;
+			fill.type = NkLightType::NK_LightType_Directional;
 			fill.direction = {0.5f, -0.3f, 0.6f};
 			fill.color = {0.6f, 0.7f, 0.9f};
 			fill.intensity = 1.0f;

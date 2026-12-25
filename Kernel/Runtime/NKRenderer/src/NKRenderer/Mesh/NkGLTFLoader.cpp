@@ -1551,13 +1551,13 @@ namespace nkentseu {
 							NkString pathStr;
 							ObjGetString(*tgt->object, "path", pathStr);
 							if (pathStr == NkString("translation"))
-								gc.path = NkGLTFPath::TRANSLATION;
+								gc.path = NkGLTFPath::NK_GLTFPath_Translation;
 							else if (pathStr == NkString("rotation"))
-								gc.path = NkGLTFPath::ROTATION;
+								gc.path = NkGLTFPath::NK_GLTFPath_Rotation;
 							else if (pathStr == NkString("scale"))
-								gc.path = NkGLTFPath::SCALE;
+								gc.path = NkGLTFPath::NK_GLTFPath_Scale;
 							else
-								gc.path = NkGLTFPath::WEIGHTS;
+								gc.path = NkGLTFPath::NK_GLTFPath_Weights;
 
 							const NkArchive *samp = ArrayObjAt(samplers, (nk_size)sampIdx);
 							if (!samp)
@@ -1565,11 +1565,11 @@ namespace nkentseu {
 							NkString interpStr;
 							ObjGetString(*samp, "interpolation", interpStr);
 							if (interpStr == NkString("STEP"))
-								gc.interp = NkGLTFInterp::STEP;
+								gc.interp = NkGLTFInterp::NK_GLTFInterp_Step;
 							else if (interpStr == NkString("CUBICSPLINE"))
-								gc.interp = NkGLTFInterp::CUBICSPLINE;
+								gc.interp = NkGLTFInterp::NK_GLTFInterp_Cubicspline;
 							else
-								gc.interp = NkGLTFInterp::LINEAR;
+								gc.interp = NkGLTFInterp::NK_GLTFInterp_Linear;
 
 							int64 inAcc = ObjGetInt(*samp, "input", -1);
 							int64 outAcc = ObjGetInt(*samp, "output", -1);
@@ -1588,9 +1588,9 @@ namespace nkentseu {
 
 							// WEIGHTS (morph targets) : output = scalaires PLATS
 							// (nk keys × nbTargets), stockes dans weightValues.
-							if (gc.path == NkGLTFPath::WEIGHTS) {
+							if (gc.path == NkGLTFPath::NK_GLTFPath_Weights) {
 								uint32 nkw = aIn.count;
-								uint32 strideW = (gc.interp == NkGLTFInterp::CUBICSPLINE) ? 3 : 1;
+								uint32 strideW = (gc.interp == NkGLTFInterp::NK_GLTFInterp_Cubicspline) ? 3 : 1;
 								uint32 nbT = (nkw > 0) ? aOut.count / (nkw * strideW) : 0;
 								if (nbT == 0)
 									continue;
@@ -1610,8 +1610,8 @@ namespace nkentseu {
 										ga.duration = gc.times[k];
 								}
 								gc.interpFichier = gc.interp;
-								if (gc.interp == NkGLTFInterp::CUBICSPLINE)
-									gc.interp = NkGLTFInterp::LINEAR;
+								if (gc.interp == NkGLTFInterp::NK_GLTFInterp_Cubicspline)
+									gc.interp = NkGLTFInterp::NK_GLTFInterp_Linear;
 								ga.channels.PushBack(traits::NkMove(gc));
 								continue;
 							}
@@ -1619,12 +1619,12 @@ namespace nkentseu {
 							uint32 nk = aIn.count;
 							// CUBICSPLINE : output a 3x les valeurs (in/val/out tangents).
 							// On lit seulement la valeur centrale -> traite comme LINEAR.
-							uint32 stride = (gc.interp == NkGLTFInterp::CUBICSPLINE) ? 3 : 1;
-							uint32 valOff = (gc.interp == NkGLTFInterp::CUBICSPLINE) ? 1 : 0;
+							uint32 stride = (gc.interp == NkGLTFInterp::NK_GLTFInterp_Cubicspline) ? 3 : 1;
+							uint32 valOff = (gc.interp == NkGLTFInterp::NK_GLTFInterp_Cubicspline) ? 1 : 0;
 							for (uint32 k = 0; k < nk; ++k) {
 								gc.times.PushBack(ReadAccessorFloat(*inBuf, aIn, k, 0));
 								uint32 oi = k * stride + valOff;
-								NkVec4f val{0, 0, 0, gc.path == NkGLTFPath::ROTATION ? 1.f : 0.f};
+								NkVec4f val{0, 0, 0, gc.path == NkGLTFPath::NK_GLTFPath_Rotation ? 1.f : 0.f};
 								val.x = ReadAccessorFloat(*outBuf, aOut, oi, 0);
 								val.y = ReadAccessorFloat(*outBuf, aOut, oi, 1);
 								val.z = ReadAccessorFloat(*outBuf, aOut, oi, 2);
@@ -1647,8 +1647,8 @@ namespace nkentseu {
 									ga.duration = gc.times[k];
 							}
 							gc.interpFichier = gc.interp;
-							if (gc.interp == NkGLTFInterp::CUBICSPLINE)
-								gc.interp = NkGLTFInterp::LINEAR;
+							if (gc.interp == NkGLTFInterp::NK_GLTFInterp_Cubicspline)
+								gc.interp = NkGLTFInterp::NK_GLTFInterp_Linear;
 							ga.channels.PushBack(traits::NkMove(gc));
 						}
 						out.animations.PushBack(traits::NkMove(ga));
@@ -1681,8 +1681,8 @@ namespace nkentseu {
 			// Interpole un canal au temps t (LINEAR + STEP ; lerp/slerp simple).
 			NkVec4f SampleChannel(const NkGLTFAnimChannel &ch, float32 t) {
 				if (ch.times.Empty())
-					return (ch.path == NkGLTFPath::ROTATION) ? NkVec4f{0, 0, 0, 1}
-						   : (ch.path == NkGLTFPath::SCALE)	 ? NkVec4f{1, 1, 1, 0}
+					return (ch.path == NkGLTFPath::NK_GLTFPath_Rotation) ? NkVec4f{0, 0, 0, 1}
+						   : (ch.path == NkGLTFPath::NK_GLTFPath_Scale)	 ? NkVec4f{1, 1, 1, 0}
 															 : NkVec4f{0, 0, 0, 0};
 				uint32 n = (uint32)ch.times.Size();
 				if (t <= ch.times[0])
@@ -1697,9 +1697,9 @@ namespace nkentseu {
 				float32 a = (dt > 1e-8f) ? (t - ch.times[lo]) / dt : 0.f;
 				const NkVec4f &A = ch.values[lo];
 				const NkVec4f &B = ch.values[hi];
-				if (ch.interp == NkGLTFInterp::STEP)
+				if (ch.interp == NkGLTFInterp::NK_GLTFInterp_Step)
 					return A;
-				if (ch.path == NkGLTFPath::ROTATION) {
+				if (ch.path == NkGLTFPath::NK_GLTFPath_Rotation) {
 					// slerp (nlerp suffisante visuellement, plus simple/robuste).
 					float32 d = A.x * B.x + A.y * B.y + A.z * B.z + A.w * B.w;
 					NkVec4f Bc = B;
@@ -1774,14 +1774,14 @@ namespace nkentseu {
 					const NkGLTFAnimChannel &ch = anim.channels[c];
 					if (ch.node < 0 || ch.node >= (int32)nodeCount)
 						continue;
-					if (ch.path == NkGLTFPath::WEIGHTS)
+					if (ch.path == NkGLTFPath::NK_GLTFPath_Weights)
 						continue; // morph : evalue par EvaluateGLTFMorphWeights (values vide ici)
 					NkVec4f v = SampleChannel(ch, tt);
-					if (ch.path == NkGLTFPath::TRANSLATION)
+					if (ch.path == NkGLTFPath::NK_GLTFPath_Translation)
 						trans[ch.node] = {v.x, v.y, v.z};
-					else if (ch.path == NkGLTFPath::ROTATION)
+					else if (ch.path == NkGLTFPath::NK_GLTFPath_Rotation)
 						rot[ch.node] = v;
-					else if (ch.path == NkGLTFPath::SCALE)
+					else if (ch.path == NkGLTFPath::NK_GLTFPath_Scale)
 						scl[ch.node] = {v.x, v.y, v.z};
 				}
 				for (uint32 i = 0; i < nodeCount; ++i) {
@@ -1885,14 +1885,14 @@ namespace nkentseu {
 					const NkGLTFAnimChannel &ch = anim.channels[c];
 					if (ch.node < 0 || ch.node >= (int32)nodeCount)
 						continue;
-					if (ch.path == NkGLTFPath::WEIGHTS)
+					if (ch.path == NkGLTFPath::NK_GLTFPath_Weights)
 						continue; // morph : evalue par EvaluateGLTFMorphWeights (values vide ici)
 					NkVec4f v = SampleChannel(ch, tt);
-					if (ch.path == NkGLTFPath::TRANSLATION)
+					if (ch.path == NkGLTFPath::NK_GLTFPath_Translation)
 						trans[ch.node] = {v.x, v.y, v.z};
-					else if (ch.path == NkGLTFPath::ROTATION)
+					else if (ch.path == NkGLTFPath::NK_GLTFPath_Rotation)
 						rot[ch.node] = v;
-					else if (ch.path == NkGLTFPath::SCALE)
+					else if (ch.path == NkGLTFPath::NK_GLTFPath_Scale)
 						scl[ch.node] = {v.x, v.y, v.z};
 				}
 				for (uint32 i = 0; i < nodeCount; ++i) {
@@ -2000,7 +2000,7 @@ namespace nkentseu {
 
 			for (uint32 c = 0; c < (uint32)anim.channels.Size(); ++c) {
 				const NkGLTFAnimChannel &ch = anim.channels[c];
-				if (ch.path != NkGLTFPath::WEIGHTS || ch.times.Empty())
+				if (ch.path != NkGLTFPath::NK_GLTFPath_Weights || ch.times.Empty())
 					continue;
 				// Cible : le node du mesh morphe (ou n'importe quel canal WEIGHTS
 				// si morphNode inconnu — assets mono-mesh).
@@ -2027,7 +2027,7 @@ namespace nkentseu {
 					const float32 dt = ch.times[hi] - ch.times[lo];
 					a = (dt > 1e-8f) ? (tt - ch.times[lo]) / dt : 0.f;
 				}
-				if (ch.interp == NkGLTFInterp::STEP)
+				if (ch.interp == NkGLTFInterp::NK_GLTFInterp_Step)
 					a = 0.f;
 				for (uint32 wi = 0; wi < nbT && wi < chT; ++wi) {
 					const float32 A = ch.weightValues[lo * chT + wi];

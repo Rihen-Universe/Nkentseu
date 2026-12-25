@@ -64,7 +64,7 @@ namespace nkentseu {
 			// Evince toutes les ressources residentes (rend la VRAM).
 			for (auto &kv : mEntries) {
 				NkStreamEntry &e = kv.Second;
-				if (e.state == NkStreamState::NK_RESIDENT) {
+				if (e.state == NkStreamState::NK_StreamState_Resident) {
 					if (!e.isMesh && e.tex.IsValid() && mTexLib)
 						mTexLib->Release(e.tex);
 					if (e.isMesh && e.mesh.IsValid() && mMesh)
@@ -100,7 +100,7 @@ namespace nkentseu {
 			auto *e = mEntries.Find(id);
 			if (!e)
 				return;
-			if (e->state == NkStreamState::NK_RESIDENT)
+			if (e->state == NkStreamState::NK_StreamState_Resident)
 				Evict(id);
 			// L'entry disparait de la map : son slot de basse res doit repartir
 			// au pool, sinon les pixels resteraient vivants sans proprietaire.
@@ -119,11 +119,11 @@ namespace nkentseu {
 			// Trop loin = pas de stream-in (garde le budget pour le proche).
 			if (e->dist > mCfg.streamInDist)
 				return;
-			if (e->state == NkStreamState::NK_UNLOADED && !e->loadFailed) {
-				e->state = NkStreamState::NK_PENDING;
+			if (e->state == NkStreamState::NK_StreamState_Unloaded && !e->loadFailed) {
+				e->state = NkStreamState::NK_StreamState_Pending;
 				mPendingQueue.PushBack(id);
 				if (mCallback)
-					mCallback(id, NkStreamState::NK_PENDING);
+					mCallback(id, NkStreamState::NK_StreamState_Pending);
 			}
 		}
 
@@ -152,21 +152,21 @@ namespace nkentseu {
 
 		NkStreamState NkStreamingSystem::GetState(uint64 id) const {
 			auto *e = mEntries.Find(id);
-			return e ? e->state : NkStreamState::NK_UNLOADED;
+			return e ? e->state : NkStreamState::NK_StreamState_Unloaded;
 		}
 
 		bool NkStreamingSystem::IsResident(uint64 id) const {
-			return GetState(id) == NkStreamState::NK_RESIDENT;
+			return GetState(id) == NkStreamState::NK_StreamState_Resident;
 		}
 
 		NkTexHandle NkStreamingSystem::GetTexture(uint64 id) const {
 			auto *e = mEntries.Find(id);
-			return (e && e->state == NkStreamState::NK_RESIDENT) ? e->tex : NkTexHandle{};
+			return (e && e->state == NkStreamState::NK_StreamState_Resident) ? e->tex : NkTexHandle{};
 		}
 
 		NkMeshHandle NkStreamingSystem::GetMesh(uint64 id) const {
 			auto *e = mEntries.Find(id);
-			return (e && e->state == NkStreamState::NK_RESIDENT) ? e->mesh : NkMeshHandle{};
+			return (e && e->state == NkStreamState::NK_StreamState_Resident) ? e->mesh : NkMeshHandle{};
 		}
 
 		float32 NkStreamingSystem::GetUsageRatio() const {
@@ -186,7 +186,7 @@ namespace nkentseu {
 		uint32 NkStreamingSystem::GetResidentCount() const {
 			uint32 n = 0;
 			for (auto &kv : mEntries)
-				if (kv.Second.state == NkStreamState::NK_RESIDENT)
+				if (kv.Second.state == NkStreamState::NK_StreamState_Resident)
 					++n;
 			return n;
 		}
@@ -340,7 +340,7 @@ namespace nkentseu {
 				NkStreamEntry &e = kv.Second;
 				// Observateur : ne possede rien, la basse res reste dans le pool.
 				const NkImage *lowImg = GetLowPayload(e);
-				if (e.isMesh || e.state != NkStreamState::NK_RESIDENT || !lowImg)
+				if (e.isMesh || e.state != NkStreamState::NK_StreamState_Resident || !lowImg)
 					continue;
 				e.targetMip = (e.dist <= refineDist) ? 0u : 1u;
 
@@ -385,7 +385,7 @@ namespace nkentseu {
 						mUsedBytes += e.sizeBytes;
 						e.residentMip = 1;
 						if (mCallback)
-							mCallback(e.id, NkStreamState::NK_RESIDENT); // retrogradee
+							mCallback(e.id, NkStreamState::NK_StreamState_Resident); // retrogradee
 						--budgetJobs;
 					}
 				}
@@ -417,7 +417,7 @@ namespace nkentseu {
 			// 2) Eviction distance (stream-out) + budget.
 			for (auto &kv : mEntries) {
 				NkStreamEntry &e = kv.Second;
-				if (e.state == NkStreamState::NK_RESIDENT && e.dist > mCfg.streamOutDist)
+				if (e.state == NkStreamState::NK_StreamState_Resident && e.dist > mCfg.streamOutDist)
 					Evict(e.id);
 			}
 			while (mUsedBytes > mCfg.budgetBytes)
@@ -439,10 +439,10 @@ namespace nkentseu {
 			auto *e = mEntries.Find(id);
 			if (!e)
 				return;
-			e->state = NkStreamState::NK_LOADING;
+			e->state = NkStreamState::NK_StreamState_Loading;
 			mLoadingQueue.PushBack(id);
 			if (mCallback)
-				mCallback(id, NkStreamState::NK_LOADING);
+				mCallback(id, NkStreamState::NK_StreamState_Loading);
 
 			LoadJob job;
 			job.id = id;
@@ -475,7 +475,7 @@ namespace nkentseu {
 			if (r.fullOnly) {
 				if (e)
 					e->refineInFlight = false;
-				if (!e || e->state != NkStreamState::NK_RESIDENT || e->residentMip != 1 || !r.ok || !mTexLib) {
+				if (!e || e->state != NkStreamState::NK_StreamState_Resident || e->residentMip != 1 || !r.ok || !mTexLib) {
 					FreePayload(r); // entry evincee/disparue entre-temps : on jette
 					return;
 				}
@@ -496,24 +496,24 @@ namespace nkentseu {
 					mUsedBytes += e->sizeBytes;
 					e->residentMip = 0;
 					if (mCallback)
-						mCallback(r.id, NkStreamState::NK_RESIDENT); // raffinee
+						mCallback(r.id, NkStreamState::NK_StreamState_Resident); // raffinee
 				}
 				FreePayload(r);
 				return;
 			}
-			if (!e || e->state != NkStreamState::NK_LOADING) {
+			if (!e || e->state != NkStreamState::NK_StreamState_Loading) {
 				// Unregister pendant le vol : payload a liberer.
 				FreePayload(r);
 				return;
 			}
 			if (!r.ok) {
-				e->state = NkStreamState::NK_UNLOADED;
+				e->state = NkStreamState::NK_StreamState_Unloaded;
 				e->loadFailed = true; // pas de retry automatique (evite le spam disque)
 				++mFailCount;
 				logger.Warnf("[NkStreaming] echec chargement id=%llu : %s\n", (unsigned long long)r.id,
 							 e->sourcePath.CStr());
 				if (mCallback)
-					mCallback(r.id, NkStreamState::NK_UNLOADED);
+					mCallback(r.id, NkStreamState::NK_StreamState_Unloaded);
 				FreePayload(r);
 				return;
 			}
@@ -575,20 +575,20 @@ namespace nkentseu {
 			FreePayload(r);
 
 			if (!r.ok) {
-				e->state = NkStreamState::NK_UNLOADED;
+				e->state = NkStreamState::NK_StreamState_Unloaded;
 				e->loadFailed = true;
 				++mFailCount;
 				if (mCallback)
-					mCallback(r.id, NkStreamState::NK_UNLOADED);
+					mCallback(r.id, NkStreamState::NK_StreamState_Unloaded);
 				return;
 			}
 
 			e->sizeBytes = realBytes;
 			mUsedBytes += realBytes;
-			e->state = NkStreamState::NK_RESIDENT;
+			e->state = NkStreamState::NK_StreamState_Resident;
 			e->lastUsed = 0.f;
 			if (mCallback)
-				mCallback(r.id, NkStreamState::NK_RESIDENT);
+				mCallback(r.id, NkStreamState::NK_StreamState_Resident);
 
 			// Si le budget deborde APRES cet upload, l'eviction LRU du prochain
 			// TickQueue s'en charge (jamais la ressource la plus fraiche).
@@ -596,11 +596,11 @@ namespace nkentseu {
 
 		void NkStreamingSystem::Evict(uint64 id) {
 			auto *e = mEntries.Find(id);
-			if (!e || e->state != NkStreamState::NK_RESIDENT)
+			if (!e || e->state != NkStreamState::NK_StreamState_Resident)
 				return;
-			e->state = NkStreamState::NK_EVICTING;
+			e->state = NkStreamState::NK_StreamState_Evicting;
 			if (mCallback)
-				mCallback(id, NkStreamState::NK_EVICTING);
+				mCallback(id, NkStreamState::NK_StreamState_Evicting);
 			// Libere la VRAIE ressource GPU.
 			if (!e->isMesh && e->tex.IsValid() && mTexLib)
 				mTexLib->Release(e->tex);
@@ -613,9 +613,9 @@ namespace nkentseu {
 			e->residentMip = 0;
 			mUsedBytes = (mUsedBytes >= e->sizeBytes) ? mUsedBytes - e->sizeBytes : 0;
 			++mEvictCount;
-			e->state = NkStreamState::NK_UNLOADED;
+			e->state = NkStreamState::NK_StreamState_Unloaded;
 			if (mCallback)
-				mCallback(id, NkStreamState::NK_UNLOADED);
+				mCallback(id, NkStreamState::NK_StreamState_Unloaded);
 		}
 
 		void NkStreamingSystem::EvictLRU() {
@@ -623,7 +623,7 @@ namespace nkentseu {
 			float32 maxScore = -1e30f;
 
 			for (auto &kv : mEntries) {
-				if (kv.Second.state != NkStreamState::NK_RESIDENT)
+				if (kv.Second.state != NkStreamState::NK_StreamState_Resident)
 					continue;
 				// Score = age - priorite : vieux ET peu prioritaire d'abord.
 				float32 score = kv.Second.lastUsed - kv.Second.priority;

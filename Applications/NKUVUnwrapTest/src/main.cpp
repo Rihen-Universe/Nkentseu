@@ -341,7 +341,7 @@ int main(int argc, char **argv) {
 		snprintf(buf, sizeof(buf), "refus=%s euler=%d (attendu 2)  UV non touchees=%s",
 				 NkUVRefusName(res.refus), res.refusEuler, uvIntactes ? "oui" : "NON");
 		Check("u1/A1-ferme-refuse",
-			  !ok && res.refus == NkUVRefus::IlotNonDisque && res.refusEuler == 2 && uvIntactes, buf);
+			  !ok && res.refus == NkUVRefus::NK_UVRefus_Ilot_Non_Disque && res.refusEuler == 2 && uvIntactes, buf);
 	}
 
 	// A2 — coutures = complementaire d'un arbre couvrant du dual.
@@ -673,7 +673,7 @@ int main(int argc, char **argv) {
 		const bool ok = NkUVUnwrap(m, pr, res);
 		snprintf(buf, sizeof(buf), "refus=%s (ATTENDU NK_UV_COINS_SOUDES)  coins soudes=%u (ATTENDU >0)",
 				 NkUVRefusName(res.refus), res.weldedCorners);
-		Check("u1/N5-coins-soudes-nomme", !ok && res.refus == NkUVRefus::CoinsSoudes && res.weldedCorners > 0u,
+		Check("u1/N5-coins-soudes-nomme", !ok && res.refus == NkUVRefus::NK_UVRefus_Coins_Soudes && res.weldedCorners > 0u,
 			  buf);
 	}
 

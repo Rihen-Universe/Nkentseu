@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkVoxelTypes.h
+ * @brief Les types de base de l'édition de voxels : des calculs GPU bornés par la boîte de la brosse, le
+ *        pendant 3D du sculpt pixol.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkVoxelTypes.h  — NKRenderer v5.0  (Tools/Voxel/)
 //
@@ -31,16 +38,16 @@ namespace nkentseu {
 		// Mode de brosse 3D. Chaque mode = un kernel compute distinct.
 		// ─────────────────────────────────────────────────────────────────────
 		enum class NkVoxelBrushMode : uint8 {
-			NK_ADD = 0,		///< Ajoute de la densite (depose de la matiere).
-			NK_SUB = 1,		///< Retire de la densite (creuse).
-			NK_PAINT = 2,	///< Peint la couleur sans changer la densite.
-			NK_SMOOTH = 3,	///< Lisse la densite (moyenne du voisinage 3D).
-			NK_FLATTEN = 4, ///< Aplati vers un plan.
-			NK_COUNT
+			NK_VoxelBrushMode_Add = 0,		///< Ajoute de la densite (depose de la matiere).
+			NK_VoxelBrushMode_Sub = 1,		///< Retire de la densite (creuse).
+			NK_VoxelBrushMode_Paint = 2,	///< Peint la couleur sans changer la densite.
+			NK_VoxelBrushMode_Smooth = 3,	///< Lisse la densite (moyenne du voisinage 3D).
+			NK_VoxelBrushMode_Flatten = 4, ///< Aplati vers un plan.
+			NK_VoxelBrushMode_Count
 		};
 
 		// Profil d'attenuation radiale (centre -> bord, en 3D).
-		enum class NkVoxelFalloff : uint8 { NK_SMOOTH = 0, NK_LINEAR = 1, NK_CONSTANT = 2, NK_SPHERE = 3, NK_COUNT };
+		enum class NkVoxelFalloff : uint8 { NK_VoxelFalloff_Smooth = 0, NK_VoxelFalloff_Linear = 1, NK_VoxelFalloff_Constant = 2, NK_VoxelFalloff_Sphere = 3, NK_VoxelFalloff_Count };
 
 		// Formats des cibles du volume (storage images 3D, NK_UNORDERED_ACCESS).
 		struct NkVoxelFormat {

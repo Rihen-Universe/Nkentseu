@@ -211,7 +211,7 @@ namespace nkentseu {
 					c.api = api;
 					c.width = w;
 					c.height = h;
-					c.subsystems = NK_SS_RENDER2D | NK_SS_TEXT | NK_SS_OVERLAY;
+					c.subsystems = NK_SubsystemFlags_Render_2D | NK_SubsystemFlags_Text | NK_SubsystemFlags_Overlay;
 					c.hdr = false;
 					return c;
 				}
@@ -229,7 +229,7 @@ namespace nkentseu {
 					// le crash FBO software non valide et exerce le shader taille NKRenderer.
 					if (const char *e = std::getenv("NK_SW_MINCFG"))
 						if (e[0] == '1') {
-							c.subsystems = NK_SS_RENDER3D;
+							c.subsystems = NK_SubsystemFlags_Render_3D;
 							c.shadow.cascadeCount = 0;
 							c.hdr = false;
 						}

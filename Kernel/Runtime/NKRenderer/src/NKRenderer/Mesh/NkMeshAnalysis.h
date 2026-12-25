@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkMeshAnalysis.h
+ * @brief La lecture structurelle d'un maillage : ce qu'il faut savoir pour le retopologiser, le réparer ou en faire
+ *        une donnée d'apprentissage.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    NkMeshAnalysis.h
 // @Brief   Lecture STRUCTURELLE d'un maillage : ce qu'il faut savoir pour le

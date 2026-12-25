@@ -80,10 +80,10 @@ namespace nkentseu {
 			// sont resolus automatiquement.
 			NkMaterialTemplateDesc d;
 			d.name = "M5Demo";
-			d.type = NkMaterialType::NK_CUSTOM;
-			d.queue = NkRenderQueue::NK_OPAQUE;
-			d.blendMode = NkBlendMode::NK_OPAQUE;
-			d.cullMode = renderer::NkCullMode::NK_BACK; // disambiguer vs nkentseu::NkCullMode du RHI
+			d.type = NkMaterialType::NK_MaterialType_Custom;
+			d.queue = NkRenderQueue::NK_RenderQueue_Opaque;
+			d.blendMode = NkBlendMode::NK_BlendMode_Opaque;
+			d.cullMode = renderer::NkCullMode::NK_CullMode_Back; // disambiguer vs nkentseu::NkCullMode du RHI
 			d.depthTest = true;
 			d.depthWrite = true;
 			d.vertSrcGL = "M5Demo"; // hint -> LoadOrCompileVF("M5Demo")
@@ -200,7 +200,7 @@ namespace nkentseu {
 			// Lumiere dir simple (le shader M5Demo a sa propre lumiere "fake" pour Toon
 			// ramp mais on garde une lumiere globale pour d'eventuels autres objets).
 			NkLightDesc sun;
-			sun.type = NkLightType::NK_DIRECTIONAL;
+			sun.type = NkLightType::NK_LightType_Directional;
 			sun.direction = {-0.3f, -1.f, -0.4f};
 			sun.color = {1.f, 0.95f, 0.9f};
 			sun.intensity = 2.5f;

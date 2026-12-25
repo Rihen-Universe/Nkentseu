@@ -242,12 +242,12 @@ static bool MonterTerrain(const char *nom, bool enPente, Terrain &t) {
 		NiveauxPlats(t.niveaux);
 
 	const NkTerrainStatut st = NkTerrainDepuisNiveaux(t.niveaux.Data(), kN, kM, tp, t.mesh);
-	if (st != NkTerrainStatut::NK_OK) {
+	if (st != NkTerrainStatut::NK_TerrainStatut_OK) {
 		Cas(nom, false, NkFormat("NkTerrainDepuisNiveaux rend {0}", NkString(NkTerrainStatutNom(st))));
 		return false;
 	}
 	const NkSableStatut ss = NkSableInitDepuisNiveaux(t.niveaux.Data(), kN, kM, tp, t.champ);
-	if (ss != NkSableStatut::NK_OK) {
+	if (ss != NkSableStatut::NK_SableStatut_OK) {
 		Cas(nom, false, NkFormat("NkSableInitDepuisNiveaux rend {0}", NkString(NkSableStatutNom(ss))));
 		return false;
 	}
@@ -440,7 +440,7 @@ bool Scene::Monter() {
 	// TEMOIN D'IDENTITE : on LIT l'API obtenue au lieu de croire celle demandee.
 	if (device->GetApi() != NkGraphicsApi::NK_GFX_API_DX11)
 		return false;
-	if (texLib.Init(device, nullptr) != NkRResult::NK_OK)
+	if (texLib.Init(device, nullptr) != NkRResult::NK_RResult_OK)
 		return false;
 	if (!shaders.Init(device, device->GetApi(), /*useNkSL=*/true))
 		return false;
@@ -739,7 +739,7 @@ int main(int argc, char **argv) {
 		const NkSableStatut st = NkSableAdopterBaseDuMaillage(plat.mesh, copie);
 		const uint32 d = DiffAuBit(copie.base.Data(), plat.champ.base.Data(), kN * kM);
 		Cas("t0.5 base recalculee == base recopiee du maillage AU BIT",
-			st == NkSableStatut::NK_OK && d == 0u,
+			st == NkSableStatut::NK_SableStatut_OK && d == 0u,
 			NkFormat("statut={0} . sommets differant AU BIT={1}/{2} (question du FMA, posee et non "
 					 "supposee)",
 					 NkString(NkSableStatutNom(st)), d, kN * kM));
@@ -748,7 +748,7 @@ int main(int argc, char **argv) {
 		NkTerrainSable copie = pente.champ;
 		const NkSableStatut st = NkSableAdopterBaseDuMaillage(pente.mesh, copie);
 		const uint32 d = DiffAuBit(copie.base.Data(), pente.champ.base.Data(), kN * kM);
-		Cas("t0.6 idem sur le terrain EN PENTE", st == NkSableStatut::NK_OK && d == 0u,
+		Cas("t0.6 idem sur le terrain EN PENTE", st == NkSableStatut::NK_SableStatut_OK && d == 0u,
 			NkFormat("statut={0} . sommets differant AU BIT={1}/{2}", NkString(NkSableStatutNom(st)), d,
 					 kN * kM));
 	}
@@ -810,7 +810,7 @@ int main(int argc, char **argv) {
 			if (Bits(copie.verts[k].pos.y) != Bits(plat.baseTemoin[k]))
 				++d;
 		Cas("t1.1 champ VIERGE sur terrain plat -> maillage intact AU BIT",
-			st == NkSableStatut::NK_OK && d == 0u,
+			st == NkSableStatut::NK_SableStatut_OK && d == 0u,
 			NkFormat("statut={0} . sommets modifies AU BIT={1}/{2} (attendu 0)",
 					 NkString(NkSableStatutNom(st)), d, kN * kM));
 	}
@@ -825,7 +825,7 @@ int main(int argc, char **argv) {
 			if (Bits(copie.verts[k].pos.y) != Bits(pente.baseTemoin[k]))
 				++d;
 		Cas("t1.2 champ VIERGE sur terrain EN PENTE -> maillage intact AU BIT",
-			st == NkSableStatut::NK_OK && d == 0u,
+			st == NkSableStatut::NK_SableStatut_OK && d == 0u,
 			NkFormat("statut={0} . sommets modifies AU BIT={1}/{2} (attendu 0)",
 					 NkString(NkSableStatutNom(st)), d, kN * kM));
 	}
@@ -860,7 +860,7 @@ int main(int argc, char **argv) {
 		const NkSableStatut st = NkSableEmpreinte(c, sp, 50.f, 50.f, 0.2f, 0.1f, &vol);
 		const uint32 d = DiffAuBit(c.combine.Data(), avant.Data(), kN * kM);
 		Cas("t1.4 empreinte HORS grille -> aucun octet touche, aucun plaquage au bord",
-			st == NkSableStatut::NK_OK && d == 0u && vol == 0.f,
+			st == NkSableStatut::NK_SableStatut_OK && d == 0u && vol == 0.f,
 			NkFormat("statut={0} . cellules changees={1} (attendu 0) . volume retire={2} (attendu 0)",
 					 NkString(NkSableStatutNom(st)), d, vol));
 	}
@@ -890,7 +890,7 @@ int main(int argc, char **argv) {
 			NkSablePassageRoue(sol, sp, kTraceAX, kTraceAZ, kTraceBX, kTraceBZ, kDemiLargeur,
 							   kLongueurContact, kMasseRoue, &dRendu, &volRetire, &volRedepose);
 		Cas("t2.1 l'enfoncement RENDU est celui de la loi publique, AU BIT",
-			st == NkSableStatut::NK_OK && Bits(dRendu) == Bits(dAttendu),
+			st == NkSableStatut::NK_SableStatut_OK && Bits(dRendu) == Bits(dAttendu),
 			NkFormat("statut={0} . rendu={1} m . recalcule par le banc={2} m . bits {3} vs {4}",
 					 NkString(NkSableStatutNom(st)), dRendu, dAttendu, Bits(dRendu), Bits(dAttendu)));
 	}
@@ -1011,9 +1011,9 @@ int main(int argc, char **argv) {
 			// Moitie gauche : ROCHE pure. Moitie droite : HERBE pure.
 			const uint32 i = k % kN;
 			if (i < kN / 2u)
-				w.w[NK_TERRAIN_ROCHE] = 1.f;
+				w.w[NK_TerrainCouche_Roche] = 1.f;
 			else
-				w.w[NK_TERRAIN_HERBE] = 1.f;
+				w.w[NK_TerrainCouche_Herbe] = 1.f;
 			poids[k] = w;
 		}
 		// MUTATION : lire la deformabilite sur la couche 0 au lieu de la couche 2.

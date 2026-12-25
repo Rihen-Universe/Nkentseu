@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkMaterial.h
+ * @brief Le matériau manipulable (NkMaterial) qui réunit modèle et instance derrière des réglages enchaînés.
+ * @note En PBR tramé, SetAlbedo, SetRoughness et SetMetallic ne changent rien à l'écran : voir la note du fichier.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkMaterial.h  — NKRenderer v4.0  (Materials/)
 //
@@ -59,7 +66,7 @@ namespace nkentseu {
 		class NkMaterial {
 			public:
 				// ── Création / Destruction ───────────────────────────────────────
-				// type  : NK_PBR_METALLIC, NK_TOON, NK_UNLIT, NK_SKIN, …
+				// type  : NK_MaterialType_PBR_Metallic, NK_MaterialType_Toon, NK_UNLIT, NK_MaterialType_Skin, …
 				static NkMaterial *Create(NkMaterialSystem *sys, NkMaterialType type);
 				// name  : nom du template builtin ("Default_PBR", "Default_Toon", …)
 				static NkMaterial *Create(NkMaterialSystem *sys, const char *templateName);

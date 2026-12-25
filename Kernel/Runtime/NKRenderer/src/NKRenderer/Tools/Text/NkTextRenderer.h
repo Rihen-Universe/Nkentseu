@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkTextRenderer.h
+ * @brief Le pont entre NKRenderer et les bibliothèques de texte (NKFont par défaut, d'autres par rappel).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkTextRenderer.h  — NKRenderer v4.0  (Tools/Text/)
 //

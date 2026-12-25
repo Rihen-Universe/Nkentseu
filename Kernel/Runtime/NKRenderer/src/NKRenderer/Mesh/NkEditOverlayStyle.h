@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkEditOverlayStyle.h
+ * @brief L'apparence du mode édition (couleurs, tailles du calque d'édition) écrite en un seul endroit pour
+ *        tous ses lecteurs.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkEditOverlayStyle.h

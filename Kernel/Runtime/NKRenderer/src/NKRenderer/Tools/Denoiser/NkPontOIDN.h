@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkPontOIDN.h
+ * @brief Le pont vers Intel Open Image Denoise, utilisé en attendant notre propre débruiteur.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Denoiser/NkPontOIDN.h
@@ -23,11 +29,22 @@ namespace nkentseu {
 	namespace renderer {
 		namespace pontoidn {
 
-			/// Charge la bibliotheque (une seule tentative par processus). Faux et `raison` si elle manque.
+			/**
+			 * @brief Charge la bibliotheque (une seule tentative par processus).
+			 * @param raison Reçoit la raison si elle manque.
+			 * @return Faux si la bibliothèque manque.
+			 */
 			bool Charger(const char **raison);
-			/// Le filtre RT sur une image en memoire (voir NkDenoiseImage). Faux : rien d'ecrit, `bilan->raison`.
+			/**
+			 * @brief Le filtre RT sur une image en memoire (voir NkDenoiseImage).
+			 * @param img L'image à débruiter.
+			 * @param bilan Reçoit le bilan du passage, et `bilan->raison` en cas d'échec.
+			 * @return Faux : rien d'ecrit, la raison est dans `bilan->raison`.
+			 */
 			bool Debruiter(const NkDenoiseImage &img, NkDenoiseBilan *bilan);
-			/// Rend le peripherique, les filtres et les tampons gardes.
+			/**
+			 * @brief Rend le peripherique, les filtres et les tampons gardes.
+			 */
 			void Liberer();
 
 		} // namespace pontoidn

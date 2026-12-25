@@ -1,9 +1,15 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkPeintureCarrosserie.h
+ * @brief La peinture de carrosserie définie une seule fois : base PBR, vernis et paillettes, lus par trois rendus.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // NKRenderer/Materials/NkPeintureCarrosserie.h (10/11/2026, rendu-realiste)
 //
 // LA PEINTURE DE CARROSSERIE : UNE SEULE DEFINITION, TROIS LECTEURS.
 //
-// Le type NK_CAR_PAINT (gabarit mTmplCarPaint de NkMaterialSystem, « Carrosserie » dans le modeleur)
+// Le type NK_MaterialType_Car_Paint (gabarit mTmplCarPaint de NkMaterialSystem, « Carrosserie » dans le modeleur)
 // est la definition : une base PBR (couleur, metal, rugosite), un VERNIS (clearcoat, clearcoatRough)
 // et des PAILLETTES portees par les deux curseurs que ce type reaffectait deja :
 //   - sheen      = la QUANTITE de paillettes (0 aucune ; leur normale s'incline de
@@ -31,12 +37,20 @@ namespace nkentseu {
 		constexpr float32 kNkCpDensiteMin = 40.f;
 		constexpr float32 kNkCpDensiteRapport = 50.f;
 
-		/// le cote d'une paillette (m) pour une densite (anisotropy du materiau), bornee a [0, 1]
+		/**
+		 * @brief Le côté d'une paillette pour une densité donnée.
+		 * @param densite La densité (le champ anisotropy du matériau), bornée à [0, 1].
+		 * @return Le côté de la paillette, en mètres.
+		 */
 		inline float32 NkCpTaillePaillette(float32 densite) {
 			const float32 d = densite < 0.f ? 0.f : (densite > 1.f ? 1.f : densite);
 			return 1.f / (kNkCpDensiteMin * (float32)math::NkPow((float64)kNkCpDensiteRapport, (float64)d));
 		}
-		/// l'inverse : la densite d'un cote de paillette (m) ; hors [0,5 mm ; 25 mm] : bornee
+		/**
+		 * @brief L'inverse de NkCpTaillePaillette : la densité qui donne un côté de paillette.
+		 * @param tailleM Le côté de la paillette, en mètres ; hors de [0,5 mm ; 25 mm], la densité est bornée.
+		 * @return La densité, dans [0, 1].
+		 */
 		inline float32 NkCpDensiteDepuisTaille(float32 tailleM) {
 			if (tailleM <= 0.f)
 				return 1.f;

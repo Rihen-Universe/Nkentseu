@@ -26,7 +26,7 @@ namespace nkentseu {
 			// a une couture a son bord. Le banc doit la voir (NkMatieresBanc).
 			bool sNonPeriodique = false;
 
-			const NkMatiereParams kTable[kMatClasses] = {
+			const NkMatiereParams kTable[NK_MatiereClasse_Classes] = {
 				// nom          tuile  rug    metal relief cartes couleurPropre
 				{"enduit", 1.5f, 0.82f, 0.f, 0.6f, true, false},
 				{"beton", 2.0f, 0.85f, 0.f, 0.8f, true, false},
@@ -155,7 +155,7 @@ namespace nkentseu {
 				p.rug = M.rugosite;
 				p.met = M.metal;
 				switch (classe) {
-					case kMatEnduit: {
+					case NK_MatiereClasse_Enduit: {
 						const float32 n1 = Fbm(u, v, 8, 8, 5, 11u), n2 = Fbm(u, v, 64, 64, 3, 23u);
 						const float32 a = 0.90f + 0.16f * (Fbm(u, v, 3, 3, 3, 37u) - 0.5f);
 						Gris(p, a, 1.f, 0.99f, 0.97f);
@@ -163,7 +163,7 @@ namespace nkentseu {
 						p.rug = 0.82f + 0.2f * (n2 - 0.5f);
 						break;
 					}
-					case kMatBeton: {
+					case NK_MatiereClasse_Beton: {
 						const float32 n = Fbm(u, v, 16, 16, 4, 41u), gros = Fbm(u, v, 3, 3, 4, 43u);
 						const Cellule c = Worley(u, v, 24, 24, 47u);
 						const float32 pore = (Alea(c.idX, c.idY, 53u) < 0.5f) ? (1.f - Marche(0.06f, 0.16f, c.f1)) : 0.f;
@@ -174,7 +174,7 @@ namespace nkentseu {
 						p.occ = 1.f - 0.4f * pore;
 						break;
 					}
-					case kMatPierre: {
+					case NK_MatiereClasse_Pierre: {
 						const Cellule c = Worley(u, v, 5, 4, 61u);
 						const float32 e = c.f2 - c.f1;
 						const float32 joint = Marche(0.03f, 0.10f, e); // 0 dans le joint, 1 dans la pierre
@@ -193,7 +193,7 @@ namespace nkentseu {
 						p.occ = 0.7f + 0.3f * joint;
 						break;
 					}
-					case kMatBois: {
+					case NK_MatiereClasse_Bois: {
 						// Le FIL suit v (vertical sur un mur, grace a la projection du chargeur).
 						const float32 ul = u * 5.f;	 // cinq lames de 20 cm par tuile de 1 m
 						const int32 lame = Plancher(ul);
@@ -224,7 +224,7 @@ namespace nkentseu {
 						p.b *= 1.f - 0.45f * joint;
 						break;
 					}
-					case kMatCarrelage: {
+					case NK_MatiereClasse_Carrelage: {
 						// 2 x 2 carreaux de 60 cm par tuile de 1,20 m ; joints de 4 mm.
 						const float32 tu = Frac(u * 2.f), tv = Frac(v * 2.f);
 						float32 bord = tu < 1.f - tu ? tu : 1.f - tu;
@@ -241,7 +241,7 @@ namespace nkentseu {
 						p.occ = Melange(0.7f, 1.f, carreau);
 						break;
 					}
-					case kMatMetal: {
+					case NK_MatiereClasse_Metal: {
 						const float32 s = Fbm(u, v, 2, 256, 3, 113u);
 						Gris(p, 0.90f + 0.16f * (s - 0.5f), 1.f, 1.f, 1.f);
 						p.h = 0.5f + 0.2f * (s - 0.5f);
@@ -249,7 +249,7 @@ namespace nkentseu {
 						p.met = 1.f;
 						break;
 					}
-					case kMatFeuillage: {
+					case NK_MatiereClasse_Feuillage: {
 						const Cellule c = Worley(u, v, 12, 12, 127u);
 						const float32 feuille = 1.f - Borne(c.f1, 0.f, 1.f);
 						const float32 t = 0.65f + 0.5f * Alea(c.idX, c.idY, 131u);
@@ -263,7 +263,7 @@ namespace nkentseu {
 						p.occ = 0.6f + 0.4f * bordF;
 						break;
 					}
-					case kMatHerbe: {
+					case NK_MatiereClasse_Herbe: {
 						const float32 gros = Fbm(u, v, 4, 4, 4, 149u), moyen = Fbm(u, v, 16, 16, 4, 151u);
 						const float32 brins = Valeur(u, v, 256, 96, 157u);
 						float32 r = Melange(0.050f, 0.150f, moyen), g = Melange(0.105f, 0.235f, moyen),
@@ -285,20 +285,20 @@ namespace nkentseu {
 						p.occ = 0.75f + 0.25f * brins;
 						break;
 					}
-					case kMatCeramique: {
+					case NK_MatiereClasse_Ceramique: {
 						Gris(p, 0.98f - 0.04f * Fbm(u, v, 8, 8, 3, 163u), 1.f, 1.f, 0.99f);
 						p.h = 0.5f;
 						p.rug = 0.10f;
 						break;
 					}
-					case kMatCuir: {
+					case NK_MatiereClasse_Cuir: {
 						const Cellule c = Worley(u, v, 40, 40, 167u);
 						Gris(p, 0.85f + 0.15f * Borne(c.f1, 0.f, 1.f), 1.f, 1.f, 1.f);
 						p.h = Borne(c.f1, 0.f, 1.f);
 						p.rug = 0.50f;
 						break;
 					}
-					case kMatTissu: {
+					case NK_MatiereClasse_Tissu: {
 						// TOILE (armure unie) : 96 fils de chaine (le long de v) et 96 de trame (le long
 						// de u) par tuile ; au croisement (i, j), la chaine passe dessus si i + j est pair.
 						// Chaque fil a un profil rond, une epaisseur qui varie le long de lui-meme (les
@@ -328,7 +328,7 @@ namespace nkentseu {
 						p.occ = 0.62f + 0.38f * h;
 						break;
 					}
-					case kMatVelours: {
+					case NK_MatiereClasse_Velours: {
 						// VELOURS : un poil tres fin (bruit a haute frequence) et la MOIRE d'ecrasement --
 						// des plages ou le poil est couche autrement, plus claires ou plus sombres. Le
 						// relief est faible : c'est le lustre (sheen) du traceur et du temps reel qui fait
@@ -342,7 +342,7 @@ namespace nkentseu {
 						p.occ = 0.92f + 0.08f * poil;
 						break;
 					}
-					case kMatPlacage: {
+					case NK_MatiereClasse_Placage: {
 						// PLACAGE : une tuile de 2,40 m (un grand panneau entier), douze LES de 20 cm
 						// ASSORTIS EN LIVRE (un le sur deux est le miroir de son voisin, comme les feuilles
 						// tranchees d'une meme bille) ; le FIL suit v sur toute la tuile, sans lame ni about :
@@ -370,7 +370,7 @@ namespace nkentseu {
 						p.occ = 1.f - 0.2f * joint;
 						break;
 					}
-					case kMatPeinture:
+					case NK_MatiereClasse_Peinture:
 					default: {
 						Gris(p, 0.96f + 0.08f * (Fbm(u, v, 6, 6, 3, 173u) - 0.5f), 1.f, 1.f, 1.f);
 						p.h = 0.3f * Fbm(u, v, 32, 32, 3, 179u);
@@ -412,8 +412,8 @@ namespace nkentseu {
 		} // namespace
 
 		const NkMatiereParams &NkMatiereDe(int32 classe) {
-			if (classe < 0 || classe >= kMatClasses)
-				return kTable[kMatEnduit];
+			if (classe < 0 || classe >= NK_MatiereClasse_Classes)
+				return kTable[NK_MatiereClasse_Enduit];
 			return kTable[classe];
 		}
 
@@ -436,7 +436,7 @@ namespace nkentseu {
 			if (taille < 16)
 				taille = 16;
 			// (10/11) le placage couvre 2,40 m : deux fois plus de pixels pour que son fil reste net
-			if (classe == kMatPlacage && taille < 2048)
+			if (classe == NK_MatiereClasse_Placage && taille < 2048)
 				taille *= 2;
 			char ch[3][512];
 			for (int32 k = 0; k < 3; ++k)
@@ -527,8 +527,8 @@ namespace nkentseu {
 			pts.Resize((usize)(T * T));
 			int32 echecs = 0;
 			NkPrintfOutput("[matieres] BANC%s : %d classes, cartes %dx%d\n", mutation ? " (MUTATION : bruit non periodique)" : "",
-						   (int)kMatClasses, (int)T, (int)T);
-			for (int32 c = 0; c < kMatClasses; ++c) {
+						   (int)NK_MatiereClasse_Classes, (int)T, (int)T);
+			for (int32 c = 0; c < NK_MatiereClasse_Classes; ++c) {
 				const NkMatiereParams &M = NkMatiereDe(c);
 				if (!M.cartes)
 					continue;

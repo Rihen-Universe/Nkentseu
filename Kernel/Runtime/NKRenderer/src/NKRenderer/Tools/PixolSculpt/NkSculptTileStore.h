@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkSculptTileStore.h
+ * @brief Squelette, hors de la première version : la voie de la vraie géométrie multirésolution, rangée par
+ *        tuiles et par écarts (NkSculptTile, NkSculptDelta).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkSculptTileStore.h  — NKRenderer v5.0  (Tools/PixolSculpt/)
 //
@@ -28,6 +35,10 @@ namespace nkentseu {
 
 		// Delta de position quantifie sur 16 bits par composante (relatif a la
 		// surface subdivisee lissee). ~6 octets utiles au lieu de 12 en float32.
+		/**
+		 * @brief Un écart de position quantifié sur 16 bits par composante, relatif à la surface subdivisée
+		 *        lissée.
+		 */
 		struct NkSculptDelta {
 				int16 dx = 0, dy = 0, dz = 0;
 				uint16 _pad = 0;
@@ -35,6 +46,10 @@ namespace nkentseu {
 
 		// Une tuile de geometrie HD : un patch local subdivise, potentiellement
 		// non-resident (streame a la demande quand l'outil l'approche).
+		/**
+		 * @brief Une tuile de géométrie détaillée : un morceau local subdivisé, chargé à la demande quand
+		 *        l'outil l'approche.
+		 */
 		struct NkSculptTile {
 				uint32 baseVertex = 0; ///< Premier sommet dans le store.
 				uint32 vertexCount = 0;
@@ -45,6 +60,10 @@ namespace nkentseu {
 		};
 
 		// Store multiresolution streame. NON IMPLEMENTE.
+		/**
+		 * @brief Le magasin multirésolution chargé à la demande ; non implémenté, l'interface prévue est gardée
+		 *        en commentaire.
+		 */
 		class NkSculptTileStore {
 			public:
 				NkSculptTileStore() noexcept = default;

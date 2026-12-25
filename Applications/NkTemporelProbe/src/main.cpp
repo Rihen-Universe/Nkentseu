@@ -407,7 +407,7 @@ int main(int argc, char **argv) {
 	ctx.camera.SetAspect(kW, kH);
 	ctx.camera.SetNearFar(0.1f, 100.f);
 	NkLightDesc soleil;
-	soleil.type = NkLightType::NK_DIRECTIONAL;
+	soleil.type = NkLightType::NK_LightType_Directional;
 	soleil.direction = {-0.4f, -0.8f, -0.45f};
 	soleil.color = {1.f, 1.f, 1.f};
 	// NK_TEMPOREL_LUM : le bloom ne se declenche qu'au-dessus d'un seuil de

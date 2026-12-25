@@ -157,7 +157,7 @@ namespace nkentseu {
 
 		float32 NkRrCielPhysique(NkScArchviz &s, float32 turbidite) {
 			NkSkyParams sp;
-			sp.model = NkSkyModel::NK_SKY_HOSEK;
+			sp.model = NkSkyModel::NK_SkyModel_Hosek;
 			sp.sunDirection = {-s.soleilDir[0], -s.soleilDir[1], -s.soleilDir[2]};
 			sp.turbidity = turbidite;
 			sp.sunIntensity = 1.f;

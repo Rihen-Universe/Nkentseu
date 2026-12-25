@@ -13,7 +13,7 @@ namespace nkentseu {
 		// d'erreur (qui peuvent etre invoques depuis OOM).
 		static constexpr size_t kMsgBufSize = 256;
 
-		static thread_local NkRResult tLastError = NkRResult::NK_OK;
+		static thread_local NkRResult tLastError = NkRResult::NK_RResult_OK;
 		static thread_local char tLastMsg[kMsgBufSize] = {0};
 
 		NkRResult NkRGetLastError() noexcept {
@@ -38,7 +38,7 @@ namespace nkentseu {
 		}
 
 		void NkRClearLastError() noexcept {
-			tLastError = NkRResult::NK_OK;
+			tLastError = NkRResult::NK_RResult_OK;
 			tLastMsg[0] = 0;
 		}
 

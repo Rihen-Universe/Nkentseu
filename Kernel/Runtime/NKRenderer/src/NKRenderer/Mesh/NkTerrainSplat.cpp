@@ -40,10 +40,10 @@ namespace nkentseu {
 			const float32 wTerre = reste2 * fTerre;
 			const float32 wHerbe = reste2 - wTerre;
 
-			r.w[NK_TERRAIN_HERBE] = wHerbe;
-			r.w[NK_TERRAIN_TERRE] = wTerre;
-			r.w[NK_TERRAIN_ROCHE] = wRoche;
-			r.w[NK_TERRAIN_NEIGE] = wNeige;
+			r.w[NK_TerrainCouche_Herbe] = wHerbe;
+			r.w[NK_TerrainCouche_Terre] = wTerre;
+			r.w[NK_TerrainCouche_Roche] = wRoche;
+			r.w[NK_TerrainCouche_Neige] = wNeige;
 			return r;
 		}
 
@@ -52,7 +52,7 @@ namespace nkentseu {
 			const uint32 nv = (uint32)mesh.verts.Size();
 			out.Clear();
 			if (nv == 0u)
-				return NkTerrainStatut::NK_IMAGE_INVALIDE;
+				return NkTerrainStatut::NK_TerrainStatut_Image_Invalide;
 
 			// ── L'ÉTENDUE EST MESURÉE SUR LE MAILLAGE QU'ELLE JUGE ──────────
 			// Jamais recopiée d'un paramètre : un attendu en dur se périme sans
@@ -79,16 +79,16 @@ namespace nkentseu {
 				const float32 angleDeg = (float32)(acos((double)ny) * 57.29577951308232);
 				out[k] = NkTerrainPoidsDepuisPente(angleDeg, mesh.verts[k].pos.y, hMin, hMax, p);
 			}
-			return NkTerrainStatut::NK_OK;
+			return NkTerrainStatut::NK_TerrainStatut_OK;
 		}
 
 		NkTerrainStatut NkTerrainSplatmapDepuisPoids(const NkTerrainPoids *poids, uint32 N, uint32 M,
 													 NkImage &out, uint32 *outSomme255Max) {
 			if (poids == nullptr || N == 0u || M == 0u)
-				return NkTerrainStatut::NK_IMAGE_INVALIDE;
+				return NkTerrainStatut::NK_TerrainStatut_Image_Invalide;
 			out = NkImage::Create(N, M, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32, 0u);
 			if (!out.IsValid())
-				return NkTerrainStatut::NK_IMAGE_INVALIDE;
+				return NkTerrainStatut::NK_TerrainStatut_Image_Invalide;
 
 			uint32 pireEcart = 0;
 			for (uint32 j = 0; j < M; ++j) {
@@ -115,7 +115,7 @@ namespace nkentseu {
 			}
 			if (outSomme255Max)
 				*outSomme255Max = pireEcart;
-			return NkTerrainStatut::NK_OK;
+			return NkTerrainStatut::NK_TerrainStatut_OK;
 		}
 
 	} // namespace renderer

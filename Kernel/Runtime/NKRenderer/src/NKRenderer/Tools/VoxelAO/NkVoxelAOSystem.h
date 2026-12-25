@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkVoxelAOSystem.h
+ * @brief L'occlusion ambiante par voxels : l'application enregistre des boîtes occultantes, voxelisées dans une
+ *        grille.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkVoxelAOSystem.h — NKRenderer v5.0 (Tools/VoxelAO/)
 //
@@ -68,8 +75,8 @@ namespace nkentseu {
 				// elle qui donne sa teinte a l'eclairage indirect (un mur rouge
 				// colore en rouge le sol voisin). 0.5 gris = neutre.
 				math::NkVec3f albedo = {0.5f, 0.5f, 0.5f};
-				// (02/12/2026, noge-rendu-7) LA FORME (NkVoxelForme) : NK_VOXEL_FORME_BOITE (défaut) marque tout voxel
-				// qui recouvre la boîte, comme avant, au bit ; NK_VOXEL_FORME_ELLIPSOIDE l'ellipsoïde inscrit dans la boîte,
+				// (02/12/2026, noge-rendu-7) LA FORME (NkVoxelForme) : NK_VoxelForme_Boite (défaut) marque tout voxel
+				// qui recouvre la boîte, comme avant, au bit ; NK_VoxelForme_Ellipsoide l'ellipsoïde inscrit dans la boîte,
 				// `opacity` au cœur, qui s'éteint sur la part `bordDoux` du rayon (voir OpaciteAuPoint). Une couronne
 				// d'arbre en boîte faisait au sol des taches à angles droits.
 				uint8 forme = 0;
@@ -78,8 +85,8 @@ namespace nkentseu {
 
 		/// (02/12/2026, noge-rendu-7) la forme d'un NkVoxelOccluder
 		enum NkVoxelForme : uint8 {
-			NK_VOXEL_FORME_BOITE = 0,	  ///< la boîte pleine (tout voxel qui la recouvre)
-			NK_VOXEL_FORME_ELLIPSOIDE = 1 ///< l'ellipsoïde inscrit, au bord doux
+			NK_VoxelForme_Boite = 0,	  ///< la boîte pleine (tout voxel qui la recouvre)
+			NK_VoxelForme_Ellipsoide = 1 ///< l'ellipsoïde inscrit, au bord doux
 		};
 
 		struct NkVoxelAOConfig {

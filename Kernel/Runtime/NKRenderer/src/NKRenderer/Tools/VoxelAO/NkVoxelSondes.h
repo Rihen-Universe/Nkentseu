@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkVoxelSondes.h
+ * @brief Les sondes remplies par la grille de voxels, pour qu'une pièce sans lumière précalculée ne sorte pas
+ *        plus claire qu'avec.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkVoxelSondes.h — (21/12/2026, rendu-tr-socle-22) LES SONDES REMPLIES PAR LA GRILLE DE VOXELS
 //

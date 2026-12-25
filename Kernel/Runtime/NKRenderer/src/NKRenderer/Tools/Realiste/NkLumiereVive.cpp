@@ -86,7 +86,7 @@ namespace nkentseu {
 			d.ciel = NkVxCiel{};
 			d.ciel.constante = {g.ciel[0] * g.intensite, g.ciel[1] * g.intensite, g.ciel[2] * g.intensite};
 			const NkRender3D *r3 = r->GetRender3D();
-			d.cielImage = r3 && r3->GetIBLUseEnv() && r3->GetIBLStrength() > 0.f && r3->GetSkyParams().model == NkSkyModel::NK_SKY_HOSEK;
+			d.cielImage = r3 && r3->GetIBLUseEnv() && r3->GetIBLStrength() > 0.f && r3->GetSkyParams().model == NkSkyModel::NK_SkyModel_Hosek;
 			if (d.cielImage) {
 				d.image = r3->GetSkyParams();
 				const math::NkVec3f t = r3->GetIBLColor();
@@ -163,14 +163,14 @@ namespace nkentseu {
 		}
 		usize NkRrLumiereVive::MomentA(float64 ms) const {
 			usize k = 0;
-			for (usize i = 0; i < (usize)Moment::Nombre; ++i)
+			for (usize i = 0; i < (usize)Moment::NK_Moment_Nombre; ++i)
 				k = mBilan.moments[i] > 0.0 && ms >= mBilan.moments[i] ? i : k;
 			return k;
 		}
 		void NkRrLumiereVive::DireACoups(const char *nom, const NkVector<float32> &durees, const NkVector<float64> &fins, float32 repos) const {
-			static const char *const kNoms[(usize)Moment::Nombre] = {"attente", "lancer", "injection", "ciel",	 "faces",
+			static const char *const kNoms[(usize)Moment::NK_Moment_Nombre] = {"attente", "lancer", "injection", "ciel",	 "faces",
 																	 "rebonds", "sondes", "finie",	   "montee", "montree"};
-			constexpr usize kN = (usize)Moment::Nombre;
+			constexpr usize kN = (usize)Moment::NK_Moment_Nombre;
 			uint32 images[kN] = {0u}, lentes[kN] = {0u};
 			float32 pire[kN] = {0.f};
 			for (usize i = 0; i < durees.Size() && i < fins.Size(); ++i) {
@@ -266,7 +266,7 @@ namespace nkentseu {
 					mGpu[k] = NkRrSondesGPU{};
 				}
 			}
-			mEtape = Etape::Repos;
+			mEtape = Etape::NK_Etape_Repos;
 			mArmee = false;
 			mApplique = nullptr;
 			mRendu = nullptr;
@@ -305,7 +305,7 @@ namespace nkentseu {
 		}
 
 		bool NkRrLumiereVive::Juste(bool origine, const NkVector<NkLightDesc> &lumieres) const {
-			if (origine != mPrecalculMontre || mEtape == Etape::Montee) // pendant la montee, la grille est a moitie changee
+			if (origine != mPrecalculMontre || mEtape == Etape::NK_Etape_Montee) // pendant la montee, la grille est a moitie changee
 				return false;
 			if (!origine)
 				return Memes(mMontree, lumieres);
@@ -327,45 +327,45 @@ namespace nkentseu {
 			}
 			const bool origine = mPrecalcul && MemeFond(mOrigine) && Vaut(mOrigine.lumieres, lumieres);
 			if (!Juste(origine, lumieres) && mJuste)
-				Marquer(Moment::Vu, mVuA = t0); // le changement vient d'etre vu
+				Marquer(Moment::NK_Moment_Vu, mVuA = t0); // le changement vient d'etre vu
 			float64 t = t0;
-			Compter(Cout::Comparer, t);
-			if (mEtape == Etape::Cuisson && mFini.Load() != 0) {
+			Compter(Cout::NK_Cout_Comparer, t);
+			if (mEtape == Etape::NK_Etape_Cuisson && mFini.Load() != 0) {
 				Attendre();
-				mEtape = Etape::Repos;
+				mEtape = Etape::NK_Etape_Repos;
 				if (!mGrilleOk || !mSondesOk)
 					mRefusee = mEnCours; // ne pas la redemander
 				else if (!Juste(origine, lumieres) && (mSeuleGrille || !origine)) {
-					mEtape = Etape::Montee;
+					mEtape = Etape::NK_Etape_Montee;
 					mTrancheGrille = mTrancheSondes = 0u;
 					mBilan.imagesMontee = 0u;
-					Marquer(Moment::Montee, Secondes());
+					Marquer(Moment::NK_Moment_Montee, Secondes());
 				}
 				// sinon la lumiere est revenue pendant le calcul : ce resultat ne se monte pas (une lampe qui clignote finissait allumee)
-				Compter(Cout::Joindre, t);
+				Compter(Cout::NK_Cout_Joindre, t);
 			}
-			if (mEtape == Etape::Montee && Monter()) {
-				mEtape = Etape::Repos;
+			if (mEtape == Etape::NK_Etape_Montee && Monter()) {
+				mEtape = Etape::NK_Etape_Repos;
 				mMontree = mEnCours;
 				++mBilan.posees;
 			}
-			if (origine && !mPrecalculMontre && mEtape != Etape::Montee) {
+			if (origine && !mPrecalculMontre && mEtape != Etape::NK_Etape_Montee) {
 				// la lumiere d'origine est revenue : sa texture est toujours la, il suffit de la lier ; la grille des cones suit en fond
 				NkRrLierSondes(mRendu, mApplique->volume.grille, mApplique->volume, mApplique->mode, mApplique->gpu);
 				mPrecalculMontre = true;
 				++mBilan.retours;
 			}
 			mJuste = Juste(origine, lumieres);
-			if (DoitLancer(mJuste, mEtape == Etape::Repos && !Memes(mRefusee, lumieres), t0 - mLanceeA)) {
+			if (DoitLancer(mJuste, mEtape == Etape::NK_Etape_Repos && !Memes(mRefusee, lumieres), t0 - mLanceeA)) {
 				t = Secondes();
 				Lancer(lumieres, origine);
-				Compter(Cout::Lancer, t);
+				Compter(Cout::NK_Cout_Lancer, t);
 			}
 			mBilan.pireMs = math::NkMax(mBilan.pireMs, (float32)((Secondes() - t0) * 1e3));
 			if (mJuste && !mAJour && mBilan.posees + mBilan.retours != mAnnonce) { // une fois par lumiere montree
 				mAnnonce = mBilan.posees + mBilan.retours;
 				mBilan.delaiS = (float32)(Secondes() - mVuA);
-				Marquer(Moment::Montree, Secondes());
+				Marquer(Moment::NK_Moment_Montree, Secondes());
 				NkPrintfOutput("[lumiere-vive] LA LUMIERE EST JUSTE : %.2f s apres le changement (cuisson %.2f s, montee %u image(s)) ; "
 							   "pire cout sur le fil de l'image %.2f ms (comparer %.2f, joindre %.2f, grille %.2f, ouvrir %.2f, sondes %.2f, "
 							   "lier %.2f, lancer %.2f) ; %s\n",
@@ -380,16 +380,16 @@ namespace nkentseu {
 		void NkRrLumiereVive::Lancer(const NkVector<NkLightDesc> &lumieres, bool seuleGrille) {
 			mSeuleGrille = seuleGrille;
 			mLanceeA = Secondes();
-			for (usize i = (usize)Moment::Lancer; i < (usize)Moment::Nombre; ++i)
+			for (usize i = (usize)Moment::NK_Moment_Lancer; i < (usize)Moment::NK_Moment_Nombre; ++i)
 				mBilan.moments[i] = 0.0;
-			Marquer(Moment::Lancer, mLanceeA);
+			Marquer(Moment::NK_Moment_Lancer, mLanceeA);
 			Relever(mEnCours, lumieres);
 			if (!NkRrSondesDemander(mRendu, mGrille, mMn, mMx, lumieres, mDemande)) {
 				mRefusee = mEnCours;
 				return;
 			}
 			mFini.Store(0);
-			mEtape = Etape::Cuisson;
+			mEtape = Etape::NK_Etape_Cuisson;
 			++mBilan.cuissons;
 			mFil = threading::NkThread([this](void *) { Cuire(); });
 			mFil.SetPriority(-1);
@@ -397,14 +397,14 @@ namespace nkentseu {
 
 		void NkRrLumiereVive::Cuire() {
 			const float64 t0 = Secondes();
-			Marquer(Moment::Injection, t0);
+			Marquer(Moment::NK_Moment_Injection, t0);
 			NkVoxelAOSystem *v = mRendu->GetVoxelAO();
 			mDemande.reglages.groupe = mGroupe;
 			v->SetGroupe(mGroupe);
 			mGrilleOk = v->InjecterCalcul(mDemande.grille);
 			v->SetGroupe(nullptr);
 			mBilanVx = NkVxBilan{};
-			Marquer(Moment::Ciel, Secondes());
+			Marquer(Moment::NK_Moment_Ciel, Secondes());
 			mSondesOk = mSeuleGrille || NkRrSondesCuire(*v, mDemande, mVolume, mBilanVx);
 			const float64 t1 = Secondes();
 			mBilan.cuissonS = (float32)(t1 - t0);
@@ -413,11 +413,11 @@ namespace nkentseu {
 			// (22/12/2026, rendu-tr-socle-27) l'etape « sondes » porte aussi les sondes de reflet, cuites a sa suite
 			const float64 sondes = t1 - (mBilanVx.msSondes + mBilanVx.msReflets) * 1e-3, rebonds = sondes - (float64)mBilanVx.msRebonds * 1e-3;
 			if (!mSeuleGrille) {
-				Marquer(Moment::Faces, rebonds - (float64)mBilanVx.msFaces * 1e-3);
-				Marquer(Moment::Rebonds, rebonds);
-				Marquer(Moment::Sondes, sondes);
+				Marquer(Moment::NK_Moment_Faces, rebonds - (float64)mBilanVx.msFaces * 1e-3);
+				Marquer(Moment::NK_Moment_Rebonds, rebonds);
+				Marquer(Moment::NK_Moment_Sondes, sondes);
 			}
-			Marquer(Moment::Finie, t1);
+			Marquer(Moment::NK_Moment_Finie, t1);
 			mFini.Store(1);
 		}
 
@@ -432,14 +432,14 @@ namespace nkentseu {
 				if (!v->TeleverserTranches(mTrancheGrille, n))
 					mTrancheGrille = v->GetConfig().resZ;
 				mTrancheGrille += n;
-				Compter(Cout::Grille, t);
+				Compter(Cout::NK_Cout_Grille, t);
 				return mSeuleGrille && mTrancheGrille >= v->GetConfig().resZ;
 			}
 			// 2. les sondes, dans la texture qui n'est pas montree
 			NkRrSondesGPU &g = mGpu[1 - mMontre];
 			if (mTrancheSondes == 0u && !NkRrOuvrirSondes(mRendu, mVolume, g))
 				return true;
-			Compter(Cout::Ouvrir, t);
+			Compter(Cout::NK_Cout_Ouvrir, t);
 			if (mTrancheSondes < (uint32)mVolume.D) {
 				const usize parTranche = (usize)mVolume.W * (usize)mVolume.H * 4u; // des demi-flottants
 				uint32 n = TranchesParImage(parTranche * 2u);
@@ -447,13 +447,13 @@ namespace nkentseu {
 				(void)dev->WriteTextureRegionAsync(g.tex, mVolume.texels.Data() + (usize)mTrancheSondes * parTranche, 0, 0, mTrancheSondes,
 												   (uint32)mVolume.W, (uint32)mVolume.H, n, 0, 0, 0);
 				mTrancheSondes += n;
-				Compter(Cout::Sondes, t);
+				Compter(Cout::NK_Cout_Sondes, t);
 				if (mTrancheSondes < (uint32)mVolume.D)
 					return false;
 			}
 			// 3. tout est monte : les sondes changent d'un coup
 			NkRrLierSondes(mRendu, mVolume.grille, mVolume, NkRrModeDesSondes(), g);
-			Compter(Cout::Lier, t);
+			Compter(Cout::NK_Cout_Lier, t);
 			mMontre = 1 - mMontre;
 			mPrecalculMontre = false;
 			return true;

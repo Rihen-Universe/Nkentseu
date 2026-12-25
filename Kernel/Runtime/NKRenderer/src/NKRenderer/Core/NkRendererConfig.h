@@ -11,6 +11,13 @@
 //
 // + presets prets a l'emploi : ForGame / ForFilm / ForArchviz / For2D / ForEditor / ForMinimal
 // =============================================================================
+/**
+ * @file NkRendererConfig.h
+ * @brief La configuration du renderer : sous-systèmes actifs, mode du pipeline 3D, niveau de qualité, et préréglages
+ *        prêts à l'emploi.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 #include "NKCore/NkTypes.h"
 #include "NKPlatform/NkCGXDetect.h"
 #include "NKCore/NkPlatform.h" // NkGetPlatformInfo : etage RUNTIME de ForTarget
@@ -25,31 +32,31 @@ namespace nkentseu {
 		// =====================================================================
 		// SubsystemFlags — opt-in granulaire
 		// L'utilisateur peut activer SEULEMENT ce qu'il consomme :
-		//   ex. un jeu 2D : NK_SS_RENDER2D | NK_SS_TEXT
-		//   ex. un viewer model 3D : NK_SS_RENDER3D | NK_SS_SHADOW | NK_SS_POST_PROCESS
-		//   ex. tout : NK_SS_ALL
+		//   ex. un jeu 2D : NK_SubsystemFlags_Render_2D | NK_SubsystemFlags_Text
+		//   ex. un viewer model 3D : NK_SubsystemFlags_Render_3D | NK_SubsystemFlags_Shadow | NK_SubsystemFlags_Post_Process
+		//   ex. tout : NK_SubsystemFlags_All
 		// =====================================================================
 		enum NkSubsystemFlags : uint32 {
-			NK_SS_NONE = 0,
-			NK_SS_RENDER2D = 1u << 0,	  // batched sprites/shapes/lines
-			NK_SS_RENDER3D = 1u << 1,	  // mesh draw 3D
-			NK_SS_TEXT = 1u << 2,		  // NKFont bridge (depend de RENDER2D)
-			NK_SS_UI = 1u << 3,			  // NKUI bridge (depend de RENDER2D + TEXT)
-			NK_SS_SHADOW = 1u << 4,		  // CSM + PCSS (depend de RENDER3D)
-			NK_SS_POST_PROCESS = 1u << 5, // tonemap/bloom/fxaa/ssao
-			NK_SS_VFX = 1u << 6,		  // particles + trails + decals
-			NK_SS_ANIMATION = 1u << 7,	  // skeletal + skinning + blendshapes
-			NK_SS_OVERLAY = 1u << 8,	  // debug overlay (stats, gizmos) (depend de RENDER2D + TEXT)
-			NK_SS_SIMULATION = 1u << 9,	  // physics debug viz
-			NK_SS_OFFSCREEN = 1u << 10,	  // render-to-texture targets
-			NK_SS_RAYTRACING = 1u << 11,  // RT/path tracing (require RT-capable backend)
-			NK_SS_GPU_CULLING = 1u << 12, // compute-based frustum/occlusion culling
+			NK_SubsystemFlags_None = 0,
+			NK_SubsystemFlags_Render_2D = 1u << 0,	  // batched sprites/shapes/lines
+			NK_SubsystemFlags_Render_3D = 1u << 1,	  // mesh draw 3D
+			NK_SubsystemFlags_Text = 1u << 2,		  // NKFont bridge (depend de RENDER2D)
+			NK_SubsystemFlags_UI = 1u << 3,			  // NKUI bridge (depend de RENDER2D + TEXT)
+			NK_SubsystemFlags_Shadow = 1u << 4,		  // CSM + PCSS (depend de RENDER3D)
+			NK_SubsystemFlags_Post_Process = 1u << 5, // tonemap/bloom/fxaa/ssao
+			NK_SubsystemFlags_VFX = 1u << 6,		  // particles + trails + decals
+			NK_SubsystemFlags_Animation = 1u << 7,	  // skeletal + skinning + blendshapes
+			NK_SubsystemFlags_Overlay = 1u << 8,	  // debug overlay (stats, gizmos) (depend de RENDER2D + TEXT)
+			NK_SubsystemFlags_Simulation = 1u << 9,	  // physics debug viz
+			NK_SubsystemFlags_Offscreen = 1u << 10,	  // render-to-texture targets
+			NK_SubsystemFlags_Raytracing = 1u << 11,  // RT/path tracing (require RT-capable backend)
+			NK_SubsystemFlags_GPU_Culling = 1u << 12, // compute-based frustum/occlusion culling
 
 			// Bundles courants
-			NK_SS_2D_ESSENTIALS = NK_SS_RENDER2D | NK_SS_TEXT,
-			NK_SS_3D_BASE = NK_SS_RENDER3D | NK_SS_SHADOW | NK_SS_POST_PROCESS,
-			NK_SS_DEBUG = NK_SS_OVERLAY | NK_SS_SIMULATION,
-			NK_SS_ALL = 0xFFFFFFFFu,
+			NK_SubsystemFlags_2D_Essentials = NK_SubsystemFlags_Render_2D | NK_SubsystemFlags_Text,
+			NK_SubsystemFlags_3D_Base = NK_SubsystemFlags_Render_3D | NK_SubsystemFlags_Shadow | NK_SubsystemFlags_Post_Process,
+			NK_SubsystemFlags_Debug = NK_SubsystemFlags_Overlay | NK_SubsystemFlags_Simulation,
+			NK_SubsystemFlags_All = 0xFFFFFFFFu,
 		};
 
 		inline NkSubsystemFlags operator|(NkSubsystemFlags a, NkSubsystemFlags b) noexcept {
@@ -68,26 +75,26 @@ namespace nkentseu {
 		// Quality / Pipeline
 		// =====================================================================
 		enum class NkRenderQuality : uint8 {
-			NK_MOBILE = 0,
-			NK_LOW = 1,
-			NK_MEDIUM = 2,
-			NK_HIGH = 3,
-			NK_ULTRA = 4,
-			NK_CINEMATIC = 5,
+			NK_RenderQuality_Mobile = 0,
+			NK_RenderQuality_Low = 1,
+			NK_RenderQuality_Medium = 2,
+			NK_RenderQuality_High = 3,
+			NK_RenderQuality_Ultra = 4,
+			NK_RenderQuality_Cinematic = 5,
 		};
 
 		enum class NkPipelineMode : uint8 {
-			NK_FORWARD = 0,		 // simple, mobile-friendly
-			NK_DEFERRED = 1,	 // many lights, no forward MSAA
-			NK_FORWARD_PLUS = 2, // clustered light culling, MSAA-friendly (default desktop)
-			NK_TILED_DEFERRED = 3,
+			NK_PipelineMode_Forward = 0,		 // simple, mobile-friendly
+			NK_PipelineMode_Deferred = 1,	 // many lights, no forward MSAA
+			NK_PipelineMode_Forward_Plus = 2, // clustered light culling, MSAA-friendly (default desktop)
+			NK_PipelineMode_Tiled_Deferred = 3,
 		};
 
 		// =====================================================================
 		// Sub-configs
 		// =====================================================================
 		struct NkShadowConfig {
-				// NB: pour ne PAS allouer le sous-systeme shadow, retirer NK_SS_SHADOW
+				// NB: pour ne PAS allouer le sous-systeme shadow, retirer NK_SubsystemFlags_Shadow
 				// des subsystems flags. Ce `enabled` est un toggle runtime (active/desactive
 				// les passes shadow sans liberer les ressources).
 				bool enabled = true;
@@ -167,9 +174,9 @@ namespace nkentseu {
 		//   PERSONNALISE : la courbe choisie (NkPostConfig::courbe), l'exposition, le contraste et la saturation
 		//                  (appliques meme sans colorGrading) ; halo, SSAO, table, vignette, grain comme configures.
 		enum class NkStyleRendu : uint8 {
-			NK_STYLE_RENDU_REALISTE = 0,
-			NK_STYLE_RENDU_DESSINE = 1,
-			NK_STYLE_RENDU_PERSONNALISE = 2,
+			NK_StyleRendu_Realiste = 0,
+			NK_StyleRendu_Dessine = 1,
+			NK_StyleRendu_Personnalise = 2,
 		};
 		// Courbe de tons du style Personnalise (le Realiste garde ACES). AUCUNE borne simplement la couleur a [0, 1].
 		// NEUTRE : la courbe « PBR Neutral » de Khronos (couleurs de base intactes jusqu'a 0,76, compression au-dela).
@@ -177,10 +184,10 @@ namespace nkentseu {
 		// renderer::NkCourbeTons existe deja : la courbe a points de l'etalonnage (Tools/PostProcess/NkEtalonnage.h) ;
 		// tout fichier qui incluait les deux (NKCraft : NkDemo3D.cpp, NkRenduRealiste.cpp) ne compilait plus.
 		enum class NkOperateurTons : uint8 {
-			NK_COURBE_ACES = 0,
-			NK_COURBE_NEUTRE = 1,
-			NK_COURBE_REINHARD = 2,
-			NK_COURBE_AUCUNE = 3,
+			NK_OperateurTons_Aces = 0,
+			NK_OperateurTons_Neutre = 1,
+			NK_OperateurTons_Reinhard = 2,
+			NK_OperateurTons_Aucune = 3,
 		};
 
 		struct NkPostConfig {
@@ -278,8 +285,8 @@ namespace nkentseu {
 				float32 contrast = 1.f;
 				float32 saturation = 1.f;
 				// (07/12/2026, rendu-dessine-2) Le style de rendu et la courbe du Personnalise (voir NkStyleRendu).
-				NkStyleRendu styleRendu = NkStyleRendu::NK_STYLE_RENDU_REALISTE;
-				NkOperateurTons courbe = NkOperateurTons::NK_COURBE_ACES;
+				NkStyleRendu styleRendu = NkStyleRendu::NK_StyleRendu_Realiste;
+				NkOperateurTons courbe = NkOperateurTons::NK_OperateurTons_Aces;
 				// Phase L : 3D LUT cinema (16^3 par defaut identity).
 				// Si lutStrength > 0, le tonemap blend la mapped color avec LUT(mapped).
 				// User peut uploader son LUT custom via NkRenderer::SetColorGradingLUT().
@@ -460,11 +467,11 @@ namespace nkentseu {
 				uint32 height = 720;
 
 				// Sous-systemes actifs (opt-in granulaire)
-				NkSubsystemFlags subsystems = NK_SS_ALL;
+				NkSubsystemFlags subsystems = NK_SubsystemFlags_All;
 
 				// Pipeline & qualite
-				NkPipelineMode pipeline = NkPipelineMode::NK_FORWARD_PLUS;
-				NkRenderQuality quality = NkRenderQuality::NK_HIGH;
+				NkPipelineMode pipeline = NkPipelineMode::NK_PipelineMode_Forward_Plus;
+				NkRenderQuality quality = NkRenderQuality::NK_RenderQuality_High;
 				bool hdr = true;
 				bool vsync = true;
 				uint32 msaaSamples = 1;
@@ -541,12 +548,12 @@ namespace nkentseu {
 					// `quality` est la SOURCE ; ce preset l'EXPRIME. Les lignes qui
 					// suivent sont posterieures, donc elles ecrasent -- c'est le contrat
 					// arbitre par Rodolf le 2026-09-02.
-					c.quality = NkRenderQuality::NK_HIGH;
+					c.quality = NkRenderQuality::NK_RenderQuality_High;
 					c.ApplyQuality();
-					c.pipeline = NkPipelineMode::NK_FORWARD_PLUS;
-					c.quality = NkRenderQuality::NK_HIGH;
-					c.subsystems = NK_SS_RENDER2D | NK_SS_RENDER3D | NK_SS_TEXT | NK_SS_SHADOW | NK_SS_POST_PROCESS |
-								   NK_SS_VFX | NK_SS_ANIMATION | NK_SS_OVERLAY;
+					c.pipeline = NkPipelineMode::NK_PipelineMode_Forward_Plus;
+					c.quality = NkRenderQuality::NK_RenderQuality_High;
+					c.subsystems = NK_SubsystemFlags_Render_2D | NK_SubsystemFlags_Render_3D | NK_SubsystemFlags_Text | NK_SubsystemFlags_Shadow | NK_SubsystemFlags_Post_Process |
+								   NK_SubsystemFlags_VFX | NK_SubsystemFlags_Animation | NK_SubsystemFlags_Overlay;
 					c.shadow.resolution = 2048;
 					c.shadow.cascadeCount = 4;
 					c.postProcess.bloom = true;
@@ -566,12 +573,12 @@ namespace nkentseu {
 					// `quality` est la SOURCE ; ce preset l'EXPRIME. Les lignes qui
 					// suivent sont posterieures, donc elles ecrasent -- c'est le contrat
 					// arbitre par Rodolf le 2026-09-02.
-					c.quality = NkRenderQuality::NK_CINEMATIC;
+					c.quality = NkRenderQuality::NK_RenderQuality_Cinematic;
 					c.ApplyQuality();
-					c.pipeline = NkPipelineMode::NK_DEFERRED;
-					c.quality = NkRenderQuality::NK_CINEMATIC;
-					c.subsystems = NK_SS_RENDER3D | NK_SS_SHADOW | NK_SS_POST_PROCESS | NK_SS_VFX | NK_SS_ANIMATION |
-								   NK_SS_OFFSCREEN;
+					c.pipeline = NkPipelineMode::NK_PipelineMode_Deferred;
+					c.quality = NkRenderQuality::NK_RenderQuality_Cinematic;
+					c.subsystems = NK_SubsystemFlags_Render_3D | NK_SubsystemFlags_Shadow | NK_SubsystemFlags_Post_Process | NK_SubsystemFlags_VFX | NK_SubsystemFlags_Animation |
+								   NK_SubsystemFlags_Offscreen;
 					c.shadow.resolution = 4096;
 					c.shadow.cascadeCount = 4;
 					c.shadow.softShadows = true;
@@ -597,11 +604,11 @@ namespace nkentseu {
 					// `quality` est la SOURCE ; ce preset l'EXPRIME. Les lignes qui
 					// suivent sont posterieures, donc elles ecrasent -- c'est le contrat
 					// arbitre par Rodolf le 2026-09-02.
-					c.quality = NkRenderQuality::NK_ULTRA;
+					c.quality = NkRenderQuality::NK_RenderQuality_Ultra;
 					c.ApplyQuality();
-					c.pipeline = NkPipelineMode::NK_DEFERRED;
-					c.quality = NkRenderQuality::NK_ULTRA;
-					c.subsystems = NK_SS_RENDER3D | NK_SS_SHADOW | NK_SS_POST_PROCESS | NK_SS_OVERLAY;
+					c.pipeline = NkPipelineMode::NK_PipelineMode_Deferred;
+					c.quality = NkRenderQuality::NK_RenderQuality_Ultra;
+					c.subsystems = NK_SubsystemFlags_Render_3D | NK_SubsystemFlags_Shadow | NK_SubsystemFlags_Post_Process | NK_SubsystemFlags_Overlay;
 					c.shadow.resolution = 4096;
 					c.postProcess.hbao = true;
 					c.postProcess.ssr = true;
@@ -623,11 +630,11 @@ namespace nkentseu {
 					// `quality` est la SOURCE ; ce preset l'EXPRIME. Les lignes qui
 					// suivent sont posterieures, donc elles ecrasent -- c'est le contrat
 					// arbitre par Rodolf le 2026-09-02.
-					c.quality = NkRenderQuality::NK_MOBILE;
+					c.quality = NkRenderQuality::NK_RenderQuality_Mobile;
 					c.ApplyQuality();
-					c.pipeline = NkPipelineMode::NK_FORWARD;
-					c.quality = NkRenderQuality::NK_MOBILE;
-					c.subsystems = NK_SS_RENDER2D | NK_SS_RENDER3D | NK_SS_TEXT;
+					c.pipeline = NkPipelineMode::NK_PipelineMode_Forward;
+					c.quality = NkRenderQuality::NK_RenderQuality_Mobile;
+					c.subsystems = NK_SubsystemFlags_Render_2D | NK_SubsystemFlags_Render_3D | NK_SubsystemFlags_Text;
 					c.hdr = false;
 					c.postProcess.bloom = false;
 					c.postProcess.ssao = false;
@@ -645,11 +652,11 @@ namespace nkentseu {
 					// `quality` est la SOURCE ; ce preset l'EXPRIME. Les lignes qui
 					// suivent sont posterieures, donc elles ecrasent -- c'est le contrat
 					// arbitre par Rodolf le 2026-09-02.
-					c.quality = NkRenderQuality::NK_LOW;
+					c.quality = NkRenderQuality::NK_RenderQuality_Low;
 					c.ApplyQuality();
-					c.pipeline = NkPipelineMode::NK_FORWARD;
-					c.quality = NkRenderQuality::NK_LOW;
-					c.subsystems = NK_SS_RENDER2D | NK_SS_TEXT | NK_SS_UI | NK_SS_OVERLAY;
+					c.pipeline = NkPipelineMode::NK_PipelineMode_Forward;
+					c.quality = NkRenderQuality::NK_RenderQuality_Low;
+					c.subsystems = NK_SubsystemFlags_Render_2D | NK_SubsystemFlags_Text | NK_SubsystemFlags_UI | NK_SubsystemFlags_Overlay;
 					c.hdr = false;
 					return c;
 				}
@@ -664,11 +671,11 @@ namespace nkentseu {
 					// `quality` est la SOURCE ; ce preset l'EXPRIME. Les lignes qui
 					// suivent sont posterieures, donc elles ecrasent -- c'est le contrat
 					// arbitre par Rodolf le 2026-09-02.
-					c.quality = NkRenderQuality::NK_HIGH;
+					c.quality = NkRenderQuality::NK_RenderQuality_High;
 					c.ApplyQuality();
-					c.pipeline = NkPipelineMode::NK_FORWARD_PLUS;
-					c.quality = NkRenderQuality::NK_HIGH;
-					c.subsystems = NK_SS_ALL; // editor : tout activer
+					c.pipeline = NkPipelineMode::NK_PipelineMode_Forward_Plus;
+					c.quality = NkRenderQuality::NK_RenderQuality_High;
+					c.subsystems = NK_SubsystemFlags_All; // editor : tout activer
 					c.debugOverlay = true;
 					c.shadow.resolution = 1024;
 					c.postProcess.fxaa = true;
@@ -689,9 +696,9 @@ namespace nkentseu {
 					// `quality` est la SOURCE ; ce preset l'EXPRIME. Les lignes qui
 					// suivent sont posterieures, donc elles ecrasent -- c'est le contrat
 					// arbitre par Rodolf le 2026-09-02.
-					c.quality = NkRenderQuality::NK_LOW;
+					c.quality = NkRenderQuality::NK_RenderQuality_Low;
 					c.ApplyQuality();
-					c.subsystems = NK_SS_NONE;
+					c.subsystems = NK_SubsystemFlags_None;
 					c.hdr = false;
 					return c;
 				}
@@ -699,7 +706,7 @@ namespace nkentseu {
 				static NkRendererConfig ForOffscreen(NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_VULKAN,
 													 uint32 w = 3840, uint32 h = 2160) {
 					NkRendererConfig c = ForFilm(api, w, h);
-					c.subsystems = c.subsystems | NK_SS_OFFSCREEN;
+					c.subsystems = c.subsystems | NK_SubsystemFlags_Offscreen;
 					c.vsync = false;
 					return c;
 				}
@@ -782,7 +789,7 @@ namespace nkentseu {
 				// qu'un banc doit ECHOUER si on force `quality` a une autre valeur.
 				void ApplyQuality() noexcept {
 					switch (quality) {
-						case NkRenderQuality::NK_MOBILE:
+						case NkRenderQuality::NK_RenderQuality_Mobile:
 							shadow.resolution = 512;  shadow.cascadeCount = 1;
 							shadow.pcss = false;      shadow.softShadows = false;
 							shadow.poissonSamples = 4;
@@ -791,7 +798,7 @@ namespace nkentseu {
 							postProcess.hbao = false;
 							postProcess.taa = false;    postProcess.ssr = false;
 							break;
-						case NkRenderQuality::NK_LOW:
+						case NkRenderQuality::NK_RenderQuality_Low:
 							shadow.resolution = 1024; shadow.cascadeCount = 2;
 							shadow.pcss = false;      shadow.softShadows = true;
 							shadow.poissonSamples = 8;
@@ -800,7 +807,7 @@ namespace nkentseu {
 							postProcess.hbao = false;
 							postProcess.taa = false;    postProcess.ssr = false;
 							break;
-						case NkRenderQuality::NK_MEDIUM:
+						case NkRenderQuality::NK_RenderQuality_Medium:
 							shadow.resolution = 1024; shadow.cascadeCount = 3;
 							shadow.pcss = false;      shadow.softShadows = true;
 							shadow.poissonSamples = 12;
@@ -809,7 +816,7 @@ namespace nkentseu {
 							postProcess.hbao = false;
 							postProcess.taa = false;    postProcess.ssr = false;
 							break;
-						case NkRenderQuality::NK_HIGH:
+						case NkRenderQuality::NK_RenderQuality_High:
 							shadow.resolution = 2048; shadow.cascadeCount = 4;
 							shadow.pcss = true;       shadow.softShadows = true;
 							shadow.poissonSamples = 16;
@@ -818,7 +825,7 @@ namespace nkentseu {
 							postProcess.hbao = false;
 							postProcess.taa = false;    postProcess.ssr = false;
 							break;
-						case NkRenderQuality::NK_ULTRA:
+						case NkRenderQuality::NK_RenderQuality_Ultra:
 							shadow.resolution = 4096; shadow.cascadeCount = 4;
 							shadow.pcss = true;       shadow.softShadows = true;
 							shadow.poissonSamples = 24;
@@ -827,7 +834,7 @@ namespace nkentseu {
 							postProcess.hbao = true;
 							postProcess.taa = true;     postProcess.ssr = true;
 							break;
-						case NkRenderQuality::NK_CINEMATIC:
+						case NkRenderQuality::NK_RenderQuality_Cinematic:
 							shadow.resolution = 4096; shadow.cascadeCount = 4;
 							shadow.pcss = true;       shadow.softShadows = true;
 							shadow.poissonSamples = 32;
@@ -863,12 +870,12 @@ namespace nkentseu {
 					// ── Etage 1 : la cible (compilation) ─────────────────────────
 #if defined(NKENTSEU_PLATFORM_ANDROID) || defined(NKENTSEU_PLATFORM_IOS) || defined(NKENTSEU_PLATFORM_HARMONYOS) || defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 					c.api = NkGraphicsApi::NK_GFX_API_OPENGLES;
-					c.quality = NkRenderQuality::NK_MOBILE;
+					c.quality = NkRenderQuality::NK_RenderQuality_Mobile;
 					c.width = w ? w : 1280;
 					c.height = h ? h : 720;
 #else
 					c.api = NkGraphicsApi::NK_GFX_API_OPENGL;
-					c.quality = NkRenderQuality::NK_HIGH;
+					c.quality = NkRenderQuality::NK_RenderQuality_High;
 					c.width = w ? w : 1920;
 					c.height = h ? h : 1080;
 #endif
@@ -880,17 +887,17 @@ namespace nkentseu {
 					if (const auto *info = NkGetPlatformInfo()) {
 						const nk_uint64 kGio = 1024ull * 1024ull * 1024ull;
 						if (info->totalMemory > 0 && info->totalMemory < 2 * kGio)
-							c.quality = NkRenderQuality::NK_MOBILE;
+							c.quality = NkRenderQuality::NK_RenderQuality_Mobile;
 						else if (info->totalMemory > 0 && info->totalMemory < 4 * kGio &&
-							 c.quality > NkRenderQuality::NK_LOW)
-							c.quality = NkRenderQuality::NK_LOW;
+							 c.quality > NkRenderQuality::NK_RenderQuality_Low)
+							c.quality = NkRenderQuality::NK_RenderQuality_Low;
 						else if (info->cpuCoreCount > 0 && info->cpuCoreCount <= 2 &&
-							 c.quality > NkRenderQuality::NK_MEDIUM)
-							c.quality = NkRenderQuality::NK_MEDIUM;
+							 c.quality > NkRenderQuality::NK_RenderQuality_Medium)
+							c.quality = NkRenderQuality::NK_RenderQuality_Medium;
 					}
 
-					c.subsystems = NK_SS_RENDER2D | NK_SS_RENDER3D | NK_SS_TEXT | NK_SS_SHADOW |
-						   NK_SS_POST_PROCESS | NK_SS_ANIMATION | NK_SS_OVERLAY;
+					c.subsystems = NK_SubsystemFlags_Render_2D | NK_SubsystemFlags_Render_3D | NK_SubsystemFlags_Text | NK_SubsystemFlags_Shadow |
+						   NK_SubsystemFlags_Post_Process | NK_SubsystemFlags_Animation | NK_SubsystemFlags_Overlay;
 					c.ApplyQuality(); // <- la qualite decide, PAS l'appelant
 					c.qualityAuto = true;
 					return c;

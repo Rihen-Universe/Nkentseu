@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkRender2D.h
+ * @brief Le rendu 2D : sprites, formes, 9-slice, pile de découpe et regroupement automatique des tracés.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkRender2D.h  — NKRenderer v4.0  (Tools/Render2D/)
 // Sprites, shapes, 9-slice, clip stack, batching automatique.
@@ -263,7 +269,7 @@ namespace nkentseu {
 				bool mNormalMode = false;
 				uint32 mLayerMask = 0xFFu;				// layers actives par defaut
 				float32 mIso[4] = {1.f, 0.f, 0.f, 1.f}; // E.7d cache CPU
-				NkBlendMode mBlend = NkBlendMode::NK_ALPHA;
+				NkBlendMode mBlend = NkBlendMode::NK_BlendMode_Alpha;
 				uint8 mLayer = 0;
 				bool mInFrame = false;
 				uint32 mW = 0, mH = 0;

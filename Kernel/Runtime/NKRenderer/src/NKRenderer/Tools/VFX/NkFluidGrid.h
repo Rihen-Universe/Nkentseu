@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkFluidGrid.h
+ * @brief La fumée : un fluide eulérien sur grille 3D (advection semi-lagrangienne puis projection de la
+ *        pression).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkFluidGrid.h — FUMÉE : fluide EULÉRIEN sur grille 3D (2026-09-05).
@@ -111,17 +118,17 @@ namespace nkentseu {
 				// même pas le code d'ordre supérieur — il appelle la fonction
 				// d'origine, INTACTE, pour que « les chiffres d'aujourd'hui au
 				// bit » se lise dans le diff avant d'être mesuré.
-				Ordre1 = 0,
+				NK_FluidFluxLimiter_Ordre_1 = 0,
 				// Lax-Wendroff NU. ⚠️ TÉMOIN NÉGATIF, jamais un réglage.
-				Aucun = 1,
+				NK_FluidFluxLimiter_Aucun = 1,
 				// Le plus prudent : min(|d|, |du|). Diffuse plus que van Leer.
-				MinMod = 2,
+				NK_FluidFluxLimiter_Min_Mod = 2,
 				// Van Leer 1979 — lisse, différentiable, le choix par défaut de
 				// la littérature quand il faut en choisir un seul.
-				VanLeer = 3,
+				NK_FluidFluxLimiter_Van_Leer = 3,
 				// Roe 1986 — le plus raide des limiteurs TVD ; il raidit les
 				// fronts, au risque de les « escaliériser ».
-				Superbee = 4
+				NK_FluidFluxLimiter_Superbee = 4
 		};
 
 		// =====================================================================
@@ -228,7 +235,7 @@ namespace nkentseu {
 				// (Godunov) : mesure -2,576e-01 contre +0,000e+00 avec.
 				// ⚠️ Ce parametre n'a d'effet QUE si `advectFluxConservative`
 				// est vrai -- un limiteur de flux n'a pas de sens sans flux.
-				NkFluidFluxLimiter advectFluxLimiter = NkFluidFluxLimiter::VanLeer;
+				NkFluidFluxLimiter advectFluxLimiter = NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer;
 				// ⚠️ LA STABILITE CHANGE DE NATURE. Le semi-lagrangien est
 				// INCONDITIONNELLEMENT stable ; un flux explicite ne l'est pas. La
 				// condition est celle de Courant-Friedrichs-Lewy, sous sa forme 3D

@@ -340,7 +340,7 @@ namespace {
 	}
 
 	NkMaterial *Dessine(Banc &b, const Palette &p, const char *encre, float32 encrePx, float32 interieurPx) {
-		NkMaterial *m = NkMaterial::Create(b.mats, NkMaterialType::NK_TOON);
+		NkMaterial *m = NkMaterial::Create(b.mats, NkMaterialType::NK_MaterialType_Toon);
 		if (!m)
 			return nullptr;
 		if (!Mut("sans_palette"))
@@ -350,7 +350,7 @@ namespace {
 	}
 
 	NkMaterial *Unie(Banc &b, NkVec3f c) {
-		NkMaterial *m = NkMaterial::Create(b.mats, NkMaterialType::NK_TOON);
+		NkMaterial *m = NkMaterial::Create(b.mats, NkMaterialType::NK_MaterialType_Toon);
 		if (!m)
 			return nullptr;
 		const float32 s0 = 0.f;
@@ -589,7 +589,7 @@ namespace {
 		// LUMIERE de arbre_cartoon.py (0,613 ; 0,46 ; -0,643), sens de la source vers
 		// l'arbre en Z haut ; en Y haut (glTF) : (x, z, -y).
 		NkLightDesc soleil;
-		soleil.type = NkLightType::NK_DIRECTIONAL;
+		soleil.type = NkLightType::NK_LightType_Directional;
 		soleil.direction = {0.613f, -0.643f, -0.46f};
 		soleil.color = {1.f, 1.f, 1.f};
 		soleil.intensity = 3.f;
@@ -785,10 +785,10 @@ namespace {
 		{
 			const NkPostConfig ppAvant = b.r->GetConfig().postProcess;
 			NkPostConfig ppD = ppAvant;
-			ppD.styleRendu = NkStyleRendu::NK_STYLE_RENDU_DESSINE;
+			ppD.styleRendu = NkStyleRendu::NK_StyleRendu_Dessine;
 			NkPostConfig ppP = ppAvant;
-			ppP.styleRendu = NkStyleRendu::NK_STYLE_RENDU_PERSONNALISE;
-			ppP.courbe = NkOperateurTons::NK_COURBE_NEUTRE;
+			ppP.styleRendu = NkStyleRendu::NK_StyleRendu_Personnalise;
+			ppP.courbe = NkOperateurTons::NK_OperateurTons_Neutre;
 			ppP.exposure = 1.3f;
 			ppP.contrast = 1.15f;
 			ppP.saturation = 1.2f;
@@ -931,7 +931,7 @@ namespace {
 		NkMaterial *feuille = Dessine(b, palF, "#12301C", 3.6f, 2.0f);
 		NkMaterial *feuilleSansEncre = Dessine(b, palF, "#12301C", 0.f, 0.f);
 		NkMaterial *feuillePleine = Dessine(b, palF, "#12301C", 0.f, 0.f);
-		NkMaterial *sol = NkMaterial::Create(b.mats, NkMaterialType::NK_PBR_METALLIC);
+		NkMaterial *sol = NkMaterial::Create(b.mats, NkMaterialType::NK_MaterialType_PBR_Metallic);
 		if (!feuille || !feuilleSansEncre || !feuillePleine || !sol) {
 			printf("[ECHEC] materiaux\n");
 			return 1;
@@ -959,7 +959,7 @@ namespace {
 			ctx.camera.SetNearFar(1.f, 30.f);
 			ctx.camera.SetOrtho(true, 2.f);
 			NkLightDesc s;
-			s.type = NkLightType::NK_DIRECTIONAL;
+			s.type = NkLightType::NK_LightType_Directional;
 			s.direction = {0.3f, -0.5f, -0.8f};
 			s.color = {1.f, 1.f, 1.f};
 			s.intensity = 3.f;
@@ -1003,7 +1003,7 @@ namespace {
 			ctx.camera.SetNearFar(1.f, 30.f);
 			ctx.camera.SetOrtho(true, 2.5f);
 			NkLightDesc s;
-			s.type = NkLightType::NK_DIRECTIONAL;
+			s.type = NkLightType::NK_LightType_Directional;
 			s.direction = {0.6f, -0.8f, 0.f};
 			s.color = {1.f, 1.f, 1.f};
 			s.intensity = 3.f;
@@ -1192,7 +1192,7 @@ namespace {
 			}
 			NkSceneContext c = ctx;
 			NkLightDesc l;
-			l.type = NkLightType::NK_DIRECTIONAL;
+			l.type = NkLightType::NK_LightType_Directional;
 			l.direction = {0.f, 0.f, -1.f};
 			l.color = {2.f, 2.f, 2.f};
 			l.intensity = 3.f;
@@ -1203,8 +1203,8 @@ namespace {
 					int code;
 					float32 expo, ct, sat;
 			};
-			const NkStyleRendu R = NkStyleRendu::NK_STYLE_RENDU_REALISTE, P = NkStyleRendu::NK_STYLE_RENDU_PERSONNALISE,
-							   D = NkStyleRendu::NK_STYLE_RENDU_DESSINE;
+			const NkStyleRendu R = NkStyleRendu::NK_StyleRendu_Realiste, P = NkStyleRendu::NK_StyleRendu_Personnalise,
+							   D = NkStyleRendu::NK_StyleRendu_Dessine;
 			const Cas cas[10] = {{"Realiste (ACES)", R, 0, 1.f, 1.f, 1.f},	{"Perso ACES", P, 0, 1.f, 1.f, 1.f},
 								 {"Perso neutre", P, 1, 1.f, 1.f, 1.f},		{"Perso Reinhard", P, 2, 1.f, 1.f, 1.f},
 								 {"Perso aucune", P, 3, 1.f, 1.f, 1.f},		{"Perso aucune expo 2", P, 3, 2.f, 1.f, 1.f},
@@ -1267,12 +1267,12 @@ namespace {
 		// ── L : lumieres sur des plaques PBR (albedo 0,5), Personnalise courbe aucune, sortie decodee en lineaire ──
 		{
 			NkPostConfig pp = ppAvant;
-			pp.styleRendu = NkStyleRendu::NK_STYLE_RENDU_PERSONNALISE;
-			pp.courbe = NkOperateurTons::NK_COURBE_AUCUNE;
+			pp.styleRendu = NkStyleRendu::NK_StyleRendu_Personnalise;
+			pp.courbe = NkOperateurTons::NK_OperateurTons_Aucune;
 			pp.exposure = 1.f;
 			b.r->SetPostConfig(pp);
-			NkMaterial *clair = NkMaterial::Create(b.mats, NkMaterialType::NK_PBR_METALLIC);
-			NkMaterial *sombre = NkMaterial::Create(b.mats, NkMaterialType::NK_PBR_METALLIC);
+			NkMaterial *clair = NkMaterial::Create(b.mats, NkMaterialType::NK_MaterialType_PBR_Metallic);
+			NkMaterial *sombre = NkMaterial::Create(b.mats, NkMaterialType::NK_MaterialType_PBR_Metallic);
 			if (!clair || !sombre) {
 				printf("[ECHEC] materiaux PBR\n");
 				return 1;
@@ -1311,7 +1311,7 @@ namespace {
 			auto Soleil = [&](NkVec3f coul, float32 inten) {
 				NkSceneContext c = ctx;
 				NkLightDesc l;
-				l.type = NkLightType::NK_DIRECTIONAL;
+				l.type = NkLightType::NK_LightType_Directional;
 				l.direction = {0.f, -0.5f, -0.866f};
 				l.color = coul;
 				l.intensity = inten;

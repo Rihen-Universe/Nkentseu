@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkOffscreenTarget.h
+ * @brief La cible de rendu hors écran (NkOffscreenTarget) : création, puis BeginCapture et la fin de capture
+ *        autour des tracés.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // NkOffscreenTarget.h — NKRenderer v4.0 (Tools/Offscreen/)
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #include "../../Core/NkRendererTypes.h"

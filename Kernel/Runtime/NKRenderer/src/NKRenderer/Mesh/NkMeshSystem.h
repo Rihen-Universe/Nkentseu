@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkMeshSystem.h
+ * @brief Le système des maillages du renderer : description, sous-maillages et niveaux de détail, création et
+ *        primitives (sphère, icosphère, plan...).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkMeshSystem.h  — NKRenderer v4.0  (Mesh/)
 // =============================================================================
@@ -14,24 +21,24 @@ namespace nkentseu {
 		// Vertex layout
 		// =========================================================================
 		enum class NkVertexAttr : uint8 {
-			NK_POSITION = 0,
-			NK_NORMAL,
-			NK_TANGENT,
-			NK_BITANGENT,
-			NK_COLOR,
-			NK_TEXCOORD0,
-			NK_TEXCOORD1,
-			NK_JOINTS,
-			NK_WEIGHTS,
-			NK_CUSTOM,
+			NK_VertexAttr_Position = 0,
+			NK_VertexAttr_Normal,
+			NK_VertexAttr_Tangent,
+			NK_VertexAttr_Bitangent,
+			NK_VertexAttr_Color,
+			NK_VertexAttr_Texcoord_0,
+			NK_VertexAttr_Texcoord_1,
+			NK_VertexAttr_Joints,
+			NK_VertexAttr_Weights,
+			NK_VertexAttr_Custom,
 		};
 		enum class NkVertexFmt : uint8 {
-			NK_F1,
-			NK_F2,
-			NK_F3,
-			NK_F4,
-			NK_U8x4_NORM, // color
-			NK_U16x4,	  // joints
+			NK_VertexFmt_F1,
+			NK_VertexFmt_F2,
+			NK_VertexFmt_F3,
+			NK_VertexFmt_F4,
+			NK_VertexFmt_U8_X4_Norm, // color
+			NK_VertexFmt_U16_X4,	  // joints
 		};
 
 		struct NkVertexElement {

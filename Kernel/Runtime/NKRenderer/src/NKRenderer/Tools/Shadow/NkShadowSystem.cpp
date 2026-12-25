@@ -155,9 +155,9 @@ namespace nkentseu {
 			//   2 = PCSS     -> contact-hardening (blocker search via tShadowMapRaw,
 			//                   radius adaptatif selon penumbra calculee)
 			int32 softMode = 0;
-			if (mCfg.pcfMode == NkPCFMode::PCSS)
+			if (mCfg.pcfMode == NkPCFMode::NK_PCFMode_PCSS)
 				softMode = 2;
-			else if (mCfg.pcfMode != NkPCFMode::NONE)
+			else if (mCfg.pcfMode != NkPCFMode::NK_PCFMode_None)
 				softMode = 1;
 			b.softShadows = softMode;
 			b.softness = mCfg.softness;
@@ -214,7 +214,7 @@ namespace nkentseu {
 			const NkSceneContext &ctx = mRender3D->GetSceneContext();
 			const NkLightDesc *sun = nullptr;
 			for (auto &l : ctx.lights) {
-				if (l.type == NkLightType::NK_DIRECTIONAL && l.castShadow) {
+				if (l.type == NkLightType::NK_LightType_Directional && l.castShadow) {
 					sun = &l;
 					break;
 				}

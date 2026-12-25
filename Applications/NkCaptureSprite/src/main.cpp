@@ -290,9 +290,9 @@ namespace {
 				an.name = NkString("os_synthetique");
 				NkGLTFAnimChannel ch;
 				ch.node = noeudOs;
-				ch.path = NkGLTFPath::ROTATION;
-				ch.interp = NkGLTFInterp::LINEAR;
-				ch.interpFichier = NkGLTFInterp::LINEAR;
+				ch.path = NkGLTFPath::NK_GLTFPath_Rotation;
+				ch.interp = NkGLTFInterp::NK_GLTFInterp_Linear;
+				ch.interpFichier = NkGLTFInterp::NK_GLTFInterp_Linear;
 				const NkVec4f q0 = d.nodes[(uint32)noeudOs].rotation;
 				const float32 qo[4] = {q0.x, q0.y, q0.z, q0.w};
 				const int32 n = c.images > 0 ? c.images : 1;

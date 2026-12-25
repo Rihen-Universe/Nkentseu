@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkPixolBuffer.h
+ * @brief Le canevas pixol : les images de stockage en espace écran (profondeur, normale, matériau, couleur,
+ *        masque) écrites par les noyaux de brosse.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkPixolBuffer.h  — NKRenderer v5.0  (Tools/PixolSculpt/)
 //

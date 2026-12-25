@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkAIRenderingTarget.h
+ * @brief La cible de rendu des traitements par IA (agrandissement, segmentation, débruitage neuronal...).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkAIRenderingTarget.h  — NKRenderer v4.0  (Tools/AIRendering/)
 //
@@ -16,8 +22,8 @@
 // Usage :
 //   NkAIRenderingTarget* t = sys.Create({
 //       .width=1920, .height=1080,
-//       .channels=NkAIChannel::NK_AI_COLOR | NkAIChannel::NK_AI_DEPTH,
-//       .format=NkAIDataFormat::NK_AI_FP32,
+//       .channels=NkAIChannel::NK_AIChannel_Color | NkAIChannel::NK_AIChannel_Depth,
+//       .format=NkAIDataFormat::NK_AIDataFormat_FP32,
 //       .ringSize=3,
 //       .callback=[](const NkAIFrame& f){ runInference(f); }
 //   });
@@ -39,14 +45,14 @@ namespace nkentseu {
 		// Canaux de données capturés
 		// =========================================================================
 		enum class NkAIChannel : uint32 {
-			NK_AI_NONE = 0,
-			NK_AI_COLOR = 1 << 0,		// RGBA rendu
-			NK_AI_DEPTH = 1 << 1,		// profondeur linéarisée
-			NK_AI_NORMAL = 1 << 2,		// normales world-space
-			NK_AI_ALBEDO = 1 << 3,		// albedo G-buffer
-			NK_AI_MOTION = 1 << 4,		// motion vectors
-			NK_AI_INSTANCE_ID = 1 << 5, // ID instance (segmentation)
-			NK_AI_CUSTOM = 1 << 6,		// texture user-définie
+			NK_AIChannel_None = 0,
+			NK_AIChannel_Color = 1 << 0,		// RGBA rendu
+			NK_AIChannel_Depth = 1 << 1,		// profondeur linéarisée
+			NK_AIChannel_Normal = 1 << 2,		// normales world-space
+			NK_AIChannel_Albedo = 1 << 3,		// albedo G-buffer
+			NK_AIChannel_Motion = 1 << 4,		// motion vectors
+			NK_AIChannel_Instance_ID = 1 << 5, // ID instance (segmentation)
+			NK_AIChannel_Custom = 1 << 6,		// texture user-définie
 		};
 
 		inline NkAIChannel operator|(NkAIChannel a, NkAIChannel b) {
@@ -61,9 +67,9 @@ namespace nkentseu {
 		// Format des données CPU après readback
 		// =========================================================================
 		enum class NkAIDataFormat : uint8 {
-			NK_AI_UINT8 = 0, // [0,255] normalisé — inference légère
-			NK_AI_FP16 = 1,	 // float16 — inférence GPU (ONNX, TensorRT)
-			NK_AI_FP32 = 2,	 // float32 — précision maximale / OIDN
+			NK_AIDataFormat_Uint8 = 0, // [0,255] normalisé — inference légère
+			NK_AIDataFormat_FP16 = 1,	 // float16 — inférence GPU (ONNX, TensorRT)
+			NK_AIDataFormat_FP32 = 2,	 // float32 — précision maximale / OIDN
 		};
 
 		// =========================================================================
@@ -73,8 +79,8 @@ namespace nkentseu {
 				uint64 frameIndex = 0;
 				uint32 width = 0;
 				uint32 height = 0;
-				NkAIChannel channels = NkAIChannel::NK_AI_NONE;
-				NkAIDataFormat format = NkAIDataFormat::NK_AI_FP32;
+				NkAIChannel channels = NkAIChannel::NK_AIChannel_None;
+				NkAIDataFormat format = NkAIDataFormat::NK_AIDataFormat_FP32;
 				float32 timestamp = 0.f;
 
 				// Pointeurs vers les buffers CPU (durée de vie limitée au callback)
@@ -100,13 +106,13 @@ namespace nkentseu {
 		struct NkAITargetDesc {
 				uint32 width = 1920;
 				uint32 height = 1080;
-				NkAIChannel channels = NkAIChannel::NK_AI_COLOR;
-				NkAIDataFormat format = NkAIDataFormat::NK_AI_FP32;
+				NkAIChannel channels = NkAIChannel::NK_AIChannel_Color;
+				NkAIDataFormat format = NkAIDataFormat::NK_AIDataFormat_FP32;
 				uint32 ringSize = 3; // frames en vol simultanément
 				bool sync = false;	 // bloquant (mode debug/offline)
 				NkAIFrameCallback callback;
 				NkString name;
-				NkTexHandle customTex; // si NK_AI_CUSTOM
+				NkTexHandle customTex; // si NK_AIChannel_Custom
 		};
 
 		// =========================================================================

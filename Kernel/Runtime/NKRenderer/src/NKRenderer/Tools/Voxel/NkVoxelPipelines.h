@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkVoxelPipelines.h
+ * @brief Le registre des pipelines de calcul des voxels, compilés et gardés par NkComputeContext.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkVoxelPipelines.h  — NKRenderer v5.0  (Tools/Voxel/)
 //

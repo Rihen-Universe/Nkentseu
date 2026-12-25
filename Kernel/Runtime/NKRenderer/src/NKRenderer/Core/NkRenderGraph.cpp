@@ -342,11 +342,11 @@ namespace nkentseu {
 		}
 
 		NkPassBuilder &NkRenderGraph::AddComputePass(const NkString &name) {
-			return AddPass(name, NkPassType::NK_COMPUTE);
+			return AddPass(name, NkPassType::NK_PassType_Compute);
 		}
 
 		NkPassBuilder &NkRenderGraph::AddPostProcessPass(const NkString &name) {
-			return AddPass(name, NkPassType::NK_POST_PROCESS);
+			return AddPass(name, NkPassType::NK_PassType_Post_Process);
 		}
 
 		// =====================================================================
@@ -481,7 +481,7 @@ namespace nkentseu {
 				if (mPasses[i].enabled)
 					enabledCount++;
 			if ((uint32)mSorted.Size() != enabledCount) {
-				NkRSetLastError(NkRResult::NK_ERR_VALIDATION_FAILED, "NkRenderGraph::TopoSort cycle detected");
+				NkRSetLastError(NkRResult::NK_RResult_Err_Validation_Failed, "NkRenderGraph::TopoSort cycle detected");
 				return false;
 			}
 			return true;
@@ -614,7 +614,7 @@ namespace nkentseu {
 					}
 					res.texture = mDevice->CreateTexture(res.transientDesc);
 					if (!res.texture.IsValid()) {
-						NkRSetLastError(NkRResult::NK_ERR_OUT_OF_MEMORY,
+						NkRSetLastError(NkRResult::NK_RResult_Err_Out_Of_Memory,
 										"NkRenderGraph : transient texture creation failed");
 						return false;
 					}
@@ -628,12 +628,12 @@ namespace nkentseu {
 		// =====================================================================
 		NkRResult NkRenderGraph::Compile() {
 			if (!AllocateTransients())
-				return NkRResult::NK_ERR_OUT_OF_MEMORY;
+				return NkRResult::NK_RResult_Err_Out_Of_Memory;
 			if (!TopoSort())
-				return NkRResult::NK_ERR_VALIDATION_FAILED;
+				return NkRResult::NK_RResult_Err_Validation_Failed;
 			CullDeadPasses();
 			mCompiled = true;
-			return NkRResult::NK_OK;
+			return NkRResult::NK_RResult_OK;
 		}
 
 		// =====================================================================
@@ -688,7 +688,7 @@ namespace nkentseu {
 		// =====================================================================
 		NkRResult NkRenderGraph::Execute(NkICommandBuffer *cmd) {
 			if (!cmd)
-				return NkRResult::NK_ERR_INVALID_ARGUMENT;
+				return NkRResult::NK_RResult_Err_Invalid_Argument;
 			if (!mCompiled) {
 				NkRResult r = Compile();
 				if (!NkROk(r))
@@ -768,7 +768,7 @@ namespace nkentseu {
 				// Pas de RenderPass automatique pour les passes compute, ni pour
 				// les passes "callback-only" (sans attachments declares — utile
 				// quand le sous-systeme gere son propre FBO, ex : NkShadowSystem).
-				bool needsRP = (pass.type != NkPassType::NK_COMPUTE) && (!pass.colors.Empty() || pass.hasDepth);
+				bool needsRP = (pass.type != NkPassType::NK_PassType_Compute) && (!pass.colors.Empty() || pass.hasDepth);
 				if (needsRP) {
 					// Setup des valeurs de clear (consommees par BeginRenderPass)
 					if (!pass.colors.Empty()) {
@@ -1029,7 +1029,7 @@ namespace nkentseu {
 					cmd->WriteTimestamp(2u * (kChronoBase + (uint32)chrono) + 1u);
 			}
 
-			return NkRResult::NK_OK;
+			return NkRResult::NK_RResult_OK;
 		}
 
 		// =====================================================================

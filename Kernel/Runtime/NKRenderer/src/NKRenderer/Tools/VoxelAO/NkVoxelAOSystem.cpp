@@ -139,7 +139,7 @@ namespace nkentseu {
 			if (!(o.opacity > 0.f))
 				return 0.f; // nulle, négative ou NaN
 			const float32 op = o.opacity < 1.f ? o.opacity : 1.f;
-			if (o.forme != NK_VOXEL_FORME_ELLIPSOIDE) {
+			if (o.forme != NK_VoxelForme_Ellipsoide) {
 				const bool dedans = p.x >= o.minWorld.x && p.x <= o.maxWorld.x && p.y >= o.minWorld.y &&
 									p.y <= o.maxWorld.y && p.z >= o.minWorld.z && p.z <= o.maxWorld.z; // faux pour NaN
 				return dedans ? op : 0.f;
@@ -181,7 +181,7 @@ namespace nkentseu {
 			const uint8 ar = octet(occ.albedo.x);
 			const uint8 ag = octet(occ.albedo.y);
 			const uint8 ab = octet(occ.albedo.z);
-			const bool ellipsoide = occ.forme == NK_VOXEL_FORME_ELLIPSOIDE;
+			const bool ellipsoide = occ.forme == NK_VoxelForme_Ellipsoide;
 			const math::NkVec3f taille = cfg.maxBounds - cfg.minBounds;
 			uint32 marques = 0u, touches = 0u;
 			auto ecrire = [&](uint32 vi, uint8 o) {
@@ -444,7 +444,7 @@ namespace nkentseu {
 			toLight = math::NkVec3f{0.f, 0.f, 0.f};
 			atten = 1.f;
 			dist = 1e9f;
-			if (L.type == NkLightType::NK_DIRECTIONAL) {
+			if (L.type == NkLightType::NK_LightType_Directional) {
 				const float32 dl =
 					math::NkSqrt(L.direction.x * L.direction.x + L.direction.y * L.direction.y +
 								 L.direction.z * L.direction.z);
@@ -470,13 +470,13 @@ namespace nkentseu {
 				atten = NkLumiereAttenuation(loi, dist, dMin);
 				if (loi.attenuationMode == kNkLoiPhysique && L.intensity > 0.f)
 					atten *= NkLumiereIntensite(loi) / L.intensity;
-				if (L.type == NkLightType::NK_AREA && !sAvant) {
+				if (L.type == NkLightType::NK_LightType_Area && !sAvant) {
 					const float32 dl = math::NkSqrt(L.direction.x * L.direction.x + L.direction.y * L.direction.y +
 													L.direction.z * L.direction.z);
 					const float32 c1 = -(toLight.x * L.direction.x + toLight.y * L.direction.y + toLight.z * L.direction.z);
 					atten *= NkLumierePanneau(L, dl > 1e-5f ? c1 / dl : 0.f);
 				}
-				if (L.type == NkLightType::NK_SPOT) {
+				if (L.type == NkLightType::NK_LightType_Spot) {
 					const float32 dl = math::NkSqrt(L.direction.x * L.direction.x +
 													L.direction.y * L.direction.y +
 													L.direction.z * L.direction.z);
@@ -702,7 +702,7 @@ namespace nkentseu {
 			// la comparaison d'avant.
 			//     return a.type == b.type && a.attenuationMode == b.attenuationMode && near3(a.position, b.position) && ...
 			static const bool sPositionToujours = env::GetEnvVar("NK_MEME_LUMIERE_POSITION") != nullptr;
-			const bool sansPosition = a.type == NkLightType::NK_DIRECTIONAL && !sPositionToujours;
+			const bool sansPosition = a.type == NkLightType::NK_LightType_Directional && !sPositionToujours;
 			return a.type == b.type && a.attenuationMode == b.attenuationMode && (sansPosition || near3(a.position, b.position)) &&
 				   near3(a.direction, b.direction) && near3(a.color, b.color) &&
 				   near1(a.intensity, b.intensity) && near1(a.range, b.range) && near1(a.innerAngle, b.innerAngle) &&

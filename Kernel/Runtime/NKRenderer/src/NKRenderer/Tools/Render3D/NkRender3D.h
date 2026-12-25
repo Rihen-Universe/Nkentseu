@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkRender3D.h
+ * @brief Le rendu 3D : la scène (BeginScene), puis les passes géométrie, avant, vecteurs de mouvement, reflets
+ *        et surcouche ; le ciel (NkSkyParams).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NkRender3D.h  — NKRenderer v4.0  (Tools/Render3D/)

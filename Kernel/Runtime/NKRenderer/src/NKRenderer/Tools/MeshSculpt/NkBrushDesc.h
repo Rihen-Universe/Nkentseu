@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkBrushDesc.h
+ * @brief Le descripteur d'une brosse de sculpture : une donnée, pas un cas d'énumération.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/MeshSculpt/NkBrushDesc.h
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
@@ -38,7 +44,7 @@
 // ⚠️ AUCUNE PRIMITIVE N'EST DECLAREE ICI SANS ETRE IMPLEMENTEE. Le depot a paye
 //    « 108 widgets declares, 2 qui peignent » : une enumeration qui annonce dix
 //    operations dont deux agissent est pire qu'une enumeration de deux, parce
-//    qu'elle se lit comme un inventaire. `NK_SCULPT_OP_COUNT` compte ce qui
+//    qu'elle se lit comme un inventaire. `NK_SculptOp_Count` compte ce qui
 //    AGIT. Une donnee qui reclame une primitive absente est REFUSEE AVEC SON
 //    MOTIF -- jamais repliee en silence sur une primitive voisine.
 // -----------------------------------------------------------------------------
@@ -64,8 +70,12 @@ namespace nkentseu {
 		// ⚠️ Cette enumeration n'est PAS « la liste des brosses ». C'est la liste
 		//    des GESTES ELEMENTAIRES. Dessiner et Creuser sont la meme primitive.
 		// ─────────────────────────────────────────────────────────────────────
+		/**
+		 * @brief Les gestes élémentaires de la sculpture (pas la liste des brosses : plusieurs brosses partagent
+		 *        un geste).
+		 */
 		enum class NkSculptOp : uint8 {
-			NK_SCULPT_OP_NORMAL = 0, ///< Deplace le long de la normale du sommet.
+			NK_SculptOp_Normal = 0, ///< Deplace le long de la normale du sommet.
 			/// Rapproche chaque sommet de la MOYENNE DE SES VOISINS. D'une autre
 			/// nature que la precedente : elle ne suit aucune direction imposee, elle
 			/// REDUIT un ecart. C'est pour ca qu'elle valait d'etre la deuxieme --
@@ -73,7 +83,7 @@ namespace nkentseu {
 			/// n'aurait rien prouve du mecanisme.
 			/// `sens = -1` l'inverse en ACCENTUANT l'ecart (le relief se durcit) :
 			/// ce n'est pas un effet de bord, c'est la meme formule prise a rebours.
-			NK_SCULPT_OP_SMOOTH = 1,
+			NK_SculptOp_Smooth = 1,
 			/// PEINT LE MASQUE au lieu de deplacer la matiere. C'est la TROISIEME
 			/// primitive, et elle est d'une autre nature que les deux premieres :
 			/// elle n'ecrit AUCUNE position -- elle ecrit un poids par sommet
@@ -82,18 +92,21 @@ namespace nkentseu {
 			/// formule prise a rebours, exactement comme creuser/dessiner.
 			/// ⚠️ Elle entre dans cette table parce que `NkSculptApplyStroke` la
 			///    TRAITE, pas parce qu'on la prevoit -- la regle ecrite au-dessus.
-			NK_SCULPT_OP_MASK = 2,
-			NK_SCULPT_OP_COUNT		 ///< ⚠️ Compte ce qui AGIT, pas ce qu'on projette.
+			NK_SculptOp_Mask = 2,
+			NK_SculptOp_Count		 ///< ⚠️ Compte ce qui AGIT, pas ce qu'on projette.
 		};
 
 		// Profil d'attenuation du centre (t=0) vers le bord (t=1) de la brosse.
+		/**
+		 * @brief Le profil d'atténuation de la brosse, du centre (t = 0) vers le bord (t = 1).
+		 */
 		enum class NkSculptFalloffKind : uint8 {
-			NK_FALLOFF_SMOOTH = 0, ///< smoothstep, module par `durete`.
-			NK_FALLOFF_LINEAR = 1,
-			NK_FALLOFF_CONSTANT = 2, ///< Plein jusqu'au bord (tampon dur).
-			NK_FALLOFF_SHARP = 3,
-			NK_FALLOFF_SPHERE = 4, ///< Profil hemispherique.
-			NK_FALLOFF_COUNT
+			NK_SculptFalloffKind_Smooth = 0, ///< smoothstep, module par `durete`.
+			NK_SculptFalloffKind_Linear = 1,
+			NK_SculptFalloffKind_Constant = 2, ///< Plein jusqu'au bord (tampon dur).
+			NK_SculptFalloffKind_Sharp = 3,
+			NK_SculptFalloffKind_Sphere = 4, ///< Profil hemispherique.
+			NK_SculptFalloffKind_Count
 		};
 
 		// ─────────────────────────────────────────────────────────────────────
@@ -113,6 +126,10 @@ namespace nkentseu {
 		//    copiable et sans allocation. Une copie de descripteur ne doit jamais
 		//    pouvoir echouer.
 		// ─────────────────────────────────────────────────────────────────────
+		/**
+		 * @brief Le descripteur d'une brosse, lu depuis un fichier : une structure simple, copiable sans
+		 *        allocation, que le registre possède.
+		 */
 		struct NkBrushDesc {
 				static constexpr uint32 kNameCap = 48;
 				static constexpr uint32 kLabelCap = 64;
@@ -127,8 +144,8 @@ namespace nkentseu {
 				char label[kLabelCap] = {};
 				char icon[kIconCap] = {};
 
-				NkSculptOp op = NkSculptOp::NK_SCULPT_OP_NORMAL;
-				NkSculptFalloffKind falloff = NkSculptFalloffKind::NK_FALLOFF_SMOOTH;
+				NkSculptOp op = NkSculptOp::NK_SculptOp_Normal;
+				NkSculptFalloffKind falloff = NkSculptFalloffKind::NK_SculptFalloffKind_Smooth;
 
 				float32 radius = 0.25f;	  ///< Rayon en UNITES MONDE (pas en pixels).
 				float32 strength = 0.5f;  ///< Intensite [0..1].
@@ -158,15 +175,18 @@ namespace nkentseu {
 		//    ferait perdre sa propriete d'etre testable sans rien lier ».
 		//    L'application sait ou sont ses dossiers ; le noyau sait lire.
 		// ─────────────────────────────────────────────────────────────────────
+		/**
+		 * @brief Le résultat de la lecture d'un descripteur : accepté, ou le motif nommé du refus.
+		 */
 		enum class NkBrushParse : uint8 {
-			NK_BRUSH_OK = 0,
-			NK_BRUSH_ERR_MAGIC,		 ///< Premiere ligne utile != « nkbrush <version> ».
-			NK_BRUSH_ERR_VERSION,	 ///< Version du format inconnue.
-			NK_BRUSH_ERR_NO_NAME,	 ///< Pas de `nom` : la brosse n'a pas d'identite.
-			NK_BRUSH_ERR_UNKNOWN_OP, ///< `operation` nomme une primitive qui n'existe pas.
-			NK_BRUSH_ERR_UNKNOWN_FALLOFF,
-			NK_BRUSH_ERR_BAD_NUMBER, ///< Un champ numerique est illisible.
-			NK_BRUSH_ERR_OUT_OF_RANGE
+			NK_BrushParse_OK = 0,
+			NK_BrushParse_Err_Magic,		 ///< Premiere ligne utile != « nkbrush <version> ».
+			NK_BrushParse_Err_Version,	 ///< Version du format inconnue.
+			NK_BrushParse_Err_No_Name,	 ///< Pas de `nom` : la brosse n'a pas d'identite.
+			NK_BrushParse_Err_Unknown_Op, ///< `operation` nomme une primitive qui n'existe pas.
+			NK_BrushParse_Err_Unknown_Falloff,
+			NK_BrushParse_Err_Bad_Number, ///< Un champ numerique est illisible.
+			NK_BrushParse_Err_Out_Of_Range
 		};
 
 		// Rend le motif, et ecrit dans `errBuf` la ligne fautive quand il y en a
@@ -174,10 +194,24 @@ namespace nkentseu {
 		// opposees sur le repli », et la regle qui en sort est qu'un repli muet
 		// est le pire des deux. Une brosse illisible ne doit pas apparaitre en
 		// silence avec des valeurs par defaut -- elle ne doit pas apparaitre.
+		/**
+		 * @brief Lit un descripteur de brosse depuis du texte ; un refus est toujours nommé.
+		 * @param text Le texte (format nkbrush) ; aucune lecture de fichier ici.
+		 * @param len La longueur du texte, en octets.
+		 * @param out Reçoit le descripteur.
+		 * @param errBuf Reçoit la ligne fautive quand il y en a une.
+		 * @param errCap La capacité de `errBuf`, en octets.
+		 * @return NK_BrushParse_OK, ou le motif du refus.
+		 */
 		NkBrushParse ParseBrushDesc(const char *text, uint32 len, NkBrushDesc &out, char *errBuf,
 									uint32 errCap) noexcept;
 
 		// Libelle court d'un motif de refus (pour le journal et l'interface).
+		/**
+		 * @brief Le libellé court d'un motif de refus, pour le journal et l'interface.
+		 * @param r Le motif.
+		 * @return Le libellé.
+		 */
 		const char *NkBrushParseText(NkBrushParse r) noexcept;
 
 		// Poids d'attenuation a la distance normalisee `t` dans [0..1].
@@ -185,6 +219,14 @@ namespace nkentseu {
 		//    dans l'apercu de l'interface et dans la deformation ; deux copies
 		//    divergent, et l'ecart ne se voit que sur une forme, jamais dans un
 		//    compteur. (« Le meme calcul a deux sites, garde a un seul ».)
+		/**
+		 * @brief Le poids d'atténuation de la brosse, calculé en un seul endroit pour l'aperçu et la
+		 *        déformation.
+		 * @param t La distance normalisée au centre, dans [0, 1].
+		 * @param kind Le profil.
+		 * @param hardness La dureté, qui module le profil lisse.
+		 * @return Le poids.
+		 */
 		float32 NkBrushFalloff(float32 t, NkSculptFalloffKind kind, float32 hardness) noexcept;
 
 	} // namespace renderer
