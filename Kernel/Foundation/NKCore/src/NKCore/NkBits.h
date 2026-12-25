@@ -28,7 +28,8 @@
  * @brief La manipulation de bits : macros de bit, comptages, rotations et changement d'ordre des octets.
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/bits.cpp
- * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkBits.md
+ * @note Exemple compilé : Docs/exemples/Foundation/NKCore/bits_complet.cpp (les fragments de a_compiler/NkBits.md)
+ * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkBits.md (trace des fragments)
  */
 
 #pragma once

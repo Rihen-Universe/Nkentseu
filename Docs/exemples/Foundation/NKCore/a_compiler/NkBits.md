@@ -10,6 +10,13 @@ Ce fichier fournit des utilitaires optimisés pour manipulation de bits.
 
 ## Exemple 1 : Comptage de bits pour gestion de ressources
 
+**Compilés le 25/12/2026 : `../bits_complet.cpp`** (sortie vérifiée par `../bits_complet.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+`printf`, `std::memcpy`, `malloc`/`free`, `<cstring>`, `<cstdlib>` et `NKENTSEU_ASSERT_MSG` des fragments sont remplacés (bibliothèque standard interdite ; l'assertion est le sujet de la page NkAssert). `#pragma pack` n'est plus nécessaire : l'en-tête est écrit octet par octet.
+`FindFirstSet` rend un indice à partir de 0 et -1 si aucun bit n'est à 1 ; `ByteSwap16/32` échangent toujours les octets (ils ne dépendent pas de l'endianness de la machine, contrairement à `NkToBigEndianXX`).
+Le fragment 5 gardait le pointeur d'origine avant l'adresse alignée pour `free` : sans `malloc`, l'exemple utilise un tampon fixe.
+
 ```cpp fragment
 #include "NKCore/NkBits.h"
 

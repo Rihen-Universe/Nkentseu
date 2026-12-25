@@ -1,0 +1,19 @@
+slots alloués : 0 et 1
+libres : 30/32
+slot 0 est libre
+après 32 allocations : prochain -1
+octets sur le fil : AB CD | 00 02 | 00 00 04 00
+reçu v2, charge de 1024 octets, somme DEADBEEF
+paquet corrompu accepté : non
+Original  : 0xDEADBEEF
+Chiffré   : 0xDD56F826
+Déchiffré : 0xDEADBEEF
+Somme de contrôle : 0x18 (24 bits à 1)
+mauvaise clé retrouve l'original : non
+octet de drapeaux : 0xA3
+en binaire : 10100011
+analysé : version 5, options 14
+alloué, aligné sur 64 octets : oui
+alignement 48 (pas une puissance de deux) : refusé
+demande trop grande : refusée
+NextPowerOfTwo(1000) = 1024
