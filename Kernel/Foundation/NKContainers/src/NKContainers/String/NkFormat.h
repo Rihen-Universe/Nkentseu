@@ -46,6 +46,13 @@
 // #include <cstdint>
 // #include <type_traits>
 // #include <utility>
+// PONT PROVISOIRE (25/12/2026, doc-code-2) : des en-têtes qui incluent celui-ci emploient la bibliothèque standard
+// sans l'inclure eux-mêmes et la recevaient d'ici (NkLogger.h : std::forward ; 72 erreurs dans NKLogger, 36 dans
+// NKTrain sans ces lignes). Les trois lignes restent jusqu'à ce que ces en-têtes soient sans bibliothèque standard ;
+// condition de retrait : syntaxe de tout l'arbre sans erreur nouvelle une fois les trois lignes retirées.
+#include <cstdint>
+#include <type_traits>
+#include <utility>
 
 // ============================================================
 // DÉCLARATIONS PRINCIPALES (namespace nkentseu)
