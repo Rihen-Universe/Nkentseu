@@ -6,6 +6,26 @@ Déplacés le 24/12/2026 depuis la fin de `Kernel/System/NKThreading/src/NKThrea
 compilé : chaque bloc est un fragment, à vérifier avant usage. Les compiler et les ranger avec les exemples
 compilés du module reste à faire.
 
+**Compilés le 25/12/2026 : `../promesse_alias.cpp`** (sortie vérifiée par `../promesse_alias.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- `std::thread`, `std::string`, `std::is_same_v`, `std::move`, `<type_traits>` : la bibliothèque standard n'entre
+  pas dans le code Nkentseu ; `NkThread`, `NkString`, `traits::NkIsSame`, `traits::NkMove` à la place ;
+- les macros `NKENTSEU_DISABLE_LEGACY_ALIASES` et `NKENTSEU_WARN_ON_LEGACY_USAGE` n'existent PAS dans le code :
+  les alias de `NkPromise.h` sont inconditionnels et sans avertissement de dépréciation (cherché dans tout
+  `Kernel`). Dans l'exemple 3, `NKENTSEU_USE_LEGACY_ASYNC` est un macro du projet client, défini par le fragment
+  lui-même ; l'exemple le compile tel quel, sans rien promettre du côté de NKThreading ;
+- exemples 6, 7 et 10 ne sont pas du code C++ (CMake, pseudo-code d'un script, texte du guide) et ne se compilent
+  pas ; `docs/migration-async.md` et `scripts/migrate_async_namespace.py`, cités par le guide, n'existent pas ;
+  l'exemple 6 cite aussi `NKENTSEU_WARN_ON_LEGACY_USAGE` (absent) et CMake (NKThreading se construit par Jenga) ;
+  « entseu::NkPromise » de l'étape 4 du guide est une coquille pour `nkentseu::NkPromise` ;
+- exemple 8 : `template<typename T> using NkPromise = ...;` est un schéma, pas du code ; le vrai alias est dans
+  `NkPromise.h` : `template <typename T> using NkPromise = ::nkentseu::threading::NkPromise<T>;` ;
+- exemple 9 : `gtest` et `EXPECT_TRUE` n'existent pas dans le code Nkentseu ; les deux vérifications deviennent des
+  `static_assert` et un contrôle affiché ; `using NkThread` : le type est dans `nkentseu::threading`, pas
+  dans `nkentseu` (`nkentseu::NkThread` n'existe pas, le compilateur le dit) ; `ModernPromise modern =
+  std::move(legacy)` devient `traits::NkMove(ancienne)` (une `NkPromise` ne se copie pas).
+
 ```cpp fragment
 // ---------------------------------------------------------------------
 // Exemple 1 : Code legacy utilisant les anciens aliases

@@ -29,7 +29,8 @@
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Alias de compatibilité : NkPromise et NkFuture accessibles depuis nkentseu, à remplacer par nkentseu::threading.
  * @ingroup LegacyCompatibility
- * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkPromise.md
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/promesse_alias.cpp (les fragments de a_compiler/NkPromise.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkPromise.md (trace des fragments)
  */
 
 #pragma once
