@@ -7,7 +7,7 @@ NKPlan	struct	(anonymous)::Abime	Damaged	Kernel/Runtime/NKPlan/banc/main.cpp
 NKPlan	field	(anonymous)::Abime::ligne	line	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	field	(anonymous)::Abime::nom	name	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	field	(anonymous)::Abime::phrase	sentence	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	field	(anonymous)::Abime::texte	text	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	field	(anonymous)::Abime::texte	text		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	function	(anonymous)::AireMm2	AreaMm2	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	function	(anonymous)::AireUnionBandes	BandsUnionArea	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::AireUnionBandes()::aire	area	Kernel/Runtime/NKPlan/banc/main.cpp	
@@ -15,12 +15,12 @@ NKPlan	local	(anonymous)::AireUnionBandes()::deb	start	Kernel/Runtime/NKPlan/ban
 NKPlan	local	(anonymous)::AireUnionBandes()::fin	end	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::AireUnionBandes()::haut	top	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::AireUnionBandes()::inserer	insert	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	local	(anonymous)::AireUnionBandes()::longueur	length	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	local	(anonymous)::AireUnionBandes()::longueur	length	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	(anonymous)::AireUnionBandes()::nb	count	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	parameter	(anonymous)::AireUnionBandes()::pas	step	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::AireUnionBandes()::rien	nothing	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	function	(anonymous)::Apres	After	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	parameter	(anonymous)::Apres()::cle	key	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	parameter	(anonymous)::Apres()::cle	key	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	parameter	(anonymous)::Apres()::fin	end	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	parameter	(anonymous)::Apres()::suite	next	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	struct	(anonymous)::Attendu	Expected	Kernel/Runtime/NKPlan/banc/main.cpp	
@@ -29,7 +29,7 @@ NKPlan	field	(anonymous)::Attendu::niveau	level	Kernel/Runtime/NKPlan/banc/main.
 NKPlan	field	(anonymous)::Attendu::piece	room	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	field	(anonymous)::Attendu::profondeur	depth	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	function	(anonymous)::AttributDe	AttributeOf	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	local	(anonymous)::AttributDe()::cle	key	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	local	(anonymous)::AttributDe()::cle	key	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	parameter	(anonymous)::AttributDe()::nom	name	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	function	(anonymous)::BancAllerRetour	BenchRoundTrip	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancAllerRetour()::distingue	distinguishes	Kernel/Runtime/NKPlan/banc/main.cpp	
@@ -46,12 +46,12 @@ NKPlan	local	(anonymous)::BancDessin()::lues	read	Kernel/Runtime/NKPlan/banc/mai
 NKPlan	local	(anonymous)::BancDessin()::meubles	furniture	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancDessin()::parLogement	perDwelling	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancDessin()::sansChevauchement	withoutOverlap	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	local	(anonymous)::BancDessin()::sortie	output	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	local	(anonymous)::BancDessin()::sortie	output	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	(anonymous)::BancDessin()::sortieM	outputM	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancDessin()::tous	all	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	function	(anonymous)::BancFormes	BenchShapes	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	parameter	(anonymous)::BancFormes()::(lambda)::operator()()::attendu	expected	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	local	(anonymous)::BancFormes()::(lambda)::operator()()::cote	side	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	local	(anonymous)::BancFormes()::(lambda)::operator()()::cote	side	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	parameter	(anonymous)::BancFormes()::(lambda)::operator()()::dos	back	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancFormes()::(lambda)::operator()()::loin	isFar	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	parameter	(anonymous)::BancFormes()::(lambda)::operator()()::mesure	measure	Kernel/Runtime/NKPlan/banc/main.cpp	
@@ -82,10 +82,10 @@ NKPlan	local	(anonymous)::BancFormes()::bords	edges	Kernel/Runtime/NKPlan/banc/m
 NKPlan	local	(anonymous)::BancFormes()::carre	square	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancFormes()::cercles	circles	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancFormes()::cesA	theseA	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	local	(anonymous)::BancFormes()::cle	key	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	local	(anonymous)::BancFormes()::cle	key	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	(anonymous)::BancFormes()::corde	chord	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancFormes()::cordes	chords	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	local	(anonymous)::BancFormes()::cote	side	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	local	(anonymous)::BancFormes()::cote	side	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	(anonymous)::BancFormes()::coupesDome	sectionsDome	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancFormes()::couverte	covered	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancFormes()::dans	isInside	Kernel/Runtime/NKPlan/banc/main.cpp	
@@ -133,7 +133,7 @@ NKPlan	local	(anonymous)::BancFormes()::kTexte	kText	Kernel/Runtime/NKPlan/banc/
 NKPlan	local	(anonymous)::BancFormes()::libre	free	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancFormes()::ligne	line	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancFormes()::lignes	lines	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	local	(anonymous)::BancFormes()::longueur	length	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	local	(anonymous)::BancFormes()::longueur	length	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	(anonymous)::BancFormes()::lue	readValue	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancFormes()::lues	readCount	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancFormes()::lus	readValues	Kernel/Runtime/NKPlan/banc/main.cpp	
@@ -175,11 +175,11 @@ NKPlan	local	(anonymous)::BancFormes()::selonX	alongX	Kernel/Runtime/NKPlan/banc
 NKPlan	local	(anonymous)::BancFormes()::sens	direction	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancFormes()::somme	sum	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancFormes()::sommet	vertex	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	local	(anonymous)::BancFormes()::sortie	output	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	local	(anonymous)::BancFormes()::sortie	output	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	(anonymous)::BancFormes()::sousToit	underRoof	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancFormes()::surContour	onOutline	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	local	(anonymous)::BancFormes()::texte	text	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	local	(anonymous)::BancFormes()::traits	strokes	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	local	(anonymous)::BancFormes()::texte	text	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
+NKPlan	local	(anonymous)::BancFormes()::traits	strokes	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	(anonymous)::BancFormes()::travers	across	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancFormes()::tremie	stairwell	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancFormes()::trous	holes	Kernel/Runtime/NKPlan/banc/main.cpp	
@@ -198,12 +198,12 @@ NKPlan	local	(anonymous)::BancMaquette()::kMurs	kWalls	Kernel/Runtime/NKPlan/ban
 NKPlan	local	(anonymous)::BancMaquette()::kPiece	kRoom	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancMaquette()::matieres	materials	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancMaquette()::murs	walls	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	local	(anonymous)::BancMaquette()::sortie	output	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	local	(anonymous)::BancMaquette()::sortie	output	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	(anonymous)::BancMaquette()::tout	all	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	function	(anonymous)::BancRefus	BenchRejections	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancRefus()::cas	testCase	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancRefus()::nom	name	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	local	(anonymous)::BancRefus()::texte	text	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	local	(anonymous)::BancRefus()::texte	text	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	function	(anonymous)::BancRegles	BenchRules	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	field	(anonymous)::BancRegles()::Violation::attendu	expected	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	field	(anonymous)::BancRegles()::Violation::nom	name	Kernel/Runtime/NKPlan/banc/main.cpp	
@@ -234,13 +234,13 @@ NKPlan	local	(anonymous)::BancVersion2()::relu	reread	Kernel/Runtime/NKPlan/banc
 NKPlan	local	(anonymous)::BancVersion2()::sens	direction	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	function	(anonymous)::BancVues	BenchViews	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancVues()::releve	survey	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	local	(anonymous)::BancVues()::sortie	output	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	local	(anonymous)::BancVues()::sortie	output	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	(anonymous)::BancVues()::voit	sees	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	function	(anonymous)::Brut	Raw	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	function	(anonymous)::CentreDessus	TopCenter	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	parameter	(anonymous)::CentreDessus()::nom	name	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	function	(anonymous)::ChangerRegle	ChangeRule	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	parameter	(anonymous)::ChangerRegle()::cle	key	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	parameter	(anonymous)::ChangerRegle()::cle	key	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	function	(anonymous)::Chercher	Find	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	parameter	(anonymous)::Chercher()::depuis	from	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	function	(anonymous)::Compter	Count	Kernel/Runtime/NKPlan/banc/main.cpp	
@@ -259,11 +259,11 @@ NKPlan	local	(anonymous)::Dire()::ecrits	written	Kernel/Runtime/NKPlan/banc/main
 NKPlan	function	(anonymous)::DivArrBanc	DivRoundBench	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	function	(anonymous)::Ecart	Gap	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	function	(anonymous)::Ecarts	Gaps	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	local	(anonymous)::Ecarts()::resume	summary	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	local	(anonymous)::Ecarts()::resume	summary	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	(anonymous)::Ecarts()::trouve	found	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	parameter	(anonymous)::Ecarts()::vu	seen	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	function	(anonymous)::EcrireTexte	WriteText	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	parameter	(anonymous)::EcrireTexte()::chemin	path	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	parameter	(anonymous)::EcrireTexte()::chemin	path	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	function	(anonymous)::Entier	Integer	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	function	(anonymous)::Enveloppe	Envelope	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::Enveloppe()::bat	bldg	Kernel/Runtime/NKPlan/banc/main.cpp	
@@ -290,13 +290,13 @@ NKPlan	function	(anonymous)::HauteursDistinctes	DistinctHeights	Kernel/Runtime/N
 NKPlan	parameter	(anonymous)::HauteursDistinctes()::nom	name	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	function	(anonymous)::LireDemi	ReadHalfUnits	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::LireDemi()::chiffre	digit	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	parameter	(anonymous)::LireDemi()::sortie	output	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	parameter	(anonymous)::LireDemi()::sortie	output	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	function	(anonymous)::LireObjTexte	ReadObjText	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::LireObjTexte()::chiffre	digit	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::LireObjTexte()::fin	end	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::LireObjTexte()::ligne	line	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	function	(anonymous)::LireTexte	ReadText	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	parameter	(anonymous)::LireTexte()::texte	text	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	parameter	(anonymous)::LireTexte()::texte	text	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	function	(anonymous)::Longueur	Length	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	function	(anonymous)::Lu4	Read4	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	function	(anonymous)::LuCentiemes	ReadHundredths	Kernel/Runtime/NKPlan/banc/main.cpp	
@@ -321,7 +321,7 @@ NKPlan	function	(anonymous)::Metre	Meter	Kernel/Runtime/NKPlan/banc/main.cpp
 NKPlan	parameter	(anonymous)::Metre()::unites	units	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	function	(anonymous)::ModeFichier	FileMode	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::ModeFichier()::brut	raw	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	parameter	(anonymous)::ModeFichier()::chemin	path	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	parameter	(anonymous)::ModeFichier()::chemin	path	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	parameter	(anonymous)::ModeFichier()::dessin	drawing	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::ModeFichier()::ecrit	writes	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::ModeFichier()::egaux	equal	Kernel/Runtime/NKPlan/banc/main.cpp	
@@ -331,11 +331,11 @@ NKPlan	parameter	(anonymous)::ModeFichier()::maquette	model	Kernel/Runtime/NKPla
 NKPlan	local	(anonymous)::ModeFichier()::matieres	materials	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::ModeFichier()::releve	survey	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::ModeFichier()::relu	reread	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	local	(anonymous)::ModeFichier()::resume	summary	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	parameter	(anonymous)::ModeFichier()::sortie	output	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	local	(anonymous)::ModeFichier()::resume	summary	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
+NKPlan	parameter	(anonymous)::ModeFichier()::sortie	output	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	function	(anonymous)::Niveau	Level	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	function	(anonymous)::NomDeBase	BaseName	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	parameter	(anonymous)::NomDeBase()::chemin	path	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	parameter	(anonymous)::NomDeBase()::chemin	path	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	struct	(anonymous)::ObjLu	ReadObj	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	field	(anonymous)::ObjLu::noms	names	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	field	(anonymous)::ObjLu::objetFace	objectFace	Kernel/Runtime/NKPlan/banc/main.cpp	
@@ -361,7 +361,7 @@ NKPlan	parameter	(anonymous)::OuverturesAttendues()::(lambda)::operator()()::nom
 NKPlan	local	(anonymous)::OuverturesAttendues()::(lambda)::operator()()::plafond	ceiling	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::OuverturesAttendues()::exterieur	exterior	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::OuverturesAttendues()::poser	place	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	parameter	(anonymous)::Page()::cle	key	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	parameter	(anonymous)::Page()::cle	key	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	parameter	(anonymous)::Page()::debut	start	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	parameter	(anonymous)::Page()::echelle	scale	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	parameter	(anonymous)::Page()::fin	end	Kernel/Runtime/NKPlan/banc/main.cpp	
@@ -412,7 +412,7 @@ NKPlan	local	(anonymous)::VerifierDessin()::kSymboles	kSymbols	Kernel/Runtime/NK
 NKPlan	local	(anonymous)::VerifierDessin()::lisible	readable	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::VerifierDessin()::lus	readCount	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::VerifierDessin()::murs	walls	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	local	(anonymous)::VerifierDessin()::numero	number	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	local	(anonymous)::VerifierDessin()::numero	number	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	(anonymous)::VerifierDessin()::portes	doors	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::VerifierDessin()::suite	next	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	parameter	(anonymous)::VerifierDessin()::surfacesLues	surfacesRead	Kernel/Runtime/NKPlan/banc/main.cpp	
@@ -446,7 +446,7 @@ NKPlan	local	(anonymous)::VerifierVues()::echC	scaleC	Kernel/Runtime/NKPlan/banc
 NKPlan	local	(anonymous)::VerifierVues()::escaliers	stairs	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::VerifierVues()::fin	end	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::VerifierVues()::horsProto	outsideProto	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	local	(anonymous)::VerifierVues()::longueur	length	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	local	(anonymous)::VerifierVues()::longueur	length	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	(anonymous)::VerifierVues()::marches	steps	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::VerifierVues()::nb	count	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::VerifierVues()::pieces	rooms	Kernel/Runtime/NKPlan/banc/main.cpp	
@@ -485,7 +485,7 @@ NKPlan	variable	(anonymous)::ouverturesParNiveau	openingsPerLevel	Kernel/Runtime
 NKPlan	local	main()::dessin	drawing	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	main()::fichier	file	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	main()::maquette	model	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	local	main()::sortie	output	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	local	main()::sortie	output	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	enumerator	nkentseu::plan::(anonymous)::(unnamed enum)::kMatBetonSol	kMatConcreteFloor	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	enumerator	nkentseu::plan::(anonymous)::(unnamed enum)::kMatCadre	kMatFrame	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	enumerator	nkentseu::plan::(anonymous)::(unnamed enum)::kMatCarrelage	kMatTiling	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
@@ -510,7 +510,7 @@ NKPlan	field	nkentseu::plan::(anonymous)::BordLibre::piece	room	Kernel/Runtime/N
 NKPlan	field	nkentseu::plan::(anonymous)::BordLibre::selonX	alongX	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	function	nkentseu::plan::(anonymous)::BordsLibres	FreeEdges	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::BordsLibres()::ajouter	add	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
-NKPlan	local	nkentseu::plan::(anonymous)::BordsLibres()::cote	side	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
+NKPlan	local	nkentseu::plan::(anonymous)::BordsLibres()::cote	side	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::(anonymous)::BordsLibres()::courant	current	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::BordsLibres()::couvert	covered	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::BordsLibres()::couverts	coveredRects	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
@@ -521,7 +521,7 @@ NKPlan	local	nkentseu::plan::(anonymous)::BordsLibres()::ouvert	open	Kernel/Runt
 NKPlan	local	nkentseu::plan::(anonymous)::BordsLibres()::pas	step	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::BordsLibres()::retrait	inset	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::BordsLibres()::selonX	alongX	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
-NKPlan	parameter	nkentseu::plan::(anonymous)::BordsLibres()::sortie	output	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
+NKPlan	parameter	nkentseu::plan::(anonymous)::BordsLibres()::sortie	output	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	function	nkentseu::plan::(anonymous)::Cachee	Hidden	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Cachee()::contours	outlines	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Cachee()::couvert	covered	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
@@ -550,14 +550,14 @@ NKPlan	function	nkentseu::plan::(anonymous)::CouleurCoupee	CutColor	Kernel/Runti
 NKPlan	function	nkentseu::plan::(anonymous)::CouleurVue	ViewColor	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::CouleurVue()::recul	setback	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	function	nkentseu::plan::(anonymous)::Coupe	Section	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
-NKPlan	local	nkentseu::plan::(anonymous)::Coupe()::cle	key	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
+NKPlan	local	nkentseu::plan::(anonymous)::Coupe()::cle	key	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::(anonymous)::Coupe()::contourS	outlineS	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::Coupe()::coupeA	sectionA	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Coupe()::coupees	cut	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Coupe()::coupeesS	cutS	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Coupe()::fond	background	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Coupe()::loin	beyond	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
-NKPlan	local	nkentseu::plan::(anonymous)::Coupe()::longueur	length	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
+NKPlan	local	nkentseu::plan::(anonymous)::Coupe()::longueur	length	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::(anonymous)::Coupe()::nb	count	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Coupe()::zbas	zBottom	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	struct	nkentseu::plan::(anonymous)::Curseur	Cursor	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
@@ -565,32 +565,32 @@ NKPlan	method	nkentseu::plan::(anonymous)::Curseur::Echec	Failure	Kernel/Runtime
 NKPlan	parameter	nkentseu::plan::(anonymous)::Curseur::Echec()::phrase	sentence	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	method	nkentseu::plan::(anonymous)::Curseur::Fin	End	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	method	nkentseu::plan::(anonymous)::Curseur::Fini	Finished	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
-NKPlan	parameter	nkentseu::plan::(anonymous)::Curseur::Ident()::sortie	output	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
+NKPlan	parameter	nkentseu::plan::(anonymous)::Curseur::Ident()::sortie	output	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	method	nkentseu::plan::(anonymous)::Curseur::Manque	Missing	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	method	nkentseu::plan::(anonymous)::Curseur::Mot	Word	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::Curseur::Mot()::attendu	expected	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	method	nkentseu::plan::(anonymous)::Curseur::Nombre	Number	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
-NKPlan	parameter	nkentseu::plan::(anonymous)::Curseur::Nombre()::sortie	output	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
+NKPlan	parameter	nkentseu::plan::(anonymous)::Curseur::Nombre()::sortie	output	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	method	nkentseu::plan::(anonymous)::Curseur::Sens	Direction	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
-NKPlan	parameter	nkentseu::plan::(anonymous)::Curseur::Sens()::sortie	output	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
+NKPlan	parameter	nkentseu::plan::(anonymous)::Curseur::Sens()::sortie	output	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	parameter	nkentseu::plan::(anonymous)::Curseur::Si()::mot	word	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	method	nkentseu::plan::(anonymous)::Curseur::Texte	Text	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
-NKPlan	parameter	nkentseu::plan::(anonymous)::Curseur::Texte()::sortie	output	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
+NKPlan	parameter	nkentseu::plan::(anonymous)::Curseur::Texte()::sortie	output	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	field	nkentseu::plan::(anonymous)::Curseur::ligne	line	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	function	nkentseu::plan::(anonymous)::Dans4	In4	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanSurfaces.cpp	
 NKPlan	function	nkentseu::plan::(anonymous)::DansPoly	InPoly	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	function	nkentseu::plan::(anonymous)::DansSalle	InHall	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
-NKPlan	function	nkentseu::plan::(anonymous)::Decouper	Split	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
+NKPlan	function	nkentseu::plan::(anonymous)::Decouper	Split		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::(anonymous)::Decouper()::ajouter	add	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Decouper()::debut	start	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Decouper()::ferme	closed	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Decouper()::libre	free	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Decouper()::libreR	freeR	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::Decouper()::phrase	sentence	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
-NKPlan	parameter	nkentseu::plan::(anonymous)::Decouper()::sortie	output	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
+NKPlan	parameter	nkentseu::plan::(anonymous)::Decouper()::sortie	output	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	function	nkentseu::plan::(anonymous)::DemiMur2	HalfWall2	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	
 NKPlan	function	nkentseu::plan::(anonymous)::DessinerFormes	DrawShapes	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
-NKPlan	local	nkentseu::plan::(anonymous)::DessinerFormes()::balayage	sweep	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
+NKPlan	local	nkentseu::plan::(anonymous)::DessinerFormes()::balayage	sweep	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::(anonymous)::DessinerFormes()::cotePetit	smallSide	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::DessinerFormes()::depart	start	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::DessinerFormes()::noir	black	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
@@ -630,10 +630,10 @@ NKPlan	field	nkentseu::plan::(anonymous)::Etendue::vide	empty	Kernel/Runtime/NKP
 NKPlan	function	nkentseu::plan::(anonymous)::Exterieur	Exterior	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Facade()::aMur	hasWall	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Facade()::cachee	hidden	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
-NKPlan	local	nkentseu::plan::(anonymous)::Facade()::cle	key	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
+NKPlan	local	nkentseu::plan::(anonymous)::Facade()::cle	key	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::(anonymous)::Facade()::contourS	outlineS	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Facade()::fond	background	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
-NKPlan	local	nkentseu::plan::(anonymous)::Facade()::longueur	length	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
+NKPlan	local	nkentseu::plan::(anonymous)::Facade()::longueur	length	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::(anonymous)::Facade()::mur	wall	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Facade()::nb	count	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Facade()::nom	name	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
@@ -647,11 +647,11 @@ NKPlan	local	nkentseu::plan::(anonymous)::Facade()::zbas	zBottom	Kernel/Runtime/
 NKPlan	function	nkentseu::plan::(anonymous)::FenetresEgales	EqualWindows	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	function	nkentseu::plan::(anonymous)::Formes	Shapes	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Formes()::(lambda)::operator()()::bas	bottom	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
-NKPlan	parameter	nkentseu::plan::(anonymous)::Formes()::(lambda)::operator()()::cote	side	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
+NKPlan	parameter	nkentseu::plan::(anonymous)::Formes()::(lambda)::operator()()::cote	side	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::(anonymous)::Formes()::(lambda)::operator()()::haut	top	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::Formes()::(lambda)::operator()()::quatreSommets	fourVertices	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Formes()::aplat	fill	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
-NKPlan	local	nkentseu::plan::(anonymous)::Formes()::balayage	sweep	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
+NKPlan	local	nkentseu::plan::(anonymous)::Formes()::balayage	sweep	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	parameter	nkentseu::plan::(anonymous)::Formes()::bat	bldg	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Formes()::bout	end	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Formes()::course	run	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
@@ -676,13 +676,13 @@ NKPlan	local	nkentseu::plan::(anonymous)::Formes()::sol	floor	Kernel/Runtime/NKP
 NKPlan	parameter	nkentseu::plan::(anonymous)::Formes()::sousDalle	underSlab	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Formes()::toutLeTour	allTheTurn	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Formes()::tremie	stairwell	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
-NKPlan	local	nkentseu::plan::(anonymous)::Formes()::versPlus	towardPlus	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
+NKPlan	local	nkentseu::plan::(anonymous)::Formes()::versPlus	towardPlus	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	function	nkentseu::plan::(anonymous)::Genre	Kind	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanSurfaces.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Genre()::vide	empty	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanSurfaces.cpp	
 NKPlan	function	nkentseu::plan::(anonymous)::HauteurFr	HeightFr	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	struct	nkentseu::plan::(anonymous)::Jeton	Token	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	field	nkentseu::plan::(anonymous)::Jeton::cite	cites	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
-NKPlan	field	nkentseu::plan::(anonymous)::Jeton::texte	text	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
+NKPlan	field	nkentseu::plan::(anonymous)::Jeton::texte	text		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	function	nkentseu::plan::(anonymous)::LargeurNette2	NetWidth2	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	
 NKPlan	function	nkentseu::plan::(anonymous)::Ligne	Line	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	function	nkentseu::plan::(anonymous)::LireForme	ReadShape	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
@@ -720,7 +720,7 @@ NKPlan	function	nkentseu::plan::(anonymous)::MurPoly	PolyWall	Kernel/Runtime/NKP
 NKPlan	local	nkentseu::plan::(anonymous)::MurPoly()::(lambda)::operator()()::bout	end	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::MurPoly()::(lambda)::operator()()::plein	solid	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	struct	nkentseu::plan::(anonymous)::MurPoly()::OuverturePoly	PolyOpening	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
-NKPlan	field	nkentseu::plan::(anonymous)::MurPoly()::OuverturePoly::cote	side	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
+NKPlan	field	nkentseu::plan::(anonymous)::MurPoly()::OuverturePoly::cote	side		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::(anonymous)::MurPoly()::fin	end	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::MurPoly()::hauteur	height	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::MurPoly()::interieure	interior	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
@@ -781,7 +781,7 @@ NKPlan	local	nkentseu::plan::(anonymous)::OuverturesCourbes()::rangO	rankO	Kerne
 NKPlan	function	nkentseu::plan::(anonymous)::OuverturesDeFacade	FacadeOpenings	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::OuverturesDeFacade()::(lambda)::operator()()::bas	bottom	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::OuverturesDeFacade()::(lambda)::operator()()::centre	center	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
-NKPlan	local	nkentseu::plan::(anonymous)::OuverturesDeFacade()::(lambda)::operator()()::cote	side	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
+NKPlan	local	nkentseu::plan::(anonymous)::OuverturesDeFacade()::(lambda)::operator()()::cote	side	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	parameter	nkentseu::plan::(anonymous)::OuverturesDeFacade()::(lambda)::operator()()::fermee	closed	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::OuverturesDeFacade()::(lambda)::operator()()::haut	top	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::OuverturesDeFacade()::(lambda)::operator()()::largeur	width	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
@@ -836,7 +836,7 @@ NKPlan	field	nkentseu::plan::(anonymous)::Repere::ech	scale	Kernel/Runtime/NKPla
 NKPlan	function	nkentseu::plan::(anonymous)::SectionSolide	SolidSection	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	function	nkentseu::plan::(anonymous)::SensTexte	DirectionText	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	function	nkentseu::plan::(anonymous)::Sol	Floor	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
-NKPlan	parameter	nkentseu::plan::(anonymous)::Sol()::longueur	length	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
+NKPlan	parameter	nkentseu::plan::(anonymous)::Sol()::longueur	length	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	parameter	nkentseu::plan::(anonymous)::Sol()::zbas	zBottom	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	function	nkentseu::plan::(anonymous)::Sommet	Vertex	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	function	nkentseu::plan::(anonymous)::Temoin	Witness	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
@@ -844,16 +844,16 @@ NKPlan	function	nkentseu::plan::(anonymous)::TonMur	WallTone	Kernel/Runtime/NKPl
 NKPlan	function	nkentseu::plan::(anonymous)::Trait	Stroke	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::Trait()::couleur	color	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	function	nkentseu::plan::(anonymous)::Tremie	Stairwell	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
-NKPlan	local	nkentseu::plan::(anonymous)::Tremie()::balayage	sweep	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
+NKPlan	local	nkentseu::plan::(anonymous)::Tremie()::balayage	sweep	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::(anonymous)::Tremie()::depart	start	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::Tremie()::hEtage	hStorey	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::Tremie()::rayon	radius	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Tremie()::sens	direction	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	function	nkentseu::plan::(anonymous)::TrierAngles	SortAngles	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	function	nkentseu::plan::(anonymous)::TrierPar	SortBy	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
-NKPlan	parameter	nkentseu::plan::(anonymous)::TrierPar()::cle	key	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
+NKPlan	parameter	nkentseu::plan::(anonymous)::TrierPar()::cle	key	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	parameter	nkentseu::plan::(anonymous)::TrierPar()::ordre	order	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
-NKPlan	function	nkentseu::plan::(anonymous)::TrierUniques	SortUnique	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
+NKPlan	function	nkentseu::plan::(anonymous)::TrierUniques	SortUnique		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	function	nkentseu::plan::(anonymous)::ValeursEgales	EqualValues	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	function	nkentseu::plan::(anonymous)::VerifierNiveau	CheckLevel	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::VerifierNiveau()::(lambda)::operator()()::phrase	sentence	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
@@ -890,18 +890,18 @@ NKPlan	variable	nkentseu::plan::NK_PLAN_QUARTS_PAR_M2	NK_PLAN_QUARTERS_PER_M2
 NKPlan	variable	nkentseu::plan::NK_PLAN_SEGMENTS_TOUR	NK_PLAN_SEGMENTS_PER_TURN		
 NKPlan	variable	nkentseu::plan::NK_PLAN_VANTAIL	NK_PLAN_DOOR_LEAF		
 NKPlan	variable	nkentseu::plan::NK_PLAN_VERRE	NK_PLAN_GLASS		
-NKPlan	function	nkentseu::plan::NkPlanAireDemi	NkPlanAreaHalfUnits	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
-NKPlan	function	nkentseu::plan::NkPlanAireMoins	NkPlanAreaMinus	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanSurfaces.cpp	
+NKPlan	function	nkentseu::plan::NkPlanAireDemi	NkPlanAreaHalfUnits		25/12 : portée élargie (en-têtes et appelants)
+NKPlan	function	nkentseu::plan::NkPlanAireMoins	NkPlanAreaMinus		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanAireMoins()::couvert	covered	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanSurfaces.cpp	
 NKPlan	local	nkentseu::plan::NkPlanAireMoins()::dedans	inside	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanSurfaces.cpp	
-NKPlan	function	nkentseu::plan::NkPlanAireUnionDemi	NkPlanUnionAreaHalfUnits	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
+NKPlan	function	nkentseu::plan::NkPlanAireUnionDemi	NkPlanUnionAreaHalfUnits		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	struct	nkentseu::plan::NkPlanAireUnionDemi()::Cote	Edge	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
 NKPlan	local	nkentseu::plan::NkPlanAireUnionDemi()::aire	area	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
 NKPlan	local	nkentseu::plan::NkPlanAireUnionDemi()::cotes	edges	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
 NKPlan	local	nkentseu::plan::NkPlanAireUnionDemi()::deb	starts	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
 NKPlan	local	nkentseu::plan::NkPlanAireUnionDemi()::debut	firstSide	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
 NKPlan	local	nkentseu::plan::NkPlanAireUnionDemi()::fin	end	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
-NKPlan	local	nkentseu::plan::NkPlanAireUnionDemi()::longueur	length	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
+NKPlan	local	nkentseu::plan::NkPlanAireUnionDemi()::longueur	length	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanAireUnionDemi()::trier	sort	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
 NKPlan	function	nkentseu::plan::NkPlanArrondi	NkPlanRound		
 NKPlan	struct	nkentseu::plan::NkPlanBatiment	NkPlanBuilding		
@@ -916,7 +916,7 @@ NKPlan	field	nkentseu::plan::NkPlanBoite::objet	object
 NKPlan	struct	nkentseu::plan::NkPlanCote	NkPlanDimension		
 NKPlan	field	nkentseu::plan::NkPlanCote::decalage	offset		
 NKPlan	field	nkentseu::plan::NkPlanCote::texte	text		
-NKPlan	function	nkentseu::plan::NkPlanCotePoint	NkPlanSidePoint	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
+NKPlan	function	nkentseu::plan::NkPlanCotePoint	NkPlanSidePoint		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	struct	nkentseu::plan::NkPlanCotePoly	NkPlanPolySide		
 NKPlan	field	nkentseu::plan::NkPlanCotePoly::coins	corners		
 NKPlan	field	nkentseu::plan::NkPlanCotePoly::longueur	length		
@@ -935,14 +935,14 @@ NKPlan	field	nkentseu::plan::NkPlanDocument::titre	title
 NKPlan	struct	nkentseu::plan::NkPlanEcart	NkPlanDeviation		
 NKPlan	field	nkentseu::plan::NkPlanEcart::phrase	sentence		
 NKPlan	field	nkentseu::plan::NkPlanEcart::regle	rule		
-NKPlan	function	nkentseu::plan::NkPlanEchelleNiveau	NkPlanLevelScale	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
-NKPlan	function	nkentseu::plan::NkPlanEcrire	NkPlanWrite	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
+NKPlan	function	nkentseu::plan::NkPlanEchelleNiveau	NkPlanLevelScale		25/12 : portée élargie (en-têtes et appelants)
+NKPlan	function	nkentseu::plan::NkPlanEcrire	NkPlanWrite		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanEcrire()::liste	list	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	local	nkentseu::plan::NkPlanEcrire()::oublieEp	forgetsEp	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	local	nkentseu::plan::NkPlanEcrire()::oublieSens	forgetsDirection	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
-NKPlan	function	nkentseu::plan::NkPlanEcrireFichier	NkPlanWriteFile	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
-NKPlan	parameter	nkentseu::plan::NkPlanEcrireFichier()::chemin	path	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
-NKPlan	function	nkentseu::plan::NkPlanEgaux	NkPlanEqual	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
+NKPlan	function	nkentseu::plan::NkPlanEcrireFichier	NkPlanWriteFile		25/12 : portée élargie (en-têtes et appelants)
+NKPlan	parameter	nkentseu::plan::NkPlanEcrireFichier()::chemin	path	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
+NKPlan	function	nkentseu::plan::NkPlanEgaux	NkPlanEqual		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanEgaux()::egal	equal	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	local	nkentseu::plan::NkPlanEgaux()::lieu	place	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	parameter	nkentseu::plan::NkPlanEgaux()::ou	where	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
@@ -972,15 +972,15 @@ NKPlan	field	nkentseu::plan::NkPlanForme::matiere	material
 NKPlan	field	nkentseu::plan::NkPlanForme::muet	nameHidden		
 NKPlan	field	nkentseu::plan::NkPlanForme::nom	name		
 NKPlan	field	nkentseu::plan::NkPlanForme::pente	pitch		
-NKPlan	function	nkentseu::plan::NkPlanFormeContour	NkPlanShapeOutline	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
-NKPlan	parameter	nkentseu::plan::NkPlanFormeContour()::retraitDemi	insetHalf	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
-NKPlan	parameter	nkentseu::plan::NkPlanFormeContour()::sortie	output	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
-NKPlan	function	nkentseu::plan::NkPlanFormeEpaisseur	NkPlanShapeThickness	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
-NKPlan	function	nkentseu::plan::NkPlanFormeIndex	NkPlanShapeIndex	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
-NKPlan	function	nkentseu::plan::NkPlanFormeRayon	NkPlanShapeRadius	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
-NKPlan	function	nkentseu::plan::NkPlanFormeSol	NkPlanShapeFloor	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
+NKPlan	function	nkentseu::plan::NkPlanFormeContour	NkPlanShapeOutline		25/12 : portée élargie (en-têtes et appelants)
+NKPlan	parameter	nkentseu::plan::NkPlanFormeContour()::retraitDemi	insetHalf	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
+NKPlan	parameter	nkentseu::plan::NkPlanFormeContour()::sortie	output	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
+NKPlan	function	nkentseu::plan::NkPlanFormeEpaisseur	NkPlanShapeThickness		25/12 : portée élargie (en-têtes et appelants)
+NKPlan	function	nkentseu::plan::NkPlanFormeIndex	NkPlanShapeIndex		25/12 : portée élargie (en-têtes et appelants)
+NKPlan	function	nkentseu::plan::NkPlanFormeRayon	NkPlanShapeRadius		25/12 : portée élargie (en-têtes et appelants)
+NKPlan	function	nkentseu::plan::NkPlanFormeSol	NkPlanShapeFloor		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanFormeSol()::brut	raw	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
-NKPlan	parameter	nkentseu::plan::NkPlanFormeSol()::sortie	output	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
+NKPlan	parameter	nkentseu::plan::NkPlanFormeSol()::sortie	output	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	enum	nkentseu::plan::NkPlanGenreBoite	NkPlanBoxKind		
 NKPlan	enumerator	nkentseu::plan::NkPlanGenreBoite::NK_AUTOUR_OUVERTURE	NK_PlanBoxKind_Around_Opening		
 NKPlan	enumerator	nkentseu::plan::NkPlanGenreBoite::NK_COLONNE	NK_PlanBoxKind_Column		
@@ -1006,26 +1006,26 @@ NKPlan	enum	nkentseu::plan::NkPlanGenreMur	NkPlanWallKind
 NKPlan	enumerator	nkentseu::plan::NkPlanGenreMur::NK_EXT	NK_PlanWallKind_Exterior		
 NKPlan	enumerator	nkentseu::plan::NkPlanGenreMur::NK_INT	NK_PlanWallKind_Interior		
 NKPlan	enumerator	nkentseu::plan::NkPlanGenreMur::NK_MURET	NK_PlanWallKind_Low_Wall		
-NKPlan	function	nkentseu::plan::NkPlanHtmlDossier	NkPlanHtmlDrawingSet	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
+NKPlan	function	nkentseu::plan::NkPlanHtmlDossier	NkPlanHtmlDrawingSet		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanHtmlDossier()::maquette	model	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanHtmlDossier()::masse	mass	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
-NKPlan	local	nkentseu::plan::NkPlanHtmlDossier()::numero	number	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
-NKPlan	function	nkentseu::plan::NkPlanLire	NkPlanRead	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
+NKPlan	local	nkentseu::plan::NkPlanHtmlDossier()::numero	number	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
+NKPlan	function	nkentseu::plan::NkPlanLire	NkPlanRead		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanLire()::bat	bldg	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	local	nkentseu::plan::NkPlanLire()::entete	header	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	parameter	nkentseu::plan::NkPlanLire()::erreur	error	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.h	
 NKPlan	local	nkentseu::plan::NkPlanLire()::fin	end	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	local	nkentseu::plan::NkPlanLire()::laxiste	lax	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	local	nkentseu::plan::NkPlanLire()::liste	list	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
-NKPlan	parameter	nkentseu::plan::NkPlanLire()::longueur	length	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
+NKPlan	parameter	nkentseu::plan::NkPlanLire()::longueur	length	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanLire()::mot	word	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	local	nkentseu::plan::NkPlanLire()::niv	level	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
-NKPlan	local	nkentseu::plan::NkPlanLire()::numero	number	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
+NKPlan	local	nkentseu::plan::NkPlanLire()::numero	number	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanLire()::phrase	sentence	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	local	nkentseu::plan::NkPlanLire()::tete	head	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
-NKPlan	parameter	nkentseu::plan::NkPlanLire()::texte	text	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
-NKPlan	function	nkentseu::plan::NkPlanLireFichier	NkPlanReadFile	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
-NKPlan	parameter	nkentseu::plan::NkPlanLireFichier()::chemin	path	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
+NKPlan	parameter	nkentseu::plan::NkPlanLire()::texte	text	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
+NKPlan	function	nkentseu::plan::NkPlanLireFichier	NkPlanReadFile		25/12 : portée élargie (en-têtes et appelants)
+NKPlan	parameter	nkentseu::plan::NkPlanLireFichier()::chemin	path	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	parameter	nkentseu::plan::NkPlanLireFichier()::erreur	error	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.h	
 NKPlan	struct	nkentseu::plan::NkPlanMaquette	NkPlanModel		
 NKPlan	field	nkentseu::plan::NkPlanMaquette::boites	boxes		
@@ -1036,7 +1036,7 @@ NKPlan	field	nkentseu::plan::NkPlanMaquette::ouverturesCourbes	curvedOpenings
 NKPlan	field	nkentseu::plan::NkPlanMaquette::sansMur	unplacedOpenings		
 NKPlan	field	nkentseu::plan::NkPlanMaquette::solides	solids		
 NKPlan	field	nkentseu::plan::NkPlanMaquette::vitrages	glazings		
-NKPlan	function	nkentseu::plan::NkPlanMaquetteConstruire	NkPlanBuildModel	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
+NKPlan	function	nkentseu::plan::NkPlanMaquetteConstruire	NkPlanBuildModel		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	parameter	nkentseu::plan::NkPlanMaquetteConstruire()::(lambda)::operator()()::bas	bottom	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	parameter	nkentseu::plan::NkPlanMaquetteConstruire()::(lambda)::operator()()::centre	center	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	parameter	nkentseu::plan::NkPlanMaquetteConstruire()::(lambda)::operator()()::classe	category	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
@@ -1081,15 +1081,15 @@ NKPlan	local	nkentseu::plan::NkPlanMaquetteConstruire()::rangee	row	Kernel/Runti
 NKPlan	local	nkentseu::plan::NkPlanMaquetteConstruire()::sorte	kind	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::NkPlanMaquetteConstruire()::sousDalle	underSlab	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::NkPlanMaquetteConstruire()::sousToit	underRoof	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
-NKPlan	local	nkentseu::plan::NkPlanMaquetteConstruire()::versPlus	towardPlus	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
-NKPlan	function	nkentseu::plan::NkPlanMaquetteMtl	NkPlanModelMtl	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
+NKPlan	local	nkentseu::plan::NkPlanMaquetteConstruire()::versPlus	towardPlus	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
+NKPlan	function	nkentseu::plan::NkPlanMaquetteMtl	NkPlanModelMtl		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanMaquetteMtl()::utilisee	used	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
-NKPlan	function	nkentseu::plan::NkPlanMaquetteObj	NkPlanModelObj	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
+NKPlan	function	nkentseu::plan::NkPlanMaquetteObj	NkPlanModelObj		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanMaquetteObj()::manque	missing	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::NkPlanMaquetteObj()::normales	normals	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::NkPlanMaquetteObj()::retournes	flipped	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::NkPlanMaquetteObj()::vide	empty	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
-NKPlan	function	nkentseu::plan::NkPlanMaquetteVues	NkPlanModelViews	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
+NKPlan	function	nkentseu::plan::NkPlanMaquetteVues	NkPlanModelViews		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	parameter	nkentseu::plan::NkPlanMaquetteVues()::(lambda)::operator()()::couleur	color	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::NkPlanMaquetteVues()::avant	before	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::NkPlanMaquetteVues()::cadre	frame	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
@@ -1102,30 +1102,30 @@ NKPlan	local	nkentseu::plan::NkPlanMaquetteVues()::sol	floor	Kernel/Runtime/NKPl
 NKPlan	local	nkentseu::plan::NkPlanMaquetteVues()::sud	south	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::NkPlanMaquetteVues()::trait	stroke	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::NkPlanMaquetteVues()::verre	glass	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
-NKPlan	function	nkentseu::plan::NkPlanMarchesDroites	NkPlanStraightStairSteps	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
+NKPlan	function	nkentseu::plan::NkPlanMarchesDroites	NkPlanStraightStairSteps		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	struct	nkentseu::plan::NkPlanMeuble	NkPlanFurnitureItem		
 NKPlan	field	nkentseu::plan::NkPlanMeuble::largeur	width		
 NKPlan	field	nkentseu::plan::NkPlanMeuble::nom	name		
 NKPlan	field	nkentseu::plan::NkPlanMeuble::profondeur	depth		
-NKPlan	function	nkentseu::plan::NkPlanMeublesDe	NkPlanFurnitureOf	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
+NKPlan	function	nkentseu::plan::NkPlanMeublesDe	NkPlanFurnitureOf		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	parameter	nkentseu::plan::NkPlanMeublesDe()::(lambda)::operator()()::largeur	width	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	parameter	nkentseu::plan::NkPlanMeublesDe()::(lambda)::operator()()::nom	name	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	parameter	nkentseu::plan::NkPlanMeublesDe()::(lambda)::operator()()::profondeur	depth	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanMeublesDe()::mettre	put	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
-NKPlan	parameter	nkentseu::plan::NkPlanMeublesDe()::sortie	output	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
+NKPlan	parameter	nkentseu::plan::NkPlanMeublesDe()::sortie	output	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	struct	nkentseu::plan::NkPlanMurDeduit	NkPlanDerivedWall		
 NKPlan	field	nkentseu::plan::NkPlanMurDeduit::epaisseur	thickness		
 NKPlan	field	nkentseu::plan::NkPlanMurDeduit::genre	kind		
 NKPlan	field	nkentseu::plan::NkPlanMurDeduit::pieceA	roomA		
 NKPlan	field	nkentseu::plan::NkPlanMurDeduit::pieceB	roomB		
 NKPlan	field	nkentseu::plan::NkPlanMurDeduit::sens	orientation		
-NKPlan	function	nkentseu::plan::NkPlanMurs	NkPlanWalls	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanSurfaces.cpp	
+NKPlan	function	nkentseu::plan::NkPlanMurs	NkPlanWalls		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanMurs()::brut	raw	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanSurfaces.cpp	
 NKPlan	local	nkentseu::plan::NkPlanMurs()::cloisonsEpaisses	thickPartitions	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanSurfaces.cpp	
 NKPlan	local	nkentseu::plan::NkPlanMurs()::mur	wall	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanSurfaces.cpp	
 NKPlan	local	nkentseu::plan::NkPlanMurs()::passe	pass	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanSurfaces.cpp	
 NKPlan	local	nkentseu::plan::NkPlanMurs()::sonde4	probe4	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanSurfaces.cpp	
-NKPlan	parameter	nkentseu::plan::NkPlanMurs()::sortie	output	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanSurfaces.cpp	
+NKPlan	parameter	nkentseu::plan::NkPlanMurs()::sortie	output	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	enumerator	nkentseu::plan::NkPlanMutation::NK_AUCUNE	NK_PlanMutation_None		
 NKPlan	enumerator	nkentseu::plan::NkPlanMutation::NK_CLOISON_COMME_MUR	NK_PlanMutation_Partition_As_Wall		
 NKPlan	enumerator	nkentseu::plan::NkPlanMutation::NK_DESSIN_COTES_SERREES	NK_PlanMutation_Drawing_Tight_Dimensions		
@@ -1183,9 +1183,9 @@ NKPlan	enumerator	nkentseu::plan::NkPlanMutation::NK_OUVERTS_IGNORES	NK_PlanMuta
 NKPlan	enumerator	nkentseu::plan::NkPlanMutation::NK_REGLES_MUETTES	NK_PlanMutation_Silent_Rules		
 NKPlan	enumerator	nkentseu::plan::NkPlanMutation::NK_SANS_MUR_IGNORE	NK_PlanMutation_No_Wall_Ignored		
 NKPlan	enumerator	nkentseu::plan::NkPlanMutation::NK_USAGES_NAIFS	NK_PlanMutation_Naive_Uses		
-NKPlan	function	nkentseu::plan::NkPlanMutationActive	NkPlanActiveMutation	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
+NKPlan	function	nkentseu::plan::NkPlanMutationActive	NkPlanActiveMutation		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	struct	nkentseu::plan::NkPlanMutationActive()::Nom	Name	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
-NKPlan	field	nkentseu::plan::NkPlanMutationActive()::Nom::texte	text	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
+NKPlan	field	nkentseu::plan::NkPlanMutationActive()::Nom::texte	text		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	field	nkentseu::plan::NkPlanMutationActive()::Nom::valeur	value	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	local	nkentseu::plan::NkPlanMutationActive()::kFormes	kShapes	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	local	nkentseu::plan::NkPlanMutationActive()::lue	read	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
@@ -1201,13 +1201,13 @@ NKPlan	field	nkentseu::plan::NkPlanNiveau::pieces	rooms
 NKPlan	field	nkentseu::plan::NkPlanNiveau::pleins	solidWalls		
 NKPlan	field	nkentseu::plan::NkPlanNiveau::portes	doors		
 NKPlan	field	nkentseu::plan::NkPlanNiveau::sansMur	noWallPairs		
-NKPlan	function	nkentseu::plan::NkPlanNombreLire	NkPlanParseNumber	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
+NKPlan	function	nkentseu::plan::NkPlanNombreLire	NkPlanParseNumber		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanNombreLire()::chiffres	digits	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
-NKPlan	parameter	nkentseu::plan::NkPlanNombreLire()::sortie	output	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
-NKPlan	parameter	nkentseu::plan::NkPlanNombreLire()::texte	text	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
-NKPlan	function	nkentseu::plan::NkPlanNombreTexte	NkPlanNumberText	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
+NKPlan	parameter	nkentseu::plan::NkPlanNombreLire()::sortie	output	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
+NKPlan	parameter	nkentseu::plan::NkPlanNombreLire()::texte	text	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
+NKPlan	function	nkentseu::plan::NkPlanNombreTexte	NkPlanNumberText		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanNombreTexte()::fin	end	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
-NKPlan	function	nkentseu::plan::NkPlanOuvertureBornes	NkPlanOpeningBounds	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
+NKPlan	function	nkentseu::plan::NkPlanOuvertureBornes	NkPlanOpeningBounds		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanOuvertureBornes()::demi	half	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
 NKPlan	struct	nkentseu::plan::NkPlanOuvertureCourbe	NkPlanCurvedOpening		
 NKPlan	field	nkentseu::plan::NkPlanOuvertureCourbe::allege	sill		
@@ -1233,8 +1233,8 @@ NKPlan	field	nkentseu::plan::NkPlanPiece::matiere	material
 NKPlan	field	nkentseu::plan::NkPlanPiece::monte	riseDirection		
 NKPlan	field	nkentseu::plan::NkPlanPiece::muet	nameHidden		
 NKPlan	field	nkentseu::plan::NkPlanPiece::nom	name		
-NKPlan	function	nkentseu::plan::NkPlanPieceIndex	NkPlanRoomIndex	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
-NKPlan	function	nkentseu::plan::NkPlanPlansDeCoupe	NkPlanSectionPlanes	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
+NKPlan	function	nkentseu::plan::NkPlanPieceIndex	NkPlanRoomIndex		25/12 : portée élargie (en-têtes et appelants)
+NKPlan	function	nkentseu::plan::NkPlanPlansDeCoupe	NkPlanSectionPlanes		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanPlansDeCoupe()::(lambda)::operator()()::mur	wall	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	parameter	nkentseu::plan::NkPlanPlansDeCoupe()::(lambda)::operator()()::selonX	alongX	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	local	nkentseu::plan::NkPlanPlansDeCoupe()::aire	area	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
@@ -1251,8 +1251,8 @@ NKPlan	struct	nkentseu::plan::NkPlanPlein	NkPlanSolidWall
 NKPlan	field	nkentseu::plan::NkPlanPlein::ligne	line		
 NKPlan	field	nkentseu::plan::NkPlanPlein::piece	room		
 NKPlan	field	nkentseu::plan::NkPlanPlein::sens	orientation		
-NKPlan	function	nkentseu::plan::NkPlanPolyCote	NkPlanPolySideAt	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
-NKPlan	parameter	nkentseu::plan::NkPlanPolyCote()::cote	side	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
+NKPlan	function	nkentseu::plan::NkPlanPolyCote	NkPlanPolySideAt		25/12 : portée élargie (en-têtes et appelants)
+NKPlan	parameter	nkentseu::plan::NkPlanPolyCote()::cote	side	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanPolyCote()::dedans	inside	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
 NKPlan	local	nkentseu::plan::NkPlanPolyCote()::dehors	outside	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
 NKPlan	struct	nkentseu::plan::NkPlanPorte	NkPlanDoor		
@@ -1265,16 +1265,16 @@ NKPlan	field	nkentseu::plan::NkPlanPorte::nom	name
 NKPlan	field	nkentseu::plan::NkPlanPorte::publique	publicAccess		
 NKPlan	field	nkentseu::plan::NkPlanPorte::sens	orientation		
 NKPlan	field	nkentseu::plan::NkPlanPorte::vers	toward		
-NKPlan	function	nkentseu::plan::NkPlanQuartsFr	NkPlanQuartersFr	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanSurfaces.cpp	
+NKPlan	function	nkentseu::plan::NkPlanQuartsFr	NkPlanQuartersFr		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanQuartsFr()::cent	hundred	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanSurfaces.cpp	
-NKPlan	parameter	nkentseu::plan::NkPlanQuartsFr()::quarts	quarters	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanSurfaces.cpp	
-NKPlan	function	nkentseu::plan::NkPlanQuartsTexte	NkPlanQuartersText	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanSurfaces.cpp	
-NKPlan	parameter	nkentseu::plan::NkPlanQuartsTexte()::quarts	quarters	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanSurfaces.cpp	
-NKPlan	function	nkentseu::plan::NkPlanRacine	NkPlanSqrt	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
-NKPlan	function	nkentseu::plan::NkPlanRegle	NkPlanRule	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
-NKPlan	parameter	nkentseu::plan::NkPlanRegle()::cle	key	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
-NKPlan	parameter	nkentseu::plan::NkPlanRegle()::sortie	output	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
-NKPlan	parameter	nkentseu::plan::NkPlanSegments()::balayage	sweep	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
+NKPlan	parameter	nkentseu::plan::NkPlanQuartsFr()::quarts	quarters	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
+NKPlan	function	nkentseu::plan::NkPlanQuartsTexte	NkPlanQuartersText		25/12 : portée élargie (en-têtes et appelants)
+NKPlan	parameter	nkentseu::plan::NkPlanQuartsTexte()::quarts	quarters	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
+NKPlan	function	nkentseu::plan::NkPlanRacine	NkPlanSqrt		25/12 : portée élargie (en-têtes et appelants)
+NKPlan	function	nkentseu::plan::NkPlanRegle	NkPlanRule		25/12 : portée élargie (en-têtes et appelants)
+NKPlan	parameter	nkentseu::plan::NkPlanRegle()::cle	key	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
+NKPlan	parameter	nkentseu::plan::NkPlanRegle()::sortie	output	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
+NKPlan	parameter	nkentseu::plan::NkPlanSegments()::balayage	sweep	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanSegments()::pas	step	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
 NKPlan	enum	nkentseu::plan::NkPlanSens	NkPlanOrientation		
 NKPlan	enumerator	nkentseu::plan::NkPlanSens::NK_H	NK_PlanOrientation_H		
@@ -1285,14 +1285,14 @@ NKPlan	field	nkentseu::plan::NkPlanSolide::niveau	level
 NKPlan	field	nkentseu::plan::NkPlanSolide::objet	object		
 NKPlan	field	nkentseu::plan::NkPlanSolide::sommets	vertices		
 NKPlan	struct	nkentseu::plan::NkPlanSommet3	NkPlanVertex3		
-NKPlan	parameter	nkentseu::plan::NkPlanSurfaces()::quarts	quarters	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanSurfaces.cpp	
-NKPlan	function	nkentseu::plan::NkPlanSvgCoupes	NkPlanSvgSections	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
+NKPlan	parameter	nkentseu::plan::NkPlanSurfaces()::quarts	quarters	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
+NKPlan	function	nkentseu::plan::NkPlanSvgCoupes	NkPlanSvgSections		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	parameter	nkentseu::plan::NkPlanSvgCoupes()::batiment	building	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.h	
-NKPlan	parameter	nkentseu::plan::NkPlanSvgCoupes()::numero	number	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
+NKPlan	parameter	nkentseu::plan::NkPlanSvgCoupes()::numero	number	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	parameter	nkentseu::plan::NkPlanSvgFacades()::batiment	building	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.h	
 NKPlan	local	nkentseu::plan::NkPlanSvgFacades()::kOrdre	kOrder	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
-NKPlan	parameter	nkentseu::plan::NkPlanSvgFacades()::numero	number	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
-NKPlan	function	nkentseu::plan::NkPlanSvgMasse	NkPlanSvgSitePlan	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
+NKPlan	parameter	nkentseu::plan::NkPlanSvgFacades()::numero	number	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
+NKPlan	function	nkentseu::plan::NkPlanSvgMasse	NkPlanSvgSitePlan		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	parameter	nkentseu::plan::NkPlanSvgMasse()::(lambda)::operator()()::bord	edge	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	parameter	nkentseu::plan::NkPlanSvgMasse()::(lambda)::operator()()::selonX	alongX	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::aire	area	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
@@ -1300,7 +1300,7 @@ NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::aireGrand	largeArea	Kernel/Runtim
 NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::auNu	atWallFace	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::avant	before	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::bas	bottom	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
-NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::cote	side	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
+NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::cote	side	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::cotesRecul	setbackDimensions	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::departX	startX	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::departY	startY	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
@@ -1309,7 +1309,7 @@ NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::enX	inX	Kernel/Runtime/NKPlan/src
 NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::grand	large	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::milieuDe	middleOf	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::noms	names	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
-NKPlan	parameter	nkentseu::plan::NkPlanSvgMasse()::numero	number	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
+NKPlan	parameter	nkentseu::plan::NkPlanSvgMasse()::numero	number	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::plusPetit	smallest	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::rDe	rOf	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::rectDemi	rectHalf	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
@@ -1317,11 +1317,11 @@ NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::rueX	streetX	Kernel/Runtime/NKPla
 NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::trouve	found	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::valeurs	values	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::vu	seen	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
-NKPlan	function	nkentseu::plan::NkPlanSvgNiveau	NkPlanSvgLevel	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
+NKPlan	function	nkentseu::plan::NkPlanSvgNiveau	NkPlanSvgLevel		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	parameter	nkentseu::plan::NkPlanSvgNiveau()::batiment	building	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.h	
 NKPlan	parameter	nkentseu::plan::NkPlanSvgNiveau()::niveau	level	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.h	
-NKPlan	parameter	nkentseu::plan::NkPlanSvgNiveau()::numero	number	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
-NKPlan	function	nkentseu::plan::NkPlanSvgNiveauCoupes	NkPlanSvgLevelWithSections	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
+NKPlan	parameter	nkentseu::plan::NkPlanSvgNiveau()::numero	number	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
+NKPlan	function	nkentseu::plan::NkPlanSvgNiveauCoupes	NkPlanSvgLevelWithSections		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	parameter	nkentseu::plan::NkPlanSvgNiveauCoupes()::(lambda)::operator()()::horizontale	horizontal	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	parameter	nkentseu::plan::NkPlanSvgNiveauCoupes()::(lambda)::operator()()::poses	placed	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	struct	nkentseu::plan::NkPlanSvgNiveauCoupes()::Meuble	FurnitureItem	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
@@ -1358,7 +1358,7 @@ NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::mixte	mixed	Kernel/Runtime
 NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::nb	count	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	parameter	nkentseu::plan::NkPlanSvgNiveauCoupes()::niveau	level	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.h	
 NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::nom	name	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
-NKPlan	parameter	nkentseu::plan::NkPlanSvgNiveauCoupes()::numero	number	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
+NKPlan	parameter	nkentseu::plan::NkPlanSvgNiveauCoupes()::numero	number	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::ouvertes	open	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::parLogement	perDwelling	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::pas	step	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
@@ -1374,10 +1374,10 @@ NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::sens	direction	Kernel/Runt
 NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::sol	floor	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::tete	head	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::trait	stroke	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
-NKPlan	parameter	nkentseu::plan::NkPlanSvgNiveauCoupes()::traits	strokes	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
+NKPlan	parameter	nkentseu::plan::NkPlanSvgNiveauCoupes()::traits	strokes	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::trou	hole	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::typesLegende	typesCaption	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
-NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::versPlus	towardPlus	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
+NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::versPlus	towardPlus	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::vus	seen	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	field	nkentseu::plan::NkPlanTerrain::aSegmentRue	hasStreetSegment		
 NKPlan	field	nkentseu::plan::NkPlanTerrain::coteRue	streetSide		
@@ -1387,11 +1387,11 @@ NKPlan	field	nkentseu::plan::NkPlanTerrain::profondeur	depth
 NKPlan	field	nkentseu::plan::NkPlanTerrain::rue	street		
 NKPlan	field	nkentseu::plan::NkPlanTerrain::rueA	streetTo		
 NKPlan	field	nkentseu::plan::NkPlanTerrain::rueDe	streetFrom		
-NKPlan	function	nkentseu::plan::NkPlanTypeOuvert	NkPlanIsOpenType	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanSurfaces.cpp	
+NKPlan	function	nkentseu::plan::NkPlanTypeOuvert	NkPlanIsOpenType		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	struct	nkentseu::plan::NkPlanValeur	NkPlanValue		
 NKPlan	field	nkentseu::plan::NkPlanValeur::cle	key		
 NKPlan	field	nkentseu::plan::NkPlanValeur::nombres	numbers		
-NKPlan	function	nkentseu::plan::NkPlanVerifierPieces	NkPlanCheckRooms	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	
+NKPlan	function	nkentseu::plan::NkPlanVerifierPieces	NkPlanCheckRooms		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanVerifierPieces()::aChambre	hasBedroom	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	
 NKPlan	local	nkentseu::plan::NkPlanVerifierPieces()::aCouloir	hasCorridor	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	
 NKPlan	local	nkentseu::plan::NkPlanVerifierPieces()::aDouche	hasShower	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	
@@ -1400,27 +1400,27 @@ NKPlan	local	nkentseu::plan::NkPlanVerifierPieces()::aucun	none	Kernel/Runtime/N
 NKPlan	local	nkentseu::plan::NkPlanVerifierPieces()::chambreMin	bedroomMin	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	
 NKPlan	local	nkentseu::plan::NkPlanVerifierPieces()::couloir	corridor	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	
 NKPlan	local	nkentseu::plan::NkPlanVerifierPieces()::doucheMin	showerMin	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	
-NKPlan	parameter	nkentseu::plan::NkPlanVerifierPieces()::ecarts	deviations	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	
+NKPlan	parameter	nkentseu::plan::NkPlanVerifierPieces()::ecarts	deviations	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanVerifierPieces()::lieu	place	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	
 NKPlan	local	nkentseu::plan::NkPlanVerifierPieces()::muettes	silent	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	
 NKPlan	local	nkentseu::plan::NkPlanVerifierPieces()::parUnite	perUnit	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	
 NKPlan	local	nkentseu::plan::NkPlanVerifierPieces()::premier	first	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	
-NKPlan	parameter	nkentseu::plan::NkPlanVerifierPieces()::resume	summary	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	
+NKPlan	parameter	nkentseu::plan::NkPlanVerifierPieces()::resume	summary	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanVerifierPieces()::trou	hole	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	
 NKPlan	local	nkentseu::plan::NkPlanVerifierPieces()::vues	views	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	
-NKPlan	function	nkentseu::plan::NkPlanVoleeDroite	NkPlanStraightFlight	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
+NKPlan	function	nkentseu::plan::NkPlanVoleeDroite	NkPlanStraightFlight		25/12 : portée élargie (en-têtes et appelants)
 NKPlan	local	nkentseu::plan::NkPlanVoleeDroite()::coupe	section	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
 NKPlan	local	nkentseu::plan::NkPlanVoleeDroite()::giron	tread	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
 NKPlan	local	nkentseu::plan::NkPlanVoleeDroite()::portesZ	doorsZ	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
 NKPlan	local	nkentseu::plan::NkPlanVoleeDroite()::retrait	inset	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
 NKPlan	local	nkentseu::plan::NkPlanVoleeDroite()::sansGarde	withoutGuard	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
 NKPlan	local	nkentseu::plan::NkPlanVoleeDroite()::sensM	directionM	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
-NKPlan	parameter	nkentseu::plan::NkPlanVoleeDroite()::versPlus	towardPlus	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
+NKPlan	parameter	nkentseu::plan::NkPlanVoleeDroite()::versPlus	towardPlus	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	function	nkentseu::plan::feuille::Boite	Box		
 NKPlan	local	nkentseu::plan::feuille::Boite()::premier	first	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFeuille.h	
 NKPlan	function	nkentseu::plan::feuille::CadreEtCartouche	FrameAndTitleBlock		
 NKPlan	parameter	nkentseu::plan::feuille::CadreEtCartouche()::nomBatiment	buildingName	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFeuille.h	
-NKPlan	parameter	nkentseu::plan::feuille::CadreEtCartouche()::numero	number	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFeuille.h	
+NKPlan	parameter	nkentseu::plan::feuille::CadreEtCartouche()::numero	number	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	parameter	nkentseu::plan::feuille::CadreEtCartouche()::sousTitre	subtitle	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFeuille.h	
 NKPlan	function	nkentseu::plan::feuille::Dans	In		
 NKPlan	function	nkentseu::plan::feuille::DivArr	DivRound		
@@ -1429,7 +1429,7 @@ NKPlan	function	nkentseu::plan::feuille::EtendueForme	ShapeExtent
 NKPlan	struct	nkentseu::plan::feuille::Feuille	Sheet		
 NKPlan	method	nkentseu::plan::feuille::Feuille::CoteF	DimensionF		
 NKPlan	parameter	nkentseu::plan::feuille::Feuille::CoteF()::horizontale	horizontal	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFeuille.h	
-NKPlan	parameter	nkentseu::plan::feuille::Feuille::CoteF()::texte	text	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFeuille.h	
+NKPlan	parameter	nkentseu::plan::feuille::Feuille::CoteF()::texte	text	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	method	nkentseu::plan::feuille::Feuille::LigneF	LineF		
 NKPlan	method	nkentseu::plan::feuille::Feuille::PolyDemi	PolyHalfUnits		
 NKPlan	parameter	nkentseu::plan::feuille::Feuille::PolyDemi()::fond	background	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFeuille.h	
@@ -1443,7 +1443,7 @@ NKPlan	field	nkentseu::plan::feuille::Feuille::ech	scale
 NKPlan	function	nkentseu::plan::feuille::Lignes	Lines		
 NKPlan	local	nkentseu::plan::feuille::Lignes()::cour	current	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFeuille.h	
 NKPlan	function	nkentseu::plan::feuille::M2Attribut	M2Attribute		
-NKPlan	parameter	nkentseu::plan::feuille::M2Attribut()::quarts	quarters	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFeuille.h	
+NKPlan	parameter	nkentseu::plan::feuille::M2Attribut()::quarts	quarters	Kernel/Runtime/NKPlan	25/12 : portée élargie (en-têtes et appelants)
 NKPlan	function	nkentseu::plan::feuille::Metres	Meters		
 NKPlan	function	nkentseu::plan::feuille::SurUneLigne	SingleLine		
 NKPlan	function	nkentseu::plan::feuille::Trier	Sort		
