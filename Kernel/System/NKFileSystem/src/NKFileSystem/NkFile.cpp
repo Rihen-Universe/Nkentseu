@@ -507,30 +507,36 @@ namespace nkentseu {
 		// Taille de 4096 : compromis entre performance et usage mémoire
 		char buffer[4096];
 
-		// fgets lit jusqu'au newline ou EOF, incluant le newline dans le buffer
-		if (!fgets(buffer, sizeof(buffer), static_cast<FILE *>(mHandle))) {
-			// EOF ou erreur : retour chaîne vide
-			return NkString();
-		}
+		// CORRIGÉ 25/12/2026 : une ligne de plus de 4095 octets était rendue en plusieurs morceaux (un seul fgets).
+		// On enchaîne maintenant les fgets jusqu'au newline ou à la fin du fichier, et la ligne est rendue entière.
+		// Ancien code, gardé : un seul fgets, puis
+		//   usize len = strlen(buffer);
+		//   if (len > 0 && buffer[len - 1] == '\n') { buffer[len - 1] = '\0';
+		//       if (len > 1 && buffer[len - 2] == '\r') { buffer[len - 2] = '\0'; } }
+		//   return NkString(buffer);
+		NkString line;
+		while (fgets(buffer, sizeof(buffer), static_cast<FILE *>(mHandle))) {
+			usize len = strlen(buffer);
 
-		// Calcul de la longueur lue
-		usize len = strlen(buffer);
-
-		// ---------------------------------------------------------------------
-		// Normalisation des newlines : suppression de \r\n ou \n en fin de ligne
-		// ---------------------------------------------------------------------
-		if (len > 0 && buffer[len - 1] == '\n') {
-			// Suppression du \n
-			buffer[len - 1] = '\0';
-
-			// Suppression du \r précédent si présent (format Windows \r\n)
-			if (len > 1 && buffer[len - 2] == '\r') {
-				buffer[len - 2] = '\0';
+			// Normalisation des newlines : suppression de \r\n ou \n en fin de ligne
+			if (len > 0 && buffer[len - 1] == '\n') {
+				buffer[len - 1] = '\0';
+				if (len > 1 && buffer[len - 2] == '\r') {
+					buffer[len - 2] = '\0';
+				} else if (len == 1 && line.Length() > 0 && line[line.Length() - 1] == '\r') {
+					// Le \r\n était coupé entre deux morceaux : le \r est déjà dans `line`
+					line = line.SubStr(0, line.Length() - 1);
+				}
+				line += buffer;
+				return line;
 			}
+
+			// Pas de newline : la ligne continue dans le morceau suivant (ou le fichier se termine ici)
+			line += buffer;
 		}
 
-		// Construction du NkString depuis le buffer normalisé
-		return NkString(buffer);
+		// EOF ou erreur : ce qui a été lu (rien : chaîne vide)
+		return line;
 	}
 
 	NkString NkFile::ReadAll() {
