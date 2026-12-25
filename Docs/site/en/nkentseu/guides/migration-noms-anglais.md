@@ -45,6 +45,7 @@ To migrate your project, replace each former name with the new one. Look up an e
 | [NKPlatform](@/guides/migration/nkplatform) | 2 | 0 |
 | [NKReflection](@/guides/migration/nkreflection) | 73 | 0 |
 | [NKRenderer](@/guides/migration/nkrenderer) | 584 | 0 |
+| [NKRHI](@/guides/migration/nkrhi) | 282 | 0 |
 | [NKScripting](@/guides/migration/nkscripting) | 39 | 6 |
 | [NKSerialization](@/guides/migration/nkserialization) | 24 | 0 |
 | [NKSL](@/guides/migration/nksl) | 484 | 0 |
