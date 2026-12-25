@@ -259,7 +259,7 @@ namespace nkentseu {
 			 * @return true si le démarrage a réussi, false en cas d'erreur (chemin invalide, callback null, etc.).
 			 * @pre Un chemin non vide et un callback non-null doivent être configurés (sinon Start rend false).
 			 * @note Rend true sans rien faire si la surveillance est déjà active ; sous Emscripten, rend true mais ne surveille rien.
-			 * @note Sous Linux, Start rend false (et IsWatching reste false) si le dossier ne peut pas être ouvert. Sous Windows et macOS, le fil se termine en silence : Start a déjà rendu true et IsWatching reste true (à faire).
+			 * @note Sous Linux et Windows, Start rend false (et IsWatching reste false) si le dossier ne peut pas être ouvert. Sous macOS, le fil se termine en silence : Start a déjà rendu true et IsWatching reste true (à faire).
 			 */
 			bool Start();
 

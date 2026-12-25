@@ -679,6 +679,19 @@ namespace nkentseu {
 
 // Création du thread plateforme-specific
 #ifdef _WIN32
+		// CORRIGE 25/12/2026 : on ouvre le dossier ICI avant de lancer le fil. Avant : si l'ouverture echouait dans le fil,
+		// il se terminait en silence alors que Start() avait rendu true et que IsWatching() restait true.
+		{
+			const NkFsLarge probe(mPath.CStr());
+			HANDLE hProbe = probe.ok ? CreateFileW(probe.w, FILE_LIST_DIRECTORY, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+												   NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL)
+									  : INVALID_HANDLE_VALUE;
+			if (hProbe == INVALID_HANDLE_VALUE) {
+				mIsWatching = false;
+				return false;
+			}
+			CloseHandle(hProbe);
+		}
 		// Windows : utilisation de _beginthread pour gestion CRT correcte
 		mThread = reinterpret_cast<void *>(_beginthread(reinterpret_cast<void (*)(void *)>(ThreadProc), 0, this));
 #elif defined(__EMSCRIPTEN__)
