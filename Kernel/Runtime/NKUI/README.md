@@ -36,7 +36,9 @@ ses commandes ; sa sortie attendue est `liste_de_dessin.attendu`.
 - `NkUIDrawList::PopClipRect` dépilait un vrai niveau pour un `PushClipRect` au-delà du 32e (qui n'empile rien) ;
   ces Push sont maintenant comptés et leurs Pop ne dépilent rien (`tests/TestPileDecoupe.cpp`) ;
 - `NkUIDrawList::AddImageRounded` ignorait son rayon ; elle arrondit maintenant les coins
-  (`tests/TestImageArrondie.cpp`).
+  (`tests/TestImageArrondie.cpp`) ;
+- `NkUIContentBrowser::LoadFolder` posait environ 1,6 Mo sur la pile ; le tableau est pris sur le tas
+  (`tests/TestLoadFolderPile.cpp`).
 
 **Défauts connus**, décrits dans les en-têtes et pas encore corrigés :
 - `NkUIDrawList::AddText` et `AddTextWrapped` ne dessinent rien : les étiquettes que `NkUIGizmo` et `NkUIViewport3D`
@@ -45,8 +47,7 @@ ses commandes ; sa sortie attendue est `liste_de_dessin.attendu`.
 - `NkUI::SliderFloat2` donne au premier curseur l'identifiant « 0 », partagé par tous ; avec une largeur 0 dans un
   nœud de mise en page, ses curseurs ont une largeur nulle ;
 - `NkUI::ColorPicker` et `NkUIFontNKFont` sont des bouchons ; `NkUI::Combo` ne défile pas au-delà de 8 éléments ;
-- `NkUIRenderer::SavePNG` écrit un fichier PPM ;
-- `NkUIContentBrowser::LoadFolder` pose environ 1,6 Mo sur la pile (débordement avec la pile de 1 Mo de Windows).
+- `NkUIRenderer::SavePNG` écrit un fichier PPM.
 
 Ce document explique l architecture de `NKUI`, les responsabilites de chaque fichier, le cycle frame par frame, les points sensibles (focus, input, clipping, scroll, rendu), et une methode de debug pour corriger les bugs sans casser ce qui fonctionne.
 
