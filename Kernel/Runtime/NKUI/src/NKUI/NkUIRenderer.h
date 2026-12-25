@@ -181,12 +181,23 @@ namespace nkentseu {
 
 				/**
 				 * @fn SavePNG
-				 * @brief Écrit le rendu dans un fichier PPM binaire (P6, RVB sans alpha) nommé `<path>.ppm`, malgré son nom
+				 * @brief Écrit le rendu dans un fichier PNG (RVBA 8 bits ; flux zlib à blocs stockés, sans
+				 *        compression ni dépendance).
+				 * @param path Chemin complet du fichier, extension comprise (rien n'y est ajouté).
+				 * @return Vrai si le fichier est entièrement écrit ; faux sans tampon, sans chemin, sans mémoire ou si
+				 *         l'écriture échoue.
+				 */
+				bool SavePNG(const char *path) const noexcept;
+
+				/**
+				 * @fn SavePPM
+				 * @brief Écrit le rendu dans un fichier PPM binaire (P6, RVB sans alpha) nommé `<path>.ppm` : l'ancien
+				 *        SavePNG, gardé tel quel.
 				 * @param path Chemin du fichier SANS extension : « .ppm » y est ajouté (256 caractères au plus en
 				 *            tout).
 				 * @return Vrai si le fichier est écrit ; faux sans tampon, sans chemin ou si l'ouverture échoue.
 				 */
-				bool SavePNG(const char *path) const noexcept;
+				bool SavePPM(const char *path) const noexcept;
 
 			private:
 				uint8 *mPixels = nullptr; // Tampon RGBA

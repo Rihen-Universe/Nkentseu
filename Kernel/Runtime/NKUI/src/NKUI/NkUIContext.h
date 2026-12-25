@@ -512,10 +512,10 @@ namespace nkentseu {
 				float32 Animate(NkUIID id, float32 target, float32 speed = 8.f) noexcept;
 				/**
 				 * @fn AnimateToward
-				 * @brief Déclarée mais jamais définie dans NKUI : un appel échoue à l'édition des liens. Utiliser
-				 *        Animate.
+				 * @brief Fait tendre une animation vers une cible, comme Animate, sans rendre sa valeur et sans changer
+				 *        la vitesse d'une animation qui existe ; une animation inconnue est créée comme par Animate.
 				 * @param id Identifiant de l'animation.
-				 * @param target La cible.
+				 * @param target La cible, de 0 à 1.
 				 */
 				void AnimateToward(NkUIID id, float32 target) noexcept;
 				/**

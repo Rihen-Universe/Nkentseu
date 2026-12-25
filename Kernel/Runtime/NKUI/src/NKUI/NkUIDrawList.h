@@ -22,7 +22,8 @@
  *    - une pile de rectangles de découpe (32 niveaux)
  *    - des images texturées
  *    - des coins arrondis au choix (AddRectFilledCorners)
- *  Le texte ne passe pas par AddText (bouchon) mais par NkUIFont::RenderText.
+ *  Le texte des widgets passe par NkUIFont::RenderText ; AddText et AddTextWrapped
+ *  le dessinent aussi, avec une police du gestionnaire pointé par fonts.
  *
  *  Mémoire : sommets et indices alloués par memory::NkAlloc dans Init, puis
  *  agrandis par NkRealloc quand ils sont pleins ; les commandes ont une
@@ -37,6 +38,8 @@
 
 namespace nkentseu {
 	namespace nkui {
+
+		struct NkUIFontManager; // NkUIFont.h inclut cet en-tête : déclaration avancée pour AddText
 
 		// ─────────────────────────────────────────────────────────────────────────────
 		//  Vertex — structure minimale pour le GPU
@@ -103,6 +106,7 @@ namespace nkentseu {
 				// Pile de clip rects (max 32)
 				NkRect clipStack[32] = {};
 				int32 clipDepth = 0;
+				int32 clipOverflow = 0; // Push au-delà du 32e niveau, non empilés : leurs Pop ne dépilent rien
 
 				// Rects opaques déjà dessinés (pour l'occlusion — reset par Reset())
 				NkRect opaqueRects[64] = {};
@@ -114,6 +118,11 @@ namespace nkentseu {
 				float32 strokeWidth = 1.f;
 				float32 cornerRadius = 4.f;
 				uint32 fontId = 0;
+
+				// Polices où AddText et AddTextWrapped prennent la leur ; nullptr : ces deux-là ne dessinent rien.
+				// NkUIContext::Init le pose sur ses quatre calques ; une liste créée à part le reçoit de son
+				// propriétaire.
+				NkUIFontManager *fonts = nullptr;
 
 				// ── Initialisation / Reset ────────────────────────────────────────────────
 				/**
@@ -141,15 +150,17 @@ namespace nkentseu {
 				// ── Clip rect ─────────────────────────────────────────────────────────────
 				/**
 				 * @fn PushClipRect
-				 * @brief Empile un rectangle de découpe (32 niveaux au plus) et ouvre une commande NK_UIDrawCmdType_Clip_Rect.
+				 * @brief Empile un rectangle de découpe (32 niveaux au plus ; au-delà, le Push est compté mais rien
+				 *        n'est empilé) et ouvre une commande NK_UIDrawCmdType_Clip_Rect.
 				 * @param r Rectangle en pixels.
 				 * @param intersect Vrai pour le couper par le rectangle courant ; faux pour le prendre tel quel.
 				 */
 				void PushClipRect(NkRect r, bool intersect = true) noexcept;
 				/**
 				 * @fn PopClipRect
-				 * @brief Dépile le rectangle courant et ouvre une commande NK_UIDrawCmdType_Clip_Rect avec celui d'en dessous. Un
-				 *        Push au-delà du 32e n'empile rien, mais chaque Pop dépile : rester sous 32 niveaux.
+				 * @brief Dépile le rectangle courant et ouvre une commande NK_UIDrawCmdType_Clip_Rect avec celui d'en
+				 *        dessous. Le Pop qui répond à un Push non empilé (au-delà du 32e) ne dépile rien ; sur une pile
+				 *        vide, rien non plus.
 				 */
 				void PopClipRect() noexcept;
 
@@ -293,8 +304,8 @@ namespace nkentseu {
 				 * @param ry Demi-axe vertical en pixels.
 				 * @param col Couleur du trait.
 				 * @param thickness Épaisseur du trait en pixels.
-				 * @param segs Nombre de segments ; 0 le calcule selon le rayon moyen (128 au plus). À partir de 256,
-				 *             l'écriture déborde le tableau local de 256 points (défaut connu).
+				 * @param segs Nombre de segments ; 0 le calcule selon le rayon moyen (128 au plus). Borné à 255 : les
+				 *             255 + 1 points tiennent dans le tableau local de 256.
 				 */
 				void AddEllipse(NkVec2 center, float32 rx, float32 ry, NkColor col, float32 thickness = 1.f,
 								int32 segs = 0) noexcept;
@@ -355,22 +366,24 @@ namespace nkentseu {
 				// ── Texte ─────────────────────────────────────────────────────────────────
 				/**
 				 * @fn AddText
-				 * @brief Bouchon : ne dessine rien. Le texte se dessine par NkUIFont::RenderText.
-				 * @param pos Ignoré.
-				 * @param text Ignoré.
-				 * @param col Ignoré.
-				 * @param size Ignoré.
-				 * @param fontId Ignoré.
+				 * @brief Dessine un texte sur une ligne avec une police de fonts (rien si fonts est nullptr).
+				 * @param pos Coin haut gauche du texte, en pixels (la ligne de base est plus bas, d'un ascendant).
+				 * @param text Texte UTF-8 ; nullptr ou vide : rien.
+				 * @param col Couleur.
+				 * @param size Taille voulue : sans fontId, la police chargée de taille la plus proche (pas de mise à
+				 *             l'échelle) ; 0 prend la police par défaut.
+				 * @param fontId Indice de la police dans fonts ; 0 laisse choisir par la taille.
 				 */
 				void AddText(NkVec2 pos, const char *text, NkColor col, float32 size = 0.f, uint32 fontId = 0) noexcept;
 				/**
 				 * @fn AddTextWrapped
-				 * @brief Bouchon : ne dessine rien. Le texte à la ligne se dessine par NkUIFont::RenderTextWrapped.
-				 * @param bounds Ignoré.
-				 * @param text Ignoré.
-				 * @param col Ignoré.
-				 * @param size Ignoré.
-				 * @param fontId Ignoré.
+				 * @brief Dessine un texte renvoyé à la ligne dans bounds, par NkUIFont::RenderTextWrapped, avec une
+				 *        police de fonts (rien si fonts est nullptr).
+				 * @param bounds Rectangle du texte ; les lignes qui n'y tiennent plus ne sont pas dessinées.
+				 * @param text Texte UTF-8 ; nullptr ou vide : rien.
+				 * @param col Couleur.
+				 * @param size Taille voulue, choisie comme pour AddText.
+				 * @param fontId Indice de la police dans fonts ; 0 laisse choisir par la taille.
 				 */
 				void AddTextWrapped(NkRect bounds, const char *text, NkColor col, float32 size = 0.f,
 									uint32 fontId = 0) noexcept;
@@ -390,12 +403,13 @@ namespace nkentseu {
 							  NkColor tint = NkColor::White) noexcept;
 				/**
 				 * @fn AddImageRounded
-				 * @brief Image texturée ; les coins ne sont PAS arrondis : radius est ignoré et l'appel revient
-				 *        à AddImage.
+				 * @brief Image texturée aux coins arrondis : un éventail de triangles qui suit le rectangle arrondi,
+				 *        chaque sommet prenant la coordonnée de texture de sa position (toute l'image, de 0 à 1).
 				 * @param texId Identifiant de texture, propre au dorsal de rendu.
-				 * @param dst Rectangle de destination en pixels.
-				 * @param radius Ignoré pour l'instant.
-				 * @param tint Teinte multipliée.
+				 * @param dst Rectangle de destination en pixels ; vide ou hors découpe, rien n'est dessiné.
+				 * @param radius Rayon des coins en pixels, borné à la moitié du petit côté ; 0,5 ou moins revient à
+				 *               AddImage.
+				 * @param tint Teinte multipliée ; un alpha de 1 ou moins ne dessine rien.
 				 */
 				void AddImageRounded(uint32 texId, NkRect dst, float32 radius, NkColor tint = NkColor::White) noexcept;
 

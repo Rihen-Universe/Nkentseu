@@ -28,17 +28,39 @@ et les exemples non compilés des anciens commentaires d'en-tête, gardés tels 
 **Exemple compilé.** `Docs/exemples/Runtime/NKUI/liste_de_dessin.cpp` remplit une liste de dessin sans fenêtre et lit
 ses commandes ; sa sortie attendue est `liste_de_dessin.attendu`.
 
+**Défauts corrigés** le 25/12/2026, chacun avec son banc dans `tests/` (cible `NKUI_Tests`, un banc par défaut) :
+- `NkUIContext::AnimateToward` était déclarée mais jamais définie ; elle fait maintenant comme `Animate`, sans
+  rendre la valeur (`tests/TestAnimateToward.cpp`) ;
+- `NkUIDrawList::AddEllipse` débordait son tableau local à partir de 256 segments ; borné à 255
+  (`tests/TestEllipseSegments.cpp`) ;
+- `NkUIDrawList::PopClipRect` dépilait un vrai niveau pour un `PushClipRect` au-delà du 32e (qui n'empile rien) ;
+  ces Push sont maintenant comptés et leurs Pop ne dépilent rien (`tests/TestPileDecoupe.cpp`) ;
+- `NkUIDrawList::AddImageRounded` ignorait son rayon ; elle arrondit maintenant les coins
+  (`tests/TestImageArrondie.cpp`) ;
+- `NkUIContentBrowser::LoadFolder` posait environ 1,6 Mo sur la pile ; le tableau est pris sur le tas
+  (`tests/TestLoadFolderPile.cpp`) ;
+- `NkUI::BeginSplitPane2` calculait mal la largeur du second panneau et ne le plaçait pas en partage horizontal ;
+  il part maintenant du rectangle total gardé par `BeginSplit` (`tests/TestPartageDeux.cpp`) ;
+- `NkUI::SliderFloat2` donnait au premier curseur l'identifiant « 0 », partagé par tous les SliderFloat2 d'une
+  fenêtre ; il devient `<label>0` (`tests/TestSliderFloat2Ids.cpp`) ;
+- `NkUICPURenderer::SavePNG` écrivait un fichier PPM ; elle écrit un vrai PNG au chemin donné, l'ancien écrivain
+  est gardé sous `SavePPM` (`tests/TestSavePng.cpp`) ;
+- `NkUI::SliderFloat2` posait son second curseur avec `SameLine`, qui dans un nœud ne fait que décaler de
+  4 pixels depuis le début de la ligne : il recouvrait le premier (l'ancienne note parlait à tort d'une largeur
+  nulle) ; les deux curseurs vont dans une rangée et se partagent la largeur (`tests/TestSliderFloat2Rangee.cpp`) ;
+- `NkUI::Combo` ne défilait pas au-delà de 8 éléments, et les éléments masqués se cliquaient sous la liste ; elle
+  défile à la molette, avec une barre, et seul ce qui est dans le cadre se survole (`tests/TestComboDefile.cpp`) ;
+- `NkUIDrawList::AddText` et `AddTextWrapped` ne dessinaient rien (les étiquettes de `NkUIGizmo` et de
+  `NkUIViewport3D` manquaient) ; ils dessinent avec une police du gestionnaire `fonts`, que `NkUIContext::Init`
+  pose sur ses calques (`tests/TestAddText.cpp`) ;
+- `NkUI::ColorPicker` ne réagissait à rien et lisait r, g et b comme teinte, saturation et valeur ; c'est un vrai
+  sélecteur (roue : teinte par l'angle, saturation par la distance ; barre de valeur dessous)
+  (`tests/TestColorPicker.cpp`) ;
+- `NkUIFont::RenderTextWrapped` posait la ligne de base de la première ligne sur le haut du rectangle : le texte
+  de `NkUI::TextWrapped` et d'`AddTextWrapped` sortait au-dessus, d'un ascendant (`tests/TestTexteRenvoye.cpp`).
+
 **Défauts connus**, décrits dans les en-têtes et pas encore corrigés :
-- `NkUIContext::AnimateToward` est déclarée mais jamais définie (un appel échoue à l'édition des liens) ;
-- `NkUIDrawList::AddText` et `AddTextWrapped` ne dessinent rien : les étiquettes que `NkUIGizmo` et `NkUIViewport3D`
-  leur confient n'apparaissent pas ;
-- `NkUIDrawList::AddEllipse` déborde son tableau local à partir de 256 segments ;
-- `NkUI::BeginSplitPane2` calcule mal la largeur du second panneau, et ne le place pas en partage horizontal ;
-- `NkUI::SliderFloat2` donne au premier curseur l'identifiant « 0 », partagé par tous ; avec une largeur 0 dans un
-  nœud de mise en page, ses curseurs ont une largeur nulle ;
-- `NkUI::ColorPicker` et `NkUIFontNKFont` sont des bouchons ; `NkUI::Combo` ne défile pas au-delà de 8 éléments ;
-- `NkUIRenderer::SavePNG` écrit un fichier PPM ;
-- `NkUIContentBrowser::LoadFolder` pose environ 1,6 Mo sur la pile (débordement avec la pile de 1 Mo de Windows).
+- `NkUIFontNKFont` est un bouchon (ses trois fonctions rendent faux) : charger par `NkUIFontManager`.
 
 Ce document explique l architecture de `NKUI`, les responsabilites de chaque fichier, le cycle frame par frame, les points sensibles (focus, input, clipping, scroll, rendu), et une methode de debug pour corriger les bugs sans casser ce qui fonctionne.
 

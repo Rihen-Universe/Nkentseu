@@ -244,8 +244,8 @@ namespace nkentseu {
 									   bool vertical = true, float32 *ratio = nullptr) noexcept;
 				/**
 				 * @fn BeginSplitPane2
-				 * @brief Passe au second panneau du partage ouvert par BeginSplit. Défauts connus : sa largeur est
-				 *        calculée sur le premier panneau, et en partage horizontal il recouvre le premier.
+				 * @brief Passe au second panneau du partage ouvert par BeginSplit : de l'autre côté de la poignée, il
+				 *        prend le reste du rectangle total (à droite en partage vertical, en dessous sinon).
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
 				 * @return Faux si le sommet de la pile n'est pas un partage.
@@ -528,13 +528,13 @@ namespace nkentseu {
 				 * @param ls Pile de mise en page.
 				 * @param dl Liste de dessin.
 				 * @param font Police.
-				 * @param label Libellé : le premier curseur prend l'identifiant « 0 », le même pour tous les
-				 *              SliderFloat2 d'une même portée (défaut connu).
+				 * @param label Libellé, affiché près du premier curseur ; les deux curseurs prennent les
+				 *              identifiants « <label>0 » et « <label>1 ».
 				 * @param values Tableau d'au moins deux réels, lus et modifiés.
 				 * @param vmin Borne basse.
 				 * @param vmax Borne haute.
-				 * @param width Largeur totale, partagée en deux. Avec 0, dans un nœud de mise en page, chaque curseur
-				 *              reçoit une largeur fixe nulle (défaut connu) : donner une largeur.
+				 * @param width Largeur totale, partagée en deux moitiés côte à côte (dans une rangée). Avec 0, les deux
+				 *              moitiés se partagent la place qui reste à droite du curseur.
 				 * @param valueOpts Affichage de la valeur des deux curseurs.
 				 * @return Vrai si l'un des deux a changé.
 				 */
@@ -659,8 +659,8 @@ namespace nkentseu {
 				 * @param label Libellé « Texte » ou « Texte##id », affiché à droite.
 				 * @param selected Indice choisi, lu et modifié ; hors bornes, rien n'est affiché.
 				 * @param items Tableau des textes des éléments.
-				 * @param numItems Nombre d'éléments ; au-delà de 8, la liste ne défile pas et les suivants sont hors de
-				 *                 vue.
+				 * @param numItems Nombre d'éléments ; la liste en montre 8 au plus et, au-delà, défile à la molette (un
+				 *                 élément par cran), avec une barre de défilement.
 				 * @param width Largeur du champ ; 0 prend 160 pixels.
 				 * @return Vrai à l'image où un élément a été choisi.
 				 */
@@ -744,15 +744,16 @@ namespace nkentseu {
 										const char *label, NkColor &col, float32 size = 20.f) noexcept;
 				/**
 				 * @fn ColorPicker
-				 * @brief Bouchon : dessine une roue de teintes en lisant r, g et b comme teinte, saturation et valeur ;
-				 *        aucune interaction.
+				 * @brief Sélecteur de couleur, carré de colorPickerW de côté plus 30 pixels : une roue (teinte par
+				 *        l'angle, saturation par la distance au centre) et, dessous, une barre de valeur. Un clic dans
+				 *        l'une ou l'autre puis un glisser règlent la couleur.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
 				 * @param dl Liste de dessin.
-				 * @param font Police (inutilisée).
-				 * @param label Libellé (inutilisé).
-				 * @param col Couleur lue, jamais modifiée.
-				 * @return Toujours faux.
+				 * @param font Police (inutilisée : rien n'est écrit).
+				 * @param label Libellé, qui ne sert qu'à l'identifiant (« Texte » ou « Texte##id »).
+				 * @param col Couleur lue et modifiée ; son alpha est gardé.
+				 * @return Vrai à l'image où la couleur a changé.
 				 */
 				static bool ColorPicker(NkUIContext &ctx, NkUILayoutStack &ls, NkUIDrawList &dl, NkUIFont &font,
 										const char *label, NkColor &col) noexcept;

@@ -1699,6 +1699,7 @@ namespace nkentseu {
 			float32 y = bounds.y;
 			const float32 lh = metrics.lineHeight * lineSpacing;
 			const float32 yMax = bounds.y + bounds.h;
+			const float32 asc = metrics.ascender > 0.f ? metrics.ascender : (size * 0.8f); // haut → ligne de base
 
 			for (int32 i = 0; text[i] && y + size <= yMax;) {
 				uint32 cp = '?';
@@ -1731,7 +1732,11 @@ namespace nkentseu {
 				}
 
 				if (cp != ' ') {
-					RenderChar(dl, {x, y}, cp, col);
+					// (25/12/2026) y est le HAUT de la ligne (les tests « y + size <= yMax » le mesurent ainsi),
+					// mais RenderChar attend la ligne de base : la première ligne sortait au-dessus de bounds, d'un
+					// ascendant (banc tests/TestTexteRenvoye.cpp). Ancien code :
+					//     RenderChar(dl, {x, y}, cp, col);
+					RenderChar(dl, {x, y + asc}, cp, col);
 				}
 				x += w;
 			}

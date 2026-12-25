@@ -134,6 +134,7 @@ namespace nkentseu {
 			for (int32 i = 0; i < LAYER_COUNT; ++i) {
 				if (!layers[i].Init(32768, 98304, 256))
 					return false;
+				layers[i].fonts = &fontManager; // (25/12/2026) pour AddText et AddTextWrapped (tests/TestAddText.cpp)
 			}
 			dl = &layers[LAYER_WINDOWS];
 			memory::NkSet(overrides, 0, sizeof(overrides));
@@ -246,6 +247,21 @@ namespace nkentseu {
 				anims[numAnims++] = {id, target, target, speed};
 			}
 			return target;
+		}
+
+		// (25/12/2026) AnimateToward était déclarée dans NkUIContext.h mais définie nulle part : tout appel échouait à
+		// l'édition des liens (défaut relevé pendant la doc ; banc tests/TestAnimateToward.cpp). Elle fait comme
+		// Animate, sans rendre la valeur et sans changer la vitesse d'une animation qui existe déjà.
+		void NkUIContext::AnimateToward(NkUIID id, float32 target) noexcept {
+			for (int32 i = 0; i < numAnims; ++i) {
+				if (anims[i].id == id) {
+					anims[i].target = target;
+					return;
+				}
+			}
+			// Inconnue : créée comme par Animate (valeur = cible, vitesse par défaut), sauf si les animations du thème
+			// sont coupées.
+			(void)Animate(id, target);
 		}
 
 		void NkUIContext::StepAnimations() noexcept {

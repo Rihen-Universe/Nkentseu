@@ -13,6 +13,7 @@
  * Change this file when: Rendering artifacts or primitive generation bugs appear.
  */
 #include "NKUI/NkUIDrawList.h"
+#include "NKUI/NkUIFont.h" // AddText et AddTextWrapped dessinent par NkUIFont
 #include <cstring>
 #include <cmath>
 
@@ -54,6 +55,7 @@ namespace nkentseu {
 			idxCount = 0;
 			cmdCount = 0;
 			clipDepth = 0;
+			clipOverflow = 0;
 			pathCount = 0;
 			opaqueCount = 0;
 			fillColor = NkColor::White;
@@ -146,8 +148,14 @@ namespace nkentseu {
 		void NkUIDrawList::PushClipRect(NkRect r, bool intersect) noexcept {
 			if (clipDepth > 0 && intersect)
 				r = NkRectIntersect(clipStack[clipDepth - 1], r);
+			// (25/12/2026) Un Push au-delà du 32e niveau n'empilait rien, mais son Pop dépilait un VRAI niveau : on le
+			// compte désormais, et PopClipRect le défait sans dépiler (banc tests/TestPileDecoupe.cpp). Ancien code :
+			//     if (clipDepth < 32)
+			//         clipStack[clipDepth++] = r;
 			if (clipDepth < 32)
 				clipStack[clipDepth++] = r;
+			else
+				++clipOverflow;
 			// Nouvelle commande pour ce clip
 			if (cmdCount < cmdCap) {
 				cmds[cmdCount].type = NkUIDrawCmdType::NK_UIDrawCmdType_Clip_Rect;
@@ -159,7 +167,12 @@ namespace nkentseu {
 		}
 
 		void NkUIDrawList::PopClipRect() noexcept {
-			if (clipDepth > 0)
+			// (25/12/2026) Ancien code, qui dépilait aussi pour un Push non empilé :
+			//     if (clipDepth > 0)
+			//         --clipDepth;
+			if (clipOverflow > 0)
+				--clipOverflow; // répond à un Push au-delà du 32e : rien n'avait été empilé
+			else if (clipDepth > 0)
 				--clipDepth;
 			// Nouvelle commande avec le clip précédent
 			if (cmdCount < cmdCap) {
@@ -434,8 +447,12 @@ namespace nkentseu {
 
 			// Generate points along the ellipse
 			NkVec2 pts[256]; // stack buffer, enough for typical segs (max 128)
-			if (segs > 256)
-				segs = 256; // clamp to stack size
+			// (25/12/2026) La boucle écrit segs + 1 points (le dernier referme la courbe) : la borne doit être 255, pas
+			// 256, sinon pts[256] est écrit hors du tableau (banc tests/TestEllipseSegments.cpp). Ancienne borne :
+			//     if (segs > 256)
+			//         segs = 256; // clamp to stack size
+			if (segs > 255)
+				segs = 255; // segs + 1 points tiennent dans les 256 du tableau
 
 			for (int32 i = 0; i <= segs; ++i) {
 				float32 a = 2.f * NKUI_PI * i / segs;
@@ -551,32 +568,117 @@ namespace nkentseu {
 		}
 
 		void NkUIDrawList::AddImageRounded(uint32 texId, NkRect dst, float32 radius, NkColor tint) noexcept {
-			// Clip avec un masque arrondi — implémentation simplifiée
-			(void)radius;
-			AddImage(texId, dst, {0, 0}, {1, 1}, tint);
+			// (25/12/2026) L'ancienne version ignorait radius (banc tests/TestImageArrondie.cpp) :
+			//     // Clip avec un masque arrondi — implémentation simplifiée
+			//     (void)radius;
+			//     AddImage(texId, dst, {0, 0}, {1, 1}, tint);
+			// Elle trace maintenant le rectangle arrondi (PathRect) en éventail texturé depuis le centre, chaque
+			// sommet prenant la coordonnée de texture de sa position dans l'image.
+			const float32 demi = (dst.w < dst.h ? dst.w : dst.h) * 0.5f;
+			const float32 r = radius < demi ? radius : demi;
+			if (r <= 0.5f) {
+				AddImage(texId, dst, {0, 0}, {1, 1}, tint);
+				return;
+			}
+			if (tint.a <= 1)
+				return; // alpha threshold, comme AddImage
+			const NkRect clip = GetClipRect();
+			const NkRect clipped = NkRectIntersect(dst, clip);
+			if (clipped.w <= 0 || clipped.h <= 0)
+				return;
+			if (IsOccluded(clipped))
+				return;
+
+			// Même commande texturée qu'AddImage (fusion avec la précédente si même texture et même découpe).
+			bool merged = false;
+			if (cmdCount > 0) {
+				const NkUIDrawCmd &prev = cmds[cmdCount - 1];
+				merged = prev.type == NkUIDrawCmdType::NK_UIDrawCmdType_Textured_Tris && prev.texId == texId &&
+						 prev.clipRect.x == clip.x && prev.clipRect.y == clip.y && prev.clipRect.w == clip.w &&
+						 prev.clipRect.h == clip.h;
+			}
+			if (!merged) {
+				if (cmdCount >= cmdCap)
+					return;
+				cmds[cmdCount].type = NkUIDrawCmdType::NK_UIDrawCmdType_Textured_Tris;
+				cmds[cmdCount].texId = texId;
+				cmds[cmdCount].idxOffset = idxCount;
+				cmds[cmdCount].idxCount = 0;
+				cmds[cmdCount].clipRect = clip;
+				++cmdCount;
+			}
+
+			PathClear();
+			PathRect(dst, r);
+			const int32 n = pathCount;
+			if (n < 3) {
+				pathCount = 0;
+				return;
+			}
+			ReserveVtx(static_cast<uint32>(n) + 1);
+			ReserveIdx(static_cast<uint32>(n) * 3);
+			const float32 invW = 1.f / dst.w;
+			const float32 invH = 1.f / dst.h;
+			const uint32 centre = VtxWrite({dst.x + dst.w * 0.5f, dst.y + dst.h * 0.5f}, {0.5f, 0.5f}, tint);
+			for (int32 i = 0; i < n; ++i) {
+				const NkVec2 p = pathPts[i];
+				VtxWrite(p, {(p.x - dst.x) * invW, (p.y - dst.y) * invH}, tint);
+			}
+			for (int32 i = 0; i < n; ++i) {
+				const uint32 a = centre + 1 + static_cast<uint32>(i);
+				const uint32 b = centre + 1 + static_cast<uint32>((i + 1) % n);
+				IdxWrite(centre, a, b);
+			}
+			pathCount = 0;
 		}
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		//  Texte (stub — le vrai rendu est dans NkUIFont)
+		//  Texte (par NkUIFont, avec une police du gestionnaire pointé par fonts)
 		// ─────────────────────────────────────────────────────────────────────────────
 
+		// (25/12/2026) AddText et AddTextWrapped étaient des bouchons vides : les étiquettes de NkUIGizmo et de
+		// NkUIViewport3D n'apparaissaient jamais (banc tests/TestAddText.cpp). Ancien code des deux :
+		//     (void)pos; (void)text; (void)col; (void)size; (void)fId;          // AddText
+		//     (void)bounds; (void)text; (void)col; (void)size; (void)fId;       // AddTextWrapped
+		// Ils prennent maintenant une police du gestionnaire pointé par fonts et passent par NkUIFont, comme le
+		// texte des widgets.
+
+		// La police d'AddText : fontId s'il est donné, sinon, avec une taille, la police chargée de taille la plus
+		// proche, sinon la police par défaut. nullptr sans gestionnaire ou sans police chargée.
+		static const NkUIFont *PoliceDuTexte(NkUIFontManager *fonts, float32 size, uint32 fId) noexcept {
+			if (!fonts || fonts->numFonts <= 0)
+				return nullptr;
+			if (fId != 0)
+				return fonts->Get(fId);
+			if (size <= 0.f)
+				return fonts->Default();
+			const NkUIFont *meilleure = &fonts->fonts[0];
+			float32 ecart = ::fabsf(meilleure->size - size);
+			for (int32 i = 1; i < fonts->numFonts; ++i) {
+				const float32 e = ::fabsf(fonts->fonts[i].size - size);
+				if (e < ecart) {
+					ecart = e;
+					meilleure = &fonts->fonts[i];
+				}
+			}
+			return meilleure;
+		}
+
 		void NkUIDrawList::AddText(NkVec2 pos, const char *text, NkColor col, float32 size, uint32 fId) noexcept {
-			// Stub : les vrais quads sont ajoutés par NkUIFont::RenderText()
-			// qui appelle directement VtxWrite/IdxWrite
-			(void)pos;
-			(void)text;
-			(void)col;
-			(void)size;
-			(void)fId;
+			const NkUIFont *f = PoliceDuTexte(fonts, size, fId);
+			if (!f || !text || !text[0])
+				return;
+			// pos est le coin haut gauche ; RenderText attend la ligne de base, un ascendant plus bas.
+			const float32 asc = (f->metrics.ascender > 0.f) ? f->metrics.ascender : (f->size * 0.8f);
+			f->RenderText(*this, {pos.x, pos.y + asc}, text, col);
 		}
 
 		void NkUIDrawList::AddTextWrapped(NkRect bounds, const char *text, NkColor col, float32 size,
 										  uint32 fId) noexcept {
-			(void)bounds;
-			(void)text;
-			(void)col;
-			(void)size;
-			(void)fId;
+			const NkUIFont *f = PoliceDuTexte(fonts, size, fId);
+			if (!f || !text || !text[0])
+				return;
+			f->RenderTextWrapped(*this, bounds, text, col);
 		}
 
 		// ─────────────────────────────────────────────────────────────────────────────

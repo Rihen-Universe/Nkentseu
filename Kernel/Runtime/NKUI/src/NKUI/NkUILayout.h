@@ -153,6 +153,7 @@ namespace nkentseu {
 				float32 *splitRatioPtr = nullptr;
 				bool splitVertical = true;
 				bool splitSecondPane = false;
+				NkRect splitRect = {}; // rectangle total du partage (bounds ne garde que le panneau courant)
 				// Tab
 				int32 *activeTab = nullptr;
 				int32 tabCount = 0;

@@ -681,8 +681,8 @@ namespace nkentseu {
 				 * @param state L'état qui reçoit les ressources (sélection et défilement remis à zéro).
 				 * @param path Le dossier à lire, copié (511 caractères au plus) ; vide ou nullptr, l'appel est ignoré.
 				 * @param provider L'accès au système de fichiers ; sans list, l'appel est ignoré.
-				 * @note Elle pose sur la PILE un tableau de MAX_ASSETS NkUIFileEntry (environ 1,6 Mo) : avec une pile de
-				 *       1 Mo (le défaut de Windows), l'appel déborde. À appeler depuis un fil à grande pile.
+				 * @note Le tableau de MAX_ASSETS NkUIFileEntry (environ 1,6 Mo) qu'elle remplit est pris sur le tas le
+				 *       temps de l'appel ; sans mémoire, rien n'est chargé.
 				 */
 				static void LoadFolder(NkUIContentBrowserState &state, const char *path,
 									   const NkUIFSProvider &provider) noexcept;
