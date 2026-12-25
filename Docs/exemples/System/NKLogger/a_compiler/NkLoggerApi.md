@@ -11,6 +11,14 @@ NKLogger, avec support multiplateforme et multi-compilateur via NKPlatform.
 
 ## Exemple 1 : Déclaration d'une fonction C publique NKLogger
 
+**Compilés le 25/12/2026 : `../api_logger.cpp`** (sortie vérifiée par `../api_logger.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- Les fonctions C du fragment appelaient `NKLogger/Internal/LoggerImpl.h` et `nkentseu::logger::internal::LoggerImpl`, qui n'existent pas ; `NKENTSEU_LOGGER_EXTERN_C_BEGIN/END` n'existent pas non plus (la macro est `NKENTSEU_EXTERN_C_BEGIN/END`, de NKPlatform) ; `NKENTSEU_DEPRECATED_MESSAGE` et `NKENTSEU_LOGGER_MIN_LEVEL` sont absentes (mesuré par le préprocesseur) ; `NKENTSEU_LIKELY` et `NKENTSEU_LOGGER_API_NO_INLINE` existent. Les exemples 4 à 6 (CMake, mode en-têtes seuls avec `LoggerManager`), 7 (dépréciation) et 9 (Pimpl avec `std::unique_ptr`) ne sont pas compilables ; `LoggerManager`, `std::string`, `std::unique_ptr<void>` (qui ne compile pas), `<iostream>` sont retirés.
+- Les macros réellement définies par `NkLoggerApi.h` : `NKENTSEU_LOGGER_API`, `NKENTSEU_LOGGER_CLASS_EXPORT`, `NKENTSEU_LOGGER_API_INLINE`, `NKENTSEU_LOGGER_API_FORCE_INLINE`, `NKENTSEU_LOGGER_API_NO_INLINE`, `NKENTSEU_LOGGER_FAST_CALL`. En mode statique ou par défaut `NKENTSEU_LOGGER_API` est vide . Contrairement à ce que dit le commentaire de l'en-tête (« aucun define, import par défaut »), l'import depuis une DLL demande `NKENTSEU_LOGGER_USE_SHARED_LIB` ; sans define, il n'y a aucune décoration.
+- `NKENTSEU_ALIGN_64` placé sur la structure aligne la structure (taille 320, alignement 64) mais pas ses champs (décalages 8 et 24 : mesuré), comme dans NKThreading.
+- DÉFAUT DU CODE (signalé, non corrigé) : `NkLogger` a des fonctions virtuelles et un destructeur NON virtuel ; `delete` par un pointeur `NkLogger*` d'un objet dérivé (par exemple `NkLog`) est un comportement indéfini, et le compilateur l'avertit. Banc : `doc_exemples/banc_defaut_destructeur_logger.cpp`. `SetName` est protégée : le nom d'un logger se fixe à la construction.
+
 ```cpp fragment
 // Dans un header public : nklogger_public.h
 #include "NKLogger/NkLoggerApi.h"

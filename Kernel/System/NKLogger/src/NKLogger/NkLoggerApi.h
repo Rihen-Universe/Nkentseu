@@ -20,7 +20,8 @@
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les macros d'export et de mode de construction de NKLogger, posées sur celles de NKPlatform.
  * @ingroup LoggerBuildConfig
- * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkLoggerApi.md
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/api_logger.cpp (les fragments de a_compiler/NkLoggerApi.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkLoggerApi.md (trace des fragments)
  */
 
 #pragma once

@@ -1,0 +1,15 @@
+[INF] ApiC : fonction C exportee
+[ERR] ApiC : une erreur par la fonction C
+niveau lu : 2
+initialisé avant : non
+nom MonGestionnaire, niveau 3, messages 2, initialisé oui
+EntreeDeLot : taille 320, alignement 64, décalage du fil 8, du message 24
+mode de construction : bibliothèque statique
+  NKENTSEU_LOGGER_EXTERN_C_BEGIN : absente
+  NKENTSEU_EXTERN_C_BEGIN : présente
+  NKENTSEU_DEPRECATED_MESSAGE : absente
+  NKENTSEU_LIKELY : présente
+  NKENTSEU_LOGGER_MIN_LEVEL : absente
+  NKENTSEU_LOGGER_API_NO_INLINE : présente
+3 présentes, 3 absentes
+appel rapide : 2 messages traités sur 3
