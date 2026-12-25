@@ -66,7 +66,8 @@ _REGISTRY: dict = {
     "NKAutograd"     : _m("NKENTSEU_AUTOGRAD",     ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKMath", "NKLogger", "NKTensor"]),
     "NKNN"           : _m("NKENTSEU_NN",           ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKMath", "NKLogger", "NKTensor", "NKAutograd"]),
     "NKOptim"        : _m("NKENTSEU_OPTIM",         ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKMath", "NKLogger", "NKTensor", "NKAutograd"]),
-    "NKData"         : _m("NKENTSEU_DATA",          ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKMath", "NKLogger", "NKTensor"]),
+    # NKData (25/12/2026) : + NKFileSystem, NkFile remplace FILE* (lecteur MNIST, fichiers « NKBP ») ; pas de cycle.
+    "NKData"         : _m("NKENTSEU_DATA",          ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKMath", "NKLogger", "NKTensor", "NKFileSystem"]),
     "NKTrain"        : _m("NKENTSEU_TRAIN",         ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKMath", "NKLogger", "NKTensor", "NKAutograd", "NKNN", "NKData", "NKOptim"]),
     "NKInfer"        : _m("NKENTSEU_INFER",         ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKMath", "NKLogger", "NKTensor", "NKAutograd"]),
     "NKRL"           : _m("NKENTSEU_RL",            ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKMath", "NKLogger", "NKTensor"]),
