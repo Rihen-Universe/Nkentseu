@@ -44,6 +44,7 @@
 // -------------------------------------------------------------------------
 #include "NKCore/NkTypes.h"
 #include "NKCore/NkTraits.h"
+#include "NKCore/NkAtomic.h"
 
 // -------------------------------------------------------------------------
 // SECTION 2 : NAMESPACE PRINCIPAL
@@ -54,6 +55,15 @@ namespace nkentseu {
 	// SOUS-NAMESPACE : threading
 	// =====================================================================
 	namespace threading {
+
+		// Identifiant unique par instance de NkThreadLocal (jamais réutilisé, même si une instance détruite libère son
+		// adresse) : la valeur d'un fil est rangée sous cet identifiant et non sous le type T.
+		namespace detail {
+			inline nk_uint64 NkThreadLocalNextId() noexcept {
+				static NkAtomic<nk_uint64> compteur(0);
+				return compteur.FetchAdd(1) + 1;
+			}
+		}
 
 		/**
 		 * @class NkThreadLocal
@@ -98,6 +108,16 @@ namespace nkentseu {
 				 * @note T doit être default-constructible si aucune valeur initiale n'est fournie.
 				 */
 				NkThreadLocal() = default;
+
+				/** @brief Copie : reprend la valeur initiale, mais reçoit sa propre identité (valeurs par fil indépendantes). */
+				NkThreadLocal(const NkThreadLocal &other) : mInitialValue(other.mInitialValue), mHasInitialValue(other.mHasInitialValue) {}
+
+				/** @brief Affectation : reprend la valeur initiale ; l'identité de l'instance ne change pas. */
+				NkThreadLocal &operator=(const NkThreadLocal &other) {
+					mInitialValue = other.mInitialValue;
+					mHasInitialValue = other.mHasInitialValue;
+					return *this;
+				}
 
 				/**
 				 * @brief Constructeur avec valeur initiale (copie).
@@ -204,6 +224,28 @@ namespace nkentseu {
 				 * @note Si true : mInitialValue sera utilisé pour l'initialisation.
 				 */
 				nk_bool mHasInitialValue;
+
+				/** @brief Identité unique de l'instance (clé des valeurs par fil). */
+				nk_uint64 mId = detail::NkThreadLocalNextId();
+
+				/** @brief Maillon d'une valeur d'un fil pour une instance. */
+				struct Maillon {
+					nk_uint64 id;
+					T valeur;
+					Maillon *suivant;
+				};
+
+				/** @brief Valeurs d'un fil, pour toutes les instances de ce T ; libérées à la fin du fil. */
+				struct Registre {
+					Maillon *tete = nullptr;
+					~Registre() {
+						while (tete) {
+							Maillon *suivant = tete->suivant;
+							delete tete;
+							tete = suivant;
+						}
+					}
+				};
 		};
 
 	} // namespace threading
@@ -291,12 +333,18 @@ namespace nkentseu {
 		//   - C'est intentionnel : permet Get().member = newValue même sur const NkThreadLocal
 		// ---------------------------------------------------------------------
 		template <typename T> inline T &NkThreadLocal<T>::Get() const noexcept {
-			if (mHasInitialValue) {
-				thread_local T value = mInitialValue;
-				return value;
+			// Une valeur par instance ET par fil : le registre du fil (un par type T) range un maillon par instance.
+			// Avant le 25/12/2026, « thread_local T value » ici donnait UNE valeur par type, partagée par toutes les
+			// instances de NkThreadLocal<T>. Une instance détruite laisse son maillon jusqu'à la fin du fil.
+			thread_local Registre registre;
+			for (Maillon *m = registre.tete; m != nullptr; m = m->suivant) {
+				if (m->id == mId) {
+					return m->valeur;
+				}
 			}
-			thread_local T value{};
-			return value;
+			Maillon *neuf = mHasInitialValue ? new Maillon{mId, mInitialValue, registre.tete} : new Maillon{mId, T{}, registre.tete};
+			registre.tete = neuf;
+			return neuf->valeur;
 		}
 
 		// ---------------------------------------------------------------------

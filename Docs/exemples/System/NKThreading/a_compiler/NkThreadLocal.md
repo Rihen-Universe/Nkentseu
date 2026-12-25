@@ -9,11 +9,10 @@ compilés du module reste à faire.
 **Compilés le 25/12/2026 : `../local_au_fil.cpp`** (sortie vérifiée par `../local_au_fil.attendu`). Ce qui ne compilait pas ou ne
 valait plus, et ce que l'exemple compilé fait à la place :
 
-- DÉFAUT DU CODE (signalé, non corrigé) : deux `NkThreadLocal<T>` du MÊME type `T` partagent la même valeur dans un
-  fil, car `Get()` déclare `thread_local T value` à l'intérieur de la fonction : une variable par type `T`, pas par
-  instance (`NkThreadLocal<int> a(100); NkThreadLocal<int> b(5); *a = 7;` donne `*b == 7`, mesuré). Les exemples 1,
-  2, 8 et 9 de la page déclarent plusieurs `NkThreadLocal<int>` : ils se marchent dessus. L'exemple compilé donne à
-  chaque variable un type `T` distinct (`Entier<N>`, ou une structure) ; banc : `doc_exemples/banc_defaut_threadlocal_instances.cpp` ;
+- DÉFAUT DU CODE, CORRIGÉ le 25/12/2026 : deux `NkThreadLocal<T>` du même type `T` partageaient la même valeur dans un fil
+  (`Get()` déclarait `thread_local T value`, une variable par type). `Get()` range maintenant un maillon par instance et par
+  fil. Les exemples 1, 2, 8 et 9 de la page, qui déclarent plusieurs `NkThreadLocal<int>`, sont donc valables ; l'exemple
+  compilé garde des types distincts par prudence. Banc : `doc_exemples/banc_defaut_threadlocal_instances.cpp` (rouge avant, vert après).
 - `NkThreadLocal` sans qualification est ambigu quand `using namespace nkentseu;` et
   `using namespace nkentseu::threading;` sont écrits ensemble (`nkentseu::NkThreadLocal` est un alias) : l'exemple
   garde le seul namespace `threading` et importe ses noms un à un ;

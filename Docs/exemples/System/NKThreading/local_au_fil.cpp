@@ -3,8 +3,8 @@
 // (a_compiler/NkThreadLocal.md) rendus compilables : compteur par fil, valeur initiale, tampon réutilisable, accès
 // par flèche, statistiques par fil, contexte de journal, cache par fil, comparaison avec un mutex, bonnes
 // pratiques, réserve d'objets, ancien nom, vérifications, instrumentation.
-// ATTENTION : deux NkThreadLocal<T> du MÊME type T partagent la même valeur dans un fil (défaut signalé dans
-// la page) ; chaque variable de l'exemple a donc un type T à elle (structure ou type distinct).
+// Note : jusqu'au 25/12/2026, deux NkThreadLocal<T> du même type T partageaient la même valeur dans un fil ; ce
+// défaut est corrigé (une valeur par instance et par fil). Les types distincts de l'exemple restent valables.
 // Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à local_au_fil.attendu.
 
 #include "NKThreading/NkThread.h"
