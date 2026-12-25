@@ -34,7 +34,8 @@
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'en-tête principal de NKThreading : inclut toutes les primitives du module et les fonctions utilitaires (Pause, GetHardwareConcurrency).
  * @ingroup ThreadingUtilities
- * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NKThreading.md
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/module_threading.cpp (les fragments de a_compiler/NKThreading.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NKThreading.md (trace des fragments)
  */
 
 #pragma once

@@ -1,0 +1,13 @@
+basique : compteur 1000, traités 1000, loquet prêt oui, cache 6, arrêt signalé oui
+pipeline à barrière : 10 traitements
+services : 0 en retard au démarrage
+événement : avant Set non, après Set oui
+cache : insertion oui, doublon non, trouvée oui (10), absente non, taille 1, après Vider 0
+[principal] travailleurs : 2, en attente : 0, terminées : 25
+loquet déjà prêt : 0 tours d'attente
+migration : loquet prêt oui, travailleurs 4, mutex pris oui
+loquet : 4 signalés, attente réussie oui, prêt oui
+lecteurs simultanés : maximum 8 sur 8
+événement ManualReset : 4 attendants sur 4 ont vu le signal
+loquet instrumenté : 2 CountDown, 1 Wait, prêt oui
+version 2.0.0 (2.0.0), encodée 131072, au moins un cœur logique : oui

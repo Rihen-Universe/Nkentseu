@@ -6,6 +6,16 @@ Déplacés le 24/12/2026 depuis la fin de `Kernel/System/NKThreading/src/NKThrea
 compilé : chaque bloc est un fragment, à vérifier avant usage. Les compiler et les ranger avec les exemples
 compilés du module reste à faire.
 
+**Compilés le 25/12/2026 : `../module_threading.cpp`** (sortie vérifiée par `../module_threading.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- Tout le code de la bibliothèque standard (`std::vector`, `std::function`, `std::unordered_map`, `std::atomic`, `std::max`, `std::this_thread`, chrono, gtest) est remplacé par `NkVector`, `NkAtomic`, des fonctions de l'exemple ; `NKCore/NkLogger.h`, `NK_LOG_*` et `Optional`/`nullopt` n'existent pas : `NkPrintln("{}")` et un booléen avec paramètre de sortie.
+- Les fonctions des fils s'écrivent avec un paramètre `(void *)` (`NkThread([&](void *) { ... })`) ; `NkBarrier` n'est ni copiable ni déplaçable, donc `emplace_back` dans un vecteur de barrières est impossible (exemple 2 : une seule barrière réutilisée).
+- `NkThread::Yield()` n'existe pas ; `threading::Yield()` existe (exemple 6). `Wait`, `IsReady` et `Wait` du loquet sont `[[nodiscard]]` : `(void)` ou test du résultat.
+- Les alias de compatibilité de `nkentseu::` rendent `NkScopedLock`, `NkSpinLock`, `NkThreadLocal`, `NkSharedMutex` ambigus quand `using namespace nkentseu;` et `using namespace nkentseu::threading;` sont écrits ensemble : l'exemple importe seulement `threading` et des using-déclarations (défaut du code signalé, non corrigé).
+- Le test de lecteurs simultanés (sommeil de 10 ms) est refait sans mesure de temps, par un rendez-vous sur un loquet ; les 8 lecteurs tiennent bien le verrou ensemble. Le test d'événement ManualReset attend la mise en attente des 4 fils par un loquet au lieu d'un sommeil.
+- Exemple 8 (CMake, cibles `NKThreading::NKThreadingStatic`, `find_package`) et exemple 7 (guides de migration) non compilables ; exemple 12 (aide-mémoire en arbre) et 13 (guide de choix) sont du texte, conservés tels quels ; « pool avec work-stealing » est inexact (file unique).
+
 ```cpp fragment
 // ---------------------------------------------------------------------
 // Exemple 1 : Include unique + usage basique complet
