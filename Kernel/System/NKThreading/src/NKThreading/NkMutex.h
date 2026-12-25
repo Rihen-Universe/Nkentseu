@@ -33,7 +33,8 @@
  * @brief Le mutex multiplateforme (SRWLOCK sous Windows, pthread_mutex_t ailleurs).
  * @ingroup ThreadingPrimitives
  * @note Exemple compilé : Docs/exemples/System/NKThreading/verrous.cpp
- * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkMutex.md
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/mutex.cpp (les fragments de a_compiler/NkMutex.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkMutex.md (trace des fragments)
  */
 
 #pragma once
