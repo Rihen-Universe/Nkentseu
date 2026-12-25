@@ -1,0 +1,101 @@
+module	kind	old_name	new_name	scope	note
+NKPhysics	enum	nkentseu::physics::NkNatureContactP2D	NkContactKindP2D		nom anglais, comme NkEventKindP2D et NkLinkKind2D (refonte)
+NKPhysics	enumerator	nkentseu::physics::NkSDFSign::NK_PSEUDONORMAL	NK_SDFSign_Pseudonormal		
+NKPhysics	enumerator	nkentseu::physics::NkSDFSign::NK_WINDING	NK_SDFSign_Winding		
+NKPhysics	enumerator	nkentseu::physics::NkCloth::Kind::STRUCTURAL	NK_Cloth_Structural		
+NKPhysics	enumerator	nkentseu::physics::NkCloth::Kind::SHEAR	NK_Cloth_Shear		
+NKPhysics	enumerator	nkentseu::physics::NkCloth::Kind::BEND	NK_Cloth_Bend		
+NKPhysics	enumerator	nkentseu::physics::NkGarmentCollision::NK_AUTO	NK_GarmentCollision_Auto		
+NKPhysics	enumerator	nkentseu::physics::NkGarmentCollision::NK_FIELD	NK_GarmentCollision_Field		
+NKPhysics	enumerator	nkentseu::physics::NkGarmentCollision::NK_EXACT	NK_GarmentCollision_Exact		
+NKPhysics	enumerator	nkentseu::physics::NkGarmentKind::NK_GARMENT_CAPE	NK_GarmentKind_Cape		préfixe commun retiré : Garment
+NKPhysics	enumerator	nkentseu::physics::NkGarmentKind::NK_GARMENT_SCARF	NK_GarmentKind_Scarf		préfixe commun retiré : Garment
+NKPhysics	enumerator	nkentseu::physics::NkGarmentKind::NK_GARMENT_SKIRT	NK_GarmentKind_Skirt		préfixe commun retiré : Garment
+NKPhysics	enumerator	nkentseu::physics::NkGarmentKind::NK_GARMENT_TSHIRT	NK_GarmentKind_Tshirt		préfixe commun retiré : Garment
+NKPhysics	enumerator	nkentseu::physics::NkGarmentKind::NK_GARMENT_SHIRT	NK_GarmentKind_Shirt		préfixe commun retiré : Garment
+NKPhysics	enumerator	nkentseu::physics::NkGarmentKind::NK_GARMENT_DRESS	NK_GarmentKind_Dress		préfixe commun retiré : Garment
+NKPhysics	enumerator	nkentseu::physics::NkGarmentKind::NK_GARMENT_TROUSERS	NK_GarmentKind_Trousers		préfixe commun retiré : Garment
+NKPhysics	enumerator	nkentseu::physics::NkGarmentKind::NK_GARMENT_COUNT	NK_GarmentKind_Count		préfixe commun retiré : Garment
+NKPhysics	enumerator	nkentseu::physics::NkJointType::DISTANCE	NK_JointType_Distance		
+NKPhysics	enumerator	nkentseu::physics::NkJointType::BALL	NK_JointType_Ball		
+NKPhysics	enumerator	nkentseu::physics::NkJointType::REVOLUTE	NK_JointType_Revolute		
+NKPhysics	enumerator	nkentseu::physics::NkJointType::PRISMATIC	NK_JointType_Prismatic		
+NKPhysics	enumerator	nkentseu::physics::NkJointType::WELD	NK_JointType_Weld		
+NKPhysics	enumerator	nkentseu::physics::NkHumanBone::NK_HB_HIPS	NK_HumanBone_Hips		préfixe commun retiré : Hb
+NKPhysics	enumerator	nkentseu::physics::NkHumanBone::NK_HB_SPINE	NK_HumanBone_Spine		préfixe commun retiré : Hb
+NKPhysics	enumerator	nkentseu::physics::NkHumanBone::NK_HB_CHEST	NK_HumanBone_Chest		préfixe commun retiré : Hb
+NKPhysics	enumerator	nkentseu::physics::NkHumanBone::NK_HB_NECK	NK_HumanBone_Neck		préfixe commun retiré : Hb
+NKPhysics	enumerator	nkentseu::physics::NkHumanBone::NK_HB_HEAD	NK_HumanBone_Head		préfixe commun retiré : Hb
+NKPhysics	enumerator	nkentseu::physics::NkHumanBone::NK_HB_HEAD_TOP	NK_HumanBone_Head_Top		préfixe commun retiré : Hb
+NKPhysics	enumerator	nkentseu::physics::NkHumanBone::NK_HB_L_SHOULDER	NK_HumanBone_L_Shoulder		préfixe commun retiré : Hb
+NKPhysics	enumerator	nkentseu::physics::NkHumanBone::NK_HB_L_UPPER_ARM	NK_HumanBone_L_Upper_ARM		préfixe commun retiré : Hb ; ARM laissé en sigle, seule forme acceptée par --check (refonte)
+NKPhysics	enumerator	nkentseu::physics::NkHumanBone::NK_HB_L_FOREARM	NK_HumanBone_L_Forearm		préfixe commun retiré : Hb
+NKPhysics	enumerator	nkentseu::physics::NkHumanBone::NK_HB_L_HAND	NK_HumanBone_L_Hand		préfixe commun retiré : Hb
+NKPhysics	enumerator	nkentseu::physics::NkHumanBone::NK_HB_R_SHOULDER	NK_HumanBone_R_Shoulder		préfixe commun retiré : Hb
+NKPhysics	enumerator	nkentseu::physics::NkHumanBone::NK_HB_R_UPPER_ARM	NK_HumanBone_R_Upper_ARM		préfixe commun retiré : Hb ; ARM laissé en sigle, seule forme acceptée par --check (refonte)
+NKPhysics	enumerator	nkentseu::physics::NkHumanBone::NK_HB_R_FOREARM	NK_HumanBone_R_Forearm		préfixe commun retiré : Hb
+NKPhysics	enumerator	nkentseu::physics::NkHumanBone::NK_HB_R_HAND	NK_HumanBone_R_Hand		préfixe commun retiré : Hb
+NKPhysics	enumerator	nkentseu::physics::NkHumanBone::NK_HB_L_UPPER_LEG	NK_HumanBone_L_Upper_Leg		préfixe commun retiré : Hb
+NKPhysics	enumerator	nkentseu::physics::NkHumanBone::NK_HB_L_LOWER_LEG	NK_HumanBone_L_Lower_Leg		préfixe commun retiré : Hb
+NKPhysics	enumerator	nkentseu::physics::NkHumanBone::NK_HB_L_FOOT	NK_HumanBone_L_Foot		préfixe commun retiré : Hb
+NKPhysics	enumerator	nkentseu::physics::NkHumanBone::NK_HB_R_UPPER_LEG	NK_HumanBone_R_Upper_Leg		préfixe commun retiré : Hb
+NKPhysics	enumerator	nkentseu::physics::NkHumanBone::NK_HB_R_LOWER_LEG	NK_HumanBone_R_Lower_Leg		préfixe commun retiré : Hb
+NKPhysics	enumerator	nkentseu::physics::NkHumanBone::NK_HB_R_FOOT	NK_HumanBone_R_Foot		préfixe commun retiré : Hb
+NKPhysics	enumerator	nkentseu::physics::NkHumanBone::NK_HB_COUNT	NK_HumanBone_Count		préfixe commun retiré : Hb
+NKPhysics	enumerator	nkentseu::physics::NkEventKindP2D::NK_RIGID	NK_EventKindP2D_Rigid		
+NKPhysics	enumerator	nkentseu::physics::NkEventKindP2D::NK_ZONE	NK_EventKindP2D_Zone		
+NKPhysics	enumerator	nkentseu::physics::NkEventKindP2D::NK_SOFT_BODY	NK_EventKindP2D_Soft_Body		
+NKPhysics	enumerator	nkentseu::physics::NkLinkKind2D::NK_STRUCTURE	NK_LinkKind2D_Structure		
+NKPhysics	enumerator	nkentseu::physics::NkLinkKind2D::NK_SHEAR	NK_LinkKind2D_Shear		
+NKPhysics	enumerator	nkentseu::physics::NkLinkKind2D::NK_BENDING	NK_LinkKind2D_Bending		
+NKPhysics	enumerator	nkentseu::physics::NkLinkKind2D::NK_LINK	NK_LinkKind2D_Link		
+NKPhysics	enumerator	nkentseu::physics::NkMaterialP2D::NK_BALLON	NK_MaterialP2D_Balloon		corrigé à la main (refonte)
+NKPhysics	enumerator	nkentseu::physics::NkMaterialP2D::NK_BLOB	NK_MaterialP2D_Blob		
+NKPhysics	enumerator	nkentseu::physics::NkMaterialP2D::NK_JELLY	NK_MaterialP2D_Jelly		
+NKPhysics	enumerator	nkentseu::physics::NkMaterialP2D::NK_WATER	NK_MaterialP2D_Water		
+NKPhysics	enumerator	nkentseu::physics::NkMaterialP2D::NK_HONEY	NK_MaterialP2D_Honey		
+NKPhysics	enumerator	nkentseu::physics::NkMaterialP2D::NK_SAND	NK_MaterialP2D_Sand		
+NKPhysics	enumerator	nkentseu::physics::NkMaterialP2D::NK_ATOMS	NK_MaterialP2D_Atoms		
+NKPhysics	enumerator	nkentseu::physics::NkMaterialP2D::NK_FABRIC	NK_MaterialP2D_Fabric		
+NKPhysics	enumerator	nkentseu::physics::NkMaterialP2D::NK_ROPE	NK_MaterialP2D_Rope		
+NKPhysics	enumerator	nkentseu::physics::NkMaterialP2D::NK_COUNT	NK_MaterialP2D_Count		
+NKPhysics	enumerator	nkentseu::physics::NkNatureContactP2D::NK_P2D_CONTACT_STATIQUE	NK_ContactKindP2D_Static		préfixe commun retiré : P2_D_Contact ; corrigé à la main (refonte)
+NKPhysics	enumerator	nkentseu::physics::NkNatureContactP2D::NK_P2D_CONTACT_KINEMATIC	NK_ContactKindP2D_Kinematic		préfixe commun retiré : P2_D_Contact ; corrigé à la main (refonte)
+NKPhysics	enumerator	nkentseu::physics::NkNatureContactP2D::NK_P2D_CONTACT_DYNAMIC	NK_ContactKindP2D_Dynamic		préfixe commun retiré : P2_D_Contact ; corrigé à la main (refonte)
+NKPhysics	enumerator	nkentseu::physics::NkNatureContactP2D::NK_P2D_CONTACT_LIMITS	NK_ContactKindP2D_Limits		préfixe commun retiré : P2_D_Contact ; corrigé à la main (refonte)
+NKPhysics	enumerator	nkentseu::physics::NkNatureContactP2D::NK_P2D_CONTACT_SOFT	NK_ContactKindP2D_Soft		préfixe commun retiré : P2_D_Contact ; corrigé à la main (refonte)
+NKPhysics	enumerator	nkentseu::physics::NkPresetP2D::NK_BALLON	NK_PresetP2D_Balloon		corrigé à la main (refonte)
+NKPhysics	enumerator	nkentseu::physics::NkPresetP2D::NK_BLOB	NK_PresetP2D_Blob		
+NKPhysics	enumerator	nkentseu::physics::NkPresetP2D::NK_SLIME	NK_PresetP2D_Slime		
+NKPhysics	enumerator	nkentseu::physics::NkPresetP2D::NK_JELLY	NK_PresetP2D_Jelly		
+NKPhysics	enumerator	nkentseu::physics::NkPresetP2D::NK_WATER	NK_PresetP2D_Water		
+NKPhysics	enumerator	nkentseu::physics::NkPresetP2D::NK_HONEY	NK_PresetP2D_Honey		
+NKPhysics	enumerator	nkentseu::physics::NkPresetP2D::NK_SAND	NK_PresetP2D_Sand		
+NKPhysics	enumerator	nkentseu::physics::NkPresetP2D::NK_CRYSTAL	NK_PresetP2D_Crystal		
+NKPhysics	enumerator	nkentseu::physics::NkPresetP2D::NK_FABRIC	NK_PresetP2D_Fabric		
+NKPhysics	enumerator	nkentseu::physics::NkPresetP2D::NK_ROPE	NK_PresetP2D_Rope		
+NKPhysics	enumerator	nkentseu::physics::NkPresetP2D::NK_BRIDGE	NK_PresetP2D_Bridge		
+NKPhysics	enumerator	nkentseu::physics::NkPresetP2D::NK_COUNT	NK_PresetP2D_Count		
+NKPhysics	enumerator	nkentseu::physics::NkBodyFlags::NK_BODY_NONE	NK_BodyFlags_None		préfixe commun retiré : Body
+NKPhysics	enumerator	nkentseu::physics::NkBodyFlags::NK_BODY_FIXED_ROT	NK_BodyFlags_Fixed_Rot		préfixe commun retiré : Body
+NKPhysics	enumerator	nkentseu::physics::NkBodyFlags::NK_BODY_NO_GRAVITY	NK_BodyFlags_No_Gravity		préfixe commun retiré : Body
+NKPhysics	enumerator	nkentseu::physics::NkBodyFlags::NK_BODY_TRIGGER	NK_BodyFlags_Trigger		préfixe commun retiré : Body
+NKPhysics	enumerator	nkentseu::physics::NkBodyFlags::NK_BODY_CCD	NK_BodyFlags_Ccd		préfixe commun retiré : Body
+NKPhysics	enumerator	nkentseu::physics::NkBodyFlags::NK_BODY_SLEEPING	NK_BodyFlags_Sleeping		préfixe commun retiré : Body
+NKPhysics	enumerator	nkentseu::physics::NkBodyType::STATIC	NK_BodyType_Static		
+NKPhysics	enumerator	nkentseu::physics::NkBodyType::KINEMATIC	NK_BodyType_Kinematic		
+NKPhysics	enumerator	nkentseu::physics::NkBodyType::DYNAMIC	NK_BodyType_Dynamic		
+NKPhysics	enumerator	nkentseu::physics::NkCombine::AVERAGE	NK_Combine_Average		
+NKPhysics	enumerator	nkentseu::physics::NkCombine::MIN	NK_Combine_Min		
+NKPhysics	enumerator	nkentseu::physics::NkCombine::MAX	NK_Combine_Max		
+NKPhysics	enumerator	nkentseu::physics::NkCombine::MULTIPLY	NK_Combine_Multiply		
+NKPhysics	enumerator	nkentseu::physics::NkRoadMaterial::NK_ASPHALT	NK_RoadMaterial_Asphalt		
+NKPhysics	enumerator	nkentseu::physics::NkRoadMaterial::NK_ASPHALT_CRACK	NK_RoadMaterial_Asphalt_Crack		
+NKPhysics	enumerator	nkentseu::physics::NkRoadMaterial::NK_LATERITE	NK_RoadMaterial_Laterite		
+NKPhysics	enumerator	nkentseu::physics::NkRoadMaterial::NK_GRAVEL	NK_RoadMaterial_Gravel		
+NKPhysics	enumerator	nkentseu::physics::NkRoadMaterial::NK_MUD	NK_RoadMaterial_Mud		
+NKPhysics	enumerator	nkentseu::physics::NkRoadMaterial::NK_PUDDLE	NK_RoadMaterial_Puddle		
+NKPhysics	enumerator	nkentseu::physics::NkRoadMaterial::NK_COUNT	NK_RoadMaterial_Count		
+NKPhysics	enumerator	nkentseu::physics::NkDriveLayout::kFront	NK_DriveLayout_Front		
+NKPhysics	enumerator	nkentseu::physics::NkDriveLayout::kRear	NK_DriveLayout_Rear		
+NKPhysics	enumerator	nkentseu::physics::NkDriveLayout::kAll	NK_DriveLayout_All		

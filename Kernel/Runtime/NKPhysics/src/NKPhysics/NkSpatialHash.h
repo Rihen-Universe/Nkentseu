@@ -22,16 +22,38 @@
 //
 // Zéro STL, zéro allocation en régime établi (tampons réutilisés).
 // =============================================================================
+/**
+ * @file NkSpatialHash.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Voisinage de points 3D en temps linéaire par hachage spatial (auto-collision du tissu).
+ * @ingroup PhysicsModule
+ */
 #include "NKMath/NkVec.h"
 #include "NKContainers/Sequential/NkVector.h"
+// NkVec3f (alias physics::NkVec3f) : l'en-tête se lit seul, sans dépendre de qui l'inclut.
+#include "NKPhysics/NkPhysicsTypes.h"
 
 namespace nkentseu {
 	namespace physics {
 
+		/**
+		 * @brief Table de voisinage de points 3D par hachage spatial (Teschner et al., 2003) : chaque point va dans une
+		 *        cellule cubique, l'adresse de la cellule est hachée dans une table de taille puissance de deux, et les
+		 *        indices sont triés par comptage. Les tampons sont réutilisés d'une construction à l'autre.
+		 * @ingroup PhysicsModule
+		 */
 		class NkSpatialHash {
 			public:
 				// Construit la table pour `n` points de `X`, cellule `cellSize` (m).
 				// Table de taille H = première puissance de deux >= 2n (>= 64).
+				/**
+				 * @brief Range les n points dans la table : cellule de côté cellSize (au moins 1e-6 m), table de H
+				 *        cases, H étant la première puissance de deux au moins égale à 2n et à 64. Seuls les indices
+				 *        sont gardés, pas les positions.
+				 * @param X Positions des points (n éléments), lues pendant l'appel seulement.
+				 * @param n Nombre de points.
+				 * @param cellSize Côté d'une cellule, en mètres.
+				 */
 				void Build(const NkVec3f *X, uint32 n, float32 cellSize) {
 					mCell = (cellSize > 1e-6f) ? cellSize : 1e-6f;
 					mInv = 1.f / mCell;
@@ -69,6 +91,13 @@ namespace nkentseu {
 				// Visite les candidats dans les 27 cellules autour de `p` : appelle
 				// `fn(j)` pour chaque indice j rencontré (le filtrage par distance est
 				// à la charge de l'appelant ; un hachage peut mêler deux cellules).
+				/**
+				 * @brief Appelle fn(j) pour chaque indice j rangé dans les 27 cellules autour de p. Le hachage peut
+				 *        mêler des cellules : un indice peut venir d'une cellule éloignée, ou revenir deux fois. Le tri
+				 *        par distance est à la charge de l'appelant.
+				 * @param p Point dont on cherche les voisins.
+				 * @param fn Fonction appelée avec l'indice (uint32) de chaque candidat.
+				 */
 				template <typename Fn> void Query(const NkVec3f &p, Fn &&fn) const {
 					int32 cx, cy, cz;
 					CellOf(p, cx, cy, cz);
@@ -82,10 +111,18 @@ namespace nkentseu {
 							}
 				}
 
+				/**
+				 * @brief Nombre de points rangés par le dernier Build.
+				 * @return Ce nombre (0 avant le premier Build).
+				 */
 				uint32 Count() const noexcept {
 					return mN;
 				}
 
+				/**
+				 * @brief Côté d'une cellule utilisé par le dernier Build.
+				 * @return Ce côté, en mètres (0,01 avant le premier Build).
+				 */
 				float32 CellSize() const noexcept {
 					return mCell;
 				}

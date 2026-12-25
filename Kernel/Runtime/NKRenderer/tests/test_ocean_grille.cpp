@@ -2429,7 +2429,7 @@ int NkSondeOceanGrille() {
 		//
 		// C'EST LA QUESTION QUI COMPTE, ET AUCUN TEMOIN DE NKMATH NE LA POSE. La
 		// mecanique du creux est prouvee ailleurs (NKPhysics_Tests, temoins (p1)
-		// a (p4) de test_eau_couplage.cpp) ; ce qui se joue ICI est le CABLAGE :
+		// a (p4) de test_water_coupling.cpp) ; ce qui se joue ICI est le CABLAGE :
 		// `NkWaterMeshParams::disturbance` est-il HONORE par le producteur, ou
 		// seulement DECLARE ? C'est le defaut maison paye huit fois, et un
 		// parametre neuf est exactement l'endroit ou il revient.

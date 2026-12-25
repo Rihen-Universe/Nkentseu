@@ -1,5 +1,12 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkCloth.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Tissu en dynamique par positions (XPBD) sur le processeur : nappes et panneaux, épingles à cible,
+ *        collisions avec des formes et avec le corps, auto-collision, vent et mouillage.
+ * @ingroup PhysicsModule
+ */
 // =============================================================================
 // NkCloth.h — TISSU en dynamique par positions (XPBD), sur le CPU (2026-09-05).
 // Famille 3 de ROADMAP_PRODUITS.md §6 ; décisions dans Engine/Noge/DECISIONS_RODOLF.md
@@ -139,6 +146,13 @@ namespace nkentseu {
 		class NkPhysicsWorld;
 		struct NkClothTrace; // la trace d'une particule (04/12/2026, plus bas)
 
+		/**
+		 * @brief Réglages du tissu : compliances XPBD (structure, cisaillement, flexion), amortissements, frottement,
+		 *        épaisseur, sous-pas et itérations, gravité, auto-collision et collisions (formes, champ du corps),
+		 *        variantes du contact, volume cible (ballon, oreiller), horloge de profil et trace facultatives. Le
+		 *        rôle et la mesure de chaque champ sont écrits au-dessus de lui.
+		 * @ingroup PhysicsModule
+		 */
 		struct NkClothParams {
 				// Compliances XPBD, en m/N (0 = rigide). alpha~ = alpha / h².
 				float32 compliance = 0.f;		// arêtes structurelles
@@ -309,6 +323,12 @@ namespace nkentseu {
 		// lui donne sur un sous-pas (sommé sur les itérations), et ce que le contact sans injection fait à sa
 		// position de départ. Un anneau des 64 derniers sous-pas. Mesuré pour trouver d'où vient l'énergie d'un
 		// tissu sur une arête vive (banc test_cloth_contact.cpp, NK_TISSU_DIAG=3).
+		/**
+		 * @brief Ce qu'un sous-pas fait à la particule tracée, phase par phase : positions de début, après la
+		 *        prédiction et de fin, déplacements dus aux distances, au volume, à l'auto-collision et aux formes,
+		 *        vitesse de fin, et les quatre premiers passages du contact avec le corps.
+		 * @ingroup PhysicsModule
+		 */
 		struct NkClothTraceSub {
 				NkVec3f start;		// position au début du sous-pas
 				NkVec3f predicted;	// après la prédiction (gravité, vitesse)
@@ -327,8 +347,13 @@ namespace nkentseu {
 				NkVec3f bodyN[4];
 				float32 bodyD[4] = {0.f, 0.f, 0.f, 0.f};
 				float32 bodyPush[4] = {0.f, 0.f, 0.f, 0.f};
-				float32 bodyExces[4] = {0.f, 0.f, 0.f, 0.f};
+				float32 bodyExcess[4] = {0.f, 0.f, 0.f, 0.f};
 		};
+		/**
+		 * @brief Trace d'une particule du tissu : anneau des 64 derniers sous-pas (NkClothTraceSub), écrit par Step
+		 *        quand params.trace pointe dessus. Un instrument : il ne change rien à la simulation.
+		 * @ingroup PhysicsModule
+		 */
 		struct NkClothTrace {
 				uint32 particle = 0xFFFFFFFFu;
 				uint32 count = 0; // sous-pas écrits depuis le branchement (l'anneau garde les 64 derniers)
@@ -336,12 +361,23 @@ namespace nkentseu {
 		};
 
 		// Profil du dernier pas, par phase (ms), si params.clock est fourni.
+		/**
+		 * @brief Durées du dernier pas par phase, en millisecondes ; remplies seulement si params.clock est fourni.
+		 * @ingroup PhysicsModule
+		 */
 		struct NkClothProfile {
 				float64 predict = 0, structural = 0, shear = 0, bend = 0, colliders = 0;
 				float64 selfBuild = 0, selfSolve = 0, velocities = 0, measure = 0, total = 0;
 		};
 
 		// Ce que le dernier pas a mesuré — les témoins lisent ici.
+		/**
+		 * @brief Ce que le dernier pas a mesuré : comptes de particules et de contraintes, masse, étirements, vitesses
+		 *        et énergies, pénétrations, contacts et paires de l'auto-collision, formes ignorées ou élaguées, erreur
+		 *        des épingles, mouillage, volume et pression, et ce que le contact a réellement fait. Les témoins
+		 *        lisent ici.
+		 * @ingroup PhysicsModule
+		 */
 		struct NkClothStats {
 				uint32 particles = 0, pinned = 0;
 				uint32 constraints = 0, structural = 0, shear = 0, bend = 0;
@@ -397,6 +433,13 @@ namespace nkentseu {
 				float32 contactVelocityClampedMax = 0.f;
 		};
 
+		/**
+		 * @brief Tissu simulé en dynamique par positions (XPBD) sur le processeur : particules reliées par des
+		 *        contraintes de distance (structure, cisaillement, flexion), sous-pas, épingles à cible, collisions
+		 *        avec des formes et avec le corps (champ de distance ou distance exacte), auto-collision, vent et
+		 *        mouillage facultatifs.
+		 * @ingroup PhysicsModule
+		 */
 		class NkCloth {
 			public:
 				NkClothParams params;
@@ -438,12 +481,27 @@ namespace nkentseu {
 				const NkBodyProximity *bodyProxPrev = nullptr;
 
 				// ── Construction ─────────────────────────────────────────────
+				/**
+				 * @brief Vide le tissu : particules, contraintes, triangles et grille.
+				 */
 				void Clear();
 				// Nappe nx x ny de particules ; particule (i, j) en origin + i du + j dv.
 				// |du|, |dv| = espacement (les vecteurs portent la taille). Masse totale
 				// répartie uniformément. Contraintes : structurelles (arêtes), cisaillement
 				// (deux diagonales par quad), flexion (sommets à deux arêtes d'écart en i et
 				// en j). Longueurs de repos = distances de cette construction.
+				/**
+				 * @brief Remplace le tissu par une nappe de nx × ny particules : la particule (i, j) est en origin + i
+				 *        du + j dv, la masse totale est répartie uniformément, et les contraintes structurelles, de
+				 *        cisaillement et de flexion prennent leurs longueurs de repos sur cette construction. Une nappe
+				 *        de moins de 2 × 2 laisse le tissu vide.
+				 * @param nx Nombre de particules selon du (2 au moins).
+				 * @param ny Nombre de particules selon dv (2 au moins).
+				 * @param origin Position de la particule (0, 0), en repère monde.
+				 * @param du Pas entre deux colonnes (sa longueur est l'espacement).
+				 * @param dv Pas entre deux rangées (sa longueur est l'espacement).
+				 * @param totalMass Masse totale de la nappe, en kilogrammes.
+				 */
 				void BuildGrid(uint32 nx, uint32 ny, const NkVec3f &origin, const NkVec3f &du, const NkVec3f &dv,
 							   float32 totalMass);
 				// PANNEAU ajouté à un tissu existant (vêtements : plusieurs pièces dans UN tissu, cousues
@@ -452,67 +510,216 @@ namespace nkentseu {
 				// manche, tube). Les triangles du panneau sont ajoutés à la liste explicite (SetTriangles),
 				// donc Triangles() / ComputeNormals() les voient. Rend l'indice de la première particule ;
 				// la particule (i, j) du panneau est first + j * nx + i.
+				/**
+				 * @brief Ajoute un panneau en grille à un tissu existant, sans Clear : mêmes contraintes que BuildGrid,
+				 *        triangles ajoutés à la liste explicite. La particule (i, j) du panneau est first + j × nx + i.
+				 *        Le tissu n'a plus alors de grille unique (GridWidth et GridHeight valent 0).
+				 * @param nx Nombre de particules selon du (2 au moins, sinon rien n'est ajouté).
+				 * @param ny Nombre de particules selon dv (2 au moins, sinon rien n'est ajouté).
+				 * @param origin Position de la particule (0, 0) du panneau, en repère monde.
+				 * @param du Pas entre deux colonnes.
+				 * @param dv Pas entre deux rangées.
+				 * @param totalMass Masse totale du panneau, en kilogrammes.
+				 * @param wrapU true pour refermer la grille en i (un tube : jupe, manche).
+				 * @return L'indice de la première particule du panneau.
+				 */
 				uint32 AppendGrid(uint32 nx, uint32 ny, const NkVec3f &origin, const NkVec3f &du, const NkVec3f &dv,
 								  float32 totalMass, bool wrapU = false);
 				// Panneau dont chaque particule a SA position (anneau de rayon variable, plis) :
 				// particule (i, j) = rows[j * nx + i]. Contraintes et triangles comme AppendGrid.
+				/**
+				 * @brief Ajoute un panneau dont chaque particule a sa propre position (anneau de rayon variable, plis)
+				 *        ; contraintes et triangles comme AppendGrid.
+				 * @param nx Nombre de particules par rangée (2 au moins, sinon rien n'est ajouté).
+				 * @param ny Nombre de rangées (2 au moins, sinon rien n'est ajouté).
+				 * @param rows Positions, nx × ny, la particule (i, j) étant rows[j × nx + i].
+				 * @param totalMass Masse totale du panneau, en kilogrammes.
+				 * @param wrapU true pour refermer la grille en i.
+				 * @return L'indice de la première particule du panneau.
+				 */
 				uint32 AppendPanel(uint32 nx, uint32 ny, const NkVec3f *rows, float32 totalMass, bool wrapU = false);
 				// Panneau À TROUS : mask[j * nx + i] = 0 -> pas de particule (emmanchure, encolure) ;
 				// une contrainte ou un triangle n'existe que si toutes ses particules existent.
 				// `indexOf` (optionnel, nx * ny entrées) reçoit l'indice de chaque case ou -1.
 				// La masse totale est celle des particules PRÉSENTES.
+				/**
+				 * @brief Ajoute un panneau à trous : une case de masque nulle n'a pas de particule, et une contrainte
+				 *        ou un triangle n'existe que si toutes ses particules existent. La masse totale est répartie
+				 *        sur les particules présentes.
+				 * @param nx Nombre de cases par rangée.
+				 * @param ny Nombre de rangées.
+				 * @param rows Positions, nx × ny.
+				 * @param mask Masque, nx × ny : 0 pour une case vide.
+				 * @param totalMass Masse totale des particules présentes, en kilogrammes.
+				 * @param wrapU true pour refermer la grille en i.
+				 * @param indexOf Si non nul, reçoit nx × ny entrées : l'indice de la particule de chaque case, ou -1.
+				 * @return L'indice de la première particule ajoutée.
+				 */
 				uint32 AppendPanelMasked(uint32 nx, uint32 ny, const NkVec3f *rows, const uint8 *mask, float32 totalMass,
 										 bool wrapU, NkVector<int32> *indexOf = nullptr);
+				/**
+				 * @brief Ajoute une particule libre, sans contrainte.
+				 * @param p Position, en repère monde.
+				 * @param mass Masse en kilogrammes ; 0 ou moins donne une particule fixe (masse inverse nulle).
+				 * @return L'indice de la particule.
+				 */
 				uint32 AddParticle(const NkVec3f &p, float32 mass);
-				enum Kind : uint8 { STRUCTURAL = 0, SHEAR = 1, BEND = 2 };
+				/**
+				 * @brief Sorte d'une contrainte de distance : NK_Cloth_Structural (arête), NK_Cloth_Shear (diagonale),
+				 *        NK_Cloth_Bend (flexion) ; chacune a sa compliance.
+				 */
+				enum Kind : uint8 { NK_Cloth_Structural = 0, NK_Cloth_Shear = 1, NK_Cloth_Bend = 2 };
 				// Longueur de repos = distance courante entre a et b.
+				/**
+				 * @brief Ajoute une contrainte de distance entre deux particules ; sa longueur de repos est leur
+				 *        distance courante. Ignorée si un indice est hors bornes ou si a vaut b.
+				 * @param a Première particule.
+				 * @param b Seconde particule.
+				 * @param kind Sorte de contrainte (choisit la compliance).
+				 */
 				void AddDistance(uint32 a, uint32 b, Kind kind);
+				/**
+				 * @brief Épingle ou libère une particule : épinglée, sa masse inverse est nulle et sa vitesse remise à
+				 *        zéro. Ignoré hors bornes.
+				 * @param i Indice de la particule.
+				 * @param pinned true pour épingler, false pour libérer.
+				 */
 				void Pin(uint32 i, bool pinned = true);
 				// Déplace une particule SANS toucher aux longueurs de repos (pli, pose).
+				/**
+				 * @brief Déplace une particule sans toucher aux longueurs de repos (pli, pose) : position, position
+				 *        précédente et cible d'épingle prennent p, la vitesse revient à zéro. Ignoré hors bornes.
+				 * @param i Indice de la particule.
+				 * @param p Nouvelle position, en repère monde.
+				 */
 				void SetPosition(uint32 i, const NkVec3f &p);
 				// CIBLE d'une particule épinglée pour le prochain pas (en-tête : elle y va linéairement
 				// sur les sous-pas, avec la vitesse correspondante). Épingle la particule si besoin.
+				/**
+				 * @brief Donne une cible pour le prochain pas à une particule, en l'épinglant si besoin ; elle y va
+				 *        linéairement au fil des sous-pas, avec la vitesse correspondante. Ignoré hors bornes.
+				 * @param i Indice de la particule.
+				 * @param target Cible, en repère monde.
+				 */
 				void SetPinTarget(uint32 i, const NkVec3f &target);
+				/**
+				 * @brief Retire la cible d'une particule ; elle reste épinglée là où elle est.
+				 * @param i Indice de la particule.
+				 */
 				void ClearPinTarget(uint32 i);
 				// Triangles EXPLICITES (trois indices par triangle) : quand la liste est non vide,
 				// Triangles() et ComputeNormals() l'utilisent à la place de la grille.
+				/**
+				 * @brief Remplace la liste explicite de triangles ; quand elle n'est pas vide, Triangles et
+				 *        ComputeNormals l'utilisent à la place de la grille. Un triangle dont un indice est hors bornes
+				 *        est sauté.
+				 * @param indices Indices, trois par triangle.
+				 * @param count Nombre d'indices (et non de triangles).
+				 */
 				void SetTriangles(const uint32 *indices, uint32 count);
+				/**
+				 * @brief Ajoute un triangle à la liste explicite ; ignoré si un indice est hors bornes.
+				 * @param a Premier sommet.
+				 * @param b Deuxième sommet.
+				 * @param c Troisième sommet.
+				 */
 				void AddTriangle(uint32 a, uint32 b, uint32 c);
 				// Ajoute les formes MONDE des corps de `world` dont la couche croise `layerMask`
 				// (les os d'un ragdoll : passer son `group`). Types non traités comptés.
+				/**
+				 * @brief Ajoute aux formes de collision la forme monde de chaque corps du monde dont la couche croise
+				 *        layerMask (les os d'un ragdoll : passer son group).
+				 * @param world Monde dont on lit les corps.
+				 * @param layerMask Masque des couches retenues (toutes par défaut).
+				 */
 				void AddCollidersFromWorld(const NkPhysicsWorld &world, uint32 layerMask = 0xFFFFFFFFu);
 
 				// ── Simulation ───────────────────────────────────────────────
+				/**
+				 * @brief Avance le tissu d'un pas, découpé en params.substeps sous-pas : prédiction, itérations sur les
+				 *        contraintes, collisions, vitesses ; puis mesure les statistiques. Les formes de collision sont
+				 *        interpolées entre collidersPrev et colliders, et copiées dans collidersPrev à la fin. Ne fait
+				 *        rien sans particule ou si dt n'est pas positif.
+				 * @param dt Durée du pas, en secondes.
+				 * @param time Temps au début du pas, en secondes, transmis au champ de force (le vent) à chaque
+				 *             sous-pas.
+				 */
 				void Step(float32 dt, float32 time = 0.f);
+				/**
+				 * @brief Mesures du dernier pas.
+				 * @return Les mesures, en lecture seule.
+				 */
 				const NkClothStats &Stats() const noexcept {
 					return mStats;
 				}
+				/**
+				 * @brief Durées par phase du dernier pas.
+				 * @return Le profil, en lecture seule (à zéro sans params.clock).
+				 */
 				const NkClothProfile &Profile() const noexcept {
 					return mProfile;
 				}
 
 				// ── Lecture ──────────────────────────────────────────────────
+				/**
+				 * @brief Nombre de particules.
+				 * @return Ce nombre.
+				 */
 				uint32 ParticleCount() const noexcept {
 					return (uint32)mPos.Size();
 				}
+				/**
+				 * @brief Positions des particules.
+				 * @return Pointeur sur ParticleCount() positions, valable jusqu'à la prochaine modification du tissu.
+				 */
 				const NkVec3f *Positions() const noexcept {
 					return mPos.Data();
 				}
+				/**
+				 * @brief Vitesses des particules.
+				 * @return Pointeur sur ParticleCount() vitesses, valable jusqu'à la prochaine modification du tissu.
+				 */
 				const NkVec3f *Velocities() const noexcept {
 					return mVel.Data();
 				}
+				/**
+				 * @brief Masses des particules (mouillage compris).
+				 * @return Pointeur sur ParticleCount() masses, en kilogrammes.
+				 */
 				const float32 *Masses() const noexcept {
 					return mMass.Data();
 				}
 				// Boîte englobante des particules (positions courantes) ; faux si vide.
+				/**
+				 * @brief Boîte englobante des positions courantes.
+				 * @param outMin Reçoit le coin minimal.
+				 * @param outMax Reçoit le coin maximal.
+				 * @return false si le tissu n'a pas de particule ; true sinon.
+				 */
 				bool Bounds(NkVec3f &outMin, NkVec3f &outMax) const noexcept;
+				/**
+				 * @brief Masses inverses des particules (0 pour une particule épinglée).
+				 * @return Pointeur sur ParticleCount() masses inverses.
+				 */
 				const float32 *InvMasses() const noexcept {
 					return mInvMass.Data();
 				}
+				/**
+				 * @brief Nombre de contraintes de distance.
+				 * @return Ce nombre.
+				 */
 				uint32 ConstraintCount() const noexcept {
 					return (uint32)mCA.Size();
 				}
 				// Lecture d'une contrainte : extrémités et longueur de repos (faux si hors bornes).
+				/**
+				 * @brief Lit une contrainte : ses extrémités et sa longueur de repos.
+				 * @param c Indice de la contrainte.
+				 * @param a Reçoit la première particule.
+				 * @param b Reçoit la seconde particule.
+				 * @param rest Reçoit la longueur de repos, en mètres.
+				 * @return false si c est hors bornes (rien n'est écrit) ; true sinon.
+				 */
 				bool Constraint(uint32 c, uint32 &a, uint32 &b, float32 &rest) const noexcept {
 					if (c >= (uint32)mCA.Size())
 						return false;
@@ -521,18 +728,41 @@ namespace nkentseu {
 					rest = mRest[c];
 					return true;
 				}
+				/**
+				 * @brief Largeur de la grille construite par BuildGrid.
+				 * @return Le nombre de particules selon du ; 0 si le tissu n'est pas une grille unique.
+				 */
 				uint32 GridWidth() const noexcept {
 					return mGridW;
 				}
+				/**
+				 * @brief Hauteur de la grille construite par BuildGrid.
+				 * @return Le nombre de particules selon dv ; 0 si le tissu n'est pas une grille unique.
+				 */
 				uint32 GridHeight() const noexcept {
 					return mGridH;
 				}
+				/**
+				 * @brief Indice de la particule (i, j) de la grille.
+				 * @param i Colonne, inférieure à GridWidth().
+				 * @param j Rangée, inférieure à GridHeight().
+				 * @return j × GridWidth() + i (aucun contrôle).
+				 */
 				uint32 GridIndex(uint32 i, uint32 j) const noexcept {
 					return j * mGridW + i;
 				}
 				// Triangles de la nappe (deux par quad), pour le dessin ou les normales.
+				/**
+				 * @brief Triangles du tissu, pour le dessin ou les normales : la liste explicite si elle existe, sinon
+				 *        deux triangles par case de la grille.
+				 * @param outIndices Vidée, puis remplie de trois indices par triangle.
+				 */
 				void Triangles(NkVector<uint32> &outIndices) const;
 				// Normales par particule (moyenne des triangles adjacents, unitaires).
+				/**
+				 * @brief Normales par particule : moyenne des normales des triangles adjacents, normalisée.
+				 * @param outNormals Redimensionnée à ParticleCount() et remplie.
+				 */
 				void ComputeNormals(NkVector<NkVec3f> &outNormals) const;
 
 			private:

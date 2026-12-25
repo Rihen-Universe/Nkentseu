@@ -1,0 +1,9 @@
+la bille ne traverse pas le sol : oui
+elle repose, centre vers y = 1,5 : oui
+sa vitesse verticale est presque nulle : oui
+frottement glace / caoutchouc (produit) : 0.045
+frottement glace / caoutchouc (moyenne) : 0.475
+restitution glace / caoutchouc (maximum) : 0.80
+Eau : fluide oui
+Miel : fluide oui
+Sable : fluide non

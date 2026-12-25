@@ -21,16 +21,16 @@ namespace nkentseu {
 			inline float32 Cl(float32 x, float32 a, float32 b) { return x < a ? a : (x > b ? b : x); }
 
 			float32 DrivenRadius(const NkVehicleSpec &s) {
-				if (s.layout == NkDriveLayout::kFront)
+				if (s.layout == NkDriveLayout::NK_DriveLayout_Front)
 					return s.wheelRadiusFront;
-				if (s.layout == NkDriveLayout::kRear)
+				if (s.layout == NkDriveLayout::NK_DriveLayout_Rear)
 					return s.wheelRadiusRear;
 				return 0.5f * (s.wheelRadiusFront + s.wheelRadiusRear);
 			}
 			uint32 PoweredCount(const NkVehicleSpec &s) {
-				if (s.layout == NkDriveLayout::kAll)
+				if (s.layout == NkDriveLayout::NK_DriveLayout_All)
 					return s.wheelCount;
-				if (s.layout == NkDriveLayout::kFront)
+				if (s.layout == NkDriveLayout::NK_DriveLayout_Front)
 					return s.wheelCount == 3u ? 1u : 2u;
 				return 2u;
 			}
@@ -82,10 +82,10 @@ namespace nkentseu {
 
 		void NkSpecDeriveHardware(NkVehicleSpec &s, float32 suspFreqHz, float32 dampingRatio) noexcept {
 			const float32 n = (float32)(s.wheelCount ? s.wheelCount : 4u);
-			const float32 mRoue = s.nominalMassKg / n;
+			const float32 mWheel = s.nominalMassKg / n;
 			const float32 w = kTwoPi * suspFreqHz;
-			s.stiffness = mRoue * w * w;
-			s.damping = dampingRatio * 2.f * math::NkSqrt(s.stiffness * mRoue);
+			s.stiffness = mWheel * w * w;
+			s.damping = dampingRatio * 2.f * math::NkSqrt(s.stiffness * mWheel);
 			// La roue avant la plus chargée en freinage à l'adhérence : transfert
 			// mu·h/empattement. Des freins capables de la BLOQUER (marge 10 %) : ce
 			// n'est plus le frein qui borne mais le pneu, comme avec l'ABS.
@@ -176,8 +176,8 @@ namespace nkentseu {
 			const float32 xR = 0.5f * (1.f - s.frontWeight) * s.nominalMassKg * kGrav / s.stiffness;
 			const float32 yF = (s.suspTravel + r - xF) - s.cgHeight;
 			const float32 yR = (s.suspTravel + r - xR) - s.cgHeight;
-			const uint32 fF = NkWheel::kSteered | (s.layout != NkDriveLayout::kRear ? NkWheel::kPowered : 0u);
-			const uint32 fR = (s.layout != NkDriveLayout::kFront) ? NkWheel::kPowered : 0u;
+			const uint32 fF = NkWheel::kSteered | (s.layout != NkDriveLayout::NK_DriveLayout_Rear ? NkWheel::kPowered : 0u);
+			const uint32 fR = (s.layout != NkDriveLayout::NK_DriveLayout_Front) ? NkWheel::kPowered : 0u;
 			// Ordre des roues (celui des bancs) : 0 avant x<0 · 1 avant x>0 · 2 arrière x<0 · 3 arrière x>0.
 			if (s.wheelCount == 3u) {
 				car.AddWheel({0.f, yF, a}, fF);
@@ -219,10 +219,10 @@ namespace nkentseu {
 			// La caisse ne reçoit qu'une force : F' = (F + d·R) / (1 + d), R = air + roulement
 			// estimés de la fiche ; alors F' − R = (F − R) / (1 + d), et F' = R au palier.
 			const float32 d = s.rotInertiaA + s.rotInertiaB * total * total;
-			const float32 fMoteur = torque * mult * total * s.efficiency / r;
+			const float32 fEngine = torque * mult * total * s.efficiency / r;
 			const float32 resist =
 				0.5f * 1.225f * s.dragCd * s.frontalArea * v * v + s.rollingResistance * s.massKg * kGrav;
-			float32 f = (fMoteur + d * resist) / (1.f + d);
+			float32 f = (fEngine + d * resist) / (1.f + d);
 			if (s.speedLimitMs > 0.f)
 				f *= Cl((s.speedLimitMs - v) / 1.f, 0.f, 1.f); // limiteur : coupe sur le dernier m/s
 			return f;

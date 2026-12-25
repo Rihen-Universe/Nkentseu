@@ -94,23 +94,23 @@ namespace nkentseu {
 			for (uint32 j = 0; j < ny; ++j)
 				for (uint32 i = 0; i < nx; ++i) {
 					if (i + 1 < nx)
-						AddDistance(GridIndex(i, j), GridIndex(i + 1, j), STRUCTURAL);
+						AddDistance(GridIndex(i, j), GridIndex(i + 1, j), NK_Cloth_Structural);
 					if (j + 1 < ny)
-						AddDistance(GridIndex(i, j), GridIndex(i, j + 1), STRUCTURAL);
+						AddDistance(GridIndex(i, j), GridIndex(i, j + 1), NK_Cloth_Structural);
 				}
 			// cisaillement : les deux diagonales de chaque quad
 			for (uint32 j = 0; j + 1 < ny; ++j)
 				for (uint32 i = 0; i + 1 < nx; ++i) {
-					AddDistance(GridIndex(i, j), GridIndex(i + 1, j + 1), SHEAR);
-					AddDistance(GridIndex(i + 1, j), GridIndex(i, j + 1), SHEAR);
+					AddDistance(GridIndex(i, j), GridIndex(i + 1, j + 1), NK_Cloth_Shear);
+					AddDistance(GridIndex(i + 1, j), GridIndex(i, j + 1), NK_Cloth_Shear);
 				}
 			// flexion : sommets à deux arêtes d'écart (Provot 1995)
 			for (uint32 j = 0; j < ny; ++j)
 				for (uint32 i = 0; i < nx; ++i) {
 					if (i + 2 < nx)
-						AddDistance(GridIndex(i, j), GridIndex(i + 2, j), BEND);
+						AddDistance(GridIndex(i, j), GridIndex(i + 2, j), NK_Cloth_Bend);
 					if (j + 2 < ny)
-						AddDistance(GridIndex(i, j), GridIndex(i, j + 2), BEND);
+						AddDistance(GridIndex(i, j), GridIndex(i, j + 2), NK_Cloth_Bend);
 				}
 		}
 
@@ -268,21 +268,21 @@ namespace nkentseu {
 			for (uint32 j = 0; j < ny; ++j)
 				for (uint32 i = 0; i < nx; ++i) {
 					if (i < lastI)
-						dist(id(i, j), id(i + 1, j), STRUCTURAL);
+						dist(id(i, j), id(i + 1, j), NK_Cloth_Structural);
 					if (j + 1 < ny)
-						dist(id(i, j), id(i, j + 1), STRUCTURAL);
+						dist(id(i, j), id(i, j + 1), NK_Cloth_Structural);
 				}
 			for (uint32 j = 0; j + 1 < ny; ++j)
 				for (uint32 i = 0; i < lastI; ++i) {
-					dist(id(i, j), id(i + 1, j + 1), SHEAR);
-					dist(id(i + 1, j), id(i, j + 1), SHEAR);
+					dist(id(i, j), id(i + 1, j + 1), NK_Cloth_Shear);
+					dist(id(i + 1, j), id(i, j + 1), NK_Cloth_Shear);
 				}
 			for (uint32 j = 0; j < ny; ++j)
 				for (uint32 i = 0; i < nx; ++i) {
 					if ((wrapU ? (nx > 2) : (i + 2 < nx)) && id(i + 1, j) >= 0)
-						dist(id(i, j), id(i + 2, j), BEND);
+						dist(id(i, j), id(i + 2, j), NK_Cloth_Bend);
 					if (j + 2 < ny && id(i, j + 1) >= 0)
-						dist(id(i, j), id(i, j + 2), BEND);
+						dist(id(i, j), id(i, j + 2), NK_Cloth_Bend);
 				}
 			for (uint32 j = 0; j + 1 < ny; ++j)
 				for (uint32 i = 0; i < lastI; ++i) {
@@ -318,21 +318,21 @@ namespace nkentseu {
 			for (uint32 j = 0; j < ny; ++j)
 				for (uint32 i = 0; i < nx; ++i) {
 					if (i < lastI)
-						AddDistance(id(i, j), id(i + 1, j), STRUCTURAL);
+						AddDistance(id(i, j), id(i + 1, j), NK_Cloth_Structural);
 					if (j + 1 < ny)
-						AddDistance(id(i, j), id(i, j + 1), STRUCTURAL);
+						AddDistance(id(i, j), id(i, j + 1), NK_Cloth_Structural);
 				}
 			for (uint32 j = 0; j + 1 < ny; ++j)
 				for (uint32 i = 0; i < lastI; ++i) {
-					AddDistance(id(i, j), id(i + 1, j + 1), SHEAR);
-					AddDistance(id(i + 1, j), id(i, j + 1), SHEAR);
+					AddDistance(id(i, j), id(i + 1, j + 1), NK_Cloth_Shear);
+					AddDistance(id(i + 1, j), id(i, j + 1), NK_Cloth_Shear);
 				}
 			for (uint32 j = 0; j < ny; ++j)
 				for (uint32 i = 0; i < nx; ++i) {
 					if (wrapU ? (nx > 2) : (i + 2 < nx))
-						AddDistance(id(i, j), id(i + 2, j), BEND);
+						AddDistance(id(i, j), id(i + 2, j), NK_Cloth_Bend);
 					if (j + 2 < ny)
-						AddDistance(id(i, j), id(i, j + 2), BEND);
+						AddDistance(id(i, j), id(i, j + 2), NK_Cloth_Bend);
 				}
 			for (uint32 j = 0; j + 1 < ny; ++j)
 				for (uint32 i = 0; i < lastI; ++i) {
@@ -360,7 +360,7 @@ namespace nkentseu {
 		// (NkClothParams::bendDamping, UpdateVelocities).
 		void NkCloth::BuildBendMid() {
 			const uint32 n = (uint32)mPos.Size(), nc = (uint32)mCA.Size();
-			const uint32 rien = 0xFFFFFFFFu;
+			const uint32 nothing = 0xFFFFFFFFu;
 			mBendMid.Resize(nc);
 			uint32 *M = mBendMid.Data();
 			// l'adjacence des seules arêtes structurelles (CSR)
@@ -369,7 +369,7 @@ namespace nkentseu {
 			for (uint32 i = 0; i <= n; ++i)
 				st[i] = 0;
 			for (uint32 c = 0; c < nc; ++c)
-				if (mKind[c] == STRUCTURAL) {
+				if (mKind[c] == NK_Cloth_Structural) {
 					++st[mCA[c] + 1];
 					++st[mCB[c] + 1];
 				}
@@ -378,30 +378,30 @@ namespace nkentseu {
 			ix.Resize(st[n]);
 			fill.Resize(n, 0u);
 			for (uint32 c = 0; c < nc; ++c)
-				if (mKind[c] == STRUCTURAL) {
+				if (mKind[c] == NK_Cloth_Structural) {
 					const uint32 a = mCA[c], b = mCB[c];
 					ix[st[a] + fill[a]++] = b;
 					ix[st[b] + fill[b]++] = a;
 				}
 			const NkVec3f *X = mPos.Data();
 			for (uint32 c = 0; c < nc; ++c) {
-				M[c] = rien;
-				if (mKind[c] != BEND)
+				M[c] = nothing;
+				if (mKind[c] != NK_Cloth_Bend)
 					continue;
 				const uint32 a = mCA[c], b = mCB[c];
-				const NkVec3f mil = (X[a] + X[b]) * 0.5f;
-				float32 meilleur = 0.f;
+				const NkVec3f mid = (X[a] + X[b]) * 0.5f;
+				float32 best = 0.f;
 				for (uint32 e = st[a]; e < st[a + 1]; ++e) {
 					const uint32 m = ix[e];
-					bool commun = false;
-					for (uint32 f = st[b]; f < st[b + 1] && !commun; ++f)
-						commun = ix[f] == m;
-					if (!commun || m == a || m == b)
+					bool common = false;
+					for (uint32 f = st[b]; f < st[b + 1] && !common; ++f)
+						common = ix[f] == m;
+					if (!common || m == a || m == b)
 						continue;
-					const float32 d2 = (X[m] - mil).LenSq();
-					if (M[c] == rien || d2 < meilleur) {
+					const float32 d2 = (X[m] - mid).LenSq();
+					if (M[c] == nothing || d2 < best) {
 						M[c] = m;
-						meilleur = d2;
+						best = d2;
 					}
 				}
 			}
@@ -628,7 +628,7 @@ namespace nkentseu {
 			const uint32 tp = (TR && TR->particle < n) ? TR->particle : 0xFFFFFFFFu;
 			NkClothTraceSub ts;
 			NkVec3f tx;
-			auto marque = [&](NkVec3f &acc) {
+			auto mark = [&](NkVec3f &acc) {
 				if (tp == 0xFFFFFFFFu)
 					return;
 				const NkVec3f x = mPos[tp];
@@ -707,22 +707,22 @@ namespace nkentseu {
 						SolveDistances(h, 0, (uint32)mCA.Size());
 						lap(mProfile.structural);
 					}
-					marque(ts.dist);
+					mark(ts.dist);
 					if (volume)
 						SolveVolume(h); // la pression : après les distances, avant les contacts (03/12/2026)
-					marque(ts.volume);
+					mark(ts.volume);
 					if (params.selfCollision && params.selfEveryIteration) {
 						SolveSelf();
 						lap(mProfile.selfSolve);
 					}
-					marque(ts.self);
+					mark(ts.self);
 					if (params.collisions && everyIteration) {
 						SolveColliders(CS, nk, CV0, CV1, h, alpha); // en dernier : l'état final ne pénètre pas
 						lap(mProfile.colliders);
 						if (tp != 0xFFFFFFFFu && CT[tp])
 							++ts.contactPasses;
 					}
-					marque(ts.col);
+					mark(ts.col);
 				}
 				if (params.collisions && !everyIteration) {
 					SolveColliders(CS, nk, CV0, CV1, h, alpha); // une fois par sous-pas, après les itérations
@@ -730,17 +730,17 @@ namespace nkentseu {
 					if (tp != 0xFFFFFFFFu && CT[tp])
 						++ts.contactPasses;
 				}
-				marque(ts.col);
+				mark(ts.col);
 				if (params.selfCollision && !params.selfEveryIteration) {
 					// une résolution par sous-pas, après les itérations ; puis les colliders, en dernier
 					SolveSelf();
 					lap(mProfile.selfSolve);
-					marque(ts.self);
+					mark(ts.self);
 					if (params.collisions) {
 						SolveColliders(CS, nk, CV0, CV1, h, alpha);
 						lap(mProfile.colliders);
 					}
-					marque(ts.col);
+					mark(ts.col);
 				}
 				UpdateVelocities(h);
 				lap(mProfile.velocities);
@@ -892,12 +892,12 @@ namespace nkentseu {
 		// avait déjà en s'éloignant (approche <= 0). Rend la part rendue (m), pour Stats.
 		static NK_FORCE_INLINE float32 NkClothNoInjection(NkVec3f &prev, const NkVec3f &xBefore, const NkVec3f &rel,
 														  const NkVec3f &nrm, float32 push) noexcept {
-			const float32 approche = -((xBefore - prev) - rel).Dot(nrm);
-			const float32 exces = push - (approche > 0.f ? approche : 0.f);
-			if (exces <= 0.f)
+			const float32 approach = -((xBefore - prev) - rel).Dot(nrm);
+			const float32 excess = push - (approach > 0.f ? approach : 0.f);
+			if (excess <= 0.f)
 				return 0.f;
-			prev += nrm * exces;
-			return exces;
+			prev += nrm * excess;
+			return excess;
 		}
 
 		void NkCloth::PrepareColliderStep(float32 alpha, float32 invDt) {
@@ -1042,7 +1042,7 @@ namespace nkentseu {
 			const bool subDepth = params.frictionSubstepDepth;
 			// (09:55) passPush : la poussée du SEUL passage, retenue pour le frottement cinétique (frictionKineticPass)
 			float32 passPush = 0.f;
-			auto profondeur = [&](uint32 i, float32 push) -> float32 {
+			auto depth = [&](uint32 i, float32 push) -> float32 {
 				passPush = push;
 				if (!PU)
 					return push;
@@ -1053,7 +1053,7 @@ namespace nkentseu {
 			// la réduction CINÉTIQUE sur la poussée du passage (NkCloth.h, frictionKineticPass) ; les arguments sont
 			// évalués avant l'appel : passPush est celui de la profondeur passée.
 			const bool kinPass = subDepth && params.frictionKineticPass && params.frictionTrueDepth;
-			auto frotte = [&](const NkVec3f &dx, const NkVec3f &nrm, float32 depth) -> NkVec3f {
+			auto rubs = [&](const NkVec3f &dx, const NkVec3f &nrm, float32 depth) -> NkVec3f {
 				if (!kinPass)
 					return NkClothFriction(dx, nrm, depth, mu);
 				const NkVec3f dxT = dx - nrm * dx.Dot(nrm);
@@ -1125,8 +1125,8 @@ namespace nkentseu {
 					// l'épaisseur r (mutation frictionTrueDepth = faux, NkCloth.h)
 					// (04/12/2026) la poussée du passage AJOUTÉE à celle du sous-pas (frictionSubstepDepth) ; avant :
 					//   X[i] += NkClothFriction((X[i] - P[i]) - dc, nrm, params.frictionTrueDepth ? push : r, mu);
-					const float32 dfr = profondeur(i, push);
-					X[i] += frotte((X[i] - P[i]) - dc, nrm, params.frictionTrueDepth ? dfr : r); // (09:55 ; avant : NkClothFriction(..., mu))
+					const float32 dfr = depth(i, push);
+					X[i] += rubs((X[i] - P[i]) - dc, nrm, params.frictionTrueDepth ? dfr : r); // (09:55 ; avant : NkClothFriction(..., mu))
 					float32 ex = 0.f;
 					if (noInj) {
 						ex = NkClothNoInjection(P[i], xb, dc, nrm, push);
@@ -1141,7 +1141,7 @@ namespace nkentseu {
 						mTraceSub->bodyN[m] = nrm;
 						mTraceSub->bodyD[m] = d;
 						mTraceSub->bodyPush[m] = push;
-						mTraceSub->bodyExces[m] = ex;
+						mTraceSub->bodyExcess[m] = ex;
 					}
 					CT[i] = 1;
 					CN[i] = nrm;
@@ -1178,7 +1178,7 @@ namespace nkentseu {
 								const NkVec3f nrm = (l > 1e-9f) ? d * (1.f / l) : NkVec3f{0.f, 1.f, 0.f};
 								const NkVec3f xb = X[i];
 								X[i] = c + nrm * R;
-								X[i] += frotte((X[i] - P[i]) - dc, nrm, profondeur(i, R - l)); // (04/12 ; avant : R - l ; 09:55 : frotte)
+								X[i] += rubs((X[i] - P[i]) - dc, nrm, depth(i, R - l)); // (04/12 ; avant : R - l ; 09:55 : frotte)
 								// (04/12/2026, tissus-moteur-2) le décalage marqué (contactNoInjectionVelocity) ; avant :
 								//   if (noInj) notInjected += NkClothNoInjection(P[i], xb, dc, nrm, R - l);
 								if (noInj) {
@@ -1203,7 +1203,7 @@ namespace nkentseu {
 							if (d < 0.f) {
 								const NkVec3f xb = X[i];
 								X[i] -= nrm * d;
-								X[i] += frotte((X[i] - P[i]) - d0, nrm, profondeur(i, -d)); // (04/12 ; avant : -d ; 09:55 : frotte)
+								X[i] += rubs((X[i] - P[i]) - d0, nrm, depth(i, -d)); // (04/12 ; avant : -d ; 09:55 : frotte)
 								// (04/12/2026, tissus-moteur-2) le décalage marqué ; avant :
 								//   if (noInj) notInjected += NkClothNoInjection(P[i], xb, d0, nrm, -d);
 								if (noInj) {
@@ -1258,7 +1258,7 @@ namespace nkentseu {
 								nrm = {0.f, 0.f, 1.f};
 							}
 							X[i] += nrm * best;
-							X[i] += frotte((X[i] - P[i]) - d0, nrm, profondeur(i, best)); // (04/12 ; avant : best ; 09:55 : frotte)
+							X[i] += rubs((X[i] - P[i]) - d0, nrm, depth(i, best)); // (04/12 ; avant : best ; 09:55 : frotte)
 							// (04/12/2026, tissus-moteur-2) le décalage marqué ; avant :
 							//   if (noInj) notInjected += NkClothNoInjection(P[i], p, d0, nrm, best);
 							if (noInj) {
@@ -1368,12 +1368,12 @@ namespace nkentseu {
 				const NkVec3f nrm = d * (1.f / l);
 				// (03/12/2026) le contact sans injection, en mouvement RELATIF des deux pans (NkCloth.h)
 				if (noInj && wsum > 0.f) {
-					const float32 approche = -((X[i] - P[i]) - (X[j] - P[j])).Dot(nrm);
-					const float32 exces = (dmin - l) - (approche > 0.f ? approche : 0.f);
-					if (exces > 0.f) {
-						P[i] += nrm * (exces * W[i] / wsum);
-						P[j] -= nrm * (exces * W[j] / wsum);
-						notInjected += exces;
+					const float32 approach = -((X[i] - P[i]) - (X[j] - P[j])).Dot(nrm);
+					const float32 excess = (dmin - l) - (approach > 0.f ? approach : 0.f);
+					if (excess > 0.f) {
+						P[i] += nrm * (excess * W[i] / wsum);
+						P[j] -= nrm * (excess * W[j] / wsum);
+						notInjected += excess;
 						// (04/12/2026, tissus-moteur-2) la paire a décalé le départ : sa vitesse normale relative vers le
 						// contact sera ramenée à 0 en fin de sous-pas (contactNoInjectionVelocity, UpdateVelocities)
 						if (markPairs && SPF[q] == 0) {
@@ -1482,7 +1482,7 @@ namespace nkentseu {
 			const float32 *W = mInvMass.Data();
 			const float32 invH = 1.f / h;
 			uint32 clamped = 0;
-			float32 vmaxOte = 0.f;
+			float32 vmaxRemoved = 0.f;
 			if ((uint32)mShiftCol.Size() == n) {
 				const uint8 *SC = mShiftCol.Data();
 				const NkVec3f *SN = mShiftColN.Data(), *SR = mShiftColRel.Data();
@@ -1494,7 +1494,7 @@ namespace nkentseu {
 						continue;
 					V[i] -= SN[i] * vn;
 					++clamped;
-					vmaxOte = -vn > vmaxOte ? -vn : vmaxOte;
+					vmaxRemoved = -vn > vmaxRemoved ? -vn : vmaxRemoved;
 				}
 			}
 			const uint32 np = (uint32)mPairA.Size();
@@ -1519,10 +1519,10 @@ namespace nkentseu {
 				V[i] -= nrm * (vn * W[i] / wsum);
 				V[j] += nrm * (vn * W[j] / wsum);
 				++clamped;
-				vmaxOte = -vn > vmaxOte ? -vn : vmaxOte;
+				vmaxRemoved = -vn > vmaxRemoved ? -vn : vmaxRemoved;
 			}
 			mStats.contactVelocityClamped = clamped;
-			mStats.contactVelocityClampedMax = vmaxOte;
+			mStats.contactVelocityClampedMax = vmaxRemoved;
 		}
 
 		void NkCloth::UpdateVelocities(float32 h) {
@@ -1634,11 +1634,11 @@ namespace nkentseu {
 			const float32 restMin = params.thickness;
 			for (uint32 c = 0; c < nc; ++c) {
 				switch (mKind[c]) {
-					case STRUCTURAL: ++ns; break;
-					case SHEAR: ++nsh; break;
+					case NK_Cloth_Structural: ++ns; break;
+					case NK_Cloth_Shear: ++nsh; break;
 					default: ++nb; break;
 				}
-				if (mKind[c] != STRUCTURAL || mRest[c] <= 0.f)
+				if (mKind[c] != NK_Cloth_Structural || mRest[c] <= 0.f)
 					continue;
 				if (mRest[c] < restMin) {
 					++degenerate; // un rapport sur 0,3 mm ne mesure rien ; l'effondrement se compte à part

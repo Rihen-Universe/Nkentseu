@@ -48,13 +48,13 @@ namespace nkentseu {
 
 		NkVec3f Tint(NkGarmentKind k) {
 			switch (k) {
-				case NK_GARMENT_CAPE: return {0.97f, 0.60f, 0.16f};	 // orange Rihen
-				case NK_GARMENT_FOULARD: return {0.85f, 0.18f, 0.18f};
-				case NK_GARMENT_JUPE: return {0.90f, 0.90f, 0.95f};
-				case NK_GARMENT_TSHIRT: return {0.95f, 0.95f, 0.95f};
-				case NK_GARMENT_CHEMISE: return {0.60f, 0.75f, 0.95f};
-				case NK_GARMENT_ROBE: return {0.55f, 0.20f, 0.50f};
-				case NK_GARMENT_PANTALON: return {0.20f, 0.25f, 0.40f};
+				case NK_GarmentKind_Cape: return {0.97f, 0.60f, 0.16f};	 // orange Rihen
+				case NK_GarmentKind_Scarf: return {0.85f, 0.18f, 0.18f};
+				case NK_GarmentKind_Skirt: return {0.90f, 0.90f, 0.95f};
+				case NK_GarmentKind_Tshirt: return {0.95f, 0.95f, 0.95f};
+				case NK_GarmentKind_Shirt: return {0.60f, 0.75f, 0.95f};
+				case NK_GarmentKind_Dress: return {0.55f, 0.20f, 0.50f};
+				case NK_GarmentKind_Trousers: return {0.20f, 0.25f, 0.40f};
 				default: return {1.f, 1.f, 1.f};
 			}
 		}
@@ -267,8 +267,8 @@ namespace nkentseu {
 		p->mannequin.Build(p->skel, p->samples.Data(), nv, &p->map);
 		uint32 estimated = 0;
 		NkMeasureBody(p->mannequin, p->map, p->skel, p->measures, &estimated);
-		std::fprintf(stderr, "[MANNEQUIN PROBE] roles : %u / %u trouves (resolu=%d) --", p->map.Found(), (uint32)NK_HB_COUNT, (int)resolved);
-		for (uint32 r = 0; r < NK_HB_COUNT; ++r)
+		std::fprintf(stderr, "[MANNEQUIN PROBE] roles : %u / %u trouves (resolu=%d) --", p->map.Found(), (uint32)NK_HumanBone_Count, (int)resolved);
+		for (uint32 r = 0; r < NK_HumanBone_Count; ++r)
 			if (p->map.joint[r] >= 0)
 				std::fprintf(stderr, " %s=%s", NkHumanoidMap::RoleName((NkHumanBone)r), p->names[(uint32)p->map.joint[r]].CStr());
 		std::fprintf(stderr, "\n");
@@ -290,10 +290,10 @@ namespace nkentseu {
 		// clip et mouvement de racine
 		p->anim = M.animations.Empty() ? -1 : 0;
 		p->duration = p->anim >= 0 ? M.animations[0].duration : 0.f;
-		if (p->anim >= 0 && p->map.joint[NK_HB_HIPS] >= 0) {
+		if (p->anim >= 0 && p->map.joint[NK_HumanBone_Hips] >= 0) {
 			NkVector<NkMat4f> w;
 			NkVector<int32> pr;
-			const uint32 hips = (uint32)p->map.joint[NK_HB_HIPS];
+			const uint32 hips = (uint32)p->map.joint[NK_HumanBone_Hips];
 			EvaluateGLTFWorldJoints(M, p->anim, 0.f, w, pr);
 			const NkVec3f h0 = Pos(w[hips]);
 			float32 maxD = 0.f;
@@ -372,7 +372,7 @@ namespace nkentseu {
 			p->useSdf = false;
 		// NK_MANNEQUIN_SDF_SIGN=w : signe par NOMBRE D ENROULEMENT (corps non etanches, Jacobson 2013)
 		if (const char *e = std::getenv("NK_MANNEQUIN_SDF_SIGN"); e && (e[0] == 'w' || e[0] == 'W'))
-			p->sdf.params.sign = NkSDFSign::NK_WINDING;
+			p->sdf.params.sign = NkSDFSign::NK_SDFSign_Winding;
 		if (const char *e = std::getenv("NK_MANNEQUIN_SDF_SIGNRES"); e && e[0])
 			p->sdf.params.signResolution = (uint32)std::atoi(e);
 		if (const char *e = std::getenv("NK_MANNEQUIN_PROX"); e && e[0] == '1')
@@ -502,7 +502,7 @@ namespace nkentseu {
 				const float64 msB = bc.Elapsed().milliseconds;
 				g->garment.SnapPins(p->bind.Data(), njm);
 				// SERRAGE : distance moyenne des particules LIBRES au corps, au repos. C'est lui qui
-				// tranche NK_AUTO -- et le chiffre est dit, jamais un choix implicite.
+				// tranche NK_GarmentCollision_Auto -- et le chiffre est dit, jamais un choix implicite.
 				{
 					NkBodyProximity restProx;
 					restProx.Build(p->bodyPosRest.Data(), nv, M.indices.Data(), (uint32)M.indices.Size() / 3u);
@@ -520,14 +520,14 @@ namespace nkentseu {
 						}
 					}
 					g->clearance = cnt ? (float32)(sum / (float64)cnt) : 1.f;
-					if (g->garment.collision == NkGarmentCollision::NK_AUTO)
+					if (g->garment.collision == NkGarmentCollision::NK_GarmentCollision_Auto)
 						g->garment.collision = NkGarmentAutoCollision(g->clearance);
 					if (const char *e = std::getenv("NK_GARMENT_COLLISION"); e && e[0])
-						g->garment.collision = (e[0] == 'f') ? NkGarmentCollision::NK_FIELD : NkGarmentCollision::NK_EXACT;
+						g->garment.collision = (e[0] == 'f') ? NkGarmentCollision::NK_GarmentCollision_Field : NkGarmentCollision::NK_GarmentCollision_Exact;
 					std::fprintf(stderr, "[MANNEQUIN PROBE] vetement %-8s : serrage moyen au repos %.1f mm -> methode %s%s\n",
 								 NkGarmentName(kind), 1000.f * g->clearance,
 								 NkGarmentCollisionName(g->garment.collision),
-								 NkGarmentDefaultCollision(kind) == NkGarmentCollision::NK_AUTO ? " (decide par le serrage)" : " (defaut de la piece)");
+								 NkGarmentDefaultCollision(kind) == NkGarmentCollision::NK_GarmentCollision_Auto ? " (decide par le serrage)" : " (defaut de la piece)");
 				}
 				g->garment.cloth.params.clock = [] { return NkChrono::Now().seconds; };
 					// plus aucun reglage devine ici : le rythme est ADAPTATIF (NkClothParams::adaptiveColliders),
@@ -611,12 +611,12 @@ namespace nkentseu {
 				NkMat4f local = p->localBind[j];
 				float32 ang = 0.f;
 				const int32 jj = (int32)j;
-				if (jj == J[NK_HB_L_UPPER_LEG]) ang = legA;
-				else if (jj == J[NK_HB_R_UPPER_LEG]) ang = -legA;
-				else if (jj == J[NK_HB_L_UPPER_ARM]) ang = -armA;
-				else if (jj == J[NK_HB_R_UPPER_ARM]) ang = armA;
-				else if (jj == J[NK_HB_L_LOWER_LEG]) ang = -0.6f * (legA < 0.f ? legA : 0.f);
-				else if (jj == J[NK_HB_R_LOWER_LEG]) ang = 0.6f * (legA > 0.f ? legA : 0.f);
+				if (jj == J[NK_HumanBone_L_Upper_Leg]) ang = legA;
+				else if (jj == J[NK_HumanBone_R_Upper_Leg]) ang = -legA;
+				else if (jj == J[NK_HumanBone_L_Upper_ARM]) ang = -armA;
+				else if (jj == J[NK_HumanBone_R_Upper_ARM]) ang = armA;
+				else if (jj == J[NK_HumanBone_L_Lower_Leg]) ang = -0.6f * (legA < 0.f ? legA : 0.f);
+				else if (jj == J[NK_HumanBone_R_Lower_Leg]) ang = 0.6f * (legA > 0.f ? legA : 0.f);
 				if (ang != 0.f) {
 					// rotation autour de l'axe DROITE du corps, exprimee dans le repere du parent
 					const int32 par = p->parent[j];
@@ -635,8 +635,8 @@ namespace nkentseu {
 			EvaluateGLTFWorldJoints(M, p->anim, p->time, p->clipWorld, pr);
 		}
 		NkVec3f lock{0.f, 0.f, 0.f};
-		if (p->rootMotion && p->map.joint[NK_HB_HIPS] >= 0) {
-			const NkVec3f d = Pos(p->clipWorld[(uint32)p->map.joint[NK_HB_HIPS]]) - p->rootRef;
+		if (p->rootMotion && p->map.joint[NK_HumanBone_Hips] >= 0) {
+			const NkVec3f d = Pos(p->clipWorld[(uint32)p->map.joint[NK_HumanBone_Hips]]) - p->rootRef;
 			lock = {-d.x, 0.f, -d.z}; // la racine reste à l'origine du clip (la hauteur garde son rebond)
 		}
 		const NkMat4f base = NkMat4f::Translate(p->pos) * rot * NkMat4f::Translate(lock);
@@ -714,7 +714,7 @@ namespace nkentseu {
 		// la DISTANCE EXACTE de cette pose : une grille de triangles, rangée une fois par image
 		bool anyExact = false, anyField = false;
 		for (uint32 g = 0; g < (uint32)p->garments.Size(); ++g)
-			(p->garments[g]->garment.collision == NkGarmentCollision::NK_EXACT ? anyExact : anyField) = true;
+			(p->garments[g]->garment.collision == NkGarmentCollision::NK_GarmentCollision_Exact ? anyExact : anyField) = true;
 		if (anyExact) {
 			NkChrono pc;
 			p->proxPrev = p->prox;
@@ -748,7 +748,7 @@ namespace nkentseu {
 			c.colliders.Clear();
 			for (uint32 k = 0; k < (uint32)p->shapes.Size(); ++k)
 				c.colliders.PushBack(p->shapes[k]);
-			const bool wantExact = s->garment.collision == NkGarmentCollision::NK_EXACT;
+			const bool wantExact = s->garment.collision == NkGarmentCollision::NK_GarmentCollision_Exact;
 			c.bodyProx = (wantExact && p->prox.Valid()) ? &p->prox : nullptr;
 			c.bodyProxPrev = (wantExact && p->proxPrev.Valid()) ? &p->proxPrev : nullptr;
 			if (!wantExact) {
@@ -849,7 +849,7 @@ namespace nkentseu {
 		}
 		p->msInsideSum += msInside;
 		if ((frame % 60u) == 0u) {
-			const NkVec3f hp = p->map.joint[NK_HB_HIPS] >= 0 ? Pos(p->world[(uint32)p->map.joint[NK_HB_HIPS]]) : p->pos;
+			const NkVec3f hp = p->map.joint[NK_HumanBone_Hips] >= 0 ? Pos(p->world[(uint32)p->map.joint[NK_HumanBone_Hips]]) : p->pos;
 			std::fprintf(stderr, "[MANNEQUIN PROBE] image %llu : hanches en (%.2f %.2f %.2f), cap %.0f deg | peau %u sommets %.2f ms | grille+test dedans %.2f ms (%u triangles) | %u capsules\n",
 						 (unsigned long long)frame, hp.x, hp.y, hp.z, p->yaw * 180.f / 3.14159265f, nv, (float32)skinClock.Elapsed().milliseconds,
 						 (float32)msInside, (uint32)M.indices.Size() / 3u, (uint32)p->shapes.Size());

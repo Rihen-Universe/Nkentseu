@@ -48,20 +48,20 @@ using namespace nkentseu::physics;
 namespace {
 	int *gPass = nullptr;
 	int *gFail = nullptr;
-	NkLogger *gRap = nullptr;
+	NkLogger *gReport = nullptr;
 
-	template <typename... A> void Dire(const char *fmt, A &&...a) {
-		if (gRap)
-			gRap->Infof(fmt, static_cast<A &&>(a)...);
+	template <typename... A> void Say(const char *fmt, A &&...a) {
+		if (gReport)
+			gReport->Infof(fmt, static_cast<A &&>(a)...);
 		logger.Infof(fmt, static_cast<A &&>(a)...);
 	}
-	void Verifier(bool ok, const char *msg) {
+	void Check(bool ok, const char *msg) {
 		if (ok) {
 			++*gPass;
-			Dire("  [OK]   %s", msg);
+			Say("  [OK]   %s", msg);
 		} else {
 			++*gFail;
-			Dire("  [FAIL] %s", msg);
+			Say("  [FAIL] %s", msg);
 		}
 	}
 	inline float32 Ab(float32 x) {
@@ -71,7 +71,7 @@ namespace {
 	constexpr float32 kDt = 1.f / 60.f;
 
 	// une boîte FERMÉE, triangles orientés vers l'extérieur (le maillage du corps)
-	void Boite(const NkVec3f &mn, const NkVec3f &mx, NkVector<NkVec3f> &V, NkVector<uint32> &I) {
+	void Box(const NkVec3f &mn, const NkVec3f &mx, NkVector<NkVec3f> &V, NkVector<uint32> &I) {
 		V.Clear();
 		I.Clear();
 		V.PushBack({mn.x, mn.y, mn.z});
@@ -88,7 +88,7 @@ namespace {
 			I.PushBack(t[k]);
 	}
 
-	float32 Energie(const NkCloth &c) {
+	float32 Energy(const NkCloth &c) {
 		const uint32 n = c.ParticleCount();
 		const NkVec3f *X = c.Positions(), *V = c.Velocities();
 		const float32 *M = c.Masses();
@@ -99,29 +99,29 @@ namespace {
 	}
 
 	// ── (K) le contact contre un maillage ─────────────────────────────────────
-	struct ResultatK {
-		float32 etirement = 0.f, montee = 0.f, borne = 0.f, vmax = 0.f, dmin = 0.f, nonInjecte = 0.f, pic = 0.f;
-		uint32 picPas = 0, picPart = 0; // (04/12, NK_TISSU_DIAG=3) le pas et la particule du pic, relevés à chaque pas
-		float32 monteeT = 0.f;			// (04/12) l'instant de la plus forte montée de l'énergie
+	struct ResultK {
+		float32 stretch = 0.f, rise = 0.f, bound = 0.f, vmax = 0.f, dmin = 0.f, notInjected = 0.f, peak = 0.f;
+		uint32 peakStep = 0, peakPart = 0; // (04/12, NK_TISSU_DIAG=3) le pas et la particule du pic, relevés à chaque pas
+		float32 riseT = 0.f;			// (04/12) l'instant de la plus forte montée de l'énergie
 	};
 	// les réglages de la scène K (les témoins gardent ceux de la couette ; le DIAGNOSTIC les fait varier)
-	struct ReglageK {
+	struct SettingK {
 		float32 mu = 0.6f;
-		uint32 sousPas = 24;
-		bool chaqueIteration = true;
-		bool bavard = true;
+		uint32 subStep = 24;
+		bool everyIteration = true;
+		bool verbose = true;
 		bool trace = false;
-		bool cherchePic = false; // (04/12) relever le pic à CHAQUE pas (pas un sur six)
-		uint32 arretPas = 0;	 // (04/12) arrêter la scène après ce pas (la trace phase par phase)
-		uint32 picDes = 0;		 // (04/12) le pic n'est cherché qu'à partir de ce pas (le repos, pas la chute)
-		bool etirements = false; // (04/12, DIAG 3c) les arêtes les plus étirées au repos
-		float32 cisaillement = 1e-4f; // (04/12, DIAG 3c) la compliance de cisaillement (celle de la couette)
-		bool frottPasse = false;	  // (04/12) la contre-épreuve de K3 : frictionSubstepDepth = faux (l'ancien)
-		bool cinPasse = false;		  // (09:55) NkClothParams::frictionKineticPass
+		bool searchPeak = false; // (04/12) relever le pic à CHAQUE pas (pas un sur six)
+		uint32 stopStep = 0;	 // (04/12) arrêter la scène après ce pas (la trace phase par phase)
+		uint32 peakFromStep = 0;		 // (04/12) le pic n'est cherché qu'à partir de ce pas (le repos, pas la chute)
+		bool stretches = false; // (04/12, DIAG 3c) les arêtes les plus étirées au repos
+		float32 shear = 1e-4f; // (04/12, DIAG 3c) la compliance de cisaillement (celle de la couette)
+		bool frictionPass = false;	  // (04/12) la contre-épreuve de K3 : frictionSubstepDepth = faux (l'ancien)
+		bool kinematicPass = false;		  // (09:55) NkClothParams::frictionKineticPass
 	};
-	uint32 gPireA[6], gPireB[6]; // (04/12, DIAG 3c) les arêtes déjà imprimées
-	uint32 gSuivie = 0xFFFFFFFFu; // la particule suivie par la trace
-	ReglageK gReg;
+	uint32 gWorstA[6], gWorstB[6]; // (04/12, DIAG 3c) les arêtes déjà imprimées
+	uint32 gTracked = 0xFFFFFFFFu; // la particule suivie par la trace
+	SettingK gReg;
 	NkClothTrace *gTrace = nullptr; // (04/12) la trace phase par phase de NkCloth (NkCloth.h), branchée par DiagK3
 
 	// (K') AMENDEMENT (heure dans l'ETAT), écrit AVANT sa mesure : la bande ne reproduit pas le S3 de la couette
@@ -130,15 +130,15 @@ namespace {
 	// arêtes étirées sont LE LONG des arêtes du matelas. K' : une nappe 1 x 1 m (51 x 51, maille 2 cm) tassée de
 	// même, 3 cm au-dessus d'une table 0,6 x 0,6 m (20 cm de retombée sur les quatre côtés), mêmes réglages, 4 s.
 	// Mêmes critères K1-K4 ; contre-épreuve frictionTrueDepth = faux -> K1 rouge.
-	ResultatK SceneK(bool vraieProfondeur, bool sansInjection, bool nappe = false, float32 basTable = -0.1f) {
+	ResultK SceneK(bool trueDepth, bool noInjection, bool sheet = false, float32 lowTable = -0.1f) {
 		NkVector<NkVec3f> V;
 		NkVector<uint32> I;
-		Boite({-0.3f, basTable, -0.3f}, {0.3f, 0.f, 0.3f}, V, I);
+		Box({-0.3f, lowTable, -0.3f}, {0.3f, 0.f, 0.3f}, V, I);
 		NkBodyProximity prox;
 		prox.Build(V.Data(), (uint32)V.Size(), I.Data(), (uint32)I.Size() / 3);
 		NkCloth c;
 		const float32 s = 0.02f;
-		if (nappe) {
+		if (sheet) {
 			c.BuildGrid(51, 51, {-0.5f, 0.05f, -0.5f}, {s, 0.f, 0.f}, {0.f, 0.f, s}, 0.47f);
 			const float32 pi = 3.14159265f, L = 0.45f;
 			for (uint32 j = 0; j < 51; ++j)
@@ -155,44 +155,44 @@ namespace {
 		}
 		NkClothParams &q = c.params;
 		q.compliance = 0.f;
-		q.shearCompliance = gReg.cisaillement; // (04/12 ; avant : 1e-4f, la valeur par défaut du réglage)
+		q.shearCompliance = gReg.shear; // (04/12 ; avant : 1e-4f, la valeur par défaut du réglage)
 		q.bendCompliance = 0.03f;
 		q.damping = 3.f;
 		q.friction = gReg.mu;
 		q.thickness = 0.02f;
-		q.substeps = gReg.sousPas;
+		q.substeps = gReg.subStep;
 		q.iterations = 3;
-		q.collidersEveryIteration = gReg.chaqueIteration;
+		q.collidersEveryIteration = gReg.everyIteration;
 		q.selfCollision = false;
-		q.frictionTrueDepth = vraieProfondeur;
-		q.contactNoInjection = sansInjection;
-		q.frictionSubstepDepth = !gReg.frottPasse; // (04/12)
-		q.frictionKineticPass = gReg.cinPasse;	   // (09:55)
+		q.frictionTrueDepth = trueDepth;
+		q.contactNoInjection = noInjection;
+		q.frictionSubstepDepth = !gReg.frictionPass; // (04/12)
+		q.frictionKineticPass = gReg.kinematicPass;	   // (09:55)
 		c.colliders.PushBack(collision::NkShape::Plane3D({0.f, -1.f, 0.f}, {0.f, 1.f, 0.f}));
 		c.bodyProx = &prox;
 		c.params.trace = gTrace;
-		ResultatK R;
-		const float32 e0 = Energie(c);
+		ResultK R;
+		const float32 e0 = Energy(c);
 		float32 prec = e0;
-		const uint32 pas = 240, tous = 6;
+		const uint32 step = 240, all = 6;
 		uint32 traces = 0;
-		for (uint32 k = 1; k <= pas; ++k) {
+		for (uint32 k = 1; k <= step; ++k) {
 			c.Step(kDt, (float32)k * kDt);
-			R.nonInjecte += c.Stats().contactNotInjected;
-			if (gReg.cherchePic && k >= gReg.picDes) {
+			R.notInjected += c.Stats().contactNotInjected;
+			if (gReg.searchPeak && k >= gReg.peakFromStep) {
 				const NkVec3f *VV = c.Velocities();
 				for (uint32 i = 0; i < c.ParticleCount(); ++i) {
 					const float32 v = math::NkSqrt(VV[i].Dot(VV[i]));
-					if (v > R.pic) {
-						R.pic = v;
-						R.picPas = k;
-						R.picPart = i;
+					if (v > R.peak) {
+						R.peak = v;
+						R.peakStep = k;
+						R.peakPart = i;
 					}
 				}
 			}
-			if (gReg.arretPas != 0u && k == gReg.arretPas)
+			if (gReg.stopStep != 0u && k == gReg.stopStep)
 				return R; // la trace est prise : on s'arrête au pas du pic
-			if (!nappe && gReg.cherchePic && k % 30 == 0) {
+			if (!sheet && gReg.searchPeak && k % 30 == 0) {
 				// (04/12, DIAG 3) la BANDE glisse-t-elle ? son centre et sa vitesse max, toutes les 0,5 s
 				NkVec3f cg{0.f, 0.f, 0.f};
 				float32 v2 = 0.f;
@@ -202,10 +202,10 @@ namespace {
 					v2 = w > v2 ? w : v2;
 				}
 				cg = cg * (1.f / (float32)c.ParticleCount());
-				Dire("    bande t %.1f s : centre (%.4f %.4f %.4f) | vmax %.4f m/s", (double)((float32)k * kDt), (double)cg.x,
+				Say("    bande t %.1f s : centre (%.4f %.4f %.4f) | vmax %.4f m/s", (double)((float32)k * kDt), (double)cg.x,
 					 (double)cg.y, (double)cg.z, (double)math::NkSqrt(v2));
 			}
-			if (gReg.trace && nappe && traces < 14 && k >= 60) {
+			if (gReg.trace && sheet && traces < 14 && k >= 60) {
 				// LA TRACE (diagnostic) : après 1 s, la particule la plus rapide quand elle dépasse 1 m/s, puis
 				// LA MÊME pendant les pas suivants (sa vie, pas un instantané)
 				const NkVec3f *XX = c.Positions();
@@ -217,18 +217,18 @@ namespace {
 						v2 = VV[i].Dot(VV[i]);
 						iv = i;
 					}
-				if (gSuivie != 0xFFFFFFFFu) {
-					iv = gSuivie;
+				if (gTracked != 0xFFFFFFFFu) {
+					iv = gTracked;
 					v2 = 2.f;
 				}
 				if (v2 > 1.f) {
-					gSuivie = iv;
+					gTracked = iv;
 					++traces;
 					const uint32 gi = iv % 51, gj = iv / 51;
 					float32 d = 0.f;
 					NkVec3f nn{0.f, 0.f, 0.f};
 					const bool ok = prox.Query(XX[iv], 0.5f, d, nn);
-					Dire("    TRACE pas %u : (%u,%u) x (%.4f %.4f %.4f) v (%.2f %.2f %.2f) | d %.4f n (%.2f %.2f %.2f) %s | non inj %.4f",
+					Say("    TRACE pas %u : (%u,%u) x (%.4f %.4f %.4f) v (%.2f %.2f %.2f) | d %.4f n (%.2f %.2f %.2f) %s | non inj %.4f",
 						 k, gi, gj, (double)XX[iv].x, (double)XX[iv].y, (double)XX[iv].z, (double)VV[iv].x, (double)VV[iv].y,
 						 (double)VV[iv].z, (double)d, (double)nn.x, (double)nn.y, (double)nn.z, ok ? "" : "(rien)",
 						 (double)c.Stats().contactNotInjected);
@@ -241,50 +241,50 @@ namespace {
 						float32 dq = 0.f;
 						NkVec3f nq{0.f, 0.f, 0.f};
 						prox.Query(q, 0.5f, dq, nq);
-						Dire("      voisine (%d,%d) x (%.4f %.4f %.4f) | arete %.4f (repos 0.02) | d %.4f", ii, jj, (double)q.x,
+						Say("      voisine (%d,%d) x (%.4f %.4f %.4f) | arete %.4f (repos 0.02) | d %.4f", ii, jj, (double)q.x,
 							 (double)q.y, (double)q.z, (double)(q - XX[iv]).Len(), (double)dq);
 					}
 				}
 			}
-			if (k % tous == 0) {
-				const float32 e = Energie(c);
-				if (e - prec > R.montee) {
-					R.montee = e - prec;
-					R.monteeT = (float32)k * kDt;
+			if (k % all == 0) {
+				const float32 e = Energy(c);
+				if (e - prec > R.rise) {
+					R.rise = e - prec;
+					R.riseT = (float32)k * kDt;
 				}
 				prec = e;
 				// DIAGNOSTIC (pas un critère) : des centres DANS la table ? où va la plus rapide ?
 				const NkVec3f *XX = c.Positions();
 				const NkVec3f *VV = c.Velocities();
-				uint32 dedans = 0, iv = 0;
+				uint32 inside = 0, iv = 0;
 				float32 v2 = 0.f;
 				for (uint32 i = 0; i < c.ParticleCount(); ++i) {
 					float32 d = 0.f;
 					NkVec3f nn{0.f, 1.f, 0.f};
 					if (prox.Query(XX[i], 0.5f, d, nn) && d < 0.f)
-						++dedans;
+						++inside;
 					if (VV[i].Dot(VV[i]) > v2) {
 						v2 = VV[i].Dot(VV[i]);
 						iv = i;
 					}
 				}
-				if (!gReg.cherchePic && math::NkSqrt(v2) > R.pic) // (04/12) le relevé de chaque pas prime
-					R.pic = math::NkSqrt(v2);
-				if (gReg.bavard && nappe && (k % 60 == 0 || dedans > 0))
-					Dire("    t %.1f s : dedans %u | vmax %.3f m/s en (%.3f %.3f %.3f) | non injecte %.4f m", (double)((float32)k * kDt),
-						 dedans, (double)math::NkSqrt(v2), (double)XX[iv].x, (double)XX[iv].y, (double)XX[iv].z,
+				if (!gReg.searchPeak && math::NkSqrt(v2) > R.peak) // (04/12) le relevé de chaque pas prime
+					R.peak = math::NkSqrt(v2);
+				if (gReg.verbose && sheet && (k % 60 == 0 || inside > 0))
+					Say("    t %.1f s : dedans %u | vmax %.3f m/s en (%.3f %.3f %.3f) | non injecte %.4f m", (double)((float32)k * kDt),
+						 inside, (double)math::NkSqrt(v2), (double)XX[iv].x, (double)XX[iv].y, (double)XX[iv].z,
 						 (double)c.Stats().contactNotInjected);
 			}
 		}
-		R.borne = 1e-3f * Ab(e0 - prec);
-		R.etirement = c.Stats().maxStretch;
+		R.bound = 1e-3f * Ab(e0 - prec);
+		R.stretch = c.Stats().maxStretch;
 		R.vmax = c.Stats().maxSpeed;
 		R.dmin = 1e30f;
 		const NkVec3f *X = c.Positions();
-		if (gReg.etirements && nappe) {
+		if (gReg.stretches && sheet) {
 			// (04/12, DIAG 3c) les 6 arêtes de la grille les plus étirées au repos : où sont-elles ?
 			for (uint32 m = 0; m < 6; ++m) {
-				float32 pire = -1.f;
+				float32 worst = -1.f;
 				uint32 pa = 0, pb = 0;
 				for (uint32 j = 0; j < 51; ++j)
 					for (uint32 i = 0; i < 51; ++i)
@@ -292,25 +292,25 @@ namespace {
 							const uint32 a = j * 51 + i, b = o == 0 ? a + 1 : a + 51;
 							if ((o == 0 && i == 50) || (o == 1 && j == 50))
 								continue;
-							bool deja = false;
+							bool already = false;
 							for (uint32 q = 0; q < m; ++q)
-								if (gPireA[q] == a && gPireB[q] == b)
-									deja = true;
+								if (gWorstA[q] == a && gWorstB[q] == b)
+									already = true;
 							const float32 e = (X[b] - X[a]).Len() / s - 1.f;
-							if (!deja && e > pire) {
-								pire = e;
+							if (!already && e > worst) {
+								worst = e;
 								pa = a;
 								pb = b;
 							}
 						}
-				gPireA[m] = pa;
-				gPireB[m] = pb;
+				gWorstA[m] = pa;
+				gWorstB[m] = pb;
 				float32 da = 0.f, db = 0.f;
 				NkVec3f na{0.f, 0.f, 0.f}, nb{0.f, 0.f, 0.f};
 				prox.Query(X[pa], 0.5f, da, na);
 				prox.Query(X[pb], 0.5f, db, nb);
-				Dire("    etiree %.2f %% : (%u,%u) x (%.4f %.4f %.4f) d %.1f mm n (%.2f %.2f %.2f) -- (%u,%u) x (%.4f %.4f %.4f) d %.1f mm",
-					 (double)(100.f * pire), pa % 51u, pa / 51u, (double)X[pa].x, (double)X[pa].y, (double)X[pa].z,
+				Say("    etiree %.2f %% : (%u,%u) x (%.4f %.4f %.4f) d %.1f mm n (%.2f %.2f %.2f) -- (%u,%u) x (%.4f %.4f %.4f) d %.1f mm",
+					 (double)(100.f * worst), pa % 51u, pa / 51u, (double)X[pa].x, (double)X[pa].y, (double)X[pa].z,
 					 (double)(1000.f * da), (double)na.x, (double)na.y, (double)na.z, pb % 51u, pb / 51u, (double)X[pb].x,
 					 (double)X[pb].y, (double)X[pb].z, (double)(1000.f * db));
 			}
@@ -330,15 +330,15 @@ namespace {
 	// autour de la table ; avec la pseudonormale (Bærentzen-Aanæs), 0. Ici le même réseau à 5 mm, compté.
 	//   G1 la pseudonormale : 0 signe faux à moins de 44 mm (la portée du contact) d'une boîte fermée ;
 	//   G1 contre-épreuve : pseudoNormal = faux (l'ancien) donne des signes faux (doit rougir G1).
-	uint32 SignesFaux(bool pseudo, uint32 &vus) {
+	uint32 WrongSigns(bool pseudo, uint32 &seen) {
 		NkVector<NkVec3f> BV;
 		NkVector<uint32> BI;
-		Boite({-0.3f, -0.1f, -0.3f}, {0.3f, 0.f, 0.3f}, BV, BI);
+		Box({-0.3f, -0.1f, -0.3f}, {0.3f, 0.f, 0.3f}, BV, BI);
 		NkBodyProximity prox;
 		prox.Build(BV.Data(), (uint32)BV.Size(), BI.Data(), (uint32)BI.Size() / 3);
 		prox.pseudoNormal = pseudo;
-		uint32 faux = 0;
-		vus = 0;
+		uint32 wrong = 0;
+		seen = 0;
 		for (int32 iz = 0; iz <= 144; ++iz)
 			for (int32 iy = 0; iy <= 44; ++iy)
 				for (int32 ix = 0; ix <= 144; ++ix) {
@@ -346,82 +346,82 @@ namespace {
 					const float32 qx = Ab(p.x) - 0.3f, qy = Ab(p.y + 0.05f) - 0.05f, qz = Ab(p.z) - 0.3f;
 					const float32 ox = qx > 0.f ? qx : 0.f, oy = qy > 0.f ? qy : 0.f, oz = qz > 0.f ? qz : 0.f;
 					const float32 m = qx > qy ? (qx > qz ? qx : qz) : (qy > qz ? qy : qz);
-					const float32 vraie = math::NkSqrt(ox * ox + oy * oy + oz * oz) + (m < 0.f ? m : 0.f);
-					if (Ab(vraie) > 0.044f || Ab(vraie) < 1e-4f)
+					const float32 actual = math::NkSqrt(ox * ox + oy * oy + oz * oz) + (m < 0.f ? m : 0.f);
+					if (Ab(actual) > 0.044f || Ab(actual) < 1e-4f)
 						continue;
 					float32 d = 0.f;
 					NkVec3f nn{0.f, 0.f, 0.f};
 					if (!prox.Query(p, 0.044f, d, nn))
 						continue;
-					++vus;
-					if ((d < 0.f) != (vraie < 0.f))
-						++faux;
+					++seen;
+					if ((d < 0.f) != (actual < 0.f))
+						++wrong;
 				}
-		return faux;
+		return wrong;
 	}
-	void TemoinsSigne() {
-		Dire("[TISSU (G)] le signe de la distance au maillage : reseau de 5 mm autour d'une boite fermee 0,6 x 0,1 x 0,6 m");
+	void ProbesSign() {
+		Say("[TISSU (G)] le signe de la distance au maillage : reseau de 5 mm autour d'une boite fermee 0,6 x 0,1 x 0,6 m");
 		uint32 vn = 0, va = 0;
-		const uint32 fn = SignesFaux(true, vn), fa = SignesFaux(false, va);
-		Dire("  pseudonormale : %u signes faux sur %u points | un seul triangle (ancien) : %u sur %u", fn, vn, fa, va);
-		Verifier(vn > 1000u && fn == 0u, "(G1) pseudonormale : aucun signe faux a moins de 44 mm (sur plus de 1000 points)");
-		Verifier(fa > 0u, "(G1 contre-epreuve) pseudoNormal = faux : des signes faux (doit rougir G1)");
+		const uint32 fn = WrongSigns(true, vn), fa = WrongSigns(false, va);
+		Say("  pseudonormale : %u signes faux sur %u points | un seul triangle (ancien) : %u sur %u", fn, vn, fa, va);
+		Check(vn > 1000u && fn == 0u, "(G1) pseudonormale : aucun signe faux a moins de 44 mm (sur plus de 1000 points)");
+		Check(fa > 0u, "(G1 contre-epreuve) pseudoNormal = faux : des signes faux (doit rougir G1)");
 	}
 
-	void TemoinsK() {
-		Dire("[TISSU (K)] le contact contre un maillage : bande 0,9 x 0,3 m sur une table, reglages de la couette, 4 s");
-		const char *noms[4] = {"ancien (profondeur r, injection)", "frottement seul corrige", "injection seule corrigee",
+	void ProbesK() {
+		Say("[TISSU (K)] le contact contre un maillage : bande 0,9 x 0,3 m sur une table, reglages de la couette, 4 s");
+		const char *names[4] = {"ancien (profondeur r, injection)", "frottement seul corrige", "injection seule corrigee",
 							   "neuf (les deux)"};
 		const bool cfg[4][2] = {{false, false}, {true, false}, {false, true}, {true, true}};
-		ResultatK R[4];
+		ResultK R[4];
 		for (uint32 k = 0; k < 4; ++k) {
 			R[k] = SceneK(cfg[k][0], cfg[k][1]);
-			Dire("  %s : etirement max %.2f %% | montee de E %.3e J (borne %.3e) | vmax finale %.4f m/s | dmin %.4f m | "
+			Say("  %s : etirement max %.2f %% | montee de E %.3e J (borne %.3e) | vmax finale %.4f m/s | dmin %.4f m | "
 				 "non injecte %.4f m",
-				 noms[k], (double)(100.f * R[k].etirement), (double)R[k].montee, (double)R[k].borne, (double)R[k].vmax,
-				 (double)R[k].dmin, (double)R[k].nonInjecte);
+				 names[k], (double)(100.f * R[k].stretch), (double)R[k].rise, (double)R[k].bound, (double)R[k].vmax,
+				 (double)R[k].dmin, (double)R[k].notInjected);
 		}
-		const ResultatK &N = R[3];
-		Verifier(N.etirement <= 0.03f, "(K1) etirement max au repos <= 3 % (neuf)");
-		Verifier(N.montee <= N.borne, "(K2) l'energie ne monte jamais de plus de 1e-3 x la chute (neuf)");
-		Verifier(N.vmax <= 0.02f, "(K3) repos : vitesse max finale <= 2 cm/s (neuf)");
-		Verifier(N.dmin >= 0.02f - 0.001f, "(K4) aucun centre a moins de r - 1 mm du maillage (neuf)");
+		const ResultK &N = R[3];
+		Check(N.stretch <= 0.03f, "(K1) etirement max au repos <= 3 % (neuf)");
+		Check(N.rise <= N.bound, "(K2) l'energie ne monte jamais de plus de 1e-3 x la chute (neuf)");
+		Check(N.vmax <= 0.02f, "(K3) repos : vitesse max finale <= 2 cm/s (neuf)");
+		Check(N.dmin >= 0.02f - 0.001f, "(K4) aucun centre a moins de r - 1 mm du maillage (neuf)");
 		// (04/12/2026) la contre-épreuve du frottement cumulé sur le sous-pas : le frottement jugé sur la poussée du
 		// SEUL passage laisse la bande glisser le long du chant (mesuré : 2,47 cm/s à 4 s), K3 doit rougir
 		{
-			const bool bav = gReg.bavard;
-			gReg.frottPasse = true;
-			gReg.bavard = false;
-			const ResultatK F = SceneK(true, true);
-			gReg.frottPasse = false;
-			gReg.bavard = bav;
-			Dire("  neuf, frottement du passage seul (frictionSubstepDepth = faux) : vmax finale %.4f m/s | etirement %.2f %%",
-				 (double)F.vmax, (double)(100.f * F.etirement));
-			Verifier(F.vmax > 0.02f, "(K3 contre-epreuve) frictionSubstepDepth = faux : la bande glisse, vmax finale > 2 cm/s "
+			const bool verbose = gReg.verbose;
+			gReg.frictionPass = true;
+			gReg.verbose = false;
+			const ResultK F = SceneK(true, true);
+			gReg.frictionPass = false;
+			gReg.verbose = verbose;
+			Say("  neuf, frottement du passage seul (frictionSubstepDepth = faux) : vmax finale %.4f m/s | etirement %.2f %%",
+				 (double)F.vmax, (double)(100.f * F.stretch));
+			Check(F.vmax > 0.02f, "(K3 contre-epreuve) frictionSubstepDepth = faux : la bande glisse, vmax finale > 2 cm/s "
 									 "(doit rougir K3)");
 		}
 		// contre-épreuve : l'ancienne profondeur du frottement (r) devait rougir K1. MESURÉ le 03/12 : elle RATE
 		// (0,92 % : la bande, posée à plat, ne reproduit pas l'étirement figé de la couette). Gardée, imprimée sans
 		// être comptée (sinon le banc est rouge pour toujours et ne protège plus) ; c'est la contre-épreuve de K'1,
 		// sur la nappe tassée qui le reproduit, qui porte cette preuve (comptée, plus bas).
-		Dire("  %s (K1 contre-epreuve, non comptee : K'1 la porte) frictionTrueDepth = faux : etirement %.2f %% (devait "
+		Say("  %s (K1 contre-epreuve, non comptee : K'1 la porte) frictionTrueDepth = faux : etirement %.2f %% (devait "
 			 "depasser 3 %%)",
-			 R[2].etirement > 0.03f ? "[ROUGIT]" : "[NE ROUGIT PAS, CONNU]", (double)(100.f * R[2].etirement));
+			 R[2].stretch > 0.03f ? "[ROUGIT]" : "[NE ROUGIT PAS, CONNU]", (double)(100.f * R[2].stretch));
 		// (K') la nappe tassée sur la table (amendement)
-		Dire("[TISSU (K')] la nappe 1 x 1 m TASSEE (1,2 %%, bruit 6 mm) sur la table, quatre retombees, 4 s");
-		ResultatK Q[4];
+		Say("[TISSU (K')] la nappe 1 x 1 m TASSEE (1,2 %%, bruit 6 mm) sur la table, quatre retombees, 4 s");
+		ResultK Q[4];
 		for (uint32 k = 0; k < 4; ++k) {
 			Q[k] = SceneK(cfg[k][0], cfg[k][1], true);
-			Dire("  %s : etirement max %.2f %% | montee de E %.3e J (borne %.3e) | vmax finale %.4f m/s | dmin %.4f m | "
+			Say("  %s : etirement max %.2f %% | montee de E %.3e J (borne %.3e) | vmax finale %.4f m/s | dmin %.4f m | "
 				 "non injecte %.4f m",
-				 noms[k], (double)(100.f * Q[k].etirement), (double)Q[k].montee, (double)Q[k].borne, (double)Q[k].vmax,
-				 (double)Q[k].dmin, (double)Q[k].nonInjecte);
+				 names[k], (double)(100.f * Q[k].stretch), (double)Q[k].rise, (double)Q[k].bound, (double)Q[k].vmax,
+				 (double)Q[k].dmin, (double)Q[k].notInjected);
 		}
 		{
-			const ResultatK E = SceneK(true, true, true, -0.5f);
-			Dire("  DIAGNOSTIC neuf, table EPAISSE (50 cm, la retombee reste sur les chants) : etirement max %.2f %% | montee "
+			const ResultK E = SceneK(true, true, true, -0.5f);
+			Say("  DIAGNOSTIC neuf, table EPAISSE (50 cm, la retombee reste sur les chants) : etirement max %.2f %% | montee "
 				 "de E %.3e J (borne %.3e) | vmax finale %.4f m/s | dmin %.4f m",
-				 (double)(100.f * E.etirement), (double)E.montee, (double)E.borne, (double)E.vmax, (double)E.dmin);
+				 (double)(100.f * E.stretch), (double)E.rise, (double)E.bound, (double)E.vmax, (double)E.dmin);
 		}
 		// K'1 à K'3 : ROUGES, et le défaut n'est pas le contact (mesuré le 03/12, DiagK, NK_TISSU_DIAG=1 et 2) :
 		// sans aucun frottement, l'ancien contact monte à 29 m/s et le neuf à 17 m/s ; la particule suivie
@@ -429,24 +429,24 @@ namespace {
 		// sous-pas aggravent (41 m/s). Une oscillation du tissu qui glisse sur une arête vive, que l'ancien
 		// frottement (collé) cachait en figeant 6 à 8 % d'étirement. OUVERT : imprimés, pas comptés (un banc
 		// toujours rouge ne protège plus rien) ; à reprendre avec DiagK.
-		const char *vert = "[VERT, non compte]", *rouge = "[ROUGE CONNU, non compte]";
-		Dire("  %s (K'1) etirement max au repos <= 3 %% (neuf) : %.2f %%", Q[3].etirement <= 0.03f ? vert : rouge,
-			 (double)(100.f * Q[3].etirement));
-		Dire("  %s (K'2) l'energie ne monte jamais de plus de 1e-3 x la chute (neuf) : %.3e pour %.3e",
-			 Q[3].montee <= Q[3].borne ? vert : rouge, (double)Q[3].montee, (double)Q[3].borne);
-		Dire("  %s (K'3) repos : vitesse max finale <= 2 cm/s (neuf) : %.4f m/s", Q[3].vmax <= 0.02f ? vert : rouge,
+		const char *vert = "[VERT, non compte]", *red = "[ROUGE CONNU, non compte]";
+		Say("  %s (K'1) etirement max au repos <= 3 %% (neuf) : %.2f %%", Q[3].stretch <= 0.03f ? vert : red,
+			 (double)(100.f * Q[3].stretch));
+		Say("  %s (K'2) l'energie ne monte jamais de plus de 1e-3 x la chute (neuf) : %.3e pour %.3e",
+			 Q[3].rise <= Q[3].bound ? vert : red, (double)Q[3].rise, (double)Q[3].bound);
+		Say("  %s (K'3) repos : vitesse max finale <= 2 cm/s (neuf) : %.4f m/s", Q[3].vmax <= 0.02f ? vert : red,
 			 (double)Q[3].vmax);
-		Verifier(Q[3].dmin >= 0.02f - 0.001f, "(K'4) aucun centre a moins de r - 1 mm du maillage (neuf)");
-		Verifier(Q[2].etirement > 0.03f, "(K'1 contre-epreuve) frictionTrueDepth = faux : l'etirement depasse 3 % (doit "
+		Check(Q[3].dmin >= 0.02f - 0.001f, "(K'4) aucun centre a moins de r - 1 mm du maillage (neuf)");
+		Check(Q[2].stretch > 0.03f, "(K'1 contre-epreuve) frictionTrueDepth = faux : l'etirement depasse 3 % (doit "
 										 "rougir K'1)");
 	}
 
 	// ── (J) l'injection ───────────────────────────────────────────────────────
 	// mode 0 : maillage ; 1 : plan ; 2 : auto-collision
-	float32 SceneJ(uint32 mode, bool sansInjection) {
+	float32 SceneJ(uint32 mode, bool noInjection) {
 		NkVector<NkVec3f> V;
 		NkVector<uint32> I;
-		Boite({-0.3f, -0.1f, -0.3f}, {0.3f, 0.f, 0.3f}, V, I);
+		Box({-0.3f, -0.1f, -0.3f}, {0.3f, 0.f, 0.3f}, V, I);
 		NkBodyProximity prox;
 		prox.Build(V.Data(), (uint32)V.Size(), I.Data(), (uint32)I.Size() / 3);
 		NkCloth c;
@@ -464,7 +464,7 @@ namespace {
 		q.thickness = r;
 		q.substeps = 16;
 		q.iterations = 2;
-		q.contactNoInjection = sansInjection;
+		q.contactNoInjection = noInjection;
 		if (mode == 0) {
 			c.colliders.PushBack(collision::NkShape::Plane3D({0.f, -1.f, 0.f}, {0.f, 1.f, 0.f}));
 			c.bodyProx = &prox;
@@ -494,24 +494,24 @@ namespace {
 	//   l'ancien chemin, vmax lue > 2 cm/s (V2a rougit), imprimée sans être comptée si elle ne rougit pas.
 	//   MESURÉ (15:00-15:07) : ni l'étau, ni le coussin à plat, ni le coussin penché ne reproduisent la vitesse fictive
 	//   (ancien : 0 ; 0,08 ; 1,6 mm/s). Les deux scènes restent des témoins de NON-RÉGRESSION ; la preuve du remède
-	//   (neuf sous le seuil, l'ancien rouge) est faite sur le coussin long du lit par NkDrapeCuit (voir TemoinsV).
-	struct ResultatV {
+	//   (neuf sous le seuil, l'ancien rouge) est faite sur le coussin long du lit par NkDrapeCuit (voir ProbesV).
+	struct ResultV {
 		float32 vmax = 0.f;	 // Stats().maxSpeed à la fin
-		float32 vreel = 0.f; // max |x(fin) - x(fin - dt)| / dt
-		uint32 ramenees = 0; // Stats().contactVelocityClamped (dernier sous-pas)
-		float32 otee = 0.f;	 // Stats().contactVelocityClampedMax
+		float32 realVel = 0.f; // max |x(fin) - x(fin - dt)| / dt
+		uint32 wrapped = 0; // Stats().contactVelocityClamped (dernier sous-pas)
+		float32 removed = 0.f;	 // Stats().contactVelocityClampedMax
 	};
 
-	ResultatV SceneV1(bool neuf) {
+	ResultV SceneV1(bool useNew) {
 		NkCloth c;
 		const float32 r = 0.008f, e = 2.f * r - 0.0005f;
 		const uint32 i = c.AddParticle({-0.5f * e, 0.f, 0.f}, 0.01f), j = c.AddParticle({0.5f * e, 0.f, 0.f}, 0.01f);
-		const NkVec3f ancres[6] = {{-0.5f * e, 0.f, -0.03f}, {-0.5f * e, 0.f, 0.03f}, {-0.5f * e - 0.03f, 0.f, 0.f},
+		const NkVec3f anchors[6] = {{-0.5f * e, 0.f, -0.03f}, {-0.5f * e, 0.f, 0.03f}, {-0.5f * e - 0.03f, 0.f, 0.f},
 								   {0.5f * e, 0.f, -0.03f},	 {0.5f * e, 0.f, 0.03f},  {0.5f * e + 0.03f, 0.f, 0.f}};
 		for (uint32 k = 0; k < 6; ++k) {
-			const uint32 a = c.AddParticle(ancres[k], 0.01f);
+			const uint32 a = c.AddParticle(anchors[k], 0.01f);
 			c.Pin(a, true);
-			c.AddDistance(k < 3 ? i : j, a, NkCloth::STRUCTURAL);
+			c.AddDistance(k < 3 ? i : j, a, NkCloth::NK_Cloth_Structural);
 		}
 		NkClothParams &q = c.params;
 		q.gravity = {0.f, 0.f, 0.f};
@@ -523,56 +523,56 @@ namespace {
 		q.iterations = 3;
 		q.collisions = false;
 		q.selfCollision = true;
-		q.contactNoInjectionVelocity = neuf;
+		q.contactNoInjectionVelocity = useNew;
 		NkVec3f xi{}, xj{};
 		for (uint32 k = 1; k <= 60; ++k) {
 			xi = c.Positions()[i];
 			xj = c.Positions()[j];
 			c.Step(kDt, (float32)k * kDt);
 		}
-		ResultatV R;
+		ResultV R;
 		R.vmax = c.Stats().maxSpeed;
 		const float32 di = (c.Positions()[i] - xi).Len(), dj = (c.Positions()[j] - xj).Len();
-		R.vreel = (di > dj ? di : dj) / kDt;
-		R.ramenees = c.Stats().contactVelocityClamped;
-		R.otee = c.Stats().contactVelocityClampedMax;
+		R.realVel = (di > dj ? di : dj) / kDt;
+		R.wrapped = c.Stats().contactVelocityClamped;
+		R.removed = c.Stats().contactVelocityClampedMax;
 		return R;
 	}
 
-	// Un coussin cousu RECTANGULAIRE (nx x ny, maille s) : la règle de Coussin(), les deux panneaux cousus par le bord
-	void CoussinR(NkCloth &c, uint32 nx, uint32 ny, float32 s, float32 y0, float32 masse, float32 bombe) {
+	// Un coussin cousu RECTANGULAIRE (nx x ny, maille s) : la règle de Cushion(), les deux panneaux cousus par le bord
+	void CushionR(NkCloth &c, uint32 nx, uint32 ny, float32 s, float32 y0, float32 mass, float32 bomb) {
 		NkVector<uint32> T, B;
 		const uint32 nb = nx * ny + (nx - 2) * (ny - 2);
-		const float32 m = masse / (float32)nb;
+		const float32 m = mass / (float32)nb;
 		const float32 x0 = -0.5f * s * (float32)(nx - 1), z0 = -0.5f * s * (float32)(ny - 1);
-		auto bord = [&](uint32 i, uint32 j) { return i == 0 || j == 0 || i == nx - 1 || j == ny - 1; };
+		auto edge = [&](uint32 i, uint32 j) { return i == 0 || j == 0 || i == nx - 1 || j == ny - 1; };
 		for (uint32 j = 0; j < ny; ++j)
 			for (uint32 i = 0; i < nx; ++i)
 				T.PushBack(c.AddParticle({x0 + s * (float32)i, y0, z0 + s * (float32)j}, m));
 		for (uint32 j = 0; j < ny; ++j)
 			for (uint32 i = 0; i < nx; ++i)
-				B.PushBack(bord(i, j) ? T[j * nx + i] : c.AddParticle({x0 + s * (float32)i, y0, z0 + s * (float32)j}, m));
+				B.PushBack(edge(i, j) ? T[j * nx + i] : c.AddParticle({x0 + s * (float32)i, y0, z0 + s * (float32)j}, m));
 		for (uint32 p = 0; p < 2; ++p) {
 			const NkVector<uint32> &G = p == 0 ? T : B;
-			auto ajoute = [&](uint32 i0, uint32 j0, uint32 i1, uint32 j1, NkCloth::Kind k) {
-				if (p == 1 && bord(i0, j0) && bord(i1, j1))
+			auto added = [&](uint32 i0, uint32 j0, uint32 i1, uint32 j1, NkCloth::Kind k) {
+				if (p == 1 && edge(i0, j0) && edge(i1, j1))
 					return;
 				c.AddDistance(G[j0 * nx + i0], G[j1 * nx + i1], k);
 			};
 			for (uint32 j = 0; j < ny; ++j)
 				for (uint32 i = 0; i < nx; ++i) {
 					if (i + 1 < nx)
-						ajoute(i, j, i + 1, j, NkCloth::STRUCTURAL);
+						added(i, j, i + 1, j, NkCloth::NK_Cloth_Structural);
 					if (j + 1 < ny)
-						ajoute(i, j, i, j + 1, NkCloth::STRUCTURAL);
+						added(i, j, i, j + 1, NkCloth::NK_Cloth_Structural);
 					if (i + 1 < nx && j + 1 < ny) {
-						ajoute(i, j, i + 1, j + 1, NkCloth::SHEAR);
-						ajoute(i + 1, j, i, j + 1, NkCloth::SHEAR);
+						added(i, j, i + 1, j + 1, NkCloth::NK_Cloth_Shear);
+						added(i + 1, j, i, j + 1, NkCloth::NK_Cloth_Shear);
 					}
 					if (i + 2 < nx)
-						ajoute(i, j, i + 2, j, NkCloth::BEND);
+						added(i, j, i + 2, j, NkCloth::NK_Cloth_Bend);
 					if (j + 2 < ny)
-						ajoute(i, j, i, j + 2, NkCloth::BEND);
+						added(i, j, i, j + 2, NkCloth::NK_Cloth_Bend);
 				}
 		}
 		for (uint32 j = 0; j + 1 < ny; ++j)
@@ -587,7 +587,7 @@ namespace {
 		for (uint32 j = 1; j + 1 < ny; ++j)
 			for (uint32 i = 1; i + 1 < nx; ++i) {
 				const float32 u = (float32)i / (float32)(nx - 1), v = (float32)j / (float32)(ny - 1);
-				const float32 b = bombe * math::NkSin(pi * u) * math::NkSin(pi * v);
+				const float32 b = bomb * math::NkSin(pi * u) * math::NkSin(pi * v);
 				const NkVec3f pt{x0 + s * (float32)i, y0, z0 + s * (float32)j};
 				c.SetPosition(T[j * nx + i], pt + NkVec3f{0.f, b, 0.f});
 				c.SetPosition(B[j * nx + i], pt - NkVec3f{0.f, b, 0.f});
@@ -597,12 +597,12 @@ namespace {
 	// penche (04/12, 15:06, AMENDEMENT écrit avant sa mesure : le coussin à plat ne reproduisait pas, ancien 0,08 mm/s) :
 	// le coussin DEBOUT comme le long du lit, son petit côté à 35° de la verticale, posé sur le sol et appuyé sur un plan
 	// incliné derrière lui (le dossier). Les critères de V2 sont inchangés.
-	ResultatV SceneV2(bool neuf, bool penche = false) {
+	ResultV SceneV2(bool useNew, bool tilt = false) {
 		NkCloth c;
-		CoussinR(c, 23, 12, 0.025f, 0.045f, 0.35f, 0.028f);
-		NkVec3f nAppui{0.f, 0.f, 0.f};
-		float32 sAppui = 0.f;
-		if (penche) {
+		CushionR(c, 23, 12, 0.025f, 0.045f, 0.35f, 0.028f);
+		NkVec3f nSupport{0.f, 0.f, 0.f};
+		float32 sSupport = 0.f;
+		if (tilt) {
 			// rotation autour de x : l'axe z du panneau -> (y, z) = (cos 35°, -sin 35°), la normale y -> (-sin 35°, -cos 35°)
 			const float32 sp = -0.81915f, cp = -0.57358f; // phi = -125°
 			const uint32 np0 = c.ParticleCount();
@@ -613,16 +613,16 @@ namespace {
 				c.SetPosition(p, y);
 				ymin = y.y < ymin ? y.y : ymin;
 			}
-			nAppui = {0.f, 0.57358f, 0.81915f}; // le dossier : normale vers le coussin et vers le haut
+			nSupport = {0.f, 0.57358f, 0.81915f}; // le dossier : normale vers le coussin et vers le haut
 			float32 smin = 1e30f;
 			for (uint32 p = 0; p < np0; ++p) {
 				NkVec3f x = c.Positions()[p];
 				x.y += 0.011f - ymin; // le bas à r + 3 mm du sol
 				c.SetPosition(p, x);
-				const float32 s = x.Dot(nAppui);
+				const float32 s = x.Dot(nSupport);
 				smin = s < smin ? s : smin;
 			}
-			sAppui = smin - 0.010f; // le dos à r + 2 mm du dossier
+			sSupport = smin - 0.010f; // le dos à r + 2 mm du dossier
 		}
 		NkClothParams &q = c.params;
 		q.compliance = 0.f;
@@ -637,68 +637,68 @@ namespace {
 		q.selfCollision = true;
 		q.volumeTarget = 0.0055f;
 		q.volumeCompliance = 2.75e-5f;
-		q.contactNoInjectionVelocity = neuf;
+		q.contactNoInjectionVelocity = useNew;
 		c.colliders.PushBack(collision::NkShape::Plane3D({0.f, 0.f, 0.f}, {0.f, 1.f, 0.f}));
-		if (penche)
-			c.colliders.PushBack(collision::NkShape::Plane3D(nAppui * sAppui, nAppui));
+		if (tilt)
+			c.colliders.PushBack(collision::NkShape::Plane3D(nSupport * sSupport, nSupport));
 		const uint32 n = c.ParticleCount();
-		NkVector<NkVec3f> avant;
-		avant.Resize(n, NkVec3f{0.f, 0.f, 0.f});
+		NkVector<NkVec3f> before;
+		before.Resize(n, NkVec3f{0.f, 0.f, 0.f});
 		for (uint32 k = 1; k <= 240; ++k) {
 			const NkVec3f *X = c.Positions();
 			for (uint32 p = 0; p < n; ++p)
-				avant[p] = X[p];
+				before[p] = X[p];
 			c.Step(kDt, (float32)k * kDt);
 		}
-		ResultatV R;
+		ResultV R;
 		R.vmax = c.Stats().maxSpeed;
 		const NkVec3f *X = c.Positions();
 		float32 dm = 0.f;
 		for (uint32 p = 0; p < n; ++p) {
-			const float32 d = (X[p] - avant[p]).Len();
+			const float32 d = (X[p] - before[p]).Len();
 			dm = d > dm ? d : dm;
 		}
-		R.vreel = dm / kDt;
-		R.ramenees = c.Stats().contactVelocityClamped;
-		R.otee = c.Stats().contactVelocityClampedMax;
+		R.realVel = dm / kDt;
+		R.wrapped = c.Stats().contactVelocityClamped;
+		R.removed = c.Stats().contactVelocityClampedMax;
 		return R;
 	}
 
-	void TemoinsV() {
-		Dire("[TISSU (V)] la vitesse apres le decalage du depart (contactNoInjectionVelocity)");
-		const ResultatV a = SceneV1(true), b = SceneV1(false);
-		Dire("  (V1) l'etau : neuf vmax lue %.5f m/s, reelle %.6f m/s, ramenees %u (max otee %.4f) | ancien vmax lue "
+	void ProbesV() {
+		Say("[TISSU (V)] la vitesse apres le decalage du depart (contactNoInjectionVelocity)");
+		const ResultV a = SceneV1(true), b = SceneV1(false);
+		Say("  (V1) l'etau : neuf vmax lue %.5f m/s, reelle %.6f m/s, ramenees %u (max otee %.4f) | ancien vmax lue "
 			 "%.5f m/s, reelle %.6f m/s",
-			 (double)a.vmax, (double)a.vreel, a.ramenees, (double)a.otee, (double)b.vmax, (double)b.vreel);
-		Verifier(a.vmax <= 0.01f, "(V1a) l'etau : vmax lue <= 1 cm/s");
-		Verifier(a.vreel <= 0.001f, "(V1b) l'etau : vitesse reelle <= 1 mm/s");
+			 (double)a.vmax, (double)a.realVel, a.wrapped, (double)a.removed, (double)b.vmax, (double)b.realVel);
+		Check(a.vmax <= 0.01f, "(V1a) l'etau : vmax lue <= 1 cm/s");
+		Check(a.realVel <= 0.001f, "(V1b) l'etau : vitesse reelle <= 1 mm/s");
 		// (04/12, 15:06) mesuré à 15:00 : l'étau NE REPRODUIT PAS (ancien 0 m/s : la traction des distances y est comptée
 		// comme approche, rien n'est décalé) ; sa contre-épreuve est imprimée sans être comptée, V1a et V1b restent comptés
-		// (non-régression). Avant : Verifier(b.vmax > 0.01f && b.vreel <= 0.001f, "(V1 contre-epreuve) ...");
-		Dire("  (V1 contre-epreuve, imprimee : l'etau ne reproduit pas le defaut) ancien vmax lue %.5f m/s %s 1 cm/s",
+		// (non-régression). Avant : Check(b.vmax > 0.01f && b.vreel <= 0.001f, "(V1 contre-epreuve) ...");
+		Say("  (V1 contre-epreuve, imprimee : l'etau ne reproduit pas le defaut) ancien vmax lue %.5f m/s %s 1 cm/s",
 			 (double)b.vmax, b.vmax > 0.01f ? ">" : "<=");
-		const ResultatV p = SceneV2(true), pa = SceneV2(false);
-		Dire("  (V2 diag) le coussin A PLAT : neuf vmax lue %.5f m/s, reelle %.5f m/s | ancien vmax lue %.5f m/s, reelle %.5f m/s",
-			 (double)p.vmax, (double)p.vreel, (double)pa.vmax, (double)pa.vreel);
-		const ResultatV c = SceneV2(true, true), d = SceneV2(false, true);
-		Dire("  (V2) le coussin PENCHE : neuf vmax lue %.5f m/s, reelle %.5f m/s, ramenees %u (max otee %.4f) | ancien vmax lue "
+		const ResultV p = SceneV2(true), pa = SceneV2(false);
+		Say("  (V2 diag) le coussin A PLAT : neuf vmax lue %.5f m/s, reelle %.5f m/s | ancien vmax lue %.5f m/s, reelle %.5f m/s",
+			 (double)p.vmax, (double)p.realVel, (double)pa.vmax, (double)pa.realVel);
+		const ResultV c = SceneV2(true, true), d = SceneV2(false, true);
+		Say("  (V2) le coussin PENCHE : neuf vmax lue %.5f m/s, reelle %.5f m/s, ramenees %u (max otee %.4f) | ancien vmax lue "
 			 "%.5f m/s, reelle %.5f m/s",
-			 (double)c.vmax, (double)c.vreel, c.ramenees, (double)c.otee, (double)d.vmax, (double)d.vreel);
-		Verifier(c.vmax <= 0.02f, "(V2a) le coussin penche : vmax lue <= 2 cm/s (le seuil O3)");
-		Verifier(c.vreel <= 0.02f, "(V2b) le coussin penche : vitesse reelle <= 2 cm/s");
+			 (double)c.vmax, (double)c.realVel, c.wrapped, (double)c.removed, (double)d.vmax, (double)d.realVel);
+		Check(c.vmax <= 0.02f, "(V2a) le coussin penche : vmax lue <= 2 cm/s (le seuil O3)");
+		Check(c.realVel <= 0.02f, "(V2b) le coussin penche : vitesse reelle <= 2 cm/s");
 		// (04/12, 15:07) mesuré : le coussin penché NE REPRODUIT PAS non plus (ancien 1,6 mm/s, neuf 1,9 mm/s) ; le défaut
 		// vit dans la rencontre du coin du coussin long avec ses appuis maillés (la couette piquée, les oreillers). Sa preuve
 		// est faite sur le coussin long lui-même (NkDrapeCuit, cuits\v8\oreillers\long : ancien 2,199 cm/s, neuf 1,038,
 		// mutation vitesse_decalee 2,199 et identique au bit à l'ancien ; ETAT_tissus-moteur-2.md). Ici V1 et V2 restent
 		// comptés comme NON-RÉGRESSION (le neuf ne fabrique pas de vitesse), la contre-épreuve est imprimée. Avant :
-		//   Verifier(d.vmax > 0.02f && d.vreel <= 0.02f, "(V2 contre-epreuve) ... (V2a doit rougir)");
-		Dire("  (V2 contre-epreuve, imprimee : le coussin penche ne reproduit pas le defaut) ancien vmax lue %.5f m/s %s 2 cm/s",
+		//   Check(d.vmax > 0.02f && d.vreel <= 0.02f, "(V2 contre-epreuve) ... (V2a doit rougir)");
+		Say("  (V2 contre-epreuve, imprimee : le coussin penche ne reproduit pas le defaut) ancien vmax lue %.5f m/s %s 2 cm/s",
 			 (double)d.vmax, d.vmax > 0.02f ? ">" : "<=");
 	}
 
-	void TemoinsJ() {
-		Dire("[TISSU (J)] l'injection : une nappe a moitie dans la coque de contact, sans gravite, un pas");
-		const char *noms[3] = {"maillage", "plan", "auto-collision"};
+	void ProbesJ() {
+		Say("[TISSU (J)] l'injection : une nappe a moitie dans la coque de contact, sans gravite, un pas");
+		const char *names[3] = {"maillage", "plan", "auto-collision"};
 		const char *ok[3] = {"(J1) maillage : vmax apres un pas <= 1 cm/s", "(J2) plan : vmax apres un pas <= 1 cm/s",
 							 "(J3) auto-collision : vmax apres un pas <= 1 cm/s"};
 		const char *mut[3] = {"(J1 contre-epreuve) contactNoInjection = faux : vmax > 1 cm/s (doit rougir)",
@@ -706,50 +706,50 @@ namespace {
 							  "(J3 contre-epreuve) contactNoInjection = faux : vmax > 1 cm/s (doit rougir)"};
 		for (uint32 m = 0; m < 3; ++m) {
 			const float32 vn = SceneJ(m, true), va = SceneJ(m, false);
-			Dire("  %s : vmax neuf %.5f m/s | ancien %.4f m/s", noms[m], (double)vn, (double)va);
-			Verifier(vn <= 0.01f, ok[m]);
-			Verifier(va > 0.01f, mut[m]);
+			Say("  %s : vmax neuf %.5f m/s | ancien %.4f m/s", names[m], (double)vn, (double)va);
+			Check(vn <= 0.01f, ok[m]);
+			Check(va > 0.01f, mut[m]);
 		}
 	}
 
 	// ── (P) la pression ───────────────────────────────────────────────────────
 	// Un coussin cousu : deux panneaux N x N de côté L, le bord COMMUN (mêmes particules), les longueurs de
 	// repos prises à plat, puis l'intérieur bombé de +/- `bombe` (sinus) pour partir d'un volume non nul.
-	void Coussin(NkCloth &c, uint32 N, float32 L, float32 y0, float32 masse, float32 bombe) {
+	void Cushion(NkCloth &c, uint32 N, float32 L, float32 y0, float32 mass, float32 bomb) {
 		NkVector<uint32> T, B;
 		const uint32 nb = N * N + (N - 2) * (N - 2);
-		const float32 m = masse / (float32)nb, s = L / (float32)(N - 1);
+		const float32 m = mass / (float32)nb, s = L / (float32)(N - 1);
 		for (uint32 j = 0; j < N; ++j)
 			for (uint32 i = 0; i < N; ++i)
 				T.PushBack(c.AddParticle({-0.5f * L + s * (float32)i, y0, -0.5f * L + s * (float32)j}, m));
 		for (uint32 j = 0; j < N; ++j)
 			for (uint32 i = 0; i < N; ++i) {
-				const bool bord = i == 0 || j == 0 || i == N - 1 || j == N - 1;
-				B.PushBack(bord ? T[j * N + i] : c.AddParticle({-0.5f * L + s * (float32)i, y0, -0.5f * L + s * (float32)j}, m));
+				const bool edge = i == 0 || j == 0 || i == N - 1 || j == N - 1;
+				B.PushBack(edge ? T[j * N + i] : c.AddParticle({-0.5f * L + s * (float32)i, y0, -0.5f * L + s * (float32)j}, m));
 			}
-		auto bord = [&](uint32 i, uint32 j) { return i == 0 || j == 0 || i == N - 1 || j == N - 1; };
+		auto edge = [&](uint32 i, uint32 j) { return i == 0 || j == 0 || i == N - 1 || j == N - 1; };
 		for (uint32 p = 0; p < 2; ++p) {
 			const NkVector<uint32> &G = p == 0 ? T : B;
 			// le panneau du dessous ne redouble pas une contrainte dont les deux bouts sont sur le bord commun
-			auto ajoute = [&](uint32 i0, uint32 j0, uint32 i1, uint32 j1, NkCloth::Kind k) {
-				if (p == 1 && bord(i0, j0) && bord(i1, j1))
+			auto added = [&](uint32 i0, uint32 j0, uint32 i1, uint32 j1, NkCloth::Kind k) {
+				if (p == 1 && edge(i0, j0) && edge(i1, j1))
 					return;
 				c.AddDistance(G[j0 * N + i0], G[j1 * N + i1], k);
 			};
 			for (uint32 j = 0; j < N; ++j)
 				for (uint32 i = 0; i < N; ++i) {
 					if (i + 1 < N)
-						ajoute(i, j, i + 1, j, NkCloth::STRUCTURAL);
+						added(i, j, i + 1, j, NkCloth::NK_Cloth_Structural);
 					if (j + 1 < N)
-						ajoute(i, j, i, j + 1, NkCloth::STRUCTURAL);
+						added(i, j, i, j + 1, NkCloth::NK_Cloth_Structural);
 					if (i + 1 < N && j + 1 < N) {
-						ajoute(i, j, i + 1, j + 1, NkCloth::SHEAR);
-						ajoute(i + 1, j, i, j + 1, NkCloth::SHEAR);
+						added(i, j, i + 1, j + 1, NkCloth::NK_Cloth_Shear);
+						added(i + 1, j, i, j + 1, NkCloth::NK_Cloth_Shear);
 					}
 					if (i + 2 < N)
-						ajoute(i, j, i + 2, j, NkCloth::BEND);
+						added(i, j, i + 2, j, NkCloth::NK_Cloth_Bend);
 					if (j + 2 < N)
-						ajoute(i, j, i, j + 2, NkCloth::BEND);
+						added(i, j, i, j + 2, NkCloth::NK_Cloth_Bend);
 				}
 		}
 		for (uint32 j = 0; j + 1 < N; ++j)
@@ -764,15 +764,15 @@ namespace {
 		for (uint32 j = 1; j + 1 < N; ++j)
 			for (uint32 i = 1; i + 1 < N; ++i) {
 				const float32 u = (float32)i / (float32)(N - 1), v = (float32)j / (float32)(N - 1);
-				const float32 b = bombe * math::NkSin(pi * u) * math::NkSin(pi * v);
+				const float32 b = bomb * math::NkSin(pi * u) * math::NkSin(pi * v);
 				const NkVec3f pt{-0.5f * L + s * (float32)i, y0, -0.5f * L + s * (float32)j};
 				c.SetPosition(T[j * N + i], pt + NkVec3f{0.f, b, 0.f});
 				c.SetPosition(B[j * N + i], pt - NkVec3f{0.f, b, 0.f});
 			}
 	}
 
-	struct ResultatP {
-		float32 volume = 0.f, hauteur = 0.f, ymin = 0.f, etirement = 0.f, pression = 0.f;
+	struct ResultP {
+		float32 volume = 0.f, height = 0.f, ymin = 0.f, stretch = 0.f, pressure = 0.f;
 		float32 vmax = 0.f;			// (04/12, DIAG 5) la vitesse max à la fin
 		float32 volS[8] = {};		// (04/12, DIAG 5) le volume à chaque seconde (1 à 8 s)
 	};
@@ -780,9 +780,9 @@ namespace {
 	float32 gPmu = 0.5f;  // (04/12, DIAG 5) le frottement de la scène P
 	bool gPsub = true;	  // (04/12, DIAG 5) frictionSubstepDepth
 	uint32 gPimages = 180; // (04/12, DIAG 5) la durée de la scène P, en images de 1/60 s (le banc : 180)
-	ResultatP SceneP(float32 cible, float32 compliance) {
+	ResultP SceneP(float32 target, float32 compliance) {
 		NkCloth c;
-		Coussin(c, 13, 0.4f, 0.06f, 0.5f, 0.01f);
+		Cushion(c, 13, 0.4f, 0.06f, 0.5f, 0.01f);
 		NkClothParams &q = c.params;
 		q.compliance = 0.f;
 		q.shearCompliance = 1e-4f;
@@ -793,10 +793,10 @@ namespace {
 		q.thickness = 0.01f;
 		q.substeps = 16;
 		q.iterations = 3;
-		q.volumeTarget = cible;
+		q.volumeTarget = target;
 		q.volumeCompliance = compliance;
 		c.colliders.PushBack(collision::NkShape::Plane3D({0.f, 0.f, 0.f}, {0.f, 1.f, 0.f}));
-		ResultatP R;
+		ResultP R;
 		// (04/12 ; avant : k <= 180, la durée du banc, toujours celle par défaut de gPimages)
 		for (uint32 k = 1; k <= gPimages; ++k) {
 			c.Step(kDt, (float32)k * kDt);
@@ -811,40 +811,40 @@ namespace {
 			y1 = X[i].y > y1 ? X[i].y : y1;
 		}
 		R.volume = c.Stats().volume;
-		R.hauteur = y1 - y0;
+		R.height = y1 - y0;
 		R.ymin = y0;
-		R.etirement = c.Stats().maxStretch;
-		R.pression = c.Stats().pressure;
+		R.stretch = c.Stats().maxStretch;
+		R.pressure = c.Stats().pressure;
 		return R;
 	}
 
-	void TemoinsP() {
-		Dire("[TISSU (P)] la pression : un coussin cousu 0,4 x 0,4 m, 0,5 kg, cible 0,008 m3, sur un plan, 3 s");
-		const float32 cible = 0.008f;
-		const ResultatP dur = SceneP(cible, 0.f), mou = SceneP(cible, 3e-5f), plat = SceneP(0.f, 0.f);
-		const ResultatP *R[3] = {&dur, &mou, &plat};
-		const char *noms[3] = {"dur (incompressible)", "mou (3e-5 m^5/N)", "sans pression"};
+	void ProbesP() {
+		Say("[TISSU (P)] la pression : un coussin cousu 0,4 x 0,4 m, 0,5 kg, cible 0,008 m3, sur un plan, 3 s");
+		const float32 target = 0.008f;
+		const ResultP hard = SceneP(target, 0.f), soft = SceneP(target, 3e-5f), flat = SceneP(0.f, 0.f);
+		const ResultP *R[3] = {&hard, &soft, &flat};
+		const char *names[3] = {"dur (incompressible)", "mou (3e-5 m^5/N)", "sans pression"};
 		for (uint32 k = 0; k < 3; ++k)
-			Dire("  %s : volume %.5f m3 (%.1f %% de la cible) | hauteur %.4f m | y min %.4f | etirement %.2f %% | "
+			Say("  %s : volume %.5f m3 (%.1f %% de la cible) | hauteur %.4f m | y min %.4f | etirement %.2f %% | "
 				 "pression %.1f Pa",
-				 noms[k], (double)R[k]->volume, (double)(100.f * R[k]->volume / cible), (double)R[k]->hauteur,
-				 (double)R[k]->ymin, (double)(100.f * R[k]->etirement), (double)R[k]->pression);
-		Verifier(Ab(dur.volume - cible) <= 0.02f * cible && dur.hauteur >= 0.07f,
+				 names[k], (double)R[k]->volume, (double)(100.f * R[k]->volume / target), (double)R[k]->height,
+				 (double)R[k]->ymin, (double)(100.f * R[k]->stretch), (double)R[k]->pressure);
+		Check(Ab(hard.volume - target) <= 0.02f * target && hard.height >= 0.07f,
 				 "(P1) gonfle : volume a 2 % de la cible et hauteur >= 7 cm (incompressible)");
 		// (04/12/2026, tissus-xpbd-3) AMENDEMENT écrit avant sa mesure (ETAT_tissus-xpbd-3.md) : la borne haute 95 % ne
 		// tenait que par le frottement du passage seul ; sans frottement le mou garde 97,6 %, au frottement cumulé
 		// 98,4 % (DIAG 5) : le coussin cousu inextensible porte son poids comme une coque. Le critère juge ce qu'il veut
 		// juger : la compliance fait PERDRE du volume, l'incompressible non. Avant :
 		//   mou.volume >= 0.5f * cible && mou.volume <= 0.95f * cible && mou.hauteur < dur.hauteur
-		auto affaisse = [&](const ResultatP &m) {
-			return m.volume >= 0.5f * cible && m.volume <= 0.995f * cible && m.hauteur < dur.hauteur;
+		auto sagged = [&](const ResultP &m) {
+			return m.volume >= 0.5f * target && m.volume <= 0.995f * target && m.height < hard.height;
 		};
-		Verifier(affaisse(mou), "(P2) affaisse sous son poids : le mou garde 50 a 99,5 % du volume et reste plus bas que le dur");
-		Verifier(!(dur.volume >= 0.5f * cible && dur.volume <= 0.995f * cible),
+		Check(sagged(soft), "(P2) affaisse sous son poids : le mou garde 50 a 99,5 % du volume et reste plus bas que le dur");
+		Check(!(hard.volume >= 0.5f * target && hard.volume <= 0.995f * target),
 				 "(P2 contre-epreuve) le dur (sans compliance) garde plus de 99,5 % : le critere de P2 le refuse");
-		Verifier(dur.ymin >= 0.01f - 0.001f, "(P1b) le coussin ne traverse pas le plan (y min >= r - 1 mm)");
-		Verifier(plat.hauteur < 0.03f, "(P3 contre-epreuve) volumeTarget = 0 : hauteur < 3 cm (P1 doit rougir)");
-		Verifier(!(Ab(plat.volume - cible) <= 0.02f * cible && plat.hauteur >= 0.07f),
+		Check(hard.ymin >= 0.01f - 0.001f, "(P1b) le coussin ne traverse pas le plan (y min >= r - 1 mm)");
+		Check(flat.height < 0.03f, "(P3 contre-epreuve) volumeTarget = 0 : hauteur < 3 cm (P1 doit rougir)");
+		Check(!(Ab(flat.volume - target) <= 0.02f * target && flat.height >= 0.07f),
 				 "(P3 contre-epreuve) sans pression, le critere P1 rougit");
 	}
 	// (04/12, DIAG 5) le coussin mou de P selon le frottement : sans frottement, 0,5 ; le passage seul ou le sous-pas
@@ -855,12 +855,12 @@ namespace {
 		for (uint32 k = 0; k < 3; ++k) {
 			gPmu = mus[k];
 			gPsub = subs[k];
-			const ResultatP m = SceneP(0.008f, 3e-5f);
-			Dire("[TISSU DIAG 5] mou, mu %.1f, frottement %s : volume %.1f %% | hauteur %.4f m | pression %.1f Pa | etirement %.2f %% | vmax %.4f m/s",
+			const ResultP m = SceneP(0.008f, 3e-5f);
+			Say("[TISSU DIAG 5] mou, mu %.1f, frottement %s : volume %.1f %% | hauteur %.4f m | pression %.1f Pa | etirement %.2f %% | vmax %.4f m/s",
 				 (double)mus[k], subs[k] ? "sur le sous-pas" : "du passage seul", (double)(100.f * m.volume / 0.008f),
-				 (double)m.hauteur, (double)m.pression, (double)(100.f * m.etirement), (double)m.vmax);
+				 (double)m.height, (double)m.pressure, (double)(100.f * m.stretch), (double)m.vmax);
 			// (le volume en % de la cible 0,008 m3 : x 12 500)
-			Dire("    volume (%%) a 1..8 s : %.1f %.1f %.1f %.1f %.1f %.1f %.1f %.1f", (double)(12500.f * m.volS[0]),
+			Say("    volume (%%) a 1..8 s : %.1f %.1f %.1f %.1f %.1f %.1f %.1f %.1f", (double)(12500.f * m.volS[0]),
 				 (double)(12500.f * m.volS[1]), (double)(12500.f * m.volS[2]), (double)(12500.f * m.volS[3]),
 				 (double)(12500.f * m.volS[4]), (double)(12500.f * m.volS[5]), (double)(12500.f * m.volS[6]),
 				 (double)(12500.f * m.volS[7]));
@@ -877,44 +877,44 @@ namespace {
 	// une dalle fermée dont le dessus est le piqué (lignes x = 0, +/- 0,4 et z = 0), une nappe aux réglages du plaid.
 	// `pend` : la dalle fait 0,5 m de large en x et la nappe 0,8 m (15 cm pendent de chaque côté, comme le plaid
 	// sur les arêtes du lit) ; sinon la dalle déborde la nappe.
-	struct ReglageS {
-		bool pend = true;
+	struct SettingS {
+		bool hanging = true;
 		float32 mu = 0.7f;
-		uint32 sousPas = 16, iterations = 2;
-		float32 amort = 1.5f;
-		float32 tasse = 0.f;  // la nappe part tassée (positions x (1 - tasse) en x, le repos à plat)
-		bool sillons = true;  // faux : un dessus plat à 5,8 cm (la coque « lisse »)
+		uint32 subStep = 16, iterations = 2;
+		float32 damp = 1.5f;
+		float32 compacted = 0.f;  // la nappe part tassée (positions x (1 - tasse) en x, le repos à plat)
+		bool ruts = true;  // faux : un dessus plat à 5,8 cm (la coque « lisse »)
 		uint32 images = 120;
 		bool trace = false;	  // la trace de la particule la plus rapide (relevée sur une première course)
 		// (04/12, 09:10) les hypothèses sur la source de la vibration
-		bool autoCol = true, xpbd = true, sansInjection = true, chaqueIter = true;
-		float32 flexion = 0.05f;
+		bool autoCol = true, xpbd = true, noInjection = true, everyIter = true;
+		float32 bending = 0.05f;
 		float32 cis = 1e-4f; // (09:20) la compliance de cisaillement
-		float32 amortFlex = 0.f; // (09:40) NkClothParams::bendDamping (09:45 : le rapport zeta ; d'abord beta en N.s/m)
-		bool frottPasse = false; // (09:52) NkClothParams::frictionSubstepDepth = faux
-		bool cinPasse = false;	 // (09:55) NkClothParams::frictionKineticPass
+		float32 flexDamp = 0.f; // (09:40) NkClothParams::bendDamping (09:45 : le rapport zeta ; d'abord beta en N.s/m)
+		bool frictionPass = false; // (09:52) NkClothParams::frictionSubstepDepth = faux
+		bool kinematicPass = false;	 // (09:55) NkClothParams::frictionKineticPass
 	};
-	struct ResultatS {
-		float32 vmax = 0.f, K = 0.f, etirement = 0.f, dmin = 1e30f;
-		uint32 rapide = 0;
-		NkVec3f pRapide{0.f, 0.f, 0.f};
+	struct ResultS {
+		float32 vmax = 0.f, K = 0.f, stretch = 0.f, dmin = 1e30f;
+		uint32 fast = 0;
+		NkVec3f pFast{0.f, 0.f, 0.f};
 		float32 vS[8] = {};	// vmax à chaque demi-seconde
 		float32 yS[8] = {};	// (09:20) la hauteur moyenne à chaque demi-seconde (le linge qui s'enfonce nourrit-il la vibration ?)
 	};
-	float32 HauteurPique(float32 x, float32 z) {
+	float32 PinnedHeight(float32 x, float32 z) {
 		const float32 QC = 0.4f, QW = 0.03f, TMAX = 0.058f, TMIN = 0.022f;
-		auto bande = [&](float32 u) {
+		auto band = [&](float32 u) {
 			float32 f = u / QC + 0.5f;
 			f = f - (float32)(int32)(f >= 0.f ? f : f - 1.f);	// f mod 1 (u >= -QC/2)
 			const float32 d = f - 0.5f;
 			return (d < 0.f ? -d : d) * QC;
 		};
-		const float32 du = bande(x), dv = bande(z);
+		const float32 du = band(x), dv = band(z);
 		const float32 d = du < dv ? du : dv;
 		return TMIN + (TMAX - TMIN) * (1.f - math::NkExp(-(d / QW) * (d / QW)));
 	}
 	// une dalle FERMÉE (dessus en hauteur, dessous plat à y = -0,05, quatre côtés), orientée dehors, maille s
-	void DallePiquee(float32 x0, float32 x1, float32 z0, float32 z1, float32 s, bool sillons, NkVector<NkVec3f> &V,
+	void PinnedSlab(float32 x0, float32 x1, float32 z0, float32 z1, float32 s, bool ruts, NkVector<NkVec3f> &V,
 					 NkVector<uint32> &I) {
 		V.Clear();
 		I.Clear();
@@ -923,7 +923,7 @@ namespace {
 		for (uint32 k = 0; k <= nz; ++k)
 			for (uint32 i = 0; i <= nx; ++i) {
 				const float32 x = x0 + (x1 - x0) * (float32)i / (float32)nx, z = z0 + (z1 - z0) * (float32)k / (float32)nz;
-				V.PushBack({x, sillons ? HauteurPique(x, z) : 0.058f, z});
+				V.PushBack({x, ruts ? PinnedHeight(x, z) : 0.058f, z});
 			}
 		for (uint32 k = 0; k <= nz; ++k)
 			for (uint32 i = 0; i <= nx; ++i) {
@@ -961,13 +961,13 @@ namespace {
 			tri(o + b, c, o + c);
 		}
 	}
-	ReglageS gRegS;
-	ResultatS SceneS(uint32 tracePart = 0xFFFFFFFFu) {
-		const ReglageS &g = gRegS;
+	SettingS gRegS;
+	ResultS SceneS(uint32 tracePart = 0xFFFFFFFFu) {
+		const SettingS &g = gRegS;
 		NkVector<NkVec3f> V;
 		NkVector<uint32> I;
-		const float32 demi = g.pend ? 0.25f : 0.6f;
-		DallePiquee(-demi, demi, -0.4f, 0.4f, 0.01f, g.sillons, V, I);
+		const float32 half = g.hanging ? 0.25f : 0.6f;
+		PinnedSlab(-half, half, -0.4f, 0.4f, 0.01f, g.ruts, V, I);
 		NkBodyProximity prox;
 		prox.Build(V.Data(), (uint32)V.Size(), I.Data(), (uint32)I.Size() / 3);
 		NkCloth c;
@@ -975,28 +975,28 @@ namespace {
 		const uint32 nx = 54, nz = 29; // 0,795 x 0,42 m, centrée sur le croisement x = 0, z = 0
 		const NkVec3f o{-0.5f * s * (float32)(nx - 1), 0.058f + r + 0.01f, -0.5f * s * (float32)(nz - 1)};
 		c.BuildGrid(nx, nz, o, {s, 0.f, 0.f}, {0.f, 0.f, s}, 1.2f * 0.795f * 0.42f / (2.38f * 0.42f));
-		if (g.tasse > 0.f)
+		if (g.compacted > 0.f)
 			for (uint32 k = 0; k < c.ParticleCount(); ++k) {
 				NkVec3f p = c.Positions()[k];
-				p.x *= 1.f - g.tasse;
+				p.x *= 1.f - g.compacted;
 				c.SetPosition(k, p);
 			}
 		NkClothParams &q = c.params;
 		q.compliance = 0.f;
 		q.shearCompliance = g.cis; // (09:20 ; avant : 1e-4f, la valeur par défaut de g.cis)
-		q.bendCompliance = g.flexion;
-		q.bendDamping = g.amortFlex;
-		q.frictionSubstepDepth = !g.frottPasse; // (09:52)
-		q.frictionKineticPass = g.cinPasse;		// (09:55)
-		q.damping = g.amort;
+		q.bendCompliance = g.bending;
+		q.bendDamping = g.flexDamp;
+		q.frictionSubstepDepth = !g.frictionPass; // (09:52)
+		q.frictionKineticPass = g.kinematicPass;		// (09:55)
+		q.damping = g.damp;
 		q.friction = g.mu;
 		q.thickness = r;
-		q.substeps = g.sousPas;
+		q.substeps = g.subStep;
 		q.iterations = g.iterations;
 		q.selfCollision = g.autoCol;
 		q.xpbd = g.xpbd;
-		q.contactNoInjection = g.sansInjection;
-		q.collidersEveryIteration = g.chaqueIter;
+		q.contactNoInjection = g.noInjection;
+		q.collidersEveryIteration = g.everyIter;
 		c.colliders.PushBack(collision::NkShape::Plane3D({0.f, -0.6f, 0.f}, {0.f, 1.f, 0.f}));
 		c.bodyProx = &prox;
 		NkClothTrace tr;
@@ -1004,7 +1004,7 @@ namespace {
 			tr.particle = tracePart;
 			q.trace = &tr;
 		}
-		ResultatS R;
+		ResultS R;
 		for (uint32 k = 1; k <= g.images; ++k) {
 			c.Step(kDt, (float32)k * kDt);
 			if (k % 30 == 0 && k / 30 <= 8)
@@ -1021,8 +1021,8 @@ namespace {
 			const float32 v = Vv[i].Len();
 			if (v > R.vmax) {
 				R.vmax = v;
-				R.rapide = i;
-				R.pRapide = X[i];
+				R.fast = i;
+				R.pFast = X[i];
 			}
 			float32 d = 0.f;
 			NkVec3f nn;
@@ -1030,11 +1030,11 @@ namespace {
 				R.dmin = d;
 		}
 		R.K = c.Stats().kineticEnergy;
-		R.etirement = c.Stats().maxStretch;
+		R.stretch = c.Stats().maxStretch;
 		if (tracePart != 0xFFFFFFFFu)
 			for (uint32 m = (tr.count > 40u ? tr.count - 40u : 0u); m < tr.count; ++m) {
 				const NkClothTraceSub &t = tr.ring[m % 64u];
-				Dire("    sp %u y %.5f pred %.4f dist %.4f/%.4f col %.4f/%.4f auto %.4f depart %.4f v %.4f contacts %u corps %u",
+				Say("    sp %u y %.5f pred %.4f dist %.4f/%.4f col %.4f/%.4f auto %.4f depart %.4f v %.4f contacts %u corps %u",
 					 m, (double)t.start.y, (double)(1e3f * (t.predicted - t.start).y), (double)(1e3f * t.dist.Len()),
 					 (double)(1e3f * t.dist.y), (double)(1e3f * t.col.Len()), (double)(1e3f * t.col.y),
 					 (double)(1e3f * t.self.Len()), (double)(1e3f * t.prevShift.Len()), (double)t.vel.y, t.contactPasses,
@@ -1048,33 +1048,33 @@ namespace {
 	// (0,016). Premier essai en beta direct (DIAG 6d, 09:38) : 0,5 N.s/m posait le plaid (0,008 m/s à 4 s, hauteur à
 	// 0,1 mm de celle sans), 0,14 non (0,124). Le paramètre est devenu le RAPPORT zeta (NkCloth.h) ; pour ce plaid,
 	// beta 0,5 = zeta 5. Écrit AVANT la mesure du témoin : zeta = 5.
-	void TemoinsS() {
-		Dire("[TISSU (S)] plaid de laine (flexion 0,05 m/N) sur les sillons d'une couette piquee, 4 s");
-		gRegS = ReglageS{};
+	void ProbesS() {
+		Say("[TISSU (S)] plaid de laine (flexion 0,05 m/N) sur les sillons d'une couette piquee, 4 s");
+		gRegS = SettingS{};
 		gRegS.images = 240;
-		gRegS.amortFlex = 5.f;
-		const ResultatS a = SceneS();
-		gRegS.amortFlex = 0.f;
-		const ResultatS z = SceneS();
-		gRegS = ReglageS{};
-		Dire("  amortissement zeta 5 : vmax %.4f m/s, hauteur %.2f mm, etirement %.2f %% | sans (0) : vmax %.4f m/s, "
+		gRegS.flexDamp = 5.f;
+		const ResultS a = SceneS();
+		gRegS.flexDamp = 0.f;
+		const ResultS z = SceneS();
+		gRegS = SettingS{};
+		Say("  amortissement zeta 5 : vmax %.4f m/s, hauteur %.2f mm, etirement %.2f %% | sans (0) : vmax %.4f m/s, "
 			 "hauteur %.2f mm, etirement %.2f %%",
-			 (double)a.vmax, (double)(1e3f * a.yS[7]), (double)(100.f * a.etirement), (double)z.vmax,
-			 (double)(1e3f * z.yS[7]), (double)(100.f * z.etirement));
-		Verifier(a.vmax < 0.03f, "(S1) amortissement de flexion zeta 5 : le plaid se pose sur les sillons, vmax a 4 s < 3 cm/s");
-		Verifier(z.vmax > 0.08f, "(S1 contre-epreuve) bendDamping = 0 : le plaid vibre, vmax a 4 s > 8 cm/s (doit rougir S1)");
+			 (double)a.vmax, (double)(1e3f * a.yS[7]), (double)(100.f * a.stretch), (double)z.vmax,
+			 (double)(1e3f * z.yS[7]), (double)(100.f * z.stretch));
+		Check(a.vmax < 0.03f, "(S1) amortissement de flexion zeta 5 : le plaid se pose sur les sillons, vmax a 4 s < 3 cm/s");
+		Check(z.vmax > 0.08f, "(S1 contre-epreuve) bendDamping = 0 : le plaid vibre, vmax a 4 s > 8 cm/s (doit rougir S1)");
 		const float32 dy = a.yS[7] - z.yS[7];
-		Verifier(dy < 0.002f && dy > -0.002f, "(S2) l'amortissement ne change pas la pose : hauteur moyenne a 2 mm de celle sans");
+		Check(dy < 0.002f && dy > -0.002f, "(S2) l'amortissement ne change pas la pose : hauteur moyenne a 2 mm de celle sans");
 		// (04/12/2026, 10:25, tissus-xpbd-4) (S3) LA STABILITÉ : l'éq. 26 divergeait à zeta 15 (NaN) ; la vitesse de la
 		// flèche ne fait qu'ôter de l'énergie (NkCloth.h). Écrit AVANT la mesure : zeta 15 reste fini et pose le plaid.
-		gRegS = ReglageS{};
+		gRegS = SettingS{};
 		gRegS.images = 240;
-		gRegS.amortFlex = 15.f;
-		const ResultatS f = SceneS();
-		gRegS = ReglageS{};
-		Dire("  amortissement zeta 15 : vmax %.4f m/s, hauteur %.2f mm, etirement %.2f %%", (double)f.vmax,
-			 (double)(1e3f * f.yS[7]), (double)(100.f * f.etirement));
-		Verifier(f.vmax == f.vmax && f.vmax < 0.03f && f.etirement == f.etirement,
+		gRegS.flexDamp = 15.f;
+		const ResultS f = SceneS();
+		gRegS = SettingS{};
+		Say("  amortissement zeta 15 : vmax %.4f m/s, hauteur %.2f mm, etirement %.2f %%", (double)f.vmax,
+			 (double)(1e3f * f.yS[7]), (double)(100.f * f.stretch));
+		Check(f.vmax == f.vmax && f.vmax < 0.03f && f.stretch == f.stretch,
 				 "(S3) zeta 15 : fini (pas de NaN) et pose, vmax a 4 s < 3 cm/s");
 	}
 	// (04/12/2026, 10:30, tissus-xpbd-4) (R) LE RÉGLAGE D'UN OBJET N'EST PAS ÉCRASÉ PAR LE DÉFAUT COMMUN. Le lit garde le
@@ -1087,11 +1087,11 @@ namespace {
 	//   R3 l'effet : A et B ne finissent pas au même endroit ;
 	//   R4 CONTRE-ÉPREUVE (le piège rejoué) : A' reçoit son réglage, puis le bloc commun réécrit les paramètres au
 	//      défaut : son témoin doit dire 0 (le témoin voit l'écrasement ; R1 serait rouge).
-	struct NappeR {
+	struct SheetR {
 		NkCloth c;
 		unsigned long long kin = 0ull;
 	};
-	void ConstruireNappeR(NappeR &t, bool hybride, bool communApres) {
+	void BuildSheetR(SheetR &t, bool hybrid, bool commonAfter) {
 		const uint32 nx = 12, nz = 12;
 		const float32 s = 0.02f, r = 0.005f;
 		// la pente : normale (sin 30°, cos 30°, 0) passant par l'origine ; la nappe posée à r au-dessus, dans le plan
@@ -1099,7 +1099,7 @@ namespace {
 		const NkVec3f du{0.8660254f * s, -0.5f * s, 0.f}, dv{0.f, 0.f, s};
 		const NkVec3f o = nrm * (r * 1.2f) - du * (0.5f * (float32)(nx - 1)) - dv * (0.5f * (float32)(nz - 1));
 		t.c.BuildGrid(nx, nz, o, du, dv, 0.05f);
-		auto commun = [&](NkClothParams &q) {
+		auto common = [&](NkClothParams &q) {
 			q.compliance = 0.f;
 			q.shearCompliance = 1e-4f;
 			q.bendCompliance = 0.05f;
@@ -1110,23 +1110,23 @@ namespace {
 			q.iterations = 2;
 			q.selfCollision = false;
 		};
-		commun(t.c.params);
-		if (hybride)
+		common(t.c.params);
+		if (hybrid)
 			t.c.params.frictionKineticPass = true; // le réglage de l'OBJET
-		if (communApres) {
+		if (commonAfter) {
 			// le piège : un bloc commun qui repart du défaut du moteur APRÈS le réglage de l'objet
 			t.c.params = NkClothParams{};
-			commun(t.c.params);
+			common(t.c.params);
 		}
 		t.c.colliders.PushBack(collision::NkShape::Plane3D({0.f, 0.f, 0.f}, nrm));
 	}
-	void TemoinsR() {
-		Dire("[TISSU (R)] le frottement hybride, reglage PAR OBJET : deux nappes glissent ensemble sur une pente de 30 deg");
-		NappeR A, B, Bseule, A2;
-		ConstruireNappeR(A, true, false);
-		ConstruireNappeR(B, false, false);
-		ConstruireNappeR(Bseule, false, false);
-		ConstruireNappeR(A2, true, true);
+	void ProbesR() {
+		Say("[TISSU (R)] le frottement hybride, reglage PAR OBJET : deux nappes glissent ensemble sur une pente de 30 deg");
+		SheetR A, B, BAlone, A2;
+		BuildSheetR(A, true, false);
+		BuildSheetR(B, false, false);
+		BuildSheetR(BAlone, false, false);
+		BuildSheetR(A2, true, true);
 		const uint32 images = 60;
 		for (uint32 k = 1; k <= images; ++k) { // A et B ensemble, dans le même processus, pas à pas alternés
 			A.c.Step(kDt, (float32)k * kDt);
@@ -1135,41 +1135,41 @@ namespace {
 			B.kin += B.c.Stats().frictionKineticPassUses;
 		}
 		for (uint32 k = 1; k <= images; ++k) {
-			Bseule.c.Step(kDt, (float32)k * kDt);
+			BAlone.c.Step(kDt, (float32)k * kDt);
 			A2.c.Step(kDt, (float32)k * kDt);
 			A2.kin += A2.c.Stats().frictionKineticPassUses;
 		}
 		const uint32 n = A.c.ParticleCount();
-		uint32 egauxB = 0;
-		float32 ecartAB = 0.f, descente = 0.f;
+		uint32 equalB = 0;
+		float32 gapAB = 0.f, descent = 0.f;
 		for (uint32 i = 0; i < n; ++i) {
-			const NkVec3f pb = B.c.Positions()[i], ps = Bseule.c.Positions()[i];
+			const NkVec3f pb = B.c.Positions()[i], ps = BAlone.c.Positions()[i];
 			if (pb.x == ps.x && pb.y == ps.y && pb.z == ps.z)
-				++egauxB;
+				++equalB;
 			const float32 e = (A.c.Positions()[i] - pb).Len();
-			if (e > ecartAB)
-				ecartAB = e;
-			descente += -pb.y;
+			if (e > gapAB)
+				gapAB = e;
+			descent += -pb.y;
 		}
-		descente /= (float32)n;
-		Dire("  A (hybride) : temoin %llu, reglage %d | B (defaut) : temoin %llu, %u/%u particules egales a B seule | "
+		descent /= (float32)n;
+		Say("  A (hybride) : temoin %llu, reglage %d | B (defaut) : temoin %llu, %u/%u particules egales a B seule | "
 			 "ecart max A-B %.5f m | descente moyenne de B %.4f m | A' (defaut commun apres) : temoin %llu, reglage %d",
-			 A.kin, A.c.params.frictionKineticPass ? 1 : 0, B.kin, egauxB, n, (double)ecartAB, (double)descente, A2.kin,
+			 A.kin, A.c.params.frictionKineticPass ? 1 : 0, B.kin, equalB, n, (double)gapAB, (double)descent, A2.kin,
 			 A2.c.params.frictionKineticPass ? 1 : 0);
-		Verifier(A.kin > 0ull && A.c.params.frictionKineticPass, "(R1) l'objet hybride : le solveur juge le glissement au passage");
-		Verifier(B.kin == 0ull && egauxB == n, "(R2) l'objet au defaut : temoin 0, au bit pres le meme que seul (pas de fuite)");
-		Verifier(ecartAB > 1e-4f && descente > 0.01f, "(R3) le reglage a un effet : la nappe glisse et A finit ailleurs que B");
-		Verifier(A2.kin == 0ull, "(R4 contre-epreuve) le defaut commun ecrit APRES l'objet : le temoin le voit (0)");
+		Check(A.kin > 0ull && A.c.params.frictionKineticPass, "(R1) l'objet hybride : le solveur juge le glissement au passage");
+		Check(B.kin == 0ull && equalB == n, "(R2) l'objet au defaut : temoin 0, au bit pres le meme que seul (pas de fuite)");
+		Check(gapAB > 1e-4f && descent > 0.01f, "(R3) le reglage a un effet : la nappe glisse et A finit ailleurs que B");
+		Check(A2.kin == 0ull, "(R4 contre-epreuve) le defaut commun ecrit APRES l'objet : le temoin le voit (0)");
 	}
 	// NK_TISSU_DIAG=6 : les sillons, variante par variante (des chiffres, aucun critère)
 	void DiagS() {
 		struct VarS {
-			const char *nom;
-			ReglageS r;
+			const char *name;
+			SettingS r;
 		};
 		VarS vs[16];
 		uint32 nv = 0;
-		vs[nv++] = {"plaid (pend, mu 0,7, 16 x 2, amort 1,5)", ReglageS{}};
+		vs[nv++] = {"plaid (pend, mu 0,7, 16 x 2, amort 1,5)", SettingS{}};
 		// (09:10) NK_TISSU_DIAG=6h : les hypothèses seules (la source de la vibration)
 		const char *dgh = env::GetEnvVar("NK_TISSU_DIAG");
 		const bool hyp6c = dgh && dgh[0] == '6' && dgh[1] == 'c'; // (09:20) quelle compliance ?
@@ -1181,47 +1181,47 @@ namespace {
 		const bool hyp = (dgh && dgh[0] == '6' && dgh[1] == 'h') || hyp6c || hyp6f || hyp6d || hyp6p;
 		if (hyp6p) {
 			{
-				ReglageS r;
-				r.frottPasse = true;
+				SettingS r;
+				r.frictionPass = true;
 				vs[nv++] = {"frottement PAR PASSE (zeta 0)", r};
 			}
 			{
-				ReglageS r;
-				r.frottPasse = true;
-				r.amortFlex = 5.f;
+				SettingS r;
+				r.frictionPass = true;
+				r.flexDamp = 5.f;
 				vs[nv++] = {"frottement PAR PASSE, zeta 5", r};
 			}
 			{
-				ReglageS r;
-				r.frottPasse = true;
-				r.sillons = false;
+				SettingS r;
+				r.frictionPass = true;
+				r.ruts = false;
 				vs[nv++] = {"frottement PAR PASSE, dessus PLAT", r};
 			}
 			{
-				ReglageS r;
-				r.cinPasse = true;
+				SettingS r;
+				r.kinematicPass = true;
 				vs[nv++] = {"cumul + cinetique au passage (zeta 0)", r};
 			}
 			{
-				ReglageS r;
-				r.cinPasse = true;
-				r.amortFlex = 5.f;
+				SettingS r;
+				r.kinematicPass = true;
+				r.flexDamp = 5.f;
 				vs[nv++] = {"cumul + cinetique au passage, zeta 5", r};
 			}
 			// la bande qui pend de la table (K3), sous les trois frottements
-			const bool bav = gReg.bavard;
-			gReg.bavard = false;
+			const bool verbose = gReg.verbose;
+			gReg.verbose = false;
 			for (uint32 m = 0; m < 3; ++m) {
-				gReg.frottPasse = m == 1;
-				gReg.cinPasse = m == 2;
-				const ResultatK F = SceneK(true, true);
-				Dire("[TISSU DIAG 6p] bande K3, %s : vmax finale %.4f m/s | etirement %.2f %%",
+				gReg.frictionPass = m == 1;
+				gReg.kinematicPass = m == 2;
+				const ResultK F = SceneK(true, true);
+				Say("[TISSU DIAG 6p] bande K3, %s : vmax finale %.4f m/s | etirement %.2f %%",
 					 m == 0 ? "cumul (04/12 08:22)" : (m == 1 ? "passage seul (avant)" : "cumul + cinetique au passage"),
-					 (double)F.vmax, (double)(100.f * F.etirement));
+					 (double)F.vmax, (double)(100.f * F.stretch));
 			}
-			gReg.frottPasse = false;
-			gReg.cinPasse = false;
-			gReg.bavard = bav;
+			gReg.frictionPass = false;
+			gReg.kinematicPass = false;
+			gReg.verbose = verbose;
 		}
 		if (hyp6d) {
 			// 09:38, beta direct (gardé) : {0,03 ; 0,14 (critique d'une particule) ; 0,5 ; 2} N.s/m -> vmax 0,147 0,124 0,008 ?
@@ -1229,14 +1229,14 @@ namespace {
 			const float32 be[4] = {1.f, 2.f, 5.f, 15.f};
 			const char *nb[4] = {"amort. flexion zeta 1", "amort. flexion zeta 2", "amort. flexion zeta 5", "amort. flexion zeta 15"};
 			for (uint32 m = 0; m < 4; ++m) {
-				ReglageS r;
-				r.amortFlex = be[m];
+				SettingS r;
+				r.flexDamp = be[m];
 				vs[nv++] = {nb[m], r};
 			}
 			{
-				ReglageS r;
-				r.amortFlex = 5.f;
-				r.sillons = false;
+				SettingS r;
+				r.flexDamp = 5.f;
+				r.ruts = false;
 				vs[nv++] = {"amort. flexion zeta 5, dessus PLAT", r};
 			}
 		}
@@ -1244,93 +1244,93 @@ namespace {
 			const float32 fl[4] = {0.02f, 0.01f, 0.005f, 0.002f};
 			const char *nf[4] = {"flexion 0,02", "flexion 0,01", "flexion 0,005", "flexion 0,002 (0,05 / 27 : trois couches)"};
 			for (uint32 m = 0; m < 4; ++m) {
-				ReglageS r;
-				r.flexion = fl[m];
+				SettingS r;
+				r.bending = fl[m];
 				vs[nv++] = {nf[m], r};
 			}
 		}
 		if (hyp6c) {
 			{
-				ReglageS r;
-				r.flexion = 0.f;
+				SettingS r;
+				r.bending = 0.f;
 				vs[nv++] = {"XPBD, flexion raide (0)", r};
 			}
 			{
-				ReglageS r;
+				SettingS r;
 				r.cis = 0.f;
 				vs[nv++] = {"XPBD, cisaillement raide (0)", r};
 			}
 			{
-				ReglageS r;
-				r.sillons = false;
+				SettingS r;
+				r.ruts = false;
 				vs[nv++] = {"dessus PLAT (temoin de la hauteur)", r};
 			}
 		}
 		if (hyp && !hyp6c) {
 			{
-				ReglageS r;
+				SettingS r;
 				r.autoCol = false;
 				vs[nv++] = {"sans auto-collision", r};
 			}
 			{
-				ReglageS r;
+				SettingS r;
 				r.xpbd = false;
 				vs[nv++] = {"PBD pur (compliances ignorees)", r};
 			}
 			{
-				ReglageS r;
-				r.sansInjection = false;
+				SettingS r;
+				r.noInjection = false;
 				vs[nv++] = {"contact AVEC injection (l'ancien)", r};
 			}
 			{
-				ReglageS r;
-				r.flexion = 1.f;
+				SettingS r;
+				r.bending = 1.f;
 				vs[nv++] = {"flexion souple (1)", r};
 			}
 			{
-				ReglageS r;
-				r.chaqueIter = false;
+				SettingS r;
+				r.everyIter = false;
 				vs[nv++] = {"colliders une fois par sous-pas", r};
 			}
 			{
-				ReglageS r;
+				SettingS r;
 				r.iterations = 1;
 				vs[nv++] = {"1 iteration", r};
 			}
 		}
 		if (!hyp) {
-			ReglageS r;
-			r.sillons = false;
+			SettingS r;
+			r.ruts = false;
 			vs[nv++] = {"dessus PLAT (la coque lisse)", r};
 		}
 		if (!hyp) {
-			ReglageS r;
-			r.pend = false;
+			SettingS r;
+			r.hanging = false;
 			vs[nv++] = {"sans pendre (la dalle deborde)", r};
 		}
 		if (!hyp) {
-			ReglageS r;
+			SettingS r;
 			r.mu = 0.f;
 			vs[nv++] = {"mu 0", r};
 		}
 		if (!hyp) {
-			ReglageS r;
-			r.amort = 6.f;
+			SettingS r;
+			r.damp = 6.f;
 			vs[nv++] = {"amort 6", r};
 		}
 		if (!hyp) {
-			ReglageS r;
-			r.sousPas = 32;
+			SettingS r;
+			r.subStep = 32;
 			vs[nv++] = {"32 sous-pas", r};
 		}
 		if (!hyp) {
-			ReglageS r;
+			SettingS r;
 			r.iterations = 6;
 			vs[nv++] = {"6 iterations", r};
 		}
 		if (!hyp) {
-			ReglageS r;
-			r.tasse = 0.02f;
+			SettingS r;
+			r.compacted = 0.02f;
 			vs[nv++] = {"tassee de 2 % en x", r};
 		}
 		const char *dimg = env::GetEnvVar("NK_TISSU_IMAGES"); // la durée (images), 120 par défaut
@@ -1342,32 +1342,32 @@ namespace {
 		for (uint32 k = 0; k < nv; ++k) {
 			gRegS = vs[k].r;
 			gRegS.images = images;
-			const ResultatS R = SceneS();
-			Dire("[TISSU DIAG 6] %-38s : vmax %.4f m/s (particule %u : %.3f %.4f %.3f) | K %.3e J | etirement %.2f %% | dmin %.4f",
-				 vs[k].nom, (double)R.vmax, R.rapide, (double)R.pRapide.x, (double)R.pRapide.y, (double)R.pRapide.z,
-				 (double)R.K, (double)(100.f * R.etirement), (double)R.dmin);
-			Dire("    vmax par demi-seconde : %.4f %.4f %.4f %.4f %.4f %.4f %.4f %.4f", (double)R.vS[0], (double)R.vS[1],
+			const ResultS R = SceneS();
+			Say("[TISSU DIAG 6] %-38s : vmax %.4f m/s (particule %u : %.3f %.4f %.3f) | K %.3e J | etirement %.2f %% | dmin %.4f",
+				 vs[k].name, (double)R.vmax, R.fast, (double)R.pFast.x, (double)R.pFast.y, (double)R.pFast.z,
+				 (double)R.K, (double)(100.f * R.stretch), (double)R.dmin);
+			Say("    vmax par demi-seconde : %.4f %.4f %.4f %.4f %.4f %.4f %.4f %.4f", (double)R.vS[0], (double)R.vS[1],
 				 (double)R.vS[2], (double)R.vS[3], (double)R.vS[4], (double)R.vS[5], (double)R.vS[6], (double)R.vS[7]);
-			Dire("    hauteur moyenne par demi-seconde (mm) : %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f", (double)(1e3f * R.yS[0]),
+			Say("    hauteur moyenne par demi-seconde (mm) : %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f", (double)(1e3f * R.yS[0]),
 				 (double)(1e3f * R.yS[1]), (double)(1e3f * R.yS[2]), (double)(1e3f * R.yS[3]), (double)(1e3f * R.yS[4]),
 				 (double)(1e3f * R.yS[5]), (double)(1e3f * R.yS[6]), (double)(1e3f * R.yS[7]));
 			if (k == 0 && !hyp) {
-				Dire("  la trace de la particule %u (la plus rapide de la variante 1), ses 40 derniers sous-pas (mm, m/s) :",
-					 R.rapide);
-				SceneS(R.rapide);
+				Say("  la trace de la particule %u (la plus rapide de la variante 1), ses 40 derniers sous-pas (mm, m/s) :",
+					 R.fast);
+				SceneS(R.fast);
 			}
 		}
-		gRegS = ReglageS{};
+		gRegS = SettingS{};
 	}
 	// DIAGNOSTIC de la nappe tassée sur la table (K') : d'où vient la particule de l'arête qui s'emballe ?
 	void DiagK() {
-		Dire("[TISSU DIAG] K' neuf (les deux corrections), variantes ; pic = vitesse max relevee pendant les 4 s");
+		Say("[TISSU DIAG] K' neuf (les deux corrections), variantes ; pic = vitesse max relevee pendant les 4 s");
 		struct V {
-			const char *nom;
+			const char *name;
 			float32 mu;
 			uint32 sp;
-			bool chaque;
-			bool prof, inj;
+			bool each;
+			bool depth, inj;
 		};
 		const V vs[6] = {{"neuf, mu 0.6 (temoin)", 0.6f, 24, true, true, true},
 						 {"neuf, mu 0 (sans frottement)", 0.f, 24, true, true, true},
@@ -1380,15 +1380,15 @@ namespace {
 		const bool trace = dg && dg[0] == '2';
 		for (uint32 k = trace ? 1u : 0u; k < (trace ? 2u : 6u); ++k) {
 			gReg.mu = vs[k].mu;
-			gReg.sousPas = vs[k].sp;
-			gReg.chaqueIteration = vs[k].chaque;
-			gReg.bavard = false;
+			gReg.subStep = vs[k].sp;
+			gReg.everyIteration = vs[k].each;
+			gReg.verbose = false;
 			gReg.trace = trace;
-			const ResultatK R = SceneK(vs[k].prof, vs[k].inj, true);
-			Dire("  %s : etirement %.2f %% | montee de E %.3e (borne %.3e) | vmax finale %.4f | pic %.3f m/s", vs[k].nom,
-				 (double)(100.f * R.etirement), (double)R.montee, (double)R.borne, (double)R.vmax, (double)R.pic);
+			const ResultK R = SceneK(vs[k].depth, vs[k].inj, true);
+			Say("  %s : etirement %.2f %% | montee de E %.3e (borne %.3e) | vmax finale %.4f | pic %.3f m/s", vs[k].name,
+				 (double)(100.f * R.stretch), (double)R.rise, (double)R.bound, (double)R.vmax, (double)R.peak);
 		}
-		gReg = ReglageK{};
+		gReg = SettingK{};
 	}
 
 	// (04/12/2026, tissus-xpbd-3) DIAGNOSTIC 3 : la particule du pic de K', PHASE PAR PHASE (NkClothTrace). Premier
@@ -1398,21 +1398,21 @@ namespace {
 	// vitesse de fin, la distance signée au maillage et sa normale.
 	void DiagK3() {
 		const char *dgq = env::GetEnvVar("NK_TISSU_DIAG");
-		const bool seulBande = dgq && dgq[0] == '4'; // NK_TISSU_DIAG=4 : la bande seule
+		const bool bandOnly = dgq && dgq[0] == '4'; // NK_TISSU_DIAG=4 : la bande seule
 		// 3a : LE SIGNE de NkBodyProximity::Query autour de la table (une boîte FERMÉE, orientée dehors), contre la
 		// distance signée EXACTE d'une boîte : un réseau de 2,5 mm, les points à moins de 44 mm (la portée du
 		// contact de NkCloth : 2 r + 4 mm). Un désaccord de signe = une particule dehors poussée dedans (ou l'inverse).
-		for (uint32 mode = 0; mode < (seulBande ? 0u : 2u); ++mode) {
+		for (uint32 mode = 0; mode < (bandOnly ? 0u : 2u); ++mode) {
 			NkVector<NkVec3f> BV;
 			NkVector<uint32> BI;
 			const NkVec3f bmn{-0.3f, -0.1f, -0.3f}, bmx{0.3f, 0.f, 0.3f};
-			Boite(bmn, bmx, BV, BI);
+			Box(bmn, bmx, BV, BI);
 			NkBodyProximity prox;
 			prox.Build(BV.Data(), (uint32)BV.Size(), BI.Data(), (uint32)BI.Size() / 3);
 			prox.pseudoNormal = mode == 1; // 0 = l'ancien (un seul triangle), 1 = la pseudonormale
-			Dire("[TISSU DIAG 3a] %s", mode == 1 ? "pseudonormale (neuf)" : "un seul triangle (ancien)");
-			uint32 vus = 0, faux = 0, imprimes = 0;
-			float32 pire = 0.f;
+			Say("[TISSU DIAG 3a] %s", mode == 1 ? "pseudonormale (neuf)" : "un seul triangle (ancien)");
+			uint32 seen = 0, wrong = 0, printed = 0;
+			float32 worst = 0.f;
 			for (float32 z = -0.36f; z <= 0.36f; z += 0.0025f)
 				for (float32 y = -0.16f; y <= 0.06f; y += 0.0025f)
 					for (float32 x = -0.36f; x <= 0.36f; x += 0.0025f) {
@@ -1422,34 +1422,34 @@ namespace {
 						const float32 qx = Ab(p.x - c.x) - he.x, qy = Ab(p.y - c.y) - he.y, qz = Ab(p.z - c.z) - he.z;
 						const float32 ox = qx > 0.f ? qx : 0.f, oy = qy > 0.f ? qy : 0.f, oz = qz > 0.f ? qz : 0.f;
 						const float32 m = qx > qy ? (qx > qz ? qx : qz) : (qy > qz ? qy : qz);
-						const float32 vraie = math::NkSqrt(ox * ox + oy * oy + oz * oz) + (m < 0.f ? m : 0.f);
-						if (Ab(vraie) > 0.044f || Ab(vraie) < 1e-4f)
+						const float32 actual = math::NkSqrt(ox * ox + oy * oy + oz * oz) + (m < 0.f ? m : 0.f);
+						if (Ab(actual) > 0.044f || Ab(actual) < 1e-4f)
 							continue;
 						float32 d = 0.f;
 						NkVec3f nn{0.f, 0.f, 0.f};
 						if (!prox.Query(p, 0.044f, d, nn))
 							continue;
-						++vus;
-						if ((d < 0.f) != (vraie < 0.f)) {
-							++faux;
-							if (Ab(d - vraie) > pire)
-								pire = Ab(d - vraie);
-							if (imprimes < 3) {
-								++imprimes;
-								Dire("    signe FAUX en (%.4f %.4f %.4f) : Query %.4f n (%.2f %.2f %.2f), vraie %.4f", (double)x, (double)y,
-									 (double)z, (double)d, (double)nn.x, (double)nn.y, (double)nn.z, (double)vraie);
+						++seen;
+						if ((d < 0.f) != (actual < 0.f)) {
+							++wrong;
+							if (Ab(d - actual) > worst)
+								worst = Ab(d - actual);
+							if (printed < 3) {
+								++printed;
+								Say("    signe FAUX en (%.4f %.4f %.4f) : Query %.4f n (%.2f %.2f %.2f), vraie %.4f", (double)x, (double)y,
+									 (double)z, (double)d, (double)nn.x, (double)nn.y, (double)nn.z, (double)actual);
 							}
 						}
 					}
-			Dire("[TISSU DIAG 3a] signe de Query autour de la table : %u points, %u signes FAUX (pire ecart %.4f m)", vus, faux,
-				 (double)pire);
+			Say("[TISSU DIAG 3a] signe de Query autour de la table : %u points, %u signes FAUX (pire ecart %.4f m)", seen, wrong,
+				 (double)worst);
 		}
 		struct V {
-			const char *nom;
+			const char *name;
 			float32 mu;
-			bool prof, inj;
-			uint32 picDes;
-			bool nappe;
+			bool depth, inj;
+			uint32 peakFromStep;
+			bool sheet;
 		};
 		// (04/12, après la pseudonormale) la variante « sans frottement » glisse jusqu'au sol (physique) : remplacée
 		// par le pic du REPOS (après 2 s), là où l'énergie monte encore. Avant :
@@ -1460,32 +1460,32 @@ namespace {
 						 {"BANDE (K) neuf, la FIN (3,9 s et plus) ; indices (i % 51, i / 51) : la bande a 46 colonnes", 0.6f, true,
 						  true, 234u, false}};
 		// NK_TISSU_DIAG=4 : la bande seule (la variante 2)
-		const uint32 v0 = seulBande ? 2u : 0u;
+		const uint32 v0 = bandOnly ? 2u : 0u;
 		for (uint32 k = v0; k < 3; ++k) {
-			gReg = ReglageK{};
+			gReg = SettingK{};
 			gReg.mu = vs[k].mu;
-			gReg.bavard = false;
-			gReg.cherchePic = true;
-			gReg.picDes = vs[k].picDes;
-			const ResultatK R = SceneK(vs[k].prof, vs[k].inj, vs[k].nappe);
-			Dire("[TISSU DIAG 3] %s : pic %.3f m/s au pas %u, particule (%u,%u)", vs[k].nom, (double)R.pic, R.picPas,
-				 R.picPart % 51u, R.picPart / 51u);
+			gReg.verbose = false;
+			gReg.searchPeak = true;
+			gReg.peakFromStep = vs[k].peakFromStep;
+			const ResultK R = SceneK(vs[k].depth, vs[k].inj, vs[k].sheet);
+			Say("[TISSU DIAG 3] %s : pic %.3f m/s au pas %u, particule (%u,%u)", vs[k].name, (double)R.peak, R.peakStep,
+				 R.peakPart % 51u, R.peakPart / 51u);
 			NkClothTrace trace; // 64 sous-pas, 7 Ko : sur la pile
 			NkClothTrace *tr = &trace;
-			tr->particle = R.picPart;
+			tr->particle = R.peakPart;
 			gTrace = tr;
-			gReg.cherchePic = false;
-			gReg.arretPas = R.picPas;
-			SceneK(vs[k].prof, vs[k].inj, vs[k].nappe);
+			gReg.searchPeak = false;
+			gReg.stopStep = R.peakStep;
+			SceneK(vs[k].depth, vs[k].inj, vs[k].sheet);
 			gTrace = nullptr;
 			// le maillage de la table, pour la distance signée de chaque position de fin
 			NkVector<NkVec3f> BV;
 			NkVector<uint32> BI;
-			Boite({-0.3f, -0.1f, -0.3f}, {0.3f, 0.f, 0.3f}, BV, BI);
+			Box({-0.3f, -0.1f, -0.3f}, {0.3f, 0.f, 0.3f}, BV, BI);
 			NkBodyProximity prox;
 			prox.Build(BV.Data(), (uint32)BV.Size(), BI.Data(), (uint32)BI.Size() / 3);
 			const float32 mm = 1000.f;
-			Dire("  sous-pas | debut (m) | predit-debut | distances | colliders | depart deplace | fin-debut | vitesse "
+			Say("  sous-pas | debut (m) | predit-debut | distances | colliders | depart deplace | fin-debut | vitesse "
 				 "fin (m/s) | contact | d fin (mm) n");
 			const uint32 nb = tr->count < 32u ? tr->count : 32u;
 			for (uint32 m = tr->count - nb; m < tr->count; ++m) {
@@ -1494,7 +1494,7 @@ namespace {
 				float32 d = 0.f;
 				NkVec3f nn{0.f, 0.f, 0.f};
 				prox.Query(e.end, 0.5f, d, nn);
-				Dire("  %4u | %.4f %.4f %.4f | %+.2f %+.2f %+.2f | %+.2f %+.2f %+.2f | %+.2f %+.2f %+.2f | %+.2f %+.2f %+.2f "
+				Say("  %4u | %.4f %.4f %.4f | %+.2f %+.2f %+.2f | %+.2f %+.2f %+.2f | %+.2f %+.2f %+.2f | %+.2f %+.2f %+.2f "
 					 "| %+.2f %+.2f %+.2f | %+.2f %+.2f %+.2f | %u | %.2f (%.2f %.2f %.2f)",
 					 m, (double)e.start.x, (double)e.start.y, (double)e.start.z, (double)(mm * pr.x), (double)(mm * pr.y),
 					 (double)(mm * pr.z), (double)(mm * e.dist.x), (double)(mm * e.dist.y), (double)(mm * e.dist.z),
@@ -1506,115 +1506,115 @@ namespace {
 					float32 dq = 0.f;
 					NkVec3f nq{0.f, 0.f, 0.f};
 					const bool okq = prox.Query(e.bodyX[b], 0.044f, dq, nq);
-					Dire("      passe %u : avant (%.4f %.4f %.4f) | d lue %.2f mm n (%.2f %.2f %.2f) | poussee %.2f mm, rendue au "
+					Say("      passe %u : avant (%.4f %.4f %.4f) | d lue %.2f mm n (%.2f %.2f %.2f) | poussee %.2f mm, rendue au "
 						 "depart %.2f mm | Query refaite %s %.2f mm",
 						 b, (double)e.bodyX[b].x, (double)e.bodyX[b].y, (double)e.bodyX[b].z, (double)(mm * e.bodyD[b]),
 						 (double)e.bodyN[b].x, (double)e.bodyN[b].y, (double)e.bodyN[b].z, (double)(mm * e.bodyPush[b]),
-						 (double)(mm * e.bodyExces[b]), okq ? "" : "(rien)", (double)(mm * dq));
+						 (double)(mm * e.bodyExcess[b]), okq ? "" : "(rien)", (double)(mm * dq));
 				}
 			}
 		}
 		// 3c : où est l'étirement au repos de K', et QUAND l'énergie monte (neuf ; puis l'ancien frottement, K'1 c-é)
 		// + le cisaillement souple (1e-2) : si l'étirement des COINS de la table vient de la raideur du tissu (un coin de
 		// table demande du cisaillement), il tombe ; si c'est le contact, il reste
-		for (uint32 k = 0; k < (seulBande ? 0u : 3u); ++k) {
-			gReg = ReglageK{};
-			gReg.bavard = false;
-			gReg.etirements = true;
+		for (uint32 k = 0; k < (bandOnly ? 0u : 3u); ++k) {
+			gReg = SettingK{};
+			gReg.verbose = false;
+			gReg.stretches = true;
 			if (k == 2)
-				gReg.cisaillement = 1e-2f;
-			const ResultatK R = SceneK(k != 1, true, true);
-			Dire("[TISSU DIAG 3c] %s : etirement %.2f %% | montee de E %.3e J a t = %.2f s (borne %.3e) | vmax finale %.4f",
+				gReg.shear = 1e-2f;
+			const ResultK R = SceneK(k != 1, true, true);
+			Say("[TISSU DIAG 3c] %s : etirement %.2f %% | montee de E %.3e J a t = %.2f s (borne %.3e) | vmax finale %.4f",
 				 k == 0 ? "neuf" : (k == 1 ? "frottement a la profondeur r" : "neuf, cisaillement souple 1e-2"),
-				 (double)(100.f * R.etirement), (double)R.montee, (double)R.monteeT, (double)R.borne, (double)R.vmax);
+				 (double)(100.f * R.stretch), (double)R.rise, (double)R.riseT, (double)R.bound, (double)R.vmax);
 		}
-		gReg = ReglageK{};
+		gReg = SettingK{};
 	}
 } // namespace
 
-bool TissuFiltre(const char *filtre) {
+bool FabricFilter(const char *filter) {
 	const char *m = "tissu";
-	if (!filtre)
+	if (!filter)
 		return false;
 	int i = 0;
-	for (; m[i] && filtre[i]; ++i)
-		if (m[i] != filtre[i])
+	for (; m[i] && filter[i]; ++i)
+		if (m[i] != filter[i])
 			return false;
-	return m[i] == 0 && filtre[i] == 0;
+	return m[i] == 0 && filter[i] == 0;
 }
 
 // (04/12/2026, tissus-xpbd-3) NKPHYSICS_TESTS=vetements : les vêtements sur mannequin seuls (h1-h7), pour mesurer la
 // cause des échecs h4 / h7 sans attendre la suite ; même règle que « tissu » (un avant / après se fait sur la suite
 // complète).
-bool VetementsFiltre(const char *filtre) {
+bool ClothesFilter(const char *filter) {
 	const char *m = "vetements";
-	if (!filtre)
+	if (!filter)
 		return false;
 	int i = 0;
-	for (; m[i] && filtre[i]; ++i)
-		if (m[i] != filtre[i])
+	for (; m[i] && filter[i]; ++i)
+		if (m[i] != filter[i])
 			return false;
-	return m[i] == 0 && filtre[i] == 0;
+	return m[i] == 0 && filter[i] == 0;
 }
 
 int RunClothContactTests(int &pass, int &fail) {
 	gPass = &pass;
 	gFail = &fail;
-	const char *rapport = env::GetEnvVar("NK_TISSU_RAPPORT");
-	NkLogger rap("tissu_rapport");
+	const char *reportPath = env::GetEnvVar("NK_TISSU_RAPPORT");
+	NkLogger report("tissu_rapport");
 	memory::NkSharedPtr<NkISink> puits(
-		new NkFileSink(NkString((rapport && rapport[0]) ? rapport : "logs/test_cloth_contact.txt"), true));
+		new NkFileSink(NkString((reportPath && reportPath[0]) ? reportPath : "logs/test_cloth_contact.txt"), true));
 	puits->SetPattern("%v");
-	rap.AddSink(puits);
-	rap.SetPattern("%v");
-	gRap = &rap;
+	report.AddSink(puits);
+	report.SetPattern("%v");
+	gReport = &report;
 	const int f0 = fail;
 	// NK_TISSU_DIAG=1 : seulement le DIAGNOSTIC de la nappe tassée (aucun critère, des chiffres)
 	const char *diag = env::GetEnvVar("NK_TISSU_DIAG");
 	if (diag && (diag[0] == '1' || diag[0] == '2')) {
 		DiagK();
-		rap.Flush();
-		gRap = nullptr;
+		report.Flush();
+		gReport = nullptr;
 		return 0;
 	}
 	// (04/12) NK_TISSU_DIAG=5 : le coussin mou de P selon le frottement (DiagP)
 	if (diag && diag[0] == '5') {
 		DiagP();
-		rap.Flush();
-		gRap = nullptr;
+		report.Flush();
+		gReport = nullptr;
 		return 0;
 	}
 	// (04/12) NK_TISSU_DIAG=6 : les sillons du piqué (DiagS) ; NK_TISSU_IMAGES = la durée en images
 	if (diag && diag[0] == '6') {
 		DiagS();
-		rap.Flush();
-		gRap = nullptr;
+		report.Flush();
+		gReport = nullptr;
 		return 0;
 	}
 	// (04/12) NK_TISSU_DIAG=3 : la particule du pic de K', phase par phase (DiagK3) ; =4 : la bande seule
 	if (diag && (diag[0] == '3' || diag[0] == '4')) {
 		DiagK3();
-		rap.Flush();
-		gRap = nullptr;
+		report.Flush();
+		gReport = nullptr;
 		return 0;
 	}
-	// (04/12, tissus-moteur-2) NK_TISSU_DIAG=V : la vitesse après le décalage seule (TemoinsV)
+	// (04/12, tissus-moteur-2) NK_TISSU_DIAG=V : la vitesse après le décalage seule (ProbesV)
 	if (diag && diag[0] == 'V') {
-		TemoinsV();
-		Dire("=== TISSU (V) seul : %d echecs ===", fail - f0);
-		rap.Flush();
-		gRap = nullptr;
+		ProbesV();
+		Say("=== TISSU (V) seul : %d echecs ===", fail - f0);
+		report.Flush();
+		gReport = nullptr;
 		return fail - f0;
 	}
-	TemoinsV();		// (04/12, tissus-moteur-2)
-	TemoinsJ();
-	TemoinsP();
-	TemoinsSigne(); // (04/12)
-	TemoinsS();		// (04/12, 09:40)
-	TemoinsR();		// (04/12, 10:30, tissus-xpbd-4)
-	TemoinsK();
-	Dire("=== TISSU, CONTACT ET PRESSION : %d echecs ===", fail - f0);
-	rap.Flush();
-	gRap = nullptr;
+	ProbesV();		// (04/12, tissus-moteur-2)
+	ProbesJ();
+	ProbesP();
+	ProbesSign(); // (04/12)
+	ProbesS();		// (04/12, 09:40)
+	ProbesR();		// (04/12, 10:30, tissus-xpbd-4)
+	ProbesK();
+	Say("=== TISSU, CONTACT ET PRESSION : %d echecs ===", fail - f0);
+	report.Flush();
+	gReport = nullptr;
 	return fail - f0;
 }

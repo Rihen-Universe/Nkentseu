@@ -17,7 +17,7 @@
 // `ApplyImpulse` et `ApplyForceAtPoint` — la PORTE existe et elle est propre.
 // Ce qui manquait, c'est qui l'appelle avec une poussée d'eau : `grep -inE
 // "archim|flott|buoy|immerg"` sur les 1005 lignes de `NKPhysics/tests/
-// test_eau.cpp` ne rend qu'un commentaire sur l'arithmétique flottante.
+// test_water.cpp` ne rend qu'un commentaire sur l'arithmétique flottante.
 //
 // ── POURQUOI ICI, DANS NKMATH, ET PAS DANS NKPHYSICS ────────────────────────
 // Exactement l'argument déjà écrit dans `NkIForceField.h` et `NkContactEvent.h` :

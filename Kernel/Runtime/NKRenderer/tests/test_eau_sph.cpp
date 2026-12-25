@@ -4,7 +4,7 @@
 // ses contacts ? (2026-09-06, ROADMAP_PRODUITS.md §6.6 palier 1)
 //
 // Les témoins du CONTRAT (file bornée), de la LOI (combien de gouttes) et du
-// MOUILLAGE vivent dans NKPhysics_Tests/test_eau.cpp : ils ne dépendent que de
+// MOUILLAGE vivent dans NKPhysics_Tests/test_water.cpp : ils ne dépendent que de
 // NKMath. Celui-ci est le seul qui ait besoin du solveur SPH, donc de NKRenderer.
 //
 // ⚠️ CE BANC NE TOUCHE AUCUN GPU. `NkParticleStoreCPU` a ses colonnes publiques

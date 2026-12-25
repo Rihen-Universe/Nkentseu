@@ -743,17 +743,17 @@ namespace {
 			for (uint32 j = 0; j < ny; ++j)
 				for (uint32 i = 0; i < nx; ++i) {
 					if (i + 1 < nx)
-						ajoute(i, j, i + 1, j, NkCloth::STRUCTURAL);
+						ajoute(i, j, i + 1, j, NkCloth::NK_Cloth_Structural);
 					if (j + 1 < ny)
-						ajoute(i, j, i, j + 1, NkCloth::STRUCTURAL);
+						ajoute(i, j, i, j + 1, NkCloth::NK_Cloth_Structural);
 					if (i + 1 < nx && j + 1 < ny) {
-						ajoute(i, j, i + 1, j + 1, NkCloth::SHEAR);
-						ajoute(i + 1, j, i, j + 1, NkCloth::SHEAR);
+						ajoute(i, j, i + 1, j + 1, NkCloth::NK_Cloth_Shear);
+						ajoute(i + 1, j, i, j + 1, NkCloth::NK_Cloth_Shear);
 					}
 					if (i + 2 < nx)
-						ajoute(i, j, i + 2, j, NkCloth::BEND);
+						ajoute(i, j, i + 2, j, NkCloth::NK_Cloth_Bend);
 					if (j + 2 < ny)
-						ajoute(i, j, i, j + 2, NkCloth::BEND);
+						ajoute(i, j, i, j + 2, NkCloth::NK_Cloth_Bend);
 				}
 		}
 		for (uint32 j = 0; j + 1 < ny; ++j)
@@ -847,13 +847,13 @@ int main(int argc, char **argv) {
 	if (P.anneau && !coussin && nx >= 3) {
 		auto id = [&](uint32 i, uint32 j) { return j * nx + i; };
 		for (uint32 j = 0; j < ny; ++j) {
-			cloth.AddDistance(id(nx - 1, j), id(0, j), NkCloth::STRUCTURAL);
+			cloth.AddDistance(id(nx - 1, j), id(0, j), NkCloth::NK_Cloth_Structural);
 			if (j + 1 < ny) {
-				cloth.AddDistance(id(nx - 1, j), id(0, j + 1), NkCloth::SHEAR);
-				cloth.AddDistance(id(0, j), id(nx - 1, j + 1), NkCloth::SHEAR);
+				cloth.AddDistance(id(nx - 1, j), id(0, j + 1), NkCloth::NK_Cloth_Shear);
+				cloth.AddDistance(id(0, j), id(nx - 1, j + 1), NkCloth::NK_Cloth_Shear);
 			}
-			cloth.AddDistance(id(nx - 2, j), id(0, j), NkCloth::BEND);
-			cloth.AddDistance(id(nx - 1, j), id(1, j), NkCloth::BEND);
+			cloth.AddDistance(id(nx - 2, j), id(0, j), NkCloth::NK_Cloth_Bend);
+			cloth.AddDistance(id(nx - 1, j), id(1, j), NkCloth::NK_Cloth_Bend);
 		}
 	}
 	NkClothParams &q = cloth.params;
@@ -1212,7 +1212,7 @@ int main(int argc, char **argv) {
 			// le premier passage du corps (maillage) : la distance signée lue, la poussée, la part rendue au départ (mm)
 			if (s.bodyPasses > 0)
 				J.Fmt("TRACE_CORPS %u d %.3f poussee %.3f exces %.3f n (%.3f %.3f %.3f)\n", m, (double)(1e3f * s.bodyD[0]),
-					  (double)(1e3f * s.bodyPush[0]), (double)(1e3f * s.bodyExces[0]), (double)s.bodyN[0].x,
+					  (double)(1e3f * s.bodyPush[0]), (double)(1e3f * s.bodyExcess[0]), (double)s.bodyN[0].x,
 					  (double)s.bodyN[0].y, (double)s.bodyN[0].z);
 		}
 	}

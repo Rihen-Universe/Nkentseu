@@ -6,39 +6,65 @@
 // quel squelette (humanoïde, animal, créature, mécanique). Résolues dans le même
 // solveur séquentiel que les contacts (masse effective + biais + warm-start).
 //
-//   M7 cut 1 : DISTANCE (longueur cible) + BALL (point-à-point, 3 DOF) = épaule/hanche.
-//   À venir  : REVOLUTE (pivot 1 DOF + limites), PRISMATIC, WELD, + moteurs/drives (M8).
+//   M7 cut 1 : NK_JointType_Distance (longueur cible) + NK_JointType_Ball (point-à-point, 3 DOF) = épaule/hanche.
+//   À venir  : NK_JointType_Revolute (pivot 1 DOF + limites), NK_JointType_Prismatic, NK_JointType_Weld,
+//              + moteurs/drives (M8).
 // =============================================================================
+/**
+ * @file NkJoint.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Articulations entre deux corps rigides (distance, rotule, charnière, soudure), résolues par NkPhysicsWorld.
+ * @ingroup PhysicsModule
+ */
 #include "NKPhysics/NkPhysicsTypes.h"
 #include "NKMath/NkQuat.h"
 
 namespace nkentseu {
 	namespace physics {
 
+		/** @brief Quaternion de réels 32 bits, repris de NKMath (nkentseu::math::NkQuatf). */
 		using NkQuatf = nkentseu::math::NkQuatf;
 
+		/**
+		 * @brief Identifiant d'une articulation, rendu par les fonctions Create*Joint de NkPhysicsWorld ; 0
+		 *        (NK_INVALID_JOINT) veut dire « aucune » (création refusée).
+		 */
 		using NkJointId = uint32;
+		/** @brief L'identifiant d'articulation qui veut dire « aucune » (0). */
 		static constexpr NkJointId NK_INVALID_JOINT = 0u;
 
+		/**
+		 * @brief Sorte d'articulation. NK_JointType_Distance, NK_JointType_Ball, NK_JointType_Revolute et
+		 *        NK_JointType_Weld sont créées et résolues par NkPhysicsWorld ; NK_JointType_Prismatic est déclarée,
+		 *        mais aucune fonction ne la crée ni ne la résout à ce jour.
+		 * @ingroup PhysicsModule
+		 */
 		enum class NkJointType : uint8 {
-			DISTANCE = 0, // garde 2 ancres à une distance cible (corde, entretoise)
-			BALL,		  // point-à-point : les 2 ancres coïncident (épaule, hanche)
-			REVOLUTE,	  // [M7+] pivot 1 DOF (coude, genou, roue) + limites
-			PRISMATIC,	  // [M7+] glissière 1 DOF (piston, ascenseur) + limites
-			WELD		  // [M7+] soudure rigide (position + orientation)
+			NK_JointType_Distance = 0, // garde 2 ancres à une distance cible (corde, entretoise)
+			NK_JointType_Ball,		  // point-à-point : les 2 ancres coïncident (épaule, hanche)
+			NK_JointType_Revolute,	  // [M7+] pivot 1 DOF (coude, genou, roue) + limites
+			NK_JointType_Prismatic,	  // [M7+] glissière 1 DOF (piston, ascenseur) + limites
+			NK_JointType_Weld		  // [M7+] soudure rigide (position + orientation)
 		};
 
 		// Articulation entre les corps `a` et `b` (tous deux réels ; pour un point fixe,
-		// utiliser un corps STATIC comme ancre). Ancres en repère LOCAL (relatif au COM).
+		// utiliser un corps NK_BodyType_Static comme ancre). Ancres en repère LOCAL (relatif au COM).
+		/**
+		 * @brief Articulation entre les corps a et b : ancres et axes en repère local (relatifs au centre de masse),
+		 *        longueur cible (NK_JointType_Distance), orientation relative de référence (NK_JointType_Weld,
+		 *        NK_JointType_Revolute), impulsions accumulées du solveur, et pour NK_JointType_Revolute un moteur
+		 *        proportionnel vers un angle et des bornes d'angle.
+		 * @ingroup PhysicsModule
+		 */
 		struct NkJoint {
-				NkJointType type = NkJointType::BALL;
+				NkJointType type = NkJointType::NK_JointType_Ball;
 				NkBodyId a = NK_INVALID_BODY, b = NK_INVALID_BODY;
 				NkVec3f localAnchorA{};		 // ancre dans le repère local de A
 				NkVec3f localAnchorB{};		 // ancre dans le repère local de B
-				NkVec3f localAxisA{0, 0, 1}; // REVOLUTE : axe de charnière (repère local A)
-				NkVec3f localAxisB{0, 0, 1}; // REVOLUTE : axe de charnière (repère local B)
-				float32 restLength = 0.f;	 // DISTANCE : longueur cible
-				NkQuatf refRotation{};		 // WELD/REVOLUTE : orientation relative de référence (qA⁻¹·qB)
+				NkVec3f localAxisA{0, 0, 1}; // NK_JointType_Revolute : axe de charnière (repère local A)
+				NkVec3f localAxisB{0, 0, 1}; // NK_JointType_Revolute : axe de charnière (repère local B)
+				float32 restLength = 0.f;	 // NK_JointType_Distance : longueur cible
+				NkQuatf refRotation{};		 // NK_JointType_Weld/NK_JointType_Revolute : orientation relative de référence (qA⁻¹·qB)
 				NkVec3f impulse{};			 // warm-start linéaire (ball/point-à-point : 3 axes ; distance : .x)
 				NkVec3f angImpulse{};		 // warm-start angulaire (weld : 3 axes monde)
 				// ── M8 : moteur (drive PD vers un angle) + limites — autour de l'axe de charnière ──

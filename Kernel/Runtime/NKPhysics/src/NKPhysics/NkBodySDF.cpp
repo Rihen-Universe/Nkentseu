@@ -97,7 +97,7 @@ namespace nkentseu {
 			mIdx = indices;
 			mTriCount = 0;
 			mCellStart.Clear();
-			mCellTri.Clear();
+			mCellSort.Clear();
 			if (!verts || vertCount == 0 || !indices || triCount == 0)
 				return false;
 			mMin = verts[0];
@@ -157,7 +157,7 @@ namespace nkentseu {
 			}
 			for (uint32 c = 0; c < ncell; ++c)
 				mCellStart[c + 1] += mCellStart[c];
-			mCellTri.Resize(mCellStart[ncell], 0u);
+			mCellSort.Resize(mCellStart[ncell], 0u);
 			NkVector<uint32> fill;
 			fill.Resize(ncell, 0u);
 			for (uint32 t = 0; t < triCount; ++t) {
@@ -167,7 +167,7 @@ namespace nkentseu {
 					for (uint32 j = j0; j <= j1; ++j)
 						for (uint32 i = i0; i <= i1; ++i) {
 							const uint32 c = (k * mNY + j) * mNX + i;
-							mCellTri[mCellStart[c] + fill[c]++] = t;
+							mCellSort[mCellStart[c] + fill[c]++] = t;
 						}
 			}
 			mTriCount = triCount;
@@ -195,8 +195,8 @@ namespace nkentseu {
 			// proche (à 10 µm près) additionnent leur normale pondérée par l'angle au point ; chacun UNE fois (un
 			// triangle est rangé dans toutes les cellules de sa boîte : il revient plusieurs fois)
 			const float32 tolP2 = 1e-10f;
-			uint32 partage[32];
-			uint32 nPartage = 0;
+			uint32 shared[32];
+			uint32 nShared = 0;
 			for (int32 k = ck - r; k <= ck + r; ++k) {
 				if (k < 0 || k >= (int32)mNZ)
 					continue;
@@ -208,7 +208,7 @@ namespace nkentseu {
 							continue;
 						const uint32 c = ((uint32)k * mNY + (uint32)j) * mNX + (uint32)i;
 						for (uint32 q = mCellStart[c]; q < mCellStart[c + 1]; ++q) {
-							const uint32 t = mCellTri[q];
+							const uint32 t = mCellSort[q];
 							++mTriTests;
 							const NkVec3f &a = mVerts[mIdx[t * 3]], &b = mVerts[mIdx[t * 3 + 1]],
 										  &cc = mVerts[mIdx[t * 3 + 2]];
@@ -219,13 +219,13 @@ namespace nkentseu {
 							if (pseudoNormal && found && (cp - bestPoint).LenSq() <= tolP2) {
 								// le même point : un triangle de plus s'y partage (arête, sommet)
 								bool vu = false;
-								for (uint32 m = 0; m < nPartage; ++m)
-									if (partage[m] == t) {
+								for (uint32 m = 0; m < nShared; ++m)
+									if (shared[m] == t) {
 										vu = true;
 										break;
 									}
-								if (!vu && nPartage < 32u) {
-									partage[nPartage++] = t;
+								if (!vu && nShared < 32u) {
+									shared[nShared++] = t;
 									NkVec3f nrm = (b - a).Cross(cc - a);
 									const float32 ln = nrm.Len();
 									if (ln > 1e-14f)
@@ -244,8 +244,8 @@ namespace nkentseu {
 									nrm = nrm * (NkTriangleCornerWeight(a, b, cc, region) / ln);
 								bestNormal = nrm;
 								found = true;
-								nPartage = 0;
-								partage[nPartage++] = t;
+								nShared = 0;
+								shared[nShared++] = t;
 							}
 						}
 					}
@@ -384,7 +384,7 @@ namespace nkentseu {
 			// 2bis. SIGNE PAR NOMBRE D'ENROULEMENT (Jacobson 2013), sur une grille grossiere separee :
 			// il remplace partout le signe de la pseudonormale. C'est ce qui rend utilisable un corps
 			// NON ETANCHE (XBot, YBot : deux coques ouvertes imbriquees).
-			if (params.sign == NkSDFSign::NK_WINDING) {
+			if (params.sign == NkSDFSign::NK_SDFSign_Winding) {
 				const uint32 sres = params.signResolution < 4u ? 4u : params.signResolution;
 				const float32 scell = longest / (float32)sres;
 				const uint32 sx = (uint32)(ext.x / scell) + 2u, sy = (uint32)(ext.y / scell) + 2u,

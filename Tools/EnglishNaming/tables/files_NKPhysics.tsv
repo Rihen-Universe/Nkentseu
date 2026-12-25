@@ -1,0 +1,14 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# Noms de FICHIERS de NKPhysics (ancien -> nouveau), appliqués par nk_rename_files.py --table (refonte, 24/12/2026).
+NKPhysics	Kernel/Runtime/NKPhysics/src/NKPhysics/NkParticules2D.h	Kernel/Runtime/NKPhysics/src/NKPhysics/NkParticles2D.h	garder		inclus par des applications en sous-module : renvoi gardé
+NKPhysics	Kernel/Runtime/NKPhysics/src/NKPhysics/NkParticules2D.cpp	Kernel/Runtime/NKPhysics/src/NKPhysics/NkParticles2D.cpp
+NKPhysics	Kernel/Runtime/NKPhysics/src/NKPhysics/NkParticules2DJeu.cpp	Kernel/Runtime/NKPhysics/src/NKPhysics/NkParticles2DGame.cpp
+NKPhysics	Kernel/Runtime/NKPhysics/src/NKPhysics/NkParticules2DFabrique.h	Kernel/Runtime/NKPhysics/src/NKPhysics/NkParticles2DFactory.h	garder		inclus par des applications en sous-module : renvoi gardé
+NKPhysics	Kernel/Runtime/NKPhysics/src/NKPhysics/NkParticules2DFabrique.cpp	Kernel/Runtime/NKPhysics/src/NKPhysics/NkParticles2DFactory.cpp
+NKPhysics	Kernel/Runtime/NKPhysics/tests/test_particules2d.cpp	Kernel/Runtime/NKPhysics/tests/test_particles2d.cpp
+NKPhysics	Kernel/Runtime/NKPhysics/tests/test_particules2d_jeu.cpp	Kernel/Runtime/NKPhysics/tests/test_particles2d_game.cpp
+NKPhysics	Kernel/Runtime/NKPhysics/tests/test_eau.cpp	Kernel/Runtime/NKPhysics/tests/test_water.cpp
+NKPhysics	Kernel/Runtime/NKPhysics/tests/test_eau_couplage.cpp	Kernel/Runtime/NKPhysics/tests/test_water_coupling.cpp
+NKPhysics	Kernel/Runtime/NKPhysics/tests/test_rigides2d.cpp	Kernel/Runtime/NKPhysics/tests/test_rigid2d.cpp
+NKPhysics	Kernel/Runtime/NKPhysics/tests/test_route.cpp	Kernel/Runtime/NKPhysics/tests/test_road.cpp

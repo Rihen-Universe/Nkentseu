@@ -184,24 +184,24 @@ namespace {
 		mute.Build(false);
 		const int32 *A = named.map.joint, *B = mute.map.joint;
 		bool same = true;
-		for (uint32 k = 0; k < NK_HB_COUNT; ++k)
+		for (uint32 k = 0; k < NK_HumanBone_Count; ++k)
 			if (A[k] != B[k])
 				same = false;
 		std::fprintf(stderr, "  trouves : %u / %u (avec noms), %u / %u (sans) | hanches %d poitrine %d cou %d tete %d sommet %d | bras G %d %d %d main %d | cuisse G %d jambe %d pied %d | cuisse D %d\n",
-					 named.map.Found(), (uint32)NK_HB_COUNT, mute.map.Found(), (uint32)NK_HB_COUNT, A[NK_HB_HIPS], A[NK_HB_CHEST],
-					 A[NK_HB_NECK], A[NK_HB_HEAD], A[NK_HB_HEAD_TOP], A[NK_HB_L_SHOULDER], A[NK_HB_L_UPPER_ARM],
-					 A[NK_HB_L_FOREARM], A[NK_HB_L_HAND], A[NK_HB_L_UPPER_LEG], A[NK_HB_L_LOWER_LEG], A[NK_HB_L_FOOT],
-					 A[NK_HB_R_UPPER_LEG]);
-		GCHECK(A[NK_HB_HIPS] == HIPS && A[NK_HB_CHEST] == SPINE2 && A[NK_HB_NECK] == NECK && A[NK_HB_HEAD] == HEAD &&
-				   A[NK_HB_HEAD_TOP] == HEADTOP,
+					 named.map.Found(), (uint32)NK_HumanBone_Count, mute.map.Found(), (uint32)NK_HumanBone_Count, A[NK_HumanBone_Hips], A[NK_HumanBone_Chest],
+					 A[NK_HumanBone_Neck], A[NK_HumanBone_Head], A[NK_HumanBone_Head_Top], A[NK_HumanBone_L_Shoulder], A[NK_HumanBone_L_Upper_ARM],
+					 A[NK_HumanBone_L_Forearm], A[NK_HumanBone_L_Hand], A[NK_HumanBone_L_Upper_Leg], A[NK_HumanBone_L_Lower_Leg], A[NK_HumanBone_L_Foot],
+					 A[NK_HumanBone_R_Upper_Leg]);
+		GCHECK(A[NK_HumanBone_Hips] == HIPS && A[NK_HumanBone_Chest] == SPINE2 && A[NK_HumanBone_Neck] == NECK && A[NK_HumanBone_Head] == HEAD &&
+				   A[NK_HumanBone_Head_Top] == HEADTOP,
 			   "(h1) tronc : hanches, poitrine (le joint a trois enfants), cou, tete, sommet");
-		GCHECK(A[NK_HB_L_SHOULDER] == LSHOULDER && A[NK_HB_L_UPPER_ARM] == LARM && A[NK_HB_L_FOREARM] == LFOREARM &&
-				   A[NK_HB_L_HAND] == LHAND && A[NK_HB_R_UPPER_ARM] == RARM && A[NK_HB_R_HAND] == RHAND,
+		GCHECK(A[NK_HumanBone_L_Shoulder] == LSHOULDER && A[NK_HumanBone_L_Upper_ARM] == LARM && A[NK_HumanBone_L_Forearm] == LFOREARM &&
+				   A[NK_HumanBone_L_Hand] == LHAND && A[NK_HumanBone_R_Upper_ARM] == RARM && A[NK_HumanBone_R_Hand] == RHAND,
 			   "(h1) bras : clavicule courte reconnue, bras / avant-bras / main des deux cotes");
-		GCHECK(A[NK_HB_L_UPPER_LEG] == LUPLEG && A[NK_HB_L_LOWER_LEG] == LLEG && A[NK_HB_L_FOOT] == LFOOT &&
-				   A[NK_HB_R_UPPER_LEG] == RUPLEG && A[NK_HB_R_FOOT] == RFOOT,
+		GCHECK(A[NK_HumanBone_L_Upper_Leg] == LUPLEG && A[NK_HumanBone_L_Lower_Leg] == LLEG && A[NK_HumanBone_L_Foot] == LFOOT &&
+				   A[NK_HumanBone_R_Upper_Leg] == RUPLEG && A[NK_HumanBone_R_Foot] == RFOOT,
 			   "(h1) jambes : cuisse / jambe / pied des deux cotes");
-		GCHECK(named.map.Found() == (uint32)NK_HB_COUNT, "(h1) les 20 roles trouves");
+		GCHECK(named.map.Found() == (uint32)NK_HumanBone_Count, "(h1) les 20 roles trouves");
 		GCHECK(same, "(h1) sans aucun nom, la meme carte (gauche = +x)");
 	}
 
@@ -316,7 +316,7 @@ namespace {
 		if (const char *e = std::getenv("NK_GARMENT_IT"); e && e[0]) gp.iterations = (uint32)std::atoi(e);
 		if (const char *e = std::getenv("NK_GARMENT_SUB"); e && e[0]) gp.substeps = (uint32)std::atoi(e);
 		std::fprintf(stderr, "  (sous-pas %u x iterations %u)\n", gp.substeps, gp.iterations);
-		for (uint32 k = 0; k < NK_GARMENT_COUNT; ++k) {
+		for (uint32 k = 0; k < NK_GarmentKind_Count; ++k) {
 			NkGarment g;
 			const bool built = g.Build((NkGarmentKind)k, b.measures, b.map, b.skel, gp, &b.mannequin);
 			g.SnapPins(b.bind.Data(), JOINTS);
@@ -436,8 +436,8 @@ namespace {
 	// ── (h7) en marche ────────────────────────────────────────────────────
 	void TestWalk(const Body &b) {
 		std::fprintf(stderr, "[VETEMENTS (h7)] en marche 3 s a 1 m/s (jambes +/- 25 deg, bras +/- 20 deg, hanches +/- 2 cm)\n");
-		const NkGarmentKind kinds[5] = {NK_GARMENT_CAPE, NK_GARMENT_JUPE, NK_GARMENT_FOULARD, NK_GARMENT_TSHIRT,
-										NK_GARMENT_PANTALON};
+		const NkGarmentKind kinds[5] = {NK_GarmentKind_Cape, NK_GarmentKind_Skirt, NK_GarmentKind_Scarf, NK_GarmentKind_Tshirt,
+										NK_GarmentKind_Trousers};
 		NkGarmentParams gp;
 		if (const char *e = std::getenv("NK_GARMENT_IT"); e && e[0]) gp.iterations = (uint32)std::atoi(e);
 		if (const char *e = std::getenv("NK_GARMENT_SUB"); e && e[0]) gp.substeps = (uint32)std::atoi(e);
