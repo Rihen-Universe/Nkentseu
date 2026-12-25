@@ -42,14 +42,14 @@ namespace nkentseu {
 		for (auto *child : prog->children) {
 			if (!child)
 				continue;
-			if (child->kind == NkSLNodeKind::NK_DECL_STRUCT) {
+			if (child->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Struct) {
 				auto *s = static_cast<NkSLStructDeclNode *>(child);
 				NkSLSymbol sym;
 				sym.name = s->name;
-				sym.kind = NkSLSymbolKind::NK_STRUCT_TYPE;
+				sym.kind = NkSLSymbolKind::NK_SLSymbolKind_Struct_Type;
 				sym.structDecl = s;
 				mSymbols.Define(sym);
-			} else if (child->kind == NkSLNodeKind::NK_DECL_FUNCTION) {
+			} else if (child->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Function) {
 				auto *fn = static_cast<NkSLFunctionDeclNode *>(child);
 				// Construire la surcharge d'abord.
 				NkSLFunctionOverload ov;
@@ -68,7 +68,7 @@ namespace nkentseu {
 				} else {
 					NkSLSymbol sym;
 					sym.name = fn->name;
-					sym.kind = NkSLSymbolKind::NK_FUNCTION;
+					sym.kind = NkSLSymbolKind::NK_SLSymbolKind_Function;
 					sym.overloads.PushBack(ov);
 					mSymbols.Define(sym);
 				}
@@ -84,27 +84,27 @@ namespace nkentseu {
 		if (!node)
 			return;
 		switch (node->kind) {
-			case NkSLNodeKind::NK_DECL_STRUCT:
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Struct:
 				AnalyzeStructDecl(static_cast<NkSLStructDeclNode *>(node));
 				break;
-			case NkSLNodeKind::NK_DECL_UNIFORM_BLOCK:
-			case NkSLNodeKind::NK_DECL_STORAGE_BLOCK:
-			case NkSLNodeKind::NK_DECL_PUSH_CONSTANT:
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Uniform_Block:
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Storage_Block:
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Push_Constant:
 				AnalyzeBlockDecl(static_cast<NkSLBlockDeclNode *>(node));
 				break;
-			case NkSLNodeKind::NK_DECL_FUNCTION:
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Function:
 				AnalyzeFunction(static_cast<NkSLFunctionDeclNode *>(node));
 				break;
-			case NkSLNodeKind::NK_DECL_VAR:
-			case NkSLNodeKind::NK_DECL_INPUT:
-			case NkSLNodeKind::NK_DECL_OUTPUT:
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Var:
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Input:
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Output:
 				AnalyzeVarDecl(static_cast<NkSLVarDeclNode *>(node), true);
 				break;
-			case NkSLNodeKind::NK_ANNOTATION_BINDING:
-			case NkSLNodeKind::NK_ANNOTATION_LOCATION:
-			case NkSLNodeKind::NK_ANNOTATION_STAGE:
-			case NkSLNodeKind::NK_ANNOTATION_ENTRY:
-			case NkSLNodeKind::NK_ANNOTATION_BUILTIN:
+			case NkSLNodeKind::NK_SLNodeKind_Annotation_Binding:
+			case NkSLNodeKind::NK_SLNodeKind_Annotation_Location:
+			case NkSLNodeKind::NK_SLNodeKind_Annotation_Stage:
+			case NkSLNodeKind::NK_SLNodeKind_Annotation_Entry:
+			case NkSLNodeKind::NK_SLNodeKind_Annotation_Builtin:
 				break; // Les annotations sont traitées par le parser, pas ici
 			default:
 				break;
@@ -124,7 +124,7 @@ namespace nkentseu {
 			seen[m->name] = true;
 
 			// Vérifier que le type existe
-			if (m->type && m->type->baseType == NkSLBaseType::NK_STRUCT) {
+			if (m->type && m->type->baseType == NkSLBaseType::NK_SLBaseType_Struct) {
 				if (!mSymbols.Resolve(m->type->typeName))
 					Error(m->line, "Unknown type '" + m->type->typeName + "' in struct member");
 			}
@@ -141,8 +141,8 @@ namespace nkentseu {
 		if (!b->instanceName.Empty()) {
 			NkSLSymbol sym;
 			sym.name = b->instanceName;
-			sym.kind = NkSLSymbolKind::NK_VARIABLE;
-			sym.type.base = NkSLBaseType::NK_STRUCT;
+			sym.kind = NkSLSymbolKind::NK_SLSymbolKind_Variable;
+			sym.type.base = NkSLBaseType::NK_SLBaseType_Struct;
 			sym.type.typeName = b->blockName;
 			sym.line = b->line;
 			if (!mSymbols.Define(sym))
@@ -164,7 +164,7 @@ namespace nkentseu {
 		}
 
 		// Vérifier que le type existe
-		if (v->type && v->type->baseType == NkSLBaseType::NK_STRUCT) {
+		if (v->type && v->type->baseType == NkSLBaseType::NK_SLBaseType_Struct) {
 			if (!mSymbols.Resolve(v->type->typeName))
 				Error(v->line, "Unknown type '" + v->type->typeName + "'");
 		}
@@ -176,13 +176,13 @@ namespace nkentseu {
 		// Classement des variables globales
 		if (isGlobal) {
 			switch (v->storage) {
-				case NkSLStorageQual::NK_IN:
+				case NkSLStorageQual::NK_SLStorageQual_In:
 					mInputVars.PushBack(v);
 					break;
-				case NkSLStorageQual::NK_OUT:
+				case NkSLStorageQual::NK_SLStorageQual_Out:
 					mOutputVars.PushBack(v);
 					break;
-				case NkSLStorageQual::NK_UNIFORM:
+				case NkSLStorageQual::NK_SLStorageQual_Uniform:
 					mUniforms.PushBack(v);
 					// Vérifier que sampler/image uniformes ont un binding
 					if (v->type && (NkSLTypeIsSampler(v->type->baseType) || NkSLTypeIsImage(v->type->baseType))) {
@@ -196,7 +196,7 @@ namespace nkentseu {
 		}
 
 		// Vérifier que les variables non-const non-uniform globales ont un qualificateur
-		if (isGlobal && !v->isConst && v->storage == NkSLStorageQual::NK_NONE && v->type &&
+		if (isGlobal && !v->isConst && v->storage == NkSLStorageQual::NK_SLStorageQual_None && v->type &&
 			!NkSLTypeIsSampler(v->type->baseType) && !NkSLTypeIsImage(v->type->baseType)) {
 			// Constante globale sans qualificateur : OK si const
 			if (!v->isConst)
@@ -208,7 +208,7 @@ namespace nkentseu {
 		if (!v->name.Empty()) {
 			NkSLSymbol sym;
 			sym.name = v->name;
-			sym.kind = NkSLSymbolKind::NK_VARIABLE;
+			sym.kind = NkSLSymbolKind::NK_SLSymbolKind_Variable;
 			sym.type = NkSLResolvedType::FromNode(v->type);
 			sym.varDecl = v;
 			sym.line = v->line;
@@ -220,7 +220,7 @@ namespace nkentseu {
 		if (v->initializer) {
 			NkSLResolvedType initType = TypeOf(v->initializer);
 			NkSLResolvedType declType = NkSLResolvedType::FromNode(v->type);
-			if (initType.base != NkSLBaseType::NK_UNKNOWN && declType.base != NkSLBaseType::NK_UNKNOWN) {
+			if (initType.base != NkSLBaseType::NK_SLBaseType_Unknown && declType.base != NkSLBaseType::NK_SLBaseType_Unknown) {
 				if (!NkSLSymbolTable::IsAssignable(initType, declType)) {
 					Error(v->line, "Type mismatch in initialization of '" + v->name + "': cannot assign '" +
 									   TypeName(initType) + "' to '" + TypeName(declType) + "'");
@@ -244,7 +244,7 @@ namespace nkentseu {
 				continue;
 			NkSLSymbol sym;
 			sym.name = p->name;
-			sym.kind = NkSLSymbolKind::NK_PARAMETER;
+			sym.kind = NkSLSymbolKind::NK_SLSymbolKind_Parameter;
 			sym.type = NkSLResolvedType::FromNode(p->type);
 			sym.line = p->line;
 			if (!mSymbols.Define(sym))
@@ -277,54 +277,54 @@ namespace nkentseu {
 		if (!node)
 			return;
 		switch (node->kind) {
-			case NkSLNodeKind::NK_STMT_BLOCK:
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Block:
 				mSymbols.PushScope();
 				AnalyzeBlock(static_cast<NkSLBlockNode *>(node));
 				mSymbols.PopScope();
 				break;
-			case NkSLNodeKind::NK_STMT_EXPR:
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Expr:
 				if (!node->children.Empty())
 					TypeOf(node->children[0]);
 				break;
-			case NkSLNodeKind::NK_DECL_VAR:
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Var:
 				AnalyzeVarDecl(static_cast<NkSLVarDeclNode *>(node), false);
 				break;
-			case NkSLNodeKind::NK_STMT_IF:
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_If:
 				AnalyzeIf(static_cast<NkSLIfNode *>(node));
 				break;
-			case NkSLNodeKind::NK_STMT_FOR:
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_For:
 				AnalyzeFor(static_cast<NkSLForNode *>(node));
 				break;
-			case NkSLNodeKind::NK_STMT_WHILE:
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_While:
 				AnalyzeWhile(static_cast<NkSLWhileNode *>(node));
 				break;
-			case NkSLNodeKind::NK_STMT_DO_WHILE:
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Do_While:
 				mSymbols.PushScope(false, true);
 				if (!node->children.Empty())
 					AnalyzeStmt(node->children[0]);
 				if (node->children.Size() > 1) {
 					NkSLResolvedType ct = TypeOf(node->children[1]);
-					if (!ct.IsVoid() && ct.base != NkSLBaseType::NK_BOOL && ct.IsNumeric())
+					if (!ct.IsVoid() && ct.base != NkSLBaseType::NK_SLBaseType_Bool && ct.IsNumeric())
 						Warning(node->line, "do-while condition is not bool");
 				}
 				mSymbols.PopScope();
 				break;
-			case NkSLNodeKind::NK_STMT_RETURN:
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Return:
 				AnalyzeReturn(static_cast<NkSLReturnNode *>(node));
 				break;
-			case NkSLNodeKind::NK_STMT_BREAK:
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Break:
 				if (!mSymbols.IsInLoop())
 					Error(node->line, "'break' outside of loop or switch");
 				break;
-			case NkSLNodeKind::NK_STMT_CONTINUE:
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Continue:
 				if (!mSymbols.IsInLoop())
 					Error(node->line, "'continue' outside of loop");
 				break;
-			case NkSLNodeKind::NK_STMT_DISCARD:
-				if (mStage != NkSLStage::NK_FRAGMENT)
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Discard:
+				if (mStage != NkSLStage::NK_SLStage_Fragment)
 					Error(node->line, "'discard' only valid in fragment shaders");
 				break;
-			case NkSLNodeKind::NK_STMT_SWITCH:
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Switch:
 				AnalyzeSwitch(node);
 				break;
 			default:
@@ -340,7 +340,7 @@ namespace nkentseu {
 	void NkSLSemantic::AnalyzeIf(NkSLIfNode *n) {
 		if (n->condition) {
 			NkSLResolvedType ct = TypeOf(n->condition);
-			if (!ct.IsVoid() && ct.base != NkSLBaseType::NK_BOOL) {
+			if (!ct.IsVoid() && ct.base != NkSLBaseType::NK_SLBaseType_Bool) {
 				// GLSL accepte les numériques comme condition implicite
 				Warning(n->line, "if condition is not bool (implicit conversion)");
 			}
@@ -374,7 +374,7 @@ namespace nkentseu {
 		mSymbols.PushScope(false, true);
 		if (n->condition) {
 			NkSLResolvedType ct = TypeOf(n->condition);
-			if (!ct.IsVoid() && ct.base != NkSLBaseType::NK_BOOL)
+			if (!ct.IsVoid() && ct.base != NkSLBaseType::NK_SLBaseType_Bool)
 				Warning(n->line, "while condition is not bool");
 		}
 		if (n->body)
@@ -386,7 +386,7 @@ namespace nkentseu {
 		NkSLResolvedType expected = mSymbols.CurrentReturnType();
 		if (n->value) {
 			NkSLResolvedType actual = TypeOf(n->value);
-			if (!expected.IsVoid() && actual.base != NkSLBaseType::NK_UNKNOWN) {
+			if (!expected.IsVoid() && actual.base != NkSLBaseType::NK_SLBaseType_Unknown) {
 				if (!NkSLSymbolTable::IsAssignable(actual, expected)) {
 					Error(n->line, "Return type mismatch: expected '" + TypeName(expected) + "', got '" +
 									   TypeName(actual) + "'");
@@ -403,7 +403,7 @@ namespace nkentseu {
 		mSymbols.PushScope(false, true);
 		if (!n->children.Empty()) {
 			NkSLResolvedType ct = TypeOf(n->children[0]);
-			if (ct.base != NkSLBaseType::NK_INT && ct.base != NkSLBaseType::NK_UINT)
+			if (ct.base != NkSLBaseType::NK_SLBaseType_Int && ct.base != NkSLBaseType::NK_SLBaseType_Uint)
 				Error(n->line, "switch expression must be integer");
 		}
 		for (uint32 i = 1; i < (uint32)n->children.Size(); i++)
@@ -416,86 +416,86 @@ namespace nkentseu {
 	// =============================================================================
 	// Implémentation de la méthode statique déclarée dans NkSLSemantic.h
 	NkString NkSLSemantic::TypeName(const NkSLResolvedType &t) {
-		if (t.base == NkSLBaseType::NK_STRUCT)
+		if (t.base == NkSLBaseType::NK_SLBaseType_Struct)
 			return t.typeName;
 		switch (t.base) {
-			case NkSLBaseType::NK_VOID:
+			case NkSLBaseType::NK_SLBaseType_Void:
 				return "void";
-			case NkSLBaseType::NK_BOOL:
+			case NkSLBaseType::NK_SLBaseType_Bool:
 				return "bool";
-			case NkSLBaseType::NK_INT:
+			case NkSLBaseType::NK_SLBaseType_Int:
 				return "int";
-			case NkSLBaseType::NK_IVEC2:
+			case NkSLBaseType::NK_SLBaseType_Ivec2:
 				return "ivec2";
-			case NkSLBaseType::NK_IVEC3:
+			case NkSLBaseType::NK_SLBaseType_Ivec3:
 				return "ivec3";
-			case NkSLBaseType::NK_IVEC4:
+			case NkSLBaseType::NK_SLBaseType_Ivec4:
 				return "ivec4";
-			case NkSLBaseType::NK_UINT:
+			case NkSLBaseType::NK_SLBaseType_Uint:
 				return "uint";
-			case NkSLBaseType::NK_UVEC2:
+			case NkSLBaseType::NK_SLBaseType_Uvec2:
 				return "uvec2";
-			case NkSLBaseType::NK_UVEC3:
+			case NkSLBaseType::NK_SLBaseType_Uvec3:
 				return "uvec3";
-			case NkSLBaseType::NK_UVEC4:
+			case NkSLBaseType::NK_SLBaseType_Uvec4:
 				return "uvec4";
-			case NkSLBaseType::NK_FLOAT:
+			case NkSLBaseType::NK_SLBaseType_Float:
 				return "float";
-			case NkSLBaseType::NK_VEC2:
+			case NkSLBaseType::NK_SLBaseType_Vec2:
 				return "vec2";
-			case NkSLBaseType::NK_VEC3:
+			case NkSLBaseType::NK_SLBaseType_Vec3:
 				return "vec3";
-			case NkSLBaseType::NK_VEC4:
+			case NkSLBaseType::NK_SLBaseType_Vec4:
 				return "vec4";
-			case NkSLBaseType::NK_MAT2:
+			case NkSLBaseType::NK_SLBaseType_Mat2:
 				return "mat2";
-			case NkSLBaseType::NK_MAT3:
+			case NkSLBaseType::NK_SLBaseType_Mat3:
 				return "mat3";
-			case NkSLBaseType::NK_MAT4:
+			case NkSLBaseType::NK_SLBaseType_Mat4:
 				return "mat4";
-			case NkSLBaseType::NK_SAMPLER2D:
+			case NkSLBaseType::NK_SLBaseType_Sampler_2D:
 				return "sampler2D";
-			case NkSLBaseType::NK_SAMPLER2D_SHADOW:
+			case NkSLBaseType::NK_SLBaseType_Sampler_2D_Shadow:
 				return "sampler2DShadow";
-			case NkSLBaseType::NK_SAMPLER3D:
+			case NkSLBaseType::NK_SLBaseType_Sampler_3D:
 				return "sampler3D";
-			case NkSLBaseType::NK_SAMPLER_CUBE:
+			case NkSLBaseType::NK_SLBaseType_Sampler_Cube:
 				return "samplerCube";
-			case NkSLBaseType::NK_IMAGE2D:
+			case NkSLBaseType::NK_SLBaseType_Image_2D:
 				return "image2D";
-			case NkSLBaseType::NK_SAMPLER1D:
+			case NkSLBaseType::NK_SLBaseType_Sampler_1D:
 				return "sampler1D";
-			case NkSLBaseType::NK_SAMPLER1D_ARRAY:
+			case NkSLBaseType::NK_SLBaseType_Sampler_1D_Array:
 				return "sampler1DArray";
-			case NkSLBaseType::NK_SAMPLER2D_ARRAY:
+			case NkSLBaseType::NK_SLBaseType_Sampler_2D_Array:
 				return "sampler2DArray";
-			case NkSLBaseType::NK_SAMPLER_CUBE_ARRAY:
+			case NkSLBaseType::NK_SLBaseType_Sampler_Cube_Array:
 				return "samplerCubeArray";
-			case NkSLBaseType::NK_SAMPLER2DMS:
+			case NkSLBaseType::NK_SLBaseType_Sampler_2_Dms:
 				return "sampler2DMS";
-			case NkSLBaseType::NK_ISAMPLER2D:
+			case NkSLBaseType::NK_SLBaseType_Isampler_2D:
 				return "isampler2D";
-			case NkSLBaseType::NK_USAMPLER2D:
+			case NkSLBaseType::NK_SLBaseType_Usampler_2D:
 				return "usampler2D";
-			case NkSLBaseType::NK_ISAMPLER3D:
+			case NkSLBaseType::NK_SLBaseType_Isampler_3D:
 				return "isampler3D";
-			case NkSLBaseType::NK_USAMPLER3D:
+			case NkSLBaseType::NK_SLBaseType_Usampler_3D:
 				return "usampler3D";
-			case NkSLBaseType::NK_IMAGE3D:
+			case NkSLBaseType::NK_SLBaseType_Image_3D:
 				return "image3D";
-			case NkSLBaseType::NK_IIMAGE3D:
+			case NkSLBaseType::NK_SLBaseType_Iimage_3D:
 				return "iimage3D";
-			case NkSLBaseType::NK_UIMAGE3D:
+			case NkSLBaseType::NK_SLBaseType_Uimage_3D:
 				return "uimage3D";
-			case NkSLBaseType::NK_IMAGE_CUBE:
+			case NkSLBaseType::NK_SLBaseType_Image_Cube:
 				return "imageCube";
-			case NkSLBaseType::NK_IMAGE2D_ARRAY:
+			case NkSLBaseType::NK_SLBaseType_Image_2D_Array:
 				return "image2DArray";
-			case NkSLBaseType::NK_HALF: // FP16 natif (additif)
+			case NkSLBaseType::NK_SLBaseType_Half: // FP16 natif (additif)
 				return "half";
-			case NkSLBaseType::NK_ACCEL_STRUCT: // (13/11/2026, plan RTX etape 2)
+			case NkSLBaseType::NK_SLBaseType_Accel_Struct: // (13/11/2026, plan RTX etape 2)
 				return "accelerationStructure";
-			case NkSLBaseType::NK_RAY_QUERY:
+			case NkSLBaseType::NK_SLBaseType_Ray_Query:
 				return "rayQuery";
 			default:
 				return "unknown";
@@ -506,30 +506,30 @@ namespace nkentseu {
 		if (!node)
 			return NkSLResolvedType::Void();
 		switch (node->kind) {
-			case NkSLNodeKind::NK_EXPR_LITERAL:
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Literal:
 				return TypeOfLiteral(static_cast<NkSLLiteralNode *>(node));
-			case NkSLNodeKind::NK_EXPR_IDENT:
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Ident:
 				return TypeOfIdent(static_cast<NkSLIdentNode *>(node));
-			case NkSLNodeKind::NK_EXPR_UNARY:
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Unary:
 				return TypeOfUnary(static_cast<NkSLUnaryNode *>(node));
-			case NkSLNodeKind::NK_EXPR_BINARY:
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Binary:
 				return TypeOfBinary(static_cast<NkSLBinaryNode *>(node));
-			case NkSLNodeKind::NK_EXPR_TERNARY:
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Ternary:
 				return TypeOfTernary(node);
-			case NkSLNodeKind::NK_EXPR_CALL:
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Call:
 				return TypeOfCall(static_cast<NkSLCallNode *>(node));
-			case NkSLNodeKind::NK_EXPR_MEMBER:
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Member:
 				return TypeOfMember(static_cast<NkSLMemberNode *>(node));
-			case NkSLNodeKind::NK_EXPR_INDEX:
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Index:
 				return TypeOfIndex(static_cast<NkSLIndexNode *>(node));
-			case NkSLNodeKind::NK_EXPR_ASSIGN:
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Assign:
 				return TypeOfAssign(static_cast<NkSLAssignNode *>(node));
-			case NkSLNodeKind::NK_EXPR_CAST:
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Cast:
 				return TypeOfCast(static_cast<NkSLCastNode *>(node));
-			case NkSLNodeKind::NK_STMT_EXPR:
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Expr:
 				return node->children.Empty() ? NkSLResolvedType::Void() : TypeOf(node->children[0]);
 			default:
-				return NkSLResolvedType{NkSLBaseType::NK_UNKNOWN};
+				return NkSLResolvedType{NkSLBaseType::NK_SLBaseType_Unknown};
 		}
 	}
 
@@ -543,22 +543,22 @@ namespace nkentseu {
 		NkSLSymbol *sym = mSymbols.Resolve(id->name);
 		if (!sym) {
 			Error(id->line, "Undeclared identifier '" + id->name + "'");
-			return {NkSLBaseType::NK_UNKNOWN};
+			return {NkSLBaseType::NK_SLBaseType_Unknown};
 		}
-		if (sym->kind == NkSLSymbolKind::NK_FUNCTION || sym->kind == NkSLSymbolKind::NK_BUILTIN_FUNC)
-			return NkSLResolvedType{NkSLBaseType::NK_UNKNOWN}; // fonction, pas un type
+		if (sym->kind == NkSLSymbolKind::NK_SLSymbolKind_Function || sym->kind == NkSLSymbolKind::NK_SLSymbolKind_Builtin_Func)
+			return NkSLResolvedType{NkSLBaseType::NK_SLBaseType_Unknown}; // fonction, pas un type
 		return sym->type;
 	}
 
 	NkSLResolvedType NkSLSemantic::TypeOfUnary(NkSLUnaryNode *u) {
 		NkSLResolvedType t = TypeOf(u->operand);
 		if (u->op == "!" || u->op == "not") {
-			if (t.base != NkSLBaseType::NK_BOOL)
+			if (t.base != NkSLBaseType::NK_SLBaseType_Bool)
 				Warning(u->line, "Logical NOT applied to non-bool type");
 			return NkSLResolvedType::Bool();
 		}
 		if (u->op == "~") {
-			if (t.base != NkSLBaseType::NK_INT && t.base != NkSLBaseType::NK_UINT)
+			if (t.base != NkSLBaseType::NK_SLBaseType_Int && t.base != NkSLBaseType::NK_SLBaseType_Uint)
 				Error(u->line, "Bitwise NOT requires integer type");
 		}
 		return t;
@@ -568,18 +568,18 @@ namespace nkentseu {
 		NkSLResolvedType lhs = TypeOf(b->left);
 		NkSLResolvedType rhs = TypeOf(b->right);
 
-		if (lhs.base == NkSLBaseType::NK_UNKNOWN || rhs.base == NkSLBaseType::NK_UNKNOWN)
-			return {NkSLBaseType::NK_UNKNOWN};
+		if (lhs.base == NkSLBaseType::NK_SLBaseType_Unknown || rhs.base == NkSLBaseType::NK_SLBaseType_Unknown)
+			return {NkSLBaseType::NK_SLBaseType_Unknown};
 
 		// Vérifications spécifiques
-		if (b->op == "/" && rhs.base == NkSLBaseType::NK_INT)
+		if (b->op == "/" && rhs.base == NkSLBaseType::NK_SLBaseType_Int)
 			Warning(b->line, "Integer division may truncate");
 
 		if ((b->op == "%" || b->op == "&" || b->op == "|" || b->op == "^" || b->op == "<<" || b->op == ">>") &&
-			(lhs.base == NkSLBaseType::NK_FLOAT || lhs.base == NkSLBaseType::NK_VEC2 ||
-			 lhs.base == NkSLBaseType::NK_VEC3 || lhs.base == NkSLBaseType::NK_VEC4)) {
+			(lhs.base == NkSLBaseType::NK_SLBaseType_Float || lhs.base == NkSLBaseType::NK_SLBaseType_Vec2 ||
+			 lhs.base == NkSLBaseType::NK_SLBaseType_Vec3 || lhs.base == NkSLBaseType::NK_SLBaseType_Vec4)) {
 			Error(b->line, "Bitwise/modulo operator requires integer operands");
-			return {NkSLBaseType::NK_UNKNOWN};
+			return {NkSLBaseType::NK_SLBaseType_Unknown};
 		}
 
 		// Vérifier compatibilité
@@ -587,7 +587,7 @@ namespace nkentseu {
 			!AreCompatibleForOp(b->op, lhs, rhs)) {
 			Error(b->line,
 				  "Type mismatch in binary expression: '" + TypeName(lhs) + "' " + b->op + " '" + TypeName(rhs) + "'");
-			return {NkSLBaseType::NK_UNKNOWN};
+			return {NkSLBaseType::NK_SLBaseType_Unknown};
 		}
 
 		return NkSLSymbolTable::BinaryResultType(b->op, lhs, rhs);
@@ -597,11 +597,11 @@ namespace nkentseu {
 										  const NkSLResolvedType &rhs) {
 		if (op == "*") {
 			// matrix * vector
-			if (lhs.base == NkSLBaseType::NK_MAT4 && rhs.base == NkSLBaseType::NK_VEC4)
+			if (lhs.base == NkSLBaseType::NK_SLBaseType_Mat4 && rhs.base == NkSLBaseType::NK_SLBaseType_Vec4)
 				return true;
-			if (lhs.base == NkSLBaseType::NK_MAT3 && rhs.base == NkSLBaseType::NK_VEC3)
+			if (lhs.base == NkSLBaseType::NK_SLBaseType_Mat3 && rhs.base == NkSLBaseType::NK_SLBaseType_Vec3)
 				return true;
-			if (lhs.base == NkSLBaseType::NK_MAT2 && rhs.base == NkSLBaseType::NK_VEC2)
+			if (lhs.base == NkSLBaseType::NK_SLBaseType_Mat2 && rhs.base == NkSLBaseType::NK_SLBaseType_Vec2)
 				return true;
 			// scalar * vector/matrix
 			if (lhs.IsScalar() && (rhs.IsVector() || rhs.IsMatrix()))
@@ -620,7 +620,7 @@ namespace nkentseu {
 
 	NkSLResolvedType NkSLSemantic::TypeOfTernary(NkSLNode *n) {
 		if (n->children.Size() < 3)
-			return {NkSLBaseType::NK_UNKNOWN};
+			return {NkSLBaseType::NK_SLBaseType_Unknown};
 		TypeOf(n->children[0]); // condition
 		NkSLResolvedType t1 = TypeOf(n->children[1]);
 		NkSLResolvedType t2 = TypeOf(n->children[2]);
@@ -637,13 +637,13 @@ namespace nkentseu {
 
 		// Cas spécial : constructeur (vec4, mat4, etc.)
 		NkSLSymbol *sym = mSymbols.Resolve(call->callee);
-		if (sym && sym->kind == NkSLSymbolKind::NK_STRUCT_TYPE) {
+		if (sym && sym->kind == NkSLSymbolKind::NK_SLSymbolKind_Struct_Type) {
 			// Constructeur de struct — vérifier que le nombre d'args correspond
 			auto *s = sym->structDecl;
 			if (s && (uint32)call->args.Size() != (uint32)s->members.Size())
 				Warning(call->line, "Struct constructor argument count mismatch for '" + call->callee + "'");
 			NkSLResolvedType rt;
-			rt.base = NkSLBaseType::NK_STRUCT;
+			rt.base = NkSLBaseType::NK_SLBaseType_Struct;
 			rt.typeName = call->callee;
 			return rt;
 		}
@@ -652,23 +652,23 @@ namespace nkentseu {
 		static const struct {
 				const char *name;
 				NkSLBaseType t;
-		} kConstructors[] = {{"float", NkSLBaseType::NK_FLOAT},	  {"int", NkSLBaseType::NK_INT},
-							 {"uint", NkSLBaseType::NK_UINT},	  {"bool", NkSLBaseType::NK_BOOL},
+		} kConstructors[] = {{"float", NkSLBaseType::NK_SLBaseType_Float},	  {"int", NkSLBaseType::NK_SLBaseType_Int},
+							 {"uint", NkSLBaseType::NK_SLBaseType_Uint},	  {"bool", NkSLBaseType::NK_SLBaseType_Bool},
 							 // FP16 natif (additif) — conversion EXPLICITE uniquement (pas
 							 // d'entrée dans IsImplicitlyConvertible) : mirrors le comportement
 							 // réel GLSL float16_t (narrowing float->half toujours explicite ;
 							 // on reste conservateur aussi pour le widening half->float ici).
-							 {"half", NkSLBaseType::NK_HALF},
-							 {"vec2", NkSLBaseType::NK_VEC2},	  {"vec3", NkSLBaseType::NK_VEC3},
-							 {"vec4", NkSLBaseType::NK_VEC4},	  {"ivec2", NkSLBaseType::NK_IVEC2},
-							 {"ivec3", NkSLBaseType::NK_IVEC3},	  {"ivec4", NkSLBaseType::NK_IVEC4},
-							 {"uvec2", NkSLBaseType::NK_UVEC2},	  {"uvec3", NkSLBaseType::NK_UVEC3},
-							 {"uvec4", NkSLBaseType::NK_UVEC4},	  {"mat2", NkSLBaseType::NK_MAT2},
-							 {"mat3", NkSLBaseType::NK_MAT3},	  {"mat4", NkSLBaseType::NK_MAT4},
-							 {"mat2x2", NkSLBaseType::NK_MAT2},	  {"mat2x3", NkSLBaseType::NK_MAT2X3},
-							 {"mat2x4", NkSLBaseType::NK_MAT2X4}, {"mat3x2", NkSLBaseType::NK_MAT3X2},
-							 {"mat3x4", NkSLBaseType::NK_MAT3X4}, {"mat4x2", NkSLBaseType::NK_MAT4X2},
-							 {"mat4x3", NkSLBaseType::NK_MAT4X3}, {nullptr, NkSLBaseType::NK_UNKNOWN}};
+							 {"half", NkSLBaseType::NK_SLBaseType_Half},
+							 {"vec2", NkSLBaseType::NK_SLBaseType_Vec2},	  {"vec3", NkSLBaseType::NK_SLBaseType_Vec3},
+							 {"vec4", NkSLBaseType::NK_SLBaseType_Vec4},	  {"ivec2", NkSLBaseType::NK_SLBaseType_Ivec2},
+							 {"ivec3", NkSLBaseType::NK_SLBaseType_Ivec3},	  {"ivec4", NkSLBaseType::NK_SLBaseType_Ivec4},
+							 {"uvec2", NkSLBaseType::NK_SLBaseType_Uvec2},	  {"uvec3", NkSLBaseType::NK_SLBaseType_Uvec3},
+							 {"uvec4", NkSLBaseType::NK_SLBaseType_Uvec4},	  {"mat2", NkSLBaseType::NK_SLBaseType_Mat2},
+							 {"mat3", NkSLBaseType::NK_SLBaseType_Mat3},	  {"mat4", NkSLBaseType::NK_SLBaseType_Mat4},
+							 {"mat2x2", NkSLBaseType::NK_SLBaseType_Mat2},	  {"mat2x3", NkSLBaseType::NK_SLBaseType_Mat2x3},
+							 {"mat2x4", NkSLBaseType::NK_SLBaseType_Mat2x4}, {"mat3x2", NkSLBaseType::NK_SLBaseType_Mat3x2},
+							 {"mat3x4", NkSLBaseType::NK_SLBaseType_Mat3x4}, {"mat4x2", NkSLBaseType::NK_SLBaseType_Mat4x2},
+							 {"mat4x3", NkSLBaseType::NK_SLBaseType_Mat4x3}, {nullptr, NkSLBaseType::NK_SLBaseType_Unknown}};
 
 		for (int i = 0; kConstructors[i].name; i++) {
 			if (call->callee == kConstructors[i].name)
@@ -686,7 +686,7 @@ namespace nkentseu {
 				argStr += TypeName(argTypes[i]);
 			}
 			Error(call->line, "No matching function for '" + call->callee + "(" + argStr + ")'");
-			return {NkSLBaseType::NK_UNKNOWN};
+			return {NkSLBaseType::NK_SLBaseType_Unknown};
 		}
 
 		return ov->returnType;
@@ -694,16 +694,16 @@ namespace nkentseu {
 
 	NkSLResolvedType NkSLSemantic::TypeOfMember(NkSLMemberNode *m) {
 		NkSLResolvedType base = TypeOf(m->object);
-		if (base.base == NkSLBaseType::NK_UNKNOWN)
+		if (base.base == NkSLBaseType::NK_SLBaseType_Unknown)
 			return base;
 
 		// Swizzle sur vecteur
-		if (base.IsVector() || base.base == NkSLBaseType::NK_FLOAT) {
+		if (base.IsVector() || base.base == NkSLBaseType::NK_SLBaseType_Float) {
 			return ValidateSwizzle(base, m->member, m->line);
 		}
 
 		// Accès membre sur struct
-		if (base.base == NkSLBaseType::NK_STRUCT) {
+		if (base.base == NkSLBaseType::NK_SLBaseType_Struct) {
 			NkSLSymbol *sym = mSymbols.Resolve(base.typeName);
 			if (sym && sym->structDecl) {
 				for (auto *mem : sym->structDecl->members) {
@@ -712,11 +712,11 @@ namespace nkentseu {
 				}
 			}
 			Error(m->line, "No member '" + m->member + "' in struct '" + base.typeName + "'");
-			return {NkSLBaseType::NK_UNKNOWN};
+			return {NkSLBaseType::NK_SLBaseType_Unknown};
 		}
 
 		Error(m->line, "Member access on non-struct non-vector type '" + TypeName(base) + "'");
-		return {NkSLBaseType::NK_UNKNOWN};
+		return {NkSLBaseType::NK_SLBaseType_Unknown};
 	}
 
 	NkSLResolvedType NkSLSemantic::ValidateSwizzle(const NkSLResolvedType &base, const NkString &swizzle, uint32 line) {
@@ -766,26 +766,26 @@ namespace nkentseu {
 		uint32 n = (uint32)swizzle.Size();
 		if (n == 1) { /* scalar */
 		} else if (n == 2) {
-			if (base.ScalarBase() == NkSLBaseType::NK_FLOAT)
-				result.base = NkSLBaseType::NK_VEC2;
-			if (base.ScalarBase() == NkSLBaseType::NK_INT)
-				result.base = NkSLBaseType::NK_IVEC2;
-			if (base.ScalarBase() == NkSLBaseType::NK_UINT)
-				result.base = NkSLBaseType::NK_UVEC2;
+			if (base.ScalarBase() == NkSLBaseType::NK_SLBaseType_Float)
+				result.base = NkSLBaseType::NK_SLBaseType_Vec2;
+			if (base.ScalarBase() == NkSLBaseType::NK_SLBaseType_Int)
+				result.base = NkSLBaseType::NK_SLBaseType_Ivec2;
+			if (base.ScalarBase() == NkSLBaseType::NK_SLBaseType_Uint)
+				result.base = NkSLBaseType::NK_SLBaseType_Uvec2;
 		} else if (n == 3) {
-			if (base.ScalarBase() == NkSLBaseType::NK_FLOAT)
-				result.base = NkSLBaseType::NK_VEC3;
-			if (base.ScalarBase() == NkSLBaseType::NK_INT)
-				result.base = NkSLBaseType::NK_IVEC3;
-			if (base.ScalarBase() == NkSLBaseType::NK_UINT)
-				result.base = NkSLBaseType::NK_UVEC3;
+			if (base.ScalarBase() == NkSLBaseType::NK_SLBaseType_Float)
+				result.base = NkSLBaseType::NK_SLBaseType_Vec3;
+			if (base.ScalarBase() == NkSLBaseType::NK_SLBaseType_Int)
+				result.base = NkSLBaseType::NK_SLBaseType_Ivec3;
+			if (base.ScalarBase() == NkSLBaseType::NK_SLBaseType_Uint)
+				result.base = NkSLBaseType::NK_SLBaseType_Uvec3;
 		} else if (n == 4) {
-			if (base.ScalarBase() == NkSLBaseType::NK_FLOAT)
-				result.base = NkSLBaseType::NK_VEC4;
-			if (base.ScalarBase() == NkSLBaseType::NK_INT)
-				result.base = NkSLBaseType::NK_IVEC4;
-			if (base.ScalarBase() == NkSLBaseType::NK_UINT)
-				result.base = NkSLBaseType::NK_UVEC4;
+			if (base.ScalarBase() == NkSLBaseType::NK_SLBaseType_Float)
+				result.base = NkSLBaseType::NK_SLBaseType_Vec4;
+			if (base.ScalarBase() == NkSLBaseType::NK_SLBaseType_Int)
+				result.base = NkSLBaseType::NK_SLBaseType_Ivec4;
+			if (base.ScalarBase() == NkSLBaseType::NK_SLBaseType_Uint)
+				result.base = NkSLBaseType::NK_SLBaseType_Uvec4;
 		} else {
 			Error(line, "Swizzle with more than 4 components");
 		}
@@ -796,7 +796,7 @@ namespace nkentseu {
 		NkSLResolvedType arrType = TypeOf(idx->array);
 		NkSLResolvedType idxType = TypeOf(idx->index);
 
-		if (idxType.base != NkSLBaseType::NK_INT && idxType.base != NkSLBaseType::NK_UINT)
+		if (idxType.base != NkSLBaseType::NK_SLBaseType_Int && idxType.base != NkSLBaseType::NK_SLBaseType_Uint)
 			Error(idx->line, "Array index must be integer");
 
 		if (arrType.arraySize > 0 || arrType.isUnsized) {
@@ -812,18 +812,18 @@ namespace nkentseu {
 		// matrice[i] → vecteur colonne
 		if (arrType.IsMatrix()) {
 			switch (arrType.base) {
-				case NkSLBaseType::NK_MAT2:
+				case NkSLBaseType::NK_SLBaseType_Mat2:
 					return NkSLResolvedType::Vec2();
-				case NkSLBaseType::NK_MAT3:
+				case NkSLBaseType::NK_SLBaseType_Mat3:
 					return NkSLResolvedType::Vec3();
-				case NkSLBaseType::NK_MAT4:
+				case NkSLBaseType::NK_SLBaseType_Mat4:
 					return NkSLResolvedType::Vec4();
 				default:
 					return NkSLResolvedType::Vec4();
 			}
 		}
 		Error(idx->line, "Subscript on non-array non-vector type '" + TypeName(arrType) + "'");
-		return {NkSLBaseType::NK_UNKNOWN};
+		return {NkSLBaseType::NK_SLBaseType_Unknown};
 	}
 
 	NkSLResolvedType NkSLSemantic::TypeOfAssign(NkSLAssignNode *a) {
@@ -831,14 +831,14 @@ namespace nkentseu {
 		NkSLResolvedType rhs = TypeOf(a->rhs);
 
 		// Vérifier que le LHS est assignable (pas une const, pas un littéral)
-		if (a->lhs->kind == NkSLNodeKind::NK_EXPR_LITERAL)
+		if (a->lhs->kind == NkSLNodeKind::NK_SLNodeKind_Expr_Literal)
 			Error(a->line, "Cannot assign to a literal");
 
 		if (lhs.isConst)
 			Error(a->line, "Cannot assign to const");
 
-		if (!NkSLSymbolTable::IsAssignable(rhs, lhs) && lhs.base != NkSLBaseType::NK_UNKNOWN &&
-			rhs.base != NkSLBaseType::NK_UNKNOWN)
+		if (!NkSLSymbolTable::IsAssignable(rhs, lhs) && lhs.base != NkSLBaseType::NK_SLBaseType_Unknown &&
+			rhs.base != NkSLBaseType::NK_SLBaseType_Unknown)
 			Error(a->line,
 				  "Type mismatch in assignment: cannot assign '" + TypeName(rhs) + "' to '" + TypeName(lhs) + "'");
 
@@ -911,14 +911,14 @@ namespace nkentseu {
 
 		// Vérifier que les entry points ont le bon stage
 		for (auto *ep : mEntryPoints) {
-			if (ep->stage != mStage && ep->stage != NkSLStage::NK_VERTEX) {
+			if (ep->stage != mStage && ep->stage != NkSLStage::NK_SLStage_Vertex) {
 				// Le stage est défini par @stage(), pas par le nom de la fonction
 				// On vérifie juste que c'est cohérent
 			}
 		}
 
 		// Pour le fragment shader, vérifier qu'il y a au moins un out
-		if (mStage == NkSLStage::NK_FRAGMENT && mOutputVars.Empty()) {
+		if (mStage == NkSLStage::NK_SLStage_Fragment && mOutputVars.Empty()) {
 			Warning(0, "Fragment shader has no output variables (discard-only shader?)");
 		}
 	}

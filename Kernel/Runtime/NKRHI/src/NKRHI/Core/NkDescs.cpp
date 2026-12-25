@@ -9,14 +9,14 @@ namespace nkentseu {
 	//     // Stocker les deux fonctions dans des NkShaderStageDesc avec hasSwFn=true
 	//     {
 	//         NkShaderStageDesc d;
-	//         d.stage    = NkShaderStage::NK_VERTEX;
+	//         d.stage    = NkShaderStage::NK_SLStage_Vertex;
 	//         d.hasSwFn  = true;
 	//         d.swVertFn = traits::NkMove(vFn);
 	//         stages.AddStage(traits::NkMove(d));
 	//     }
 	//     {
 	//         NkShaderStageDesc d;
-	//         d.stage    = NkShaderStage::NK_FRAGMENT;
+	//         d.stage    = NkShaderStage::NK_SLStage_Fragment;
 	//         d.hasSwFn  = true;
 	//         d.swFragFn = traits::NkMove(fFn);
 	//         stages.AddStage(traits::NkMove(d));

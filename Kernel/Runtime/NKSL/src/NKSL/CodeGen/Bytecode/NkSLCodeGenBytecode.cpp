@@ -35,33 +35,33 @@ namespace nkentseu {
 	// ── std140 : alignement / taille d'un type de base ───────────────────────
 	static void Std140(NkSLBaseType t, uint32 &align, uint32 &size) {
 		switch (t) {
-			case NkSLBaseType::NK_FLOAT:
-			case NkSLBaseType::NK_INT:
-			case NkSLBaseType::NK_UINT:
-			case NkSLBaseType::NK_BOOL:
+			case NkSLBaseType::NK_SLBaseType_Float:
+			case NkSLBaseType::NK_SLBaseType_Int:
+			case NkSLBaseType::NK_SLBaseType_Uint:
+			case NkSLBaseType::NK_SLBaseType_Bool:
 				align = 4;
 				size = 4;
 				break;
-			case NkSLBaseType::NK_VEC2:
-			case NkSLBaseType::NK_IVEC2:
+			case NkSLBaseType::NK_SLBaseType_Vec2:
+			case NkSLBaseType::NK_SLBaseType_Ivec2:
 				align = 8;
 				size = 8;
 				break;
-			case NkSLBaseType::NK_VEC3:
-			case NkSLBaseType::NK_IVEC3:
+			case NkSLBaseType::NK_SLBaseType_Vec3:
+			case NkSLBaseType::NK_SLBaseType_Ivec3:
 				align = 16;
 				size = 12;
 				break;
-			case NkSLBaseType::NK_VEC4:
-			case NkSLBaseType::NK_IVEC4:
+			case NkSLBaseType::NK_SLBaseType_Vec4:
+			case NkSLBaseType::NK_SLBaseType_Ivec4:
 				align = 16;
 				size = 16;
 				break;
-			case NkSLBaseType::NK_MAT3:
+			case NkSLBaseType::NK_SLBaseType_Mat3:
 				align = 16;
 				size = 48;
 				break;
-			case NkSLBaseType::NK_MAT4:
+			case NkSLBaseType::NK_SLBaseType_Mat4:
 				align = 16;
 				size = 64;
 				break;
@@ -90,10 +90,10 @@ namespace nkentseu {
 		// gl_Position (builtin de sortie VERTEX) : RÉSERVÉ en outputs[0..3]. Les
 		// varyings déclarés démarrent donc à l'offset 4. Contrat hôte (Software) :
 		//   position = outputs[0..3] ; attrs[k] = outputs[4+k].
-		if (stage == NkSLStage::NK_VERTEX) {
+		if (stage == NkSLStage::NK_SLStage_Vertex) {
 			Sym s;
-			s.kind = SymKind::OUTPUT;
-			s.type = NkSLBaseType::NK_VEC4;
+			s.kind = SymKind::NK_SymKind_Output;
+			s.type = NkSLBaseType::NK_SLBaseType_Vec4;
 			s.offset = 0;
 			s.count = 4;
 			mSyms["gl_Position"] = s;
@@ -111,8 +111,8 @@ namespace nkentseu {
 				continue;
 
 			// Variables globales in/out
-			if (child->kind == NkSLNodeKind::NK_DECL_VAR || child->kind == NkSLNodeKind::NK_DECL_INPUT ||
-				child->kind == NkSLNodeKind::NK_DECL_OUTPUT) {
+			if (child->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Var || child->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Input ||
+				child->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Output) {
 				auto *v = static_cast<NkSLVarDeclNode *>(child);
 				if (!v->type)
 					continue;
@@ -120,12 +120,12 @@ namespace nkentseu {
 
 				if (NkSLTypeIsSampler(bt)) {
 					Sym s;
-					s.kind = SymKind::SAMPLER;
+					s.kind = SymKind::NK_SymKind_Sampler;
 					s.type = bt;
 					s.offset = samplerIdx;
 					s.isShadow =
-						(bt == NkSLBaseType::NK_SAMPLER2D_SHADOW || bt == NkSLBaseType::NK_SAMPLER_CUBE_SHADOW ||
-						 bt == NkSLBaseType::NK_SAMPLER2D_ARRAY_SHADOW);
+						(bt == NkSLBaseType::NK_SLBaseType_Sampler_2D_Shadow || bt == NkSLBaseType::NK_SLBaseType_Sampler_Cube_Shadow ||
+						 bt == NkSLBaseType::NK_SLBaseType_Sampler_2D_Array_Shadow);
 					if (v->binding.HasBinding())
 						s.offset = (uint32)v->binding.binding;
 					mSyms[v->name] = s;
@@ -139,9 +139,9 @@ namespace nkentseu {
 				}
 
 				uint8 comp = CompOf(bt);
-				if (v->storage == NkSLStorageQual::NK_IN) {
+				if (v->storage == NkSLStorageQual::NK_SLStorageQual_In) {
 					Sym s;
-					s.kind = SymKind::INPUT;
+					s.kind = SymKind::NK_SymKind_Input;
 					s.type = bt;
 					s.offset = inOff;
 					s.count = comp;
@@ -153,9 +153,9 @@ namespace nkentseu {
 					sym.location = (uint32)(v->binding.HasLocation() ? v->binding.location : 0);
 					mProg->inputs.PushBack(sym);
 					inOff += comp;
-				} else if (v->storage == NkSLStorageQual::NK_OUT) {
+				} else if (v->storage == NkSLStorageQual::NK_SLStorageQual_Out) {
 					Sym s;
-					s.kind = SymKind::OUTPUT;
+					s.kind = SymKind::NK_SymKind_Output;
 					s.type = bt;
 					s.offset = outOff;
 					s.count = comp;
@@ -172,13 +172,13 @@ namespace nkentseu {
 			}
 
 			// Bloc UBO : instance + membres std140
-			if (child->kind == NkSLNodeKind::NK_DECL_UNIFORM_BLOCK ||
-				child->kind == NkSLNodeKind::NK_DECL_PUSH_CONSTANT) {
+			if (child->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Uniform_Block ||
+				child->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Push_Constant) {
 				auto *b = static_cast<NkSLBlockDeclNode *>(child);
 				// Push constants (@push) traités comme un bloc uniforme, marqués set=0xFFFF
 				// (l'hôte remplit ce blob depuis PushConstants, pas depuis un descriptor set).
-				const bool isPush = (child->kind == NkSLNodeKind::NK_DECL_PUSH_CONSTANT) ||
-									(b->storage == NkSLStorageQual::NK_PUSH_CONSTANT);
+				const bool isPush = (child->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Push_Constant) ||
+									(b->storage == NkSLStorageQual::NK_SLStorageQual_Push_Constant);
 				const uint16 blockIdx = (uint16)mProg->uboBlocks.Size();
 				{
 					NkSLUBOBlock ub;
@@ -189,7 +189,7 @@ namespace nkentseu {
 				if (!b->instanceName.Empty()) {
 					mUboInstance = b->instanceName;
 					Sym inst;
-					inst.kind = SymKind::UBO_INSTANCE;
+					inst.kind = SymKind::NK_SymKind_UBO_Instance;
 					inst.block = blockIdx;
 					mSyms[b->instanceName] = inst;
 				}
@@ -202,7 +202,7 @@ namespace nkentseu {
 					Std140(bt, al, sz);
 					cursor = AlignUp(cursor, al);
 					Sym s;
-					s.kind = SymKind::UNIFORM;
+					s.kind = SymKind::NK_SymKind_Uniform;
 					s.type = bt;
 					s.offset = cursor;
 					s.count = CompOf(bt);
@@ -228,7 +228,7 @@ namespace nkentseu {
 	NkSLFunctionDeclNode *NkSLCodeGenBytecode::FindEntry(NkSLProgramNode *ast, NkSLStage stage) {
 		NkSLFunctionDeclNode *fallbackMain = nullptr;
 		for (auto *child : ast->children) {
-			if (child && child->kind == NkSLNodeKind::NK_DECL_FUNCTION) {
+			if (child && child->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Function) {
 				auto *fn = static_cast<NkSLFunctionDeclNode *>(child);
 				if (fn->isEntry)
 					return fn;
@@ -276,94 +276,94 @@ namespace nkentseu {
 
 	NkSLOp NkSLCodeGenBytecode::BuiltinOp(const NkString &n) {
 		if (n == "dot")
-			return NkSLOp::OP_DOT;
+			return NkSLOp::NK_SLOp_Op_Dot;
 		if (n == "any")
-			return NkSLOp::OP_ANY;
+			return NkSLOp::NK_SLOp_Op_Any;
 		if (n == "all")
-			return NkSLOp::OP_ALL;
+			return NkSLOp::NK_SLOp_Op_All;
 		if (n == "lessThan")
-			return NkSLOp::OP_CMP_LT;
+			return NkSLOp::NK_SLOp_Op_Cmp_Lt;
 		if (n == "greaterThan")
-			return NkSLOp::OP_CMP_GT;
+			return NkSLOp::NK_SLOp_Op_Cmp_Gt;
 		if (n == "lessThanEqual")
-			return NkSLOp::OP_CMP_LE;
+			return NkSLOp::NK_SLOp_Op_Cmp_Le;
 		if (n == "greaterThanEqual")
-			return NkSLOp::OP_CMP_GE;
+			return NkSLOp::NK_SLOp_Op_Cmp_Ge;
 		if (n == "equal")
-			return NkSLOp::OP_CMP_EQ;
+			return NkSLOp::NK_SLOp_Op_Cmp_Eq;
 		if (n == "notEqual")
-			return NkSLOp::OP_CMP_NE;
+			return NkSLOp::NK_SLOp_Op_Cmp_Ne;
 		if (n == "cross")
-			return NkSLOp::OP_CROSS;
+			return NkSLOp::NK_SLOp_Op_Cross;
 		if (n == "normalize")
-			return NkSLOp::OP_NORMALIZE;
+			return NkSLOp::NK_SLOp_Op_Normalize;
 		if (n == "length")
-			return NkSLOp::OP_LENGTH;
+			return NkSLOp::NK_SLOp_Op_Length;
 		if (n == "distance")
-			return NkSLOp::OP_DISTANCE;
+			return NkSLOp::NK_SLOp_Op_Distance;
 		if (n == "reflect")
-			return NkSLOp::OP_REFLECT;
+			return NkSLOp::NK_SLOp_Op_Reflect;
 		if (n == "mix")
-			return NkSLOp::OP_MIX;
+			return NkSLOp::NK_SLOp_Op_Mix;
 		if (n == "lerp")
-			return NkSLOp::OP_MIX;
+			return NkSLOp::NK_SLOp_Op_Mix;
 		if (n == "clamp")
-			return NkSLOp::OP_CLAMP;
+			return NkSLOp::NK_SLOp_Op_Clamp;
 		if (n == "saturate")
-			return NkSLOp::OP_SATURATE;
+			return NkSLOp::NK_SLOp_Op_Saturate;
 		if (n == "step")
-			return NkSLOp::OP_STEP;
+			return NkSLOp::NK_SLOp_Op_Step;
 		if (n == "smoothstep")
-			return NkSLOp::OP_SMOOTHSTEP;
+			return NkSLOp::NK_SLOp_Op_Smoothstep;
 		if (n == "pow")
-			return NkSLOp::OP_POW;
+			return NkSLOp::NK_SLOp_Op_Pow;
 		if (n == "sqrt")
-			return NkSLOp::OP_SQRT;
+			return NkSLOp::NK_SLOp_Op_Sqrt;
 		if (n == "inversesqrt")
-			return NkSLOp::OP_INVSQRT;
+			return NkSLOp::NK_SLOp_Op_Invsqrt;
 		if (n == "abs")
-			return NkSLOp::OP_ABS;
+			return NkSLOp::NK_SLOp_Op_Abs;
 		if (n == "sign")
-			return NkSLOp::OP_SIGN;
+			return NkSLOp::NK_SLOp_Op_Sign;
 		if (n == "floor")
-			return NkSLOp::OP_FLOOR;
+			return NkSLOp::NK_SLOp_Op_Floor;
 		if (n == "ceil")
-			return NkSLOp::OP_CEIL;
+			return NkSLOp::NK_SLOp_Op_Ceil;
 		if (n == "fract")
-			return NkSLOp::OP_FRACT;
+			return NkSLOp::NK_SLOp_Op_Fract;
 		if (n == "min")
-			return NkSLOp::OP_MIN;
+			return NkSLOp::NK_SLOp_Op_Min;
 		if (n == "max")
-			return NkSLOp::OP_MAX;
+			return NkSLOp::NK_SLOp_Op_Max;
 		if (n == "exp")
-			return NkSLOp::OP_EXP;
+			return NkSLOp::NK_SLOp_Op_Exp;
 		if (n == "log")
-			return NkSLOp::OP_LOG;
+			return NkSLOp::NK_SLOp_Op_Log;
 		if (n == "exp2")
-			return NkSLOp::OP_EXP2;
+			return NkSLOp::NK_SLOp_Op_Exp_2;
 		if (n == "log2")
-			return NkSLOp::OP_LOG2;
+			return NkSLOp::NK_SLOp_Op_Log_2;
 		if (n == "sin")
-			return NkSLOp::OP_SIN;
+			return NkSLOp::NK_SLOp_Op_Sin;
 		if (n == "cos")
-			return NkSLOp::OP_COS;
+			return NkSLOp::NK_SLOp_Op_Cos;
 		if (n == "tan")
-			return NkSLOp::OP_TAN;
+			return NkSLOp::NK_SLOp_Op_Tan;
 		if (n == "asin")
-			return NkSLOp::OP_ASIN;
+			return NkSLOp::NK_SLOp_Op_Asin;
 		if (n == "acos")
-			return NkSLOp::OP_ACOS;
+			return NkSLOp::NK_SLOp_Op_Acos;
 		if (n == "atan")
-			return NkSLOp::OP_ATAN;
+			return NkSLOp::NK_SLOp_Op_Atan;
 		if (n == "radians")
-			return NkSLOp::OP_RADIANS;
+			return NkSLOp::NK_SLOp_Op_Radians;
 		if (n == "degrees")
-			return NkSLOp::OP_DEGREES;
+			return NkSLOp::NK_SLOp_Op_Degrees;
 		if (n == "transpose")
-			return NkSLOp::OP_TRANSPOSE;
+			return NkSLOp::NK_SLOp_Op_Transpose;
 		if (n == "inverse")
-			return NkSLOp::OP_INVERSE;
-		return NkSLOp::OP_NOP;
+			return NkSLOp::NK_SLOp_Op_Inverse;
+		return NkSLOp::NK_SLOp_Op_Nop;
 	}
 
 	uint8 NkSLCodeGenBytecode::ConstructorCount(const NkString &n) {
@@ -384,16 +384,16 @@ namespace nkentseu {
 
 	NkSLBaseType NkSLCodeGenBytecode::TypeFromCtor(const NkString &n) {
 		if (n == "vec2")
-			return NkSLBaseType::NK_VEC2;
+			return NkSLBaseType::NK_SLBaseType_Vec2;
 		if (n == "vec3")
-			return NkSLBaseType::NK_VEC3;
+			return NkSLBaseType::NK_SLBaseType_Vec3;
 		if (n == "vec4")
-			return NkSLBaseType::NK_VEC4;
+			return NkSLBaseType::NK_SLBaseType_Vec4;
 		if (n == "mat3")
-			return NkSLBaseType::NK_MAT3;
+			return NkSLBaseType::NK_SLBaseType_Mat3;
 		if (n == "mat4")
-			return NkSLBaseType::NK_MAT4;
-		return NkSLBaseType::NK_FLOAT;
+			return NkSLBaseType::NK_SLBaseType_Mat4;
+		return NkSLBaseType::NK_SLBaseType_Float;
 	}
 
 	// =============================================================================
@@ -406,34 +406,34 @@ namespace nkentseu {
 		*outCount = 1;
 		if (!n) {
 			uint16 r = AllocReg();
-			Emit(NkSLOp::OP_LOADK, r, 0, 0, AddConst(NkSLValue::Scalar(0.f)));
+			Emit(NkSLOp::NK_SLOp_Op_Loadk, r, 0, 0, AddConst(NkSLValue::Scalar(0.f)));
 			return r;
 		}
 
 		switch (n->kind) {
-			case NkSLNodeKind::NK_EXPR_LITERAL: {
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Literal: {
 				auto *lit = static_cast<NkSLLiteralNode *>(n);
-				float val = (lit->baseType == NkSLBaseType::NK_BOOL) ? (lit->boolVal ? 1.f : 0.f)
-							: (lit->baseType == NkSLBaseType::NK_INT || lit->baseType == NkSLBaseType::NK_UINT)
+				float val = (lit->baseType == NkSLBaseType::NK_SLBaseType_Bool) ? (lit->boolVal ? 1.f : 0.f)
+							: (lit->baseType == NkSLBaseType::NK_SLBaseType_Int || lit->baseType == NkSLBaseType::NK_SLBaseType_Uint)
 								? (float)lit->intVal
 								: (float)lit->floatVal;
 				uint16 r = AllocReg();
-				Emit(NkSLOp::OP_LOADK, r, 0, 0, AddConst(NkSLValue::Scalar(val)));
+				Emit(NkSLOp::NK_SLOp_Op_Loadk, r, 0, 0, AddConst(NkSLValue::Scalar(val)));
 				*outCount = 1;
 				return r;
 			}
-			case NkSLNodeKind::NK_EXPR_IDENT: {
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Ident: {
 				auto *id = static_cast<NkSLIdentNode *>(n);
 				// Built-ins vertex fournis par l'hôte (env.vertexID / instanceID).
 				if (id->name == "gl_VertexID") {
 					uint16 r = AllocReg();
-					Emit(NkSLOp::OP_LOAD_VID, r);
+					Emit(NkSLOp::NK_SLOp_Op_Load_Vid, r);
 					*outCount = 1;
 					return r;
 				}
 				if (id->name == "gl_InstanceID") {
 					uint16 r = AllocReg();
-					Emit(NkSLOp::OP_LOAD_IID, r);
+					Emit(NkSLOp::NK_SLOp_Op_Load_Iid, r);
 					*outCount = 1;
 					return r;
 				}
@@ -442,38 +442,38 @@ namespace nkentseu {
 					Error(n->line, NkString("symbole inconnu: ") + id->name);
 					return AllocReg();
 				}
-				if (s->kind == SymKind::LOCAL) {
+				if (s->kind == SymKind::NK_SymKind_Local) {
 					*outCount = s->count;
 					return s->reg;
 				}
-				if (s->kind == SymKind::INPUT) {
+				if (s->kind == SymKind::NK_SymKind_Input) {
 					uint16 r = AllocReg();
-					Emit(NkSLOp::OP_LOAD_IN, r, 0, 0, (int32)s->offset, s->count);
+					Emit(NkSLOp::NK_SLOp_Op_Load_In, r, 0, 0, (int32)s->offset, s->count);
 					*outCount = s->count;
 					return r;
 				}
-				if (s->kind == SymKind::UNIFORM) {
+				if (s->kind == SymKind::NK_SymKind_Uniform) {
 					uint16 r = AllocReg();
-					Emit(NkSLOp::OP_LOAD_UNI, r, 0, s->block, (int32)s->offset, s->count);
+					Emit(NkSLOp::NK_SLOp_Op_Load_Uni, r, 0, s->block, (int32)s->offset, s->count);
 					*outCount = s->count;
 					return r;
 				}
 				Error(n->line, NkString("identifiant non chargeable: ") + id->name);
 				return AllocReg();
 			}
-			case NkSLNodeKind::NK_EXPR_MEMBER: {
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Member: {
 				auto *m = static_cast<NkSLMemberNode *>(n);
 				// ubo.field ?
-				if (m->object && m->object->kind == NkSLNodeKind::NK_EXPR_IDENT) {
+				if (m->object && m->object->kind == NkSLNodeKind::NK_SLNodeKind_Expr_Ident) {
 					auto *obj = static_cast<NkSLIdentNode *>(m->object);
 					auto *os = mSyms.Find(obj->name);
-					if (os && os->kind == SymKind::UBO_INSTANCE) {
+					if (os && os->kind == SymKind::NK_SymKind_UBO_Instance) {
 						auto *fs = mSyms.Find(obj->name + "." + m->member);
 						if (!fs)
 							fs = mSyms.Find(m->member);
 						if (fs) {
 							uint16 r = AllocReg();
-							Emit(NkSLOp::OP_LOAD_UNI, r, 0, fs->block, (int32)fs->offset, fs->count);
+							Emit(NkSLOp::NK_SLOp_Op_Load_Uni, r, 0, fs->block, (int32)fs->offset, fs->count);
 							*outCount = fs->count;
 							return r;
 						}
@@ -490,66 +490,66 @@ namespace nkentseu {
 				}
 				uint16 r = AllocReg();
 				uint32 nc = NkSLSwizzleCount(mask);
-				Emit(NkSLOp::OP_SWIZZLE, r, ro, 0, mask, (uint8)nc);
+				Emit(NkSLOp::NK_SLOp_Op_Swizzle, r, ro, 0, mask, (uint8)nc);
 				*outCount = (uint8)nc;
 				return r;
 			}
-			case NkSLNodeKind::NK_EXPR_BINARY: {
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Binary: {
 				auto *b = static_cast<NkSLBinaryNode *>(n);
 				uint8 lc, rc;
 				uint16 lr = GenExpr(b->left, &lc);
 				uint16 rr = GenExpr(b->right, &rc);
 				uint16 r = AllocReg();
-				NkSLOp op = NkSLOp::OP_ADD;
+				NkSLOp op = NkSLOp::NK_SLOp_Op_Add;
 				uint8 oc = lc >= rc ? lc : rc;
 				const NkString &o = b->op;
 				if (o == "+")
-					op = NkSLOp::OP_ADD;
+					op = NkSLOp::NK_SLOp_Op_Add;
 				else if (o == "-")
-					op = NkSLOp::OP_SUB;
+					op = NkSLOp::NK_SLOp_Op_Sub;
 				else if (o == "*") { // mat*vec / mat*mat -> MATMUL si une matrice
 					bool lm = (lc == 9 || lc == 16), rm = (rc == 9 || rc == 16);
 					if (lm || rm) {
-						op = NkSLOp::OP_MATMUL;
+						op = NkSLOp::NK_SLOp_Op_Matmul;
 						oc = lm ? (lc == 16 ? 4 : 3) : rc;
 						if (lm && rm)
 							oc = lc;
 					} else
-						op = NkSLOp::OP_MUL;
+						op = NkSLOp::NK_SLOp_Op_Mul;
 				} else if (o == "/")
-					op = NkSLOp::OP_DIV;
+					op = NkSLOp::NK_SLOp_Op_Div;
 				else if (o == "%")
-					op = NkSLOp::OP_MOD;
+					op = NkSLOp::NK_SLOp_Op_Mod;
 				else if (o == "<") {
-					op = NkSLOp::OP_LT;
+					op = NkSLOp::NK_SLOp_Op_Lt;
 					oc = 1;
 				} else if (o == ">") {
-					op = NkSLOp::OP_GT;
+					op = NkSLOp::NK_SLOp_Op_Gt;
 					oc = 1;
 				} else if (o == "<=") {
-					op = NkSLOp::OP_LE;
+					op = NkSLOp::NK_SLOp_Op_Le;
 					oc = 1;
 				} else if (o == ">=") {
-					op = NkSLOp::OP_GE;
+					op = NkSLOp::NK_SLOp_Op_Ge;
 					oc = 1;
 				} else if (o == "==") {
-					op = NkSLOp::OP_EQ;
+					op = NkSLOp::NK_SLOp_Op_Eq;
 					oc = 1;
 				} else if (o == "!=") {
-					op = NkSLOp::OP_NE;
+					op = NkSLOp::NK_SLOp_Op_Ne;
 					oc = 1;
 				} else if (o == "&&") {
-					op = NkSLOp::OP_AND;
+					op = NkSLOp::NK_SLOp_Op_And;
 					oc = 1;
 				} else if (o == "||") {
-					op = NkSLOp::OP_OR;
+					op = NkSLOp::NK_SLOp_Op_Or;
 					oc = 1;
 				}
 				Emit(op, r, lr, rr);
 				*outCount = oc;
 				return r;
 			}
-			case NkSLNodeKind::NK_EXPR_UNARY: {
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Unary: {
 				auto *u = static_cast<NkSLUnaryNode *>(n);
 				uint8 oc;
 				uint16 rr = GenExpr(u->operand, &oc);
@@ -558,51 +558,51 @@ namespace nkentseu {
 				// boucles for, sinon la variable ne change jamais (boucle infinie).
 				if (u->op == "++" || u->op == "--") {
 					uint16 kreg = AllocReg();
-					Emit(NkSLOp::OP_LOADK, kreg, 0, 0, AddConst(NkSLValue::Scalar(1.f)));
-					NkSLOp aop = (u->op == "++") ? NkSLOp::OP_ADD : NkSLOp::OP_SUB;
+					Emit(NkSLOp::NK_SLOp_Op_Loadk, kreg, 0, 0, AddConst(NkSLValue::Scalar(1.f)));
+					NkSLOp aop = (u->op == "++") ? NkSLOp::NK_SLOp_Op_Add : NkSLOp::NK_SLOp_Op_Sub;
 					if (u->prefix) {
 						Emit(aop, rr, rr, kreg);
 						*outCount = oc;
 						return rr;
 					}
 					uint16 old = AllocReg();
-					Emit(NkSLOp::OP_MOV, old, rr); // postfix : valeur d'avant
+					Emit(NkSLOp::NK_SLOp_Op_MOV, old, rr); // postfix : valeur d'avant
 					Emit(aop, rr, rr, kreg);
 					*outCount = oc;
 					return old;
 				}
 				uint16 r = AllocReg();
 				if (u->op == "-")
-					Emit(NkSLOp::OP_NEG, r, rr);
+					Emit(NkSLOp::NK_SLOp_Op_Neg, r, rr);
 				else if (u->op == "!") {
-					Emit(NkSLOp::OP_NOT, r, rr);
+					Emit(NkSLOp::NK_SLOp_Op_Not, r, rr);
 					oc = 1;
 				} else
-					Emit(NkSLOp::OP_MOV, r, rr);
+					Emit(NkSLOp::NK_SLOp_Op_MOV, r, rr);
 				*outCount = oc;
 				return r;
 			}
-			case NkSLNodeKind::NK_EXPR_TERNARY: {
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Ternary: {
 				// cond ? a : b  -> via sauts
 				uint8 cc;
 				uint16 cr = GenExpr(n->children.Size() > 0 ? n->children[0] : nullptr, &cc);
 				uint16 res = AllocReg();
-				Emit(NkSLOp::OP_JZ, 0, cr, 0, 0);
+				Emit(NkSLOp::NK_SLOp_Op_Jz, 0, cr, 0, 0);
 				int32 jzPos = (int32)mProg->code.Size() - 1;
 				uint8 ac;
 				uint16 ar = GenExpr(n->children.Size() > 1 ? n->children[1] : nullptr, &ac);
-				Emit(NkSLOp::OP_MOV, res, ar);
-				Emit(NkSLOp::OP_JMP, 0, 0, 0, 0);
+				Emit(NkSLOp::NK_SLOp_Op_MOV, res, ar);
+				Emit(NkSLOp::NK_SLOp_Op_Jmp, 0, 0, 0, 0);
 				int32 jmpPos = (int32)mProg->code.Size() - 1;
 				mProg->code[jzPos].imm = (int32)mProg->code.Size();
 				uint8 bc;
 				uint16 br = GenExpr(n->children.Size() > 2 ? n->children[2] : nullptr, &bc);
-				Emit(NkSLOp::OP_MOV, res, br);
+				Emit(NkSLOp::NK_SLOp_Op_MOV, res, br);
 				mProg->code[jmpPos].imm = (int32)mProg->code.Size();
 				*outCount = ac;
 				return res;
 			}
-			case NkSLNodeKind::NK_EXPR_CALL: {
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Call: {
 				auto *call = static_cast<NkSLCallNode *>(n);
 				const NkString &name = call->callee;
 				// Texture sampling
@@ -610,7 +610,7 @@ namespace nkentseu {
 					// arg0 = sampler ident, arg1 = uv
 					int samp = 0;
 					bool shadow = false;
-					if (call->args.Size() > 0 && call->args[0]->kind == NkSLNodeKind::NK_EXPR_IDENT) {
+					if (call->args.Size() > 0 && call->args[0]->kind == NkSLNodeKind::NK_SLNodeKind_Expr_Ident) {
 						auto *sid = static_cast<NkSLIdentNode *>(call->args[0]);
 						auto *ss = mSyms.Find(sid->name);
 						if (ss) {
@@ -622,23 +622,23 @@ namespace nkentseu {
 					uint16 uvr = GenExpr(call->args.Size() > 1 ? call->args[1] : nullptr, &uc);
 					uint16 r = AllocReg();
 					if (shadow) {
-						Emit(NkSLOp::OP_TEX_SAMPLE_SHADOW, r, uvr, 0, samp);
+						Emit(NkSLOp::NK_SLOp_Op_Tex_Sample_Shadow, r, uvr, 0, samp);
 						*outCount = 1;
 					} else {
-						Emit(NkSLOp::OP_TEX_SAMPLE, r, uvr, 0, samp);
+						Emit(NkSLOp::NK_SLOp_Op_Tex_Sample, r, uvr, 0, samp);
 						*outCount = 4;
 					}
 					return r;
 				}
 				if (name == "textureSize") {
 					int samp = 0;
-					if (call->args.Size() > 0 && call->args[0]->kind == NkSLNodeKind::NK_EXPR_IDENT) {
+					if (call->args.Size() > 0 && call->args[0]->kind == NkSLNodeKind::NK_SLNodeKind_Expr_Ident) {
 						auto *ss = mSyms.Find(static_cast<NkSLIdentNode *>(call->args[0])->name);
 						if (ss)
 							samp = (int)ss->offset;
 					}
 					uint16 r = AllocReg();
-					Emit(NkSLOp::OP_TEX_SIZE, r, 0, 0, samp);
+					Emit(NkSLOp::NK_SLOp_Op_Tex_Size, r, 0, 0, samp);
 					*outCount = 2;
 					return r;
 				}
@@ -659,16 +659,16 @@ namespace nkentseu {
 					uint16 base = mNextReg;
 					for (usize i = 0; i < argRegs.Size(); ++i) {
 						uint16 dst = AllocReg();
-						Emit(NkSLOp::OP_MOV, dst, argRegs[i]);
+						Emit(NkSLOp::NK_SLOp_Op_MOV, dst, argRegs[i]);
 					}
 					uint16 r = AllocReg();
-					Emit(NkSLOp::OP_CONSTRUCT, r, base, 0, (int32)call->args.Size(), ctorCount);
+					Emit(NkSLOp::NK_SLOp_Op_Construct, r, base, 0, (int32)call->args.Size(), ctorCount);
 					*outCount = ctorCount;
 					return r;
 				}
 				// Builtin
 				NkSLOp bop = BuiltinOp(name);
-				if (bop != NkSLOp::OP_NOP) {
+				if (bop != NkSLOp::NK_SLOp_Op_Nop) {
 					uint8 c0 = 1, c1 = 1, c2 = 1;
 					uint16 r0 = 0, r1 = 0, r2 = 0;
 					if (call->args.Size() > 0)
@@ -684,8 +684,8 @@ namespace nkentseu {
 					else
 						Emit(bop, r, r0, r1);
 					// count résultat : scalaire pour dot/length/distance, sinon count arg0
-					*outCount = (bop == NkSLOp::OP_DOT || bop == NkSLOp::OP_LENGTH || bop == NkSLOp::OP_DISTANCE ||
-								 bop == NkSLOp::OP_ANY || bop == NkSLOp::OP_ALL)
+					*outCount = (bop == NkSLOp::NK_SLOp_Op_Dot || bop == NkSLOp::NK_SLOp_Op_Length || bop == NkSLOp::NK_SLOp_Op_Distance ||
+								 bop == NkSLOp::NK_SLOp_Op_Any || bop == NkSLOp::NK_SLOp_Op_All)
 									? 1
 									: c0;
 					return r;
@@ -704,7 +704,7 @@ namespace nkentseu {
 						z.v[i] = (name == "fwidth") ? 1e-3f : 0.f; // isnan/isinf → false(0)
 					int32 k = AddConst(z);
 					uint16 r = AllocReg();
-					Emit(NkSLOp::OP_LOADK, r, 0, 0, k);
+					Emit(NkSLOp::NK_SLOp_Op_Loadk, r, 0, 0, k);
 					*outCount = z.count;
 					return r;
 				}
@@ -721,10 +721,10 @@ namespace nkentseu {
 					const usize scope = mSyms.Size();
 					for (uint32 i = 0; i < (uint32)fn->params.Size() && i < (uint32)argRegs.Size(); ++i) {
 						Sym s;
-						s.kind = SymKind::LOCAL;
+						s.kind = SymKind::NK_SymKind_Local;
 						s.reg = argRegs[i];
 						s.count = argCounts[i];
-						s.type = fn->params[i]->type ? fn->params[i]->type->baseType : NkSLBaseType::NK_FLOAT;
+						s.type = fn->params[i]->type ? fn->params[i]->type->baseType : NkSLBaseType::NK_SLBaseType_Float;
 						mSyms.Push(fn->params[i]->name, s); // masque l'externe le temps de l'inline
 					}
 					uint16 resReg = AllocReg();
@@ -743,22 +743,22 @@ namespace nkentseu {
 				Error(n->line, NkString("fonction non supportée (VM): ") + name);
 				return AllocReg();
 			}
-			case NkSLNodeKind::NK_EXPR_CAST: {
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Cast: {
 				auto *c = static_cast<NkSLCastNode *>(n);
 				return GenExpr(c->expr, outCount); // cast numérique : no-op (tout est float)
 			}
-			case NkSLNodeKind::NK_EXPR_INDEX: {
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Index: {
 				auto *ix = static_cast<NkSLIndexNode *>(n);
 				uint8 ac;
 				uint16 ar = GenExpr(ix->array, &ac);
 				uint8 ic;
 				uint16 ir = GenExpr(ix->index, &ic);
 				uint16 r = AllocReg();
-				Emit(NkSLOp::OP_INDEX, r, ar, ir);
+				Emit(NkSLOp::NK_SLOp_Op_Index, r, ar, ir);
 				*outCount = (ac == 16) ? 4 : (ac == 9 ? 3 : 1);
 				return r;
 			}
-			case NkSLNodeKind::NK_EXPR_ASSIGN: {
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Assign: {
 				auto *as = static_cast<NkSLAssignNode *>(n);
 				uint8 rc;
 				uint16 rr = GenExpr(as->rhs, &rc);
@@ -778,38 +778,38 @@ namespace nkentseu {
 	void NkSLCodeGenBytecode::GenAssign(NkSLNode *lhs, uint16 rhsReg, uint8 rhsCount) {
 		if (!lhs)
 			return;
-		if (lhs->kind == NkSLNodeKind::NK_EXPR_IDENT) {
+		if (lhs->kind == NkSLNodeKind::NK_SLNodeKind_Expr_Ident) {
 			auto *id = static_cast<NkSLIdentNode *>(lhs);
 			auto *s = mSyms.Find(id->name);
 			if (!s) {
 				Error(lhs->line, NkString("affectation symbole inconnu: ") + id->name);
 				return;
 			}
-			if (s->kind == SymKind::OUTPUT) {
-				Emit(NkSLOp::OP_STORE_OUT, 0, rhsReg, 0, (int32)s->offset, s->count);
+			if (s->kind == SymKind::NK_SymKind_Output) {
+				Emit(NkSLOp::NK_SLOp_Op_Store_Out, 0, rhsReg, 0, (int32)s->offset, s->count);
 				return;
 			}
-			if (s->kind == SymKind::LOCAL) {
-				Emit(NkSLOp::OP_MOV, s->reg, rhsReg);
+			if (s->kind == SymKind::NK_SymKind_Local) {
+				Emit(NkSLOp::NK_SLOp_Op_MOV, s->reg, rhsReg);
 				return;
 			}
 			Error(lhs->line, NkString("affectation non supportée: ") + id->name);
 			return;
 		}
-		if (lhs->kind == NkSLNodeKind::NK_EXPR_MEMBER) {
+		if (lhs->kind == NkSLNodeKind::NK_SLNodeKind_Expr_Member) {
 			auto *m = static_cast<NkSLMemberNode *>(lhs);
 			// swizzle d'un local : out.xyz = ... ou v.xy = ...
-			if (m->object && m->object->kind == NkSLNodeKind::NK_EXPR_IDENT) {
+			if (m->object && m->object->kind == NkSLNodeKind::NK_SLNodeKind_Expr_Ident) {
 				auto *obj = static_cast<NkSLIdentNode *>(m->object);
 				auto *os = mSyms.Find(obj->name);
 				int32 mask = ParseSwizzle(m->member);
-				if (os && os->kind == SymKind::LOCAL && mask >= 0) {
-					Emit(NkSLOp::OP_WRITE_COMP, os->reg, rhsReg, 0, mask, (uint8)NkSLSwizzleCount(mask));
+				if (os && os->kind == SymKind::NK_SymKind_Local && mask >= 0) {
+					Emit(NkSLOp::NK_SLOp_Op_Write_Comp, os->reg, rhsReg, 0, mask, (uint8)NkSLSwizzleCount(mask));
 					return;
 				}
 				// out.xyz : charger via reg de travail non géré -> TODO (rare). Fallback store complet.
-				if (os && os->kind == SymKind::OUTPUT && mask >= 0) {
-					Emit(NkSLOp::OP_STORE_OUT, 0, rhsReg, 0, (int32)os->offset, (uint8)NkSLSwizzleCount(mask));
+				if (os && os->kind == SymKind::NK_SymKind_Output && mask >= 0) {
+					Emit(NkSLOp::NK_SLOp_Op_Store_Out, 0, rhsReg, 0, (int32)os->offset, (uint8)NkSLSwizzleCount(mask));
 					return;
 				}
 			}
@@ -824,47 +824,47 @@ namespace nkentseu {
 		if (!n)
 			return;
 		switch (n->kind) {
-			case NkSLNodeKind::NK_STMT_BLOCK:
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Block:
 				for (auto *c : n->children)
 					GenStmt(c);
 				break;
-			case NkSLNodeKind::NK_DECL_VAR: {
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Var: {
 				auto *v = static_cast<NkSLVarDeclNode *>(n);
 				uint16 reg = AllocReg();
 				Sym s;
-				s.kind = SymKind::LOCAL;
+				s.kind = SymKind::NK_SymKind_Local;
 				s.reg = reg;
-				s.type = v->type ? v->type->baseType : NkSLBaseType::NK_FLOAT;
+				s.type = v->type ? v->type->baseType : NkSLBaseType::NK_SLBaseType_Float;
 				s.count = v->type ? CompOf(v->type->baseType) : 1;
 				if (v->initializer) {
 					uint8 ic;
 					uint16 ir = GenExpr(v->initializer, &ic);
-					Emit(NkSLOp::OP_MOV, reg, ir);
+					Emit(NkSLOp::NK_SLOp_Op_MOV, reg, ir);
 					s.count = ic;
 				}
 				mSyms[v->name] = s;
 				break;
 			}
-			case NkSLNodeKind::NK_STMT_EXPR:
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Expr:
 				if (n->children.Size() > 0) {
 					uint8 c;
 					GenExpr(n->children[0], &c);
 				}
 				break;
-			case NkSLNodeKind::NK_EXPR_ASSIGN: {
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Assign: {
 				uint8 c;
 				GenExpr(n, &c);
 				break;
 			}
-			case NkSLNodeKind::NK_STMT_IF: {
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_If: {
 				auto *f = static_cast<NkSLIfNode *>(n);
 				uint8 cc;
 				uint16 cr = GenExpr(f->condition, &cc);
-				Emit(NkSLOp::OP_JZ, 0, cr, 0, 0);
+				Emit(NkSLOp::NK_SLOp_Op_Jz, 0, cr, 0, 0);
 				int32 jz = (int32)mProg->code.Size() - 1;
 				GenStmt(f->thenBranch);
 				if (f->elseBranch) {
-					Emit(NkSLOp::OP_JMP, 0, 0, 0, 0);
+					Emit(NkSLOp::NK_SLOp_Op_Jmp, 0, 0, 0, 0);
 					int32 jmp = (int32)mProg->code.Size() - 1;
 					mProg->code[jz].imm = (int32)mProg->code.Size();
 					GenStmt(f->elseBranch);
@@ -874,7 +874,7 @@ namespace nkentseu {
 				}
 				break;
 			}
-			case NkSLNodeKind::NK_STMT_FOR: {
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_For: {
 				auto *fr = static_cast<NkSLForNode *>(n);
 				if (fr->init)
 					GenStmt(fr->init);
@@ -883,7 +883,7 @@ namespace nkentseu {
 				if (fr->condition) {
 					uint8 cc;
 					uint16 cr = GenExpr(fr->condition, &cc);
-					Emit(NkSLOp::OP_JZ, 0, cr, 0, 0);
+					Emit(NkSLOp::NK_SLOp_Op_Jz, 0, cr, 0, 0);
 					jz = (int32)mProg->code.Size() - 1;
 				}
 				GenStmt(fr->body);
@@ -891,12 +891,12 @@ namespace nkentseu {
 					uint8 c;
 					GenExpr(fr->increment, &c);
 				}
-				Emit(NkSLOp::OP_JMP, 0, 0, 0, top);
+				Emit(NkSLOp::NK_SLOp_Op_Jmp, 0, 0, 0, top);
 				if (jz >= 0)
 					mProg->code[jz].imm = (int32)mProg->code.Size();
 				break;
 			}
-			case NkSLNodeKind::NK_STMT_RETURN: {
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Return: {
 				if (!mInline.Empty()) {
 					// Dans une fonction inlinée : évaluer la valeur, MOV vers le registre résultat,
 					// puis saut vers la fin de l'inline (fixé après génération du corps).
@@ -904,17 +904,17 @@ namespace nkentseu {
 					if (ret->value) {
 						uint8 rc;
 						uint16 rr = GenExpr(ret->value, &rc);
-						Emit(NkSLOp::OP_MOV, mInline[mInline.Size() - 1].resultReg, rr);
+						Emit(NkSLOp::NK_SLOp_Op_MOV, mInline[mInline.Size() - 1].resultReg, rr);
 					}
-					Emit(NkSLOp::OP_JMP, 0, 0, 0, 0);
+					Emit(NkSLOp::NK_SLOp_Op_Jmp, 0, 0, 0, 0);
 					mInline[mInline.Size() - 1].retJumps.PushBack((int32)mProg->code.Size() - 1);
 				} else {
-					Emit(NkSLOp::OP_RET); // entrée (main void) : fin du shader
+					Emit(NkSLOp::NK_SLOp_Op_Ret); // entrée (main void) : fin du shader
 				}
 				break;
 			}
-			case NkSLNodeKind::NK_STMT_DISCARD:
-				Emit(NkSLOp::OP_DISCARD);
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Discard:
+				Emit(NkSLOp::NK_SLOp_Op_Discard);
 				break;
 			default:
 				// statements non gérés : ignorés (best-effort MVP)
@@ -951,7 +951,7 @@ namespace nkentseu {
 		mFuncs.Clear();
 		mInline.Clear();
 		for (auto *child : ast->children)
-			if (child && child->kind == NkSLNodeKind::NK_DECL_FUNCTION) {
+			if (child && child->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Function) {
 				auto *fn = static_cast<NkSLFunctionDeclNode *>(child);
 				if (fn != entry && fn->body)
 					mFuncs.PushBack(fn);
@@ -960,11 +960,11 @@ namespace nkentseu {
 		// Constantes/variables GLOBALES (const hors fonction : PI, seuils…) : générées comme
 		// locaux au tout début du shader → disponibles pour toute la fonction d'entrée + inlines.
 		for (auto *child : ast->children)
-			if (child && child->kind == NkSLNodeKind::NK_DECL_VAR)
+			if (child && child->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Var)
 				GenStmt(child);
 
 		GenStmt(entry->body);
-		Emit(NkSLOp::OP_RET);
+		Emit(NkSLOp::NK_SLOp_Op_Ret);
 		out.regCount = mNextReg;
 		return errors.Empty();
 	}

@@ -132,7 +132,7 @@ namespace nkentseu {
 			NkSLCompiler slc;
 			slc.EnableCache(false);
 			const NkString src(kNuanceurNkSL);
-			const NkSLCompileResult vk = slc.Compile(src, NkSLStage::NK_COMPUTE, NkSLTarget::NK_GLSL_VULKAN);
+			const NkSLCompileResult vk = slc.Compile(src, NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_GLSL_Vulkan);
 			const bool okVk = vk.success && vk.source.Contains("#extension GL_EXT_ray_query : require") &&
 							  vk.source.Contains("uniform accelerationStructureEXT tlas") && vk.source.Contains("rayQueryEXT q") &&
 							  vk.source.Contains("rayQueryInitializeEXT(") && vk.source.Contains("gl_RayFlagsOpaqueEXT");
@@ -140,7 +140,7 @@ namespace nkentseu {
 				for (uint32 k = 0; k < vk.errors.Size() && k < 4; ++k)
 					NkPrintfOutput("[rtx-banc]   NkSL, ligne %u : %s\n", (unsigned)vk.errors[k].line, vk.errors[k].message.CStr());
 			verdict(okVk, "NkSL -> GLSL Vulkan : extension, types et fonctions EXT", okVk ? 1.0 : 0.0, 1.0);
-			const NkSLCompileResult sp = slc.Compile(src, NkSLStage::NK_COMPUTE, NkSLTarget::NK_SPIRV);
+			const NkSLCompileResult sp = slc.Compile(src, NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_SPIRV);
 			bool capacite = false;
 			const uint32 magique = MotSpirv(sp.bytecode, 0), version = MotSpirv(sp.bytecode, 1);
 			if (sp.success && magique == 0x07230203u) {
@@ -164,12 +164,12 @@ namespace nkentseu {
 			verdict(sp.success && capacite && version >= 0x00010400u, "NkSL -> SPIR-V : version 1.4 ou plus, capacite RayQueryKHR",
 					(float64)((version >> 8) & 0xFFu) / 10.0 + (float64)((version >> 16) & 0xFFu), 1.4);
 			// les autres cibles : un refus qui dit « non pris en charge »
-			const NkSLTarget autres[7] = {NkSLTarget::NK_GLSL,	  NkSLTarget::NK_HLSL_DX11,		  NkSLTarget::NK_HLSL_DX12,
-										  NkSLTarget::NK_MSL,	  NkSLTarget::NK_MSL_SPIRV_CROSS, NkSLTarget::NK_CPLUSPLUS,
-										  NkSLTarget::NK_BYTECODE};
+			const NkSLTarget autres[7] = {NkSLTarget::NK_SLTarget_GLSL,	  NkSLTarget::NK_SLTarget_HLSL_DX11,		  NkSLTarget::NK_SLTarget_HLSL_DX12,
+										  NkSLTarget::NK_SLTarget_MSL,	  NkSLTarget::NK_SLTarget_MSL_SPIRV_Cross, NkSLTarget::NK_SLTarget_Cplusplus,
+										  NkSLTarget::NK_SLTarget_Bytecode};
 			int32 refus = 0;
 			for (int32 t = 0; t < 7; ++t) {
-				const NkSLCompileResult r = slc.Compile(src, NkSLStage::NK_COMPUTE, autres[t]);
+				const NkSLCompileResult r = slc.Compile(src, NkSLStage::NK_SLStage_Compute, autres[t]);
 				const bool clair = !r.success && !r.errors.Empty() && r.errors[0].message.Contains("non pris en charge");
 				NkPrintfOutput("[rtx-banc]   %-16s : %s\n", NkSLTargetName(autres[t]),
 							   clair ? r.errors[0].message.CStr() : (r.success ? "ACCEPTE (aucun refus)" : "refus SANS le message attendu"));
@@ -178,8 +178,8 @@ namespace nkentseu {
 			}
 			verdict(refus == 7, "les 7 autres cibles refusent : « non pris en charge »", (float64)refus, 7.0);
 			// le temoin sans rayQuery passe toujours (HLSL DX11 et GLSL)
-			const NkSLCompileResult h = slc.Compile(NkString(kNuanceurTemoin), NkSLStage::NK_COMPUTE, NkSLTarget::NK_HLSL_DX11);
-			const NkSLCompileResult g = slc.Compile(NkString(kNuanceurTemoin), NkSLStage::NK_COMPUTE, NkSLTarget::NK_GLSL);
+			const NkSLCompileResult h = slc.Compile(NkString(kNuanceurTemoin), NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_HLSL_DX11);
+			const NkSLCompileResult g = slc.Compile(NkString(kNuanceurTemoin), NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_GLSL);
 			verdict(h.success && g.success, "temoin sans rayQuery : HLSL DX11 et GLSL compilent", (h.success && g.success) ? 1.0 : 0.0, 1.0);
 		}
 
@@ -292,15 +292,15 @@ namespace nkentseu {
 				NkBufferHandle bR, bO;
 				if (!octets.Empty() && tlas.IsValid()) {
 					NkShaderStageDesc st{};
-					st.stage = NkShaderStage::NK_COMPUTE;
+					st.stage = NkShaderStage::NK_SLStage_Compute;
 					st.spirvBinary = octets;
 					NkShaderDesc sd;
 					sd.AddStage(st);
 					sh = dev->CreateShader(sd);
 					NkDescriptorSetLayoutDesc ld;
-					ld.Add(0, NkDescriptorType::NK_ACCELERATION_STRUCTURE, NkShaderStage::NK_COMPUTE);
-					ld.Add(1, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_COMPUTE);
-					ld.Add(2, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_COMPUTE);
+					ld.Add(0, NkDescriptorType::NK_ACCELERATION_STRUCTURE, NkShaderStage::NK_SLStage_Compute);
+					ld.Add(1, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
+					ld.Add(2, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
 					layout = dev->CreateDescriptorSetLayout(ld);
 					NkComputePipelineDesc cpd;
 					cpd.shader = sh;
@@ -391,7 +391,7 @@ namespace nkentseu {
 					dev->DestroyShader(sh);
 			};
 			// (etape 1) le GLSL ecrit a la main : GLSL -> SPIR-V 1.5 (client Vulkan 1.2)
-			NkGLSLCompileResult spv = NkGLSLToSPIRV(NkShaderStage::NK_COMPUTE, kNuanceurBanc, "main", 105u);
+			NkGLSLCompileResult spv = NkGLSLToSPIRV(NkShaderStage::NK_SLStage_Compute, kNuanceurBanc, "main", 105u);
 			verdict(spv.success, "nuanceur GLSL rayQuery compile (SPIR-V 1.5)", spv.success ? (float64)spv.spirv.Size() : 0.0, 1.0);
 			if (!spv.success && spv.errorLog)
 				NkPrintfOutput("[rtx-banc] %s\n", spv.errorLog);

@@ -1,5 +1,17 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkMslConventions.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Où vont les ressources en MSL : une seule convention de numérotation, partagée par ceux qui
+ *        écrivent le MSL (NkShaderConverter::SpirvToMsl, le générateur MSL de NKSL) et par celui qui le lie
+ *        (NkMetalDevice, NkMetalCommandBuffer).
+ * @note binding N donne buffer(N), texture(N), sampler(N), le set étant ignoré ; un échantillonneur
+ *       au-delà des cases de Metal devient constexpr ; les tampons de sommets partent de kNkMslVertexBufferBase ; les
+ *       constantes poussées vont en kNkMslPushConstantBuffer. Détail et raison ci-dessous. En-tête sans
+ *       dépendance, lisible en C++ comme en Objective-C++.
+ * @ingroup NKSL
+ */
 // =============================================================================
 // NkMslConventions.h — OU VONT LES RESSOURCES EN MSL (2026-09-30)
 //
@@ -26,18 +38,29 @@
 
 namespace nkentseu {
 
-	// Premier index Metal des tampons de sommets (liaison 0 -> 26, 1 -> 27...).
-	// Au-dessus de tout binding de tampon des shaders du moteur (le plus haut : 25).
+	/**
+	 * @brief Premier index Metal des tampons de sommets (liaison 0 vers 26, 1 vers 27...).
+	 * @note Au-dessus de tout binding de tampon des nuanceurs du moteur (le plus haut : 25).
+	 */
 	static constexpr unsigned int kNkMslVertexBufferBase = 26u;
+	/**
+	 * @brief Nombre de tampons de sommets réservés à partir de kNkMslVertexBufferBase.
+	 */
 	static constexpr unsigned int kNkMslMaxVertexBuffers = 4u;
 
-	// Index Metal des push constants (setVertexBytes / setFragmentBytes).
+	/**
+	 * @brief Index Metal des constantes poussées (setVertexBytes, setFragmentBytes).
+	 */
 	static constexpr unsigned int kNkMslPushConstantBuffer = 30u;
 
-	// Samplers liables par etage (Metal) ; au-dela : sampler constexpr.
+	/**
+	 * @brief Nombre d'échantillonneurs liables par étage dans Metal ; au-delà, un échantillonneur constexpr.
+	 */
 	static constexpr unsigned int kNkMslMaxSamplerSlots = 16u;
 
-	// Textures liables par etage (macOS ; 31 sur les anciens iOS).
+	/**
+	 * @brief Nombre de textures liables par étage (macOS ; 31 sur les anciens iOS).
+	 */
 	static constexpr unsigned int kNkMslMaxTextureSlots = 128u;
 
 } // namespace nkentseu

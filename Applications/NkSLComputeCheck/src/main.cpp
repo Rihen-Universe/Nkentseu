@@ -94,7 +94,7 @@ void main() {
 // -----------------------------------------------------------------------------
 // FP16 (mixed precision, 2026-07-25) — historique : à l'origine NkSL n'avait AUCUN
 // type half/float16_t natif ici. C'est désormais livré (cf plus bas, section
-// « FP16 NATIF » + `NkSLBaseType::NK_HALF`, additif pur) : mot-clé `half`,
+// « FP16 NATIF » + `NkSLBaseType::NK_SLBaseType_Half`, additif pur) : mot-clé `half`,
 // constructeur explicite `half(x)`/`float(x)`, codegen GLSL/GLSL-Vulkan
 // (`float16_t` + extension), SPIR-V (capacité Float16 via glslang), HLSL/MSL
 // (`half` natif). Le chemin PACKED ci-dessous reste documenté et testé tel quel
@@ -174,7 +174,7 @@ void main() {
 
 // -----------------------------------------------------------------------------
 // FP16 NATIF (2026-07-25, suite) — le préalable ci-dessus est maintenant livré :
-// NkSL a un vrai type `half` (NkSLBaseType::NK_HALF, additif pur, cf NkSLTypes.h)
+// NkSL a un vrai type `half` (NkSLBaseType::NK_SLBaseType_Half, additif pur, cf NkSLTypes.h)
 // reconnu par le lexer/parser (mot-clé `half`), typé par la sémantique (constructeur
 // explicite `half(x)`/`float(x)`, cf kConstructors dans NkSLSemantic.cpp — PAS de
 // conversion implicite float<->half, comme le vrai GLSL float16_t), et généré par
@@ -234,24 +234,24 @@ void main() {
 )NKSL";
 static void CheckAtomics(NkSLCompiler &c) {
 	printf("\n[ATOMIQUES] atomicAdd / atomicMax / atomicExchange sur un membre de bloc de stockage\n");
-	const NkSLTarget targets6[] = {NkSLTarget::NK_GLSL, NkSLTarget::NK_GLSL_VULKAN, NkSLTarget::NK_SPIRV,
-								   NkSLTarget::NK_HLSL_DX11, NkSLTarget::NK_HLSL_DX12, NkSLTarget::NK_MSL};
+	const NkSLTarget targets6[] = {NkSLTarget::NK_SLTarget_GLSL, NkSLTarget::NK_SLTarget_GLSL_Vulkan, NkSLTarget::NK_SLTarget_SPIRV,
+								   NkSLTarget::NK_SLTarget_HLSL_DX11, NkSLTarget::NK_SLTarget_HLSL_DX12, NkSLTarget::NK_SLTarget_MSL};
 	for (NkSLTarget t : targets6) {
 		const char *tn = NkSLTargetName(t);
 		printf("  ... %-16s : ", tn);
 		fflush(stdout);
-		NkSLCompileResult r = c.Compile(NkString(kAtomicKernel), NkSLStage::NK_COMPUTE, t);
+		NkSLCompileResult r = c.Compile(NkString(kAtomicKernel), NkSLStage::NK_SLStage_Compute, t);
 		if (!r.success) {
 			printf("FAIL\n");
 			for (uint32 i = 0; i < r.errors.Size() && i < 5; i++)
 				printf("         ligne %u: %s\n", r.errors[i].line, r.errors[i].message.CStr());
 			continue;
 		}
-		if (t == NkSLTarget::NK_SPIRV)
+		if (t == NkSLTarget::NK_SLTarget_SPIRV)
 			printf("OK, %u mots SPIR-V (VALIDE par glslang : atomicAdd/Max/Exchange reellement compilables)\n", (unsigned)(r.bytecode.Size() / 4));
-		else if (t == NkSLTarget::NK_GLSL || t == NkSLTarget::NK_GLSL_VULKAN)
+		else if (t == NkSLTarget::NK_SLTarget_GLSL || t == NkSLTarget::NK_SLTarget_GLSL_Vulkan)
 			printf("OK, %u octets (TEXTE : atomicAdd present=%s)\n", (unsigned)r.source.Size(), r.source.Contains("atomicAdd(") ? "oui" : "NON");
-		else if (t == NkSLTarget::NK_MSL)
+		else if (t == NkSLTarget::NK_SLTarget_MSL)
 			printf("OK, %u octets (TEXTE SEUL : atomic_fetch_add_explicit present=%s)\n", (unsigned)r.source.Size(), r.source.Contains("atomic_fetch_add_explicit") ? "oui" : "NON");
 		else
 			printf("OK, %u octets (TEXTE SEUL : InterlockedAdd present=%s ; la valeur de retour d'atomicExchange n'est PAS honoree par ce generateur natif, dit)\n", (unsigned)r.source.Size(), r.source.Contains("InterlockedAdd") ? "oui" : "NON");
@@ -260,24 +260,24 @@ static void CheckAtomics(NkSLCompiler &c) {
 
 static void CheckNativeHalf(NkSLCompiler &c, const char *kernelName, const char *src) {
 	printf("\n[FP16-NATIF] %s\n", kernelName);
-	const NkSLTarget targets3[] = {NkSLTarget::NK_GLSL, NkSLTarget::NK_GLSL_VULKAN, NkSLTarget::NK_SPIRV,
-									NkSLTarget::NK_HLSL_DX11, NkSLTarget::NK_HLSL_DX12, NkSLTarget::NK_MSL};
+	const NkSLTarget targets3[] = {NkSLTarget::NK_SLTarget_GLSL, NkSLTarget::NK_SLTarget_GLSL_Vulkan, NkSLTarget::NK_SLTarget_SPIRV,
+									NkSLTarget::NK_SLTarget_HLSL_DX11, NkSLTarget::NK_SLTarget_HLSL_DX12, NkSLTarget::NK_SLTarget_MSL};
 	for (NkSLTarget t : targets3) {
 		const char *tn = NkSLTargetName(t);
 		printf("  ... %-16s : ", tn);
 		fflush(stdout);
-		NkSLCompileResult r = c.Compile(NkString(src), NkSLStage::NK_COMPUTE, t);
+		NkSLCompileResult r = c.Compile(NkString(src), NkSLStage::NK_SLStage_Compute, t);
 		if (!r.success) {
 			printf("FAIL\n");
 			for (uint32 i = 0; i < r.errors.Size() && i < 5; i++)
 				printf("         ligne %u: %s\n", r.errors[i].line, r.errors[i].message.CStr());
 			continue;
 		}
-		if (t == NkSLTarget::NK_SPIRV) {
+		if (t == NkSLTarget::NK_SLTarget_SPIRV) {
 			printf("OK, %u mots SPIR-V (VALIDÉ par le vrai glslang embarqué -> `half` natif réellement "
 				   "compilable, capacité Float16 émise par glslang lui-même)\n",
 				   (unsigned)(r.bytecode.Size() / 4));
-		} else if (t == NkSLTarget::NK_GLSL || t == NkSLTarget::NK_GLSL_VULKAN) {
+		} else if (t == NkSLTarget::NK_SLTarget_GLSL || t == NkSLTarget::NK_SLTarget_GLSL_Vulkan) {
 			bool hasType = r.source.Contains("float16_t");
 			bool hasExt = r.source.Contains("GL_EXT_shader_explicit_arithmetic_types_float16");
 			printf("OK, %u octets (TEXTE : float16_t present=%s, #extension presente=%s)\n",
@@ -295,17 +295,17 @@ static void CheckNativeHalf(NkSLCompiler &c, const char *kernelName, const char 
 static void CheckFp16(NkSLCompiler &c, const char *kernelName, const char *src) {
 	printf("\n[FP16-PACKED] %s\n", kernelName);
 	const NkSLTarget targets2[] = {
-		NkSLTarget::NK_GLSL, NkSLTarget::NK_GLSL_VULKAN, NkSLTarget::NK_SPIRV, NkSLTarget::NK_HLSL_DX11,
-		NkSLTarget::NK_HLSL_DX12, NkSLTarget::NK_MSL, NkSLTarget::NK_MSL_SPIRV_CROSS};
+		NkSLTarget::NK_SLTarget_GLSL, NkSLTarget::NK_SLTarget_GLSL_Vulkan, NkSLTarget::NK_SLTarget_SPIRV, NkSLTarget::NK_SLTarget_HLSL_DX11,
+		NkSLTarget::NK_SLTarget_HLSL_DX12, NkSLTarget::NK_SLTarget_MSL, NkSLTarget::NK_SLTarget_MSL_SPIRV_Cross};
 	for (NkSLTarget t : targets2) {
 		const char *tn = NkSLTargetName(t);
 		printf("  ... %-16s : ", tn);
 		fflush(stdout);
-		NkSLCompileResult r = c.Compile(NkString(src), NkSLStage::NK_COMPUTE, t);
-		const bool realNative = (t == NkSLTarget::NK_GLSL || t == NkSLTarget::NK_GLSL_VULKAN ||
-								 t == NkSLTarget::NK_SPIRV); // packHalf2x16/unpackHalf2x16 EXISTENT vraiment ici
+		NkSLCompileResult r = c.Compile(NkString(src), NkSLStage::NK_SLStage_Compute, t);
+		const bool realNative = (t == NkSLTarget::NK_SLTarget_GLSL || t == NkSLTarget::NK_SLTarget_GLSL_Vulkan ||
+								 t == NkSLTarget::NK_SLTarget_SPIRV); // packHalf2x16/unpackHalf2x16 EXISTENT vraiment ici
 		if (r.success) {
-			if (t == NkSLTarget::NK_SPIRV)
+			if (t == NkSLTarget::NK_SLTarget_SPIRV)
 				printf("OK, %u mots SPIR-V (VALIDÉ par glslang -> half packing réellement compilable)\n",
 					   (unsigned)(r.bytecode.Size() / 4));
 			else if (realNative)
@@ -436,8 +436,8 @@ static void CheckLiteralValues() {
 	for (const Cas &k : cas) {
 		NkSLLexer lex(NkString(k.src));
 		NkSLToken t = lex.Next();
-		const bool kindOk = k.isUint ? (t.kind == NkSLTokenKind::NK_LIT_UINT) : (t.kind == NkSLTokenKind::NK_LIT_INT);
-		const uint64 got = (t.kind == NkSLTokenKind::NK_LIT_UINT) ? t.uintVal : (uint64)t.intVal;
+		const bool kindOk = k.isUint ? (t.kind == NkSLTokenKind::NK_SLTokenKind_Lit_Uint) : (t.kind == NkSLTokenKind::NK_SLTokenKind_Lit_Int);
+		const uint64 got = (t.kind == NkSLTokenKind::NK_SLTokenKind_Lit_Uint) ? t.uintVal : (uint64)t.intVal;
 		const bool ok = kindOk && got == k.value && lex.GetErrors().Empty();
 		if (!ok)
 			printf("       (lu : kind=%u valeur=%llu erreurs=%u)\n", (unsigned)t.kind, (unsigned long long)got,
@@ -448,8 +448,8 @@ static void CheckLiteralValues() {
 	// Le décalage doit rester un opérateur, pas être avalé par le littéral.
 	NkSLLexer lex(NkString("0xF0u >> 4u"));
 	NkSLToken a = lex.Next(), op = lex.Next(), b = lex.Next();
-	Chk(a.kind == NkSLTokenKind::NK_LIT_UINT && a.uintVal == 240ull && op.kind == NkSLTokenKind::NK_OP_RSHIFT &&
-			b.kind == NkSLTokenKind::NK_LIT_UINT && b.uintVal == 4ull,
+	Chk(a.kind == NkSLTokenKind::NK_SLTokenKind_Lit_Uint && a.uintVal == 240ull && op.kind == NkSLTokenKind::NK_SLTokenKind_Op_Right_Shift &&
+			b.kind == NkSLTokenKind::NK_SLTokenKind_Lit_Uint && b.uintVal == 4ull,
 		"« 0xF0u >> 4u » se découpe en 240u, >>, 4u");
 }
 
@@ -459,8 +459,8 @@ static void CheckHexEquivalence(NkSLCompiler &c, const NkSLTarget *targets, int 
 	for (int i = 0; i < nt; ++i) {
 		const NkSLTarget t = targets[i];
 		const char *tn = NkSLTargetName(t);
-		NkSLCompileResult h = c.Compile(NkString(kHexMasks), NkSLStage::NK_COMPUTE, t);
-		NkSLCompileResult d = c.Compile(NkString(kDecMasks), NkSLStage::NK_COMPUTE, t);
+		NkSLCompileResult h = c.Compile(NkString(kHexMasks), NkSLStage::NK_SLStage_Compute, t);
+		NkSLCompileResult d = c.Compile(NkString(kDecMasks), NkSLStage::NK_SLStage_Compute, t);
 		if (!h.success) {
 			printf("  ... %-16s : le noyau HEXA a été REFUSÉ\n", tn);
 			for (uint32 e = 0; e < h.errors.Size() && e < 3; ++e)
@@ -470,14 +470,14 @@ static void CheckHexEquivalence(NkSLCompiler &c, const NkSLTarget *targets, int 
 			continue;
 		}
 		bool same;
-		if (t == NkSLTarget::NK_SPIRV)
+		if (t == NkSLTarget::NK_SLTarget_SPIRV)
 			same = d.success && h.bytecode.Size() == d.bytecode.Size() && h.bytecode.Size() > 0 &&
 				   memcmp(h.bytecode.Data(), d.bytecode.Data(), h.bytecode.Size()) == 0;
 		else
 			same = d.success && h.source == d.source;
 		printf("  ... %-16s : %s (%u %s)\n", tn, same ? "identique au décimal" : "DIVERGENT",
-			   (unsigned)(t == NkSLTarget::NK_SPIRV ? h.bytecode.Size() / 4 : h.source.Size()),
-			   t == NkSLTarget::NK_SPIRV ? "mots SPIR-V" : "octets");
+			   (unsigned)(t == NkSLTarget::NK_SLTarget_SPIRV ? h.bytecode.Size() / 4 : h.source.Size()),
+			   t == NkSLTarget::NK_SLTarget_SPIRV ? "mots SPIR-V" : "octets");
 		Chk(same, tn);
 	}
 }
@@ -518,7 +518,7 @@ void main() {
     O.data[0] = 0xZZu;
 }
 )NKSL";
-	NkSLCompileResult r = c.Compile(NkString(kBad), NkSLStage::NK_COMPUTE, NkSLTarget::NK_GLSL_VULKAN);
+	NkSLCompileResult r = c.Compile(NkString(kBad), NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_GLSL_Vulkan);
 	bool located = false;
 	for (uint32 i = 0; i < r.errors.Size(); ++i) {
 		printf("       ligne %u col %u : %s\n", r.errors[i].line, r.errors[i].column, r.errors[i].message.CStr());
@@ -578,7 +578,7 @@ static void CheckSharedMemory(NkSLCompiler &c, const NkSLTarget *targets, int nt
 	for (int i = 0; i < nt; ++i) {
 		const NkSLTarget t = targets[i];
 		const char *tn = NkSLTargetName(t);
-		NkSLCompileResult r = c.Compile(NkString(kSharedReduce), NkSLStage::NK_COMPUTE, t);
+		NkSLCompileResult r = c.Compile(NkString(kSharedReduce), NkSLStage::NK_SLStage_Compute, t);
 		if (!r.success) {
 			for (uint32 e = 0; e < r.errors.Size() && e < 3; ++e)
 				printf("         ligne %u col %u : %s\n", r.errors[e].line, r.errors[e].column,
@@ -586,7 +586,7 @@ static void CheckSharedMemory(NkSLCompiler &c, const NkSLTarget *targets, int nt
 			Chk(false, tn);
 			continue;
 		}
-		if (t == NkSLTarget::NK_SPIRV) {
+		if (t == NkSLTarget::NK_SLTarget_SPIRV) {
 			// Le SPIR-V est produit par le vrai glslang embarqué : s'il sort, la
 			// déclaration `shared` et la barrière sont réellement COMPILABLES, pas
 			// seulement bien orthographiées.
@@ -598,12 +598,12 @@ static void CheckSharedMemory(NkSLCompiler &c, const NkSLTarget *targets, int nt
 			// PERDU le qualificateur : la variable redeviendrait locale à chaque
 			// thread et le noyau donnerait un résultat faux sans rien signaler.
 			const char *needle = "shared";
-			if (t == NkSLTarget::NK_MSL || t == NkSLTarget::NK_MSL_SPIRV_CROSS)
+			if (t == NkSLTarget::NK_SLTarget_MSL || t == NkSLTarget::NK_SLTarget_MSL_SPIRV_Cross)
 				needle = "threadgroup";
 			// HLSL : on exige le mot ENTIER `groupshared`. Chercher « shared » seul
 			// laisserait passer un générateur qui écrirait `shared` tel quel (mot-clé
 			// inconnu de HLSL) — le sous-mot ne prouve rien, le mot exact si.
-			else if (t == NkSLTarget::NK_HLSL_DX11 || t == NkSLTarget::NK_HLSL_DX12)
+			else if (t == NkSLTarget::NK_SLTarget_HLSL_DX11 || t == NkSLTarget::NK_SLTarget_HLSL_DX12)
 				needle = "groupshared";
 			const bool found = r.source.Find(needle) != NkString::npos;
 			printf("  ... %-16s : OK, %u octets (« %s » présent = %s)\n", tn, (unsigned)r.source.Size(), needle,
@@ -622,7 +622,7 @@ static void Convert(NkSLCompiler &c, const char *shaderName, const char *src, Nk
 	NkSLCompileResult r = c.Compile(NkString(src), stage, t);
 	if (r.success) {
 		++g_ok;
-		if (t == NkSLTarget::NK_SPIRV) {
+		if (t == NkSLTarget::NK_SLTarget_SPIRV) {
 			const unsigned bin = (unsigned)r.bytecode.Size();
 			printf("OK (SPIR-V binaire : %u mots)\n", bin / 4);
 		} else {
@@ -640,13 +640,13 @@ static void Convert(NkSLCompiler &c, const char *shaderName, const char *src, Nk
 
 int main(int argc, char **argv) {
 	const NkSLTarget targets[] = {
-		NkSLTarget::NK_GLSL,		   // 0 OpenGL compute
-		NkSLTarget::NK_GLSL_VULKAN,	   // 1 Vulkan compute (GLSL)
-		NkSLTarget::NK_SPIRV,		   // 2 Vulkan compute (SPIR-V binaire)
-		NkSLTarget::NK_HLSL_DX11,	   // 3 DX11 compute (CS 5.0)
-		NkSLTarget::NK_HLSL_DX12,	   // 4 DX12 compute (SM6+)
-		NkSLTarget::NK_MSL,			   // 5 Metal compute (kernel, natif)
-		NkSLTarget::NK_MSL_SPIRV_CROSS // 6 Metal compute (via SPIRV-Cross)
+		NkSLTarget::NK_SLTarget_GLSL,		   // 0 OpenGL compute
+		NkSLTarget::NK_SLTarget_GLSL_Vulkan,	   // 1 Vulkan compute (GLSL)
+		NkSLTarget::NK_SLTarget_SPIRV,		   // 2 Vulkan compute (SPIR-V binaire)
+		NkSLTarget::NK_SLTarget_HLSL_DX11,	   // 3 DX11 compute (CS 5.0)
+		NkSLTarget::NK_SLTarget_HLSL_DX12,	   // 4 DX12 compute (SM6+)
+		NkSLTarget::NK_SLTarget_MSL,			   // 5 Metal compute (kernel, natif)
+		NkSLTarget::NK_SLTarget_MSL_SPIRV_Cross // 6 Metal compute (via SPIRV-Cross)
 	};
 	const int NT = (int)(sizeof(targets) / sizeof(targets[0]));
 
@@ -655,9 +655,9 @@ int main(int argc, char **argv) {
 
 	// Mode dump : argv[1]="dump" -> affiche le MSL généré du VS et du FS (preuve).
 	if (argc > 1 && NkString(argv[1]) == NkString("dump")) {
-		NkSLCompileResult vs = c.Compile(NkString(kVS), NkSLStage::NK_VERTEX, NkSLTarget::NK_MSL);
-		NkSLCompileResult fs = c.Compile(NkString(kFS), NkSLStage::NK_FRAGMENT, NkSLTarget::NK_MSL);
-		NkSLCompileResult cs = c.Compile(NkString(kMatmul), NkSLStage::NK_COMPUTE, NkSLTarget::NK_MSL);
+		NkSLCompileResult vs = c.Compile(NkString(kVS), NkSLStage::NK_SLStage_Vertex, NkSLTarget::NK_SLTarget_MSL);
+		NkSLCompileResult fs = c.Compile(NkString(kFS), NkSLStage::NK_SLStage_Fragment, NkSLTarget::NK_SLTarget_MSL);
+		NkSLCompileResult cs = c.Compile(NkString(kMatmul), NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_MSL);
 		printf("===== VS -> MSL (Metal) =====\n%s\n", vs.success ? vs.source.CStr() : "ECHEC");
 		printf("\n===== FS -> MSL (Metal) =====\n%s\n", fs.success ? fs.source.CStr() : "ECHEC");
 		printf("\n===== Matmul (compute) -> MSL (Metal) =====\n%s\n", cs.success ? cs.source.CStr() : "ECHEC");
@@ -673,26 +673,26 @@ int main(int argc, char **argv) {
 		}
 		NkSLTarget t = targets[idx];
 		printf("[cible %d = %s]\n", idx, NkSLTargetName(t));
-		Convert(c, "VecAdd(cs)", kVecAdd, NkSLStage::NK_COMPUTE, t, false);
-		Convert(c, "Matmul(cs)", kMatmul, NkSLStage::NK_COMPUTE, t, false);
-		Convert(c, "VS(vertex)", kVS, NkSLStage::NK_VERTEX, t, false);
-		Convert(c, "FS(frag)", kFS, NkSLStage::NK_FRAGMENT, t, false);
+		Convert(c, "VecAdd(cs)", kVecAdd, NkSLStage::NK_SLStage_Compute, t, false);
+		Convert(c, "Matmul(cs)", kMatmul, NkSLStage::NK_SLStage_Compute, t, false);
+		Convert(c, "VS(vertex)", kVS, NkSLStage::NK_SLStage_Vertex, t, false);
+		Convert(c, "FS(frag)", kFS, NkSLStage::NK_SLStage_Fragment, t, false);
 		return g_fail;
 	}
 
 	printf("=== NkSLComputeCheck — conversion NkSL (compute + VS + FS) vers tous backends ===\n\n");
 	printf("[COMPUTE] VecAdd\n");
 	for (NkSLTarget t : targets)
-		Convert(c, "VecAdd(cs)", kVecAdd, NkSLStage::NK_COMPUTE, t, false);
+		Convert(c, "VecAdd(cs)", kVecAdd, NkSLStage::NK_SLStage_Compute, t, false);
 	printf("\n[COMPUTE] Matmul\n");
 	for (NkSLTarget t : targets)
-		Convert(c, "Matmul(cs)", kMatmul, NkSLStage::NK_COMPUTE, t, false);
+		Convert(c, "Matmul(cs)", kMatmul, NkSLStage::NK_SLStage_Compute, t, false);
 	printf("\n[VERTEX] VS\n");
 	for (NkSLTarget t : targets)
-		Convert(c, "VS(vertex)", kVS, NkSLStage::NK_VERTEX, t, false);
+		Convert(c, "VS(vertex)", kVS, NkSLStage::NK_SLStage_Vertex, t, false);
 	printf("\n[FRAGMENT] FS\n");
 	for (NkSLTarget t : targets)
-		Convert(c, "FS(frag)", kFS, NkSLStage::NK_FRAGMENT, t, false);
+		Convert(c, "FS(frag)", kFS, NkSLStage::NK_SLStage_Fragment, t, false);
 	printf("\n=== Résultat : %d OK, %d échec(s) ===\n", g_ok, g_fail);
 
 	printf("\n\n=== LITTÉRAUX HEXADÉCIMAUX / BINAIRES (0x, 0b) ===\n");

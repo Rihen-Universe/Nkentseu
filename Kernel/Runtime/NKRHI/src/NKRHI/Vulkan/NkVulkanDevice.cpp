@@ -1883,24 +1883,24 @@ namespace nkentseu {
 		auto toVkStageFlags = [](NkShaderStage stages) -> VkShaderStageFlags {
 			const uint32 bits = (uint32)stages;
 			VkShaderStageFlags out = 0;
-			if (bits & (uint32)NkShaderStage::NK_VERTEX)
+			if (bits & (uint32)NkShaderStage::NK_SLStage_Vertex)
 				out |= VK_SHADER_STAGE_VERTEX_BIT;
-			if (bits & (uint32)NkShaderStage::NK_FRAGMENT)
+			if (bits & (uint32)NkShaderStage::NK_SLStage_Fragment)
 				out |= VK_SHADER_STAGE_FRAGMENT_BIT;
-			if (bits & (uint32)NkShaderStage::NK_GEOMETRY)
+			if (bits & (uint32)NkShaderStage::NK_SLStage_Geometry)
 				out |= VK_SHADER_STAGE_GEOMETRY_BIT;
-			if (bits & (uint32)NkShaderStage::NK_TESS_CTRL)
+			if (bits & (uint32)NkShaderStage::NK_SLStage_Tess_Ctrl)
 				out |= VK_SHADER_STAGE_TESSELLATION_CONTROL_BIT;
-			if (bits & (uint32)NkShaderStage::NK_TESS_EVAL)
+			if (bits & (uint32)NkShaderStage::NK_SLStage_Tess_Eval)
 				out |= VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT;
-			if (bits & (uint32)NkShaderStage::NK_COMPUTE)
+			if (bits & (uint32)NkShaderStage::NK_SLStage_Compute)
 				out |= VK_SHADER_STAGE_COMPUTE_BIT;
 #ifdef VK_SHADER_STAGE_MESH_BIT_EXT
-			if (bits & (uint32)NkShaderStage::NK_MESH)
+			if (bits & (uint32)NkShaderStage::NK_SLStage_Mesh)
 				out |= VK_SHADER_STAGE_MESH_BIT_EXT;
 #endif
 #ifdef VK_SHADER_STAGE_TASK_BIT_EXT
-			if (bits & (uint32)NkShaderStage::NK_TASK)
+			if (bits & (uint32)NkShaderStage::NK_SLStage_Task)
 				out |= VK_SHADER_STAGE_TASK_BIT_EXT;
 #endif
 			return out != 0 ? out : VK_SHADER_STAGE_ALL;
@@ -2427,24 +2427,24 @@ namespace nkentseu {
 		auto toVkStageFlags = [](NkShaderStage stages) -> VkShaderStageFlags {
 			const uint32 bits = (uint32)stages;
 			VkShaderStageFlags out = 0;
-			if (bits & (uint32)NkShaderStage::NK_VERTEX)
+			if (bits & (uint32)NkShaderStage::NK_SLStage_Vertex)
 				out |= VK_SHADER_STAGE_VERTEX_BIT;
-			if (bits & (uint32)NkShaderStage::NK_FRAGMENT)
+			if (bits & (uint32)NkShaderStage::NK_SLStage_Fragment)
 				out |= VK_SHADER_STAGE_FRAGMENT_BIT;
-			if (bits & (uint32)NkShaderStage::NK_GEOMETRY)
+			if (bits & (uint32)NkShaderStage::NK_SLStage_Geometry)
 				out |= VK_SHADER_STAGE_GEOMETRY_BIT;
-			if (bits & (uint32)NkShaderStage::NK_TESS_CTRL)
+			if (bits & (uint32)NkShaderStage::NK_SLStage_Tess_Ctrl)
 				out |= VK_SHADER_STAGE_TESSELLATION_CONTROL_BIT;
-			if (bits & (uint32)NkShaderStage::NK_TESS_EVAL)
+			if (bits & (uint32)NkShaderStage::NK_SLStage_Tess_Eval)
 				out |= VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT;
-			if (bits & (uint32)NkShaderStage::NK_COMPUTE)
+			if (bits & (uint32)NkShaderStage::NK_SLStage_Compute)
 				out |= VK_SHADER_STAGE_COMPUTE_BIT;
 #ifdef VK_SHADER_STAGE_MESH_BIT_EXT
-			if (bits & (uint32)NkShaderStage::NK_MESH)
+			if (bits & (uint32)NkShaderStage::NK_SLStage_Mesh)
 				out |= VK_SHADER_STAGE_MESH_BIT_EXT;
 #endif
 #ifdef VK_SHADER_STAGE_TASK_BIT_EXT
-			if (bits & (uint32)NkShaderStage::NK_TASK)
+			if (bits & (uint32)NkShaderStage::NK_SLStage_Task)
 				out |= VK_SHADER_STAGE_TASK_BIT_EXT;
 #endif
 			return out != 0 ? out : VK_SHADER_STAGE_ALL;
@@ -3504,17 +3504,17 @@ namespace nkentseu {
 
 	VkShaderStageFlagBits NkVulkanDevice::ToVkShaderStage(NkShaderStage s) {
 		switch (s) {
-			case NkShaderStage::NK_VERTEX:
+			case NkShaderStage::NK_SLStage_Vertex:
 				return VK_SHADER_STAGE_VERTEX_BIT;
-			case NkShaderStage::NK_FRAGMENT:
+			case NkShaderStage::NK_SLStage_Fragment:
 				return VK_SHADER_STAGE_FRAGMENT_BIT;
-			case NkShaderStage::NK_GEOMETRY:
+			case NkShaderStage::NK_SLStage_Geometry:
 				return VK_SHADER_STAGE_GEOMETRY_BIT;
-			case NkShaderStage::NK_TESS_CTRL:
+			case NkShaderStage::NK_SLStage_Tess_Ctrl:
 				return VK_SHADER_STAGE_TESSELLATION_CONTROL_BIT;
-			case NkShaderStage::NK_TESS_EVAL:
+			case NkShaderStage::NK_SLStage_Tess_Eval:
 				return VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT;
-			case NkShaderStage::NK_COMPUTE:
+			case NkShaderStage::NK_SLStage_Compute:
 				return VK_SHADER_STAGE_COMPUTE_BIT;
 			default:
 				return VK_SHADER_STAGE_ALL;

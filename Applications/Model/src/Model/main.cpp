@@ -146,8 +146,8 @@ static NkShaderHandle LoadShadersForAPI(NkIDevice *device, NkGraphicsApi api) {
 				logger.Error("[Shader] OpenGL : échec chargement des fichiers GLSL");
 				return {};
 			}
-			shaderDesc.AddGLSL(NkShaderStage::NK_VERTEX, vert.source.CStr(), "main");
-			shaderDesc.AddGLSL(NkShaderStage::NK_FRAGMENT, frag.source.CStr(), "main");
+			shaderDesc.AddGLSL(NkShaderStage::NK_SLStage_Vertex, vert.source.CStr(), "main");
+			shaderDesc.AddGLSL(NkShaderStage::NK_SLStage_Fragment, frag.source.CStr(), "main");
 			break;
 		// ── Vulkan ────────────────────────────────────────────────────────────
 		// Vulkan n'accepte que du SPIR-V binaire. NkShaderConverter compile les
@@ -156,7 +156,7 @@ static NkShaderHandle LoadShadersForAPI(NkIDevice *device, NkGraphicsApi api) {
 		// ⚠️ PIÈGE : LoadAsSpirv déduit le stage depuis l'avant-dernière extension.
 		//    "triangle.vert.vk.glsl" → StageExt = "vk" → stage inconnu → vertex !
 		//    Il faut donc charger le source puis appeler GlslToSpirv avec le stage
-		//    explicite : NkSLStage::NK_VERTEX et NkSLStage::NK_FRAGMENT.
+		//    explicite : NkSLStage::NK_SLStage_Vertex et NkSLStage::NK_SLStage_Fragment.
 		case NkGraphicsApi::NK_GFX_API_VULKAN:
 			vertSrc = NkShaderConverter::LoadFile("Resources/Shaders/Model/triangle.vert.vk.glsl");
 			fragSrc = NkShaderConverter::LoadFile("Resources/Shaders/Model/triangle.frag.vk.glsl");
@@ -165,8 +165,8 @@ static NkShaderHandle LoadShadersForAPI(NkIDevice *device, NkGraphicsApi api) {
 				return {};
 			}
 			// Compilation explicite avec le stage correct
-			vert = NkShaderConverter::GlslToSpirv(vertSrc.source, NkSLStage::NK_VERTEX, "triangle.vert");
-			frag = NkShaderConverter::GlslToSpirv(fragSrc.source, NkSLStage::NK_FRAGMENT, "triangle.frag");
+			vert = NkShaderConverter::GlslToSpirv(vertSrc.source, NkSLStage::NK_SLStage_Vertex, "triangle.vert");
+			frag = NkShaderConverter::GlslToSpirv(fragSrc.source, NkSLStage::NK_SLStage_Fragment, "triangle.frag");
 			if (!vert.success || !frag.success) {
 				logger.Error("[Shader] Vulkan : échec compilation GLSL → SPIR-V");
 				logger.Error("[Shader] Vert errors: {0}", vert.errors.CStr());
@@ -174,8 +174,8 @@ static NkShaderHandle LoadShadersForAPI(NkIDevice *device, NkGraphicsApi api) {
 				return {};
 			}
 			// AddSPIRV copie le binaire → pas de problème de durée de vie
-			shaderDesc.AddSPIRV(NkShaderStage::NK_VERTEX, vert.binary.Data(), vert.binary.Size());
-			shaderDesc.AddSPIRV(NkShaderStage::NK_FRAGMENT, frag.binary.Data(), frag.binary.Size());
+			shaderDesc.AddSPIRV(NkShaderStage::NK_SLStage_Vertex, vert.binary.Data(), vert.binary.Size());
+			shaderDesc.AddSPIRV(NkShaderStage::NK_SLStage_Fragment, frag.binary.Data(), frag.binary.Size());
 			break;
 
 		// ── DirectX 11 ────────────────────────────────────────────────────────
@@ -190,8 +190,8 @@ static NkShaderHandle LoadShadersForAPI(NkIDevice *device, NkGraphicsApi api) {
 				logger.Error("[Shader] DX11 : échec chargement des fichiers HLSL");
 				return {};
 			}
-			shaderDesc.AddHLSL(NkShaderStage::NK_VERTEX, vert.source.CStr(), "VSMain");
-			shaderDesc.AddHLSL(NkShaderStage::NK_FRAGMENT, frag.source.CStr(), "PSMain");
+			shaderDesc.AddHLSL(NkShaderStage::NK_SLStage_Vertex, vert.source.CStr(), "VSMain");
+			shaderDesc.AddHLSL(NkShaderStage::NK_SLStage_Fragment, frag.source.CStr(), "PSMain");
 			break;
 
 		// ── DirectX 12 ────────────────────────────────────────────────────────
@@ -202,8 +202,8 @@ static NkShaderHandle LoadShadersForAPI(NkIDevice *device, NkGraphicsApi api) {
 				logger.Error("[Shader] DX12 : échec chargement des fichiers HLSL");
 				return {};
 			}
-			shaderDesc.AddHLSL(NkShaderStage::NK_VERTEX, vert.source.CStr(), "VSMain");
-			shaderDesc.AddHLSL(NkShaderStage::NK_FRAGMENT, frag.source.CStr(), "PSMain");
+			shaderDesc.AddHLSL(NkShaderStage::NK_SLStage_Vertex, vert.source.CStr(), "VSMain");
+			shaderDesc.AddHLSL(NkShaderStage::NK_SLStage_Fragment, frag.source.CStr(), "PSMain");
 			break;
 
 		case NkGraphicsApi::NK_GFX_API_SOFTWARE: {
@@ -223,8 +223,8 @@ static NkShaderHandle LoadShadersForAPI(NkIDevice *device, NkGraphicsApi api) {
 			//     return {frag.color.r, frag.color.g, frag.color.b, 1.f};
 			// });
 
-			// shaderDesc.AddSWFn(NkShaderStage::NK_ShaderStage_Vertex, static_cast<const void*>(vsFn));
-			// shaderDesc.AddSWFn(NkShaderStage::NK_ShaderStage_Fragment, static_cast<const void*>(fsFn));
+			// shaderDesc.AddSWFn(NkShaderStage::NK_SLStage_Vertex, static_cast<const void*>(vsFn));
+			// shaderDesc.AddSWFn(NkShaderStage::NK_SLStage_Fragment, static_cast<const void*>(fsFn));
 
 			// sksl::NkSkSLBinary bin;
 			// bool loaded = false;
@@ -272,8 +272,8 @@ static NkShaderHandle LoadShadersForAPI(NkIDevice *device, NkGraphicsApi api) {
 			// // Créer les pointeurs heap — NkSoftwareDevice::CreateShader() fait delete
 			// auto* vsFn = new NkVertexShaderSoftware(traits::NkMove(compiled.vertFn));
 			// auto* psFn = new NkPixelShaderSoftware(traits::NkMove(compiled.fragFn));
-			// shaderDesc.AddSWFn(NkShaderStage::NK_ShaderStage_Vertex,   static_cast<const void*>(vsFn));
-			// shaderDesc.AddSWFn(NkShaderStage::NK_ShaderStage_Fragment,  static_cast<const void*>(psFn));
+			// shaderDesc.AddSWFn(NkShaderStage::NK_SLStage_Vertex,   static_cast<const void*>(vsFn));
+			// shaderDesc.AddSWFn(NkShaderStage::NK_SLStage_Fragment,  static_cast<const void*>(psFn));
 
 			// Stride fixe NkVertex2D : float x,y + float u,v + uint8 r,g,b,a = 20 bytes
 			//             constexpr uint32 kNkVertex2DStride = 20;
@@ -299,7 +299,7 @@ static NkShaderHandle LoadShadersForAPI(NkIDevice *device, NkGraphicsApi api) {
 
 			//                 constexpr const char* kFallback = R"nksl(
 			// // triangle.sw.sksl
-			// // Source NkSL compilée par NkSLCompiler vers C++ (NK_CPLUSPLUS target)
+			// // Source NkSL compilée par NkSLCompiler vers C++ (NK_SLTarget_Cplusplus target)
 			// // Compatible avec NkSoftwareDevice via NkSWVertexShader / NkSWPixelShader
 			// //
 			// // Layout NkVertex2D (stride=20) :
@@ -346,8 +346,8 @@ static NkShaderHandle LoadShadersForAPI(NkIDevice *device, NkGraphicsApi api) {
 			//             auto* vsFn = new NkVertexShaderSoftware(traits::NkMove(compiled.vertFn));
 			//             auto* psFn = new NkPixelShaderSoftware (traits::NkMove(compiled.fragFn));
 
-			//             shaderDesc.AddSWFn(NkShaderStage::NK_ShaderStage_Vertex, static_cast<const void*>(vsFn));
-			//             shaderDesc.AddSWFn(NkShaderStage::NK_ShaderStage_Fragment, static_cast<const void*>(psFn));
+			//             shaderDesc.AddSWFn(NkShaderStage::NK_SLStage_Vertex, static_cast<const void*>(vsFn));
+			//             shaderDesc.AddSWFn(NkShaderStage::NK_SLStage_Fragment, static_cast<const void*>(psFn));
 			// Stride exact = sizeof(Vertex) = sizeof(NkVec2f) + sizeof(NkVec3f) = 20
 			swbridge::NkSWBridgeResult compiled;
 			bool loaded = false;
@@ -412,8 +412,8 @@ static NkShaderHandle LoadShadersForAPI(NkIDevice *device, NkGraphicsApi api) {
 
 			auto *vsFn = new NkVertexShaderSoftware(traits::NkMove(compiled.vertFn));
 			auto *psFn = new NkPixelShaderSoftware(traits::NkMove(compiled.fragFn));
-			shaderDesc.AddSWFn(NkShaderStage::NK_VERTEX, static_cast<const void *>(vsFn));
-			shaderDesc.AddSWFn(NkShaderStage::NK_FRAGMENT, static_cast<const void *>(psFn));
+			shaderDesc.AddSWFn(NkShaderStage::NK_SLStage_Vertex, static_cast<const void *>(vsFn));
+			shaderDesc.AddSWFn(NkShaderStage::NK_SLStage_Fragment, static_cast<const void *>(psFn));
 			break;
 		}
 

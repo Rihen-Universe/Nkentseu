@@ -382,28 +382,28 @@ class NkSLShaderProvider {
 			// Construire le NkShaderDesc selon le langage cible
 			switch (opts.targetLanguage) {
 				case NkSLTargetLanguage::GLSL:
-					result.AddGLSL(NkShaderStage::NK_VERTEX, cres.vertexSource.CStr());
-					result.AddGLSL(NkShaderStage::NK_FRAGMENT, cres.fragmentSource.CStr());
+					result.AddGLSL(NkShaderStage::NK_SLStage_Vertex, cres.vertexSource.CStr());
+					result.AddGLSL(NkShaderStage::NK_SLStage_Fragment, cres.fragmentSource.CStr());
 					logger.Info("[NkSL] Compilé → GLSL OK\n");
 					break;
 				case NkSLTargetLanguage::HLSL:
-					result.AddHLSL(NkShaderStage::NK_VERTEX, cres.vertexSource.CStr(), "VSMain");
-					result.AddHLSL(NkShaderStage::NK_FRAGMENT, cres.fragmentSource.CStr(), "PSMain");
+					result.AddHLSL(NkShaderStage::NK_SLStage_Vertex, cres.vertexSource.CStr(), "VSMain");
+					result.AddHLSL(NkShaderStage::NK_SLStage_Fragment, cres.fragmentSource.CStr(), "PSMain");
 					logger.Info("[NkSL] Compilé → HLSL OK\n");
 					break;
 				case NkSLTargetLanguage::SPIRV:
 					if (!cres.spirvVertex.IsEmpty())
-						result.AddSPIRV(NkShaderStage::NK_VERTEX, cres.spirvVertex.Data(),
+						result.AddSPIRV(NkShaderStage::NK_SLStage_Vertex, cres.spirvVertex.Data(),
 										(uint64)cres.spirvVertex.Size() * sizeof(uint32));
 					if (!cres.spirvFragment.IsEmpty())
-						result.AddSPIRV(NkShaderStage::NK_FRAGMENT, cres.spirvFragment.Data(),
+						result.AddSPIRV(NkShaderStage::NK_SLStage_Fragment, cres.spirvFragment.Data(),
 										(uint64)cres.spirvFragment.Size() * sizeof(uint32));
 					logger.Info("[NkSL] Compilé → SPIR-V OK ({0} mots vert, {1} mots frag)\n", cres.spirvVertex.Size(),
 								cres.spirvFragment.Size());
 					break;
 				case NkSLTargetLanguage::MSL:
-					result.AddMSL(NkShaderStage::NK_VERTEX, cres.vertexSource.CStr(), "vmain");
-					result.AddMSL(NkShaderStage::NK_FRAGMENT, cres.fragmentSource.CStr(), "fmain");
+					result.AddMSL(NkShaderStage::NK_SLStage_Vertex, cres.vertexSource.CStr(), "vmain");
+					result.AddMSL(NkShaderStage::NK_SLStage_Fragment, cres.fragmentSource.CStr(), "fmain");
 					logger.Info("[NkSL] Compilé → MSL OK\n");
 					break;
 				default:
@@ -464,23 +464,23 @@ static NkShaderDesc MakeMainShaderDesc(NkGraphicsApi api) {
 	logger.Info("[RHIFullDemo] NkSL non disponible → fallback hardcodé pour {0}\n", NkGraphicsApiName(api));
 	switch (api) {
 		case NkGraphicsApi::NK_GFX_API_VULKAN:
-			sd.AddSPIRV(NkShaderStage::NK_VERTEX, kVkRHIFullDemoVertSpv,
+			sd.AddSPIRV(NkShaderStage::NK_SLStage_Vertex, kVkRHIFullDemoVertSpv,
 						(uint64)kVkRHIFullDemoVertSpvWordCount * sizeof(uint32));
-			sd.AddSPIRV(NkShaderStage::NK_FRAGMENT, kVkRHIFullDemoFragSpv,
+			sd.AddSPIRV(NkShaderStage::NK_SLStage_Fragment, kVkRHIFullDemoFragSpv,
 						(uint64)kVkRHIFullDemoFragSpvWordCount * sizeof(uint32));
 			break;
 		case NkGraphicsApi::NK_GFX_API_DX11:
 		case NkGraphicsApi::NK_GFX_API_DX12:
-			sd.AddHLSL(NkShaderStage::NK_VERTEX, kHLSL_VS, "VSMain");
-			sd.AddHLSL(NkShaderStage::NK_FRAGMENT, kHLSL_PS, "PSMain");
+			sd.AddHLSL(NkShaderStage::NK_SLStage_Vertex, kHLSL_VS, "VSMain");
+			sd.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kHLSL_PS, "PSMain");
 			break;
 		case NkGraphicsApi::NK_GFX_API_METAL:
-			sd.AddMSL(NkShaderStage::NK_VERTEX, kMSL_Shaders, "vmain");
-			sd.AddMSL(NkShaderStage::NK_FRAGMENT, kMSL_Shaders, "fmain");
+			sd.AddMSL(NkShaderStage::NK_SLStage_Vertex, kMSL_Shaders, "vmain");
+			sd.AddMSL(NkShaderStage::NK_SLStage_Fragment, kMSL_Shaders, "fmain");
 			break;
 		default: // OpenGL + Software
-			sd.AddGLSL(NkShaderStage::NK_VERTEX, kGLSL_Vert);
-			sd.AddGLSL(NkShaderStage::NK_FRAGMENT, kGLSL_Frag);
+			sd.AddGLSL(NkShaderStage::NK_SLStage_Vertex, kGLSL_Vert);
+			sd.AddGLSL(NkShaderStage::NK_SLStage_Fragment, kGLSL_Frag);
 			break;
 	}
 	return sd;
@@ -491,13 +491,13 @@ static NkShaderDesc MakeShadowShaderDesc(NkGraphicsApi api) {
 	sd.debugName = "ShadowDepth";
 	switch (api) {
 		case NkGraphicsApi::NK_GFX_API_OPENGL:
-			sd.AddGLSL(NkShaderStage::NK_VERTEX, kGLSL_ShadowVert);
-			sd.AddGLSL(NkShaderStage::NK_FRAGMENT, kGLSL_ShadowFrag);
+			sd.AddGLSL(NkShaderStage::NK_SLStage_Vertex, kGLSL_ShadowVert);
+			sd.AddGLSL(NkShaderStage::NK_SLStage_Fragment, kGLSL_ShadowFrag);
 			break;
 		case NkGraphicsApi::NK_GFX_API_DX11:
 		case NkGraphicsApi::NK_GFX_API_DX12:
-			sd.AddHLSL(NkShaderStage::NK_VERTEX, kHLSL_ShadowVS);
-			sd.AddHLSL(NkShaderStage::NK_FRAGMENT, kHLSL_ShadowPS);
+			sd.AddHLSL(NkShaderStage::NK_SLStage_Vertex, kHLSL_ShadowVS);
+			sd.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kHLSL_ShadowPS);
 			break;
 		default:
 			break; // Vulkan/Metal : shadow non implémentée
@@ -569,7 +569,7 @@ int nkmain(const nkentseu::NkEntryState &state) {
 
 	// ── Descriptor Set Layout ─────────────────────────────────────────────────
 	NkDescriptorSetLayoutDesc layoutDesc;
-	layoutDesc.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_ALL_GRAPHICS);
+	layoutDesc.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_All_Graphics);
 	NkDescSetHandle hLayout = device->CreateDescriptorSetLayout(layoutDesc);
 
 	// ── Pipeline principal ────────────────────────────────────────────────────
@@ -782,8 +782,8 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	if (hasShadow && hLayout.IsValid()) {
 		device->DestroyDescriptorSetLayout(hLayout);
 		NkDescriptorSetLayoutDesc ld2;
-		ld2.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_ALL_GRAPHICS);
-		ld2.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_FRAGMENT);
+		ld2.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_All_Graphics);
+		ld2.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
 		hLayout = device->CreateDescriptorSetLayout(ld2);
 	}
 

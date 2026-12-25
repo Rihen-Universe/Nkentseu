@@ -328,7 +328,7 @@ namespace nkentseu {
 		constexpr UINT kMaxSrvSlot = D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT;		 // 128
 		constexpr UINT kMaxCBufSlot = D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT; // 14 (b0..b13)
 		// (15/12/2026, rendu-tr-socle-11) L'ECHANTILLONNEUR DU DESCRIPTEUR en s<binding> (< 12), que les nuanceurs NkSL
-		// lisent pour leurs textures « wrap » (NkSLCodeGenHLSL.cpp, EchantillonneurPropre), comme Vulkan. Sans
+		// lisent pour leurs textures « wrap » (NkSLCodeGenHLSL.cpp, HasOwnSampler), comme Vulkan. Sans
 		// echantillonneur fourni : celui du bassin (wrap, s12), donc l'image d'avant. GetDescSet a deja retire ceux
 		// qui sont detruits (VerifierJeu) : aucun pointeur pendant.
 		ID3D11SamplerState *const *bassin = mDev->PoolSamplers();

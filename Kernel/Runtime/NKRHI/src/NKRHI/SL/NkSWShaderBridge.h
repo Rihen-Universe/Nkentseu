@@ -134,7 +134,7 @@ namespace nkentseu {
 		struct AttrDesc {
 				uint32 location = 0;
 				uint32 offset = 0;
-				NkSLBaseType type = NkSLBaseType::NK_FLOAT;
+				NkSLBaseType type = NkSLBaseType::NK_SLBaseType_Float;
 				uint32 bytes = 4;
 				AttrSemantic semantic = AttrSemantic::GENERIC;
 				uint32 genericSlot = 0; // index dans attrs[] pour GENERIC
@@ -151,21 +151,21 @@ namespace nkentseu {
 		 */
 		static inline uint32 ByteSize(NkSLBaseType t) {
 			switch (t) {
-				case NkSLBaseType::NK_FLOAT:
+				case NkSLBaseType::NK_SLBaseType_Float:
 					return 4;
-				case NkSLBaseType::NK_VEC2:
+				case NkSLBaseType::NK_SLBaseType_Vec2:
 					return 8;
-				case NkSLBaseType::NK_VEC3:
+				case NkSLBaseType::NK_SLBaseType_Vec3:
 					return 12;
-				case NkSLBaseType::NK_VEC4:
+				case NkSLBaseType::NK_SLBaseType_Vec4:
 					return 16;
-				case NkSLBaseType::NK_UVEC4:
+				case NkSLBaseType::NK_SLBaseType_Uvec4:
 					return 4;
-				case NkSLBaseType::NK_IVEC2:
+				case NkSLBaseType::NK_SLBaseType_Ivec2:
 					return 8;
-				case NkSLBaseType::NK_IVEC3:
+				case NkSLBaseType::NK_SLBaseType_Ivec3:
 					return 12;
-				case NkSLBaseType::NK_IVEC4:
+				case NkSLBaseType::NK_SLBaseType_Ivec4:
 					return 16;
 				default:
 					return 4;
@@ -200,25 +200,25 @@ namespace nkentseu {
 				return AttrSemantic::POSITION;
 
 			if (location == 1) {
-				if (type == NkSLBaseType::NK_VEC2)
+				if (type == NkSLBaseType::NK_SLBaseType_Vec2)
 					return AttrSemantic::UV;
-				if (type == NkSLBaseType::NK_VEC3 || type == NkSLBaseType::NK_VEC4 || type == NkSLBaseType::NK_UVEC4)
+				if (type == NkSLBaseType::NK_SLBaseType_Vec3 || type == NkSLBaseType::NK_SLBaseType_Vec4 || type == NkSLBaseType::NK_SLBaseType_Uvec4)
 					return AttrSemantic::COLOR;
 			}
 
 			if (location == 2) {
-				if (!hasUV && type == NkSLBaseType::NK_VEC2)
+				if (!hasUV && type == NkSLBaseType::NK_SLBaseType_Vec2)
 					return AttrSemantic::UV;
-				if (!hasCol && (type == NkSLBaseType::NK_VEC3 || type == NkSLBaseType::NK_VEC4))
+				if (!hasCol && (type == NkSLBaseType::NK_SLBaseType_Vec3 || type == NkSLBaseType::NK_SLBaseType_Vec4))
 					return AttrSemantic::COLOR;
-				if (!hasNorm && type == NkSLBaseType::NK_VEC3)
+				if (!hasNorm && type == NkSLBaseType::NK_SLBaseType_Vec3)
 					return AttrSemantic::NORMAL;
 			}
 
 			if (location == 3) {
-				if (!hasNorm && type == NkSLBaseType::NK_VEC3)
+				if (!hasNorm && type == NkSLBaseType::NK_SLBaseType_Vec3)
 					return AttrSemantic::NORMAL;
-				if (!hasUV && type == NkSLBaseType::NK_VEC2)
+				if (!hasUV && type == NkSLBaseType::NK_SLBaseType_Vec2)
 					return AttrSemantic::UV;
 			}
 
@@ -316,25 +316,25 @@ namespace nkentseu {
 			x = y = z = 0.f;
 			w = 1.f;
 			switch (a.type) {
-				case NkSLBaseType::NK_FLOAT:
+				case NkSLBaseType::NK_SLBaseType_Float:
 					x = RdF(src, a.offset);
 					break;
-				case NkSLBaseType::NK_VEC2:
+				case NkSLBaseType::NK_SLBaseType_Vec2:
 					x = RdF(src, a.offset);
 					y = RdF(src, a.offset + 4);
 					break;
-				case NkSLBaseType::NK_VEC3:
+				case NkSLBaseType::NK_SLBaseType_Vec3:
 					x = RdF(src, a.offset);
 					y = RdF(src, a.offset + 4);
 					z = RdF(src, a.offset + 8);
 					break;
-				case NkSLBaseType::NK_VEC4:
+				case NkSLBaseType::NK_SLBaseType_Vec4:
 					x = RdF(src, a.offset);
 					y = RdF(src, a.offset + 4);
 					z = RdF(src, a.offset + 8);
 					w = RdF(src, a.offset + 12);
 					break;
-				case NkSLBaseType::NK_UVEC4: {
+				case NkSLBaseType::NK_SLBaseType_Uvec4: {
 					const uint8 *cp = src + a.offset;
 					x = cp[0] / 255.f;
 					y = cp[1] / 255.f;
@@ -342,7 +342,7 @@ namespace nkentseu {
 					w = cp[3] / 255.f;
 					break;
 				}
-				case NkSLBaseType::NK_IVEC2: {
+				case NkSLBaseType::NK_SLBaseType_Ivec2: {
 					int32 ix, iy;
 					memcpy(&ix, src + a.offset, 4);
 					memcpy(&iy, src + a.offset + 4, 4);
@@ -350,7 +350,7 @@ namespace nkentseu {
 					y = (float)iy;
 					break;
 				}
-				case NkSLBaseType::NK_IVEC3: {
+				case NkSLBaseType::NK_SLBaseType_Ivec3: {
 					int32 ix, iy, iz;
 					memcpy(&ix, src + a.offset, 4);
 					memcpy(&iy, src + a.offset + 4, 4);
@@ -519,7 +519,7 @@ namespace nkentseu {
 							cr = x;
 							cg = y;
 							cb = z;
-							ca = (attrs[i].type == NkSLBaseType::NK_VEC4 || attrs[i].type == NkSLBaseType::NK_UVEC4)
+							ca = (attrs[i].type == NkSLBaseType::NK_SLBaseType_Vec4 || attrs[i].type == NkSLBaseType::NK_SLBaseType_Uvec4)
 									 ? w
 									 : 1.f;
 							break;
@@ -682,7 +682,7 @@ namespace nkentseu {
 			NkSLCompileOptions vo;
 			vo.entryPoint = "vert_main";
 			auto vr =
-				compiler.CompileWithReflection(vertSrc, NkSLStage::NK_VERTEX, NkSLTarget::NK_CPLUSPLUS, vo, vertName);
+				compiler.CompileWithReflection(vertSrc, NkSLStage::NK_SLStage_Vertex, NkSLTarget::NK_SLTarget_Cplusplus, vo, vertName);
 
 			if (!vr.result.success) {
 				res.error = "Vertex: ";
@@ -697,7 +697,7 @@ namespace nkentseu {
 			NkSLCompileOptions fo;
 			fo.entryPoint = "frag_main";
 			auto fr =
-				compiler.CompileWithReflection(fragSrc, NkSLStage::NK_FRAGMENT, NkSLTarget::NK_CPLUSPLUS, fo, fragName);
+				compiler.CompileWithReflection(fragSrc, NkSLStage::NK_SLStage_Fragment, NkSLTarget::NK_SLTarget_Cplusplus, fo, fragName);
 
 			if (!fr.result.success) {
 				res.error = "Fragment: ";
@@ -712,14 +712,14 @@ namespace nkentseu {
 			// (triés par binding pour un ordre déterministe)
 			uint32 texCount = 0, uboCount = 0;
 			for (uint32 i = 0; i < (uint32)res.fragRefl.resources.Size(); ++i) {
-				if (res.fragRefl.resources[i].kind == NkSLResourceKind::NK_SAMPLED_TEXTURE)
+				if (res.fragRefl.resources[i].kind == NkSLResourceKind::NK_SLResourceKind_Sampled_Texture)
 					++texCount;
-				if (res.fragRefl.resources[i].kind == NkSLResourceKind::NK_UNIFORM_BUFFER)
+				if (res.fragRefl.resources[i].kind == NkSLResourceKind::NK_SLResourceKind_Uniform_Buffer)
 					++uboCount;
 			}
 			// Aussi les UBOs du vertex (matrice de projection, etc.)
 			for (uint32 i = 0; i < (uint32)res.vertRefl.resources.Size(); ++i) {
-				if (res.vertRefl.resources[i].kind == NkSLResourceKind::NK_UNIFORM_BUFFER)
+				if (res.vertRefl.resources[i].kind == NkSLResourceKind::NK_SLResourceKind_Uniform_Buffer)
 					++uboCount;
 			}
 			res.texCount = texCount;
@@ -737,8 +737,8 @@ namespace nkentseu {
 			// ── Projection ? (UBO dans le vertex) ────────────────────────────────────
 			bool hasProj = false;
 			for (uint32 i = 0; i < (uint32)res.vertRefl.resources.Size(); ++i) {
-				if (res.vertRefl.resources[i].kind == NkSLResourceKind::NK_UNIFORM_BUFFER ||
-					res.vertRefl.resources[i].kind == NkSLResourceKind::NK_PUSH_CONSTANT) {
+				if (res.vertRefl.resources[i].kind == NkSLResourceKind::NK_SLResourceKind_Uniform_Buffer ||
+					res.vertRefl.resources[i].kind == NkSLResourceKind::NK_SLResourceKind_Push_Constant) {
 					hasProj = true;
 					break;
 				}

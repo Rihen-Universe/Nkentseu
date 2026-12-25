@@ -5,7 +5,7 @@
 // CORRECTIONS :
 //   - GetCompiler() : std::call_once → thread-safe, plus de data race
 //   - CreateShaderWithReflection : dispatch via ApiToTarget() étendu
-//   - BuildShaderDesc : compatible NK_GLSL_VULKAN, NK_HLSL_DX11, NK_HLSL_DX12
+//   - BuildShaderDesc : compatible NK_SLTarget_GLSL_Vulkan, NK_SLTarget_HLSL_DX11, NK_SLTarget_HLSL_DX12
 // =============================================================================
 #include "NKRHI/SL/NkSLIntegration.h"
 #include "NKLogger/NkLog.h"
@@ -93,17 +93,17 @@ namespace nkentseu {
 				NkShaderStageDesc sd{};
 				sd.entryPoint = opts.entryPoint.CStr();
 				switch (stage) {
-					case NkSLStage::NK_VERTEX:
-						sd.stage = NkShaderStage::NK_VERTEX;
+					case NkSLStage::NK_SLStage_Vertex:
+						sd.stage = NkShaderStage::NK_SLStage_Vertex;
 						break;
-					case NkSLStage::NK_FRAGMENT:
-						sd.stage = NkShaderStage::NK_FRAGMENT;
+					case NkSLStage::NK_SLStage_Fragment:
+						sd.stage = NkShaderStage::NK_SLStage_Fragment;
 						break;
-					case NkSLStage::NK_COMPUTE:
-						sd.stage = NkShaderStage::NK_COMPUTE;
+					case NkSLStage::NK_SLStage_Compute:
+						sd.stage = NkShaderStage::NK_SLStage_Compute;
 						break;
 					default:
-						sd.stage = NkShaderStage::NK_VERTEX;
+						sd.stage = NkShaderStage::NK_SLStage_Vertex;
 						break;
 				}
 
@@ -120,11 +120,11 @@ namespace nkentseu {
 				// dans `spirvBinary`, et Vulkan se plaignait a la place du shader fautif.
 				// La cause est corrigee dans NkSLCompiler ; cette garde est la ceinture :
 				// elle coute une comparaison de champ et rend l'accident irrepresentable.
-				else if (target == NkSLTarget::NK_SPIRV && compiled.result.target == NkSLTarget::NK_SPIRV) {
+				else if (target == NkSLTarget::NK_SLTarget_SPIRV && compiled.result.target == NkSLTarget::NK_SLTarget_SPIRV) {
 					sd.spirvBinary.Resize((uint64)compiled.result.bytecode.Size());
 					memcpy(sd.spirvBinary.Data(), compiled.result.bytecode.Data(),
 						   (size_t)compiled.result.bytecode.Size());
-				} else if (target == NkSLTarget::NK_CPLUSPLUS) {
+				} else if (target == NkSLTarget::NK_SLTarget_Cplusplus) {
 					sd.glslSource = compiled.result.source.CStr(); // convention : via glslSource
 				}
 
@@ -215,17 +215,17 @@ namespace nkentseu {
 				NkShaderStageDesc sd{};
 				sd.entryPoint = opts.entryPoint.CStr();
 				switch (stage) {
-					case NkSLStage::NK_VERTEX:
-						sd.stage = NkShaderStage::NK_VERTEX;
+					case NkSLStage::NK_SLStage_Vertex:
+						sd.stage = NkShaderStage::NK_SLStage_Vertex;
 						break;
-					case NkSLStage::NK_FRAGMENT:
-						sd.stage = NkShaderStage::NK_FRAGMENT;
+					case NkSLStage::NK_SLStage_Fragment:
+						sd.stage = NkShaderStage::NK_SLStage_Fragment;
 						break;
-					case NkSLStage::NK_COMPUTE:
-						sd.stage = NkShaderStage::NK_COMPUTE;
+					case NkSLStage::NK_SLStage_Compute:
+						sd.stage = NkShaderStage::NK_SLStage_Compute;
 						break;
 					default:
-						sd.stage = NkShaderStage::NK_VERTEX;
+						sd.stage = NkShaderStage::NK_SLStage_Vertex;
 						break;
 				}
 
@@ -237,7 +237,7 @@ namespace nkentseu {
 					sd.mslSource = compiled.result.source.CStr();
 				// Meme garde qu au-dessus : le resultat doit ETRE du SPIR-V, pas seulement
 				// avoir ete demande. Voir la note longue du premier site.
-				if (target == NkSLTarget::NK_SPIRV && compiled.result.target == NkSLTarget::NK_SPIRV) {
+				if (target == NkSLTarget::NK_SLTarget_SPIRV && compiled.result.target == NkSLTarget::NK_SLTarget_SPIRV) {
 					sd.spirvBinary.Resize((uint64)compiled.result.bytecode.Size());
 					memcpy(sd.spirvBinary.Data(), compiled.result.bytecode.Data(),
 						   (size_t)compiled.result.bytecode.Size());
@@ -261,8 +261,8 @@ namespace nkentseu {
 									const NkSLCompileOptions &opts) {
 			NkSLTarget target = ApiToTarget(api);
 			// Pour Vulkan, retourner le GLSL Vulkan (plus lisible que le SPIR-V binaire)
-			if (target == NkSLTarget::NK_SPIRV)
-				target = NkSLTarget::NK_GLSL_VULKAN;
+			if (target == NkSLTarget::NK_SLTarget_SPIRV)
+				target = NkSLTarget::NK_SLTarget_GLSL_Vulkan;
 
 			auto result = GetCompiler().Compile(source, stage, target, opts);
 			return result.success ? result.source : NkString("");

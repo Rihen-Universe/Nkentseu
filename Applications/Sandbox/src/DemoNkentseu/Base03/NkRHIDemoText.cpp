@@ -750,8 +750,8 @@ class NkTextRenderer {
 			{
 				NkShaderDesc sd;
 				sd.debugName = "TextShader2D";
-				sd.AddGLSL(NkShaderStage::NK_VERTEX, kText2D_Vert);
-				sd.AddGLSL(NkShaderStage::NK_FRAGMENT, kText2D_Frag);
+				sd.AddGLSL(NkShaderStage::NK_SLStage_Vertex, kText2D_Vert);
+				sd.AddGLSL(NkShaderStage::NK_SLStage_Fragment, kText2D_Frag);
 				mShader2D = mDevice->CreateShader(sd);
 				if (!mShader2D.IsValid()) {
 					logger.Info("[NkTextRenderer] Shader 2D : echec compilation\n");
@@ -761,8 +761,8 @@ class NkTextRenderer {
 			{
 				NkShaderDesc sd;
 				sd.debugName = "TextShader3D";
-				sd.AddGLSL(NkShaderStage::NK_VERTEX, kText3D_Vert);
-				sd.AddGLSL(NkShaderStage::NK_FRAGMENT, kText3D_Frag);
+				sd.AddGLSL(NkShaderStage::NK_SLStage_Vertex, kText3D_Vert);
+				sd.AddGLSL(NkShaderStage::NK_SLStage_Fragment, kText3D_Frag);
 				mShader3D = mDevice->CreateShader(sd);
 				if (!mShader3D.IsValid()) {
 					logger.Info("[NkTextRenderer] Shader 3D : echec compilation\n");
@@ -778,17 +778,17 @@ class NkTextRenderer {
 		bool buildLayouts() {
 			{
 				NkDescriptorSetLayoutDesc ld;
-				ld.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_FRAGMENT);
-				ld.Add(1, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_FRAGMENT);
+				ld.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
+				ld.Add(1, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Fragment);
 				mDsl2D = mDevice->CreateDescriptorSetLayout(ld);
 				if (!mDsl2D.IsValid())
 					return false;
 			}
 			{
 				NkDescriptorSetLayoutDesc ld;
-				ld.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_FRAGMENT);
-				ld.Add(1, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_ALL_GRAPHICS);
-				ld.Add(2, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_FRAGMENT);
+				ld.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
+				ld.Add(1, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_All_Graphics);
+				ld.Add(2, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Fragment);
 				mDsl3D = mDevice->CreateDescriptorSetLayout(ld);
 				if (!mDsl3D.IsValid())
 					return false;
@@ -1128,12 +1128,12 @@ int nkmain(const NkEntryState &state) {
 
 	// ── Pipeline Phong ────────────────────────────────────────────────────────
 	NkShaderDesc phongSD;
-	phongSD.AddGLSL(NkShaderStage::NK_VERTEX, kPhong_Vert);
-	phongSD.AddGLSL(NkShaderStage::NK_FRAGMENT, kPhong_Frag);
+	phongSD.AddGLSL(NkShaderStage::NK_SLStage_Vertex, kPhong_Vert);
+	phongSD.AddGLSL(NkShaderStage::NK_SLStage_Fragment, kPhong_Frag);
 	NkShaderHandle hPhongShader = device->CreateShader(phongSD);
 
 	NkDescriptorSetLayoutDesc phongLD;
-	phongLD.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_ALL_GRAPHICS);
+	phongLD.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_All_Graphics);
 	NkDescSetHandle hPhongDsl = device->CreateDescriptorSetLayout(phongLD);
 
 	NkVertexLayout phongVL;

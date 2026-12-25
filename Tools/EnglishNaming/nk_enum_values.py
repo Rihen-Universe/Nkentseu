@@ -306,6 +306,16 @@ def propose(type_name, values):
         while all(len(tokens) > common + 1 for tokens in lists) and \
                 len({tokens[common].upper() for tokens in lists}) == 1:
             common += 1
+        # (25/12/2026) Un préfixe que porte aussi une valeur DÉJÀ conforme ne se retire pas : elle ne sera pas
+        # renommée, et le retirer des seules valeurs fautives casserait l'énumération en deux (seconde passe sur NKSL :
+        # NK_SLOp_Op_Mov devenait NK_SLOp_MOV à côté de NK_SLOp_Op_Add ; NK_ShaderAnnotationKind_Type_Ivec_2,
+        # NK_ShaderAnnotationKind_Ivec2 à côté de NK_ShaderAnnotationKind_Type_Vec2). Une valeur conforme qui ne le
+        # porte pas (NK_MouseButton_Max à côté de NK_MB_LEFT) laisse le retrait se faire, comme avant.
+        head = [t.upper() for t in lists[0][:common]]
+        for value, tokens in staged.items():
+            if common and tokens is None and value.startswith(prefix):
+                if [t.upper() for t in words(value[len(prefix):])[:common]] == head:
+                    common = 0
         if common:
             note_common = "préfixe commun retiré : " + "_".join(lists[0][:common])
             for value, tokens in staged.items():

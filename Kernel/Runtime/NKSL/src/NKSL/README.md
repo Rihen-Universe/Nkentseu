@@ -2,6 +2,54 @@
 
 > **Vérifié le 11/12/2026.** Générateurs présents dans `CodeGen/` : GLSL, GLSL Vulkan, HLSL (DX11, DX12), MSL (dont une voie par SPIRV-Cross), C++ et bytecode ; SPIR-V vient de glslang. `NkSLIntegration` (cité plus bas) n'est pas dans NKSL : il vit dans `Kernel/Runtime/NKRHI/src/NKRHI/SL/`.
 
+## En bref (24/12/2026)
+
+**Rôle.** NKSL compile un seul texte de nuanceur, le NkSL (la syntaxe de GLSL, avec des annotations `@` pour les
+liaisons et l'étage), vers chaque dorsal : GLSL OpenGL, GLSL Vulkan, SPIR-V, HLSL DirectX 11 et 12, MSL, C++ et
+bytecode. Les pièces :
+- `NkSLCompiler` (Compiler/NkSLCompiler.h) : prétraitement, analyse, génération, cache ; `Compile`,
+  `CompileWithReflection`, `CompileAllTargets`, `Validate` ; `NkSLShaderLibrary` y garde des nuanceurs nommés et
+  les recharge à chaud ;
+- `NkShaderConverter` (ShaderConvert/NkShaderConvert.h) : GLSL Vulkan vers SPIR-V (glslang), SPIR-V vers GLSL, HLSL,
+  MSL (SPIRV-Cross) ; `NkShaderCache` y garde les conversions sur disque, la clé hachant `kNkSLGeneratorVersion` ;
+- `NkSLVM` (VM/) : exécute le bytecode NkSL pour le rendu logiciel.
+
+**Dépendances.** `NKMath`, `NKLogger`, `NKContainers`, `NKMemory`, `NKCore`, `NKPlatform`, `NKThreading`,
+`NKFileSystem`, plus `NKGLSlang` et `NKSPIRVCross` quand ils sont activés (déclarés dans `NKSL.jenga`). NKSL ne
+connaît pas NKRHI : la conversion en `NkShaderDesc` vit dans `Kernel/Runtime/NKRHI/src/NKRHI/SL/`. Construction
+par Jenga depuis la racine.
+
+**Exemple** : `Docs/exemples/Runtime/NKSL/compiler_un_nuanceur.cpp` (sortie attendue à côté,
+`compiler_un_nuanceur.attendu`). Construit le 25/12 par Jenga comme le projet `NkDocEx_NKSL_compiler_un_nuanceur` de
+`NkDocExemples.jenga` (0 avertissement), lié à NKSL et exécuté depuis la racine : code 0, sortie identique à
+l'attendu. Contre-épreuve : la seconde compilation visant GLSL au lieu de HLSL DX11, la ligne « contient
+SV_Position » passe à false et la comparaison échoue.
+
+```cpp fragment
+NkSLCompiler compilateur;
+NkSLCompileResult gl = compilateur.Compile(NkString(kSommets), NkSLStage::NK_SLStage_Vertex, NkSLTarget::NK_SLTarget_GLSL);
+if (!gl.success) { /* gl.errors : ligne, colonne, message */ }
+NkVector<NkSLCompileError> diagnostics = compilateur.Validate(source);   // sans rien générer
+```
+
+**Pièges.** Toute erreur du prétraitement (un `#include` introuvable) fait échouer `Compile`. `CompileWithSemantic`
+rend l'analyse sémantique bloquante, `Compile` non. `NkShaderCache::Load` rend un texte enregistré dans `binary`,
+jamais dans `source`. Tout changement de `CodeGen/` incrémente `kNkSLGeneratorVersion` dans le même commit, sinon
+le cache ressert l'ancien texte.
+
+**Défauts connus**, écrits en `@note « DÉFAUT CONNU »` dans les en-têtes et non corrigés (la documentation ne change
+pas le code) : `NkSLResolvedType::IsScalar` et `IsVector` (l'énumération entrelace scalaires et vecteurs),
+`NkSLSymbolTable::BinaryResultType` (`op >= "<="` compare des chaînes : `^`, `|`, `>>` typés bool), `NkSLSymbolTable`
+sans destructeur, `NkSLShaderLibrary::HotReload` (compte toutes les entrées), `GetSpirvWordsCopy` (déborde si la
+taille n'est pas un multiple de 4).
+
+**Noms en anglais.** Les tables sont `Tools/EnglishNaming/tables/rename_NKSL.tsv` (les noms),
+`rename_NKSL_enum.tsv` puis `rename_NKSL_enum2.tsv` (les valeurs d'énumération, `NK_<Type>_<Mots>`). Les sections
+plus bas datent d'avant cette refonte ; leurs valeurs d'énumération qualifiées sont remises aux noms actuels (par
+exemple `NkSLStage::NK_SLStage_Vertex`), le reste se lit dans les en-têtes.
+
+---
+
 Système de langage de shader cross-platform pour NKEngine.  
 **Un source → sept cibles** : GLSL (OpenGL), GLSL (Vulkan), SPIR-V, HLSL DX11 (SM5), HLSL DX12 (SM6+), MSL, C++ (software rasterizer).
 
@@ -13,9 +61,9 @@ Système de langage de shader cross-platform pour NKEngine.
 
 | Cible | Enum | Compilateur | Cas d'usage |
 |---|---|---|---|
-| GLSL Vulkan 4.50+ | `NK_GLSL_VULKAN` | glslang | `layout(set=N, binding=M)`, subpassInput, push_constant |
-| HLSL SM5 (DX11) | `NK_HLSL_DX11` | fxc.exe | Renommage de l'ancien `NK_HLSL` |
-| HLSL SM6+ (DX12) | `NK_HLSL_DX12` | dxc.exe | register spaceN, wave ops, bindless SM6.6 |
+| GLSL Vulkan 4.50+ | `NK_SLTarget_GLSL_Vulkan` | glslang | `layout(set=N, binding=M)`, subpassInput, push_constant |
+| HLSL SM5 (DX11) | `NK_SLTarget_HLSL_DX11` | fxc.exe | Renommage de l'ancien `NK_HLSL` |
+| HLSL SM6+ (DX12) | `NK_SLTarget_HLSL_DX12` | dxc.exe | register spaceN, wave ops, bindless SM6.6 |
 
 ### Bugs corrigés
 
@@ -152,11 +200,11 @@ void fragMain() {
 NkSL::InitCompiler("./shader_cache");
 
 // CreateShaderFromSource choisit automatiquement le bon target via ApiToTarget()
-// OpenGL    → NK_GLSL
-// Vulkan    → NK_SPIRV
-// DX11      → NK_HLSL_DX11
-// DX12      → NK_HLSL_DX12
-// Metal     → NK_MSL
+// OpenGL    → NK_SLTarget_GLSL
+// Vulkan    → NK_SLTarget_SPIRV
+// DX11      → NK_SLTarget_HLSL_DX11
+// DX12      → NK_SLTarget_HLSL_DX12
+// Metal     → NK_SLTarget_MSL
 NkShaderHandle hShader = NkSL::CreateShaderFromSource(
     device,
     kPhongShader,
@@ -169,21 +217,21 @@ NkShaderHandle hShader = NkSL::CreateShaderFromSource(
 
 ```cpp
 // GLSL pour Vulkan (texte lisible, pas de SPIR-V binaire)
-auto res = compiler.Compile(source, NkSLStage::NK_VERTEX,
-                             NkSLTarget::NK_GLSL_VULKAN);
+auto res = compiler.Compile(source, NkSLStage::NK_SLStage_Vertex,
+                             NkSLTarget::NK_SLTarget_GLSL_Vulkan);
 printf("GLSL Vulkan:\n%s\n", res.source.CStr());
 
 // HLSL SM5 pour DirectX 11
-auto dx11 = compiler.Compile(source, NkSLStage::NK_VERTEX,
-                              NkSLTarget::NK_HLSL_DX11);
+auto dx11 = compiler.Compile(source, NkSLStage::NK_SLStage_Vertex,
+                              NkSLTarget::NK_SLTarget_HLSL_DX11);
 
 // HLSL SM6 pour DirectX 12 — wave ops + spaces
 NkSLCompileOptions dx12Opts;
 dx12Opts.hlslShaderModelDX12  = 60; // SM6.0
 dx12Opts.dx12DefaultSpace      = 0;
 dx12Opts.dx12InlineRootSignature = false;
-auto dx12 = compiler.Compile(source, NkSLStage::NK_VERTEX,
-                              NkSLTarget::NK_HLSL_DX12, dx12Opts);
+auto dx12 = compiler.Compile(source, NkSLStage::NK_SLStage_Vertex,
+                              NkSLTarget::NK_SLTarget_HLSL_DX12, dx12Opts);
 ```
 
 ### DX12 avec bindless heap (SM6.6)
@@ -194,8 +242,8 @@ opts.hlslShaderModelDX12 = 66;   // SM6.6
 opts.dx12BindlessHeap    = true; // émet NKSL_TEX2D / NKSL_SAMPLER macros
 opts.dx12DefaultSpace    = 0;
 
-auto res = compiler.Compile(source, NkSLStage::NK_FRAGMENT,
-                             NkSLTarget::NK_HLSL_DX12, opts);
+auto res = compiler.Compile(source, NkSLStage::NK_SLStage_Fragment,
+                             NkSLTarget::NK_SLTarget_HLSL_DX12, opts);
 // Le code généré contient :
 // #define NKSL_TEX2D(idx)      ((Texture2D)ResourceDescriptorHeap[idx])
 // #define NKSL_SAMPLER(idx)    ((SamplerState)SamplerDescriptorHeap[idx])
@@ -210,8 +258,8 @@ auto res = compiler.Compile(source, NkSLStage::NK_FRAGMENT,
 // ...
 // vec4 color = subpassLoad(uGBuffer);
 
-auto res = compiler.Compile(source, NkSLStage::NK_FRAGMENT,
-                             NkSLTarget::NK_GLSL_VULKAN);
+auto res = compiler.Compile(source, NkSLStage::NK_SLStage_Fragment,
+                             NkSLTarget::NK_SLTarget_GLSL_Vulkan);
 // Émet : layout(input_attachment_index=0, set=0, binding=0) uniform subpassInput uGBuffer;
 ```
 
@@ -221,20 +269,20 @@ auto res = compiler.Compile(source, NkSLStage::NK_FRAGMENT,
 NkSLCompileOptions opts;
 opts.hlslShaderModelDX12    = 60;
 opts.dx12InlineRootSignature = true; // émet [RootSignature(...)] avant l'entry point
-auto res = compiler.Compile(source, NkSLStage::NK_VERTEX,
-                             NkSLTarget::NK_HLSL_DX12, opts);
+auto res = compiler.Compile(source, NkSLStage::NK_SLStage_Vertex,
+                             NkSLTarget::NK_SLTarget_HLSL_DX12, opts);
 ```
 
 ### Compiler pour toutes les cibles en une passe
 
 ```cpp
-auto multi = compiler.CompileAllTargets(source, NkSLStage::NK_VERTEX, {
-    NkSLTarget::NK_GLSL,
-    NkSLTarget::NK_GLSL_VULKAN,
-    NkSLTarget::NK_SPIRV,
-    NkSLTarget::NK_HLSL_DX11,
-    NkSLTarget::NK_HLSL_DX12,
-    NkSLTarget::NK_MSL,
+auto multi = compiler.CompileAllTargets(source, NkSLStage::NK_SLStage_Vertex, {
+    NkSLTarget::NK_SLTarget_GLSL,
+    NkSLTarget::NK_SLTarget_GLSL_Vulkan,
+    NkSLTarget::NK_SLTarget_SPIRV,
+    NkSLTarget::NK_SLTarget_HLSL_DX11,
+    NkSLTarget::NK_SLTarget_HLSL_DX12,
+    NkSLTarget::NK_SLTarget_MSL,
 }, opts, "phong");
 
 if (multi.allSucceeded()) {
@@ -251,12 +299,12 @@ if (multi.allSucceeded()) {
 ### Vérifier les capacités disponibles
 
 ```cpp
-auto caps = NkSLFeatureCaps::ForTarget(NkSLTarget::NK_HLSL_DX12, 66);
+auto caps = NkSLFeatureCaps::ForTarget(NkSLTarget::NK_SLTarget_HLSL_DX12, 66);
 if (caps.waveIntrinsics)  printf("Wave ops disponibles\n");
 if (caps.bindlessHeapSM66) printf("ResourceDescriptorHeap disponible (SM6.6)\n");
 if (caps.meshShaders)     printf("Mesh shaders disponibles (SM6.5+)\n");
 
-auto vkCaps = NkSLFeatureCaps::ForTarget(NkSLTarget::NK_GLSL_VULKAN);
+auto vkCaps = NkSLFeatureCaps::ForTarget(NkSLTarget::NK_SLTarget_GLSL_Vulkan);
 if (vkCaps.pushConstants) printf("Push constants Vulkan disponibles\n");
 if (vkCaps.subpassInput)  printf("subpassInput disponible\n");
 ```

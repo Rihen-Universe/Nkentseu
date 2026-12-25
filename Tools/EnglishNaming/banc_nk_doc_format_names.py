@@ -4,11 +4,13 @@ Banc de la passe « names » de nk_doc_format.py (règle de Rodolf du 24/12 : ch
 symbole, @class, @struct, @enum, @fn <nom>, @typedef).
 
 Un petit module est écrit dans un dossier temporaire, avec sa base de compilation. Sont attendus :
-- `check` (sans --names) : 7/7 au format, les balises ne sont pas encore exigées (le constructeur
+- `check` (sans --names) : 8/8 au format, les balises ne sont pas encore exigées (le constructeur
   n'est pas compté, comme dans nk_survey) ;
 - `check --names` : 5 déclarations en faute (4 balises absentes, 1 `@fn` qui nomme autre chose) ;
 - `names` : 4 balises posées, la fausse signalée et laissée ; un bloc d'une ligne réécrit ;
-- `check --names` ensuite : 6/7, seule la balise fausse reste ; `names` relancé ne pose rien.
+- `check --names` ensuite : 7/8, seule la balise fausse reste ; `names` relancé ne pose rien.
+- (25/12) une union ANONYME documentée (`union { ... };` dans NkThing) : aucune balise de nom n'est posée ni
+  exigée, jamais l'épellation de libclang « (anonymous union at <chemin absolu>) » (NKSL : 311/313 avant).
 - (24/12) un en-tête de code tiers (`Mod/third_party/`, puis `Mod/ThirdParty/`), inclus et non documenté,
   n'est jamais compté ni touché : sans ce saut, NKWindow (WebView2) gardait 1522 fautes.
 
@@ -46,6 +48,13 @@ namespace nkentseu {
          * @param count Combien d'éléments.
          */
         void Fill(int count);
+        /**
+         * @brief La valeur, entière ou réelle.
+         */
+        union {
+            int asInt;
+            float asFloat;
+        };
     };
 
     /**
@@ -153,12 +162,13 @@ def main():
                       handle)
 
         code, out = run(options.tool, "check", root, db_path)
-        expect(code == 0 and "7/7" in out, f"check sans --names : attendu 7/7 et code 0, lu {code} : {out.strip()[-300:]}")
+        expect(code == 0 and "8/8" in out, f"check sans --names : attendu 8/8 et code 0, lu {code} : {out.strip()[-300:]}")
         expect("en-têtes sans bloc de fichier : 0" in out,
                f"check : un en-tête tiers (ThirdParty, non inclus) est jugé sans bloc de fichier : {out.strip()[-300:]}")
 
         code, out = run(options.tool, "check", root, db_path, "--names")
-        expect(code == 1 and "2/7" in out, f"check --names avant : attendu 2/7 et code 1, lu {code} : {out.strip()[-300:]}")
+        expect(code == 1 and "3/8" in out, f"check --names avant : attendu 3/8 et code 1, lu {code} : {out.strip()[-300:]}")
+        expect("@union" not in out, f"check --names avant : l'union anonyme est jugée : {out.strip()[-300:]}")
 
         code, out = run(options.tool, "names", root, db_path)
         expect("4 balise(s) posées" in out and "1 balise(s) qui nomment autre chose" in out,
@@ -172,10 +182,14 @@ def main():
         expect("        /** @brief Construit une chose vide. */\n" in after, "le bloc du constructeur a changé")
         expect(after.count("@struct NkPair") == 1 and after.count("@fn Compute") == 1,
                "une balise déjà juste a été dupliquée")
+        expect("anonymous" not in after and "unnamed" not in after and "@union" not in after,
+               "names a posé une balise sur l'union anonyme (épellation de libclang, chemin absolu)")
+        expect("         * @brief La valeur, entière ou réelle.\n         */\n        union {" in after,
+               "le bloc de l'union anonyme a changé")
 
         code, out = run(options.tool, "check", root, db_path, "--names")
-        expect(code == 1 and "6/7" in out and "@fn faux 1" in out,
-               f"check --names après : attendu 6/7 (la balise fausse), lu {code} : {out.strip()[-300:]}")
+        expect(code == 1 and "7/8" in out and "@fn faux 1" in out,
+               f"check --names après : attendu 7/8 (la balise fausse), lu {code} : {out.strip()[-300:]}")
 
         for path, text in tiers.items():
             with open(path, encoding="utf-8") as handle:

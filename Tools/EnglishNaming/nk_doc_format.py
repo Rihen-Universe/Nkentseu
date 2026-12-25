@@ -140,6 +140,18 @@ def record_keyword(cursor):
     return None
 
 
+def _is_anonymous(cursor):
+    """
+    @brief Dit si une déclaration est anonyme (structure, union ou énumération sans nom).
+    @param cursor Curseur de la déclaration.
+    @return true si libclang l'épelle « (anonymous ... at ...) » ou « (unnamed ... at ...) ».
+    @note On lit l'épellation et non cursor.is_anonymous() : selon la version de libclang, celle-ci dit aussi
+          anonyme une `typedef struct { } NkFoo;` dont l'épellation est NkFoo, qui garde sa balise `@struct NkFoo`.
+    """
+    spelling = cursor.spelling or ""
+    return spelling.startswith("(anonymous ") or spelling.startswith("(unnamed ")
+
+
 def expected_name_tag(cursor):
     """
     @brief La balise qui nomme une déclaration, et le nom qu'elle porte.
@@ -149,6 +161,12 @@ def expected_name_tag(cursor):
     if cursor.kind in _FUNCTION_KINDS:
         return "fn", cursor.spelling
     kind = nk_clang.kind_name(cursor)
+    # (25/12/2026) Un symbole ANONYME (`union { ... };` dans une structure, `enum { ... }`) n'a pas de nom à écrire :
+    # libclang l'épelle « (anonymous union at C:/.../Fichier.h:232:4) ». Avant, names posait cette épellation (un
+    # chemin absolu dans le code) et check --names la refusait toujours (« @union faux », NKSL 311/313). Son bloc
+    # garde son @brief ; aucune balise de nom n'est posée ni exigée.
+    if _is_anonymous(cursor):
+        return None
     if kind in ("class", "struct", "union"):
         return record_keyword(cursor) or kind, cursor.spelling
     tags = {"enum": "enum", "typedef": "typedef", "macro": "def", "variable": "var"}

@@ -1,0 +1,51 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKSL : noms français -> anglais (24/12/2026), appliquée par nk_rename.py --table (sans --module :
+# NKRenderer, NKRHI et Sandbox citent des noms publics). Portée vide = noms publics déclarés dans un en-tête.
+NKSL	function	nkentseu::(anonymous)::RefuserRayQuery	RejectRayQuery	Kernel/Runtime/NKSL/src/NKSL/Compiler/NkSLCompiler.cpp	refuse les requêtes de rayon hors Vulkan/SPIR-V
+NKSL	local	nkentseu::NkGLSLToSPIRV()::cible	targetVersion	Kernel/Runtime/NKSL/src/NKSL/Compiler/NkGLSLCompiler.cpp	version SPIR-V visée
+NKSL	method	nkentseu::NkSLCodeGenHLSL_DX11::EchantillonneurPropre	HasOwnSampler		texture qui a son propre échantillonneur
+NKSL	local	nkentseu::NkSLCodeGenHLSL_DX11::GenExpr()::dedans	inner	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL/NkSLCodeGenHLSL.cpp
+NKSL	local	nkentseu::NkSLCodeGenHLSL_DX11::GenExpr()::tabDedans	innerArray	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL/NkSLCodeGenHLSL.cpp
+NKSL	method	nkentseu::NkSLCodeGenHLSL_DX11::NomEchantillonneur	SamplerName
+NKSL	local	nkentseu::NkSLCodeGenHLSL_DX11::NomEchantillonneur()::nom	name	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL/NkSLCodeGenHLSL.cpp
+NKSL	method	nkentseu::NkSLCodeGenHLSL_DX11::ParametreTexture	IsTextureParameter
+NKSL	parameter	nkentseu::NkSLCodeGenHLSL_DX11::ParametreTexture()::fonction	function	Kernel/Runtime/NKSL/src/NKSL/CodeGen
+NKSL	field	nkentseu::NkSLCodeGenHLSL_DX11::mFonctions	mFunctions
+NKSL	field	nkentseu::NkSLCodeGenHLSL_DX11::mMatriceIndiceNoms	mIndexedMatrixNames
+NKSL	field	nkentseu::NkSLCodeGenHLSL_DX11::mMatriceTableauNoms	mMatrixArrayNames
+NKSL	local	nkentseu::NkSLCodeGenHLSL_DX12::GenExpr()::dedans	inner	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL/NkSLCodeGenHLSLDX12.cpp
+NKSL	local	nkentseu::NkSLCodeGenHLSL_DX12::GenExpr()::tabDedans	innerArray	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL/NkSLCodeGenHLSLDX12.cpp
+NKSL	field	nkentseu::NkSLCodeGenHLSL_DX12::mMatriceIndiceNoms	mIndexedMatrixNames
+NKSL	field	nkentseu::NkSLCodeGenHLSL_DX12::mMatriceTableauNoms	mMatrixArrayNames
+NKSL	local	nkentseu::NkSLCompiler::Compile()::echec	glslFailed	Kernel/Runtime/NKSL/src/NKSL/Compiler/NkSLCompiler.cpp
+NKSL	local	nkentseu::NkSLCompiler::Compile()::etiquetee	labeled	Kernel/Runtime/NKSL/src/NKSL/Compiler/NkSLCompiler.cpp
+NKSL	local	nkentseu::NkSLCompiler::Compile()::refus	rejection	Kernel/Runtime/NKSL/src/NKSL/Compiler/NkSLCompiler.cpp
+NKSL	local	nkentseu::NkSLCompiler::CompileWithSemantic()::refus	rejection	Kernel/Runtime/NKSL/src/NKSL/Compiler/NkSLCompiler.cpp
+NKSL	function	nkentseu::NkSL_EstFragDepth	NkSL_IsFragDepth	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL	une copie statique dans chaque générateur HLSL
+NKSL	function	nkentseu::NkSL_IndiceDedans	NkSL_InnerIndex
+NKSL	local	nkentseu::NkSL_IndiceDedans()::dedans	inner	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL/NkSLCodeGenHLSL.cpp
+NKSL	function	nkentseu::NkSL_IndiceHLSL	NkSL_IndexHLSL
+NKSL	parameter	nkentseu::NkSL_IndiceHLSL()::indice	index	Kernel/Runtime/NKSL/src/NKSL/CodeGen
+NKSL	local	nkentseu::NkSL_IndiceHLSL()::matrice	isMatrix	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL/NkSLCodeGenHLSL.cpp
+NKSL	parameter	nkentseu::NkSL_IndiceHLSL()::seules	singles	Kernel/Runtime/NKSL/src/NKSL/CodeGen
+NKSL	parameter	nkentseu::NkSL_IndiceHLSL()::tabDedans	innerArray	Kernel/Runtime/NKSL/src/NKSL/CodeGen
+NKSL	parameter	nkentseu::NkSL_IndiceHLSL()::tableaux	arrays	Kernel/Runtime/NKSL/src/NKSL/CodeGen
+NKSL	function	nkentseu::NkSL_MutationBassin	NkSL_MutationPool	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL/NkSLCodeGenHLSL.cpp	contre-épreuve NK_MUTATION_BASSIN (la variable garde son nom)
+NKSL	function	nkentseu::NkSL_MutationIndiceLigne	NkSL_MutationIndexLine	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL/NkSLCodeGenHLSL.cpp	contre-épreuve NK_MUTATION_INDICE_LIGNE (la variable garde son nom)
+NKSL	function	nkentseu::NkSL_NommeUneDe	NkSL_NamesOneOf	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL/NkSLCodeGenHLSL.cpp
+NKSL	local	nkentseu::NkSL_NommeUneDe()::bas	lower	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL/NkSLCodeGenHLSL.cpp
+NKSL	parameter	nkentseu::NkSL_NommeUneDe()::noms	names	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL/NkSLCodeGenHLSL.cpp
+NKSL	parameter	nkentseu::NkSL_NommeUneDe()::texte	text	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL/NkSLCodeGenHLSL.cpp
+NKSL	function	nkentseu::NkSL_ScanLocalesMatricesIndice	NkSL_ScanMatrixLocals
+NKSL	local	nkentseu::NkSL_ScanLocalesMatricesIndice()::nom	name	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL/NkSLCodeGenHLSL.cpp
+NKSL	parameter	nkentseu::NkSL_ScanLocalesMatricesIndice()::seules	singles	Kernel/Runtime/NKSL/src/NKSL/CodeGen
+NKSL	parameter	nkentseu::NkSL_ScanLocalesMatricesIndice()::tableaux	arrays	Kernel/Runtime/NKSL/src/NKSL/CodeGen
+NKSL	method	nkentseu::NkShaderCache::ComputeKeyPourVersion	ComputeKeyForVersion
+NKSL	parameter	nkentseu::NkShaderCache::ComputeKeyPourVersion()::versionGenerateur	generatorVersion	Kernel/Runtime/NKSL/src/NKSL/ShaderConvert
+NKSL	local	nkentseu::NkShaderConverter::SpirvToMsl()::(lambda)::operator()()::ligne	line	Kernel/Runtime/NKSL/src/NKSL/ShaderConvert/NkShaderConvert.cpp
+NKSL	local	nkentseu::NkShaderConverter::SpirvToMsl()::entete	mslPrefix	Kernel/Runtime/NKSL/src/NKSL/ShaderConvert/NkShaderConvert.cpp	deux locales : le texte posé devant le MSL
+NKSL	local	nkentseu::NkShaderConverter::SpirvToMsl()::horsTable	outOfTable	Kernel/Runtime/NKSL/src/NKSL/ShaderConvert/NkShaderConvert.cpp
+NKSL	local	nkentseu::NkShaderConverter::SpirvToMsl()::lister	listResources	Kernel/Runtime/NKSL/src/NKSL/ShaderConvert/NkShaderConvert.cpp
+NKSL	local	nkentseu::NkShaderConverter::SpirvToMsl()::ressources	shaderResources	Kernel/Runtime/NKSL/src/NKSL/ShaderConvert/NkShaderConvert.cpp	« resources » est déjà un nom de la fonction
+NKSL	function	nkentseu::VUn	VUnary	Kernel/Runtime/NKSL/src/NKSL/VM/NkSLVM.cpp	opération unaire composante par composante

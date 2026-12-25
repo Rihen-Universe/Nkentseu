@@ -371,18 +371,18 @@ void main() {
 			// Descriptor set : binding 0 = atlas texture, binding 1 = Lights2D UBO,
 			// bindings 2..9 = cookies textures (8 slots max). Tous au stage ALL.
 			NkDescriptorSetLayoutDesc texLayout;
-			texLayout.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
-				.Add(1, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+			texLayout.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(1, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 			for (uint32 i = 0; i < kMaxCookies2D; i++) {
 				texLayout.Add(2 + i, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER,
-							  ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+							  ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 			}
 			// E.5 : binding 10 = Shadows2D UBO (occluders cercles)
 			// E.7a : binding 11 = ShadowsAABB2D UBO (occluders AABB)
 			// E.7c : binding 12 = normal map (sampler2D)
-			texLayout.Add(10, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
-				.Add(11, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
-				.Add(12, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+			texLayout.Add(10, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(11, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(12, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 			mTexLayout = mDevice->CreateDescriptorSetLayout(texLayout);
 			mTexSet = mDevice->AllocateDescriptorSet(mTexLayout);
 			// Pool per-batch (cf. header) : un set frais par batch au Flush.
@@ -498,7 +498,7 @@ void main() {
 				pd.rasterizer = NkRasterizerDesc::NoCull();
 				// Range push_constant ALL_GRAPHICS : matche le PushConstants(ALL_GRAPHICS)
 				// appele plus loin dans le rendu 2D (sinon validation error VK).
-				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(NkMat4f));
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(NkMat4f));
 				if (mTexLayout.IsValid())
 					pd.descriptorSetLayouts.PushBack(mTexLayout);
 
@@ -543,7 +543,7 @@ void main() {
 					pd.depthStencil = NkDepthStencilDesc::NoDepth();
 					pd.rasterizer = NkRasterizerDesc::NoCull();
 					// Push constant etendu : 0..64 = ortho mat4, 64..96 = glow params
-					pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, 96);
+					pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, 96);
 					if (mTexLayout.IsValid())
 						pd.descriptorSetLayouts.PushBack(mTexLayout);
 					pd.vertexLayout.AddBinding(0, sizeof(Vert2D), false)
@@ -865,9 +865,9 @@ void main() {
 					gpc.ortho = mOrtho;
 					gpc.glowColor = b.glowColor;
 					gpc.glowParams = b.glowParams;
-					mCmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(gpc), &gpc);
+					mCmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(gpc), &gpc);
 				} else {
-					mCmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(NkMat4f), &mOrtho);
+					mCmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(NkMat4f), &mOrtho);
 				}
 
 				NkTexHandle src = b.tex.IsValid() ? b.tex : mTexLib->GetWhite1x1();

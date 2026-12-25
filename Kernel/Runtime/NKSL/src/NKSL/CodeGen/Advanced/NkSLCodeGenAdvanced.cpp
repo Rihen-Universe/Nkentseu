@@ -286,13 +286,13 @@ namespace nkentseu {
 	// Geometry shader HLSL
 	// =============================================================================
 	void NkSLCodeGenHLSL::GenGeometryShaderPrefix(NkSLStage stage) {
-		if (stage != NkSLStage::NK_GEOMETRY)
+		if (stage != NkSLStage::NK_SLStage_Geometry)
 			return;
 		EmitLine("[maxvertexcount(32)]");
 	}
 
 	void NkSLCodeGenHLSL::GenTessellationShaders(NkSLProgramNode *prog) {
-		if (mStage == NkSLStage::NK_TESS_CONTROL) {
+		if (mStage == NkSLStage::NK_SLStage_Tess_Control) {
 			EmitLine("// Hull shader (tessellation control)");
 			EmitLine("struct HS_CONSTANT_DATA { float edges[4]:SV_TessFactor; float inside[2]:SV_InsideTessFactor; };");
 			EmitLine("[domain(\"quad\")]");
@@ -312,7 +312,7 @@ namespace nkentseu {
 			EmitLine("}");
 			EmitNewLine();
 		}
-		if (mStage == NkSLStage::NK_TESS_EVAL) {
+		if (mStage == NkSLStage::NK_SLStage_Tess_Eval) {
 			EmitLine("// Domain shader (tessellation evaluation)");
 			EmitLine("[domain(\"quad\")]");
 		}
@@ -323,7 +323,7 @@ namespace nkentseu {
 	// =============================================================================
 	void NkSLCodeGenHLSL::GenStructuredBuffer(NkSLBlockDeclNode *b) {
 		int reg = b->binding.HasBinding() ? b->binding.binding : 0;
-		bool isReadWrite = (b->storage == NkSLStorageQual::NK_BUFFER);
+		bool isReadWrite = (b->storage == NkSLStorageQual::NK_SLStorageQual_Buffer);
 		char buf[256];
 		if (isReadWrite) {
 			nkentseu::NkSnprintf(buf, sizeof(buf), "RWStructuredBuffer<%s> %s : register(u%d);", b->blockName.CStr(),
@@ -388,12 +388,12 @@ namespace nkentseu {
 
 		NkSLCompileResult res;
 		switch (target) {
-			case NkSLTarget::NK_GLSL: {
+			case NkSLTarget::NK_SLTarget_GLSL: {
 				NkSLCodeGenGLSL gen;
 				res = gen.Generate(ast, stage, opts);
 				break;
 			}
-			case NkSLTarget::NK_SPIRV: {
+			case NkSLTarget::NK_SLTarget_SPIRV: {
 				NkSLCodeGenGLSL glslGen;
 				NkSLCompileOptions glslOpts = opts;
 				glslOpts.glslVersion = 450;
@@ -405,17 +405,17 @@ namespace nkentseu {
 				res = CompileToSPIRV(glslRes.source, stage, opts);
 				if (!res.success) {
 					res = glslRes;
-					res.target = NkSLTarget::NK_GLSL;
+					res.target = NkSLTarget::NK_SLTarget_GLSL;
 				}
 				break;
 			}
-			case NkSLTarget::NK_HLSL: {
+			case NkSLTarget::NK_SLTarget_HLSL: {
 				NkSLCodeGenHLSL gen;
 				res = gen.Generate(ast, stage, opts);
 				break;
 			}
-			case NkSLTarget::NK_MSL:
-			case NkSLTarget::NK_MSL_SPIRV_CROSS: {
+			case NkSLTarget::NK_SLTarget_MSL:
+			case NkSLTarget::NK_SLTarget_MSL_SPIRV_Cross: {
 				if (opts.preferSpirvCrossForMSL) {
 					NkSLCodeGenMSLSpirvCross gen;
 					res = gen.Generate(ast, stage, opts);
@@ -429,7 +429,7 @@ namespace nkentseu {
 				}
 				break;
 			}
-			case NkSLTarget::NK_CPLUSPLUS: {
+			case NkSLTarget::NK_SLTarget_Cplusplus: {
 				NkSLCodeGenCPP gen;
 				res = gen.Generate(ast, stage, opts);
 				break;

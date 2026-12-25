@@ -253,19 +253,19 @@ namespace nkentseu {
 		static ::nkentseu::NkSLStage ToNkSLStage(NkShaderStage s) {
 			switch (s) {
 				case NkShaderStage::NK_ShaderStage_Vertex:
-					return ::nkentseu::NkSLStage::NK_VERTEX;
+					return ::nkentseu::NkSLStage::NK_SLStage_Vertex;
 				case NkShaderStage::NK_ShaderStage_Fragment:
-					return ::nkentseu::NkSLStage::NK_FRAGMENT;
+					return ::nkentseu::NkSLStage::NK_SLStage_Fragment;
 				case NkShaderStage::NK_ShaderStage_Geometry:
-					return ::nkentseu::NkSLStage::NK_GEOMETRY;
+					return ::nkentseu::NkSLStage::NK_SLStage_Geometry;
 				case NkShaderStage::NK_ShaderStage_Compute:
-					return ::nkentseu::NkSLStage::NK_COMPUTE;
+					return ::nkentseu::NkSLStage::NK_SLStage_Compute;
 				case NkShaderStage::NK_ShaderStage_Tess_Ctrl:
-					return ::nkentseu::NkSLStage::NK_TESS_CONTROL;
+					return ::nkentseu::NkSLStage::NK_SLStage_Tess_Control;
 				case NkShaderStage::NK_ShaderStage_Tess_Eval:
-					return ::nkentseu::NkSLStage::NK_TESS_EVAL;
+					return ::nkentseu::NkSLStage::NK_SLStage_Tess_Eval;
 				default:
-					return ::nkentseu::NkSLStage::NK_VERTEX;
+					return ::nkentseu::NkSLStage::NK_SLStage_Vertex;
 			}
 		}
 
@@ -399,23 +399,23 @@ namespace nkentseu {
 		static ::nkentseu::NkShaderStage ToRHIStage(NkShaderStage s) {
 			switch (s) {
 				case NkShaderStage::NK_ShaderStage_Vertex:
-					return ::nkentseu::NkShaderStage::NK_VERTEX;
+					return ::nkentseu::NkShaderStage::NK_SLStage_Vertex;
 				case NkShaderStage::NK_ShaderStage_Fragment:
-					return ::nkentseu::NkShaderStage::NK_FRAGMENT;
+					return ::nkentseu::NkShaderStage::NK_SLStage_Fragment;
 				case NkShaderStage::NK_ShaderStage_Geometry:
-					return ::nkentseu::NkShaderStage::NK_GEOMETRY;
+					return ::nkentseu::NkShaderStage::NK_SLStage_Geometry;
 				case NkShaderStage::NK_ShaderStage_Compute:
-					return ::nkentseu::NkShaderStage::NK_COMPUTE;
+					return ::nkentseu::NkShaderStage::NK_SLStage_Compute;
 				case NkShaderStage::NK_ShaderStage_Tess_Ctrl:
-					return ::nkentseu::NkShaderStage::NK_TESS_CTRL;
+					return ::nkentseu::NkShaderStage::NK_SLStage_Tess_Ctrl;
 				case NkShaderStage::NK_ShaderStage_Tess_Eval:
-					return ::nkentseu::NkShaderStage::NK_TESS_EVAL;
+					return ::nkentseu::NkShaderStage::NK_SLStage_Tess_Eval;
 				case NkShaderStage::NK_ShaderStage_Mesh:
-					return ::nkentseu::NkShaderStage::NK_MESH;
+					return ::nkentseu::NkShaderStage::NK_SLStage_Mesh;
 				case NkShaderStage::NK_ShaderStage_Task:
-					return ::nkentseu::NkShaderStage::NK_TASK;
+					return ::nkentseu::NkShaderStage::NK_SLStage_Task;
 			}
-			return ::nkentseu::NkShaderStage::NK_VERTEX;
+			return ::nkentseu::NkShaderStage::NK_SLStage_Vertex;
 		}
 
 		NkShaderCompileResult NkShaderBackendVK::Compile(const NkString &src, NkShaderStage stage,
@@ -645,7 +645,7 @@ namespace nkentseu {
 			// negate Y du VS suit le même heuristique et déplacerait l'ombre
 			// alpha-testée dans l'atlas (bug DX11/DX12 « ombre pointillée déplacée »).
 			slOpts.disableAutoYFlip = src.Contains("@gl-no-flip-y");
-			slOpts.glFlipYPosition = (target == NkSLTarget::NK_GLSL) && !slOpts.disableAutoYFlip;
+			slOpts.glFlipYPosition = (target == NkSLTarget::NK_SLTarget_GLSL) && !slOpts.disableAutoYFlip;
 			// (18/11/2026, temps-reel-realiste-5) LE PRAGMA INVERSE, « @gl-flip-y » : un VS de GEOMETRIE (matrices en
 			// convention Vulkan) qui n'a que des constantes poussees, et que le heuristique « 2D pur » ne retournerait pas.
 			// Cas mesure : motion.vert.nksl, rasterise a l'envers de Geometry sous GL (fantome du TAA).

@@ -1670,19 +1670,19 @@ namespace nkentseu {
 			bool stageCompiled = false;
 
 			switch (s.stage) {
-				case NkShaderStage::NK_VERTEX:
+				case NkShaderStage::NK_SLStage_Vertex:
 					target = &sh.vs.bytecode;
 					hlslTarget = "vs_5_1";
 					break;
-				case NkShaderStage::NK_FRAGMENT:
+				case NkShaderStage::NK_SLStage_Fragment:
 					target = &sh.ps.bytecode;
 					hlslTarget = "ps_5_1";
 					break;
-				case NkShaderStage::NK_COMPUTE:
+				case NkShaderStage::NK_SLStage_Compute:
 					target = &sh.cs.bytecode;
 					hlslTarget = "cs_5_1";
 					break;
-				case NkShaderStage::NK_GEOMETRY:
+				case NkShaderStage::NK_SLStage_Geometry:
 					target = &sh.gs.bytecode;
 					hlslTarget = "gs_5_1";
 					break;
@@ -1740,10 +1740,10 @@ namespace nkentseu {
 				} else {
 #ifdef NK_HAS_DXC
 					// 1) Vrai compilateur DX12 : dxc -> DXIL (Shader Model 6.0).
-					const wchar_t *dxcProfile = s.stage == NkShaderStage::NK_VERTEX		? L"vs_6_0"
-												: s.stage == NkShaderStage::NK_FRAGMENT ? L"ps_6_0"
-												: s.stage == NkShaderStage::NK_COMPUTE	? L"cs_6_0"
-												: s.stage == NkShaderStage::NK_GEOMETRY ? L"gs_6_0"
+					const wchar_t *dxcProfile = s.stage == NkShaderStage::NK_SLStage_Vertex		? L"vs_6_0"
+												: s.stage == NkShaderStage::NK_SLStage_Fragment ? L"ps_6_0"
+												: s.stage == NkShaderStage::NK_SLStage_Compute	? L"cs_6_0"
+												: s.stage == NkShaderStage::NK_SLStage_Geometry ? L"gs_6_0"
 																						: nullptr;
 					NkString dxcErr;
 					bool dxcOk = dxcProfile && NkDxcCompileHLSL(s.hlslSource, dxcProfile, entry, *target, dxcErr);
@@ -1772,7 +1772,7 @@ namespace nkentseu {
 						}
 						target->Assign(static_cast<const uint8 *>(code->GetBufferPointer()),
 									   static_cast<usize>(code->GetBufferSize()));
-						if (s.stage == NkShaderStage::NK_VERTEX)
+						if (s.stage == NkShaderStage::NK_SLStage_Vertex)
 							sh.vsBlob = code;
 						stageCompiled = true;
 						parFxc = true; // (trr21) du DXBC : sa propre cle

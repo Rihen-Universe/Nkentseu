@@ -8,8 +8,8 @@
 //   - ApiToTarget() : distingue DX11 vs DX12, Vulkan GLSL vs SPIR-V
 //
 // NOUVEAUTÉS :
-//   - ApiToGLSLVulkanTarget() : retourne NK_GLSL_VULKAN pour Vulkan
-//   - ApiToHLSLTarget()       : retourne NK_HLSL_DX11 ou NK_HLSL_DX12 selon l'API
+//   - ApiToGLSLVulkanTarget() : retourne NK_SLTarget_GLSL_Vulkan pour Vulkan
+//   - ApiToHLSLTarget()       : retourne NK_SLTarget_HLSL_DX11 ou NK_SLTarget_HLSL_DX12 selon l'API
 // =============================================================================
 /**
  * @file NkSLIntegration.h
@@ -49,20 +49,20 @@ namespace nkentseu {
 		// Conversion NkGraphicsApi → NkSLTarget
 		//
 		// ApiToTarget() — comportement par défaut (SPIR-V pour Vulkan, HLSL SM5 pour DX)
-		//   NK_GFX_API_OPENGL    → NK_GLSL
-		//   NK_GFX_API_VULKAN    → NK_SPIRV     (SPIR-V binaire — chemin recommandé)
-		//   NK_GFX_API_DX11 → NK_HLSL_DX11 (SM5, fxc)
-		//   NK_GFX_API_DX12 → NK_HLSL_DX12 (SM6, dxc)
-		//   NK_GFX_API_METAL     → NK_MSL        (SPIRV-Cross auto si dispo)
-		//   NK_GFX_API_SOFTWARE  → NK_CPLUSPLUS
+		//   NK_GFX_API_OPENGL    → NK_SLTarget_GLSL
+		//   NK_GFX_API_VULKAN    → NK_SLTarget_SPIRV     (SPIR-V binaire — chemin recommandé)
+		//   NK_GFX_API_DX11 → NK_SLTarget_HLSL_DX11 (SM5, fxc)
+		//   NK_GFX_API_DX12 → NK_SLTarget_HLSL_DX12 (SM6, dxc)
+		//   NK_GFX_API_METAL     → NK_SLTarget_MSL        (SPIRV-Cross auto si dispo)
+		//   NK_GFX_API_SOFTWARE  → NK_SLTarget_Cplusplus
 		//
 		// ApiToGLSLTarget() — retourne toujours du GLSL texte (pas de SPIR-V)
-		//   NK_GFX_API_VULKAN    → NK_GLSL_VULKAN (GLSL 4.50 avec set/binding Vulkan)
-		//   NK_GFX_API_OPENGL    → NK_GLSL
+		//   NK_GFX_API_VULKAN    → NK_SLTarget_GLSL_Vulkan (GLSL 4.50 avec set/binding Vulkan)
+		//   NK_GFX_API_OPENGL    → NK_SLTarget_GLSL
 		//
 		// ApiToHLSLTarget() — retourne le HLSL approprié selon la version DX
-		//   NK_GFX_API_DX12 → NK_HLSL_DX12
-		//   NK_GFX_API_DX11 → NK_HLSL_DX11
+		//   NK_GFX_API_DX12 → NK_SLTarget_HLSL_DX12
+		//   NK_GFX_API_DX11 → NK_SLTarget_HLSL_DX11
 		// =============================================================================
 		/**
 		 * @brief La cible NkSL par défaut d'une API graphique.
@@ -72,19 +72,19 @@ namespace nkentseu {
 		inline NkSLTarget ApiToTarget(NkGraphicsApi api) {
 			switch (api) {
 				case NkGraphicsApi::NK_GFX_API_OPENGL:
-					return NkSLTarget::NK_GLSL;
+					return NkSLTarget::NK_SLTarget_GLSL;
 				case NkGraphicsApi::NK_GFX_API_VULKAN:
-					return NkSLTarget::NK_SPIRV;
+					return NkSLTarget::NK_SLTarget_SPIRV;
 				case NkGraphicsApi::NK_GFX_API_DX11:
-					return NkSLTarget::NK_HLSL_DX11;
+					return NkSLTarget::NK_SLTarget_HLSL_DX11;
 				case NkGraphicsApi::NK_GFX_API_DX12:
-					return NkSLTarget::NK_HLSL_DX12;
+					return NkSLTarget::NK_SLTarget_HLSL_DX12;
 				case NkGraphicsApi::NK_GFX_API_METAL:
-					return NkSLTarget::NK_MSL;
+					return NkSLTarget::NK_SLTarget_MSL;
 				case NkGraphicsApi::NK_GFX_API_SOFTWARE:
-					return NkSLTarget::NK_CPLUSPLUS;
+					return NkSLTarget::NK_SLTarget_Cplusplus;
 				default:
-					return NkSLTarget::NK_GLSL;
+					return NkSLTarget::NK_SLTarget_GLSL;
 			}
 		}
 
@@ -97,9 +97,9 @@ namespace nkentseu {
 		inline NkSLTarget ApiToGLSLTarget(NkGraphicsApi api) {
 			switch (api) {
 				case NkGraphicsApi::NK_GFX_API_VULKAN:
-					return NkSLTarget::NK_GLSL_VULKAN;
+					return NkSLTarget::NK_SLTarget_GLSL_Vulkan;
 				default:
-					return NkSLTarget::NK_GLSL;
+					return NkSLTarget::NK_SLTarget_GLSL;
 			}
 		}
 
@@ -111,8 +111,8 @@ namespace nkentseu {
 		 */
 		inline NkSLTarget ApiToHLSLTarget(NkGraphicsApi api) {
 			if (api == NkGraphicsApi::NK_GFX_API_DX12)
-				return NkSLTarget::NK_HLSL_DX12;
-			return NkSLTarget::NK_HLSL_DX11;
+				return NkSLTarget::NK_SLTarget_HLSL_DX12;
+			return NkSLTarget::NK_SLTarget_HLSL_DX11;
 		}
 
 		// =============================================================================

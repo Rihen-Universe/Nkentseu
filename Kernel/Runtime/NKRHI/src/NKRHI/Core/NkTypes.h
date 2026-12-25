@@ -569,7 +569,7 @@ namespace nkentseu {
 	// =============================================================================
 	/** @brief Plage de constantes poussées : les étapes qui la voient, son décalage et sa taille en octets. */
 	struct NkPushConstantRange {
-			NkShaderStage stages = NkShaderStage::NK_ALL_GRAPHICS;
+			NkShaderStage stages = NkShaderStage::NK_SLStage_All_Graphics;
 			uint32 offset = 0;
 			uint32 size = 0;
 	};

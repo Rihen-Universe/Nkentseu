@@ -451,8 +451,8 @@ class NkFontRenderer {
 			{
 				NkShaderDesc sd;
 				sd.debugName = "FS2D";
-				sd.AddGLSL(NkShaderStage::NK_VERTEX, kVert2D);
-				sd.AddGLSL(NkShaderStage::NK_FRAGMENT, sdf ? kFrag2D_SDF : kFrag2D_Normal);
+				sd.AddGLSL(NkShaderStage::NK_SLStage_Vertex, kVert2D);
+				sd.AddGLSL(NkShaderStage::NK_SLStage_Fragment, sdf ? kFrag2D_SDF : kFrag2D_Normal);
 				mShd2D = mDevice->CreateShader(sd);
 				if (!mShd2D.IsValid())
 					return false;
@@ -460,8 +460,8 @@ class NkFontRenderer {
 			{
 				NkShaderDesc sd;
 				sd.debugName = "FS3D";
-				sd.AddGLSL(NkShaderStage::NK_VERTEX, kVert3D);
-				sd.AddGLSL(NkShaderStage::NK_FRAGMENT, kFrag3D);
+				sd.AddGLSL(NkShaderStage::NK_SLStage_Vertex, kVert3D);
+				sd.AddGLSL(NkShaderStage::NK_SLStage_Fragment, kFrag3D);
 				mShd3D = mDevice->CreateShader(sd);
 				if (!mShd3D.IsValid())
 					return false;
@@ -469,8 +469,8 @@ class NkFontRenderer {
 			{
 				NkShaderDesc sd;
 				sd.debugName = "FS3D_NoTex";
-				sd.AddGLSL(NkShaderStage::NK_VERTEX, kVert3D_NoTex);
-				sd.AddGLSL(NkShaderStage::NK_FRAGMENT, kFrag3D_NoTex);
+				sd.AddGLSL(NkShaderStage::NK_SLStage_Vertex, kVert3D_NoTex);
+				sd.AddGLSL(NkShaderStage::NK_SLStage_Fragment, kFrag3D_NoTex);
 				mShd3DNoTex = mDevice->CreateShader(sd);
 				if (!mShd3DNoTex.IsValid())
 					return false;
@@ -481,22 +481,22 @@ class NkFontRenderer {
 		bool BuildLayouts() {
 			{
 				NkDescriptorSetLayoutDesc l;
-				l.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_FRAGMENT);
+				l.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
 				mDsl2D = mDevice->CreateDescriptorSetLayout(l);
 				if (!mDsl2D.IsValid())
 					return false;
 			}
 			{
 				NkDescriptorSetLayoutDesc l;
-				l.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_FRAGMENT);
-				l.Add(1, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_VERTEX);
+				l.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
+				l.Add(1, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Vertex);
 				mDsl3D = mDevice->CreateDescriptorSetLayout(l);
 				if (!mDsl3D.IsValid())
 					return false;
 			}
 			{
 				NkDescriptorSetLayoutDesc l;
-				l.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_VERTEX);
+				l.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Vertex);
 				mDsl3DNoTex = mDevice->CreateDescriptorSetLayout(l);
 				if (!mDsl3DNoTex.IsValid())
 					return false;

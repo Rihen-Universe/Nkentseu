@@ -19,59 +19,59 @@ namespace nkentseu {
 	// =============================================================================
 	NkString NkSLCodeGenCPP::BaseTypeToCPP(NkSLBaseType t) {
 		switch (t) {
-			case NkSLBaseType::NK_VOID:
+			case NkSLBaseType::NK_SLBaseType_Void:
 				return "void";
-			case NkSLBaseType::NK_BOOL:
+			case NkSLBaseType::NK_SLBaseType_Bool:
 				return "bool";
-			case NkSLBaseType::NK_INT:
+			case NkSLBaseType::NK_SLBaseType_Int:
 				return "int32";
-			case NkSLBaseType::NK_IVEC2:
+			case NkSLBaseType::NK_SLBaseType_Ivec2:
 				return "NkVec2i";
-			case NkSLBaseType::NK_IVEC3:
+			case NkSLBaseType::NK_SLBaseType_Ivec3:
 				return "NkVec3i";
-			case NkSLBaseType::NK_IVEC4:
+			case NkSLBaseType::NK_SLBaseType_Ivec4:
 				return "NkVec4i";
-			case NkSLBaseType::NK_UINT:
+			case NkSLBaseType::NK_SLBaseType_Uint:
 				return "uint32";
-			case NkSLBaseType::NK_UVEC2:
+			case NkSLBaseType::NK_SLBaseType_Uvec2:
 				return "NkVec2u";
-			case NkSLBaseType::NK_UVEC3:
+			case NkSLBaseType::NK_SLBaseType_Uvec3:
 				return "NkVec3u";
-			case NkSLBaseType::NK_UVEC4:
+			case NkSLBaseType::NK_SLBaseType_Uvec4:
 				return "NkVec4u";
-			case NkSLBaseType::NK_FLOAT:
+			case NkSLBaseType::NK_SLBaseType_Float:
 				return "float32";
-			case NkSLBaseType::NK_VEC2:
+			case NkSLBaseType::NK_SLBaseType_Vec2:
 				return "NkVec2f";
-			case NkSLBaseType::NK_VEC3:
+			case NkSLBaseType::NK_SLBaseType_Vec3:
 				return "NkVec3f";
-			case NkSLBaseType::NK_VEC4:
+			case NkSLBaseType::NK_SLBaseType_Vec4:
 				return "NkVec4f";
-			case NkSLBaseType::NK_DOUBLE:
+			case NkSLBaseType::NK_SLBaseType_Double:
 				return "float64";
-			case NkSLBaseType::NK_DVEC2:
+			case NkSLBaseType::NK_SLBaseType_Dvec2:
 				return "NkVec2d";
-			case NkSLBaseType::NK_DVEC3:
+			case NkSLBaseType::NK_SLBaseType_Dvec3:
 				return "NkVec3d";
-			case NkSLBaseType::NK_DVEC4:
+			case NkSLBaseType::NK_SLBaseType_Dvec4:
 				return "NkVec4d";
-			case NkSLBaseType::NK_MAT2:
+			case NkSLBaseType::NK_SLBaseType_Mat2:
 				return "NkMat2f";
-			case NkSLBaseType::NK_MAT3:
+			case NkSLBaseType::NK_SLBaseType_Mat3:
 				return "NkMat3f";
-			case NkSLBaseType::NK_MAT4:
+			case NkSLBaseType::NK_SLBaseType_Mat4:
 				return "NkMat4f";
 			// Pour les samplers en CPU: pointeur vers une texture software
-			case NkSLBaseType::NK_SAMPLER2D:
-			case NkSLBaseType::NK_SAMPLER2D_SHADOW:
-			case NkSLBaseType::NK_SAMPLER2D_ARRAY:
+			case NkSLBaseType::NK_SLBaseType_Sampler_2D:
+			case NkSLBaseType::NK_SLBaseType_Sampler_2D_Shadow:
+			case NkSLBaseType::NK_SLBaseType_Sampler_2D_Array:
 				return "const NkSWTexture2D*";
-			case NkSLBaseType::NK_SAMPLER_CUBE:
+			case NkSLBaseType::NK_SLBaseType_Sampler_Cube:
 				return "const NkSWTextureCube*";
 			// FP16 natif (additif) : pas de type half en C++ standard côté rasterizer
-			// logiciel — calculé en float32 (comme NK_DOUBLE côté MSL). Backend non
+			// logiciel — calculé en float32 (comme NK_SLBaseType_Double côté MSL). Backend non
 			// couvert par la validation de cette passe (hors des 5 cibles GPU visées).
-			case NkSLBaseType::NK_HALF:
+			case NkSLBaseType::NK_SLBaseType_Half:
 				return "float32";
 			default:
 				return "float32";
@@ -81,7 +81,7 @@ namespace nkentseu {
 	NkString NkSLCodeGenCPP::TypeToCPP(NkSLTypeNode *t) {
 		if (!t)
 			return "void";
-		if (t->baseType == NkSLBaseType::NK_STRUCT)
+		if (t->baseType == NkSLBaseType::NK_SLBaseType_Struct)
 			return t->typeName;
 		NkString s = BaseTypeToCPP(t->baseType);
 		if (t->arraySize > 0) {
@@ -216,7 +216,7 @@ namespace nkentseu {
 		NkSLCompileResult res;
 		res.success = mErrors.Empty();
 		res.source = mOutput;
-		res.target = NkSLTarget::NK_CPLUSPLUS;
+		res.target = NkSLTarget::NK_SLTarget_Cplusplus;
 		res.stage = stage;
 		res.errors = mErrors;
 		res.warnings = mWarnings;
@@ -241,7 +241,7 @@ namespace nkentseu {
 
 		// Structs utilisateur
 		for (auto *child : prog->children) {
-			if (child && child->kind == NkSLNodeKind::NK_DECL_STRUCT) {
+			if (child && child->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Struct) {
 				EmitLine("struct " + static_cast<NkSLStructDeclNode *>(child)->name);
 				EmitLine("{");
 				IndentPush();
@@ -258,8 +258,8 @@ namespace nkentseu {
 		for (auto *child : prog->children) {
 			if (!child)
 				continue;
-			if (child->kind == NkSLNodeKind::NK_DECL_UNIFORM_BLOCK ||
-				child->kind == NkSLNodeKind::NK_DECL_PUSH_CONSTANT) {
+			if (child->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Uniform_Block ||
+				child->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Push_Constant) {
 				if (!hasUniforms) {
 					EmitLine("// Uniform data (matches CPU-side struct layout)");
 					hasUniforms = true;
@@ -277,7 +277,7 @@ namespace nkentseu {
 
 		// Fonctions helper
 		for (auto *child : prog->children) {
-			if (child && child->kind == NkSLNodeKind::NK_DECL_FUNCTION) {
+			if (child && child->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Function) {
 				auto *fn = static_cast<NkSLFunctionDeclNode *>(child);
 				if (!fn->isEntry && fn->name != "main")
 					GenFunction(fn, false);
@@ -286,7 +286,7 @@ namespace nkentseu {
 
 		// Entry points comme lambdas / fonctions statiques
 		for (auto *child : prog->children) {
-			if (child && child->kind == NkSLNodeKind::NK_DECL_FUNCTION) {
+			if (child && child->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Function) {
 				auto *fn = static_cast<NkSLFunctionDeclNode *>(child);
 				if (fn->isEntry || fn->name == "main")
 					GenFunction(fn, true);
@@ -300,11 +300,11 @@ namespace nkentseu {
 	void NkSLCodeGenCPP::GenFunction(NkSLFunctionDeclNode *fn, bool asEntry) {
 		if (asEntry) {
 			// Entry point : génère une fonction statique
-			NkString stageName = (mStage == NkSLStage::NK_VERTEX)	  ? "vertex"
-								 : (mStage == NkSLStage::NK_FRAGMENT) ? "fragment"
+			NkString stageName = (mStage == NkSLStage::NK_SLStage_Vertex)	  ? "vertex"
+								 : (mStage == NkSLStage::NK_SLStage_Fragment) ? "fragment"
 																	  : "compute";
 			EmitLine("// Entry point: " + stageName);
-			if (mStage == NkSLStage::NK_COMPUTE)
+			if (mStage == NkSLStage::NK_SLStage_Compute)
 				EmitLine("// (compute: la taille de workgroup local_size est gérée "
 						 "par le dispatcher software, pas dans la signature)");
 			EmitLine("static inline void NkSW_" + fn->name + "_entry(");
@@ -334,9 +334,9 @@ namespace nkentseu {
 			auto *p = fn->params[i];
 			if (i > 0)
 				sig += ", ";
-			if (p->storage == NkSLStorageQual::NK_OUT || p->storage == NkSLStorageQual::NK_INOUT) {
+			if (p->storage == NkSLStorageQual::NK_SLStorageQual_Out || p->storage == NkSLStorageQual::NK_SLStorageQual_Inout) {
 				sig += TypeToCPP(p->type) + "& " + p->name;
-			} else if (NkSLTypeIsMatrix(p->type->baseType) || p->type->baseType == NkSLBaseType::NK_STRUCT) {
+			} else if (NkSLTypeIsMatrix(p->type->baseType) || p->type->baseType == NkSLBaseType::NK_SLBaseType_Struct) {
 				sig += "const " + TypeToCPP(p->type) + "& " + p->name;
 			} else {
 				sig += TypeToCPP(p->type) + " " + p->name;
@@ -357,7 +357,7 @@ namespace nkentseu {
 		if (!node)
 			return;
 		switch (node->kind) {
-			case NkSLNodeKind::NK_STMT_BLOCK: {
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Block: {
 				EmitLine("{");
 				IndentPush();
 				for (auto *c : node->children)
@@ -366,11 +366,11 @@ namespace nkentseu {
 				EmitLine("}");
 				break;
 			}
-			case NkSLNodeKind::NK_STMT_EXPR:
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Expr:
 				if (!node->children.Empty())
 					EmitLine(GenExpr(node->children[0]) + ";");
 				break;
-			case NkSLNodeKind::NK_DECL_VAR: {
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Var: {
 				auto *v = static_cast<NkSLVarDeclNode *>(node);
 				NkString line = (v->isConst ? "const " : "") + TypeToCPP(v->type) + " " + v->name;
 				if (v->initializer)
@@ -378,7 +378,7 @@ namespace nkentseu {
 				EmitLine(line + ";");
 				break;
 			}
-			case NkSLNodeKind::NK_STMT_IF: {
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_If: {
 				auto *n = static_cast<NkSLIfNode *>(node);
 				EmitLine("if (" + GenExpr(n->condition) + ")");
 				GenStmt(n->thenBranch);
@@ -388,11 +388,11 @@ namespace nkentseu {
 				}
 				break;
 			}
-			case NkSLNodeKind::NK_STMT_FOR: {
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_For: {
 				auto *n = static_cast<NkSLForNode *>(node);
 				NkString init, cond, inc;
 				if (n->init) {
-					if (n->init->kind == NkSLNodeKind::NK_DECL_VAR) {
+					if (n->init->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Var) {
 						auto *vd = static_cast<NkSLVarDeclNode *>(n->init);
 						init = TypeToCPP(vd->type) + " " + vd->name;
 						if (vd->initializer)
@@ -408,13 +408,13 @@ namespace nkentseu {
 				GenStmt(n->body);
 				break;
 			}
-			case NkSLNodeKind::NK_STMT_WHILE: {
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_While: {
 				auto *n = static_cast<NkSLWhileNode *>(node);
 				EmitLine("while (" + GenExpr(n->condition) + ")");
 				GenStmt(n->body);
 				break;
 			}
-			case NkSLNodeKind::NK_STMT_RETURN: {
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Return: {
 				auto *n = static_cast<NkSLReturnNode *>(node);
 				if (n->value)
 					EmitLine("return " + GenExpr(n->value) + ";");
@@ -422,13 +422,13 @@ namespace nkentseu {
 					EmitLine("return;");
 				break;
 			}
-			case NkSLNodeKind::NK_STMT_BREAK:
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Break:
 				EmitLine("break;");
 				break;
-			case NkSLNodeKind::NK_STMT_CONTINUE:
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Continue:
 				EmitLine("continue;");
 				break;
-			case NkSLNodeKind::NK_STMT_DISCARD:
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Discard:
 				EmitLine("return; // discard");
 				break;
 			default:
@@ -440,9 +440,9 @@ namespace nkentseu {
 		if (!node)
 			return "";
 		switch (node->kind) {
-			case NkSLNodeKind::NK_EXPR_LITERAL:
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Literal:
 				return LiteralToStr(static_cast<NkSLLiteralNode *>(node));
-			case NkSLNodeKind::NK_EXPR_IDENT: {
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Ident: {
 				auto *id = static_cast<NkSLIdentNode *>(node);
 				// Builtins GL → équivalents software
 				if (id->name == "gl_Position")
@@ -455,33 +455,33 @@ namespace nkentseu {
 					return "vertexIndex";
 				return id->name;
 			}
-			case NkSLNodeKind::NK_EXPR_UNARY: {
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Unary: {
 				auto *u = static_cast<NkSLUnaryNode *>(node);
 				NkString op = GenExpr(u->operand);
 				return u->prefix ? (u->op + op) : (op + u->op);
 			}
-			case NkSLNodeKind::NK_EXPR_BINARY: {
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Binary: {
 				auto *b = static_cast<NkSLBinaryNode *>(node);
 				return "(" + GenExpr(b->left) + " " + b->op + " " + GenExpr(b->right) + ")";
 			}
-			case NkSLNodeKind::NK_EXPR_TERNARY:
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Ternary:
 				return "(" + GenExpr(node->children[0]) + " ? " + GenExpr(node->children[1]) + " : " +
 					   GenExpr(node->children[2]) + ")";
-			case NkSLNodeKind::NK_EXPR_ASSIGN: {
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Assign: {
 				auto *a = static_cast<NkSLAssignNode *>(node);
 				return GenExpr(a->lhs) + " " + a->op + " " + GenExpr(a->rhs);
 			}
-			case NkSLNodeKind::NK_EXPR_CALL:
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Call:
 				return GenCall(static_cast<NkSLCallNode *>(node));
-			case NkSLNodeKind::NK_EXPR_MEMBER: {
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Member: {
 				auto *m = static_cast<NkSLMemberNode *>(node);
 				return GenExpr(m->object) + "." + m->member;
 			}
-			case NkSLNodeKind::NK_EXPR_INDEX: {
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Index: {
 				auto *idx = static_cast<NkSLIndexNode *>(node);
 				return GenExpr(idx->array) + "[" + GenExpr(idx->index) + "]";
 			}
-			case NkSLNodeKind::NK_STMT_EXPR:
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Expr:
 				return node->children.Empty() ? "" : GenExpr(node->children[0]);
 			default:
 				return "/* unknown */";
@@ -513,19 +513,19 @@ namespace nkentseu {
 	NkString NkSLCodeGenCPP::LiteralToStr(NkSLLiteralNode *lit) {
 		char buf[64];
 		switch (lit->baseType) {
-			case NkSLBaseType::NK_INT:
+			case NkSLBaseType::NK_SLBaseType_Int:
 				nkentseu::NkSnprintf(buf, sizeof(buf), "%lld", (long long)lit->intVal);
 				return buf;
-			case NkSLBaseType::NK_UINT:
+			case NkSLBaseType::NK_SLBaseType_Uint:
 				nkentseu::NkSnprintf(buf, sizeof(buf), "%lluu", (unsigned long long)lit->uintVal);
 				return buf;
-			case NkSLBaseType::NK_FLOAT:
+			case NkSLBaseType::NK_SLBaseType_Float:
 				nkentseu::NkSnprintf(buf, sizeof(buf), "%.8gf", lit->floatVal);
 				return buf;
-			case NkSLBaseType::NK_DOUBLE:
+			case NkSLBaseType::NK_SLBaseType_Double:
 				nkentseu::NkSnprintf(buf, sizeof(buf), "%.16g", lit->floatVal);
 				return buf;
-			case NkSLBaseType::NK_BOOL:
+			case NkSLBaseType::NK_SLBaseType_Bool:
 				return lit->boolVal ? "true" : "false";
 			default:
 				return "0";
