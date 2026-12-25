@@ -1,0 +1,16 @@
+compteurs des fils : 1000 2000 3000, compteur du fil principal : 0
+premier appel dans chaque fil : 100 100 ; fil principal : 100 puis 101
+tampon : 7 puis 5 caractères (le même tampon, vidé entre deux)
+file du fil principal : 30, file de l'autre fil : 5, file principale vidée : 0
+statistiques agrégées : 80 traitées, 20 erreurs
+[req=R-100 user=alice] requête traitée
+[req=R-200 user=bruno] requête traitée
+ligne du fil principal, qui n'a pas fixé de contexte : [req= user=] x
+calculs par fil pour 20 requêtes sur 4 clés : 4 et 4 (le cache de chaque fil est le sien)
+compteur global sous mutex : 2000, copies par fil : 500 500 500 500
+valeur écrite à 42 dans le fil principal, vue par un autre fil : 0 ; compteur sûr : 0
+objet réutilisé : oui, état remis à zéro : oui, créations : 1
+ancien nom : valeur initiale 7
+isolation : le fil principal voit 10 (initial 10), 4 fils terminés
+opérateurs : 1, 42, 42, 42
+accès comptés par l'enveloppe : 2

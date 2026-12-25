@@ -6,6 +6,31 @@ Déplacés le 24/12/2026 depuis la fin de `Kernel/System/NKThreading/src/NKThrea
 compilé : chaque bloc est un fragment, à vérifier avant usage. Les compiler et les ranger avec les exemples
 compilés du module reste à faire.
 
+**Compilés le 25/12/2026 : `../local_au_fil.cpp`** (sortie vérifiée par `../local_au_fil.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- DÉFAUT DU CODE (signalé, non corrigé) : deux `NkThreadLocal<T>` du MÊME type `T` partagent la même valeur dans un
+  fil, car `Get()` déclare `thread_local T value` à l'intérieur de la fonction : une variable par type `T`, pas par
+  instance (`NkThreadLocal<int> a(100); NkThreadLocal<int> b(5); *a = 7;` donne `*b == 7`, mesuré). Les exemples 1,
+  2, 8 et 9 de la page déclarent plusieurs `NkThreadLocal<int>` : ils se marchent dessus. L'exemple compilé donne à
+  chaque variable un type `T` distinct (`Entier<N>`, ou une structure) ; banc : `doc_exemples/banc_defaut_threadlocal_instances.cpp` ;
+- `NkThreadLocal` sans qualification est ambigu quand `using namespace nkentseu;` et
+  `using namespace nkentseu::threading;` sont écrits ensemble (`nkentseu::NkThreadLocal` est un alias) : l'exemple
+  garde le seul namespace `threading` et importe ses noms un à un ;
+- `std::string`, `std::vector`, `std::unordered_map`, `std::unique_ptr`, `std::make_unique`, `std::mutex`,
+  `std::atomic`, `std::thread`, `typeid`, `gtest`, `printf`, `try/catch` : la bibliothèque standard et les exceptions
+  n'entrent pas dans le code Nkentseu ; `NkString`, `NkVector` (une table de couples cherchée à la main),
+  `NkThread`, `NkAtomic`, `NkMutex` à la place ;
+- exemple 3 : le constructeur « move-only » du titre n'a pas lieu d'être : `NkThreadLocal(T &&)` existe, mais la
+  valeur initiale est COPIÉE dans chaque fil ; exemple 5 : `AggregateStats` ne peut pas lire la valeur d'un autre
+  fil (elle est détruite avec lui) : chaque fil copie ses compteurs dans un emplacement du résultat avant de finir ;
+- exemple 8 : `ThreadId` et `std::lock_guard` inexistants ici : le compteur global sous mutex est comparé à la
+  copie par fil ; exemple 10 : `Reset()` est une méthode de l'objet, écrite dans l'exemple ;
+- exemple 11 : l'ancien nom `nkentseu::NkThreadLocal<T>` existe (alias) ; l'exemple le vérifie par un `static_assert` ;
+- exemple 13 est du CMake (écarté) ; exemple 14 : `NkThread::GetCurrentThreadId()` n'est pas « hypothétique » (il
+  existe), mais `NKCore/NkLogger.h` n'existe pas (le journal est dans le module NKLogger) ;
+  l'enveloppe qui cache `Get()` (non virtuel) compte les accès et n'agit que si l'on appelle `Get()` sur l'enveloppe.
+
 ```cpp fragment
 // ---------------------------------------------------------------------
 // Exemple 1 : Usage basique avec type primitif

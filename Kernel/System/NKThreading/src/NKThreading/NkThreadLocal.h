@@ -30,7 +30,8 @@
  * @brief Une valeur propre à chaque fil, avec une valeur initiale facultative.
  * @ingroup ThreadingUtilities
  * @note Exemple compilé : Docs/exemples/System/NKThreading/futurs.cpp
- * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkThreadLocal.md
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/local_au_fil.cpp (les fragments de a_compiler/NkThreadLocal.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkThreadLocal.md (trace des fragments)
  */
 
 #pragma once
