@@ -78,7 +78,7 @@ namespace nkentseu {
 
 	/**
 	 * @fn NkWin32FindWindow
-	 * @brief Recherche une NkWindow* par son HWND — O(1) via unordered_map
+	 * @brief Recherche la NkWindow d'un HWND dans le registre Win32 (une NkUnorderedMap : temps constant en moyenne).
 	 * @param hwnd Le HWND recherché.
 	 * @return La NkWindow enregistrée pour `hwnd`, ou nul si elle ne l'est pas.
 	 */
