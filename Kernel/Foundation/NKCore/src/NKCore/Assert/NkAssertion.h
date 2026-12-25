@@ -24,7 +24,8 @@
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Ce que l'on sait d'une assertion échouée (fichier, ligne, message) et l'action à prendre ensuite.
  * @ingroup CoreModule
- * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkAssertion.md
+ * @note Exemple compilé : Docs/exemples/Foundation/NKCore/assertions.cpp (les fragments de a_compiler/NkAssertion.md)
+ * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkAssertion.md (trace des fragments)
  */
 
 #pragma once

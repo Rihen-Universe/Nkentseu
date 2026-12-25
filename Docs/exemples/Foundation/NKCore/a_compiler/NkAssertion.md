@@ -10,6 +10,13 @@ Ce fichier fournit les types de base pour un système d'assertions flexible.
 
 ## Exemple 1 : Macro d'assertion personnalisée avec handler configurable
 
+**Compilés le 25/12/2026 : `../assertions.cpp`** (sortie vérifiée par `../assertions.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+Exemple complet partagé avec NkAssert et NkAssertHandler : `assertions.cpp` (sections `ignorer`, `metier`, `capture_usage`). `nkentseu::HandleAssertion` (fonction libre, fragments 1 et 2) n'existe pas : le point d'entrée est `NkAssertHandler::HandleAssertion`.
+`BusinessAssertionInfo` dérivant de `NkAssertionInfo`, `ModuleLogger`, `GetCurrentTimestamp`, `IsCriticalError`, `std::unordered_set`, `std::vector`, `std::function` et `std::abort` des fragments n'existent pas ou sont interdits : le contexte métier est ici une composition (`InfoMetier`).
+`NkAssertionInfo` est un agrégat de cinq champs (`expression`, `message`, `file`, `line`, `function`) qui s'initialise par accolades ; `NkAssertAction` a cinq valeurs : Continue, Break, Abort, Ignore, Ignore_All.
+
 ```cpp fragment
 #include "NKCore/Assert/NkAssertion.h"
 #include "NKCore/Assert/NkDebugBreak.h"
