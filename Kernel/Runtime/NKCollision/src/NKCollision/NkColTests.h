@@ -44,6 +44,7 @@ namespace nkentseu {
 		// ── Helpers ──────────────────────────────────────────────────────────
 
 		/**
+		 * @fn NkLenSq
 		 * @brief Le carré de la longueur d'un vecteur 3D.
 		 * @param v Le vecteur.
 		 * @return v · v.
@@ -53,6 +54,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkLen
 		 * @brief La longueur d'un vecteur 3D.
 		 * @param v Le vecteur.
 		 * @return La racine de v · v.
@@ -62,6 +64,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkLenSq
 		 * @brief Le carré de la longueur d'un vecteur 2D.
 		 * @param v Le vecteur.
 		 * @return v · v.
@@ -71,6 +74,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkLen
 		 * @brief La longueur d'un vecteur 2D.
 		 * @param v Le vecteur.
 		 * @return La racine de v · v.
@@ -80,6 +84,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkClosestOnSegment
 		 * @brief Le point du segment [a, b] le plus proche d'un point.
 		 * @param p Le point.
 		 * @param a La première extrémité du segment.
@@ -96,6 +101,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkClosestSegmentSegment
 		 * @brief Les deux points les plus proches de deux segments 3D (Ericson).
 		 * @param p1 La première extrémité du premier segment.
 		 * @param q1 La seconde extrémité du premier segment.
@@ -143,6 +149,7 @@ namespace nkentseu {
 		// ── 3D ───────────────────────────────────────────────────────────────
 
 		/**
+		 * @fn NkSphereSphere
 		 * @brief Test fin de deux sphères.
 		 * @param c0 Le centre de la sphère A.
 		 * @param r0 Le rayon de la sphère A.
@@ -168,6 +175,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkSphereBox
 		 * @brief Test fin d'une sphère et d'une boîte alignée sur les axes.
 		 * @param sc Le centre de la sphère.
 		 * @param sr Le rayon de la sphère.
@@ -197,6 +205,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkBoxBox3D
 		 * @brief Test fin de deux boîtes alignées sur les axes.
 		 * @param c0 Le centre de la boîte A.
 		 * @param h0 Les demi-côtés de la boîte A.
@@ -230,6 +239,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkSphereCapsule
 		 * @brief Test fin d'une sphère et d'une capsule.
 		 * @param sc Le centre de la sphère.
 		 * @param sr Le rayon de la sphère.
@@ -247,6 +257,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkCapsuleCapsule
 		 * @brief Test fin de deux capsules.
 		 * @param a0 La première extrémité du segment de la capsule A.
 		 * @param b0 La seconde extrémité du segment de la capsule A.
@@ -268,6 +279,7 @@ namespace nkentseu {
 		// ── 2D ───────────────────────────────────────────────────────────────
 
 		/**
+		 * @fn NkCircleCircle
 		 * @brief Test fin de deux cercles.
 		 * @param c0 Le centre du cercle A.
 		 * @param r0 Le rayon du cercle A.
@@ -293,6 +305,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkCircleBox2D
 		 * @brief Test fin d'un cercle et d'une boîte 2D alignée sur les axes.
 		 * @param sc Le centre du cercle.
 		 * @param sr Le rayon du cercle.
@@ -321,6 +334,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkBoxBox2D
 		 * @brief Test fin de deux boîtes 2D alignées sur les axes.
 		 * @param c0 Le centre de la boîte A.
 		 * @param h0 Les demi-côtés de la boîte A.
@@ -351,6 +365,7 @@ namespace nkentseu {
 		// ── Raycast ──────────────────────────────────────────────────────────
 
 		/**
+		 * @fn NkRaySphere
 		 * @brief Rayon contre une sphère.
 		 * @param ray Le rayon (direction unitaire).
 		 * @param c Le centre de la sphère.
@@ -378,6 +393,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkRayAABB3D
 		 * @brief Rayon contre une boîte alignée sur les axes (méthode des plaques).
 		 * @param ray Le rayon (direction unitaire).
 		 * @param mn Le coin des plus petites coordonnées.
@@ -424,6 +440,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkRayCircle2D
 		 * @brief Rayon 2D contre un cercle.
 		 * @param ray Le rayon (direction unitaire).
 		 * @param c Le centre du cercle.
@@ -452,6 +469,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkRayOBB3D
 		 * @brief Rayon contre une boîte orientée : le rayon passe dans le repère de la boîte, puis NkRayAABB3D.
 		 * @param ray Le rayon (direction unitaire).
 		 * @param c Le centre de la boîte.
@@ -477,6 +495,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkRayPlane3D
 		 * @brief Rayon contre un plan infini.
 		 * @param ray Le rayon (direction unitaire).
 		 * @param p Un point du plan.
@@ -502,6 +521,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkRayTriangle3D
 		 * @brief Rayon contre un triangle (Möller et Trumbore), à deux faces.
 		 * @param ray Le rayon (direction unitaire).
 		 * @param v0 Le premier sommet.

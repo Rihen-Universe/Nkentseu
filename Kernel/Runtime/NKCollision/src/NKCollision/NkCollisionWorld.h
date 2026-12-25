@@ -39,6 +39,7 @@ namespace nkentseu {
 	namespace collision {
 
 		/**
+		 * @struct NkBody
 		 * @brief Un corps du monde de collision : une forme, son identifiant et ses deux filtres.
 		 * @note Deux corps se rencontrent si chacun passe les DEUX filtres de l'autre :
 		 *       (A.layer & B.mask) et (B.layer & A.mask), puis (A.filterLayer & B.filterMask)
@@ -59,6 +60,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkCollisionPair
 		 * @brief Une paire de corps en contact, trouvée par NkWorld::Step.
 		 * @note `a` est toujours le plus petit identifiant ; la normale du manifold va de a vers b.
 		 *       Le manifold est en 3D pour tous : les contacts 2D ont z = 0.
@@ -71,6 +73,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkCollisionEvent
 		 * @brief Un événement de collision entre deux corps, par identifiant ; émis par NkWorld::Step.
 		 * @note `a` est toujours le plus petit identifiant, pour les trois sortes d'événements.
 		 */
@@ -80,6 +83,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @class NkWorld
 		 * @brief Le monde de collision : garde des corps, trouve les paires en contact à chaque Step
 		 *        et répond aux requêtes (rayons, chevauchement, balayage).
 		 * @note Aucune méthode n'est protégée contre les fils : l'appelant sérialise les écritures
@@ -97,6 +101,7 @@ namespace nkentseu {
 				NkWorld() = default;
 
 				/**
+				 * @fn AddBody
 				 * @brief Ajoute un corps et l'inscrit dans la phase large.
 				 * @param shape La forme, copiée ; les tableaux qu'elle désigne doivent vivre aussi longtemps que le corps.
 				 * @param layer Le masque d'appartenance du corps.
@@ -108,6 +113,7 @@ namespace nkentseu {
 							   void *user = nullptr);
 
 				/**
+				 * @fn RemoveBody
 				 * @brief Retire un corps du monde et de la phase large.
 				 * @param id L'identifiant du corps ; inconnu, rien ne change.
 				 * @note Les événements de sortie de ses paires paraissent au Step suivant.
@@ -115,6 +121,7 @@ namespace nkentseu {
 				void RemoveBody(uint32 id);
 
 				/**
+				 * @fn GetBody
 				 * @brief Trouve un corps par son identifiant (recherche linéaire).
 				 * @param id L'identifiant du corps.
 				 * @return Le corps, ou nullptr s'il n'existe pas.
@@ -123,6 +130,7 @@ namespace nkentseu {
 				NkBody *GetBody(uint32 id);
 
 				/**
+				 * @fn GetBody
 				 * @brief Trouve un corps par son identifiant, en lecture seule (recherche linéaire).
 				 * @param id L'identifiant du corps.
 				 * @return Le corps, ou nullptr s'il n'existe pas.
@@ -130,6 +138,7 @@ namespace nkentseu {
 				const NkBody *GetBody(uint32 id) const;
 
 				/**
+				 * @fn SetShape
 				 * @brief Change la forme d'un corps et met sa feuille du DBVH à jour.
 				 * @param id L'identifiant du corps ; inconnu, rien ne change.
 				 * @param s La nouvelle forme, copiée.
@@ -137,12 +146,14 @@ namespace nkentseu {
 				void SetShape(uint32 id, const NkShape &s);
 
 				/**
+				 * @fn Clear
 				 * @brief Vide le monde : corps, paires, événements, paires ignorées et DBVH ;
 				 *        les identifiants repartent de 1.
 				 */
 				void Clear();
 
 				/**
+				 * @fn ClearIgnoredPairs
 				 * @brief Vide la liste des paires ignorées : toutes les paires redeviennent possibles.
 				 */
 				void ClearIgnoredPairs() noexcept {
@@ -150,6 +161,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn IgnorePair
 				 * @brief Ignore une paire : ces deux corps ne se rencontrent plus (ni paire, ni événement,
 				 *        ni contact dans SweepBody), même si leurs filtres l'autorisent.
 				 * @param a Un corps de la paire.
@@ -160,6 +172,7 @@ namespace nkentseu {
 				void IgnorePair(uint32 a, uint32 b);
 
 				/**
+				 * @fn IsPairIgnored
 				 * @brief Dit si une paire est ignorée (recherche dichotomique).
 				 * @param a Un corps de la paire.
 				 * @param b L'autre corps, dans n'importe quel ordre.
@@ -168,6 +181,7 @@ namespace nkentseu {
 				bool IsPairIgnored(uint32 a, uint32 b) const noexcept;
 
 				/**
+				 * @fn Step
 				 * @brief Avance d'un pas : phase large (DBVH), filtres, phase étroite, puis paires et événements.
 				 * @note Remplace Pairs, EnterEvents, StayEvents et ExitEvents, et garde les paires du pas
 				 *       pour GetPreviousManifold. Les corps inactifs et les paires mixtes 2D/3D n'entrent pas.
@@ -175,6 +189,7 @@ namespace nkentseu {
 				void Step();
 
 				/**
+				 * @fn Pairs
 				 * @brief Les paires en contact trouvées par le dernier Step.
 				 * @return La liste, en lecture seule.
 				 */
@@ -183,6 +198,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn EnterEvents
 				 * @brief Les paires entrées en contact au dernier Step (absentes au précédent).
 				 * @return La liste, en lecture seule.
 				 */
@@ -191,6 +207,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn StayEvents
 				 * @brief Les paires toujours en contact au dernier Step (déjà présentes au précédent).
 				 * @return La liste, en lecture seule.
 				 */
@@ -199,6 +216,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ExitEvents
 				 * @brief Les paires qui ne se touchent plus (présentes au Step précédent, absentes au dernier).
 				 * @return La liste, en lecture seule.
 				 */
@@ -207,6 +225,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetPreviousManifold
 				 * @brief Le manifold d'une paire gardé à la fin du dernier Step, pour démarrer le solveur
 				 *        à chaud (les points se rapprochent par leur `id`).
 				 * @param a Un corps de la paire.
@@ -219,6 +238,7 @@ namespace nkentseu {
 				bool GetPreviousManifold(uint32 a, uint32 b, NkManifold3D &out) const;
 
 				/**
+				 * @fn SetTrigger
 				 * @brief Fait d'un corps une zone de détection, ou l'inverse.
 				 * @param id L'identifiant du corps ; inconnu, rien ne change.
 				 * @param t true : zone de détection ; false : corps solide.
@@ -229,6 +249,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Raycast3D
 				 * @brief Lance un rayon contre les corps 3D et rend le point touché le plus proche.
 				 * @param ray Le rayon (direction unitaire, distance maximale maxT).
 				 * @param hit Reçoit le point, la normale, la distance t et `bodyId` ; touché seulement si le rayon touche.
@@ -241,6 +262,7 @@ namespace nkentseu {
 				bool Raycast3D(const NkRay3D &ray, NkRayHit3D &hit, uint32 mask = 0xFFFFFFFFu) const;
 
 				/**
+				 * @fn Raycast2D
 				 * @brief Lance un rayon contre les corps 2D et rend le point touché le plus proche, exact
 				 *        pour toutes les formes 2D.
 				 * @param ray Le rayon du plan (direction unitaire, distance maximale maxT).
@@ -253,6 +275,7 @@ namespace nkentseu {
 				bool Raycast2D(const NkRay2D &ray, NkRayHit2D &hit, uint32 mask = 0xFFFFFFFFu) const;
 
 				/**
+				 * @fn Raycast2D
 				 * @brief Le même rayon 2D, qui peut ignorer les zones et un corps : « qu'y a-t-il sous mes
 				 *        pieds, à part moi ».
 				 * @param ray Le rayon du plan.
@@ -265,6 +288,7 @@ namespace nkentseu {
 				bool Raycast2D(const NkRay2D &ray, NkRayHit2D &hit, uint32 mask, bool ignoreTriggers, uint32 ignoreBodyId) const;
 
 				/**
+				 * @fn Raycast2D
 				 * @brief Le même rayon 2D, qui ne voit aussi que les corps dont le second filtre
 				 *        (`filterLayer`) a un bit commun avec `filterMask`.
 				 * @param ray Le rayon du plan.
@@ -279,6 +303,7 @@ namespace nkentseu {
 							   uint32 filterMask) const;
 
 				/**
+				 * @fn Raycast2DBoxes
 				 * @brief L'ANCIEN rayon 2D, gardé tel quel : cercle exact, toute autre forme touchée sur
 				 *        sa boîte englobante.
 				 * @param ray Le rayon du plan.
@@ -290,6 +315,7 @@ namespace nkentseu {
 				bool Raycast2DBoxes(const NkRay2D &ray, NkRayHit2D &hit, uint32 mask = 0xFFFFFFFFu) const;
 
 				/**
+				 * @fn Overlap
 				 * @brief Trouve tous les corps qui chevauchent une forme (phase large DBVH, puis phase étroite).
 				 * @param s La forme cherchée ; seuls les corps de la même dimension (2D ou 3D) sont testés.
 				 * @param out Vidée, puis reçoit les identifiants des corps qui chevauchent.
@@ -300,6 +326,7 @@ namespace nkentseu {
 				uint32 Overlap(const NkShape &s, NkVector<uint32> &out, uint32 mask = 0xFFFFFFFFu) const;
 
 				/**
+				 * @fn ShapeCast
 				 * @brief Pousse une forme convexe le long d'une direction et rend le premier contact
 				 *        (temps d'impact) avec un corps convexe 3D.
 				 * @param shape La forme convexe à pousser ; non convexe, la fonction rend false.
@@ -315,6 +342,7 @@ namespace nkentseu {
 							   uint32 mask = 0xFFFFFFFFu) const;
 
 				/**
+				 * @fn SweepBody
 				 * @brief Balaie un corps convexe de sa translation et rend son premier contact avec un AUTRE
 				 *        corps convexe (contre le passage à travers, « tunneling »).
 				 * @param id Le corps à balayer ; inconnu ou non convexe, la fonction rend false.
@@ -328,6 +356,7 @@ namespace nkentseu {
 				bool SweepBody(uint32 id, const NkVec3f &translation, NkRayHit3D &hit, uint32 mask = 0xFFFFFFFFu) const;
 
 				/**
+				 * @fn BodyCount
 				 * @brief Le nombre de corps du monde.
 				 * @return Le nombre de corps, actifs ou non.
 				 */
@@ -356,6 +385,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkUseLegacyHeightfieldRay
 		 * @brief RÉSERVÉ AUX BANCS : remet le rayon contre un champ de hauteur sur l'ANCIEN chemin
 		 *        (sa boîte englobante).
 		 * @param enabled true : l'ancien chemin ; false (le défaut) : le rayon exact.

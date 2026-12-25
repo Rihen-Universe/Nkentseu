@@ -41,6 +41,7 @@ namespace nkentseu {
 		using nkentseu::math::NkVec3f;
 
 		/**
+		 * @enum NkShapeType
 		 * @brief Le type d'une forme de collision, 2D ou 3D.
 		 * @note Trois familles, selon le test fin qui les traite : les convexes passent par
 		 *       une fonction de support (GJK et EPA) ; le plan a son test à lui ; les concaves
@@ -78,6 +79,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkShapeIs2D
 		 * @brief Dit si un type de forme est 2D.
 		 * @param t Le type à classer.
 		 * @return true pour les types de NK_ShapeType_Point_2D à NK_ShapeType_Chain_2D, false sinon.
@@ -88,6 +90,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkShapeIsConvex
 		 * @brief Dit si un type de forme est convexe, donc traité par GJK et EPA.
 		 * @param t Le type à classer.
 		 * @return true pour les sept convexes 2D (point, segment, cercle, capsule, triangle,
@@ -117,6 +120,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkShapeIsConcave
 		 * @brief Dit si un type de forme est concave ou composé, donc découpé en morceaux convexes.
 		 * @param t Le type à classer.
 		 * @return true pour la ligne brisée 2D, le champ de hauteur, la soupe de triangles et la
@@ -128,6 +132,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @struct NkAABB2D
 		 * @brief Boîte englobante alignée sur les axes, en 2D (phase large).
 		 * @note Les comparaisons comptent les bords : deux boîtes qui se touchent se chevauchent.
 		 * @ingroup CollisionModule
@@ -137,6 +142,7 @@ namespace nkentseu {
 				NkVec2f max{0.f, 0.f}; ///< Le coin haut droit.
 
 				/**
+				 * @fn Center
 				 * @brief Le centre de la boîte.
 				 * @return (min + max) / 2.
 				 */
@@ -145,6 +151,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Extents
 				 * @brief Les demi-côtés de la boîte.
 				 * @return (max - min) / 2.
 				 */
@@ -153,6 +160,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Overlaps
 				 * @brief Dit si cette boîte et une autre se chevauchent.
 				 * @param o L'autre boîte.
 				 * @return true si elles se chevauchent ou se touchent.
@@ -162,6 +170,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Contains
 				 * @brief Dit si un point est dans la boîte.
 				 * @param p Le point.
 				 * @return true si p est dedans ou sur un bord.
@@ -171,6 +180,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Expand
 				 * @brief Agrandit la boîte juste assez pour contenir un point.
 				 * @param p Le point à contenir.
 				 */
@@ -186,6 +196,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Merged
 				 * @brief La plus petite boîte qui contient cette boîte et une autre.
 				 * @param o L'autre boîte.
 				 * @return La boîte réunie ; cette boîte ne change pas.
@@ -198,6 +209,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Grow
 				 * @brief Écarte chaque côté de la boîte d'une marge.
 				 * @param margin La marge, dans l'unité du monde ; négative, elle rétrécit la boîte.
 				 */
@@ -210,6 +222,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkAABB3D
 		 * @brief Boîte englobante alignée sur les axes, en 3D (phase large, arbre NkDbvh).
 		 * @note Les comparaisons comptent les bords : deux boîtes qui se touchent se chevauchent.
 		 * @ingroup CollisionModule
@@ -219,6 +232,7 @@ namespace nkentseu {
 				NkVec3f max{0.f, 0.f, 0.f}; ///< Le coin des plus grandes coordonnées.
 
 				/**
+				 * @fn Center
 				 * @brief Le centre de la boîte.
 				 * @return (min + max) / 2.
 				 */
@@ -227,6 +241,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Extents
 				 * @brief Les demi-côtés de la boîte.
 				 * @return (max - min) / 2.
 				 */
@@ -235,6 +250,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Overlaps
 				 * @brief Dit si cette boîte et une autre se chevauchent.
 				 * @param o L'autre boîte.
 				 * @return true si elles se chevauchent ou se touchent.
@@ -245,6 +261,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Contains
 				 * @brief Dit si un point est dans la boîte.
 				 * @param p Le point.
 				 * @return true si p est dedans ou sur une face.
@@ -254,6 +271,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Expand
 				 * @brief Agrandit la boîte juste assez pour contenir un point.
 				 * @param p Le point à contenir.
 				 */
@@ -273,6 +291,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Merged
 				 * @brief La plus petite boîte qui contient cette boîte et une autre.
 				 * @param o L'autre boîte.
 				 * @return La boîte réunie ; cette boîte ne change pas.
@@ -285,6 +304,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Grow
 				 * @brief Écarte chaque face de la boîte d'une marge.
 				 * @param m La marge, dans l'unité du monde ; négative, elle rétrécit la boîte.
 				 */
@@ -299,6 +319,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkContactPoint2D
 		 * @brief Un point de contact 2D, produit par le test fin.
 		 * @ingroup CollisionModule
 		 */
@@ -309,6 +330,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkManifold2D
 		 * @brief Le résultat d'un test fin 2D : une normale et jusqu'à deux points de contact.
 		 * @note La normale va de la forme A vers la forme B, unitaire, sauf mention contraire
 		 *       du test qui la remplit (NkCircleBox2D).
@@ -320,6 +342,7 @@ namespace nkentseu {
 				int32 count = 0;			 ///< Le nombre de points ; 0 : pas de contact.
 
 				/**
+				 * @fn Hit
 				 * @brief Dit s'il y a contact.
 				 * @return true si count est positif.
 				 */
@@ -329,6 +352,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkContactPoint3D
 		 * @brief Un point de contact 3D, produit par le test fin.
 		 * @ingroup CollisionModule
 		 */
@@ -339,6 +363,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkManifold3D
 		 * @brief Le résultat d'un test fin 3D : une normale et jusqu'à quatre points de contact.
 		 * @note La normale va de la forme A vers la forme B, unitaire, sauf mention contraire
 		 *       du test qui la remplit (NkSphereBox). Quatre points : le contact d'une face de boîte.
@@ -350,6 +375,7 @@ namespace nkentseu {
 				int32 count = 0;			 ///< Le nombre de points ; 0 : pas de contact.
 
 				/**
+				 * @fn Hit
 				 * @brief Dit s'il y a contact.
 				 * @return true si count est positif.
 				 */
@@ -359,6 +385,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkRay2D
 		 * @brief Un rayon 2D : une origine, une direction et une distance maximale.
 		 * @note Les tests de rayon 2D lisent `t` comme une distance : la direction doit être unitaire.
 		 * @ingroup CollisionModule
@@ -370,6 +397,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkRay3D
 		 * @brief Un rayon 3D : une origine, une direction et une distance maximale.
 		 * @note Les tests lisent `t` comme une distance le long de `dir` : la direction doit être unitaire.
 		 * @ingroup CollisionModule
@@ -381,6 +409,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkRayHit2D
 		 * @brief Ce qu'un rayon 2D a touché.
 		 * @ingroup CollisionModule
 		 */
@@ -393,6 +422,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkRayHit3D
 		 * @brief Ce qu'un rayon 3D a touché, avec les coordonnées barycentriques sur un triangle.
 		 * @note `u` et `v` servent à interpoler un attribut de sommet au point touché, par exemple
 		 *       uv = (1 - u - v) * uv0 + u * uv1 + v * uv2. Le détail :
