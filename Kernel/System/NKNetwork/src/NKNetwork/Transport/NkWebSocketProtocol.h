@@ -36,6 +36,7 @@ namespace nkentseu {
 		// ── Ce qu'un programme reçoit ──
 
 		/**
+		 * @enum NkWebSocketEventKind
 		 * @brief Genre d'evenement remonte par un client ou un hote WebSocket.
 		 */
 		enum class NkWebSocketEventKind : uint8 {
@@ -45,6 +46,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkWebSocketEvent
 		 * @brief Un evenement WebSocket : genre, client concerne, message ou code de fermeture.
 		 */
 		struct NkWebSocketEvent {
@@ -63,6 +65,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @enum NkWebSocketCloseCode
 		 * @brief Les codes de fermeture de la RFC 6455, § 7.4.1.
 		 */
 		enum class NkWebSocketCloseCode : uint16 {
@@ -79,6 +82,7 @@ namespace nkentseu {
 		// ── Les trames : pour NKNetwork et ses bancs ──
 
 		/**
+		 * @enum NkWebSocketOpcode
 		 * @brief Code d'operation d'une trame WebSocket (RFC 6455, section 5.2).
 		 */
 		enum class NkWebSocketOpcode : uint8 {
@@ -91,6 +95,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkWebSocketAppendFrame
 		 * @brief Ajoute une trame entière à `sortie`.
 		 * @param masque Quatre octets tirés au hasard (un client doit masquer), ou nullptr (un serveur ne masque jamais).
 		 * @param output recoit les octets ajoutes
@@ -102,6 +107,7 @@ namespace nkentseu {
 														 const uint8 *masque);
 
 		/**
+		 * @fn NkWebSocketClosePayload
 		 * @brief La charge d'une trame de fermeture : le code, puis la phrase, coupée à 123 octets sans trancher un caractère.
 		 * @param code le code (RFC 6455)
 		 * @param phrase la phrase de fermeture
@@ -110,6 +116,7 @@ namespace nkentseu {
 		NKENTSEU_NETWORK_API void NkWebSocketClosePayload(uint16 code, const NkString &phrase, NkVector<uint8> &output);
 
 		/**
+		 * @fn NkWebSocketTextIsValid
 		 * @brief Vrai si ce texte est de l'UTF-8 juste (ni suite tronquée, ni forme trop longue, ni demi-caractère UTF-16).
 		 * @param text le texte du message
 		 * @return vrai si le texte est de l'UTF-8 valide
@@ -117,6 +124,7 @@ namespace nkentseu {
 		NKENTSEU_NETWORK_API bool NkWebSocketTextIsValid(const NkString &text);
 
 		/**
+		 * @fn NkWebSocketAcceptKey
 		 * @brief La réponse attendue à une clé d'ouverture : base64(SHA-1(clé + GUID)), RFC 6455 § 4.2.2.
 		 * @param key la cle Sec-WebSocket-Key du client
 		 * @return la valeur de Sec-WebSocket-Accept
@@ -124,6 +132,7 @@ namespace nkentseu {
 		NKENTSEU_NETWORK_API NkString NkWebSocketAcceptKey(const NkString &key);
 
 		/**
+		 * @fn NkHttpHeaderValue
 		 * @brief La valeur d'un en-tête HTTP, sans tenir compte de la casse du nom. Vide s'il est absent.
 		 * @param howMany Reçoit, s'il est donné, le nombre de fois où l'en-tête est écrit.
 		 * @param request le texte de la requete HTTP
@@ -133,6 +142,7 @@ namespace nkentseu {
 		NKENTSEU_NETWORK_API NkString NkHttpHeaderValue(const NkString &request, const char *name, uint32 *howMany = nullptr);
 
 		/**
+		 * @fn NkHttpListContains
 		 * @brief Vrai si `mot` est dans cette liste séparée par des virgules, sans tenir compte de la casse.
 		 * @param liste la liste separee par des virgules
 		 * @param mot le mot cherche
@@ -141,6 +151,7 @@ namespace nkentseu {
 		NKENTSEU_NETWORK_API bool NkHttpListContains(const NkString &liste, const char *mot);
 
 		/**
+		 * @enum NkWebSocketReadResult
 		 * @brief Resultat d'un appel a NkWebSocketReader::Read.
 		 */
 		enum class NkWebSocketReadResult : uint8 {
@@ -153,17 +164,20 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @class NkWebSocketReader
 		 * @brief Lit un flux de trames, octet par octet s'il le faut. N'a jamais en mémoire plus qu'un message admis.
 		 */
 		class NKENTSEU_NETWORK_CLASS_EXPORT NkWebSocketReader {
 			public:
 				/**
+				 * @fn Reset
 				 * @brief @param masked_frames Vrai chez le serveur, faux chez le client (RFC 6455 § 5.1).
 				 * @param bytesMax Le plus long message admis, tous ses morceaux réunis.
 				 */
 				void Reset(bool masked_frames, uint32 bytesMax);
 
 				/**
+				 * @fn Read
 				 * @brief Lit jusqu'au premier événement. @return Le nombre d'octets pris ; rappeler avec le reste.
 				 * @param octets les octets
 				 * @param size le nombre d'octets
@@ -172,6 +186,7 @@ namespace nkentseu {
 				usize Read(const uint8 *octets, usize size, NkWebSocketReadResult &result);
 
 				/**
+				 * @fn Binary
 				 * @brief Dit si le dernier message complet etait binaire.
 				 * @return vrai pour un message binaire
 				 */
@@ -179,6 +194,7 @@ namespace nkentseu {
 					return mMessageCode == static_cast<uint8>(NkWebSocketOpcode::NK_WebSocketOpcode_Binary);
 				}
 				/**
+				 * @fn Message
 				 * @brief Le message lu. L'appelant peut le prendre (NkMove) : la lecture suivante en commence un neuf.
 				 * @return le message complet, a vider apres lecture
 				 */
@@ -186,6 +202,7 @@ namespace nkentseu {
 					return mMessage;
 				}
 				/**
+				 * @fn Control
 				 * @brief Rend les octets de la derniere trame de controle.
 				 * @return le pointeur sur les octets, valable jusqu'au prochain Read
 				 */
@@ -193,6 +210,7 @@ namespace nkentseu {
 					return mControl;
 				}
 				/**
+				 * @fn ControlSize
 				 * @brief Rend la taille de la derniere trame de controle.
 				 * @return la taille en octets
 				 */
@@ -200,6 +218,7 @@ namespace nkentseu {
 					return mControlSize;
 				}
 				/**
+				 * @fn CloseCode
 				 * @brief Rend le code de fermeture recu.
 				 * @return le code, 1005 s'il n'y en avait pas
 				 */
@@ -207,6 +226,7 @@ namespace nkentseu {
 					return mCloseCode;
 				}
 				/**
+				 * @fn CloseText
 				 * @brief Rend la phrase de fermeture recue.
 				 * @return la phrase de fermeture
 				 */
@@ -214,6 +234,7 @@ namespace nkentseu {
 					return mCloseText;
 				}
 				/**
+				 * @fn RefusalCode
 				 * @brief Rend le code de refus a repondre au pair.
 				 * @return le code HTTP du refus
 				 */
@@ -221,6 +242,7 @@ namespace nkentseu {
 					return mRefusalCode;
 				}
 				/**
+				 * @fn RefusalText
 				 * @brief Rend la phrase du refus.
 				 * @return la phrase du refus
 				 */

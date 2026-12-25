@@ -25,6 +25,13 @@
 // LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 
+/**
+ * @file NkSocket.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief L'adresse réseau (IP et port) et le socket brut UDP/TCP multiplateforme.
+ * @ingroup NKNetwork
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_NETWORK_NKSOCKET_H
@@ -66,6 +73,7 @@
 
 // Alias de type pour le handle de socket Windows.
 /**
+ * @typedef NkNativeSocketHandle
  * @brief Type natif d'un socket sur Windows.
  */
 using NkNativeSocketHandle = SOCKET;
@@ -238,6 +246,7 @@ namespace nkentseu {
 				explicit NkAddress(const sockaddr_in6 &addr) noexcept;
 
 				/**
+				 * @fn ToSockAddr
 				 * @brief Convertit cette adresse vers une structure sockaddr_storage.
 				 * @param out Structure de sortie à remplir.
 				 * @param len Longueur effective de la structure remplie.
@@ -252,6 +261,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Loopback
 				 * @brief Crée une adresse de loopback (localhost).
 				 * @param port Numéro de port à utiliser.
 				 * @param f Famille d'adresse (IPv4 par défaut, IPv6 partiellement supporté).
@@ -261,6 +271,7 @@ namespace nkentseu {
 				[[nodiscard]] static NkAddress Loopback(uint16 port, Family f = Family::NK_Family_V4) noexcept;
 
 				/**
+				 * @fn Any
 				 * @brief Crée une adresse "any" (écoute sur toutes les interfaces).
 				 * @param port Numéro de port à utiliser.
 				 * @param f Famille d'adresse (IPv4 par défaut).
@@ -270,6 +281,7 @@ namespace nkentseu {
 				[[nodiscard]] static NkAddress Any(uint16 port, Family f = Family::NK_Family_V4) noexcept;
 
 				/**
+				 * @fn Broadcast
 				 * @brief Crée une adresse de broadcast IPv4.
 				 * @param port Numéro de port à utiliser.
 				 * @return NkAddress configurée pour 255.255.255.255.
@@ -278,6 +290,7 @@ namespace nkentseu {
 				[[nodiscard]] static NkAddress Broadcast(uint16 port) noexcept;
 
 				/**
+				 * @fn Resolve
 				 * @brief Résout un nom d'hôte en une ou plusieurs adresses IP.
 				 * @param host Nom d'hôte ou adresse IP en chaîne ("example.com", "192.168.1.1").
 				 * @param port Numéro de port à associer aux adresses résolues.
@@ -300,36 +313,42 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Port
 				 * @brief Retourne le numéro de port de cette adresse.
 				 * @return Port en host byte order (1-65535, ou 0 si non assigné).
 				 */
 				[[nodiscard]] uint16 Port() const noexcept;
 
 				/**
+				 * @fn GetFamily
 				 * @brief Retourne la famille d'adresse (IPv4 ou IPv6).
 				 * @return Valeur de l'énumération Family.
 				 */
 				[[nodiscard]] Family GetFamily() const noexcept;
 
 				/**
+				 * @fn IsIPv4
 				 * @brief Teste si cette adresse est de famille IPv4.
 				 * @return true si GetFamily() == Family::IPv4.
 				 */
 				[[nodiscard]] bool IsIPv4() const noexcept;
 
 				/**
+				 * @fn IsIPv6
 				 * @brief Teste si cette adresse est de famille IPv6.
 				 * @return true si GetFamily() == Family::IPv6.
 				 */
 				[[nodiscard]] bool IsIPv6() const noexcept;
 
 				/**
+				 * @fn IsValid
 				 * @brief Teste si cette adresse est valide et utilisable.
 				 * @return true si le port est non-nul ET les données IP sont valides.
 				 */
 				[[nodiscard]] bool IsValid() const noexcept;
 
 				/**
+				 * @fn HasHost
 				 * @brief (16/12/2026) L'adresse est juste, même sans port.
 				 * @note IsValid() refuse le port 0, qui ne désigne personne à JOINDRE ; pour ÉCOUTER, il veut dire
 				 *       « que le système en choisisse un ».
@@ -340,12 +359,14 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn IsLoopback
 				 * @brief Teste si cette adresse pointe vers localhost/loopback.
 				 * @return true pour 127.0.0.1 (IPv4) ou ::1 (IPv6).
 				 */
 				[[nodiscard]] bool IsLoopback() const noexcept;
 
 				/**
+				 * @fn IsBroadcast
 				 * @brief Teste si cette adresse est l'adresse de broadcast IPv4.
 				 * @return true pour 255.255.255.255.
 				 * @note Toujours false pour IPv6 (le broadcast n'existe pas en IPv6).
@@ -353,12 +374,14 @@ namespace nkentseu {
 				[[nodiscard]] bool IsBroadcast() const noexcept;
 
 				/**
+				 * @fn IsMulticast
 				 * @brief Teste si cette adresse appartient à une plage multicast.
 				 * @return true pour IPv4: 224.0.0.0-239.255.255.255 ou IPv6: ff00::/8.
 				 */
 				[[nodiscard]] bool IsMulticast() const noexcept;
 
 				/**
+				 * @fn ToString
 				 * @brief Retourne une représentation lisible "host:port".
 				 * @return NkString au format "192.168.1.1:7777" ou "[::1]:8080".
 				 * @note Format adapté pour logging et affichage utilisateur.
@@ -366,6 +389,7 @@ namespace nkentseu {
 				[[nodiscard]] NkString ToString() const noexcept;
 
 				/**
+				 * @fn HostString
 				 * @brief Retourne uniquement la partie hôte (sans le port).
 				 * @return NkString contenant l'adresse IP ou le nom résolu.
 				 */
@@ -376,6 +400,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn operator==
 				 * @brief Compare l'égalité de deux adresses.
 				 * @param o Autre adresse à comparer.
 				 * @return true si famille, IP et port sont identiques.
@@ -383,6 +408,7 @@ namespace nkentseu {
 				bool operator==(const NkAddress &o) const noexcept;
 
 				/**
+				 * @fn operator!=
 				 * @brief Compare la différence de deux adresses.
 				 * @param o Autre adresse à comparer.
 				 * @return true si au moins un champ diffère.
@@ -390,6 +416,7 @@ namespace nkentseu {
 				bool operator!=(const NkAddress &o) const noexcept;
 
 				/**
+				 * @fn operator<
 				 * @brief Compare l'ordre pour utilisation dans conteneurs triés.
 				 * @param o Autre adresse à comparer.
 				 * @return true si cette adresse est "inférieure" à l'autre.
@@ -464,12 +491,14 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn IsEmpty
 				 * @brief Teste si le paquet est vide (aucune donnée utile).
 				 * @return true si size == 0.
 				 */
 				[[nodiscard]] bool IsEmpty() const noexcept;
 
 				/**
+				 * @fn Clear
 				 * @brief Réinitialise le paquet à son état par défaut.
 				 * @note Efface size, seqNum et ackMask mais pas le buffer data.
 				 */
@@ -558,6 +587,7 @@ namespace nkentseu {
 				NkSocket(NkSocket &&o) noexcept;
 
 				/**
+				 * @fn operator=
 				 * @brief Opérateur d'affectation par déplacement.
 				 * @param o Socket source dont les ressources sont transférées.
 				 * @return Référence vers this pour chaînage.
@@ -570,6 +600,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Create
 				 * @brief Crée et lie un socket sur une adresse locale.
 				 * @param localAddr Adresse locale pour le bind (port 0 = auto-assigné par l'OS).
 				 * @param type Protocole de transport : UDP (jeux) ou TCP (lobby/HTTP).
@@ -585,6 +616,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult Create(const NkAddress &localAddr, Type type = Type::NK_Socket_UDP) noexcept;
 
 				/**
+				 * @fn Close
 				 * @brief Ferme le socket et libère les ressources système associées.
 				 * @note Idempotent — peut être appelé multiples fois sans effet secondaire.
 				 * @note Appelée automatiquement par le destructeur.
@@ -596,6 +628,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn SetNonBlocking
 				 * @brief Active/désactive le mode non-bloquant.
 				 * @param v true pour mode non-bloquant (recommandé pour game loop).
 				 * @return NkNetResult::OK en cas de succès.
@@ -605,6 +638,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult SetNonBlocking(bool v) noexcept;
 
 				/**
+				 * @fn SetBroadcast
 				 * @brief Active/désactive l'envoi de paquets broadcast.
 				 * @param v true pour autoriser le broadcast (découverte LAN).
 				 * @return NkNetResult::OK en cas de succès.
@@ -613,6 +647,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult SetBroadcast(bool v) noexcept;
 
 				/**
+				 * @fn SetNoDelay
 				 * @brief Active/désactive l'algorithme de Nagle (TCP uniquement).
 				 * @param v true pour désactiver Nagle (latence minimale).
 				 * @return NkNetResult::OK en cas de succès.
@@ -621,6 +656,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult SetNoDelay(bool v) noexcept;
 
 				/**
+				 * @fn SetSendBufferSize
 				 * @brief Configure la taille du buffer d'envoi du système.
 				 * @param bytes Taille souhaitée en octets (recommandé: 512KB+).
 				 * @return NkNetResult::OK en cas de succès.
@@ -629,6 +665,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult SetSendBufferSize(uint32 bytes) noexcept;
 
 				/**
+				 * @fn SetRecvBufferSize
 				 * @brief Configure la taille du buffer de réception du système.
 				 * @param bytes Taille souhaitée en octets (recommandé: 512KB+).
 				 * @return NkNetResult::OK en cas de succès.
@@ -637,6 +674,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult SetRecvBufferSize(uint32 bytes) noexcept;
 
 				/**
+				 * @fn SetReuseAddr
 				 * @brief Active/désactive l'option SO_REUSEADDR.
 				 * @param v true pour permettre la réutilisation rapide de l'adresse.
 				 * @return NkNetResult::OK en cas de succès.
@@ -649,6 +687,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn SendTo
 				 * @brief Envoie un datagramme UDP vers une adresse distante.
 				 * @param data Pointeur vers les données à envoyer.
 				 * @param size Nombre d'octets à envoyer (max: kNkMaxPacketSize).
@@ -659,6 +698,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult SendTo(const void *data, uint32 size, const NkAddress &to) noexcept;
 
 				/**
+				 * @fn RecvFrom
 				 * @brief Reçoit un datagramme UDP entrant.
 				 * @param buf Buffer de réception pour les données.
 				 * @param bufSize Taille maximale du buffer en octets.
@@ -675,6 +715,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Listen
 				 * @brief Met le socket en mode écoute pour connexions entrantes.
 				 * @param backlog Nombre maximal de connexions en attente dans la file.
 				 * @return NkNetResult::OK en cas de succès.
@@ -683,6 +724,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult Listen(uint32 backlog = 16) noexcept;
 
 				/**
+				 * @fn Connect
 				 * @brief Initie une connexion TCP vers une adresse distante.
 				 * @param remote Adresse du serveur cible.
 				 * @return NkNetResult::OK (connexion en cours en non-bloquant).
@@ -691,6 +733,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult Connect(const NkAddress &remote) noexcept;
 
 				/**
+				 * @fn Accept
 				 * @brief Accepte une connexion entrante sur un socket serveur TCP.
 				 * @param outClient [OUT] Socket nouvellement créé pour le client.
 				 * @param outAddr [OUT] Adresse du client connecté.
@@ -701,6 +744,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult Accept(NkSocket &outClient, NkAddress &outAddr) noexcept;
 
 				/**
+				 * @fn Send
 				 * @brief Envoie des données sur un socket TCP connecté.
 				 * @param data Pointeur vers les données à envoyer.
 				 * @param size Nombre d'octets à envoyer.
@@ -710,6 +754,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult Send(const void *data, uint32 size) noexcept;
 
 				/**
+				 * @fn SendSome
 				 * @brief Envoie ce que le système accepte MAINTENANT, et dit combien (21/10/2026).
 				 * @param data Pointeur vers les données à envoyer.
 				 * @param size Nombre d'octets à envoyer.
@@ -724,6 +769,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult SendSome(const void *data, uint32 size, uint32 &outSent) noexcept;
 
 				/**
+				 * @fn Recv
 				 * @brief Reçoit des données sur un socket TCP connecté.
 				 * @param buf Buffer de réception pour les données.
 				 * @param bufSize Taille maximale du buffer en octets.
@@ -734,6 +780,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult Recv(void *buf, uint32 bufSize, uint32 &outSize) noexcept;
 
 				/**
+				 * @fn OpenListener
 				 * @brief Ouvre une ÉCOUTE TCP d'un seul geste : adresse prise, file d'attente, mode non bloquant (16/12/2026).
 				 * @param localAddr Adresse écoutée, IPv4 ou IPv6. Port 0 : le système en choisit un libre.
 				 * @param backlog Connexions que le système garde en attente avant Accept().
@@ -748,6 +795,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult OpenListener(const NkAddress &localAddr, uint32 backlog = 64) noexcept;
 
 				/**
+				 * @fn OpenConnection
 				 * @brief Commence une connexion TCP sans attendre (16/12/2026). Suivre avec ConnectionSettled().
 				 * @param remote Adresse du serveur, IPv4 ou IPv6.
 				 * @return NK_NetResult_OK si la connexion est partie ou déjà faite. Le socket est non bloquant.
@@ -755,6 +803,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult OpenConnection(const NkAddress &remote) noexcept;
 
 				/**
+				 * @fn ConnectionSettled
 				 * @brief La connexion commencée par OpenConnection() est-elle finie ?
 				 * @param outResult [OUT] Quand c'est fini : NK_NetResult_OK (connecté), NK_NetResult_Connection_Refused, ou
 				 *        NK_NetResult_Socket_Error.
@@ -767,24 +816,28 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn IsValid
 				 * @brief Teste si le socket est valide et opérationnel.
 				 * @return true si le handle est différent de kNkInvalidSocket.
 				 */
 				[[nodiscard]] bool IsValid() const noexcept;
 
 				/**
+				 * @fn GetType
 				 * @brief Retourne le type de protocole du socket.
 				 * @return Type::UDP ou Type::TCP selon la création.
 				 */
 				[[nodiscard]] Type GetType() const noexcept;
 
 				/**
+				 * @fn GetLocalAddr
 				 * @brief Retourne l'adresse locale sur laquelle le socket est lié.
 				 * @return Référence constante vers l'adresse de bind.
 				 */
 				[[nodiscard]] const NkAddress &GetLocalAddr() const noexcept;
 
 				/**
+				 * @fn GetLastError
 				 * @brief Retourne le dernier code d'erreur système pour ce socket.
 				 * @return Code d'erreur plateforme-specific (WSAGetLastError/errno).
 				 * @note Utiliser pour debugging — préférer NkNetResult pour la logique métier.
@@ -796,6 +849,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn PlatformInit
 				 * @brief Initialise le sous-système réseau de la plateforme.
 				 * @return NkNetResult::OK en cas de succès.
 				 * @note Windows : appelle WSAStartup — autres plateformes : no-op.
@@ -804,6 +858,7 @@ namespace nkentseu {
 				static NkNetResult PlatformInit() noexcept;
 
 				/**
+				 * @fn PlatformShutdown
 				 * @brief Libère les ressources du sous-système réseau plateforme.
 				 * @note Windows : appelle WSACleanup — autres plateformes : no-op.
 				 * @warning Appeler exactement une fois à l'arrêt de l'application.
@@ -811,6 +866,7 @@ namespace nkentseu {
 				static void PlatformShutdown() noexcept;
 
 				/**
+				 * @fn Select
 				 * @brief Attend des données sur un ensemble de sockets (multiplexing).
 				 * @param readSockets Span de pointeurs vers sockets à surveiller en lecture.
 				 * @param timeoutMs Délai d'attente en millisecondes (0=immédiat, UINT32_MAX=infini).

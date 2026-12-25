@@ -1,3 +1,10 @@
+/**
+ * @file NkNetWorld.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief La réplication des entités réseau, indépendante du système d'entités de l'application.
+ * @ingroup NKNetwork
+ */
+
 // =============================================================================
 // NKNetwork/Replication/NkNetWorld.h
 // =============================================================================
@@ -127,11 +134,13 @@ namespace nkentseu {
 		 */
 		struct NKENTSEU_NETWORK_CLASS_EXPORT NkNetEntity {
 				/**
+				 * @typedef WriteStateFn
 				 * @brief Signature : sérialise l'état de l'objet dans le writer.
 				 */
 				using WriteStateFn = NkFunction<void(void *user, NkBitWriter &w)>;
 
 				/**
+				 * @typedef ReadStateFn
 				 * @brief Signature : applique un état reçu depuis le reader.
 				 */
 				using ReadStateFn = NkFunction<void(void *user, NkBitReader &r)>;
@@ -247,6 +256,7 @@ namespace nkentseu {
 				explicit NkNetInterpolator(uint32 capacity = kDefaultCapacity) noexcept;
 
 				/**
+				 * @fn Push
 				 * @brief Insère un état horodaté (copie les octets).
 				 * @param tick Tick serveur de production de l'état.
 				 * @param receivedAt Timestamp local de réception.
@@ -258,6 +268,7 @@ namespace nkentseu {
 				void Push(uint32 tick, NkTimestampMs receivedAt, const uint8 *state, uint32 size) noexcept;
 
 				/**
+				 * @fn Sample
 				 * @brief Cherche la paire d'états encadrant renderTime.
 				 * @param renderTime Temps cible (typiquement now - délai interp).
 				 * @param outA Reçoit l'état juste avant renderTime.
@@ -271,17 +282,20 @@ namespace nkentseu {
 										  const NkNetSnapshot **outB, float32 &outAlpha) const noexcept;
 
 				/**
+				 * @fn Clear
 				 * @brief Vide le buffer (changement de map, respawn…).
 				 */
 				void Clear() noexcept;
 
 				/**
+				 * @fn Count
 				 * @brief Nombre d'états actuellement bufferisés.
 				 * @return le nombre ou le numero demande
 				 */
 				[[nodiscard]] uint32 Count() const noexcept;
 
 				/**
+				 * @fn LatestTick
 				 * @brief Tick du dernier état inséré (0 si vide).
 				 * @return le nombre ou le numero demande
 				 */
@@ -309,6 +323,7 @@ namespace nkentseu {
 				virtual ~NkNetSystem() noexcept = default;
 
 				/**
+				 * @fn OnBeforeSnapshot
 				 * @brief Serveur : appelé juste avant la construction d'un snapshot.
 				 * Point d'accroche pour pousser l'état de jeu dans les objets.
 				 * @param tick le numero de tick
@@ -316,18 +331,21 @@ namespace nkentseu {
 				virtual void OnBeforeSnapshot(uint32 tick) noexcept;
 
 				/**
+				 * @fn OnSnapshotApplied
 				 * @brief Client : appelé après application complète d'un snapshot.
 				 * @param tick le numero de tick
 				 */
 				virtual void OnSnapshotApplied(uint32 tick) noexcept;
 
 				/**
+				 * @fn OnEntityRegistered
 				 * @brief Les deux côtés : une entité vient d'être enregistrée.
 				 * @param entity l'entite concernee
 				 */
 				virtual void OnEntityRegistered(const NkNetEntity &entity) noexcept;
 
 				/**
+				 * @fn OnEntityUnregistered
 				 * @brief Les deux côtés : une entité vient d'être retirée.
 				 * @param netId l'identifiant reseau de l'entite
 				 */
@@ -403,6 +421,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Init
 				 * @brief Initialise le monde répliqué sur un gestionnaire de
 				 *        connexions EXISTANT (non possédé, non détruit).
 				 * @param connMgr Gestionnaire de connexions déjà démarré.
@@ -412,6 +431,7 @@ namespace nkentseu {
 				void Init(NkConnectionManager *connMgr, bool isServer, const Config &config) noexcept;
 
 				/**
+				 * @fn Init
 				 * @brief Variante avec la configuration par défaut.
 				 * @param connMgr le gestionnaire de connexions, non possede
 				 * @param isServer vrai si ce noeud fait autorite
@@ -419,17 +439,20 @@ namespace nkentseu {
 				void Init(NkConnectionManager *connMgr, bool isServer) noexcept;
 
 				/**
+				 * @fn Shutdown
 				 * @brief Vide le registre et coupe le lien vers le gestionnaire.
 				 */
 				void Shutdown() noexcept;
 
 				/**
+				 * @fn IsInitialized
 				 * @brief true entre Init() et Shutdown().
 				 * @return vrai si la condition est vraie
 				 */
 				[[nodiscard]] bool IsInitialized() const noexcept;
 
 				/**
+				 * @fn IsServer
 				 * @brief true si ce monde est l'autorité (émetteur de snapshots).
 				 * @return vrai si la condition est vraie
 				 */
@@ -440,6 +463,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn AllocateNetId
 				 * @brief Alloue un nouvel identifiant réseau (SERVEUR uniquement).
 				 * @return NkNetId valide et unique pour la session.
 				 * @note Côté client, les NkNetId arrivent par les snapshots.
@@ -447,6 +471,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetId AllocateNetId() noexcept;
 
 				/**
+				 * @fn RegisterEntity
 				 * @brief Enregistre un objet répliqué décrit par desc.
 				 * @param desc Descripteur complet (netId valide requis).
 				 * @return true si enregistré, false si netId invalide/dupliqué.
@@ -456,6 +481,7 @@ namespace nkentseu {
 				bool RegisterEntity(const NkNetEntity &desc) noexcept;
 
 				/**
+				 * @fn UnregisterEntity
 				 * @brief Retire une entité du registre.
 				 * @param netId Identifiant de l'entité à retirer.
 				 * @param notifyPeers Serveur : true = diffuse un DESPAWN fiable.
@@ -464,6 +490,7 @@ namespace nkentseu {
 				bool UnregisterEntity(NkNetId netId, bool notifyPeers = true) noexcept;
 
 				/**
+				 * @fn FindEntity
 				 * @brief Recherche une entité par identifiant réseau (nullptr si absente).
 				 * @warning Pointeur invalidé par Register/UnregisterEntity.
 				 * @param netId l'identifiant reseau de l'entite
@@ -472,6 +499,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetEntity *FindEntity(NkNetId netId) noexcept;
 
 				/**
+				 * @fn EntityCount
 				 * @brief Nombre d'entités actuellement répliquées.
 				 * @return le nombre ou le numero demande
 				 */
@@ -482,6 +510,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Update
 				 * @brief Avance le temps de réplication.
 				 * @param dt Delta-time en secondes depuis le dernier appel.
 				 * @note Serveur : émet un snapshot à chaque tick écoulé
@@ -492,6 +521,7 @@ namespace nkentseu {
 				void Update(float32 dt) noexcept;
 
 				/**
+				 * @fn HandleMessage
 				 * @brief Route un message reçu vers la réplication.
 				 * @param msg Message drainé depuis NkConnectionManager::DrainAll.
 				 * @return true si le message était un message de réplication
@@ -500,12 +530,14 @@ namespace nkentseu {
 				bool HandleMessage(const NkReceiveMsg &msg) noexcept;
 
 				/**
+				 * @fn ForceKeyframe
 				 * @brief Force l'émission d'un snapshot COMPLET au prochain tick
 				 * (ex : un nouveau client vient de se connecter).
 				 */
 				void ForceKeyframe() noexcept;
 
 				/**
+				 * @fn CurrentTick
 				 * @brief Tick de réplication courant (serveur) ou dernier appliqué (client).
 				 * @return le nombre ou le numero demande
 				 */
@@ -516,6 +548,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn SendInput
 				 * @brief CLIENT : envoie un input opaque au serveur.
 				 * @param data Payload de l'input (format applicatif, NkBitStream).
 				 * @param size Taille du payload (≤ kNkNetMaxInputSize).
@@ -525,6 +558,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult SendInput(const uint8 *data, uint32 size) noexcept;
 
 				/**
+				 * @fn DrainInputs
 				 * @brief SERVEUR : draine les inputs reçus d'un pair donné.
 				 * @param peer Pair émetteur.
 				 * @param out Vecteur de sortie (les inputs y sont AJOUTÉS,
@@ -538,12 +572,14 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn AddSystem
 				 * @brief Ajoute un système notifié du cycle de réplication (non possédé).
 				 * @param system le systeme, non possede
 				 */
 				void AddSystem(NkNetSystem *system) noexcept;
 
 				/**
+				 * @fn RemoveSystem
 				 * @brief Retire un système précédemment ajouté.
 				 * @param system le systeme, non possede
 				 */
@@ -554,6 +590,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @typedef SpawnCb
 				 * @brief Signature de spawn : l'application doit créer son objet et
 				 * appeler RegisterEntity() AVANT de retourner pour que l'état
 				 * du snapshot lui soit appliqué dans la foulée.
@@ -561,6 +598,7 @@ namespace nkentseu {
 				using SpawnCb = NkFunction<void(NkNetId netId, uint32 prefabId, NkPeerId owner)>;
 
 				/**
+				 * @typedef DespawnCb
 				 * @brief Signature de despawn : l'objet applicatif doit être détruit.
 				 * L'entité est retirée du registre APRÈS le callback.
 				 */

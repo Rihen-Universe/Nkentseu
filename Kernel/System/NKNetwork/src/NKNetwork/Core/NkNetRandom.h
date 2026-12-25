@@ -30,6 +30,7 @@ namespace nkentseu {
 	namespace net {
 
 		/**
+		 * @fn NkNetRandomBytes
 		 * @brief Remplit `octets` avec l'aléa du système (Windows : RtlGenRandom ; ailleurs : /dev/urandom).
 		 * @return false si le système n'en donne pas ; le contenu de `octets` ne doit alors pas servir.
 		 * @param octets les octets

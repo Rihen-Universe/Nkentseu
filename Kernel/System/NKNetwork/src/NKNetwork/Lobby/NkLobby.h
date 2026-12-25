@@ -1,3 +1,10 @@
+/**
+ * @file NkLobby.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Les sessions, le lobby et le matchmaking des jeux multijoueurs.
+ * @ingroup NKNetwork
+ */
+
 // =============================================================================
 // NKNetwork/Lobby/NkLobby.h
 // =============================================================================
@@ -117,6 +124,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkSessionStateStr
 		 * @brief Convertit un état de session en chaîne lisible pour logging.
 		 * @param s État à convertir.
 		 * @return Chaîne statique décrivant l'état (ne pas libérer).
@@ -422,6 +430,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Create
 				 * @brief Crée une nouvelle session et devient host/serveur.
 				 * @param cfg Configuration complète de la session à créer.
 				 * @return NkNetResult::NK_NetResult_OK si création réussie, code d'erreur sinon.
@@ -432,6 +441,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult Create(const NkSessionConfig &cfg) noexcept;
 
 				/**
+				 * @fn Join
 				 * @brief Rejoint une session existante en tant que client.
 				 * @param addr Adresse réseau du serveur/host à rejoindre.
 				 * @param password Mot de passe optionnel pour sessions privées.
@@ -443,6 +453,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult Join(const NkAddress &addr, const char *password = nullptr) noexcept;
 
 				/**
+				 * @fn Leave
 				 * @brief Quitte proprement la session courante.
 				 * @note Notifie le serveur (si client) ou déconnecte tous les clients (si host).
 				 * @note La session passe à NK_SessionState_Idle après nettoyage.
@@ -455,6 +466,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Start
 				 * @brief Lance la partie : transition Lobby → Loading → InProgress.
 				 * @return NkNetResult::NK_NetResult_OK si démarrage initié, code d'erreur sinon.
 				 * @note Uniquement valide côté host — ignoré si IsHost() == false.
@@ -464,6 +476,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult Start() noexcept;
 
 				/**
+				 * @fn End
 				 * @brief Termine la session courante et retourne à l'état Idle.
 				 * @note Calcule les résultats si partie classée (mise à jour ELO).
 				 * @note Notifie tous les joueurs via callback onStateChanged.
@@ -472,6 +485,7 @@ namespace nkentseu {
 				void End() noexcept;
 
 				/**
+				 * @fn Kick
 				 * @brief Expulse un joueur de la session (host uniquement).
 				 * @param peer Identifiant du joueur à expulser.
 				 * @param reason Message optionnel expliquant la raison du kick.
@@ -482,6 +496,7 @@ namespace nkentseu {
 				void Kick(NkPeerId peer, const char *reason = nullptr) noexcept;
 
 				/**
+				 * @fn SetReady
 				 * @brief Signale que le joueur local est prêt à commencer.
 				 * @param ready true = prêt, false = annule la préparation.
 				 * @note Uniquement valide en état NK_SessionState_Lobby.
@@ -495,30 +510,35 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn GetState
 				 * @brief Retourne l'état courant de la machine à états.
 				 * @return Valeur de l'énumération NkSessionState.
 				 */
 				[[nodiscard]] NkSessionState GetState() const noexcept;
 
 				/**
+				 * @fn IsHost
 				 * @brief Teste si cette instance est le host/serveur de la session.
 				 * @return true si cette instance a créé la session via Create().
 				 */
 				[[nodiscard]] bool IsHost() const noexcept;
 
 				/**
+				 * @fn IsInProgress
 				 * @brief Teste si la partie est en cours (gameplay actif).
 				 * @return true si GetState() == NK_SessionState_In_Progress.
 				 */
 				[[nodiscard]] bool IsInProgress() const noexcept;
 
 				/**
+				 * @fn GetPlayerCount
 				 * @brief Retourne le nombre de joueurs actuellement dans la session.
 				 * @return Compteur de joueurs connectés et validés (0 à maxPlayers).
 				 */
 				[[nodiscard]] uint32 GetPlayerCount() const noexcept;
 
 				/**
+				 * @fn GetConfig
 				 * @brief Retourne la configuration complète de cette session.
 				 * @return Référence constante vers la structure NkSessionConfig.
 				 * @note Lecture seule — la config ne peut être modifiée que par le host.
@@ -526,6 +546,7 @@ namespace nkentseu {
 				[[nodiscard]] const NkSessionConfig &GetConfig() const noexcept;
 
 				/**
+				 * @fn FindPlayer
 				 * @brief Recherche un joueur par son identifiant réseau.
 				 * @param peer Identifiant NkPeerId du joueur à rechercher.
 				 * @return Pointeur constant vers NkPlayerInfo si trouvé, nullptr sinon.
@@ -535,6 +556,7 @@ namespace nkentseu {
 				[[nodiscard]] const NkPlayerInfo *FindPlayer(NkPeerId peer) const noexcept;
 
 				/**
+				 * @fn GetConnMgr
 				 * @brief Retourne le gestionnaire de connexion sous-jacent.
 				 * @return Pointeur vers NkConnectionManager pour opérations réseau avancées.
 				 * @note Utiliser avec précaution — la plupart des opérations passent par l'API Session.
@@ -702,6 +724,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Global
 				 * @brief Retourne l'instance unique globale de NkLobby.
 				 * @return Référence vers le singleton NkLobby.
 				 * @note Construction lazy thread-safe via C++11 magic static.
@@ -720,6 +743,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn CreateSession
 				 * @brief Crée une nouvelle session via le lobby global.
 				 * @param cfg Configuration complète de la session à créer.
 				 * @return NkNetResult::NK_NetResult_OK si création réussie, code d'erreur sinon.
@@ -728,6 +752,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult CreateSession(const NkSessionConfig &cfg) noexcept;
 
 				/**
+				 * @fn JoinSession
 				 * @brief Rejoint une session existante via le lobby global.
 				 * @param addr Adresse réseau du serveur/host à rejoindre.
 				 * @param pw Mot de passe optionnel pour sessions privées.
@@ -737,12 +762,14 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult JoinSession(const NkAddress &addr, const char *pw = nullptr) noexcept;
 
 				/**
+				 * @fn LeaveSession
 				 * @brief Quitte la session courante via le lobby global.
 				 * @note Délègue à mSession.Leave() — voir documentation de NkSession::Leave().
 				 */
 				void LeaveSession() noexcept;
 
 				/**
+				 * @fn GetSession
 				 * @brief Retourne la session sous-jacente pour opérations avancées.
 				 * @return Référence vers l'instance NkSession gérée par ce lobby.
 				 * @note Utiliser pour accès direct aux méthodes de NkSession non exposées par NkLobby.
@@ -755,6 +782,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn SendChatMessage
 				 * @brief Envoie un message texte dans le chat du lobby.
 				 * @param msg Chaîne de caractères à broadcaster aux autres joueurs.
 				 * @note Uniquement valide en état NK_SessionState_Lobby.
@@ -804,6 +832,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn SetMap
 				 * @brief Définit la map/level pour la session (host uniquement).
 				 * @param mapName Nom identifiant de la map à charger.
 				 * @note Uniquement valide côté host — ignoré si IsHost() == false.
@@ -813,6 +842,7 @@ namespace nkentseu {
 				void SetMap(const char *mapName) noexcept;
 
 				/**
+				 * @fn SetGameMode
 				 * @brief Définit le mode de jeu pour la session (host uniquement).
 				 * @param mode Identifiant du mode de jeu (ex: "team_deathmatch").
 				 * @note Uniquement valide côté host — ignoré si IsHost() == false.
@@ -822,6 +852,7 @@ namespace nkentseu {
 				void SetGameMode(const char *mode) noexcept;
 
 				/**
+				 * @fn SetTeam
 				 * @brief Attribue un joueur à une équipe (host uniquement).
 				 * @param peer Identifiant du joueur à réassigner.
 				 * @param team Nouvel identifiant d'équipe (0 = non assigné, 1+ = équipe).
@@ -1000,6 +1031,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn SearchAsync
 				 * @brief Démarre une recherche de partie asynchrone avec callbacks.
 				 * @param params Critères de recherche définissant les préférences du joueur.
 				 * @param onFound Callback invoqué quand un match de qualité suffisante est trouvé.
@@ -1013,6 +1045,7 @@ namespace nkentseu {
 								 NkFunction<void(NkNetResult)> onError, float32 timeoutSec = 30.f) noexcept;
 
 				/**
+				 * @fn CancelSearch
 				 * @brief Annule la recherche en cours si active.
 				 * @note Arrête immédiatement le processus de matchmaking en arrière-plan.
 				 * @note Invoque onError(NkNetResult::NK_NetResult_Timeout) si recherche active.
@@ -1021,6 +1054,7 @@ namespace nkentseu {
 				void CancelSearch() noexcept;
 
 				/**
+				 * @fn IsSearching
 				 * @brief Teste si une recherche de matchmaking est actuellement active.
 				 * @return true si SearchAsync() a été appelé et n'est pas encore terminé/annulé.
 				 */
@@ -1031,6 +1065,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn RegisterServer
 				 * @brief Enregistre cette session dans le service de matchmaking.
 				 * @param cfg Configuration de la session à rendre visible pour le matchmaking.
 				 * @param matchmakerUrl Endpoint du service de matchmaking (ex: "https://mm.example.com").
@@ -1043,6 +1078,7 @@ namespace nkentseu {
 														 const char *matchmakerUrl) noexcept;
 
 				/**
+				 * @fn UnregisterServer
 				 * @brief Désenregistre cette session du service de matchmaking.
 				 * @return NkNetResult::NK_NetResult_OK si désenregistrement réussi, code d'erreur sinon.
 				 * @note Appeler avant Shutdown() ou Leave() pour éviter les matches orphelins.
@@ -1193,6 +1229,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Broadcast
 				 * @brief Diffuse la présence d'un serveur sur le réseau local.
 				 * @param info Métadonnées du serveur à inclure dans le broadcast.
 				 * @param broadcastPort Port UDP pour le broadcast (défaut: 7778).
@@ -1205,6 +1242,7 @@ namespace nkentseu {
 														   uint16 broadcastPort = 7778) noexcept;
 
 				/**
+				 * @fn Listen
 				 * @brief Écoute les broadcasts LAN et collecte les serveurs découverts.
 				 * @param timeoutMs Durée d'écoute en millisecondes (opération bloquante).
 				 * @param out Vecteur de sortie recevant la liste des serveurs trouvés.

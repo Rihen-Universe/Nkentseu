@@ -1,3 +1,10 @@
+/**
+ * @file NkConnection.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Les connexions réseau et leur machine à états (établissement, maintien, fermeture).
+ * @ingroup NKNetwork
+ */
+
 // =============================================================================
 // NKNetwork/Protocol/NkConnection.h
 // =============================================================================
@@ -125,6 +132,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkConnStateStr
 		 * @brief Convertit un état de connexion en chaîne lisible pour logging.
 		 * @param s État à convertir.
 		 * @return Chaîne statique décrivant l'état (ne pas libérer).
@@ -332,6 +340,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn InitAsServer
 				 * @brief Initialise la connexion pour un rôle serveur (après accept).
 				 * @param socket Pointeur vers le socket UDP partagé (non transféré).
 				 * @param remote Adresse du client distant pour l'envoi des paquets.
@@ -344,6 +353,7 @@ namespace nkentseu {
 								  NkPeerId remoteId) noexcept;
 
 				/**
+				 * @fn InitAsClient
 				 * @brief Initialise la connexion pour un rôle client (avant connexion).
 				 * @param socket Pointeur vers le socket UDP partagé (non transféré).
 				 * @param remote Adresse du serveur cible pour l'envoi du SYN.
@@ -358,6 +368,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Connect
 				 * @brief Démarre le handshake client : envoie SYN et passe à SynSent.
 				 * @return NkNetResult::NK_NetResult_OK si SYN envoyé, code d'erreur sinon.
 				 * @note Uniquement valide côté client après InitAsClient().
@@ -366,6 +377,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult Connect() noexcept;
 
 				/**
+				 * @fn Disconnect
 				 * @brief Initie une déconnexion gracieuse : envoie FIN et attend acquittement.
 				 * @param reason Message optionnel expliquant la raison de la déconnexion.
 				 * @return NkNetResult::NK_NetResult_OK si FIN envoyé, code d'erreur sinon.
@@ -375,6 +387,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult Disconnect(const char *reason = nullptr) noexcept;
 
 				/**
+				 * @fn ForceDisconnect
 				 * @brief Force la déconnexion immédiate sans échange de paquets.
 				 * @note Utiliser en cas d'erreur critique ou fermeture d'urgence.
 				 * @note La connexion passe directement à NK_ConnectionState_Disconnected.
@@ -387,6 +400,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Update
 				 * @brief Traite les retransmissions, heartbeats et timeouts.
 				 * @param dt Delta-time depuis le dernier appel en secondes.
 				 * @note À appeler chaque frame depuis le thread réseau dédié.
@@ -400,6 +414,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Send
 				 * @brief Envoie des données brutes sur le canal logique spécifié.
 				 * @param data Pointeur vers le buffer contenant les données à envoyer.
 				 * @param size Taille des données en bytes (max : kNkMaxPayloadSize × kNkMaxFragments).
@@ -414,6 +429,7 @@ namespace nkentseu {
 					 NkNetChannel channel = NkNetChannel::NK_NetChannel_Reliable_Ordered) noexcept;
 
 				/**
+				 * @fn SendObject
 				 * @brief Envoie un objet sérialisable via NkBitStream.
 				 * @tparam T Type de l'objet à envoyer (doit implémenter NetSerialize()).
 				 * @param obj Référence constante vers l'objet à sérialiser et envoyer.
@@ -437,6 +453,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn OnRawReceived
 				 * @brief Traite un datagramme UDP brut reçu du réseau.
 				 * @param data Pointeur vers le buffer contenant le datagramme complet.
 				 * @param size Taille totale du datagramme en bytes.
@@ -447,6 +464,7 @@ namespace nkentseu {
 				void OnRawReceived(const uint8 *data, uint32 size) noexcept;
 
 				/**
+				 * @fn DrainReceived
 				 * @brief Extrait les messages reçus prêts à consommation applicative.
 				 * @param out Vecteur de sortie recevant les messages livrables.
 				 * @note Vide la file interne après extraction pour éviter les doublons.
@@ -460,36 +478,42 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn GetState
 				 * @brief Retourne l'état courant de la machine à états.
 				 * @return Valeur de l'énumération NkConnectionState.
 				 */
 				[[nodiscard]] NkConnectionState GetState() const noexcept;
 
 				/**
+				 * @fn IsConnected
 				 * @brief Teste si la connexion est établie et prête à l'échange de données.
 				 * @return true si GetState() == NK_ConnectionState_Established.
 				 */
 				[[nodiscard]] bool IsConnected() const noexcept;
 
 				/**
+				 * @fn GetRemotePeerId
 				 * @brief Retourne l'identifiant du pair distant dans cette connexion.
 				 * @return NkPeerId du client (côté serveur) ou du serveur (côté client).
 				 */
 				[[nodiscard]] NkPeerId GetRemotePeerId() const noexcept;
 
 				/**
+				 * @fn GetLocalPeerId
 				 * @brief Retourne l'identifiant local dans cette connexion.
 				 * @return NkPeerId du serveur (côté serveur) ou du client (côté client).
 				 */
 				[[nodiscard]] NkPeerId GetLocalPeerId() const noexcept;
 
 				/**
+				 * @fn GetRemoteAddr
 				 * @brief Retourne l'adresse réseau du pair distant.
 				 * @return Référence constante vers l'adresse configurée.
 				 */
 				[[nodiscard]] const NkAddress &GetRemoteAddr() const noexcept;
 
 				/**
+				 * @fn Stats
 				 * @brief Retourne les statistiques de performance de la connexion.
 				 * @return Référence constante vers la structure NkConnectionStats.
 				 * @note Lecture seule — les valeurs sont mises à jour en interne.
@@ -497,18 +521,21 @@ namespace nkentseu {
 				[[nodiscard]] const NkConnectionStats &Stats() const noexcept;
 
 				/**
+				 * @fn GetRTT
 				 * @brief Retourne l'estimation courante du RTT vers le pair distant.
 				 * @return RTT moyen en millisecondes (délégation vers NkReliableUDP).
 				 */
 				[[nodiscard]] float32 GetRTT() const noexcept;
 
 				/**
+				 * @fn GetPingMs
 				 * @brief Retourne le ping estimé en millisecondes (arrondi de GetRTT()).
 				 * @return Ping entier en ms pour affichage UI ou logging.
 				 */
 				[[nodiscard]] uint32 GetPingMs() const noexcept;
 
 				/**
+				 * @fn LastActivityAt
 				 * @brief Retourne le timestamp de la dernière activité réseau.
 				 * @return Timestamp en millisecondes depuis début de session.
 				 * @note Utiliser pour détection de déconnexion par timeout d'inactivité.
@@ -643,6 +670,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkNetworkMetrics
 		 * @brief Compteurs de trafic d'une connexion : octets, paquets, pertes, delai aller-retour.
 		 */
 		struct NkNetworkMetrics {
@@ -760,6 +788,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn StartServer
 				 * @brief Démarre un serveur écoutant sur le port spécifié.
 				 * @param port Numéro de port d'écoute (ex: 7777 pour jeu, 8080 pour web).
 				 * @param maxClients Nombre maximal de connexions simultanées acceptées.
@@ -770,6 +799,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult StartServer(uint16 port, uint32 maxClients = 64) noexcept;
 
 				/**
+				 * @fn Connect
 				 * @brief Démarre un client et initie la connexion vers un serveur.
 				 * @param serverAddr Adresse du serveur cible (IP + port).
 				 * @param localPort Port local pour le socket client (0 = auto-assigné par l'OS).
@@ -784,6 +814,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Shutdown
 				 * @brief Arrête le gestionnaire et ferme toutes les connexions actives.
 				 * @note Envoie une déconnexion gracieuse à tous les pairs connectés.
 				 * @note Attend la fin du thread réseau avant retour (join).
@@ -796,6 +827,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn SendTo
 				 * @brief Envoie des données à un pair spécifique par son identifiant.
 				 * @param peer Identifiant du destinataire (NkPeerId valide).
 				 * @param data Pointeur vers le buffer contenant les données à envoyer.
@@ -810,6 +842,7 @@ namespace nkentseu {
 					   NkNetChannel ch = NkNetChannel::NK_NetChannel_Reliable_Ordered) noexcept;
 
 				/**
+				 * @fn Broadcast
 				 * @brief Broadcast des données à tous les pairs connectés.
 				 * @param data Pointeur vers le buffer contenant les données à broadcaster.
 				 * @param size Taille des données en bytes.
@@ -828,6 +861,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn DrainAll
 				 * @brief Extrait tous les messages reçus depuis la dernière frame.
 				 * @param out Vecteur de sortie recevant l'ensemble des messages livrables.
 				 * @note Thread-safe : copie protégée depuis la file globale vers out.
@@ -841,6 +875,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Disconnect
 				 * @brief Déconnecte un pair spécifique avec message de raison optionnel.
 				 * @param peer Identifiant du pair à déconnecter.
 				 * @param reason Message optionnel expliquant la raison de la déconnexion.
@@ -850,6 +885,7 @@ namespace nkentseu {
 				void Disconnect(NkPeerId peer, const char *reason = nullptr) noexcept;
 
 				/**
+				 * @fn DisconnectAll
 				 * @brief Déconnecte tous les pairs connectés avec message de raison commun.
 				 * @param reason Message optionnel expliquant la raison de la déconnexion globale.
 				 * @note Utiliser avant Shutdown() pour fermeture gracieuse du serveur.
@@ -862,18 +898,21 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn IsServer
 				 * @brief Teste si le gestionnaire fonctionne en mode serveur.
 				 * @return true si StartServer() a été appelé avec succès.
 				 */
 				[[nodiscard]] bool IsServer() const noexcept;
 
 				/**
+				 * @fn IsRunning
 				 * @brief Teste si le thread réseau est en cours d'exécution.
 				 * @return true si IsRunning() == true et thread actif.
 				 */
 				[[nodiscard]] bool IsRunning() const noexcept;
 
 				/**
+				 * @fn ConnectedPeerCount
 				 * @brief Retourne le nombre de pairs actuellement connectés.
 				 * @return Compteur de connexions en état NK_ConnectionState_Established.
 				 * @note Thread-safe : lecture protégée du compteur interne.
@@ -881,12 +920,14 @@ namespace nkentseu {
 				[[nodiscard]] uint32 ConnectedPeerCount() const noexcept;
 
 				/**
+				 * @fn GetLocalPeerId
 				 * @brief Retourne l'identifiant local dans cette session réseau.
 				 * @return NkPeerId du serveur (mode serveur) ou du client (mode client).
 				 */
 				[[nodiscard]] NkPeerId GetLocalPeerId() const noexcept;
 
 				/**
+				 * @fn GetConnection
 				 * @brief Retourne un pointeur vers une connexion par identifiant de pair.
 				 * @param peer Identifiant du pair dont on veut obtenir la connexion.
 				 * @return Pointeur constant vers la NkConnection si trouvée, nullptr sinon.
@@ -897,6 +938,7 @@ namespace nkentseu {
 				[[nodiscard]] const NkConnection *GetConnection(NkPeerId peer) const noexcept;
 
 				/**
+				 * @fn GetConnectionStats
 				 * @brief Copie thread-safe des statistiques d'une connexion par identifiant de pair.
 				 * @param peer     Identifiant du pair dont on veut les métriques.
 				 * @param outStats Structure de sortie recevant la copie des statistiques.

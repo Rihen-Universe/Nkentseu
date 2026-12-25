@@ -1,3 +1,10 @@
+/**
+ * @file NkReliableUDP.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief La couche de fiabilité sur UDP : accusés de réception, retransmission et ordre configurables.
+ * @ingroup NKNetwork
+ */
+
 // =============================================================================
 // NKNetwork/Transport/NkReliableUDP.h
 // =============================================================================
@@ -157,6 +164,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Serialize
 				 * @brief Sérialise l'en-tête dans un buffer binaire pour envoi réseau.
 				 * @param buf Pointeur vers le buffer de destination (doit avoir ≥ kSize bytes libres).
 				 * @note Convertit les champs multi-octets en network byte order (big-endian).
@@ -165,6 +173,7 @@ namespace nkentseu {
 				void Serialize(uint8 *buf) const noexcept;
 
 				/**
+				 * @fn Deserialize
 				 * @brief Désérialise un en-tête depuis un buffer binaire reçu.
 				 * @param buf Pointeur vers le buffer source contenant l'en-tête.
 				 * @param bufSize Taille disponible dans le buffer (doit être ≥ kSize).
@@ -340,6 +349,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Update
 				 * @brief Met à jour les estimations RTT/jitter avec un nouvel échantillon.
 				 * @param sampleMs Durée mesurée d'un aller-retour en millisecondes.
 				 * @note Ignore les échantillons aberrants (> 10× RTT actuel) pour robustesse.
@@ -352,18 +362,21 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn GetRTT
 				 * @brief Retourne l'estimation courante du RTT moyen.
 				 * @return RTT lissé en millisecondes (valeur typique : 50-300ms).
 				 */
 				[[nodiscard]] float32 GetRTT() const noexcept;
 
 				/**
+				 * @fn GetJitter
 				 * @brief Retourne l'estimation courante du jitter (variation du RTT).
 				 * @return Jitter en millisecondes (valeur typique : 5-50ms).
 				 */
 				[[nodiscard]] float32 GetJitter() const noexcept;
 
 				/**
+				 * @fn GetRTO
 				 * @brief Calcule le timeout de retransmission recommandé.
 				 * @return RTO = RTT + 4×jitter en millisecondes.
 				 * @note Utiliser cette valeur pour décider quand retransmettre un paquet non-ACKé.
@@ -427,6 +440,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn PrepareReliable
 				 * @brief Prépare un paquet fiable pour envoi : assigne seqNum et stocke.
 				 * @param data Pointeur vers les données à envoyer (payload utile).
 				 * @param size Taille des données en bytes (doit être ≤ kNkMaxPayloadSize).
@@ -438,6 +452,7 @@ namespace nkentseu {
 				[[nodiscard]] uint32 PrepareReliable(const uint8 *data, uint32 size, NkNetChannel ch) noexcept;
 
 				/**
+				 * @fn GatherPendingSends
 				 * @brief Collecte les paquets prêts à être (re)transmis.
 				 * @param now Timestamp courant en millisecondes (pour calcul de timeout).
 				 * @param rto Timeout de retransmission en millisecondes (via NkRTTEstimator).
@@ -452,6 +467,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn ProcessACK
 				 * @brief Traite un accusé de réception reçu du pair distant.
 				 * @param ackNum Numéro de séquence ACKé de façon cumulative.
 				 * @param ackMask Masque de 32 bits pour ACK sélectif des paquets précédents.
@@ -461,6 +477,7 @@ namespace nkentseu {
 				void ProcessACK(uint32 ackNum, uint32 ackMask) noexcept;
 
 				/**
+				 * @fn InsertReceived
 				 * @brief Insère un paquet reçu dans la fenêtre de réception.
 				 * @param seqNum Numéro de séquence du paquet reçu.
 				 * @param data Pointeur vers le payload utile (sans en-tête RUDP).
@@ -472,6 +489,7 @@ namespace nkentseu {
 				[[nodiscard]] bool InsertReceived(uint32 seqNum, const uint8 *data, uint32 size) noexcept;
 
 				/**
+				 * @fn DrainDeliverable
 				 * @brief Extrait les paquets prêts à être livrés à l'application.
 				 * @param out Vecteur de sortie recevant les entrées livrables.
 				 * @note Pour canaux ORDERED : ne livre que les paquets consécutifs depuis mExpectedSeq.
@@ -485,6 +503,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn GetOutgoingAckNum
 				 * @brief Retourne le prochain numéro ACK à envoyer au pair distant.
 				 * @return Numéro de séquence du dernier paquet reçu en ordre.
 				 * @note Utiliser dans l'en-tête des paquets sortants pour ACK cumulatif.
@@ -492,6 +511,7 @@ namespace nkentseu {
 				[[nodiscard]] uint32 GetOutgoingAckNum() const noexcept;
 
 				/**
+				 * @fn GetOutgoingAckMask
 				 * @brief Retourne le masque ACK sélectif à envoyer au pair distant.
 				 * @return Masque de 32 bits indiquant les paquets reçus après ackNum.
 				 * @note Utiliser dans l'en-tête des paquets sortants pour ACK sélectif.
@@ -499,6 +519,7 @@ namespace nkentseu {
 				[[nodiscard]] uint32 GetOutgoingAckMask() const noexcept;
 
 				/**
+				 * @fn GetPendingCount
 				 * @brief Retourne le nombre de paquets en attente d'ACK dans la fenêtre d'envoi.
 				 * @return Compteur de paquets "in flight" (0 à kNkWindowSize).
 				 * @note Utile pour flow control : éviter d'envoyer si fenêtre saturée.
@@ -506,6 +527,7 @@ namespace nkentseu {
 				[[nodiscard]] uint32 GetPendingCount() const noexcept;
 
 				/**
+				 * @fn GetPacketLoss
 				 * @brief Estime le taux de perte de paquets sur ce canal.
 				 * @return Pourcentage de perte (0.0 à 1.0), calculé sur les 128 derniers paquets.
 				 * @note Valeur lissée pour éviter les fluctuations brutales.
@@ -638,6 +660,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Init
 				 * @brief Initialise l'instance avec un socket et une adresse distante.
 				 * @param socket Pointeur vers le socket UDP sous-jacent (non transféré).
 				 * @param remote Adresse du pair distant pour l'envoi des paquets.
@@ -651,6 +674,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Update
 				 * @brief Traite les retransmissions, l'envoi d'ACKs et les heartbeats.
 				 * @param dt Delta-time depuis le dernier appel en secondes (pour lissage).
 				 * @note À appeler chaque frame depuis NkConnection::Update().
@@ -664,6 +688,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Send
 				 * @brief Envoie un message sur le canal logique spécifié.
 				 * @param data Pointeur vers les données à envoyer (payload applicatif).
 				 * @param size Taille des données en bytes.
@@ -676,6 +701,7 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult Send(const uint8 *data, uint32 size, NkNetChannel channel) noexcept;
 
 				/**
+				 * @fn SendACK
 				 * @brief Envoie un accusé de réception pur (sans payload applicatif).
 				 * @return NkNetResult::OK en cas de succès, code d'erreur sinon.
 				 * @note Appelé automatiquement par Update() quand des ACKs sont en attente.
@@ -688,6 +714,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn OnReceived
 				 * @brief Traite un datagramme UDP brut reçu du réseau.
 				 * @param rawData Pointeur vers le buffer contenant le datagramme complet.
 				 * @param rawSize Taille totale du datagramme en bytes (en-tête RUDP inclus).
@@ -699,6 +726,7 @@ namespace nkentseu {
 				void OnReceived(const uint8 *rawData, uint32 rawSize) noexcept;
 
 				/**
+				 * @fn Drain
 				 * @brief Extrait les messages livrés et prêts à consommation applicative.
 				 * @param out Vecteur de sortie recevant les paquets livrés.
 				 * @note Vide les buffers internes des canaux après extraction.
@@ -712,18 +740,21 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn GetRTT
 				 * @brief Retourne l'estimation courante du RTT vers le pair distant.
 				 * @return RTT moyen en millisecondes (valeur typique : 50-300ms).
 				 */
 				[[nodiscard]] float32 GetRTT() const noexcept;
 
 				/**
+				 * @fn GetJitter
 				 * @brief Retourne l'estimation courante du jitter (variation du RTT).
 				 * @return Jitter en millisecondes (valeur typique : 5-50ms).
 				 */
 				[[nodiscard]] float32 GetJitter() const noexcept;
 
 				/**
+				 * @fn GetPacketLoss
 				 * @brief Estime le taux de perte de paquets sur la connexion.
 				 * @return Pourcentage de perte (0.0 à 1.0), moyenne sur tous les canaux fiables.
 				 * @note Utile pour adaptation dynamique du débit ou détection de congestion.
@@ -731,18 +762,21 @@ namespace nkentseu {
 				[[nodiscard]] float32 GetPacketLoss() const noexcept;
 
 				/**
+				 * @fn GetPingMs
 				 * @brief Retourne le ping estimé en millisecondes (arrondi de GetRTT()).
 				 * @return Ping entier en ms pour affichage UI ou logging.
 				 */
 				[[nodiscard]] uint32 GetPingMs() const noexcept;
 
 				/**
+				 * @fn GetRemote
 				 * @brief Retourne l'adresse du pair distant associé à cette connexion.
 				 * @return Référence constante vers l'adresse configurée à l'initialisation.
 				 */
 				[[nodiscard]] const NkAddress &GetRemote() const noexcept;
 
 				/**
+				 * @fn UpdateRTT
 				 * @brief Met à jour l'estimateur RTT avec un échantillon mesuré via PING/PONG.
 				 * @param sampleMs Durée aller-retour mesurée en millisecondes.
 				 * @note Complémente la mesure interne par ACKs RUDP avec la mesure applicative.
@@ -752,6 +786,7 @@ namespace nkentseu {
 				void UpdateRTT(float32 sampleMs) noexcept;
 
 				/**
+				 * @fn GetLastRecv
 				 * @brief Retourne le timestamp du dernier paquet reçu.
 				 * @return Timestamp en millisecondes depuis le début de session.
 				 * @note Utiliser pour détection de déconnexion par timeout d'inactivité.

@@ -33,6 +33,7 @@ namespace nkentseu {
 	namespace net {
 
 		/**
+		 * @struct NkNetInterface
 		 * @brief Une carte réseau de cet appareil, avec son adresse IPv4.
 		 */
 		struct NkNetInterface {
@@ -43,6 +44,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkNetInterfaceRank
 		 * @brief Le rang d'une carte d'après son nom : 0 un partage de connexion, 1 le Wi-Fi ou un câble, 2 une autre ; négatif : à
 		 *        ne pas proposer (réseau mobile, VPN, carte virtuelle).
 		 * @param name le nom de l'en-tete, du protocole ou de l'interface
@@ -51,6 +53,7 @@ namespace nkentseu {
 		[[nodiscard]] NKENTSEU_NETWORK_API int32 NkNetInterfaceRank(const char *name) noexcept;
 
 		/**
+		 * @fn NkNetLocalInterfaces
 		 * @brief Les cartes de cet appareil, la meilleure d'abord. PlatformInit (NkSocket) doit être fait avant.
 		 * @return false : le système ne répond pas, ou aucune carte ne convient.
 		 * @param out recoit le resultat

@@ -1,3 +1,10 @@
+/**
+ * @file NkHTTPClient.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Un client HTTP/HTTPS léger pour les API REST externes (requêtes synchrones et asynchrones).
+ * @ingroup NKNetwork
+ */
+
 // =============================================================================
 // NKNetwork/HTTP/NkHTTPClient.h
 // =============================================================================
@@ -271,6 +278,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn SetJSON
 				 * @brief Configure la requête pour envoyer du JSON.
 				 * @param json Chaîne JSON valide à envoyer dans le corps de la requête.
 				 * @note Ajoute automatiquement :
@@ -285,6 +293,7 @@ namespace nkentseu {
 				void SetJSON(const char *json) noexcept;
 
 				/**
+				 * @fn SetFormData
 				 * @brief Configure la requête pour envoyer du formulaire URL-encodé.
 				 * @param formData Chaîne au format "key1=value1&key2=value2".
 				 * @note Ajoute automatiquement Content-Type: application/x-www-form-urlencoded
@@ -297,6 +306,7 @@ namespace nkentseu {
 				void SetFormData(const char *formData) noexcept;
 
 				/**
+				 * @fn AddHeader
 				 * @brief Ajoute un en-tête HTTP personnalisé à la requête.
 				 * @param key Nom de l'en-tête (ex: "X-Custom-Header").
 				 * @param value Valeur associée à l'en-tête.
@@ -311,6 +321,7 @@ namespace nkentseu {
 				void AddHeader(const char *key, const char *value) noexcept;
 
 				/**
+				 * @fn SetBearerToken
 				 * @brief Configure l'authentification OAuth2 Bearer Token.
 				 * @param token Jeton d'accès OAuth2 (sans préfixe "Bearer ").
 				 * @note Ajoute automatiquement l'en-tête : Authorization: Bearer <token>
@@ -325,6 +336,7 @@ namespace nkentseu {
 				void SetBearerToken(const char *token) noexcept;
 
 				/**
+				 * @fn SetBasicAuth
 				 * @brief Configure l'authentification HTTP Basic.
 				 * @param user Nom d'utilisateur pour l'authentification.
 				 * @param pass Mot de passe associé (sera encodé en Base64).
@@ -439,6 +451,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn IsOK
 				 * @brief Teste si la réponse indique un succès HTTP (codes 2xx).
 				 * @return true si 200 <= statusCode < 300.
 				 * @note Ne vérifie PAS HasError() — appeler HasError() en premier.
@@ -450,6 +463,7 @@ namespace nkentseu {
 				[[nodiscard]] bool IsOK() const noexcept;
 
 				/**
+				 * @fn IsRedirect
 				 * @brief Teste si la réponse est une redirection HTTP (codes 3xx).
 				 * @return true si 300 <= statusCode < 400.
 				 * @note Utile si followRedirects = false pour gestion manuelle.
@@ -457,6 +471,7 @@ namespace nkentseu {
 				[[nodiscard]] bool IsRedirect() const noexcept;
 
 				/**
+				 * @fn IsClientError
 				 * @brief Teste si la réponse indique une erreur client (codes 4xx).
 				 * @return true si 400 <= statusCode < 500.
 				 * @note Exemples : 400 Bad Request, 401 Unauthorized, 404 Not Found.
@@ -464,6 +479,7 @@ namespace nkentseu {
 				[[nodiscard]] bool IsClientError() const noexcept;
 
 				/**
+				 * @fn IsServerError
 				 * @brief Teste si la réponse indique une erreur serveur (codes 5xx).
 				 * @return true si 500 <= statusCode < 600.
 				 * @note Exemples : 500 Internal Server Error, 503 Service Unavailable.
@@ -471,6 +487,7 @@ namespace nkentseu {
 				[[nodiscard]] bool IsServerError() const noexcept;
 
 				/**
+				 * @fn HasError
 				 * @brief Teste si une erreur réseau est survenue (pas de réponse HTTP).
 				 * @return true si le champ error n'est pas vide.
 				 * @note Prioritaire sur les vérifications de statusCode — une erreur
@@ -479,6 +496,7 @@ namespace nkentseu {
 				[[nodiscard]] bool HasError() const noexcept;
 
 				/**
+				 * @fn GetHeader
 				 * @brief Recherche un en-tête de réponse par nom (case-insensitive).
 				 * @param key Nom de l'en-tête à rechercher (ex: "Content-Type").
 				 * @return Pointeur vers la valeur si trouvé, nullptr sinon.
@@ -636,6 +654,7 @@ namespace nkentseu {
 				};
 
 				/**
+				 * @fn Configure
 				 * @brief Applique une configuration globale au client.
 				 * @param cfg Structure Config contenant les nouveaux paramètres.
 				 * @note Les modifications s'appliquent aux requêtes suivantes uniquement
@@ -656,6 +675,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn AddDefaultHeader
 				 * @brief Ajoute un en-tête par défaut à toutes les requêtes futures.
 				 * @param key Nom de l'en-tête (ex: "X-API-Key").
 				 * @param value Valeur à associer.
@@ -670,6 +690,7 @@ namespace nkentseu {
 				void AddDefaultHeader(const char *key, const char *value) noexcept;
 
 				/**
+				 * @fn SetDefaultBearerToken
 				 * @brief Définit un token Bearer par défaut pour authentification OAuth2.
 				 * @param token Jeton d'accès OAuth2 (sans préfixe "Bearer ").
 				 * @note Ajoute automatiquement Authorization: Bearer <token> à toutes les requêtes
@@ -687,6 +708,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Send
 				 * @brief Envoie une requête HTTP complète et attend la réponse.
 				 * @param req Requête configurée à envoyer.
 				 * @return NkHTTPResponse contenant le résultat ou l'erreur.
@@ -698,6 +720,7 @@ namespace nkentseu {
 				[[nodiscard]] NkHTTPResponse Send(const NkHTTPRequest &req) noexcept;
 
 				/**
+				 * @fn Get
 				 * @brief Envoie une requête GET simple et attend la réponse.
 				 * @param url URL complète de l'endpoint à requêter.
 				 * @return NkHTTPResponse contenant le résultat ou l'erreur.
@@ -714,6 +737,7 @@ namespace nkentseu {
 				[[nodiscard]] NkHTTPResponse Get(const char *url) noexcept;
 
 				/**
+				 * @fn Post
 				 * @brief Envoie une requête POST JSON simple et attend la réponse.
 				 * @param url URL complète de l'endpoint à requêter.
 				 * @param json Contenu JSON à envoyer dans le corps de la requête.
@@ -744,6 +768,7 @@ namespace nkentseu {
 				using Callback = NkFunction<void(const NkHTTPResponse &)>;
 
 				/**
+				 * @fn SendAsync
 				 * @brief Envoie une requête HTTP asynchrone avec callback de réponse.
 				 * @param req Requête configurée à envoyer.
 				 * @param cb Callback invoqué quand la réponse est reçue ou en cas d'erreur.
@@ -769,6 +794,7 @@ namespace nkentseu {
 				[[nodiscard]] uint32 SendAsync(const NkHTTPRequest &req, Callback cb) noexcept;
 
 				/**
+				 * @fn Cancel
 				 * @brief Annule une requête asynchrone en cours par son ID.
 				 * @param requestId ID retourné par SendAsync() pour la requête à annuler.
 				 * @note Si la requête est déjà terminée, l'annulation est ignorée
@@ -786,6 +812,7 @@ namespace nkentseu {
 				void Cancel(uint32 requestId) noexcept;
 
 				/**
+				 * @fn CancelAll
 				 * @brief Annule toutes les requêtes asynchrones en cours.
 				 * @note Utile pour cleanup lors de changement d'état ou déconnexion
 				 * @note Les callbacks des requêtes annulées peuvent quand même être invoqués
@@ -794,6 +821,7 @@ namespace nkentseu {
 				void CancelAll() noexcept;
 
 				/**
+				 * @fn WaitAll
 				 * @brief Attend la complétion de toutes les requêtes asynchrones en cours.
 				 * @param timeoutMs Délai maximal d'attente en millisecondes (défaut: infini).
 				 * @note Bloque le thread appelant jusqu'à complétion ou timeout
@@ -803,6 +831,7 @@ namespace nkentseu {
 				void WaitAll(uint32 timeoutMs = UINT32_MAX) noexcept;
 
 				/**
+				 * @fn PendingCount
 				 * @brief Retourne le nombre de requêtes asynchrones actuellement en cours.
 				 * @return Compteur de requêtes actives (0 si aucune).
 				 * @note Utile pour monitoring, debugging ou décision de throttling
@@ -815,6 +844,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn DownloadFile
 				 * @brief Télécharge un fichier depuis une URL vers le système de fichiers local.
 				 * @param url URL source du fichier à télécharger.
 				 * @param destPath Chemin de destination local pour le fichier.
@@ -856,6 +886,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn URLEncode
 				 * @brief Encode une chaîne pour inclusion dans une URL (percent-encoding).
 				 * @param s Chaîne à encoder.
 				 * @return Chaîne encodée avec caractères spéciaux remplacés par %XX.
@@ -870,6 +901,7 @@ namespace nkentseu {
 				[[nodiscard]] static NkString URLEncode(const char *s) noexcept;
 
 				/**
+				 * @fn URLDecode
 				 * @brief Décode une chaîne URL-encoded vers sa forme originale.
 				 * @param s Chaîne encodée à décoder.
 				 * @return Chaîne décodée avec %XX remplacés par leurs caractères originaux.
@@ -884,6 +916,7 @@ namespace nkentseu {
 				[[nodiscard]] static NkString URLDecode(const char *s) noexcept;
 
 				/**
+				 * @fn Base64Encode
 				 * @brief Encode des données binaires en chaîne Base64.
 				 * @param data Pointeur vers les données binaires à encoder.
 				 * @param size Nombre d'octets à encoder.
@@ -1136,6 +1169,7 @@ namespace nkentseu {
 		class NKENTSEU_NETWORK_CLASS_EXPORT NkLeaderboard {
 			public:
 				/**
+				 * @fn Configure
 				 * @brief Configure le client avec l'endpoint de l'API et la clé d'authentification.
 				 * @param baseUrl URL de base de l'API leaderboard (ex: "https://api.example.com/leaderboards/global").
 				 * @param apiKey Clé d'API pour authentification des requêtes.
@@ -1145,6 +1179,7 @@ namespace nkentseu {
 				void Configure(const char *baseUrl, const char *apiKey) noexcept;
 
 				/**
+				 * @fn SubmitScore
 				 * @brief Soumet un nouveau score pour un joueur vers le leaderboard.
 				 * @param playerName Nom du joueur à enregistrer.
 				 * @param score Valeur numérique du score à soumettre.
@@ -1166,6 +1201,7 @@ namespace nkentseu {
 								 NkFunction<void(bool success)> cb = nullptr) noexcept;
 
 				/**
+				 * @fn FetchTop
 				 * @brief Récupère le classement des N meilleurs joueurs.
 				 * @param count Nombre d'entrées à récupérer (typiquement 10, 50, 100).
 				 * @param cb Callback invoqué avec la liste des entrées triées par rang.
@@ -1184,6 +1220,7 @@ namespace nkentseu {
 				void FetchTop(uint32 count, NkFunction<void(NkVector<NkLeaderboardEntry> &)> cb) noexcept;
 
 				/**
+				 * @fn FetchPlayerRank
 				 * @brief Récupère le rang et le score actuel d'un joueur spécifique.
 				 * @param playerName Nom exact du joueur à rechercher.
 				 * @param cb Callback invoqué avec le rang (0 si non classé) et le score.

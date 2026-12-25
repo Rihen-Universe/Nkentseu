@@ -20,6 +20,13 @@
 // License : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 
+/**
+ * @file NkNetworkApi.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief La visibilité des symboles et les macros d'export du module NKNetwork.
+ * @ingroup NKNetwork
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_NETWORK_NKNETWORKAPI_H
