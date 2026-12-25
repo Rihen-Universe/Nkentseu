@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkRenderer.h
+ * @brief La façade publique du renderer (NkRenderer) ; il ne connaît ni la scène, ni l'ECS, ni l'application.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkRenderer.h  — NKRenderer v4.0
 // Façade publique principale.

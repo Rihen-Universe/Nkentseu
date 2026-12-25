@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkShaderIncludeResolver.h
+ * @brief Le préprocesseur des #include des shaders GLSL : il insère récursivement le contenu des fichiers inclus.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkShaderIncludeResolver.h  — M.5 Material Functions
 //

@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkStreamingSystem.h
+ * @brief Le chargement progressif des textures et maillages pour les mondes ouverts : lecture sur un fil dédié,
+ *        envoi au GPU dans Update, budget mémoire et éviction LRU, priorité par distance.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkStreamingSystem.h  — NKRenderer v5.0  (Streaming/)
 //

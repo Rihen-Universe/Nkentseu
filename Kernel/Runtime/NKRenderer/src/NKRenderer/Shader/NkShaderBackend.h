@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkShaderBackend.h
+ * @brief La compilation des shaders pour chaque API (GLSL OpenGL et Vulkan, HLSL DX11 et DX12, MSL, NkSL).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkShaderBackend.h  — NKRenderer v4.0  (Shader/)
 //
