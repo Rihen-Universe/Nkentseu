@@ -31,7 +31,8 @@
  * @brief La variable de condition : un fil attend, sous un mutex, qu'un autre le réveille.
  * @ingroup ThreadingPrimitives
  * @note Exemple compilé : Docs/exemples/System/NKThreading/attendre.cpp
- * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkConditionVariable.md
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/variable_condition.cpp (les fragments de a_compiler/NkConditionVariable.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkConditionVariable.md (trace des fragments)
  */
 
 #pragma once

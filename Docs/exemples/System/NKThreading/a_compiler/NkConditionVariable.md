@@ -6,6 +6,26 @@ Déplacés le 24/12/2026 depuis la fin de `Kernel/System/NKThreading/src/NKThrea
 compilé : chaque bloc est un fragment, à vérifier avant usage. Les compiler et les ranger avec les exemples
 compilés du module reste à faire.
 
+**Compilés le 25/12/2026 : `../variable_condition.cpp`** (sortie vérifiée par `../variable_condition.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- `std::queue` : la bibliothèque standard n'entre pas dans le code Nkentseu ; `NkVector` lu par un indice de tête
+  (`NkVector` n'a pas de retrait en tête) ;
+- exemple 1 : `ProcessItem` n'existe pas, le traitement est écrit ; l'exemple 7 écrit lui aussi `NkVector<Tache *>` ;
+- exemple 2 : `WaitFor(lock, timeoutMs)` seul ne garde pas la mémoire d'une ressource rendue AVANT le début de
+  l'attente (la notification est perdue : mesuré, « repli » alors que la ressource était libre). L'exemple attend
+  l'état par `WaitUntil(lock, échéance, prédicat)` ; `PerformAlternativeOperation` est remplacé par un compteur ;
+- exemple 3 : le drapeau `configChanged` remis à faux par le premier fil réveillé privait les autres fils de la
+  nouvelle configuration malgré `NotifyAll` ; l'exemple compare un numéro de version que chaque fil retient ;
+  `Config`, `running`, `ProcessWithConfig` n'existaient pas : un petit `Config` réel, boucle supprimée ;
+- exemple 4 : `conditionA` et `conditionB` n'étaient pas déclarées ; elles sont dans une structure ;
+- exemple 5 : `mCount` n'était jamais lu (avertissement du compilateur) ; l'exemple l'expose par `Fils()` ;
+- exemple 6 : `UnsafeNotify` (modifier sans mutex) est une course de données, pas un exemple : écarté, seul le
+  bon patron `NotificationSure` est compilé ; `MauvaiseAttente` est écrite mais appelée seulement quand la
+  condition est déjà vraie ;
+- exemple 7 : `Task`, `TryDequeue` privée sans boucle de travailleur : une classe `Tache` réelle et une méthode
+  publique `Travailler` complètent le fragment.
+
 ```cpp fragment
 // ---------------------------------------------------------------------
 // Exemple 1 : Pattern producteur-consommateur basique

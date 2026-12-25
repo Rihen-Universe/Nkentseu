@@ -1,0 +1,10 @@
+somme des 100 éléments consommés : 5050
+ressource absente, délai de 30 ms : repli
+ressource rendue avant l'attente : obtenue
+replis effectués : 1
+niveaux vus par les 3 fils : 7 7 7
+A et B remplies, délai total 2000 ms : oui
+seule A remplie, délai total 40 ms : non
+3 fils sortis de la phase 0, génération 1
+condition vérifiée après l'attente : oui
+tâches traitées : 10, somme 55
