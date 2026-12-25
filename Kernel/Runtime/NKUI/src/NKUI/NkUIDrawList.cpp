@@ -13,6 +13,7 @@
  * Change this file when: Rendering artifacts or primitive generation bugs appear.
  */
 #include "NKUI/NkUIDrawList.h"
+#include "NKUI/NkUIFont.h" // AddText et AddTextWrapped dessinent par NkUIFont
 #include <cstring>
 #include <cmath>
 
@@ -632,26 +633,52 @@ namespace nkentseu {
 		}
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		//  Texte (stub — le vrai rendu est dans NkUIFont)
+		//  Texte (par NkUIFont, avec une police du gestionnaire pointé par fonts)
 		// ─────────────────────────────────────────────────────────────────────────────
 
+		// (25/12/2026) AddText et AddTextWrapped étaient des bouchons vides : les étiquettes de NkUIGizmo et de
+		// NkUIViewport3D n'apparaissaient jamais (banc tests/TestAddText.cpp). Ancien code des deux :
+		//     (void)pos; (void)text; (void)col; (void)size; (void)fId;          // AddText
+		//     (void)bounds; (void)text; (void)col; (void)size; (void)fId;       // AddTextWrapped
+		// Ils prennent maintenant une police du gestionnaire pointé par fonts et passent par NkUIFont, comme le
+		// texte des widgets.
+
+		// La police d'AddText : fontId s'il est donné, sinon, avec une taille, la police chargée de taille la plus
+		// proche, sinon la police par défaut. nullptr sans gestionnaire ou sans police chargée.
+		static const NkUIFont *PoliceDuTexte(NkUIFontManager *fonts, float32 size, uint32 fId) noexcept {
+			if (!fonts || fonts->numFonts <= 0)
+				return nullptr;
+			if (fId != 0)
+				return fonts->Get(fId);
+			if (size <= 0.f)
+				return fonts->Default();
+			const NkUIFont *meilleure = &fonts->fonts[0];
+			float32 ecart = ::fabsf(meilleure->size - size);
+			for (int32 i = 1; i < fonts->numFonts; ++i) {
+				const float32 e = ::fabsf(fonts->fonts[i].size - size);
+				if (e < ecart) {
+					ecart = e;
+					meilleure = &fonts->fonts[i];
+				}
+			}
+			return meilleure;
+		}
+
 		void NkUIDrawList::AddText(NkVec2 pos, const char *text, NkColor col, float32 size, uint32 fId) noexcept {
-			// Stub : les vrais quads sont ajoutés par NkUIFont::RenderText()
-			// qui appelle directement VtxWrite/IdxWrite
-			(void)pos;
-			(void)text;
-			(void)col;
-			(void)size;
-			(void)fId;
+			const NkUIFont *f = PoliceDuTexte(fonts, size, fId);
+			if (!f || !text || !text[0])
+				return;
+			// pos est le coin haut gauche ; RenderText attend la ligne de base, un ascendant plus bas.
+			const float32 asc = (f->metrics.ascender > 0.f) ? f->metrics.ascender : (f->size * 0.8f);
+			f->RenderText(*this, {pos.x, pos.y + asc}, text, col);
 		}
 
 		void NkUIDrawList::AddTextWrapped(NkRect bounds, const char *text, NkColor col, float32 size,
 										  uint32 fId) noexcept {
-			(void)bounds;
-			(void)text;
-			(void)col;
-			(void)size;
-			(void)fId;
+			const NkUIFont *f = PoliceDuTexte(fonts, size, fId);
+			if (!f || !text || !text[0])
+				return;
+			f->RenderTextWrapped(*this, bounds, text, col);
 		}
 
 		// ─────────────────────────────────────────────────────────────────────────────

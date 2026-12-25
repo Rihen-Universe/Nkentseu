@@ -49,11 +49,12 @@ ses commandes ; sa sortie attendue est `liste_de_dessin.attendu`.
   4 pixels depuis le début de la ligne : il recouvrait le premier (l'ancienne note parlait à tort d'une largeur
   nulle) ; les deux curseurs vont dans une rangée et se partagent la largeur (`tests/TestSliderFloat2Rangee.cpp`) ;
 - `NkUI::Combo` ne défilait pas au-delà de 8 éléments, et les éléments masqués se cliquaient sous la liste ; elle
-  défile à la molette, avec une barre, et seul ce qui est dans le cadre se survole (`tests/TestComboDefile.cpp`).
+  défile à la molette, avec une barre, et seul ce qui est dans le cadre se survole (`tests/TestComboDefile.cpp`) ;
+- `NkUIDrawList::AddText` et `AddTextWrapped` ne dessinaient rien (les étiquettes de `NkUIGizmo` et de
+  `NkUIViewport3D` manquaient) ; ils dessinent avec une police du gestionnaire `fonts`, que `NkUIContext::Init`
+  pose sur ses calques (`tests/TestAddText.cpp`).
 
 **Défauts connus**, décrits dans les en-têtes et pas encore corrigés :
-- `NkUIDrawList::AddText` et `AddTextWrapped` ne dessinent rien : les étiquettes que `NkUIGizmo` et `NkUIViewport3D`
-  leur confient n'apparaissent pas ;
 - `NkUI::ColorPicker` et `NkUIFontNKFont` sont des bouchons.
 
 Ce document explique l architecture de `NKUI`, les responsabilites de chaque fichier, le cycle frame par frame, les points sensibles (focus, input, clipping, scroll, rendu), et une methode de debug pour corriger les bugs sans casser ce qui fonctionne.

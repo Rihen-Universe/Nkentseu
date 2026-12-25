@@ -22,7 +22,8 @@
  *    - une pile de rectangles de découpe (32 niveaux)
  *    - des images texturées
  *    - des coins arrondis au choix (AddRectFilledCorners)
- *  Le texte ne passe pas par AddText (bouchon) mais par NkUIFont::RenderText.
+ *  Le texte des widgets passe par NkUIFont::RenderText ; AddText et AddTextWrapped
+ *  le dessinent aussi, avec une police du gestionnaire pointé par fonts.
  *
  *  Mémoire : sommets et indices alloués par memory::NkAlloc dans Init, puis
  *  agrandis par NkRealloc quand ils sont pleins ; les commandes ont une
@@ -37,6 +38,8 @@
 
 namespace nkentseu {
 	namespace nkui {
+
+		struct NkUIFontManager; // NkUIFont.h inclut cet en-tête : déclaration avancée pour AddText
 
 		// ─────────────────────────────────────────────────────────────────────────────
 		//  Vertex — structure minimale pour le GPU
@@ -115,6 +118,11 @@ namespace nkentseu {
 				float32 strokeWidth = 1.f;
 				float32 cornerRadius = 4.f;
 				uint32 fontId = 0;
+
+				// Polices où AddText et AddTextWrapped prennent la leur ; nullptr : ces deux-là ne dessinent rien.
+				// NkUIContext::Init le pose sur ses quatre calques ; une liste créée à part le reçoit de son
+				// propriétaire.
+				NkUIFontManager *fonts = nullptr;
 
 				// ── Initialisation / Reset ────────────────────────────────────────────────
 				/**
@@ -358,22 +366,24 @@ namespace nkentseu {
 				// ── Texte ─────────────────────────────────────────────────────────────────
 				/**
 				 * @fn AddText
-				 * @brief Bouchon : ne dessine rien. Le texte se dessine par NkUIFont::RenderText.
-				 * @param pos Ignoré.
-				 * @param text Ignoré.
-				 * @param col Ignoré.
-				 * @param size Ignoré.
-				 * @param fontId Ignoré.
+				 * @brief Dessine un texte sur une ligne avec une police de fonts (rien si fonts est nullptr).
+				 * @param pos Coin haut gauche du texte, en pixels (la ligne de base est plus bas, d'un ascendant).
+				 * @param text Texte UTF-8 ; nullptr ou vide : rien.
+				 * @param col Couleur.
+				 * @param size Taille voulue : sans fontId, la police chargée de taille la plus proche (pas de mise à
+				 *             l'échelle) ; 0 prend la police par défaut.
+				 * @param fontId Indice de la police dans fonts ; 0 laisse choisir par la taille.
 				 */
 				void AddText(NkVec2 pos, const char *text, NkColor col, float32 size = 0.f, uint32 fontId = 0) noexcept;
 				/**
 				 * @fn AddTextWrapped
-				 * @brief Bouchon : ne dessine rien. Le texte à la ligne se dessine par NkUIFont::RenderTextWrapped.
-				 * @param bounds Ignoré.
-				 * @param text Ignoré.
-				 * @param col Ignoré.
-				 * @param size Ignoré.
-				 * @param fontId Ignoré.
+				 * @brief Dessine un texte renvoyé à la ligne dans bounds, par NkUIFont::RenderTextWrapped, avec une
+				 *        police de fonts (rien si fonts est nullptr).
+				 * @param bounds Rectangle du texte ; les lignes qui n'y tiennent plus ne sont pas dessinées.
+				 * @param text Texte UTF-8 ; nullptr ou vide : rien.
+				 * @param col Couleur.
+				 * @param size Taille voulue, choisie comme pour AddText.
+				 * @param fontId Indice de la police dans fonts ; 0 laisse choisir par la taille.
 				 */
 				void AddTextWrapped(NkRect bounds, const char *text, NkColor col, float32 size = 0.f,
 									uint32 fontId = 0) noexcept;

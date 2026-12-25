@@ -134,6 +134,7 @@ namespace nkentseu {
 			for (int32 i = 0; i < LAYER_COUNT; ++i) {
 				if (!layers[i].Init(32768, 98304, 256))
 					return false;
+				layers[i].fonts = &fontManager; // (25/12/2026) pour AddText et AddTextWrapped (tests/TestAddText.cpp)
 			}
 			dl = &layers[LAYER_WINDOWS];
 			memory::NkSet(overrides, 0, sizeof(overrides));
