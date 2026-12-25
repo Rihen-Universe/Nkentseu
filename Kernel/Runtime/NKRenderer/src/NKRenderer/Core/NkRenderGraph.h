@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkRenderGraph.h
+ * @brief Le graphe de rendu de l'image : ressources et passes déclarées, puis Compile (tri, élagage, barrières),
+ *        Execute et Reset.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkRenderGraph.h  — NKRenderer v5.0  (Core/)
 //

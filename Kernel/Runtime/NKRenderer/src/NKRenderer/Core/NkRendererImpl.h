@@ -5,6 +5,12 @@
 // Implémentation concrète de NkRenderer.
 // Possède tous les sous-systèmes. Thread-safe sur Init/Shutdown.
 // =============================================================================
+/**
+ * @file NkRendererImpl.h
+ * @brief L'implémentation concrète de NkRenderer, qui possède tous les sous-systèmes.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 #include "NKRenderer/NkRenderer.h"
 #include "NkRenderGraph.h"
 #include "NkTextureLibrary.h"

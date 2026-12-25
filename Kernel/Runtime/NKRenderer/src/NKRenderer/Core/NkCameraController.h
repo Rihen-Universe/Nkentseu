@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkCameraController.h
+ * @brief Les contrôleurs de caméra (orbite, vol libre) indépendants des événements : l'application appelle
+ *        Rotate, Pan, Zoom ou Move, puis Apply met à jour une NkCamera3D.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkCameraController.h  — NKRenderer Core
 //

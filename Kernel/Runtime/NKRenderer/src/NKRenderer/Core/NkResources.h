@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkResources.h
+ * @brief Les ressources RHI partagées par les sous-systèmes : textures et échantillonneurs par défaut, dispositions
+ *        standard des jeux de descripteurs.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkResources.h  — NKRenderer v5.0  (Core/)
 //
