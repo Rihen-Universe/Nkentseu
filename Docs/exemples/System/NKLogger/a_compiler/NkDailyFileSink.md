@@ -11,6 +11,14 @@ Il combine persistance fichier et gestion d'historique temporel pour production.
 
 ## Exemple 1 : Configuration basique avec rotation quotidienne
 
+**Compilés le 25/12/2026 : `../fichier_quotidien.cpp`** (sortie vérifiée par `../fichier_quotidien.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- `NkConfig.h`/`core::Config`, `NkLogLevelFromString` (le nom réel est `NkStringToLogLevel`), `NkFileExists`/`NkFileDelete`, gtest, `NkLog::Instance().AddSink` sans importer `NkLog.h` n'existent pas ou ne compilent pas : `NkFile`/`NkDirectory::GetFiles` (NKFileSystem), des réglages déjà lus ; le format `{1:02d}` de l'exemple 4 n'existe pas dans le formatage du logger (l'heure est composée à la main) ; `NkString::Format` est de style printf.
+- Exemple 2 : le fragment cherchait le sink par une boucle vide ; on garde le pointeur du sink.
+- Mesuré : `Rotate()` renomme le fichier courant en `nom.AAAAMMJJ` (date du jour) et en rouvre un neuf. Un SECOND `Rotate()` le même jour rend `true` mais ne crée pas de seconde sauvegarde (le renommage vers un nom existant échoue en silence sous Windows et son résultat est ignoré) : la sortie de l'exemple compte les sauvegardes (0, 1, 1) sans citer leur nom, qui change chaque jour.
+- La rotation automatique à l'heure fixée n'est pas testable sans changer l'horloge (la page le dit) : l'exemple la remplace par `Rotate()`. `SetRotationTime` et `SetMaxDays` (0 = illimité) existent et ne sont pas cités par la page.
+
 ```cpp fragment
 #include <NKLogger/Sinks/NkDailyFileSink.h>
 

@@ -23,7 +23,8 @@
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Une destination fichier qui change de fichier chaque jour.
  * @ingroup LoggerComponents
- * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkDailyFileSink.md
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/fichier_quotidien.cpp (les fragments de a_compiler/NkDailyFileSink.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkDailyFileSink.md (trace des fragments)
  */
 
 #pragma once

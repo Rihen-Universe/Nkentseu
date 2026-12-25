@@ -1,0 +1,10 @@
+fichier courant : oui
+état : fichier Build/DocExemples/fd_app.log, rotation à 00:00, conservation 7 jours
+sauvegardes avant Rotate : 0
+sauvegardes après Rotate : 1
+sauvegardes après un second Rotate le même jour : 1
+état : fichier Build/DocExemples/fd_reglage.log, rotation à 00:00, conservation 14 jours
+état : fichier Build/DocExemples/fd_reglage.log, rotation à 03:30, conservation illimitée
+ouvert : oui
+fichier courant : oui, contient le message : oui
+état : fichier Build/DocExemples/fd_nuit.log, rotation à 04:00, conservation 14 jours
