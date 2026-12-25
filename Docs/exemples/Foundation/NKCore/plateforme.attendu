@@ -1,0 +1,14 @@
+produit scalaire : 300
+implémentation choisie parmi quatre : oui
+AVX2 implique SSE4.2 : oui
+aligné sur 32 octets : oui, dernier élément : 8
+dans SeConnecter, ligne connue, fichier connu : connexion à exemple.com:443
+connexion valide : oui
+dans SeConnecter, ligne connue, fichier connu : connexion à :80
+dans SeConnecter, ligne connue, fichier connu : hôte invalide
+connexion invalide : non
+stratégie de chargement décrite : oui
+niveau de qualité décrit : oui
+rapport non vide : oui, commence par l'en-tête : oui
+au moins un cœur : oui, mémoire totale connue : oui, nom de système non vide : oui
+taille de ligne de cache plausible (16 à 256) : oui

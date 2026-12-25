@@ -11,6 +11,14 @@ l'environnement d'exécution multi-plateforme.
 
 ## Exemple 1 : Sélection d'algorithme selon les capacités SIMD
 
+**Compilés le 25/12/2026 : `../plateforme.cpp`** (sortie vérifiée par `../plateforme.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+`NKCore/NkMath.h`, `<immintrin.h>`, `std::string`, `std::to_string`, `NKCore/NkFoundationLog.h` (le vrai est `NKPlatform/NkFoundationLog.h`, sortie instable) et `NKENTSEU_IS_DEBUG` des fragments n'existent pas ou sont inutiles ici.
+Les fonctions de mémoire alignée sont dans `nkentseu::memory` (`NkAllocateAligned`, `NkFreeAligned`, `NkConstructAligned`, `NkDestroyAligned`) et non `nkentseu::platform::memory` ; `NkIsMobile` et `NkIsEmbedded` sont dans `nkentseu` et non `nkentseu::platform` ; `NkGetPlatformInfo()` est une fonction globale (liaison C), la structure `NkPlatformInfo` est dans `nkentseu::platform`.
+`NkCurrentSourceLocation` utilisée comme valeur par défaut d'un paramètre capture le lieu de l'APPEL (nom de la fonction appelante), pas celui de la fonction qui la reçoit.
+Les valeurs de `NkPlatformInfo` (cœurs, mémoire, SIMD) sont celles de la machine : ne les compare jamais dans un test, seulement leur cohérence.
+
 ```cpp fragment
 #include "NKCore/NkPlatform.h"
 #include "NKCore/NkMath.h"
