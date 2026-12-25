@@ -7,6 +7,9 @@ cote de NKCraft (NKAvatar ne bouge pas). D'abord en ligne de commande avec ses b
 DETTE (ecrite dans Tests/agents_14-10/ETAT_nkcharacter-visage.md) : les sources NKAvatar de NKCraft (zones, epousage,
 lecteur MakeHuman) sont compilees ICI PAR LEUR CHEMIN, sans etre deplacees ni modifiees. Plus tard, NKAvatar devra
 devenir une bibliotheque, et ce projet la liera.
+DETTE REMBOURSEE (25/12/2026, lot 2 de FUSION_CRAFT_MODELEUR.md) : NKAvatar est une bibliotheque statique, declaree
+dans Applications/NKCraft/NKCraft.jenga ; ce projet la lie. Les fichiers de src/NKCharacterStudio/Dette/ restent sur
+le disque (l'historique de la dette) mais ne sont plus compiles (excludefiles plus bas).
 
 Branche dans Nkentseu.jenga par
     with includeprive("Applications/NKCharacterStudio/NKCharacterStudio.jenga"): pass
@@ -47,6 +50,12 @@ with project("NKCharacterStudio"):
     # l'ordre de construction par dependson, le lien par links, l'en-tete par extra_includes (plus haut).
     dependson(["NKGeometry"])
     links(["NKGeometry"])
+    # (25/12/2026, lot 2) NKAvatar se LIE (bibliotheque statique de NKCraft.jenga) au lieu d'etre recompile par les
+    # trois sources de Dette/ (NkDetteEpousage, NkDetteMakeHuman, NkDetteZonesParam), qui sortent de la compilation.
+    # Les en-tetes NKAvatar/... viennent toujours de Applications/NKCraft/src (extra_includes plus haut).
+    excludefiles(["src/NKCharacterStudio/Dette/**.cpp"])
+    dependson(["NKAvatar"])
+    links(["NKAvatar"])
 
     objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
     targetdir("%{wks.location}/Build/Bin/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
