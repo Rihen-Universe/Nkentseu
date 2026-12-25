@@ -30,13 +30,13 @@ namespace nkentseu {
 			mRest.Clear();
 			mLambda.Clear();
 			mKind.Clear();
-			mBendMid.Clear(); // (04/12/2026, tissus-xpbd-4) refait au premier amortissement de flexion
+			mBendMid.Clear(); // (04/12/2026) refait au premier amortissement de flexion
 			mAdjStart.Clear();
 			mAdjIdx.Clear();
 			mPairA.Clear();
 			mPairB.Clear();
 			mPairBase.Clear();
-			mShiftCol.Clear(); // (04/12/2026, tissus-moteur-2) contactNoInjectionVelocity
+			mShiftCol.Clear(); // (04/12/2026) contactNoInjectionVelocity
 			mShiftColN.Clear();
 			mShiftColRel.Clear();
 			mShiftPair.Clear();
@@ -354,7 +354,7 @@ namespace nkentseu {
 			}
 		}
 
-		// (04/12/2026, tissus-xpbd-4) le sommet du MILIEU de chaque contrainte de flexion (a, b) : le voisin STRUCTUREL
+		// (04/12/2026) le sommet du MILIEU de chaque contrainte de flexion (a, b) : le voisin STRUCTUREL
 		// commun de a et de b (Provot : a et b sont à deux arêtes d'écart) ; s'il y en a plusieurs, le plus proche du
 		// milieu de (a, b) ; aucun : 0xFFFFFFFF (la contrainte n'est pas amortie). Pour l'amortissement de la flèche
 		// (NkClothParams::bendDamping, UpdateVelocities).
@@ -404,6 +404,58 @@ namespace nkentseu {
 						best = d2;
 					}
 				}
+			}
+		}
+
+		// (25/12/2026) la borne des paires de flexion (NkCloth.h, bendStretchLimit) : pour chaque
+		// contrainte de flexion (a, b), le plus court chemin de DEUX arêtes structurelles a - m - b (somme des
+		// longueurs de repos) ; toute pose sans allongement a |x_a - x_b| <= cette somme. 0 = aucun milieu.
+		void NkCloth::BuildBendMax() {
+			const uint32 n = (uint32)mPos.Size(), nc = (uint32)mCA.Size();
+			mBendMax.Resize(nc);
+			float32 *M = mBendMax.Data();
+			NkVector<uint32> st, ix, fill;
+			NkVector<float32> rl;
+			st.Resize(n + 1);
+			for (uint32 i = 0; i <= n; ++i)
+				st[i] = 0;
+			for (uint32 c = 0; c < nc; ++c)
+				if (mKind[c] == NK_Cloth_Structural) {
+					++st[mCA[c] + 1];
+					++st[mCB[c] + 1];
+				}
+			for (uint32 i = 0; i < n; ++i)
+				st[i + 1] += st[i];
+			ix.Resize(st[n]);
+			rl.Resize(st[n]);
+			fill.Resize(n, 0u);
+			for (uint32 c = 0; c < nc; ++c)
+				if (mKind[c] == NK_Cloth_Structural) {
+					const uint32 a = mCA[c], b = mCB[c];
+					rl[st[a] + fill[a]] = mRest[c];
+					ix[st[a] + fill[a]++] = b;
+					rl[st[b] + fill[b]] = mRest[c];
+					ix[st[b] + fill[b]++] = a;
+				}
+			for (uint32 c = 0; c < nc; ++c) {
+				M[c] = 0.f;
+				if (mKind[c] != NK_Cloth_Bend)
+					continue;
+				const uint32 a = mCA[c], b = mCB[c];
+				float32 best = 0.f;
+				for (uint32 e = st[a]; e < st[a + 1]; ++e) {
+					const uint32 m = ix[e];
+					if (m == a || m == b)
+						continue;
+					for (uint32 f = st[b]; f < st[b + 1]; ++f) {
+						if (ix[f] != m)
+							continue;
+						const float32 s = rl[e] + rl[f];
+						if (best == 0.f || s < best)
+							best = s;
+					}
+				}
+				M[c] = best;
 			}
 		}
 
@@ -582,8 +634,22 @@ namespace nkentseu {
 			ApplyWetness(); // masse et compliances du pas (2026-09-06, §6.6 palier 3)
 			if (mAdjDirty)
 				BuildAdjacency();
-			if (mPinRingDirty || (uint32)mPinRing.Size() != n)
+			// (25/12/2026) l'ordre par distance aux épingles suit les anneaux et les contraintes ; avant :
+			//   if (mPinRingDirty || (uint32)mPinRing.Size() != n) BuildPinRings();
+			bool ringsBuilt = false;
+			if (mPinRingDirty || (uint32)mPinRing.Size() != n) {
 				BuildPinRings();
+				ringsBuilt = true;
+			}
+			if (params.pinOrderedSolve && (ringsBuilt || (uint32)mPinOrder.Size() != (uint32)mCA.Size()))
+				BuildPinOrder();
+			if (params.bendStretchLimit && (uint32)mBendMax.Size() != (uint32)mCA.Size())
+				BuildBendMax();
+			if (params.pinRingSweeps > 0 &&
+				(ringsBuilt || mNearPinDepth != params.pinRingDepth || mNearPinCount != (uint32)mCA.Size()))
+				BuildNearPin();
+			if (params.longRangeAttachment && (ringsBuilt || (uint32)mLraDist.Size() != n))
+				BuildLra();
 			// le rythme de CE pas : mesuré au pas précédent, jamais deviné (en-tête)
 			bool everyIteration = params.collidersEveryIteration;
 			if (params.adaptiveColliders)
@@ -606,7 +672,7 @@ namespace nkentseu {
 			mStats.contacts = 0;
 			mStats.selfContacts = 0;
 			mStats.selfBuilds = 0;
-			mStats.frictionKineticPassUses = 0; // (04/12/2026, tissus-xpbd-4) cumulé sur les sous-pas du pas
+			mStats.frictionKineticPassUses = 0; // (04/12/2026) cumulé sur les sous-pas du pas
 			mStats.collidersCulled = 0;
 			// épingles à cible : la position de départ du pas
 			{
@@ -640,6 +706,9 @@ namespace nkentseu {
 					BuildSelfPairs(margin);
 				lap(mProfile.selfBuild);
 				const float32 alpha = (float32)(s + 1) / (float32)sub;
+				// (25/12/2026) la pré-stabilisation (NkCloth.h, preStabilize), AVANT le départ du sous-pas
+				if (params.preStabilize > 0)
+					PreStabilize(params.preStabilize);
 				if (tp != 0xFFFFFFFFu) {
 					ts = NkClothTraceSub{};
 					ts.start = mPos[tp];
@@ -664,7 +733,7 @@ namespace nkentseu {
 				uint8 *CT = mContact.Data();
 				for (uint32 i = 0; i < n; ++i)
 					CT[i] = 0;
-				// (04/12/2026, tissus-moteur-2) les contacts qui décaleront le départ ce sous-pas (contactNoInjectionVelocity) :
+				// (04/12/2026) les contacts qui décaleront le départ ce sous-pas (contactNoInjectionVelocity) :
 				// tailles suivies (la liste des paires a pu être refaite au début du sous-pas), tout repart de zéro
 				{
 					if ((uint32)mShiftCol.Size() != n) {
@@ -696,6 +765,8 @@ namespace nkentseu {
 				lap(mProfile.predict);
 				const bool volume = params.volumeTarget > 0.f && mTri.Size() >= 12;
 				for (uint32 it = 0; it < iters; ++it) {
+					// (25/12/2026) le sens du balayage ordonné (NkCloth.h, pinOrderDirection)
+					mSolveInward = params.pinOrderDirection == 1u || (params.pinOrderDirection == 2u && (it & 1u) != 0u);
 					if (clk && mKindsGrouped) {
 						SolveDistances(h, mKindStart[0], mKindStart[1]);
 						lap(mProfile.structural);
@@ -707,6 +778,11 @@ namespace nkentseu {
 						SolveDistances(h, 0, (uint32)mCA.Size());
 						lap(mProfile.structural);
 					}
+					// (25/12/2026) NkCloth.h : les balayages près des épingles, puis les attaches longues
+					for (uint32 q = 0; q < params.pinRingSweeps; ++q)
+						SweepNearPin();
+					if (params.longRangeAttachment)
+						SolveLra();
 					mark(ts.dist);
 					if (volume)
 						SolveVolume(h); // la pression : après les distances, avant les contacts (03/12/2026)
@@ -836,9 +912,28 @@ namespace nkentseu {
 			//       dl = (-C - alpha * L[c] - gBend * vrel) / ((1.f + gBend) * wsum + alpha);
 			//       L[c] += dl;
 			//   } else if (xpbd) { ...
-			for (uint32 c = c0; c < nc; ++c) {
+			// (25/12/2026) NkCloth.h, « la convergence des contraintes raides » : l'ordre par distance
+			// aux épingles (une permutation), le poids de l'extrémité la plus proche, la sur-relaxation des raides.
+			// Éteints : c = k, w inchangées, dl inchangé (au bit près). Avant : for (uint32 c = c0; c < nc; ++c) et
+			// const float32 wa = W[a], wb = W[b].
+			const uint32 *O = (params.pinOrderedSolve && (uint32)mPinOrder.Size() == (uint32)mCA.Size()) ? mPinOrder.Data() : nullptr;
+			const uint8 *PR = (O && (uint32)mPinRing.Size() == (uint32)mPos.Size()) ? mPinRing.Data() : nullptr;
+			const float32 ow = params.pinOrderWeight < 0.f ? 0.f : params.pinOrderWeight;
+			const bool weigh = PR != nullptr && ow < 1.f;
+			const float32 sor = params.stretchRelaxation;
+			const bool relax = sor != 1.f;
+			const bool inward = O != nullptr && mSolveInward; // pinOrderDirection : le balayage des bords vers les épingles
+			const float32 *BM = (params.bendStretchLimit && (uint32)mBendMax.Size() == (uint32)mCA.Size()) ? mBendMax.Data() : nullptr;
+			for (uint32 k = c0; k < nc; ++k) {
+				const uint32 c = O ? O[inward ? (c0 + nc - 1u - k) : k] : k;
 				const uint32 a = A[c], b = B[c];
-				const float32 wa = W[a], wb = W[b];
+				float32 wa = W[a], wb = W[b];
+				if (weigh) {
+					if (PR[a] < PR[b])
+						wa *= ow;
+					else if (PR[b] < PR[a])
+						wb *= ow;
+				}
 				const float32 wsum = wa + wb;
 				if (wsum <= 0.f)
 					continue;
@@ -848,18 +943,276 @@ namespace nkentseu {
 					continue;
 				const float32 C = l - R[c];
 				float32 dl;
-				if (xpbd) {
+				if (BM && K[c] == 2 && BM[c] > 0.f && l > BM[c]) {
+					// (25/12/2026) la borne raide de la paire de flexion (bendStretchLimit) : au-delà de
+					// l0(a, m) + l0(m, b), la paire est projetée comme une distance raide ; lambda (souple) n'est pas touché
+					dl = -(l - BM[c]) / wsum;
+				} else if (xpbd) {
 					// XPBD éq. 18 : dlambda = (-C - alpha~ lambda) / (w_a + w_b + alpha~)
 					const float32 alpha = at[K[c]];
 					dl = (-C - alpha * L[c]) / (wsum + alpha);
+					if (relax && alpha == 0.f && K[c] != 2)
+						dl *= sor;
 					L[c] += dl;
 				} else {
 					// MUTATION PBD pur (Müller 2007 §4.1, k = 1) : la compliance est ignorée
 					dl = -C / wsum;
+					if (relax && K[c] != 2)
+						dl *= sor;
 				}
 				const NkVec3f nrm = d * (1.f / l);
 				X[a] += nrm * (wa * dl);
 				X[b] -= nrm * (wb * dl);
+			}
+		}
+
+		// (25/12/2026) l'ordre par distance aux épingles (NkCloth.h, pinOrderedSolve) : tri par
+		// comptage sur la clé (type si les types sont groupés, puis le plus petit anneau des deux extrémités) ;
+		// stable : à clé égale, l'ordre de création est gardé.
+		void NkCloth::BuildPinOrder() {
+			const uint32 nc = (uint32)mCA.Size();
+			const uint32 n = (uint32)mPos.Size();
+			mPinOrder.Resize(nc);
+			if (nc == 0 || (uint32)mPinRing.Size() != n)
+				return;
+			const uint8 *PR = mPinRing.Data();
+			const uint32 *A = mCA.Data(), *B = mCB.Data();
+			const uint8 *K = mKind.Data();
+			constexpr uint32 kKeys = 4u * 256u;
+			NkVector<uint32> count;
+			count.Resize(kKeys + 1u, 0u);
+			auto key = [&](uint32 c) -> uint32 {
+				const uint32 ra = PR[A[c]], rb = PR[B[c]];
+				const uint32 r = ra < rb ? ra : rb;
+				const uint32 kind = mKindsGrouped ? (uint32)(K[c] < 3 ? K[c] : 3) : 0u;
+				return kind * 256u + r;
+			};
+			for (uint32 c = 0; c < nc; ++c)
+				++count[key(c) + 1u];
+			for (uint32 q = 0; q < kKeys; ++q)
+				count[q + 1u] += count[q];
+			uint32 *O = mPinOrder.Data();
+			for (uint32 c = 0; c < nc; ++c)
+				O[count[key(c)]++] = c;
+		}
+
+		// (25/12/2026) la pré-stabilisation des distances raides (NkCloth.h, preStabilize) : appelée
+		// AVANT Predict, qui prend la position corrigée comme départ du sous-pas ; la vitesse n'est pas touchée.
+		// Seules les contraintes de compliance nulle (structure, cisaillement raides) : une souple porte un écart
+		// voulu. PBD (k = 1), avec l'ordre, le poids et la sur-relaxation des mêmes réglages.
+		void NkCloth::PreStabilize(uint32 sweeps) {
+			const uint32 nc = (uint32)mCA.Size();
+			NkVec3f *X = mPos.Data();
+			const float32 *W = mInvMass.Data();
+			const uint32 *A = mCA.Data(), *B = mCB.Data();
+			const float32 *R = mRest.Data();
+			const uint8 *K = mKind.Data();
+			const float32 cs = mComplianceScale;
+			const bool stiff[3] = {params.compliance * cs == 0.f, params.shearCompliance * cs == 0.f, false};
+			const uint32 *O = (params.pinOrderedSolve && (uint32)mPinOrder.Size() == nc) ? mPinOrder.Data() : nullptr;
+			const uint8 *PR = (O && (uint32)mPinRing.Size() == (uint32)mPos.Size()) ? mPinRing.Data() : nullptr;
+			const float32 ow = params.pinOrderWeight < 0.f ? 0.f : params.pinOrderWeight;
+			const bool weigh = PR != nullptr && ow < 1.f;
+			const float32 sor = params.stretchRelaxation;
+			const bool inward = O != nullptr && params.pinOrderDirection != 0; // la charge remonte vers les épingles
+			for (uint32 s = 0; s < sweeps; ++s) {
+				for (uint32 k = 0; k < nc; ++k) {
+					const uint32 c = O ? O[inward ? (nc - 1u - k) : k] : k;
+					if (K[c] > 1 || !stiff[K[c]])
+						continue;
+					const uint32 a = A[c], b = B[c];
+					float32 wa = W[a], wb = W[b];
+					if (weigh) {
+						if (PR[a] < PR[b])
+							wa *= ow;
+						else if (PR[b] < PR[a])
+							wb *= ow;
+					}
+					const float32 wsum = wa + wb;
+					if (wsum <= 0.f)
+						continue;
+					const NkVec3f d = X[a] - X[b];
+					const float32 l = d.Len();
+					if (l < 1e-9f)
+						continue;
+					const float32 dl = -(l - R[c]) / wsum * sor;
+					const NkVec3f nrm = d * (1.f / l);
+					X[a] += nrm * (wa * dl);
+					X[b] -= nrm * (wb * dl);
+				}
+			}
+		}
+
+		// (25/12/2026) les distances raides proches des épingles (NkCloth.h, pinRingSweeps) : les
+		// deux types raides (structure, cisaillement), plus petit anneau des extrémités <= pinRingDepth, rangées du
+		// plus lointain anneau au plus proche (la charge remonte vers l'épingle) ; tri par comptage, stable.
+		void NkCloth::BuildNearPin() {
+			const uint32 nc = (uint32)mCA.Size();
+			const uint32 n = (uint32)mPos.Size();
+			mNearPin.Clear();
+			mNearPinDepth = params.pinRingDepth;
+			mNearPinCount = nc;
+			if (nc == 0 || (uint32)mPinRing.Size() != n)
+				return;
+			const uint32 depth = params.pinRingDepth < 254u ? params.pinRingDepth : 254u;
+			const uint8 *PR = mPinRing.Data();
+			const uint32 *A = mCA.Data(), *B = mCB.Data();
+			const uint8 *K = mKind.Data();
+			NkVector<uint32> count;
+			count.Resize(depth + 2u, 0u);
+			auto ring = [&](uint32 c) -> uint32 {
+				const uint32 ra = PR[A[c]], rb = PR[B[c]];
+				return ra < rb ? ra : rb;
+			};
+			// clé = depth - anneau : le plus lointain d'abord
+			for (uint32 c = 0; c < nc; ++c)
+				if (K[c] <= 1 && ring(c) <= depth)
+					++count[depth - ring(c) + 1u];
+			for (uint32 q = 0; q <= depth; ++q)
+				count[q + 1u] += count[q];
+			mNearPin.Resize(count[depth + 1u]);
+			uint32 *O = mNearPin.Data();
+			for (uint32 c = 0; c < nc; ++c)
+				if (K[c] <= 1 && ring(c) <= depth)
+					O[count[depth - ring(c)]++] = c;
+		}
+
+		// un balayage PBD (k = 1) des distances raides proches des épingles ; une contrainte souple (compliance non
+		// nulle) est sautée : elle porte un écart voulu. Lambda n'est pas touché (compliance nulle : sans effet).
+		void NkCloth::SweepNearPin() {
+			const uint32 m = (uint32)mNearPin.Size();
+			if (m == 0)
+				return;
+			NkVec3f *X = mPos.Data();
+			const float32 *W = mInvMass.Data();
+			const uint32 *A = mCA.Data(), *B = mCB.Data();
+			const float32 *R = mRest.Data();
+			const uint8 *K = mKind.Data();
+			const uint32 *O = mNearPin.Data();
+			const float32 cs = mComplianceScale;
+			const bool stiff[2] = {params.compliance * cs == 0.f, params.shearCompliance * cs == 0.f};
+			for (uint32 k = 0; k < m; ++k) {
+				const uint32 c = O[k];
+				if (!stiff[K[c]])
+					continue;
+				const uint32 a = A[c], b = B[c];
+				const float32 wa = W[a], wb = W[b];
+				const float32 wsum = wa + wb;
+				if (wsum <= 0.f)
+					continue;
+				const NkVec3f d = X[a] - X[b];
+				const float32 l = d.Len();
+				if (l < 1e-9f)
+					continue;
+				const float32 dl = -(l - R[c]) / wsum;
+				const NkVec3f nrm = d * (1.f / l);
+				X[a] += nrm * (wa * dl);
+				X[b] -= nrm * (wb * dl);
+			}
+		}
+
+		// (25/12/2026) les attaches longues (NkCloth.h, longRangeAttachment) : la longueur de repos du
+		// plus court chemin vers une épingle, par relaxations successives sur les distances raides (Bellman et Ford :
+		// chaque passe allonge les chemins exacts d'une arête ; arrêt quand plus rien ne change). Une fois, à la
+		// construction des anneaux.
+		void NkCloth::BuildLra() {
+			const uint32 n = (uint32)mPos.Size();
+			const uint32 nc = (uint32)mCA.Size();
+			mLraPin.Resize(n);
+			mLraDist.Resize(n);
+			uint32 *P = mLraPin.Data();
+			float32 *D = mLraDist.Data();
+			const float32 *W = mInvMass.Data();
+			constexpr float32 kInf = 3.0e38f;
+			for (uint32 i = 0; i < n; ++i) {
+				P[i] = W[i] <= 0.f ? i : 0xFFFFFFFFu;
+				D[i] = W[i] <= 0.f ? 0.f : kInf;
+			}
+			const uint32 *A = mCA.Data(), *B = mCB.Data();
+			const float32 *R = mRest.Data();
+			const uint8 *K = mKind.Data();
+			const float32 cs = mComplianceScale;
+			const bool stiff[2] = {params.compliance * cs == 0.f, params.shearCompliance * cs == 0.f};
+			bool changed = true;
+			for (uint32 pass = 0; changed && pass < n; ++pass) {
+				changed = false;
+				for (uint32 c = 0; c < nc; ++c) {
+					if (K[c] > 1 || !stiff[K[c]])
+						continue;
+					const uint32 a = A[c], b = B[c];
+					const float32 r = R[c];
+					if (D[a] < kInf && D[a] + r < D[b]) {
+						D[b] = D[a] + r;
+						P[b] = P[a];
+						changed = true;
+					}
+					if (D[b] < kInf && D[b] + r < D[a]) {
+						D[a] = D[b] + r;
+						P[a] = P[b];
+						changed = true;
+					}
+				}
+			}
+		}
+
+		// la contrainte unilatérale |x_i - x_p| <= s d_i : seule la particule libre bouge (l'épingle a une masse
+		// inverse nulle), vers l'épingle, le long de la droite qui les joint.
+		void NkCloth::SolveLra() {
+			const uint32 n = (uint32)mPos.Size();
+			if ((uint32)mLraDist.Size() != n)
+				return;
+			NkVec3f *X = mPos.Data();
+			const float32 *W = mInvMass.Data();
+			const uint32 *P = mLraPin.Data();
+			const float32 *D = mLraDist.Data();
+			const float32 s = params.longRangeScale > 0.f ? params.longRangeScale : 1.f;
+			for (uint32 i = 0; i < n; ++i) {
+				const uint32 p = P[i];
+				if (p == 0xFFFFFFFFu || p == i || W[i] <= 0.f)
+					continue;
+				const NkVec3f d = X[i] - X[p];
+				const float32 l = d.Len();
+				const float32 lim = s * D[i];
+				if (l <= lim || l < 1e-9f)
+					continue;
+				X[i] -= d * ((l - lim) / l);
+			}
+		}
+
+		// (25/12/2026) la projection des vitesses (NkCloth.h, velocityProjection) : pour chaque
+		// distance raide (compliance nulle), la vitesse relative le long de l'arête est annulée, l'impulsion
+		// répartie selon les masses inverses (la quantité de mouvement est conservée ; l'énergie ne fait que
+		// baisser). Une épingle (masse inverse nulle) garde sa vitesse imposée.
+		void NkCloth::ProjectVelocities(uint32 sweeps) {
+			const uint32 nc = (uint32)mCA.Size();
+			const NkVec3f *X = mPos.Data();
+			NkVec3f *V = mVel.Data();
+			const float32 *W = mInvMass.Data();
+			const uint32 *A = mCA.Data(), *B = mCB.Data();
+			const uint8 *K = mKind.Data();
+			const float32 cs = mComplianceScale;
+			const bool stiff[3] = {params.compliance * cs == 0.f, params.shearCompliance * cs == 0.f, false};
+			const uint32 *O = (params.pinOrderedSolve && (uint32)mPinOrder.Size() == nc) ? mPinOrder.Data() : nullptr;
+			for (uint32 s = 0; s < sweeps; ++s) {
+				for (uint32 k = 0; k < nc; ++k) {
+					const uint32 c = O ? O[k] : k;
+					if (K[c] > 1 || !stiff[K[c]])
+						continue;
+					const uint32 a = A[c], b = B[c];
+					const float32 wa = W[a], wb = W[b];
+					const float32 wsum = wa + wb;
+					if (wsum <= 0.f)
+						continue;
+					const NkVec3f d = X[a] - X[b];
+					const float32 l = d.Len();
+					if (l < 1e-9f)
+						continue;
+					const NkVec3f nrm = d * (1.f / l);
+					const float32 vr = nrm.Dot(V[a] - V[b]);
+					const float32 dv = -vr / wsum;
+					V[a] += nrm * (wa * dv);
+					V[b] -= nrm * (wb * dv);
+				}
 			}
 		}
 
@@ -882,7 +1235,7 @@ namespace nkentseu {
 			return dxT * (-lim / lt);	  // cinétique : réduit de mu d
 		}
 
-		// LE CONTACT SANS INJECTION (03/12/2026, tissus-xpbd-2 ; NkCloth.h, contactNoInjection). Une poussée
+		// LE CONTACT SANS INJECTION (03/12/2026 ; NkCloth.h, contactNoInjection). Une poussée
 		// `push` le long de `nrm` vient d'être appliquée à une particule qui était en `xBefore`, partie de `prev`
 		// au début du sous-pas ; `rel` est le déplacement de ce qu'elle touche sur le sous-pas (le collider,
 		// l'autre particule ; 0 pour un corps immobile). L'approche = ce que la particule a fait VERS la surface,
@@ -1063,7 +1416,7 @@ namespace nkentseu {
 				if (lt <= mu * depth)
 					return dxT * -1.f;
 				const float32 lk = mu * passPush;
-				++mStats.frictionKineticPassUses; // (04/12/2026, tissus-xpbd-4) le témoin : le glissement jugé au passage
+				++mStats.frictionKineticPassUses; // (04/12/2026) le témoin : le glissement jugé au passage
 				return lk < lt ? dxT * (-lk / lt) : dxT * -1.f;
 			};
 			const uint32 rings = params.sdfPinBlendRings;
@@ -1132,7 +1485,7 @@ namespace nkentseu {
 						ex = NkClothNoInjection(P[i], xb, dc, nrm, push);
 						notInjected += ex;
 						if (ex > 0.f)
-							MarkShiftCollider(i, nrm, dc); // (04/12/2026, tissus-moteur-2) contactNoInjectionVelocity
+							MarkShiftCollider(i, nrm, dc); // (04/12/2026) contactNoInjectionVelocity
 					}
 					// la trace (04/12/2026, NkCloth.h) : ce passage, pour la particule tracée
 					if (mTraceSub && i == params.trace->particle && mTraceSub->bodyPasses < 4u) {
@@ -1179,7 +1532,7 @@ namespace nkentseu {
 								const NkVec3f xb = X[i];
 								X[i] = c + nrm * R;
 								X[i] += rubs((X[i] - P[i]) - dc, nrm, depth(i, R - l)); // (04/12 ; avant : R - l ; 09:55 : frotte)
-								// (04/12/2026, tissus-moteur-2) le décalage marqué (contactNoInjectionVelocity) ; avant :
+								// (04/12/2026) le décalage marqué (contactNoInjectionVelocity) ; avant :
 								//   if (noInj) notInjected += NkClothNoInjection(P[i], xb, dc, nrm, R - l);
 								if (noInj) {
 									const float32 exm = NkClothNoInjection(P[i], xb, dc, nrm, R - l);
@@ -1204,7 +1557,7 @@ namespace nkentseu {
 								const NkVec3f xb = X[i];
 								X[i] -= nrm * d;
 								X[i] += rubs((X[i] - P[i]) - d0, nrm, depth(i, -d)); // (04/12 ; avant : -d ; 09:55 : frotte)
-								// (04/12/2026, tissus-moteur-2) le décalage marqué ; avant :
+								// (04/12/2026) le décalage marqué ; avant :
 								//   if (noInj) notInjected += NkClothNoInjection(P[i], xb, d0, nrm, -d);
 								if (noInj) {
 									const float32 exm = NkClothNoInjection(P[i], xb, d0, nrm, -d);
@@ -1259,7 +1612,7 @@ namespace nkentseu {
 							}
 							X[i] += nrm * best;
 							X[i] += rubs((X[i] - P[i]) - d0, nrm, depth(i, best)); // (04/12 ; avant : best ; 09:55 : frotte)
-							// (04/12/2026, tissus-moteur-2) le décalage marqué ; avant :
+							// (04/12/2026) le décalage marqué ; avant :
 							//   if (noInj) notInjected += NkClothNoInjection(P[i], p, d0, nrm, best);
 							if (noInj) {
 								const float32 exm = NkClothNoInjection(P[i], p, d0, nrm, best);
@@ -1349,7 +1702,7 @@ namespace nkentseu {
 			const uint32 np = (uint32)mPairA.Size();
 			const uint32 *PA = mPairA.Data(), *PB = mPairB.Data();
 			const bool noInj = params.contactNoInjection;
-			// (04/12/2026, tissus-moteur-2) le marquage des paires qui décalent le départ (la taille suivie par Step ;
+			// (04/12/2026) le marquage des paires qui décalent le départ (la taille suivie par Step ;
 			// SolveSelf appelé hors de Step, sans elle, ne marque rien)
 			uint8 *SPF = mShiftPair.Data();
 			const bool markPairs = noInj && params.contactNoInjectionVelocity && (uint32)mShiftPair.Size() == np;
@@ -1374,7 +1727,7 @@ namespace nkentseu {
 						P[i] += nrm * (excess * W[i] / wsum);
 						P[j] -= nrm * (excess * W[j] / wsum);
 						notInjected += excess;
-						// (04/12/2026, tissus-moteur-2) la paire a décalé le départ : sa vitesse normale relative vers le
+						// (04/12/2026) la paire a décalé le départ : sa vitesse normale relative vers le
 						// contact sera ramenée à 0 en fin de sous-pas (contactNoInjectionVelocity, UpdateVelocities)
 						if (markPairs && SPF[q] == 0) {
 							SPF[q] = 1;
@@ -1394,7 +1747,7 @@ namespace nkentseu {
 			mNotInjected += notInjected;
 		}
 
-		// ── La pression : la contrainte de volume (03/12/2026, tissus-xpbd-2 ; NkCloth.h, volumeTarget) ──
+		// ── La pression : la contrainte de volume (03/12/2026 ; NkCloth.h, volumeTarget) ──
 		float32 NkCloth::EnclosedVolume() const {
 			const uint32 nt = (uint32)mTri.Size() / 3;
 			const uint32 n = (uint32)mPos.Size();
@@ -1459,7 +1812,7 @@ namespace nkentseu {
 					X[i] += G[i] * (W[i] * dl);
 		}
 
-		// ── La vitesse normale après le décalage (04/12/2026, tissus-moteur-2 ; NkCloth.h, contactNoInjectionVelocity) ──
+		// ── La vitesse normale après le décalage (04/12/2026 ; NkCloth.h, contactNoInjectionVelocity) ──
 		// Un contact aux colliders qui a décalé le départ de la particule i : sa normale et le déplacement du collider
 		// au point de contact sur le sous-pas (le dernier contact décalant l'emporte).
 		void NkCloth::MarkShiftCollider(uint32 i, const NkVec3f &nrm, const NkVec3f &rel) noexcept {
@@ -1542,10 +1895,14 @@ namespace nkentseu {
 				}
 				V[i] = (X[i] - P[i]) * (invH * damp);
 			}
-			// (04/12/2026, tissus-moteur-2) la vitesse normale des contacts qui ont décalé le départ, AVANT l'amortissement
+			// (04/12/2026) la vitesse normale des contacts qui ont décalé le départ, AVANT l'amortissement
 			// de flexion (qui la répartissait sur les voisines) ; NkCloth.h, contactNoInjectionVelocity
 			if (params.contactNoInjection && params.contactNoInjectionVelocity)
 				ClampShiftedVelocities(h);
+			// (25/12/2026) la projection des vitesses sur les distances raides (NkCloth.h,
+			// velocityProjection), avant l'amortissement de flexion
+			if (params.velocityProjection > 0)
+				ProjectVelocities(params.velocityProjection);
 			// (04/12/2026, 10:00) L'AMORTISSEMENT PROPRE DE LA FLEXION, en vitesse (NkCloth.h, bendDamping = zeta) :
 			// pour chaque contrainte de flexion (a, b), la vitesse RELATIVE le long de son axe décroît comme celle d'un
 			// ressort amorti au rapport zeta, dv/dt = -2 zeta omega v, omega = racine((w_a + w_b) / alpha) : sur le
@@ -1553,7 +1910,7 @@ namespace nkentseu {
 			// conservée). Un facteur entre 0 et 1 ne fait qu'ôter de l'énergie : stable pour tout zeta (Müller et al.
 			// 2007, « Position Based Dynamics », §3.5, l'amortissement le long des contraintes). 0 = rien, au bit près.
 			const float32 aBend = params.bendCompliance * mComplianceScale;
-			// (04/12/2026, tissus-xpbd-4) DEUXIÈME ESSAI, ÉCARTÉ (NkCloth.h, bendDamping) : la vitesse relative le long
+			// (04/12/2026) DEUXIÈME ESSAI, ÉCARTÉ (NkCloth.h, bendDamping) : la vitesse relative le long
 			// de l'AXE de (a, b). Mesuré (DIAG 6v) : zeta 5 -> 0,092 m/s, zeta 15 -> 0,096 (base 0,146), étirement 4,2 %
 			// (3,1 sans) ; l'axe ne voit pas la vibration transverse d'une flexion. Gardé pour la comparaison :
 			//   for (c) { if (K[c] != 2) continue; a = A[c], b = B[c]; wsum = W[a] + W[b]; (épingle : continue)

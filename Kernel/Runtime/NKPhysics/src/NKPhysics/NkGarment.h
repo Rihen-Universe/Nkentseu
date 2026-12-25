@@ -191,8 +191,22 @@ namespace nkentseu {
 				// long des colonnes, en-tête de NkCloth) ; à 32 x 2 elle passe sous 1 % / 2 %.
 				// 32 x 4 : une jupe de 20 rangées pendue à sa ceinture restait à 1,03 % au repos et 4,7 %
 				// en marche à 32 x 2 ; le coût est mesuré dans la sonde (échanges, DECISIONS).
-				uint32 substeps = 32, iterations = 4;
+				// (25/12/2026) 128 x 1 : le même nombre de résolutions par image que 32 x 4, mais
+				// quatre fois plus de départs (la charge entrée à chaque sous-pas, g h², est seize fois plus petite).
+				// N'est stable qu'avec stiffConvergence (sans les balayages près des épingles, la robe explose à
+				// 128 x 1 : 72 %, essais m_noring). Avant : uint32 substeps = 32, iterations = 4;
+				uint32 substeps = 128, iterations = 1;
 				bool selfCollision = false;
+				// LA CONVERGENCE DES CONTRAINTES RAIDES (25/12/2026). Les six vêtements rouges (h4
+				// chemise, robe, pantalon ; h7 jupe, t-shirt, pantalon) ne l'étaient pas par le contact : aucune
+				// particule rapide n'y touche une forme (DIAG). Le tissu inextensible, résolu par Gauss-Seidel, garde
+				// un reste d'allongement (le poids de la jupe sur la couture de la taille, 1,6 % au repos, immobile)
+				// et ce reste, devenu vitesse, nourrit une vibration transverse. vrai : la résolution ordonnée des
+				// bords vers les épingles, 4 balayages en plus des raides à 6 anneaux ou moins d'une épingle, la
+				// borne raide des paires de flexion, la projection des vitesses et l'amortissement de la flèche
+				// (NkClothParams, « la convergence des contraintes raides » et bendDamping) ; faux = l'ancien
+				// réglage (à utiliser avec 32 x 4).
+				bool stiffConvergence = true;
 		};
 
 		// Une épingle : la particule suit `bone` rigidement (offset dans le repère de l'os au repos).

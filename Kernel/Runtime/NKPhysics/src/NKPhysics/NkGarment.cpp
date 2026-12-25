@@ -389,7 +389,7 @@ namespace nkentseu {
 			FitAgainst(-1, skel);
 			cloth.params.thickness = p.thickness;
 			cloth.params.friction = p.friction;
-			// (04/12/2026, tissus-xpbd-3) le vêtement garde le frottement jugé sur la poussée du SEUL passage (l'ancien
+			// (04/12/2026) le vêtement garde le frottement jugé sur la poussée du SEUL passage (l'ancien
 			// défaut de NkCloth). Mesuré (T\mesures\x3_vet_it4_sub32.txt) : le frottement cumulé sur le sous-pas (Coulomb,
 			// le nouveau défaut, qui arrête le linge qui glissait le long d'une arête) serre les vêtements AJUSTÉS sur leurs
 			// capsules : robe h4 4,0 -> 5,3 %, pantalon h7 9,6 -> 23 %. Entre les épingles de la taille et la prise du
@@ -401,6 +401,19 @@ namespace nkentseu {
 			cloth.params.substeps = p.substeps;
 			cloth.params.iterations = p.iterations;
 			cloth.params.selfCollision = p.selfCollision;
+			// (25/12/2026) NkGarmentParams::stiffConvergence ; mesuré à 128 x 1 (essais l_vp_r4_128x1) :
+			// robe 4,01 -> 0,71 %, chemise 1,27 -> 0,13, pantalon (h4) 1,18 -> 0,13 et vmax 0,233 -> 0,003 ; jupe (h7)
+			// 4,00 -> 0,63, t-shirt (h7) 2,12 -> 0,66. Ablations : sans les balayages, explosion ; sans la flèche, vmax
+			// rouge ; sans la borne ET sans la projection des vitesses, robe 2,10.
+			if (p.stiffConvergence) {
+				cloth.params.pinOrderedSolve = true;
+				cloth.params.pinOrderDirection = 1u; // des bords vers les épingles
+				cloth.params.pinRingSweeps = 4u;
+				cloth.params.pinRingDepth = 6u;
+				cloth.params.bendStretchLimit = true;
+				cloth.params.velocityProjection = 1u;
+				cloth.params.bendDamping = 1.f;
+			}
 			// Le rythme des colliders SUIT la methode, mesure le 05/09 sur la meme course :
 			//  - distance exacte (piece lache) : une fois par sous-pas suffit -- la cape passe de
 			//    28,5 a 8,52 ms avec la meme physique (etirement moyen 1,58 -> 1,35 %) ;
