@@ -1,0 +1,17 @@
+[INF] core : Registry OK
+loggers : 3
+  nom : core
+  nom : reseau
+  nom : audio
+core existe : oui, video existe : non
+même objet pour GetOrCreate et Get : oui
+Get d'un nom inconnu : absent
+Register : accepté, doublon : refusé
+Unregister : oui, puis existe : non
+niveau du nouveau logger : warning, il laisse passer Info : non, Error : oui
+niveau global relu : warning, motif global relu : [%L] %v
+[WRN] principal : message par le logger par defaut
+GetDefaultLogger rend le logger fixé : oui
+GetLogger("core") trouvé : oui
+après Drop : absent
+après DropAll : 0 logger(s)
