@@ -361,7 +361,9 @@ namespace nkentseu {
 		if (!tmp)
 			return false;
 		usize written = 0;
-		if (!NkDeflate::Decompress(in, inSize, tmp, outSize, written) || written != outSize) {
+		// 25/12/2026 : la somme Adler-32 de fin est vérifiée (comme OpenEXR par zlib) ; avant : Decompress.
+		// if (!NkDeflate::Decompress(in, inSize, tmp, outSize, written) || written != outSize) {
+		if (!NkDeflate::DecompressVerified(in, inSize, tmp, outSize, written) || written != outSize) {
 			NkFree(tmp);
 			return false;
 		}

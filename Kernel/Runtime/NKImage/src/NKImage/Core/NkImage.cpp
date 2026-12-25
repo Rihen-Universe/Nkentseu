@@ -1080,6 +1080,36 @@ namespace nkentseu {
 	}
 
 	/**
+	 * Décompresse un flux zlib RFC 1950 et vérifie sa somme Adler-32 de fin (25/12/2026).
+	 * La somme commence à l'octet qui suit le dernier bit du flux DEFLATE : les bits lus par avance dans
+	 * le registre (et les zéros ajoutés après la fin des données, eofZeros) sont rendus avant de la lire.
+	 */
+	bool NkDeflate::DecompressVerified(const uint8 *in, usize inSz, uint8 *out, usize outCap, usize &w) noexcept {
+		w = 0;
+		if (!in || !out || inSz < 2)
+			return false;
+
+		ZBuf z{};
+		z.data = in;
+		z.size = inSz;
+		z.out = out;
+		z.outCap = outCap;
+
+		if (!zInflate(z, /*parseHeader=*/true))
+			return false;
+		const usize consumedBits = (z.pos + usize(z.eofZeros)) * 8u - usize(z.nbits);
+		const usize end = (consumedBits + 7u) / 8u;
+		if (end + 4u > inSz)
+			return false; // la somme manque
+		const uint32 stored = (uint32(in[end]) << 24) | (uint32(in[end + 1]) << 16) | (uint32(in[end + 2]) << 8) |
+							  uint32(in[end + 3]);
+		if (stored != Adler32(out, z.outPos, 1))
+			return false;
+		w = z.outPos;
+		return true;
+	}
+
+	/**
 	 * Décompresse un flux DEFLATE brut RFC 1951 (sans en-tête zlib ni Adler-32).
 	 * Utile pour les formats qui embarquent du DEFLATE brut (ZIP, gzip body, etc.).
 	 *

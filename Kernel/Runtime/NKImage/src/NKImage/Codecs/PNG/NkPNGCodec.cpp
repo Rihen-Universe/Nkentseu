@@ -291,7 +291,9 @@ namespace nkentseu {
 		}
 
 		usize written = 0;
-		if (!NkDeflate::Decompress(idat, idatLen, raw, rawSz, written)) {
+		// 25/12/2026 : la somme Adler-32 de fin est vérifiée (comme libpng) ; avant : Decompress, qui l'ignore.
+		// if (!NkDeflate::Decompress(idat, idatLen, raw, rawSz, written)) {
+		if (!NkDeflate::DecompressVerified(idat, idatLen, raw, rawSz, written)) {
 			pngFree(idat);
 			pngFree(raw);
 			return NkImage();

@@ -1594,8 +1594,24 @@ namespace nkentseu {
 			 * @param outCap  Capacité du buffer de sortie.
 			 * @param written Nombre d'octets effectivement écrits dans out.
 			 * @return true si la décompression a réussi sans erreur.
+			 * @note Tolérante exprès : les lecteurs PDF (NKMedia) et FBX (NKRenderer) l'appellent sur des flux qui
+			 *       peuvent finir sans leur somme. Les formats qui l'exigent (PNG, EXR) appellent DecompressVerified.
 			 */
 			static bool Decompress(const uint8 *in, usize inSz, uint8 *out, usize outCap, usize &written) noexcept;
+
+			/**
+			 * @fn DecompressVerified
+			 * @brief Comme Decompress, puis vérifie la somme Adler-32 de fin (RFC 1950) contre les octets rendus.
+			 * @param in      Flux zlib complet, somme de fin comprise.
+			 * @param inSz    Taille du flux en octets.
+			 * @param out     Tampon de sortie pré-alloué.
+			 * @param outCap  Capacité du tampon de sortie.
+			 * @param written Reçoit le nombre d'octets écrits ; 0 en cas d'échec.
+			 * @return false si la décompression échoue, si la somme manque ou si elle ne correspond pas.
+			 * @note Ajoutée le 25/12/2026 pour PNG et EXR, comme libpng et OpenEXR (zlib) le font.
+			 */
+			static bool DecompressVerified(const uint8 *in, usize inSz, uint8 *out, usize outCap,
+										   usize &written) noexcept;
 
 			/**
 			 * @fn DecompressRaw
