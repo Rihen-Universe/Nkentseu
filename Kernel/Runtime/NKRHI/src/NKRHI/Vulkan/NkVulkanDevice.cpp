@@ -1349,6 +1349,15 @@ namespace nkentseu {
 	// =============================================================================
 	NkTextureHandle NkVulkanDevice::CreateTexture(const NkTextureDesc &desc) {
 		threading::NkScopedLockMutex lock(mMutex);
+		// (25/12/2026) Un nombre d'échantillons que le contrat refuse (3, 7, 32, 64, ou 16 sur une carte qui
+		// ne l'a pas) est REFUSÉ ici, avec un journal. Avant, ToVkSamples le ramenait en silence à 1 (ou
+		// passait à Vulkan un 16 que la carte n'a pas) et rendait une texture valide : l'appelant croyait
+		// avoir du MSAA (banc NkMsaaVulkanCheck : 4 OK / 5 FAIL).
+		if (!mCaps.SupportsSamples(desc.samples)) {
+			NK_VK_ERR("CreateTexture : %u échantillons refusés (cette carte honore au plus %u)\n",
+					  static_cast<uint32>(desc.samples), mCaps.MaxSamples());
+			return {};
+		}
 		VkImageCreateInfo ici{VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO};
 		ici.imageType = ToVkImageType(desc.type);
 		ici.format = ToVkFormat(desc.format);
@@ -3046,7 +3055,17 @@ namespace nkentseu {
 		mCaps.textureCompressionASTC = feats.textureCompressionASTC_LDR;
 		mCaps.timestampQueries = props.limits.timestampComputeAndGraphics;
 		mCaps.shaderFloat16 = true; // approximation
-		mCaps.msaa2x = mCaps.msaa4x = mCaps.msaa8x = true;
+		// (25/12/2026) Les drapeaux MSAA sont LUS sur la carte, plus fabriqués. Avant :
+		//   mCaps.msaa2x = mCaps.msaa4x = mCaps.msaa8x = true;
+		// soit 2x, 4x et 8x promis sur toute carte, et 16x refusé même là où il existe. Un nombre
+		// d'échantillons n'est honorable que s'il l'est à la fois pour une cible de couleur et pour une
+		// cible de profondeur (une passe MSAA a les deux).
+		const VkSampleCountFlags echantillons =
+			props.limits.framebufferColorSampleCounts & props.limits.framebufferDepthSampleCounts;
+		mCaps.msaa2x = (echantillons & VK_SAMPLE_COUNT_2_BIT) != 0;
+		mCaps.msaa4x = (echantillons & VK_SAMPLE_COUNT_4_BIT) != 0;
+		mCaps.msaa8x = (echantillons & VK_SAMPLE_COUNT_8_BIT) != 0;
+		mCaps.msaa16x = (echantillons & VK_SAMPLE_COUNT_16_BIT) != 0;
 
 		// VRAM
 		for (uint32 i = 0; i < mp.memoryHeapCount; i++)
