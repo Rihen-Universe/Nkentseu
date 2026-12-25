@@ -43,7 +43,7 @@
  * ⚠️ Les fichiers internes (NkArchetype, NkComponentPool, etc.) peuvent encore
  *    utiliser la STL temporairement — ils ne font pas partie de l'API publique.
  *
- * @author TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @version 3.0
  * @date 2026
  */
@@ -70,23 +70,36 @@ namespace nkentseu {
 		/**
 		 * @class NkEntityBuilder
 		 * @brief Builder fluide pour créer une entité avec ses composants.
-		 *
-		 * Exemple d'utilisation :
-		 * @code
-		 * auto id = world.Create()
-		 *     .With<NkTransform>({1, 2, 3})
-		 *     .With<NkHealth>(100)
-		 *     .Build();
-		 * @endcode
+		 * @note Exemple compilé : Docs/exemples/Runtime/NKECS/monde.cpp (extrait « creer »).
+		 * @ingroup ECSWorld
 		 */
 		class NkEntityBuilder {
 			public:
 				explicit NkEntityBuilder(NkWorld &world) noexcept;
 
+				/**
+				 * @fn With
+				 * @brief Ajoute tout de suite un composant (copié) à l'entité en construction.
+				 * @tparam T Type du composant.
+				 * @param value Valeur initiale (par défaut T{}).
+				 * @return Ce constructeur, pour chaîner.
+				 */
 				template <typename T> NkEntityBuilder &With(const T &value = T{}) noexcept;
 
+				/**
+				 * @fn With
+				 * @brief Ajoute tout de suite un composant (déplacé) à l'entité en construction.
+				 * @tparam T Type du composant.
+				 * @param value Valeur initiale, déplacée.
+				 * @return Ce constructeur, pour chaîner.
+				 */
 				template <typename T> NkEntityBuilder &With(T &&value) noexcept;
 
+				/**
+				 * @fn Build
+				 * @brief Termine la chaîne.
+				 * @return L'entité, créée dès la construction du constructeur ; ses composants sont déjà posés.
+				 */
 				[[nodiscard]] NkEntityId Build() noexcept;
 
 			private:
@@ -107,26 +120,30 @@ namespace nkentseu {
 		/**
 		 * @class NkBatchBuilder
 		 * @brief Builder pour créer plusieurs entités avec les mêmes composants.
-		 *
-		 * Usage :
-		 * @code
-		 * NkEntityId ids[1000];
-		 * world.CreateBatch(1000, ids)
-		 *     .With<NkPosition>()
-		 *     .With<NkVelocity>({1.0f, 0.0f, 0.0f})
-		 *     .Build();
-		 * @endcode
-		 *
+		 * @note Exemple compilé : Docs/exemples/Runtime/NKECS/monde.cpp (extrait « lot »).
 		 * @note Ce builder crée des entités ECS génériques — pour créer
 		 *       des GameObjects (couche Nkentseu), utiliser
 		 *       NkGameObjectFactory::CreateBatch() défini dans Nkentseu.
+		 * @ingroup ECSWorld
 		 */
 		class NkBatchBuilder {
 			public:
 				NkBatchBuilder(NkWorld &world, NkEntityId *out, uint32 count) noexcept;
 
+				/**
+				 * @fn With
+				 * @brief Note un composant à poser sur chaque entité du lot (rien n'est créé avant Build).
+				 * @tparam T Type du composant.
+				 * @param value Valeur copiée sur chaque entité (par défaut T{}).
+				 * @return Ce constructeur, pour chaîner.
+				 */
 				template <typename T> NkBatchBuilder &With(const T &value = T{}) noexcept;
 
+				/**
+				 * @fn Build
+				 * @brief Crée les entités du lot, leur pose les composants notés, dans l'ordre, et les écrit dans
+				 *        le tableau de sortie.
+				 */
 				void Build() noexcept;
 
 			private:
@@ -165,6 +182,9 @@ namespace nkentseu {
 		 *
 		 * 🔹 Thread-safety : Non thread-safe par défaut. Utiliser un mutex externe
 		 *    si accès concurrent requis.
+		 * @note Ne vit jamais sur la pile (tables de taille fixe) : le créer par new. Exemple compilé :
+		 *       Docs/exemples/Runtime/NKECS/monde.cpp.
+		 * @ingroup ECSWorld
 		 */
 		class NkWorld {
 			public:
@@ -190,18 +210,21 @@ namespace nkentseu {
 
 				// ── Création d'entités ───────────────────────────────────────
 				/**
+				 * @fn CreateEntity
 				 * @brief Crée une entité vide (sans composants).
 				 * @return ID de la nouvelle entité.
 				 */
 				[[nodiscard]] NkEntityId CreateEntity() noexcept;
 
 				/**
+				 * @fn Create
 				 * @brief Retourne un builder pour création fluide d'entité.
 				 * @return NkEntityBuilder configuré.
 				 */
 				[[nodiscard]] NkEntityBuilder Create() noexcept;
 
 				/**
+				 * @fn CreateBatch
 				 * @brief Prépare un builder pour création en masse.
 				 * @param count Nombre d'entités à créer.
 				 * @param out   Tableau de sortie pour les IDs (doit avoir 'count' éléments).
@@ -214,6 +237,7 @@ namespace nkentseu {
 
 				// ── Destruction d'entités ────────────────────────────────────
 				/**
+				 * @fn Destroy
 				 * @brief Détruit immédiatement une entité et libère ses ressources.
 				 * @param id ID de l'entité à détruire.
 				 * @warning Ne pas appeler pendant l'itération sur un Query !
@@ -221,6 +245,7 @@ namespace nkentseu {
 				void Destroy(NkEntityId id) noexcept;
 
 				/**
+				 * @fn DestroyDeferred
 				 * @brief Marque une entité pour destruction différée (sécurisée).
 				 * @param id ID de l'entité à détruire.
 				 * @note La destruction effective aura lieu au prochain FlushDeferred().
@@ -228,50 +253,75 @@ namespace nkentseu {
 				void DestroyDeferred(NkEntityId id) noexcept;
 
 				/**
-				 * @brief (27/11/2026, ecs-std-5) LE TAMPON DE COMMANDES : diffère une commande quelconque (faire
-				 *        apparaître un objet, poser plusieurs composants...), jouée par FlushDeferred dans l'ordre de
-				 *        soumission, avec les AddDeferred / RemoveDeferred / DestroyDeferred (comme l'EntityCommandBuffer
-				 *        d'Unity ou le « defer » de flecs).
+				 * @fn Defer
+				 * @brief Le tampon de commandes : diffère une commande quelconque (faire apparaître un objet, poser
+				 *        plusieurs composants...), jouée par FlushDeferred dans l'ordre de soumission, avec les
+				 *        AddDeferred / RemoveDeferred / DestroyDeferred.
+				 * @param command Fonction appelée avec le monde au prochain FlushDeferred.
 				 * @note CreateEntity() ne touche aucun archétype : on peut RÉSERVER une entité pendant un parcours et
 				 *       la remplir par une commande. Une commande peut en différer d'autres : elles sont jouées dans le
 				 *       même FlushDeferred, après elle.
 				 * @warning Comme AddDeferred et DestroyDeferred, le tampon n'est PAS protégé entre fils : l'appeler
 				 *          depuis le fil principal ou un système Sequential() (les systèmes de script le sont).
 				 */
-				void Defer(NkFunction<void(NkWorld &)> commande) noexcept;
+				void Defer(NkFunction<void(NkWorld &)> command) noexcept;
 
-				/// Le nombre d'opérations différées en attente.
+				/**
+				 * @fn DeferredCount
+				 * @brief Le nombre d'opérations différées en attente.
+				 * @return Ce nombre (commandes Defer et Add/Remove/DestroyDeferred, hors tampon entre fils).
+				 */
 				[[nodiscard]] nk_usize DeferredCount() const noexcept {
 					return mDeferredOps.Size();
 				}
 
 				/**
-				 * @brief (27/11/2026, ecs-std-6) Le tampon de commandes PROTÉGÉ ENTRE FILS (NKECS/World/NkCommandBuffer.h,
-				 *        à inclure pour l'écrire) : des systèmes parallèles y créent, détruisent, ajoutent, chacun dans
-				 *        le tampon de son fil, avec une clé de tri ; FlushDeferred le joue EN PREMIER, dans l'ordre
-				 *        (clé, rang d'écriture), puis les opérations différées ci-dessus.
+				 * @fn ParallelCommands
+				 * @brief Le tampon de commandes protégé entre fils : des systèmes parallèles y créent, détruisent,
+				 *        ajoutent, chacun dans le tampon de son fil, avec une clé de tri.
+				 * @return Le tampon du monde (inclure NKECS/World/NkCommandBuffer.h pour l'écrire).
+				 * @note FlushDeferred le joue EN PREMIER, dans l'ordre (clé, rang d'écriture), puis les opérations
+				 *       différées ci-dessus.
 				 */
 				[[nodiscard]] NkParallelCommandBuffer &ParallelCommands() noexcept {
 					return *mParallel;
 				}
 
 				// ── État des entités ─────────────────────────────────────────
+				/**
+				 * @fn IsAlive
+				 * @brief Dit si un identifiant désigne une entité vivante de ce monde.
+				 * @param id Identifiant testé.
+				 * @return true s'il est vivant et de la génération courante.
+				 */
 				[[nodiscard]] bool IsAlive(NkEntityId id) const noexcept {
 					return mEntityIndex.IsAlive(id);
 				}
 
+				/**
+				 * @fn EntityCount
+				 * @brief Le nombre d'entités vivantes.
+				 * @return Ce nombre.
+				 */
 				[[nodiscard]] uint32 EntityCount() const noexcept {
 					return mEntityIndex.AliveCount();
 				}
 
 				// (25/11/2026) CONTRE-ÉPREUVE SEULEMENT (tests/test_free_list.cpp) : 256 rend
 				// l'ancienne liste d'indices libres plafonnée, 0 (défaut) celle qui grandit.
+				/**
+				 * @fn SetLegacyFreeListCap
+				 * @brief Pour la contre-épreuve du banc test_free_list seulement : rétablit l'ancienne liste des
+				 *        index libres, plafonnée.
+				 * @param cap 256 : l'ancienne liste plafonnée ; 0 (défaut) : la liste qui grandit.
+				 */
 				void SetLegacyFreeListCap(uint32 cap) noexcept {
 					mEntityIndex.SetLegacyFreeListCap(cap);
 				}
 
 				// ── Gestion des composants (ajout immédiat) ─────────────────
 				/**
+				 * @fn Add
 				 * @brief Ajoute ou met à jour un composant de type T sur une entité.
 				 * @tparam T Type du composant.
 				 * @param id    ID de l'entité cible.
@@ -280,9 +330,18 @@ namespace nkentseu {
 				 */
 				template <typename T> T &Add(NkEntityId id, const T &value = T{}) noexcept;
 
+				/**
+				 * @fn Add
+				 * @brief Ajoute ou met à jour un composant de type T sur une entité, par déplacement.
+				 * @tparam T Type du composant.
+				 * @param id    ID de l'entité cible, vivante (assertion).
+				 * @param value Valeur déplacée.
+				 * @return Référence au composant dans le monde (un exemplaire partagé pour un marqueur vide).
+				 */
 				template <typename T> T &Add(NkEntityId id, T &&value) noexcept;
 
 				/**
+				 * @fn Remove
 				 * @brief Supprime immédiatement un composant d'une entité.
 				 * @tparam T Type du composant à supprimer.
 				 * @param id ID de l'entité cible.
@@ -291,27 +350,69 @@ namespace nkentseu {
 				template <typename T> void Remove(NkEntityId id) noexcept;
 
 				// ── Gestion des composants (opérations différées) ───────────
+				/**
+				 * @fn AddDeferred
+				 * @brief Ajoute (ou met à jour) un composant au prochain FlushDeferred.
+				 * @tparam T Type du composant.
+				 * @param id    Entité cible.
+				 * @param value Valeur copiée maintenant, posée au FlushDeferred (par défaut T{}).
+				 */
 				template <typename T> void AddDeferred(NkEntityId id, const T &value = T{}) noexcept;
 
+				/**
+				 * @fn RemoveDeferred
+				 * @brief Retire un composant au prochain FlushDeferred.
+				 * @tparam T Type du composant.
+				 * @param id Entité cible.
+				 */
 				template <typename T> void RemoveDeferred(NkEntityId id) noexcept;
 
 				// ── Accès aux composants (lecture/écriture) ─────────────────
+				/**
+				 * @fn Get
+				 * @brief Le composant T d'une entité.
+				 * @tparam T Type du composant.
+				 * @param id Entité.
+				 * @return Le composant, ou nullptr si l'entité est morte ou ne le porte pas.
+				 */
 				template <typename T> [[nodiscard]] T *Get(NkEntityId id) noexcept;
 
+				/**
+				 * @fn Get
+				 * @brief Le composant T d'une entité, en lecture seule.
+				 * @tparam T Type du composant.
+				 * @param id Entité.
+				 * @return Le composant, ou nullptr si l'entité est morte ou ne le porte pas.
+				 */
 				template <typename T> [[nodiscard]] const T *Get(NkEntityId id) const noexcept;
 
 				/**
+				 * @fn GetRef
 				 * @brief Récupère une référence garantie vers un composant.
 				 * @warning Asserte si le composant n'existe pas.
+				 * @tparam T Type du composant.
+				 * @param id Entité qui porte T.
+				 * @return Référence au composant.
 				 */
 				template <typename T> [[nodiscard]] T &GetRef(NkEntityId id) noexcept;
 
+				/**
+				 * @fn Has
+				 * @brief Dit si une entité porte le composant T.
+				 * @tparam T Type du composant.
+				 * @param id Entité.
+				 * @return true si elle est vivante et porte T.
+				 */
 				template <typename T> [[nodiscard]] bool Has(NkEntityId id) const noexcept;
 
 				/**
+				 * @fn Set
 				 * @brief Met à jour la valeur d'un composant existant.
 				 * @note Silencieusement ignoré si le composant n'existe pas.
 				 *       Pour garantir l'ajout, utiliser Add<T>() à la place.
+				 * @tparam T Type du composant.
+				 * @param id    Entité.
+				 * @param value Nouvelle valeur, copiée.
 				 */
 				template <typename T> void Set(NkEntityId id, const T &value) noexcept;
 
@@ -323,9 +424,39 @@ namespace nkentseu {
 				// AddRaw : ajoute, ou remplace s'il est déjà là ; `valeur` = octets initiaux, ou
 				// nullptr pour le défaut (zéro pour un composant dynamique). Rend l'adresse du
 				// composant, ou nullptr (entité morte, identifiant inconnu, marqueur vide).
-				void *AddRaw(NkEntityId id, NkComponentId cid, const void *valeur = nullptr) noexcept;
+				/**
+				 * @fn AddRaw
+				 * @brief Ajoute un composant par son numéro, sans type C++ (scripts, composants dynamiques) ;
+				 *        le remplace s'il est déjà là.
+				 * @param id    Entité vivante.
+				 * @param cid   Numéro du composant (NkTypeRegistry).
+				 * @param value Octets initiaux, ou nullptr pour la valeur par défaut (zéro pour un composant
+				 *              dynamique).
+				 * @return Adresse du composant, ou nullptr (entité morte, numéro inconnu, marqueur vide).
+				 */
+				void *AddRaw(NkEntityId id, NkComponentId cid, const void *value = nullptr) noexcept;
+				/**
+				 * @fn GetRaw
+				 * @brief L'adresse d'un composant, par son numéro.
+				 * @param id  Entité.
+				 * @param cid Numéro du composant.
+				 * @return Son adresse, ou nullptr (entité morte, numéro inconnu, composant absent).
+				 */
 				[[nodiscard]] void *GetRaw(NkEntityId id, NkComponentId cid) noexcept;
+				/**
+				 * @fn HasRaw
+				 * @brief Dit si une entité porte un composant, par son numéro.
+				 * @param id  Entité.
+				 * @param cid Numéro du composant.
+				 * @return true si elle est vivante et le porte.
+				 */
 				[[nodiscard]] bool HasRaw(NkEntityId id, NkComponentId cid) const noexcept;
+				/**
+				 * @fn RemoveRaw
+				 * @brief Retire tout de suite un composant, par son numéro.
+				 * @param id  Entité.
+				 * @param cid Numéro du composant.
+				 */
 				void RemoveRaw(NkEntityId id, NkComponentId cid) noexcept;
 
 				// Parcourt chaque entité qui porte TOUS les composants ids[0..n) (n <= kMaxRawQuery) ;
@@ -333,58 +464,127 @@ namespace nkentseu {
 				// retirer de composant pendant le parcours (même règle que Query).
 				// Rend le nombre d'entités visitées.
 				static constexpr uint32 kMaxRawQuery = 16u;
-				using NkRawEachFn = void (*)(void *utilisateur, NkEntityId entite, void *const *comps);
-				uint32 ForEachRaw(const NkComponentId *ids, uint32 n, NkRawEachFn fn, void *utilisateur) noexcept;
+				/**
+				 * @typedef NkRawEachFn
+				 * @brief La fonction de ForEachRaw : (données de l'appelant, entité, adresses des composants dans
+				 *        l'ordre demandé).
+				 */
+				using NkRawEachFn = void (*)(void *userData, NkEntityId entity, void *const *comps);
+				/**
+				 * @fn ForEachRaw
+				 * @brief Parcourt chaque entité qui porte tous les composants demandés, par leurs numéros.
+				 * @param ids      Numéros des composants.
+				 * @param n        Nombre de numéros, de 1 à kMaxRawQuery.
+				 * @param fn       Fonction appelée pour chaque entité ; comps[i] est l'adresse du composant ids[i].
+				 * @param userData Pointeur rendu tel quel à `fn`.
+				 * @return Le nombre d'entités visitées ; 0 si un argument est nul, si `n` est hors bornes ou si un
+				 *         numéro est inconnu.
+				 * @note Ne pas ajouter ni retirer de composant pendant le parcours (même règle que Query).
+				 */
+				uint32 ForEachRaw(const NkComponentId *ids, uint32 n, NkRawEachFn fn, void *userData) noexcept;
 
 				// ── Système de requêtes (Queries) ───────────────────────────
 				/**
+				 * @fn Query
 				 * @brief Crée une requête filtrant les entités par composants requis.
 				 * @tparam Ts... Liste des types de composants requis.
-				 * @return NkQueryResult pour itération sur les entités correspondantes.
-				 *
-				 * @code
-				 * for (auto [pos, vel] : world.Query<NkTransform, NkVelocity>()) {
-				 *     pos.x += vel.x;
-				 * }
-				 * @endcode
+				 * @return NkQueryResult, à parcourir par ForEach ou ForEachBatch (il n'a pas de begin/end : une
+				 *         boucle `for (auto [a, b] : world.Query<A, B>())` ne compile pas).
+				 * @note Exemple compilé : Docs/exemples/Runtime/NKECS/monde.cpp (extrait « requete »).
 				 */
 				template <typename... Ts> [[nodiscard]] NkQueryResult<Ts...> Query() noexcept;
 
 				// ── Système d'événements gameplay ───────────────────────────
+				/**
+				 * @fn Subscribe
+				 * @brief Abonne une fonction aux événements de type T (bus du monde).
+				 * @tparam T Type d'événement.
+				 * @param fn Fonction appelée avec chaque événement T.
+				 * @return L'identifiant de l'abonnement, pour Unsubscribe.
+				 */
 				template <typename T, typename Fn> NkGameplayEventBus::SubscriptionId Subscribe(Fn &&fn) noexcept;
 
+				/**
+				 * @fn Unsubscribe
+				 * @brief Retire un abonnement aux événements de type T.
+				 * @tparam T Type d'événement.
+				 * @param id Identifiant rendu par Subscribe.
+				 */
 				template <typename T> void Unsubscribe(NkGameplayEventBus::SubscriptionId id) noexcept;
 
+				/**
+				 * @fn Emit
+				 * @brief Émet un événement tout de suite : les abonnés de T sont appelés avant le retour.
+				 * @tparam T Type d'événement.
+				 * @param event Événement.
+				 */
 				template <typename T> void Emit(const T &event) noexcept;
 
+				/**
+				 * @fn Emit
+				 * @brief Émet un événement tout de suite, par déplacement.
+				 * @tparam T Type d'événement.
+				 * @param event Événement déplacé.
+				 */
 				template <typename T> void Emit(T &&event) noexcept;
 
+				/**
+				 * @fn QueueEvent
+				 * @brief Met un événement en file ; il est remis aux abonnés au prochain DrainEvents.
+				 * @tparam T Type d'événement.
+				 * @param event Événement copié.
+				 */
 				template <typename T> void QueueEvent(const T &event) noexcept;
 
 				// ── Gestion des opérations différées ────────────────────────
 				/**
+				 * @fn FlushDeferred
 				 * @brief Exécute toutes les opérations différées en attente.
 				 * @note À appeler à la fin de chaque frame/logic update.
 				 */
 				void FlushDeferred() noexcept;
 
+				/**
+				 * @fn DrainEvents
+				 * @brief Remet aux abonnés les événements mis en file par QueueEvent.
+				 */
 				void DrainEvents() noexcept {
 					mEventBus.Drain();
 				}
 
 				// ── Accès aux sous-systèmes internes (usage avancé) ─────────
+				/**
+				 * @fn Graph
+				 * @brief Le graphe des archétypes du monde (usage avancé).
+				 * @return Référence sur le graphe.
+				 */
 				[[nodiscard]] NkArchetypeGraph &Graph() noexcept {
 					return mGraph;
 				}
 
+				/**
+				 * @fn EntityIndex
+				 * @brief La table des entités du monde (usage avancé).
+				 * @return Référence sur la table.
+				 */
 				[[nodiscard]] NkEntityIndex &EntityIndex() noexcept {
 					return mEntityIndex;
 				}
 
+				/**
+				 * @fn EventBus
+				 * @brief Le bus d'événements du monde.
+				 * @return Référence sur le bus.
+				 */
 				[[nodiscard]] NkGameplayEventBus &EventBus() noexcept {
 					return mEventBus;
 				}
 
+				/**
+				 * @fn Registry
+				 * @brief Le registre global des types de composants (le même pour tous les mondes).
+				 * @return NkTypeRegistry::Global().
+				 */
 				[[nodiscard]] static NkTypeRegistry &Registry() noexcept {
 					return NkTypeRegistry::Global();
 				}
@@ -395,9 +595,9 @@ namespace nkentseu {
 
 				// (25/11/2026) L'exemplaire rendu par Add<T> quand T est un marqueur VIDE (sans
 				// stockage dans l'archétype) : un objet vide n'a pas d'état, le partager est sans effet.
-				template <typename T> static T &MarqueurVide() noexcept {
-					static T sMarqueur{};
-					return sMarqueur;
+				template <typename T> static T &EmptyMarker() noexcept {
+					static T sMarker{};
+					return sMarker;
 				}
 
 				void RemoveImpl(NkEntityId id, NkComponentId cid) noexcept;
@@ -409,7 +609,11 @@ namespace nkentseu {
 				}
 
 				struct DeferredOp {
-						enum class Kind : uint8 { Add, Remove, Destroy, Call }; // Call : (27/11/2026, ecs-std-5) Defer
+						/**
+						 * @enum Kind
+						 * @brief La sorte d'opération différée : ajout, retrait, destruction ou commande (Defer).
+						 */
+						enum class Kind : uint8 { NK_DeferredOp_Add, NK_DeferredOp_Remove, NK_DeferredOp_Destroy, NK_DeferredOp_Call }; // Call : (27/11/2026, ecs-std-5) Defer
 						Kind kind;
 						NkEntityId entity;
 						NkComponentId componentId = kInvalidComponentId;
@@ -493,14 +697,14 @@ namespace nkentseu {
 		}
 
 		template <typename T> void NkWorld::AddDeferred(NkEntityId id, const T &value) noexcept {
-			mDeferredOps.PushBack({DeferredOp::Kind::Add, id, NkIdOf<T>(),
+			mDeferredOps.PushBack({DeferredOp::Kind::NK_DeferredOp_Add, id, NkIdOf<T>(),
 								   NkFunction<void(NkWorld &, NkEntityId)>(
 									   [value](NkWorld &w, NkEntityId eid) { w.Add<T>(eid, value); })});
 		}
 
 		template <typename T> void NkWorld::RemoveDeferred(NkEntityId id) noexcept {
 			mDeferredOps.PushBack(
-				{DeferredOp::Kind::Remove, id, NkIdOf<T>(),
+				{DeferredOp::Kind::NK_DeferredOp_Remove, id, NkIdOf<T>(),
 				 NkFunction<void(NkWorld &, NkEntityId)>([](NkWorld &w, NkEntityId eid) { w.Remove<T>(eid); })});
 		}
 
@@ -585,7 +789,7 @@ namespace nkentseu {
 						// (25/11/2026) Un marqueur VIDE (NkInactive...) n'a pas de stockage : voir plus bas.
 						(void)ptr;
 						(void)value;
-						return MarqueurVide<T>();
+						return EmptyMarker<T>();
 					} else {
 						NKECS_ASSERT(ptr);
 						*ptr = traits::NkForward<TVal>(value);
@@ -629,7 +833,7 @@ namespace nkentseu {
 				// marqueur vide n'a rien à écrire : on rend un exemplaire partagé, sans état.
 				(void)ptr;
 				(void)value;
-				return MarqueurVide<T>();
+				return EmptyMarker<T>();
 			} else {
 				NKECS_ASSERT(ptr);
 				*ptr = traits::NkForward<TVal>(value);

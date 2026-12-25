@@ -1,0 +1,70 @@
+module	kind	old_name	new_name	scope	note
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::Unknown	NK_FieldType_Unknown		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::Bool	NK_FieldType_Bool		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::Int8	NK_FieldType_Int_8		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::Int16	NK_FieldType_Int_16		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::Int32	NK_FieldType_Int_32		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::Int64	NK_FieldType_Int_64		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::UInt8	NK_FieldType_U_Int_8		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::UInt16	NK_FieldType_U_Int_16		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::UInt32	NK_FieldType_U_Int_32		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::UInt64	NK_FieldType_U_Int_64		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::Float32	NK_FieldType_Float_32		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::Float64	NK_FieldType_Float_64		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::String	NK_FieldType_String		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::Vec2	NK_FieldType_Vec_2		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::Vec3	NK_FieldType_Vec_3		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::Vec4	NK_FieldType_Vec_4		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::Quat	NK_FieldType_Quat		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::Mat4	NK_FieldType_Mat_4		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::EntityId	NK_FieldType_Entity_ID		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::ComponentId	NK_FieldType_Component_ID		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::ArchetypeId	NK_FieldType_Archetype_ID		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::Array	NK_FieldType_Array		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::Object	NK_FieldType_Object		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::Enum	NK_FieldType_Enum		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::Flags	NK_FieldType_Flags		
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_Visible	NK_MetaFlag_Visible		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_HideInEditor	NK_MetaFlag_Hide_In_Editor		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_ReadOnly	NK_MetaFlag_Read_Only		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_Advanced	NK_MetaFlag_Advanced		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_Serialize	NK_MetaFlag_Serialize		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_NoSerialize	NK_MetaFlag_No_Serialize		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_SerializeDefault	NK_MetaFlag_Serialize_Default		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_EditAnywhere	NK_MetaFlag_Edit_Anywhere		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_EditDefaultsOnly	NK_MetaFlag_Edit_Defaults_Only		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_EditFixedSize	NK_MetaFlag_Edit_Fixed_Size		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_NoEdit	NK_MetaFlag_No_Edit		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_BlueprintReadWrite	NK_MetaFlag_Blueprint_Read_Write		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_BlueprintReadOnly	NK_MetaFlag_Blueprint_Read_Only		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_BlueprintCallable	NK_MetaFlag_Blueprint_Callable		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_BlueprintPure	NK_MetaFlag_Blueprint_Pure		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_Replicated	NK_MetaFlag_Replicated		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_RepNotify	NK_MetaFlag_Rep_Notify		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_RepSkipOwner	NK_MetaFlag_Rep_Skip_Owner		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_Range	NK_MetaFlag_Range		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_Password	NK_MetaFlag_Password		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_Multiline	NK_MetaFlag_Multiline		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_ColorPicker	NK_MetaFlag_Color_Picker		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_Instanced	NK_MetaFlag_Instanced		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_Transient	NK_MetaFlag_Transient		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_Duplicate	NK_MetaFlag_Duplicate		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_NeverDuplicate	NK_MetaFlag_Never_Duplicate		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_User0	NK_MetaFlag_User_0		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_User1	NK_MetaFlag_User_1		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_User2	NK_MetaFlag_User_2		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_User3	NK_MetaFlag_User_3		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_User4	NK_MetaFlag_User_4		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_User5	NK_MetaFlag_User_5		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_User6	NK_MetaFlag_User_6		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::reflect::NkMetaFlag::NkMeta_User7	NK_MetaFlag_User_7		préfixe commun NkMeta_ retiré à la main (l outil ne le voit pas : Nk sans _)
+NKECS	enumerator	nkentseu::ecs::NkSystemGroup::PreUpdate	NK_SystemGroup_Pre_Update		
+NKECS	enumerator	nkentseu::ecs::NkSystemGroup::Update	NK_SystemGroup_Update		
+NKECS	enumerator	nkentseu::ecs::NkSystemGroup::PostUpdate	NK_SystemGroup_Post_Update		
+NKECS	enumerator	nkentseu::ecs::NkSystemGroup::FixedUpdate	NK_SystemGroup_Fixed_Update		
+NKECS	enumerator	nkentseu::ecs::NkSystemGroup::Render	NK_SystemGroup_Render		
+NKECS	enumerator	nkentseu::ecs::NkSystemGroup::COUNT	NK_SystemGroup_Count		
+NKECS	enumerator	nkentseu::ecs::NkWorld::DeferredOp::Kind::Add	NK_DeferredOp_Add		
+NKECS	enumerator	nkentseu::ecs::NkWorld::DeferredOp::Kind::Remove	NK_DeferredOp_Remove		
+NKECS	enumerator	nkentseu::ecs::NkWorld::DeferredOp::Kind::Destroy	NK_DeferredOp_Destroy		
+NKECS	enumerator	nkentseu::ecs::NkWorld::DeferredOp::Kind::Call	NK_DeferredOp_Call		

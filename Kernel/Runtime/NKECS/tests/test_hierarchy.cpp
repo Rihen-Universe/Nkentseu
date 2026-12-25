@@ -15,7 +15,7 @@
 //     (h6) aucun plafond : 300 enfants sous un meme parent (Noge : 64)
 //   - Standalone, sans framework externe (comme les deux autres suites).
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis
 // Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
 // =============================================================================
 
@@ -39,11 +39,11 @@ static int s_fail = 0;
 		}                                                                                                              \
 	} while (0)
 
-struct NkBancPoids {
-		int32 valeur = 0;
+struct NkBenchWeight {
+		int32 value = 0;
 };
 
-static bool Contient(const NkVector<NkEntityId> &v, NkEntityId e) {
+static bool Contains(const NkVector<NkEntityId> &v, NkEntityId e) {
 	for (nk_usize i = 0; i < v.Size(); ++i) {
 		if (v[i] == e) {
 			return true;
@@ -52,7 +52,7 @@ static bool Contient(const NkVector<NkEntityId> &v, NkEntityId e) {
 	return false;
 }
 
-static nk_usize Rang(const NkVector<NkEntityId> &v, NkEntityId e) {
+static nk_usize IndexOf(const NkVector<NkEntityId> &v, NkEntityId e) {
 	for (nk_usize i = 0; i < v.Size(); ++i) {
 		if (v[i] == e) {
 			return i;
@@ -62,12 +62,12 @@ static nk_usize Rang(const NkVector<NkEntityId> &v, NkEntityId e) {
 }
 
 // (h1)
-static void Cas_h1() {
+static void Case_h1() {
 	NkWorld w;
 	const NkEntityId a = w.CreateEntity();
 	const NkEntityId b = w.CreateEntity();
-	w.Add<NkBancPoids>(a);
-	w.Add<NkBancPoids>(b);
+	w.Add<NkBenchWeight>(a);
+	w.Add<NkBenchWeight>(b);
 	EXPECT_TRUE(!NkGetParent(w, b).IsValid());
 	EXPECT_TRUE(NkSetParent(w, b, a));
 	EXPECT_TRUE(NkGetParent(w, b) == a);
@@ -79,7 +79,7 @@ static void Cas_h1() {
 }
 
 // (h2)
-static void Cas_h2() {
+static void Case_h2() {
 	NkWorld w;
 	const NkEntityId a = w.CreateEntity();
 	const NkEntityId b = w.CreateEntity();
@@ -94,33 +94,33 @@ static void Cas_h2() {
 }
 
 // (h3)
-static void Cas_h3() {
+static void Case_h3() {
 	NkWorld w;
 	const NkEntityId r = w.CreateEntity();
 	const NkEntityId e1 = w.CreateEntity();
 	const NkEntityId e2 = w.CreateEntity();
 	const NkEntityId p1 = w.CreateEntity();
-	const NkEntityId autre = w.CreateEntity();
+	const NkEntityId other = w.CreateEntity();
 	// Petit-enfant CREE avant son parent, pour que l'ordre de la requete
 	// ne donne pas l'ordre de propagation par hasard.
 	NkSetParent(w, p1, e1);
 	NkSetParent(w, e1, r);
 	NkSetParent(w, e2, r);
-	NkVector<NkEntityId> enfants;
-	NkCollectChildren(w, r, enfants);
-	EXPECT_TRUE(enfants.Size() == 2u && Contient(enfants, e1) && Contient(enfants, e2));
+	NkVector<NkEntityId> children;
+	NkCollectChildren(w, r, children);
+	EXPECT_TRUE(children.Size() == 2u && Contains(children, e1) && Contains(children, e2));
 	NkVector<NkEntityId> desc;
 	NkCollectDescendants(w, r, desc);
-	EXPECT_TRUE(desc.Size() == 3u && Contient(desc, p1) && !Contient(desc, autre) && !Contient(desc, r));
-	EXPECT_TRUE(Rang(desc, e1) < Rang(desc, p1));
+	EXPECT_TRUE(desc.Size() == 3u && Contains(desc, p1) && !Contains(desc, other) && !Contains(desc, r));
+	EXPECT_TRUE(IndexOf(desc, e1) < IndexOf(desc, p1));
 }
 
 // (h4)
-static void Cas_h4() {
+static void Case_h4() {
 	NkWorld w;
 	const NkEntityId a = w.CreateEntity();
 	const NkEntityId b = w.CreateEntity();
-	w.Add<NkBancPoids>(a);
+	w.Add<NkBenchWeight>(a);
 	NkSetParent(w, b, a);
 	w.Destroy(a); // sans passer par la hierarchie
 	EXPECT_TRUE(!NkGetParent(w, b).IsValid());
@@ -128,37 +128,37 @@ static void Cas_h4() {
 	// Un nouvel occupant du meme index n'herite pas des enfants de l'ancien.
 	const NkEntityId a2 = w.CreateEntity();
 	EXPECT_TRUE(a2.index != a.index || a2.gen != a.gen);
-	NkVector<NkEntityId> enfants;
-	NkCollectChildren(w, a2, enfants);
-	EXPECT_TRUE(enfants.Size() == 0u);
+	NkVector<NkEntityId> children;
+	NkCollectChildren(w, a2, children);
+	EXPECT_TRUE(children.Size() == 0u);
 }
 
 // (h5)
-static void Cas_h5() {
+static void Case_h5() {
 	NkWorld w;
 	const NkEntityId r = w.CreateEntity();
 	const NkEntityId e = w.CreateEntity();
 	const NkEntityId p = w.CreateEntity();
-	const NkEntityId voisin = w.CreateEntity();
+	const NkEntityId neighbor = w.CreateEntity();
 	NkSetParent(w, e, r);
 	NkSetParent(w, p, e);
 	NkDestroyRecursive(w, r);
 	EXPECT_TRUE(!w.IsAlive(r) && !w.IsAlive(e) && !w.IsAlive(p));
-	EXPECT_TRUE(w.IsAlive(voisin));
+	EXPECT_TRUE(w.IsAlive(neighbor));
 	EXPECT_TRUE(w.EntityCount() == 1u);
 }
 
 // (h6)
-static void Cas_h6() {
+static void Case_h6() {
 	NkWorld w;
 	const NkEntityId r = w.CreateEntity();
 	for (int32 i = 0; i < 300; ++i) {
 		const NkEntityId e = w.CreateEntity();
 		NkSetParent(w, e, r);
 	}
-	NkVector<NkEntityId> enfants;
-	NkCollectChildren(w, r, enfants);
-	EXPECT_TRUE(enfants.Size() == 300u);
+	NkVector<NkEntityId> children;
+	NkCollectChildren(w, r, children);
+	EXPECT_TRUE(children.Size() == 300u);
 }
 
 // ⚠️ UN CAS PAR FONCTION : un NkWorld pese lourd (tables d'archetypes), et six
@@ -169,12 +169,12 @@ int main() {
 	printf("  NKECS - Hierarchie parent / enfant\n");
 	printf("======================================================\n");
 
-	Cas_h1();
-	Cas_h2();
-	Cas_h3();
-	Cas_h4();
-	Cas_h5();
-	Cas_h6();
+	Case_h1();
+	Case_h2();
+	Case_h3();
+	Case_h4();
+	Case_h5();
+	Case_h6();
 
 	printf("======================================================\n");
 	printf("  Results: %d passed, %d failed\n", s_pass, s_fail);

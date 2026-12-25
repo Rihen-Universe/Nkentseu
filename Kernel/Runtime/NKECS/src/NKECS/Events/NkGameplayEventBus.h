@@ -7,35 +7,13 @@
  * @file NkGameplayEventBus.h
  * @brief Définition de NkGameplayEventBus : système d'événements gameplay pour l'ECS.
  *
- * Ce fichier expose l'API publique pour :
- * - Souscrire à des événements gameplay typés avec des callbacks
- * - Émettre des événements immédiatement (Emit) ou de façon différée (Queue/Drain)
- * - Gérer la thread-safety via NkMutex pour les accès concurrents
- * - Désabonner proprement via des SubscriptionId uniques
- * - Purger les handlers désactivés sans allocation heap
- *
- * 🔹 RENOMMAGE IMPORTANT : NkEventBus → NkGameplayEventBus
- *    Raison : évite le conflit avec EventBus (Nkentseu/Core/EventBus.h) qui gère
- *    les événements moteur (input, fenêtre, plateforme).
- *
- *    • NkGameplayEventBus = événements GAMEPLAY entre systèmes ECS
- *    • EventBus           = événements MOTEUR (NkKeyPressEvent, NkWindowClose…)
- *
- * 🔹 Modifications STL-free :
- *    • std::function → NkFunction (wrapper léger sans allocation heap)
- *    • std::vector → NkVector (conteneur séquentiel maison)
- *    • std::unique_ptr → NkOwned<T> / placement-new inline (pas de heap indirect)
- *    • std::mutex → NkMutex (NKThreading, abstraction portable)
- *    • typeid(T).name() → NkTypeRegistry::TypeId<T>() (compile-time, zéro runtime)
- *    • std::remove_if → boucle manuelle write-pointer (pas de <algorithm>)
- *
- * 🔹 Philosophie de conception :
- *    • Zéro allocation heap sur le chemin critique (Emit/Drain)
- *    • Thread-safe par défaut via NkLockGuard sur chaque opération publique
- *    • Type-safe grâce aux templates + TypeRegistry pour l'identification
- *    • Deferred pattern (Queue/Drain) pour sécurité pendant l'itération ECS
- *
- * @author TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+ * Un canal typé par type d'événement (NkEventChannel<T>) ; émission tout de suite (Emit) ou en file (Queue,
+ * vidée par Drain) ; abonnés typés (Subscribe<T>) ou sans gabarit (SubscribeRaw, pour les scripts). Le bus
+ * rend son verrou avant d'appeler les abonnés ; un abonné typé est appelé sous le verrou de SON canal.
+ * @ingroup ECSWorld
+ * @note Exemple compilé : Docs/exemples/Runtime/NKECS/evenements.cpp. Exemples et ancien texte non compilés :
+ *       Docs/exemples/Runtime/NKECS/a_compiler/NkGameplayEventBus.md
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @version 2.0
  * @date 2026
  */
@@ -72,32 +50,38 @@ namespace nkentseu {
 		 *
 		 * @warning Destructeur virtuel noexcept : essentiel pour la suppression
 		 *          correcte des objets dérivés via pointeur de base.
+		 * @ingroup ECSWorld
 		 */
 		struct IEventQueue {
-				/// Destructeur virtuel pour suppression polymorphique sûre.
-				/// Defini out-of-line dans le .cpp (key function : emet la vtable
-				/// dans une seule unite de compilation).
+				/**
+				 * @brief Destructeur virtuel, pour détruire un canal par son interface.
+				 * @note Défini dans le .cpp (fonction clé : la table virtuelle est émise dans une seule unité).
+				 */
 				virtual ~IEventQueue() noexcept;
 
 				/**
+				 * @fn Drain
 				 * @brief Exécute tous les événements en attente dans la file.
 				 * @note Appelle les handlers pour chaque événement, puis vide la file.
 				 */
 				virtual void Drain() noexcept = 0;
 
 				/**
+				 * @fn Clear
 				 * @brief Vide la file sans exécuter les événements en attente.
 				 * @note Utile pour annuler des événements différés non encore traités.
 				 */
 				virtual void Clear() noexcept = 0;
 
 				/**
+				 * @fn Empty
 				 * @brief Vérifie si la file contient des événements en attente.
 				 * @return true si la file est vide, false sinon.
 				 */
 				virtual bool Empty() const noexcept = 0;
 
 				/**
+				 * @fn EmitErased
 				 * @brief (25/11/2026, scripts) Émission EFFACÉE de type : l'appelant garantit que
 				 *        `event` pointe un événement du type de ce canal (NkGameplayEventBus::EmitRaw).
 				 * @note Non pure : un canal qui ne la surcharge pas ignore l'émission.
@@ -134,33 +118,29 @@ namespace nkentseu {
 		 *
 		 * @warning Ne pas conserver de références aux événements émis au-delà du callback :
 		 *          l'événement peut être temporaire (rvalue) ou détruit après Drain().
-		 *
-		 * @example
-		 * @code
-		 * NkEventChannel<DamageEvent> channel;
-		 *
-		 * auto id = channel.Subscribe([](const DamageEvent& evt) {
-		 *     printf("Dégâts reçus : %.1f\n", evt.amount);
-		 * });
-		 *
-		 * channel.Emit({10.0f, sourceEntity});  // Exécution immédiate
-		 * channel.Queue({5.0f, otherEntity});   // Exécution au prochain Drain()
-		 * channel.Drain();                      // Exécute les événements en file
-		 * @endcode
+		 * @note Exemple compilé (par le bus, qui crée les canaux) : Docs/exemples/Runtime/NKECS/evenements.cpp.
+		 * @ingroup ECSWorld
 		 */
 		template <typename T> class NkEventChannel final : public IEventQueue {
 			public:
-				/// Type du callback handler : fonction prenant const T& en argument
+				/**
+				 * @typedef Handler
+				 * @brief Type du callback handler : fonction prenant const T& en argument
+				 */
 				using Handler = NkFunction<void(const T &)>;
 
-				/// Type des IDs de subscription pour ce canal
+				/**
+				 * @typedef HandleId
+				 * @brief Type des IDs de subscription pour ce canal
+				 */
 				using HandleId = uint32;
 
-				/// Valeur sentinel pour un ID invalide
+				/** @brief L'identifiant d'abonnement invalide. */
 				static constexpr HandleId kInvalidHandle = 0xFFFFFFFFu;
 
 				// ── Abonnement / Désabonnement ─────────────────────────────
 				/**
+				 * @fn Subscribe
 				 * @brief Souscrit un handler à ce canal d'événements.
 				 * @param handler Callback à exécuter lors de l'émission d'un événement.
 				 * @return HandleId unique pour désabonnement ultérieur.
@@ -179,6 +159,7 @@ namespace nkentseu {
 				HandleId Subscribe(Handler handler) noexcept;
 
 				/**
+				 * @fn Unsubscribe
 				 * @brief Désabonne un handler précédemment souscrit.
 				 * @param id HandleId retourné par Subscribe().
 				 *
@@ -195,6 +176,7 @@ namespace nkentseu {
 
 				// ── Émission immédiate ─────────────────────────────────────
 				/**
+				 * @fn Emit
 				 * @brief Émet un événement à tous les handlers actifs immédiatement.
 				 * @param event Événement à émettre (copié par const reference).
 				 *
@@ -215,6 +197,7 @@ namespace nkentseu {
 
 				// ── File différée : Queue / Drain ──────────────────────────
 				/**
+				 * @fn Queue
 				 * @brief Ajoute un événement à la file d'attente pour exécution différée.
 				 * @param event Événement à queue (copié par const reference).
 				 *
@@ -229,6 +212,7 @@ namespace nkentseu {
 				void Queue(const T &event) noexcept;
 
 				/**
+				 * @fn Queue
 				 * @brief Version avec sémantique de move pour Queue().
 				 * @param event Événement à queue (déplacé pour éviter la copie).
 				 *
@@ -274,7 +258,10 @@ namespace nkentseu {
 				 */
 				bool Empty() const noexcept override;
 
-				/// (25/11/2026, scripts) `event` pointe un T : émis aux handlers typés de ce canal.
+				/**
+				 * @brief Émet un événement passé sans type aux abonnés typés de ce canal.
+				 * @param event Adresse d'un T ; rien n'est fait si elle est nulle.
+				 */
 				void EmitErased(const void *event) noexcept override {
 					if (event != nullptr) {
 						Emit(*static_cast<const T *>(event));
@@ -283,6 +270,7 @@ namespace nkentseu {
 
 				// ── Métriques et debug ─────────────────────────────────────
 				/**
+				 * @fn HandlerCount
 				 * @brief Retourne le nombre de handlers actuellement souscrits.
 				 * @return Nombre d'entrées dans mHandlers (actives + inactives avant purge).
 				 *
@@ -302,16 +290,16 @@ namespace nkentseu {
 						bool active; ///< Flag d'activation (false = marqué pour purge)
 				};
 
-				/// Mutex pour thread-safety sur toutes les opérations publiques
+				// Mutex pour thread-safety sur toutes les opérations publiques
 				mutable threading::NkMutex mMutex;
 
-				/// Liste des handlers souscrits (actifs et inactifs avant purge)
+				// Liste des handlers souscrits (actifs et inactifs avant purge)
 				NkVector<HandlerEntry> mHandlers;
 
-				/// File d'attente des événements à exécuter au prochain Drain()
+				// File d'attente des événements à exécuter au prochain Drain()
 				NkVector<T> mQueue;
 
-				/// Compteur incrémental pour génération d'IDs uniques
+				// Compteur incrémental pour génération d'IDs uniques
 				HandleId mNextId = 1u;
 		};
 
@@ -340,30 +328,14 @@ namespace nkentseu {
 		 *
 		 * @warning NkGameplayEventBus n'est PAS un singleton global — instanciez-le
 		 *          dans votre NkWorld ou GameManager selon l'architecture souhaitée.
-		 *
-		 * @example
-		 * @code
-		 * NkGameplayEventBus bus;
-		 *
-		 * // Souscription à un événement de dégâts
-		 * auto subId = bus.Subscribe<DamageEvent>([](const DamageEvent& evt) {
-		 *     ApplyDamage(evt.target, evt.amount);
-		 * });
-		 *
-		 * // Émission immédiate
-		 * bus.Emit<DamageEvent>({playerId, 25.0f});
-		 *
-		 * // Émission différée (sécurisée pendant itération)
-		 * bus.Queue<DamageEvent>({enemyId, 10.0f});
-		 * bus.Drain();  // Exécute tous les événements en file
-		 *
-		 * // Désabonnement
-		 * bus.Unsubscribe<DamageEvent>(subId);
-		 * @endcode
+		 * @note Exemple compilé : Docs/exemples/Runtime/NKECS/evenements.cpp. L'objet est gros (tableau de
+		 *       canaux de taille fixe) : l'exemple le crée par new.
+		 * @ingroup ECSWorld
 		 */
 		class NkGameplayEventBus {
 			public:
 				/**
+				 * @typedef SubscriptionId
 				 * @brief Type des IDs de subscription : encodage 64 bits.
 				 *
 				 * 🔹 Layout :
@@ -381,6 +353,7 @@ namespace nkentseu {
 
 				// ── Abonnement / Désabonnement ─────────────────────────────
 				/**
+				 * @fn Subscribe
 				 * @brief Souscrit un handler à un type d'événement T.
 				 * @tparam T Type de l'événement à écouter.
 				 * @tparam Fn Type du callable (fonction, lambda, functor).
@@ -402,6 +375,7 @@ namespace nkentseu {
 				template <typename T, typename Fn> SubscriptionId Subscribe(Fn &&fn) noexcept;
 
 				/**
+				 * @fn Unsubscribe
 				 * @brief Désabonne un handler précédemment souscrit.
 				 * @tparam T Type de l'événement (doit correspondre au Subscribe original).
 				 * @param id SubscriptionId retourné par Subscribe<T>().
@@ -423,6 +397,7 @@ namespace nkentseu {
 
 				// ── Émission immédiate ─────────────────────────────────────
 				/**
+				 * @fn Emit
 				 * @brief Émet un événement de type T à tous les handlers souscrits.
 				 * @tparam T Type de l'événement à émettre.
 				 * @param event Événement à émettre (copié par const reference).
@@ -439,6 +414,7 @@ namespace nkentseu {
 				template <typename T> void Emit(const T &event) noexcept;
 
 				/**
+				 * @fn Emit
 				 * @brief Version avec sémantique de move pour Emit().
 				 * @tparam T Type de l'événement.
 				 * @param event Événement à émettre (déplacé pour éviter la copie).
@@ -450,6 +426,7 @@ namespace nkentseu {
 
 				// ── File différée : Queue / Drain ──────────────────────────
 				/**
+				 * @fn Queue
 				 * @brief Ajoute un événement de type T à la file d'attente différée.
 				 * @tparam T Type de l'événement.
 				 * @param event Événement à queue (copié par const reference).
@@ -465,6 +442,7 @@ namespace nkentseu {
 				template <typename T> void Queue(const T &event) noexcept;
 
 				/**
+				 * @fn Queue
 				 * @brief Version avec sémantique de move pour Queue().
 				 * @tparam T Type de l'événement.
 				 * @param event Événement à queue (déplacé pour éviter la copie).
@@ -475,23 +453,50 @@ namespace nkentseu {
 				// Pour les hôtes de script et le Blueprint : le type d'événement est désigné par son
 				// identifiant NkTypeRegistry (IdOf<T>() pour un type C++, RegisterDynamic pour un
 				// événement déclaré par un script). Corps dans NkGameplayEventBus.cpp.
-				//  - SubscribeRaw : `fn(utilisateur, evenement)` à chaque émission de ce type, typée
-				//    (Emit<T>) ou non (EmitRaw) ;
-				//  - EmitRaw : `evenement` pointe les octets d'un événement de ce type ; les abonnés
-				//    typés (Subscribe<T>) le reçoivent aussi.
 				// (25/11/2026, scripts-2) Les abonnés sans gabarit sont COPIÉS sous le verrou du bus, puis
 				// appelés verrou RENDU (EmitRaw et Emit<T>) : un rappel peut émettre à son tour, s'abonner
 				// ou se désabonner (un désabonné pendant l'émission reçoit encore CETTE émission, comme les
 				// événements de C#). Avant : interblocage (le verrou SRW n'est pas réentrant). Les abonnés
 				// typés (Subscribe<T>) tournent toujours sous le verrou de LEUR canal (NkEventChannel::Emit).
-				using NkRawEventFn = void (*)(void *utilisateur, const void *evenement);
+				/**
+				 * @typedef NkRawEventFn
+				 * @brief Rappel d'un abonné sans gabarit : `fn(userData, event)`.
+				 * @note `event` pointe les octets d'un événement du type abonné ; il ne vit que le temps de l'appel.
+				 */
+				using NkRawEventFn = void (*)(void *userData, const void *event);
 				static constexpr uint32 kMaxRawSubscribers = 128u;
-				SubscriptionId SubscribeRaw(NkComponentId typeId, NkRawEventFn fn, void *utilisateur) noexcept;
+				/**
+				 * @fn SubscribeRaw
+				 * @brief Abonne un rappel à un type d'événement désigné par son identifiant.
+				 *
+				 * Le rappel reçoit chaque émission de ce type, typée (Emit<T>) ou non (EmitRaw).
+				 * @param typeId   Identifiant du type dans NkTypeRegistry (IdOf<T>() ou RegisterDynamic).
+				 * @param fn       Rappel appelé, verrou du bus rendu (il peut émettre ou s'abonner).
+				 * @param userData Pointeur rendu tel quel au rappel ; le bus ne le possède pas.
+				 * @return L'identifiant d'abonnement à passer à UnsubscribeRaw ; 0 si fn est nul, si typeId
+				 *         est invalide ou si les kMaxRawSubscribers places sont prises.
+				 */
+				SubscriptionId SubscribeRaw(NkComponentId typeId, NkRawEventFn fn, void *userData) noexcept;
+				/**
+				 * @fn UnsubscribeRaw
+				 * @brief Retire un abonnement fait par SubscribeRaw ; l'ordre des autres est gardé.
+				 * @param id Identifiant rendu par SubscribeRaw ; un identifiant inconnu ou typé est ignoré.
+				 */
 				void UnsubscribeRaw(SubscriptionId id) noexcept;
-				void EmitRaw(NkComponentId typeId, const void *evenement) noexcept;
+				/**
+				 * @fn EmitRaw
+				 * @brief Émet tout de suite un événement désigné par son identifiant de type.
+				 *
+				 * Les abonnés sans gabarit ET les abonnés typés (Subscribe<T>) de ce type le reçoivent.
+				 * @param typeId Identifiant du type dans NkTypeRegistry.
+				 * @param event  Octets d'un événement de ce type ; rien n'est fait s'il est nul ou si
+				 *               typeId est invalide.
+				 */
+				void EmitRaw(NkComponentId typeId, const void *event) noexcept;
 
 				// ── Drain / Clear coordonnés sur tous les canaux ───────────
 				/**
+				 * @fn Drain
 				 * @brief Exécute tous les événements en file sur tous les canaux actifs.
 				 *
 				 * 🔹 Algorithme :
@@ -513,6 +518,7 @@ namespace nkentseu {
 				void Drain() noexcept;
 
 				/**
+				 * @fn Clear
 				 * @brief Vide toutes les files d'attente sans exécuter les événements.
 				 * @note Utile pour :
 				 *    • Changement de niveau/scene : annuler les événements en transit
@@ -522,6 +528,7 @@ namespace nkentseu {
 				void Clear() noexcept;
 
 				/**
+				 * @fn HasPending
 				 * @brief Vérifie s'il reste des événements en attente sur n'importe quel canal.
 				 * @return true si au moins un canal a !Empty(), false sinon.
 				 *
@@ -551,52 +558,52 @@ namespace nkentseu {
 				 *          tient dans storage[] — assertion compile-time pour sécurité.
 				 */
 				struct ChannelEntry {
-						/// TypeId du canal (via NkTypeRegistry::TypeId<T>())
+						// TypeId du canal (via NkTypeRegistry::TypeId<T>())
 						NkComponentId typeId = kInvalidComponentId;
 
-						/// Pointeur polymorphique vers l'interface IEventQueue
+						// Pointeur polymorphique vers l'interface IEventQueue
 						IEventQueue *queue = nullptr;
 
-						/// Buffer inline pour placement-new du canal — évite heap allocation
+						// Buffer inline pour placement-new du canal — évite heap allocation
 						uint8 storage[sizeof(NkEventChannel<int>) * 4] = {};
 				};
 
-				/// Nombre maximum de types d'événements distincts supportés
+				// Nombre maximum de types d'événements distincts supportés
 				static constexpr uint32 kMaxChannels = 256u;
 
-				/// Tableau fixe d'entrées de canaux — pas d'allocation dynamique
+				// Tableau fixe d'entrées de canaux — pas d'allocation dynamique
 				ChannelEntry mEntries[kMaxChannels] = {};
 
-				/// Nombre de canaux actuellement actifs (≤ kMaxChannels)
+				// Nombre de canaux actuellement actifs (≤ kMaxChannels)
 				uint32 mCount = 0;
 
-				/// Mutex pour thread-safety sur la gestion des canaux
+				// Mutex pour thread-safety sur la gestion des canaux
 				mutable threading::NkMutex mMutex;
 
-				/// (25/11/2026, scripts) Abonnés SANS GABARIT (SubscribeRaw), table fixe.
+				// (25/11/2026, scripts) Abonnés SANS GABARIT (SubscribeRaw), table fixe.
 				struct RawEntry {
 						NkComponentId typeId = kInvalidComponentId;
 						NkRawEventFn fn = nullptr;
-						void *utilisateur = nullptr;
+						void *userData = nullptr;
 						uint32 id = 0;
 				};
 				RawEntry mRaw[kMaxRawSubscribers] = {};
 				uint32 mRawCount = 0;
 				uint32 mRawNextId = 1;
 
-				/// (25/11/2026, scripts) Appelle les abonnés sans gabarit de `typeId` (verrou tenu).
-				/// (25/11/2026, scripts-2) Plus appelée par le bus : CopyRawNoLock puis CallRaw, verrou rendu.
-				void DispatchRawNoLock(NkComponentId typeId, const void *evenement) noexcept;
-				/// (25/11/2026, scripts-2) Un appel à faire, copié sous le verrou (sans initialiseur : la copie
-				/// sur la pile ne coûte rien quand personne n'écoute).
+				// (25/11/2026, scripts) Appelle les abonnés sans gabarit de `typeId` (verrou tenu).
+				// (25/11/2026, scripts-2) Plus appelée par le bus : CopyRawNoLock puis CallRaw, verrou rendu.
+				void DispatchRawNoLock(NkComponentId typeId, const void *event) noexcept;
+				// (25/11/2026, scripts-2) Un appel à faire, copié sous le verrou (sans initialiseur : la copie
+				// sur la pile ne coûte rien quand personne n'écoute).
 				struct RawCall {
 						NkRawEventFn fn;
-						void *utilisateur;
+						void *userData;
 				};
-				/// Copie (verrou TENU) les abonnés sans gabarit de `typeId` ; rend leur nombre.
+				// Copie (verrou TENU) les abonnés sans gabarit de `typeId` ; rend leur nombre.
 				uint32 CopyRawNoLock(NkComponentId typeId, RawCall *dst) const noexcept;
-				/// Appelle les `n` abonnés copiés (verrou RENDU).
-				static void CallRaw(const RawCall *appels, uint32 n, const void *evenement) noexcept;
+				// Appelle les `n` abonnés copiés (verrou RENDU).
+				static void CallRaw(const RawCall *calls, uint32 n, const void *event) noexcept;
 
 				/**
 				 * @brief Récupère ou crée un canal NkEventChannel<T> pour le type T.
@@ -639,6 +646,7 @@ namespace nkentseu {
 		// 🔗 Alias de compatibilité transitoire
 		// =====================================================================
 		/**
+		 * @typedef NkEventBus
 		 * @brief Alias pour migration progressive : NkEventBus → NkGameplayEventBus.
 		 * @deprecated Utiliser directement NkGameplayEventBus dans le nouveau code.
 		 *
@@ -763,34 +771,34 @@ namespace nkentseu {
 		// (25/11/2026, scripts-2) Le verrou du bus ne couvre plus que la recherche du canal et la copie des
 		// abonnés sans gabarit ; les rappels tournent verrou rendu (voir SubscribeRaw).
 		template <typename T> void NkGameplayEventBus::Emit(const T &event) noexcept {
-			RawCall bruts[kMaxRawSubscribers];
-			uint32 nbBruts = 0;
+			RawCall rawCalls[kMaxRawSubscribers];
+			uint32 rawCount = 0;
 			NkEventChannel<T> *ch = nullptr;
 			{
 				threading::NkScopedLockMutex lock(mMutex);
 				if (mRawCount != 0u) { // (25/11/2026, scripts) abonnés sans gabarit d'abord
-					nbBruts = CopyRawNoLock(NkTypeRegistry::Global().IdOf<T>(), bruts);
+					rawCount = CopyRawNoLock(NkTypeRegistry::Global().IdOf<T>(), rawCalls);
 				}
 				ch = Find<T>();
 			}
-			CallRaw(bruts, nbBruts, &event);
+			CallRaw(rawCalls, rawCount, &event);
 			if (ch) {
 				ch->Emit(event);
 			}
 		}
 
 		template <typename T> void NkGameplayEventBus::Emit(T &&event) noexcept {
-			RawCall bruts[kMaxRawSubscribers];
-			uint32 nbBruts = 0;
+			RawCall rawCalls[kMaxRawSubscribers];
+			uint32 rawCount = 0;
 			NkEventChannel<T> *ch = nullptr;
 			{
 				threading::NkScopedLockMutex lock(mMutex);
 				if (mRawCount != 0u) { // (25/11/2026, scripts) AVANT le déplacement de `event`
-					nbBruts = CopyRawNoLock(NkTypeRegistry::Global().IdOf<T>(), bruts);
+					rawCount = CopyRawNoLock(NkTypeRegistry::Global().IdOf<T>(), rawCalls);
 				}
 				ch = Find<T>();
 			}
-			CallRaw(bruts, nbBruts, &event);
+			CallRaw(rawCalls, rawCount, &event);
 			if (ch) {
 				ch->Emit(traits::NkForward<T>(event));
 			}
@@ -835,478 +843,6 @@ namespace nkentseu {
 			}
 			return nullptr;
 		}
-
-		// =====================================================================
-		// 📚 EXEMPLES D'UTILISATION COMPLETS ET DÉTAILLÉS
-		// =====================================================================
-		/**
-		 * @addtogroup NkGameplayEventBus_Examples
-		 * @{
-		 */
-
-		/**
-		 * @example 01_basic_subscribe_emit.cpp
-		 * @brief Souscription et émission basique d'événements gameplay.
-		 *
-		 * @code
-		 * #include "NKECS/Events/NkGameplayEventBus.h"
-		 *
-		 * using namespace nkentseu::ecs;
-		 *
-		 * // Définition d'un événement personnalisé
-		 * struct DamageEvent {
-		 *     NkEntityId target;
-		 *     float amount;
-		 *     NkEntityId source;  // Optionnel : qui a infligé les dégâts
-		 * };
-		 * NK_EVENT(DamageEvent)  // Macro documentaire, sans effet
-		 *
-		 * void Example_BasicUsage() {
-		 *     NkGameplayEventBus bus;
-		 *
-		 *     // ── Souscription à un événement avec lambda ─────────────────
-		 *     auto subId = bus.Subscribe<DamageEvent>(
-		 *         [](const DamageEvent& evt) {
-		 *             printf("Entity %u received %.1f damage from %u\n",
-		 *                    evt.target, evt.amount, evt.source);
-		 *             // Logique métier : appliquer les dégâts, jouer un son, etc.
-		 *         }
-		 *     );
-		 *
-		 *     // ── Émission immédiate (synchrone) ─────────────────────────
-		 *     bus.Emit<DamageEvent>({playerId, 25.0f, enemyId});
-		 *     // Le handler est appelé IMMÉDIATEMENT dans le thread courant
-		 *
-		 *     // ── Émission avec move sémantique (pour événements lourds) ─
-		 *     DamageEvent heavyEvent = BuildComplexDamageEvent();
-		 *     bus.Emit<DamageEvent>(std::move(heavyEvent));
-		 *     // heavyEvent est dans un état valide mais indéfini après l'appel
-		 *
-		 *     // ── Désabonnement ──────────────────────────────────────────
-		 *     bus.Unsubscribe<DamageEvent>(subId);
-		 *     // Les futures émissions de DamageEvent n'appelleront plus ce handler
-		 *
-		 *     // ── Souscription multiple au même type ─────────────────────
-		 *     auto sub1 = bus.Subscribe<DamageEvent>(LogDamageToConsole);
-		 *     auto sub2 = bus.Subscribe<DamageEvent>(ApplyArmorReduction);
-		 *     auto sub3 = bus.Subscribe<DamageEvent>(TriggerOnHitEffects);
-		 *     // Les trois handlers sont appelés dans l'ordre d'abonnement
-		 * }
-		 * @endcode
-		 */
-
-		/**
-		 * @example 02_deferred_queue_drain.cpp
-		 * @brief Utilisation du pattern Queue/Drain pour sécurité pendant l'itération.
-		 *
-		 * @code
-		 * #include "NKECS/Events/NkGameplayEventBus.h"
-		 * #include "NKECS/World/NkWorld.h"
-		 *
-		 * using namespace nkentseu::ecs;
-		 *
-		 * struct AreaDamageEvent {
-		 *     NkVec3 center;
-		 *     float radius;
-		 *     float damage;
-		 * };
-		 * NK_EVENT(AreaDamageEvent)
-		 *
-		 * void Example_DeferredEvents() {
-		 *     NkWorld world;
-		 *     NkGameplayEventBus bus;
-		 *
-		 *     // Handler qui peut modifier la structure du monde (détruire des entités)
-		 *     bus.Subscribe<AreaDamageEvent>(
-		 *         [&world](const AreaDamageEvent& evt) {
-		 *             // Query sur les entités dans la zone de dégâts
-		 *             for (auto [health, pos] : world.Query<Health, NkTransform>()) {
-		 *                 float dist = Distance(evt.center, pos->position);
-		 *                 if (dist <= evt.radius) {
-		 *                     health->value -= evt.damage;
-		 *                     if (health->value <= 0) {
-		 *                         // ⚠️ Destruction différée : sécurisée pendant l'itération
-		 *                         world.DestroyDeferred(pos->ownerEntity);
-		 *                     }
-		 *                 }
-		 *             }
-		 *         }
-		 *     );
-		 *
-		 *     // ── Scénario : explosion de grenade pendant une query ──────
-		 *     // On itère sur les entités pour détecter les grenades actives
-		 *     for (auto [grenade, pos] : world.Query<Grenade, NkTransform>()) {
-		 *         if (grenade->IsExploded()) {
-		 *             // ❌ NE PAS FAIRE : Emit immédiat pourrait modifier la query en cours
-		 *             // bus.Emit<AreaDamageEvent>({pos->position, 5.f, 30.f});
-		 *
-		 *             // ✅ FAIRE : Queue différé pour exécution après la boucle
-		 *             bus.Queue<AreaDamageEvent>({pos->position, 5.f, 30.f});
-		 *         }
-		 *     }
-		 *
-		 *     // ── Exécution des événements différés ──────────────────────
-		 *     // À appeler APRÈS toutes les itérations de query de la frame
-		 *     world.FlushDeferred();  // Applique les DestroyDeferred, AddDeferred, etc.
-		 *     bus.Drain();            // Exécute les événements en file
-		 *
-		 *     // ── Annulation d'événements différés (ex: changement de niveau)
-		 *     if (ShouldCancelPendingEvents()) {
-		 *         bus.Clear();  // Vide toutes les files sans exécuter
-		 *     }
-		 *
-		 *     // ── Vérification d'événements en attente (debug/optimisation)
-		 *     if (bus.HasPending()) {
-		 *         printf("Attention : %u événements en attente\n", / * comptage custom * /);
-		 *     }
-		 * }
-		 * @endcode
-		 */
-
-		/**
-		 * @example 03_handler_lifecycle.cpp
-		 * @brief Gestion avancée du cycle de vie des handlers (désabonnement, purge).
-		 *
-		 * @code
-		 * #include "NKECS/Events/NkGameplayEventBus.h"
-		 *
-		 * using namespace nkentseu::ecs;
-		 *
-		 * struct QuestCompletedEvent {
-		 *     uint32 questId;
-		 *     NkEntityId player;
-		 * };
-		 * NK_EVENT(QuestCompletedEvent)
-		 *
-		 * class QuestManager {
-		 *     NkGameplayEventBus& mBus;
-		 *     NkGameplayEventBus::SubscriptionId mQuestSubId;
-		 *
-		 * public:
-		 *     QuestManager(NkGameplayEventBus& bus) : mBus(bus) {
-		 *         // Souscription au démarrage du manager
-		 *         mQuestSubId = mBus.Subscribe<QuestCompletedEvent>(
-		 *             [this](const QuestCompletedEvent& evt) {
-		 *                 OnQuestCompleted(evt.questId, evt.player);
-		 *             }
-		 *         );
-		 *     }
-		 *
-		 *     ~QuestManager() {
-		 *         // Désabonnement à la destruction pour éviter les dangling callbacks
-		 *         mBus.Unsubscribe<QuestCompletedEvent>(mQuestSubId);
-		 *     }
-		 *
-		 * private:
-		 *     void OnQuestCompleted(uint32 questId, NkEntityId player) {
-		 *         // Logique métier : récompenses, dialogue, sauvegarde, etc.
-		 *     }
-		 * };
-		 *
-		 * void Example_HandlerLifecycle() {
-		 *     NkGameplayEventBus bus;
-		 *
-		 *     // ── Pattern RAII : souscription dans le constructeur, désabonnement dans le destructeur
-		 *     {
-		 *         QuestManager manager(bus);
-		 *         bus.Emit<QuestCompletedEvent>({42, playerId});  // Handler appelé
-		 *     }  // manager détruit → désabonnement automatique
-		 *
-		 *     bus.Emit<QuestCompletedEvent>({43, playerId});  // Aucun handler — silencieux
-		 *
-		 *     // ── Désabonnement conditionnel depuis un handler ───────────
-		 *     NkGameplayEventBus::SubscriptionId onceSubId = bus.Subscribe<QuestCompletedEvent>(
-		 *         [&bus, onceSubId](const QuestCompletedEvent& evt) {
-		 *             printf("Première complétion de quête %u\n", evt.questId);
-		 *             // Auto-désabonnement après première exécution
-		 *             bus.Unsubscribe<QuestCompletedEvent>(onceSubId);
-		 *         }
-		 *     );
-		 *
-		 *     bus.Emit<QuestCompletedEvent>({1, playerId});  // Appelée
-		 *     bus.Emit<QuestCompletedEvent>({2, playerId});  // Ignorée (handler désabonné)
-		 *
-		 *     // ── Purge des handlers inactifs lors du Drain() ────────────
-		 *     // Quand un handler est désabonné, il est marqué inactive mais pas supprimé
-		 *     // immédiatement pour éviter d'invalider l'itération en cours.
-		 *     // La purge effective a lieu au prochain Drain().
-		 *
-		 *     // Pour forcer la purge immédiate (rarement nécessaire) :
-		 *     bus.Drain();  // Exécute les événements en file ET purge les handlers inactifs
-		 * }
-		 * @endcode
-		 */
-
-		/**
-		 * @example 04_thread_safety_patterns.cpp
-		 * @brief Utilisation thread-safe de NkGameplayEventBus dans un contexte multi-thread.
-		 *
-		 * @code
-		 * #include "NKECS/Events/NkGameplayEventBus.h"
-		 * #include "NKThreading/NkThread.h"
-		 *
-		 * using namespace nkentseu::ecs;
-		 *
-		 * struct NetworkMessageEvent {
-		 *     uint32 playerId;
-		 *     NkString payload;  // String personnalisée (copiable)
-		 * };
-		 * NK_EVENT(NetworkMessageEvent)
-		 *
-		 * void Example_ThreadSafety() {
-		 *     NkGameplayEventBus bus;
-		 *
-		 *     // ── Handler appelé depuis le thread principal (game loop) ──
-		 *     bus.Subscribe<NetworkMessageEvent>(
-		 *         [](const NetworkMessageEvent& evt) {
-		 *             // Ce handler s'exécute dans le thread qui appelle Emit/Drain
-		 *             // Typiquement : thread principal du jeu
-		 *             ProcessNetworkMessage(evt.playerId, evt.payload);
-		 *         }
-		 *     );
-		 *
-		 *     // ── Thread réseau : émission depuis un worker thread ───────
-		 *     NkThread networkThread([&bus]() {
-		 *         while (networkRunning) {
-		 *             auto msg = ReceiveNetworkMessage();  // Bloquant
-		 *             if (msg.has_value()) {
-		 *                 // ✅ Thread-safe : Emit() acquiert le mutex interne
-		 *                 // ⚠️ Mais : le handler s'exécute dans CE thread (networkThread)
-		 *                 //    Si le handler accède à des données non thread-safe (ex: monde ECS),
-		 *                 //    cela peut causer des race conditions.
-		 *                 bus.Emit<NetworkMessageEvent>({msg->playerId, msg->payload});
-		 *             }
-		 *         }
-		 *     });
-		 *
-		 *     // ── Solution recommandée : Queue + Drain dans le thread principal
-		 *     // Thread réseau :
-		 *     NkThread networkThreadSafe([&bus]() {
-		 *         while (networkRunning) {
-		 *             auto msg = ReceiveNetworkMessage();
-		 *             if (msg.has_value()) {
-		 *                 // ✅ Queue est thread-safe et ne déclenche pas l'exécution
-		 *                 bus.Queue<NetworkMessageEvent>({msg->playerId, msg->payload});
-		 *             }
-		 *         }
-		 *     });
-		 *
-		 *     // Thread principal (game loop) :
-		 *     while (gameRunning) {
-		 *         UpdateGameLogic();
-		 *
-		 *         // ✅ Drain exécute les événements dans le thread principal
-		 *         //    → Les handlers accèdent aux données ECS en toute sécurité
-		 *         bus.Drain();
-		 *
-		 *         RenderFrame();
-		 *     }
-		 *
-		 *     networkThreadSafe.Join();
-		 *
-		 *     // ── Bonnes pratiques thread-safety :
-		 *     // • Préférer Queue/Drain pour découpler l'émission de l'exécution
-		 *     // • Documenter dans quel thread les handlers sont censés s'exécuter
-		 *     // • Éviter les handlers bloquants ou longs dans Emit() synchrone
-		 *     // • Pour les événements critiques temps-réel, envisager un bus dédié
-		 *     //   avec priorité ou thread-pool d'exécution
-		 * }
-		 * @endcode
-		 */
-
-		/**
-		 * @example 05_advanced_patterns.cpp
-		 * @brief Patterns avancés : filtrage, priorité, événement avec contexte.
-		 *
-		 * @code
-		 * #include "NKECS/Events/NkGameplayEventBus.h"
-		 *
-		 * using namespace nkentseu::ecs;
-		 *
-		 * // ── Pattern 1 : Événement avec contexte mutable pour accumulation ─
-		 * struct DamageCalculationEvent {
-		 *     float baseDamage;
-		 *     float finalDamage;  // Modifiable par les handlers
-		 *     NkEntityId attacker;
-		 *     NkEntityId target;
-		 *
-		 *     DamageCalculationEvent(float base, NkEntityId atk, NkEntityId tgt)
-		 *         : baseDamage(base), finalDamage(base), attacker(atk), target(tgt) {}
-		 * };
-		 * NK_EVENT(DamageCalculationEvent)
-		 *
-		 * void Example_MutableEvent() {
-		 *     NkGameplayEventBus bus;
-		 *
-		 *     // Handler 1 : bonus de critique
-		 *     bus.Subscribe<DamageCalculationEvent>(
-		 *         [](DamageCalculationEvent& evt) {  // Note : prend par référence non-const !
-		 *             if (IsCriticalHit(evt.attacker)) {
-		 *                 evt.finalDamage *= 2.0f;
-		 *             }
-		 *         }
-		 *     );
-		 *
-		 *     // Handler 2 : réduction d'armure
-		 *     bus.Subscribe<DamageCalculationEvent>(
-		 *         [](DamageCalculationEvent& evt) {
-		 *             float armor = GetArmor(evt.target);
-		 *             evt.finalDamage *= (100.f / (100.f + armor));
-		 *         }
-		 *     );
-		 *
-		 *     // Émission : les handlers modifient evt.finalDamage en chaîne
-		 *     DamageCalculationEvent evt(50.f, attackerId, targetId);
-		 *     bus.Emit<DamageCalculationEvent>(evt);  // Attention : passe par const T& par défaut !
-		 *     // Pour permettre la modification, il faudrait un bus spécialisé ou un wrapper mutable
-		 *
-		 *     // 🔹 Alternative recommandée : retour de valeur ou callback de finalisation
-		 *     float ComputeFinalDamage(float base, NkEntityId atk, NkEntityId tgt) {
-		 *         float result = base;
-		 *         if (IsCriticalHit(atk)) result *= 2.0f;
-		 *         float armor = GetArmor(tgt);
-		 *         result *= (100.f / (100.f + armor));
-		 *         return result;
-		 *     }
-		 * }
-		 *
-		 * // ── Pattern 2 : Filtrage par métadonnées dans le handler ───────
-		 * struct TaggedEvent {
-		 *     uint8 priority;  // 0 = basse, 255 = critique
-		 *     uint8 category;  // Bitmask de catégories
-		 *     // ... autres champs
-		 * };
-		 *
-		 * void Example_FilteredHandler() {
-		 *     NkGameplayEventBus bus;
-		 *
-		 *     // Handler qui ignore les événements basse priorité
-		 *     bus.Subscribe<TaggedEvent>(
-		 *         [](const TaggedEvent& evt) {
-		 *             if (evt.priority < 128) return;  // Skip basse priorité
-		 *             if (!(evt.category & CATEGORY_COMBAT)) return;  // Skip si pas combat
-		 *             ProcessHighPriorityCombatEvent(evt);
-		 *         }
-		 *     );
-		 *
-		 *     // 🔹 Alternative : créer des bus séparés par catégorie/priority
-		 *     // NkGameplayEventBus combatBus, uiBus, audioBus;
-		 *     // Plus de contrôle, mais plus de complexité de gestion
-		 * }
-		 *
-		 * // ── Pattern 3 : Événement avec callback de réponse (request/response)
-		 * template<typename ResponseT>
-		 * struct RequestEvent {
-		 *     NkFunction<void(const ResponseT&)> onResponse;  // Callback de réponse
-		 *     // ... champs de la requête
-		 * };
-		 *
-		 * void Example_RequestResponse() {
-		 *     NkGameplayEventBus bus;
-		 *
-		 *     // Handler qui traite une requête et appelle le callback de réponse
-		 *     bus.Subscribe<RequestEvent<int>>(
-		 *         [](const RequestEvent<int>& req) {
-		 *             int result = ComputeAnswer(req.data);
-		 *             if (req.onResponse) {
-		 *                 req.onResponse(result);  // Appel synchrone de la réponse
-		 *             }
-		 *         }
-		 *     );
-		 *
-		 *     // Émission avec callback de réponse
-		 *     bus.Emit<RequestEvent<int>>({
-		 *         .onResponse = [](int answer) {
-		 *             printf("Réponse reçue : %d\n", answer);
-		 *         },
-		 *         // ... autres champs
-		 *     });
-		 *
-		 *     // ⚠️ Attention : le callback onResponse s'exécute dans le thread
-		 *     // du handler, pas nécessairement dans le thread émetteur.
-		 *     // Pour un vrai async, utiliser Queue + futur/promise ou coroutine.
-		 * }
-		 * @endcode
-		 */
-
-		/**
-		 * @example 06_best_practices_pitfalls.cpp
-		 * @brief Bonnes pratiques et pièges courants avec NkGameplayEventBus.
-		 *
-		 * @code
-		 * // ✅ BONNES PRATIQUES
-		 *
-		 * // 1. Désabonner les handlers à la destruction de leur propriétaire
-		 * class MySystem {
-		 *     NkGameplayEventBus& bus;
-		 *     SubscriptionId subId;
-		 * public:
-		 *     MySystem(NkGameplayEventBus& b) : bus(b) {
-		 *         subId = bus.Subscribe<MyEvent>([this](auto& e) { OnEvent(e); });
-		 *     }
-		 *     ~MySystem() { bus.Unsubscribe<MyEvent>(subId); }  // ✅ Évite dangling callback
-		 * };
-		 *
-		 * // 2. Préférer Queue/Drain pour les événements pouvant modifier l'ECS
-		 * for (auto [comp] : world.Query<MyComp>()) {
-		 *     if (ShouldTriggerEvent(comp)) {
-		 *         bus.Queue<MyEvent>(BuildEvent(comp));  // ✅ Sécurisé
-		 *         // bus.Emit<MyEvent>(...);             // ❌ Risque d'invalidation d'itérateur
-		 *     }
-		 * }
-		 * world.FlushDeferred();
-		 * bus.Drain();  // ✅ Exécute dans un contexte sûr
-		 *
-		 * // 3. Garder les handlers légers et non-bloquants pour Emit() synchrone
-		 * bus.Subscribe<FrameEvent>([](auto&) {
-		 *     // ✅ Logique rapide : mise à jour de compteur, flag, etc.
-		 * });
-		 * // ❌ Éviter : I/O, allocations heap lourdes, locks externes dans Emit()
-		 *
-		 * // 4. Documenter le thread d'exécution attendu des handlers
-		 * /// @thread MainThread — ne pas appeler depuis un worker sans Queue/Drain
-		 * bus.Subscribe<RenderEvent>(OnRender);
-		 *
-		 * // 5. Utiliser HasPending() pour optimiser les frames vides
-		 * if (!bus.HasPending() && !world.HasPendingOps()) {
-		 *     SkipExpensiveUpdate();  // ✅ Optimisation safe
-		 * }
-		 *
-		 *
-		 * // ❌ PIÈGES À ÉVITER
-		 *
-		 * // 1. Conserver des pointeurs/références aux événements au-delà du handler
-		 * bus.Subscribe<MyEvent>([](const MyEvent& evt) {
-		 *     globalCache = &evt;  // ❌ Dangling pointer après retour du handler !
-		 * });
-		 * // ✅ Solution : copier les données nécessaires dans un contexte durable
-		 *
-		 * // 2. Désabonner un handler depuis son propre callback sans précaution
-		 * SubscriptionId selfSub;
-		 * selfSub = bus.Subscribe<MyEvent>([&bus, selfSub](auto&) {
-		 *     bus.Unsubscribe<MyEvent>(selfSub);  // ⚠️ Marquage OK, mais purge différée
-		 *     // Le handler peut encore être appelé une fois si dans une boucle d'émission
-		 * });
-		 * // ✅ Solution : utiliser un flag "oneShot" interne au handler si nécessaire
-		 *
-		 * // 3. Émettre depuis un thread worker avec Emit() sans synchronisation des données
-		 * NkThread worker([&bus, &world]() {
-		 *     bus.Emit<DataEvent>({world.GetCriticalData()});  // ❌ Race condition si world non thread-safe
-		 * });
-		 * // ✅ Solution : Queue depuis le worker, Drain dans le thread principal
-		 *
-		 * // 4. Oublier de drainer les événements différés
-		 * bus.Queue<MyEvent>(evt);
-		 * // ... sans jamais appeler bus.Drain() → l'événement n'est jamais traité
-		 * // ✅ Pattern : appeler Drain() systématiquement en fin de frame/update
-		 *
-		 * // 5. Confondre NkGameplayEventBus (gameplay) et EventBus (moteur)
-		 * // ❌ bus.Emit<NkKeyPressEvent>(...);  // NkKeyPressEvent est pour EventBus (Core)
-		 * // ✅ bus.Emit<PlayerJumpedEvent>(...);  // Événement gameplay métier
-		 * @endcode
-		 */
-
-		/** @} */ // end of NkGameplayEventBus_Examples group
 
 	} // namespace ecs
 } // namespace nkentseu

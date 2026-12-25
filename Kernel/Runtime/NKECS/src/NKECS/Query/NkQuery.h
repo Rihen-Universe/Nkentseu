@@ -1,4 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkQuery.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Les requêtes typées : parcourir les entités qui portent (ou non) une combinaison de composants.
+ * @ingroup ECSQuery
+ * @note Exemple compilé : Docs/exemples/Runtime/NKECS/monde.cpp (extrait « requete »). Exemples non compilés :
+ *       Docs/exemples/Runtime/NKECS/a_compiler/NkQuery.md
+ */
 // =============================================================================
 // Query/NkQuery.h
 // =============================================================================
@@ -57,12 +65,17 @@ namespace nkentseu {
 		// =====================================================================
 		// NkQueryResult<Ts...>
 		// =====================================================================
-		// Représente le résultat d'une requête sur le monde ECS.
-		// Les types `Ts` définissent les composants que l'on souhaite manipuler
-		// dans la boucle de traitement.
-		//
-		// La classe est généralement construite par `NkWorld::Query<Ts...>()`.
-		// Elle est non copiable mais déplaçable (retournée par valeur).
+		/**
+		 * @class NkQueryResult
+		 * @brief Une requête sur le monde : les entités qui ont tous les composants Ts, plus des filtres.
+		 *
+		 * Construite par NkWorld::Query<Ts...>(). With<T>() et Without<T>() ajoutent des filtres ;
+		 * ForEach et ForEachBatch parcourent les archétypes qui correspondent, au moment de l'appel.
+		 * @tparam Ts Composants passés à la fonction de parcours ; `const T` les passe en lecture.
+		 * @note Ne pas ajouter ni retirer de composant pendant un parcours : passer par
+		 *       NkWorld::AddDeferred ou un tampon de commandes.
+		 * @ingroup ECSQuery
+		 */
 		template <typename... Ts> class NkQueryResult {
 			public:
 				// -----------------------------------------------------------------
@@ -85,8 +98,12 @@ namespace nkentseu {
 				// Filtres additionnels (fluent API)
 				// -----------------------------------------------------------------
 
-				// Ajoute le composant `T` comme requis pour la requête.
-				// Modifie le masque `mFinalInclude` en conséquence.
+				/**
+				 * @fn With
+				 * @brief Exige aussi le composant T, sans le passer à la fonction de parcours.
+				 * @tparam T Composant exigé (const ignoré).
+				 * @return La requête elle-même, pour enchaîner les filtres.
+				 */
 				template <typename T> NkQueryResult &With() noexcept {
 					mWithFilter.Set(NkIdOf<std::remove_const_t<T>>());
 					// Recalcule le masque final.
@@ -96,7 +113,12 @@ namespace nkentseu {
 					return *this;
 				}
 
-				// Exclut les entités possédant le composant `T`.
+				/**
+				 * @fn Without
+				 * @brief Écarte les entités qui ont le composant T.
+				 * @tparam T Composant exclu (const ignoré).
+				 * @return La requête elle-même, pour enchaîner les filtres.
+				 */
 				template <typename T> NkQueryResult &Without() noexcept {
 					mWithoutFilter.Set(NkIdOf<std::remove_const_t<T>>());
 					return *this;
@@ -105,11 +127,12 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// ForEach : itération entité par entité
 				// -----------------------------------------------------------------
-				// Parcourt toutes les entités correspondant aux critères et appelle
-				// `fn` pour chacune.
-				//
-				// Signature de `fn` : void(NkEntityId, T1&, T2&, ...)
-				// Si un composant est qualifié `const T`, il sera passé en `const T&`.
+				/**
+				 * @fn ForEach
+				 * @brief Appelle fn pour chaque entité qui correspond, archétype par archétype.
+				 * @param fn Appelable `void(NkEntityId, T1&, T2&, ...)` ; un `const T` arrive en `const T&`.
+				 *           Il est appelé sur le fil courant, ligne après ligne.
+				 */
 				template <typename Fn> void ForEach(Fn &&fn) noexcept {
 					mGraph.ForEachMatching(mFinalInclude, mWithoutFilter, [&](NkArchetype *arch) noexcept {
 						const uint32 count = arch->Count();
@@ -135,12 +158,12 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// ForEachBatch : itération par archétype (accès aux tableaux bruts)
 				// -----------------------------------------------------------------
-				// Parcourt les archétypes compatibles et appelle `fn` une fois par
-				// archétype avec les pointeurs vers les tableaux de données.
-				//
-				// Signature de `fn` : void(uint32 count, const NkEntityId* entities,
-				//                          T1* comp1, T2* comp2, ...)
-				// Idéal pour du traitement vectorisé (SIMD) ou des calculs en masse.
+				/**
+				 * @fn ForEachBatch
+				 * @brief Appelle fn une fois par archétype non vide, avec ses tableaux de composants.
+				 * @param fn Appelable `void(uint32 count, const NkEntityId *entities, T1 *c1, T2 *c2, ...)` :
+				 *           count lignes, les tableaux sont contigus (bon pour le traitement en masse).
+				 */
 				template <typename Fn> void ForEachBatch(Fn &&fn) noexcept {
 					mGraph.ForEachMatching(mFinalInclude, mWithoutFilter, [&](NkArchetype *arch) noexcept {
 						const uint32 count = arch->Count();
@@ -155,7 +178,11 @@ namespace nkentseu {
 				// Utilitaires de statistiques
 				// -----------------------------------------------------------------
 
-				// Retourne le nombre total d'entités satisfaisant la requête.
+				/**
+				 * @fn Count
+				 * @brief Compte les entités qui correspondent (somme des archétypes compatibles).
+				 * @return Le nombre d'entités au moment de l'appel.
+				 */
 				[[nodiscard]] uint32 Count() const noexcept {
 					uint32 total = 0;
 					// On doit utiliser `const_cast` car `ForEachMatching` n'est pas const.
@@ -165,7 +192,11 @@ namespace nkentseu {
 					return total;
 				}
 
-				// Retourne l'identifiant de la première entité trouvée, ou `Invalid()`.
+				/**
+				 * @fn First
+				 * @brief La première entité trouvée (ligne 0 du premier archétype non vide).
+				 * @return Son identifiant, ou NkEntityId::Invalid() si aucune ne correspond.
+				 */
 				[[nodiscard]] NkEntityId First() const noexcept {
 					NkEntityId result = NkEntityId::Invalid();
 					const_cast<NkArchetypeGraph &>(mGraph).ForEachMatching(
@@ -177,7 +208,11 @@ namespace nkentseu {
 					return result;
 				}
 
-				// Vérifie si au moins une entité correspond à la requête.
+				/**
+				 * @fn Any
+				 * @brief Vrai si au moins une entité correspond.
+				 * @return Count() > 0.
+				 */
 				[[nodiscard]] bool Any() const noexcept {
 					return Count() > 0;
 				}
@@ -217,181 +252,3 @@ namespace nkentseu {
 
 	} // namespace ecs
 } // namespace nkentseu
-
-// =============================================================================
-// EXEMPLES D'UTILISATION DE NKQUERY.H
-// =============================================================================
-//
-// Les requêtes sont le moyen principal d'interagir avec les entités dans l'ECS.
-// Elles sont généralement créées via `world.Query<T...>()`.
-//
-// -----------------------------------------------------------------------------
-// Exemple 1 : Requête simple avec deux composants
-// -----------------------------------------------------------------------------
-/*
-	#include "NkECS/NkECS.h"
-
-	struct Position { float x, y, z; };
-	struct Velocity { float vx, vy, vz; };
-	NK_COMPONENT(Position);
-	NK_COMPONENT(Velocity);
-
-	void ExampleSimpleQuery() {
-		nkentseu::NkWorld world;
-
-		// Création de quelques entités.
-		for (int i = 0; i < 100; ++i) {
-			nkentseu::NkEntityId e = world.CreateEntity();
-			world.AddComponent<Position>(e, { (float)i, 0.0f, 0.0f });
-			if (i % 2 == 0) {
-				world.AddComponent<Velocity>(e, { 1.0f, 0.0f, 0.0f });
-			}
-		}
-
-		// Requête sur les entités ayant Position ET Velocity.
-		world.Query<Position, Velocity>().ForEach(
-			[](nkentseu::NkEntityId id, Position& pos, Velocity& vel) {
-				// Mise à jour de la position en fonction de la vélocité.
-				pos.x += vel.vx;
-				pos.y += vel.vy;
-				pos.z += vel.vz;
-			});
-
-		// Nombre d'entités traitées.
-		uint32 count = world.Query<Position, Velocity>().Count();
-		printf("Updated %u entities\n", count);
-	}
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 2 : Utilisation de With() et Without()
-// -----------------------------------------------------------------------------
-/*
-	#include "NkECS/NkECS.h"
-
-	struct Health { float value; };
-	struct Armor  { float value; };
-	struct Dead   {}; // tag
-	NK_COMPONENT(Health);
-	NK_COMPONENT(Armor);
-	NK_COMPONENT(Dead);
-
-	void ExampleWithWithout() {
-		nkentseu::NkWorld world;
-
-		// Création d'entités avec différentes combinaisons...
-		auto e1 = world.CreateEntity();
-		world.AddComponent<Health>(e1, {100});
-		world.AddComponent<Armor>(e1,  {50});
-
-		auto e2 = world.CreateEntity();
-		world.AddComponent<Health>(e2, {20});
-		world.AddComponent<Dead>(e2);
-
-		auto e3 = world.CreateEntity();
-		world.AddComponent<Health>(e3, {80});
-		world.AddComponent<Armor>(e3,  {30});
-		world.AddComponent<Dead>(e3);
-
-		// Requête : toutes les entités avec Health, mais SANS Dead,
-		// et on ajoute Armor comme requis supplémentaire via With.
-		world.Query<Health>()
-			.With<Armor>()
-			.Without<Dead>()
-			.ForEach([](nkentseu::NkEntityId id, Health& health) {
-				// Seule l'entité e1 sera traitée (Health + Armor, pas Dead).
-				printf("Entity %u has %f health\n", id.index, health.value);
-			});
-
-		// On peut aussi enchaîner plusieurs With/Without.
-		world.Query<Health>()
-			.Without<Dead>()
-			.Without<Armor>()
-			.ForEach([](nkentseu::NkEntityId id, Health& health) {
-				// Aucune entité ne correspond (e2 a Dead, e1 a Armor).
-			});
-	}
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 3 : Accès en lecture seule (const)
-// -----------------------------------------------------------------------------
-/*
-	#include "NkECS/NkECS.h"
-
-	struct Transform { float x, y, z; };
-	NK_COMPONENT(Transform);
-
-	void ExampleConstAccess() {
-		nkentseu::NkWorld world;
-		// ... remplissage ...
-
-		// Requête avec des composants const : garantit qu'on ne modifie pas.
-		world.Query<const Transform>().ForEach(
-			[](nkentseu::NkEntityId id, const Transform& t) {
-				// Lecture seule autorisée.
-				printf("Entity %u at (%f, %f, %f)\n", id.index, t.x, t.y, t.z);
-				// t.x = 10.0f; // Erreur de compilation.
-			});
-	}
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 4 : ForEachBatch pour traitement vectorisé
-// -----------------------------------------------------------------------------
-/*
-	#include "NkECS/NkECS.h"
-	#include <xmmintrin.h> // SSE intrinsics (exemple)
-
-	struct Position { float x, y, z, w; }; // aligné pour SIMD
-	NK_COMPONENT(Position);
-
-	void ExampleBatchSIMD() {
-		nkentseu::NkWorld world;
-		// ... peuplement ...
-
-		world.Query<Position>().ForEachBatch(
-			[](uint32 count, const nkentseu::NkEntityId* ids, Position* pos) {
-				// Traitement par blocs de 4 (SSE).
-				uint32 i = 0;
-				for (; i + 3 < count; i += 4) {
-					__m128 x = _mm_loadu_ps(&pos[i].x);
-					__m128 y = _mm_loadu_ps(&pos[i+1].x);
-					__m128 z = _mm_loadu_ps(&pos[i+2].x);
-					__m128 w = _mm_loadu_ps(&pos[i+3].x);
-					// ... opérations SIMD ...
-				}
-				// Traitement du reste.
-				for (; i < count; ++i) {
-					pos[i].x += 1.0f;
-				}
-			});
-	}
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 5 : Utilisation de First() et Any()
-// -----------------------------------------------------------------------------
-/*
-	#include "NkECS/NkECS.h"
-
-	struct Player {};
-	NK_COMPONENT(Player);
-
-	void ExampleFirstAny() {
-		nkentseu::NkWorld world;
-		// ... création d'entités ...
-
-		// Vérifie s'il existe au moins un joueur.
-		if (world.Query<Player>().Any()) {
-			// Récupère l'identifiant du premier joueur trouvé.
-			nkentseu::NkEntityId playerId = world.Query<Player>().First();
-			if (playerId.IsValid()) {
-				// Faire quelque chose avec le joueur.
-				printf("Found player entity: %u\n", playerId.index);
-			}
-		}
-	}
-*/
-
-// =============================================================================

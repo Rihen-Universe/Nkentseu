@@ -64,7 +64,7 @@ namespace nkentseu {
 
 			// -- Serialisation ------------------------------------------
 			NK_ReflectMeta_Serialize = 1ULL << 4,
-			NK_ReflectMeta_Transient = 1ULL << 5, // = NkMeta_NoSerialize
+			NK_ReflectMeta_Transient = 1ULL << 5, // = NK_MetaFlag_No_Serialize
 			NK_ReflectMeta_Serialize_Def = 1ULL << 6,
 
 			// -- Edition ------------------------------------------------

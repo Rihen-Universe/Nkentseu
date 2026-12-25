@@ -35,8 +35,13 @@ namespace nkentseu {
 		// =====================================================================
 		// NkEntityRecord
 		// =====================================================================
-		// Enregistrement de la position exacte d'une entité vivante dans le stockage.
-		// Stocké dans le NkEntityIndex pour un accès O(1) à l'entité.
+		/**
+		 * @struct NkEntityRecord
+		 * @brief La place d'une entité vivante dans le stockage : son archétype et sa ligne.
+		 * @note Gardé par NkEntityIndex pour un accès en temps constant. kInvalidArchetypeId : entité sans
+		 *       composant ; 0xFFFFFFFF : ligne invalide.
+		 * @ingroup ECSStorage
+		 */
 		struct NkEntityRecord {
 				// Identifiant de l'archétype où réside actuellement l'entité.
 				NkArchetypeId archetypeId = kInvalidArchetypeId;
@@ -49,9 +54,15 @@ namespace nkentseu {
 		// =====================================================================
 		// NkArchetype
 		// =====================================================================
-		// Représente un groupe homogène d'entités partageant la même combinaison
-		// de composants. Implémente un stockage SoA (Structure of Arrays) pour
-		// maximiser la localité spatiale et faciliter les optimisations SIMD.
+		/**
+		 * @class NkArchetype
+		 * @brief Les entités qui portent exactement la même combinaison de composants, rangées en colonnes :
+		 *        une NkComponentPool par composant, une ligne par entité.
+		 * @note Les lignes restent compactes : retirer une entité déplace la dernière ligne dans le trou
+		 *       (RemoveEntity rend l'entité déplacée, que l'appelant réinscrit dans NkEntityIndex).
+		 *       Non copiable, déplaçable. Exemples non compilés : Docs/exemples/Runtime/NKECS/a_compiler/NkArchetype.md
+		 * @ingroup ECSStorage
+		 */
 		class NkArchetype {
 			public:
 				// -----------------------------------------------------------------
@@ -111,51 +122,100 @@ namespace nkentseu {
 				// Sémantique de déplacement autorisée (pour les conteneurs)
 				// -----------------------------------------------------------------
 				NkArchetype(NkArchetype &&) noexcept = default;
+				/**
+				 * @fn operator=
+				 * @brief Affectation par déplacement (pools et entités passent à cet archétype).
+				 * @return Référence sur cet archétype.
+				 */
 				NkArchetype &operator=(NkArchetype &&) noexcept = default;
 
 				// -----------------------------------------------------------------
 				// Accesseurs (lecture seule)
 				// -----------------------------------------------------------------
+				/**
+				 * @fn Id
+				 * @brief Le numéro de l'archétype dans le graphe.
+				 * @return Ce numéro.
+				 */
 				[[nodiscard]] NkArchetypeId Id() const noexcept {
 					return mId;
 				}
 
+				/**
+				 * @fn Mask
+				 * @brief La signature de l'archétype : l'ensemble de ses composants.
+				 * @return Le masque.
+				 */
 				[[nodiscard]] const NkComponentMask &Mask() const noexcept {
 					return mMask;
 				}
 
+				/**
+				 * @fn Count
+				 * @brief Le nombre d'entités (de lignes).
+				 * @return Ce nombre.
+				 */
 				[[nodiscard]] uint32 Count() const noexcept {
 					return mSize;
 				}
 
+				/**
+				 * @fn Empty
+				 * @brief Dit si l'archétype n'a aucune entité.
+				 * @return true s'il est vide.
+				 */
 				[[nodiscard]] bool Empty() const noexcept {
 					return mSize == 0;
 				}
 
-				// Vérifie si le composant identifié par `cid` fait partie de l'archétype.
+				/**
+				 * @fn Has
+				 * @brief Dit si un composant fait partie de l'archétype.
+				 * @param cid Numéro du composant.
+				 * @return true s'il est dans la signature.
+				 */
 				[[nodiscard]] bool Has(NkComponentId cid) const noexcept {
 					return mMask.Has(cid);
 				}
 
-				// Retourne un pointeur vers la pool du composant `cid`, ou nullptr s'il est absent.
+				/**
+				 * @fn GetPool
+				 * @brief La colonne (pool) d'un composant.
+				 * @param cid Numéro du composant.
+				 * @return La pool, ou nullptr si le composant n'est pas dans l'archétype.
+				 */
 				[[nodiscard]] NkComponentPool *GetPool(NkComponentId cid) noexcept {
 					const uint32 idx = PoolIndex(cid);
 					return (idx != kInvalidPoolIndex) ? &mPools[idx] : nullptr;
 				}
 
-				// Version const du précédent.
+				/**
+				 * @fn GetPool
+				 * @brief La colonne (pool) d'un composant, en lecture seule.
+				 * @param cid Numéro du composant.
+				 * @return La pool, ou nullptr si le composant n'est pas dans l'archétype.
+				 */
 				[[nodiscard]] const NkComponentPool *GetPool(NkComponentId cid) const noexcept {
 					const uint32 idx = PoolIndex(cid);
 					return (idx != kInvalidPoolIndex) ? &mPools[idx] : nullptr;
 				}
 
-				// Récupère l'identifiant de l'entité située à la ligne `row`.
+				/**
+				 * @fn GetEntity
+				 * @brief L'entité d'une ligne.
+				 * @param row Ligne, inférieure à Count() (assertion).
+				 * @return L'identifiant de l'entité.
+				 */
 				[[nodiscard]] NkEntityId GetEntity(uint32 row) const noexcept {
 					NKECS_ASSERT(row < mSize);
 					return mEntityIds[row];
 				}
 
-				// Vue en lecture seule sur le tableau des identifiants d'entités.
+				/**
+				 * @fn Entities
+				 * @brief Les entités de l'archétype, dans l'ordre des lignes.
+				 * @return Une vue en lecture seule, valable jusqu'au prochain ajout ou retrait.
+				 */
 				[[nodiscard]] NkSpan<const NkEntityId> Entities() const noexcept {
 					return {mEntityIds, mSize};
 				}
@@ -164,8 +224,12 @@ namespace nkentseu {
 				// Mutations (ajout / suppression d'entités dans l'archétype)
 				// -----------------------------------------------------------------
 
-				// Ajoute une nouvelle entité avec tous ses composants construits par défaut.
-				// Retourne l'index de la ligne allouée.
+				/**
+				 * @fn AddEntity
+				 * @brief Ajoute une entité en dernière ligne, tous ses composants construits par défaut.
+				 * @param id Entité ajoutée.
+				 * @return Sa ligne.
+				 */
 				uint32 AddEntity(NkEntityId id) noexcept {
 					const uint32 row = mSize;
 
@@ -187,9 +251,13 @@ namespace nkentseu {
 					return row;
 				}
 
-				// Supprime une entité en utilisant la technique du swap‑remove (O(1)).
-				// L'entité située en dernière position est déplacée vers la ligne `row`.
-				// Retourne l'identifiant de l'entité déplacée, ou Invalid si aucune.
+				/**
+				 * @fn RemoveEntity
+				 * @brief Retire une ligne en temps constant : la dernière ligne vient boucher le trou.
+				 * @param row Ligne retirée, inférieure à Count() (assertion).
+				 * @return L'entité déplacée vers `row`, à réinscrire dans NkEntityIndex ;
+				 *         NkEntityId::Invalid() si `row` était la dernière ligne.
+				 */
 				NkEntityId RemoveEntity(uint32 row) noexcept {
 					NKECS_ASSERT(row < mSize);
 
@@ -217,9 +285,18 @@ namespace nkentseu {
 					return swappedEntity;
 				}
 
-				// Migre une entité depuis un autre archétype (`src`) vers celui‑ci.
-				// Les composants communs sont déplacés ; les nouveaux sont construits par défaut.
-				// Retourne la ligne où l'entité a été placée dans cet archétype.
+				/**
+				 * @fn MigrateFrom
+				 * @brief Fait passer une entité d'un autre archétype dans celui-ci, en dernière ligne.
+				 *
+				 * Les composants communs aux deux archétypes sont déplacés ; ceux qui manquent à la source sont
+				 * construits par défaut ; ceux que cet archétype n'a pas restent dans la source.
+				 * @param src      Archétype d'origine.
+				 * @param srcRow   Ligne de l'entité dans `src`.
+				 * @param entityId Entité déplacée.
+				 * @return Sa ligne dans cet archétype.
+				 * @note La ligne source n'est pas retirée : l'appelant le fait ensuite par src.RemoveEntity(srcRow).
+				 */
 				uint32 MigrateFrom(NkArchetype &src, uint32 srcRow, NkEntityId entityId) noexcept {
 					const uint32 dstRow = mSize;
 
@@ -249,9 +326,12 @@ namespace nkentseu {
 					return dstRow;
 				}
 
-				// Itère sur chaque ligne de l'archétype, en fournissant le numéro de ligne
-				// et l'identifiant de l'entité.
-				// Utile pour les opérations qui nécessitent l'ID en plus des composants.
+				/**
+				 * @fn ForEachRow
+				 * @brief Appelle une fonction pour chaque ligne, dans l'ordre.
+				 * @param fn Fonction appelée avec (uint32 ligne, NkEntityId entité) ; elle ne doit ni ajouter ni
+				 *           retirer de ligne.
+				 */
 				template <typename Fn> void ForEachRow(Fn &&fn) const noexcept {
 					for (uint32 row = 0; row < mSize; ++row) {
 						fn(row, mEntityIds[row]);
@@ -262,8 +342,13 @@ namespace nkentseu {
 				// Accès typé aux composants
 				// -----------------------------------------------------------------
 
-				// Récupère un pointeur vers le composant de type T à la ligne `row`.
-				// Retourne nullptr si le composant n'est pas présent dans l'archétype.
+				/**
+				 * @fn GetComponent
+				 * @brief Le composant T d'une ligne.
+				 * @tparam T Type du composant.
+				 * @param row Ligne.
+				 * @return Le composant, ou nullptr si T n'est pas dans l'archétype.
+				 */
 				template <typename T> [[nodiscard]] T *GetComponent(uint32 row) noexcept {
 					const NkComponentId cid = NkIdOf<T>();
 					NkComponentPool *pool = GetPool(cid);
@@ -273,7 +358,13 @@ namespace nkentseu {
 					return pool->AtTyped<T>(row);
 				}
 
-				// Version const du précédent.
+				/**
+				 * @fn GetComponent
+				 * @brief Le composant T d'une ligne, en lecture seule.
+				 * @tparam T Type du composant.
+				 * @param row Ligne.
+				 * @return Le composant, ou nullptr si T n'est pas dans l'archétype.
+				 */
 				template <typename T> [[nodiscard]] const T *GetComponent(uint32 row) const noexcept {
 					const NkComponentId cid = NkIdOf<T>();
 					const NkComponentPool *pool = GetPool(cid);
@@ -283,8 +374,12 @@ namespace nkentseu {
 					return pool->AtTyped<T>(row);
 				}
 
-				// Retourne un pointeur vers le tableau brut des composants de type T.
-				// Permet une itération ultra‑rapide ou des traitements SIMD.
+				/**
+				 * @fn ComponentData
+				 * @brief La colonne entière des composants T, contiguë (Count() éléments).
+				 * @tparam T Type du composant.
+				 * @return Le début du tableau, ou nullptr si T n'est pas dans l'archétype.
+				 */
 				template <typename T> [[nodiscard]] T *ComponentData() noexcept {
 					const NkComponentId cid = NkIdOf<T>();
 					NkComponentPool *pool = GetPool(cid);
@@ -294,7 +389,13 @@ namespace nkentseu {
 					return pool->Data<T>();
 				}
 
-				// Écrit (copie) une valeur dans le composant de type T à la ligne `row`.
+				/**
+				 * @fn SetComponent
+				 * @brief Copie une valeur dans le composant T d'une ligne ; sans effet si T n'est pas dans l'archétype.
+				 * @tparam T Type du composant.
+				 * @param row   Ligne.
+				 * @param value Valeur copiée.
+				 */
 				template <typename T> void SetComponent(uint32 row, const T &value) noexcept {
 					T *ptr = GetComponent<T>(row);
 					if (ptr != nullptr) {
@@ -366,11 +467,24 @@ namespace nkentseu {
 		// entities" : après destruction d'une entité, son ancien NkEntityId
 		// devient automatiquement invalide car la génération ne correspond plus.
 		// =====================================================================
+		/**
+		 * @class NkEntityIndex
+		 * @brief La table des entités : pour chaque index, sa génération, s'il est vivant, et sa place
+		 *        (archétype, ligne).
+		 * @note Libérer une entité augmente la génération de son index : tous les anciens NkEntityId qui
+		 *       la désignaient deviennent morts. Les index libérés sont repris en pile (le dernier libéré
+		 *       d'abord). kMaxEntities index au plus.
+		 * @ingroup ECSStorage
+		 */
 		class NkEntityIndex {
 			public:
 				// -----------------------------------------------------------------
 				// Entrée de la table
 				// -----------------------------------------------------------------
+				/**
+				 * @struct Entry
+				 * @brief Une case de la table : place, génération (0 : jamais allouée) et vie.
+				 */
 				struct Entry {
 						NkEntityRecord record; // Position actuelle (archétype + ligne)
 						uint32 gen = 0;		   // Génération courante (0 = jamais allouée)
@@ -380,8 +494,12 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Allocation d'un nouvel identifiant d'entité
 				// -----------------------------------------------------------------
-				// Réutilise un index libéré (via free list) ou étend le tableau.
-				// Retourne un NkEntityId valide ou Invalid() si plus de place.
+				/**
+				 * @fn Allocate
+				 * @brief Donne un identifiant d'entité vivante, sans place (record vide).
+				 * @return Un index libéré repris avec sa génération courante, sinon un index neuf de génération 1 ;
+				 *         NkEntityId::Invalid() si kMaxEntities index sont déjà pris.
+				 */
 				[[nodiscard]] NkEntityId Allocate() noexcept {
 					// Réutilisation d'un index précédemment libéré.
 					if (!mFreeList.Empty()) {
@@ -416,8 +534,12 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Libération d'une entité
 				// -----------------------------------------------------------------
-				// Invalide l'identifiant en incrémentant sa génération et marque
-				// l'index comme réutilisable.
+				/**
+				 * @fn Free
+				 * @brief Libère une entité : sa génération augmente et son index redevient disponible.
+				 * @param id Entité libérée ; sans effet si elle n'est pas vivante.
+				 * @note Ne touche pas aux archétypes : l'appelant a déjà retiré la ligne.
+				 */
 				void Free(NkEntityId id) noexcept {
 					if (!IsAlive(id)) {
 						return;
@@ -435,6 +557,12 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Test de validité d'un identifiant
 				// -----------------------------------------------------------------
+				/**
+				 * @fn IsAlive
+				 * @brief Dit si un identifiant désigne une entité vivante.
+				 * @param id Identifiant testé.
+				 * @return true s'il est valide, dans la table, vivant et de la génération courante.
+				 */
 				[[nodiscard]] bool IsAlive(NkEntityId id) const noexcept {
 					if (!id.IsValid() || id.index >= mNumEntries) {
 						return false;
@@ -446,6 +574,12 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Accès à l'enregistrement de position
 				// -----------------------------------------------------------------
+				/**
+				 * @fn GetRecord
+				 * @brief La place d'une entité vivante, modifiable.
+				 * @param id Entité.
+				 * @return Son enregistrement, ou nullptr si elle n'est pas vivante.
+				 */
 				[[nodiscard]] NkEntityRecord *GetRecord(NkEntityId id) noexcept {
 					if (!IsAlive(id)) {
 						return nullptr;
@@ -453,6 +587,12 @@ namespace nkentseu {
 					return &mEntries[id.index].record;
 				}
 
+				/**
+				 * @fn GetRecord
+				 * @brief La place d'une entité vivante, en lecture seule.
+				 * @param id Entité.
+				 * @return Son enregistrement, ou nullptr si elle n'est pas vivante.
+				 */
 				[[nodiscard]] const NkEntityRecord *GetRecord(NkEntityId id) const noexcept {
 					if (!IsAlive(id)) {
 						return nullptr;
@@ -463,6 +603,13 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Mise à jour de la position d'une entité
 				// -----------------------------------------------------------------
+				/**
+				 * @fn SetRecord
+				 * @brief Enregistre la nouvelle place d'une entité (après un ajout, une migration ou un swap-remove).
+				 * @param id          Entité ; sans effet si elle n'est pas vivante.
+				 * @param archetypeId Son archétype.
+				 * @param row         Sa ligne dans cet archétype.
+				 */
 				void SetRecord(NkEntityId id, NkArchetypeId archetypeId, uint32 row) noexcept {
 					if (!IsAlive(id)) {
 						return;
@@ -475,12 +622,23 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Statistiques
 				// -----------------------------------------------------------------
+				/**
+				 * @fn AliveCount
+				 * @brief Le nombre d'entités vivantes.
+				 * @return Index pris moins index libérés.
+				 */
 				[[nodiscard]] uint32 AliveCount() const noexcept {
 					return mNumEntries - static_cast<uint32>(mFreeList.Size());
 				}
 
 				// (25/11/2026) CONTRE-ÉPREUVE SEULEMENT (tests/test_free_list.cpp) : 256 rend
 				// l'ancienne liste plafonnée, 0 (défaut) la liste qui grandit.
+				/**
+				 * @fn SetLegacyFreeListCap
+				 * @brief Pour la contre-épreuve du banc test_free_list seulement : rétablit l'ancienne liste des
+				 *        index libres, plafonnée.
+				 * @param cap 256 : l'ancienne liste plafonnée ; 0 (défaut) : la liste qui grandit.
+				 */
 				void SetLegacyFreeListCap(uint32 cap) noexcept {
 					mFreeList.legacyCap = cap;
 				}
@@ -516,6 +674,12 @@ namespace nkentseu {
 					other.mFreeList = FreeList{};
 				}
 
+				/**
+				 * @fn operator=
+				 * @brief Affectation par déplacement : libère la table courante et prend celle de `other`.
+				 * @param other Table déplacée, laissée vide.
+				 * @return Référence sur cette table.
+				 */
 				NkEntityIndex &operator=(NkEntityIndex &&other) noexcept {
 					if (this != &other) {
 						nkentseu::memory::NkFree(mEntries);
@@ -571,6 +735,12 @@ namespace nkentseu {
 						FreeList(FreeList &&o) noexcept {
 							Take(o);
 						}
+						/**
+						 * @fn operator=
+						 * @brief Affectation par déplacement : libère le tas courant et prend le contenu de `o`.
+						 * @param o Liste déplacée, laissée vide.
+						 * @return Référence sur cette liste.
+						 */
 						FreeList &operator=(FreeList &&o) noexcept {
 							if (this != &o) {
 								nkentseu::memory::NkFree(heap);
@@ -580,7 +750,12 @@ namespace nkentseu {
 							}
 							return *this;
 						}
-						// prend le contenu de `o`, qui repart vide (sa contre-épreuve comprise)
+						/**
+						 * @fn Take
+						 * @brief Prend le contenu de `o` (places en ligne, tas, plafond de contre-épreuve).
+						 * @param o Liste qui repart vide, son plafond de contre-épreuve compris ; son tas n'est
+						 *          pas libéré, il change de propriétaire.
+						 */
 						void Take(FreeList &o) noexcept {
 							for (uint32 i = 0; i < kCapacity; ++i) {
 								data[i] = o.data[i];
@@ -595,6 +770,12 @@ namespace nkentseu {
 							o.legacyCap = 0;
 						}
 
+						/**
+						 * @fn PushBack
+						 * @brief Empile un index libéré : 256 places en ligne, puis un tas qui double.
+						 * @param v Index libéré ; perdu seulement si le tas ne peut grandir ou sous le plafond de
+						 *          contre-épreuve atteint.
+						 */
 						void PushBack(uint32 v) noexcept {
 							if (legacyCap != 0u && size >= legacyCap) {
 								return; // l'ancienne liste (contre-épreuve) : l'index est perdu
@@ -623,20 +804,39 @@ namespace nkentseu {
 							++size;
 						}
 
+						/**
+						 * @fn Back
+						 * @brief Le dernier index empilé, sans le retirer.
+						 * @return Cet index ; la liste ne doit pas être vide.
+						 */
 						[[nodiscard]] uint32 Back() const noexcept {
 							return size <= kCapacity ? data[size - 1] : heap[size - 1 - kCapacity];
 						}
 
+						/**
+						 * @fn PopBack
+						 * @brief Retire le dernier index empilé ; sans effet sur une liste vide.
+						 */
 						void PopBack() noexcept {
 							if (size > 0) {
 								--size;
 							}
 						}
 
+						/**
+						 * @fn Empty
+						 * @brief Dit si aucun index n'attend.
+						 * @return true si la liste est vide.
+						 */
 						[[nodiscard]] bool Empty() const noexcept {
 							return size == 0;
 						}
 
+						/**
+						 * @fn Size
+						 * @brief Le nombre d'index en attente.
+						 * @return Ce nombre.
+						 */
 						[[nodiscard]] uint32 Size() const noexcept {
 							return size;
 						}
@@ -674,187 +874,3 @@ namespace nkentseu {
 
 	} // namespace ecs
 } // namespace nkentseu
-
-// =============================================================================
-// EXEMPLES D'UTILISATION DE NKARCHETYPE.H
-// =============================================================================
-//
-// Les archétypes sont le fondement du stockage SoA. Ils ne sont généralement
-// pas manipulés directement par l'utilisateur, mais par NkWorld et NkArchetypeGraph.
-// Ces exemples illustrent leur fonctionnement interne.
-//
-// -----------------------------------------------------------------------------
-// Exemple 1 : Création manuelle d'un archétype et ajout d'entités
-// -----------------------------------------------------------------------------
-/*
-	#include "NkECS/Storage/NkArchetype.h"
-	#include "NkECS/Core/NkTypeRegistry.h"
-
-	// Composants de test.
-	struct Position { float x, y, z; };
-	struct Velocity { float vx, vy, vz; };
-	NK_COMPONENT(Position);
-	NK_COMPONENT(Velocity);
-
-	void ExampleManualArchetype() {
-		using namespace nkentseu::ecs;
-
-		// Construction d'un masque contenant Position et Velocity.
-		NkComponentMask mask;
-		mask.Set(NkIdOf<Position>());
-		mask.Set(NkIdOf<Velocity>());
-
-		// Création d'un archétype (en pratique géré par NkArchetypeGraph).
-		NkArchetype archetype(0, mask);
-
-		// Ajout de quelques entités.
-		NkEntityId e1 = {0, 1};
-		NkEntityId e2 = {1, 1};
-		uint32 row1 = archetype.AddEntity(e1);
-		uint32 row2 = archetype.AddEntity(e2);
-
-		// Accès aux composants et modification.
-		Position* p1 = archetype.GetComponent<Position>(row1);
-		if (p1) {
-			p1->x = 10.0f;
-			p1->y = 20.0f;
-		}
-
-		Velocity* v2 = archetype.GetComponent<Velocity>(row2);
-		if (v2) {
-			v2->vx = 1.0f;
-		}
-
-		// Itération sur toutes les entités de l'archétype.
-		archetype.ForEachRow([&](uint32 row, NkEntityId id) {
-			Position* p = archetype.GetComponent<Position>(row);
-			Velocity* v = archetype.GetComponent<Velocity>(row);
-			if (p && v) {
-				p->x += v->vx;  // mise à jour basique
-			}
-		});
-
-		// Suppression d'une entité (swap‑remove).
-		NkEntityId swapped = archetype.RemoveEntity(row1);
-		// `swapped` est l'entité qui a été déplacée pour combler le trou.
-	}
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 2 : Migration d'une entité entre archétypes
-// -----------------------------------------------------------------------------
-/*
-	#include "NkECS/Storage/NkArchetype.h"
-
-	void ExampleMigration() {
-		using namespace nkentseu::ecs;
-
-		// Création de deux archétypes : l'un avec Position seul, l'autre avec Position+Velocity.
-		NkComponentMask maskPos;
-		maskPos.Set(NkIdOf<Position>());
-
-		NkComponentMask maskPosVel;
-		maskPosVel.Set(NkIdOf<Position>());
-		maskPosVel.Set(NkIdOf<Velocity>());
-
-		NkArchetype archPos(0, maskPos);
-		NkArchetype archPosVel(1, maskPosVel);
-
-		// Ajout d'une entité dans le premier archétype.
-		NkEntityId e = {0, 1};
-		uint32 srcRow = archPos.AddEntity(e);
-		Position* p = archPos.GetComponent<Position>(srcRow);
-		p->x = 5.0f;
-
-		// Migration vers l'archétype contenant Velocity.
-		uint32 dstRow = archPosVel.MigrateFrom(archPos, srcRow, e);
-
-		// Suppression de l'entité de l'archétype source (nécessaire après migration).
-		archPos.RemoveEntity(srcRow);
-
-		// Maintenant l'entité a à la fois Position et Velocity.
-		Position* p2 = archPosVel.GetComponent<Position>(dstRow);
-		Velocity* v2 = archPosVel.GetComponent<Velocity>(dstRow);
-		// p2->x vaut 5.0f (conservé), v2 est default-construit.
-	}
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 3 : Utilisation de NkEntityIndex pour le suivi des entités
-// -----------------------------------------------------------------------------
-/*
-	#include "NkECS/Storage/NkArchetype.h"
-
-	void ExampleEntityIndex() {
-		using namespace nkentseu::ecs;
-
-		NkEntityIndex index;
-
-		// Allocation de deux entités.
-		NkEntityId e1 = index.Allocate();
-		NkEntityId e2 = index.Allocate();
-
-		assert(index.IsAlive(e1));
-		assert(index.IsAlive(e2));
-
-		// Association d'une position.
-		index.SetRecord(e1, 0, 10);  // archetypeId=0, row=10
-		index.SetRecord(e2, 1, 5);
-
-		// Récupération de l'enregistrement.
-		const NkEntityRecord* rec = index.GetRecord(e1);
-		if (rec) {
-			printf("Entity is in archetype %u at row %u\n", rec->archetypeId, rec->row);
-		}
-
-		// Destruction de e1.
-		index.Free(e1);
-		assert(!index.IsAlive(e1));
-
-		// Réallocation : l'ancien index peut être réutilisé, mais avec une génération incrémentée.
-		NkEntityId e3 = index.Allocate();
-		// e3.index peut être égal à e1.index, mais e3.gen > e1.gen.
-		// Ainsi, e1 reste invalide car sa génération ne correspond plus.
-
-		// Nombre d'entités vivantes.
-		uint32 alive = index.AliveCount(); // = 2 (e2 et e3)
-	}
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 4 : Accès direct aux données pour itération rapide
-// -----------------------------------------------------------------------------
-/*
-	#include "NkECS/Storage/NkArchetype.h"
-
-	void ExampleDirectDataAccess() {
-		using namespace nkentseu::ecs;
-
-		// Supposons un archétype contenant Position.
-		NkComponentMask mask;
-		mask.Set(NkIdOf<Position>());
-		NkArchetype arch(0, mask);
-
-		// Ajout de nombreuses entités...
-		for (int i = 0; i < 1000; ++i) {
-			arch.AddEntity({static_cast<uint32>(i), 1});
-		}
-
-		// Récupération du pointeur vers le tableau brut des Positions.
-		Position* positions = arch.ComponentData<Position>();
-		uint32 count = arch.Count();
-
-		// Itération ultra-rapide (compatible SIMD).
-		for (uint32 i = 0; i < count; ++i) {
-			positions[i].x += 1.0f;
-		}
-
-		// On peut aussi parcourir en même temps les EntityIds si besoin.
-		NkSpan<const NkEntityId> entities = arch.Entities();
-		for (uint32 i = 0; i < count; ++i) {
-			printf("Entity %u : x=%f\n", entities[i].index, positions[i].x);
-		}
-	}
-*/
-
-// =============================================================================

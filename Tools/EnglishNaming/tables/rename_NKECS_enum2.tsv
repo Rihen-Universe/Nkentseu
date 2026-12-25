@@ -1,0 +1,7 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKECS : seconde passe des valeurs d'énumération (25/12/2026), après rename_NKECS_enum.tsv : vecteurs et matrices d'un bloc (Vec2, Mat4). Écrite par nk_enum_values.py, appliquée par nk_rename.py --table sans --module ; à rejouer dans Noge et Nogee comme rename_NKECS_enum.tsv.
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Vec_2	NK_FieldType_Vec2		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Vec_3	NK_FieldType_Vec3		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Vec_4	NK_FieldType_Vec4		
+NKECS	enumerator	nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Mat_4	NK_FieldType_Mat4		

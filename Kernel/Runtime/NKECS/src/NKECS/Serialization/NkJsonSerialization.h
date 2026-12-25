@@ -1,3 +1,9 @@
+/**
+ * @file NkJsonSerialization.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief La sérialisation d'un composant seul dans une archive, par sa réflexion (typée ou par ComponentMeta).
+ * @ingroup ECSReflection
+ */
 // =============================================================================
 // FICHIER: NKECS/Serialization/NkJsonSerialization.h
 // MODULE : NKECS (Runtime)
@@ -30,7 +36,7 @@
 //   archive <-> JSON texte se fait via NKSerialization/JSON (NkJSONWriter /
 //   NkJSONReader) côté appelant.
 //
-//   Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — 2026-06-24 — Proprietary, free to use and modify.
+//   Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — 2026-06-24 — Proprietary, free to use and modify.
 // =============================================================================
 
 #pragma once
@@ -57,6 +63,7 @@ namespace nkentseu {
 			// 1. SERIALISATION D'UN COMPOSANT — API TYPE-SAFE (par type T)
 			// =====================================================================
 			/**
+			 * @fn SerializeComponent
 			 * @brief Sérialise une instance de composant T vers une archive.
 			 * @tparam T Type de composant réfléchi (déclaré via NK_REFLECT_BEGIN/END
 			 *           et enregistré via NkRegisterComponentReflection<T>()).
@@ -79,6 +86,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DeserializeComponent
 			 * @brief Désérialise une archive vers une instance de composant T.
 			 * @tparam T Type de composant réfléchi (voir SerializeComponent).
 			 * @param comp Instance à remplir.
@@ -104,6 +112,7 @@ namespace nkentseu {
 			// remplis par NkRegisterComponentReflection<T>() (pont P4).
 
 			/**
+			 * @fn SerializeComponentMeta
 			 * @brief Sérialise un composant via son ComponentMeta (type-erased).
 			 * @param meta Métadonnées du composant (doit porter le hook serialize).
 			 * @param comp Adresse de l'instance de composant.
@@ -120,6 +129,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DeserializeComponentMeta
 			 * @brief Désérialise un composant via son ComponentMeta (type-erased).
 			 * @param meta Métadonnées du composant (doit porter le hook deserialize).
 			 * @param comp Adresse de l'instance de composant à remplir.
@@ -136,8 +146,12 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ComponentHasReflection
 			 * @brief Vrai si le composant identifié par `id` expose la (de)sérialisation
 			 *        réfléchie (hooks branchés via NkRegisterComponentReflection).
+			 * @param id Identifiant du composant dans le registre global (NkTypeRegistry::Global()).
+			 * @return true si le composant est connu, a une classe réfléchie et ses deux crochets
+			 *         serialize et deserialize ; false sinon (y compris pour un id inconnu).
 			 */
 			NKECS_INLINE nk_bool ComponentHasReflection(NkComponentId id) noexcept {
 				const ComponentMeta *meta = NkTypeRegistry::Global().Get(id);

@@ -1,3 +1,10 @@
+/**
+ * @file NkReflectBridge.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le pont entre les composants de l'ECS et NKReflection / NKSerialization : enregistrer la réflexion d'un
+ *        composant et ses crochets d'archive.
+ * @ingroup ECSReflection
+ */
 // =============================================================================
 // FICHIER: NKECS/Reflect/NkReflectBridge.h
 // MODULE : NKECS (Runtime) -> NKReflection / NKSerialization (System)
@@ -35,7 +42,7 @@
 //   Zero-STL : aucune dependance std:: ; allocations via les conteneurs maison
 //   et les registres a stockage statique de NKReflection.
 //
-//   Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — 2026-06-24 — Proprietary, free to use and modify.
+//   Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — 2026-06-24 — Proprietary, free to use and modify.
 // =============================================================================
 
 #pragma once
@@ -69,78 +76,85 @@ namespace nkentseu {
 			// 1. MAPPING : NkFieldType (NKECS) -> NkTypeCategory (NKReflection)
 			// =============================================================
 			/**
+			 * @fn FieldTypeToCategory
 			 * @brief Convertit une categorie de champ ECS en categorie de
 			 *        type NKReflection.
 			 *
 			 * Les types mathematiques (Vec2/Vec3/Vec4/Quat/Mat4) et les
 			 * identifiants ECS (Entity/Component/Archetype) n'ont pas de
 			 * categorie scalaire NKReflection dediee : ils sont traites comme
-			 * des objets/structs (NK_STRUCT) ou des primitifs selon leur
+			 * des objets/structs (NK_TypeCategory_Struct) ou des primitifs selon leur
 			 * representation. Ici on les mappe sur la categorie la plus
 			 * proche pour la (de)serialisation generique.
+			 * @param t Catégorie du champ dans la réflexion de NKECS.
+			 * @return La catégorie NKReflection la plus proche (voir le corps pour chaque cas).
 			 */
 			NKECS_INLINE ::nkentseu::reflection::NkTypeCategory FieldTypeToCategory(NkFieldType t) noexcept {
 				using C = ::nkentseu::reflection::NkTypeCategory;
 				switch (t) {
-					case NkFieldType::Bool:
+					case NkFieldType::NK_FieldType_Bool:
 						return C::NK_TypeCategory_Bool;
-					case NkFieldType::Int8:
+					case NkFieldType::NK_FieldType_Int_8:
 						return C::NK_TypeCategory_Int_8;
-					case NkFieldType::Int16:
+					case NkFieldType::NK_FieldType_Int_16:
 						return C::NK_TypeCategory_Int_16;
-					case NkFieldType::Int32:
+					case NkFieldType::NK_FieldType_Int_32:
 						return C::NK_TypeCategory_Int_32;
-					case NkFieldType::Int64:
+					case NkFieldType::NK_FieldType_Int_64:
 						return C::NK_TypeCategory_Int_64;
-					case NkFieldType::UInt8:
+					case NkFieldType::NK_FieldType_U_Int_8:
 						return C::NK_TypeCategory_Uint_8;
-					case NkFieldType::UInt16:
+					case NkFieldType::NK_FieldType_U_Int_16:
 						return C::NK_TypeCategory_Uint_16;
-					case NkFieldType::UInt32:
+					case NkFieldType::NK_FieldType_U_Int_32:
 						return C::NK_TypeCategory_Uint_32;
-					case NkFieldType::UInt64:
+					case NkFieldType::NK_FieldType_U_Int_64:
 						return C::NK_TypeCategory_Uint_64;
-					case NkFieldType::Float32:
+					case NkFieldType::NK_FieldType_Float_32:
 						return C::NK_TypeCategory_Float_32;
-					case NkFieldType::Float64:
+					case NkFieldType::NK_FieldType_Float_64:
 						return C::NK_TypeCategory_Float_64;
-					case NkFieldType::String:
+					case NkFieldType::NK_FieldType_String:
 						return C::NK_TypeCategory_String;
 
 					// Identifiants ECS : entiers non signes 64/32 bits.
-					case NkFieldType::EntityId:
+					case NkFieldType::NK_FieldType_Entity_ID:
 						return C::NK_TypeCategory_Uint_64;
-					case NkFieldType::ComponentId:
+					case NkFieldType::NK_FieldType_Component_ID:
 						return C::NK_TypeCategory_Uint_32;
-					case NkFieldType::ArchetypeId:
+					case NkFieldType::NK_FieldType_Archetype_ID:
 						return C::NK_TypeCategory_Uint_32;
 
 					// Enum : traite comme entier (le serializer ecrit la valeur).
-					case NkFieldType::Enum:
-					case NkFieldType::Flags:
+					case NkFieldType::NK_FieldType_Enum:
+					case NkFieldType::NK_FieldType_Flags:
 						return C::NK_TypeCategory_Enum;
 
 					// Structures composites (vecteurs/mat/objets imbriques).
-					case NkFieldType::Vec2:
-					case NkFieldType::Vec3:
-					case NkFieldType::Vec4:
-					case NkFieldType::Quat:
-					case NkFieldType::Mat4:
-					case NkFieldType::Object:
+					case NkFieldType::NK_FieldType_Vec2:
+					case NkFieldType::NK_FieldType_Vec3:
+					case NkFieldType::NK_FieldType_Vec4:
+					case NkFieldType::NK_FieldType_Quat:
+					case NkFieldType::NK_FieldType_Mat4:
+					case NkFieldType::NK_FieldType_Object:
 						return C::NK_TypeCategory_Struct;
 
-					case NkFieldType::Array:
+					case NkFieldType::NK_FieldType_Array:
 						return C::NK_TypeCategory_Array;
 
-					case NkFieldType::Unknown:
+					case NkFieldType::NK_FieldType_Unknown:
 					default:
 						return C::NK_TypeCategory_Unknown;
 				}
 			}
 
 			/**
+			 * @fn FieldTypeIsScalar
 			 * @brief Vrai si le champ est un scalaire primitif/chaine/enum
 			 *        directement (de)serialisable par NkReflectSerializer.
+			 * @param t Catégorie du champ dans la réflexion de NKECS.
+			 * @return true si sa catégorie NKReflection va de NK_TypeCategory_Bool à NK_TypeCategory_Float_64, ou vaut
+			 *         NK_TypeCategory_String ou NK_TypeCategory_Enum.
 			 */
 			NKECS_INLINE bool FieldTypeIsScalar(NkFieldType t) noexcept {
 				using C = ::nkentseu::reflection::NkTypeCategory;
@@ -157,6 +171,14 @@ namespace nkentseu {
 			// NkProperty, et l'instance NkClass. Le tout est instancie une
 			// seule fois (premiere invocation de NkRegisterComponentReflection<T>()).
 
+			/**
+			 * @struct NkComponentReflectionStore
+			 * @brief Le bloc statique qui héberge, pour le composant T, ses NkType, ses NkProperty et
+			 *        son NkClass générés.
+			 * @tparam T Type du composant.
+			 * @note Un seul bloc par T (voir NkComponentStore) : NkClass garde des pointeurs sur ces
+			 *       tableaux, qui doivent donc vivre tout le programme. 64 champs au plus (kMaxFields).
+			 */
 			template <typename T> struct NkComponentReflectionStore {
 					static constexpr nk_usize kMaxFields = 64u;
 
@@ -174,15 +196,33 @@ namespace nkentseu {
 					nk_usize fieldCount = 0;
 					bool built = false;
 
+					/**
+					 * @fn TypeAt
+					 * @brief La case du NkType du champ i dans le tampon (construit sur place par l'appelant).
+					 * @param i Rang du champ, de 0 à kMaxFields - 1 (non vérifié).
+					 * @return Adresse de la case.
+					 */
 					::nkentseu::reflection::NkType *TypeAt(nk_usize i) {
 						return reinterpret_cast<::nkentseu::reflection::NkType *>(typeBuf) + i;
 					}
 
+					/**
+					 * @fn PropAt
+					 * @brief La case de la NkProperty du champ i dans le tampon (construite sur place par l'appelant).
+					 * @param i Rang du champ, de 0 à kMaxFields - 1 (non vérifié).
+					 * @return Adresse de la case.
+					 */
 					::nkentseu::reflection::NkProperty *PropAt(nk_usize i) {
 						return reinterpret_cast<::nkentseu::reflection::NkProperty *>(propBuf) + i;
 					}
 			};
 
+			/**
+			 * @fn NkComponentStore
+			 * @brief Le bloc de réflexion unique du composant T (variable statique locale).
+			 * @tparam T Type du composant.
+			 * @return Référence sur le bloc ; il est vide (cls nul) tant que la réflexion de T n'est pas enregistrée.
+			 */
 			template <typename T> NKECS_INLINE NkComponentReflectionStore<T> &NkComponentStore() {
 				static NkComponentReflectionStore<T> store;
 				return store;
@@ -194,6 +234,13 @@ namespace nkentseu {
 			// Branche ComponentMeta.serialize/deserialize sur le pont
 			// generique NkReflectSerializer en passant le reflectClass genere.
 
+			/**
+			 * @fn NkComponentSerializeHook
+			 * @brief Crochet ComponentMeta::serialize : écrit les champs réfléchis d'un T dans une archive.
+			 * @tparam T Type du composant.
+			 * @param comp Adresse d'un T.
+			 * @param ar   Archive qui reçoit les champs ; rien n'est écrit si la réflexion de T manque.
+			 */
 			template <typename T>
 			NKECS_INLINE void NkComponentSerializeHook(const void *comp, ::nkentseu::NkArchive &ar) {
 				const ::nkentseu::reflection::NkClass *cls = NkComponentStore<T>().cls;
@@ -202,6 +249,13 @@ namespace nkentseu {
 				}
 			}
 
+			/**
+			 * @fn NkComponentDeserializeHook
+			 * @brief Crochet ComponentMeta::deserialize : relit les champs réfléchis d'un T depuis une archive.
+			 * @tparam T Type du composant.
+			 * @param comp Adresse d'un T déjà construit, mis à jour champ par champ.
+			 * @param ar   Archive lue ; rien n'est lu si la réflexion de T manque.
+			 */
 			template <typename T>
 			NKECS_INLINE void NkComponentDeserializeHook(void *comp, const ::nkentseu::NkArchive &ar) {
 				const ::nkentseu::reflection::NkClass *cls = NkComponentStore<T>().cls;
@@ -214,6 +268,7 @@ namespace nkentseu {
 			// 4. CONSTRUCTION DU NkClass A PARTIR DES NkFieldInfo
 			// =============================================================
 			/**
+			 * @fn NkRegisterComponentReflection
 			 * @brief Genere (une fois) le NkClass NKReflection d'un composant
 			 *        T a partir de ses NkFieldInfo (NKECS/Reflect), puis
 			 *        renseigne ComponentMeta.reflectClass + hooks serialize/
@@ -270,22 +325,22 @@ namespace nkentseu {
 																	 cat);
 
 					// 4.b — NkProperty (acces direct par offset).
-					// (27/11/2026, ecs-std-6) Un champ EntityId prend le type REEL NkTypeOf<NkEntityId>() : sous le
+					// (27/11/2026, ecs-std-6) Un champ NK_FieldType_Entity_ID prend le type REEL NkTypeOf<NkEntityId>() : sous le
 					// type proxy (NK_TypeCategory_Uint_64), NkReflectSerializer ecrivait le Pack() BRUT et le relisait tel quel
 					// dans un autre monde (l'index d'une autre entite). Sous le type reel, il n'est plus ecrit par le
 					// pont generique : la table de correspondance de NkEntitySerialization.h l'ecrit en identifiant
 					// LOCAL au fichier et le recoud au chargement.
-					const NkType &typeChamp =
-						f.type == NkFieldType::EntityId ? ::nkentseu::reflection::NkTypeOf<NkEntityId>() : *fieldType;
+					const NkType &propType =
+						f.type == NkFieldType::NK_FieldType_Entity_ID ? ::nkentseu::reflection::NkTypeOf<NkEntityId>() : *fieldType;
 					NkProperty *prop =
-						new (store.PropAt(i)) NkProperty(f.name, typeChamp, static_cast<nk_usize>(f.offset), 0u);
+						new (store.PropAt(i)) NkProperty(f.name, propType, static_cast<nk_usize>(f.offset), 0u);
 
 					// 4.c — Metaflags : les bits NkMetaFlag (ECS) sont IDENTIQUES
 					// a NkReflectMeta (NKReflection) — pont 1:1 (cf. NkReflectMeta.h).
 					prop->AddMetaFlags(static_cast<nk_uint64>(f.metaFlags));
 
 					// 4.d — Range / tooltip / categorie / displayName.
-					if (f.HasFlag(NkMeta_Range)) {
+					if (f.HasFlag(NK_MetaFlag_Range)) {
 						prop->SetRange(f.minValue, f.maxValue);
 					}
 					if (f.tooltip) {
