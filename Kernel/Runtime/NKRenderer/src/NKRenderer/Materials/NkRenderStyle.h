@@ -1,4 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkRenderStyle.h
+ * @brief Les styles de rendu nommés par usage (réaliste, cartoon, stylisé) sur le même système de matériaux,
+ *        de lumières et d'ombres.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkRenderStyle.h -- les STYLES de rendu nommés par usage, sur UN seul socle.
 //

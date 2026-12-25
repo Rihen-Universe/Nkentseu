@@ -4,6 +4,12 @@
 // NkMaterialSystem.h  — NKRenderer v4.0  (Materials/)
 // Template + instance, catalogue PBR/NPR/Debug/Custom.
 // =============================================================================
+/**
+ * @file NkMaterialSystem.h
+ * @brief Le système des matériaux : modèles et instances, catalogue PBR, NPR, débogage et matériaux sur mesure.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRenderer/Core/NkTextureLibrary.h"
 #include "NKRenderer/Shader/NkShaderLibrary.h"

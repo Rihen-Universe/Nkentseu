@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkMaterialBindings.h
+ * @brief Les numéros de liaison du jeu de descripteurs des matériaux (set 2), écrits en un seul endroit.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    NkMaterialBindings.h
 // @Brief   Les numeros de binding du SET MATERIAU (set 2), en un seul endroit.

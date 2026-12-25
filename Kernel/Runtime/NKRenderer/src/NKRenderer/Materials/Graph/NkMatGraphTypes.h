@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkMatGraphTypes.h
+ * @brief Les types de prises et la bibliothèque de prototypes de nœuds des graphes de matériau, posés sur le cœur NKGraph.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    NkMatGraphTypes.h
 // @Brief   COUCHE 3 pour les materiaux : types de sockets et bibliotheque de

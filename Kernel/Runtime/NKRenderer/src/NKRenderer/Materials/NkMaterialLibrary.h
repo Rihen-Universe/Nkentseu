@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkMaterialLibrary.h
+ * @brief Le chargement, le cache (par identifiant d'actif, avec compte de références) et le rechargement à chaud
+ *        des matériaux .nkasset.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkMaterialLibrary.h  — NKRenderer Phase G
 //

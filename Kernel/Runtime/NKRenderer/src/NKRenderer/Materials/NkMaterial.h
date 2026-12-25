@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkMaterial.h
+ * @brief Le matériau manipulable (NkMaterial) qui réunit modèle et instance derrière des réglages enchaînés.
+ * @note En PBR tramé, SetAlbedo, SetRoughness et SetMetallic ne changent rien à l'écran : voir la note du fichier.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkMaterial.h  — NKRenderer v4.0  (Materials/)
 //

@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkMaterialAsset.h
+ * @brief Le format des matériaux enregistrés en fichiers .nkasset (en-tête, métadonnées, charge sérialisée).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkMaterialAsset.h  — NKRenderer Phase G
 //

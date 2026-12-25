@@ -1,4 +1,10 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkPeintureCarrosserie.h
+ * @brief La peinture de carrosserie définie une seule fois : base PBR, vernis et paillettes, lus par trois rendus.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // NKRenderer/Materials/NkPeintureCarrosserie.h (10/11/2026, rendu-realiste)
 //
 // LA PEINTURE DE CARROSSERIE : UNE SEULE DEFINITION, TROIS LECTEURS.

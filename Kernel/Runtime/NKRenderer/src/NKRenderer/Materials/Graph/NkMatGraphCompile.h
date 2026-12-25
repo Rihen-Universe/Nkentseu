@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkMatGraphCompile.h
+ * @brief Le compilateur des graphes de matériau : un graphe devient du NkSL, qui sert ensuite OpenGL, Vulkan,
+ *        DX11 et DX12.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    NkMatGraphCompile.h
 // @Brief   Le compilateur : un graphe de materiau -> du NkSL.
