@@ -258,6 +258,8 @@ def command_apply(options):
     for row in pending:
         print(f"{'(essai) ' if options.dry_run else ''}git mv {row.old_path} -> {row.new_path}")
         if not options.dry_run:
+            # (25/12/2026) Un dossier renommé (Noge : Monde -> World) : git mv ne crée pas le dossier d'arrivée.
+            os.makedirs(os.path.dirname(os.path.join(root, row.new_path)) or root, exist_ok=True)
             subprocess.run(["git", "-C", root, "mv", row.old_path, row.new_path], check=True)
 
     after = tracked_files(root) if not options.dry_run else files
