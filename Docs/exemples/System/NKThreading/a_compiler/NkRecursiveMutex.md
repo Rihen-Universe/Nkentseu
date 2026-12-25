@@ -6,6 +6,25 @@ Déplacés le 24/12/2026 depuis la fin de `Kernel/System/NKThreading/src/NKThrea
 compilé : chaque bloc est un fragment, à vérifier avant usage. Les compiler et les ranger avec les exemples
 compilés du module reste à faire.
 
+**Compilés le 25/12/2026 : `../mutex_recursif.cpp`** (sortie vérifiée par `../mutex_recursif.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- `std::vector`, `std::function`, `std::is_same_v`, `<type_traits>` : la bibliothèque standard n'entre pas dans le
+  code Nkentseu ; `NkVector`, un paramètre de modèle appelable, `traits::NkIsSame` à la place ;
+- `NkScopedLock` sans qualification est ambigu avec `using namespace nkentseu` ou `nkentseu::threading` (NKCore a le
+  même nom) : les exemples écrivent `nkentseu::threading::NkScopedLock verrou(mutex);` (le type du mutex est déduit) ;
+- `NkRecursiveMutex` est défini dans `NkMutex.h` ; `NkRecursiveMutex.h` ne contient que l'alias
+  `nkentseu::NkRecursiveMutex` ;
+- les macros `NKENTSEU_DISABLE_LEGACY_ALIASES` et `NKENTSEU_WARN_ON_LEGACY_USAGE` n'existent PAS dans le code : l'alias
+  est inconditionnel et sans avertissement de dépréciation. `NKENTSEU_USE_LEGACY_THREADING` (exemple 4) est un macro
+  du projet client, défini par le fragment lui-même ;
+- exemples 7, 8 (le schéma `using NkRecursiveMutex = ...;`) et 10 ne sont pas du code C++ compilable (CMake, schéma,
+  texte du guide) ; `docs/migration-threading.md` et `scripts/migrate_threading_namespace.py` n'existent pas ;
+  « entseu::NkRecursiveMutex » de l'étape 4 est une coquille pour `nkentseu::NkRecursiveMutex` ;
+- exemple 9 : `gtest` et `EXPECT_TRUE` n'existent pas dans le code Nkentseu ; le comportement récursif est
+  réellement exécuté, avec un second fil qui n'obtient le mutex qu'après le DEUXIÈME `Unlock` ;
+- l'affirmation « overhead inutile de 2-3x » (exemple 8) n'est pas mesurée par l'exemple.
+
 ```cpp fragment
 // ---------------------------------------------------------------------
 // Exemple 1 : Code legacy utilisant l'ancien alias

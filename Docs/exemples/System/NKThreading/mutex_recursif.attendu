@@ -1,0 +1,8 @@
+ancien nom : 5 prises du même verrou par le même fil
+nouveau nom : 5 prises du même verrou par le même fil
+lot traité : total 15, compteur simple : 3
+opérations par l'alias de namespace sync : 2
+alias identique au type cible : oui
+fonction générique sur les deux noms : 11
+un autre fil après un seul Unlock : bloqué, après le second : passe
+TryLock du même fil, mutex libre : obtenu

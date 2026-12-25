@@ -29,7 +29,8 @@
  * @brief Alias de compatibilité : NkRecursiveMutex accessible depuis nkentseu, à remplacer par nkentseu::threading.
  * @ingroup LegacyCompatibility
  * @note Exemple compilé : Docs/exemples/System/NKThreading/verrous.cpp
- * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkRecursiveMutex.md
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/mutex_recursif.cpp (les fragments de a_compiler/NkRecursiveMutex.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkRecursiveMutex.md (trace des fragments)
  */
 
 #pragma once
