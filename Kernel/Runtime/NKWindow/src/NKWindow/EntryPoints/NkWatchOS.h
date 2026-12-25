@@ -30,6 +30,7 @@ namespace nkentseu {
 // ---------------------------------------------------------------------------
 
 /**
+ * @struct NkWatchOSArgs
  * @brief Arguments globaux watchOS : identifiant de paquet, version, build, dossier de cache et arguments du processus.
  * @ingroup NKWindow
  */

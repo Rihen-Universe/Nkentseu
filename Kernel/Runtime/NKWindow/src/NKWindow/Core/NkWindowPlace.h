@@ -67,6 +67,7 @@ namespace nkentseu {
 	class NkWindow;
 
 	/**
+	 * @struct NkPlaceScreen
 	 * @brief Un écran tel que la place le voit : nom système, rectangle, zone de travail (sans la barre des tâches ; nulle = le rectangle entier) et caractère principal.
 	 * @note Coordonnées du bureau virtuel.
 	 * @ingroup NKWindow
@@ -79,6 +80,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkPlaceWindow
 	 * @brief Place d'une fenêtre : rectangle normal (Win32 : extérieur, cadre compris ; ailleurs : position extérieure et taille client), écran qui le portait, rectangle de cet écran à l'enregistrement et état agrandi.
 	 * @ingroup NKWindow
 	 */
@@ -91,6 +93,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @enum NkPlaceVerdict
 	 * @brief Verdict de la garde sur une place retenue.
 	 * @note None : rien de retenu ou illisible, la fenêtre garde la place de sa configuration. Intact : entièrement visible, rendue telle quelle. Screen_Gone : l'écran retenu n'existe plus, ramenée sur l'écran principal. Restored : l'écran est là mais la fenêtre en débordait, ramenée entièrement dessus.
 	 * @ingroup NKWindow
@@ -103,6 +106,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @fn NkPlaceVerdictName
 	 * @brief Donne le nom d'un verdict, pour les journaux et les bancs.
 	 * @param v Verdict.
 	 * @return Le nom du verdict.
@@ -110,6 +114,7 @@ namespace nkentseu {
 	const char *NkPlaceVerdictName(NkPlaceVerdict v) noexcept;
 
 	/**
+	 * @fn NkPlaceRestore
 	 * @brief La garde, fonction pure : calcule la place à rendre, vu les écrans branchés.
 	 * @param retained Place retenue.
 	 * @param screens Écrans branchés.
@@ -122,12 +127,14 @@ namespace nkentseu {
 								  NkPlaceWindow &returned) noexcept;
 
 	/**
+	 * @fn NkPlaceWrite
 	 * @brief Écrit le texte d'une place (le contenu du fichier .place).
 	 * @param place Place à écrire.
 	 * @return Le texte de la place.
 	 */
 	NkString NkPlaceWrite(const NkPlaceWindow &place) noexcept;
 	/**
+	 * @fn NkPlaceRead
 	 * @brief Relit une place depuis son texte.
 	 * @param text Texte du fichier .place.
 	 * @param place Reçoit la place lue.
@@ -136,6 +143,7 @@ namespace nkentseu {
 	bool NkPlaceRead(const char *text, NkPlaceWindow &place) noexcept;
 
 	/**
+	 * @fn NkPlaceMainWindow
 	 * @brief Dit si la configuration décrit une fenêtre principale (voir l'en-tête : qui n'a pas de place).
 	 * @param config Configuration de la fenêtre.
 	 * @return true si la fenêtre est principale.
@@ -143,6 +151,7 @@ namespace nkentseu {
 	bool NkPlaceMainWindow(const NkWindowConfig &config) noexcept;
 
 	/**
+	 * @fn NkPlaceAllowed
 	 * @brief Dit si cette fenêtre lit et écrit sa place dans ce processus : principale, et ni banc, ni sonde, ni taille imposée, ni NK_PLACE=0.
 	 * @param config Configuration de la fenêtre.
 	 * @param reason Reçoit le motif d'un refus ; peut être nullptr.
@@ -151,6 +160,7 @@ namespace nkentseu {
 	bool NkPlaceAllowed(const NkWindowConfig &config, const char **reason = nullptr) noexcept;
 
 	/**
+	 * @fn NkPlacePath
 	 * @brief Donne le fichier de la place de cette fenêtre.
 	 * @param config Configuration de la fenêtre.
 	 * @return Le chemin, vide si aucun dossier de réglages n'est connu.
@@ -158,6 +168,7 @@ namespace nkentseu {
 	NkString NkPlacePath(const NkWindowConfig &config) noexcept;
 
 	/**
+	 * @fn NkPlaceLoad
 	 * @brief Lit la place retenue.
 	 * @param config Configuration de la fenêtre.
 	 * @param place Reçoit la place lue.
@@ -166,6 +177,7 @@ namespace nkentseu {
 	bool NkPlaceLoad(const NkWindowConfig &config, NkPlaceWindow &place) noexcept;
 
 	/**
+	 * @fn NkPlaceSave
 	 * @brief Écrit la place, en créant le dossier au besoin.
 	 * @param config Configuration de la fenêtre.
 	 * @param place Place à écrire.
@@ -174,6 +186,7 @@ namespace nkentseu {
 	bool NkPlaceSave(const NkWindowConfig &config, const NkPlaceWindow &place) noexcept;
 
 	/**
+	 * @fn NkPlaceMutation
 	 * @brief Dit si NK_PLACE_MUTATION vaut name (contre-épreuves du banc : « sans-sauvegarde », « sans-ramener »).
 	 * @param name Nom de la mutation.
 	 * @return true si la mutation est posée.
@@ -181,17 +194,20 @@ namespace nkentseu {
 	bool NkPlaceMutation(const char *name) noexcept;
 
 	/**
+	 * @fn NkPlaceLastVerdict
 	 * @brief Donne le dernier verdict rendu à une ouverture de fenêtre dans ce processus (bancs, journal).
 	 * @return Le dernier verdict.
 	 */
 	NkPlaceVerdict NkPlaceLastVerdict() noexcept;
 	/**
+	 * @fn NkPlaceRecordVerdict
 	 * @brief Enregistre le verdict d'une ouverture, que NkPlaceLastVerdict rendra.
 	 * @param v Verdict à enregistrer.
 	 */
 	void NkPlaceRecordVerdict(NkPlaceVerdict v) noexcept;
 
 	/**
+	 * @fn NkPlaceReturnGeneric
 	 * @brief Voie générique (X11, macOS) : rend la place à la fenêtre par la seule interface publique de NkWindow ; à appeler à la fin de Create.
 	 * @param window Fenêtre qui vient d'être créée.
 	 * @param config Configuration de la fenêtre.
@@ -199,6 +215,7 @@ namespace nkentseu {
 	 */
 	void NkPlaceReturnGeneric(NkWindow &window, const NkWindowConfig &config) noexcept;
 	/**
+	 * @fn NkPlaceRetainGeneric
 	 * @brief Voie générique (X11, macOS) : retient la place de la fenêtre par la seule interface publique de NkWindow ; à appeler au début de Close.
 	 * @param window Fenêtre qui se ferme.
 	 * @param config Configuration de la fenêtre.

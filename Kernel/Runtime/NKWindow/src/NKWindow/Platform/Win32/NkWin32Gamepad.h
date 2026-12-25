@@ -102,23 +102,28 @@ namespace nkentseu {
 	namespace nk_xinput_dyn {
 
 		/**
+		 * @typedef FnGetState
 		 * @brief Type de `XInputGetState` (état d'une manette), chargé dynamiquement.
 		 */
 		typedef DWORD(WINAPI *FnGetState)(DWORD, XINPUT_STATE *);
 		/**
+		 * @typedef FnSetState
 		 * @brief Type de `XInputSetState` (vibration d'une manette), chargé dynamiquement.
 		 */
 		typedef DWORD(WINAPI *FnSetState)(DWORD, XINPUT_VIBRATION *);
 		/**
+		 * @typedef FnGetCaps
 		 * @brief Type de `XInputGetCapabilities` (capacités d'une manette), chargé dynamiquement.
 		 */
 		typedef DWORD(WINAPI *FnGetCaps)(DWORD, DWORD, XINPUT_CAPABILITIES *);
 		/**
+		 * @typedef FnGetBat
 		 * @brief Type de `XInputGetBatteryInformation` (batterie d'une manette), chargé dynamiquement.
 		 */
 		typedef DWORD(WINAPI *FnGetBat)(DWORD, BYTE, XINPUT_BATTERY_INFORMATION *);
 
 		/**
+		 * @fn Module
 		 * @brief La DLL XInput chargée (statique) ; nulle tant qu'aucune n'a été trouvée.
 		 * @return Une référence vers le module.
 		 */
@@ -128,6 +133,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn PGet
 		 * @brief Le pointeur vers `XInputGetState` (statique, nul si absent).
 		 * @return Une référence vers le pointeur.
 		 */
@@ -137,6 +143,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn PSet
 		 * @brief Le pointeur vers `XInputSetState` (statique, nul si absent).
 		 * @return Une référence vers le pointeur.
 		 */
@@ -146,6 +153,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn PCaps
 		 * @brief Le pointeur vers `XInputGetCapabilities` (statique, nul si absent).
 		 * @return Une référence vers le pointeur.
 		 */
@@ -155,6 +163,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn PBattery
 		 * @brief Le pointeur vers `XInputGetBatteryInformation` (statique, nul si absent, par exemple avec XInput9_1_0).
 		 * @return Une référence vers le pointeur.
 		 */
@@ -164,6 +173,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn EnsureLoaded
 		 * @brief Charge XInput une seule fois : essaie XInput1_4, XInput1_3 puis XInput9_1_0 et retient la première DLL trouvée.
 		 */
 		inline void EnsureLoaded() noexcept {
@@ -194,6 +204,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn GetState
 		 * @brief Lit l'état d'une manette XInput ; ERROR_DEVICE_NOT_CONNECTED si XInput est absent.
 		 * @param userIndex L'indice de la manette.
 		 * @param state Reçoit l'état de la manette.
@@ -205,6 +216,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn SetState
 		 * @brief Règle la vibration d'une manette XInput ; ERROR_DEVICE_NOT_CONNECTED si XInput est absent.
 		 * @param userIndex L'indice de la manette.
 		 * @param vibration Les vitesses des moteurs à appliquer.
@@ -216,6 +228,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn GetCaps
 		 * @brief Lit les capacités d'une manette XInput ; ERROR_DEVICE_NOT_CONNECTED si XInput est absent.
 		 * @param userIndex L'indice de la manette.
 		 * @param flags Les drapeaux de XInputGetCapabilities.
@@ -228,6 +241,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn GetBattery
 		 * @brief Lit la batterie d'une manette XInput ; ERROR_NOT_SUPPORTED si la fonction est absente (XInput9_1_0).
 		 * @param userIndex L'indice de la manette.
 		 * @param devType Le type de périphérique (BATTERY_DEVTYPE_*).
@@ -248,6 +262,7 @@ namespace nkentseu {
 	// =========================================================================
 
 	/**
+	 * @fn NkXI_NormAxis
 	 * @brief Normalise un axe XInput dans [-1, 1] (divise par 32767 si positif, par 32768 sinon).
 	 * @param raw La valeur brute de l'axe.
 	 * @return La valeur normalisée.
@@ -257,6 +272,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkXI_Deadzone
 	 * @brief Normalise un axe XInput en rendant 0 dans la zone morte.
 	 * @param raw La valeur brute de l'axe.
 	 * @param dz Le rayon de la zone morte, dans l'unité brute.
@@ -267,6 +283,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkXI_Trigger
 	 * @brief Normalise une gâchette XInput dans [0, 1] au-dessus de sa zone morte.
 	 * @param raw La valeur brute de la gâchette (0 à 255).
 	 * @param dz Le seuil de la zone morte.
@@ -287,6 +304,7 @@ namespace nkentseu {
 	// =========================================================================
 
 	/**
+	 * @fn NkWin32IsXInputVID
 	 * @brief Dit si un identifiant de constructeur (VID) est dans la liste des fabricants de manettes XInput (Microsoft, Mad Catz, PDP, Razer, PowerA, Harmonix).
 	 * @param vid L'identifiant de constructeur USB.
 	 * @return Vrai si le VID est connu comme XInput, faux sinon.
@@ -308,6 +326,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkWin32IsXInputGUID
 	 * @brief Retourne true si le GUID produit DirectInput correspond à un device XInput
 	 * @param productGuid Le GUID produit donné par DirectInput (son VID est dans les 16 bits hauts de Data1).
 	 * @return Vrai si le constructeur est connu comme XInput, faux sinon.
@@ -324,6 +343,7 @@ namespace nkentseu {
 	// =========================================================================
 
 	/**
+	 * @struct NkDIDeviceContext
 	 * @brief Contexte d'un périphérique DirectInput : son objet, ses GUID, son nom, ses nombres de boutons et d'axes, et son état courant et précédent.
 	 */
 	struct NkDIDeviceContext {
@@ -345,6 +365,7 @@ namespace nkentseu {
 	// =========================================================================
 
 	/**
+	 * @struct NkDIAxisCollector
 	 * @brief Données de l'énumération des axes : le périphérique et le nombre d'axes trouvés.
 	 */
 	struct NkDIAxisCollector {
@@ -353,6 +374,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @fn NkDIEnumAxesCallback
 	 * @brief Rappel d'énumération DirectInput : règle la plage de chaque axe à [-32768, 32767] et les compte.
 	 * @param doi L'objet énuméré.
 	 * @param pvRef Un NkDIAxisCollector.
@@ -379,6 +401,7 @@ namespace nkentseu {
 	// =========================================================================
 
 	/**
+	 * @struct NkDIEnumCtx
 	 * @brief Données de l'énumération des périphériques : l'interface DirectInput, le tableau de sortie et le nombre maximal de périphériques.
 	 */
 	struct NkDIEnumCtx {
@@ -388,6 +411,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @fn NkDIEnumDevicesCallback
 	 * @brief Rappel d'énumération DirectInput : crée et ajoute chaque périphérique non XInput au tableau, jusqu'au maximum.
 	 * @param ddi Le périphérique énuméré.
 	 * @param pvRef Un NkDIEnumCtx.
@@ -462,6 +486,7 @@ namespace nkentseu {
 	// =========================================================================
 
 	/**
+	 * @fn NkDI_NormAxis
 	 * @brief Normalise un axe DirectInput dans [-1, 1] (divise par 32767 si positif, par 32768 sinon).
 	 * @param raw La valeur brute de l'axe, dans [-32768, 32767].
 	 * @return La valeur normalisée.
@@ -472,6 +497,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkDI_FillSnapshot
 	 * @brief Remplit un instantané de gamepad depuis l'état DirectInput d'un périphérique (boutons, axes et croix).
 	 * @param dc Le contexte du périphérique, dont `state` est lu.
 	 * @param slotIndex L'indice du slot, écrit dans `s.info.index`.
@@ -595,6 +621,7 @@ namespace nkentseu {
 	// =========================================================================
 
 	/**
+	 * @class NkWin32Gamepad
 	 * @brief Gamepads Windows : XInput et DirectInput ensemble, les périphériques XInput étant exclus de DirectInput pour éviter les doublons.
 	 */
 	class NkWin32Gamepad final : public NkIGamepad {

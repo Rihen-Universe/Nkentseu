@@ -45,6 +45,7 @@
 namespace nkentseu {
 
 	/**
+	 * @fn NkWin32Mutation
 	 * @brief La contre-epreuve demandee par le banc vaut-elle `name` ? La variable est lue UNE fois (premier appel).
 	 * @param name Le nom de la contre-épreuve à tester.
 	 * @return Vrai si la variable d'environnement du banc vaut `name`, faux sinon.
@@ -55,6 +56,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @enum (anonyme : les masques NK_WIN32_BORDER_LEFT, TOP, RIGHT, BOTTOM)
 	 * @brief Les bords d'un ecran ou une barre (la barre des taches, ou toute barre d'application) se masque seule.
 	 */
 	enum : unsigned {
@@ -69,6 +71,7 @@ namespace nkentseu {
 	constexpr LONG kNkWin32HiddenBarMargin = 2;
 
 	/**
+	 * @fn NkWin32HiddenBorders
 	 * @brief LES BORDS MASQUES DE L'ECRAN `screen` (rcMonitor). Une barre qui se masque ne reserve aucune zone de travail : on
 	 * ne la cherche donc que sur les bords ou `work` (rcWork) touche le bord de l'ecran.
 	 * @param screen Le rectangle de l'écran entier (rcMonitor).
@@ -95,6 +98,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkWin32MaximizedRect
 	 * @brief LE RECTANGLE CLIENT D'UNE FENETRE SANS CADRE AGRANDIE (WM_NCCALCSIZE, la fenetre etant agrandie).
 	 *
 	 * `propose`  : le rectangle de FENETRE que Windows donne : la zone de travail de l'ecran ou la fenetre s'agrandit,
@@ -143,6 +147,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkWin32ForgetBeforeFullscreen
 	 * @brief Le plein ecran garde, sur la fenetre elle-meme (propriete Win32), ce qu'il doit rendre : la place (dont le
 	 * rectangle « normal » d'une fenetre agrandie), le rectangle et le style d'avant. Liberee a la sortie du plein
 	 * ecran et a WM_NCDESTROY (NkWin32EventSystem.cpp). Defini dans NkWin32Window.cpp.

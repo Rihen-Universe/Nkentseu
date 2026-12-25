@@ -33,6 +33,7 @@
 namespace nkentseu {
 
 	/**
+	 * @fn NkX11WrapIcons
 	 * @brief Emballe `images` en cardinaux _NET_WM_ICON, dans l'ordre donné.
 	 * @param images Les images d'icône (RGBA par octets), dans l'ordre à emballer ; les images invalides sont ignorées.
 	 * @param maxCardinal Plafond du tableau (la plus grande requête que le serveur accepte). Une image qui le ferait
@@ -72,6 +73,7 @@ namespace nkentseu {
 	/// d'une methode et renvoie a la table des curseurs.
 	/// @param chemin  `iconPath` s'il a ete donne SANS `iconImages` (sinon nul ou vide)
 	/**
+	 * @fn NkX11RefuseIcon
 	 * @brief Le refus NOMMÉ, une fois par processus : ce que le dorsal ne posera pas, et pourquoi.
 	 * `NkWindowRefuserMethode` ne convient pas ici : son message parle d'une méthode et renvoie à la table des curseurs.
 	 * @param backend Nom du dorsal qui refuse (reproduit dans le message) ; nul, il s'écrit « ? ».

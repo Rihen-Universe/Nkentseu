@@ -23,6 +23,7 @@
 // ---------------------------------------------------------------------------
 
 /**
+ * @struct NkAppleMobileArgs
  * @brief Arguments globaux iOS : identifiant de paquet, version, build, dossier Documents et arguments du processus.
  * @ingroup NKWindow
  */

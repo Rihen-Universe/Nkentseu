@@ -59,23 +59,28 @@ namespace nkentseu {
 
 	namespace nk_winrt_dyn {
 		/**
+		 * @typedef FnRoInitialize
 		 * @brief Type de `RoInitialize` (démarre le Windows Runtime sur le thread), chargé dynamiquement.
 		 */
 		using FnRoInitialize = HRESULT(WINAPI *)(RO_INIT_TYPE);
 		/**
+		 * @typedef FnRoGetActivationFactory
 		 * @brief Type de `RoGetActivationFactory` (obtient la fabrique d'une classe du Windows Runtime), chargé dynamiquement.
 		 */
 		using FnRoGetActivationFactory = HRESULT(WINAPI *)(HSTRING, REFIID, void **);
 		/**
+		 * @typedef FnWindowsCreateString
 		 * @brief Type de `WindowsCreateString` (crée un HSTRING à partir d'une chaîne large), chargé dynamiquement.
 		 */
 		using FnWindowsCreateString = HRESULT(WINAPI *)(LPCWSTR, UINT32, HSTRING *);
 		/**
+		 * @typedef FnWindowsDeleteString
 		 * @brief Type de `WindowsDeleteString` (libère un HSTRING), chargé dynamiquement.
 		 */
 		using FnWindowsDeleteString = HRESULT(WINAPI *)(HSTRING);
 
 		/**
+		 * @struct NkWinRTFunctions
 		 * @brief Les quatre fonctions du Windows Runtime utilisées par le gamepad, avec un drapeau `charge` qui dit que le chargement a été tenté.
 		 */
 		struct NkWinRTFunctions {
@@ -87,6 +92,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn Functions
 		 * @brief Charge une seule fois les fonctions du Windows Runtime (liées directement en UWP, via combase.dll sinon).
 		 * @return La table des fonctions ; un pointeur reste nul si sa fonction n'a pas été trouvée.
 		 */
@@ -120,6 +126,7 @@ namespace nkentseu {
 	} // namespace nk_winrt_dyn
 
 	/**
+	 * @fn NkWinRTFill
 	 * @brief Une lecture Windows.Gaming.Input -> un NkGamepadSnapshot (boutons et
 	 * axes seulement ; `connected` et `info` sont a l'appelant).
 	 * @param r La lecture Windows.Gaming.Input à convertir.
@@ -172,6 +179,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @class NkWinRTGamepad
 	 * @brief Gamepads Windows (Windows.Gaming.Input) : obtient la fabrique IGamepadStatics et lit chaque manette dans les instantanés de NkIGamepad.
 	 */
 	class NkWinRTGamepad : public NkIGamepad {
@@ -305,6 +313,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Available
 			 * @brief Diagnostic : l'API a-t-elle repondu a Init ?
 			 * @return Vrai si la fabrique IGamepadStatics a été obtenue par Init, faux sinon.
 			 */

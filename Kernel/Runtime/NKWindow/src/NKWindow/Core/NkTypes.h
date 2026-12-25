@@ -34,6 +34,7 @@ namespace nkentseu {
 	// ---------------------------------------------------------------------------
 
 	/**
+	 * @enum NkPixelFormat
 	 * @brief Formats de pixel connus de la fenêtre, de l'appareil photo et du rendu.
 	 * @note Le format RGBA8 partage la valeur 0 avec Unknown : ne pas s'en servir pour tester l'absence de format.
 	 * @ingroup NKWindow
@@ -62,6 +63,7 @@ namespace nkentseu {
 	// ---------------------------------------------------------------------------
 
 	/**
+	 * @struct NkError
 	 * @brief Résultat d'une opération : un code (0 = réussite) et un message.
 	 * @ingroup NKWindow
 	 */
@@ -75,6 +77,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn IsOk
 			 * @brief Dit si l'opération a réussi.
 			 * @return true si le code vaut 0.
 			 */
@@ -83,6 +86,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ToString
 			 * @brief Écrit le résultat en texte.
 			 * @return « OK », ou « [code] message ».
 			 */
@@ -93,6 +97,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Ok
 			 * @brief Fabrique un résultat de réussite.
 			 * @return Une erreur de code 0 et de message « OK ».
 			 */

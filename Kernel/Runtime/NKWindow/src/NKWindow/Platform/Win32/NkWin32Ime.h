@@ -56,6 +56,7 @@ namespace nkentseu {
 	// Proprietes du HWND
 	// -------------------------------------------------------------------------
 	/**
+	 * @fn NkWin32ImePropInline
 	 * @brief Le nom de la propriété du HWND qui marque la saisie IME en ligne.
 	 * @return Le nom de la propriété (`NkImeInline`).
 	 */
@@ -63,6 +64,7 @@ namespace nkentseu {
 		return L"NkImeInline";
 	}
 	/**
+	 * @fn NkWin32ImePropXY
 	 * @brief Le nom de la propriété du HWND qui porte la position de la zone de saisie.
 	 * @return Le nom de la propriété (`NkImeXY`).
 	 */
@@ -70,6 +72,7 @@ namespace nkentseu {
 		return L"NkImeXY";
 	}
 	/**
+	 * @fn NkWin32ImePropWH
 	 * @brief Le nom de la propriété du HWND qui porte la taille de la zone de saisie.
 	 * @return Le nom de la propriété (`NkImeWH`).
 	 */
@@ -78,6 +81,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkWin32ImePack
 	 * @brief Deux entiers de 16 bits dans une valeur de propriete. 16 bits suffisent
 	 * a une zone client (+-32767 px) et tiennent dans un HANDLE 32 bits aussi.
 	 * @param a Le premier entier (réduit à 16 bits signés).
@@ -92,6 +96,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkWin32ImeUnpack
 	 * @brief Défait NkWin32ImePack : lit les deux entiers 16 bits signés d'une valeur de propriété.
 	 * @param h La valeur de propriété (nulle si la propriété est absente).
 	 * @param a Reçoit le premier entier.
@@ -109,6 +114,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkWin32ImeIsInline
 	 * @brief Dit si la fenêtre a posé la propriété de saisie IME en ligne.
 	 * @param hwnd La fenêtre à interroger.
 	 * @return Vrai si `hwnd` n'est pas nul et porte la propriété, faux sinon.
@@ -118,6 +124,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkWin32ImeForget
 	 * @brief A appeler avant la destruction du HWND : la documentation Win32 veut que
 	 * l'application retire elle-meme les proprietes qu'elle a posees.
 	 * @param hwnd La fenêtre dont on retire les trois propriétés IME (sans effet si nulle).
@@ -136,27 +143,33 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	namespace nk_imm_dyn {
 		/**
+		 * @typedef FnGetContext
 		 * @brief Type de `ImmGetContext` (contexte IME d'une fenêtre), chargé dynamiquement.
 		 */
 		using FnGetContext = HIMC(WINAPI *)(HWND);
 		/**
+		 * @typedef FnReleaseContext
 		 * @brief Type de `ImmReleaseContext` (libère le contexte IME), chargé dynamiquement.
 		 */
 		using FnReleaseContext = BOOL(WINAPI *)(HWND, HIMC);
 		/**
+		 * @typedef FnGetCompositionStringW
 		 * @brief Type de `ImmGetCompositionStringW` (lit la composition), chargé dynamiquement.
 		 */
 		using FnGetCompositionStringW = LONG(WINAPI *)(HIMC, DWORD, LPVOID, DWORD);
 		/**
+		 * @typedef FnSetCompositionWindow
 		 * @brief Type de `ImmSetCompositionWindow` (place la fenêtre de composition), chargé dynamiquement.
 		 */
 		using FnSetCompositionWindow = BOOL(WINAPI *)(HIMC, LPCOMPOSITIONFORM);
 		/**
+		 * @typedef FnSetCandidateWindow
 		 * @brief Type de `ImmSetCandidateWindow` (place la fenêtre des candidats), chargé dynamiquement.
 		 */
 		using FnSetCandidateWindow = BOOL(WINAPI *)(HIMC, LPCANDIDATEFORM);
 
 		/**
+		 * @struct NkImmFunctions
 		 * @brief Les cinq fonctions d'imm32.dll utilisées, avec un drapeau `charge` qui dit que le chargement a été tenté.
 		 */
 		struct NkImmFunctions {
@@ -169,6 +182,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn Functions
 		 * @brief Charge une seule fois les fonctions d'imm32.dll.
 		 * @return La table des fonctions ; un pointeur reste nul si sa fonction n'a pas été trouvée.
 		 */
@@ -192,6 +206,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn Available
 		 * @brief Dit si les fonctions de contexte d'IMM32 (obtenir et libérer) sont disponibles.
 		 * @return Vrai si ImmGetContext et ImmReleaseContext sont chargées, faux sinon.
 		 */
@@ -206,6 +221,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 
 	/**
+	 * @fn NkWin32ImeConvert
 	 * @brief Convertit la composition UTF-16 de l'IME en UTF-8 pour NKEvent, et le curseur de l'IME en points de code.
 	 * ⚠️ LE CURSEUR DE L'IME COMPTE DES UNITÉS UTF-16 : un caractère hors du plan de base (emoji, idéogrammes rares) en
 	 *    vaut DEUX. Le rendre tel quel à NKGui, qui compte des points de code, placerait le curseur trop loin.
@@ -275,6 +291,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkWin32ImeReadComposition
 	 * @brief Lit la composition courante de `hwnd`. Rend false si IMM32 est absent ou
 	 * si la fenetre n'a pas de contexte ; `output` est alors vide.
 	 * @param hwnd La fenêtre dont on lit la composition.
@@ -308,6 +325,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkWin32ImeApplyZone
 	 * @brief Place la composition et les candidats de l'IME sur la zone de saisie
 	 * posee par NkWindow::SetTextInputArea. Sans zone posee, ne fait rien :
 	 * l'IME garde son placement a lui (pres du curseur systeme).

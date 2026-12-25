@@ -9,6 +9,7 @@
 namespace nkentseu {
 
 	/**
+	 * @class NkNoopGamepad
 	 * @brief Gamepad sans plateforme : n'a aucun périphérique, ses instantanés restent vides.
 	 */
 	class NkNoopGamepad final : public NkIGamepad {

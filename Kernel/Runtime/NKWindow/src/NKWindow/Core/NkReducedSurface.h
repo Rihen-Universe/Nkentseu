@@ -19,6 +19,7 @@
 
 namespace nkentseu {
 	/**
+	 * @typedef NkSurfaceRule
 	 * @brief Règle qui donne la part de l'écran à dessiner (de 0,25 à 1).
 	 * @param px Longueur en pixels du petit côté de l'écran.
 	 * @return Le facteur d'échelle à appliquer à la surface.
@@ -26,6 +27,7 @@ namespace nkentseu {
 	using NkSurfaceRule = float32 (*)(uint32 px);
 
 	/**
+	 * @struct NkReducedSurface
 	 * @brief Règle choisie par l'application et échelle en vigueur.
 	 * @note La règle se pose AVANT la création de la fenêtre ; sans règle, rien ne change.
 	 * @ingroup NKWindow
@@ -35,6 +37,7 @@ namespace nkentseu {
 			float32 scale = 1.f; ///< en vigueur (posée par la fenêtre)
 	};
 	/**
+	 * @fn NkReducedSurfaceState
 	 * @brief Donne l'état unique de la surface réduite (règle et échelle).
 	 * @return Une référence vers l'état partagé du processus.
 	 */
@@ -43,6 +46,7 @@ namespace nkentseu {
 		return e;
 	}
 	/**
+	 * @fn NkSetSurfaceRule
 	 * @brief Pose la règle de réduction de la surface.
 	 * @param rule La règle, ou nullptr pour ne rien réduire.
 	 * @note À appeler avant la création de la fenêtre ; sans effet hors Android.
@@ -51,6 +55,7 @@ namespace nkentseu {
 		NkReducedSurfaceState().rule = rule;
 	}
 	/**
+	 * @fn NkSurfaceScale
 	 * @brief Donne l'échelle en vigueur de la surface.
 	 * @return 1 sans règle ou avant la création de la fenêtre, sinon l'échelle posée par la fenêtre.
 	 */

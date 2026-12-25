@@ -36,17 +36,20 @@ namespace nkentseu {
 	class NkWindow;
 
 	/**
+	 * @class NkWebView
 	 * @brief Vue web fille d'une fenêtre, pour voir un résultat web sans ouvrir de navigateur.
 	 * @ingroup NKWindow
 	 */
 	class NkWebView {
 		public:
 			/**
+			 * @enum State
 			 * @brief État de la vue : en création, prête ou en échec.
 			 */
 			enum class State : int32 { NK_State_Creating = 0, NK_State_Ready = 1, NK_State_Failed = -1 };
 
 			/**
+			 * @fn Available
 			 * @brief Dit si une vue est possible ici.
 			 * @param reason Reçoit la raison quand la réponse est false (chargeur absent, runtime absent, plateforme).
 			 * @return true si une vue peut être créée.
@@ -54,6 +57,7 @@ namespace nkentseu {
 			static bool Available(NkString &reason);
 
 			/**
+			 * @fn Create
 			 * @brief Crée la vue, fille de la fenêtre, au rectangle client donné.
 			 * @param window Fenêtre parente.
 			 * @param x Abscisse du rectangle, en coordonnées client.
@@ -72,35 +76,42 @@ namespace nkentseu {
 			NkWebView &operator=(const NkWebView &) = delete;
 
 			/**
+			 * @fn GetState
 			 * @brief Donne l'état de la vue.
 			 * @return Creating, Ready ou Failed.
 			 */
 			State GetState() const;
 			/**
+			 * @fn Reason
 			 * @brief Donne la raison de l'échec.
 			 * @return La raison, lue quand l'état est Failed.
 			 */
 			const NkString &Reason() const; ///< Echec : pourquoi
 
 			/**
+			 * @fn Navigate
 			 * @brief Navigue vers une adresse.
 			 * @param url Adresse à charger.
 			 * @note Avant l'état Ready, la navigation est retenue et jouée dès que la vue est prête.
 			 */
 			void Navigate(const NkString &url); ///< avant Pret : retenue, jouee des que la vue est prete
 			/**
+			 * @fn Reload
 			 * @brief Recharge la page courante.
 			 */
 			void Reload();
 			/**
+			 * @fn Previous
 			 * @brief Revient à la page précédente de l'historique.
 			 */
 			void Previous();
 			/**
+			 * @fn Next
 			 * @brief Avance à la page suivante de l'historique.
 			 */
 			void Next();
 			/**
+			 * @fn Position
 			 * @brief Replace la vue dans la fenêtre parente.
 			 * @param x Abscisse, en coordonnées client.
 			 * @param y Ordonnée, en coordonnées client.
@@ -109,58 +120,69 @@ namespace nkentseu {
 			 */
 			void Position(int32 x, int32 y, int32 w, int32 h);
 			/**
+			 * @fn Show
 			 * @brief Montre ou cache la vue.
 			 * @param visible true pour montrer, false pour cacher.
 			 */
 			void Show(bool visible);
 			/**
+			 * @fn IsVisible
 			 * @brief Dit si la vue est montrée.
 			 * @return true si la vue est visible.
 			 */
 			bool IsVisible() const;
 
 			/**
+			 * @fn Address
 			 * @brief Donne l'adresse affichée.
 			 * @return L'adresse courante.
 			 */
 			const NkString &Address() const; ///< l'adresse affichee
 			/**
+			 * @fn Title
 			 * @brief Donne le dernier titre lu (par RequestTitle ou le titre du document).
 			 * @return Le titre.
 			 */
 			const NkString &Title() const;	 ///< le dernier titre lu (RequestTitle ou le titre du document)
 			/**
+			 * @fn CanGoBack
 			 * @brief Dit si l'historique permet de reculer.
 			 * @return true si Previous a une page où aller.
 			 */
 			bool CanGoBack() const;
 			/**
+			 * @fn CanGoForward
 			 * @brief Dit si l'historique permet d'avancer.
 			 * @return true si Next a une page où aller.
 			 */
 			bool CanGoForward() const;
 			/**
+			 * @fn Loaded
 			 * @brief Dit si la dernière navigation est terminée.
 			 * @return true si elle est terminée.
 			 */
 			bool Loaded() const;	  ///< la derniere navigation est terminee
 			/**
+			 * @fn OnError
 			 * @brief Dit si la dernière navigation terminée a échoué (l'adresse ne répond pas).
 			 * @return true si elle a échoué.
 			 */
 			bool OnError() const;	  ///< ... et elle a echoue (l'adresse ne repond pas)
 			/**
+			 * @fn NavigationCount
 			 * @brief Compte les navigations terminées, pour les bancs.
 			 * @return Le nombre de navigations terminées.
 			 */
 			int32 NavigationCount() const; ///< combien de navigations terminees (les bancs)
 
 			/**
+			 * @fn RequestTitle
 			 * @brief Lance document.title dans la page.
 			 * @note Asynchrone : le résultat arrive dans Title().
 			 */
 			void RequestTitle();
 			/**
+			 * @fn CapturePng
 			 * @brief Écrit une capture PNG de la vue, de façon asynchrone ; elle marche même fenêtre cachée.
 			 * @param path Fichier PNG à écrire.
 			 * @return false si la vue n'est pas prête.
@@ -168,17 +190,20 @@ namespace nkentseu {
 			 */
 			bool CapturePng(const NkString &path);
 			/**
+			 * @fn CaptureDone
 			 * @brief Dit si la capture demandée est terminée.
 			 * @return true si CapturePng a fini.
 			 */
 			bool CaptureDone() const;
 			/**
+			 * @fn CaptureCode
 			 * @brief Donne le code de la capture, pour les bancs.
 			 * @return Le HRESULT de la capture ; 1 si le système n'a pas répondu.
 			 */
 			long CaptureCode() const; ///< HRESULT de la capture (1 : pas de reponse), pour les bancs
 
 			/**
+			 * @fn Close
 			 * @brief Ferme la vue proprement ; plus aucun rappel ne la touche ensuite.
 			 * @note Idempotente.
 			 */

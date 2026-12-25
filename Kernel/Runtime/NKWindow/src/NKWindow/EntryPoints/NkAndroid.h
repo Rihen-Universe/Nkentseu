@@ -38,6 +38,7 @@ namespace nkentseu {
 } // namespace nkentseu
 
 /**
+ * @fn android_main
  * @brief Point d'entrée du processus Android : attend APP_CMD_INIT_WINDOW avant nkmain(), fixe HOME sur le dossier privé de l'application, lit le nom du paquet par JNI, démarre le runtime, appelle nkmain() puis l'arrête.
  * @param app État de l'application fourni par android_native_app_glue.
  * @note Rend la main sans appeler nkmain() si l'application est détruite ou sans fenêtre avant le démarrage, ou si le runtime n'a pas démarré.

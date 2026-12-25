@@ -30,6 +30,7 @@
 namespace nkentseu {
 	// Implémentée dans EntryPoints/NkAppleMobileMain.mm (Objective-C++).
 	/**
+	 * @fn NkAppleMobileRunApp
 	 * @brief Lance l'application UIKit : crée UIApplication et son délégué, puis appelle nkmain().
 	 * @param argc Nombre d'arguments.
 	 * @param argv Arguments du processus.
@@ -41,6 +42,7 @@ namespace nkentseu {
 } // namespace nkentseu
 
 /**
+ * @fn main
  * @brief Point d'entrée du processus iOS, tvOS ou visionOS : délègue à NkAppleMobileRunApp avec NK_APP_NAME.
  * @param argc Nombre d'arguments.
  * @param argv Arguments du processus.

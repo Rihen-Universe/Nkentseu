@@ -49,6 +49,7 @@
 namespace nkentseu {
 
 	/**
+	 * @enum NkSessionReopen
 	 * @brief Choix de réouverture après un redémarrage, réglage de l'application appliqué côté système.
 	 * @note Restart : le système relance l'application, un lancement ordinaire ne reprend rien. Double_Click : aucune relance par le système, un lancement ordinaire reprend. None : ni l'un ni l'autre.
 	 * @ingroup NKWindow
@@ -60,36 +61,42 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @class NkSession
 	 * @brief Service de fin de session et de relance après redémarrage, sans aucun type du système dans son interface.
 	 * @ingroup NKWindow
 	 */
 	class NkSession {
 		public:
 			/**
+			 * @typedef Callback
 			 * @brief Rappel de fin de session, appelé une fois et de façon synchrone avant que le processus soit tué.
 			 * @param user Valeur donnée à OnSessionEnd.
 			 */
 			using Callback = void (*)(void *user);
 
 			/**
+			 * @fn ArgumentRelaunch
 			 * @brief Donne l'argument que le système passe à l'application relancée.
 			 * @return L'argument (--reouvrir-session).
 			 */
 			static const char *ArgumentRelaunch();
 
 			/**
+			 * @fn Enable
 			 * @brief Applique le choix de réouverture côté système.
 			 * @param mode Restart inscrit la relance ; les deux autres choix la retirent.
 			 * @return true si le système a accepté (toujours true pour Double_Click et None).
 			 */
 			static bool Enable(NkSessionReopen mode);
 			/**
+			 * @fn Mode
 			 * @brief Donne le choix de réouverture appliqué.
 			 * @return Le choix courant.
 			 */
 			static NkSessionReopen Mode();
 
 			/**
+			 * @fn OnSessionEnd
 			 * @brief Pose le rappel de fin de session, appelé une fois et de façon synchrone quand le système met fin à la session.
 			 * @param callback Rappel à appeler ; un seul rappel existe, le dernier remplace le précédent.
 			 * @param user Valeur transmise au rappel.
@@ -97,12 +104,14 @@ namespace nkentseu {
 			static void OnSessionEnd(Callback callback, void *user);
 
 			/**
+			 * @fn SessionEndAnnounced
 			 * @brief Dit si le système a déjà mis fin à la session.
 			 * @return true dès que le rappel a été appelé.
 			 */
 			static bool SessionEndAnnounced();
 
 			/**
+			 * @fn LaunchedBySystem
 			 * @brief Dit si le lancement vient d'une relance du système.
 			 * @param argc Nombre d'arguments.
 			 * @param argv Arguments du lancement.
@@ -111,6 +120,7 @@ namespace nkentseu {
 			static bool LaunchedBySystem(int argc, const char *const *argv);
 
 			/**
+			 * @fn SystemRelaunchActive
 			 * @brief Dit si le réglage « Redémarrer les applications » est activé pour cette personne (lecture seule du registre, jamais modifié).
 			 * @param known Mis à false quand le système ne sait pas le dire ; peut être nullptr.
 			 * @return true si la relance est active ; false sous les autres systèmes.
@@ -119,12 +129,14 @@ namespace nkentseu {
 
 			// ── Appeles par les dorsaux de plateforme (jamais par les applications) ──
 			/**
+			 * @fn NotifyRequest
 			 * @brief Appelée par les dorsaux : le système demande si la session peut finir.
 			 * @return Toujours true : NKWindow ne s'y oppose jamais.
 			 * @note Réservée aux dorsaux de plateforme, jamais aux applications.
 			 */
 			static bool NotifyRequest();
 			/**
+			 * @fn NotifyEnd
 			 * @brief Appelée par les dorsaux : le système annonce la fin de session.
 			 * @param real true si la fin de session aura bien lieu.
 			 * @note Réservée aux dorsaux de plateforme, jamais aux applications.

@@ -10,10 +10,12 @@
 #else
 struct objc_object;
 /**
+ * @typedef UIWindow
  * @brief Déclaration avancée de UIWindow, la fenêtre native iOS, pour les unités qui ne sont pas en Objective-C++ (alias de `struct objc_object`).
  */
 using UIWindow = struct objc_object;
 /**
+ * @typedef UIView
  * @brief Déclaration avancée de UIView, la vue native iOS, pour les unités qui ne sont pas en Objective-C++ (alias de `struct objc_object`).
  */
 using UIView = struct objc_object;
@@ -23,6 +25,7 @@ using UIView = struct objc_object;
 // fichiers. Redire le MEME typedef est permis en C++ ; Objective-C++ garde @class.
 // Avant : using CAMetalLayer = struct objc_object;
 /**
+ * @typedef CAMetalLayer
  * @brief Déclaration de CAMetalLayer (couche Metal) pour les unités sans Objective-C++ : le même `typedef void` que celui du SDK Vulkan.
  */
 typedef void CAMetalLayer;
@@ -34,6 +37,7 @@ typedef void CAMetalLayer;
 namespace nkentseu {
 
 	/**
+	 * @struct NkWindowData
 	 * @brief Données natives d'une fenêtre iOS (UIKit) embarquées dans NkWindow : fenêtre, vue, couche Metal, vue parente et observateurs d'écrans.
 	 */
 	struct NkWindowData {

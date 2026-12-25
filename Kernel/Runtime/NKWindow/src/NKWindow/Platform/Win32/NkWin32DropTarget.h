@@ -51,21 +51,33 @@
 
 namespace nkentseu {
 
+	/**
+	 * @class NkWin32DropTarget
+	 * @brief Cible de glisser-déposer OLE d'une fenêtre Win32 : rend les fichiers et le texte déposés par des rappels.
+	 * Le constructeur enregistre la fenêtre (RegisterDragDrop), le destructeur la retire (RevokeDragDrop) ; l'objet
+	 * compte ses références à la façon COM (départ à 1).
+	 * @note OLE doit déjà être initialisé sur le fil de la fenêtre : NkWESystem::Initialise appelle OleInitialize,
+	 *       cette classe ne le fait pas. Le résultat de RegisterDragDrop est ignoré.
+	 */
 	class NkWin32DropTarget : public IDropTarget {
 		public:
 			/**
+			 * @typedef DropFileCallback
 			 * @brief Rappel appelé quand des fichiers sont déposés sur la fenêtre.
 			 */
 			using DropFileCallback = NkFunction<void(const NkDropFileEvent &)>;
 			/**
+			 * @typedef DropTextCallback
 			 * @brief Rappel appelé quand du texte est déposé sur la fenêtre.
 			 */
 			using DropTextCallback = NkFunction<void(const NkDropTextEvent &)>;
 			/**
+			 * @typedef DropEnterCallback
 			 * @brief Rappel appelé quand un glisser entre dans la fenêtre.
 			 */
 			using DropEnterCallback = NkFunction<void(const NkDropEnterEvent &)>;
 			/**
+			 * @typedef DropLeaveCallback
 			 * @brief Rappel appelé quand un glisser quitte la fenêtre.
 			 */
 			using DropLeaveCallback = NkFunction<void(const NkDropLeaveEvent &)>;
@@ -91,6 +103,7 @@ namespace nkentseu {
 
 			// --- Callbacks ---
 			/**
+			 * @fn SetDropFileCallback
 			 * @brief Pose le rappel des dépôts de fichiers.
 			 * @param cb Le rappel, déplacé dans la cible.
 			 */
@@ -99,6 +112,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SetDropTextCallback
 			 * @brief Pose le rappel des dépôts de texte.
 			 * @param cb Le rappel, déplacé dans la cible.
 			 */
@@ -107,6 +121,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SetDropEnterCallback
 			 * @brief Pose le rappel d'entrée d'un glisser.
 			 * @param cb Le rappel, déplacé dans la cible.
 			 */
@@ -115,6 +130,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SetDropLeaveCallback
 			 * @brief Pose le rappel de sortie d'un glisser.
 			 * @param cb Le rappel, déplacé dans la cible.
 			 */
@@ -155,6 +171,7 @@ namespace nkentseu {
 			// « NKCode.FichiersInterne ») DEPLACE (glisser d'une instance a l'autre = deplacer) et toute autre source COPIE
 			// (l'Explorateur Windows : VS Code copie aussi). Toujours borne par ce que la source autorise.
 			/**
+			 * @fn FormatNk
 			 * @brief Le format de presse-papiers privé « NKCode.FichiersInterne », enregistré une seule fois, qui marque une source NKCode.
 			 * @return L'identifiant du format enregistré.
 			 */
@@ -163,6 +180,7 @@ namespace nkentseu {
 				return f;
 			}
 			/**
+			 * @fn FileEffect
 			 * @brief L'effet d'un dépôt de fichiers : Ctrl copie, Maj déplace, une source NKCode déplace, toute autre copie ; toujours borné par ce que la source autorise.
 			 * @param pData L'objet de données déposé (nul accepté : alors rien ne marque une source NKCode).
 			 * @param keys L'état des touches et boutons (MK_CONTROL, MK_SHIFT).

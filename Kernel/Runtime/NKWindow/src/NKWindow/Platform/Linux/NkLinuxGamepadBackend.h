@@ -40,6 +40,7 @@ namespace nkentseu {
 	// ---------------------------------------------------------------------------
 
 	/**
+	 * @struct NkJsDevice
 	 * @brief Un joystick `/dev/input/jsN` ouvert : ses descripteurs (lecture et force-feedback), son indice logique et ses chemins.
 	 */
 	struct NkJsDevice {
@@ -55,6 +56,7 @@ namespace nkentseu {
 	// ---------------------------------------------------------------------------
 
 	/**
+	 * @class NkLinuxGamepad
 	 * @brief Gamepads Linux : lit les joysticks `/dev/input/jsN` (événements bruts) et les range dans les instantanés de NkIGamepad, avec la rumble par force-feedback.
 	 */
 	class NkLinuxGamepad final : public NkIGamepad {

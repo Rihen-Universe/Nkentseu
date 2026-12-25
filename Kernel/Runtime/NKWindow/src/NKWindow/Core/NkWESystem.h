@@ -36,6 +36,7 @@ namespace nkentseu {
     // ---------------------------------------------------------------------------
 
     /**
+     * @struct NkAppData
      * @brief Réglages de démarrage de l'application : nom, version, journaux et minuterie fine.
      * @note enablePreciseTiming (vrai par défaut) demande une minuterie de 1 ms au démarrage et la rend à l'arrêt : sans elle, tout Sleep de 1 à 12 ms dure environ 15,5 ms et une boucle cadencée au sommeil tourne à 40 images par seconde au lieu de 60. Elle est refusable, car une minuterie fine coûte de l'énergie sur portable et mobile ; voir NkChrono::BeginPreciseTiming.
      * @ingroup NKWindow
@@ -71,6 +72,7 @@ namespace nkentseu {
     // ---------------------------------------------------------------------------
 
     /**
+     * @class NkWESystem
      * @brief Cycle de vie global de NKWindow et registre des fenêtres ; propriétaire unique de NkEventSystem, de NkGamepadSystem et du jeu partagé d'actions et d'axes nommés.
      * @note Actions et axes sont alimentés par le système d'événements : une touche pressée déclenche les actions associées sans une ligne de l'application. Le jeu est unique et partagé ; pour reconfigurer les commandes par scène, on le vide puis on le recharge depuis le fichier de la scène.
      * @ingroup NKWindow
@@ -84,6 +86,7 @@ namespace nkentseu {
             NkWESystem &operator=(const NkWESystem &) = delete;
 
             /**
+             * @fn Instance
              * @brief Donne l'instance unique.
              * @return Le système global.
              */
@@ -93,6 +96,7 @@ namespace nkentseu {
             // Point 6 : OleInitialize est appelé ici une seule fois pour tout
             // le processus, avant toute création de fenêtre ou de DropTarget.
             /**
+             * @fn Initialise
              * @brief Initialise la plateforme et le système d'événements.
              * @param data Réglages de démarrage.
              * @return true si l'initialisation a réussi.
@@ -100,11 +104,13 @@ namespace nkentseu {
              */
             bool Initialise(const NkAppData &data = {});
             /**
+             * @fn Close
              * @brief Libère tout proprement.
              */
             void Close();
 
             /**
+             * @fn IsInitialised
              * @brief Dit si le système est initialisé.
              * @return true après Initialise et avant Close.
              */
@@ -113,6 +119,7 @@ namespace nkentseu {
             }
 
             /**
+             * @fn GetAppData
              * @brief Donne les réglages de démarrage reçus.
              * @return Les réglages d'Initialise.
              */
@@ -124,6 +131,7 @@ namespace nkentseu {
             // NkEventSystem n'est plus un singleton autoproclamé.
             // Tout le code interne et externe passe par ici.
             /**
+             * @fn GetEventSystem
              * @brief Donne le système d'événements possédé ici.
              * @return Le système d'événements.
              */
@@ -132,6 +140,7 @@ namespace nkentseu {
             }
 
             /**
+             * @fn GetEventSystem
              * @brief Donne le système d'événements possédé ici, en lecture seule.
              * @return Le système d'événements.
              */
@@ -141,6 +150,7 @@ namespace nkentseu {
 
             // Raccourci statique identique à l'ancien NkEvents()
             /**
+             * @fn Events
              * @brief Raccourci statique vers le système d'événements, identique à l'ancien NkEvents().
              * @return Le système d'événements.
              */
@@ -150,6 +160,7 @@ namespace nkentseu {
 
             // --- Accès à NkGamepadSystem (CORRECTION 1 — plus de singleton séparé) ---
             /**
+             * @fn GetGamepadSystem
              * @brief Donne le système de manettes possédé ici (plus de singleton séparé).
              * @return Le système de manettes.
              */
@@ -158,6 +169,7 @@ namespace nkentseu {
             }
 
             /**
+             * @fn GetGamepadSystem
              * @brief Donne le système de manettes possédé ici, en lecture seule.
              * @return Le système de manettes.
              */
@@ -166,6 +178,7 @@ namespace nkentseu {
             }
 
             /**
+             * @fn Gamepads
              * @brief Raccourci statique vers le système de manettes.
              * @return Le système de manettes.
              */
@@ -191,6 +204,7 @@ namespace nkentseu {
             // pouvoir reconfigurer les commandes par scene ou par niveau en un
             // endroit : on vide, on recharge depuis le fichier de la scene.
             /**
+             * @fn GetActionManager
              * @brief Donne les actions nommées de l'application, alimentées par le système d'événements.
              * @return Le gestionnaire d'actions.
              */
@@ -199,6 +213,7 @@ namespace nkentseu {
             }
 
             /**
+             * @fn GetAxisManager
              * @brief Donne les axes nommés de l'application.
              * @return Le gestionnaire d'axes.
              */
@@ -207,6 +222,7 @@ namespace nkentseu {
             }
 
             /**
+             * @fn Actions
              * @brief Raccourci statique vers les actions nommées.
              * @return Le gestionnaire d'actions.
              */
@@ -215,6 +231,7 @@ namespace nkentseu {
             }
 
             /**
+             * @fn Axes
              * @brief Raccourci statique vers les axes nommés.
              * @return Le gestionnaire d'axes.
              */
@@ -224,17 +241,20 @@ namespace nkentseu {
 
             // --- Registre des fenêtres ---
             /**
+             * @fn RegisterWindow
              * @brief Inscrit une fenêtre au registre et lui attribue un identifiant.
              * @param win Fenêtre à inscrire.
              * @return L'identifiant attribué.
              */
             NkWindowId RegisterWindow(NkWindow *win);
             /**
+             * @fn UnregisterWindow
              * @brief Retire une fenêtre du registre.
              * @param id Identifiant de la fenêtre.
              */
             void UnregisterWindow(NkWindowId id);
             /**
+             * @fn GetWindow
              * @brief Retrouve une fenêtre par son identifiant.
              * @param id Identifiant de la fenêtre.
              * @return La fenêtre, ou nullptr si elle n'est pas inscrite.
@@ -242,6 +262,7 @@ namespace nkentseu {
             NkWindow *GetWindow(NkWindowId id) const;
 
             /**
+             * @fn GetWindowCount
              * @brief Compte les fenêtres inscrites.
              * @return Le nombre de fenêtres.
              */
@@ -255,6 +276,7 @@ namespace nkentseu {
             //    ne le voit ; l'ecrire quand meme evite qu'on s'appuie dessus.
             //    Pour parcourir, prefere `ForEachWindow`, qui est en O(n).
             /**
+             * @fn GetWindowAt
              * @brief Donne la fenêtre à un rang du registre.
              * @param index Rang dans le registre.
              * @return La fenêtre, ou nullptr si le rang n'existe pas.
@@ -277,6 +299,7 @@ namespace nkentseu {
             //    d'abord, agis ensuite — c'est la meme prudence que pour un
             //    conteneur qu'on modifie en l'iterant.
             /**
+             * @fn ForEachWindow
              * @brief Parcourt les fenêtres ouvertes en O(n), dans l'ordre du registre.
              * @param visitor Appelé avec (NkWindowId, NkWindow *) pour chaque fenêtre vivante.
              * @note Ne fermer aucune fenêtre pendant le parcours, car fermer modifie le registre qu'on lit : collecter les identifiants d'abord, agir ensuite.
@@ -314,6 +337,7 @@ namespace nkentseu {
     // ---------------------------------------------------------------------------
 
     /**
+     * @fn NkInitialise
      * @brief Initialise NKWindow : raccourci vers NkWESystem::Instance().Initialise.
      * @param data Réglages de démarrage.
      * @return true si l'initialisation a réussi.
@@ -323,6 +347,7 @@ namespace nkentseu {
     }
 
     /**
+     * @fn NkClose
      * @brief Libère NKWindow : raccourci vers NkWESystem::Instance().Close.
      */
     inline void NkClose() {
@@ -331,6 +356,7 @@ namespace nkentseu {
 
     // Conservé pour compatibilité — délègue à NkWESystem::Events()
     /**
+     * @fn NkEvents
      * @brief Donne le système d'événements ; conservé pour compatibilité, délègue à NkWESystem::Events().
      * @return Le système d'événements.
      */
@@ -340,6 +366,7 @@ namespace nkentseu {
 
     // CORRECTION 1 : NkGamepads() délègue à NkWESystem::Gamepads() (plus de singleton)
     /**
+     * @fn NkGamepads
      * @brief Donne le système de manettes ; délègue à NkWESystem::Gamepads().
      * @return Le système de manettes.
      */
@@ -348,6 +375,7 @@ namespace nkentseu {
     }
 
     /**
+     * @fn NkActions
      * @brief Donne les actions nommées de l'application, alimentées par le système.
      * @return Le gestionnaire d'actions.
      */
@@ -356,6 +384,7 @@ namespace nkentseu {
     }
 
     /**
+     * @fn NkAxes
      * @brief Donne les axes nommés de l'application.
      * @return Le gestionnaire d'axes.
      * @note Rafraîchis automatiquement une fois par tour, dans PollEvent(s).

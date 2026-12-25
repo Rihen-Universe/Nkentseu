@@ -38,6 +38,7 @@
 namespace nkentseu {
 
 	/**
+	 * @class NkLauncher
 	 * @brief Lanceur portable : ouvre une URL, un fichier ou un dossier avec le programme du système.
 	 * @note Chaque méthode rend true si l'invocation système est partie, sans attendre le navigateur ; false sur une erreur (argument nul, plateforme non prise en charge, JNI en échec).
 	 * @ingroup NKWindow
@@ -45,6 +46,7 @@ namespace nkentseu {
 	class NkLauncher {
 		public:
 			/**
+			 * @fn OpenURL
 			 * @brief Ouvre une URL dans le navigateur par défaut du système.
 			 * @param url URL https://... ou autre protocole pris en charge par l'OS.
 			 * @return true si l'invocation système a réussi.
@@ -52,6 +54,7 @@ namespace nkentseu {
 			static bool OpenURL(const char *url) noexcept;
 
 			/**
+			 * @fn OpenFile
 			 * @brief Ouvre un fichier avec l'application associée à son extension (par exemple .pdf vers la visionneuse PDF).
 			 * @param filePath Chemin du fichier à ouvrir.
 			 * @return true si l'invocation système a réussi.
@@ -59,6 +62,7 @@ namespace nkentseu {
 			static bool OpenFile(const char *filePath) noexcept;
 
 			/**
+			 * @fn OpenFolder
 			 * @brief Ouvre un dossier dans l'explorateur du système (Explorer, Finder, Nautilus...).
 			 * @param folderPath Chemin du dossier à ouvrir.
 			 * @return true si l'invocation système a réussi.
@@ -66,6 +70,7 @@ namespace nkentseu {
 			static bool OpenFolder(const char *folderPath) noexcept;
 
 			/**
+			 * @fn RevealFile
 			 * @brief Ouvre le dossier qui contient le fichier en y sélectionnant celui-ci, quand le système sait le faire ; sinon ouvre simplement le dossier.
 			 * @param filePath Chemin du fichier à montrer.
 			 * @return true si quelque chose a été ouvert.
@@ -75,6 +80,7 @@ namespace nkentseu {
 			static bool RevealFile(const char *filePath) noexcept;
 
 			/**
+			 * @fn ToNativePath
 			 * @brief Écrit le chemin dans la forme que le système exige.
 			 * @param path Chemin source, écrit avec des barres obliques.
 			 * @param out Tampon de sortie.

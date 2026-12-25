@@ -44,6 +44,7 @@ namespace nkentseu {
 		constexpr unsigned long NkPpNone = 0L;
 
 		/**
+		 * @struct NkPpAtoms
 		 * @brief Les atomes X11 du presse-papiers : CLIPBOARD, UTF8_STRING, TARGETS, TEXT, STRING, la propriété d'échange et INCR.
 		 */
 		struct NkPpAtoms {
@@ -51,6 +52,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkPpInit
 		 * @brief Interne les atomes du presse-papiers auprès du serveur X.
 		 * @param d La connexion au serveur X.
 		 * @param a Reçoit les atomes.
@@ -66,6 +68,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkPpTake
 		 * @brief Devenir le proprietaire de CLIPBOARD. Rend vrai si le serveur l'a bien donne.
 		 * @param d La connexion au serveur X.
 		 * @param w La fenêtre qui devient propriétaire.
@@ -79,6 +82,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkPpReply
 		 * @brief Repondre a une demande (on POSSEDE la selection) avec le texte UTF-8 [text, text+n).
 		 * Rend vrai si la demande visait CLIPBOARD (traitee, acceptee ou refusee).
 		 * @param d La connexion au serveur X.
@@ -120,6 +124,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkPpWait
 		 * @brief Attendre (au plus `delayMs`) l'evenement SelectionNotify de CLIPBOARD destine a `w`.
 		 * @param d La connexion au serveur X.
 		 * @param w La fenêtre destinataire de l'événement.
@@ -158,6 +163,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkPpRead
 		 * @brief Lire CLIPBOARD (d'une AUTRE application : si `w` la possede, l'appelant rend son propre
 		 * texte). Le contenu est rendu a `receive(ctx, bytes, n)` UNE fois. Rend faux si personne
 		 * ne possede la selection, si le proprietaire refuse, ne repond pas dans le delai, ou passe

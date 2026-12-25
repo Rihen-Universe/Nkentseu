@@ -20,6 +20,7 @@ namespace nkentseu {
 	namespace xlibinput {
 
 		/**
+		 * @fn NkXsOpen
 		 * @brief La methode de saisie LOCALE d'Xlib (touches mortes, Compose), une fois par connexion.
 		 * Rend nullptr si le serveur et la locale n'en offrent pas : la frappe passe alors par le repli.
 		 * @param d La connexion au serveur X (nulle acceptée).
@@ -38,6 +39,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkXsContext
 		 * @brief Un contexte de saisie pour la fenetre `w` (sans pre-edition dessinee : NKGui l'ignore).
 		 * @param im La méthode de saisie (nulle acceptée).
 		 * @param w La fenêtre du contexte, aussi sa fenêtre de focus (nulle acceptée).
@@ -51,6 +53,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkXsEmitUtf8
 		 * @brief Decode `n` octets UTF-8 et rend chaque point de code IMPRIMABLE a `emit` (les commandes
 		 * C0, DEL et C1 sont laissees aux evenements de touche). Une sequence invalide est sautee.
 		 * @param s Les octets UTF-8 à décoder.
@@ -102,6 +105,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkXsText
 		 * @brief Le texte d'une frappe (KeyPress DEJA passe par XFilterEvent) : rend le nombre de points de
 		 * code emis. Avec un XIC : Xutf8LookupString. Sans : XLookupString (Latin-1, octet = point de code).
 		 * @param ic Le contexte de saisie (nul : repli Latin-1).

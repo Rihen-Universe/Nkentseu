@@ -49,6 +49,7 @@ namespace nkentseu {
 
 	// ── Profil de contexte OpenGL ─────────────────────────────────────────────
 	/**
+	 * @enum NkContextProfile
 	 * @brief Profil de contexte OpenGL : quelconque, Core, Compatibility ou ES (Android, HarmonyOS, iOS, web).
 	 * @ingroup NKWindow
 	 */
@@ -61,6 +62,7 @@ namespace nkentseu {
 
 	// ── Hints de configuration ────────────────────────────────────────────────
 	/**
+	 * @enum NkContextHint
 	 * @brief Hints de configuration du contexte, posés par NkContextWindowHint : API, version, profil, débogage, double tampon, MSAA, synchronisation verticale, bits de canaux, profondeur, stencil et stéréo.
 	 * @ingroup NKWindow
 	 */
@@ -84,6 +86,7 @@ namespace nkentseu {
 
 	// ── Mode de contexte ──────────────────────────────────────────────────────
 	/**
+	 * @enum NkContextMode
 	 * @brief Mode d'un contexte : surface seule (Vulkan, DX, Metal, Software) ou contexte graphique à la manière d'OpenGL.
 	 * @ingroup NKWindow
 	 */
@@ -93,6 +96,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @typedef NkContextProc
 	 * @brief Chargeur de fonctions graphiques : rend l'adresse d'une fonction à partir de son nom.
 	 * @param name Nom de la fonction (type const char *).
 	 */
@@ -100,6 +104,7 @@ namespace nkentseu {
 
 	// ── Pixel format Win32 (WGL uniquement) ───────────────────────────────────
 	/**
+	 * @struct NkWin32PixelFormatConfig
 	 * @brief Format de pixel Win32, pour WGL uniquement : miroir du descripteur de format de pixel de Windows.
 	 * @note pixelType : 0 = RGBA, 1 = indexé en couleurs. layerType : 0 = principal, 1 = recouvrement, -1 = sous-couche. forcedPixelFormatIndex : 0 = automatique.
 	 * @ingroup NKWindow
@@ -140,6 +145,7 @@ namespace nkentseu {
 
 	// ── Configuration complète du contexte ───────────────────────────────────
 	/**
+	 * @struct NkContextConfig
 	 * @brief Configuration complète d'un contexte : API, version, profil, tampons, canaux et format de pixel Win32.
 	 * @ingroup NKWindow
 	 */
@@ -174,6 +180,7 @@ namespace nkentseu {
 
 	// ── Contexte graphique ───────────────────────────────────────────────────
 	/**
+	 * @struct NkContext
 	 * @brief Contexte graphique d'une fenêtre : configuration, mode, surface, dernière erreur et poignées natives opaques.
 	 * @note Les poignées natives sont d'usage avancé : HDC, Display* ou EGLDisplay (nativeDisplay) ; HGLRC, GLXContext, EGLContext ou NSOpenGLContext* (nativeContext) ; wl_egl_window* ou EAGLContext* (nativeWindow) ; GLXDrawable, EGLSurface ou HWND (nativeDrawable).
 	 * @ingroup NKWindow
@@ -201,42 +208,50 @@ namespace nkentseu {
 
 	// ── Lifecycle ─────────────────────────────────────────────────────────────
 	/**
+	 * @fn NkContextInit
 	 * @brief Initialise le service de contexte et remet les hints à leurs défauts ; sans effet si déjà initialisé.
 	 * @return Toujours true.
 	 */
 	bool NkContextInit();
 	/**
+	 * @fn NkContextShutdown
 	 * @brief Arrête le service de contexte et remet les hints à leurs défauts.
 	 */
 	void NkContextShutdown();
 
 	// ── Hints globaux ─────────────────────────────────────────────────────────
 	/**
+	 * @fn NkContextResetHints
 	 * @brief Remet les hints globaux à leurs valeurs par défaut.
 	 */
 	void NkContextResetHints();
 	/**
+	 * @fn NkContextSetHints
 	 * @brief Remplace tous les hints globaux par une configuration complète.
 	 * @param config Configuration à adopter.
 	 */
 	void NkContextSetHints(const NkContextConfig &config);
 	/**
+	 * @fn NkContextSetApi
 	 * @brief Choisit l'API graphique des hints globaux.
 	 * @param api API graphique voulue.
 	 */
 	void NkContextSetApi(graphics::NkGraphicsApi api);
 	/**
+	 * @fn NkContextSetWin32PixelFormat
 	 * @brief Fixe le format de pixel Win32 des hints globaux (WGL uniquement).
 	 * @param config Format de pixel voulu.
 	 */
 	void NkContextSetWin32PixelFormat(const NkWin32PixelFormatConfig &config);
 	/**
+	 * @fn NkContextWindowHint
 	 * @brief Pose un hint global, à la manière de glfwWindowHint.
 	 * @param hint Hint à poser.
 	 * @param value Valeur du hint (par exemple une valeur d'API graphique pour NK_ContextHint_API).
 	 */
 	void NkContextWindowHint(NkContextHint hint, int32 value);
 	/**
+	 * @fn NkContextGetHints
 	 * @brief Lit les hints globaux courants.
 	 * @return La configuration globale.
 	 */
@@ -244,6 +259,7 @@ namespace nkentseu {
 
 	// Applique les hints dans NkWindowConfig avant NkWindow::Create()
 	/**
+	 * @fn NkContextApplyWindowHints
 	 * @brief Applique les hints globaux dans la configuration de fenêtre ; à appeler avant NkWindow::Create.
 	 * @param config Configuration de fenêtre à compléter.
 	 * @note Sans effet hors OpenGL ; sous GLX, elle pose le hint de visuel dans la configuration.
@@ -252,6 +268,7 @@ namespace nkentseu {
 
 	// ── Contexte par fenêtre ──────────────────────────────────────────────────
 	/**
+	 * @fn NkContextGetModeForApi
 	 * @brief Donne le mode de contexte qu'une API graphique utilise.
 	 * @param api API graphique.
 	 * @return Surface seule pour Vulkan, DX, Metal et Software ; contexte graphique pour OpenGL.
@@ -259,6 +276,7 @@ namespace nkentseu {
 	NkContextMode NkContextGetModeForApi(graphics::NkGraphicsApi api);
 
 	/**
+	 * @fn NkContextCreate
 	 * @brief Crée le contexte d'une fenêtre ouverte, à appeler après NkWindow::Create.
 	 * @param window Fenêtre ouverte.
 	 * @param outContext Reçoit le contexte ; son lastError dit la cause d'un échec.
@@ -268,18 +286,21 @@ namespace nkentseu {
 	 */
 	bool NkContextCreate(NkWindow &window, NkContext &outContext, const NkContextConfig *overrideConfig = nullptr);
 	/**
+	 * @fn NkContextDestroy
 	 * @brief Détruit le contexte et remet la structure à zéro.
 	 * @param context Contexte à détruire.
 	 */
 	void NkContextDestroy(NkContext &context);
 
 	/**
+	 * @fn NkContextMakeCurrent
 	 * @brief Rend le contexte courant dans le thread appelant.
 	 * @param context Contexte à activer.
 	 * @return false si le contexte est invalide ou si l'activation échoue ; true en mode surface seule, où il n'y a rien à activer.
 	 */
 	bool NkContextMakeCurrent(NkContext &context);
 	/**
+	 * @fn NkContextSwapBuffers
 	 * @brief Échange les tampons avant et arrière.
 	 * @param context Contexte à présenter.
 	 * @note Sans effet sur un contexte invalide ou en mode surface seule.
@@ -287,12 +308,14 @@ namespace nkentseu {
 	void NkContextSwapBuffers(NkContext &context);
 
 	/**
+	 * @fn NkContextGetProcAddressLoader
 	 * @brief Donne le chargeur de fonctions du contexte.
 	 * @param context Contexte interrogé.
 	 * @return Le chargeur, ou nullptr s'il n'y en a pas.
 	 */
 	NkContextProc NkContextGetProcAddressLoader(const NkContext &context);
 	/**
+	 * @fn NkContextGetProcAddress
 	 * @brief Donne l'adresse d'une fonction graphique par son nom.
 	 * @param context Contexte courant.
 	 * @param procName Nom de la fonction.

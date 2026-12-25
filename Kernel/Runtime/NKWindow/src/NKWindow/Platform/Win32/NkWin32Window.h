@@ -28,6 +28,7 @@ namespace nkentseu {
 	// NkWindowData — données natives Win32 embarquées dans NkWindow (pas de pimpl)
 	// -------------------------------------------------------------------------
 	/**
+	 * @struct NkWindowData
 	 * @brief Données natives d'une fenêtre Win32 embarquées dans NkWindow (sans pimpl) : HWND, styles, icônes, cible de dépôt, état du bouton agrandir et curseur.
 	 */
 	struct NkWindowData {
@@ -76,6 +77,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 
 	/**
+	 * @fn NkWin32FindWindow
 	 * @brief Recherche une NkWindow* par son HWND — O(1) via unordered_map
 	 * @param hwnd Le HWND recherché.
 	 * @return La NkWindow enregistrée pour `hwnd`, ou nul si elle ne l'est pas.
@@ -83,6 +85,7 @@ namespace nkentseu {
 	NkWindow *NkWin32FindWindow(HWND hwnd);
 
 	/**
+	 * @fn NkWin32RegisterWindow
 	 * @brief Enregistre une association HWND → NkWindow* dans le registre backend
 	 * @param hwnd Le HWND à enregistrer.
 	 * @param win La NkWindow associée.
@@ -90,6 +93,7 @@ namespace nkentseu {
 	void NkWin32RegisterWindow(HWND hwnd, NkWindow *win);
 
 	/**
+	 * @fn NkWin32UnregisterWindow
 	 * @brief Supprime l'association HWND → NkWindow* du registre backend
 	 * @param hwnd Le HWND dont on retire l'association.
 	 */
@@ -108,6 +112,7 @@ namespace nkentseu {
 	extern const wchar_t *kNkWin32PropBackground;
 
 	/**
+	 * @fn NkWin32ReleaseWindowBackground
 	 * @brief Detruit la brosse de fond propre a cette fenetre, s'il y en a une.
 	 * A appeler avant la destruction de la fenetre. Sans effet sinon.
 	 * ⚠️ Ne touche JAMAIS a la brosse de la classe : celle-la appartient a la
@@ -117,6 +122,7 @@ namespace nkentseu {
 	void NkWin32ReleaseWindowBackground(HWND hwnd);
 
 	/**
+	 * @fn NkWin32GetLastWindow
 	 * @brief Retourne la dernière fenêtre enregistrée (utile pour les messages orphelins)
 	 * @return La dernière NkWindow enregistrée, ou nul s'il n'y en a pas.
 	 */
