@@ -82,3 +82,24 @@ TEST_CASE(NKCoreDefauts, InvocableFauxSansErreurDeCompilation) {
 	ASSERT_FALSE((NkIsInvocable_v<decltype(lambda)>));
 	ASSERT_TRUE((NkIsInvocable_v<decltype(lambda), int>));
 }
+
+// NkInvoke.h employait std::is_member_function_pointer_v et std::is_member_object_pointer_v (bibliothèque standard) :
+// des traits maison les remplacent. L'essai couvre les deux formes de pointeur de membre, et NkInvoke avec chacune.
+struct SujetMembreEssai {
+	int donnee = 3;
+	int Ajouter(int v) { return donnee + v; }
+	int Lire() const { return donnee; }
+};
+TEST_CASE(NKCoreDefauts, TraitsPointeursDeMembre) {
+	ASSERT_TRUE(traits::NkIsMemberFunctionPointer_v<int (SujetMembreEssai::*)(int)>);
+	ASSERT_TRUE(traits::NkIsMemberFunctionPointer_v<int (SujetMembreEssai::*)() const>);
+	ASSERT_FALSE(traits::NkIsMemberFunctionPointer_v<int SujetMembreEssai::*>);
+	ASSERT_TRUE(traits::NkIsMemberObjectPointer_v<int SujetMembreEssai::*>);
+	ASSERT_FALSE(traits::NkIsMemberObjectPointer_v<int (SujetMembreEssai::*)(int)>);
+	ASSERT_FALSE(traits::NkIsMemberObjectPointer_v<int *>);
+	SujetMembreEssai sujet;
+	ASSERT_EQUAL(12, NkInvoke(&SujetMembreEssai::Ajouter, sujet, 9));
+	ASSERT_EQUAL(3, NkInvoke(&SujetMembreEssai::Lire, sujet));
+	NkInvoke(&SujetMembreEssai::donnee, sujet) = 7;
+	ASSERT_EQUAL(7, sujet.donnee);
+}

@@ -44,7 +44,6 @@
 // Inclusion des modules de traits et des en-têtes standards.
 
 #include "NkTraits.h"
-#include <type_traits>
 
 // -------------------------------------------------------------------------
 // SECTION 2 : ESPACE DE NOMS PRINCIPAL
@@ -183,8 +182,8 @@ namespace nkentseu {
 	 * @ingroup NkInvokeFunction
 	 */
 	template <typename F, typename... Args,
-			  typename traits::NkEnableIf_t<!std::is_member_function_pointer_v<traits::NkRemoveReference_t<F>> &&
-												!std::is_member_object_pointer_v<traits::NkRemoveReference_t<F>>,
+			  typename traits::NkEnableIf_t<!traits::NkIsMemberFunctionPointer_v<traits::NkRemoveReference_t<F>> &&
+												!traits::NkIsMemberObjectPointer_v<traits::NkRemoveReference_t<F>>,
 											int> = 0>
 	constexpr auto
 	NkInvoke(F &&function, Args &&...args) noexcept(noexcept(traits::NkForward<F>(function)(traits::NkForward<Args>(args)...)))
@@ -209,7 +208,7 @@ namespace nkentseu {
 	 */
 	template <
 		typename MemFn, typename Obj, typename... Args,
-		typename traits::NkEnableIf_t<std::is_member_function_pointer_v<traits::NkRemoveReference_t<MemFn>>, int> = 0>
+		typename traits::NkEnableIf_t<traits::NkIsMemberFunctionPointer_v<traits::NkRemoveReference_t<MemFn>>, int> = 0>
 	constexpr auto NkInvoke(MemFn &&memberFunction, Obj &&object, Args &&...args) noexcept(noexcept(
 		(detail::NkInvokeObject(traits::NkForward<Obj>(object)).*memberFunction)(traits::NkForward<Args>(args)...)))
 		-> decltype((detail::NkInvokeObject(traits::NkForward<Obj>(object)).*memberFunction)(traits::NkForward<Args>(args)...)) {
@@ -232,7 +231,7 @@ namespace nkentseu {
 	 */
 	template <
 		typename MemObj, typename Obj,
-		typename traits::NkEnableIf_t<std::is_member_object_pointer_v<traits::NkRemoveReference_t<MemObj>>, int> = 0>
+		typename traits::NkEnableIf_t<traits::NkIsMemberObjectPointer_v<traits::NkRemoveReference_t<MemObj>>, int> = 0>
 	constexpr auto
 	NkInvoke(MemObj &&memberObject, Obj &&object) noexcept(noexcept(detail::NkInvokeObject(traits::NkForward<Obj>(object)).*memberObject))
 		-> decltype(detail::NkInvokeObject(traits::NkForward<Obj>(object)).*memberObject) {

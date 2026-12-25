@@ -1536,6 +1536,35 @@ namespace nkentseu {
 		// Traits pour les opérations de construction et destruction.
 
 		/**
+		 * @brief Pointeurs de membre : fonction membre ou donnée membre (sans bibliothèque standard).
+		 * @struct NkIsMemberFunctionPointer
+		 * @struct NkIsMemberObjectPointer
+		 *
+		 * Un pointeur de membre s'écrit `M C::*`. C'est un pointeur de fonction membre si M est un type de fonction, un
+		 * pointeur de donnée membre sinon. Un type de fonction ne porte pas de const/volatile : c'est ce qui les distingue.
+		 */
+		namespace detail {
+			template <typename T> struct NkMemberPointerDesc {
+				static constexpr bool isMember = false;
+				static constexpr bool isFunction = false;
+			};
+			template <typename M, typename C> struct NkMemberPointerDesc<M C::*> {
+				static constexpr bool isMember = true;
+				static constexpr bool isFunction = NkIsSame<const M, M>::value && NkIsSame<volatile M, M>::value;
+			};
+		} // namespace detail
+
+		template <typename T>
+		struct NkIsMemberFunctionPointer
+			: NkBoolConstant<detail::NkMemberPointerDesc<NkRemoveCV_t<T>>::isMember && detail::NkMemberPointerDesc<NkRemoveCV_t<T>>::isFunction> {};
+		template <typename T> inline constexpr bool NkIsMemberFunctionPointer_v = NkIsMemberFunctionPointer<T>::value;
+
+		template <typename T>
+		struct NkIsMemberObjectPointer
+			: NkBoolConstant<detail::NkMemberPointerDesc<NkRemoveCV_t<T>>::isMember && !detail::NkMemberPointerDesc<NkRemoveCV_t<T>>::isFunction> {};
+		template <typename T> inline constexpr bool NkIsMemberObjectPointer_v = NkIsMemberObjectPointer<T>::value;
+
+		/**
 		 * @brief Vérification de copiabilité triviale
 		 * @struct NkIsTriviallyCopyable
 		 * @tparam T Type à vérifier
