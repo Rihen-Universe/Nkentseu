@@ -53,7 +53,8 @@ namespace nkentseu {
 		 * @brief Articulation entre les corps a et b : ancres et axes en repère local (relatifs au centre de masse),
 		 *        longueur cible (NK_JointType_Distance), orientation relative de référence (NK_JointType_Weld,
 		 *        NK_JointType_Revolute), impulsions accumulées du solveur, et pour NK_JointType_Revolute un moteur
-		 *        proportionnel vers un angle et des bornes d'angle.
+		 *        proportionnel vers un angle et des bornes d'angle. id est l'identifiant rendu par la création ; il
+		 *        ne change pas quand une autre articulation est retirée.
 		 * @ingroup PhysicsModule
 		 */
 		struct NkJoint {
@@ -76,6 +77,9 @@ namespace nkentseu {
 				bool limitEnabled = false;
 				float32 lowerAngle = 0.f, upperAngle = 0.f; // bornes d'angle (rad)
 				bool enabled = true;
+				// Identifiant rendu par Create*Joint, posé par le monde (25/12/2026) : il ne change pas quand une
+				// articulation créée avant est retirée (avant, l'identifiant valait l'indice + 1 et se décalait).
+				NkJointId id = NK_INVALID_JOINT;
 		};
 
 	} // namespace physics

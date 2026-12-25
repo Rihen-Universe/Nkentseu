@@ -402,6 +402,20 @@ namespace nkentseu {
 		}
 
 		// ── Articulations (M7) ───────────────────────────────────────────────
+		namespace {
+			// Indice de l'articulation d'identifiant id, ou -1 (25/12/2026). Les identifiants valaient l'indice + 1 :
+			// après un DestroyJoint, ceux des articulations créées ensuite désignaient la voisine. Chaque articulation
+			// porte désormais le sien (NkJoint::id), et on le cherche.
+			int32 JointIndexOf(const NkVector<NkJoint> &joints, NkJointId id) noexcept {
+				if (id == NK_INVALID_JOINT)
+					return -1;
+				for (uint32 i = 0; i < (uint32)joints.Size(); ++i)
+					if (joints[i].id == id)
+						return (int32)i;
+				return -1;
+			}
+		} // namespace
+
 		NkJointId NkPhysicsWorld::CreateDistanceJoint(NkBodyId a, NkBodyId b, const NkVec3f &anchorAWorld,
 													  const NkVec3f &anchorBWorld) {
 			NkRigidBody *A = GetBody(a);
@@ -416,6 +430,7 @@ namespace nkentseu {
 			j.localAnchorB = B->orientation.Conjugate() * (anchorBWorld - B->position);
 			const NkVec3f d = anchorBWorld - anchorAWorld;
 			j.restLength = math::NkSqrt(d.Dot(d));
+			j.id = mNextJointId; // l'identifiant suit l'articulation, même après un retrait (25/12/2026)
 			mJoints.PushBack(j);
 			return mNextJointId++;
 		}
@@ -431,6 +446,7 @@ namespace nkentseu {
 			j.b = b;
 			j.localAnchorA = A->orientation.Conjugate() * (pivotWorld - A->position);
 			j.localAnchorB = B->orientation.Conjugate() * (pivotWorld - B->position);
+			j.id = mNextJointId; // l'identifiant suit l'articulation, même après un retrait (25/12/2026)
 			mJoints.PushBack(j);
 			return mNextJointId++;
 		}
@@ -452,14 +468,20 @@ namespace nkentseu {
 			j.localAxisA = A->orientation.Conjugate() * axis;
 			j.localAxisB = B->orientation.Conjugate() * axis;
 			j.refRotation = A->orientation.Conjugate() * B->orientation; // référence pour mesurer l'angle
+			j.id = mNextJointId; // l'identifiant suit l'articulation, même après un retrait (25/12/2026)
 			mJoints.PushBack(j);
 			return mNextJointId++;
 		}
 
 		void NkPhysicsWorld::SetRevoluteMotor(NkJointId id, float32 targetAngle, float32 kp, float32 maxTorque) {
-			if (id == NK_INVALID_JOINT || id > (NkJointId)mJoints.Size())
+			// Ancien accès (indice = id - 1, faux après un DestroyJoint), gardé pour mémoire (25/12/2026) :
+			// if (id == NK_INVALID_JOINT || id > (NkJointId)mJoints.Size())
+			// 	return;
+			// NkJoint &j = mJoints[id - 1];
+			const int32 index = JointIndexOf(mJoints, id);
+			if (index < 0)
 				return;
-			NkJoint &j = mJoints[id - 1];
+			NkJoint &j = mJoints[(uint32)index];
 			j.motorEnabled = true;
 			j.targetAngle = targetAngle;
 			j.motorKp = kp;
@@ -467,9 +489,14 @@ namespace nkentseu {
 		}
 
 		void NkPhysicsWorld::SetRevoluteLimit(NkJointId id, float32 lower, float32 upper) {
-			if (id == NK_INVALID_JOINT || id > (NkJointId)mJoints.Size())
+			// Ancien accès (indice = id - 1, faux après un DestroyJoint), gardé pour mémoire (25/12/2026) :
+			// if (id == NK_INVALID_JOINT || id > (NkJointId)mJoints.Size())
+			// 	return;
+			// NkJoint &j = mJoints[id - 1];
+			const int32 index = JointIndexOf(mJoints, id);
+			if (index < 0)
 				return;
-			NkJoint &j = mJoints[id - 1];
+			NkJoint &j = mJoints[(uint32)index];
 			j.limitEnabled = true;
 			j.lowerAngle = lower;
 			j.upperAngle = upper;
@@ -487,19 +514,25 @@ namespace nkentseu {
 			j.localAnchorA = A->orientation.Conjugate() * (pivotWorld - A->position);
 			j.localAnchorB = B->orientation.Conjugate() * (pivotWorld - B->position);
 			j.refRotation = A->orientation.Conjugate() * B->orientation; // orientation relative cible
+			j.id = mNextJointId; // l'identifiant suit l'articulation, même après un retrait (25/12/2026)
 			mJoints.PushBack(j);
 			return mNextJointId++;
 		}
 
 		void NkPhysicsWorld::DestroyJoint(NkJointId id) {
-			// id renvoyé = mNextJointId au moment de la création -> index = id-1 si pas de trous.
-			if (id == NK_INVALID_JOINT)
-				return;
-			for (uint32 i = 0; i < (uint32)mJoints.Size(); ++i)
-				if ((NkJointId)(i + 1) == id) {
-					mJoints.RemoveAt(i);
-					return;
-				}
+			// Ancienne recherche, gardée pour mémoire (25/12/2026) : elle prenait l'indice id - 1, qui ne désigne
+			// plus la bonne articulation dès qu'une articulation créée avant a été retirée.
+			// // id renvoyé = mNextJointId au moment de la création -> index = id-1 si pas de trous.
+			// if (id == NK_INVALID_JOINT)
+			// 	return;
+			// for (uint32 i = 0; i < (uint32)mJoints.Size(); ++i)
+			// 	if ((NkJointId)(i + 1) == id) {
+			// 		mJoints.RemoveAt(i);
+			// 		return;
+			// 	}
+			const int32 index = JointIndexOf(mJoints, id);
+			if (index >= 0)
+				mJoints.RemoveAt((uint32)index);
 		}
 
 		NkRigidBody *NkPhysicsWorld::FindByCollisionId(uint32 cid) noexcept {
