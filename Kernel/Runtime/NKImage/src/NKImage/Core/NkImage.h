@@ -551,7 +551,10 @@ namespace nkentseu {
 			 * @brief Convertit l'image vers un nouveau format pixel.
 			 * Rend la nouvelle image PAR VALEUR ; *this n'est pas modifiée.
 			 * Si newFmt == mFormat, fait un clone pur.
-			 * Conversions HDR↔LDR supportées via troncature/normalisation.
+			 * Conversions HDR↔LDR supportées : un flottant est borné à [0, 1] puis arrondi sur 0..255, un octet
+			 * devient sa valeur sur 255.
+			 * @note Avant le 25/12/2026, les flottants étaient lus comme des octets, et vers un format flottant
+			 *       le pas de ligne annoncé dépassait le tampon alloué.
 			 * @param newFmt Format de pixel de l'image rendue.
 			 * @return La nouvelle image, ou une image INVALIDE si *this l'est ou si la conversion échoue.
 			 */
@@ -1306,6 +1309,7 @@ namespace nkentseu {
 	 * MÉMOIRE :
 	 *   Le buffer d'écriture est alloué via NkAlloc.
 	 *   Après TakeBuffer(), l'appelant est responsable de le libérer avec NkFree.
+	 *   Sans TakeBuffer(), le destructeur le libère (25/12/2026) ; le flux ne se copie pas.
 	 *
 	 * FILS : aucune synchronisation ; un flux s'utilise depuis un seul fil à la fois.
 	 */
@@ -1326,10 +1330,17 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief Détruit le flux SANS libérer le tampon d'écriture (le récupérer par TakeBuffer()).
+			 * @brief Détruit le flux et libère le tampon d'écriture qui n'a pas été pris par TakeBuffer().
+			 * @note Avant le 25/12/2026, ce tampon fuyait (le destructeur ne faisait rien).
 			 */
-			~NkImageStream() noexcept {
-			}
+			~NkImageStream() noexcept;
+			// ~NkImageStream() noexcept {	// avant le 25/12 : ne libérait rien, le tampon fuyait sans TakeBuffer()
+			// }
+
+			/// @brief Interdit : le flux possède son tampon d'écriture ; une copie le libérerait deux fois.
+			NkImageStream(const NkImageStream &) = delete;
+			/// @brief Interdit : le flux possède son tampon d'écriture ; une copie le libérerait deux fois.
+			NkImageStream &operator=(const NkImageStream &) = delete;
 
 			// ── Lecture ───────────────────────────────────────────────────────────────
 
@@ -1518,8 +1529,8 @@ namespace nkentseu {
 			 * @param outData  Reçoit le pointeur vers les données écrites.
 			 * @param outSize  Reçoit la taille en octets.
 			 * @return true si le buffer était non-null.
-			 * @note Le destructeur du flux ne libère PAS le tampon d'écriture : sans TakeBuffer() suivi de NkFree,
-			 *       ce tampon fuit.
+			 * @note Sans TakeBuffer(), le destructeur du flux libère le tampon (depuis le 25/12/2026 ; avant, il
+			 *       fuyait).
 			 */
 			bool TakeBuffer(uint8 *&outData, usize &outSize) noexcept {
 				outData = mWrBuf;
@@ -1586,8 +1597,24 @@ namespace nkentseu {
 			 * @param outCap  Capacité du buffer de sortie.
 			 * @param written Nombre d'octets effectivement écrits dans out.
 			 * @return true si la décompression a réussi sans erreur.
+			 * @note Tolérante exprès : les lecteurs PDF (NKMedia) et FBX (NKRenderer) l'appellent sur des flux qui
+			 *       peuvent finir sans leur somme. Les formats qui l'exigent (PNG, EXR) appellent DecompressVerified.
 			 */
 			static bool Decompress(const uint8 *in, usize inSz, uint8 *out, usize outCap, usize &written) noexcept;
+
+			/**
+			 * @fn DecompressVerified
+			 * @brief Comme Decompress, puis vérifie la somme Adler-32 de fin (RFC 1950) contre les octets rendus.
+			 * @param in      Flux zlib complet, somme de fin comprise.
+			 * @param inSz    Taille du flux en octets.
+			 * @param out     Tampon de sortie pré-alloué.
+			 * @param outCap  Capacité du tampon de sortie.
+			 * @param written Reçoit le nombre d'octets écrits ; 0 en cas d'échec.
+			 * @return false si la décompression échoue, si la somme manque ou si elle ne correspond pas.
+			 * @note Ajoutée le 25/12/2026 pour PNG et EXR, comme libpng et OpenEXR (zlib) le font.
+			 */
+			static bool DecompressVerified(const uint8 *in, usize inSz, uint8 *out, usize outCap,
+										   usize &written) noexcept;
 
 			/**
 			 * @fn DecompressRaw

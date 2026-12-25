@@ -47,19 +47,43 @@ namespace nkentseu {
 	// ─────────────────────────────────────────────────────────────────────────────
 	//  CRC32 — identique stb_image
 	// ─────────────────────────────────────────────────────────────────────────────
-	static uint32 gCRC[256];
-	static bool gCRCOk = false;
+	// 25/12/2026 : la table est calculée à la COMPILATION (constexpr) et vit en lecture seule : plus de
+	// remplissage au premier appel, donc plus de course entre deux fils (avant : gCRC rempli sans verrou,
+	// gCRCOk pouvait se lire vrai sur une table à moitié écrite). Ancien code gardé ci-dessous.
+	// static uint32 gCRC[256];
+	// static bool gCRCOk = false;
+	//
+	// static void crcInit() noexcept {
+	// 	if (gCRCOk)
+	// 		return;
+	// 	for (uint32 n = 0; n < 256; ++n) {
+	// 		uint32 c = n;
+	// 		for (int k = 0; k < 8; ++k)
+	// 			c = (c & 1) ? (0xEDB88320u ^ (c >> 1)) : (c >> 1);
+	// 		gCRC[n] = c;
+	// 	}
+	// 	gCRCOk = true;
+	// }
+	struct NkPngCrcTable {
+		uint32 v[256];
+	};
 
-	static void crcInit() noexcept {
-		if (gCRCOk)
-			return;
+	static constexpr NkPngCrcTable NkPngMakeCrcTable() noexcept {
+		NkPngCrcTable t{};
 		for (uint32 n = 0; n < 256; ++n) {
 			uint32 c = n;
 			for (int k = 0; k < 8; ++k)
 				c = (c & 1) ? (0xEDB88320u ^ (c >> 1)) : (c >> 1);
-			gCRC[n] = c;
+			t.v[n] = c;
 		}
-		gCRCOk = true;
+		return t;
+	}
+
+	static constexpr NkPngCrcTable gCRCTable = NkPngMakeCrcTable();
+	static constexpr const uint32 *gCRC = gCRCTable.v;
+
+	// Gardée pour ses deux appelants : il n'y a plus rien à préparer.
+	static void crcInit() noexcept {
 	}
 
 	// CRC32 sur type(4 bytes) + data(len bytes) — pour writeChunk
@@ -291,7 +315,9 @@ namespace nkentseu {
 		}
 
 		usize written = 0;
-		if (!NkDeflate::Decompress(idat, idatLen, raw, rawSz, written)) {
+		// 25/12/2026 : la somme Adler-32 de fin est vérifiée (comme libpng) ; avant : Decompress, qui l'ignore.
+		// if (!NkDeflate::Decompress(idat, idatLen, raw, rawSz, written)) {
+		if (!NkDeflate::DecompressVerified(idat, idatLen, raw, rawSz, written)) {
 			pngFree(idat);
 			pngFree(raw);
 			return NkImage();

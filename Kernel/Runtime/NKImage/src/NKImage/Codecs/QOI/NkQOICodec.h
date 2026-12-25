@@ -33,6 +33,8 @@ namespace nkentseu {
 			 * @param out Reçoit le tampon alloué par NkAlloc ; l'appelant le libère avec memory::NkFree.
 			 * @param outSize Reçoit la taille du tampon en octets.
 			 * @return true si l'encodage a réussi.
+			 * @note Une image en flottants (RGB96_F, RGBA128_F) est convertie en RGB24 ou RGBA32 (25/12/2026 ;
+			 *       avant, ses octets étaient lus tels quels comme des uint8).
 			 */
 			static bool Encode(const NkImage &img, uint8 *&out, usize &outSize) noexcept;
 	};

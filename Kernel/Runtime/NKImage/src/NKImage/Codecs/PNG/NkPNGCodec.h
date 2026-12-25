@@ -13,9 +13,8 @@ namespace nkentseu {
 	/**
 	 * @class NkPNGCodec
 	 * @brief Codec PNG (RFC 2083) : lecture et écriture en mémoire.
-	 * @note La table CRC du PNG (gCRC, gCRCOk dans NkPNGCodec.cpp) est remplie à la première
-	 *       utilisation, sans verrou : fais un premier appel depuis un seul fil avant de
-	 *       décoder ou d'encoder depuis plusieurs fils.
+	 * @note La table CRC du PNG est calculée à la compilation et vit en lecture seule (25/12/2026) :
+	 *       décoder ou encoder depuis plusieurs fils ne demande plus de premier appel préalable.
 	 */
 	class NKENTSEU_IMAGE_API NkPNGCodec {
 		public:

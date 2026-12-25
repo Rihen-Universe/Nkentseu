@@ -71,11 +71,14 @@ code traite depuis, au moins en partie, `<use>`, `<symbol>`, `<style>`, `<clipPa
 et `<pattern>`. Pour un fichier donné, la vérité est ce que disent `SkippedCount()` et
 `SkippedAt()`.
 
-### L'écriture n'existe pas encore
+### L'écriture enrobe un PNG
 
-`NkSVGCodec::Encode` et `NkSVGCodec::EncodeToFile` sont prévus (enrober l'image dans un
-`<image href="data:image/png;base64,...">`, sans vectorisation) mais **pas écrits** : ils rendent
-toujours `false`. Le bandeau de l'en-tête, qui les présente comme disponibles, est dépassé.
+Depuis le 25/12/2026, `NkSVGCodec::Encode` et `NkSVGCodec::EncodeToFile` sont écrits (avant, ils
+rendaient toujours `false`). L'image est encodée en PNG, sans perte, puis enrobée dans un
+`<image href="data:image/png;base64,...">` de même taille : ce n'est pas une vectorisation. Une
+image en flottants passe d'abord en RGBA32 ou RGB24 par `NkImage::Convert` (valeurs bornées à
+[0, 1] ; avant le 25/12/2026, Convert lisait les flottants comme des octets). Le document se relit par `Decode` à la même taille ; ses pixels peuvent différer un peu, le
+rendu de `<image>` rééchantillonne.
 
 ### Les formes et la triangulation
 

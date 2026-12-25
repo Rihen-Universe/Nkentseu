@@ -154,6 +154,17 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 
 	/**
+	 * Libère le tampon d'écriture que personne n'a pris (TakeBuffer le met à nul quand il le donne).
+	 * 25/12/2026 : avant, le destructeur ne faisait rien et ce tampon fuyait.
+	 */
+	NkImageStream::~NkImageStream() noexcept {
+		nkFree(mWrBuf);
+		mWrBuf = nullptr;
+		mWrSize = 0;
+		mWrCap = 0;
+	}
+
+	/**
 	 * Agrandit le buffer d'écriture pour pouvoir accueillir `needed` octets
 	 * supplémentaires.
 	 *
@@ -1063,6 +1074,36 @@ namespace nkentseu {
 		z.outCap = outCap;
 
 		if (!zInflate(z, /*parseHeader=*/true))
+			return false;
+		w = z.outPos;
+		return true;
+	}
+
+	/**
+	 * Décompresse un flux zlib RFC 1950 et vérifie sa somme Adler-32 de fin (25/12/2026).
+	 * La somme commence à l'octet qui suit le dernier bit du flux DEFLATE : les bits lus par avance dans
+	 * le registre (et les zéros ajoutés après la fin des données, eofZeros) sont rendus avant de la lire.
+	 */
+	bool NkDeflate::DecompressVerified(const uint8 *in, usize inSz, uint8 *out, usize outCap, usize &w) noexcept {
+		w = 0;
+		if (!in || !out || inSz < 2)
+			return false;
+
+		ZBuf z{};
+		z.data = in;
+		z.size = inSz;
+		z.out = out;
+		z.outCap = outCap;
+
+		if (!zInflate(z, /*parseHeader=*/true))
+			return false;
+		const usize consumedBits = (z.pos + usize(z.eofZeros)) * 8u - usize(z.nbits);
+		const usize end = (consumedBits + 7u) / 8u;
+		if (end + 4u > inSz)
+			return false; // la somme manque
+		const uint32 stored = (uint32(in[end]) << 24) | (uint32(in[end + 1]) << 16) | (uint32(in[end + 2]) << 8) |
+							  uint32(in[end + 3]);
+		if (stored != Adler32(out, z.outPos, 1))
 			return false;
 		w = z.outPos;
 		return true;
@@ -2187,9 +2228,13 @@ namespace nkentseu {
 
 				// Extraction des composantes sources avec repli gracieux
 				uint8 r = sp[0];
-				uint8 g = (srcCh > 1) ? sp[1] : r; // grayscale → répète R
+				// 25/12/2026 : une source grise à 2 canaux (Gray_A16) porte l'alpha en sp[1] ; avant, il était
+				// lu comme le vert et l'alpha rendu opaque. Anciennes lignes :
+				// uint8 g = (srcCh > 1) ? sp[1] : r; // grayscale → répète R
+				// uint8 a = (srcCh > 3) ? sp[3] : 255; // alpha par défaut = opaque
+				uint8 g = (srcCh > 2) ? sp[1] : r; // gris (1 ou 2 canaux) : répète la luminance
 				uint8 b = (srcCh > 2) ? sp[2] : r;
-				uint8 a = (srcCh > 3) ? sp[3] : 255; // alpha par défaut = opaque
+				uint8 a = (srcCh == 2) ? sp[1] : (srcCh > 3) ? sp[3] : 255; // alpha par défaut = opaque
 
 				// Remplissage destination
 				switch (dstCh) {
@@ -2230,8 +2275,11 @@ namespace nkentseu {
 	 *
 	 * Conversions supportées :
 	 *   - LDR ↔ LDR : via ConvertChannels (luminance perceptuelle).
-	 *   - HDR → LDR  : via ConvertChannels (troncature des flottants sur uint8).
-	 *   - LDR → HDR  : via ConvertChannels (normalisation uint8 → float).
+	 *   - HDR → LDR  : chaque flottant borné à [0, 1] puis arrondi sur 0..255.
+	 *   - LDR → HDR  : chaque octet divisé par 255 ; HDR → HDR : flottants recopiés.
+	 *   25/12/2026 : avant, les trois passaient par ConvertChannels, qui lit un octet par canal : les flottants
+	 *   étaient lus comme des octets, et vers un format flottant le pas de ligne annoncé (4 octets par canal)
+	 *   dépassait le tampon alloué (1 octet par canal).
 	 *
 	 * Note : pour un tone-mapping HDR → LDR de qualité, utiliser
 	 * ConvertToTexture() qui applique exposure et gamma correction.
@@ -2258,7 +2306,61 @@ namespace nkentseu {
 		if (!dstCh)
 			return out;
 
-		// Conversion bas niveau des pixels
+		// 25/12/2026 : un format flottant d'un côté ou de l'autre se convertit ici, valeur par valeur, dans une
+		// image allouée au pas de ligne de son format (ConvertChannels ne connaît que les octets).
+		const bool srcF = IsHDR();
+		const bool dstF = (nf == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F ||
+						   nf == NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F);
+		if (srcF || dstF) {
+			out = Alloc(mWidth, mHeight, nf);
+			if (!out.IsValid())
+				return out;
+			const int32 sc = Channels();
+			for (int32 y = 0; y < mHeight; ++y) {
+				const uint8 *srcRow = RowPtr(y);
+				uint8 *dstRow = out.RowPtr(y);
+				for (int32 x = 0; x < mWidth; ++x) {
+					float32 v[4];
+					if (srcF) {
+						const float32 *sp = reinterpret_cast<const float32 *>(srcRow) + usize(x) * usize(sc);
+						v[0] = sp[0];
+						v[1] = sp[1];
+						v[2] = sp[2];
+						v[3] = (sc > 3) ? sp[3] : 1.0f;
+					} else {
+						const uint8 *sp = srcRow + usize(x) * usize(sc);
+						v[0] = float32(sp[0]) / 255.0f;
+						v[1] = (sc > 2) ? float32(sp[1]) / 255.0f : v[0]; // gris : répète la luminance
+						v[2] = (sc > 2) ? float32(sp[2]) / 255.0f : v[0];
+						v[3] = (sc == 2) ? float32(sp[1]) / 255.0f : (sc > 3) ? float32(sp[3]) / 255.0f : 1.0f;
+					}
+					if (dstF) {
+						float32 *dp = reinterpret_cast<float32 *>(dstRow) + usize(x) * usize(dstCh);
+						for (int32 c = 0; c < dstCh; ++c)
+							dp[c] = v[c];
+					} else {
+						uint8 o[4];
+						for (int32 c = 0; c < 4; ++c) {
+							const float32 b = v[c] < 0.0f ? 0.0f : (v[c] > 1.0f ? 1.0f : v[c]);
+							o[c] = uint8(b * 255.0f + 0.5f);
+						}
+						uint8 *dp = dstRow + usize(x) * usize(dstCh);
+						if (dstCh <= 2) {
+							dp[0] = nkY(o[0], o[1], o[2]);
+							if (dstCh == 2)
+								dp[1] = o[3];
+						} else {
+							for (int32 c = 0; c < dstCh; ++c)
+								dp[c] = o[c];
+						}
+					}
+				}
+			}
+			out.mSrcFmt = mSrcFmt;
+			return out;
+		}
+
+		// Conversion bas niveau des pixels (formats de 8 bits par canal des deux côtés)
 		uint8 *pix = ConvertChannels(mPixels, mWidth, mHeight, Channels(), dstCh, mStride);
 		if (!pix)
 			return out;

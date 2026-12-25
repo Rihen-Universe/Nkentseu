@@ -46,6 +46,8 @@
 
 #include "NKImage/Codecs/SVG/NkSVGCodec.h"
 #include "NKImage/Core/NkImage.h"
+#include "NKImage/Codecs/PNG/NkPNGCodec.h" // 25/12/2026 : Encode enrobe un PNG
+#include "NKMemory/NkUtils.h"			   // 25/12/2026 : NkMemCopy pour Encode
 #include "NKFileSystem/NkFile.h"
 #include "NKMemory/NkAllocator.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -6129,12 +6131,75 @@ namespace nkentseu {
 
 	// L'encodage SVG (NkImage -> SVG enrobant un PNG base64) n'est pas prioritaire.
 	// On le laisse stub pour l'instant ; a implementer si besoin.
-	bool NkSVGCodec::Encode(const NkImage &, uint8 *&, usize &) noexcept {
-		return false;
+	// 25/12/2026 : ÉCRIT (c'était un bouchon qui rendait toujours false). Ancien bouchon gardé :
+	// bool NkSVGCodec::Encode(const NkImage &, uint8 *&, usize &) noexcept {
+	// 	return false;
+	// }
+	//
+	// bool NkSVGCodec::EncodeToFile(const NkImage &, const char *) noexcept {
+	// 	return false;
+	// }
+
+	// L'image est encodée en PNG (sans perte), puis enrobée dans un <image> de même taille, en base64 :
+	// le document se relit par Decode (le chemin « data:image/png;base64 » de <image>). Ce n'est pas une
+	// vectorisation. Une image en flottants passe d'abord en RGBA32 ou RGB24 (le PNG veut des entiers).
+	bool NkSVGCodec::Encode(const NkImage &img, uint8 *&out, usize &outSize) noexcept {
+		out = nullptr;
+		outSize = 0;
+		if (!img.IsValid())
+			return false;
+		const NkImage *src = &img;
+		NkImage conv;
+		if (img.Format() == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F ||
+			img.Format() == NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F) {
+			conv = img.Convert(img.Channels() == 4 ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA32
+												   : NkImagePixelFormat::NK_ImagePixelFormat_RGB24);
+			if (!conv.IsValid())
+				return false;
+			src = &conv;
+		}
+		uint8 *png = nullptr;
+		usize pngSize = 0;
+		if (!NkPNGCodec::Encode(*src, png, pngSize) || !png || pngSize == 0) {
+			if (png)
+				memory::NkFree(png);
+			return false;
+		}
+		const NkString b64 = encoding::base64::NkEncode(png, pngSize);
+		memory::NkFree(png);
+		if (b64.Length() == 0)
+			return false;
+		const int32 w = src->Width();
+		const int32 h = src->Height();
+		NkString svg = NkString::Fmtf(
+			"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+			"<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" "
+			"width=\"%d\" height=\"%d\" viewBox=\"0 0 %d %d\">\n"
+			"<image x=\"0\" y=\"0\" width=\"%d\" height=\"%d\" href=\"data:image/png;base64,",
+			w, h, w, h, w, h);
+		svg.Append(b64);
+		svg.Append("\"/>\n</svg>\n");
+		const usize n = static_cast<usize>(svg.Length());
+		out = static_cast<uint8 *>(memory::NkAlloc(n));
+		if (!out)
+			return false;
+		memory::NkMemCopy(out, svg.CStr(), n);
+		outSize = n;
+		return true;
 	}
 
-	bool NkSVGCodec::EncodeToFile(const NkImage &, const char *) noexcept {
-		return false;
+	bool NkSVGCodec::EncodeToFile(const NkImage &img, const char *path) noexcept {
+		if (!path)
+			return false;
+		uint8 *data = nullptr;
+		usize size = 0;
+		if (!Encode(img, data, size))
+			return false;
+		NkVector<nk_uint8> bytes;
+		bytes.Resize(size);
+		memory::NkMemCopy(bytes.Data(), data, size);
+		memory::NkFree(data);
+		return NkFile::WriteAllBytes(path, bytes);
 	}
 
 } // namespace nkentseu
