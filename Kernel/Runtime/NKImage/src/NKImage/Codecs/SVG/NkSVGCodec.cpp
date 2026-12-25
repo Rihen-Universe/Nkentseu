@@ -60,9 +60,12 @@
 //                  // NkExp, NkAcos
 // #include <cstring> // 25/12/2026 (lot 1) : strcmp, strncmp, strlen, strncpy, strncat remplacées par les Svg* ci-dessous,
 //                    // memset et memcpy par NKMemory
-#include <cstdlib>
-#include <utility>
-#include <new>
+#include "NKCore/NkTraits.h"			// 25/12/2026 (lot 3) : traits::NkMove et traits::NkSwap (avant : std::move, std::swap)
+#include "NKCore/Text/NkSnprintf.h"	// 25/12/2026 (lot 3) : NkSnprintf (avant : std::snprintf)
+#include "NKContainers/NkCompat.h"	// 25/12/2026 (lot 3) : le new de placement (new (impl) SVGImageImpl()), par Foundation
+// #include <cstdlib> // 25/12/2026 (lot 3) : rien n'en était employé
+// #include <utility> // 25/12/2026 (lot 3) : remplacé par NKCore/NkTraits.h
+// #include <new>     // 25/12/2026 (lot 3) : remplacé par NKContainers/NkCompat.h
 
 namespace nkentseu {
 
@@ -1920,7 +1923,7 @@ namespace nkentseu {
 			}
 			pb.Close();
 			ApplyTransform(s2, st.xform);
-			shapes.PushBack(std::move(s2));
+			shapes.PushBack(traits::NkMove(s2));
 		}
 
 		/// Cercle : approxime par 4 Beziers cubiques (k = (4/3)*tan(pi/8) ≈ 0.5523).
@@ -1946,7 +1949,7 @@ namespace nkentseu {
 			FlattenCubic(pb, cx, cy + r, cx - r * k, cy + r, cx - r, cy + r * k, cx - r, cy, 0, p);
 			pb.Close();
 			ApplyTransform(s2, st.xform);
-			shapes.PushBack(std::move(s2));
+			shapes.PushBack(traits::NkMove(s2));
 		}
 
 		void ShapeFromEllipse(NkVector<Shape> &shapes, const AttrPair *a, int32 n, const ParseState &st) noexcept {
@@ -1972,7 +1975,7 @@ namespace nkentseu {
 			FlattenCubic(pb, cx, cy + ry, cx - rx * k, cy + ry, cx - rx, cy + ry * k, cx - rx, cy, 0, p);
 			pb.Close();
 			ApplyTransform(s2, st.xform);
-			shapes.PushBack(std::move(s2));
+			shapes.PushBack(traits::NkMove(s2));
 		}
 
 		void ShapeFromLine(NkVector<Shape> &shapes, const AttrPair *a, int32 n, const ParseState &st) noexcept {
@@ -1982,7 +1985,7 @@ namespace nkentseu {
 			pb.StartContour(ParseFloat(FindAttr(a, n, "x1")), ParseFloat(FindAttr(a, n, "y1")));
 			pb.LineTo(ParseFloat(FindAttr(a, n, "x2")), ParseFloat(FindAttr(a, n, "y2")));
 			ApplyTransform(s2, st.xform);
-			shapes.PushBack(std::move(s2));
+			shapes.PushBack(traits::NkMove(s2));
 		}
 
 		void ShapeFromPolygon(NkVector<Shape> &shapes, const AttrPair *a, int32 n, const ParseState &st,
@@ -2013,7 +2016,7 @@ namespace nkentseu {
 			if (closed)
 				pb.Close();
 			ApplyTransform(s2, st.xform);
-			shapes.PushBack(std::move(s2));
+			shapes.PushBack(traits::NkMove(s2));
 		}
 
 		// ─────────────────────────────────────────────────────────────────────────────
@@ -2174,7 +2177,7 @@ namespace nkentseu {
 
 			Shape s2;
 			s2.style = st.style;
-			s2.img = std::move(im);
+			s2.img = traits::NkMove(im);
 			s2.ix = x;
 			s2.iy = y;
 			s2.iw = w;
@@ -2189,7 +2192,7 @@ namespace nkentseu {
 			pb.LineTo(x, y + h);
 			pb.Close();
 			ApplyTransform(s2, st.xform);
-			shapes.PushBack(std::move(s2));
+			shapes.PushBack(traits::NkMove(s2));
 		}
 
 		void ShapeFromPath(NkVector<Shape> &shapes, const AttrPair *a, int32 n, const ParseState &st) noexcept {
@@ -2201,7 +2204,7 @@ namespace nkentseu {
 			PathBuilder pb(s2);
 			ParsePathD(d, pb);
 			ApplyTransform(s2, st.xform);
-			shapes.PushBack(std::move(s2));
+			shapes.PushBack(traits::NkMove(s2));
 		}
 
 		// ═════════════════════════════════════════════════════════════════════════════
@@ -2394,7 +2397,7 @@ namespace nkentseu {
 			}
 			if (!src.SelectFace(fam[0] ? fam : nullptr, fr.weight)) {
 				char key[96];
-				std::snprintf(key, sizeof(key), "police:%s", fam[0] ? fam : "(defaut)");
+				NkSnprintf(key, sizeof(key), "police:%s", fam[0] ? fam : "(defaut)");
 				if (skips.Record(key))
 					logger.Warn("[SVG] <text font-family=\"{0}\"> : police indisponible -- repli sur « {1} ». La "
 								"forme des glyphes n'est PAS celle demandee.",
@@ -2606,7 +2609,7 @@ namespace nkentseu {
 			}
 			ApplyTransform(sh, ts.xform);
 			sh.ctm = ts.xform;
-			shapes.PushBack(std::move(sh));
+			shapes.PushBack(traits::NkMove(sh));
 		}
 
 
@@ -3076,7 +3079,7 @@ namespace nkentseu {
 						continue;
 					if (SvgStrCmp(tagBuf, "filter") == 0) {
 						if (inFilter) {
-							filters.PushBack(std::move(curFilter));
+							filters.PushBack(traits::NkMove(curFilter));
 							curFilter.Clear();
 							inFilter = false;
 						}
@@ -3085,10 +3088,10 @@ namespace nkentseu {
 					if (SvgStrCmp(tagBuf, "pattern") == 0) {
 						if (inPattern) {
 							for (uint32 k = shapesBeforePattern; k < shapes.Size(); ++k)
-								curPattern.shapes.PushBack(std::move(shapes[k]));
+								curPattern.shapes.PushBack(traits::NkMove(shapes[k]));
 							while (shapes.Size() > shapesBeforePattern)
 								shapes.PopBack();
-							patterns.PushBack(std::move(curPattern));
+							patterns.PushBack(traits::NkMove(curPattern));
 							curPattern.Clear();
 							inPattern = false;
 							defsDepth = defsBeforePattern;
@@ -3100,10 +3103,10 @@ namespace nkentseu {
 							// LES FORMES DU CLIP SORTENT DE LA LISTE A PEINDRE : elles
 							// decrivent une decoupe, elles ne se dessinent pas.
 							for (uint32 k = shapesBeforeClip; k < shapes.Size(); ++k)
-								curClip.shapes.PushBack(std::move(shapes[k]));
+								curClip.shapes.PushBack(traits::NkMove(shapes[k]));
 							while (shapes.Size() > shapesBeforeClip)
 								shapes.PopBack();
-							clips.PushBack(std::move(curClip));
+							clips.PushBack(traits::NkMove(curClip));
 							curClip.Clear();
 							inClip = false;
 							defsDepth = defsBeforeClip;
@@ -3118,7 +3121,7 @@ namespace nkentseu {
 					} else if ((SvgStrCmp(tagBuf, "linearGradient") == 0 ||
 								SvgStrCmp(tagBuf, "radialGradient") == 0) &&
 							   buildingGrad) {
-						gradients.PushBack(std::move(curGrad));
+						gradients.PushBack(traits::NkMove(curGrad));
 						curGrad = Gradient();
 						buildingGrad = false;
 					}
@@ -3235,7 +3238,7 @@ namespace nkentseu {
 					defsBeforePattern = defsDepth;
 					defsDepth = 0; // ses formes doivent EXISTER pour devenir la tuile
 					if (kind == 2) {
-						patterns.PushBack(std::move(curPattern));
+						patterns.PushBack(traits::NkMove(curPattern));
 						curPattern.Clear();
 						inPattern = false;
 						defsDepth = defsBeforePattern;
@@ -3270,7 +3273,7 @@ namespace nkentseu {
 					defsBeforeClip = defsDepth;
 					defsDepth = 0;
 					if (kind == 2) {
-						clips.PushBack(std::move(curClip));
+						clips.PushBack(traits::NkMove(curClip));
 						curClip.Clear();
 						inClip = false;
 						defsDepth = defsBeforeClip;
@@ -3288,7 +3291,7 @@ namespace nkentseu {
 					}
 					inFilter = true;
 					if (kind == 2) { // <filter/> vide
-						filters.PushBack(std::move(curFilter));
+						filters.PushBack(traits::NkMove(curFilter));
 						curFilter.Clear();
 						inFilter = false;
 					}
@@ -3521,7 +3524,7 @@ namespace nkentseu {
 					}
 					buildingGrad = true;
 					if (kind == 2) { // self-close (ex. gradient referencant un href, sans stops)
-						gradients.PushBack(std::move(curGrad));
+						gradients.PushBack(traits::NkMove(curGrad));
 						curGrad = Gradient();
 						buildingGrad = false;
 					}
@@ -3840,20 +3843,20 @@ namespace nkentseu {
 			}
 
 			if (inFilter)
-				filters.PushBack(std::move(curFilter)); // un <filter> jamais ferme
+				filters.PushBack(traits::NkMove(curFilter)); // un <filter> jamais ferme
 			if (inClip) {
 				for (uint32 k = shapesBeforeClip; k < shapes.Size(); ++k)
-					curClip.shapes.PushBack(std::move(shapes[k]));
+					curClip.shapes.PushBack(traits::NkMove(shapes[k]));
 				while (shapes.Size() > shapesBeforeClip)
 					shapes.PopBack();
-				clips.PushBack(std::move(curClip));
+				clips.PushBack(traits::NkMove(curClip));
 			}
 			if (inPattern) {
 				for (uint32 k = shapesBeforePattern; k < shapes.Size(); ++k)
-					curPattern.shapes.PushBack(std::move(shapes[k]));
+					curPattern.shapes.PushBack(traits::NkMove(shapes[k]));
 				while (shapes.Size() > shapesBeforePattern)
 					shapes.PopBack();
-				patterns.PushBack(std::move(curPattern));
+				patterns.PushBack(traits::NkMove(curPattern));
 			}
 			FinishText(shapes, text, glyphs, skips); // un <text> jamais ferme se pose quand meme
 			if (ownsBufs) {
@@ -4248,7 +4251,7 @@ namespace nkentseu {
 							float32 xL = edges[i].x;
 							float32 xR = edges[i + 1].x;
 							if (xL > xR)
-								std::swap(xL, xR);
+								traits::NkSwap(xL, xR);
 							int32 ixL = (int32)math::NkFloor(xL);
 							int32 ixR = (int32)math::NkCeil(xR);
 							if (ixL < 0)
@@ -4283,7 +4286,7 @@ namespace nkentseu {
 								float32 xL = spanStart;
 								float32 xR = edges[i].x;
 								if (xL > xR)
-									std::swap(xL, xR);
+									traits::NkSwap(xL, xR);
 								int32 ixL = (int32)math::NkFloor(xL);
 								int32 ixR = (int32)math::NkCeil(xR);
 								if (ixL < 0)
@@ -5032,7 +5035,7 @@ namespace nkentseu {
 				NkImage output;
 				switch (p.type) {
 					case PrimType::NK_PrimType_Blur: {
-						output = std::move(input);
+						output = traits::NkMove(input);
 						BlurRGBA(output, p.gapX * scaleX, p.gapY * scaleY);
 						break;
 					}
@@ -5070,7 +5073,7 @@ namespace nkentseu {
 						break;
 					}
 					case PrimType::NK_PrimType_Color_Matrix: {
-						output = std::move(input);
+						output = traits::NkMove(input);
 						uint8 *d = output.Pixels();
 						const usize n = (usize)W * (usize)H;
 						for (usize i = 0; i < n; ++i) {
@@ -5161,7 +5164,7 @@ namespace nkentseu {
 						break;
 					}
 					default: // Inconnue : l'entree passe telle quelle, le chainage tient
-						output = std::move(input);
+						output = traits::NkMove(input);
 						break;
 				}
 				if (!output.IsValid())
@@ -5170,9 +5173,9 @@ namespace nkentseu {
 					FilterResult r;
 					SvgStrNCpy(r.name, p.result, sizeof(r.name) - 1);
 					r.img = CopyImage(output);
-					named.PushBack(std::move(r));
+					named.PushBack(traits::NkMove(r));
 				}
-				previous = std::move(output);
+				previous = traits::NkMove(output);
 			}
 			return previous;
 		}
@@ -5810,7 +5813,7 @@ namespace nkentseu {
 					mc.px[(uint32)i] = (uint8)(v > 255.f ? 255.f : (v < 0.f ? 0.f : v));
 				}
 			}
-			masks.PushBack(std::move(mc));
+			masks.PushBack(traits::NkMove(mc));
 			return &masks[masks.Size() - 1].px[0];
 		};
 
@@ -5899,7 +5902,7 @@ namespace nkentseu {
 				return false;
 
 			char key[80];
-			std::snprintf(key, sizeof(key), "%s|%d|%d", ref, (int32)(perX * 4.f), (int32)(perY * 4.f));
+			NkSnprintf(key, sizeof(key), "%s|%d|%d", ref, (int32)(perX * 4.f), (int32)(perY * 4.f));
 			TileCache *tc = nullptr;
 			for (uint32 i = 0; i < tiles.Size(); ++i)
 				if (SvgStrCmp(tiles[i].id, key) == 0)
@@ -5951,7 +5954,7 @@ namespace nkentseu {
 						continue;
 					RasterizeShape(newTile.img, loc, aGrad ? &gp : nullptr, nullptr, nullptr);
 				}
-				tiles.PushBack(std::move(newTile));
+				tiles.PushBack(traits::NkMove(newTile));
 				tc = &tiles[tiles.Size() - 1];
 			}
 			// pixel -> espace du motif : on translate a l'origine, puis on defait
