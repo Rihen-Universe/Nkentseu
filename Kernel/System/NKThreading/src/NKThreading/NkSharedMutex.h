@@ -29,7 +29,8 @@
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Noms familiers du verrou lecteur-rédacteur : NkSharedMutex, NkSharedLock, NkUniqueLock.
  * @ingroup ThreadingPrimitives
- * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkSharedMutex.md
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/verrou_partage.cpp (les fragments de a_compiler/NkSharedMutex.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkSharedMutex.md (trace des fragments)
  */
 
 #pragma once

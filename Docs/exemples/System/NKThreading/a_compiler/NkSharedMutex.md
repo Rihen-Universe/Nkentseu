@@ -6,6 +6,27 @@ Déplacés le 24/12/2026 depuis la fin de `Kernel/System/NKThreading/src/NKThrea
 compilé : chaque bloc est un fragment, à vérifier avant usage. Les compiler et les ranger avec les exemples
 compilés du module reste à faire.
 
+**Compilés le 25/12/2026 : `../verrou_partage.cpp`** (sortie vérifiée par `../verrou_partage.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- `NkSharedLock` et `NkUniqueLock` sont des alias de `NkReadLock` et `NkWriteLock` (NkReaderWriterLock.h) : ils n'ont
+  que le constructeur et le destructeur. Il n'y a NI `Unlock()` (exemple 2), NI constructeur de déplacement
+  (exemple 6), NI `AdoptLockTag` (exemple 7), NI constructeur par défaut ni `TryLockFor(garde, délai)` (exemple 5) :
+  l'exemple compilé n'utilise que ce qui existe (`LockRead`, `TryLockRead`, `UnlockRead`, `LockWrite`,
+  `TryLockWrite`, `UnlockWrite`, sans délai) et lit puis écrit en deux portées pour l'« upgrade » ;
+- exemple 4 : la politique de NkReaderWriterLock n'est PAS « lecture préférentielle » : dès qu'un écrivain attend,
+  les nouveaux lecteurs sont bloqués (prévention de la famine des écrivains, mesuré : `TryLockRead` échoue pendant
+  qu'un écrivain attend) ; il n'y a pas de « paramètres de politique » ;
+- exemple 8 : `HasReaders`, `GetReaderCount`, `HasWriter` n'existent pas dans l'interface ;
+- exemple 9 : `Optional` et `nullopt` n'existent pas dans le code Nkentseu ; `std::map`, `std::unordered_map`,
+  `std::string`, `std::move`, `std::is_same_v`, `<type_traits>`, `gtest` : la bibliothèque standard n'entre pas dans le
+  code Nkentseu ; `NkVector`, `NkString`, `traits::NkIsSame` à la place ;
+- exemple 12 : `NKENTSEU_DISABLE_LEGACY_ALIASES` et `NKENTSEU_WARN_ON_LEGACY_THREADING` n'existent pas dans le code,
+  `docs/migration-threading.md` et `scripts/migrate_threading_aliases.py` non plus ; les avantages « métriques et
+  instrumentation natives », « politiques configurables » ne sont pas dans l'interface ; exemple 10 : CMake (écarté) ;
+- `using namespace nkentseu;` et `using namespace nkentseu::threading;` ensemble rendent les noms ambigus (les alias
+  de `nkentseu::` désignent les mêmes types) : l'exemple garde `threading` et importe les noms de `nkentseu` un à un.
+
 ```cpp fragment
 // ---------------------------------------------------------------------
 // Exemple 1 : Usage basique avec NkSharedMutex (lecture/écriture)

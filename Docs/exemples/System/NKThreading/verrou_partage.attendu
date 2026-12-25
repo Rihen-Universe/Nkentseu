@@ -1,0 +1,9 @@
+4 lecteurs : sommes 600 600 600 600, après mise à jour a = 10, absente = -1
+cache : totaux 150 150 150 150, 5 calculs pour 5 clés demandées 4 fois chacune
+un écrivain en attente fait refuser les nouveaux lecteurs : oui
+essai d'écriture, mutex libre : obtenu, tenu par un lecteur : refusé
+travail étendu : 1, mutex rendu : oui
+travail protégé : 1, mutex rendu après l'adoption : oui
+lecture avant 5, après l'écriture 42, lecture exclusive 42
+table concurrente : 10 entrées, 3 -> 9 (trouvé), 99 présent : non
+ancien nom utilisable avec le garde moderne : oui
