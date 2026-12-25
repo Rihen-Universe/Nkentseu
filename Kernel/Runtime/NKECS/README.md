@@ -46,8 +46,12 @@ delete monde;
 Deux autres programmes, construits et comparés de la même façon : `systemes.cpp` (des systèmes rangés par groupe,
 que `NkScheduler` fait tourner image par image) et `evenements.cpp` (le bus des événements utilisé seul). Les
 anciens exemples en commentaire des en-têtes, non compilés, sont rangés dans `Docs/exemples/Runtime/NKECS/a_compiler/`.
+Le 25/12, les trois ont été construits par Jenga (0 avertissement) et exécutés depuis la racine : code 0, sortie
+identique à leur fichier `.attendu`.
 
-**Bancs.** `tests/` : EntitySerialization, ReflectBridge, Hierarchy, FreeList (projets de test de `NKECS.jenga`).
+**Bancs.** `tests/` : EntitySerialization, ReflectBridge, Hierarchy, FreeList (projets de test de `NKECS.jenga` :
+`NKECS_<Nom>_Tests`). Le 25/12 : 49, 47, 26 et 4 contrôles réussis, aucun échec. Contre-épreuve : la catégorie de
+`NK_FieldType_U_Int_32` changée en `NK_TypeCategory_Uint_64` dans `NkReflectBridge.h`, ReflectBridge rend 3 échecs.
 
 **Référence.** Chaque type et chaque fonction publics ont leur bloc `@brief` dans les en-têtes ; le texte long est
 dans `Docs/reference/fr/NKECS/` (le monde : `NkWorld.md`). La feuille de route du module : `ROADMAP.md`.
