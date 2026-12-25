@@ -98,7 +98,7 @@ namespace nkentseu {
 	// MÉTHODE : Constructeur par défaut
 	// DESCRIPTION : Initialise un message avec valeurs neutres et timestamp courant
 	// -------------------------------------------------------------------------
-	NkLogMessage::NkLogMessage() : timestamp(0), threadId(0), sourceLine(0), level(NkLogLevel::NK_LogLevel_Info) {
+	NkLogMessage::NkLogMessage() : timestamp(0), threadId(0), level(NkLogLevel::NK_LogLevel_Info), sourceLine(0) {
 		// Acquisition du timestamp haute résolution au moment de la construction
 		timestamp = static_cast<uint64>(NkGetNowNs());
 
