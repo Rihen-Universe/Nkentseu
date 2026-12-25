@@ -335,10 +335,16 @@ TEST_CASE(NKConverseMagasin, DefautIlyanaPuisRien) {
 	ASSERT_TRUE(Egal(NkIaDefautReglage(), "ilyana"));
 	env::SetEnvVar("NK_IA_MODELE", "autre:latest");
 	ASSERT_TRUE(Egal(NkIaModeleParDefaut(ms), "autre:latest"));
-	// Un choix vers un modèle absent ne casse rien : on retombe sur le suivant.
+	// (25/12/2026, ilyana-outils-1) Un choix vers un modèle absent n'est plus remplacé en silence : il est RENDU, et
+	// `pourquoi` le refuse en le nommant (le banc complet : tests/test_demande_absente.cpp). Avant (19/12), on
+	// retombait sur le suivant, ce que ces deux lignes vérifiaient :
+	//   ASSERT_TRUE(Egal(NkIaModeleParDefaut(ms, &pourquoi), "ilyana:latest"));
+	//   ASSERT_TRUE(Contient(pourquoi, "introuvable"));
 	env::SetEnvVar("NK_IA_MODELE", "inconnu");
-	ASSERT_TRUE(Egal(NkIaModeleParDefaut(ms, &pourquoi), "ilyana:latest"));
+	ASSERT_TRUE(Egal(NkIaModeleParDefaut(ms, &pourquoi), "inconnu"));
+	ASSERT_TRUE(Contient(pourquoi, "REFUS"));
 	ASSERT_TRUE(Contient(pourquoi, "introuvable"));
+	env::SetEnvVar("NK_IA_MODELE", "");
 	Finir(r);
 }
 

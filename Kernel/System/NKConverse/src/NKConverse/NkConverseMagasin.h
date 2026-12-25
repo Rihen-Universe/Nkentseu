@@ -25,6 +25,13 @@
 //      le modèle est « incomplet », il se liste avec son motif et n'est jamais choisi.
 //   4. LE DÉFAUT : `NK_IA_MODELE` > `defaut = ` de `<a>/reglages.txt` > le modèle complet de plus haute `priorite`
 //      (> 0 ; Ilyana porte 100) > RIEN : l'application garde son modèle d'avant (qwen2.5...), rien ne casse.
+//      (25/12/2026, ilyana-outils-1) UNE DEMANDE EXPLICITE ABSENTE N'EST JAMAIS REMPLACÉE EN SILENCE. Si la PREMIÈRE
+//      demande écrite (NK_IA_MODELE, sinon `defaut = `) nomme un modèle introuvable ou incomplet (« ilyana:v3 » et le
+//      disque E: débranché), le défaut rendu est CE NOM, et `pourquoi` commence par « REFUS » : l'application le
+//      demande à son service, qui le refuse EN LE NOMMANT (404 « model "ilyana:v3" not found », NK_MODELE_ABSENT ;
+//      NKIa : « REFUS : « ilyana:v3 » est introuvable »). Avant, on retombait sur le suivant (ilyana:latest, ou le
+//      qwen2.5 de l'application) sans le dire. Le défaut IMPLICITE (la priorité) ne change pas : un modèle incomplet
+//      y est sauté, car personne ne l'a demandé. Contre-épreuve : NK_IA_MAGASIN_MUTATION=demande-absente-repli.
 //
 // LE CONTRAT RESTE PAUVRE (le-contrat-pauvre-rend-le-modele-remplacable) : le magasin dit QUEL modèle et OÙ sont ses
 // fichiers ; il ne sait pas les exécuter. Le moteur (`moteur = ollama | nkinfer`) est une donnée lue par qui exécute.
@@ -657,6 +664,18 @@ namespace nkentseu::converse {
 					*pourquoi = NkString("choisi par ") + origines[k] + note;
 				return ms[static_cast<usize>(i)].NomComplet();
 			}
+			// (25/12/2026, ilyana-outils-1) LA DEMANDE ABSENTE EST RENDUE, NOMMÉE, jamais remplacée par la suivante
+			// (voir l'en-tête, point 4). L'ancien chemin (on notait, puis on retombait sur la demande suivante ou la
+			// priorité) reste ci-dessous, seulement sous la contre-épreuve « demande-absente-repli ».
+			if (!Mutation("demande-absente-repli")) {
+				if (pourquoi) {
+					*pourquoi = NkString("REFUS : « ") + demandes[k] + " », demandé par " + origines[k] + ", est " +
+								(i < 0 ? NkString("introuvable dans le magasin")
+									   : NkString("incomplet (") + ms[static_cast<usize>(i)].motif + ")") +
+								" ; aucun autre modèle n'est pris à sa place";
+				}
+				return i >= 0 ? ms[static_cast<usize>(i)].NomComplet() : demandes[k];
+			}
 			note = note + " (" + origines[k] + " demande « " + demandes[k] + " », " +
 				   (i < 0 ? "introuvable" : "incomplet") + ")";
 		}
@@ -686,6 +705,14 @@ namespace nkentseu::converse {
 		NkVector<NkIaModele> ms;
 		NkIaChercherModeles(ms);
 		return NkIaModeleParDefaut(ms, pourquoi);
+	}
+
+	/// (25/12/2026, ilyana-outils-1) Le défaut rendu par NkIaModeleParDefaut est-il une DEMANDE ABSENTE (introuvable,
+	/// ou incomplet) ? Ses lecteurs ne l'indexent alors pas comme un modèle du magasin : ils le demandent tel quel à
+	/// un service, qui le refuse en le nommant. `index` reçoit sa place (-1 : introuvable).
+	inline bool NkIaRequestedModelMissing(const NkVector<NkIaModele> &ms, const NkString &name, int32 &index) {
+		index = name.Empty() ? -1 : NkIaTrouverModele(ms, name.CStr());
+		return !name.Empty() && (index < 0 || !ms[static_cast<usize>(index)].complet);
 	}
 
 	// ═══════════════════════════════════════════════════════════════════════

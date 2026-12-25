@@ -35,7 +35,8 @@
 // réponse d'essai en un seul morceau), pid-ignore (un pid mort passe pour vivant), sans-repli (pas de repli NKIa sans
 // service), resident-relance (le moteur résident relancé à chaque demande), resident-sans-reprise (un moteur résident
 // mort sans répondre n'est pas relancé), resident-debut-de-ligne (« NKR » cherché en tête de ligne seulement) ; chacune
-// doit faire rougir tests/test_service.cpp.
+// doit faire rougir tests/test_service.cpp. (25/12/2026, ilyana-outils-1) resident-tue-relance (un moteur TUÉ entre deux
+// demandes est relancé en silence au lieu d'une erreur nommée) : doit faire rougir tests/test_resident_tue.cpp.
 // -----------------------------------------------------------------------------
 
 #include "NKConverse/NkConverseFournisseurs.h"
@@ -269,6 +270,20 @@ namespace nkentseu::converse {
 			bool Vivant() const {
 #if defined(_WIN32)
 				return mProcessus && WaitForSingleObject(mProcessus, 0) == WAIT_TIMEOUT;
+#else
+				return false;
+#endif
+			}
+			/// (25/12/2026, ilyana-outils-1) Vrai si le processus lancé par Demarrer s'est arrêté SEUL depuis (tué, planté,
+			/// ou --inactif), sans qu'Arreter l'ait demandé ; `code` reçoit son code de sortie (0 : arrêt voulu, --inactif).
+			bool ExitedOnItsOwn(uint32 &code) const {
+				code = 0u;
+#if defined(_WIN32)
+				DWORD c = 0;
+				if (!mProcessus || WaitForSingleObject(mProcessus, 0) != WAIT_OBJECT_0 || !GetExitCodeProcess(mProcessus, &c))
+					return false;
+				code = static_cast<uint32>(c);
+				return true;
 #else
 				return false;
 #endif
@@ -619,6 +634,17 @@ namespace nkentseu::converse {
 					mResident.Arreter();
 				const NkString demande = NkString("@") + Entier(d.tokens > 0 ? d.tokens : 256) + " " + Questions(d);
 				const int32 essais = Muter("resident-sans-reprise") ? 1 : 2; // contre-épreuve : aucune reprise
+				// (25/12/2026, ilyana-outils-1) LE MOTEUR TUÉ ENTRE DEUX DEMANDES. Arrêté seul avec un code NON NUL (tué,
+				// planté), il n'est plus relancé en silence : CETTE demande reçoit une erreur nommée, tout de suite, et la
+				// suivante le relance. Le code 0 (--inactif : il a rendu la carte) garde la relance silencieuse d'avant.
+				// Contre-épreuve : resident-tue-relance (la relance silencieuse, aussi pour un moteur tué).
+				uint32 code = 0u;
+				if (ligne == mResident.Ligne() && mResident.ExitedOnItsOwn(code) && code != 0u && !Muter("resident-tue-relance")) {
+					mResident.Arreter();
+					erreur = NkString("le moteur résident « ") + moteur + " » s'est arrêté (code " + Entier(static_cast<int64>(code)) +
+							 ") depuis la demande précédente : tué ou planté ; il sera relancé à la prochaine demande";
+					return false;
+				}
 				for (int32 essai = 0; essai < essais; ++essai) {
 					if ((!mResident.Vivant() || mResident.Ligne() != ligne) && !mResident.Demarrer(ligne, erreur))
 						return false;
