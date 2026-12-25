@@ -141,6 +141,7 @@ namespace nkentseu {
 			 */
 
 			/**
+			 * @fn Log
 			 * @brief Écrit un message de log vers la destination du sink
 			 * @param message Message de log contenant toutes les métadonnées
 			 * @ingroup SinkPureMethods
@@ -178,6 +179,7 @@ namespace nkentseu {
 			virtual void Log(const NkLogMessage &message) = 0;
 
 			/**
+			 * @fn Flush
 			 * @brief Force l'écriture immédiate des données en buffer
 			 * @ingroup SinkPureMethods
 			 *
@@ -208,6 +210,7 @@ namespace nkentseu {
 			virtual void Flush() = 0;
 
 			/**
+			 * @fn SetFormatter
 			 * @brief Définit le formatter utilisé par ce sink
 			 * @param formatter Pointeur unique vers le nouveau formatter à adopter
 			 * @ingroup SinkPureMethods
@@ -230,6 +233,7 @@ namespace nkentseu {
 			virtual void SetFormatter(memory::NkUniquePtr<NkLoggerFormatter> formatter) = 0;
 
 			/**
+			 * @fn SetPattern
 			 * @brief Définit le pattern de formatage via création interne de formatter
 			 * @param pattern Chaîne de pattern style spdlog à parser
 			 * @ingroup SinkPureMethods
@@ -253,6 +257,7 @@ namespace nkentseu {
 			virtual void SetPattern(const NkString &pattern) = 0;
 
 			/**
+			 * @fn GetFormatter
 			 * @brief Obtient le formatter courant utilisé par ce sink
 			 * @return Pointeur brut vers le formatter, ou nullptr si non configuré
 			 * @ingroup SinkPureMethods
@@ -273,6 +278,7 @@ namespace nkentseu {
 			virtual NkLoggerFormatter *GetFormatter() const = 0;
 
 			/**
+			 * @fn GetPattern
 			 * @brief Obtient le pattern de formatage courant
 			 * @return Chaîne NkString contenant le pattern, ou vide si non configuré
 			 * @ingroup SinkPureMethods
@@ -303,6 +309,7 @@ namespace nkentseu {
 			 */
 
 			/**
+			 * @fn SetLevel
 			 * @brief Définit le niveau minimum de log pour ce sink
 			 * @param level Niveau minimum : seuls les messages >= level seront loggés
 			 * @ingroup SinkOptionalMethods
@@ -326,6 +333,7 @@ namespace nkentseu {
 			virtual void SetLevel(NkLogLevel level);
 
 			/**
+			 * @fn GetLevel
 			 * @brief Obtient le niveau minimum de log configuré pour ce sink
 			 * @return NkLogLevel représentant le seuil de filtrage actuel
 			 * @ingroup SinkOptionalMethods
@@ -349,6 +357,7 @@ namespace nkentseu {
 			virtual NkLogLevel GetLevel() const;
 
 			/**
+			 * @fn ShouldLog
 			 * @brief Vérifie si un niveau de log donné devrait être traité par ce sink
 			 * @param level Niveau de log à évaluer
 			 * @return true si level >= m_Level, false sinon (message filtré)
@@ -375,6 +384,7 @@ namespace nkentseu {
 			virtual bool ShouldLog(NkLogLevel level) const;
 
 			/**
+			 * @fn SetEnabled
 			 * @brief Active ou désactive temporairement ce sink sans le supprimer
 			 * @param enabled true pour activer, false pour désactiver
 			 * @ingroup SinkOptionalMethods
@@ -401,6 +411,7 @@ namespace nkentseu {
 			virtual void SetEnabled(bool enabled);
 
 			/**
+			 * @fn IsEnabled
 			 * @brief Vérifie si ce sink est actuellement activé
 			 * @return true si le sink traite les messages, false s'il les ignore
 			 * @ingroup SinkOptionalMethods
@@ -423,6 +434,7 @@ namespace nkentseu {
 			virtual bool IsEnabled() const;
 
 			/**
+			 * @fn GetName
 			 * @brief Obtient le nom identifiant ce sink
 			 * @return NkString contenant le nom, ou vide si non configuré
 			 * @ingroup SinkOptionalMethods
@@ -444,6 +456,7 @@ namespace nkentseu {
 			virtual NkString GetName() const;
 
 			/**
+			 * @fn SetName
 			 * @brief Définit le nom identifiant ce sink
 			 * @param name Nouvelle chaîne de nom à associer au sink
 			 * @ingroup SinkOptionalMethods

@@ -62,6 +62,7 @@
 namespace nkentseu {
 
 	/**
+	 * @class NkHeartbeat
 	 * @brief Battement de journal : dit QUAND écrire une ligne de vie (au plus une par intervalle), sans jamais rien écrire lui-même
 	 * @note Interrogé depuis la boucle qui tourne déjà (ShouldBeat) ; aucun fil, aucune minuterie. Voir l'en-tête du fichier.
 	 */
@@ -71,6 +72,7 @@ namespace nkentseu {
 			explicit NkHeartbeat(uint32 intervalMs) : mIntervalMs(intervalMs) {}
 
 			/**
+			 * @fn SetInterval
 			 * @brief Intervalle minimal entre deux battements, en millisecondes.
 			 * **0 éteint le battement**, et c'est la valeur par défaut.
 			 * @param intervalMs L'intervalle en millisecondes ; 0 éteint. Le prochain ShouldBeat bat tout de suite.
@@ -81,6 +83,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetInterval
 			 * @brief Intervalle minimal entre deux battements, en millisecondes (0 : éteint)
 			 * @return L'intervalle DEMANDÉ, en ms (pas celui mesuré : voir GetLastIntervalMs).
 			 */
@@ -88,6 +91,7 @@ namespace nkentseu {
 				return mIntervalMs;
 			}
 			/**
+			 * @fn IsEnabled
 			 * @brief Vrai si le battement est allumé (intervalle non nul)
 			 * @return true si l'intervalle n'est pas nul.
 			 */
@@ -96,6 +100,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ShouldBeat
 			 * @brief Vrai AU PLUS une fois par intervalle ; faux immédiatement si
 			 * éteint. À appeler depuis la boucle : c'est l'appel qui fait
 			 * avancer le temps, pas une minuterie.
@@ -130,6 +135,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetLastIntervalMs
 			 * @brief Temps RÉELLEMENT écoulé depuis le battement précédent, en ms.
 			 *
 			 * ⚠️ À utiliser à la place de `GetInterval()` pour tout calcul de
@@ -151,6 +157,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Defer
 			 * @brief Repousser le prochain battement sans en émettre un. Utile quand
 			 * l'application vient de journaliser autre chose : on ne veut pas
 			 * deux lignes collées.

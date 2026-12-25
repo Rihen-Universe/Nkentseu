@@ -111,6 +111,7 @@ namespace nkentseu {
 	 */
 
 	/**
+	 * @fn NkLogLevelToString
 	 * @brief Convertit un NkLogLevel en chaîne de caractères lisible
 	 * @param level Niveau de log à convertir
 	 * @return Chaîne statique représentant le niveau (ex: "info", "error")
@@ -128,6 +129,7 @@ namespace nkentseu {
 	NKENTSEU_LOGGER_API const char *NkLogLevelToString(NkLogLevel level);
 
 	/**
+	 * @fn NkLogLevelToShortString
 	 * @brief Convertit un NkLogLevel en chaîne courte (3 caractères majuscules)
 	 * @param level Niveau de log à convertir
 	 * @return Chaîne statique courte (ex: "INF", "ERR", "WRN")
@@ -145,6 +147,7 @@ namespace nkentseu {
 	NKENTSEU_LOGGER_API const char *NkLogLevelToShortString(NkLogLevel level);
 
 	/**
+	 * @fn NkStringToLogLevel
 	 * @brief Convertit une chaîne de caractères en NkLogLevel (case-insensitive)
 	 * @param str Chaîne à convertir (ex: "info", "WARNING", "Err")
 	 * @return NkLogLevel correspondant, ou NkLogLevel::NK_LogLevel_Info par défaut
@@ -164,6 +167,7 @@ namespace nkentseu {
 	NKENTSEU_LOGGER_API NkLogLevel NkStringToLogLevel(const char *str);
 
 	/**
+	 * @fn NkShortStringToLogLevel
 	 * @brief Convertit une chaîne courte (3 lettres) en NkLogLevel
 	 * @param str Chaîne courte à convertir (ex: "INF", "ERR", "WRN")
 	 * @return NkLogLevel correspondant, ou NkLogLevel::NK_LogLevel_Info par défaut
@@ -183,6 +187,7 @@ namespace nkentseu {
 	NKENTSEU_LOGGER_API NkLogLevel NkShortStringToLogLevel(const char *str);
 
 	/**
+	 * @fn NkLogLevelToANSIColor
 	 * @brief Obtient le code couleur ANSI pour l'affichage console Unix/Linux
 	 * @param level Niveau de log pour lequel obtenir la couleur
 	 * @return Séquence d'échappement ANSI (ex: "\033[32m" pour vert)
@@ -202,6 +207,7 @@ namespace nkentseu {
 	NKENTSEU_LOGGER_API const char *NkLogLevelToANSIColor(NkLogLevel level);
 
 	/**
+	 * @fn NkLogLevelToWindowsColor
 	 * @brief Obtient le code couleur Windows Console pour l'affichage natif
 	 * @param level Niveau de log pour lequel obtenir la couleur
 	 * @return Attribut de couleur Windows (WORD, 16 bits)
@@ -226,6 +232,7 @@ namespace nkentseu {
 	NKENTSEU_LOGGER_API uint16 NkLogLevelToWindowsColor(NkLogLevel level);
 
 	/**
+	 * @fn NkLogLevelIsEnabled
 	 * @brief Vérifie si un niveau de log est activé pour un seuil donné
 	 * @param level Niveau de log à tester
 	 * @param threshold Seuil d'activation minimal (ex: NK_LogLevel_Info)

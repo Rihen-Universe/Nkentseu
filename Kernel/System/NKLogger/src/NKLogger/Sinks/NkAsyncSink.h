@@ -251,6 +251,7 @@ namespace nkentseu {
 			 */
 
 			/**
+			 * @fn Start
 			 * @brief Démarre le thread worker de traitement asynchrone
 			 * @ingroup AsyncLoggerLifecycle
 			 *
@@ -274,6 +275,7 @@ namespace nkentseu {
 			void Start();
 
 			/**
+			 * @fn Stop
 			 * @brief Arrête proprement le thread worker et vide la file
 			 * @ingroup AsyncLoggerLifecycle
 			 *
@@ -297,6 +299,7 @@ namespace nkentseu {
 			void Stop();
 
 			/**
+			 * @fn IsRunning
 			 * @brief Vérifie si le thread worker est actuellement en cours d'exécution
 			 * @return true si m_Running == true, false sinon
 			 * @ingroup AsyncLoggerLifecycle
@@ -326,6 +329,7 @@ namespace nkentseu {
 			 */
 
 			/**
+			 * @fn GetQueueSize
 			 * @brief Obtient le nombre courant de messages en attente dans la file
 			 * @return Taille actuelle de m_MessageQueue
 			 * @ingroup AsyncLoggerQueueConfig
@@ -346,6 +350,7 @@ namespace nkentseu {
 			usize GetQueueSize() const;
 
 			/**
+			 * @fn SetMaxQueueSize
 			 * @brief Définit la taille maximum de la file d'attente
 			 * @param size Nouvelle capacité maximale (nombre de messages)
 			 * @ingroup AsyncLoggerQueueConfig
@@ -368,6 +373,7 @@ namespace nkentseu {
 			void SetMaxQueueSize(usize size);
 
 			/**
+			 * @fn GetMaxQueueSize
 			 * @brief Obtient la taille maximum configurée de la file d'attente
 			 * @return Capacité maximale de m_MessageQueue
 			 * @ingroup AsyncLoggerQueueConfig
@@ -387,6 +393,7 @@ namespace nkentseu {
 			usize GetMaxQueueSize() const;
 
 			/**
+			 * @fn SetFlushInterval
 			 * @brief Définit l'intervalle de flush périodique du worker
 			 * @param ms Intervalle en millisecondes (0 = désactiver le flush périodique)
 			 * @ingroup AsyncLoggerQueueConfig
@@ -408,6 +415,7 @@ namespace nkentseu {
 			void SetFlushInterval(uint32 ms);
 
 			/**
+			 * @fn GetFlushInterval
 			 * @brief Obtient l'intervalle de flush périodique configuré
 			 * @return Intervalle en millisecondes (0 = désactivé)
 			 * @ingroup AsyncLoggerQueueConfig
@@ -425,6 +433,7 @@ namespace nkentseu {
 			uint32 GetFlushInterval() const;
 
 			/**
+			 * @fn SetOverflowPolicy
 			 * @brief Définit la politique de gestion de débordement de la file
 			 * @param policy Nouvelle politique à appliquer (NK_AsyncOverflowPolicy_Drop_Oldest, NK_AsyncOverflowPolicy_Drop_Newest, NK_AsyncOverflowPolicy_Block)
 			 * @ingroup AsyncLoggerQueueConfig
@@ -445,6 +454,7 @@ namespace nkentseu {
 			void SetOverflowPolicy(NkAsyncOverflowPolicy policy);
 
 			/**
+			 * @fn GetOverflowPolicy
 			 * @brief Obtient la politique de débordement configurée
 			 * @return NkAsyncOverflowPolicy courant
 			 * @ingroup AsyncLoggerQueueConfig

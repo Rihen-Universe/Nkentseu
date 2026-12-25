@@ -344,6 +344,7 @@ namespace nkentseu {
 			 */
 
 			/**
+			 * @fn AddSink
 			 * @brief Ajoute un sous-sink à la collection de distribution
 			 * @param sink Pointeur partagé vers le sink à ajouter
 			 * @ingroup DistributingSinkManagement
@@ -368,6 +369,7 @@ namespace nkentseu {
 			void AddSink(memory::NkSharedPtr<NkISink> sink);
 
 			/**
+			 * @fn RemoveSink
 			 * @brief Supprime un sous-sink spécifique de la collection de distribution
 			 * @param sink Pointeur partagé vers le sink à retirer
 			 * @ingroup DistributingSinkManagement
@@ -390,6 +392,7 @@ namespace nkentseu {
 			void RemoveSink(memory::NkSharedPtr<NkISink> sink);
 
 			/**
+			 * @fn ClearSinks
 			 * @brief Supprime tous les sous-sinks de la collection
 			 * @ingroup DistributingSinkManagement
 			 *
@@ -412,6 +415,7 @@ namespace nkentseu {
 			void ClearSinks();
 
 			/**
+			 * @fn GetSinks
 			 * @brief Obtient une copie de la collection courante de sous-sinks
 			 * @return Vecteur contenant des copies des shared_ptr vers les sous-sinks
 			 * @ingroup DistributingSinkManagement
@@ -437,6 +441,7 @@ namespace nkentseu {
 			NkVector<memory::NkSharedPtr<NkISink>> GetSinks() const;
 
 			/**
+			 * @fn GetSinkCount
 			 * @brief Obtient le nombre courant de sous-sinks dans la collection
 			 * @return Nombre d'éléments dans m_Sinks
 			 * @ingroup DistributingSinkManagement
@@ -455,6 +460,7 @@ namespace nkentseu {
 			usize GetSinkCount() const;
 
 			/**
+			 * @fn ContainsSink
 			 * @brief Vérifie si un sink spécifique est présent dans la collection
 			 * @param sink Pointeur partagé vers le sink à rechercher
 			 * @return true si un sink avec même adresse pointeur est trouvé, false sinon
