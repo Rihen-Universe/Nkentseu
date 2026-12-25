@@ -18,7 +18,7 @@ TEST_CASE(NKCameraBenchmark, PixelFormatToStringLoop) {
 	volatile std::size_t sink = 0;
 	const clock_t t0 = std::clock();
 	for (int i = 0; i < kIters; ++i) {
-		sink += std::char_traits<char>::length(NkCameraPixelFormatToString(NkPixelFormat::NK_PIXEL_RGBA8));
+		sink += std::char_traits<char>::length(NkCameraPixelFormatToString(NkPixelFormat::NK_PixelFormat_RGBA8));
 	}
 	const clock_t t1 = std::clock();
 	const double ns = (static_cast<double>(t1 - t0) * 1000000000.0) / static_cast<double>(CLOCKS_PER_SEC);

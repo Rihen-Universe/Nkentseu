@@ -6,6 +6,13 @@
 // Android NDK entry point.
 // =============================================================================
 
+/**
+ * @file NkAndroid.h
+ * @brief Point d'entrée Android (NDK) : android_main attend la fenêtre, lit le nom du paquet par JNI, fixe HOME, démarre le runtime et appelle nkmain().
+ * @ingroup NKWindow
+ * @note args ne contient que le nom du paquet : Android ne transmet aucun argument utilisateur (voir NkEntryState::GetArgs).
+ */
+
 #include "NKWindow/Core/NkEntry.h"
 #include "NKLogger/NkLog.h"
 #include "NKCore/NkTraits.h"
@@ -30,6 +37,12 @@ namespace nkentseu {
 	extern android_app *nk_android_global_app;
 } // namespace nkentseu
 
+/**
+ * @brief Point d'entrée du processus Android : attend APP_CMD_INIT_WINDOW avant nkmain(), fixe HOME sur le dossier privé de l'application, lit le nom du paquet par JNI, démarre le runtime, appelle nkmain() puis l'arrête.
+ * @param app État de l'application fourni par android_native_app_glue.
+ * @note Rend la main sans appeler nkmain() si l'application est détruite ou sans fenêtre avant le démarrage, ou si le runtime n'a pas démarré.
+ * @note HOME reçoit internalDataPath de l'activité (/data/user/0/<paquet>/files), pour que les réglages ne partent pas vers /data/.config : NkDirectory::GetHomeDirectory lit HOME.
+ */
 extern "C" void android_main(android_app *app) {
 	NK_ANDROID_BOOTLOG("android_main enter app=%p", static_cast<void *>(app));
 	if (!app) {

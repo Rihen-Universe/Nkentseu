@@ -54,9 +54,9 @@ namespace nkentseu {
 			out = NkClipboardImage{};
 			// UNE FOIS, pas a chaque tentative : un refus repete devient du bruit,
 			// et le bruit fait qu'on cesse de lire.
-			static bool dit = false;
-			if (!dit) {
-				dit = true;
+			static bool reported = false;
+			if (!reported) {
+				reported = true;
 				std::printf("[presse-papiers] REFUS NOMME : cette plateforme ne lit pas le "
 							"presse-papiers IMAGE DU SYSTEME (seul Win32 le fait, via "
 							"CF_DIB/CF_DIBV5). Le presse-papiers image INTERNE a l'application "

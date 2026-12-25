@@ -8,7 +8,7 @@
 #include "NKPlatform/NkEnv.h"
 #include "NKWindow/Core/NkWindowPlace.h"
 #include "NKWindow/Core/NkWindow.h"
-#include "NKWindow/Core/NkWindowIdentite.h"
+#include "NKWindow/Core/NkWindowIdentity.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKFileSystem/NkDirectory.h"
 #include "NKFileSystem/NkPath.h"
@@ -36,12 +36,12 @@ namespace nkentseu {
 		// Les bornes d'une place SAINE : au-dela, le fichier est abime ou ecrit par autre chose que nous, et la
 		// fenetre garde la place de sa configuration plutot que d'apparaitre a des millions de pixels.
 		constexpr int32 kCoordMax = 1000000;
-		constexpr int32 kTailleMin = 64;
-		constexpr int32 kTailleMax = 100000;
+		constexpr int32 kSizeMin = 64;
+		constexpr int32 kSizeMax = 100000;
 
-		NkPlaceVerdict gDernierVerdict = NkPlaceVerdict::NK_PLACE_AUCUNE;
+		NkPlaceVerdict gLastVerdict = NkPlaceVerdict::NK_PlaceVerdict_None;
 
-		void Copier(char *dst, usize cap, const char *src) noexcept {
+		void Copy(char *dst, usize cap, const char *src) noexcept {
 			if (dst == nullptr || cap == 0)
 				return;
 			usize i = 0;
@@ -51,7 +51,7 @@ namespace nkentseu {
 			dst[i] = 0;
 		}
 
-		bool Egaux(const char *a, const char *b) noexcept {
+		bool AllEqual(const char *a, const char *b) noexcept {
 			if (a == nullptr || b == nullptr)
 				return false;
 			usize i = 0;
@@ -61,10 +61,10 @@ namespace nkentseu {
 			return a[i] == b[i];
 		}
 
-		bool CommencePar(const char *s, const char *debut) noexcept {
+		bool StartsWith(const char *s, const char *start) noexcept {
 			usize i = 0;
-			for (; debut[i] != 0; ++i)
-				if (s[i] != debut[i])
+			for (; start[i] != 0; ++i)
+				if (s[i] != start[i])
 					return false;
 			return true;
 		}
@@ -78,22 +78,22 @@ namespace nkentseu {
 			return (x1 - x0) * (y1 - y0);
 		}
 
-		bool Saine(const NkPlaceFenetre &p) noexcept {
-			return p.valide && p.largeur >= kTailleMin && p.hauteur >= kTailleMin && p.largeur <= kTailleMax &&
-				   p.hauteur <= kTailleMax && p.x > -kCoordMax && p.x < kCoordMax && p.y > -kCoordMax && p.y < kCoordMax;
+		bool Healthy(const NkPlaceWindow &p) noexcept {
+			return p.valid && p.width >= kSizeMin && p.height >= kSizeMin && p.width <= kSizeMax &&
+				   p.height <= kSizeMax && p.x > -kCoordMax && p.x < kCoordMax && p.y > -kCoordMax && p.y < kCoordMax;
 		}
 
-		int32 Borner(int32 v, int32 bas, int32 haut) noexcept {
-			if (haut < bas)
-				return bas;
-			return v < bas ? bas : (v > haut ? haut : v);
+		int32 Clamp(int32 v, int32 bottom, int32 top) noexcept {
+			if (top < bottom)
+				return bottom;
+			return v < bottom ? bottom : (v > top ? top : v);
 		}
 
 		/// Lit un entier signe ; avance `p`. Faux si aucun chiffre.
-		bool LireEntier(const char *&p, int32 &v) noexcept {
-			bool negatif = false;
+		bool ReadInteger(const char *&p, int32 &v) noexcept {
+			bool negative = false;
 			if (*p == '-' || *p == '+') {
-				negatif = *p == '-';
+				negative = *p == '-';
 				++p;
 			}
 			if (*p < '0' || *p > '9')
@@ -105,14 +105,14 @@ namespace nkentseu {
 					return false;
 				++p;
 			}
-			v = (int32)(negatif ? -n : n);
+			v = (int32)(negative ? -n : n);
 			return true;
 		}
 
 		/// « a|b|c|d » jusqu'a la fin de la valeur.
-		bool LireQuatre(const char *p, int32 (&v)[4]) noexcept {
+		bool ReadFour(const char *p, int32 (&v)[4]) noexcept {
 			for (int32 k = 0; k < 4; ++k) {
-				if (!LireEntier(p, v[k]))
+				if (!ReadInteger(p, v[k]))
 					return false;
 				if (k < 3) {
 					if (*p != '|')
@@ -124,45 +124,45 @@ namespace nkentseu {
 		}
 
 		/// Un nom rendu sur pour un nom de fichier : lettres, chiffres, '-', '_', '.' ; le reste devient '_'.
-		NkString Segment(const char *nom) noexcept {
+		NkString Segment(const char *name) noexcept {
 			NkString s;
-			if (nom == nullptr)
+			if (name == nullptr)
 				return s;
-			for (usize i = 0; nom[i] != 0 && i < 64; ++i) {
-				const char c = nom[i];
-				const bool garde = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' ||
+			for (usize i = 0; name[i] != 0 && i < 64; ++i) {
+				const char c = name[i];
+				const bool guard = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' ||
 								   c == '_' || c == '.';
-				s.Append(garde ? c : '_');
+				s.Append(guard ? c : '_');
 			}
 			return s;
 		}
 
-		bool EnvPosee(const char *nom) noexcept {
-			const char *v = env::GetEnvVar(nom);
+		bool EnvIsSet(const char *name) noexcept {
+			const char *v = env::GetEnvVar(name);
 			return v != nullptr && v[0] != 0 && !(v[0] == '0' && v[1] == 0);
 		}
 
-		bool EnvNonVide(const char *nom) noexcept {
-			const char *v = env::GetEnvVar(nom);
+		bool EnvNotEmpty(const char *name) noexcept {
+			const char *v = env::GetEnvVar(name);
 			return v != nullptr && v[0] != 0;
 		}
 
-		bool DossierDeBanc() noexcept {
-			return EnvNonVide("NK_PLACE_DOSSIER");
+		bool BenchFolder() noexcept {
+			return EnvNotEmpty("NK_PLACE_DOSSIER");
 		}
 
 		/// `--taille=` sur la ligne de commande de CE processus : l'application impose sa taille.
-		bool LigneImposeTaille() noexcept {
+		bool LineImposesSize() noexcept {
 #if defined(NK_PLACE_WIN32)
 			const wchar_t *l = GetCommandLineW();
 			if (l == nullptr)
 				return false;
-			const wchar_t *motif = L"--taille=";
+			const wchar_t *pattern = L"--taille=";
 			for (const wchar_t *p = l; *p != 0; ++p) {
 				usize i = 0;
-				while (motif[i] != 0 && p[i] == motif[i])
+				while (pattern[i] != 0 && p[i] == pattern[i])
 					++i;
-				if (motif[i] == 0)
+				if (pattern[i] == 0)
 					return true;
 			}
 			return false;
@@ -170,22 +170,22 @@ namespace nkentseu {
 			const int n = *_NSGetArgc();
 			char **v = *_NSGetArgv();
 			for (int i = 1; i < n; ++i)
-				if (v[i] != nullptr && CommencePar(v[i], "--taille="))
+				if (v[i] != nullptr && StartsWith(v[i], "--taille="))
 					return true;
 			return false;
 #elif defined(__linux__)
 			const int f = open("/proc/self/cmdline", O_RDONLY);
 			if (f < 0)
 				return false;
-			char tampon[4096];
-			const ssize_t n = read(f, tampon, sizeof(tampon) - 1);
+			char buffer[4096];
+			const ssize_t n = read(f, buffer, sizeof(buffer) - 1);
 			close(f);
 			if (n <= 0)
 				return false;
-			tampon[n] = 0;
+			buffer[n] = 0;
 			// les arguments sont separes par des zeros
 			for (ssize_t i = 0; i < n; ++i)
-				if ((i == 0 || tampon[i - 1] == 0) && CommencePar(tampon + i, "--taille="))
+				if ((i == 0 || buffer[i - 1] == 0) && StartsWith(buffer + i, "--taille="))
 					return true;
 			return false;
 #else
@@ -193,304 +193,304 @@ namespace nkentseu {
 #endif
 		}
 
-		uint32 EcransGeneriques(const NkWindow &w, NkPlaceEcran *out, uint32 cap) noexcept {
-			const NkVector<NkDisplayInfo> liste = w.EnumerateMonitors();
+		uint32 GenericScreens(const NkWindow &w, NkPlaceScreen *out, uint32 cap) noexcept {
+			const NkVector<NkDisplayInfo> list = w.EnumerateMonitors();
 			uint32 n = 0;
-			for (usize i = 0; i < liste.Size() && n < cap; ++i) {
-				const NkDisplayInfo &d = liste[i];
+			for (usize i = 0; i < list.Size() && n < cap; ++i) {
+				const NkDisplayInfo &d = list[i];
 				if (d.width == 0u || d.height == 0u)
 					continue;
-				NkPlaceEcran &e = out[n++];
-				Copier(e.nom, sizeof(e.nom), d.name);
+				NkPlaceScreen &e = out[n++];
+				Copy(e.name, sizeof(e.name), d.name);
 				e.x = d.posX;
 				e.y = d.posY;
-				e.largeur = (int32)d.width;
-				e.hauteur = (int32)d.height;
-				e.tx = e.ty = e.tlargeur = e.thauteur = 0; // l'interface publique ne dit pas la zone de travail
-				e.principal = d.isPrimary;
+				e.width = (int32)d.width;
+				e.height = (int32)d.height;
+				e.tx = e.ty = e.twidth = e.theight = 0; // l'interface publique ne dit pas la zone de travail
+				e.main = d.isPrimary;
 			}
 			return n;
 		}
 
 	} // namespace
 
-	const char *NkPlaceNomVerdict(NkPlaceVerdict v) noexcept {
+	const char *NkPlaceVerdictName(NkPlaceVerdict v) noexcept {
 		switch (v) {
-			case NkPlaceVerdict::NK_PLACE_INTACTE:
+			case NkPlaceVerdict::NK_PlaceVerdict_Intact:
 				return "intacte";
-			case NkPlaceVerdict::NK_PLACE_ECRAN_DISPARU:
+			case NkPlaceVerdict::NK_PlaceVerdict_Screen_Gone:
 				return "ecran-disparu";
-			case NkPlaceVerdict::NK_PLACE_RAMENEE:
+			case NkPlaceVerdict::NK_PlaceVerdict_Restored:
 				return "ramenee";
 			default:
 				return "aucune";
 		}
 	}
 
-	NkPlaceVerdict NkPlaceRamener(const NkPlaceFenetre &retenue, const NkPlaceEcran *ecrans, uint32 nombre,
-								  NkPlaceFenetre &rendue) noexcept {
-		rendue = retenue;
-		uint32 valides = 0;
-		for (uint32 i = 0; ecrans != nullptr && i < nombre; ++i)
-			if (ecrans[i].largeur > 0 && ecrans[i].hauteur > 0)
-				++valides;
-		if (!Saine(retenue) || valides == 0) {
-			rendue.valide = false;
-			return NkPlaceVerdict::NK_PLACE_AUCUNE;
+	NkPlaceVerdict NkPlaceRestore(const NkPlaceWindow &retained, const NkPlaceScreen *screens, uint32 count,
+								  NkPlaceWindow &returned) noexcept {
+		returned = retained;
+		uint32 valid = 0;
+		for (uint32 i = 0; screens != nullptr && i < count; ++i)
+			if (screens[i].width > 0 && screens[i].height > 0)
+				++valid;
+		if (!Healthy(retained) || valid == 0) {
+			returned.valid = false;
+			return NkPlaceVerdict::NK_PlaceVerdict_None;
 		}
 		// 1. ENTIEREMENT VISIBLE sur les ecrans branches (la somme des recouvrements : deux ecrans ne se chevauchent pas,
 		//    une fenetre a cheval sur deux ecrans branches reste ou l'utilisateur l'a mise).
-		const int64 aire = (int64)retenue.largeur * (int64)retenue.hauteur;
-		int64 vue = 0;
-		for (uint32 i = 0; i < nombre; ++i) {
-			const NkPlaceEcran &e = ecrans[i];
-			if (e.largeur > 0 && e.hauteur > 0)
-				vue += Intersection(retenue.x, retenue.y, retenue.largeur, retenue.hauteur, e.x, e.y, e.largeur, e.hauteur);
+		const int64 area = (int64)retained.width * (int64)retained.height;
+		int64 view = 0;
+		for (uint32 i = 0; i < count; ++i) {
+			const NkPlaceScreen &e = screens[i];
+			if (e.width > 0 && e.height > 0)
+				view += Intersection(retained.x, retained.y, retained.width, retained.height, e.x, e.y, e.width, e.height);
 		}
 		// ⚠️ LA CONTRE-EPREUVE `sans-ramener` : la place est rendue telle quelle, meme hors des ecrans. Le banc doit
 		//    alors rougir sur l'ecran disparu et sur la fenetre qui deborde.
-		if (vue >= aire || NkPlaceMutation("sans-ramener"))
-			return NkPlaceVerdict::NK_PLACE_INTACTE;
+		if (view >= area || NkPlaceMutation("sans-ramener"))
+			return NkPlaceVerdict::NK_PlaceVerdict_Intact;
 
 		// 2. L'ECRAN RETENU EST-IL LA ? Par son nom systeme, puis par son rectangle (un nom peut changer d'un
 		//    branchement a l'autre, pas un ecran qui reste a la meme place).
-		int32 cible = -1;
-		for (uint32 i = 0; i < nombre && cible < 0; ++i)
-			if (ecrans[i].largeur > 0 && ecrans[i].hauteur > 0 && retenue.ecran[0] != 0 && Egaux(retenue.ecran, ecrans[i].nom))
-				cible = (int32)i;
-		for (uint32 i = 0; i < nombre && cible < 0 && retenue.elargeur > 0; ++i)
-			if (ecrans[i].largeur > 0 && ecrans[i].x == retenue.ex && ecrans[i].y == retenue.ey &&
-				ecrans[i].largeur == retenue.elargeur && ecrans[i].hauteur == retenue.ehauteur)
-				cible = (int32)i;
-		NkPlaceVerdict verdict = NkPlaceVerdict::NK_PLACE_RAMENEE;
-		if (cible < 0) {
+		int32 target = -1;
+		for (uint32 i = 0; i < count && target < 0; ++i)
+			if (screens[i].width > 0 && screens[i].height > 0 && retained.screen[0] != 0 && AllEqual(retained.screen, screens[i].name))
+				target = (int32)i;
+		for (uint32 i = 0; i < count && target < 0 && retained.ewidth > 0; ++i)
+			if (screens[i].width > 0 && screens[i].x == retained.ex && screens[i].y == retained.ey &&
+				screens[i].width == retained.ewidth && screens[i].height == retained.eheight)
+				target = (int32)i;
+		NkPlaceVerdict verdict = NkPlaceVerdict::NK_PlaceVerdict_Restored;
+		if (target < 0) {
 			// 3. IL N'EXISTE PLUS : l'ecran principal (le premier ecran valide si aucun ne se dit principal).
-			verdict = NkPlaceVerdict::NK_PLACE_ECRAN_DISPARU;
-			for (uint32 i = 0; i < nombre && cible < 0; ++i)
-				if (ecrans[i].largeur > 0 && ecrans[i].hauteur > 0 && ecrans[i].principal)
-					cible = (int32)i;
-			for (uint32 i = 0; i < nombre && cible < 0; ++i)
-				if (ecrans[i].largeur > 0 && ecrans[i].hauteur > 0)
-					cible = (int32)i;
+			verdict = NkPlaceVerdict::NK_PlaceVerdict_Screen_Gone;
+			for (uint32 i = 0; i < count && target < 0; ++i)
+				if (screens[i].width > 0 && screens[i].height > 0 && screens[i].main)
+					target = (int32)i;
+			for (uint32 i = 0; i < count && target < 0; ++i)
+				if (screens[i].width > 0 && screens[i].height > 0)
+					target = (int32)i;
 		}
-		const NkPlaceEcran &e = ecrans[cible];
+		const NkPlaceScreen &e = screens[target];
 		// 4. ENTIEREMENT DANS SA ZONE DE TRAVAIL (sans la barre des taches), la taille bornee a cette zone.
-		const bool zone = e.tlargeur > 0 && e.thauteur > 0;
+		const bool zone = e.twidth > 0 && e.theight > 0;
 		const int32 zx = zone ? e.tx : e.x, zy = zone ? e.ty : e.y;
-		const int32 zl = zone ? e.tlargeur : e.largeur, zh = zone ? e.thauteur : e.hauteur;
-		const int32 l = retenue.largeur < zl ? retenue.largeur : zl;
-		const int32 h = retenue.hauteur < zh ? retenue.hauteur : zh;
-		int32 x = retenue.x, y = retenue.y;
-		if (verdict == NkPlaceVerdict::NK_PLACE_ECRAN_DISPARU && retenue.elargeur > 0 && retenue.ehauteur > 0) {
+		const int32 zl = zone ? e.twidth : e.width, zh = zone ? e.theight : e.height;
+		const int32 l = retained.width < zl ? retained.width : zl;
+		const int32 h = retained.height < zh ? retained.height : zh;
+		int32 x = retained.x, y = retained.y;
+		if (verdict == NkPlaceVerdict::NK_PlaceVerdict_Screen_Gone && retained.ewidth > 0 && retained.eheight > 0) {
 			// la meme place relative, sur l'ecran d'arrivee
-			x = zx + (retenue.x - retenue.ex);
-			y = zy + (retenue.y - retenue.ey);
+			x = zx + (retained.x - retained.ex);
+			y = zy + (retained.y - retained.ey);
 		}
-		rendue.x = Borner(x, zx, zx + zl - l);
-		rendue.y = Borner(y, zy, zy + zh - h);
-		rendue.largeur = l;
-		rendue.hauteur = h;
-		Copier(rendue.ecran, sizeof(rendue.ecran), e.nom);
-		rendue.ex = e.x;
-		rendue.ey = e.y;
-		rendue.elargeur = e.largeur;
-		rendue.ehauteur = e.hauteur;
-		rendue.valide = true;
+		returned.x = Clamp(x, zx, zx + zl - l);
+		returned.y = Clamp(y, zy, zy + zh - h);
+		returned.width = l;
+		returned.height = h;
+		Copy(returned.screen, sizeof(returned.screen), e.name);
+		returned.ex = e.x;
+		returned.ey = e.y;
+		returned.ewidth = e.width;
+		returned.eheight = e.height;
+		returned.valid = true;
 		return verdict;
 	}
 
-	NkString NkPlaceEcrire(const NkPlaceFenetre &p) noexcept {
+	NkString NkPlaceWrite(const NkPlaceWindow &p) noexcept {
 		NkString s("# NKWindow : la place de cette fenetre, retenue a sa fermeture et rendue a son ouverture\n");
 		s += "version=1\n";
-		char nom[64];
-		Copier(nom, sizeof(nom), p.ecran);
+		char name[64];
+		Copy(name, sizeof(name), p.screen);
 		s += "ecran=";
-		s += nom;
+		s += name;
 		s += "\n";
-		s += NkString::Fmtf("ecran_rect=%d|%d|%d|%d\n", (int)p.ex, (int)p.ey, (int)p.elargeur, (int)p.ehauteur);
-		s += NkString::Fmtf("fenetre=%d|%d|%d|%d\n", (int)p.x, (int)p.y, (int)p.largeur, (int)p.hauteur);
-		s += p.agrandie ? "agrandie=1\n" : "agrandie=0\n";
+		s += NkString::Fmtf("ecran_rect=%d|%d|%d|%d\n", (int)p.ex, (int)p.ey, (int)p.ewidth, (int)p.eheight);
+		s += NkString::Fmtf("fenetre=%d|%d|%d|%d\n", (int)p.x, (int)p.y, (int)p.width, (int)p.height);
+		s += p.maximized ? "agrandie=1\n" : "agrandie=0\n";
 		return s;
 	}
 
-	bool NkPlaceLire(const char *texte, NkPlaceFenetre &place) noexcept {
-		place = NkPlaceFenetre{};
-		if (texte == nullptr)
+	bool NkPlaceRead(const char *text, NkPlaceWindow &place) noexcept {
+		place = NkPlaceWindow{};
+		if (text == nullptr)
 			return false;
-		bool version = false, fenetre = false;
-		char ligne[256];
-		const char *p = texte;
+		bool version = false, window = false;
+		char line[256];
+		const char *p = text;
 		while (*p != 0) {
 			usize n = 0;
 			while (*p != 0 && *p != '\n' && *p != '\r') {
-				if (n + 1 < sizeof(ligne))
-					ligne[n++] = *p;
+				if (n + 1 < sizeof(line))
+					line[n++] = *p;
 				++p;
 			}
-			ligne[n] = 0;
+			line[n] = 0;
 			while (*p == '\n' || *p == '\r')
 				++p;
-			if (ligne[0] == '#' || ligne[0] == 0)
+			if (line[0] == '#' || line[0] == 0)
 				continue;
 			int32 v[4] = {0, 0, 0, 0};
-			if (CommencePar(ligne, "version=")) {
-				version = Egaux(ligne + 8, "1");
-			} else if (CommencePar(ligne, "ecran_rect=")) {
-				if (LireQuatre(ligne + 11, v)) {
+			if (StartsWith(line, "version=")) {
+				version = AllEqual(line + 8, "1");
+			} else if (StartsWith(line, "ecran_rect=")) {
+				if (ReadFour(line + 11, v)) {
 					place.ex = v[0];
 					place.ey = v[1];
-					place.elargeur = v[2];
-					place.ehauteur = v[3];
+					place.ewidth = v[2];
+					place.eheight = v[3];
 				}
-			} else if (CommencePar(ligne, "ecran=")) {
-				Copier(place.ecran, sizeof(place.ecran), ligne + 6);
-			} else if (CommencePar(ligne, "fenetre=")) {
-				if (LireQuatre(ligne + 8, v)) {
+			} else if (StartsWith(line, "ecran=")) {
+				Copy(place.screen, sizeof(place.screen), line + 6);
+			} else if (StartsWith(line, "fenetre=")) {
+				if (ReadFour(line + 8, v)) {
 					place.x = v[0];
 					place.y = v[1];
-					place.largeur = v[2];
-					place.hauteur = v[3];
-					fenetre = true;
+					place.width = v[2];
+					place.height = v[3];
+					window = true;
 				}
-			} else if (CommencePar(ligne, "agrandie=")) {
-				place.agrandie = ligne[9] == '1';
+			} else if (StartsWith(line, "agrandie=")) {
+				place.maximized = line[9] == '1';
 			}
 		}
-		place.valide = version && fenetre;
-		place.valide = Saine(place);
-		return place.valide;
+		place.valid = version && window;
+		place.valid = Healthy(place);
+		return place.valid;
 	}
 
-	bool NkPlaceFenetrePrincipale(const NkWindowConfig &c) noexcept {
+	bool NkPlaceMainWindow(const NkWindowConfig &c) noexcept {
 		return c.resizable && !c.fullscreen && !c.modal && !c.noActivate && !c.transparent &&
 			   !c.alwaysOnTop && !c.clickThrough && !c.native.useExternalWindow && c.native.parentWindowHandle == 0 &&
 			   !c.native.utilityWindow;
 	}
 
-	bool NkPlaceAutorisee(const NkWindowConfig &c, const char **raison) noexcept {
-		const char *motif = "autorisee";
-		bool oui = true;
-		if (!NkPlaceFenetrePrincipale(c)) {
-			oui = false;
-			motif = "fenetre secondaire (externe, enfant, outil, modale, plein ecran, sans activation, transparente, "
+	bool NkPlaceAllowed(const NkWindowConfig &c, const char **reason) noexcept {
+		const char *cause = "autorisee";
+		bool yes = true;
+		if (!NkPlaceMainWindow(c)) {
+			yes = false;
+			cause = "fenetre secondaire (externe, enfant, outil, modale, plein ecran, sans activation, transparente, "
 					"toujours devant, traversee ou fixe)";
-		} else if (EnvNonVide("NK_PLACE") && env::GetEnvVar("NK_PLACE")[0] == '0') {
-			oui = false;
-			motif = "NK_PLACE=0";
-		} else if (LigneImposeTaille()) {
-			oui = false;
-			motif = "--taille= : l'application impose sa taille";
-		} else if (!DossierDeBanc() && (EnvPosee("NK_FENETRE_CACHEE") || EnvPosee("NK_SONDE") || EnvNonVide("NK_FENETRE_TAILLE"))) {
-			oui = false;
-			motif = "banc ou sonde (NK_FENETRE_CACHEE, NK_SONDE, NK_FENETRE_TAILLE) : la place de l'utilisateur n'est ni lue "
+		} else if (EnvNotEmpty("NK_PLACE") && env::GetEnvVar("NK_PLACE")[0] == '0') {
+			yes = false;
+			cause = "NK_PLACE=0";
+		} else if (LineImposesSize()) {
+			yes = false;
+			cause = "--taille= : l'application impose sa taille";
+		} else if (!BenchFolder() && (EnvIsSet("NK_FENETRE_CACHEE") || EnvIsSet("NK_SONDE") || EnvNotEmpty("NK_FENETRE_TAILLE"))) {
+			yes = false;
+			cause = "banc ou sonde (NK_FENETRE_CACHEE, NK_SONDE, NK_FENETRE_TAILLE) : la place de l'utilisateur n'est ni lue "
 					"ni ecrite";
 		}
-		if (raison != nullptr)
-			*raison = motif;
-		return oui;
+		if (reason != nullptr)
+			*reason = cause;
+		return yes;
 	}
 
-	NkString NkPlaceChemin(const NkWindowConfig &c) noexcept {
-		NkString dossier;
-		if (DossierDeBanc()) {
-			dossier = NkString(env::GetEnvVar("NK_PLACE_DOSSIER"));
+	NkString NkPlacePath(const NkWindowConfig &c) noexcept {
+		NkString folder;
+		if (BenchFolder()) {
+			folder = NkString(env::GetEnvVar("NK_PLACE_DOSSIER"));
 		} else {
 			const NkString base = NkDirectory::GetAppDataDirectory().ToString();
 			if (base.Empty())
 				return NkString();
-			NkString app = Segment(NkWindowNomExecutable().CStr());
+			NkString app = Segment(NkWindowExecutableName().CStr());
 			if (app.Empty())
 				app = NkString("Nkentseu");
-			dossier = base + "/" + app;
+			folder = base + "/" + app;
 		}
-		NkString cle = Segment(c.name.CStr());
-		if (cle.Empty())
-			cle = NkString("fenetre");
-		return dossier + "/fenetre_" + cle + ".place";
+		NkString key = Segment(c.name.CStr());
+		if (key.Empty())
+			key = NkString("fenetre");
+		return folder + "/fenetre_" + key + ".place";
 	}
 
-	bool NkPlaceCharger(const NkWindowConfig &c, NkPlaceFenetre &place) noexcept {
-		place = NkPlaceFenetre{};
-		const NkString chemin = NkPlaceChemin(c);
-		if (chemin.Empty() || !NkFile::Exists(chemin.CStr()))
+	bool NkPlaceLoad(const NkWindowConfig &c, NkPlaceWindow &place) noexcept {
+		place = NkPlaceWindow{};
+		const NkString path = NkPlacePath(c);
+		if (path.Empty() || !NkFile::Exists(path.CStr()))
 			return false;
-		const NkString texte = NkFile::ReadAllText(NkPath(chemin));
-		return NkPlaceLire(texte.CStr(), place);
+		const NkString text = NkFile::ReadAllText(NkPath(path));
+		return NkPlaceRead(text.CStr(), place);
 	}
 
-	bool NkPlaceEnregistrer(const NkWindowConfig &c, const NkPlaceFenetre &place) noexcept {
+	bool NkPlaceSave(const NkWindowConfig &c, const NkPlaceWindow &place) noexcept {
 		// ⚠️ LA CONTRE-EPREUVE `sans-sauvegarde` : rien n'est ecrit, le banc doit rougir sur « place enregistree ».
-		if (NkPlaceMutation("sans-sauvegarde") || !Saine(place))
+		if (NkPlaceMutation("sans-sauvegarde") || !Healthy(place))
 			return false;
-		const NkString chemin = NkPlaceChemin(c);
-		if (chemin.Empty())
+		const NkString path = NkPlacePath(c);
+		if (path.Empty())
 			return false;
-		const NkPath fichier(chemin);
-		(void)NkDirectory::CreateRecursive(fichier.GetParent());
-		return NkFile::WriteAllText(fichier, NkPlaceEcrire(place));
+		const NkPath file(path);
+		(void)NkDirectory::CreateRecursive(file.GetParent());
+		return NkFile::WriteAllText(file, NkPlaceWrite(place));
 	}
 
-	bool NkPlaceMutation(const char *nom) noexcept {
+	bool NkPlaceMutation(const char *name) noexcept {
 		const char *v = env::GetEnvVar("NK_PLACE_MUTATION");
-		return v != nullptr && nom != nullptr && Egaux(v, nom);
+		return v != nullptr && name != nullptr && AllEqual(v, name);
 	}
 
-	NkPlaceVerdict NkPlaceDernierVerdict() noexcept {
-		return gDernierVerdict;
+	NkPlaceVerdict NkPlaceLastVerdict() noexcept {
+		return gLastVerdict;
 	}
 
-	void NkPlaceNoterVerdict(NkPlaceVerdict v) noexcept {
-		gDernierVerdict = v;
+	void NkPlaceRecordVerdict(NkPlaceVerdict v) noexcept {
+		gLastVerdict = v;
 	}
 
-	void NkPlaceRendreGenerique(NkWindow &fenetre, const NkWindowConfig &config) noexcept {
-		NkPlaceNoterVerdict(NkPlaceVerdict::NK_PLACE_AUCUNE);
-		if (!NkPlaceAutorisee(config))
+	void NkPlaceReturnGeneric(NkWindow &window, const NkWindowConfig &config) noexcept {
+		NkPlaceRecordVerdict(NkPlaceVerdict::NK_PlaceVerdict_None);
+		if (!NkPlaceAllowed(config))
 			return;
-		NkPlaceFenetre retenue;
-		if (!NkPlaceCharger(config, retenue))
+		NkPlaceWindow retained;
+		if (!NkPlaceLoad(config, retained))
 			return;
-		NkPlaceEcran ecrans[16];
-		const uint32 n = EcransGeneriques(fenetre, ecrans, 16);
-		NkPlaceFenetre rendue;
-		const NkPlaceVerdict v = NkPlaceRamener(retenue, ecrans, n, rendue);
-		NkPlaceNoterVerdict(v);
-		if (v == NkPlaceVerdict::NK_PLACE_AUCUNE)
+		NkPlaceScreen screens[16];
+		const uint32 n = GenericScreens(window, screens, 16);
+		NkPlaceWindow returned;
+		const NkPlaceVerdict v = NkPlaceRestore(retained, screens, n, returned);
+		NkPlaceRecordVerdict(v);
+		if (v == NkPlaceVerdict::NK_PlaceVerdict_None)
 			return;
-		fenetre.SetSize((uint32)rendue.largeur, (uint32)rendue.hauteur);
-		fenetre.SetPosition(rendue.x, rendue.y);
+		window.SetSize((uint32)returned.width, (uint32)returned.height);
+		window.SetPosition(returned.x, returned.y);
 		// ⚠️ UNE FENETRE CACHEE NE S'AGRANDIT PAS ICI : `Maximize` la montrerait.
-		if (rendue.agrandie && config.visible && !fenetre.IsMaximized())
-			fenetre.Maximize();
+		if (returned.maximized && config.visible && !window.IsMaximized())
+			window.Maximize();
 	}
 
-	void NkPlaceRetenirGenerique(NkWindow &fenetre, const NkWindowConfig &config) noexcept {
-		if (!NkPlaceAutorisee(config))
+	void NkPlaceRetainGeneric(NkWindow &window, const NkWindowConfig &config) noexcept {
+		if (!NkPlaceAllowed(config))
 			return;
-		NkPlaceFenetre place;
-		const bool agrandie = fenetre.IsMaximized();
-		NkPlaceFenetre ancienne;
-		if (agrandie && NkPlaceCharger(config, ancienne)) {
+		NkPlaceWindow place;
+		const bool maximized = window.IsMaximized();
+		NkPlaceWindow old;
+		if (maximized && NkPlaceLoad(config, old)) {
 			// L'interface publique ne dit pas la taille NORMALE d'une fenetre agrandie : on garde celle de la place
 			// precedente, l'etat agrandi change seul.
-			place = ancienne;
+			place = old;
 		} else {
-			const auto pos = fenetre.GetPosition();
-			const auto taille = fenetre.GetSize();
+			const auto pos = window.GetPosition();
+			const auto size = window.GetSize();
 			place.x = (int32)pos.x; // une position negative (ecran a gauche du principal) revient par le transtypage
 			place.y = (int32)pos.y;
-			place.largeur = (int32)taille.x;
-			place.hauteur = (int32)taille.y;
+			place.width = (int32)size.x;
+			place.height = (int32)size.y;
 		}
-		const NkDisplayInfo e = fenetre.GetCurrentMonitor();
-		Copier(place.ecran, sizeof(place.ecran), e.name);
+		const NkDisplayInfo e = window.GetCurrentMonitor();
+		Copy(place.screen, sizeof(place.screen), e.name);
 		place.ex = e.posX;
 		place.ey = e.posY;
-		place.elargeur = (int32)e.width;
-		place.ehauteur = (int32)e.height;
-		place.agrandie = agrandie;
-		place.valide = true;
-		(void)NkPlaceEnregistrer(config, place);
+		place.ewidth = (int32)e.width;
+		place.eheight = (int32)e.height;
+		place.maximized = maximized;
+		place.valid = true;
+		(void)NkPlaceSave(config, place);
 	}
 
 } // namespace nkentseu

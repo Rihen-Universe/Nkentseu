@@ -1021,19 +1021,19 @@ int nkmain(const NkEntryState &state) {
 		// Curseur souhaité par NKGui → curseur OS (OPTIONNEL : l'app choisit d'appliquer).
 		// Ex. DragFloat pose ↔ / ↕ pendant le survol/glisser. SetCursor est persistant.
 		{
-			NkWindow::NkCursorType c = NkWindow::NkCursorType::Arrow;
+			NkWindow::NkCursorType c = NkWindow::NkCursorType::NK_CursorType_Arrow;
 			switch (ctx.wantCursor) {
 				case NkGuiCursor::NK_GuiCursor_Text:
-					c = NkWindow::NkCursorType::TextInput;
+					c = NkWindow::NkCursorType::NK_CursorType_Text_Input;
 					break;
 				case NkGuiCursor::NK_GuiCursor_Hand:
-					c = NkWindow::NkCursorType::Hand;
+					c = NkWindow::NkCursorType::NK_CursorType_Hand;
 					break;
 				case NkGuiCursor::NK_GuiCursor_Resize_Ew:
-					c = NkWindow::NkCursorType::ResizeWE;
+					c = NkWindow::NkCursorType::NK_CursorType_Resize_We;
 					break;
 				case NkGuiCursor::NK_GuiCursor_Resize_Ns:
-					c = NkWindow::NkCursorType::ResizeNS;
+					c = NkWindow::NkCursorType::NK_CursorType_Resize_Ns;
 					break;
 				default:
 					break;

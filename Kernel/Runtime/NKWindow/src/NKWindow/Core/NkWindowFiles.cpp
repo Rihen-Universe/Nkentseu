@@ -1,7 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// NkWindowFichiers.cpp — Fichiers du presse-papiers et glisser vers l'exterieur : REPLI des plateformes sans dorsal dedie.
-//   Win32 desktop : Platform/Win32/NkWin32Fichiers.cpp (CF_HDROP, DoDragDrop). Ici, une liste INTERNE a l'application (copier /
+// NkWindowFiles.cpp — Fichiers du presse-papiers et glisser vers l'exterieur : REPLI des plateformes sans dorsal dedie.
+//   Win32 desktop : Platform/Win32/NkWin32Files.cpp (CF_HDROP, DoDragDrop). Ici, une liste INTERNE a l'application (copier /
 //   couper / coller de fichiers dans l'application) ; le glisser vers l'exterieur n'existe pas (rend faux, l'appelant le dit).
 // =============================================================================
 #include "NKWindow/Core/NkWindow.h"
@@ -11,31 +11,31 @@
 namespace nkentseu {
 
 	namespace {
-		struct NkListeFichiers {
-				NkVector<NkString> chemins;
-				bool couper = false;
+		struct NkFileList {
+				NkVector<NkString> paths;
+				bool cut = false;
 		};
-		NkListeFichiers &Liste() {
-			static NkListeFichiers l;
+		NkFileList &List() {
+			static NkFileList l;
 			return l;
 		}
 	} // namespace
 
-	bool NkWindow::SetClipboardFiles(const NkVector<NkString> &chemins, bool couper) {
-		Liste().chemins = chemins;
-		Liste().couper = couper;
+	bool NkWindow::SetClipboardFiles(const NkVector<NkString> &paths, bool cut) {
+		List().paths = paths;
+		List().cut = cut;
 		SetClipboardText(NkString("")); // un seul presse-papiers : poser des fichiers remplace le texte
-		return !chemins.Empty();
+		return !paths.Empty();
 	}
 
-	bool NkWindow::GetClipboardFiles(NkVector<NkString> &chemins, bool &couper) const {
-		chemins = Liste().chemins;
-		couper = Liste().couper;
-		return !chemins.Empty();
+	bool NkWindow::GetClipboardFiles(NkVector<NkString> &paths, bool &cut) const {
+		paths = List().paths;
+		cut = List().cut;
+		return !paths.Empty();
 	}
 
-	bool NkWindow::BeginFileDrag(const NkVector<NkString> &, bool, int32 &effet) {
-		effet = 0;
+	bool NkWindow::BeginFileDrag(const NkVector<NkString> &, bool, int32 &effect) {
+		effect = 0;
 		return false;
 	}
 
@@ -50,10 +50,10 @@ namespace nkentseu {
 		return nullptr;
 	}
 
-	void NkWindow::NativeSouris(NkSourisBanc, int32, int32) {
+	void NkWindow::NativeMouse(NkBenchMouse, int32, int32) {
 	}
 
-	int32 NkWindow::NativeCadreHauteur() const {
+	int32 NkWindow::NativeFrameHeight() const {
 		return 0;
 	}
 

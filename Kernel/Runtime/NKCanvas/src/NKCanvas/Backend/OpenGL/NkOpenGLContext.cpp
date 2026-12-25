@@ -1185,7 +1185,7 @@ namespace nkentseu {
 
 		// FBConfig â€” rÃ©utiliser celui injectÃ© par PrepareWindowConfig ou en choisir un
 		GLXFBConfig fbConfig = nullptr;
-		uintptr fbPtr = surf.appliedHints.Get(NkSurfaceHintKey::NK_GLX_FB_CONFIG_PTR, 0);
+		uintptr fbPtr = surf.appliedHints.Get(NkSurfaceHintKey::NK_SurfaceHintKey_GLX_Fb_Config_Ptr, 0);
 		if (fbPtr) {
 			fbConfig = reinterpret_cast<GLXFBConfig>(fbPtr);
 			NK_GL_LOG("GLX: reuse FBConfig from PrepareWindowConfig\n");

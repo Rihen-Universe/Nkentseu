@@ -327,7 +327,7 @@ namespace nkentseu {
 					mHeight = config.height;
 					mFPS = config.fps;
 				}
-				mFormat = NkPixelFormat::NK_PIXEL_NV12;
+				mFormat = NkPixelFormat::NK_PixelFormat_NV12;
 				mFrameIndex = 0;
 				mNextVideoTS = 0;
 
@@ -438,7 +438,7 @@ namespace nkentseu {
 				// Déléguer à SaveFrameToFile du système (inclus via NkCameraSystem.cpp)
 				NkCameraFrame rgbaFrame = r.frame;
 				rgbaFrame.data = traits::NkMove(rgba);
-				rgbaFrame.format = NkPixelFormat::NK_PIXEL_RGBA8;
+				rgbaFrame.format = NkPixelFormat::NK_PixelFormat_RGBA8;
 				rgbaFrame.stride = w * 4;
 				// Pas d'encodeur image embarqué dans NKCamera:
 				// on écrit ici un .ppm portable (pipeline raw/framebuffer).
@@ -574,7 +574,7 @@ namespace nkentseu {
 					NkCameraFrame frame;
 					frame.width = mWidth;
 					frame.height = mHeight;
-					frame.format = NkPixelFormat::NK_PIXEL_NV12;
+					frame.format = NkPixelFormat::NK_PixelFormat_NV12;
 					frame.stride = mWidth;
 					frame.timestampUs = (uint64)(ts / 10); // 100ns → µs
 					frame.frameIndex = mFrameIndex++;
@@ -682,7 +682,7 @@ namespace nkentseu {
 					UINT32 num = 30, den = 1;
 					MFGetAttributeRatio(pMT.Get(), MF_MT_FRAME_RATE, &num, &den);
 					mode.fps = (den > 0) ? num / den : 30;
-					mode.format = NkPixelFormat::NK_PIXEL_NV12;
+					mode.format = NkPixelFormat::NK_PixelFormat_NV12;
 					if (mode.width > 0 && mode.height > 0)
 						modes.PushBack(mode);
 				}
@@ -698,7 +698,7 @@ namespace nkentseu {
 			ComPtr<IMFSinkWriter> mSinkWriter;
 
 			uint32 mWidth = 0, mHeight = 0, mFPS = 30;
-			NkPixelFormat mFormat = NkPixelFormat::NK_PIXEL_NV12;
+			NkPixelFormat mFormat = NkPixelFormat::NK_PixelFormat_NV12;
 			uint32 mFrameIndex = 0;
 			DWORD mVideoStreamIdx = 0;
 			LONGLONG mNextVideoTS = 0;

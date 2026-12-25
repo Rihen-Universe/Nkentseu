@@ -18,17 +18,17 @@
 namespace nkentseu {
 
 	/// @brief La scène de l'application, nil tant qu'iOS ne l'a pas donnée (ou sans cycle de vie par scènes).
-	UIWindowScene *NkUIKitSceneCourante();
+	UIWindowScene *NkUIKitSceneCurrent();
 
 	/// @brief Change de scène (nil : la scène est rendue au système). Les fenêtres déjà ouvertes la suivent.
-	void NkUIKitPoserScene(UIWindowScene *scene);
+	void NkUIKitSetScene(UIWindowScene *scene);
 
 	/// @brief Départ en arrière-plan (vrai) ou retour (faux) : NkWindowHiddenEvent, puis NkWindowShownEvent.
 	///        Deux appels de suite dans le même sens n'envoient qu'un événement.
-	void NkUIKitPoserArrierePlan(bool arrierePlan);
+	void NkUIKitSetBackground(bool background);
 
 	/// @brief L'application a la main (vrai) ou un appel, le centre de contrôle... est passé devant (faux).
-	void NkUIKitPoserFocus(bool actif);
+	void NkUIKitSetFocus(bool active);
 
 } // namespace nkentseu
 

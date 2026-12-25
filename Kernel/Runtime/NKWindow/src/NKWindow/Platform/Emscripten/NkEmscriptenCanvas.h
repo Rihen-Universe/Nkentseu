@@ -58,7 +58,7 @@ namespace nkentseu {
 		/// Accorde le TAMPON DE DESSIN a la taille AFFICHEE x devicePixelRatio,
 		/// et rend le tampon obtenu.
 		///
-		/// `secoursLargeur` / `secoursHauteur` ne servent que si le navigateur ne
+		/// `fallbackWidth` / `fallbackHeight` ne servent que si le navigateur ne
 		/// sait pas dire la taille CSS (page pas encore mise en page). Ils ne
 		/// doivent JAMAIS l'emporter sur une taille CSS connue : la page decide.
 		///
@@ -66,14 +66,14 @@ namespace nkentseu {
 		/// `canvas.width` EFFACE le contenu du canvas et repart d'un tampon
 		/// vierge. Appelee a chaque trame sans ce test, elle produirait un
 		/// clignotement permanent.
-		inline void AccorderTampon(const char *selecteur, uint32 secoursLargeur, uint32 secoursHauteur,
-								   uint32 &sortieLargeur, uint32 &sortieHauteur) noexcept {
+		inline void MatchBuffer(const char *selector, uint32 fallbackWidth, uint32 fallbackHeight,
+								   uint32 &outputWidth, uint32 &outputHeight) noexcept {
 			double cssL = 0.0;
 			double cssH = 0.0;
-			int cible = 0;
-			int cibleH = 0;
+			int target = 0;
+			int targetH = 0;
 
-			if (emscripten_get_element_css_size(selecteur, &cssL, &cssH) == EMSCRIPTEN_RESULT_SUCCESS && cssL > 0.0 &&
+			if (emscripten_get_element_css_size(selector, &cssL, &cssH) == EMSCRIPTEN_RESULT_SUCCESS && cssL > 0.0 &&
 				cssH > 0.0) {
 				double ratio = emscripten_get_device_pixel_ratio();
 				// ⚠️ Un ratio absurde se borne au lieu de se propager. Certains
@@ -87,30 +87,30 @@ namespace nkentseu {
 				if (ratio > 4.0) {
 					ratio = 4.0;
 				}
-				cible = static_cast<int>(math::NkRound(cssL * ratio));
-				cibleH = static_cast<int>(math::NkRound(cssH * ratio));
+				target = static_cast<int>(math::NkRound(cssL * ratio));
+				targetH = static_cast<int>(math::NkRound(cssH * ratio));
 			}
 
-			if (cible <= 0 || cibleH <= 0) {
-				cible = static_cast<int>(secoursLargeur);
-				cibleH = static_cast<int>(secoursHauteur);
+			if (target <= 0 || targetH <= 0) {
+				target = static_cast<int>(fallbackWidth);
+				targetH = static_cast<int>(fallbackHeight);
 			}
-			if (cible <= 0) {
-				cible = 1;
+			if (target <= 0) {
+				target = 1;
 			}
-			if (cibleH <= 0) {
-				cibleH = 1;
-			}
-
-			int actuelL = 0;
-			int actuelH = 0;
-			emscripten_get_canvas_element_size(selecteur, &actuelL, &actuelH);
-			if (actuelL != cible || actuelH != cibleH) {
-				emscripten_set_canvas_element_size(selecteur, cible, cibleH);
+			if (targetH <= 0) {
+				targetH = 1;
 			}
 
-			sortieLargeur = static_cast<uint32>(cible);
-			sortieHauteur = static_cast<uint32>(cibleH);
+			int currentL = 0;
+			int currentH = 0;
+			emscripten_get_canvas_element_size(selector, &currentL, &currentH);
+			if (currentL != target || currentH != targetH) {
+				emscripten_set_canvas_element_size(selector, target, targetH);
+			}
+
+			outputWidth = static_cast<uint32>(target);
+			outputHeight = static_cast<uint32>(targetH);
 		}
 
 	} // namespace emscripten_canvas

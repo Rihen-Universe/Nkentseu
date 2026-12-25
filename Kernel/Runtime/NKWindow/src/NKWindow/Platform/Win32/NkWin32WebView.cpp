@@ -79,11 +79,11 @@ namespace nkentseu {
 				T *mP = nullptr;
 		};
 
-		using FnCreerEnv = HRESULT(STDAPICALLTYPE *)(PCWSTR, PCWSTR, ICoreWebView2EnvironmentOptions *,
+		using FnCreateEnv = HRESULT(STDAPICALLTYPE *)(PCWSTR, PCWSTR, ICoreWebView2EnvironmentOptions *,
 													 ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler *);
 		using FnVersion = HRESULT(STDAPICALLTYPE *)(PCWSTR, LPWSTR *);
 
-		NkString VersLocal(const wchar_t *w) {
+		NkString ToLocal(const wchar_t *w) {
 			if (!w)
 				return NkString();
 			const int n = WideCharToMultiByte(CP_UTF8, 0, w, -1, nullptr, 0, nullptr, nullptr);
@@ -95,7 +95,7 @@ namespace nkentseu {
 			return NkString(t.Data());
 		}
 
-		NkVector<wchar_t> VersLarge(const NkString &s) {
+		NkVector<wchar_t> ToWide(const NkString &s) {
 			NkVector<wchar_t> w;
 			const int n = MultiByteToWideChar(CP_UTF8, 0, s.CStr(), -1, nullptr, 0);
 			if (n <= 0) {
@@ -110,12 +110,12 @@ namespace nkentseu {
 		/// Le chargeur : NK_WEBVIEW2_LOADER (meme invalide : c'est ce que le banc exige), sinon a cote de l'executable, et RIEN d'autre.
 		/// Jamais un nom nu : LoadLibrary suivrait l'ordre de recherche de Windows (dossier courant, PATH), et dans un projet recu ce serait la
 		/// DLL DU PROJET qui se chargerait (execution de code). La DLL n'est pas du systeme : ce repli n'a aucun usage legitime.
-		HMODULE ChargerLoader(NkString &motif) {
+		HMODULE LoadLoader(NkString &reason) {
 			wchar_t env[1024] = {};
 			if (GetEnvironmentVariableW(L"NK_WEBVIEW2_LOADER", env, 1024) > 0) {
 				HMODULE h = LoadLibraryW(env);
 				if (!h)
-					motif = NkString("WebView2Loader.dll introuvable (NK_WEBVIEW2_LOADER : ") + VersLocal(env).CStr() + ")";
+					reason = NkString("WebView2Loader.dll introuvable (NK_WEBVIEW2_LOADER : ") + ToLocal(env).CStr() + ")";
 				return h;
 			}
 			wchar_t exe[MAX_PATH] = {};
@@ -135,7 +135,7 @@ namespace nkentseu {
 			if (GetEnvironmentVariableW(L"NK_NKCODE_MUTATION", mut, 64) > 0 && wcscmp(mut, L"chargeur-nom-nu") == 0)
 				h = LoadLibraryW(L"WebView2Loader.dll");
 			if (!h)
-				motif = NkString("WebView2Loader.dll est introuvable (elle doit etre a cote de NKCode.exe)");
+				reason = NkString("WebView2Loader.dll est introuvable (elle doit etre a cote de NKCode.exe)");
 			return h;
 		}
 
@@ -144,20 +144,20 @@ namespace nkentseu {
 	// ── l'etat partage ──────────────────────────────────────────────────────────────
 	struct NkWebView::Impl {
 			LONG ref = 1;
-			bool vivant = true;
+			bool alive = true;
 			HWND parent = nullptr;
 			HMODULE loader = nullptr;
 			NkComPtr<ICoreWebView2Environment> env;
-			NkComPtr<ICoreWebView2Controller> controleur;
-			NkComPtr<ICoreWebView2> vue;
-			EventRegistrationToken jetonNav = {}, jetonSource = {}, jetonTitre = {};
-			Etat etat = Etat::Creation;
-			NkString motif, adresse, titre, urlEnAttente, captureChemin;
-			RECT bornes = {0, 0, 0, 0};
-			bool visible = true, charge = false, erreur = false, reculer = false, avancer = false, captureFaite = false;
+			NkComPtr<ICoreWebView2Controller> controller;
+			NkComPtr<ICoreWebView2> view;
+			EventRegistrationToken tokenNav = {}, tokenSource = {}, tokenTitle = {};
+			State state = State::NK_State_Creating;
+			NkString reason, address, title, pendingUrl, capturePath;
+			RECT bounds = {0, 0, 0, 0};
+			bool visible = true, load = false, error = false, back = false, forward = false, captureDone = false;
 			long captureCode = 1; // HRESULT rendu par la capture (1 : pas encore de reponse)
-			int32 navigations = 0;
-			NkComPtr<IStream> flux; ///< la capture en cours
+			int32 navigationCount = 0;
+			NkComPtr<IStream> stream; ///< la capture en cours
 
 			void AddRef() {
 				InterlockedIncrement(&ref);
@@ -166,25 +166,25 @@ namespace nkentseu {
 				if (InterlockedDecrement(&ref) == 0)
 					delete this;
 			}
-			void Majuscule() { // met a jour ce qui se lit apres une navigation
-				if (!vue)
+			void Uppercase() { // met a jour ce qui se lit apres une navigation
+				if (!view)
 					return;
 				BOOL b = FALSE;
-				if (SUCCEEDED(vue->get_CanGoBack(&b)))
-					reculer = b != FALSE;
-				if (SUCCEEDED(vue->get_CanGoForward(&b)))
-					avancer = b != FALSE;
+				if (SUCCEEDED(view->get_CanGoBack(&b)))
+					back = b != FALSE;
+				if (SUCCEEDED(view->get_CanGoForward(&b)))
+					forward = b != FALSE;
 				LPWSTR s = nullptr;
-				if (SUCCEEDED(vue->get_Source(&s)) && s) {
-					adresse = VersLocal(s);
+				if (SUCCEEDED(view->get_Source(&s)) && s) {
+					address = ToLocal(s);
 					CoTaskMemFree(s);
 				}
 			}
-			void Appliquer() {
-				if (!controleur)
+			void Apply() {
+				if (!controller)
 					return;
-				controleur->put_Bounds(bornes);
-				controleur->put_IsVisible(visible ? TRUE : FALSE);
+				controller->put_Bounds(bounds);
+				controller->put_IsVisible(visible ? TRUE : FALSE);
 			}
 	};
 
@@ -193,11 +193,11 @@ namespace nkentseu {
 		// ── les rappels COM : IUnknown minimal, une reference a l'etat partage ───────────
 // MinGW : MIDL_INTERFACE n'attache aucun uuid (pas de __uuidof) et les IID_* ne sont definis nulle part : les IID des rappels viennent de
 // WebView2.h (MIDL_INTERFACE("...")), ecrits ici.
-		const GUID kIidControleur = {0x6c4819f3, 0xc9b7, 0x4260, {0x81, 0x27, 0xc9, 0xf5, 0xbd, 0xe7, 0xf6, 0x8c}};
-		const GUID kIidEnvironnement = {0x4e8a3389, 0xc9d8, 0x4bd2, {0xb6, 0xb5, 0x12, 0x4f, 0xee, 0x6c, 0xc1, 0x4d}};
+		const GUID kIidController = {0x6c4819f3, 0xc9b7, 0x4260, {0x81, 0x27, 0xc9, 0xf5, 0xbd, 0xe7, 0xf6, 0x8c}};
+		const GUID kIidEnvironment = {0x4e8a3389, 0xc9d8, 0x4bd2, {0xb6, 0xb5, 0x12, 0x4f, 0xee, 0x6c, 0xc1, 0x4d}};
 		const GUID kIidNavigation = {0xd33a35bf, 0x1c49, 0x4f98, {0x93, 0xab, 0x00, 0x6e, 0x05, 0x33, 0xfe, 0x1c}};
 		const GUID kIidSource = {0x3c067f9f, 0x5388, 0x4772, {0x8b, 0x48, 0x79, 0xf7, 0xef, 0x1a, 0xb3, 0x7c}};
-		const GUID kIidTitre = {0xf5f2b923, 0x953e, 0x4042, {0x9f, 0x95, 0xf3, 0xa1, 0x18, 0xe1, 0xaf, 0xd4}};
+		const GUID kIidTitle = {0xf5f2b923, 0x953e, 0x4042, {0x9f, 0x95, 0xf3, 0xa1, 0x18, 0xe1, 0xaf, 0xd4}};
 		const GUID kIidScript = {0x49511172, 0xcc67, 0x4bca, {0x99, 0x23, 0x13, 0x71, 0x12, 0xf4, 0xc4, 0xcc}};
 		const GUID kIidCapture = {0x697e05e9, 0x3d8f, 0x45fa, {0x96, 0xf4, 0x8f, 0xfe, 0x1e, 0xde, 0xda, 0xf5}};
 
@@ -223,15 +223,15 @@ namespace nkentseu {
 
 		using ImplT = NkWebView::Impl;
 
-		class RappelControleur final : public ICoreWebView2CreateCoreWebView2ControllerCompletedHandler {
+		class ControllerCallback final : public ICoreWebView2CreateCoreWebView2ControllerCompletedHandler {
 			public:
-				explicit RappelControleur(ImplT *i) : mI(i) {
+				explicit ControllerCallback(ImplT *i) : mI(i) {
 					mI->AddRef();
 				}
-				~RappelControleur() {
+				~ControllerCallback() {
 					mI->Release();
 				}
-				NK_WV_UNKNOWN(ICoreWebView2CreateCoreWebView2ControllerCompletedHandler, kIidControleur)
+				NK_WV_UNKNOWN(ICoreWebView2CreateCoreWebView2ControllerCompletedHandler, kIidController)
 				HRESULT STDMETHODCALLTYPE Invoke(HRESULT code, ICoreWebView2Controller *c) override;
 
 			private:
@@ -239,30 +239,30 @@ namespace nkentseu {
 				ImplT *mI;
 		};
 
-		class RappelEnvironnement final : public ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler {
+		class EnvironmentCallback final : public ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler {
 			public:
-				explicit RappelEnvironnement(ImplT *i) : mI(i) {
+				explicit EnvironmentCallback(ImplT *i) : mI(i) {
 					mI->AddRef();
 				}
-				~RappelEnvironnement() {
+				~EnvironmentCallback() {
 					mI->Release();
 				}
-				NK_WV_UNKNOWN(ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler, kIidEnvironnement)
+				NK_WV_UNKNOWN(ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler, kIidEnvironment)
 				HRESULT STDMETHODCALLTYPE Invoke(HRESULT code, ICoreWebView2Environment *e) override {
-					if (!mI->vivant)
+					if (!mI->alive)
 						return S_OK;
 					if (FAILED(code) || !e) {
-						mI->etat = NkWebView::Etat::Echec;
-						mI->motif = NkString("Le runtime WebView2 n'a pas pu demarrer (environnement refuse)");
+						mI->state = NkWebView::State::NK_State_Failed;
+						mI->reason = NkString("Le runtime WebView2 n'a pas pu demarrer (environnement refuse)");
 						return S_OK;
 					}
 					mI->env = e;
-					RappelControleur *h = new RappelControleur(mI);
+					ControllerCallback *h = new ControllerCallback(mI);
 					const HRESULT hr = e->CreateCoreWebView2Controller(mI->parent, h);
 					h->Release();
 					if (FAILED(hr)) {
-						mI->etat = NkWebView::Etat::Echec;
-						mI->motif = NkString("La vue WebView2 n'a pas pu etre creee");
+						mI->state = NkWebView::State::NK_State_Failed;
+						mI->reason = NkString("La vue WebView2 n'a pas pu etre creee");
 					}
 					return S_OK;
 				}
@@ -272,25 +272,25 @@ namespace nkentseu {
 				ImplT *mI;
 		};
 
-		class RappelNavigation final : public ICoreWebView2NavigationCompletedEventHandler {
+		class NavigationCallback final : public ICoreWebView2NavigationCompletedEventHandler {
 			public:
-				explicit RappelNavigation(ImplT *i) : mI(i) {
+				explicit NavigationCallback(ImplT *i) : mI(i) {
 					mI->AddRef();
 				}
-				~RappelNavigation() {
+				~NavigationCallback() {
 					mI->Release();
 				}
 				NK_WV_UNKNOWN(ICoreWebView2NavigationCompletedEventHandler, kIidNavigation)
 				HRESULT STDMETHODCALLTYPE Invoke(ICoreWebView2 *, ICoreWebView2NavigationCompletedEventArgs *a) override {
-					if (!mI->vivant)
+					if (!mI->alive)
 						return S_OK;
 					BOOL ok = FALSE;
 					if (a)
 						a->get_IsSuccess(&ok);
-					mI->charge = true;
-					mI->erreur = (ok == FALSE);
-					++mI->navigations;
-					mI->Majuscule();
+					mI->load = true;
+					mI->error = (ok == FALSE);
+					++mI->navigationCount;
+					mI->Uppercase();
 					return S_OK;
 				}
 
@@ -299,18 +299,18 @@ namespace nkentseu {
 				ImplT *mI;
 		};
 
-		class RappelSource final : public ICoreWebView2SourceChangedEventHandler {
+		class SourceCallback final : public ICoreWebView2SourceChangedEventHandler {
 			public:
-				explicit RappelSource(ImplT *i) : mI(i) {
+				explicit SourceCallback(ImplT *i) : mI(i) {
 					mI->AddRef();
 				}
-				~RappelSource() {
+				~SourceCallback() {
 					mI->Release();
 				}
 				NK_WV_UNKNOWN(ICoreWebView2SourceChangedEventHandler, kIidSource)
 				HRESULT STDMETHODCALLTYPE Invoke(ICoreWebView2 *, ICoreWebView2SourceChangedEventArgs *) override {
-					if (mI->vivant)
-						mI->Majuscule();
+					if (mI->alive)
+						mI->Uppercase();
 					return S_OK;
 				}
 
@@ -319,21 +319,21 @@ namespace nkentseu {
 				ImplT *mI;
 		};
 
-		class RappelTitre final : public ICoreWebView2DocumentTitleChangedEventHandler {
+		class TitleCallback final : public ICoreWebView2DocumentTitleChangedEventHandler {
 			public:
-				explicit RappelTitre(ImplT *i) : mI(i) {
+				explicit TitleCallback(ImplT *i) : mI(i) {
 					mI->AddRef();
 				}
-				~RappelTitre() {
+				~TitleCallback() {
 					mI->Release();
 				}
-				NK_WV_UNKNOWN(ICoreWebView2DocumentTitleChangedEventHandler, kIidTitre)
+				NK_WV_UNKNOWN(ICoreWebView2DocumentTitleChangedEventHandler, kIidTitle)
 				HRESULT STDMETHODCALLTYPE Invoke(ICoreWebView2 *v, IUnknown *) override {
-					if (!mI->vivant || !v)
+					if (!mI->alive || !v)
 						return S_OK;
 					LPWSTR t = nullptr;
 					if (SUCCEEDED(v->get_DocumentTitle(&t)) && t) {
-						mI->titre = VersLocal(t);
+						mI->title = ToLocal(t);
 						CoTaskMemFree(t);
 					}
 					return S_OK;
@@ -344,22 +344,22 @@ namespace nkentseu {
 				ImplT *mI;
 		};
 
-		class RappelScript final : public ICoreWebView2ExecuteScriptCompletedHandler {
+		class ScriptCallback final : public ICoreWebView2ExecuteScriptCompletedHandler {
 			public:
-				explicit RappelScript(ImplT *i) : mI(i) {
+				explicit ScriptCallback(ImplT *i) : mI(i) {
 					mI->AddRef();
 				}
-				~RappelScript() {
+				~ScriptCallback() {
 					mI->Release();
 				}
 				NK_WV_UNKNOWN(ICoreWebView2ExecuteScriptCompletedHandler, kIidScript)
 				HRESULT STDMETHODCALLTYPE Invoke(HRESULT code, LPCWSTR json) override {
-					if (!mI->vivant || FAILED(code) || !json)
+					if (!mI->alive || FAILED(code) || !json)
 						return S_OK;
-					NkString s = VersLocal(json); // le resultat est du JSON : « "titre" »
+					NkString s = ToLocal(json); // le resultat est du JSON : « "titre" »
 					if (s.Length() >= 2 && s.CStr()[0] == '"' && s.CStr()[s.Length() - 1] == '"')
 						s = s.SubStr(1, s.Length() - 2);
-					mI->titre = s;
+					mI->title = s;
 					return S_OK;
 				}
 
@@ -368,35 +368,35 @@ namespace nkentseu {
 				ImplT *mI;
 		};
 
-		class RappelCapture final : public ICoreWebView2CapturePreviewCompletedHandler {
+		class CaptureCallback final : public ICoreWebView2CapturePreviewCompletedHandler {
 			public:
-				explicit RappelCapture(ImplT *i) : mI(i) {
+				explicit CaptureCallback(ImplT *i) : mI(i) {
 					mI->AddRef();
 				}
-				~RappelCapture() {
+				~CaptureCallback() {
 					mI->Release();
 				}
 				NK_WV_UNKNOWN(ICoreWebView2CapturePreviewCompletedHandler, kIidCapture)
 				HRESULT STDMETHODCALLTYPE Invoke(HRESULT code) override {
 					mI->captureCode = (long)code;
-					if (mI->vivant && SUCCEEDED(code) && mI->flux) {
+					if (mI->alive && SUCCEEDED(code) && mI->stream) {
 						LARGE_INTEGER zero = {};
-						mI->flux->Seek(zero, STREAM_SEEK_SET, nullptr);
-						const NkVector<wchar_t> chemin = VersLarge(mI->captureChemin);
-						HANDLE f = CreateFileW(chemin.Data(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+						mI->stream->Seek(zero, STREAM_SEEK_SET, nullptr);
+						const NkVector<wchar_t> path = ToWide(mI->capturePath);
+						HANDLE f = CreateFileW(path.Data(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
 						if (f != INVALID_HANDLE_VALUE) {
-							char tampon[8192];
-							ULONG lu = 0;
-							while (SUCCEEDED(mI->flux->Read(tampon, sizeof(tampon), &lu)) && lu > 0) {
-								DWORD ecrit = 0;
-								WriteFile(f, tampon, lu, &ecrit, nullptr);
+							char buffer[8192];
+							ULONG read = 0;
+							while (SUCCEEDED(mI->stream->Read(buffer, sizeof(buffer), &read)) && read > 0) {
+								DWORD written = 0;
+								WriteFile(f, buffer, read, &written, nullptr);
 							}
 							CloseHandle(f);
-							mI->captureFaite = true;
+							mI->captureDone = true;
 						}
 					}
-					if (mI->vivant)
-						mI->flux.Reset();
+					if (mI->alive)
+						mI->stream.Reset();
 					return S_OK;
 				}
 
@@ -405,34 +405,34 @@ namespace nkentseu {
 				ImplT *mI;
 		};
 
-		HRESULT STDMETHODCALLTYPE RappelControleur::Invoke(HRESULT code, ICoreWebView2Controller *c) {
-			if (!mI->vivant)
+		HRESULT STDMETHODCALLTYPE ControllerCallback::Invoke(HRESULT code, ICoreWebView2Controller *c) {
+			if (!mI->alive)
 				return S_OK;
 			if (FAILED(code) || !c) {
-				mI->etat = NkWebView::Etat::Echec;
-				mI->motif = NkString("La vue WebView2 n'a pas pu etre creee (controleur refuse)");
+				mI->state = NkWebView::State::NK_State_Failed;
+				mI->reason = NkString("La vue WebView2 n'a pas pu etre creee (controleur refuse)");
 				return S_OK;
 			}
-			mI->controleur = c;
-			c->get_CoreWebView2(&mI->vue);
-			mI->Appliquer();
-			if (mI->vue) {
-				RappelNavigation *n = new RappelNavigation(mI);
-				mI->vue->add_NavigationCompleted(n, &mI->jetonNav);
+			mI->controller = c;
+			c->get_CoreWebView2(&mI->view);
+			mI->Apply();
+			if (mI->view) {
+				NavigationCallback *n = new NavigationCallback(mI);
+				mI->view->add_NavigationCompleted(n, &mI->tokenNav);
 				n->Release();
-				RappelSource *s = new RappelSource(mI);
-				mI->vue->add_SourceChanged(s, &mI->jetonSource);
+				SourceCallback *s = new SourceCallback(mI);
+				mI->view->add_SourceChanged(s, &mI->tokenSource);
 				s->Release();
-				RappelTitre *t = new RappelTitre(mI);
-				mI->vue->add_DocumentTitleChanged(t, &mI->jetonTitre);
+				TitleCallback *t = new TitleCallback(mI);
+				mI->view->add_DocumentTitleChanged(t, &mI->tokenTitle);
 				t->Release();
 			}
-			mI->etat = NkWebView::Etat::Pret;
-			if (!mI->urlEnAttente.Empty() && mI->vue) {
-				const NkVector<wchar_t> u = VersLarge(mI->urlEnAttente);
-				mI->charge = false;
-				mI->vue->Navigate(u.Data());
-				mI->urlEnAttente = NkString();
+			mI->state = NkWebView::State::NK_State_Ready;
+			if (!mI->pendingUrl.Empty() && mI->view) {
+				const NkVector<wchar_t> u = ToWide(mI->pendingUrl);
+				mI->load = false;
+				mI->view->Navigate(u.Data());
+				mI->pendingUrl = NkString();
 			}
 			return S_OK;
 		}
@@ -444,18 +444,18 @@ namespace nkentseu {
 	}
 
 	NkWebView::~NkWebView() {
-		Fermer();
+		Close();
 		if (mImpl) {
 			mImpl->Release();
 			mImpl = nullptr;
 		}
 	}
 
-	bool NkWebView::Disponible(NkString &motif) {
+	bool NkWebView::Available(NkString &reason) {
 		NkString m;
-		HMODULE h = ChargerLoader(m);
+		HMODULE h = LoadLoader(m);
 		if (!h) {
-			motif = m;
+			reason = m;
 			return false;
 		}
 		FnVersion fn = reinterpret_cast<FnVersion>(GetProcAddress(h, "GetAvailableCoreWebView2BrowserVersionString"));
@@ -469,149 +469,149 @@ namespace nkentseu {
 		}
 		FreeLibrary(h);
 		if (!ok)
-			motif = NkString("Le runtime WebView2 d'Edge n'est pas installe (Evergreen)");
+			reason = NkString("Le runtime WebView2 d'Edge n'est pas installe (Evergreen)");
 		return ok;
 	}
 
-	NkWebView *NkWebView::Creer(NkWindow &fenetre, int32 x, int32 y, int32 w, int32 h, const NkString &dossierDonnees,
-								NkString &motif) {
+	NkWebView *NkWebView::Create(NkWindow &window, int32 x, int32 y, int32 w, int32 h, const NkString &folderData,
+								NkString &reason) {
 		NkString m;
-		HMODULE loader = ChargerLoader(m);
+		HMODULE loader = LoadLoader(m);
 		if (!loader) {
-			motif = m;
+			reason = m;
 			return nullptr;
 		}
-		FnCreerEnv creer = reinterpret_cast<FnCreerEnv>(GetProcAddress(loader, "CreateCoreWebView2EnvironmentWithOptions"));
-		HWND parent = static_cast<HWND>(fenetre.NativeWindowHandle());
-		if (!creer || !parent) {
+		FnCreateEnv create = reinterpret_cast<FnCreateEnv>(GetProcAddress(loader, "CreateCoreWebView2EnvironmentWithOptions"));
+		HWND parent = static_cast<HWND>(window.NativeWindowHandle());
+		if (!create || !parent) {
 			FreeLibrary(loader);
-			motif = NkString("WebView2Loader.dll ne porte pas CreateCoreWebView2EnvironmentWithOptions, ou la fenetre n'a pas de poignee");
+			reason = NkString("WebView2Loader.dll ne porte pas CreateCoreWebView2EnvironmentWithOptions, ou la fenetre n'a pas de poignee");
 			return nullptr;
 		}
 		NkWebView *v = new NkWebView();
 		v->mImpl->parent = parent;
 		v->mImpl->loader = loader;
-		v->mImpl->bornes = {x, y, x + w, y + h};
-		const NkVector<wchar_t> dossier = VersLarge(dossierDonnees);
-		if (dossier.Size() > 1)
-			CreateDirectoryW(dossier.Data(), nullptr);
-		RappelEnvironnement *r = new RappelEnvironnement(v->mImpl);
-		const HRESULT hr = creer(nullptr, dossier.Size() > 1 ? dossier.Data() : nullptr, nullptr, r);
+		v->mImpl->bounds = {x, y, x + w, y + h};
+		const NkVector<wchar_t> folder = ToWide(folderData);
+		if (folder.Size() > 1)
+			CreateDirectoryW(folder.Data(), nullptr);
+		EnvironmentCallback *r = new EnvironmentCallback(v->mImpl);
+		const HRESULT hr = create(nullptr, folder.Size() > 1 ? folder.Data() : nullptr, nullptr, r);
 		r->Release();
 		if (FAILED(hr)) {
-			motif = NkString("Le runtime WebView2 d'Edge est absent ou refuse de demarrer");
+			reason = NkString("Le runtime WebView2 d'Edge est absent ou refuse de demarrer");
 			delete v;
 			return nullptr;
 		}
 		return v;
 	}
 
-	NkWebView::Etat NkWebView::GetEtat() const {
-		return mImpl->etat;
+	NkWebView::State NkWebView::GetState() const {
+		return mImpl->state;
 	}
-	const NkString &NkWebView::Motif() const {
-		return mImpl->motif;
+	const NkString &NkWebView::Reason() const {
+		return mImpl->reason;
 	}
-	const NkString &NkWebView::Adresse() const {
-		return mImpl->adresse;
+	const NkString &NkWebView::Address() const {
+		return mImpl->address;
 	}
-	const NkString &NkWebView::Titre() const {
-		return mImpl->titre;
+	const NkString &NkWebView::Title() const {
+		return mImpl->title;
 	}
-	bool NkWebView::PeutReculer() const {
-		return mImpl->reculer;
+	bool NkWebView::CanGoBack() const {
+		return mImpl->back;
 	}
-	bool NkWebView::PeutAvancer() const {
-		return mImpl->avancer;
+	bool NkWebView::CanGoForward() const {
+		return mImpl->forward;
 	}
-	bool NkWebView::Chargee() const {
-		return mImpl->charge;
+	bool NkWebView::Loaded() const {
+		return mImpl->load;
 	}
-	bool NkWebView::EnErreur() const {
-		return mImpl->erreur;
+	bool NkWebView::OnError() const {
+		return mImpl->error;
 	}
-	int32 NkWebView::Navigations() const {
-		return mImpl->navigations;
+	int32 NkWebView::NavigationCount() const {
+		return mImpl->navigationCount;
 	}
-	bool NkWebView::EstVisible() const {
+	bool NkWebView::IsVisible() const {
 		return mImpl->visible;
 	}
 	long NkWebView::CaptureCode() const {
 		return mImpl->captureCode;
 	}
-	bool NkWebView::CaptureFaite() const {
-		return mImpl->captureFaite;
+	bool NkWebView::CaptureDone() const {
+		return mImpl->captureDone;
 	}
 
-	void NkWebView::Naviguer(const NkString &url) {
-		mImpl->adresse = url;
-		mImpl->charge = false;
-		mImpl->erreur = false;
-		if (mImpl->vue) {
-			const NkVector<wchar_t> u = VersLarge(url);
-			mImpl->vue->Navigate(u.Data());
+	void NkWebView::Navigate(const NkString &url) {
+		mImpl->address = url;
+		mImpl->load = false;
+		mImpl->error = false;
+		if (mImpl->view) {
+			const NkVector<wchar_t> u = ToWide(url);
+			mImpl->view->Navigate(u.Data());
 		} else
-			mImpl->urlEnAttente = url;
+			mImpl->pendingUrl = url;
 	}
-	void NkWebView::Recharger() {
-		if (mImpl->vue) {
-			mImpl->charge = false;
-			mImpl->vue->Reload();
+	void NkWebView::Reload() {
+		if (mImpl->view) {
+			mImpl->load = false;
+			mImpl->view->Reload();
 		}
 	}
-	void NkWebView::Precedent() {
-		if (mImpl->vue && mImpl->reculer)
-			mImpl->vue->GoBack();
+	void NkWebView::Previous() {
+		if (mImpl->view && mImpl->back)
+			mImpl->view->GoBack();
 	}
-	void NkWebView::Suivant() {
-		if (mImpl->vue && mImpl->avancer)
-			mImpl->vue->GoForward();
+	void NkWebView::Next() {
+		if (mImpl->view && mImpl->forward)
+			mImpl->view->GoForward();
 	}
-	void NkWebView::Positionner(int32 x, int32 y, int32 w, int32 h) {
-		mImpl->bornes = {x, y, x + w, y + h};
-		mImpl->Appliquer();
+	void NkWebView::Position(int32 x, int32 y, int32 w, int32 h) {
+		mImpl->bounds = {x, y, x + w, y + h};
+		mImpl->Apply();
 	}
-	void NkWebView::Montrer(bool visible) {
+	void NkWebView::Show(bool visible) {
 		mImpl->visible = visible;
-		mImpl->Appliquer();
+		mImpl->Apply();
 	}
-	void NkWebView::DemanderTitre() {
-		if (!mImpl->vue)
+	void NkWebView::RequestTitle() {
+		if (!mImpl->view)
 			return;
-		RappelScript *s = new RappelScript(mImpl);
-		mImpl->vue->ExecuteScript(L"document.title", s);
+		ScriptCallback *s = new ScriptCallback(mImpl);
+		mImpl->view->ExecuteScript(L"document.title", s);
 		s->Release();
 	}
-	bool NkWebView::CapturerPng(const NkString &chemin) {
-		if (!mImpl->vue)
+	bool NkWebView::CapturePng(const NkString &path) {
+		if (!mImpl->view)
 			return false;
-		mImpl->captureChemin = chemin;
-		mImpl->captureFaite = false;
-		IStream *flux = SHCreateMemStream(nullptr, 0);
-		if (!flux)
+		mImpl->capturePath = path;
+		mImpl->captureDone = false;
+		IStream *stream = SHCreateMemStream(nullptr, 0);
+		if (!stream)
 			return false;
-		mImpl->flux.Attach(flux);
-		RappelCapture *c = new RappelCapture(mImpl);
-		const HRESULT hr = mImpl->vue->CapturePreview(COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_PNG, flux, c);
+		mImpl->stream.Attach(stream);
+		CaptureCallback *c = new CaptureCallback(mImpl);
+		const HRESULT hr = mImpl->view->CapturePreview(COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_PNG, stream, c);
 		c->Release();
 		return SUCCEEDED(hr);
 	}
 
-	void NkWebView::Fermer() {
-		if (!mImpl || !mImpl->vivant)
+	void NkWebView::Close() {
+		if (!mImpl || !mImpl->alive)
 			return;
-		mImpl->vivant = false; // plus aucun rappel ne touche cette vue
-		if (mImpl->vue) {
-			mImpl->vue->remove_NavigationCompleted(mImpl->jetonNav);
-			mImpl->vue->remove_SourceChanged(mImpl->jetonSource);
-			mImpl->vue->remove_DocumentTitleChanged(mImpl->jetonTitre);
+		mImpl->alive = false; // plus aucun rappel ne touche cette vue
+		if (mImpl->view) {
+			mImpl->view->remove_NavigationCompleted(mImpl->tokenNav);
+			mImpl->view->remove_SourceChanged(mImpl->tokenSource);
+			mImpl->view->remove_DocumentTitleChanged(mImpl->tokenTitle);
 		}
-		if (mImpl->controleur)
-			mImpl->controleur->Close();
-		mImpl->vue.Reset();
-		mImpl->controleur.Reset();
+		if (mImpl->controller)
+			mImpl->controller->Close();
+		mImpl->view.Reset();
+		mImpl->controller.Reset();
 		mImpl->env.Reset();
-		mImpl->flux.Reset();
+		mImpl->stream.Reset();
 		// le chargeur reste charge : le runtime peut avoir encore des fils a terminer ; il part avec le processus
 		mImpl->loader = nullptr;
 	}

@@ -22,33 +22,33 @@
 //    XCB veut de vrais mots de 32 bits. Passer ce tableau-ci tel quel a
 //    XChangeProperty lirait un mot sur deux.
 //
-// Temoin : Kernel/Runtime/NKWindow/tests/test_icone_x11.cpp (une image dont
+// Temoin : Kernel/Runtime/NKWindow/tests/test_icon_x11.cpp (une image dont
 // chaque pixel se calcule, relue par XGetWindowProperty).
 // =============================================================================
 
 #include "NKWindow/Core/NkWindowConfig.h"
 #include "NKContainers/Sequential/NkVector.h"
-#include "NKLogger/NkLog.h" // le refus nomme (NkX11RefuserIcone)
+#include "NKLogger/NkLog.h" // le refus nomme (NkX11RefuseIcon)
 
 namespace nkentseu {
 
 	/// Emballe `images` en cardinaux _NET_WM_ICON, dans l'ordre donne.
-	/// @param maxCardinaux  plafond du tableau (la plus grande requete que le
+	/// @param maxCardinal  plafond du tableau (la plus grande requete que le
 	///                      serveur accepte). Une image qui le ferait depasser est
 	///                      LAISSEE, les suivantes sont encore essayees : mieux
 	///                      vaut une icone sans sa plus grande taille que pas
 	///                      d'icone du tout.
 	/// @return nombre d'images emballees (0 = rien a poser).
-	inline uint32 NkX11EmballerIcones(const NkVector<NkWindowIconImage> &images, usize maxCardinaux,
+	inline uint32 NkX11WrapIcons(const NkVector<NkWindowIconImage> &images, usize maxCardinal,
 									  NkVector<uint32> &out) {
 		out.Clear();
-		uint32 emballees = 0;
+		uint32 wrapped = 0;
 		for (usize i = 0; i < images.Size(); ++i) {
 			const NkWindowIconImage &image = images[i];
 			if (!image.IsValid())
 				continue;
 			const usize nbPixels = static_cast<usize>(image.width) * image.height;
-			if (out.Size() + 2u + nbPixels > maxCardinaux)
+			if (out.Size() + 2u + nbPixels > maxCardinal)
 				continue;
 			out.Reserve(out.Size() + 2u + nbPixels);
 			out.PushBack(image.width);
@@ -59,30 +59,30 @@ namespace nkentseu {
 				out.PushBack((static_cast<uint32>(p[3]) << 24) | (static_cast<uint32>(p[0]) << 16) |
 							 (static_cast<uint32>(p[1]) << 8) | static_cast<uint32>(p[2]));
 			}
-			++emballees;
+			++wrapped;
 		}
-		return emballees;
+		return wrapped;
 	}
 
 	/// Le refus NOMME, une fois par processus : ce que le dorsal ne posera pas, et
-	/// pourquoi. `NkWindowRefuserMethode` ne convient pas ici -- son message parle
+	/// pourquoi. `NkWindowRefuseMethod` ne convient pas ici -- son message parle
 	/// d'une methode et renvoie a la table des curseurs.
 	/// @param chemin  `iconPath` s'il a ete donne SANS `iconImages` (sinon nul ou vide)
-	inline void NkX11RefuserIcone(const char *dorsal, const char *chemin) {
-		static bool dejaDit = false;
-		if (dejaDit)
+	inline void NkX11RefuseIcon(const char *backend, const char *path) {
+		static bool alreadySaid = false;
+		if (alreadySaid)
 			return;
-		dejaDit = true;
-		if (chemin && *chemin)
+		alreadySaid = true;
+		if (path && *path)
 			NkLog::Instance().Warnf("[NkWindow] REFUS : NkWindowConfig::iconPath (%s) n'agit pas sur le dorsal %s. "
 									"X11 n'a pas d'icone par fichier et NKWindow ne decode pas d'image : "
 									"donner les pixels dans NkWindowConfig::iconImages. La fenetre n'a PAS d'icone.",
-									chemin, dorsal ? dorsal : "?");
+									path, backend ? backend : "?");
 		else
 			NkLog::Instance().Warnf("[NkWindow] REFUS : NkWindowConfig::iconImages, dorsal %s : aucune image valide "
 									"(RGBA8, width*height*4 octets) ne tient dans une requete du serveur X. "
 									"La fenetre n'a PAS d'icone.",
-									dorsal ? dorsal : "?");
+									backend ? backend : "?");
 	}
 
 } // namespace nkentseu

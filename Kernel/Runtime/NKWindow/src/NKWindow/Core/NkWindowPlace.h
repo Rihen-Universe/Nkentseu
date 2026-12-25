@@ -1,5 +1,16 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+
+/**
+ * @file NkWindowPlace.h
+ * @brief Place retenue d'une fenêtre principale : écran, position et taille normales, état agrandi, enregistrés à la fermeture et rendus à l'ouverture.
+ * @ingroup NKWindow
+ * @note Explication détaillée : Docs/reference/fr/NKWindow/NkWindowPlace.md.
+ * @note Exemple compilé : Docs/exemples/Runtime/NKWindow/place.cpp.
+ * @note Fichier : <réglages de l'utilisateur>/<application>/fenetre_<clé>.place, la clé étant le name de la configuration.
+ * @note Garde : une place entièrement visible est rendue telle quelle ; sinon la fenêtre revient sur l'écran principal si l'écran retenu n'existe plus, ou est ramenée entièrement dans la zone de travail de son écran.
+ * @note N'ont pas de place : les fenêtres non principales (externe, enfant, outil, modale, plein écran, sans activation, transparente, toujours devant, traversée par la souris, non redimensionnable), les applications qui imposent leur taille (--taille=), les bancs et sondes (NK_FENETRE_CACHEE, NK_SONDE, NK_FENETRE_TAILLE), et tout le monde si NK_PLACE=0 ; NK_PLACE_DOSSIER=<dossier> envoie la place d'un banc dans ce dossier.
+ */
 // =============================================================================
 // NkWindowPlace.h — LA PLACE RETENUE D'UNE FENETRE (21/12/2026, fenetres-place-1)
 //
@@ -27,7 +38,7 @@
 // LA GARDE : une place entierement visible sur les ecrans branches est rendue telle quelle. Sinon : si l'ecran retenu
 //   n'existe plus, la fenetre revient sur l'ECRAN PRINCIPAL (Rodolf, 28/09 : « quand plusieurs ne sont pas branches, la
 //   mettre sur l'ecran principal ») ; s'il existe mais que la fenetre en debordait, elle y est ramenee ENTIEREMENT,
-//   bornee a sa zone de travail (sans la barre des taches). `NkPlaceRamener` est une fonction PURE : le banc lui donne
+//   bornee a sa zone de travail (sans la barre des taches). `NkPlaceRestore` est une fonction PURE : le banc lui donne
 //   une liste d'ecrans simulee (deux, puis un seul).
 //
 // QUI N'EN A PAS :
@@ -42,7 +53,7 @@
 //   rendue telle quelle, meme hors des ecrans).
 //
 // PAR SYSTEME : Win32 la tient dans son dorsal (GetWindowPlacement, la zone de travail de chaque ecran, l'agrandi
-//   rendu a la premiere apparition). X11 et macOS passent par `NkPlaceRendreGenerique` / `NkPlaceRetenirGenerique`,
+//   rendu a la premiere apparition). X11 et macOS passent par `NkPlaceReturnGeneric` / `NkPlaceRetainGeneric`,
 //   ecrites avec l'interface publique de NkWindow seule (EnumerateMonitors, GetPosition, SetSize...) : la taille y est
 //   celle de la zone client, et une fenetre fermee agrandie garde la taille normale de sa place precedente. Wayland
 //   n'en a pas : le compositeur place les fenetres, un client ne le peut pas.
@@ -55,71 +66,144 @@ namespace nkentseu {
 
 	class NkWindow;
 
-	/// Un ecran tel que la place le voit : son nom systeme, son rectangle, sa zone de travail (sans la barre des
-	/// taches ; nulle = le rectangle entier), principal ou non. Coordonnees du bureau virtuel.
-	struct NkPlaceEcran {
-			char nom[64] = {};
-			int32 x = 0, y = 0, largeur = 0, hauteur = 0;
-			int32 tx = 0, ty = 0, tlargeur = 0, thauteur = 0;
-			bool principal = false;
+	/**
+	 * @brief Un écran tel que la place le voit : nom système, rectangle, zone de travail (sans la barre des tâches ; nulle = le rectangle entier) et caractère principal.
+	 * @note Coordonnées du bureau virtuel.
+	 * @ingroup NKWindow
+	 */
+	struct NkPlaceScreen {
+			char name[64] = {};
+			int32 x = 0, y = 0, width = 0, height = 0;
+			int32 tx = 0, ty = 0, twidth = 0, theight = 0;
+			bool main = false;
 	};
 
-	/// La place d'une fenetre : son rectangle normal (Win32 : exterieur, cadre compris ; ailleurs : position
-	/// exterieure, taille client), l'ecran qui le portait et son rectangle a l'enregistrement, l'etat agrandi.
-	struct NkPlaceFenetre {
-			bool valide = false;
-			char ecran[64] = {};
-			int32 ex = 0, ey = 0, elargeur = 0, ehauteur = 0;
-			int32 x = 0, y = 0, largeur = 0, hauteur = 0;
-			bool agrandie = false;
+	/**
+	 * @brief Place d'une fenêtre : rectangle normal (Win32 : extérieur, cadre compris ; ailleurs : position extérieure et taille client), écran qui le portait, rectangle de cet écran à l'enregistrement et état agrandi.
+	 * @ingroup NKWindow
+	 */
+	struct NkPlaceWindow {
+			bool valid = false;
+			char screen[64] = {};
+			int32 ex = 0, ey = 0, ewidth = 0, eheight = 0;
+			int32 x = 0, y = 0, width = 0, height = 0;
+			bool maximized = false;
 	};
 
+	/**
+	 * @brief Verdict de la garde sur une place retenue.
+	 * @note None : rien de retenu ou illisible, la fenêtre garde la place de sa configuration. Intact : entièrement visible, rendue telle quelle. Screen_Gone : l'écran retenu n'existe plus, ramenée sur l'écran principal. Restored : l'écran est là mais la fenêtre en débordait, ramenée entièrement dessus.
+	 * @ingroup NKWindow
+	 */
 	enum class NkPlaceVerdict : uint8 {
-		NK_PLACE_AUCUNE = 0,	///< rien de retenu, ou illisible : la fenetre garde la place de sa configuration
-		NK_PLACE_INTACTE,		///< entierement visible sur les ecrans branches : rendue telle quelle
-		NK_PLACE_ECRAN_DISPARU, ///< l'ecran retenu n'existe plus : ramenee sur l'ecran principal
-		NK_PLACE_RAMENEE		///< l'ecran est la mais la fenetre en debordait : ramenee entierement dessus
+		NK_PlaceVerdict_None = 0,	///< rien de retenu, ou illisible : la fenetre garde la place de sa configuration
+		NK_PlaceVerdict_Intact,		///< entierement visible sur les ecrans branches : rendue telle quelle
+		NK_PlaceVerdict_Screen_Gone, ///< l'ecran retenu n'existe plus : ramenee sur l'ecran principal
+		NK_PlaceVerdict_Restored		///< l'ecran est la mais la fenetre en debordait : ramenee entierement dessus
 	};
 
-	/// Le nom d'un verdict, pour les journaux et les bancs.
-	const char *NkPlaceNomVerdict(NkPlaceVerdict v) noexcept;
+	/**
+	 * @brief Donne le nom d'un verdict, pour les journaux et les bancs.
+	 * @param v Verdict.
+	 * @return Le nom du verdict.
+	 */
+	const char *NkPlaceVerdictName(NkPlaceVerdict v) noexcept;
 
-	/// LA GARDE, PURE : la place a rendre, vu les ecrans branches. `rendue` recoit la place a poser (l'ecran de
-	/// destination compris) ; NK_PLACE_AUCUNE si `retenue` est invalide ou s'il n'y a aucun ecran.
-	NkPlaceVerdict NkPlaceRamener(const NkPlaceFenetre &retenue, const NkPlaceEcran *ecrans, uint32 nombre,
-								  NkPlaceFenetre &rendue) noexcept;
+	/**
+	 * @brief La garde, fonction pure : calcule la place à rendre, vu les écrans branchés.
+	 * @param retained Place retenue.
+	 * @param screens Écrans branchés.
+	 * @param count Nombre d'écrans.
+	 * @param returned Reçoit la place à poser, écran de destination compris.
+	 * @return Le verdict ; NK_PlaceVerdict_None si retained est invalide ou s'il n'y a aucun écran.
+	 * @note Pure, donc le banc lui donne une liste d'écrans simulée (deux, puis un seul).
+	 */
+	NkPlaceVerdict NkPlaceRestore(const NkPlaceWindow &retained, const NkPlaceScreen *screens, uint32 count,
+								  NkPlaceWindow &returned) noexcept;
 
-	/// Le texte d'une place (le fichier .place) et sa relecture. `NkPlaceLire` rend faux sur un texte sans
-	/// `fenetre=` lisible, d'une autre version, ou de taille nulle.
-	NkString NkPlaceEcrire(const NkPlaceFenetre &place) noexcept;
-	bool NkPlaceLire(const char *texte, NkPlaceFenetre &place) noexcept;
+	/**
+	 * @brief Écrit le texte d'une place (le contenu du fichier .place).
+	 * @param place Place à écrire.
+	 * @return Le texte de la place.
+	 */
+	NkString NkPlaceWrite(const NkPlaceWindow &place) noexcept;
+	/**
+	 * @brief Relit une place depuis son texte.
+	 * @param text Texte du fichier .place.
+	 * @param place Reçoit la place lue.
+	 * @return false sur un texte sans « fenetre= » lisible, d'une autre version, ou de taille nulle.
+	 */
+	bool NkPlaceRead(const char *text, NkPlaceWindow &place) noexcept;
 
-	/// Vrai si `config` decrit une fenetre principale (voir l'en-tete : qui n'en a pas).
-	bool NkPlaceFenetrePrincipale(const NkWindowConfig &config) noexcept;
+	/**
+	 * @brief Dit si la configuration décrit une fenêtre principale (voir l'en-tête : qui n'a pas de place).
+	 * @param config Configuration de la fenêtre.
+	 * @return true si la fenêtre est principale.
+	 */
+	bool NkPlaceMainWindow(const NkWindowConfig &config) noexcept;
 
-	/// Vrai si cette fenetre lit et ecrit sa place dans ce processus : principale, et ni banc, ni sonde, ni taille
-	/// imposee, ni NK_PLACE=0. `raison` (facultatif) recoit le motif d'un refus.
-	bool NkPlaceAutorisee(const NkWindowConfig &config, const char **raison = nullptr) noexcept;
+	/**
+	 * @brief Dit si cette fenêtre lit et écrit sa place dans ce processus : principale, et ni banc, ni sonde, ni taille imposée, ni NK_PLACE=0.
+	 * @param config Configuration de la fenêtre.
+	 * @param reason Reçoit le motif d'un refus ; peut être nullptr.
+	 * @return true si la place est autorisée.
+	 */
+	bool NkPlaceAllowed(const NkWindowConfig &config, const char **reason = nullptr) noexcept;
 
-	/// Le fichier de la place de cette fenetre (vide si aucun dossier de reglages n'est connu).
-	NkString NkPlaceChemin(const NkWindowConfig &config) noexcept;
+	/**
+	 * @brief Donne le fichier de la place de cette fenêtre.
+	 * @param config Configuration de la fenêtre.
+	 * @return Le chemin, vide si aucun dossier de réglages n'est connu.
+	 */
+	NkString NkPlacePath(const NkWindowConfig &config) noexcept;
 
-	/// Lit la place retenue (faux : aucune, ou illisible).
-	bool NkPlaceCharger(const NkWindowConfig &config, NkPlaceFenetre &place) noexcept;
+	/**
+	 * @brief Lit la place retenue.
+	 * @param config Configuration de la fenêtre.
+	 * @param place Reçoit la place lue.
+	 * @return false si aucune place n'est retenue ou si elle est illisible.
+	 */
+	bool NkPlaceLoad(const NkWindowConfig &config, NkPlaceWindow &place) noexcept;
 
-	/// Ecrit la place (cree le dossier). Faux si l'ecriture a echoue ou si la mutation `sans-sauvegarde` est posee.
-	bool NkPlaceEnregistrer(const NkWindowConfig &config, const NkPlaceFenetre &place) noexcept;
+	/**
+	 * @brief Écrit la place, en créant le dossier au besoin.
+	 * @param config Configuration de la fenêtre.
+	 * @param place Place à écrire.
+	 * @return false si l'écriture a échoué ou si la mutation « sans-sauvegarde » est posée.
+	 */
+	bool NkPlaceSave(const NkWindowConfig &config, const NkPlaceWindow &place) noexcept;
 
-	/// Vrai si NK_PLACE_MUTATION vaut `nom` (contre-epreuves du banc).
-	bool NkPlaceMutation(const char *nom) noexcept;
+	/**
+	 * @brief Dit si NK_PLACE_MUTATION vaut name (contre-épreuves du banc : « sans-sauvegarde », « sans-ramener »).
+	 * @param name Nom de la mutation.
+	 * @return true si la mutation est posée.
+	 */
+	bool NkPlaceMutation(const char *name) noexcept;
 
-	/// Le dernier verdict rendu a une ouverture de fenetre dans ce processus (bancs, journal).
-	NkPlaceVerdict NkPlaceDernierVerdict() noexcept;
-	void NkPlaceNoterVerdict(NkPlaceVerdict v) noexcept;
+	/**
+	 * @brief Donne le dernier verdict rendu à une ouverture de fenêtre dans ce processus (bancs, journal).
+	 * @return Le dernier verdict.
+	 */
+	NkPlaceVerdict NkPlaceLastVerdict() noexcept;
+	/**
+	 * @brief Enregistre le verdict d'une ouverture, que NkPlaceLastVerdict rendra.
+	 * @param v Verdict à enregistrer.
+	 */
+	void NkPlaceRecordVerdict(NkPlaceVerdict v) noexcept;
 
-	/// LA VOIE GENERIQUE (X11, macOS), par l'interface publique de NkWindow seule. `Rendre` a la fin de Create,
-	/// `Retenir` au debut de Close. Sans effet si la place n'est pas autorisee.
-	void NkPlaceRendreGenerique(NkWindow &fenetre, const NkWindowConfig &config) noexcept;
-	void NkPlaceRetenirGenerique(NkWindow &fenetre, const NkWindowConfig &config) noexcept;
+	/**
+	 * @brief Voie générique (X11, macOS) : rend la place à la fenêtre par la seule interface publique de NkWindow ; à appeler à la fin de Create.
+	 * @param window Fenêtre qui vient d'être créée.
+	 * @param config Configuration de la fenêtre.
+	 * @note Sans effet si la place n'est pas autorisée.
+	 */
+	void NkPlaceReturnGeneric(NkWindow &window, const NkWindowConfig &config) noexcept;
+	/**
+	 * @brief Voie générique (X11, macOS) : retient la place de la fenêtre par la seule interface publique de NkWindow ; à appeler au début de Close.
+	 * @param window Fenêtre qui se ferme.
+	 * @param config Configuration de la fenêtre.
+	 * @note Sans effet si la place n'est pas autorisée. Une fenêtre fermée agrandie garde la taille normale de sa place précédente.
+	 */
+	void NkPlaceRetainGeneric(NkWindow &window, const NkWindowConfig &config) noexcept;
 
 } // namespace nkentseu

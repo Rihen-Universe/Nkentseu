@@ -28,55 +28,61 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 
+/**
+ * @file NkLauncher.h
+ * @brief Lancement portable du navigateur ou de l'explorateur du système : URL, fichier, dossier.
+ * @ingroup NKWindow
+ * @note Aucune validation de l'URL : l'appelant fournit une valeur de confiance (risque d'injection de commande sous Linux et macOS, qui passent par system()).
+ */
+
 namespace nkentseu {
 
+	/**
+	 * @brief Lanceur portable : ouvre une URL, un fichier ou un dossier avec le programme du système.
+	 * @note Chaque méthode rend true si l'invocation système est partie, sans attendre le navigateur ; false sur une erreur (argument nul, plateforme non prise en charge, JNI en échec).
+	 * @ingroup NKWindow
+	 */
 	class NkLauncher {
 		public:
-			/// Ouvre une URL dans le navigateur par defaut du systeme.
-			/// @param url URL https://... ou autre protocole supporte par l'OS.
-			/// @return true si l'invocation systeme a reussi.
+			/**
+			 * @brief Ouvre une URL dans le navigateur par défaut du système.
+			 * @param url URL https://... ou autre protocole pris en charge par l'OS.
+			 * @return true si l'invocation système a réussi.
+			 */
 			static bool OpenURL(const char *url) noexcept;
 
-			/// Ouvre un fichier dans l'application par defaut associee a son
-			/// extension (ex: .pdf -> visionneuse PDF). Retourne true si OK.
+			/**
+			 * @brief Ouvre un fichier avec l'application associée à son extension (par exemple .pdf vers la visionneuse PDF).
+			 * @param filePath Chemin du fichier à ouvrir.
+			 * @return true si l'invocation système a réussi.
+			 */
 			static bool OpenFile(const char *filePath) noexcept;
 
-			/// Ouvre un dossier dans l'explorateur du systeme (Explorer / Finder /
-			/// Nautilus / etc.). Retourne true si OK.
+			/**
+			 * @brief Ouvre un dossier dans l'explorateur du système (Explorer, Finder, Nautilus...).
+			 * @param folderPath Chemin du dossier à ouvrir.
+			 * @return true si l'invocation système a réussi.
+			 */
 			static bool OpenFolder(const char *folderPath) noexcept;
 
-			/// Ouvre le dossier CONTENANT `filePath` en y SELECTIONNANT le fichier, quand
-			/// le systeme sait le faire. Sinon, ouvre simplement le dossier.
-			/// Ajoutee le 2026-09-05 : c'est la SEULE chose que `NKPlatform/NkShell`
-			/// (ecrit le meme jour, supprime depuis) savait faire de plus que ce lanceur.
-			/// Deux lanceurs pour le meme service, c'etait un doublon de plus.
-			/// @return true si quelque chose a ete ouvert.
-			/// @note Windows : `explorer /select,"..."` ; macOS : `open -R`.
-			/// @note ⚠️ LINUX : AUCUN STANDARD FREEDESKTOP ne permet de selectionner un
-			///       fichier -- chaque gestionnaire a son option. On ouvre le DOSSIER, et
-			///       c'est dit ici plutot que decouvert.
+			/**
+			 * @brief Ouvre le dossier qui contient le fichier en y sélectionnant celui-ci, quand le système sait le faire ; sinon ouvre simplement le dossier.
+			 * @param filePath Chemin du fichier à montrer.
+			 * @return true si quelque chose a été ouvert.
+			 * @note Windows : explorer /select,"..." ; macOS : open -R.
+			 * @note Linux : aucun standard freedesktop ne permet de sélectionner un fichier (chaque gestionnaire a son option) : on ouvre le dossier.
+			 */
 			static bool RevealFile(const char *filePath) noexcept;
 
-			/// LE CHEMIN DANS LA FORME QUE LE SYSTEME EXIGE (2026-09-06).
-			///
-			/// ⚠️ POURQUOI ELLE EST PUBLIQUE PLUTOT QUE CACHEE : les trois fonctions
-			///    ci-dessus l'utilisent, mais leur effet -- ce qui part vers
-			///    `ShellExecute` -- n'est observable par aucun banc. Une conversion
-			///    enfouie serait donc du code que rien ne peut faire rougir. Exposee,
-			///    elle se mesure ; et le defaut qu'elle corrige ne se remesure pas a la
-			///    main.
-			///
-			/// **Windows** : les barres OBLIQUES deviennent des CONTRE-OBLIQUES. Le
-			/// depot manipule ses chemins en `/` (`NkPath` normalise ainsi), or
-			/// `explorer.exe /select,"D:/a/b.png"` est une LIGNE DE COMMANDE : Windows
-			/// n'y reconnait pas la barre oblique, abandonne l'analyse et ouvre son
-			/// dossier par defaut **en rendant un succes**. C'est le defaut « ouvrir le
-			/// dossier ouvre le mauvais dossier ».
-			/// **Ailleurs** : copie a l'identique -- `/` EST le separateur.
-			///
-			/// @return false si le chemin ne tient pas dans `cap` (on REFUSE plutot que
-			///         de tronquer : un chemin tronque reste valide et designe autre
-			///         chose), ou si un argument est nul.
+			/**
+			 * @brief Écrit le chemin dans la forme que le système exige.
+			 * @param path Chemin source, écrit avec des barres obliques.
+			 * @param out Tampon de sortie.
+			 * @param cap Capacité de out en octets, terminateur compris.
+			 * @return false si le chemin ne tient pas dans cap (on refuse de tronquer, car un chemin tronqué reste valide et désigne autre chose) ou si un argument est nul.
+			 * @note Windows : les barres obliques deviennent des contre-obliques, car explorer.exe /select est une ligne de commande qui ne reconnaît pas la barre oblique : il ouvrirait son dossier par défaut en rendant un succès. Ailleurs : copie à l'identique.
+			 * @note Publique pour que son effet, invisible depuis ShellExecute, puisse se mesurer par un banc.
+			 */
 			static bool ToNativePath(const char *path, char *out, unsigned long long cap) noexcept;
 	};
 

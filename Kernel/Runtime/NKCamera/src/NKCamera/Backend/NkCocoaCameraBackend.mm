@@ -108,7 +108,7 @@ namespace nkentseu {
 				mode.width = static_cast<uint32>(dim.width);
 				mode.height = static_cast<uint32>(dim.height);
 				mode.fps = 30;
-				mode.format = NkPixelFormat::NK_PIXEL_BGRA8;
+				mode.format = NkPixelFormat::NK_PixelFormat_BGRA8;
 				if (mode.width > 0 && mode.height > 0)
 					dev.modes.PushBack(mode);
 			}
@@ -196,7 +196,7 @@ namespace nkentseu {
 		frame.width = static_cast<uint32>(w);
 		frame.height = static_cast<uint32>(h);
 		frame.stride = static_cast<uint32>(stride);
-		frame.format = NkPixelFormat::NK_PIXEL_BGRA8;
+		frame.format = NkPixelFormat::NK_PixelFormat_BGRA8;
 		frame.frameIndex = mFrameIdx++;
 		frame.data.Resize(static_cast<usize>(stride * h));
 		memcpy(frame.data.Data(), ptr, stride * h);

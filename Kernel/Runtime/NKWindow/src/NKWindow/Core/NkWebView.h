@@ -5,19 +5,29 @@
 //
 // Rodolf : « de tel sorte qu'on puisse voir le resultat sur NKCode sans ouvrir un navigateur ». Windows : WebView2 (Edge, le
 // runtime Evergreen deja present sur Windows 11), une fenetre FILLE de la fenetre de l'application. Les autres plateformes : pas de
-// vue (Disponible rend faux, avec son motif), l'appelant ouvre le navigateur.
+// vue (Available rend faux, avec sa raison), l'appelant ouvre le navigateur.
 //
 // L'interface ne montre AUCUN type Windows ni COM : tout vit dans Platform/Win32/NkWin32WebView.cpp.
 //
 // LE CHARGEUR : WebView2Loader.dll n'est PAS lie, il est charge par LoadLibrary (a cote de l'executable, ou NK_WEBVIEW2_LOADER). Absent,
-// ou runtime absent : Disponible rend faux avec un message clair, Creer rend nullptr, jamais un plantage.
+// ou runtime absent : Available rend faux avec un message clair, Create rend nullptr, jamais un plantage.
 //
 // LA CREATION EST ASYNCHRONE : Creer rend tout de suite ; l'etat passe de Creation a Pret (ou Echec) quand la boucle de messages de
 // l'application a servi les rappels (elle les sert deja a chaque image).
 //
 // UNE FENETRE FILLE RECOUVRE LE RENDU de l'application : l'appelant la cache (Montrer(false)) des qu'un menu, une modale ou un autre
-// panneau passe par-dessus, et la repositionne (Positionner) a chaque image.
+// panneau passe par-dessus, et la repositionne (Position) a chaque image.
 // =============================================================================
+/**
+ * @file NkWebView.h
+ * @brief Vue web fille d'une fenêtre : WebView2 sous Windows, aucune vue ailleurs (Available rend false avec sa raison).
+ * @ingroup NKWindow
+ * @note L'interface ne montre aucun type Windows ni COM : tout vit dans Platform/Win32/NkWin32WebView.cpp.
+ * @note WebView2Loader.dll n'est pas lié mais chargé par LoadLibrary (à côté de l'exécutable, ou NK_WEBVIEW2_LOADER) ; absent, ou runtime absent : Available rend false avec un message clair et Create rend nullptr, jamais un plantage.
+ * @note La création est asynchrone : l'état passe de Creating à Ready (ou Failed) quand la boucle de messages de l'application a servi les rappels.
+ * @note Une fenêtre fille recouvre le rendu : l'appelant la cache (Show(false)) dès qu'un menu, une modale ou un autre panneau passe par-dessus, et la repositionne (Position) à chaque image.
+ */
+
 #include "NKContainers/String/NkString.h"
 #include "NKCore/NkTypes.h"
 
@@ -25,50 +35,154 @@ namespace nkentseu {
 
 	class NkWindow;
 
+	/**
+	 * @brief Vue web fille d'une fenêtre, pour voir un résultat web sans ouvrir de navigateur.
+	 * @ingroup NKWindow
+	 */
 	class NkWebView {
 		public:
-			enum class Etat : int32 { Creation = 0, Pret = 1, Echec = -1 };
+			/**
+			 * @brief État de la vue : en création, prête ou en échec.
+			 */
+			enum class State : int32 { NK_State_Creating = 0, NK_State_Ready = 1, NK_State_Failed = -1 };
 
-			/// Une vue est-elle possible ici ? Faux : `motif` dit pourquoi (chargeur absent, runtime absent, plateforme).
-			static bool Disponible(NkString &motif);
+			/**
+			 * @brief Dit si une vue est possible ici.
+			 * @param reason Reçoit la raison quand la réponse est false (chargeur absent, runtime absent, plateforme).
+			 * @return true si une vue peut être créée.
+			 */
+			static bool Available(NkString &reason);
 
-			/// Cree la vue, fille de `fenetre`, au rectangle client donne. nullptr (avec `motif`) si la plateforme ne sait pas.
-			/// `dossierDonnees` : le dossier du profil de la vue (cache, cookies) ; il est cree s'il manque.
-			static NkWebView *Creer(NkWindow &fenetre, int32 x, int32 y, int32 w, int32 h, const NkString &dossierDonnees,
-									NkString &motif);
+			/**
+			 * @brief Crée la vue, fille de la fenêtre, au rectangle client donné.
+			 * @param window Fenêtre parente.
+			 * @param x Abscisse du rectangle, en coordonnées client.
+			 * @param y Ordonnée du rectangle, en coordonnées client.
+			 * @param w Largeur du rectangle.
+			 * @param h Hauteur du rectangle.
+			 * @param folderData Dossier du profil de la vue (cache, cookies) ; créé s'il manque.
+			 * @param reason Reçoit la raison d'un échec.
+			 * @return La vue, ou nullptr si la plateforme ne sait pas en créer.
+			 */
+			static NkWebView *Create(NkWindow &window, int32 x, int32 y, int32 w, int32 h, const NkString &folderData,
+									NkString &reason);
 
 			~NkWebView();
 			NkWebView(const NkWebView &) = delete;
 			NkWebView &operator=(const NkWebView &) = delete;
 
-			Etat GetEtat() const;
-			const NkString &Motif() const; ///< Echec : pourquoi
+			/**
+			 * @brief Donne l'état de la vue.
+			 * @return Creating, Ready ou Failed.
+			 */
+			State GetState() const;
+			/**
+			 * @brief Donne la raison de l'échec.
+			 * @return La raison, lue quand l'état est Failed.
+			 */
+			const NkString &Reason() const; ///< Echec : pourquoi
 
-			void Naviguer(const NkString &url); ///< avant Pret : retenue, jouee des que la vue est prete
-			void Recharger();
-			void Precedent();
-			void Suivant();
-			void Positionner(int32 x, int32 y, int32 w, int32 h);
-			void Montrer(bool visible);
-			bool EstVisible() const;
+			/**
+			 * @brief Navigue vers une adresse.
+			 * @param url Adresse à charger.
+			 * @note Avant l'état Ready, la navigation est retenue et jouée dès que la vue est prête.
+			 */
+			void Navigate(const NkString &url); ///< avant Pret : retenue, jouee des que la vue est prete
+			/**
+			 * @brief Recharge la page courante.
+			 */
+			void Reload();
+			/**
+			 * @brief Revient à la page précédente de l'historique.
+			 */
+			void Previous();
+			/**
+			 * @brief Avance à la page suivante de l'historique.
+			 */
+			void Next();
+			/**
+			 * @brief Replace la vue dans la fenêtre parente.
+			 * @param x Abscisse, en coordonnées client.
+			 * @param y Ordonnée, en coordonnées client.
+			 * @param w Largeur.
+			 * @param h Hauteur.
+			 */
+			void Position(int32 x, int32 y, int32 w, int32 h);
+			/**
+			 * @brief Montre ou cache la vue.
+			 * @param visible true pour montrer, false pour cacher.
+			 */
+			void Show(bool visible);
+			/**
+			 * @brief Dit si la vue est montrée.
+			 * @return true si la vue est visible.
+			 */
+			bool IsVisible() const;
 
-			const NkString &Adresse() const; ///< l'adresse affichee
-			const NkString &Titre() const;	 ///< le dernier titre lu (DemanderTitre ou le titre du document)
-			bool PeutReculer() const;
-			bool PeutAvancer() const;
-			bool Chargee() const;	  ///< la derniere navigation est terminee
-			bool EnErreur() const;	  ///< ... et elle a echoue (l'adresse ne repond pas)
-			int32 Navigations() const; ///< combien de navigations terminees (les bancs)
+			/**
+			 * @brief Donne l'adresse affichée.
+			 * @return L'adresse courante.
+			 */
+			const NkString &Address() const; ///< l'adresse affichee
+			/**
+			 * @brief Donne le dernier titre lu (par RequestTitle ou le titre du document).
+			 * @return Le titre.
+			 */
+			const NkString &Title() const;	 ///< le dernier titre lu (RequestTitle ou le titre du document)
+			/**
+			 * @brief Dit si l'historique permet de reculer.
+			 * @return true si Previous a une page où aller.
+			 */
+			bool CanGoBack() const;
+			/**
+			 * @brief Dit si l'historique permet d'avancer.
+			 * @return true si Next a une page où aller.
+			 */
+			bool CanGoForward() const;
+			/**
+			 * @brief Dit si la dernière navigation est terminée.
+			 * @return true si elle est terminée.
+			 */
+			bool Loaded() const;	  ///< la derniere navigation est terminee
+			/**
+			 * @brief Dit si la dernière navigation terminée a échoué (l'adresse ne répond pas).
+			 * @return true si elle a échoué.
+			 */
+			bool OnError() const;	  ///< ... et elle a echoue (l'adresse ne repond pas)
+			/**
+			 * @brief Compte les navigations terminées, pour les bancs.
+			 * @return Le nombre de navigations terminées.
+			 */
+			int32 NavigationCount() const; ///< combien de navigations terminees (les bancs)
 
-			/// Lance `document.title` dans la page ; le resultat arrive dans Titre() (asynchrone).
-			void DemanderTitre();
-			/// Ecrit une capture PNG de la vue (asynchrone, marche meme fenetre cachee) ; faux si la vue n'est pas prete.
-			bool CapturerPng(const NkString &chemin);
-			bool CaptureFaite() const;
+			/**
+			 * @brief Lance document.title dans la page.
+			 * @note Asynchrone : le résultat arrive dans Title().
+			 */
+			void RequestTitle();
+			/**
+			 * @brief Écrit une capture PNG de la vue, de façon asynchrone ; elle marche même fenêtre cachée.
+			 * @param path Fichier PNG à écrire.
+			 * @return false si la vue n'est pas prête.
+			 * @note La fin se lit par CaptureDone et CaptureCode.
+			 */
+			bool CapturePng(const NkString &path);
+			/**
+			 * @brief Dit si la capture demandée est terminée.
+			 * @return true si CapturePng a fini.
+			 */
+			bool CaptureDone() const;
+			/**
+			 * @brief Donne le code de la capture, pour les bancs.
+			 * @return Le HRESULT de la capture ; 1 si le système n'a pas répondu.
+			 */
 			long CaptureCode() const; ///< HRESULT de la capture (1 : pas de reponse), pour les bancs
 
-			/// Ferme proprement (idempotent) : plus aucun rappel ne touche cette vue apres.
-			void Fermer();
+			/**
+			 * @brief Ferme la vue proprement ; plus aucun rappel ne la touche ensuite.
+			 * @note Idempotente.
+			 */
+			void Close();
 
 			/// L'etat interne (opaque : defini dans la plateforme). Public pour que les rappels de la plateforme le nomment.
 			struct Impl;

@@ -46,9 +46,9 @@ int main() {
 	// Le choix d'un mode : l'exact s'il existe, sinon le moindre coût. 800 x 600 prend 640 x 480, un peu trop petit,
 	// plutôt que 4032 x 3024, qui couvre mais porte plus de vingt-cinq fois les pixels demandés.
 	NkVector<NkCameraDevice::Mode> modes;
-	modes.PushBack({640, 480, 30, NkPixelFormat::NK_PIXEL_YUV420});
-	modes.PushBack({1280, 720, 30, NkPixelFormat::NK_PIXEL_YUV420});
-	modes.PushBack({4032, 3024, 30, NkPixelFormat::NK_PIXEL_YUV420});
+	modes.PushBack({640, 480, 30, NkPixelFormat::NK_PixelFormat_YUV420});
+	modes.PushBack({1280, 720, 30, NkPixelFormat::NK_PixelFormat_YUV420});
+	modes.PushBack({4032, 3024, 30, NkPixelFormat::NK_PixelFormat_YUV420});
 	const uint32 requests[3][2] = {{1280, 720}, {800, 600}, {1600, 900}};
 	for (int32 i = 0; i < 3; ++i) {
 		const int32 index = NkCameraChooseMode(modes, requests[i][0], requests[i][1]);

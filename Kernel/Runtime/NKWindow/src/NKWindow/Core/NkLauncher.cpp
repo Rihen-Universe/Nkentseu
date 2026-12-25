@@ -85,8 +85,8 @@ namespace nkentseu {
 		// porte : l'adresse est ecrite au journal, rien n'est lance, et l'appel reussit (le banc continue).
 		// (02/12/2026) NK_SANS_NAVIGATEUR=1: during a test, the URL is logged and no browser is started.
 		{
-			const char *sans = env::GetEnvVar("NK_SANS_NAVIGATEUR");
-			if (sans && sans[0] == '1' && sans[1] == '\0') {
+			const char *without = env::GetEnvVar("NK_SANS_NAVIGATEUR");
+			if (without && without[0] == '1' && without[1] == '\0') {
 				logger.Info("[NkLauncher] NK_SANS_NAVIGATEUR : navigateur non lance pour url={0}", url);
 				return true;
 			}
@@ -316,18 +316,18 @@ namespace nkentseu {
 		return std::system(cmd) == 0;
 	#else
 		// Linux et le reste : pas de selection possible, on ouvre LE DOSSIER.
-		const char *fin = nullptr;
+		const char *end = nullptr;
 		for (const char *p = filePath; *p; ++p)
 			if (*p == '/' || *p == '\\')
-				fin = p;
-		if (!fin)
+				end = p;
+		if (!end)
 			return OpenFolder(".");
-		char dossier[2048];
-		const std::size_t n = static_cast<std::size_t>(fin - filePath);
-		const std::size_t m = n < sizeof(dossier) - 1 ? n : sizeof(dossier) - 1;
-		std::memcpy(dossier, filePath, m);
-		dossier[m] = '\0';
-		return OpenFolder(dossier);
+		char folder[2048];
+		const std::size_t n = static_cast<std::size_t>(end - filePath);
+		const std::size_t m = n < sizeof(folder) - 1 ? n : sizeof(folder) - 1;
+		std::memcpy(folder, filePath, m);
+		folder[m] = '\0';
+		return OpenFolder(folder);
 	#endif
 	}
 

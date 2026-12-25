@@ -11,6 +11,15 @@
 //     NkGraphicsContextFactory::PrepareWindowConfig() pour OpenGL/GLX.
 // =============================================================================
 
+/**
+ * @file NkWindowConfig.h
+ * @brief Configuration de création d'une fenêtre : position, taille, comportement, apparence, identité, mobile et web.
+ * @ingroup NKWindow
+ * @note Explication détaillée : Docs/reference/fr/NKWindow/NkWindowConfig.md.
+ * @note La taille est toujours la zone client ; la position est toujours le coin haut-gauche de la fenêtre, cadre compris.
+ * @note Tous les réglages ne sont pas tenus par tous les dorsaux : un réglage demandé et non tenu sort au journal en refus nommé (voir NkWindowAudit.h).
+ */
+
 #include "NkTypes.h"
 #include "NKEvent/NkSafeArea.h"
 #include "NkSurfaceHint.h" // ← seul ajout d'include
@@ -18,6 +27,10 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief Options de capture des entrées pour le dorsal web (clavier, souris, toucher, raccourcis du navigateur, menu contextuel).
+	 * @ingroup NKWindow
+	 */
 	struct NkWebInputOptions {
 			bool captureKeyboard = true;
 			bool allowBrowserShortcuts = true;
@@ -54,6 +67,12 @@ namespace nkentseu {
 	//   - Android : android_app* (optionnel)
 	//   - Web : const char* (canvas selector alternatif)
 	// -------------------------------------------------------------------------
+	/**
+	 * @brief Options natives avancées de création de fenêtre, par poignées opaques valables pour tous les dorsaux.
+	 * @note Poignées externes : Windows HWND ; XLib ::Window ; XCB xcb_window_t ; Wayland (parent seulement) xdg_toplevel* ; macOS NSWindow* ; iOS UIWindow* (externe) et UIView* (parent) ; Android ANativeWindow* ; web const char* (sélecteur du canevas, par exemple "#canvas") ; UWP, Xbox et Noop : poignée opaque.
+	 * @note externalDisplayHandle ne sert que si besoin : XLib Display*, XCB xcb_connection_t*, Wayland wl_display*, macOS NSScreen*, iOS UIScreen* (création interne seulement), Android android_app* (facultatif), web sélecteur de canevas alternatif.
+	 * @ingroup NKWindow
+	 */
 	struct NkNativeWindowOptions {
 			bool useExternalWindow = false;
 			uintptr externalWindowHandle = 0;
@@ -74,11 +93,20 @@ namespace nkentseu {
 	// choix que NkClipboardImage). L'application, qui sait decoder son image,
 	// donne les tailles qu'elle veut ; le systeme choisit celle qui lui convient.
 	// -------------------------------------------------------------------------
+	/**
+	 * @brief Une taille de l'icône de la fenêtre, en pixels bruts RGBA8 (lignes du haut vers le bas, alpha non prémultiplié).
+	 * @note Des pixels et non un fichier : NKWindow ne dépend pas de NKImage. L'application donne les tailles qu'elle veut, le système choisit celle qui lui convient.
+	 * @ingroup NKWindow
+	 */
 	struct NkWindowIconImage {
 			uint32 width = 0;
 			uint32 height = 0;
 			NkVector<uint8> pixels; ///< RGBA8, taille = width * height * 4
 
+			/**
+			 * @brief Dit si l'image est utilisable.
+			 * @return true si la largeur et la hauteur sont non nulles et que pixels contient exactement width * height * 4 octets.
+			 */
 			bool IsValid() const {
 				return width > 0 && height > 0 && pixels.Size() == static_cast<usize>(width) * height * 4u;
 			}
@@ -132,6 +160,13 @@ namespace nkentseu {
 	//    `false` / `1.0` / `false` la ou la propriete n'a pas ete appliquee, et
 	//    la ou il n'y a pas (ou plus) de fenetre native.
 	// -------------------------------------------------------------------------
+	/**
+	 * @brief Configuration de création d'une fenêtre, à remplir avant NkWindow::Create.
+	 * @note Contrat taille et position : width, height, minWidth, minHeight, maxWidth, maxHeight et NkWindow::GetSize/SetSize parlent de la zone client (c'est aussi la taille de la swapchain) ; x, y et NkWindow::GetPosition/SetPosition parlent du coin haut-gauche de la fenêtre, cadre compris. SetSize(GetSize()) est une identité, et la conversion client vers fenêtre n'existe qu'à un endroit par dorsal.
+	 * @note Un accesseur décrit le monde, pas la mémoire de NKWindow : IsAlwaysOnTop(), GetOpacity() et IsClickThrough() rendent false, 1.0 et false là où la propriété n'a pas été appliquée ou là où il n'y a pas de fenêtre native.
+	 * @note Table de vérité propriété par dorsal : wiki/Runtime/NKWindow/Proprietes-par-dorsal.md.
+	 * @ingroup NKWindow
+	 */
 	struct NkWindowConfig {
 			// --- Position et taille ---
 			// x, y      : coin haut-gauche de la FENETRE (cadre compris)

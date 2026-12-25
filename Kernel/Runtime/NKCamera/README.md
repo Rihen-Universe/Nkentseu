@@ -23,7 +23,7 @@ au-dessus de chaque symbole public, `@ingroup` sur chaque type). Les tables du r
 `Tools/EnglishNaming/tables/rename_NKCamera.tsv` (les noms français : locales, paramètres, fonctions internes, membres
 privés des dorsaux, noms des cas de banc) et `rename_NKCamera_enum.tsv` (les valeurs d'énumération, rejouables avec
 `nk_rename.py apply --table`) ; les valeurs s'écrivent `NK_CameraFacing_Back`, `NK_PhotoError_Too_Large`... Les
-valeurs de `NkPixelFormat` (`NK_PIXEL_NV12`...) appartiennent à NKWindow et suivent sa table.
+valeurs de `NkPixelFormat` (`NK_PixelFormat_NV12`...) appartiennent à NKWindow et suivent sa table.
 
 **Exemple** (`Docs/exemples/Runtime/NKCamera/camera_synthetique.cpp` : compilé, lié, exécuté ; sa sortie est comparée
 à `camera_synthetique.attendu`) :

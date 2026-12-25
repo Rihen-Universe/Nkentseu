@@ -29,14 +29,14 @@ namespace {
 	struct Bac {
 			NkActionManager actions;
 			NkAxisManager axes;
-			int sauts = 0;
+			int skips = 0;
 			float horizontal = 0.f;
 
 			Bac() {
 				actions.CreateAction("Sauter",
-									 [this](const NkString &, const NkInputCode &, bool presse, bool) {
-										 if (presse)
-											 ++sauts;
+									 [this](const NkString &, const NkInputCode &, bool clip, bool) {
+										 if (clip)
+											 ++skips;
 									 });
 				// `=` et non `+=` : un axe a UNE valeur, le rappel part une fois.
 				axes.CreateAxis("Horizontal",
@@ -46,16 +46,16 @@ namespace {
 
 } // namespace
 
-TEST_CASE(NKEventBindings, ChargementSimple) {
+TEST_CASE(NKEventBindings, SimpleLoading) {
 	Bac bac;
-	const NkString texte = "# des commandes\n"
+	const NkString text = "# des commandes\n"
 						   "action Sauter Key:SPACE once\n"
 						   "action Sauter Gamepad:SOUTH once\n"
 						   "\n"
 						   "axis Horizontal Key:RIGHT 1\n"
 						   "axis Horizontal Key:LEFT -1\n";
 
-	const NkBindingsReport r = NkLoadBindings(texte, bac.actions, bac.axes);
+	const NkBindingsReport r = NkLoadBindings(text, bac.actions, bac.axes);
 	ASSERT_TRUE(r.Ok());
 	ASSERT_EQUAL(4u, r.applied);
 	ASSERT_EQUAL(2, static_cast<int>(bac.actions.GetCommandCount()));
@@ -63,16 +63,16 @@ TEST_CASE(NKEventBindings, ChargementSimple) {
 
 	// La commande chargee declenche vraiment l'action.
 	bac.actions.TriggerAction(NkInputCode::Key(NkKey::NK_SPACE), true);
-	ASSERT_EQUAL(1, bac.sauts);
+	ASSERT_EQUAL(1, bac.skips);
 
 	// Et celle de la manette aussi : une action ne nomme pas l'appareil.
 	bac.actions.TriggerAction(NkInputCode::Gamepad(NkGamepadButton::NK_GP_SOUTH), true);
-	ASSERT_EQUAL(2, bac.sauts);
+	ASSERT_EQUAL(2, bac.skips);
 }
 
-TEST_CASE(NKEventBindings, LignesFautivesSontRefusees) {
+TEST_CASE(NKEventBindings, FaultyLinesAreRefused) {
 	Bac bac;
-	const NkString texte = "action Sauter Key:PATATE\n"      // touche inconnue
+	const NkString text = "action Sauter Key:PATATE\n"      // touche inconnue
 						   "action Sauter\n"                  // pas assez de mots
 						   "axis Horizontal Key:LEFT\n"       // echelle manquante
 						   "axis Horizontal Key:LEFT abc\n"   // echelle illisible
@@ -80,7 +80,7 @@ TEST_CASE(NKEventBindings, LignesFautivesSontRefusees) {
 						   "action Inconnue Key:SPACE\n"      // action jamais creee
 						   "action Sauter Key:SPACE\n";       // celle-ci est bonne
 
-	const NkBindingsReport r = NkLoadBindings(texte, bac.actions, bac.axes);
+	const NkBindingsReport r = NkLoadBindings(text, bac.actions, bac.axes);
 	ASSERT_FALSE(r.Ok());
 	ASSERT_EQUAL(1u, r.applied);
 	ASSERT_EQUAL(6, static_cast<int>(r.errors.Size()));
@@ -90,24 +90,24 @@ TEST_CASE(NKEventBindings, LignesFautivesSontRefusees) {
 	ASSERT_TRUE(r.errors[0].Find("ligne 1") != NkString::npos);
 }
 
-TEST_CASE(NKEventBindings, AllerRetourEcritureRelecture) {
-	Bac premier;
-	const NkString texte = "action Sauter Key:SPACE once\n"
+TEST_CASE(NKEventBindings, RoundTripWriteRead) {
+	Bac first;
+	const NkString text = "action Sauter Key:SPACE once\n"
 						   "axis Horizontal Key:RIGHT 1\n"
 						   "axis Horizontal Key:LEFT -1\n";
-	ASSERT_TRUE(NkLoadBindings(texte, premier.actions, premier.axes).Ok());
+	ASSERT_TRUE(NkLoadBindings(text, first.actions, first.axes).Ok());
 
-	const NkString ecrit = NkSaveBindings(premier.actions, premier.axes);
+	const NkString written = NkSaveBindings(first.actions, first.axes);
 
 	Bac second;
-	const NkBindingsReport r = NkLoadBindings(ecrit, second.actions, second.axes);
+	const NkBindingsReport r = NkLoadBindings(written, second.actions, second.axes);
 	ASSERT_TRUE(r.Ok());
 	ASSERT_EQUAL(3u, r.applied);
 	ASSERT_EQUAL(1, static_cast<int>(second.actions.GetCommandCount()));
 	ASSERT_EQUAL(2, static_cast<int>(second.axes.GetCommandCount()));
 }
 
-TEST_CASE(NKEventBindings, ClearVideTout) {
+TEST_CASE(NKEventBindings, ClearEmptiesAll) {
 	Bac bac;
 	ASSERT_TRUE(NkLoadBindings("action Sauter Key:SPACE\naxis Horizontal Key:LEFT -1\n",
 							   bac.actions, bac.axes)
@@ -126,7 +126,7 @@ TEST_CASE(NKEventBindings, ClearVideTout) {
 	ASSERT_FALSE(r.Ok());
 }
 
-TEST_CASE(NKEventBindings, AxeRendUneSeuleValeur) {
+TEST_CASE(NKEventBindings, AxisReturnsSingleValue) {
 	Bac bac;
 	ASSERT_TRUE(NkLoadBindings("axis Horizontal Key:RIGHT 1\naxis Horizontal Key:LEFT -1\n",
 							   bac.actions, bac.axes)

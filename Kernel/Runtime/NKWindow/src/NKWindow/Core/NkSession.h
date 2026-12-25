@@ -19,10 +19,10 @@
 // jamais : c'est la memoire de l'application qui le garantit (elle ne l'inscrit pas, ou
 // la desinscrit a la fermeture) ; ce service ne la rouvre pas lui-meme.
 //
-// TROIS CHOIX (NkSessionRouvrir) :
-//   AuRedemarrage : le systeme relance l'application ; un lancement ordinaire (double-clic)
+// TROIS CHOIX (NkSessionReopen) :
+//   NK_SessionReopen_Restart : le systeme relance l'application ; un lancement ordinaire (double-clic)
 //                   ne reprend rien ;
-//   AuDoubleClic  : aucune relance par le systeme ; un lancement ordinaire reprend ;
+//   NK_SessionReopen_Double_Click  : aucune relance par le systeme ; un lancement ordinaire reprend ;
 //   Aucun         : ni l'un ni l'autre (l'application s'ouvre vide, ou sur le chemin demande).
 // Le choix est celui de l'application (son reglage) ; ce service l'applique cote systeme.
 //
@@ -30,53 +30,106 @@
 //   Windows : WM_QUERYENDSESSION / WM_ENDSESSION (NkWin32EventSystem.cpp) et
 //             RegisterApplicationRestart. N'ACTIVE AUCUN REGLAGE de Windows : si la personne
 //             a coupe « Redemarrer les applications » (Parametres > Comptes > Options de
-//             connexion), Windows ne relance rien -- `SystemeRelanceActive()` le dit.
+//             connexion), Windows ne relance rien -- `SystemRelaunchActive()` le dit.
 //   Autres  : repli qui compile : le rappel n'est jamais appele par le systeme, aucune relance
-//             n'est inscrite (`Activer` rend false pour AuRedemarrage), le reste fonctionne.
+//             n'est inscrite (`Activer` rend false pour NK_SessionReopen_Restart), le reste fonctionne.
 // =============================================================================
+
+/**
+ * @file NkSession.h
+ * @brief Réouverture après un redémarrage du PC : fin de session annoncée à l'application et relance demandée au système.
+ * @ingroup NKWindow
+ * @note Explication détaillée : Docs/reference/fr/NKWindow/NkSession.md.
+ * @note Le service ne sait pas ce que chaque application garde ouvert : il annonce la fin de session, inscrit la relance et reconnaît l'argument --reouvrir-session ; la mémoire de l'application garantit qu'une fenêtre fermée à la main ne revient pas.
+ * @note Windows : WM_QUERYENDSESSION, WM_ENDSESSION et RegisterApplicationRestart ; aucun réglage de Windows n'est activé (voir SystemRelaunchActive). Ailleurs : repli qui compile, le rappel n'est jamais appelé par le système.
+ */
 
 #include "NKCore/NkTypes.h"
 
 namespace nkentseu {
 
-	enum class NkSessionRouvrir : int32 {
-		AuRedemarrage = 0,
-		AuDoubleClic = 1,
-		Aucun = 2
+	/**
+	 * @brief Choix de réouverture après un redémarrage, réglage de l'application appliqué côté système.
+	 * @note Restart : le système relance l'application, un lancement ordinaire ne reprend rien. Double_Click : aucune relance par le système, un lancement ordinaire reprend. None : ni l'un ni l'autre.
+	 * @ingroup NKWindow
+	 */
+	enum class NkSessionReopen : int32 {
+		NK_SessionReopen_Restart = 0,
+		NK_SessionReopen_Double_Click = 1,
+		NK_SessionReopen_None = 2
 	};
 
+	/**
+	 * @brief Service de fin de session et de relance après redémarrage, sans aucun type du système dans son interface.
+	 * @ingroup NKWindow
+	 */
 	class NkSession {
 		public:
-			using Rappel = void (*)(void *utilisateur);
+			/**
+			 * @brief Rappel de fin de session, appelé une fois et de façon synchrone avant que le processus soit tué.
+			 * @param user Valeur donnée à OnSessionEnd.
+			 */
+			using Callback = void (*)(void *user);
 
-			/// L'argument que le systeme donne a l'application relancee.
-			static const char *ArgumentRelance();
+			/**
+			 * @brief Donne l'argument que le système passe à l'application relancée.
+			 * @return L'argument (--reouvrir-session).
+			 */
+			static const char *ArgumentRelaunch();
 
-			/// Applique le choix cote systeme. AuRedemarrage inscrit la relance ; les deux autres la
-			/// retirent. Rend vrai si le systeme a accepte (toujours vrai pour les deux autres).
-			static bool Activer(NkSessionRouvrir mode);
-			static NkSessionRouvrir Mode();
+			/**
+			 * @brief Applique le choix de réouverture côté système.
+			 * @param mode Restart inscrit la relance ; les deux autres choix la retirent.
+			 * @return true si le système a accepté (toujours true pour Double_Click et None).
+			 */
+			static bool Enable(NkSessionReopen mode);
+			/**
+			 * @brief Donne le choix de réouverture appliqué.
+			 * @return Le choix courant.
+			 */
+			static NkSessionReopen Mode();
 
-			/// Le rappel de la fin de session : appele une fois, de facon synchrone, quand le systeme
-			/// met fin a la session. Un seul rappel (le dernier remplace).
-			static void SurFinDeSession(Rappel rappel, void *utilisateur);
+			/**
+			 * @brief Pose le rappel de fin de session, appelé une fois et de façon synchrone quand le système met fin à la session.
+			 * @param callback Rappel à appeler ; un seul rappel existe, le dernier remplace le précédent.
+			 * @param user Valeur transmise au rappel.
+			 */
+			static void OnSessionEnd(Callback callback, void *user);
 
-			/// Vrai des que le systeme a mis fin a la session (le rappel a ete appele).
-			static bool FinDeSessionAnnoncee();
+			/**
+			 * @brief Dit si le système a déjà mis fin à la session.
+			 * @return true dès que le rappel a été appelé.
+			 */
+			static bool SessionEndAnnounced();
 
-			/// Les arguments du lancement portent-ils `--reouvrir-session` ?
-			static bool LanceParLeSysteme(int argc, const char *const *argv);
+			/**
+			 * @brief Dit si le lancement vient d'une relance du système.
+			 * @param argc Nombre d'arguments.
+			 * @param argv Arguments du lancement.
+			 * @return true si les arguments portent --reouvrir-session.
+			 */
+			static bool LaunchedBySystem(int argc, const char *const *argv);
 
-			/// Windows : le reglage « Redemarrer les applications » est-il active pour cette personne ?
-			/// (lecture seule du registre ; jamais modifie). Les autres systemes : faux.
-			/// @param connu mis a faux quand le systeme ne sait pas le dire.
-			static bool SystemeRelanceActive(bool *connu = nullptr);
+			/**
+			 * @brief Dit si le réglage « Redémarrer les applications » est activé pour cette personne (lecture seule du registre, jamais modifié).
+			 * @param known Mis à false quand le système ne sait pas le dire ; peut être nullptr.
+			 * @return true si la relance est active ; false sous les autres systèmes.
+			 */
+			static bool SystemRelaunchActive(bool *known = nullptr);
 
 			// ── Appeles par les dorsaux de plateforme (jamais par les applications) ──
-			/// Le systeme demande si la session peut finir. Rend vrai : NKWindow ne s'y oppose jamais.
-			static bool NotifierDemande();
-			/// Le systeme annonce la fin de session (`reelle` : elle aura bien lieu).
-			static void NotifierFin(bool reelle); // pas : le rappel de l application peut tout faire, et tirerait std::terminate (libstdc++)
+			/**
+			 * @brief Appelée par les dorsaux : le système demande si la session peut finir.
+			 * @return Toujours true : NKWindow ne s'y oppose jamais.
+			 * @note Réservée aux dorsaux de plateforme, jamais aux applications.
+			 */
+			static bool NotifyRequest();
+			/**
+			 * @brief Appelée par les dorsaux : le système annonce la fin de session.
+			 * @param real true si la fin de session aura bien lieu.
+			 * @note Réservée aux dorsaux de plateforme, jamais aux applications.
+			 */
+			static void NotifyEnd(bool real); // pas : le rappel de l application peut tout faire, et tirerait std::terminate (libstdc++)
 	};
 
 } // namespace nkentseu

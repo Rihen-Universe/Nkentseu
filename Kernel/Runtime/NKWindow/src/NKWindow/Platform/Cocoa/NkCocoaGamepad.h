@@ -8,7 +8,7 @@
 
 #if defined(NKENTSEU_PLATFORM_MACOS)
 
-#if defined(NKENTSEU_GAMECONTROLLER_REEL)
+#if defined(NKENTSEU_GAMECONTROLLER_REAL)
 // ⚠️ NON COMPILE, NON VERIFIE (30/09) : le backend GameController reel, ETEINT
 //    par defaut. Voir NkAppleGameController.h pour l'activer sur un Mac.
 #include "NKWindow/Platform/Cocoa/NkAppleGameController.h"
@@ -75,6 +75,6 @@ namespace nkentseu {
 
 } // namespace nkentseu
 
-#endif // NKENTSEU_GAMECONTROLLER_REEL
+#endif // NKENTSEU_GAMECONTROLLER_REAL
 
 #endif // NKENTSEU_PLATFORM_MACOS

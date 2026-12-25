@@ -788,7 +788,7 @@ TEST_CASE(NKPhotoPicker, AppKilledDuringTheChoice) {
 
 TEST_CASE(NKPhotoCamera, UprightInEveryGrip) {
 	const NkCameraFacing sides[2] = {NkCameraFacing::NK_CameraFacing_Back, NkCameraFacing::NK_CameraFacing_Front};
-	const NkPixelFormat formats[3] = {NkPixelFormat::NK_PIXEL_YUV420, NkPixelFormat::NK_PIXEL_NV12, NkPixelFormat::NK_PIXEL_RGBA8};
+	const NkPixelFormat formats[3] = {NkPixelFormat::NK_PixelFormat_YUV420, NkPixelFormat::NK_PixelFormat_NV12, NkPixelFormat::NK_PixelFormat_RGBA8};
 	for (int32 f = 0; f < 3; ++f) {
 		for (int32 c = 0; c < 2; ++c) {
 			for (int32 rotation = 0; rotation < 360; rotation += 90) {

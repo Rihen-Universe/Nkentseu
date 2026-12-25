@@ -24,7 +24,7 @@
 #include "NKWindow/Core/NkWESystem.h"
 #include "NKEvent/NkEventSystem.h"
 #include "NKWindow/Platform/Common/NkSystemMemory.h" // NkXcbFree (wrappe le free() libc des replies libxcb)
-#include "NKWindow/Platform/Common/NkX11Icon.h"		 // NkX11EmballerIcones (_NET_WM_ICON)
+#include "NKWindow/Platform/Common/NkX11Icon.h"		 // NkX11WrapIcons (_NET_WM_ICON)
 #include "NKMemory/NkAllocator.h"					 // NkGetDefaultAllocator().New/Delete
 #include "NKCore/NkAtomic.h"
 
@@ -271,27 +271,27 @@ namespace nkentseu {
 	//
 	// ⚠️ `iconPath` SEUL EST REFUSE A VOIX HAUTE : X11 n'a pas d'icone « par
 	//    fichier » et NKWindow ne decode pas d'image (il ne depend pas de NKImage).
-	static void NkXCBPoserIcone(xcb_connection_t *conn, xcb_window_t window, const NkWindowConfig &config) {
+	static void NkXCBSetIcon(xcb_connection_t *conn, xcb_window_t window, const NkWindowConfig &config) {
 		if (!conn || !window)
 			return;
 		if (config.iconImages.Empty()) {
 			if (!config.iconPath.Empty())
-				NkX11RefuserIcone("XCB", config.iconPath.CStr());
+				NkX11RefuseIcon("XCB", config.iconPath.CStr());
 			return;
 		}
 		// Plafond : la plus grande requete du serveur, en mots de 4 octets, moins
 		// l'en-tete de ChangeProperty et une marge.
-		const uint32_t maxRequete = xcb_get_maximum_request_length(conn);
-		const usize plafond = maxRequete > 64u ? static_cast<usize>(maxRequete - 64u) : 0u;
+		const uint32_t maxRequest = xcb_get_maximum_request_length(conn);
+		const usize ceiling = maxRequest > 64u ? static_cast<usize>(maxRequest - 64u) : 0u;
 
-		NkVector<uint32> cardinaux;
-		if (NkX11EmballerIcones(config.iconImages, plafond, cardinaux) == 0u) {
-			NkX11RefuserIcone("XCB", nullptr);
+		NkVector<uint32> cardinals;
+		if (NkX11WrapIcons(config.iconImages, ceiling, cardinals) == 0u) {
+			NkX11RefuseIcon("XCB", nullptr);
 			return;
 		}
-		const xcb_atom_t atome = NkXCBInternAtom(conn, "_NET_WM_ICON");
-		xcb_change_property(conn, XCB_PROP_MODE_REPLACE, window, atome, XCB_ATOM_CARDINAL, 32,
-							static_cast<uint32_t>(cardinaux.Size()), cardinaux.Data());
+		const xcb_atom_t atom = NkXCBInternAtom(conn, "_NET_WM_ICON");
+		xcb_change_property(conn, XCB_PROP_MODE_REPLACE, window, atom, XCB_ATOM_CARDINAL, 32,
+							static_cast<uint32_t>(cardinals.Size()), cardinals.Data());
 	}
 
 	// =============================================================================
@@ -441,7 +441,7 @@ namespace nkentseu {
 
 		// Icone (_NET_WM_ICON) : avant xcb_map_window, pour que le gestionnaire de
 		// fenetres la trouve des la premiere apparition.
-		NkXCBPoserIcone(sConnection, mData.mWindow, config);
+		NkXCBSetIcon(sConnection, mData.mWindow, config);
 
 		if (config.native.utilityWindow) {
 			const xcb_atom_t wmType = NkXCBInternAtom(sConnection, "_NET_WM_WINDOW_TYPE");
@@ -518,7 +518,7 @@ namespace nkentseu {
 		mIsOpen = true;
 		// (21/12/2026, fenetres-place-1) la place retenue (Core/NkWindowPlace.h, voie generique). Construite, NON PROUVEE
 		// sous X11 : le gestionnaire de fenetres peut decaler la position de son cadre.
-		NkPlaceRendreGenerique(*this, config);
+		NkPlaceReturnGeneric(*this, config);
 		return true;
 	}
 
@@ -529,7 +529,7 @@ namespace nkentseu {
 	void NkWindow::Close() {
 		if (!mIsOpen)
 			return;
-		NkPlaceRetenirGenerique(*this, mConfig); // (21/12/2026, fenetres-place-1) avant toute destruction
+		NkPlaceRetainGeneric(*this, mConfig); // (21/12/2026, fenetres-place-1) avant toute destruction
 		mIsOpen = false;
 
 		NkXCBUnregisterWindow(mData.mWindow);
@@ -713,9 +713,9 @@ namespace nkentseu {
 		info.physHeight = (uint32)ci->height;
 
 		// Refresh rate : retrouver le mode courant dans les modes de la ressource.
-		xcb_randr_mode_info_iterator_t mit = xcb_randr_get_screen_resources_current_modes_iterator(res);
-		for (; mit.rem; xcb_randr_mode_info_next(&mit)) {
-			xcb_randr_mode_info_t *mi = mit.data;
+		xcb_randr_mode_info_iterator_t put = xcb_randr_get_screen_resources_current_modes_iterator(res);
+		for (; put.rem; xcb_randr_mode_info_next(&put)) {
+			xcb_randr_mode_info_t *mi = put.data;
 			if (mi->id == ci->mode) {
 				if (mi->htotal != 0 && mi->vtotal != 0) {
 					double vrefresh = (double)mi->dot_clock / ((double)mi->htotal * (double)mi->vtotal);
@@ -991,12 +991,12 @@ namespace nkentseu {
 		mConfig.frame = decorated;
 		if (!mData.mConnection || !mData.mWindow)
 			return;
-		const xcb_atom_t motif = NkXCBInternAtom(mData.mConnection, "_MOTIF_WM_HINTS");
-		if (motif == XCB_ATOM_NONE)
+		const xcb_atom_t reason = NkXCBInternAtom(mData.mConnection, "_MOTIF_WM_HINTS");
+		if (reason == XCB_ATOM_NONE)
 			return;
 		// flags, functions, decorations, input_mode, status
 		const uint32_t hints[5] = {(1u << 1), 0u, decorated ? 1u : 0u, 0u, 0u};
-		xcb_change_property(mData.mConnection, XCB_PROP_MODE_REPLACE, mData.mWindow, motif, motif, 32, 5, hints);
+		xcb_change_property(mData.mConnection, XCB_PROP_MODE_REPLACE, mData.mWindow, reason, reason, 32, 5, hints);
 		xcb_flush(mData.mConnection);
 	}
 
@@ -1043,7 +1043,7 @@ namespace nkentseu {
 	// que laisse en silence — un reglage muet se prend pour un reglage tenu.
 	void NkWindow::SetBackgroundColor(uint32 rgba) {
 		mConfig.bgColor = rgba;
-		NkWindowRefuserUneFois(NkWindowProp::BgColor, "XCB",
+		NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Bg_Color, "XCB",
 							   "changer la couleur de fond APRES la creation n'est pas implemente sur ce "
 							   "dorsal : la valeur est conservee et relue, mais rien n'est repeint. "
 							   "Posez `bgColor` dans NkWindowConfig avant Create()");
@@ -1189,28 +1189,28 @@ namespace nkentseu {
 	void NkWindow::BeginResize(NkResizeEdge edge) {
 		int dir = 8;
 		switch (edge) { // EWMH _NET_WM_MOVERESIZE_SIZE_*
-			case NkResizeEdge::TopLeft:
+			case NkResizeEdge::NK_ResizeEdge_Top_Left:
 				dir = 0;
 				break;
-			case NkResizeEdge::Top:
+			case NkResizeEdge::NK_ResizeEdge_Top:
 				dir = 1;
 				break;
-			case NkResizeEdge::TopRight:
+			case NkResizeEdge::NK_ResizeEdge_Top_Right:
 				dir = 2;
 				break;
-			case NkResizeEdge::Right:
+			case NkResizeEdge::NK_ResizeEdge_Right:
 				dir = 3;
 				break;
-			case NkResizeEdge::BottomRight:
+			case NkResizeEdge::NK_ResizeEdge_Bottom_Right:
 				dir = 4;
 				break;
-			case NkResizeEdge::Bottom:
+			case NkResizeEdge::NK_ResizeEdge_Bottom:
 				dir = 5;
 				break;
-			case NkResizeEdge::BottomLeft:
+			case NkResizeEdge::NK_ResizeEdge_Bottom_Left:
 				dir = 6;
 				break;
-			case NkResizeEdge::Left:
+			case NkResizeEdge::NK_ResizeEdge_Left:
 				dir = 7;
 				break;
 		}
@@ -1362,7 +1362,7 @@ namespace nkentseu {
 		//    La capture (XGrabPointer) n'est pas cablee ici. Tant qu'elle ne
 		//    l'est pas, l'appel le DIT au lieu de ne rien faire.
 		(void)capture;
-		NkWindowRefuserMethode("CaptureMouse", "XCB",
+		NkWindowRefuseMethod("CaptureMouse", "XCB",
 							   "La capture du pointeur (XGrabPointer) n'est pas cablee sur ce "
 							   "dorsal ; ShowMouse et ClipMouseToClient, eux, agissent.");
 	} // XCB grab nécessite xcb_grab_pointer — laissé en no-op

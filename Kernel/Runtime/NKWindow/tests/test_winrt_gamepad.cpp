@@ -39,7 +39,7 @@ TEST_CASE(NKWindowWinRTGamepad, W1_Table) {
 	r.LeftThumbstickY = 0.25;
 	NkGamepadSnapshot s;
 	s.Clear();
-	NkWinRTRemplir(r, s);
+	NkWinRTFill(r, s);
 	ASSERT_TRUE(s.IsButtonDown(NkGamepadButton::NK_GP_SOUTH));
 	ASSERT_TRUE(s.IsButtonDown(NkGamepadButton::NK_GP_DPAD_UP));
 	ASSERT_TRUE(s.IsButtonDown(NkGamepadButton::NK_GP_RB));
@@ -52,10 +52,10 @@ TEST_CASE(NKWindowWinRTGamepad, W1_Table) {
 	ASSERT_NEAR(1.f, s.GetAxis(NkGamepadAxis::NK_GP_AXIS_DPAD_Y), 1e-6f);
 }
 
-TEST_CASE(NKWindowWinRTGamepad, W2_ApiReelle) {
+TEST_CASE(NKWindowWinRTGamepad, W2_RealApi) {
 	NkWinRTGamepad g;
-	const bool pret = g.Init();
-	ASSERT_TRUE(pret);
+	const bool ready = g.Init();
+	ASSERT_TRUE(ready);
 	g.Poll();
 	g.Poll();
 	g.Poll();
@@ -65,10 +65,10 @@ TEST_CASE(NKWindowWinRTGamepad, W2_ApiReelle) {
 	ASSERT_FALSE(g.GetSnapshot(99).connected);
 	g.Rumble(7, 0.5f, 0.5f, 0.f, 0.f, 10);
 	g.Shutdown();
-	ASSERT_FALSE(g.Disponible());
+	ASSERT_FALSE(g.Available());
 }
 
-TEST_CASE(NKWindowWinRTGamepad, W3_DerriereNkGamepadSystem) {
+TEST_CASE(NKWindowWinRTGamepad, W3_BehindNkGamepadSystem) {
 	memory::NkAllocator &a = memory::NkGetDefaultAllocator();
 	NkGamepadSystem sys;
 	const bool ok = sys.Init(memory::NkUniquePtr<NkIGamepad>(a.New<NkWinRTGamepad>(),

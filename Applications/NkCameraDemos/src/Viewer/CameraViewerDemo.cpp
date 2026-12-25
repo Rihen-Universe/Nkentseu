@@ -277,7 +277,7 @@ namespace nkentseu {
 				NkCameraFrame frame;
 				bool hasFrame = cam.GetLastFrame(frame);
 				if (hasFrame) {
-					if (frame.format != NkPixelFormat::NK_PIXEL_RGBA8) {
+					if (frame.format != NkPixelFormat::NK_PixelFormat_RGBA8) {
 						if (!NkCameraSystem::ConvertToRGBA8(frame)) {
 							hasFrame = false;
 						}

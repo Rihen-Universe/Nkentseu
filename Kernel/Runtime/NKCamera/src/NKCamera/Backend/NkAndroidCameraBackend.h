@@ -158,7 +158,7 @@ namespace nkentseu {
 						mode.width = static_cast<uint32>(configs.data.i32[j + 1]);
 						mode.height = static_cast<uint32>(configs.data.i32[j + 2]);
 						mode.fps = 30;
-						mode.format = NkPixelFormat::NK_PIXEL_YUV420;
+						mode.format = NkPixelFormat::NK_PixelFormat_YUV420;
 						if (mode.width > 0 && mode.height > 0)
 							dev.modes.PushBack(mode);
 					}
@@ -552,7 +552,7 @@ namespace nkentseu {
 			}
 
 			NkPixelFormat GetFormat() const override {
-				return NkPixelFormat::NK_PIXEL_YUV420;
+				return NkPixelFormat::NK_PixelFormat_YUV420;
 			}
 
 			NkString GetLastError() const override {
@@ -860,7 +860,7 @@ namespace nkentseu {
 
 				frame.width = static_cast<uint32>(w);
 				frame.height = static_cast<uint32>(h);
-				frame.format = NkPixelFormat::NK_PIXEL_YUV420;
+				frame.format = NkPixelFormat::NK_PixelFormat_YUV420;
 				frame.stride = static_cast<uint32>(w);
 				frame.timestampUs = static_cast<uint64>(ts / 1000);
 				frame.frameIndex = self->mFrameIdx++;

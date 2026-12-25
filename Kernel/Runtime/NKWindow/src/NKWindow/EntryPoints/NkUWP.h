@@ -9,6 +9,13 @@
 //   NkUWPPumpSystemEvents()
 // =============================================================================
 
+/**
+ * @file NkUWP.h
+ * @brief Point d'entrée UWP pur (CoreApplication et CoreWindow) et petite API runtime consommée par le dorsal UWP.
+ * @ingroup NKWindow
+ * @note Avec C++/WinRT, NkUWPView crée la CoreWindow et appelle nkmain() dans Run() ; sans lui, un repli compile mais n'a pas de CoreWindow. NKENTSEU_UWP_RUNTIME_ONLY n'expose que l'API runtime, sans point d'entrée.
+ */
+
 #include "NKPlatform/NkPlatformDetect.h"
 
 #if defined(NKENTSEU_PLATFORM_UWP)
@@ -75,14 +82,26 @@ namespace nkentseu {
 	inline winrt::Windows::UI::CoreWindow gCoreWindow{nullptr};
 	inline void *gCoreWindowOpaque = nullptr;
 
+	/**
+	 * @brief Dit si la CoreWindow UWP fournie par le runtime est prête.
+	 * @return true si la CoreWindow existe (toujours false sans C++/WinRT).
+	 */
 	inline bool NkUWPIsCoreWindowReady() {
 		return gCoreWindow != nullptr;
 	}
 
+	/**
+	 * @brief Donne la poignée opaque de la CoreWindow, pour le dorsal UWP.
+	 * @return La poignée ; nullptr sans C++/WinRT ou avant SetWindow.
+	 */
 	inline void *NkUWPGetCoreWindowHandle() {
 		return gCoreWindowOpaque;
 	}
 
+	/**
+	 * @brief Traite les événements système en attente de la CoreWindow, sans bloquer.
+	 * @note Sans effet sans C++/WinRT ou sans CoreWindow.
+	 */
 	inline void NkUWPPumpSystemEvents() {
 		if (!gCoreWindow)
 			return;
@@ -91,6 +110,10 @@ namespace nkentseu {
 	}
 
 #if !defined(NKENTSEU_UWP_RUNTIME_ONLY)
+	/**
+	 * @brief Vue de l'application UWP : garde la CoreWindow (SetWindow), puis Run() démarre le runtime, appelle nkmain() et quitte l'application.
+	 * @ingroup NKWindow
+	 */
 	struct NkUWPView final : winrt::implements<NkUWPView, winrt::Windows::ApplicationModel::IFrameworkView> {
 			void Initialize(const winrt::Windows::ApplicationModel::CoreApplicationView &) {
 			}
@@ -129,6 +152,10 @@ namespace nkentseu {
 			}
 	};
 
+	/**
+	 * @brief Source de vue UWP : fabrique la NkUWPView que CoreApplication::Run demande.
+	 * @ingroup NKWindow
+	 */
 	struct NkUWPViewSource final
 		: winrt::implements<NkUWPViewSource, winrt::Windows::ApplicationModel::IFrameworkViewSource> {
 			winrt::Windows::ApplicationModel::IFrameworkView CreateView() {
@@ -136,6 +163,10 @@ namespace nkentseu {
 			}
 	};
 
+	/**
+	 * @brief Point d'entrée UWP avec C++/WinRT : initialise l'appartement et lance CoreApplication avec NkUWPViewSource.
+	 * @return Le code de sortie rendu par nkmain(), gardé dans gUwpExitCode.
+	 */
 	[MTAThread] int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
 		winrt::init_apartment(winrt::apartment_type::single_threaded);
 		winrt::Windows::ApplicationModel::CoreApplication::Run(winrt::make<NkUWPViewSource>());

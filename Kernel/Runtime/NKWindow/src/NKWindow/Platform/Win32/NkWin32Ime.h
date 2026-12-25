@@ -14,7 +14,7 @@
 //     l'application) vit dans des PROPRIETES du HWND, pas dans NkWindowData :
 //     meme raison que la brosse de fond (NkWin32Window.h), l'agencement de
 //     NkWindowData doit rester stable entre unites de compilation.
-//   - NkWin32ImeConvertir est PURE (UTF-16 -> UTF-8 et curseur UTF-16 -> code
+//   - NkWin32ImeConvert est PURE (UTF-16 -> UTF-8 et curseur UTF-16 -> code
 //     points) : c'est elle que le banc eprouve, sans IME installe.
 //
 // ⚠️ PAR DEFAUT, RIEN NE CHANGE A L'ECRAN : l'IME garde SA fenetre de
@@ -79,13 +79,13 @@ namespace nkentseu {
 		return true;
 	}
 
-	inline bool NkWin32ImeEstInline(HWND hwnd) noexcept {
+	inline bool NkWin32ImeIsInline(HWND hwnd) noexcept {
 		return hwnd != nullptr && ::GetPropW(hwnd, NkWin32ImePropInline()) != nullptr;
 	}
 
 	/// A appeler avant la destruction du HWND : la documentation Win32 veut que
 	/// l'application retire elle-meme les proprietes qu'elle a posees.
-	inline void NkWin32ImeOublier(HWND hwnd) noexcept {
+	inline void NkWin32ImeForget(HWND hwnd) noexcept {
 		if (hwnd == nullptr) {
 			return;
 		}
@@ -104,8 +104,8 @@ namespace nkentseu {
 		using FnSetCompositionWindow = BOOL(WINAPI *)(HIMC, LPCOMPOSITIONFORM);
 		using FnSetCandidateWindow = BOOL(WINAPI *)(HIMC, LPCANDIDATEFORM);
 
-		struct NkImmFonctions {
-				bool charge = false;
+		struct NkImmFunctions {
+				bool load = false;
 				FnGetContext getContext = nullptr;
 				FnReleaseContext releaseContext = nullptr;
 				FnGetCompositionStringW getCompositionStringW = nullptr;
@@ -113,10 +113,10 @@ namespace nkentseu {
 				FnSetCandidateWindow setCandidateWindow = nullptr;
 		};
 
-		inline const NkImmFonctions &Fonctions() noexcept {
-			static NkImmFonctions f;
-			if (!f.charge) {
-				f.charge = true;
+		inline const NkImmFunctions &Functions() noexcept {
+			static NkImmFunctions f;
+			if (!f.load) {
+				f.load = true;
 				HMODULE h = ::LoadLibraryW(L"imm32.dll");
 				if (h != nullptr) {
 					f.getContext = reinterpret_cast<FnGetContext>(::GetProcAddress(h, "ImmGetContext"));
@@ -132,8 +132,8 @@ namespace nkentseu {
 			return f;
 		}
 
-		inline bool Disponible() noexcept {
-			const NkImmFonctions &f = Fonctions();
+		inline bool Available() noexcept {
+			const NkImmFunctions &f = Functions();
 			return f.getContext != nullptr && f.releaseContext != nullptr;
 		}
 	} // namespace nk_imm_dyn
@@ -147,18 +147,18 @@ namespace nkentseu {
 	/// @param curseur16 curseur de l'IME, en unites UTF-16
 	/// @param sortie    tampon UTF-8, termine par un zero
 	/// @param capacite  taille du tampon en octets
-	/// @param curseurCp recoit le curseur en CODE POINTS
+	/// @param cursorCp recoit le curseur en CODE POINTS
 	/// @return nombre d'octets ecrits (hors zero final)
 	/// ⚠️ LE CURSEUR DE L'IME COMPTE DES UNITES UTF-16 : un caractere hors du plan
 	///    de base (emoji, idéogrammes rares) en vaut DEUX. Le rendre tel quel a
 	///    NKGui, qui compte des code points, placerait le curseur trop loin.
-	inline uint32 NkWin32ImeConvertir(const wchar_t *w, int32 n, int32 curseur16, char *sortie, uint32 capacite,
-									  int32 &curseurCp) noexcept {
-		curseurCp = 0;
-		if (sortie == nullptr || capacite == 0) {
+	inline uint32 NkWin32ImeConvert(const wchar_t *w, int32 n, int32 cursor16, char *output, uint32 capacity,
+									  int32 &cursorCp) noexcept {
+		cursorCp = 0;
+		if (output == nullptr || capacity == 0) {
 			return 0;
 		}
-		sortie[0] = '\0';
+		output[0] = '\0';
 		if (w == nullptr || n <= 0) {
 			return 0;
 		}
@@ -167,12 +167,12 @@ namespace nkentseu {
 		int32 cps = 0;
 		for (int32 i = 0; i < n;) {
 			uint32 c = static_cast<uint32>(w[i]);
-			int32 unites = 1;
+			int32 units = 1;
 			if (c >= 0xD800u && c <= 0xDBFFu && i + 1 < n) {
-				const uint32 bas = static_cast<uint32>(w[i + 1]);
-				if (bas >= 0xDC00u && bas <= 0xDFFFu) {
-					c = 0x10000u + ((c - 0xD800u) << 10) + (bas - 0xDC00u);
-					unites = 2;
+				const uint32 bottom = static_cast<uint32>(w[i + 1]);
+				if (bottom >= 0xDC00u && bottom <= 0xDFFFu) {
+					c = 0x10000u + ((c - 0xD800u) << 10) + (bottom - 0xDC00u);
+					units = 2;
 				}
 			}
 			char tmp[4];
@@ -192,32 +192,32 @@ namespace nkentseu {
 				tmp[k++] = static_cast<char>(0x80u | ((c >> 6) & 0x3Fu));
 				tmp[k++] = static_cast<char>(0x80u | (c & 0x3Fu));
 			}
-			if (o + k >= capacite) {
+			if (o + k >= capacity) {
 				break; // tronque sur une frontiere de caractere
 			}
 			for (uint32 j = 0; j < k; ++j) {
-				sortie[o++] = tmp[j];
+				output[o++] = tmp[j];
 			}
-			if (cp16 < curseur16) {
+			if (cp16 < cursor16) {
 				++cps;
 			}
-			cp16 += unites;
-			i += unites;
+			cp16 += units;
+			i += units;
 		}
-		sortie[o] = '\0';
-		curseurCp = cps;
+		output[o] = '\0';
+		cursorCp = cps;
 		return o;
 	}
 
 	/// Lit la composition courante de `hwnd`. Rend false si IMM32 est absent ou
 	/// si la fenetre n'a pas de contexte ; `sortie` est alors vide.
-	inline bool NkWin32ImeLireComposition(HWND hwnd, char *sortie, uint32 capacite, int32 &curseurCp) noexcept {
-		curseurCp = 0;
-		if (sortie != nullptr && capacite > 0) {
-			sortie[0] = '\0';
+	inline bool NkWin32ImeReadComposition(HWND hwnd, char *output, uint32 capacity, int32 &cursorCp) noexcept {
+		cursorCp = 0;
+		if (output != nullptr && capacity > 0) {
+			output[0] = '\0';
 		}
-		const nk_imm_dyn::NkImmFonctions &f = nk_imm_dyn::Fonctions();
-		if (!nk_imm_dyn::Disponible() || f.getCompositionStringW == nullptr) {
+		const nk_imm_dyn::NkImmFunctions &f = nk_imm_dyn::Functions();
+		if (!nk_imm_dyn::Available() || f.getCompositionStringW == nullptr) {
 			return false;
 		}
 		HIMC himc = f.getContext(hwnd);
@@ -225,20 +225,20 @@ namespace nkentseu {
 			return false;
 		}
 		wchar_t w[256];
-		const LONG octets = f.getCompositionStringW(himc, GCS_COMPSTR, w, sizeof(w));
-		const LONG curseur = f.getCompositionStringW(himc, GCS_CURSORPOS, nullptr, 0);
+		const LONG bytes = f.getCompositionStringW(himc, GCS_COMPSTR, w, sizeof(w));
+		const LONG cursor = f.getCompositionStringW(himc, GCS_CURSORPOS, nullptr, 0);
 		f.releaseContext(hwnd, himc);
 		// Une valeur negative est un code d'erreur IMM (IMM_ERROR_NODATA...) :
 		// pas une longueur. La traiter comme telle lirait hors du tampon.
-		const int32 n = octets > 0 ? static_cast<int32>(octets / static_cast<LONG>(sizeof(wchar_t))) : 0;
-		NkWin32ImeConvertir(w, n, curseur > 0 ? static_cast<int32>(curseur) : 0, sortie, capacite, curseurCp);
+		const int32 n = bytes > 0 ? static_cast<int32>(bytes / static_cast<LONG>(sizeof(wchar_t))) : 0;
+		NkWin32ImeConvert(w, n, cursor > 0 ? static_cast<int32>(cursor) : 0, output, capacity, cursorCp);
 		return true;
 	}
 
 	/// Place la composition et les candidats de l'IME sur la zone de saisie
 	/// posee par NkWindow::SetTextInputArea. Sans zone posee, ne fait rien :
 	/// l'IME garde son placement a lui (pres du curseur systeme).
-	inline void NkWin32ImeAppliquerZone(HWND hwnd) noexcept {
+	inline void NkWin32ImeApplyZone(HWND hwnd) noexcept {
 		int32 x = 0;
 		int32 y = 0;
 		int32 lw = 0;
@@ -247,8 +247,8 @@ namespace nkentseu {
 			!NkWin32ImeUnpack(::GetPropW(hwnd, NkWin32ImePropWH()), lw, lh)) {
 			return;
 		}
-		const nk_imm_dyn::NkImmFonctions &f = nk_imm_dyn::Fonctions();
-		if (!nk_imm_dyn::Disponible()) {
+		const nk_imm_dyn::NkImmFunctions &f = nk_imm_dyn::Functions();
+		if (!nk_imm_dyn::Available()) {
 			return;
 		}
 		HIMC himc = f.getContext(hwnd);

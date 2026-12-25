@@ -43,15 +43,15 @@ namespace nkentseu {
 
 	// (16/12/2026, nkora-ios-1) L'état du cycle de vie. Tout se passe sur le fil principal (UIKit).
 	static UIWindowScene *sMobileScene = nil;
-	static bool sMobileLance = false;		// nkmain a commencé : les fenêtres et les événements existent
-	static bool sMobileArrierePlan = false; // dernier état envoyé aux fenêtres
+	static bool sMobileStarted = false;		// nkmain a commencé : les fenêtres et les événements existent
+	static bool sMobileBackground = false; // dernier état envoyé aux fenêtres
 	static bool sMobileFocus = true;		// idem
 
-	UIWindowScene *NkUIKitSceneCourante() {
+	UIWindowScene *NkUIKitSceneCurrent() {
 		return sMobileScene;
 	}
 
-	void NkUIKitPoserScene(UIWindowScene *scene) {
+	void NkUIKitSetScene(UIWindowScene *scene) {
 		if (scene == sMobileScene) {
 			return;
 		}
@@ -60,72 +60,72 @@ namespace nkentseu {
 		[sMobileScene release];
 #endif
 		sMobileScene = scene;
-		if (scene == nil || !sMobileLance) {
+		if (scene == nil || !sMobileStarted) {
 			return;
 		}
 		// iOS peut rendre une scène au système pendant l'arrière-plan, puis en donner une AUTRE au retour : les fenêtres
 		// du jeu, restées sur l'ancienne, ne s'afficheraient plus.
-		const uint32 nombre = NkWESystem::Instance().GetWindowCount();
-		for (uint32 i = 0; i < nombre; ++i) {
+		const uint32 count = NkWESystem::Instance().GetWindowCount();
+		for (uint32 i = 0; i < count; ++i) {
 			NkWindow *w = NkWESystem::Instance().GetWindowAt(i);
-			UIView *vue = w != nullptr ? w->GetSurfaceDesc().view : nil;
-			UIWindow *fenetre = vue != nil ? vue.window : nil;
-			if (fenetre != nil && fenetre.windowScene != scene) {
-				fenetre.windowScene = scene;
-				[fenetre makeKeyAndVisible];
+			UIView *view = w != nullptr ? w->GetSurfaceDesc().view : nil;
+			UIWindow *window = view != nil ? view.window : nil;
+			if (window != nil && window.windowScene != scene) {
+				window.windowScene = scene;
+				[window makeKeyAndVisible];
 			}
 		}
 	}
 
 	/// Le même événement à toutes les fenêtres ouvertes.
-	template <typename TEvenement> static void NkMobileDireAuxFenetres() {
-		if (!sMobileLance) {
+	template <typename TEvent> static void NkMobileReportToWindows() {
+		if (!sMobileStarted) {
 			return;
 		}
-		const uint32 nombre = NkWESystem::Instance().GetWindowCount();
-		for (uint32 i = 0; i < nombre; ++i) {
+		const uint32 count = NkWESystem::Instance().GetWindowCount();
+		for (uint32 i = 0; i < count; ++i) {
 			NkWindow *w = NkWESystem::Instance().GetWindowAt(i);
 			if (w != nullptr && w->IsOpen()) {
-				TEvenement evenement;
-				NkWESystem::Events().Enqueue_Public(evenement, w->GetId());
+				TEvent event;
+				NkWESystem::Events().Enqueue_Public(event, w->GetId());
 			}
 		}
 	}
 
-	void NkUIKitPoserArrierePlan(bool arrierePlan) {
-		if (arrierePlan == sMobileArrierePlan) {
+	void NkUIKitSetBackground(bool background) {
+		if (background == sMobileBackground) {
 			return; // iOS dit aussi « au premier plan » à la première ouverture : rien n'était caché
 		}
-		sMobileArrierePlan = arrierePlan;
-		if (arrierePlan) {
-			NkMobileDireAuxFenetres<NkWindowHiddenEvent>();
+		sMobileBackground = background;
+		if (background) {
+			NkMobileReportToWindows<NkWindowHiddenEvent>();
 		} else {
-			NkMobileDireAuxFenetres<NkWindowShownEvent>();
+			NkMobileReportToWindows<NkWindowShownEvent>();
 		}
 	}
 
-	void NkUIKitPoserFocus(bool actif) {
-		if (actif == sMobileFocus) {
+	void NkUIKitSetFocus(bool active) {
+		if (active == sMobileFocus) {
 			return;
 		}
-		sMobileFocus = actif;
-		if (actif) {
-			NkMobileDireAuxFenetres<NkWindowFocusGainedEvent>();
+		sMobileFocus = active;
+		if (active) {
+			NkMobileReportToWindows<NkWindowFocusGainedEvent>();
 		} else {
-			NkMobileDireAuxFenetres<NkWindowFocusLostEvent>();
+			NkMobileReportToWindows<NkWindowFocusLostEvent>();
 		}
 	}
 
 	/// Toute la partie. Ne revient qu'à la fin du jeu.
-	static void NkMobileLancer() {
-		if (sMobileLance) {
+	static void NkMobileLaunch() {
+		if (sMobileStarted) {
 			return;
 		}
 		if (!NkEntryRuntimeInit(sMobileAppName.CStr())) {
 			NSLog(@"[Nkentseu] initialisation refusee : l'application ne demarre pas");
 			std::exit(1);
 		}
-		sMobileLance = true;
+		sMobileStarted = true;
 		int code = 0;
 		{
 			NkEntryState state(sMobileArgs);
@@ -134,7 +134,7 @@ namespace nkentseu {
 			code = nkmain(state);
 			gState = nullptr;
 		}
-		sMobileLance = false;
+		sMobileStarted = false;
 		NkEntryRuntimeShutdown(true);
 		// Le jeu s'est fermé lui-même (bouton Quitter, capture d'un banc) : sans cette sortie, il resterait un écran noir
 		// figé, car UIApplicationMain ne rend jamais la main. _Exit et non exit : la mémoire de la maison vient d'être
@@ -146,7 +146,7 @@ namespace nkentseu {
 
 @interface NkAppDelegate : UIResponder <UIApplicationDelegate>
 @property(nonatomic, strong) UIWindow *window;
-- (void)nk_lancer;
+- (void)nk_launch;
 @end
 
 @interface NkSceneDelegate : UIResponder <UIWindowSceneDelegate>
@@ -159,8 +159,8 @@ namespace nkentseu {
 	(void)app;
 	(void)options;
 	// Le lancement vient de la scène (NkSceneDelegate). Si iOS n'en donne aucune (une application sans ce cycle de vie),
-	// la partie part quand même, une seconde plus tard ; nk_lancer ne sert qu'une fois.
-	[self performSelector:@selector(nk_lancer) withObject:nil afterDelay:1.0];
+	// la partie part quand même, une seconde plus tard ; nk_launch ne sert qu'une fois.
+	[self performSelector:@selector(nk_launch) withObject:nil afterDelay:1.0];
 	return YES;
 }
 
@@ -178,9 +178,9 @@ namespace nkentseu {
 	return configuration;
 }
 
-- (void)nk_lancer {
-	[NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(nk_lancer) object:nil];
-	nkentseu::NkMobileLancer();
+- (void)nk_launch {
+	[NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(nk_launch) object:nil];
+	nkentseu::NkMobileLaunch();
 }
 
 - (void)applicationWillTerminate:(UIApplication *)application {
@@ -188,7 +188,7 @@ namespace nkentseu {
 	// (16/12/2026, nkora-ios-1) La partie tourne encore sous cet appel (PumpOS) : détruire l'environnement ici lui
 	// retirerait le sol. On la prévient comme d'un départ en arrière-plan (elle enregistre), et iOS ferme ensuite.
 	// Avant : nkentseu::NkEntryRuntimeShutdown(true);
-	nkentseu::NkUIKitPoserArrierePlan(true);
+	nkentseu::NkUIKitSetBackground(true);
 }
 
 @end
@@ -203,35 +203,35 @@ namespace nkentseu {
 	if (![scene isKindOfClass:[UIWindowScene class]]) {
 		return;
 	}
-	nkentseu::NkUIKitPoserScene(static_cast<UIWindowScene *>(scene));
-	NSObject *delegue = (NSObject *)[UIApplication sharedApplication].delegate;
-	[delegue performSelector:@selector(nk_lancer) withObject:nil afterDelay:0.0];
+	nkentseu::NkUIKitSetScene(static_cast<UIWindowScene *>(scene));
+	NSObject *delegate = (NSObject *)[UIApplication sharedApplication].delegate;
+	[delegate performSelector:@selector(nk_launch) withObject:nil afterDelay:0.0];
 }
 
 - (void)sceneDidDisconnect:(UIScene *)scene {
-	if (scene == nkentseu::NkUIKitSceneCourante()) {
-		nkentseu::NkUIKitPoserScene(nil);
+	if (scene == nkentseu::NkUIKitSceneCurrent()) {
+		nkentseu::NkUIKitSetScene(nil);
 	}
 }
 
 - (void)sceneDidBecomeActive:(UIScene *)scene {
 	(void)scene;
-	nkentseu::NkUIKitPoserFocus(true);
+	nkentseu::NkUIKitSetFocus(true);
 }
 
 - (void)sceneWillResignActive:(UIScene *)scene {
 	(void)scene;
-	nkentseu::NkUIKitPoserFocus(false);
+	nkentseu::NkUIKitSetFocus(false);
 }
 
 - (void)sceneWillEnterForeground:(UIScene *)scene {
 	(void)scene;
-	nkentseu::NkUIKitPoserArrierePlan(false);
+	nkentseu::NkUIKitSetBackground(false);
 }
 
 - (void)sceneDidEnterBackground:(UIScene *)scene {
 	(void)scene;
-	nkentseu::NkUIKitPoserArrierePlan(true);
+	nkentseu::NkUIKitSetBackground(true);
 }
 
 @end

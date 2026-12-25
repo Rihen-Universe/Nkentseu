@@ -5,6 +5,13 @@
 // NkWindow.h — Header principal NkWindow v2
 // =============================================================================
 
+/**
+ * @file NKWindow.h
+ * @brief En-tête principal de NKWindow : fenêtre, configuration, surface, contexte graphique, système global, événements et boîtes de dialogue.
+ * @ingroup NKWindow
+ * @note NKRenderer n'est volontairement pas inclus ici, pour éviter la dépendance inverse NKWindow vers NKRenderer.
+ */
+
 #include "NKPlatform/NkPlatformDetect.h"
 
 #include "Core/NkTypes.h"

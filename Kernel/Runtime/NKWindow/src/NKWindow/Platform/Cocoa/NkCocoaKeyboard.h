@@ -1,12 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
-// NkCocoaClavier.h — sur macOS, Cmd fait ce que Ctrl fait ailleurs
+// NkCocoaKeyboard.h — sur macOS, Cmd fait ce que Ctrl fait ailleurs
 // -----------------------------------------------------------------------------
 // (14/12/2026, fenetres-natives-2) Arbitrage de Rodolf : « sur macOS, Cmd fait ce que fait Ctrl pour les raccourcis
 // (copier, coller, enregistrer, annuler...), comme toute application Mac. Ctrl reste lu aussi, sauf conflit. »
 //
-// La traduction vit dans le dorsal Cocoa (NkCocoaEventSystem.mm, CocoaModsRaccourci) : chaque evenement clavier,
+// La traduction vit dans le dorsal Cocoa (NkCocoaEventSystem.mm, CocoaModsShortcut) : chaque evenement clavier,
 // souris ou molette porte `ctrl = vrai` quand Cmd est enfonce. Toutes les applications (le kit, la famille, les jeux)
 // lisent `ctrl` : elles en heritent sans une ligne. `super` reste vrai, l'information n'est pas perdue.
 // Les conflits, traites :
@@ -27,7 +27,7 @@ namespace nkentseu {
 
 	/// Vrai si le dernier evenement clavier traite par la pompe portait Cmd ET que Cmd est traduit en Ctrl (donc faux
 	/// sous NK_MAC_CMD=brut). Sert a qui doit distinguer Cmd de Ctrl : le terminal. Fil principal (celui de la pompe).
-	bool NkCocoaCommandeEnfoncee() noexcept;
+	bool NkCocoaCommandPressed() noexcept;
 
 } // namespace nkentseu
 

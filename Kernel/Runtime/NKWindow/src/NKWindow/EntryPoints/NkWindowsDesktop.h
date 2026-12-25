@@ -7,6 +7,13 @@
 // Analyse CommandLineToArgvW, crÃ©e NkEntryState, appelle nkmain().
 // =============================================================================
 
+/**
+ * @file NkWindowsDesktop.h
+ * @brief Point d'entrée Win32 de bureau : analyse la ligne de commande (CommandLineToArgvW, UTF-8), crée NkEntryState et appelle nkmain().
+ * @ingroup NKWindow
+ * @note Le même exécutable lancé avec --nk-vigie est le compagnon de surveillance des plantages (NkCrash.h) : il ne fait que veiller, avant console, mémoire et fenêtre.
+ */
+
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -14,7 +21,7 @@
 #include <shellapi.h>
 
 #include "NKWindow/Core/NkEntry.h"
-#include "NKWindow/Core/NkPlantage.h"
+#include "NKWindow/Core/NkCrash.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
 #include "NKCore/NkTraits.h"
@@ -28,13 +35,22 @@ namespace nkentseu {
 	NkEntryState *gState = nullptr;
 }
 
+/**
+ * @brief Point d'entrée du processus Windows : joue le compagnon de plantages si besoin, prend une console en débogage seulement si l'appelant n'en a pas donné, démarre le runtime, appelle nkmain() puis l'arrête.
+ * @param hInstance Instance du module.
+ * @param hPrevInstance Instance précédente (toujours nulle sous Win32).
+ * @param lpCmdLine Ligne de commande.
+ * @param nCmdShow Mode d'affichage demandé.
+ * @return Le code rendu par nkmain(), le code du compagnon si le processus en est un, ou -1 si le runtime n'a pas démarré.
+ * @note En débogage (_DEBUG ou NKENTSEU_DEBUG_CONSOLE), AllocConsole réinitialise les poignées standard : on ne la prend donc que sans sortie standard héritée (double-clic), sinon l'application volerait la sortie de son appelant et casserait les redirections.
+ */
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow) {
 	// (08/12/2026) LE COMPAGNON DES PLANTAGES : le meme exe lance avec `--nk-vigie` ne fait que veiller sur
-	// l'application qui l'a lance, avant console, memoire et fenetre (NkPlantage.h).
+	// l'application qui l'a lance, avant console, memoire et fenetre (NkCrash.h).
 	{
-		int nkCompagnonCode = 0;
-		if (nkentseu::NkPlantage::EstCompagnon(&nkCompagnonCode))
-			return nkCompagnonCode;
+		int nkCompanionCode = 0;
+		if (nkentseu::NkCrash::IsCompanion(&nkCompanionCode))
+			return nkCompanionCode;
 	}
 #if defined(_DEBUG) || defined(NKENTSEU_DEBUG_CONSOLE)
 	// ⚠️ NE PRENDRE UNE CONSOLE QUE SI L'APPELANT N'EN A PAS DONNE UNE.
@@ -91,7 +107,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 	nkentseu::gState = &state;
 
 	int result = nkmain(state);
-	nkentseu::NkPlantage::FermetureEnCours(); // un plantage a partir d'ici donne un rapport, sans fenetre
+	nkentseu::NkCrash::ClosingInProgress(); // un plantage a partir d'ici donne un rapport, sans fenetre
 
 	nkentseu::gState = nullptr;
 	nkentseu::NkEntryRuntimeShutdown(true);

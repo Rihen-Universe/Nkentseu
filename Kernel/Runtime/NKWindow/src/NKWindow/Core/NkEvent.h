@@ -22,6 +22,12 @@
 //   }
 // =============================================================================
 
+/**
+ * @file NkEvent.h
+ * @brief En-tête maître : inclut tout le système d'événements de NKEvent pour NKWindow.
+ * @ingroup NKWindow
+ */
+
 #include "NKEvent/NkEvent.h"		 // Base abstraite + énumérations fondamentales
 #include "NKEvent/NkWindowEvent.h"	 // Fenêtre  (create/close/resize/dpi/thème…)
 #include "NKEvent/NkKeyboardEvent.h" // Clavier  (press/release/repeat/text input)

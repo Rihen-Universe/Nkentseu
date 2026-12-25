@@ -14,7 +14,7 @@
 #include "NKWindow/Platform/UIKit/NkUIKitWindow.h"
 #include "NKWindow/Platform/UIKit/NkUIKitScene.h" // (16/12/2026, nkora-ios-1) la fenetre vit dans la scene d'iOS
 #include "NKWindow/Core/NkWindow.h"
-// (15/10) refus NOMME (NkWindowProp, NkWindowRefuserUneFois), comme NkCocoaWindow.mm. Sans lui, la
+// (15/10) refus NOMME (NkWindowProp, NkWindowRefuseOnce), comme NkCocoaWindow.mm. Sans lui, la
 // construction iOS s'arretait sur « use of undeclared identifier 'NkWindowProp' » (ligne de
 // SetBackgroundColor) depuis le commit 938c8fa5 : build-gemcrush et build-jeux-plateau rouges.
 #include "NKWindow/Core/NkWindowAudit.h"
@@ -63,7 +63,7 @@ namespace nkentseu {
 @interface NkUIKitController : UIViewController {
 @public
 	UIInterfaceOrientationMask mOrientations;
-	BOOL mSansBarres; // NkWindowConfig::hideSystemUI ou fullscreen
+	BOOL mWithoutBars; // NkWindowConfig::hideSystemUI ou fullscreen
 }
 @end
 
@@ -74,17 +74,17 @@ namespace nkentseu {
 }
 
 - (BOOL)prefersStatusBarHidden {
-	return mSansBarres;
+	return mWithoutBars;
 }
 
 // Le trait du bas (retour à l'accueil) s'efface quand on ne touche plus l'écran.
 - (BOOL)prefersHomeIndicatorAutoHidden {
-	return mSansBarres;
+	return mWithoutBars;
 }
 
 @end
 
-static UIInterfaceOrientationMask NkUIKitMasqueOrientation(nkentseu::NkScreenOrientation o) {
+static UIInterfaceOrientationMask NkUIKitOrientationMask(nkentseu::NkScreenOrientation o) {
 	switch (o) {
 		case nkentseu::NkScreenOrientation::NK_SCREEN_ORIENTATION_PORTRAIT:
 			return UIInterfaceOrientationMaskPortrait;
@@ -108,9 +108,9 @@ static UIInterfaceOrientationMask NkUIKitMasqueOrientation(nkentseu::NkScreenOri
 	[super layoutSubviews];
 	[CATransaction begin];
 	[CATransaction setDisableActions:YES]; // sans l'animation implicite de Core Animation
-	for (CALayer *couche in self.layer.sublayers) {
-		if ([couche isKindOfClass:[CAMetalLayer class]]) {
-			couche.frame = self.bounds;
+	for (CALayer *layer in self.layer.sublayers) {
+		if ([layer isKindOfClass:[CAMetalLayer class]]) {
+			layer.frame = self.bounds;
 		}
 	}
 	[CATransaction commit];
@@ -465,7 +465,7 @@ namespace nkentseu {
 				// (16/12/2026, nkora-ios-1) La fenetre nait DANS la scene d'iOS (voir NkUIKitScene.h) : une UIWindow sans
 				// scene ne s'affiche pas dans une application qui suit ce cycle de vie. Sans scene (une application hote
 				// qui ne le suit pas), l'ancien chemin. Avant : initWithFrame:screen.bounds, toujours.
-				UIWindowScene *scene = NkUIKitSceneCourante();
+				UIWindowScene *scene = NkUIKitSceneCurrent();
 				if (scene != nil && config.native.externalDisplayHandle == 0) {
 					window = [[UIWindow alloc] initWithWindowScene:scene];
 				} else {
@@ -483,8 +483,8 @@ namespace nkentseu {
 
 				// (16/12/2026, nkora-ios-1) Avant : un UIViewController nu, sans orientation ni barre d'etat a dire.
 				NkUIKitController *controller = [[NkUIKitController alloc] init];
-				controller->mOrientations = NkUIKitMasqueOrientation(config.screenOrientation);
-				controller->mSansBarres = (config.hideSystemUI || config.fullscreen) ? YES : NO;
+				controller->mOrientations = NkUIKitOrientationMask(config.screenOrientation);
+				controller->mWithoutBars = (config.hideSystemUI || config.fullscreen) ? YES : NO;
 				controller.view = touchView;
 				window.rootViewController = controller;
 				view = touchView;
@@ -884,7 +884,7 @@ namespace nkentseu {
 	// que laisse en silence — un reglage muet se prend pour un reglage tenu.
 	void NkWindow::SetBackgroundColor(uint32 rgba) {
 		mConfig.bgColor = rgba;
-		NkWindowRefuserUneFois(NkWindowProp::BgColor, "UIKit",
+		NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Bg_Color, "UIKit",
 							   "changer la couleur de fond APRES la creation n'est pas implemente sur ce "
 							   "dorsal : la valeur est conservee et relue, mais rien n'est repeint. "
 							   "Posez `bgColor` dans NkWindowConfig avant Create()");
@@ -945,26 +945,26 @@ namespace nkentseu {
 	void NkWindow::SetScreenOrientation(NkScreenOrientation orientation) {
 		mConfig.screenOrientation = orientation;
 		// (16/12/2026, nkora-ios-1) Avant : la demande etait rangee, et rien ne tournait.
-		UIViewController *controleur = mData.mUIWindow ? mData.mUIWindow.rootViewController : nil;
-		if (![controleur isKindOfClass:[NkUIKitController class]]) {
+		UIViewController *controller = mData.mUIWindow ? mData.mUIWindow.rootViewController : nil;
+		if (![controller isKindOfClass:[NkUIKitController class]]) {
 			return; // fenetre externe : l'orientation est celle de l'application hote
 		}
-		const UIInterfaceOrientationMask masque = NkUIKitMasqueOrientation(orientation);
-		static_cast<NkUIKitController *>(controleur)->mOrientations = masque;
+		const UIInterfaceOrientationMask mask = NkUIKitOrientationMask(orientation);
+		static_cast<NkUIKitController *>(controller)->mOrientations = mask;
 #if defined(__IPHONE_16_0)
 		if (@available(iOS 16.0, *)) {
-			[controleur setNeedsUpdateOfSupportedInterfaceOrientations];
+			[controller setNeedsUpdateOfSupportedInterfaceOrientations];
 			UIWindowScene *scene = mData.mUIWindow.windowScene;
 			if (scene != nil) {
-				UIWindowSceneGeometryPreferencesIOS *geometrie =
-					[[UIWindowSceneGeometryPreferencesIOS alloc] initWithInterfaceOrientations:masque];
-				[scene requestGeometryUpdateWithPreferences:geometrie
-											   errorHandler:^(NSError *erreur) {
+				UIWindowSceneGeometryPreferencesIOS *geometry =
+					[[UIWindowSceneGeometryPreferencesIOS alloc] initWithInterfaceOrientations:mask];
+				[scene requestGeometryUpdateWithPreferences:geometry
+											   errorHandler:^(NSError *error) {
 												 NkLog::Instance().Warnf("[NkWindow] iOS refuse l'orientation : %s",
-																		 [[erreur localizedDescription] UTF8String]);
+																		 [[error localizedDescription] UTF8String]);
 											   }];
 #if !__has_feature(objc_arc)
-				[geometrie release];
+				[geometry release];
 #endif
 			}
 			return;
@@ -1018,19 +1018,19 @@ namespace nkentseu {
 
 	static UIKeyboardType UIKitMapKeyboardType(NkWindow::NkSoftKeyboardType t) {
 		switch (t) {
-			case NkWindow::NkSoftKeyboardType::Ascii:
+			case NkWindow::NkSoftKeyboardType::NK_SoftKeyboardType_ASCII:
 				return UIKeyboardTypeASCIICapable;
-			case NkWindow::NkSoftKeyboardType::Number:
+			case NkWindow::NkSoftKeyboardType::NK_SoftKeyboardType_Number:
 				return UIKeyboardTypeNumberPad;
-			case NkWindow::NkSoftKeyboardType::Phone:
+			case NkWindow::NkSoftKeyboardType::NK_SoftKeyboardType_Phone:
 				return UIKeyboardTypePhonePad;
-			case NkWindow::NkSoftKeyboardType::Email:
+			case NkWindow::NkSoftKeyboardType::NK_SoftKeyboardType_Email:
 				return UIKeyboardTypeEmailAddress;
-			case NkWindow::NkSoftKeyboardType::Url:
+			case NkWindow::NkSoftKeyboardType::NK_SoftKeyboardType_URL:
 				return UIKeyboardTypeURL;
-			case NkWindow::NkSoftKeyboardType::Decimal:
+			case NkWindow::NkSoftKeyboardType::NK_SoftKeyboardType_Decimal:
 				return UIKeyboardTypeDecimalPad;
-			case NkWindow::NkSoftKeyboardType::Default:
+			case NkWindow::NkSoftKeyboardType::NK_SoftKeyboardType_Default:
 			default:
 				return UIKeyboardTypeDefault;
 		}
@@ -1038,17 +1038,17 @@ namespace nkentseu {
 
 	static UIReturnKeyType UIKitMapReturnKey(NkWindow::NkSoftKeyboardReturnKey r) {
 		switch (r) {
-			case NkWindow::NkSoftKeyboardReturnKey::Done:
+			case NkWindow::NkSoftKeyboardReturnKey::NK_SoftKeyboardReturnKey_Done:
 				return UIReturnKeyDone;
-			case NkWindow::NkSoftKeyboardReturnKey::Go:
+			case NkWindow::NkSoftKeyboardReturnKey::NK_SoftKeyboardReturnKey_Go:
 				return UIReturnKeyGo;
-			case NkWindow::NkSoftKeyboardReturnKey::Next:
+			case NkWindow::NkSoftKeyboardReturnKey::NK_SoftKeyboardReturnKey_Next:
 				return UIReturnKeyNext;
-			case NkWindow::NkSoftKeyboardReturnKey::Search:
+			case NkWindow::NkSoftKeyboardReturnKey::NK_SoftKeyboardReturnKey_Search:
 				return UIReturnKeySearch;
-			case NkWindow::NkSoftKeyboardReturnKey::Send:
+			case NkWindow::NkSoftKeyboardReturnKey::NK_SoftKeyboardReturnKey_Send:
 				return UIReturnKeySend;
-			case NkWindow::NkSoftKeyboardReturnKey::Default:
+			case NkWindow::NkSoftKeyboardReturnKey::NK_SoftKeyboardReturnKey_Default:
 			default:
 				return UIReturnKeyDefault;
 		}

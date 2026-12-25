@@ -1,7 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
-// NkXLibSaisie.h : LE TEXTE TAPE SOUS X11 : accents, touches mortes, œ (21/10).
+// NkXLibInput.h : LE TEXTE TAPE SOUS X11 : accents, touches mortes, œ (21/10).
 //
 // Rodolf : « pourquoi on ne peut pas ecrire dans NKCode en utilisant des accents ? ». Sous
 // Linux, le dorsal XLib (le defaut) lisait la frappe par XLookupString : du Latin-1 seulement
@@ -17,11 +17,11 @@
 #include <X11/Xutil.h>
 
 namespace nkentseu {
-	namespace xlibsaisie {
+	namespace xlibinput {
 
 		/// La methode de saisie LOCALE d'Xlib (touches mortes, Compose), une fois par connexion.
 		/// Rend nullptr si le serveur et la locale n'en offrent pas : la frappe passe alors par le repli.
-		inline XIM NkXsOuvrir(::Display *d) {
+		inline XIM NkXsOpen(::Display *d) {
 			if (!d)
 				return nullptr;
 			XSetLocaleModifiers("");
@@ -34,7 +34,7 @@ namespace nkentseu {
 		}
 
 		/// Un contexte de saisie pour la fenetre `w` (sans pre-edition dessinee : NKGui l'ignore).
-		inline XIC NkXsContexte(XIM im, ::Window w) {
+		inline XIC NkXsContext(XIM im, ::Window w) {
 			if (!im || !w)
 				return nullptr;
 			return XCreateIC(im, XNInputStyle, XIMPreeditNothing | XIMStatusNothing, XNClientWindow, w, XNFocusWindow, w,
@@ -43,7 +43,7 @@ namespace nkentseu {
 
 		/// Decode `n` octets UTF-8 et rend chaque point de code IMPRIMABLE a `emettre` (les commandes
 		/// C0, DEL et C1 sont laissees aux evenements de touche). Une sequence invalide est sautee.
-		inline int NkXsEmettreUtf8(const char *s, int n, void (*emettre)(void *, unsigned int), void *ctx) {
+		inline int NkXsEmitUtf8(const char *s, int n, void (*emit)(void *, unsigned int), void *ctx) {
 			int nb = 0;
 			for (int i = 0; i < n;) {
 				const unsigned char c = static_cast<unsigned char>(s[i]);
@@ -79,7 +79,7 @@ namespace nkentseu {
 				i += ok ? len : 1;
 				if (!ok || cp < 0x20u || cp == 0x7Fu || (cp >= 0x80u && cp < 0xA0u))
 					continue;
-				emettre(ctx, cp);
+				emit(ctx, cp);
 				++nb;
 			}
 			return nb;
@@ -87,7 +87,7 @@ namespace nkentseu {
 
 		/// Le texte d'une frappe (KeyPress DEJA passe par XFilterEvent) : rend le nombre de points de
 		/// code emis. Avec un XIC : Xutf8LookupString. Sans : XLookupString (Latin-1, octet = point de code).
-		inline int NkXsTexte(XIC ic, XKeyEvent *k, void (*emettre)(void *, unsigned int), void *ctx) {
+		inline int NkXsText(XIC ic, XKeyEvent *k, void (*emit)(void *, unsigned int), void *ctx) {
 			char buf[64];
 			KeySym ks = 0;
 			if (ic) {
@@ -95,7 +95,7 @@ namespace nkentseu {
 				const int n = Xutf8LookupString(ic, k, buf, static_cast<int>(sizeof(buf)) - 1, &ks, &st);
 				if (st != XLookupChars && st != XLookupBoth)
 					return 0; // rien a ecrire (touche seule), ou trop long pour une frappe (XBufferOverflow)
-				return NkXsEmettreUtf8(buf, n, emettre, ctx);
+				return NkXsEmitUtf8(buf, n, emit, ctx);
 			}
 			const int n = XLookupString(k, buf, static_cast<int>(sizeof(buf)) - 1, &ks, nullptr);
 			int nb = 0;
@@ -103,7 +103,7 @@ namespace nkentseu {
 				const unsigned int cp = static_cast<unsigned char>(buf[i]);
 				if (cp < 0x20u || cp == 0x7Fu || (cp >= 0x80u && cp < 0xA0u))
 					continue;
-				emettre(ctx, cp);
+				emit(ctx, cp);
 				++nb;
 			}
 			return nb;

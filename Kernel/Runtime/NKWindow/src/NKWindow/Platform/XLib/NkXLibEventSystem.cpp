@@ -134,7 +134,7 @@ namespace nkentseu {
 		while (XPending(display) > 0) {
 			XEvent xev{};
 			XNextEvent(display, &xev);
-			// (21/10) LA METHODE DE SAISIE D'ABORD (NkXLibSaisie.h) : une touche morte (« ^ ») ou la
+			// (21/10) LA METHODE DE SAISIE D'ABORD (NkXLibInput.h) : une touche morte (« ^ ») ou la
 			// touche Compose est gardee par elle et compose le caractere de la frappe suivante (« ê »).
 			// Ce qu'elle garde n'est ni une touche ni du texte pour l'application.
 			if (XFilterEvent(&xev, None))
@@ -199,21 +199,21 @@ namespace nkentseu {
 					}
 
 					// (21/10) LE TEXTE DE LA FRAPPE, en UTF-8 par le contexte de saisie de la fenetre
-					// (NkXLibSaisie.h) : un NkTextInputEvent par point de code (« é », « ê » compose, « œ »,
+					// (NkXLibInput.h) : un NkTextInputEvent par point de code (« é », « ê » compose, « œ »,
 					// « € »). Avant : XLookupString, du Latin-1, et seul son PREMIER octet partait.
 					if (xev.type == KeyPress) {
-						struct Cible {
+						struct Target {
 								NkEventSystem *es;
 								NkWindowId id;
-						} cible{this, winId};
-						(void)xlibsaisie::NkXsTexte(
+						} target{this, winId};
+						(void)xlibinput::NkXsText(
 							window ? window->mData.mXic : nullptr, &xev.xkey,
 							[](void *ctx, unsigned int cp) {
-								Cible &c = *static_cast<Cible *>(ctx);
+								Target &c = *static_cast<Target *>(ctx);
 								NkTextInputEvent e(static_cast<uint32>(cp));
 								c.es->Enqueue(e, c.id);
 							},
-							&cible);
+							&target);
 					}
 					break;
 				}
@@ -425,12 +425,12 @@ namespace nkentseu {
 
 				// (21/10) LE PRESSE-PAPIERS : une autre application (ou XWayland, pour Wayland) demande le
 				// texte copie dans NKWindow (NkWindow::SetClipboardText nous a rendus proprietaires de
-				// CLIPBOARD). Voir NkXLibPressePapiers.h. SelectionClear : un autre a copie, on n'est plus
+				// CLIPBOARD). Voir NkXLibClipboard.h. SelectionClear : un autre a copie, on n'est plus
 				// proprietaire ; GetClipboardText le voit par XGetSelectionOwner, rien a faire ici.
 				case SelectionRequest: {
-					const NkString &t = NkXLibTextePossede();
-					(void)xlibpp::NkPpRepondre(xev.xselectionrequest.display, xev.xselectionrequest,
-											   NkXLibAtomesPp(xev.xselectionrequest.display), t.CStr(),
+					const NkString &t = NkXLibTextOwned();
+					(void)xlibpp::NkPpReply(xev.xselectionrequest.display, xev.xselectionrequest,
+											   NkXLibPpAtoms(xev.xselectionrequest.display), t.CStr(),
 											   static_cast<unsigned long>(t.Length()));
 					break;
 				}

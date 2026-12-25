@@ -853,7 +853,7 @@ int nkmain(const NkEntryState &state) {
 				// ses octets comme du RGBA donnait une image répétée en
 				// mosaïque — un format de 2 octets/pixel lu comme 4 se replie
 				// sur lui-même. On CONVERTIT donc, et on le dit une fois.
-				if (frame.format != NkPixelFormat::NK_PIXEL_RGBA8) {
+				if (frame.format != NkPixelFormat::NK_PixelFormat_RGBA8) {
 					if (!loggedFormat) {
 						logger.Infof("[NKARDemo] La caméra livre le format %d — conversion en RGBA8.\n",
 									 int(frame.format));
@@ -863,7 +863,7 @@ int nkmain(const NkEntryState &state) {
 				}
 				// La résolution obtenue peut différer de celle demandée : c'est
 				// la CAMÉRA qui décide, on s'adapte au lieu de refuser.
-				if (frame.format == NkPixelFormat::NK_PIXEL_RGBA8 && frame.width > 0u && frame.height > 0u) {
+				if (frame.format == NkPixelFormat::NK_PixelFormat_RGBA8 && frame.width > 0u && frame.height > 0u) {
 					// Le capteur d'un téléphone est monté DE TRAVERS par rapport
 					// à l'écran : en portrait, l'image arrive couchée. On la
 					// redresse ici, en amont de TOUT le reste — détection

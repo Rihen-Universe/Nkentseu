@@ -145,7 +145,7 @@ namespace nkentseu {
 	// Déclarations anticipées (définies plus bas).
 	static int32 IndexOfOutput(const NkWaylandOutputInfo *o);
 
-	// Liste des outputs connus. Pointeurs stables (alloués via NKMemory) car le
+	// List des outputs connus. Pointeurs stables (alloués via NKMemory) car le
 	// listener wl_output capture l'adresse via le pointeur `data`.
 	static NkVector<NkWaylandOutputInfo *> &WaylandOutputs() {
 		static NkVector<NkWaylandOutputInfo *> sOutputs;
@@ -530,10 +530,10 @@ namespace nkentseu {
 		// fenetre est deja mappee. Le PREMIER configure, lui, doit etre
 		// acquitte sur-le-champ : sans cela la surface n'est jamais mappee et
 		// la fenetre n'apparait pas.
-		const bool premierConfigure = !window || !window->mData.mConfigured;
-		const bool tailleEnAttente = window && window->mData.mPendingResize;
+		const bool firstConfigure = !window || !window->mData.mConfigured;
+		const bool pendingSize = window && window->mData.mPendingResize;
 
-		if (premierConfigure || !tailleEnAttente) {
+		if (firstConfigure || !pendingSize) {
 			if (NkWlTrace()) std::fprintf(stderr, "[RAW] xdg_surface.configure serial=%u -> ack immediat\n", serial);
 			xdg_surface_ack_configure(surface, serial);
 			if (window) {
@@ -1581,7 +1581,7 @@ namespace nkentseu {
 	// que laisse en silence — un reglage muet se prend pour un reglage tenu.
 	void NkWindow::SetBackgroundColor(uint32 rgba) {
 		mConfig.bgColor = rgba;
-		NkWindowRefuserUneFois(NkWindowProp::BgColor, "Wayland",
+		NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Bg_Color, "Wayland",
 							   "changer la couleur de fond APRES la creation n'est pas implemente sur ce "
 							   "dorsal : la valeur est conservee et relue, mais rien n'est repeint. "
 							   "Posez `bgColor` dans NkWindowConfig avant Create()");
@@ -1660,28 +1660,28 @@ namespace nkentseu {
 			return;
 		uint32_t e = XDG_TOPLEVEL_RESIZE_EDGE_NONE;
 		switch (edge) {
-			case NkResizeEdge::Left:
+			case NkResizeEdge::NK_ResizeEdge_Left:
 				e = XDG_TOPLEVEL_RESIZE_EDGE_LEFT;
 				break;
-			case NkResizeEdge::Right:
+			case NkResizeEdge::NK_ResizeEdge_Right:
 				e = XDG_TOPLEVEL_RESIZE_EDGE_RIGHT;
 				break;
-			case NkResizeEdge::Top:
+			case NkResizeEdge::NK_ResizeEdge_Top:
 				e = XDG_TOPLEVEL_RESIZE_EDGE_TOP;
 				break;
-			case NkResizeEdge::Bottom:
+			case NkResizeEdge::NK_ResizeEdge_Bottom:
 				e = XDG_TOPLEVEL_RESIZE_EDGE_BOTTOM;
 				break;
-			case NkResizeEdge::TopLeft:
+			case NkResizeEdge::NK_ResizeEdge_Top_Left:
 				e = XDG_TOPLEVEL_RESIZE_EDGE_TOP_LEFT;
 				break;
-			case NkResizeEdge::TopRight:
+			case NkResizeEdge::NK_ResizeEdge_Top_Right:
 				e = XDG_TOPLEVEL_RESIZE_EDGE_TOP_RIGHT;
 				break;
-			case NkResizeEdge::BottomLeft:
+			case NkResizeEdge::NK_ResizeEdge_Bottom_Left:
 				e = XDG_TOPLEVEL_RESIZE_EDGE_BOTTOM_LEFT;
 				break;
-			case NkResizeEdge::BottomRight:
+			case NkResizeEdge::NK_ResizeEdge_Bottom_Right:
 				e = XDG_TOPLEVEL_RESIZE_EDGE_BOTTOM_RIGHT;
 				break;
 		}
@@ -1792,7 +1792,7 @@ namespace nkentseu {
 		//    Comparaison qui tranche : `mMouseHidden`, lui, EST lu par
 		//    l'EventSystem -- c'est pourquoi ShowMouse agit et pas celle-ci.
 		mData.mMouseCaptured = capture;
-		NkWindowRefuserMethode("CaptureMouse", "Wayland",
+		NkWindowRefuseMethod("CaptureMouse", "Wayland",
 							   "Wayland n'expose pas de capture de pointeur simple (il faudrait "
 							   "zwp_pointer_constraints) ; l'etat est memorise mais rien ne le lit.");
 	}
@@ -1802,7 +1802,7 @@ namespace nkentseu {
 		// confined region). Non implem actuellement — on memorise juste l'etat
 		// dans mMouseCaptured pour usage futur.
 		mData.mMouseCaptured = clip;
-		NkWindowRefuserMethode("ClipMouseToClient", "Wayland",
+		NkWindowRefuseMethod("ClipMouseToClient", "Wayland",
 							   "Le confinement demande zwp_pointer_constraints (locked/confined "
 							   "pointer), non cable ; l'etat est memorise mais rien ne le lit.");
 	}

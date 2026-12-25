@@ -8,6 +8,13 @@
 #pragma once
 
 #import <WatchKit/WatchKit.h>
+/**
+ * @file NkWatchOS.h
+ * @brief Point d'entrée watchOS (WatchKit) : délégué d'application, état de démarrage et main().
+ * @ingroup NKWindow
+ * @note À inclure une seule fois, via NkMain.h, jamais directement.
+ */
+
 #include "NKWindow/Core/NkEntry.h"
 #include "NKMemory/NkAllocator.h" // NkGetDefaultAllocator().New/Delete (regle maison : pas de new/delete)
 
@@ -22,6 +29,10 @@ namespace nkentseu {
 // Arguments watchOS globaux
 // ---------------------------------------------------------------------------
 
+/**
+ * @brief Arguments globaux watchOS : identifiant de paquet, version, build, dossier de cache et arguments du processus.
+ * @ingroup NKWindow
+ */
 struct NkWatchOSArgs {
 		NkString bundleId;
 		NkString version;
@@ -62,6 +73,12 @@ static NkWatchOSArgs g_watchos_args;
 // main()
 // ---------------------------------------------------------------------------
 
+/**
+ * @brief Point d'entrée du processus : lit le paquet (identifiant, version, build, dossier de cache) puis lance WKApplicationMain avec le délégué NkWatchAppDelegate.
+ * @param argc Nombre d'arguments.
+ * @param argv Arguments du processus.
+ * @return Le code de WKApplicationMain.
+ */
 int main(int argc, char *argv[]) {
 	@autoreleasepool {
 		NSBundle *bundle = [NSBundle mainBundle];

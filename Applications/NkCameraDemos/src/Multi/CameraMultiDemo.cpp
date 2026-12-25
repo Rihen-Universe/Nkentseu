@@ -188,7 +188,7 @@ namespace nkentseu {
 					NkCameraFrame frame;
 					if (!slots[i].stream->GetLastFrame(frame))
 						continue;
-					if (frame.format != NkPixelFormat::NK_PIXEL_RGBA8) {
+					if (frame.format != NkPixelFormat::NK_PixelFormat_RGBA8) {
 						if (!NkCameraSystem::ConvertToRGBA8(frame))
 							continue;
 					}

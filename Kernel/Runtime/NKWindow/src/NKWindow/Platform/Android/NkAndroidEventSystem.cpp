@@ -38,7 +38,7 @@
 #include <jni.h>
 #include <sys/system_properties.h>
 
-#include "NKWindow/Core/NkSurfaceReduite.h" // (16/12/2026, nkora-vitesse-10)
+#include "NKWindow/Core/NkReducedSurface.h" // (16/12/2026, nkora-vitesse-10)
 
 #define NKLOGD(...) logger.Debugf(__VA_ARGS__)
 
@@ -52,35 +52,35 @@ namespace nkentseu {
 
 	// (06/12/2026, nkora-12) Une propriete systeme lue UNE fois (-1 : pas encore lue). Deux fils peuvent la lire en meme
 	// temps (le fil natif, le fil de l'interface par JNI) : ils ecrivent la meme valeur, l'ecart est sans effet.
-	static bool ProprieteVaut(const char *nom, const char *attendu, int32 &cache) {
+	static bool PropertyEquals(const char *name, const char *expected, int32 &cache) {
 		if (cache < 0) {
-			char valeur[PROP_VALUE_MAX] = {0};
-			const int lu = __system_property_get(nom, valeur);
-			int32 egal = lu > 0 ? 1 : 0;
-			for (int32 i = 0; egal == 1 && (attendu[i] != '\0' || valeur[i] != '\0'); ++i) {
-				if (attendu[i] != valeur[i]) {
-					egal = 0;
+			char value[PROP_VALUE_MAX] = {0};
+			const int lu = __system_property_get(name, value);
+			int32 equal = lu > 0 ? 1 : 0;
+			for (int32 i = 0; equal == 1 && (expected[i] != '\0' || value[i] != '\0'); ++i) {
+				if (expected[i] != value[i]) {
+					equal = 0;
 				}
 			}
-			cache = egal;
+			cache = equal;
 		}
 		return cache == 1;
 	}
 
-	bool NkAndroidSondeSaisie() {
+	bool NkAndroidProbeInput() {
 		static int32 cache = -1;
-		return ProprieteVaut("debug.nkwindow.sonde", "1", cache);
+		return PropertyEquals("debug.nkwindow.sonde", "1", cache);
 	}
 
-	bool NkAndroidMutationImeMuet() {
+	bool NkAndroidMutationImeMuted() {
 		static int32 cache = -1;
-		return ProprieteVaut("debug.nkwindow.mutation", "ime-muet", cache);
+		return PropertyEquals("debug.nkwindow.mutation", "ime-muet", cache);
 	}
 
-	// (14/12/2026, nkora-clavier-2) la contre-epreuve du clavier virtuel : voir NkAndroidSuivreClavier.
-	static bool NkAndroidMutationClavierMuet() {
+	// (14/12/2026, nkora-clavier-2) la contre-epreuve du clavier virtuel : voir NkAndroidFollowKeyboard.
+	static bool NkAndroidMutationKeyboardMuted() {
 		static int32 cache = -1;
-		return ProprieteVaut("debug.nkwindow.mutation", "clavier-muet", cache);
+		return PropertyEquals("debug.nkwindow.mutation", "clavier-muet", cache);
 	}
 
 	// Convertit un keycode Android + metaState en point de code Unicode via
@@ -161,7 +161,7 @@ namespace nkentseu {
 		}
 
 		const nkentseu::NkVector<NkWindow *> windows = NkAndroidGetWindowsSnapshot();
-		for (auto it = windows.rbegin(); it != windows.rend(); ++it) {
+		for (auto it = windows.rbegin(); it != windows.gives(); ++it) {
 			NkWindow *window = *it;
 			if (!window) {
 				continue;
@@ -198,10 +198,10 @@ namespace nkentseu {
 			window.mData.mPrevWidth = window.mData.mWidth;
 			window.mData.mPrevHeight = window.mData.mHeight;
 			if (window.mData.mNativeWindow) {
-				int32 largeur = 0, hauteur = 0; // (16/12/2026, nkora-vitesse-10) avant : ANativeWindow_getWidth, getHeight
-				NkAndroidTailleFenetre(window.mData.mNativeWindow, largeur, hauteur);
-				window.mData.mWidth = static_cast<uint32>(largeur);
-				window.mData.mHeight = static_cast<uint32>(hauteur);
+				int32 width = 0, height = 0; // (16/12/2026, nkora-vitesse-10) avant : ANativeWindow_getWidth, getHeight
+				NkAndroidWindowSize(window.mData.mNativeWindow, width, height);
+				window.mData.mWidth = static_cast<uint32>(width);
+				window.mData.mHeight = static_cast<uint32>(height);
 			} else {
 				window.mData.mWidth = 0;
 				window.mData.mHeight = 0;
@@ -220,7 +220,7 @@ namespace nkentseu {
 			if (window.mData.mNativeWindow) {
 				ANativeWindow_acquire(window.mData.mNativeWindow);
 				// ANativeWindow_setBuffersGeometry(window.mData.mNativeWindow, 0, 0, WINDOW_FORMAT_RGBA_8888); (avant la surface reduite)
-				NkAndroidPoserTampons(window.mData.mNativeWindow, 0, 0); // (16/12/2026, nkora-vitesse-10)
+				NkAndroidSetBuffers(window.mData.mNativeWindow, 0, 0); // (16/12/2026, nkora-vitesse-10)
 			}
 		}
 
@@ -228,10 +228,10 @@ namespace nkentseu {
 		window.mData.mPrevHeight = window.mData.mHeight;
 
 		if (window.mData.mNativeWindow) {
-			int32 largeur = 0, hauteur = 0; // (16/12/2026, nkora-vitesse-10) avant : ANativeWindow_getWidth, getHeight
-			NkAndroidTailleFenetre(window.mData.mNativeWindow, largeur, hauteur);
-			window.mData.mWidth = static_cast<uint32>(largeur);
-			window.mData.mHeight = static_cast<uint32>(hauteur);
+			int32 width = 0, height = 0; // (16/12/2026, nkora-vitesse-10) avant : ANativeWindow_getWidth, getHeight
+			NkAndroidWindowSize(window.mData.mNativeWindow, width, height);
+			window.mData.mWidth = static_cast<uint32>(width);
+			window.mData.mHeight = static_cast<uint32>(height);
 		} else {
 			window.mData.mWidth = 0;
 			window.mData.mHeight = 0;
@@ -242,9 +242,9 @@ namespace nkentseu {
 		NkTouchPoint point;
 		point.id = static_cast<uint64>(AMotionEvent_getPointerId(ev, static_cast<size_t>(idx)));
 		point.phase = phase;
-		// (16/12/2026, nkora-vitesse-10) en pixels de la SURFACE (reduite ou non) ; avant : sans NkEchelleSurface()
-		point.clientX = AMotionEvent_getX(ev, static_cast<size_t>(idx)) * NkEchelleSurface();
-		point.clientY = AMotionEvent_getY(ev, static_cast<size_t>(idx)) * NkEchelleSurface();
+		// (16/12/2026, nkora-vitesse-10) en pixels de la SURFACE (reduite ou non) ; avant : sans NkSurfaceScale()
+		point.clientX = AMotionEvent_getX(ev, static_cast<size_t>(idx)) * NkSurfaceScale();
+		point.clientY = AMotionEvent_getY(ev, static_cast<size_t>(idx)) * NkSurfaceScale();
 		point.screenX = AMotionEvent_getRawX(ev, static_cast<size_t>(idx));
 		point.screenY = AMotionEvent_getRawY(ev, static_cast<size_t>(idx));
 		return point;
@@ -284,7 +284,7 @@ namespace nkentseu {
 	//
 	// 📌 Le retour, lui, EST reclame : sans ca le systeme fermerait
 	// l'activite sous les pieds du jeu.
-	static bool EstAuSysteme(NkKey key) {
+	static bool IsSystemKey(NkKey key) {
 		switch (key) {
 			case NkKey::NK_MEDIA_VOLUME_UP:
 			case NkKey::NK_MEDIA_VOLUME_DOWN:
@@ -356,26 +356,26 @@ namespace nkentseu {
 
 				// L'evenement part TOUJOURS vers l'application ; seul le
 				// fait de le RECLAMER au systeme est conditionnel.
-				const bool auSysteme = EstAuSysteme(key);
+				const bool isSystemKey = IsSystemKey(key);
 				if (action == AKEY_EVENT_ACTION_DOWN) {
 					NkKeyPressEvent event(key, NkScancode::NK_SC_UNKNOWN, mods, static_cast<uint32>(keycode));
 					gAndroidEventSystem->Enqueue_Public(event, targetWinId);
-					handledKey = !auSysteme;
+					handledKey = !isSystemKey;
 				} else if (action == AKEY_EVENT_ACTION_UP) {
 					NkKeyReleaseEvent event(key, NkScancode::NK_SC_UNKNOWN, mods, static_cast<uint32>(keycode));
 					gAndroidEventSystem->Enqueue_Public(event, targetWinId);
-					handledKey = !auSysteme;
+					handledKey = !isSystemKey;
 				}
 			}
 
 			// Saisie de texte (clavier logiciel) : convertir la touche pressée en
 			// caractère Unicode et émettre NkTextInputEvent. Indépendant du mapping
 			// NkKey ci-dessus pour couvrir aussi la ponctuation non mappée.
-			uint32 cpSonde = 0;
+			uint32 cpProbe = 0;
 			if (action == AKEY_EVENT_ACTION_DOWN) {
 				const int32_t metaAll = AKeyEvent_getMetaState(ev);
 				const uint32 cp = AKeyToUnicode(keycode, metaAll);
-				cpSonde = cp;
+				cpProbe = cp;
 				if (cp >= 0x20 && cp != 0x7F) {
 					NkTextInputEvent textEvent(cp, targetWinId);
 					gAndroidEventSystem->Enqueue_Public(textEvent, targetWinId);
@@ -386,14 +386,14 @@ namespace nkentseu {
 			// (06/12/2026, nkora-12) LA SONDE : ce que la file native recoit VRAIMENT. Une action 2
 			// (AKEY_EVENT_ACTION_MULTIPLE) porte une chaine de caracteres que l'API native ne sait pas lire : le texte
 			// qu'elle transporte est perdu ici, et seule cette ligne le montre.
-			if (NkAndroidSondeSaisie()) {
+			if (NkAndroidProbeInput()) {
 				__android_log_print(ANDROID_LOG_INFO, "NkSonde",
 									"file native : touche action=%d code=%d drapeaux=0x%x meta=0x%x repetition=%d "
 									"caractere=%u",
 									static_cast<int>(action), static_cast<int>(keycode),
 									static_cast<unsigned>(AKeyEvent_getFlags(ev)),
 									static_cast<unsigned>(AKeyEvent_getMetaState(ev)),
-									static_cast<int>(AKeyEvent_getRepeatCount(ev)), static_cast<unsigned>(cpSonde));
+									static_cast<int>(AKeyEvent_getRepeatCount(ev)), static_cast<unsigned>(cpProbe));
 			}
 
 			// Le RETOUR se reclame : sinon le systeme ferme l'activite avant
@@ -456,8 +456,8 @@ namespace nkentseu {
 			}
 
 			if (isMouseSource) {
-				const float x = AMotionEvent_getX(ev, 0) * NkEchelleSurface(); // (16/12/2026, nkora-vitesse-10)
-				const float y = AMotionEvent_getY(ev, 0) * NkEchelleSurface();
+				const float x = AMotionEvent_getX(ev, 0) * NkSurfaceScale(); // (16/12/2026, nkora-vitesse-10)
+				const float y = AMotionEvent_getY(ev, 0) * NkSurfaceScale();
 				switch (act) {
 					case AMOTION_EVENT_ACTION_MOVE: {
 						NkMouseMoveEvent event(static_cast<int32>(x), static_cast<int32>(y), static_cast<int32>(x),
@@ -491,7 +491,7 @@ namespace nkentseu {
 	// (10/12/2026, nkora-unkeny-14) LA FENETRE A GRANDI D'UN COTE : LA BANDE NOIRE DU HAUT
 	// =========================================================================
 	// Constat (NKORA, emulateur Pixel 6, APK 4) : SHORT_EDGES se pose au premier focus, APRES la creation de la surface
-	// (NkAndroidWindow.cpp, NkAndroidDemanderDecoupe). La fenetre passe de 1080x2272 a 1080x2400 (dumpsys : frame
+	// (NkAndroidWindow.cpp, NkAndroidRequestCutout). La fenetre passe de 1080x2272 a 1080x2400 (dumpsys : frame
 	// [0,0][1080,2400] ; SurfaceFlinger : tampon 1080x2400) MAIS ANativeWindow_getHeight et EGL restent a 2272 : aucun
 	// APP_CMD_WINDOW_RESIZED. Le jeu se met en page en 2272 et son glViewport tombe en bas (origine GL en bas) : les 128
 	// lignes du haut restent NOIRES. Seule une surface recreee (arriere-plan puis retour) rattrapait la taille.
@@ -507,7 +507,7 @@ namespace nkentseu {
 	// poser » (contenu 1080x2125, fenetre native 1080x2272) et la bande reste. La vraie cause est la course au premier
 	// focus : SHORT_EDGES n'etait jamais pose (voir NkAndroidWindow.cpp, « LA COURSE AU PREMIER FOCUS »). La regle est
 	// gardee : sans effet quand la decoupe est posee, et sa trace « [NKWindow] contenu ... » sert au diagnostic.
-	static bool sNkTamponsPoses = false;
+	static bool sNkBuffersSet = false;
 
 	// =========================================================================
 	// (14/12/2026, nkora-clavier-2) LE CLAVIER VIRTUEL : SA HAUTEUR VA AU JEU
@@ -516,56 +516,56 @@ namespace nkentseu {
 	// couvre le champ du pseudo et la page ne bouge pas. Android le dit pourtant : l'activite est en adjustResize, la vue
 	// de contenu RETRECIT quand le clavier s'ouvre (mesure : contenu 1080x1242 pour une fenetre native 1080x2400 ; le bas
 	// du contenu, 1389, est le HAUT du clavier en pixels de la fenetre ; au repos 2272, la barre de navigation). La
-	// surface du jeu, elle, garde sa taille : le clavier se dessine PAR-DESSUS. NkAndroidSuivreContenu ne disait rien.
+	// surface du jeu, elle, garde sa taille : le clavier se dessine PAR-DESSUS. NkAndroidFollowContent ne disait rien.
 	// Regle : le plus grand bas du contenu vu pour une taille de fenetre est son REPOS (sans clavier ; il se reapprend
 	// quand la fenetre change de taille : rotation, decoupe). Le clavier est VISIBLE quand le bas du contenu remonte de
 	// plus de 15 % de la hauteur de la fenetre sous ce repos (la barre de navigation, 5 %, n'est pas un clavier) ; sa
 	// HAUTEUR est alors la bande que le contenu laisse sous lui, en pixels de la surface : hauteur de la fenetre native
 	// - bas du contenu. A chaque changement : NkWindowVirtualKeyboardChangedEvent(visible, hauteur) (le meme evenement
 	// que HarmonyOS), une trace « [NKWindow] clavier virtuel » (balise NkSortie) et l'etat reel du clavier pour
-	// IsSoftKeyboardVisible (NkAndroidNoterClavierReel : un clavier ferme par le retour du systeme n'est plus « visible »).
+	// IsSoftKeyboardVisible (NkAndroidRecordRealKeyboard : un clavier ferme par le retour du systeme n'est plus « visible »).
 	// Contre-epreuve : `adb shell setprop debug.nkwindow.mutation clavier-muet` avant le lancement : aucun evenement, la
 	// page ne monte plus (banc emulateur B3 de nkora-clavier-2).
-	static int32 sNkContenuReposBas = 0;
-	static int32 sNkContenuReposL = 0;
-	static int32 sNkContenuReposH = 0;
-	static bool sNkClavierVisible = false;
-	static uint32 sNkClavierHauteur = 0;
+	static int32 sNkContentRestBottom = 0;
+	static int32 sNkContentRestL = 0;
+	static int32 sNkContentRestH = 0;
+	static bool sNkKeyboardVisible = false;
+	static uint32 sNkKeyboardHeight = 0;
 
-	static void NkAndroidSuivreClavier(android_app *app, NkWindowId id, int32 fl, int32 fh) {
-		const int32 bas = static_cast<int32>(app->contentRect.bottom);
-		if (fl <= 0 || fh <= 0 || bas <= 0) {
+	static void NkAndroidFollowKeyboard(android_app *app, NkWindowId id, int32 fl, int32 fh) {
+		const int32 bottom = static_cast<int32>(app->contentRect.bottom);
+		if (fl <= 0 || fh <= 0 || bottom <= 0) {
 			return;
 		}
-		if (fl != sNkContenuReposL || fh != sNkContenuReposH) {
-			sNkContenuReposL = fl;
-			sNkContenuReposH = fh;
-			sNkContenuReposBas = bas;
-		} else if (bas > sNkContenuReposBas) {
-			sNkContenuReposBas = bas;
+		if (fl != sNkContentRestL || fh != sNkContentRestH) {
+			sNkContentRestL = fl;
+			sNkContentRestH = fh;
+			sNkContentRestBottom = bottom;
+		} else if (bottom > sNkContentRestBottom) {
+			sNkContentRestBottom = bottom;
 		}
-		const bool visible = (sNkContenuReposBas - bas) * 100 > fh * 15;
-		const uint32 hauteur =
-			visible && fh > bas ? static_cast<uint32>(static_cast<float32>(fh - bas) * NkEchelleSurface()) : 0u; // (16/12/2026, nkora-vitesse-10)
-		if (visible == sNkClavierVisible && hauteur == sNkClavierHauteur) {
+		const bool visible = (sNkContentRestBottom - bottom) * 100 > fh * 15;
+		const uint32 height =
+			visible && fh > bottom ? static_cast<uint32>(static_cast<float32>(fh - bottom) * NkSurfaceScale()) : 0u; // (16/12/2026, nkora-vitesse-10)
+		if (visible == sNkKeyboardVisible && height == sNkKeyboardHeight) {
 			return;
 		}
-		sNkClavierVisible = visible;
-		sNkClavierHauteur = hauteur;
-		const bool muet = NkAndroidMutationClavierMuet();
+		sNkKeyboardVisible = visible;
+		sNkKeyboardHeight = height;
+		const bool muted = NkAndroidMutationKeyboardMuted();
 		__android_log_print(ANDROID_LOG_INFO, "NkSortie",
 							"[NKWindow] clavier virtuel : visible=%d hauteur=%u (bas du contenu %d, repos %d, fenetre %dx%d)%s",
-							visible ? 1 : 0, hauteur, bas, sNkContenuReposBas, fl, fh,
-							muet ? " ; evenement retenu (mutation clavier-muet)" : "");
-		if (muet) {
+							visible ? 1 : 0, height, bottom, sNkContentRestBottom, fl, fh,
+							muted ? " ; evenement retenu (mutation clavier-muet)" : "");
+		if (muted) {
 			return;
 		}
-		NkAndroidNoterClavierReel(visible);
-		NkWindowVirtualKeyboardChangedEvent event(visible, hauteur);
+		NkAndroidRecordRealKeyboard(visible);
+		NkWindowVirtualKeyboardChangedEvent event(visible, height);
 		gAndroidEventSystem->Enqueue_Public(event, id);
 	}
 
-	static void NkAndroidSuivreContenu(NkWindow &window, android_app *app, NkWindowId id) {
+	static void NkAndroidFollowContent(NkWindow &window, android_app *app, NkWindowId id) {
 		if (!app || !window.mData.mNativeWindow || window.mData.mExternal) {
 			return;
 		}
@@ -577,35 +577,35 @@ namespace nkentseu {
 		ANativeWindow *nw = window.mData.mNativeWindow;
 		// (16/12/2026, nkora-vitesse-10) la taille REELLE : celle des tampons, sauf pour une surface reduite. Avant : getWidth, getHeight.
 		int32 fl = 0, fh = 0;
-		NkAndroidTailleReelle(nw, fl, fh);
-		const bool unCote = (cl == fl && ch > fh) || (ch == fh && cl > fl);
-		const bool deuxCotes = cl != fl && ch != fh;
-		const char *quoi = "rien a poser";
-		if (unCote) {
-			NkAndroidPoserTampons(nw, cl, ch); // avant (16/12/2026, nkora-vitesse-10) : ANativeWindow_setBuffersGeometry(nw, cl, ch, ...)
-			sNkTamponsPoses = true;
-			quoi = "tampons poses a la taille du contenu (la decoupe)";
-		} else if (deuxCotes && (sNkTamponsPoses || (NkEchelleSurface() < 1.f && (cl > ch) != (fl > fh)))) {
-			NkAndroidPoserTampons(nw, 0, 0); // avant (16/12/2026, nkora-vitesse-10) : ANativeWindow_setBuffersGeometry(nw, 0, 0, ...)
-			sNkTamponsPoses = false;
-			quoi = "taille posee rendue au defaut (rotation)";
+		NkAndroidRealSize(nw, fl, fh);
+		const bool oneSide = (cl == fl && ch > fh) || (ch == fh && cl > fl);
+		const bool bothSides = cl != fl && ch != fh;
+		const char *what = "rien a poser";
+		if (oneSide) {
+			NkAndroidSetBuffers(nw, cl, ch); // avant (16/12/2026, nkora-vitesse-10) : ANativeWindow_setBuffersGeometry(nw, cl, ch, ...)
+			sNkBuffersSet = true;
+			what = "tampons poses a la taille du contenu (la decoupe)";
+		} else if (bothSides && (sNkBuffersSet || (NkSurfaceScale() < 1.f && (cl > ch) != (fl > fh)))) {
+			NkAndroidSetBuffers(nw, 0, 0); // avant (16/12/2026, nkora-vitesse-10) : ANativeWindow_setBuffersGeometry(nw, 0, 0, ...)
+			sNkBuffersSet = false;
+			what = "taille posee rendue au defaut (rotation)";
 		}
 		__android_log_print(ANDROID_LOG_INFO, "NkSortie", "[NKWindow] contenu %dx%d, fenetre native %dx%d : %s", cl, ch,
-							fl, fh, quoi);
+							fl, fh, what);
 		const uint32 prevWidth = window.mData.mWidth;
 		const uint32 prevHeight = window.mData.mHeight;
-		const auto taille = window.GetSize(); // relit la fenetre native (et met mData a jour)
-		if (taille.x != prevWidth || taille.y != prevHeight) {
+		const auto size = window.GetSize(); // relit la fenetre native (et met mData a jour)
+		if (size.x != prevWidth || size.y != prevHeight) {
 			window.mData.mPrevWidth = prevWidth;
 			window.mData.mPrevHeight = prevHeight;
-			NkWindowResizeEvent event(taille.x, taille.y, prevWidth, prevHeight);
+			NkWindowResizeEvent event(size.x, size.y, prevWidth, prevHeight);
 			gAndroidEventSystem->Enqueue_Public(event, id);
 			NkAndroidOnDisplayChanged(window);
 		}
-		// (14/12/2026, nkora-clavier-2) le clavier virtuel, d'apres le meme rectangle (voir NkAndroidSuivreClavier)
-		// NkAndroidSuivreClavier(app, id, static_cast<int32>(taille.x), static_cast<int32>(taille.y)); (avant la surface reduite)
-		NkAndroidTailleReelle(nw, fl, fh);
-		NkAndroidSuivreClavier(app, id, fl, fh); // (16/12/2026, nkora-vitesse-10)
+		// (14/12/2026, nkora-clavier-2) le clavier virtuel, d'apres le meme rectangle (voir NkAndroidFollowKeyboard)
+		// NkAndroidFollowKeyboard(app, id, static_cast<int32>(taille.x), static_cast<int32>(taille.y)); (avant la surface reduite)
+		NkAndroidRealSize(nw, fl, fh);
+		NkAndroidFollowKeyboard(app, id, fl, fh); // (16/12/2026, nkora-vitesse-10)
 	}
 
 	static void OnAndroidAppCmd(android_app *app, int32_t cmd) {
@@ -677,13 +677,13 @@ namespace nkentseu {
 				break;
 			}
 			case APP_CMD_CONTENT_RECT_CHANGED: {
-				// (10/12/2026, nkora-unkeny-14) la vue de contenu a change de taille : voir NkAndroidSuivreContenu.
+				// (10/12/2026, nkora-unkeny-14) la vue de contenu a change de taille : voir NkAndroidFollowContent.
 				// (15/12/2026, nkora-demarrage-3) ET la zone sure relue : les barres qui se cachent (plein écran immersif) changent
 				// le rectangle de contenu, pas la taille de la fenêtre (posée plein écran) ; sans cette relecture, une zone lue
 				// barres encore visibles le restait. NkAndroidOnDisplayChanged n'émet que ce qui change.
-				// Avant : ForEachAndroidWindow([&](NkWindow &window, NkWindowId id) { NkAndroidSuivreContenu(window, app, id); });
+				// Avant : ForEachAndroidWindow([&](NkWindow &window, NkWindowId id) { NkAndroidFollowContent(window, app, id); });
 				ForEachAndroidWindow([&](NkWindow &window, NkWindowId id) {
-					NkAndroidSuivreContenu(window, app, id);
+					NkAndroidFollowContent(window, app, id);
 					NkAndroidOnDisplayChanged(window);
 				});
 				break;

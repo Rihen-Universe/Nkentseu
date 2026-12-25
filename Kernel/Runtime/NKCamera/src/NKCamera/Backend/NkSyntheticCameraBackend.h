@@ -40,7 +40,7 @@ namespace nkentseu {
 					int32 backSensor = 90;	 ///< capteur arrière d'un téléphone courant
 					int32 frontSensor = 270; ///< capteur avant d'un téléphone courant
 					int32 displayRotation = 0; ///< rotation de l'écran rendue par GetDisplayRotation
-					NkPixelFormat format = NkPixelFormat::NK_PIXEL_YUV420; ///< format des images livrées
+					NkPixelFormat format = NkPixelFormat::NK_PixelFormat_YUV420; ///< format des images livrées
 					NkCameraPermission permission = NkCameraPermission::NK_CameraPermission_Granted; ///< état de la permission
 					/** Réponse du joueur simulé, donnée après `answerDelay` lectures de la permission. */
 					NkCameraPermission answer = NkCameraPermission::NK_CameraPermission_Granted;
@@ -286,8 +286,8 @@ namespace nkentseu {
 				Rotate(total, dx, dy);
 				const float32 half = float32(mWidth < mHeight ? mWidth : mHeight) * 0.5f;
 				const usize pixels = usize(mWidth) * usize(mHeight);
-				const bool rgba = settings.format == NkPixelFormat::NK_PIXEL_RGBA8;
-				const bool nv12 = settings.format == NkPixelFormat::NK_PIXEL_NV12;
+				const bool rgba = settings.format == NkPixelFormat::NK_PixelFormat_RGBA8;
+				const bool nv12 = settings.format == NkPixelFormat::NK_PixelFormat_NV12;
 				const usize halfWidth = mWidth / 2;
 				const usize chroma = halfWidth * (mHeight / 2);
 				out.stride = rgba ? mWidth * 4 : mWidth;

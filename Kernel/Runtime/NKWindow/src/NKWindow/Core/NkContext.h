@@ -16,12 +16,12 @@
 //   WebAssembly      → WebGL via Emscripten (OpenGL ES 2/3 émulé)
 //
 // APIs "surface-only" (Vulkan, DX11/12, Metal, Software) :
-//   → NkContextCreate réussit toujours, mode NK_CONTEXT_MODE_SURFACE_ONLY
+//   → NkContextCreate réussit toujours, mode NK_ContextMode_Surface_Only
 //   → Aucun contexte natif n'est créé — le backend RHI gère tout lui-même
 //
 // Flux recommandé :
 //   NkContextInit();
-//   NkContextWindowHint(NK_CONTEXT_HINT_API, NK_GFX_API_OPENGL);
+//   NkContextWindowHint(NK_ContextHint_API, NK_GFX_API_OPENGL);
 //   NkContextApplyWindowHints(windowCfg);   // avant window.Create
 //   window.Create(windowCfg);
 //   NkContext ctx;
@@ -29,6 +29,15 @@
 //   NkContextMakeCurrent(ctx);
 //   gladLoadGLLoader(NkContextGetProcAddress);
 // =============================================================================
+
+/**
+ * @file NkContext.h
+ * @brief API de contexte graphique à la manière de GLFW et SDL : hints globaux, création, activation, échange des tampons et chargeur de fonctions.
+ * @ingroup NKWindow
+ * @note Contextes natifs : WGL (Windows), GLX (XLib et XCB), EGL (Wayland, Android, HarmonyOS), NSOpenGLContext ou CGL (macOS), EAGLContext (iOS, tvOS, watchOS), WebGL via Emscripten.
+ * @note Les API sans contexte natif (Vulkan, DX11, DX12, Metal, Software) sont en mode surface seule : NkContextCreate réussit toujours et le RHI gère tout lui-même.
+ * @note Flux recommandé : NkContextInit, NkContextWindowHint, NkContextApplyWindowHints avant Create, NkWindow::Create, NkContextCreate, NkContextMakeCurrent, puis gladLoadGLLoader(NkContextGetProcAddress).
+ */
 
 #include "NkTypes.h"
 #include "NkWindowConfig.h"
@@ -39,41 +48,62 @@ namespace nkentseu {
 	class NkWindow;
 
 	// ── Profil de contexte OpenGL ─────────────────────────────────────────────
+	/**
+	 * @brief Profil de contexte OpenGL : quelconque, Core, Compatibility ou ES (Android, HarmonyOS, iOS, web).
+	 * @ingroup NKWindow
+	 */
 	enum class NkContextProfile : uint32 {
-		NK_CONTEXT_PROFILE_ANY = 0,
-		NK_CONTEXT_PROFILE_CORE,
-		NK_CONTEXT_PROFILE_COMPATIBILITY,
-		NK_CONTEXT_PROFILE_ES, // OpenGL ES (Android, HarmonyOS, iOS, Web)
+		NK_ContextProfile_Any = 0,
+		NK_ContextProfile_Core,
+		NK_ContextProfile_Compatibility,
+		NK_ContextProfile_Es, // OpenGL ES (Android, HarmonyOS, iOS, Web)
 	};
 
 	// ── Hints de configuration ────────────────────────────────────────────────
+	/**
+	 * @brief Hints de configuration du contexte, posés par NkContextWindowHint : API, version, profil, débogage, double tampon, MSAA, synchronisation verticale, bits de canaux, profondeur, stencil et stéréo.
+	 * @ingroup NKWindow
+	 */
 	enum class NkContextHint : uint32 {
-		NK_CONTEXT_HINT_API = 0,
-		NK_CONTEXT_HINT_VERSION_MAJOR,
-		NK_CONTEXT_HINT_VERSION_MINOR,
-		NK_CONTEXT_HINT_PROFILE,
-		NK_CONTEXT_HINT_DEBUG,
-		NK_CONTEXT_HINT_DOUBLEBUFFER,
-		NK_CONTEXT_HINT_MSAA_SAMPLES,
-		NK_CONTEXT_HINT_VSYNC,
-		NK_CONTEXT_HINT_RED_BITS,
-		NK_CONTEXT_HINT_GREEN_BITS,
-		NK_CONTEXT_HINT_BLUE_BITS,
-		NK_CONTEXT_HINT_ALPHA_BITS,
-		NK_CONTEXT_HINT_DEPTH_BITS,
-		NK_CONTEXT_HINT_STENCIL_BITS,
-		NK_CONTEXT_HINT_STEREO,
+		NK_ContextHint_API = 0,
+		NK_ContextHint_Version_Major,
+		NK_ContextHint_Version_Minor,
+		NK_ContextHint_Profile,
+		NK_ContextHint_Debug,
+		NK_ContextHint_Doublebuffer,
+		NK_ContextHint_MSAA_Samples,
+		NK_ContextHint_VSync,
+		NK_ContextHint_Red_Bits,
+		NK_ContextHint_Green_Bits,
+		NK_ContextHint_Blue_Bits,
+		NK_ContextHint_Alpha_Bits,
+		NK_ContextHint_Depth_Bits,
+		NK_ContextHint_Stencil_Bits,
+		NK_ContextHint_Stereo,
 	};
 
 	// ── Mode de contexte ──────────────────────────────────────────────────────
+	/**
+	 * @brief Mode d'un contexte : surface seule (Vulkan, DX, Metal, Software) ou contexte graphique à la manière d'OpenGL.
+	 * @ingroup NKWindow
+	 */
 	enum class NkContextMode : uint32 {
-		NK_CONTEXT_MODE_SURFACE_ONLY = 0,	  // Vulkan / DX / Metal / Software
-		NK_CONTEXT_MODE_GRAPHICS_CONTEXT = 1, // OpenGL style context
+		NK_ContextMode_Surface_Only = 0,	  // Vulkan / DX / Metal / Software
+		NK_ContextMode_Graphics_Context = 1, // OpenGL style context
 	};
 
+	/**
+	 * @brief Chargeur de fonctions graphiques : rend l'adresse d'une fonction à partir de son nom.
+	 * @param name Nom de la fonction (type const char *).
+	 */
 	using NkContextProc = void *(*)(const char *);
 
 	// ── Pixel format Win32 (WGL uniquement) ───────────────────────────────────
+	/**
+	 * @brief Format de pixel Win32, pour WGL uniquement : miroir du descripteur de format de pixel de Windows.
+	 * @note pixelType : 0 = RGBA, 1 = indexé en couleurs. layerType : 0 = principal, 1 = recouvrement, -1 = sous-couche. forcedPixelFormatIndex : 0 = automatique.
+	 * @ingroup NKWindow
+	 */
 	struct NkWin32PixelFormatConfig {
 			bool useCustomDescriptor = false;
 			bool drawToWindow = true;
@@ -109,11 +139,15 @@ namespace nkentseu {
 	};
 
 	// ── Configuration complète du contexte ───────────────────────────────────
+	/**
+	 * @brief Configuration complète d'un contexte : API, version, profil, tampons, canaux et format de pixel Win32.
+	 * @ingroup NKWindow
+	 */
 	struct NkContextConfig {
 			graphics::NkGraphicsApi api = graphics::NkGraphicsApi::NK_GFX_API_OPENGL;
 			uint32 versionMajor = 3;
 			uint32 versionMinor = 3;
-			NkContextProfile profile = NkContextProfile::NK_CONTEXT_PROFILE_CORE;
+			NkContextProfile profile = NkContextProfile::NK_ContextProfile_Core;
 
 			bool debug = false;
 			bool doubleBuffer = true;
@@ -139,9 +173,14 @@ namespace nkentseu {
 	};
 
 	// ── Contexte graphique ───────────────────────────────────────────────────
+	/**
+	 * @brief Contexte graphique d'une fenêtre : configuration, mode, surface, dernière erreur et poignées natives opaques.
+	 * @note Les poignées natives sont d'usage avancé : HDC, Display* ou EGLDisplay (nativeDisplay) ; HGLRC, GLXContext, EGLContext ou NSOpenGLContext* (nativeContext) ; wl_egl_window* ou EAGLContext* (nativeWindow) ; GLXDrawable, EGLSurface ou HWND (nativeDrawable).
+	 * @ingroup NKWindow
+	 */
 	struct NkContext {
 			NkContextConfig config{};
-			NkContextMode mode = NkContextMode::NK_CONTEXT_MODE_SURFACE_ONLY;
+			NkContextMode mode = NkContextMode::NK_ContextMode_Surface_Only;
 			NkSurfaceDesc surface{};
 			NkError lastError{};
 			bool valid = false;
@@ -161,30 +200,104 @@ namespace nkentseu {
 	};
 
 	// ── Lifecycle ─────────────────────────────────────────────────────────────
+	/**
+	 * @brief Initialise le service de contexte et remet les hints à leurs défauts ; sans effet si déjà initialisé.
+	 * @return Toujours true.
+	 */
 	bool NkContextInit();
+	/**
+	 * @brief Arrête le service de contexte et remet les hints à leurs défauts.
+	 */
 	void NkContextShutdown();
 
 	// ── Hints globaux ─────────────────────────────────────────────────────────
+	/**
+	 * @brief Remet les hints globaux à leurs valeurs par défaut.
+	 */
 	void NkContextResetHints();
+	/**
+	 * @brief Remplace tous les hints globaux par une configuration complète.
+	 * @param config Configuration à adopter.
+	 */
 	void NkContextSetHints(const NkContextConfig &config);
+	/**
+	 * @brief Choisit l'API graphique des hints globaux.
+	 * @param api API graphique voulue.
+	 */
 	void NkContextSetApi(graphics::NkGraphicsApi api);
+	/**
+	 * @brief Fixe le format de pixel Win32 des hints globaux (WGL uniquement).
+	 * @param config Format de pixel voulu.
+	 */
 	void NkContextSetWin32PixelFormat(const NkWin32PixelFormatConfig &config);
+	/**
+	 * @brief Pose un hint global, à la manière de glfwWindowHint.
+	 * @param hint Hint à poser.
+	 * @param value Valeur du hint (par exemple une valeur d'API graphique pour NK_ContextHint_API).
+	 */
 	void NkContextWindowHint(NkContextHint hint, int32 value);
+	/**
+	 * @brief Lit les hints globaux courants.
+	 * @return La configuration globale.
+	 */
 	NkContextConfig NkContextGetHints();
 
 	// Applique les hints dans NkWindowConfig avant NkWindow::Create()
+	/**
+	 * @brief Applique les hints globaux dans la configuration de fenêtre ; à appeler avant NkWindow::Create.
+	 * @param config Configuration de fenêtre à compléter.
+	 * @note Sans effet hors OpenGL ; sous GLX, elle pose le hint de visuel dans la configuration.
+	 */
 	void NkContextApplyWindowHints(NkWindowConfig &config);
 
 	// ── Contexte par fenêtre ──────────────────────────────────────────────────
+	/**
+	 * @brief Donne le mode de contexte qu'une API graphique utilise.
+	 * @param api API graphique.
+	 * @return Surface seule pour Vulkan, DX, Metal et Software ; contexte graphique pour OpenGL.
+	 */
 	NkContextMode NkContextGetModeForApi(graphics::NkGraphicsApi api);
 
+	/**
+	 * @brief Crée le contexte d'une fenêtre ouverte, à appeler après NkWindow::Create.
+	 * @param window Fenêtre ouverte.
+	 * @param outContext Reçoit le contexte ; son lastError dit la cause d'un échec.
+	 * @param overrideConfig Configuration à utiliser à la place des hints globaux ; nullptr pour les hints globaux.
+	 * @return true si le contexte est valide ; false si la fenêtre est fermée, la surface invalide ou la création native échoue.
+	 * @note En mode surface seule, réussit toujours : aucun contexte natif n'est créé.
+	 */
 	bool NkContextCreate(NkWindow &window, NkContext &outContext, const NkContextConfig *overrideConfig = nullptr);
+	/**
+	 * @brief Détruit le contexte et remet la structure à zéro.
+	 * @param context Contexte à détruire.
+	 */
 	void NkContextDestroy(NkContext &context);
 
+	/**
+	 * @brief Rend le contexte courant dans le thread appelant.
+	 * @param context Contexte à activer.
+	 * @return false si le contexte est invalide ou si l'activation échoue ; true en mode surface seule, où il n'y a rien à activer.
+	 */
 	bool NkContextMakeCurrent(NkContext &context);
+	/**
+	 * @brief Échange les tampons avant et arrière.
+	 * @param context Contexte à présenter.
+	 * @note Sans effet sur un contexte invalide ou en mode surface seule.
+	 */
 	void NkContextSwapBuffers(NkContext &context);
 
+	/**
+	 * @brief Donne le chargeur de fonctions du contexte.
+	 * @param context Contexte interrogé.
+	 * @return Le chargeur, ou nullptr s'il n'y en a pas.
+	 */
 	NkContextProc NkContextGetProcAddressLoader(const NkContext &context);
+	/**
+	 * @brief Donne l'adresse d'une fonction graphique par son nom.
+	 * @param context Contexte courant.
+	 * @param procName Nom de la fonction.
+	 * @return L'adresse, ou nullptr si le contexte est invalide, le nom nul ou le chargeur absent.
+	 */
 	void *NkContextGetProcAddress(NkContext &context, const char *procName);
 
 } // namespace nkentseu

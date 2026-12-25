@@ -120,7 +120,7 @@ namespace nkentseu {
 
 		static bool NkShouldRequestExplicitGL(const NkContextConfig &config) {
 			return config.versionMajor >= 3u || config.versionMinor > 0u ||
-				   config.profile != NkContextProfile::NK_CONTEXT_PROFILE_ANY || config.debug;
+				   config.profile != NkContextProfile::NK_ContextProfile_Any || config.debug;
 		}
 
 		// ── Helpers EGL communs (Android, HarmonyOS, Wayland) ─────────────────
@@ -218,13 +218,13 @@ namespace nkentseu {
 			}
 			int profileMask = 0;
 			switch (config.profile) {
-				case NkContextProfile::NK_CONTEXT_PROFILE_CORE:
+				case NkContextProfile::NK_ContextProfile_Core:
 					profileMask = kWglContextCoreProfileBit;
 					break;
-				case NkContextProfile::NK_CONTEXT_PROFILE_COMPATIBILITY:
+				case NkContextProfile::NK_ContextProfile_Compatibility:
 					profileMask = kWglContextCompatibilityBit;
 					break;
-				case NkContextProfile::NK_CONTEXT_PROFILE_ES:
+				case NkContextProfile::NK_ContextProfile_Es:
 					profileMask = kWglContextEs2ProfileBit;
 					break;
 				default:
@@ -372,13 +372,13 @@ namespace nkentseu {
 			}
 			int profileMask = 0;
 			switch (config.profile) {
-				case NkContextProfile::NK_CONTEXT_PROFILE_CORE:
+				case NkContextProfile::NK_ContextProfile_Core:
 					profileMask = kGlxContextCoreProfileBit;
 					break;
-				case NkContextProfile::NK_CONTEXT_PROFILE_COMPATIBILITY:
+				case NkContextProfile::NK_ContextProfile_Compatibility:
 					profileMask = kGlxContextCompatibilityBit;
 					break;
-				case NkContextProfile::NK_CONTEXT_PROFILE_ES:
+				case NkContextProfile::NK_ContextProfile_Es:
 					profileMask = kGlxContextEs2ProfileBit;
 					break;
 				default:
@@ -505,10 +505,10 @@ namespace nkentseu {
 			if (fbs && n > 0) {
 				XVisualInfo *vi = glXGetVisualFromFBConfig(dpy, fbs[0]);
 				if (vi) {
-					cfg.surfaceHints.Set(NkSurfaceHintKey::NK_GLX_VISUAL_ID, static_cast<uintptr>(vi->visualid));
+					cfg.surfaceHints.Set(NkSurfaceHintKey::NK_SurfaceHintKey_GLX_Visual_ID, static_cast<uintptr>(vi->visualid));
 					platform::NkX11Free(vi);
 				}
-				cfg.surfaceHints.Set(NkSurfaceHintKey::NK_GLX_FB_CONFIG_PTR, 0);
+				cfg.surfaceHints.Set(NkSurfaceHintKey::NK_SurfaceHintKey_GLX_Fb_Config_Ptr, 0);
 				platform::NkX11Free(fbs);
 			}
 			XCloseDisplay(dpy);
@@ -536,7 +536,7 @@ namespace nkentseu {
 			if (pixelFormat == 0) {
 				bool appliedShared = false;
 				const uintptr shareHwndHint =
-					surface.appliedHints.Get(NkSurfaceHintKey::NK_WGL_SHARE_PIXEL_FORMAT_HWND, 0);
+					surface.appliedHints.Get(NkSurfaceHintKey::NK_SurfaceHintKey_WGL_Share_Pixel_Format_Hwnd, 0);
 				if (shareHwndHint != 0) {
 					HWND shareHwnd = reinterpret_cast<HWND>(shareHwndHint);
 					if (!IsWindow(shareHwnd)) {
@@ -663,7 +663,7 @@ namespace nkentseu {
 				return false;
 			}
 			const int screen = DefaultScreen(dpy);
-			const VisualID hinted = static_cast<VisualID>(surface.appliedHints.Get(NkSurfaceHintKey::NK_GLX_VISUAL_ID));
+			const VisualID hinted = static_cast<VisualID>(surface.appliedHints.Get(NkSurfaceHintKey::NK_SurfaceHintKey_GLX_Visual_ID));
 			GLXContext glx = nullptr;
 
 			if (NkShouldRequestExplicitGL(context.config)) {
@@ -758,7 +758,7 @@ namespace nkentseu {
 				NkSetContextError(context, 1151, "Wayland display/surface invalide.");
 				return false;
 			}
-			const uintptr eglDisplayHint = surface.appliedHints.Get(NkSurfaceHintKey::NK_EGL_DISPLAY, 0);
+			const uintptr eglDisplayHint = surface.appliedHints.Get(NkSurfaceHintKey::NK_SurfaceHintKey_EGL_Display, 0);
 			const bool externalDisplay = (eglDisplayHint != 0);
 			EGLDisplay eglDisplay = externalDisplay ? reinterpret_cast<EGLDisplay>(eglDisplayHint)
 													: eglGetDisplay(reinterpret_cast<EGLNativeDisplayType>(wlDisplay));
@@ -771,7 +771,7 @@ namespace nkentseu {
 				NkSetContextError(context, 1153, "eglInitialize failed (Wayland).");
 				return false;
 			}
-			const bool isES = (context.config.profile == NkContextProfile::NK_CONTEXT_PROFILE_ES);
+			const bool isES = (context.config.profile == NkContextProfile::NK_ContextProfile_Es);
 			if (eglBindAPI(isES ? EGL_OPENGL_ES_API : EGL_OPENGL_API) != EGL_TRUE) {
 				if (!externalDisplay)
 					eglTerminate(eglDisplay);
@@ -779,7 +779,7 @@ namespace nkentseu {
 				return false;
 			}
 			EGLConfig eglConfig =
-				reinterpret_cast<EGLConfig>(surface.appliedHints.Get(NkSurfaceHintKey::NK_EGL_CONFIG, 0));
+				reinterpret_cast<EGLConfig>(surface.appliedHints.Get(NkSurfaceHintKey::NK_SurfaceHintKey_EGL_Config, 0));
 			if (!eglConfig && !NkEglChooseConfig(eglDisplay, context.config, &eglConfig, isES)) {
 				if (!externalDisplay)
 					eglTerminate(eglDisplay);
@@ -1094,7 +1094,7 @@ namespace nkentseu {
 		gHints.api = graphics::NkGraphicsApi::NK_GFX_API_OPENGL;
 		gHints.versionMajor = 3;
 		gHints.versionMinor = 3;
-		gHints.profile = NkContextProfile::NK_CONTEXT_PROFILE_CORE;
+		gHints.profile = NkContextProfile::NK_ContextProfile_Core;
 		gHints.debug = false;
 		gHints.doubleBuffer = true;
 		gHints.msaaSamples = 1;
@@ -1140,69 +1140,69 @@ namespace nkentseu {
 
 	void NkContextWindowHint(NkContextHint hint, int32 value) {
 		switch (hint) {
-			case NkContextHint::NK_CONTEXT_HINT_API:
+			case NkContextHint::NK_ContextHint_API:
 				if (value >= static_cast<int32>(graphics::NkGraphicsApi::NK_GFX_API_NONE) &&
 					value < static_cast<int32>(graphics::NkGraphicsApi::NK_GFX_API_MAX))
 					gHints.api = static_cast<graphics::NkGraphicsApi>(value);
 				break;
-			case NkContextHint::NK_CONTEXT_HINT_VERSION_MAJOR:
+			case NkContextHint::NK_ContextHint_Version_Major:
 				if (value > 0)
 					gHints.versionMajor = static_cast<uint32>(value);
 				break;
-			case NkContextHint::NK_CONTEXT_HINT_VERSION_MINOR:
+			case NkContextHint::NK_ContextHint_Version_Minor:
 				if (value >= 0)
 					gHints.versionMinor = static_cast<uint32>(value);
 				break;
-			case NkContextHint::NK_CONTEXT_HINT_PROFILE:
-				if (value >= static_cast<int32>(NkContextProfile::NK_CONTEXT_PROFILE_ANY) &&
-					value <= static_cast<int32>(NkContextProfile::NK_CONTEXT_PROFILE_ES))
+			case NkContextHint::NK_ContextHint_Profile:
+				if (value >= static_cast<int32>(NkContextProfile::NK_ContextProfile_Any) &&
+					value <= static_cast<int32>(NkContextProfile::NK_ContextProfile_Es))
 					gHints.profile = static_cast<NkContextProfile>(value);
 				break;
-			case NkContextHint::NK_CONTEXT_HINT_DEBUG:
+			case NkContextHint::NK_ContextHint_Debug:
 				gHints.debug = (value != 0);
 				break;
-			case NkContextHint::NK_CONTEXT_HINT_DOUBLEBUFFER:
+			case NkContextHint::NK_ContextHint_Doublebuffer:
 				gHints.doubleBuffer = (value != 0);
 				if (gHints.win32PixelFormat.useCustomDescriptor)
 					gHints.win32PixelFormat.doubleBuffer = gHints.doubleBuffer;
 				break;
-			case NkContextHint::NK_CONTEXT_HINT_MSAA_SAMPLES:
+			case NkContextHint::NK_ContextHint_MSAA_Samples:
 				gHints.msaaSamples = value > 1 ? static_cast<uint32>(value) : 1u;
 				break;
-			case NkContextHint::NK_CONTEXT_HINT_VSYNC:
+			case NkContextHint::NK_ContextHint_VSync:
 				gHints.vsync = (value != 0);
 				break;
-			case NkContextHint::NK_CONTEXT_HINT_RED_BITS:
+			case NkContextHint::NK_ContextHint_Red_Bits:
 				gHints.redBits = static_cast<uint32>(value > 0 ? value : 1);
 				if (gHints.win32PixelFormat.useCustomDescriptor)
 					gHints.win32PixelFormat.redBits = gHints.redBits;
 				break;
-			case NkContextHint::NK_CONTEXT_HINT_GREEN_BITS:
+			case NkContextHint::NK_ContextHint_Green_Bits:
 				gHints.greenBits = static_cast<uint32>(value > 0 ? value : 1);
 				if (gHints.win32PixelFormat.useCustomDescriptor)
 					gHints.win32PixelFormat.greenBits = gHints.greenBits;
 				break;
-			case NkContextHint::NK_CONTEXT_HINT_BLUE_BITS:
+			case NkContextHint::NK_ContextHint_Blue_Bits:
 				gHints.blueBits = static_cast<uint32>(value > 0 ? value : 1);
 				if (gHints.win32PixelFormat.useCustomDescriptor)
 					gHints.win32PixelFormat.blueBits = gHints.blueBits;
 				break;
-			case NkContextHint::NK_CONTEXT_HINT_ALPHA_BITS:
+			case NkContextHint::NK_ContextHint_Alpha_Bits:
 				gHints.alphaBits = static_cast<uint32>(value >= 0 ? value : 0);
 				if (gHints.win32PixelFormat.useCustomDescriptor)
 					gHints.win32PixelFormat.alphaBits = gHints.alphaBits;
 				break;
-			case NkContextHint::NK_CONTEXT_HINT_DEPTH_BITS:
+			case NkContextHint::NK_ContextHint_Depth_Bits:
 				gHints.depthBits = static_cast<uint32>(value >= 0 ? value : 0);
 				if (gHints.win32PixelFormat.useCustomDescriptor)
 					gHints.win32PixelFormat.depthBits = gHints.depthBits;
 				break;
-			case NkContextHint::NK_CONTEXT_HINT_STENCIL_BITS:
+			case NkContextHint::NK_ContextHint_Stencil_Bits:
 				gHints.stencilBits = static_cast<uint32>(value >= 0 ? value : 0);
 				if (gHints.win32PixelFormat.useCustomDescriptor)
 					gHints.win32PixelFormat.stencilBits = gHints.stencilBits;
 				break;
-			case NkContextHint::NK_CONTEXT_HINT_STEREO:
+			case NkContextHint::NK_ContextHint_Stereo:
 				gHints.stereo = (value != 0);
 				if (gHints.win32PixelFormat.useCustomDescriptor)
 					gHints.win32PixelFormat.stereo = gHints.stereo;
@@ -1223,8 +1223,8 @@ namespace nkentseu {
 	}
 
 	NkContextMode NkContextGetModeForApi(graphics::NkGraphicsApi api) {
-		return NkIsSurfaceOnlyApi(api) ? NkContextMode::NK_CONTEXT_MODE_SURFACE_ONLY
-									   : NkContextMode::NK_CONTEXT_MODE_GRAPHICS_CONTEXT;
+		return NkIsSurfaceOnlyApi(api) ? NkContextMode::NK_ContextMode_Surface_Only
+									   : NkContextMode::NK_ContextMode_Graphics_Context;
 	}
 
 	bool NkContextCreate(NkWindow &window, NkContext &outContext, const NkContextConfig *overrideConfig) {
@@ -1249,7 +1249,7 @@ namespace nkentseu {
 
 		// Backends surface-only (Vulkan, Metal, DX, Software) :
 		// le contexte est toujours valide, le RHI gère tout lui-même.
-		if (outContext.mode == NkContextMode::NK_CONTEXT_MODE_SURFACE_ONLY) {
+		if (outContext.mode == NkContextMode::NK_ContextMode_Surface_Only) {
 			outContext.valid = true;
 			return true;
 		}
@@ -1273,7 +1273,7 @@ namespace nkentseu {
 			return;
 		}
 
-		if (context.mode == NkContextMode::NK_CONTEXT_MODE_GRAPHICS_CONTEXT &&
+		if (context.mode == NkContextMode::NK_ContextMode_Graphics_Context &&
 			context.config.api == graphics::NkGraphicsApi::NK_GFX_API_OPENGL) {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 			HDC hdc = static_cast<HDC>(context.nativeDeviceContext);
@@ -1353,7 +1353,7 @@ namespace nkentseu {
 	bool NkContextMakeCurrent(NkContext &context) {
 		if (!context.valid)
 			return false;
-		if (context.mode == NkContextMode::NK_CONTEXT_MODE_SURFACE_ONLY)
+		if (context.mode == NkContextMode::NK_ContextMode_Surface_Only)
 			return true;
 		if (context.config.api != graphics::NkGraphicsApi::NK_GFX_API_OPENGL) {
 			NkSetContextError(context, 1301, "MakeCurrent disponible seulement pour OpenGL.");
@@ -1456,7 +1456,7 @@ namespace nkentseu {
 	void NkContextSwapBuffers(NkContext &context) {
 		if (!context.valid)
 			return;
-		if (context.mode == NkContextMode::NK_CONTEXT_MODE_SURFACE_ONLY)
+		if (context.mode == NkContextMode::NK_ContextMode_Surface_Only)
 			return;
 		if (context.config.api != graphics::NkGraphicsApi::NK_GFX_API_OPENGL)
 			return;

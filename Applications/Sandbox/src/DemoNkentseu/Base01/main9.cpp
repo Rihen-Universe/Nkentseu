@@ -62,21 +62,21 @@ int nkmain(const nkentseu::NkEntryState &) {
 		// Explicit OpenGL hint initialization.
 		NkContextResetHints();
 		NkContextSetApi(NkGraphicsApi::NK_GFX_API_OPENGL);
-		NkContextWindowHint(NkContextHint::NK_CONTEXT_HINT_VERSION_MAJOR, 4);
-		NkContextWindowHint(NkContextHint::NK_CONTEXT_HINT_VERSION_MINOR, 5);
-		NkContextWindowHint(NkContextHint::NK_CONTEXT_HINT_PROFILE,
-							static_cast<int32>(NkContextProfile::NK_CONTEXT_PROFILE_CORE));
-		NkContextWindowHint(NkContextHint::NK_CONTEXT_HINT_DEBUG, 0);
-		NkContextWindowHint(NkContextHint::NK_CONTEXT_HINT_DOUBLEBUFFER, 1);
-		NkContextWindowHint(NkContextHint::NK_CONTEXT_HINT_MSAA_SAMPLES, 4);
-		NkContextWindowHint(NkContextHint::NK_CONTEXT_HINT_VSYNC, 1);
-		NkContextWindowHint(NkContextHint::NK_CONTEXT_HINT_STEREO, 0);
-		NkContextWindowHint(NkContextHint::NK_CONTEXT_HINT_RED_BITS, 8);
-		NkContextWindowHint(NkContextHint::NK_CONTEXT_HINT_GREEN_BITS, 8);
-		NkContextWindowHint(NkContextHint::NK_CONTEXT_HINT_BLUE_BITS, 8);
-		NkContextWindowHint(NkContextHint::NK_CONTEXT_HINT_ALPHA_BITS, 8);
-		NkContextWindowHint(NkContextHint::NK_CONTEXT_HINT_DEPTH_BITS, 24);
-		NkContextWindowHint(NkContextHint::NK_CONTEXT_HINT_STENCIL_BITS, 8);
+		NkContextWindowHint(NkContextHint::NK_ContextHint_Version_Major, 4);
+		NkContextWindowHint(NkContextHint::NK_ContextHint_Version_Minor, 5);
+		NkContextWindowHint(NkContextHint::NK_ContextHint_Profile,
+							static_cast<int32>(NkContextProfile::NK_ContextProfile_Core));
+		NkContextWindowHint(NkContextHint::NK_ContextHint_Debug, 0);
+		NkContextWindowHint(NkContextHint::NK_ContextHint_Doublebuffer, 1);
+		NkContextWindowHint(NkContextHint::NK_ContextHint_MSAA_Samples, 4);
+		NkContextWindowHint(NkContextHint::NK_ContextHint_VSync, 1);
+		NkContextWindowHint(NkContextHint::NK_ContextHint_Stereo, 0);
+		NkContextWindowHint(NkContextHint::NK_ContextHint_Red_Bits, 8);
+		NkContextWindowHint(NkContextHint::NK_ContextHint_Green_Bits, 8);
+		NkContextWindowHint(NkContextHint::NK_ContextHint_Blue_Bits, 8);
+		NkContextWindowHint(NkContextHint::NK_ContextHint_Alpha_Bits, 8);
+		NkContextWindowHint(NkContextHint::NK_ContextHint_Depth_Bits, 24);
+		NkContextWindowHint(NkContextHint::NK_ContextHint_Stencil_Bits, 8);
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 		NkWin32PixelFormatConfig pfd{};

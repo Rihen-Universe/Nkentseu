@@ -8,6 +8,13 @@
 #pragma once
 
 #import <UIKit/UIKit.h>
+/**
+ * @file NkUikit.h
+ * @brief Point d'entrée iOS, tvOS et visionOS par UIKit : délégué d'application, état de démarrage et main().
+ * @ingroup NKWindow
+ * @note À inclure une seule fois, via NkMain.h, jamais directement.
+ */
+
 #include "NKWindow/Core/NkEntry.h"
 #include "NKMemory/NkAllocator.h" // NkGetDefaultAllocator().New/Delete (regle maison : pas de new/delete)
 
@@ -15,6 +22,10 @@
 // Arguments iOS globaux
 // ---------------------------------------------------------------------------
 
+/**
+ * @brief Arguments globaux iOS : identifiant de paquet, version, build, dossier Documents et arguments du processus.
+ * @ingroup NKWindow
+ */
 struct NkAppleMobileArgs {
 		NkString bundleId;
 		NkString version;
@@ -65,6 +76,12 @@ namespace nkentseu {
 // main()
 // ---------------------------------------------------------------------------
 
+/**
+ * @brief Point d'entrée du processus : lit le paquet (identifiant, version, build, dossier Documents) puis lance UIApplicationMain avec le délégué NkUIAppDelegate.
+ * @param argc Nombre d'arguments.
+ * @param argv Arguments du processus.
+ * @return Le code de UIApplicationMain.
+ */
 int main(int argc, char *argv[]) {
 	@autoreleasepool {
 		NSBundle *bundle = [NSBundle mainBundle];

@@ -294,7 +294,7 @@ namespace nkentseu {
 	}
 
 	NkPixelFormat NkCameraSystem::GetFormat() const {
-		return mReady ? mBackend.GetFormat() : NkPixelFormat::NK_PIXEL_UNKNOWN;
+		return mReady ? mBackend.GetFormat() : NkPixelFormat::NK_PixelFormat_Unknown;
 	}
 
 	NkString NkCameraSystem::GetLastError() const {
@@ -456,7 +456,7 @@ namespace nkentseu {
 
 		// Repli historique : I420 était décodé en plage pleine, les autres en
 		// plage réduite. On le conserve à l'identique, et on le signale.
-		const bool legacyVideoRange = (frame.format != NkPixelFormat::NK_PIXEL_YUV420);
+		const bool legacyVideoRange = (frame.format != NkPixelFormat::NK_PixelFormat_YUV420);
 
 		// Un avertissement par format, pas un par image : un journal qui se
 		// répète soixante fois par seconde n'est plus lu, donc ne protège plus.
@@ -495,13 +495,13 @@ namespace nkentseu {
 
 	// Convertit en RGBA8 selon le format ; les formules YUV suivent la plage déclarée.
 	static bool NkConvertToRGBA8Impl(NkCameraFrame &frame) {
-		if (frame.format == NkPixelFormat::NK_PIXEL_RGBA8)
+		if (frame.format == NkPixelFormat::NK_PixelFormat_RGBA8)
 			return true;
 		uint32 w = frame.width, h = frame.height;
 		NkVector<uint8> out;
 		out.Resize(w * h * 4);
 
-		if (frame.format == NkPixelFormat::NK_PIXEL_BGRA8) {
+		if (frame.format == NkPixelFormat::NK_PixelFormat_BGRA8) {
 			for (uint32 i = 0; i < w * h; ++i) {
 				out[i * 4 + 0] = frame.data[i * 4 + 2];
 				out[i * 4 + 1] = frame.data[i * 4 + 1];
@@ -509,12 +509,12 @@ namespace nkentseu {
 				out[i * 4 + 3] = frame.data[i * 4 + 3];
 			}
 			frame.data = traits::NkMove(out);
-			frame.format = NkPixelFormat::NK_PIXEL_RGBA8;
+			frame.format = NkPixelFormat::NK_PixelFormat_RGBA8;
 			frame.stride = w * 4;
 			return true;
 		}
 
-		if (frame.format == NkPixelFormat::NK_PIXEL_RGB8) {
+		if (frame.format == NkPixelFormat::NK_PixelFormat_RGB8) {
 			for (uint32 i = 0; i < w * h; ++i) {
 				out[i * 4 + 0] = frame.data[i * 3 + 0];
 				out[i * 4 + 1] = frame.data[i * 3 + 1];
@@ -522,12 +522,12 @@ namespace nkentseu {
 				out[i * 4 + 3] = 255;
 			}
 			frame.data = traits::NkMove(out);
-			frame.format = NkPixelFormat::NK_PIXEL_RGBA8;
+			frame.format = NkPixelFormat::NK_PixelFormat_RGBA8;
 			frame.stride = w * 4;
 			return true;
 		}
 
-		if (frame.format == NkPixelFormat::NK_PIXEL_YUYV) {
+		if (frame.format == NkPixelFormat::NK_PixelFormat_Yuyv) {
 			// YUYV packed: Y0 U0 Y1 V0
 			const bool videoRange = NkFrameUsesVideoRange(frame);
 			for (uint32 i = 0; i < w * h / 2; ++i) {
@@ -557,12 +557,12 @@ namespace nkentseu {
 				out[i * 8 + 7] = 255;
 			}
 			frame.data = traits::NkMove(out);
-			frame.format = NkPixelFormat::NK_PIXEL_RGBA8;
+			frame.format = NkPixelFormat::NK_PixelFormat_RGBA8;
 			frame.stride = w * 4;
 			return true;
 		}
 
-		if (frame.format == NkPixelFormat::NK_PIXEL_MJPEG) {
+		if (frame.format == NkPixelFormat::NK_PixelFormat_Mjpeg) {
 			// Décodage MJPEG via NkJPEGCodec (baseline DCT JFIF/Exif).
 			// Sortie codec : NK_ImagePixelFormat_RGB24 ou NK_ImagePixelFormat_Gray_8 — on convertit en RGBA8 ici.
 			NkImage img = NkJPEGCodec::Decode(frame.data.Data(), (usize)frame.data.Size());
@@ -610,12 +610,12 @@ namespace nkentseu {
 			// modèle est donc redondant ici. `out` est un buffer indépendant
 			// (rempli par copie), le transférer ne dépend pas de la survie d'`img`.
 			frame.data = traits::NkMove(out);
-			frame.format = NkPixelFormat::NK_PIXEL_RGBA8;
+			frame.format = NkPixelFormat::NK_PixelFormat_RGBA8;
 			frame.stride = iw * 4;
 			return true;
 		}
 
-		if (frame.format == NkPixelFormat::NK_PIXEL_NV12) {
+		if (frame.format == NkPixelFormat::NK_PixelFormat_NV12) {
 			const uint8 *Y = frame.data.Data();
 			const uint8 *UV = frame.data.Data() + w * h;
 			const bool videoRange = NkFrameUsesVideoRange(frame);
@@ -643,12 +643,12 @@ namespace nkentseu {
 				}
 			}
 			frame.data = traits::NkMove(out);
-			frame.format = NkPixelFormat::NK_PIXEL_RGBA8;
+			frame.format = NkPixelFormat::NK_PixelFormat_RGBA8;
 			frame.stride = w * 4;
 			return true;
 		}
 
-		if (frame.format == NkPixelFormat::NK_PIXEL_YUV420) {
+		if (frame.format == NkPixelFormat::NK_PixelFormat_YUV420) {
 			// I420 planar : Y (w*h) + U (w/2 * h/2) + V (w/2 * h/2)
 			// C'est le format produit par V4L2 V4L2_PIX_FMT_YUV420 et Android
 			// YUV_420_888 (mappé sur I420 quand pixel stride U=V=1). Pour NV21
@@ -697,7 +697,7 @@ namespace nkentseu {
 				}
 			}
 			frame.data = traits::NkMove(out);
-			frame.format = NkPixelFormat::NK_PIXEL_RGBA8;
+			frame.format = NkPixelFormat::NK_PixelFormat_RGBA8;
 			frame.stride = frame.width * 4;
 			return true;
 		}
@@ -737,7 +737,7 @@ namespace nkentseu {
 		// Convertir vers RGBA8 si nécessaire (sur une copie pour ne pas
 		// muter la frame d'entrée — l'appelant peut vouloir la conserver).
 		NkCameraFrame copy = frame;
-		if (copy.format != NkPixelFormat::NK_PIXEL_RGBA8) {
+		if (copy.format != NkPixelFormat::NK_PixelFormat_RGBA8) {
 			if (!ConvertToRGBA8(copy))
 				return false;
 		}

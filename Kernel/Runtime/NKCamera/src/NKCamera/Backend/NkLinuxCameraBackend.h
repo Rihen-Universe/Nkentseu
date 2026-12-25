@@ -142,7 +142,7 @@ namespace nkentseu {
 								m.height = fs.stepwise.max_height;
 							}
 							m.fps = 30;
-							m.format = NkPixelFormat::NK_PIXEL_YUYV;
+							m.format = NkPixelFormat::NK_PixelFormat_Yuyv;
 							if (m.width > 0 && m.height > 0)
 								dev.modes.PushBack(m);
 							++fs.index;
@@ -216,8 +216,8 @@ namespace nkentseu {
 				mWidth = fmt.fmt.pix.width;
 				mHeight = fmt.fmt.pix.height;
 				mFPS = config.fps;
-				mFormat = (fmt.fmt.pix.pixelformat == V4L2_PIX_FMT_YUYV) ? NkPixelFormat::NK_PIXEL_YUYV
-																		 : NkPixelFormat::NK_PIXEL_MJPEG;
+				mFormat = (fmt.fmt.pix.pixelformat == V4L2_PIX_FMT_YUYV) ? NkPixelFormat::NK_PixelFormat_Yuyv
+																		 : NkPixelFormat::NK_PixelFormat_Mjpeg;
 
 				// FPS
 				struct v4l2_streamparm parm = {};
@@ -318,7 +318,7 @@ namespace nkentseu {
 				uint32 w = f.width, h = f.height;
 				NkVector<uint8> rgb;
 				rgb.Resize(w * h * 3);
-				if (f.format == NkPixelFormat::NK_PIXEL_YUYV) {
+				if (f.format == NkPixelFormat::NK_PixelFormat_Yuyv) {
 					for (uint32 i = 0; i < w * h / 2; ++i) {
 						float y0 = (float)f.data[i * 4] - 16.f, cb = (float)f.data[i * 4 + 1] - 128.f;
 						float y1 = (float)f.data[i * 4 + 2] - 16.f, cr = (float)f.data[i * 4 + 3] - 128.f;
@@ -394,7 +394,7 @@ namespace nkentseu {
 							fallbackReason = "requested video codec unavailable in ffmpeg";
 						} else {
 							char cmd[640];
-							if (mFormat == NkPixelFormat::NK_PIXEL_YUYV) {
+							if (mFormat == NkPixelFormat::NK_PixelFormat_Yuyv) {
 								NkSnprintf(cmd, sizeof(cmd), // std::snprintf avant corr-nkcamera
 											  "ffmpeg -y -f rawvideo -pix_fmt yuyv422 -s %ux%u -r %u -i - "
 											  "-c:v %s \"%s\" 2>/dev/null",
@@ -775,7 +775,7 @@ namespace nkentseu {
 
 				NkVector<uint8> rgb;
 				rgb.Resize(static_cast<uint32>(w) * static_cast<uint32>(h) * 3u);
-				if (frame.format == NkPixelFormat::NK_PIXEL_YUYV) {
+				if (frame.format == NkPixelFormat::NK_PixelFormat_Yuyv) {
 					const usize expected = static_cast<usize>(w) * static_cast<usize>(h) * 2u; // std::size_t avant corr-nkcamera
 					if (frame.data.Size() < expected)
 						return false;
@@ -794,13 +794,13 @@ namespace nkentseu {
 						rgb[i * 6u + 4] = cl(y1 * 1.164f - cb * 0.391f - cr * 0.813f);
 						rgb[i * 6u + 5] = cl(y1 * 1.164f + cb * 2.018f);
 					}
-				} else if (frame.format == NkPixelFormat::NK_PIXEL_RGBA8 ||
-						   frame.format == NkPixelFormat::NK_PIXEL_BGRA8) {
+				} else if (frame.format == NkPixelFormat::NK_PixelFormat_RGBA8 ||
+						   frame.format == NkPixelFormat::NK_PixelFormat_BGRA8) {
 					const usize expected = static_cast<usize>(w) * static_cast<usize>(h) * 4u; // std::size_t avant corr-nkcamera
 					if (frame.data.Size() < expected)
 						return false;
 					for (usize i = 0, o = 0; i < expected; i += 4u, o += 3u) {
-						if (frame.format == NkPixelFormat::NK_PIXEL_RGBA8) {
+						if (frame.format == NkPixelFormat::NK_PixelFormat_RGBA8) {
 							rgb[o] = frame.data[i];
 							rgb[o + 1] = frame.data[i + 1u];
 							rgb[o + 2] = frame.data[i + 2u];
@@ -810,7 +810,7 @@ namespace nkentseu {
 							rgb[o + 2] = frame.data[i];
 						}
 					}
-				} else if (frame.format == NkPixelFormat::NK_PIXEL_RGB8) {
+				} else if (frame.format == NkPixelFormat::NK_PixelFormat_RGB8) {
 					if (frame.data.Size() < rgb.Size())
 						return false;
 					// ::memcpy(rgb.Data(), frame.data.Data(), rgb.Size());   (avant corr-nkcamera)
@@ -839,7 +839,7 @@ namespace nkentseu {
 				NkSnprintf(name, sizeof(name), "frame_%06u", frameIdx); // std::snprintf avant corr-nkcamera
 				const NkString basePath = mRecordImageDir + "/" + NkString(name);
 
-				if (frame.format == NkPixelFormat::NK_PIXEL_MJPEG) {
+				if (frame.format == NkPixelFormat::NK_PixelFormat_Mjpeg) {
 					const NkString jpgPath = basePath + ".jpg";
 					// Avant corr-nkcamera (la bibliothèque C) :
 					// FILE *fp = std::fopen(jpgPath.CStr(), "wb");
@@ -903,7 +903,7 @@ namespace nkentseu {
 					frame.width = mWidth;
 					frame.height = mHeight;
 					frame.format = mFormat;
-					frame.stride = (mFormat == NkPixelFormat::NK_PIXEL_YUYV) ? (mWidth * 2u) : len;
+					frame.stride = (mFormat == NkPixelFormat::NK_PixelFormat_Yuyv) ? (mWidth * 2u) : len;
 					frame.frameIndex = mFrameIdx++;
 					frame.data.Clear();
 					frame.data.Resize(len);
@@ -950,7 +950,7 @@ namespace nkentseu {
 			int mFd = -1;
 			NkCameraState mState = NkCameraState::NK_CameraState_Closed;
 			uint32 mWidth = 0, mHeight = 0, mFPS = 30, mFrameIdx = 0;
-			NkPixelFormat mFormat = NkPixelFormat::NK_PIXEL_YUYV;
+			NkPixelFormat mFormat = NkPixelFormat::NK_PixelFormat_Yuyv;
 			NkString mLastError;
 
 			NkVector<V4L2Buf> mBufs;

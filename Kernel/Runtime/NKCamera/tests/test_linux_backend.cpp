@@ -188,7 +188,7 @@ namespace {
 		NkCameraFrame f;
 		f.width = w;
 		f.height = h;
-		f.format = NkPixelFormat::NK_PIXEL_YUYV;
+		f.format = NkPixelFormat::NK_PixelFormat_Yuyv;
 		f.stride = w * 2u;
 		f.data.Resize(usize(w) * usize(h) * 2u);
 		for (usize i = 0; i < f.data.Size(); ++i)
