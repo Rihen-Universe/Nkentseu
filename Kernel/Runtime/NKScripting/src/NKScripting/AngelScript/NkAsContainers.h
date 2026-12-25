@@ -25,6 +25,7 @@ class asIScriptEngine;
 namespace nkentseu {
 	namespace scripting {
 		/**
+		 * @fn NkAsRegisterContainers
 		 * @brief Enregistre array<T> (et T[]) et les méthodes de texte. `string` (NkString) doit DÉJÀ être enregistré
 		 * (NkAsRegisterCore). Faux : un enregistrement refusé (la configuration du moteur est alors invalide).
 		 * @param engine Le moteur AngelScript à équiper.

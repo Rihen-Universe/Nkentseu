@@ -52,6 +52,7 @@ namespace nkentseu {
 	namespace scripting {
 
 		/**
+		 * @fn NkCreateAngelScriptMachine
 		 * @brief (02/12/2026, scripts-communs-7) La machine AngelScript (NkCreateMachine(« as »)).
 		 * @return Une machine neuve, jamais nulle, à rendre par NkDestroyMachine ; IsReady() est faux si AngelScript
 		 *         n'a pas pu naître.
@@ -60,6 +61,7 @@ namespace nkentseu {
 		NkScriptMachine *NkCreateAngelScriptMachine() noexcept;
 
 		/**
+		 * @fn NkAsRegisterCore
 		 * @brief Le SOCLE commun d'un moteur AngelScript : le type valeur `string` (NkString), sa fabrique de
 		 * constantes, `float min(float, float)` et `float max(float, float)`, dans l'espace global.
 		 * @param engine Le moteur à équiper (avant toute compilation).
@@ -69,6 +71,7 @@ namespace nkentseu {
 		bool NkAsRegisterCore(asIScriptEngine *engine) noexcept;
 
 		/**
+		 * @fn NkAsDepth
 		 * @brief La profondeur du contexte de `machine` au repos : les états empilés par les appels imbriqués,
 		 * plus un si une exécution est en cours. Au repos, après n'importe quel appel (même en erreur), elle vaut 0 :
 		 * un banc la lit après une avalanche et après une réentrance.

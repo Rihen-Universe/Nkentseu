@@ -28,12 +28,14 @@ namespace nkentseu {
 	namespace scripting {
 
 		/**
+		 * @fn NkLuaOpen
 		 * @brief Ouvre un état Lua neuf avec les bibliothèques sûres (base, coroutine, math, string, table, utf8).
 		 * @return L'état, à fermer par lua_close ; nul : échec.
 		 * @ingroup NKScripting
 		 */
 		lua_State *NkLuaOpen() noexcept;
 		/**
+		 * @fn NkLuaProtectedCall
 		 * @brief lua_pcall de `argCount` arguments, `countResults` résultats ; en échec, le message est copié dans `error`
 		 * (tronqué à `size`) et retiré de la pile.
 		 * @param L L'état Lua, la fonction et ses arguments déjà sur la pile.
@@ -47,6 +49,7 @@ namespace nkentseu {
 		bool NkLuaProtectedCall(lua_State *L, int argCount, int countResults, char *error, uint32 size) noexcept;
 
 		/**
+		 * @fn NkCreateLuaMachine
 		 * @brief Crée la machine Lua (celle que rend NkCreateMachine(« lua »)).
 		 * @return La machine, à rendre par NkDestroyMachine.
 		 * @ingroup NKScripting

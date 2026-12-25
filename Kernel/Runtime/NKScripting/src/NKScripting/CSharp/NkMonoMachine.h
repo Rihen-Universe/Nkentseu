@@ -51,6 +51,7 @@ namespace nkentseu {
 	namespace scripting {
 
 		/**
+		 * @fn NkCreateMonoMachine
 		 * @brief Crée la machine C# (celle que rend NkCreateMachine(« cs »)).
 		 * @return Une machine neuve, jamais nulle, à rendre par NkDestroyMachine ; sans Mono, IsReady() est faux.
 		 * @ingroup NKScripting
@@ -65,6 +66,7 @@ namespace nkentseu {
 		// aussi VCRUNTIME140.dll (le redistribuable de Visual C++ 2015+, présent sur la plupart des Windows, non livré).
 
 		/**
+		 * @fn NkMonoSetFolder
 		 * @brief Le dossier de Mono que ce processus prend AVANT tout autre (avant NK_MONO_DOSSIER) : un jeu qui livre
 		 * son Mono (« mono/ » dans ses données) le nomme au chargement, avant son premier script C#.
 		 * @param folder Le dossier qui contient bin\mono-2.0-sgen.dll ; nul ou vide : la recherche ordinaire.
@@ -74,6 +76,7 @@ namespace nkentseu {
 		void NkMonoSetFolder(const char *folder) noexcept;
 
 		/**
+		 * @fn NkMonoFindFolder
 		 * @brief Le dossier de Mono de ce processus, par la recherche de la machine C# : le dossier posé
 		 * (NkMonoSetFolder), puis NK_MONO_DOSSIER, %LOCALAPPDATA%\Programs\Mono\Mono, C:\Program Files\Mono.
 		 * @param folder Reçoit le dossier trouvé (ou le dernier essayé).
@@ -84,12 +87,14 @@ namespace nkentseu {
 		bool NkMonoFindFolder(char *folder, uint32 size) noexcept;
 
 		/**
+		 * @fn NkMonoDeliveredFileCount
 		 * @brief Le nombre de fichiers du sous-ensemble de Mono qu'un jeu livre.
 		 * @return Le nombre de fichiers (les indices de NkMonoDeliveredFile vont de 0 à ce nombre moins un).
 		 * @ingroup NKScripting
 		 */
 		uint32 NkMonoDeliveredFileCount() noexcept;
 		/**
+		 * @fn NkMonoDeliveredFile
 		 * @brief Le i-ème fichier livré, relatif au dossier de Mono, séparé par « / » (« bin/mono-2.0-sgen.dll »...).
 		 * @param i L'indice du fichier.
 		 * @return Le chemin relatif (texte constant) ; nul si `i` dépasse.
@@ -98,6 +103,7 @@ namespace nkentseu {
 		const char *NkMonoDeliveredFile(uint32 i) noexcept;
 
 		/**
+		 * @fn NkMonoDeliver
 		 * @brief Copie le sous-ensemble livré du Mono de cette machine (NkMonoFindFolder) dans `destination`,
 		 * créée au besoin, avec la même arborescence (bin/, lib/mono/4.5/, etc/mono/).
 		 * @param destination Le dossier « mono » du jeu.
@@ -119,6 +125,7 @@ namespace nkentseu {
 		// lib/<abi>/ de l'APK, sinon la copie), puis charge les bibliothèques précompilées.
 
 		/**
+		 * @fn NkMonoSetPrecompiledOutput
 		 * @brief Range désormais chaque bibliothèque C# que la machine de CE processus compile (le module des natives,
 		 * chaque script) dans `folder`, sous le nom de son empreinte : « Base_EMPREINTE.dll », dont l'assemblage porte le
 		 * même nom. L'empreinte (FNV-1a 64, 16 chiffres hexadécimaux) couvre le texte compilé ET le nom des
@@ -134,6 +141,7 @@ namespace nkentseu {
 		void NkMonoSetPrecompiledOutput(const char *folder) noexcept;
 
 		/**
+		 * @fn NkMonoSetAndroidFolder
 		 * @brief (03/12/2026, csharp-mobile-web-4) Pose le dossier de Mono pour Android LIVRÉ AVEC L'ÉDITEUR (Rodolf,
 		 * 03/12 : « oui ») : <dépôt>/Applications/UnkenyEditor/data/mono-android/10.0.15. Lu après NK_MONO_ANDROID_DOSSIER
 		 * et avant %LOCALAPPDATA% (NkMonoFindAndroidFolder).
@@ -143,6 +151,7 @@ namespace nkentseu {
 		void NkMonoSetAndroidFolder(const char *folder) noexcept;
 
 		/**
+		 * @fn NkMonoFindAndroidFolder
 		 * @brief Le dossier de Mono pour Android de CETTE machine de construction : NK_MONO_ANDROID_DOSSIER (s'il est
 		 * défini, il est SEUL lu : un banc s'en sert pour simuler un Mono absent), sinon le dossier de l'éditeur
 		 * (NkMonoSetAndroidFolder), sinon %LOCALAPPDATA%\Nkentseu\mono-android\10.0.15. Il contient un dossier par ABI
@@ -155,6 +164,7 @@ namespace nkentseu {
 		bool NkMonoFindAndroidFolder(char *folder, uint32 size) noexcept;
 
 		/**
+		 * @fn NkMonoCopyIfFingerprintDiffers
 		 * @brief (03/12/2026, csharp-mobile-web-4) Copie `of` vers `to` si leur EMPREINTE diffère (avant : la taille
 		 * seule ; un Mono neuf de même taille n'était pas recopié). C'est la copie du joueur Android (les données du jeu
 		 * vers son dossier interne, que Mono lit), écrite pour toutes les plateformes pour qu'un banc la prouve.
@@ -173,6 +183,7 @@ namespace nkentseu {
 											uint32 size) noexcept;
 
 		/**
+		 * @fn NkMonoAndroidFingerprint
 		 * @brief L'empreinte FNV-1a 64 attendue d'un fichier de Mono pour Android (`abi`, `file`) de la version livrée
 		 * (10.0.15), et sa taille.
 		 * @param abi L'ABI (« x86_64 », « arm64-v8a »).
@@ -184,12 +195,14 @@ namespace nkentseu {
 		uint64 NkMonoAndroidFingerprint(const char *abi, const char *file, uint64 *bytes) noexcept;
 
 		/**
+		 * @fn NkMonoAndroidFileCount
 		 * @brief Le nombre de fichiers de Mono qu'un jeu Android emporte PAR ABI.
 		 * @return Le nombre de fichiers (5).
 		 * @ingroup NKScripting
 		 */
 		uint32 NkMonoAndroidFileCount() noexcept;
 		/**
+		 * @fn NkMonoAndroidFile
 		 * @brief Le i-ème fichier de Mono emporté par ABI (« libmonosgen-2.0.so »...).
 		 * @param i L'indice du fichier.
 		 * @return Le nom du fichier (texte constant) ; nul si `i` dépasse.
@@ -198,6 +211,7 @@ namespace nkentseu {
 		const char *NkMonoAndroidFile(uint32 i) noexcept;
 
 		/**
+		 * @fn NkMonoDeliverAndroid
 		 * @brief Copie le Mono pour Android de cette machine (NkMonoFindAndroidFolder) dans `destination`/android/<abi>/,
 		 * pour chaque ABI demandée. (03/12/2026, csharp-mobile-web-4) Chaque fichier lu doit avoir la taille et
 		 * l'empreinte de la table (NkMonoAndroidFingerprint) : un Mono altéré ou d'une autre version est refusé en le

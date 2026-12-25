@@ -38,12 +38,14 @@ namespace nkentseu {
 	namespace scripting {
 
 		/**
+		 * @enum NkValueKind
 		 * @brief Le genre d'une NkValue : rien, réel, entier, booléen, texte, entité du moteur, ou vec2.
 		 * @ingroup NKScripting
 		 */
 		enum class NkValueKind : uint8 { NK_ValueKind_None = 0, NK_ValueKind_Real, NK_ValueKind_Integer, NK_ValueKind_Boolean, NK_ValueKind_Text, NK_ValueKind_Entity, NK_ValueKind_Vec_2 };
 
 		/**
+		 * @struct NkValue
 		 * @brief Une valeur échangée entre le moteur et un script. Un entier reçu d'un script remplit AUSSI `entity`
 		 * (le moteur lit ce qu'il attend : `x` pour un nombre, `entity` pour une entité).
 		 * @note Un texte reçu n'est valide que pendant l'appel.
@@ -62,12 +64,14 @@ namespace nkentseu {
 				const char *text = nullptr;
 
 				/**
+				 * @fn Real
 				 * @brief Fabrique une valeur réelle.
 				 * @param v Le nombre.
 				 * @return Une valeur de genre NK_ValueKind_Real, `x` = v.
 				 */
 				static NkValue Real(float64 v) noexcept;
 				/**
+				 * @fn Integer
 				 * @brief Fabrique une valeur entière.
 				 * @param v L'entier.
 				 * @return Une valeur de genre NK_ValueKind_Integer : `x` = v converti en réel, et `entity` = v (un entier
@@ -75,12 +79,14 @@ namespace nkentseu {
 				 */
 				static NkValue Integer(int64 v) noexcept;
 				/**
+				 * @fn Boolean
 				 * @brief Fabrique un booléen.
 				 * @param v Vrai ou faux.
 				 * @return Une valeur de genre NK_ValueKind_Boolean, `x` = 1 ou 0.
 				 */
 				static NkValue Boolean(bool v) noexcept;
 				/**
+				 * @fn Text
 				 * @brief Fabrique un texte, sans le copier.
 				 * @param t Le texte (nul devient « »).
 				 * @return Une valeur de genre NK_ValueKind_Text qui pointe sur `t`.
@@ -88,12 +94,14 @@ namespace nkentseu {
 				 */
 				static NkValue Text(const char *t) noexcept;
 				/**
+				 * @fn Entity
 				 * @brief Fabrique une entité du moteur (un entier opaque).
 				 * @param e L'identifiant de l'entité.
 				 * @return Une valeur de genre NK_ValueKind_Entity : `entity` = e, et `x` = e converti en réel.
 				 */
 				static NkValue Entity(uint64 e) noexcept;
 				/**
+				 * @fn Vec2
 				 * @brief Fabrique un vec2.
 				 * @param vx La composante x.
 				 * @param vy La composante y.
@@ -101,6 +109,7 @@ namespace nkentseu {
 				 */
 				static NkValue Vec2(float64 vx, float64 vy) noexcept;
 				/**
+				 * @fn IsTrue
 				 * @brief Dit si la valeur compte pour vraie.
 				 * @return Pour un texte : non nul et non vide. Sinon : `x` non nul ou `entity` non nulle.
 				 */
@@ -110,6 +119,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @typedef NkNativeFunction
 		 * @brief Une fonction NATIVE : lit `args`, écrit `result` (NK_ValueKind_None : rien à rendre). false : une erreur, que la
 		 * machine lève dans le script (le texte : `result.text` s'il est posé).
 		 * @ingroup NKScripting
@@ -117,6 +127,7 @@ namespace nkentseu {
 		using NkNativeFunction = bool (*)(void *data, const NkValue *args, uint32 argCount, NkValue &result);
 
 		/**
+		 * @struct NkNative
 		 * @brief Une native à poser dans une machine : son nom dans le script, sa fonction, et une donnée rendue à
 		 *        chaque appel.
 		 * @ingroup NKScripting
@@ -131,6 +142,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @enum NkCallResult
 		 * @brief Le résultat d'un appel de méthode : erreur (-1), méthode absente (0), méthode faite (1).
 		 * @note Une méthode absente n'est pas une erreur : le moteur appelle sans savoir ce que la classe déclare.
 		 * @ingroup NKScripting
@@ -138,6 +150,7 @@ namespace nkentseu {
 		enum class NkCallResult : int8 { NK_CallResult_Error = -1, NK_CallResult_Missing = 0, NK_CallResult_Done = 1 };
 
 		/**
+		 * @class NkScriptMachine
 		 * @brief La machine d'un langage de script (Lua, Python, AngelScript, C#) : natives, chargement, instances,
 		 *        appels par nom, dernière erreur.
 		 * @note Une machine n'est pas multi-fils : un seul fil l'appelle.
@@ -161,17 +174,20 @@ namespace nkentseu {
 				virtual ~NkScriptMachine() noexcept = default;
 
 				/**
+				 * @fn Language
 				 * @brief Le nom court du langage de la machine.
 				 * @return « lua », « py », « as » ou « cs ».
 				 */
 				[[nodiscard]] virtual const char *Language() const noexcept = 0;
 				/**
+				 * @fn IsReady
 				 * @brief Dit si la machine est née (son langage s'est ouvert).
 				 * @return Faux : la machine n'a pas pu naître (LastError dit pourquoi).
 				 */
 				[[nodiscard]] virtual bool IsReady() const noexcept = 0;
 
 				/**
+				 * @fn SetNatives
 				 * @brief Pose les natives dans le module `module` (Lua : une table globale ; Python : un module), et la
 				 * fonction `declare` (« Script ») qui DÉCLARE une classe là où le langage en a besoin (Lua :
 				 * `local Porte = unkeny.Script("Porte")`). À appeler avant Load.
@@ -185,6 +201,7 @@ namespace nkentseu {
 				virtual bool SetNatives(const char *module, const char *declare, const NkNative *natives,
 										  uint32 count) noexcept = 0;
 				/**
+				 * @fn Load
 				 * @brief Exécute `source` : ses classes deviennent connues. `nameSection` nomme le texte dans les erreurs.
 				 * @param nameSection Le nom du texte, repris dans les messages d'erreur (souvent le chemin du fichier).
 				 * @param source Le texte source, terminé par un zéro.
@@ -192,12 +209,14 @@ namespace nkentseu {
 				 */
 				virtual bool Load(const char *nameSection, const char *source) noexcept = 0;
 				/**
+				 * @fn HasClass
 				 * @brief Dit si un texte chargé a déclaré cette classe.
 				 * @param className Le nom de la classe.
 				 * @return Vrai si la classe est connue de la machine.
 				 */
 				[[nodiscard]] virtual bool HasClass(const char *className) const noexcept = 0;
 				/**
+				 * @fn Create
 				 * @brief Crée une instance de la classe `className`.
 				 * @param className Le nom de la classe.
 				 * @return L'instance, opaque, à rendre par Release ; nul : classe inconnue ou constructeur en échec
@@ -205,11 +224,13 @@ namespace nkentseu {
 				 */
 				virtual void *Create(const char *className) noexcept = 0;
 				/**
+				 * @fn Release
 				 * @brief Libère une instance créée par Create.
 				 * @param instance L'instance rendue par Create ; elle ne sert plus après l'appel.
 				 */
 				virtual void Release(void *instance) noexcept = 0;
 				/**
+				 * @fn Call
 				 * @brief Appelle la méthode `method` de `instance`, par son nom.
 				 * @param instance L'instance (rendue par Create).
 				 * @param method Le nom de la méthode.
@@ -221,6 +242,7 @@ namespace nkentseu {
 				virtual NkCallResult Call(void *instance, const char *method, const NkValue *args,
 										uint32 count) noexcept = 0;
 				/**
+				 * @fn CallWithValue
 				 * @brief (10/12/2026, nkora-lua-7) Appelle `method` comme Call, et rend dans `output` la VALEUR que la
 				 *        méthode rend (le Blueprint lit ainsi une valeur calculée par un script Lua, Python, AngelScript ou
 				 *        C#). NK_ValueKind_None : la méthode ne rend rien, ou un genre que NkValue ne dit pas (une table, un objet).
@@ -241,6 +263,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn LastError
 				 * @brief La dernière erreur de la machine, en texte.
 				 * @return Un texte gardé par la machine (vide si aucune erreur), au plus kErrorSize octets.
 				 */
@@ -248,6 +271,7 @@ namespace nkentseu {
 					return mError;
 				}
 				/**
+				 * @fn CurrentLine
 				 * @brief (02/12/2026, scripts-communs-12) La LIGNE du script qui appelle la native en cours (1 = la
 				 *        première) ; 0 : aucune, ou une machine qui ne sait pas la dire. L'hôte la met dans un refus
 				 *        nommé (Unkeny : Send vers une cible introuvable). Lua et AngelScript la disent.
@@ -276,6 +300,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkCreateMachine
 		 * @brief Crée une machine du langage `language`.
 		 * @param language « lua », « py », « as » ou « cs » ; un point devant est accepté (« .lua », « .py »).
 		 * @return La machine, à rendre par NkDestroyMachine ; nul : langage inconnu, ou absent de cette construction.
@@ -283,12 +308,14 @@ namespace nkentseu {
 		 */
 		NkScriptMachine *NkCreateMachine(const char *language) noexcept;
 		/**
+		 * @fn NkDestroyMachine
 		 * @brief Détruit une machine créée par NkCreateMachine.
 		 * @param machine La machine (nul : rien à faire).
 		 * @ingroup NKScripting
 		 */
 		void NkDestroyMachine(NkScriptMachine *machine) noexcept;
 		/**
+		 * @fn NkLanguageFromName
 		 * @brief Le langage d'un nom de script : « lua:Porte » ou « Contenu/Scripts/Porte.lua » -> « lua ».
 		 * @param name Le nom : un préfixe « lua: », « py: », « as: », « cs: », ou un chemin avec son extension.
 		 * @return « lua », « py », « as » ou « cs » (texte constant) ; nul si le nom ne dit aucun langage.
@@ -297,6 +324,7 @@ namespace nkentseu {
 		const char *NkLanguageFromName(const char *name) noexcept;
 
 		/**
+		 * @fn NkClassParent
 		 * @brief (02/12/2026, scripts-communs-11) L'HÉRITAGE ENTRE FICHIERS : la classe PARENTE que `source` donne à
 		 *        `className`, écrite à la manière du langage : Python « class Classe(Parent): », C# et AngelScript
 		 *        « class Classe : Parent ». Lua n'écrit pas de parent dans la déclaration (une métatable, posée par le
@@ -313,6 +341,7 @@ namespace nkentseu {
 		bool NkClassParent(const char *source, const char *className, const char *language, char *parent, uint32 size) noexcept;
 
 		/**
+		 * @fn NkSectionClassName
 		 * @brief Le nom de CLASSE d'une section : « Contenu/Scripts/Porte.lua » -> « Porte » ; « lua:Porte » -> « Porte ».
 		 * @param section Le nom de la section (chemin ou « langage:Classe ») ; nul donne un nom vide.
 		 * @param className Reçoit le nom de la classe (terminé par un zéro).

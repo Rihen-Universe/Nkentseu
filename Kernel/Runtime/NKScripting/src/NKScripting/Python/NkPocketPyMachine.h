@@ -46,6 +46,7 @@ namespace nkentseu {
 		constexpr int kPySlots = 16;
 
 		/**
+		 * @fn NkPyTakeSlot
 		 * @brief Prend une place libre de PocketPy pour `owner` ; initialise PocketPy au premier appel.
 		 * @param owner Le propriétaire de la place (un hôte de Noge ou une machine).
 		 * @param kind Son genre : kPyNogeKind ou kPyMachineKind.
@@ -54,12 +55,14 @@ namespace nkentseu {
 		 */
 		int NkPyTakeSlot(void *owner, uint32 kind) noexcept;
 		/**
+		 * @fn NkPyReleaseSlot
 		 * @brief Rend la place (l'appelant a remis sa machine à zéro : py_resetvm).
 		 * @param slot La place rendue par NkPyTakeSlot.
 		 * @ingroup NKScripting
 		 */
 		void NkPyReleaseSlot(int slot) noexcept;
 		/**
+		 * @fn NkPyOwner
 		 * @brief Le propriétaire de la place, s'il est de ce genre.
 		 * @param slot La place.
 		 * @param kind Le genre attendu : kPyNogeKind ou kPyMachineKind.
@@ -69,6 +72,7 @@ namespace nkentseu {
 		void *NkPyOwner(int slot, uint32 kind) noexcept;
 
 		/**
+		 * @fn NkCreatePocketPyMachine
 		 * @brief Crée la machine Python (celle que rend NkCreateMachine(« py »)).
 		 * @return La machine, à rendre par NkDestroyMachine.
 		 * @ingroup NKScripting
@@ -76,6 +80,7 @@ namespace nkentseu {
 		NkScriptMachine *NkCreatePocketPyMachine() noexcept;
 
 		/**
+		 * @fn NkPyStackHeight
 		 * @brief (02/12/2026, scripts-communs-6) La hauteur de la pile de PocketPy de `machine`, comptée depuis sa
 		 * naissance (en valeurs). Après chaque Load, Create, Call, même en erreur, elle revient à 0 : un banc
 		 * la lit avant et après une avalanche d'appels.
