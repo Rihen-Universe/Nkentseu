@@ -1,0 +1,13 @@
+=== Version de NKCore ===
+Cadre     : NKCore v1.0.0
+API       : 1.0.0 (codée : 16777216)
+Numéro    : 0
+chemin de repli (avant 1.2.0)
+aucun contournement
+encodage : 1.2.3 -> 16908291, 1.0.0 < 1.2.3 : oui
+stable : 42, interne : 42
+=== Rapport de compatibilité NKCore ===
+Version du cadre : 1.0.0
+Version de l'API : 1.0.0
+Fonction X (1.2.0 ou plus) : non
+Fonction Y (1.0.0 ou plus) : oui

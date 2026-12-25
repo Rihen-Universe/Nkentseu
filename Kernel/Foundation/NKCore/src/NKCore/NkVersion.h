@@ -45,7 +45,8 @@
  *  - PATCH : Corrections de bugs rétrocompatibles
  *
  * @see https://semver.org/
- * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkVersion.md
+ * @note Exemple compilé : Docs/exemples/Foundation/NKCore/version.cpp (les fragments de a_compiler/NkVersion.md)
+ * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkVersion.md (trace des fragments)
  */
 
 /**

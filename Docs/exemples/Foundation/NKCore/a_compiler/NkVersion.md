@@ -11,6 +11,13 @@ portable et maintenable, avec support pour les checks conditionnels.
 
 ## Exemple 1 : Affichage des informations de version au runtime
 
+**Compilés le 25/12/2026 : `../version.cpp`** (sortie vérifiée par `../version.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+`NkFoundationLog.h`, `NK_FOUNDATION_LOG_*`, `printf`/`<cstdio>`, `NKENTSEU_API_VERSION_AT_LEAST` et les fonctions `CoreInitialize*` des fragments n'existent pas : l'exemple affiche avec NkPrintln et teste la version avec `NKENTSEU_VERSION_AT_LEAST` / `NKENTSEU_VERSION_EQUALS`.
+`NKENTSEU_API_EXPERIMENTAL` ajoute un avertissement d'obsolescence à chaque appel : n'appelle pas une telle fonction si tu veux zéro avertissement.
+La date de construction (`NKENTSEU_BUILD_TIMESTAMP`) change à chaque compilation : ne la compare jamais dans un test.
+
 ```cpp fragment
 #include "NKCore/NkVersion.h"
 #include "NKPlatform/NkFoundationLog.h"
