@@ -549,7 +549,7 @@ namespace nkentseu {
 			 *   - Recommandé pour un développement plus sûr sans impact production
 			 */
 			template <typename T> T &GetChecked() {
-				NK_ASSERT(HoldsAlternative<T>());
+				NKENTSEU_ASSERT(HoldsAlternative<T>());
 				return Get<T>();
 			}
 
@@ -559,7 +559,7 @@ namespace nkentseu {
 			 * @return Référence const vers la valeur
 			 */
 			template <typename T> const T &GetChecked() const {
-				NK_ASSERT(HoldsAlternative<T>());
+				NKENTSEU_ASSERT(HoldsAlternative<T>());
 				return Get<T>();
 			}
 

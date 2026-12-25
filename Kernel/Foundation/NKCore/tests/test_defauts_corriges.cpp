@@ -35,3 +35,10 @@ TEST_CASE(NKCoreDefauts, DebugBreakIfActifEnDebogage) {
 	ASSERT_TRUE(true);
 #endif
 }
+
+// NkVariant::GetChecked<T>() appelait NK_ASSERT, macro qui n'existe pas (c'est NKENTSEU_ASSERT) : toute instanciation
+// échouait à la compilation. Avant la correction ce fichier ne compilait pas.
+TEST_CASE(NKCoreDefauts, VariantGetCheckedCompile) {
+	NkVariant<nk_int32, bool> v(static_cast<nk_int32>(42));
+	ASSERT_EQUAL(42, v.GetChecked<nk_int32>());
+}
