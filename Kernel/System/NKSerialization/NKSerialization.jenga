@@ -98,6 +98,9 @@ with project("NKSerialization"):
             # test le dit, la sous-suite l ajoute (2026-09-04).
             includedirs(["%{NKMath.location}/src"])  # absolu, meme sous filtre (Jenga 2.6.2 : le filtre sautait l expansion, pas la sous-suite)
             links(["NKMath"])
+            # (25/12/2026) Avant : links(["NKMath"]) SEUL. Lier ne fait pas construire : dans un arbre neuf, NKMath.lib
+            # n existait pas et le lien echouait (« cannot find -lNKMath »). La dependance est declaree.
+            dependson(["NKMath"])
         with test("ReflectObjContainer"):
             testfiles(["tests/test_reflect_objcontainer.cpp"])
             testownmain()

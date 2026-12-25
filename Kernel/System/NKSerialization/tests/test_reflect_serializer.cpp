@@ -117,9 +117,15 @@ static void WireReflection() {
 
 	// Enregistre la propriete transiente "cacheToken" avec le flag NK_PropertyFlags_Transient.
 	// Statique : creee une seule fois ; AddProperty deduplique par nom.
+	// (25/12/2026) Entity est réfléchie (virtual GetClass()) : elle n'est pas de disposition standard, et cet offsetof
+	// écrit à la main donnait -Winvalid-offsetof. Même sourdine locale, pour la même raison, que dans
+	// NKENTSEU_REFLECT_PROPERTY_FLAGS (NkRegistry.h) ; la déclaration elle-même ne change pas.
+	NKENTSEU_DISABLE_WARNING_PUSH
+	NKENTSEU_DISABLE_WARNING_CLANG("-Winvalid-offsetof")
 	static reflection::NkProperty s_cacheTokenProp("cacheToken", reflection::NkTypeOf<nk_int32>(),
 												   offsetof(Entity, cacheToken),
 												   static_cast<nk_uint32>(reflection::NkPropertyFlags::NK_PropertyFlags_Transient));
+	NKENTSEU_DISABLE_WARNING_POP
 	const_cast<reflection::NkClass &>(entityClass).AddProperty(&s_cacheTokenProp);
 
 	reflection::NkRegistry::Get().RegisterClass(&entityClass);
