@@ -34,7 +34,8 @@
  * @brief Le verrou lecteur-rédacteur : plusieurs lecteurs ensemble, ou un seul rédacteur.
  * @ingroup ThreadingPrimitives
  * @note Exemple compilé : Docs/exemples/System/NKThreading/lecture_ecriture.cpp
- * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkReaderWriterLock.md
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/lecteurs_ecrivain.cpp (les fragments de a_compiler/NkReaderWriterLock.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkReaderWriterLock.md (trace des fragments)
  */
 
 #pragma once

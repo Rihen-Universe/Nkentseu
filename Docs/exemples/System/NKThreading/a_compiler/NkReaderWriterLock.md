@@ -6,6 +6,30 @@ Déplacés le 24/12/2026 depuis la fin de `Kernel/System/NKThreading/src/NKThrea
 compilé : chaque bloc est un fragment, à vérifier avant usage. Les compiler et les ranger avec les exemples
 compilés du module reste à faire.
 
+**Compilés le 25/12/2026 : `../lecteurs_ecrivain.cpp`** (sortie vérifiée par `../lecteurs_ecrivain.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- `Optional`, `nullopt`, `std::unordered_map`, `std::string`, `std::function`, `std::shared_ptr`, `std::make_shared`,
+  `std::move`, `std::atomic`, `std::vector`, `std::this_thread`, `std::chrono`, `std::max`, `gtest`, `NK_LOG_DEBUG`,
+  `NKCore/NkLogger.h` : la bibliothèque standard n'entre pas dans le code Nkentseu, ni `Optional`, et `NKCore/NkLogger.h`
+  n'existe pas ; `NkVector`, `NkString`, des types appelables en paramètres de modèle, `NkSharedPtr` (NKMemory, dans
+  `nkentseu::memory`), `NkAtomic` à la place ;
+- exemple 7 : `NkThreadPool::ParallelFor(nombre, fonction, grain)` existe mais RENVOIE AUSSITÔT (il met les morceaux
+  en file) ; il n'y a pas de `pool.Join()` : l'attente se fait par `Shutdown()` (qui exécute les tâches restantes) ;
+- exemple 5 : la boucle `while (true)` du lecteur continu n'a pas de sortie (le fragment « ... cleanup ... » n'arrête
+  jamais le fil) ; l'exemple compilé montre la prévention de la famine par une mesure déterministe (un nouvel
+  `TryLockRead()` échoue dès qu'un écrivain attend, puis l'écrivain passe) ;
+- exemple 8 : `maxConcurrent = std::max(...)` n'est pas atomique (course) ; l'exemple utilise `CompareExchangeWeak` de
+  `NkAtomic` ; l'égalité `maxConcurrent == 8` exigée par la page n'est pas garantie (dépend de l'ordonnancement) :
+  l'exemple n'affirme que « au moins 2 lecteurs en même temps » ;
+- exemple 10 : `LockRead()` et `LockWrite()` ne sont pas virtuels, et les gardes `NkReadLock`/`NkWriteLock` appellent le verrou
+  de base : l'enveloppe instrumentée n'est PAS vue par les gardes, contrairement à « Logging géré par le lock lui-même »
+  (mesuré : le garde ne compte pas) ;
+- exemple 9 est du CMake (écarté) ; exemple 11 : « NkReadLock est un alias vers NkReadLock » est une phrase vide (la
+  phrase juste : `NkSharedLock` est l'alias de `NkReadLock`) ; exemple 12 : texte de conception, non compilable ;
+  `ReadWithStaleData`, `QueueForLaterUpdate`, `PerformCriticalUpdate`, `ModifyData`, `ReadData`, `PrepareData`,
+  `ApplyUpdate`, `LookupInSharedData`, `Key`, `Value`, `Data` : noms non définis, remplacés par de petits corps réels.
+
 ```cpp fragment
 // ---------------------------------------------------------------------
 // Exemple 1 : Cache thread-safe avec lectures fréquentes

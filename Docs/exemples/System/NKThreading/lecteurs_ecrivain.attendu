@@ -1,0 +1,10 @@
+cache : sommes 600 600 600 600, taille 5 puis 0, clé absente trouvée : non
+configuration : langue = en, thème = sombre, inconnue = «  »
+lecture libre oui, occupée non, mise à jour occupée non, libre oui ; lectures obsolètes 1, mises à jour reportées 1, lectures faites 1
+copie à l'écriture : l'ancien instantané a 0 valeur(s), le nouveau 1 (dernière 42)
+un écrivain en attente fait refuser les nouveaux lecteurs, puis passe : oui
+après écriture 4, lecture 4, lecture exclusive 4, écriture efficace -> 40 ; lecture non bloquante : libre oui (40), occupée non
+lectures parallèles de 100 clés : somme des doubles 9900
+lecteurs simultanés : au moins 2 en même temps : oui
+exclusivité de l'écrivain : lecteurs entrés pendant l'écriture : 0
+verrou « VerrouConfiguration » : 1 lecture(s) et 1 écriture(s) comptées (le garde n'est pas compté)
