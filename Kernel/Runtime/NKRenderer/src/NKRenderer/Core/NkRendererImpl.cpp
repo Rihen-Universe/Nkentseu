@@ -811,7 +811,7 @@ namespace nkentseu {
 			if (h > 0)
 				mCfg.height = h;
 
-			mCmd = mDevice->CreateCommandBuffer(NkCommandBufferType::NK_GRAPHICS);
+			mCmd = mDevice->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Graphics);
 			if (!mCmd || !mCmd->IsValid()) {
 				logger.Errorf("[NkRenderer] CommandBuffer fail\n");
 				return false;
@@ -1171,9 +1171,9 @@ namespace nkentseu {
 			NkGraphResId colorId;
 			if (mFinalColorOverride.IsValid()) {
 				NkTextureDesc fd = NkTextureDesc::RenderTarget(mCfg.width, mCfg.height, mDevice->GetSwapchainFormat());
-				colorId = g.ImportTexture("Swapchain", mFinalColorOverride, NkResourceState::NK_SHADER_READ, fd);
+				colorId = g.ImportTexture("Swapchain", mFinalColorOverride, NkResourceState::NK_ResourceState_Shader_Read, fd);
 			} else {
-				colorId = g.ImportTexture("Swapchain", NkTextureHandle{}, NkResourceState::NK_PRESENT);
+				colorId = g.ImportTexture("Swapchain", NkTextureHandle{}, NkResourceState::NK_ResourceState_Present);
 			}
 
 			// Cible 3D : si POST_PROCESS active → HDR transient ; sinon ecrit directement dans Swapchain.
@@ -1183,7 +1183,7 @@ namespace nkentseu {
 				mainDepth = g.CreateTransient("MainDepth", NkTextureDesc::DepthStencil(RenduW(), RenduH()));
 				if (hasPP) {
 					mainColor = g.CreateTransient(
-						"HDR", NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_RGBA16_FLOAT));
+						"HDR", NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_GPUFormat_RGBA16_Float));
 				}
 			}
 
@@ -1210,10 +1210,10 @@ namespace nkentseu {
 						.SetAlwaysExecute(true) // outputs hors-graph (FBO interne au ShadowSystem)
 						.Execute([this](NkICommandBuffer *cmd) { mShadow->RenderAllShadows(cmd); });
 				} else {
-					atlasOmbres = g.ImportTexture("ShadowAtlas", atlas, NkResourceState::NK_SHADER_READ);
+					atlasOmbres = g.ImportTexture("ShadowAtlas", atlas, NkResourceState::NK_ResourceState_Shader_Read);
 					auto &sp = g.AddPass("Shadows", NkPassType::NK_PassType_Shadow);
 					if (!kOmbresMutation)
-						sp.WritesExterne(atlasOmbres, NkResourceState::NK_SHADER_READ);
+						sp.WritesExterne(atlasOmbres, NkResourceState::NK_ResourceState_Shader_Read);
 					sp.Execute([this](NkICommandBuffer *cmd) { mShadow->RenderAllShadows(cmd); });
 				}
 			}
@@ -1232,17 +1232,17 @@ namespace nkentseu {
 			NkGraphResId ssrPasseIds[4] = {NK_INVALID_RES_ID, NK_INVALID_RES_ID, NK_INVALID_RES_ID, NK_INVALID_RES_ID};
 			if (useDeferred) {
 				NkGraphResId gbufA = g.CreateTransient(
-					"GBufAlbedo", NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_RGBA8_UNORM));
+					"GBufAlbedo", NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_GPUFormat_RGBA8_Unorm));
 				NkGraphResId gbufN = g.CreateTransient(
-					"GBufNormal", NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_RGBA16_FLOAT));
+					"GBufNormal", NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_GPUFormat_RGBA16_Float));
 				NkGraphResId gbufE = g.CreateTransient(
-					"GBufEmissive", NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_RGBA16_FLOAT));
+					"GBufEmissive", NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_GPUFormat_RGBA16_Float));
 
 				auto &geom = g.AddPass("DeferredGeom", NkPassType::NK_PassType_Geometry);
-				geom.SetColor(0, gbufA, NkLoadOp::NK_CLEAR, {0.f, 0.f, 0.f, 0.f})
-					.SetColor(1, gbufN, NkLoadOp::NK_CLEAR, {0.5f, 0.5f, 1.f, 1.f})
-					.SetColor(2, gbufE, NkLoadOp::NK_CLEAR, {0.f, 0.f, 0.f, 1.f})
-					.SetDepth(mainDepth, NkLoadOp::NK_CLEAR, 1.f);
+				geom.SetColor(0, gbufA, NkLoadOp::NK_LoadOp_Clear, {0.f, 0.f, 0.f, 0.f})
+					.SetColor(1, gbufN, NkLoadOp::NK_LoadOp_Clear, {0.5f, 0.5f, 1.f, 1.f})
+					.SetColor(2, gbufE, NkLoadOp::NK_LoadOp_Clear, {0.f, 0.f, 0.f, 1.f})
+					.SetDepth(mainDepth, NkLoadOp::NK_LoadOp_Clear, 1.f);
 				geom.Execute([this](NkICommandBuffer *cmd) { mRender3D->FlushDeferredGeometry(cmd); });
 
 				auto &lit = g.AddPass("DeferredLight", NkPassType::NK_PassType_Post_Process);
@@ -1261,7 +1261,7 @@ namespace nkentseu {
 				// La valeur qui etait ecrite ici est justement le DEFAUT de
 				// mClearColor : rien ne change tant qu'on ne demande pas autre
 				// chose.
-				lit.SetColor(0, mainColor, NkLoadOp::NK_CLEAR, mClearColor);
+				lit.SetColor(0, mainColor, NkLoadOp::NK_LoadOp_Clear, mClearColor);
 				lit.Execute([this, gbufA, gbufN, gbufE, mainDepth](NkICommandBuffer *cmd) {
 					mRender3D->RenderDeferredLighting(cmd, mRenderGraph->GetResourceTexture(gbufA),
 													  mRenderGraph->GetResourceTexture(gbufN),
@@ -1272,8 +1272,8 @@ namespace nkentseu {
 				// Reste en FORWARD par-dessus le HDR (skybox, instancies, skins,
 				// grille, transparents, debug) avec la MEME depth (LOAD).
 				auto &fwd = g.AddPass("ForwardRest", NkPassType::NK_PassType_Geometry);
-				fwd.SetColor(0, mainColor, NkLoadOp::NK_LOAD)
-					.SetDepth(mainDepth, NkLoadOp::NK_LOAD);
+				fwd.SetColor(0, mainColor, NkLoadOp::NK_LoadOp_Load)
+					.SetDepth(mainDepth, NkLoadOp::NK_LoadOp_Load);
 				if (atlasOmbres != NK_INVALID_RES_ID) // (19/12/2026, rendu-tr-socle-13) A2 : les transparents lisent l'atlas
 					fwd.Reads(atlasOmbres);
 				fwd.Execute([this](NkICommandBuffer *cmd) { mRender3D->FlushForwardRest(cmd); });
@@ -1286,7 +1286,7 @@ namespace nkentseu {
 				const uint32 ms = MsaaEffectif(hasPP);
 				mMsaaActif = ms;
 				if (ms > 1) {
-					NkTextureDesc cd = NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_RGBA16_FLOAT);
+					NkTextureDesc cd = NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_GPUFormat_RGBA16_Float);
 					cd.samples = (NkSampleCount)ms;
 					cd.debugName = "HDR_MS";
 					NkTextureDesc dd = NkTextureDesc::DepthStencil(RenduW(), RenduH());
@@ -1295,14 +1295,14 @@ namespace nkentseu {
 					const NkGraphResId hdrMS = g.CreateTransient("HDR_MS", cd);
 					const NkGraphResId depthMS = g.CreateTransient("MainDepth_MS", dd);
 					auto &geom = g.AddPass("Geometry", NkPassType::NK_PassType_Geometry);
-					geom.SetColor(0, hdrMS, NkLoadOp::NK_CLEAR, mClearColor).SetDepth(depthMS, NkLoadOp::NK_CLEAR, 1.f);
+					geom.SetColor(0, hdrMS, NkLoadOp::NK_LoadOp_Clear, mClearColor).SetDepth(depthMS, NkLoadOp::NK_LoadOp_Clear, 1.f);
 					if (atlasOmbres != NK_INVALID_RES_ID) // (19/12/2026, rendu-tr-socle-13) A2 : la scene lit l'atlas
 						geom.Reads(atlasOmbres);
 					geom.Execute([this](NkICommandBuffer *cmd) { mRender3D->Flush(cmd); });
 					auto &rs = g.AddPass("MSAA_Resolve", NkPassType::NK_PassType_Post_Process);
 					rs.Reads(hdrMS);
 					rs.Reads(depthMS);
-					rs.SetColor(0, mainColor, NkLoadOp::NK_CLEAR, mClearColor).SetDepth(mainDepth, NkLoadOp::NK_CLEAR, 1.f);
+					rs.SetColor(0, mainColor, NkLoadOp::NK_LoadOp_Clear, mClearColor).SetDepth(mainDepth, NkLoadOp::NK_LoadOp_Clear, 1.f);
 					rs.Execute([this, hdrMS, depthMS, ms](NkICommandBuffer *cmd) {
 						if (mPostProcess)
 							(void)mPostProcess->RunResolveMSInPass(cmd, mRenderGraph->GetResourceTexture(hdrMS),
@@ -1315,7 +1315,7 @@ namespace nkentseu {
 						for (uint32 n = 0; n < 4u; ++n) {
 							auto sd = NkTextureDesc::RenderTarget(NkRefletsEcran::TailleNiveau(RenduW(), n),
 																  NkRefletsEcran::TailleNiveau(RenduH(), n),
-																  NkGPUFormat::NK_RGBA16_FLOAT);
+																  NkGPUFormat::NK_GPUFormat_RGBA16_Float);
 							sd.debugName = kNomsSsr[n];
 							ssrIds[n] = g.CreateTransient(kNomsSsr[n], sd);
 						}
@@ -1329,7 +1329,7 @@ namespace nkentseu {
 							for (uint32 n = 0; n < 4u; ++n) {
 								const uint32 tw = n == 1u ? NkRefletsEcran::TailleDemi(RenduW()) : RenduW();
 								const uint32 th = n == 1u ? NkRefletsEcran::TailleDemi(RenduH()) : RenduH();
-								auto pdsc = NkTextureDesc::RenderTarget(tw, th, NkGPUFormat::NK_RGBA16_FLOAT);
+								auto pdsc = NkTextureDesc::RenderTarget(tw, th, NkGPUFormat::NK_GPUFormat_RGBA16_Float);
 								pdsc.debugName = kNomsPasse[n];
 								ssrPasseIds[n] = g.CreateTransient(kNomsPasse[n], pdsc);
 								if (ssrPasseIds[n] == NK_INVALID_RES_ID)
@@ -1338,8 +1338,8 @@ namespace nkentseu {
 						}
 					}
 					auto &geom = g.AddPass("Geometry", NkPassType::NK_PassType_Geometry);
-					geom.SetColor(0, mainColor, NkLoadOp::NK_CLEAR, mClearColor)
-						.SetDepth(mainDepth, NkLoadOp::NK_CLEAR, 1.f);
+					geom.SetColor(0, mainColor, NkLoadOp::NK_LoadOp_Clear, mClearColor)
+						.SetDepth(mainDepth, NkLoadOp::NK_LoadOp_Clear, 1.f);
 					if (atlasOmbres != NK_INVALID_RES_ID) // (19/12/2026, rendu-tr-socle-13) A2 : la scene lit l'atlas
 						geom.Reads(atlasOmbres);
 					// (19/12/2026, rendu-tr-socle-13) PERIME depuis A2 : l'atlas est de nouveau dans le graphe (« ShadowAtlas »,
@@ -1357,7 +1357,7 @@ namespace nkentseu {
 						geom.Reads(ssrIds[0]);
 						geom.Reads(ssrPasseIds[3]);
 						if (mSsrMrt) // (15 h 15) la cible des reflets, seconde sortie (normale, rugosite, poids : pbr.frag.nksl)
-							geom.SetColor(1, ssrPasseIds[0], NkLoadOp::NK_CLEAR, {0.f, 0.f, 1.f, 0.f});
+							geom.SetColor(1, ssrPasseIds[0], NkLoadOp::NK_LoadOp_Clear, {0.f, 0.f, 1.f, 0.f});
 						const NkGraphResId s0 = ssrIds[0], sHist = ssrPasseIds[3];
 						geom.Execute([this, s0, sHist](NkICommandBuffer *cmd) {
 							if (mRender3D) {
@@ -1449,11 +1449,11 @@ namespace nkentseu {
 									   (mMasqueReactifPose || mVFX->ADesInstancesADessiner());
 			mMasqueReactifPose = masqueReactif;
 			if (has3D && mainDepth != NK_INVALID_RES_ID && (NkMotionEnabledEnv() || motionPourTAA)) {
-				// auto mdesc = NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_RG16_FLOAT); // (avant trr28)
+				// auto mdesc = NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_GPUFormat_RG16_Float); // (avant trr28)
 				// (lot 6) RGBA16F aussi sous le masque réactif ; avant : masqueFeuillage seul
 				auto mdesc = NkTextureDesc::RenderTarget(RenduW(), RenduH(),
-														 (masqueFeuillage || masqueReactif) ? NkGPUFormat::NK_RGBA16_FLOAT
-																							 : NkGPUFormat::NK_RG16_FLOAT);
+														 (masqueFeuillage || masqueReactif) ? NkGPUFormat::NK_GPUFormat_RGBA16_Float
+																							 : NkGPUFormat::NK_GPUFormat_RG16_Float);
 				mdesc.debugName = "MotionVec";
 				motionId = g.CreateTransient("MotionVec", mdesc);
 				if (motionId != NK_INVALID_RES_ID) {
@@ -1462,8 +1462,8 @@ namespace nkentseu {
 					// bouge ». Un consommateur qui lit un pixel jamais ecrit retombe
 					// alors sur lui-meme, ce qui est conservateur. Effacer a autre
 					// chose fabriquerait du mouvement la ou il n'y a pas de geometrie.
-					mv.SetColor(0, motionId, NkLoadOp::NK_CLEAR, {0.f, 0.f, 0.f, 0.f})
-						.SetDepth(mainDepth, NkLoadOp::NK_LOAD);
+					mv.SetColor(0, motionId, NkLoadOp::NK_LoadOp_Clear, {0.f, 0.f, 0.f, 0.f})
+						.SetDepth(mainDepth, NkLoadOp::NK_LoadOp_Load);
 					// mv.Execute([this](NkICommandBuffer *cmd) { // (avant trr28)
 					// (lot 6) le chemin du masque (RGBA16F) aussi sous le masque réactif ; avant : masqueFeuillage seul
 					const bool cibleMasque = masqueFeuillage || masqueReactif;
@@ -1485,8 +1485,8 @@ namespace nkentseu {
 				// (normale, rugosite, poids), la profondeur de Geometry LUE ; effacee a « pas de reflet » (poids 0)
 				if (mSsrPasse && !mSsrMrt) { // (15 h 15) NK_SSR_PREPASSE=1 seulement : par defaut, la seconde sortie de Geometry
 					auto &gp = g.AddPass("SsrGeo", NkPassType::NK_PassType_Geometry);
-					gp.SetColor(0, ssrPasseIds[0], NkLoadOp::NK_CLEAR, {0.f, 0.f, 1.f, 0.f})
-						.SetDepth(profSsr, NkLoadOp::NK_LOAD);
+					gp.SetColor(0, ssrPasseIds[0], NkLoadOp::NK_LoadOp_Clear, {0.f, 0.f, 1.f, 0.f})
+						.SetDepth(profSsr, NkLoadOp::NK_LoadOp_Load);
 					gp.Execute([this](NkICommandBuffer *cmd) {
 						if (mRender3D && !sSsrEteintParAlternance)
 							mRender3D->FlushSsrGeo(cmd, mRenderGraph->GetPassRenderPass("SsrGeo"));
@@ -1495,7 +1495,7 @@ namespace nkentseu {
 				auto &sp = g.AddPass("SsrPrep", NkPassType::NK_PassType_Post_Process);
 				sp.Reads(hdrSsr);
 				sp.Reads(profSsr);
-				sp.SetColor(0, ssrIds[0], NkLoadOp::NK_CLEAR, {0.f, 0.f, 0.f, 60000.f});
+				sp.SetColor(0, ssrIds[0], NkLoadOp::NK_LoadOp_Clear, {0.f, 0.f, 0.f, 60000.f});
 				sp.Execute([this, hdrSsr, profSsr](NkICommandBuffer *cmd) {
 					if (!mRender3D || sSsrEteintParAlternance)
 						return;
@@ -1514,7 +1514,7 @@ namespace nkentseu {
 					const char *nom = kPassesNiv[n - 1];
 					auto &np = g.AddPass(nom, NkPassType::NK_PassType_Post_Process);
 					np.Reads(src);
-					np.SetColor(0, ssrIds[n], NkLoadOp::NK_CLEAR, {0.f, 0.f, 0.f, 60000.f});
+					np.SetColor(0, ssrIds[n], NkLoadOp::NK_LoadOp_Clear, {0.f, 0.f, 0.f, 60000.f});
 					np.Execute([this, src, sw, sh, nom](NkICommandBuffer *cmd) {
 						if (!sSsrEteintParAlternance)
 							(void)mReflets.RunNivInPass(cmd, mRenderGraph->GetResourceTexture(src), sw, sh,
@@ -1533,7 +1533,7 @@ namespace nkentseu {
 					tp.Reads(idN2);
 					tp.Reads(idN3);
 					tp.Reads(idGeo);
-					tp.SetColor(0, idTrace, NkLoadOp::NK_CLEAR, {0.f, 0.f, 0.f, 0.f});
+					tp.SetColor(0, idTrace, NkLoadOp::NK_LoadOp_Clear, {0.f, 0.f, 0.f, 0.f});
 					tp.Execute([this, idCoul, idN1, idN2, idN3, idGeo](NkICommandBuffer *cmd) {
 						if (!mRender3D || sSsrEteintParAlternance || !mSsrHasPrev)
 							return;
@@ -1551,7 +1551,7 @@ namespace nkentseu {
 					rsp.Reads(idTrace);
 					rsp.Reads(idHist); // le resultat de l'image d'avant (ecrit par SsrStore, declaree apres : pas de cycle)
 					rsp.Reads(idGeo);
-					rsp.SetColor(0, idRes, NkLoadOp::NK_CLEAR, {0.f, 0.f, 0.f, 0.f});
+					rsp.SetColor(0, idRes, NkLoadOp::NK_LoadOp_Clear, {0.f, 0.f, 0.f, 0.f});
 					rsp.Execute([this, idCoul, idTrace, idHist, idGeo](NkICommandBuffer *cmd) {
 						mSsrResolu = false;
 						if (!mRender3D || sSsrEteintParAlternance || !mSsrHasPrev) {
@@ -1571,7 +1571,7 @@ namespace nkentseu {
 					stp.Reads(idRes);
 					stp.Reads(idCoul);
 					stp.Reads(idGeo);
-					stp.SetColor(0, idHist, NkLoadOp::NK_CLEAR, {0.f, 0.f, 0.f, 0.f});
+					stp.SetColor(0, idHist, NkLoadOp::NK_LoadOp_Clear, {0.f, 0.f, 0.f, 0.f});
 					stp.Execute([this, idRes, idCoul, idGeo](NkICommandBuffer *cmd) {
 						if (!mSsrResolu) {
 							mSsrHistValide = false;
@@ -1602,20 +1602,20 @@ namespace nkentseu {
 			//      le reste de l'image). Avant les transparents (VFX) : une vitre devant
 			//      un arbre dessine le laisse voir avec son trait.
 			if (has3D && mRender3D && mRender3D->IsDessinActif() && mainDepth != NK_INVALID_RES_ID) {
-				auto ddesc = NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_RGBA16_FLOAT);
+				auto ddesc = NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_GPUFormat_RGBA16_Float);
 				ddesc.debugName = "DessinMasque";
 				const NkGraphResId masqueId = g.CreateTransient("DessinMasque", ddesc);
 				if (masqueId != NK_INVALID_RES_ID) {
 					auto &dm = g.AddPass("DessinMasque", NkPassType::NK_PassType_Geometry);
-					dm.SetColor(0, masqueId, NkLoadOp::NK_CLEAR, {0.f, 0.f, 0.f, 0.f})
-						.SetDepth(mainDepth, NkLoadOp::NK_LOAD);
+					dm.SetColor(0, masqueId, NkLoadOp::NK_LoadOp_Clear, {0.f, 0.f, 0.f, 0.f})
+						.SetDepth(mainDepth, NkLoadOp::NK_LoadOp_Load);
 					dm.Execute([this](NkICommandBuffer *cmd) {
 						if (mRender3D)
 							mRender3D->RenderDessinMasque(cmd);
 					});
 					auto &de = g.AddPass("DessinEncre", NkPassType::NK_PassType_Post_Process);
 					de.Reads(masqueId);
-					de.SetColor(0, mainColor, NkLoadOp::NK_LOAD);
+					de.SetColor(0, mainColor, NkLoadOp::NK_LoadOp_Load);
 					const uint32 dw = RenduW(), dh = RenduH();
 					de.Execute([this, masqueId, dw, dh](NkICommandBuffer *cmd) {
 						if (mRender3D)
@@ -1628,7 +1628,7 @@ namespace nkentseu {
 			if (has3D && hasVFX) {
 				g.AddPass("VFX", NkPassType::NK_PassType_Transparent)
 					.Reads(mainDepth)
-					.SetColor(0, mainColor, NkLoadOp::NK_LOAD)
+					.SetColor(0, mainColor, NkLoadOp::NK_LoadOp_Load)
 					.Execute([this](NkICommandBuffer *cmd) {
 						// 2026-09-04 : ce corps etait `(void)cmd;` sous un commentaire
 						// qui affirmait « VFX flush integre par le sous-systeme VFX ».
@@ -1650,7 +1650,7 @@ namespace nkentseu {
 				if (masqueReactif && motionId != NK_INVALID_RES_ID) {
 					g.AddPass("VfxReactif", NkPassType::NK_PassType_Transparent)
 						.Reads(mainDepth)
-						.SetColor(0, motionId, NkLoadOp::NK_LOAD)
+						.SetColor(0, motionId, NkLoadOp::NK_LoadOp_Load)
 						.Execute([this](NkICommandBuffer *cmd) {
 							if (mVFX)
 								(void)mVFX->RenderReactif(cmd, mRenderGraph->GetPassRenderPass("VfxReactif"));
@@ -1665,7 +1665,7 @@ namespace nkentseu {
 			mFilmVu = NkFilm().actif;
 			mFilmDansGraphe = false;
 			if (mFilmVu && has3D && hasPP && mPostProcess && mainColor != colorId) {
-				auto fdesc = NkTextureDesc::RenderTarget(mCfg.width, mCfg.height, NkGPUFormat::NK_RGBA32_FLOAT);
+				auto fdesc = NkTextureDesc::RenderTarget(mCfg.width, mCfg.height, NkGPUFormat::NK_GPUFormat_RGBA32_Float);
 				fdesc.debugName = "FilmOut";
 				const NkGraphResId filmOut = g.CreateTransient("FilmOut", fdesc);
 				fdesc.debugName = "FilmMoyenne";
@@ -1674,7 +1674,7 @@ namespace nkentseu {
 					auto &fa = g.AddPass("FilmAccum", NkPassType::NK_PassType_Post_Process);
 					fa.Reads(mainColor);
 					fa.Reads(filmMoy); // la moyenne de la sous-image d'avant (ecrite par FilmStore)
-					fa.SetColor(0, filmOut, NkLoadOp::NK_CLEAR, {0, 0, 0, 1});
+					fa.SetColor(0, filmOut, NkLoadOp::NK_LoadOp_Clear, {0, 0, 0, 1});
 					const NkGraphResId hdrFilm = mainColor;
 					fa.Execute([this, hdrFilm, filmMoy](NkICommandBuffer *cmd) {
 						NkFilmRendu &f = NkFilm();
@@ -1690,7 +1690,7 @@ namespace nkentseu {
 					});
 					auto &fs = g.AddPass("FilmStore", NkPassType::NK_PassType_Post_Process);
 					fs.Reads(filmOut);
-					fs.SetColor(0, filmMoy, NkLoadOp::NK_CLEAR, {0, 0, 0, 1});
+					fs.SetColor(0, filmMoy, NkLoadOp::NK_LoadOp_Clear, {0, 0, 0, 1});
 					fs.Execute([this, filmOut](NkICommandBuffer *cmd) {
 						if (mPostProcess)
 							(void)mPostProcess->RunFilmInPass(cmd, mRenderGraph->GetResourceTexture(filmOut), NkTextureHandle{}, 1.f,
@@ -1719,11 +1719,11 @@ namespace nkentseu {
 			if (hasSSAO) {
 				uint32 sw = RenduW() / 2 ? RenduW() / 2 : 1;
 				uint32 sh = RenduH() / 2 ? RenduH() / 2 : 1;
-				ssaoTex = g.CreateTransient("SSAO", NkTextureDesc::RenderTarget(sw, sh, NkGPUFormat::NK_R8_UNORM));
+				ssaoTex = g.CreateTransient("SSAO", NkTextureDesc::RenderTarget(sw, sh, NkGPUFormat::NK_GPUFormat_R8_Unorm));
 
 				auto &sp = g.AddPass("SSAO", NkPassType::NK_PassType_Post_Process);
 				sp.Reads(mainDepth);
-				sp.SetColor(0, ssaoTex, NkLoadOp::NK_CLEAR, {1.f, 1.f, 1.f, 1.f});
+				sp.SetColor(0, ssaoTex, NkLoadOp::NK_LoadOp_Clear, {1.f, 1.f, 1.f, 1.f});
 				NkGraphResId depthId = mainDepth;
 				sp.Execute([this, depthId, sw, sh](NkICommandBuffer *cmd) {
 					NkTextureHandle depthTex = mRenderGraph->GetResourceTexture(depthId);
@@ -1751,13 +1751,13 @@ namespace nkentseu {
 				// Phase H.5b : pass blur denoise sur le ssaoTex noisy.
 				// Le tonemap sample ssaoBlurredTex au lieu de ssaoTex.
 				ssaoBlurredTex =
-					g.CreateTransient("SSAO_Blurred", NkTextureDesc::RenderTarget(sw, sh, NkGPUFormat::NK_R8_UNORM));
+					g.CreateTransient("SSAO_Blurred", NkTextureDesc::RenderTarget(sw, sh, NkGPUFormat::NK_GPUFormat_R8_Unorm));
 				auto &bp = g.AddPass("SSAO_Blur", NkPassType::NK_PassType_Post_Process);
 				bp.Reads(ssaoTex);
 				// (22/12/2026, rendu-tr-socle-32) la profondeur aussi : sous l'ombre de contact, le flou ne mele plus
 				// deux surfaces (pp_ssaoblur.frag.nksl)
 				bp.Reads(mainDepth);
-				bp.SetColor(0, ssaoBlurredTex, NkLoadOp::NK_CLEAR, {1.f, 1.f, 1.f, 1.f});
+				bp.SetColor(0, ssaoBlurredTex, NkLoadOp::NK_LoadOp_Clear, {1.f, 1.f, 1.f, 1.f});
 				NkGraphResId aoId = ssaoTex;
 				NkGraphResId depthFlouId = mainDepth;
 				bp.Execute([this, aoId, depthFlouId, sw, sh](NkICommandBuffer *cmd) {
@@ -1789,7 +1789,7 @@ namespace nkentseu {
 					char name[32];
 					nkentseu::NkSnprintf(name, sizeof(name), "BloomMip%d", i);
 					bloomMip[i] =
-						g.CreateTransient(name, NkTextureDesc::RenderTarget(bw, bh, NkGPUFormat::NK_RGBA16_FLOAT));
+						g.CreateTransient(name, NkTextureDesc::RenderTarget(bw, bh, NkGPUFormat::NK_GPUFormat_RGBA16_Float));
 				}
 
 				// 6 passes downsample : extrait highlights + downsample x2 par mip.
@@ -1807,7 +1807,7 @@ namespace nkentseu {
 					auto &dp = g.AddPass(passName, NkPassType::NK_PassType_Post_Process);
 					NkGraphResId src = (i == 0) ? mainColor : bloomMip[i - 1];
 					dp.Reads(src);
-					dp.SetColor(0, bloomMip[i], NkLoadOp::NK_CLEAR, {0, 0, 0, 1});
+					dp.SetColor(0, bloomMip[i], NkLoadOp::NK_LoadOp_Clear, {0, 0, 0, 1});
 					uint32 div = 1u << i; // mip i source resolution = W/(2^i) avant downsample
 					uint32 srcW = (i == 0) ? RenduW() : (RenduW() / div ? RenduW() / div : 1);
 					uint32 srcH = (i == 0) ? RenduH() : (RenduH() / div ? RenduH() / div : 1);
@@ -1834,10 +1834,10 @@ namespace nkentseu {
 					nkentseu::NkSnprintf(passName, sizeof(passName), "Bloom_Up_%d", i);
 					auto &up = g.AddPass(passName, NkPassType::NK_PassType_Post_Process);
 					up.Reads(bloomMip[i + 1]);
-					// NK_LOAD pour preserver le downsample de la mip courante : la
+					// NK_LoadOp_Load pour preserver le downsample de la mip courante : la
 					// passe de remontee le MELANGE avec le niveau grossier remonte
 					// (lerp, poids kNkBloomScatter), elle ne l'additionne plus.
-					up.SetColor(0, bloomMip[i], NkLoadOp::NK_LOAD);
+					up.SetColor(0, bloomMip[i], NkLoadOp::NK_LoadOp_Load);
 					uint32 div = 1u << (i + 2); // mip i+1 = W/(2^(i+2))
 					uint32 srcW = RenduW() / div ? RenduW() / div : 1;
 					uint32 srcH = RenduH() / div ? RenduH() / div : 1;
@@ -1897,7 +1897,7 @@ namespace nkentseu {
 			// post-process pour ne retourner qu'a la presentation.
 			if (has3D && mRender3D && mRender3D->IsOverlayAfterPost() && mainDepth != NK_INVALID_RES_ID) {
 				auto &ov3 = g.AddPass("Overlay3D", NkPassType::NK_PassType_UI_Overlay);
-				ov3.SetColor(0, mainColor, NkLoadOp::NK_LOAD).SetDepth(mainDepth, NkLoadOp::NK_LOAD);
+				ov3.SetColor(0, mainColor, NkLoadOp::NK_LoadOp_Load).SetDepth(mainDepth, NkLoadOp::NK_LoadOp_Load);
 				ov3.Execute([this](NkICommandBuffer *cmd) {
 					if (mRender3D)
 						mRender3D->FlushOverlay3D(cmd);
@@ -1925,7 +1925,7 @@ namespace nkentseu {
 				NkGraphResId toneTexId = NK_INVALID_RES_ID;
 				if (fxaaOn || taaOn) {
 					// (trr18) a la taille de la SCENE : sous E1, c'est l'image courante que la passe du TAA agrandit
-					auto tdesc = NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_RGBA8_UNORM);
+					auto tdesc = NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_GPUFormat_RGBA8_Unorm);
 					tdesc.debugName = "ToneLDR_Transient";
 					toneTexId = g.CreateTransient("ToneLDR", tdesc);
 					if (toneTexId != NK_INVALID_RES_ID) {
@@ -1964,7 +1964,7 @@ namespace nkentseu {
 				NkGraphResId aeOrderTok = NK_INVALID_RES_ID;
 				if (mPostProcess && mPostProcess->IsAutoExposureEnabled()) {
 					aeOrderTok = g.CreateTransient(
-						"AutoExposureOrder", NkTextureDesc::RenderTarget(1, 1, NkGPUFormat::NK_R8_UNORM));
+						"AutoExposureOrder", NkTextureDesc::RenderTarget(1, 1, NkGPUFormat::NK_GPUFormat_R8_Unorm));
 					auto &ae = g.AddPass("AutoExposure", NkPassType::NK_PassType_Post_Process);
 					ae.Reads(mainColor);
 					// Ecriture DECLAREE mais jamais faite : le jeton n'est pas un
@@ -2008,7 +2008,7 @@ namespace nkentseu {
 					pp.Reads(bloomMip[0]);
 				if (hasSSAO && ssaoBlurredTex != NK_INVALID_RES_ID)
 					pp.Reads(ssaoBlurredTex);
-				pp.SetColor(0, postTargetId, NkLoadOp::NK_CLEAR, {0, 0, 0, 1});
+				pp.SetColor(0, postTargetId, NkLoadOp::NK_LoadOp_Clear, {0, 0, 0, 1});
 				NkGraphResId hdrColorId = mainColor; // capture by value
 				NkGraphResId bloomColorId = hasBloom ? bloomMip[0] : NK_INVALID_RES_ID;
 				NkGraphResId ssaoColorId = hasSSAO ? ssaoBlurredTex : NK_INVALID_RES_ID;
@@ -2067,7 +2067,7 @@ namespace nkentseu {
 					// (17/11/2026, temps-reel-realiste) RGBA16F en TAA v2 : en 8 bits, melanger a 0,9 ne deplace plus
 					// l'historique des qu'il est a moins de 5 niveaux de sa cible (0,5 / (1 - 0,9)) -- il y RESTE, sombre
 					// ou clair, et c'est ce reste qui traine. NK_TAA_V1=1 : RGBA8, le chemin d'avant (NkTAAVersion.h).
-					const NkGPUFormat fmtTAA = NkTAAVersion2() ? NkGPUFormat::NK_RGBA16_FLOAT : NkGPUFormat::NK_RGBA8_UNORM;
+					const NkGPUFormat fmtTAA = NkTAAVersion2() ? NkGPUFormat::NK_GPUFormat_RGBA16_Float : NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 					auto hdesc = NkTextureDesc::RenderTarget(mCfg.width, mCfg.height, fmtTAA);
 					hdesc.debugName = "TAAOut";
 					NkGraphResId taaOutId = g.CreateTransient("TAAOut", hdesc);
@@ -2090,7 +2090,7 @@ namespace nkentseu {
 						// marcherait sur un dorsal et pas sur l'autre.
 						if (motionId != NK_INVALID_RES_ID)
 							taa.Reads(motionId);
-						taa.SetColor(0, taaOutId, NkLoadOp::NK_CLEAR, {0, 0, 0, 1});
+						taa.SetColor(0, taaOutId, NkLoadOp::NK_LoadOp_Clear, {0, 0, 0, 1});
 						taa.Execute([this, taaToneId, histId, taaDepthId](NkICommandBuffer *cmd) {
 							if (!mPostProcess || !mRender3D)
 								return;
@@ -2238,7 +2238,7 @@ namespace nkentseu {
 						// l'historique n'a pas encore de producteur declare.
 						auto &taaStore = g.AddPass("TAA_Store", NkPassType::NK_PassType_Post_Process);
 						taaStore.Reads(taaOutId);
-						taaStore.SetColor(0, histId, NkLoadOp::NK_CLEAR, {0, 0, 0, 1});
+						taaStore.SetColor(0, histId, NkLoadOp::NK_LoadOp_Clear, {0, 0, 0, 1});
 						taaStore.Execute([this, taaOutId](NkICommandBuffer *cmd) {
 							if (!mPostProcess)
 								return;
@@ -2250,7 +2250,7 @@ namespace nkentseu {
 
 						auto &taaPresent = g.AddPass("TAA_Present", NkPassType::NK_PassType_Post_Process);
 						taaPresent.Reads(taaOutId);
-						taaPresent.SetColor(0, colorId, NkLoadOp::NK_CLEAR, {0, 0, 0, 1});
+						taaPresent.SetColor(0, colorId, NkLoadOp::NK_LoadOp_Clear, {0, 0, 0, 1});
 						taaPresent.Reads(histId); // cf. sonde NK_TAA_PRESENT_HIST
 						taaPresent.Execute([this, taaOutId, histId](NkICommandBuffer *cmd) {
 							if (!mPostProcess)
@@ -2304,7 +2304,7 @@ namespace nkentseu {
 				if (fxaaOn && toneTexId != NK_INVALID_RES_ID) {
 					auto &fxaa = g.AddPass("FXAA_Final", NkPassType::NK_PassType_Post_Process);
 					fxaa.Reads(toneTexId);
-					fxaa.SetColor(0, colorId, NkLoadOp::NK_CLEAR, {0, 0, 0, 1});
+					fxaa.SetColor(0, colorId, NkLoadOp::NK_LoadOp_Clear, {0, 0, 0, 1});
 					NkGraphResId capturedToneId = toneTexId;
 					fxaa.Execute([this, capturedToneId](NkICommandBuffer *cmd) {
 						NkTextureHandle ldr = mRenderGraph->GetResourceTexture(capturedToneId);
@@ -2365,19 +2365,19 @@ namespace nkentseu {
 								const uint32 alignedPitch = (mDbgToneW * 4u + 255u) & ~255u; // DX12 : 256
 								NkBufferDesc bd;
 								bd.sizeBytes = (uint64)alignedPitch * mDbgToneH;
-								bd.type = NkBufferType::NK_STAGING;
-								bd.usage = NkResourceUsage::NK_READBACK;
+								bd.type = NkBufferType::NK_BufferType_Staging;
+								bd.usage = NkResourceUsage::NK_ResourceUsage_Readback;
 								mDbgToneBuf = mDevice->CreateBuffer(bd);
 							}
 							if (mDbgToneBuf.IsValid()) {
-								cmd->TextureBarrier(ldr, NkResourceState::NK_SHADER_READ, NkResourceState::NK_TRANSFER_SRC);
+								cmd->TextureBarrier(ldr, NkResourceState::NK_ResourceState_Shader_Read, NkResourceState::NK_ResourceState_Transfer_Src);
 								NkBufferTextureCopyRegion region{};
 								region.width = mDbgToneW;
 								region.height = mDbgToneH;
 								region.depth = 1;
 								region.bufferRowPitch = 0;
 								cmd->CopyTextureToBuffer(ldr, mDbgToneBuf, region);
-								cmd->TextureBarrier(ldr, NkResourceState::NK_TRANSFER_SRC, NkResourceState::NK_SHADER_READ);
+								cmd->TextureBarrier(ldr, NkResourceState::NK_ResourceState_Transfer_Src, NkResourceState::NK_ResourceState_Shader_Read);
 								mDbgTonePending = true;
 								// CONTROLE POSITIF D'ARMEMENT : sans cette ligne, « pas de PNG » ne
 								// distingue pas « la passe ne tourne pas » de « EndFrame n'est pas atteint ».
@@ -2397,7 +2397,7 @@ namespace nkentseu {
 			// que le PBR fonctionne. On garde le code en place pour tests futurs.
 			if (false /* has3D */) {
 				auto &dbg = g.AddPass("DebugDirect", NkPassType::NK_PassType_UI_Overlay);
-				dbg.SetColor(0, colorId, NkLoadOp::NK_LOAD, {0.05f, 0.05f, 0.07f, 1.f});
+				dbg.SetColor(0, colorId, NkLoadOp::NK_LoadOp_Load, {0.05f, 0.05f, 0.07f, 1.f});
 				dbg.Execute([this](NkICommandBuffer *cmd) {
 					if (mRender3D)
 						mRender3D->DebugDrawDirectSwapchain(cmd);
@@ -2415,12 +2415,12 @@ namespace nkentseu {
 			// par-dessus la scène finale (façon Blender, overlay), sous l'UI.
 			if (has3D && mRender3D && mRender3D->IsSelectionOutlineEnabled()) {
 				NkGraphResId selMask = g.CreateTransient(
-					"SelMask", NkTextureDesc::RenderTarget(mCfg.width, mCfg.height, NkGPUFormat::NK_R8_UNORM));
+					"SelMask", NkTextureDesc::RenderTarget(mCfg.width, mCfg.height, NkGPUFormat::NK_GPUFormat_R8_Unorm));
 
 				// Color-only (pas de depth) : silhouette pleine, ordre de rasterisation
 				// indifférent -> type POST_PROCESS comme les autres passes color-only.
 				auto &mp = g.AddPass("SelectionMask", NkPassType::NK_PassType_Post_Process);
-				mp.SetColor(0, selMask, NkLoadOp::NK_CLEAR, {0.f, 0.f, 0.f, 1.f});
+				mp.SetColor(0, selMask, NkLoadOp::NK_LoadOp_Clear, {0.f, 0.f, 0.f, 1.f});
 				mp.Execute([this](NkICommandBuffer *cmd) {
 					if (mRender3D)
 						mRender3D->RenderSelectionMask(cmd);
@@ -2428,7 +2428,7 @@ namespace nkentseu {
 
 				auto &op = g.AddPass("SelectionOutline", NkPassType::NK_PassType_UI_Overlay);
 				op.Reads(selMask);
-				op.SetColor(0, colorId, NkLoadOp::NK_LOAD);
+				op.SetColor(0, colorId, NkLoadOp::NK_LoadOp_Load);
 				NkGraphResId maskId = selMask;
 				op.Execute([this, maskId](NkICommandBuffer *cmd) {
 					if (mRender3D)
@@ -2452,7 +2452,7 @@ namespace nkentseu {
 			if (motionId != NK_INVALID_RES_ID && NkMotionDebugAmp() > 0.f && mPostProcess.Get()) {
 				auto &md = g.AddPass("MotionDebug", NkPassType::NK_PassType_Post_Process);
 				md.Reads(motionId);
-				md.SetColor(0, colorId, NkLoadOp::NK_LOAD);
+				md.SetColor(0, colorId, NkLoadOp::NK_LoadOp_Load);
 				md.Execute([this, motionId](NkICommandBuffer *cmd) {
 					if (!mPostProcess)
 						return;
@@ -2464,7 +2464,7 @@ namespace nkentseu {
 
 			if (has2D || hasOverlay || mUIOverlayCb.IsValid()) {
 				auto &ov = g.AddPass("Overlay2D", NkPassType::NK_PassType_UI_Overlay);
-				const auto loadOp = has3D ? NkLoadOp::NK_LOAD : NkLoadOp::NK_CLEAR;
+				const auto loadOp = has3D ? NkLoadOp::NK_LoadOp_Load : NkLoadOp::NK_LoadOp_Clear;
 				ov.SetColor(0, colorId, loadOp, {0.05f, 0.05f, 0.07f, 1.f});
 				ov.Execute([this](NkICommandBuffer *cmd) {
 					if (mRender2D)
@@ -2483,10 +2483,10 @@ namespace nkentseu {
 			// fenetre reste vivante pendant l'enregistrement, la capture recoit
 			// exactement la meme image, et le rendu n'est jamais bloque.
 			if (mFinalColorOverride.IsValid() && mMirrorToScreen && mPostProcess.Get()) {
-				NkGraphResId screenId = g.ImportTexture("Screen", NkTextureHandle{}, NkResourceState::NK_PRESENT);
+				NkGraphResId screenId = g.ImportTexture("Screen", NkTextureHandle{}, NkResourceState::NK_ResourceState_Present);
 				auto &mir = g.AddPass("MirrorPresent", NkPassType::NK_PassType_Post_Process);
 				mir.Reads(colorId);
-				mir.SetColor(0, screenId, NkLoadOp::NK_CLEAR, {0.f, 0.f, 0.f, 1.f});
+				mir.SetColor(0, screenId, NkLoadOp::NK_LoadOp_Clear, {0.f, 0.f, 0.f, 1.f});
 				mir.Execute([this](NkICommandBuffer *cmd) {
 					// ⚠️ DESTINATION = LA VRAIE SWAPCHAIN, et c'est le seul site du
 					// depot pour lequel c'est INCONDITIONNEL : cette passe n'existe
@@ -2963,7 +2963,7 @@ namespace nkentseu {
 			{
 				static const bool sFuite = env::GetEnvVar("NK_SSR_FUITE_TEMOIN") != nullptr;
 				if (sFuite)
-					(void)mDevice->CreateTexture(NkTextureDesc::Tex2D(64, 64, NkGPUFormat::NK_RGBA8_UNORM));
+					(void)mDevice->CreateTexture(NkTextureDesc::Tex2D(64, 64, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm));
 			}
 			static uint32 sBascules = 0;
 			++sBascules;

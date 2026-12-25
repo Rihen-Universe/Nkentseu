@@ -96,7 +96,7 @@ namespace nkentseu {
 	/** @brief Liaison en attente (tampon, texture ou échantillonneur), appliquée juste avant la prochaine répartition. */
 	struct NkBoundResource {
 			uint32 binding = 0;
-			NkDescriptorType type = NkDescriptorType::NK_STORAGE_BUFFER;
+			NkDescriptorType type = NkDescriptorType::NK_DescriptorType_Storage_Buffer;
 			NkBufferHandle buffer;
 			NkTextureHandle texture;
 			NkSamplerHandle sampler;
@@ -369,14 +369,14 @@ namespace nkentseu {
 			 * @param tex    Texture.
 			 * @param before État d'où elle vient.
 			 */
-			void TransitionForCompute(NkTextureHandle tex, NkResourceState before = NkResourceState::NK_SHADER_READ);
+			void TransitionForCompute(NkTextureHandle tex, NkResourceState before = NkResourceState::NK_ResourceState_Shader_Read);
 
 			/**
 			 * @brief Fait passer une texture écrite par le calcul vers un état lisible par le rendu.
 			 * @param tex   Texture.
 			 * @param after État visé.
 			 */
-			void TransitionForGraphics(NkTextureHandle tex, NkResourceState after = NkResourceState::NK_SHADER_READ);
+			void TransitionForGraphics(NkTextureHandle tex, NkResourceState after = NkResourceState::NK_ResourceState_Shader_Read);
 
 			/**
 			 * @brief Barrière sans ressource nommée (Barrier vide), que les dorsaux traduisent en barrière mémoire

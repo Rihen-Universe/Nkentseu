@@ -152,7 +152,7 @@ namespace nkentseu {
 					case NkImagePixelFormat::NK_ImagePixelFormat_RGB24:
 						return NkImagePixelFormat::NK_ImagePixelFormat_RGBA32; // pas de RGB8 cote GPU
 					case NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F:
-						return NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F; // NK_RGB32_FLOAT existe
+						return NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F; // NK_GPUFormat_RGB32_Float existe
 					default:
 						return f;
 				}

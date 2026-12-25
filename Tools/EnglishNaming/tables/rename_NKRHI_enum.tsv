@@ -1,0 +1,283 @@
+module	kind	old_name	new_name	scope	note
+NKRHI	enumerator	nkentseu::NkCommandBufferType::NK_GRAPHICS	NK_CommandBufferType_Graphics		
+NKRHI	enumerator	nkentseu::NkCommandBufferType::NK_COMPUTE	NK_CommandBufferType_Compute		
+NKRHI	enumerator	nkentseu::NkCommandBufferType::NK_TRANSFER	NK_CommandBufferType_Transfer		
+NKRHI	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NONE	NK_GLContextFlags_None		préfixe commun retiré : GL_Context_Flag
+NKRHI	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_DEBUG	NK_GLContextFlags_Debug		préfixe commun retiré : GL_Context_Flag
+NKRHI	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_FORWARD_COMPAT	NK_GLContextFlags_Forward_Compat		préfixe commun retiré : GL_Context_Flag
+NKRHI	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_ROBUST_ACCESS	NK_GLContextFlags_Robust_Access		préfixe commun retiré : GL_Context_Flag
+NKRHI	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NO_ERROR	NK_GLContextFlags_No_Error		préfixe commun retiré : GL_Context_Flag
+NKRHI	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_CORE	NK_GLProfile_Core		
+NKRHI	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_COMPATIBILITY	NK_GLProfile_Compatibility		
+NKRHI	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_ES	NK_GLProfile_ES		
+NKRHI	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_IMMEDIATE	NK_GLSwapInterval_Immediate		préfixe commun retiré : GL_Swap
+NKRHI	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_VSYNC	NK_GLSwapInterval_VSync		préfixe commun retiré : GL_Swap
+NKRHI	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_ADAPTIVE_VSYNC	NK_GLSwapInterval_Adaptive_VSync		préfixe commun retiré : GL_Swap
+NKRHI	enumerator	nkentseu::NkGpuPreference::NK_DEFAULT	NK_GpuPreference_Default		
+NKRHI	enumerator	nkentseu::NkGpuPreference::NK_LOW_POWER	NK_GpuPreference_Low_Power		
+NKRHI	enumerator	nkentseu::NkGpuPreference::NK_HIGH_PERFORMANCE	NK_GpuPreference_High_Performance		
+NKRHI	enumerator	nkentseu::NkGpuVendor::NK_ANY	NK_GpuVendor_Any		
+NKRHI	enumerator	nkentseu::NkGpuVendor::NK_NVIDIA	NK_GpuVendor_Nvidia		
+NKRHI	enumerator	nkentseu::NkGpuVendor::NK_AMD	NK_GpuVendor_Amd		
+NKRHI	enumerator	nkentseu::NkGpuVendor::NK_INTEL	NK_GpuVendor_Intel		
+NKRHI	enumerator	nkentseu::NkGpuVendor::NK_ARM	NK_GpuVendor_ARM		
+NKRHI	enumerator	nkentseu::NkGpuVendor::NK_QUALCOMM	NK_GpuVendor_Qualcomm		
+NKRHI	enumerator	nkentseu::NkGpuVendor::NK_APPLE	NK_GpuVendor_Apple		
+NKRHI	enumerator	nkentseu::NkGpuVendor::NK_MICROSOFT	NK_GpuVendor_Microsoft		
+NKRHI	enumerator	nkentseu::NkPFDFlags::NK_PFD_DRAW_TO_WINDOW	NK_PFDFlags_Draw_To_Window		préfixe commun retiré : Pfd
+NKRHI	enumerator	nkentseu::NkPFDFlags::NK_PFD_DRAW_TO_BITMAP	NK_PFDFlags_Draw_To_Bitmap		préfixe commun retiré : Pfd
+NKRHI	enumerator	nkentseu::NkPFDFlags::NK_PFD_SUPPORT_OPENGL	NK_PFDFlags_Support_OpenGL		préfixe commun retiré : Pfd
+NKRHI	enumerator	nkentseu::NkPFDFlags::NK_PFD_DOUBLE_BUFFER	NK_PFDFlags_Double_Buffer		préfixe commun retiré : Pfd
+NKRHI	enumerator	nkentseu::NkPFDFlags::NK_PFD_STEREO	NK_PFDFlags_Stereo		préfixe commun retiré : Pfd
+NKRHI	enumerator	nkentseu::NkPFDFlags::NK_PFD_SWAP_EXCHANGE	NK_PFDFlags_Swap_Exchange		préfixe commun retiré : Pfd
+NKRHI	enumerator	nkentseu::NkPFDFlags::NK_PFD_SWAP_COPY	NK_PFDFlags_Swap_Copy		préfixe commun retiré : Pfd
+NKRHI	enumerator	nkentseu::NkPFDFlags::NK_PFD_DEFAULT	NK_PFDFlags_Default		préfixe commun retiré : Pfd
+NKRHI	enumerator	nkentseu::NkPFDFlags::NK_PFD_DEFAULT_SINGLE	NK_PFDFlags_Default_Single		préfixe commun retiré : Pfd
+NKRHI	enumerator	nkentseu::NkPFDPixelType::NK_PFD_PIXEL_RGBA	NK_PFDPixelType_RGBA		préfixe commun retiré : Pfd_Pixel
+NKRHI	enumerator	nkentseu::NkPFDPixelType::NK_PFD_PIXEL_COLOR_INDEX	NK_PFDPixelType_Color_Index		préfixe commun retiré : Pfd_Pixel
+NKRHI	enumerator	nkentseu::NkSwapchainFormat::NK_SWAPCHAIN_BGRA8_UNORM	NK_SwapchainFormat_BGRA8_Unorm		préfixe commun retiré : Swapchain
+NKRHI	enumerator	nkentseu::NkSwapchainFormat::NK_SWAPCHAIN_BGRA8_SRGB	NK_SwapchainFormat_BGRA8_SRGB		préfixe commun retiré : Swapchain
+NKRHI	enumerator	nkentseu::NkSwapchainFormat::NK_SWAPCHAIN_RGBA8_UNORM	NK_SwapchainFormat_RGBA8_Unorm		préfixe commun retiré : Swapchain
+NKRHI	enumerator	nkentseu::NkSwapchainFormat::NK_SWAPCHAIN_RGBA8_SRGB	NK_SwapchainFormat_RGBA8_SRGB		préfixe commun retiré : Swapchain
+NKRHI	enumerator	nkentseu::NkSwapchainFormat::NK_SWAPCHAIN_RGB10A2_UNORM	NK_SwapchainFormat_RGB10_A2_Unorm		préfixe commun retiré : Swapchain
+NKRHI	enumerator	nkentseu::NkSwapchainFormat::NK_SWAPCHAIN_RGBA16F	NK_SwapchainFormat_RGBA16_F		préfixe commun retiré : Swapchain
+NKRHI	enumerator	nkentseu::NkDescriptorType::NK_UNIFORM_BUFFER	NK_DescriptorType_Uniform_Buffer		
+NKRHI	enumerator	nkentseu::NkDescriptorType::NK_UNIFORM_BUFFER_DYNAMIC	NK_DescriptorType_Uniform_Buffer_Dynamic		
+NKRHI	enumerator	nkentseu::NkDescriptorType::NK_STORAGE_BUFFER	NK_DescriptorType_Storage_Buffer		
+NKRHI	enumerator	nkentseu::NkDescriptorType::NK_STORAGE_BUFFER_DYNAMIC	NK_DescriptorType_Storage_Buffer_Dynamic		
+NKRHI	enumerator	nkentseu::NkDescriptorType::NK_SAMPLED_TEXTURE	NK_DescriptorType_Sampled_Texture		
+NKRHI	enumerator	nkentseu::NkDescriptorType::NK_STORAGE_TEXTURE	NK_DescriptorType_Storage_Texture		
+NKRHI	enumerator	nkentseu::NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER	NK_DescriptorType_Combined_Image_Sampler		
+NKRHI	enumerator	nkentseu::NkDescriptorType::NK_SAMPLER	NK_DescriptorType_Sampler		
+NKRHI	enumerator	nkentseu::NkDescriptorType::NK_INPUT_ATTACHMENT	NK_DescriptorType_Input_Attachment		
+NKRHI	enumerator	nkentseu::NkDescriptorType::NK_ACCELERATION_STRUCTURE	NK_DescriptorType_Acceleration_Structure		
+NKRHI	enumerator	nkentseu::NkIDevice::NkErreurPeripherique::NK_AUCUNE	NK_ErreurPeripherique_Aucune		
+NKRHI	enumerator	nkentseu::NkIDevice::NkErreurPeripherique::NK_PERIPHERIQUE_PERDU	NK_ErreurPeripherique_Peripherique_Perdu		
+NKRHI	enumerator	nkentseu::NkIDevice::NkErreurPeripherique::NK_MEMOIRE_EPUISEE	NK_ErreurPeripherique_Memoire_Epuisee		
+NKRHI	enumerator	nkentseu::NkIDevice::NkErreurPeripherique::NK_SOUMISSION_REFUSEE	NK_ErreurPeripherique_Soumission_Refusee		
+NKRHI	enumerator	nkentseu::NkAddressMode::NK_REPEAT	NK_AddressMode_Repeat		
+NKRHI	enumerator	nkentseu::NkAddressMode::NK_MIRRORED_REPEAT	NK_AddressMode_Mirrored_Repeat		
+NKRHI	enumerator	nkentseu::NkAddressMode::NK_CLAMP_TO_EDGE	NK_AddressMode_Clamp_To_Edge		
+NKRHI	enumerator	nkentseu::NkAddressMode::NK_CLAMP_TO_BORDER	NK_AddressMode_Clamp_To_Border		
+NKRHI	enumerator	nkentseu::NkAddressMode::NK_MIRROR_CLAMP_TO_EDGE	NK_AddressMode_Mirror_Clamp_To_Edge		
+NKRHI	enumerator	nkentseu::NkBindFlags::NK_NONE	NK_BindFlags_None		
+NKRHI	enumerator	nkentseu::NkBindFlags::NK_VERTEX_BUFFER	NK_BindFlags_Vertex_Buffer		
+NKRHI	enumerator	nkentseu::NkBindFlags::NK_INDEX_BUFFER	NK_BindFlags_Index_Buffer		
+NKRHI	enumerator	nkentseu::NkBindFlags::NK_UNIFORM_BUFFER	NK_BindFlags_Uniform_Buffer		
+NKRHI	enumerator	nkentseu::NkBindFlags::NK_STORAGE_BUFFER	NK_BindFlags_Storage_Buffer		
+NKRHI	enumerator	nkentseu::NkBindFlags::NK_SHADER_RESOURCE	NK_BindFlags_Shader_Resource		
+NKRHI	enumerator	nkentseu::NkBindFlags::NK_UNORDERED_ACCESS	NK_BindFlags_Unordered_Access		
+NKRHI	enumerator	nkentseu::NkBindFlags::NK_RENDER_TARGET	NK_BindFlags_Render_Target		
+NKRHI	enumerator	nkentseu::NkBindFlags::NK_DEPTH_STENCIL	NK_BindFlags_Depth_Stencil		
+NKRHI	enumerator	nkentseu::NkBindFlags::NK_INDIRECT_ARGS	NK_BindFlags_Indirect_Args		
+NKRHI	enumerator	nkentseu::NkBindFlags::NK_TRANSFER_SRC	NK_BindFlags_Transfer_Src		
+NKRHI	enumerator	nkentseu::NkBindFlags::NK_TRANSFER_DST	NK_BindFlags_Transfer_Dst		
+NKRHI	enumerator	nkentseu::NkBlendFactor::NK_ZERO	NK_BlendFactor_Zero		
+NKRHI	enumerator	nkentseu::NkBlendFactor::NK_ONE	NK_BlendFactor_One		
+NKRHI	enumerator	nkentseu::NkBlendFactor::NK_SRC_COLOR	NK_BlendFactor_Src_Color		
+NKRHI	enumerator	nkentseu::NkBlendFactor::NK_ONE_MINUS_SRC_COLOR	NK_BlendFactor_One_Minus_Src_Color		
+NKRHI	enumerator	nkentseu::NkBlendFactor::NK_DST_COLOR	NK_BlendFactor_Dst_Color		
+NKRHI	enumerator	nkentseu::NkBlendFactor::NK_ONE_MINUS_DST_COLOR	NK_BlendFactor_One_Minus_Dst_Color		
+NKRHI	enumerator	nkentseu::NkBlendFactor::NK_SRC_ALPHA	NK_BlendFactor_Src_Alpha		
+NKRHI	enumerator	nkentseu::NkBlendFactor::NK_ONE_MINUS_SRC_ALPHA	NK_BlendFactor_One_Minus_Src_Alpha		
+NKRHI	enumerator	nkentseu::NkBlendFactor::NK_DST_ALPHA	NK_BlendFactor_Dst_Alpha		
+NKRHI	enumerator	nkentseu::NkBlendFactor::NK_ONE_MINUS_DST_ALPHA	NK_BlendFactor_One_Minus_Dst_Alpha		
+NKRHI	enumerator	nkentseu::NkBlendFactor::NK_CONSTANT_COLOR	NK_BlendFactor_Constant_Color		
+NKRHI	enumerator	nkentseu::NkBlendFactor::NK_ONE_MINUS_CONSTANT_COLOR	NK_BlendFactor_One_Minus_Constant_Color		
+NKRHI	enumerator	nkentseu::NkBlendFactor::NK_SRC_ALPHA_SATURATE	NK_BlendFactor_Src_Alpha_Saturate		
+NKRHI	enumerator	nkentseu::NkBlendOp::NK_ADD	NK_BlendOp_Add		
+NKRHI	enumerator	nkentseu::NkBlendOp::NK_SUB	NK_BlendOp_Sub		
+NKRHI	enumerator	nkentseu::NkBlendOp::NK_REV_SUB	NK_BlendOp_Rev_Sub		
+NKRHI	enumerator	nkentseu::NkBlendOp::NK_MIN	NK_BlendOp_Min		
+NKRHI	enumerator	nkentseu::NkBlendOp::NK_MAX	NK_BlendOp_Max		
+NKRHI	enumerator	nkentseu::NkBorderColor::NK_TRANSPARENT_BLACK	NK_BorderColor_Transparent_Black		
+NKRHI	enumerator	nkentseu::NkBorderColor::NK_OPAQUE_BLACK	NK_BorderColor_Opaque_Black		
+NKRHI	enumerator	nkentseu::NkBorderColor::NK_OPAQUE_WHITE	NK_BorderColor_Opaque_White		
+NKRHI	enumerator	nkentseu::NkBufferType::NK_VERTEX	NK_BufferType_Vertex		
+NKRHI	enumerator	nkentseu::NkBufferType::NK_INDEX	NK_BufferType_Index		
+NKRHI	enumerator	nkentseu::NkBufferType::NK_UNIFORM	NK_BufferType_Uniform		
+NKRHI	enumerator	nkentseu::NkBufferType::NK_STORAGE	NK_BufferType_Storage		
+NKRHI	enumerator	nkentseu::NkBufferType::NK_INDIRECT	NK_BufferType_Indirect		
+NKRHI	enumerator	nkentseu::NkBufferType::NK_STAGING	NK_BufferType_Staging		
+NKRHI	enumerator	nkentseu::NkCompareOp::NK_NEVER	NK_CompareOp_Never		
+NKRHI	enumerator	nkentseu::NkCompareOp::NK_LESS	NK_CompareOp_Less		
+NKRHI	enumerator	nkentseu::NkCompareOp::NK_EQUAL	NK_CompareOp_Equal		
+NKRHI	enumerator	nkentseu::NkCompareOp::NK_LESS_EQUAL	NK_CompareOp_Less_Equal		
+NKRHI	enumerator	nkentseu::NkCompareOp::NK_GREATER	NK_CompareOp_Greater		
+NKRHI	enumerator	nkentseu::NkCompareOp::NK_NOT_EQUAL	NK_CompareOp_Not_Equal		
+NKRHI	enumerator	nkentseu::NkCompareOp::NK_GREATER_EQUAL	NK_CompareOp_Greater_Equal		
+NKRHI	enumerator	nkentseu::NkCompareOp::NK_ALWAYS	NK_CompareOp_Always		
+NKRHI	enumerator	nkentseu::NkCullMode::NK_NONE	NK_CullMode_None		
+NKRHI	enumerator	nkentseu::NkCullMode::NK_FRONT	NK_CullMode_Front		
+NKRHI	enumerator	nkentseu::NkCullMode::NK_BACK	NK_CullMode_Back		
+NKRHI	enumerator	nkentseu::NkFillMode::NK_SOLID	NK_FillMode_Solid		
+NKRHI	enumerator	nkentseu::NkFillMode::NK_WIREFRAME	NK_FillMode_Wireframe		
+NKRHI	enumerator	nkentseu::NkFillMode::NK_POINT	NK_FillMode_Point		
+NKRHI	enumerator	nkentseu::NkFilter::NK_NEAREST	NK_Filter_Nearest		
+NKRHI	enumerator	nkentseu::NkFilter::NK_LINEAR	NK_Filter_Linear		
+NKRHI	enumerator	nkentseu::NkFilter::NK_CUBIC	NK_Filter_Cubic		
+NKRHI	enumerator	nkentseu::NkFrontFace::NK_CCW	NK_FrontFace_CCW		
+NKRHI	enumerator	nkentseu::NkFrontFace::NK_CW	NK_FrontFace_CW		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_UNDEFINED	NK_GPUFormat_Undefined		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_R8_UNORM	NK_GPUFormat_R8_Unorm		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_R8_SNORM	NK_GPUFormat_R8_Snorm		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_R8_UINT	NK_GPUFormat_R8_Uint		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_R8_SINT	NK_GPUFormat_R8_Sint		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_RG8_UNORM	NK_GPUFormat_RG8_Unorm		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_RG8_SNORM	NK_GPUFormat_RG8_Snorm		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_RGBA8_UNORM	NK_GPUFormat_RGBA8_Unorm		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_RGB8_UNORM	NK_GPUFormat_RGB8_Unorm		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_RGBA8_SNORM	NK_GPUFormat_RGBA8_Snorm		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_RGBA8_UINT	NK_GPUFormat_RGBA8_Uint		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_RGBA8_SINT	NK_GPUFormat_RGBA8_Sint		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_RGBA8_SRGB	NK_GPUFormat_RGBA8_SRGB		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_BGRA8_UNORM	NK_GPUFormat_BGRA8_Unorm		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_BGRA8_SRGB	NK_GPUFormat_BGRA8_SRGB		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_R16_FLOAT	NK_GPUFormat_R16_Float		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_RG16_FLOAT	NK_GPUFormat_RG16_Float		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_RGBA16_FLOAT	NK_GPUFormat_RGBA16_Float		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_R16_UINT	NK_GPUFormat_R16_Uint		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_R16_SINT	NK_GPUFormat_R16_Sint		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_RG16_UINT	NK_GPUFormat_RG16_Uint		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_RGBA16_UINT	NK_GPUFormat_RGBA16_Uint		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_R32_FLOAT	NK_GPUFormat_R32_Float		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_RG32_FLOAT	NK_GPUFormat_RG32_Float		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_RGB32_FLOAT	NK_GPUFormat_RGB32_Float		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_RGBA32_FLOAT	NK_GPUFormat_RGBA32_Float		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_R32_UINT	NK_GPUFormat_R32_Uint		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_RG32_UINT	NK_GPUFormat_RG32_Uint		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_RGB32_UINT	NK_GPUFormat_RGB32_Uint		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_RGBA32_UINT	NK_GPUFormat_RGBA32_Uint		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_R32_SINT	NK_GPUFormat_R32_Sint		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_RG32_SINT	NK_GPUFormat_RG32_Sint		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_RGBA32_SINT	NK_GPUFormat_RGBA32_Sint		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_R8G8B8A8_UNORM_PACKED	NK_GPUFormat_R8G8B8A8_Unorm_Packed		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_A2B10G10R10_UNORM	NK_GPUFormat_A2B10G10R10_Unorm		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_R11G11B10_FLOAT	NK_GPUFormat_R11G11B10_Float		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_D16_UNORM	NK_GPUFormat_D16_Unorm		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_D24_UNORM_S8_UINT	NK_GPUFormat_D24_Unorm_S8_Uint		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_D32_FLOAT	NK_GPUFormat_D32_Float		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_D32_FLOAT_S8_UINT	NK_GPUFormat_D32_Float_S8_Uint		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_BC1_RGB_UNORM	NK_GPUFormat_BC1_RGB_Unorm		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_BC1_RGB_SRGB	NK_GPUFormat_BC1_RGB_SRGB		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_BC3_UNORM	NK_GPUFormat_BC3_Unorm		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_BC3_SRGB	NK_GPUFormat_BC3_SRGB		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_BC5_UNORM	NK_GPUFormat_BC5_Unorm		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_BC5_SNORM	NK_GPUFormat_BC5_Snorm		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_BC7_UNORM	NK_GPUFormat_BC7_Unorm		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_BC7_SRGB	NK_GPUFormat_BC7_SRGB		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_ETC2_RGB_UNORM	NK_GPUFormat_ETC2_RGB_Unorm		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_ETC2_RGBA_UNORM	NK_GPUFormat_ETC2_RGBA_Unorm		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_ASTC_4X4_UNORM	NK_GPUFormat_ASTC_4_X4_Unorm		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_ASTC_4X4_SRGB	NK_GPUFormat_ASTC_4_X4_SRGB		
+NKRHI	enumerator	nkentseu::NkGPUFormat::NK_COUNT	NK_GPUFormat_Count		
+NKRHI	enumerator	nkentseu::NkIndexFormat::NK_UINT16	NK_IndexFormat_Uint16		
+NKRHI	enumerator	nkentseu::NkIndexFormat::NK_UINT32	NK_IndexFormat_Uint32		
+NKRHI	enumerator	nkentseu::NkLoadOp::NK_LOAD	NK_LoadOp_Load		
+NKRHI	enumerator	nkentseu::NkLoadOp::NK_CLEAR	NK_LoadOp_Clear		
+NKRHI	enumerator	nkentseu::NkLoadOp::NK_DONT_CARE	NK_LoadOp_Dont_Care		
+NKRHI	enumerator	nkentseu::NkMipFilter::NK_NONE	NK_MipFilter_None		
+NKRHI	enumerator	nkentseu::NkMipFilter::NK_NEAREST	NK_MipFilter_Nearest		
+NKRHI	enumerator	nkentseu::NkMipFilter::NK_LINEAR	NK_MipFilter_Linear		
+NKRHI	enumerator	nkentseu::NkPipelineStage::NK_NONE	NK_PipelineStage_None		
+NKRHI	enumerator	nkentseu::NkPipelineStage::NK_TOP_OF_PIPE	NK_PipelineStage_Top_Of_Pipe		
+NKRHI	enumerator	nkentseu::NkPipelineStage::NK_VERTEX_INPUT	NK_PipelineStage_Vertex_Input		
+NKRHI	enumerator	nkentseu::NkPipelineStage::NK_VERTEX_SHADER	NK_PipelineStage_Vertex_Shader		
+NKRHI	enumerator	nkentseu::NkPipelineStage::NK_FRAGMENT_SHADER	NK_PipelineStage_Fragment_Shader		
+NKRHI	enumerator	nkentseu::NkPipelineStage::NK_EARLY_FRAGMENT	NK_PipelineStage_Early_Fragment		
+NKRHI	enumerator	nkentseu::NkPipelineStage::NK_LATE_FRAGMENT	NK_PipelineStage_Late_Fragment		
+NKRHI	enumerator	nkentseu::NkPipelineStage::NK_COLOR_ATTACHMENT	NK_PipelineStage_Color_Attachment		
+NKRHI	enumerator	nkentseu::NkPipelineStage::NK_COMPUTE_SHADER	NK_PipelineStage_Compute_Shader		
+NKRHI	enumerator	nkentseu::NkPipelineStage::NK_TRANSFER	NK_PipelineStage_Transfer		
+NKRHI	enumerator	nkentseu::NkPipelineStage::NK_BOTTOM_OF_PIPE	NK_PipelineStage_Bottom_Of_Pipe		
+NKRHI	enumerator	nkentseu::NkPipelineStage::NK_ALL_GRAPHICS	NK_PipelineStage_All_Graphics		
+NKRHI	enumerator	nkentseu::NkPipelineStage::NK_ALL_COMMANDS	NK_PipelineStage_All_Commands		
+NKRHI	enumerator	nkentseu::NkPrimitiveTopology::NK_TRIANGLE_LIST	NK_PrimitiveTopology_Triangle_List		
+NKRHI	enumerator	nkentseu::NkPrimitiveTopology::NK_TRIANGLE_STRIP	NK_PrimitiveTopology_Triangle_Strip		
+NKRHI	enumerator	nkentseu::NkPrimitiveTopology::NK_TRIANGLE_FAN	NK_PrimitiveTopology_Triangle_Fan		
+NKRHI	enumerator	nkentseu::NkPrimitiveTopology::NK_LINE_LIST	NK_PrimitiveTopology_Line_List		
+NKRHI	enumerator	nkentseu::NkPrimitiveTopology::NK_LINE_STRIP	NK_PrimitiveTopology_Line_Strip		
+NKRHI	enumerator	nkentseu::NkPrimitiveTopology::NK_POINT_LIST	NK_PrimitiveTopology_Point_List		
+NKRHI	enumerator	nkentseu::NkPrimitiveTopology::NK_PATCH_LIST	NK_PrimitiveTopology_Patch_List		
+NKRHI	enumerator	nkentseu::NkQueueType::NK_GRAPHICS	NK_QueueType_Graphics		
+NKRHI	enumerator	nkentseu::NkQueueType::NK_COMPUTE	NK_QueueType_Compute		
+NKRHI	enumerator	nkentseu::NkQueueType::NK_TRANSFER	NK_QueueType_Transfer		
+NKRHI	enumerator	nkentseu::NkQueueType::NK_PRESENT	NK_QueueType_Present		
+NKRHI	enumerator	nkentseu::NkRHIResult::NK_OK	NK_RHIResult_OK		
+NKRHI	enumerator	nkentseu::NkRHIResult::NK_OUT_OF_MEMORY	NK_RHIResult_Out_Of_Memory		
+NKRHI	enumerator	nkentseu::NkRHIResult::NK_DEVICE_LOST	NK_RHIResult_Device_Lost		
+NKRHI	enumerator	nkentseu::NkRHIResult::NK_INVALID_PARAM	NK_RHIResult_Invalid_Param		
+NKRHI	enumerator	nkentseu::NkRHIResult::NK_NOT_SUPPORTED	NK_RHIResult_Not_Supported		
+NKRHI	enumerator	nkentseu::NkRHIResult::NK_ALREADY_EXISTS	NK_RHIResult_Already_Exists		
+NKRHI	enumerator	nkentseu::NkRHIResult::NK_TIMEOUT	NK_RHIResult_Timeout		
+NKRHI	enumerator	nkentseu::NkRHIResult::NK_UNKNOWN	NK_RHIResult_Unknown		
+NKRHI	enumerator	nkentseu::NkResourceState::NK_UNDEFINED	NK_ResourceState_Undefined		
+NKRHI	enumerator	nkentseu::NkResourceState::NK_COMMON	NK_ResourceState_Common		
+NKRHI	enumerator	nkentseu::NkResourceState::NK_VERTEX_BUFFER	NK_ResourceState_Vertex_Buffer		
+NKRHI	enumerator	nkentseu::NkResourceState::NK_INDEX_BUFFER	NK_ResourceState_Index_Buffer		
+NKRHI	enumerator	nkentseu::NkResourceState::NK_UNIFORM_BUFFER	NK_ResourceState_Uniform_Buffer		
+NKRHI	enumerator	nkentseu::NkResourceState::NK_SHADER_READ	NK_ResourceState_Shader_Read		
+NKRHI	enumerator	nkentseu::NkResourceState::NK_SHADER_WRITE	NK_ResourceState_Shader_Write		
+NKRHI	enumerator	nkentseu::NkResourceState::NK_RENDER_TARGET	NK_ResourceState_Render_Target		
+NKRHI	enumerator	nkentseu::NkResourceState::NK_DEPTH_READ	NK_ResourceState_Depth_Read		
+NKRHI	enumerator	nkentseu::NkResourceState::NK_DEPTH_WRITE	NK_ResourceState_Depth_Write		
+NKRHI	enumerator	nkentseu::NkResourceState::NK_PRESENT	NK_ResourceState_Present		
+NKRHI	enumerator	nkentseu::NkResourceState::NK_TRANSFER_SRC	NK_ResourceState_Transfer_Src		
+NKRHI	enumerator	nkentseu::NkResourceState::NK_TRANSFER_DST	NK_ResourceState_Transfer_Dst		
+NKRHI	enumerator	nkentseu::NkResourceState::NK_UNORDERED_ACCESS	NK_ResourceState_Unordered_Access		
+NKRHI	enumerator	nkentseu::NkResourceState::NK_INDIRECT_ARG	NK_ResourceState_Indirect_Arg		
+NKRHI	enumerator	nkentseu::NkResourceUsage::NK_DEFAULT	NK_ResourceUsage_Default		
+NKRHI	enumerator	nkentseu::NkResourceUsage::NK_UPLOAD	NK_ResourceUsage_Upload		
+NKRHI	enumerator	nkentseu::NkResourceUsage::NK_READBACK	NK_ResourceUsage_Readback		
+NKRHI	enumerator	nkentseu::NkResourceUsage::NK_IMMUTABLE	NK_ResourceUsage_Immutable		
+NKRHI	enumerator	nkentseu::NkSampleCount::NK_S1	NK_SampleCount_S1		
+NKRHI	enumerator	nkentseu::NkSampleCount::NK_S2	NK_SampleCount_S2		
+NKRHI	enumerator	nkentseu::NkSampleCount::NK_S4	NK_SampleCount_S4		
+NKRHI	enumerator	nkentseu::NkSampleCount::NK_S8	NK_SampleCount_S8		
+NKRHI	enumerator	nkentseu::NkSampleCount::NK_S16	NK_SampleCount_S16		
+NKRHI	enumerator	nkentseu::NkSampleCount::NK_S32	NK_SampleCount_S32		
+NKRHI	enumerator	nkentseu::NkSampleCount::NK_S64	NK_SampleCount_S64		
+NKRHI	enumerator	nkentseu::NkStencilOp::NK_KEEP	NK_StencilOp_Keep		
+NKRHI	enumerator	nkentseu::NkStencilOp::NK_ZERO	NK_StencilOp_Zero		
+NKRHI	enumerator	nkentseu::NkStencilOp::NK_REPLACE	NK_StencilOp_Replace		
+NKRHI	enumerator	nkentseu::NkStencilOp::NK_INCR_CLAMP	NK_StencilOp_Incr_Clamp		
+NKRHI	enumerator	nkentseu::NkStencilOp::NK_DECR_CLAMP	NK_StencilOp_Decr_Clamp		
+NKRHI	enumerator	nkentseu::NkStencilOp::NK_INVERT	NK_StencilOp_Invert		
+NKRHI	enumerator	nkentseu::NkStencilOp::NK_INCR_WRAP	NK_StencilOp_Incr_Wrap		
+NKRHI	enumerator	nkentseu::NkStencilOp::NK_DECR_WRAP	NK_StencilOp_Decr_Wrap		
+NKRHI	enumerator	nkentseu::NkStoreOp::NK_STORE	NK_StoreOp_Store		
+NKRHI	enumerator	nkentseu::NkStoreOp::NK_DONT_CARE	NK_StoreOp_Dont_Care		
+NKRHI	enumerator	nkentseu::NkStoreOp::NK_RESOLVE	NK_StoreOp_Resolve		
+NKRHI	enumerator	nkentseu::NkTextureType::NK_TEX1D	NK_TextureType_Tex_1D		
+NKRHI	enumerator	nkentseu::NkTextureType::NK_TEX2D	NK_TextureType_Tex_2D		
+NKRHI	enumerator	nkentseu::NkTextureType::NK_TEX3D	NK_TextureType_Tex_3D		
+NKRHI	enumerator	nkentseu::NkTextureType::NK_CUBE	NK_TextureType_Cube		
+NKRHI	enumerator	nkentseu::NkTextureType::NK_TEX2D_ARRAY	NK_TextureType_Tex_2D_Array		
+NKRHI	enumerator	nkentseu::NkTextureType::NK_CUBE_ARRAY	NK_TextureType_Cube_Array		
+NKRHI	enumerator	nkentseu::NkDX11DescSet::Slot::Kind::None	NK_Slot_None		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRHI	enumerator	nkentseu::NkDX11DescSet::Slot::Kind::Buffer	NK_Slot_Buffer		
+NKRHI	enumerator	nkentseu::NkDX11DescSet::Slot::Kind::Texture	NK_Slot_Texture		
+NKRHI	enumerator	nkentseu::NkDX11DescSet::Slot::Kind::Sampler	NK_Slot_Sampler		
+NKRHI	enumerator	nkentseu::NkDX11DescSet::Slot::Kind::TextureAndSampler	NK_Slot_Texture_And_Sampler		
+NKRHI	enumerator	nkentseu::swbridge::AttrSemantic::POSITION	NK_AttrSemantic_Position		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRHI	enumerator	nkentseu::swbridge::AttrSemantic::COLOR	NK_AttrSemantic_Color		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRHI	enumerator	nkentseu::swbridge::AttrSemantic::UV	NK_AttrSemantic_UV		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRHI	enumerator	nkentseu::swbridge::AttrSemantic::NORMAL	NK_AttrSemantic_Normal		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRHI	enumerator	nkentseu::swbridge::AttrSemantic::TANGENT	NK_AttrSemantic_Tangent		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRHI	enumerator	nkentseu::swbridge::AttrSemantic::GENERIC	NK_AttrSemantic_Generic		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRHI	enumerator	nkentseu::swbridge::AttrSemantic::AUTO	NK_AttrSemantic_Auto		
+NKRHI	enumerator	nkentseu::GizmoAxis::None	NK_GizmoAxis_None		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRHI	enumerator	nkentseu::GizmoAxis::X	NK_GizmoAxis_X		
+NKRHI	enumerator	nkentseu::GizmoAxis::Y	NK_GizmoAxis_Y		
+NKRHI	enumerator	nkentseu::GizmoAxis::Z	NK_GizmoAxis_Z		
+NKRHI	enumerator	nkentseu::GizmoAxis::XY	NK_GizmoAxis_XY		
+NKRHI	enumerator	nkentseu::GizmoAxis::XZ	NK_GizmoAxis_XZ		
+NKRHI	enumerator	nkentseu::GizmoAxis::YZ	NK_GizmoAxis_YZ		
+NKRHI	enumerator	nkentseu::GizmoAxis::XYZ	NK_GizmoAxis_XYZ		
+NKRHI	enumerator	nkentseu::GizmoMode::Translate	NK_GizmoMode_Translate		
+NKRHI	enumerator	nkentseu::GizmoMode::Rotate	NK_GizmoMode_Rotate		
+NKRHI	enumerator	nkentseu::GizmoMode::Scale	NK_GizmoMode_Scale		
+NKRHI	enumerator	nkentseu::GizmoSpace::Local	NK_GizmoSpace_Local		
+NKRHI	enumerator	nkentseu::GizmoSpace::World	NK_GizmoSpace_World		
+NKRHI	enumerator	nkentseu::GizmoSpace::Gimbal	NK_GizmoSpace_Gimbal		
+NKRHI	enumerator	nkentseu::GizmoSpace::Normal	NK_GizmoSpace_Normal		

@@ -263,14 +263,14 @@ float4 PSMain(PSIn i) : SV_Target {
 			}
 
 			NkVertexLayout layout;
-			layout.AddAttribute(0, 0, NkGPUFormat::NK_RG32_FLOAT, 0, "POSITION", 0)
-				.AddAttribute(1, 0, NkGPUFormat::NK_RG32_FLOAT, 8, "TEXCOORD", 0)
-				.AddAttribute(2, 0, NkGPUFormat::NK_R32_UINT, 16, "COLOR", 0)
+			layout.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RG32_Float, 0, "POSITION", 0)
+				.AddAttribute(1, 0, NkGPUFormat::NK_GPUFormat_RG32_Float, 8, "TEXCOORD", 0)
+				.AddAttribute(2, 0, NkGPUFormat::NK_GPUFormat_R32_Uint, 16, "COLOR", 0)
 				.AddBinding(0, sizeof(NkUIVertex));
 
 			NkDescriptorSetLayoutDesc descLayout;
-			descLayout.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
-			descLayout.Add(1, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Vertex);
+			descLayout.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
+			descLayout.Add(1, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_Vertex);
 			mLayout = mDevice->CreateDescriptorSetLayout(descLayout);
 			if (!mLayout.IsValid()) {
 				return false;
@@ -279,7 +279,7 @@ float4 PSMain(PSIn i) : SV_Target {
 			NkGraphicsPipelineDesc pd;
 			pd.shader = mShader;
 			pd.vertexLayout = layout;
-			pd.topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+			pd.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 			pd.rasterizer = NkRasterizerDesc::NoCull();
 			pd.rasterizer.scissorTest = true;
 			pd.depthStencil = NkDepthStencilDesc::NoDepth();
@@ -302,8 +302,8 @@ float4 PSMain(PSIn i) : SV_Target {
 				return false;
 			}
 
-			NkTextureDesc whiteDesc = NkTextureDesc::Tex2D(1, 1, NkGPUFormat::NK_RGBA8_UNORM, 1);
-			whiteDesc.bindFlags = NkBindFlags::NK_SHADER_RESOURCE;
+			NkTextureDesc whiteDesc = NkTextureDesc::Tex2D(1, 1, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm, 1);
+			whiteDesc.bindFlags = NkBindFlags::NK_BindFlags_Shader_Resource;
 			whiteDesc.debugName = "NkUI_DemoBackend_White";
 			mWhiteTex = mDevice->CreateTexture(whiteDesc);
 			if (!mWhiteTex.IsValid()) {
@@ -315,12 +315,12 @@ float4 PSMain(PSIn i) : SV_Target {
 			}
 
 			NkSamplerDesc samplerDesc{};
-			samplerDesc.magFilter = NkFilter::NK_LINEAR;
-			samplerDesc.minFilter = NkFilter::NK_LINEAR;
-			samplerDesc.mipFilter = NkMipFilter::NK_NONE;
-			samplerDesc.addressU = NkAddressMode::NK_CLAMP_TO_EDGE;
-			samplerDesc.addressV = NkAddressMode::NK_CLAMP_TO_EDGE;
-			samplerDesc.addressW = NkAddressMode::NK_CLAMP_TO_EDGE;
+			samplerDesc.magFilter = NkFilter::NK_Filter_Linear;
+			samplerDesc.minFilter = NkFilter::NK_Filter_Linear;
+			samplerDesc.mipFilter = NkMipFilter::NK_MipFilter_None;
+			samplerDesc.addressU = NkAddressMode::NK_AddressMode_Clamp_To_Edge;
+			samplerDesc.addressV = NkAddressMode::NK_AddressMode_Clamp_To_Edge;
+			samplerDesc.addressW = NkAddressMode::NK_AddressMode_Clamp_To_Edge;
 			mSampler = mDevice->CreateSampler(samplerDesc);
 			if (!mSampler.IsValid()) {
 				return false;
@@ -342,14 +342,14 @@ float4 PSMain(PSIn i) : SV_Target {
 			NkDescriptorWrite writes[2] = {};
 			writes[0].set = set;
 			writes[0].binding = 0;
-			writes[0].type = NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER;
+			writes[0].type = NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler;
 			writes[0].texture = texture;
 			writes[0].sampler = mSampler;
-			writes[0].textureLayout = NkResourceState::NK_SHADER_READ;
+			writes[0].textureLayout = NkResourceState::NK_ResourceState_Shader_Read;
 
 			writes[1].set = set;
 			writes[1].binding = 1;
-			writes[1].type = NkDescriptorType::NK_UNIFORM_BUFFER;
+			writes[1].type = NkDescriptorType::NK_DescriptorType_Uniform_Buffer;
 			writes[1].buffer = mUBO;
 			writes[1].bufferOffset = 0;
 			writes[1].bufferRange = 16;
@@ -551,7 +551,7 @@ float4 PSMain(PSIn i) : SV_Target {
 
 			cmd->BindGraphicsPipeline(mPipeline);
 			cmd->BindVertexBuffer(0, mVBO);
-			cmd->BindIndexBuffer(mIBO, NkIndexFormat::NK_UINT32);
+			cmd->BindIndexBuffer(mIBO, NkIndexFormat::NK_IndexFormat_Uint32);
 
 			NkViewport viewport{0.f, 0.f, static_cast<float32>(fbW), static_cast<float32>(fbH), 0.f, 1.f};
 			cmd->SetViewport(viewport);
@@ -637,8 +637,8 @@ float4 PSMain(PSIn i) : SV_Target {
 				return ok;
 			}
 
-			NkTextureDesc desc = NkTextureDesc::Tex2D(width, height, NkGPUFormat::NK_RGBA8_UNORM, 1);
-			desc.bindFlags = NkBindFlags::NK_SHADER_RESOURCE;
+			NkTextureDesc desc = NkTextureDesc::Tex2D(width, height, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm, 1);
+			desc.bindFlags = NkBindFlags::NK_BindFlags_Shader_Resource;
 			desc.debugName = "NkUI_DemoBackend_Texture";
 			NkTextureHandle texture = mDevice->CreateTexture(desc);
 			if (!texture.IsValid()) {

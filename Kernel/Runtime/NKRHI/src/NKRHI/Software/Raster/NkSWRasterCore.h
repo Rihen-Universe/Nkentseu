@@ -52,12 +52,12 @@ namespace nkentseu {
 		struct NkSWRenderState {
 				bool depthTest = true;
 				bool depthWrite = true;
-				NkCompareOp depthOp = NkCompareOp::NK_LESS;
-				NkCullMode cullMode = NkCullMode::NK_NONE; // NK_NONE tant que le pipeline force NK_NONE
-				NkFrontFace frontFace = NkFrontFace::NK_CCW;
+				NkCompareOp depthOp = NkCompareOp::NK_CompareOp_Less;
+				NkCullMode cullMode = NkCullMode::NK_CullMode_None; // NK_CullMode_None tant que le pipeline force NK_CullMode_None
+				NkFrontFace frontFace = NkFrontFace::NK_FrontFace_CCW;
 				bool blendEnable = false;
-				NkBlendFactor srcColor = NkBlendFactor::NK_SRC_ALPHA;
-				NkBlendFactor dstColor = NkBlendFactor::NK_ONE_MINUS_SRC_ALPHA;
+				NkBlendFactor srcColor = NkBlendFactor::NK_BlendFactor_Src_Alpha;
+				NkBlendFactor dstColor = NkBlendFactor::NK_BlendFactor_One_Minus_Src_Alpha;
 				// Render target couleur FLOAT (HDR RGBA32F, 16 o/px, ordre RGBA) : le fragment écrit
 				// ses valeurs linéaires SANS clamp [0,1] → le tonemap lit le vrai HDR. Défaut = false
 				// (chemin 8-bit BGRA historique, SIMD, strictement inchangé).
@@ -196,28 +196,28 @@ namespace nkentseu {
 		// =============================================================================
 		/**
 		 * @brief Le test de profondeur.
-		 * @param op La comparaison du pipeline (valeur inconnue : NK_LESS).
+		 * @param op La comparaison du pipeline (valeur inconnue : NK_CompareOp_Less).
 		 * @param zn La profondeur du fragment, dans [0, 1].
 		 * @param zd La profondeur déjà écrite.
 		 * @return Vrai si le fragment passe.
 		 */
 		static inline bool DepthPass(NkCompareOp op, float32 zn, float32 zd) {
 			switch (op) {
-				case NkCompareOp::NK_NEVER:
+				case NkCompareOp::NK_CompareOp_Never:
 					return false;
-				case NkCompareOp::NK_LESS:
+				case NkCompareOp::NK_CompareOp_Less:
 					return zn < zd;
-				case NkCompareOp::NK_EQUAL:
+				case NkCompareOp::NK_CompareOp_Equal:
 					return zn == zd;
-				case NkCompareOp::NK_LESS_EQUAL:
+				case NkCompareOp::NK_CompareOp_Less_Equal:
 					return zn <= zd;
-				case NkCompareOp::NK_GREATER:
+				case NkCompareOp::NK_CompareOp_Greater:
 					return zn > zd;
-				case NkCompareOp::NK_NOT_EQUAL:
+				case NkCompareOp::NK_CompareOp_Not_Equal:
 					return zn != zd;
-				case NkCompareOp::NK_GREATER_EQUAL:
+				case NkCompareOp::NK_CompareOp_Greater_Equal:
 					return zn >= zd;
-				case NkCompareOp::NK_ALWAYS:
+				case NkCompareOp::NK_CompareOp_Always:
 					return true;
 				default:
 					return zn < zd;
@@ -248,49 +248,49 @@ namespace nkentseu {
 									   float32 dg, float32 db, float32 da, float32 &fr, float32 &fg, float32 &fb,
 									   float32 &fa) {
 			switch (f) {
-				case NkBlendFactor::NK_ZERO:
+				case NkBlendFactor::NK_BlendFactor_Zero:
 					fr = fg = fb = fa = 0.f;
 					break;
-				case NkBlendFactor::NK_ONE:
+				case NkBlendFactor::NK_BlendFactor_One:
 					fr = fg = fb = fa = 1.f;
 					break;
-				case NkBlendFactor::NK_SRC_COLOR:
+				case NkBlendFactor::NK_BlendFactor_Src_Color:
 					fr = sr;
 					fg = sg;
 					fb = sb;
 					fa = sa;
 					break;
-				case NkBlendFactor::NK_ONE_MINUS_SRC_COLOR:
+				case NkBlendFactor::NK_BlendFactor_One_Minus_Src_Color:
 					fr = 1 - sr;
 					fg = 1 - sg;
 					fb = 1 - sb;
 					fa = 1 - sa;
 					break;
-				case NkBlendFactor::NK_DST_COLOR:
+				case NkBlendFactor::NK_BlendFactor_Dst_Color:
 					fr = dr;
 					fg = dg;
 					fb = db;
 					fa = da;
 					break;
-				case NkBlendFactor::NK_ONE_MINUS_DST_COLOR:
+				case NkBlendFactor::NK_BlendFactor_One_Minus_Dst_Color:
 					fr = 1 - dr;
 					fg = 1 - dg;
 					fb = 1 - db;
 					fa = 1 - da;
 					break;
-				case NkBlendFactor::NK_SRC_ALPHA:
+				case NkBlendFactor::NK_BlendFactor_Src_Alpha:
 					fr = fg = fb = fa = sa;
 					break;
-				case NkBlendFactor::NK_ONE_MINUS_SRC_ALPHA:
+				case NkBlendFactor::NK_BlendFactor_One_Minus_Src_Alpha:
 					fr = fg = fb = fa = 1 - sa;
 					break;
-				case NkBlendFactor::NK_DST_ALPHA:
+				case NkBlendFactor::NK_BlendFactor_Dst_Alpha:
 					fr = fg = fb = fa = da;
 					break;
-				case NkBlendFactor::NK_ONE_MINUS_DST_ALPHA:
+				case NkBlendFactor::NK_BlendFactor_One_Minus_Dst_Alpha:
 					fr = fg = fb = fa = 1 - da;
 					break;
-				case NkBlendFactor::NK_SRC_ALPHA_SATURATE: {
+				case NkBlendFactor::NK_BlendFactor_Src_Alpha_Saturate: {
 					float32 s = sa < (1 - da) ? sa : (1 - da);
 					fr = fg = fb = s;
 					fa = 1.f;
@@ -589,13 +589,13 @@ namespace nkentseu {
 				return; // dégénéré
 
 			// Culling par winding (area>0 : CCW en screen y-down)
-			if (st.cullMode != NkCullMode::NK_NONE) {
+			if (st.cullMode != NkCullMode::NK_CullMode_None) {
 				// frontFace CCW ⇒ face avant a NDC-CCW ⇒ screen (y-down) CW ⇒ area<0
-				const bool frontIsNegArea = (st.frontFace == NkFrontFace::NK_CCW);
+				const bool frontIsNegArea = (st.frontFace == NkFrontFace::NK_FrontFace_CCW);
 				const bool isFront = frontIsNegArea ? (area < 0.f) : (area > 0.f);
-				if (st.cullMode == NkCullMode::NK_BACK && !isFront)
+				if (st.cullMode == NkCullMode::NK_CullMode_Back && !isFront)
 					return;
-				if (st.cullMode == NkCullMode::NK_FRONT && isFront)
+				if (st.cullMode == NkCullMode::NK_CullMode_Front && isFront)
 					return;
 			}
 
@@ -650,7 +650,7 @@ namespace nkentseu {
 				texData = tex->mips[0].Data();
 				texBpp = tex->Bpp();
 			}
-			const bool texLinear = tex ? (tex->defaultSampler.desc.magFilter == NkFilter::NK_LINEAR) : false;
+			const bool texLinear = tex ? (tex->defaultSampler.desc.magFilter == NkFilter::NK_Filter_Linear) : false;
 
 			// Varyings source (déjà multipliées par invW pour l'interpolation perspective)
 			const ScreenVert &c0 = *v0;

@@ -83,7 +83,7 @@ int nkmain(const NkEntryState &state) {
 	od.height = devInit.height;
 	od.hasDepth = true;
 	od.hdr = false;
-	od.colorFmt = NkGPUFormat::NK_RGBA8_UNORM;
+	od.colorFmt = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 	od.readable = true;
 	od.readback = true;
 	od.name = "MonProjet3D_Cible";

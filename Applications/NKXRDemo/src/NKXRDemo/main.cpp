@@ -444,7 +444,7 @@ int nkmain(const NkEntryState &state) {
 		od.height = eyeH;
 		od.hasDepth = true;
 		od.hdr = false;
-		od.colorFmt = NkGPUFormat::NK_RGBA8_UNORM;
+		od.colorFmt = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 		od.readable = true;
 		od.readback = true; // captures d'agent par œil
 		const char *eyeName = (e == 0) ? "NKXRDemo_OeilGauche" : "NKXRDemo_OeilDroit";

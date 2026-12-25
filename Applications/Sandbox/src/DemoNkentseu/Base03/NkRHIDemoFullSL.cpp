@@ -899,18 +899,18 @@ static NkTextQuad CreateTextQuad(NkIDevice *device, NkDescSetHandle hTextLayout,
 	auto bmp = BuildStringBitmap(face, text, bmpW, bmpH);
 	if (bmp.empty() || !bmpW || !bmpH)
 		return q;
-	NkTextureDesc td = NkTextureDesc::Tex2D(bmpW, bmpH, NkGPUFormat::NK_R8_UNORM, 1);
-	td.bindFlags = NkBindFlags::NK_SHADER_RESOURCE;
+	NkTextureDesc td = NkTextureDesc::Tex2D(bmpW, bmpH, NkGPUFormat::NK_GPUFormat_R8_Unorm, 1);
+	td.bindFlags = NkBindFlags::NK_BindFlags_Shader_Resource;
 	td.debugName = text;
 	q.hTex = device->CreateTexture(td);
 	if (!q.hTex.IsValid())
 		return q;
 	device->WriteTexture(q.hTex, bmp.data(), bmpW);
 	NkSamplerDesc sd{};
-	sd.magFilter = NkFilter::NK_LINEAR;
-	sd.minFilter = NkFilter::NK_LINEAR;
-	sd.mipFilter = NkMipFilter::NK_NONE;
-	sd.addressU = sd.addressV = sd.addressW = NkAddressMode::NK_CLAMP_TO_EDGE;
+	sd.magFilter = NkFilter::NK_Filter_Linear;
+	sd.minFilter = NkFilter::NK_Filter_Linear;
+	sd.mipFilter = NkMipFilter::NK_MipFilter_None;
+	sd.addressU = sd.addressV = sd.addressW = NkAddressMode::NK_AddressMode_Clamp_To_Edge;
 	q.hSampler = device->CreateSampler(sd);
 	if (!q.hSampler.IsValid()) {
 		device->DestroyTexture(q.hTex);
@@ -933,16 +933,16 @@ static NkTextQuad CreateTextQuad(NkIDevice *device, NkDescSetHandle hTextLayout,
 			NkDescriptorWrite w[2]{};
 			w[0].set = q.hDesc;
 			w[0].binding = 0;
-			w[0].type = NkDescriptorType::NK_UNIFORM_BUFFER;
+			w[0].type = NkDescriptorType::NK_DescriptorType_Uniform_Buffer;
 			w[0].buffer = q.hUBO;
 			w[0].bufferOffset = 0;
 			w[0].bufferRange = sizeof(TextUboData);
 			w[1].set = q.hDesc;
 			w[1].binding = 1;
-			w[1].type = NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER;
+			w[1].type = NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler;
 			w[1].texture = q.hTex;
 			w[1].sampler = q.hSampler;
-			w[1].textureLayout = NkResourceState::NK_SHADER_READ;
+			w[1].textureLayout = NkResourceState::NK_ResourceState_Shader_Read;
 			device->UpdateDescriptorSets(w, 2);
 		}
 	}
@@ -1123,10 +1123,10 @@ int nkmain(const NkEntryState &state) {
 
 	// ── Vertex Layout principal ───────────────────────────────────────────────
 	NkVertexLayout vtxLayout;
-	vtxLayout.AddAttribute(0, 0, NkGPUFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
-		.AddAttribute(1, 0, NkGPUFormat::NK_RGB32_FLOAT, 3 * sizeof(float), "NORMAL", 0)
-		.AddAttribute(2, 0, NkGPUFormat::NK_RGBA32_FLOAT, 6 * sizeof(float), "TEXCOORD", 2)
-		.AddAttribute(3, 0, NkGPUFormat::NK_RG32_FLOAT, 10 * sizeof(float), "TEXCOORD", 3)
+	vtxLayout.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+		.AddAttribute(1, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 3 * sizeof(float), "NORMAL", 0)
+		.AddAttribute(2, 0, NkGPUFormat::NK_GPUFormat_RGBA32_Float, 6 * sizeof(float), "TEXCOORD", 2)
+		.AddAttribute(3, 0, NkGPUFormat::NK_GPUFormat_RG32_Float, 10 * sizeof(float), "TEXCOORD", 3)
 		.AddBinding(0, sizeof(Vtx3D));
 
 	NkRenderPassHandle hRP = device->GetSwapchainRenderPass();
@@ -1140,18 +1140,18 @@ int nkmain(const NkEntryState &state) {
 	static constexpr uint32 kShadowSize = 2048;
 
 	NkDescriptorSetLayoutDesc layoutDesc;
-	layoutDesc.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_All_Graphics);
+	layoutDesc.Add(0, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_All_Graphics);
 	if (shaderNeedsShadowSampler)
-		layoutDesc.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
+		layoutDesc.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
 	if (shaderNeedsAlbedoSampler)
-		layoutDesc.Add(2, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
+		layoutDesc.Add(2, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
 	NkDescSetHandle hLayout = device->CreateDescriptorSetLayout(layoutDesc);
 
 	// ── Pipeline principal ────────────────────────────────────────────────────
 	NkGraphicsPipelineDesc pipeDesc;
 	pipeDesc.shader = hShader;
 	pipeDesc.vertexLayout = vtxLayout;
-	pipeDesc.topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+	pipeDesc.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 	pipeDesc.rasterizer = NkRasterizerDesc::Default();
 	pipeDesc.depthStencil = NkDepthStencilDesc::Default();
 	pipeDesc.blend = NkBlendDesc::Opaque();
@@ -1191,7 +1191,7 @@ int nkmain(const NkEntryState &state) {
 			NkDescriptorWrite w{};
 			w.set = hDescSet[i];
 			w.binding = 0;
-			w.type = NkDescriptorType::NK_UNIFORM_BUFFER;
+			w.type = NkDescriptorType::NK_DescriptorType_Uniform_Buffer;
 			w.buffer = hUBO[i];
 			w.bufferOffset = 0;
 			w.bufferRange = sizeof(UboData);
@@ -1209,15 +1209,15 @@ int nkmain(const NkEntryState &state) {
 
 	if (wantsShadowResources) {
 		NkTextureDesc std2 =
-			NkTextureDesc::DepthStencil(kShadowSize, kShadowSize, NkGPUFormat::NK_D32_FLOAT, NkSampleCount::NK_S1);
-		std2.bindFlags = NkBindFlags::NK_DEPTH_STENCIL | NkBindFlags::NK_SHADER_RESOURCE;
+			NkTextureDesc::DepthStencil(kShadowSize, kShadowSize, NkGPUFormat::NK_GPUFormat_D32_Float, NkSampleCount::NK_SampleCount_S1);
+		std2.bindFlags = NkBindFlags::NK_BindFlags_Depth_Stencil | NkBindFlags::NK_BindFlags_Shader_Resource;
 		std2.debugName = "ShadowDepthTex";
 		hShadowTex = device->CreateTexture(std2);
 
 		NkSamplerDesc ssd = NkSamplerDesc::Shadow();
-		ssd.magFilter = NkFilter::NK_LINEAR;
-		ssd.minFilter = NkFilter::NK_LINEAR;
-		ssd.mipFilter = NkMipFilter::NK_NONE;
+		ssd.magFilter = NkFilter::NK_Filter_Linear;
+		ssd.minFilter = NkFilter::NK_Filter_Linear;
+		ssd.mipFilter = NkMipFilter::NK_MipFilter_None;
 		ssd.minLod = ssd.maxLod = 0.f;
 		hShadowSampler = device->CreateSampler(ssd);
 		hShadowRP = device->CreateRenderPass(NkRenderPassDesc::ShadowMap());
@@ -1234,11 +1234,11 @@ int nkmain(const NkEntryState &state) {
 
 		if (hasShadowMap && shadowShaderOk && hShadowShader.IsValid() && !HasArg(state.GetArgs(), "--safe-shadows")) {
 			NkVertexLayout svl;
-			svl.AddAttribute(0, 0, NkGPUFormat::NK_RGB32_FLOAT, 0, "POSITION", 0).AddBinding(0, sizeof(Vtx3D));
+			svl.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0).AddBinding(0, sizeof(Vtx3D));
 			NkGraphicsPipelineDesc spd{};
 			spd.shader = hShadowShader;
 			spd.vertexLayout = svl;
-			spd.topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+			spd.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 			spd.rasterizer = NkRasterizerDesc::ShadowMap();
 			spd.depthStencil = NkDepthStencilDesc::Default();
 			spd.blend = NkBlendDesc::Opaque();
@@ -1255,10 +1255,10 @@ int nkmain(const NkEntryState &state) {
 				NkDescriptorWrite sw{};
 				sw.set = hDescSet[i];
 				sw.binding = 1;
-				sw.type = NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER;
+				sw.type = NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler;
 				sw.texture = hShadowTex;
 				sw.sampler = hShadowSampler;
-				sw.textureLayout = NkResourceState::NK_DEPTH_READ;
+				sw.textureLayout = NkResourceState::NK_ResourceState_Depth_Read;
 				device->UpdateDescriptorSets(&sw, 1);
 			}
 		}
@@ -1314,8 +1314,8 @@ int nkmain(const NkEntryState &state) {
 		// cote CPU (NkImage::Resize) et on uploade chaque niveau : minification
 		// PROPRE et IDENTIQUE sur les 5 backends (independant du GenerateMips
 		// driver, absent sur DX12). Corrige l'aliasing/streaking far-field DX11.
-		NkTextureDesc ad = NkTextureDesc::Tex2D(albW, albH, NkGPUFormat::NK_RGBA8_UNORM, 0);
-		ad.bindFlags = NkBindFlags::NK_SHADER_RESOURCE;
+		NkTextureDesc ad = NkTextureDesc::Tex2D(albW, albH, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm, 0);
+		ad.bindFlags = NkBindFlags::NK_BindFlags_Shader_Resource;
 		hAlbedoTex = device->CreateTexture(ad);
 		if (hAlbedoTex.IsValid()) {
 			// niveau 0 = pleine resolution
@@ -1335,11 +1335,11 @@ int nkmain(const NkEntryState &state) {
 			}
 		}
 		NkSamplerDesc asd{};
-		asd.magFilter = NkFilter::NK_LINEAR;
-		asd.minFilter = NkFilter::NK_LINEAR;
-		asd.mipFilter = NkMipFilter::NK_LINEAR; // trilineaire (mips)
+		asd.magFilter = NkFilter::NK_Filter_Linear;
+		asd.minFilter = NkFilter::NK_Filter_Linear;
+		asd.mipFilter = NkMipFilter::NK_MipFilter_Linear; // trilineaire (mips)
 		asd.maxAnisotropy = 16.f;				// anti-aliasing a angle rasant (sol)
-		asd.addressU = asd.addressV = asd.addressW = NkAddressMode::NK_REPEAT;
+		asd.addressU = asd.addressV = asd.addressW = NkAddressMode::NK_AddressMode_Repeat;
 		hAlbedoSampler = device->CreateSampler(asd);
 		for (int i = 0; i < 3; ++i) {
 			if (!shaderNeedsAlbedoSampler)
@@ -1349,10 +1349,10 @@ int nkmain(const NkEntryState &state) {
 			NkDescriptorWrite tw{};
 			tw.set = hDescSet[i];
 			tw.binding = 2;
-			tw.type = NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER;
+			tw.type = NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler;
 			tw.texture = hAlbedoTex;
 			tw.sampler = hAlbedoSampler;
-			tw.textureLayout = NkResourceState::NK_SHADER_READ;
+			tw.textureLayout = NkResourceState::NK_ResourceState_Shader_Read;
 			device->UpdateDescriptorSets(&tw, 1);
 		}
 	}
@@ -1638,17 +1638,17 @@ int nkmain(const NkEntryState &state) {
 
 	// ── Pipelines texte ───────────────────────────────────────────────────────
 	NkDescriptorSetLayoutDesc textLayoutDesc;
-	textLayoutDesc.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_All_Graphics);
-	textLayoutDesc.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
+	textLayoutDesc.Add(0, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_All_Graphics);
+	textLayoutDesc.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
 	NkDescSetHandle hTextLayout = device->CreateDescriptorSetLayout(textLayoutDesc);
 
 	NkVertexLayout textVtxLayout;
 	textVtxLayout
-		.AddAttribute(0, 0, NkGPUFormat::NK_RG32_FLOAT, 0, "POSITION", 0)
+		.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RG32_Float, 0, "POSITION", 0)
 		// aUV est a la location 1 -> NkSL genere la semantique HLSL TEXCOORD1 (idx
 		// = ordre de declaration). Le layout DX doit fournir TEXCOORD index 1 sinon
 		// CreateInputLayout echoue ('TEXCOORD'/1 attendu). GL/VK bindent par location.
-		.AddAttribute(1, 0, NkGPUFormat::NK_RG32_FLOAT, 2 * sizeof(float), "TEXCOORD", 1)
+		.AddAttribute(1, 0, NkGPUFormat::NK_GPUFormat_RG32_Float, 2 * sizeof(float), "TEXCOORD", 1)
 		.AddBinding(0, sizeof(TextVtx));
 
 	NkPipelineHandle hTextPipe;
@@ -1656,7 +1656,7 @@ int nkmain(const NkEntryState &state) {
 		NkGraphicsPipelineDesc tpd;
 		tpd.shader = hTextShader;
 		tpd.vertexLayout = textVtxLayout;
-		tpd.topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+		tpd.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 		tpd.rasterizer = NkRasterizerDesc::Default();
 		tpd.depthStencil = NkDepthStencilDesc::NoDepth();
 		tpd.blend = NkBlendDesc::Alpha();
@@ -1703,7 +1703,7 @@ int nkmain(const NkEntryState &state) {
 	uint32 fpsFrameCount = 0;
 
 	// ── Command buffer ────────────────────────────────────────────────────────
-	NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_GRAPHICS);
+	NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Graphics);
 	if (!cmd || !cmd->IsValid()) {
 		logger.Errorf("[NkSL] Command buffer creation failed\n");
 		NkDeviceFactory::Destroy(device);
@@ -1901,10 +1901,10 @@ int nkmain(const NkEntryState &state) {
 			if (ok && hShadowTex.IsValid()) {
 				NkTextureBarrier b{};
 				b.texture = hShadowTex;
-				b.stateBefore = NkResourceState::NK_DEPTH_WRITE;
-				b.stateAfter = NkResourceState::NK_DEPTH_READ;
-				b.srcStage = NkPipelineStage::NK_LATE_FRAGMENT;
-				b.dstStage = NkPipelineStage::NK_FRAGMENT_SHADER;
+				b.stateBefore = NkResourceState::NK_ResourceState_Depth_Write;
+				b.stateAfter = NkResourceState::NK_ResourceState_Depth_Read;
+				b.srcStage = NkPipelineStage::NK_PipelineStage_Late_Fragment;
+				b.dstStage = NkPipelineStage::NK_PipelineStage_Fragment_Shader;
 				cmd->Barrier(nullptr, 0, &b, 1);
 			}
 		}

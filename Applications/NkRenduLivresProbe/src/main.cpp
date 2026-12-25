@@ -1035,7 +1035,7 @@ int main(int argc, char **argv) {
 	od.hasDepth = true;
 	// UNORM et non le defaut sRGB : OpenGL n'encode pas en sRGB comme les trois
 	// autres dorsaux (mesure du 13/09) ; les relations restent comparables.
-	od.colorFmt = NkGPUFormat::NK_RGBA8_UNORM;
+	od.colorFmt = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 	od.readable = true;
 	od.readback = true;
 	od.name = NkString("NkRenduLivresProbe");

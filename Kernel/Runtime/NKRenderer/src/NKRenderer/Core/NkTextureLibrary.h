@@ -85,7 +85,7 @@ namespace nkentseu {
 				bool genMips = false;
 				bool isHDR = false;
 				bool isCubemap = false;
-				NkGPUFormat format = NkGPUFormat::NK_RGBA8_UNORM;
+				NkGPUFormat format = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 				const char *debugName = nullptr;
 		};
 
@@ -235,7 +235,7 @@ namespace nkentseu {
 				// RGBA8 », pour les appelants qui n'en ont pas (render targets).
 				NkTexHandle WrapRHI(NkTextureHandle rhi, NkSamplerHandle sampler, uint32 w, uint32 h, uint32 mips,
 									const NkString &dbgName, bool ownsSampler, bool ownsTexture = true,
-									NkGPUFormat format = NkGPUFormat::NK_UNDEFINED);
+									NkGPUFormat format = NkGPUFormat::NK_GPUFormat_Undefined);
 
 				bool LoadWithNKImage(const NkString &path, NkImageData &out);
 

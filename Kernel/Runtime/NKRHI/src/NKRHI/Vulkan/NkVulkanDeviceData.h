@@ -77,7 +77,7 @@ namespace nkentseu {
 			VkBuffer buffer = VK_NULL_HANDLE;
 			NkVkAllocation alloc;
 			NkBufferDesc desc;
-			NkResourceState state = NkResourceState::NK_COMMON;
+			NkResourceState state = NkResourceState::NK_ResourceState_Common;
 	};
 
 	/** @brief Ancienne copie de NkVkTexture (voir NkVulkanDevice.h). */

@@ -124,10 +124,10 @@ static bool RunOn(NkGraphicsApi api) {
 
 	// Layout D'ABORD (le pipeline Vulkan en a besoin).
 	NkDescriptorSetLayoutDesc ld;
-	ld.Add(0, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
-	ld.Add(1, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
-	ld.Add(2, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
-	ld.Add(3, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Compute);
+	ld.Add(0, NkDescriptorType::NK_DescriptorType_Storage_Buffer, NkShaderStage::NK_SLStage_Compute);
+	ld.Add(1, NkDescriptorType::NK_DescriptorType_Storage_Buffer, NkShaderStage::NK_SLStage_Compute);
+	ld.Add(2, NkDescriptorType::NK_DescriptorType_Storage_Buffer, NkShaderStage::NK_SLStage_Compute);
+	ld.Add(3, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_Compute);
 	NkDescSetHandle layout = dev->CreateDescriptorSetLayout(ld);
 
 	NkComputePipelineDesc cpd;
@@ -168,7 +168,7 @@ static bool RunOn(NkGraphicsApi api) {
 		NkDescriptorWrite w{};
 		w.set = set;
 		w.binding = binding;
-		w.type = NkDescriptorType::NK_STORAGE_BUFFER;
+		w.type = NkDescriptorType::NK_DescriptorType_Storage_Buffer;
 		w.buffer = buf;
 		dev->UpdateDescriptorSets(&w, 1);
 	};
@@ -178,7 +178,7 @@ static bool RunOn(NkGraphicsApi api) {
 	dev->BindUniformBuffer(set, 3, bparams); // UBO params -> cbuffer b3
 
 	// 4) Dispatch
-	auto *cmd = dev->CreateCommandBuffer(NkCommandBufferType::NK_COMPUTE);
+	auto *cmd = dev->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Compute);
 	cmd->Begin();
 	cmd->BindComputePipeline(pipe);
 	cmd->BindDescriptorSet(set, 0);

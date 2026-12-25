@@ -418,11 +418,11 @@ namespace nkentseu {
 			// Doit matcher, sinon les PSO des passes qui ecrivent le swapchain sont bakes en
 			// SRGB et D3D12 rejette le draw (#613 format mismatch).
 			NkGPUFormat GetSwapchainFormat() const override {
-				return NkGPUFormat::NK_BGRA8_UNORM;
+				return NkGPUFormat::NK_GPUFormat_BGRA8_Unorm;
 			}
 
 			NkGPUFormat GetSwapchainDepthFormat() const override {
-				return NkGPUFormat::NK_D32_FLOAT;
+				return NkGPUFormat::NK_GPUFormat_D32_Float;
 			}
 
 			uint32 GetSwapchainWidth() const override {

@@ -33,9 +33,9 @@ int main() {
 	NkPrintln("peripherique : {}", NkGraphicsApiName(device->GetApi()));
 
 	// 2. La cible de rendu, la passe qui l'efface (NK_CLEAR par défaut), et le framebuffer qui les relie.
-	NkTextureHandle cible = device->CreateTexture(NkTextureDesc::RenderTarget(w, h, NkGPUFormat::NK_RGBA8_UNORM));
+	NkTextureHandle cible = device->CreateTexture(NkTextureDesc::RenderTarget(w, h, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm));
 	NkRenderPassDesc passeDesc;
-	passeDesc.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_RGBA8_UNORM));
+	passeDesc.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_GPUFormat_RGBA8_Unorm));
 	NkRenderPassHandle passe = device->CreateRenderPass(passeDesc);
 	NkFramebufferDesc fbDesc;
 	fbDesc.renderPass = passe;
@@ -48,8 +48,8 @@ int main() {
 	const uint64 octets = (uint64)w * h * 4u;
 	NkBufferDesc relectureDesc;
 	relectureDesc.sizeBytes = octets;
-	relectureDesc.type = NkBufferType::NK_STAGING;
-	relectureDesc.usage = NkResourceUsage::NK_READBACK;
+	relectureDesc.type = NkBufferType::NK_BufferType_Staging;
+	relectureDesc.usage = NkResourceUsage::NK_ResourceUsage_Readback;
 	NkBufferHandle relecture = device->CreateBuffer(relectureDesc);
 
 	// 4. Les commandes : effacer en gris moyen, puis copier la cible dans le tampon. Rien ne s'exécute encore.

@@ -33,15 +33,15 @@ namespace nkentseu {
 
 		// Alias de compatibilité mis en commentaire au renommage des valeurs (NK_<Type>_<Mots>, 24/12/2026) :
 		// ils valaient la valeur principale, dont ils prennent désormais le nom.
-		// DrawToWindow = NK_PFD_DRAW_TO_WINDOW,
-		// DrawToBitmap = NK_PFD_DRAW_TO_BITMAP,
-		// SupportOpenGL = NK_PFD_SUPPORT_OPENGL,
-		// DoubleBuffer = NK_PFD_DOUBLE_BUFFER,
-		// Stereo = NK_PFD_STEREO,
-		// SwapExchange = NK_PFD_SWAP_EXCHANGE,
-		// SwapCopy = NK_PFD_SWAP_COPY,
-		// Default = NK_PFD_DEFAULT,
-		// DefaultSingle = NK_PFD_DEFAULT_SINGLE,
+		// DrawToWindow = NK_PFDFlags_Draw_To_Window,
+		// DrawToBitmap = NK_PFDFlags_Draw_To_Bitmap,
+		// SupportOpenGL = NK_PFDFlags_Support_OpenGL,
+		// DoubleBuffer = NK_PFDFlags_Double_Buffer,
+		// Stereo = NK_PFDFlags_Stereo,
+		// SwapExchange = NK_PFDFlags_Swap_Exchange,
+		// SwapCopy = NK_PFDFlags_Swap_Copy,
+		// Default = NK_PFDFlags_Default,
+		// DefaultSingle = NK_PFDFlags_Default_Single,
 	};
 
 	/**
@@ -67,8 +67,8 @@ namespace nkentseu {
 
 		// Alias de compatibilité mis en commentaire au renommage des valeurs (NK_<Type>_<Mots>, 24/12/2026) :
 		// ils valaient la valeur principale, dont ils prennent désormais le nom.
-		// RGBA = NK_PFD_PIXEL_RGBA,
-		// ColorIndex = NK_PFD_PIXEL_COLOR_INDEX
+		// RGBA = NK_PFDPixelType_RGBA,
+		// ColorIndex = NK_PFDPixelType_Color_Index
 	};
 
 	/**

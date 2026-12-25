@@ -46,7 +46,7 @@ namespace nkentseu {
 		y = math::NkMin(y, h - 1);
 		const uint8 *p = mips[mip].Data() + (y * w + x) * bpp;
 		NkSWColor c;
-		if (desc.format == NkGPUFormat::NK_D32_FLOAT) {
+		if (desc.format == NkGPUFormat::NK_GPUFormat_D32_Float) {
 			float z = 1.0f;
 			memcpy(&z, p, sizeof(float));
 			c.r = z;
@@ -57,7 +57,7 @@ namespace nkentseu {
 		}
 		// RT couleur HDR RGBA32F (float linéaire, ordre RGBA écrit par OutputPixelF) : lecture
 		// directe, valeurs NON clampées (le tonemap fait l'ACES ensuite sur le vrai HDR).
-		if (desc.format == NkGPUFormat::NK_RGBA32_FLOAT) {
+		if (desc.format == NkGPUFormat::NK_GPUFormat_RGBA32_Float) {
 			const float *fp = (const float *)p;
 			c.r = fp[0];
 			c.g = fp[1];
@@ -107,12 +107,12 @@ namespace nkentseu {
 		float32 b = math::NkMax(0.f, math::NkMin(1.f, c.b));
 		float32 a = math::NkMax(0.f, math::NkMin(1.f, c.a));
 		// Cas spécial float32 pour depth
-		if (desc.format == NkGPUFormat::NK_D32_FLOAT) {
+		if (desc.format == NkGPUFormat::NK_GPUFormat_D32_Float) {
 			memcpy(p, &c.r, 4);
 			return;
 		}
 		// RT couleur HDR RGBA32F : écriture directe NON clampée (ordre RGBA).
-		if (desc.format == NkGPUFormat::NK_RGBA32_FLOAT) {
+		if (desc.format == NkGPUFormat::NK_GPUFormat_RGBA32_Float) {
 			float *fp = (float *)p;
 			fp[0] = c.r;
 			fp[1] = c.g;
@@ -242,28 +242,28 @@ namespace nkentseu {
 		constexpr float32 kDepthEpsilon = 1e-5f;
 		bool pass = false;
 		switch (mState.pipeline->depthOp) {
-			case NkCompareOp::NK_LESS:
+			case NkCompareOp::NK_CompareOp_Less:
 				pass = z < (dz + kDepthEpsilon);
 				break;
-			case NkCompareOp::NK_LESS_EQUAL:
+			case NkCompareOp::NK_CompareOp_Less_Equal:
 				pass = z <= (dz + kDepthEpsilon);
 				break;
-			case NkCompareOp::NK_GREATER:
+			case NkCompareOp::NK_CompareOp_Greater:
 				pass = z > (dz - kDepthEpsilon);
 				break;
-			case NkCompareOp::NK_GREATER_EQUAL:
+			case NkCompareOp::NK_CompareOp_Greater_Equal:
 				pass = z >= (dz - kDepthEpsilon);
 				break;
-			case NkCompareOp::NK_EQUAL:
+			case NkCompareOp::NK_CompareOp_Equal:
 				pass = z == dz;
 				break;
-			case NkCompareOp::NK_NOT_EQUAL:
+			case NkCompareOp::NK_CompareOp_Not_Equal:
 				pass = z != dz;
 				break;
-			case NkCompareOp::NK_ALWAYS:
+			case NkCompareOp::NK_CompareOp_Always:
 				pass = true;
 				break;
-			case NkCompareOp::NK_NEVER:
+			case NkCompareOp::NK_CompareOp_Never:
 				pass = false;
 				break;
 			default:
@@ -280,21 +280,21 @@ namespace nkentseu {
 	float32 NkSWRasterizer::ApplyBlendFactor(NkBlendFactor f, float32 src, float32 dst, float32 srcA,
 											 float32 dstA) const {
 		switch (f) {
-			case NkBlendFactor::NK_ZERO:
+			case NkBlendFactor::NK_BlendFactor_Zero:
 				return 0.f;
-			case NkBlendFactor::NK_ONE:
+			case NkBlendFactor::NK_BlendFactor_One:
 				return 1.f;
-			case NkBlendFactor::NK_SRC_COLOR:
+			case NkBlendFactor::NK_BlendFactor_Src_Color:
 				return src;
-			case NkBlendFactor::NK_ONE_MINUS_SRC_COLOR:
+			case NkBlendFactor::NK_BlendFactor_One_Minus_Src_Color:
 				return 1.f - src;
-			case NkBlendFactor::NK_SRC_ALPHA:
+			case NkBlendFactor::NK_BlendFactor_Src_Alpha:
 				return srcA;
-			case NkBlendFactor::NK_ONE_MINUS_SRC_ALPHA:
+			case NkBlendFactor::NK_BlendFactor_One_Minus_Src_Alpha:
 				return 1.f - srcA;
-			case NkBlendFactor::NK_DST_ALPHA:
+			case NkBlendFactor::NK_BlendFactor_Dst_Alpha:
 				return dstA;
-			case NkBlendFactor::NK_ONE_MINUS_DST_ALPHA:
+			case NkBlendFactor::NK_BlendFactor_One_Minus_Dst_Alpha:
 				return 1.f - dstA;
 			default:
 				return 1.f;
@@ -424,11 +424,11 @@ namespace nkentseu {
 			return; // triangle dégénéré
 
 		// Culling
-		if (mState.pipeline && mState.pipeline->cullMode != NkCullMode::NK_NONE) {
-			bool ccw = mState.pipeline->frontFace == NkFrontFace::NK_CCW;
+		if (mState.pipeline && mState.pipeline->cullMode != NkCullMode::NK_CullMode_None) {
+			bool ccw = mState.pipeline->frontFace == NkFrontFace::NK_FrontFace_CCW;
 			bool isFront = ccw ? (area2 > 0) : (area2 < 0);
-			if ((mState.pipeline->cullMode == NkCullMode::NK_BACK && !isFront) ||
-				(mState.pipeline->cullMode == NkCullMode::NK_FRONT && isFront))
+			if ((mState.pipeline->cullMode == NkCullMode::NK_CullMode_Back && !isFront) ||
+				(mState.pipeline->cullMode == NkCullMode::NK_CullMode_Front && isFront))
 				return;
 		}
 
@@ -638,35 +638,35 @@ namespace nkentseu {
 	void NkSWRasterizer::DrawTriangles(const NkVertexSoftware *verts, uint32 count) {
 		if (!verts || count == 0)
 			return;
-		NkPrimitiveTopology topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+		NkPrimitiveTopology topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 		if (mState.pipeline)
 			topology = mState.pipeline->topology;
 
 		switch (topology) {
-			case NkPrimitiveTopology::NK_POINT_LIST:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Point_List:
 				for (uint32 i = 0; i < count; ++i)
 					DrawPoint(verts[i]);
 				break;
-			case NkPrimitiveTopology::NK_LINE_LIST:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Line_List:
 				for (uint32 i = 0; i + 1 < count; i += 2)
 					DrawLine(verts[i], verts[i + 1]);
 				break;
-			case NkPrimitiveTopology::NK_LINE_STRIP:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Line_Strip:
 				for (uint32 i = 1; i < count; ++i)
 					DrawLine(verts[i - 1], verts[i]);
 				break;
-			case NkPrimitiveTopology::NK_TRIANGLE_STRIP:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_Strip:
 				for (uint32 i = 2; i < count; ++i)
 					DrawTriangle(verts[i - 2], verts[i - 1], verts[i]);
 				break;
-			case NkPrimitiveTopology::NK_TRIANGLE_FAN:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_Fan:
 				for (uint32 i = 2; i < count; ++i)
 					DrawTriangle(verts[0], verts[i - 1], verts[i]);
 				break;
-			case NkPrimitiveTopology::NK_PATCH_LIST:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Patch_List:
 				// Software backend does not evaluate patches yet.
 				break;
-			case NkPrimitiveTopology::NK_TRIANGLE_LIST:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List:
 			default:
 				for (uint32 i = 0; i + 2 < count; i += 3)
 					DrawTriangle(verts[i], verts[i + 1], verts[i + 2]);
@@ -760,24 +760,24 @@ namespace nkentseu {
 
 		// Color backbuffer
 		NkTextureDesc cd;
-		cd.format = NkGPUFormat::NK_RGBA8_UNORM;
+		cd.format = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 		cd.width = hiW;
 		cd.height = hiH;
-		cd.bindFlags = NkBindFlags::NK_RENDER_TARGET | NkBindFlags::NK_SHADER_RESOURCE;
+		cd.bindFlags = NkBindFlags::NK_BindFlags_Render_Target | NkBindFlags::NK_BindFlags_Shader_Resource;
 		cd.debugName = "SW_Backbuffer";
 		auto colorH = CreateTexture(cd);
 
 		// Depth buffer
 		NkTextureDesc dd;
-		dd.format = NkGPUFormat::NK_D32_FLOAT;
+		dd.format = NkGPUFormat::NK_GPUFormat_D32_Float;
 		dd.width = hiW;
 		dd.height = hiH;
-		dd.bindFlags = NkBindFlags::NK_DEPTH_STENCIL;
+		dd.bindFlags = NkBindFlags::NK_BindFlags_Depth_Stencil;
 		dd.debugName = "SW_Depthbuffer";
 		auto depthH = CreateTexture(dd);
 
 		NkRenderPassDesc rpd;
-		rpd.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_RGBA8_UNORM)).SetDepth(NkAttachmentDesc::Depth());
+		rpd.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_GPUFormat_RGBA8_Unorm)).SetDepth(NkAttachmentDesc::Depth());
 		mSwapchainRP = CreateRenderPass(rpd);
 
 		NkFramebufferDesc fbd;
@@ -876,18 +876,18 @@ namespace nkentseu {
 		threading::NkScopedLockMutex lock(mMutex);
 		NkSWTexture t;
 		t.desc = desc;
-		t.isRenderTarget = NkHasFlag(desc.bindFlags, NkBindFlags::NK_RENDER_TARGET) ||
-						   NkHasFlag(desc.bindFlags, NkBindFlags::NK_DEPTH_STENCIL);
+		t.isRenderTarget = NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Render_Target) ||
+						   NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Depth_Stencil);
 
 		// Render target couleur HDR (RGBA16F=8 o/px) : on la stocke en **RGBA32F** (16 o/px, float
 		// linéaire, ordre RGBA). Le rasterizer écrit alors ses valeurs SANS clamp [0,1] (chemin
 		// `colorFloat`) → le tonemap lit le VRAI HDR (rolloff des hautes lumières, traînées des
 		// point lights), au lieu de l'ancien remap RGBA8 qui écrasait tout à [0,1]. Le stride de
 		// ligne est désormais W*colorBpp (plus de W*4 hardcodé). Les RT ≤4 o/px restent RGBA8/BGRA.
-		const bool isColorRT = NkHasFlag(desc.bindFlags, NkBindFlags::NK_RENDER_TARGET) &&
-							   !NkHasFlag(desc.bindFlags, NkBindFlags::NK_DEPTH_STENCIL);
+		const bool isColorRT = NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Render_Target) &&
+							   !NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Depth_Stencil);
 		if (isColorRT && NkFormatBytesPerPixel(desc.format) > 4u)
-			t.desc.format = NkGPUFormat::NK_RGBA32_FLOAT;
+			t.desc.format = NkGPUFormat::NK_GPUFormat_RGBA32_Float;
 
 		// 🔴 Le rasteriseur logiciel ne sait pas ECHANTILLONNER un bloc compresse
 		// (il lit un pixel a une adresse, il ne decode pas BC1). Sans ce refus,
@@ -919,10 +919,10 @@ namespace nkentseu {
 		for (uint32 m = 0; m < mipCount; m++) {
 			const uint32 texels = math::NkMax(1u, w) * math::NkMax(1u, hgt) * layers;
 			uint32 sz = texels * allocBpp;
-			uint8 value = (uint8)(desc.format == NkGPUFormat::NK_D32_FLOAT ? 0x3F : 0);
+			uint8 value = (uint8)(desc.format == NkGPUFormat::NK_GPUFormat_D32_Float ? 0x3F : 0);
 			t.mips.EmplaceBack(sz, value);
 			// Init depth à 1.0 (toutes les couches)
-			if (desc.format == NkGPUFormat::NK_D32_FLOAT) {
+			if (desc.format == NkGPUFormat::NK_GPUFormat_D32_Float) {
 				float32 one = 1.0f;
 				for (uint32 i = 0; i < texels; i++)
 					memcpy(t.mips[m].Data() + i * 4, &one, 4);
@@ -2377,8 +2377,8 @@ namespace nkentseu {
 		for (uint32 i = 0; i < (uint32)ds->bindings.Size(); ++i) {
 			const auto &b = ds->bindings[i];
 			if (b.slot == binding && b.bufId &&
-				(b.type == NkDescriptorType::NK_UNIFORM_BUFFER ||
-				 b.type == NkDescriptorType::NK_UNIFORM_BUFFER_DYNAMIC)) {
+				(b.type == NkDescriptorType::NK_DescriptorType_Uniform_Buffer ||
+				 b.type == NkDescriptorType::NK_DescriptorType_Uniform_Buffer_Dynamic)) {
 				auto *buf = GetBuf(b.bufId);
 				return (buf && !buf->data.Empty()) ? buf->data.Data() : nullptr;
 			}
@@ -2423,8 +2423,8 @@ namespace nkentseu {
 		for (uint32 i = 0; i < (uint32)ds->bindings.Size(); ++i) {
 			const auto &b = ds->bindings[i];
 			if (b.slot == binding && b.texId &&
-				(b.type == NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER ||
-				 b.type == NkDescriptorType::NK_SAMPLED_TEXTURE)) {
+				(b.type == NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler ||
+				 b.type == NkDescriptorType::NK_DescriptorType_Sampled_Texture)) {
 				return GetTex(b.texId);
 			}
 		}

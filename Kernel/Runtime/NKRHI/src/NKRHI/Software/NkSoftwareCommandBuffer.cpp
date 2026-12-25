@@ -200,20 +200,20 @@ namespace nkentseu {
 			auto *color = dev->GetTex(fbo->colorId);
 			auto *depth = dev->GetTex(fbo->depthId);
 
-			// loadOp du render pass : SEUL NK_LOAD préserve le contenu (compositing post-process,
+			// loadOp du render pass : SEUL NK_LoadOp_Load préserve le contenu (compositing post-process,
 			// overlay). NK_CLEAR et NK_DONT_CARE => effacer : en software il n'y a pas de sémantique
 			// "undefined preserve" ; ne pas effacer un DONT_CARE laisserait du garbage (fond lavande).
 			bool clearColor = true, clearDepth = true;
 			if (auto *rpp = rpId ? dev->GetRP(rpId) : nullptr) {
 				if (!rpp->desc.colorAttachments.Empty())
-					clearColor = (rpp->desc.colorAttachments[0].loadOp != NkLoadOp::NK_LOAD);
+					clearColor = (rpp->desc.colorAttachments[0].loadOp != NkLoadOp::NK_LoadOp_Load);
 				if (rpp->desc.hasDepth)
-					clearDepth = (rpp->desc.depthAttachment.loadOp != NkLoadOp::NK_LOAD);
+					clearDepth = (rpp->desc.depthAttachment.loadOp != NkLoadOp::NK_LoadOp_Load);
 			}
 
 			// ── Clear couleur ─────────────────────────────────────────────────────────
 			if (clearColor && color && !color->mips.Empty()) {
-				if (color->desc.format == NkGPUFormat::NK_RGBA32_FLOAT) { // RT HDR float (ordre RGBA)
+				if (color->desc.format == NkGPUFormat::NK_GPUFormat_RGBA32_Float) { // RT HDR float (ordre RGBA)
 					float *fp = (float *)color->mips[0].Data();
 					const float fr = cr / 255.f, fg = cg / 255.f, fb = cb / 255.f, fa = ca / 255.f;
 					const uint32 n = color->Width() * color->Height();
@@ -317,7 +317,7 @@ namespace nkentseu {
 	void NkSoftwareCommandBuffer::BindIndexBuffer(NkBufferHandle buf, NkIndexFormat fmt, uint64 off) {
 		mBoundIndexBufferId = buf.id;
 		mBoundIndexOffset = off;
-		mBoundIndexUint32 = (fmt == NkIndexFormat::NK_UINT32);
+		mBoundIndexUint32 = (fmt == NkIndexFormat::NK_IndexFormat_Uint32);
 	}
 
 	// =============================================================================
@@ -405,8 +405,8 @@ namespace nkentseu {
 
 		// Use the first bound uniform buffer as shader constant data.
 		for (const auto &b : ds->bindings) {
-			if (b.type != NkDescriptorType::NK_UNIFORM_BUFFER &&
-				b.type != NkDescriptorType::NK_UNIFORM_BUFFER_DYNAMIC) {
+			if (b.type != NkDescriptorType::NK_DescriptorType_Uniform_Buffer &&
+				b.type != NkDescriptorType::NK_DescriptorType_Uniform_Buffer_Dynamic) {
 				continue;
 			}
 			if (b.bufId == 0)
@@ -427,8 +427,8 @@ namespace nkentseu {
 			return nullptr;
 
 		for (const auto &b : ds->bindings) {
-			if (b.type != NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER &&
-				b.type != NkDescriptorType::NK_SAMPLED_TEXTURE) {
+			if (b.type != NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler &&
+				b.type != NkDescriptorType::NK_DescriptorType_Sampled_Texture) {
 				continue;
 			}
 			if (b.texId == 0)
@@ -635,7 +635,7 @@ namespace nkentseu {
 
 	void NkSoftwareCommandBuffer::GenerateMipmaps(NkTextureHandle tex, NkFilter f) {
 		uint64 tid = tex.id;
-		Push([tid](NkSoftwareDevice *dev) { dev->GenerateMipmaps({tid}, NkFilter::NK_LINEAR); });
+		Push([tid](NkSoftwareDevice *dev) { dev->GenerateMipmaps({tid}, NkFilter::NK_Filter_Linear); });
 	}
 
 	// =============================================================================

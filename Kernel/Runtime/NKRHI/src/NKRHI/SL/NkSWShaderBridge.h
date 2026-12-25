@@ -50,9 +50,9 @@
 //
 //   // Option 2 : mapping explicite
 //   swbridge::NkSWVertexMapping map;
-//   map.Set(0, swbridge::AttrSemantic::POSITION);
-//   map.Set(1, swbridge::AttrSemantic::UV);
-//   map.Set(2, swbridge::AttrSemantic::COLOR);
+//   map.Set(0, swbridge::AttrSemantic::NK_AttrSemantic_Position);
+//   map.Set(1, swbridge::AttrSemantic::NK_AttrSemantic_UV);
+//   map.Set(2, swbridge::AttrSemantic::NK_AttrSemantic_Color);
 //   auto res = swbridge::NkCompileFiles("vert.sw.sksl", "frag.sw.sksl", &map);
 // =============================================================================
 
@@ -76,13 +76,13 @@ namespace nkentseu {
 		// =============================================================================
 		/** @brief Ce que représente un attribut de sommet ; AUTO laisse le pont le deviner par type et emplacement. */
 		enum class AttrSemantic : uint8 {
-			POSITION = 0, // vec2/vec3/vec4 — coordonnées spatiales
-			COLOR,		  // vec3/vec4/uvec4 — couleur RGBA ou RGB
-			UV,			  // vec2 — coordonnées de texture
-			NORMAL,		  // vec3 — normale
-			TANGENT,	  // vec3 — tangente
-			GENERIC,	  // Tout autre attribut → stocké dans NkVertexSoftware::attrs[]
-			AUTO,		  // Déduire automatiquement (comportement par défaut)
+			NK_AttrSemantic_Position = 0, // vec2/vec3/vec4 — coordonnées spatiales
+			NK_AttrSemantic_Color,		  // vec3/vec4/uvec4 — couleur RGBA ou RGB
+			NK_AttrSemantic_UV,			  // vec2 — coordonnées de texture
+			NK_AttrSemantic_Normal,		  // vec3 — normale
+			NK_AttrSemantic_Tangent,	  // vec3 — tangente
+			NK_AttrSemantic_Generic,	  // Tout autre attribut → stocké dans NkVertexSoftware::attrs[]
+			NK_AttrSemantic_Auto,		  // Déduire automatiquement (comportement par défaut)
 		};
 
 		// =============================================================================
@@ -98,7 +98,7 @@ namespace nkentseu {
 
 				NkSWVertexMapping() {
 					for (uint32 i = 0; i < kMaxLocations; ++i) {
-						semantics[i] = AttrSemantic::AUTO;
+						semantics[i] = AttrSemantic::NK_AttrSemantic_Auto;
 						isSet[i] = false;
 					}
 				}
@@ -122,7 +122,7 @@ namespace nkentseu {
 				 */
 				AttrSemantic Get(uint32 location) const {
 					if (location >= kMaxLocations)
-						return AttrSemantic::GENERIC;
+						return AttrSemantic::NK_AttrSemantic_Generic;
 					return semantics[location];
 				}
 		};
@@ -136,7 +136,7 @@ namespace nkentseu {
 				uint32 offset = 0;
 				NkSLBaseType type = NkSLBaseType::NK_SLBaseType_Float;
 				uint32 bytes = 4;
-				AttrSemantic semantic = AttrSemantic::GENERIC;
+				AttrSemantic semantic = AttrSemantic::NK_AttrSemantic_Generic;
 				uint32 genericSlot = 0; // index dans attrs[] pour GENERIC
 		};
 
@@ -197,32 +197,32 @@ namespace nkentseu {
 		static AttrSemantic AutoSemantic(uint32 location, NkSLBaseType type, bool hasPos, bool hasCol, bool hasUV,
 										 bool hasNorm) {
 			if (location == 0)
-				return AttrSemantic::POSITION;
+				return AttrSemantic::NK_AttrSemantic_Position;
 
 			if (location == 1) {
 				if (type == NkSLBaseType::NK_SLBaseType_Vec2)
-					return AttrSemantic::UV;
+					return AttrSemantic::NK_AttrSemantic_UV;
 				if (type == NkSLBaseType::NK_SLBaseType_Vec3 || type == NkSLBaseType::NK_SLBaseType_Vec4 || type == NkSLBaseType::NK_SLBaseType_Uvec4)
-					return AttrSemantic::COLOR;
+					return AttrSemantic::NK_AttrSemantic_Color;
 			}
 
 			if (location == 2) {
 				if (!hasUV && type == NkSLBaseType::NK_SLBaseType_Vec2)
-					return AttrSemantic::UV;
+					return AttrSemantic::NK_AttrSemantic_UV;
 				if (!hasCol && (type == NkSLBaseType::NK_SLBaseType_Vec3 || type == NkSLBaseType::NK_SLBaseType_Vec4))
-					return AttrSemantic::COLOR;
+					return AttrSemantic::NK_AttrSemantic_Color;
 				if (!hasNorm && type == NkSLBaseType::NK_SLBaseType_Vec3)
-					return AttrSemantic::NORMAL;
+					return AttrSemantic::NK_AttrSemantic_Normal;
 			}
 
 			if (location == 3) {
 				if (!hasNorm && type == NkSLBaseType::NK_SLBaseType_Vec3)
-					return AttrSemantic::NORMAL;
+					return AttrSemantic::NK_AttrSemantic_Normal;
 				if (!hasUV && type == NkSLBaseType::NK_SLBaseType_Vec2)
-					return AttrSemantic::UV;
+					return AttrSemantic::NK_AttrSemantic_UV;
 			}
 
-			return AttrSemantic::GENERIC;
+			return AttrSemantic::NK_AttrSemantic_Generic;
 		}
 
 		// =============================================================================
@@ -264,22 +264,22 @@ namespace nkentseu {
 				off += a.bytes;
 
 				// Déterminer la sémantique
-				if (mapping && mapping->isSet[a.location] && mapping->semantics[a.location] != AttrSemantic::AUTO) {
+				if (mapping && mapping->isSet[a.location] && mapping->semantics[a.location] != AttrSemantic::NK_AttrSemantic_Auto) {
 					a.semantic = mapping->semantics[a.location];
 				} else {
 					a.semantic = AutoSemantic(a.location, a.type, hasPos, hasCol, hasUV, hasNorm);
 				}
 
-				if (a.semantic == AttrSemantic::GENERIC) {
+				if (a.semantic == AttrSemantic::NK_AttrSemantic_Generic) {
 					a.genericSlot = genericIdx++;
 				}
-				if (a.semantic == AttrSemantic::POSITION)
+				if (a.semantic == AttrSemantic::NK_AttrSemantic_Position)
 					hasPos = true;
-				if (a.semantic == AttrSemantic::COLOR)
+				if (a.semantic == AttrSemantic::NK_AttrSemantic_Color)
 					hasCol = true;
-				if (a.semantic == AttrSemantic::UV)
+				if (a.semantic == AttrSemantic::NK_AttrSemantic_UV)
 					hasUV = true;
-				if (a.semantic == AttrSemantic::NORMAL)
+				if (a.semantic == AttrSemantic::NK_AttrSemantic_Normal)
 					hasNorm = true;
 
 				attrs.PushBack(a);
@@ -470,22 +470,22 @@ namespace nkentseu {
 			for (uint32 i = 0; i < (uint32)attrs.Size(); ++i) {
 				const char *semStr = "?";
 				switch (attrs[i].semantic) {
-					case AttrSemantic::POSITION:
+					case AttrSemantic::NK_AttrSemantic_Position:
 						semStr = "POSITION";
 						break;
-					case AttrSemantic::COLOR:
+					case AttrSemantic::NK_AttrSemantic_Color:
 						semStr = "COLOR";
 						break;
-					case AttrSemantic::UV:
+					case AttrSemantic::NK_AttrSemantic_UV:
 						semStr = "UV";
 						break;
-					case AttrSemantic::NORMAL:
+					case AttrSemantic::NK_AttrSemantic_Normal:
 						semStr = "NORMAL";
 						break;
-					case AttrSemantic::TANGENT:
+					case AttrSemantic::NK_AttrSemantic_Tangent:
 						semStr = "TANGENT";
 						break;
-					case AttrSemantic::GENERIC:
+					case AttrSemantic::NK_AttrSemantic_Generic:
 						semStr = "GENERIC";
 						break;
 					default:
@@ -510,12 +510,12 @@ namespace nkentseu {
 					ReadAttr(src, attrs[i], x, y, z, w);
 
 					switch (attrs[i].semantic) {
-						case AttrSemantic::POSITION:
+						case AttrSemantic::NK_AttrSemantic_Position:
 							px = x;
 							py = y;
 							pz = z;
 							break;
-						case AttrSemantic::COLOR:
+						case AttrSemantic::NK_AttrSemantic_Color:
 							cr = x;
 							cg = y;
 							cb = z;
@@ -523,21 +523,21 @@ namespace nkentseu {
 									 ? w
 									 : 1.f;
 							break;
-						case AttrSemantic::UV:
+						case AttrSemantic::NK_AttrSemantic_UV:
 							pu = x;
 							pv = y;
 							break;
-						case AttrSemantic::NORMAL:
+						case AttrSemantic::NK_AttrSemantic_Normal:
 							nx = x;
 							ny = y;
 							nz = z;
 							break;
-						case AttrSemantic::TANGENT:
+						case AttrSemantic::NK_AttrSemantic_Tangent:
 							tx = x;
 							ty_ = y;
 							tz = z;
 							break;
-						case AttrSemantic::GENERIC: {
+						case AttrSemantic::NK_AttrSemantic_Generic: {
 							// Stocker dans attrs[] — max 16 floats
 							uint32 slot = attrs[i].genericSlot * 4;
 							if (slot + 3 < 16) {

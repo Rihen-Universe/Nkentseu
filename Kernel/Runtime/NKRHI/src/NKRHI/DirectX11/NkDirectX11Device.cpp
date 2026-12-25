@@ -55,13 +55,13 @@ namespace nkentseu {
 										  (wcsstr(name, L"Iris") != nullptr);
 
 			switch (preference) {
-				case NkGpuPreference::NK_HIGH_PERFORMANCE:
+				case NkGpuPreference::NK_GpuPreference_High_Performance:
 					score += likelyIntegrated ? 200 : 1500;
 					break;
-				case NkGpuPreference::NK_LOW_POWER:
+				case NkGpuPreference::NK_GpuPreference_Low_Power:
 					score += likelyIntegrated ? 1500 : 200;
 					break;
-				case NkGpuPreference::NK_DEFAULT:
+				case NkGpuPreference::NK_GpuPreference_Default:
 				default:
 					score += likelyIntegrated ? 700 : 1000;
 					break;
@@ -70,14 +70,14 @@ namespace nkentseu {
 		}
 
 		static DXGI_FORMAT ToDx11DepthTextureFormat(const NkTextureDesc &desc, bool forTextureResource) {
-			if (desc.format == NkGPUFormat::NK_D32_FLOAT) {
+			if (desc.format == NkGPUFormat::NK_GPUFormat_D32_Float) {
 				return forTextureResource ? DXGI_FORMAT_R32_TYPELESS : DXGI_FORMAT_D32_FLOAT;
 			}
 			return forTextureResource ? DXGI_FORMAT_R24G8_TYPELESS : DXGI_FORMAT_D24_UNORM_S8_UINT;
 		}
 
 		static DXGI_FORMAT ToDx11DepthSrvFormat(const NkTextureDesc &desc) {
-			if (desc.format == NkGPUFormat::NK_D32_FLOAT) {
+			if (desc.format == NkGPUFormat::NK_GPUFormat_D32_Float) {
 				return DXGI_FORMAT_R32_FLOAT;
 			}
 			return DXGI_FORMAT_R24_UNORM_X8_TYPELESS;
@@ -200,7 +200,7 @@ namespace nkentseu {
 
 			NkVector<Candidate> candidates;
 			const NkGpuVendor requestedVendor = gpuCfg.vendorPreference;
-			const bool strictVendor = requestedVendor != NkGpuVendor::NK_ANY;
+			const bool strictVendor = requestedVendor != NkGpuVendor::NK_GpuVendor_Any;
 			const uint32 preferredAdapterIndex =
 				(dxCfg.preferredAdapter != UINT32_MAX)
 					? dxCfg.preferredAdapter
@@ -435,7 +435,7 @@ namespace nkentseu {
 		NkDX11Texture swt;
 		swt.tex = bb;
 		swt.isSwapchain = true;
-		swt.desc = NkTextureDesc::RenderTarget(w, h, NkGPUFormat::NK_BGRA8_UNORM);
+		swt.desc = NkTextureDesc::RenderTarget(w, h, NkGPUFormat::NK_GPUFormat_BGRA8_Unorm);
 		mDevice->CreateRenderTargetView(bb, nullptr, &swt.rtv);
 		mTextures[colorId] = swt;
 		NkTextureHandle colorH;
@@ -449,7 +449,7 @@ namespace nkentseu {
 
 		// Render pass
 		NkRenderPassDesc rpd;
-		rpd.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_BGRA8_UNORM)).SetDepth(NkAttachmentDesc::Depth());
+		rpd.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_GPUFormat_BGRA8_Unorm)).SetDepth(NkAttachmentDesc::Depth());
 		mSwapchainRP = CreateRenderPass(rpd);
 
 		NkFramebufferDesc fbd;
@@ -554,7 +554,7 @@ namespace nkentseu {
 		NkDX11Texture swt;
 		swt.tex = bb;
 		swt.isSwapchain = true;
-		swt.desc = NkTextureDesc::RenderTarget(w, h, NkGPUFormat::NK_BGRA8_UNORM);
+		swt.desc = NkTextureDesc::RenderTarget(w, h, NkGPUFormat::NK_GPUFormat_BGRA8_Unorm);
 		mDevice->CreateRenderTargetView(bb, nullptr, &swt.rtv);
 		mTextures[colorId] = swt;
 		NkTextureHandle colorH;
@@ -565,7 +565,7 @@ namespace nkentseu {
 		mSwapchainDepthTex = CreateTexture(dd);
 
 		NkRenderPassDesc rpd;
-		rpd.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_BGRA8_UNORM)).SetDepth(NkAttachmentDesc::Depth());
+		rpd.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_GPUFormat_BGRA8_Unorm)).SetDepth(NkAttachmentDesc::Depth());
 		mSwapchainRP = CreateRenderPass(rpd);
 
 		NkFramebufferDesc fbd;
@@ -634,30 +634,30 @@ namespace nkentseu {
 		D3D11_BUFFER_DESC bd{};
 		bd.ByteWidth = (UINT)desc.sizeBytes;
 		switch (desc.usage) {
-			case NkResourceUsage::NK_UPLOAD:
+			case NkResourceUsage::NK_ResourceUsage_Upload:
 				bd.Usage = D3D11_USAGE_DYNAMIC;
 				bd.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
 				break;
-			case NkResourceUsage::NK_READBACK:
+			case NkResourceUsage::NK_ResourceUsage_Readback:
 				bd.Usage = D3D11_USAGE_STAGING;
 				// READ (le consommateur mappe le résultat) + WRITE (CopyTextureToBuffer y écrit les pixels
 				// de la staging texture, DX11 n'ayant pas de copie GPU texture→buffer).
 				bd.CPUAccessFlags = D3D11_CPU_ACCESS_READ | D3D11_CPU_ACCESS_WRITE;
 				break;
-			case NkResourceUsage::NK_IMMUTABLE:
+			case NkResourceUsage::NK_ResourceUsage_Immutable:
 				bd.Usage = D3D11_USAGE_IMMUTABLE;
 				break;
 			default:
 				bd.Usage = D3D11_USAGE_DEFAULT;
 				break;
 		}
-		if (NkHasFlag(desc.bindFlags, NkBindFlags::NK_VERTEX_BUFFER))
+		if (NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Vertex_Buffer))
 			bd.BindFlags |= D3D11_BIND_VERTEX_BUFFER;
-		if (NkHasFlag(desc.bindFlags, NkBindFlags::NK_INDEX_BUFFER))
+		if (NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Index_Buffer))
 			bd.BindFlags |= D3D11_BIND_INDEX_BUFFER;
-		if (NkHasFlag(desc.bindFlags, NkBindFlags::NK_UNIFORM_BUFFER))
+		if (NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Uniform_Buffer))
 			bd.BindFlags |= D3D11_BIND_CONSTANT_BUFFER;
-		if (NkHasFlag(desc.bindFlags, NkBindFlags::NK_SHADER_RESOURCE))
+		if (NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Shader_Resource))
 			bd.BindFlags |= D3D11_BIND_SHADER_RESOURCE;
 
 		// Storage buffer : ByteAddressBuffer (RAW). SPIRV-Cross transpile un
@@ -667,18 +667,18 @@ namespace nkentseu {
 		// structured (stride 4) etait incompatible -> le VS skin lisait des
 		// bones = 0 -> mesh a l'origine -> INVISIBLE sur DX11.
 		bool isStorage =
-			NkHasFlag(desc.bindFlags, NkBindFlags::NK_STORAGE_BUFFER) || desc.type == NkBufferType::NK_STORAGE;
+			NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Storage_Buffer) || desc.type == NkBufferType::NK_BufferType_Storage;
 		if (isStorage) {
 			bd.BindFlags |= D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_UNORDERED_ACCESS;
 			bd.MiscFlags |= D3D11_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS;
 		}
 
 		// Type flags selon le type de buffer
-		if (desc.type == NkBufferType::NK_VERTEX)
+		if (desc.type == NkBufferType::NK_BufferType_Vertex)
 			bd.BindFlags |= D3D11_BIND_VERTEX_BUFFER;
-		if (desc.type == NkBufferType::NK_INDEX)
+		if (desc.type == NkBufferType::NK_BufferType_Index)
 			bd.BindFlags |= D3D11_BIND_INDEX_BUFFER;
-		if (desc.type == NkBufferType::NK_UNIFORM) {
+		if (desc.type == NkBufferType::NK_BufferType_Uniform) {
 			bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
 			bd.MiscFlags = 0;
 		}
@@ -710,10 +710,10 @@ namespace nkentseu {
 		rec.desc = desc;
 		// Miroir CPU pour les buffers dynamiques : cf. NkDX11Buffer::shadow et
 		// WriteBuffer (Map WRITE_DISCARD jette tout le contenu precedent).
-		// NK_STAGING exclu : toujours ecrit en entier a l'offset 0 (upload de
+		// NK_BufferType_Staging exclu : toujours ecrit en entier a l'offset 0 (upload de
 		// texture), et potentiellement tres gros -> pas de miroir inutile.
-		if (desc.usage == NkResourceUsage::NK_UPLOAD && desc.sizeBytes > 0 &&
-			desc.type != NkBufferType::NK_STAGING) {
+		if (desc.usage == NkResourceUsage::NK_ResourceUsage_Upload && desc.sizeBytes > 0 &&
+			desc.type != NkBufferType::NK_BufferType_Staging) {
 			rec.shadow.Resize((size_t)desc.sizeBytes);
 			memset(rec.shadow.Data(), 0, (size_t)desc.sizeBytes);
 			if (desc.initialData)
@@ -764,7 +764,7 @@ namespace nkentseu {
 		if (!it)
 			return false;
 		D3D11_MAPPED_SUBRESOURCE ms{};
-		if (it->desc.usage == NkResourceUsage::NK_UPLOAD) {
+		if (it->desc.usage == NkResourceUsage::NK_ResourceUsage_Upload) {
 			// ── DIAG (NK_DX11_WRITEDIAG=1) : compte les ecritures PARTIELLES, seul
 			//    cas ou l'ancien chemin (Map DISCARD + memcpy a l'offset) detruisait
 			//    le reste du buffer. `destructives` = ecritures dont la zone hors
@@ -877,7 +877,7 @@ namespace nkentseu {
 			return {};
 		// Readback (staging) : lecture ; sinon buffer dynamique d'upload : WRITE_DISCARD.
 		const D3D11_MAP mode =
-			(it->desc.usage == NkResourceUsage::NK_READBACK) ? D3D11_MAP_READ : D3D11_MAP_WRITE_DISCARD;
+			(it->desc.usage == NkResourceUsage::NK_ResourceUsage_Readback) ? D3D11_MAP_READ : D3D11_MAP_WRITE_DISCARD;
 		D3D11_MAPPED_SUBRESOURCE ms{};
 		// Echec -> memoire NULLE, jamais « nul + decalage » : ajouter un decalage
 		// a un pointeur nul rend un pointeur NON NUL et invalide, qui traverse
@@ -901,7 +901,7 @@ namespace nkentseu {
 	NkTextureHandle NkDirectX11Device::CreateTexture(const NkTextureDesc &desc) {
 		threading::NkScopedLockMutex lock(mMutex);
 		const bool isDepth = NkFormatIsDepth(desc.format);
-		const bool wantsSrv = NkHasFlag(desc.bindFlags, NkBindFlags::NK_SHADER_RESOURCE);
+		const bool wantsSrv = NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Shader_Resource);
 
 		DXGI_FORMAT resourceFormat = ToDXGIFormat(desc.format);
 		DXGI_FORMAT dsvFormat = ToDx11DepthTextureFormat(desc, false);
@@ -914,7 +914,7 @@ namespace nkentseu {
 		// DX11 EXIGE ID3D11Texture3D : créer une Texture2D avec depth>1 puis faire un
 		// UpdateSubresource du volume -> box profondeur invalide -> DEVICE REMOVED
 		// (cause du « blanc » DX11). On crée ici la vraie ressource 3D + SRV/UAV 3D.
-		if (desc.type == NkTextureType::NK_TEX3D || desc.depth > 1) {
+		if (desc.type == NkTextureType::NK_TextureType_Tex_3D || desc.depth > 1) {
 			uint32 mip3 = desc.mipLevels;
 			if (mip3 == 0) {
 				mip3 = 1;
@@ -933,9 +933,9 @@ namespace nkentseu {
 			t3.Usage = D3D11_USAGE_DEFAULT;
 			if (wantsSrv)
 				t3.BindFlags |= D3D11_BIND_SHADER_RESOURCE;
-			if (NkHasFlag(desc.bindFlags, NkBindFlags::NK_RENDER_TARGET))
+			if (NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Render_Target))
 				t3.BindFlags |= D3D11_BIND_RENDER_TARGET;
-			if (NkHasFlag(desc.bindFlags, NkBindFlags::NK_UNORDERED_ACCESS))
+			if (NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Unordered_Access))
 				t3.BindFlags |= D3D11_BIND_UNORDERED_ACCESS;
 			if (mip3 != 1 && (t3.BindFlags & D3D11_BIND_RENDER_TARGET))
 				t3.MiscFlags |= D3D11_RESOURCE_MISC_GENERATE_MIPS;
@@ -1011,11 +1011,11 @@ namespace nkentseu {
 			td.BindFlags |= D3D11_BIND_SHADER_RESOURCE;
 		if (genMips)
 			td.BindFlags |= D3D11_BIND_RENDER_TARGET; // requis pour GenerateMips
-		if (!isDepth && NkHasFlag(desc.bindFlags, NkBindFlags::NK_RENDER_TARGET))
+		if (!isDepth && NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Render_Target))
 			td.BindFlags |= D3D11_BIND_RENDER_TARGET;
-		if (NkHasFlag(desc.bindFlags, NkBindFlags::NK_DEPTH_STENCIL))
+		if (NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Depth_Stencil))
 			td.BindFlags |= D3D11_BIND_DEPTH_STENCIL;
-		if (!isDepth && NkHasFlag(desc.bindFlags, NkBindFlags::NK_UNORDERED_ACCESS))
+		if (!isDepth && NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Unordered_Access))
 			td.BindFlags |= D3D11_BIND_UNORDERED_ACCESS;
 
 		if (td.SampleDesc.Count > 1) {
@@ -1031,7 +1031,7 @@ namespace nkentseu {
 
 		if (td.MipLevels != 1 && (td.BindFlags & D3D11_BIND_RENDER_TARGET))
 			td.MiscFlags |= D3D11_RESOURCE_MISC_GENERATE_MIPS;
-		if (desc.type == NkTextureType::NK_CUBE || desc.type == NkTextureType::NK_CUBE_ARRAY)
+		if (desc.type == NkTextureType::NK_TextureType_Cube || desc.type == NkTextureType::NK_TextureType_Cube_Array)
 			td.MiscFlags |= D3D11_RESOURCE_MISC_TEXTURECUBE;
 
 		D3D11_SUBRESOURCE_DATA initData{};
@@ -1062,11 +1062,11 @@ namespace nkentseu {
 			} else {
 				sd.Format = ToDXGIFormat(desc.format);
 			}
-			if (desc.type == NkTextureType::NK_CUBE) {
+			if (desc.type == NkTextureType::NK_TextureType_Cube) {
 				sd.ViewDimension = D3D11_SRV_DIMENSION_TEXTURECUBE;
 				sd.TextureCube.MipLevels = td.MipLevels;
 			} else {
-				sd.ViewDimension = desc.samples > NkSampleCount::NK_S1 ? D3D11_SRV_DIMENSION_TEXTURE2DMS
+				sd.ViewDimension = desc.samples > NkSampleCount::NK_SampleCount_S1 ? D3D11_SRV_DIMENSION_TEXTURE2DMS
 																	   : D3D11_SRV_DIMENSION_TEXTURE2D;
 				sd.Texture2D.MipLevels = td.MipLevels;
 			}
@@ -1081,7 +1081,7 @@ namespace nkentseu {
 			D3D11_DEPTH_STENCIL_VIEW_DESC dd{};
 			dd.Format = dsvFormat;
 			dd.ViewDimension =
-				desc.samples > NkSampleCount::NK_S1 ? D3D11_DSV_DIMENSION_TEXTURE2DMS : D3D11_DSV_DIMENSION_TEXTURE2D;
+				desc.samples > NkSampleCount::NK_SampleCount_S1 ? D3D11_DSV_DIMENSION_TEXTURE2DMS : D3D11_DSV_DIMENSION_TEXTURE2D;
 			hr = mDevice->CreateDepthStencilView(tex, &dd, &t.dsv);
 			NK_DX11_CHECK(hr, "CreateDepthStencilView");
 		}
@@ -1399,8 +1399,8 @@ namespace nkentseu {
 				elems[i].SemanticName = a.semanticName ? a.semanticName : "TEXCOORD";
 				elems[i].SemanticIndex = a.semanticIdx;
 				// BUG FIX : utiliser ToDXGIFormat (mapping enum correct) au lieu d'un
-				// fmtTable indexe par la valeur d'enum brute. NkGPUFormat::NK_RG32_FLOAT=23,
-				// NK_RGB32_FLOAT=24 (pas 1/2) -> l'ancien fmtTable[min(fmt,15)] donnait
+				// fmtTable indexe par la valeur d'enum brute. NkGPUFormat::NK_GPUFormat_RG32_Float=23,
+				// NK_GPUFormat_RGB32_Float=24 (pas 1/2) -> l'ancien fmtTable[min(fmt,15)] donnait
 				// R32G32B32A32_SINT (16 octets) pour TOUS les attributs vertex. L'IA lisait
 				// alors 16 octets/attribut ; pour le DERNIER sommet ca depassait le vertex
 				// buffer -> DX11 renvoyait 0 -> UV=(0,0) -> dernier triangle "effondre".
@@ -1423,9 +1423,9 @@ namespace nkentseu {
 
 		// Rasterizer state
 		D3D11_RASTERIZER_DESC1 rd{};
-		rd.FillMode = d.rasterizer.fillMode == NkFillMode::NK_SOLID ? D3D11_FILL_SOLID : D3D11_FILL_WIREFRAME;
-		rd.CullMode = d.rasterizer.cullMode == NkCullMode::NK_NONE	  ? D3D11_CULL_NONE
-					  : d.rasterizer.cullMode == NkCullMode::NK_FRONT ? D3D11_CULL_FRONT
+		rd.FillMode = d.rasterizer.fillMode == NkFillMode::NK_FillMode_Solid ? D3D11_FILL_SOLID : D3D11_FILL_WIREFRAME;
+		rd.CullMode = d.rasterizer.cullMode == NkCullMode::NK_CullMode_None	  ? D3D11_CULL_NONE
+					  : d.rasterizer.cullMode == NkCullMode::NK_CullMode_Front ? D3D11_CULL_FRONT
 																	  : D3D11_CULL_BACK;
 		// ⚠️ RECALIBRAGE D'ENROULEMENT (essai groupe 1), CALQUE SUR CELUI DE VULKAN.
 		// Le sens d'enroulement se determine sur l'AIRE SIGNEE en coordonnees de
@@ -1438,7 +1438,7 @@ namespace nkentseu {
 		// Ce n'est PAS une compensation neuve : c'est la meme convention que Vulkan
 		// declare deja, rendue visible sur le dorsal qui la portait en cachette.
 
-		rd.FrontCounterClockwise = d.rasterizer.frontFace != NkFrontFace::NK_CCW;
+		rd.FrontCounterClockwise = d.rasterizer.frontFace != NkFrontFace::NK_FrontFace_CCW;
 		rd.DepthClipEnable = d.rasterizer.depthClip;
 		rd.ScissorEnable = d.rasterizer.scissorTest;
 		rd.MultisampleEnable = d.rasterizer.multisampleEnable;
@@ -1629,7 +1629,7 @@ namespace nkentseu {
 			if (w.buffer.IsValid()) {
 				auto bit = mBuffers.Find(w.buffer.id);
 				if (bit) {
-					slot->kind = NkDX11DescSet::Slot::Buffer;
+					slot->kind = NkDX11DescSet::Slot::NK_Slot_Buffer;
 					slot->buf = bit->buf;
 					// Storage buffer : on stocke aussi ses vues RAW pour pouvoir
 					// le binder en SRV (VS/PS skinning) ou UAV (compute).
@@ -1646,7 +1646,7 @@ namespace nkentseu {
 					slot->uav = tit->uav;
 					slot->texId = w.texture.id; // (trr23)
 					slot->bufId = 0;
-					slot->kind = slot->ss ? NkDX11DescSet::Slot::TextureAndSampler : NkDX11DescSet::Slot::Texture;
+					slot->kind = slot->ss ? NkDX11DescSet::Slot::NK_Slot_Texture_And_Sampler : NkDX11DescSet::Slot::NK_Slot_Texture;
 				}
 			}
 			if (w.sampler.IsValid()) {
@@ -1654,7 +1654,7 @@ namespace nkentseu {
 				if (sit2) {
 					slot->ss = sit2->ss;
 					slot->sampId = w.sampler.id; // (trr23)
-					slot->kind = slot->srv ? NkDX11DescSet::Slot::TextureAndSampler : NkDX11DescSet::Slot::Sampler;
+					slot->kind = slot->srv ? NkDX11DescSet::Slot::NK_Slot_Texture_And_Sampler : NkDX11DescSet::Slot::NK_Slot_Sampler;
 				}
 			}
 		}
@@ -1671,13 +1671,13 @@ namespace nkentseu {
 		for (uint32 i = 0; i < it->count; i++) {
 			auto &s = it->slots[i];
 			switch (s.kind) {
-				case NkDX11DescSet::Slot::Buffer:
-					if (s.type == NkDescriptorType::NK_UNIFORM_BUFFER) {
+				case NkDX11DescSet::Slot::NK_Slot_Buffer:
+					if (s.type == NkDescriptorType::NK_DescriptorType_Uniform_Buffer) {
 						mContext->VSSetConstantBuffers(s.slot, 1, &s.buf);
 						mContext->PSSetConstantBuffers(s.slot, 1, &s.buf);
 						mContext->CSSetConstantBuffers(s.slot, 1, &s.buf);
-					} else if ((s.type == NkDescriptorType::NK_STORAGE_BUFFER ||
-								s.type == NkDescriptorType::NK_STORAGE_BUFFER_DYNAMIC) &&
+					} else if ((s.type == NkDescriptorType::NK_DescriptorType_Storage_Buffer ||
+								s.type == NkDescriptorType::NK_DescriptorType_Storage_Buffer_Dynamic) &&
 							   s.srv) {
 						// Storage buffer lu en graphics (skinning) -> SRV VS/PS a
 						// t0 (le ByteAddressBuffer du converter est toujours t0).
@@ -1688,17 +1688,17 @@ namespace nkentseu {
 						mContext->CSSetUnorderedAccessViews(s.slot, 1, &s.uav, nullptr);
 					}
 					break;
-				case NkDX11DescSet::Slot::Texture:
+				case NkDX11DescSet::Slot::NK_Slot_Texture:
 					mContext->VSSetShaderResources(s.slot, 1, &s.srv);
 					mContext->PSSetShaderResources(s.slot, 1, &s.srv);
 					mContext->CSSetShaderResources(s.slot, 1, &s.srv);
 					break;
-				case NkDX11DescSet::Slot::Sampler:
+				case NkDX11DescSet::Slot::NK_Slot_Sampler:
 					mContext->VSSetSamplers(s.slot, 1, &s.ss);
 					mContext->PSSetSamplers(s.slot, 1, &s.ss);
 					mContext->CSSetSamplers(s.slot, 1, &s.ss);
 					break;
-				case NkDX11DescSet::Slot::TextureAndSampler:
+				case NkDX11DescSet::Slot::NK_Slot_Texture_And_Sampler:
 					mContext->VSSetShaderResources(s.slot, 1, &s.srv);
 					mContext->PSSetShaderResources(s.slot, 1, &s.srv);
 					mContext->CSSetShaderResources(s.slot, 1, &s.srv);
@@ -1794,7 +1794,7 @@ namespace nkentseu {
 			const char *v = getenv("NK_DX11_FORMAT_ANCIEN");
 			return v && v[0] == '1';
 		}();
-		return sAncien ? NkGPUFormat::NK_BGRA8_SRGB : NkGPUFormat::NK_BGRA8_UNORM;
+		return sAncien ? NkGPUFormat::NK_GPUFormat_BGRA8_SRGB : NkGPUFormat::NK_GPUFormat_BGRA8_Unorm;
 	}
 
 	// (16/12/2026, nkcraft-textures-5) NK_DX11_FOND=<fichier> et NK_DX11_FOND_IMAGE=<n> : l'image n telle qu'elle part a l'ecran,
@@ -2143,12 +2143,12 @@ namespace nkentseu {
 				touche = true;
 			}
 			if (touche) { // le genre suit ce qui reste (seulement pour une liaison retouchee ici)
-				if (s.kind == NkDX11DescSet::Slot::Buffer)
-					s.kind = s.buf ? NkDX11DescSet::Slot::Buffer : NkDX11DescSet::Slot::None;
+				if (s.kind == NkDX11DescSet::Slot::NK_Slot_Buffer)
+					s.kind = s.buf ? NkDX11DescSet::Slot::NK_Slot_Buffer : NkDX11DescSet::Slot::NK_Slot_None;
 				else if (s.srv || s.uav)
-					s.kind = s.ss ? NkDX11DescSet::Slot::TextureAndSampler : NkDX11DescSet::Slot::Texture;
+					s.kind = s.ss ? NkDX11DescSet::Slot::NK_Slot_Texture_And_Sampler : NkDX11DescSet::Slot::NK_Slot_Texture;
 				else
-					s.kind = s.ss ? NkDX11DescSet::Slot::Sampler : NkDX11DescSet::Slot::None;
+					s.kind = s.ss ? NkDX11DescSet::Slot::NK_Slot_Sampler : NkDX11DescSet::Slot::NK_Slot_None;
 			}
 		}
 		ds.generation = mGenerationDestructions;
@@ -2174,18 +2174,18 @@ namespace nkentseu {
 	// (02/12/2026, trr23, demande de noyaux-vitesse) le retour lu, jamais ignore : un HRESULT d'echec, ou un retrait du
 	// peripherique, devient l'erreur nommee de NkIDevice (la premiere, journalisee une fois).
 	void NkDirectX11Device::VerifierRetrait(const char *ou, HRESULT hr) {
-		if (mErreurPeripherique != NkErreurPeripherique::NK_AUCUNE || NkRhiSoumissionMutation())
+		if (mErreurPeripherique != NkErreurPeripherique::NK_ErreurPeripherique_Aucune || NkRhiSoumissionMutation())
 			return;
 		HRESULT rr = mDevice ? mDevice->GetDeviceRemovedReason() : S_OK;
 		if (SUCCEEDED(hr) && SUCCEEDED(rr))
 			return;
 		const HRESULT code = FAILED(rr) ? rr : hr;
-		NkErreurPeripherique e = NkErreurPeripherique::NK_SOUMISSION_REFUSEE;
+		NkErreurPeripherique e = NkErreurPeripherique::NK_ErreurPeripherique_Soumission_Refusee;
 		if (code == DXGI_ERROR_DEVICE_REMOVED || code == DXGI_ERROR_DEVICE_HUNG || code == DXGI_ERROR_DEVICE_RESET ||
 			code == DXGI_ERROR_DRIVER_INTERNAL_ERROR)
-			e = NkErreurPeripherique::NK_PERIPHERIQUE_PERDU;
+			e = NkErreurPeripherique::NK_ErreurPeripherique_Peripherique_Perdu;
 		else if (code == E_OUTOFMEMORY)
-			e = NkErreurPeripherique::NK_MEMOIRE_EPUISEE;
+			e = NkErreurPeripherique::NK_ErreurPeripherique_Memoire_Epuisee;
 		else if (hr == DXGI_STATUS_OCCLUDED || hr == DXGI_ERROR_WAS_STILL_DRAWING)
 			return; // pas des erreurs : une fenetre cachee, une image pas encore prete
 		if (NoterErreurPeripherique(e, ou, (int64)(uint32)code))
@@ -2197,41 +2197,41 @@ namespace nkentseu {
 	// =============================================================================
 	DXGI_FORMAT NkDirectX11Device::ToDXGIFormat(NkGPUFormat f, bool) {
 		switch (f) {
-			case NkGPUFormat::NK_R8_UNORM:
+			case NkGPUFormat::NK_GPUFormat_R8_Unorm:
 				return DXGI_FORMAT_R8_UNORM;
-			case NkGPUFormat::NK_RG8_UNORM:
+			case NkGPUFormat::NK_GPUFormat_RG8_Unorm:
 				return DXGI_FORMAT_R8G8_UNORM;
-			case NkGPUFormat::NK_RGBA8_UNORM:
+			case NkGPUFormat::NK_GPUFormat_RGBA8_Unorm:
 				return DXGI_FORMAT_R8G8B8A8_UNORM;
-			case NkGPUFormat::NK_RGBA8_SRGB:
+			case NkGPUFormat::NK_GPUFormat_RGBA8_SRGB:
 				return DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
-			case NkGPUFormat::NK_BGRA8_UNORM:
+			case NkGPUFormat::NK_GPUFormat_BGRA8_Unorm:
 				return DXGI_FORMAT_B8G8R8A8_UNORM;
-			case NkGPUFormat::NK_BGRA8_SRGB:
+			case NkGPUFormat::NK_GPUFormat_BGRA8_SRGB:
 				return DXGI_FORMAT_B8G8R8A8_UNORM_SRGB;
-			case NkGPUFormat::NK_R16_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_R16_Float:
 				return DXGI_FORMAT_R16_FLOAT;
-			case NkGPUFormat::NK_RG16_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_RG16_Float:
 				return DXGI_FORMAT_R16G16_FLOAT;
-			case NkGPUFormat::NK_RGBA16_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_RGBA16_Float:
 				return DXGI_FORMAT_R16G16B16A16_FLOAT;
-			case NkGPUFormat::NK_R32_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_R32_Float:
 				return DXGI_FORMAT_R32_FLOAT;
-			case NkGPUFormat::NK_RG32_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_RG32_Float:
 				return DXGI_FORMAT_R32G32_FLOAT;
-			case NkGPUFormat::NK_RGB32_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_RGB32_Float:
 				return DXGI_FORMAT_R32G32B32_FLOAT;
-			case NkGPUFormat::NK_RGBA32_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_RGBA32_Float:
 				return DXGI_FORMAT_R32G32B32A32_FLOAT;
-			case NkGPUFormat::NK_R32_UINT:
+			case NkGPUFormat::NK_GPUFormat_R32_Uint:
 				return DXGI_FORMAT_R32_UINT;
-			case NkGPUFormat::NK_RG32_UINT:
+			case NkGPUFormat::NK_GPUFormat_RG32_Uint:
 				return DXGI_FORMAT_R32G32_UINT;
-			case NkGPUFormat::NK_D16_UNORM:
+			case NkGPUFormat::NK_GPUFormat_D16_Unorm:
 				return DXGI_FORMAT_D16_UNORM;
-			case NkGPUFormat::NK_D32_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_D32_Float:
 				return DXGI_FORMAT_D32_FLOAT;
-			case NkGPUFormat::NK_D24_UNORM_S8_UINT:
+			case NkGPUFormat::NK_GPUFormat_D24_Unorm_S8_Uint:
 				return DXGI_FORMAT_D24_UNORM_S8_UINT;
 			// 🔴 LES HUIT FORMATS PAR BLOCS, PAS QUATRE. Le RHI en declare HUIT
 			// (`NkTypes.h:131-138`) ; ce commutateur n'en mappait que quatre, et
@@ -2247,28 +2247,28 @@ namespace nkentseu {
 			// (`--demo=TexturesPBR`, tous les lancements apres le premier).
 			//
 			// ⚠️ ET C'EST LE MEME DEFAUT QUE `ToGLInternalFormat` AVAIT, corrige
-			// il y a deux jours : `NK_BC1_RGB_SRGB` y tombait sur `GL_RGBA8` et
+			// il y a deux jours : `NK_GPUFormat_BC1_RGB_SRGB` y tombait sur `GL_RGBA8` et
 			// produisait 25 erreurs GL. **Le trou existait dans les DEUX dorsaux ;
 			// seul celui d'OpenGL avait ete vu.** Quand un defaut de correspondance
 			// de formats est trouve dans un dorsal, il se cherche dans tous les
 			// autres le jour meme — c'est ce que je n'avais pas fait.
-			case NkGPUFormat::NK_BC1_RGB_UNORM:
+			case NkGPUFormat::NK_GPUFormat_BC1_RGB_Unorm:
 				return DXGI_FORMAT_BC1_UNORM;
-			case NkGPUFormat::NK_BC1_RGB_SRGB:
+			case NkGPUFormat::NK_GPUFormat_BC1_RGB_SRGB:
 				return DXGI_FORMAT_BC1_UNORM_SRGB;
-			case NkGPUFormat::NK_BC3_UNORM:
+			case NkGPUFormat::NK_GPUFormat_BC3_Unorm:
 				return DXGI_FORMAT_BC3_UNORM;
-			case NkGPUFormat::NK_BC3_SRGB:
+			case NkGPUFormat::NK_GPUFormat_BC3_SRGB:
 				return DXGI_FORMAT_BC3_UNORM_SRGB;
-			case NkGPUFormat::NK_BC5_UNORM:
+			case NkGPUFormat::NK_GPUFormat_BC5_Unorm:
 				return DXGI_FORMAT_BC5_UNORM;
-			case NkGPUFormat::NK_BC5_SNORM:
+			case NkGPUFormat::NK_GPUFormat_BC5_Snorm:
 				return DXGI_FORMAT_BC5_SNORM;
-			case NkGPUFormat::NK_BC7_UNORM:
+			case NkGPUFormat::NK_GPUFormat_BC7_Unorm:
 				return DXGI_FORMAT_BC7_UNORM;
-			case NkGPUFormat::NK_BC7_SRGB:
+			case NkGPUFormat::NK_GPUFormat_BC7_SRGB:
 				return DXGI_FORMAT_BC7_UNORM_SRGB;
-			case NkGPUFormat::NK_R11G11B10_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_R11G11B10_Float:
 				return DXGI_FORMAT_R11G11B10_FLOAT;
 			default:
 				return DXGI_FORMAT_R8G8B8A8_UNORM;
@@ -2279,22 +2279,22 @@ namespace nkentseu {
 		bool aniso = false; // détection simplifiée
 		if (cmp)
 			return D3D11_FILTER_COMPARISON_MIN_MAG_MIP_LINEAR;
-		if (mag == NkFilter::NK_LINEAR && min == NkFilter::NK_LINEAR && mip == NkMipFilter::NK_LINEAR)
+		if (mag == NkFilter::NK_Filter_Linear && min == NkFilter::NK_Filter_Linear && mip == NkMipFilter::NK_MipFilter_Linear)
 			return D3D11_FILTER_MIN_MAG_MIP_LINEAR;
-		if (mag == NkFilter::NK_NEAREST && min == NkFilter::NK_NEAREST && mip == NkMipFilter::NK_NEAREST)
+		if (mag == NkFilter::NK_Filter_Nearest && min == NkFilter::NK_Filter_Nearest && mip == NkMipFilter::NK_MipFilter_Nearest)
 			return D3D11_FILTER_MIN_MAG_MIP_POINT;
 		return D3D11_FILTER_MIN_MAG_LINEAR_MIP_POINT;
 	}
 
 	D3D11_TEXTURE_ADDRESS_MODE NkDirectX11Device::ToDX11Address(NkAddressMode a) {
 		switch (a) {
-			case NkAddressMode::NK_REPEAT:
+			case NkAddressMode::NK_AddressMode_Repeat:
 				return D3D11_TEXTURE_ADDRESS_WRAP;
-			case NkAddressMode::NK_MIRRORED_REPEAT:
+			case NkAddressMode::NK_AddressMode_Mirrored_Repeat:
 				return D3D11_TEXTURE_ADDRESS_MIRROR;
-			case NkAddressMode::NK_CLAMP_TO_EDGE:
+			case NkAddressMode::NK_AddressMode_Clamp_To_Edge:
 				return D3D11_TEXTURE_ADDRESS_CLAMP;
-			case NkAddressMode::NK_CLAMP_TO_BORDER:
+			case NkAddressMode::NK_AddressMode_Clamp_To_Border:
 				return D3D11_TEXTURE_ADDRESS_BORDER;
 			default:
 				return D3D11_TEXTURE_ADDRESS_WRAP;
@@ -2303,19 +2303,19 @@ namespace nkentseu {
 
 	D3D11_COMPARISON_FUNC NkDirectX11Device::ToDX11Compare(NkCompareOp op) {
 		switch (op) {
-			case NkCompareOp::NK_NEVER:
+			case NkCompareOp::NK_CompareOp_Never:
 				return D3D11_COMPARISON_NEVER;
-			case NkCompareOp::NK_LESS:
+			case NkCompareOp::NK_CompareOp_Less:
 				return D3D11_COMPARISON_LESS;
-			case NkCompareOp::NK_EQUAL:
+			case NkCompareOp::NK_CompareOp_Equal:
 				return D3D11_COMPARISON_EQUAL;
-			case NkCompareOp::NK_LESS_EQUAL:
+			case NkCompareOp::NK_CompareOp_Less_Equal:
 				return D3D11_COMPARISON_LESS_EQUAL;
-			case NkCompareOp::NK_GREATER:
+			case NkCompareOp::NK_CompareOp_Greater:
 				return D3D11_COMPARISON_GREATER;
-			case NkCompareOp::NK_NOT_EQUAL:
+			case NkCompareOp::NK_CompareOp_Not_Equal:
 				return D3D11_COMPARISON_NOT_EQUAL;
-			case NkCompareOp::NK_GREATER_EQUAL:
+			case NkCompareOp::NK_CompareOp_Greater_Equal:
 				return D3D11_COMPARISON_GREATER_EQUAL;
 			default:
 				return D3D11_COMPARISON_ALWAYS;
@@ -2324,23 +2324,23 @@ namespace nkentseu {
 
 	D3D11_BLEND NkDirectX11Device::ToDX11Blend(NkBlendFactor f) {
 		switch (f) {
-			case NkBlendFactor::NK_ZERO:
+			case NkBlendFactor::NK_BlendFactor_Zero:
 				return D3D11_BLEND_ZERO;
-			case NkBlendFactor::NK_ONE:
+			case NkBlendFactor::NK_BlendFactor_One:
 				return D3D11_BLEND_ONE;
-			case NkBlendFactor::NK_SRC_COLOR:
+			case NkBlendFactor::NK_BlendFactor_Src_Color:
 				return D3D11_BLEND_SRC_COLOR;
-			case NkBlendFactor::NK_ONE_MINUS_SRC_COLOR:
+			case NkBlendFactor::NK_BlendFactor_One_Minus_Src_Color:
 				return D3D11_BLEND_INV_SRC_COLOR;
-			case NkBlendFactor::NK_SRC_ALPHA:
+			case NkBlendFactor::NK_BlendFactor_Src_Alpha:
 				return D3D11_BLEND_SRC_ALPHA;
-			case NkBlendFactor::NK_ONE_MINUS_SRC_ALPHA:
+			case NkBlendFactor::NK_BlendFactor_One_Minus_Src_Alpha:
 				return D3D11_BLEND_INV_SRC_ALPHA;
-			case NkBlendFactor::NK_DST_ALPHA:
+			case NkBlendFactor::NK_BlendFactor_Dst_Alpha:
 				return D3D11_BLEND_DEST_ALPHA;
-			case NkBlendFactor::NK_ONE_MINUS_DST_ALPHA:
+			case NkBlendFactor::NK_BlendFactor_One_Minus_Dst_Alpha:
 				return D3D11_BLEND_INV_DEST_ALPHA;
-			case NkBlendFactor::NK_SRC_ALPHA_SATURATE:
+			case NkBlendFactor::NK_BlendFactor_Src_Alpha_Saturate:
 				return D3D11_BLEND_SRC_ALPHA_SAT;
 			default:
 				return D3D11_BLEND_ONE;
@@ -2349,15 +2349,15 @@ namespace nkentseu {
 
 	D3D11_BLEND_OP NkDirectX11Device::ToDX11BlendOp(NkBlendOp op) {
 		switch (op) {
-			case NkBlendOp::NK_ADD:
+			case NkBlendOp::NK_BlendOp_Add:
 				return D3D11_BLEND_OP_ADD;
-			case NkBlendOp::NK_SUB:
+			case NkBlendOp::NK_BlendOp_Sub:
 				return D3D11_BLEND_OP_SUBTRACT;
-			case NkBlendOp::NK_REV_SUB:
+			case NkBlendOp::NK_BlendOp_Rev_Sub:
 				return D3D11_BLEND_OP_REV_SUBTRACT;
-			case NkBlendOp::NK_MIN:
+			case NkBlendOp::NK_BlendOp_Min:
 				return D3D11_BLEND_OP_MIN;
-			case NkBlendOp::NK_MAX:
+			case NkBlendOp::NK_BlendOp_Max:
 				return D3D11_BLEND_OP_MAX;
 			default:
 				return D3D11_BLEND_OP_ADD;
@@ -2366,21 +2366,21 @@ namespace nkentseu {
 
 	D3D11_STENCIL_OP NkDirectX11Device::ToDX11StencilOp(NkStencilOp op) {
 		switch (op) {
-			case NkStencilOp::NK_KEEP:
+			case NkStencilOp::NK_StencilOp_Keep:
 				return D3D11_STENCIL_OP_KEEP;
-			case NkStencilOp::NK_ZERO:
+			case NkStencilOp::NK_StencilOp_Zero:
 				return D3D11_STENCIL_OP_ZERO;
-			case NkStencilOp::NK_REPLACE:
+			case NkStencilOp::NK_StencilOp_Replace:
 				return D3D11_STENCIL_OP_REPLACE;
-			case NkStencilOp::NK_INCR_CLAMP:
+			case NkStencilOp::NK_StencilOp_Incr_Clamp:
 				return D3D11_STENCIL_OP_INCR_SAT;
-			case NkStencilOp::NK_DECR_CLAMP:
+			case NkStencilOp::NK_StencilOp_Decr_Clamp:
 				return D3D11_STENCIL_OP_DECR_SAT;
-			case NkStencilOp::NK_INVERT:
+			case NkStencilOp::NK_StencilOp_Invert:
 				return D3D11_STENCIL_OP_INVERT;
-			case NkStencilOp::NK_INCR_WRAP:
+			case NkStencilOp::NK_StencilOp_Incr_Wrap:
 				return D3D11_STENCIL_OP_INCR;
-			case NkStencilOp::NK_DECR_WRAP:
+			case NkStencilOp::NK_StencilOp_Decr_Wrap:
 				return D3D11_STENCIL_OP_DECR;
 			default:
 				return D3D11_STENCIL_OP_KEEP;
@@ -2389,15 +2389,15 @@ namespace nkentseu {
 
 	D3D11_PRIMITIVE_TOPOLOGY NkDirectX11Device::ToDX11Topology(NkPrimitiveTopology t) {
 		switch (t) {
-			case NkPrimitiveTopology::NK_TRIANGLE_LIST:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List:
 				return D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
-			case NkPrimitiveTopology::NK_TRIANGLE_STRIP:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_Strip:
 				return D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP;
-			case NkPrimitiveTopology::NK_LINE_LIST:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Line_List:
 				return D3D11_PRIMITIVE_TOPOLOGY_LINELIST;
-			case NkPrimitiveTopology::NK_LINE_STRIP:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Line_Strip:
 				return D3D11_PRIMITIVE_TOPOLOGY_LINESTRIP;
-			case NkPrimitiveTopology::NK_POINT_LIST:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Point_List:
 				return D3D11_PRIMITIVE_TOPOLOGY_POINTLIST;
 			default:
 				return D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST;

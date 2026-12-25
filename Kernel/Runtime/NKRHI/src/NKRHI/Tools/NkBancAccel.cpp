@@ -298,9 +298,9 @@ namespace nkentseu {
 					sd.AddStage(st);
 					sh = dev->CreateShader(sd);
 					NkDescriptorSetLayoutDesc ld;
-					ld.Add(0, NkDescriptorType::NK_ACCELERATION_STRUCTURE, NkShaderStage::NK_SLStage_Compute);
-					ld.Add(1, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
-					ld.Add(2, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
+					ld.Add(0, NkDescriptorType::NK_DescriptorType_Acceleration_Structure, NkShaderStage::NK_SLStage_Compute);
+					ld.Add(1, NkDescriptorType::NK_DescriptorType_Storage_Buffer, NkShaderStage::NK_SLStage_Compute);
+					ld.Add(2, NkDescriptorType::NK_DescriptorType_Storage_Buffer, NkShaderStage::NK_SLStage_Compute);
 					layout = dev->CreateDescriptorSetLayout(ld);
 					NkComputePipelineDesc cpd;
 					cpd.shader = sh;
@@ -323,12 +323,12 @@ namespace nkentseu {
 						w[q].set = set;
 						w[q].binding = q;
 					}
-					w[0].type = NkDescriptorType::NK_ACCELERATION_STRUCTURE;
+					w[0].type = NkDescriptorType::NK_DescriptorType_Acceleration_Structure;
 					w[0].accelStruct = tlas;
-					w[1].type = NkDescriptorType::NK_STORAGE_BUFFER;
+					w[1].type = NkDescriptorType::NK_DescriptorType_Storage_Buffer;
 					w[1].buffer = bR;
 					w[1].bufferRange = (uint64)N * 32u;
-					w[2].type = NkDescriptorType::NK_STORAGE_BUFFER;
+					w[2].type = NkDescriptorType::NK_DescriptorType_Storage_Buffer;
 					w[2].buffer = bO;
 					w[2].bufferRange = (uint64)N * 16u;
 					dev->UpdateDescriptorSets(w, 3);
@@ -337,7 +337,7 @@ namespace nkentseu {
 				NkPrintfOutput("[rtx-banc] --- passe %s : pipeline %s\n", nom, pret ? "pret" : "REFUSE");
 				verdict(pret, "pipeline de calcul rayQuery et tampons", pret ? 1.0 : 0.0, 1.0);
 				if (pret) {
-					NkICommandBuffer *cmd = dev->CreateCommandBuffer(NkCommandBufferType::NK_COMPUTE);
+					NkICommandBuffer *cmd = dev->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Compute);
 					cmd->Begin();
 					cmd->BindComputePipeline(pipe);
 					cmd->BindDescriptorSet(set, 0);

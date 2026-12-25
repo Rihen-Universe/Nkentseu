@@ -383,8 +383,8 @@ static NkShaderHandle MakeShader(NkIDevice *dev, NkGraphicsApi api, const char *
 
 // Crée une texture RGBA8 256x256 remplie d'une couleur unie (SHADER_RESOURCE).
 static NkTextureHandle MakeSolidTex(NkIDevice *dev, uint32 w, uint32 h, uint8 r, uint8 g, uint8 b, const char *dbg) {
-	NkTextureDesc td = NkTextureDesc::Tex2D(w, h, NkGPUFormat::NK_RGBA8_UNORM, 1);
-	td.bindFlags = NkBindFlags::NK_SHADER_RESOURCE;
+	NkTextureDesc td = NkTextureDesc::Tex2D(w, h, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm, 1);
+	td.bindFlags = NkBindFlags::NK_BindFlags_Shader_Resource;
 	td.debugName = dbg;
 	NkTextureHandle t = dev->CreateTexture(td);
 	if (!t.IsValid())
@@ -407,7 +407,7 @@ static void ReadbackAndLog(NkIDevice *dev, NkICommandBuffer *cmd, NkTextureHandl
 	// buffer staging readback (RGBA8 sans padding)
 	uint64 sz = (uint64)w * h * 4;
 	NkBufferDesc bd = NkBufferDesc::Staging(sz);
-	bd.usage = NkResourceUsage::NK_READBACK;
+	bd.usage = NkResourceUsage::NK_ResourceUsage_Readback;
 	NkBufferHandle rb = dev->CreateBuffer(bd);
 	if (!rb.IsValid()) {
 		logger.Info("[InterpTest] readback buffer FAIL\n");
@@ -490,13 +490,13 @@ int nkmain(const NkEntryState &state) {
 	const uint32 RTW = 256, RTH = 256;
 
 	// ── RT offscreen RGBA8 (cible de tous les tests, pour readback) ──────────
-	NkTextureDesc rtd = NkTextureDesc::RenderTarget(RTW, RTH, NkGPUFormat::NK_RGBA8_UNORM);
+	NkTextureDesc rtd = NkTextureDesc::RenderTarget(RTW, RTH, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm);
 	NkTextureHandle hRT = dev->CreateTexture(rtd);
 	// depth pour le RT (les pipelines DepthStencil::Default exigent un depth attach)
-	NkTextureDesc dtd = NkTextureDesc::DepthStencil(RTW, RTH, NkGPUFormat::NK_D32_FLOAT);
+	NkTextureDesc dtd = NkTextureDesc::DepthStencil(RTW, RTH, NkGPUFormat::NK_GPUFormat_D32_Float);
 	NkTextureHandle hRTDepth = dev->CreateTexture(dtd);
 	NkRenderPassDesc rpd;
-	rpd.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_RGBA8_UNORM)).SetDepth(NkAttachmentDesc::Depth());
+	rpd.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_GPUFormat_RGBA8_Unorm)).SetDepth(NkAttachmentDesc::Depth());
 	NkRenderPassHandle hRTRP = dev->CreateRenderPass(rpd);
 	NkFramebufferDesc fbd;
 	fbd.renderPass = hRTRP;
@@ -509,7 +509,7 @@ int nkmain(const NkEntryState &state) {
 	if (hRTRPeff.IsValid())
 		hRTRP = hRTRPeff;
 
-	NkICommandBuffer *cmd = dev->CreateCommandBuffer(NkCommandBufferType::NK_GRAPHICS);
+	NkICommandBuffer *cmd = dev->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Graphics);
 
 	// ── T1 geometry pipeline (VBO triangle RGB) ──────────────────────────────
 	NkShaderHandle hGeomSh;
@@ -518,8 +518,8 @@ int nkmain(const NkEntryState &state) {
 	if (test == 1 || test == 3) {
 		hGeomSh = MakeShader(dev, api, "geom", kGLSL_GeomVS, kGLSL_GeomFS, kHLSL_GeomVS, kHLSL_GeomPS);
 		NkVertexLayout vl;
-		vl.AddAttribute(0, 0, NkGPUFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
-			.AddAttribute(1, 0, NkGPUFormat::NK_RGB32_FLOAT, 3 * sizeof(float), "COLOR", 0)
+		vl.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+			.AddAttribute(1, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 3 * sizeof(float), "COLOR", 0)
 			.AddBinding(0, sizeof(Vtx));
 		Vtx tri[3] = {
 			{0.0f, 0.8f, 0.f, 1, 0, 0},	  // haut = rouge
@@ -530,7 +530,7 @@ int nkmain(const NkEntryState &state) {
 		NkGraphicsPipelineDesc pd;
 		pd.shader = hGeomSh;
 		pd.vertexLayout = vl;
-		pd.topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+		pd.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 		pd.rasterizer = NkRasterizerDesc::NoCull();
 		pd.depthStencil = NkDepthStencilDesc::NoDepth();
 		pd.blend = NkBlendDesc::Opaque();
@@ -570,7 +570,7 @@ int nkmain(const NkEntryState &state) {
 		hFsSh = MakeShader(dev, api, "fs", kGLSL_FsVS, kGLSL_FsFS, hvs, hps, eVS, ePS);
 		NkGraphicsPipelineDesc pd;
 		pd.shader = hFsSh; // pas de vertexLayout
-		pd.topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+		pd.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 		pd.rasterizer = NkRasterizerDesc::NoCull();
 		pd.depthStencil = NkDepthStencilDesc::NoDepth();
 		pd.blend = NkBlendDesc::Opaque();
@@ -591,8 +591,8 @@ int nkmain(const NkEntryState &state) {
 	NkDescSetHandle hSampLayout;
 	NkDescSetHandle hSampSet;
 	if (test == 3) {
-		NkTextureDesc srtd = NkTextureDesc::RenderTarget(RTW, RTH, NkGPUFormat::NK_RGBA8_UNORM);
-		srtd.bindFlags = srtd.bindFlags | NkBindFlags::NK_SHADER_RESOURCE;
+		NkTextureDesc srtd = NkTextureDesc::RenderTarget(RTW, RTH, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm);
+		srtd.bindFlags = srtd.bindFlags | NkBindFlags::NK_BindFlags_Shader_Resource;
 		hSrcRT = dev->CreateTexture(srtd);
 		NkFramebufferDesc sfbd;
 		sfbd.renderPass = hRTRP;
@@ -607,7 +607,7 @@ int nkmain(const NkEntryState &state) {
 
 		hSamp = dev->CreateSampler(NkSamplerDesc::Clamp());
 		NkDescriptorSetLayoutDesc ld;
-		ld.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
+		ld.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
 		hSampLayout = dev->CreateDescriptorSetLayout(ld);
 		hSampSet = dev->AllocateDescriptorSet(hSampLayout);
 		dev->BindTextureSampler(hSampSet, 0, hSrcRT, hSamp);
@@ -615,7 +615,7 @@ int nkmain(const NkEntryState &state) {
 		hSampSh = MakeShader(dev, api, "samp", kGLSL_SampVS, kGLSL_SampFS, kHLSL_SampVS, kHLSL_SampPS);
 		NkGraphicsPipelineDesc pd;
 		pd.shader = hSampSh;
-		pd.topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+		pd.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 		pd.rasterizer = NkRasterizerDesc::NoCull();
 		pd.depthStencil = NkDepthStencilDesc::NoDepth();
 		pd.blend = NkBlendDesc::Opaque();
@@ -645,10 +645,10 @@ int nkmain(const NkEntryState &state) {
 		hT4[3] = MakeSolidTex(dev, RTW, RTH, 255, 255, 255, "t4_white");
 		hT4Samp = dev->CreateSampler(NkSamplerDesc::Clamp());
 		NkDescriptorSetLayoutDesc ld;
-		ld.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
-		ld.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
-		ld.Add(2, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
-		ld.Add(3, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
+		ld.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
+		ld.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
+		ld.Add(2, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
+		ld.Add(3, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
 		hT4Layout = dev->CreateDescriptorSetLayout(ld);
 		hT4Set = dev->AllocateDescriptorSet(hT4Layout);
 		// Pattern mToneSet : bind les 4 textures aux slots 0..3.
@@ -663,7 +663,7 @@ int nkmain(const NkEntryState &state) {
 		hT4Sh = MakeShader(dev, api, "multi4", gvs, gfs, hvs, hfs);
 		NkGraphicsPipelineDesc pd;
 		pd.shader = hT4Sh;
-		pd.topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+		pd.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 		pd.rasterizer = NkRasterizerDesc::NoCull();
 		pd.depthStencil = NkDepthStencilDesc::NoDepth();
 		pd.blend = NkBlendDesc::Opaque();
@@ -691,10 +691,10 @@ int nkmain(const NkEntryState &state) {
 	NkBufferHandle hChVBO;
 	if (test == 6 || test == 7) {
 		const bool hdr16 = (test == 7);
-		const NkGPUFormat fmtA = hdr16 ? NkGPUFormat::NK_RGBA16_FLOAT : NkGPUFormat::NK_RGBA8_UNORM;
+		const NkGPUFormat fmtA = hdr16 ? NkGPUFormat::NK_GPUFormat_RGBA16_Float : NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 		// RT_A (+ depth réutilisé hRTDepth) — son propre render pass (format A)
 		NkTextureDesc tad = NkTextureDesc::RenderTarget(RTW, RTH, fmtA);
-		tad.bindFlags = tad.bindFlags | NkBindFlags::NK_SHADER_RESOURCE;
+		tad.bindFlags = tad.bindFlags | NkBindFlags::NK_BindFlags_Shader_Resource;
 		tad.debugName = "chainA";
 		hChA = dev->CreateTexture(tad);
 		NkRenderPassDesc rpA;
@@ -713,8 +713,8 @@ int nkmain(const NkEntryState &state) {
 				hChARP = e;
 		}
 		// RT_B (RGBA8) — render pass = hRTRP (même format que hRT)
-		NkTextureDesc tbd = NkTextureDesc::RenderTarget(RTW, RTH, NkGPUFormat::NK_RGBA8_UNORM);
-		tbd.bindFlags = tbd.bindFlags | NkBindFlags::NK_SHADER_RESOURCE;
+		NkTextureDesc tbd = NkTextureDesc::RenderTarget(RTW, RTH, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm);
+		tbd.bindFlags = tbd.bindFlags | NkBindFlags::NK_BindFlags_Shader_Resource;
 		tbd.debugName = "chainB";
 		hChB = dev->CreateTexture(tbd);
 		NkFramebufferDesc fbB;
@@ -732,7 +732,7 @@ int nkmain(const NkEntryState &state) {
 
 		hChSamp = dev->CreateSampler(NkSamplerDesc::Clamp());
 		NkDescriptorSetLayoutDesc ld;
-		ld.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
+		ld.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
 		hChLayout = dev->CreateDescriptorSetLayout(ld);
 		hChSetA = dev->AllocateDescriptorSet(hChLayout); // sample RT_A
 		hChSetB = dev->AllocateDescriptorSet(hChLayout); // sample RT_B
@@ -742,8 +742,8 @@ int nkmain(const NkEntryState &state) {
 		// geom pipeline (RT_A)
 		hChGeomSh = MakeShader(dev, api, "chgeom", kGLSL_GeomVS, kGLSL_GeomFS, kHLSL_GeomVS, kHLSL_GeomPS);
 		NkVertexLayout vl;
-		vl.AddAttribute(0, 0, NkGPUFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
-			.AddAttribute(1, 0, NkGPUFormat::NK_RGB32_FLOAT, 3 * sizeof(float), "COLOR", 0)
+		vl.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+			.AddAttribute(1, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 3 * sizeof(float), "COLOR", 0)
 			.AddBinding(0, sizeof(Vtx));
 		Vtx tri[3] = {{0.0f, 0.8f, 0.f, 1, 0, 0}, {-0.8f, -0.8f, 0.f, 0, 1, 0}, {0.8f, -0.8f, 0.f, 0, 0, 1}};
 		hChVBO = dev->CreateBuffer(NkBufferDesc::Vertex(sizeof(tri), tri));
@@ -751,7 +751,7 @@ int nkmain(const NkEntryState &state) {
 			NkGraphicsPipelineDesc pd;
 			pd.shader = hChGeomSh;
 			pd.vertexLayout = vl;
-			pd.topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+			pd.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 			pd.rasterizer = NkRasterizerDesc::NoCull();
 			pd.depthStencil = NkDepthStencilDesc::NoDepth();
 			pd.blend = NkBlendDesc::Opaque();
@@ -764,7 +764,7 @@ int nkmain(const NkEntryState &state) {
 		{
 			NkGraphicsPipelineDesc pd;
 			pd.shader = hChSampSh;
-			pd.topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+			pd.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 			pd.rasterizer = NkRasterizerDesc::NoCull();
 			pd.depthStencil = NkDepthStencilDesc::NoDepth();
 			pd.blend = NkBlendDesc::Opaque();
@@ -777,7 +777,7 @@ int nkmain(const NkEntryState &state) {
 		{
 			NkGraphicsPipelineDesc pd;
 			pd.shader = hChSampSh;
-			pd.topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+			pd.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 			pd.rasterizer = NkRasterizerDesc::NoCull();
 			pd.depthStencil = NkDepthStencilDesc::NoDepth();
 			pd.blend = NkBlendDesc::Opaque();

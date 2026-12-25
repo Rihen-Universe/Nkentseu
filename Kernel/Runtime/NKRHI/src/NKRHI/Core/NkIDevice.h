@@ -130,7 +130,7 @@ namespace nkentseu {
 			// HONORABLE  : ce peripherique sait reellement la rendre.
 			//
 			// Les confondre est un mensonge a echeance, et il est DEJA la :
-			//   - NkSampleCount declare NK_S32 et NK_S64. Ils sont EXPRIMABLES.
+			//   - NkSampleCount declare NK_SampleCount_S32 et NK_SampleCount_S64. Ils sont EXPRIMABLES.
 			//     AUCUN backend ne les honore.
 			//   - NkVulkanDevice::ToVkSamples() est un switch dont le default: rend
 			//     VK_SAMPLE_COUNT_1_BIT. Demander 32, 64 — ou 3 par un cast depuis un
@@ -433,7 +433,7 @@ namespace nkentseu {
 			 * @param filter Filtre de réduction.
 			 * @return Vrai si les mips sont produits.
 			 */
-			virtual bool GenerateMipmaps(NkTextureHandle tex, NkFilter filter = NkFilter::NK_LINEAR) = 0;
+			virtual bool GenerateMipmaps(NkTextureHandle tex, NkFilter filter = NkFilter::NK_Filter_Linear) = 0;
 
 			// Combien de televersements de texture COMPRESSEE le pilote a refuses
 			// depuis le debut. Zero par defaut : un dorsal qui ne compte pas rend
@@ -651,7 +651,7 @@ namespace nkentseu {
 				NkDescriptorWrite w{};
 				w.set = set;
 				w.binding = binding;
-				w.type = NkDescriptorType::NK_UNIFORM_BUFFER;
+				w.type = NkDescriptorType::NK_DescriptorType_Uniform_Buffer;
 				w.buffer = buf;
 				w.bufferRange = range;
 				UpdateDescriptorSets(&w, 1);
@@ -669,7 +669,7 @@ namespace nkentseu {
 				NkDescriptorWrite w{};
 				w.set = set;
 				w.binding = binding;
-				w.type = NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER;
+				w.type = NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler;
 				w.texture = tex;
 				w.sampler = samp;
 				UpdateDescriptorSets(&w, 1);
@@ -684,7 +684,7 @@ namespace nkentseu {
 			 * @return Le tampon, possédé par le périphérique ; nullptr en cas d'échec.
 			 */
 			virtual NkICommandBuffer *
-			CreateCommandBuffer(NkCommandBufferType type = NkCommandBufferType::NK_GRAPHICS) = 0;
+			CreateCommandBuffer(NkCommandBufferType type = NkCommandBufferType::NK_CommandBufferType_Graphics) = 0;
 			/**
 			 * @brief Détruit un tampon de commandes.
 			 * @param cb Pointeur vers le tampon ; remis à nullptr.
@@ -951,10 +951,10 @@ namespace nkentseu {
 			// =========================================================================
 			/** @brief Première erreur grave rendue par le périphérique (appareil perdu, mémoire épuisée, soumission refusée). */
 			enum class NkErreurPeripherique : uint32 {
-				NK_AUCUNE = 0,			   ///< tout va bien
-				NK_PERIPHERIQUE_PERDU = 1, ///< VK_ERROR_DEVICE_LOST, DXGI_ERROR_DEVICE_REMOVED / HUNG / RESET
-				NK_MEMOIRE_EPUISEE = 2,	   ///< VK_ERROR_OUT_OF_*_MEMORY, E_OUTOFMEMORY
-				NK_SOUMISSION_REFUSEE = 3  ///< tout autre echec d'une soumission
+				NK_ErreurPeripherique_Aucune = 0,			   ///< tout va bien
+				NK_ErreurPeripherique_Peripherique_Perdu = 1, ///< VK_ERROR_DEVICE_LOST, DXGI_ERROR_DEVICE_REMOVED / HUNG / RESET
+				NK_ErreurPeripherique_Memoire_Epuisee = 2,	   ///< VK_ERROR_OUT_OF_*_MEMORY, E_OUTOFMEMORY
+				NK_ErreurPeripherique_Soumission_Refusee = 3  ///< tout autre echec d'une soumission
 			};
 
 			/**
@@ -980,11 +980,11 @@ namespace nkentseu {
 			 */
 			static const char *NomErreurPeripherique(NkErreurPeripherique e) {
 				switch (e) {
-					case NkErreurPeripherique::NK_AUCUNE:
+					case NkErreurPeripherique::NK_ErreurPeripherique_Aucune:
 						return "aucune";
-					case NkErreurPeripherique::NK_PERIPHERIQUE_PERDU:
+					case NkErreurPeripherique::NK_ErreurPeripherique_Peripherique_Perdu:
 						return "peripherique perdu";
-					case NkErreurPeripherique::NK_MEMOIRE_EPUISEE:
+					case NkErreurPeripherique::NK_ErreurPeripherique_Memoire_Epuisee:
 						return "memoire epuisee";
 					default:
 						return "soumission refusee";
@@ -1000,7 +1000,7 @@ namespace nkentseu {
 			 * @return Vrai si cette erreur est la première, donc gardée.
 			 */
 			bool NoterErreurPeripherique(NkErreurPeripherique e, const char *ou, int64 code) {
-				if (e == NkErreurPeripherique::NK_AUCUNE || mErreurPeripherique != NkErreurPeripherique::NK_AUCUNE)
+				if (e == NkErreurPeripherique::NK_ErreurPeripherique_Aucune || mErreurPeripherique != NkErreurPeripherique::NK_ErreurPeripherique_Aucune)
 					return false;
 				mErreurPeripherique = e;
 				// le texte, sans la bibliotheque du C : « <nom> (<ou>, code 0x<hex>) »
@@ -1024,7 +1024,7 @@ namespace nkentseu {
 				return true;
 			}
 
-			NkErreurPeripherique mErreurPeripherique = NkErreurPeripherique::NK_AUCUNE;
+			NkErreurPeripherique mErreurPeripherique = NkErreurPeripherique::NK_ErreurPeripherique_Aucune;
 			char mErreurPeripheriqueTexte[128] = {};
 
 		public:
@@ -1150,7 +1150,7 @@ namespace nkentseu {
 				info.signalSemaphores = &signalSem;
 				info.signalSemaphoreCount = signalSem.IsValid() ? 1 : 0;
 				info.fence = fence;
-				SubmitOnQueue(NkQueueType::NK_GRAPHICS, info);
+				SubmitOnQueue(NkQueueType::NK_QueueType_Graphics, info);
 			}
 
 			// =========================================================================

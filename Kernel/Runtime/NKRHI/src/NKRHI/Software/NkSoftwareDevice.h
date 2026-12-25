@@ -201,12 +201,12 @@ namespace nkentseu {
 			bool depthTest = true;
 			bool depthWrite = true;
 			bool blendEnable = false;
-			NkCompareOp depthOp = NkCompareOp::NK_LESS;
-			NkCullMode cullMode = NkCullMode::NK_BACK;
-			NkFrontFace frontFace = NkFrontFace::NK_CCW;
-			NkBlendFactor srcColor = NkBlendFactor::NK_SRC_ALPHA;
-			NkBlendFactor dstColor = NkBlendFactor::NK_ONE_MINUS_SRC_ALPHA;
-			NkPrimitiveTopology topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+			NkCompareOp depthOp = NkCompareOp::NK_CompareOp_Less;
+			NkCullMode cullMode = NkCullMode::NK_CullMode_Back;
+			NkFrontFace frontFace = NkFrontFace::NK_FrontFace_CCW;
+			NkBlendFactor srcColor = NkBlendFactor::NK_BlendFactor_Src_Alpha;
+			NkBlendFactor dstColor = NkBlendFactor::NK_BlendFactor_One_Minus_Src_Alpha;
+			NkPrimitiveTopology topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 			uint32 vertexStride = 0;
 	};
 
@@ -1110,11 +1110,11 @@ namespace nkentseu {
 			}
 
 			NkGPUFormat GetSwapchainFormat() const override {
-				return NkGPUFormat::NK_RGBA8_UNORM;
+				return NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 			}
 
 			NkGPUFormat GetSwapchainDepthFormat() const override {
-				return NkGPUFormat::NK_D32_FLOAT;
+				return NkGPUFormat::NK_GPUFormat_D32_Float;
 			}
 
 			uint32 GetSwapchainWidth() const override {

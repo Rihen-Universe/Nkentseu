@@ -358,7 +358,7 @@ namespace nkentseu {
 				if (texLib) {
 					NkTextureAsset texAsset;
 					texAsset.sourceFilePath = NkString("Resources/NKRenderer/Textures/vracs/awesomeface.png");
-					texAsset.targetFormat = NkGPUFormat::NK_RGBA8_UNORM;
+					texAsset.targetFormat = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 					texAsset.generateMips = true;
 					texAsset.sRGB = true;
 

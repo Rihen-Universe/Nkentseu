@@ -353,7 +353,7 @@ namespace nkentseu {
 			if (!gpu.tex.IsValid() || gpu.W != v.W || gpu.H != v.H || gpu.D != v.D) {
 				if (gpu.tex.IsValid())
 					dev->DestroyTexture(gpu.tex);
-				NkTextureDesc td = NkTextureDesc::Tex3D((uint32)v.W, (uint32)v.H, (uint32)v.D, NkGPUFormat::NK_RGBA16_FLOAT);
+				NkTextureDesc td = NkTextureDesc::Tex3D((uint32)v.W, (uint32)v.H, (uint32)v.D, NkGPUFormat::NK_GPUFormat_RGBA16_Float);
 				td.debugName = "SondesIrradiance";
 				gpu.tex = dev->CreateTexture(td);
 				gpu.W = v.W;

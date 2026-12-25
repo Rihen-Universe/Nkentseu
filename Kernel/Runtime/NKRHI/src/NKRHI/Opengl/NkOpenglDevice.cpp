@@ -343,7 +343,7 @@ namespace nkentseu {
 			pfd.nSize = sizeof(pfd);
 			pfd.nVersion = fb.version;
 			pfd.dwFlags = static_cast<DWORD>(fb.flags);
-			pfd.iPixelType = (fb.pixelType == NkPFDPixelType::NK_PFD_PIXEL_RGBA) ? PFD_TYPE_RGBA : PFD_TYPE_COLORINDEX;
+			pfd.iPixelType = (fb.pixelType == NkPFDPixelType::NK_PFDPixelType_RGBA) ? PFD_TYPE_RGBA : PFD_TYPE_COLORINDEX;
 			pfd.cColorBits = fb.colorBits;
 			pfd.cAlphaBits = fb.alphaBits;
 			pfd.cDepthBits = fb.depthBits;
@@ -1429,13 +1429,13 @@ namespace nkentseu {
 		// WebGL2 : le PREMIER bind non-COPY fige la "classe" du buffer (index vs
 		// autre) et tout bind ulterieur d'une autre classe est un INVALID_OPERATION
 		// ("buffers bound to non ELEMENT_ARRAY_BUFFER targets can not be bound...",
-		// constate — nos descs ont souvent type=NK_INDEX mais bindFlags=NONE).
+		// constate — nos descs ont souvent type=NK_BufferType_Index mais bindFlags=NONE).
 		// COPY_READ/COPY_WRITE sont EXEMPTES : upload initial via COPY_WRITE, la
 		// classe sera fixee par le premier bind reel (ARRAY / ELEMENT_ARRAY / UBO).
 		glGenBuffers(1, &id);
 		GLenum usage = ToGLBufferUsage(desc.usage, desc.bindFlags);
 		const bool isIndex =
-			desc.type == NkBufferType::NK_INDEX || NkHasFlag(desc.bindFlags, NkBindFlags::NK_INDEX_BUFFER);
+			desc.type == NkBufferType::NK_BufferType_Index || NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Index_Buffer);
 		if (isIndex) {
 			// Buffer d'INDEX : la classe "element" doit etre fixee ICI, des la
 			// creation. Constate en boucle de rendu : le tout PREMIER
@@ -1463,10 +1463,10 @@ namespace nkentseu {
 		}
 #elif defined(NK_OPENGL_ES)
 		glGenBuffers(1, &id);
-		GLenum target = (NkHasFlag(desc.bindFlags, NkBindFlags::NK_UNIFORM_BUFFER))	  ? GL_UNIFORM_BUFFER
-						: (NkHasFlag(desc.bindFlags, NkBindFlags::NK_STORAGE_BUFFER)) ? GL_SHADER_STORAGE_BUFFER
-						: (NkHasFlag(desc.bindFlags, NkBindFlags::NK_VERTEX_BUFFER))  ? GL_ARRAY_BUFFER
-						: (NkHasFlag(desc.bindFlags, NkBindFlags::NK_INDEX_BUFFER))	  ? GL_ELEMENT_ARRAY_BUFFER
+		GLenum target = (NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Uniform_Buffer))	  ? GL_UNIFORM_BUFFER
+						: (NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Storage_Buffer)) ? GL_SHADER_STORAGE_BUFFER
+						: (NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Vertex_Buffer))  ? GL_ARRAY_BUFFER
+						: (NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Index_Buffer))	  ? GL_ELEMENT_ARRAY_BUFFER
 																					  : GL_COPY_READ_BUFFER; // fallback
 		glBindBuffer(target, id);
 		GLenum usage = ToGLBufferUsage(desc.usage, desc.bindFlags);
@@ -1518,9 +1518,9 @@ namespace nkentseu {
 		glBufferSubData(GL_COPY_WRITE_BUFFER, (GLintptr)offset, (GLsizeiptr)size, data);
 		glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
 #elif defined(NK_OPENGL_ES)
-		GLenum target = (NkHasFlag(buffer->bind, NkBindFlags::NK_UNIFORM_BUFFER))	? GL_UNIFORM_BUFFER
-						: (NkHasFlag(buffer->bind, NkBindFlags::NK_STORAGE_BUFFER)) ? GL_SHADER_STORAGE_BUFFER
-						: (NkHasFlag(buffer->bind, NkBindFlags::NK_VERTEX_BUFFER))	? GL_ARRAY_BUFFER
+		GLenum target = (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Uniform_Buffer))	? GL_UNIFORM_BUFFER
+						: (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Storage_Buffer)) ? GL_SHADER_STORAGE_BUFFER
+						: (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Vertex_Buffer))	? GL_ARRAY_BUFFER
 																					: GL_ELEMENT_ARRAY_BUFFER;
 		glBindBuffer(target, buffer->id);
 		glBufferSubData(target, (GLintptr)offset, (GLsizeiptr)size, data);
@@ -1543,9 +1543,9 @@ namespace nkentseu {
 		glBufferSubData(GL_COPY_WRITE_BUFFER, (GLintptr)offset, (GLsizeiptr)size, data);
 		glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
 #elif defined(NK_OPENGL_ES)
-		GLenum target = (NkHasFlag(buffer->bind, NkBindFlags::NK_UNIFORM_BUFFER))	? GL_UNIFORM_BUFFER
-						: (NkHasFlag(buffer->bind, NkBindFlags::NK_STORAGE_BUFFER)) ? GL_SHADER_STORAGE_BUFFER
-						: (NkHasFlag(buffer->bind, NkBindFlags::NK_VERTEX_BUFFER))	? GL_ARRAY_BUFFER
+		GLenum target = (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Uniform_Buffer))	? GL_UNIFORM_BUFFER
+						: (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Storage_Buffer)) ? GL_SHADER_STORAGE_BUFFER
+						: (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Vertex_Buffer))	? GL_ARRAY_BUFFER
 																					: GL_ELEMENT_ARRAY_BUFFER;
 		glBindBuffer(target, buffer->id);
 		void *ptr = glMapBufferRange(target, (GLintptr)offset, (GLsizeiptr)size,
@@ -1585,9 +1585,9 @@ namespace nkentseu {
 		glBindBuffer(GL_COPY_READ_BUFFER, 0);
 		return ptr != nullptr;
 #elif defined(NK_OPENGL_ES)
-		GLenum target = NkHasFlag(buffer->bind, NkBindFlags::NK_UNIFORM_BUFFER)	  ? GL_UNIFORM_BUFFER
-						: NkHasFlag(buffer->bind, NkBindFlags::NK_STORAGE_BUFFER) ? GL_SHADER_STORAGE_BUFFER
-						: NkHasFlag(buffer->bind, NkBindFlags::NK_VERTEX_BUFFER)  ? GL_ARRAY_BUFFER
+		GLenum target = NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Uniform_Buffer)	  ? GL_UNIFORM_BUFFER
+						: NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Storage_Buffer) ? GL_SHADER_STORAGE_BUFFER
+						: NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Vertex_Buffer)  ? GL_ARRAY_BUFFER
 																				  : GL_ELEMENT_ARRAY_BUFFER;
 		glBindBuffer(target, buffer->id);
 		void *ptr = glMapBufferRange(target, (GLintptr)offset, (GLsizeiptr)size, GL_MAP_READ_BIT);
@@ -1610,14 +1610,14 @@ namespace nkentseu {
 			return {};
 		uint64 mapSz = sz > 0 ? sz : buffer->size - off;
 		// Flags d'accès selon l'usage du buffer :
-		//  - NK_READBACK : lecture CPU (capture/readback) → GL_MAP_READ_BIT.
+		//  - NK_ResourceUsage_Readback : lecture CPU (capture/readback) → GL_MAP_READ_BIT.
 		//  - sinon        : écriture CPU → GL_MAP_WRITE_BIT.
 		// PAS de PERSISTENT/COHERENT : nos buffers sont créés par
 		// glNamedBufferData (storage MUTABLE) et ces flags exigent un storage
 		// immutable (glBufferStorage) → GL_INVALID_OPERATION 1282 garanti
 		// (c'était le bug : MapBuffer échouait pour TOUS les buffers GL).
 		const GLbitfield access =
-			(buffer->usage == NkResourceUsage::NK_READBACK) ? GL_MAP_READ_BIT : GL_MAP_WRITE_BIT;
+			(buffer->usage == NkResourceUsage::NK_ResourceUsage_Readback) ? GL_MAP_READ_BIT : GL_MAP_WRITE_BIT;
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 		// WebGL2 : cible neutre (map emule par Emscripten, upload au Unmap).
 		glBindBuffer(GL_COPY_WRITE_BUFFER, buffer->id);
@@ -1627,9 +1627,9 @@ namespace nkentseu {
 			return {};
 		return {ptr, mapSz};
 #elif defined(NK_OPENGL_ES)
-		GLenum target = (NkHasFlag(buffer->bind, NkBindFlags::NK_UNIFORM_BUFFER))	? GL_UNIFORM_BUFFER
-						: (NkHasFlag(buffer->bind, NkBindFlags::NK_STORAGE_BUFFER)) ? GL_SHADER_STORAGE_BUFFER
-						: (NkHasFlag(buffer->bind, NkBindFlags::NK_VERTEX_BUFFER))	? GL_ARRAY_BUFFER
+		GLenum target = (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Uniform_Buffer))	? GL_UNIFORM_BUFFER
+						: (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Storage_Buffer)) ? GL_SHADER_STORAGE_BUFFER
+						: (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Vertex_Buffer))	? GL_ARRAY_BUFFER
 																					: GL_ELEMENT_ARRAY_BUFFER;
 		glBindBuffer(target, buffer->id);
 		void *ptr = glMapBufferRange(target, (GLintptr)off, (GLsizeiptr)mapSz, access);
@@ -1657,9 +1657,9 @@ namespace nkentseu {
 			glUnmapBuffer(GL_COPY_WRITE_BUFFER);
 			glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
 #elif defined(NK_OPENGL_ES)
-			GLenum target = (NkHasFlag(buffer->bind, NkBindFlags::NK_UNIFORM_BUFFER))	? GL_UNIFORM_BUFFER
-							: (NkHasFlag(buffer->bind, NkBindFlags::NK_STORAGE_BUFFER)) ? GL_SHADER_STORAGE_BUFFER
-							: (NkHasFlag(buffer->bind, NkBindFlags::NK_VERTEX_BUFFER))	? GL_ARRAY_BUFFER
+			GLenum target = (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Uniform_Buffer))	? GL_UNIFORM_BUFFER
+							: (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Storage_Buffer)) ? GL_SHADER_STORAGE_BUFFER
+							: (NkHasFlag(buffer->bind, NkBindFlags::NK_BindFlags_Vertex_Buffer))	? GL_ARRAY_BUFFER
 																						: GL_ELEMENT_ARRAY_BUFFER;
 			glBindBuffer(target, buffer->id);
 			glUnmapBuffer(target);
@@ -1690,8 +1690,8 @@ namespace nkentseu {
 		GLenum internal = ToGLInternalFormat(desc.format);
 
 		switch (desc.type) {
-			case NkTextureType::NK_TEX2D:
-				if (desc.samples > NkSampleCount::NK_S1) {
+			case NkTextureType::NK_TextureType_Tex_2D:
+				if (desc.samples > NkSampleCount::NK_SampleCount_S1) {
 #if defined(NK_OPENGL_ES)
 					// OpenGL ES n'a pas de texture storage multisample, on utilise renderbuffer ou on ignore
 					// Pour simplifier, on stocke comme texture normale
@@ -1708,35 +1708,35 @@ namespace nkentseu {
 #endif
 				}
 				break;
-			case NkTextureType::NK_TEX2D_ARRAY:
+			case NkTextureType::NK_TextureType_Tex_2D_Array:
 #if defined(NK_OPENGL_ES)
 				glTexStorage3D(target, mips, internal, desc.width, desc.height, desc.arrayLayers);
 #else
 				glTextureStorage3D(id, mips, internal, desc.width, desc.height, desc.arrayLayers);
 #endif
 				break;
-			case NkTextureType::NK_CUBE:
+			case NkTextureType::NK_TextureType_Cube:
 #if defined(NK_OPENGL_ES)
 				glTexStorage2D(target, mips, internal, desc.width, desc.height);
 #else
 				glTextureStorage2D(id, mips, internal, desc.width, desc.height);
 #endif
 				break;
-			case NkTextureType::NK_CUBE_ARRAY:
+			case NkTextureType::NK_TextureType_Cube_Array:
 #if defined(NK_OPENGL_ES)
 				glTexStorage3D(target, mips, internal, desc.width, desc.height, desc.arrayLayers);
 #else
 				glTextureStorage3D(id, mips, internal, desc.width, desc.height, desc.arrayLayers);
 #endif
 				break;
-			case NkTextureType::NK_TEX3D:
+			case NkTextureType::NK_TextureType_Tex_3D:
 #if defined(NK_OPENGL_ES)
 				glTexStorage3D(target, mips, internal, desc.width, desc.height, desc.depth);
 #else
 				glTextureStorage3D(id, mips, internal, desc.width, desc.height, desc.depth);
 #endif
 				break;
-			case NkTextureType::NK_TEX1D:
+			case NkTextureType::NK_TextureType_Tex_1D:
 #if defined(NK_OPENGL_ES)
 				// OpenGL ES ne supporte pas 1D textures
 				NK_GL_ERR("1D textures not supported on OpenGL ES\n");
@@ -1834,7 +1834,7 @@ namespace nkentseu {
 			return false;
 		const NkTextureDesc &desc = texture->desc;
 		// Phase H.6 : pour les textures 3D, ecrire les `desc.depth` slices.
-		uint32 d = (desc.type == NkTextureType::NK_TEX3D) ? desc.depth : 1;
+		uint32 d = (desc.type == NkTextureType::NK_TextureType_Tex_3D) ? desc.depth : 1;
 		return WriteTextureRegion(t, p, 0, 0, 0, desc.width, desc.height, d, 0, 0, rp);
 	}
 
@@ -1859,7 +1859,7 @@ namespace nkentseu {
 			const GLsizei taille = (GLsizei)NkFormatImageSize(desc.format, w, h);
 #if defined(NK_OPENGL_ES)
 			glBindTexture(texture->target, texture->id);
-			if (desc.type == NkTextureType::NK_CUBE)
+			if (desc.type == NkTextureType::NK_TextureType_Cube)
 				glCompressedTexSubImage2D(GLenum(GL_TEXTURE_CUBE_MAP_POSITIVE_X + layer), (GLint)mip, (GLint)x,
 										  (GLint)y, (GLsizei)w, (GLsizei)h, interne, taille, pixels);
 			else
@@ -1867,7 +1867,7 @@ namespace nkentseu {
 										  interne, taille, pixels);
 			glBindTexture(texture->target, 0);
 #else
-			if (desc.type == NkTextureType::NK_CUBE || desc.arrayLayers > 1)
+			if (desc.type == NkTextureType::NK_TextureType_Cube || desc.arrayLayers > 1)
 				glCompressedTextureSubImage3D(texture->id, (GLint)mip, (GLint)x, (GLint)y, (GLint)layer, (GLsizei)w,
 											  (GLsizei)h, 1, interne, taille, pixels);
 			else
@@ -1886,25 +1886,25 @@ namespace nkentseu {
 		glPixelStorei(GL_UNPACK_ROW_LENGTH, rp2 / (bpp > 0 ? bpp : 1u));
 #if defined(NK_OPENGL_ES)
 		glBindTexture(texture->target, texture->id);
-		if (desc.type == NkTextureType::NK_TEX2D) {
+		if (desc.type == NkTextureType::NK_TextureType_Tex_2D) {
 			glTexSubImage2D(texture->target, (GLint)mip, (GLint)x, (GLint)y, (GLsizei)w, (GLsizei)h, base, type2,
 							pixels);
-		} else if (desc.type == NkTextureType::NK_CUBE) {
+		} else if (desc.type == NkTextureType::NK_TextureType_Cube) {
 			// Sur ES non-DSA : cible specifique a la face. Layer 0..5 -> +X, -X, +Y, -Y, +Z, -Z.
 			GLenum face = GL_TEXTURE_CUBE_MAP_POSITIVE_X + layer;
 			glTexSubImage2D(face, (GLint)mip, (GLint)x, (GLint)y, (GLsizei)w, (GLsizei)h, base, type2, pixels);
-		} else if (desc.type == NkTextureType::NK_TEX3D || desc.type == NkTextureType::NK_TEX2D_ARRAY ||
-				   desc.type == NkTextureType::NK_CUBE_ARRAY) {
+		} else if (desc.type == NkTextureType::NK_TextureType_Tex_3D || desc.type == NkTextureType::NK_TextureType_Tex_2D_Array ||
+				   desc.type == NkTextureType::NK_TextureType_Cube_Array) {
 			glTexSubImage3D(texture->target, (GLint)mip, (GLint)x, (GLint)y, (GLint)(layer + z), (GLsizei)w, (GLsizei)h,
 							(GLsizei)d2, base, type2, pixels);
 		}
 		glBindTexture(texture->target, 0);
 #else
-		if (desc.type == NkTextureType::NK_TEX2D) {
+		if (desc.type == NkTextureType::NK_TextureType_Tex_2D) {
 			glTextureSubImage2D(texture->id, (GLint)mip, (GLint)x, (GLint)y, (GLsizei)w, (GLsizei)h, base, type2,
 								pixels);
-		} else if (desc.type == NkTextureType::NK_TEX3D || desc.type == NkTextureType::NK_TEX2D_ARRAY ||
-				   desc.type == NkTextureType::NK_CUBE || desc.type == NkTextureType::NK_CUBE_ARRAY) {
+		} else if (desc.type == NkTextureType::NK_TextureType_Tex_3D || desc.type == NkTextureType::NK_TextureType_Tex_2D_Array ||
+				   desc.type == NkTextureType::NK_TextureType_Cube || desc.type == NkTextureType::NK_TextureType_Cube_Array) {
 			// En DSA, cubemap = TEX2D_ARRAY a 6 layers : on upload face N comme layer N
 			// via glTextureSubImage3D. Sans ce cas, les faces n'etaient PAS uploadees
 			// (bug silencieux de l'ancien code -> cubemap restait noire).
@@ -1969,7 +1969,7 @@ namespace nkentseu {
 #else
 		glCreateSamplers(1, &id);
 #endif
-		glSamplerParameteri(id, GL_TEXTURE_MAG_FILTER, (GLint)ToGLFilter(d.magFilter, NkMipFilter::NK_NONE));
+		glSamplerParameteri(id, GL_TEXTURE_MAG_FILTER, (GLint)ToGLFilter(d.magFilter, NkMipFilter::NK_MipFilter_None));
 		glSamplerParameteri(id, GL_TEXTURE_MIN_FILTER, (GLint)ToGLFilter(d.minFilter, d.mipFilter));
 		glSamplerParameteri(id, GL_TEXTURE_WRAP_S, (GLint)ToGLWrap(d.addressU));
 		glSamplerParameteri(id, GL_TEXTURE_WRAP_T, (GLint)ToGLWrap(d.addressV));
@@ -1991,7 +1991,7 @@ namespace nkentseu {
 		}
 		GLSampler s{};
 		s.id = id;
-		s.magFilter = (GLint)ToGLFilter(d.magFilter, NkMipFilter::NK_NONE);
+		s.magFilter = (GLint)ToGLFilter(d.magFilter, NkMipFilter::NK_MipFilter_None);
 		s.minFilter = (GLint)ToGLFilter(d.minFilter, d.mipFilter);
 		s.wrapS = (GLint)ToGLWrap(d.addressU);
 		s.wrapT = (GLint)ToGLWrap(d.addressV);
@@ -3105,60 +3105,60 @@ namespace nkentseu {
 			GLboolean norm = GL_FALSE;
 			bool isInteger = false;
 			switch (a.format) {
-				case NkVertexFormat::NK_R32_UINT:
+				case NkVertexFormat::NK_GPUFormat_R32_Uint:
 					compCount = 1;
 					compType = GL_UNSIGNED_INT;
 					isInteger = true;
 					break;
-				case NkVertexFormat::NK_RG32_UINT:
+				case NkVertexFormat::NK_GPUFormat_RG32_Uint:
 					compCount = 2;
 					compType = GL_UNSIGNED_INT;
 					isInteger = true;
 					break;
-				case NkVertexFormat::NK_RGBA32_UINT:
+				case NkVertexFormat::NK_GPUFormat_RGBA32_Uint:
 					compCount = 4;
 					compType = GL_UNSIGNED_INT;
 					isInteger = true;
 					break;
-				case NkVertexFormat::NK_R32_SINT:
+				case NkVertexFormat::NK_GPUFormat_R32_Sint:
 					compCount = 1;
 					compType = GL_INT;
 					isInteger = true;
 					break;
-				case NkVertexFormat::NK_RG32_SINT:
+				case NkVertexFormat::NK_GPUFormat_RG32_Sint:
 					compCount = 2;
 					compType = GL_INT;
 					isInteger = true;
 					break;
-				case NkVertexFormat::NK_RGBA32_SINT:
+				case NkVertexFormat::NK_GPUFormat_RGBA32_Sint:
 					compCount = 4;
 					compType = GL_INT;
 					isInteger = true;
 					break;
-				case NkVertexFormat::NK_R32_FLOAT:
+				case NkVertexFormat::NK_GPUFormat_R32_Float:
 					compCount = 1;
 					break;
-				case NkVertexFormat::NK_RG32_FLOAT:
+				case NkVertexFormat::NK_GPUFormat_RG32_Float:
 					compCount = 2;
 					break;
-				case NkVertexFormat::NK_RGB32_FLOAT:
+				case NkVertexFormat::NK_GPUFormat_RGB32_Float:
 					compCount = 3;
 					break;
-				case NkVertexFormat::NK_RGBA32_FLOAT:
+				case NkVertexFormat::NK_GPUFormat_RGBA32_Float:
 					compCount = 4;
 					break;
-				case NkVertexFormat::NK_RGBA8_UNORM:
-				case NkVertexFormat::NK_R8G8B8A8_UNORM_PACKED:
+				case NkVertexFormat::NK_GPUFormat_RGBA8_Unorm:
+				case NkVertexFormat::NK_GPUFormat_R8G8B8A8_Unorm_Packed:
 					compCount = 4;
 					compType = GL_UNSIGNED_BYTE;
 					norm = GL_TRUE;
 					break;
-				case NkVertexFormat::NK_RGBA8_SNORM:
+				case NkVertexFormat::NK_GPUFormat_RGBA8_Snorm:
 					compCount = 4;
 					compType = GL_BYTE;
 					norm = GL_TRUE;
 					break;
-				case NkVertexFormat::NK_A2B10G10R10_UNORM:
+				case NkVertexFormat::NK_GPUFormat_A2B10G10R10_Unorm:
 					compCount = 4;
 					compType = GL_UNSIGNED_INT_2_10_10_10_REV;
 					norm = GL_TRUE;
@@ -3269,60 +3269,60 @@ namespace nkentseu {
 			GLboolean norm = GL_FALSE;
 			bool isInteger = false;
 			switch (a.format) { // meme decodage que CreateGraphicsPipeline
-				case NkVertexFormat::NK_R32_UINT:
+				case NkVertexFormat::NK_GPUFormat_R32_Uint:
 					compCount = 1;
 					compType = GL_UNSIGNED_INT;
 					isInteger = true;
 					break;
-				case NkVertexFormat::NK_RG32_UINT:
+				case NkVertexFormat::NK_GPUFormat_RG32_Uint:
 					compCount = 2;
 					compType = GL_UNSIGNED_INT;
 					isInteger = true;
 					break;
-				case NkVertexFormat::NK_RGBA32_UINT:
+				case NkVertexFormat::NK_GPUFormat_RGBA32_Uint:
 					compCount = 4;
 					compType = GL_UNSIGNED_INT;
 					isInteger = true;
 					break;
-				case NkVertexFormat::NK_R32_SINT:
+				case NkVertexFormat::NK_GPUFormat_R32_Sint:
 					compCount = 1;
 					compType = GL_INT;
 					isInteger = true;
 					break;
-				case NkVertexFormat::NK_RG32_SINT:
+				case NkVertexFormat::NK_GPUFormat_RG32_Sint:
 					compCount = 2;
 					compType = GL_INT;
 					isInteger = true;
 					break;
-				case NkVertexFormat::NK_RGBA32_SINT:
+				case NkVertexFormat::NK_GPUFormat_RGBA32_Sint:
 					compCount = 4;
 					compType = GL_INT;
 					isInteger = true;
 					break;
-				case NkVertexFormat::NK_R32_FLOAT:
+				case NkVertexFormat::NK_GPUFormat_R32_Float:
 					compCount = 1;
 					break;
-				case NkVertexFormat::NK_RG32_FLOAT:
+				case NkVertexFormat::NK_GPUFormat_RG32_Float:
 					compCount = 2;
 					break;
-				case NkVertexFormat::NK_RGB32_FLOAT:
+				case NkVertexFormat::NK_GPUFormat_RGB32_Float:
 					compCount = 3;
 					break;
-				case NkVertexFormat::NK_RGBA32_FLOAT:
+				case NkVertexFormat::NK_GPUFormat_RGBA32_Float:
 					compCount = 4;
 					break;
-				case NkVertexFormat::NK_RGBA8_UNORM:
-				case NkVertexFormat::NK_R8G8B8A8_UNORM_PACKED:
+				case NkVertexFormat::NK_GPUFormat_RGBA8_Unorm:
+				case NkVertexFormat::NK_GPUFormat_R8G8B8A8_Unorm_Packed:
 					compCount = 4;
 					compType = GL_UNSIGNED_BYTE;
 					norm = GL_TRUE;
 					break;
-				case NkVertexFormat::NK_RGBA8_SNORM:
+				case NkVertexFormat::NK_GPUFormat_RGBA8_Snorm:
 					compCount = 4;
 					compType = GL_BYTE;
 					norm = GL_TRUE;
 					break;
-				case NkVertexFormat::NK_A2B10G10R10_UNORM:
+				case NkVertexFormat::NK_GPUFormat_A2B10G10R10_Unorm:
 					compCount = 4;
 					compType = GL_UNSIGNED_INT_2_10_10_10_REV;
 					norm = GL_TRUE;
@@ -3588,8 +3588,8 @@ namespace nkentseu {
 				continue;
 			auto &b = ds.bindings[lb.binding];
 			switch (b.type) {
-				case NkDescriptorType::NK_UNIFORM_BUFFER:
-				case NkDescriptorType::NK_UNIFORM_BUFFER_DYNAMIC:
+				case NkDescriptorType::NK_DescriptorType_Uniform_Buffer:
+				case NkDescriptorType::NK_DescriptorType_Uniform_Buffer_Dynamic:
 					if (b.bufferId) {
 						// glBindBufferRange EXIGE offset+size <= taille du buffer : sinon
 						// GL_INVALID_VALUE, le binding n'est PAS etabli et, sur les pilotes
@@ -3625,13 +3625,13 @@ namespace nkentseu {
 							glBindBufferBase(GL_UNIFORM_BUFFER, lb.binding, b.bufferId);
 					}
 					break;
-				case NkDescriptorType::NK_STORAGE_BUFFER:
-				case NkDescriptorType::NK_STORAGE_BUFFER_DYNAMIC:
+				case NkDescriptorType::NK_DescriptorType_Storage_Buffer:
+				case NkDescriptorType::NK_DescriptorType_Storage_Buffer_Dynamic:
 					if (b.bufferId)
 						glBindBufferBase(GL_SHADER_STORAGE_BUFFER, lb.binding, b.bufferId);
 					break;
-				case NkDescriptorType::NK_SAMPLED_TEXTURE:
-				case NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER:
+				case NkDescriptorType::NK_DescriptorType_Sampled_Texture:
+				case NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler:
 					if (b.textureId) {
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 						// Unite remappee sous MAX_TEXTURE_IMAGE_UNITS=16 — MEME table
@@ -3689,7 +3689,7 @@ namespace nkentseu {
 #endif
 					}
 					break;
-				case NkDescriptorType::NK_STORAGE_TEXTURE:
+				case NkDescriptorType::NK_DescriptorType_Storage_Texture:
 					if (b.textureId)
 						glBindImageTexture(lb.binding, b.textureId, 0, GL_FALSE, 0, GL_READ_WRITE, GL_RGBA32F);
 					break;
@@ -3796,7 +3796,7 @@ namespace nkentseu {
 				etat = GL_UNKNOWN_CONTEXT_RESET;
 				ou = "glGetGraphicsResetStatus (SubmitAndPresent) (banc)";
 			}
-			if (etat != GL_NO_ERROR && NoterErreurPeripherique(NkErreurPeripherique::NK_PERIPHERIQUE_PERDU, ou, (int64)etat))
+			if (etat != GL_NO_ERROR && NoterErreurPeripherique(NkErreurPeripherique::NK_ErreurPeripherique_Peripherique_Perdu, ou, (int64)etat))
 				NK_GL_ERR("ERREUR DU PERIPHERIQUE : %s\n", mErreurPeripheriqueTexte);
 		}
 	}
@@ -4004,69 +4004,69 @@ namespace nkentseu {
 	// =============================================================================
 	GLenum NkOpenGLDevice::ToGLInternalFormat(NkGPUFormat f) {
 		switch (f) {
-			case NkGPUFormat::NK_R8_UNORM:
+			case NkGPUFormat::NK_GPUFormat_R8_Unorm:
 				return GL_R8;
-			case NkGPUFormat::NK_RG8_UNORM:
+			case NkGPUFormat::NK_GPUFormat_RG8_Unorm:
 				return GL_RG8;
-			case NkGPUFormat::NK_RGBA8_UNORM:
+			case NkGPUFormat::NK_GPUFormat_RGBA8_Unorm:
 				return GL_RGBA8;
-			case NkGPUFormat::NK_RGBA8_SRGB:
+			case NkGPUFormat::NK_GPUFormat_RGBA8_SRGB:
 				return GL_SRGB8_ALPHA8;
-			case NkGPUFormat::NK_BGRA8_UNORM:
+			case NkGPUFormat::NK_GPUFormat_BGRA8_Unorm:
 				return GL_RGBA8; // swizzle manuel
-			case NkGPUFormat::NK_BGRA8_SRGB:
+			case NkGPUFormat::NK_GPUFormat_BGRA8_SRGB:
 				return GL_SRGB8_ALPHA8;
-			case NkGPUFormat::NK_R16_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_R16_Float:
 				return GL_R16F;
-			case NkGPUFormat::NK_RG16_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_RG16_Float:
 				return GL_RG16F;
-			case NkGPUFormat::NK_RGBA16_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_RGBA16_Float:
 				return GL_RGBA16F;
-			case NkGPUFormat::NK_R32_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_R32_Float:
 				return GL_R32F;
-			case NkGPUFormat::NK_RG32_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_RG32_Float:
 				return GL_RG32F;
-			case NkGPUFormat::NK_RGB32_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_RGB32_Float:
 				return GL_RGB32F;
-			case NkGPUFormat::NK_RGBA32_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_RGBA32_Float:
 				return GL_RGBA32F;
-			case NkGPUFormat::NK_R32_UINT:
+			case NkGPUFormat::NK_GPUFormat_R32_Uint:
 				return GL_R32UI;
-			case NkGPUFormat::NK_R16_UINT:
+			case NkGPUFormat::NK_GPUFormat_R16_Uint:
 				return GL_R16UI;
-			case NkGPUFormat::NK_RGBA16_UINT:
+			case NkGPUFormat::NK_GPUFormat_RGBA16_Uint:
 				return GL_RGBA16UI;
-			case NkGPUFormat::NK_D16_UNORM:
+			case NkGPUFormat::NK_GPUFormat_D16_Unorm:
 				return GL_DEPTH_COMPONENT16;
-			case NkGPUFormat::NK_D32_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_D32_Float:
 				return GL_DEPTH_COMPONENT32F;
-			case NkGPUFormat::NK_D24_UNORM_S8_UINT:
+			case NkGPUFormat::NK_GPUFormat_D24_Unorm_S8_Uint:
 				return GL_DEPTH24_STENCIL8;
-			case NkGPUFormat::NK_D32_FLOAT_S8_UINT:
+			case NkGPUFormat::NK_GPUFormat_D32_Float_S8_Uint:
 				return GL_DEPTH32F_STENCIL8;
 			// ⚠️ LES VARIANTES sRGB MANQUAIENT, ET C'EST CE QUI A COUTE 25 ERREURS
 			// GL_INVALID_ENUM sur la machine de Rodolf le 2026-09-05. Sans elles,
-			// `NK_BC1_RGB_SRGB` tombait dans le `default` -> `GL_RGBA8` : la
+			// `NK_GPUFormat_BC1_RGB_SRGB` tombait dans le `default` -> `GL_RGBA8` : la
 			// texture etait ALLOUEE non compressee, puis on lui envoyait un
 			// sous-bloc compresse. Le pilote refusait, 25 fois (12 + 13 mips des
 			// deux cartes couleur), et l'image restait noire.
-			case NkGPUFormat::NK_BC1_RGB_UNORM:
+			case NkGPUFormat::NK_GPUFormat_BC1_RGB_Unorm:
 				return GL_COMPRESSED_RGB_S3TC_DXT1_EXT;
-			case NkGPUFormat::NK_BC1_RGB_SRGB:
+			case NkGPUFormat::NK_GPUFormat_BC1_RGB_SRGB:
 				return GL_COMPRESSED_SRGB_S3TC_DXT1_EXT;
-			case NkGPUFormat::NK_BC3_UNORM:
+			case NkGPUFormat::NK_GPUFormat_BC3_Unorm:
 				return GL_COMPRESSED_RGBA_S3TC_DXT5_EXT;
-			case NkGPUFormat::NK_BC3_SRGB:
+			case NkGPUFormat::NK_GPUFormat_BC3_SRGB:
 				return GL_COMPRESSED_SRGB_ALPHA_S3TC_DXT5_EXT;
-			case NkGPUFormat::NK_BC5_UNORM:
+			case NkGPUFormat::NK_GPUFormat_BC5_Unorm:
 				return GL_COMPRESSED_RG_RGTC2;
-			case NkGPUFormat::NK_BC5_SNORM:
+			case NkGPUFormat::NK_GPUFormat_BC5_Snorm:
 				return GL_COMPRESSED_SIGNED_RG_RGTC2;
-			case NkGPUFormat::NK_BC7_UNORM:
+			case NkGPUFormat::NK_GPUFormat_BC7_Unorm:
 				return GL_COMPRESSED_RGBA_BPTC_UNORM;
-			case NkGPUFormat::NK_BC7_SRGB:
+			case NkGPUFormat::NK_GPUFormat_BC7_SRGB:
 				return GL_COMPRESSED_SRGB_ALPHA_BPTC_UNORM;
-			case NkGPUFormat::NK_R11G11B10_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_R11G11B10_Float:
 				return GL_R11F_G11F_B10F;
 			default:
 				// 🔴 LA GARDE. Le defaut `GL_RGBA8` est raisonnable pour un format
@@ -4090,16 +4090,16 @@ namespace nkentseu {
 		if (NkFormatIsDepth(f))
 			return NkFormatHasStencil(f) ? GL_DEPTH_STENCIL : GL_DEPTH_COMPONENT;
 		switch (f) {
-			case NkGPUFormat::NK_R8_UNORM:
-			case NkGPUFormat::NK_R16_FLOAT:
-			case NkGPUFormat::NK_R32_FLOAT:
-			case NkGPUFormat::NK_R32_UINT:
+			case NkGPUFormat::NK_GPUFormat_R8_Unorm:
+			case NkGPUFormat::NK_GPUFormat_R16_Float:
+			case NkGPUFormat::NK_GPUFormat_R32_Float:
+			case NkGPUFormat::NK_GPUFormat_R32_Uint:
 				return GL_RED;
-			case NkGPUFormat::NK_RG8_UNORM:
-			case NkGPUFormat::NK_RG16_FLOAT:
-			case NkGPUFormat::NK_RG32_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_RG8_Unorm:
+			case NkGPUFormat::NK_GPUFormat_RG16_Float:
+			case NkGPUFormat::NK_GPUFormat_RG32_Float:
 				return GL_RG;
-			case NkGPUFormat::NK_RGB32_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_RGB32_Float:
 				return GL_RGB;
 			default:
 				return GL_RGBA;
@@ -4108,22 +4108,22 @@ namespace nkentseu {
 
 	GLenum NkOpenGLDevice::ToGLType(NkGPUFormat f) {
 		switch (f) {
-			case NkGPUFormat::NK_R16_FLOAT:
-			case NkGPUFormat::NK_RG16_FLOAT:
-			case NkGPUFormat::NK_RGBA16_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_R16_Float:
+			case NkGPUFormat::NK_GPUFormat_RG16_Float:
+			case NkGPUFormat::NK_GPUFormat_RGBA16_Float:
 				return GL_HALF_FLOAT;
-			case NkGPUFormat::NK_R32_FLOAT:
-			case NkGPUFormat::NK_RG32_FLOAT:
-			case NkGPUFormat::NK_RGB32_FLOAT:
-			case NkGPUFormat::NK_RGBA32_FLOAT:
-			case NkGPUFormat::NK_D32_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_R32_Float:
+			case NkGPUFormat::NK_GPUFormat_RG32_Float:
+			case NkGPUFormat::NK_GPUFormat_RGB32_Float:
+			case NkGPUFormat::NK_GPUFormat_RGBA32_Float:
+			case NkGPUFormat::NK_GPUFormat_D32_Float:
 				return GL_FLOAT;
-			case NkGPUFormat::NK_R32_UINT:
-			case NkGPUFormat::NK_RGBA16_UINT:
+			case NkGPUFormat::NK_GPUFormat_R32_Uint:
+			case NkGPUFormat::NK_GPUFormat_RGBA16_Uint:
 				return GL_UNSIGNED_INT;
-			case NkGPUFormat::NK_D24_UNORM_S8_UINT:
+			case NkGPUFormat::NK_GPUFormat_D24_Unorm_S8_Uint:
 				return GL_UNSIGNED_INT_24_8;
-			case NkGPUFormat::NK_D32_FLOAT_S8_UINT:
+			case NkGPUFormat::NK_GPUFormat_D32_Float_S8_Uint:
 				return GL_FLOAT_32_UNSIGNED_INT_24_8_REV;
 			default:
 				return GL_UNSIGNED_BYTE;
@@ -4131,19 +4131,19 @@ namespace nkentseu {
 	}
 
 	GLenum NkOpenGLDevice::ToGLTextureTarget(NkTextureType t, NkSampleCount s) {
-		bool msaa = s > NkSampleCount::NK_S1;
+		bool msaa = s > NkSampleCount::NK_SampleCount_S1;
 		switch (t) {
-			case NkTextureType::NK_TEX1D:
+			case NkTextureType::NK_TextureType_Tex_1D:
 				return GL_TEXTURE_1D;
-			case NkTextureType::NK_TEX2D:
+			case NkTextureType::NK_TextureType_Tex_2D:
 				return msaa ? GL_TEXTURE_2D_MULTISAMPLE : GL_TEXTURE_2D;
-			case NkTextureType::NK_TEX3D:
+			case NkTextureType::NK_TextureType_Tex_3D:
 				return GL_TEXTURE_3D;
-			case NkTextureType::NK_CUBE:
+			case NkTextureType::NK_TextureType_Cube:
 				return GL_TEXTURE_CUBE_MAP;
-			case NkTextureType::NK_TEX2D_ARRAY:
+			case NkTextureType::NK_TextureType_Tex_2D_Array:
 				return GL_TEXTURE_2D_ARRAY;
-			case NkTextureType::NK_CUBE_ARRAY:
+			case NkTextureType::NK_TextureType_Cube_Array:
 				return GL_TEXTURE_CUBE_MAP_ARRAY;
 			default:
 				return GL_TEXTURE_2D;
@@ -4151,22 +4151,22 @@ namespace nkentseu {
 	}
 
 	GLenum NkOpenGLDevice::ToGLFilter(NkFilter f, NkMipFilter mf) {
-		if (mf == NkMipFilter::NK_NONE)
-			return f == NkFilter::NK_NEAREST ? GL_NEAREST : GL_LINEAR;
-		if (mf == NkMipFilter::NK_NEAREST)
-			return f == NkFilter::NK_NEAREST ? GL_NEAREST_MIPMAP_NEAREST : GL_LINEAR_MIPMAP_NEAREST;
-		return f == NkFilter::NK_NEAREST ? GL_NEAREST_MIPMAP_LINEAR : GL_LINEAR_MIPMAP_LINEAR;
+		if (mf == NkMipFilter::NK_MipFilter_None)
+			return f == NkFilter::NK_Filter_Nearest ? GL_NEAREST : GL_LINEAR;
+		if (mf == NkMipFilter::NK_MipFilter_Nearest)
+			return f == NkFilter::NK_Filter_Nearest ? GL_NEAREST_MIPMAP_NEAREST : GL_LINEAR_MIPMAP_NEAREST;
+		return f == NkFilter::NK_Filter_Nearest ? GL_NEAREST_MIPMAP_LINEAR : GL_LINEAR_MIPMAP_LINEAR;
 	}
 
 	GLenum NkOpenGLDevice::ToGLWrap(NkAddressMode a) {
 		switch (a) {
-			case NkAddressMode::NK_REPEAT:
+			case NkAddressMode::NK_AddressMode_Repeat:
 				return GL_REPEAT;
-			case NkAddressMode::NK_MIRRORED_REPEAT:
+			case NkAddressMode::NK_AddressMode_Mirrored_Repeat:
 				return GL_MIRRORED_REPEAT;
-			case NkAddressMode::NK_CLAMP_TO_EDGE:
+			case NkAddressMode::NK_AddressMode_Clamp_To_Edge:
 				return GL_CLAMP_TO_EDGE;
-			case NkAddressMode::NK_CLAMP_TO_BORDER:
+			case NkAddressMode::NK_AddressMode_Clamp_To_Border:
 #if defined(NK_OPENGL_ES)
 				// GL_CLAMP_TO_BORDER (0x812D) est DESKTOP-ONLY : OpenGL ES 3.x et WebGL2
 				// ne connaissent que REPEAT / MIRRORED_REPEAT / CLAMP_TO_EDGE (le border
@@ -4185,21 +4185,21 @@ namespace nkentseu {
 
 	GLenum NkOpenGLDevice::ToGLCompareOp(NkCompareOp op) {
 		switch (op) {
-			case NkCompareOp::NK_NEVER:
+			case NkCompareOp::NK_CompareOp_Never:
 				return GL_NEVER;
-			case NkCompareOp::NK_LESS:
+			case NkCompareOp::NK_CompareOp_Less:
 				return GL_LESS;
-			case NkCompareOp::NK_EQUAL:
+			case NkCompareOp::NK_CompareOp_Equal:
 				return GL_EQUAL;
-			case NkCompareOp::NK_LESS_EQUAL:
+			case NkCompareOp::NK_CompareOp_Less_Equal:
 				return GL_LEQUAL;
-			case NkCompareOp::NK_GREATER:
+			case NkCompareOp::NK_CompareOp_Greater:
 				return GL_GREATER;
-			case NkCompareOp::NK_NOT_EQUAL:
+			case NkCompareOp::NK_CompareOp_Not_Equal:
 				return GL_NOTEQUAL;
-			case NkCompareOp::NK_GREATER_EQUAL:
+			case NkCompareOp::NK_CompareOp_Greater_Equal:
 				return GL_GEQUAL;
-			case NkCompareOp::NK_ALWAYS:
+			case NkCompareOp::NK_CompareOp_Always:
 				return GL_ALWAYS;
 			default:
 				return GL_LEQUAL;
@@ -4208,31 +4208,31 @@ namespace nkentseu {
 
 	GLenum NkOpenGLDevice::ToGLBlendFactor(NkBlendFactor f) {
 		switch (f) {
-			case NkBlendFactor::NK_ZERO:
+			case NkBlendFactor::NK_BlendFactor_Zero:
 				return GL_ZERO;
-			case NkBlendFactor::NK_ONE:
+			case NkBlendFactor::NK_BlendFactor_One:
 				return GL_ONE;
-			case NkBlendFactor::NK_SRC_COLOR:
+			case NkBlendFactor::NK_BlendFactor_Src_Color:
 				return GL_SRC_COLOR;
-			case NkBlendFactor::NK_ONE_MINUS_SRC_COLOR:
+			case NkBlendFactor::NK_BlendFactor_One_Minus_Src_Color:
 				return GL_ONE_MINUS_SRC_COLOR;
-			case NkBlendFactor::NK_DST_COLOR:
+			case NkBlendFactor::NK_BlendFactor_Dst_Color:
 				return GL_DST_COLOR;
-			case NkBlendFactor::NK_ONE_MINUS_DST_COLOR:
+			case NkBlendFactor::NK_BlendFactor_One_Minus_Dst_Color:
 				return GL_ONE_MINUS_DST_COLOR;
-			case NkBlendFactor::NK_SRC_ALPHA:
+			case NkBlendFactor::NK_BlendFactor_Src_Alpha:
 				return GL_SRC_ALPHA;
-			case NkBlendFactor::NK_ONE_MINUS_SRC_ALPHA:
+			case NkBlendFactor::NK_BlendFactor_One_Minus_Src_Alpha:
 				return GL_ONE_MINUS_SRC_ALPHA;
-			case NkBlendFactor::NK_DST_ALPHA:
+			case NkBlendFactor::NK_BlendFactor_Dst_Alpha:
 				return GL_DST_ALPHA;
-			case NkBlendFactor::NK_ONE_MINUS_DST_ALPHA:
+			case NkBlendFactor::NK_BlendFactor_One_Minus_Dst_Alpha:
 				return GL_ONE_MINUS_DST_ALPHA;
-			case NkBlendFactor::NK_CONSTANT_COLOR:
+			case NkBlendFactor::NK_BlendFactor_Constant_Color:
 				return GL_CONSTANT_COLOR;
-			case NkBlendFactor::NK_ONE_MINUS_CONSTANT_COLOR:
+			case NkBlendFactor::NK_BlendFactor_One_Minus_Constant_Color:
 				return GL_ONE_MINUS_CONSTANT_COLOR;
-			case NkBlendFactor::NK_SRC_ALPHA_SATURATE:
+			case NkBlendFactor::NK_BlendFactor_Src_Alpha_Saturate:
 				return GL_SRC_ALPHA_SATURATE;
 			default:
 				return GL_ONE;
@@ -4241,15 +4241,15 @@ namespace nkentseu {
 
 	GLenum NkOpenGLDevice::ToGLBlendOp(NkBlendOp op) {
 		switch (op) {
-			case NkBlendOp::NK_ADD:
+			case NkBlendOp::NK_BlendOp_Add:
 				return GL_FUNC_ADD;
-			case NkBlendOp::NK_SUB:
+			case NkBlendOp::NK_BlendOp_Sub:
 				return GL_FUNC_SUBTRACT;
-			case NkBlendOp::NK_REV_SUB:
+			case NkBlendOp::NK_BlendOp_Rev_Sub:
 				return GL_FUNC_REVERSE_SUBTRACT;
-			case NkBlendOp::NK_MIN:
+			case NkBlendOp::NK_BlendOp_Min:
 				return GL_MIN;
-			case NkBlendOp::NK_MAX:
+			case NkBlendOp::NK_BlendOp_Max:
 				return GL_MAX;
 			default:
 				return GL_FUNC_ADD;
@@ -4258,19 +4258,19 @@ namespace nkentseu {
 
 	GLenum NkOpenGLDevice::ToGLPrimitive(NkPrimitiveTopology t) {
 		switch (t) {
-			case NkPrimitiveTopology::NK_TRIANGLE_LIST:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List:
 				return GL_TRIANGLES;
-			case NkPrimitiveTopology::NK_TRIANGLE_STRIP:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_Strip:
 				return GL_TRIANGLE_STRIP;
-			case NkPrimitiveTopology::NK_TRIANGLE_FAN:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_Fan:
 				return GL_TRIANGLE_FAN;
-			case NkPrimitiveTopology::NK_LINE_LIST:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Line_List:
 				return GL_LINES;
-			case NkPrimitiveTopology::NK_LINE_STRIP:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Line_Strip:
 				return GL_LINE_STRIP;
-			case NkPrimitiveTopology::NK_POINT_LIST:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Point_List:
 				return GL_POINTS;
-			case NkPrimitiveTopology::NK_PATCH_LIST:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Patch_List:
 				return GL_PATCHES;
 			default:
 				return GL_TRIANGLES;
@@ -4298,11 +4298,11 @@ namespace nkentseu {
 
 	GLenum NkOpenGLDevice::ToGLBufferUsage(NkResourceUsage u, NkBindFlags) {
 		switch (u) {
-			case NkResourceUsage::NK_UPLOAD:
+			case NkResourceUsage::NK_ResourceUsage_Upload:
 				return GL_DYNAMIC_DRAW;
-			case NkResourceUsage::NK_READBACK:
+			case NkResourceUsage::NK_ResourceUsage_Readback:
 				return GL_DYNAMIC_READ;
-			case NkResourceUsage::NK_IMMUTABLE:
+			case NkResourceUsage::NK_ResourceUsage_Immutable:
 				return GL_STATIC_DRAW;
 			default:
 				return GL_DYNAMIC_COPY;

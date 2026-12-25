@@ -249,8 +249,8 @@ namespace nkentseu {
 
 			void DrawIndexedImpl(uint32 idxCnt, uint32 instCnt, uint32 firstIdx, int32 vtxOff, uint32 firstInst) override {
 				Push([this, idxCnt, instCnt, firstIdx, vtxOff, firstInst] {
-					GLenum idxFmt = mIndexFormat == NkIndexFormat::NK_UINT16 ? GL_UNSIGNED_SHORT : GL_UNSIGNED_INT;
-					uint64 byteOff = firstIdx * (mIndexFormat == NkIndexFormat::NK_UINT16 ? 2 : 4) + mIndexOffset;
+					GLenum idxFmt = mIndexFormat == NkIndexFormat::NK_IndexFormat_Uint16 ? GL_UNSIGNED_SHORT : GL_UNSIGNED_INT;
+					uint64 byteOff = firstIdx * (mIndexFormat == NkIndexFormat::NK_IndexFormat_Uint16 ? 2 : 4) + mIndexOffset;
 					// ── TRACE DU REJEU, OPT-IN ───────────────────────────────────────
 					// ⚠️ ELLE RESTE. Ce dorsal est le seul des quatre a DIFFERER ses
 					// commandes : rien n'est dessine quand une passe « s'execute » dans
@@ -370,7 +370,7 @@ namespace nkentseu {
 			void DrawIndexedIndirectImpl(NkBufferHandle buf, uint64 off, uint32 cnt, uint32 stride) override {
 				Push([this, buf, off, cnt, stride] {
 					GL_BindForIndirect(buf);
-					GLenum fmt = mIndexFormat == NkIndexFormat::NK_UINT16 ? GL_UNSIGNED_SHORT : GL_UNSIGNED_INT;
+					GLenum fmt = mIndexFormat == NkIndexFormat::NK_IndexFormat_Uint16 ? GL_UNSIGNED_SHORT : GL_UNSIGNED_INT;
 #if defined(NK_OPENGL_ES)
 					for (uint32 i = 0; i < cnt; ++i) {
 						glDrawElementsIndirect(mPrimitive, fmt, (const void *)(off + i * stride));
@@ -431,25 +431,25 @@ namespace nkentseu {
 				GLbitfield bits = 0;
 				for (uint32 i = 0; i < bc; i++) {
 					auto &b = bb[i];
-					if (b.stateAfter == NkResourceState::NK_SHADER_READ ||
-						b.stateAfter == NkResourceState::NK_UNORDERED_ACCESS)
+					if (b.stateAfter == NkResourceState::NK_ResourceState_Shader_Read ||
+						b.stateAfter == NkResourceState::NK_ResourceState_Unordered_Access)
 						bits |= GL_SHADER_STORAGE_BARRIER_BIT | GL_UNIFORM_BARRIER_BIT;
-					if (b.stateAfter == NkResourceState::NK_INDIRECT_ARG)
+					if (b.stateAfter == NkResourceState::NK_ResourceState_Indirect_Arg)
 						bits |= GL_COMMAND_BARRIER_BIT;
-					if (b.stateAfter == NkResourceState::NK_TRANSFER_DST ||
-						b.stateAfter == NkResourceState::NK_TRANSFER_SRC)
+					if (b.stateAfter == NkResourceState::NK_ResourceState_Transfer_Dst ||
+						b.stateAfter == NkResourceState::NK_ResourceState_Transfer_Src)
 						bits |= GL_BUFFER_UPDATE_BARRIER_BIT;
 				}
 				for (uint32 i = 0; i < tc; i++) {
 					auto &b = tb[i];
-					if (b.stateAfter == NkResourceState::NK_SHADER_READ)
+					if (b.stateAfter == NkResourceState::NK_ResourceState_Shader_Read)
 						bits |= GL_TEXTURE_FETCH_BARRIER_BIT;
-					if (b.stateAfter == NkResourceState::NK_UNORDERED_ACCESS)
+					if (b.stateAfter == NkResourceState::NK_ResourceState_Unordered_Access)
 						bits |= GL_SHADER_IMAGE_ACCESS_BARRIER_BIT;
-					if (b.stateAfter == NkResourceState::NK_RENDER_TARGET ||
-						b.stateAfter == NkResourceState::NK_DEPTH_WRITE)
+					if (b.stateAfter == NkResourceState::NK_ResourceState_Render_Target ||
+						b.stateAfter == NkResourceState::NK_ResourceState_Depth_Write)
 						bits |= GL_FRAMEBUFFER_BARRIER_BIT;
-					if (b.stateAfter == NkResourceState::NK_TRANSFER_DST)
+					if (b.stateAfter == NkResourceState::NK_ResourceState_Transfer_Dst)
 						bits |= GL_TEXTURE_UPDATE_BARRIER_BIT;
 				}
 				if (bits == 0)
@@ -594,7 +594,7 @@ namespace nkentseu {
 			GLuint mCurrentProgram = 0;
 			GLuint mCurrentVAO = 0;
 			GLenum mPrimitive = GL_TRIANGLES;
-			NkIndexFormat mIndexFormat = NkIndexFormat::NK_UINT16;
+			NkIndexFormat mIndexFormat = NkIndexFormat::NK_IndexFormat_Uint16;
 			uint64 mIndexOffset = 0;
 			bool mIsCompute = false;
 

@@ -40,7 +40,7 @@ namespace nkentseu {
 			// ── Construction ──────────────────────────────────────────────────────────
 			NkCommandPool() = default;
 
-			explicit NkCommandPool(NkIDevice *device, NkCommandBufferType type = NkCommandBufferType::NK_GRAPHICS)
+			explicit NkCommandPool(NkIDevice *device, NkCommandBufferType type = NkCommandBufferType::NK_CommandBufferType_Graphics)
 				: mDevice(device), mType(type) {
 			}
 
@@ -64,7 +64,7 @@ namespace nkentseu {
 			 * @param device Périphérique qui crée les tampons.
 			 * @param type   Sorte des tampons créés.
 			 */
-			void Init(NkIDevice *device, NkCommandBufferType type = NkCommandBufferType::NK_GRAPHICS) {
+			void Init(NkIDevice *device, NkCommandBufferType type = NkCommandBufferType::NK_CommandBufferType_Graphics) {
 				mDevice = device;
 				mType = type;
 			}
@@ -154,7 +154,7 @@ namespace nkentseu {
 
 		private:
 			NkIDevice *mDevice = nullptr;
-			NkCommandBufferType mType = NkCommandBufferType::NK_GRAPHICS;
+			NkCommandBufferType mType = NkCommandBufferType::NK_CommandBufferType_Graphics;
 			mutable threading::NkMutex mMutex;
 			NkVector<NkICommandBuffer *> mFree;
 			NkVector<NkICommandBuffer *> mInFlight;

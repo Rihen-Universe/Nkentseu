@@ -40,7 +40,7 @@ namespace nkentseu {
 
 		// Créer un descriptor set layout (un seul binding de sampler dummy)
 		NkDescriptorSetLayoutDesc layoutDesc;
-		layoutDesc.Add(0, NkDescriptorType::NK_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
+		layoutDesc.Add(0, NkDescriptorType::NK_DescriptorType_Sampler, NkShaderStage::NK_SLStage_Fragment);
 		mDescriptorSetLayout = mDevice->CreateDescriptorSetLayout(layoutDesc);
 		if (!mDescriptorSetLayout.IsValid()) {
 			logger.Error("[NkGrid3D] Failed to create descriptor set layout\n");
@@ -58,7 +58,7 @@ namespace nkentseu {
 		NkDescriptorWrite write;
 		write.set = mDescriptorSet;
 		write.binding = 0;
-		write.type = NkDescriptorType::NK_SAMPLER;
+		write.type = NkDescriptorType::NK_DescriptorType_Sampler;
 		write.sampler = mDummySampler;
 		mDevice->UpdateDescriptorSets(&write, 1);
 
@@ -97,7 +97,7 @@ namespace nkentseu {
 
 		// Layout des descripteurs (sampler dummy)
 		NkDescriptorSetLayoutDesc layoutDesc;
-		layoutDesc.Add(0, NkDescriptorType::NK_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
+		layoutDesc.Add(0, NkDescriptorType::NK_DescriptorType_Sampler, NkShaderStage::NK_SLStage_Fragment);
 		NkDescSetHandle setLayout = mDevice->CreateDescriptorSetLayout(layoutDesc);
 		if (!setLayout.IsValid())
 			return false;
@@ -106,13 +106,13 @@ namespace nkentseu {
 		NkGraphicsPipelineDesc pipelineDesc;
 		pipelineDesc.shader = mShader;
 		pipelineDesc.vertexLayout = NkVertexLayout{}; // pas de vertex buffer
-		pipelineDesc.topology = NkPrimitiveTopology::NK_TRIANGLE_STRIP;
+		pipelineDesc.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_Strip;
 		pipelineDesc.rasterizer = NkRasterizerDesc::Default();
-		pipelineDesc.rasterizer.cullMode = NkCullMode::NK_NONE;
+		pipelineDesc.rasterizer.cullMode = NkCullMode::NK_CullMode_None;
 		pipelineDesc.rasterizer.depthClip = false;
 		pipelineDesc.depthStencil = NkDepthStencilDesc::NoDepth(); // pas de test depth
 		pipelineDesc.blend = NkBlendDesc::Alpha();
-		pipelineDesc.samples = NkSampleCount::NK_S1;
+		pipelineDesc.samples = NkSampleCount::NK_SampleCount_S1;
 		pipelineDesc.renderPass = renderPass;
 		pipelineDesc.subpass = 0;
 

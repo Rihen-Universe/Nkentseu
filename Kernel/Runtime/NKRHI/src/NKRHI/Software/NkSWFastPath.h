@@ -524,13 +524,13 @@ namespace nkentseu {
 				NkSWTextureBatch texBatch;
 				bool depthTest = false, depthWrite = false;
 				// v4 : état pipeline complet (perspective-correct core)
-				NkCompareOp depthOp = NkCompareOp::NK_LESS;
-				NkCullMode cullMode = NkCullMode::NK_NONE;
-				NkFrontFace frontFace = NkFrontFace::NK_CCW;
+				NkCompareOp depthOp = NkCompareOp::NK_CompareOp_Less;
+				NkCullMode cullMode = NkCullMode::NK_CullMode_None;
+				NkFrontFace frontFace = NkFrontFace::NK_FrontFace_CCW;
 				bool blendEnable = false;
-				NkBlendFactor srcColor = NkBlendFactor::NK_SRC_ALPHA;
-				NkBlendFactor dstColor = NkBlendFactor::NK_ONE_MINUS_SRC_ALPHA;
-				NkPrimitiveTopology topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+				NkBlendFactor srcColor = NkBlendFactor::NK_BlendFactor_Src_Alpha;
+				NkBlendFactor dstColor = NkBlendFactor::NK_BlendFactor_One_Minus_Src_Alpha;
+				NkPrimitiveTopology topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 				uint32 stride = 0;
 				const uint8 *vdata = nullptr;
 				uint64 vbCap = 0;
@@ -582,7 +582,7 @@ namespace nkentseu {
 				r.W = colorTex->Width(0);
 				r.H = colorTex->Height(0);
 				r.colorBpp = colorTex->Bpp();
-				r.colorFloat = (colorTex->desc.format == NkGPUFormat::NK_RGBA32_FLOAT);
+				r.colorFloat = (colorTex->desc.format == NkGPUFormat::NK_GPUFormat_RGBA32_Float);
 			} else if (depthTex) {
 				r.W = depthTex->Width(0);
 				r.H = depthTex->Height(0);
@@ -622,19 +622,19 @@ namespace nkentseu {
 					for (uint32 i = 0; i < (uint32)ds->bindings.Size(); ++i) {
 						const auto &b = ds->bindings[i];
 						if (!r.uniforms &&
-							(b.type == NkDescriptorType::NK_UNIFORM_BUFFER ||
-							 b.type == NkDescriptorType::NK_UNIFORM_BUFFER_DYNAMIC) &&
+							(b.type == NkDescriptorType::NK_DescriptorType_Uniform_Buffer ||
+							 b.type == NkDescriptorType::NK_DescriptorType_Uniform_Buffer_Dynamic) &&
 							b.bufId) {
 							if (auto *ub = dev->GetBuf(b.bufId))
 								r.uniforms = ub->data.Data();
 						}
-						if ((b.type == NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER ||
-							 b.type == NkDescriptorType::NK_SAMPLED_TEXTURE) &&
+						if ((b.type == NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler ||
+							 b.type == NkDescriptorType::NK_DescriptorType_Sampled_Texture) &&
 							b.texId && texIdx < kMaxTextures) {
 							auto *t = dev->GetTex(b.texId);
 							// Ignorer les depth textures (shadow map) comme color sampler
-							if (t && t->desc.format != NkGPUFormat::NK_D32_FLOAT &&
-								t->desc.format != NkGPUFormat::NK_D24_UNORM_S8_UINT)
+							if (t && t->desc.format != NkGPUFormat::NK_GPUFormat_D32_Float &&
+								t->desc.format != NkGPUFormat::NK_GPUFormat_D24_Unorm_S8_Uint)
 								r.texBatch.tex[texIdx++] = t;
 						}
 					}
@@ -720,7 +720,7 @@ namespace nkentseu {
 			tl_ready.PushBack(tmp[_i]);                                                                                \
 	} while (0)
 				switch (r.topology) {
-					case NkPrimitiveTopology::NK_TRIANGLE_STRIP:
+					case NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_Strip:
 						for (uint32 i = 2; i < count; ++i) {
 							if (i & 1u)
 								NK_SW_PUSH(verts[i - 1], verts[i - 2], verts[i]);
@@ -728,11 +728,11 @@ namespace nkentseu {
 								NK_SW_PUSH(verts[i - 2], verts[i - 1], verts[i]);
 						}
 						break;
-					case NkPrimitiveTopology::NK_TRIANGLE_FAN:
+					case NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_Fan:
 						for (uint32 i = 2; i < count; ++i)
 							NK_SW_PUSH(verts[0], verts[i - 1], verts[i]);
 						break;
-					case NkPrimitiveTopology::NK_TRIANGLE_LIST:
+					case NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List:
 					default:
 						for (uint32 i = 0; i + 2 < count; i += 3)
 							NK_SW_PUSH(verts[i], verts[i + 1], verts[i + 2]);

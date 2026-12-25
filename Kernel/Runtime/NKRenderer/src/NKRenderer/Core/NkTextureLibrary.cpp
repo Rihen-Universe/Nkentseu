@@ -50,7 +50,7 @@ namespace nkentseu {
 			} else {
 				// Fallback : creer des 1x1 en interne
 				NkSamplerDesc sd = NkSamplerDesc::Linear();
-				sd.addressU = sd.addressV = sd.addressW = NkAddressMode::NK_REPEAT;
+				sd.addressU = sd.addressV = sd.addressW = NkAddressMode::NK_AddressMode_Repeat;
 				NkSamplerHandle s = mDevice->CreateSampler(sd);
 				if (!s.IsValid()) {
 					NkRSetLastError(NkRResult::NK_RResult_Err_Out_Of_Memory, "NkTextureLibrary fallback sampler failed");
@@ -59,9 +59,9 @@ namespace nkentseu {
 
 				auto Make1x1 = [&](uint8 r, uint8 g, uint8 b, uint8 a, const char *name) {
 					uint8 px[4] = {r, g, b, a};
-					NkTextureDesc d = NkTextureDesc::Tex2D(1, 1, NkGPUFormat::NK_RGBA8_UNORM, 1);
-					d.bindFlags = NkBindFlags::NK_SHADER_RESOURCE;
-					d.usage = NkResourceUsage::NK_DEFAULT;
+					NkTextureDesc d = NkTextureDesc::Tex2D(1, 1, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm, 1);
+					d.bindFlags = NkBindFlags::NK_BindFlags_Shader_Resource;
+					d.usage = NkResourceUsage::NK_ResourceUsage_Default;
 					d.initialData = px;
 					d.debugName = name;
 					NkTextureHandle rhi = mDevice->CreateTexture(d);
@@ -117,7 +117,7 @@ namespace nkentseu {
 			e.refCount = 1;
 			e.ownsTexture = ownsTexture;
 			e.ownsSampler = ownsSampler;
-			e.bytes = (dbgFormat == NkGPUFormat::NK_UNDEFINED) ? EstimateBytes(w, h, mips, 4)
+			e.bytes = (dbgFormat == NkGPUFormat::NK_GPUFormat_Undefined) ? EstimateBytes(w, h, mips, 4)
 															   : OctetsChaine(dbgFormat, w, h, mips);
 			mTotalBytes += e.bytes;
 			mTextures.Insert(out.id, e);
@@ -280,15 +280,15 @@ namespace nkentseu {
 			}
 
 			NkTextureDesc d;
-			d.type = NkTextureType::NK_TEX2D;
-			d.format = srgb ? NkGPUFormat::NK_RGBA8_SRGB : NkGPUFormat::NK_RGBA8_UNORM;
+			d.type = NkTextureType::NK_TextureType_Tex_2D;
+			d.format = srgb ? NkGPUFormat::NK_GPUFormat_RGBA8_SRGB : NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 			d.width = w;
 			d.height = h;
 			d.depth = 1;
 			d.arrayLayers = 1;
 			d.mipLevels = mips;
-			d.bindFlags = NkBindFlags::NK_SHADER_RESOURCE;
-			d.usage = NkResourceUsage::NK_DEFAULT;
+			d.bindFlags = NkBindFlags::NK_BindFlags_Shader_Resource;
+			d.usage = NkResourceUsage::NK_ResourceUsage_Default;
 			d.initialData = rgba;
 			d.rowPitch = w * 4;
 			d.debugName = debugName;
@@ -312,15 +312,15 @@ namespace nkentseu {
 				return NkTexHandle::Null();
 
 			NkTextureDesc d;
-			d.type = NkTextureType::NK_TEX2D;
-			d.format = NkGPUFormat::NK_RGBA32_FLOAT;
+			d.type = NkTextureType::NK_TextureType_Tex_2D;
+			d.format = NkGPUFormat::NK_GPUFormat_RGBA32_Float;
 			d.width = w;
 			d.height = h;
 			d.depth = 1;
 			d.arrayLayers = 1;
 			d.mipLevels = 1;
-			d.bindFlags = NkBindFlags::NK_SHADER_RESOURCE;
-			d.usage = NkResourceUsage::NK_DEFAULT;
+			d.bindFlags = NkBindFlags::NK_BindFlags_Shader_Resource;
+			d.usage = NkResourceUsage::NK_ResourceUsage_Default;
 			d.initialData = rgbaF;
 			d.rowPitch = w * 16; // 4 floats * 4 bytes
 			d.debugName = debugName;
@@ -341,15 +341,15 @@ namespace nkentseu {
 				return NkTexHandle::Null(); // cubemap doit etre carre
 
 			NkTextureDesc d;
-			d.type = NkTextureType::NK_CUBE;
-			d.format = srgb ? NkGPUFormat::NK_RGBA8_SRGB : NkGPUFormat::NK_RGBA8_UNORM;
+			d.type = NkTextureType::NK_TextureType_Cube;
+			d.format = srgb ? NkGPUFormat::NK_GPUFormat_RGBA8_SRGB : NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 			d.width = w;
 			d.height = h;
 			d.depth = 1;
 			d.arrayLayers = 6;
 			d.mipLevels = 1;
-			d.bindFlags = NkBindFlags::NK_SHADER_RESOURCE;
-			d.usage = NkResourceUsage::NK_DEFAULT;
+			d.bindFlags = NkBindFlags::NK_BindFlags_Shader_Resource;
+			d.usage = NkResourceUsage::NK_ResourceUsage_Default;
 			d.initialData = nullptr; // upload face-par-face apres
 			d.debugName = debugName;
 
@@ -564,7 +564,7 @@ namespace nkentseu {
 		// =====================================================================
 		NkTexHandle NkTextureLibrary::Create(const NkTextureCreateDesc &desc) {
 			NkTextureDesc d;
-			d.type = desc.isCubemap ? NkTextureType::NK_CUBE : NkTextureType::NK_TEX2D;
+			d.type = desc.isCubemap ? NkTextureType::NK_TextureType_Cube : NkTextureType::NK_TextureType_Tex_2D;
 			// (16/10/2026, agent rendu) `srgb` ETAIT DECLARE ET LU PAR PERSONNE : le pont
 			// glTF/FBX (NkGLTFMaterialBridge::UploadImage) et le streaming le posent pour
 			// les albedos, mais le format restait RGBA8_UNORM -- l'echantillonneur rendait
@@ -587,15 +587,15 @@ namespace nkentseu {
 				}
 				ignoreSrgb = (m != nullptr && m[k] == '\0' && voulu[k] == '\0') ? 1 : 0;
 			}
-			d.format = (desc.srgb && desc.format == NkGPUFormat::NK_RGBA8_UNORM && ignoreSrgb == 0) ? NkGPUFormat::NK_RGBA8_SRGB
+			d.format = (desc.srgb && desc.format == NkGPUFormat::NK_GPUFormat_RGBA8_Unorm && ignoreSrgb == 0) ? NkGPUFormat::NK_GPUFormat_RGBA8_SRGB
 																										: desc.format;
 			d.width = desc.width;
 			d.height = desc.height;
 			d.depth = desc.depth;
 			d.arrayLayers = desc.isCubemap ? 6 : 1;
 			d.mipLevels = desc.mipLevels > 0 ? desc.mipLevels : 1;
-			d.bindFlags = NkBindFlags::NK_SHADER_RESOURCE;
-			d.usage = NkResourceUsage::NK_DEFAULT;
+			d.bindFlags = NkBindFlags::NK_BindFlags_Shader_Resource;
+			d.usage = NkResourceUsage::NK_ResourceUsage_Default;
 			d.initialData = desc.pixels;
 			d.rowPitch = desc.width * 4;
 			d.debugName = desc.debugName;
@@ -605,7 +605,7 @@ namespace nkentseu {
 				return NkTexHandle::Null();
 
 			if (desc.genMips && d.mipLevels > 1)
-				mDevice->GenerateMipmaps(rhi, NkFilter::NK_LINEAR);
+				mDevice->GenerateMipmaps(rhi, NkFilter::NK_Filter_Linear);
 
 			NkSamplerHandle samp =
 				mResources && mResources->IsReady() ? mResources->GetSamplerLinearRepeat() : NkSamplerHandle{};
@@ -670,29 +670,29 @@ namespace nkentseu {
 		NkGPUFormat NkTextureLibrary::FormatGpuDepuisCode(uint32 code) {
 			switch (code) {
 				case NKTEXFMT_R8_UNORM:
-					return NkGPUFormat::NK_R8_UNORM;
+					return NkGPUFormat::NK_GPUFormat_R8_Unorm;
 				case NKTEXFMT_RG8_UNORM:
-					return NkGPUFormat::NK_RG8_UNORM;
+					return NkGPUFormat::NK_GPUFormat_RG8_Unorm;
 				case NKTEXFMT_RGBA8_UNORM:
-					return NkGPUFormat::NK_RGBA8_UNORM;
+					return NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 				case NKTEXFMT_RGBA8_SRGB:
-					return NkGPUFormat::NK_RGBA8_SRGB;
+					return NkGPUFormat::NK_GPUFormat_RGBA8_SRGB;
 				case NKTEXFMT_RGB32_FLOAT:
-					return NkGPUFormat::NK_RGB32_FLOAT;
+					return NkGPUFormat::NK_GPUFormat_RGB32_Float;
 				case NKTEXFMT_RGBA32_FLOAT:
-					return NkGPUFormat::NK_RGBA32_FLOAT;
+					return NkGPUFormat::NK_GPUFormat_RGBA32_Float;
 				// Formats par blocs LIVRES : le RHI sait les televerser depuis le
 				// 2026-09-05 (arithmetique de blocs dans les quatre dorsaux).
 				case NKTEXFMT_BC1_RGB_UNORM:
-					return NkGPUFormat::NK_BC1_RGB_UNORM;
+					return NkGPUFormat::NK_GPUFormat_BC1_RGB_Unorm;
 				case NKTEXFMT_BC1_RGB_SRGB:
-					return NkGPUFormat::NK_BC1_RGB_SRGB;
+					return NkGPUFormat::NK_GPUFormat_BC1_RGB_SRGB;
 				default:
 					// Y compris NKTEXFMT_RGB8_* (aucun format GPU a 3 octets) et
 					// TOUS les codes par blocs : `NkFormatBytesPerPixel` rend 0
 					// pour eux, donc le pas de ligne et la taille de televersement
 					// seraient nuls. Le refus est ici, pas plus loin.
-					return NkGPUFormat::NK_UNDEFINED;
+					return NkGPUFormat::NK_GPUFormat_Undefined;
 			}
 		}
 
@@ -705,7 +705,7 @@ namespace nkentseu {
 			}
 
 			const NkGPUFormat fmt = FormatGpuDepuisCode(vue.formatCode);
-			if (fmt == NkGPUFormat::NK_UNDEFINED) {
+			if (fmt == NkGPUFormat::NK_GPUFormat_Undefined) {
 				logger.Error("[NkTextureLibrary] actif cuit : format {0} non televersable par ce RHI\n",
 							 NkTexFormatName(vue.formatCode));
 				return NkTexHandle::Null();
@@ -715,15 +715,15 @@ namespace nkentseu {
 			const bool cube = vue.IsCubemap();
 
 			NkTextureDesc d;
-			d.type = cube ? NkTextureType::NK_CUBE : NkTextureType::NK_TEX2D;
+			d.type = cube ? NkTextureType::NK_TextureType_Cube : NkTextureType::NK_TextureType_Tex_2D;
 			d.format = fmt;
 			d.width = vue.width;
 			d.height = vue.height;
 			d.depth = 1;
 			d.arrayLayers = cube ? 6u : vue.arrayLayers;
 			d.mipLevels = mips;
-			d.bindFlags = NkBindFlags::NK_SHADER_RESOURCE;
-			d.usage = NkResourceUsage::NK_DEFAULT;
+			d.bindFlags = NkBindFlags::NK_BindFlags_Shader_Resource;
+			d.usage = NkResourceUsage::NK_ResourceUsage_Default;
 			d.initialData = nullptr; // VOIR l'en-tete : surtout pas les pixels ici
 			d.rowPitch = vue.levels[0].rowPitch;
 			d.debugName = opts.debugName ? opts.debugName : "BakedTexture";
@@ -765,7 +765,7 @@ namespace nkentseu {
 		NkTexHandle NkTextureLibrary::CreateRenderTarget(uint32 w, uint32 h, NkGPUFormat format, bool depth,
 														 bool readable, const NkString &name) {
 			NkTextureDesc d;
-			d.type = NkTextureType::NK_TEX2D;
+			d.type = NkTextureType::NK_TextureType_Tex_2D;
 			d.format = format;
 			d.width = w;
 			d.height = h;
@@ -773,15 +773,15 @@ namespace nkentseu {
 			d.arrayLayers = 1;
 			d.mipLevels = 1;
 			if (depth) {
-				d.bindFlags = NkBindFlags::NK_DEPTH_STENCIL;
+				d.bindFlags = NkBindFlags::NK_BindFlags_Depth_Stencil;
 				if (readable)
-					d.bindFlags = d.bindFlags | NkBindFlags::NK_SHADER_RESOURCE;
+					d.bindFlags = d.bindFlags | NkBindFlags::NK_BindFlags_Shader_Resource;
 			} else {
-				d.bindFlags = NkBindFlags::NK_RENDER_TARGET;
+				d.bindFlags = NkBindFlags::NK_BindFlags_Render_Target;
 				if (readable)
-					d.bindFlags = d.bindFlags | NkBindFlags::NK_SHADER_RESOURCE;
+					d.bindFlags = d.bindFlags | NkBindFlags::NK_BindFlags_Shader_Resource;
 			}
-			d.usage = NkResourceUsage::NK_DEFAULT;
+			d.usage = NkResourceUsage::NK_ResourceUsage_Default;
 			d.debugName = name.CStr();
 
 			NkTextureHandle rhi = mDevice->CreateTexture(d);
@@ -915,15 +915,15 @@ namespace nkentseu {
 			}
 
 			NkTextureDesc d;
-			d.type = NkTextureType::NK_TEX2D;
-			d.format = NkGPUFormat::NK_RG16_FLOAT;
+			d.type = NkTextureType::NK_TextureType_Tex_2D;
+			d.format = NkGPUFormat::NK_GPUFormat_RG16_Float;
 			d.width = SZ;
 			d.height = SZ;
 			d.depth = 1;
 			d.arrayLayers = 1;
 			d.mipLevels = 1;
-			d.bindFlags = NkBindFlags::NK_SHADER_RESOURCE;
-			d.usage = NkResourceUsage::NK_DEFAULT;
+			d.bindFlags = NkBindFlags::NK_BindFlags_Shader_Resource;
+			d.usage = NkResourceUsage::NK_ResourceUsage_Default;
 			d.initialData = lut.Data();
 			d.rowPitch = SZ * 4; // 2x uint16 par texel = 4 bytes
 			d.debugName = "BRDFLUT";

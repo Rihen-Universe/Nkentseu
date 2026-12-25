@@ -72,10 +72,10 @@ namespace nkentseu {
 		void NkVoxelVolume::ImportToGraph(NkRenderGraph *graph) noexcept {
 			if (!graph)
 				return;
-			mResDensity = graph->ImportTexture("Voxel_Density", mDensity, NkResourceState::NK_UNORDERED_ACCESS);
-			mResMaterial = graph->ImportTexture("Voxel_Material", mMaterial, NkResourceState::NK_UNORDERED_ACCESS);
+			mResDensity = graph->ImportTexture("Voxel_Density", mDensity, NkResourceState::NK_ResourceState_Unordered_Access);
+			mResMaterial = graph->ImportTexture("Voxel_Material", mMaterial, NkResourceState::NK_ResourceState_Unordered_Access);
 			if (mColor.IsValid())
-				mResColor = graph->ImportTexture("Voxel_Color", mColor, NkResourceState::NK_UNORDERED_ACCESS);
+				mResColor = graph->ImportTexture("Voxel_Color", mColor, NkResourceState::NK_ResourceState_Unordered_Access);
 		}
 
 	} // namespace renderer

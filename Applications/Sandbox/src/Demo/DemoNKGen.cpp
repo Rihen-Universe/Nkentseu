@@ -141,7 +141,7 @@ namespace nkentseu {
 			od.width = ctx.width;
 			od.height = ctx.height;
 			od.hdr = false;
-			od.colorFmt = NkGPUFormat::NK_RGBA8_UNORM;
+			od.colorFmt = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 			od.hasDepth = true;
 			od.readable = true;
 			od.readback = true;

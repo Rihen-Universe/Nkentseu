@@ -35,7 +35,7 @@ namespace nkentseu {
 
 	/**
 	 * @brief Un tampon D3D11 tenu par le périphérique, ses vues de stockage, et son miroir CPU.
-	 * @note `shadow` existe pour les tampons NK_UPLOAD : une écriture partielle est appliquée au miroir, puis tout
+	 * @note `shadow` existe pour les tampons NK_ResourceUsage_Upload : une écriture partielle est appliquée au miroir, puis tout
 	 *       le tampon est renvoyé en WRITE_DISCARD, pour garder le reste comme les autres dorsaux.
 	 */
 	struct NkDX11Buffer {
@@ -45,7 +45,7 @@ namespace nkentseu {
 			ID3D11ShaderResourceView *srv = nullptr;
 			ID3D11UnorderedAccessView *uav = nullptr;
 			NkBufferDesc desc;
-			// Miroir CPU des buffers NK_UPLOAD (D3D11_USAGE_DYNAMIC).
+			// Miroir CPU des buffers NK_ResourceUsage_Upload (D3D11_USAGE_DYNAMIC).
 			// RAISON : sur DX11 une ecriture partielle passe par Map(WRITE_DISCARD),
 			// qui JETTE la TOTALITE du contenu precedent (renommage de ressource) et
 			// ne reecrit que [off, off+sz) -> tout le reste devient indefini. Les
@@ -140,7 +140,7 @@ namespace nkentseu {
 			/** @brief Une liaison : ce qu'elle lie, ses vues brutes, son registre, et les objets dont elles viennent. */
 			struct Slot {
 					/** @brief Ce que la liaison porte. */
-					enum Kind { None, Buffer, Texture, Sampler, TextureAndSampler } kind = None;
+					enum Kind { NK_Slot_None, NK_Slot_Buffer, NK_Slot_Texture, NK_Slot_Sampler, NK_Slot_Texture_And_Sampler } kind = NK_Slot_None;
 
 					ID3D11Buffer *buf = nullptr;
 					ID3D11ShaderResourceView *srv = nullptr;
@@ -239,12 +239,12 @@ namespace nkentseu {
 			}
 
 			/// Le format REEL de la chaine d'echange (CreateSwapchain : B8G8R8A8_UNORM, vue de rendu sans description), comme
-			/// DirectX 12. (16/12/2026, nkcraft-textures-5) Il disait NK_BGRA8_SRGB : une cible creee « comme l'ecran » (la capture
+			/// DirectX 12. (16/12/2026, nkcraft-textures-5) Il disait NK_GPUFormat_BGRA8_SRGB : une cible creee « comme l'ecran » (la capture
 			/// de NkEditorRHIRenderer) encodait une seconde fois, et la photo sortait delavee. L'ecran, lui, n'a jamais lu ce mot.
 			NkGPUFormat GetSwapchainFormat() const override;
 
 			NkGPUFormat GetSwapchainDepthFormat() const override {
-				return NkGPUFormat::NK_D32_FLOAT;
+				return NkGPUFormat::NK_GPUFormat_D32_Float;
 			}
 
 			uint32 GetSwapchainWidth() const override {

@@ -31,9 +31,9 @@ namespace nkentseu {
 
 	/** @brief Sorte de tampon de commandes : graphique (fait aussi calcul et copie), calcul et copie, ou copie seule. */
 	enum class NkCommandBufferType : uint32 {
-		NK_GRAPHICS, // peut aussi faire compute et copy
-		NK_COMPUTE,	 // compute + copy uniquement (queue dédiée)
-		NK_TRANSFER, // copy uniquement (DMA engine)
+		NK_CommandBufferType_Graphics, // peut aussi faire compute et copy
+		NK_CommandBufferType_Compute,	 // compute + copy uniquement (queue dédiée)
+		NK_CommandBufferType_Transfer, // copy uniquement (DMA engine)
 	};
 
 	/**
@@ -447,7 +447,7 @@ namespace nkentseu {
 			 * @param filter Filtre.
 			 */
 			virtual void BlitTexture(NkTextureHandle src, NkTextureHandle dst, const NkTextureCopyRegion &region,
-									 NkFilter filter = NkFilter::NK_LINEAR) = 0;
+									 NkFilter filter = NkFilter::NK_Filter_Linear) = 0;
 
 			// =========================================================================
 			// Resource barriers (transitions d'état)
@@ -472,8 +472,8 @@ namespace nkentseu {
 			 * @param dst    Étapes qui attendent.
 			 */
 			void TextureBarrier(NkTextureHandle tex, NkResourceState before, NkResourceState after,
-								NkPipelineStage src = NkPipelineStage::NK_ALL_COMMANDS,
-								NkPipelineStage dst = NkPipelineStage::NK_ALL_COMMANDS) {
+								NkPipelineStage src = NkPipelineStage::NK_PipelineStage_All_Commands,
+								NkPipelineStage dst = NkPipelineStage::NK_PipelineStage_All_Commands) {
 				NkTextureBarrier b{tex, before, after, src, dst};
 				Barrier(nullptr, 0, &b, 1);
 			}
@@ -484,7 +484,7 @@ namespace nkentseu {
 			 * @param buf Tampon.
 			 */
 			void UAVBarrier(NkBufferHandle buf) {
-				NkBufferBarrier b{buf, NkResourceState::NK_UNORDERED_ACCESS, NkResourceState::NK_UNORDERED_ACCESS};
+				NkBufferBarrier b{buf, NkResourceState::NK_ResourceState_Unordered_Access, NkResourceState::NK_ResourceState_Unordered_Access};
 				Barrier(&b, 1, nullptr, 0);
 			}
 
@@ -496,7 +496,7 @@ namespace nkentseu {
 			 * @param texture Texture.
 			 * @param filter  Filtre de réduction.
 			 */
-			virtual void GenerateMipmaps(NkTextureHandle texture, NkFilter filter = NkFilter::NK_LINEAR) = 0;
+			virtual void GenerateMipmaps(NkTextureHandle texture, NkFilter filter = NkFilter::NK_Filter_Linear) = 0;
 
 			// =========================================================================
 			// Debug markers (RenderDoc, PIX, Xcode GPU Frame Capture)

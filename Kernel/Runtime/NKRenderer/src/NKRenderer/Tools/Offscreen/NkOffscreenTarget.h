@@ -65,8 +65,8 @@ namespace nkentseu {
 		struct NkOffscreenDesc {
 				uint32 width = 1024, height = 1024;
 				bool hasDepth = true, hasStencil = false;
-				NkGPUFormat colorFmt = NkGPUFormat::NK_RGBA8_SRGB;
-				NkGPUFormat depthFmt = NkGPUFormat::NK_D32_FLOAT;
+				NkGPUFormat colorFmt = NkGPUFormat::NK_GPUFormat_RGBA8_SRGB;
+				NkGPUFormat depthFmt = NkGPUFormat::NK_GPUFormat_D32_Float;
 				bool hdr = false, readable = true, readback = false;
 				uint32 layers = 1;
 				NkString name;

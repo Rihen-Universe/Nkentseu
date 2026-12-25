@@ -60,13 +60,13 @@ namespace nkentseu {
 			//                   3=albedo, 4=normal, 5=ORM, 6=emissive texture.
 			// → binding=8 est libre dans les deux namespaces (UBO et texture).
 			NkDescriptorSetLayoutDesc instLayout;
-			instLayout.Add(NK_MATBIND_UBO, NkDescriptorType::NK_UNIFORM_BUFFER, RHIStage::NK_SLStage_All_Graphics)
-				.Add(NK_MATBIND_ALBEDO, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_SLStage_All_Graphics)
-				.Add(NK_MATBIND_NORMAL_OR_MATCAP, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_SLStage_All_Graphics)
-				.Add(NK_MATBIND_ORM, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_SLStage_All_Graphics)
-				.Add(NK_MATBIND_EMISSIVE, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_SLStage_All_Graphics)
+			instLayout.Add(NK_MATBIND_UBO, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, RHIStage::NK_SLStage_All_Graphics)
+				.Add(NK_MATBIND_ALBEDO, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, RHIStage::NK_SLStage_All_Graphics)
+				.Add(NK_MATBIND_NORMAL_OR_MATCAP, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, RHIStage::NK_SLStage_All_Graphics)
+				.Add(NK_MATBIND_ORM, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, RHIStage::NK_SLStage_All_Graphics)
+				.Add(NK_MATBIND_EMISSIVE, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, RHIStage::NK_SLStage_All_Graphics)
 				// binding 7 : carte de HAUTEUR du parallax (etape 3, 10 aout).
-				.Add(NK_MATBIND_HEIGHT, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_SLStage_All_Graphics)
+				.Add(NK_MATBIND_HEIGHT, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, RHIStage::NK_SLStage_All_Graphics)
 				// binding 9 : carte de MASQUE des couches (22 aout, LayeredV1).
 				//
 				// ⚠️ CE LAYOUT EST UNIQUE ET PARTAGE PAR TOUS LES ARCHETYPES. Ce
@@ -79,13 +79,13 @@ namespace nkentseu {
 				//
 				// 8 est deja pris par l'UBO materiau ; on saute donc a 9.
 				// (15/12/2026, rendu-tr-socle-7) LiaisonMasqueCouches() = NK_MATBIND_LAYER_MASK (25), 9 sous le mutant
-				.Add(LiaisonMasqueCouches(), NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_SLStage_All_Graphics)
+				.Add(LiaisonMasqueCouches(), NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, RHIStage::NK_SLStage_All_Graphics)
 				// (09/11/2026) binding 31 : la carte de DETAIL (micro-relief tuile), OPT-IN :
 				// toute instance la recoit (la normale plate 1x1 par defaut), seul le PBR la
 				// lit, et seulement quand le dessin en demande (uObj.wetParams.w > 0).
 				// Temoin d'identite : tests/temoin_detail_identite.py (NKCraft, PV3DE, Nogee,
 				// NkAnimaEditor au pixel pres, avant et apres).
-				.Add(NK_MATBIND_DETAIL, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_SLStage_All_Graphics);
+				.Add(NK_MATBIND_DETAIL, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, RHIStage::NK_SLStage_All_Graphics);
 			mInstDescLayout = mDevice->CreateDescriptorSetLayout(instLayout);
 
 			// (09/12/2026) NK_ANISOTROPIE=<2 a 16> : le filtrage anisotrope des cartes de matiere. En trilineaire, un sol vu au
@@ -790,7 +790,7 @@ namespace nkentseu {
 						uboRange = sizeof(NkToonParams);
 					writes[0].set = inst->mDescSet;
 					writes[0].binding = NK_MATBIND_UBO;
-					writes[0].type = NkDescriptorType::NK_UNIFORM_BUFFER;
+					writes[0].type = NkDescriptorType::NK_DescriptorType_Uniform_Buffer;
 					writes[0].buffer = inst->mUBO;
 					writes[0].bufferRange = uboRange;
 				}
@@ -798,7 +798,7 @@ namespace nkentseu {
 				auto fillTex = [&](uint32 idx, uint32 binding, NkTextureHandle tex) {
 					writes[idx].set = inst->mDescSet;
 					writes[idx].binding = binding;
-					writes[idx].type = NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER;
+					writes[idx].type = NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler;
 					writes[idx].texture = tex;
 					writes[idx].sampler = mLinearSampler;
 				};
@@ -993,11 +993,11 @@ namespace nkentseu {
 			// les meshes primitifs (icosphere, etc.) n'ont pas de winding CCW garanti.
 			pd.rasterizer = NkRasterizerDesc::NoCull();
 			if (t.desc.cullMode == NkCullMode::NK_CullMode_Back)
-				pd.rasterizer.cullMode = nkentseu::NkCullMode::NK_BACK;
+				pd.rasterizer.cullMode = nkentseu::NkCullMode::NK_CullMode_Back;
 			else if (t.desc.cullMode == NkCullMode::NK_CullMode_Front)
-				pd.rasterizer.cullMode = nkentseu::NkCullMode::NK_FRONT;
+				pd.rasterizer.cullMode = nkentseu::NkCullMode::NK_CullMode_Front;
 			if (t.desc.fillMode == NkFillMode::NK_FillMode_Wireframe || forceWireframe)
-				pd.rasterizer.fillMode = nkentseu::NkFillMode::NK_WIREFRAME;
+				pd.rasterizer.fillMode = nkentseu::NkFillMode::NK_FillMode_Wireframe;
 
 			// Depth
 			if (!t.desc.depthTest) {
@@ -1045,7 +1045,7 @@ namespace nkentseu {
 			// arriere/avant, comme PBR_Blend — mais elle demande DEUX pipelines
 			// par gabarit, chantier a part.
 			if (queueTrans)
-				pd.rasterizer.cullMode = nkentseu::NkCullMode::NK_BACK;
+				pd.rasterizer.cullMode = nkentseu::NkCullMode::NK_CullMode_Back;
 			// (06/12/2026, cour-temps-reel-11) LES DEUX PASSES DE L'EAU (BindEauPasse ; rien ne change sinon) :
 			//   0 EauTransmission : fond x T par canal (source x 0 + destination x couleur source), l'alpha de la
 			//     cible garde ; la profondeur testee et ecrite comme le Verre ;
@@ -1054,18 +1054,18 @@ namespace nkentseu {
 			if (passeEau >= 0) {
 				NkBlendAttachment b;
 				b.blendEnable = true;
-				b.srcColor = passeEau == 0 ? NkBlendFactor::NK_ZERO : NkBlendFactor::NK_ONE;
+				b.srcColor = passeEau == 0 ? NkBlendFactor::NK_BlendFactor_Zero : NkBlendFactor::NK_BlendFactor_One;
 				// (08/12/2026, cour-temps-reel-21, decision du coordinateur) passe 1 : destination x (1 - alpha source) au
 				// lieu de x 1. Neutre au bit tant que EauSurface ecrit alpha 0 (ce qu'elle fait) ; ouvre a la surface le
 				// droit de doser le dessous (E-1 : reflets masques par la houle qui rentrent dans l'eau). Ligne d'avant :
-				// b.dstColor = passeEau == 0 ? NkBlendFactor::NK_SRC_COLOR : NkBlendFactor::NK_ONE;
-				b.dstColor = passeEau == 0 ? NkBlendFactor::NK_SRC_COLOR : NkBlendFactor::NK_ONE_MINUS_SRC_ALPHA;
-				b.srcAlpha = NkBlendFactor::NK_ZERO;
-				b.dstAlpha = NkBlendFactor::NK_ONE;
+				// b.dstColor = passeEau == 0 ? NkBlendFactor::NK_BlendFactor_Src_Color : NkBlendFactor::NK_BlendFactor_One;
+				b.dstColor = passeEau == 0 ? NkBlendFactor::NK_BlendFactor_Src_Color : NkBlendFactor::NK_BlendFactor_One_Minus_Src_Alpha;
+				b.srcAlpha = NkBlendFactor::NK_BlendFactor_Zero;
+				b.dstAlpha = NkBlendFactor::NK_BlendFactor_One;
 				pd.blend = NkBlendDesc{};
 				pd.blend.attachments[0] = b;
 				if (passeEau == 1) {
-					pd.depthStencil.depthCompareOp = NkCompareOp::NK_LESS_EQUAL;
+					pd.depthStencil.depthCompareOp = NkCompareOp::NK_CompareOp_Less_Equal;
 					pd.depthStencil.depthWriteEnable = false;
 				}
 			}
@@ -1099,12 +1099,12 @@ namespace nkentseu {
 			// SetSharedContext). La structure NkVertex3D est {pos12,normal12,tangent12,
 			// uv8,uv28,color4} = 56 bytes, offsets 0/12/24/36/44/52.
 			pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
-				.AddAttribute(0, 0, NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
-				.AddAttribute(1, 0, NkVertexFormat::NK_RGB32_FLOAT, 12, "NORMAL", 0)
-				.AddAttribute(2, 0, NkVertexFormat::NK_RGB32_FLOAT, 24, "TANGENT", 0)
-				.AddAttribute(3, 0, NkVertexFormat::NK_RG32_FLOAT, 36, "TEXCOORD", 0)
-				.AddAttribute(4, 0, NkVertexFormat::NK_RG32_FLOAT, 44, "TEXCOORD", 1)
-				.AddAttribute(5, 0, NkVertexFormat::NK_RGBA8_UNORM, 52, "COLOR", 0);
+				.AddAttribute(0, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+				.AddAttribute(1, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 12, "NORMAL", 0)
+				.AddAttribute(2, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 24, "TANGENT", 0)
+				.AddAttribute(3, 0, NkVertexFormat::NK_GPUFormat_RG32_Float, 36, "TEXCOORD", 0)
+				.AddAttribute(4, 0, NkVertexFormat::NK_GPUFormat_RG32_Float, 44, "TEXCOORD", 1)
+				.AddAttribute(5, 0, NkVertexFormat::NK_GPUFormat_RGBA8_Unorm, 52, "COLOR", 0);
 
 			// Render pass (Vulkan exige la compat RP a la creation du pipeline).
 			// Sur OpenGL mCurrentRP est invalide, le backend GL ignore ce champ.

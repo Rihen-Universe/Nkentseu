@@ -67,7 +67,7 @@ namespace nkentseu {
 			VkBuffer buffer = VK_NULL_HANDLE;
 			NkVkAllocation alloc;
 			NkBufferDesc desc;
-			NkResourceState state = NkResourceState::NK_COMMON;
+			NkResourceState state = NkResourceState::NK_ResourceState_Common;
 	};
 
 	/**
@@ -267,7 +267,7 @@ namespace nkentseu {
 			NkGPUFormat GetSwapchainFormat() const override;
 
 			NkGPUFormat GetSwapchainDepthFormat() const override {
-				return NkGPUFormat::NK_D32_FLOAT;
+				return NkGPUFormat::NK_GPUFormat_D32_Float;
 			}
 
 			uint32 GetSwapchainWidth() const override {
@@ -905,11 +905,11 @@ namespace nkentseu {
 			}
 
 			NkGPUFormat GetSwapchainFormat() const override {
-				return NkGPUFormat::NK_BGRA8_SRGB;
+				return NkGPUFormat::NK_GPUFormat_BGRA8_SRGB;
 			}
 
 			NkGPUFormat GetSwapchainDepthFormat() const override {
-				return NkGPUFormat::NK_D32_FLOAT;
+				return NkGPUFormat::NK_GPUFormat_D32_Float;
 			}
 
 			uint32 GetSwapchainWidth() const override {

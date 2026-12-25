@@ -56,7 +56,7 @@ namespace nkentseu {
 			mCfg.atlasSize = atlasSz;
 
 			// Atlas depth texture D32_FLOAT.
-			auto td = NkTextureDesc::DepthStencil(atlasSz, atlasSz, NkGPUFormat::NK_D32_FLOAT);
+			auto td = NkTextureDesc::DepthStencil(atlasSz, atlasSz, NkGPUFormat::NK_GPUFormat_D32_Float);
 			td.debugName = "VSMShadowAtlas";
 			mAtlasRhi = mDevice->CreateTexture(td);
 
@@ -1041,8 +1041,8 @@ namespace nkentseu {
 			// Transition atlas DEPTH_WRITE -> SHADER_READ pour les passes
 			// Geometry qui suivent.
 			if (mAtlasRhi.IsValid()) {
-				cmd->TextureBarrier(mAtlasRhi, NkResourceState::NK_DEPTH_WRITE, NkResourceState::NK_SHADER_READ,
-									NkPipelineStage::NK_LATE_FRAGMENT, NkPipelineStage::NK_FRAGMENT_SHADER);
+				cmd->TextureBarrier(mAtlasRhi, NkResourceState::NK_ResourceState_Depth_Write, NkResourceState::NK_ResourceState_Shader_Read,
+									NkPipelineStage::NK_PipelineStage_Late_Fragment, NkPipelineStage::NK_PipelineStage_Fragment_Shader);
 			}
 		}
 

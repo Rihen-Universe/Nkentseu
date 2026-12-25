@@ -645,7 +645,7 @@ int nkmain(const NkEntryState &state) {
 	NkTextureCreateDesc texDesc;
 	texDesc.width = kCamWidth;
 	texDesc.height = kCamHeight;
-	texDesc.format = NkGPUFormat::NK_RGBA8_UNORM;
+	texDesc.format = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 	texDesc.debugName = "NKARDemo_Video";
 	NkTexHandle videoTex = renderer->GetTextures()->Create(texDesc);
 
@@ -932,7 +932,7 @@ int nkmain(const NkEntryState &state) {
 						NkTextureCreateDesc redesc;
 						redesc.width = arWidth;
 						redesc.height = arHeight;
-						redesc.format = NkGPUFormat::NK_RGBA8_UNORM;
+						redesc.format = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 						redesc.debugName = "NKARDemo_Video";
 						videoTex = renderer->GetTextures()->Create(redesc);
 					}

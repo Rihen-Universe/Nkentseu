@@ -36,8 +36,8 @@ namespace nkentseu {
 			uint32 height = 0;
 			bool vsync = true;
 			uint32 imageCount = 2;
-			NkGPUFormat colorFormat = NkGPUFormat::NK_RGBA8_SRGB;
-			NkGPUFormat depthFormat = NkGPUFormat::NK_D32_FLOAT;
+			NkGPUFormat colorFormat = NkGPUFormat::NK_GPUFormat_RGBA8_SRGB;
+			NkGPUFormat depthFormat = NkGPUFormat::NK_GPUFormat_D32_Float;
 			bool hdr = false;
 			const char *debugName = nullptr;
 	};

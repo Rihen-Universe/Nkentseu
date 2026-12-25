@@ -30,63 +30,63 @@ namespace nkentseu {
 	// =============================================================================
 	static MTLPixelFormat ToMTLFormat(NkGPUFormat f) {
 		switch (f) {
-			case NkGPUFormat::NK_R8_UNORM:
+			case NkGPUFormat::NK_GPUFormat_R8_Unorm:
 				return MTLPixelFormatR8Unorm;
-			case NkGPUFormat::NK_RG8_UNORM:
+			case NkGPUFormat::NK_GPUFormat_RG8_Unorm:
 				return MTLPixelFormatRG8Unorm;
-			case NkGPUFormat::NK_RGBA8_UNORM:
+			case NkGPUFormat::NK_GPUFormat_RGBA8_Unorm:
 				return MTLPixelFormatRGBA8Unorm;
-			case NkGPUFormat::NK_RGBA8_SRGB:
+			case NkGPUFormat::NK_GPUFormat_RGBA8_SRGB:
 				return MTLPixelFormatRGBA8Unorm_sRGB;
-			case NkGPUFormat::NK_BGRA8_UNORM:
+			case NkGPUFormat::NK_GPUFormat_BGRA8_Unorm:
 				return MTLPixelFormatBGRA8Unorm;
-			case NkGPUFormat::NK_BGRA8_SRGB:
+			case NkGPUFormat::NK_GPUFormat_BGRA8_SRGB:
 				return MTLPixelFormatBGRA8Unorm_sRGB;
-			case NkGPUFormat::NK_R16_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_R16_Float:
 				return MTLPixelFormatR16Float;
-			case NkGPUFormat::NK_RG16_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_RG16_Float:
 				return MTLPixelFormatRG16Float;
-			case NkGPUFormat::NK_RGBA16_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_RGBA16_Float:
 				return MTLPixelFormatRGBA16Float;
-			case NkGPUFormat::NK_R32_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_R32_Float:
 				return MTLPixelFormatR32Float;
-			case NkGPUFormat::NK_RG32_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_RG32_Float:
 				return MTLPixelFormatRG32Float;
-			case NkGPUFormat::NK_RGBA32_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_RGBA32_Float:
 				return MTLPixelFormatRGBA32Float;
-			case NkGPUFormat::NK_R32_UINT:
+			case NkGPUFormat::NK_GPUFormat_R32_Uint:
 				return MTLPixelFormatR32Uint;
 			// Depth16Unorm = iOS 13+, Depth24Unorm_Stencil8 + BC* = macOS uniquement.
 			// Sur iOS on retombe sur des formats universellement disponibles.
-			case NkGPUFormat::NK_D16_UNORM:
+			case NkGPUFormat::NK_GPUFormat_D16_Unorm:
 #if TARGET_OS_OSX
 				return MTLPixelFormatDepth16Unorm;
 #else
 				return MTLPixelFormatDepth32Float;
 #endif
-			case NkGPUFormat::NK_D32_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_D32_Float:
 				return MTLPixelFormatDepth32Float;
-			case NkGPUFormat::NK_D24_UNORM_S8_UINT:
+			case NkGPUFormat::NK_GPUFormat_D24_Unorm_S8_Uint:
 #if TARGET_OS_OSX
 				return sNkMtlDepth24Stencil8 ? MTLPixelFormatDepth24Unorm_Stencil8 : MTLPixelFormatDepth32Float_Stencil8;
 #else
 				return MTLPixelFormatDepth32Float_Stencil8;
 #endif
-			case NkGPUFormat::NK_D32_FLOAT_S8_UINT:
+			case NkGPUFormat::NK_GPUFormat_D32_Float_S8_Uint:
 				return MTLPixelFormatDepth32Float_Stencil8;
 #if TARGET_OS_OSX
-			case NkGPUFormat::NK_BC1_RGB_UNORM:
+			case NkGPUFormat::NK_GPUFormat_BC1_RGB_Unorm:
 				return MTLPixelFormatBC1_RGBA;
-			case NkGPUFormat::NK_BC3_UNORM:
+			case NkGPUFormat::NK_GPUFormat_BC3_Unorm:
 				return MTLPixelFormatBC3_RGBA;
-			case NkGPUFormat::NK_BC5_UNORM:
+			case NkGPUFormat::NK_GPUFormat_BC5_Unorm:
 				return MTLPixelFormatBC5_RGUnorm;
-			case NkGPUFormat::NK_BC7_UNORM:
+			case NkGPUFormat::NK_GPUFormat_BC7_Unorm:
 				return MTLPixelFormatBC7_RGBAUnorm;
 #endif
-			case NkGPUFormat::NK_R11G11B10_FLOAT:
+			case NkGPUFormat::NK_GPUFormat_R11G11B10_Float:
 				return MTLPixelFormatRG11B10Float;
-			case NkGPUFormat::NK_A2B10G10R10_UNORM:
+			case NkGPUFormat::NK_GPUFormat_A2B10G10R10_Unorm:
 				return MTLPixelFormatBGR10A2Unorm;
 			default:
 				return MTLPixelFormatRGBA8Unorm;
@@ -95,13 +95,13 @@ namespace nkentseu {
 
 	static MTLSamplerAddressMode ToMTLAddress(NkAddressMode a) {
 		switch (a) {
-			case NkAddressMode::NK_REPEAT:
+			case NkAddressMode::NK_AddressMode_Repeat:
 				return MTLSamplerAddressModeRepeat;
-			case NkAddressMode::NK_MIRRORED_REPEAT:
+			case NkAddressMode::NK_AddressMode_Mirrored_Repeat:
 				return MTLSamplerAddressModeMirrorRepeat;
-			case NkAddressMode::NK_CLAMP_TO_EDGE:
+			case NkAddressMode::NK_AddressMode_Clamp_To_Edge:
 				return MTLSamplerAddressModeClampToEdge;
-			case NkAddressMode::NK_CLAMP_TO_BORDER:
+			case NkAddressMode::NK_AddressMode_Clamp_To_Border:
 #if TARGET_OS_OSX
 				return MTLSamplerAddressModeClampToBorderColor;
 #else
@@ -113,14 +113,14 @@ namespace nkentseu {
 	}
 
 	static MTLSamplerMinMagFilter ToMTLFilter(NkFilter f) {
-		return f == NkFilter::NK_NEAREST ? MTLSamplerMinMagFilterNearest : MTLSamplerMinMagFilterLinear;
+		return f == NkFilter::NK_Filter_Nearest ? MTLSamplerMinMagFilterNearest : MTLSamplerMinMagFilterLinear;
 	}
 
 	static MTLSamplerMipFilter ToMTLMipFilter(NkMipFilter f) {
 		switch (f) {
-			case NkMipFilter::NK_NONE:
+			case NkMipFilter::NK_MipFilter_None:
 				return MTLSamplerMipFilterNotMipmapped;
-			case NkMipFilter::NK_NEAREST:
+			case NkMipFilter::NK_MipFilter_Nearest:
 				return MTLSamplerMipFilterNearest;
 			default:
 				return MTLSamplerMipFilterLinear;
@@ -129,19 +129,19 @@ namespace nkentseu {
 
 	static MTLCompareFunction ToMTLCompare(NkCompareOp op) {
 		switch (op) {
-			case NkCompareOp::NK_NEVER:
+			case NkCompareOp::NK_CompareOp_Never:
 				return MTLCompareFunctionNever;
-			case NkCompareOp::NK_LESS:
+			case NkCompareOp::NK_CompareOp_Less:
 				return MTLCompareFunctionLess;
-			case NkCompareOp::NK_EQUAL:
+			case NkCompareOp::NK_CompareOp_Equal:
 				return MTLCompareFunctionEqual;
-			case NkCompareOp::NK_LESS_EQUAL:
+			case NkCompareOp::NK_CompareOp_Less_Equal:
 				return MTLCompareFunctionLessEqual;
-			case NkCompareOp::NK_GREATER:
+			case NkCompareOp::NK_CompareOp_Greater:
 				return MTLCompareFunctionGreater;
-			case NkCompareOp::NK_NOT_EQUAL:
+			case NkCompareOp::NK_CompareOp_Not_Equal:
 				return MTLCompareFunctionNotEqual;
-			case NkCompareOp::NK_GREATER_EQUAL:
+			case NkCompareOp::NK_CompareOp_Greater_Equal:
 				return MTLCompareFunctionGreaterEqual;
 			default:
 				return MTLCompareFunctionAlways;
@@ -150,23 +150,23 @@ namespace nkentseu {
 
 	static MTLBlendFactor ToMTLBlend(NkBlendFactor f) {
 		switch (f) {
-			case NkBlendFactor::NK_ZERO:
+			case NkBlendFactor::NK_BlendFactor_Zero:
 				return MTLBlendFactorZero;
-			case NkBlendFactor::NK_ONE:
+			case NkBlendFactor::NK_BlendFactor_One:
 				return MTLBlendFactorOne;
-			case NkBlendFactor::NK_SRC_COLOR:
+			case NkBlendFactor::NK_BlendFactor_Src_Color:
 				return MTLBlendFactorSourceColor;
-			case NkBlendFactor::NK_ONE_MINUS_SRC_COLOR:
+			case NkBlendFactor::NK_BlendFactor_One_Minus_Src_Color:
 				return MTLBlendFactorOneMinusSourceColor;
-			case NkBlendFactor::NK_SRC_ALPHA:
+			case NkBlendFactor::NK_BlendFactor_Src_Alpha:
 				return MTLBlendFactorSourceAlpha;
-			case NkBlendFactor::NK_ONE_MINUS_SRC_ALPHA:
+			case NkBlendFactor::NK_BlendFactor_One_Minus_Src_Alpha:
 				return MTLBlendFactorOneMinusSourceAlpha;
-			case NkBlendFactor::NK_DST_ALPHA:
+			case NkBlendFactor::NK_BlendFactor_Dst_Alpha:
 				return MTLBlendFactorDestinationAlpha;
-			case NkBlendFactor::NK_ONE_MINUS_DST_ALPHA:
+			case NkBlendFactor::NK_BlendFactor_One_Minus_Dst_Alpha:
 				return MTLBlendFactorOneMinusDestinationAlpha;
-			case NkBlendFactor::NK_SRC_ALPHA_SATURATE:
+			case NkBlendFactor::NK_BlendFactor_Src_Alpha_Saturate:
 				return MTLBlendFactorSourceAlphaSaturated;
 			default:
 				return MTLBlendFactorOne;
@@ -175,15 +175,15 @@ namespace nkentseu {
 
 	static MTLBlendOperation ToMTLBlendOp(NkBlendOp op) {
 		switch (op) {
-			case NkBlendOp::NK_ADD:
+			case NkBlendOp::NK_BlendOp_Add:
 				return MTLBlendOperationAdd;
-			case NkBlendOp::NK_SUB:
+			case NkBlendOp::NK_BlendOp_Sub:
 				return MTLBlendOperationSubtract;
-			case NkBlendOp::NK_REV_SUB:
+			case NkBlendOp::NK_BlendOp_Rev_Sub:
 				return MTLBlendOperationReverseSubtract;
-			case NkBlendOp::NK_MIN:
+			case NkBlendOp::NK_BlendOp_Min:
 				return MTLBlendOperationMin;
-			case NkBlendOp::NK_MAX:
+			case NkBlendOp::NK_BlendOp_Max:
 				return MTLBlendOperationMax;
 			default:
 				return MTLBlendOperationAdd;
@@ -192,21 +192,21 @@ namespace nkentseu {
 
 	static MTLStencilOperation ToMTLStencilOp(NkStencilOp op) {
 		switch (op) {
-			case NkStencilOp::NK_KEEP:
+			case NkStencilOp::NK_StencilOp_Keep:
 				return MTLStencilOperationKeep;
-			case NkStencilOp::NK_ZERO:
+			case NkStencilOp::NK_StencilOp_Zero:
 				return MTLStencilOperationZero;
-			case NkStencilOp::NK_REPLACE:
+			case NkStencilOp::NK_StencilOp_Replace:
 				return MTLStencilOperationReplace;
-			case NkStencilOp::NK_INCR_CLAMP:
+			case NkStencilOp::NK_StencilOp_Incr_Clamp:
 				return MTLStencilOperationIncrementClamp;
-			case NkStencilOp::NK_DECR_CLAMP:
+			case NkStencilOp::NK_StencilOp_Decr_Clamp:
 				return MTLStencilOperationDecrementClamp;
-			case NkStencilOp::NK_INVERT:
+			case NkStencilOp::NK_StencilOp_Invert:
 				return MTLStencilOperationInvert;
-			case NkStencilOp::NK_INCR_WRAP:
+			case NkStencilOp::NK_StencilOp_Incr_Wrap:
 				return MTLStencilOperationIncrementWrap;
-			case NkStencilOp::NK_DECR_WRAP:
+			case NkStencilOp::NK_StencilOp_Decr_Wrap:
 				return MTLStencilOperationDecrementWrap;
 			default:
 				return MTLStencilOperationKeep;
@@ -215,15 +215,15 @@ namespace nkentseu {
 
 	static MTLPrimitiveType ToMTLTopology(NkPrimitiveTopology t) {
 		switch (t) {
-			case NkPrimitiveTopology::NK_TRIANGLE_LIST:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List:
 				return MTLPrimitiveTypeTriangle;
-			case NkPrimitiveTopology::NK_TRIANGLE_STRIP:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_Strip:
 				return MTLPrimitiveTypeTriangleStrip;
-			case NkPrimitiveTopology::NK_LINE_LIST:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Line_List:
 				return MTLPrimitiveTypeLine;
-			case NkPrimitiveTopology::NK_LINE_STRIP:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Line_Strip:
 				return MTLPrimitiveTypeLineStrip;
-			case NkPrimitiveTopology::NK_POINT_LIST:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Point_List:
 				return MTLPrimitiveTypePoint;
 			default:
 				return MTLPrimitiveTypeTriangle;
@@ -232,48 +232,48 @@ namespace nkentseu {
 
 	static MTLVertexFormat ToMTLVertexFormat(NkVertexFormat f) {
 		switch (f) {
-			case NkVertexFormat::NK_R32_FLOAT:
+			case NkVertexFormat::NK_GPUFormat_R32_Float:
 				return MTLVertexFormatFloat;
-			case NkVertexFormat::NK_RG32_FLOAT:
+			case NkVertexFormat::NK_GPUFormat_RG32_Float:
 				return MTLVertexFormatFloat2;
-			case NkVertexFormat::NK_RGB32_FLOAT:
+			case NkVertexFormat::NK_GPUFormat_RGB32_Float:
 				return MTLVertexFormatFloat3;
-			case NkVertexFormat::NK_RGBA32_FLOAT:
+			case NkVertexFormat::NK_GPUFormat_RGBA32_Float:
 				return MTLVertexFormatFloat4;
-			case NkVertexFormat::NK_RG16_FLOAT:
+			case NkVertexFormat::NK_GPUFormat_RG16_Float:
 				return MTLVertexFormatHalf2;
-			case NkVertexFormat::NK_RGBA16_FLOAT:
+			case NkVertexFormat::NK_GPUFormat_RGBA16_Float:
 				return MTLVertexFormatHalf4;
-			case NkVertexFormat::NK_RGBA8_UNORM:
-			case NkVertexFormat::NK_R8G8B8A8_UNORM_PACKED:
+			case NkVertexFormat::NK_GPUFormat_RGBA8_Unorm:
+			case NkVertexFormat::NK_GPUFormat_R8G8B8A8_Unorm_Packed:
 				return MTLVertexFormatUChar4Normalized;
-			case NkVertexFormat::NK_RGBA8_SNORM:
+			case NkVertexFormat::NK_GPUFormat_RGBA8_Snorm:
 				return MTLVertexFormatChar4Normalized;
-			case NkVertexFormat::NK_R32_UINT:
+			case NkVertexFormat::NK_GPUFormat_R32_Uint:
 				return MTLVertexFormatUInt;
-			case NkVertexFormat::NK_RG32_UINT:
+			case NkVertexFormat::NK_GPUFormat_RG32_Uint:
 				return MTLVertexFormatUInt2;
-			case NkVertexFormat::NK_RGB32_UINT:
+			case NkVertexFormat::NK_GPUFormat_RGB32_Uint:
 				return MTLVertexFormatUInt3;
-			case NkVertexFormat::NK_RGBA32_UINT:
+			case NkVertexFormat::NK_GPUFormat_RGBA32_Uint:
 				return MTLVertexFormatUInt4;
-			case NkVertexFormat::NK_R32_SINT:
+			case NkVertexFormat::NK_GPUFormat_R32_Sint:
 				return MTLVertexFormatInt;
-			case NkVertexFormat::NK_RG32_SINT:
+			case NkVertexFormat::NK_GPUFormat_RG32_Sint:
 				return MTLVertexFormatInt2;
-			case NkVertexFormat::NK_RGBA32_SINT:
+			case NkVertexFormat::NK_GPUFormat_RGBA32_Sint:
 				return MTLVertexFormatInt4;
-			case NkVertexFormat::NK_RGBA16_UINT:
+			case NkVertexFormat::NK_GPUFormat_RGBA16_Uint:
 				return MTLVertexFormatUShort4;
-			case NkVertexFormat::NK_RGBA8_UINT:
+			case NkVertexFormat::NK_GPUFormat_RGBA8_Uint:
 				return MTLVertexFormatUChar4;
-			case NkVertexFormat::NK_RGBA8_SINT:
+			case NkVertexFormat::NK_GPUFormat_RGBA8_Sint:
 				return MTLVertexFormatChar4;
-			case NkVertexFormat::NK_RG8_UNORM:
+			case NkVertexFormat::NK_GPUFormat_RG8_Unorm:
 				return MTLVertexFormatUChar2Normalized;
-			case NkVertexFormat::NK_R16_FLOAT:
+			case NkVertexFormat::NK_GPUFormat_R16_Float:
 				return MTLVertexFormatHalf;
-			case NkVertexFormat::NK_A2B10G10R10_UNORM:
+			case NkVertexFormat::NK_GPUFormat_A2B10G10R10_Unorm:
 				return MTLVertexFormatUInt1010102Normalized;
 			default:
 				// Un format non traduit se DIT : Float3 en silence donnait des
@@ -321,13 +321,13 @@ namespace nkentseu {
 		// et Vulkan). Il etait code en dur en sRGB : l'interface NKGui, ecrite pour
 		// une chaine non sRGB, serait sortie delavee sur Metal seulement.
 		switch (init.context.swapchainFormat) {
-			case NkSwapchainFormat::NK_SWAPCHAIN_BGRA8_SRGB:
-			case NkSwapchainFormat::NK_SWAPCHAIN_RGBA8_SRGB:
-				mSwapFormat = NkGPUFormat::NK_BGRA8_SRGB;
+			case NkSwapchainFormat::NK_SwapchainFormat_BGRA8_SRGB:
+			case NkSwapchainFormat::NK_SwapchainFormat_RGBA8_SRGB:
+				mSwapFormat = NkGPUFormat::NK_GPUFormat_BGRA8_SRGB;
 				break;
 			default:
 				// CAMetalLayer n'accepte pas RGBA8 : BGRA8 est son equivalent.
-				mSwapFormat = NkGPUFormat::NK_BGRA8_UNORM;
+				mSwapFormat = NkGPUFormat::NK_GPUFormat_BGRA8_Unorm;
 				break;
 		}
 
@@ -434,7 +434,7 @@ namespace nkentseu {
 		// Memoire unifiee (Apple Silicon, et le GPU paravirtualise de la CI) : un
 		// tampon partage ne coute rien de plus, et MapBuffer marche dessus. Le
 		// stockage prive ne sert qu'aux GPU a memoire dediee.
-		if (desc.usage == NkResourceUsage::NK_DEFAULT && !mDevice.hasUnifiedMemory)
+		if (desc.usage == NkResourceUsage::NK_ResourceUsage_Default && !mDevice.hasUnifiedMemory)
 			opts = MTLResourceStorageModePrivate;
 
 		id<MTLBuffer> buf = [mDevice newBufferWithLength:(NSUInteger)desc.sizeBytes options:opts];
@@ -565,19 +565,19 @@ namespace nkentseu {
 		td.storageMode = MTLStorageModePrivate;
 
 		td.usage = MTLTextureUsageUnknown;
-		if (NkHasFlag(desc.bindFlags, NkBindFlags::NK_SHADER_RESOURCE))
+		if (NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Shader_Resource))
 			td.usage |= MTLTextureUsageShaderRead;
-		if (NkHasFlag(desc.bindFlags, NkBindFlags::NK_RENDER_TARGET))
+		if (NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Render_Target))
 			td.usage |= MTLTextureUsageRenderTarget;
-		if (NkHasFlag(desc.bindFlags, NkBindFlags::NK_DEPTH_STENCIL))
+		if (NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Depth_Stencil))
 			td.usage |= MTLTextureUsageRenderTarget;
-		if (NkHasFlag(desc.bindFlags, NkBindFlags::NK_UNORDERED_ACCESS))
+		if (NkHasFlag(desc.bindFlags, NkBindFlags::NK_BindFlags_Unordered_Access))
 			td.usage |= MTLTextureUsageShaderWrite;
 		if (td.usage == MTLTextureUsageUnknown)
 			td.usage = MTLTextureUsageShaderRead | MTLTextureUsageRenderTarget;
 
 		switch (desc.type) {
-			case NkTextureType::NK_CUBE: {
+			case NkTextureType::NK_TextureType_Cube: {
 				// ⚠️ Les six faces d'un cube NE SONT PAS des couches en Metal :
 				//    arrayLength compte des CUBES. Recopier arrayLayers (6) donnait
 				//    « MTLTextureTypeCube requires that arrayLength is 1 » -- une
@@ -588,10 +588,10 @@ namespace nkentseu {
 				td.textureType = (td.arrayLength > 1) ? MTLTextureTypeCubeArray : MTLTextureTypeCube;
 				break;
 			}
-			case NkTextureType::NK_TEX3D:
+			case NkTextureType::NK_TextureType_Tex_3D:
 				td.textureType = MTLTextureType3D;
 				break;
-			case NkTextureType::NK_TEX2D_ARRAY:
+			case NkTextureType::NK_TextureType_Tex_2D_Array:
 				td.textureType = MTLTextureType2DArray;
 				break;
 			default:
@@ -936,9 +936,9 @@ namespace nkentseu {
 		// DX11/DX12 (FrontCounterClockwise = !CCW) l'inversent deja ; sans cela,
 		// Metal cullait les faces AVANT : on voyait l'interieur des objets, eclaire
 		// par en dessous (CI du 2026-10-01, sphere de Tuto03).
-		p.frontFaceCCW = d.rasterizer.frontFace != NkFrontFace::NK_CCW;
-		p.cullMode = d.rasterizer.cullMode == NkCullMode::NK_NONE	 ? 0
-					 : d.rasterizer.cullMode == NkCullMode::NK_FRONT ? 1
+		p.frontFaceCCW = d.rasterizer.frontFace != NkFrontFace::NK_FrontFace_CCW;
+		p.cullMode = d.rasterizer.cullMode == NkCullMode::NK_CullMode_None	 ? 0
+					 : d.rasterizer.cullMode == NkCullMode::NK_CullMode_Front ? 1
 																	 : 2;
 		p.depthBiasConst = d.rasterizer.depthBiasConst;
 		p.depthBiasSlope = d.rasterizer.depthBiasSlope;
@@ -1011,11 +1011,11 @@ namespace nkentseu {
 			pd.vertexDescriptor = vd;
 		}
 		switch (d.topology) {
-			case NkPrimitiveTopology::NK_POINT_LIST:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Point_List:
 				pd.inputPrimitiveTopology = MTLPrimitiveTopologyClassPoint;
 				break;
-			case NkPrimitiveTopology::NK_LINE_LIST:
-			case NkPrimitiveTopology::NK_LINE_STRIP:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Line_List:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Line_Strip:
 				pd.inputPrimitiveTopology = MTLPrimitiveTopologyClassLine;
 				break;
 			default:

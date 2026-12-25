@@ -370,7 +370,7 @@ namespace nkentseu {
 		glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, dstId, (GLint)r.dstMip);
 		glBlitFramebuffer((GLint)r.srcX, (GLint)r.srcY, (GLint)(r.srcX + r.width), (GLint)(r.srcY + r.height),
 						  (GLint)r.dstX, (GLint)r.dstY, (GLint)(r.dstX + r.width), (GLint)(r.dstY + r.height),
-						  GL_COLOR_BUFFER_BIT, filter == NkFilter::NK_NEAREST ? GL_NEAREST : GL_LINEAR);
+						  GL_COLOR_BUFFER_BIT, filter == NkFilter::NK_Filter_Nearest ? GL_NEAREST : GL_LINEAR);
 		glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
 		glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
 #else
@@ -379,7 +379,7 @@ namespace nkentseu {
 		glBlitNamedFramebuffer(srcFBO, dstFBO, (GLint)r.srcX, (GLint)r.srcY, (GLint)(r.srcX + r.width),
 							   (GLint)(r.srcY + r.height), (GLint)r.dstX, (GLint)r.dstY, (GLint)(r.dstX + r.width),
 							   (GLint)(r.dstY + r.height), GL_COLOR_BUFFER_BIT,
-							   filter == NkFilter::NK_NEAREST ? GL_NEAREST : GL_LINEAR);
+							   filter == NkFilter::NK_Filter_Nearest ? GL_NEAREST : GL_LINEAR);
 #endif
 
 		glDeleteFramebuffers(1, &srcFBO);

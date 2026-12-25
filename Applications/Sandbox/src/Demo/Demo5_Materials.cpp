@@ -737,7 +737,7 @@ namespace nkentseu {
 				NkTextureCreateDesc texDesc;
 				texDesc.width = TS;
 				texDesc.height = TS;
-				texDesc.format = NkGPUFormat::NK_RGBA8_UNORM;
+				texDesc.format = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 				texDesc.pixels = st->paintTexData.Data();
 				texDesc.srgb = true;
 				texDesc.debugName = "Demo5_PaintTex";
@@ -974,7 +974,7 @@ namespace nkentseu {
 				if (texLib) {
 					NkTextureAsset texAsset;
 					texAsset.sourceFilePath = NkString("Resources/NKRenderer/Textures/vracs/awesomeface.png");
-					texAsset.targetFormat = NkGPUFormat::NK_RGBA8_UNORM;
+					texAsset.targetFormat = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 					texAsset.generateMips = true;
 					texAsset.sRGB = true;
 

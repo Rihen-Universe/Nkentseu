@@ -203,13 +203,13 @@ int main() {
 		// RHI aujourd'hui. Le refus doit venir d'ici, pas d'un pas de ligne nul
 		// calcule trois couches plus bas.
 		const NkGPUFormat f = NkTextureLibrary::FormatGpuDepuisCode(NKTEXFMT_BC7_UNORM);
-		std::snprintf(d, sizeof(d), "BC7 -> %s", f == NkGPUFormat::NK_UNDEFINED ? "NK_UNDEFINED (refuse)" : "un format");
-		Verdict("refus / un format par blocs est refuse a l'entree", f == NkGPUFormat::NK_UNDEFINED, d);
+		std::snprintf(d, sizeof(d), "BC7 -> %s", f == NkGPUFormat::NK_GPUFormat_Undefined ? "NK_UNDEFINED (refuse)" : "un format");
+		Verdict("refus / un format par blocs est refuse a l'entree", f == NkGPUFormat::NK_GPUFormat_Undefined, d);
 
 		const NkGPUFormat g = NkTextureLibrary::FormatGpuDepuisCode(NKTEXFMT_RGBA8_SRGB);
 		std::snprintf(d, sizeof(d), "RGBA8_SRGB -> %s",
-					  g == NkGPUFormat::NK_RGBA8_SRGB ? "NK_RGBA8_SRGB (accepte)" : "REFUSE (faux)");
-		Verdict("refus / contre-epreuve : un format livre est accepte", g == NkGPUFormat::NK_RGBA8_SRGB, d);
+					  g == NkGPUFormat::NK_GPUFormat_RGBA8_SRGB ? "NK_RGBA8_SRGB (accepte)" : "REFUSE (faux)");
+		Verdict("refus / contre-epreuve : un format livre est accepte", g == NkGPUFormat::NK_GPUFormat_RGBA8_SRGB, d);
 	}
 
 	// -- 7. DE BOUT EN BOUT, sur un vrai PNG du depot, par le chemin EXACT du
@@ -603,7 +603,7 @@ int main() {
 	// l'arithmetique qui remplace ce calcul.
 	{
 		// BC1 : 4x4 pixels dans 8 octets.
-		const NkGPUFormat bc1 = NkGPUFormat::NK_BC1_RGB_UNORM;
+		const NkGPUFormat bc1 = NkGPUFormat::NK_GPUFormat_BC1_RGB_Unorm;
 		std::snprintf(d, sizeof(d), "IsBlockCompressed(BC1)=%d, bytesPerBlock=%u",
 					  NkFormatIsBlockCompressed(bc1) ? 1 : 0, NkFormatBytesPerBlock(bc1));
 		Verdict("blocs / BC1 reconnu comme format par blocs", NkFormatIsBlockCompressed(bc1) &&
@@ -617,7 +617,7 @@ int main() {
 
 		// 64x64 = 16x16 blocs = 2048 octets. Un RGBA8 en ferait 16384 : x8.
 		const uint64 t64 = NkFormatImageSize(bc1, 64u, 64u);
-		const uint64 tRgba = NkFormatImageSize(NkGPUFormat::NK_RGBA8_UNORM, 64u, 64u);
+		const uint64 tRgba = NkFormatImageSize(NkGPUFormat::NK_GPUFormat_RGBA8_Unorm, 64u, 64u);
 		std::snprintf(d, sizeof(d), "BC1 %llu o contre RGBA8 %llu o, rapport %.1f (attendu 8)",
 					  (unsigned long long)t64, (unsigned long long)tRgba, double(tRgba) / double(t64));
 		Verdict("blocs / taille d'image BC1 = 1/8 du RGBA8", t64 == 2048u && tRgba == 16384u, d);
@@ -637,7 +637,7 @@ int main() {
 		// CONTRE-EPREUVE : sur un format LINEAIRE, la meme fonction doit rendre
 		// l'arithmetique ordinaire. Sans elle, une fonction qui rendrait toujours
 		// une taille de bloc passerait tout ce qui precede.
-		const uint32 pitchRgba = NkFormatRowPitch(NkGPUFormat::NK_RGBA8_UNORM, 64u);
+		const uint32 pitchRgba = NkFormatRowPitch(NkGPUFormat::NK_GPUFormat_RGBA8_Unorm, 64u);
 		std::snprintf(d, sizeof(d), "rowPitch(RGBA8, 64) = %u (attendu 256)", pitchRgba);
 		Verdict("blocs / contre-epreuve : un format lineaire reste lineaire", pitchRgba == 256u, d);
 
@@ -728,8 +728,8 @@ int main() {
 				// Et le RHI l'accepte a l'entree, maintenant.
 				const NkGPUFormat g = NkTextureLibrary::FormatGpuDepuisCode(NKTEXFMT_BC1_RGB_SRGB);
 				std::snprintf(d, sizeof(d), "BC1_SRGB -> %s",
-							  g == NkGPUFormat::NK_BC1_RGB_SRGB ? "NK_BC1_RGB_SRGB (accepte)" : "REFUSE");
-				Verdict("BC1 / le RHI accepte le format a l'entree", g == NkGPUFormat::NK_BC1_RGB_SRGB, d);
+							  g == NkGPUFormat::NK_GPUFormat_BC1_RGB_SRGB ? "NK_BC1_RGB_SRGB (accepte)" : "REFUSE");
+				Verdict("BC1 / le RHI accepte le format a l'entree", g == NkGPUFormat::NK_GPUFormat_BC1_RGB_SRGB, d);
 			}
 		}
 

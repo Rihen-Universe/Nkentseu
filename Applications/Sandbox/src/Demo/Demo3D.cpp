@@ -2278,7 +2278,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 			d.width = S;
 			d.height = S;
 			d.depth = 1;
-			d.format = NkGPUFormat::NK_RGBA8_UNORM;
+			d.format = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 			d.isCubemap = true;
 			d.mipLevels = 1;
 			d.debugName = "Demo3D_LanternCube";
@@ -2335,7 +2335,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 			d.width = W;
 			d.height = H;
 			d.mipLevels = 1;
-			d.format = NkGPUFormat::NK_RGBA8_UNORM;
+			d.format = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 			d.debugName = "Demo3D_WindowCookie";
 			return texLib->Create(d);
 		}
@@ -3129,7 +3129,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 								td.width = (uint32)src.Width();
 								td.height = (uint32)src.Height();
 								td.depth = 1;
-								td.format = NkGPUFormat::NK_RGBA8_UNORM;
+								td.format = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 								td.srgb = srgb;
 								td.genMips = true;
 								td.debugName = nom;
@@ -10244,7 +10244,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							NkTextureCreateDesc td;
 							td.width = FW;
 							td.height = FH;
-							td.format = NkGPUFormat::NK_RGBA8_UNORM;
+							td.format = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 							td.debugName = "NK_FIRE_PROBE";
 							sTex = texLib->Create(td);
 							sPret = sTex.IsValid();

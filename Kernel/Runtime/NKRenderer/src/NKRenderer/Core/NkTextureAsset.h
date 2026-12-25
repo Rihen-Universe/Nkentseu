@@ -45,10 +45,10 @@ namespace nkentseu {
 				// Le loader read ce fichier via NkImage::Load() qui auto-detecte.
 				NkString sourceFilePath;
 
-				// Format GPU cible. NK_RGBA8_UNORM pour albedo/normal/orm classiques,
-				// NK_RGBA16_FLOAT pour HDR/specular/emission, NK_BC* compressé pour
+				// Format GPU cible. NK_GPUFormat_RGBA8_Unorm pour albedo/normal/orm classiques,
+				// NK_GPUFormat_RGBA16_Float pour HDR/specular/emission, NK_BC* compressé pour
 				// optimisation (compression a faire lors de l'import si supporte).
-				NkGPUFormat targetFormat = NkGPUFormat::NK_RGBA8_UNORM;
+				NkGPUFormat targetFormat = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 
 				// Generation auto des mipmaps (recommande pour samplers minLOD).
 				bool generateMips = true;

@@ -27,9 +27,9 @@ namespace nkentseu {
 	/** @brief Description d'un tampon GPU : taille, rôle, usage, drapeaux de liaison et données initiales. */
 	struct NkBufferDesc {
 			uint64 sizeBytes = 0;
-			NkBufferType type = NkBufferType::NK_VERTEX;
-			NkResourceUsage usage = NkResourceUsage::NK_DEFAULT;
-			NkBindFlags bindFlags = NkBindFlags::NK_NONE;
+			NkBufferType type = NkBufferType::NK_BufferType_Vertex;
+			NkResourceUsage usage = NkResourceUsage::NK_ResourceUsage_Default;
+			NkBindFlags bindFlags = NkBindFlags::NK_BindFlags_None;
 			const void *initialData = nullptr; // nullptr = non initialisé
 			const char *debugName = nullptr;
 
@@ -38,69 +38,69 @@ namespace nkentseu {
 			 * @brief Tampon de sommets immuable, rempli à la création.
 			 * @param sz   Taille en octets.
 			 * @param data Données initiales (nullptr : non initialisé).
-			 * @return La description (usage NK_IMMUTABLE, liaison NK_VERTEX_BUFFER).
+			 * @return La description (usage NK_ResourceUsage_Immutable, liaison NK_BindFlags_Vertex_Buffer).
 			 */
 			static NkBufferDesc Vertex(uint64 sz, const void *data = nullptr) {
-				return {sz, NkBufferType::NK_VERTEX, NkResourceUsage::NK_IMMUTABLE, NkBindFlags::NK_VERTEX_BUFFER,
+				return {sz, NkBufferType::NK_BufferType_Vertex, NkResourceUsage::NK_ResourceUsage_Immutable, NkBindFlags::NK_BindFlags_Vertex_Buffer,
 						data};
 			}
 
 			/**
-			 * @brief Tampon de sommets que le CPU réécrit (usage NK_UPLOAD).
+			 * @brief Tampon de sommets que le CPU réécrit (usage NK_ResourceUsage_Upload).
 			 * @param sz Taille en octets.
 			 * @return La description.
 			 */
 			static NkBufferDesc VertexDynamic(uint64 sz) {
-				return {sz, NkBufferType::NK_VERTEX, NkResourceUsage::NK_UPLOAD, NkBindFlags::NK_VERTEX_BUFFER};
+				return {sz, NkBufferType::NK_BufferType_Vertex, NkResourceUsage::NK_ResourceUsage_Upload, NkBindFlags::NK_BindFlags_Vertex_Buffer};
 			}
 
 			/**
 			 * @brief Tampon d'indices immuable, rempli à la création.
 			 * @param sz   Taille en octets.
 			 * @param data Données initiales (nullptr : non initialisé).
-			 * @return La description (usage NK_IMMUTABLE, liaison NK_INDEX_BUFFER).
+			 * @return La description (usage NK_ResourceUsage_Immutable, liaison NK_BindFlags_Index_Buffer).
 			 */
 			static NkBufferDesc Index(uint64 sz, const void *data = nullptr) {
-				return {sz, NkBufferType::NK_INDEX, NkResourceUsage::NK_IMMUTABLE, NkBindFlags::NK_INDEX_BUFFER, data};
+				return {sz, NkBufferType::NK_BufferType_Index, NkResourceUsage::NK_ResourceUsage_Immutable, NkBindFlags::NK_BindFlags_Index_Buffer, data};
 			}
 
 			/**
-			 * @brief Tampon d'indices que le CPU réécrit (usage NK_UPLOAD).
+			 * @brief Tampon d'indices que le CPU réécrit (usage NK_ResourceUsage_Upload).
 			 * @param sz Taille en octets.
 			 * @return La description.
 			 */
 			static NkBufferDesc IndexDynamic(uint64 sz) {
-				return {sz, NkBufferType::NK_INDEX, NkResourceUsage::NK_UPLOAD, NkBindFlags::NK_INDEX_BUFFER};
+				return {sz, NkBufferType::NK_BufferType_Index, NkResourceUsage::NK_ResourceUsage_Upload, NkBindFlags::NK_BindFlags_Index_Buffer};
 			}
 
 			/**
-			 * @brief Tampon d'uniformes (constantes) que le CPU réécrit (usage NK_UPLOAD).
+			 * @brief Tampon d'uniformes (constantes) que le CPU réécrit (usage NK_ResourceUsage_Upload).
 			 * @param sz Taille en octets.
 			 * @return La description (liaison NK_UNIFORM_BUFFER).
 			 */
 			static NkBufferDesc Uniform(uint64 sz) {
-				return {sz, NkBufferType::NK_UNIFORM, NkResourceUsage::NK_UPLOAD, NkBindFlags::NK_UNIFORM_BUFFER};
+				return {sz, NkBufferType::NK_BufferType_Uniform, NkResourceUsage::NK_ResourceUsage_Upload, NkBindFlags::NK_BindFlags_Uniform_Buffer};
 			}
 
 			/**
 			 * @brief Tampon de stockage, lu et écrit par les nuanceurs (SSBO ou UAV).
 			 * @param sz      Taille en octets.
-			 * @param cpuRead Vrai pour que le CPU puisse relire le tampon (usage NK_READBACK au lieu de NK_DEFAULT).
-			 * @return La description (liaisons NK_STORAGE_BUFFER et NK_UNORDERED_ACCESS).
+			 * @param cpuRead Vrai pour que le CPU puisse relire le tampon (usage NK_ResourceUsage_Readback au lieu de NK_ResourceUsage_Default).
+			 * @return La description (liaisons NK_BindFlags_Storage_Buffer et NK_BindFlags_Unordered_Access).
 			 */
 			static NkBufferDesc Storage(uint64 sz, bool cpuRead = false) {
-				NkResourceUsage usage = cpuRead ? NkResourceUsage::NK_READBACK : NkResourceUsage::NK_DEFAULT;
-				return {sz, NkBufferType::NK_STORAGE, usage,
-						NkBindFlags::NK_STORAGE_BUFFER | NkBindFlags::NK_UNORDERED_ACCESS};
+				NkResourceUsage usage = cpuRead ? NkResourceUsage::NK_ResourceUsage_Readback : NkResourceUsage::NK_ResourceUsage_Default;
+				return {sz, NkBufferType::NK_BufferType_Storage, usage,
+						NkBindFlags::NK_BindFlags_Storage_Buffer | NkBindFlags::NK_BindFlags_Unordered_Access};
 			}
 
 			/**
 			 * @brief Tampon de transit que le CPU remplit avant une copie vers le GPU.
 			 * @param sz Taille en octets.
-			 * @return La description (type NK_STAGING, usage NK_UPLOAD, sans liaison).
+			 * @return La description (type NK_BufferType_Staging, usage NK_ResourceUsage_Upload, sans liaison).
 			 */
 			static NkBufferDesc Staging(uint64 sz) {
-				return {sz, NkBufferType::NK_STAGING, NkResourceUsage::NK_UPLOAD, NkBindFlags::NK_NONE};
+				return {sz, NkBufferType::NK_BufferType_Staging, NkResourceUsage::NK_ResourceUsage_Upload, NkBindFlags::NK_BindFlags_None};
 			}
 	};
 
@@ -112,16 +112,16 @@ namespace nkentseu {
 	 * @note mipLevels = 0 demande toute la chaîne de mips ; rowPitch = 0 laisse le RHI calculer le pas.
 	 */
 	struct NkTextureDesc {
-			NkTextureType type = NkTextureType::NK_TEX2D;
-			NkGPUFormat format = NkGPUFormat::NK_RGBA8_UNORM;
+			NkTextureType type = NkTextureType::NK_TextureType_Tex_2D;
+			NkGPUFormat format = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 			uint32 width = 1;
 			uint32 height = 1;
 			uint32 depth = 1;		// 1 pour Tex1D/Tex2D/Cube
 			uint32 arrayLayers = 1; // 6 pour Cubemap
 			uint32 mipLevels = 1;	// 0 = génère toute la chaîne
-			NkSampleCount samples = NkSampleCount::NK_S1;
-			NkBindFlags bindFlags = NkBindFlags::NK_SHADER_RESOURCE;
-			NkResourceUsage usage = NkResourceUsage::NK_DEFAULT;
+			NkSampleCount samples = NkSampleCount::NK_SampleCount_S1;
+			NkBindFlags bindFlags = NkBindFlags::NK_BindFlags_Shader_Resource;
+			NkResourceUsage usage = NkResourceUsage::NK_ResourceUsage_Default;
 			const void *initialData = nullptr; // données du mip 0, layer 0
 			uint32 rowPitch = 0;			   // 0 = auto calculé
 			const char *debugName = nullptr;
@@ -140,9 +140,9 @@ namespace nkentseu {
 			 * @param mips Nombre de niveaux de mip (0 : toute la chaîne).
 			 * @return La description.
 			 */
-			static NkTextureDesc Tex2D(uint32 w, uint32 h, NkGPUFormat fmt = NkGPUFormat::NK_RGBA8_SRGB,
+			static NkTextureDesc Tex2D(uint32 w, uint32 h, NkGPUFormat fmt = NkGPUFormat::NK_GPUFormat_RGBA8_SRGB,
 									   uint32 mips = 1) {
-				return {NkTextureType::NK_TEX2D, fmt, w, h, 1, 1, mips};
+				return {NkTextureType::NK_TextureType_Tex_2D, fmt, w, h, 1, 1, mips};
 			}
 
 			/**
@@ -151,18 +151,18 @@ namespace nkentseu {
 			 * @param h    Hauteur en pixels.
 			 * @param fmt  Format (RGBA8 sRGB par défaut).
 			 * @param msaa Nombre d'échantillons par pixel.
-			 * @return La description (un seul mip, liaisons NK_RENDER_TARGET et NK_SHADER_RESOURCE).
+			 * @return La description (un seul mip, liaisons NK_BindFlags_Render_Target et NK_BindFlags_Shader_Resource).
 			 */
-			static NkTextureDesc RenderTarget(uint32 w, uint32 h, NkGPUFormat fmt = NkGPUFormat::NK_RGBA8_SRGB,
-											  NkSampleCount msaa = NkSampleCount::NK_S1) {
+			static NkTextureDesc RenderTarget(uint32 w, uint32 h, NkGPUFormat fmt = NkGPUFormat::NK_GPUFormat_RGBA8_SRGB,
+											  NkSampleCount msaa = NkSampleCount::NK_SampleCount_S1) {
 				NkTextureDesc d;
-				d.type = NkTextureType::NK_TEX2D;
+				d.type = NkTextureType::NK_TextureType_Tex_2D;
 				d.format = fmt;
 				d.width = w;
 				d.height = h;
 				d.mipLevels = 1;
 				d.samples = msaa;
-				d.bindFlags = NkBindFlags::NK_RENDER_TARGET | NkBindFlags::NK_SHADER_RESOURCE;
+				d.bindFlags = NkBindFlags::NK_BindFlags_Render_Target | NkBindFlags::NK_BindFlags_Shader_Resource;
 				return d;
 			}
 
@@ -172,18 +172,18 @@ namespace nkentseu {
 			 * @param h    Hauteur en pixels.
 			 * @param fmt  Format de profondeur (D32 par défaut).
 			 * @param msaa Nombre d'échantillons par pixel.
-			 * @return La description (un seul mip, liaisons NK_DEPTH_STENCIL et NK_SHADER_RESOURCE).
+			 * @return La description (un seul mip, liaisons NK_BindFlags_Depth_Stencil et NK_BindFlags_Shader_Resource).
 			 */
-			static NkTextureDesc DepthStencil(uint32 w, uint32 h, NkGPUFormat fmt = NkGPUFormat::NK_D32_FLOAT,
-											  NkSampleCount msaa = NkSampleCount::NK_S1) {
+			static NkTextureDesc DepthStencil(uint32 w, uint32 h, NkGPUFormat fmt = NkGPUFormat::NK_GPUFormat_D32_Float,
+											  NkSampleCount msaa = NkSampleCount::NK_SampleCount_S1) {
 				NkTextureDesc d;
-				d.type = NkTextureType::NK_TEX2D;
+				d.type = NkTextureType::NK_TextureType_Tex_2D;
 				d.format = fmt;
 				d.width = w;
 				d.height = h;
 				d.mipLevels = 1;
 				d.samples = msaa;
-				d.bindFlags = NkBindFlags::NK_DEPTH_STENCIL | NkBindFlags::NK_SHADER_RESOURCE;
+				d.bindFlags = NkBindFlags::NK_BindFlags_Depth_Stencil | NkBindFlags::NK_BindFlags_Shader_Resource;
 				return d;
 			}
 
@@ -194,9 +194,9 @@ namespace nkentseu {
 			 * @param mips Nombre de niveaux de mip (0 par défaut : toute la chaîne).
 			 * @return La description (6 couches).
 			 */
-			static NkTextureDesc Cubemap(uint32 sz, NkGPUFormat fmt = NkGPUFormat::NK_RGBA16_FLOAT, uint32 mips = 0) {
-				return {NkTextureType::NK_CUBE,			fmt, sz, sz, 1, 6, mips, NkSampleCount::NK_S1,
-						NkBindFlags::NK_SHADER_RESOURCE};
+			static NkTextureDesc Cubemap(uint32 sz, NkGPUFormat fmt = NkGPUFormat::NK_GPUFormat_RGBA16_Float, uint32 mips = 0) {
+				return {NkTextureType::NK_TextureType_Cube,			fmt, sz, sz, 1, 6, mips, NkSampleCount::NK_SampleCount_S1,
+						NkBindFlags::NK_BindFlags_Shader_Resource};
 			}
 
 			/**
@@ -205,18 +205,18 @@ namespace nkentseu {
 			 * @param h   Hauteur en pixels.
 			 * @param d2  Profondeur en pixels.
 			 * @param fmt Format (R32 flottant par défaut).
-			 * @return La description (un seul mip, liaisons NK_SHADER_RESOURCE et NK_UNORDERED_ACCESS).
+			 * @return La description (un seul mip, liaisons NK_BindFlags_Shader_Resource et NK_BindFlags_Unordered_Access).
 			 */
-			static NkTextureDesc Tex3D(uint32 w, uint32 h, uint32 d2, NkGPUFormat fmt = NkGPUFormat::NK_R32_FLOAT) {
-				return {NkTextureType::NK_TEX3D,
+			static NkTextureDesc Tex3D(uint32 w, uint32 h, uint32 d2, NkGPUFormat fmt = NkGPUFormat::NK_GPUFormat_R32_Float) {
+				return {NkTextureType::NK_TextureType_Tex_3D,
 						fmt,
 						w,
 						h,
 						d2,
 						1,
 						1,
-						NkSampleCount::NK_S1,
-						NkBindFlags::NK_SHADER_RESOURCE | NkBindFlags::NK_UNORDERED_ACCESS};
+						NkSampleCount::NK_SampleCount_S1,
+						NkBindFlags::NK_BindFlags_Shader_Resource | NkBindFlags::NK_BindFlags_Unordered_Access};
 			}
 	};
 
@@ -225,19 +225,19 @@ namespace nkentseu {
 	// =============================================================================
 	/** @brief Description d'un échantillonneur : filtres, adressage, plage de LOD, anisotropie et comparaison. */
 	struct NkSamplerDesc {
-			NkFilter magFilter = NkFilter::NK_LINEAR;
-			NkFilter minFilter = NkFilter::NK_LINEAR;
-			NkMipFilter mipFilter = NkMipFilter::NK_LINEAR;
-			NkAddressMode addressU = NkAddressMode::NK_REPEAT;
-			NkAddressMode addressV = NkAddressMode::NK_REPEAT;
-			NkAddressMode addressW = NkAddressMode::NK_REPEAT;
+			NkFilter magFilter = NkFilter::NK_Filter_Linear;
+			NkFilter minFilter = NkFilter::NK_Filter_Linear;
+			NkMipFilter mipFilter = NkMipFilter::NK_MipFilter_Linear;
+			NkAddressMode addressU = NkAddressMode::NK_AddressMode_Repeat;
+			NkAddressMode addressV = NkAddressMode::NK_AddressMode_Repeat;
+			NkAddressMode addressW = NkAddressMode::NK_AddressMode_Repeat;
 			float32 mipLodBias = 0.f;
 			float32 minLod = -1000.f;
 			float32 maxLod = 1000.f;
 			float32 maxAnisotropy = 1.f; // 1 = off, 16 = max
 			bool compareEnable = false;
-			NkCompareOp compareOp = NkCompareOp::NK_LESS_EQUAL;
-			NkBorderColor borderColor = NkBorderColor::NK_TRANSPARENT_BLACK;
+			NkCompareOp compareOp = NkCompareOp::NK_CompareOp_Less_Equal;
+			NkBorderColor borderColor = NkBorderColor::NK_BorderColor_Transparent_Black;
 
 			// Presets
 			/**
@@ -254,9 +254,9 @@ namespace nkentseu {
 			 */
 			static NkSamplerDesc Nearest() {
 				NkSamplerDesc d;
-				d.magFilter = NkFilter::NK_NEAREST;
-				d.minFilter = NkFilter::NK_NEAREST;
-				d.mipFilter = NkMipFilter::NK_NEAREST;
+				d.magFilter = NkFilter::NK_Filter_Nearest;
+				d.minFilter = NkFilter::NK_Filter_Nearest;
+				d.mipFilter = NkMipFilter::NK_MipFilter_Nearest;
 				return d;
 			}
 
@@ -277,10 +277,10 @@ namespace nkentseu {
 			 */
 			static NkSamplerDesc Shadow() {
 				NkSamplerDesc d;
-				d.addressU = d.addressV = d.addressW = NkAddressMode::NK_CLAMP_TO_EDGE;
+				d.addressU = d.addressV = d.addressW = NkAddressMode::NK_AddressMode_Clamp_To_Edge;
 				d.compareEnable = true;
-				d.compareOp = NkCompareOp::NK_LESS_EQUAL;
-				d.borderColor = NkBorderColor::NK_OPAQUE_WHITE;
+				d.compareOp = NkCompareOp::NK_CompareOp_Less_Equal;
+				d.borderColor = NkBorderColor::NK_BorderColor_Opaque_White;
 				return d;
 			}
 
@@ -290,7 +290,7 @@ namespace nkentseu {
 			 */
 			static NkSamplerDesc Clamp() {
 				NkSamplerDesc d;
-				d.addressU = d.addressV = d.addressW = NkAddressMode::NK_CLAMP_TO_EDGE;
+				d.addressU = d.addressV = d.addressW = NkAddressMode::NK_AddressMode_Clamp_To_Edge;
 				return d;
 			}
 	};
@@ -302,7 +302,7 @@ namespace nkentseu {
 	struct NkVertexAttribute {
 			uint32 location = 0; // slot dans le shader
 			uint32 binding = 0;	 // quel vertex buffer stream
-			NkVertexFormat format = NkGPUFormat::NK_RGB32_FLOAT;
+			NkVertexFormat format = NkGPUFormat::NK_GPUFormat_RGB32_Float;
 			uint32 offset = 0;					// offset dans le stride
 			const char *semanticName = nullptr; // pour DX11 (POSITION, NORMAL, etc.)
 			uint32 semanticIdx = 0;
@@ -440,9 +440,9 @@ namespace nkentseu {
 	// =============================================================================
 	/** @brief État de rastérisation : remplissage, faces écartées, sens de la face avant, biais de profondeur. */
 	struct NkRasterizerDesc {
-			NkFillMode fillMode = NkFillMode::NK_SOLID;
-			NkCullMode cullMode = NkCullMode::NK_BACK;
-			NkFrontFace frontFace = NkFrontFace::NK_CCW;
+			NkFillMode fillMode = NkFillMode::NK_FillMode_Solid;
+			NkCullMode cullMode = NkCullMode::NK_CullMode_Back;
+			NkFrontFace frontFace = NkFrontFace::NK_FrontFace_CCW;
 			bool depthClip = true;
 			bool scissorTest = false;
 			bool multisampleEnable = false;
@@ -465,7 +465,7 @@ namespace nkentseu {
 			 */
 			static NkRasterizerDesc NoCull() {
 				NkRasterizerDesc d;
-				d.cullMode = NkCullMode::NK_NONE;
+				d.cullMode = NkCullMode::NK_CullMode_None;
 				return d;
 			}
 
@@ -475,7 +475,7 @@ namespace nkentseu {
 			 */
 			static NkRasterizerDesc Wireframe() {
 				NkRasterizerDesc d;
-				d.fillMode = NkFillMode::NK_WIREFRAME;
+				d.fillMode = NkFillMode::NK_FillMode_Wireframe;
 				return d;
 			}
 
@@ -488,7 +488,7 @@ namespace nkentseu {
 				d.depthBiasConst = 1.25f;
 				d.depthBiasSlope = 1.75f;
 				d.depthBiasClamp = 0.0f;
-				d.cullMode = NkCullMode::NK_FRONT;
+				d.cullMode = NkCullMode::NK_CullMode_Front;
 				return d;
 			}
 	};
@@ -498,10 +498,10 @@ namespace nkentseu {
 	// =============================================================================
 	/** @brief Test de gabarit d'une face : actions sur échec, échec de profondeur et succès, comparaison, masques. */
 	struct NkStencilOpState {
-			NkStencilOp failOp = NkStencilOp::NK_KEEP;
-			NkStencilOp depthFailOp = NkStencilOp::NK_KEEP;
-			NkStencilOp passOp = NkStencilOp::NK_KEEP;
-			NkCompareOp compareOp = NkCompareOp::NK_ALWAYS;
+			NkStencilOp failOp = NkStencilOp::NK_StencilOp_Keep;
+			NkStencilOp depthFailOp = NkStencilOp::NK_StencilOp_Keep;
+			NkStencilOp passOp = NkStencilOp::NK_StencilOp_Keep;
+			NkCompareOp compareOp = NkCompareOp::NK_CompareOp_Always;
 			uint32 compareMask = 0xFF;
 			uint32 writeMask = 0xFF;
 			uint32 reference = 0;
@@ -511,7 +511,7 @@ namespace nkentseu {
 	struct NkDepthStencilDesc {
 			bool depthTestEnable = true;
 			bool depthWriteEnable = true;
-			NkCompareOp depthCompareOp = NkCompareOp::NK_LESS;
+			NkCompareOp depthCompareOp = NkCompareOp::NK_CompareOp_Less;
 			bool stencilEnable = false;
 			NkStencilOpState front, back;
 
@@ -550,7 +550,7 @@ namespace nkentseu {
 			 */
 			static NkDepthStencilDesc DepthEqual() {
 				NkDepthStencilDesc d;
-				d.depthCompareOp = NkCompareOp::NK_EQUAL;
+				d.depthCompareOp = NkCompareOp::NK_CompareOp_Equal;
 				d.depthWriteEnable = false;
 				return d;
 			}
@@ -562,7 +562,7 @@ namespace nkentseu {
 			 */
 			static NkDepthStencilDesc ReverseZ() {
 				NkDepthStencilDesc d;
-				d.depthCompareOp = NkCompareOp::NK_GREATER;
+				d.depthCompareOp = NkCompareOp::NK_CompareOp_Greater;
 				return d;
 			}
 	};
@@ -573,12 +573,12 @@ namespace nkentseu {
 	/** @brief Mélange d'une attache couleur : activation, facteurs et opérations de la couleur et de l'alpha, masque. */
 	struct NkBlendAttachment {
 			bool blendEnable = false;
-			NkBlendFactor srcColor = NkBlendFactor::NK_ONE;
-			NkBlendFactor dstColor = NkBlendFactor::NK_ZERO;
-			NkBlendOp colorOp = NkBlendOp::NK_ADD;
-			NkBlendFactor srcAlpha = NkBlendFactor::NK_ONE;
-			NkBlendFactor dstAlpha = NkBlendFactor::NK_ZERO;
-			NkBlendOp alphaOp = NkBlendOp::NK_ADD;
+			NkBlendFactor srcColor = NkBlendFactor::NK_BlendFactor_One;
+			NkBlendFactor dstColor = NkBlendFactor::NK_BlendFactor_Zero;
+			NkBlendOp colorOp = NkBlendOp::NK_BlendOp_Add;
+			NkBlendFactor srcAlpha = NkBlendFactor::NK_BlendFactor_One;
+			NkBlendFactor dstAlpha = NkBlendFactor::NK_BlendFactor_Zero;
+			NkBlendOp alphaOp = NkBlendOp::NK_BlendOp_Add;
 			uint8 colorWriteMask = 0xF; // RGBA
 
 			/**
@@ -596,10 +596,10 @@ namespace nkentseu {
 			static NkBlendAttachment Alpha() {
 				NkBlendAttachment b;
 				b.blendEnable = true;
-				b.srcColor = NkBlendFactor::NK_SRC_ALPHA;
-				b.dstColor = NkBlendFactor::NK_ONE_MINUS_SRC_ALPHA;
-				b.srcAlpha = NkBlendFactor::NK_ONE;
-				b.dstAlpha = NkBlendFactor::NK_ONE_MINUS_SRC_ALPHA;
+				b.srcColor = NkBlendFactor::NK_BlendFactor_Src_Alpha;
+				b.dstColor = NkBlendFactor::NK_BlendFactor_One_Minus_Src_Alpha;
+				b.srcAlpha = NkBlendFactor::NK_BlendFactor_One;
+				b.dstAlpha = NkBlendFactor::NK_BlendFactor_One_Minus_Src_Alpha;
 				return b;
 			}
 
@@ -610,10 +610,10 @@ namespace nkentseu {
 			static NkBlendAttachment PreMultAlpha() {
 				NkBlendAttachment b;
 				b.blendEnable = true;
-				b.srcColor = NkBlendFactor::NK_ONE;
-				b.dstColor = NkBlendFactor::NK_ONE_MINUS_SRC_ALPHA;
-				b.srcAlpha = NkBlendFactor::NK_ONE;
-				b.dstAlpha = NkBlendFactor::NK_ONE_MINUS_SRC_ALPHA;
+				b.srcColor = NkBlendFactor::NK_BlendFactor_One;
+				b.dstColor = NkBlendFactor::NK_BlendFactor_One_Minus_Src_Alpha;
+				b.srcAlpha = NkBlendFactor::NK_BlendFactor_One;
+				b.dstAlpha = NkBlendFactor::NK_BlendFactor_One_Minus_Src_Alpha;
 				return b;
 			}
 
@@ -624,8 +624,8 @@ namespace nkentseu {
 			static NkBlendAttachment Additive() {
 				NkBlendAttachment b;
 				b.blendEnable = true;
-				b.srcColor = b.srcAlpha = NkBlendFactor::NK_ONE;
-				b.dstColor = b.dstAlpha = NkBlendFactor::NK_ONE;
+				b.srcColor = b.srcAlpha = NkBlendFactor::NK_BlendFactor_One;
+				b.dstColor = b.dstAlpha = NkBlendFactor::NK_BlendFactor_One;
 				return b;
 			}
 	};
@@ -871,12 +871,12 @@ namespace nkentseu {
 	// =============================================================================
 	/** @brief Une attache d'une passe de rendu : format, échantillons, chargement, stockage et valeur d'effacement. */
 	struct NkAttachmentDesc {
-			NkGPUFormat format = NkGPUFormat::NK_RGBA8_SRGB;
-			NkSampleCount samples = NkSampleCount::NK_S1;
-			NkLoadOp loadOp = NkLoadOp::NK_CLEAR;
-			NkStoreOp storeOp = NkStoreOp::NK_STORE;
-			NkLoadOp stencilLoad = NkLoadOp::NK_DONT_CARE;
-			NkStoreOp stencilStore = NkStoreOp::NK_DONT_CARE;
+			NkGPUFormat format = NkGPUFormat::NK_GPUFormat_RGBA8_SRGB;
+			NkSampleCount samples = NkSampleCount::NK_SampleCount_S1;
+			NkLoadOp loadOp = NkLoadOp::NK_LoadOp_Clear;
+			NkStoreOp storeOp = NkStoreOp::NK_StoreOp_Store;
+			NkLoadOp stencilLoad = NkLoadOp::NK_LoadOp_Dont_Care;
+			NkStoreOp stencilStore = NkStoreOp::NK_StoreOp_Dont_Care;
 			NkClearValue clearValue;
 
 			/**
@@ -885,8 +885,8 @@ namespace nkentseu {
 			 * @param load Chargement au début de la passe (effacement par défaut, en noir opaque).
 			 * @return La description.
 			 */
-			static NkAttachmentDesc Color(NkGPUFormat fmt = NkGPUFormat::NK_RGBA8_SRGB,
-										  NkLoadOp load = NkLoadOp::NK_CLEAR) {
+			static NkAttachmentDesc Color(NkGPUFormat fmt = NkGPUFormat::NK_GPUFormat_RGBA8_SRGB,
+										  NkLoadOp load = NkLoadOp::NK_LoadOp_Clear) {
 				NkAttachmentDesc a;
 				a.format = fmt;
 				a.loadOp = load;
@@ -898,7 +898,7 @@ namespace nkentseu {
 			 * @param fmt Format de profondeur (D32 par défaut).
 			 * @return La description.
 			 */
-			static NkAttachmentDesc Depth(NkGPUFormat fmt = NkGPUFormat::NK_D32_FLOAT) {
+			static NkAttachmentDesc Depth(NkGPUFormat fmt = NkGPUFormat::NK_GPUFormat_D32_Float) {
 				NkAttachmentDesc a;
 				a.format = fmt;
 				a.clearValue.depthStencil = {1.f, 0};
@@ -906,12 +906,12 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief Attache couleur dont le contenu précédent est conservé (NK_LOAD).
+			 * @brief Attache couleur dont le contenu précédent est conservé (NK_LoadOp_Load).
 			 * @param fmt Format (RGBA8 sRGB par défaut).
 			 * @return La description.
 			 */
-			static NkAttachmentDesc ColorLoad(NkGPUFormat fmt = NkGPUFormat::NK_RGBA8_SRGB) {
-				return Color(fmt, NkLoadOp::NK_LOAD);
+			static NkAttachmentDesc ColorLoad(NkGPUFormat fmt = NkGPUFormat::NK_GPUFormat_RGBA8_SRGB) {
+				return Color(fmt, NkLoadOp::NK_LoadOp_Load);
 			}
 	};
 
@@ -973,9 +973,9 @@ namespace nkentseu {
 			 * @param msaa  Nombre d'échantillons des deux attaches.
 			 * @return La description.
 			 */
-			static NkRenderPassDesc Forward(NkGPUFormat color = NkGPUFormat::NK_RGBA8_SRGB,
-											NkGPUFormat depth = NkGPUFormat::NK_D32_FLOAT,
-											NkSampleCount msaa = NkSampleCount::NK_S1) {
+			static NkRenderPassDesc Forward(NkGPUFormat color = NkGPUFormat::NK_GPUFormat_RGBA8_SRGB,
+											NkGPUFormat depth = NkGPUFormat::NK_GPUFormat_D32_Float,
+											NkSampleCount msaa = NkSampleCount::NK_SampleCount_S1) {
 				NkRenderPassDesc rp;
 				NkAttachmentDesc c;
 				c.format = color;
@@ -993,7 +993,7 @@ namespace nkentseu {
 			 * @param depth Format de la profondeur.
 			 * @return La description.
 			 */
-			static NkRenderPassDesc ShadowMap(NkGPUFormat depth = NkGPUFormat::NK_D32_FLOAT) {
+			static NkRenderPassDesc ShadowMap(NkGPUFormat depth = NkGPUFormat::NK_GPUFormat_D32_Float) {
 				NkRenderPassDesc rp;
 				rp.SetDepth(NkAttachmentDesc::Depth(depth));
 				return rp;
@@ -1007,10 +1007,10 @@ namespace nkentseu {
 			static NkRenderPassDesc GBuffer() {
 				// Albedo, Normal, ORMa (Occlusion/Roughness/Metal/alpha), Emission
 				NkRenderPassDesc rp;
-				rp.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_RGBA8_SRGB))	 // albedo
-					.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_RGBA16_FLOAT)) // normal
-					.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_RGBA8_UNORM))	 // ORM
-					.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_RGBA16_FLOAT)) // emission
+				rp.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_GPUFormat_RGBA8_SRGB))	 // albedo
+					.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_GPUFormat_RGBA16_Float)) // normal
+					.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_GPUFormat_RGBA8_Unorm))	 // ORM
+					.AddColor(NkAttachmentDesc::Color(NkGPUFormat::NK_GPUFormat_RGBA16_Float)) // emission
 					.SetDepth(NkAttachmentDesc::Depth());
 				return rp;
 			}
@@ -1042,11 +1042,11 @@ namespace nkentseu {
 	struct NkGraphicsPipelineDesc {
 			NkShaderHandle shader;
 			NkVertexLayout vertexLayout;
-			NkPrimitiveTopology topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+			NkPrimitiveTopology topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 			NkRasterizerDesc rasterizer;
 			NkDepthStencilDesc depthStencil;
 			NkBlendDesc blend;
-			NkSampleCount samples = NkSampleCount::NK_S1;
+			NkSampleCount samples = NkSampleCount::NK_SampleCount_S1;
 			NkRenderPassHandle renderPass;
 			uint32 subpass = 0;
 			uint32 patchControlPoints = 3;
@@ -1122,28 +1122,28 @@ namespace nkentseu {
 	// =============================================================================
 	/**
 	 * @brief Sorte de ressource qu'un descripteur relie à un nuanceur (uniformes, stockage, texture, échantillonneur...).
-	 * @note NK_ACCELERATION_STRUCTURE (une TLAS lue par rayQuery) n'est prise en charge que par Vulkan avec le lancer
+	 * @note NK_DescriptorType_Acceleration_Structure (une TLAS lue par rayQuery) n'est prise en charge que par Vulkan avec le lancer
 	 *       de rayons activé.
 	 */
 	enum class NkDescriptorType : uint32 {
-		NK_UNIFORM_BUFFER,
-		NK_UNIFORM_BUFFER_DYNAMIC,
-		NK_STORAGE_BUFFER,
-		NK_STORAGE_BUFFER_DYNAMIC,
-		NK_SAMPLED_TEXTURE,		   // texture + sampler séparés
-		NK_STORAGE_TEXTURE,		   // image load/store
-		NK_COMBINED_IMAGE_SAMPLER, // texture + sampler combinés (GL style)
-		NK_SAMPLER,
-		NK_INPUT_ATTACHMENT, // subpass input (Vulkan)
+		NK_DescriptorType_Uniform_Buffer,
+		NK_DescriptorType_Uniform_Buffer_Dynamic,
+		NK_DescriptorType_Storage_Buffer,
+		NK_DescriptorType_Storage_Buffer_Dynamic,
+		NK_DescriptorType_Sampled_Texture,		   // texture + sampler séparés
+		NK_DescriptorType_Storage_Texture,		   // image load/store
+		NK_DescriptorType_Combined_Image_Sampler, // texture + sampler combinés (GL style)
+		NK_DescriptorType_Sampler,
+		NK_DescriptorType_Input_Attachment, // subpass input (Vulkan)
 		// (13/11/2026, plan RTX etape 1) une TLAS lue par rayQuery (Vulkan avec NkVulkanDesc.rayTracing ; ailleurs :
 		// non pris en charge). AJOUTE EN FIN : les valeurs d'avant ne bougent pas.
-		NK_ACCELERATION_STRUCTURE,
+		NK_DescriptorType_Acceleration_Structure,
 	};
 
 	/** @brief Une liaison d'une disposition de descripteurs : numéro, sorte, taille du tableau et étapes qui la voient. */
 	struct NkDescriptorBinding {
 			uint32 binding = 0;
-			NkDescriptorType type = NkDescriptorType::NK_UNIFORM_BUFFER;
+			NkDescriptorType type = NkDescriptorType::NK_DescriptorType_Uniform_Buffer;
 			uint32 count = 1; // array size
 			NkShaderStage stages = NkShaderStage::NK_SLStage_All_Graphics;
 	};
@@ -1200,7 +1200,7 @@ namespace nkentseu {
 			NkDescSetHandle set;
 			uint32 binding = 0;
 			uint32 arrayElem = 0;
-			NkDescriptorType type = NkDescriptorType::NK_UNIFORM_BUFFER;
+			NkDescriptorType type = NkDescriptorType::NK_DescriptorType_Uniform_Buffer;
 			// Buffer
 			NkBufferHandle buffer;
 			uint64 bufferOffset = 0;
@@ -1209,8 +1209,8 @@ namespace nkentseu {
 			NkTextureHandle texture;
 			NkSamplerHandle sampler;
 			// Layout attendu pour la texture
-			NkResourceState textureLayout = NkResourceState::NK_SHADER_READ;
-			// (13/11/2026, plan RTX etape 1) la structure d'acceleration (type NK_ACCELERATION_STRUCTURE)
+			NkResourceState textureLayout = NkResourceState::NK_ResourceState_Shader_Read;
+			// (13/11/2026, plan RTX etape 1) la structure d'acceleration (type NK_DescriptorType_Acceleration_Structure)
 			NkAccelStructHandle accelStruct;
 	};
 
@@ -1256,19 +1256,19 @@ namespace nkentseu {
 	/** @brief Barrière sur un tampon : son état avant et après, et les étapes qui bornent la transition. */
 	struct NkBufferBarrier {
 			NkBufferHandle buffer;
-			NkResourceState stateBefore = NkResourceState::NK_COMMON;
-			NkResourceState stateAfter = NkResourceState::NK_SHADER_READ;
-			NkPipelineStage srcStage = NkPipelineStage::NK_ALL_COMMANDS;
-			NkPipelineStage dstStage = NkPipelineStage::NK_ALL_COMMANDS;
+			NkResourceState stateBefore = NkResourceState::NK_ResourceState_Common;
+			NkResourceState stateAfter = NkResourceState::NK_ResourceState_Shader_Read;
+			NkPipelineStage srcStage = NkPipelineStage::NK_PipelineStage_All_Commands;
+			NkPipelineStage dstStage = NkPipelineStage::NK_PipelineStage_All_Commands;
 	};
 
 	/** @brief Barrière sur une texture : états, étapes, et plage de mips et de couches (toutes par défaut). */
 	struct NkTextureBarrier {
 			NkTextureHandle texture;
-			NkResourceState stateBefore = NkResourceState::NK_COMMON;
-			NkResourceState stateAfter = NkResourceState::NK_SHADER_READ;
-			NkPipelineStage srcStage = NkPipelineStage::NK_ALL_COMMANDS;
-			NkPipelineStage dstStage = NkPipelineStage::NK_ALL_COMMANDS;
+			NkResourceState stateBefore = NkResourceState::NK_ResourceState_Common;
+			NkResourceState stateAfter = NkResourceState::NK_ResourceState_Shader_Read;
+			NkPipelineStage srcStage = NkPipelineStage::NK_PipelineStage_All_Commands;
+			NkPipelineStage dstStage = NkPipelineStage::NK_PipelineStage_All_Commands;
 			uint32 baseMip = 0;
 			uint32 mipCount = UINT32_MAX;
 			uint32 baseLayer = 0;
@@ -1336,9 +1336,9 @@ namespace nkentseu {
 	struct NkSwapchainDesc {
 			uint32 width = 0; // 0 = taille de la fenêtre
 			uint32 height = 0;
-			NkGPUFormat colorFormat = NkGPUFormat::NK_BGRA8_UNORM;
-			NkGPUFormat depthFormat = NkGPUFormat::NK_D32_FLOAT;
-			NkSampleCount samples = NkSampleCount::NK_S1;
+			NkGPUFormat colorFormat = NkGPUFormat::NK_GPUFormat_BGRA8_Unorm;
+			NkGPUFormat depthFormat = NkGPUFormat::NK_GPUFormat_D32_Float;
+			NkSampleCount samples = NkSampleCount::NK_SampleCount_S1;
 			uint32 imageCount = 3; // 2=double, 3=triple buffering
 			bool vsync = true;
 			bool hdr = false; // HDR si disponible

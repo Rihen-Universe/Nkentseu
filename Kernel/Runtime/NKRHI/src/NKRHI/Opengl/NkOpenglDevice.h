@@ -221,7 +221,7 @@ namespace nkentseu {
 			}
 
 			NkGPUFormat GetSwapchainDepthFormat() const override {
-				return NkGPUFormat::NK_D32_FLOAT;
+				return NkGPUFormat::NK_GPUFormat_D32_Float;
 			}
 
 			uint32 GetSwapchainWidth() const override {
@@ -449,7 +449,7 @@ namespace nkentseu {
 			// Swapchain "virtuel" (framebuffer 0 = back buffer GL)
 			NkFramebufferHandle mSwapchainFB;
 			NkRenderPassHandle mSwapchainRP;
-			NkGPUFormat mSwapchainFormat = NkGPUFormat::NK_RGBA8_SRGB;
+			NkGPUFormat mSwapchainFormat = NkGPUFormat::NK_GPUFormat_RGBA8_SRGB;
 
 			NkDeviceInitInfo mInit{};
 			NkDeviceCaps mCaps{};
