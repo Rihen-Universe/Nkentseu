@@ -28,6 +28,13 @@
 
 #include "NKPlatform/NkPlatformExport.h"
 #include "NKPlatform/NkPlatformInline.h"
+#include "NKPlatform/NkCompilerDetect.h"
+
+// NKENTSEU_DEPRECATED_MESSAGE(msg) est employée par NkVersion.h, NkContainersApi.h, NkMathApi.h... mais n'était définie
+// nulle part : on la rattache à NKENTSEU_DEPRECATED_MSG(msg) de NKPlatform.
+#ifndef NKENTSEU_DEPRECATED_MESSAGE
+	#define NKENTSEU_DEPRECATED_MESSAGE(msg) NKENTSEU_DEPRECATED_MSG(msg)
+#endif
 
 // -------------------------------------------------------------------------
 // SECTION 2 : CONFIGURATION DU MODE DE BUILD NKCORE

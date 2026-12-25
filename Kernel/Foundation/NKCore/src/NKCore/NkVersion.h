@@ -345,7 +345,7 @@
  * // Warning: "This API is experimental and may change"
  * @endcode
  */
-#define NKENTSEU_API_EXPERIMENTAL NKENTSEU_DEPRECATED_MESSAGE("This API is experimental and may change")
+#define NKENTSEU_API_EXPERIMENTAL NKENTSEU_DEPRECATED_MSG("This API is experimental and may change")
 
 /**
  * @brief Marqueur d'API interne (non publique, usage interne uniquement)
