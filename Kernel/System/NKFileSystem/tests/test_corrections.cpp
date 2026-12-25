@@ -258,15 +258,13 @@ TEST_CASE(NKFileSystemCorrections, WatcherRecursif) {
 	NkFile::Delete((neuf + "/b.txt").CStr());
 }
 
-#if !defined(_WIN32)
-// 8. Linux : Start() rend false quand le dossier à surveiller n'existe pas (avant : true, puis le fil mourait en silence).
+// 8. Linux et Windows : Start() rend false quand le dossier à surveiller n'existe pas (avant : true, puis le fil mourait en silence).
 TEST_CASE(NKFileSystemCorrections, WatcherStartEchoue) {
 	NkTcRecorderL rec;
 	NkFileWatcher watcher((NkTcRoot() + "/dossier_qui_n_existe_pas").CStr(), &rec, false);
 	ASSERT_FALSE(watcher.Start());
 	ASSERT_FALSE(watcher.IsWatching());
 }
-#endif
 
 // 9. IsEOF dit vrai dès que la dernière ligne est lue (avant : faux jusqu'à une lecture de plus) ; ReadLines garde ses lignes.
 TEST_CASE(NKFileSystemCorrections, IsEOFApresLaDerniereLigne) {
