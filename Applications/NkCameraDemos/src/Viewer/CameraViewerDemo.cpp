@@ -24,7 +24,9 @@
 #include "NKEvent/NkKeyboardEvent.h"
 #include "NKTime/NkChrono.h"
 #include "NKLogger/NkLog.h"
-#include "NKLogger/NkLogHeartbeat.h"
+// #include "NKLogger/NkLogHeartbeat.h"
+// NkLogHeartbeat.h vit dans NKTime depuis le 25/12/2026 : il lit NkChrono, et NKTime dépend de NKLogger.
+#include "NKTime/NkLogHeartbeat.h"
 
 #if defined(_WIN32)
 // Déclaré à la main plutôt que d'inclure <windows.h> : même approche que

@@ -181,6 +181,9 @@ et expose l'API documentée.
 
 ### `NkLogHeartbeat.h` — faire parler le journal PENDANT que l'application vit
 
+Déplacé dans `NKTime` le 25/12/2026 (`Kernel/System/NKTime/src/NKTime/NkLogHeartbeat.h`) : il lit `NkChrono`, et
+`NKTime` dépend de `NKLogger` ; dans `NKLogger`, son inclusion de `NKTime` faisait une dépendance à l'envers.
+
 `NkHeartbeat` : une porte temporelle, **éteinte par défaut** (`intervalMs = 0`),
 sans fil ni minuterie — interrogée depuis la boucle qui tourne déjà. Elle ne
 journalise rien elle-même : seule l'application sait ce qui vaut d'être dit.

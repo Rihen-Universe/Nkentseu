@@ -357,8 +357,8 @@ NKLogger	local	nkentseu::NkLog::NkLog()::ligne	line	Kernel/System/NKLogger/src/N
 NKLogger	local	(anonymous)::NkGetPathFileSize()::taille	size	Kernel/System/NKLogger/src/NKLogger/Sinks/NkFileSink.cpp	
 NKLogger	local	(anonymous)::NkGetPathFileSize()::infos	info	Kernel/System/NKLogger/src/NKLogger/Sinks/NkFileSink.cpp	
 NKLogger	local	nkentseu::NkFileSink::OpenFile()::ancien	previous	Kernel/System/NKLogger/src/NKLogger/Sinks/NkFileSink.cpp	
-NKLogger	token	mDernierIntervalMs	mLastIntervalMs	Kernel/System/NKLogger/src/NKLogger/NkLogHeartbeat.h	champ lu par GetLastIntervalMs ; jeton car l'en-tête exige NKTime, absent des réglages de NKLogger
-NKLogger	token	ecoule	elapsed	Kernel/System/NKLogger/src/NKLogger/NkLogHeartbeat.h	variable locale de ShouldBeat ; jeton pour la même raison
+NKLogger	token	mDernierIntervalMs	mLastIntervalMs	Kernel/System/NKTime/src/NKTime/NkLogHeartbeat.h	champ lu par GetLastIntervalMs ; jeton car l'en-tête exige NKTime, absent des réglages de NKLogger
+NKLogger	token	ecoule	elapsed	Kernel/System/NKTime/src/NKTime/NkLogHeartbeat.h	variable locale de ShouldBeat ; jeton pour la même raison
 NKLogger	local	nkentseu::NkLogger::LogInternal()::siNkLoggerFormatter	sinkFormatter	Kernel/System/NKLogger/src/NKLogger/NkLogger.cpp	
 NKThreading	local	nkentseu::memory::NkSpinLock::LockSlow()::tours	spins	Kernel/System/NKThreading/src/NKThreading/NkSpinLock.cpp	tours d'attente active
 NKThreading	token	NKThreadingEnteteParapluie	NKThreadingUmbrellaHeader	Kernel/System/NKThreading/tests/test_entete_parapluie.cpp	nom de la suite de TEST_CASE (argument de macro)

@@ -17,6 +17,8 @@
 - **dater** : `NkSystemClock` (heure murale, qui peut reculer ; `LocalNow`, `StampCompact` pour nommer un
   fichier), `NkDate`, `NkTime` (instant de la journée), `NkTimeSpan` (intervalle décomposable en jours,
   heures...), `NkTimeZone` (UTC, heure locale, heure d'été).
+- **battre** : `NkHeartbeat` (`NkLogHeartbeat.h`, venu de `NKLogger` le 25/12/2026) dit à une boucle quand écrire une
+  ligne de journal périodique, sans fil ni minuterie ; éteint par défaut.
 
 **Dépendances.** `NKContainers`, `NKMemory`, `NKLogger`, `NKCore`, `NKPlatform` (déclarées dans
 `NKTime.jenga`) ; `winmm` sous Windows, `pthread` ailleurs. Construction par Jenga depuis la racine.
