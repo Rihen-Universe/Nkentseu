@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkRHI_Device_Metal.mm — Backend Apple Metal
 // Compilé en Objective-C++ (.mm)

@@ -1,4 +1,17 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkRHI.h
+ * @brief En-tête unique du module NKRHI : il inclut tout le cœur public du RHI.
+ * @ingroup RHIModule
+ */
+
+/**
+ * @defgroup RHIModule Module NKRHI
+ * @brief Couche d'abstraction du matériel graphique : une seule interface (NkIDevice, NkICommandBuffer) pour
+ *        OpenGL, Vulkan, DirectX 11 et 12, Metal et un dorsal logiciel.
+ * @note Exemple compilé : Docs/exemples/Runtime/NKRHI/premier_rendu_logiciel.cpp
+ */
 
 #include "NKRHI/Core/NkContextDesc.h"
 #include "NKRHI/Core/NkContextInfo.h"

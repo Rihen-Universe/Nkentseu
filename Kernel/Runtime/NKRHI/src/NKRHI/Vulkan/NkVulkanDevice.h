@@ -1,8 +1,18 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkRHI_Device_VK.h — Backend Vulkan du NkIDevice
 // Vulkan 1.2+ avec KHR_dynamic_rendering optionnel
 // =============================================================================
+/**
+ * @file NkVulkanDevice.h
+ * @brief Le dorsal Vulkan de NkIDevice : objets Vulkan derrière les poignées, variantes MSAA, liaisons orphelines.
+ * @note Compilé seulement avec NK_RHI_VK_ENABLED. On ne crée pas ce périphérique à la main :
+ *       NkDeviceFactory::CreateForApi(NK_GFX_API_VULKAN, init). Les méthodes publiques hors de NkIDevice servent
+ *       à NkVulkanCommandBuffer (accès interne), à l'XR et aux bancs ; elles ne sont pas une API stable.
+ *       Cet en-tête inclut encore <string> (NkVkShader::Stage::entryPoint) : défaut connu de la règle sans std.
+ * @ingroup RHIModule
+ */
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKRHI/Commands/NkICommandBuffer.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -44,6 +54,7 @@ namespace nkentseu {
 
 	class NkVulkanCommandBuffer;
 
+	/** @brief Une allocation de mémoire Vulkan : le bloc, le décalage, la taille, et l'adresse projetée s'il y en a une. */
 	struct NkVkAllocation {
 			VkDeviceMemory memory = VK_NULL_HANDLE;
 			VkDeviceSize offset = 0;
@@ -51,6 +62,7 @@ namespace nkentseu {
 			void *mapped = nullptr;
 	};
 
+	/** @brief Un tampon Vulkan tenu par le périphérique (derrière un NkBufferHandle), avec son état suivi. */
 	struct NkVkBuffer {
 			VkBuffer buffer = VK_NULL_HANDLE;
 			NkVkAllocation alloc;
@@ -58,6 +70,10 @@ namespace nkentseu {
 			NkResourceState state = NkResourceState::NK_COMMON;
 	};
 
+	/**
+	 * @brief Une texture Vulkan tenue par le périphérique : image, vue, mémoire, disposition suivie.
+	 * @note `isSwapchain` marque les images de la chaîne de présentation, dont la mémoire appartient à la chaîne.
+	 */
 	struct NkVkTexture {
 			VkImage image = VK_NULL_HANDLE;
 			VkImageView view = VK_NULL_HANDLE;
@@ -67,11 +83,14 @@ namespace nkentseu {
 			bool isSwapchain = false;
 	};
 
+	/** @brief Un échantillonneur Vulkan tenu par le périphérique. */
 	struct NkVkSampler {
 			VkSampler sampler = VK_NULL_HANDLE;
 	};
 
+	/** @brief Un nuanceur Vulkan : un module SPIR-V par étage. */
 	struct NkVkShader {
+			/** @brief Un étage : son module, son type, et le nom de son point d'entrée (« main » par défaut). */
 			struct Stage {
 					VkShaderModule module = VK_NULL_HANDLE;
 					VkShaderStageFlagBits stage{};
@@ -81,6 +100,10 @@ namespace nkentseu {
 			NkVector<Stage> stages;
 	};
 
+	/**
+	 * @brief Un pipeline Vulkan : pipeline, disposition, et variantes à d'autres nombres d'échantillons.
+	 * @note Les variantes MSAA sont créées à la demande (VariantePipelineEchantillons) et rangées dans `variantes`.
+	 */
 	struct NkVkPipeline {
 			VkPipeline pipeline = VK_NULL_HANDLE;
 			VkPipelineLayout layout = VK_NULL_HANDLE;
@@ -95,11 +118,16 @@ namespace nkentseu {
 			uint64 variantes[4] = {0, 0, 0, 0};
 	};
 
+	/** @brief Une passe de rendu Vulkan et la description qui l'a créée. */
 	struct NkVkRenderPass {
 			VkRenderPass renderPass = VK_NULL_HANDLE;
 			NkRenderPassDesc desc;
 	};
 
+	/**
+	 * @brief Un framebuffer Vulkan, sa passe, et les textures de ses vues.
+	 * @note Une cible détruite le rend ORPHELIN : la passe est alors refusée (NkLiaisonsOrphelines.h).
+	 */
 	struct NkVkFramebuffer {
 			VkFramebuffer framebuffer = VK_NULL_HANDLE;
 			uint32 w = 0, h = 0;
@@ -115,11 +143,16 @@ namespace nkentseu {
 			bool orphelin = false;
 	};
 
+	/** @brief Une disposition de jeu de descripteurs Vulkan et sa description. */
 	struct NkVkDescSetLayout {
 			VkDescriptorSetLayout layout = VK_NULL_HANDLE;
 			NkDescriptorSetLayoutDesc desc;
 	};
 
+	/**
+	 * @brief Un jeu de descripteurs Vulkan, la réserve qui l'a donné, et ce qu'il lie (pour les liaisons orphelines).
+	 * @note Au-delà de kMaxLiens éléments liés, les suivants ne sont pas suivis : limite connue.
+	 */
 	struct NkVkDescSet {
 			VkDescriptorSet set = VK_NULL_HANDLE;
 			uint64 layoutId = 0;
@@ -128,6 +161,7 @@ namespace nkentseu {
 			// un tampon ou un echantillonneur est detruit, la generation du dispositif monte, et le jeu est reverifie a sa
 			// prochaine liaison ; ORPHELIN, il est refuse (NkLiaisonsOrphelines.h). Au-dela de kMaxLiens elements (un
 			// tableau sans liaison fixe), les suivants ne sont pas suivis : limite connue.
+			/** @brief Une liaison suivie : la clé (liaison | élément << 16) et l'identifiant de la ressource liée. */
 			struct Lien {
 					uint32 cle = 0;
 					uint64 texId = 0;
@@ -141,10 +175,12 @@ namespace nkentseu {
 			bool orphelin = false;
 	};
 
+	/** @brief Une barrière Vulkan derrière un NkFenceHandle. */
 	struct NkVkFenceObj {
 			VkFence fence = VK_NULL_HANDLE;
 	};
 
+	/** @brief Ce qui appartient à une image en vol : réserve et tampon de commandes, barrière, deux sémaphores. */
 	struct NkVkFrameData {
 			VkCommandPool cmdPool = VK_NULL_HANDLE;
 			VkCommandBuffer cmdBuffer = VK_NULL_HANDLE;
@@ -154,6 +190,11 @@ namespace nkentseu {
 			bool inUse = false;
 	};
 
+	/**
+	 * @brief Le périphérique Vulkan : l'implantation de NkIDevice sur Vulkan 1.2 et plus.
+	 * @note Fil : les créations et destructions prennent le verrou du périphérique ; l'enregistrement passe par
+	 *       NkVulkanCommandBuffer. MAX_FRAMES images en vol. Créé par NkDeviceFactory.
+	 */
 	class NkVulkanDevice final : public NkIDevice {
 		public:
 			NkVulkanDevice() = default;
@@ -280,8 +321,21 @@ namespace nkentseu {
 			float32 GetTimestampPeriodNs() override {
 				return 1.f; // les resultats sont deja convertis en nanosecondes (limits.timestampPeriod)
 			}
-			void VkChronoEcrire(VkCommandBuffer cb, uint32 idx); ///< NkVulkanCommandBuffer::WriteTimestamp
-			void VkChronoDebutCommandes(VkCommandBuffer cb);	 ///< NkVulkanCommandBuffer::Begin : la remise a zero
+			/**
+			 * @brief Écrit l'horodatage `idx` (chrono idx >> 1, début si pair, fin si impair) ; appelé par
+			 *        NkVulkanCommandBuffer::WriteTimestamp.
+			 * @param cb Le tampon de commandes qui enregistre (nul : rien).
+			 * @param idx L'indice de requête (2k ou 2k + 1).
+			 * @note La première demande crée la réserve de requêtes et n'écrit rien : la mesure commence aux images
+			 *       suivantes. Carte sans horodatage : refusé une fois pour toutes, journalisé.
+			 */
+			void VkChronoEcrire(VkCommandBuffer cb, uint32 idx);
+			/**
+			 * @brief Remet à zéro la tranche de requêtes de l'image courante ; appelé par NkVulkanCommandBuffer::Begin.
+			 * @param cb Le tampon de commandes qui commence.
+			 * @note Ne fait rien sans réserve de requêtes, ou si la tranche est déjà remise pour cette image.
+			 */
+			void VkChronoDebutCommandes(VkCommandBuffer cb);
 
 			void *GetNativeDevice() const override {
 				return mDevice;
@@ -295,75 +349,244 @@ namespace nkentseu {
 				return mPhysicalDevice;
 			}
 
+			/**
+			 * @brief Le VkDevice natif (non possédé).
+			 * @return VK_NULL_HANDLE avant Initialize.
+			 */
 			VkDevice GetVkDevice() const {
 				return mDevice;
 			}
 
 			// XR : la liaison de session OpenXR (XrGraphicsBindingVulkanKHR)
 			// exige l'instance en plus du device — exposée comme les autres.
+			/**
+			 * @brief La VkInstance native, exigée par la liaison de session OpenXR.
+			 * @return VK_NULL_HANDLE avant Initialize.
+			 */
 			VkInstance GetVkInstance() const {
 				return mInstance;
 			}
 
+			/**
+			 * @brief La famille de files graphiques choisie.
+			 * @return Son indice Vulkan.
+			 */
 			uint32 GetGraphicsQueueFamilyIndex() const {
 				return mGraphicsFamily;
 			}
 
+			/**
+			 * @brief Raccourci de GetVkRenderPass.
+			 * @param id L'identifiant du NkRenderPassHandle.
+			 * @return La VkRenderPass, VK_NULL_HANDLE si l'identifiant est inconnu.
+			 */
 			VkRenderPass GetVkRP(uint64 id) const {
 				return GetVkRenderPass(id);
 			}
 
+			/**
+			 * @brief La VkRenderPass d'une passe.
+			 * @param id L'identifiant du NkRenderPassHandle.
+			 * @return La passe native, VK_NULL_HANDLE si l'identifiant est inconnu.
+			 */
 			VkRenderPass GetVkRenderPass(uint64 id) const;
+			/**
+			 * @brief Le nombre d'attachements couleur d'une passe.
+			 * @param id L'identifiant du NkRenderPassHandle.
+			 * @return Le nombre, 0 si l'identifiant est inconnu.
+			 */
 			uint32 GetVkRenderPassColorCount(uint64 id) const;
+			/**
+			 * @brief Dit si une passe a un attachement de profondeur.
+			 * @param id L'identifiant du NkRenderPassHandle.
+			 * @return Vrai si oui ; faux sinon, et si l'identifiant est inconnu.
+			 */
 			bool GetVkRenderPassHasDepth(uint64 id) const;
+			/**
+			 * @brief Le VkFramebuffer d'un framebuffer.
+			 * @param id L'identifiant du NkFramebufferHandle.
+			 * @return Le framebuffer natif, VK_NULL_HANDLE si l'identifiant est inconnu.
+			 */
 			VkFramebuffer GetVkFB(uint64 id) const;
 			// Accessors lis a NkVkFramebuffer (utilises pour le fallback BeginRenderPass
 			// sans RP explicite : on retrouve le RP/info au moment du draw via le fb).
+			/**
+			 * @brief La VkRenderPass qui a servi à créer un framebuffer (repli de BeginRenderPass sans passe explicite).
+			 * @param id L'identifiant du NkFramebufferHandle.
+			 * @return La passe native, VK_NULL_HANDLE si l'identifiant est inconnu.
+			 */
 			VkRenderPass GetVkFramebufferRenderPass(uint64 id) const;
+			/**
+			 * @brief Le nombre d'attachements couleur de la passe d'un framebuffer.
+			 * @param id L'identifiant du NkFramebufferHandle.
+			 * @return Le nombre, 0 si l'identifiant est inconnu.
+			 */
 			uint32 GetVkFramebufferColorCount(uint64 id) const;
+			/**
+			 * @brief Dit si la passe d'un framebuffer a une profondeur.
+			 * @param id L'identifiant du NkFramebufferHandle.
+			 * @return Vrai si oui ; faux sinon, et si l'identifiant est inconnu.
+			 */
 			bool GetVkFramebufferHasDepth(uint64 id) const;
+			/**
+			 * @brief Le VkBuffer d'un tampon.
+			 * @param id L'identifiant du NkBufferHandle.
+			 * @return Le tampon natif, VK_NULL_HANDLE si l'identifiant est inconnu.
+			 */
 			VkBuffer GetVkBuffer(uint64 id) const;
+			/**
+			 * @brief La VkImage d'une texture.
+			 * @param id L'identifiant du NkTextureHandle.
+			 * @return L'image native, VK_NULL_HANDLE si l'identifiant est inconnu.
+			 */
 			VkImage GetVkImage(uint64 id) const;
+			/**
+			 * @brief La VkImageView d'une texture.
+			 * @param id L'identifiant du NkTextureHandle.
+			 * @return La vue native, VK_NULL_HANDLE si l'identifiant est inconnu.
+			 */
 			VkImageView GetVkImageView(uint64 id) const;
+			/**
+			 * @brief Le VkSampler d'un échantillonneur.
+			 * @param id L'identifiant du NkSamplerHandle.
+			 * @return L'échantillonneur natif, VK_NULL_HANDLE si l'identifiant est inconnu.
+			 */
 			VkSampler GetVkSampler(uint64 id) const;
+			/**
+			 * @brief Le VkPipeline d'un pipeline.
+			 * @param id L'identifiant du NkPipelineHandle.
+			 * @return Le pipeline natif, VK_NULL_HANDLE si l'identifiant est inconnu.
+			 */
 			VkPipeline GetVkPipeline(uint64 id) const;
+			/**
+			 * @brief La VkPipelineLayout d'un pipeline.
+			 * @param id L'identifiant du NkPipelineHandle.
+			 * @return La disposition native, VK_NULL_HANDLE si l'identifiant est inconnu.
+			 */
 			VkPipelineLayout GetVkPipelineLayout(uint64 id) const;
 			// (12/11/2026, MSAA) les echantillons d'une passe (ses attachements), d'un framebuffer, d'un pipeline ;
 			// la variante d'un pipeline a `echantillons` pour la passe `rp` (creee a la premiere demande)
+			/**
+			 * @brief Le nombre d'échantillons d'une passe : celui du premier attachement couleur, sinon de la profondeur.
+			 * @param id L'identifiant du NkRenderPassHandle.
+			 * @return Le nombre d'échantillons ; 1 si l'identifiant est inconnu ou la passe sans attachement.
+			 */
 			uint32 GetVkRenderPassSamples(uint64 id) const;
+			/**
+			 * @brief Le nombre d'échantillons de la passe d'un framebuffer.
+			 * @param id L'identifiant du NkFramebufferHandle.
+			 * @return Le nombre d'échantillons ; 1 si l'identifiant est inconnu.
+			 */
 			uint32 GetVkFramebufferSamples(uint64 id) const;
+			/**
+			 * @brief Le nombre d'échantillons d'un pipeline.
+			 * @param id L'identifiant du NkPipelineHandle.
+			 * @return Le nombre d'échantillons ; 1 si l'identifiant est inconnu.
+			 */
 			uint32 GetVkPipelineSamples(uint64 id) const;
+			/**
+			 * @brief La variante d'un pipeline graphique à `echantillons` échantillons pour la passe `rp`.
+			 * @param p Le pipeline d'origine.
+			 * @param echantillons 1, 2, 4 ou 8 ; une autre valeur rend `p`.
+			 * @param rp La passe visée ; invalide : celle de la description d'origine.
+			 * @return La variante, créée à la première demande puis gardée ; `p` lui-même s'il est inconnu, de calcul,
+			 *         déjà au bon nombre, ou si la création échoue.
+			 * @note La variante est rangée par nombre d'échantillons seulement : une même variante sert ensuite
+			 *       quelle que soit `rp`.
+			 */
 			NkPipelineHandle VariantePipelineEchantillons(NkPipelineHandle p, uint32 echantillons, NkRenderPassHandle rp);
+			/**
+			 * @brief Le VkDescriptorSet d'un jeu de descripteurs.
+			 * @param id L'identifiant du NkDescSetHandle.
+			 * @return Le jeu natif, VK_NULL_HANDLE si l'identifiant est inconnu.
+			 */
 			VkDescriptorSet GetVkDescSet(uint64 id) const;
 			// (02/12/2026, trr23) LES LIAISONS ORPHELINES (NkLiaisonsOrphelines.h) : faux = le jeu (le framebuffer) lie
 			// une ressource detruite ; la liaison (la passe) est alors refusee, comptee et journalisee.
+			/**
+			 * @brief (trr23) Dit si un jeu de descripteurs peut être lié.
+			 * @param setId L'identifiant du jeu.
+			 * @return Faux si le jeu lie une ressource détruite (liaison refusée, comptée et journalisée) ; vrai pour
+			 *         un jeu inconnu, et toujours vrai sous la contre-épreuve NkRhiLiaisonsMutation.
+			 * @note Le jeu n'est revérifié que si une destruction a eu lieu depuis sa dernière vérification.
+			 */
 			bool JeuUtilisable(uint64 setId);
+			/**
+			 * @brief (trr23) Dit si un framebuffer peut servir à une passe.
+			 * @param fbId L'identifiant du framebuffer.
+			 * @return Faux si une de ses cibles est détruite (passe refusée, comptée et journalisée) ; vrai pour un
+			 *         framebuffer inconnu, et toujours vrai sous la contre-épreuve NkRhiLiaisonsMutation.
+			 */
 			bool FramebufferUtilisable(uint64 fbId);
+			/**
+			 * @brief Le nombre de liaisons orphelines vues depuis la création.
+			 * @return Le compteur, jamais remis à zéro.
+			 */
 			uint64 LiaisonsOrphelines() const {
 				return mLiaisonsOrphelines;
 			}
-			/// @brief (trr23) Les objets vivants (textures, tampons, echantillonneurs, pipelines, jeux, framebuffers).
+			/**
+			 * @brief (trr23) Le nombre d'objets vivants, pour les bancs de fuite.
+			 * @return Textures + tampons + échantillonneurs + pipelines + jeux + framebuffers.
+			 */
 			uint64 ObjetsVivants() const {
 				return (uint64)mTextures.Size() + (uint64)mBuffers.Size() + (uint64)mSamplers.Size() +
 					   (uint64)mPipelines.Size() + (uint64)mDescSets.Size() + (uint64)mFramebuffers.Size();
 			}
-			/// @brief (trr23, demande de noyaux-vitesse) Le retour d'un appel Vulkan LU : un echec devient l'erreur nommee
-			/// de NkIDevice (la premiere, journalisee). Rend r.
+			/**
+			 * @brief (trr23, demande de noyaux-vitesse) Le retour d'un appel Vulkan LU : un échec devient l'erreur
+			 *        nommée de NkIDevice (la première est gardée et journalisée).
+			 * @param ou Le nom de l'appel vérifié (texte journalisé, relevé par RetourLu).
+			 * @param r Le retour ; VK_SUCCESS, VK_TIMEOUT, VK_NOT_READY et VK_SUBOPTIMAL_KHR ne sont pas des erreurs.
+			 * @return `r`, inchangé.
+			 */
 			VkResult VerifierResultat(const char *ou, VkResult r);
-			/// @brief (trr23) Le banc des erreurs : le MEME chemin que vkQueueSubmit, sans rien soumettre.
+			/**
+			 * @brief (trr23) Le banc des erreurs : le MÊME chemin que vkQueueSubmit, sans rien soumettre.
+			 * @param ou Le nom de l'appel simulé.
+			 * @param r Le retour simulé, passé à VerifierResultat.
+			 */
 			void BancSimulerRetour(const char *ou, VkResult r) {
 				VerifierResultat(ou, r);
 			}
-			/// @brief (trr24, demande de noyaux-vitesse) Vrai si le retour de l'appel nomme `ou` a ete lu par
-			/// VerifierResultat depuis la creation du dispositif. Le releve n'est tenu qu'avec NK_RHI_RETOURS_LUS=1
-			/// (NkRhiRetoursLus) : sans elle, rend toujours faux.
-			/// @param ou le nom de l'appel, compare au texte (« vkQueueSubmit (EndOneShot) »...).
+			/**
+			 * @brief (trr24, demande de noyaux-vitesse) Dit si le retour de l'appel nommé `ou` a été lu par
+			 *        VerifierResultat depuis la création du périphérique.
+			 * @param ou Le nom de l'appel, comparé au texte (« vkQueueSubmit (EndOneShot) »...).
+			 * @return Vrai s'il a été lu. Le relevé n'est tenu qu'avec NK_RHI_RETOURS_LUS=1 (NkRhiRetoursLus) : sans
+			 *         elle, toujours faux. 32 noms au plus sont relevés.
+			 */
 			bool RetourLu(const char *ou) const;
+			/**
+			 * @brief Dit si un pipeline est un pipeline de calcul.
+			 * @param id L'identifiant du NkPipelineHandle.
+			 * @return Vrai pour un pipeline de calcul ; faux sinon, et si l'identifiant est inconnu.
+			 */
 			bool IsComputePipeline(uint64 id) const;
+			/**
+			 * @brief La description d'une texture.
+			 * @param id L'identifiant du NkTextureHandle.
+			 * @return Une copie de sa description ; une description par défaut si l'identifiant est inconnu.
+			 */
 			NkTextureDesc GetTextureDesc(uint64 id) const;
+			/**
+			 * @brief La description d'un tampon.
+			 * @param id L'identifiant du NkBufferHandle.
+			 * @return Une copie de sa description ; une description par défaut si l'identifiant est inconnu.
+			 */
 			NkBufferDesc GetBufferDesc(uint64 id) const;
 
+			/**
+			 * @brief Ouvre un tampon de commandes ponctuel (envois de données, transitions).
+			 * @return Un tampon primaire déjà commencé (ONE_TIME_SUBMIT), à rendre à EndOneShot.
+			 */
 			VkCommandBuffer BeginOneShot();
+			/**
+			 * @brief Ferme, soumet et attend un tampon ouvert par BeginOneShot, puis le libère.
+			 * @param cmd Le tampon rendu par BeginOneShot.
+			 * @note Bloque le fil appelant (vkQueueWaitIdle sur la file graphique) ; les retours passent par
+			 *       VerifierResultat.
+			 */
 			void EndOneShot(VkCommandBuffer cmd);
 
 			// (13/11/2026, plan RTX etape 1) LES STRUCTURES D'ACCELERATION (NkVulkanAccel.cpp) : actives seulement avec
@@ -558,6 +781,10 @@ namespace nkentseu {
 
 #else
 
+	/**
+	 * @brief Le remplaçant sans Vulkan (NK_RHI_VK_ENABLED absent) : Initialize rend faux, toute création rend une
+	 *        poignée nulle.
+	 */
 	class NkVulkanDevice final : public NkIDevice {
 		public:
 			bool Initialize(const NkDeviceInitInfo &) override {

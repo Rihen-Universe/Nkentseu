@@ -1,7 +1,14 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkDirectX12CommandBuffer.h — ID3D12GraphicsCommandList wrapper
 // =============================================================================
+/**
+ * @file NkDirectX12CommandBuffer.h
+ * @brief Le tampon de commandes DirectX 12 : une ID3D12GraphicsCommandList et ses barrières.
+ * @note Créé par NkDirectX12Device::CreateCommandBuffer.
+ * @ingroup RHIModule
+ */
 #include "NKRHI/Commands/NkICommandBuffer.h"
 #ifdef NK_RHI_DX12_ENABLED
 #include <d3d12.h>
@@ -12,6 +19,11 @@ namespace nkentseu {
 
 	class NkDirectX12Device;
 
+	/**
+	 * @brief Un NkICommandBuffer sur une ID3D12GraphicsCommandList : les descripteurs de chaque dessin sont copiés
+	 *        dans l'anneau du périphérique, le PSO est choisi selon les formats de la passe.
+	 * @note Un fil par tampon pendant l'enregistrement.
+	 */
 	class NkDirectX12CommandBuffer final : public NkICommandBuffer {
 		public:
 			NkDirectX12CommandBuffer(NkDirectX12Device *dev, NkCommandBufferType type);
@@ -29,6 +41,10 @@ namespace nkentseu {
 				return mType;
 			}
 
+			/**
+			 * @brief La liste de commandes native (non possédée).
+			 * @return Nulle si la création a échoué.
+			 */
 			ID3D12GraphicsCommandList *GetCmdList() const {
 				return mCmdList.Get();
 			}

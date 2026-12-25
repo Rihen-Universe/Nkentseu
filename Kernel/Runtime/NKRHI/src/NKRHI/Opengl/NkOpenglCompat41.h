@@ -23,6 +23,11 @@
 // laisserait nuls, pose les doublures et adapte les shaders comme sur Mac. Il
 // sert a mettre au point le chemin macOS sans Mac (une CI macOS coute 20 min).
 // =============================================================================
+/**
+ * @file NkOpenglCompat41.h
+ * @brief Des doublures OpenGL 4.1 pour les appels 4.2 à 4.5 du périphérique OpenGL, sur un contexte 4.1 core.
+ * @ingroup RHIModule
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 
@@ -34,13 +39,23 @@
 namespace nkentseu {
 
 	// Pose les doublures (contexte GL courant, glad deja charge). Rend leur nombre.
+	/**
+	 * @brief Pose une doublure 4.1 à la place de chaque pointeur de fonction GL resté nul.
+	 * @return Le nombre de doublures posées.
+	 * @note Contexte GL courant et glad déjà chargé. Hors NK_GL_41, n'est pas appelé.
+	 */
 	int NkGLCompat41Installer();
 
 	// Ce que ce contexte refuse, en une ligne lisible (pour le journal).
+	/**
+	 * @brief Ce que ce contexte 4.1 refuse (calcul, images en lecture-écriture, instance de base non nulle).
+	 * @return Une ligne lisible pour le journal (chaîne constante, non possédée).
+	 */
 	const char *NkGLCompat41Refus();
 
 #if defined(NK_GL_SIMULER_41)
 	// Simulation : vide les pointeurs qu'un contexte 4.1 d'Apple laisserait nuls.
+	/** @brief Outil de mise au point : vide les pointeurs qu'un contexte 4.1 d'Apple laisserait nuls. */
 	void NkGLCompat41Simuler();
 #endif
 

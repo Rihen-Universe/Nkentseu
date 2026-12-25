@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkSoftwareCommandBuffer.cpp — Replay des commandes sur le rasteriseur CPU
 // =============================================================================

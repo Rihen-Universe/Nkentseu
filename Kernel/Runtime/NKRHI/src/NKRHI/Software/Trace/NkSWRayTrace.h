@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkSWRayTrace.h — Ray-tracing CPU (Phase 4 BPR, fondation)
@@ -16,6 +17,13 @@
 // Auto-contenu : math vectoriel local (aucune dépendance NKMath) pour éviter
 // tout couplage d'API. Périmètre strict : uniquement src/NKRHI/Software/.
 // =============================================================================
+/**
+ * @file NkSWRayTrace.h
+ * @brief Le lancer de rayons sur CPU du dorsal logiciel : triangles, BVH, ombres, occlusion ambiante, réflexions.
+ * @note Tout est en ligne dans l'en-tête (espace nkentseu::swtrace), avec ses propres vecteurs V3. Le rendu se
+ *       découpe par lignes sur NkThreadPool. Défaut connu : l'en-tête inclut <cmath>, <cstdio> et <cstdlib>.
+ * @ingroup RHIModule
+ */
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -29,6 +37,7 @@ namespace nkentseu {
 	namespace swtrace {
 
 		// ── Math vectoriel local (indépendant de NKMath) ─────────────────────────
+		/** @brief Un vecteur 3D de flottants, local au lancer de rayons (nul par défaut). */
 		struct V3 {
 				float x = 0, y = 0, z = 0;
 
@@ -39,35 +48,72 @@ namespace nkentseu {
 				}
 		};
 
+		/**
+		 * @brief La somme de deux vecteurs.
+		 * @param a Premier terme.
+		 * @param b Second terme.
+		 * @return a + b, composante par composante.
+		 */
 		static inline V3 operator+(const V3 &a, const V3 &b) {
 			return V3(a.x + b.x, a.y + b.y, a.z + b.z);
 		}
 
+		/**
+		 * @brief La différence de deux vecteurs.
+		 * @param a Le vecteur de départ.
+		 * @param b Le vecteur retranché.
+		 * @return a - b, composante par composante.
+		 */
 		static inline V3 operator-(const V3 &a, const V3 &b) {
 			return V3(a.x - b.x, a.y - b.y, a.z - b.z);
 		}
 
+		/**
+		 * @brief Un vecteur multiplié par un nombre.
+		 * @param a Le vecteur.
+		 * @param s Le facteur.
+		 * @return a * s.
+		 */
 		static inline V3 operator*(const V3 &a, float s) {
 			return V3(a.x * s, a.y * s, a.z * s);
 		}
 
+		/**
+		 * @brief Le produit scalaire.
+		 * @param a Premier vecteur.
+		 * @param b Second vecteur.
+		 * @return a.x b.x + a.y b.y + a.z b.z.
+		 */
 		static inline float Dot(const V3 &a, const V3 &b) {
 			return a.x * b.x + a.y * b.y + a.z * b.z;
 		}
 
+		/**
+		 * @brief Le produit vectoriel.
+		 * @param a Premier vecteur.
+		 * @param b Second vecteur.
+		 * @return a × b (repère direct).
+		 */
 		static inline V3 Cross(const V3 &a, const V3 &b) {
 			return V3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
 		}
 
+		/**
+		 * @brief Le vecteur rendu unitaire.
+		 * @param a Le vecteur.
+		 * @return a / |a| ; `a` inchangé si sa longueur est sous 1e-8.
+		 */
 		static inline V3 Normalize(const V3 &a) {
 			float l = sqrtf(Dot(a, a));
 			return l > 1e-8f ? V3(a.x / l, a.y / l, a.z / l) : a;
 		}
 
+		/** @brief Un rayon : son origine `o` et sa direction `d` (unitaire). */
 		struct Ray {
 				V3 o, d;
 		}; // origine, direction (normalisée)
 
+		/** @brief Un triangle de la scène : trois sommets, une couleur (0 à 1) et une réflectivité (0 à 1). */
 		struct Tri {
 				V3 v0, v1, v2;
 				V3 color;
@@ -76,6 +122,14 @@ namespace nkentseu {
 
 		// ── Intersection Möller-Trumbore ─────────────────────────────────────────
 		// Retourne true + t (distance) si le rayon touche le triangle (t > tMin).
+		/**
+		 * @brief L'intersection rayon-triangle de Möller et Trumbore, des deux côtés du triangle.
+		 * @param r Le rayon.
+		 * @param tri Le triangle.
+		 * @param tMin La distance minimale acceptée (évite l'auto-intersection).
+		 * @param tOut Reçoit la distance le long du rayon si le triangle est touché.
+		 * @return Vrai si le rayon touche le triangle au-delà de tMin ; faux s'il le manque ou lui est parallèle.
+		 */
 		static inline bool IntersectMT(const Ray &r, const Tri &tri, float tMin, float &tOut) {
 			const V3 e1 = tri.v1 - tri.v0;
 			const V3 e2 = tri.v2 - tri.v0;
@@ -101,14 +155,25 @@ namespace nkentseu {
 
 		// ── Accélération BVH (median split) ──────────────────────────────────────
 		// Réf. Scratchapixel : ray-tracing-polygon-mesh/* (acceleration structures).
+		/**
+		 * @brief Une composante d'un vecteur par son numéro d'axe.
+		 * @param v Le vecteur.
+		 * @param a 0 pour x, 1 pour y, toute autre valeur pour z.
+		 * @return La composante.
+		 */
 		static inline float AxisVal(const V3 &v, int a) {
 			return a == 0 ? v.x : (a == 1 ? v.y : v.z);
 		}
 
+		/** @brief Une boîte alignée sur les axes, vide au départ (lo à +1e30, hi à -1e30). */
 		struct AABB {
 				V3 lo{1e30f, 1e30f, 1e30f};
 				V3 hi{-1e30f, -1e30f, -1e30f};
 
+				/**
+				 * @brief Agrandit la boîte pour contenir un point.
+				 * @param p Le point.
+				 */
 				void Grow(const V3 &p) {
 					lo.x = p.x < lo.x ? p.x : lo.x;
 					lo.y = p.y < lo.y ? p.y : lo.y;
@@ -120,6 +185,15 @@ namespace nkentseu {
 		};
 
 		// Slab test : retourne tNear (>=0, clampé) si la boîte est touchée avant tMax, sinon -1.
+		/**
+		 * @brief Le test rayon-boîte par les plans (« slab test »).
+		 * @param o L'origine du rayon.
+		 * @param invD L'inverse de chaque composante de la direction.
+		 * @param lo Le coin minimal de la boîte.
+		 * @param hi Le coin maximal de la boîte.
+		 * @param tMax La distance au-delà de laquelle on ne cherche plus.
+		 * @return La distance d'entrée (0 si l'origine est dedans) si la boîte est touchée avant tMax, sinon -1.
+		 */
 		static inline float RayAABB(const V3 &o, const V3 &invD, const V3 &lo, const V3 &hi, float tMax) {
 			float t1 = (lo.x - o.x) * invD.x, t2 = (hi.x - o.x) * invD.x;
 			float tmin = fminf(t1, t2), tmax = fmaxf(t1, t2);
@@ -136,23 +210,45 @@ namespace nkentseu {
 			return -1.f;
 		}
 
+		/**
+		 * @brief Un nœud du BVH : sa boîte, sa plage dans BVH::idx, et ses deux enfants.
+		 * @note Une feuille a left == right == -1 et count > 0 ; un nœud interne a count == 0.
+		 */
 		struct BVHNode {
 				V3 lo, hi;
 				int start, count, left, right;
 		};
 
+		/**
+		 * @brief Une hiérarchie de boîtes englobantes sur un tableau de triangles, coupée à la médiane.
+		 * @note Ne possède pas les triangles : `tris` doit vivre aussi longtemps que le BVH. La lecture (Closest,
+		 *       Any) est sûre depuis plusieurs fils ; Build ne l'est pas.
+		 */
 		struct BVH {
 				const Tri *tris = nullptr;
 				int n = 0;
 				NkVector<int> idx;
 				NkVector<BVHNode> nodes;
 
+				/**
+				 * @brief Le centre de gravité d'un triangle.
+				 * @param t L'indice du triangle dans `tris`.
+				 * @return La moyenne de ses trois sommets.
+				 */
 				V3 Centroid(int t) const {
 					const Tri &tr = tris[t];
 					return V3((tr.v0.x + tr.v1.x + tr.v2.x) / 3.f, (tr.v0.y + tr.v1.y + tr.v2.y) / 3.f,
 							  (tr.v0.z + tr.v1.z + tr.v2.z) / 3.f);
 				}
 
+				/**
+				 * @brief Construit récursivement le nœud de la plage [start, start + count) de `idx`.
+				 * @param start Le début de la plage.
+				 * @param count Le nombre de triangles ; 2 ou moins : feuille.
+				 * @return L'indice du nœud créé dans `nodes`.
+				 * @note Coupe au milieu de la boîte des centres, sur son axe le plus long ; une coupe vide se rabat
+				 *       sur la moitié du compte.
+				 */
 				int Subdivide(int start, int count) {
 					const int nodeIdx = (int)nodes.Size();
 					AABB b, cb;
@@ -200,6 +296,11 @@ namespace nkentseu {
 					return nodeIdx;
 				}
 
+				/**
+				 * @brief (Re)construit le BVH sur un tableau de triangles.
+				 * @param t Les triangles (non copiés : doivent survivre au BVH).
+				 * @param cnt Leur nombre ; 0 ou moins : BVH vide.
+				 */
 				void Build(const Tri *t, int cnt) {
 					tris = t;
 					n = cnt;
@@ -212,6 +313,14 @@ namespace nkentseu {
 					Subdivide(0, cnt);
 				}
 
+				/**
+				 * @brief Le triangle le plus proche touché par un rayon.
+				 * @param r Le rayon.
+				 * @param tMin La distance minimale acceptée.
+				 * @param tBest Reçoit la distance du plus proche (1e30 si aucun).
+				 * @return L'indice du triangle dans `tris`, -1 si aucun.
+				 * @note Pile de parcours de 64 : au-delà de 62 entrées, les enfants ne sont plus visités (limite connue).
+				 */
 				int Closest(const Ray &r, float tMin, float &tBest) const {
 					tBest = 1e30f;
 					int hit = -1;
@@ -242,6 +351,13 @@ namespace nkentseu {
 					return hit;
 				}
 
+				/**
+				 * @brief Dit si un triangle quelconque coupe le rayon entre tMin et maxT (rayon d'ombre).
+				 * @param r Le rayon.
+				 * @param tMin La distance minimale acceptée.
+				 * @param maxT La distance maximale (la lumière, par exemple).
+				 * @return Vrai au premier triangle trouvé.
+				 */
 				bool Any(const Ray &r, float tMin, float maxT) const {
 					if (nodes.Empty())
 						return false;
@@ -269,15 +385,31 @@ namespace nkentseu {
 				}
 		};
 
+		/**
+		 * @brief La normale géométrique d'un triangle.
+		 * @param t Le triangle.
+		 * @return (v1 - v0) × (v2 - v0), rendue unitaire (sens donné par l'ordre des sommets).
+		 */
 		static inline V3 TriNormal(const Tri &t) {
 			return Normalize(Cross(t.v1 - t.v0, t.v2 - t.v0));
 		}
 
+		/**
+		 * @brief Borne un nombre à [0, 1].
+		 * @param v La valeur.
+		 * @return v ramené dans [0, 1].
+		 */
 		static inline float Clamp01(float v) {
 			return v < 0.f ? 0.f : (v > 1.f ? 1.f : v);
 		}
 
 		// Base orthonormale (t,b) autour de n (Frisvad simplifié)
+		/**
+		 * @brief Une base orthonormale (t, b) autour d'une normale.
+		 * @param n La normale, unitaire.
+		 * @param t Reçoit la tangente.
+		 * @param b Reçoit la bitangente n × t.
+		 */
 		static inline void Basis(const V3 &n, V3 &t, V3 &b) {
 			if (fabsf(n.x) > fabsf(n.z))
 				t = Normalize(V3(-n.y, n.x, 0.f));
@@ -289,6 +421,11 @@ namespace nkentseu {
 		// Softness de l'ombre : rayon angulaire du disque de lumière (tan). 0 = ombre dure.
 		// Plus grand ⇒ pénombre plus large. ~0.09 ≈ soleil « doux ».
 		// ── Réglages de qualité d'échantillonnage : preset Full (still) ou Live (rapide) ──
+		/**
+		 * @brief Les réglages d'échantillonnage : rayons d'ombre, largeur de pénombre, rayons d'occlusion, portée de
+		 *        l'occlusion, rebonds de réflexion.
+		 * @note Les valeurs par défaut sont celles de Full().
+		 */
 		struct Quality {
 				int shadow = 32;	   // rayons d'ombre douce (Monte-Carlo)
 				float coneTan = 0.09f; // rayon angulaire de la lumière (largeur de pénombre)
@@ -296,10 +433,18 @@ namespace nkentseu {
 				float aoRadius = 1.6f; // portée de l'AO
 				int maxDepth = 2;	   // rebonds de réflexion
 
+				/**
+				 * @brief Le préréglage pour une image fixe.
+				 * @return 32 rayons d'ombre, 16 d'occlusion, 2 rebonds.
+				 */
 				static Quality Full() {
 					return Quality{};
 				}
 
+				/**
+				 * @brief Le préréglage rapide, pour un aperçu interactif.
+				 * @return 10 rayons d'ombre, 8 d'occlusion, 1 rebond.
+				 */
 				static Quality Live() {
 					Quality q;
 					q.shadow = 10;
@@ -311,6 +456,14 @@ namespace nkentseu {
 
 		// ── Ambient occlusion Monte-Carlo (hémisphère cosinus, spirale Vogel) ────
 		// Assombrit les creux/contacts (rayons bloqués par géométrie proche).
+		/**
+		 * @brief L'occlusion ambiante en un point : la part des rayons de l'hémisphère qui ne rencontrent rien.
+		 * @param p Le point de surface.
+		 * @param nrm Sa normale, unitaire.
+		 * @param bvh La scène.
+		 * @param q Le nombre de rayons (q.ao) et leur portée (q.aoRadius).
+		 * @return De 0 (tout bouché) à 1 (rien) ; 1 si q.ao vaut 0. Motif fixe (spirale de Vogel) : déterministe.
+		 */
 		static inline float AmbientOcclusion(const V3 &p, const V3 &nrm, const BVH &bvh, const Quality &q) {
 			if (q.ao <= 0)
 				return 1.f;
@@ -334,6 +487,16 @@ namespace nkentseu {
 		// ── Shading : Lambert + OMBRES DOUCES (Monte-Carlo, disque de lumière) ────
 		// Réf. Scratchapixel : monte-carlo-methods-in-practice/monte-carlo-methods,
 		//                      introduction-to-lighting/* (lumières surfaciques).
+		/**
+		 * @brief La couleur d'un point : Lambert, ombre douce vers un disque de lumière, et occlusion ambiante.
+		 * @param hitP Le point touché.
+		 * @param nrm Sa normale, tournée vers le rayon.
+		 * @param albedo La couleur du triangle.
+		 * @param lightDir La direction DANS laquelle va la lumière (le point regarde vers -lightDir).
+		 * @param bvh La scène.
+		 * @param q Les réglages d'échantillonnage.
+		 * @return La couleur, chaque composante bornée à [0, 1] ; ambiante fixe de 0,28.
+		 */
 		static inline V3 Shade(const V3 &hitP, const V3 &nrm, const V3 &albedo, const V3 &lightDir, const BVH &bvh,
 							   const Quality &q) {
 			const V3 toLight = Normalize(lightDir * -1.f); // direction VERS la lumière
@@ -370,6 +533,17 @@ namespace nkentseu {
 		// ── Tracé récursif : diffus + RÉFLEXIONS (Whitted) modulées par Fresnel-Schlick ──
 		// Réf. Scratchapixel : introduction-to-ray-tracing/adding-reflection-and-refraction,
 		//                      introduction-to-shading/reflection-refraction-fresnel.
+		/**
+		 * @brief La couleur vue le long d'un rayon, avec réflexions récursives pondérées par Fresnel-Schlick.
+		 * @param r Le rayon.
+		 * @param bvh La scène.
+		 * @param tris Les triangles du BVH.
+		 * @param lightDir La direction dans laquelle va la lumière.
+		 * @param sky La couleur rendue quand rien n'est touché.
+		 * @param depth Le rebond courant (0 pour un rayon caméra).
+		 * @param q Les réglages ; la récursion s'arrête à q.maxDepth.
+		 * @return La couleur.
+		 */
 		static V3 TraceRay(const Ray &r, const BVH &bvh, const Tri *tris, const V3 &lightDir, const V3 &sky, int depth,
 						   const Quality &q) {
 			float t;
@@ -402,6 +576,22 @@ namespace nkentseu {
 		// ── Rendu plein cadre (pinhole camera) → buffer RGBA8 (row-major, top-down) ──
 		// Caméra = matrices view/proj (convention NKRHI). Rayons reconstruits par inverse
 		// view-proj (comme Tools/Grid3D). Fonctionne pour perspective ET orthographique.
+		/**
+		 * @brief Rend une scène entière par lancer de rayons dans une image RGBA8 (ou BGRA8).
+		 * @param out L'image de sortie, W × H × 4 octets, ligne par ligne de haut en bas.
+		 * @param W Sa largeur en pixels.
+		 * @param H Sa hauteur en pixels.
+		 * @param view La matrice de vue (convention NKRHI).
+		 * @param proj La matrice de projection, perspective ou orthographique.
+		 * @param tris Les triangles de la scène.
+		 * @param n Leur nombre.
+		 * @param lightDir La direction dans laquelle va la lumière.
+		 * @param skyColor La couleur du fond.
+		 * @param q Les réglages d'échantillonnage.
+		 * @param bgra Vrai pour écrire en BGRA (image de présentation Windows).
+		 * @note Construit un BVH à chaque appel, puis traite une ligne par tâche sur le NkThreadPool global (lecture
+		 *       seule, sans verrou). NK_SW_RT_NOMT=1 (lue une fois) force un seul fil.
+		 */
 		static inline void RenderScene(uint8 *out, int W, int H, const math::NkMat4f &view, const math::NkMat4f &proj,
 									   const Tri *tris, int n, const V3 &lightDir, const V3 &skyColor,
 									   const Quality &q = Quality{},
@@ -459,6 +649,12 @@ namespace nkentseu {
 		}
 
 		// ── Scène de démo BPR (sol réfléchissant + cube + sphère) → nb de triangles ──
+		/**
+		 * @brief Remplit la scène de démonstration : un sol réfléchissant, un cube rouge, une sphère bleue.
+		 * @param tris Le tableau à remplir.
+		 * @param cap Sa capacité en triangles ; ce qui dépasse est omis.
+		 * @return Le nombre de triangles écrits (1 550 si la capacité suffit).
+		 */
 		static inline int BuildDemoScene(Tri *tris, int cap) {
 			auto pushQuad = [](Tri *t, int &k, int c, V3 a, V3 b, V3 cc, V3 d, V3 col, float refl = 0.f) {
 				if (k + 2 > c)
@@ -497,6 +693,16 @@ namespace nkentseu {
 
 		// ── Rendu BPR LIVE dans le backbuffer (ordre natif), caméra orbitale animée ──
 		// Utilisé par le device software quand NK_SW_RT=1 : chaque Present ray-trace la scène.
+		/**
+		 * @brief Rend la scène de démonstration en qualité Live, caméra en orbite lente ; appelé à chaque Present
+		 *        du périphérique logiciel quand NK_SW_RT=1.
+		 * @param backbuf L'image de présentation, W × H × 4 octets (nulle : rien).
+		 * @param W Sa largeur.
+		 * @param H Sa hauteur.
+		 * @param frame Le numéro d'image, qui fait tourner la caméra.
+		 * @param bgra Vrai pour écrire en BGRA.
+		 * @note Garde la scène dans un tableau statique : un seul appelant à la fois.
+		 */
 		static inline void RenderLive(uint8 *backbuf, int W, int H, uint32 frame, bool bgra) {
 			if (!backbuf || W <= 0 || H <= 0)
 				return;
@@ -515,6 +721,11 @@ namespace nkentseu {
 
 		// ── Self-test : ray-trace une scène (sol + cube + ombre) → fichier PPM ────
 		// Déclenché par NK_SW_RT_TEST=1. Valide la fondation ray-tracing.
+		/**
+		 * @brief Rend la scène de démonstration en qualité Full (640 × 360) et l'écrit en PPM (P6).
+		 * @param ppmPath Le chemin du fichier écrit ; s'il ne s'ouvre pas, rien n'est écrit, sans erreur.
+		 * @note Déclenché par NK_SW_RT_TEST=1. Tampons statiques : un seul appelant à la fois.
+		 */
 		static inline void SelfTest(const char *ppmPath) {
 			static Tri tris[4096];
 			const int n = BuildDemoScene(tris, 4096);

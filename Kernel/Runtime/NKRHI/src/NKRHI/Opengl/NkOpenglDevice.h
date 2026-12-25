@@ -4,6 +4,14 @@
 // NkRHI_Device_GL.h — Implémentation OpenGL du NkIDevice
 // Supporte OpenGL 4.3+ (compute, SSBO, DSA)
 // =============================================================================
+/**
+ * @file NkOpenglDevice.h
+ * @brief Le dorsal OpenGL de NkIDevice (OpenGL 4.3 et plus en DSA ; 4.1 core sous macOS par doublures ; WebGL2
+ *        sous Emscripten), et les accès internes que lit NkOpenGLCommandBuffer.
+ * @note Toutes les commandes GL tournent sur le fil du contexte. On ne crée pas ce périphérique à la main :
+ *       NkDeviceFactory::CreateForApi(NK_GFX_API_OPENGL, init).
+ * @ingroup RHIModule
+ */
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKContainers/Associative/NkUnorderedMap.h"
 #include "NKThreading/NkMutex.h"
@@ -27,6 +35,12 @@ namespace nkentseu {
 	class NkOpenGLCommandBuffer;
 	class NkOpenGLDevice;
 
+	/**
+	 * @brief Le nom GL d'un tampon.
+	 * @param dev Le périphérique.
+	 * @param id L'identifiant du NkBufferHandle.
+	 * @return Le nom GL, 0 si l'identifiant est inconnu.
+	 */
 	GLuint NkOpenglGetBufferID(NkOpenGLDevice *dev, uint64 id);
 
 	// Interrupteur du diagnostic verbeux par-liaison (BindVB / BindIB).
@@ -35,25 +49,105 @@ namespace nkentseu {
 	// 1,8 Mo de journal par execution headless -- il ralentit la page et
 	// FAUSSE TOUTE MESURE DE PERFORMANCE WEB. Un diagnostic qui ne s'eteint
 	// pas cesse d'etre un instrument et devient un biais.
+	/**
+	 * @brief Dit si le diagnostic verbeux de chaque liaison de tampon est allumé (NK_WEB_DIAG=1, ou ?diag=1 sur
+	 *        la page web).
+	 * @return Vrai s'il est allumé ; lu une seule fois. Éteint par défaut : allumé, il fausse les mesures.
+	 */
 	bool NkWebDiagEnabled() noexcept;
+	/**
+	 * @brief Le nom GL d'une texture.
+	 * @param dev Le périphérique.
+	 * @param id L'identifiant du NkTextureHandle.
+	 * @return Le nom GL, 0 si l'identifiant est inconnu.
+	 */
 	GLuint NkOpenglGetTextureID(NkOpenGLDevice *dev, uint64 id);
+	/**
+	 * @brief Le nom GL d'un framebuffer.
+	 * @param dev Le périphérique.
+	 * @param id L'identifiant du NkFramebufferHandle.
+	 * @return Le nom GL, 0 si l'identifiant est inconnu (0 est aussi le framebuffer par défaut).
+	 */
 	GLuint NkOpenglGetFBOID(NkOpenGLDevice *dev, uint64 id);
+	/**
+	 * @brief Le nom GL d'un échantillonneur.
+	 * @param dev Le périphérique.
+	 * @param id L'identifiant du NkSamplerHandle.
+	 * @return Le nom GL, 0 si l'identifiant est inconnu.
+	 */
 	GLuint NkOpenglGetSamplerID(NkOpenGLDevice *dev, uint64 id);
+	/**
+	 * @brief Le programme GL d'un pipeline.
+	 * @param dev Le périphérique.
+	 * @param id L'identifiant du NkPipelineHandle.
+	 * @return Le nom du programme, 0 si l'identifiant est inconnu.
+	 */
 	GLuint NkOpenglGetProgramID(NkOpenGLDevice *dev, uint64 id);
+	/**
+	 * @brief Le VAO d'un pipeline.
+	 * @param dev Le périphérique.
+	 * @param id L'identifiant du NkPipelineHandle.
+	 * @return Le nom du VAO, 0 si l'identifiant est inconnu.
+	 */
 	GLuint NkOpenglGetVAOID(NkOpenGLDevice *dev, uint64 id);
+	/**
+	 * @brief La primitive GL d'un pipeline, tirée de sa topologie.
+	 * @param dev Le périphérique.
+	 * @param id L'identifiant du NkPipelineHandle.
+	 * @return GL_TRIANGLES, GL_LINES... ; GL_TRIANGLES si l'identifiant est inconnu.
+	 */
 	GLenum NkOpenglGetPrimitive(NkOpenGLDevice *dev, uint64 id);
+	/**
+	 * @brief Dit si un pipeline est un pipeline de calcul.
+	 * @param dev Le périphérique.
+	 * @param id L'identifiant du NkPipelineHandle.
+	 * @return Vrai pour un pipeline de calcul ; faux sinon, et si l'identifiant est inconnu.
+	 */
 	bool NkOpenglIsCompute(NkOpenGLDevice *dev, uint64 id);
+	/**
+	 * @brief Le pas des sommets d'une liaison de la disposition d'un pipeline.
+	 * @param dev Le périphérique.
+	 * @param pipelineId L'identifiant du pipeline.
+	 * @param binding Le numéro de liaison de sommets.
+	 * @return Le pas en octets, 0 si le pipeline est inconnu.
+	 */
 	uint32 NkOpenglGetVertexStride(NkOpenGLDevice *dev, uint64 pipelineId, uint32 binding);
+	/**
+	 * @brief Applique les états fixes d'un pipeline graphique (pixellisation, profondeur, mélange) au contexte.
+	 * @param dev Le périphérique.
+	 * @param pipelineId L'identifiant du pipeline ; inconnu ou de calcul : rien.
+	 */
 	void NkOpenglApplyRenderState(NkOpenGLDevice *dev, uint64 pipelineId);
+	/**
+	 * @brief Lie les ressources d'un jeu de descripteurs au contexte.
+	 * @param dev Le périphérique.
+	 * @param setId L'identifiant du jeu ; inconnu : rien.
+	 * @param dynOff Les décalages dynamiques. Défaut connu : ils sont IGNORÉS sous OpenGL.
+	 */
 	void NkOpenglApplyDescSet(NkOpenGLDevice *dev, uint64 setId, const NkVector<uint32> &dynOff);
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 	// WebGL2 (ES 3.0) : pas de modele attrib-binding (ES 3.1) — le vertex layout
 	// est applique au bind du buffer via glVertexAttrib(I)Pointer + divisor
 	// (cf. NkOpenglDevice.cpp, appele par GL_BindVertexBuffer).
+	/**
+	 * @brief Lie un tampon de sommets sous WebGL2 en posant les attributs de la liaison (glVertexAttribPointer et
+	 *        diviseur), faute du modèle attrib-binding.
+	 * @param dev Le périphérique.
+	 * @param pipelineId Le pipeline dont la disposition de sommets décrit la liaison.
+	 * @param binding Le numéro de liaison de sommets.
+	 * @param bufId Le nom GL du tampon.
+	 * @param off Le décalage en octets dans le tampon.
+	 * @param stride Le pas des sommets en octets.
+	 */
 	void NkOpenglWebBindVertexBuffer(NkOpenGLDevice *dev, uint64 pipelineId, uint32 binding, GLuint bufId, GLintptr off,
 									 GLsizei stride);
 #endif
 
+	/**
+	 * @brief Le périphérique OpenGL : il émule les jeux de descripteurs par une table de liaisons, garde les
+	 *        objets GL dans des tables indexées par identifiant, et présente par le contexte de la fenêtre.
+	 * @note Mono-fil : toutes les méthodes sur le fil qui porte le contexte GL courant.
+	 */
 	class NkOpenGLDevice final : public NkIDevice {
 		public:
 			NkOpenGLDevice() = default;
@@ -311,6 +405,10 @@ namespace nkentseu {
 			struct GLDescSet {
 					NkDescSetHandle layoutHandle;
 
+					/**
+					 * @brief Une liaison du jeu émulé : le tampon (avec sa plage et sa taille réelle), ou la texture
+					 *        et son échantillonneur, posés sur le point de liaison du même numéro.
+					 */
 					struct Binding {
 							NkDescriptorType type{};
 							GLuint bufferId = 0;

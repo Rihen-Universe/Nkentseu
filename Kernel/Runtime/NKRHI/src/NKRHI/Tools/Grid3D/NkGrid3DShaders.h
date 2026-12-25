@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 
 // ============================================================================
@@ -5,6 +6,16 @@
 // Shaders pour le rendu GPU des gizmos 3D (lignes épaisses, cercles, etc.)
 // Compatible OpenGL, Vulkan, DirectX 11, DirectX 12
 // ============================================================================
+/**
+ * @file NkGrid3DShaders.h
+ * @brief Des nuanceurs de lignes colorées (position et couleur par sommet, une matrice u_mvp), par dorsal
+ *        (GLSL OpenGL, GLSL Vulkan, HLSL DX11, HLSL DX12), dans l'espace de noms gizmoshaders.
+ * @note Défaut connu : ce sont des nuanceurs de gizmo, pas de grille, et NkGrid3D.cpp les prend pourtant
+ *       (les deux sources GLSL OpenGL) pour un tracé sans tampon de sommets et à constantes poussées : la grille
+ *       ne peut pas s'afficher telle quelle. Chaque chaîne est `static` : une copie par unité qui inclut
+ *       l'en-tête.
+ * @ingroup RHIModule
+ */
 
 namespace nkentseu {
 	namespace gizmoshaders {

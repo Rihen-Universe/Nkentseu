@@ -1,8 +1,15 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkVulkanCommandBuffer.h — Command Buffer Vulkan
 // Enregistre directement dans un VkCommandBuffer natif.
 // =============================================================================
+/**
+ * @file NkVulkanCommandBuffer.h
+ * @brief Le tampon de commandes Vulkan : enregistre directement dans un VkCommandBuffer.
+ * @note Créé par NkVulkanDevice::CreateCommandBuffer.
+ * @ingroup RHIModule
+ */
 #include "NKRHI/Commands/NkICommandBuffer.h"
 
 #include "NKPlatform/NkPlatformDetect.h"
@@ -21,6 +28,11 @@ namespace nkentseu {
 
 	class NkVulkanDevice;
 
+	/**
+	 * @brief Un NkICommandBuffer sur un VkCommandBuffer : variantes MSAA et liaisons orphelines vérifiées à la
+	 *        liaison (NkVulkanDevice).
+	 * @note Un fil par tampon pendant l'enregistrement.
+	 */
 	class NkVulkanCommandBuffer final : public NkICommandBuffer {
 		public:
 			NkVulkanCommandBuffer(NkVulkanDevice *dev, NkCommandBufferType type);
@@ -38,6 +50,10 @@ namespace nkentseu {
 				return mType;
 			}
 
+			/**
+			 * @brief Le VkCommandBuffer natif (non possédé).
+			 * @return VK_NULL_HANDLE si l'allocation a échoué.
+			 */
 			VkCommandBuffer GetVkCommandBuffer() const {
 				return mCmdBuf;
 			}

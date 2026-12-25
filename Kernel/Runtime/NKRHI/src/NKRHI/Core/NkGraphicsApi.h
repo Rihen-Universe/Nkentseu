@@ -1,8 +1,19 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkGraphicsApi.h
+ * @brief Nom lisible d'une API graphique (l'énumération NkGraphicsApi vient de NKEvent).
+ * @ingroup RHIModule
+ */
 #include "NKEvent/NkGraphicsEvent.h"
 
 namespace nkentseu {
 
+	/**
+	 * @brief Donne le nom lisible d'une API graphique, pour les journaux et les menus.
+	 * @param api API.
+	 * @return « OpenGL », « Vulkan », « DirectX 12 »... ; « None » pour une valeur inconnue.
+	 */
 	inline const char *NkGraphicsApiName(NkGraphicsApi api) {
 		switch (api) {
 			case NkGraphicsApi::NK_GFX_API_OPENGL:

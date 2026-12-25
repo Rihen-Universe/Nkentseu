@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkRHI_Device_GL_Internal.cpp
 // Fonctions "friend" partagées entre NkOpenGLDevice et NkOpenGLCommandBuffer.

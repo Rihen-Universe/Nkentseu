@@ -1,4 +1,14 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkGrid3D.h
+ * @brief Une grille de sol 3D prévue pour un seul quadrilatère plein écran : le nuanceur devait retrouver le
+ *        plan y = 0 par les matrices inverses et y dessiner lignes majeures, mineures et axes, avec un fondu.
+ * @note Défauts connus : elle prend les nuanceurs de lignes de NkGrid3DShaders.h (attributs de sommets et
+ *       u_mvp), pas un nuanceur de grille, donc elle n'affiche pas de grille ; et le pipeline déclare
+ *       132 octets de constantes poussées alors que Draw en pousse 240. GLSL OpenGL seulement.
+ * @ingroup RHIModule
+ */
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKRHI/Commands/NkICommandBuffer.h"
 #include "NKMath/NkColor.h"
@@ -6,6 +16,10 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief Les réglages de la grille : pas en unités du monde, subdivisions, étendue, fondu, épaisseurs des
+	 *        lignes et couleurs (RGBA de 0 à 255).
+	 */
 	struct NkGrid3DConfig {
 			float baseUnit = 1.0f;
 			int subDivisions = 4;
@@ -25,26 +39,63 @@ namespace nkentseu {
 			math::NkColor solidColor = {25, 28, 35, 100};
 	};
 
+	/**
+	 * @brief La grille de sol : elle possède son nuanceur, son pipeline et un jeu de descripteurs (un
+	 *        échantillonneur factice) ; le destructeur appelle Shutdown.
+	 * @note Sur le fil du périphérique.
+	 */
 	class NkGrid3D {
 		public:
 			NkGrid3D();
 			~NkGrid3D();
 
+			/**
+			 * @brief Crée le nuanceur, le pipeline (bande de triangles, sans profondeur, mélange alpha) et le jeu
+			 *        de descripteurs.
+			 * @param device Le périphérique ; il doit survivre à la grille.
+			 * @param renderPass La passe dans laquelle Draw sera appelé.
+			 * @return Vrai si tout est créé ; faux si le périphérique est absent ou invalide, ou si une création
+			 *         échoue (ce qui a été créé se rend à Shutdown).
+			 */
 			bool Init(NkIDevice *device, NkRenderPassHandle renderPass);
+			/**
+			 * @brief Détruit les objets GPU de la grille ; sans effet si elle n'est pas initialisée.
+			 */
 			void Shutdown();
 
+			/**
+			 * @brief Dit si Init a réussi.
+			 * @return Vrai si la grille peut se tracer.
+			 */
 			bool IsValid() const {
 				return mInitialized;
 			}
 
+			/**
+			 * @brief Remplace les réglages ; pris en compte au prochain Draw.
+			 * @param cfg Les nouveaux réglages, copiés.
+			 */
 			void SetConfig(const NkGrid3DConfig &cfg) {
 				mConfig = cfg;
 			}
 
+			/**
+			 * @brief Les réglages actuels.
+			 * @return Une référence valable tant que la grille vit.
+			 */
 			const NkGrid3DConfig &GetConfig() const {
 				return mConfig;
 			}
 
+			/**
+			 * @brief Enregistre le tracé de la grille (4 sommets sans tampon) dans un tampon de commandes ouvert
+			 *        dans la passe donnée à Init.
+			 * @param cmd Le tampon de commandes ; nul, ou grille non initialisée : rien.
+			 * @param viewMatrix La matrice de vue de la caméra.
+			 * @param projMatrix La matrice de projection.
+			 * @param width La largeur de la cible en pixels ; inutilisée aujourd'hui.
+			 * @param height La hauteur de la cible en pixels ; inutilisée aujourd'hui.
+			 */
 			void Draw(NkICommandBuffer *cmd, const math::NkMat4 &viewMatrix, const math::NkMat4 &projMatrix,
 					  uint32 width, uint32 height);
 

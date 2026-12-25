@@ -1,7 +1,16 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkRHI_Device_DX11.h — Backend DirectX 11.1
 // =============================================================================
+/**
+ * @file NkDirectX11Device.h
+ * @brief Le dorsal DirectX 11.1 de NkIDevice : objets D3D11 derrière les poignées, constantes poussées émulées.
+ * @note Compilé seulement avec NK_RHI_DX11_ENABLED (Windows). On ne crée pas ce périphérique à la main :
+ *       NkDeviceFactory::CreateForApi(NK_GFX_API_DX11, init). Les méthodes publiques hors de NkIDevice servent
+ *       à NkDirectX11CommandBuffer (accès interne) et aux bancs ; elles ne sont pas une API stable.
+ * @ingroup RHIModule
+ */
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKRHI/Commands/NkICommandBuffer.h"
 #include "NKContainers/Associative/NkUnorderedMap.h"
@@ -24,6 +33,11 @@ namespace nkentseu {
 
 	class NkDirectX11CommandBuffer;
 
+	/**
+	 * @brief Un tampon D3D11 tenu par le périphérique, ses vues de stockage, et son miroir CPU.
+	 * @note `shadow` existe pour les tampons NK_UPLOAD : une écriture partielle est appliquée au miroir, puis tout
+	 *       le tampon est renvoyé en WRITE_DISCARD, pour garder le reste comme les autres dorsaux.
+	 */
 	struct NkDX11Buffer {
 			ID3D11Buffer *buf = nullptr;
 			// Vues pour les storage buffers (skinning/instancing) : SRV ByteAddress
@@ -42,6 +56,7 @@ namespace nkentseu {
 			NkVector<uint8> shadow;
 	};
 
+	/** @brief Une texture D3D11 (2D ou volumique) tenue par le périphérique, avec ses vues. */
 	struct NkDX11Texture {
 			ID3D11Texture2D *tex = nullptr;
 			ID3D11Texture3D *tex3d = nullptr; // textures volumétriques (VoxelAO, LUT 3D…)
@@ -53,15 +68,21 @@ namespace nkentseu {
 			bool isSwapchain = false;
 
 			// Ressource de base (2D ou 3D) pour les vues / UpdateSubresource.
+			/**
+			 * @brief La ressource de base, pour créer une vue ou appeler UpdateSubresource.
+			 * @return La texture 3D si elle existe, sinon la texture 2D (non possédée ; nulle si aucune).
+			 */
 			ID3D11Resource *Resource() const {
 				return tex3d ? static_cast<ID3D11Resource *>(tex3d) : static_cast<ID3D11Resource *>(tex);
 			}
 	};
 
+	/** @brief Un échantillonneur D3D11 tenu par le périphérique. */
 	struct NkDX11Sampler {
 			ID3D11SamplerState *ss = nullptr;
 	};
 
+	/** @brief Un nuanceur D3D11 : un objet par étage, et le code du nuanceur de sommets pour la disposition d'entrée. */
 	struct NkDX11Shader {
 			ID3D11VertexShader *vs = nullptr;
 			ID3D11PixelShader *ps = nullptr;
@@ -70,6 +91,7 @@ namespace nkentseu {
 			ID3DBlob *vsBlob = nullptr; // pour créer InputLayout
 	};
 
+	/** @brief Un pipeline D3D11 : nuanceurs, disposition d'entrée et états fixes (pixellisation, profondeur, mélange). */
 	struct NkDX11Pipeline {
 			ID3D11VertexShader *vs = nullptr;
 			ID3D11PixelShader *ps = nullptr;
@@ -83,10 +105,15 @@ namespace nkentseu {
 			bool isCompute = false;
 	};
 
+	/** @brief Une passe de rendu D3D11 : D3D11 n'a pas d'objet passe, seule la description est gardée. */
 	struct NkDX11RenderPass {
 			NkRenderPassDesc desc;
 	};
 
+	/**
+	 * @brief Un framebuffer D3D11 : ses vues RTV/DSV et les textures dont elles viennent.
+	 * @note Une cible détruite voit sa vue retirée à la vérification suivante (NkLiaisonsOrphelines.h).
+	 */
 	struct NkDX11Framebuffer {
 			ID3D11RenderTargetView *rtvs[8] = {};
 			uint32 rtvCount = 0;
@@ -99,12 +126,20 @@ namespace nkentseu {
 			uint64 generation = 0;
 	};
 
+	/** @brief Une disposition de jeu de descripteurs D3D11 : seule la description est gardée. */
 	struct NkDX11DescSetLayout {
 			NkDescriptorSetLayoutDesc desc;
 	};
 
+	/**
+	 * @brief Un jeu de descripteurs D3D11 : jusqu'à kMaxSlots liaisons, chacune avec ses vues brutes.
+	 * @note Au-delà de kMaxSlots, UpdateDescriptorSets ignore les liaisons. Les vues d'une ressource détruite
+	 *       sont retirées à la vérification suivante (GetDescSet, ApplyDescSet).
+	 */
 	struct NkDX11DescSet {
+			/** @brief Une liaison : ce qu'elle lie, ses vues brutes, son registre, et les objets dont elles viennent. */
 			struct Slot {
+					/** @brief Ce que la liaison porte. */
 					enum Kind { None, Buffer, Texture, Sampler, TextureAndSampler } kind = None;
 
 					ID3D11Buffer *buf = nullptr;
@@ -130,12 +165,21 @@ namespace nkentseu {
 			uint64 layoutId = 0;
 	};
 
+	/**
+	 * @brief Une barrière émulée côté CPU : Submit la lève dès l'exécution des listes, WaitFence n'attend pas et
+	 *        rend seulement cet état.
+	 */
 	struct NkDX11FenceObj {
 			uint64 cpuValue = 0;
 			bool signaled = false;
 	};
 
 	// =============================================================================
+	/**
+	 * @brief Le périphérique DirectX 11.1 : l'implantation de NkIDevice sur D3D11 et DXGI.
+	 * @note Fil : les créations et destructions prennent le verrou du périphérique. Les constantes poussées sont
+	 *       émulées par un tampon de constantes dynamique au registre b13. Créé par NkDeviceFactory.
+	 */
 	class NkDirectX11Device final : public NkIDevice {
 		public:
 			NkDirectX11Device() = default;
@@ -254,7 +298,14 @@ namespace nkentseu {
 			float32 GetTimestampPeriodNs() override {
 				return 1.f; // les resultats sont deja convertis en nanosecondes (frequence de la requete disjointe)
 			}
-			void Dx11ChronoEcrire(ID3D11DeviceContext *ctx, uint32 idx); ///< NkDirectX11CommandBuffer::WriteTimestamp
+			/**
+			 * @brief Écrit l'horodatage `idx` (chrono idx >> 1, début si pair, fin si impair) ; appelé par
+			 *        NkDirectX11CommandBuffer::WriteTimestamp.
+			 * @param ctx Le contexte (différé) qui enregistre ; nul : rien.
+			 * @param idx L'indice de requête (2k ou 2k + 1).
+			 * @note La première demande crée les requêtes et n'écrit rien : la mesure commence à l'image suivante.
+			 */
+			void Dx11ChronoEcrire(ID3D11DeviceContext *ctx, uint32 idx);
 
 			void OnResize(uint32 w, uint32 h) override;
 
@@ -267,56 +318,131 @@ namespace nkentseu {
 			}
 
 			// Accès interne
+			/**
+			 * @brief Le périphérique D3D11.1 natif (non possédé).
+			 * @return ID3D11Device1, nul avant Initialize.
+			 */
 			ID3D11Device1 *D3D() const {
 				return mDevice;
 			}
 
+			/**
+			 * @brief Le contexte IMMÉDIAT (non possédé).
+			 * @return ID3D11DeviceContext1, nul avant Initialize.
+			 */
 			ID3D11DeviceContext1 *Ctx() const {
 				return mContext;
 			}
 
+			/**
+			 * @brief Le tampon D3D11 natif d'un tampon.
+			 * @param id L'identifiant du NkBufferHandle.
+			 * @return Le tampon (non possédé), nullptr si l'identifiant est inconnu.
+			 */
 			ID3D11Buffer *GetDXBuffer(uint64 id) const;
+			/**
+			 * @brief La texture 2D native d'une texture (relecture par CopyTextureToBuffer).
+			 * @param id L'identifiant du NkTextureHandle.
+			 * @return La texture (non possédée) ; nullptr si l'identifiant est inconnu ou si la texture est volumique.
+			 */
 			ID3D11Texture2D *GetDXTexture(uint64 id) const; // texture native (pour readback CopyTextureToBuffer)
+			/**
+			 * @brief La vue SRV d'une texture.
+			 * @param id L'identifiant du NkTextureHandle.
+			 * @return La vue (non possédée), nullptr si la texture ou sa vue n'existe pas.
+			 */
 			ID3D11ShaderResourceView *GetSRV(uint64 id) const;
+			/**
+			 * @brief La vue UAV d'une texture.
+			 * @param id L'identifiant du NkTextureHandle.
+			 * @return La vue (non possédée), nullptr si la texture ou sa vue n'existe pas.
+			 */
 			ID3D11UnorderedAccessView *GetUAV(uint64 id) const;
 
 			// Pool de samplers partagés (s12..s15 : wrap/clamp/point/comparison) pour
 			// les shaders NkSL→HLSL. Retourne le tableau de 4 (peut contenir des null).
+			/**
+			 * @brief Les quatre échantillonneurs partagés des nuanceurs NkSL vers HLSL (s12 à s15 : répété, bord, point,
+			 *        comparaison).
+			 * @return Un tableau de 4 pointeurs, dont certains peuvent être nuls.
+			 */
 			ID3D11SamplerState *const *PoolSamplers() const {
 				return mPoolSamplers;
 			}
 
 			// Cbuffer dynamique d'émulation des push constants (registre b13).
+			/**
+			 * @brief Le tampon de constantes dynamique qui émule les constantes poussées.
+			 * @return Le tampon (kPushConstantBytes octets, registre b kPushConstantReg), non possédé.
+			 */
 			ID3D11Buffer *PushConstantCB() const {
 				return mPushConstantCB;
 			}
 
+			/** @brief Diagnostic : vide les messages de la couche de validation D3D11 vers NkLog (rien sans elle). */
 			void DrainInfoQueue(); // DIAG : vide les messages de la couche de validation vers NkLog
 			static constexpr uint32 kPushConstantReg = 13;	  // b13 (doit matcher le générateur HLSL)
 			static constexpr uint32 kPushConstantBytes = 256; // multiple de 16, couvre maxPushConstantBytes=128
+			/**
+			 * @brief L'état interne d'un pipeline.
+			 * @param id L'identifiant du NkPipelineHandle.
+			 * @return Un pointeur dans la table du périphérique, nullptr si l'identifiant est inconnu.
+			 */
 			const NkDX11Pipeline *GetPipeline(uint64 id) const;
 			// (02/12/2026, trr23) NON const : le jeu et le framebuffer sont VERIFIES avant d'etre rendus (une ressource
 			// detruite depuis leur derniere verification voit sa vue retiree : NkLiaisonsOrphelines.h). Avant : const.
+			/**
+			 * @brief L'état interne d'un jeu de descripteurs, vérifié avant d'être rendu.
+			 * @param id L'identifiant du NkDescSetHandle.
+			 * @return Un pointeur dans la table du périphérique (les vues des ressources détruites depuis la dernière
+			 *         vérification y sont retirées), nullptr si l'identifiant est inconnu.
+			 */
 			const NkDX11DescSet *GetDescSet(uint64 id);
+			/**
+			 * @brief L'état interne d'un framebuffer, vérifié avant d'être rendu.
+			 * @param id L'identifiant du NkFramebufferHandle.
+			 * @return Un pointeur dans la table du périphérique (les vues des cibles détruites y sont retirées),
+			 *         nullptr si l'identifiant est inconnu.
+			 */
 			const NkDX11Framebuffer *GetFBO(uint64 id);
 
-			/// @brief (trr23) Le nombre de liaisons orphelines retirees (une vue d'une ressource detruite encore liee).
+			/**
+			 * @brief (trr23) Le nombre de liaisons orphelines retirées (une vue d'une ressource détruite encore liée).
+			 * @return Le compteur, jamais remis à zéro.
+			 */
 			uint64 LiaisonsOrphelines() const {
 				return mLiaisonsOrphelines;
 			}
 
-			/// @brief (trr23) Le banc des erreurs du peripherique : passe un HRESULT par le MEME chemin que Submit et
-			/// Present (VerifierRetrait), sans rien soumettre. Reserve au banc NkRhiBancErreurs.
+			/**
+			 * @brief (trr23) Le banc des erreurs du périphérique : passe un HRESULT par le MÊME chemin que Submit et
+			 *        Present (VerifierRetrait), sans rien soumettre. Réservé au banc NkRhiBancErreurs.
+			 * @param ou Le nom de l'appel simulé.
+			 * @param hr Le retour simulé.
+			 */
 			void BancSimulerRetour(const char *ou, HRESULT hr) {
 				VerifierRetrait(ou, hr);
 			}
 
-			/// @brief (trr23) Les objets vivants (textures, tampons, echantillonneurs, pipelines, jeux, framebuffers).
+			/**
+			 * @brief (trr23) Le nombre d'objets vivants, pour les bancs de fuite.
+			 * @return Textures + tampons + échantillonneurs + pipelines + jeux + framebuffers.
+			 */
 			uint64 ObjetsVivants() const {
 				return (uint64)mTextures.Size() + (uint64)mBuffers.Size() + (uint64)mSamplers.Size() +
 					   (uint64)mPipelines.Size() + (uint64)mDescSets.Size() + (uint64)mFramebuffers.Size();
 			}
+			/**
+			 * @brief Lie un jeu de descripteurs sur le contexte IMMÉDIAT, après vérification de ses liaisons.
+			 * @param id L'identifiant du jeu (inconnu : rien).
+			 * @note Appelé par aucun fichier du module : NkDirectX11CommandBuffer lie ses jeux lui-même.
+			 */
 			void ApplyDescSet(uint64 id);
+			/**
+			 * @brief Lie les nuanceurs et états d'un pipeline sur le contexte IMMÉDIAT.
+			 * @param id L'identifiant du pipeline (inconnu : rien).
+			 * @note Appelé par aucun fichier du module : NkDirectX11CommandBuffer lie ses pipelines lui-même.
+			 */
 			void ApplyPipeline(uint64 id);
 
 		private:

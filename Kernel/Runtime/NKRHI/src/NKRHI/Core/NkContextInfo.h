@@ -1,9 +1,16 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkContextInfo.h
+ * @brief Informations d'exécution sur un périphérique ou un contexte du RHI.
+ * @ingroup RHIModule
+ */
 // NkContextInfo.h - Infos runtime sur un device/contexte RHI
 #include "NKRHI/Core/NkGraphicsApi.h"
 
 namespace nkentseu {
 
+	/** @brief Résumé d'un contexte : API, carte, mémoire vidéo, calcul, limites et taille de fenêtre. */
 	struct NkContextInfo {
 			NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_NONE;
 			const char *renderer = "";

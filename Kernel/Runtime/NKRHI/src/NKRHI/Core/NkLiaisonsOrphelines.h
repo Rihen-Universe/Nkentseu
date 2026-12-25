@@ -11,55 +11,78 @@
 // en dependent sont sautes. Chaque cas est compte et journalise au niveau erreur (les 16 premiers).
 // Le banc : NkRhiBancLiaisons (NKRHI/Tools/NkBancLiaisons.h).
 // =============================================================================
+/**
+ * @file NkLiaisonsOrphelines.h
+ * @brief Interrupteurs de banc partagés par les dorsaux (liaisons orphelines, soumissions, retours lus,
+ *        effacement, perte de contexte OpenGL), lus une fois par processus dans l'environnement.
+ * @ingroup RHIModule
+ */
 #pragma once
 #include "NKCore/NkTypes.h"
 #include "NKPlatform/NkEnv.h"
 
 namespace nkentseu {
 
-	/// @brief La contre-epreuve du banc des liaisons orphelines : avec NK_RHI_LIAISONS_MUTATION=1, les dorsaux DX11,
-	/// DX12 et Vulkan ne verifient plus leurs liaisons (le comportement d'avant le 02/12). Reservee au banc
-	/// NkRhiBancLiaisons, qui s'arrete AVANT toute liaison dangereuse quand la verification manque : aucune
-	/// application ne doit la poser.
-	/// @return vrai si la variable est posee (lue une fois par processus).
+	/**
+	 * @brief La contre-epreuve du banc des liaisons orphelines : avec NK_RHI_LIAISONS_MUTATION=1, les dorsaux DX11,
+	 *        DX12 et Vulkan ne verifient plus leurs liaisons (le comportement d'avant le 02/12).
+	 * @return vrai si la variable est posee (lue une fois par processus).
+	 * @note Reservee au banc NkRhiBancLiaisons, qui s'arrete AVANT toute liaison dangereuse quand la verification
+	 *       manque : aucune application ne doit la poser.
+	 */
 	inline bool NkRhiLiaisonsMutation() {
 		static const bool sMutation = env::GetEnvVar("NK_RHI_LIAISONS_MUTATION") != nullptr;
 		return sMutation;
 	}
 
-	/// @brief (trr23, demande de noyaux-vitesse) La contre-epreuve du banc des erreurs du peripherique :
-	/// NK_RHI_SOUMISSION_MUTATION=1 fait IGNORER le retour des soumissions (le comportement d'avant le 02/12) ; le banc
-	/// NkRhiBancErreurs doit alors rougir. Aucune application ne doit la poser.
+	/**
+	 * @brief (trr23, demande de noyaux-vitesse) La contre-epreuve du banc des erreurs du peripherique :
+	 *        NK_RHI_SOUMISSION_MUTATION=1 fait IGNORER le retour des soumissions (le comportement d'avant le 02/12) ;
+	 *        le banc NkRhiBancErreurs doit alors rougir. Aucune application ne doit la poser.
+	 * @return vrai si la variable est posee (lue une fois par processus).
+	 */
 	inline bool NkRhiSoumissionMutation() {
 		static const bool sMutation = env::GetEnvVar("NK_RHI_SOUMISSION_MUTATION") != nullptr;
 		return sMutation;
 	}
 
-	/// @brief (02/12/2026, trr24, demande de noyaux-vitesse) Le RELEVE DES RETOURS LUS : avec NK_RHI_RETOURS_LUS=1, un
-	/// dispositif note le nom de chaque appel dont il a lu le retour (Vulkan : VerifierResultat ; OpenGL :
-	/// glGetGraphicsResetStatus apres la presentation) et le journalise a l'extinction. Le banc des erreurs s'en sert
-	/// pour prouver que chaque envoi interne est lu ; sans la variable, rien n'est note (aucun cout).
-	/// @return vrai si la variable est posee (lue une fois par processus).
+	/**
+	 * @brief (02/12/2026, trr24, demande de noyaux-vitesse) Le RELEVE DES RETOURS LUS : avec NK_RHI_RETOURS_LUS=1, un
+	 *        dispositif note le nom de chaque appel dont il a lu le retour (Vulkan : VerifierResultat ; OpenGL :
+	 *        glGetGraphicsResetStatus apres la presentation) et le journalise a l'extinction.
+	 * @return vrai si la variable est posee (lue une fois par processus).
+	 * @note Le banc des erreurs s'en sert pour prouver que chaque envoi interne est lu ; sans la variable, rien n'est
+	 *       note (aucun cout).
+	 */
 	inline bool NkRhiRetoursLus() {
 		static const bool sReleve = env::GetEnvVar("NK_RHI_RETOURS_LUS") != nullptr;
 		return sReleve;
 	}
-	/// @brief (02/12/2026, trr25) La contre-epreuve du banc de l'effacement (NkRhiBancEffacement) : avec
-	/// NK_RHI_EFFACEMENT_MUTATION=1, le ClearBuffer de DX11 et de DX12 (trr26) n'enregistre PAS le remplissage (l'ancien « vrai » menteur) :
-	/// le banc doit rougir. Aucune application ne la pose.
+	/**
+	 * @brief (02/12/2026, trr25) La contre-epreuve du banc de l'effacement (NkRhiBancEffacement) : avec
+	 *        NK_RHI_EFFACEMENT_MUTATION=1, le ClearBuffer de DX11 et de DX12 (trr26) n'enregistre PAS le remplissage
+	 *        (l'ancien « vrai » menteur) : le banc doit rougir. Aucune application ne la pose.
+	 * @return vrai si la variable est posee (lue une fois par processus).
+	 */
 	inline bool NkRhiEffacementMutation() {
 		static const bool sMutation = env::GetEnvVar("NK_RHI_EFFACEMENT_MUTATION") != nullptr;
 		return sMutation;
 	}
-	/// @brief (trr24) Le banc OpenGL de la perte du contexte : avec NK_RHI_GL_PERTE_SIMULEE=1, le premier
-	/// glGetGraphicsResetStatus lu apres la presentation est REMPLACE par GL_UNKNOWN_CONTEXT_RESET (le contexte reste
-	/// sain : seul le chemin du retour est eprouve), l'appel etant nomme « ... (banc) ». Aucune application ne la pose.
+	/**
+	 * @brief (trr24) Le banc OpenGL de la perte du contexte : avec NK_RHI_GL_PERTE_SIMULEE=1, le premier
+	 *        glGetGraphicsResetStatus lu apres la presentation est REMPLACE par GL_UNKNOWN_CONTEXT_RESET.
+	 * @return vrai si la variable est posee (lue une fois par processus).
+	 * @note Le contexte reste sain : seul le chemin du retour est eprouve, l'appel etant nomme « ... (banc) ». Aucune
+	 *       application ne la pose.
+	 */
 	inline bool NkRhiGlPerteSimulee() {
 		static const bool sSimulee = env::GetEnvVar("NK_RHI_GL_PERTE_SIMULEE") != nullptr;
 		return sSimulee;
 	}
-	/// @brief Le nombre de lignes de journal ecrites par dispositif pour les liaisons orphelines ; au-dela, elles sont
-	/// seulement comptees (LiaisonsOrphelines() de chaque dispositif).
+	/**
+	 * @brief Le nombre de lignes de journal ecrites par dispositif pour les liaisons orphelines ; au-dela, elles sont
+	 *        seulement comptees (LiaisonsOrphelines() de chaque dispositif).
+	 */
 	static constexpr uint64 kNkRhiLiaisonsJournalMax = 16;
 
 } // namespace nkentseu

@@ -1,4 +1,14 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkSWShaderBridge.h
+ * @brief Le pont NkSL vers le dorsal logiciel : la réflexion d'un nuanceur NkSL devient des fonctions de sommets
+ *        et de fragments en C++ (NkSWShader), sans exécuter le code du nuanceur.
+ * @note Les fonctions produites interprètent la disposition (positions, couleurs, UV, normales, attributs) ; le
+ *       calcul écrit dans le nuanceur n'est PAS traduit. Tout est en ligne (espace nkentseu::swbridge). Défaut
+ *       connu : l'en-tête inclut <cstring> et <cmath>.
+ * @ingroup RHIModule
+ */
 // =============================================================================
 // NkSWShaderBridge.h  — v5.0  FINAL
 //
@@ -64,6 +74,7 @@ namespace nkentseu {
 		// =============================================================================
 		// Sémantique d'un attribut vertex
 		// =============================================================================
+		/** @brief Ce que représente un attribut de sommet ; AUTO laisse le pont le deviner par type et emplacement. */
 		enum class AttrSemantic : uint8 {
 			POSITION = 0, // vec2/vec3/vec4 — coordonnées spatiales
 			COLOR,		  // vec3/vec4/uvec4 — couleur RGBA ou RGB
@@ -78,6 +89,7 @@ namespace nkentseu {
 		// Mapping vertex : associe une location à une sémantique
 		// Permet à l'utilisateur de surcharger la détection automatique.
 		// =============================================================================
+		/** @brief La sémantique imposée à chaque emplacement de sommet (16 au plus), pour remplacer la déduction. */
 		struct NkSWVertexMapping {
 				static constexpr uint32 kMaxLocations = 16;
 
@@ -91,6 +103,11 @@ namespace nkentseu {
 					}
 				}
 
+				/**
+				 * @brief Impose la sémantique d'un emplacement.
+				 * @param location L'emplacement (location) ; 16 ou plus : ignoré.
+				 * @param sem La sémantique.
+				 */
 				void Set(uint32 location, AttrSemantic sem) {
 					if (location < kMaxLocations) {
 						semantics[location] = sem;
@@ -98,6 +115,11 @@ namespace nkentseu {
 					}
 				}
 
+				/**
+				 * @brief La sémantique d'un emplacement.
+				 * @param location L'emplacement.
+				 * @return Celle imposée, AUTO si aucune, GENERIC pour un emplacement de 16 ou plus.
+				 */
 				AttrSemantic Get(uint32 location) const {
 					if (location >= kMaxLocations)
 						return AttrSemantic::GENERIC;
@@ -108,6 +130,7 @@ namespace nkentseu {
 		// =============================================================================
 		// Description d'un attribut résolu
 		// =============================================================================
+		/** @brief Un attribut résolu : emplacement, décalage en octets, type, taille, sémantique, case générique. */
 		struct AttrDesc {
 				uint32 location = 0;
 				uint32 offset = 0;
@@ -120,6 +143,12 @@ namespace nkentseu {
 		// =============================================================================
 		// Taille en bytes d'un type NkSL vertex
 		// =============================================================================
+		/**
+		 * @brief La taille en octets d'un attribut de sommet NkSL.
+		 * @param t Le type.
+		 * @return 4 par composante flottante ou entière ; NK_UVEC4 compte 4 (couleur tassée en 4 octets) ; 4 pour
+		 *         un type non traité.
+		 */
 		static inline uint32 ByteSize(NkSLBaseType t) {
 			switch (t) {
 				case NkSLBaseType::NK_FLOAT:
@@ -155,6 +184,16 @@ namespace nkentseu {
 		//
 		// Si l'utilisateur a des conventions différentes → fournir NkSWVertexMapping.
 		// =============================================================================
+		/**
+		 * @brief Devine la sémantique d'un attribut par son emplacement et son type, jamais par son nom.
+		 * @param location L'emplacement : 0 est toujours la position.
+		 * @param type Le type NkSL.
+		 * @param hasPos Une position est déjà attribuée (non lu).
+		 * @param hasCol Une couleur est déjà attribuée.
+		 * @param hasUV Des UV sont déjà attribués.
+		 * @param hasNorm Une normale est déjà attribuée.
+		 * @return La sémantique ; GENERIC pour l'emplacement 4 et au-delà, ou quand rien ne convient.
+		 */
 		static AttrSemantic AutoSemantic(uint32 location, NkSLBaseType type, bool hasPos, bool hasCol, bool hasUV,
 										 bool hasNorm) {
 			if (location == 0)
@@ -189,6 +228,14 @@ namespace nkentseu {
 		// =============================================================================
 		// Construire le layout depuis la reflection (stage vertex uniquement)
 		// =============================================================================
+		/**
+		 * @brief La disposition des sommets tirée de la réflexion de l'étage de sommets, triée par emplacement.
+		 * @param vertRefl La réflexion de l'étage de sommets.
+		 * @param outStride Reçoit le pas d'un sommet, en octets (attributs serrés, sans alignement).
+		 * @param mapping Les sémantiques imposées (facultatif) ; sinon AutoSemantic.
+		 * @return Un AttrDesc par entrée de sommet.
+		 * @note Défaut connu : avec un mapping, un emplacement de 16 ou plus est lu hors de ses tableaux.
+		 */
 		static NkVector<AttrDesc> BuildLayout(const NkSLReflection &vertRefl, uint32 &outStride,
 											  const NkSWVertexMapping *mapping = nullptr) {
 			// Trier par location
@@ -244,12 +291,27 @@ namespace nkentseu {
 		// =============================================================================
 		// Helpers de lecture
 		// =============================================================================
+		/**
+		 * @brief Lit un flottant non aligné.
+		 * @param p Le début du sommet.
+		 * @param off Le décalage en octets.
+		 * @return Le flottant lu à p + off.
+		 */
 		static inline float RdF(const uint8 *p, uint32 off) {
 			float v;
 			memcpy(&v, p + off, 4);
 			return v;
 		}
 
+		/**
+		 * @brief Lit un attribut de sommet en quatre flottants.
+		 * @param src Le début du sommet.
+		 * @param a L'attribut.
+		 * @param x Reçoit la 1re composante (0 si absente).
+		 * @param y Reçoit la 2e composante (0 si absente).
+		 * @param z Reçoit la 3e composante (0 si absente).
+		 * @param w Reçoit la 4e composante (1 si absente).
+		 */
 		static inline void ReadAttr(const uint8 *src, const AttrDesc &a, float &x, float &y, float &z, float &w) {
 			x = y = z = 0.f;
 			w = 1.f;
@@ -307,6 +369,17 @@ namespace nkentseu {
 		// =============================================================================
 		// Projection mat4 column-major × (x,y,z,1)
 		// =============================================================================
+		/**
+		 * @brief Multiplie une matrice 4 × 4 (colonnes d'abord) par le point (vx, vy, vz, 1).
+		 * @param m Les 16 flottants de la matrice, colonne par colonne.
+		 * @param vx Abscisse du point.
+		 * @param vy Ordonnée du point.
+		 * @param vz Cote du point.
+		 * @param ox Reçoit x.
+		 * @param oy Reçoit y.
+		 * @param oz Reçoit z.
+		 * @param ow Reçoit w.
+		 */
 		static void ProjMV(const float *m, float vx, float vy, float vz, float &ox, float &oy, float &oz, float &ow) {
 			ox = m[0] * vx + m[4] * vy + m[8] * vz + m[12];
 			oy = m[1] * vx + m[5] * vy + m[9] * vz + m[13];
@@ -317,6 +390,16 @@ namespace nkentseu {
 		// =============================================================================
 		// Texture nearest-neighbor (lecture directe, sans virtual)
 		// =============================================================================
+		/**
+		 * @brief Échantillonne au plus proche le niveau 0 d'une texture, UV répétés.
+		 * @param tex La texture (nulle ou vide : blanc opaque).
+		 * @param u La coordonnée horizontale (seule la partie fractionnaire compte).
+		 * @param v La coordonnée verticale.
+		 * @param r Reçoit le rouge, dans [0, 1].
+		 * @param g Reçoit le vert.
+		 * @param b Reçoit le bleu.
+		 * @param a Reçoit l'alpha.
+		 */
 		static void SampleTexNN(const NkSWTexture *tex, float u, float v, float &r, float &g, float &b, float &a) {
 			r = g = b = a = 1.f;
 			if (!tex || tex->mips.Empty())
@@ -351,6 +434,11 @@ namespace nkentseu {
 		// =============================================================================
 		// Résultat
 		// =============================================================================
+		/**
+		 * @brief Le résultat du pont : les deux fonctions logicielles, les réflexions, le pas des sommets, et les
+		 *        nombres d'échantillonneurs et de tampons uniformes déclarés.
+		 * @note `error` décrit l'échec quand `success` est faux.
+		 */
 		struct NkSWBridgeResult {
 				bool success = false;
 				NkString error;
@@ -366,6 +454,15 @@ namespace nkentseu {
 		// =============================================================================
 		// Fabriquer la lambda vertex
 		// =============================================================================
+		/**
+		 * @brief Fabrique la fonction de sommets logicielle qui lit la disposition donnée.
+		 * @param attrs Les attributs (copiés dans la fonction).
+		 * @param stride Le pas d'un sommet, en octets.
+		 * @param hasProj Vrai si le premier tampon uniforme est une matrice 4 × 4 à appliquer à la position.
+		 * @return Une fonction (sommets, indice, constantes) vers NkVertexSoftware ; sans matrice, la position est
+		 *         rendue telle quelle avec w = 1.
+		 * @note Journalise la disposition à chaque appel (niveau info).
+		 */
 		static NkVertexShaderSoftware MakeVertexFn(const NkVector<AttrDesc> &attrs, uint32 stride, bool hasProj) {
 			// Log de débogage (une seule fois)
 			NKSW_LOG("MakeVertexFn: stride=%u, %u attrs, proj=%s", stride, (uint32)attrs.Size(),
@@ -492,6 +589,13 @@ namespace nkentseu {
 		// NkSoftwareCommandBuffer doit remplir ces batches avant de passer au rasterizer.
 		// Voir NkSWResourceBatch ci-dessous.
 		// =============================================================================
+		/**
+		 * @brief Fabrique la fonction de fragments logicielle : la couleur interpolée, multipliée par la texture 0.
+		 * @param texCount Le nombre d'échantillonneurs déclarés ; 0 : couleur seule.
+		 * @return La fonction ; avec plusieurs textures, seule la première est lue.
+		 * @note Avec une texture, le pointeur de textures est lu comme un NkSWTextureBatch, puis comme une
+		 *       NkSWTexture si la case 0 est nulle : défaut connu, le type n'est pas vérifié.
+		 */
 		static NkPixelShaderSoftware MakeFragmentFn(uint32 texCount) {
 			if (texCount == 0) {
 				// Pas de texture — passthrough couleur pure
@@ -537,6 +641,12 @@ namespace nkentseu {
 		// =============================================================================
 		// Charger le texte d'un fichier
 		// =============================================================================
+		/**
+		 * @brief Lit un fichier texte par NKFileSystem.
+		 * @param path Le chemin.
+		 * @param out Reçoit le texte.
+		 * @return Faux si le fichier est absent ou vide.
+		 */
 		static bool LoadFile(const char *path, NkString &out) {
 			// Chargement via NKFileSystem (couche System) — pas de fopen CRT dans NKRHI.
 			if (!NkFile::Exists(path))
@@ -548,6 +658,19 @@ namespace nkentseu {
 		// =============================================================================
 		// Compiler depuis deux sources séparées
 		// =============================================================================
+		/**
+		 * @brief Compile deux textes NkSL (sommets « vert_main », fragments « frag_main ») vers la cible C++ et
+		 *        fabrique les fonctions logicielles.
+		 * @param vertSrc Le texte de l'étage de sommets.
+		 * @param fragSrc Le texte de l'étage de fragments.
+		 * @param vertName Le nom du premier, pour les messages et le cache.
+		 * @param fragName Le nom du second.
+		 * @param mapping Les sémantiques imposées (facultatif).
+		 * @return Le résultat ; `success` faux (et `error` rempli) si une compilation échoue ou si l'étage de
+		 *         sommets n'a aucune entrée.
+		 * @note Utilise le compilateur partagé nksl::GetCompiler. Un tampon uniforme ou des constantes poussées
+		 *       dans l'étage de sommets sont pris pour la matrice de projection.
+		 */
 		static NkSWBridgeResult NkCompileSources(const NkString &vertSrc, const NkString &fragSrc,
 												 const NkString &vertName = "shader.vert.sw.sksl",
 												 const NkString &fragName = "shader.frag.sw.sksl",
@@ -636,6 +759,13 @@ namespace nkentseu {
 		// =============================================================================
 		// Compiler depuis deux fichiers
 		// =============================================================================
+		/**
+		 * @brief Lit deux fichiers puis appelle NkCompileSources.
+		 * @param vertPath Le fichier de l'étage de sommets.
+		 * @param fragPath Le fichier de l'étage de fragments.
+		 * @param mapping Les sémantiques imposées (facultatif).
+		 * @return Le résultat ; `error` nomme le fichier illisible.
+		 */
 		static NkSWBridgeResult NkCompileFiles(const char *vertPath, const char *fragPath,
 											   const NkSWVertexMapping *mapping = nullptr) {
 			NkString vs, fs;
@@ -659,6 +789,12 @@ namespace nkentseu {
 		// Restriction : marche bien tant que les déclarations `in` vertex et fragment
 		// n'ont pas de locations conflictuelles. Préférer deux fichiers séparés.
 		// =============================================================================
+		/**
+		 * @brief Lit un fichier qui contient les deux étages, puis appelle NkCompileSources avec le même texte.
+		 * @param path Le fichier.
+		 * @param mapping Les sémantiques imposées (facultatif).
+		 * @return Le résultat ; deux fichiers séparés restent préférables (emplacements en conflit).
+		 */
 		static NkSWBridgeResult NkCompileFile(const char *path, const NkSWVertexMapping *mapping = nullptr) {
 			NkString src;
 			if (!LoadFile(path, src)) {
@@ -673,6 +809,16 @@ namespace nkentseu {
 		// =============================================================================
 		// Compiler depuis source inline
 		// =============================================================================
+		/**
+		 * @brief Compile deux textes en mémoire (noms « <name>.vert » et « <name>.frag »).
+		 * @param vertSrc Le texte de l'étage de sommets.
+		 * @param fragSrc Le texte de l'étage de fragments.
+		 * @param name La base des noms.
+		 * @param mapping Les sémantiques imposées (facultatif).
+		 * @return Le résultat de NkCompileSources.
+		 * @note Défaut connu : un appel avec deux chaînes seulement est ambigu avec la surcharge suivante ; passer
+		 *       le nom explicitement.
+		 */
 		static NkSWBridgeResult NkCompile(const NkString &vertSrc, const NkString &fragSrc,
 										  const NkString &name = "inline.sw.sksl",
 										  const NkSWVertexMapping *mapping = nullptr) {
@@ -680,13 +826,22 @@ namespace nkentseu {
 		}
 
 		// Surcharge fichier unique (compatibilité)
+		/**
+		 * @brief Compile un seul texte contenant les deux étages (compatibilité).
+		 * @param src Le texte.
+		 * @param name La base des noms.
+		 * @return Le résultat de NkCompileSources.
+		 * @note Le troisième paramètre, sans nom, est inutilisé.
+		 */
 		static NkSWBridgeResult NkCompile(const NkString &src, const NkString &name = "inline.sw.sksl",
 										  uint32 /*hint*/ = 0) {
 			return NkCompileSources(src, src, name + ".vert", name + ".frag", nullptr);
 		}
 
 		// Alias pour compatibilité
+		/** @brief Alias de nkentseu::NkVertexShaderSoftware, pour compatibilité. */
 		using NkVertexShaderSoftware = ::nkentseu::NkVertexShaderSoftware;
+		/** @brief Alias de nkentseu::NkPixelShaderSoftware, pour compatibilité. */
 		using NkPixelShaderSoftware = ::nkentseu::NkPixelShaderSoftware;
 
 	} // namespace swbridge

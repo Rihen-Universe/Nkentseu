@@ -1,4 +1,12 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkCommandPool.h
+ * @brief Réserve de tampons de commandes réutilisés d'une image à l'autre, sans new ni delete.
+ * @ingroup RHIModule
+ * @note Commands/NkCommandPool.h et Core/NkCommandPool.h sont deux copies identiques ; NkRHI.h inclut celle de
+ *       Commands/.
+ */
 // =============================================================================
 // NkCommandPool.h
 // Pool de command buffers — évite les new/delete à chaque frame.
@@ -23,6 +31,10 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief Réserve de tampons de commandes : Acquire en donne un libre (ou en crée un), Release le rend.
+	 * @note Acquire, Release, ReleaseAll et Reset prennent un verrou ; la réserve se déplace mais ne se copie pas.
+	 */
 	class NkCommandPool {
 		public:
 			// ── Construction ──────────────────────────────────────────────────────────
@@ -47,12 +59,21 @@ namespace nkentseu {
 			}
 
 			// ── Init tardive (si construit par défaut) ─────────────────────────────
+			/**
+			 * @brief Attache la réserve à un périphérique, quand elle a été construite par défaut.
+			 * @param device Périphérique qui crée les tampons.
+			 * @param type   Sorte des tampons créés.
+			 */
 			void Init(NkIDevice *device, NkCommandBufferType type = NkCommandBufferType::NK_GRAPHICS) {
 				mDevice = device;
 				mType = type;
 			}
 
 			// ── Acquire — obtenir un CB prêt à l'emploi (Reset() appelé dessus) ───
+			/**
+			 * @brief Donne un tampon prêt à enregistrer : un libre remis à zéro, sinon un neuf.
+			 * @return Le tampon, compté « en vol » jusqu'à Release.
+			 */
 			NkICommandBuffer *Acquire() {
 				threading::NkScopedLockMutex lock(mMutex);
 				NkICommandBuffer *cb = nullptr;
@@ -68,6 +89,10 @@ namespace nkentseu {
 			}
 
 			// ── Release — remettre un CB terminé dans le pool libre ───────────────
+			/**
+			 * @brief Rend un tampon à la réserve, une fois que le GPU l'a exécuté (après WaitFence).
+			 * @param cb Tampon obtenu par Acquire ; ignoré s'il n'est pas en vol.
+			 */
 			void Release(NkICommandBuffer *cb) {
 				threading::NkScopedLockMutex lock(mMutex);
 				for (usize i = 0; i < mInFlight.Size(); i++) {
@@ -80,6 +105,7 @@ namespace nkentseu {
 			}
 
 			// ── ReleaseAll — libérer tous les CBs en vol (après WaitIdle) ─────────
+			/** @brief Rend à la réserve tous les tampons en vol (après un WaitIdle). */
 			void ReleaseAll() {
 				threading::NkScopedLockMutex lock(mMutex);
 				for (usize i = 0; i < mInFlight.Size(); i++)
@@ -88,6 +114,7 @@ namespace nkentseu {
 			}
 
 			// ── Reset — détruire tous les CBs (à l'arrêt du device) ──────────────
+			/** @brief Détruit tous les tampons, libres et en vol (à l'arrêt du périphérique) ; appelé par le destructeur. */
 			void Reset() {
 				if (!mDevice)
 					return;
@@ -101,14 +128,26 @@ namespace nkentseu {
 			}
 
 			// ── Stats ─────────────────────────────────────────────────────────────
+			/**
+			 * @brief Compte les tampons libres.
+			 * @return Leur nombre.
+			 */
 			uint32 FreeCount() const {
 				return (uint32)mFree.Size();
 			}
 
+			/**
+			 * @brief Compte les tampons en vol (acquis, pas encore rendus).
+			 * @return Leur nombre.
+			 */
 			uint32 InFlightCount() const {
 				return (uint32)mInFlight.Size();
 			}
 
+			/**
+			 * @brief Compte tous les tampons de la réserve.
+			 * @return Libres plus en vol.
+			 */
 			uint32 TotalCount() const {
 				return FreeCount() + InFlightCount();
 			}

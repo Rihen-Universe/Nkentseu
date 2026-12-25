@@ -1,8 +1,16 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkRHI_Device_Metal.h — Backend Apple Metal (macOS / iOS)
 // Utilise l'API Metal via Objective-C++ (.mm)
 // =============================================================================
+/**
+ * @file NkMetalDevice.h
+ * @brief Le dorsal Apple Metal de NkIDevice (macOS, iOS), implanté en Objective-C++.
+ * @note Compilé seulement avec NK_RHI_METAL_ENABLED. Hors Objective-C++, les objets Metal sont vus comme des
+ *       pointeurs opaques (void*). Créé par NkDeviceFactory::CreateForApi(NK_GFX_API_METAL, init).
+ * @ingroup RHIModule
+ */
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKRHI/Commands/NkICommandBuffer.h"
 #include "NKContainers/Associative/NkUnorderedMap.h"

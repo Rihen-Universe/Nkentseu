@@ -1,4 +1,12 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkSoftwareDevice.h
+ * @brief Dorsal logiciel du RHI : tout le rendu se fait sur le CPU (rastérisation, profondeur, nuanceurs en
+ *        fonctions C++ ou en bytecode NkSL), et l'image est présentée par la fenêtre native.
+ * @ingroup RHIModule
+ * @note Exemple compilé : Docs/exemples/Runtime/NKRHI/premier_rendu_logiciel.cpp
+ */
 // =============================================================================
 // NkRHI_Device_SW.h — Backend Software Rasterizer (CPU)
 // Rasterisation CPU complète : triangle setup, interpolation barycentrique,
@@ -65,47 +73,104 @@ namespace nkentseu {
 	// =============================================================================
 	// Types internes
 	// =============================================================================
+	/** @brief Vecteur à quatre composantes du dorsal logiciel (math::NkVec4). */
 	using NkSWVec4 = math::NkVec4;
+	/** @brief Vecteur à trois composantes du dorsal logiciel (math::NkVec3). */
 	using NkSWVec3 = math::NkVec3;
+	/** @brief Vecteur à deux composantes du dorsal logiciel (math::NkVec2). */
 	using NkSWVec2 = math::NkVec2;
+	/** @brief Couleur RGBA en flottants du dorsal logiciel (math::NkVec4). */
 	using NkSWColor = math::NkVec4;
 
 	// =============================================================================
+	/** @brief Tampon du dorsal logiciel : ses octets en mémoire du CPU, sa description, son état de projection. */
 	struct NkSWBuffer {
 			NkVector<uint8> data;
 			NkBufferDesc desc;
 			bool mapped = false;
 	};
 
+	/** @brief Échantillonneur du dorsal logiciel : sa description. */
 	struct NkSWSampler {
 			NkSamplerDesc desc;
+			/**
+			 * @brief Échantillonne une image.
+			 * @param pixels Octets de l'image.
+			 * @param width  Largeur en pixels.
+			 * @param height Hauteur en pixels.
+			 * @param bpp    Octets par pixel.
+			 * @param u      Coordonnée horizontale normalisée.
+			 * @param v      Coordonnée verticale normalisée.
+			 * @return La couleur.
+			 * @note Déclarée mais sans corps dans NKRHI : un appel ne se lie pas.
+			 */
 			NkSWColor Sample(const NkVector<uint8> &pixels, uint32 width, uint32 height, uint32 bpp, float32 u,
 							 float32 v) const;
 	};
 
+	/** @brief Texture du dorsal logiciel : un tableau d'octets par niveau de mip, sa description, son échantillonneur. */
 	struct NkSWTexture {
 			NkVector<NkVector<uint8>> mips; // mip[0] = niveau 0
 			NkTextureDesc desc;
 			bool isRenderTarget = false;
 			NkSWSampler defaultSampler;
 
+			/**
+			 * @brief Largeur d'un niveau de mip.
+			 * @param mip Niveau.
+			 * @return width >> mip, au moins 1.
+			 */
 			uint32 Width(uint32 mip = 0) const {
 				return math::NkMax(1u, desc.width >> mip);
 			}
 
+			/**
+			 * @brief Hauteur d'un niveau de mip.
+			 * @param mip Niveau.
+			 * @return height >> mip, au moins 1.
+			 */
 			uint32 Height(uint32 mip = 0) const {
 				return math::NkMax(1u, desc.height >> mip);
 			}
 
+			/**
+			 * @brief Octets par pixel du format.
+			 * @return NkFormatBytesPerPixel(desc.format).
+			 */
 			uint32 Bpp() const {
 				return NkFormatBytesPerPixel(desc.format);
 			}
 
+			/**
+			 * @brief Échantillonne la texture.
+			 * @param u   Coordonnée horizontale normalisée.
+			 * @param v   Coordonnée verticale normalisée.
+			 * @param mip Niveau.
+			 * @return La couleur.
+			 */
 			NkSWColor Sample(float32 u, float32 v, uint32 mip = 0) const;
+			/**
+			 * @brief Lit un pixel (coordonnées ramenées dans l'image).
+			 * @param x   Colonne.
+			 * @param y   Ligne.
+			 * @param mip Niveau.
+			 * @return La couleur ; noire et transparente si le niveau manque.
+			 */
 			NkSWColor Read(uint32 x, uint32 y, uint32 mip = 0) const;
+			/**
+			 * @brief Écrit un pixel.
+			 * @param x   Colonne.
+			 * @param y   Ligne.
+			 * @param c   Couleur.
+			 * @param mip Niveau.
+			 */
 			void Write(uint32 x, uint32 y, const NkSWColor &c, uint32 mip = 0);
 	};
 
+	/**
+	 * @brief Nuanceur du dorsal logiciel : fonctions de sommets, de fragments et de calcul, drapeaux du rastériseur,
+	 *        et programmes bytecode NkSL possédés (libérés par DestroyShader).
+	 */
 	struct NkSWShader {
 			NkVertexShaderSoftware vertFn;
 			NkPixelShaderSoftware fragFn;
@@ -129,6 +194,7 @@ namespace nkentseu {
 			NkSLByteProgram *vmCompute = nullptr;
 	};
 
+	/** @brief Pipeline du dorsal logiciel : nuanceur, profondeur, mélange, faces écartées, topologie, pas des sommets. */
 	struct NkSWPipeline {
 			uint64 shaderId = 0;
 			bool isCompute = false;
@@ -144,21 +210,26 @@ namespace nkentseu {
 			uint32 vertexStride = 0;
 	};
 
+	/** @brief Passe de rendu du dorsal logiciel : sa description (lue pour le choix effacer ou garder). */
 	struct NkSWRenderPass {
 			NkRenderPassDesc desc;
 	};
 
+	/** @brief Framebuffer du dorsal logiciel : la texture de couleur, celle de profondeur, et la taille. */
 	struct NkSWFramebuffer {
 			uint64 colorId = 0;
 			uint64 depthId = 0;
 			uint32 w = 0, h = 0;
 	};
 
+	/** @brief Disposition de jeu de descripteurs du dorsal logiciel : sa description. */
 	struct NkSWDescSetLayout {
 			NkDescriptorSetLayoutDesc desc;
 	};
 
+	/** @brief Jeu de descripteurs du dorsal logiciel : la liste de ses liaisons. */
 	struct NkSWDescSet {
+			/** @brief Une liaison : emplacement, sorte, et identifiants du tampon, de la texture, de l'échantillonneur. */
 			struct Binding {
 					uint32 slot = 0;
 					NkDescriptorType type{};
@@ -170,6 +241,7 @@ namespace nkentseu {
 			NkVector<Binding> bindings;
 	};
 
+	/** @brief Barrière du dorsal logiciel : signalée dès la soumission, le rendu étant synchrone. */
 	struct NkSWFence {
 			bool signaled = false;
 	};
@@ -180,20 +252,32 @@ namespace nkentseu {
 	static constexpr uint32 kMaxTextures = 8;
 	static constexpr uint32 kMaxUBOs = 8;
 
+	/** @brief Jusqu'à kMaxTextures textures passées au nuanceur de fragments. */
 	struct NkSWTextureBatch {
 			const NkSWTexture *tex[kMaxTextures] = {};
 			uint32 count = 0;
 
+			/**
+			 * @brief Une texture du lot.
+			 * @param i Indice.
+			 * @return La texture, ou nullptr si i >= count.
+			 */
 			const NkSWTexture *operator[](uint32 i) const {
 				return i < count ? tex[i] : nullptr;
 			}
 	};
 
+	/** @brief Jusqu'à kMaxUBOs tampons uniformes (adresse et taille) passés aux nuanceurs. */
 	struct NkSWUniformBatch {
 			const void *ubo[kMaxUBOs] = {};
 			uint32 sizes[kMaxUBOs] = {};
 			uint32 count = 0;
 
+			/**
+			 * @brief Un tampon uniforme du lot.
+			 * @param i Indice.
+			 * @return Son adresse, ou nullptr si i >= count.
+			 */
 			const void *operator[](uint32 i) const {
 				return i < count ? ubo[i] : nullptr;
 			}
@@ -202,6 +286,7 @@ namespace nkentseu {
 	// =============================================================================
 	// Rastériseur interne
 	// =============================================================================
+	/** @brief État d'un tracé du rastériseur : cibles, pipeline, nuanceur, données de sommets et d'uniformes. */
 	struct NkSWRasterState {
 			NkSWTexture *colorTarget = nullptr;
 			NkSWTexture *depthTarget = nullptr;
@@ -214,29 +299,77 @@ namespace nkentseu {
 			bool wireframe = false;
 	};
 
+	/**
+	 * @brief Rastériseur du dorsal logiciel, à deux usages : tracer des sommets transformés avec l'état d'un pipeline
+	 *        (SetState puis Draw*), ou dessiner des primitives 2D en couleurs dans sa propre image RGBA8 (pixels,
+	 *        depth, découpe).
+	 */
 	struct NkSWRasterizer {
+			/**
+			 * @brief Fixe l'état des tracés suivants.
+			 * @param state État (cibles, pipeline, nuanceur, données).
+			 */
 			void SetState(const NkSWRasterState &state) {
 				mState = state;
 			}
 
+			/**
+			 * @brief Trace une liste de triangles (trois sommets par triangle) avec l'état courant.
+			 * @param vertices Sommets.
+			 * @param count    Nombre de sommets.
+			 */
 			void DrawTriangles(const NkVertexSoftware *vertices, uint32 count);
+			/**
+			 * @brief Trace un triangle avec l'état courant.
+			 * @param v0 Premier sommet.
+			 * @param v1 Deuxième sommet.
+			 * @param v2 Troisième sommet.
+			 */
 			void DrawTriangle(const NkVertexSoftware &v0, const NkVertexSoftware &v1, const NkVertexSoftware &v2);
+			/**
+			 * @brief Trace un segment avec l'état courant.
+			 * @param v0 Première extrémité.
+			 * @param v1 Seconde extrémité.
+			 */
 			void DrawLine(const NkVertexSoftware &v0, const NkVertexSoftware &v1);
+			/**
+			 * @brief Trace un point avec l'état courant.
+			 * @param v0 Le sommet.
+			 */
 			void DrawPoint(const NkVertexSoftware &v0);
 
+			/** @brief Position d'un sommet 2D : x et y en pixels, z en profondeur. */
 			using Vertex = math::NkVec3;
+			/** @brief Couleur d'un sommet 2D (math::NkColor). */
 			using Color = math::NkColor;
 
+			/** @brief Sommet 2D coloré. */
 			struct VertexColor {
 					Vertex position;
 					Color color;
 
+					/** @brief Sommet à l'origine, couleur par défaut. */
 					VertexColor() : position(), color() {
 					}
 
+					/**
+					 * @brief Sommet à partir d'une position et d'une couleur.
+					 * @param inPosition Position.
+					 * @param inColor    Couleur.
+					 */
 					VertexColor(const Vertex &inPosition, const Color &inColor) : position(inPosition), color(inColor) {
 					}
 
+					/**
+					 * @brief Sommet à partir de ses composantes.
+					 * @param x Abscisse en pixels.
+					 * @param y Ordonnée en pixels.
+					 * @param z Profondeur.
+					 * @param r Rouge.
+					 * @param g Vert.
+					 * @param b Bleu.
+					 * @param a Alpha.
+					 */
 					VertexColor(float32 x, float32 y, float32 z, uint8 r, uint8 g, uint8 b, uint8 a = 255u)
 						: position(x, y, z), color(r, g, b, a) {
 					}
@@ -253,6 +386,12 @@ namespace nkentseu {
 			uint32 clipMaxY = 0;
 			bool depthEnabled = true;
 
+			/**
+			 * @brief Donne à l'image une nouvelle taille (RGBA8, effacée en noir transparent), remet la découpe
+			 *        à toute l'image et la profondeur à 1 si elle est active.
+			 * @param w Largeur en pixels.
+			 * @param h Hauteur en pixels.
+			 */
 			void Resize(uint32 w, uint32 h) {
 				width = w;
 				height = h;
@@ -270,6 +409,13 @@ namespace nkentseu {
 				}
 			}
 
+			/**
+			 * @brief Remplit toute l'image d'une couleur et remet la profondeur à 1.
+			 * @param r Rouge.
+			 * @param g Vert.
+			 * @param b Bleu.
+			 * @param a Alpha.
+			 */
 			void Clear(uint8 r = 0, uint8 g = 0, uint8 b = 0, uint8 a = 255) {
 				for (uint32 y = 0; y < height; ++y) {
 					nkentseu::sw_detail::ClearRow(RowPtr(y), width, r, g, b, a);
@@ -278,6 +424,10 @@ namespace nkentseu {
 					ClearDepth(1.0f);
 			}
 
+			/**
+			 * @brief Remet chaque profondeur à une valeur ; sans effet si la profondeur est coupée.
+			 * @param clearValue Valeur.
+			 */
 			void ClearDepth(float32 clearValue = 1.0f) {
 				if (!depthEnabled)
 					return;
@@ -293,6 +443,11 @@ namespace nkentseu {
 				}
 			}
 
+			/**
+			 * @brief Active la profondeur (tableau recréé à la taille de l'image) ou la coupe (tableau vidé).
+			 * @param enabled    Vrai pour l'activer.
+			 * @param clearValue Valeur de départ.
+			 */
 			void EnableDepthBuffer(bool enabled = true, float32 clearValue = 1.0f) {
 				depthEnabled = enabled;
 				if (!enabled) {
@@ -304,25 +459,59 @@ namespace nkentseu {
 				depth.Assign(clearValue, static_cast<NkVector<float32>::SizeType>(depthCount));
 			}
 
+			/**
+			 * @brief Dit si une profondeur utilisable existe.
+			 * @return Vrai si elle est active et a la taille de l'image.
+			 */
 			bool HasDepthBuffer() const {
 				return depthEnabled && !depth.Empty() &&
 					   depth.Size() == static_cast<usize>(width) * static_cast<usize>(height);
 			}
 
+			/**
+			 * @brief Début d'une ligne de pixels, sans contrôle de borne.
+			 * @param y Ligne.
+			 * @return Le pointeur vers son premier octet.
+			 */
 			uint8 *RowPtr(uint32 y) {
 				return pixels.Data() + y * stride;
 			}
 
+			/**
+			 * @brief Début d'une ligne de pixels, en lecture, sans contrôle de borne.
+			 * @param y Ligne.
+			 * @return Le pointeur vers son premier octet.
+			 */
 			const uint8 *RowPtr(uint32 y) const {
 				return pixels.Data() + y * stride;
 			}
 
+			/**
+			 * @brief Écrit un pixel sans mélange ni profondeur ; ignoré hors de l'image.
+			 * @param x Colonne.
+			 * @param y Ligne.
+			 * @param r Rouge.
+			 * @param g Vert.
+			 * @param b Bleu.
+			 * @param a Alpha.
+			 */
 			void SetPixel(uint32 x, uint32 y, uint8 r, uint8 g, uint8 b, uint8 a = 255) {
 				if (x >= width || y >= height)
 					return;
 				PutPixelUnchecked(x, y, r, g, b, a, false);
 			}
 
+			/**
+			 * @brief Dessine un point 2D, avec découpe, test de profondeur et mélange.
+			 * @param x     Colonne.
+			 * @param y     Ligne.
+			 * @param r     Rouge.
+			 * @param g     Vert.
+			 * @param b     Bleu.
+			 * @param a     Alpha.
+			 * @param z     Profondeur.
+			 * @param blend Vrai pour mélanger selon l'alpha.
+			 */
 			void DrawPoint(int32 x, int32 y, uint8 r, uint8 g, uint8 b, uint8 a = 255, float32 z = 0.0f,
 						   bool blend = true) {
 				if (!IsInsideRasterBounds(x, y) || !IsInsideClip(x, y))
@@ -335,6 +524,20 @@ namespace nkentseu {
 				PutPixelUnchecked(px, py, r, g, b, a, blend);
 			}
 
+			/**
+			 * @brief Dessine un segment 2D (Bresenham), la profondeur interpolée d'un bout à l'autre.
+			 * @param x0    Colonne de départ.
+			 * @param y0    Ligne de départ.
+			 * @param x1    Colonne d'arrivée.
+			 * @param y1    Ligne d'arrivée.
+			 * @param r     Rouge.
+			 * @param g     Vert.
+			 * @param b     Bleu.
+			 * @param a     Alpha.
+			 * @param z0    Profondeur au départ.
+			 * @param z1    Profondeur à l'arrivée.
+			 * @param blend Vrai pour mélanger selon l'alpha.
+			 */
 			void DrawLine(int32 x0, int32 y0, int32 x1, int32 y1, uint8 r, uint8 g, uint8 b, uint8 a = 255,
 						  float32 z0 = 0.0f, float32 z1 = 0.0f, bool blend = true) {
 				int32 dx = AbsInt(x1 - x0);
@@ -363,6 +566,19 @@ namespace nkentseu {
 				}
 			}
 
+			/**
+			 * @brief Dessine le contour d'un rectangle.
+			 * @param x     Colonne du coin.
+			 * @param y     Ligne du coin.
+			 * @param w     Largeur (rien si <= 0).
+			 * @param h     Hauteur (rien si <= 0).
+			 * @param r     Rouge.
+			 * @param g     Vert.
+			 * @param b     Bleu.
+			 * @param a     Alpha.
+			 * @param z     Profondeur.
+			 * @param blend Vrai pour mélanger selon l'alpha.
+			 */
 			void DrawRect(int32 x, int32 y, int32 w, int32 h, uint8 r, uint8 g, uint8 b, uint8 a = 255,
 						  float32 z = 0.0f, bool blend = true) {
 				if (w <= 0 || h <= 0)
@@ -376,6 +592,19 @@ namespace nkentseu {
 				DrawLine(x, y1, x, y, r, g, b, a, z, z, blend);
 			}
 
+			/**
+			 * @brief Remplit un rectangle, limité à la découpe.
+			 * @param x     Colonne du coin.
+			 * @param y     Ligne du coin.
+			 * @param w     Largeur.
+			 * @param h     Hauteur.
+			 * @param r     Rouge.
+			 * @param g     Vert.
+			 * @param b     Bleu.
+			 * @param a     Alpha.
+			 * @param z     Profondeur, inutilisée (aucun test de profondeur ici).
+			 * @param blend Vrai pour mélanger quand a < 255.
+			 */
 			void FillRect(int32 x, int32 y, int32 w, int32 h, uint8 r, uint8 g, uint8 b, uint8 a = 255,
 						  float32 z = 0.0f, bool blend = true) {
 				if (w <= 0 || h <= 0 || width == 0 || height == 0)
@@ -395,6 +624,17 @@ namespace nkentseu {
 				}
 			}
 
+			/**
+			 * @brief Dessine le contour d'un triangle 2D (trois segments).
+			 * @param v0    Premier sommet.
+			 * @param v1    Deuxième sommet.
+			 * @param v2    Troisième sommet.
+			 * @param r     Rouge.
+			 * @param g     Vert.
+			 * @param b     Bleu.
+			 * @param a     Alpha.
+			 * @param blend Vrai pour mélanger selon l'alpha.
+			 */
 			void DrawTriangle(const Vertex &v0, const Vertex &v1, const Vertex &v2, uint8 r, uint8 g, uint8 b,
 							  uint8 a = 255, bool blend = true) {
 				DrawLine(RoundToInt(v0.x), RoundToInt(v0.y), RoundToInt(v1.x), RoundToInt(v1.y), r, g, b, a, v0.z, v1.z,
@@ -405,6 +645,23 @@ namespace nkentseu {
 						 blend);
 			}
 
+			/**
+			 * @brief Dessine le contour d'un triangle 2D donné par coordonnées entières.
+			 * @param x0    Colonne du premier sommet.
+			 * @param y0    Ligne du premier sommet.
+			 * @param x1    Colonne du deuxième sommet.
+			 * @param y1    Ligne du deuxième sommet.
+			 * @param x2    Colonne du troisième sommet.
+			 * @param y2    Ligne du troisième sommet.
+			 * @param r     Rouge.
+			 * @param g     Vert.
+			 * @param b     Bleu.
+			 * @param a     Alpha.
+			 * @param z0    Profondeur du premier sommet.
+			 * @param z1    Profondeur du deuxième sommet.
+			 * @param z2    Profondeur du troisième sommet.
+			 * @param blend Vrai pour mélanger selon l'alpha.
+			 */
 			void DrawTriangle(int32 x0, int32 y0, int32 x1, int32 y1, int32 x2, int32 y2, uint8 r, uint8 g, uint8 b,
 							  uint8 a = 255, float32 z0 = 0.0f, float32 z1 = 0.0f, float32 z2 = 0.0f,
 							  bool blend = true) {
@@ -413,12 +670,40 @@ namespace nkentseu {
 							 Vertex{static_cast<float32>(x2), static_cast<float32>(y2), z2}, r, g, b, a, blend);
 			}
 
+			/**
+			 * @brief Remplit un triangle 2D d'une couleur unie (avec profondeur interpolée).
+			 * @param v0    Premier sommet.
+			 * @param v1    Deuxième sommet.
+			 * @param v2    Troisième sommet.
+			 * @param r     Rouge.
+			 * @param g     Vert.
+			 * @param b     Bleu.
+			 * @param a     Alpha.
+			 * @param blend Vrai pour mélanger quand l'alpha < 255.
+			 */
 			void FillTriangle(const Vertex &v0, const Vertex &v1, const Vertex &v2, uint8 r, uint8 g, uint8 b,
 							  uint8 a = 255, bool blend = true) {
 				const Color c(r, g, b, a);
 				FillTriangleInterpolated(v0, c, v1, c, v2, c, blend);
 			}
 
+			/**
+			 * @brief Remplit un triangle 2D donné par coordonnées entières, d'une couleur unie.
+			 * @param x0    Colonne du premier sommet.
+			 * @param y0    Ligne du premier sommet.
+			 * @param x1    Colonne du deuxième sommet.
+			 * @param y1    Ligne du deuxième sommet.
+			 * @param x2    Colonne du troisième sommet.
+			 * @param y2    Ligne du troisième sommet.
+			 * @param r     Rouge.
+			 * @param g     Vert.
+			 * @param b     Bleu.
+			 * @param a     Alpha.
+			 * @param z0    Profondeur du premier sommet.
+			 * @param z1    Profondeur du deuxième sommet.
+			 * @param z2    Profondeur du troisième sommet.
+			 * @param blend Vrai pour mélanger quand l'alpha < 255.
+			 */
 			void FillTriangle(int32 x0, int32 y0, int32 x1, int32 y1, int32 x2, int32 y2, uint8 r, uint8 g, uint8 b,
 							  uint8 a = 255, float32 z0 = 0.0f, float32 z1 = 0.0f, float32 z2 = 0.0f,
 							  bool blend = true) {
@@ -427,11 +712,29 @@ namespace nkentseu {
 							 Vertex{static_cast<float32>(x2), static_cast<float32>(y2), z2}, r, g, b, a, blend);
 			}
 
+			/**
+			 * @brief Remplit un triangle 2D en interpolant la couleur de ses sommets.
+			 * @param v0    Premier sommet coloré.
+			 * @param v1    Deuxième sommet coloré.
+			 * @param v2    Troisième sommet coloré.
+			 * @param blend Vrai pour mélanger quand l'alpha < 255.
+			 */
 			void FillTriangleInterpolated(const VertexColor &v0, const VertexColor &v1, const VertexColor &v2,
 										  bool blend = true) {
 				FillTriangleInterpolated(v0.position, v0.color, v1.position, v1.color, v2.position, v2.color, blend);
 			}
 
+			/**
+			 * @brief Remplit un triangle 2D (fonctions d'arête, centres de pixels, les deux sens), couleur et profondeur
+			 *        interpolées ; un triangle plat est dessiné en contour.
+			 * @param v0    Premier sommet.
+			 * @param c0    Sa couleur.
+			 * @param v1    Deuxième sommet.
+			 * @param c1    Sa couleur.
+			 * @param v2    Troisième sommet.
+			 * @param c2    Sa couleur.
+			 * @param blend Vrai pour mélanger quand l'alpha < 255.
+			 */
 			void FillTriangleInterpolated(const Vertex &v0, const Color &c0, const Vertex &v1, const Color &c1,
 										  const Vertex &v2, const Color &c2, bool blend = true) {
 				if (width == 0 || height == 0)
@@ -503,6 +806,13 @@ namespace nkentseu {
 				}
 			}
 
+			/**
+			 * @brief Limite le dessin à un rectangle (ramené dans l'image ; vide si hors de l'image).
+			 * @param x Colonne du coin.
+			 * @param y Ligne du coin.
+			 * @param w Largeur.
+			 * @param h Hauteur.
+			 */
 			void SetClipRect(int32 x, int32 y, int32 w, int32 h) {
 				if (w <= 0 || h <= 0 || width == 0 || height == 0) {
 					clipMinX = clipMinY = clipMaxX = clipMaxY = 0;
@@ -524,6 +834,7 @@ namespace nkentseu {
 				clipMaxY = static_cast<uint32>(y1);
 			}
 
+			/** @brief Rend toute l'image à la découpe. */
 			void ResetClipRect() {
 				clipMinX = 0;
 				clipMinY = 0;
@@ -531,6 +842,10 @@ namespace nkentseu {
 				clipMaxY = height;
 			}
 
+			/**
+			 * @brief Échange l'image, la profondeur, la taille et la découpe avec un autre rastériseur.
+			 * @param other L'autre rastériseur.
+			 */
 			void Swap(NkSWRasterizer &other) {
 				pixels.Swap(other.pixels);
 				depth.Swap(other.depth);
@@ -544,6 +859,10 @@ namespace nkentseu {
 				SwapValue(depthEnabled, other.depthEnabled);
 			}
 
+			/**
+			 * @brief Dit si l'image existe.
+			 * @return Vrai si la taille est non nulle et les pixels alloués.
+			 */
 			bool IsValid() const {
 				return width > 0 && height > 0 && !pixels.Empty();
 			}
@@ -656,6 +975,10 @@ namespace nkentseu {
 			}
 	};
 
+	/**
+	 * @brief Ressources natives de présentation du dorsal logiciel, propres à chaque plateforme (section DIB sous
+	 *        Windows, XImage sous X11, tampon partagé sous Wayland, fenêtre native sous Android et HarmonyOS...).
+	 */
 	struct NkSoftwareContextData {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 			void *hwnd = nullptr;	   // HWND
@@ -720,8 +1043,16 @@ namespace nkentseu {
 	// =============================================================================
 	// NkSoftwareDevice
 	// =============================================================================
+	/**
+	 * @brief Périphérique logiciel : implante NkIDevice sur le CPU. Les commandes enregistrées sont rejouées à la
+	 *        soumission, de façon synchrone ; l'image est copiée vers la fenêtre native à la présentation.
+	 * @ingroup RHIModule
+	 * @note Fonctionne sans fenêtre (taille par défaut 512 x 512 si aucune n'est donnée). Variables d'environnement
+	 *       lues à Initialize : NK_SW_SSAA (1 à 4), NK_SW_RT, NK_SW_RT_SCALE, NK_SW_NOMT.
+	 */
 	class NkSoftwareDevice final : public NkIDevice {
 		public:
+			/** @brief Périphérique non initialisé. */
 			NkSoftwareDevice() = default;
 			~NkSoftwareDevice() override;
 
@@ -840,46 +1171,128 @@ namespace nkentseu {
 			}
 
 			// Accès interne
+			/**
+			 * @brief Tampon interne d'après son identifiant.
+			 * @param id Identifiant (handle.id).
+			 * @return Le tampon, ou nullptr.
+			 */
 			NkSWBuffer *GetBuf(uint64 id);
+			/**
+			 * @brief Texture interne d'après son identifiant.
+			 * @param id Identifiant.
+			 * @return La texture, ou nullptr.
+			 */
 			NkSWTexture *GetTex(uint64 id);
+			/**
+			 * @brief Échantillonneur interne d'après son identifiant.
+			 * @param id Identifiant.
+			 * @return L'échantillonneur, ou nullptr.
+			 */
 			NkSWSampler *GetSamp(uint64 id);
+			/**
+			 * @brief Nuanceur interne d'après son identifiant.
+			 * @param id Identifiant.
+			 * @return Le nuanceur, ou nullptr.
+			 */
 			NkSWShader *GetShader(uint64 id);
+			/**
+			 * @brief Pipeline interne d'après son identifiant.
+			 * @param id Identifiant.
+			 * @return Le pipeline, ou nullptr.
+			 */
 			NkSWPipeline *GetPipe(uint64 id);
+			/**
+			 * @brief Jeu de descripteurs interne d'après son identifiant.
+			 * @param id Identifiant.
+			 * @return Le jeu, ou nullptr.
+			 */
 			NkSWDescSet *GetDescSet(uint64 id);
+			/**
+			 * @brief Framebuffer interne d'après son identifiant.
+			 * @param id Identifiant.
+			 * @return Le framebuffer, ou nullptr.
+			 */
 			NkSWFramebuffer *GetFBO(uint64 id);
+			/**
+			 * @brief Passe de rendu interne d'après son identifiant (lue pour le choix effacer ou garder).
+			 * @param id Identifiant.
+			 * @return La passe, ou nullptr.
+			 */
 			NkSWRenderPass *GetRP(uint64 id); // pour respecter le loadOp (clear vs load)
 
-			// Présentation — copie le color buffer vers la surface native
+			/**
+			 * @brief Présente l'image : le rappel presentCallback s'il est fourni, sinon copie vers la surface native.
+			 */
 			void Present();
-			// Accès direct au backbuffer pour présentation (lecture seule)
+			/**
+			 * @brief Pixels de l'image à présenter, en lecture.
+			 * @return L'image résolue si le suréchantillonnage (NK_SW_SSAA) est actif, sinon le niveau 0 de la couleur
+			 *         de la chaîne d'échange ; nullptr si elle manque.
+			 */
 			const uint8 *BackbufferPixels() const;
+			/**
+			 * @brief Taille de l'image à présenter.
+			 * @return Un pointeur d'octets (type surprenant pour une taille).
+			 * @note Déclarée mais sans corps : un appel ne se lie pas. Utiliser BackbufferWidth et BackbufferHeight.
+			 */
 			const uint8 *BackbufferSize() const;
 
+			/**
+			 * @brief Largeur de l'image du périphérique.
+			 * @return La largeur en pixels.
+			 */
 			uint32 BackbufferWidth() const {
 				return mWidth;
 			}
 
+			/**
+			 * @brief Hauteur de l'image du périphérique.
+			 * @return La hauteur en pixels.
+			 */
 			uint32 BackbufferHeight() const {
 				return mHeight;
 			}
 
-			// HarmonyOS — permet à NkHarmonyBridge de fournir le handle OHNativeWindow
-			// appelé depuis NkHarmonyOnSurfaceCreated() côté C++.
+			/**
+			 * @brief HarmonyOS : reçoit la fenêtre native du XComponent (appelé à la création de la surface) ;
+			 *        sans effet ailleurs.
+			 * @param ohNativeWindow Pointeur OHNativeWindow.
+			 */
 			void SetHarmonyNativeWindow(void *ohNativeWindow);
 
-			// v4 Phase 4 — BPR : l'app fournit sa caméra ; le device collecte la géométrie
-			// des draw-calls (clip-space → monde) et ray-trace TA scène quand NK_SW_RT=1.
+			/**
+			 * @brief Lancer de rayons logiciel (NK_SW_RT=1) : donne la caméra qui sert à remonter la géométrie des
+			 *        tracés vers le monde.
+			 * @param view Matrice de vue.
+			 * @param proj Matrice de projection.
+			 */
 			void SetRtCamera(const math::NkMat4f &view, const math::NkMat4f &proj);
 
+			/**
+			 * @brief Dit si les tracés sont collectés pour le lancer de rayons.
+			 * @return Vrai si NK_SW_RT=1 et une caméra est donnée.
+			 */
 			bool RtCollecting() const {
 				return mRtMode && mRtHasCamera;
 			}
 
+			/**
+			 * @brief Ajoute à la scène du lancer de rayons un triangle donné en coordonnées de découpe, ramené au monde.
+			 * @param a Premier sommet.
+			 * @param b Deuxième sommet.
+			 * @param c Troisième sommet.
+			 */
 			void RtAddTriangle(const NkVertexSoftware &a, const NkVertexSoftware &b, const NkVertexSoftware &c);
 
 			// Multi-descriptor-set : sets courants pendant le replay (NKRenderer bind set 0/1/2).
 			static constexpr uint32 kMaxCurSets = 4;
 
+			/**
+			 * @brief Rejeu : lie un jeu de descripteurs à un indice (ignoré au-delà de kMaxCurSets) et change la
+			 *        génération des liaisons.
+			 * @param i  Indice du jeu.
+			 * @param id Identifiant du jeu.
+			 */
 			void SwSetCurDescSet(uint32 i, uint64 id) {
 				if (i < kMaxCurSets) {
 					mCurDescSets[i] = id;
@@ -887,10 +1300,15 @@ namespace nkentseu {
 				}
 			}
 
+			/**
+			 * @brief Jeux de descripteurs liés pendant le rejeu.
+			 * @return Un tableau de kMaxCurSets identifiants (0 : aucun).
+			 */
 			const uint64 *SwCurDescSets() const {
 				return mCurDescSets;
 			}
 
+			/** @brief Rejeu : délie les jeux, vide les constantes poussées, remet la fenêtre d'affichage pleine. */
 			void SwResetCurDescSets() {
 				for (uint32 i = 0; i < kMaxCurSets; ++i)
 					mCurDescSets[i] = 0;
@@ -903,52 +1321,107 @@ namespace nkentseu {
 			// Génération des bindings : incrémentée à chaque changement de descriptor set. Constante
 			// pendant la rasterisation multi-thread d'un draw → sert de clé à un cache thread_local
 			// de résolution (set,binding)->ptr (évite d'itérer/balayer les sets PAR PIXEL).
+			/**
+			 * @brief Génération des liaisons, qui change à chaque changement de jeu de descripteurs.
+			 * @return La génération ; constante pendant la rastérisation d'un tracé.
+			 */
 			uint64 SwBindGen() const {
 				return mBindGen;
 			}
 
-			// Viewport courant (replay). width==0 => plein RT (mapping historique, aucune régression).
-			// Sous-rect (ex. slots du shadow atlas) => on mappe NDC dans le rect du viewport.
+			/**
+			 * @brief Rejeu : fixe la fenêtre d'affichage ; une largeur nulle veut dire toute la cible.
+			 * @param v Fenêtre d'affichage.
+			 */
 			void SwSetViewport(const NkViewport &v) {
 				mCurViewport = v;
 			}
 
+			/**
+			 * @brief Fenêtre d'affichage du rejeu.
+			 * @return Une référence vers elle.
+			 */
 			const NkViewport &SwCurViewport() const {
 				return mCurViewport;
 			}
 
-			// Push constants courants (blob) — fournis par NkSoftwareCommandBuffer::PushConstants au replay.
+			/**
+			 * @brief Rejeu : garde une copie des constantes poussées.
+			 * @param d Octets (peut être nul).
+			 * @param n Nombre d'octets.
+			 */
 			void SwSetPushConstants(const uint8 *d, uint32 n) {
 				mCurPush.Resize(n);
 				if (d && n)
 					std::memcpy(mCurPush.Data(), d, n);
 			}
 
+			/**
+			 * @brief Constantes poussées du rejeu.
+			 * @return Leurs octets, ou nullptr s'il n'y en a pas.
+			 */
 			const uint8 *SwPushData() const {
 				return mCurPush.Empty() ? nullptr : mCurPush.Data();
 			}
 
-			// Accès UBO/texture par (set, binding) pour le shader taillé NKRenderer (au shade-time).
+			/**
+			 * @brief Octets du tampon uniforme lié en (set, binding) ; à défaut, au même binding d'un autre jeu lié.
+			 * @param set     Indice du jeu.
+			 * @param binding Numéro de liaison.
+			 * @return Les octets, ou nullptr. Un petit cache par fil, indexé par SwBindGen, évite de chercher à chaque
+			 *         pixel.
+			 */
 			const uint8 *SwGetUBOBytes(uint32 set, uint32 binding);
+			/**
+			 * @brief Texture liée en (set, binding) ; à défaut, au même binding d'un autre jeu lié.
+			 * @param set     Indice du jeu.
+			 * @param binding Numéro de liaison.
+			 * @return La texture, ou nullptr (même cache par fil que SwGetUBOBytes).
+			 */
 			const NkSWTexture *SwGetTexAt(uint32 set, uint32 binding);
+			/**
+			 * @brief Octets du tampon uniforme (simple ou dynamique) lié en (set, binding), dans ce seul jeu.
+			 * @param set     Indice du jeu.
+			 * @param binding Numéro de liaison.
+			 * @return Les octets, ou nullptr.
+			 */
 			const uint8 *SwFindUBOInSet(uint32 set, uint32 binding); // helper : un seul set slot
+			/**
+			 * @brief Texture échantillonnée liée en (set, binding), dans ce seul jeu.
+			 * @param set     Indice du jeu.
+			 * @param binding Numéro de liaison.
+			 * @return La texture, ou nullptr.
+			 */
 			const NkSWTexture *SwFindTexInSet(uint32 set, uint32 binding);
 
+			/**
+			 * @brief Rejeu : fixe le pas des sommets.
+			 * @param s Pas en octets.
+			 */
 			void SwSetCurStride(uint32 s) {
 				mCurStride = s;
 			}
 
+			/**
+			 * @brief Pas des sommets du rejeu.
+			 * @return Le pas en octets.
+			 */
 			uint32 SwCurStride() const {
 				return mCurStride;
 			}
 
-			// Index d'instance courant (gl_InstanceID). Posé par ExecuteDraw*Fast avant chaque
-			// rasterisation d'instance ; lu par les vertFn instanciés (ex. ombres des cubes) pour
-			// indexer l'InstanceUBO. 0 par défaut (draw non instancié) → comportement inchangé.
+			/**
+			 * @brief Rejeu : fixe l'indice d'instance courant (gl_InstanceID), lu par les nuanceurs instanciés.
+			 * @param i Indice (0 pour un tracé non instancié).
+			 */
 			void SwSetCurInstance(uint32 i) {
 				mCurInstance = i;
 			}
 
+			/**
+			 * @brief Indice d'instance du rejeu.
+			 * @return L'indice.
+			 */
 			uint32 SwCurInstance() const {
 				return mCurInstance;
 			}
