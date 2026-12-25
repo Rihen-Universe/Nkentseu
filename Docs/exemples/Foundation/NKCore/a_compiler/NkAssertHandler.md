@@ -10,6 +10,13 @@ Ce fichier fournit le gestionnaire global pour le système d'assertions.
 
 ## Exemple 1 : Configuration de base au démarrage de l'application
 
+**Compilés le 25/12/2026 : `../assertions.cpp`** (sortie vérifiée par `../assertions.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+Exemple complet partagé avec NkAssert et NkAssertion : `assertions.cpp` (sections `reglage`, `modules`, `chaine`, `macro`). Le gestionnaire installé rend toujours « continuer » ou « ignorer » : un gestionnaire qui rend « abandonner » ferait réellement arrêter le programme (`::abort()`), ce que l'exemple ne provoque jamais.
+`std::unordered_map`, `std::string`, `std::vector`, `fprintf`, `std::abort`, `NK_FOUNDATION_LOG_CRITICAL` et `NKCore/NkFoundationLog.h` des fragments sont remplacés (bibliothèque standard interdite). `NkAssertHandler::GetCallback`/`SetCallback`/`HandleAssertion` sont statiques ; `SetCallback(nullptr)` rétablit le gestionnaire par défaut, qu'il ne faut pas exercer dans un test.
+Le chemin du fichier (`info.file`) est un chemin absolu de la machine de construction : n'en fais pas la clé d'une politique ; l'exemple lit le module dans le message.
+
 ```cpp fragment
 #include "NKCore/Assert/NkAssertHandler.h"
 #include "NKCore/Assert/NkDebugBreak.h"

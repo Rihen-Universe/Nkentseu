@@ -26,7 +26,8 @@
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le gestionnaire global des assertions échouées, avec un rappel que l'application peut remplacer.
  * @ingroup CoreModule
- * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkAssertHandler.md
+ * @note Exemple compilé : Docs/exemples/Foundation/NKCore/assertions.cpp (les fragments de a_compiler/NkAssertHandler.md)
+ * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkAssertHandler.md (trace des fragments)
  */
 
 #pragma once
