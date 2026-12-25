@@ -20,6 +20,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @enum NkImageSeqFormat
 		 * @brief Le format de fichier de chaque image d'une séquence.
 		 * @ingroup MediaModule
 		 */
@@ -32,12 +33,14 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkImageSequenceWriter
 		 * @brief Écrit des images successives dans des fichiers numérotés dir/basename_0001.ext, dir/basename_0002.ext...
 		 * @ingroup MediaModule
 		 */
 		struct NkImageSequenceWriter {
 			public:
 				/**
+				 * @fn Open
 				 * @brief Prépare la séquence ; aucun fichier n'est écrit avant la première image.
 				 * @param dir Dossier de sortie, qui doit exister (il n'est pas créé) ; nul vaut ".".
 				 * @param basename Préfixe des fichiers ; nul vaut "frame".
@@ -52,6 +55,7 @@ namespace nkentseu {
 						  int32 padding = 4, int32 quality = 90);
 
 				/**
+				 * @fn WriteFrame
 				 * @brief Encode une image et l'écrit dans le fichier du numéro suivant (le premier est 1).
 				 * @param pixels width x height pixels, lignes de haut en bas, dans la disposition fmt ; l'appelant garde
 				 *        la mémoire.
@@ -62,6 +66,7 @@ namespace nkentseu {
 				bool WriteFrame(const uint8 *pixels, NkVideoInputFormat fmt);
 
 				/**
+				 * @fn Close
 				 * @brief Ferme la séquence ; les fichiers déjà écrits restent.
 				 * @return Toujours vrai.
 				 */
@@ -70,6 +75,7 @@ namespace nkentseu {
 					return true;
 				}
 				/**
+				 * @fn FrameCount
 				 * @brief Le nombre d'images écrites depuis Open.
 				 * @return Le compteur, aussi numéro du dernier fichier écrit.
 				 */

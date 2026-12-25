@@ -40,6 +40,7 @@ namespace nkentseu {
 
 		// Tous les index décodés d'une trame SILK.
 		/**
+		 * @struct NkSilkIndicesData
 		 * @brief Tous les indices décodés d'une trame SILK.
 		 * @ingroup MediaModule
 		 */
@@ -58,6 +59,7 @@ namespace nkentseu {
 
 		// État inter-trames pour le codage delta du lag (decode_indices.c).
 		/**
+		 * @struct NkSilkIndicesState
 		 * @brief L'état gardé d'une trame à l'autre pour le codage delta du retard de pitch.
 		 * @ingroup MediaModule
 		 */
@@ -68,6 +70,7 @@ namespace nkentseu {
 
 		// Config de trame (tables sélectionnées selon Fs/nb_subfr — decoder_set_fs.c).
 		/**
+		 * @struct NkSilkFrameConfig
 		 * @brief La configuration de trame : les tables choisies selon la fréquence et le nombre de sous-trames.
 		 * @ingroup MediaModule
 		 */
@@ -77,6 +80,7 @@ namespace nkentseu {
 				const uint8 *pitch_contour_iCDF = nullptr;
 				const uint8 *pitch_lag_low_bits_iCDF = nullptr;
 				/**
+				 * @fn Set
 				 * @brief Choisit l'ordre LPC, le dictionnaire NLSF et les tables de pitch (decoder_set_fs.c).
 				 * @param fs_kHz La fréquence interne en kHz (8, 12 ou 16).
 				 * @param nbSubfr Le nombre de sous-trames (2 ou 4).
@@ -85,6 +89,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkSilkIndices
 		 * @brief La lecture de tous les indices d'une trame SILK, dans l'ordre du flux.
 		 * @ingroup MediaModule
 		 */
@@ -98,6 +103,7 @@ namespace nkentseu {
 				static constexpr int32 kTypeVoiced = 2;
 
 				/**
+				 * @fn DecodeIndices
 				 * @brief Lit tous les indices d'une trame.
 				 * @param dec Le décodeur à plage.
 				 * @param ix Reçoit les indices.
@@ -111,6 +117,7 @@ namespace nkentseu {
 										  const NkSilkFrameConfig &cfg, int32 vadFlag, int32 condCoding);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Encode des indices dans l'ordre du flux, les relit et vérifie l'identité.
 				 * @return true si l'aller-retour est exact.
 				 */

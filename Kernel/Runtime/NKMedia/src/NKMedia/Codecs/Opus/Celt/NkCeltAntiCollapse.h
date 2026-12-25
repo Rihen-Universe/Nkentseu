@@ -19,6 +19,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkCeltAntiCollapse
 		 * @brief L'anti-effondrement des bandes CELT.
 		 * @ingroup MediaModule
 		 */
@@ -26,6 +27,7 @@ namespace nkentseu {
 			public:
 				// LCG d'Opus (celt_lcg_rand).
 				/**
+				 * @fn LcgRand
 				 * @brief Le générateur congruentiel d'Opus (celt_lcg_rand).
 				 * @param seed La graine courante.
 				 * @return La graine suivante.
@@ -33,6 +35,7 @@ namespace nkentseu {
 				static uint32 LcgRand(uint32 seed);
 				// Renormalise `X` (N éléments) à la norme `gain`.
 				/**
+				 * @fn RenormaliseVector
 				 * @brief Ramène un vecteur à une norme donnée.
 				 * @param X Le vecteur, modifié sur place.
 				 * @param N Son nombre d'éléments.
@@ -44,6 +47,7 @@ namespace nkentseu {
 				// `collapseMask` = bits des blocs non effondrés. `logE`/`prev1`/`prev2` = énergies (dB). `pulses`
 				// = pulses alloués. Renvoie la graine LCG mise à jour.
 				/**
+				 * @fn ApplyBand
 				 * @brief Applique l'anti-effondrement à une bande.
 				 * @param X Le début de la bande : N0 << LM éléments, entrelacés par bloc.
 				 * @param N0 La largeur de la bande pour un bloc.
@@ -60,6 +64,7 @@ namespace nkentseu {
 										float32 prev1, float32 prev2, int32 pulses, uint32 seed);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Vérifie le générateur, la renormalisation, le remplissage d'une bande effondrée et une bande
 				 *        pleine laissée intacte.
 				 * @return true si tout concorde.

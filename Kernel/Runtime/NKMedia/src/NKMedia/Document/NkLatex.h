@@ -32,6 +32,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @fn CommandKeepsArgument
 		 * @brief Dit si une commande LaTeX est de celles dont on garde l'argument (le texte) en jetant l'habillage :
 		 *        textbf, textit, emph, texttt, textsc, underline, section, subsection, subsubsection, chapter,
 		 *        paragraph, title, author, caption, textrm, mbox, text.
@@ -50,6 +51,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn EnvironmentToDrop
 		 * @brief Dit si un environnement LaTeX a un contenu qui n'est pas du texte de lecture : figure, tikzpicture,
 		 *        lstlisting, verbatim, minted, thebibliography.
 		 * @param name Le nom de l'environnement ; pas forcément terminé par un zéro.
@@ -65,6 +67,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn ReadRawFile
 		 * @brief Lit un fichier entier, tel quel, en mode binaire.
 		 * @param path Chemin du fichier.
 		 * @return Son contenu ; vide si le fichier ne s'ouvre pas ou est vide.
@@ -86,6 +89,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn FolderOf
 		 * @brief Le dossier d'un chemin : ce qui précède la dernière barre, « / » ou « \ ».
 		 * @param path Chemin d'un fichier.
 		 * @return Le dossier, sans barre finale ; « . » si le chemin n'a pas de barre.
@@ -103,6 +107,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn LatexToText
 		 * @brief Convertit une source LaTeX en texte.
 		 * @param src La source ; si elle contient \begin{document}, tout ce qui précède est écarté.
 		 * @param folder Le dossier où chercher les fichiers de \input et \include (le nom tel quel, puis suivi de .tex).
@@ -117,6 +122,7 @@ namespace nkentseu {
 		inline NkString LatexToText(const NkString &src, const NkString &folder, int32 depth = 0);
 
 		/**
+		 * @fn ReadLatex
 		 * @brief Lit un fichier LaTeX et rend son texte, inclusions suivies (voir LatexToText).
 		 * @param path Chemin du fichier .tex ; son dossier sert aux inclusions.
 		 * @param depth Le niveau d'imbrication ; 0 pour un appel direct.

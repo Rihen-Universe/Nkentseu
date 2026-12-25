@@ -20,6 +20,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkCeltDeemphasis
 		 * @brief La désaccentuation et la pré-accentuation de CELT.
 		 * @ingroup MediaModule
 		 */
@@ -30,6 +31,7 @@ namespace nkentseu {
 				// Applique le deemphasis (décodage) : out[n] = in[n] + coef·out[n-1]. `mem` = état (à conserver
 				// entre trames), initialisé à 0. Écrit `out` (peut = in).
 				/**
+				 * @fn Apply
 				 * @brief Désaccentue : out[n] = in[n] + coef x out[n-1].
 				 * @param in L'entrée.
 				 * @param out La sortie ; peut être in.
@@ -41,6 +43,7 @@ namespace nkentseu {
 
 				// Pré-emphase (encodage, pour test) : out[n] = in[n] − coef·in[n-1]. `mem` = in[n-1].
 				/**
+				 * @fn Preemph
 				 * @brief Pré-accentue (côté encodage, pour les tests) : out[n] = in[n] - coef x in[n-1].
 				 * @param in L'entrée.
 				 * @param out La sortie.
@@ -51,6 +54,7 @@ namespace nkentseu {
 				static void Preemph(const float32 *in, float32 *out, int32 N, float32 coef, float32 *mem);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Vérifie que pré-accentuer puis désaccentuer rend l'entrée, et la réponse impulsionnelle
 				 *        géométrique de la désaccentuation.
 				 * @return true si tout concorde.

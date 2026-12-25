@@ -26,6 +26,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkTheoraFrame
 		 * @brief Une trame décodée, rognée à la région d'affichage et rangée de haut en bas (comme le yuv420p de
 		 *        ffmpeg) ; les plans chroma suivent le format de pixel.
 		 * @ingroup MediaModule
@@ -39,6 +40,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkTheoraDecoder
 		 * @brief Le décodeur Theora : Open sur un flux Ogg, puis DecodeNextFrame en boucle ; les trames de référence
 		 *        (golden, précédente) restent d'une trame à l'autre.
 		 * @ingroup MediaModule
@@ -49,6 +51,7 @@ namespace nkentseu {
 				~NkTheoraDecoder();
 
 				/**
+				 * @fn Probe
 				 * @brief Dit si un tampon est un flux Ogg dont un flux logique est du Theora (paquet 0x80 « theora » en
 				 *        début de flux).
 				 * @param data Les octets.
@@ -58,6 +61,7 @@ namespace nkentseu {
 				static bool Probe(const uint8 *data, usize size);
 
 				/**
+				 * @fn Open
 				 * @brief Lit le conteneur Ogg et les trois en-têtes Theora du premier flux logique Theora.
 				 * @param data Les octets du fichier ; les paquets sont copiés, data peut être libéré après Open.
 				 * @param size Leur nombre.
@@ -69,6 +73,7 @@ namespace nkentseu {
 				bool Open(const uint8 *data, usize size, NkString *outError = nullptr);
 
 				/**
+				 * @fn DecodeNextFrame
 				 * @brief Décode la trame suivante ; Theora n'a pas de réordonnancement, l'ordre de décodage est celui
 				 *        d'affichage.
 				 * @param out Reçoit la trame.
@@ -78,32 +83,38 @@ namespace nkentseu {
 				bool DecodeNextFrame(NkTheoraFrame &out, NkString *outError = nullptr);
 
 				/**
+				 * @fn HasMoreFrames
 				 * @brief Dit s'il reste des paquets de données à décoder.
 				 * @return Vrai si DecodeNextFrame a encore un paquet.
 				 */
 				bool HasMoreFrames() const;
 
 				/**
+				 * @fn FrameWidthMBs
 				 * @brief La largeur de l'image codée, en macroblocs.
 				 * @return Le nombre de macroblocs ; 0 avant Open.
 				 */
 				int32 FrameWidthMBs() const { return mFmbw; }
 				/**
+				 * @fn FrameHeightMBs
 				 * @brief La hauteur de l'image codée, en macroblocs.
 				 * @return Le nombre de macroblocs ; 0 avant Open.
 				 */
 				int32 FrameHeightMBs() const { return mFmbh; }
 				/**
+				 * @fn PictureWidth
 				 * @brief La largeur de la région d'affichage.
 				 * @return La largeur en pixels luma ; 0 avant Open.
 				 */
 				int32 PictureWidth() const { return mPicW; }
 				/**
+				 * @fn PictureHeight
 				 * @brief La hauteur de la région d'affichage.
 				 * @return La hauteur en pixels luma ; 0 avant Open.
 				 */
 				int32 PictureHeight() const { return mPicH; }
 				/**
+				 * @fn PixelFormat
 				 * @brief Le format de pixel du flux.
 				 * @return 0 pour 4:2:0, 2 pour 4:2:2, 3 pour 4:4:4.
 				 */

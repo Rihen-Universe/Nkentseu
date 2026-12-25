@@ -23,12 +23,14 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkOpusFile
 		 * @brief La détection et le décodage complet des fichiers Ogg Opus.
 		 * @ingroup MediaModule
 		 */
 		struct NkOpusFile {
 				// Détection rapide : buffer Ogg dont le premier flux est Opus.
 				/**
+				 * @fn Probe
 				 * @brief Dit si un tampon est un Ogg dont le premier flux est Opus.
 				 * @param data Le tampon.
 				 * @param size Sa taille en octets.
@@ -41,6 +43,7 @@ namespace nkentseu {
 				// 48000. Renvoie false (et remplit outError si fourni) sur
 				// format invalide / stéréo / flux non-Opus.
 				/**
+				 * @fn Decode
 				 * @brief Décode un fichier .opus complet, en mémoire, en PCM int16 à 48 kHz.
 				 * @param data Le contenu du fichier.
 				 * @param size Sa taille en octets.
@@ -58,6 +61,7 @@ namespace nkentseu {
 
 				// Variante fichier (lecture via NKFileSystem).
 				/**
+				 * @fn DecodeFile
 				 * @brief Lit un fichier .opus sur le disque puis le décode comme Decode.
 				 * @param path Le chemin du fichier.
 				 * @param outPcm Les échantillons, entrelacés en stéréo.
@@ -73,6 +77,7 @@ namespace nkentseu {
 				// (OpusHead + OpusTags + 2 trames CELT silence) et vérifie le
 				// décodage (960 échantillons après pre-skip + trim granule).
 				/**
+				 * @fn SelfTest
 				 * @brief Forge un Ogg Opus minimal en mémoire (OpusHead, OpusTags, deux trames CELT de silence) et
 				 *        vérifie le décodage.
 				 * @return true si l'on obtient 960 échantillons après pre-skip et coupe à la granule.

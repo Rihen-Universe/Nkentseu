@@ -23,6 +23,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @enum NkVideoCodec
 		 * @brief Le codec des images écrites par NkVideoWriter.
 		 * @ingroup MediaModule
 		 */
@@ -33,6 +34,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @enum NkVideoContainer
 		 * @brief Le conteneur du fichier écrit par NkVideoWriter.
 		 * @ingroup MediaModule
 		 */
@@ -45,6 +47,7 @@ namespace nkentseu {
 		// (NkVideoInputFormat est défini dans NkVideoTypes.h.)
 
 		/**
+		 * @struct NkVideoConfig
 		 * @brief Les réglages de NkVideoWriter::Open : dimensions, cadence, codec, conteneur, qualité, audio facultatif.
 		 * @ingroup MediaModule
 		 */
@@ -65,6 +68,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @class NkVideoWriter
 		 * @brief Écrit une vidéo image par image : chaque image est encodée puis placée dans le conteneur choisi.
 		 * @ingroup MediaModule
 		 * @note Un seul fil à la fois. Un objet ne sert qu'à un fichier à la fois (Open échoue s'il est déjà ouvert).
@@ -72,6 +76,7 @@ namespace nkentseu {
 		class NkVideoWriter {
 			public:
 				/**
+				 * @fn Open
 				 * @brief Ouvre le fichier de sortie et écrit ses en-têtes.
 				 * @param path Chemin du fichier ; un fichier existant est remplacé.
 				 * @param cfg Les réglages : dimensions strictement positives, codec, conteneur, qualité, audio.
@@ -81,6 +86,7 @@ namespace nkentseu {
 				bool Open(const char *path, const NkVideoConfig &cfg);
 
 				/**
+				 * @fn WriteFrame
 				 * @brief Encode une image et l'écrit dans le conteneur.
 				 * @param pixels width x height pixels, lignes de haut en bas, dans la disposition fmt ; l'appelant garde
 				 *        la mémoire.
@@ -91,6 +97,7 @@ namespace nkentseu {
 				bool WriteFrame(const uint8 *pixels, NkVideoInputFormat fmt);
 
 				/**
+				 * @fn AddAudioSamples
 				 * @brief Ajoute des échantillons audio PCM 16 bits entrelacés.
 				 * @param interleaved Les échantillons, canaux entrelacés ; l'appelant garde la mémoire.
 				 * @param frameCount Nombre de trames (une trame = audioChannels échantillons).
@@ -101,12 +108,14 @@ namespace nkentseu {
 				bool AddAudioSamples(const int16 *interleaved, usize frameCount);
 
 				/**
+				 * @fn Close
 				 * @brief Termine le fichier (index et tailles) et le ferme.
 				 * @return Faux si l'objet n'était pas ouvert ; vrai sinon.
 				 */
 				bool Close();
 
 				/**
+				 * @fn IsOpen
 				 * @brief Dit si un fichier est ouvert en écriture.
 				 * @return Vrai entre un Open réussi et Close.
 				 */
@@ -115,6 +124,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn FrameCount
 				 * @brief Donne le nombre d'images écrites depuis Open.
 				 * @return Le compte du codec ou du conteneur actif (MPEG-1, MOV ou AVI).
 				 */

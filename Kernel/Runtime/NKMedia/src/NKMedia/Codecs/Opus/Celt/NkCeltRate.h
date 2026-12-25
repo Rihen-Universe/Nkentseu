@@ -21,6 +21,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkCeltRate
 		 * @brief Le coût en bits des pulsations, et le cache d'indices get_pulses de la RFC 6716.
 		 * @ingroup MediaModule
 		 */
@@ -30,6 +31,7 @@ namespace nkentseu {
 
 				// Coût (unités BITRES) pour coder K pulses sur N dimensions = Log2Frac(V(N,K)).
 				/**
+				 * @fn PulsesToBits
 				 * @brief Le coût de K pulsations sur N dimensions, Log2Frac(V(N, K)).
 				 * @param N La dimension.
 				 * @param K Le nombre de pulsations.
@@ -38,6 +40,7 @@ namespace nkentseu {
 				static int32 PulsesToBits(int32 N, int32 K);
 				// Nombre max de pulses K tel que PulsesToBits(N,K) ≤ budget (unités BITRES).
 				/**
+				 * @fn BitsToPulses
 				 * @brief Le plus grand K dont le coût tient dans le budget.
 				 * @param N La dimension.
 				 * @param budget Le budget en huitièmes de bit.
@@ -48,6 +51,7 @@ namespace nkentseu {
 				// --- Cache de pulses (structure d'index get_pulses, RFC 6716) ---
 				// V(N,K) tient-il dans 32 bits ? (tables maxN/maxK du format).
 				/**
+				 * @fn FitsIn32
 				 * @brief Dit si V(N, K) tient dans 32 bits, d'après les tables maxN et maxK du format.
 				 * @param N La dimension.
 				 * @param K Le nombre de pulsations.
@@ -56,6 +60,7 @@ namespace nkentseu {
 				static bool FitsIn32(int32 N, int32 K);
 				// Mapping index→pulses réels : get_pulses(q).
 				/**
+				 * @fn GetPulses
 				 * @brief Le nombre réel de pulsations d'un indice de cache, get_pulses(q).
 				 * @param q L'indice de cache.
 				 * @return q si q < 8, sinon (8 + (q & 7)) << ((q >> 3) - 1).
@@ -63,6 +68,7 @@ namespace nkentseu {
 				static int32 GetPulses(int32 q);
 				// Index de cache `q` (0..count) dont le coût tient dans `bits` (recherche dichotomique).
 				/**
+				 * @fn Bits2Pulses
 				 * @brief L'indice de cache dont le coût est le plus proche du budget (recherche dichotomique,
 				 *        arrondi au plus proche comme bits2pulses).
 				 * @param N La dimension.
@@ -74,6 +80,7 @@ namespace nkentseu {
 				static int32 Bits2Pulses(int32 N, int32 bits);
 				// Coût (unités BITRES) de l'index de cache `q`.
 				/**
+				 * @fn Pulses2Bits
 				 * @brief Le coût d'un indice de cache.
 				 * @param N La dimension.
 				 * @param q L'indice de cache.
@@ -82,6 +89,7 @@ namespace nkentseu {
 				static int32 Pulses2Bits(int32 N, int32 q);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Vérifie la croissance du coût, l'aller-retour entre bits et pulsations, la cohérence du
 				 *        budget et quelques valeurs connues du cache.
 				 * @return true si tout concorde.

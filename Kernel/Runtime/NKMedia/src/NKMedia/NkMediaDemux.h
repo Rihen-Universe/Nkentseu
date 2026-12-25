@@ -22,6 +22,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkMediaPacket
 		 * @brief Un paquet encodé : sa place dans le contenu d'origine (sans copie) et son horodatage.
 		 * @ingroup MediaModule
 		 * @note offset et size désignent des octets du contenu passé à NkMediaDemux : il doit rester vivant tant
@@ -39,12 +40,14 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkMediaDemux
 		 * @brief Extrait les paquets audio encodés d'un fichier MP4, WebM ou OGG (fonctions statiques).
 		 * @ingroup MediaModule
 		 */
 		struct NkMediaDemux {
 			public:
 				/**
+				 * @fn ExtractAudioPackets
 				 * @brief Extrait les paquets de la première piste audio d'un fichier déjà en mémoire.
 				 * @param data Le fichier entier ; les paquets rendus désignent ces octets, qui doivent rester vivants.
 				 * @param size Nombre d'octets de data.
@@ -57,6 +60,7 @@ namespace nkentseu {
 												NkVector<NkMediaPacket> &out);
 
 				/**
+				 * @fn ExtractAudioPacketsFile
 				 * @brief Lit un fichier, l'analyse (NkMediaProbe::Probe), puis en extrait les paquets audio.
 				 * @param path Chemin du fichier.
 				 * @param outBytes Reçoit le contenu du fichier ; à garder vivant, les paquets pointent dedans.
@@ -69,6 +73,7 @@ namespace nkentseu {
 													NkMediaInfo &outInfo, NkVector<NkMediaPacket> &out);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Banc du module : lecture des entiers variables EBML et des entiers gros-boutistes de 32 et 64 bits.
 				 * @return Vrai si tout est conforme.
 				 */

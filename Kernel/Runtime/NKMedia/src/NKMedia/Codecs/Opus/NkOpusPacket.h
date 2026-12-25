@@ -19,17 +19,20 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @enum NkOpusMode
 		 * @brief Le mode de codage d'un paquet : SILK seul, hybride ou CELT seul.
 		 * @ingroup MediaModule
 		 */
 		enum class NkOpusMode { NK_OpusMode_Silk_Only, NK_OpusMode_Hybrid, NK_OpusMode_Celt_Only };
 		/**
+		 * @enum NkOpusBandwidth
 		 * @brief La bande passante codée : 4, 6, 8, 12 ou 20 kHz.
 		 * @ingroup MediaModule
 		 */
 		enum class NkOpusBandwidth { NK_OpusBandwidth_Nb, NK_OpusBandwidth_Mb, NK_OpusBandwidth_Wb, NK_OpusBandwidth_Swb, NK_OpusBandwidth_Fb }; // 4/6/8/12/20 kHz
 
 		/**
+		 * @struct NkOpusFrame
 		 * @brief La position et la taille d'une trame dans son paquet.
 		 * @ingroup MediaModule
 		 */
@@ -39,6 +42,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkOpusPacketInfo
 		 * @brief Ce que l'analyse d'un paquet en tire : configuration, stéréo, mode, bande, durée de trame et trames
 		 *        (48 au plus).
 		 * @ingroup MediaModule
@@ -54,6 +58,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkOpusPacket
 		 * @brief L'analyse des paquets Opus.
 		 * @ingroup MediaModule
 		 */
@@ -61,6 +66,7 @@ namespace nkentseu {
 			public:
 				// Analyse un paquet Opus (data/len). Renvoie false si malformé.
 				/**
+				 * @fn Parse
 				 * @brief Analyse l'octet TOC d'un paquet et le découpe en trames.
 				 * @param data Le paquet.
 				 * @param len Sa taille en octets.
@@ -73,6 +79,7 @@ namespace nkentseu {
 
 				// Auto-test headless (table de config + découpage codes 0-3 synthétiques).
 				/**
+				 * @fn SelfTest
 				 * @brief Vérifie quelques points de la table de configuration et le découpage de paquets synthétiques
 				 *        des codes 0 à 3.
 				 * @return true si tout concorde.

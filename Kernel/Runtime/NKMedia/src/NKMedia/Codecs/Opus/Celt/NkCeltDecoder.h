@@ -23,6 +23,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkCeltDecoder
 		 * @brief Le décodeur CELT d'un flux, avec son état d'une trame à l'autre : énergies précédentes, historique
 		 *        de l'anti-effondrement, tampon de synthèse, mémoire de désaccentuation, graine, post-filtre.
 		 * @ingroup MediaModule
@@ -37,6 +38,7 @@ namespace nkentseu {
 
 				// Résultat du décodage d'une trame.
 				/**
+				 * @struct NkFrameFlags
 				 * @brief Ce que le décodage d'une trame signale : silence, transitoire, trame intra.
 				 */
 				struct NkFrameFlags {
@@ -47,6 +49,7 @@ namespace nkentseu {
 
 				// (Ré)initialise l'état pour `C` canaux.
 				/**
+				 * @fn Init
 				 * @brief Remet l'état à zéro.
 				 * @param C Le nombre de canaux (1 ou 2).
 				 */
@@ -58,6 +61,7 @@ namespace nkentseu {
 				// NB→13, WB→17, SWB→19, FB→21 — opus_decoder.c). Décoder 21 bandes sur un
 				// paquet WB désynchronise tout le bitstream (bits lus en trop).
 				/**
+				 * @fn DecodeFrame
 				 * @brief Décode une trame CELT seule en PCM et met à jour l'état.
 				 * @param data Les données codées de la trame.
 				 * @param len Leur taille en octets.
@@ -76,6 +80,7 @@ namespace nkentseu {
 				// AJOUTE au pcm (bande haute par-dessus SILK) au lieu d'écraser.
 				// Le silence + post-filtre ne sont lus que si start == 0 (CELT-only).
 				/**
+				 * @fn DecodeShared
 				 * @brief Décode les bandes [start, end) depuis un décodeur à plage partagé (mode hybride : CELT
 				 *        continue après SILK dans le même flux).
 				 * @param dec Le décodeur à plage, déjà avancé.
@@ -92,6 +97,7 @@ namespace nkentseu {
 								  bool accum, NkFrameFlags *outFlags);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Code puis décode une trame de silence et vérifie la sortie.
 				 * @return true si le décodage donne le résultat attendu.
 				 */

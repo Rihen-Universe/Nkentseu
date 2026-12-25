@@ -21,12 +21,14 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkSilkFrameType
 		 * @brief Le décodage de l'en-tête d'une trame SILK et l'interpolation NLSF.
 		 * @ingroup MediaModule
 		 */
 		struct NkSilkFrameType {
 				// Décode signalType {0,1,2} + quantOffsetType {0,1} selon le flag VAD.
 				/**
+				 * @fn DecodeType
 				 * @brief Décode le type de trame selon le drapeau d'activité vocale.
 				 * @param dec Le décodeur à plage.
 				 * @param vadFlag Non nul si la trame est active : signalType vaut alors 1 ou 2, sinon 0.
@@ -38,6 +40,7 @@ namespace nkentseu {
 
 				// Facteur d'interpolation NLSF Q2 (0..4). nb_subfr==4 → décodé, sinon 4.
 				/**
+				 * @fn DecodeNlsfInterpFactor
 				 * @brief Le facteur d'interpolation NLSF, en Q2.
 				 * @param dec Le décodeur à plage.
 				 * @param nb_subfr Le nombre de sous-trames.
@@ -47,6 +50,7 @@ namespace nkentseu {
 
 				// Graine LCG de l'excitation (0..3).
 				/**
+				 * @fn DecodeSeed
 				 * @brief La graine LCG de l'excitation.
 				 * @param dec Le décodeur à plage.
 				 * @return La graine, de 0 à 3.
@@ -55,6 +59,7 @@ namespace nkentseu {
 
 				// Interpolation NLSF : xi = x0 + (ifact_Q2 * (x1 - x0)) >> 2. [d]
 				/**
+				 * @fn InterpolateNlsf
 				 * @brief Interpolation NLSF : xi = x0 + (ifact_Q2 x (x1 - x0)) >> 2.
 				 * @param xi Reçoit les d valeurs interpolées.
 				 * @param x0 Les NLSF de la trame précédente.
@@ -65,6 +70,7 @@ namespace nkentseu {
 				static void InterpolateNlsf(int16 *xi, const int16 *x0, const int16 *x1, int32 ifact_Q2, int32 d);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Vérifie l'aller-retour du type, du facteur et de la graine, et l'interpolation aux points
 				 *        0, 2 et 4.
 				 * @return true si tout concorde.

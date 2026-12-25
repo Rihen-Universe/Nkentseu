@@ -21,6 +21,7 @@ namespace nkentseu {
 		namespace pdf {
 
 			/**
+			 * @struct NkPdfPt
 			 * @brief Un point d'un tracé, en pixels de sortie.
 			 * @ingroup MediaModule
 			 */
@@ -29,6 +30,7 @@ namespace nkentseu {
 			};
 
 			/**
+			 * @class NkPdfPath
 			 * @brief Un tracé : une suite de sous-tracés, chacun une polyligne fermée au remplissage ; les courbes sont
 			 *        aplaties à l'ajout, le rastériseur ne voit que des segments.
 			 * @ingroup MediaModule
@@ -36,6 +38,7 @@ namespace nkentseu {
 			class NkPdfPath {
 				public:
 					/**
+					 * @fn Clear
 					 * @brief Vide le tracé.
 					 */
 					void Clear() {
@@ -44,24 +47,28 @@ namespace nkentseu {
 						mHasCur = false;
 					}
 					/**
+					 * @fn Empty
 					 * @brief Dit si le tracé n'a aucun sous-tracé.
 					 * @return Vrai si aucun MoveTo n'a été fait depuis Clear.
 					 */
 					bool Empty() const { return mStarts.Empty(); }
 
 					/**
+					 * @fn MoveTo
 					 * @brief Commence un sous-tracé au point (x, y).
 					 * @param x Abscisse.
 					 * @param y Ordonnée.
 					 */
 					void MoveTo(double x, double y);
 					/**
+					 * @fn LineTo
 					 * @brief Ajoute un segment jusqu'à (x, y) ; sans point courant, vaut MoveTo (tracé malformé).
 					 * @param x Abscisse.
 					 * @param y Ordonnée.
 					 */
 					void LineTo(double x, double y);
 					/**
+					 * @fn CurveTo
 					 * @brief Ajoute une Bézier cubique (opérateur c du PDF, contours CFF), aplatie à FlatTolerance près ;
 					 *        sans point courant, part de (x1, y1).
 					 * @param x1 Abscisse du premier point de contrôle.
@@ -73,6 +80,7 @@ namespace nkentseu {
 					 */
 					void CurveTo(double x1, double y1, double x2, double y2, double x3, double y3);
 					/**
+					 * @fn QuadTo
 					 * @brief Ajoute une Bézier quadratique (contours TrueType), aplatie ; sans point courant, part du point
 					 *        de contrôle.
 					 * @param cx Abscisse du point de contrôle.
@@ -82,11 +90,13 @@ namespace nkentseu {
 					 */
 					void QuadTo(double cx, double cy, double x, double y);
 					/**
+					 * @fn Close
 					 * @brief Ferme le sous-tracé courant : un segment revient au point de départ s'il en est distinct.
 					 */
 					void Close();
 
 					/**
+					 * @fn Rect
 					 * @brief Ajoute un rectangle fermé (opérateur re).
 					 * @param x Abscisse du coin de départ.
 					 * @param y Ordonnée du coin de départ.
@@ -96,17 +106,20 @@ namespace nkentseu {
 					void Rect(double x, double y, double w, double h);
 
 					/**
+					 * @fn Points
 					 * @brief Les points de tous les sous-tracés, à la suite.
 					 * @return La liste des points.
 					 */
 					const NkVector<NkPdfPt> &Points() const { return mPts; }
 					/**
+					 * @fn Starts
 					 * @brief L'indice du premier point de chaque sous-tracé dans Points().
 					 * @return La liste des débuts.
 					 */
 					const NkVector<int32> &Starts() const { return mStarts; }
 
 					/**
+					 * @fn Bounds
 					 * @brief La boîte englobante des points du tracé.
 					 * @param x0 Reçoit l'abscisse minimale ; peut être nul.
 					 * @param y0 Reçoit l'ordonnée minimale ; peut être nul.
@@ -117,6 +130,7 @@ namespace nkentseu {
 					bool Bounds(double *x0, double *y0, double *x1, double *y1) const;
 
 					/**
+					 * @fn FlatTolerance
 					 * @brief La tolérance d'aplatissement des courbes, en pixels.
 					 * @return 0,25 px : invisible à l'œil, sans faire exploser le nombre de segments d'une page chargée.
 					 */
@@ -134,12 +148,14 @@ namespace nkentseu {
 			};
 
 			/**
+			 * @class NkPdfCanvas
 			 * @brief La cible de rendu : un bitmap RGBA 8 bits par canal, non prémultiplié, et son masque de découpage.
 			 * @ingroup MediaModule
 			 */
 			class NkPdfCanvas {
 				public:
 					/**
+					 * @fn Create
 					 * @brief Crée le bitmap, rempli de blanc opaque ; détruit d'abord le précédent.
 					 * @param w Largeur en pixels.
 					 * @param h Hauteur en pixels.
@@ -148,37 +164,44 @@ namespace nkentseu {
 					 */
 					bool Create(int32 w, int32 h);
 					/**
+					 * @fn Destroy
 					 * @brief Libère le bitmap et le découpage.
 					 */
 					void Destroy();
 					/**
+					 * @fn Valid
 					 * @brief Dit si le bitmap existe.
 					 * @return Vrai après un Create réussi.
 					 */
 					bool Valid() const { return mW > 0 && mH > 0 && !mPix.Empty(); }
 
 					/**
+					 * @fn Width
 					 * @brief La largeur du bitmap.
 					 * @return La largeur en pixels ; 0 sans bitmap.
 					 */
 					int32 Width() const { return mW; }
 					/**
+					 * @fn Height
 					 * @brief La hauteur du bitmap.
 					 * @return La hauteur en pixels ; 0 sans bitmap.
 					 */
 					int32 Height() const { return mH; }
 					/**
+					 * @fn Pixels
 					 * @brief Les pixels, en lecture : Width x Height x 4 octets, ligne par ligne, de haut en bas.
 					 * @return Le tampon ; nul sans bitmap.
 					 */
 					const uint8 *Pixels() const { return mPix.Data(); }
 					/**
+					 * @fn Pixels
 					 * @brief Les pixels, en écriture.
 					 * @return Le tampon ; nul sans bitmap.
 					 */
 					uint8 *Pixels() { return mPix.Data(); }
 
 					/**
+					 * @fn Clear
 					 * @brief Remplit tout le bitmap d'une couleur ; le découpage n'est pas appliqué.
 					 * @param r Rouge.
 					 * @param g Vert.
@@ -188,6 +211,7 @@ namespace nkentseu {
 					void Clear(uint8 r, uint8 g, uint8 b, uint8 a);
 
 					/**
+					 * @fn Swap
 					 * @brief Échange le contenu de deux canevas en temps constant, pour transmettre une page rendue depuis
 					 *        un fil de travail sans copier des mégaoctets sous verrou.
 					 * @param o L'autre canevas.
@@ -205,6 +229,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn FillPath
 					 * @brief Remplit un tracé d'une couleur, mélangée au fond selon a et la couverture calculée
 					 *        (l'anticrénelage), dans le découpage courant.
 					 * @param path Le tracé, en pixels.
@@ -217,6 +242,7 @@ namespace nkentseu {
 					void FillPath(const NkPdfPath &path, bool evenOdd, uint8 r, uint8 g, uint8 b, uint8 a);
 
 					/**
+					 * @fn StrokePath
 					 * @brief Trace le contour d'un tracé (opérateur S), en construisant le tracé du contour (un
 					 *        quadrilatère par segment, une pastille carrée à chaque jonction) puis en le remplissant.
 					 * @param path Le tracé.
@@ -231,6 +257,7 @@ namespace nkentseu {
 					void StrokePath(const NkPdfPath &path, double width, uint8 r, uint8 g, uint8 b, uint8 a);
 
 					/**
+					 * @fn ComputeCoverage
 					 * @brief La couverture d'un tracé, sans peindre, découpage courant déjà appliqué : pour une couleur qui
 					 *        varie par pixel (dégradés, motifs).
 					 * @param path Le tracé.
@@ -239,6 +266,7 @@ namespace nkentseu {
 					 */
 					void ComputeCoverage(const NkPdfPath &path, bool evenOdd, NkVector<uint8> &cov) const;
 					/**
+					 * @fn ComputeCoverageRaw
 					 * @brief La couverture d'un tracé, sans le découpage courant, remise à zéro partout ailleurs : ce dont a
 					 *        besoin le découpage lui-même.
 					 * @param path Le tracé.
@@ -248,6 +276,7 @@ namespace nkentseu {
 					void ComputeCoverageRaw(const NkPdfPath &path, bool evenOdd, NkVector<uint8> &cov) const;
 
 					/**
+					 * @fn BlendPixel
 					 * @brief Mélange une couleur dans un pixel (« source over ») ; le découpage n'est pas appliqué.
 					 * @param x Colonne ; hors du bitmap, rien n'est fait.
 					 * @param y Ligne ; hors du bitmap, rien n'est fait.
@@ -263,6 +292,7 @@ namespace nkentseu {
 					// decoupage. Intersecter plutot que remplacer : les `q`/`Q` du PDF
 					// empilent des decoupages successifs.
 					/**
+					 * @fn SetClipFromPath
 					 * @brief Restreint le découpage à un tracé (opérateurs W et W*) : intersection avec le découpage
 					 *        courant, jamais remplacement.
 					 * @param path Le tracé.
@@ -270,10 +300,12 @@ namespace nkentseu {
 					 */
 					void SetClipFromPath(const NkPdfPath &path, bool evenOdd);
 					/**
+					 * @fn ClearClip
 					 * @brief Retire tout découpage.
 					 */
 					void ClearClip();
 					/**
+					 * @fn HasClip
 					 * @brief Dit si un découpage est actif.
 					 * @return Vrai si un masque de découpage existe.
 					 */
@@ -289,11 +321,13 @@ namespace nkentseu {
 					// On n'empile donc qu'un MARQUEUR. La copie n'a lieu qu'au moment ou
 					// le decoupage est reellement modifie, et une seule fois par niveau.
 					/**
+					 * @fn PushClipState
 					 * @brief Ouvre un niveau de découpage (opérateur q), sans copie : le masque n'est sauvé que si le
 					 *        niveau le modifie.
 					 */
 					void PushClipState();
 					/**
+					 * @fn PopClipState
 					 * @brief Ferme le niveau de découpage (opérateur Q) et rétablit le masque s'il a été modifié ; sans
 					 *        effet si aucun niveau n'est ouvert.
 					 */

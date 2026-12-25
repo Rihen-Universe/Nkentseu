@@ -19,12 +19,14 @@ namespace nkentseu {
 		namespace pdf {
 
 			/**
+			 * @class NkPdfFunction
 			 * @brief Une fonction PDF à une entrée, de son domaine (par défaut [0, 1]) vers au plus 8 composantes.
 			 * @ingroup MediaModule
 			 */
 			class NkPdfFunction {
 				public:
 					/**
+					 * @fn Load
 					 * @brief Charge la fonction d'un dictionnaire ou d'un flux /FunctionType.
 					 * @param doc Le document qui possède fn.
 					 * @param fn Le dictionnaire (types 2 et 3) ou le flux (type 0) de la fonction.
@@ -33,12 +35,14 @@ namespace nkentseu {
 					 */
 					bool Load(const NkPdfDoc &doc, const NkPdfVal &fn);
 					/**
+					 * @fn Valid
 					 * @brief Dit si la fonction est chargée et utilisable.
 					 * @return Vrai si un type a été reconnu.
 					 */
 					bool Valid() const { return mType >= 0; }
 
 					/**
+					 * @fn Eval
 					 * @brief Évalue la fonction en t, ramené dans son domaine (au-delà, la valeur est celle du bord).
 					 * @param t L'entrée.
 					 * @param out Reçoit les composantes.
@@ -49,6 +53,7 @@ namespace nkentseu {
 					int32 Eval(double t, double *out, int32 maxOut) const;
 
 					/**
+					 * @fn OutCount
 					 * @brief Le nombre de composantes en sortie.
 					 * @return Le nombre, s'il est connu ; 0 sinon.
 					 */
@@ -76,12 +81,14 @@ namespace nkentseu {
 			};
 
 			/**
+			 * @class NkPdfShading
 			 * @brief Un dégradé PDF axial (type 2) ou radial (type 3) : sa géométrie et sa ou ses fonctions de couleur.
 			 * @ingroup MediaModule
 			 */
 			class NkPdfShading {
 				public:
 					/**
+					 * @fn Load
 					 * @brief Charge un dégradé (/ShadingType, /Coords, /Domain, /Extend, /ColorSpace, /Function).
 					 * @param doc Le document qui possède sh.
 					 * @param sh Le dictionnaire ou le flux du dégradé.
@@ -92,17 +99,20 @@ namespace nkentseu {
 					 */
 					bool Load(const NkPdfDoc &doc, const NkPdfVal &sh);
 					/**
+					 * @fn Valid
 					 * @brief Dit si le dégradé est d'un type pris en charge.
 					 * @return Vrai pour les types 2 et 3.
 					 */
 					bool Valid() const { return mType == 2 || mType == 3; }
 					/**
+					 * @fn Type
 					 * @brief Le type du dégradé lu par Load.
 					 * @return Le /ShadingType ; 0 avant Load.
 					 */
 					int32 Type() const { return mType; }
 
 					/**
+					 * @fn ColorAt
 					 * @brief La couleur RVB au point (x, y), exprimé dans l'espace du dégradé.
 					 * @param x Abscisse du point.
 					 * @param y Ordonnée du point.

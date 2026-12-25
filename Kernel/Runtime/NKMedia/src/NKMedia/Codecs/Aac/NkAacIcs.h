@@ -22,6 +22,7 @@ namespace nkentseu {
 
 		// Données TNS brutes (coefficients non décodés ; application en brique TNS).
 		/**
+		 * @struct NkAacTnsData
 		 * @brief Les données TNS brutes d'un canal (coefficients non décodés), appliquées par NkAacTns.
 		 * @ingroup MediaModule
 		 */
@@ -37,6 +38,7 @@ namespace nkentseu {
 
 		// Données de pulses (ajout d'amplitude sur quelques coefficients ; appliqué en dequant).
 		/**
+		 * @struct NkAacPulseData
 		 * @brief Les impulsions d'un canal (amplitude ajoutée à quelques coefficients), appliquées par NkAacDequant.
 		 * @ingroup MediaModule
 		 */
@@ -48,6 +50,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkAacIcs
 		 * @brief L'état décodé d'un canal AAC pour une trame : fenêtres, sections, facteurs d'échelle et coefficients
 		 *        quantifiés.
 		 * @ingroup MediaModule
@@ -96,6 +99,7 @@ namespace nkentseu {
 				// fenêtre commune), l'ics_info n'est PAS relu : les champs de fenêtre/regroupement
 				// sont copiés depuis `shared`. Renvoie false si invalide / non-LC.
 				/**
+				 * @fn ParseChannel
 				 * @brief Lit le flux d'un canal.
 				 * @param br Le lecteur.
 				 * @param sfIndex Le sampling_frequency_index (0 à 11).
@@ -110,6 +114,7 @@ namespace nkentseu {
 				// Parse UNIQUEMENT l'ics_info (fenêtre + regroupement) — pour l'en-tête partagé
 				// d'un channel_pair_element à fenêtre commune.
 				/**
+				 * @fn ParseIcsInfoPublic
 				 * @brief Lit seulement l'ics_info (fenêtre et regroupement), pour l'en-tête partagé d'un CPE à fenêtre
 				 *        commune.
 				 * @param br Le lecteur.
@@ -120,6 +125,7 @@ namespace nkentseu {
 				bool ParseIcsInfoPublic(NkAacBitReader &br, int32 sfIndex);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Forge un canal long valide (44 100 Hz, 4 bandes, livre 1, 4 mots connus), le lit et vérifie
 				 *        chaque champ.
 				 * @return true si tout concorde.

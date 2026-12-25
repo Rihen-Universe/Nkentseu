@@ -23,6 +23,7 @@ namespace nkentseu {
 
 		// État du décodeur SILK (buffers persistants + config de trame).
 		/**
+		 * @struct NkSilkDecoderState
 		 * @brief L'état du décodeur SILK : configuration de trame et tampons persistants.
 		 * @ingroup MediaModule
 		 */
@@ -43,6 +44,7 @@ namespace nkentseu {
 				int16 outBuf[kMaxLtpMemLength + kMaxFrameLength];
 
 				/**
+				 * @fn Configure
 				 * @brief Fixe la configuration (longueurs de sous-trame, de trame et de mémoire LTP), puis remet
 				 *        l'état à zéro.
 				 * @param fs_kHz La fréquence interne en kHz.
@@ -51,12 +53,14 @@ namespace nkentseu {
 				 */
 				void Configure(int32 fs_kHz, int32 nbSubfr, int32 lpcOrder);
 				/**
+				 * @fn Reset
 				 * @brief Remet à zéro les tampons et l'état entre trames (gain précédent 65536, retard 100).
 				 */
 				void Reset();
 		};
 
 		/**
+		 * @struct NkSilkSynthesis
 		 * @brief La synthèse d'une trame SILK à partir des paramètres décodés.
 		 * @ingroup MediaModule
 		 */
@@ -67,6 +71,7 @@ namespace nkentseu {
 				//   PredCoef_Q12[2][order] : LPC des 2 demi-trames.
 				//   LTPCoef_Q14[nb_subfr*5], Gains_Q16[nb_subfr], pitchL[nb_subfr].
 				/**
+				 * @fn DecodeCore
 				 * @brief silk_decode_core : produit frame_length échantillons à partir des paramètres décodés.
 				 * @param s L'état du décodeur, lu puis mis à jour.
 				 * @param PredCoef_Q12 Les LPC des deux demi-trames, en Q12.
@@ -82,6 +87,7 @@ namespace nkentseu {
 									   int32 LTP_scale_Q14, const int16 *pulses, int16 *xq);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Vérifie un cas analytique (trame non voisée, LPC nul : la sortie vaut l'excitation mise
 				 *        à l'échelle, recalculée à part) et le déterminisme (deux exécutions, même sortie).
 				 * @return true si tout concorde.

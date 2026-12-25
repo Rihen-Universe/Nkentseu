@@ -19,6 +19,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkCeltBands
 		 * @brief Les bandes de CELT (mode 48 kHz standard).
 		 * @ingroup MediaModule
 		 */
@@ -30,6 +31,7 @@ namespace nkentseu {
 				// Bornes de bandes (22 valeurs → 21 bandes) en « unités MDCT court ».
 				// eband5ms[i] = début de la bande i (en multiples de 200 Hz à 48 kHz).
 				/**
+				 * @fn Eband5ms
 				 * @brief Les bornes des bandes en unités du MDCT court (multiples de 200 Hz à 48 kHz).
 				 * @return 22 valeurs, soit 21 bandes.
 				 */
@@ -38,6 +40,7 @@ namespace nkentseu {
 				// Remplit `outEdges` (kNumBands+1 entrées) avec les bornes en BINS MDCT
 				// pour un facteur de longueur `LM` (0..3). Renvoie le nombre de bandes.
 				/**
+				 * @fn BandEdges
 				 * @brief Les bornes des bandes en bins MDCT pour une longueur de trame.
 				 * @param LM Le facteur de longueur (0 à 3).
 				 * @param outEdges kNumBands + 1 bornes.
@@ -46,6 +49,7 @@ namespace nkentseu {
 				static int32 BandEdges(int32 LM, int32 *outEdges);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Vérifie 21 bandes aux bornes strictement croissantes, la dernière à 100 x 2^LM.
 				 * @return true si tout concorde.
 				 */

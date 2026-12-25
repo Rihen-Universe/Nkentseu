@@ -29,6 +29,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct CrawlRules
 		 * @brief Les limites d'une collecte : plafond de pages, pause entre deux requêtes (ms), profondeur de liens
 		 *        suivis depuis la page de départ, longueur minimale d'un bloc de texte gardé.
 		 * @ingroup MediaModule
@@ -41,6 +42,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct CrawledPage
 		 * @brief Une page collectée : son adresse, son texte, et le nombre de blocs gardés et jetés à l'extraction.
 		 * @ingroup MediaModule
 		 */
@@ -55,6 +57,7 @@ namespace nkentseu {
 		// Découpage minimal : schéma, hôte, chemin. Suffisant pour rester sur un
 		// domaine et pour résoudre les liens relatifs, qui sont l'immense majorité.
 		/**
+		 * @fn HostOf
 		 * @brief L'hôte d'une adresse : ce qui suit « :// » (ou le début) jusqu'au premier « / », « ? » ou « # ».
 		 * @param url L'adresse.
 		 * @return L'hôte, port compris s'il est écrit ; vide si l'adresse commence par l'un de ces séparateurs.
@@ -70,6 +73,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn RootOf
 		 * @brief La racine d'une adresse : schéma et hôte, sans chemin (https://exemple.org).
 		 * @param url L'adresse.
 		 * @return Le schéma de l'adresse, « https:// » si elle n'en a pas, suivi de son hôte.
@@ -83,6 +87,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn ResolveLink
 		 * @brief Rend l'adresse absolue d'un lien, éventuellement relatif, lu dans la page base ; l'ancre (#...) est
 		 *        retirée.
 		 * @param base L'adresse de la page qui porte le lien.
@@ -149,6 +154,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn CollectLinks
 		 * @brief Relève les liens href entre guillemets d'une page et les résout par ResolveLink.
 		 * @param html Le code HTML de la page.
 		 * @param base L'adresse de la page, pour résoudre les liens relatifs.
@@ -192,6 +198,7 @@ namespace nkentseu {
 		// de doute sur la portee d'une regle, on la prend pour soi — se croire
 		// autorise a tort coute plus cher que s'interdire un chemin de trop.
 		/**
+		 * @fn ReadRobots
 		 * @brief Relève les chemins interdits à tous (« Disallow: » sous « User-agent: * ») d'un robots.txt.
 		 * @param robots Le contenu du fichier robots.txt.
 		 * @param disallowed Vidé, puis reçoit les préfixes de chemin interdits ; un Disallow vide n'interdit rien.
@@ -231,6 +238,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn IsPathDisallowed
 		 * @brief Dit si le chemin d'une adresse commence par l'un des préfixes interdits.
 		 * @param url L'adresse ; son chemin va du premier « / » après l'hôte à la fin (requête comprise), « / » si
 		 *        elle n'en a pas.

@@ -33,6 +33,7 @@ namespace nkentseu {
 		extern const uint8 kSilk_lsb_iCDF[2];
 
 		/**
+		 * @struct NkSilkExcitation
 		 * @brief Le décodage du signal d'excitation SILK.
 		 * @ingroup MediaModule
 		 */
@@ -41,6 +42,7 @@ namespace nkentseu {
 
 				// Décode le signal d'excitation (pulses signés) d'une trame SILK.
 				/**
+				 * @fn DecodePulses
 				 * @brief Décode le signal d'excitation (pulsations signées) d'une trame SILK.
 				 * @param dec Le décodeur à plage.
 				 * @param pulses Reçoit les pulsations, frame_length arrondi au bloc de 16 supérieur.
@@ -52,6 +54,7 @@ namespace nkentseu {
 										 int32 quantOffsetType, int32 frame_length);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Encode une excitation signée comme decode_pulses l'attend, la décode et vérifie
 				 *        l'identité, pour deux classes de signal et deux décalages.
 				 * @return true si l'aller-retour est exact.

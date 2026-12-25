@@ -23,6 +23,7 @@ namespace nkentseu {
 		// méthodes statiques pour ne pas polluer le namespace (évite les collisions
 		// avec les macros CELT/H.264).
 		/**
+		 * @struct NkSilkMath
 		 * @brief Les opérations à virgule fixe de libopus, en fonctions statiques pour ne pas entrer en collision
 		 *        avec les macros de CELT et de H.264.
 		 * @ingroup MediaModule
@@ -31,6 +32,7 @@ namespace nkentseu {
 				static constexpr int32 kInt32Max = 0x7FFFFFFF;
 
 				/**
+				 * @fn LSHIFT
 				 * @brief Décalage à gauche, calculé en non signé (silk_LSHIFT).
 				 * @param a La valeur.
 				 * @param s Le décalage.
@@ -40,6 +42,7 @@ namespace nkentseu {
 					return (int32)((uint32)a << s);
 				}
 				/**
+				 * @fn RSHIFT
 				 * @brief Décalage arithmétique à droite (silk_RSHIFT).
 				 * @param a La valeur.
 				 * @param s Le décalage.
@@ -49,6 +52,7 @@ namespace nkentseu {
 					return a >> s;
 				}
 				/**
+				 * @fn ADD_RSHIFT32
 				 * @brief silk_ADD_RSHIFT32 : a + (b >> s).
 				 * @param a Le premier terme.
 				 * @param b Le terme décalé.
@@ -59,6 +63,7 @@ namespace nkentseu {
 					return a + (b >> s);
 				}
 				/**
+				 * @fn MUL
 				 * @brief Produit 32 bits (silk_MUL).
 				 * @param a Le premier facteur.
 				 * @param b Le second facteur.
@@ -69,6 +74,7 @@ namespace nkentseu {
 				}
 				// silk_SMULWB : a (32b) × 16 bits bas de b, résultat >>16.
 				/**
+				 * @fn SMULWB
 				 * @brief silk_SMULWB : a sur 32 bits fois les 16 bits bas de b, décalé de 16.
 				 * @param a Le facteur 32 bits.
 				 * @param b Le facteur dont seuls les 16 bits bas comptent.
@@ -78,6 +84,7 @@ namespace nkentseu {
 					return (int32)(((int64)a * (int16)b) >> 16);
 				}
 				/**
+				 * @fn SMLAWB
 				 * @brief silk_SMLAWB : a + SMULWB(b, c).
 				 * @param a L'accumulateur.
 				 * @param b Le facteur 32 bits.
@@ -89,6 +96,7 @@ namespace nkentseu {
 				}
 				// silk_SMULBB : 16 bits × 16 bits → 32.
 				/**
+				 * @fn SMULBB
 				 * @brief silk_SMULBB : produit des 16 bits bas de a et de b, sur 32 bits.
 				 * @param a Le premier facteur.
 				 * @param b Le second facteur.
@@ -98,6 +106,7 @@ namespace nkentseu {
 					return (int32)((int16)a) * (int32)((int16)b);
 				}
 				/**
+				 * @fn MLA
 				 * @brief silk_MLA : a + b x c.
 				 * @param a L'accumulateur.
 				 * @param b Le premier facteur.
@@ -108,6 +117,7 @@ namespace nkentseu {
 					return a + b * c;
 				}
 				/**
+				 * @fn maxInt
 				 * @brief Le plus grand de deux entiers.
 				 * @param a Le premier.
 				 * @param b Le second.
@@ -117,6 +127,7 @@ namespace nkentseu {
 					return a > b ? a : b;
 				}
 				/**
+				 * @fn minInt
 				 * @brief Le plus petit de deux entiers.
 				 * @param a Le premier.
 				 * @param b Le second.
@@ -126,6 +137,7 @@ namespace nkentseu {
 					return a < b ? a : b;
 				}
 				/**
+				 * @fn min32
 				 * @brief Le plus petit de deux entiers 32 bits (silk_min_32).
 				 * @param a Le premier.
 				 * @param b Le second.
@@ -136,6 +148,7 @@ namespace nkentseu {
 				}
 				// silk_LIMIT_int(a, lo, hi) — cas lo <= hi (clamp).
 				/**
+				 * @fn LIMIT_int
 				 * @brief silk_LIMIT_int : borne a dans [lo, hi], pour lo <= hi.
 				 * @param a La valeur.
 				 * @param lo La borne basse.
@@ -153,6 +166,7 @@ namespace nkentseu {
 
 				// SILK_FIX_CONST(C, Q) = round(C * 2^Q). Constante à virgule fixe.
 				/**
+				 * @fn FIX_CONST
 				 * @brief SILK_FIX_CONST : la constante c en virgule fixe Qq, arrondie.
 				 * @param c La constante réelle.
 				 * @param q Le nombre de bits fractionnaires.
@@ -163,6 +177,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ADD32
 				 * @brief Somme 32 bits (silk_ADD32).
 				 * @param a Le premier terme.
 				 * @param b Le second terme.
@@ -172,6 +187,7 @@ namespace nkentseu {
 					return a + b;
 				}
 				/**
+				 * @fn SUB32
 				 * @brief Différence 32 bits (silk_SUB32).
 				 * @param a Le premier terme.
 				 * @param b Le terme retranché.
@@ -181,6 +197,7 @@ namespace nkentseu {
 					return a - b;
 				}
 				/**
+				 * @fn ADD16
 				 * @brief Somme de valeurs 16 bits (silk_ADD16), calculée sur 32 bits.
 				 * @param a Le premier terme.
 				 * @param b Le second terme.
@@ -190,6 +207,7 @@ namespace nkentseu {
 					return a + b;
 				}
 				/**
+				 * @fn SUB16
 				 * @brief Différence de valeurs 16 bits (silk_SUB16), calculée sur 32 bits.
 				 * @param a Le premier terme.
 				 * @param b Le terme retranché.
@@ -199,6 +217,7 @@ namespace nkentseu {
 					return a - b;
 				}
 				/**
+				 * @fn DIV32_16
 				 * @brief Division d'un 32 bits par un 16 bits (silk_DIV32_16).
 				 * @param a Le dividende.
 				 * @param b Le diviseur, non nul.
@@ -208,6 +227,7 @@ namespace nkentseu {
 					return (int32)(a / b);
 				}
 				/**
+				 * @fn DIV32
 				 * @brief Division 32 bits (silk_DIV32).
 				 * @param a Le dividende.
 				 * @param b Le diviseur, non nul.
@@ -217,6 +237,7 @@ namespace nkentseu {
 					return (int32)(a / b);
 				}
 				/**
+				 * @fn ADD_LSHIFT32
 				 * @brief silk_ADD_LSHIFT32 : a + (b << s).
 				 * @param a Le premier terme.
 				 * @param b Le terme décalé.
@@ -227,6 +248,7 @@ namespace nkentseu {
 					return a + LSHIFT(b, s);
 				}
 				/**
+				 * @fn RSHIFT64
 				 * @brief Décalage arithmétique à droite sur 64 bits.
 				 * @param a La valeur.
 				 * @param s Le décalage.
@@ -236,6 +258,7 @@ namespace nkentseu {
 					return a >> s;
 				}
 				/**
+				 * @fn SMULL
 				 * @brief silk_SMULL : produit 32 x 32 bits sur 64 bits.
 				 * @param a Le premier facteur.
 				 * @param b Le second facteur.
@@ -245,6 +268,7 @@ namespace nkentseu {
 					return (int64)a * (int64)b;
 				}
 				/**
+				 * @fn SMMUL
 				 * @brief silk_SMMUL : les 32 bits hauts du produit 64 bits.
 				 * @param a Le premier facteur.
 				 * @param b Le second facteur.
@@ -254,6 +278,7 @@ namespace nkentseu {
 					return (int32)(SMULL(a, b) >> 32);
 				}
 				/**
+				 * @fn SMULWW
 				 * @brief silk_SMULWW : produit 32 x 32 bits décalé de 16.
 				 * @param a Le premier facteur.
 				 * @param b Le second facteur.
@@ -263,6 +288,7 @@ namespace nkentseu {
 					return (int32)(((int64)a * b) >> 16);
 				}
 				/**
+				 * @fn SMLAWW
 				 * @brief silk_SMLAWW : a + ((b x c) >> 16).
 				 * @param a L'accumulateur.
 				 * @param b Le premier facteur.
@@ -273,6 +299,7 @@ namespace nkentseu {
 					return (int32)(a + (((int64)b * c) >> 16));
 				}
 				/**
+				 * @fn abs32
 				 * @brief Valeur absolue 32 bits (silk_abs_int32).
 				 * @param a La valeur.
 				 * @return |a|.
@@ -281,6 +308,7 @@ namespace nkentseu {
 					return a > 0 ? a : -a;
 				}
 				/**
+				 * @fn SAT16
 				 * @brief silk_SAT16 : sature dans [-32768, 32767].
 				 * @param a La valeur.
 				 * @return La valeur saturée.
@@ -290,6 +318,7 @@ namespace nkentseu {
 				}
 				// silk_ADD_SAT16 : addition saturée dans le domaine int16.
 				/**
+				 * @fn ADD_SAT16
 				 * @brief silk_ADD_SAT16 : somme saturée dans le domaine int16.
 				 * @param a Le premier terme.
 				 * @param b Le second terme.
@@ -300,6 +329,7 @@ namespace nkentseu {
 				}
 				// silk_SUB_SAT32 : soustraction saturée dans le domaine int32.
 				/**
+				 * @fn SUB_SAT32
 				 * @brief silk_SUB_SAT32 : différence saturée dans le domaine int32.
 				 * @param a Le premier terme.
 				 * @param b Le terme retranché.
@@ -315,6 +345,7 @@ namespace nkentseu {
 				}
 				// silk_LIMIT(a, l1, l2) général (l1 et l2 dans n'importe quel ordre).
 				/**
+				 * @fn LIMIT
 				 * @brief silk_LIMIT : borne a entre l1 et l2, donnés dans n'importe quel ordre.
 				 * @param a La valeur.
 				 * @param l1 Une borne.
@@ -326,6 +357,7 @@ namespace nkentseu {
 				}
 				// Décalage gauche saturé (borne l'entrée pour éviter l'overflow après <<).
 				/**
+				 * @fn LSHIFT_SAT32
 				 * @brief silk_LSHIFT_SAT32 : décalage à gauche saturé (l'entrée est bornée avant le décalage).
 				 * @param a La valeur.
 				 * @param s Le décalage.
@@ -336,6 +368,7 @@ namespace nkentseu {
 				}
 				// silk_RSHIFT_ROUND (arrondi au plus proche lors d'un décalage droit).
 				/**
+				 * @fn RSHIFT_ROUND
 				 * @brief silk_RSHIFT_ROUND : décalage à droite arrondi au plus proche.
 				 * @param a La valeur.
 				 * @param s Le décalage, au moins 1.
@@ -345,6 +378,7 @@ namespace nkentseu {
 					return s == 1 ? (a >> 1) + (a & 1) : ((a >> (s - 1)) + 1) >> 1;
 				}
 				/**
+				 * @fn RSHIFT_ROUND64
 				 * @brief silk_RSHIFT_ROUND64 : décalage à droite arrondi, sur 64 bits.
 				 * @param a La valeur.
 				 * @param s Le décalage, au moins 1.
@@ -355,6 +389,7 @@ namespace nkentseu {
 				}
 				// MUL32_FRAC_Q(a, b, Q) = arrondi( a*b / 2^Q ) via produit 64 bits.
 				/**
+				 * @fn MUL32_FRAC_Q
 				 * @brief silk_MUL32_FRAC_Q : a x b / 2^Q arrondi, par un produit 64 bits.
 				 * @param a Le premier facteur.
 				 * @param b Le second facteur.
@@ -366,6 +401,7 @@ namespace nkentseu {
 				}
 				// silk_CLZ32 : nombre de bits de tête à zéro (0 → 32).
 				/**
+				 * @fn CLZ32
 				 * @brief silk_CLZ32 : le nombre de bits de tête à zéro.
 				 * @param in32 La valeur.
 				 * @return Le compte ; 32 pour 0.
@@ -377,6 +413,7 @@ namespace nkentseu {
 
 				// ── Arithmétique à débordement autorisé (synthèse : RAND, filtres) ──
 				/**
+				 * @fn ADD32_ovflw
 				 * @brief Somme avec débordement permis, calculée en non signé.
 				 * @param a Le premier terme.
 				 * @param b Le second terme.
@@ -386,6 +423,7 @@ namespace nkentseu {
 					return (int32)((uint32)a + (uint32)b);
 				}
 				/**
+				 * @fn SUB32_ovflw
 				 * @brief Différence avec débordement permis, calculée en non signé.
 				 * @param a Le premier terme.
 				 * @param b Le terme retranché.
@@ -395,6 +433,7 @@ namespace nkentseu {
 					return (int32)((uint32)a - (uint32)b);
 				}
 				/**
+				 * @fn MLA_ovflw
 				 * @brief a + b x c avec débordement permis.
 				 * @param a L'accumulateur.
 				 * @param b Le premier facteur.
@@ -405,6 +444,7 @@ namespace nkentseu {
 					return ADD32_ovflw(a, (int32)((uint32)b * (uint32)c));
 				}
 				/**
+				 * @fn LSHIFT_ovflw
 				 * @brief Décalage à gauche avec débordement permis.
 				 * @param a La valeur.
 				 * @param s Le décalage.
@@ -414,6 +454,7 @@ namespace nkentseu {
 					return (int32)((uint32)a << s);
 				}
 				/**
+				 * @fn SMLABB_ovflw
 				 * @brief a + SMULBB(b, c) avec débordement permis.
 				 * @param a L'accumulateur.
 				 * @param b Le premier facteur 16 bits.
@@ -425,6 +466,7 @@ namespace nkentseu {
 				}
 				// silk_ADD_SAT32 : addition saturée dans le domaine int32.
 				/**
+				 * @fn ADD_SAT32
 				 * @brief silk_ADD_SAT32 : somme saturée dans le domaine int32.
 				 * @param a Le premier terme.
 				 * @param b Le second terme.
@@ -440,6 +482,7 @@ namespace nkentseu {
 				}
 				// silk_RAND : LCG (RAND_INCREMENT + seed*RAND_MULTIPLIER, débordement ok).
 				/**
+				 * @fn RAND
 				 * @brief silk_RAND : le générateur congruentiel linéaire de SILK.
 				 * @param seed La graine courante.
 				 * @return 907633515 + seed x 196314165, modulo 2^32.
@@ -449,6 +492,7 @@ namespace nkentseu {
 				}
 				// silk_DIV32_varQ : approximation de (a32<<Qres)/b32.
 				/**
+				 * @fn DIV32_varQ
 				 * @brief silk_DIV32_varQ : approximation de (a32 << Qres) / b32.
 				 * @param a32 Le numérateur.
 				 * @param b32 Le dénominateur, non nul.
@@ -458,6 +502,7 @@ namespace nkentseu {
 				static int32 DIV32_varQ(int32 a32, int32 b32, int32 Qres);
 				// silk_INVERSE32_varQ : approximation de (1<<Qres)/b32.
 				/**
+				 * @fn INVERSE32_varQ
 				 * @brief silk_INVERSE32_varQ : approximation de (1 << Qres) / b32.
 				 * @param b32 Le dénominateur, non nul.
 				 * @param Qres Le format du résultat.
@@ -467,6 +512,7 @@ namespace nkentseu {
 
 				// silk_log2lin : approximation de 2^() (inverse de silk_lin2log). Q7 → linéaire.
 				/**
+				 * @fn log2lin
 				 * @brief silk_log2lin : approximation de 2^x, l'inverse de silk_lin2log.
 				 * @param inLog_Q7 L'exposant en Q7.
 				 * @return La valeur linéaire ; 0 si inLog_Q7 < 0, kInt32Max si inLog_Q7 >= 3967.

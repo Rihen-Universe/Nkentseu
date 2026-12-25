@@ -23,6 +23,7 @@ namespace nkentseu {
 		// Une entrée de codebook : codeword `cw` de longueur `len` bits (MSB-first) →
 		// valeurs `v` (2 ou 4 selon le codebook ; magnitudes pour les codebooks non signés).
 		/**
+		 * @struct NkAacHcbEntry
 		 * @brief Une entrée de livre de codes : un mot de len bits et ses valeurs (magnitudes pour un livre non
 		 *        signé).
 		 * @ingroup MediaModule
@@ -36,6 +37,7 @@ namespace nkentseu {
 		// Un codebook : `entries` triées par (len, cw), `count` entrées, `dim` valeurs par
 		// codeword (1 = scalefactor, 2 = paire, 4 = quadruplet).
 		/**
+		 * @struct NkAacHcbBook
 		 * @brief Un livre de codes : ses entrées triées par (len, cw), leur nombre et le nombre de valeurs par mot
 		 *        (1 pour les facteurs d'échelle, 2 pour une paire, 4 pour un quadruplet).
 		 * @ingroup MediaModule
@@ -50,6 +52,7 @@ namespace nkentseu {
 		extern const NkAacHcbBook kAacHcbBooks[12];
 
 		/**
+		 * @struct NkAacHuffman
 		 * @brief Le décodage des mots Huffman AAC.
 		 * @ingroup MediaModule
 		 */
@@ -58,6 +61,7 @@ namespace nkentseu {
 				// Décode un codeword du codebook spectral `cb` (1..11) → `out` (dim valeurs
 				// signées ; bits de signe des codebooks non signés + échappement cb11 appliqués).
 				/**
+				 * @fn DecodeSpectral
 				 * @brief Décode un mot d'un livre spectral, avec les bits de signe des livres non signés et
 				 *        l'échappement du livre 11.
 				 * @param br Le lecteur.
@@ -70,6 +74,7 @@ namespace nkentseu {
 				// Décode un facteur d'échelle différentiel → valeur brute 0..120
 				// (l'appelant soustrait l'offset 60).
 				/**
+				 * @fn DecodeScaleFactor
 				 * @brief Décode un facteur d'échelle différentiel.
 				 * @param br Le lecteur.
 				 * @return La valeur brute (0 à 120), dont l'appelant retire 60 ; 60 si aucun mot ne correspond.
@@ -77,6 +82,7 @@ namespace nkentseu {
 				static int32 DecodeScaleFactor(NkAacBitReader &br);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Code puis décode chaque entrée de chaque livre, facteurs d'échelle compris.
 				 * @return true si chaque aller-retour rend les mêmes valeurs.
 				 */

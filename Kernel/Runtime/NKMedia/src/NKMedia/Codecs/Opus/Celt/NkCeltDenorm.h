@@ -19,6 +19,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkCeltDenorm
 		 * @brief La dénormalisation des bandes CELT.
 		 * @ingroup MediaModule
 		 */
@@ -28,6 +29,7 @@ namespace nkentseu {
 				// log2 par bande (coarse+fine). `freq` (taille M*eBands[nbBands]) reçoit le spectre. Dénormalise
 				// les bandes [start,end) ; met à zéro le reste. Mono.
 				/**
+				 * @fn DenormaliseBands
 				 * @brief Dénormalise les bandes [start, end) d'un canal et met le reste du spectre à zéro.
 				 * @param X Les formes normalisées, concaténées et indexées par bin MDCT.
 				 * @param freq Le spectre produit (M x eBands[nbBands] valeurs, M = 1 << LM).
@@ -41,6 +43,7 @@ namespace nkentseu {
 
 				// eMean par bande (table libopus).
 				/**
+				 * @fn EMean
 				 * @brief L'énergie moyenne d'une bande (table eMeans de libopus).
 				 * @param band La bande.
 				 * @return eMean, en log2.
@@ -48,6 +51,7 @@ namespace nkentseu {
 				static float32 EMean(int32 band);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Vérifie que la norme de chaque bande vaut 2^(E + eMean) et que le nombre de bins écrits est
 				 *        le bon.
 				 * @return true si tout concorde.

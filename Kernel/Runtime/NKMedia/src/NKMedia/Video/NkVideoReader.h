@@ -23,6 +23,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkVideoFrame
 		 * @brief Une image décodée : width x height pixels RGBA8, ligne par ligne, de haut en bas.
 		 * @ingroup MediaModule
 		 * @note timestampMs vient de l'indice et des images par seconde (0 si la cadence est inconnue) ; index vaut -1
@@ -37,6 +38,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkVideoReaderInfo
 		 * @brief Les métadonnées de la vidéo ouverte : dimensions, nombre d'images (-1 si inconnu), cadence, codec,
 		 *        conteneur, et la couleur que dit le flux.
 		 * @ingroup MediaModule
@@ -56,6 +58,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @class NkVideoReader
 		 * @brief Ouvre un fichier vidéo ou un dossier d'images, et en rend les images décodées une à une.
 		 * @ingroup MediaModule
 		 * @note Le fichier entier est lu en mémoire à l'ouverture. Un objet ne se copie pas.
@@ -82,6 +85,7 @@ namespace nkentseu {
 				NkVideoReader &operator=(const NkVideoReader &) = delete;
 
 				/**
+				 * @fn Open
 				 * @brief Ouvre un fichier vidéo, ou un dossier joué comme une séquence d'images ; ferme d'abord ce qui
 				 *        était ouvert.
 				 * @param path Chemin du fichier ou du dossier ; le format se reconnaît à ses premiers octets, pas
@@ -92,17 +96,20 @@ namespace nkentseu {
 				bool Open(const char *path);
 
 				/**
+				 * @fn IsOpen
 				 * @brief Dit si une vidéo est ouverte.
 				 * @return Vrai entre un Open réussi et Close.
 				 */
 				bool IsOpen() const;
 				/**
+				 * @fn Info
 				 * @brief Les métadonnées de la vidéo ouverte.
 				 * @return Une référence valable tant que le lecteur vit ; contenu par défaut si rien n'est ouvert.
 				 */
 				const NkVideoReaderInfo &Info() const;
 
 				/**
+				 * @fn ReadFrame
 				 * @brief Lit l'image suivante, dans l'ordre d'affichage.
 				 * @param out Reçoit l'image, son indice et son horodatage.
 				 * @return Faux si rien n'est ouvert, à la fin de la vidéo, ou si le décodage échoue ; vrai sinon.
@@ -110,6 +117,7 @@ namespace nkentseu {
 				bool ReadFrame(NkVideoFrame &out);
 
 				/**
+				 * @fn SeekFrame
 				 * @brief Place la lecture sur l'image index.
 				 * @param index Indice d'image, de 0 à frameCount - 1.
 				 * @return Faux si rien n'est ouvert, si le nombre d'images est inconnu, ou si index est hors bornes ;
@@ -120,16 +128,19 @@ namespace nkentseu {
 				bool SeekFrame(int32 index);
 
 				/**
+				 * @fn CurrentIndex
 				 * @brief L'indice de la prochaine image lue (ordre d'affichage en H.264 et HEVC).
 				 * @return L'indice ; -1 si le lecteur n'a pas d'état.
 				 */
 				int32 CurrentIndex() const;
 				/**
+				 * @fn Close
 				 * @brief Ferme la vidéo et remet le lecteur à zéro ; sans effet si rien n'est ouvert.
 				 */
 				void Close();
 
 				/**
+				 * @fn SelfTest
 				 * @brief Auto-test sans fenêtre : écrit un petit AVI MJPEG de 8 images 64 x 48 par NkVideoWriter, le
 				 *        relit, et vérifie les dimensions, le nombre d'images et que les pixels ne sont pas nuls.
 				 * @return Vrai si tout concorde.
@@ -138,6 +149,7 @@ namespace nkentseu {
 				static bool SelfTest();
 
 				/**
+				 * @fn SelfTestH264
 				 * @brief Aller-retour H.264 : NkH264Encoder écrit des mp4 à plusieurs tranches (aplat rouge plein
 				 *        cadre, carré rouge sur fond sombre, carré qui bouge ; gop 1 puis 30), le lecteur les relit et
 				 *        chaque critère est vérifié (10/12/2026, unkeny-film-2).
@@ -148,6 +160,7 @@ namespace nkentseu {
 				static int32 SelfTestH264(const char *dossier, NkString &rapport);
 
 				/**
+				 * @fn SelfTestColors
 				 * @brief Banc des couleurs : relit les deux mires versionnées de dossier (couleurs_bt709_vp9.webm, BT.709
 				 *        pleine plage ; couleurs_bt709_h264.mp4, BT.709 plage limitée) et vérifie la matrice et la plage
 				 *        lues, le nombre d'images, et le centre des 8 cases à 8 niveaux près (14/12/2026,

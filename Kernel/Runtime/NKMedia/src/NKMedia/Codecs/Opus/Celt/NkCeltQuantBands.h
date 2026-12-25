@@ -22,6 +22,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkCeltQuantBands
 		 * @brief Le décodage de la forme spectrale de toutes les bandes d'une trame CELT.
 		 * @ingroup MediaModule
 		 */
@@ -35,6 +36,7 @@ namespace nkentseu {
 				// `totalBits`/`balance` = budget (unités BITRES). `LM` = facteur, `codedBands` = bandes codées.
 				// `seed` = graine LCG (in/out).
 				/**
+				 * @fn QuantAllBands
 				 * @brief Décode la forme spectrale des bandes [start, end).
 				 * @param dec Le décodeur à plage.
 				 * @param start La première bande.
@@ -61,6 +63,7 @@ namespace nkentseu {
 										  int32 balance, int32 LM, int32 codedBands, uint32 *seed);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Test structurel : décode les 21 bandes avec une allocation nulle et vérifie que la sortie
 				 *        reste saine.
 				 * @return true si le test passe.

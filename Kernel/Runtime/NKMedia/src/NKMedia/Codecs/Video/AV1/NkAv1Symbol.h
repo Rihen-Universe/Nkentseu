@@ -23,6 +23,7 @@ namespace nkentseu {
 
 		// FloorLog2(x) pour x >= 1 : indice du bit de poids fort (§4.7).
 		/**
+		 * @fn NkAv1FloorLog2
 		 * @brief FloorLog2 (§4.7) : l'indice du bit de poids fort.
 		 * @param x La valeur, au moins 1.
 		 * @return L'indice du bit de poids fort ; -1 si x vaut 0.
@@ -41,6 +42,7 @@ namespace nkentseu {
 		// le(n), leb128, su(n), ns(n) — §4, §8.1). MSB d'abord.
 		// =====================================================================
 		/**
+		 * @struct NkAv1BitReader
 		 * @brief Le lecteur de bits des en-têtes, poids fort d'abord : f(n), su(n), ns(n), uvlc(), le(n).
 		 * @ingroup MediaModule
 		 * @note error passe à vrai si la lecture dépasse la fin.
@@ -56,6 +58,7 @@ namespace nkentseu {
 
 				// f(n) : n bits non signés, MSB d'abord.
 				/**
+				 * @fn F
 				 * @brief f(n) : n bits non signés, poids fort d'abord.
 				 * @param n Le nombre de bits (32 au plus).
 				 * @return La valeur ; au-delà de la fin, les bits manquants valent 0 et error passe à vrai.
@@ -75,6 +78,7 @@ namespace nkentseu {
 					return v;
 				}
 				/**
+				 * @fn Bit
 				 * @brief Lit un bit.
 				 * @return Le bit (0 ou 1).
 				 */
@@ -82,6 +86,7 @@ namespace nkentseu {
 
 				// su(n) : entier signé — magnitude sur n bits puis complément (§4.10.6).
 				/**
+				 * @fn Su
 				 * @brief su(n) : un entier signé sur n bits en complément à deux (§4.10.6).
 				 * @param n Le nombre de bits.
 				 * @return La valeur signée.
@@ -96,6 +101,7 @@ namespace nkentseu {
 
 				// ns(n) : entier non signé à taille non uniforme (§4.10.7).
 				/**
+				 * @fn Ns
 				 * @brief ns(n) : un entier de [0, n) codé sur une longueur non uniforme (§4.10.7).
 				 * @param n Le nombre de valeurs possibles.
 				 * @return La valeur.
@@ -112,6 +118,7 @@ namespace nkentseu {
 
 				// uvlc() : code universel à longueur variable (§4.10.3).
 				/**
+				 * @fn Uvlc
 				 * @brief uvlc() : le code universel à longueur variable (§4.10.3).
 				 * @return La valeur ; 0xFFFFFFFF après 32 zéros de tête.
 				 */
@@ -133,6 +140,7 @@ namespace nkentseu {
 
 				// le(n) : n octets little-endian, à un bord d'octet (§4.10.4).
 				/**
+				 * @fn Le
 				 * @brief le(n) : n octets petit-boutistes (§4.10.4), à lire sur un bord d'octet.
 				 * @param nBytes Le nombre d'octets (4 au plus).
 				 * @return La valeur.
@@ -148,6 +156,7 @@ namespace nkentseu {
 
 				// Alignement sur l'octet supérieur (byte_alignment, §5.3.5).
 				/**
+				 * @fn ByteAlign
 				 * @brief Avance jusqu'au bord d'octet suivant (byte_alignment, §5.3.5).
 				 */
 				void ByteAlign() {
@@ -156,11 +165,13 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn BytePos
 				 * @brief La position courante en octets, arrondie à l'octet supérieur.
 				 * @return (bitPos + 7) / 8.
 				 */
 				usize BytePos() const { return (bitPos + 7) >> 3; }
 				/**
+				 * @fn ByteAligned
 				 * @brief Dit si la lecture est sur un bord d'octet.
 				 * @return true si bitPos est multiple de 8.
 				 */
@@ -169,6 +180,7 @@ namespace nkentseu {
 
 		// LEB128 (§4.10.5) : renvoie la valeur, avance *bytesRead. Max 8 octets.
 		/**
+		 * @fn NkAv1Leb128
 		 * @brief Lit un entier leb128 (§4.10.5), sur 8 octets au plus.
 		 * @param data Le début de l'entier.
 		 * @param size Les octets disponibles.
@@ -201,6 +213,7 @@ namespace nkentseu {
 		// decode_symbol non adaptatif / read_bool équiprobable / renorm.
 		// =====================================================================
 		/**
+		 * @struct NkAv1SymbolDecoder
 		 * @brief Le décodeur arithmétique de symboles d'une tuile (§8.2) : init_symbol, decode_symbol avec ou sans
 		 *        adaptation, bits équiprobables, renormalisation.
 		 * @ingroup MediaModule
@@ -220,6 +233,7 @@ namespace nkentseu {
 
 				// f(n) : lit n bits MSB-first depuis la donnée de tile.
 				/**
+				 * @fn ReadBits
 				 * @brief Lit n bits bruts de la donnée de tuile, poids fort d'abord.
 				 * @param n Le nombre de bits.
 				 * @return La valeur ; au-delà de la fin, les bits valent 0 et error passe à vrai.
@@ -241,6 +255,7 @@ namespace nkentseu {
 
 				// init_symbol( sz ) — §8.2.2.
 				/**
+				 * @fn Init
 				 * @brief init_symbol (§8.2.2) : démarre le décodage d'une donnée de tuile.
 				 * @param d La donnée de tuile.
 				 * @param sz Sa taille en octets.
@@ -262,6 +277,7 @@ namespace nkentseu {
 
 				// Renormalisation (§8.2.6).
 				/**
+				 * @fn Renorm
 				 * @brief La renormalisation (§8.2.6) : remet SymbolRange dans [2^14, 2^15] et lit les bits suivants.
 				 */
 				void Renorm() {
@@ -280,6 +296,7 @@ namespace nkentseu {
 				// decode_symbol( cdf, nsymbs ) — §8.2.4. cdf a nsymbs+1 entrées (dernière =
 				// compteur d'adaptation). Renvoie le symbole [0, nsymbs-1] et adapte la CDF.
 				/**
+				 * @fn DecodeSymbol
 				 * @brief decode_symbol (§8.2.4) : décode un symbole puis adapte la CDF, sauf si l'adaptation est
 				 *        coupée.
 				 * @param cdf La CDF, de nsymbs + 1 entrées (la dernière est le compteur d'adaptation).
@@ -308,6 +325,7 @@ namespace nkentseu {
 
 				// decode_symbol non adaptatif (CDF constante — §8.2.4 sans update).
 				/**
+				 * @fn DecodeSymbolNoAdapt
 				 * @brief decode_symbol sur une CDF constante, sans adaptation.
 				 * @param cdf La CDF.
 				 * @param nsymbs Le nombre de symboles.
@@ -337,6 +355,7 @@ namespace nkentseu {
 				// EC_MIN_PROB inclus) pour garantir la cohérence interne — le bit renvoyé est
 				// l'indice de symbole (0 = valeur haute, 1 = valeur basse), MSB d'abord.
 				/**
+				 * @fn ReadBit
 				 * @brief Lit un bit équiprobable par le même chemin arithmétique que DecodeSymbol.
 				 * @return L'indice de symbole (0 ou 1).
 				 */
@@ -347,6 +366,7 @@ namespace nkentseu {
 
 				// L(n) : lit n bits équiprobables, MSB d'abord (read_literal, §8.3).
 				/**
+				 * @fn ReadLiteral
 				 * @brief L(n) : n bits équiprobables, poids fort d'abord (read_literal, §8.3).
 				 * @param n Le nombre de bits.
 				 * @return La valeur.
@@ -374,6 +394,7 @@ namespace nkentseu {
 				//   cdf[N] += (cdf[N] < 32)
 				// Net : cdf[i] DECROIT vers 0 pour i<symbol, CROIT vers 32768 pour i>=symbol.
 				/**
+				 * @fn UpdateCdf
 				 * @brief update_cdf (§8.3.2) : rapproche la CDF du symbole décodé, à une vitesse qui baisse avec le
 				 *        compteur d'adaptation (plafonné à 32).
 				 * @param cdf La CDF, de nsymbs + 1 entrées.
@@ -402,6 +423,7 @@ namespace nkentseu {
 
 				// exit_symbol : rien à faire ici (pas de vérif de padding stricte).
 				/**
+				 * @fn Overran
 				 * @brief Dit si la lecture a dépassé la fin de la donnée de tuile.
 				 * @return error.
 				 */

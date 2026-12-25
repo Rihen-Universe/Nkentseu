@@ -27,6 +27,7 @@ namespace nkentseu {
 
 		// Un modèle de contexte : indice d'état de probabilité + symbole le plus probable.
 		/**
+		 * @struct NkCabacCtx
 		 * @brief Un modèle de contexte CABAC : l'indice d'état de probabilité et le symbole le plus probable.
 		 * @ingroup MediaModule
 		 */
@@ -36,6 +37,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkCabacClip3
 		 * @brief Clip3 de la norme : borne v dans [lo, hi].
 		 * @param lo La borne basse.
 		 * @param hi La borne haute.
@@ -50,6 +52,7 @@ namespace nkentseu {
 		//   preCtxState = Clip3(1,126, ((m*Clip3(0,51,QP))>>4) + n)
 		//   preCtxState<=63 -> pStateIdx=63-pre, valMPS=0 ; sinon pStateIdx=pre-64, valMPS=1.
 		/**
+		 * @fn NkCabacInitOne
 		 * @brief L'état initial d'un contexte depuis (m, n) et SliceQPY (§ 9.3.1.1).
 		 * @param m La pente de la table normative.
 		 * @param n L'ordonnée de la table normative.
@@ -72,6 +75,7 @@ namespace nkentseu {
 
 		// Remplit out[0..count-1] depuis une table (m,n) (int8 paires) et SliceQPY.
 		/**
+		 * @fn NkCabacInitContexts
 		 * @brief Initialise count contextes depuis une table de paires (m, n) et SliceQPY.
 		 * @param out Reçoit les count contextes.
 		 * @param mn La table des paires (m, n).
@@ -120,6 +124,7 @@ namespace nkentseu {
 
 		// Moteur arithmétique CABAC : opère sur un RBSP dé-émulé, curseur en OCTETS.
 		/**
+		 * @struct NkCabacEngine
 		 * @brief Le moteur arithmétique CABAC, sur un RBSP sans octets d'émulation, avec un curseur en octets.
 		 * @ingroup MediaModule
 		 */
@@ -133,6 +138,7 @@ namespace nkentseu {
 
 				// Lit UN bit MSB-first du flux (0 au-delà de la fin).
 				/**
+				 * @fn ReadBit
 				 * @brief Lit un bit, poids fort d'abord.
 				 * @return Le bit lu ; 0 au-delà de la fin.
 				 */
@@ -149,6 +155,7 @@ namespace nkentseu {
 
 				// §9.3.1.2 : initialise le moteur. `startByte` = 1er octet du slice_data (aligné).
 				/**
+				 * @fn InitEngine
 				 * @brief Initialise le moteur (§ 9.3.1.2) : codIRange = 510, puis 9 bits dans codIOffset.
 				 * @param rbsp Le RBSP de la slice.
 				 * @param nbytes Sa taille en octets.
@@ -167,6 +174,7 @@ namespace nkentseu {
 
 				// §9.3.3.2.2 : renormalisation.
 				/**
+				 * @fn RenormD
 				 * @brief Renormalise (§ 9.3.3.2.2) jusqu'à codIRange >= 256.
 				 */
 				void RenormD() {
@@ -178,6 +186,7 @@ namespace nkentseu {
 
 				// §9.3.3.2.1 : décode un bin régulier avec le contexte `ctx` (mis à jour).
 				/**
+				 * @fn DecodeDecision
 				 * @brief Décode un bin régulier (§ 9.3.3.2.1).
 				 * @param ctx Le contexte, mis à jour.
 				 * @return Le bin décodé, 0 ou 1.
@@ -204,6 +213,7 @@ namespace nkentseu {
 
 				// §9.3.3.2.3 : bin en contournement (équiprobable).
 				/**
+				 * @fn DecodeBypass
 				 * @brief Décode un bin en contournement, équiprobable (§ 9.3.3.2.3).
 				 * @return Le bin décodé, 0 ou 1.
 				 */
@@ -218,6 +228,7 @@ namespace nkentseu {
 
 				// §9.3.3.2.4 : bin de terminaison (end_of_slice_flag / I_PCM).
 				/**
+				 * @fn DecodeTerminate
 				 * @brief Décode un bin de terminaison (§ 9.3.3.2.4), pour end_of_slice_flag et I_PCM.
 				 * @return 1 en fin (sans renormalisation), sinon 0.
 				 */

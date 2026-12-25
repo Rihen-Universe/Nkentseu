@@ -58,6 +58,7 @@ namespace nkentseu {
 			// --- Table 6.18 : valeurs minimales de quantification ---------------------
 			// [qti][ci==0 ? 0 : 1] : intra DC=16 AC=8, inter DC=32 AC=16.
 			/**
+			 * @fn QMin
 			 * @brief La valeur minimale de quantification (table 6.18).
 			 * @param qti Le type de quantification : 0 intra, autre valeur inter.
 			 * @param ci L'indice du coefficient : 0 pour le DC, autre valeur pour un AC.
@@ -90,6 +91,7 @@ namespace nkentseu {
 			// Chaque entrée : {W0,W1,W2,W3, PDIV}. Les lignes non listées (0,2,...
 			// sans voisin) ne sont jamais utilisées car il faut au moins un P non nul.
 			/**
+			 * @struct DcWeights
 			 * @brief Les poids de la prédiction DC pour un masque de voisins (table 7.47) : w pour gauche, bas-gauche,
 			 *        bas et bas-droite, et le diviseur pdiv.
 			 */
@@ -119,6 +121,7 @@ namespace nkentseu {
 
 			// --- Table 7.42 : groupe de table de Huffman selon l'index de token ti ----
 			/**
+			 * @fn HuffGroup
 			 * @brief Le groupe de tables de Huffman d'un indice de jeton (table 7.42).
 			 * @param ti L'indice de jeton dans le bloc (0 à 63).
 			 * @return 0 pour ti = 0, 1 jusqu'à 5, 2 jusqu'à 14, 3 jusqu'à 27, 4 au-delà.

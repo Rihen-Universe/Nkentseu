@@ -21,6 +21,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkCeltVq
 		 * @brief La forme spectrale normalisée d'une bande et sa rotation d'étalement.
 		 * @ingroup MediaModule
 		 */
@@ -29,6 +30,7 @@ namespace nkentseu {
 				// Décode la forme d'une bande : pulses (N dims, K pulses) → X normalisé (norme = gain),
 				// avec spreading `spread` (0=aucun..3) et `B` blocs. Renvoie le masque de collapse.
 				/**
+				 * @fn AlgUnquant
 				 * @brief Décode la forme d'une bande : K pulsations sur N dimensions, normalisées à la norme gain,
 				 *        puis étalées.
 				 * @param dec Le décodeur à plage.
@@ -45,6 +47,7 @@ namespace nkentseu {
 
 				// Rotation de spreading (exp_rotation), exposée pour test. dir=-1 (décodage).
 				/**
+				 * @fn ExpRotation
 				 * @brief La rotation d'étalement (exp_rotation), exposée pour les tests.
 				 * @param X Le vecteur, tourné sur place.
 				 * @param len Sa longueur.
@@ -57,6 +60,7 @@ namespace nkentseu {
 				static void ExpRotation(float32 *X, int32 len, int32 dir, int32 stride, int32 K, int32 spread);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Code des pulsations puis vérifie que AlgUnquant rend un vecteur de norme gain.
 				 * @return true si toutes les normes concordent.
 				 */

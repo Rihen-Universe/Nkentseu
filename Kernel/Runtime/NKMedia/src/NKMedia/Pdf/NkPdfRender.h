@@ -25,6 +25,7 @@ namespace nkentseu {
 		namespace pdf {
 
 			/**
+			 * @struct NkPdfMat
 			 * @brief Une matrice affine PDF [a b 0 ; c d 0 ; e f 1] ; l'identité par défaut.
 			 * @ingroup MediaModule
 			 */
@@ -32,6 +33,7 @@ namespace nkentseu {
 					double a = 1, b = 0, c = 0, d = 1, e = 0, f = 0;
 
 					/**
+					 * @fn Apply
 					 * @brief Transforme un point : (a x + c y + e, b x + d y + f).
 					 * @param x Abscisse du point.
 					 * @param y Ordonnée du point.
@@ -43,6 +45,7 @@ namespace nkentseu {
 						*oy = b * x + d * y + f;
 					}
 					/**
+					 * @fn Mul
 					 * @brief Le produit m × n : m s'applique avant n (convention PDF de l'opérateur cm).
 					 * @param m La matrice appliquée en premier.
 					 * @param n La matrice appliquée ensuite.
@@ -59,6 +62,7 @@ namespace nkentseu {
 						return r;
 					}
 					/**
+					 * @fn Scale
 					 * @brief Le facteur d'échelle moyen, pour convertir une épaisseur de trait.
 					 * @return La moyenne géométrique des échelles des deux axes, juste même pour une matrice anisotrope.
 					 */
@@ -66,6 +70,7 @@ namespace nkentseu {
 			};
 
 			/**
+			 * @class NkPdfRenderer
 			 * @brief Interprète le flux de contenu d'une page et la peint dans un NkPdfCanvas.
 			 * @ingroup MediaModule
 			 * @note Chaque rendu remet à zéro le texte relevé, les fonctions signalées et les compteurs.
@@ -73,6 +78,7 @@ namespace nkentseu {
 			class NkPdfRenderer {
 				public:
 					/**
+					 * @fn RenderPage
 					 * @brief Rend une page dans un canevas recréé à sa taille.
 					 * @param doc Le document ; non constant, ses objets se chargent à la demande.
 					 * @param pageIdx Indice de la page, à partir de 0.
@@ -96,6 +102,7 @@ namespace nkentseu {
 					// change jamais de dimensions : plus de reallocation, memoire bornee,
 					// et le zoom peut monter aussi haut qu'on veut.
 					/**
+					 * @fn RenderPageWindow
 					 * @brief Rend une fenêtre de la page dans un canevas déjà dimensionné (celui du panneau), effacé en
 					 *        blanc d'abord.
 					 * @param doc Le document.
@@ -112,6 +119,7 @@ namespace nkentseu {
 										  NkPdfCanvas &out);
 
 					/**
+					 * @fn PagePixelSize
 					 * @brief Les dimensions de la page entière à dpi, rotation comprise, sans rien rendre (pour borner le
 					 *        défilement).
 					 * @param doc Le document.
@@ -124,6 +132,7 @@ namespace nkentseu {
 					static bool PagePixelSize(NkPdfDoc &doc, int32 pageIdx, double dpi, int32 *w, int32 *h);
 
 					/**
+					 * @fn Unsupported
 					 * @brief Les fonctions rencontrées et non rendues au dernier rendu, chacune mentionnée une fois, pour
 					 *        le dire à l'utilisateur au lieu de laisser croire à un rendu fidèle.
 					 * @return La liste, en texte ; vide si tout a été rendu.
@@ -140,6 +149,7 @@ namespace nkentseu {
 					// glyphe represente — on laisse alors le caractere vide plutot que
 					// d'inventer, et la selection le saute.
 					/**
+					 * @struct TextItem
 					 * @brief Un caractère dessiné : sa boîte en pixels du canevas, son texte UTF-8 (vide si la police ne
 					 *        le dit pas) et le MCID du contenu marqué qui le porte (-1 hors de tout bloc).
 					 * @note Le MCID est le seul lien entre l'ordre visuel et l'arbre de structure (NkPdfStruct.h).
@@ -169,6 +179,7 @@ namespace nkentseu {
 							int32 mcid = -1;
 					};
 					/**
+					 * @fn TextItems
 					 * @brief Les caractères dessinés au dernier rendu, dans l'ordre de peinture.
 					 * @return La liste, valable jusqu'au rendu suivant.
 					 */
@@ -179,6 +190,7 @@ namespace nkentseu {
 					// contenu vide, operateurs non executes, glyphes sans contour, ou
 					// peinture hors cadre.
 					/**
+					 * @struct Stats
 					 * @brief Les compteurs de diagnostic du dernier rendu : ils disent où la chaîne se rompt (contenu vide,
 					 *        opérateurs non exécutés, glyphes sans contour, peinture hors cadre), et la sonde /ToUnicode.
 					 * @note tuDeclared > 0 avec tuLue == 0 désigne un défaut de notre lecture, pas une limite du document.
@@ -217,12 +229,14 @@ namespace nkentseu {
 							NkString probeFontName;
 					};
 					/**
+					 * @fn GetStats
 					 * @brief Les compteurs de diagnostic du dernier rendu.
 					 * @return Une référence valable jusqu'au rendu suivant.
 					 */
 					const Stats &GetStats() const { return mStats; }
 					// Derniere police vue par Tf : sert au diagnostic des pages blanches.
 					/**
+					 * @fn LastFont
 					 * @brief La dernière police choisie par un opérateur Tf au dernier rendu, pour le diagnostic.
 					 * @return La police, possédée par le cache du moteur de rendu ; nulle si aucune.
 					 */

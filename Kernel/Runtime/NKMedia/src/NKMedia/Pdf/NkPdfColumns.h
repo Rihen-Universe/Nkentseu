@@ -23,6 +23,7 @@ namespace nkentseu {
 		namespace pdf {
 
 			/**
+			 * @struct NkPdfPageColumns
 			 * @brief Ce qu'une page révèle de sa mise en page : colonnes ou non, milieu et largeur de la gouttière, en
 			 *        pixels du canevas (pour séparer ensuite le texte en colonnes).
 			 * @ingroup MediaModule
@@ -36,6 +37,7 @@ namespace nkentseu {
 			};
 
 			/**
+			 * @struct NkPdfDocColumns
 			 * @brief Le verdict pour un document entier : pages jugées, pages à colonnes, verdict global et hauteur de
 			 *        caractère médiane.
 			 * @ingroup MediaModule
@@ -56,6 +58,7 @@ namespace nkentseu {
 			// le genre de seuil qui marche sur le corpus de test et nulle part
 			// ailleurs.
 			/**
+			 * @fn NkPdfAnalyzePageColumns
 			 * @brief Analyse une page : cherche la plus large bande verticale contiguë couverte de texte sur 15 % de la
 			 *        hauteur au plus, hors du dixième de chaque bord.
 			 * @param items Les morceaux de texte de la page, rendus par NkPdfRenderer::TextItems().
@@ -75,6 +78,7 @@ namespace nkentseu {
 			static const double kNkPdfColumnPagesThreshold = 0.30;
 
 			/**
+			 * @fn NkPdfDetectColumns
 			 * @brief Analyse un document entier : rend chaque page à 72 ppp et la juge par NkPdfAnalyzePageColumns.
 			 * @param doc Le document, déjà ouvert.
 			 * @return Le verdict ; une page qui ne se rend pas ou porte moins de 100 morceaux de texte ne compte pas.

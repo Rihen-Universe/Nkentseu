@@ -24,12 +24,14 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkMpeg1Encoder
 		 * @brief L'encodeur MPEG-1 Video : Open, WriteFrame pour chaque image, puis Close.
 		 * @ingroup MediaModule
 		 */
 		struct NkMpeg1Encoder {
 			public:
 				/**
+				 * @fn Open
 				 * @brief Ouvre le fichier de sortie et alloue les plans de travail.
 				 * @param path Chemin du flux élémentaire (.m1v, .mpg) ; un fichier existant est remplacé.
 				 * @param width Largeur des images, en pixels (complétée en interne au multiple de 16).
@@ -48,6 +50,7 @@ namespace nkentseu {
 						  int32 gop = 12);
 
 				/**
+				 * @fn WriteFrame
 				 * @brief Encode une image (I en début de gop, P sinon) et l'écrit ; l'en-tête de séquence précède la
 				 *        première.
 				 * @param pixels width x height pixels, lignes de haut en bas, dans la disposition fmt.
@@ -57,12 +60,14 @@ namespace nkentseu {
 				bool WriteFrame(const uint8 *pixels, NkVideoInputFormat fmt);
 
 				/**
+				 * @fn Close
 				 * @brief Écrit le code de fin de séquence, ferme le fichier et libère les plans.
 				 * @return Faux si l'encodeur n'était pas ouvert ; vrai sinon.
 				 */
 				bool Close();
 
 				/**
+				 * @fn IsOpen
 				 * @brief Dit si l'encodeur est ouvert.
 				 * @return Vrai entre un Open réussi et Close.
 				 */
@@ -70,6 +75,7 @@ namespace nkentseu {
 					return mOpen;
 				}
 				/**
+				 * @fn FrameCount
 				 * @brief Le nombre d'images écrites depuis Open.
 				 * @return Le compteur.
 				 */

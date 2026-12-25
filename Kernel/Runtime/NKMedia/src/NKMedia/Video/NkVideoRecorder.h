@@ -30,6 +30,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @enum NkRecorderCodec
 		 * @brief Le codec vidéo de l'enregistreur.
 		 * @ingroup MediaModule
 		 * @note H264 (par défaut) : MP4 H.264 avec pistes audio et sous-titres. MJPEG : chaque image en JPEG (codec de
@@ -40,6 +41,7 @@ namespace nkentseu {
 		enum class NkRecorderCodec { NK_RecorderCodec_H264, NK_RecorderCodec_MJPEG };
 
 		/**
+		 * @struct NkVideoRecorder
 		 * @brief Capture des images et du son dans un fichier vidéo ; l'encodage se fait sur un fil de fond.
 		 * @ingroup MediaModule
 		 * @note PushVideo, PushAudio et AddSubtitle sont pensés pour un seul fil producteur (le compteur de FrameCount
@@ -49,6 +51,7 @@ namespace nkentseu {
 		struct NkVideoRecorder {
 			public:
 				/**
+				 * @fn Begin
 				 * @brief Ouvre le fichier et lance le fil d'encodage.
 				 * @param path Chemin du fichier ; en MJPEG, « .avi » choisit le conteneur AVI, tout autre nom un MOV.
 				 * @param width Largeur des images poussées, en pixels.
@@ -70,6 +73,7 @@ namespace nkentseu {
 					   int32 gop = 60); // (23/10) intervalle des images IDR (H.264)
 
 				/**
+				 * @fn AddAudio
 				 * @brief Ajoute une piste audio PCM ; plusieurs pistes servent au choix de la langue. À appeler juste
 				 *        après Begin, avant les images.
 				 * @param sampleRate Fréquence d'échantillonnage, en Hz.
@@ -80,6 +84,7 @@ namespace nkentseu {
 				 */
 				int32 AddAudio(int32 sampleRate, int32 channels, const char *lang3 = nullptr);
 				/**
+				 * @fn AddSubtitleTrack
 				 * @brief Ajoute une piste de sous-titres. À appeler juste après Begin.
 				 * @param lang3 Code de langue sur trois lettres ; nul si non précisé.
 				 * @return L'indice de la piste, à passer à AddSubtitle ; -1 si rien n'est ouvert ou en mode MJPEG.
@@ -87,6 +92,7 @@ namespace nkentseu {
 				int32 AddSubtitleTrack(const char *lang3 = nullptr);
 
 				/**
+				 * @fn PushVideo
 				 * @brief Copie une image capturée dans la file ; elle est encodée en fond.
 				 * @param pixels width x height pixels dans la disposition fmt ; copiés, l'appelant garde la mémoire.
 				 * @param fmt NK_VideoInputFormat_RGBA32 (capture DX11), NK_VideoInputFormat_RGB24 ou NK_VideoInputFormat_BGR24.
@@ -98,6 +104,7 @@ namespace nkentseu {
 				 */
 				bool PushVideo(const uint8 *pixels, NkVideoInputFormat fmt, bool flipVertical = false, bool imageCle = false);
 				/**
+				 * @fn PushAudio
 				 * @brief Copie des échantillons audio dans la file de la piste trackIdx ; sans effet en mode MJPEG.
 				 * @param trackIdx Indice rendu par AddAudio ; un indice inconnu est ignoré.
 				 * @param interleaved Échantillons int16, canaux entrelacés ; copiés, l'appelant garde la mémoire.
@@ -105,6 +112,7 @@ namespace nkentseu {
 				 */
 				void PushAudio(int32 trackIdx, const int16 *interleaved, uint32 frames);
 				/**
+				 * @fn AddSubtitle
 				 * @brief Met un sous-titre en file ; le fil d'encodage l'applique dans l'ordre. Sans effet en MJPEG.
 				 * @param trackIdx Indice rendu par AddSubtitleTrack.
 				 * @param utf8 Le texte, en UTF-8, terminé par un zéro ; copié. Nul est ignoré.
@@ -114,6 +122,7 @@ namespace nkentseu {
 				void AddSubtitle(int32 trackIdx, const char *utf8, uint32 startMs, uint32 durMs);
 
 				/**
+				 * @fn End
 				 * @brief Vide la file, encode le reste, finalise le fichier et le ferme ; attend la fin du fil
 				 *        d'encodage.
 				 * @return Faux si aucun enregistrement n'est en cours ; vrai sinon (l'échec éventuel de la finalisation
@@ -122,6 +131,7 @@ namespace nkentseu {
 				bool End();
 
 				/**
+				 * @fn IsRecording
 				 * @brief Dit si un enregistrement est en cours.
 				 * @return Vrai entre un Begin réussi et End.
 				 */
@@ -129,6 +139,7 @@ namespace nkentseu {
 					return mOpen;
 				}
 				/**
+				 * @fn FrameCount
 				 * @brief Le nombre d'images mises en file depuis Begin, côté producteur.
 				 * @return Le compteur ; les images abandonnées par une file pleine n'y sont pas.
 				 */
@@ -138,16 +149,19 @@ namespace nkentseu {
 
 				// ---- Statistiques temps reel (le producteur peut s'auto-reguler) ----------
 				/**
+				 * @fn QueueDepth
 				 * @brief Le nombre d'images vidéo en attente d'encodage.
 				 * @return La profondeur courante de la file vidéo.
 				 */
 				int32 QueueDepth();
 				/**
+				 * @fn DroppedFrames
 				 * @brief Le total des images vidéo abandonnées parce que la file était pleine.
 				 * @return Le compteur depuis Begin.
 				 */
 				uint64 DroppedFrames();
 				/**
+				 * @fn EncodeFps
 				 * @brief La cadence d'encodage mesurée, lissée par moyenne mobile exponentielle (facteur 0,1).
 				 * @return Images encodées par seconde ; 0 avant la deuxième image encodée.
 				 */

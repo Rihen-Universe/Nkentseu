@@ -21,6 +21,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkAacDecoder
 		 * @brief Le décodeur AAC-LC d'un flux ; il garde le recouvrement des bancs de filtres et l'état du bruit PNS
 		 *        d'une trame à l'autre.
 		 * @ingroup MediaModule
@@ -29,6 +30,7 @@ namespace nkentseu {
 			public:
 				// `sampleRate` en Hz, `channels` (1 ou 2). Renvoie false si config non gérée.
 				/**
+				 * @fn Init
 				 * @brief Prépare le décodeur.
 				 * @param sampleRate La fréquence en Hz.
 				 * @param channels Le nombre de canaux : 2 pour la stéréo, toute autre valeur donne 1.
@@ -39,6 +41,7 @@ namespace nkentseu {
 				// Décode un raw_data_block (`data/len`) → `pcmOut` (int16 entrelacé, 1024
 				// échantillons/canal). Renvoie le nombre d'échantillons par canal (0 si échec).
 				/**
+				 * @fn DecodeFrame
 				 * @brief Décode un raw_data_block en PCM int16 entrelacé.
 				 * @param data Le bloc.
 				 * @param len Sa taille en octets.
@@ -49,6 +52,7 @@ namespace nkentseu {
 				int32 DecodeFrame(const uint8 *data, int32 len, int16 *pcmOut);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Décode un bloc réduit à ID_END et vérifie qu'il donne 1024 échantillons de silence.
 				 * @return true si c'est le cas.
 				 */

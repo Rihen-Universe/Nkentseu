@@ -21,6 +21,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkSilkLpc
 		 * @brief Les outils LPC de SILK : expansion de bande, ajustement, stabilité, NLSF vers LPC.
 		 * @ingroup MediaModule
 		 */
@@ -29,6 +30,7 @@ namespace nkentseu {
 
 				// Expansion de bande d'un filtre AR (sans le 1 de tête), chirp en Q16.
 				/**
+				 * @fn bwexpander32
 				 * @brief Expansion de bande d'un filtre AR (silk_bwexpander_32), sans le 1 de tête.
 				 * @param ar Les d coefficients, modifiés sur place.
 				 * @param d L'ordre.
@@ -39,6 +41,7 @@ namespace nkentseu {
 				// Ajuste les coefficients LPC (domaine QIN) en int16 (domaine QOUT),
 				// bornant l'amplitude max pour tenir dans int16 (expansion si besoin).
 				/**
+				 * @fn lpcFit
 				 * @brief Ramène des coefficients LPC du domaine QIN en int16 du domaine QOUT (silk_LPC_fit), avec
 				 *        expansion de bande si un coefficient déborde.
 				 * @param a_QOUT Reçoit les d coefficients.
@@ -51,6 +54,7 @@ namespace nkentseu {
 
 				// Gain de prédiction inverse (Q30) ; 0 si le filtre est instable.
 				/**
+				 * @fn lpcInversePredGain
 				 * @brief Le gain de prédiction inverse (silk_LPC_inverse_pred_gain), test de stabilité.
 				 * @param A_Q12 Les coefficients LPC en Q12.
 				 * @param order L'ordre.
@@ -60,6 +64,7 @@ namespace nkentseu {
 
 				// NLSF (Q15, [d]) → coefficients LPC a_Q12 (monique, [d]). d = 10 ou 16.
 				/**
+				 * @fn nlsf2a
 				 * @brief Passe des NLSF aux coefficients LPC moniques (silk_NLSF2A).
 				 * @param a_Q12 Reçoit les d coefficients en Q12.
 				 * @param NLSF Les d NLSF en Q15.
@@ -68,6 +73,7 @@ namespace nkentseu {
 				static void nlsf2a(int16 *a_Q12, const int16 *NLSF, int32 d);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Vérifie qu'un filtre trivialement instable donne un gain nul, et que des NLSF ordonnés et
 				 *        régulièrement espacés donnent un filtre stable pour d = 10 et d = 16 (tout le chemin de
 				 *        NLSF2A).

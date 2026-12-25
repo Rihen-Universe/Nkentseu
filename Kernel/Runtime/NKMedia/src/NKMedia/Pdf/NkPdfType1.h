@@ -25,6 +25,7 @@ namespace nkentseu {
 		namespace pdf {
 
 			/**
+			 * @struct NkPdfT1Op
 			 * @brief Un élément de contour, en unités du programme Type 1 : type 0 déplacement, 1 ligne, 2 courbe
 			 *        cubique (deux points de contrôle puis l'arrivée), 3 fermeture.
 			 * @ingroup MediaModule
@@ -35,12 +36,14 @@ namespace nkentseu {
 			};
 
 			/**
+			 * @class NkPdfType1
 			 * @brief Une police Type 1 chargée depuis son programme : encodage, glyphes nommés et contours.
 			 * @ingroup MediaModule
 			 */
 			class NkPdfType1 {
 				public:
 					/**
+					 * @fn Load
 					 * @brief Lit le programme (le flux /FontFile décodé) ; oublie d'abord la police précédente.
 					 * @param prog Les octets du programme.
 					 * @param n Leur nombre.
@@ -50,18 +53,21 @@ namespace nkentseu {
 					 */
 					bool Load(const uint8 *prog, usize n, usize longueur1);
 					/**
+					 * @fn Valid
 					 * @brief Dit si la police est chargée.
 					 * @return Vrai après un Load réussi.
 					 */
 					bool Valid() const { return mValid; }
 
 					/**
+					 * @fn Matrix
 					 * @brief La /FontMatrix [a b c d e f] du programme.
 					 * @return Six nombres ; 0,001 0 0 0,001 0 0 si le programme n'en déclare pas.
 					 */
 					const double *Matrix() const { return mMatrix; }
 
 					/**
+					 * @fn BuiltinName
 					 * @brief Le nom du glyphe d'un code dans l'encodage interne du programme, ou dans StandardEncoding si
 					 *        le programme le déclare.
 					 * @param code Le code, de 0 à 255.
@@ -70,6 +76,7 @@ namespace nkentseu {
 					const char *BuiltinName(uint32 code) const;
 
 					/**
+					 * @fn GlyphIndex
 					 * @brief L'indice d'un glyphe d'après son nom.
 					 * @param nom Le nom, sans barre oblique ; pas forcément terminé par un zéro.
 					 * @param len La longueur du nom.
@@ -77,11 +84,13 @@ namespace nkentseu {
 					 */
 					int32 GlyphIndex(const char *nom, int32 len) const;
 					/**
+					 * @fn GlyphCount
 					 * @brief Le nombre de glyphes du programme (/CharStrings).
 					 * @return Le nombre ; 0 si rien n'est chargé.
 					 */
 					int32 GlyphCount() const { return static_cast<int32>(mGlyphs.Size()); }
 					/**
+					 * @fn GlyphName
 					 * @brief Le nom d'un glyphe.
 					 * @param i L'indice, de 0 à GlyphCount() - 1 ; il n'est pas vérifié.
 					 * @return Le nom.
@@ -89,6 +98,7 @@ namespace nkentseu {
 					const NkString &GlyphName(int32 i) const { return mGlyphs[static_cast<usize>(i)].name; }
 
 					/**
+					 * @fn Outline
 					 * @brief Dessine le contour d'un glyphe, en unités du programme.
 					 * @param index L'indice du glyphe.
 					 * @param ops Reçoit les éléments du contour, ajoutés à la suite.
@@ -98,6 +108,7 @@ namespace nkentseu {
 					bool Outline(int32 index, NkVector<NkPdfT1Op> &ops, double *largeur = nullptr) const;
 
 					/**
+					 * @fn StandardName
 					 * @brief Le nom du glyphe d'un code de StandardEncoding.
 					 * @param code Le code.
 					 * @return Le nom ; nul si le code est indéfini.

@@ -21,6 +21,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkCeltEnergy
 		 * @brief Le décodage, et l'encodage simplifié de test, de l'énergie des bandes CELT.
 		 * @ingroup MediaModule
 		 */
@@ -29,6 +30,7 @@ namespace nkentseu {
 				// Décode l'énergie grossière des bandes [start,end) pour `C` canaux, facteur `LM` (0..3),
 				// mode `intra`. `oldEBands` = tableau [nbBands*C] (dB) mis à jour en place.
 				/**
+				 * @fn UnquantCoarse
 				 * @brief Décode l'énergie grossière des bandes [start, end) (unquant_coarse_energy).
 				 * @param dec Le décodeur à plage.
 				 * @param oldEBands Les énergies en dB, nbBands x C, mises à jour sur place.
@@ -45,6 +47,7 @@ namespace nkentseu {
 				// Encodeur SIMPLIFIÉ (chemin Laplace uniquement, pour les tests) : quantifie `targetE`
 				// (dB) et écrit les résidus ; met à jour `oldEBands` comme le fera le décodeur.
 				/**
+				 * @fn QuantCoarseSimple
 				 * @brief Encodeur simplifié de test (Laplace seulement) : quantifie les énergies visées et met
 				 *        oldEBands à jour comme le décodeur.
 				 * @param enc Le codeur à plage.
@@ -62,6 +65,7 @@ namespace nkentseu {
 
 				// ÉNERGIE FINE : raffine chaque bande avec `fineQuant[i]` bits bruts (unquant_fine_energy).
 				/**
+				 * @fn UnquantFine
 				 * @brief Raffine l'énergie de chaque bande avec fineQuant[i] bits bruts (unquant_fine_energy).
 				 * @param dec Le décodeur à plage.
 				 * @param oldEBands Les énergies en dB, mises à jour sur place.
@@ -75,6 +79,7 @@ namespace nkentseu {
 										const int32 *fineQuant, int32 start, int32 end, int32 C);
 				// Encodeur d'énergie fine (pour tests) : encode `residual` (dB, à raffiner) → oldEBands.
 				/**
+				 * @fn QuantFineSimple
 				 * @brief Encodeur de test de l'énergie fine : code les résidus et met oldEBands à jour.
 				 * @param enc Le codeur à plage.
 				 * @param oldEBands Les énergies en dB, mises à jour sur place.
@@ -89,6 +94,7 @@ namespace nkentseu {
 											int32 nbBands, const int32 *fineQuant, int32 start, int32 end, int32 C);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Code puis décode des énergies grossières et fines et vérifie que l'encodeur et le décodeur
 				 *        reconstruisent la même énergie.
 				 * @return true si tout concorde.

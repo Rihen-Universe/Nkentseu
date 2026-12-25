@@ -24,6 +24,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @enum NkAmrMode
 		 * @brief Les modes AMR-NB : l'indice est le Frame Type (FT) du conteneur (TS 26.101, table 1a).
 		 * @ingroup MediaModule
 		 */
@@ -41,6 +42,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkAmrDecoder
 		 * @brief Le décodeur AMR-NB : 160 échantillons de 16 bits par trame de 20 ms, et l'état gardé d'une trame
 		 *        à l'autre.
 		 * @ingroup MediaModule
@@ -80,10 +82,12 @@ namespace nkentseu {
 				float64 mHpY[2];
 
 				/**
+				 * @fn Init
 				 * @brief Remet le décodeur à l'état de repos (silence) : à appeler avant la première trame.
 				 */
 				void Init();
 				/**
+				 * @fn DecodeFrame
 				 * @brief Décode une trame de 20 ms.
 				 * @param frameType Le Frame Type du conteneur : 0 à 7 pour les modes, 8 (SID), 9 à 14 (réservés), 15
 				 *        (NO_DATA).
@@ -94,6 +98,7 @@ namespace nkentseu {
 				bool DecodeFrame(int32 frameType, const nk_uint8 *payload, nk_int16 *out);
 
 				/**
+				 * @fn PayloadBytes
 				 * @brief La taille de la charge d'une trame dans le format de stockage RFC 4867 (§ 3.6), sans l'octet
 				 *        d'en-tête.
 				 * @param frameType Le Frame Type.
@@ -117,6 +122,7 @@ namespace nkentseu {
 		// Itère les trames (FT + pointeur payload) sans copie.
 		// ---------------------------------------------------------------------
 		/**
+		 * @struct NkAmrFileReader
 		 * @brief Le lecteur du format de stockage « #!AMR\n » (RFC 4867, mono) : parcourt les trames sans copie.
 		 * @ingroup MediaModule
 		 */
@@ -126,6 +132,7 @@ namespace nkentseu {
 				uint64 mPos = 0;
 
 				/**
+				 * @fn Attach
 				 * @brief Attache un fichier entier en mémoire et se place sur la première trame.
 				 * @param data Les octets du fichier ; l'appelant les garde vivants tant que le lecteur sert.
 				 * @param size Leur nombre.
@@ -133,6 +140,7 @@ namespace nkentseu {
 				 */
 				bool Attach(const nk_uint8 *data, uint64 size);
 				/**
+				 * @fn NextFrame
 				 * @brief Passe à la trame suivante.
 				 * @param ft Reçoit le Frame Type lu dans l'octet d'en-tête.
 				 * @param payload Reçoit un pointeur sur la charge, juste après l'octet d'en-tête.

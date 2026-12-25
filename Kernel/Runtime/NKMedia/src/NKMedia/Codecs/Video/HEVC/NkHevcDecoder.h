@@ -26,6 +26,7 @@ namespace nkentseu {
 
 		// Une unité NAL isolée (pointe dans le buffer source ; ne copie pas). §7.3.1.2.
 		/**
+		 * @struct NkHevcNal
 		 * @brief Une unité NAL repérée dans le tampon source (§7.3.1.2), sans copie.
 		 * @ingroup MediaModule
 		 */
@@ -40,6 +41,7 @@ namespace nkentseu {
 		// Types de NAL utiles (Table 7-1) — pas la liste complète, juste ceux
 		// consultés par le décodeur (structure + futures briques inter/intra).
 		/**
+		 * @enum NkHevcNalType
 		 * @brief Les types de NAL consultés par le décodeur (extrait de la table 7-1).
 		 * @ingroup MediaModule
 		 */
@@ -77,6 +79,7 @@ namespace nkentseu {
 		// avec le reste du RBSP) mais pas exposés — pas nécessaires hors extensions
 		// scalables/multivues.
 		/**
+		 * @struct NkHevcProfileTierLevel
 		 * @brief Les champs general_* de profile_tier_level() (§7.3.3) ; le reste est lu mais pas exposé.
 		 * @ingroup MediaModule
 		 */
@@ -90,6 +93,7 @@ namespace nkentseu {
 		// short_term_ref_pic_set() DÉRIVÉ (§7.4.8) : deltas de POC CUMULÉS (négatifs pour
 		// S0, positifs pour S1), après résolution éventuelle de la prédiction inter-RPS.
 		/**
+		 * @struct NkHevcShortTermRps
 		 * @brief Un jeu de références court terme dérivé (§7.4.8) : deltas de POC cumulés, négatifs pour S0 et positifs
 		 *        pour S1, prédiction inter-RPS déjà résolue.
 		 * @ingroup MediaModule
@@ -105,6 +109,7 @@ namespace nkentseu {
 
 		// Infos extraites d'un SPS. §7.3.2.2.
 		/**
+		 * @struct NkHevcSps
 		 * @brief Ce que le décodeur retient d'un SPS (§7.3.2.2).
 		 * @ingroup MediaModule
 		 */
@@ -158,6 +163,7 @@ namespace nkentseu {
 		// Type de slice (§7.4.7.1, Table 7-7) — même convention numérique que H.264
 		// (0=B, 1=P, 2=I) bien que ce soit une coïncidence de la spec, pas un partage.
 		/**
+		 * @enum NkHevcSliceType
 		 * @brief Le type de slice (§7.4.7.1, table 7-7) : 0 = B, 1 = P, 2 = I.
 		 * @ingroup MediaModule
 		 */
@@ -172,6 +178,7 @@ namespace nkentseu {
 		// Refus propre (return false) sur : pred_weight_table (pondération explicite),
 		// ref_pic_lists_modification (si réellement présent), scaling_list_data.
 		/**
+		 * @struct NkHevcSliceHeader
 		 * @brief L'en-tête d'un segment de slice (§7.3.6.1), lu jusqu'aux points d'entrée et à l'alignement.
 		 * @ingroup MediaModule
 		 * @note Le commentaire ci-dessus (lecture « jusqu'à slice_qp_delta », refus de pred_weight_table) est périmé
@@ -229,6 +236,7 @@ namespace nkentseu {
 
 		// Infos extraites d'un PPS. §7.3.2.3 (sous-ensemble structurel — brique 1).
 		/**
+		 * @struct NkHevcPps
 		 * @brief Ce que le décodeur retient d'un PPS (§7.3.2.3).
 		 * @ingroup MediaModule
 		 */
@@ -276,6 +284,7 @@ namespace nkentseu {
 		// Image décodée en plans YUV 4:2:0, échantillons uint16 (8 ou 10 bits selon le
 		// SPS). Dimensions CODÉES (multiples de CTU) ; cropW/H = fenêtre de conformance.
 		/**
+		 * @struct NkHevcFrame
 		 * @brief Une image décodée en 4:2:0, échantillons uint16 (8 ou 10 bits selon le SPS), avec son POC et le champ
 		 *        de vecteurs gardé pour le candidat temporel de la trame suivante.
 		 * @ingroup MediaModule
@@ -315,6 +324,7 @@ namespace nkentseu {
 		// NkVideoReader, comme h264Dpb/vp9RefSlots : ce décodeur ne stocke aucune
 		// image, seulement les POC). Max 16 (limite spec num_ref_idx_active).
 		/**
+		 * @struct NkHevcRefPicLists
 		 * @brief Les listes RefPicList0 et RefPicList1 (§8.3.4) exprimées en POC ; l'appelant les résout en images.
 		 * @ingroup MediaModule
 		 */
@@ -329,6 +339,7 @@ namespace nkentseu {
 		// la validation est du même type que les tiles VP9 : TOUT le flux CABAC de la
 		// slice doit être consommé exactement (nb de CTU, terminaisons aux bons endroits).
 		/**
+		 * @struct NkHevcSliceDataStats
 		 * @brief Les statistiques de lecture de slice_segment_data() : CTU, rangées, CU, blocs de résidus,
 		 *        coefficients non nuls, deltas de QP, écart aux points d'entrée.
 		 * @ingroup MediaModule
@@ -344,6 +355,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkHevcDecoder
 		 * @brief Le décodeur HEVC : des fonctions statiques ; l'appelant tient les paramètres, les images de
 		 *        référence et le POC.
 		 * @ingroup MediaModule
@@ -355,6 +367,7 @@ namespace nkentseu {
 				// forbidden_zero_bit(1) + nal_unit_type(6) + nuh_layer_id(6) +
 				// nuh_temporal_id_plus1(3).
 				/**
+				 * @fn SplitNalsAnnexB
 				 * @brief Découpe un flux Annex-B (codes de départ 00 00 01 ou 00 00 00 01) en unités NAL.
 				 * @param data Le flux.
 				 * @param size Sa taille en octets.
@@ -367,6 +380,7 @@ namespace nkentseu {
 				// offsets de NkHevcSliceHeader::dataByteOffset (départ CABAC) — exposé pour
 				// que l'appelant travaille sur EXACTEMENT le même buffer que le parseur.
 				/**
+				 * @fn DeemulateRbsp
 				 * @brief Extrait le RBSP d'une unité NAL : saute l'en-tête de 2 octets et retire les octets
 				 *        d'anti-émulation (00 00 03 devient 00 00).
 				 * @param nal L'unité NAL, en-tête compris.
@@ -380,6 +394,7 @@ namespace nkentseu {
 				// profile_tier_level) : le VPS complet (couches/sous-couches HRD) sert aux
 				// extensions scalables/multivues, hors périmètre décodage simple couche.
 				/**
+				 * @fn ParseVps
 				 * @brief Lit l'identifiant et le profile_tier_level d'un VPS (§7.3.2.1) ; le reste ne sert qu'aux
 				 *        extensions multicouches.
 				 * @param nal L'unité NAL, en-tête compris.
@@ -397,6 +412,7 @@ namespace nkentseu {
 				// scaling_list_data()/TU-tree/PCM/st_ref_pic_set()/vui_parameters() (pas
 				// nécessaires ici, chacun un chantier propre pour les briques suivantes).
 				/**
+				 * @fn ParseSps
 				 * @brief Lit un SPS (§7.3.2.2) jusqu'aux drapeaux qui précèdent vui_parameters().
 				 * @param nal L'unité NAL, en-tête compris.
 				 * @param size Sa taille en octets.
@@ -413,6 +429,7 @@ namespace nkentseu {
 				// flags de contrôle) — s'arrête avant deblocking_filter_control /
 				// scaling_list_data / pps_extension.
 				/**
+				 * @fn ParsePps
 				 * @brief Lit un PPS (§7.3.2.3) jusqu'à pps_extension, non lu.
 				 * @param nal L'unité NAL, en-tête compris.
 				 * @param size Sa taille en octets.
@@ -430,6 +447,7 @@ namespace nkentseu {
 				// (jamais émis par x265 par défaut). Nécessite le SPS/PPS déjà résolus via
 				// slice_pic_parameter_set_id (à faire par l'appelant, comme pour H.264).
 				/**
+				 * @fn ParseSliceHeader
 				 * @brief Lit l'en-tête d'un segment de slice (§7.3.6.1) ; l'appelant a déjà choisi le SPS et le PPS
 				 *        d'après slice_pic_parameter_set_id.
 				 * @param nal L'unité NAL de la slice, en-tête compris.
@@ -455,6 +473,7 @@ namespace nkentseu {
 				// nb de CTU == PicSizeInCtbsY, rangées == entry points + 1.
 				// Refus propre : slices P/B (brique 6), 4:2:2/4:4:4. Tuiles et PCM gérés.
 				/**
+				 * @fn ParseSliceDataIntra
 				 * @brief Lit toute la slice_segment_data() d'une slice I sans reconstruire les pixels : sert à valider
 				 *        la consommation exacte du flux CABAC.
 				 * @param nal L'unité NAL de la slice, en-tête compris.
@@ -483,6 +502,7 @@ namespace nkentseu {
 				// À valider vs ffmpeg sur flux SANS déblocage/SAO (comme H.264 :
 				// la reconstruction pure d'abord, les filtres en brique suivante).
 				/**
+				 * @fn DecodeSliceIntra
 				 * @brief Décode une slice I en pixels : QP, déquantification, transformées inverses, prédiction intra
 				 *        à 35 modes, puis déblocage et SAO selon les drapeaux de la slice.
 				 * @param nal L'unité NAL de la slice, en-tête compris.
@@ -542,6 +562,7 @@ namespace nkentseu {
 				// TILES_A_Cisco_2 / ipcm_A+B_NEC_3 / PMERGE_B_TI_3 (2026-07-28).
 				// Refus propre : 4:2:2/4:4:4, pcm_loop_filter_disabled=1.
 				/**
+				 * @fn DecodeSliceP
 				 * @brief Décode une slice P en pixels : vecteurs par fusion ou AMVP (candidats spatiaux et temporel),
 				 *        compensation de mouvement, résidu, déblocage et SAO.
 				 * @param nal L'unité NAL de la slice, en-tête compris.
@@ -572,6 +593,7 @@ namespace nkentseu {
 				// DecodeSliceP). Refus propre : 4:2:2/4:4:4, pcm_loop_filter_disabled=1.
 				// DecodeSliceP délègue à la même routine interne (refsL1=nullptr/0).
 				/**
+				 * @fn DecodeSliceB
 				 * @brief Décode une slice B en pixels (bi-prédiction), comme DecodeSliceP avec la seconde liste.
 				 * @param nal L'unité NAL de la slice, en-tête compris.
 				 * @param size Sa taille en octets.
@@ -600,6 +622,7 @@ namespace nkentseu {
 				// incluse). Ne gère PAS RASL/BLA-avec-NoRaslOutputFlag (aucun de nos flux
 				// de test n'a de CRA/BLA — IDR unique en tête de flux).
 				/**
+				 * @fn ComputePoc
 				 * @brief Dérive le POC d'une image (§8.3.1), sans sous-couches temporelles ni RASL ou BLA.
 				 * @param picOrderCntLsb Le slice_pic_order_cnt_lsb de la slice.
 				 * @param log2MaxPocLsb log2_max_pic_order_cnt_lsb du SPS.
@@ -617,6 +640,7 @@ namespace nkentseu {
 				// < num_ref_idx_active). Ne résout PAS les POC en images réelles (ni
 				// ref_pic_lists_modification, refusé au parsing — jamais émis par x265).
 				/**
+				 * @fn BuildRefPicLists
 				 * @brief Construit RefPicList0, et RefPicList1 pour une slice B, en POC (§8.3.2 et §8.3.4), avec la
 				 *        répétition modulo quand il y a moins de références que d'indices actifs.
 				 * @param rps Le jeu de références court terme de la slice.
@@ -637,6 +661,7 @@ namespace nkentseu {
 				// construction (tâches disjointes / porte de progression WPP) : la
 				// valeur ne change jamais les pixels produits, seulement la vitesse.
 				/**
+				 * @fn SetThreadCount
 				 * @brief Règle le nombre de fils de décodage (SAO, déblocage, WPP) ; le résultat reste identique au bit
 				 *        près, seule la vitesse change.
 				 * @param n 0 = automatique (cœurs logiques), 1 = séquentiel, N > 1 = N fils au plus, appelant compris.
@@ -644,12 +669,14 @@ namespace nkentseu {
 				static void SetThreadCount(int32 n);
 				// Nombre de threads réellement utilisés (résolu : bornes cœurs/config).
 				/**
+				 * @fn GetThreadCount
 				 * @brief Le nombre de fils réellement utilisés, une fois le réglage résolu.
 				 * @return Ce nombre.
 				 */
 				static int32 GetThreadCount();
 
 				/**
+				 * @fn SelfTest
 				 * @brief Vérifie le découpage de deux NAL synthétiques, la lecture de VPS, SPS, PPS et d'un en-tête de
 				 *        slice réels (322x242), ComputePoc avec et sans passage de période, et BuildRefPicLists.
 				 * @return true si tout concorde.

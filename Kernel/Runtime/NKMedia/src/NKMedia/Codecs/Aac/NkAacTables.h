@@ -19,6 +19,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkAacTables
 		 * @brief L'accès aux tables AAC-LC.
 		 * @ingroup MediaModule
 		 */
@@ -26,6 +27,7 @@ namespace nkentseu {
 			public:
 				// sampling_frequency_index (0..11) → Hz. 0 hors plage.
 				/**
+				 * @fn SampleRate
 				 * @brief La fréquence d'un sampling_frequency_index.
 				 * @param index L'indice (0 à 11).
 				 * @return La fréquence en Hz ; 0 hors plage.
@@ -33,6 +35,7 @@ namespace nkentseu {
 				static int32 SampleRate(int32 index);
 				// Hz → sampling_frequency_index (0..11), -1 si inconnu.
 				/**
+				 * @fn SampleRateIndex
 				 * @brief Le sampling_frequency_index d'une fréquence.
 				 * @param hz La fréquence en Hz.
 				 * @return L'indice (0 à 11) ; -1 si la fréquence n'est pas dans la table.
@@ -41,12 +44,14 @@ namespace nkentseu {
 
 				// Fenêtre LONGUE (1024) : offsets de bande [0..num_swb] terminant à 1024.
 				/**
+				 * @fn SwbOffsetLong
 				 * @brief Les bornes des bandes d'une fenêtre longue (1024 coefficients).
 				 * @param sfIndex Le sampling_frequency_index.
 				 * @return NumSwbLong + 1 bornes, de 0 à 1024 ; hors plage, la table de l'indice 3 (48 kHz).
 				 */
 				static const uint16 *SwbOffsetLong(int32 sfIndex);
 				/**
+				 * @fn NumSwbLong
 				 * @brief Le nombre de bandes d'une fenêtre longue.
 				 * @param sfIndex Le sampling_frequency_index.
 				 * @return Ce nombre ; 0 hors plage.
@@ -54,12 +59,14 @@ namespace nkentseu {
 				static int32 NumSwbLong(int32 sfIndex);
 				// Fenêtre COURTE (128) : offsets de bande [0..num_swb] terminant à 128.
 				/**
+				 * @fn SwbOffsetShort
 				 * @brief Les bornes des bandes d'une fenêtre courte (128 coefficients).
 				 * @param sfIndex Le sampling_frequency_index.
 				 * @return NumSwbShort + 1 bornes, de 0 à 128 ; hors plage, la table de l'indice 3 (48 kHz).
 				 */
 				static const uint16 *SwbOffsetShort(int32 sfIndex);
 				/**
+				 * @fn NumSwbShort
 				 * @brief Le nombre de bandes d'une fenêtre courte.
 				 * @param sfIndex Le sampling_frequency_index.
 				 * @return Ce nombre ; 0 hors plage.
@@ -69,6 +76,7 @@ namespace nkentseu {
 				// Remplit `out` (n valeurs) avec la fenêtre d'analyse. `kbd` : true = KBD
 				// (alpha=4 long / 6 court), false = sine. n = 2048 (long) ou 256 (court).
 				/**
+				 * @fn BuildWindow
 				 * @brief Calcule une fenêtre d'analyse et de synthèse.
 				 * @param out Les n valeurs de la fenêtre.
 				 * @param n 2048 (fenêtre longue) ou 256 (fenêtre courte).
@@ -77,6 +85,7 @@ namespace nkentseu {
 				static void BuildWindow(float32 *out, int32 n, bool kbd);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Vérifie l'aller-retour fréquence et indice, la forme des bornes de bandes et la propriété de
 				 *        Princen-Bradley des fenêtres sinus et KBD.
 				 * @return true si tout concorde.

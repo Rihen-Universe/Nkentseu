@@ -25,6 +25,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkOpusDecoder
 		 * @brief Le décodeur Opus d'un flux : l'état de SILK, de ses rééchantillonneurs et de CELT, gardé d'un paquet
 		 *        à l'autre.
 		 * @ingroup MediaModule
@@ -42,6 +43,7 @@ namespace nkentseu {
 				int32 mPrevMode = -1; // mode de la trame précédente (reset CELT au changement)
 
 				/**
+				 * @fn Init
 				 * @brief Prépare le décodeur pour un flux.
 				 * @param channels Le nombre de canaux de sortie (1 ou 2).
 				 */
@@ -50,6 +52,7 @@ namespace nkentseu {
 				// Décode un paquet Opus → PCM int16 48 kHz (entrelacé si stéréo).
 				// Renvoie le nombre total de valeurs int16 écrites (échantillons × canaux).
 				/**
+				 * @fn DecodePacket
 				 * @brief Décode un paquet en PCM int16 à 48 kHz, entrelacé en stéréo.
 				 * @param data Le paquet.
 				 * @param len Sa taille en octets.
@@ -61,6 +64,7 @@ namespace nkentseu {
 				int32 DecodePacket(const uint8 *data, int32 len, int16 *out48);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Décode un paquet CELT seul de silence forgé (20 ms, mono) et vérifie le nombre d'échantillons.
 				 * @return true si le décodage rend 960 échantillons.
 				 */

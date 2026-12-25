@@ -19,6 +19,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkSilkResampler
 		 * @brief L'état d'un rééchantillonneur SILK du décodeur.
 		 * @ingroup MediaModule
 		 */
@@ -37,6 +38,7 @@ namespace nkentseu {
 
 				// Décodeur : Fs_in ∈ {8000,12000,16000}, Fs_out ∈ {…,24000,48000}.
 				/**
+				 * @fn Init
 				 * @brief Prépare le rééchantillonneur et choisit le mode : copie, suréchantillonnage 2x exact,
 				 *        IIR puis FIR, ou sous-échantillonnage.
 				 * @param Fs_Hz_in La fréquence d'entrée (8000, 12000 ou 16000).
@@ -45,6 +47,7 @@ namespace nkentseu {
 				void Init(int32 Fs_Hz_in, int32 Fs_Hz_out);
 				// Rééchantillonne inLen échantillons → out (inLen*Fs_out/Fs_in échantillons).
 				/**
+				 * @fn Process
 				 * @brief Rééchantillonne inLen échantillons ; out en reçoit inLen x Fs_out / Fs_in.
 				 * @param out Reçoit les échantillons de sortie.
 				 * @param in Les échantillons d'entrée.
@@ -56,6 +59,7 @@ namespace nkentseu {
 				void Process(int16 *out, const int16 *in, int32 inLen);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Vérifie que 16 vers 48 kHz choisit le mode IIR puis FIR avec un délai de 7, et rend trois
 				 *        fois plus d'échantillons, bornés et déterministes.
 				 * @return true si tout concorde.

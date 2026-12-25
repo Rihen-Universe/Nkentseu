@@ -19,12 +19,14 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkVideoConverter
 		 * @brief Convertit une séquence d'images ou un AVI MJPEG en vidéo (fonctions statiques).
 		 * @ingroup MediaModule
 		 */
 		struct NkVideoConverter {
 			public:
 				/**
+				 * @fn ImageSequenceToVideo
 				 * @brief Encode une séquence d'images numérotées en une vidéo ; la séquence s'arrête à la première image
 				 *        illisible.
 				 * @param prefix Début du nom de chaque image (« frame_ »).
@@ -43,6 +45,7 @@ namespace nkentseu {
 												  int32 quality = 90);
 
 				/**
+				 * @fn MjpegAviToVideo
 				 * @brief Réencode un AVI MJPEG vers un autre format (chaque JPEG est décodé par NKImage).
 				 * @param aviPath Le fichier AVI MJPEG à lire.
 				 * @param outPath Fichier de sortie ; son extension choisit le format.

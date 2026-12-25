@@ -21,6 +21,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkAacDequant
 		 * @brief La déquantification d'un canal AAC.
 		 * @ingroup MediaModule
 		 */
@@ -30,6 +31,7 @@ namespace nkentseu {
 				// l'échelle, désentrelacé par fenêtre. Les bandes intensity/PNS reçoivent 0
 				// (traitées par la brique stéréo/bruit).
 				/**
+				 * @fn Apply
 				 * @brief Produit le spectre déquantifié, mis à l'échelle et désentrelacé d'un canal.
 				 * @param ics Le canal lu.
 				 * @param specOut 1024 flottants ; les bandes d'intensité et PNS reçoivent 0, traitées ensuite par le
@@ -38,6 +40,7 @@ namespace nkentseu {
 				static void Apply(const NkAacIcs &ics, float32 *specOut);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Vérifie la déquantification d'une bande longue synthétique pour deux facteurs d'échelle, et
 				 *        les positions du désentrelacement court.
 				 * @return true si tout concorde.

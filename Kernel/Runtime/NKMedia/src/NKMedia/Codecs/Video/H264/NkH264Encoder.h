@@ -29,6 +29,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkH264Encoder
 		 * @brief L'encodeur H.264 : ouvrir un fichier, écrire des trames, fermer ; pistes audio et sous-titres en
 		 *        MP4 et MOV.
 		 * @ingroup MediaModule
@@ -38,6 +39,7 @@ namespace nkentseu {
 				// Ouvre `path` (.h264/.264 élémentaire Annex-B). `qp` 0..51 (petit = meilleure qualité).
 				// `gop` = intervalle entre images IDR (les autres sont des P inter-frame). gop=1 → tout IDR.
 				/**
+				 * @fn Open
 				 * @brief Ouvre un fichier de sortie : MP4 si le chemin finit par .mp4 ou .mov, sinon flux élémentaire
 				 *        Annex-B.
 				 * @param path Le chemin du fichier.
@@ -57,6 +59,7 @@ namespace nkentseu {
 
 				// Encode une trame (pixels haut-en-bas) comme image IDR (I-slice) et l'écrit.
 				/**
+				 * @fn WriteFrame
 				 * @brief Encode une trame (lignes de haut en bas) et l'écrit, en IDR ou en P selon le GOP.
 				 * @param pixels Les pixels de la trame.
 				 * @param fmt Le format des pixels.
@@ -67,6 +70,7 @@ namespace nkentseu {
 				bool WriteFrame(const uint8 *pixels, NkVideoInputFormat fmt);
 				// (23/10) La prochaine trame encodee sera une image IDR (le direct en veut une toutes les 2 s).
 				/**
+				 * @fn ForceKeyFrame
 				 * @brief Force une image IDR à la prochaine trame (le direct en veut une toutes les 2 s).
 				 */
 				void ForceKeyFrame() {
@@ -74,12 +78,14 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Close
 				 * @brief Termine le fichier et libère les tampons.
 				 * @return false si l'encodeur n'était pas ouvert.
 				 */
 				bool Close();
 
 				/**
+				 * @fn IsOpen
 				 * @brief Dit si l'encodeur est ouvert.
 				 * @return true entre Open et Close.
 				 */
@@ -87,6 +93,7 @@ namespace nkentseu {
 					return mOpen;
 				}
 				/**
+				 * @fn FrameCount
 				 * @brief Le nombre de trames encodées.
 				 * @return Le compteur de trames.
 				 */
@@ -97,6 +104,7 @@ namespace nkentseu {
 				// Pistes audio PCM (mode .mp4/.mov) : LPCM 16 bits. Plusieurs pistes = choix de langue.
 				// `lang3` = code ISO-639-2 (ex "fre","eng") ou nullptr. Renvoie l'index de piste.
 				/**
+				 * @fn AddAudioTrack
 				 * @brief Ajoute une piste audio LPCM 16 bits (MP4 et MOV seulement) ; plusieurs pistes donnent le
 				 *        choix de la langue.
 				 * @param sampleRate La fréquence d'échantillonnage.
@@ -106,6 +114,7 @@ namespace nkentseu {
 				 */
 				int32 AddAudioTrack(int32 sampleRate, int32 channels, const char *lang3 = nullptr);
 				/**
+				 * @fn WriteAudioPcm
 				 * @brief Ajoute des échantillons entrelacés à une piste audio ; sans effet hors MP4.
 				 * @param trackIdx L'indice de la piste.
 				 * @param interleaved Les échantillons entrelacés.
@@ -114,12 +123,14 @@ namespace nkentseu {
 				void WriteAudioPcm(int32 trackIdx, const int16 *interleaved, uint32 frames);
 				// Pistes sous-titres (tx3g) : plusieurs = choix de langue.
 				/**
+				 * @fn AddSubtitleTrack
 				 * @brief Ajoute une piste de sous-titres tx3g (MP4 et MOV seulement).
 				 * @param lang3 Le code ISO 639-2, ou nullptr.
 				 * @return L'indice de la piste ; -1 hors MP4.
 				 */
 				int32 AddSubtitleTrack(const char *lang3 = nullptr);
 				/**
+				 * @fn AddSubtitle
 				 * @brief Ajoute un sous-titre à une piste ; sans effet hors MP4.
 				 * @param trackIdx L'indice de la piste.
 				 * @param utf8 Le texte en UTF-8.
@@ -131,6 +142,7 @@ namespace nkentseu {
 				// Debug/validation : dumpe la reconstruction (YUV420 planar, recadrée) de chaque trame
 				// dans `path`, pour comparaison bit-à-bit avec la sortie d'un décodeur de référence.
 				/**
+				 * @fn EnableReconDump
 				 * @brief Écrit la reconstruction de chaque trame (YUV 4:2:0 planaire, recadré) dans un fichier, pour
 				 *        la comparer au bit près à un décodeur de référence.
 				 * @param path Le chemin du fichier.
@@ -141,6 +153,7 @@ namespace nkentseu {
 				// Auto-test : encode un dégradé en mémoire, vérifie que le flux commence par SPS/PPS/IDR
 				// et que le round-trip prédiction+résidu reconstruit l'image à un PSNR élevé.
 				/**
+				 * @fn SelfTest
 				 * @brief Encode un dégradé en mémoire, vérifie que le flux commence par SPS, PPS et IDR, et que la
 				 *        reconstruction atteint un PSNR élevé.
 				 * @return true si le test passe.
@@ -150,6 +163,7 @@ namespace nkentseu {
 				// (23/10) OU PART LE TEMPS : des chronos par phase, cumules sur toutes les trames, poses
 				// seulement si EnableProfile(true) (sinon aucun appel d'horloge). Lus par NKMediaTest --mesure-h264.
 				/**
+				 * @struct Profile
 				 * @brief Où part le temps : des chronos par phase, cumulés sur toutes les trames, posés seulement
 				 *        si EnableProfile(true) (sinon aucun appel d'horloge). Lus par NKMediaTest --mesure-h264.
 				 */
@@ -168,6 +182,7 @@ namespace nkentseu {
 				};
 
 				/**
+				 * @fn EnableProfile
 				 * @brief Active ou coupe la mesure du temps par phase.
 				 * @param oui true pour mesurer.
 				 */
@@ -176,6 +191,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ReadProfile
 				 * @brief Les temps cumulés par phase.
 				 * @return Le profil mesuré.
 				 */

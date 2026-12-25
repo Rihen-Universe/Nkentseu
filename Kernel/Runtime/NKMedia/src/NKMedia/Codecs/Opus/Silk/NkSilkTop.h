@@ -24,6 +24,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkSilkTop
 		 * @brief Le décodeur de paquets SILK : canal milieu (ou mono), canal des côtés et état stéréo, gardés
 		 *        d'un paquet à l'autre.
 		 * @ingroup MediaModule
@@ -39,6 +40,7 @@ namespace nkentseu {
 				int32 stereo = 0;
 
 				/**
+				 * @fn Init
 				 * @brief Prépare un décodeur mono.
 				 * @param fs_kHz La fréquence interne en kHz (8, 12 ou 16).
 				 * @param nb_subfr Le nombre de sous-trames (2 ou 4).
@@ -47,6 +49,7 @@ namespace nkentseu {
 					Init(fs_kHz, nb_subfr, 1);
 				}
 				/**
+				 * @fn Init
 				 * @brief Prépare le décodeur ; en stéréo, prépare aussi le canal des côtés et remet l'état stéréo
 				 *        à zéro.
 				 * @param fs_kHz La fréquence interne en kHz.
@@ -64,6 +67,7 @@ namespace nkentseu {
 				// renvoie le nombre total d'int16 écrits.
 				// ⚠️ Suppose un flux SANS FEC (LBRR = 0).
 				/**
+				 * @fn DecodePacket
 				 * @brief Décode un paquet SILK de nFramesPerPacket trames en PCM au débit interne.
 				 * @param rd Le décodeur à plage.
 				 * @param nFramesPerPacket Le nombre de trames du paquet.
@@ -78,6 +82,7 @@ namespace nkentseu {
 				int32 DecodePacket(NkOpusRangeDecoder &rd, int32 nFramesPerPacket, int16 *out);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Encode un en-tête (VAD, LBRR nul) et des trames, décode le paquet et vérifie le résultat.
 				 * @return true si tout concorde.
 				 */

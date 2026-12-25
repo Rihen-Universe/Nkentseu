@@ -19,6 +19,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkCeltLaplace
 		 * @brief Le codage d'une valeur signée suivant une loi de Laplace discrète.
 		 * @ingroup MediaModule
 		 */
@@ -26,6 +27,7 @@ namespace nkentseu {
 			public:
 				// Décode une valeur signée de loi de Laplace. `fs` = P(0) initiale (Q15), `decay` = décroissance.
 				/**
+				 * @fn Decode
 				 * @brief Décode une valeur signée de loi de Laplace.
 				 * @param dec Le décodeur à plage.
 				 * @param fs La probabilité initiale de 0, en Q15.
@@ -35,6 +37,7 @@ namespace nkentseu {
 				static int32 Decode(NkOpusRangeDecoder &dec, uint32 fs, int32 decay);
 				// Encode `value` (peut être clampé → écrit la valeur réellement codée dans *value).
 				/**
+				 * @fn Encode
 				 * @brief Encode une valeur ; si elle dépasse ce que la loi peut coder, elle est bornée.
 				 * @param enc Le codeur à plage.
 				 * @param value La valeur à coder ; reçoit la valeur réellement codée.
@@ -44,6 +47,7 @@ namespace nkentseu {
 				static void Encode(NkOpusRangeEncoder &enc, int32 *value, uint32 fs, int32 decay);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Code puis décode des valeurs, grandes comprises, et vérifie que le décodeur rend la valeur
 				 *        réellement codée.
 				 * @return true si l'aller-retour est exact.
