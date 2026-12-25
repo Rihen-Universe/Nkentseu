@@ -31,7 +31,8 @@
  * @brief Le verrou de portée (RAII) : verrouille à la construction, déverrouille à la destruction.
  * @ingroup ThreadingUtilities
  * @note Exemple compilé : Docs/exemples/System/NKThreading/verrous.cpp
- * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkScopedLock.md
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/verrou_portee.cpp (les fragments de a_compiler/NkScopedLock.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkScopedLock.md (trace des fragments)
  */
 
 #pragma once

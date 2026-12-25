@@ -1,0 +1,12 @@
+compteur après 4 fils de 500 incréments : 2000
+mises à jour sous NkSpinLock : 2000
+valide : oui (valeur 10), invalide : non, périmée : non
+mutex rendu après les trois retours : oui
+ressources A et B : 1 1, mutex A libre : oui, mutex B libre : oui
+trois types de mutex, une fonction : 111
+manuel sans erreur : compteur 1, mutex libre : oui
+manuel avec erreur : mutex libre : non (Unlock oublié)
+RAII : compteur 1, mutex libre dans les deux cas : oui
+somme des 4 éléments retirés : 100
+sommes : 55 55 55
+valeur critique 42, utilisée 42, compteur générique 2

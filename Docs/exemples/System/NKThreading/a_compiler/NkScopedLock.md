@@ -6,6 +6,23 @@ Déplacés le 24/12/2026 depuis la fin de `Kernel/System/NKThreading/src/NKThrea
 compilé : chaque bloc est un fragment, à vérifier avant usage. Les compiler et les ranger avec les exemples
 compilés du module reste à faire.
 
+**Compilés le 25/12/2026 : `../verrou_portee.cpp`** (sortie vérifiée par `../verrou_portee.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- `NkScopedLock<T>` sans qualification est ambigu après `using namespace nkentseu::threading;` (NKCore a le même
+  nom, en alias) : l'exemple écrit `threading::NkScopedLock<T>` (le compilateur refuse sinon : mesuré) ;
+- `NkSpinLock.h` n'est pas « hypothétique » : il existe, avec `Lock()` et `Unlock()` ;
+- exemple 4 : `std::runtime_error`, `std::vector`, `at()` : la bibliothèque standard n'entre pas dans le code
+  Nkentseu, qui ne lève pas d'exceptions ; l'exemple compilé montre la même garantie (verrou rendu à chaque sortie
+  de fonction) par les retours anticipés de l'exemple 3 et par l'exemple 7 ;
+- exemple 6 : `std::function` remplacée par un paramètre de modèle appelable ;
+- exemple 7 : la version manuelle oubliant `Unlock()` est réellement exécutée : le mutex reste pris (mesuré), puis
+  rendu à la main pour finir proprement ;
+- exemple 8 : `NkConditionVariable::WaitUntil` prend un `NkScopedLockMutex`, pas un `NkLockGuard` (le compilateur
+  refuse : « no matching member function ») ; `std::queue` et `std::move` : `NkVector` à la place ;
+- exemples 9 et 10 : `std::vector`, `ProcessItem`, `GetSharedData`, `UpdateData` et les autres noms non définis sont
+  remplacés par de petits corps réels ; `NkLockGuard _(mutex)` non reproduit (le nom `_` seul n'est pas un défaut).
+
 ```cpp fragment
 // ---------------------------------------------------------------------
 // Exemple 1 : Usage basique avec NkMutex (alias NkLockGuard)
