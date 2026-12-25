@@ -10,6 +10,14 @@ Ce fichier centralise la configuration globale du framework NKCore.
 
 ## Exemple 1 : Configuration de build via CMake
 
+**Compilés le 25/12/2026 : `../configuration.cpp`** (sortie vérifiée par `../configuration.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+Les fragments 1 (CMake), 4 (script Python de validation) et 5 (générateur de documentation avec `<fstream>`, `<regex>` et `std::ofstream`) ne sont pas du C++ Nkentseu exécutable ; ils sont dans la page à titre d'illustration.
+`NKENTSEU_IS_DEBUG`, `NKENTSEU_ENABLE_PROFILING_ONLY`, `NKCore/NkFoundationLog.h` (le vrai chemin est `NKPlatform/NkFoundationLog.h`) et `NKCore/NkSystemInfo.h` n'existent pas. Le mode se teste avec `NKENTSEU_DEBUG` / `NKENTSEU_RELEASE`, qui sont exclusifs.
+`bool x = defined(NKENTSEU_ENABLE_SIMD);` du fragment 3 ne compile pas : `defined` ne s'écrit que dans un `#if`.
+Les valeurs de la configuration (niveau de journal, assertions) dépendent du mode de construction : un test ne doit comparer que des invariants, comme le fait l'exemple.
+
 ```cpp fragment
 # CMakeLists.txt - Configuration du projet
 

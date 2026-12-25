@@ -27,7 +27,8 @@
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La configuration globale de NKCore : options activées ou non, valeurs par défaut, mode de construction.
  * @ingroup CoreModule
- * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkConfig.md
+ * @note Exemple compilé : Docs/exemples/Foundation/NKCore/configuration.cpp (les fragments de a_compiler/NkConfig.md)
+ * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkConfig.md (trace des fragments)
  */
 
 #pragma once

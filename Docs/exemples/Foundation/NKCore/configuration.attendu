@@ -1,0 +1,13 @@
+niveau de journal décrit : oui
+fils décrits : oui
+DEBUG et RELEASE ne sont pas définis ensemble : oui
+au moins un des deux modes est défini : oui
+niveau de journal entre 0 et 5 : oui
+alignement par défaut : 16 (SIMD actif)
+alignement mesuré cohérent : oui
+assertions actives seulement en débogage : oui
+taille de page par défaut : 4096 octets
+capacité initiale d'un NkVector : 8, facteur de croissance : 1.5
+capacité initiale d'une table : 16, charge maximale : 0.75
+capacité par défaut d'un texte : 64, taille du stockage en place : 23
+PI = 3.14159
