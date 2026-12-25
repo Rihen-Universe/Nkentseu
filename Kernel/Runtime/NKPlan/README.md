@@ -64,6 +64,10 @@ Construire et lancer l'exemple, depuis la racine du dépôt :
 NK_DOC_EXEMPLES=1 jenga build --target NkDocEx_NKPlan_maison --config Debug
 ```
 
+Le 25/12, l'exemple a été construit (0 avertissement) et exécuté depuis la racine : code 0, sortie identique à
+`maison.attendu`. Son édition de liens demande NKMath, que NKPlan appelle : `Docs/exemples/NkDocExemples.jenga` le
+donne (`_DEPS_EN_PLUS`) ; sans cette ligne, les références à `NkSin`, `NkCos`, `NkSqrt`, `NkAsin` restent indéfinies.
+
 ## Noms en anglais (24/12/2026)
 
 Les noms du code sont passés en anglais par `Tools/EnglishNaming/nk_rename.py` avec la table
@@ -73,12 +77,21 @@ format `.nkplan` (`piece`, `porte`, `regle`...) et les valeurs de `NK_PLAN_MUTAT
 des données, pas des noms du code. Les objets compilés sont identiques avant et après, au nom près, et le banc rend la
 même sortie.
 
+Le 25/12, la refonte a été reportée sur le code venu de main après elle (la fenêtre NKPlan.exe) : les emprises au sol
+sorties du plan de masse (`NkPlanFootprints`, `NkPlanBuildingFootprint`), le trou mesuré par bloc de pièces et sa
+contre-épreuve (`NK_PlanMutation_Hole_Single_Box`, `NK_PLAN_MUTATION=trou_boite_unique`). Ces noms sont en fin de
+`rename_NKPlan.tsv`, dont la portée des noms publics couvre aussi les en-têtes et les appelants : rejouée sur main,
+la table met aussi à jour l'application `Applications/NKPlan`.
+
 ## Construction et tests
 
 ```bash
 jenga build --target NKPlanBanc --config Debug
-Build/Bin/Debug-Windows/NKPlan/NKPlanBanc.exe          # 74 contrôles, tous OK
+Build/Bin/Debug-Windows/NKPlan/NKPlanBanc.exe          # 75 contrôles, tous OK
 bash Kernel/Runtime/NKPlan/banc/contre_epreuves.sh Debug   # chaque mutation doit rendre le banc rouge
 ```
+
+Le 25/12 : 75 OK, 0 ROUGE (dont `regle_trou_par_bloc`) ; `contre_epreuves.sh` : les 57 mutations rouges, le banc
+vert sans mutation.
 
 Le banc se lance depuis la racine du dépôt.
