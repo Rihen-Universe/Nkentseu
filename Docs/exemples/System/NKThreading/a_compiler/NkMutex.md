@@ -6,6 +6,20 @@ Déplacés le 24/12/2026 depuis la fin de `Kernel/System/NKThreading/src/NKThrea
 compilé : chaque bloc est un fragment, à vérifier avant usage. Les compiler et les ranger avec les exemples
 compilés du module reste à faire.
 
+**Compilés le 25/12/2026 : `../mutex.cpp`** (sortie vérifiée par `../mutex.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- `std::vector`, `std::queue`, `std::move` : la bibliothèque standard n'entre pas dans le code Nkentseu ;
+  `NkVector` et `traits::NkMove` à la place ;
+- exemple 2 : `NKCore/NkLogger.h` n'existe pas, ni `NK_LOG_WARNING` (c'est `NK_LOG_WARN(logger, ...)`, dans
+  `NKLogger`) ; l'exemple écrit par `NkPrintln` ;
+- exemple 3 : `NkScopedLockMutex` ne prend qu'un `NkMutex` ; pour un `NkRecursiveMutex`, c'est
+  `threading::NkScopedLock<NkRecursiveMutex>` (le `threading::` est nécessaire : `NKCore` a aussi un `NkScopedLock`) ;
+- exemple 5 : `NkConditionVariable::Wait(verrou, prédicat)` n'existe pas ; c'est `WaitUntil(verrou, prédicat)` ;
+- exemple 6 : une configuration CMake, périmée (`NKThreading` se construit par Jenga) ; écartée ;
+- les fonctions et types laissés indéfinis (`PerformCriticalOperation`, `NeedsExtendedProcessing`, `Item`, `Data`)
+  sont remplacés par de petits corps réels, pour que chaque extrait tourne et dise ce qu'il fait.
+
 ```cpp fragment
 // ---------------------------------------------------------------------
 // Exemple 1 : Protection basique d'une ressource partagée

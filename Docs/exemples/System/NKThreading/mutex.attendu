@@ -1,0 +1,9 @@
+300 valeurs produites par 3 fils, somme 315150
+TryLockFor(20) pendant que le mutex est tenu : délai écoulé
+TryLockFor(20) quand il est libre : obtenu
+total du lot : 100
+dans Poursuivre, libre pour un autre fil : non
+après Poursuivre, libre pour un autre fil : oui
+retirés dans l'ordre : 1 2 3 4 5
+LireAvecGarde(-1) = 0, LireAvecGarde(21) = 42
+mutex rendu après le retour anticipé : oui
