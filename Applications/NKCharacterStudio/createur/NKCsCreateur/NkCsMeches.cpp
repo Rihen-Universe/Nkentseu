@@ -11,6 +11,7 @@
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKCore/Text/NkSortie.h"
 #include "NKCsCreateur/NkCsMaillage.h"
+#include "NKCsCreateur/NkCsNattes.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKGeometry/NkGeoTexte.h"
 #include "NKMath/NkFunctions.h"
@@ -282,6 +283,21 @@ namespace nkentseu {
 					return false;
 				}
 				const char *cle = j[0];
+				// (25/12, lot 3) les deux options des nattes, en mots
+				if (Egal(cle, "nattes_avant") || Egal(cle, "entree_meches")) {
+					const char *v = j[1];
+					const bool nattes = Egal(cle, "nattes_avant");
+					uint32 &o = nattes ? c.nattesAvant : c.entreeMeches;
+					if (Egal(v, nattes ? "devant" : "commun") || Egal(v, "0"))
+						o = 0u;
+					else if (Egal(v, nattes ? "derriere" : "proche") || Egal(v, "1"))
+						o = 1u;
+					else {
+						NkPrintfSortie("[meches] ECHEC : %s ligne %u : %s inconnu (%s)\n", chemin, L.numero, cle, v);
+						return false;
+					}
+					continue;
+				}
 				if (Egal(cle, "raie")) {
 					const char *v = j[1];
 					if (Egal(v, "epi") || Egal(v, "0"))
@@ -335,6 +351,12 @@ namespace nkentseu {
 				else if (Egal(cle, "variation_couleur")) c.variationCouleur = f;
 				else if (Egal(cle, "gris")) c.gris = f;
 				else if (Egal(cle, "graine")) c.graine = e;
+				else if (Egal(cle, "nattes")) c.nattes = e;
+				else if (Egal(cle, "natte_type")) c.natteType = e;
+				else if (Egal(cle, "largeur_natte")) c.largeurNatte = f;
+				else if (Egal(cle, "pas_natte")) c.pasNatte = f;
+				else if (Egal(cle, "affinement_natte")) c.affinementNatte = f;
+				else if (Egal(cle, "queue_natte")) c.queueNatte = f;
 				else {
 					NkPrintfSortie("[meches] ECHEC : %s ligne %u : cle inconnue (%s)\n", chemin, L.numero, cle);
 					return false;
@@ -394,7 +416,8 @@ namespace nkentseu {
 		// =============================================================================================================
 		// (24/12) le coeur de --meches, separe de la lecture et de l'ecriture des fichiers pour que la fenetre du studio
 		// l'appelle sur le corps qu'elle vient de construire (le code de la chaine n'a pas change)
-		bool NkCsPousserMeches(NkCsMaillage &m, const NkCsCoiffure &k, NkCsMechesCalculees &out, char *pq, uint32 cap) {
+		bool NkCsPousserMeches(NkCsMaillage &m, const NkCsCoiffure &k, NkCsMechesCalculees &out, char *pq, uint32 cap,
+							   NkCsNattesInfo *nattes) {
 			Crane c;
 			if (!RepereCrane(m, c)) {
 				NkSnprintf(pq, cap, "pas de crane lisible a 9 cm sous le sommet");
@@ -461,6 +484,36 @@ namespace nkentseu {
 			if (N == 0u) {
 				NkSnprintf(pq, cap, "aucune racine");
 				return false;
+			}
+
+			// ---- (25/12, lot 3) les nattes : les racines sont tressees (NkCsNattes.cpp) au lieu des guides et des boucles
+			if (k.nattes > 0u) {
+				NkCsNattesReglages rg;
+				rg.nombre = k.nattes;
+				rg.type = k.natteType;
+				rg.largeur = k.largeurNatte;
+				rg.pas = k.pasNatte;
+				rg.affinement = k.affinementNatte;
+				rg.queue = k.queueNatte;
+				rg.avantDerriere = k.nattesAvant == 1u;
+				rg.entreeProche = k.entreeMeches == 1u;
+				NkCsRepereCrane rc;
+				rc.cx = c.cx;
+				rc.cz = c.cz;
+				rc.ax = c.ax;
+				rc.az = c.az;
+				rc.ys = c.ys;
+				NkCsNattesInfo local;
+				if (!NkCsTresser(m, k, rg, rc, rac, nrm, (uint64)k.graine, out, nattes ? *nattes : local, pq, cap))
+					return false;
+				out.aireUtile = aireUtile;
+				out.aire = aire;
+				out.craneCx = c.cx;
+				out.craneCz = c.cz;
+				out.craneAx = c.ax;
+				out.craneAz = c.az;
+				out.craneYs = c.ys;
+				return true;
 			}
 
 			// ---- 4. les guides ------------------------------------------------------------------------------------
@@ -814,8 +867,9 @@ namespace nkentseu {
 			if (!m.Charger(corps))
 				return 2;
 			NkCsMechesCalculees r;
+			NkCsNattesInfo nattes;
 			char pq[256] = {0};
-			if (!NkCsPousserMeches(m, k, r, pq, sizeof(pq))) {
+			if (!NkCsPousserMeches(m, k, r, pq, sizeof(pq), &nattes)) {
 				NkPrintfSortie("[meches] ECHEC : %s : %s\n", corps, pq);
 				return 2;
 			}
@@ -833,6 +887,24 @@ namespace nkentseu {
 			if (!NkCsEcrireMeches(sortie, r)) {
 				NkPrintfSortie("[meches] ECHEC : %s non ecrit\n", sortie);
 				return 2;
+			}
+			// (25/12, lot 3) les nattes a cote : <sortie sans .nkmeches>_nattes.txt
+			if (nattes.nombre > 0u) {
+				char chemin[600];
+				usize l = 0u;
+				while (sortie[l] && l + 1u < sizeof(chemin)) {
+					chemin[l] = sortie[l];
+					++l;
+				}
+				chemin[l] = 0;
+				if (l > 9u && Egal(chemin + l - 9u, ".nkmeches"))
+					chemin[l - 9u] = 0;
+				char complet[640];
+				NkSnprintf(complet, sizeof(complet), "%s_nattes.txt", chemin);
+				if (!NkCsEcrireNattes(complet, nattes)) {
+					NkPrintfSortie("[meches] ECHEC : %s non ecrit\n", complet);
+					return 2;
+				}
 			}
 			if (obj && *obj) {
 				Octets t;

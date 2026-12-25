@@ -21,7 +21,11 @@ namespace nkentseu {
 		namespace {
 
 			constexpr uint32 S = 24u;			///< echantillons le long d'une carte (et d'une meche reechantillonnee)
-			constexpr uint32 D = 12u;			///< reels du descripteur d'une meche (quatre points)
+			/// reels du descripteur d'une meche : quatre points, et (25/12, lot 3) la longueur de son trajet. Sur les nattes
+			/// collees, des meches de longueurs tres differentes (entrees tot ou tard dans la natte) tombaient dans la meme
+			/// carte : leur moyenne, prise a la meme fraction de longueur, raccourcissait la ligne du milieu (C4 0,89,
+			/// banc_nattes3). Avant : 12 (les quatre points seuls).
+			constexpr uint32 D = 13u;
 			constexpr uint32 ATLAS = 4096u;		///< cote de l'atlas (pixels)
 			constexpr uint32 TRACEES = 24u;		///< meches tracees au plus dans la tuile d'une carte (voir l'atlas)
 			constexpr uint32 MIN_MEMBRES = 8u;	///< un groupe plus petit est dissous dans les groupes voisins
@@ -378,6 +382,12 @@ namespace nkentseu {
 					desc[(usize)D * i + 3u * a + 1u] = q.y;
 					desc[(usize)D * i + 3u * a + 2u] = q.z;
 				}
+			for (uint32 i = 0u; i < n; ++i) {
+				float32 trajet = 0.f; // la longueur du trajet (meche lissee sur une spire s'il y a des boucles)
+				for (uint32 j = 1u; j < S; ++j)
+					trajet += NkCsLong(ech[(usize)S * i + j] - ech[(usize)S * i + j - 1u]);
+				desc[(usize)D * i + 12u] = trajet;
+			}
 			// la contre-epreuve « longueur » : la ligne du milieu s'arrete a 60 % (le regroupement ne change pas)
 			const float32 tmax = mLongueur ? 0.6f : 1.f;
 			if (mLongueur)

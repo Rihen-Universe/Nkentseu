@@ -1,0 +1,16 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# (25/12/2026) une coiffure du studio : cle valeur (voir createur/NKCsCreateur/NkCsMeches.h et NkCsNattes.h)
+# nattes pendantes a trois brins (une natte par section du cuir chevelu), brun tres fonce
+longueur 0.30
+variation 0.08
+gravite 1
+soulevement 0.25
+densite 120
+nattes 60
+natte_type 0
+largeur_natte 0.012
+pas_natte 0.010
+affinement_natte 0.45
+eumelanine 6
+pheomelanine 0.3
+graine 3

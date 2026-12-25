@@ -27,7 +27,11 @@ NKCsCreateur --cartes <corps.obj> <meches.nkmeches> <sortie.obj> [nombre de cart
   une carte pour 80 mèches (entre 64 et 1024). Avec la `.nkcoiffure`, les mèches sont lissées sur une spire avant la
   ligne du milieu : la carte suit le trajet, sa texture porte les boucles.
 
-Les coiffures livrées sont dans `../donnees/coiffures/` (raide et longue, ondulée, bouclée, crépue).
+Les coiffures livrées sont dans `../donnees/coiffures/` (raide et longue, ondulée, bouclée, crépue, et depuis le lot 3
+nattes pendantes et nattes collées). Une coiffure à nattes (`nattes` > 0) tresse ses mèches au lieu de les peigner :
+clés `nattes`, `natte_type` (0 pendantes, 1 collées), `largeur_natte`, `pas_natte` (entre deux croisements),
+`affinement_natte`, `queue_natte` ; `--meches` écrit alors aussi `<sortie>_nattes.txt` (la ligne de chaque natte et
+les mèches de ses trois brins).
 
 ## Un fichier, un rôle
 
@@ -38,6 +42,7 @@ Les coiffures livrées sont dans `../donnees/coiffures/` (raide et longue, ondul
 | `NKCsCreateur/NkCsMeches.h/.cpp` | la coiffure : repère du crâne, ligne des cheveux, racines, guides, touffes, boucles, couleur |
 | `NKCsCreateur/NkCsApercu.h/.cpp` | l'aperçu : corps en tampon de profondeur, mèches éclairées (Kajiya et Kay), cartes en coupe alpha |
 | `NKCsCreateur/NkCsCartes.h/.cpp` | les cartes : groupes de mèches (k-moyennes), ruban moyen, largeur par composantes principales, atlas |
+| `NKCsCreateur/NkCsNattes.h/.cpp` | les nattes : sections ou bandes du cuir chevelu, ligne de natte, tresse à trois brins |
 
 La chaîne de calcul est décrite pas à pas en tête de `NkCsMeches.h`.
 
@@ -57,3 +62,7 @@ passent par `NK_CS_MECHES_MUTATION` (collision, visage, boucle, gravite, couleur
 
 Lot 2, les cartes : `criteres_cartes.json` et `banc_cartes.py` au même endroit ; contre-épreuves par
 `NK_CS_CARTES_MUTATION` (largeur, poussee, longueur, uv, atlas).
+
+Lot 3, les nattes : `criteres_nattes.json` et `banc_nattes.py` ; contre-épreuves par `NK_CS_MECHES_MUTATION`
+(natte_phase, natte_serre, natte_crane, natte_epaisseur, natte_raie). Les bancs lisent le dossier des corps de test dans
+`NK_CS_TETES`.
