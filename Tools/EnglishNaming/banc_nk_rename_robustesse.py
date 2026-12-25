@@ -10,6 +10,8 @@ Banc de nk_rename.py : trois défauts relevés le 25/12 (outil de migration, NKR
 3. `--file-table` : une unité renommée depuis l'écriture de la base y figure sous son ANCIEN nom ; avec la
    table des fichiers, elle reprend ses propres arguments (ici `-DNK_VUE=1`), et le code sous `#if` est
    renommé par le compilateur. Sans la table, l'unité prend les arguments d'une voisine, sans la définition.
+4. `@param <ancien>` suit le renommage d'un paramètre dans le bloc de documentation de SA fonction (`/** */` ou
+   lignes `///`), `@param[in]` compris ; le même mot ailleurs (prose, bloc d'une autre fonction hors table) reste.
 
 Usage : python banc_nk_rename_robustesse.py [--tool chemin/nk_rename.py]
 Code de sortie 0 si tout est conforme, 1 sinon.
@@ -127,6 +129,47 @@ def main():
         verdict(run.returncode == 0, f"--file-table : l'outil rend {run.returncode}\n{run.stdout[-400:]}{run.stderr[-600:]}")
         verdict("return s.value;" in read(os.path.join(root3, "new", "Nouveau.cpp")),
                 "--file-table : le code sous #if de l'unité renommée n'est pas renommé")
+
+        # 4. `@param <ancien>` suit le renommage d'un paramètre, dans le bloc de SA fonction seulement.
+        root4 = os.path.join(work, "arbre4")
+        header4 = ("#pragma once\n"
+                   "/**\n"
+                   " * @brief Ouvre un fichier ; le chemin est lu tel quel.\n"
+                   " * @param chemin Le chemin du fichier.\n"
+                   " * @param[in] mode Le mode d'ouverture.\n"
+                   " */\n"
+                   "bool Ouvrir(const char *chemin, int mode);\n"
+                   "/// @param chemin Le chemin, dans une autre fonction (hors table).\n"
+                   "bool Autre(const char *chemin);\n"
+                   "/// @brief Ferme.\n"
+                   "/// @param chemin Le chemin à fermer.\n"
+                   "bool Fermer(const char *chemin);\n")
+        write(os.path.join(root4, "p", "NkP.h"), header4)
+        write(os.path.join(root4, "p", "use.cpp"),
+              "#include \"NkP.h\"\nbool Ouvrir(const char *chemin, int mode) { return chemin && mode; }\n"
+              "bool Autre(const char *chemin) { return chemin; }\nbool Fermer(const char *chemin) { return chemin; }\n")
+        db4 = os.path.join(work, "db4.json")
+        with open(db4, "w", encoding="utf-8") as handle:
+            json.dump([{"directory": slash(root4), "file": slash(os.path.join(root4, "p", "use.cpp")),
+                        "arguments": ["clang++", "-std=c++17", "-I" + slash(os.path.join(root4, "p")), "-c",
+                                      slash(os.path.join(root4, "p", "use.cpp"))]}], handle)
+        table4 = os.path.join(work, "table4.tsv")
+        write(table4, "module\tkind\told_name\tnew_name\tscope\tnote\n"
+                      "NKBanc\tparameter\tOuvrir()::chemin\tpath\tp/NkP.h\t\n"
+                      "NKBanc\tparameter\tOuvrir()::mode\topenMode\tp/NkP.h\t\n"
+                      "NKBanc\tparameter\tFermer()::chemin\tpath\tp/NkP.h\t\n")
+        run = run_tool(tool, root4, table4, db4, ["--jobs", "1"])
+        verdict(run.returncode == 0, f"@param : l'outil rend {run.returncode}\n{run.stdout[-400:]}{run.stderr[-600:]}")
+        got = read(os.path.join(root4, "p", "NkP.h")).split("\n")
+        expected = header4.split("\n")
+        expected[3] = " * @param path Le chemin du fichier."
+        expected[4] = " * @param[in] openMode Le mode d'ouverture."
+        expected[6] = "bool Ouvrir(const char *path, int openMode);"
+        expected[10] = "/// @param path Le chemin à fermer."
+        expected[11] = "bool Fermer(const char *path);"
+        for number, line in enumerate(expected):
+            actual = got[number] if number < len(got) else "(absente)"
+            verdict(actual == line, f"@param, NkP.h:{number + 1}\n  attendu : {line}\n  obtenu  : {actual}")
     finally:
         shutil.rmtree(work, ignore_errors=True)
 

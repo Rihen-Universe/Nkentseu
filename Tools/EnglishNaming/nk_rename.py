@@ -396,6 +396,45 @@ def _overloaded_targets(cursor):
     return targets
 
 
+def _doc_param_offsets(content, function_offset, old_short):
+    """
+    @brief Décalages des `@param <ancien>` du bloc de documentation collé à une fonction (25/12).
+
+    Le bloc est celui qui précède le début de la déclaration, séparé d'elle par des blancs seulement : un
+    commentaire `/** ... */` (ou `/*! ... */`), ou des lignes `///` consécutives. `@param[in] ancien` compte aussi.
+
+    @param content         Contenu du fichier, en octets.
+    @param function_offset Décalage du début de la déclaration de la fonction.
+    @param old_short       Ancien nom du paramètre.
+    @return Liste des décalages de l'ancien nom dans ce bloc (vide s'il n'y a pas de bloc).
+    """
+    end = function_offset
+    while end > 0 and content[end - 1:end] in (b" ", b"\t", b"\r", b"\n"):
+        end -= 1
+    start = -1
+    if content[max(0, end - 2):end] == b"*/":
+        opening = content.rfind(b"/*", 0, end - 2)
+        if opening >= 0 and content[opening:opening + 3] in (b"/**", b"/*!"):
+            start = opening
+    else:
+        # Lignes `///` consécutives, en remontant.
+        cursor = end
+        while True:
+            line_start = content.rfind(b"\n", 0, cursor) + 1
+            if not content[line_start:cursor].lstrip(b" \t").startswith(b"///"):
+                break
+            start = line_start
+            if line_start == 0:
+                break
+            cursor = line_start - 1
+            if cursor > 0 and content[cursor - 1:cursor] == b"\r":
+                cursor -= 1
+    if start < 0:
+        return []
+    pattern = re.compile(rb"@param(?:\[[^\]\n]*\])?[ \t]+(" + re.escape(old_short.encode("utf-8")) + rb")(?![A-Za-z0-9_])")
+    return [start + match.start(1) for match in pattern.finditer(content[start:end])]
+
+
 def _name_offset(content, offset, old_short):
     """
     @brief Décalage exact du nom à partir de la position donnée par le compilateur.
@@ -491,6 +530,16 @@ def _process_file(job):
         row = _match_row(target, rows_by_short, nk_clang, file_key)
         if row is not None:
             result["edits"][(file_key, offset)] = (spelling, row.new_name)
+            # (25/12) La déclaration d'un paramètre renommé : son `@param <ancien>` dans le bloc de documentation de
+            # SA fonction suit (un nom court comme `chemin` n'est pas distinctif, le passage des commentaires le
+            # laissait : 119 lignes reprises à la main dans NKGui, 4 dans NKVFX).
+            if cursor == target and target.kind == cindex.CursorKind.PARM_DECL:
+                function = target.semantic_parent
+                if function is not None and function.kind.is_declaration():
+                    function_file, function_offset = nk_clang.spelling_location(function.extent.start)
+                    if function_file == file_key:
+                        for comment_offset in _doc_param_offsets(read_content(file_key), function_offset, spelling):
+                            result["edits"][(file_key, comment_offset)] = (spelling, row.new_name)
         elif _match_row(target, rows_by_short, nk_clang) is None:
             # (24/12) Un homonyme hors table : ce nom ne se renomme plus comme texte.
             result["homonyms"].add(spelling)
