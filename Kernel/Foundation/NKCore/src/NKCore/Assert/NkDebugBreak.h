@@ -26,7 +26,8 @@
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Un point d'arrêt pour le débogueur, le même sur toutes les plateformes.
  * @ingroup CoreModule
- * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkDebugBreak.md
+ * @note Exemple compilé : Docs/exemples/Foundation/NKCore/point_arret.cpp (les fragments de a_compiler/NkDebugBreak.md)
+ * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkDebugBreak.md (trace des fragments)
  */
 
 #pragma once

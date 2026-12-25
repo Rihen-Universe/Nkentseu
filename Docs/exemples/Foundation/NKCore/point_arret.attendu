@@ -1,0 +1,11 @@
+après un appel correct : 0 échec(s)
+après un appel avec pointeur nul et taille 0 : 2 échec(s)
+après une taille trop grande : 3 échec(s)
+taille après 6 ajouts dans une capacité de 4 : 4
+Retirer(-1) : refusé, Retirer(1) : accepté
+taille après retrait : 3
+config valide : initialisé
+config nulle : refusé
+échecs : 1, contexte conservé : fichier présent, fonction présente
+compteur après 3 fils x 1000 et un retrait : 2999
+NKENTSEU_DEBUGBREAK_IF(false) : sans effet
