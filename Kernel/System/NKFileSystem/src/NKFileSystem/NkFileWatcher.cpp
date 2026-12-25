@@ -62,6 +62,8 @@
 #include <sys/inotify.h>
 #include <sys/select.h>
 #include <errno.h>
+#include <dirent.h>
+#include <sys/stat.h>
 #endif
 
 // -------------------------------------------------------------------------
@@ -367,6 +369,163 @@ namespace nkentseu {
 		return nullptr;
 	}
 
+	// CORRIGE 25/12/2026 (banc WSL) : le fil Linux surveille aussi les sous-dossiers quand la surveillance est
+	// recursive, renseigne OldPath, et dit a Start() si le dossier a pu etre ouvert (via mHandle : 1 = ouvert, 2 = refuse).
+	// L'ancienne version est gardee ci-dessous, entre #if 0 et #endif.
+	namespace {
+		// Un watch inotify et le dossier qu'il surveille : le nom d'un evenement est relatif a ce dossier.
+		struct NkInotifyDir {
+			int Wd;
+			NkString Path;
+		};
+
+		const NkInotifyDir *NkInotifyFind(const NkVector<NkInotifyDir> &dirs, int wd) {
+			for (size_t i = 0; i < dirs.Size(); ++i) {
+				if (dirs[i].Wd == wd) {
+					return &dirs[i];
+				}
+			}
+			return nullptr;
+		}
+
+		// Pose un watch sur `dir` et, si `recursive`, sur tous ses sous-dossiers.
+		void NkInotifyAddTree(int fd, uint32_t mask, const NkString &dir, bool recursive, NkVector<NkInotifyDir> &dirs) {
+			int wd = inotify_add_watch(fd, dir.CStr(), mask);
+			if (wd < 0) {
+				return;
+			}
+			if (!NkInotifyFind(dirs, wd)) {
+				NkInotifyDir entry;
+				entry.Wd = wd;
+				entry.Path = dir;
+				dirs.PushBack(entry);
+			}
+			if (!recursive) {
+				return;
+			}
+			DIR *handle = opendir(dir.CStr());
+			if (!handle) {
+				return;
+			}
+			struct dirent *item;
+			while ((item = readdir(handle)) != nullptr) {
+				if (strcmp(item->d_name, ".") == 0 || strcmp(item->d_name, "..") == 0) {
+					continue;
+				}
+				NkString child = (NkPath(dir.CStr()) / item->d_name).ToString();
+				struct stat st;
+				if (lstat(child.CStr(), &st) == 0 && S_ISDIR(st.st_mode)) {
+					NkInotifyAddTree(fd, mask, child, true, dirs);
+				}
+			}
+			closedir(handle);
+		}
+	} // namespace
+
+	void NkFileWatcher::WatchThread() {
+		const uint32_t mask = IN_CREATE | IN_DELETE | IN_MODIFY | IN_MOVED_FROM | IN_MOVED_TO | IN_ATTRIB;
+		void *const ouvert = reinterpret_cast<void *>(static_cast<size_t>(1));
+		void *const refuse = reinterpret_cast<void *>(static_cast<size_t>(2));
+
+		int fd = inotify_init();
+		if (fd < 0) {
+			__atomic_store_n(&mHandle, refuse, __ATOMIC_RELEASE);
+			return;
+		}
+
+		NkVector<NkInotifyDir> dirs;
+		NkInotifyAddTree(fd, mask, mPath, mRecursive, dirs);
+		if (dirs.Size() == 0) {
+			close(fd);
+			__atomic_store_n(&mHandle, refuse, __ATOMIC_RELEASE);
+			return;
+		}
+		__atomic_store_n(&mHandle, ouvert, __ATOMIC_RELEASE);
+
+		const size_t eventSize = sizeof(struct inotify_event);
+		const size_t bufferLen = 1024 * (eventSize + 16);
+		char buffer[1024 * (sizeof(struct inotify_event) + 16)];
+
+		// Renommage en deux temps : inotify donne le meme cookie a IN_MOVED_FROM (ancien nom) et IN_MOVED_TO (nouveau)
+		uint32_t pendingMoveCookie = 0;
+		NkString pendingMoveFrom;
+
+		while (mIsWatching) {
+			fd_set fds;
+			FD_ZERO(&fds);
+			FD_SET(fd, &fds);
+			// Delai de 100 ms pour verifier mIsWatching souvent
+			struct timeval tv;
+			tv.tv_sec = 0;
+			tv.tv_usec = 100 * 1000;
+			int ret = select(fd + 1, &fds, NULL, NULL, &tv);
+			if (ret < 0) {
+				if (errno == EINTR) {
+					continue;
+				}
+				break;
+			}
+			if (ret == 0) {
+				continue;
+			}
+			ssize_t length = read(fd, buffer, bufferLen);
+			if (length < 0) {
+				break;
+			}
+			if (!mCallback) {
+				continue;
+			}
+
+			size_t i = 0;
+			while (i < static_cast<size_t>(length)) {
+				struct inotify_event *event = reinterpret_cast<struct inotify_event *>(&buffer[i]);
+				const NkInotifyDir *where = NkInotifyFind(dirs, event->wd);
+				if (event->len > 0 && where) {
+					NkFileChangeEvent changeEvent;
+					changeEvent.Path = (NkPath(where->Path.CStr()) / event->name).ToString();
+					changeEvent.Timestamp = static_cast<nk_int64>(time(nullptr));
+
+					if (event->mask & IN_CREATE) {
+						changeEvent.Type = NkFileChangeType::NK_CREATED;
+					} else if (event->mask & IN_DELETE) {
+						changeEvent.Type = NkFileChangeType::NK_DELETED;
+					} else if (event->mask & IN_MODIFY) {
+						changeEvent.Type = NkFileChangeType::NK_MODIFIED;
+					} else if (event->mask & (IN_MOVED_FROM | IN_MOVED_TO)) {
+						changeEvent.Type = NkFileChangeType::NK_RENAMED;
+						if (event->mask & IN_MOVED_FROM) {
+							pendingMoveCookie = event->cookie;
+							pendingMoveFrom = changeEvent.Path;
+						} else if (pendingMoveCookie != 0 && pendingMoveCookie == event->cookie) {
+							changeEvent.OldPath = pendingMoveFrom;
+							pendingMoveCookie = 0;
+							pendingMoveFrom = NkString();
+						}
+					} else if (event->mask & IN_ATTRIB) {
+						changeEvent.Type = NkFileChangeType::NK_ATTRIBUTE_CHANGED;
+					} else {
+						changeEvent.Type = NkFileChangeType::NK_MODIFIED;
+					}
+
+					// Recursif : un sous-dossier apparu (cree ou deplace ici) est surveille a son tour
+					if (mRecursive && (event->mask & IN_ISDIR) && (event->mask & (IN_CREATE | IN_MOVED_TO))) {
+						NkInotifyAddTree(fd, mask, changeEvent.Path, true, dirs);
+					}
+
+					mCallback->OnFileChanged(changeEvent);
+				}
+				i += eventSize + event->len;
+			}
+		}
+
+		for (size_t k = 0; k < dirs.Size(); ++k) {
+			inotify_rm_watch(fd, dirs[k].Wd);
+		}
+		close(fd);
+	}
+
+	// Ancienne version (un seul dossier, jamais recursive, OldPath absent, echec d'ouverture silencieux) :
+#if 0
 	void NkFileWatcher::WatchThread() {
 		// Initialisation du descripteur inotify
 		int fd = inotify_init();
@@ -495,6 +654,8 @@ namespace nkentseu {
 		close(fd);
 	}
 
+#endif // ancienne version
+
 #endif // !defined(__EMSCRIPTEN__) && !defined(_WIN32)
 
 	// =============================================================================
@@ -514,6 +675,7 @@ namespace nkentseu {
 
 		// Mise à jour de l'état avant création du thread
 		mIsWatching = true;
+		mHandle = nullptr; // verdict du fil (Linux) : voir WatchThread
 
 // Création du thread plateforme-specific
 #ifdef _WIN32
@@ -530,6 +692,25 @@ namespace nkentseu {
 		if (pthread_create(thread, NULL, ThreadProc, this) == 0) {
 			// Succès : stockage du handle de thread
 			mThread = thread;
+#if defined(__linux__)
+			// CORRIGE 25/12/2026 : Start() attend le verdict du fil (le dossier a-t-il pu etre ouvert ?).
+			// Avant : true meme quand le dossier n'existait pas, puis le fil se terminait en silence.
+			void *etat = nullptr;
+			for (int i = 0; i < 2000; ++i) {
+				etat = __atomic_load_n(&mHandle, __ATOMIC_ACQUIRE);
+				if (etat) {
+					break;
+				}
+				usleep(1000);
+			}
+			if (etat != reinterpret_cast<void *>(static_cast<size_t>(1))) {
+				mIsWatching = false;
+				pthread_join(*thread, NULL);
+				delete thread;
+				mThread = nullptr;
+				return false;
+			}
+#endif
 		} else {
 			// Échec : nettoyage et retour d'erreur
 			delete thread;
