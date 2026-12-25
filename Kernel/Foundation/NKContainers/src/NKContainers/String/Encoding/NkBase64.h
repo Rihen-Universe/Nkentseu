@@ -53,26 +53,32 @@ namespace nkentseu {
 			 * @brief URL-safe Base64 encode
 			 * @param data Les octets à encoder.
 			 * @param length Le nombre d'octets de data.
-			 * @return Le texte Base64 avec l'alphabet des adresses web ('-' et '_' au lieu de '+' et '/').
-			 * @note Déclarée mais jamais implémentée (NkBase64.cpp ne la définit pas) : un appel échoue à l'édition de liens.
+			 * @return Le texte Base64 avec l'alphabet des adresses web ('-' et '_' au lieu de '+' et '/'), complété par '='
+			 *         comme NkEncode ; vide si data est nul ou length vaut 0.
+			 * @note Déclarée sans définition de février 2026 au 25/12/2026 (un appel échouait à l'édition de liens) ; écrite
+			 *       le 25/12/2026 avec son banc.
 			 */
 			NKENTSEU_CONTAINERS_API NkString NkEncodeURLSafe(const uint8 *data, usize length);
 
 			/**
 			 * @brief URL-safe Base64 decode
-			 * @param base64 Le texte Base64 à alphabet des adresses web.
-			 * @param out Le tampon qui reçoit les octets décodés.
-			 * @param outLength Reçoit le nombre d'octets décodés.
-			 * @return Vrai si le décodage a réussi.
-			 * @note Déclarée mais jamais implémentée (NkBase64.cpp ne la définit pas) : un appel échoue à l'édition de liens.
+			 * @param base64 Le texte Base64 à alphabet des adresses web ; le remplissage '=' (facultatif) et les blancs sont ignorés.
+			 * @param out Le tampon qui reçoit les octets décodés, ou nul pour seulement compter (même contrat que NkDecode).
+			 * @param outLength Reçoit le nombre d'octets décodés (obligatoire : nul fait échouer l'appel).
+			 * @return Faux si outLength est nul ou si un caractère n'appartient pas à l'alphabet des adresses web ('+' et '/'
+			 *         compris) ; vrai sinon.
+			 * @note Déclarée sans définition de février 2026 au 25/12/2026 (un appel échouait à l'édition de liens) ; écrite
+			 *       le 25/12/2026 avec son banc.
 			 */
 			NKENTSEU_CONTAINERS_API bool NkDecodeURLSafe(NkStringView base64, uint8 *out, usize *outLength);
 
 			/**
 			 * @brief Check if string is valid Base64
 			 * @param base64 Le texte à examiner.
-			 * @return Vrai si base64 est un texte Base64 valide.
-			 * @note Déclarée mais jamais implémentée (NkBase64.cpp ne la définit pas) : un appel échoue à l'édition de liens.
+			 * @return Vrai si base64 est un texte Base64 valide : alphabet standard, blancs ignorés, au plus deux '=' et
+			 *         seulement à la fin, nombre de caractères utiles multiple de 4 ; le texte vide est valide.
+			 * @note Déclarée sans définition de février 2026 au 25/12/2026 (un appel échouait à l'édition de liens) ; écrite
+			 *       le 25/12/2026 avec son banc.
 			 */
 			NKENTSEU_CONTAINERS_API bool NkIsValid(NkStringView base64);
 
