@@ -11,6 +11,13 @@ concurrent avec NKCore.
 
 ## Exemple 1 : Compteur atomique thread-safe
 
+**Compilés le 25/12/2026 : `../atomiques_complet.cpp`** (sortie vérifiée par `../atomiques_complet.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+`memcpy`/`<cstring>`, `PlatformAllocate`, `GetAllocationSize` et le journal `NK_FOUNDATION_LOG_DEBUG` (sortie instable) des fragments sont remplacés ; l'écriture `NkAtomicUInt64::operator++(m_hitCount)` du fragment 6 ne compile pas : écris `m_hitCount++`.
+`NkAtomicIncrement` rend la valeur d'AVANT l'incrément, comme `FetchAdd(1)` (alors que `++x` rend la valeur d'après).
+`NkSpinLock` existe aussi dans `nkentseu::threading` (NKThreading) : importer les deux espaces de noms à la fois le rend ambigu (voir la proposition du défaut 3 dans l'état de l'agent).
+
 ```cpp fragment
 #include "NKCore/NkAtomic.h"
 

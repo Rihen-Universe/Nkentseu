@@ -30,7 +30,8 @@
  * @brief Les opérations atomiques (NkAtomic, ordres mémoire, verrou tournant) sur toutes les plateformes.
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/atomiques.cpp
- * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkAtomic.md
+ * @note Exemple compilé : Docs/exemples/Foundation/NKCore/atomiques_complet.cpp (les fragments de a_compiler/NkAtomic.md)
+ * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkAtomic.md (trace des fragments)
  */
 
 #pragma once

@@ -1,0 +1,15 @@
+compteur après 4 fils x (1000 + 1) : 4004
+le consommateur a lu : 123
+maximum trouvé : 3499
+drapeau faux -> vrai : oui, encore : non
+EcrireManuel : taille 3
+EcrireSur : taille 6
+EssayerEcrire libre : oui
+EssayerEcrire verrou pris : non
+compteur protégé par le verrou tournant : 8000
+sorti : 10
+sorti : 20
+sorti : 30
+file vide ensuite : oui
+succès 1000, échecs 200, actif non
+alloué 50, allocations 2, libérations 1, actives 1
