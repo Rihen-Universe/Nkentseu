@@ -11,6 +11,14 @@ multiplateforme avec NKCore.
 
 ## Exemple 1 : Utilisation des types entiers fixes
 
+**Compilés le 25/12/2026 : `../types.cpp`** (sortie vérifiée par `../types.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+`NkFoundationLog.h`, `NK_FOUNDATION_LOG_*`, `send`/`recv`/`memcpy`/`<cstring>`, `sqrt` et `GenerateUniqueId` des fragments ne sont pas disponibles : l'exemple n'utilise pas la bibliothèque standard.
+`NkReal`, `NkRadians` et `NkDegrees` sont dans `nkentseu::math` (et non `nkentseu::core`), alors que `NkHandle`, `NkID64` et `INVALID_HANDLE` sont dans `nkentseu::core`.
+`NkToBigEndianXX` échange les octets sur une machine little-endian ; `NkToLittleEndianXX` est alors le MÊME échange (et ne fait rien en big-endian) : le nom induit en erreur pour relire un paquet réseau, mieux vaut relire avec `NkToBigEndianXX`.
+`Byte` tronque sans avertir : `Byte::from(1000L)` vaut 232, et `0x8F << 2` donne 60 (0x3C).
+
 ```cpp fragment
 #include "NKCore/NkTypes.h"
 

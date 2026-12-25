@@ -1,0 +1,13 @@
+petite -128, compteur 0, grande 9223372036854775807, rapide 0, identifiant 1000
+drapeaux 60, depuis 42 : 42, depuis 1000 : 232
+créées : 3, même nom même handle : oui, noms différents : oui, valide : oui
+handle invalide : 0, valide : non
+premiers octets du magique sur le fil : 171 205
+relu : magique 43981, taille 1500, horodatage 72623859790382856
+distance (0,0)-(3,4) = 5
+90 degrés = 1.5708 rad (au millième : 1570)
+taille d'un NkReal : 4 octets
+valide, le pointeur est nul comme prévu
+valeur hors de l'intervalle int32
+index invalide
+somme de contrôle : 2159992454859277570

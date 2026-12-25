@@ -25,7 +25,8 @@
  * @brief Les types fondamentaux portables (entiers de taille fixe, flottants, caractères, Byte) et leurs alias.
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/types_et_limites.cpp
- * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkTypes.md
+ * @note Exemple compilé : Docs/exemples/Foundation/NKCore/types.cpp (les fragments de a_compiler/NkTypes.md)
+ * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkTypes.md (trace des fragments)
  */
 
 #pragma once
