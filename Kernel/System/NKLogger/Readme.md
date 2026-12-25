@@ -17,7 +17,8 @@ un logger asynchrone, des motifs de mise en forme et le battement `NkHeartbeat` 
 intervalle).
 
 **Dépendances.** `NKCore`, `NKPlatform`, `NKContainers`, `NKMemory`, `NKThreading` (déclarées dans
-`NKLogger.jenga`). `NkLogHeartbeat.h` demande en plus `NKTime`. Construction par Jenga depuis la racine ; les
+`NKLogger.jenga`). Le battement (`NkLogHeartbeat.h`) vit dans `NKTime` depuis le 25/12/2026 : il lit `NkChrono`, et
+`NKTime` dépend de `NKLogger` (l'inverse ferait un cycle). Construction par Jenga depuis la racine ; les
 passages « CMake » plus bas datent d'avant.
 
 **Exemple** (compilé avec les drapeaux du module, lié et exécuté : code 0 ; le journal contient les trois
