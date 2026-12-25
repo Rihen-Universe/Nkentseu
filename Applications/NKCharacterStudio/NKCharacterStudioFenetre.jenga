@@ -8,6 +8,9 @@ ses bancs ne changent pas. Sources : fenetre/ (voir fenetre/README.md).
 
 DETTE (la meme que NKCharacterStudio.jenga) : la source B du studio et les sources NKAvatar de NKCraft qu'elle utilise
 sont compilees ICI PAR LEUR CHEMIN (fenetre/Dette/*.cpp), sans etre deplacees ni modifiees.
+(25/12/2026, lot 2 de FUSION_CRAFT_MODELEUR.md) La part NKAvatar de cette dette est remboursee : NKAvatar est une
+bibliotheque statique (Applications/NKCraft/NKCraft.jenga), liee ici. Seule la source B du studio reste compilee par
+son chemin (fenetre/Dette/NkCsfDetteSourceMakeHuman.cpp).
 
 Branche dans Nkentseu.jenga par
     with includeprive("Applications/NKCharacterStudio/NKCharacterStudioFenetre.jenga"): pass
@@ -45,6 +48,12 @@ with project("NKCharacterStudioFenetre"):
     # NKCharacterStudio.jenga).
     dependson(["NKGeometry"])
     links(["NKGeometry"])
+    # (25/12/2026, lot 2) NKAvatar se LIE (bibliotheque statique de NKCraft.jenga) : NkCsfDetteMakeHuman.cpp et
+    # NkCsfDetteZonesParam.cpp, qui recompilaient ses sources par leur chemin, sortent de la compilation (gardes sur le
+    # disque). NkCsfDetteSourceMakeHuman.cpp (la source B du studio, pas NKAvatar) reste compile.
+    excludefiles(["fenetre/Dette/NkCsfDetteMakeHuman.cpp", "fenetre/Dette/NkCsfDetteZonesParam.cpp"])
+    dependson(["NKAvatar"])
+    links(["NKAvatar"])
 
     objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
     targetdir("%{wks.location}/Build/Bin/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
