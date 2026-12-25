@@ -1,5 +1,12 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkRendererTypes.h
+ * @brief Les types de base du renderer : poignées de haut niveau au-dessus du RHI, disposition des sommets et
+ *        énumérations communes.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkRendererTypes.h  — NKRenderer v5.0  (Core/)
 //

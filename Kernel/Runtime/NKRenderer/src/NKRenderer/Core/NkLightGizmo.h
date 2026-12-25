@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkLightGizmo.h
+ * @brief La représentation des lumières à l'écran : pour chaque type, un widget qui montre ses vrais paramètres
+ *        (portée, direction, angles du cône).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkLightGizmo.h — REPRESENTATION VISUELLE DES LUMIERES (facon Blender)
 //

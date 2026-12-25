@@ -11,6 +11,13 @@
 //
 // + presets prets a l'emploi : ForGame / ForFilm / ForArchviz / For2D / ForEditor / ForMinimal
 // =============================================================================
+/**
+ * @file NkRendererConfig.h
+ * @brief La configuration du renderer : sous-systèmes actifs, mode du pipeline 3D, niveau de qualité, et préréglages
+ *        prêts à l'emploi.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 #include "NKCore/NkTypes.h"
 #include "NKPlatform/NkCGXDetect.h"
 #include "NKCore/NkPlatform.h" // NkGetPlatformInfo : etage RUNTIME de ForTarget
