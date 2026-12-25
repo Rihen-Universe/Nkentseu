@@ -11,7 +11,7 @@ valait plus, et ce que l'exemple compilé fait à la place :
 
 - TOUT le fichier : la fonction d'un `NkThread` est un `NkFunction<void(void *userData)>` : une lambda SANS paramètre
   (`[]() { ... }`, partout dans la page) ne compile pas (mesuré : « no matching function for call to object of type
-  lambda »), alors que le commentaire de l'en-tête dit « type callable compatible avec void() ». Les lambdas de
+  lambda »), alors que le commentaire de l'en-tête disait « type callable compatible avec void() » (corrigé le 25/12/2026). Les lambdas de
   l'exemple prennent `(void *)` ; l'en-tête reste à corriger (signalé, non corrigé) ;
 - `std::vector`, `std::function`, `std::move`, `std::forward`, `std::atomic`, `std::this_thread`, `std::chrono`,
   `gtest`, `NK_LOG_INFO`, `NkFormat(...).CStr()` : la bibliothèque standard n'entre pas dans le code Nkentseu et
