@@ -2271,8 +2271,11 @@ namespace nkentseu {
 	 *
 	 * Conversions supportées :
 	 *   - LDR ↔ LDR : via ConvertChannels (luminance perceptuelle).
-	 *   - HDR → LDR  : via ConvertChannels (troncature des flottants sur uint8).
-	 *   - LDR → HDR  : via ConvertChannels (normalisation uint8 → float).
+	 *   - HDR → LDR  : chaque flottant borné à [0, 1] puis arrondi sur 0..255.
+	 *   - LDR → HDR  : chaque octet divisé par 255 ; HDR → HDR : flottants recopiés.
+	 *   25/12/2026 : avant, les trois passaient par ConvertChannels, qui lit un octet par canal : les flottants
+	 *   étaient lus comme des octets, et vers un format flottant le pas de ligne annoncé (4 octets par canal)
+	 *   dépassait le tampon alloué (1 octet par canal).
 	 *
 	 * Note : pour un tone-mapping HDR → LDR de qualité, utiliser
 	 * ConvertToTexture() qui applique exposure et gamma correction.
@@ -2299,7 +2302,61 @@ namespace nkentseu {
 		if (!dstCh)
 			return out;
 
-		// Conversion bas niveau des pixels
+		// 25/12/2026 : un format flottant d'un côté ou de l'autre se convertit ici, valeur par valeur, dans une
+		// image allouée au pas de ligne de son format (ConvertChannels ne connaît que les octets).
+		const bool srcF = IsHDR();
+		const bool dstF = (nf == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F ||
+						   nf == NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F);
+		if (srcF || dstF) {
+			out = Alloc(mWidth, mHeight, nf);
+			if (!out.IsValid())
+				return out;
+			const int32 sc = Channels();
+			for (int32 y = 0; y < mHeight; ++y) {
+				const uint8 *srcRow = RowPtr(y);
+				uint8 *dstRow = out.RowPtr(y);
+				for (int32 x = 0; x < mWidth; ++x) {
+					float32 v[4];
+					if (srcF) {
+						const float32 *sp = reinterpret_cast<const float32 *>(srcRow) + usize(x) * usize(sc);
+						v[0] = sp[0];
+						v[1] = sp[1];
+						v[2] = sp[2];
+						v[3] = (sc > 3) ? sp[3] : 1.0f;
+					} else {
+						const uint8 *sp = srcRow + usize(x) * usize(sc);
+						v[0] = float32(sp[0]) / 255.0f;
+						v[1] = (sc > 2) ? float32(sp[1]) / 255.0f : v[0]; // gris : répète la luminance
+						v[2] = (sc > 2) ? float32(sp[2]) / 255.0f : v[0];
+						v[3] = (sc == 2) ? float32(sp[1]) / 255.0f : (sc > 3) ? float32(sp[3]) / 255.0f : 1.0f;
+					}
+					if (dstF) {
+						float32 *dp = reinterpret_cast<float32 *>(dstRow) + usize(x) * usize(dstCh);
+						for (int32 c = 0; c < dstCh; ++c)
+							dp[c] = v[c];
+					} else {
+						uint8 o[4];
+						for (int32 c = 0; c < 4; ++c) {
+							const float32 b = v[c] < 0.0f ? 0.0f : (v[c] > 1.0f ? 1.0f : v[c]);
+							o[c] = uint8(b * 255.0f + 0.5f);
+						}
+						uint8 *dp = dstRow + usize(x) * usize(dstCh);
+						if (dstCh <= 2) {
+							dp[0] = nkY(o[0], o[1], o[2]);
+							if (dstCh == 2)
+								dp[1] = o[3];
+						} else {
+							for (int32 c = 0; c < dstCh; ++c)
+								dp[c] = o[c];
+						}
+					}
+				}
+			}
+			out.mSrcFmt = mSrcFmt;
+			return out;
+		}
+
+		// Conversion bas niveau des pixels (formats de 8 bits par canal des deux côtés)
 		uint8 *pix = ConvertChannels(mPixels, mWidth, mHeight, Channels(), dstCh, mStride);
 		if (!pix)
 			return out;

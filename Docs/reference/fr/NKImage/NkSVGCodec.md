@@ -76,9 +76,8 @@ et `<pattern>`. Pour un fichier donné, la vérité est ce que disent `SkippedCo
 Depuis le 25/12/2026, `NkSVGCodec::Encode` et `NkSVGCodec::EncodeToFile` sont écrits (avant, ils
 rendaient toujours `false`). L'image est encodée en PNG, sans perte, puis enrobée dans un
 `<image href="data:image/png;base64,...">` de même taille : ce n'est pas une vectorisation. Une
-image en flottants passe d'abord en RGBA32 ou RGB24 par `NkImage::Convert`, qui ne lit pas encore
-les flottants (défaut noté le 25/12/2026) : une telle image sort fausse tant que la conversion n'est pas
-corrigée. Le document se relit par `Decode` à la même taille ; ses pixels peuvent différer un peu, le
+image en flottants passe d'abord en RGBA32 ou RGB24 par `NkImage::Convert` (valeurs bornées à
+[0, 1] ; avant le 25/12/2026, Convert lisait les flottants comme des octets). Le document se relit par `Decode` à la même taille ; ses pixels peuvent différer un peu, le
 rendu de `<image>` rééchantillonne.
 
 ### Les formes et la triangulation

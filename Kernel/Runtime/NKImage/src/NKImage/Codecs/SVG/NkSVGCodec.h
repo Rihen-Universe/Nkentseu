@@ -629,7 +629,7 @@ namespace nkentseu {
 			 * @brief Encode une NkImage en SVG en l'enrobant dans un <image href="data:image/png;base64,...">
 			 *        de même taille (pas une vectorisation).
 			 * @param img Image source ; une image en flottants passe d'abord en RGBA32 ou RGB24 par
-			 *        NkImage::Convert, qui ne lit pas encore les flottants (défaut noté le 25/12/2026).
+			 *        NkImage::Convert (valeurs bornées à [0, 1]).
 			 * @param out Reçoit le texte SVG, alloué par NkAlloc ; l'appelant le libère avec memory::NkFree.
 			 * @param outSize Reçoit la taille du texte en octets.
 			 * @return true si l'encodage a réussi ; false pour une image invalide ou un échec du PNG.

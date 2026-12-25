@@ -551,7 +551,10 @@ namespace nkentseu {
 			 * @brief Convertit l'image vers un nouveau format pixel.
 			 * Rend la nouvelle image PAR VALEUR ; *this n'est pas modifiée.
 			 * Si newFmt == mFormat, fait un clone pur.
-			 * Conversions HDR↔LDR supportées via troncature/normalisation.
+			 * Conversions HDR↔LDR supportées : un flottant est borné à [0, 1] puis arrondi sur 0..255, un octet
+			 * devient sa valeur sur 255.
+			 * @note Avant le 25/12/2026, les flottants étaient lus comme des octets, et vers un format flottant
+			 *       le pas de ligne annoncé dépassait le tampon alloué.
 			 * @param newFmt Format de pixel de l'image rendue.
 			 * @return La nouvelle image, ou une image INVALIDE si *this l'est ou si la conversion échoue.
 			 */
