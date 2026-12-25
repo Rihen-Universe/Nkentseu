@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// Banc (25/12/2026, petite-carte-1) : l'offsetof de NKENTSEU_REFLECT_PROPERTY (NkRegistry.h) sur des classes
+// Banc (25/12/2026) : l'offsetof de NKENTSEU_REFLECT_PROPERTY (NkRegistry.h) sur des classes
 // réfléchies AVEC HÉRITAGE. NKENTSEU_REFLECT_CLASS ajoute `virtual GetClass()` : ces classes ne sont pas « standard
 // layout », et offsetof y est « conditionnellement pris en charge » (C++17), d'où -Winvalid-offsetof.
 // Le décalage rendu par la réflexion doit égaler celui mesuré sur un objet réel par un pointeur de membre (adresse
