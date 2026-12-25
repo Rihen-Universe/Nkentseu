@@ -11,6 +11,15 @@ Il combine simplicité d'usage et puissance du système de logging complet.
 
 ## Exemple 1 : Initialisation et usage basique via macro
 
+**Compilés le 25/12/2026 : `../logger_global.cpp`** (sortie vérifiée par `../logger_global.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- `NkMemorySink` n'existe pas (exemple 7) : l'exemple écrit son propre sink de capture (`PuitDeCapture`, dérivé de `NkISink`, voir la page NkSink). gtest, `NKCore/NkConfig.h` et `core::Config::GetSection` (exemple 6) n'existent pas non plus : des valeurs déjà lues.
+- Exemple 5 : `"User:" + user` (littéral plus `NkString`) et une macro à arguments variables ne compilent pas ; l'exemple construit le nom avec `NkString::Append` dans une fonction.
+- Le mot `logger` est une macro de `NkLog.h` : `NkRegistry.h` doit être inclus AVANT, et aucun identifiant ne peut s'appeler `logger`.
+- Formatage mesuré (la page promet plus que le code) : `{1:.1}` sur 37.456 donne `4e+01` (la précision compte des chiffres significatifs, pas des décimales) ; `{2:w=10}` donne `wwww123456` (le `w` est pris pour un caractère de remplissage, pas pour « largeur ») ; `{0:hex16}` donne le décimal (2147357236 pour 0x7FFE1234) ; `{2:upper}` laisse `abc` en minuscules ; `{0:bin}` donne bien `101`. `{{` et `}}` donnent bien des accolades.
+- `Initialize` n'est pas sans effet quand on la rappelle : elle change le nom, le motif et le niveau (l'exemple s'en sert pour revenir à la configuration de départ). Le nom posé par `Named` reste jusqu'au prochain `Named`, et le niveau posé par `Level` aussi.
+
 ```cpp fragment
 #include <NKLogger/NkLog.h>
 

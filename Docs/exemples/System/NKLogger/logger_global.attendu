@@ -1,0 +1,14 @@
+[INF] MyApp : Application started v2.5
+[DBG] MyApp : Config loaded from config.ini
+[WRN] MyApp : Deprecated API used in module audio
+[TRC] Network : Request to /api/v1/users started
+[ERR] Network : Request failed: /api/v1/users returned 503
+[INF] MyApp : Metrics for hote-1: CPU=4e+01%, RAM=wwww123456 bytes
+[DBG] MyApp : Payload: {"host": "hote-1", "cpu": 37}
+[DBG] MyApp : Flags: 101, Priority: w3, Tag: abc
+[DBG] MyApp : Memory map: stack=0x2147357236
+calcul coûteux exécuté : 0 fois
+[INF] User:alice : [User:alice] Performed action: export
+[WRN] Service : Logging configuration applied: name=Service, level=warning
+[INF] Service : Test message with 42
+capturés : 1, texte : Test message with 42, niveau Info : oui

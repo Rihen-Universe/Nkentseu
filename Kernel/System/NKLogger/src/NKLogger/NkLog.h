@@ -24,7 +24,8 @@
  * @brief Le journal par défaut : une instance unique (singleton) et son API fluide, pour journaliser sans rien créer.
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/global_et_registre.cpp
- * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkLog.md
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/logger_global.cpp (les fragments de a_compiler/NkLog.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkLog.md (trace des fragments)
  */
 
 #pragma once
