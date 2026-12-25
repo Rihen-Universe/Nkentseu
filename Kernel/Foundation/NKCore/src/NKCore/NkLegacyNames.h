@@ -12,7 +12,7 @@
  * relèvent de l'outil de migration.
  *
  * Généré par Tools/EnglishNaming/nk_compat_header.py depuis les tables de renommage : ne pas modifier à la main.
- * 2855 noms ; écartés : 107 ambigus, 706 encore employés.
+ * 3008 noms ; écartés : 112 ambigus, 706 encore employés.
  */
 #pragma once
 
@@ -98,6 +98,7 @@
 #define NK_AT_PUSH_CONSTANT NK_SLTokenKind_At_Push_Constant
 #define NK_AT_STAGE NK_SLTokenKind_At_Stage
 #define NK_AUDIO NK_MediaTrackType_Audio
+#define NK_AUTOUR_OUVERTURE NK_PlanBoxKind_Around_Opening
 #define NK_AUTO_SIZE NK_UIWindowFlags_Auto_Size
 #define NK_A_INTRINSEQUE NK_HAS_INTRINSIC
 #define NK_AutoWeightMethod_Chaleur NK_AutoWeightMethod_Heat
@@ -245,6 +246,7 @@
 #define NK_CLE_REFUSEE NK_AIDiagnosis_Key_Refused
 #define NK_CLIENT_RPC NK_RPCType_Client_Rpc
 #define NK_CLIP_RECT NK_UIDrawCmdType_Clip_Rect
+#define NK_CLOISON_COMME_MUR NK_PlanMutation_Partition_As_Wall
 #define NK_CLOSE_BUTTON NK_UIWidgetType_Close_Button
 #define NK_CLOTH NK_MaterialType_Cloth
 #define NK_COCOA NK_DisplayType_Cocoa
@@ -296,6 +298,7 @@
 #define NK_CORNER_RADIUS NK_StyleVar_Corner_Radius
 #define NK_CORPS_MOU NK_SOFT_BODY
 #define NK_COULEURS NK_COLORS
+#define NK_COUPOLE NK_PlanShapeKind_Dome
 #define NK_COURBE_ACES NK_OperateurTons_Aces
 #define NK_COURBE_AUCUNE NK_OperateurTons_Aucune
 #define NK_COURBE_NEUTRE NK_OperateurTons_Neutre
@@ -335,6 +338,10 @@
 #define NK_DENOISE_SPATIAL NK_DenoiserBackend_Spatial
 #define NK_DENOISE_TAA NK_DenoiserBackend_TAA
 #define NK_DEPTH NK_ViewMode_Depth
+#define NK_DESSIN_COTES_SERREES NK_PlanMutation_Drawing_Tight_Dimensions
+#define NK_DESSIN_MEUBLES_SANS_GARDE NK_PlanMutation_Drawing_Unguarded_Furniture
+#define NK_DESSIN_SANS_LOGEMENT NK_PlanMutation_Drawing_Without_Dwelling
+#define NK_DESSIN_SURFACE_BRUTE NK_PlanMutation_Drawing_Gross_Area
 #define NK_DIFF_COURBE NK_DIFF_CURVE
 #define NK_DIFF_SOUS NK_DIFF_SUB
 #define NK_DIMENSIONS_INCOMPATIBLES NK_SableStatut_Dimensions_Incompatibles
@@ -359,10 +366,14 @@
 #define NK_DVEC4 NK_SLBaseType_Dvec_4
 #define NK_EASE_IN_OUT NK_InterpMode_Ease_In_Out
 #define NK_EAU NK_WATER
+#define NK_ECRIVAIN_OUBLIE_SENS NK_PlanMutation_Writer_Forgets_Direction
 #define NK_EGL_CONFIG NK_SurfaceHintKey_EGL_Config
 #define NK_EGL_DISPLAY NK_SurfaceHintKey_EGL_Display
 #define NK_ELASTIC NK_InterpMode_Elastic
 #define NK_ELEMENT NK_XMLNodeType_Element
+#define NK_ELEVATION_FACE_INVERSEE NK_PlanMutation_Elevation_Inverted_Face
+#define NK_ELEVATION_HAUTEUR_FIXE NK_PlanMutation_Elevation_Fixed_Height
+#define NK_ELEVATION_SANS_OCCULTATION NK_PlanMutation_Elevation_Without_Occlusion
 #define NK_EMISSIVE NK_MaterialType_Emissive
 #define NK_EMOTION_ANGER NK_Emotion_Anger
 #define NK_EMOTION_COUNT NK_Emotion_Count
@@ -401,6 +412,8 @@
 #define NK_ERR_OUT_OF_MEMORY NK_RResult_Err_Out_Of_Memory
 #define NK_ERR_UNKNOWN NK_RResult_Err_Unknown
 #define NK_ERR_VALIDATION_FAILED NK_RResult_Err_Validation_Failed
+#define NK_ESCALIER_MONTE_IGNORE NK_PlanMutation_Stair_Rise_Ignored
+#define NK_ESCALIER_TOURNANT NK_PlanShapeKind_Spiral_Stair
 #define NK_EVICTING NK_StreamState_Evicting
 #define NK_EV_MUT_CLOSED NK_ClipEventMutation_Closed
 #define NK_EV_MUT_NONE NK_ClipEventMutation_None
@@ -418,6 +431,7 @@
 #define NK_EXPR_TERNARY NK_SLNodeKind_Expr_Ternary
 #define NK_EXPR_UNARY NK_SLNodeKind_Expr_Unary
 #define NK_EXR NK_ImageFormat_EXR
+#define NK_EXT NK_PlanWallKind_Exterior
 #define NK_EmbeddedFontId_Deja_Vu_Sans_Mono NK_EmbeddedFontId_DejaVu_Sans_Mono
 #define NK_EncodingType_UTF16_Be NK_EncodingType_UTF16_BE
 #define NK_EncodingType_UTF16_Le NK_EncodingType_UTF16_LE
@@ -479,6 +493,37 @@
 #define NK_FORMAT_INCONNU NK_TerrainStatut_Format_Inconnu
 #define NK_FORME NK_TexFamily_Shape
 #define NK_FORMES NK_SHAPES
+#define NK_FORME_ACROTERE_ABSENT NK_PlanMutation_Shape_Parapet_Missing
+#define NK_FORME_ACROTERE_LIGNE_IGNOREE NK_PlanMutation_Shape_Parapet_Line_Ignored
+#define NK_FORME_ARC_SANS_OUVERTURE NK_PlanMutation_Shape_Arc_Without_Opening
+#define NK_FORME_CERCLE_DIAMETRE NK_PlanMutation_Shape_Circle_Diameter
+#define NK_FORME_COLONNE_CARREE NK_PlanMutation_Shape_Square_Column
+#define NK_FORME_COUPE_IGNOREE NK_PlanMutation_Shape_Section_Ignored
+#define NK_FORME_COUPOLE_APLATIE NK_PlanMutation_Shape_Flattened_Dome
+#define NK_FORME_ECRIVAIN_OUBLIE NK_PlanMutation_Shape_Writer_Forgets
+#define NK_FORME_EMPRISE_AXE NK_PlanMutation_Shape_Footprint_Axis
+#define NK_FORME_ESCALIER_SENS_IGNORE NK_PlanMutation_Shape_Stair_Direction_Ignored
+#define NK_FORME_FACADE_IGNOREE NK_PlanMutation_Shape_Facade_Ignored
+#define NK_FORME_GARDE_CORPS_ABSENT NK_PlanMutation_Shape_Railing_Missing
+#define NK_FORME_GARDE_CORPS_SUR_AXE NK_PlanMutation_Shape_Railing_On_Axis
+#define NK_FORME_MARCHES_ABSENTES NK_PlanMutation_Shape_Steps_Missing
+#define NK_FORME_MASSE_ABSENTE NK_PlanMutation_Shape_Site_Plan_Missing
+#define NK_FORME_PIGNON_TUILE NK_PlanMutation_Shape_Tiled_Gable
+#define NK_FORME_PLAN_IGNORE NK_PlanMutation_Shape_Plan_Ignored
+#define NK_FORME_POLY_SANS_OUVERTURE NK_PlanMutation_Shape_Poly_Without_Opening
+#define NK_FORME_POLY_SANS_RETRAIT NK_PlanMutation_Shape_Poly_Without_Inset
+#define NK_FORME_QUATRE_PANS_EN_DEUX NK_PlanMutation_Shape_Hip_Roof_As_Gable
+#define NK_FORME_RECUL_ENGLOBANT NK_PlanMutation_Shape_Setback_Bounding
+#define NK_FORME_RUE_COTE_IGNORE NK_PlanMutation_Shape_Street_Side_Ignored
+#define NK_FORME_SOLIDES_RETOURNES NK_PlanMutation_Shape_Flipped_Solids
+#define NK_FORME_SPHERE_APLATIE NK_PlanMutation_Shape_Flattened_Sphere
+#define NK_FORME_TOIT_PENTE_IGNOREE NK_PlanMutation_Shape_Roof_Pitch_Ignored
+#define NK_FORME_TOIT_PLEIN NK_PlanMutation_Shape_Roof_Solid
+#define NK_FORME_TRAIT_COUPE_ABSENT NK_PlanMutation_Shape_Section_Line_Missing
+#define NK_FORME_TRAIT_COUPE_DEMI NK_PlanMutation_Shape_Section_Line_Half
+#define NK_FORME_TREMIE_ABSENTE NK_PlanMutation_Shape_Stairwell_Missing
+#define NK_FORME_VOUTE_APLATIE NK_PlanMutation_Shape_Flattened_Vault
+#define NK_FORME_VOUTE_SANS_TYMPAN NK_PlanMutation_Shape_Vault_Without_Tympanum
 #define NK_FORWARD NK_PipelineMode_Forward
 #define NK_FORWARD_PLUS NK_PipelineMode_Forward_Plus
 #define NK_FREEBSD NK_PlatformType_Freebsd
@@ -812,6 +857,7 @@
 #define NK_LAYER_MASK_VCOLOR_R NK_LayerMaskSource_Vcolor_R
 #define NK_LBRACE NK_SLTokenKind_Left_Brace
 #define NK_LEAF NK_UIDockNodeType_Leaf
+#define NK_LECTEUR_LAXISTE NK_PlanMutation_Lax_Reader
 #define NK_LEFT_OF_SLIDER NK_UISliderValuePlacement_Left_Of_Slider
 #define NK_LENGTH_ERROR NK_VectorError_Length_Error
 #define NK_LEVEL NK_PatternToken_Level
@@ -843,6 +889,7 @@
 #define NK_LOBBY_PLAYER_INFO NK_LobbyMessageType_Player_Info
 #define NK_LOBBY_READY_UPDATE NK_LobbyMessageType_Ready_Update
 #define NK_LOBBY_START_REQUEST NK_LobbyMessageType_Start_Request
+#define NK_LOGEMENTS_IGNORES NK_PlanMutation_Dwellings_Ignored
 #define NK_LOGGER_NAME NK_PatternToken_Logger_Name
 #define NK_LONG NK_PrimitiveType_Long
 #define NK_LONG_DOUBLE NK_PrimitiveType_Long_Double
@@ -854,6 +901,15 @@
 #define NK_LinkError_Ok NK_LinkError_OK
 #define NK_MACOS NK_PlatformType_macOS
 #define NK_MANUAL NK_ResizePolicy_Manual
+#define NK_MAQUETTE_ETAGES_SANS_OUVERTURE NK_PlanMutation_Model_Storeys_Without_Openings
+#define NK_MAQUETTE_FACE_MANQUANTE NK_PlanMutation_Model_Missing_Face
+#define NK_MAQUETTE_MATIERE_UNIQUE NK_PlanMutation_Model_Single_Material
+#define NK_MAQUETTE_OUVERTURE_PLEINE NK_PlanMutation_Model_Openings_Filled
+#define NK_MAQUETTE_RAINURE NK_PlanMutation_Model_Groove
+#define NK_MAQUETTE_SANS_NORMALES NK_PlanMutation_Model_Without_Normals
+#define NK_MAQUETTE_SANS_VITRAGE NK_PlanMutation_Model_Without_Glazing
+#define NK_MAQUETTE_TOIT_DERNIER_SEUL NK_PlanMutation_Model_Roof_Last_Only
+#define NK_MARCHE NK_PlanBoxKind_Step
 #define NK_MASK NK_SculptBrushMode_Mask
 #define NK_MAT2 NK_SLBaseType_Mat2
 #define NK_MAT2X3 NK_SLBaseType_Mat2_X3
@@ -947,6 +1003,7 @@
 #define NK_MEMORY_SOUND NK_MemoryTag_Sound
 #define NK_MEMORY_STREAMING NK_MemoryTag_Streaming
 #define NK_MEMORY_TEXTURE NK_MemoryTag_Texture
+#define NK_MENUISERIE NK_PlanBoxKind_Joinery
 #define NK_MENU_BAR NK_UIWidgetType_Menu_Bar
 #define NK_MENU_ITEM NK_UIWidgetType_Menu_Item
 #define NK_MESSAGE NK_PatternToken_Message
@@ -976,6 +1033,9 @@
 #define NK_MSL_SPIRV_CROSS NK_SLTarget_MSL_SPIRV_Cross
 #define NK_MUD NK_RoadMaterial_Mud
 #define NK_MULTI_CAST_RPC NK_RPCType_Multi_Cast_Rpc
+#define NK_MUR NK_PlanBoxKind_Wall
+#define NK_MURS_NON_DEDUITS NK_PlanMutation_Walls_Not_Subtracted
+#define NK_MUR_ARC NK_PlanShapeKind_Arc_Wall
 #define NK_MannequinKind_Humanoide_A NK_MannequinKind_Humanoid_A
 #define NK_MannequinKind_Humanoide_T NK_MannequinKind_Humanoid_T
 #define NK_MannequinKind_Quadrupede NK_MannequinKind_Quadruped
@@ -1080,6 +1140,7 @@
 #define NK_OUT_QUAD NK_Ease_Out_Quad
 #define NK_OUT_QUART NK_Ease_Out_Quart
 #define NK_OUT_SINE NK_Ease_Out_Sine
+#define NK_OUVERTS_IGNORES NK_PlanMutation_Open_Types_Ignored
 #define NK_OVERFLOW NK_VectorError_Overflow
 #define NK_OVERLAY NK_RenderQueue_Overlay
 #define NK_OVERRIDE NK_LayerMode_Override
@@ -1207,6 +1268,20 @@
 #define NK_PLACE_SCREEN_GONE NK_PlaceVerdict_Screen_Gone
 #define NK_PLANAR NK_IKConstraintType_Planar
 #define NK_PLANE3D NK_ShapeType_Plane_3D
+#define NK_PLAN_ACROTERE_HAUTEUR NK_PLAN_PARAPET_HEIGHT
+#define NK_PLAN_CADRE NK_PLAN_FRAME
+#define NK_PLAN_CADRE_PROFONDEUR NK_PLAN_FRAME_DEPTH
+#define NK_PLAN_DALLE NK_PLAN_SLAB
+#define NK_PLAN_GARDE_CORPS_CHUTE NK_PLAN_RAILING_DROP
+#define NK_PLAN_GARDE_CORPS_EPAISSEUR NK_PLAN_RAILING_THICKNESS
+#define NK_PLAN_GARDE_CORPS_HAUTEUR NK_PLAN_RAILING_HEIGHT
+#define NK_PLAN_MURET_HAUTEUR NK_PLAN_LOW_WALL_HEIGHT
+#define NK_PLAN_PAR_METRE NK_PLAN_UNITS_PER_METER
+#define NK_PLAN_PORTE_HAUTEUR NK_PLAN_DOOR_HEIGHT
+#define NK_PLAN_QUARTS_PAR_M2 NK_PLAN_QUARTERS_PER_M2
+#define NK_PLAN_SEGMENTS_TOUR NK_PLAN_SEGMENTS_PER_TURN
+#define NK_PLAN_VANTAIL NK_PLAN_DOOR_LEAF
+#define NK_PLAN_VERRE NK_PLAN_GLASS
 #define NK_PLEINE NK_VfxShape_Solid
 #define NK_PLUS_LIGHTER NK_BlendMode_Plus_Lighter
 #define NK_PNG NK_ImageFormat_PNG
@@ -1286,6 +1361,7 @@
 #define NK_REFUSE NK_OAuthDeviceState_Refused
 #define NK_REGARDER NK_Category_Look
 #define NK_REGLAGE NK_TexLayerCategory_Setting
+#define NK_REGLES_MUETTES NK_PlanMutation_Silent_Rules
 #define NK_REGULAR NK_TextStyle_Regular
 #define NK_RELAXED NK_MemoryOrder_Relaxed
 #define NK_RELEASE NK_MemoryOrder_Release
@@ -1367,6 +1443,8 @@
 #define NK_RigTemplate_Humanoide NK_RigTemplate_Humanoid
 #define NK_RigTemplate_Quadrupede NK_RigTemplate_Quadruped
 #define NK_SABLE NK_SAND
+#define NK_SALLE_CERCLE NK_PlanShapeKind_Round_Hall
+#define NK_SALLE_POLY NK_PlanShapeKind_Polygon_Hall
 #define NK_SAMPLER1D NK_SLBaseType_Sampler_1D
 #define NK_SAMPLER1D_ARRAY NK_SLBaseType_Sampler_1D_Array
 #define NK_SAMPLER2D NK_SLBaseType_Sampler_2D
@@ -1379,6 +1457,7 @@
 #define NK_SAMPLER_CUBE_ARRAY NK_SLBaseType_Sampler_Cube_Array
 #define NK_SAMPLER_CUBE_ARRAY_SHADOW NK_SLBaseType_Sampler_Cube_Array_Shadow
 #define NK_SAMPLER_CUBE_SHADOW NK_SLBaseType_Sampler_Cube_Shadow
+#define NK_SANS_MUR_IGNORE NK_PlanMutation_No_Wall_Ignored
 #define NK_SCALE NK_UIGizmoMode_Scale
 #define NK_SCREEN NK_BlendMode_Screen
 #define NK_SCROLL NK_UILayoutType_Scroll
@@ -1482,6 +1561,7 @@
 #define NK_SM_MUT_EXIT_FROM_FADE_END NK_AnimStateMachineMutation_Exit_From_Fade_End
 #define NK_SM_MUT_NONE NK_AnimStateMachineMutation_None
 #define NK_SOFT_BODY NK_EventKindP2D_Soft_Body
+#define NK_SOL NK_PlanBoxKind_Floor
 #define NK_SOLMOU_FLUIDES NK_SOFT_GROUND_FLUIDS
 #define NK_SOLMOU_VX_CORPS NK_SOFT_GROUND_VX_BODY
 #define NK_SOLMOU_VX_LOCALE NK_SOFT_GROUND_VX_LOCAL
@@ -1608,6 +1688,10 @@
 #define NK_TISSU NK_FABRIC
 #define NK_TITLE_BAR NK_UIWidgetType_Title_Bar
 #define NK_TOGGLE NK_UIWidgetType_Toggle
+#define NK_TOITURE NK_PlanBoxKind_Roofing
+#define NK_TOIT_DEUX_PANS NK_PlanShapeKind_Gable_Roof
+#define NK_TOIT_QUATRE_PANS NK_PlanShapeKind_Hip_Roof
+#define NK_TOIT_VOUTE NK_PlanShapeKind_Vault_Roof
 #define NK_TOOLTIP NK_UIWidgetType_Tooltip
 #define NK_TOON NK_MaterialType_Toon
 #define NK_TOON_INK NK_MaterialType_Toon_Ink
@@ -1644,6 +1728,7 @@
 #define NK_TRIANGLE2D NK_ShapeType_Triangle_2D
 #define NK_TRIANGLE3D NK_ShapeType_Triangle_3D
 #define NK_TRIMESH3D NK_ShapeType_Trimesh_3D
+#define NK_TROU_BOITE_UNIQUE NK_PlanMutation_Hole_Single_Box
 #define NK_TT_COULEUR NK_TT_COLOR
 #define NK_TT_GRIS NK_TT_GRAY
 #define NK_TT_REEL NK_TT_REAL
@@ -1689,6 +1774,7 @@
 #define NK_UNSIGNED_LONG_LONG NK_PrimitiveType_Unsigned_Long_Long
 #define NK_UNSIGNED_SHORT NK_PrimitiveType_Unsigned_Short
 #define NK_UPBGE_EEVEE NK_MaterialType_Upbge_Eevee
+#define NK_USAGES_NAIFS NK_PlanMutation_Naive_Uses
 #define NK_USAMPLER1D NK_SLBaseType_Usampler_1D
 #define NK_USAMPLER2D NK_SLBaseType_Usampler_2D
 #define NK_USAMPLER2D_ARRAY NK_SLBaseType_Usampler_2D_Array
@@ -1728,6 +1814,7 @@
 #define NK_VFX_SOUS_NOMBRE_MAX NK_VFX_SUB_COUNT_MAX
 #define NK_VIDEO NK_MediaTrackType_Video
 #define NK_VISIBLE NK_CullResult_Visible
+#define NK_VITRAGE NK_PlanBoxKind_Glazing
 #define NK_VOLUME NK_MaterialType_Volume
 #define NK_VORBIS_BAD_PACKET_TYPE NK_VorbisError_Bad_Packet_Type
 #define NK_VORBIS_CANT_FIND_LAST_PAGE NK_VorbisError_Cant_Find_Last_Page
@@ -2057,7 +2144,6 @@
 #define NkGeoLireDefinitions NkGeoReadDefinitions
 #define NkGeoLireNkchar NkGeoReadNkchar
 #define NkGeoParametre NkGeoParameter
-#define NkGeoPersonnage NkGeoCharacter
 #define NkGeoPilote NkGeoDriver
 #define NkGeoValeur NkGeoValue
 #define NkGeoValeurDe NkGeoValueOf
@@ -2432,6 +2518,74 @@
 #define NkPlaceRamener NkPlaceRestore
 #define NkPlaceRendreGenerique NkPlaceReturnGeneric
 #define NkPlaceRetenirGenerique NkPlaceRetainGeneric
+#define NkPlanAireDemi NkPlanAreaHalfUnits
+#define NkPlanAireMoins NkPlanAreaMinus
+#define NkPlanAireUnionDemi NkPlanUnionAreaHalfUnits
+#define NkPlanArrondi NkPlanRound
+#define NkPlanBatiment NkPlanBuilding
+#define NkPlanBoite NkPlanBox
+#define NkPlanCote NkPlanDimension
+#define NkPlanCotePoint NkPlanSidePoint
+#define NkPlanCotePoly NkPlanPolySide
+#define NkPlanEcart NkPlanDeviation
+#define NkPlanEchelleNiveau NkPlanLevelScale
+#define NkPlanEcrire NkPlanWrite
+#define NkPlanEcrireFichier NkPlanWriteFile
+#define NkPlanEgaux NkPlanEqual
+#define NkPlanEmpriseBatiment NkPlanBuildingFootprint
+#define NkPlanEmprises NkPlanFootprints
+#define NkPlanErreur NkPlanError
+#define NkPlanFenetre NkPlanWindow
+#define NkPlanForme NkPlanShape
+#define NkPlanFormeContour NkPlanShapeOutline
+#define NkPlanFormeEpaisseur NkPlanShapeThickness
+#define NkPlanFormeIndex NkPlanShapeIndex
+#define NkPlanFormeRayon NkPlanShapeRadius
+#define NkPlanFormeSol NkPlanShapeFloor
+#define NkPlanGenreBoite NkPlanBoxKind
+#define NkPlanGenreForme NkPlanShapeKind
+#define NkPlanGenreMur NkPlanWallKind
+#define NkPlanHtmlDossier NkPlanHtmlDrawingSet
+#define NkPlanLire NkPlanRead
+#define NkPlanLireFichier NkPlanReadFile
+#define NkPlanMaquette NkPlanModel
+#define NkPlanMaquetteConstruire NkPlanBuildModel
+#define NkPlanMaquetteMtl NkPlanModelMtl
+#define NkPlanMaquetteObj NkPlanModelObj
+#define NkPlanMaquetteVues NkPlanModelViews
+#define NkPlanMarchesDroites NkPlanStraightStairSteps
+#define NkPlanMeuble NkPlanFurnitureItem
+#define NkPlanMeublesDe NkPlanFurnitureOf
+#define NkPlanMurDeduit NkPlanDerivedWall
+#define NkPlanMurs NkPlanWalls
+#define NkPlanMutationActive NkPlanActiveMutation
+#define NkPlanNiveau NkPlanLevel
+#define NkPlanNombreLire NkPlanParseNumber
+#define NkPlanNombreTexte NkPlanNumberText
+#define NkPlanOuvertureBornes NkPlanOpeningBounds
+#define NkPlanOuvertureCourbe NkPlanCurvedOpening
+#define NkPlanPaire NkPlanPair
+#define NkPlanPiece NkPlanRoom
+#define NkPlanPieceIndex NkPlanRoomIndex
+#define NkPlanPlansDeCoupe NkPlanSectionPlanes
+#define NkPlanPlein NkPlanSolidWall
+#define NkPlanPolyCote NkPlanPolySideAt
+#define NkPlanPorte NkPlanDoor
+#define NkPlanQuartsFr NkPlanQuartersFr
+#define NkPlanQuartsTexte NkPlanQuartersText
+#define NkPlanRacine NkPlanSqrt
+#define NkPlanRegle NkPlanRule
+#define NkPlanSens NkPlanOrientation
+#define NkPlanSolide NkPlanSolid
+#define NkPlanSommet3 NkPlanVertex3
+#define NkPlanSvgCoupes NkPlanSvgSections
+#define NkPlanSvgMasse NkPlanSvgSitePlan
+#define NkPlanSvgNiveau NkPlanSvgLevel
+#define NkPlanSvgNiveauCoupes NkPlanSvgLevelWithSections
+#define NkPlanTypeOuvert NkPlanIsOpenType
+#define NkPlanValeur NkPlanValue
+#define NkPlanVerifierPieces NkPlanCheckRooms
+#define NkPlanVoleeDroite NkPlanStraightFlight
 #define NkPlantage NkCrash
 #define NkPlantageEssaiAbort NkCrashTrialAbort
 #define NkPlantageEssaiFastfail NkCrashTrialFastfail
@@ -2455,7 +2609,6 @@
 #define NkPreparerBarres NkPrepareBars
 #define NkPreparerCalageVertical NkPrepareVerticalSnapping
 #define NkPreparerHampes NkPrepareStems
-#define NkPrintfSortie NkPrintfOutput
 #define NkPuissanceApprox NkPowerApprox
 #define NkPyHauteurPile NkPyStackHeight
 #define NkPyPrendrePlace NkPyTakeSlot
@@ -2955,6 +3108,7 @@
 #pragma clang deprecated(NK_AT_PUSH_CONSTANT, "ancien nom : NK_SLTokenKind_At_Push_Constant")
 #pragma clang deprecated(NK_AT_STAGE, "ancien nom : NK_SLTokenKind_At_Stage")
 #pragma clang deprecated(NK_AUDIO, "ancien nom : NK_MediaTrackType_Audio")
+#pragma clang deprecated(NK_AUTOUR_OUVERTURE, "ancien nom : NK_PlanBoxKind_Around_Opening")
 #pragma clang deprecated(NK_AUTO_SIZE, "ancien nom : NK_UIWindowFlags_Auto_Size")
 #pragma clang deprecated(NK_A_INTRINSEQUE, "ancien nom : NK_HAS_INTRINSIC")
 #pragma clang deprecated(NK_AutoWeightMethod_Chaleur, "ancien nom : NK_AutoWeightMethod_Heat")
@@ -3102,6 +3256,7 @@
 #pragma clang deprecated(NK_CLE_REFUSEE, "ancien nom : NK_AIDiagnosis_Key_Refused")
 #pragma clang deprecated(NK_CLIENT_RPC, "ancien nom : NK_RPCType_Client_Rpc")
 #pragma clang deprecated(NK_CLIP_RECT, "ancien nom : NK_UIDrawCmdType_Clip_Rect")
+#pragma clang deprecated(NK_CLOISON_COMME_MUR, "ancien nom : NK_PlanMutation_Partition_As_Wall")
 #pragma clang deprecated(NK_CLOSE_BUTTON, "ancien nom : NK_UIWidgetType_Close_Button")
 #pragma clang deprecated(NK_CLOTH, "ancien nom : NK_MaterialType_Cloth")
 #pragma clang deprecated(NK_COCOA, "ancien nom : NK_DisplayType_Cocoa")
@@ -3153,6 +3308,7 @@
 #pragma clang deprecated(NK_CORNER_RADIUS, "ancien nom : NK_StyleVar_Corner_Radius")
 #pragma clang deprecated(NK_CORPS_MOU, "ancien nom : NK_SOFT_BODY")
 #pragma clang deprecated(NK_COULEURS, "ancien nom : NK_COLORS")
+#pragma clang deprecated(NK_COUPOLE, "ancien nom : NK_PlanShapeKind_Dome")
 #pragma clang deprecated(NK_COURBE_ACES, "ancien nom : NK_OperateurTons_Aces")
 #pragma clang deprecated(NK_COURBE_AUCUNE, "ancien nom : NK_OperateurTons_Aucune")
 #pragma clang deprecated(NK_COURBE_NEUTRE, "ancien nom : NK_OperateurTons_Neutre")
@@ -3192,6 +3348,10 @@
 #pragma clang deprecated(NK_DENOISE_SPATIAL, "ancien nom : NK_DenoiserBackend_Spatial")
 #pragma clang deprecated(NK_DENOISE_TAA, "ancien nom : NK_DenoiserBackend_TAA")
 #pragma clang deprecated(NK_DEPTH, "ancien nom : NK_ViewMode_Depth")
+#pragma clang deprecated(NK_DESSIN_COTES_SERREES, "ancien nom : NK_PlanMutation_Drawing_Tight_Dimensions")
+#pragma clang deprecated(NK_DESSIN_MEUBLES_SANS_GARDE, "ancien nom : NK_PlanMutation_Drawing_Unguarded_Furniture")
+#pragma clang deprecated(NK_DESSIN_SANS_LOGEMENT, "ancien nom : NK_PlanMutation_Drawing_Without_Dwelling")
+#pragma clang deprecated(NK_DESSIN_SURFACE_BRUTE, "ancien nom : NK_PlanMutation_Drawing_Gross_Area")
 #pragma clang deprecated(NK_DIFF_COURBE, "ancien nom : NK_DIFF_CURVE")
 #pragma clang deprecated(NK_DIFF_SOUS, "ancien nom : NK_DIFF_SUB")
 #pragma clang deprecated(NK_DIMENSIONS_INCOMPATIBLES, "ancien nom : NK_SableStatut_Dimensions_Incompatibles")
@@ -3216,10 +3376,14 @@
 #pragma clang deprecated(NK_DVEC4, "ancien nom : NK_SLBaseType_Dvec_4")
 #pragma clang deprecated(NK_EASE_IN_OUT, "ancien nom : NK_InterpMode_Ease_In_Out")
 #pragma clang deprecated(NK_EAU, "ancien nom : NK_WATER")
+#pragma clang deprecated(NK_ECRIVAIN_OUBLIE_SENS, "ancien nom : NK_PlanMutation_Writer_Forgets_Direction")
 #pragma clang deprecated(NK_EGL_CONFIG, "ancien nom : NK_SurfaceHintKey_EGL_Config")
 #pragma clang deprecated(NK_EGL_DISPLAY, "ancien nom : NK_SurfaceHintKey_EGL_Display")
 #pragma clang deprecated(NK_ELASTIC, "ancien nom : NK_InterpMode_Elastic")
 #pragma clang deprecated(NK_ELEMENT, "ancien nom : NK_XMLNodeType_Element")
+#pragma clang deprecated(NK_ELEVATION_FACE_INVERSEE, "ancien nom : NK_PlanMutation_Elevation_Inverted_Face")
+#pragma clang deprecated(NK_ELEVATION_HAUTEUR_FIXE, "ancien nom : NK_PlanMutation_Elevation_Fixed_Height")
+#pragma clang deprecated(NK_ELEVATION_SANS_OCCULTATION, "ancien nom : NK_PlanMutation_Elevation_Without_Occlusion")
 #pragma clang deprecated(NK_EMISSIVE, "ancien nom : NK_MaterialType_Emissive")
 #pragma clang deprecated(NK_EMOTION_ANGER, "ancien nom : NK_Emotion_Anger")
 #pragma clang deprecated(NK_EMOTION_COUNT, "ancien nom : NK_Emotion_Count")
@@ -3258,6 +3422,8 @@
 #pragma clang deprecated(NK_ERR_OUT_OF_MEMORY, "ancien nom : NK_RResult_Err_Out_Of_Memory")
 #pragma clang deprecated(NK_ERR_UNKNOWN, "ancien nom : NK_RResult_Err_Unknown")
 #pragma clang deprecated(NK_ERR_VALIDATION_FAILED, "ancien nom : NK_RResult_Err_Validation_Failed")
+#pragma clang deprecated(NK_ESCALIER_MONTE_IGNORE, "ancien nom : NK_PlanMutation_Stair_Rise_Ignored")
+#pragma clang deprecated(NK_ESCALIER_TOURNANT, "ancien nom : NK_PlanShapeKind_Spiral_Stair")
 #pragma clang deprecated(NK_EVICTING, "ancien nom : NK_StreamState_Evicting")
 #pragma clang deprecated(NK_EV_MUT_CLOSED, "ancien nom : NK_ClipEventMutation_Closed")
 #pragma clang deprecated(NK_EV_MUT_NONE, "ancien nom : NK_ClipEventMutation_None")
@@ -3275,6 +3441,7 @@
 #pragma clang deprecated(NK_EXPR_TERNARY, "ancien nom : NK_SLNodeKind_Expr_Ternary")
 #pragma clang deprecated(NK_EXPR_UNARY, "ancien nom : NK_SLNodeKind_Expr_Unary")
 #pragma clang deprecated(NK_EXR, "ancien nom : NK_ImageFormat_EXR")
+#pragma clang deprecated(NK_EXT, "ancien nom : NK_PlanWallKind_Exterior")
 #pragma clang deprecated(NK_EmbeddedFontId_Deja_Vu_Sans_Mono, "ancien nom : NK_EmbeddedFontId_DejaVu_Sans_Mono")
 #pragma clang deprecated(NK_EncodingType_UTF16_Be, "ancien nom : NK_EncodingType_UTF16_BE")
 #pragma clang deprecated(NK_EncodingType_UTF16_Le, "ancien nom : NK_EncodingType_UTF16_LE")
@@ -3336,6 +3503,37 @@
 #pragma clang deprecated(NK_FORMAT_INCONNU, "ancien nom : NK_TerrainStatut_Format_Inconnu")
 #pragma clang deprecated(NK_FORME, "ancien nom : NK_TexFamily_Shape")
 #pragma clang deprecated(NK_FORMES, "ancien nom : NK_SHAPES")
+#pragma clang deprecated(NK_FORME_ACROTERE_ABSENT, "ancien nom : NK_PlanMutation_Shape_Parapet_Missing")
+#pragma clang deprecated(NK_FORME_ACROTERE_LIGNE_IGNOREE, "ancien nom : NK_PlanMutation_Shape_Parapet_Line_Ignored")
+#pragma clang deprecated(NK_FORME_ARC_SANS_OUVERTURE, "ancien nom : NK_PlanMutation_Shape_Arc_Without_Opening")
+#pragma clang deprecated(NK_FORME_CERCLE_DIAMETRE, "ancien nom : NK_PlanMutation_Shape_Circle_Diameter")
+#pragma clang deprecated(NK_FORME_COLONNE_CARREE, "ancien nom : NK_PlanMutation_Shape_Square_Column")
+#pragma clang deprecated(NK_FORME_COUPE_IGNOREE, "ancien nom : NK_PlanMutation_Shape_Section_Ignored")
+#pragma clang deprecated(NK_FORME_COUPOLE_APLATIE, "ancien nom : NK_PlanMutation_Shape_Flattened_Dome")
+#pragma clang deprecated(NK_FORME_ECRIVAIN_OUBLIE, "ancien nom : NK_PlanMutation_Shape_Writer_Forgets")
+#pragma clang deprecated(NK_FORME_EMPRISE_AXE, "ancien nom : NK_PlanMutation_Shape_Footprint_Axis")
+#pragma clang deprecated(NK_FORME_ESCALIER_SENS_IGNORE, "ancien nom : NK_PlanMutation_Shape_Stair_Direction_Ignored")
+#pragma clang deprecated(NK_FORME_FACADE_IGNOREE, "ancien nom : NK_PlanMutation_Shape_Facade_Ignored")
+#pragma clang deprecated(NK_FORME_GARDE_CORPS_ABSENT, "ancien nom : NK_PlanMutation_Shape_Railing_Missing")
+#pragma clang deprecated(NK_FORME_GARDE_CORPS_SUR_AXE, "ancien nom : NK_PlanMutation_Shape_Railing_On_Axis")
+#pragma clang deprecated(NK_FORME_MARCHES_ABSENTES, "ancien nom : NK_PlanMutation_Shape_Steps_Missing")
+#pragma clang deprecated(NK_FORME_MASSE_ABSENTE, "ancien nom : NK_PlanMutation_Shape_Site_Plan_Missing")
+#pragma clang deprecated(NK_FORME_PIGNON_TUILE, "ancien nom : NK_PlanMutation_Shape_Tiled_Gable")
+#pragma clang deprecated(NK_FORME_PLAN_IGNORE, "ancien nom : NK_PlanMutation_Shape_Plan_Ignored")
+#pragma clang deprecated(NK_FORME_POLY_SANS_OUVERTURE, "ancien nom : NK_PlanMutation_Shape_Poly_Without_Opening")
+#pragma clang deprecated(NK_FORME_POLY_SANS_RETRAIT, "ancien nom : NK_PlanMutation_Shape_Poly_Without_Inset")
+#pragma clang deprecated(NK_FORME_QUATRE_PANS_EN_DEUX, "ancien nom : NK_PlanMutation_Shape_Hip_Roof_As_Gable")
+#pragma clang deprecated(NK_FORME_RECUL_ENGLOBANT, "ancien nom : NK_PlanMutation_Shape_Setback_Bounding")
+#pragma clang deprecated(NK_FORME_RUE_COTE_IGNORE, "ancien nom : NK_PlanMutation_Shape_Street_Side_Ignored")
+#pragma clang deprecated(NK_FORME_SOLIDES_RETOURNES, "ancien nom : NK_PlanMutation_Shape_Flipped_Solids")
+#pragma clang deprecated(NK_FORME_SPHERE_APLATIE, "ancien nom : NK_PlanMutation_Shape_Flattened_Sphere")
+#pragma clang deprecated(NK_FORME_TOIT_PENTE_IGNOREE, "ancien nom : NK_PlanMutation_Shape_Roof_Pitch_Ignored")
+#pragma clang deprecated(NK_FORME_TOIT_PLEIN, "ancien nom : NK_PlanMutation_Shape_Roof_Solid")
+#pragma clang deprecated(NK_FORME_TRAIT_COUPE_ABSENT, "ancien nom : NK_PlanMutation_Shape_Section_Line_Missing")
+#pragma clang deprecated(NK_FORME_TRAIT_COUPE_DEMI, "ancien nom : NK_PlanMutation_Shape_Section_Line_Half")
+#pragma clang deprecated(NK_FORME_TREMIE_ABSENTE, "ancien nom : NK_PlanMutation_Shape_Stairwell_Missing")
+#pragma clang deprecated(NK_FORME_VOUTE_APLATIE, "ancien nom : NK_PlanMutation_Shape_Flattened_Vault")
+#pragma clang deprecated(NK_FORME_VOUTE_SANS_TYMPAN, "ancien nom : NK_PlanMutation_Shape_Vault_Without_Tympanum")
 #pragma clang deprecated(NK_FORWARD, "ancien nom : NK_PipelineMode_Forward")
 #pragma clang deprecated(NK_FORWARD_PLUS, "ancien nom : NK_PipelineMode_Forward_Plus")
 #pragma clang deprecated(NK_FREEBSD, "ancien nom : NK_PlatformType_Freebsd")
@@ -3669,6 +3867,7 @@
 #pragma clang deprecated(NK_LAYER_MASK_VCOLOR_R, "ancien nom : NK_LayerMaskSource_Vcolor_R")
 #pragma clang deprecated(NK_LBRACE, "ancien nom : NK_SLTokenKind_Left_Brace")
 #pragma clang deprecated(NK_LEAF, "ancien nom : NK_UIDockNodeType_Leaf")
+#pragma clang deprecated(NK_LECTEUR_LAXISTE, "ancien nom : NK_PlanMutation_Lax_Reader")
 #pragma clang deprecated(NK_LEFT_OF_SLIDER, "ancien nom : NK_UISliderValuePlacement_Left_Of_Slider")
 #pragma clang deprecated(NK_LENGTH_ERROR, "ancien nom : NK_VectorError_Length_Error")
 #pragma clang deprecated(NK_LEVEL, "ancien nom : NK_PatternToken_Level")
@@ -3700,6 +3899,7 @@
 #pragma clang deprecated(NK_LOBBY_PLAYER_INFO, "ancien nom : NK_LobbyMessageType_Player_Info")
 #pragma clang deprecated(NK_LOBBY_READY_UPDATE, "ancien nom : NK_LobbyMessageType_Ready_Update")
 #pragma clang deprecated(NK_LOBBY_START_REQUEST, "ancien nom : NK_LobbyMessageType_Start_Request")
+#pragma clang deprecated(NK_LOGEMENTS_IGNORES, "ancien nom : NK_PlanMutation_Dwellings_Ignored")
 #pragma clang deprecated(NK_LOGGER_NAME, "ancien nom : NK_PatternToken_Logger_Name")
 #pragma clang deprecated(NK_LONG, "ancien nom : NK_PrimitiveType_Long")
 #pragma clang deprecated(NK_LONG_DOUBLE, "ancien nom : NK_PrimitiveType_Long_Double")
@@ -3711,6 +3911,15 @@
 #pragma clang deprecated(NK_LinkError_Ok, "ancien nom : NK_LinkError_OK")
 #pragma clang deprecated(NK_MACOS, "ancien nom : NK_PlatformType_macOS")
 #pragma clang deprecated(NK_MANUAL, "ancien nom : NK_ResizePolicy_Manual")
+#pragma clang deprecated(NK_MAQUETTE_ETAGES_SANS_OUVERTURE, "ancien nom : NK_PlanMutation_Model_Storeys_Without_Openings")
+#pragma clang deprecated(NK_MAQUETTE_FACE_MANQUANTE, "ancien nom : NK_PlanMutation_Model_Missing_Face")
+#pragma clang deprecated(NK_MAQUETTE_MATIERE_UNIQUE, "ancien nom : NK_PlanMutation_Model_Single_Material")
+#pragma clang deprecated(NK_MAQUETTE_OUVERTURE_PLEINE, "ancien nom : NK_PlanMutation_Model_Openings_Filled")
+#pragma clang deprecated(NK_MAQUETTE_RAINURE, "ancien nom : NK_PlanMutation_Model_Groove")
+#pragma clang deprecated(NK_MAQUETTE_SANS_NORMALES, "ancien nom : NK_PlanMutation_Model_Without_Normals")
+#pragma clang deprecated(NK_MAQUETTE_SANS_VITRAGE, "ancien nom : NK_PlanMutation_Model_Without_Glazing")
+#pragma clang deprecated(NK_MAQUETTE_TOIT_DERNIER_SEUL, "ancien nom : NK_PlanMutation_Model_Roof_Last_Only")
+#pragma clang deprecated(NK_MARCHE, "ancien nom : NK_PlanBoxKind_Step")
 #pragma clang deprecated(NK_MASK, "ancien nom : NK_SculptBrushMode_Mask")
 #pragma clang deprecated(NK_MAT2, "ancien nom : NK_SLBaseType_Mat2")
 #pragma clang deprecated(NK_MAT2X3, "ancien nom : NK_SLBaseType_Mat2_X3")
@@ -3804,6 +4013,7 @@
 #pragma clang deprecated(NK_MEMORY_SOUND, "ancien nom : NK_MemoryTag_Sound")
 #pragma clang deprecated(NK_MEMORY_STREAMING, "ancien nom : NK_MemoryTag_Streaming")
 #pragma clang deprecated(NK_MEMORY_TEXTURE, "ancien nom : NK_MemoryTag_Texture")
+#pragma clang deprecated(NK_MENUISERIE, "ancien nom : NK_PlanBoxKind_Joinery")
 #pragma clang deprecated(NK_MENU_BAR, "ancien nom : NK_UIWidgetType_Menu_Bar")
 #pragma clang deprecated(NK_MENU_ITEM, "ancien nom : NK_UIWidgetType_Menu_Item")
 #pragma clang deprecated(NK_MESSAGE, "ancien nom : NK_PatternToken_Message")
@@ -3833,6 +4043,9 @@
 #pragma clang deprecated(NK_MSL_SPIRV_CROSS, "ancien nom : NK_SLTarget_MSL_SPIRV_Cross")
 #pragma clang deprecated(NK_MUD, "ancien nom : NK_RoadMaterial_Mud")
 #pragma clang deprecated(NK_MULTI_CAST_RPC, "ancien nom : NK_RPCType_Multi_Cast_Rpc")
+#pragma clang deprecated(NK_MUR, "ancien nom : NK_PlanBoxKind_Wall")
+#pragma clang deprecated(NK_MURS_NON_DEDUITS, "ancien nom : NK_PlanMutation_Walls_Not_Subtracted")
+#pragma clang deprecated(NK_MUR_ARC, "ancien nom : NK_PlanShapeKind_Arc_Wall")
 #pragma clang deprecated(NK_MannequinKind_Humanoide_A, "ancien nom : NK_MannequinKind_Humanoid_A")
 #pragma clang deprecated(NK_MannequinKind_Humanoide_T, "ancien nom : NK_MannequinKind_Humanoid_T")
 #pragma clang deprecated(NK_MannequinKind_Quadrupede, "ancien nom : NK_MannequinKind_Quadruped")
@@ -3937,6 +4150,7 @@
 #pragma clang deprecated(NK_OUT_QUAD, "ancien nom : NK_Ease_Out_Quad")
 #pragma clang deprecated(NK_OUT_QUART, "ancien nom : NK_Ease_Out_Quart")
 #pragma clang deprecated(NK_OUT_SINE, "ancien nom : NK_Ease_Out_Sine")
+#pragma clang deprecated(NK_OUVERTS_IGNORES, "ancien nom : NK_PlanMutation_Open_Types_Ignored")
 #pragma clang deprecated(NK_OVERFLOW, "ancien nom : NK_VectorError_Overflow")
 #pragma clang deprecated(NK_OVERLAY, "ancien nom : NK_RenderQueue_Overlay")
 #pragma clang deprecated(NK_OVERRIDE, "ancien nom : NK_LayerMode_Override")
@@ -4064,6 +4278,20 @@
 #pragma clang deprecated(NK_PLACE_SCREEN_GONE, "ancien nom : NK_PlaceVerdict_Screen_Gone")
 #pragma clang deprecated(NK_PLANAR, "ancien nom : NK_IKConstraintType_Planar")
 #pragma clang deprecated(NK_PLANE3D, "ancien nom : NK_ShapeType_Plane_3D")
+#pragma clang deprecated(NK_PLAN_ACROTERE_HAUTEUR, "ancien nom : NK_PLAN_PARAPET_HEIGHT")
+#pragma clang deprecated(NK_PLAN_CADRE, "ancien nom : NK_PLAN_FRAME")
+#pragma clang deprecated(NK_PLAN_CADRE_PROFONDEUR, "ancien nom : NK_PLAN_FRAME_DEPTH")
+#pragma clang deprecated(NK_PLAN_DALLE, "ancien nom : NK_PLAN_SLAB")
+#pragma clang deprecated(NK_PLAN_GARDE_CORPS_CHUTE, "ancien nom : NK_PLAN_RAILING_DROP")
+#pragma clang deprecated(NK_PLAN_GARDE_CORPS_EPAISSEUR, "ancien nom : NK_PLAN_RAILING_THICKNESS")
+#pragma clang deprecated(NK_PLAN_GARDE_CORPS_HAUTEUR, "ancien nom : NK_PLAN_RAILING_HEIGHT")
+#pragma clang deprecated(NK_PLAN_MURET_HAUTEUR, "ancien nom : NK_PLAN_LOW_WALL_HEIGHT")
+#pragma clang deprecated(NK_PLAN_PAR_METRE, "ancien nom : NK_PLAN_UNITS_PER_METER")
+#pragma clang deprecated(NK_PLAN_PORTE_HAUTEUR, "ancien nom : NK_PLAN_DOOR_HEIGHT")
+#pragma clang deprecated(NK_PLAN_QUARTS_PAR_M2, "ancien nom : NK_PLAN_QUARTERS_PER_M2")
+#pragma clang deprecated(NK_PLAN_SEGMENTS_TOUR, "ancien nom : NK_PLAN_SEGMENTS_PER_TURN")
+#pragma clang deprecated(NK_PLAN_VANTAIL, "ancien nom : NK_PLAN_DOOR_LEAF")
+#pragma clang deprecated(NK_PLAN_VERRE, "ancien nom : NK_PLAN_GLASS")
 #pragma clang deprecated(NK_PLEINE, "ancien nom : NK_VfxShape_Solid")
 #pragma clang deprecated(NK_PLUS_LIGHTER, "ancien nom : NK_BlendMode_Plus_Lighter")
 #pragma clang deprecated(NK_PNG, "ancien nom : NK_ImageFormat_PNG")
@@ -4143,6 +4371,7 @@
 #pragma clang deprecated(NK_REFUSE, "ancien nom : NK_OAuthDeviceState_Refused")
 #pragma clang deprecated(NK_REGARDER, "ancien nom : NK_Category_Look")
 #pragma clang deprecated(NK_REGLAGE, "ancien nom : NK_TexLayerCategory_Setting")
+#pragma clang deprecated(NK_REGLES_MUETTES, "ancien nom : NK_PlanMutation_Silent_Rules")
 #pragma clang deprecated(NK_REGULAR, "ancien nom : NK_TextStyle_Regular")
 #pragma clang deprecated(NK_RELAXED, "ancien nom : NK_MemoryOrder_Relaxed")
 #pragma clang deprecated(NK_RELEASE, "ancien nom : NK_MemoryOrder_Release")
@@ -4224,6 +4453,8 @@
 #pragma clang deprecated(NK_RigTemplate_Humanoide, "ancien nom : NK_RigTemplate_Humanoid")
 #pragma clang deprecated(NK_RigTemplate_Quadrupede, "ancien nom : NK_RigTemplate_Quadruped")
 #pragma clang deprecated(NK_SABLE, "ancien nom : NK_SAND")
+#pragma clang deprecated(NK_SALLE_CERCLE, "ancien nom : NK_PlanShapeKind_Round_Hall")
+#pragma clang deprecated(NK_SALLE_POLY, "ancien nom : NK_PlanShapeKind_Polygon_Hall")
 #pragma clang deprecated(NK_SAMPLER1D, "ancien nom : NK_SLBaseType_Sampler_1D")
 #pragma clang deprecated(NK_SAMPLER1D_ARRAY, "ancien nom : NK_SLBaseType_Sampler_1D_Array")
 #pragma clang deprecated(NK_SAMPLER2D, "ancien nom : NK_SLBaseType_Sampler_2D")
@@ -4236,6 +4467,7 @@
 #pragma clang deprecated(NK_SAMPLER_CUBE_ARRAY, "ancien nom : NK_SLBaseType_Sampler_Cube_Array")
 #pragma clang deprecated(NK_SAMPLER_CUBE_ARRAY_SHADOW, "ancien nom : NK_SLBaseType_Sampler_Cube_Array_Shadow")
 #pragma clang deprecated(NK_SAMPLER_CUBE_SHADOW, "ancien nom : NK_SLBaseType_Sampler_Cube_Shadow")
+#pragma clang deprecated(NK_SANS_MUR_IGNORE, "ancien nom : NK_PlanMutation_No_Wall_Ignored")
 #pragma clang deprecated(NK_SCALE, "ancien nom : NK_UIGizmoMode_Scale")
 #pragma clang deprecated(NK_SCREEN, "ancien nom : NK_BlendMode_Screen")
 #pragma clang deprecated(NK_SCROLL, "ancien nom : NK_UILayoutType_Scroll")
@@ -4339,6 +4571,7 @@
 #pragma clang deprecated(NK_SM_MUT_EXIT_FROM_FADE_END, "ancien nom : NK_AnimStateMachineMutation_Exit_From_Fade_End")
 #pragma clang deprecated(NK_SM_MUT_NONE, "ancien nom : NK_AnimStateMachineMutation_None")
 #pragma clang deprecated(NK_SOFT_BODY, "ancien nom : NK_EventKindP2D_Soft_Body")
+#pragma clang deprecated(NK_SOL, "ancien nom : NK_PlanBoxKind_Floor")
 #pragma clang deprecated(NK_SOLMOU_FLUIDES, "ancien nom : NK_SOFT_GROUND_FLUIDS")
 #pragma clang deprecated(NK_SOLMOU_VX_CORPS, "ancien nom : NK_SOFT_GROUND_VX_BODY")
 #pragma clang deprecated(NK_SOLMOU_VX_LOCALE, "ancien nom : NK_SOFT_GROUND_VX_LOCAL")
@@ -4465,6 +4698,10 @@
 #pragma clang deprecated(NK_TISSU, "ancien nom : NK_FABRIC")
 #pragma clang deprecated(NK_TITLE_BAR, "ancien nom : NK_UIWidgetType_Title_Bar")
 #pragma clang deprecated(NK_TOGGLE, "ancien nom : NK_UIWidgetType_Toggle")
+#pragma clang deprecated(NK_TOITURE, "ancien nom : NK_PlanBoxKind_Roofing")
+#pragma clang deprecated(NK_TOIT_DEUX_PANS, "ancien nom : NK_PlanShapeKind_Gable_Roof")
+#pragma clang deprecated(NK_TOIT_QUATRE_PANS, "ancien nom : NK_PlanShapeKind_Hip_Roof")
+#pragma clang deprecated(NK_TOIT_VOUTE, "ancien nom : NK_PlanShapeKind_Vault_Roof")
 #pragma clang deprecated(NK_TOOLTIP, "ancien nom : NK_UIWidgetType_Tooltip")
 #pragma clang deprecated(NK_TOON, "ancien nom : NK_MaterialType_Toon")
 #pragma clang deprecated(NK_TOON_INK, "ancien nom : NK_MaterialType_Toon_Ink")
@@ -4501,6 +4738,7 @@
 #pragma clang deprecated(NK_TRIANGLE2D, "ancien nom : NK_ShapeType_Triangle_2D")
 #pragma clang deprecated(NK_TRIANGLE3D, "ancien nom : NK_ShapeType_Triangle_3D")
 #pragma clang deprecated(NK_TRIMESH3D, "ancien nom : NK_ShapeType_Trimesh_3D")
+#pragma clang deprecated(NK_TROU_BOITE_UNIQUE, "ancien nom : NK_PlanMutation_Hole_Single_Box")
 #pragma clang deprecated(NK_TT_COULEUR, "ancien nom : NK_TT_COLOR")
 #pragma clang deprecated(NK_TT_GRIS, "ancien nom : NK_TT_GRAY")
 #pragma clang deprecated(NK_TT_REEL, "ancien nom : NK_TT_REAL")
@@ -4546,6 +4784,7 @@
 #pragma clang deprecated(NK_UNSIGNED_LONG_LONG, "ancien nom : NK_PrimitiveType_Unsigned_Long_Long")
 #pragma clang deprecated(NK_UNSIGNED_SHORT, "ancien nom : NK_PrimitiveType_Unsigned_Short")
 #pragma clang deprecated(NK_UPBGE_EEVEE, "ancien nom : NK_MaterialType_Upbge_Eevee")
+#pragma clang deprecated(NK_USAGES_NAIFS, "ancien nom : NK_PlanMutation_Naive_Uses")
 #pragma clang deprecated(NK_USAMPLER1D, "ancien nom : NK_SLBaseType_Usampler_1D")
 #pragma clang deprecated(NK_USAMPLER2D, "ancien nom : NK_SLBaseType_Usampler_2D")
 #pragma clang deprecated(NK_USAMPLER2D_ARRAY, "ancien nom : NK_SLBaseType_Usampler_2D_Array")
@@ -4585,6 +4824,7 @@
 #pragma clang deprecated(NK_VFX_SOUS_NOMBRE_MAX, "ancien nom : NK_VFX_SUB_COUNT_MAX")
 #pragma clang deprecated(NK_VIDEO, "ancien nom : NK_MediaTrackType_Video")
 #pragma clang deprecated(NK_VISIBLE, "ancien nom : NK_CullResult_Visible")
+#pragma clang deprecated(NK_VITRAGE, "ancien nom : NK_PlanBoxKind_Glazing")
 #pragma clang deprecated(NK_VOLUME, "ancien nom : NK_MaterialType_Volume")
 #pragma clang deprecated(NK_VORBIS_BAD_PACKET_TYPE, "ancien nom : NK_VorbisError_Bad_Packet_Type")
 #pragma clang deprecated(NK_VORBIS_CANT_FIND_LAST_PAGE, "ancien nom : NK_VorbisError_Cant_Find_Last_Page")
@@ -4914,7 +5154,6 @@
 #pragma clang deprecated(NkGeoLireDefinitions, "ancien nom : NkGeoReadDefinitions")
 #pragma clang deprecated(NkGeoLireNkchar, "ancien nom : NkGeoReadNkchar")
 #pragma clang deprecated(NkGeoParametre, "ancien nom : NkGeoParameter")
-#pragma clang deprecated(NkGeoPersonnage, "ancien nom : NkGeoCharacter")
 #pragma clang deprecated(NkGeoPilote, "ancien nom : NkGeoDriver")
 #pragma clang deprecated(NkGeoValeur, "ancien nom : NkGeoValue")
 #pragma clang deprecated(NkGeoValeurDe, "ancien nom : NkGeoValueOf")
@@ -5289,6 +5528,74 @@
 #pragma clang deprecated(NkPlaceRamener, "ancien nom : NkPlaceRestore")
 #pragma clang deprecated(NkPlaceRendreGenerique, "ancien nom : NkPlaceReturnGeneric")
 #pragma clang deprecated(NkPlaceRetenirGenerique, "ancien nom : NkPlaceRetainGeneric")
+#pragma clang deprecated(NkPlanAireDemi, "ancien nom : NkPlanAreaHalfUnits")
+#pragma clang deprecated(NkPlanAireMoins, "ancien nom : NkPlanAreaMinus")
+#pragma clang deprecated(NkPlanAireUnionDemi, "ancien nom : NkPlanUnionAreaHalfUnits")
+#pragma clang deprecated(NkPlanArrondi, "ancien nom : NkPlanRound")
+#pragma clang deprecated(NkPlanBatiment, "ancien nom : NkPlanBuilding")
+#pragma clang deprecated(NkPlanBoite, "ancien nom : NkPlanBox")
+#pragma clang deprecated(NkPlanCote, "ancien nom : NkPlanDimension")
+#pragma clang deprecated(NkPlanCotePoint, "ancien nom : NkPlanSidePoint")
+#pragma clang deprecated(NkPlanCotePoly, "ancien nom : NkPlanPolySide")
+#pragma clang deprecated(NkPlanEcart, "ancien nom : NkPlanDeviation")
+#pragma clang deprecated(NkPlanEchelleNiveau, "ancien nom : NkPlanLevelScale")
+#pragma clang deprecated(NkPlanEcrire, "ancien nom : NkPlanWrite")
+#pragma clang deprecated(NkPlanEcrireFichier, "ancien nom : NkPlanWriteFile")
+#pragma clang deprecated(NkPlanEgaux, "ancien nom : NkPlanEqual")
+#pragma clang deprecated(NkPlanEmpriseBatiment, "ancien nom : NkPlanBuildingFootprint")
+#pragma clang deprecated(NkPlanEmprises, "ancien nom : NkPlanFootprints")
+#pragma clang deprecated(NkPlanErreur, "ancien nom : NkPlanError")
+#pragma clang deprecated(NkPlanFenetre, "ancien nom : NkPlanWindow")
+#pragma clang deprecated(NkPlanForme, "ancien nom : NkPlanShape")
+#pragma clang deprecated(NkPlanFormeContour, "ancien nom : NkPlanShapeOutline")
+#pragma clang deprecated(NkPlanFormeEpaisseur, "ancien nom : NkPlanShapeThickness")
+#pragma clang deprecated(NkPlanFormeIndex, "ancien nom : NkPlanShapeIndex")
+#pragma clang deprecated(NkPlanFormeRayon, "ancien nom : NkPlanShapeRadius")
+#pragma clang deprecated(NkPlanFormeSol, "ancien nom : NkPlanShapeFloor")
+#pragma clang deprecated(NkPlanGenreBoite, "ancien nom : NkPlanBoxKind")
+#pragma clang deprecated(NkPlanGenreForme, "ancien nom : NkPlanShapeKind")
+#pragma clang deprecated(NkPlanGenreMur, "ancien nom : NkPlanWallKind")
+#pragma clang deprecated(NkPlanHtmlDossier, "ancien nom : NkPlanHtmlDrawingSet")
+#pragma clang deprecated(NkPlanLire, "ancien nom : NkPlanRead")
+#pragma clang deprecated(NkPlanLireFichier, "ancien nom : NkPlanReadFile")
+#pragma clang deprecated(NkPlanMaquette, "ancien nom : NkPlanModel")
+#pragma clang deprecated(NkPlanMaquetteConstruire, "ancien nom : NkPlanBuildModel")
+#pragma clang deprecated(NkPlanMaquetteMtl, "ancien nom : NkPlanModelMtl")
+#pragma clang deprecated(NkPlanMaquetteObj, "ancien nom : NkPlanModelObj")
+#pragma clang deprecated(NkPlanMaquetteVues, "ancien nom : NkPlanModelViews")
+#pragma clang deprecated(NkPlanMarchesDroites, "ancien nom : NkPlanStraightStairSteps")
+#pragma clang deprecated(NkPlanMeuble, "ancien nom : NkPlanFurnitureItem")
+#pragma clang deprecated(NkPlanMeublesDe, "ancien nom : NkPlanFurnitureOf")
+#pragma clang deprecated(NkPlanMurDeduit, "ancien nom : NkPlanDerivedWall")
+#pragma clang deprecated(NkPlanMurs, "ancien nom : NkPlanWalls")
+#pragma clang deprecated(NkPlanMutationActive, "ancien nom : NkPlanActiveMutation")
+#pragma clang deprecated(NkPlanNiveau, "ancien nom : NkPlanLevel")
+#pragma clang deprecated(NkPlanNombreLire, "ancien nom : NkPlanParseNumber")
+#pragma clang deprecated(NkPlanNombreTexte, "ancien nom : NkPlanNumberText")
+#pragma clang deprecated(NkPlanOuvertureBornes, "ancien nom : NkPlanOpeningBounds")
+#pragma clang deprecated(NkPlanOuvertureCourbe, "ancien nom : NkPlanCurvedOpening")
+#pragma clang deprecated(NkPlanPaire, "ancien nom : NkPlanPair")
+#pragma clang deprecated(NkPlanPiece, "ancien nom : NkPlanRoom")
+#pragma clang deprecated(NkPlanPieceIndex, "ancien nom : NkPlanRoomIndex")
+#pragma clang deprecated(NkPlanPlansDeCoupe, "ancien nom : NkPlanSectionPlanes")
+#pragma clang deprecated(NkPlanPlein, "ancien nom : NkPlanSolidWall")
+#pragma clang deprecated(NkPlanPolyCote, "ancien nom : NkPlanPolySideAt")
+#pragma clang deprecated(NkPlanPorte, "ancien nom : NkPlanDoor")
+#pragma clang deprecated(NkPlanQuartsFr, "ancien nom : NkPlanQuartersFr")
+#pragma clang deprecated(NkPlanQuartsTexte, "ancien nom : NkPlanQuartersText")
+#pragma clang deprecated(NkPlanRacine, "ancien nom : NkPlanSqrt")
+#pragma clang deprecated(NkPlanRegle, "ancien nom : NkPlanRule")
+#pragma clang deprecated(NkPlanSens, "ancien nom : NkPlanOrientation")
+#pragma clang deprecated(NkPlanSolide, "ancien nom : NkPlanSolid")
+#pragma clang deprecated(NkPlanSommet3, "ancien nom : NkPlanVertex3")
+#pragma clang deprecated(NkPlanSvgCoupes, "ancien nom : NkPlanSvgSections")
+#pragma clang deprecated(NkPlanSvgMasse, "ancien nom : NkPlanSvgSitePlan")
+#pragma clang deprecated(NkPlanSvgNiveau, "ancien nom : NkPlanSvgLevel")
+#pragma clang deprecated(NkPlanSvgNiveauCoupes, "ancien nom : NkPlanSvgLevelWithSections")
+#pragma clang deprecated(NkPlanTypeOuvert, "ancien nom : NkPlanIsOpenType")
+#pragma clang deprecated(NkPlanValeur, "ancien nom : NkPlanValue")
+#pragma clang deprecated(NkPlanVerifierPieces, "ancien nom : NkPlanCheckRooms")
+#pragma clang deprecated(NkPlanVoleeDroite, "ancien nom : NkPlanStraightFlight")
 #pragma clang deprecated(NkPlantage, "ancien nom : NkCrash")
 #pragma clang deprecated(NkPlantageEssaiAbort, "ancien nom : NkCrashTrialAbort")
 #pragma clang deprecated(NkPlantageEssaiFastfail, "ancien nom : NkCrashTrialFastfail")
@@ -5312,7 +5619,6 @@
 #pragma clang deprecated(NkPreparerBarres, "ancien nom : NkPrepareBars")
 #pragma clang deprecated(NkPreparerCalageVertical, "ancien nom : NkPrepareVerticalSnapping")
 #pragma clang deprecated(NkPreparerHampes, "ancien nom : NkPrepareStems")
-#pragma clang deprecated(NkPrintfSortie, "ancien nom : NkPrintfOutput")
 #pragma clang deprecated(NkPuissanceApprox, "ancien nom : NkPowerApprox")
 #pragma clang deprecated(NkPyHauteurPile, "ancien nom : NkPyStackHeight")
 #pragma clang deprecated(NkPyPrendrePlace, "ancien nom : NkPyTakeSlot")
