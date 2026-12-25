@@ -659,8 +659,8 @@ namespace nkentseu {
 				 * @param label Libellé « Texte » ou « Texte##id », affiché à droite.
 				 * @param selected Indice choisi, lu et modifié ; hors bornes, rien n'est affiché.
 				 * @param items Tableau des textes des éléments.
-				 * @param numItems Nombre d'éléments ; au-delà de 8, la liste ne défile pas et les suivants sont hors de
-				 *                 vue.
+				 * @param numItems Nombre d'éléments ; la liste en montre 8 au plus et, au-delà, défile à la molette (un
+				 *                 élément par cran), avec une barre de défilement.
 				 * @param width Largeur du champ ; 0 prend 160 pixels.
 				 * @return Vrai à l'image où un élément a été choisi.
 				 */

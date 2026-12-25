@@ -2085,6 +2085,9 @@ namespace nkentseu {
 		bool NkUI::Combo(NkUIContext &ctx, NkUILayoutStack &ls, NkUIDrawList &dl, NkUIFont &font, const char *label,
 						 int32 &selected, const char *const *items, int32 numItems, float32 width) noexcept {
 			static NkUIID sOpenComboId = NKUI_ID_NONE;
+			// (25/12/2026) Défilement de la liste ouverte, en pixels : un seul Combo est ouvert à la fois, un seul
+			// défilement suffit ; il est remis à l'ouverture (banc tests/TestComboDefile.cpp).
+			static float32 sComboScrollY = 0.f;
 
 			const NkUILabelParts lp = NkParseLabel(label);
 			const NkUIID id = ResolveLabelID(ctx, ls, lp);
@@ -2107,6 +2110,8 @@ namespace nkentseu {
 				} else {
 					sOpenComboId = id;
 					ctx.SetFocus(id);
+					// À l'ouverture, l'élément choisi est en vue : en dernière ligne s'il est au-delà des 8 premiers.
+					sComboScrollY = (selected >= 8) ? (selected - 7) * ctx.GetItemHeight() : 0.f;
 				}
 				popupOpen = (sOpenComboId == id);
 			}
@@ -2133,11 +2138,35 @@ namespace nkentseu {
 				ctx.dl = &ctx.layers[NkUIContext::LAYER_POPUPS];
 				ctx.dl->AddRectFilled(popup, ctx.theme.colors.bgPopup, ctx.theme.metrics.cornerRadius);
 				ctx.dl->AddRect(popup, ctx.theme.colors.border, 1.f, ctx.theme.metrics.cornerRadius);
+				// (25/12/2026) La liste montrait 8 éléments au plus sans défiler, et les suivants, seulement masqués
+				// par la découpe, restaient survolables et cliquables SOUS le cadre (banc tests/TestComboDefile.cpp).
+				// Ancien code :
+				//     for (int32 i = 0; i < numItems; ++i) {
+				//         const NkRect item = {popup.x + 2, popup.y + 2 + i * ctx.GetItemHeight(), popup.w - 4,
+				//                              ctx.GetItemHeight()};
+				//         const bool hov = popupCanInteract && ctx.IsHovered(item);
+				// La molette sur la liste la fait défiler d'un élément par cran (comme ListBox, qui en fait deux), une
+				// barre de défilement s'affiche quand tout ne tient pas, et un élément n'est survolé que dans le cadre.
+				const float32 itemH = ctx.GetItemHeight();
+				const float32 contentH = numItems * itemH + 4.f;
+				const float32 maxScroll = contentH > popH ? (contentH - popH) : 0.f;
+				if (ctx.IsHovered(popup) && !ctx.wheelConsumed && ctx.input.mouseWheel != 0.f) {
+					sComboScrollY -= ctx.input.mouseWheel * itemH;
+					ctx.wheelConsumed = true;
+				}
+				if (sComboScrollY > maxScroll)
+					sComboScrollY = maxScroll;
+				if (sComboScrollY < 0.f)
+					sComboScrollY = 0.f;
+				const float32 sbW = (contentH > popH) ? ctx.theme.metrics.scrollbarWidth : 0.f;
+				const bool dansLeCadre = ctx.IsHovered(popup);
 				ctx.dl->PushClipRect(popup);
 				for (int32 i = 0; i < numItems; ++i) {
-					const NkRect item = {popup.x + 2, popup.y + 2 + i * ctx.GetItemHeight(), popup.w - 4,
-										 ctx.GetItemHeight()};
-					const bool hov = popupCanInteract && ctx.IsHovered(item);
+					const NkRect item = {popup.x + 2, popup.y + 2 + i * itemH - sComboScrollY, popup.w - 4 - sbW,
+										 itemH};
+					if (item.y + item.h < popup.y || item.y > popup.y + popup.h)
+						continue; // hors du cadre : ni dessiné ni survolable
+					const bool hov = popupCanInteract && dansLeCadre && ctx.IsHovered(item);
 					if (hov)
 						ctx.dl->AddRectFilled(item, ctx.theme.colors.accent, ctx.theme.metrics.cornerRadiusSm);
 					font.RenderText(*ctx.dl, {item.x + ctx.GetPaddingX(), TextBaselineY(item, font)}, items[i],
@@ -2151,6 +2180,12 @@ namespace nkentseu {
 					}
 				}
 				ctx.dl->PopClipRect();
+				if (contentH > popH) {
+					const NkRect track = {popup.x + popup.w - ctx.theme.metrics.scrollbarWidth, popup.y,
+										  ctx.theme.metrics.scrollbarWidth, popup.h};
+					NkUILayout::DrawScrollbar(ctx, *ctx.dl, true, track, contentH, popH, sComboScrollY,
+											  NkHashInt(id, 102));
+				}
 				ctx.dl = prevDL;
 				// Ferme si clic ailleurs
 				if (ctx.IsMouseClicked(0) && !ctx.IsHovered(popup) && !ctx.IsHovered(r)) {
