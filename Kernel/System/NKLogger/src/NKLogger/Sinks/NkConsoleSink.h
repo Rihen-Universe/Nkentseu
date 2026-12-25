@@ -23,7 +23,8 @@
  * @brief La destination console : sortie standard ou d'erreur, avec des couleurs par niveau.
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/premier_journal.cpp
- * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkConsoleSink.md
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/console.cpp (les fragments de a_compiler/NkConsoleSink.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkConsoleSink.md (trace des fragments)
  */
 
 #pragma once

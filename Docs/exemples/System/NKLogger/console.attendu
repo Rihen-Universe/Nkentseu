@@ -1,0 +1,14 @@
+[INF] Application started
+[WRN] Low memory warning
+[ERR] Connection failed
+flux séparés : flux stdout, erreurs sur stderr oui, motif [%L] %v
+INF: Application started
+ERR: Connection failed
+motif du sink avant l'ajout au logger : [%L] %v
+[INF] console configuree par des reglages
+couleurs non, flux stdout, motif du sink après les messages : [%L] %v
+par défaut : flux stdout, couleurs oui, erreurs sur stderr oui
+personnalisé : flux stderr, couleurs non, erreurs sur stderr oui
+modifié : flux stdout, couleurs oui
+couleurs configurées : oui
+après SetColorEnabled(false) : non
