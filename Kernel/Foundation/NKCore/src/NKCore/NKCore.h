@@ -40,7 +40,8 @@
  * NkString...) ne sont PAS ici : ils sont dans NKContainers.
  *
  * @note Exemples compilés : Docs/exemples/Foundation/NKCore/.
- * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NKCore.md (l'ancien exemple de ce
+ * @note Exemple compilé : Docs/exemples/Foundation/NKCore/noyau.cpp (les fragments de a_compiler/NKCore.md)
+ * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NKCore.md (trace des fragments) (l'ancien exemple de ce
  *       bloc, qui citait NkVector et nk_string, y est gardé).
  */
 /** @{ */

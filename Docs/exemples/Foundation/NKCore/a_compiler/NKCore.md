@@ -10,6 +10,13 @@ Ce fichier est le point d'entrée unique pour le module NKCore.
 
 ## Exemple 1 : Inclusion minimale pour utilisation des types et utilitaires
 
+**Compilés le 25/12/2026 : `../noyau.cpp`** (sortie vérifiée par `../noyau.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+Exemple `noyau.cpp` (sections `inclusion`, `bits`, `configuration`, `assertion`, `assertion_usage`). `NkIsPowerOfTwo` n'existe pas : c'est `NkBits::IsPowerOfTwo`. `NkVector`, `nk_string`, `NkHashMap`, `NkToString` et `"..."_nkstr` viennent de NKContainers, pas de NKCore ; `NKENTSEU_CHECK_RETURN`, `MAX_BUFFER_SIZE`, `NKENTSEU_PROFILE_SCOPE` et `NKENTSEU_ENABLE_PROFILING` n'existent pas dans NKCore.
+`std::decay_t`, `std::is_same_v`, `std::move`, `printf` des fragments sont remplacés (bibliothèque standard interdite). Le variant se lit par `HoldsAlternative` et `Get<T>` (`GetIf`, `Visit` et `GetChecked` : voir NkVariant).
+Les valeurs de `NkAssertAction` s'écrivent `NK_AssertAction_Continue`, etc.
+
 ```cpp fragment
 // Fichier : app.cpp
 #include "NKCore/NKCore.h"  // Seul include nécessaire pour NKCore

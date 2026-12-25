@@ -1,0 +1,12 @@
+compte = 64, ratio = 3.14159
+64 est une puissance de deux : oui
+100 est une puissance de deux : non
+le variant contient l'entier 42
+bits actifs : 4
+rotation de 8 : 0x34567812
+en-tête (bits 28 à 31) : 0xa
+ordre réseau : 0x78563412
+précision mathématique : simple
+pi = 3.14159...
+traitement valide : oui
+assertions capturées pour un appel invalide : oui
