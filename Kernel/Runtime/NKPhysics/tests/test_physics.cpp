@@ -36,6 +36,10 @@ bool ReliefFilter(const char *filter);		// test_relief.cpp : vrai pour NKPHYSICS
 int RunClothContactTests(int &pass, int &fail); // test_cloth_contact.cpp (2026-12-03, le contact et la pression du tissu)
 bool FabricFilter(const char *filter);			 // test_cloth_contact.cpp : vrai pour NKPHYSICS_TESTS=tissu
 bool ClothesFilter(const char *filter);		 // test_cloth_contact.cpp : vrai pour NKPHYSICS_TESTS=vetements (04/12)
+int RunCorrectionsTests(int &pass, int &fail); // test_corrections.cpp (25/12/2026, les défauts de la refonte)
+bool CorrectionsFilter(const char *filter);	 // test_corrections.cpp : vrai pour NKPHYSICS_TESTS=corrections
+int RunPendingCorrectionsTests(int &pass, int &fail); // test_corrections.cpp : les défauts pas encore corrigés
+bool PendingCorrectionsFilter(const char *filter);	   // test_corrections.cpp : NKPHYSICS_TESTS=corrections_a_faire
 
 static bool Near(float32 a, float32 b, float32 eps = 1e-3f) {
 	float32 d = a - b;
@@ -65,6 +69,18 @@ int main() {
 		RunClothTests(g_pass, g_fail);
 		RunClothContactTests(g_pass, g_fail);
 		logger.Info("=== NKPhysics (tissu seulement) : {0} passes, {1} echecs ===\n", g_pass, g_fail);
+		return g_fail == 0 ? 0 : 1;
+	}
+	// NKPHYSICS_TESTS=corrections : les témoins des défauts corrigés après la refonte (25/12/2026), même règle.
+	if (CorrectionsFilter(filter)) {
+		RunCorrectionsTests(g_pass, g_fail);
+		logger.Info("=== NKPhysics (corrections seulement) : {0} passes, {1} echecs ===\n", g_pass, g_fail);
+		return g_fail == 0 ? 0 : 1;
+	}
+	// NKPHYSICS_TESTS=corrections_a_faire : les témoins des défauts relevés, pas encore corrigés (hors suite complète).
+	if (PendingCorrectionsFilter(filter)) {
+		RunPendingCorrectionsTests(g_pass, g_fail);
+		logger.Info("=== NKPhysics (corrections a faire) : {0} passes, {1} echecs ===\n", g_pass, g_fail);
 		return g_fail == 0 ? 0 : 1;
 	}
 	// NKPHYSICS_TESTS=vetements : les vetements sur mannequin seuls (2026-12-04), meme regle.
@@ -732,6 +748,8 @@ int main() {
 	RunRoadTests(g_pass, g_fail);
 	// La voiture sur le relief (2026-11-25) : test_relief.cpp, memes compteurs.
 	RunReliefTests(g_pass, g_fail);
+	// Les défauts corrigés après la refonte (25/12/2026) : test_corrections.cpp, mêmes compteurs.
+	RunCorrectionsTests(g_pass, g_fail);
 
 	logger.Info("=== NKPhysics : {0} passes, {1} echecs ===\n", g_pass, g_fail);
 	return g_fail == 0 ? 0 : 1;

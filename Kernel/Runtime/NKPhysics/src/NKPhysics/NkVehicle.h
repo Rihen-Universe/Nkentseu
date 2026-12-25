@@ -387,7 +387,7 @@ namespace nkentseu {
 				/**
 				 * @brief Crée le corps du châssis : une boîte dynamique de masse massKg (la densité en est tirée), dans
 				 *        la couche kChassisLayer, amortissement angulaire 0,5 et linéaire Tuning().linearDamping. Un
-				 *        second appel crée un nouveau corps sans détruire l'ancien. Les réglages dérivés seront
+				 *        second appel retire l'ancien corps du monde et le remplace. Les réglages dérivés seront
 				 *        recalculés au prochain sous-pas.
 				 * @param worldPos Centre de la boîte, en repère monde.
 				 * @param halfExtents Demi-tailles de la boîte, en mètres (elles donnent aussi l'aire frontale dérivée).

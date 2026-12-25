@@ -214,7 +214,7 @@ namespace nkentseu {
 				/**
 				 * @brief Active le moteur d'une articulation vers un angle cible. Seules les charnières
 				 *        (NK_JointType_Revolute) le résolvent ; sur une autre sorte, les champs sont posés sans effet.
-				 *        Ignoré pour un identifiant invalide ou hors bornes.
+				 *        Ignoré pour un identifiant invalide, inconnu ou déjà retiré.
 				 * @param id Identifiant de l'articulation.
 				 * @param targetAngle Angle cible, en radians, mesuré depuis l'orientation relative de création.
 				 * @param kp Gain proportionnel : vitesse angulaire visée = kp × écart d'angle.
@@ -223,22 +223,22 @@ namespace nkentseu {
 				void SetRevoluteMotor(NkJointId id, float32 targetAngle, float32 kp, float32 maxTorque);
 				/**
 				 * @brief Active les bornes d'angle d'une articulation ; seules les charnières les résolvent. Ignoré
-				 *        pour un identifiant invalide ou hors bornes.
+				 *        pour un identifiant invalide, inconnu ou déjà retiré.
 				 * @param id Identifiant de l'articulation.
 				 * @param lower Angle minimal, en radians.
 				 * @param upper Angle maximal, en radians.
 				 */
 				void SetRevoluteLimit(NkJointId id, float32 lower, float32 upper);
 				/**
-				 * @brief Retire une articulation. Les identifiants valent indice + 1 : après ce retrait, ceux des
-				 *        articulations créées après elle ne désignent plus la bonne articulation.
+				 * @brief Retire une articulation. Les identifiants des autres articulations ne changent pas ; un
+				 *        identifiant inconnu ou déjà retiré est ignoré.
 				 * @param id Identifiant de l'articulation.
 				 */
 				void DestroyJoint(NkJointId id);
 
 				/**
-				 * @brief Articulations du monde, modifiables en place (indice = identifiant − 1 tant qu'aucune n'a été
-				 *        retirée).
+				 * @brief Articulations du monde, modifiables en place. L'indice ne vaut pas l'identifiant − 1 après un
+				 *        retrait : chaque articulation porte le sien (NkJoint::id).
 				 * @return Le tableau des articulations.
 				 */
 				NkVector<NkJoint> &Joints() noexcept {
