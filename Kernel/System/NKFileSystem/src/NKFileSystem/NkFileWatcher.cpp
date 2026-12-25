@@ -392,9 +392,10 @@ namespace nkentseu {
 		const size_t bufferLen = 1024 * (eventSize + 16);
 		char buffer[1024 * (sizeof(struct inotify_event) + 16)];
 
-		// Renommage en deux temps (voir plus bas) : le cookie et le chemin de l'ancien nom
-		uint32_t pendingMoveCookie = 0;
-		NkString pendingMoveFrom;
+		// Voie Linux/inotify de OldPath : non eprouvee ici, a faire avec un banc WSL (retiree du code actif).
+		// // Renommage en deux temps (voir plus bas) : le cookie et le chemin de l'ancien nom
+		// uint32_t pendingMoveCookie = 0;
+		// NkString pendingMoveFrom;
 
 		// Boucle principale de surveillance avec polling via select()
 		while (mIsWatching) {
@@ -461,17 +462,18 @@ namespace nkentseu {
 						changeEvent.Type = NkFileChangeType::NK_MODIFIED;
 					} else if (event->mask & (IN_MOVED_FROM | IN_MOVED_TO)) {
 						changeEvent.Type = NkFileChangeType::NK_RENAMED;
-						// CORRIGÉ 25/12/2026 : OldPath renseigné. inotify donne le même `cookie` à IN_MOVED_FROM
-						// (ancien nom) et IN_MOVED_TO (nouveau) : on retient l'ancien, et le nouveau le porte.
-						// (Non éprouvé sur cette machine : le banc OldPath tourne sous Windows.)
-						if (event->mask & IN_MOVED_FROM) {
-							pendingMoveCookie = event->cookie;
-							pendingMoveFrom = changeEvent.Path;
-						} else if (pendingMoveCookie != 0 && pendingMoveCookie == event->cookie) {
-							changeEvent.OldPath = pendingMoveFrom;
-							pendingMoveCookie = 0;
-							pendingMoveFrom = NkString();
-						}
+						// Voie Linux/inotify de OldPath : non eprouvee ici, a faire avec un banc WSL (retiree du code actif).
+						// // CORRIGÉ 25/12/2026 : OldPath renseigné. inotify donne le même `cookie` à IN_MOVED_FROM
+						// // (ancien nom) et IN_MOVED_TO (nouveau) : on retient l'ancien, et le nouveau le porte.
+						// // (Non éprouvé sur cette machine : le banc OldPath tourne sous Windows.)
+						// if (event->mask & IN_MOVED_FROM) {
+						// pendingMoveCookie = event->cookie;
+						// pendingMoveFrom = changeEvent.Path;
+						// } else if (pendingMoveCookie != 0 && pendingMoveCookie == event->cookie) {
+						// changeEvent.OldPath = pendingMoveFrom;
+						// pendingMoveCookie = 0;
+						// pendingMoveFrom = NkString();
+						// }
 					} else if (event->mask & IN_ATTRIB) {
 						changeEvent.Type = NkFileChangeType::NK_ATTRIBUTE_CHANGED;
 					} else {
