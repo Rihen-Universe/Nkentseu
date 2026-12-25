@@ -11,6 +11,13 @@ utile pour représenter des valeurs qui peuvent être absentes.
 
 ## Exemple 1 : Création et utilisation basique d'un NkOptional
 
+**Compilés le 25/12/2026 : `../optionnel_complet.cpp`** (sortie vérifiée par `../optionnel_complet.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+`std::string`, `std::unique_ptr`, `printf`/`<cstdio>` et `<string>` des fragments sont interdits : NkString, NkUniquePtr et NkPrintln les remplacent. `NkGet` (fragment 8) est définie dans NkEnv.cpp et n'est pas liable depuis une application : l'exemple utilise `env::GetEnvVar`, en ligne dans l'en-tête.
+`ValueOr` rend une COPIE du repli ; `ValueOrRef` rend une référence au repli lui-même (pas de copie, mais le repli doit survivre).
+Défaut du code : `NkIsMoveConstructible` est un simple alias de `NkIsCopyConstructible` : il est faux pour un type qui ne se déplace que (NkUniquePtr), donc le fragment 6 ne compile pas tel quel avec sa contrainte. Banc : `banc_defaut_traits_move.cpp` (code 1). L'exemple retire la contrainte.
+
 ```cpp fragment
 #include "NKCore/NkOptional.h"
 #include <cstdio>

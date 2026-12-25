@@ -45,7 +45,8 @@
  * @see NkOptional
  * @see NkNullOpt
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/optionnel.cpp
- * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkOptional.md
+ * @note Exemple compilé : Docs/exemples/Foundation/NKCore/optionnel_complet.cpp (les fragments de a_compiler/NkOptional.md)
+ * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkOptional.md (trace des fragments)
  */
 
 /**
