@@ -356,15 +356,15 @@ namespace nkentseu {
 			// X4567), donc cet UBO leur est inutile : on saute proprement (pas de remap).
 			const bool cbufOk = slot < kMaxCBufSlot && s.buf != nullptr;
 			switch (s.kind) {
-				case NkDX11DescSet::Slot::Buffer:
-					if (s.type == NkDescriptorType::NK_UNIFORM_BUFFER) {
+				case NkDX11DescSet::Slot::NK_Slot_Buffer:
+					if (s.type == NkDescriptorType::NK_DescriptorType_Uniform_Buffer) {
 						if (cbufOk) {
 							mDeferred->VSSetConstantBuffers(slot, 1, &s.buf);
 							mDeferred->PSSetConstantBuffers(slot, 1, &s.buf);
 							mDeferred->CSSetConstantBuffers(slot, 1, &s.buf);
 						}
-					} else if (s.type == NkDescriptorType::NK_STORAGE_BUFFER ||
-							   s.type == NkDescriptorType::NK_STORAGE_BUFFER_DYNAMIC) {
+					} else if (s.type == NkDescriptorType::NK_DescriptorType_Storage_Buffer ||
+							   s.type == NkDescriptorType::NK_DescriptorType_Storage_Buffer_Dynamic) {
 						// Un storage buffer a une SRV ET une UAV. D3D11 INTERDIT de lier
 						// la même ressource en SRV et UAV simultanément (débind aléatoire
 						// de l'une -> résultats flaky). On choisit selon le mode :
@@ -385,7 +385,7 @@ namespace nkentseu {
 							mDeferred->CSSetUnorderedAccessViews(slot, 1, &s.uav, nullptr);
 					}
 					break;
-				case NkDX11DescSet::Slot::Texture:
+				case NkDX11DescSet::Slot::NK_Slot_Texture:
 					if (srvOk) {
 						mDeferred->VSSetShaderResources(slot, 1, &s.srv);
 						mDeferred->PSSetShaderResources(slot, 1, &s.srv);
@@ -395,13 +395,13 @@ namespace nkentseu {
 						lierEchantillonneur(slot, nullptr); // (rendu-tr-socle-11) aucun fourni : le bassin
 					}
 					break;
-				case NkDX11DescSet::Slot::Sampler:
+				case NkDX11DescSet::Slot::NK_Slot_Sampler:
 					// Samplers par-descripteur NON bindés : les shaders NkSL→HLSL
 					// échantillonnent via le POOL partagé (s12..s15, bindé en tête).
 					// Évite aussi un crash sur sampler pendant (PostProcess).
 					(void)samplerOk;
 					break;
-				case NkDX11DescSet::Slot::TextureAndSampler:
+				case NkDX11DescSet::Slot::NK_Slot_Texture_And_Sampler:
 					if (srvOk) {
 						mDeferred->VSSetShaderResources(slot, 1, &s.srv);
 						mDeferred->PSSetShaderResources(slot, 1, &s.srv);
@@ -472,7 +472,7 @@ namespace nkentseu {
 	}
 
 	void NkDirectX11CommandBuffer::BindIndexBuffer(NkBufferHandle buf, NkIndexFormat fmt, uint64 offset) {
-		DXGI_FORMAT dxFmt = fmt == NkIndexFormat::NK_UINT16 ? DXGI_FORMAT_R16_UINT : DXGI_FORMAT_R32_UINT;
+		DXGI_FORMAT dxFmt = fmt == NkIndexFormat::NK_IndexFormat_Uint16 ? DXGI_FORMAT_R16_UINT : DXGI_FORMAT_R32_UINT;
 		mDeferred->IASetIndexBuffer(mDev->GetDXBuffer(buf.id), dxFmt, (UINT)offset);
 	}
 
@@ -563,7 +563,7 @@ namespace nkentseu {
 
 	void NkDirectX11CommandBuffer::GenerateMipmaps(NkTextureHandle tex, NkFilter /*f*/) {
 		// Délégué au contexte immédiat (pas de support sur deferred en DX11)
-		mDev->GenerateMipmaps(tex, NkFilter::NK_LINEAR);
+		mDev->GenerateMipmaps(tex, NkFilter::NK_Filter_Linear);
 	}
 
 	// =============================================================================

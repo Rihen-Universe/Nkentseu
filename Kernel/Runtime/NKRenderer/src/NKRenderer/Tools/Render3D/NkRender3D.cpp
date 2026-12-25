@@ -246,7 +246,7 @@ namespace nkentseu {
 			// Phase E.6b : default white cubemap pour les 4 slots de point cookie.
 			// 1x1 par face, blanc pur. User override via SetLightCookieCube3D.
 			{
-				auto td = NkTextureDesc::Cubemap(1, NkGPUFormat::NK_RGBA8_UNORM, 1);
+				auto td = NkTextureDesc::Cubemap(1, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm, 1);
 				td.debugName = "DefaultCubeWhite";
 				mDefaultCubeWhite = mDevice->CreateTexture(td);
 				if (mDefaultCubeWhite.IsValid()) {
@@ -272,7 +272,7 @@ namespace nkentseu {
 			// mélangeraient les tuiles voisines entre elles.
 			{
 				const uint32 W = NkMatcapLibrary::kAtlasW, H = NkMatcapLibrary::kAtlasH;
-				auto td = NkTextureDesc::Tex2D(W, H, NkGPUFormat::NK_RGBA8_UNORM, 1);
+				auto td = NkTextureDesc::Tex2D(W, H, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm, 1);
 				td.debugName = "MatcapAtlas30";
 				mMatcapTex = mDevice->CreateTexture(td);
 				if (mMatcapTex.IsValid()) {
@@ -307,7 +307,7 @@ namespace nkentseu {
 									path, (uint64)bytes.Size(), (uint64)(64u * 64u * 4u * sizeof(float32)));
 						return {};
 					}
-					auto td2 = NkTextureDesc::Tex2D(64, 64, NkGPUFormat::NK_RGBA32_FLOAT, 1);
+					auto td2 = NkTextureDesc::Tex2D(64, 64, NkGPUFormat::NK_GPUFormat_RGBA32_Float, 1);
 					td2.debugName = dbg;
 					NkTextureHandle t = mDevice->CreateTexture(td2);
 					if (t.IsValid())
@@ -328,59 +328,59 @@ namespace nkentseu {
 			// materiel par defaut(4-7) + Env irradiance/prefilter/BRDFLUT(8/9/10)
 			// + Shadow map(11). Bindings matchent le shader PBR.
 			NkDescriptorSetLayoutDesc frameLayout;
-			frameLayout.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(2, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(3, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(4, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(5, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(6, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(7, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(8, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(9, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(10, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(11, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+			frameLayout.Add(0, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(2, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(3, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(4, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(5, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(6, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(7, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(8, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(9, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(10, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(11, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
 				// binding=12 : meme shadow atlas qu'au binding 11 mais lue avec
 				// un sampler non-compare (sampler2D au lieu de sampler2DShadow)
 				// pour le blocker search PCSS.
-				.Add(12, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(12, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
 				// Phase E.6 : bindings 13..20 = 8 light cookies (sampler2D)
-				.Add(13, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(14, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(15, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(16, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(17, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(18, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(19, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(20, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(13, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(14, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(15, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(16, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(17, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(18, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(19, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(20, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
 				// Phase E.6b : bindings 21..24 = 4 point cookies (samplerCube)
-				.Add(21, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(22, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(23, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(24, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(21, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(22, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(23, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(24, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
 				// Phase M.2 : binding=25 = Material Parameter Collection UBO
 				// (pool global de params nommes, partage par tous les shaders
 				// qui le declarent).
-				.Add(25, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(25, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
 				// Phase N v1 : binding=26 = tSkyEnvCube (samplerCube RGBA32F).
 				// Cubemap HDR brut sans Reinhard, sample uniquement par le
 				// shader skybox (set=0,binding=26). Permet un background avec
 				// vrai dynamic range, separe du tEnvPrefilter qui doit garder
 				// Reinhard pour l'IBL specular.
-				.Add(26, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(26, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
 				// Phase H.6 : binding=27 = tVoxelOpacity (sampler3D R8_UNORM).
 				// Voxel grid de la scene pour AO long-range via cone-tracing
 				// dans le PBR shader. cf. NkVoxelAOSystem.
-				.Add(27, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(27, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
 				// Mode d'affichage : binding=28 = tMatcap (sampler2D), boule matcap
 				// échantillonnée par la normale-vue en mode SOLID/WIREFRAME (matcap texture).
-				.Add(28, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(28, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
 				// Tables LTC (lumieres surfaciques) : 29 = M^-1, 30 = norm/Fresnel.
-				.Add(29, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(30, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(29, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(30, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
 				// (10/11/2026) binding=1 = tSondes (sampler3D RGBA16F) : le volume des sondes
 				// d'irradiance cuites par le traceur (NkSondes.glsli) ; libre en DX11 (t1), en
 				// Vulkan (set 0) et en OpenGL (unite 1).
-				.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+				.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 			// (20/11/2026, trr15) 32 a 35 : les reflets dans l'ecran (SetSsr ; lus par la seule variante PBRSsr). VULKAN
 			// SEUL : DX11 n'a que 16 echantillonneurs (s0-s15) et les autres dorsaux n'ont pas la variante ; hors du set 2
 			// (materiau, jusqu'a 31). Lies a une texture par defaut tant que rien ne les remplit (preBindGlobalSet).
@@ -398,7 +398,7 @@ namespace nkentseu {
 			mSsrLiaisonsCreees = ssrPossible; // (trr22) LiaisonsSsrPresentes : la bascule en cours de route en depend
 			if (ssrPossible)
 				for (uint32 b = 32u; b <= 35u; ++b)
-					frameLayout.Add(b, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+					frameLayout.Add(b, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 			mGlobalLayout = mDevice->CreateDescriptorSetLayout(frameLayout);
 
 			// Object set layout (set 1) : Object UBO(1) + Bones/Instance UBO(4).
@@ -413,8 +413,8 @@ namespace nkentseu {
 			// touché). binding=4 est libre côté global set (0/2/3/8/25/27). UBO
 			// (ex-SSBO) : portable et solide sur les 4 backends.
 			NkDescriptorSetLayoutDesc objectLayout;
-			objectLayout.Add(1, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
-			objectLayout.Add(4, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			objectLayout.Add(1, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			objectLayout.Add(4, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 			mObjectLayout = mDevice->CreateDescriptorSetLayout(objectLayout);
 
 			// ── Allocate descriptor sets ─────────────────────────────────────────
@@ -450,7 +450,7 @@ namespace nkentseu {
 			// 1x1x1 texel tant qu'aucune cuisson ne le remplace (SetSondes) : le nuanceur ne le lit
 			// qu'avec sondeMax.w > 1,5, mais Vulkan veut un descripteur valide.
 			if (!mSondesVide.IsValid()) {
-				NkTextureDesc tdv = NkTextureDesc::Tex3D(1u, 1u, 1u, NkGPUFormat::NK_RGBA16_FLOAT);
+				NkTextureDesc tdv = NkTextureDesc::Tex3D(1u, 1u, 1u, NkGPUFormat::NK_GPUFormat_RGBA16_Float);
 				tdv.debugName = "SondesVide";
 				mSondesVide = mDevice->CreateTexture(tdv);
 				const uint16 zero4[4] = {0u, 0u, 0u, 0u};
@@ -725,7 +725,7 @@ namespace nkentseu {
 				pd.descriptorSetLayouts.PushBack(mGlobalLayout);
 				pd.descriptorSetLayouts.PushBack(mObjectLayout); // reutilise ObjectUBO
 				pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
-					.AddAttribute(0, 0, NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0);
+					.AddAttribute(0, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0);
 				// Les autres attributs sont ignores par le shader shadow (depth-only).
 				mShadowPipeline = mDevice->CreateGraphicsPipeline(pd);
 				logger.Info("[NkRender3D] Shadow pipeline create: shader_valid={0} pipeline_valid={1}\n",
@@ -759,7 +759,7 @@ namespace nkentseu {
 				pd.descriptorSetLayouts.PushBack(mGlobalLayout);
 				pd.descriptorSetLayouts.PushBack(mObjectLayout);
 				pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
-					.AddAttribute(0, 0, NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0);
+					.AddAttribute(0, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0);
 				mShadowLinearPipeline = mDevice->CreateGraphicsPipeline(pd);
 				logger.Info("[NkRender3D] ShadowLinear pipeline create: valid={0}\n",
 							mShadowLinearPipeline.IsValid() ? 1 : 0);
@@ -789,7 +789,7 @@ namespace nkentseu {
 				pd.descriptorSetLayouts.PushBack(mGlobalLayout);
 				pd.descriptorSetLayouts.PushBack(mObjectLayout); // binding1 + binding4
 				pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
-					.AddAttribute(0, 0, NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0);
+					.AddAttribute(0, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0);
 				mShadowInstancePipeline = mDevice->CreateGraphicsPipeline(pd);
 				logger.Info("[NkRender3D] ShadowInstanced pipeline create: shader_valid={0} pipeline_valid={1}\n",
 							mShadowInstanceShader.IsValid() ? 1 : 0, mShadowInstancePipeline.IsValid() ? 1 : 0);
@@ -823,14 +823,14 @@ namespace nkentseu {
 				pd.descriptorSetLayouts.PushBack(mGlobalLayout);
 				pd.descriptorSetLayouts.PushBack(mObjectLayout); // binding1 + binding4 (os)
 				pd.vertexLayout.AddBinding(0, sizeof(NkVertexSkinned), false)
-					.AddAttribute(0, 0, NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
-					.AddAttribute(1, 0, NkVertexFormat::NK_RGB32_FLOAT, 12, "NORMAL", 0)
-					.AddAttribute(2, 0, NkVertexFormat::NK_RGB32_FLOAT, 24, "TANGENT", 0)
-					.AddAttribute(3, 0, NkVertexFormat::NK_RG32_FLOAT, 36, "TEXCOORD", 0)
-					.AddAttribute(4, 0, NkVertexFormat::NK_RG32_FLOAT, 44, "TEXCOORD", 1)
-					.AddAttribute(5, 0, NkVertexFormat::NK_RGBA8_UNORM, 52, "COLOR", 0)
-					.AddAttribute(6, 0, NkVertexFormat::NK_RGBA32_FLOAT, 56, "TEXCOORD", 2)
-					.AddAttribute(7, 0, NkVertexFormat::NK_RGBA32_FLOAT, 72, "TEXCOORD", 3);
+					.AddAttribute(0, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+					.AddAttribute(1, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 12, "NORMAL", 0)
+					.AddAttribute(2, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 24, "TANGENT", 0)
+					.AddAttribute(3, 0, NkVertexFormat::NK_GPUFormat_RG32_Float, 36, "TEXCOORD", 0)
+					.AddAttribute(4, 0, NkVertexFormat::NK_GPUFormat_RG32_Float, 44, "TEXCOORD", 1)
+					.AddAttribute(5, 0, NkVertexFormat::NK_GPUFormat_RGBA8_Unorm, 52, "COLOR", 0)
+					.AddAttribute(6, 0, NkVertexFormat::NK_GPUFormat_RGBA32_Float, 56, "TEXCOORD", 2)
+					.AddAttribute(7, 0, NkVertexFormat::NK_GPUFormat_RGBA32_Float, 72, "TEXCOORD", 3);
 				mShadowSkinPipeline = mDevice->CreateGraphicsPipeline(pd);
 				logger.Info("[NkRender3D] ShadowSkinned pipeline create: shader_valid={0} pipeline_valid={1}\n",
 							mShadowSkinShader.IsValid() ? 1 : 0, mShadowSkinPipeline.IsValid() ? 1 : 0);
@@ -890,12 +890,12 @@ namespace nkentseu {
 				// distinct de nkentseu::renderer::NkVertexLayout (NkMeshSystem.h).
 				::nkentseu::NkVertexLayout sharedVL;
 				sharedVL.AddBinding(0, sizeof(NkVertex3D), false)
-					.AddAttribute(0, 0, NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
-					.AddAttribute(1, 0, NkVertexFormat::NK_RGB32_FLOAT, 12, "NORMAL", 0)
-					.AddAttribute(2, 0, NkVertexFormat::NK_RGB32_FLOAT, 24, "TANGENT", 0)
-					.AddAttribute(3, 0, NkVertexFormat::NK_RG32_FLOAT, 36, "TEXCOORD", 0)
-					.AddAttribute(4, 0, NkVertexFormat::NK_RG32_FLOAT, 44, "TEXCOORD", 1)
-					.AddAttribute(5, 0, NkVertexFormat::NK_RGBA8_UNORM, 52, "COLOR", 0);
+					.AddAttribute(0, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+					.AddAttribute(1, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 12, "NORMAL", 0)
+					.AddAttribute(2, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 24, "TANGENT", 0)
+					.AddAttribute(3, 0, NkVertexFormat::NK_GPUFormat_RG32_Float, 36, "TEXCOORD", 0)
+					.AddAttribute(4, 0, NkVertexFormat::NK_GPUFormat_RG32_Float, 44, "TEXCOORD", 1)
+					.AddAttribute(5, 0, NkVertexFormat::NK_GPUFormat_RGBA8_Unorm, 52, "COLOR", 0);
 				mMat->SetSharedContext(mGlobalLayout, mObjectLayout, sharedVL);
 			}
 
@@ -923,8 +923,8 @@ namespace nkentseu {
 				pd.descriptorSetLayouts.PushBack(mObjectLayout);
 				pd.descriptorSetLayouts.PushBack(mMat->GetInstanceLayout());
 				pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
-					.AddAttribute(0, 0, NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
-					.AddAttribute(3, 0, NkVertexFormat::NK_RG32_FLOAT, 36, "TEXCOORD", 0);
+					.AddAttribute(0, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+					.AddAttribute(3, 0, NkVertexFormat::NK_GPUFormat_RG32_Float, 36, "TEXCOORD", 0);
 				mShadowAlphaPipeline = mDevice->CreateGraphicsPipeline(pd);
 				logger.Info("[NkRender3D] ShadowAlpha pipeline create: shader_valid={0} pipeline_valid={1}\n",
 							mShadowAlphaShader.IsValid() ? 1 : 0, mShadowAlphaPipeline.IsValid() ? 1 : 0);
@@ -983,12 +983,12 @@ namespace nkentseu {
 			//   uv(vec2), uv2(vec2), color(uint32 RGBA8)
 			//   Stride = 12+12+12+8+8+4 = 56 bytes
 			pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
-				.AddAttribute(0, 0, NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
-				.AddAttribute(1, 0, NkVertexFormat::NK_RGB32_FLOAT, 12, "NORMAL", 0)
-				.AddAttribute(2, 0, NkVertexFormat::NK_RGB32_FLOAT, 24, "TANGENT", 0)
-				.AddAttribute(3, 0, NkVertexFormat::NK_RG32_FLOAT, 36, "TEXCOORD", 0)
-				.AddAttribute(4, 0, NkVertexFormat::NK_RG32_FLOAT, 44, "TEXCOORD", 1)
-				.AddAttribute(5, 0, NkVertexFormat::NK_RGBA8_UNORM, 52, "COLOR", 0);
+				.AddAttribute(0, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+				.AddAttribute(1, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 12, "NORMAL", 0)
+				.AddAttribute(2, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 24, "TANGENT", 0)
+				.AddAttribute(3, 0, NkVertexFormat::NK_GPUFormat_RG32_Float, 36, "TEXCOORD", 0)
+				.AddAttribute(4, 0, NkVertexFormat::NK_GPUFormat_RG32_Float, 44, "TEXCOORD", 1)
+				.AddAttribute(5, 0, NkVertexFormat::NK_GPUFormat_RGBA8_Unorm, 52, "COLOR", 0);
 
 			mPBRPipeline = mDevice->CreateGraphicsPipeline(pd);
 			// Variante BLENDEE pour les transparents : meme shader/layouts,
@@ -1006,10 +1006,10 @@ namespace nkentseu {
 				// paraissait exister (« ya que la premiere face qui est
 				// invisible... les faces internes non », Rihen, 11 aout).
 				// C'est le remede canonique pour un volume convexe.
-				pb.rasterizer.cullMode = ::nkentseu::NkCullMode::NK_FRONT;
+				pb.rasterizer.cullMode = ::nkentseu::NkCullMode::NK_CullMode_Front;
 				pb.debugName = "PBR_BlendBack";
 				mPBRBlendBackPipeline = mDevice->CreateGraphicsPipeline(pb);
-				pb.rasterizer.cullMode = ::nkentseu::NkCullMode::NK_BACK;
+				pb.rasterizer.cullMode = ::nkentseu::NkCullMode::NK_CullMode_Back;
 				pb.debugName = "PBR_Blend";
 				mPBRBlendPipeline = mDevice->CreateGraphicsPipeline(pb);
 			}
@@ -1050,12 +1050,12 @@ namespace nkentseu {
 			if (mMat && mMat->GetInstanceLayout().IsValid())
 				pd.descriptorSetLayouts.PushBack(mMat->GetInstanceLayout());
 			pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
-				.AddAttribute(0, 0, NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
-				.AddAttribute(1, 0, NkVertexFormat::NK_RGB32_FLOAT, 12, "NORMAL", 0)
-				.AddAttribute(2, 0, NkVertexFormat::NK_RGB32_FLOAT, 24, "TANGENT", 0)
-				.AddAttribute(3, 0, NkVertexFormat::NK_RG32_FLOAT, 36, "TEXCOORD", 0)
-				.AddAttribute(4, 0, NkVertexFormat::NK_RG32_FLOAT, 44, "TEXCOORD", 1)
-				.AddAttribute(5, 0, NkVertexFormat::NK_RGBA8_UNORM, 52, "COLOR", 0);
+				.AddAttribute(0, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+				.AddAttribute(1, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 12, "NORMAL", 0)
+				.AddAttribute(2, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 24, "TANGENT", 0)
+				.AddAttribute(3, 0, NkVertexFormat::NK_GPUFormat_RG32_Float, 36, "TEXCOORD", 0)
+				.AddAttribute(4, 0, NkVertexFormat::NK_GPUFormat_RG32_Float, 44, "TEXCOORD", 1)
+				.AddAttribute(5, 0, NkVertexFormat::NK_GPUFormat_RGBA8_Unorm, 52, "COLOR", 0);
 			mDeferredGeomPipeline = mDevice->CreateGraphicsPipeline(pd);
 			logger.Info("[NkRender3D] DeferredGeom pipeline: shader={0} pipeline={1}\n",
 						mDeferredGeomShader.IsValid() ? 1 : 0, mDeferredGeomPipeline.IsValid() ? 1 : 0);
@@ -1079,10 +1079,10 @@ namespace nkentseu {
 			if (!mGBufLayout.IsValid()) {
 				using RHIStage = ::nkentseu::NkShaderStage;
 				NkDescriptorSetLayoutDesc gl;
-				gl.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_SLStage_All_Graphics)
-					.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_SLStage_All_Graphics)
-					.Add(2, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_SLStage_All_Graphics)
-					.Add(3, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_SLStage_All_Graphics);
+				gl.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, RHIStage::NK_SLStage_All_Graphics)
+					.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, RHIStage::NK_SLStage_All_Graphics)
+					.Add(2, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, RHIStage::NK_SLStage_All_Graphics)
+					.Add(3, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, RHIStage::NK_SLStage_All_Graphics);
 				mGBufLayout = mDevice->CreateDescriptorSetLayout(gl);
 				mGBufSet = mDevice->AllocateDescriptorSet(mGBufLayout);
 			}
@@ -1133,12 +1133,12 @@ namespace nkentseu {
 			//   + boneWeight(vec4,16o). Stride = 88. Les indices sont en float
 			//   (RGBA32_FLOAT) pour rester portables cross-backend (cf. struct).
 			pd.vertexLayout.AddBinding(0, sizeof(NkVertexSkinned), false)
-				.AddAttribute(0, 0, NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
-				.AddAttribute(1, 0, NkVertexFormat::NK_RGB32_FLOAT, 12, "NORMAL", 0)
-				.AddAttribute(2, 0, NkVertexFormat::NK_RGB32_FLOAT, 24, "TANGENT", 0)
-				.AddAttribute(3, 0, NkVertexFormat::NK_RG32_FLOAT, 36, "TEXCOORD", 0)
-				.AddAttribute(4, 0, NkVertexFormat::NK_RG32_FLOAT, 44, "TEXCOORD", 1)
-				.AddAttribute(5, 0, NkVertexFormat::NK_RGBA8_UNORM, 52, "COLOR", 0)
+				.AddAttribute(0, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+				.AddAttribute(1, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 12, "NORMAL", 0)
+				.AddAttribute(2, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 24, "TANGENT", 0)
+				.AddAttribute(3, 0, NkVertexFormat::NK_GPUFormat_RG32_Float, 36, "TEXCOORD", 0)
+				.AddAttribute(4, 0, NkVertexFormat::NK_GPUFormat_RG32_Float, 44, "TEXCOORD", 1)
+				.AddAttribute(5, 0, NkVertexFormat::NK_GPUFormat_RGBA8_Unorm, 52, "COLOR", 0)
 				// boneIdx/boneWeight : semantiques DX = TEXCOORD2 / TEXCOORD3 (PAS
 				// BLENDINDICES/BLENDWEIGHT). Le generateur NkSL->HLSL mappe les inputs
 				// @location(6)/@location(7) en TEXCOORD avec index sequentiel apres
@@ -1148,8 +1148,8 @@ namespace nkentseu {
 				// -> modele invisible) et DX11 cree le layout mais lie du vide -> poids
 				// de bones = 0 -> wsum~0 -> bind pose (modele NON skinne). VK/GL
 				// utilisent les locations, les chaines de semantique sont ignorees.
-				.AddAttribute(6, 0, NkVertexFormat::NK_RGBA32_FLOAT, 56, "TEXCOORD", 2)
-				.AddAttribute(7, 0, NkVertexFormat::NK_RGBA32_FLOAT, 72, "TEXCOORD", 3);
+				.AddAttribute(6, 0, NkVertexFormat::NK_GPUFormat_RGBA32_Float, 56, "TEXCOORD", 2)
+				.AddAttribute(7, 0, NkVertexFormat::NK_GPUFormat_RGBA32_Float, 72, "TEXCOORD", 3);
 
 			mSkinPipeline = mDevice->CreateGraphicsPipeline(pd);
 			mSkinPipelineRP = currentRP;
@@ -1182,12 +1182,12 @@ namespace nkentseu {
 
 			// Vertex layout STANDARD NkVertex3D (56 octets) — identique au PBR.
 			pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
-				.AddAttribute(0, 0, NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
-				.AddAttribute(1, 0, NkVertexFormat::NK_RGB32_FLOAT, 12, "NORMAL", 0)
-				.AddAttribute(2, 0, NkVertexFormat::NK_RGB32_FLOAT, 24, "TANGENT", 0)
-				.AddAttribute(3, 0, NkVertexFormat::NK_RG32_FLOAT, 36, "TEXCOORD", 0)
-				.AddAttribute(4, 0, NkVertexFormat::NK_RG32_FLOAT, 44, "TEXCOORD", 1)
-				.AddAttribute(5, 0, NkVertexFormat::NK_RGBA8_UNORM, 52, "COLOR", 0);
+				.AddAttribute(0, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+				.AddAttribute(1, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 12, "NORMAL", 0)
+				.AddAttribute(2, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 24, "TANGENT", 0)
+				.AddAttribute(3, 0, NkVertexFormat::NK_GPUFormat_RG32_Float, 36, "TEXCOORD", 0)
+				.AddAttribute(4, 0, NkVertexFormat::NK_GPUFormat_RG32_Float, 44, "TEXCOORD", 1)
+				.AddAttribute(5, 0, NkVertexFormat::NK_GPUFormat_RGBA8_Unorm, 52, "COLOR", 0);
 
 			mInstancePipeline = mDevice->CreateGraphicsPipeline(pd);
 			mInstancePipelineRP = currentRP;
@@ -1212,7 +1212,7 @@ namespace nkentseu {
 				NkDepthStencilDesc dsm;
 				dsm.depthTestEnable = true;
 				dsm.depthWriteEnable = false;
-				dsm.depthCompareOp = ::nkentseu::NkCompareOp::NK_LESS_EQUAL;
+				dsm.depthCompareOp = ::nkentseu::NkCompareOp::NK_CompareOp_Less_Equal;
 				pm.depthStencil = dsm;
 				pm.rasterizer = NkRasterizerDesc::NoCull();
 				pm.blend = NkBlendDesc::Opaque();
@@ -1235,7 +1235,7 @@ namespace nkentseu {
 				NkDepthStencilDesc ds;
 				ds.depthTestEnable = true;
 				ds.depthWriteEnable = false;
-				ds.depthCompareOp = ::nkentseu::NkCompareOp::NK_LESS_EQUAL;
+				ds.depthCompareOp = ::nkentseu::NkCompareOp::NK_CompareOp_Less_Equal;
 				pd.depthStencil = ds;
 			}
 			pd.rasterizer = NkRasterizerDesc::NoCull();
@@ -1331,7 +1331,7 @@ namespace nkentseu {
 				NkDepthStencilDesc ds;
 				ds.depthTestEnable = true;
 				ds.depthWriteEnable = false;
-				ds.depthCompareOp = ::nkentseu::NkCompareOp::NK_LESS_EQUAL;
+				ds.depthCompareOp = ::nkentseu::NkCompareOp::NK_CompareOp_Less_Equal;
 				pd.depthStencil = ds;
 			}
 			pd.rasterizer = NkRasterizerDesc::NoCull(); // triangle plein-écran, pas de cull
@@ -1459,7 +1459,7 @@ namespace nkentseu {
 							   (uint32)(sizeof(NkMat4f) + sizeof(NkVec4f)));
 			pd.descriptorSetLayouts.PushBack(mGlobalLayout);								   // set 0 = CameraUBO
 			pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
-				.AddAttribute(0, 0, NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0);
+				.AddAttribute(0, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0);
 			mSelMaskPipeline = mDevice->CreateGraphicsPipeline(pd);
 			mSelMaskPipelineRP = currentRP;
 			logger.Info("[NkRender3D] SelMask pipeline create: shader_valid={0} pipeline_valid={1} rp.id={2}\n",
@@ -1522,7 +1522,7 @@ namespace nkentseu {
 				return false;
 			if (!mSelTexLayout.IsValid()) {
 				NkDescriptorSetLayoutDesc layout;
-				layout.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+				layout.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 				mSelTexLayout = mDevice->CreateDescriptorSetLayout(layout);
 				mSelTexSet = mDevice->AllocateDescriptorSet(mSelTexLayout);
 			}
@@ -1629,7 +1629,7 @@ namespace nkentseu {
 			// Profondeur PRINCIPALE en lecture (comme MotionVectors) : LEQUAL, sans
 			// ecriture ; le sommet est tire d'un epsilon vers la camera (dessinmasque.vert).
 			pd.depthStencil = NkDepthStencilDesc::ReadOnly();
-			pd.depthStencil.depthCompareOp = NkCompareOp::NK_LESS_EQUAL;
+			pd.depthStencil.depthCompareOp = NkCompareOp::NK_CompareOp_Less_Equal;
 			// Sans cull : les gabarits Toon sont sans cull (NkMaterialSystem, reg) et une
 			// plaque de feuilles se voit des deux cotes.
 			pd.rasterizer = NkRasterizerDesc::NoCull();
@@ -1640,8 +1640,8 @@ namespace nkentseu {
 			pd.descriptorSetLayouts.PushBack(mObjectLayout);
 			pd.descriptorSetLayouts.PushBack(mMat->GetInstanceLayout()); // jeu 2 du Toon (ToonUBO, tAlbedo)
 			pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
-				.AddAttribute(0, 0, NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
-				.AddAttribute(3, 0, NkVertexFormat::NK_RG32_FLOAT, 36, "TEXCOORD", 0);
+				.AddAttribute(0, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+				.AddAttribute(3, 0, NkVertexFormat::NK_GPUFormat_RG32_Float, 36, "TEXCOORD", 0);
 			mDessinMasquePipeline = mDevice->CreateGraphicsPipeline(pd);
 			mDessinMasqueRP = currentRP;
 			logger.Info("[NkRender3D] DessinMasque pipeline create: shader_valid={0} pipeline_valid={1}\n",
@@ -1717,7 +1717,7 @@ namespace nkentseu {
 				return false;
 			if (!mDessinTexLayout.IsValid()) {
 				NkDescriptorSetLayoutDesc layout;
-				layout.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+				layout.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 				mDessinTexLayout = mDevice->CreateDescriptorSetLayout(layout);
 				mDessinTexSet = mDevice->AllocateDescriptorSet(mDessinTexLayout);
 			}
@@ -2827,14 +2827,14 @@ namespace nkentseu {
 					NkGraphicsPipelineDesc pd;
 					pd.shader = mMotionMasqueShader[k];
 					pd.depthStencil = NkDepthStencilDesc::ReadOnly();
-					pd.depthStencil.depthCompareOp = NkCompareOp::NK_LESS_EQUAL;
+					pd.depthStencil.depthCompareOp = NkCompareOp::NK_CompareOp_Less_Equal;
 					pd.rasterizer = NkRasterizerDesc::NoCull();
 					pd.blend = NkBlendDesc::Opaque();
 					pd.debugName = k ? "MotionFeuillage" : "MotionMasque";
 					pd.renderPass = rp;
 					pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, 128);
 					pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
-						.AddAttribute(0, 0, NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0);
+						.AddAttribute(0, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0);
 					mMotionMasquePipeline[k] = mDevice->CreateGraphicsPipeline(pd);
 					logger.Info("[NkRender3D] masque du feuillage : pipeline {0} valid={1}\n", k,
 								mMotionMasquePipeline[k].IsValid() ? 1 : 0);
@@ -2871,7 +2871,7 @@ namespace nkentseu {
 				// EXACTEMENT sur la profondeur deja ecrite. Avec un LESS strict, le
 				// test echouerait partout et la cible resterait vide -- un zero
 				// parfaitement silencieux, et indiscernable de « rien ne bouge ».
-				pd.depthStencil.depthCompareOp = NkCompareOp::NK_LESS_EQUAL;
+				pd.depthStencil.depthCompareOp = NkCompareOp::NK_CompareOp_Less_Equal;
 				pd.rasterizer = NkRasterizerDesc::NoCull();
 				// (18/11/2026, temps-reel-realiste-5) SOUS OPENGL CE TEST MARCHE, MAIS LA PASSE ETAIT RETOURNEE. On avait
 				// ecrit ici (le 18/11, -4) « sous OpenGL ce test ne fait rien » : la cible etait identique avec LESS_EQUAL et
@@ -2889,7 +2889,7 @@ namespace nkentseu {
 				// Trois matrices separees en feraient 192 et ne passeraient pas.
 				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, 128);
 				pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
-					.AddAttribute(0, 0, NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0);
+					.AddAttribute(0, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0);
 				mMotionPipeline = mDevice->CreateGraphicsPipeline(pd);
 				logger.Info("[NkRender3D] Motion pipeline create: valid={0}\n", mMotionPipeline.IsValid() ? 1 : 0);
 			}
@@ -3106,7 +3106,7 @@ namespace nkentseu {
 				// la profondeur de Geometry, LUE : le meme nuanceur de sommets la retrouve au bit (LESS_EQUAL), seuls les
 				// pixels visibles ecrivent (comme MotionVectors)
 				pd.depthStencil = NkDepthStencilDesc::ReadOnly();
-				pd.depthStencil.depthCompareOp = NkCompareOp::NK_LESS_EQUAL;
+				pd.depthStencil.depthCompareOp = NkCompareOp::NK_CompareOp_Less_Equal;
 				pd.rasterizer = NkRasterizerDesc::NoCull();
 				pd.blend = NkBlendDesc::Opaque();
 				pd.debugName = "PBR_SsrGeo";
@@ -3116,12 +3116,12 @@ namespace nkentseu {
 				if (mMat->GetInstanceLayout().IsValid())
 					pd.descriptorSetLayouts.PushBack(mMat->GetInstanceLayout());
 				pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
-					.AddAttribute(0, 0, NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
-					.AddAttribute(1, 0, NkVertexFormat::NK_RGB32_FLOAT, 12, "NORMAL", 0)
-					.AddAttribute(2, 0, NkVertexFormat::NK_RGB32_FLOAT, 24, "TANGENT", 0)
-					.AddAttribute(3, 0, NkVertexFormat::NK_RG32_FLOAT, 36, "TEXCOORD", 0)
-					.AddAttribute(4, 0, NkVertexFormat::NK_RG32_FLOAT, 44, "TEXCOORD", 1)
-					.AddAttribute(5, 0, NkVertexFormat::NK_RGBA8_UNORM, 52, "COLOR", 0);
+					.AddAttribute(0, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+					.AddAttribute(1, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 12, "NORMAL", 0)
+					.AddAttribute(2, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 24, "TANGENT", 0)
+					.AddAttribute(3, 0, NkVertexFormat::NK_GPUFormat_RG32_Float, 36, "TEXCOORD", 0)
+					.AddAttribute(4, 0, NkVertexFormat::NK_GPUFormat_RG32_Float, 44, "TEXCOORD", 1)
+					.AddAttribute(5, 0, NkVertexFormat::NK_GPUFormat_RGBA8_Unorm, 52, "COLOR", 0);
 				mSsrGeoPipeline = mDevice->CreateGraphicsPipeline(pd);
 				logger.Info("[NkRender3D] pre-passe des reflets, pipeline : valide={0}\n", mSsrGeoPipeline.IsValid() ? 1 : 0);
 			}
@@ -5212,7 +5212,7 @@ namespace nkentseu {
 			// CULL FRONT : on ne garde que l'interieur de la coque, donc rien
 			// n'est visible la ou l'objet lui-meme se dessine — seul le
 			// debordement apparait.
-			pd.rasterizer.cullMode = ::nkentseu::NkCullMode::NK_FRONT;
+			pd.rasterizer.cullMode = ::nkentseu::NkCullMode::NK_CullMode_Front;
 			pd.blend = NkBlendDesc::Opaque();
 			pd.debugName = "ToonOutline";
 			pd.renderPass = currentRP;
@@ -5220,8 +5220,8 @@ namespace nkentseu {
 			pd.descriptorSetLayouts.PushBack(mGlobalLayout);
 			pd.descriptorSetLayouts.PushBack(mObjectLayout);
 			pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
-				.AddAttribute(0, 0, NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
-				.AddAttribute(1, 0, NkVertexFormat::NK_RGB32_FLOAT, 12, "NORMAL", 0);
+				.AddAttribute(0, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+				.AddAttribute(1, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 12, "NORMAL", 0);
 			mToonOutlinePipeline = mDevice->CreateGraphicsPipeline(pd);
 			mToonOutlineRP = currentRP;
 			logger.Info("[NkRender3D] ToonOutline pipeline create: valid={0}\n",
@@ -5965,7 +5965,7 @@ namespace nkentseu {
 			// passe) + lecture seule + biais négatif (tire vers la caméra) -> la cage
 			// adhère pile au maillage, occluse par le reste de la scène.
 			pd.depthStencil = NkDepthStencilDesc::Default();
-			pd.depthStencil.depthCompareOp = NkCompareOp::NK_LESS_EQUAL;
+			pd.depthStencil.depthCompareOp = NkCompareOp::NK_CompareOp_Less_Equal;
 			pd.depthStencil.depthWriteEnable = false;
 			pd.rasterizer = NkRasterizerDesc::NoCull();
 			// LE BIAIS CONSTANT D'UNE LIGNE DOIT ETRE GRAND, EN ENTIERS (bug
@@ -5986,14 +5986,14 @@ namespace nkentseu {
 			// « enorme » projette la profondeur hors de toute plage utile.
 			pd.rasterizer.depthBiasClamp = -0.001f;
 			pd.blend = NkBlendDesc::Opaque();
-			pd.topology = NkPrimitiveTopology::NK_LINE_LIST;
+			pd.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Line_List;
 			pd.debugName = "DebugLine";
 			pd.renderPass = currentRP;
 			pd.descriptorSetLayouts.PushBack(mGlobalLayout); // set 0 = CameraUBO
 			// vertex : pos vec3 (off 0) + couleur vec4 (off 12), stride 28
 			pd.vertexLayout.AddBinding(0, 28, false)
-				.AddAttribute(0, 0, NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
-				.AddAttribute(1, 0, NkVertexFormat::NK_RGBA32_FLOAT, 12, "COLOR", 0);
+				.AddAttribute(0, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+				.AddAttribute(1, 0, NkVertexFormat::NK_GPUFormat_RGBA32_Float, 12, "COLOR", 0);
 			mLinePipeline = mDevice->CreateGraphicsPipeline(pd);
 			mLinePipelineRP = currentRP;
 
@@ -6035,19 +6035,19 @@ namespace nkentseu {
 			// z-fight contre sa propre surface quel que soit le côté regardé, tout en
 			// restant occlus par les AUTRES objets devant.
 			pd.depthStencil = NkDepthStencilDesc::Default();
-			pd.depthStencil.depthCompareOp = NkCompareOp::NK_LESS_EQUAL;
+			pd.depthStencil.depthCompareOp = NkCompareOp::NK_CompareOp_Less_Equal;
 			pd.depthStencil.depthWriteEnable = false;
 			pd.rasterizer = NkRasterizerDesc::NoCull();
 			pd.rasterizer.depthBiasConst = -1.5f;
 			pd.rasterizer.depthBiasSlope = -1.5f;
 			pd.blend = NkBlendDesc::Alpha();
-			pd.topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+			pd.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 			pd.debugName = "DebugTriFill";
 			pd.renderPass = currentRP;
 			pd.descriptorSetLayouts.PushBack(mGlobalLayout);
 			pd.vertexLayout.AddBinding(0, 28, false)
-				.AddAttribute(0, 0, NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
-				.AddAttribute(1, 0, NkVertexFormat::NK_RGBA32_FLOAT, 12, "COLOR", 0);
+				.AddAttribute(0, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+				.AddAttribute(1, 0, NkVertexFormat::NK_GPUFormat_RGBA32_Float, 12, "COLOR", 0);
 			mTriPipeline = mDevice->CreateGraphicsPipeline(pd);
 			mTriPipelineRP = currentRP;
 			pd.depthStencil = NkDepthStencilDesc::NoDepth();
@@ -6087,20 +6087,20 @@ namespace nkentseu {
 			NkGraphicsPipelineDesc pd;
 			pd.shader = mEditPointShader;
 			pd.depthStencil = NkDepthStencilDesc::Default();
-			pd.depthStencil.depthCompareOp = NkCompareOp::NK_LESS_EQUAL;
+			pd.depthStencil.depthCompareOp = NkCompareOp::NK_CompareOp_Less_Equal;
 			pd.depthStencil.depthWriteEnable = false;
 			pd.rasterizer = NkRasterizerDesc::NoCull();
 			pd.rasterizer.depthBiasConst = -2.0f;
 			pd.rasterizer.depthBiasSlope = -2.0f;
 			pd.blend = NkBlendDesc::Alpha();
-			pd.topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+			pd.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 			pd.debugName = "EditPoint";
 			pd.renderPass = currentRP;
 			pd.descriptorSetLayouts.PushBack(mGlobalLayout);
 			pd.vertexLayout.AddBinding(0, 36, false)
-				.AddAttribute(0, 0, NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
-				.AddAttribute(1, 0, NkVertexFormat::NK_RG32_FLOAT, 12, "TEXCOORD", 0)
-				.AddAttribute(2, 0, NkVertexFormat::NK_RGBA32_FLOAT, 20, "COLOR", 0);
+				.AddAttribute(0, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+				.AddAttribute(1, 0, NkVertexFormat::NK_GPUFormat_RG32_Float, 12, "TEXCOORD", 0)
+				.AddAttribute(2, 0, NkVertexFormat::NK_GPUFormat_RGBA32_Float, 20, "COLOR", 0);
 			mEditPointPipeline = mDevice->CreateGraphicsPipeline(pd);
 			mEditPointPipelineRP = currentRP;
 			pd.depthStencil = NkDepthStencilDesc::NoDepth();
@@ -6742,7 +6742,7 @@ namespace nkentseu {
 			pd.debugName = "DebugTriangle";
 			pd.renderPass = currentRP;
 			pd.vertexLayout.AddBinding(0, sizeof(float) * 3, false)
-				.AddAttribute(0, 0, ::nkentseu::NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0);
+				.AddAttribute(0, 0, ::nkentseu::NkVertexFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0);
 			mDebugPipeline = mDevice->CreateGraphicsPipeline(pd);
 			mDebugPipelineRP = currentRP;
 			mDebugInited = true;
@@ -6764,7 +6764,7 @@ namespace nkentseu {
 				return;
 			cmd->BindGraphicsPipeline(mDebugPipeline);
 			cmd->BindVertexBuffer(0, mDebugVBO, 0);
-			cmd->BindIndexBuffer(mDebugIBO, NkIndexFormat::NK_UINT32, 0);
+			cmd->BindIndexBuffer(mDebugIBO, NkIndexFormat::NK_IndexFormat_Uint32, 0);
 			cmd->DrawIndexed(3, 1, 0, 0, 0);
 		}
 

@@ -427,7 +427,7 @@ namespace nkentseu {
 			}
 
 			// ── Créer le command buffer ────────────────────────────────────
-			vp.cmd = mDevice->CreateCommandBuffer(NkCommandBufferType::NK_GRAPHICS);
+			vp.cmd = mDevice->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Graphics);
 			if (!vp.cmd || !vp.cmd->IsValid()) {
 				logger.Errorf("[MultiViewport] CommandBuffer échec pour '%s'\n", ws->name);
 				vp.backend.Destroy();

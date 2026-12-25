@@ -485,9 +485,9 @@ int nkmain(const nkentseu::NkEntryState &state) {
 
 	// ── Vertex Layout (pos:float3 + normal:float3 + color:float3) ─────────────
 	NkVertexLayout vtxLayout;
-	vtxLayout.AddAttribute(0, 0, NkGpuFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
-		.AddAttribute(1, 0, NkGpuFormat::NK_RGB32_FLOAT, 3 * sizeof(float), "NORMAL", 0)
-		.AddAttribute(2, 0, NkGpuFormat::NK_RGB32_FLOAT, 6 * sizeof(float), "COLOR", 0)
+	vtxLayout.AddAttribute(0, 0, NkGpuFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+		.AddAttribute(1, 0, NkGpuFormat::NK_GPUFormat_RGB32_Float, 3 * sizeof(float), "NORMAL", 0)
+		.AddAttribute(2, 0, NkGpuFormat::NK_GPUFormat_RGB32_Float, 6 * sizeof(float), "COLOR", 0)
 		.AddBinding(0, sizeof(Vtx3D));
 
 	// ── Render Pass ───────────────────────────────────────────────────────────
@@ -510,9 +510,9 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	// ── Descriptor Set Layout (créé AVANT le pipeline pour Vulkan) ───────────
 	// binding 0 = UBO, binding 1 = shadow sampler si dispo
 	NkDescriptorSetLayoutDesc layoutDesc;
-	layoutDesc.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_All_Graphics);
+	layoutDesc.Add(0, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_All_Graphics);
 	if (hasShadowMap)
-		layoutDesc.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
+		layoutDesc.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
 
 	NkDescSetHandle hLayout = device->CreateDescriptorSetLayout(layoutDesc);
 
@@ -520,7 +520,7 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	NkGraphicsPipelineDesc pipeDesc;
 	pipeDesc.shader = hShader;
 	pipeDesc.vertexLayout = vtxLayout;
-	pipeDesc.topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+	pipeDesc.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 	pipeDesc.rasterizer = NkRasterizerDesc::Default();
 	pipeDesc.depthStencil = NkDepthStencilDesc::Default();
 	pipeDesc.blend = NkBlendDesc::Opaque();
@@ -585,7 +585,7 @@ int nkmain(const nkentseu::NkEntryState &state) {
 			NkDescriptorWrite w;
 			w.set = hDescSet[i];
 			w.binding = 0;
-			w.type = NkDescriptorType::NK_UNIFORM_BUFFER;
+			w.type = NkDescriptorType::NK_DescriptorType_Uniform_Buffer;
 			w.buffer = hUBO[i];
 			w.bufferOffset = 0;
 			w.bufferRange = sizeof(UboData);
@@ -621,11 +621,11 @@ int nkmain(const nkentseu::NkEntryState &state) {
 
 		// Pipeline shadow (position seule, front cull + depth bias)
 		NkVertexLayout shadowLayout;
-		shadowLayout.AddAttribute(0, 0, NkGpuFormat::NK_RGB32_FLOAT, 0, "POSITION", 0).AddBinding(0, sizeof(Vtx3D));
+		shadowLayout.AddAttribute(0, 0, NkGpuFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0).AddBinding(0, sizeof(Vtx3D));
 		NkGraphicsPipelineDesc shadowPD;
 		shadowPD.shader = hShadowShader;
 		shadowPD.vertexLayout = shadowLayout;
-		shadowPD.topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+		shadowPD.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 		shadowPD.rasterizer = NkRasterizerDesc::ShadowMap();
 		shadowPD.depthStencil = NkDepthStencilDesc::Default();
 		shadowPD.blend = NkBlendDesc::Opaque();
@@ -639,7 +639,7 @@ int nkmain(const nkentseu::NkEntryState &state) {
 				NkDescriptorWrite sw;
 				sw.set = hDescSet[i];
 				sw.binding = 1;
-				sw.type = NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER;
+				sw.type = NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler;
 				sw.texture = hShadowTex;
 				sw.sampler = hShadowSampler;
 				device->UpdateDescriptorSets(&sw, 1);
@@ -730,7 +730,7 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	}
 
 	// ── Command Buffer ────────────────────────────────────────────────────────
-	NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_GRAPHICS);
+	NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Graphics);
 	if (!cmd) {
 		logger.Info("[RHIFullDemo] Échec création command buffer\n");
 		NkDeviceFactory::Destroy(device);

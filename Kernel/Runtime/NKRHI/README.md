@@ -36,7 +36,7 @@ init.height = 8;
 NkIDevice *device = NkDeviceFactory::CreateForApi(NkGraphicsApi::NK_GFX_API_SOFTWARE, init);
 
 // Une cible 8 x 8, une passe qui l'efface, un tampon de relecture.
-NkTextureHandle cible = device->CreateTexture(NkTextureDesc::RenderTarget(8, 8, NkGPUFormat::NK_RGBA8_UNORM));
+NkTextureHandle cible = device->CreateTexture(NkTextureDesc::RenderTarget(8, 8, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm));
 // ... passe, framebuffer et tampon de relecture : voir l'exemple complet.
 
 NkICommandBuffer *cmd = device->CreateCommandBuffer();

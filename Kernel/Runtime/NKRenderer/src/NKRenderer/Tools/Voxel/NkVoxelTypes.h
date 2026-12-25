@@ -51,9 +51,9 @@ namespace nkentseu {
 
 		// Formats des cibles du volume (storage images 3D, NK_UNORDERED_ACCESS).
 		struct NkVoxelFormat {
-				NkGPUFormat density = NkGPUFormat::NK_R16_FLOAT;	///< Densite signee (SDF-like) ou occupation.
-				NkGPUFormat material = NkGPUFormat::NK_RGBA8_UNORM; ///< id mat / roughness / metallic.
-				NkGPUFormat color = NkGPUFormat::NK_RGBA8_UNORM;	///< Albedo peint.
+				NkGPUFormat density = NkGPUFormat::NK_GPUFormat_R16_Float;	///< Densite signee (SDF-like) ou occupation.
+				NkGPUFormat material = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm; ///< id mat / roughness / metallic.
+				NkGPUFormat color = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;	///< Albedo peint.
 		};
 
 		// Config a la creation du sous-systeme.

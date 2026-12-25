@@ -8,6 +8,7 @@
 namespace nkentseu {
 
 	/**
+	 * @fn NkRhiBancLiaisons
 	 * @brief Le banc des liaisons orphelines, sur DX11, DX12 et Vulkan, chacun SANS fenêtre. Une texture et un
 	 *        tampon sont liés à un jeu de descripteurs, une cible à un framebuffer. D'abord le témoin, tout vivant :
 	 *        rien d'orphelin, la passe s'ouvre, aucun compte. Puis la texture, le tampon et la cible sont DÉTRUITS
@@ -23,6 +24,7 @@ namespace nkentseu {
 	int32 NkRhiBancLiaisons();
 
 	/**
+	 * @fn NkRhiBancErreurs
 	 * @brief (trr23, demande de noyaux-vitesse) Le banc des ERREURS DU PÉRIPHÉRIQUE et de
 	 *        maxComputeWorkGroupCount, sur DX11, DX12 et Vulkan sans fenêtre : (1) les trois limites du Dispatch
 	 *        lues (Vulkan : au moins 65535, le minimum de la norme) ; (2) un dispositif neuf et une vraie soumission
@@ -37,6 +39,7 @@ namespace nkentseu {
 	int32 NkRhiBancErreurs();
 
 	/**
+	 * @fn NkRhiBancEffacement
 	 * @brief (02/12/2026, trr25) Le banc de l'EFFACEMENT DES TAMPONS (NkICommandBuffer::ClearBuffer) sur DX11, DX12
 	 *        et Vulkan sans fenêtre : un tampon de stockage rempli de 0xDEADBEEF, effacé en entier (0), puis une
 	 *        plage du milieu remplie (0x12345678, offset 16, 32 octets), relu mot à mot ; un refus (offset non
@@ -51,6 +54,7 @@ namespace nkentseu {
 	class NkIDevice;
 
 	/**
+	 * @fn NkRhiObjetsVivants
 	 * @brief Les objets vivants d'un dispositif DX11, DX12 ou Vulkan : textures, tampons, échantillonneurs,
 	 *        pipelines, jeux de descripteurs et framebuffers. L'instrument du banc de fuite des bascules des
 	 *        reflets (NKCraft, ligne « BANC reflets : état final ») : une bascule qui oublie de rendre un objet le

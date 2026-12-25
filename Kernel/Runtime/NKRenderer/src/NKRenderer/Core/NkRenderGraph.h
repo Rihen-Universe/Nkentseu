@@ -69,17 +69,17 @@ namespace nkentseu {
 		// =====================================================================
 		struct NkPassColorAttachment {
 				NkGraphResId resId = NK_INVALID_RES_ID;
-				NkLoadOp loadOp = NkLoadOp::NK_LOAD;
-				NkStoreOp storeOp = NkStoreOp::NK_STORE;
+				NkLoadOp loadOp = NkLoadOp::NK_LoadOp_Load;
+				NkStoreOp storeOp = NkStoreOp::NK_StoreOp_Store;
 				NkVec4f clearRGBA = {0.05f, 0.05f, 0.07f, 1.f};
 		};
 
 		struct NkPassDepthAttachment {
 				NkGraphResId resId = NK_INVALID_RES_ID;
-				NkLoadOp loadOp = NkLoadOp::NK_CLEAR;
-				NkStoreOp storeOp = NkStoreOp::NK_STORE;
-				NkLoadOp stencilLoad = NkLoadOp::NK_DONT_CARE;
-				NkStoreOp stencilStore = NkStoreOp::NK_DONT_CARE;
+				NkLoadOp loadOp = NkLoadOp::NK_LoadOp_Clear;
+				NkStoreOp storeOp = NkStoreOp::NK_StoreOp_Store;
+				NkLoadOp stencilLoad = NkLoadOp::NK_LoadOp_Dont_Care;
+				NkStoreOp stencilStore = NkStoreOp::NK_StoreOp_Dont_Care;
 				float32 clearDepth = 1.f;
 				uint8 clearStencil = 0;
 		};
@@ -145,7 +145,7 @@ namespace nkentseu {
 				}
 
 				// ── Color attachments ─────────────────────────────────────────────
-				NkPassBuilder &SetColor(uint32 slot, NkGraphResId res, NkLoadOp load = NkLoadOp::NK_LOAD,
+				NkPassBuilder &SetColor(uint32 slot, NkGraphResId res, NkLoadOp load = NkLoadOp::NK_LoadOp_Load,
 										NkVec4f clearRGBA = {0, 0, 0, 1}) {
 					while (colors.Size() <= slot)
 						colors.PushBack({});
@@ -157,11 +157,11 @@ namespace nkentseu {
 
 				// Raccourci : ajoute un slot color avec load=CLEAR, valeur fournie
 				NkPassBuilder &ClearColor(NkGraphResId res, NkVec4f rgba = {0.05f, 0.05f, 0.07f, 1.f}) {
-					return SetColor((uint32)colors.Size(), res, NkLoadOp::NK_CLEAR, rgba);
+					return SetColor((uint32)colors.Size(), res, NkLoadOp::NK_LoadOp_Clear, rgba);
 				}
 
 				// ── Depth attachment ──────────────────────────────────────────────
-				NkPassBuilder &SetDepth(NkGraphResId res, NkLoadOp load = NkLoadOp::NK_CLEAR, float32 clearD = 1.f) {
+				NkPassBuilder &SetDepth(NkGraphResId res, NkLoadOp load = NkLoadOp::NK_LoadOp_Clear, float32 clearD = 1.f) {
 					hasDepth = true;
 					depth.resId = res;
 					depth.loadOp = load;
@@ -189,7 +189,7 @@ namespace nkentseu {
 				NkPassBuilder &Writes(NkGraphResId r) {
 					if (type == NkPassType::NK_PassType_Compute)
 						return WritesStorage(r);
-					return SetColor((uint32)colors.Size(), r, NkLoadOp::NK_LOAD);
+					return SetColor((uint32)colors.Size(), r, NkLoadOp::NK_LoadOp_Load);
 				}
 
 				NkPassBuilder &Writes(NkGraphResId a, NkGraphResId b) {
@@ -232,7 +232,7 @@ namespace nkentseu {
 				NkPassBuilder &ClearWith(NkVec3f c, float32 a = 1.f) {
 					if (colors.Empty())
 						colors.PushBack({});
-					colors[0].loadOp = NkLoadOp::NK_CLEAR;
+					colors[0].loadOp = NkLoadOp::NK_LoadOp_Clear;
 					colors[0].clearRGBA = {c.x, c.y, c.z, a};
 					return *this;
 				}
@@ -240,7 +240,7 @@ namespace nkentseu {
 				NkPassBuilder &ClearWith(NkVec4f rgba) {
 					if (colors.Empty())
 						colors.PushBack({});
-					colors[0].loadOp = NkLoadOp::NK_CLEAR;
+					colors[0].loadOp = NkLoadOp::NK_LoadOp_Clear;
 					colors[0].clearRGBA = rgba;
 					return *this;
 				}
@@ -248,7 +248,7 @@ namespace nkentseu {
 				NkPassBuilder &ClearWith(math::NkColorF c) {
 					if (colors.Empty())
 						colors.PushBack({});
-					colors[0].loadOp = NkLoadOp::NK_CLEAR;
+					colors[0].loadOp = NkLoadOp::NK_LoadOp_Clear;
 					colors[0].clearRGBA = {c.r, c.g, c.b, c.a};
 					return *this;
 				}
@@ -334,9 +334,9 @@ namespace nkentseu {
 						NkString name;
 						NkTextureHandle texture;
 						NkBufferHandle buffer;
-						NkResourceState currentState = NkResourceState::NK_UNDEFINED;
-						NkResourceState initialState = NkResourceState::NK_UNDEFINED;
-						NkResourceState finalState = NkResourceState::NK_UNDEFINED;
+						NkResourceState currentState = NkResourceState::NK_ResourceState_Undefined;
+						NkResourceState initialState = NkResourceState::NK_ResourceState_Undefined;
+						NkResourceState finalState = NkResourceState::NK_ResourceState_Undefined;
 						bool isTransient = false;
 						NkTextureDesc transientDesc = {};
 						bool isImported = false;

@@ -230,7 +230,7 @@ bool DemoContexte::Monter() {
 	// ⚠️ UNORM, PAS sRGB. Avec sRGB, l'ecart de canal ne vaudrait plus la valeur
 	// declaree dans le graphe mais son encodage — l'attendu cesserait d'etre
 	// calculable, et on retomberait sur « ca ressemble ».
-	od.colorFmt = NkGPUFormat::NK_RGBA8_UNORM;
+	od.colorFmt = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 	od.readable = true;
 	od.readback = true;
 	od.name = NkString("NkMatGraphDemo");
@@ -261,13 +261,13 @@ bool DemoContexte::Monter() {
 	device->WriteBuffer(ubo, &cam, sizeof(cam));
 
 	NkDescriptorSetLayoutDesc ld;
-	ld.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, RHIStage::NK_SLStage_All_Graphics);
+	ld.Add(0, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, RHIStage::NK_SLStage_All_Graphics);
 	setLayout = device->CreateDescriptorSetLayout(ld);
 	set = device->AllocateDescriptorSet(setLayout);
 	NkDescriptorWrite w{};
 	w.set = set;
 	w.binding = 0;
-	w.type = NkDescriptorType::NK_UNIFORM_BUFFER;
+	w.type = NkDescriptorType::NK_DescriptorType_Uniform_Buffer;
 	w.buffer = ubo;
 	w.bufferRange = sizeof(DemoCameraUBO);
 	device->UpdateDescriptorSets(&w, 1);
@@ -291,11 +291,11 @@ bool DemoContexte::RendreEtLire(const NkString &fragmentNkSL, const char *nom, u
 	NkGraphicsPipelineDesc pd;
 	pd.shader = rhi;
 	pd.vertexLayout.AddBinding(0, (uint32)sizeof(DemoVertex))
-		.AddAttribute(0, 0, NkGPUFormat::NK_RGB32_FLOAT, 0, "POSITION", 0);
+		.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0);
 	// Aucun cull : le sens d'enroulement du triangle plein ecran n'a aucune
 	// importance ici, et un cull mal oriente rendrait une image NOIRE sans le
 	// moindre message — encore un echec silencieux.
-	pd.rasterizer.cullMode = NkCullMode::NK_NONE;
+	pd.rasterizer.cullMode = NkCullMode::NK_CullMode_None;
 	pd.depthStencil = NkDepthStencilDesc::NoDepth();
 	pd.renderPass = cible.GetRP();
 	pd.descriptorSetLayouts.PushBack(setLayout);
@@ -731,9 +731,9 @@ static bool JoueLigne(DemoContexte &ctx, const LigneMatrice &l, uint8 rgba[4], N
 	NkDescSetHandle lA, lB, lVide;
 	{
 		NkDescriptorSetLayoutDesc d;
-		d.Add(l.bindA, NkDescriptorType::NK_UNIFORM_BUFFER, RHIStage::NK_SLStage_All_Graphics);
+		d.Add(l.bindA, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, RHIStage::NK_SLStage_All_Graphics);
 		if (l.nbBlocs == 2 && l.nbSetsCpp == 1)
-			d.Add(l.bindB, NkDescriptorType::NK_UNIFORM_BUFFER, RHIStage::NK_SLStage_All_Graphics);
+			d.Add(l.bindB, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, RHIStage::NK_SLStage_All_Graphics);
 		lA = ctx.device->CreateDescriptorSetLayout(d);
 	}
 	if (!lA.IsValid()) {
@@ -753,7 +753,7 @@ static bool JoueLigne(DemoContexte &ctx, const LigneMatrice &l, uint8 rgba[4], N
 	}
 	if (l.nbBlocs == 2 && l.nbSetsCpp == 2) {
 		NkDescriptorSetLayoutDesc d;
-		d.Add(l.bindB, NkDescriptorType::NK_UNIFORM_BUFFER, RHIStage::NK_SLStage_All_Graphics);
+		d.Add(l.bindB, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, RHIStage::NK_SLStage_All_Graphics);
 		lB = ctx.device->CreateDescriptorSetLayout(d);
 		if (!lB.IsValid()) {
 			pourquoiPas = NkString("layout du second set refuse");
@@ -773,7 +773,7 @@ static bool JoueLigne(DemoContexte &ctx, const LigneMatrice &l, uint8 rgba[4], N
 	uint32 nw = 0;
 	w[nw].set = sA;
 	w[nw].binding = l.bindA;
-	w[nw].type = NkDescriptorType::NK_UNIFORM_BUFFER;
+	w[nw].type = NkDescriptorType::NK_DescriptorType_Uniform_Buffer;
 	w[nw].buffer = bufA;
 	w[nw].bufferRange = tailleA;
 	++nw;
@@ -789,7 +789,7 @@ static bool JoueLigne(DemoContexte &ctx, const LigneMatrice &l, uint8 rgba[4], N
 			w[nw].set = sB;
 		}
 		w[nw].binding = l.bindB;
-		w[nw].type = NkDescriptorType::NK_UNIFORM_BUFFER;
+		w[nw].type = NkDescriptorType::NK_DescriptorType_Uniform_Buffer;
 		w[nw].buffer = bufB;
 		w[nw].bufferRange = sizeof(BlocEssai);
 		++nw;
@@ -807,8 +807,8 @@ static bool JoueLigne(DemoContexte &ctx, const LigneMatrice &l, uint8 rgba[4], N
 	NkGraphicsPipelineDesc pd;
 	pd.shader = rhi;
 	pd.vertexLayout.AddBinding(0, (uint32)sizeof(DemoVertex))
-		.AddAttribute(0, 0, NkGPUFormat::NK_RGB32_FLOAT, 0, "POSITION", 0);
-	pd.rasterizer.cullMode = NkCullMode::NK_NONE;
+		.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0);
+	pd.rasterizer.cullMode = NkCullMode::NK_CullMode_None;
 	pd.depthStencil = NkDepthStencilDesc::NoDepth();
 	pd.renderPass = ctx.cible.GetRP();
 	for (uint32 i = 0; i < (uint32)layouts.Size(); ++i)
@@ -993,7 +993,7 @@ static bool RendreParamsDeuxValeurs(DemoContexte &ctx, const NkMatCompileResult 
 	NkDescSetHandle lCam, lVide, lPar;
 	{
 		NkDescriptorSetLayoutDesc d;
-		d.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, RHIStage::NK_SLStage_All_Graphics);
+		d.Add(0, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, RHIStage::NK_SLStage_All_Graphics);
 		lCam = ctx.device->CreateDescriptorSetLayout(d);
 	}
 	{
@@ -1002,7 +1002,7 @@ static bool RendreParamsDeuxValeurs(DemoContexte &ctx, const NkMatCompileResult 
 	}
 	{
 		NkDescriptorSetLayoutDesc d;
-		d.Add(NK_MATBIND_GRAPH_PARAMS, NkDescriptorType::NK_UNIFORM_BUFFER, RHIStage::NK_SLStage_All_Graphics);
+		d.Add(NK_MATBIND_GRAPH_PARAMS, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, RHIStage::NK_SLStage_All_Graphics);
 		lPar = ctx.device->CreateDescriptorSetLayout(d);
 	}
 	if (!lCam.IsValid() || !lVide.IsValid() || !lPar.IsValid()) {
@@ -1018,12 +1018,12 @@ static bool RendreParamsDeuxValeurs(DemoContexte &ctx, const NkMatCompileResult 
 	NkDescriptorWrite w[2] = {};
 	w[0].set = sCam;
 	w[0].binding = 0;
-	w[0].type = NkDescriptorType::NK_UNIFORM_BUFFER;
+	w[0].type = NkDescriptorType::NK_DescriptorType_Uniform_Buffer;
 	w[0].buffer = ctx.ubo;
 	w[0].bufferRange = sizeof(DemoCameraUBO);
 	w[1].set = sPar;
 	w[1].binding = NK_MATBIND_GRAPH_PARAMS;
-	w[1].type = NkDescriptorType::NK_UNIFORM_BUFFER;
+	w[1].type = NkDescriptorType::NK_DescriptorType_Uniform_Buffer;
 	w[1].buffer = ubo;
 	w[1].bufferRange = taille;
 	ctx.device->UpdateDescriptorSets(w, 2);
@@ -1038,8 +1038,8 @@ static bool RendreParamsDeuxValeurs(DemoContexte &ctx, const NkMatCompileResult 
 	NkGraphicsPipelineDesc pd;
 	pd.shader = rhi;
 	pd.vertexLayout.AddBinding(0, (uint32)sizeof(DemoVertex))
-		.AddAttribute(0, 0, NkGPUFormat::NK_RGB32_FLOAT, 0, "POSITION", 0);
-	pd.rasterizer.cullMode = NkCullMode::NK_NONE;
+		.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0);
+	pd.rasterizer.cullMode = NkCullMode::NK_CullMode_None;
 	pd.depthStencil = NkDepthStencilDesc::NoDepth();
 	pd.renderPass = ctx.cible.GetRP();
 	pd.descriptorSetLayouts.PushBack(lCam);

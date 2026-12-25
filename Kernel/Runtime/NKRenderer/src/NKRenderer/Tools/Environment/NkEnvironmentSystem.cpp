@@ -1493,7 +1493,7 @@ namespace nkentseu {
 			const uint32 lutSize = mCfg.brdfLUTSize > 0 ? mCfg.brdfLUTSize : 256;
 			// (cour-temps-reel-29) NK_IBL_DEMI_FLOTTANT=1 : irradiance et prefiltre en RGBA16F (voir NkIBLDemiPour)
 			const bool demi29 = NkIBLDemiPour(mDevice);
-			const NkGPUFormat fmtIBL = demi29 ? NkGPUFormat::NK_RGBA16_FLOAT : NkGPUFormat::NK_RGBA8_UNORM;
+			const NkGPUFormat fmtIBL = demi29 ? NkGPUFormat::NK_GPUFormat_RGBA16_Float : NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 			// (rendu-tr-socle, A1) le contrat se dit toujours (il est le defaut) ; NK_IBL_OCTETS=1 : celui d'avant
 			if (NkIBLDemiDemande())
 				NkPrintfOutput("[environnement] CONTRAT DE COULEUR : %s\n",
@@ -1513,9 +1513,9 @@ namespace nkentseu {
 				mPrefilter = mDevice->CreateTexture(td);
 			}
 			{
-				// (rendu-tr-socle, A1 + D2) RG16F sous le contrat demi (voir RemplirTableBrdfDemi) ; etait NK_RG8_UNORM
+				// (rendu-tr-socle, A1 + D2) RG16F sous le contrat demi (voir RemplirTableBrdfDemi) ; etait NK_GPUFormat_RG8_Unorm
 				auto td = NkTextureDesc::Tex2D(lutSize, lutSize,
-											   demi29 ? NkGPUFormat::NK_RG16_FLOAT : NkGPUFormat::NK_RG8_UNORM, 1);
+											   demi29 ? NkGPUFormat::NK_GPUFormat_RG16_Float : NkGPUFormat::NK_GPUFormat_RG8_Unorm, 1);
 				td.debugName = "BRDFLUT";
 				mBrdfLUT = mDevice->CreateTexture(td);
 			}
@@ -1523,7 +1523,7 @@ namespace nkentseu {
 			// Format full-float pour preserver les valeurs > 1.0 (sans
 			// Reinhard tonemap) — c'est ce qui rend le sky HDR "vivant".
 			{
-				auto td = NkTextureDesc::Cubemap(prefSize, NkGPUFormat::NK_RGBA32_FLOAT, 1);
+				auto td = NkTextureDesc::Cubemap(prefSize, NkGPUFormat::NK_GPUFormat_RGBA32_Float, 1);
 				td.debugName = "SkyEnvCube";
 				mSkyEnvCube = mDevice->CreateTexture(td);
 			}

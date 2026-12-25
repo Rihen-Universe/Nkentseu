@@ -28,7 +28,7 @@ namespace nkentseu {
 		// Layout par défaut : 4 SSBOs (entrée A, entrée B, entrée C, sortie)
 		NkDescriptorSetLayoutDesc layoutDesc;
 		for (uint32 i = 0; i < 4; i++)
-			layoutDesc.Add(i, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
+			layoutDesc.Add(i, NkDescriptorType::NK_DescriptorType_Storage_Buffer, NkShaderStage::NK_SLStage_Compute);
 		mDefaultLayout = mDevice->CreateDescriptorSetLayout(layoutDesc);
 
 		// Buffer scratch pour les réductions (1 float32 = 4 bytes)
@@ -200,7 +200,7 @@ namespace nkentseu {
 		mDevice->BindUniformBuffer(set, 1, B.buffer);
 		mDevice->BindUniformBuffer(set, 2, C.buffer);
 
-		auto *cmd = mDevice->CreateCommandBuffer(NkCommandBufferType::NK_COMPUTE);
+		auto *cmd = mDevice->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Compute);
 		cmd->Begin();
 		cmd->BindComputePipeline(pipe);
 		cmd->BindDescriptorSet(set, 0);
@@ -249,7 +249,7 @@ void main(){
 		mDevice->BindUniformBuffer(set, 0, C.buffer);
 		mDevice->BindUniformBuffer(set, 1, bias.buffer);
 
-		auto *cmd = mDevice->CreateCommandBuffer(NkCommandBufferType::NK_COMPUTE);
+		auto *cmd = mDevice->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Compute);
 		cmd->Begin();
 		cmd->BindComputePipeline(pipe);
 		cmd->BindDescriptorSet(set, 0);
@@ -279,7 +279,7 @@ void main(){
 		auto set = dev->AllocateDescriptorSet(layout);
 		dev->BindUniformBuffer(set, 0, in.buffer);
 		dev->BindUniformBuffer(set, 1, out.buffer);
-		auto *cmd = dev->CreateCommandBuffer(NkCommandBufferType::NK_COMPUTE);
+		auto *cmd = dev->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Compute);
 		cmd->Begin();
 		cmd->BindComputePipeline(pipe);
 		cmd->BindDescriptorSet(set, 0);
@@ -341,7 +341,7 @@ void main(){uint i=gl_GlobalInvocationID.x;if(i<n)y[i]=x[i]>0?x[i]:alpha*x[i];}
 		auto set = mDevice->AllocateDescriptorSet(mDefaultLayout);
 		mDevice->BindUniformBuffer(set, 0, in.buffer);
 		mDevice->BindUniformBuffer(set, 1, out.buffer);
-		auto *cmd = mDevice->CreateCommandBuffer(NkCommandBufferType::NK_COMPUTE);
+		auto *cmd = mDevice->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Compute);
 		cmd->Begin();
 		cmd->BindComputePipeline(pipe);
 		cmd->BindDescriptorSet(set, 0);
@@ -371,14 +371,14 @@ void main(){uint i=gl_GlobalInvocationID.x;if(i<n)y[i]=x[i]>0?x[i]:alpha*x[i];}
 		// Layout 4 bindings
 		NkDescriptorSetLayoutDesc ld;
 		for (uint32 i = 0; i < 4; i++)
-			ld.Add(i, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(i, NkDescriptorType::NK_DescriptorType_Storage_Buffer, NkShaderStage::NK_SLStage_Compute);
 		auto layout = mDevice->CreateDescriptorSetLayout(ld);
 		auto set = mDevice->AllocateDescriptorSet(layout);
 		mDevice->BindUniformBuffer(set, 0, in.buffer);
 		mDevice->BindUniformBuffer(set, 1, weight.buffer);
 		mDevice->BindUniformBuffer(set, 2, bias2.buffer);
 		mDevice->BindUniformBuffer(set, 3, out.buffer);
-		auto *cmd = mDevice->CreateCommandBuffer(NkCommandBufferType::NK_COMPUTE);
+		auto *cmd = mDevice->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Compute);
 		cmd->Begin();
 		cmd->BindComputePipeline(pipe);
 		cmd->BindDescriptorSet(set, 0);
@@ -427,7 +427,7 @@ void main(){uint i=gl_GlobalInvocationID.x;if(i<n)y[i]=x[i]>0?x[i]:alpha*x[i];}
 
 		NkDescriptorSetLayoutDesc ld;
 		for (uint32 i = 0; i < 4; i++)
-			ld.Add(i, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(i, NkDescriptorType::NK_DescriptorType_Storage_Buffer, NkShaderStage::NK_SLStage_Compute);
 		auto layout = mDevice->CreateDescriptorSetLayout(ld);
 		auto set = mDevice->AllocateDescriptorSet(layout);
 		mDevice->BindUniformBuffer(set, 0, param.buffer);
@@ -443,7 +443,7 @@ void main(){uint i=gl_GlobalInvocationID.x;if(i<n)y[i]=x[i]>0?x[i]:alpha*x[i];}
 				float32 lr, beta1, beta2, eps, wd, beta1t, beta2t;
 		} pc{param.NumElements(), cfg.lr, cfg.beta1, cfg.beta2, cfg.eps, cfg.weightDecay, beta1t, beta2t};
 
-		auto *cmd = mDevice->CreateCommandBuffer(NkCommandBufferType::NK_COMPUTE);
+		auto *cmd = mDevice->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Compute);
 		cmd->Begin();
 		cmd->BindComputePipeline(pipe);
 		cmd->BindDescriptorSet(set, 0);
@@ -472,7 +472,7 @@ void main(){uint i=gl_GlobalInvocationID.x;if(i<n)y[i]=x[i]>0?x[i]:alpha*x[i];}
 		mDevice->BindUniformBuffer(set, 2, mScratch.buffer);
 
 		uint32 n = pred.NumElements();
-		auto *cmd = mDevice->CreateCommandBuffer(NkCommandBufferType::NK_COMPUTE);
+		auto *cmd = mDevice->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Compute);
 		cmd->Begin();
 		cmd->BindComputePipeline(pipe);
 		cmd->BindDescriptorSet(set, 0);
@@ -509,7 +509,7 @@ void main(){uint i=gl_GlobalInvocationID.x;if(i<n)y[i]=x[i]>0?x[i]:alpha*x[i];}
 				uint32 n, nc, bs;
 		} pc{n, nc, bs};
 
-		auto *cmd = mDevice->CreateCommandBuffer(NkCommandBufferType::NK_COMPUTE);
+		auto *cmd = mDevice->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Compute);
 		cmd->Begin();
 		cmd->BindComputePipeline(pipe);
 		cmd->BindDescriptorSet(set, 0);
@@ -625,7 +625,7 @@ void main(){uint i=gl_GlobalInvocationID.x;if(i<n)gi[i]=y[i]>0?go[i]:0.0;}
 		mDevice->BindUniformBuffer(set, 1, gradOut.buffer);
 		mDevice->BindUniformBuffer(set, 2, gradIn.buffer);
 		uint32 n = out.NumElements();
-		auto *cmd = mDevice->CreateCommandBuffer(NkCommandBufferType::NK_COMPUTE);
+		auto *cmd = mDevice->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Compute);
 		cmd->Begin();
 		cmd->BindComputePipeline(pipe);
 		cmd->BindDescriptorSet(set, 0);

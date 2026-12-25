@@ -47,7 +47,7 @@ namespace nkentseu {
 				// Phase H.3 : format color explicite (override hdr). Permet de
 				// creer des RTs R8_UNORM (SSAO) ou autres formats specialises.
 				// NK_UNDEFINED -> utilise hdr (retro-compat).
-				NkGPUFormat colorFmt = NkGPUFormat::NK_UNDEFINED;
+				NkGPUFormat colorFmt = NkGPUFormat::NK_GPUFormat_Undefined;
 		};
 
 		// =====================================================================

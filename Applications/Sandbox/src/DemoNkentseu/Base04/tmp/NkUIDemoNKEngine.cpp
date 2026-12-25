@@ -216,7 +216,7 @@ int nkmain(const nkentseu::NkEntryState &state) {
 		return 1;
 	}
 
-	NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_GRAPHICS);
+	NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Graphics);
 	if (!cmd || !cmd->IsValid()) {
 		logger.Errorf("[NkUIDemoEngine] Command buffer creation failed\n");
 		demo->Destroy();

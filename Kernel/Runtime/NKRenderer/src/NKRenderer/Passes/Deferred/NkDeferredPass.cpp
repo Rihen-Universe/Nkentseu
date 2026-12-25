@@ -32,20 +32,20 @@ namespace nkentseu {
 
 			NkBufferDesc lightData;
 			lightData.sizeBytes = sizeof(NkLightDesc) * cfg.maxLights;
-			lightData.type = NkBufferType::NK_STORAGE;
-			lightData.usage = NkResourceUsage::NK_UPLOAD;
+			lightData.type = NkBufferType::NK_BufferType_Storage;
+			lightData.usage = NkResourceUsage::NK_ResourceUsage_Upload;
 			mLightDataBuf = mDevice->CreateBuffer(lightData);
 
 			NkBufferDesc gridDesc;
 			gridDesc.sizeBytes = gridCells * cfg.maxLights * sizeof(uint32); // index list
-			gridDesc.type = NkBufferType::NK_STORAGE;
-			gridDesc.usage = NkResourceUsage::NK_DEFAULT;
+			gridDesc.type = NkBufferType::NK_BufferType_Storage;
+			gridDesc.usage = NkResourceUsage::NK_ResourceUsage_Default;
 			mLightGridBuf = mDevice->CreateBuffer(gridDesc);
 
 			NkBufferDesc listDesc;
 			listDesc.sizeBytes = cfg.maxLights * sizeof(uint32);
-			listDesc.type = NkBufferType::NK_STORAGE;
-			listDesc.usage = NkResourceUsage::NK_DEFAULT;
+			listDesc.type = NkBufferType::NK_BufferType_Storage;
+			listDesc.usage = NkResourceUsage::NK_ResourceUsage_Default;
 			mLightListBuf = mDevice->CreateBuffer(listDesc);
 
 			mReady = true;
@@ -70,18 +70,18 @@ namespace nkentseu {
 				return;
 
 			mResAlbedo = mGraph->ImportTexture("GBuf_Albedo", mTexLib->GetRHIHandle(mGBuffer.albedoMetallic),
-											   NkResourceState::NK_RENDER_TARGET);
+											   NkResourceState::NK_ResourceState_Render_Target);
 			mResNormal = mGraph->ImportTexture("GBuf_Normal", mTexLib->GetRHIHandle(mGBuffer.normalRoughness),
-											   NkResourceState::NK_RENDER_TARGET);
+											   NkResourceState::NK_ResourceState_Render_Target);
 			mResEmissive = mGraph->ImportTexture("GBuf_Emissive", mTexLib->GetRHIHandle(mGBuffer.emissiveAO),
-												 NkResourceState::NK_RENDER_TARGET);
+												 NkResourceState::NK_ResourceState_Render_Target);
 			if (mCfg.outputVelocity)
 				mResVelocity = mGraph->ImportTexture("GBuf_Velocity", mTexLib->GetRHIHandle(mGBuffer.velocity),
-													 NkResourceState::NK_RENDER_TARGET);
+													 NkResourceState::NK_ResourceState_Render_Target);
 			mResDepth = mGraph->ImportTexture("GBuf_Depth", mTexLib->GetRHIHandle(mGBuffer.depth),
-											  NkResourceState::NK_DEPTH_WRITE);
+											  NkResourceState::NK_ResourceState_Depth_Write);
 			mResAccum = mGraph->ImportTexture("LightAccum", mTexLib->GetRHIHandle(mGBuffer.lightAccum),
-											  NkResourceState::NK_RENDER_TARGET);
+											  NkResourceState::NK_ResourceState_Render_Target);
 
 			// Passe géométrie
 			NkPassBuilder &geom = mGraph->AddPass("Deferred_Geometry", NkPassType::NK_PassType_Geometry);
@@ -103,14 +103,14 @@ namespace nkentseu {
 			if (!mReady)
 				return;
 			// Transition G-buffer attachments to render target
-			cmd->TextureBarrier(mTexLib->GetRHIHandle(mGBuffer.albedoMetallic), NkResourceState::NK_SHADER_READ,
-								NkResourceState::NK_RENDER_TARGET);
-			cmd->TextureBarrier(mTexLib->GetRHIHandle(mGBuffer.normalRoughness), NkResourceState::NK_SHADER_READ,
-								NkResourceState::NK_RENDER_TARGET);
-			cmd->TextureBarrier(mTexLib->GetRHIHandle(mGBuffer.emissiveAO), NkResourceState::NK_SHADER_READ,
-								NkResourceState::NK_RENDER_TARGET);
-			cmd->TextureBarrier(mTexLib->GetRHIHandle(mGBuffer.depth), NkResourceState::NK_SHADER_READ,
-								NkResourceState::NK_DEPTH_WRITE);
+			cmd->TextureBarrier(mTexLib->GetRHIHandle(mGBuffer.albedoMetallic), NkResourceState::NK_ResourceState_Shader_Read,
+								NkResourceState::NK_ResourceState_Render_Target);
+			cmd->TextureBarrier(mTexLib->GetRHIHandle(mGBuffer.normalRoughness), NkResourceState::NK_ResourceState_Shader_Read,
+								NkResourceState::NK_ResourceState_Render_Target);
+			cmd->TextureBarrier(mTexLib->GetRHIHandle(mGBuffer.emissiveAO), NkResourceState::NK_ResourceState_Shader_Read,
+								NkResourceState::NK_ResourceState_Render_Target);
+			cmd->TextureBarrier(mTexLib->GetRHIHandle(mGBuffer.depth), NkResourceState::NK_ResourceState_Shader_Read,
+								NkResourceState::NK_ResourceState_Depth_Write);
 			cmd->SetViewport(NkViewport(0.f, 0.f, (float32)mWidth, (float32)mHeight));
 			cmd->SetScissor(NkRect2D(0, 0, (int32)mWidth, (int32)mHeight));
 		}
@@ -119,14 +119,14 @@ namespace nkentseu {
 			if (!mReady)
 				return;
 			// Transition G-buffer to shader read for lighting pass
-			cmd->TextureBarrier(mTexLib->GetRHIHandle(mGBuffer.albedoMetallic), NkResourceState::NK_RENDER_TARGET,
-								NkResourceState::NK_SHADER_READ);
-			cmd->TextureBarrier(mTexLib->GetRHIHandle(mGBuffer.normalRoughness), NkResourceState::NK_RENDER_TARGET,
-								NkResourceState::NK_SHADER_READ);
-			cmd->TextureBarrier(mTexLib->GetRHIHandle(mGBuffer.emissiveAO), NkResourceState::NK_RENDER_TARGET,
-								NkResourceState::NK_SHADER_READ);
-			cmd->TextureBarrier(mTexLib->GetRHIHandle(mGBuffer.depth), NkResourceState::NK_DEPTH_WRITE,
-								NkResourceState::NK_SHADER_READ);
+			cmd->TextureBarrier(mTexLib->GetRHIHandle(mGBuffer.albedoMetallic), NkResourceState::NK_ResourceState_Render_Target,
+								NkResourceState::NK_ResourceState_Shader_Read);
+			cmd->TextureBarrier(mTexLib->GetRHIHandle(mGBuffer.normalRoughness), NkResourceState::NK_ResourceState_Render_Target,
+								NkResourceState::NK_ResourceState_Shader_Read);
+			cmd->TextureBarrier(mTexLib->GetRHIHandle(mGBuffer.emissiveAO), NkResourceState::NK_ResourceState_Render_Target,
+								NkResourceState::NK_ResourceState_Shader_Read);
+			cmd->TextureBarrier(mTexLib->GetRHIHandle(mGBuffer.depth), NkResourceState::NK_ResourceState_Depth_Write,
+								NkResourceState::NK_ResourceState_Shader_Read);
 		}
 
 		void NkDeferredPass::SubmitLight(const NkLightDesc &light) {
@@ -147,15 +147,15 @@ namespace nkentseu {
 			if (!mReady)
 				return;
 			BuildLightGrid(cmd);
-			cmd->TextureBarrier(mTexLib->GetRHIHandle(mGBuffer.lightAccum), NkResourceState::NK_SHADER_READ,
-								NkResourceState::NK_RENDER_TARGET);
+			cmd->TextureBarrier(mTexLib->GetRHIHandle(mGBuffer.lightAccum), NkResourceState::NK_ResourceState_Shader_Read,
+								NkResourceState::NK_ResourceState_Render_Target);
 		}
 
 		void NkDeferredPass::EndLighting(NkICommandBuffer *cmd) {
 			if (!mReady)
 				return;
-			cmd->TextureBarrier(mTexLib->GetRHIHandle(mGBuffer.lightAccum), NkResourceState::NK_RENDER_TARGET,
-								NkResourceState::NK_SHADER_READ);
+			cmd->TextureBarrier(mTexLib->GetRHIHandle(mGBuffer.lightAccum), NkResourceState::NK_ResourceState_Render_Target,
+								NkResourceState::NK_ResourceState_Shader_Read);
 		}
 
 		bool NkDeferredPass::Resize(uint32 w, uint32 h) {
@@ -171,18 +171,18 @@ namespace nkentseu {
 
 		bool NkDeferredPass::CreateGBufferTextures() {
 			mGBuffer.albedoMetallic =
-				mTexLib->CreateRenderTarget(mWidth, mHeight, NkGPUFormat::NK_RGBA8_UNORM, false, true, "GBuf_Albedo");
+				mTexLib->CreateRenderTarget(mWidth, mHeight, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm, false, true, "GBuf_Albedo");
 			mGBuffer.normalRoughness =
-				mTexLib->CreateRenderTarget(mWidth, mHeight, NkGPUFormat::NK_RGBA16_FLOAT, false, true, "GBuf_Normal");
-			mGBuffer.emissiveAO = mTexLib->CreateRenderTarget(mWidth, mHeight, NkGPUFormat::NK_RGBA16_FLOAT, false,
+				mTexLib->CreateRenderTarget(mWidth, mHeight, NkGPUFormat::NK_GPUFormat_RGBA16_Float, false, true, "GBuf_Normal");
+			mGBuffer.emissiveAO = mTexLib->CreateRenderTarget(mWidth, mHeight, NkGPUFormat::NK_GPUFormat_RGBA16_Float, false,
 															  true, "GBuf_Emissive");
-			mGBuffer.depth = mTexLib->CreateRenderTarget(mWidth, mHeight, NkGPUFormat::NK_D32_FLOAT_S8_UINT, true, true,
+			mGBuffer.depth = mTexLib->CreateRenderTarget(mWidth, mHeight, NkGPUFormat::NK_GPUFormat_D32_Float_S8_Uint, true, true,
 														 "GBuf_Depth");
 			mGBuffer.lightAccum =
-				mTexLib->CreateRenderTarget(mWidth, mHeight, NkGPUFormat::NK_RGBA16_FLOAT, false, true, "LightAccum");
+				mTexLib->CreateRenderTarget(mWidth, mHeight, NkGPUFormat::NK_GPUFormat_RGBA16_Float, false, true, "LightAccum");
 
 			if (mCfg.outputVelocity)
-				mGBuffer.velocity = mTexLib->CreateRenderTarget(mWidth, mHeight, NkGPUFormat::NK_RG16_FLOAT, false,
+				mGBuffer.velocity = mTexLib->CreateRenderTarget(mWidth, mHeight, NkGPUFormat::NK_GPUFormat_RG16_Float, false,
 																true, "GBuf_Velocity");
 
 			return mGBuffer.IsValid();
@@ -218,13 +218,13 @@ namespace nkentseu {
 
 		NkTextureDesc NkDeferredPass::MakeGBufDesc(uint32 w, uint32 h, NkGPUFormat fmt, bool isDepth) const {
 			NkTextureDesc d;
-			d.type = NkTextureType::NK_TEX2D;
+			d.type = NkTextureType::NK_TextureType_Tex_2D;
 			d.format = fmt;
 			d.width = w;
 			d.height = h;
 			d.mipLevels = 1;
-			d.bindFlags = isDepth ? NkBindFlags::NK_DEPTH_STENCIL | NkBindFlags::NK_SHADER_RESOURCE
-								  : NkBindFlags::NK_RENDER_TARGET | NkBindFlags::NK_SHADER_RESOURCE;
+			d.bindFlags = isDepth ? NkBindFlags::NK_BindFlags_Depth_Stencil | NkBindFlags::NK_BindFlags_Shader_Resource
+								  : NkBindFlags::NK_BindFlags_Render_Target | NkBindFlags::NK_BindFlags_Shader_Resource;
 			return d;
 		}
 

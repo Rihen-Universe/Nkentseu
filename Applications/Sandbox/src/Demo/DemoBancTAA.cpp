@@ -211,7 +211,7 @@ namespace nkentseu {
 				od.width = st->rw;
 				od.height = st->rh;
 				od.hasDepth = false;
-				od.colorFmt = NkGPUFormat::NK_RGBA8_UNORM;
+				od.colorFmt = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 				od.readback = true;
 				od.name = "BancTAA";
 				st->cibleOk = st->cible.Init(ctx.renderer->GetDevice(), ctx.renderer->GetTextures(), od);

@@ -181,7 +181,7 @@ struct OffscreenExample {
 			NkOffscreenDesc minimapDesc;
 			minimapDesc.width = 256;
 			minimapDesc.height = 256;
-			minimapDesc.colorFormats[0] = NkGPUFormat::NK_RGBA8_SRGB;
+			minimapDesc.colorFormats[0] = NkGPUFormat::NK_GPUFormat_RGBA8_SRGB;
 			minimapDesc.hasDepth = true;
 			minimapDesc.resizable = false;
 			minimapDesc.debugName = "Minimap";
@@ -191,7 +191,7 @@ struct OffscreenExample {
 			NkOffscreenDesc portalDesc;
 			portalDesc.width = 512;
 			portalDesc.height = 512;
-			portalDesc.colorFormats[0] = NkGPUFormat::NK_RGBA16_FLOAT;
+			portalDesc.colorFormats[0] = NkGPUFormat::NK_GPUFormat_RGBA16_Float;
 			portalDesc.hasDepth = true;
 			portalDesc.debugName = "PortalView";
 			portalRT = renderer->CreateOffscreenTarget(portalDesc);
@@ -206,7 +206,7 @@ struct OffscreenExample {
 			minimapCam.orthographic = true;
 			minimapCam.orthoSize = 30.f;
 
-			minimapRT->Begin(cmd, NkLoadOp::NK_CLEAR, NkLoadOp::NK_CLEAR);
+			minimapRT->Begin(cmd, NkLoadOp::NK_LoadOp_Clear, NkLoadOp::NK_LoadOp_Clear);
 			cmd->SetViewport(minimapRT->GetFullViewport());
 			cmd->SetScissor(minimapRT->GetFullRect());
 			// ... draw scene with minimapCam ...
@@ -218,7 +218,7 @@ struct OffscreenExample {
 			portalCam.target = {5.f, 1.5f, 0.f};
 			portalCam.fovY = 80.f;
 
-			portalRT->Begin(cmd, NkLoadOp::NK_CLEAR, NkLoadOp::NK_CLEAR);
+			portalRT->Begin(cmd, NkLoadOp::NK_LoadOp_Clear, NkLoadOp::NK_LoadOp_Clear);
 			cmd->SetViewport(portalRT->GetFullViewport());
 			cmd->SetScissor(portalRT->GetFullRect());
 			// ... draw scene from portal POV ...
@@ -349,7 +349,7 @@ struct WatercolorScene {
 			NkOffscreenDesc d;
 			d.width = w;
 			d.height = h;
-			d.colorFormats[0] = NkGPUFormat::NK_RGBA8_SRGB;
+			d.colorFormats[0] = NkGPUFormat::NK_GPUFormat_RGBA8_SRGB;
 			d.hasDepth = false;
 			paintRT = renderer->CreateOffscreenTarget(d);
 

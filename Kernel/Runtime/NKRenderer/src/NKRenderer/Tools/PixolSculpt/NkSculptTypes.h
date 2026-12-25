@@ -67,11 +67,11 @@ namespace nkentseu {
 		// NK_UNORDERED_ACCESS (storage images) pour etre ecrites par compute.
 		// ─────────────────────────────────────────────────────────────────────
 		struct NkPixolFormat {
-				NkGPUFormat depth = NkGPUFormat::NK_R32_FLOAT;		///< Z lineaire par pixol.
-				NkGPUFormat normal = NkGPUFormat::NK_RGBA16_FLOAT;	///< Normale reconstruite (xyz) + courbure (w).
-				NkGPUFormat material = NkGPUFormat::NK_RGBA8_UNORM; ///< id materiau / roughness / metallic.
-				NkGPUFormat color = NkGPUFormat::NK_RGBA8_UNORM;	///< Albedo peint (mode NK_PAINT).
-				NkGPUFormat mask = NkGPUFormat::NK_R8_UNORM;		///< Masque protecteur [0..1].
+				NkGPUFormat depth = NkGPUFormat::NK_GPUFormat_R32_Float;		///< Z lineaire par pixol.
+				NkGPUFormat normal = NkGPUFormat::NK_GPUFormat_RGBA16_Float;	///< Normale reconstruite (xyz) + courbure (w).
+				NkGPUFormat material = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm; ///< id materiau / roughness / metallic.
+				NkGPUFormat color = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;	///< Albedo peint (mode NK_PAINT).
+				NkGPUFormat mask = NkGPUFormat::NK_GPUFormat_R8_Unorm;		///< Masque protecteur [0..1].
 		};
 
 		// Config a la creation du sous-systeme.

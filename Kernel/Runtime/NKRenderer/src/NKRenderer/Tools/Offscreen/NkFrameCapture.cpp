@@ -32,8 +32,8 @@ namespace nkentseu {
 			for (uint32 i = 0; i < mDesc.ringSize; ++i) {
 				NkBufferDesc bd;
 				bd.sizeBytes = bytes;
-				bd.type = NkBufferType::NK_STAGING;
-				bd.usage = NkResourceUsage::NK_READBACK;
+				bd.type = NkBufferType::NK_BufferType_Staging;
+				bd.usage = NkResourceUsage::NK_ResourceUsage_Readback;
 				mSlots[i].staging = mDevice->CreateBuffer(bd);
 				mSlots[i].fence = mDevice->CreateFence(false);
 				if (!mSlots[i].staging.IsValid() || !mSlots[i].fence.IsValid()) {
@@ -92,14 +92,14 @@ namespace nkentseu {
 					mDevice->DestroyCommandBuffer(cmd);
 				return false;
 			}
-			cmd->TextureBarrier(src, NkResourceState::NK_SHADER_READ, NkResourceState::NK_TRANSFER_SRC);
+			cmd->TextureBarrier(src, NkResourceState::NK_ResourceState_Shader_Read, NkResourceState::NK_ResourceState_Transfer_Src);
 			NkBufferTextureCopyRegion region{};
 			region.width = mDesc.width;
 			region.height = mDesc.height;
 			region.depth = 1;
 			region.bufferRowPitch = 0; // jointif (width*4)
 			cmd->CopyTextureToBuffer(src, slot->staging, region);
-			cmd->TextureBarrier(src, NkResourceState::NK_TRANSFER_SRC, NkResourceState::NK_SHADER_READ);
+			cmd->TextureBarrier(src, NkResourceState::NK_ResourceState_Transfer_Src, NkResourceState::NK_ResourceState_Shader_Read);
 			cmd->End();
 
 			mDevice->ResetFence(slot->fence);

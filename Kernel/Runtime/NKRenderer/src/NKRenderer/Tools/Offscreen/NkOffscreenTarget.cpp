@@ -31,7 +31,7 @@ namespace nkentseu {
 			mTexLib = t;
 			mDesc = desc;
 
-			NkGPUFormat colorFmt = desc.hdr ? NkGPUFormat::NK_RGBA16_FLOAT : desc.colorFmt;
+			NkGPUFormat colorFmt = desc.hdr ? NkGPUFormat::NK_GPUFormat_RGBA16_Float : desc.colorFmt;
 
 			// Créer color target
 			mColor = mTexLib->CreateRenderTarget(desc.width, desc.height, colorFmt, false, desc.readable,
@@ -72,8 +72,8 @@ namespace nkentseu {
 				const uint32 alignedPitch = (desc.width * 4u + 255u) & ~255u;
 				NkBufferDesc bd;
 				bd.sizeBytes = (uint64)alignedPitch * desc.height; // RGBA8
-				bd.type = NkBufferType::NK_STAGING;
-				bd.usage = NkResourceUsage::NK_READBACK;
+				bd.type = NkBufferType::NK_BufferType_Staging;
+				bd.usage = NkResourceUsage::NK_ResourceUsage_Readback;
 				mReadBuf = mDevice->CreateBuffer(bd);
 			}
 
@@ -139,8 +139,8 @@ namespace nkentseu {
 			// qui suit, OK). Si on utilisait SHADER_READ comme oldLayout, la
 			// 1re frame echouait silencieusement et le tracker validation gardait
 			// l'image en COLOR_ATTACHMENT au Submit (-> "expects SHADER_READ_ONLY").
-			cmd->TextureBarrier(mTexLib->GetRHIHandle(mColor), NkResourceState::NK_UNDEFINED,
-								NkResourceState::NK_RENDER_TARGET);
+			cmd->TextureBarrier(mTexLib->GetRHIHandle(mColor), NkResourceState::NK_ResourceState_Undefined,
+								NkResourceState::NK_ResourceState_Render_Target);
 
 			if (clearColor)
 				cmd->SetClearColor(cc.x, cc.y, cc.z, cc.w);
@@ -160,8 +160,8 @@ namespace nkentseu {
 			cmd->EndRenderPass();
 
 			// Transition color → SHADER_READ (pour l'utiliser comme texture)
-			cmd->TextureBarrier(mTexLib->GetRHIHandle(mColor), NkResourceState::NK_RENDER_TARGET,
-								NkResourceState::NK_SHADER_READ);
+			cmd->TextureBarrier(mTexLib->GetRHIHandle(mColor), NkResourceState::NK_ResourceState_Render_Target,
+								NkResourceState::NK_ResourceState_Shader_Read);
 			mCapturing = false;
 		}
 
@@ -176,14 +176,14 @@ namespace nkentseu {
 			NkTextureHandle colorRHI = mTexLib->GetRHIHandle(mColor);
 			NkICommandBuffer *cmd = mDevice->CreateCommandBuffer();
 			if (cmd && cmd->Begin()) {
-				cmd->TextureBarrier(colorRHI, NkResourceState::NK_SHADER_READ, NkResourceState::NK_TRANSFER_SRC);
+				cmd->TextureBarrier(colorRHI, NkResourceState::NK_ResourceState_Shader_Read, NkResourceState::NK_ResourceState_Transfer_Src);
 				NkBufferTextureCopyRegion region{};
 				region.width = mDesc.width;
 				region.height = mDesc.height;
 				region.depth = 1;
 				region.bufferRowPitch = 0; // tight packed (width*4)
 				cmd->CopyTextureToBuffer(colorRHI, mReadBuf, region);
-				cmd->TextureBarrier(colorRHI, NkResourceState::NK_TRANSFER_SRC, NkResourceState::NK_SHADER_READ);
+				cmd->TextureBarrier(colorRHI, NkResourceState::NK_ResourceState_Transfer_Src, NkResourceState::NK_ResourceState_Shader_Read);
 				cmd->End();
 				mDevice->Submit(&cmd, 1);
 			}

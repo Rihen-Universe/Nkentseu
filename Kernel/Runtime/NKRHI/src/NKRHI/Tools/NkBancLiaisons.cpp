@@ -136,7 +136,7 @@ namespace nkentseu {
 		// La vraie suite de commandes : ouvrir la passe, lier le jeu (si demande), fermer, soumettre, attendre.
 		// Rend ce que BeginRenderPass a rendu.
 		bool Passe(NkIDevice *dev, const NkBancLiaisonsObjets &o, bool lierJeu) {
-			NkICommandBuffer *cb = dev->CreateCommandBuffer(NkCommandBufferType::NK_GRAPHICS);
+			NkICommandBuffer *cb = dev->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Graphics);
 			if (!cb)
 				return false;
 			cb->Begin();
@@ -216,9 +216,9 @@ namespace nkentseu {
 			verdict(limites, "maxComputeWorkGroupCount >= 65535 par axe", (float64)caps.maxComputeWorkGroupCountX,
 					65535.0);
 			// (2) neuf, puis une vraie soumission vide : aucune erreur
-			verdict(dev->GetErreurPeripherique() == NkIDevice::NkErreurPeripherique::NK_AUCUNE, "neuf : aucune erreur",
+			verdict(dev->GetErreurPeripherique() == NkIDevice::NkErreurPeripherique::NK_ErreurPeripherique_Aucune, "neuf : aucune erreur",
 					(float64)(uint32)dev->GetErreurPeripherique(), 0.0);
-			NkICommandBuffer *cb = dev->CreateCommandBuffer(NkCommandBufferType::NK_GRAPHICS);
+			NkICommandBuffer *cb = dev->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Graphics);
 			if (cb) {
 				cb->Begin();
 				cb->End();
@@ -226,7 +226,7 @@ namespace nkentseu {
 				dev->WaitIdle();
 				dev->DestroyCommandBuffer(cb);
 			}
-			verdict(dev->GetErreurPeripherique() == NkIDevice::NkErreurPeripherique::NK_AUCUNE,
+			verdict(dev->GetErreurPeripherique() == NkIDevice::NkErreurPeripherique::NK_ErreurPeripherique_Aucune,
 					"soumission vide reelle : aucune erreur (pas de fausse alarme)",
 					(float64)(uint32)dev->GetErreurPeripherique(), 0.0);
 #ifdef NK_BANC_LIAISONS_VK
@@ -265,7 +265,7 @@ namespace nkentseu {
 					const bool lu = vk->RetourLu(appels[k]);
 					verdict(lu, quoi, lu ? 1.0 : 0.0, 1.0);
 				}
-				verdict(dev->GetErreurPeripherique() == NkIDevice::NkErreurPeripherique::NK_AUCUNE,
+				verdict(dev->GetErreurPeripherique() == NkIDevice::NkErreurPeripherique::NK_ErreurPeripherique_Aucune,
 						"envois internes reels : aucune erreur (pas de fausse alarme)",
 						(float64)(uint32)dev->GetErreurPeripherique(), 0.0);
 			}
@@ -296,7 +296,7 @@ namespace nkentseu {
 			if (simule) {
 				const char *t = dev->GetErreurPeripheriqueTexte();
 				NkPrintfOutput("[erreurs-banc] %-6s texte : « %s »\n", nom, t);
-				verdict(dev->GetErreurPeripherique() == NkIDevice::NkErreurPeripherique::NK_PERIPHERIQUE_PERDU,
+				verdict(dev->GetErreurPeripherique() == NkIDevice::NkErreurPeripherique::NK_ErreurPeripherique_Peripherique_Perdu,
 						"retour d'echec : « peripherique perdu », la premiere gardee",
 						(float64)(uint32)dev->GetErreurPeripherique(), 1.0);
 				// le texte nomme l'appel (« (banc) ») et l'erreur
@@ -345,23 +345,23 @@ namespace nkentseu {
 
 			// Les objets : une texture et un tampon dans le jeu, une cible dans le framebuffer.
 			NkBancLiaisonsObjets o;
-			o.tex = dev->CreateTexture(NkTextureDesc::Tex2D(4, 4, NkGPUFormat::NK_RGBA8_UNORM));
-			o.cible = dev->CreateTexture(NkTextureDesc::RenderTarget(64, 64, NkGPUFormat::NK_RGBA8_UNORM));
+			o.tex = dev->CreateTexture(NkTextureDesc::Tex2D(4, 4, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm));
+			o.cible = dev->CreateTexture(NkTextureDesc::RenderTarget(64, 64, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm));
 			o.ubo = dev->CreateBuffer(NkBufferDesc::Uniform(256));
 			o.ech = dev->CreateSampler(NkSamplerDesc{});
 			NkDescriptorSetLayoutDesc ld;
-			ld.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER).Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER);
+			ld.Add(0, NkDescriptorType::NK_DescriptorType_Uniform_Buffer).Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler);
 			o.disposition = dev->CreateDescriptorSetLayout(ld);
 			o.jeu = dev->AllocateDescriptorSet(o.disposition);
 			NkDescriptorWrite ecr[2];
 			ecr[0].set = o.jeu;
 			ecr[0].binding = 0;
-			ecr[0].type = NkDescriptorType::NK_UNIFORM_BUFFER;
+			ecr[0].type = NkDescriptorType::NK_DescriptorType_Uniform_Buffer;
 			ecr[0].buffer = o.ubo;
 			ecr[0].bufferRange = 256;
 			ecr[1].set = o.jeu;
 			ecr[1].binding = 1;
-			ecr[1].type = NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER;
+			ecr[1].type = NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler;
 			ecr[1].texture = o.tex;
 			ecr[1].sampler = o.ech;
 			dev->UpdateDescriptorSets(ecr, 2);
@@ -493,7 +493,7 @@ namespace nkentseu {
 					relu[i] = 0x0BADF00Du;
 				if (!dev->WriteBuffer(tampon, motif, n * 4u))
 					return false;
-				NkICommandBuffer *cb = dev->CreateCommandBuffer(NkCommandBufferType::NK_GRAPHICS);
+				NkICommandBuffer *cb = dev->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Graphics);
 				if (!cb)
 					return false;
 				cb->Begin();
@@ -526,7 +526,7 @@ namespace nkentseu {
 					intacts += relu[i] == 0xDEADBEEFu ? 1u : 0u;
 				verdict(p3 && intacts == n, "offset 2 (refuse) : le tampon intact", (float64)intacts, (float64)n);
 				// (4) aucune erreur du peripherique apres tout cela
-				verdict(dev->GetErreurPeripherique() == NkIDevice::NkErreurPeripherique::NK_AUCUNE, "aucune erreur du peripherique",
+				verdict(dev->GetErreurPeripherique() == NkIDevice::NkErreurPeripherique::NK_ErreurPeripherique_Aucune, "aucune erreur du peripherique",
 						(float64)(uint32)dev->GetErreurPeripherique(), 0.0);
 			}
 			if (tampon.IsValid())

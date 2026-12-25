@@ -10,7 +10,10 @@
 
 namespace nkentseu {
 
-	/** @brief Résumé d'un contexte : API, carte, mémoire vidéo, calcul, limites et taille de fenêtre. */
+	/**
+	 * @struct NkContextInfo
+	 * @brief Résumé d'un contexte : API, carte, mémoire vidéo, calcul, limites et taille de fenêtre.
+	 */
 	struct NkContextInfo {
 			NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_NONE;
 			const char *renderer = "";

@@ -50,9 +50,9 @@
 //
 //   // Option 2 : mapping explicite
 //   swbridge::NkSWVertexMapping map;
-//   map.Set(0, swbridge::AttrSemantic::POSITION);
-//   map.Set(1, swbridge::AttrSemantic::UV);
-//   map.Set(2, swbridge::AttrSemantic::COLOR);
+//   map.Set(0, swbridge::AttrSemantic::NK_AttrSemantic_Position);
+//   map.Set(1, swbridge::AttrSemantic::NK_AttrSemantic_UV);
+//   map.Set(2, swbridge::AttrSemantic::NK_AttrSemantic_Color);
 //   auto res = swbridge::NkCompileFiles("vert.sw.sksl", "frag.sw.sksl", &map);
 // =============================================================================
 
@@ -74,22 +74,28 @@ namespace nkentseu {
 		// =============================================================================
 		// Sémantique d'un attribut vertex
 		// =============================================================================
-		/** @brief Ce que représente un attribut de sommet ; AUTO laisse le pont le deviner par type et emplacement. */
+		/**
+		 * @enum AttrSemantic
+		 * @brief Ce que représente un attribut de sommet ; AUTO laisse le pont le deviner par type et emplacement.
+		 */
 		enum class AttrSemantic : uint8 {
-			POSITION = 0, // vec2/vec3/vec4 — coordonnées spatiales
-			COLOR,		  // vec3/vec4/uvec4 — couleur RGBA ou RGB
-			UV,			  // vec2 — coordonnées de texture
-			NORMAL,		  // vec3 — normale
-			TANGENT,	  // vec3 — tangente
-			GENERIC,	  // Tout autre attribut → stocké dans NkVertexSoftware::attrs[]
-			AUTO,		  // Déduire automatiquement (comportement par défaut)
+			NK_AttrSemantic_Position = 0, // vec2/vec3/vec4 — coordonnées spatiales
+			NK_AttrSemantic_Color,		  // vec3/vec4/uvec4 — couleur RGBA ou RGB
+			NK_AttrSemantic_UV,			  // vec2 — coordonnées de texture
+			NK_AttrSemantic_Normal,		  // vec3 — normale
+			NK_AttrSemantic_Tangent,	  // vec3 — tangente
+			NK_AttrSemantic_Generic,	  // Tout autre attribut → stocké dans NkVertexSoftware::attrs[]
+			NK_AttrSemantic_Auto,		  // Déduire automatiquement (comportement par défaut)
 		};
 
 		// =============================================================================
 		// Mapping vertex : associe une location à une sémantique
 		// Permet à l'utilisateur de surcharger la détection automatique.
 		// =============================================================================
-		/** @brief La sémantique imposée à chaque emplacement de sommet (16 au plus), pour remplacer la déduction. */
+		/**
+		 * @struct NkSWVertexMapping
+		 * @brief La sémantique imposée à chaque emplacement de sommet (16 au plus), pour remplacer la déduction.
+		 */
 		struct NkSWVertexMapping {
 				static constexpr uint32 kMaxLocations = 16;
 
@@ -98,12 +104,13 @@ namespace nkentseu {
 
 				NkSWVertexMapping() {
 					for (uint32 i = 0; i < kMaxLocations; ++i) {
-						semantics[i] = AttrSemantic::AUTO;
+						semantics[i] = AttrSemantic::NK_AttrSemantic_Auto;
 						isSet[i] = false;
 					}
 				}
 
 				/**
+				 * @fn Set
 				 * @brief Impose la sémantique d'un emplacement.
 				 * @param location L'emplacement (location) ; 16 ou plus : ignoré.
 				 * @param sem La sémantique.
@@ -116,13 +123,14 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Get
 				 * @brief La sémantique d'un emplacement.
 				 * @param location L'emplacement.
 				 * @return Celle imposée, AUTO si aucune, GENERIC pour un emplacement de 16 ou plus.
 				 */
 				AttrSemantic Get(uint32 location) const {
 					if (location >= kMaxLocations)
-						return AttrSemantic::GENERIC;
+						return AttrSemantic::NK_AttrSemantic_Generic;
 					return semantics[location];
 				}
 		};
@@ -130,13 +138,16 @@ namespace nkentseu {
 		// =============================================================================
 		// Description d'un attribut résolu
 		// =============================================================================
-		/** @brief Un attribut résolu : emplacement, décalage en octets, type, taille, sémantique, case générique. */
+		/**
+		 * @struct AttrDesc
+		 * @brief Un attribut résolu : emplacement, décalage en octets, type, taille, sémantique, case générique.
+		 */
 		struct AttrDesc {
 				uint32 location = 0;
 				uint32 offset = 0;
 				NkSLBaseType type = NkSLBaseType::NK_SLBaseType_Float;
 				uint32 bytes = 4;
-				AttrSemantic semantic = AttrSemantic::GENERIC;
+				AttrSemantic semantic = AttrSemantic::NK_AttrSemantic_Generic;
 				uint32 genericSlot = 0; // index dans attrs[] pour GENERIC
 		};
 
@@ -144,6 +155,7 @@ namespace nkentseu {
 		// Taille en bytes d'un type NkSL vertex
 		// =============================================================================
 		/**
+		 * @fn ByteSize
 		 * @brief La taille en octets d'un attribut de sommet NkSL.
 		 * @param t Le type.
 		 * @return 4 par composante flottante ou entière ; NK_UVEC4 compte 4 (couleur tassée en 4 octets) ; 4 pour
@@ -185,6 +197,7 @@ namespace nkentseu {
 		// Si l'utilisateur a des conventions différentes → fournir NkSWVertexMapping.
 		// =============================================================================
 		/**
+		 * @fn AutoSemantic
 		 * @brief Devine la sémantique d'un attribut par son emplacement et son type, jamais par son nom.
 		 * @param location L'emplacement : 0 est toujours la position.
 		 * @param type Le type NkSL.
@@ -197,38 +210,39 @@ namespace nkentseu {
 		static AttrSemantic AutoSemantic(uint32 location, NkSLBaseType type, bool hasPos, bool hasCol, bool hasUV,
 										 bool hasNorm) {
 			if (location == 0)
-				return AttrSemantic::POSITION;
+				return AttrSemantic::NK_AttrSemantic_Position;
 
 			if (location == 1) {
 				if (type == NkSLBaseType::NK_SLBaseType_Vec2)
-					return AttrSemantic::UV;
+					return AttrSemantic::NK_AttrSemantic_UV;
 				if (type == NkSLBaseType::NK_SLBaseType_Vec3 || type == NkSLBaseType::NK_SLBaseType_Vec4 || type == NkSLBaseType::NK_SLBaseType_Uvec4)
-					return AttrSemantic::COLOR;
+					return AttrSemantic::NK_AttrSemantic_Color;
 			}
 
 			if (location == 2) {
 				if (!hasUV && type == NkSLBaseType::NK_SLBaseType_Vec2)
-					return AttrSemantic::UV;
+					return AttrSemantic::NK_AttrSemantic_UV;
 				if (!hasCol && (type == NkSLBaseType::NK_SLBaseType_Vec3 || type == NkSLBaseType::NK_SLBaseType_Vec4))
-					return AttrSemantic::COLOR;
+					return AttrSemantic::NK_AttrSemantic_Color;
 				if (!hasNorm && type == NkSLBaseType::NK_SLBaseType_Vec3)
-					return AttrSemantic::NORMAL;
+					return AttrSemantic::NK_AttrSemantic_Normal;
 			}
 
 			if (location == 3) {
 				if (!hasNorm && type == NkSLBaseType::NK_SLBaseType_Vec3)
-					return AttrSemantic::NORMAL;
+					return AttrSemantic::NK_AttrSemantic_Normal;
 				if (!hasUV && type == NkSLBaseType::NK_SLBaseType_Vec2)
-					return AttrSemantic::UV;
+					return AttrSemantic::NK_AttrSemantic_UV;
 			}
 
-			return AttrSemantic::GENERIC;
+			return AttrSemantic::NK_AttrSemantic_Generic;
 		}
 
 		// =============================================================================
 		// Construire le layout depuis la reflection (stage vertex uniquement)
 		// =============================================================================
 		/**
+		 * @fn BuildLayout
 		 * @brief La disposition des sommets tirée de la réflexion de l'étage de sommets, triée par emplacement.
 		 * @param vertRefl La réflexion de l'étage de sommets.
 		 * @param outStride Reçoit le pas d'un sommet, en octets (attributs serrés, sans alignement).
@@ -264,22 +278,22 @@ namespace nkentseu {
 				off += a.bytes;
 
 				// Déterminer la sémantique
-				if (mapping && mapping->isSet[a.location] && mapping->semantics[a.location] != AttrSemantic::AUTO) {
+				if (mapping && mapping->isSet[a.location] && mapping->semantics[a.location] != AttrSemantic::NK_AttrSemantic_Auto) {
 					a.semantic = mapping->semantics[a.location];
 				} else {
 					a.semantic = AutoSemantic(a.location, a.type, hasPos, hasCol, hasUV, hasNorm);
 				}
 
-				if (a.semantic == AttrSemantic::GENERIC) {
+				if (a.semantic == AttrSemantic::NK_AttrSemantic_Generic) {
 					a.genericSlot = genericIdx++;
 				}
-				if (a.semantic == AttrSemantic::POSITION)
+				if (a.semantic == AttrSemantic::NK_AttrSemantic_Position)
 					hasPos = true;
-				if (a.semantic == AttrSemantic::COLOR)
+				if (a.semantic == AttrSemantic::NK_AttrSemantic_Color)
 					hasCol = true;
-				if (a.semantic == AttrSemantic::UV)
+				if (a.semantic == AttrSemantic::NK_AttrSemantic_UV)
 					hasUV = true;
-				if (a.semantic == AttrSemantic::NORMAL)
+				if (a.semantic == AttrSemantic::NK_AttrSemantic_Normal)
 					hasNorm = true;
 
 				attrs.PushBack(a);
@@ -292,6 +306,7 @@ namespace nkentseu {
 		// Helpers de lecture
 		// =============================================================================
 		/**
+		 * @fn RdF
 		 * @brief Lit un flottant non aligné.
 		 * @param p Le début du sommet.
 		 * @param off Le décalage en octets.
@@ -304,6 +319,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn ReadAttr
 		 * @brief Lit un attribut de sommet en quatre flottants.
 		 * @param src Le début du sommet.
 		 * @param a L'attribut.
@@ -370,6 +386,7 @@ namespace nkentseu {
 		// Projection mat4 column-major × (x,y,z,1)
 		// =============================================================================
 		/**
+		 * @fn ProjMV
 		 * @brief Multiplie une matrice 4 × 4 (colonnes d'abord) par le point (vx, vy, vz, 1).
 		 * @param m Les 16 flottants de la matrice, colonne par colonne.
 		 * @param vx Abscisse du point.
@@ -391,6 +408,7 @@ namespace nkentseu {
 		// Texture nearest-neighbor (lecture directe, sans virtual)
 		// =============================================================================
 		/**
+		 * @fn SampleTexNN
 		 * @brief Échantillonne au plus proche le niveau 0 d'une texture, UV répétés.
 		 * @param tex La texture (nulle ou vide : blanc opaque).
 		 * @param u La coordonnée horizontale (seule la partie fractionnaire compte).
@@ -435,6 +453,7 @@ namespace nkentseu {
 		// Résultat
 		// =============================================================================
 		/**
+		 * @struct NkSWBridgeResult
 		 * @brief Le résultat du pont : les deux fonctions logicielles, les réflexions, le pas des sommets, et les
 		 *        nombres d'échantillonneurs et de tampons uniformes déclarés.
 		 * @note `error` décrit l'échec quand `success` est faux.
@@ -455,6 +474,7 @@ namespace nkentseu {
 		// Fabriquer la lambda vertex
 		// =============================================================================
 		/**
+		 * @fn MakeVertexFn
 		 * @brief Fabrique la fonction de sommets logicielle qui lit la disposition donnée.
 		 * @param attrs Les attributs (copiés dans la fonction).
 		 * @param stride Le pas d'un sommet, en octets.
@@ -470,22 +490,22 @@ namespace nkentseu {
 			for (uint32 i = 0; i < (uint32)attrs.Size(); ++i) {
 				const char *semStr = "?";
 				switch (attrs[i].semantic) {
-					case AttrSemantic::POSITION:
+					case AttrSemantic::NK_AttrSemantic_Position:
 						semStr = "POSITION";
 						break;
-					case AttrSemantic::COLOR:
+					case AttrSemantic::NK_AttrSemantic_Color:
 						semStr = "COLOR";
 						break;
-					case AttrSemantic::UV:
+					case AttrSemantic::NK_AttrSemantic_UV:
 						semStr = "UV";
 						break;
-					case AttrSemantic::NORMAL:
+					case AttrSemantic::NK_AttrSemantic_Normal:
 						semStr = "NORMAL";
 						break;
-					case AttrSemantic::TANGENT:
+					case AttrSemantic::NK_AttrSemantic_Tangent:
 						semStr = "TANGENT";
 						break;
-					case AttrSemantic::GENERIC:
+					case AttrSemantic::NK_AttrSemantic_Generic:
 						semStr = "GENERIC";
 						break;
 					default:
@@ -510,12 +530,12 @@ namespace nkentseu {
 					ReadAttr(src, attrs[i], x, y, z, w);
 
 					switch (attrs[i].semantic) {
-						case AttrSemantic::POSITION:
+						case AttrSemantic::NK_AttrSemantic_Position:
 							px = x;
 							py = y;
 							pz = z;
 							break;
-						case AttrSemantic::COLOR:
+						case AttrSemantic::NK_AttrSemantic_Color:
 							cr = x;
 							cg = y;
 							cb = z;
@@ -523,21 +543,21 @@ namespace nkentseu {
 									 ? w
 									 : 1.f;
 							break;
-						case AttrSemantic::UV:
+						case AttrSemantic::NK_AttrSemantic_UV:
 							pu = x;
 							pv = y;
 							break;
-						case AttrSemantic::NORMAL:
+						case AttrSemantic::NK_AttrSemantic_Normal:
 							nx = x;
 							ny = y;
 							nz = z;
 							break;
-						case AttrSemantic::TANGENT:
+						case AttrSemantic::NK_AttrSemantic_Tangent:
 							tx = x;
 							ty_ = y;
 							tz = z;
 							break;
-						case AttrSemantic::GENERIC: {
+						case AttrSemantic::NK_AttrSemantic_Generic: {
 							// Stocker dans attrs[] — max 16 floats
 							uint32 slot = attrs[i].genericSlot * 4;
 							if (slot + 3 < 16) {
@@ -590,6 +610,7 @@ namespace nkentseu {
 		// Voir NkSWResourceBatch ci-dessous.
 		// =============================================================================
 		/**
+		 * @fn MakeFragmentFn
 		 * @brief Fabrique la fonction de fragments logicielle : la couleur interpolée, multipliée par la texture 0.
 		 * @param texCount Le nombre d'échantillonneurs déclarés ; 0 : couleur seule.
 		 * @return La fonction ; avec plusieurs textures, seule la première est lue.
@@ -642,6 +663,7 @@ namespace nkentseu {
 		// Charger le texte d'un fichier
 		// =============================================================================
 		/**
+		 * @fn LoadFile
 		 * @brief Lit un fichier texte par NKFileSystem.
 		 * @param path Le chemin.
 		 * @param out Reçoit le texte.
@@ -659,6 +681,7 @@ namespace nkentseu {
 		// Compiler depuis deux sources séparées
 		// =============================================================================
 		/**
+		 * @fn NkCompileSources
 		 * @brief Compile deux textes NkSL (sommets « vert_main », fragments « frag_main ») vers la cible C++ et
 		 *        fabrique les fonctions logicielles.
 		 * @param vertSrc Le texte de l'étage de sommets.
@@ -760,6 +783,7 @@ namespace nkentseu {
 		// Compiler depuis deux fichiers
 		// =============================================================================
 		/**
+		 * @fn NkCompileFiles
 		 * @brief Lit deux fichiers puis appelle NkCompileSources.
 		 * @param vertPath Le fichier de l'étage de sommets.
 		 * @param fragPath Le fichier de l'étage de fragments.
@@ -790,6 +814,7 @@ namespace nkentseu {
 		// n'ont pas de locations conflictuelles. Préférer deux fichiers séparés.
 		// =============================================================================
 		/**
+		 * @fn NkCompileFile
 		 * @brief Lit un fichier qui contient les deux étages, puis appelle NkCompileSources avec le même texte.
 		 * @param path Le fichier.
 		 * @param mapping Les sémantiques imposées (facultatif).
@@ -810,6 +835,7 @@ namespace nkentseu {
 		// Compiler depuis source inline
 		// =============================================================================
 		/**
+		 * @fn NkCompile
 		 * @brief Compile deux textes en mémoire (noms « <name>.vert » et « <name>.frag »).
 		 * @param vertSrc Le texte de l'étage de sommets.
 		 * @param fragSrc Le texte de l'étage de fragments.
@@ -827,6 +853,7 @@ namespace nkentseu {
 
 		// Surcharge fichier unique (compatibilité)
 		/**
+		 * @fn NkCompile
 		 * @brief Compile un seul texte contenant les deux étages (compatibilité).
 		 * @param src Le texte.
 		 * @param name La base des noms.
@@ -839,9 +866,15 @@ namespace nkentseu {
 		}
 
 		// Alias pour compatibilité
-		/** @brief Alias de nkentseu::NkVertexShaderSoftware, pour compatibilité. */
+		/**
+		 * @typedef NkVertexShaderSoftware
+		 * @brief Alias de nkentseu::NkVertexShaderSoftware, pour compatibilité.
+		 */
 		using NkVertexShaderSoftware = ::nkentseu::NkVertexShaderSoftware;
-		/** @brief Alias de nkentseu::NkPixelShaderSoftware, pour compatibilité. */
+		/**
+		 * @typedef NkPixelShaderSoftware
+		 * @brief Alias de nkentseu::NkPixelShaderSoftware, pour compatibilité.
+		 */
 		using NkPixelShaderSoftware = ::nkentseu::NkPixelShaderSoftware;
 
 	} // namespace swbridge

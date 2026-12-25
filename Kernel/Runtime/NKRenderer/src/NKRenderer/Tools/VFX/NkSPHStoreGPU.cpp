@@ -858,7 +858,7 @@ void main() {
 				}
 				mk(mRed, (uint64)(256u + 256u * 16u) * 4u, "sph_red");
 				NkBufferDesc id = NkBufferDesc::Storage((uint64)mCapacity * (uint64)sizeof(NkParticleInstance));
-				id.bindFlags = id.bindFlags | NkBindFlags::NK_VERTEX_BUFFER;
+				id.bindFlags = id.bindFlags | NkBindFlags::NK_BindFlags_Vertex_Buffer;
 				if (mCapacity * 24u <= zbytes)
 					id.initialData = zeros.Data();
 				id.debugName = "sph_instances";
@@ -884,14 +884,14 @@ void main() {
 			// Layout : 12 tampons de stockage + 2 uniformes (NVIDIA : 16 blocs de stockage par etage, mesure le 05/09).
 			NkDescriptorSetLayoutDesc ld;
 			for (uint32 b = 0; b < 12u; ++b)
-				ld.Add(b, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
-			ld.Add(12, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Compute);
-			ld.Add(13, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Compute);
-			ld.Add(14, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
-			ld.Add(15, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Compute);
-			ld.Add(16, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
-			ld.Add(17, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
-			ld.Add(18, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
+				ld.Add(b, NkDescriptorType::NK_DescriptorType_Storage_Buffer, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(12, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(13, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(14, NkDescriptorType::NK_DescriptorType_Storage_Buffer, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(15, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(16, NkDescriptorType::NK_DescriptorType_Storage_Buffer, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(17, NkDescriptorType::NK_DescriptorType_Storage_Buffer, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(18, NkDescriptorType::NK_DescriptorType_Storage_Buffer, NkShaderStage::NK_SLStage_Compute);
 			mLayout = mDevice->CreateDescriptorSetLayout(ld);
 			static const char *names[K_COUNT] = {"sph_birth", "sph_count", "sph_fill", "sph_scatter", "sph_dens", "sph_kappa",
 												 "sph_correct", "sph_warm", "sph_storewarm", "sph_nonp", "sph_apply", "sph_reduce",
@@ -912,7 +912,7 @@ void main() {
 				NkDescriptorWrite w{};
 				w.set = mSet;
 				w.binding = b;
-				w.type = NkDescriptorType::NK_STORAGE_BUFFER;
+				w.type = NkDescriptorType::NK_DescriptorType_Storage_Buffer;
 				w.buffer = *ssbo[b];
 				mDevice->UpdateDescriptorSets(&w, 1);
 			}
@@ -923,7 +923,7 @@ void main() {
 				NkDescriptorWrite w{};
 				w.set = mSet;
 				w.binding = 14;
-				w.type = NkDescriptorType::NK_STORAGE_BUFFER;
+				w.type = NkDescriptorType::NK_DescriptorType_Storage_Buffer;
 				w.buffer = mNB;
 				mDevice->UpdateDescriptorSets(&w, 1);
 				w.binding = 16;
@@ -936,7 +936,7 @@ void main() {
 				w.buffer = mPK;
 				mDevice->UpdateDescriptorSets(&w, 1);
 			}
-			mCmd = mDevice->CreateCommandBuffer(NkCommandBufferType::NK_COMPUTE);
+			mCmd = mDevice->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Compute);
 			if (!mCmd) {
 				mFail = "CreateCommandBuffer(compute) refuse";
 				return false;
@@ -1301,7 +1301,7 @@ void main() {
 			for (uint32 s = 0; s < sub; ++s)
 				StepOnce(dts);
 			{
-				NkBufferBarrier b{mInstances, NkResourceState::NK_UNORDERED_ACCESS, NkResourceState::NK_VERTEX_BUFFER};
+				NkBufferBarrier b{mInstances, NkResourceState::NK_ResourceState_Unordered_Access, NkResourceState::NK_ResourceState_Vertex_Buffer};
 				mCmd->Barrier(&b, 1, nullptr, 0);
 			}
 			const float32 ms = (float32)((::nkentseu::NkChrono::Now().nanoseconds - t0) / 1.0e6);

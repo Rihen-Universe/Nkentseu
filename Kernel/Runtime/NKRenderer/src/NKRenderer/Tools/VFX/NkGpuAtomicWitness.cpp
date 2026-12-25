@@ -108,8 +108,8 @@ void main() {
 				return res;
 			}
 			NkDescriptorSetLayoutDesc ld;
-			ld.Add(0, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
-			ld.Add(1, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(0, NkDescriptorType::NK_DescriptorType_Storage_Buffer, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(1, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_Compute);
 			NkDescSetHandle layout = device->CreateDescriptorSetLayout(ld);
 			NkComputePipelineDesc cpd;
 			cpd.shader = shader;
@@ -134,12 +134,12 @@ void main() {
 				NkDescriptorWrite w{};
 				w.set = set;
 				w.binding = 0;
-				w.type = NkDescriptorType::NK_STORAGE_BUFFER;
+				w.type = NkDescriptorType::NK_DescriptorType_Storage_Buffer;
 				w.buffer = cnt;
 				device->UpdateDescriptorSets(&w, 1);
 			}
 			device->BindUniformBuffer(set, 1, ubo);
-			NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_COMPUTE);
+			NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Compute);
 			cmd->Begin();
 			cmd->BindComputePipeline(pipe);
 			cmd->BindDescriptorSet(set, 0);

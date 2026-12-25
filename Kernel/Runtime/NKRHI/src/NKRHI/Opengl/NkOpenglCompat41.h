@@ -40,6 +40,7 @@ namespace nkentseu {
 
 	// Pose les doublures (contexte GL courant, glad deja charge). Rend leur nombre.
 	/**
+	 * @fn NkGLCompat41Installer
 	 * @brief Pose une doublure 4.1 à la place de chaque pointeur de fonction GL resté nul.
 	 * @return Le nombre de doublures posées.
 	 * @note Contexte GL courant et glad déjà chargé. Hors NK_GL_41, n'est pas appelé.
@@ -48,6 +49,7 @@ namespace nkentseu {
 
 	// Ce que ce contexte refuse, en une ligne lisible (pour le journal).
 	/**
+	 * @fn NkGLCompat41Refus
 	 * @brief Ce que ce contexte 4.1 refuse (calcul, images en lecture-écriture, instance de base non nulle).
 	 * @return Une ligne lisible pour le journal (chaîne constante, non possédée).
 	 */

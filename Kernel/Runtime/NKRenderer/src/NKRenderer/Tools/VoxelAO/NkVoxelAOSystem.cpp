@@ -34,7 +34,7 @@ namespace nkentseu {
 			// sur tous les GPU desktop/mobile (vs R8_UNORM 3D qui requiert
 			// VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT specifique). Coût mémoire :
 			// 64x32x64*4 = 512KB (acceptable).
-			NkTextureDesc td = NkTextureDesc::Tex3D(mCfg.resX, mCfg.resY, mCfg.resZ, NkGPUFormat::NK_RGBA8_UNORM);
+			NkTextureDesc td = NkTextureDesc::Tex3D(mCfg.resX, mCfg.resY, mCfg.resZ, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm);
 			td.debugName = "VoxelAO";
 			mVoxelTex = mDevice->CreateTexture(td);
 			if (!mVoxelTex.IsValid()) {
@@ -741,7 +741,7 @@ namespace nkentseu {
 					mVoxelTex = {};
 				}
 				NkTextureDesc td =
-					NkTextureDesc::Tex3D(LargeurTexture(cfg), cfg.resY, cfg.resZ, NkGPUFormat::NK_RGBA8_UNORM);
+					NkTextureDesc::Tex3D(LargeurTexture(cfg), cfg.resY, cfg.resZ, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm);
 				td.debugName = "VoxelAO";
 				mVoxelTex = mDevice->CreateTexture(td);
 				if (!mVoxelTex.IsValid()) {

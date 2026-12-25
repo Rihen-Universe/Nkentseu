@@ -105,9 +105,9 @@ namespace nkentseu {
 		// Default textures (1x1)
 		// =====================================================================
 		static NkTextureHandle Make1x1(NkIDevice *dev, const uint8 rgba[4], const char *name) {
-			NkTextureDesc d = NkTextureDesc::Tex2D(1, 1, NkGPUFormat::NK_RGBA8_UNORM, 1);
-			d.bindFlags = NkBindFlags::NK_SHADER_RESOURCE;
-			d.usage = NkResourceUsage::NK_DEFAULT;
+			NkTextureDesc d = NkTextureDesc::Tex2D(1, 1, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm, 1);
+			d.bindFlags = NkBindFlags::NK_BindFlags_Shader_Resource;
+			d.usage = NkResourceUsage::NK_ResourceUsage_Default;
 			d.initialData = rgba;
 			d.debugName = name;
 			return dev->CreateTexture(d);
@@ -143,38 +143,38 @@ namespace nkentseu {
 			// Linear / Repeat
 			{
 				NkSamplerDesc d = NkSamplerDesc::Linear();
-				d.addressU = d.addressV = d.addressW = NkAddressMode::NK_REPEAT;
+				d.addressU = d.addressV = d.addressW = NkAddressMode::NK_AddressMode_Repeat;
 				mSamLinearRepeat = mDevice->CreateSampler(d);
 			}
 			// Linear / Clamp-edge
 			{
 				NkSamplerDesc d = NkSamplerDesc::Linear();
-				d.addressU = d.addressV = d.addressW = NkAddressMode::NK_CLAMP_TO_EDGE;
+				d.addressU = d.addressV = d.addressW = NkAddressMode::NK_AddressMode_Clamp_To_Edge;
 				mSamLinearClamp = mDevice->CreateSampler(d);
 			}
 			// Linear / Border (transparent black)
 			{
 				NkSamplerDesc d = NkSamplerDesc::Linear();
-				d.addressU = d.addressV = d.addressW = NkAddressMode::NK_CLAMP_TO_BORDER;
-				d.borderColor = NkBorderColor::NK_TRANSPARENT_BLACK;
+				d.addressU = d.addressV = d.addressW = NkAddressMode::NK_AddressMode_Clamp_To_Border;
+				d.borderColor = NkBorderColor::NK_BorderColor_Transparent_Black;
 				mSamLinearBorder = mDevice->CreateSampler(d);
 			}
 			// Nearest / Repeat
 			{
 				NkSamplerDesc d = NkSamplerDesc::Nearest();
-				d.addressU = d.addressV = d.addressW = NkAddressMode::NK_REPEAT;
+				d.addressU = d.addressV = d.addressW = NkAddressMode::NK_AddressMode_Repeat;
 				mSamNearestRepeat = mDevice->CreateSampler(d);
 			}
 			// Nearest / Clamp
 			{
 				NkSamplerDesc d = NkSamplerDesc::Nearest();
-				d.addressU = d.addressV = d.addressW = NkAddressMode::NK_CLAMP_TO_EDGE;
+				d.addressU = d.addressV = d.addressW = NkAddressMode::NK_AddressMode_Clamp_To_Edge;
 				mSamNearestClamp = mDevice->CreateSampler(d);
 			}
 			// Anisotropic 16x / Repeat
 			{
 				NkSamplerDesc d = NkSamplerDesc::Anisotropic(16.f);
-				d.addressU = d.addressV = d.addressW = NkAddressMode::NK_REPEAT;
+				d.addressU = d.addressV = d.addressW = NkAddressMode::NK_AddressMode_Repeat;
 				mSamAniso16 = mDevice->CreateSampler(d);
 			}
 			// Shadow comparaison-sampler (PCF)
@@ -185,7 +185,7 @@ namespace nkentseu {
 			// Cubemap : tri-linear, clamp-edge sur les 3 axes
 			{
 				NkSamplerDesc d = NkSamplerDesc::Linear();
-				d.addressU = d.addressV = d.addressW = NkAddressMode::NK_CLAMP_TO_EDGE;
+				d.addressU = d.addressV = d.addressW = NkAddressMode::NK_AddressMode_Clamp_To_Edge;
 				d.maxLod = 1000.f; // sample tous les mips (utile pour GGX prefiltere)
 				mSamCubemap = mDevice->CreateSampler(d);
 			}
@@ -253,8 +253,8 @@ namespace nkentseu {
 		NkBufferHandle NkResources::CreateIndexBuffer(const uint32 *data, uint32 count, const char *debugName) {
 			NkBufferDesc d;
 			d.sizeBytes = (uint64)count * sizeof(uint32);
-			d.type = NkBufferType::NK_INDEX;
-			d.usage = NkResourceUsage::NK_IMMUTABLE;
+			d.type = NkBufferType::NK_BufferType_Index;
+			d.usage = NkResourceUsage::NK_ResourceUsage_Immutable;
 			d.initialData = data;
 			d.debugName = debugName;
 			return mDevice->CreateBuffer(d);
@@ -263,8 +263,8 @@ namespace nkentseu {
 		NkBufferHandle NkResources::CreateStagingBuffer(uint64 sizeBytes, const char *debugName) {
 			NkBufferDesc d;
 			d.sizeBytes = sizeBytes;
-			d.type = NkBufferType::NK_STAGING;
-			d.usage = NkResourceUsage::NK_UPLOAD;
+			d.type = NkBufferType::NK_BufferType_Staging;
+			d.usage = NkResourceUsage::NK_ResourceUsage_Upload;
 			d.debugName = debugName;
 			return mDevice->CreateBuffer(d);
 		}

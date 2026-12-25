@@ -20,6 +20,7 @@ namespace nkentseu {
 	class NkDirectX12Device;
 
 	/**
+	 * @class NkDirectX12CommandBuffer
 	 * @brief Un NkICommandBuffer sur une ID3D12GraphicsCommandList : les descripteurs de chaque dessin sont copiés
 	 *        dans l'anneau du périphérique, le PSO est choisi selon les formats de la passe.
 	 * @note Un fil par tampon pendant l'enregistrement.
@@ -42,6 +43,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetCmdList
 			 * @brief La liste de commandes native (non possédée).
 			 * @return Nulle si la création a échoué.
 			 */

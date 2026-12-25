@@ -3,7 +3,7 @@
 // NkShadowSystem.cpp  — NKRenderer v5.0
 //
 // Etat actuel : D.3b minimal — 1 cascade directional shadow map.
-//   - Atlas : NK_D32_FLOAT 1024x1024.
+//   - Atlas : NK_GPUFormat_D32_Float 1024x1024.
 //   - RenderShadowPasses calcule une lightVP orthographique fittee a une
 //     bounding sphere fixe de la scene (rayon 8 unites autour de l'origine,
 //     adapte a Demo3D). 4 cascades + frustum-fitting reel arriveront plus tard.
@@ -64,7 +64,7 @@ namespace nkentseu {
 			mAtlasW = mTileSize * mCellsX;
 			mAtlasH = mTileSize * mCellsY;
 
-			auto td = NkTextureDesc::DepthStencil(mAtlasW, mAtlasH, NkGPUFormat::NK_D32_FLOAT);
+			auto td = NkTextureDesc::DepthStencil(mAtlasW, mAtlasH, NkGPUFormat::NK_GPUFormat_D32_Float);
 			td.debugName = "ShadowAtlas";
 			mAtlasRhi = mDevice->CreateTexture(td);
 
@@ -390,8 +390,8 @@ namespace nkentseu {
 			// attend SHADER_READ_ONLY_OPTIMAL. Pattern equivalent dans Base03
 			// (NkRHIDemoFullImage.cpp ~1556-1564).
 			if (mAtlasRhi.IsValid()) {
-				cmd->TextureBarrier(mAtlasRhi, NkResourceState::NK_DEPTH_WRITE, NkResourceState::NK_SHADER_READ,
-									NkPipelineStage::NK_LATE_FRAGMENT, NkPipelineStage::NK_FRAGMENT_SHADER);
+				cmd->TextureBarrier(mAtlasRhi, NkResourceState::NK_ResourceState_Depth_Write, NkResourceState::NK_ResourceState_Shader_Read,
+									NkPipelineStage::NK_PipelineStage_Late_Fragment, NkPipelineStage::NK_PipelineStage_Fragment_Shader);
 			}
 		}
 

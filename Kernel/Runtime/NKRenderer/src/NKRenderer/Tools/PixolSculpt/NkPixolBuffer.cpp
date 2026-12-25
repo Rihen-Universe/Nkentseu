@@ -15,12 +15,12 @@ namespace nkentseu {
 		// Cree une storage image 2D (lecture/ecriture compute).
 		static NkTextureHandle MakeStorage2D(NkIDevice *dev, uint32 w, uint32 h, NkGPUFormat fmt) {
 			NkTextureDesc d;
-			d.type = NkTextureType::NK_TEX2D;
+			d.type = NkTextureType::NK_TextureType_Tex_2D;
 			d.format = fmt;
 			d.width = w;
 			d.height = h;
 			d.depth = 1;
-			d.bindFlags = NkBindFlags::NK_SHADER_RESOURCE | NkBindFlags::NK_UNORDERED_ACCESS;
+			d.bindFlags = NkBindFlags::NK_BindFlags_Shader_Resource | NkBindFlags::NK_BindFlags_Unordered_Access;
 			return dev->CreateTexture(d);
 		}
 
@@ -98,12 +98,12 @@ namespace nkentseu {
 		void NkPixolBuffer::ImportToGraph(NkRenderGraph *graph) noexcept {
 			if (!graph)
 				return;
-			mResDepth = graph->ImportTexture("Pixol_Depth", mDepth, NkResourceState::NK_UNORDERED_ACCESS);
-			mResNormal = graph->ImportTexture("Pixol_Normal", mNormal, NkResourceState::NK_UNORDERED_ACCESS);
+			mResDepth = graph->ImportTexture("Pixol_Depth", mDepth, NkResourceState::NK_ResourceState_Unordered_Access);
+			mResNormal = graph->ImportTexture("Pixol_Normal", mNormal, NkResourceState::NK_ResourceState_Unordered_Access);
 			if (mColor.IsValid())
-				mResColor = graph->ImportTexture("Pixol_Color", mColor, NkResourceState::NK_UNORDERED_ACCESS);
+				mResColor = graph->ImportTexture("Pixol_Color", mColor, NkResourceState::NK_ResourceState_Unordered_Access);
 			if (mMask.IsValid())
-				mResMask = graph->ImportTexture("Pixol_Mask", mMask, NkResourceState::NK_UNORDERED_ACCESS);
+				mResMask = graph->ImportTexture("Pixol_Mask", mMask, NkResourceState::NK_ResourceState_Unordered_Access);
 		}
 
 	} // namespace renderer

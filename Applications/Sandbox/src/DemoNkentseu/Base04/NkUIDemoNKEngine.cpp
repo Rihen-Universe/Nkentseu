@@ -368,7 +368,7 @@ int nkmain(const NkEntryState &state) {
 	}
 
 	// ── 9. Command buffer ─────────────────────────────────────────────────────
-	NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_GRAPHICS);
+	NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Graphics);
 	if (!cmd || !cmd->IsValid()) {
 		logger.Errorf("[nkmain] CommandBuffer : échec\n");
 		demo->Destroy();

@@ -10,6 +10,7 @@
 namespace nkentseu {
 
 	/**
+	 * @fn NkGraphicsApiName
 	 * @brief Donne le nom lisible d'une API graphique, pour les journaux et les menus.
 	 * @param api API.
 	 * @return « OpenGL », « Vulkan », « DirectX 12 »... ; « None » pour une valeur inconnue.

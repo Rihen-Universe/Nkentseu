@@ -199,7 +199,7 @@ namespace nkentseu {
 			d.width = W;
 			d.height = H;
 			d.mipLevels = 1;
-			d.format = NkGPUFormat::NK_RGBA8_UNORM;
+			d.format = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 			d.srgb = true;
 			d.debugName = dbgName;
 			return texLib->Create(d);

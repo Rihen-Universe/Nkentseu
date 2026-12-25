@@ -68,8 +68,8 @@ int nkmain(const NkEntryState &) {
 	}
 
 	NkVertexLayout layout;
-	layout.AddAttribute(0, 0, NkGPUFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
-		.AddAttribute(1, 0, NkGPUFormat::NK_RGBA32_FLOAT, 3 * sizeof(float), "COLOR", 0)
+	layout.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+		.AddAttribute(1, 0, NkGPUFormat::NK_GPUFormat_RGBA32_Float, 3 * sizeof(float), "COLOR", 0)
 		.AddBinding(0, sizeof(VertexPC));
 
 	const NkRenderPassHandle swapchainRP = device->GetSwapchainRenderPass();
@@ -86,9 +86,9 @@ int nkmain(const NkEntryState &) {
 		return device->CreateGraphicsPipeline(pd);
 	};
 
-	NkPipelineHandle pipePoints = makePipeline(NkPrimitiveTopology::NK_POINT_LIST);
-	NkPipelineHandle pipeLines = makePipeline(NkPrimitiveTopology::NK_LINE_LIST);
-	NkPipelineHandle pipeTriangles = makePipeline(NkPrimitiveTopology::NK_TRIANGLE_LIST);
+	NkPipelineHandle pipePoints = makePipeline(NkPrimitiveTopology::NK_PrimitiveTopology_Point_List);
+	NkPipelineHandle pipeLines = makePipeline(NkPrimitiveTopology::NK_PrimitiveTopology_Line_List);
+	NkPipelineHandle pipeTriangles = makePipeline(NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List);
 
 	if (!pipePoints.IsValid() || !pipeLines.IsValid() || !pipeTriangles.IsValid()) {
 		logger_src.Error("[NkSWRasterPrimitives] pipeline creation failed");
@@ -137,7 +137,7 @@ int nkmain(const NkEntryState &) {
 		return 1;
 	}
 
-	NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_GRAPHICS);
+	NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Graphics);
 	if (!cmd || !cmd->IsValid()) {
 		logger_src.Error("[NkSWRasterPrimitives] command buffer creation failed");
 		NkDeviceFactory::Destroy(device);

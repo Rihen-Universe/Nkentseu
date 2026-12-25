@@ -103,7 +103,7 @@ namespace nkentseu {
 					di.surface = window.GetSurfaceDesc();
 					di.width = window.GetSize().width;
 					di.height = window.GetSize().height;
-					di.context.swapchainFormat = NkSwapchainFormat::NK_SWAPCHAIN_BGRA8_UNORM;
+					di.context.swapchainFormat = NkSwapchainFormat::NK_SwapchainFormat_BGRA8_Unorm;
 
 					mDev = NkDeviceFactory::CreateWithFallback(
 						di, {di.api, NkGraphicsApi::NK_GFX_API_VULKAN, NkGraphicsApi::NK_GFX_API_OPENGL});
@@ -363,23 +363,23 @@ namespace nkentseu {
 					const NkGPUFormat fc = mDev->GetSwapchainFormat();
 					const NkGPUFormat fp = mDev->GetSwapchainDepthFormat();
 					NkTextureDesc d;
-					d.type = NkTextureType::NK_TEX2D;
+					d.type = NkTextureType::NK_TextureType_Tex_2D;
 					d.format = fc;
 					d.width = w;
 					d.height = h;
 					d.depth = 1;
 					d.arrayLayers = 1;
 					d.mipLevels = 1;
-					d.bindFlags = NkBindFlags::NK_RENDER_TARGET | NkBindFlags::NK_SHADER_RESOURCE;
-					d.usage = NkResourceUsage::NK_DEFAULT;
+					d.bindFlags = NkBindFlags::NK_BindFlags_Render_Target | NkBindFlags::NK_BindFlags_Shader_Resource;
+					d.usage = NkResourceUsage::NK_ResourceUsage_Default;
 					d.debugName = "NkEditorCapture_Couleur";
 					mCapTex = mDev->CreateTexture(d);
 					// la profondeur, si la passe de la chaine d'echange en a une : la meme forme de passe pour le
 					// meme pipeline (Vulkan exige des passes compatibles)
-					if (fp != NkGPUFormat::NK_UNDEFINED) {
+					if (fp != NkGPUFormat::NK_GPUFormat_Undefined) {
 						NkTextureDesc p = d;
 						p.format = fp;
-						p.bindFlags = NkBindFlags::NK_DEPTH_STENCIL;
+						p.bindFlags = NkBindFlags::NK_BindFlags_Depth_Stencil;
 						p.debugName = "NkEditorCapture_Profondeur";
 						mCapProf = mDev->CreateTexture(p);
 					}
@@ -399,8 +399,8 @@ namespace nkentseu {
 					mCapFB = mDev->CreateFramebuffer(fbd);
 					NkBufferDesc bd;
 					bd.sizeBytes = (uint64)((w * 4u + 255u) & ~255u) * h;
-					bd.type = NkBufferType::NK_STAGING;
-					bd.usage = NkResourceUsage::NK_READBACK;
+					bd.type = NkBufferType::NK_BufferType_Staging;
+					bd.usage = NkResourceUsage::NK_ResourceUsage_Readback;
 					mCapBuf = mDev->CreateBuffer(bd);
 					mCapW = w;
 					mCapH = h;
@@ -433,7 +433,7 @@ namespace nkentseu {
 					const uint32 w = mDev->GetSwapchainWidth(), h = mDev->GetSwapchainHeight();
 					if (w == 0u || h == 0u || !PreparerCapture(w, h))
 						return false;
-					mCmd->TextureBarrier(mCapTex, NkResourceState::NK_UNDEFINED, NkResourceState::NK_RENDER_TARGET);
+					mCmd->TextureBarrier(mCapTex, NkResourceState::NK_ResourceState_Undefined, NkResourceState::NK_ResourceState_Render_Target);
 					mCmd->SetClearColor(0.f, 0.f, 0.f, 1.f);
 					if (!mCmd->BeginRenderPass(mCapRP, mCapFB, NkRect2D{0, 0, (int32)w, (int32)h}))
 						return false;
@@ -443,14 +443,14 @@ namespace nkentseu {
 					// par image » tient : le contenu ne change pas)
 					mBackend.Submit(mCmd, mMerged, mFbW, mFbH);
 					mCmd->EndRenderPass();
-					mCmd->TextureBarrier(mCapTex, NkResourceState::NK_RENDER_TARGET, NkResourceState::NK_TRANSFER_SRC);
+					mCmd->TextureBarrier(mCapTex, NkResourceState::NK_ResourceState_Render_Target, NkResourceState::NK_ResourceState_Transfer_Src);
 					NkBufferTextureCopyRegion r{};
 					r.width = w;
 					r.height = h;
 					r.depth = 1;
 					r.bufferRowPitch = 0;
 					mCmd->CopyTextureToBuffer(mCapTex, mCapBuf, r);
-					mCmd->TextureBarrier(mCapTex, NkResourceState::NK_TRANSFER_SRC, NkResourceState::NK_SHADER_READ);
+					mCmd->TextureBarrier(mCapTex, NkResourceState::NK_ResourceState_Transfer_Src, NkResourceState::NK_ResourceState_Shader_Read);
 					return true;
 				}
 
@@ -462,7 +462,7 @@ namespace nkentseu {
 					const bool bas = api == NkGraphicsApi::NK_GFX_API_OPENGL; // OpenGL range la ligne du BAS d'abord
 					const uint32 pas = (api == NkGraphicsApi::NK_GFX_API_DX12) ? ((w * 4u + 255u) & ~255u) : w * 4u;
 					const NkGPUFormat fc = mDev->GetSwapchainFormat();
-					const bool bgra = fc == NkGPUFormat::NK_BGRA8_UNORM || fc == NkGPUFormat::NK_BGRA8_SRGB;
+					const bool bgra = fc == NkGPUFormat::NK_GPUFormat_BGRA8_Unorm || fc == NkGPUFormat::NK_GPUFormat_BGRA8_SRGB;
 					NkMappedMemory m = mDev->MapBuffer(mCapBuf);
 					if (!m.IsValid()) {
 						mCapturePrete = false;

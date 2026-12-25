@@ -84,16 +84,16 @@ namespace {
 	// temoigne de rien.
 	NkTextureDesc Decrire(uint32 n) {
 		NkTextureDesc d;
-		d.type = NkTextureType::NK_TEX2D;
-		d.format = NkGPUFormat::NK_RGBA8_UNORM;
+		d.type = NkTextureType::NK_TextureType_Tex_2D;
+		d.format = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 		d.width = 64;
 		d.height = 64;
 		d.depth = 1;
 		d.arrayLayers = 1;
 		d.mipLevels = 1;
 		d.samples = Brut(n);
-		d.bindFlags = NkBindFlags::NK_RENDER_TARGET;
-		d.usage = NkResourceUsage::NK_DEFAULT;
+		d.bindFlags = NkBindFlags::NK_BindFlags_Render_Target;
+		d.usage = NkResourceUsage::NK_ResourceUsage_Default;
 		d.debugName = "NkMsaaDeviceCheck";
 		return d;
 	}
@@ -226,7 +226,7 @@ int main() {
 	//   2 4 8 16 exprimables ET honorables si le drapeau correspondant est la
 	//   3 7      inexprimables -- absentes de l'enum, atteignables par un cast
 	//            depuis un entier de configuration (NkRendererConfig::msaaSamples)
-	//   32 64    EXPRIMABLES (NK_S32, NK_S64) et JAMAIS honorables : c'est la
+	//   32 64    EXPRIMABLES (NK_SampleCount_S32, NK_SampleCount_S64) et JAMAIS honorables : c'est la
 	//            paire qui distingue EXPRIMABLE de HONORABLE
 	const uint32 valeurs[] = {1u, 2u, 3u, 4u, 7u, 8u, 16u, 32u, 64u};
 	for (uint32 i = 0; i < sizeof(valeurs) / sizeof(valeurs[0]); ++i)

@@ -680,7 +680,7 @@ namespace nkentseu {
 						const NkElapsedTime te = NkChrono::Now();
 						Pose(pr.p1, (float32)c0, (float32)nb, 0.f, 0.f);
 						device->WriteBuffer(bUbo, &pr, sizeof(Params));
-						NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_COMPUTE);
+						NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Compute);
 						cmd->Begin();
 						cmd->BindComputePipeline(pipe);
 						cmd->BindDescriptorSet(set, 0);
@@ -941,12 +941,12 @@ namespace nkentseu {
 					return false;
 				}
 				NkDescriptorSetLayoutDesc ld;
-				ld.Add(0, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
-				ld.Add(1, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
-				ld.Add(2, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
-				ld.Add(3, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Compute);
+				ld.Add(0, NkDescriptorType::NK_DescriptorType_Storage_Buffer, NkShaderStage::NK_SLStage_Compute);
+				ld.Add(1, NkDescriptorType::NK_DescriptorType_Storage_Buffer, NkShaderStage::NK_SLStage_Compute);
+				ld.Add(2, NkDescriptorType::NK_DescriptorType_Storage_Buffer, NkShaderStage::NK_SLStage_Compute);
+				ld.Add(3, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_Compute);
 				if (rtx)
-					ld.Add(4, NkDescriptorType::NK_ACCELERATION_STRUCTURE, NkShaderStage::NK_SLStage_Compute); // (13/11) la TLAS
+					ld.Add(4, NkDescriptorType::NK_DescriptorType_Acceleration_Structure, NkShaderStage::NK_SLStage_Compute); // (13/11) la TLAS
 				layout = device->CreateDescriptorSetLayout(ld);
 				NkComputePipelineDesc cpd;
 				cpd.shader = sh;
@@ -988,7 +988,7 @@ namespace nkentseu {
 					for (uint32 i = 0; i < 3; ++i) {
 						w[i].set = set;
 						w[i].binding = i;
-						w[i].type = NkDescriptorType::NK_STORAGE_BUFFER;
+						w[i].type = NkDescriptorType::NK_DescriptorType_Storage_Buffer;
 						w[i].buffer = b[i];
 					}
 					device->UpdateDescriptorSets(w, 3);
@@ -1086,7 +1086,7 @@ namespace nkentseu {
 					NkDescriptorWrite wa{};
 					wa.set = set;
 					wa.binding = 4;
-					wa.type = NkDescriptorType::NK_ACCELERATION_STRUCTURE;
+					wa.type = NkDescriptorType::NK_DescriptorType_Acceleration_Structure;
 					wa.accelStruct = tlas;
 					device->UpdateDescriptorSets(&wa, 1);
 					NkPrintfOutput("[traceur-rtx] MATERIEL : BLAS de %u triangles (%.1f Mo), TLAS (%.1f Ko), construites en %.0f ms\n",
@@ -1188,12 +1188,12 @@ namespace nkentseu {
 				Pose(pr.p0, 0.f, 0.f, (float32)r.rebonds, ecretage);
 				Pose(pr.p1, 0.f, 1.f, mutation ? 1.f : 0.f, r.unRebond ? 1.f : 0.f);
 				device->WriteBuffer(bUbo, &pr, sizeof(Params));
-				NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_COMPUTE);
+				NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Compute);
 				cmd->Begin();
 				if (zeroSurCarte) {
 					// (03/12/2026, video-rapide-3) la sortie remise a zero par la carte, AVANT le premier envoi qui la lit
 					// puis y ajoute. La barriere : le remplissage (transfert, ecriture) acheve et visible avant le nuanceur
-					// de calcul ; l'etat d'arrivee NK_COMMON donne MEMORY_READ | MEMORY_WRITE (le nuanceur lit ET ecrit).
+					// de calcul ; l'etat d'arrivee NK_ResourceState_Common donne MEMORY_READ | MEMORY_WRITE (le nuanceur lit ET ecrit).
 					// NK_TRACEUR_ZERO_CARTE_MUTATION=1 : la CONTRE-EPREUVE -- la carte n'efface que la premiere moitie des
 					// octets ; la sortie est rangee PAR SECTIONS (n vec4 chacune) : les sections du bout, pour TOUS les
 					// pixels, heritent des sommes de l'image precedente (le banc doit sortir rouge : q_seq_mut, 03/12 23:10).
@@ -1201,8 +1201,8 @@ namespace nkentseu {
 					const bool moitie = zm && zm[0] == '1';
 					const uint64 octets = (uint64)n * 16u * sections;
 					cmd->ClearBuffer(bSortie, 0u, 0u, moitie ? ((octets / 2u) & ~(uint64)3u) : octets);
-					NkBufferBarrier bz{bSortie, NkResourceState::NK_TRANSFER_DST, NkResourceState::NK_COMMON,
-									   NkPipelineStage::NK_TRANSFER, NkPipelineStage::NK_COMPUTE_SHADER};
+					NkBufferBarrier bz{bSortie, NkResourceState::NK_ResourceState_Transfer_Dst, NkResourceState::NK_ResourceState_Common,
+									   NkPipelineStage::NK_PipelineStage_Transfer, NkPipelineStage::NK_PipelineStage_Compute_Shader};
 					cmd->Barrier(&bz, 1, nullptr, 0);
 					if (bavard)
 						NkPrintfOutput("[traceur-gpu] PREPARATION GARDEE : sortie remise a zero PAR LA CARTE (%.1f Mo)%s\n",
@@ -1232,7 +1232,7 @@ namespace nkentseu {
 					Pose(pr.p0, 1.f, (float32)(s + r.graineImage * 1031), (float32)r.rebonds, ecretage);
 					Pose(pr.p1, (float32)y0, (float32)bande, mutation ? 1.f : 0.f, r.unRebond ? 1.f : 0.f);
 					device->WriteBuffer(bUbo, &pr, sizeof(Params));
-					NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_COMPUTE);
+					NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Compute);
 					cmd->Begin();
 					cmd->BindComputePipeline(pipe);
 					cmd->BindDescriptorSet(set, 0);
@@ -1551,12 +1551,12 @@ namespace nkentseu {
 					return false;
 				}
 				NkDescriptorSetLayoutDesc ld;
-				ld.Add(0, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
-				ld.Add(1, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
-				ld.Add(2, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
-				ld.Add(3, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Compute);
+				ld.Add(0, NkDescriptorType::NK_DescriptorType_Storage_Buffer, NkShaderStage::NK_SLStage_Compute);
+				ld.Add(1, NkDescriptorType::NK_DescriptorType_Storage_Buffer, NkShaderStage::NK_SLStage_Compute);
+				ld.Add(2, NkDescriptorType::NK_DescriptorType_Storage_Buffer, NkShaderStage::NK_SLStage_Compute);
+				ld.Add(3, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_Compute);
 				if (g.rtx)
-					ld.Add(4, NkDescriptorType::NK_ACCELERATION_STRUCTURE, NkShaderStage::NK_SLStage_Compute);
+					ld.Add(4, NkDescriptorType::NK_DescriptorType_Acceleration_Structure, NkShaderStage::NK_SLStage_Compute);
 				g.layout = g.d->CreateDescriptorSetLayout(ld);
 				NkComputePipelineDesc cpd;
 				cpd.shader = g.sh;
@@ -1691,7 +1691,7 @@ namespace nkentseu {
 				for (uint32 i = 0; i < 3; ++i) {
 					w[i].set = g.set;
 					w[i].binding = i;
-					w[i].type = NkDescriptorType::NK_STORAGE_BUFFER;
+					w[i].type = NkDescriptorType::NK_DescriptorType_Storage_Buffer;
 					w[i].buffer = b[i];
 				}
 				g.d->UpdateDescriptorSets(w, 3);
@@ -1736,7 +1736,7 @@ namespace nkentseu {
 					NkDescriptorWrite wa{};
 					wa.set = g.set;
 					wa.binding = 4;
-					wa.type = NkDescriptorType::NK_ACCELERATION_STRUCTURE;
+					wa.type = NkDescriptorType::NK_DescriptorType_Acceleration_Structure;
 					wa.accelStruct = g.tlas;
 					g.d->UpdateDescriptorSets(&wa, 1);
 				}
@@ -1838,7 +1838,7 @@ namespace nkentseu {
 				Pose(pr.rt, 0.f, 0.f, 0.f, (float32)kLigne);
 				Pose(pr.up, 0.f, 0.f, 0.f, (float32)nb);
 				g.d->WriteBuffer(g.bUbo, &pr, sizeof(Params));
-				NkICommandBuffer *cmd = g.d->CreateCommandBuffer(NkCommandBufferType::NK_COMPUTE);
+				NkICommandBuffer *cmd = g.d->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Compute);
 				cmd->Begin();
 				cmd->BindComputePipeline(g.pipe);
 				cmd->BindDescriptorSet(g.set, 0);
@@ -1941,7 +1941,7 @@ namespace nkentseu {
 			Pose(pr.fw, seuilDos, mutation ? 1.f : 0.f, 0.f, 0.f);
 			auto envoyer = [&](uint32 gx, uint32 gy) {
 				g.d->WriteBuffer(g.bUbo, &pr, sizeof(Params));
-				NkICommandBuffer *cmd = g.d->CreateCommandBuffer(NkCommandBufferType::NK_COMPUTE);
+				NkICommandBuffer *cmd = g.d->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Compute);
 				cmd->Begin();
 				cmd->BindComputePipeline(g.pipe);
 				cmd->BindDescriptorSet(g.set, 0);

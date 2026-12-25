@@ -70,6 +70,7 @@ namespace nkentseu {
 	// NkComputePassStats — statistiques collectées pour une passe compute
 	// =========================================================================
 	/**
+	 * @struct NkComputePassStats
 	 * @brief Statistiques d'une passe de calcul : nombre de répartitions et somme des groupes sur X, Y et Z.
 	 * @note gpuMilliseconds n'est jamais rempli aujourd'hui : aucun code n'y écrit.
 	 */
@@ -84,7 +85,10 @@ namespace nkentseu {
 	// =========================================================================
 	// NkComputePipelineCacheEntry — entrée interne du cache de pipelines
 	// =========================================================================
-	/** @brief Entrée du cache de pipelines de NkComputeContext : le nuanceur et le pipeline créé à partir de lui. */
+	/**
+	 * @struct NkComputePipelineCacheEntry
+	 * @brief Entrée du cache de pipelines de NkComputeContext : le nuanceur et le pipeline créé à partir de lui.
+	 */
 	struct NkComputePipelineCacheEntry {
 			NkShaderHandle shader;
 			NkPipelineHandle pipeline;
@@ -93,10 +97,13 @@ namespace nkentseu {
 	// =========================================================================
 	// NkBoundResource — binding en attente (flush avant le prochain Dispatch)
 	// =========================================================================
-	/** @brief Liaison en attente (tampon, texture ou échantillonneur), appliquée juste avant la prochaine répartition. */
+	/**
+	 * @struct NkBoundResource
+	 * @brief Liaison en attente (tampon, texture ou échantillonneur), appliquée juste avant la prochaine répartition.
+	 */
 	struct NkBoundResource {
 			uint32 binding = 0;
-			NkDescriptorType type = NkDescriptorType::NK_STORAGE_BUFFER;
+			NkDescriptorType type = NkDescriptorType::NK_DescriptorType_Storage_Buffer;
 			NkBufferHandle buffer;
 			NkTextureHandle texture;
 			NkSamplerHandle sampler;
@@ -108,6 +115,7 @@ namespace nkentseu {
 	// NkComputeContext
 	// =========================================================================
 	/**
+	 * @class NkComputeContext
 	 * @brief Contexte de calcul : ouvre des passes sur un tampon de commandes, garde un cache de pipelines par clé,
 	 *        accumule les liaisons et les applique avant chaque répartition, soumet sur la file de calcul.
 	 * @ingroup RHIModule
@@ -130,15 +138,20 @@ namespace nkentseu {
 
 			// ── Cycle de vie ──────────────────────────────────────────────────
 			/**
+			 * @fn Init
 			 * @brief Relie le contexte à un périphérique.
 			 * @param device Périphérique, non possédé ; il doit vivre plus longtemps que le contexte.
 			 * @return Faux si device est nul ou si ses capacités n'annoncent pas le calcul (caps.computeShaders).
 			 */
 			bool Init(NkIDevice *device);
-			/** @brief Détruit les pipelines et les nuanceurs du cache, le jeu de descripteurs de travail, puis délie. */
+			/**
+			 * @fn Shutdown
+			 * @brief Détruit les pipelines et les nuanceurs du cache, le jeu de descripteurs de travail, puis délie.
+			 */
 			void Shutdown();
 
 			/**
+			 * @fn IsReady
 			 * @brief Dit si Init a réussi.
 			 * @return Vrai si le contexte est prêt.
 			 */
@@ -151,6 +164,7 @@ namespace nkentseu {
 			// ═════════════════════════════════════════════════════════════════
 
 			/**
+			 * @fn BeginPass
 			 * @brief Ouvre une passe de calcul sur un tampon de commandes (cmd->BeginComputePass).
 			 * @param cmd  Tampon de commandes, déjà ouvert par cmd->Begin().
 			 * @param desc Description de la passe (nom, horodatage).
@@ -159,6 +173,7 @@ namespace nkentseu {
 			void BeginPass(NkICommandBuffer *cmd, const NkComputePassDesc &desc = {});
 
 			/**
+			 * @fn EndPass
 			 * @brief Ferme la passe : applique les liaisons restantes, ferme la passe du tampon, garde les statistiques
 			 *        et oublie le pipeline lié.
 			 * @note Avec desc.enableTimestamp, l'horodatage de fin est écrit à l'indice UINT32_MAX : aucun indice de
@@ -167,6 +182,7 @@ namespace nkentseu {
 			void EndPass();
 
 			/**
+			 * @fn InPass
 			 * @brief Dit si une passe est ouverte.
 			 * @return Vrai entre BeginPass et EndPass.
 			 */
@@ -175,6 +191,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetCurrentCmd
 			 * @brief Tampon de commandes de la passe ouverte.
 			 * @return Le tampon, ou nullptr hors d'une passe.
 			 */
@@ -187,6 +204,7 @@ namespace nkentseu {
 			// ═════════════════════════════════════════════════════════════════
 
 			/**
+			 * @fn GetOrCreatePipeline
 			 * @brief Rend le pipeline de calcul rangé sous une clé, ou le crée la première fois à partir du nuanceur.
 			 * @param key       Clé unique (par exemple "nkml_matmul").
 			 * @param shader    Nuanceur de calcul déjà créé ; ignoré si la clé est déjà en cache.
@@ -198,6 +216,7 @@ namespace nkentseu {
 												 const char *debugName = nullptr);
 
 			/**
+			 * @fn GetOrCompileGLSL
 			 * @brief Comme GetOrCreatePipeline, mais crée d'abord le nuanceur à partir d'une source GLSL de calcul.
 			 * @param key       Clé unique.
 			 * @param glslSrc   Source GLSL du nuanceur de calcul.
@@ -207,15 +226,20 @@ namespace nkentseu {
 			NkPipelineHandle GetOrCompileGLSL(const char *key, const char *glslSrc, const char *debugName = nullptr);
 
 			/**
+			 * @fn EvictPipeline
 			 * @brief Retire une clé du cache et détruit son pipeline et son nuanceur ; sans effet si la clé manque.
 			 * @param key Clé.
 			 */
 			void EvictPipeline(const char *key);
 
-			/** @brief Vide le cache : détruit chaque pipeline et chaque nuanceur. */
+			/**
+			 * @fn ClearPipelineCache
+			 * @brief Vide le cache : détruit chaque pipeline et chaque nuanceur.
+			 */
 			void ClearPipelineCache();
 
 			/**
+			 * @fn SetPipeline
 			 * @brief Lie un pipeline de calcul ; sans effet hors d'une passe ou s'il est déjà lié.
 			 * @param pipeline Pipeline.
 			 */
@@ -229,6 +253,7 @@ namespace nkentseu {
 			// Pour les descriptor sets complexes, utilisez BindDescriptorSet().
 
 			/**
+			 * @fn BindBuffer
 			 * @brief Ajoute une liaison de tampon de stockage (lecture et écriture), appliquée avant la répartition.
 			 * @param binding Numéro de liaison du nuanceur.
 			 * @param buf     Tampon.
@@ -238,6 +263,7 @@ namespace nkentseu {
 			void BindBuffer(uint32 binding, NkBufferHandle buf, uint64 offset = 0, uint64 range = 0);
 
 			/**
+			 * @fn BindUniformBuffer
 			 * @brief Ajoute une liaison de tampon uniforme (lecture seule), appliquée avant la répartition.
 			 * @param binding Numéro de liaison du nuanceur.
 			 * @param buf     Tampon.
@@ -247,6 +273,7 @@ namespace nkentseu {
 			void BindUniformBuffer(uint32 binding, NkBufferHandle buf, uint64 offset = 0, uint64 range = 0);
 
 			/**
+			 * @fn BindStorageTexture
 			 * @brief Ajoute une liaison de texture de stockage (image lue et écrite), appliquée avant la répartition.
 			 * @param binding Numéro de liaison du nuanceur.
 			 * @param tex     Texture.
@@ -254,6 +281,7 @@ namespace nkentseu {
 			void BindStorageTexture(uint32 binding, NkTextureHandle tex);
 
 			/**
+			 * @fn BindSampledTexture
 			 * @brief Ajoute une liaison de texture échantillonnée (lecture seule), appliquée avant la répartition.
 			 * @param binding Numéro de liaison du nuanceur.
 			 * @param tex     Texture.
@@ -262,6 +290,7 @@ namespace nkentseu {
 			void BindSampledTexture(uint32 binding, NkTextureHandle tex, NkSamplerHandle sampler);
 
 			/**
+			 * @fn BindDescriptorSet
 			 * @brief Lie tout de suite un jeu de descripteurs déjà construit et abandonne les liaisons en attente.
 			 * @param set                Jeu de descripteurs.
 			 * @param setIndex           Indice du jeu dans le pipeline.
@@ -271,7 +300,10 @@ namespace nkentseu {
 			void BindDescriptorSet(NkDescSetHandle set, uint32 setIndex = 0, uint32 *dynamicOffsets = nullptr,
 								   uint32 dynamicOffsetCount = 0);
 
-			/** @brief Abandonne les liaisons en attente sans les appliquer. */
+			/**
+			 * @fn ClearBindings
+			 * @brief Abandonne les liaisons en attente sans les appliquer.
+			 */
 			void ClearBindings();
 
 			// ═════════════════════════════════════════════════════════════════
@@ -279,6 +311,7 @@ namespace nkentseu {
 			// ═════════════════════════════════════════════════════════════════
 
 			/**
+			 * @fn PushConstants
 			 * @brief Envoie une structure en constantes poussées au nuanceur de calcul ; la taille vient du type.
 			 * @tparam T Type de la structure.
 			 * @param data   Structure.
@@ -289,6 +322,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn PushConstantsRaw
 			 * @brief Envoie des octets en constantes poussées au nuanceur de calcul ; sans effet hors d'une passe.
 			 * @param data   Octets.
 			 * @param size   Taille en octets.
@@ -302,6 +336,7 @@ namespace nkentseu {
 			// Tous les Dispatch* flushent automatiquement les bindings en attente.
 
 			/**
+			 * @fn Dispatch
 			 * @brief Applique les liaisons en attente puis répartit un nombre donné de groupes ; sans effet hors d'une
 			 *        passe.
 			 * @param groupsX Groupes sur X.
@@ -311,6 +346,7 @@ namespace nkentseu {
 			void Dispatch(uint32 groupsX, uint32 groupsY = 1, uint32 groupsZ = 1);
 
 			/**
+			 * @fn Dispatch1D
 			 * @brief Couvre count éléments avec des groupes de groupSize fils (groupes = arrondi supérieur).
 			 * @param count     Nombre d'éléments.
 			 * @param groupSize Fils par groupe, égal au local_size_x du nuanceur.
@@ -318,6 +354,7 @@ namespace nkentseu {
 			void Dispatch1D(uint32 count, uint32 groupSize = 256);
 
 			/**
+			 * @fn Dispatch2D
 			 * @brief Couvre une image width x height par tuiles de tileX x tileY fils.
 			 * @param width  Largeur en éléments.
 			 * @param height Hauteur en éléments.
@@ -327,6 +364,7 @@ namespace nkentseu {
 			void Dispatch2D(uint32 width, uint32 height, uint32 tileX = 16, uint32 tileY = 16);
 
 			/**
+			 * @fn Dispatch3D
 			 * @brief Couvre un volume width x height x depth par tuiles de tileX x tileY x tileZ fils.
 			 * @param width  Largeur en éléments.
 			 * @param height Hauteur en éléments.
@@ -339,6 +377,7 @@ namespace nkentseu {
 							uint32 tileZ = 8);
 
 			/**
+			 * @fn DispatchIndirect
 			 * @brief Applique les liaisons puis répartit des groupes dont le nombre est lu dans un tampon du GPU.
 			 * @param argsBuffer Tampon des trois nombres de groupes.
 			 * @param offset     Décalage en octets dans ce tampon.
@@ -353,32 +392,37 @@ namespace nkentseu {
 			// Oubli d'une barrière → données corrompues ou race condition GPU.
 
 			/**
+			 * @fn UAVBarrier
 			 * @brief Barrière d'accès non ordonné sur un tampon : entre une écriture et une lecture du même tampon.
 			 * @param buf Tampon.
 			 */
 			void UAVBarrier(NkBufferHandle buf);
 
 			/**
+			 * @fn UAVBarrier
 			 * @brief Barrière d'accès non ordonné sur une texture, de calcul à calcul.
 			 * @param tex Texture.
 			 */
 			void UAVBarrier(NkTextureHandle tex);
 
 			/**
+			 * @fn TransitionForCompute
 			 * @brief Fait passer une texture en accès non ordonné avant qu'un nuanceur de calcul l'écrive.
 			 * @param tex    Texture.
 			 * @param before État d'où elle vient.
 			 */
-			void TransitionForCompute(NkTextureHandle tex, NkResourceState before = NkResourceState::NK_SHADER_READ);
+			void TransitionForCompute(NkTextureHandle tex, NkResourceState before = NkResourceState::NK_ResourceState_Shader_Read);
 
 			/**
+			 * @fn TransitionForGraphics
 			 * @brief Fait passer une texture écrite par le calcul vers un état lisible par le rendu.
 			 * @param tex   Texture.
 			 * @param after État visé.
 			 */
-			void TransitionForGraphics(NkTextureHandle tex, NkResourceState after = NkResourceState::NK_SHADER_READ);
+			void TransitionForGraphics(NkTextureHandle tex, NkResourceState after = NkResourceState::NK_ResourceState_Shader_Read);
 
 			/**
+			 * @fn FullBarrier
 			 * @brief Barrière sans ressource nommée (Barrier vide), que les dorsaux traduisent en barrière mémoire
 			 *        globale ; coûteuse.
 			 */
@@ -395,6 +439,7 @@ namespace nkentseu {
 			// Exemple : NkML tourne pendant que la scène 3D est rendue.
 
 			/**
+			 * @fn SubmitAsync
 			 * @brief Soumet un tampon de commandes de calcul : sur la file de calcul dédiée si le périphérique en a
 			 *        une, sinon par Submit sur la file principale.
 			 * @param cmd             Tampon fermé.
@@ -406,6 +451,7 @@ namespace nkentseu {
 									  NkSemaphoreHandle signalSemaphore = {});
 
 			/**
+			 * @fn WaitForFence
 			 * @brief Attend côté CPU qu'une barrière soit signalée, puis la DÉTRUIT.
 			 * @param fence        Barrière rendue par SubmitAsync.
 			 * @param timeoutNanos Délai en nanosecondes (UINT64_MAX : sans limite).
@@ -413,6 +459,7 @@ namespace nkentseu {
 			void WaitForFence(NkFenceHandle fence, uint64 timeoutNanos = UINT64_MAX);
 
 			/**
+			 * @fn SyncComputeToGraphics
 			 * @brief Point d'extension, sans effet aujourd'hui : la dépendance entre files se règle au Submit par
 			 *        les sémaphores.
 			 * @param computeSignal Sémaphore signalé par le calcul.
@@ -425,37 +472,44 @@ namespace nkentseu {
 			// ═════════════════════════════════════════════════════════════════
 
 			/**
+			 * @fn SupportsAsyncCompute
 			 * @brief Dit si le périphérique a une file de calcul dédiée.
 			 * @return Vrai si caps.computeShaders et HasDedicatedComputeQueue() ; faux sans périphérique.
 			 */
 			bool SupportsAsyncCompute() const;
 			/**
+			 * @fn SupportsIndirectDispatch
 			 * @brief Dit si DispatchIndirect est disponible.
 			 * @return caps.indirectDispatch ; faux sans périphérique.
 			 */
 			bool SupportsIndirectDispatch() const;
 			/**
+			 * @fn MaxGroupSizeX
 			 * @brief Taille maximale d'un groupe sur X.
 			 * @return caps.maxComputeGroupSizeX ; 0 sans périphérique.
 			 */
 			uint32 MaxGroupSizeX() const;
 			/**
+			 * @fn MaxGroupSizeY
 			 * @brief Taille maximale d'un groupe sur Y.
 			 * @return caps.maxComputeGroupSizeY ; 0 sans périphérique.
 			 */
 			uint32 MaxGroupSizeY() const;
 			/**
+			 * @fn MaxGroupSizeZ
 			 * @brief Taille maximale d'un groupe sur Z.
 			 * @return caps.maxComputeGroupSizeZ ; 0 sans périphérique.
 			 */
 			uint32 MaxGroupSizeZ() const;
 			/**
+			 * @fn MaxSharedMemoryBytes
 			 * @brief Mémoire partagée maximale d'un groupe.
 			 * @return caps.maxComputeSharedMemory en octets ; 0 sans périphérique.
 			 */
 			uint32 MaxSharedMemoryBytes() const;
 
 			/**
+			 * @fn OptimalGroupSize1D
 			 * @brief Taille de groupe conseillée pour Dispatch1D.
 			 * @return 256 si la carte l'accepte sur X (ou sans périphérique), sinon 128, sinon le maximum sur X.
 			 */
@@ -466,6 +520,7 @@ namespace nkentseu {
 			// ═════════════════════════════════════════════════════════════════
 
 			/**
+			 * @fn GetLastPassStats
 			 * @brief Statistiques de la dernière passe fermée par EndPass.
 			 * @return Une référence vers elles, valable tant que le contexte vit.
 			 */
@@ -473,7 +528,10 @@ namespace nkentseu {
 				return mLastStats;
 			}
 
-			/** @brief Remet à zéro les statistiques de la dernière passe. */
+			/**
+			 * @fn ResetPassStats
+			 * @brief Remet à zéro les statistiques de la dernière passe.
+			 */
 			void ResetPassStats() {
 				mLastStats = {};
 			}
@@ -522,6 +580,7 @@ namespace nkentseu {
 	// Helpers statiques — calcul des dimensions de dispatch
 	// =========================================================================
 	/**
+	 * @fn NkComputeGroups
 	 * @brief Nombre de groupes pour couvrir count éléments : arrondi supérieur de count / groupSize.
 	 * @param count     Nombre d'éléments.
 	 * @param groupSize Éléments par groupe (non nul).
@@ -533,6 +592,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkComputeAlignUp
 	 * @brief Arrondit une valeur au multiple supérieur d'un alignement.
 	 * @param value     Valeur.
 	 * @param alignment Alignement, une puissance de deux.
@@ -554,6 +614,7 @@ namespace nkentseu {
 	//     .Dispatch1D(count, 256);
 	// =========================================================================
 	/**
+	 * @class NkComputeBuilder
 	 * @brief Écriture enchaînée d'une répartition sur un NkComputeContext : chaque méthode appelle celle du contexte
 	 *        et rend le constructeur.
 	 * @ingroup RHIModule
@@ -568,6 +629,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Pipeline
 			 * @brief Lie un pipeline (NkComputeContext::SetPipeline).
 			 * @param pipe Pipeline.
 			 * @return Le constructeur.
@@ -578,6 +640,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Buffer
 			 * @brief Lie un tampon de stockage (NkComputeContext::BindBuffer).
 			 * @param binding Numéro de liaison.
 			 * @param buf     Tampon.
@@ -591,6 +654,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Uniform
 			 * @brief Lie un tampon uniforme (NkComputeContext::BindUniformBuffer).
 			 * @param binding Numéro de liaison.
 			 * @param buf     Tampon.
@@ -604,6 +668,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn StorageTex
 			 * @brief Lie une texture de stockage (NkComputeContext::BindStorageTexture).
 			 * @param binding Numéro de liaison.
 			 * @param tex     Texture.
@@ -615,6 +680,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SampledTex
 			 * @brief Lie une texture échantillonnée (NkComputeContext::BindSampledTexture).
 			 * @param binding Numéro de liaison.
 			 * @param tex     Texture.
@@ -627,6 +693,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Push
 			 * @brief Envoie des constantes poussées (NkComputeContext::PushConstants).
 			 * @tparam T Type de la structure.
 			 * @param data   Structure.
@@ -641,6 +708,7 @@ namespace nkentseu {
 			// Terminateurs — émettent le Dispatch et retournent le builder pour
 			// éventuellement chaîner un second dispatch (avec UAVBarrier entre).
 			/**
+			 * @fn Dispatch
 			 * @brief Répartit des groupes (NkComputeContext::Dispatch).
 			 * @param gx Groupes sur X.
 			 * @param gy Groupes sur Y.
@@ -653,6 +721,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Dispatch1D
 			 * @brief Répartit sur count éléments (NkComputeContext::Dispatch1D).
 			 * @param count     Nombre d'éléments.
 			 * @param groupSize Fils par groupe.
@@ -664,6 +733,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Dispatch2D
 			 * @brief Répartit sur une image (NkComputeContext::Dispatch2D).
 			 * @param w  Largeur.
 			 * @param h  Hauteur.
@@ -677,6 +747,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Dispatch3D
 			 * @brief Répartit sur un volume (NkComputeContext::Dispatch3D).
 			 * @param w  Largeur.
 			 * @param h  Hauteur.
@@ -692,6 +763,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn UAVBarrier
 			 * @brief Barrière sur un tampon (NkComputeContext::UAVBarrier).
 			 * @param buf Tampon.
 			 * @return Le constructeur.
@@ -702,6 +774,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn UAVBarrier
 			 * @brief Barrière sur une texture (NkComputeContext::UAVBarrier).
 			 * @param tex Texture.
 			 * @return Le constructeur.

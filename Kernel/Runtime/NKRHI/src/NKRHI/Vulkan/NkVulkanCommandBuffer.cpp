@@ -311,7 +311,7 @@ namespace nkentseu {
 
 	void NkVulkanCommandBuffer::BindIndexBuffer(NkBufferHandle buf, NkIndexFormat fmt, uint64 off) {
 		vkCmdBindIndexBuffer(mCmdBuf, mDev->GetVkBuffer(buf.id), off,
-							 fmt == NkIndexFormat::NK_UINT16 ? VK_INDEX_TYPE_UINT16 : VK_INDEX_TYPE_UINT32);
+							 fmt == NkIndexFormat::NK_IndexFormat_Uint16 ? VK_INDEX_TYPE_UINT16 : VK_INDEX_TYPE_UINT32);
 	}
 
 	// ── Draw (les publiques comptent dans NkICommandBuffer, patron NVI) ──────────
@@ -439,7 +439,7 @@ namespace nkentseu {
 							  (int32)(r.dstZ + (r.depth > 0 ? r.depth : 1))};
 		vkCmdBlitImage(mCmdBuf, mDev->GetVkImage(s.id), VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, mDev->GetVkImage(d.id),
 					   VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blit,
-					   filter == NkFilter::NK_NEAREST ? VK_FILTER_NEAREST : VK_FILTER_LINEAR);
+					   filter == NkFilter::NK_Filter_Nearest ? VK_FILTER_NEAREST : VK_FILTER_LINEAR);
 	}
 
 	// ── Barriers ──────────────────────────────────────────────────────────────────
@@ -450,32 +450,32 @@ namespace nkentseu {
 
 		auto toAccess = [](NkResourceState s, bool write) -> VkAccessFlags {
 			switch (s) {
-				case NkResourceState::NK_UNIFORM_BUFFER:
+				case NkResourceState::NK_ResourceState_Uniform_Buffer:
 					return VK_ACCESS_UNIFORM_READ_BIT;
-				case NkResourceState::NK_UNORDERED_ACCESS:
+				case NkResourceState::NK_ResourceState_Unordered_Access:
 					return write ? VK_ACCESS_SHADER_WRITE_BIT : VK_ACCESS_SHADER_READ_BIT;
-				case NkResourceState::NK_SHADER_READ:
+				case NkResourceState::NK_ResourceState_Shader_Read:
 					return VK_ACCESS_SHADER_READ_BIT;
-				case NkResourceState::NK_RENDER_TARGET:
+				case NkResourceState::NK_ResourceState_Render_Target:
 					return VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
-				case NkResourceState::NK_DEPTH_WRITE:
+				case NkResourceState::NK_ResourceState_Depth_Write:
 					return VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
-				case NkResourceState::NK_TRANSFER_SRC:
+				case NkResourceState::NK_ResourceState_Transfer_Src:
 					return VK_ACCESS_TRANSFER_READ_BIT;
-				case NkResourceState::NK_TRANSFER_DST:
+				case NkResourceState::NK_ResourceState_Transfer_Dst:
 					return VK_ACCESS_TRANSFER_WRITE_BIT;
 				default:
 					return VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT;
 			}
 		};
 		auto toStage = [](NkPipelineStage s) -> VkPipelineStageFlags {
-			if ((uint32)s & (uint32)NkPipelineStage::NK_COMPUTE_SHADER)
+			if ((uint32)s & (uint32)NkPipelineStage::NK_PipelineStage_Compute_Shader)
 				return VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT;
-			if ((uint32)s & (uint32)NkPipelineStage::NK_TRANSFER)
+			if ((uint32)s & (uint32)NkPipelineStage::NK_PipelineStage_Transfer)
 				return VK_PIPELINE_STAGE_TRANSFER_BIT;
-			if ((uint32)s & (uint32)NkPipelineStage::NK_FRAGMENT_SHADER)
+			if ((uint32)s & (uint32)NkPipelineStage::NK_PipelineStage_Fragment_Shader)
 				return VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
-			if ((uint32)s & (uint32)NkPipelineStage::NK_VERTEX_SHADER)
+			if ((uint32)s & (uint32)NkPipelineStage::NK_PipelineStage_Vertex_Shader)
 				return VK_PIPELINE_STAGE_VERTEX_SHADER_BIT;
 			return VK_PIPELINE_STAGE_ALL_COMMANDS_BIT;
 		};
@@ -500,23 +500,23 @@ namespace nkentseu {
 				// GENERAL alors que l'image est en COLOR_ATTACHMENT_OPTIMAL (apres
 				// CreateTexture) corrompt le tracking interne du driver et invalide
 				// silencieusement les writes du Geometry pass dans le HDR.
-				case NkResourceState::NK_UNDEFINED:
+				case NkResourceState::NK_ResourceState_Undefined:
 					return VK_IMAGE_LAYOUT_UNDEFINED;
-				case NkResourceState::NK_RENDER_TARGET:
+				case NkResourceState::NK_ResourceState_Render_Target:
 					return VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
-				case NkResourceState::NK_DEPTH_WRITE:
+				case NkResourceState::NK_ResourceState_Depth_Write:
 					return VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
-				case NkResourceState::NK_DEPTH_READ:
+				case NkResourceState::NK_ResourceState_Depth_Read:
 					return VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL;
-				case NkResourceState::NK_SHADER_READ:
+				case NkResourceState::NK_ResourceState_Shader_Read:
 					return VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-				case NkResourceState::NK_UNORDERED_ACCESS:
+				case NkResourceState::NK_ResourceState_Unordered_Access:
 					return VK_IMAGE_LAYOUT_GENERAL;
-				case NkResourceState::NK_TRANSFER_SRC:
+				case NkResourceState::NK_ResourceState_Transfer_Src:
 					return VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
-				case NkResourceState::NK_TRANSFER_DST:
+				case NkResourceState::NK_ResourceState_Transfer_Dst:
 					return VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
-				case NkResourceState::NK_PRESENT:
+				case NkResourceState::NK_ResourceState_Present:
 					return VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
 				default:
 					return VK_IMAGE_LAYOUT_GENERAL;

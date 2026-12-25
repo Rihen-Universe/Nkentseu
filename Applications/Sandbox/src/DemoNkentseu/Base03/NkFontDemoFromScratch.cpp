@@ -202,8 +202,8 @@ class NkFontRenderer {
 				atlas.GetTexDataAsRGBA32(&px, &W, &H);
 				if (!px || !W || !H)
 					return false;
-				NkTextureDesc td = NkTextureDesc::Tex2D((nkft_uint32)W, (nkft_uint32)H, NkGPUFormat::NK_RGBA8_UNORM);
-				td.bindFlags = NkBindFlags::NK_SHADER_RESOURCE;
+				NkTextureDesc td = NkTextureDesc::Tex2D((nkft_uint32)W, (nkft_uint32)H, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm);
+				td.bindFlags = NkBindFlags::NK_BindFlags_Shader_Resource;
 				td.mipLevels = 1u;
 				td.debugName = "NkFontAtlasV2";
 				mAtlasTex = mDevice->CreateTexture(td);
@@ -218,11 +218,11 @@ class NkFontRenderer {
 			{
 				NkSamplerDesc sd{};
 				bool nearest = !sdf && NkFontDetector::RecommendsNearestFilter(profile);
-				sd.magFilter = NkFilter::NK_LINEAR;
-				sd.minFilter = NkFilter::NK_LINEAR;
-				sd.mipFilter = NkMipFilter::NK_NONE;
-				sd.addressU = NkAddressMode::NK_CLAMP_TO_EDGE;
-				sd.addressV = NkAddressMode::NK_CLAMP_TO_EDGE;
+				sd.magFilter = NkFilter::NK_Filter_Linear;
+				sd.minFilter = NkFilter::NK_Filter_Linear;
+				sd.mipFilter = NkMipFilter::NK_MipFilter_None;
+				sd.addressU = NkAddressMode::NK_AddressMode_Clamp_To_Edge;
+				sd.addressV = NkAddressMode::NK_AddressMode_Clamp_To_Edge;
 				mSampler = mDevice->CreateSampler(sd);
 				if (!mSampler.IsValid())
 					return false;
@@ -719,22 +719,22 @@ class NkFontRenderer {
 		bool BuildLayouts() {
 			{
 				NkDescriptorSetLayoutDesc l;
-				l.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
+				l.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
 				mDsl2D = mDevice->CreateDescriptorSetLayout(l);
 				if (!mDsl2D.IsValid())
 					return false;
 			}
 			{
 				NkDescriptorSetLayoutDesc l;
-				l.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
-				l.Add(1, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Vertex);
+				l.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
+				l.Add(1, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_Vertex);
 				mDsl3D = mDevice->CreateDescriptorSetLayout(l);
 				if (!mDsl3D.IsValid())
 					return false;
 			}
 			{
 				NkDescriptorSetLayoutDesc l;
-				l.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Vertex);
+				l.Add(0, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_Vertex);
 				mDsl3DNoTex = mDevice->CreateDescriptorSetLayout(l);
 				if (!mDsl3DNoTex.IsValid())
 					return false;
@@ -744,20 +744,20 @@ class NkFontRenderer {
 
 		bool BuildPipelines(NkRenderPassHandle rp) {
 			NkVertexLayout vl2D;
-			vl2D.AddAttribute(0, 0, NkGPUFormat::NK_RG32_FLOAT, 0u, "POSITION", 0)
-				.AddAttribute(1, 0, NkGPUFormat::NK_RG32_FLOAT, 2 * sizeof(float), "TEXCOORD", 0)
-				.AddAttribute(2, 0, NkGPUFormat::NK_RGBA32_FLOAT, 4 * sizeof(float), "COLOR", 0)
+			vl2D.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RG32_Float, 0u, "POSITION", 0)
+				.AddAttribute(1, 0, NkGPUFormat::NK_GPUFormat_RG32_Float, 2 * sizeof(float), "TEXCOORD", 0)
+				.AddAttribute(2, 0, NkGPUFormat::NK_GPUFormat_RGBA32_Float, 4 * sizeof(float), "COLOR", 0)
 				.AddBinding(0, sizeof(FontVtx2D));
 			{
 				NkDepthStencilDesc ds = NkDepthStencilDesc::Default();
 				ds.depthTestEnable = false;
 				ds.depthWriteEnable = false;
 				NkRasterizerDesc rast = NkRasterizerDesc::Default();
-				rast.cullMode = NkCullMode::NK_NONE;
+				rast.cullMode = NkCullMode::NK_CullMode_None;
 				NkGraphicsPipelineDesc pd;
 				pd.shader = mShd2D;
 				pd.vertexLayout = vl2D;
-				pd.topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+				pd.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 				pd.rasterizer = rast;
 				pd.depthStencil = ds;
 				pd.blend = NkBlendDesc::Alpha();
@@ -770,20 +770,20 @@ class NkFontRenderer {
 			}
 
 			NkVertexLayout vl3D;
-			vl3D.AddAttribute(0, 0, NkGPUFormat::NK_RGB32_FLOAT, 0u, "POSITION", 0)
-				.AddAttribute(1, 0, NkGPUFormat::NK_RG32_FLOAT, 3 * sizeof(float), "TEXCOORD", 0)
-				.AddAttribute(2, 0, NkGPUFormat::NK_RGBA32_FLOAT, 5 * sizeof(float), "COLOR", 0)
+			vl3D.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 0u, "POSITION", 0)
+				.AddAttribute(1, 0, NkGPUFormat::NK_GPUFormat_RG32_Float, 3 * sizeof(float), "TEXCOORD", 0)
+				.AddAttribute(2, 0, NkGPUFormat::NK_GPUFormat_RGBA32_Float, 5 * sizeof(float), "COLOR", 0)
 				.AddBinding(0, sizeof(FontVtx3D));
 			{
 				NkDepthStencilDesc ds = NkDepthStencilDesc::Default();
 				ds.depthTestEnable = true;
 				ds.depthWriteEnable = false;
 				NkRasterizerDesc rast = NkRasterizerDesc::Default();
-				rast.cullMode = NkCullMode::NK_NONE;
+				rast.cullMode = NkCullMode::NK_CullMode_None;
 				NkGraphicsPipelineDesc pd;
 				pd.shader = mShd3D;
 				pd.vertexLayout = vl3D;
-				pd.topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+				pd.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 				pd.rasterizer = rast;
 				pd.depthStencil = ds;
 				pd.blend = NkBlendDesc::Alpha();
@@ -799,19 +799,19 @@ class NkFontRenderer {
 
 		bool BuildPipeline3DNoTex(NkRenderPassHandle rp) {
 			NkVertexLayout vl3DNoTex;
-			vl3DNoTex.AddAttribute(0, 0, NkGPUFormat::NK_RGB32_FLOAT, 0u, "POSITION", 0)
-				.AddAttribute(1, 0, NkGPUFormat::NK_RGB32_FLOAT, 3 * sizeof(float), "NORMAL", 0)
-				.AddAttribute(2, 0, NkGPUFormat::NK_RGBA32_FLOAT, 6 * sizeof(float), "COLOR", 0)
+			vl3DNoTex.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 0u, "POSITION", 0)
+				.AddAttribute(1, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 3 * sizeof(float), "NORMAL", 0)
+				.AddAttribute(2, 0, NkGPUFormat::NK_GPUFormat_RGBA32_Float, 6 * sizeof(float), "COLOR", 0)
 				.AddBinding(0, sizeof(FontVtx3D_NoTex));
 			NkDepthStencilDesc ds = NkDepthStencilDesc::Default();
 			ds.depthTestEnable = true;
 			ds.depthWriteEnable = true;
 			NkRasterizerDesc rast = NkRasterizerDesc::Default();
-			rast.cullMode = NkCullMode::NK_BACK;
+			rast.cullMode = NkCullMode::NK_CullMode_Back;
 			NkGraphicsPipelineDesc pd;
 			pd.shader = mShd3DNoTex;
 			pd.vertexLayout = vl3DNoTex;
-			pd.topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+			pd.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 			pd.rasterizer = rast;
 			pd.depthStencil = ds;
 			pd.blend = NkBlendDesc::Opaque();
@@ -825,7 +825,7 @@ class NkFontRenderer {
 		bool BuildBuffers() {
 			{
 				NkBufferDesc bd = NkBufferDesc::Vertex(MAX_VERTS_2D * sizeof(FontVtx2D), nullptr);
-				bd.usage = NkResourceUsage::NK_UPLOAD;
+				bd.usage = NkResourceUsage::NK_ResourceUsage_Upload;
 				bd.debugName = "FVbo2D";
 				mVbo2D = mDevice->CreateBuffer(bd);
 				if (!mVbo2D.IsValid())
@@ -833,7 +833,7 @@ class NkFontRenderer {
 			}
 			{
 				NkBufferDesc bd = NkBufferDesc::Vertex(MAX_VERTS_3D * sizeof(FontVtx3D), nullptr);
-				bd.usage = NkResourceUsage::NK_UPLOAD;
+				bd.usage = NkResourceUsage::NK_ResourceUsage_Upload;
 				bd.debugName = "FVbo3D";
 				mVbo3D = mDevice->CreateBuffer(bd);
 				if (!mVbo3D.IsValid())
@@ -844,7 +844,7 @@ class NkFontRenderer {
 				return false;
 			{
 				NkBufferDesc bd = NkBufferDesc::Vertex(MAX_VERTS_3D_NO_TEX * sizeof(FontVtx3D_NoTex), nullptr);
-				bd.usage = NkResourceUsage::NK_UPLOAD;
+				bd.usage = NkResourceUsage::NK_ResourceUsage_Upload;
 				bd.debugName = "FVbo3DNoTex";
 				mVbo3DNoTex = mDevice->CreateBuffer(bd);
 				if (!mVbo3DNoTex.IsValid())
@@ -874,7 +874,7 @@ class NkFontRenderer {
 				NkDescriptorWrite w{};
 				w.set = mDs3D;
 				w.binding = 1u;
-				w.type = NkDescriptorType::NK_UNIFORM_BUFFER;
+				w.type = NkDescriptorType::NK_DescriptorType_Uniform_Buffer;
 				w.buffer = mUbo3D;
 				w.bufferRange = sizeof(CamUBO);
 				mDevice->UpdateDescriptorSets(&w, 1u);
@@ -883,7 +883,7 @@ class NkFontRenderer {
 				NkDescriptorWrite w{};
 				w.set = mDs3DNoTex;
 				w.binding = 0u;
-				w.type = NkDescriptorType::NK_UNIFORM_BUFFER;
+				w.type = NkDescriptorType::NK_DescriptorType_Uniform_Buffer;
 				w.buffer = mUbo3DNoTex;
 				w.bufferRange = sizeof(CamUBO);
 				mDevice->UpdateDescriptorSets(&w, 1u);
@@ -898,10 +898,10 @@ class NkFontRenderer {
 				NkDescriptorWrite w{};
 				w.set = ds;
 				w.binding = slot;
-				w.type = NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER;
+				w.type = NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler;
 				w.texture = mAtlasTex;
 				w.sampler = mSampler;
-				w.textureLayout = NkResourceState::NK_SHADER_READ;
+				w.textureLayout = NkResourceState::NK_ResourceState_Shader_Read;
 				mDevice->UpdateDescriptorSets(&w, 1u);
 			};
 			Bind(mDs2D, 0u);

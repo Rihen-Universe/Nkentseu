@@ -294,20 +294,20 @@ namespace nkentseu {
 		// 1) Fusionner les bindings de ce set dans l'état persistant (staging index par slot).
 		for (auto &b : ds->bindings) {
 			switch (b.type) {
-				case NkDescriptorType::NK_UNIFORM_BUFFER:
-				case NkDescriptorType::NK_UNIFORM_BUFFER_DYNAMIC:
+				case NkDescriptorType::NK_DescriptorType_Uniform_Buffer:
+				case NkDescriptorType::NK_DescriptorType_Uniform_Buffer_Dynamic:
 					// (02/12/2026, trr23) *Lie(e) : l'objet detruit donne le descripteur NUL (avant : Get*Index, UINT_MAX,
 					// non copie, et le bloc de l'anneau gardait un descripteur perime). NkLiaisonsOrphelines.h.
 					if (b.bufId != 0 && b.slot < kMergedCbv)
 						mMergedCbv[b.slot] = mDev->CbvBufferLie(b.bufId);
 					break;
-				case NkDescriptorType::NK_SAMPLED_TEXTURE:
-				case NkDescriptorType::NK_INPUT_ATTACHMENT:
+				case NkDescriptorType::NK_DescriptorType_Sampled_Texture:
+				case NkDescriptorType::NK_DescriptorType_Input_Attachment:
 					if (b.texId != 0 && b.slot < kMergedSrv)
 						mMergedSrv[b.slot] = mDev->SrvTextureLiee(b.texId);
 					break;
-				case NkDescriptorType::NK_STORAGE_BUFFER:
-				case NkDescriptorType::NK_STORAGE_BUFFER_DYNAMIC:
+				case NkDescriptorType::NK_DescriptorType_Storage_Buffer:
+				case NkDescriptorType::NK_DescriptorType_Storage_Buffer_Dynamic:
 					// Deux cas selon le pipeline :
 					//  • COMPUTE : le converter NkSL->HLSL emet les storage buffers
 					//    read-write comme des RWByteAddressBuffer (UAV) au register
@@ -329,21 +329,21 @@ namespace nkentseu {
 						}
 					}
 					break;
-				case NkDescriptorType::NK_STORAGE_TEXTURE:
+				case NkDescriptorType::NK_DescriptorType_Storage_Texture:
 					if (b.texId != 0 && b.slot < kMergedUav)
 						mMergedUav[b.slot] = mDev->UavTextureLiee(b.texId); // (trr23)
 					break;
-				case NkDescriptorType::NK_SAMPLER:
+				case NkDescriptorType::NK_DescriptorType_Sampler:
 					if (b.sampId != 0 && b.slot < kMergedSamp)
 						mMergedSamp[b.slot] = mDev->GetSamplerHeapIndex(b.sampId);
 					break;
-				case NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER:
+				case NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler:
 					if (b.texId != 0 && b.slot < kMergedSrv)
 						mMergedSrv[b.slot] = mDev->SrvTextureLiee(b.texId); // (trr23)
 					if (b.sampId != 0 && b.slot < kMergedSamp)
 						mMergedSamp[b.slot] = mDev->GetSamplerHeapIndex(b.sampId);
 					break;
-				case NkDescriptorType::NK_ACCELERATION_STRUCTURE:
+				case NkDescriptorType::NK_DescriptorType_Acceleration_Structure:
 					// (13/11/2026) non pris en charge en DX12 avant DXR (plan RTX etape 5) : rien a lier
 					break;
 			}
@@ -452,8 +452,8 @@ namespace nkentseu {
 			}
 			if (dbg && !mIsCompute && cnt < 60) {
 				for (auto &b : ds->bindings) {
-					if (b.type == NkDescriptorType::NK_UNIFORM_BUFFER ||
-						b.type == NkDescriptorType::NK_UNIFORM_BUFFER_DYNAMIC) {
+					if (b.type == NkDescriptorType::NK_DescriptorType_Uniform_Buffer ||
+						b.type == NkDescriptorType::NK_DescriptorType_Uniform_Buffer_Dynamic) {
 						float f[4] = {0, 0, 0, 0};
 						bool got = mDev->PeekBufferFloats(b.bufId, f, 4);
 						NK_DX12_CB_LOG("DBG CBV draw#%d slot=%u bufId=%llu cbvIdx=%u csuBase=%u f0123=[%.3f %.3f %.3f "
@@ -482,17 +482,17 @@ namespace nkentseu {
 			if (sdbg && !mIsCompute && scnt < 400) {
 				bool hasSrv = false;
 				for (auto &b : ds->bindings)
-					if (b.type == NkDescriptorType::NK_SAMPLED_TEXTURE ||
-						b.type == NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER ||
-						b.type == NkDescriptorType::NK_INPUT_ATTACHMENT) {
+					if (b.type == NkDescriptorType::NK_DescriptorType_Sampled_Texture ||
+						b.type == NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler ||
+						b.type == NkDescriptorType::NK_DescriptorType_Input_Attachment) {
 						hasSrv = true;
 						break;
 					}
 				if (hasSrv) {
 					for (auto &b : ds->bindings) {
-						if (b.type == NkDescriptorType::NK_SAMPLED_TEXTURE ||
-							b.type == NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER ||
-							b.type == NkDescriptorType::NK_INPUT_ATTACHMENT) {
+						if (b.type == NkDescriptorType::NK_DescriptorType_Sampled_Texture ||
+							b.type == NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler ||
+							b.type == NkDescriptorType::NK_DescriptorType_Input_Attachment) {
 							UINT srvIdx = (b.texId ? mDev->GetTextureSrvIndex(b.texId) : UINT_MAX);
 							UINT mergedV = (b.slot < kMergedSrv) ? mMergedSrv[b.slot] : 0xDEAD;
 							UINT ringIdx =
@@ -594,7 +594,7 @@ namespace nkentseu {
 		ID3D12Resource *res = mDev->GetDX12Buffer(buf.id);
 		ibv.BufferLocation = mDev->GetBufferGPUAddr(buf.id) + offset;
 		ibv.SizeInBytes = res ? (UINT)(res->GetDesc().Width - offset) : 0;
-		ibv.Format = fmt == NkIndexFormat::NK_UINT16 ? DXGI_FORMAT_R16_UINT : DXGI_FORMAT_R32_UINT;
+		ibv.Format = fmt == NkIndexFormat::NK_IndexFormat_Uint16 ? DXGI_FORMAT_R16_UINT : DXGI_FORMAT_R32_UINT;
 		mCmdList->IASetIndexBuffer(&ibv);
 	}
 
@@ -822,31 +822,31 @@ namespace nkentseu {
 
 		auto toDX12State = [](NkResourceState s) -> D3D12_RESOURCE_STATES {
 			switch (s) {
-				case NkResourceState::NK_COMMON:
+				case NkResourceState::NK_ResourceState_Common:
 					return D3D12_RESOURCE_STATE_COMMON;
-				case NkResourceState::NK_VERTEX_BUFFER:
+				case NkResourceState::NK_ResourceState_Vertex_Buffer:
 					return D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER;
-				case NkResourceState::NK_INDEX_BUFFER:
+				case NkResourceState::NK_ResourceState_Index_Buffer:
 					return D3D12_RESOURCE_STATE_INDEX_BUFFER;
-				case NkResourceState::NK_UNIFORM_BUFFER:
+				case NkResourceState::NK_ResourceState_Uniform_Buffer:
 					return D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER;
-				case NkResourceState::NK_UNORDERED_ACCESS:
+				case NkResourceState::NK_ResourceState_Unordered_Access:
 					return D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
-				case NkResourceState::NK_SHADER_READ:
+				case NkResourceState::NK_ResourceState_Shader_Read:
 					return D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE | D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
-				case NkResourceState::NK_RENDER_TARGET:
+				case NkResourceState::NK_ResourceState_Render_Target:
 					return D3D12_RESOURCE_STATE_RENDER_TARGET;
-				case NkResourceState::NK_DEPTH_WRITE:
+				case NkResourceState::NK_ResourceState_Depth_Write:
 					return D3D12_RESOURCE_STATE_DEPTH_WRITE;
-				case NkResourceState::NK_DEPTH_READ:
+				case NkResourceState::NK_ResourceState_Depth_Read:
 					return D3D12_RESOURCE_STATE_DEPTH_READ;
-				case NkResourceState::NK_TRANSFER_SRC:
+				case NkResourceState::NK_ResourceState_Transfer_Src:
 					return D3D12_RESOURCE_STATE_COPY_SOURCE;
-				case NkResourceState::NK_TRANSFER_DST:
+				case NkResourceState::NK_ResourceState_Transfer_Dst:
 					return D3D12_RESOURCE_STATE_COPY_DEST;
-				case NkResourceState::NK_INDIRECT_ARG:
+				case NkResourceState::NK_ResourceState_Indirect_Arg:
 					return D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT;
-				case NkResourceState::NK_PRESENT:
+				case NkResourceState::NK_ResourceState_Present:
 					return D3D12_RESOURCE_STATE_PRESENT;
 				default:
 					return D3D12_RESOURCE_STATE_COMMON;

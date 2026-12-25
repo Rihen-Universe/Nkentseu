@@ -276,7 +276,7 @@ NkMaterialTemplateDesc desc;
 desc.type     = NkMaterialType::NK_CUSTOM;
 desc.name     = "MyShader";
 desc.queue    = NkRenderQueue::NK_OPAQUE;
-desc.cullMode = NkCullMode::NK_BACK;
+desc.cullMode = NkCullMode::NK_CullMode_Back;
 // Le fichier sera cherché dans :
 // Resources/NKRenderer/Shaders/MyShader/VK/myshader.{vert,frag}.vk.glsl
 desc.vertSrcGL = "MyShader";  // hint chemin disque

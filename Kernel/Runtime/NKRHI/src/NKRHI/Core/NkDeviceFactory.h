@@ -24,6 +24,7 @@
 namespace nkentseu {
 
 	/**
+	 * @class NkDeviceFactory
 	 * @brief Fabrique des périphériques : le point d'entrée unique de la couche RHI.
 	 * @ingroup RHIModule
 	 */
@@ -31,6 +32,7 @@ namespace nkentseu {
 		public:
 			// Creer depuis un bloc d'initialisation complet.
 			/**
+			 * @fn Create
 			 * @brief Crée un périphérique pour l'API indiquée dans le bloc d'initialisation.
 			 * @param init Bloc d'initialisation (fenêtre, API, options).
 			 * @return Le périphérique, à rendre par Destroy ; nullptr en cas d'échec.
@@ -39,6 +41,7 @@ namespace nkentseu {
 
 			// Creer en specifiant l'API explicitement.
 			/**
+			 * @fn CreateForApi
 			 * @brief Crée un périphérique pour une API donnée explicitement.
 			 * @param api  API voulue.
 			 * @param init Bloc d'initialisation.
@@ -52,6 +55,7 @@ namespace nkentseu {
 			// optionnel (id<MTLDevice> ; sinon device systeme par defaut).
 			// Retourne nullptr si Metal n'est pas compile (NK_RHI_METAL_ENABLED).
 			/**
+			 * @fn CreateMetalFromLayer
 			 * @brief Raccourci Apple : crée un périphérique Metal sur une CAMetalLayer déjà créée par la fenêtre.
 			 * @param caMetalLayer    La couche (window->GetSurfaceDesc().metalLayer), reçue et non créée.
 			 * @param preferredDevice id<MTLDevice> voulu, ou nullptr pour le périphérique système.
@@ -61,6 +65,7 @@ namespace nkentseu {
 
 			// Creer avec chaine de fallback explicite.
 			/**
+			 * @fn CreateWithFallback
 			 * @brief Essaie des API dans l'ordre donné et rend le premier périphérique qui fonctionne.
 			 * @param init  Bloc d'initialisation.
 			 * @param order Ordre des API à essayer.
@@ -74,6 +79,7 @@ namespace nkentseu {
 			// Modifie init.api avec l'API choisie pour que l'appelant sache ce qui a été sélectionné.
 			// Retourne nullptr si aucune API ne fonctionne.
 			/**
+			 * @fn CreateAutoDetect
 			 * @brief Essaie les API dans l'ordre le meilleur pour la plateforme et rend le premier périphérique qui
 			 *        fonctionne (Windows : Vulkan, DX12, DX11, OpenGL, logiciel).
 			 * @param init Bloc d'initialisation ; init.api reçoit l'API retenue.
@@ -84,6 +90,7 @@ namespace nkentseu {
 			// Retourne les APIs compilées dans ce binaire (détection compile-time uniquement).
 			// Utile pour afficher les options disponibles dans un menu de configuration.
 			/**
+			 * @fn GetSupportedApis
 			 * @brief Liste les API compilées dans ce binaire (sans tester le matériel).
 			 * @return La liste des API.
 			 */
@@ -92,6 +99,7 @@ namespace nkentseu {
 			// Verifier si une API est compilée dans ce binaire (compile-time).
 			// Ne garantit PAS que l'API fonctionne sur le matériel courant.
 			/**
+			 * @fn IsApiSupported
 			 * @brief Dit si une API est compilée dans ce binaire.
 			 * @param api API.
 			 * @return Vrai si elle est compilée ; ne garantit pas qu'elle fonctionne sur la machine.
@@ -100,6 +108,7 @@ namespace nkentseu {
 
 			// Detruire proprement.
 			/**
+			 * @fn Destroy
 			 * @brief Arrête et libère un périphérique créé par la fabrique.
 			 * @param device Pointeur vers le périphérique ; remis à nullptr.
 			 */

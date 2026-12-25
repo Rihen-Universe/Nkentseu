@@ -228,13 +228,13 @@ struct NkAtlasUploadContext {
 			NK_UNUSED(pageIndex);
 			NK_UNUSED(byteSize);
 
-			NkGPUFormat fmt = (channels == 1u)	 ? NkGPUFormat::NK_R8_UNORM
-							  : (channels == 3u) ? NkGPUFormat::NK_RGB8_UNORM
-												 : NkGPUFormat::NK_RGBA8_UNORM;
+			NkGPUFormat fmt = (channels == 1u)	 ? NkGPUFormat::NK_GPUFormat_R8_Unorm
+							  : (channels == 3u) ? NkGPUFormat::NK_GPUFormat_RGB8_Unorm
+												 : NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 
 			if (existingHandle == NK_INVALID_HANDLE || !ctx->hTexture.IsValid()) {
 				NkTextureDesc desc = NkTextureDesc::Tex2D(width, height, fmt);
-				desc.bindFlags = NkBindFlags::NK_SHADER_RESOURCE;
+				desc.bindFlags = NkBindFlags::NK_BindFlags_Shader_Resource;
 				desc.mipLevels = 1u;
 				desc.debugName = "NkFontAtlas";
 
@@ -353,11 +353,11 @@ class NkTextRenderer {
 			// ── Sampler ───────────────────────────────────────────────────────────
 			{
 				NkSamplerDesc sd{};
-				sd.magFilter = NkFilter::NK_LINEAR;
-				sd.minFilter = NkFilter::NK_LINEAR;
-				sd.mipFilter = NkMipFilter::NK_NONE;
-				sd.addressU = NkAddressMode::NK_CLAMP_TO_BORDER;
-				sd.addressV = NkAddressMode::NK_CLAMP_TO_BORDER;
+				sd.magFilter = NkFilter::NK_Filter_Linear;
+				sd.minFilter = NkFilter::NK_Filter_Linear;
+				sd.mipFilter = NkMipFilter::NK_MipFilter_None;
+				sd.addressU = NkAddressMode::NK_AddressMode_Clamp_To_Border;
+				sd.addressV = NkAddressMode::NK_AddressMode_Clamp_To_Border;
 				mSampler = device->CreateSampler(sd);
 				if (!mSampler.IsValid()) {
 					logger.Info("[NkTextRenderer] Echec creation sampler\n");
@@ -778,17 +778,17 @@ class NkTextRenderer {
 		bool buildLayouts() {
 			{
 				NkDescriptorSetLayoutDesc ld;
-				ld.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
-				ld.Add(1, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Fragment);
+				ld.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
+				ld.Add(1, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_Fragment);
 				mDsl2D = mDevice->CreateDescriptorSetLayout(ld);
 				if (!mDsl2D.IsValid())
 					return false;
 			}
 			{
 				NkDescriptorSetLayoutDesc ld;
-				ld.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
-				ld.Add(1, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_All_Graphics);
-				ld.Add(2, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Fragment);
+				ld.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
+				ld.Add(1, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_All_Graphics);
+				ld.Add(2, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_Fragment);
 				mDsl3D = mDevice->CreateDescriptorSetLayout(ld);
 				if (!mDsl3D.IsValid())
 					return false;
@@ -801,15 +801,15 @@ class NkTextRenderer {
 		// =========================================================================
 		bool buildPipelines(NkRenderPassHandle swapRP) {
 			NkVertexLayout vl2D;
-			vl2D.AddAttribute(0, 0, NkGPUFormat::NK_RG32_FLOAT, 0u, "POSITION", 0)
-				.AddAttribute(1, 0, NkGPUFormat::NK_RG32_FLOAT, 2u * sizeof(float), "TEXCOORD", 0)
-				.AddAttribute(2, 0, NkGPUFormat::NK_RGBA32_FLOAT, 4u * sizeof(float), "COLOR", 0)
+			vl2D.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RG32_Float, 0u, "POSITION", 0)
+				.AddAttribute(1, 0, NkGPUFormat::NK_GPUFormat_RG32_Float, 2u * sizeof(float), "TEXCOORD", 0)
+				.AddAttribute(2, 0, NkGPUFormat::NK_GPUFormat_RGBA32_Float, 4u * sizeof(float), "COLOR", 0)
 				.AddBinding(0, sizeof(TextVtx2D));
 
 			NkVertexLayout vl3D;
-			vl3D.AddAttribute(0, 0, NkGPUFormat::NK_RGB32_FLOAT, 0u, "POSITION", 0)
-				.AddAttribute(1, 0, NkGPUFormat::NK_RG32_FLOAT, 3u * sizeof(float), "TEXCOORD", 0)
-				.AddAttribute(2, 0, NkGPUFormat::NK_RGBA32_FLOAT, 5u * sizeof(float), "COLOR", 0)
+			vl3D.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 0u, "POSITION", 0)
+				.AddAttribute(1, 0, NkGPUFormat::NK_GPUFormat_RG32_Float, 3u * sizeof(float), "TEXCOORD", 0)
+				.AddAttribute(2, 0, NkGPUFormat::NK_GPUFormat_RGBA32_Float, 5u * sizeof(float), "COLOR", 0)
 				.AddBinding(0, sizeof(TextVtx3D));
 
 			{
@@ -817,11 +817,11 @@ class NkTextRenderer {
 				ds.depthTestEnable = false;
 				ds.depthWriteEnable = false;
 				NkRasterizerDesc rast = NkRasterizerDesc::Default();
-				rast.cullMode = NkCullMode::NK_NONE;
+				rast.cullMode = NkCullMode::NK_CullMode_None;
 				NkGraphicsPipelineDesc pd;
 				pd.shader = mShader2D;
 				pd.vertexLayout = vl2D;
-				pd.topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+				pd.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 				pd.rasterizer = rast;
 				pd.depthStencil = ds;
 				pd.blend = NkBlendDesc::Alpha();
@@ -840,11 +840,11 @@ class NkTextRenderer {
 				ds.depthTestEnable = true;
 				ds.depthWriteEnable = false;
 				NkRasterizerDesc rast = NkRasterizerDesc::Default();
-				rast.cullMode = NkCullMode::NK_NONE;
+				rast.cullMode = NkCullMode::NK_CullMode_None;
 				NkGraphicsPipelineDesc pd;
 				pd.shader = mShader3D;
 				pd.vertexLayout = vl3D;
-				pd.topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+				pd.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 				pd.rasterizer = rast;
 				pd.depthStencil = ds;
 				pd.blend = NkBlendDesc::Alpha();
@@ -866,7 +866,7 @@ class NkTextRenderer {
 		bool buildBuffers() {
 			{
 				NkBufferDesc bd = NkBufferDesc::Vertex(NK_MAX_VERTS_2D * sizeof(TextVtx2D), nullptr);
-				bd.usage = NkResourceUsage::NK_UPLOAD;
+				bd.usage = NkResourceUsage::NK_ResourceUsage_Upload;
 				bd.debugName = "TextVBO2D";
 				mVbo2D = mDevice->CreateBuffer(bd);
 				if (!mVbo2D.IsValid())
@@ -874,7 +874,7 @@ class NkTextRenderer {
 			}
 			{
 				NkBufferDesc bd = NkBufferDesc::Vertex(NK_MAX_VERTS_3D * sizeof(TextVtx3D), nullptr);
-				bd.usage = NkResourceUsage::NK_UPLOAD;
+				bd.usage = NkResourceUsage::NK_ResourceUsage_Upload;
 				bd.debugName = "TextVBO3D";
 				mVbo3D = mDevice->CreateBuffer(bd);
 				if (!mVbo3D.IsValid())
@@ -916,10 +916,10 @@ class NkTextRenderer {
 				NkDescriptorWrite w{};
 				w.set = ds;
 				w.binding = slot;
-				w.type = NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER;
+				w.type = NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler;
 				w.texture = mAtlasCtx.hTexture;
 				w.sampler = mSampler;
-				w.textureLayout = NkResourceState::NK_SHADER_READ;
+				w.textureLayout = NkResourceState::NK_ResourceState_Shader_Read;
 				mDevice->UpdateDescriptorSets(&w, 1u);
 			};
 			bind(mDs2D, 0u);
@@ -933,7 +933,7 @@ class NkTextRenderer {
 				NkDescriptorWrite w{};
 				w.set = ds;
 				w.binding = slot;
-				w.type = NkDescriptorType::NK_UNIFORM_BUFFER;
+				w.type = NkDescriptorType::NK_DescriptorType_Uniform_Buffer;
 				w.buffer = buf;
 				w.bufferRange = range;
 				mDevice->UpdateDescriptorSets(&w, 1u);
@@ -1133,19 +1133,19 @@ int nkmain(const NkEntryState &state) {
 	NkShaderHandle hPhongShader = device->CreateShader(phongSD);
 
 	NkDescriptorSetLayoutDesc phongLD;
-	phongLD.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_All_Graphics);
+	phongLD.Add(0, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_All_Graphics);
 	NkDescSetHandle hPhongDsl = device->CreateDescriptorSetLayout(phongLD);
 
 	NkVertexLayout phongVL;
-	phongVL.AddAttribute(0, 0, NkGPUFormat::NK_RGB32_FLOAT, 0u, "POSITION", 0)
-		.AddAttribute(1, 0, NkGPUFormat::NK_RGB32_FLOAT, 3 * sizeof(float), "NORMAL", 0)
-		.AddAttribute(2, 0, NkGPUFormat::NK_RGB32_FLOAT, 6 * sizeof(float), "COLOR", 0)
+	phongVL.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 0u, "POSITION", 0)
+		.AddAttribute(1, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 3 * sizeof(float), "NORMAL", 0)
+		.AddAttribute(2, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 6 * sizeof(float), "COLOR", 0)
 		.AddBinding(0, sizeof(Vtx3D));
 
 	NkGraphicsPipelineDesc phongPD;
 	phongPD.shader = hPhongShader;
 	phongPD.vertexLayout = phongVL;
-	phongPD.topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+	phongPD.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 	phongPD.rasterizer = NkRasterizerDesc::Default();
 	phongPD.depthStencil = NkDepthStencilDesc::Default();
 	phongPD.blend = NkBlendDesc::Opaque();
@@ -1160,7 +1160,7 @@ int nkmain(const NkEntryState &state) {
 		NkDescriptorWrite w{};
 		w.set = hPhongDS;
 		w.binding = 0u;
-		w.type = NkDescriptorType::NK_UNIFORM_BUFFER;
+		w.type = NkDescriptorType::NK_DescriptorType_Uniform_Buffer;
 		w.buffer = hPhongUBO;
 		w.bufferRange = sizeof(SceneUBO);
 		device->UpdateDescriptorSets(&w, 1u);

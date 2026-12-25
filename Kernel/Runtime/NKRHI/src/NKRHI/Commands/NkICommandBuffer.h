@@ -29,14 +29,18 @@
 
 namespace nkentseu {
 
-	/** @brief Sorte de tampon de commandes : graphique (fait aussi calcul et copie), calcul et copie, ou copie seule. */
+	/**
+	 * @enum NkCommandBufferType
+	 * @brief Sorte de tampon de commandes : graphique (fait aussi calcul et copie), calcul et copie, ou copie seule.
+	 */
 	enum class NkCommandBufferType : uint32 {
-		NK_GRAPHICS, // peut aussi faire compute et copy
-		NK_COMPUTE,	 // compute + copy uniquement (queue dédiée)
-		NK_TRANSFER, // copy uniquement (DMA engine)
+		NK_CommandBufferType_Graphics, // peut aussi faire compute et copy
+		NK_CommandBufferType_Compute,	 // compute + copy uniquement (queue dédiée)
+		NK_CommandBufferType_Transfer, // copy uniquement (DMA engine)
 	};
 
 	/**
+	 * @class NkICommandBuffer
 	 * @brief Tampon de commandes : enregistre les commandes GPU, soumises ensuite par NkIDevice::Submit.
 	 * @ingroup RHIModule
 	 * @note Cycle : Begin, commandes, End, Submit ; puis Reset avant un nouveau Begin. Plusieurs fils peuvent
@@ -48,20 +52,29 @@ namespace nkentseu {
 
 			// ── Cycle de vie ─────────────────────────────────────────────────────────
 			/**
+			 * @fn Begin
 			 * @brief Ouvre l'enregistrement.
 			 * @return Vrai si le tampon est prêt à recevoir des commandes.
 			 */
 			virtual bool Begin() = 0;
-			/** @brief Ferme l'enregistrement ; le tampon peut alors être soumis. */
+			/**
+			 * @fn End
+			 * @brief Ferme l'enregistrement ; le tampon peut alors être soumis.
+			 */
 			virtual void End() = 0;
-			/** @brief Vide le tampon pour un nouvel enregistrement. */
+			/**
+			 * @fn Reset
+			 * @brief Vide le tampon pour un nouvel enregistrement.
+			 */
 			virtual void Reset() = 0;
 			/**
+			 * @fn IsValid
 			 * @brief Dit si le tampon est utilisable.
 			 * @return Vrai si sa création a réussi.
 			 */
 			virtual bool IsValid() const = 0;
 			/**
+			 * @fn GetType
 			 * @brief Donne la sorte du tampon.
 			 * @return Graphique, calcul ou copie.
 			 */
@@ -71,6 +84,7 @@ namespace nkentseu {
 			// Render Pass
 			// =========================================================================
 			/**
+			 * @fn BeginRenderPass
 			 * @brief Ouvre une passe de rendu sur un framebuffer.
 			 * @param rp   Passe de rendu.
 			 * @param fb   Framebuffer cible.
@@ -78,11 +92,17 @@ namespace nkentseu {
 			 * @return Vrai si la passe est ouverte.
 			 */
 			virtual bool BeginRenderPass(NkRenderPassHandle rp, NkFramebufferHandle fb, const NkRect2D &area) = 0;
-			/** @brief Ferme la passe de rendu ouverte. */
+			/**
+			 * @fn EndRenderPass
+			 * @brief Ferme la passe de rendu ouverte.
+			 */
 			virtual void EndRenderPass() = 0;
 
 			// ── Sous-passes (Vulkan subpasses / Metal render encoder chains) ──
-			/** @brief Passe à la sous-passe suivante (Vulkan, Metal) ; sans effet par défaut, sous DirectX et OpenGL. */
+			/**
+			 * @fn NextSubpass
+			 * @brief Passe à la sous-passe suivante (Vulkan, Metal) ; sans effet par défaut, sous DirectX et OpenGL.
+			 */
 			virtual void NextSubpass() {
 			} // optionnel — no-op sur DX/GL
 
@@ -102,6 +122,7 @@ namespace nkentseu {
 			//   cmd->EndComputePass();
 			// =========================================================================
 			/**
+			 * @fn BeginComputePass
 			 * @brief Ouvre une passe de calcul : par défaut, un groupe de débogage nommé et, si demandé, un horodatage.
 			 * @param desc Nom, horodatage, nombre de dispatchs prévu.
 			 * @note Fermer par EndComputePass.
@@ -114,7 +135,10 @@ namespace nkentseu {
 					WriteTimestamp(0); // les backends avancés surchargeront ceci
 			}
 
-			/** @brief Ferme la passe de calcul (par défaut, ferme le groupe de débogage). */
+			/**
+			 * @fn EndComputePass
+			 * @brief Ferme la passe de calcul (par défaut, ferme le groupe de débogage).
+			 */
 			virtual void EndComputePass() {
 				EndDebugGroup();
 			}
@@ -123,22 +147,26 @@ namespace nkentseu {
 			// Viewport & Scissor
 			// =========================================================================
 			/**
+			 * @fn SetViewport
 			 * @brief Fixe la fenêtre de projection.
 			 * @param vp Fenêtre de projection.
 			 */
 			virtual void SetViewport(const NkViewport &vp) = 0;
 			/**
+			 * @fn SetViewports
 			 * @brief Fixe plusieurs fenêtres de projection.
 			 * @param vps Tableau des fenêtres.
 			 * @param n   Nombre de fenêtres.
 			 */
 			virtual void SetViewports(const NkViewport *vps, uint32 n) = 0;
 			/**
+			 * @fn SetScissor
 			 * @brief Fixe le rectangle de découpe.
 			 * @param rect Rectangle en pixels.
 			 */
 			virtual void SetScissor(const NkRect2D &rect) = 0;
 			/**
+			 * @fn SetScissors
 			 * @brief Fixe plusieurs rectangles de découpe.
 			 * @param rects Tableau des rectangles.
 			 * @param n     Nombre de rectangles.
@@ -154,6 +182,7 @@ namespace nkentseu {
 			//   SetClearDepth(1.0f)             → buffer depth remis à 1.0 (loin)
 			// =========================================================================
 			/**
+			 * @fn SetClearColor
 			 * @brief Remplace la couleur d'effacement de la passe suivante ; à appeler avant BeginRenderPass.
 			 * @param r Rouge.
 			 * @param g Vert.
@@ -165,6 +194,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SetClearColor
 			 * @brief Remplace la couleur d'effacement (couleur en flottants).
 			 * @param color Couleur.
 			 */
@@ -173,6 +203,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SetClearColor
 			 * @brief Remplace la couleur d'effacement (couleur en octets, convertie en flottants).
 			 * @param color Couleur.
 			 */
@@ -181,6 +212,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SetClearDepth
 			 * @brief Remplace les valeurs d'effacement de profondeur et de gabarit ; à appeler avant BeginRenderPass.
 			 * @param depth   Profondeur (1 : le plus loin).
 			 * @param stencil Gabarit.
@@ -192,11 +224,13 @@ namespace nkentseu {
 			// Pipeline & Descriptors
 			// =========================================================================
 			/**
+			 * @fn BindGraphicsPipeline
 			 * @brief Lie un pipeline graphique pour les dessins qui suivent.
 			 * @param pipeline Pipeline.
 			 */
 			virtual void BindGraphicsPipeline(NkPipelineHandle pipeline) = 0;
 			/**
+			 * @fn BindComputePipeline
 			 * @brief Lie un pipeline de calcul pour les dispatchs qui suivent.
 			 * @param pipeline Pipeline.
 			 */
@@ -206,6 +240,7 @@ namespace nkentseu {
 			// set     : numéro de set (0=par frame, 1=par pass, 2=par material, 3=par objet)
 			// offsets : pour les descriptors dynamiques (UniformBufferDynamic)
 			/**
+			 * @fn BindDescriptorSet
 			 * @brief Lie un jeu de descripteurs (uniformes, textures, tampons de stockage).
 			 * @param set                Jeu de descripteurs.
 			 * @param setIndex           Numéro du jeu (usage courant : 0 image, 1 passe, 2 matériau, 3 objet).
@@ -218,6 +253,7 @@ namespace nkentseu {
 			// Push constants — données petites passées directement dans le command buffer
 			// Plus rapide que les uniform buffers pour les données qui changent par draw call
 			/**
+			 * @fn PushConstants
 			 * @brief Pousse quelques octets de constantes directement dans le tampon de commandes.
 			 * @param stages Étapes qui les lisent.
 			 * @param offset Décalage en octets.
@@ -232,6 +268,7 @@ namespace nkentseu {
 			// WriteBuffer s'execute dans l'ordre avec les BindDescriptorSet/Draw qui suivent
 			// (sinon l'ecriture immediate ecrase pour tous les drawcalls de la frame).
 			/**
+			 * @fn UpdateBuffer
 			 * @brief Programme l'écriture d'octets dans un tampon, dans l'ordre des commandes enregistrées.
 			 * @param buf       Tampon destination.
 			 * @param dstOffset Décalage dans le tampon.
@@ -246,6 +283,7 @@ namespace nkentseu {
 			// Vertex & Index Buffers
 			// =========================================================================
 			/**
+			 * @fn BindVertexBuffer
 			 * @brief Lie un tampon de sommets à un flux.
 			 * @param binding Numéro du flux.
 			 * @param buf     Tampon de sommets.
@@ -253,6 +291,7 @@ namespace nkentseu {
 			 */
 			virtual void BindVertexBuffer(uint32 binding, NkBufferHandle buf, uint64 offset = 0) = 0;
 			/**
+			 * @fn BindVertexBuffers
 			 * @brief Lie plusieurs tampons de sommets à des flux consécutifs.
 			 * @param firstBinding Numéro du premier flux.
 			 * @param bufs         Tableau des tampons.
@@ -262,6 +301,7 @@ namespace nkentseu {
 			virtual void BindVertexBuffers(uint32 firstBinding, const NkBufferHandle *bufs, const uint64 *offsets,
 										   uint32 count) = 0;
 			/**
+			 * @fn BindIndexBuffer
 			 * @brief Lie le tampon d'indices.
 			 * @param buf    Tampon d'indices.
 			 * @param fmt    Largeur des indices (16 ou 32 bits).
@@ -283,6 +323,7 @@ namespace nkentseu {
 			// supposant des listes de triangles -- c'est ce que le moteur
 			// soumet ; des lignes ou des points gonfleraient un peu le compte.
 			/**
+			 * @fn Draw
 			 * @brief Dessine des sommets non indexés, et compte l'appel dans Stats().
 			 * @param vertexCount   Nombre de sommets.
 			 * @param instanceCount Nombre d'instances.
@@ -299,6 +340,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DrawIndexed
 			 * @brief Dessine des sommets indexés, et compte l'appel dans Stats().
 			 * @param indexCount    Nombre d'indices.
 			 * @param instanceCount Nombre d'instances.
@@ -318,6 +360,7 @@ namespace nkentseu {
 			// Les arguments vivent sur le GPU : le CPU ne connait ni les
 			// sommets ni les triangles, on ne compte que les appels.
 			/**
+			 * @fn DrawIndirect
 			 * @brief Dessine avec des arguments lus par le GPU dans un tampon (NkDrawIndirectArgs).
 			 * @param argsBuffer Tampon des arguments.
 			 * @param offset     Décalage du premier jeu d'arguments.
@@ -332,6 +375,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DrawIndexedIndirect
 			 * @brief Dessine des sommets indexés avec des arguments lus par le GPU (NkDrawIndexedIndirectArgs).
 			 * @param argsBuffer Tampon des arguments.
 			 * @param offset     Décalage du premier jeu d'arguments.
@@ -347,17 +391,24 @@ namespace nkentseu {
 			// Compteurs de la frame en cours d'enregistrement. Remis a zero par
 			// le proprietaire du command buffer (NkRendererImpl::BeginFrame),
 			// lus a la fin de la frame pour remplir NkRendererStats.
-			/** @brief Compteurs de l'image en cours d'enregistrement : appels de dessin, triangles, sommets. */
+			/**
+			 * @struct NkCbStats
+			 * @brief Compteurs de l'image en cours d'enregistrement : appels de dessin, triangles, sommets.
+			 */
 			struct NkCbStats {
 					uint32 drawCalls = 0;
 					uint32 triangles = 0;
 					uint32 vertices = 0;
-					/** @brief Remet les trois compteurs à zéro. */
+					/**
+					 * @fn Reset
+					 * @brief Remet les trois compteurs à zéro.
+					 */
 					void Reset() {
 						drawCalls = triangles = vertices = 0;
 					}
 			};
 			/**
+			 * @fn Stats
 			 * @brief Donne les compteurs de dessin accumulés depuis le dernier ResetStats.
 			 * @return Une référence aux compteurs.
 			 * @note Le propriétaire du tampon les remet à zéro (NkRendererImpl::BeginFrame) et les lit en fin d'image.
@@ -365,13 +416,17 @@ namespace nkentseu {
 			const NkCbStats &Stats() const {
 				return mCbStats;
 			}
-			/** @brief Remet les compteurs de dessin à zéro. */
+			/**
+			 * @fn ResetStats
+			 * @brief Remet les compteurs de dessin à zéro.
+			 */
 			void ResetStats() {
 				mCbStats.Reset();
 			}
 
 			// Multi-draw indirect avec count GPU (DX12/Vulkan/Metal)
 			/**
+			 * @fn DrawIndirectCount
 			 * @brief Dessins indirects dont le nombre est lui aussi lu par le GPU (sans effet par défaut).
 			 * @param argsBuffer   Tampon des arguments.
 			 * @param argsOffset   Décalage des arguments.
@@ -387,6 +442,7 @@ namespace nkentseu {
 			// Compute dispatch
 			// =========================================================================
 			/**
+			 * @fn Dispatch
 			 * @brief Lance le pipeline de calcul lié sur une grille de groupes.
 			 * @param groupsX Nombre de groupes sur X.
 			 * @param groupsY Nombre de groupes sur Y.
@@ -395,6 +451,7 @@ namespace nkentseu {
 			virtual void Dispatch(uint32 groupsX, uint32 groupsY = 1, uint32 groupsZ = 1) = 0;
 
 			/**
+			 * @fn DispatchIndirect
 			 * @brief Lance le calcul avec un nombre de groupes lu par le GPU (NkDispatchIndirectArgs).
 			 * @param argsBuffer Tampon des arguments.
 			 * @param offset     Décalage des arguments.
@@ -405,6 +462,7 @@ namespace nkentseu {
 			// Copies
 			// =========================================================================
 			/**
+			 * @fn CopyBuffer
 			 * @brief Copie une plage d'un tampon dans un autre.
 			 * @param src    Tampon source.
 			 * @param dst    Tampon destination.
@@ -413,6 +471,7 @@ namespace nkentseu {
 			virtual void CopyBuffer(NkBufferHandle src, NkBufferHandle dst, const NkBufferCopyRegion &region) = 0;
 
 			/**
+			 * @fn CopyBufferToTexture
 			 * @brief Copie des pixels d'un tampon dans une texture.
 			 * @param src    Tampon source.
 			 * @param dst    Texture destination.
@@ -422,6 +481,7 @@ namespace nkentseu {
 											 const NkBufferTextureCopyRegion &region) = 0;
 
 			/**
+			 * @fn CopyTextureToBuffer
 			 * @brief Copie des pixels d'une texture dans un tampon.
 			 * @param src    Texture source.
 			 * @param dst    Tampon destination.
@@ -431,6 +491,7 @@ namespace nkentseu {
 											 const NkBufferTextureCopyRegion &region) = 0;
 
 			/**
+			 * @fn CopyTexture
 			 * @brief Copie une boîte d'une texture dans une autre, sans filtrage.
 			 * @param src    Texture source.
 			 * @param dst    Texture destination.
@@ -440,6 +501,7 @@ namespace nkentseu {
 
 			// Blit avec filtrage (resize, mip generation)
 			/**
+			 * @fn BlitTexture
 			 * @brief Copie une boîte d'une texture dans une autre avec filtrage (changement de taille, mips).
 			 * @param src    Texture source.
 			 * @param dst    Texture destination.
@@ -447,12 +509,13 @@ namespace nkentseu {
 			 * @param filter Filtre.
 			 */
 			virtual void BlitTexture(NkTextureHandle src, NkTextureHandle dst, const NkTextureCopyRegion &region,
-									 NkFilter filter = NkFilter::NK_LINEAR) = 0;
+									 NkFilter filter = NkFilter::NK_Filter_Linear) = 0;
 
 			// =========================================================================
 			// Resource barriers (transitions d'état)
 			// =========================================================================
 			/**
+			 * @fn Barrier
 			 * @brief Pose des barrières : fait passer tampons et textures d'un état à l'autre.
 			 * @param bufBarriers Barrières de tampons, ou nullptr.
 			 * @param bufCount    Nombre de barrières de tampons.
@@ -464,6 +527,7 @@ namespace nkentseu {
 
 			// Shortcut : une seule texture
 			/**
+			 * @fn TextureBarrier
 			 * @brief Raccourci : une barrière sur toute une texture.
 			 * @param tex    Texture.
 			 * @param before État avant.
@@ -472,19 +536,20 @@ namespace nkentseu {
 			 * @param dst    Étapes qui attendent.
 			 */
 			void TextureBarrier(NkTextureHandle tex, NkResourceState before, NkResourceState after,
-								NkPipelineStage src = NkPipelineStage::NK_ALL_COMMANDS,
-								NkPipelineStage dst = NkPipelineStage::NK_ALL_COMMANDS) {
+								NkPipelineStage src = NkPipelineStage::NK_PipelineStage_All_Commands,
+								NkPipelineStage dst = NkPipelineStage::NK_PipelineStage_All_Commands) {
 				NkTextureBarrier b{tex, before, after, src, dst};
 				Barrier(nullptr, 0, &b, 1);
 			}
 
 			// Shortcut : une seule barrière UAV (après compute write)
 			/**
+			 * @fn UAVBarrier
 			 * @brief Raccourci : barrière d'accès non ordonné sur un tampon, entre deux écritures de calcul.
 			 * @param buf Tampon.
 			 */
 			void UAVBarrier(NkBufferHandle buf) {
-				NkBufferBarrier b{buf, NkResourceState::NK_UNORDERED_ACCESS, NkResourceState::NK_UNORDERED_ACCESS};
+				NkBufferBarrier b{buf, NkResourceState::NK_ResourceState_Unordered_Access, NkResourceState::NK_ResourceState_Unordered_Access};
 				Barrier(&b, 1, nullptr, 0);
 			}
 
@@ -492,16 +557,18 @@ namespace nkentseu {
 			// Génération de mip-maps GPU
 			// =========================================================================
 			/**
+			 * @fn GenerateMipmaps
 			 * @brief Enregistre le calcul des mips d'une texture à partir du niveau 0.
 			 * @param texture Texture.
 			 * @param filter  Filtre de réduction.
 			 */
-			virtual void GenerateMipmaps(NkTextureHandle texture, NkFilter filter = NkFilter::NK_LINEAR) = 0;
+			virtual void GenerateMipmaps(NkTextureHandle texture, NkFilter filter = NkFilter::NK_Filter_Linear) = 0;
 
 			// =========================================================================
 			// Debug markers (RenderDoc, PIX, Xcode GPU Frame Capture)
 			// =========================================================================
 			/**
+			 * @fn BeginDebugGroup
 			 * @brief Ouvre un groupe nommé et coloré, visible dans les outils de capture (sans effet par défaut).
 			 * @param name Nom du groupe.
 			 * @param r    Rouge de l'étiquette.
@@ -511,11 +578,15 @@ namespace nkentseu {
 			virtual void BeginDebugGroup(const nk_char *name, float32 r = 1, float32 g = 1, float32 b = 1) {
 			}
 
-			/** @brief Ferme le groupe ouvert par BeginDebugGroup (sans effet par défaut). */
+			/**
+			 * @fn EndDebugGroup
+			 * @brief Ferme le groupe ouvert par BeginDebugGroup (sans effet par défaut).
+			 */
 			virtual void EndDebugGroup() {
 			}
 
 			/**
+			 * @fn InsertDebugLabel
 			 * @brief Pose une étiquette ponctuelle dans les outils de capture (sans effet par défaut).
 			 * @param name Texte de l'étiquette.
 			 */
@@ -537,6 +608,7 @@ namespace nkentseu {
 			// (NkICommandBuffer.cpp), comme celui de `ClearBuffer`, pour ne pas tirer
 			// NKLogger dans un en-tete inclus par une trentaine d'applications.
 			/**
+			 * @fn ClearTexture
 			 * @brief Efface une texture hors passe de rendu (textures de stockage).
 			 * @param texture    Texture.
 			 * @param value      Valeur d'effacement.
@@ -566,6 +638,7 @@ namespace nkentseu {
 			// faux. Un appelant qui a besoin de la garantie doit VERIFIER (temoin
 			// ecriture/relecture), pas se fier a la presence de la signature.
 			/**
+			 * @fn ClearBuffer
 			 * @brief Remplit une plage d'un tampon avec une valeur de 32 bits répétée.
 			 * @param buffer Tampon.
 			 * @param value  Valeur répétée.
@@ -582,6 +655,7 @@ namespace nkentseu {
 			// Timestamp queries (GPU timing)
 			// =========================================================================
 			/**
+			 * @fn WriteTimestamp
 			 * @brief Écrit un horodatage GPU dans une requête (sans effet par défaut).
 			 * @param queryIndex Numéro de la requête.
 			 */
@@ -589,6 +663,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ResetQueryPool
 			 * @brief Remet à zéro une plage de requêtes (sans effet par défaut).
 			 * @param firstQuery Première requête.
 			 * @param count      Nombre de requêtes.

@@ -756,10 +756,10 @@ bool Scene::Monter() {
 	od.width = largeur;
 	od.height = hauteur;
 	od.hasDepth = true;
-	// ⚠️ UNORM, PAS sRGB. Le DEFAUT du struct est NK_RGBA8_SRGB : il est contre
+	// ⚠️ UNORM, PAS sRGB. Le DEFAUT du struct est NK_GPUFormat_RGBA8_SRGB : il est contre
 	// nous. OpenGL n'encode pas comme les trois autres dorsaux, et l'attendu
 	// cesserait d'etre calculable.
-	od.colorFmt = NkGPUFormat::NK_RGBA8_UNORM;
+	od.colorFmt = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 	od.readable = true;
 	od.readback = true;
 	od.name = NkString("NkTerrainCheck");
@@ -773,13 +773,13 @@ bool Scene::Monter() {
 	device->WriteBuffer(ubo, &u, sizeof(u));
 
 	NkDescriptorSetLayoutDesc ld;
-	ld.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, RHIStage::NK_SLStage_All_Graphics);
+	ld.Add(0, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, RHIStage::NK_SLStage_All_Graphics);
 	setLayout = device->CreateDescriptorSetLayout(ld);
 	set = device->AllocateDescriptorSet(setLayout);
 	NkDescriptorWrite w{};
 	w.set = set;
 	w.binding = 0;
-	w.type = NkDescriptorType::NK_UNIFORM_BUFFER;
+	w.type = NkDescriptorType::NK_DescriptorType_Uniform_Buffer;
 	w.buffer = ubo;
 	w.bufferRange = sizeof(UboLumiere);
 	device->UpdateDescriptorSets(&w, 1);
@@ -793,13 +793,13 @@ bool Scene::Monter() {
 	NkGraphicsPipelineDesc pd;
 	pd.shader = rhi;
 	pd.vertexLayout.AddBinding(0, (uint32)sizeof(SommetRendu))
-		.AddAttribute(0, 0, NkGPUFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
-		.AddAttribute(1, 0, NkGPUFormat::NK_RGB32_FLOAT, 12, "NORMAL", 0);
+		.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+		.AddAttribute(1, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 12, "NORMAL", 0);
 	// Aucun cull : le sens d'enroulement n'est PAS ce que (t4) mesure, et un cull
 	// mal oriente rendrait une image entierement magenta sans le moindre message
 	// -- on lirait « le terrain ne se voit pas » pour un defaut de convention.
 	// L'enroulement, lui, est cale sur CreatePlaneMesh dans le .cpp du terrain.
-	pd.rasterizer.cullMode = NkCullMode::NK_NONE;
+	pd.rasterizer.cullMode = NkCullMode::NK_CullMode_None;
 	pd.depthStencil = NkDepthStencilDesc::Default();
 	pd.renderPass = cible.GetRP();
 	pd.descriptorSetLayouts.PushBack(setLayout);
@@ -817,10 +817,10 @@ bool Scene::Monter() {
 	NkGraphicsPipelineDesc ps;
 	ps.shader = rhiS;
 	ps.vertexLayout.AddBinding(0, (uint32)sizeof(SommetSplat))
-		.AddAttribute(0, 0, NkGPUFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
-		.AddAttribute(1, 0, NkGPUFormat::NK_RGB32_FLOAT, 12, "NORMAL", 0)
-		.AddAttribute(2, 0, NkGPUFormat::NK_RGBA32_FLOAT, 24, "COLOR", 0);
-	ps.rasterizer.cullMode = NkCullMode::NK_NONE;
+		.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+		.AddAttribute(1, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 12, "NORMAL", 0)
+		.AddAttribute(2, 0, NkGPUFormat::NK_GPUFormat_RGBA32_Float, 24, "COLOR", 0);
+	ps.rasterizer.cullMode = NkCullMode::NK_CullMode_None;
 	ps.depthStencil = NkDepthStencilDesc::Default();
 	ps.renderPass = cible.GetRP();
 	ps.descriptorSetLayouts.PushBack(setLayout);
@@ -847,7 +847,7 @@ bool Scene::RendreSplat(const SommetSplat *sommets, uint32 nbSommets, const uint
 	cmd->BindGraphicsPipeline(pipeSplat);
 	cmd->BindDescriptorSet(set, 0);
 	cmd->BindVertexBuffer(0, vbo);
-	cmd->BindIndexBuffer(ibo, NkIndexFormat::NK_UINT32);
+	cmd->BindIndexBuffer(ibo, NkIndexFormat::NK_IndexFormat_Uint32);
 	cmd->DrawIndexed(nbIndices);
 	cible.EndCapture(cmd);
 	cmd->End();
@@ -924,7 +924,7 @@ bool Scene::RendreEtCompter(const SommetRendu *sommets, uint32 nbSommets, const 
 		cmd->BindGraphicsPipeline(pipe);
 		cmd->BindDescriptorSet(set, 0);
 		cmd->BindVertexBuffer(0, vbo);
-		cmd->BindIndexBuffer(ibo, NkIndexFormat::NK_UINT32);
+		cmd->BindIndexBuffer(ibo, NkIndexFormat::NK_IndexFormat_Uint32);
 		cmd->DrawIndexed(nbIndices);
 	}
 	cible.EndCapture(cmd);
@@ -1042,7 +1042,7 @@ static void Projeter(const NkVector<NkVertex3D> &tv, const Vue &vue, NkVector<So
 		s.pos[1] = (vy[i] - cy) / hy * vue.k;
 		// Profondeur dans [0.05, 0.95] : a l'interieur de l'intervalle des DEUX
 		// conventions ([0,1] DirectX et [-1,1] OpenGL), donc jamais ecretee par
-		// l'une ni par l'autre. La comparaison est NK_LESS et l'effacement de
+		// l'une ni par l'autre. La comparaison est NK_CompareOp_Less et l'effacement de
 		// profondeur est 1.0 : le plus PROCHE (vd petit) gagne.
 		s.pos[2] = 0.05f + 0.90f * ((vd[i] - dmin) / dr);
 		s.nrm[0] = tv[i].normal.x;

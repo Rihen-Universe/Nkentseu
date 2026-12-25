@@ -909,10 +909,10 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	// â”€â”€ Vertex Layout
 	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 	NkVertexLayout vtxLayout;
-	vtxLayout.AddAttribute(0, 0, NkGPUFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
-		.AddAttribute(1, 0, NkGPUFormat::NK_RGB32_FLOAT, 3 * sizeof(float), "NORMAL", 0)
-		.AddAttribute(2, 0, NkGPUFormat::NK_RGB32_FLOAT, 6 * sizeof(float), "COLOR", 0)
-		.AddAttribute(3, 0, NkGPUFormat::NK_RG32_FLOAT, 9 * sizeof(float), "TEXCOORD", 0)
+	vtxLayout.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+		.AddAttribute(1, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 3 * sizeof(float), "NORMAL", 0)
+		.AddAttribute(2, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 6 * sizeof(float), "COLOR", 0)
+		.AddAttribute(3, 0, NkGPUFormat::NK_GPUFormat_RG32_Float, 9 * sizeof(float), "TEXCOORD", 0)
 		.AddBinding(0, sizeof(Vtx3D));
 
 	// â”€â”€ Render Pass swapchain (rÃ©cupÃ©rÃ© une fois, stable entre les frames) â”€â”€â”€â”€
@@ -948,11 +948,11 @@ int nkmain(const nkentseu::NkEntryState &state) {
 
 	// Descriptor set layout (binding 0 = UBO, binding 1 = shadow sampler, binding 2 = albedo sampler)
 	NkDescriptorSetLayoutDesc layoutDesc;
-	layoutDesc.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_All_Graphics);
+	layoutDesc.Add(0, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_All_Graphics);
 	if (shaderNeedsShadowSampler)
-		layoutDesc.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
+		layoutDesc.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
 	if (shaderNeedsAlbedoSampler)
-		layoutDesc.Add(2, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
+		layoutDesc.Add(2, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
 	logger.Info("[RHIFullDemo] Init step: create descriptor set layout begin\n");
 	NkDescSetHandle hLayout = device->CreateDescriptorSetLayout(layoutDesc);
 	logger.Info("[RHIFullDemo] Init step: create descriptor set layout done valid={0}\n", hLayout.IsValid() ? 1 : 0);
@@ -962,7 +962,7 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	NkGraphicsPipelineDesc pipeDesc;
 	pipeDesc.shader = hShader;
 	pipeDesc.vertexLayout = vtxLayout;
-	pipeDesc.topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+	pipeDesc.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 	pipeDesc.rasterizer = NkRasterizerDesc::Default();
 	pipeDesc.depthStencil = NkDepthStencilDesc::Default();
 	pipeDesc.blend = NkBlendDesc::Opaque();
@@ -1028,7 +1028,7 @@ int nkmain(const nkentseu::NkEntryState &state) {
 			NkDescriptorWrite w{};
 			w.set = hDescSet[i];
 			w.binding = 0;
-			w.type = NkDescriptorType::NK_UNIFORM_BUFFER;
+			w.type = NkDescriptorType::NK_DescriptorType_Uniform_Buffer;
 			w.buffer = hUBO[i];
 			w.bufferOffset = 0;
 			w.bufferRange = sizeof(UboData);
@@ -1043,17 +1043,17 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	if (wantsShadowResources) {
 		logger.Info("[RHIFullDemo] Shadow init begin ({0})\n", apiName);
 		NkTextureDesc shadowTexDesc =
-			NkTextureDesc::DepthStencil(kShadowSize, kShadowSize, NkGPUFormat::NK_D32_FLOAT, NkSampleCount::NK_S1);
-		shadowTexDesc.bindFlags = NkBindFlags::NK_DEPTH_STENCIL | NkBindFlags::NK_SHADER_RESOURCE;
+			NkTextureDesc::DepthStencil(kShadowSize, kShadowSize, NkGPUFormat::NK_GPUFormat_D32_Float, NkSampleCount::NK_SampleCount_S1);
+		shadowTexDesc.bindFlags = NkBindFlags::NK_BindFlags_Depth_Stencil | NkBindFlags::NK_BindFlags_Shader_Resource;
 		shadowTexDesc.debugName = "ShadowDepthTex";
 		logger.Info("[RHIFullDemo] Shadow create texture begin\n");
 		hShadowTex = device->CreateTexture(shadowTexDesc);
 		logger.Info("[RHIFullDemo] Shadow create texture done valid={0}\n", hShadowTex.IsValid() ? 1 : 0);
 
 		NkSamplerDesc shadowSamplerDesc = NkSamplerDesc::Shadow();
-		shadowSamplerDesc.magFilter = NkFilter::NK_LINEAR;
-		shadowSamplerDesc.minFilter = NkFilter::NK_LINEAR;
-		shadowSamplerDesc.mipFilter = NkMipFilter::NK_NONE;
+		shadowSamplerDesc.magFilter = NkFilter::NK_Filter_Linear;
+		shadowSamplerDesc.minFilter = NkFilter::NK_Filter_Linear;
+		shadowSamplerDesc.mipFilter = NkMipFilter::NK_MipFilter_None;
 		shadowSamplerDesc.minLod = 0.f;
 		shadowSamplerDesc.maxLod = 0.f;
 		logger.Info("[RHIFullDemo] Shadow create sampler begin\n");
@@ -1083,13 +1083,13 @@ int nkmain(const nkentseu::NkEntryState &state) {
 			}
 
 			NkVertexLayout shadowVtxLayout;
-			shadowVtxLayout.AddAttribute(0, 0, NkGPUFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
+			shadowVtxLayout.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
 				.AddBinding(0, sizeof(Vtx3D));
 
 			NkGraphicsPipelineDesc shadowPipeDesc{};
 			shadowPipeDesc.shader = hShadowShader;
 			shadowPipeDesc.vertexLayout = shadowVtxLayout;
-			shadowPipeDesc.topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+			shadowPipeDesc.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 			shadowPipeDesc.rasterizer = NkRasterizerDesc::ShadowMap();
 			shadowPipeDesc.depthStencil = NkDepthStencilDesc::Default();
 			shadowPipeDesc.blend = NkBlendDesc::Opaque();
@@ -1107,10 +1107,10 @@ int nkmain(const nkentseu::NkEntryState &state) {
 				NkDescriptorWrite sw{};
 				sw.set = hDescSet[i];
 				sw.binding = 1;
-				sw.type = NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER;
+				sw.type = NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler;
 				sw.texture = hShadowTex;
 				sw.sampler = hShadowSampler;
-				sw.textureLayout = NkResourceState::NK_DEPTH_READ;
+				sw.textureLayout = NkResourceState::NK_ResourceState_Depth_Read;
 				logger.Info("[RHIFullDemo] Shadow update desc set[{0}] begin\n", i);
 				device->UpdateDescriptorSets(&sw, 1);
 				logger.Info("[RHIFullDemo] Shadow update desc set[{0}] done\n", i);
@@ -1223,8 +1223,8 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	}
 	if (loadedTextureImage.IsValid()) {
 		NkTextureDesc albedoDesc = NkTextureDesc::Tex2D(
-			(uint32)loadedTextureImage.Width(), (uint32)loadedTextureImage.Height(), NkGPUFormat::NK_RGBA8_UNORM, 1);
-		albedoDesc.bindFlags = NkBindFlags::NK_SHADER_RESOURCE;
+			(uint32)loadedTextureImage.Width(), (uint32)loadedTextureImage.Height(), NkGPUFormat::NK_GPUFormat_RGBA8_Unorm, 1);
+		albedoDesc.bindFlags = NkBindFlags::NK_BindFlags_Shader_Resource;
 		hAlbedoTex = device->CreateTexture(albedoDesc);
 		if (hAlbedoTex.IsValid()) {
 			if (!device->WriteTexture(hAlbedoTex, loadedTextureImage.Pixels(), (uint32)loadedTextureImage.Stride())) {
@@ -1232,12 +1232,12 @@ int nkmain(const nkentseu::NkEntryState &state) {
 			}
 		}
 		NkSamplerDesc albedoSamplerDesc{};
-		albedoSamplerDesc.magFilter = NkFilter::NK_LINEAR;
-		albedoSamplerDesc.minFilter = NkFilter::NK_LINEAR;
-		albedoSamplerDesc.mipFilter = NkMipFilter::NK_NONE;
-		albedoSamplerDesc.addressU = NkAddressMode::NK_CLAMP_TO_EDGE;
-		albedoSamplerDesc.addressV = NkAddressMode::NK_CLAMP_TO_EDGE;
-		albedoSamplerDesc.addressW = NkAddressMode::NK_CLAMP_TO_EDGE;
+		albedoSamplerDesc.magFilter = NkFilter::NK_Filter_Linear;
+		albedoSamplerDesc.minFilter = NkFilter::NK_Filter_Linear;
+		albedoSamplerDesc.mipFilter = NkMipFilter::NK_MipFilter_None;
+		albedoSamplerDesc.addressU = NkAddressMode::NK_AddressMode_Clamp_To_Edge;
+		albedoSamplerDesc.addressV = NkAddressMode::NK_AddressMode_Clamp_To_Edge;
+		albedoSamplerDesc.addressW = NkAddressMode::NK_AddressMode_Clamp_To_Edge;
 		hAlbedoSampler = device->CreateSampler(albedoSamplerDesc);
 		for (int i = 0; i < 3; ++i) {
 			if (!shaderNeedsAlbedoSampler) {
@@ -1249,10 +1249,10 @@ int nkmain(const nkentseu::NkEntryState &state) {
 			NkDescriptorWrite tw{};
 			tw.set = hDescSet[i];
 			tw.binding = 2;
-			tw.type = NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER;
+			tw.type = NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler;
 			tw.texture = hAlbedoTex;
 			tw.sampler = hAlbedoSampler;
-			tw.textureLayout = NkResourceState::NK_SHADER_READ;
+			tw.textureLayout = NkResourceState::NK_ResourceState_Shader_Read;
 			device->UpdateDescriptorSets(&tw, 1);
 		}
 	}
@@ -1429,7 +1429,7 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	}
 	// â”€â”€ Command Buffer
 	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-	NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_GRAPHICS);
+	NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Graphics);
 	if (!cmd || !cmd->IsValid()) {
 		logger.Info("[RHIFullDemo] Ã‰chec crÃ©ation command buffer\n");
 		NkDeviceFactory::Destroy(device);
@@ -1680,10 +1680,10 @@ int nkmain(const nkentseu::NkEntryState &state) {
 			if (shadowPassBegan && hShadowTex.IsValid()) {
 				NkTextureBarrier shadowBarrier{};
 				shadowBarrier.texture = hShadowTex;
-				shadowBarrier.stateBefore = NkResourceState::NK_DEPTH_WRITE;
-				shadowBarrier.stateAfter = NkResourceState::NK_DEPTH_READ;
-				shadowBarrier.srcStage = NkPipelineStage::NK_LATE_FRAGMENT;
-				shadowBarrier.dstStage = NkPipelineStage::NK_FRAGMENT_SHADER;
+				shadowBarrier.stateBefore = NkResourceState::NK_ResourceState_Depth_Write;
+				shadowBarrier.stateAfter = NkResourceState::NK_ResourceState_Depth_Read;
+				shadowBarrier.srcStage = NkPipelineStage::NK_PipelineStage_Late_Fragment;
+				shadowBarrier.dstStage = NkPipelineStage::NK_PipelineStage_Fragment_Shader;
 				cmd->Barrier(nullptr, 0, &shadowBarrier, 1);
 			}
 		}

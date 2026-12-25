@@ -763,7 +763,7 @@ int nkmain(const NkEntryState &state) {
 	// Format GLOBAL du swapchain (cross-API : GL/VK/DX). UNORM = couleur affichée telle
 	// quelle (comme OpenGL/DX) → rendu identique cross-backend. SRGB = encode gamma auto.
 	// Une seule ligne pour tous les backends.
-	devInfo.context.swapchainFormat = NkSwapchainFormat::NK_SWAPCHAIN_BGRA8_UNORM;
+	devInfo.context.swapchainFormat = NkSwapchainFormat::NK_SwapchainFormat_BGRA8_Unorm;
 
 	NkIDevice *device = NkDeviceFactory::Create(devInfo);
 	if (!device || !device->IsValid()) {
@@ -1228,7 +1228,7 @@ int nkmain(const NkEntryState &state) {
 				od.width = rw;
 				od.height = rh;
 				od.hasDepth = false;
-				od.colorFmt = ::nkentseu::NkGPUFormat::NK_RGBA8_UNORM;
+				od.colorFmt = ::nkentseu::NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 				od.readback = false; // le readback passe par NkFrameCapture
 				od.name = "nk_record";
 				renderer::NkFrameCaptureDesc fd;
@@ -1316,7 +1316,7 @@ int nkmain(const NkEntryState &state) {
 				od.width = ctx.width;
 				od.height = ctx.height;
 				od.hasDepth = false;
-				od.colorFmt = ::nkentseu::NkGPUFormat::NK_RGBA8_UNORM;
+				od.colorFmt = ::nkentseu::NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 				od.readback = true;
 				od.name = "nk_capture";
 				if (captureTarget.Init(device, renderer->GetTextures(), od)) {

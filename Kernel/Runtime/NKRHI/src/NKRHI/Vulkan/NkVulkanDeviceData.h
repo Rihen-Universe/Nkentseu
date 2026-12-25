@@ -61,7 +61,10 @@ namespace nkentseu {
 	// =============================================================================
 	// Allocateur mémoire Vulkan simplifié (sans VMA)
 	// =============================================================================
-	/** @brief Ancienne copie de NkVkAllocation (voir NkVulkanDevice.h) : un bloc de mémoire Vulkan et sa projection. */
+	/**
+	 * @struct NkVkAllocation
+	 * @brief Ancienne copie de NkVkAllocation (voir NkVulkanDevice.h) : un bloc de mémoire Vulkan et sa projection.
+	 */
 	struct NkVkAllocation {
 			VkDeviceMemory memory = VK_NULL_HANDLE;
 			VkDeviceSize offset = 0;
@@ -72,15 +75,21 @@ namespace nkentseu {
 	// =============================================================================
 	// Objets internes
 	// =============================================================================
-	/** @brief Ancienne copie de NkVkBuffer (voir NkVulkanDevice.h). */
+	/**
+	 * @struct NkVkBuffer
+	 * @brief Ancienne copie de NkVkBuffer (voir NkVulkanDevice.h).
+	 */
 	struct NkVkBuffer {
 			VkBuffer buffer = VK_NULL_HANDLE;
 			NkVkAllocation alloc;
 			NkBufferDesc desc;
-			NkResourceState state = NkResourceState::NK_COMMON;
+			NkResourceState state = NkResourceState::NK_ResourceState_Common;
 	};
 
-	/** @brief Ancienne copie de NkVkTexture (voir NkVulkanDevice.h). */
+	/**
+	 * @struct NkVkTexture
+	 * @brief Ancienne copie de NkVkTexture (voir NkVulkanDevice.h).
+	 */
 	struct NkVkTexture {
 			VkImage image = VK_NULL_HANDLE;
 			VkImageView view = VK_NULL_HANDLE;
@@ -90,14 +99,23 @@ namespace nkentseu {
 			bool isSwapchain = false;
 	};
 
-	/** @brief Ancienne copie de NkVkSampler (voir NkVulkanDevice.h). */
+	/**
+	 * @struct NkVkSampler
+	 * @brief Ancienne copie de NkVkSampler (voir NkVulkanDevice.h).
+	 */
 	struct NkVkSampler {
 			VkSampler sampler = VK_NULL_HANDLE;
 	};
 
-	/** @brief Ancienne copie de NkVkShader (voir NkVulkanDevice.h), avec un NkString pour le point d'entrée. */
+	/**
+	 * @struct NkVkShader
+	 * @brief Ancienne copie de NkVkShader (voir NkVulkanDevice.h), avec un NkString pour le point d'entrée.
+	 */
 	struct NkVkShader {
-			/** @brief Un étage : son module, son type, et le nom de son point d'entrée. */
+			/**
+			 * @struct Stage
+			 * @brief Un étage : son module, son type, et le nom de son point d'entrée.
+			 */
 			struct Stage {
 					VkShaderModule module = VK_NULL_HANDLE;
 					VkShaderStageFlagBits stage{};
@@ -107,7 +125,10 @@ namespace nkentseu {
 			NkVector<Stage> stages;
 	};
 
-	/** @brief Ancienne copie de NkVkPipeline, sans les variantes MSAA (voir NkVulkanDevice.h). */
+	/**
+	 * @struct NkVkPipeline
+	 * @brief Ancienne copie de NkVkPipeline, sans les variantes MSAA (voir NkVulkanDevice.h).
+	 */
 	struct NkVkPipeline {
 			VkPipeline pipeline = VK_NULL_HANDLE;
 			VkPipelineLayout layout = VK_NULL_HANDLE;
@@ -115,31 +136,46 @@ namespace nkentseu {
 			bool isCompute = false;
 	};
 
-	/** @brief Ancienne copie de NkVkRenderPass (voir NkVulkanDevice.h). */
+	/**
+	 * @struct NkVkRenderPass
+	 * @brief Ancienne copie de NkVkRenderPass (voir NkVulkanDevice.h).
+	 */
 	struct NkVkRenderPass {
 			VkRenderPass renderPass = VK_NULL_HANDLE;
 			NkRenderPassDesc desc;
 	};
 
-	/** @brief Ancienne copie de NkVkFramebuffer, sans le suivi des cibles (voir NkVulkanDevice.h). */
+	/**
+	 * @struct NkVkFramebuffer
+	 * @brief Ancienne copie de NkVkFramebuffer, sans le suivi des cibles (voir NkVulkanDevice.h).
+	 */
 	struct NkVkFramebuffer {
 			VkFramebuffer framebuffer = VK_NULL_HANDLE;
 			uint32 w = 0, h = 0;
 	};
 
-	/** @brief Ancienne copie de NkVkDescSetLayout (voir NkVulkanDevice.h). */
+	/**
+	 * @struct NkVkDescSetLayout
+	 * @brief Ancienne copie de NkVkDescSetLayout (voir NkVulkanDevice.h).
+	 */
 	struct NkVkDescSetLayout {
 			VkDescriptorSetLayout layout = VK_NULL_HANDLE;
 			NkDescriptorSetLayoutDesc desc;
 	};
 
-	/** @brief Ancienne copie de NkVkDescSet, sans le suivi des liaisons (voir NkVulkanDevice.h). */
+	/**
+	 * @struct NkVkDescSet
+	 * @brief Ancienne copie de NkVkDescSet, sans le suivi des liaisons (voir NkVulkanDevice.h).
+	 */
 	struct NkVkDescSet {
 			VkDescriptorSet set = VK_NULL_HANDLE;
 			uint64 layoutId = 0;
 	};
 
-	/** @brief Ancienne copie de NkVkFenceObj (voir NkVulkanDevice.h). */
+	/**
+	 * @struct NkVkFenceObj
+	 * @brief Ancienne copie de NkVkFenceObj (voir NkVulkanDevice.h).
+	 */
 	struct NkVkFenceObj {
 			VkFence fence = VK_NULL_HANDLE;
 	};
@@ -147,7 +183,10 @@ namespace nkentseu {
 	// =============================================================================
 	// Frame data (triple buffering)
 	// =============================================================================
-	/** @brief Ancienne copie de NkVkFrameData (voir NkVulkanDevice.h) : ce qui appartient à une image en vol. */
+	/**
+	 * @struct NkVkFrameData
+	 * @brief Ancienne copie de NkVkFrameData (voir NkVulkanDevice.h) : ce qui appartient à une image en vol.
+	 */
 	struct NkVkFrameData {
 			VkCommandPool cmdPool = VK_NULL_HANDLE;
 			VkCommandBuffer cmdBuffer = VK_NULL_HANDLE;
@@ -161,6 +200,7 @@ namespace nkentseu {
 	// Données principales du device
 	// =============================================================================
 	/**
+	 * @struct NkVulkanDeviceData
 	 * @brief L'ancien regroupement de l'état d'un périphérique Vulkan (instance, files, chaîne, synchronisation).
 	 * @note Utilisé par aucun fichier : NkVulkanDevice garde cet état dans ses propres membres.
 	 */

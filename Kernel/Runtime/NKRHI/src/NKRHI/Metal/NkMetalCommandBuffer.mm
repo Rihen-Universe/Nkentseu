@@ -122,9 +122,9 @@ namespace nkentseu {
 	// =============================================================================
 	static MTLLoadAction NkMtlLoad(NkLoadOp op) {
 		switch (op) {
-			case NkLoadOp::NK_LOAD:
+			case NkLoadOp::NK_LoadOp_Load:
 				return MTLLoadActionLoad;
-			case NkLoadOp::NK_DONT_CARE:
+			case NkLoadOp::NK_LoadOp_Dont_Care:
 				return MTLLoadActionDontCare;
 			default:
 				return MTLLoadActionClear;
@@ -132,11 +132,11 @@ namespace nkentseu {
 	}
 
 	static MTLStoreAction NkMtlStore(NkStoreOp op) {
-		return op == NkStoreOp::NK_DONT_CARE ? MTLStoreActionDontCare : MTLStoreActionStore;
+		return op == NkStoreOp::NK_StoreOp_Dont_Care ? MTLStoreActionDontCare : MTLStoreActionStore;
 	}
 
 	// (2026-09-30) La passe suit enfin son NkRenderPassDesc : avant, TOUT
-	// attachement etait efface (une passe NK_LOAD -- l'overlay 2D sur la scene --
+	// attachement etait efface (une passe NK_LoadOp_Load -- l'overlay 2D sur la scene --
 	// effacait ce qui la precedait) et la profondeur jetee a la fin (l'atlas
 	// d'ombre ne survivait pas a sa propre passe). La passe vient de `rpH`, sinon
 	// de celle donnee a la creation du framebuffer (convention Vulkan de NKRHI) ;
@@ -443,7 +443,7 @@ namespace nkentseu {
 	void NkMetalCommandBuffer::BindIndexBuffer(NkBufferHandle buf, NkIndexFormat fmt, uint64 off) {
 		mCurrentIndexBuffer = mDev->GetMTLBuffer(buf.id);
 		mIndexOffset = off;
-		mIndexUint32 = (fmt == NkIndexFormat::NK_UINT32);
+		mIndexUint32 = (fmt == NkIndexFormat::NK_IndexFormat_Uint32);
 	}
 
 	// =============================================================================

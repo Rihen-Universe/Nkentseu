@@ -606,21 +606,21 @@ int nkmain(const NkEntryState &state) {
 	//   AddAttribute(location, binding, format, offset)
 	//     location = numéro de layout dans le shader (layout(location = N))
 	//     binding  = quel vertex buffer (0 = premier buffer lié)
-	//     format   = type de données (NK_RG32_FLOAT = 2 floats, …)
+	//     format   = type de données (NK_GPUFormat_RG32_Float = 2 floats, …)
 	//     offset   = décalage en octets dans la structure Vertex
 	//
 	//   AddBinding(binding, stride)
 	//     stride = taille totale d'un vertex en octets (sizeof(Vertex))
 	//
 	// TODO (étudiant) : si vous ajoutez un attribut UV (texture), ajoutez
-	//   .AddAttribute(2, 0, NkGPUFormat::NK_RG32_FLOAT, offsetof(Vertex, uv))
+	//   .AddAttribute(2, 0, NkGPUFormat::NK_GPUFormat_RG32_Float, offsetof(Vertex, uv))
 	// ⚠️ Les noms sémantiques ("POSITION", "COLOR") sont obligatoires pour DX11/DX12 :
 	//    ils correspondent aux attributs HLSL ( float2 pos : POSITION; float3 col : COLOR; ).
 	//    Pour OpenGL/Vulkan, ils sont ignorés mais ne causent pas d'erreur.
 	NkVertexLayout vertexLayout;
 	vertexLayout
-		.AddAttribute(0, 0, NkGPUFormat::NK_RG32_FLOAT, offsetof(Vertex, position), "POSITION", 0) // position (vec2)
-		.AddAttribute(1, 0, NkGPUFormat::NK_RGB32_FLOAT, offsetof(Vertex, color), "COLOR", 0)	   // couleur  (vec3)
+		.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RG32_Float, offsetof(Vertex, position), "POSITION", 0) // position (vec2)
+		.AddAttribute(1, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, offsetof(Vertex, color), "COLOR", 0)	   // couleur  (vec3)
 		.AddBinding(0, sizeof(Vertex));															   // stride = 20 octets
 
 	// =========================================================================
@@ -636,7 +636,7 @@ int nkmain(const NkEntryState &state) {
 	//                   uniquement les arêtes du triangle.
 	//
 	// ⚠️ FACE CULLING : NkRasterizerDesc::Default() active le back-face culling
-	//    avec frontFace=NK_CCW (anti-horaire vu de face). Si vos vertices sont en
+	//    avec frontFace=NK_FrontFace_CCW (anti-horaire vu de face). Si vos vertices sont en
 	//    ordre horaire (CW), le triangle est invisible ! Deux solutions :
 	//      1. NkRasterizerDesc::NoCull()   → désactiver le culling (simple)
 	//      2. Réordonner les vertices en CCW (gauche→droite→haut)
@@ -644,7 +644,7 @@ int nkmain(const NkEntryState &state) {
 	NkGraphicsPipelineDesc pipelineDesc;
 	pipelineDesc.shader = gpuShader;
 	pipelineDesc.vertexLayout = vertexLayout;
-	pipelineDesc.topology = NkPrimitiveTopology::NK_TRIANGLE_LIST; // 3 vertices = 1 triangle
+	pipelineDesc.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List; // 3 vertices = 1 triangle
 	pipelineDesc.rasterizer = NkRasterizerDesc::NoCull();		   // pas de culling → triangle toujours visible
 	pipelineDesc.depthStencil = NkDepthStencilDesc::NoDepth();	   // pas de test de profondeur
 	pipelineDesc.blend = NkBlendDesc::Opaque();					   // pas de transparence
@@ -670,7 +670,7 @@ int nkmain(const NkEntryState &state) {
 	//
 	// TODO (étudiant) : si vous avez plusieurs passes de rendu (shadow + main),
 	//                   acquérez deux command buffers distincts.
-	NkCommandPool cmdPool(device, NkCommandBufferType::NK_GRAPHICS);
+	NkCommandPool cmdPool(device, NkCommandBufferType::NK_CommandBufferType_Graphics);
 
 	// =========================================================================
 	// ÉTAPE 10 : Enregistrement des callbacks d'événements

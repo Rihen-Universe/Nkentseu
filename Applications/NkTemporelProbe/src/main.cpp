@@ -338,7 +338,7 @@ int main(int argc, char **argv) {
 	// ⚠️ UNORM, PAS le defaut sRGB du struct : OpenGL n'encode pas en sRGB comme
 	// les trois autres dorsaux, et un attendu cesserait d'etre comparable si ce
 	// banc changeait un jour de dorsal.
-	od.colorFmt = NkGPUFormat::NK_RGBA8_UNORM;
+	od.colorFmt = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 	od.readable = true;
 	od.readback = true;
 	od.name = NkString("NkTemporelProbe");

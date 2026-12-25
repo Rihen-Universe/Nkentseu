@@ -315,15 +315,15 @@ namespace nkentseu {
 			n[i] = (char)((v[i] >= 'A' && v[i] <= 'Z') ? v[i] + 32 : v[i]);
 		NkGpuSelectionDesc &gpu = init.context.gpu;
 		if (!strcmp(n, "nvidia")) {
-			gpu.vendorPreference = NkGpuVendor::NK_NVIDIA;
+			gpu.vendorPreference = NkGpuVendor::NK_GpuVendor_Nvidia;
 		} else if (!strcmp(n, "amd")) {
-			gpu.vendorPreference = NkGpuVendor::NK_AMD;
+			gpu.vendorPreference = NkGpuVendor::NK_GpuVendor_Amd;
 		} else if (!strcmp(n, "intel")) {
-			gpu.vendorPreference = NkGpuVendor::NK_INTEL;
+			gpu.vendorPreference = NkGpuVendor::NK_GpuVendor_Intel;
 		} else if (!strcmp(n, "dediee") || !strcmp(n, "performance") || !strcmp(n, "discrete")) {
-			gpu.preference = NkGpuPreference::NK_HIGH_PERFORMANCE;
+			gpu.preference = NkGpuPreference::NK_GpuPreference_High_Performance;
 		} else if (!strcmp(n, "integree") || !strcmp(n, "economie") || !strcmp(n, "integrated")) {
-			gpu.preference = NkGpuPreference::NK_LOW_POWER;
+			gpu.preference = NkGpuPreference::NK_GpuPreference_Low_Power;
 		} else if (n[0] >= '0' && n[0] <= '9') {
 			int32 index = 0;
 			for (uint32 i = 0; n[i] >= '0' && n[i] <= '9' && i < 6; ++i)

@@ -186,7 +186,7 @@ namespace nkentseu {
 	void NkComputeContext::BindBuffer(uint32 binding, NkBufferHandle buf, uint64 offset, uint64 range) {
 		NkBoundResource r;
 		r.binding = binding;
-		r.type = NkDescriptorType::NK_STORAGE_BUFFER;
+		r.type = NkDescriptorType::NK_DescriptorType_Storage_Buffer;
 		r.buffer = buf;
 		r.bufOffset = offset;
 		r.bufRange = range;
@@ -198,7 +198,7 @@ namespace nkentseu {
 	void NkComputeContext::BindUniformBuffer(uint32 binding, NkBufferHandle buf, uint64 offset, uint64 range) {
 		NkBoundResource r;
 		r.binding = binding;
-		r.type = NkDescriptorType::NK_UNIFORM_BUFFER;
+		r.type = NkDescriptorType::NK_DescriptorType_Uniform_Buffer;
 		r.buffer = buf;
 		r.bufOffset = offset;
 		r.bufRange = range;
@@ -210,7 +210,7 @@ namespace nkentseu {
 	void NkComputeContext::BindStorageTexture(uint32 binding, NkTextureHandle tex) {
 		NkBoundResource r;
 		r.binding = binding;
-		r.type = NkDescriptorType::NK_STORAGE_TEXTURE;
+		r.type = NkDescriptorType::NK_DescriptorType_Storage_Texture;
 		r.texture = tex;
 		mPendingBindings.PushBack(r);
 		mBindingsDirty = true;
@@ -220,7 +220,7 @@ namespace nkentseu {
 	void NkComputeContext::BindSampledTexture(uint32 binding, NkTextureHandle tex, NkSamplerHandle sampler) {
 		NkBoundResource r;
 		r.binding = binding;
-		r.type = NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER;
+		r.type = NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler;
 		r.texture = tex;
 		r.sampler = sampler;
 		mPendingBindings.PushBack(r);
@@ -300,23 +300,23 @@ namespace nkentseu {
 	void NkComputeContext::UAVBarrier(NkTextureHandle tex) {
 		if (!mCmd)
 			return;
-		NkTextureBarrier b{tex, NkResourceState::NK_UNORDERED_ACCESS, NkResourceState::NK_UNORDERED_ACCESS,
-						   NkPipelineStage::NK_COMPUTE_SHADER, NkPipelineStage::NK_COMPUTE_SHADER};
+		NkTextureBarrier b{tex, NkResourceState::NK_ResourceState_Unordered_Access, NkResourceState::NK_ResourceState_Unordered_Access,
+						   NkPipelineStage::NK_PipelineStage_Compute_Shader, NkPipelineStage::NK_PipelineStage_Compute_Shader};
 		mCmd->Barrier(nullptr, 0, &b, 1);
 	}
 
 	void NkComputeContext::TransitionForCompute(NkTextureHandle tex, NkResourceState before) {
 		if (!mCmd)
 			return;
-		mCmd->TextureBarrier(tex, before, NkResourceState::NK_UNORDERED_ACCESS, NkPipelineStage::NK_ALL_COMMANDS,
-							 NkPipelineStage::NK_COMPUTE_SHADER);
+		mCmd->TextureBarrier(tex, before, NkResourceState::NK_ResourceState_Unordered_Access, NkPipelineStage::NK_PipelineStage_All_Commands,
+							 NkPipelineStage::NK_PipelineStage_Compute_Shader);
 	}
 
 	void NkComputeContext::TransitionForGraphics(NkTextureHandle tex, NkResourceState after) {
 		if (!mCmd)
 			return;
-		mCmd->TextureBarrier(tex, NkResourceState::NK_UNORDERED_ACCESS, after, NkPipelineStage::NK_COMPUTE_SHADER,
-							 NkPipelineStage::NK_ALL_COMMANDS);
+		mCmd->TextureBarrier(tex, NkResourceState::NK_ResourceState_Unordered_Access, after, NkPipelineStage::NK_PipelineStage_Compute_Shader,
+							 NkPipelineStage::NK_PipelineStage_All_Commands);
 	}
 
 	void NkComputeContext::FullBarrier() {
@@ -338,7 +338,7 @@ namespace nkentseu {
 
 		// NkSubmitInfo uses raw pointer arrays — build local arrays on the stack.
 		NkICommandBuffer *cbs[] = {cmd};
-		static const NkPipelineStage kComputeStage = NkPipelineStage::NK_COMPUTE_SHADER;
+		static const NkPipelineStage kComputeStage = NkPipelineStage::NK_PipelineStage_Compute_Shader;
 
 		NkSubmitInfo submit{};
 		submit.commandBuffers = cbs;
@@ -357,7 +357,7 @@ namespace nkentseu {
 
 		// Soumet sur la queue compute dédiée si disponible, sinon queue principale
 		if (SupportsAsyncCompute()) {
-			mDevice->SubmitOnQueue(NkQueueType::NK_COMPUTE, submit);
+			mDevice->SubmitOnQueue(NkQueueType::NK_QueueType_Compute, submit);
 		} else {
 			mDevice->Submit(submit.commandBuffers, submit.commandBufferCount, submit.fence);
 		}

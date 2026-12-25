@@ -26,9 +26,9 @@ namespace nkentseu {
 
 		// Alias de compatibilité mis en commentaire au renommage des valeurs (NK_<Type>_<Mots>, 24/12/2026) :
 		// ils valaient la valeur principale, dont ils prennent désormais le nom.
-		// Core = NK_GL_PROFILE_CORE,
-		// Compatibility = NK_GL_PROFILE_COMPATIBILITY,
-		// ES = NK_GL_PROFILE_ES
+		// Core = NK_GLProfile_Core,
+		// Compatibility = NK_GLProfile_Compatibility,
+		// ES = NK_GLProfile_ES
 	};
 
 	/**
@@ -47,11 +47,11 @@ namespace nkentseu {
 
 		// Alias de compatibilité mis en commentaire au renommage des valeurs (NK_<Type>_<Mots>, 24/12/2026) :
 		// ils valaient la valeur principale, dont ils prennent désormais le nom.
-		// NoneFlag = NK_GL_CONTEXT_FLAG_NONE,
-		// Debug = NK_GL_CONTEXT_FLAG_DEBUG,
-		// ForwardCompat = NK_GL_CONTEXT_FLAG_FORWARD_COMPAT,
-		// RobustAccess = NK_GL_CONTEXT_FLAG_ROBUST_ACCESS,
-		// NoError = NK_GL_CONTEXT_FLAG_NO_ERROR
+		// NoneFlag = NK_GLContextFlags_None,
+		// Debug = NK_GLContextFlags_Debug,
+		// ForwardCompat = NK_GLContextFlags_Forward_Compat,
+		// RobustAccess = NK_GLContextFlags_Robust_Access,
+		// NoError = NK_GLContextFlags_No_Error
 	};
 
 	/**
@@ -90,9 +90,9 @@ namespace nkentseu {
 
 		// Alias de compatibilité mis en commentaire au renommage des valeurs (NK_<Type>_<Mots>, 24/12/2026) :
 		// ils valaient la valeur principale, dont ils prennent désormais le nom.
-		// Immediate = NK_GL_SWAP_IMMEDIATE,
-		// VSync = NK_GL_SWAP_VSYNC,
-		// AdaptiveVSync = NK_GL_SWAP_ADAPTIVE_VSYNC
+		// Immediate = NK_GLSwapInterval_Immediate,
+		// VSync = NK_GLSwapInterval_VSync,
+		// AdaptiveVSync = NK_GLSwapInterval_Adaptive_VSync
 	};
 
 	/**

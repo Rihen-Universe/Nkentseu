@@ -341,8 +341,8 @@ void main() {
 			// VBO dynamique
 			NkBufferDesc vbd;
 			vbd.sizeBytes = maxVerts * sizeof(NkVertex2D);
-			vbd.usage = NkResourceUsage::NK_UPLOAD;
-			vbd.type = NkBufferType::NK_VERTEX;
+			vbd.usage = NkResourceUsage::NK_ResourceUsage_Upload;
+			vbd.type = NkBufferType::NK_BufferType_Vertex;
 			mVBO = mDevice->CreateBuffer(vbd);
 			if (!mVBO.IsValid())
 				return false;
@@ -362,8 +362,8 @@ void main() {
 			{
 				NkBufferDesc ibd;
 				ibd.sizeBytes = maxIdx * sizeof(uint32);
-				ibd.type = NkBufferType::NK_INDEX;
-				ibd.usage = NkResourceUsage::NK_IMMUTABLE;
+				ibd.type = NkBufferType::NK_BufferType_Index;
+				ibd.usage = NkResourceUsage::NK_ResourceUsage_Immutable;
 				ibd.initialData = idata.Data();
 				mIBO = mDevice->CreateBuffer(ibd);
 			}
@@ -371,18 +371,18 @@ void main() {
 			// Descriptor set : binding 0 = atlas texture, binding 1 = Lights2D UBO,
 			// bindings 2..9 = cookies textures (8 slots max). Tous au stage ALL.
 			NkDescriptorSetLayoutDesc texLayout;
-			texLayout.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(1, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			texLayout.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(1, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 			for (uint32 i = 0; i < kMaxCookies2D; i++) {
-				texLayout.Add(2 + i, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER,
+				texLayout.Add(2 + i, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
 							  ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 			}
 			// E.5 : binding 10 = Shadows2D UBO (occluders cercles)
 			// E.7a : binding 11 = ShadowsAABB2D UBO (occluders AABB)
 			// E.7c : binding 12 = normal map (sampler2D)
-			texLayout.Add(10, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(11, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
-				.Add(12, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			texLayout.Add(10, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(11, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(12, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 			mTexLayout = mDevice->CreateDescriptorSetLayout(texLayout);
 			mTexSet = mDevice->AllocateDescriptorSet(mTexLayout);
 			// Pool per-batch (cf. header) : un set frais par batch au Flush.
@@ -412,8 +412,8 @@ void main() {
 			{
 				NkBufferDesc ubd;
 				ubd.sizeBytes = sizeof(Lights2DBlock);
-				ubd.usage = NkResourceUsage::NK_UPLOAD;
-				ubd.type = NkBufferType::NK_UNIFORM;
+				ubd.usage = NkResourceUsage::NK_ResourceUsage_Upload;
+				ubd.type = NkBufferType::NK_BufferType_Uniform;
 				mUBOLights2D = mDevice->CreateBuffer(ubd);
 				// Init avec ambient gris faible et 0 lights pour eviter du black
 				// si le user n'appelle jamais SetLights2D().
@@ -438,8 +438,8 @@ void main() {
 			{
 				NkBufferDesc ubd;
 				ubd.sizeBytes = sizeof(Shadows2DBlock);
-				ubd.usage = NkResourceUsage::NK_UPLOAD;
-				ubd.type = NkBufferType::NK_UNIFORM;
+				ubd.usage = NkResourceUsage::NK_ResourceUsage_Upload;
+				ubd.type = NkBufferType::NK_BufferType_Uniform;
 				mUBOShadows2D = mDevice->CreateBuffer(ubd);
 				// Init = 0 occluders + identity iso transform -> shader skip la
 				// loop d'ombre et n'applique aucune deformation iso.
@@ -462,8 +462,8 @@ void main() {
 			{
 				NkBufferDesc ubd;
 				ubd.sizeBytes = sizeof(ShadowsAABB2DBlock);
-				ubd.usage = NkResourceUsage::NK_UPLOAD;
-				ubd.type = NkBufferType::NK_UNIFORM;
+				ubd.usage = NkResourceUsage::NK_ResourceUsage_Upload;
+				ubd.type = NkBufferType::NK_BufferType_Uniform;
 				mUBOShadowsAABB2D = mDevice->CreateBuffer(ubd);
 				ShadowsAABB2DBlock zero{};
 				mDevice->WriteBuffer(mUBOShadowsAABB2D, &zero, sizeof(zero));
@@ -509,10 +509,10 @@ void main() {
 				//   loc 2 : aColor  @ 16 (R32_UINT)
 				//   loc 3 : aFlags  @ 20 (R32_UINT)
 				pd.vertexLayout.AddBinding(0, sizeof(Vert2D), false)
-					.AddAttribute(0, 0, ::nkentseu::NkVertexFormat::NK_RG32_FLOAT, 0, "POSITION", 0)
-					.AddAttribute(1, 0, ::nkentseu::NkVertexFormat::NK_RG32_FLOAT, 8, "TEXCOORD", 0)
-					.AddAttribute(2, 0, ::nkentseu::NkVertexFormat::NK_R32_UINT, 16, "COLOR", 0)
-					.AddAttribute(3, 0, ::nkentseu::NkVertexFormat::NK_R32_UINT, 20, "TEXCOORD", 1);
+					.AddAttribute(0, 0, ::nkentseu::NkVertexFormat::NK_GPUFormat_RG32_Float, 0, "POSITION", 0)
+					.AddAttribute(1, 0, ::nkentseu::NkVertexFormat::NK_GPUFormat_RG32_Float, 8, "TEXCOORD", 0)
+					.AddAttribute(2, 0, ::nkentseu::NkVertexFormat::NK_GPUFormat_R32_Uint, 16, "COLOR", 0)
+					.AddAttribute(3, 0, ::nkentseu::NkVertexFormat::NK_GPUFormat_R32_Uint, 20, "TEXCOORD", 1);
 
 				pd.blend = NkBlendDesc::Alpha();
 				pd.debugName = "2D_Alpha";
@@ -547,10 +547,10 @@ void main() {
 					if (mTexLayout.IsValid())
 						pd.descriptorSetLayouts.PushBack(mTexLayout);
 					pd.vertexLayout.AddBinding(0, sizeof(Vert2D), false)
-						.AddAttribute(0, 0, ::nkentseu::NkVertexFormat::NK_RG32_FLOAT, 0, "POSITION", 0)
-						.AddAttribute(1, 0, ::nkentseu::NkVertexFormat::NK_RG32_FLOAT, 8, "TEXCOORD", 0)
-						.AddAttribute(2, 0, ::nkentseu::NkVertexFormat::NK_R32_UINT, 16, "COLOR", 0)
-						.AddAttribute(3, 0, ::nkentseu::NkVertexFormat::NK_R32_UINT, 20, "TEXCOORD", 1);
+						.AddAttribute(0, 0, ::nkentseu::NkVertexFormat::NK_GPUFormat_RG32_Float, 0, "POSITION", 0)
+						.AddAttribute(1, 0, ::nkentseu::NkVertexFormat::NK_GPUFormat_RG32_Float, 8, "TEXCOORD", 0)
+						.AddAttribute(2, 0, ::nkentseu::NkVertexFormat::NK_GPUFormat_R32_Uint, 16, "COLOR", 0)
+						.AddAttribute(3, 0, ::nkentseu::NkVertexFormat::NK_GPUFormat_R32_Uint, 20, "TEXCOORD", 1);
 					pd.blend = NkBlendDesc::Alpha();
 					pd.debugName = "2D_Glow";
 					mPipeGlow = mDevice->CreateGraphicsPipeline(pd);
@@ -853,7 +853,7 @@ void main() {
 
 				// Apres BindPipeline : bind buffers et push constants au VAO actif
 				mCmd->BindVertexBuffer(0, mVBO, 0);
-				mCmd->BindIndexBuffer(mIBO, NkIndexFormat::NK_UINT32, 0);
+				mCmd->BindIndexBuffer(mIBO, NkIndexFormat::NK_IndexFormat_Uint32, 0);
 				if (b.glow && mPipeGlow.IsValid()) {
 					// PC etendu 96B du shader Glow2D : ortho + glowColor + glowParams
 					// (snapshot du batch — pas les membres courants).

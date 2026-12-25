@@ -107,16 +107,16 @@ namespace nkentseu {
 
 			NkBufferDesc vbd;
 			vbd.sizeBytes = desc.vertexCount * desc.layout.stride;
-			vbd.usage = desc.dynamic ? NkResourceUsage::NK_UPLOAD : NkResourceUsage::NK_IMMUTABLE;
-			vbd.type = NkBufferType::NK_VERTEX;
+			vbd.usage = desc.dynamic ? NkResourceUsage::NK_ResourceUsage_Upload : NkResourceUsage::NK_ResourceUsage_Immutable;
+			vbd.type = NkBufferType::NK_BufferType_Vertex;
 			vbd.initialData = desc.vertices;
 			e.vbo = mDevice->CreateBuffer(vbd);
 
 			if (desc.indices && desc.indexCount > 0) {
 				NkBufferDesc ibd;
 				ibd.sizeBytes = desc.indexCount * sizeof(uint32);
-				ibd.usage = desc.dynamic ? NkResourceUsage::NK_UPLOAD : NkResourceUsage::NK_IMMUTABLE;
-				ibd.type = NkBufferType::NK_INDEX;
+				ibd.usage = desc.dynamic ? NkResourceUsage::NK_ResourceUsage_Upload : NkResourceUsage::NK_ResourceUsage_Immutable;
+				ibd.type = NkBufferType::NK_BufferType_Index;
 				ibd.initialData = desc.indices;
 				e.ibo = mDevice->CreateBuffer(ibd);
 			}
@@ -338,7 +338,7 @@ namespace nkentseu {
 				return;
 			cmd->BindVertexBuffer(0, e->vbo, 0);
 			if (e->ibo.IsValid())
-				cmd->BindIndexBuffer(e->ibo, NkIndexFormat::NK_UINT32, 0);
+				cmd->BindIndexBuffer(e->ibo, NkIndexFormat::NK_IndexFormat_Uint32, 0);
 		}
 
 		void NkMeshSystem::DrawSubMesh(NkICommandBuffer *cmd, NkMeshHandle h, uint32 subIdx, uint32 instances) {

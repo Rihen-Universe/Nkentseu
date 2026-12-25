@@ -251,7 +251,7 @@ namespace nkentseu {
 			}
 
 			NkGPUFormat GetSwapchainDepthFormat() const override {
-				return NkGPUFormat::NK_D32_FLOAT;
+				return NkGPUFormat::NK_GPUFormat_D32_Float;
 			}
 
 			uint32 GetSwapchainWidth() const override {
@@ -356,7 +356,7 @@ namespace nkentseu {
 			uint64 mSwapColorId = 0;
 			// Format de la chaine d'echange, lu dans init.context.swapchainFormat
 			// (UNORM par defaut, comme GL/DX/VK) : il etait code en dur en sRGB.
-			NkGPUFormat mSwapFormat = NkGPUFormat::NK_BGRA8_UNORM;
+			NkGPUFormat mSwapFormat = NkGPUFormat::NK_GPUFormat_BGRA8_Unorm;
 
 			// Tables de ressources GPU (handle -> objet natif), API NkUnorderedMap du
 			// moteur (Find()/Erase()/Insert()/ForEach()), cohérent avec NkVulkanDevice.

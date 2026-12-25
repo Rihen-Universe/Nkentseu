@@ -150,12 +150,12 @@ void main() {
 				return false;
 			}
 			NkDescriptorSetLayoutDesc ld;
-			ld.Add(0, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
-			ld.Add(1, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
-			ld.Add(2, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
-			ld.Add(3, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
-			ld.Add(4, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Compute);
-			ld.Add(5, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(0, NkDescriptorType::NK_DescriptorType_Storage_Buffer, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(1, NkDescriptorType::NK_DescriptorType_Storage_Buffer, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(2, NkDescriptorType::NK_DescriptorType_Storage_Buffer, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(3, NkDescriptorType::NK_DescriptorType_Storage_Buffer, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(4, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(5, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_Compute);
 			mLayout = mDevice->CreateDescriptorSetLayout(ld);
 			NkComputePipelineDesc cpd;
 			cpd.shader = mShader;
@@ -215,7 +215,7 @@ void main() {
 				mBirths = device->CreateBuffer(bd);
 				// Le tampon d'instances : STORAGE pour le noyau, VERTEX pour le dessin -- le même.
 				NkBufferDesc id = NkBufferDesc::Storage((uint64)mCapacity * (uint64)sizeof(NkParticleInstance));
-				id.bindFlags = id.bindFlags | NkBindFlags::NK_VERTEX_BUFFER;
+				id.bindFlags = id.bindFlags | NkBindFlags::NK_BindFlags_Vertex_Buffer;
 				id.initialData = zeros.Data(); // 24 o par emplacement <= 48 : taille 0 partout avant le premier dispatch
 				id.debugName = "particles_instances";
 				mInstances = device->CreateBuffer(id);
@@ -234,7 +234,7 @@ void main() {
 			auto bindSet = [&](NkDescSetHandle set, NkBufferHandle params) {
 				NkDescriptorWrite w{};
 				w.set = set;
-				w.type = NkDescriptorType::NK_STORAGE_BUFFER;
+				w.type = NkDescriptorType::NK_DescriptorType_Storage_Buffer;
 				w.binding = 0;
 				w.buffer = mState;
 				mDevice->UpdateDescriptorSets(&w, 1);
@@ -258,7 +258,7 @@ void main() {
 			}
 			bindSet(mSetBirth, mParamsBirth);
 			bindSet(mSetSim, mParamsSim);
-			mCmd = mDevice->CreateCommandBuffer(NkCommandBufferType::NK_COMPUTE);
+			mCmd = mDevice->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Compute);
 			if (!mCmd) {
 				mFail = "CreateCommandBuffer(compute) refuse";
 				return false;
@@ -365,7 +365,7 @@ void main() {
 			mCmd->BindDescriptorSet(mSetSim, 0);
 			mCmd->Dispatch((mCapacity + 255u) / 256u, 1, 1);
 			{
-				NkBufferBarrier b{mInstances, NkResourceState::NK_UNORDERED_ACCESS, NkResourceState::NK_VERTEX_BUFFER};
+				NkBufferBarrier b{mInstances, NkResourceState::NK_ResourceState_Unordered_Access, NkResourceState::NK_ResourceState_Vertex_Buffer};
 				mCmd->Barrier(&b, 1, nullptr, 0);
 			}
 			mCmd->End();

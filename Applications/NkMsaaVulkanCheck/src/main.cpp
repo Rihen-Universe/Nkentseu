@@ -8,7 +8,7 @@
 // exercee :
 //
 //     NkVulkanDevice.cpp:2787  ToVkSamples(NkSampleCount s)
-//         case NK_S2/NK_S4/NK_S8/NK_S16 -> le bit correspondant
+//         case NK_SampleCount_S2/S4/S8/S16 -> le bit correspondant
 //         default:                      -> VK_SAMPLE_COUNT_1_BIT
 //
 //     NkVulkanDevice.cpp:1271  ici.samples = ToVkSamples(desc.samples);
@@ -108,16 +108,16 @@ namespace {
 	// resultats doivent demander la meme chose.)
 	NkTextureDesc Decrire(uint32 n) {
 		NkTextureDesc d;
-		d.type = NkTextureType::NK_TEX2D;
-		d.format = NkGPUFormat::NK_RGBA8_UNORM;
+		d.type = NkTextureType::NK_TextureType_Tex_2D;
+		d.format = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 		d.width = 64;
 		d.height = 64;
 		d.depth = 1;
 		d.arrayLayers = 1;
 		d.mipLevels = 1;
 		d.samples = Brut(n);
-		d.bindFlags = NkBindFlags::NK_RENDER_TARGET;
-		d.usage = NkResourceUsage::NK_DEFAULT;
+		d.bindFlags = NkBindFlags::NK_BindFlags_Render_Target;
+		d.usage = NkResourceUsage::NK_ResourceUsage_Default;
 		d.debugName = "NkMsaaVulkanCheck";
 		return d;
 	}
@@ -138,7 +138,7 @@ namespace {
 	//   3 7      INEXPRIMABLES -- absentes de l'enum, atteignables par un cast
 	//            depuis un entier de configuration (NkRendererConfig::msaaSamples
 	//            est un uint32 nu). Elles tombent dans le `default:`.
-	//   32 64    EXPRIMABLES (NK_S32, NK_S64) et JAMAIS honorables. Elles tombent
+	//   32 64    EXPRIMABLES (NK_SampleCount_S32, NK_SampleCount_S64) et JAMAIS honorables. Elles tombent
 	//            dans le `default:` elles aussi : c'est la paire qui distingue
 	//            EXPRIMABLE de HONORABLE.
 	const uint32 kValeurs[] = {1u, 2u, 3u, 4u, 7u, 8u, 16u, 32u, 64u};

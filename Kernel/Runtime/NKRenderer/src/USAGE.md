@@ -549,7 +549,7 @@ myDesc.shaderDesc
     .SetDX11(NkShaderStageFlag::NK_VERTEX,   water_vert_hlsl)
     .SetDX11(NkShaderStageFlag::NK_PIXEL,    water_frag_hlsl);
 myDesc.blendMode   = NkBlendMode::NK_ALPHA;
-myDesc.cullMode    = NkCullMode::NK_NONE;
+myDesc.cullMode    = NkCullMode::NK_CullMode_None;
 myDesc.depthWrite  = false;
 myDesc.renderQueue = NkRenderQueue::NK_TRANSPARENT;
 

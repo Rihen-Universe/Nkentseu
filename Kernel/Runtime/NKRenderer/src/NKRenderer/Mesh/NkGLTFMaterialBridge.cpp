@@ -30,7 +30,7 @@ namespace nkentseu {
 				d.mipLevels = 1;
 				d.genMips = true;
 				d.srgb = srgb;
-				d.format = NkGPUFormat::NK_RGBA8_UNORM;
+				d.format = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 				d.debugName = dbg;
 				// DIAG opt-in (NK_GLTF_TEXDIAG) : log la taille + la moyenne
 				// RGBA des pixels decodes + quelques echantillons. Sert a

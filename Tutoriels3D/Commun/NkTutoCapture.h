@@ -62,7 +62,7 @@ namespace nkentseu {
 						od.width = w;
 						od.height = h;
 						od.hasDepth = false;
-						od.colorFmt = NkGPUFormat::NK_RGBA8_UNORM;
+						od.colorFmt = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 						od.readback = true;
 						od.name = "nk_tuto_capture";
 						if (mCible.Init(d, r->GetTextures(), od)) {

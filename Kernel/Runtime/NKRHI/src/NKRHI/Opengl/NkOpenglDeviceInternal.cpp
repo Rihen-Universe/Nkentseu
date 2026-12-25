@@ -48,19 +48,19 @@ namespace nkentseu {
 		if (!pipeline)
 			return GL_TRIANGLES;
 		switch (pipeline->gfxDesc.topology) {
-			case NkPrimitiveTopology::NK_TRIANGLE_LIST:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List:
 				return GL_TRIANGLES;
-			case NkPrimitiveTopology::NK_TRIANGLE_STRIP:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_Strip:
 				return GL_TRIANGLE_STRIP;
-			case NkPrimitiveTopology::NK_TRIANGLE_FAN:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_Fan:
 				return GL_TRIANGLE_FAN;
-			case NkPrimitiveTopology::NK_LINE_LIST:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Line_List:
 				return GL_LINES;
-			case NkPrimitiveTopology::NK_LINE_STRIP:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Line_Strip:
 				return GL_LINE_STRIP;
-			case NkPrimitiveTopology::NK_POINT_LIST:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Point_List:
 				return GL_POINTS;
-			case NkPrimitiveTopology::NK_PATCH_LIST:
+			case NkPrimitiveTopology::NK_PrimitiveTopology_Patch_List:
 				return GL_PATCHES;
 			default:
 				return GL_TRIANGLES;
@@ -104,25 +104,25 @@ namespace nkentseu {
 		(void)rs.fillMode;
 #else
 		switch (rs.fillMode) {
-			case NkFillMode::NK_SOLID:
+			case NkFillMode::NK_FillMode_Solid:
 				glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 				break;
-			case NkFillMode::NK_WIREFRAME:
+			case NkFillMode::NK_FillMode_Wireframe:
 				glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 				break;
-			case NkFillMode::NK_POINT:
+			case NkFillMode::NK_FillMode_Point:
 				glPolygonMode(GL_FRONT_AND_BACK, GL_POINT);
 				break;
 		}
 #endif
 
-		if (rs.cullMode == NkCullMode::NK_NONE) {
+		if (rs.cullMode == NkCullMode::NK_CullMode_None) {
 			glDisable(GL_CULL_FACE);
 		} else {
 			glEnable(GL_CULL_FACE);
-			glCullFace(rs.cullMode == NkCullMode::NK_BACK ? GL_BACK : GL_FRONT);
+			glCullFace(rs.cullMode == NkCullMode::NK_CullMode_Back ? GL_BACK : GL_FRONT);
 		}
-		glFrontFace(rs.frontFace == NkFrontFace::NK_CCW ? GL_CCW : GL_CW);
+		glFrontFace(rs.frontFace == NkFrontFace::NK_FrontFace_CCW ? GL_CCW : GL_CW);
 
 #if defined(NK_OPENGL_ES)
 		// GL_DEPTH_CLAMP n'existe pas en OpenGL ES. On ignore.
@@ -160,21 +160,21 @@ namespace nkentseu {
 		// ── Depth / Stencil ───────────────────────────────────────────────────────
 		auto toGLCmp = [](NkCompareOp op) -> GLenum {
 			switch (op) {
-				case NkCompareOp::NK_NEVER:
+				case NkCompareOp::NK_CompareOp_Never:
 					return GL_NEVER;
-				case NkCompareOp::NK_LESS:
+				case NkCompareOp::NK_CompareOp_Less:
 					return GL_LESS;
-				case NkCompareOp::NK_EQUAL:
+				case NkCompareOp::NK_CompareOp_Equal:
 					return GL_EQUAL;
-				case NkCompareOp::NK_LESS_EQUAL:
+				case NkCompareOp::NK_CompareOp_Less_Equal:
 					return GL_LEQUAL;
-				case NkCompareOp::NK_GREATER:
+				case NkCompareOp::NK_CompareOp_Greater:
 					return GL_GREATER;
-				case NkCompareOp::NK_NOT_EQUAL:
+				case NkCompareOp::NK_CompareOp_Not_Equal:
 					return GL_NOTEQUAL;
-				case NkCompareOp::NK_GREATER_EQUAL:
+				case NkCompareOp::NK_CompareOp_Greater_Equal:
 					return GL_GEQUAL;
-				case NkCompareOp::NK_ALWAYS:
+				case NkCompareOp::NK_CompareOp_Always:
 					return GL_ALWAYS;
 				default:
 					return GL_LEQUAL;
@@ -182,21 +182,21 @@ namespace nkentseu {
 		};
 		auto toGLSt = [](NkStencilOp op) -> GLenum {
 			switch (op) {
-				case NkStencilOp::NK_KEEP:
+				case NkStencilOp::NK_StencilOp_Keep:
 					return GL_KEEP;
-				case NkStencilOp::NK_ZERO:
+				case NkStencilOp::NK_StencilOp_Zero:
 					return GL_ZERO;
-				case NkStencilOp::NK_REPLACE:
+				case NkStencilOp::NK_StencilOp_Replace:
 					return GL_REPLACE;
-				case NkStencilOp::NK_INCR_CLAMP:
+				case NkStencilOp::NK_StencilOp_Incr_Clamp:
 					return GL_INCR;
-				case NkStencilOp::NK_DECR_CLAMP:
+				case NkStencilOp::NK_StencilOp_Decr_Clamp:
 					return GL_DECR;
-				case NkStencilOp::NK_INVERT:
+				case NkStencilOp::NK_StencilOp_Invert:
 					return GL_INVERT;
-				case NkStencilOp::NK_INCR_WRAP:
+				case NkStencilOp::NK_StencilOp_Incr_Wrap:
 					return GL_INCR_WRAP;
-				case NkStencilOp::NK_DECR_WRAP:
+				case NkStencilOp::NK_StencilOp_Decr_Wrap:
 					return GL_DECR_WRAP;
 				default:
 					return GL_KEEP;
@@ -228,27 +228,27 @@ namespace nkentseu {
 		// ── Blend ─────────────────────────────────────────────────────────────────
 		auto toGLBF = [](NkBlendFactor f) -> GLenum {
 			switch (f) {
-				case NkBlendFactor::NK_ZERO:
+				case NkBlendFactor::NK_BlendFactor_Zero:
 					return GL_ZERO;
-				case NkBlendFactor::NK_ONE:
+				case NkBlendFactor::NK_BlendFactor_One:
 					return GL_ONE;
-				case NkBlendFactor::NK_SRC_COLOR:
+				case NkBlendFactor::NK_BlendFactor_Src_Color:
 					return GL_SRC_COLOR;
-				case NkBlendFactor::NK_ONE_MINUS_SRC_COLOR:
+				case NkBlendFactor::NK_BlendFactor_One_Minus_Src_Color:
 					return GL_ONE_MINUS_SRC_COLOR;
-				case NkBlendFactor::NK_DST_COLOR:
+				case NkBlendFactor::NK_BlendFactor_Dst_Color:
 					return GL_DST_COLOR;
-				case NkBlendFactor::NK_ONE_MINUS_DST_COLOR:
+				case NkBlendFactor::NK_BlendFactor_One_Minus_Dst_Color:
 					return GL_ONE_MINUS_DST_COLOR;
-				case NkBlendFactor::NK_SRC_ALPHA:
+				case NkBlendFactor::NK_BlendFactor_Src_Alpha:
 					return GL_SRC_ALPHA;
-				case NkBlendFactor::NK_ONE_MINUS_SRC_ALPHA:
+				case NkBlendFactor::NK_BlendFactor_One_Minus_Src_Alpha:
 					return GL_ONE_MINUS_SRC_ALPHA;
-				case NkBlendFactor::NK_DST_ALPHA:
+				case NkBlendFactor::NK_BlendFactor_Dst_Alpha:
 					return GL_DST_ALPHA;
-				case NkBlendFactor::NK_ONE_MINUS_DST_ALPHA:
+				case NkBlendFactor::NK_BlendFactor_One_Minus_Dst_Alpha:
 					return GL_ONE_MINUS_DST_ALPHA;
-				case NkBlendFactor::NK_SRC_ALPHA_SATURATE:
+				case NkBlendFactor::NK_BlendFactor_Src_Alpha_Saturate:
 					return GL_SRC_ALPHA_SATURATE;
 				default:
 					return GL_ONE;
@@ -256,15 +256,15 @@ namespace nkentseu {
 		};
 		auto toGLBO = [](NkBlendOp op) -> GLenum {
 			switch (op) {
-				case NkBlendOp::NK_ADD:
+				case NkBlendOp::NK_BlendOp_Add:
 					return GL_FUNC_ADD;
-				case NkBlendOp::NK_SUB:
+				case NkBlendOp::NK_BlendOp_Sub:
 					return GL_FUNC_SUBTRACT;
-				case NkBlendOp::NK_REV_SUB:
+				case NkBlendOp::NK_BlendOp_Rev_Sub:
 					return GL_FUNC_REVERSE_SUBTRACT;
-				case NkBlendOp::NK_MIN:
+				case NkBlendOp::NK_BlendOp_Min:
 					return GL_MIN;
-				case NkBlendOp::NK_MAX:
+				case NkBlendOp::NK_BlendOp_Max:
 					return GL_MAX;
 				default:
 					return GL_FUNC_ADD;
@@ -312,7 +312,7 @@ namespace nkentseu {
 		// OpenGL ES ne supporte pas les tessellation shaders.
 		(void)d;
 #else
-		if (d.topology == NkPrimitiveTopology::NK_PATCH_LIST)
+		if (d.topology == NkPrimitiveTopology::NK_PrimitiveTopology_Patch_List)
 			glPatchParameteri(GL_PATCH_VERTICES, (GLint)d.patchControlPoints);
 #endif
 	}

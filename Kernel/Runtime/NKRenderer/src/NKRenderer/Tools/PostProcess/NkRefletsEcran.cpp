@@ -81,9 +81,9 @@ namespace nkentseu {
 			NkDescSetHandle &layout = prep ? mLayoutPrep : mLayoutNiv;
 			if (!layout.IsValid()) {
 				NkDescriptorSetLayoutDesc dl;
-				dl.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+				dl.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 				if (prep)
-					dl.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+					dl.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 				layout = mDevice->CreateDescriptorSetLayout(dl);
 				NkDescSetHandle *jeux = prep ? mJeuxPrep : mJeuxNiv;
 				for (int i = 0; i < kJeux; i++)
@@ -179,8 +179,8 @@ namespace nkentseu {
 			if (!mLayoutPasse.IsValid()) {
 				NkDescriptorSetLayoutDesc dl;
 				for (uint32 b = 0; b < 5u; ++b)
-					dl.Add(b, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
-				dl.Add(5, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+					dl.Add(b, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+				dl.Add(5, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 				mLayoutPasse = mDevice->CreateDescriptorSetLayout(dl);
 				for (int i = 0; i < kJeux && mLayoutPasse.IsValid(); i++) {
 					mJeuxPasse[i] = mDevice->AllocateDescriptorSet(mLayoutPasse);

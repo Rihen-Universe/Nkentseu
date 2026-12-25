@@ -22,12 +22,12 @@ namespace nkentseu {
 		// (15/12/2026, rendu-tr-socle-12) la disposition de NkVertex3D, la meme que NkPostProcessStack et NkRender3D
 		static void DispositionSommets3D(NkGraphicsPipelineDesc &pd) {
 			pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
-				.AddAttribute(0, 0, NkGPUFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
-				.AddAttribute(1, 0, NkGPUFormat::NK_RGB32_FLOAT, 12, "NORMAL", 0)
-				.AddAttribute(2, 0, NkGPUFormat::NK_RGB32_FLOAT, 24, "TANGENT", 0)
-				.AddAttribute(3, 0, NkGPUFormat::NK_RG32_FLOAT, 36, "TEXCOORD", 0)
-				.AddAttribute(4, 0, NkGPUFormat::NK_RG32_FLOAT, 44, "TEXCOORD", 1)
-				.AddAttribute(5, 0, NkGPUFormat::NK_RGBA8_UNORM, 52, "COLOR", 0);
+				.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+				.AddAttribute(1, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 12, "NORMAL", 0)
+				.AddAttribute(2, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 24, "TANGENT", 0)
+				.AddAttribute(3, 0, NkGPUFormat::NK_GPUFormat_RG32_Float, 36, "TEXCOORD", 0)
+				.AddAttribute(4, 0, NkGPUFormat::NK_GPUFormat_RG32_Float, 44, "TEXCOORD", 1)
+				.AddAttribute(5, 0, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm, 52, "COLOR", 0);
 		}
 
 		// Pseudo-random fast [0,1]
@@ -78,7 +78,7 @@ namespace nkentseu {
 			// uCam, lie par nom sur le chemin aplati GL -- le jeu global Vulkan est la borne 3).
 			{
 				NkDescriptorSetLayoutDesc tl;
-				tl.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+				tl.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 				tl.debugName = "ParticlesTexture";
 				mTexLayout = mDevice->CreateDescriptorSetLayout(tl);
 			}
@@ -113,7 +113,7 @@ namespace nkentseu {
 			for (uint32 f = 0; f < 3; ++f) {
 					NkGraphicsPipelineDesc pd;
 					pd.rasterizer = NkRasterizerDesc::Default();
-					pd.rasterizer.cullMode = nkentseu::NkCullMode::NK_NONE;
+					pd.rasterizer.cullMode = nkentseu::NkCullMode::NK_CullMode_None;
 					pd.depthStencil = NkDepthStencilDesc::Default();
 					pd.depthStencil.depthWriteEnable = false;
 					pd.blend = familles[f];
@@ -128,11 +128,11 @@ namespace nkentseu {
 					// aCorner + aSize. Draw(6, vivantes).
 					pd.vertexLayout.AddBinding(0, sizeof(NkVec2f), false)
 						.AddBinding(1, sizeof(NkParticleInstance), true)
-						.AddAttribute(0, 0, NkGPUFormat::NK_RG32_FLOAT, 0, "TEXCOORD", 0)
-						.AddAttribute(1, 1, NkGPUFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
-						.AddAttribute(2, 1, NkGPUFormat::NK_RGBA8_UNORM, 16, "COLOR", 0)
-						.AddAttribute(3, 1, NkGPUFormat::NK_R32_FLOAT, 12, "TEXCOORD", 1)
-						.AddAttribute(4, 1, NkGPUFormat::NK_R32_FLOAT, 20, "TEXCOORD", 2);
+						.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RG32_Float, 0, "TEXCOORD", 0)
+						.AddAttribute(1, 1, NkGPUFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+						.AddAttribute(2, 1, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm, 16, "COLOR", 0)
+						.AddAttribute(3, 1, NkGPUFormat::NK_GPUFormat_R32_Float, 12, "TEXCOORD", 1)
+						.AddAttribute(4, 1, NkGPUFormat::NK_GPUFormat_R32_Float, 20, "TEXCOORD", 2);
 					mPipeParticle[f] = mDevice->CreateGraphicsPipeline(pd);
 					if (!mPipeParticle[f].IsValid())
 						logger.Errorf("[NkVFXSystem] pipeline particules INVALIDE (shader_valid=%d) -- "
@@ -150,7 +150,7 @@ namespace nkentseu {
 			{
 				NkGraphicsPipelineDesc pd;
 				pd.rasterizer = NkRasterizerDesc::Default();
-				pd.rasterizer.cullMode = nkentseu::NkCullMode::NK_NONE;
+				pd.rasterizer.cullMode = nkentseu::NkCullMode::NK_CullMode_None;
 				pd.depthStencil = NkDepthStencilDesc::Default();
 				pd.depthStencil.depthWriteEnable = false;
 				pd.blend = NkBlendDesc::Alpha();
@@ -188,7 +188,7 @@ namespace nkentseu {
 			{
 				NkGraphicsPipelineDesc pd;
 				pd.rasterizer = NkRasterizerDesc::Default();
-				pd.rasterizer.cullMode = nkentseu::NkCullMode::NK_NONE;
+				pd.rasterizer.cullMode = nkentseu::NkCullMode::NK_CullMode_None;
 				pd.depthStencil = NkDepthStencilDesc::Default();
 				pd.depthStencil.depthWriteEnable = false;
 				pd.blend = NkBlendDesc::Alpha();
@@ -683,18 +683,18 @@ namespace nkentseu {
 				if (sh.IsValid() && mDevice) {
 					NkGraphicsPipelineDesc pd;
 					pd.rasterizer = NkRasterizerDesc::Default();
-					pd.rasterizer.cullMode = nkentseu::NkCullMode::NK_NONE;
+					pd.rasterizer.cullMode = nkentseu::NkCullMode::NK_CullMode_None;
 					pd.depthStencil = NkDepthStencilDesc::Default();
 					pd.depthStencil.depthTestEnable = false;
 					pd.depthStencil.depthWriteEnable = false;
 					NkBlendAttachment a;
 					a.blendEnable = true;
-					a.srcColor = NkBlendFactor::NK_ZERO;
-					a.dstColor = NkBlendFactor::NK_ONE;
-					a.colorOp = NkBlendOp::NK_ADD;
-					a.srcAlpha = NkBlendFactor::NK_ONE;
-					a.dstAlpha = NkBlendFactor::NK_ONE;
-					a.alphaOp = NkBlendOp::NK_MIN;
+					a.srcColor = NkBlendFactor::NK_BlendFactor_Zero;
+					a.dstColor = NkBlendFactor::NK_BlendFactor_One;
+					a.colorOp = NkBlendOp::NK_BlendOp_Add;
+					a.srcAlpha = NkBlendFactor::NK_BlendFactor_One;
+					a.dstAlpha = NkBlendFactor::NK_BlendFactor_One;
+					a.alphaOp = NkBlendOp::NK_BlendOp_Min;
 					a.colorWriteMask = 0x8u; // A seulement : le vecteur (.rg) et le masque du feuillage (.b) restent
 					pd.blend = NkBlendDesc::Opaque();
 					pd.blend.attachments[0] = a;
@@ -705,11 +705,11 @@ namespace nkentseu {
 						pd.descriptorSetLayouts.PushBack(mTexLayout);
 					pd.vertexLayout.AddBinding(0, sizeof(NkVec2f), false)
 						.AddBinding(1, sizeof(NkParticleInstance), true)
-						.AddAttribute(0, 0, NkGPUFormat::NK_RG32_FLOAT, 0, "TEXCOORD", 0)
-						.AddAttribute(1, 1, NkGPUFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
-						.AddAttribute(2, 1, NkGPUFormat::NK_RGBA8_UNORM, 16, "COLOR", 0)
-						.AddAttribute(3, 1, NkGPUFormat::NK_R32_FLOAT, 12, "TEXCOORD", 1)
-						.AddAttribute(4, 1, NkGPUFormat::NK_R32_FLOAT, 20, "TEXCOORD", 2);
+						.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RG32_Float, 0, "TEXCOORD", 0)
+						.AddAttribute(1, 1, NkGPUFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+						.AddAttribute(2, 1, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm, 16, "COLOR", 0)
+						.AddAttribute(3, 1, NkGPUFormat::NK_GPUFormat_R32_Float, 12, "TEXCOORD", 1)
+						.AddAttribute(4, 1, NkGPUFormat::NK_GPUFormat_R32_Float, 20, "TEXCOORD", 2);
 					mPipeReactif = mDevice->CreateGraphicsPipeline(pd);
 				}
 				logger.Info("[NkVFX] masque reactif pour le TAA : nuanceur {0}, pipeline {1}\n", sh.IsValid() ? 1 : 0,

@@ -283,7 +283,7 @@ void main() {
 			// ── Descriptor set layout : 1 sampler combine pour la texture d'entree ──
 			// Utilise par bloom_down, bloom_up, ssao, fxaa.
 			NkDescriptorSetLayoutDesc layout;
-			layout.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			layout.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 			mInputTexLayout = mDevice->CreateDescriptorSetLayout(layout);
 			mInputTexSet = mDevice->AllocateDescriptorSet(mInputTexLayout);
 			mBlitTexSet = mDevice->AllocateDescriptorSet(mInputTexLayout);
@@ -302,11 +302,11 @@ void main() {
 			//   - binding 3 = uColorLUT (Phase L : 3D LUT cinema grading)
 			//   - binding 4 = uAvgLuma  (Phase L V1 : luminance moyenne 1x1 mesuree)
 			NkDescriptorSetLayoutDesc tonelay;
-			tonelay.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
-			tonelay.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
-			tonelay.Add(2, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
-			tonelay.Add(3, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
-			tonelay.Add(4, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			tonelay.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			tonelay.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			tonelay.Add(2, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			tonelay.Add(3, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			tonelay.Add(4, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 			mToneLayout = mDevice->CreateDescriptorSetLayout(tonelay);
 			mToneSet = mDevice->AllocateDescriptorSet(mToneLayout);
 
@@ -315,9 +315,9 @@ void main() {
 			// (scene + halo), pas sur la scene seule — sinon elle ne voit jamais
 			// le halo qu'elle amplifie ensuite.
 			NkDescriptorSetLayoutDesc aelay;
-			aelay.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
-			aelay.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
-			aelay.Add(2, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			aelay.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			aelay.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			aelay.Add(2, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 			mAutoExpLayout = mDevice->CreateDescriptorSetLayout(aelay);
 			for (int i = 0; i < kAutoExpDescSets; i++)
 				mAutoExpSets[i] = mDevice->AllocateDescriptorSet(mAutoExpLayout);
@@ -325,15 +325,15 @@ void main() {
 
 			// ── TAA : layout 3 samplers (courant LDR + historique + profondeur) ──
 			NkDescriptorSetLayoutDesc taalay;
-			taalay.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
-			taalay.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
-			taalay.Add(2, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			taalay.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			taalay.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			taalay.Add(2, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 			// binding 3 : les VECTEURS DE MOUVEMENT (17/09/2026). Toujours declare,
 			// meme quand la passe qui les produit est eteinte : un slot non declare
 			// ferait diverger le layout du nuanceur et le pipeline echouerait au
 			// lieu de degrader. Quand la cible n'existe pas, on y lie la profondeur
 			// -- ce qui donne un deplacement lu comme nul, donc le repli PROFONDEUR.
-			taalay.Add(3, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			taalay.Add(3, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 			mTAALayout = mDevice->CreateDescriptorSetLayout(taalay);
 			for (int i = 0; i < kTAADescSets; i++)
 				mTAASets[i] = mDevice->AllocateDescriptorSet(mTAALayout);
@@ -342,8 +342,8 @@ void main() {
 			// Le nuanceur declare toujours les deux ; la profondeur n'est lue que sous l'ombre de contact.
 			{
 				NkDescriptorSetLayoutDesc flay;
-				flay.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
-				flay.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+				flay.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+				flay.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 				mSSAOBlurLayout = mDevice->CreateDescriptorSetLayout(flay);
 				for (int i = 0; i < kSSAOBlurDescSets; i++)
 					mSSAOBlurSets[i] = mDevice->AllocateDescriptorSet(mSSAOBlurLayout);
@@ -352,8 +352,8 @@ void main() {
 			// ── (12/11/2026) LA RESOLUTION DU MSAA : couleur et profondeur multi-echantillonnees ──
 			{
 				NkDescriptorSetLayoutDesc rlay;
-				rlay.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
-				rlay.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+				rlay.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+				rlay.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 				mResolveMSLayout = mDevice->CreateDescriptorSetLayout(rlay);
 				for (int i = 0; i < kResolveMSDescSets; i++)
 					mResolveMSSets[i] = mDevice->AllocateDescriptorSet(mResolveMSLayout);
@@ -362,7 +362,7 @@ void main() {
 
 			// ── Sonde des vecteurs de mouvement : UN sampler (la cible RG16F) ────
 			NkDescriptorSetLayoutDesc mdlay;
-			mdlay.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			mdlay.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 			mMotionDbgLayout = mDevice->CreateDescriptorSetLayout(mdlay);
 			for (int i = 0; i < kMotionDbgDescSets; i++)
 				mMotionDbgSets[i] = mDevice->AllocateDescriptorSet(mMotionDbgLayout);
@@ -379,7 +379,7 @@ void main() {
 			if (mLUTSize > 64)
 				mLUTSize = 64; // hard cap pour eviter VRAM
 			{
-				auto td = NkTextureDesc::Tex3D(mLUTSize, mLUTSize, mLUTSize, NkGPUFormat::NK_RGBA8_UNORM);
+				auto td = NkTextureDesc::Tex3D(mLUTSize, mLUTSize, mLUTSize, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm);
 				td.debugName = "ColorGradingLUT_Identity";
 				mLUTTex = mDevice->CreateTexture(td);
 
@@ -407,12 +407,12 @@ void main() {
 			// tous les attributs pour matcher le format du mesh quad sans avertissement.
 			auto buildVertexLayout = [](NkGraphicsPipelineDesc &pd) {
 				pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
-					.AddAttribute(0, 0, ::nkentseu::NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
-					.AddAttribute(1, 0, ::nkentseu::NkVertexFormat::NK_RGB32_FLOAT, 12, "NORMAL", 0)
-					.AddAttribute(2, 0, ::nkentseu::NkVertexFormat::NK_RGB32_FLOAT, 24, "TANGENT", 0)
-					.AddAttribute(3, 0, ::nkentseu::NkVertexFormat::NK_RG32_FLOAT, 36, "TEXCOORD", 0)
-					.AddAttribute(4, 0, ::nkentseu::NkVertexFormat::NK_RG32_FLOAT, 44, "TEXCOORD", 1)
-					.AddAttribute(5, 0, ::nkentseu::NkVertexFormat::NK_RGBA8_UNORM, 52, "COLOR", 0);
+					.AddAttribute(0, 0, ::nkentseu::NkVertexFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+					.AddAttribute(1, 0, ::nkentseu::NkVertexFormat::NK_GPUFormat_RGB32_Float, 12, "NORMAL", 0)
+					.AddAttribute(2, 0, ::nkentseu::NkVertexFormat::NK_GPUFormat_RGB32_Float, 24, "TANGENT", 0)
+					.AddAttribute(3, 0, ::nkentseu::NkVertexFormat::NK_GPUFormat_RG32_Float, 36, "TEXCOORD", 0)
+					.AddAttribute(4, 0, ::nkentseu::NkVertexFormat::NK_GPUFormat_RG32_Float, 44, "TEXCOORD", 1)
+					.AddAttribute(5, 0, ::nkentseu::NkVertexFormat::NK_GPUFormat_RGBA8_Unorm, 52, "COLOR", 0);
 			};
 
 			// ── Pipeline tonemap ─────────────────────────────────────────────────
@@ -851,7 +851,7 @@ void main() {
 				if (mFinalTex.IsValid())
 					mTex->Release(mFinalTex);
 			}
-			mSSAOTex = mTex->CreateRenderTarget(hw, hh, NkGPUFormat::NK_R8_UNORM, false, true, "SSAO");
+			mSSAOTex = mTex->CreateRenderTarget(hw, hh, NkGPUFormat::NK_GPUFormat_R8_Unorm, false, true, "SSAO");
 
 			// Phase H.2 : bloom mipchain via NkRenderTarget. Chaque mip a son
 			// propre render pass + framebuffer pour permettre BeginRender pendant
@@ -895,8 +895,8 @@ void main() {
 			// OnResize reconstruit le graph, donc les recree a la bonne taille et
 			// repart sans historique : exactement le comportement voulu.
 
-			mToneTex = mTex->CreateRenderTarget(mW, mH, NkGPUFormat::NK_RGBA8_UNORM, false, true, "Tone");
-			mFinalTex = mTex->CreateRenderTarget(mW, mH, NkGPUFormat::NK_RGBA8_UNORM, false, true, "Final");
+			mToneTex = mTex->CreateRenderTarget(mW, mH, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm, false, true, "Tone");
+			mFinalTex = mTex->CreateRenderTarget(mW, mH, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm, false, true, "Final");
 
 			// Phase H.3 : SSAO render target template (R8_UNORM, W/2 x H/2, no depth).
 			// Sert juste a fournir un render pass pour la creation du pipeline SSAO ;
@@ -909,7 +909,7 @@ void main() {
 				rtd.height = hh;
 				rtd.hdr = false;
 				rtd.depth = false;
-				rtd.colorFmt = NkGPUFormat::NK_R8_UNORM;
+				rtd.colorFmt = NkGPUFormat::NK_GPUFormat_R8_Unorm;
 				rtd.name = NkString("SSAO_Template");
 				mSSAORT.Init(mDevice, mTex, rtd);
 			}
@@ -1422,8 +1422,8 @@ void main() {
 				return false;
 			if (!mFilmLayout.IsValid()) {
 				NkDescriptorSetLayoutDesc fl;
-				fl.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
-				fl.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+				fl.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+				fl.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 				mFilmLayout = mDevice->CreateDescriptorSetLayout(fl);
 				for (int i = 0; i < kFilmDescSets; i++)
 					mFilmSets[i] = mFilmLayout.IsValid() ? mDevice->AllocateDescriptorSet(mFilmLayout) : NkDescSetHandle{};
@@ -1484,7 +1484,7 @@ void main() {
 				mLUTTex = {};
 			}
 			if (!mLUTTex.IsValid()) {
-				auto td = NkTextureDesc::Tex3D(size, size, size, NkGPUFormat::NK_RGBA8_UNORM);
+				auto td = NkTextureDesc::Tex3D(size, size, size, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm);
 				td.debugName = "ColorGradingLUT_User";
 				mLUTTex = mDevice->CreateTexture(td);
 				if (!mLUTTex.IsValid())
@@ -1514,7 +1514,7 @@ void main() {
 				mLUTTex = {};
 			}
 			if (!mLUTTex.IsValid()) {
-				auto td = NkTextureDesc::Tex3D(size, size, size, NkGPUFormat::NK_RGBA16_FLOAT);
+				auto td = NkTextureDesc::Tex3D(size, size, size, NkGPUFormat::NK_GPUFormat_RGBA16_Float);
 				td.debugName = "ColorGradingLUT_Etalonnage";
 				mLUTTex = mDevice->CreateTexture(td);
 				if (!mLUTTex.IsValid()) {
@@ -2194,7 +2194,7 @@ void main() {
 				// le jeu du rendu des tons, plus la liaison 5 (la grille)
 				NkDescriptorSetLayoutDesc lay;
 				for (uint32 b = 0; b < 6; b++)
-					lay.Add(b, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+					lay.Add(b, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 				mToneLELayout = mDevice->CreateDescriptorSetLayout(lay);
 				mToneLESet = mDevice->AllocateDescriptorSet(mToneLELayout);
 				NkGraphicsPipelineDesc pd;
@@ -2313,7 +2313,7 @@ void main() {
 					// (0x1) et CreateBuffer rend E_INVALIDARG -- constate par le
 					// journal, trois erreurs par frame puis plantage.
 					NkBufferDesc bd = NkBufferDesc::Staging(256);
-					bd.usage = NkResourceUsage::NK_READBACK;
+					bd.usage = NkResourceUsage::NK_ResourceUsage_Readback;
 					mLumaReadBuf[i] = mDevice->CreateBuffer(bd);
 					// Une creation qui echoue ne doit pas etre retentee a chaque
 					// frame : on cesse d'essayer et l'affichage reste a « — »,
@@ -2551,7 +2551,7 @@ void main() {
 				pd.depthStencil = NkDepthStencilDesc::Default();
 				pd.depthStencil.depthTestEnable = true;
 				pd.depthStencil.depthWriteEnable = true;
-				pd.depthStencil.depthCompareOp = NkCompareOp::NK_ALWAYS;
+				pd.depthStencil.depthCompareOp = NkCompareOp::NK_CompareOp_Always;
 				pd.rasterizer = NkRasterizerDesc::NoCull();
 				pd.blend = NkBlendDesc::Opaque();
 				pd.debugName = "PP_ResolveMS";

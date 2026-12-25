@@ -36,6 +36,7 @@ namespace nkentseu {
 	class NkOpenGLDevice;
 
 	/**
+	 * @fn NkOpenglGetBufferID
 	 * @brief Le nom GL d'un tampon.
 	 * @param dev Le périphérique.
 	 * @param id L'identifiant du NkBufferHandle.
@@ -50,12 +51,14 @@ namespace nkentseu {
 	// FAUSSE TOUTE MESURE DE PERFORMANCE WEB. Un diagnostic qui ne s'eteint
 	// pas cesse d'etre un instrument et devient un biais.
 	/**
+	 * @fn NkWebDiagEnabled
 	 * @brief Dit si le diagnostic verbeux de chaque liaison de tampon est allumé (NK_WEB_DIAG=1, ou ?diag=1 sur
 	 *        la page web).
 	 * @return Vrai s'il est allumé ; lu une seule fois. Éteint par défaut : allumé, il fausse les mesures.
 	 */
 	bool NkWebDiagEnabled() noexcept;
 	/**
+	 * @fn NkOpenglGetTextureID
 	 * @brief Le nom GL d'une texture.
 	 * @param dev Le périphérique.
 	 * @param id L'identifiant du NkTextureHandle.
@@ -63,6 +66,7 @@ namespace nkentseu {
 	 */
 	GLuint NkOpenglGetTextureID(NkOpenGLDevice *dev, uint64 id);
 	/**
+	 * @fn NkOpenglGetFBOID
 	 * @brief Le nom GL d'un framebuffer.
 	 * @param dev Le périphérique.
 	 * @param id L'identifiant du NkFramebufferHandle.
@@ -70,6 +74,7 @@ namespace nkentseu {
 	 */
 	GLuint NkOpenglGetFBOID(NkOpenGLDevice *dev, uint64 id);
 	/**
+	 * @fn NkOpenglGetSamplerID
 	 * @brief Le nom GL d'un échantillonneur.
 	 * @param dev Le périphérique.
 	 * @param id L'identifiant du NkSamplerHandle.
@@ -77,6 +82,7 @@ namespace nkentseu {
 	 */
 	GLuint NkOpenglGetSamplerID(NkOpenGLDevice *dev, uint64 id);
 	/**
+	 * @fn NkOpenglGetProgramID
 	 * @brief Le programme GL d'un pipeline.
 	 * @param dev Le périphérique.
 	 * @param id L'identifiant du NkPipelineHandle.
@@ -84,6 +90,7 @@ namespace nkentseu {
 	 */
 	GLuint NkOpenglGetProgramID(NkOpenGLDevice *dev, uint64 id);
 	/**
+	 * @fn NkOpenglGetVAOID
 	 * @brief Le VAO d'un pipeline.
 	 * @param dev Le périphérique.
 	 * @param id L'identifiant du NkPipelineHandle.
@@ -91,6 +98,7 @@ namespace nkentseu {
 	 */
 	GLuint NkOpenglGetVAOID(NkOpenGLDevice *dev, uint64 id);
 	/**
+	 * @fn NkOpenglGetPrimitive
 	 * @brief La primitive GL d'un pipeline, tirée de sa topologie.
 	 * @param dev Le périphérique.
 	 * @param id L'identifiant du NkPipelineHandle.
@@ -98,6 +106,7 @@ namespace nkentseu {
 	 */
 	GLenum NkOpenglGetPrimitive(NkOpenGLDevice *dev, uint64 id);
 	/**
+	 * @fn NkOpenglIsCompute
 	 * @brief Dit si un pipeline est un pipeline de calcul.
 	 * @param dev Le périphérique.
 	 * @param id L'identifiant du NkPipelineHandle.
@@ -105,6 +114,7 @@ namespace nkentseu {
 	 */
 	bool NkOpenglIsCompute(NkOpenGLDevice *dev, uint64 id);
 	/**
+	 * @fn NkOpenglGetVertexStride
 	 * @brief Le pas des sommets d'une liaison de la disposition d'un pipeline.
 	 * @param dev Le périphérique.
 	 * @param pipelineId L'identifiant du pipeline.
@@ -113,12 +123,14 @@ namespace nkentseu {
 	 */
 	uint32 NkOpenglGetVertexStride(NkOpenGLDevice *dev, uint64 pipelineId, uint32 binding);
 	/**
+	 * @fn NkOpenglApplyRenderState
 	 * @brief Applique les états fixes d'un pipeline graphique (pixellisation, profondeur, mélange) au contexte.
 	 * @param dev Le périphérique.
 	 * @param pipelineId L'identifiant du pipeline ; inconnu ou de calcul : rien.
 	 */
 	void NkOpenglApplyRenderState(NkOpenGLDevice *dev, uint64 pipelineId);
 	/**
+	 * @fn NkOpenglApplyDescSet
 	 * @brief Lie les ressources d'un jeu de descripteurs au contexte.
 	 * @param dev Le périphérique.
 	 * @param setId L'identifiant du jeu ; inconnu : rien.
@@ -144,6 +156,7 @@ namespace nkentseu {
 #endif
 
 	/**
+	 * @class NkOpenGLDevice
 	 * @brief Le périphérique OpenGL : il émule les jeux de descripteurs par une table de liaisons, garde les
 	 *        objets GL dans des tables indexées par identifiant, et présente par le contexte de la fenêtre.
 	 * @note Mono-fil : toutes les méthodes sur le fil qui porte le contexte GL courant.
@@ -221,7 +234,7 @@ namespace nkentseu {
 			}
 
 			NkGPUFormat GetSwapchainDepthFormat() const override {
-				return NkGPUFormat::NK_D32_FLOAT;
+				return NkGPUFormat::NK_GPUFormat_D32_Float;
 			}
 
 			uint32 GetSwapchainWidth() const override {
@@ -406,6 +419,7 @@ namespace nkentseu {
 					NkDescSetHandle layoutHandle;
 
 					/**
+					 * @struct Binding
 					 * @brief Une liaison du jeu émulé : le tampon (avec sa plage et sa taille réelle), ou la texture
 					 *        et son échantillonneur, posés sur le point de liaison du même numéro.
 					 */
@@ -449,7 +463,7 @@ namespace nkentseu {
 			// Swapchain "virtuel" (framebuffer 0 = back buffer GL)
 			NkFramebufferHandle mSwapchainFB;
 			NkRenderPassHandle mSwapchainRP;
-			NkGPUFormat mSwapchainFormat = NkGPUFormat::NK_RGBA8_SRGB;
+			NkGPUFormat mSwapchainFormat = NkGPUFormat::NK_GPUFormat_RGBA8_SRGB;
 
 			NkDeviceInitInfo mInit{};
 			NkDeviceCaps mCaps{};

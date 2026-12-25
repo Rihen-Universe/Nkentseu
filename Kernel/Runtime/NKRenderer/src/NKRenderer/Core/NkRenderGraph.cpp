@@ -44,12 +44,12 @@ namespace nkentseu {
 
 			const char *NomEtat(NkResourceState s) {
 				switch (s) {
-					case NkResourceState::NK_UNDEFINED: return "UNDEFINED";
-					case NkResourceState::NK_SHADER_READ: return "SHADER_READ";
-					case NkResourceState::NK_RENDER_TARGET: return "RENDER_TARGET";
-					case NkResourceState::NK_DEPTH_WRITE: return "DEPTH_WRITE";
-					case NkResourceState::NK_UNORDERED_ACCESS: return "UNORDERED_ACCESS";
-					case NkResourceState::NK_PRESENT: return "PRESENT";
+					case NkResourceState::NK_ResourceState_Undefined: return "UNDEFINED";
+					case NkResourceState::NK_ResourceState_Shader_Read: return "SHADER_READ";
+					case NkResourceState::NK_ResourceState_Render_Target: return "RENDER_TARGET";
+					case NkResourceState::NK_ResourceState_Depth_Write: return "DEPTH_WRITE";
+					case NkResourceState::NK_ResourceState_Unordered_Access: return "UNORDERED_ACCESS";
+					case NkResourceState::NK_ResourceState_Present: return "PRESENT";
 					default: return "AUTRE";
 				}
 			}
@@ -288,8 +288,8 @@ namespace nkentseu {
 			r.transientDesc = desc;
 			r.isTransient = true;
 			r.isBuffer = false;
-			r.currentState = NkResourceState::NK_UNDEFINED;
-			r.initialState = NkResourceState::NK_UNDEFINED;
+			r.currentState = NkResourceState::NK_ResourceState_Undefined;
+			r.initialState = NkResourceState::NK_ResourceState_Undefined;
 			NkGraphResId id = NextResId();
 			mResources.PushBack(r);
 			mResByName.Insert(name, id);
@@ -434,10 +434,10 @@ namespace nkentseu {
 				for (auto rid : p.reads)
 					AddDep(resIdx(rid));
 				for (auto &ca : p.colors) {
-					if (ca.loadOp == NkLoadOp::NK_LOAD)
+					if (ca.loadOp == NkLoadOp::NK_LoadOp_Load)
 						AddDep(resIdx(ca.resId));
 				}
-				if (p.hasDepth && p.depth.loadOp == NkLoadOp::NK_LOAD)
+				if (p.hasDepth && p.depth.loadOp == NkLoadOp::NK_LoadOp_Load)
 					AddDep(resIdx(p.depth.resId));
 
 				// Apres avoir resolu les dependances de cette passe, on l'enregistre comme
@@ -565,12 +565,12 @@ namespace nkentseu {
 						}
 						for (auto &ca : p.colors) {
 							int32 i = resIdx(ca.resId);
-							if (i >= 0 && !aliveRes[i] && ca.loadOp == NkLoadOp::NK_LOAD) {
+							if (i >= 0 && !aliveRes[i] && ca.loadOp == NkLoadOp::NK_LoadOp_Load) {
 								aliveRes[i] = true;
 								changed = true;
 							}
 						}
-						if (p.hasDepth && p.depth.loadOp == NkLoadOp::NK_LOAD) {
+						if (p.hasDepth && p.depth.loadOp == NkLoadOp::NK_LoadOp_Load) {
 							int32 i = resIdx(p.depth.resId);
 							if (i >= 0 && !aliveRes[i]) {
 								aliveRes[i] = true;
@@ -603,12 +603,12 @@ namespace nkentseu {
 					NkGraphResId myId = ri + 1;
 					for (auto &pass : mPasses) {
 						for (auto &ca : pass.colors) {
-							if (ca.resId == myId && ca.loadOp == NkLoadOp::NK_CLEAR) {
+							if (ca.resId == myId && ca.loadOp == NkLoadOp::NK_LoadOp_Clear) {
 								res.transientDesc.optClearColor = {ca.clearRGBA.x, ca.clearRGBA.y, ca.clearRGBA.z,
 																   ca.clearRGBA.w};
 							}
 						}
-						if (pass.hasDepth && pass.depth.resId == myId && pass.depth.loadOp == NkLoadOp::NK_CLEAR) {
+						if (pass.hasDepth && pass.depth.resId == myId && pass.depth.loadOp == NkLoadOp::NK_LoadOp_Clear) {
 							res.transientDesc.optClearDepth = pass.depth.clearDepth;
 						}
 					}
@@ -648,8 +648,8 @@ namespace nkentseu {
 							NomEtat(newState));
 			if (res.isBuffer) {
 				if (res.buffer.IsValid()) {
-					NkBufferBarrier b{res.buffer, res.currentState, newState, NkPipelineStage::NK_ALL_COMMANDS,
-									  NkPipelineStage::NK_ALL_COMMANDS};
+					NkBufferBarrier b{res.buffer, res.currentState, newState, NkPipelineStage::NK_PipelineStage_All_Commands,
+									  NkPipelineStage::NK_PipelineStage_All_Commands};
 					cmd->Barrier(&b, 1, nullptr, 0);
 				}
 			} else {
@@ -663,23 +663,23 @@ namespace nkentseu {
 			// Reads -> SHADER_READ
 			for (NkGraphResId rid : pass.reads) {
 				if (auto *r = FindRes(rid))
-					TransitionResource(cmd, *r, NkResourceState::NK_SHADER_READ);
+					TransitionResource(cmd, *r, NkResourceState::NK_ResourceState_Shader_Read);
 			}
 			// Color attachments -> RENDER_TARGET
 			for (auto &ca : pass.colors) {
 				if (auto *r = FindRes(ca.resId))
-					TransitionResource(cmd, *r, NkResourceState::NK_RENDER_TARGET);
+					TransitionResource(cmd, *r, NkResourceState::NK_ResourceState_Render_Target);
 			}
 			// Depth attachment -> DEPTH_WRITE (ou DEPTH_READ si store-op==DONT_CARE+load==LOAD ?
 			// pour simplicite : DEPTH_WRITE)
 			if (pass.hasDepth) {
 				if (auto *r = FindRes(pass.depth.resId))
-					TransitionResource(cmd, *r, NkResourceState::NK_DEPTH_WRITE);
+					TransitionResource(cmd, *r, NkResourceState::NK_ResourceState_Depth_Write);
 			}
 			// Storage writes -> UNORDERED_ACCESS
 			for (NkGraphResId rid : pass.storageWrites) {
 				if (auto *r = FindRes(rid))
-					TransitionResource(cmd, *r, NkResourceState::NK_UNORDERED_ACCESS);
+					TransitionResource(cmd, *r, NkResourceState::NK_ResourceState_Unordered_Access);
 			}
 		}
 
@@ -773,11 +773,11 @@ namespace nkentseu {
 					// Setup des valeurs de clear (consommees par BeginRenderPass)
 					if (!pass.colors.Empty()) {
 						const auto &c0 = pass.colors[0];
-						if (c0.loadOp == NkLoadOp::NK_CLEAR) {
+						if (c0.loadOp == NkLoadOp::NK_LoadOp_Clear) {
 							cmd->SetClearColor(c0.clearRGBA.x, c0.clearRGBA.y, c0.clearRGBA.z, c0.clearRGBA.w);
 						}
 					}
-					if (pass.hasDepth && pass.depth.loadOp == NkLoadOp::NK_CLEAR) {
+					if (pass.hasDepth && pass.depth.loadOp == NkLoadOp::NK_LoadOp_Clear) {
 						cmd->SetClearDepth(pass.depth.clearDepth, pass.depth.clearStencil);
 					}
 
@@ -878,9 +878,9 @@ namespace nkentseu {
 					if (needsCustomFB && !pass.colors.Empty()) {
 						NkString rpKey = pass.name;
 						rpKey += "_T_";
-						rpKey += (pass.colors[0].loadOp == NkLoadOp::NK_CLEAR) ? "C" : "L";
+						rpKey += (pass.colors[0].loadOp == NkLoadOp::NK_LoadOp_Clear) ? "C" : "L";
 						if (pass.hasDepth) {
-							rpKey += (pass.depth.loadOp == NkLoadOp::NK_CLEAR) ? "_DC" : "_DL";
+							rpKey += (pass.depth.loadOp == NkLoadOp::NK_LoadOp_Clear) ? "_DC" : "_DL";
 						} else {
 							rpKey += "_DX";
 						}
@@ -894,7 +894,7 @@ namespace nkentseu {
 									ad.format = r->transientDesc.format;
 									ad.samples = r->transientDesc.samples; // (12/11) MSAA : l'attachement garde ses echantillons
 									ad.loadOp = ca.loadOp;
-									ad.storeOp = NkStoreOp::NK_STORE;
+									ad.storeOp = NkStoreOp::NK_StoreOp_Store;
 									rpd.AddColor(ad);
 								}
 							}
@@ -904,7 +904,7 @@ namespace nkentseu {
 									dad.format = r->transientDesc.format;
 									dad.samples = r->transientDesc.samples;
 									dad.loadOp = pass.depth.loadOp;
-									dad.storeOp = NkStoreOp::NK_STORE;
+									dad.storeOp = NkStoreOp::NK_StoreOp_Store;
 									rpd.SetDepth(dad);
 								}
 							}
@@ -921,9 +921,9 @@ namespace nkentseu {
 						const bool isLastSwap = (currentPassIdx == lastSwapchainPassIdx);
 						NkString rpKey = pass.name;
 						rpKey += "_";
-						rpKey += (pass.colors[0].loadOp == NkLoadOp::NK_CLEAR) ? "C" : "L";
+						rpKey += (pass.colors[0].loadOp == NkLoadOp::NK_LoadOp_Clear) ? "C" : "L";
 						if (pass.hasDepth) {
-							rpKey += (pass.depth.loadOp == NkLoadOp::NK_CLEAR) ? "_DC" : "_DL";
+							rpKey += (pass.depth.loadOp == NkLoadOp::NK_LoadOp_Clear) ? "_DC" : "_DL";
 						} else {
 							rpKey += "_DX"; // depth ignored mais present
 						}
@@ -938,15 +938,15 @@ namespace nkentseu {
 								NkAttachmentDesc ad;
 								ad.format = mDevice->GetSwapchainFormat();
 								ad.loadOp = ca.loadOp;
-								ad.storeOp = NkStoreOp::NK_STORE;
+								ad.storeOp = NkStoreOp::NK_StoreOp_Store;
 								rpd.AddColor(ad);
 							}
 							// Toujours ajouter un depth attachment (compat FB swapchain).
 							// Si la pass ne declare pas depth, on met DONT_CARE / DONT_CARE.
 							NkAttachmentDesc dad;
 							dad.format = mDevice->GetSwapchainDepthFormat();
-							dad.loadOp = pass.hasDepth ? pass.depth.loadOp : NkLoadOp::NK_DONT_CARE;
-							dad.storeOp = NkStoreOp::NK_DONT_CARE;
+							dad.loadOp = pass.hasDepth ? pass.depth.loadOp : NkLoadOp::NK_LoadOp_Dont_Care;
+							dad.storeOp = NkStoreOp::NK_StoreOp_Dont_Care;
 							rpd.SetDepth(dad);
 							rpd.finalForPresent = isLastSwap;
 							effectiveRP = mDevice->CreateRenderPass(rpd);

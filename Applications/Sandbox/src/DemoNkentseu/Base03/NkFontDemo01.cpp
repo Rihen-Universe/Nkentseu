@@ -559,7 +559,7 @@ int nkmain(const NkEntryState &state) {
 		return 1;
 	}
 
-	NkTextureDesc atlasTd = NkTextureDesc::Tex2D((uint32)atlasW, (uint32)atlasH, NkGPUFormat::NK_RGBA8_UNORM);
+	NkTextureDesc atlasTd = NkTextureDesc::Tex2D((uint32)atlasW, (uint32)atlasH, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm);
 	atlasTd.initialData = atlasRGBA;
 	atlasTd.debugName = "FontAtlas";
 	NkTextureHandle hAtlasTex = device->CreateTexture(atlasTd);
@@ -579,8 +579,8 @@ int nkmain(const NkEntryState &state) {
 	NkSamplerHandle hAtlasSampler;
 	if (!isSW) {
 		NkSamplerDesc sd;
-		sd.minFilter = NkFilter::NK_LINEAR;
-		sd.magFilter = NkFilter::NK_LINEAR;
+		sd.minFilter = NkFilter::NK_Filter_Linear;
+		sd.magFilter = NkFilter::NK_Filter_Linear;
 		hAtlasSampler = device->CreateSampler(sd);
 	}
 
@@ -595,14 +595,14 @@ int nkmain(const NkEntryState &state) {
 	// ── Descriptor set layouts ────────────────────────────────────────────
 	// Layout A : background (pas de sampler)
 	NkDescriptorSetLayoutDesc dslA;
-	dslA.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_All_Graphics);
+	dslA.Add(0, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_All_Graphics);
 	NkDescSetHandle hDSLA = device->CreateDescriptorSetLayout(dslA);
 
 	// Layout B : texte — UBO + atlas texture (non-SW)
 	NkDescriptorSetLayoutDesc dslB;
-	dslB.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_All_Graphics);
+	dslB.Add(0, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_All_Graphics);
 	if (!isSW)
-		dslB.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
+		dslB.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
 	NkDescSetHandle hDSLB = device->CreateDescriptorSetLayout(dslB);
 
 	NkDescSetHandle hDSText = device->AllocateDescriptorSet(hDSLB);
@@ -612,7 +612,7 @@ int nkmain(const NkEntryState &state) {
 		NkDescriptorWrite w;
 		w.set = hDSText;
 		w.binding = 0;
-		w.type = NkDescriptorType::NK_UNIFORM_BUFFER;
+		w.type = NkDescriptorType::NK_DescriptorType_Uniform_Buffer;
 		w.buffer = hUBOText;
 		device->UpdateDescriptorSets(&w, 1);
 	}
@@ -621,10 +621,10 @@ int nkmain(const NkEntryState &state) {
 		NkDescriptorWrite w;
 		w.set = hDSText;
 		w.binding = 1;
-		w.type = NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER;
+		w.type = NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler;
 		w.texture = hAtlasTex;
 		w.sampler = hAtlasSampler;
-		w.textureLayout = NkResourceState::NK_SHADER_READ;
+		w.textureLayout = NkResourceState::NK_ResourceState_Shader_Read;
 		device->UpdateDescriptorSets(&w, 1);
 	}
 
@@ -639,16 +639,16 @@ int nkmain(const NkEntryState &state) {
 	// ── Pipelines ─────────────────────────────────────────────────────────
 	auto makeVL1 = [](uint32 stride) {
 		NkVertexLayout vl;
-		vl.AddAttribute(0, 0, NkGPUFormat::NK_RG32_FLOAT, 0, "POSITION", 0);
-		vl.AddAttribute(1, 0, NkGPUFormat::NK_RGB32_FLOAT, 8, "COLOR", 0);
+		vl.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RG32_Float, 0, "POSITION", 0);
+		vl.AddAttribute(1, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 8, "COLOR", 0);
 		vl.AddBinding(0, stride);
 		return vl;
 	};
 	auto makeVL2 = [](uint32 stride) {
 		NkVertexLayout vl;
-		vl.AddAttribute(0, 0, NkGPUFormat::NK_RG32_FLOAT, 0, "POSITION", 0);
-		vl.AddAttribute(1, 0, NkGPUFormat::NK_RG32_FLOAT, 8, "TEXCOORD", 0);
-		vl.AddAttribute(2, 0, NkGPUFormat::NK_RGB32_FLOAT, 16, "COLOR", 0);
+		vl.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RG32_Float, 0, "POSITION", 0);
+		vl.AddAttribute(1, 0, NkGPUFormat::NK_GPUFormat_RG32_Float, 8, "TEXCOORD", 0);
+		vl.AddAttribute(2, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 16, "COLOR", 0);
 		vl.AddBinding(0, stride);
 		return vl;
 	};
@@ -657,7 +657,7 @@ int nkmain(const NkEntryState &state) {
 		NkGraphicsPipelineDesc pd;
 		pd.shader = sh;
 		pd.vertexLayout = vl;
-		pd.topology = NkPrimitiveTopology::NK_TRIANGLE_LIST;
+		pd.topology = NkPrimitiveTopology::NK_PrimitiveTopology_Triangle_List;
 		pd.rasterizer = NkRasterizerDesc::Default();
 		pd.depthStencil = NkDepthStencilDesc::NoDepth();
 		pd.blend = blend ? NkBlendDesc::Alpha() : NkBlendDesc::Opaque();
@@ -679,7 +679,7 @@ int nkmain(const NkEntryState &state) {
 	}
 
 	// ── Command buffer ────────────────────────────────────────────────────
-	NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_GRAPHICS);
+	NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Graphics);
 
 	bool running = true;
 	NkEventSystem &events = NkEvents();
