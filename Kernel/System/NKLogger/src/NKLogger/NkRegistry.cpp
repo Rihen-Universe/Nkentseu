@@ -62,11 +62,16 @@ namespace nkentseu {
 	void NkRegistry::Initialize() {
 		auto &instance = Instance();
 
-		threading::NkScopedLockMutex lock(instance.m_Mutex);
-		if (!instance.m_Initialized) {
-			instance.CreateDefaultLogger();
+		// Le verrou n'est pas tenu pendant CreateDefaultLogger() : il appelle Register(), qui prend le même verrou (non
+		// récursif) et interbloquait le fil. On réserve l'initialisation sous verrou, puis on crée le logger hors verrou.
+		{
+			threading::NkScopedLockMutex lock(instance.m_Mutex);
+			if (instance.m_Initialized) {
+				return;
+			}
 			instance.m_Initialized = true;
 		}
+		instance.CreateDefaultLogger();
 	}
 
 	/**
