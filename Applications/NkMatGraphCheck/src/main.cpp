@@ -375,7 +375,7 @@ static void CasPrincipledVersSortie() {
 	const NkMatGraphError v = NkMatValidate(gReg, g, &trouve);
 	NkString d;
 	d = NkFormat("lien={0} ordre={1} (bsdf avant sortie) validation={2} sortie-trouvee={3}", NkLinkErrorName(e), bonOrdre ? "bsdf>sortie" : "MAUVAIS", NkMatGraphErrorName(v), trouve == out ? 1 : 0);
-	Cas("graphe/principled-vers-sortie", e == NkLinkError::NK_LinkError_OK && bonOrdre && v == NkMatGraphError::Ok && trouve == out,
+	Cas("graphe/principled-vers-sortie", e == NkLinkError::NK_LinkError_OK && bonOrdre && v == NkMatGraphError::NK_MatGraphError_OK && trouve == out,
 		d);
 }
 
@@ -423,8 +423,8 @@ static void CasDeuxSortiesRefusees() {
 	NkString d;
 	d = NkFormat("1 sortie={0} | 2 sorties={1} (coeur triable={2}, il ne voit rien) | apres retrait={3}", NkMatGraphErrorName(avant), NkMatGraphErrorName(apres), coeurContent ? 1 : 0, NkMatGraphErrorName(apresRetrait));
 	Cas("graphe/deux-sorties-refusees",
-		avant == NkMatGraphError::Ok && apres == NkMatGraphError::MultipleOutput && coeurContent &&
-			apresRetrait == NkMatGraphError::Ok,
+		avant == NkMatGraphError::NK_MatGraphError_OK && apres == NkMatGraphError::NK_MatGraphError_Multiple_Output && coeurContent &&
+			apresRetrait == NkMatGraphError::NK_MatGraphError_OK,
 		d);
 }
 
@@ -451,7 +451,7 @@ static void CasSortieNonReliee() {
 	const int32 idx = nd ? nd->FindSocket("surface", NkSocketDir::NK_SocketDir_Input) : -1;
 	NkString d;
 	d = NkFormat("validation={0} | index du socket surface={1} (0 : la sentinelle a zero serait un BUG)", NkMatGraphErrorName(v), idx);
-	Cas("graphe/sortie-non-reliee", v == NkMatGraphError::OutputUnlinked && idx == 0, d);
+	Cas("graphe/sortie-non-reliee", v == NkMatGraphError::NK_MatGraphError_Output_Unlinked && idx == 0, d);
 }
 
 static void CasAucuneSortie() {
@@ -463,7 +463,7 @@ static void CasAucuneSortie() {
 	const NkMatGraphError v = NkMatValidate(gReg, g);
 	NkString d;
 	d = NkFormat("validation={0}", NkMatGraphErrorName(v));
-	Cas("graphe/aucune-sortie", v == NkMatGraphError::NoOutput, d);
+	Cas("graphe/aucune-sortie", v == NkMatGraphError::NK_MatGraphError_No_Output, d);
 }
 
 static void CasMelangeShader() {
@@ -499,7 +499,7 @@ static void CasMelangeShader() {
 	d = NkFormat("liens={0}/{1}/{2} | positions diff={3} emis={4} mix={5} sortie={6} | validation={7}", NkLinkErrorName(e1), NkLinkErrorName(e2), NkLinkErrorName(e3), pDiff, pEmis, pMix, pOut, NkMatGraphErrorName(v));
 	Cas("graphe/melange-deux-bsdf",
 		e1 == NkLinkError::NK_LinkError_OK && e2 == NkLinkError::NK_LinkError_OK && e3 == NkLinkError::NK_LinkError_OK && bonOrdre &&
-			v == NkMatGraphError::Ok,
+			v == NkMatGraphError::NK_MatGraphError_OK,
 		d);
 }
 
@@ -528,7 +528,7 @@ static void CasAllerRetourFichier() {
 	const bool semantique = r2 && c2 && g2.Accepts(c2, r2) && !g2.Accepts(r2, c2);
 	NkString d;
 	d = NkFormat("lu={0} texte-identique={1} octets={2} validation={3} | semantique-survit={4} (types {5}/{6})", lu ? 1 : 0, identique ? 1 : 0, (uint32)a.Size(), NkMatGraphErrorName(v), semantique ? 1 : 0, r2, c2);
-	Cas("graphe/aller-retour-fichier", lu && identique && v == NkMatGraphError::Ok && semantique, d);
+	Cas("graphe/aller-retour-fichier", lu && identique && v == NkMatGraphError::NK_MatGraphError_OK && semantique, d);
 	(void)t;
 }
 
@@ -2417,7 +2417,7 @@ static void CasBindingDeclareDesDeuxCotes() {
 
 static void CasQuatreCanauxPresents() {
 	// DISCRIMINE : le C++ declare QUATRE sources de masque par texture
-	// (NK_LAYER_MASK_TEX_R..A = 8..11). Le shader doit traiter les quatre. Un
+	// (NK_LayerMaskSource_Tex_R..A = 8..11). Le shader doit traiter les quatre. Un
 	// oubli du canal alpha — le plus facile a oublier, c'est le dernier —
 	// rendrait 0.0 en silence, donc une couche invisible, donc un bogue qu'on
 	// chercherait dans le C++.
@@ -6021,7 +6021,7 @@ static void CasGroupeOuVitLeRefusDuTypeInconnu() {
 				 relu ? 1 : 0, present ? 1 : 0, NkString(NkMatGraphErrorName(v)), quoi, r.ok ? 1 : 0,
 				 sourceVide ? 1 : 0, cleDansLeMessage ? 1 : 0);
 	Cas("groupe/refus-du-type-inconnu-situe",
-		relu && present && v == NkMatGraphError::UnknownNodeType && quoi == NkString(cle) &&
+		relu && present && v == NkMatGraphError::NK_MatGraphError_Unknown_Node_Type && quoi == NkString(cle) &&
 			coupable != NK_NODE_INVALID && !r.ok && sourceVide && cleDansLeMessage,
 		d);
 }
@@ -6080,7 +6080,7 @@ static void CasCatalogueOuvertALExecution() {
 				 NkString(NkMatRegistreErreurNom(e)), avant, apres, p ? 1 : 0, prises ? 1 : 0,
 				 dansMenuCouleur ? 1 : 0, dansMenuShader ? 1 : 0);
 	Cas("groupe/catalogue-ouvert-a-l-execution",
-		e == NkMatRegistreErreur::Ok && apres == avant + 1u && p != nullptr && n != NK_NODE_INVALID && prises &&
+		e == NkMatRegistreErreur::NK_MatRegistreErreur_OK && apres == avant + 1u && p != nullptr && n != NK_NODE_INVALID && prises &&
 			dansMenuCouleur && !dansMenuShader,
 		d);
 	gReg.Vide();
@@ -6122,9 +6122,9 @@ static void CasCatalogueRefusDEclipse() {
 				 NkString(NkMatRegistreErreurNom(vide)), NkString(NkMatRegistreErreurNom(sans)),
 				 NkString(NkMatRegistreErreurNom(deux)));
 	Cas("groupe/refus-d-eclipse-nomme",
-		e == NkMatRegistreErreur::DejaStatique && intact && rienEntre &&
-			vide == NkMatRegistreErreur::NomVide && sans == NkMatRegistreErreur::SansPrise &&
-			deux == NkMatRegistreErreur::DejaEnregistre,
+		e == NkMatRegistreErreur::NK_MatRegistreErreur_Deja_Statique && intact && rienEntre &&
+			vide == NkMatRegistreErreur::NK_MatRegistreErreur_Nom_Vide && sans == NkMatRegistreErreur::NK_MatRegistreErreur_Sans_Prise &&
+			deux == NkMatRegistreErreur::NK_MatRegistreErreur_Deja_Enregistre,
 		d);
 	gReg.Vide();
 }
@@ -6199,9 +6199,9 @@ static void CasDeuxDocumentsNeVoientPasLeursGroupes() {
 				 NkString(NkMatRegistreErreurNom(mB2)), memeNomChacunLeSien ? 1 : 0,
 				 bSurvitAlaFermetureDeA ? 1 : 0);
 	Cas("groupe/deux-documents-ne-voient-pas-leurs-groupes",
-		eA == NkMatRegistreErreur::Ok && eB == NkMatRegistreErreur::Ok && aVoitLeSien && bVoitLeSien && aNeVoitPasB &&
+		eA == NkMatRegistreErreur::NK_MatRegistreErreur_OK && eB == NkMatRegistreErreur::NK_MatRegistreErreur_OK && aVoitLeSien && bVoitLeSien && aNeVoitPasB &&
 			bNeVoitPasA && menuAPorteLeSien && menuANePortePasB && menuBNePortePasA &&
-			mA2 == NkMatRegistreErreur::Ok && mB2 == NkMatRegistreErreur::Ok && memeNomChacunLeSien &&
+			mA2 == NkMatRegistreErreur::NK_MatRegistreErreur_OK && mB2 == NkMatRegistreErreur::NK_MatRegistreErreur_OK && memeNomChacunLeSien &&
 			bSurvitAlaFermetureDeA,
 		d);
 }
@@ -6234,7 +6234,7 @@ static void CasPontInterfaceDeduiteDuSousGraphe() {
 	NkGroup(doc, racine, sel.Data(), (uint32)sel.Size(), "mon groupe", nullptr);
 	const int32 ci = doc.FindGraph("mon groupe");
 
-	NkMatRegistreErreur e = NkMatRegistreErreur::NomVide;
+	NkMatRegistreErreur e = NkMatRegistreErreur::NK_MatRegistreErreur_Nom_Vide;
 	if (ci >= 0)
 		e = NkMatEnregistreGroupe(gReg, doc.GraphAt((uint32)ci), "grp.mon_groupe", "Mon groupe");
 
@@ -6282,7 +6282,7 @@ static void CasPontInterfaceDeduiteDuSousGraphe() {
 				 NkString(NkMatRegistreErreurNom(e)), nIn, nOut, sensJuste ? 1 : 0, typesNommes ? 1 : 0,
 				 (p && p->parPixel) ? 1 : 0, inst != NK_NODE_INVALID ? 1 : 0);
 	Cas("groupe/pont-interface-deduite-du-sous-graphe",
-		e == NkMatRegistreErreur::Ok && p != nullptr && nIn == 1 && nOut == 1 && sensJuste && typesNommes &&
+		e == NkMatRegistreErreur::NK_MatRegistreErreur_OK && p != nullptr && nIn == 1 && nOut == 1 && sensJuste && typesNommes &&
 			!p->parPixel && inst != NK_NODE_INVALID,
 		d);
 	gReg.Vide();
@@ -6314,7 +6314,7 @@ static void CasPontParPixelEstConservateur() {
 		sg.Connect(bruit, "fac", bord, "fac");
 		const NkMatRegistreErreur e = NkMatEnregistreGroupe(gReg, sg, "grp.avec_bruit", "Avec bruit");
 		const NkMatNodeProto *p = NkMatFindProto(gReg, "grp.avec_bruit");
-		aParPixel = (e == NkMatRegistreErreur::Ok) && p && p->parPixel;
+		aParPixel = (e == NkMatRegistreErreur::NK_MatRegistreErreur_OK) && p && p->parPixel;
 	}
 	// (b) un groupe qui contient une INSTANCE non resolue
 	bool bParPixel = false;
@@ -6328,7 +6328,7 @@ static void CasPontParPixelEstConservateur() {
 		sg.Connect(imbrique, "value", bord, "value");
 		const NkMatRegistreErreur e = NkMatEnregistreGroupe(gReg, sg, "grp.imbrique", "Imbrique");
 		const NkMatNodeProto *p = NkMatFindProto(gReg, "grp.imbrique");
-		bParPixel = (e == NkMatRegistreErreur::Ok) && p && p->parPixel;
+		bParPixel = (e == NkMatRegistreErreur::NK_MatRegistreErreur_OK) && p && p->parPixel;
 	}
 	NkString d;
 	d = NkFormat("groupe contenant un Noise : parPixel={0} (1 attendu) | groupe contenant une instance non resolue : "

@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkVirtualShadowMaps.h
+ * @brief Les ombres de plusieurs lumières dans un seul système (cascades directionnelles, spots, points),
+ *        rangées dans un atlas.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkVirtualShadowMaps.h — NKRenderer Tools/Shadow (style UE5 simplifie)
 //
@@ -33,18 +40,18 @@ namespace nkentseu {
 
 		// Modes PCF/PCSS, identique a NkPCFMode dans NkShadowSystem.
 		enum class NkVSMShadowQuality : uint8 {
-			NONE = 0,
-			PCF3x3 = 1,
-			PCF5x5 = 2,
-			POISSON = 3,
-			PCSS = 4,
+			NK_VSMShadowQuality_None = 0,
+			NK_VSMShadowQuality_PCF3_X3 = 1,
+			NK_VSMShadowQuality_PCF5_X5 = 2,
+			NK_VSMShadowQuality_Poisson = 3,
+			NK_VSMShadowQuality_PCSS = 4,
 		};
 
 		// Type de slot, doit matcher l'enum cote shader.
 		enum class NkVSMSlotType : int32 {
-			DIR_CASCADE = 0,
-			SPOT = 1,
-			POINT_FACE = 2,
+			NK_VSMSlotType_Dir_Cascade = 0,
+			NK_VSMSlotType_Spot = 1,
+			NK_VSMSlotType_Point_Face = 2,
 		};
 
 		// Limite hard codee, doit matcher kMaxShadowSlots cote shader.
@@ -62,7 +69,7 @@ namespace nkentseu {
 				// Mode pour tout le sampling. PCSS PAR DEFAUT (decision de Rihen,
 				// 10 aout) : contact net, penombre qui grandit avec la distance
 				// au bloqueur — le comportement d'une vraie source.
-				NkVSMShadowQuality quality = NkVSMShadowQuality::PCSS;
+				NkVSMShadowQuality quality = NkVSMShadowQuality::NK_VSMShadowQuality_PCSS;
 				// Cascade splits log+uniform blend factor (CSM Practical Cascaded Shadow).
 				float32 cascadeLambda = 0.75f;
 				float32 cascadeNear = 0.1f;
@@ -197,7 +204,7 @@ namespace nkentseu {
 				NkVec4f tileUV = {0, 0, 0, 0};				// version UV [0,1]
 				NkVec4f lightPosOrDir = {0, 0, 0, 0};		// pos (POINT/SPOT) ou dir (DIR), .w = range/split
 				uint32 lightIdx = 0;						// index dans uLights
-				NkVSMSlotType slotType = NkVSMSlotType::DIR_CASCADE;
+				NkVSMSlotType slotType = NkVSMSlotType::NK_VSMSlotType_Dir_Cascade;
 				uint32 subIdx = 0;	 // cascade idx (DIR) ou face idx (POINT)
 				uint32 tileSize = 0; // pixels (viewport/scissor)
 				// Multiplicateur de DOUCEUR par lumiere (packedIds.w cote GPU) :

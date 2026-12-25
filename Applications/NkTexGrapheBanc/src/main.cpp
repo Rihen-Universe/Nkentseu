@@ -156,7 +156,7 @@ int main(int argc, char **argv) {
 	if (argc > 1 && NkString(argv[1]) == NkString("--ia"))
 		return BancIA(argc, argv);
 	if (argc > 2 && NkString(argv[1]) == NkString("--references")) { // les cartes du lanceur de rayons : ce que la bibliotheque doit valoir
-		for (int32 i = 0; i < renderer::kMatClasses; ++i) {
+		for (int32 i = 0; i < renderer::NK_MatiereClasse_Classes; ++i) {
 			float32 m[3];
 			char chemin[400];
 			if (!renderer::NkMatiereDe(i).cartes)

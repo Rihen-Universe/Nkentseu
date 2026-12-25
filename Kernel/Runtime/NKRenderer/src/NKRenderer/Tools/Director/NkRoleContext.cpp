@@ -12,13 +12,13 @@ namespace nkentseu {
 	namespace renderer {
 
 		// ── Table nom <-> émotion (ordre = valeurs de l'énum) ───────────────────────
-		static const char *kEmotionNames[(uint8)NkEmotion::NK_EMOTION_COUNT] = {
+		static const char *kEmotionNames[(uint8)NkEmotion::NK_Emotion_Count] = {
 			"neutral", "joy", "sadness", "anger", "fear", "surprise", "disgust",
 		};
 
 		const char *NkEmotionToString(NkEmotion e) {
 			const uint8 i = (uint8)e;
-			if (i >= (uint8)NkEmotion::NK_EMOTION_COUNT)
+			if (i >= (uint8)NkEmotion::NK_Emotion_Count)
 				return "?";
 			return kEmotionNames[i];
 		}
@@ -40,14 +40,14 @@ namespace nkentseu {
 		}
 
 		NkEmotion NkEmotionFromString(const NkString &name, bool &ok) {
-			for (uint8 i = 0; i < (uint8)NkEmotion::NK_EMOTION_COUNT; ++i) {
+			for (uint8 i = 0; i < (uint8)NkEmotion::NK_Emotion_Count; ++i) {
 				if (EqualsIgnoreCase(name, kEmotionNames[i])) {
 					ok = true;
 					return (NkEmotion)i;
 				}
 			}
 			ok = false;
-			return NkEmotion::NK_EMOTION_NEUTRAL;
+			return NkEmotion::NK_Emotion_Neutral;
 		}
 
 		// ── NkRoleContext ────────────────────────────────────────────────────────
@@ -292,7 +292,7 @@ namespace nkentseu {
 			ctx.roleName = NkString("Garde du village");
 			ctx.traits.PushBack(NkPersonalityTrait{NkString("bravoure"), 0.8f});
 			ctx.traits.PushBack(NkPersonalityTrait{NkString("loyaute"), 0.6f});
-			ctx.emotion = NkEmotion::NK_EMOTION_ANGER;
+			ctx.emotion = NkEmotion::NK_Emotion_Anger;
 			ctx.emotionIntensity = 0.7f;
 			ctx.objective.description = NkString("Empecher l'intrus d'entrer");
 			ctx.objective.priority = 1;
@@ -320,7 +320,7 @@ namespace nkentseu {
 				return false;
 			if (fromArc.traits.Size() != 2)
 				return false;
-			if (fromArc.emotion != NkEmotion::NK_EMOTION_ANGER)
+			if (fromArc.emotion != NkEmotion::NK_Emotion_Anger)
 				return false;
 			if (fromArc.objective.priority != 1)
 				return false;

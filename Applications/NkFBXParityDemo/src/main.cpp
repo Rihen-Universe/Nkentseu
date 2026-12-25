@@ -339,7 +339,7 @@ namespace {
 			for (uint32 k = 1; k < (uint32)ch.times.Size(); ++k)
 				if (ch.times[k] <= ch.times[k - 1])
 					timesOk = false;
-			if (ch.path == renderer::NkGLTFPath::ROTATION)
+			if (ch.path == renderer::NkGLTFPath::NK_GLTFPath_Rotation)
 				for (uint32 k = 0; k < (uint32)ch.values.Size(); ++k) {
 					const math::NkVec4f &q = ch.values[k];
 					if (std::fabs(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w - 1.f) > 1e-3f)
@@ -358,11 +358,11 @@ namespace {
 			for (uint32 c = 0; c < (uint32)a.channels.Size(); ++c) {
 				if (a.channels[c].node != fbx.skinJoints[j])
 					continue;
-				if (a.channels[c].path == renderer::NkGLTFPath::TRANSLATION)
+				if (a.channels[c].path == renderer::NkGLTFPath::NK_GLTFPath_Translation)
 					++t;
-				else if (a.channels[c].path == renderer::NkGLTFPath::ROTATION)
+				else if (a.channels[c].path == renderer::NkGLTFPath::NK_GLTFPath_Rotation)
 					++r;
-				else if (a.channels[c].path == renderer::NkGLTFPath::SCALE)
+				else if (a.channels[c].path == renderer::NkGLTFPath::NK_GLTFPath_Scale)
 					++s;
 			}
 			cover = t == 1 && r == 1 && s == 1;
@@ -377,10 +377,10 @@ namespace {
 			if (ch.node != torso || ch.values.Empty())
 				continue;
 			const math::NkVec4f &v = ch.values[0];
-			if (ch.path == renderer::NkGLTFPath::TRANSLATION)
+			if (ch.path == renderer::NkGLTFPath::NK_GLTFPath_Translation)
 				t0Ok = std::fabs(v.x) < 1e-4f && std::fabs(v.y - (-0.643997f)) < 1e-4f &&
 					   std::fabs(v.z - (-0.020000f)) < 1e-4f;
-			else if (ch.path == renderer::NkGLTFPath::ROTATION)
+			else if (ch.path == renderer::NkGLTFPath::NK_GLTFPath_Rotation)
 				r0Ok = std::fabs(v.x - 0.706668f) < 1e-3f && std::fabs(v.y - 0.025899f) < 1e-3f &&
 					   std::fabs(v.z - 0.025933f) < 1e-3f && std::fabs(v.w - 0.706595f) < 1e-3f;
 		}
@@ -501,7 +501,7 @@ namespace {
 			bool quatsOk = true;
 			for (uint32 c = 0; c < (uint32)a.channels.Size(); ++c) {
 				const renderer::NkGLTFAnimChannel &ch = a.channels[c];
-				if (ch.path == renderer::NkGLTFPath::ROTATION) {
+				if (ch.path == renderer::NkGLTFPath::NK_GLTFPath_Rotation) {
 					++rot;
 					for (uint32 k = 0; k < (uint32)ch.values.Size(); ++k) {
 						const math::NkVec4f &q = ch.values[k];

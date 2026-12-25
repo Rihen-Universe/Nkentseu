@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkGizmo.h
+ * @brief Le gizmo de transformation 3D réutilisable (translation, rotation, échelle, multi-sélection), sans
+ *        dépendance aux événements : l'application fournit caméra, cibles et entrée, et dessine par un rappel.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkGizmo.h — NKRenderer Core
 //

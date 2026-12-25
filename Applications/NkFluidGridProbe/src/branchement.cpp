@@ -141,7 +141,7 @@ static void PalierVent() {
 
 	// (w3) le VRAI objet vent du dépôt passe par le même contrat
 	NkForceField vent;
-	vent.type = NkForceFieldType::UNIFORM;
+	vent.type = NkForceFieldType::NK_ForceFieldType_Uniform;
 	vent.direction = {1.f, 0.f, 0.f};
 	vent.strength = F;
 	float32 acc3 = 0.f;

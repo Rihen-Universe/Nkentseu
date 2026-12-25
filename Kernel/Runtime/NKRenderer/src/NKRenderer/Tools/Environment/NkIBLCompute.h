@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkIBLCompute.h
+ * @brief Les convolutions de l'éclairage par image calculées sur le GPU (irradiance et préfiltrage).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkIBLCompute.h — NKRenderer (Tools/Environment/)
 //

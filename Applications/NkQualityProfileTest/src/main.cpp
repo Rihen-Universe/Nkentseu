@@ -52,12 +52,12 @@ int main() {
 	std::printf("=== NkQualityProfileTest : la qualite est-elle LUE ? ===\n");
 
 	// ── (2) l'enum est LU : chaque palier doit produire un reglage distinct ──
-	const NkRendererConfig mob = At(NkRenderQuality::NK_MOBILE);
-	const NkRendererConfig low = At(NkRenderQuality::NK_LOW);
-	const NkRendererConfig med = At(NkRenderQuality::NK_MEDIUM);
-	const NkRendererConfig hig = At(NkRenderQuality::NK_HIGH);
-	const NkRendererConfig ult = At(NkRenderQuality::NK_ULTRA);
-	const NkRendererConfig cin = At(NkRenderQuality::NK_CINEMATIC);
+	const NkRendererConfig mob = At(NkRenderQuality::NK_RenderQuality_Mobile);
+	const NkRendererConfig low = At(NkRenderQuality::NK_RenderQuality_Low);
+	const NkRendererConfig med = At(NkRenderQuality::NK_RenderQuality_Medium);
+	const NkRendererConfig hig = At(NkRenderQuality::NK_RenderQuality_High);
+	const NkRendererConfig ult = At(NkRenderQuality::NK_RenderQuality_Ultra);
+	const NkRendererConfig cin = At(NkRenderQuality::NK_RenderQuality_Cinematic);
 
 	std::printf("-- resolution d'ombre par palier --\n");
 	std::printf("     MOBILE=%u LOW=%u MEDIUM=%u HIGH=%u ULTRA=%u CINEMATIC=%u\n", mob.shadow.resolution,
@@ -138,7 +138,7 @@ int main() {
 	std::printf("-- arbitrage : le reglage explicite posterieur gagne --\n");
 
 	const NkRendererConfig editeur = NkRendererConfig::ForEditor();
-	const NkRendererConfig hautNu = At(NkRenderQuality::NK_HIGH);
+	const NkRendererConfig hautNu = At(NkRenderQuality::NK_RenderQuality_High);
 	std::printf("     ForEditor: ombre=%u (palier HIGH nu = %u)  overrides=%u\n", editeur.shadow.resolution,
 				hautNu.shadow.resolution, editeur.qualityOverrideCount);
 
@@ -154,7 +154,7 @@ int main() {
 
 	// ForArchviz eteint le bloom alors que son palier ULTRA l'allume.
 	const NkRendererConfig archviz = NkRendererConfig::ForArchviz();
-	const NkRendererConfig ultraNu = At(NkRenderQuality::NK_ULTRA);
+	const NkRendererConfig ultraNu = At(NkRenderQuality::NK_RenderQuality_Ultra);
 	Check(ultraNu.postProcess.bloom, "temoin : le palier ULTRA nu allume le bloom");
 	Check(!archviz.postProcess.bloom, "ForArchviz : le bloom eteint APRES le palier gagne");
 	Check(archviz.qualityOverrideCount == 1, "ForArchviz DECLARE sa deviation");

@@ -12,6 +12,12 @@
 // L'editeur futur (Nogee/) iterera sur les NkIDrawable des assets en scene
 // pour les afficher en preview.
 // =============================================================================
+/**
+ * @file NkIDrawable.h
+ * @brief L'interface de tout objet qui produit des tracés (Submit), et sa catégorie de visibilité.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 #include "NkRendererTypes.h"
 #include "NkSceneContext.h"
 
@@ -21,15 +27,15 @@ namespace nkentseu {
 		class NkRenderer;
 
 		// Categorie de visibilite — le scene graph filtre par categorie
-		// (ex : geometry passes ne voient que NK_DRAWABLE_OPAQUE/TRANSPARENT,
-		//  shadow pass ne voit que NK_DRAWABLE_OPAQUE avec castShadow=true,
+		// (ex : geometry passes ne voient que NK_DrawableCategory_Opaque/TRANSPARENT,
+		//  shadow pass ne voit que NK_DrawableCategory_Opaque avec castShadow=true,
 		//  UI pass ne voit que NK_DRAWABLE_UI).
 		enum class NkDrawableCategory : uint8 {
-			NK_DRAWABLE_OPAQUE = 0,		 // mesh 3D opaque
-			NK_DRAWABLE_TRANSPARENT = 1, // mesh 3D blend (verre, glass, fog)
-			NK_DRAWABLE_VFX = 2,		 // particles, trails, beams
-			NK_DRAWABLE_2D = 3,			 // sprites, formes, UI
-			NK_DRAWABLE_DEBUG = 4,		 // gizmos, axes, AABB
+			NK_DrawableCategory_Opaque = 0,		 // mesh 3D opaque
+			NK_DrawableCategory_Transparent = 1, // mesh 3D blend (verre, glass, fog)
+			NK_DrawableCategory_VFX = 2,		 // particles, trails, beams
+			NK_DrawableCategory_2D = 3,			 // sprites, formes, UI
+			NK_DrawableCategory_Debug = 4,		 // gizmos, axes, AABB
 		};
 
 		// =====================================================================

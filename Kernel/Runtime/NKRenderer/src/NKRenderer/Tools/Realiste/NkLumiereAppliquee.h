@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkLumiereAppliquee.h
+ * @brief L'application de la lumière précalculée sur les surfaces, pour toutes les applications (placer,
+ *        relire ou cuire la carte de lumière).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkLumiereAppliquee.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -86,14 +93,14 @@ namespace nkentseu {
 		bool NkRrCheminCle(const char *nom, uint64 cle, const char *suffixe, char *sortie, usize taille);
 
 		enum class NkRrOrigine : uint8 {
-			Rien = 0,		 ///< rien a faire (pas d'atlas)
-			Relue = 1,		 ///< relue du fichier qui porte la cle
-			RelueAncien = 2, ///< relue du nom donne, sans cle dans le nom (l'usage d'avant le 09/12)
-			Cuite = 3,
-			Refusee = 4
+			NK_RrOrigine_Rien = 0,		 ///< rien a faire (pas d'atlas)
+			NK_RrOrigine_Relue = 1,		 ///< relue du fichier qui porte la cle
+			NK_RrOrigine_Relue_Ancien = 2, ///< relue du nom donne, sans cle dans le nom (l'usage d'avant le 09/12)
+			NK_RrOrigine_Cuite = 3,
+			NK_RrOrigine_Refusee = 4
 		};
 		struct NkRrBilanCuisson {
-				NkRrOrigine origine = NkRrOrigine::Rien;
+				NkRrOrigine origine = NkRrOrigine::NK_RrOrigine_Rien;
 				bool gardee = false;	 ///< ecrite dans `fichier`
 				char fichier[576] = {0}; ///< le fichier relu, ou celui ou elle est gardee (vide : aucun)
 				NkClStats carte;		 ///< NkRrCuireCarteLumiere
@@ -129,12 +136,12 @@ namespace nkentseu {
 		NkRrEmpreinte NkRrEmpreinteAtlas(const NkClAtlas &a);
 
 		enum class NkRrLecture : uint8 {
-			Lue = 0,
-			Absente = 1,	 ///< pas de fichier
-			Etrangere = 2,	 ///< pas un .nklp, ou une autre version
-			Tronquee = 3,	 ///< la taille ne tombe pas juste
-			AutreScene = 4,	 ///< l'empreinte ou la grille n'est pas celle des surfaces placees
-			SansReflets = 5	 ///< (24/12/2026, rendu-tr-socle-37) le bloc demande des sondes de reflet, le fichier n'en porte aucune
+			NK_RrLecture_Lue = 0,
+			NK_RrLecture_Absente = 1,	 ///< pas de fichier
+			NK_RrLecture_Etrangere = 2,	 ///< pas un .nklp, ou une autre version
+			NK_RrLecture_Tronquee = 3,	 ///< la taille ne tombe pas juste
+			NK_RrLecture_Autre_Scene = 4,	 ///< l'empreinte ou la grille n'est pas celle des surfaces placees
+			NK_RrLecture_Sans_Reflets = 5	 ///< (24/12/2026, rendu-tr-socle-37) le bloc demande des sondes de reflet, le fichier n'en porte aucune
 		};
 		const char *NkRrNomLecture(NkRrLecture l);
 		/// Le .nklp d'un .nkcl (ou de la scene) : la meme base, une autre extension.
@@ -154,7 +161,7 @@ namespace nkentseu {
 		/// sur `s` (AVANT la creation des maillages : uv2), le .nklp relu. Rien n'est cuit. Rendu : ce qui s'est passe.
 		struct NkRrBilanChargement {
 				bool bloc = false, actif = false, place = false;
-				NkRrLecture lecture = NkRrLecture::Absente;
+				NkRrLecture lecture = NkRrLecture::NK_RrLecture_Absente;
 				char fichier[576] = {0};
 				NkRrBilanPlacement placement;
 		};

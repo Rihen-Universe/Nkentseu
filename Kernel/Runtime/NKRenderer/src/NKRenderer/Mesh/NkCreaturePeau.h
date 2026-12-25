@@ -6,6 +6,13 @@
 // DATE: 2026-09-29
 // VERSION: 0.1.0
 // -----------------------------------------------------------------------------
+/**
+ * @file NkCreaturePeau.h
+ * @brief La peau G1 du générateur de créatures : un tube de quads continu par chaîne d'os, avec boucles
+ *        d'articulation et capuchons en quads.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 //
 // SPECIFICATION : Applications/NKCraft/design/04-generateur-creatures-nkcraft.md
 //   §2 (la topologie par construction), §5.1 (tubes), §5.3 (capuchons), §5.4
@@ -69,6 +76,7 @@ namespace nkentseu {
 		 * @param[out] out La peau : maillage, adresse de chaque face (`Face::origine`
 		 *                 = f + 1, comme en G0) et adresse de chaque sommet.
 		 * @param[out] pourquoi Refus nomme (embranchement, anneaux impairs, os trop court...).
+		 * @param[in]  cap La capacité de `pourquoi`, en octets.
 		 * @return false si la peau ne se construit pas.
 		 * @post Deterministe : meme document -> meme maillage AU BIT.
 		 */

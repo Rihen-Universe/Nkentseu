@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkGpuAtomicWitness.h
+ * @brief Le témoin des opérations atomiques sur tampon de NkSL : N invocations, un compteur qui doit valoir N.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkGpuAtomicWitness.h — le TÉMOIN des atomiques sur tampon de NkSL (2026-09-05).
@@ -15,6 +21,9 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief Le résultat du témoin des atomiques : a-t-il tourné, et les deux compteurs qu'il a lus.
+		 */
 		struct NkGpuAtomicResult {
 				bool ran = false;		 // le noyau a compilé et tourné
 				uint32 add = 0;			 // compteur atomicAdd (attendu : invocations)
@@ -23,6 +32,13 @@ namespace nkentseu {
 		};
 
 		// mutation = true : `+=` ordinaire à la place de atomicAdd (le compte doit être faux).
+		/**
+		 * @brief Lance un noyau NkSL de `invocations` invocations qui incrémentent un compteur atomique.
+		 * @param device Le device sur lequel le noyau tourne.
+		 * @param invocations Le nombre d'invocations, donc la valeur attendue du compteur.
+		 * @param mutation true : un `+=` ordinaire remplace atomicAdd (contre-épreuve : le compte doit être faux).
+		 * @return Les compteurs lus, ou la raison pour laquelle le noyau n'a pas tourné.
+		 */
 		NkGpuAtomicResult NkGpuAtomicWitness(NkIDevice *device, uint32 invocations, bool mutation);
 
 	} // namespace renderer

@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkMatGraphTypes.h
+ * @brief Les types de prises et la bibliothèque de prototypes de nœuds des graphes de matériau, posés sur le cœur NKGraph.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    NkMatGraphTypes.h
 // @Brief   COUCHE 3 pour les materiaux : types de sockets et bibliotheque de
@@ -426,19 +432,19 @@ namespace nkentseu {
 			// pas de l autre. Le pas, le plancher et le plafond sont donc des
 			// PARAMETRES, et il n existe qu une lecture.
 			enum class NkMatPointsErreur : uint8 {
-				Ok = 0,
-				Absente,	  ///< pas de propriete : cas LEGITIME, valeur par defaut
-				MalFormee,	  ///< le compte de reels n est pas un multiple du pas
-				Vide,		  ///< zero element
-				PasAssez,	  ///< au moins un, mais sous le plancher du noeud
-				TropDElements,	  ///< au-dela du plafond
-				NonTriee,	  ///< positions dans le DESORDRE : il faut les reordonner
+				NK_MatPointsErreur_OK = 0,
+				NK_MatPointsErreur_Absente,	  ///< pas de propriete : cas LEGITIME, valeur par defaut
+				NK_MatPointsErreur_Mal_Formee,	  ///< le compte de reels n est pas un multiple du pas
+				NK_MatPointsErreur_Vide,		  ///< zero element
+				NK_MatPointsErreur_Pas_Assez,	  ///< au moins un, mais sous le plancher du noeud
+				NK_MatPointsErreur_Trop_D_Elements,	  ///< au-dela du plafond
+				NK_MatPointsErreur_Non_Triee,	  ///< positions dans le DESORDRE : il faut les reordonner
 				// ⚠️ DEUX ELEMENTS A LA MEME POSITION EST UN AUTRE DEFAUT, et il se
 				// repare autrement : le desordre se corrige en reordonnant, une
 				// egalite en DEPLACANT un element. Un message commun obligerait
 				// l auteur a comprendre lui-meme lequel des deux il a sous les
 				// yeux. Separe apres qu un cas de banc l a exige.
-				PositionsEgales,
+				NK_MatPointsErreur_Positions_Egales,
 			};
 
 			inline NkMatPointsErreur NkMatLisPointsTries(const NkGraphValue *v, uint32 pas, uint32 mini,
@@ -446,19 +452,19 @@ namespace nkentseu {
 				if (outCompte)
 					*outCompte = 0;
 				if (!v || !v->IsSet())
-					return NkMatPointsErreur::Absente;
+					return NkMatPointsErreur::NK_MatPointsErreur_Absente;
 				if (pas == 0)
-					return NkMatPointsErreur::MalFormee;
+					return NkMatPointsErreur::NK_MatPointsErreur_Mal_Formee;
 				const uint32 n = (uint32)v->numbers.Size();
 				if (n % pas != 0)
-					return NkMatPointsErreur::MalFormee;
+					return NkMatPointsErreur::NK_MatPointsErreur_Mal_Formee;
 				const uint32 compte = n / pas;
 				if (compte == 0)
-					return NkMatPointsErreur::Vide;
+					return NkMatPointsErreur::NK_MatPointsErreur_Vide;
 				if (compte < mini)
-					return NkMatPointsErreur::PasAssez;
+					return NkMatPointsErreur::NK_MatPointsErreur_Pas_Assez;
 				if (compte > maxi)
-					return NkMatPointsErreur::TropDElements;
+					return NkMatPointsErreur::NK_MatPointsErreur_Trop_D_Elements;
 				// ⚠️ POSITIONS CROISSANTES. Deux elements a la meme position font
 				// diviser par zero dans l interpolation ; des positions dans le
 				// desordre rendent une rampe (ou une courbe) qui a l air de
@@ -469,13 +475,13 @@ namespace nkentseu {
 					const float32 avant = v->numbers[(i - 1) * pas];
 					const float32 ici = v->numbers[i * pas];
 					if (ici < avant)
-						return NkMatPointsErreur::NonTriee;
+						return NkMatPointsErreur::NK_MatPointsErreur_Non_Triee;
 					if (ici == avant)
-						return NkMatPointsErreur::PositionsEgales;
+						return NkMatPointsErreur::NK_MatPointsErreur_Positions_Egales;
 				}
 				if (outCompte)
 					*outCompte = compte;
-				return NkMatPointsErreur::Ok;
+				return NkMatPointsErreur::NK_MatPointsErreur_OK;
 			}
 
 			// Les deux appels nommes. Ils ne REFONT rien : ils fixent le pas, le
@@ -497,25 +503,25 @@ namespace nkentseu {
 			// tout court.
 			inline const char *NkMatRampeErreurNom(NkMatPointsErreur e) {
 				switch (e) {
-					case NkMatPointsErreur::Ok:
+					case NkMatPointsErreur::NK_MatPointsErreur_OK:
 						return "ok";
-					case NkMatPointsErreur::Absente:
+					case NkMatPointsErreur::NK_MatPointsErreur_Absente:
 						return "absente";
-					case NkMatPointsErreur::MalFormee:
+					case NkMatPointsErreur::NK_MatPointsErreur_Mal_Formee:
 						return "mal-formee";
-					case NkMatPointsErreur::Vide:
+					case NkMatPointsErreur::NK_MatPointsErreur_Vide:
 						return "vide";
-					case NkMatPointsErreur::PasAssez:
+					case NkMatPointsErreur::NK_MatPointsErreur_Pas_Assez:
 						// Inatteignable pour la rampe : son plancher est 1, et zero
 						// arret sort deja en `Vide`. On la nomme quand meme -- un
 						// `switch` qui retombe sur « ? » le jour ou le plancher
 						// change afficherait un point d interrogation a l auteur.
 						return "pas-assez-d-arrets";
-					case NkMatPointsErreur::TropDElements:
+					case NkMatPointsErreur::NK_MatPointsErreur_Trop_D_Elements:
 						return "trop-d-arrets";
-					case NkMatPointsErreur::NonTriee:
+					case NkMatPointsErreur::NK_MatPointsErreur_Non_Triee:
 						return "positions-dans-le-desordre";
-					case NkMatPointsErreur::PositionsEgales:
+					case NkMatPointsErreur::NK_MatPointsErreur_Positions_Egales:
 						return "deux-arrets-a-la-meme-position";
 				}
 				return "?";
@@ -523,21 +529,21 @@ namespace nkentseu {
 
 			inline const char *NkMatCourbeErreurNom(NkMatPointsErreur e) {
 				switch (e) {
-					case NkMatPointsErreur::Ok:
+					case NkMatPointsErreur::NK_MatPointsErreur_OK:
 						return "ok";
-					case NkMatPointsErreur::Absente:
+					case NkMatPointsErreur::NK_MatPointsErreur_Absente:
 						return "absente";
-					case NkMatPointsErreur::MalFormee:
+					case NkMatPointsErreur::NK_MatPointsErreur_Mal_Formee:
 						return "mal-formee";
-					case NkMatPointsErreur::Vide:
+					case NkMatPointsErreur::NK_MatPointsErreur_Vide:
 						return "vide";
-					case NkMatPointsErreur::PasAssez:
+					case NkMatPointsErreur::NK_MatPointsErreur_Pas_Assez:
 						return "un-seul-point-donc-une-constante";
-					case NkMatPointsErreur::TropDElements:
+					case NkMatPointsErreur::NK_MatPointsErreur_Trop_D_Elements:
 						return "trop-de-points";
-					case NkMatPointsErreur::NonTriee:
+					case NkMatPointsErreur::NK_MatPointsErreur_Non_Triee:
 						return "positions-dans-le-desordre";
-					case NkMatPointsErreur::PositionsEgales:
+					case NkMatPointsErreur::NK_MatPointsErreur_Positions_Egales:
 						return "deux-points-a-la-meme-position";
 				}
 				return "?";
@@ -939,7 +945,7 @@ namespace nkentseu {
 			//   SE NOMMANT, jamais rabattu sur zero.
 			//
 			// ⚠️ ET LE PIEGE QUE LA MESURE A ATTRAPE : `NkVertex3D` porte bien
-			// `uv2`, et `NkVertexLayout::Default3D()` declare `NK_TEXCOORD1`. La
+			// `uv2`, et `NkVertexLayout::Default3D()` declare `NK_VertexAttr_Texcoord_1`. La
 			// tentation etait donc d'ouvrir un canal « uv1 ». MAIS AUCUN VARYING
 			// NE LE TRANSPORTE jusqu'au fragment : le declarer aurait ete une
 			// promesse que le compilateur ne peut pas tenir. La liste se derive
@@ -1570,33 +1576,33 @@ namespace nkentseu {
 
 			// Les refus se NOMMENT, comme partout ailleurs dans ce module.
 			enum class NkMatRegistreErreur : uint8 {
-				Ok = 0,
-				NomVide,
-				NomTropLong,	 ///< la cle, le libelle ou un nom de prise depasse NK_MAT_NOM_MAX
-				DejaStatique,	 ///< la condition de Rodolf : ne JAMAIS eclipser un proto compile
-				DejaEnregistre,	 ///< deux groupes du meme nom
-				Plein,			 ///< NK_MAT_GROUPES_MAX atteint
-				TropDePrises,	 ///< NK_MAT_GROUPE_PRISES_MAX atteint
-				SansPrise,		 ///< un prototype sans aucune prise ne sert a rien
+				NK_MatRegistreErreur_OK = 0,
+				NK_MatRegistreErreur_Nom_Vide,
+				NK_MatRegistreErreur_Nom_Trop_Long,	 ///< la cle, le libelle ou un nom de prise depasse NK_MAT_NOM_MAX
+				NK_MatRegistreErreur_Deja_Statique,	 ///< la condition de Rodolf : ne JAMAIS eclipser un proto compile
+				NK_MatRegistreErreur_Deja_Enregistre,	 ///< deux groupes du meme nom
+				NK_MatRegistreErreur_Plein,			 ///< NK_MAT_GROUPES_MAX atteint
+				NK_MatRegistreErreur_Trop_De_Prises,	 ///< NK_MAT_GROUPE_PRISES_MAX atteint
+				NK_MatRegistreErreur_Sans_Prise,		 ///< un prototype sans aucune prise ne sert a rien
 			};
 
 			inline const char *NkMatRegistreErreurNom(NkMatRegistreErreur e) {
 				switch (e) {
-					case NkMatRegistreErreur::Ok:
+					case NkMatRegistreErreur::NK_MatRegistreErreur_OK:
 						return "ok";
-					case NkMatRegistreErreur::NomVide:
+					case NkMatRegistreErreur::NK_MatRegistreErreur_Nom_Vide:
 						return "nom-vide";
-					case NkMatRegistreErreur::NomTropLong:
+					case NkMatRegistreErreur::NK_MatRegistreErreur_Nom_Trop_Long:
 						return "nom-trop-long";
-					case NkMatRegistreErreur::DejaStatique:
+					case NkMatRegistreErreur::NK_MatRegistreErreur_Deja_Statique:
 						return "eclipserait-un-proto-compile";
-					case NkMatRegistreErreur::DejaEnregistre:
+					case NkMatRegistreErreur::NK_MatRegistreErreur_Deja_Enregistre:
 						return "deja-enregistre";
-					case NkMatRegistreErreur::Plein:
+					case NkMatRegistreErreur::NK_MatRegistreErreur_Plein:
 						return "registre-plein";
-					case NkMatRegistreErreur::TropDePrises:
+					case NkMatRegistreErreur::NK_MatRegistreErreur_Trop_De_Prises:
 						return "trop-de-prises";
-					case NkMatRegistreErreur::SansPrise:
+					case NkMatRegistreErreur::NK_MatRegistreErreur_Sans_Prise:
 						return "aucune-prise";
 				}
 				return "?";
@@ -1733,27 +1739,27 @@ namespace nkentseu {
 																	   const NkMatSocketDecl *sockets, uint32 n,
 																	   bool parPixel) {
 				if (!key || !key[0])
-					return NkMatRegistreErreur::NomVide;
+					return NkMatRegistreErreur::NK_MatRegistreErreur_Nom_Vide;
 				if (detail::MatLongueur(key) + 1u > NK_MAT_NOM_MAX || detail::MatLongueur(label) + 1u > NK_MAT_NOM_MAX)
-					return NkMatRegistreErreur::NomTropLong;
+					return NkMatRegistreErreur::NK_MatRegistreErreur_Nom_Trop_Long;
 				if (!sockets || n == 0)
-					return NkMatRegistreErreur::SansPrise;
+					return NkMatRegistreErreur::NK_MatRegistreErreur_Sans_Prise;
 				if (n > NK_MAT_GROUPE_PRISES_MAX)
-					return NkMatRegistreErreur::TropDePrises;
+					return NkMatRegistreErreur::NK_MatRegistreErreur_Trop_De_Prises;
 				// LA CONDITION DE RODOLF. On distingue les deux collisions : un
 				// proto compile et un groupe deja enregistre ne se corrigent pas
 				// de la meme facon, donc ils ne portent pas le meme nom.
 				for (uint32 i = 0; i < detail::kProtoCount; ++i)
 					if (NkMatCleEgale(detail::kProtos[i].key, key))
-						return NkMatRegistreErreur::DejaStatique;
+						return NkMatRegistreErreur::NK_MatRegistreErreur_Deja_Statique;
 				if (Trouve(key))
-					return NkMatRegistreErreur::DejaEnregistre;
+					return NkMatRegistreErreur::NK_MatRegistreErreur_Deja_Enregistre;
 				for (uint32 k = 0; k < n; ++k)
 					if (detail::MatLongueur(sockets[k].name) + 1u > NK_MAT_NOM_MAX ||
 						detail::MatLongueur(sockets[k].type) + 1u > NK_MAT_NOM_MAX)
-						return NkMatRegistreErreur::NomTropLong;
+						return NkMatRegistreErreur::NK_MatRegistreErreur_Nom_Trop_Long;
 				if (mN >= NK_MAT_GROUPES_MAX)
-					return NkMatRegistreErreur::Plein;
+					return NkMatRegistreErreur::NK_MatRegistreErreur_Plein;
 
 				detail::MatProtoDyn &e = mEntrees[mN];
 				detail::MatCopieNom(e.key, key);
@@ -1780,7 +1786,7 @@ namespace nkentseu {
 				// rendrait « faux » sur tous les groupes, silencieusement.
 				e.proto.parPixel = parPixel;
 				++mN;
-				return NkMatRegistreErreur::Ok;
+				return NkMatRegistreErreur::NK_MatRegistreErreur_OK;
 			}
 
 			// ── LE PONT : UN SOUS-GRAPHE DEVIENT UN PROTOTYPE ───────────────
@@ -1856,7 +1862,7 @@ namespace nkentseu {
 					}
 				}
 				if (tropDePrises)
-					return NkMatRegistreErreur::TropDePrises;
+					return NkMatRegistreErreur::NK_MatRegistreErreur_Trop_De_Prises;
 				// `Enregistre` RECOPIE tout : les `CStr()` ci-dessus pointent dans
 				// le sous-graphe, qui peut disparaitre juste apres.
 				return reg.Enregistre(key, label && label[0] ? label : key, decls, n, parPixel);
@@ -1984,33 +1990,33 @@ namespace nkentseu {
 			// pose, deux sorties pendant qu'on remplace la premiere. Le refuser a
 			// la construction rendrait le graphe chargeable mais pas editable.
 			enum class NkMatGraphError : uint8 {
-				Ok = 0,
-				NoOutput,	   ///< aucun Material Output
-				MultipleOutput, ///< plusieurs Material Output
-				OutputUnlinked, ///< la sortie existe mais rien n'y entre
-				Cycle,
+				NK_MatGraphError_OK = 0,
+				NK_MatGraphError_No_Output,	   ///< aucun Material Output
+				NK_MatGraphError_Multiple_Output, ///< plusieurs Material Output
+				NK_MatGraphError_Output_Unlinked, ///< la sortie existe mais rien n'y entre
+				NK_MatGraphError_Cycle,
 				// ⚠️ CORRECTION du 2026-08-22, demandee par Rodolf, et c'est une
 				// REPARATION et non une fonctionnalite. La validation de domaine
 				// rendait `ok` sur un graphe portant un type de noeud absent du
 				// catalogue : elle n'y frappait pas. Seul l'emetteur l'arretait,
 				// tres loin de la cause. Maintenant qu'il existe UNE PORTE
 				// (NkMatFindProto, deux sources), elle y frappe comme les autres.
-				UnknownNodeType,
+				NK_MatGraphError_Unknown_Node_Type,
 			};
 
 			inline const char *NkMatGraphErrorName(NkMatGraphError e) {
 				switch (e) {
-					case NkMatGraphError::Ok:
+					case NkMatGraphError::NK_MatGraphError_OK:
 						return "ok";
-					case NkMatGraphError::NoOutput:
+					case NkMatGraphError::NK_MatGraphError_No_Output:
 						return "aucune-sortie";
-					case NkMatGraphError::MultipleOutput:
+					case NkMatGraphError::NK_MatGraphError_Multiple_Output:
 						return "plusieurs-sorties";
-					case NkMatGraphError::OutputUnlinked:
+					case NkMatGraphError::NK_MatGraphError_Output_Unlinked:
 						return "sortie-non-reliee";
-					case NkMatGraphError::Cycle:
+					case NkMatGraphError::NK_MatGraphError_Cycle:
 						return "cycle";
-					case NkMatGraphError::UnknownNodeType:
+					case NkMatGraphError::NK_MatGraphError_Unknown_Node_Type:
 						return "type-de-noeud-inconnu";
 				}
 				return "?";
@@ -2048,7 +2054,7 @@ namespace nkentseu {
 							*outDetail = n->type;
 						if (outOutput)
 							*outOutput = n->id;
-						return NkMatGraphError::UnknownNodeType;
+						return NkMatGraphError::NK_MatGraphError_Unknown_Node_Type;
 					}
 				}
 				// Parcours BRUT : il faut voir toute la table. Un noeud supprime
@@ -2073,17 +2079,17 @@ namespace nkentseu {
 				if (outOutput)
 					*outOutput = found;
 				if (count == 0)
-					return NkMatGraphError::NoOutput;
+					return NkMatGraphError::NK_MatGraphError_No_Output;
 				if (count > 1)
-					return NkMatGraphError::MultipleOutput;
+					return NkMatGraphError::NK_MatGraphError_Multiple_Output;
 				if (g.HasCycle())
-					return NkMatGraphError::Cycle;
+					return NkMatGraphError::NK_MatGraphError_Cycle;
 
 				const graph::NkNode *out = g.Find(found);
 				const int32 s = out ? out->FindSocket("surface", NkSocketDir::NK_SocketDir_Input) : -1;
 				if (s < 0 || !g.IncomingOf(found, s))
-					return NkMatGraphError::OutputUnlinked;
-				return NkMatGraphError::Ok;
+					return NkMatGraphError::NK_MatGraphError_Output_Unlinked;
+				return NkMatGraphError::NK_MatGraphError_OK;
 			}
 
 		} // namespace matgraph

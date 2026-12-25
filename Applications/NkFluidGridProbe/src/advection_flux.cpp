@@ -359,7 +359,7 @@ static void RelevePas(const NkFluidGrid &g, ResultatPrix &r, float64 &ensSum, fl
 // Montage identique à la course A du palier ④ (source continue, epsilon = 0),
 // pour que les chiffres soient comparables aux références du 12/09.
 static ResultatPrix ScenePanache(bool flux, uint32 pas,
-								 NkFluidFluxLimiter lim = NkFluidFluxLimiter::Ordre1) {
+								 NkFluidFluxLimiter lim = NkFluidFluxLimiter::NK_FluidFluxLimiter_Ordre_1) {
 	ResultatPrix r;
 	NkFluidGridParams p;
 	p.boundsMin = {-0.35f, 0.f, -0.35f};
@@ -400,7 +400,7 @@ static ResultatPrix ScenePanache(bool flux, uint32 pas,
 }
 
 // ── SCÈNE A : la MASSE, le but du lot. Bulle posée, aucune source. ──────────
-static ResultatPrix SceneMasse(bool flux, NkFluidFluxLimiter lim = NkFluidFluxLimiter::Ordre1) {
+static ResultatPrix SceneMasse(bool flux, NkFluidFluxLimiter lim = NkFluidFluxLimiter::NK_FluidFluxLimiter_Ordre_1) {
 	ResultatPrix r;
 	NkFluidGridParams p;
 	p.boundsMin = {-0.3f, 0.f, -0.3f};
@@ -467,7 +467,7 @@ static const float64 kDebitAvantReglage = 900.0;
 // défaut de la scène (0,2). Les deux servent au contrôle négatif (j1b), où
 // l'attendu analytique devient EXACT au lieu d'approché.
 static ResultatPrix SceneDixSecondes(bool flux, float32 cibleCFL = 0.f,
-									 NkFluidFluxLimiter lim = NkFluidFluxLimiter::Ordre1, float32 alpha = -1.f,
+									 NkFluidFluxLimiter lim = NkFluidFluxLimiter::NK_FluidFluxLimiter_Ordre_1, float32 alpha = -1.f,
 									 bool injectionUnique = false, float32 dissipDensite = -1.f,
 									 float32 dissipTemp = -1.f, float64 debitChaleur = -1.0,
 									 float64 debitMasse = -1.0) {
@@ -565,7 +565,7 @@ struct EtatStabilite {
 };
 
 static EtatStabilite CourseStabilite(float32 dt, uint32 maxSousPas, uint32 pas,
-									 NkFluidFluxLimiter lim = NkFluidFluxLimiter::Ordre1) {
+									 NkFluidFluxLimiter lim = NkFluidFluxLimiter::NK_FluidFluxLimiter_Ordre_1) {
 	EtatStabilite e;
 	NkFluidGridParams p;
 	p.boundsMin = {0.f, 0.f, 0.f};
@@ -959,11 +959,11 @@ void EnqueteLePrix() {
 // =============================================================================
 static const char *NomLimiteur(NkFluidFluxLimiter lim) {
 	switch (lim) {
-		case NkFluidFluxLimiter::Ordre1: return "ordre 1 (donor-cell)";
-		case NkFluidFluxLimiter::Aucun: return "SANS limiteur (temoin -)";
-		case NkFluidFluxLimiter::MinMod: return "minmod";
-		case NkFluidFluxLimiter::VanLeer: return "van Leer";
-		case NkFluidFluxLimiter::Superbee: return "superbee";
+		case NkFluidFluxLimiter::NK_FluidFluxLimiter_Ordre_1: return "ordre 1 (donor-cell)";
+		case NkFluidFluxLimiter::NK_FluidFluxLimiter_Aucun: return "SANS limiteur (temoin -)";
+		case NkFluidFluxLimiter::NK_FluidFluxLimiter_Min_Mod: return "minmod";
+		case NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer: return "van Leer";
+		case NkFluidFluxLimiter::NK_FluidFluxLimiter_Superbee: return "superbee";
 	}
 	return "?";
 }
@@ -1035,8 +1035,8 @@ void ControleOrdreSuperieur() {
 	printf("    limiteur. C'est la DENSITÉ NÉGATIVE qui sépare « conservatif » de « juste ».\n");
 	char buf[520];
 
-	const EtatConservation vl = CourseConservation(NkFluidFluxLimiter::VanLeer);
-	const EtatConservation au = CourseConservation(NkFluidFluxLimiter::Aucun);
+	const EtatConservation vl = CourseConservation(NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer);
+	const EtatConservation au = CourseConservation(NkFluidFluxLimiter::NK_FluidFluxLimiter_Aucun);
 
 	printf("      schéma                     dérive de masse   variation L1   densité min\n");
 	printf("      van Leer (limité)            %.3e        %7.2f %%    %+.3e\n", (double)vl.derive,
@@ -1113,9 +1113,9 @@ void EnqueteOrdreSuperieur() {
 		   (double)ref.densiteMin, (double)ref.msParPas);
 	fflush(stdout);
 
-	const NkFluidFluxLimiter bras[5] = {NkFluidFluxLimiter::Ordre1, NkFluidFluxLimiter::MinMod,
-										NkFluidFluxLimiter::VanLeer, NkFluidFluxLimiter::Superbee,
-										NkFluidFluxLimiter::Aucun};
+	const NkFluidFluxLimiter bras[5] = {NkFluidFluxLimiter::NK_FluidFluxLimiter_Ordre_1, NkFluidFluxLimiter::NK_FluidFluxLimiter_Min_Mod,
+										NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer, NkFluidFluxLimiter::NK_FluidFluxLimiter_Superbee,
+										NkFluidFluxLimiter::NK_FluidFluxLimiter_Aucun};
 	ResultatPrix res[5];
 	float32 ratio[5] = {0.f, 0.f, 0.f, 0.f, 0.f};
 	for (uint32 b = 0; b < 5; ++b) {
@@ -1180,18 +1180,18 @@ void EnqueteOrdreSuperieur() {
 	// faux encadrement convergerait proprement vers un nombre FAUX. On ÉLARGIT donc
 	// les bornes jusqu'à en avoir de vraies, au lieu de supposer celles de (g1).
 	float32 dtSain = 1.f / 10.f, dtCasse = 1.f / 8.f;
-	EtatStabilite bas = CourseStabilite(dtSain, 1u, 100u, NkFluidFluxLimiter::VanLeer);
+	EtatStabilite bas = CourseStabilite(dtSain, 1u, 100u, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer);
 	uint32 elargi = 0;
 	while (bas.casse && elargi < 8u) {
 		dtSain *= 0.5f;
-		bas = CourseStabilite(dtSain, 1u, 100u, NkFluidFluxLimiter::VanLeer);
+		bas = CourseStabilite(dtSain, 1u, 100u, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer);
 		++elargi;
 	}
-	EtatStabilite haut = CourseStabilite(dtCasse, 1u, 100u, NkFluidFluxLimiter::VanLeer);
+	EtatStabilite haut = CourseStabilite(dtCasse, 1u, 100u, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer);
 	uint32 elargiH = 0;
 	while (!haut.casse && elargiH < 8u) {
 		dtCasse *= 2.f;
-		haut = CourseStabilite(dtCasse, 1u, 100u, NkFluidFluxLimiter::VanLeer);
+		haut = CourseStabilite(dtCasse, 1u, 100u, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer);
 		++elargiH;
 	}
 	snprintf(buf, sizeof(buf),
@@ -1215,7 +1215,7 @@ void EnqueteOrdreSuperieur() {
 	const uint32 kIter = 10;
 	for (uint32 it = 0; it < kIter; ++it) {
 		const float32 dtm = 0.5f * (dtSain + dtCasse);
-		const EtatStabilite e = CourseStabilite(dtm, 1u, 100u, NkFluidFluxLimiter::VanLeer);
+		const EtatStabilite e = CourseStabilite(dtm, 1u, 100u, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer);
 		if (e.casse) {
 			dtCasse = dtm;
 			cflCasse = e.cflMax;
@@ -1235,7 +1235,7 @@ void EnqueteOrdreSuperieur() {
 	ProbeCheck(cflSain >= kSeuilRuptureH3, "(h3) LA STABILITÉ NE RECULE PAS : rupture >= 0,90", buf);
 
 	// Volet négatif de (h3) : le schéma NON limité doit casser PLUS TÔT.
-	const EtatStabilite sansLim = CourseStabilite(dtSain, 1u, 100u, NkFluidFluxLimiter::Aucun);
+	const EtatStabilite sansLim = CourseStabilite(dtSain, 1u, 100u, NkFluidFluxLimiter::NK_FluidFluxLimiter_Aucun);
 	snprintf(buf, sizeof(buf),
 			 "au dt que van Leer traverse SAIN (1/%.2f s, CFL %.4f), le schéma SANS limiteur rend une "
 			 "densité min de %+.3e -> %s. S'il ne cassait pas, mon détecteur ne verrait pas ce qu'il "
@@ -1358,8 +1358,8 @@ void EnqueteComptageAnalytique() {
 
 	// ── LES COURSES ────────────────────────────────────────────────────────
 	const ResultatPrix semi = SceneDixSecondes(false);
-	const ResultatPrix o1 = SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::Ordre1);
-	const ResultatPrix vl = SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::VanLeer);
+	const ResultatPrix o1 = SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Ordre_1);
+	const ResultatPrix vl = SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer);
 
 	// ⚠️ GARDE : le comptage à la main porte-t-il sur LA MÊME GRILLE ? Si non, il
 	// serait faux tout en ayant l'air juste — et rien dans les chiffres ne le
@@ -1419,7 +1419,7 @@ void EnqueteComptageAnalytique() {
 	// constante pendant 600 pas.
 	{
 		const ComptageAnalytique b = CompterALaMain(bmin, bmax, h, src, rayon, debit, dt, pas, 0.0, true);
-		const ResultatPrix u = SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::VanLeer, -1.f, true, 0.f);
+		const ResultatPrix u = SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer, -1.f, true, 0.f);
 		const float64 eU = EcartRelatif((float64)u.masseFinale, b.masse);
 		const float64 amplitude =
 			(u.masseMax > 0.f) ? (float64)(u.masseMax - u.masseMin) / (float64)u.masseMax : 1.0e30;
@@ -1491,7 +1491,7 @@ void EnqueteEchelleDebit() {
 		// sinon la course d'aujourd'hui ne serait plus comparable à celle d'hier.
 		const float64 d = kDebitAvantReglage * facteurs[i];
 		const ResultatPrix r =
-			SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::VanLeer, -1.f, false, -1.f, -1.f, d);
+			SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer, -1.f, false, -1.f, -1.f, d);
 		tmax[i] = (float64)r.tmax;
 		printf("      x%5.1f   %9.1f   %8.1f   %6.3f   %7.3f  %8u   %6.1f%s\n", facteurs[i], d, (double)r.tmax,
 			   (double)r.vmax, (double)r.cflMax, r.sousPasMax, (double)r.msParPas,
@@ -1523,7 +1523,7 @@ void EnqueteEchelleDebit() {
 	// poussée, donc AUCUN écoulement — (a) devient impossible. Si Tmax redevient
 	// alors exactement 300, la cause est (a) et elle est NOMMÉE, pas supposée.
 	{
-		const ResultatPrix rep = SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::VanLeer, -1.f, false, -1.f,
+		const ResultatPrix rep = SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer, -1.f, false, -1.f,
 												 -1.f, 0.0, 0.0);
 		snprintf(buf, sizeof(buf),
 				 "AUCUNE injection du tout (ni chaleur ni masse) : vmax = %.4f m/s et Tmax = %.4f K. Avec "
@@ -1665,8 +1665,8 @@ void EnqueteComptageChaleur() {
 
 	// ── LES COURSES ────────────────────────────────────────────────────────
 	const ResultatPrix semi = SceneDixSecondes(false);
-	const ResultatPrix vl = SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::VanLeer);
-	const ResultatPrix o1 = SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::Ordre1);
+	const ResultatPrix vl = SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer);
+	const ResultatPrix o1 = SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Ordre_1);
 
 	const float64 eSemi = EcartRelatif((float64)semi.chaleurTotale, aT.masse);
 	const float64 eO1 = EcartRelatif((float64)o1.chaleurTotale, aT.masse);
@@ -1704,7 +1704,7 @@ void EnqueteComptageChaleur() {
 	// ── (k1b) NÉGATIF : injection UNIQUE, dissipation thermique COUPÉE ─────
 	{
 		const ComptageAnalytique b = CompterALaMain(bmin, bmax, h, src, rayon, debitT, dt, pas, 0.0, true);
-		const ResultatPrix u = SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::VanLeer, -1.f, true, -1.f, 0.f);
+		const ResultatPrix u = SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer, -1.f, true, -1.f, 0.f);
 		const float64 eU = EcartRelatif((float64)u.chaleurTotale, b.masse);
 		const float64 amplitude =
 			(u.chaleurMax > 0.f) ? (float64)(u.chaleurMax - u.chaleurMin) / (float64)u.chaleurMax : 1.0e30;
@@ -1777,8 +1777,8 @@ void EnqueteFumeeQuiPese() {
 	printf("\n      alpha   schéma            vmax      Tmax    Tmax/ref   masse fin.   chaleur (K.m^3)   ms/pas\n");
 	float32 rap[2] = {0.f, 0.f};
 	for (uint32 a = 0; a < 2; ++a) {
-		const ResultatPrix s = SceneDixSecondes(false, 0.f, NkFluidFluxLimiter::Ordre1, alphas[a]);
-		const ResultatPrix f = SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::VanLeer, alphas[a]);
+		const ResultatPrix s = SceneDixSecondes(false, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Ordre_1, alphas[a]);
+		const ResultatPrix f = SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer, alphas[a]);
 		rap[a] = (s.tmax > 0.f) ? f.tmax / s.tmax : 0.f;
 		printf("      %5.2f   SEMI-LAGRANGIEN  %6.3f  %8.1f   %7s   %10.6f   %13.4f   %6.1f\n",
 			   (double)alphas[a], (double)s.vmax, (double)s.tmax, "1,000 ref", (double)s.masseFinale,

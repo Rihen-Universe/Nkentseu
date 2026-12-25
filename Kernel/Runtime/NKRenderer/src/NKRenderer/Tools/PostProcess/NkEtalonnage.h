@@ -1,4 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkEtalonnage.h
+ * @brief L'étalonnage des couleurs appliqué après le rendu : exposition, balance des blancs, contraste,
+ *        saturation, lift gamma gain, courbes et table de couleurs .cube.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkEtalonnage.h — (02/12/2026, temps-reel-realiste-24 ; Rodolf : « gere bien un etalonnage des couleurs dans NKCraft,
 // applique apres le rendu ») L'ETALONNAGE DES COULEURS, comme celui des studios d'archviz (le cadre de V-Ray, celui de

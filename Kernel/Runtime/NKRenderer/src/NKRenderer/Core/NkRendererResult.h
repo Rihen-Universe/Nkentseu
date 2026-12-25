@@ -13,6 +13,12 @@
 //  - Codes negatifs = erreur recoverable
 //  - Codes severement negatifs = erreur fatale (perte de device, OOM, etc.)
 // =============================================================================
+/**
+ * @file NkRendererResult.h
+ * @brief Les codes de résultat du renderer (NkRResult) et les aides pour les vérifier.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 #include "NKCore/NkTypes.h"
 
 namespace nkentseu {
@@ -23,29 +29,29 @@ namespace nkentseu {
 		// =====================================================================
 		enum class NkRResult : int32 {
 			// Succes / Info
-			NK_OK = 0,
-			NK_NOT_READY = 1,	  // operation pending (compile async, upload async)
-			NK_PARTIAL = 2,		  // succes partiel (ex : mipmaps generes pour quelques niveaux seulement)
-			NK_FALLBACK_USED = 3, // le path principal a echoue, le fallback a reussi
+			NK_RResult_OK = 0,
+			NK_RResult_Not_Ready = 1,	  // operation pending (compile async, upload async)
+			NK_RResult_Partial = 2,		  // succes partiel (ex : mipmaps generes pour quelques niveaux seulement)
+			NK_RResult_Fallback_Used = 3, // le path principal a echoue, le fallback a reussi
 
 			// Erreurs recoverables
-			NK_ERR_INVALID_DEVICE = -1,	  // device invalide ou non-initialise
-			NK_ERR_INVALID_HANDLE = -2,	  // handle null ou inexistant
-			NK_ERR_INVALID_ARGUMENT = -3, // parametre hors borne / nullptr requis
-			NK_ERR_NOT_SUPPORTED = -4,	  // feature non disponible sur ce backend
-			NK_ERR_NOT_FOUND = -5,		  // ressource introuvable (asset, descripteur)
-			NK_ERR_ALREADY_EXISTS = -6,	  // tentative de creation de ressource avec un nom deja pris
-			NK_ERR_COMPILE_FAILED = -7,	  // shader/pipeline compile fail
-			NK_ERR_LINK_FAILED = -8,	  // shader program link fail
-			NK_ERR_IO = -9,				  // erreur fichier / reseau
-			NK_ERR_BAD_FORMAT = -10,	  // format pixel/vertex non gere
+			NK_RResult_Err_Invalid_Device = -1,	  // device invalide ou non-initialise
+			NK_RResult_Err_Invalid_Handle = -2,	  // handle null ou inexistant
+			NK_RResult_Err_Invalid_Argument = -3, // parametre hors borne / nullptr requis
+			NK_RResult_Err_Not_Supported = -4,	  // feature non disponible sur ce backend
+			NK_RResult_Err_Not_Found = -5,		  // ressource introuvable (asset, descripteur)
+			NK_RResult_Err_Already_Exists = -6,	  // tentative de creation de ressource avec un nom deja pris
+			NK_RResult_Err_Compile_Failed = -7,	  // shader/pipeline compile fail
+			NK_RResult_Err_Link_Failed = -8,	  // shader program link fail
+			NK_RResult_Err_IO = -9,				  // erreur fichier / reseau
+			NK_RResult_Err_Bad_Format = -10,	  // format pixel/vertex non gere
 
 			// Erreurs fatales
-			NK_ERR_OUT_OF_MEMORY = -100,	 // OOM CPU ou GPU
-			NK_ERR_DEVICE_LOST = -101,		 // device reset / driver crash
-			NK_ERR_DEVICE_REMOVED = -102,	 // GPU debranche / desactive
-			NK_ERR_VALIDATION_FAILED = -103, // validation layer a tue le device
-			NK_ERR_UNKNOWN = -999,
+			NK_RResult_Err_Out_Of_Memory = -100,	 // OOM CPU ou GPU
+			NK_RResult_Err_Device_Lost = -101,		 // device reset / driver crash
+			NK_RResult_Err_Device_Removed = -102,	 // GPU debranche / desactive
+			NK_RResult_Err_Validation_Failed = -103, // validation layer a tue le device
+			NK_RResult_Err_Unknown = -999,
 		};
 
 		inline constexpr bool NkROk(NkRResult r) noexcept {
@@ -59,41 +65,41 @@ namespace nkentseu {
 		// String d'affichage (utile pour les logs)
 		inline const char *NkRString(NkRResult r) noexcept {
 			switch (r) {
-				case NkRResult::NK_OK:
+				case NkRResult::NK_RResult_OK:
 					return "NK_OK";
-				case NkRResult::NK_NOT_READY:
+				case NkRResult::NK_RResult_Not_Ready:
 					return "NK_NOT_READY";
-				case NkRResult::NK_PARTIAL:
+				case NkRResult::NK_RResult_Partial:
 					return "NK_PARTIAL";
-				case NkRResult::NK_FALLBACK_USED:
+				case NkRResult::NK_RResult_Fallback_Used:
 					return "NK_FALLBACK_USED";
-				case NkRResult::NK_ERR_INVALID_DEVICE:
+				case NkRResult::NK_RResult_Err_Invalid_Device:
 					return "NK_ERR_INVALID_DEVICE";
-				case NkRResult::NK_ERR_INVALID_HANDLE:
+				case NkRResult::NK_RResult_Err_Invalid_Handle:
 					return "NK_ERR_INVALID_HANDLE";
-				case NkRResult::NK_ERR_INVALID_ARGUMENT:
+				case NkRResult::NK_RResult_Err_Invalid_Argument:
 					return "NK_ERR_INVALID_ARGUMENT";
-				case NkRResult::NK_ERR_NOT_SUPPORTED:
+				case NkRResult::NK_RResult_Err_Not_Supported:
 					return "NK_ERR_NOT_SUPPORTED";
-				case NkRResult::NK_ERR_NOT_FOUND:
+				case NkRResult::NK_RResult_Err_Not_Found:
 					return "NK_ERR_NOT_FOUND";
-				case NkRResult::NK_ERR_ALREADY_EXISTS:
+				case NkRResult::NK_RResult_Err_Already_Exists:
 					return "NK_ERR_ALREADY_EXISTS";
-				case NkRResult::NK_ERR_COMPILE_FAILED:
+				case NkRResult::NK_RResult_Err_Compile_Failed:
 					return "NK_ERR_COMPILE_FAILED";
-				case NkRResult::NK_ERR_LINK_FAILED:
+				case NkRResult::NK_RResult_Err_Link_Failed:
 					return "NK_ERR_LINK_FAILED";
-				case NkRResult::NK_ERR_IO:
+				case NkRResult::NK_RResult_Err_IO:
 					return "NK_ERR_IO";
-				case NkRResult::NK_ERR_BAD_FORMAT:
+				case NkRResult::NK_RResult_Err_Bad_Format:
 					return "NK_ERR_BAD_FORMAT";
-				case NkRResult::NK_ERR_OUT_OF_MEMORY:
+				case NkRResult::NK_RResult_Err_Out_Of_Memory:
 					return "NK_ERR_OUT_OF_MEMORY";
-				case NkRResult::NK_ERR_DEVICE_LOST:
+				case NkRResult::NK_RResult_Err_Device_Lost:
 					return "NK_ERR_DEVICE_LOST";
-				case NkRResult::NK_ERR_DEVICE_REMOVED:
+				case NkRResult::NK_RResult_Err_Device_Removed:
 					return "NK_ERR_DEVICE_REMOVED";
-				case NkRResult::NK_ERR_VALIDATION_FAILED:
+				case NkRResult::NK_RResult_Err_Validation_Failed:
 					return "NK_ERR_VALIDATION_FAILED";
 				default:
 					return "NK_ERR_UNKNOWN";

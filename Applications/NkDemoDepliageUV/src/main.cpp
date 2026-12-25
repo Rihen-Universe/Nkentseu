@@ -297,7 +297,7 @@ int nkmain(const NkEntryState &state) {
 		texAlbedo = textures->Create(rd);
 	}
 
-	NkMaterial *mat = NkMaterial::Create(mats, NkMaterialType::NK_PBR_METALLIC);
+	NkMaterial *mat = NkMaterial::Create(mats, NkMaterialType::NK_MaterialType_PBR_Metallic);
 	if (mat && texAlbedo.IsValid()) {
 		// -- LA PORTE TYPEE, PAS LA CHAINE ---------------------------------------
 		// VOILA POURQUOI LES SPHERES ETAIENT BLANCHES. J'ecrivais dans
@@ -428,7 +428,7 @@ int nkmain(const NkEntryState &state) {
 		sctx.camera.SetTarget({0.f, 0.f, 0.f});
 		sctx.ambientIntensity = 0.35f;
 		NkLightDesc L;
-		L.type = NkLightType::NK_DIRECTIONAL;
+		L.type = NkLightType::NK_LightType_Directional;
 		L.direction = {-0.4f, -0.8f, -0.45f};
 		L.color = {1.f, 1.f, 1.f};
 		L.intensity = 3.f;

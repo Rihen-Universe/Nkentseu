@@ -18,33 +18,33 @@ namespace nkentseu {
 		// =====================================================================
 		NkRResult NkResources::Init(NkIDevice *device) {
 			if (mReady)
-				return NkRResult::NK_OK;
+				return NkRResult::NK_RResult_OK;
 			if (!device) {
-				NkRSetLastError(NkRResult::NK_ERR_INVALID_DEVICE, "NkResources::Init device==nullptr");
-				return NkRResult::NK_ERR_INVALID_DEVICE;
+				NkRSetLastError(NkRResult::NK_RResult_Err_Invalid_Device, "NkResources::Init device==nullptr");
+				return NkRResult::NK_RResult_Err_Invalid_Device;
 			}
 			mDevice = device;
 
 			logger.Info("[NkResources]   1.a CreateDefaultTextures...\n");
 			if (!CreateDefaultTextures()) {
-				NkRSetLastError(NkRResult::NK_ERR_OUT_OF_MEMORY, "NkResources : default textures creation failed");
-				return NkRResult::NK_ERR_OUT_OF_MEMORY;
+				NkRSetLastError(NkRResult::NK_RResult_Err_Out_Of_Memory, "NkResources : default textures creation failed");
+				return NkRResult::NK_RResult_Err_Out_Of_Memory;
 			}
 			logger.Info("[NkResources]   1.b CreateDefaultSamplers...\n");
 			if (!CreateDefaultSamplers()) {
-				NkRSetLastError(NkRResult::NK_ERR_OUT_OF_MEMORY, "NkResources : default samplers creation failed");
-				return NkRResult::NK_ERR_OUT_OF_MEMORY;
+				NkRSetLastError(NkRResult::NK_RResult_Err_Out_Of_Memory, "NkResources : default samplers creation failed");
+				return NkRResult::NK_RResult_Err_Out_Of_Memory;
 			}
 			logger.Info("[NkResources]   1.c CreateStandardLayouts...\n");
 			if (!CreateStandardLayouts()) {
-				NkRSetLastError(NkRResult::NK_ERR_OUT_OF_MEMORY,
+				NkRSetLastError(NkRResult::NK_RResult_Err_Out_Of_Memory,
 								"NkResources : standard descriptor-set layouts failed");
-				return NkRResult::NK_ERR_OUT_OF_MEMORY;
+				return NkRResult::NK_RResult_Err_Out_Of_Memory;
 			}
 
 			logger.Info("[NkResources]   1.d Init done\n");
 			mReady = true;
-			return NkRResult::NK_OK;
+			return NkRResult::NK_RResult_OK;
 		}
 
 		void NkResources::Shutdown() {
@@ -220,10 +220,10 @@ namespace nkentseu {
 				descs[(uint32)b.set].Add(b.binding, b.type, b.stages);
 			}
 
-			mFrameLayout = mDevice->CreateDescriptorSetLayout(descs[(uint32)NK_SET_FRAME]);
-			mObjectLayout = mDevice->CreateDescriptorSetLayout(descs[(uint32)NK_SET_OBJECT]);
-			mMaterialLayout = mDevice->CreateDescriptorSetLayout(descs[(uint32)NK_SET_MATERIAL]);
-			mPostProcessLayout = mDevice->CreateDescriptorSetLayout(descs[(uint32)NK_SET_POSTPROCESS]);
+			mFrameLayout = mDevice->CreateDescriptorSetLayout(descs[(uint32)NK_DescSetIndex_Frame]);
+			mObjectLayout = mDevice->CreateDescriptorSetLayout(descs[(uint32)NK_DescSetIndex_Object]);
+			mMaterialLayout = mDevice->CreateDescriptorSetLayout(descs[(uint32)NK_DescSetIndex_Material]);
+			mPostProcessLayout = mDevice->CreateDescriptorSetLayout(descs[(uint32)NK_DescSetIndex_Postprocess]);
 
 			return mFrameLayout.IsValid() && mObjectLayout.IsValid() && mMaterialLayout.IsValid() &&
 				   mPostProcessLayout.IsValid();

@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkSPHStoreGPU.h
+ * @brief Le fluide DFSPH sur le GPU, derrière NkIParticleStore : les mêmes étapes que NkSPHSolver.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkSPHStoreGPU.h — le fluide DFSPH sur GPU (2026-09-05), derrière NkIParticleStore.
@@ -27,6 +33,9 @@ namespace nkentseu {
 
 		class NkSPHSolver;
 
+		/**
+		 * @brief Le stockage du fluide DFSPH sur le GPU, pour le compte d'un NkSPHSolver.
+		 */
 		class NkSPHStoreGPU final : public NkIParticleStore {
 			public:
 				explicit NkSPHStoreGPU(NkSPHSolver *owner) : mOwner(owner) {}
@@ -47,6 +56,10 @@ namespace nkentseu {
 				bool IsGPU() const override {
 					return true;
 				}
+				/**
+				 * @brief Pourquoi Init a refusé, pour que l'appelant le dise.
+				 * @return La raison du refus.
+				 */
 				const char *FailReason() const {
 					return mFail;
 				}

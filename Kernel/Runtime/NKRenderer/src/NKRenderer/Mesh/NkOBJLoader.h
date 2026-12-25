@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkOBJLoader.h
+ * @brief Le chargeur Wavefront OBJ (avec .mtl) écrit sans la bibliothèque standard.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkOBJLoader.h — NKRenderer (Mesh/)
 //
@@ -26,7 +32,13 @@
 namespace nkentseu {
 	namespace renderer {
 
-		// Charge un fichier .obj dans `out`. Retourne true si >=1 triangle charge.
+		/**
+		 * @brief Charge un fichier .obj dans le format de maillage commun.
+		 * @param path Le chemin du fichier.
+		 * @param out Reçoit le maillage.
+		 * @return true si au moins un triangle est chargé ; false si le fichier est introuvable, vide ou sans
+		 *         géométrie.
+		 */
 		bool LoadOBJ(const NkString &path, NkGLTFMeshData &out);
 
 	} // namespace renderer

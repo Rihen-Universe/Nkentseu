@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkEnvironmentSystem.h
+ * @brief Les ressources de l'éclairage par image (IBL) : cubemap d'irradiance, cubemap préfiltrée et table BRDF.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkEnvironmentSystem.h  — NKRenderer v5.0  (Tools/Environment/)
 //
@@ -12,9 +18,9 @@
 // pour les convolutions est reporté a Phase N v1 (gain init 0.5-2s -> <50ms).
 //
 // Source IBL parametrable via NkEnvironmentConfig::source :
-//   - NK_ENV_PROCEDURAL : gradient sky (skyTop/horizon/ground), default
-//   - NK_ENV_HDR_FILE   : .hdr equirect 360 charge depuis hdrPath
-//   - NK_ENV_NONE       : pas d'auto-load, l'app appelle LoadProcedural()
+//   - NK_EnvSource_Procedural : gradient sky (skyTop/horizon/ground), default
+//   - NK_EnvSource_HDR_File   : .hdr equirect 360 charge depuis hdrPath
+//   - NK_EnvSource_None       : pas d'auto-load, l'app appelle LoadProcedural()
 //                          ou LoadFromHDR() explicitement plus tard
 // =============================================================================
 #include "NKRenderer/Core/NkRendererTypes.h"
@@ -27,9 +33,9 @@ namespace nkentseu {
 
 		// Source de l'environnement IBL choisie au Init par l'application.
 		enum class NkEnvSource : uint8 {
-			NK_ENV_PROCEDURAL = 0, // gradient sky parametrable (default)
-			NK_ENV_HDR_FILE = 1,   // charge un .hdr equirect 360 depuis hdrPath
-			NK_ENV_NONE = 2,	   // pas d'auto-load (textures creées mais vides)
+			NK_EnvSource_Procedural = 0, // gradient sky parametrable (default)
+			NK_EnvSource_HDR_File = 1,   // charge un .hdr equirect 360 depuis hdrPath
+			NK_EnvSource_None = 2,	   // pas d'auto-load (textures creées mais vides)
 		};
 
 		struct NkEnvironmentConfig {
@@ -52,7 +58,7 @@ namespace nkentseu {
 				// ── Source IBL (Phase N v0) ─────────────────────────────────────
 				// L'app choisit comment Init() initialise l'IBL. Retro-compat :
 				// default = PROCEDURAL avec les couleurs ci-dessous.
-				NkEnvSource source = NkEnvSource::NK_ENV_PROCEDURAL;
+				NkEnvSource source = NkEnvSource::NK_EnvSource_Procedural;
 
 				// Parametres du gradient sky (utilises si source == PROCEDURAL).
 				NkVec3f skyTop = {0.40f, 0.55f, 0.80f};
@@ -73,14 +79,14 @@ namespace nkentseu {
 			// Degrade zenith -> horizon -> sol selon la hauteur du rayon.
 			// C'est l'ancien comportement, et il reste le DEFAUT : les scenes
 			// existantes ne doivent pas changer d'aspect sans qu'on le demande.
-			NK_SKY_GRADIENT = 0,
+			NK_SkyModel_Gradient = 0,
 			// Ciel physique analytique (Preetham et al., 1999). Un vrai modele
 			// de diffusion atmospherique : la couleur depend de la position du
 			// soleil et de la turbidite de l'air. C'est lui qui donne le bleu
 			// profond au zenith, le blanchiment vers l'horizon et les teintes
 			// chaudes au couchant -- gratuitement, parce qu'elles sortent du
 			// modele et non d'un reglage.
-			NK_SKY_PHYSICAL = 1,
+			NK_SkyModel_Physical = 1,
 			// Diffusion simple Rayleigh + Mie, integree le long du rayon. Ecrite
 			// DEPUIS LA PHYSIQUE et non depuis une table de coefficients : chaque
 			// terme se verifie, ce qui n'est pas le cas d'un modele tabule.
@@ -90,7 +96,7 @@ namespace nkentseu {
 			// exp(B/cos theta) diverge) ; ici l'integration continue de
 			// fonctionner et donne le crepuscule, puis la nuit. C'est exactement
 			// ce dont un cycle jour/nuit a besoin.
-			NK_SKY_ATMOSPHERE = 2,
+			NK_SkyModel_Atmosphere = 2,
 			// Hosek & Wilkie, SIGGRAPH 2012 — le modele MESURE. Ses tables de
 			// coefficients (BSD 3-clauses, copie VERBATIM verifiee par empreinte
 			// SHA-256 depuis la distribution officielle 1.4a) sont cuites cote
@@ -98,7 +104,7 @@ namespace nkentseu {
 			// formule. C'est le plus fidele des quatre en plein jour ; comme
 			// Preetham, il n'est pas defini sous l'horizon (l'atmosphere
 			// Rayleigh + Mie reste le modele des crepuscules).
-			NK_SKY_HOSEK = 3,
+			NK_SkyModel_Hosek = 3,
 			// Modele de PRAGUE (« A Fitted Radiance and Attenuation Model for
 			// Realistic Atmospheres », SIGGRAPH 2021) — variante sol/XYZ, BSD
 			// 3-clauses, jeu de donnees de 18,4 Mo copie verbatim (SHA-256
@@ -108,13 +114,13 @@ namespace nkentseu {
 			// Trop couteux pour un pixel shader : il est CUIT en cubemap a la
 			// regeneration (le shader l'affiche via le chemin cubemap, avec les
 			// surcouches etoiles/lunes/nuages par-dessus).
-			NK_SKY_PRAGUE = 4,
+			NK_SkyModel_Prague = 4,
 			// SOLEIL ALIEN — la fonctionnalite « Alien World » du code Hosek
 			// officiel (cuisson SPECTRALE + corps noir a la temperature
 			// demandee). Un soleil de 3 000 K rougit LE CIEL ENTIER, pas
 			// seulement son disque : c'est le monde qui change d'etoile.
 			// Cuit en cubemap comme Prague, memes surcouches animees.
-			NK_SKY_ALIEN = 5,
+			NK_SkyModel_Alien = 5,
 		};
 
 		// ── Coefficients cuits du modele Hosek-Wilkie ───────────────────────
@@ -167,7 +173,7 @@ namespace nkentseu {
 		// independante du modele de base : on peut couvrir aussi bien un degrade
 		// stylise qu'un ciel physique.
 		struct NkSkyParams {
-				NkSkyModel model = NkSkyModel::NK_SKY_GRADIENT;
+				NkSkyModel model = NkSkyModel::NK_SkyModel_Gradient;
 
 				// ── Degrade (model == GRADIENT) ─────────────────────────────
 				NkVec3f skyTop = {0.40f, 0.55f, 0.80f};

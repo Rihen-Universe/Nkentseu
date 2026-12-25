@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkMeshRetopo.h
+ * @brief La retopologie, deuxième passe : champ de croix puis remaillage à dominante de quads.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    NkMeshRetopo.h
 // @Brief   Retopologie passe 2 : champ de croix + remaillage quad-dominant.

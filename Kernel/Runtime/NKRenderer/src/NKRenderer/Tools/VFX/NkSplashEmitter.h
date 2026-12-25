@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkSplashEmitter.h
+ * @brief L'émetteur qui consomme les contacts du fluide et fait naître des gouttes ; un adaptateur mince.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkSplashEmitter.h — l'ÉMETTEUR qui consomme les contacts du fluide et fait
@@ -27,6 +33,10 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief L'émetteur d'éclaboussures : il lit la file des contacts du fluide et fait naître des gouttes
+		 *        selon la loi NkSplashParams.
+		 */
 		class NkSplashEmitter {
 			public:
 				math::NkSplashParams law;
@@ -34,6 +44,10 @@ namespace nkentseu {
 				// qu'un stockage qui refuse en silence.
 				uint32 maxDropsPerStep = 4096u;
 
+				/**
+				 * @brief Le compte rendu du dernier appel à Consume : événements lus, gouttes écrites ou
+				 *        refusées, contacts perdus par la file.
+				 */
 				struct Stats {
 						uint32 events = 0;		  // événements lus dans la file
 						uint32 eventsAbove = 0;	  // ceux qui passent le seuil de vitesse de la loi
@@ -45,6 +59,13 @@ namespace nkentseu {
 
 				// Lit la file et écrit des naissances dans `out` (vidé au préalable).
 				// Rend le nombre de naissances écrites ; `Last()` dit tout le reste.
+				/**
+				 * @brief Lit la file des contacts et écrit des naissances de gouttes, dans la limite de
+				 *        maxDropsPerStep.
+				 * @param queue La file des contacts du fluide.
+				 * @param out Reçoit les naissances (vidé au préalable).
+				 * @return Le nombre de naissances écrites ; Last() dit tout le reste.
+				 */
 				uint32 Consume(const math::NkContactQueue &queue, NkVector<NkParticleBirth> &out) {
 					mStats = Stats{};
 					mStats.contactsDropped = queue.Dropped();
@@ -78,6 +99,10 @@ namespace nkentseu {
 					return mStats.drops;
 				}
 
+				/**
+				 * @brief Le compte rendu du dernier appel à Consume.
+				 * @return Les compteurs du dernier appel.
+				 */
 				const Stats &Last() const noexcept {
 					return mStats;
 				}

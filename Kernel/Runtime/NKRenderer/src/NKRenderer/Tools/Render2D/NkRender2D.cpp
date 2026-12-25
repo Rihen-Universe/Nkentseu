@@ -844,9 +844,9 @@ void main() {
 				NkPipelineHandle pipe = mPipeAlpha;
 				if (b.glow && mPipeGlow.IsValid())
 					pipe = mPipeGlow; // batch glow : pipeline dedie (halo radial)
-				else if (b.blend == NkBlendMode::NK_ADDITIVE)
+				else if (b.blend == NkBlendMode::NK_BlendMode_Additive)
 					pipe = mPipeAdd;
-				else if (b.blend == NkBlendMode::NK_OPAQUE)
+				else if (b.blend == NkBlendMode::NK_BlendMode_Opaque)
 					pipe = mPipeOpaque;
 				if (pipe.IsValid())
 					mCmd->BindGraphicsPipeline(pipe);

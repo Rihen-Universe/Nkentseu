@@ -1076,16 +1076,16 @@ namespace nkentseu {
 		// par LoadProceduralEx, lu ici en lecture seule par les fils.
 		static NkHosekCiel sHosekIBL;
 		static inline NkVec3f SampleSkyModel(float dx, float dy, float dz, const NkSkyParams &P) {
-			if (P.model == NkSkyModel::NK_SKY_HOSEK)
+			if (P.model == NkSkyModel::NK_SkyModel_Hosek)
 				return ApplyClouds(NkHosekCielEval(sHosekIBL, dx, dy, dz), dx, dy, dz, P);
 			// PRAGUE et ALIEN : mesures, cuits SANS meler les nuages — ils
 			// restent une surcouche du shader, donc ANIMES par-dessus. Prix
 			// assume : les reflets miroirs de ces modeles n'ont pas de nuages.
-			if (P.model == NkSkyModel::NK_SKY_PRAGUE)
+			if (P.model == NkSkyModel::NK_SkyModel_Prague)
 				return NkPragueSample(dx, dy, dz, P);
-			if (P.model == NkSkyModel::NK_SKY_ALIEN)
+			if (P.model == NkSkyModel::NK_SkyModel_Alien)
 				return NkSkyLutSample(sAlienLut, sAlienScale, dx, dy, dz);
-			const NkVec3f c = (P.model == NkSkyModel::NK_SKY_PHYSICAL)
+			const NkVec3f c = (P.model == NkSkyModel::NK_SkyModel_Physical)
 								  ? SampleSkyPhysical(dx, dy, dz, P)
 								  : SampleSkyGradient(dx, dy, dz, P.skyTop, P.horizon, P.ground);
 			return ApplyClouds(c, dx, dy, dz, P);
@@ -1536,10 +1536,10 @@ namespace nkentseu {
 			//   HDR_FILE   : charge un .hdr equirect 360 depuis cfg.hdrPath
 			//   NONE       : pas d'auto-load, l'app appellera Load*() manuellement
 			switch (mCfg.source) {
-				case NkEnvSource::NK_ENV_PROCEDURAL:
+				case NkEnvSource::NK_EnvSource_Procedural:
 					LoadProcedural(mCfg.skyTop, mCfg.horizon, mCfg.ground);
 					break;
-				case NkEnvSource::NK_ENV_HDR_FILE:
+				case NkEnvSource::NK_EnvSource_HDR_File:
 					if (!mCfg.hdrPath.Empty()) {
 						if (!LoadFromHDR(mCfg.hdrPath)) {
 							// Fallback procedural si echec du chargement
@@ -1554,7 +1554,7 @@ namespace nkentseu {
 						LoadProcedural(mCfg.skyTop, mCfg.horizon, mCfg.ground);
 					}
 					break;
-				case NkEnvSource::NK_ENV_NONE:
+				case NkEnvSource::NK_EnvSource_None:
 					// L'app appellera LoadProcedural ou LoadFromHDR plus tard.
 					// Les textures restent vides (valeur GPU par defaut = noir).
 					break;
@@ -1567,7 +1567,7 @@ namespace nkentseu {
 		// tous les appels existants produisent exactement le meme ciel qu'avant.
 		void NkEnvironmentSystem::LoadProcedural(const NkVec3f &skyTop, const NkVec3f &horizon, const NkVec3f &ground) {
 			NkSkyParams p;
-			p.model = NkSkyModel::NK_SKY_GRADIENT;
+			p.model = NkSkyModel::NK_SkyModel_Gradient;
 			p.skyTop = skyTop;
 			p.horizon = horizon;
 			p.ground = ground;
@@ -1586,10 +1586,10 @@ namespace nkentseu {
 			// l'eclairage rattrape sur demande.
 			if (!mDevice || !mSkyEnvCube.IsValid())
 				return false;
-			if (P.model == NkSkyModel::NK_SKY_PRAGUE) {
+			if (P.model == NkSkyModel::NK_SkyModel_Prague) {
 				if (!NkPragueEnsure(P))
 					return false;
-			} else if (P.model == NkSkyModel::NK_SKY_ALIEN) {
+			} else if (P.model == NkSkyModel::NK_SkyModel_Alien) {
 				if (!NkAlienBake(P))
 					return false;
 			} else {
@@ -1817,11 +1817,11 @@ namespace nkentseu {
 			// PRAGUE / ALIEN : preparer la table AVANT le premier echantillon.
 			// En cas d'echec, le sampler retombe sur le degrade — la cuisson
 			// aboutit quand meme.
-			if (P.model == NkSkyModel::NK_SKY_PRAGUE)
+			if (P.model == NkSkyModel::NK_SkyModel_Prague)
 				NkPragueEnsure(P);
-			if (P.model == NkSkyModel::NK_SKY_ALIEN)
+			if (P.model == NkSkyModel::NK_SkyModel_Alien)
 				NkAlienBake(P);
-			if (P.model == NkSkyModel::NK_SKY_HOSEK)
+			if (P.model == NkSkyModel::NK_SkyModel_Hosek)
 				NkHosekCielPreparer(P, sHosekIBL);
 			// (08/12/2026, cour-temps-reel-23) INSTRUMENT DE BANC, pas un correctif : sous la seule variable de banc
 			// NK_EAU23_INSTRUMENT=<dossier>, chaque calcul de l'IBL ecrit la table lat-long 256 x 128 (convention de

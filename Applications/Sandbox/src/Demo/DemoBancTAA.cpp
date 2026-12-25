@@ -252,7 +252,7 @@ namespace nkentseu {
 			sctx.time = 0.f;
 			const NkVec3f dirSoleil = {-0.42f, -0.72f, -0.55f};
 			NkLightDesc soleil;
-			soleil.type = NkLightType::NK_DIRECTIONAL;
+			soleil.type = NkLightType::NK_LightType_Directional;
 			soleil.direction = dirSoleil;
 			soleil.color = {1.f, 0.96f, 0.90f};
 			// NK_BANC_TAA_LUMIERE=<image> : le soleil passe de 3 a 3,9 a cette image (camera immobile) -- le temoin du
@@ -262,7 +262,7 @@ namespace nkentseu {
 			soleil.castShadow = true;
 			sctx.lights.PushBack(soleil);
 			NkSkyParams ciel;
-			ciel.model = NkSkyModel::NK_SKY_HOSEK;
+			ciel.model = NkSkyModel::NK_SkyModel_Hosek;
 			ciel.sunDirection = dirSoleil;
 			ciel.turbidity = 2.5f;
 			ciel.sunDisc = true;

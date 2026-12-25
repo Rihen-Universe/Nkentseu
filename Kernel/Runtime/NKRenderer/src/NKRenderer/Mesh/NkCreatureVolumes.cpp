@@ -154,7 +154,7 @@ namespace nkentseu {
 				uint32 nLibres = 0u;
 				for (uint32 v = 0u; v < nv; ++v) {
 					const NkR32AdresseSommet &a = peau.sommets[v];
-					libre[v] = (a.lieu == NkR32Lieu::Nk_R32Lieu_BoutFin && a.os < nOs && nEnf[a.os] >= 2u) ? 1u : 0u;
+					libre[v] = (a.lieu == NkR32Lieu::NK_R32Lieu_Bout_Fin && a.os < nOs && nEnf[a.os] >= 2u) ? 1u : 0u;
 					nLibres += libre[v];
 				}
 				if (nLibres == 0u) {

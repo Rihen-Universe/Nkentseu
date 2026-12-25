@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkBrumeHorizon.h
+ * @brief La brume couleur de l'horizon du ciel, par un seul chemin pour Noge et NKCraft, sur le brouillard de
+ *        NkSceneContext.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Environment/NkBrumeHorizon.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -25,7 +32,11 @@ namespace nkentseu {
 	namespace renderer {
 		struct NkSkyParams;
 
-		/// La couleur de l'horizon du ciel (radiance linéaire, la même échelle que le ciel affiché) pour la brume.
+		/**
+		 * @brief La couleur de l'horizon du ciel, pour la brume.
+		 * @param ciel Les paramètres du ciel (le soleil, le trouble de l'air), lus par le modèle Hosek.
+		 * @return La radiance linéaire de l'horizon, à la même échelle que le ciel affiché.
+		 */
 		math::NkVec3f NkBrumeCouleurHorizon(const NkSkyParams &ciel);
 	} // namespace renderer
 } // namespace nkentseu

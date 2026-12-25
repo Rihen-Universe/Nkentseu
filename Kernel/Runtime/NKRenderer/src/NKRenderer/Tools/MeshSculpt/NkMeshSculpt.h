@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkMeshSculpt.h
+ * @brief La sculpture volumique : un trait de brosse appliqué aux sommets réels d'un NkEditMesh.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/MeshSculpt/NkMeshSculpt.h
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
@@ -48,6 +54,9 @@ namespace nkentseu {
 		//    reconstruits a chaque changement de topologie, donc ils deviennent
 		//    SILENCIEUSEMENT faux -- et la sculpture EST du remaillage. (Contrat
 		//    ecrit dans echanges/sculpt.questions.md, SCULPT-2.)
+		/**
+		 * @brief Un point du trait, dans le repère de l'objet : position, normale, rayon et pression.
+		 */
 		struct NkSculptPoint {
 				NkVec3f pos = {0.f, 0.f, 0.f};
 				NkVec3f normal = {0.f, 1.f, 0.f}; ///< de quel cote de la surface on etait
@@ -70,6 +79,10 @@ namespace nkentseu {
 		//    sur la surface par construction).
 		//    Le negatif se mesure DEHORS, en comparant une copie independante des
 		//    positions d'avant -- c'est ce que fait le banc.
+		/**
+		 * @brief Le compte rendu d'un trait : groupes sous le rayon, sommets déplacés, volume signé avant et
+		 *        après, déplacement maximal.
+		 */
 		struct NkSculptApply {
 				uint32 groupsInRadius = 0;	 ///< groupes de sommets sous le rayon
 				uint32 vertsMoved = 0;		 ///< sommets reellement deplaces
@@ -83,6 +96,12 @@ namespace nkentseu {
 		// ⚠️ C'EST LE CRITERE DE DIRECTION. « Le maillage a change » ne distingue
 		//    pas un RAISE d'un LOWER ni d'un bug : une version faite au hasard le
 		//    satisferait une fois sur deux. Le volume signe, lui, a un SENS.
+		/**
+		 * @brief Le volume signé du maillage (produit mixte, éventail par face), le critère de direction d'un
+		 *        trait.
+		 * @param mesh Le maillage.
+		 * @return Le volume signé.
+		 */
 		float32 NkSculptSignedVolume(const NkEditMesh &mesh) noexcept;
 
 		// Applique un trait. Rend le compte rendu ci-dessus.
@@ -115,6 +134,17 @@ namespace nkentseu {
 		// Le miroir est pris autour de l'ORIGINE DE L'OBJET (le trait est deja en
 		// repere objet), comme dans Blender.
 		// Rend le nombre de tampons deplies (>= count si au moins un axe est actif).
+		/**
+		 * @brief Déplie le trait selon la symétrie du mode : chaque tampon donne ses images miroir autour de
+		 *        l'origine de l'objet, sauf celles qui retombent sur un tampon déjà présent.
+		 * @param in Les points du trait.
+		 * @param count Le nombre de points.
+		 * @param symX Non nul : miroir selon x.
+		 * @param symY Non nul : miroir selon y.
+		 * @param symZ Non nul : miroir selon z.
+		 * @param out Reçoit le trait déplié.
+		 * @return Le nombre de tampons dépliés.
+		 */
 		uint32 NkSculptExpandSymmetry(const NkSculptPoint *in, uint32 count, uint8 symX, uint8 symY,
 									  uint8 symZ, NkVector<NkSculptPoint> &out) noexcept;
 
@@ -126,8 +156,21 @@ namespace nkentseu {
 		//    de compilation seraient deux compteurs sans code commun : ils
 		//    pourraient diverger (une faute de frappe dans l'un), et la mutation
 		//    n'en couvrirait plus qu'un -- en le laissant croire.
+		/**
+		 * @brief La mutation du masque, lue en un seul endroit pour les brosses et l'outil Transform.
+		 * @return true si NK_MASQUE_IGNORE=1 : les poids du masque sont ignorés.
+		 */
 		bool NkSculptMasqueIgnore() noexcept;
 
+		/**
+		 * @brief Applique un trait de brosse au maillage ; un trait nul (force nulle, vide ou hors du maillage)
+		 *        n'écrit rien, pas même les normales.
+		 * @param mesh Le maillage, modifié en place.
+		 * @param brush La brosse.
+		 * @param points Les points du trait, en repère objet.
+		 * @param count Le nombre de points.
+		 * @return Le compte rendu du trait.
+		 */
 		NkSculptApply NkSculptApplyStroke(NkEditMesh &mesh, const NkBrushDesc &brush,
 										  const NkSculptPoint *points, uint32 count) noexcept;
 

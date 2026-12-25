@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkPixolBrush.h
+ * @brief La brosse du sculpt en espace écran (NkPixolBrush), ses tampons (NkPixolDab) et sa forme pour le GPU.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PixolSculpt/NkPixolBrush.h
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
@@ -37,9 +43,13 @@ namespace nkentseu {
 		using namespace math;
 
 		// Parametres d'une brosse, cote CPU / outil.
+		/**
+		 * @brief Les réglages d'une brosse du sculpt en espace écran, côté outil : mode, profil, rayon,
+		 *        intensité, dureté, couleur.
+		 */
 		struct NkPixolBrush {
-				NkSculptBrushMode mode = NkSculptBrushMode::NK_RAISE;
-				NkSculptFalloff falloff = NkSculptFalloff::NK_SMOOTH;
+				NkSculptBrushMode mode = NkSculptBrushMode::NK_SculptBrushMode_Raise;
+				NkSculptFalloff falloff = NkSculptFalloff::NK_SculptFalloff_Smooth;
 				float32 radiusPx = 48.f;	  ///< Rayon en pixels ecran.
 				float32 strength = 0.5f;	  ///< Intensite [0..1].
 				float32 hardness = 0.5f;	  ///< Durete du profil [0..1].
@@ -49,6 +59,9 @@ namespace nkentseu {
 		};
 
 		// Un tampon unique. Un trace = une suite de dabs interpolee et espacee.
+		/**
+		 * @brief Un tampon de la brosse : un centre à l'écran, un rayon et la pression du stylet.
+		 */
 		struct NkPixolDab {
 				NkVec2f screenPos = {0, 0}; ///< Centre en pixels ecran.
 				float32 radiusPx = 48.f;
@@ -59,6 +72,10 @@ namespace nkentseu {
 		// Bloc GPU (push constants). Aligne 16 octets, layout std430.
 		// ⚠️ Toute modif ici doit etre repercutee dans sculpt_brush.comp.glsl.
 		// ─────────────────────────────────────────────────────────────────────
+		/**
+		 * @brief Le bloc de constantes poussé au noyau de brosse (64 octets, disposition std430), miroir de
+		 *        sculpt_brush.comp.glsl.
+		 */
 		struct NkPixolBrushGPU {
 				NkVec2f center;	   // offset 0   — centre en pixels
 				float32 radius;	   // offset 8
@@ -76,6 +93,14 @@ namespace nkentseu {
 
 		// Remplit le bloc push-constant a partir de la brosse + du dab + de
 		// l'origine de la tuile dispatchee. La pression module l'intensite.
+		/**
+		 * @brief Remplit le bloc de constantes à partir de la brosse, du tampon et de l'origine de la tuile.
+		 * @param b La brosse.
+		 * @param dab Le tampon ; sa pression module l'intensité.
+		 * @param tileOffX L'origine horizontale de la tuile envoyée au GPU.
+		 * @param tileOffY L'origine verticale de la tuile envoyée au GPU.
+		 * @return Le bloc prêt à pousser.
+		 */
 		inline NkPixolBrushGPU MakeBrushGPU(const NkPixolBrush &b, const NkPixolDab &dab, int32 tileOffX,
 											 int32 tileOffY) noexcept {
 			NkPixolBrushGPU g{};

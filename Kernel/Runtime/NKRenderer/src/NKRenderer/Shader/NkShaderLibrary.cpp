@@ -369,7 +369,7 @@ namespace nkentseu {
 			if (!vertSrc.Empty()) {
 				auto key = NkShaderCache::Global().ComputeKey(vertSrc, NkSLStage::NK_VERTEX, fmtKey);
 				if (!LoadFromShaderCache(key, mApi, prog.vertBytecode, vertGlsl)) {
-					auto res = mBackend->Compile(vertSrc, NkShaderStage::NK_VERTEX, opts);
+					auto res = mBackend->Compile(vertSrc, NkShaderStage::NK_ShaderStage_Vertex, opts);
 					if (!res.success) {
 						fprintf(stderr, "[NkShader] VERT compile error (%s):\n%s\n", prog.name.CStr(),
 								res.errors.CStr());
@@ -385,7 +385,7 @@ namespace nkentseu {
 			if (!fragSrc.Empty()) {
 				auto key = NkShaderCache::Global().ComputeKey(fragSrc, NkSLStage::NK_FRAGMENT, fmtKey);
 				if (!LoadFromShaderCache(key, mApi, prog.fragBytecode, fragGlsl)) {
-					auto res = mBackend->Compile(fragSrc, NkShaderStage::NK_FRAGMENT, opts);
+					auto res = mBackend->Compile(fragSrc, NkShaderStage::NK_ShaderStage_Fragment, opts);
 					if (!res.success) {
 						fprintf(stderr, "[NkShader] FRAG compile error (%s):\n%s\n", prog.name.CStr(),
 								res.errors.CStr());
@@ -404,7 +404,7 @@ namespace nkentseu {
 			if (!geomSrc.Empty()) {
 				auto key = NkShaderCache::Global().ComputeKey(geomSrc, NkSLStage::NK_GEOMETRY, fmtKey);
 				if (!LoadFromShaderCache(key, mApi, prog.geomBytecode, geomGlsl)) {
-					auto res = mBackend->Compile(geomSrc, NkShaderStage::NK_GEOMETRY, opts);
+					auto res = mBackend->Compile(geomSrc, NkShaderStage::NK_ShaderStage_Geometry, opts);
 					if (!res.success) {
 						fprintf(stderr, "[NkShader] GEOM compile error (%s):\n%s\n", prog.name.CStr(),
 								res.errors.CStr());
@@ -521,7 +521,7 @@ namespace nkentseu {
 
 			NkString glslStr = src;
 			if (!LoadFromShaderCache(key, mApi, prog.vertBytecode, glslStr)) {
-				auto res = mBackend->Compile(src, NkShaderStage::NK_COMPUTE);
+				auto res = mBackend->Compile(src, NkShaderStage::NK_ShaderStage_Compute);
 				if (!res.success) {
 					fprintf(stderr, "[NkShader] COMPUTE error (%s):\n%s\n", prog.name.CStr(), res.errors.CStr());
 					return NkShaderHandle::Null();
@@ -553,7 +553,7 @@ namespace nkentseu {
 			{
 				auto key = NkShaderCache::Global().ComputeKey(vSrc, NkSLStage::NK_VERTEX, fmtKey);
 				if (!LoadFromShaderCache(key, mApi, prog.vertBytecode, vsGlslStr)) {
-					auto vr = be->Compile(vSrc, NkShaderStage::NK_VERTEX, opts);
+					auto vr = be->Compile(vSrc, NkShaderStage::NK_ShaderStage_Vertex, opts);
 					vsOk = vr.success;
 					if (vr.success) {
 						prog.vertBytecode = vr.bytecode;
@@ -570,7 +570,7 @@ namespace nkentseu {
 			{
 				auto key = NkShaderCache::Global().ComputeKey(fSrc, NkSLStage::NK_FRAGMENT, fmtKey);
 				if (!LoadFromShaderCache(key, mApi, prog.fragBytecode, fsGlslStr)) {
-					auto fr = be->Compile(fSrc, NkShaderStage::NK_FRAGMENT, opts);
+					auto fr = be->Compile(fSrc, NkShaderStage::NK_ShaderStage_Fragment, opts);
 					fsOk = fr.success;
 					if (fr.success) {
 						prog.fragBytecode = fr.bytecode;

@@ -11,6 +11,12 @@
 // d'implementation de NkRender3D. Les sous-systemes (Shadow, VFX, Animation)
 // peuvent egalement le consommer pour rester synchronises.
 // =============================================================================
+/**
+ * @file NkSceneContext.h
+ * @brief Le contexte d'une image de rendu 3D (caméra, lumières, IBL, brouillard, temps), passé à NkRender3D::BeginScene.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 #include "NkRendererTypes.h"
 #include "NkCamera.h"
 
@@ -29,6 +35,10 @@ namespace nkentseu {
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #endif
+		/**
+		 * @brief Le contexte d'une scène pour une image : caméra, lumières, environnement, temps, brouillard et
+		 *        mode de débogage, copiés par valeur au début de la scène.
+		 */
 		struct NkSceneContext {
 				// ── Camera (par valeur — copie a chaque frame, pas de lifetime issue)
 				NkCamera3D camera;
@@ -110,7 +120,7 @@ namespace nkentseu {
 				float32 fogWindSpeed = 0.1f; // derive de la nappe
 
 				// ── Debug view mode
-				NkViewMode viewMode = NkViewMode::NK_SOLID;
+				NkViewMode viewMode = NkViewMode::NK_ViewMode_Solid;
 		};
 #if defined(__clang__)
 #pragma clang diagnostic pop

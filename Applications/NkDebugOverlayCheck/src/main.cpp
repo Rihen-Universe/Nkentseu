@@ -11,7 +11,7 @@
 // ⚠️ POURQUOI CE BANC MESURE UN AVANT/APRES ET PAS UNE LIGNE DE JOURNAL
 // -----------------------------------------------------------------------------
 // En cablant C1, j ai failli ecrire un simple avertissement :
-//     logger.Warn("debugOverlay demande sans NK_SS_OVERLAY : sans effet");
+//     logger.Warn("debugOverlay demande sans NK_SubsystemFlags_Overlay : sans effet");
 // C etait raisonnable, et c aurait ete un piege. Le critere du detecteur D2 est
 // « ce champ est-il LU ? », et journaliser EST une lecture. Le champ serait sorti
 // de la liste des candidats, la dette aurait disparu du compteur, ET LE DRAPEAU
@@ -23,7 +23,7 @@
 //
 // CE QU IL MESURE
 // -----------------------------------------------------------------------------
-// Dans les deux cas, NK_SS_OVERLAY est ABSENT des sous-systemes demandes :
+// Dans les deux cas, NK_SubsystemFlags_Overlay est ABSENT des sous-systemes demandes :
 //     debugOverlay = false  ->  GetOverlay() == nullptr    LE TEMOIN
 //     debugOverlay = true   ->  GetOverlay() != nullptr    LA MESURE
 //
@@ -80,7 +80,7 @@ namespace {
 	}
 
 	// UNE SEULE fabrique : les deux cas ne different QUE par le drapeau mesure.
-	// ⚠️ NK_SS_OVERLAY est deliberement ABSENT : c est tout l interet. Si on le
+	// ⚠️ NK_SubsystemFlags_Overlay est deliberement ABSENT : c est tout l interet. Si on le
 	// demandait, l overlay serait alloue dans les deux cas et le banc ne
 	// mesurerait rien du drapeau.
 	NkRendererConfig Decrire(NkIDevice *dev, bool overlayDemande) {
@@ -88,7 +88,7 @@ namespace {
 		c.api = dev->GetApi();
 		c.width = 256;
 		c.height = 256;
-		c.subsystems = NK_SS_RENDER2D | NK_SS_TEXT; // de quoi construire un overlay, sans le demander
+		c.subsystems = NK_SubsystemFlags_Render_2D | NK_SubsystemFlags_Text; // de quoi construire un overlay, sans le demander
 		c.debugOverlay = overlayDemande;
 		return c;
 	}

@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkRefletsEcran.h
+ * @brief Les passes de préparation des reflets en espace écran (SSR), dont le rayon est marché dans le
+ *        nuanceur PBR contre l'image précédente.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NkRefletsEcran.h — (20/11/2026, temps-reel-realiste-15) LES REFLETS DANS L'ECRAN (SSR) : les passes de

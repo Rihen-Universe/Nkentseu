@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkMatcapLibrary.h
+ * @brief La bibliothèque de 30 matcaps (images de boule éclairée lues par la normale en espace vue), produites
+ *        en pixels RGBA8 sans passer par le GPU.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkMatcapLibrary.h — NKRenderer / bibliotheque de 30 MatCaps facon Blender
 //

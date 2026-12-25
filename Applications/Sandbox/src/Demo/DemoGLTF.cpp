@@ -244,7 +244,7 @@ namespace nkentseu {
 			sctx.time = ctx.totalTime;
 
 			NkLightDesc sun;
-			sun.type = NkLightType::NK_DIRECTIONAL;
+			sun.type = NkLightType::NK_LightType_Directional;
 			sun.direction = {-0.4f, -1.f, -0.35f};
 			sun.color = {1.f, 0.97f, 0.9f};
 			sun.intensity = 3.2f;
@@ -253,7 +253,7 @@ namespace nkentseu {
 			sctx.lights.PushBack(sun);
 
 			NkLightDesc fill;
-			fill.type = NkLightType::NK_POINT;
+			fill.type = NkLightType::NK_LightType_Point;
 			fill.position = {st->center.x, st->center.y + st->radius, st->center.z + st->radius};
 			fill.color = {0.4f, 0.5f, 0.9f};
 			fill.intensity = 2.0f;

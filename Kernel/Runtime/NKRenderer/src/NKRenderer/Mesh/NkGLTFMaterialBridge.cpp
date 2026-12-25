@@ -151,8 +151,8 @@ namespace nkentseu {
 				if (pbrDoubleSidedTmpl.IsValid())
 					return pbrDoubleSidedTmpl;
 				NkMaterialTemplateDesc d;
-				d.type = NkMaterialType::NK_PBR_METALLIC;
-				d.cullMode = NkCullMode::NK_NONE;
+				d.type = NkMaterialType::NK_MaterialType_PBR_Metallic;
+				d.cullMode = NkCullMode::NK_CullMode_None;
 				d.doubleSided = true;
 				d.name = NkString("PBR_DoubleSided");
 				// Hint de shaderDir : meme convention que Default_PBR

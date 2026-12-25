@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkSimulationRenderer.h
+ * @brief Ébauche du rendu des simulations (peau, yeux, larmes du patient virtuel PV3DE), pour une intégration
+ *        future.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkSimulationRenderer.h  — NKRenderer v4.0  (Tools/Simulation/)
 //

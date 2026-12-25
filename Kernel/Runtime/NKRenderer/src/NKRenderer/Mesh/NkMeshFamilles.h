@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkMeshFamilles.h
+ * @brief Les familles d'objets paramétriques en bibliothèque partagée (paramètres, pièces, liaisons).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkMeshFamilles.h
@@ -60,9 +66,9 @@ namespace nkentseu {
 		/// ⚠️ ET UNE PARTIE RESTE UNE PARTIE : parente ne veut pas dire fondue. Elle
 		///    garde son nom, sa matiere, sa selection ; on peut la casser du parent.
 		enum class NkFamilleLiaison : uint8 {
-			Fixe = 0,     ///< solidaire du parent
-			Charniere,    ///< tourne autour de `axe` passant par `pivot` (butees en DEGRES)
-			Glissiere,    ///< coulisse le long de `axe` (butees en METRES)
+			NK_FamilleLiaison_Fixe = 0,     ///< solidaire du parent
+			NK_FamilleLiaison_Charniere,    ///< tourne autour de `axe` passant par `pivot` (butees en DEGRES)
+			NK_FamilleLiaison_Glissiere,    ///< coulisse le long de `axe` (butees en METRES)
 		};
 
 		struct NkFamillePiece {
@@ -73,7 +79,7 @@ namespace nkentseu {
 				uint32 faces = 0; ///< faces AVANT triangulation (n-gons) : la mesure « simple contre detaille »
 				// ── ARTICULATION ───────────────────────────────────────────────
 				int32 parent = -1;  ///< indice d'une piece DEJA emise, ou -1
-				NkFamilleLiaison liaison = NkFamilleLiaison::Fixe;
+				NkFamilleLiaison liaison = NkFamilleLiaison::NK_FamilleLiaison_Fixe;
 				/// Le pivot est en coordonnees OBJET, comme les sommets : c'est le
 				/// point que la rotation ne doit pas bouger (l'arete des gonds, l'axe
 				/// d'une roue). Il vaut (0,0,0) tant qu'aucune famille ne le place --

@@ -138,7 +138,7 @@ namespace {
 		// ── m2 : la cible hors ecran ─────────────────────────────────────────
 		renderer::NkTextureLibrary texlib;
 		// NkRendererResult.h:23-27 : tous les codes >= 0 sont des succes (NK_OK,
-		// NK_NOT_READY, NK_PARTIAL, NK_FALLBACK_USED). Comparer a NK_OK seul
+		// NK_RResult_Not_Ready, NK_RResult_Partial, NK_RResult_Fallback_Used). Comparer a NK_OK seul
 		// rejetterait un fallback qui a pourtant marche.
 		const bool libOk = ((int32)texlib.Init(dev) >= 0);
 		if (!libOk) {

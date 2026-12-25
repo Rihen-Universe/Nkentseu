@@ -95,13 +95,13 @@ namespace nkentseu {
 			p.layers[7] = MakeLayer({1.00f, 1.00f, 1.00f, 1.f}, 0.0f, 0.2f); // blanc
 
 			// maskSources : layer 0 ignore (base), 1..7 cf. entete
-			p.maskSources0[1] = (int32)NK_LAYER_MASK_UV_X;	   // layer 1 rouge
-			p.maskSources0[2] = (int32)NK_LAYER_MASK_UV_Y;	   // layer 2 vert
-			p.maskSources0[3] = (int32)NK_LAYER_MASK_VCOLOR_R; // layer 3 bleu
-			p.maskSources1[0] = (int32)NK_LAYER_MASK_CONSTANT; // layer 4 jaune (idx 0 dans masks1)
-			p.maskSources1[1] = (int32)NK_LAYER_MASK_UV_X;	   // layer 5 magenta
-			p.maskSources1[2] = (int32)NK_LAYER_MASK_UV_Y;	   // layer 6 cyan
-			p.maskSources1[3] = (int32)NK_LAYER_MASK_CONSTANT; // layer 7 blanc highlight
+			p.maskSources0[1] = (int32)NK_LayerMaskSource_UV_X;	   // layer 1 rouge
+			p.maskSources0[2] = (int32)NK_LayerMaskSource_UV_Y;	   // layer 2 vert
+			p.maskSources0[3] = (int32)NK_LayerMaskSource_Vcolor_R; // layer 3 bleu
+			p.maskSources1[0] = (int32)NK_LayerMaskSource_Constant; // layer 4 jaune (idx 0 dans masks1)
+			p.maskSources1[1] = (int32)NK_LayerMaskSource_UV_X;	   // layer 5 magenta
+			p.maskSources1[2] = (int32)NK_LayerMaskSource_UV_Y;	   // layer 6 cyan
+			p.maskSources1[3] = (int32)NK_LayerMaskSource_Constant; // layer 7 blanc highlight
 
 			// maskConstants : useful quand source == CONSTANT
 			p.maskConstants1[0] = 0.3f;	 // layer 4 jaune : overlay 30%
@@ -127,7 +127,7 @@ namespace nkentseu {
 			st->meshCube = meshSys->GetCube(); // NK_GI_TEST : mur rouge visible
 
 			// Material : utilise le template builtin "Default_LayeredV1".
-			st->mat = NkMaterial::Create(matSys, NkMaterialType::NK_LAYERED_V1);
+			st->mat = NkMaterial::Create(matSys, NkMaterialType::NK_MaterialType_Layered_V1);
 			if (!st->mat || !st->mat->IsValid()) {
 				logger.Errorf("[Demo8] LayeredV1 invalide\n");
 				delete st;
@@ -277,7 +277,7 @@ namespace nkentseu {
 			sctx.time = ctx.totalTime;
 
 			NkLightDesc sun;
-			sun.type = NkLightType::NK_DIRECTIONAL;
+			sun.type = NkLightType::NK_LightType_Directional;
 			sun.direction = {-0.3f, -1.f, -0.4f};
 			// Sous NK_GI_TEST, le soleil vient de la DROITE pour frapper la face du
 			// mur rouge qui fait face aux sphères : avec l'éclairage par défaut

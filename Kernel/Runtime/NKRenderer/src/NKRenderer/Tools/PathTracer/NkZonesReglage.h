@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkZonesReglage.h
+ * @brief Les rayons par paquets, arrêtés pixel par pixel sous un seuil de grain, et les zones de réglage du
+ *        traceur posées dans la scène.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkZonesReglage.h

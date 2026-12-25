@@ -105,7 +105,7 @@ int main() {
 		return 1;
 	}
 	NkTextureLibrary lib;
-	if (lib.Init(&dev, nullptr) != NkRResult::NK_OK) {
+	if (lib.Init(&dev, nullptr) != NkRResult::NK_RResult_OK) {
 		Verdict("bibliotheque de textures / initialisation", false, "NkTextureLibrary::Init a echoue");
 		return 1;
 	}

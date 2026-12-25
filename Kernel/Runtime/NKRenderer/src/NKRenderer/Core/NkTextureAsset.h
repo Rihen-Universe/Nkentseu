@@ -1,5 +1,11 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkTextureAsset.h
+ * @brief L'actif de texture .nkasset : des métadonnées légères qui renvoient à un fichier image sur le disque.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkTextureAsset.h  — NKRenderer Phase H
 //

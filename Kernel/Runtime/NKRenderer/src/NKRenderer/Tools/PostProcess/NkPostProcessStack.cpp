@@ -1151,9 +1151,9 @@ void main() {
 				};
 				const bool courbeIgnoree = egal(sMut2, "courbe_ignoree");
 				const bool contrasteIgnore = egal(sMut2, "contraste_ignore");
-				if (mCfg.styleRendu == NkStyleRendu::NK_STYLE_RENDU_DESSINE)
+				if (mCfg.styleRendu == NkStyleRendu::NK_StyleRendu_Dessine)
 					codeStyle = 4.f;
-				else if (mCfg.styleRendu == NkStyleRendu::NK_STYLE_RENDU_PERSONNALISE) {
+				else if (mCfg.styleRendu == NkStyleRendu::NK_StyleRendu_Personnalise) {
 					const uint32 c = (uint32)mCfg.courbe;
 					codeStyle = (c <= 3u) ? (float32)c : 0.f;
 					saturationPc = mCfg.saturation < 0.f ? 0.f : (mCfg.saturation > 9.99f ? 9.99f : mCfg.saturation);
@@ -1314,7 +1314,7 @@ void main() {
 			// les deux branches doivent coincider sur OpenGL, et l'image GL a change.
 			// Sans cet attendu, le correctif serait parti en cassant OpenGL pour
 			// reparer DX11.
-			const bool versEcran = (cible == NkBlitCible::NK_VERS_ECRAN);
+			const bool versEcran = (cible == NkBlitCible::NK_BlitCible_Ecran);
 			const bool pasOpenGL = mDevice && mDevice->GetApi() != NkGraphicsApi::NK_GFX_API_OPENGL;
 			const bool estVulkan = mDevice && (mDevice->GetApi() == NkGraphicsApi::NK_GFX_API_VULKAN ||
 											   mDevice->GetApi() == NkGraphicsApi::NK_GFX_API_METAL);
@@ -3071,7 +3071,7 @@ void main() {
 			cmd->BindDescriptorSet(set, 0);
 			// L'ORIENTATION : la regle d'ExecuteBlit, a l'identique (voir son commentaire, « LA REGLE DES DEUX
 			// DESTINATIONS ») ; toute correction se fait AUX DEUX SITES.
-			const bool versEcran = (cible == NkBlitCible::NK_VERS_ECRAN);
+			const bool versEcran = (cible == NkBlitCible::NK_BlitCible_Ecran);
 			const bool pasOpenGL = mDevice->GetApi() != NkGraphicsApi::NK_GFX_API_OPENGL;
 			const bool estVulkan = (mDevice->GetApi() == NkGraphicsApi::NK_GFX_API_VULKAN ||
 									mDevice->GetApi() == NkGraphicsApi::NK_GFX_API_METAL);

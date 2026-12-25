@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkReglagesImage.h
+ * @brief Les réglages d'image du temps réel, une seule description pour toutes les applications.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkReglagesImage.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -85,17 +91,17 @@ namespace nkentseu {
 
 		/// CE QU'ON POSE. Le ciel recuit ses cubes (un calcul au processeur) : jamais a chaque image.
 		enum NkRrPartImage : uint32 {
-			kNkRrImagePost = 1u,
-			kNkRrImageOmbres = 2u,
-			kNkRrImageAmbiance = 4u, ///< l'IBL, le ciel dessine ou non, sa force
-			kNkRrImageMatieres = 8u,
-			kNkRrImageExpoLocale = 16u,
-			kNkRrImageCiel = 32u,
-			kNkRrImageFond = 64u,
-			kNkRrImageTout = 127u
+			NK_RrPartImage_Post = 1u,
+			NK_RrPartImage_Ombres = 2u,
+			NK_RrPartImage_Ambiance = 4u, ///< l'IBL, le ciel dessine ou non, sa force
+			NK_RrPartImage_Matieres = 8u,
+			NK_RrPartImage_Expo_Locale = 16u,
+			NK_RrPartImage_Ciel = 32u,
+			NK_RrPartImage_Fond = 64u,
+			NK_RrPartImage_Tout = 127u
 		};
 		/// LA fonction qui pose les reglages dans le moteur.
-		bool NkRrImageAppliquer(NkRenderer *r, const NkRrReglagesImage &d, uint32 parts = kNkRrImageTout);
+		bool NkRrImageAppliquer(NkRenderer *r, const NkRrReglagesImage &d, uint32 parts = NK_RrPartImage_Tout);
 		/// Relit du moteur ce qu'il expose (post, ombres, ambiance) ; le reste de `d` est garde.
 		void NkRrImageLire(NkRenderer *r, NkRrReglagesImage &d);
 
@@ -109,7 +115,7 @@ namespace nkentseu {
 		void NkRrImageBrume(const NkRrReglagesImage &d, NkSceneContext &ctx);
 
 		/// UN NIVEAU de la meme description : 0 complet (rien ne change), 1 moyen, 2 telephone.
-		enum class NkRrNiveauImage : uint8 { Complet = 0, Moyen = 1, Telephone = 2 };
+		enum class NkRrNiveauImage : uint8 { NK_RrNiveauImage_Complet = 0, NK_RrNiveauImage_Moyen = 1, NK_RrNiveauImage_Telephone = 2 };
 		void NkRrImageNiveau(NkRrReglagesImage &d, NkRrNiveauImage n);
 
 		/// LE FICHIER .nkimage : du texte, une valeur par ligne, corrigeable a la main (« cle valeur [bits] » : les bits rendent

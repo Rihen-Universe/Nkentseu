@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkTAAVersion.h
+ * @brief La version de l'anticrénelage temporel (TAA), lue en un seul endroit par les deux sites qui en
+ *        dépendent (format de l'historique, chemin du nuanceur).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PostProcess/NkTAAVersion.h
 // @License Proprietary - All Rights Reserved (see LICENSE)

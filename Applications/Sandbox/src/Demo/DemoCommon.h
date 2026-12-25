@@ -218,43 +218,43 @@ namespace nkentseu {
 					Add("|");
 				first = false;
 			};
-			if (NkHasFlag(f, NK_SS_RENDER2D)) {
+			if (NkHasFlag(f, NK_SubsystemFlags_Render_2D)) {
 				Sep();
 				Add("R2D");
 			}
-			if (NkHasFlag(f, NK_SS_RENDER3D)) {
+			if (NkHasFlag(f, NK_SubsystemFlags_Render_3D)) {
 				Sep();
 				Add("R3D");
 			}
-			if (NkHasFlag(f, NK_SS_TEXT)) {
+			if (NkHasFlag(f, NK_SubsystemFlags_Text)) {
 				Sep();
 				Add("TEXT");
 			}
-			if (NkHasFlag(f, NK_SS_UI)) {
+			if (NkHasFlag(f, NK_SubsystemFlags_UI)) {
 				Sep();
 				Add("UI");
 			}
-			if (NkHasFlag(f, NK_SS_SHADOW)) {
+			if (NkHasFlag(f, NK_SubsystemFlags_Shadow)) {
 				Sep();
 				Add("SHADOW");
 			}
-			if (NkHasFlag(f, NK_SS_POST_PROCESS)) {
+			if (NkHasFlag(f, NK_SubsystemFlags_Post_Process)) {
 				Sep();
 				Add("PP");
 			}
-			if (NkHasFlag(f, NK_SS_VFX)) {
+			if (NkHasFlag(f, NK_SubsystemFlags_VFX)) {
 				Sep();
 				Add("VFX");
 			}
-			if (NkHasFlag(f, NK_SS_ANIMATION)) {
+			if (NkHasFlag(f, NK_SubsystemFlags_Animation)) {
 				Sep();
 				Add("ANIM");
 			}
-			if (NkHasFlag(f, NK_SS_OVERLAY)) {
+			if (NkHasFlag(f, NK_SubsystemFlags_Overlay)) {
 				Sep();
 				Add("OVERLAY");
 			}
-			if (NkHasFlag(f, NK_SS_SIMULATION)) {
+			if (NkHasFlag(f, NK_SubsystemFlags_Simulation)) {
 				Sep();
 				Add("SIM");
 			}

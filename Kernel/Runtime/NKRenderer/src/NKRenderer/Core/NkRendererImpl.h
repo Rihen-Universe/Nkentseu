@@ -5,6 +5,12 @@
 // Implémentation concrète de NkRenderer.
 // Possède tous les sous-systèmes. Thread-safe sur Init/Shutdown.
 // =============================================================================
+/**
+ * @file NkRendererImpl.h
+ * @brief L'implémentation concrète de NkRenderer, qui possède tous les sous-systèmes.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 #include "NKRenderer/NkRenderer.h"
 #include "NkRenderGraph.h"
 #include "NkTextureLibrary.h"
@@ -33,6 +39,10 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief L'implémentation concrète de NkRenderer : elle possède les sous-systèmes du rendu et conduit
+		 *        chaque image, de BeginFrame à EndFrame.
+		 */
 		class NkRendererImpl final : public NkRenderer {
 			public:
 				NkRendererImpl(NkIDevice *device, const NkRendererConfig &cfg);
@@ -239,8 +249,8 @@ namespace nkentseu {
 				// nomme le fautif. Le mode PARTAGE (l'hote possede la frame, cf.
 				// wiki/Runtime/NKRenderer/Frame-Contract.md flux C) n'appelle aucune
 				// de ces trois methodes : l'etat y reste Idle, sans faux positif.
-				enum class NkFrameState : uint8 { Idle, Recording, Submitted };
-				NkFrameState mFrameState = NkFrameState::Idle;
+				enum class NkFrameState : uint8 { NK_FrameState_Idle, NK_FrameState_Recording, NK_FrameState_Submitted };
+				NkFrameState mFrameState = NkFrameState::NK_FrameState_Idle;
 
 				// Sous-systèmes (ordre d'initialisation = ordre de déclaration)
 				memory::NkUniquePtr<NkResources> mResources;   // toujours actif (default tex/samplers/layouts)

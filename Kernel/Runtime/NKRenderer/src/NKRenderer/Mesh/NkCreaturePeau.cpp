@@ -1118,7 +1118,7 @@ namespace nkentseu {
 						const float32 a = (float32)j / (float32)M;
 						NkR32AdresseSommet adr;
 						adr.os = (uint16)an.os;
-						adr.lieu = NkR32Lieu::Nk_R32Lieu_Tube;
+						adr.lieu = NkR32Lieu::NK_R32Lieu_Tube;
 						adr.s = an.s;
 						adr.a = a;
 						adr.anneau = (int32)k;
@@ -1179,7 +1179,7 @@ namespace nkentseu {
 						debut.PushBack((uint32)boucles.Size());
 						NkR32AdresseFace adr;
 						adr.os = (uint16)os;
-						adr.lieu = NkR32Lieu::Nk_R32Lieu_Tube;
+						adr.lieu = NkR32Lieu::NK_R32Lieu_Tube;
 						adr.s0 = s0;
 						adr.s1 = s1;
 						adr.a0 = (float32)j / (float32)M;
@@ -1290,7 +1290,7 @@ namespace nkentseu {
 							}
 							NkR32AdresseSommet adr;
 							adr.os = (uint16)an.os;
-							adr.lieu = (bout == 0u) ? NkR32Lieu::Nk_R32Lieu_BoutDebut : NkR32Lieu::Nk_R32Lieu_BoutFin;
+							adr.lieu = (bout == 0u) ? NkR32Lieu::NK_R32Lieu_Bout_Debut : NkR32Lieu::NK_R32Lieu_Bout_Fin;
 							adr.s = an.s;
 							adr.anneau = (bout == 0u) ? -(int32)aDuBord : (int32)(nA - 1u + aDuBord);
 							adr.chaine = numChaine;
@@ -1338,7 +1338,7 @@ namespace nkentseu {
 							debut.PushBack((uint32)boucles.Size());
 							NkR32AdresseFace adr;
 							adr.os = (uint16)an.os;
-							adr.lieu = (bout == 0u) ? NkR32Lieu::Nk_R32Lieu_BoutDebut : NkR32Lieu::Nk_R32Lieu_BoutFin;
+							adr.lieu = (bout == 0u) ? NkR32Lieu::NK_R32Lieu_Bout_Debut : NkR32Lieu::NK_R32Lieu_Bout_Fin;
 							adr.s0 = an.s;
 							adr.s1 = an.s;
 							adr.a0 = 0.f;
@@ -1515,7 +1515,7 @@ namespace nkentseu {
 							}
 							NkR32AdresseSommet adr;
 							adr.os = (uint16)p;
-							adr.lieu = NkR32Lieu::Nk_R32Lieu_BoutFin;
+							adr.lieu = NkR32Lieu::NK_R32Lieu_Bout_Fin;
 							adr.s = 1.f;
 							adr.a = 0.f;
 							adr.anneau = 0;
@@ -1566,9 +1566,9 @@ namespace nkentseu {
 							const NkVec3f centre = Fois(Plus(Plus(p0, sommets[q1].pos), Plus(sommets[q2].pos, sommets[q3].pos)), 0.25f);
 							// Convention du tube : la normale main droite rentre (voir les capuchons).
 						if (Scal(nq, Moins(centre, J)) <= 0.f) {
-								PousserQuad(q0, q1, q2, q3, p, NkR32Lieu::Nk_R32Lieu_BoutFin, 1.f);
+								PousserQuad(q0, q1, q2, q3, p, NkR32Lieu::NK_R32Lieu_Bout_Fin, 1.f);
 							} else {
-								PousserQuad(q0, q3, q2, q1, p, NkR32Lieu::Nk_R32Lieu_BoutFin, 1.f);
+								PousserQuad(q0, q3, q2, q1, p, NkR32Lieu::NK_R32Lieu_Bout_Fin, 1.f);
 							}
 						}
 					}
@@ -1747,7 +1747,7 @@ namespace nkentseu {
 							}
 							NkR32AdresseSommet adrM;
 							adrM.os = (uint16)p;
-							adrM.lieu = NkR32Lieu::Nk_R32Lieu_BoutFin;
+							adrM.lieu = NkR32Lieu::NK_R32Lieu_Bout_Fin;
 							adrM.s = 1.f;
 							adrM.a = 0.f;
 							adrM.anneau = 0;
@@ -1786,7 +1786,7 @@ namespace nkentseu {
 									v1 = v3;
 									v3 = tmp;
 								}
-								PousserQuad(v0, v1, v2, v3, at.os, NkR32Lieu::Nk_R32Lieu_Tube, sAnneau);
+								PousserQuad(v0, v1, v2, v3, at.os, NkR32Lieu::NK_R32Lieu_Tube, sAnneau);
 							}
 							continue;
 						}
@@ -1801,7 +1801,7 @@ namespace nkentseu {
 							w1 = w3;
 							w3 = tmp;
 						}
-						PousserQuad(w0, w1, w2, w3, at.os, NkR32Lieu::Nk_R32Lieu_Tube, sAnneau);
+						PousserQuad(w0, w1, w2, w3, at.os, NkR32Lieu::NK_R32Lieu_Tube, sAnneau);
 					}
 				}
 				++numChaine;
@@ -1860,7 +1860,7 @@ namespace nkentseu {
 					// La chaine du parent (celle de ses anneaux de tube).
 					int32 chaineP = -1;
 					for (uint32 v = 0u; v < (uint32)adrSommets.Size() && chaineP < 0; ++v) {
-						if (adrSommets[v].os == p && adrSommets[v].lieu == NkR32Lieu::Nk_R32Lieu_Tube) {
+						if (adrSommets[v].os == p && adrSommets[v].lieu == NkR32Lieu::NK_R32Lieu_Tube) {
 							chaineP = (int32)adrSommets[v].chaine;
 						}
 					}
@@ -1882,7 +1882,7 @@ namespace nkentseu {
 							int32 kMin = 1 << 30;
 							for (uint32 k = 0u; k < 4u; ++k) {
 								const NkR32AdresseSommet &a = adrSommets[boucles[d0 + k]];
-								tube = tube && a.lieu == NkR32Lieu::Nk_R32Lieu_Tube && (int32)a.chaine == chaineP;
+								tube = tube && a.lieu == NkR32Lieu::NK_R32Lieu_Tube && (int32)a.chaine == chaineP;
 								ctr = Plus(ctr, sommets[boucles[d0 + k]].pos);
 								kMin = a.anneau < kMin ? a.anneau : kMin;
 							}
@@ -1932,7 +1932,7 @@ namespace nkentseu {
 					} else {
 						for (uint32 v = 0u; v < (uint32)adrSommets.Size(); ++v) {
 							const NkR32AdresseSommet &a = adrSommets[v];
-							if (a.lieu != NkR32Lieu::Nk_R32Lieu_Tube || (int32)a.chaine != chaineP) {
+							if (a.lieu != NkR32Lieu::NK_R32Lieu_Tube || (int32)a.chaine != chaineP) {
 								continue;
 							}
 							const NkVec3f rel = Moins(sommets[v].pos, Jg);
@@ -1962,7 +1962,7 @@ namespace nkentseu {
 					for (int32 k = k0; k <= k0 + (int32)nR; ++k) {
 						const int32 v = (int32)premierC + (k - kC) * (int32)M;
 						if (v < 0 || v >= (int32)adrSommets.Size() || adrSommets[(uint32)v].anneau != k ||
-							(int32)adrSommets[(uint32)v].chaine != chaineP || adrSommets[(uint32)v].lieu != NkR32Lieu::Nk_R32Lieu_Tube) {
+							(int32)adrSommets[(uint32)v].chaine != chaineP || adrSommets[(uint32)v].lieu != NkR32Lieu::NK_R32Lieu_Tube) {
 							Dire(pourquoi, cap, "la greffe `%s` : le rectangle de %u x %u quads sort du tube de `%s`", doc.os[c].nom, nR, nJ,
 								 doc.os[p].nom);
 							return false;
@@ -2056,7 +2056,7 @@ namespace nkentseu {
 													Plus(Fois(h2, 3.f * s0 * tb * tb), Fois(pb, tb * tb * tb)));
 							NkR32AdresseSommet adrM;
 							adrM.os = (uint16)p;
-							adrM.lieu = NkR32Lieu::Nk_R32Lieu_BoutFin;
+							adrM.lieu = NkR32Lieu::NK_R32Lieu_Bout_Fin;
 							adrM.s = 1.f;
 							adrM.a = 0.f;
 							adrM.anneau = 0;
@@ -2098,7 +2098,7 @@ namespace nkentseu {
 							debut.PushBack((uint32)boucles.Size());
 							NkR32AdresseFace adrF;
 							adrF.os = (uint16)c;
-							adrF.lieu = NkR32Lieu::Nk_R32Lieu_Tube;
+							adrF.lieu = NkR32Lieu::NK_R32Lieu_Tube;
 							adrF.s0 = sAnneau;
 							adrF.s1 = sAnneau;
 							adrF.a0 = 0.f;
@@ -2385,7 +2385,7 @@ namespace nkentseu {
 						(void)ChampRaccord(doc, reps, j, p0, &h);
 						// Le cube et les ponts de CETTE jonction (bout fin du porteur) : projetes
 						// entierement (w = 1) ; les anneaux des tubes : ponderes par h.
-						const bool duCube = (uint32)adrSommets[v].os == p && adrSommets[v].lieu == NkR32Lieu::Nk_R32Lieu_BoutFin;
+						const bool duCube = (uint32)adrSommets[v].os == p && adrSommets[v].lieu == NkR32Lieu::NK_R32Lieu_Bout_Fin;
 						// ESSAYE ET RETIRE (18:35) : le cube pondere par h comme les tubes. Mesure,
 						// pli quadrupede / lezard / muscle / oreilles : f = 1 -> 55,7 / 37,5 / 60,2 /
 						// 77,9 ; f = 2 -> 63,0 / 27,1 / 46,5 / 69,8 (le quadrupede EMPIRE : un cube a

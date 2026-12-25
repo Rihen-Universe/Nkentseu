@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkMatGraphCompile.h
+ * @brief Le compilateur des graphes de matériau : un graphe devient du NkSL, qui sert ensuite OpenGL, Vulkan,
+ *        DX11 et DX12.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    NkMatGraphCompile.h
 // @Brief   Le compilateur : un graphe de materiau -> du NkSL.
@@ -788,9 +795,9 @@ namespace nkentseu {
 						const NkMatPointsErreur re = NkMatLisRampe(ps, &arrets);
 						static const float32 kDefaut[8] = {0.f, 0.f, 0.f, 0.f, 1.f, 1.f, 1.f, 1.f};
 						const float32 *st = kDefaut;
-						if (re == NkMatPointsErreur::Absente)
+						if (re == NkMatPointsErreur::NK_MatPointsErreur_Absente)
 							arrets = 2;
-						else if (re != NkMatPointsErreur::Ok)
+						else if (re != NkMatPointsErreur::NK_MatPointsErreur_OK)
 							return Echoue("rampe invalide a l evaluation", n);
 						else
 							st = ps->numbers.Data();
@@ -835,9 +842,9 @@ namespace nkentseu {
 						const NkMatPointsErreur ce = NkMatLisCourbe(pp, &pts);
 						static const float32 kDiag[4] = {0.f, 0.f, 1.f, 1.f};
 						const float32 *cp = kDiag;
-						if (ce == NkMatPointsErreur::Absente)
+						if (ce == NkMatPointsErreur::NK_MatPointsErreur_Absente)
 							pts = 2;
-						else if (ce != NkMatPointsErreur::Ok)
+						else if (ce != NkMatPointsErreur::NK_MatPointsErreur_OK)
 							return Echoue("courbe invalide a l evaluation", n);
 						else
 							cp = pp->numbers.Data();
@@ -922,7 +929,7 @@ namespace nkentseu {
 				NkNodeId sortie = NK_NODE_INVALID;
 				NkString quoi;
 				const NkMatGraphError ve = NkMatValidate(reg, g, &sortie, &quoi);
-				if (ve != NkMatGraphError::Ok) {
+				if (ve != NkMatGraphError::NK_MatGraphError_OK) {
 					r.error = NkString("graphe invalide : ");
 					r.error.Append(NkMatGraphErrorName(ve));
 					// ⚠️ LE COUPABLE, QUAND IL Y EN A UN. Sans lui, la reparation
@@ -1978,14 +1985,14 @@ namespace nkentseu {
 						// d'etre pose. Toute AUTRE erreur est un refus.
 						static const float32 kDefaut[8] = {0.f, 0.f, 0.f, 0.f, 1.f, 1.f, 1.f, 1.f};
 						const float32 *st = kDefaut;
-						if (re == NkMatPointsErreur::Absente) {
+						if (re == NkMatPointsErreur::NK_MatPointsErreur_Absente) {
 							arrets = 2;
-						} else if (re != NkMatPointsErreur::Ok) {
+						} else if (re != NkMatPointsErreur::NK_MatPointsErreur_OK) {
 							r.error = NkString("rampe invalide sur ");
 							r.error.Append(n->type);
 							r.error.Append(" : ");
 							r.error.Append(NkMatRampeErreurNom(re));
-							if (re == NkMatPointsErreur::TropDElements) {
+							if (re == NkMatPointsErreur::NK_MatPointsErreur_Trop_D_Elements) {
 								// ⚠️ LE REFUS DIT COMBIEN. « trop d'arrets » seul
 								// oblige l'auteur a deviner ce qu'il doit retirer.
 								r.error.Append(" (");
@@ -2103,14 +2110,14 @@ namespace nkentseu {
 						// le noeud vient d etre pose et ne doit rien changer.
 						static const float32 kDiag[4] = {0.f, 0.f, 1.f, 1.f};
 						const float32 *cp = kDiag;
-						if (ce == NkMatPointsErreur::Absente) {
+						if (ce == NkMatPointsErreur::NK_MatPointsErreur_Absente) {
 							pts = 2;
-						} else if (ce != NkMatPointsErreur::Ok) {
+						} else if (ce != NkMatPointsErreur::NK_MatPointsErreur_OK) {
 							r.error = NkString("courbe invalide sur ");
 							r.error.Append(n->type);
 							r.error.Append(" : ");
 							r.error.Append(NkMatCourbeErreurNom(ce));
-							if (ce == NkMatPointsErreur::TropDElements) {
+							if (ce == NkMatPointsErreur::NK_MatPointsErreur_Trop_D_Elements) {
 								// ⚠️ LE REFUS DIT COMBIEN, meme raison que la
 								// rampe : « trop de points » seul oblige l auteur
 								// a deviner ce qu il doit retirer.

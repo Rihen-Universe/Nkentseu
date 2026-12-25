@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkOverlayRenderer.h
+ * @brief La couche dessinée par-dessus l'image (statistiques, aperçu de textures), sur NkRender2D et
+ *        NkTextRenderer.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // NkOverlayRenderer.h — NKRenderer v4.0 (Tools/Overlay/)
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRHI/Core/NkIDevice.h"

@@ -580,7 +580,7 @@ namespace nkentseu {
 				}
 			}
 			mTime += dt;
-			const bool wind = mField.type != NkForceFieldType::NONE; // le vent (newtons) / Mass() s'ajoute à la gravité (2026-09-05)
+			const bool wind = mField.type != NkForceFieldType::NK_ForceFieldType_None; // le vent (newtons) / Mass() s'ajoute à la gravité (2026-09-05)
 			const float32 invMass = m > 1e-12f ? 1.f / m : 0.f;
 			for (uint32 k = 0; k < n; ++k) {
 				NkVec3f a = params.gravity;

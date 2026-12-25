@@ -247,41 +247,41 @@ namespace nkentseu {
 			// 50 cm visible peu importe le scale du cube (cube de 24m ou 1m,
 			// pareil).
 			const float32 kTileMeters = 0.5f;
-			st->matFloor = NkMaterial::Create(matSys, NkMaterialType::NK_PBR_METALLIC);
+			st->matFloor = NkMaterial::Create(matSys, NkMaterialType::NK_MaterialType_PBR_Metallic);
 			if (st->matFloor && st->matFloor->IsValid()) {
 				st->matFloor->SetAlbedoMap(st->texFloor)
 					->SetMetallic(0.0f)
 					->SetRoughness(0.7f)
 					->SetTriplanarTileSize(kTileMeters);
 			}
-			st->matWall = NkMaterial::Create(matSys, NkMaterialType::NK_PBR_METALLIC);
+			st->matWall = NkMaterial::Create(matSys, NkMaterialType::NK_MaterialType_PBR_Metallic);
 			if (st->matWall && st->matWall->IsValid()) {
 				st->matWall->SetAlbedoMap(st->texWall)
 					->SetMetallic(0.0f)
 					->SetRoughness(0.85f)
 					->SetTriplanarTileSize(kTileMeters);
 			}
-			st->matBarricade = NkMaterial::Create(matSys, NkMaterialType::NK_PBR_METALLIC);
+			st->matBarricade = NkMaterial::Create(matSys, NkMaterialType::NK_MaterialType_PBR_Metallic);
 			if (st->matBarricade && st->matBarricade->IsValid()) {
 				st->matBarricade
 					->SetAlbedo({0.82f, 0.32f, 0.28f}) // rouge-saumon
 					->SetMetallic(0.0f)
 					->SetRoughness(0.75f);
 			}
-			st->matBarrel = NkMaterial::Create(matSys, NkMaterialType::NK_PBR_METALLIC);
+			st->matBarrel = NkMaterial::Create(matSys, NkMaterialType::NK_MaterialType_PBR_Metallic);
 			if (st->matBarrel && st->matBarrel->IsValid()) {
 				st->matBarrel
 					->SetAlbedo({0.28f, 0.55f, 0.85f}) // bleu plastique
 					->SetMetallic(0.0f)
 					->SetRoughness(0.55f);
 			}
-			st->matSphere = NkMaterial::Create(matSys, NkMaterialType::NK_PBR_METALLIC);
+			st->matSphere = NkMaterial::Create(matSys, NkMaterialType::NK_MaterialType_PBR_Metallic);
 			if (st->matSphere && st->matSphere->IsValid()) {
 				st->matSphere->SetAlbedo({0.75f, 0.75f, 0.75f})->SetMetallic(0.2f)->SetRoughness(0.45f);
 			}
 
 			// ── Material pour les textes 3D (couleur doree, peu rugueux) ─────
-			st->matText = NkMaterial::Create(matSys, NkMaterialType::NK_PBR_METALLIC);
+			st->matText = NkMaterial::Create(matSys, NkMaterialType::NK_MaterialType_PBR_Metallic);
 			if (st->matText && st->matText->IsValid()) {
 				st->matText
 					->SetAlbedo({0.85f, 0.65f, 0.20f}) // dore
@@ -496,7 +496,7 @@ namespace nkentseu {
 			sctx.time = ctx.totalTime;
 
 			NkLightDesc sun;
-			sun.type = NkLightType::NK_DIRECTIONAL;
+			sun.type = NkLightType::NK_LightType_Directional;
 			sun.direction = {-0.30f, -1.f, -0.25f};
 			sun.color = {1.f, 0.97f, 0.92f};
 			sun.intensity = 2.2f; // doux (avant : 3.2 trop fort)

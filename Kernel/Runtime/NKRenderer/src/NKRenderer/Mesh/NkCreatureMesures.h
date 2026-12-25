@@ -6,6 +6,12 @@
 // DATE: 2026-09-29
 // VERSION: 0.1.0
 // -----------------------------------------------------------------------------
+/**
+ * @file NkCreatureMesures.h
+ * @brief Les critères de topologie mesurés sur une peau de créature : ce que chaque palier (G1, G2...) doit tenir.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 //
 // SPECIFICATION : 04-generateur-creatures-nkcraft.md §2.1 et §6.
 //
@@ -41,9 +47,9 @@ namespace nkentseu {
 		/** @brief Les poids du banc de pose. */
 		enum class NkCreaturePoids : uint8 {
 			/** 0 / 0,25 / 0,5 / 0,75 / 1 a travers les trois boucles (04 §9 : poids par construction). */
-			Nk_CreaturePoids_Construction = 0,
+			NK_CreaturePoids_Construction = 0,
 			/** Tout ou rien a l'anneau du joint : le TEMOIN, qui doit faire moins bien. */
-			Nk_CreaturePoids_Rigide
+			NK_CreaturePoids_Rigide
 		};
 
 		/**
@@ -59,8 +65,8 @@ namespace nkentseu {
 		 * GPU (NkAnima) est une tache de G4.
 		 */
 		enum class NkCreatureSkinning : uint8 {
-			Nk_CreatureSkinning_QuaternionsDuaux = 0,
-			Nk_CreatureSkinning_Lineaire
+			NK_CreatureSkinning_Quaternions_Duaux = 0,
+			NK_CreatureSkinning_Lineaire
 		};
 
 		/** @brief Les chiffres du §6 sur une peau. */
@@ -156,10 +162,17 @@ namespace nkentseu {
 		/**
 		 * @brief Mesure la peau `peau` construite depuis `doc` (qui doit porter les
 		 *        adresses de sommets : generateur 2).
+		 * @param doc Le document de la créature dont la peau est construite.
+		 * @param peau La peau à mesurer.
+		 * @param m Reçoit les mesures.
+		 * @param pourquoi Reçoit la raison d'un échec.
+		 * @param cap La capacité de `pourquoi`, en octets.
 		 * @param poids Les poids du banc de pose (construction, ou le temoin rigide).
+		 * @return true si la mesure est faite ; false si la peau ne porte pas l'adresse de ses sommets ou si
+		 *         les repères des os ne se calculent pas (raison dans `pourquoi`).
 		 */
 		bool NkCreatureMesurer(const NkR32Document &doc, const NkR32Peau &peau, NkCreatureMesure &m, char *pourquoi,
-							   uint32 cap, NkCreaturePoids poids = NkCreaturePoids::Nk_CreaturePoids_Construction);
+							   uint32 cap, NkCreaturePoids poids = NkCreaturePoids::NK_CreaturePoids_Construction);
 
 		/** @brief Les seuils du §6, a UN seul endroit. */
 		struct NkCreatureCriteres {

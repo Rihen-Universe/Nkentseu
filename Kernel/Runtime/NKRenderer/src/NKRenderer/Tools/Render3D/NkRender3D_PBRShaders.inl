@@ -1,4 +1,10 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkRender3D_PBRShaders.inl
+ * @brief Les nuanceurs PBR OpenGL embarqués dans le code, copies tenues à la main de pbr.vert et pbr.frag.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkRender3D_PBRShaders.inl
 // Shaders PBR embarques en raw string pour eviter une dependance file-system.

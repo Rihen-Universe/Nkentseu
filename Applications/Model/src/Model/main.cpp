@@ -223,8 +223,8 @@ static NkShaderHandle LoadShadersForAPI(NkIDevice *device, NkGraphicsApi api) {
 			//     return {frag.color.r, frag.color.g, frag.color.b, 1.f};
 			// });
 
-			// shaderDesc.AddSWFn(NkShaderStage::NK_VERTEX, static_cast<const void*>(vsFn));
-			// shaderDesc.AddSWFn(NkShaderStage::NK_FRAGMENT, static_cast<const void*>(fsFn));
+			// shaderDesc.AddSWFn(NkShaderStage::NK_ShaderStage_Vertex, static_cast<const void*>(vsFn));
+			// shaderDesc.AddSWFn(NkShaderStage::NK_ShaderStage_Fragment, static_cast<const void*>(fsFn));
 
 			// sksl::NkSkSLBinary bin;
 			// bool loaded = false;
@@ -272,8 +272,8 @@ static NkShaderHandle LoadShadersForAPI(NkIDevice *device, NkGraphicsApi api) {
 			// // Créer les pointeurs heap — NkSoftwareDevice::CreateShader() fait delete
 			// auto* vsFn = new NkVertexShaderSoftware(traits::NkMove(compiled.vertFn));
 			// auto* psFn = new NkPixelShaderSoftware(traits::NkMove(compiled.fragFn));
-			// shaderDesc.AddSWFn(NkShaderStage::NK_VERTEX,   static_cast<const void*>(vsFn));
-			// shaderDesc.AddSWFn(NkShaderStage::NK_FRAGMENT,  static_cast<const void*>(psFn));
+			// shaderDesc.AddSWFn(NkShaderStage::NK_ShaderStage_Vertex,   static_cast<const void*>(vsFn));
+			// shaderDesc.AddSWFn(NkShaderStage::NK_ShaderStage_Fragment,  static_cast<const void*>(psFn));
 
 			// Stride fixe NkVertex2D : float x,y + float u,v + uint8 r,g,b,a = 20 bytes
 			//             constexpr uint32 kNkVertex2DStride = 20;
@@ -346,8 +346,8 @@ static NkShaderHandle LoadShadersForAPI(NkIDevice *device, NkGraphicsApi api) {
 			//             auto* vsFn = new NkVertexShaderSoftware(traits::NkMove(compiled.vertFn));
 			//             auto* psFn = new NkPixelShaderSoftware (traits::NkMove(compiled.fragFn));
 
-			//             shaderDesc.AddSWFn(NkShaderStage::NK_VERTEX, static_cast<const void*>(vsFn));
-			//             shaderDesc.AddSWFn(NkShaderStage::NK_FRAGMENT, static_cast<const void*>(psFn));
+			//             shaderDesc.AddSWFn(NkShaderStage::NK_ShaderStage_Vertex, static_cast<const void*>(vsFn));
+			//             shaderDesc.AddSWFn(NkShaderStage::NK_ShaderStage_Fragment, static_cast<const void*>(psFn));
 			// Stride exact = sizeof(Vertex) = sizeof(NkVec2f) + sizeof(NkVec3f) = 20
 			swbridge::NkSWBridgeResult compiled;
 			bool loaded = false;

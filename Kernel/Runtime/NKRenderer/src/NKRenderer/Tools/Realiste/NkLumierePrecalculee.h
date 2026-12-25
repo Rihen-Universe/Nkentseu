@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkLumierePrecalculee.h
+ * @brief La lumière précalculée configurable par scène : rebonds et ombres douces calculés une fois par le
+ *        rendu lent, activables et de qualité réglable.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkLumierePrecalculee.h
 // @License Proprietary - All Rights Reserved (see LICENSE)

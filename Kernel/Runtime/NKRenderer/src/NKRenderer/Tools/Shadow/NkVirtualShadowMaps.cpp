@@ -426,7 +426,7 @@ namespace nkentseu {
 				s.tileRect = rect;
 				s.tileUV = mPacker.ToUV(rect);
 				s.lightIdx = lightIdx;
-				s.slotType = NkVSMSlotType::DIR_CASCADE;
+				s.slotType = NkVSMSlotType::NK_VSMSlotType_Dir_Cascade;
 				s.subIdx = c;
 				s.tileSize = tilePx;
 
@@ -505,7 +505,7 @@ namespace nkentseu {
 			s.tileRect = rect;
 			s.tileUV = mPacker.ToUV(rect);
 			s.lightIdx = lightIdx;
-			s.slotType = NkVSMSlotType::SPOT;
+			s.slotType = NkVSMSlotType::NK_VSMSlotType_Spot;
 			s.subIdx = 0;
 			s.tileSize = tilePx;
 
@@ -620,7 +620,7 @@ namespace nkentseu {
 				s.tileRect = rect;
 				s.tileUV = mPacker.ToUV(rect);
 				s.lightIdx = lightIdx;
-				s.slotType = NkVSMSlotType::POINT_FACE;
+				s.slotType = NkVSMSlotType::NK_VSMSlotType_Point_Face;
 				s.subIdx = f;
 				s.tileSize = tilePx;
 
@@ -657,7 +657,7 @@ namespace nkentseu {
 			// filtrage (ombres dures) : le panneau Rendu affichait « Aucune » et
 			// les ombres restaient a l'ecran (constate par Rihen). Zero slot
 			// alloue => le shader ne trouve rien a echantillonner, facteur 1.
-			if (mCfg.quality == NkVSMShadowQuality::NONE)
+			if (mCfg.quality == NkVSMShadowQuality::NK_VSMShadowQuality_None)
 				return;
 			uint32 numLights = lights.Size();
 			if (numLights > kMaxLightsShadow)
@@ -678,16 +678,16 @@ namespace nkentseu {
 				uint32 slotStart = mActiveSlotCount;
 
 				switch (lights[i].type) {
-					case NkLightType::NK_DIRECTIONAL:
+					case NkLightType::NK_LightType_Directional:
 						AllocSlotsDirectional(mainCam, lights[i], i);
 						break;
-					case NkLightType::NK_SPOT:
+					case NkLightType::NK_LightType_Spot:
 						AllocSlotsSpot(lights[i], i);
 						break;
-					case NkLightType::NK_POINT:
+					case NkLightType::NK_LightType_Point:
 						AllocSlotsPoint(lights[i], i);
 						break;
-					case NkLightType::NK_AREA: {
+					case NkLightType::NK_LightType_Area: {
 						// SURFACIQUE (V1) : traitee comme un SPOT LARGE — une seule
 						// tuile. Un panneau n'emet que d'un cote (cf. le terme en
 						// cosinus ajoute dans pbr.frag.nksl), donc un tronc
@@ -815,12 +815,12 @@ namespace nkentseu {
 			uint32 ordre[kMaxLightsShadow];
 			uint32 n = 0;
 			for (uint32 i = 0; i < numLights; i++)
-				if (lights[i].castShadow && lights[i].type == NkLightType::NK_DIRECTIONAL)
+				if (lights[i].castShadow && lights[i].type == NkLightType::NK_LightType_Directional)
 					ordre[n++] = i;
 			const uint32 premiereLampe = n;
 			const NkVec3f oeil = mainCam.GetData().position;
 			for (uint32 i = 0; i < numLights; i++)
-				if (lights[i].castShadow && lights[i].type != NkLightType::NK_DIRECTIONAL) {
+				if (lights[i].castShadow && lights[i].type != NkLightType::NK_LightType_Directional) {
 					uint32 k = n++;
 					const float32 v = NkLumiereValeurPourVue(lights[i], oeil);
 					while (k > premiereLampe && NkLumiereValeurPourVue(lights[ordre[k - 1u]], oeil) < v) {

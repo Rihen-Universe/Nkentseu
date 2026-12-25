@@ -4,6 +4,12 @@
 // NkMaterialSystem.h  — NKRenderer v4.0  (Materials/)
 // Template + instance, catalogue PBR/NPR/Debug/Custom.
 // =============================================================================
+/**
+ * @file NkMaterialSystem.h
+ * @brief Le système des matériaux : modèles et instances, catalogue PBR, NPR, débogage et matériaux sur mesure.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRenderer/Core/NkTextureLibrary.h"
 #include "NKRenderer/Shader/NkShaderLibrary.h"
@@ -18,51 +24,51 @@ namespace nkentseu {
 		// =========================================================================
 		enum class NkMaterialType : uint16 {
 			// Réaliste
-			NK_PBR_METALLIC = 0,
-			NK_PBR_SPECULAR,
-			NK_ARCHIVIZ,
-			NK_SKIN,
-			NK_HAIR,
-			NK_GLASS,
-			NK_CLOTH,
-			NK_CAR_PAINT,
-			NK_FOLIAGE,
-			NK_WATER,
-			NK_TERRAIN,
-			NK_EMISSIVE,
-			NK_VOLUME,
-			NK_REFL_FLOOR, // sol réfléchissant planaire (screen-space RT lookup)
+			NK_MaterialType_PBR_Metallic = 0,
+			NK_MaterialType_PBR_Specular,
+			NK_MaterialType_Archiviz,
+			NK_MaterialType_Skin,
+			NK_MaterialType_Hair,
+			NK_MaterialType_Glass,
+			NK_MaterialType_Cloth,
+			NK_MaterialType_Car_Paint,
+			NK_MaterialType_Foliage,
+			NK_MaterialType_Water,
+			NK_MaterialType_Terrain,
+			NK_MaterialType_Emissive,
+			NK_MaterialType_Volume,
+			NK_MaterialType_Refl_Floor, // sol réfléchissant planaire (screen-space RT lookup)
 			// Stylisé / NPR
-			NK_TOON = 20,
-			NK_TOON_INK,
-			NK_ANIME,
-			NK_WATERCOLOR,
-			NK_SKETCH,
-			NK_PIXEL_ART,
-			NK_FLAT,
-			NK_UPBGE_EEVEE,
+			NK_MaterialType_Toon = 20,
+			NK_MaterialType_Toon_Ink,
+			NK_MaterialType_Anime,
+			NK_MaterialType_Watercolor,
+			NK_MaterialType_Sketch,
+			NK_MaterialType_Pixel_Art,
+			NK_MaterialType_Flat,
+			NK_MaterialType_Upbge_Eevee,
 			// Debug
-			NK_UNLIT = 60,
-			NK_DEBUG_NORMALS,
-			NK_DEBUG_UV,
-			NK_WIREFRAME_MAT,
-			NK_DEBUG_DEPTH,
-			NK_DEBUG_AO,
+			NK_MaterialType_Unlit = 60,
+			NK_MaterialType_Debug_Normals,
+			NK_MaterialType_Debug_UV,
+			NK_MaterialType_Wireframe_Mat,
+			NK_MaterialType_Debug_Depth,
+			NK_MaterialType_Debug_AO,
 			// M.1 Material Layering — N couches PBR superposees avec masques.
 			// v0 = 2 layers (base + top), masque via vertex color.R.
 			// v1 = 8 layers (PBR simplifie : albedo+metallic+roughness) avec
 			//      sources de masque variees (vColor.rgba, vUV.xy, constant,
 			//      layer.albedo.a). Voir NkLayeredV1Params.
-			NK_LAYERED = 80,
-			NK_LAYERED_V1 = 81,
+			NK_MaterialType_Layered = 80,
+			NK_MaterialType_Layered_V1 = 81,
 			// Custom
-			NK_CUSTOM = 100,
+			NK_MaterialType_Custom = 100,
 			// Phase E : Materials 2D — meme NkMaterialSystem, vertex layout
 			// different (Vert2D : pos+uv+color+flags). Templates utilises par
 			// NkRender2D::DrawSpriteMat. Pas de CamUBO/ObjectUBO 3D ; au lieu :
 			// push constant ortho matrix + set=2 material UBO + set=0 tex.
-			NK_SPRITE_2D = 120,
-			NK_GLOW_2D = 121,
+			NK_MaterialType_Sprite_2D = 120,
+			NK_MaterialType_Glow_2D = 121,
 		};
 
 		// Helper : type 2D ou 3D ? Determine quel vertex layout / pipeline
@@ -73,8 +79,8 @@ namespace nkentseu {
 
 		// (NkRenderQueue defini dans Core/NkRendererTypes.h)
 
-		enum class NkCullMode : uint8 { NK_BACK = 0, NK_FRONT, NK_NONE };
-		enum class NkFillMode : uint8 { NK_SOLID = 0, NK_WIREFRAME };
+		enum class NkCullMode : uint8 { NK_CullMode_Back = 0, NK_CullMode_Front, NK_CullMode_None };
+		enum class NkFillMode : uint8 { NK_FillMode_Solid = 0, NK_FillMode_Wireframe };
 
 		// =========================================================================
 		// Paramètres GPU (std140)
@@ -121,8 +127,8 @@ namespace nkentseu {
 				float32 anisotropy = 0.f;
 				float32 sheen = 0.f;
 				// Champ specifique au sol miroir (NkPlanarReflectionSystem) :
-				//   0.0 = FRONT_ONLY (face arriere = discard)
-				//   1.0 = BACK_ONLY  (face avant   = discard)
+				//   0.0 = NK_PlanarFaceMode_Front_Only (face arriere = discard)
+				//   1.0 = NK_PlanarFaceMode_Back_Only  (face avant   = discard)
 				//   2.0 = BOTH       (les deux faces avec leur RT respectif)
 				// Reutilise _pad[0] pour eviter de casser le layout std140 du UBO PBR
 				// (96 bytes total). Ignore par les autres shaders PBR/Toon/Anime.
@@ -162,14 +168,14 @@ namespace nkentseu {
 		}; // 32 bytes
 
 		enum NkLayerMaskSource : int32 {
-			NK_LAYER_MASK_VCOLOR_R = 0,
-			NK_LAYER_MASK_VCOLOR_G = 1,
-			NK_LAYER_MASK_VCOLOR_B = 2,
-			NK_LAYER_MASK_VCOLOR_A = 3,
-			NK_LAYER_MASK_UV_X = 4,
-			NK_LAYER_MASK_UV_Y = 5,
-			NK_LAYER_MASK_CONSTANT = 6,
-			NK_LAYER_MASK_LAYER_ALPHA = 7,
+			NK_LayerMaskSource_Vcolor_R = 0,
+			NK_LayerMaskSource_Vcolor_G = 1,
+			NK_LayerMaskSource_Vcolor_B = 2,
+			NK_LayerMaskSource_Vcolor_A = 3,
+			NK_LayerMaskSource_UV_X = 4,
+			NK_LayerMaskSource_UV_Y = 5,
+			NK_LayerMaskSource_Constant = 6,
+			NK_LayerMaskSource_Layer_Alpha = 7,
 			// ── MASQUE PAR TEXTURE (2026-08-22) ──────────────────────────────
 			// C'est le cas le PLUS COURANT chez Blender, et il manquait : les
 			// huit sources ci-dessus sont toutes procedurales ou par sommet.
@@ -186,10 +192,10 @@ namespace nkentseu {
 			// blanc partout ailleurs dans ce fichier, et une couche qu'on a
 			// explicitement reglee sur « masque par texture » sans fournir de
 			// texture est une erreur d'auteur — mieux vaut qu'elle se VOIE.
-			NK_LAYER_MASK_TEX_R = 8,
-			NK_LAYER_MASK_TEX_G = 9,
-			NK_LAYER_MASK_TEX_B = 10,
-			NK_LAYER_MASK_TEX_A = 11,
+			NK_LayerMaskSource_Tex_R = 8,
+			NK_LayerMaskSource_Tex_G = 9,
+			NK_LayerMaskSource_Tex_B = 10,
+			NK_LayerMaskSource_Tex_A = 11,
 		};
 
 		// Total : 8*32 + 4*16 + 16 = 336 bytes. Bien sous 16 KiB UBO limit.
@@ -290,11 +296,11 @@ namespace nkentseu {
 		// Descripteur template
 		// =========================================================================
 		struct NkMaterialTemplateDesc {
-				NkMaterialType type = NkMaterialType::NK_PBR_METALLIC;
-				NkRenderQueue queue = NkRenderQueue::NK_OPAQUE;
-				NkBlendMode blendMode = NkBlendMode::NK_OPAQUE;
-				NkCullMode cullMode = NkCullMode::NK_BACK;
-				NkFillMode fillMode = NkFillMode::NK_SOLID;
+				NkMaterialType type = NkMaterialType::NK_MaterialType_PBR_Metallic;
+				NkRenderQueue queue = NkRenderQueue::NK_RenderQueue_Opaque;
+				NkBlendMode blendMode = NkBlendMode::NK_BlendMode_Opaque;
+				NkCullMode cullMode = NkCullMode::NK_CullMode_Back;
+				NkFillMode fillMode = NkFillMode::NK_FillMode_Solid;
 				bool depthWrite = true;
 				bool depthTest = true;
 				bool doubleSided = false;
@@ -317,32 +323,32 @@ namespace nkentseu {
 		// Pour les params nommés (SetFloat/SetVec/SetTexture), on utilise un
 		// mOverrideParamNames (linear scan, set petit).
 		enum NkPBROverrideBit : uint32 {
-			NK_PBR_O_ALBEDO = 1u << 0,
-			NK_PBR_O_EMISSIVE = 1u << 1,
-			NK_PBR_O_METALLIC = 1u << 2,
-			NK_PBR_O_ROUGHNESS = 1u << 3,
-			NK_PBR_O_AO = 1u << 4,
-			NK_PBR_O_NORMAL_STR = 1u << 5,
-			NK_PBR_O_CLEARCOAT = 1u << 6,
-			NK_PBR_O_SUBSURFACE = 1u << 7,
-			NK_PBR_O_ANISOTROPY = 1u << 8,
-			NK_PBR_O_SHEEN = 1u << 9,
-			NK_PBR_O_REFL_FLOOR = 1u << 10,
+			NK_PBROverrideBit_Albedo = 1u << 0,
+			NK_PBROverrideBit_Emissive = 1u << 1,
+			NK_PBROverrideBit_Metallic = 1u << 2,
+			NK_PBROverrideBit_Roughness = 1u << 3,
+			NK_PBROverrideBit_AO = 1u << 4,
+			NK_PBROverrideBit_Normal_Str = 1u << 5,
+			NK_PBROverrideBit_Clearcoat = 1u << 6,
+			NK_PBROverrideBit_Subsurface = 1u << 7,
+			NK_PBROverrideBit_Anisotropy = 1u << 8,
+			NK_PBROverrideBit_Sheen = 1u << 9,
+			NK_PBROverrideBit_Refl_Floor = 1u << 10,
 		};
 
 		enum NkToonOverrideBit : uint32 {
-			NK_TOON_O_ALBEDO = 1u << 0,
-			NK_TOON_O_SHADOW_TH = 1u << 1,
-			NK_TOON_O_SHADOW_SMOOTH = 1u << 2,
-			NK_TOON_O_SHADOW_COLOR = 1u << 3,
-			NK_TOON_O_OUTLINE = 1u << 4,
-			NK_TOON_O_RIM = 1u << 5,
-			NK_TOON_O_SPEC = 1u << 6,
-			NK_TOON_O_MATCAP = 1u << 7,
-			NK_TOON_O_BANDS = 1u << 8,
+			NK_ToonOverrideBit_Albedo = 1u << 0,
+			NK_ToonOverrideBit_Shadow_Th = 1u << 1,
+			NK_ToonOverrideBit_Shadow_Smooth = 1u << 2,
+			NK_ToonOverrideBit_Shadow_Color = 1u << 3,
+			NK_ToonOverrideBit_Outline = 1u << 4,
+			NK_ToonOverrideBit_Rim = 1u << 5,
+			NK_ToonOverrideBit_Spec = 1u << 6,
+			NK_ToonOverrideBit_Matcap = 1u << 7,
+			NK_ToonOverrideBit_Bands = 1u << 8,
 			// (07/12/2026, rendu-dessine-1) palette, encre et decoupe : un seul bit,
 			// ils se reglent ensemble (le « rendu dessine » d'un materiau).
-			NK_TOON_O_DESSIN = 1u << 9,
+			NK_ToonOverrideBit_Dessin = 1u << 9,
 		};
 
 		// =========================================================================
@@ -567,8 +573,8 @@ namespace nkentseu {
 				bool mOutlineDemande = false;
 				// (06/12/2026, cour-temps-reel-11) SetEauDeuxPasses : l'eau dessinee en deux passes (NkRender3D)
 				bool mEauDeuxPasses = false;
-				NkLayeredParams mLayered;	  // M.1 v0 : utilise si type == NK_LAYERED
-				NkLayeredV1Params mLayeredV1; // M.1 v1 : utilise si type == NK_LAYERED_V1
+				NkLayeredParams mLayered;	  // M.1 v0 : utilise si type == NK_MaterialType_Layered
+				NkLayeredV1Params mLayeredV1; // M.1 v1 : utilise si type == NK_MaterialType_Layered_V1
 				// NkVSM v1 (2026-05-23) : overrides shadow per-material.
 				// Lus par NkRender3D pour propager dans ObjBlock.shadowOverrides.
 				// Pas dans le UBO PBR (qui est plein std140 96B) pour eviter
@@ -611,11 +617,11 @@ namespace nkentseu {
 				float32 mParallaxScale = 0.0f;
 
 				struct Param {
-						Param() : name(), kind(Kind::F), f(0.f), tex() {
+						Param() : name(), kind(Kind::NK_Param_F), f(0.f), tex() {
 						}
 
 						NkString name;
-						enum class Kind : uint8 { F, V2, V3, V4, I, B, TEX } kind = Kind::F;
+						enum class Kind : uint8 { NK_Param_F, NK_Param_V2, NK_Param_V3, NK_Param_V4, NK_Param_I, NK_Param_B, NK_Param_Tex } kind = Kind::NK_Param_F;
 
 						union {
 								float32 f;
@@ -684,7 +690,7 @@ namespace nkentseu {
 				 *       attend la fin du GPU avant (les pipelines sont detruits tout de suite).
 				 */
 				void ReinitialiserPipelines();
-				// (28/11/2026, noge-realisme-2) LA COUVERTURE ALPHA DU FEUILLAGE : les pipelines des gabarits NK_FOLIAGE
+				// (28/11/2026, noge-realisme-2) LA COUVERTURE ALPHA DU FEUILLAGE : les pipelines des gabarits NK_MaterialType_Foliage
 				// prennent alphaToCoverage (le bord d'une feuille couvre une part des echantillons d'une passe
 				// multi-echantillonnee ; le nuanceur doit sortir sa couverture en alpha : la variante FoliageNogeA2C).
 				// A poser avant la premiere compilation ; faux : les pipelines d'avant (NKCraft, le film, PV3DE).

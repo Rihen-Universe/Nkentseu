@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkMaterialCollection.h
+ * @brief La collection de paramètres nommés partagés par plusieurs matériaux, dans un seul tampon uniforme global.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkMaterialCollection.h  — NKRenderer Phase M.2
 //

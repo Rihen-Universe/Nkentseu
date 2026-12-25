@@ -1,6 +1,13 @@
 // =============================================================================
 // NkEditMesh.h — NKRenderer
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkEditMesh.h
+ * @brief Le maillage éditable en demi-arêtes, avec faces à N sommets : la vérité CPU du mode édition, triangulée
+ *        pour l'affichage.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // Maillage éditable en structure DEMI-ARÊTE (half-edge), support des faces à N
 // sommets (n-gons), façon BMesh (Blender) / GMesh (Hoppe). Zero-STL.
 //
@@ -50,11 +57,11 @@ namespace nkentseu {
 				// Individual (le booleen historique) reste orthogonal : il traite chaque
 				// face separement au lieu de la region. Blender l'expose comme une entree
 				// distincte du meme menu.
-				enum Direction { Region = 0, AlongNormals = 1, ToCursor = 2 };
+				enum Direction { NK_Direction_Region = 0, NK_Direction_Along_Normals = 1, NK_Direction_To_Cursor = 2 };
 
 				bool individual = false;
 				float32 offset = 0.f;
-				int32 direction = Region;
+				int32 direction = NK_Direction_Region;
 				NkVec3f target = {0.f, 0.f, 0.f}; // ToCursor : point de convergence
 		};
 
@@ -72,9 +79,9 @@ namespace nkentseu {
 				// SetVertSelection (script, chargement) — on retombe sur le plus petit
 				// et le plus grand INDICE. Mieux vaut un ordre arbitraire mais defini
 				// qu'un refus d'operer.
-				enum Mode { Center = 0, First = 1, Last = 2, AtCursor = 3, Collapse = 4, ByDistance = 5 };
+				enum Mode { NK_Mode_Center = 0, NK_Mode_First = 1, NK_Mode_Last = 2, NK_Mode_At_Cursor = 3, NK_Mode_Collapse = 4, NK_Mode_By_Distance = 5 };
 
-				int32 mode = Center;
+				int32 mode = NK_Mode_Center;
 				NkVec3f point = {0.f, 0.f, 0.f}; // cible AtCursor (espace du maillage)
 				float32 distance = 0.f;			 // ByDistance ; <= 0 => 0,1 % de la diagonale bbox
 		};
@@ -200,11 +207,11 @@ namespace nkentseu {
 				// Courbes de Blender. Chacune repond a un besoin different : Smooth pour
 				// une bosse organique, Sphere pour un dome net, Root pour un effet qui
 				// s'attenue vite, Constant pour deplacer un bloc en bord franc.
-				enum Falloff { Smooth = 0, Sphere = 1, Root = 2, Sharp = 3, Linear = 4, Constant = 5 };
+				enum Falloff { NK_Falloff_Smooth = 0, NK_Falloff_Sphere = 1, NK_Falloff_Root = 2, NK_Falloff_Sharp = 3, NK_Falloff_Linear = 4, NK_Falloff_Constant = 5 };
 
 				bool enabled = false;
 				float32 radius = 0.f; // <= 0 => 25 % de la diagonale de la bbox
-				int32 falloff = Smooth;
+				int32 falloff = NK_Falloff_Smooth;
 				bool connectedOnly = false; // reserve (distance topologique) — non implemente
 		};
 
@@ -1194,17 +1201,17 @@ namespace nkentseu {
 				//   predicat ecrit sur elle aurait designe des faces par un indice de
 				//   sommet qui n'est qu'UNE des copies coincidentes.
 				enum class DeleteMode : uint8 {
-					Faces = 0, // une face part si elle est RETENUE (intention, ou deduction)
-					Edges,     // ... si deux de ses sommets CONSECUTIFS sont retenus
-					Verts      // ... si AU MOINS UN de ses sommets est retenu
+					NK_DeleteMode_Faces = 0, // une face part si elle est RETENUE (intention, ou deduction)
+					NK_DeleteMode_Edges,     // ... si deux de ses sommets CONSECUTIFS sont retenus
+					NK_DeleteMode_Verts      // ... si AU MOINS UN de ses sommets est retenu
 				};
 				// UNE SEULE IMPLEMENTATION, TROIS PORTES : trois copies divergeraient a la
 				// premiere correction, et c'est celle qu'on oublie qui se ferait prendre
 				// pour le produit.
 				bool DeleteSelected(DeleteMode mode);
-				bool DeleteSelectedFaces() { return DeleteSelected(DeleteMode::Faces); }
-				bool DeleteSelectedEdges() { return DeleteSelected(DeleteMode::Edges); }
-				bool DeleteSelectedVerts() { return DeleteSelected(DeleteMode::Verts); }
+				bool DeleteSelectedFaces() { return DeleteSelected(DeleteMode::NK_DeleteMode_Faces); }
+				bool DeleteSelectedEdges() { return DeleteSelected(DeleteMode::NK_DeleteMode_Edges); }
+				bool DeleteSelectedVerts() { return DeleteSelected(DeleteMode::NK_DeleteMode_Verts); }
 				// ── SELECTION ORDONNEE ──────────────────────────────────────────────
 				// Pose la selection COMPLETE en une passe, tout en enregistrant l'ORDRE.
 				// L'ordre est deduit des TRANSITIONS : un sommet qui passe de non
@@ -1691,62 +1698,62 @@ namespace nkentseu {
 		//     maillage de base (mirror/array/subsurf = des commandes paramétrées).
 		//   • IA (NKAI) : espace d'actions + données d'IMITATION (on enregistre les
 		//     sessions de modélisation, on rejoue / on apprend une policy).
-// X11 (Xlib) définit `None` en macro (0) et casserait NkMeshEditOp::None sur le
+// X11 (Xlib) définit `None` en macro (0) et casserait NkMeshEditOp::NK_MeshEditOp_None sur le
 // chemin Linux/XLib — même famille de pollution que `Bool` (cf. #undef Bool ailleurs).
 #ifdef None
 #undef None
 #endif
 
 		enum class NkMeshEditOp : uint8 {
-			None = 0,
-			Extrude,
-			Delete,
-			Merge,
-			MakeFace,
-			Subdivide,
-			LoopCut,
-			Bisect,
-			Move,
+			NK_MeshEditOp_None = 0,
+			NK_MeshEditOp_Extrude,
+			NK_MeshEditOp_Delete,
+			NK_MeshEditOp_Merge,
+			NK_MeshEditOp_Make_Face,
+			NK_MeshEditOp_Subdivide,
+			NK_MeshEditOp_Loop_Cut,
+			NK_MeshEditOp_Bisect,
+			NK_MeshEditOp_Move,
 			// AJOUTÉS EN FIN d'énumération (l'op est sérialisée en uint8 : ne jamais
 			// réordonner, sinon les sessions .nkmec existantes deviendraient fausses).
-			ExtrudeVerts,
-			ExtrudeEdges,
-			Bevel,
-			Inset,
-			EdgeSplit,
-			Spin,
-			Dissolve,
-			ToSphere,
-			ShrinkFatten,
+			NK_MeshEditOp_Extrude_Verts,
+			NK_MeshEditOp_Extrude_Edges,
+			NK_MeshEditOp_Bevel,
+			NK_MeshEditOp_Inset,
+			NK_MeshEditOp_Edge_Split,
+			NK_MeshEditOp_Spin,
+			NK_MeshEditOp_Dissolve,
+			NK_MeshEditOp_To_Sphere,
+			NK_MeshEditOp_Shrink_Fatten,
 			// AJOUTEES EN FIN (l'op est serialisee en uint8) : X ne supprime pas la
 			// meme chose selon le sous-mode, exactement comme Blender.
-			DeleteEdges,
-			DeleteVerts,
+			NK_MeshEditOp_Delete_Edges,
+			NK_MeshEditOp_Delete_Verts,
 			// AJOUTEE EN FIN (l'op est serialisee en uint8) : un COUP DE BROSSE.
 			// Il entre dans la couche de commandes -- et non a cote -- pour une
 			// raison que Rodolf a posee le 19/09 : les corrections a la main
 			// doivent SURVIVRE a une regeneration. On regenere la base depuis le
 			// document, puis on REJOUE la pile. Une sculpture qui ne serait pas
 			// une commande serait perdue au premier tour de la spirale.
-			Sculpt,
+			NK_MeshEditOp_Sculpt,
 			// AJOUTEE EN FIN (l'op est serialisee en uint8) : LE MASQUE EN BLOC --
 			// tout masquer, tout demasquer, inverser. Ces trois gestes sont des
 			// COMMANDES et non des appels directs, pour la raison qui a fait entrer
 			// le coup de brosse : ce qui n'est pas une commande ne s'annule pas, ne
 			// se rejoue pas, et disparait au premier tour de la spirale de
 			// regeneration.
-			MaskAll,
+			NK_MeshEditOp_Mask_All,
 			// AJOUTEE EN FIN (l'op est serialisee en uint8) : L'OUTIL TRANSFORM DE
 			// SCULPTURE (Blender). Il deplace / tourne / met a l'echelle la partie
 			// NON MASQUEE autour d'un pivot, avec la symetrie. C'est le premier
 			// consommateur du masque, et la raison pour laquelle il existe.
-			SculptTransform,
+			NK_MeshEditOp_Sculpt_Transform,
 			// AJOUTEES EN FIN (18/11/2026, serialisees en uint8) : LE NETTOYAGE
 			// (NkMeshNettoyage.h). Commandes, donc annulables et rejouables, sur la
 			// SELECTION et l'identite soudee.
-			NettoyerIsoles,	 // points isoles (SOR) : les sommets aberrants sont supprimes
-			LisserAretes,	 // filtrage bilateral des normales, aretes gardees
-			ProjeterSurface	 // projection MLS (plan ou polynome local)
+			NK_MeshEditOp_Nettoyer_Isoles,	 // points isoles (SOR) : les sommets aberrants sont supprimes
+			NK_MeshEditOp_Lisser_Aretes,	 // filtrage bilateral des normales, aretes gardees
+			NK_MeshEditOp_Projeter_Surface	 // projection MLS (plan ou polynome local)
 		};
 
 		// ── PARAMETRES D'UN COUP DE BROSSE ─────────────────────────────
@@ -1817,7 +1824,7 @@ namespace nkentseu {
 			uint8 aMatrice = 0;
 		};
 
-		struct NkMeshEditCommand {				NkMeshEditOp op = NkMeshEditOp::None;
+		struct NkMeshEditCommand {				NkMeshEditOp op = NkMeshEditOp::NK_MeshEditOp_None;
 				NkVector<uint32> selection;			  // sommets sélectionnés à l'application
 				// ── L'INTENTION DE FACE, ENREGISTREE AVEC LA COMMANDE (v10) ──────────
 				// ⚠️ SANS ELLE, DEUX GESTES HUMAINS DIFFERENTS S'ECRIVAIENT PAREIL.
@@ -1929,23 +1936,23 @@ namespace nkentseu {
 		// particules) ou un systeme de POILS sont hors de portee tant que ces
 		// systemes n'existent pas — les lister sans les faire serait mentir.
 		enum class NkModifierType : uint8 {
-			Mirror = 0,
-			Array = 1,
-			Subsurf = 2,
-			Solidify = 3,	   // epaissit une surface : coque interne + bordure
-			Triangulate = 4,   // n-gons -> triangles
-			Weld = 5,		   // soude les sommets sous une distance
-			Bevel = 6,		   // chanfreine toutes les aretes
-			Screw = 7,		   // revolution du profil autour d'un axe
-			EdgeSplit = 8,	   // dedouble les aretes vives (angle)
-			Decimate = 9,	   // simplifie : dissout les aretes quasi coplanaires
-			Build = 10,		   // ne montre qu'une PROPORTION des faces (animable)
-			Mask = 11,		   // ne garde que les faces selectionnees
-			Cast = 12,		   // projette vers sphere / cylindre / cube
-			SimpleDeform = 13, // torsion / courbure / effilement / etirement
-			Smooth = 14,	   // relaxe les sommets vers la moyenne des voisins
-			Wave = 15,		   // ondulation (la phase est faite pour etre animee)
-			SmoothByAngle = 16 // ombrage doux sous un angle, franc au-dela
+			NK_ModifierType_Mirror = 0,
+			NK_ModifierType_Array = 1,
+			NK_ModifierType_Subsurf = 2,
+			NK_ModifierType_Solidify = 3,	   // epaissit une surface : coque interne + bordure
+			NK_ModifierType_Triangulate = 4,   // n-gons -> triangles
+			NK_ModifierType_Weld = 5,		   // soude les sommets sous une distance
+			NK_ModifierType_Bevel = 6,		   // chanfreine toutes les aretes
+			NK_ModifierType_Screw = 7,		   // revolution du profil autour d'un axe
+			NK_ModifierType_Edge_Split = 8,	   // dedouble les aretes vives (angle)
+			NK_ModifierType_Decimate = 9,	   // simplifie : dissout les aretes quasi coplanaires
+			NK_ModifierType_Build = 10,		   // ne montre qu'une PROPORTION des faces (animable)
+			NK_ModifierType_Mask = 11,		   // ne garde que les faces selectionnees
+			NK_ModifierType_Cast = 12,		   // projette vers sphere / cylindre / cube
+			NK_ModifierType_Simple_Deform = 13, // torsion / courbure / effilement / etirement
+			NK_ModifierType_Smooth = 14,	   // relaxe les sommets vers la moyenne des voisins
+			NK_ModifierType_Wave = 15,		   // ondulation (la phase est faite pour etre animee)
+			NK_ModifierType_Smooth_By_Angle = 16 // ombrage doux sous un angle, franc au-dela
 		};
 
 		// ── PARAMETRE ADRESSABLE PAR NOM ───────────────────────────────────────────
@@ -1967,18 +1974,18 @@ namespace nkentseu {
 		// `{ int = 0, ... }` -- NKRenderer ne compilait plus sous Linux. Le prefixe
 		// regle la collision sans toucher a la macro, dont X11 se sert comme TYPE.
 		// Les valeurs numeriques ne changent pas : rien de persiste ne bouge.
-		enum class NkModParamType : uint8 { Nk_ModParamType_Bool = 0, Nk_ModParamType_Int, Nk_ModParamType_Float, Nk_ModParamType_Vec3 };
+		enum class NkModParamType : uint8 { NK_ModParamType_Bool = 0, NK_ModParamType_Int, NK_ModParamType_Float, NK_ModParamType_Vec3 };
 
 		struct NkModParam {
 				const char *name = "";	// CLE stable (animation, rejeu, serialisation)
 				const char *label = ""; // libelle affichable, librement modifiable
-				NkModParamType type = NkModParamType::Nk_ModParamType_Float;
+				NkModParamType type = NkModParamType::NK_ModParamType_Float;
 				uint32 offset = 0;			   // position du champ dans NkMeshModifier
 				float32 minV = 0.f, maxV = 0.f; // bornes indicatives (0/0 = libre)
 		};
 
 		struct NkMeshModifier {
-				NkModifierType type = NkModifierType::Mirror;
+				NkModifierType type = NkModifierType::NK_ModifierType_Mirror;
 				bool enabled = true;
 				// IDENTIFIANT STABLE, attribue par la pile. Il ne change ni au
 				// reordonnancement, ni a la desactivation, ni a la duplication (la copie

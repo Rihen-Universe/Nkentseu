@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkShadowAtlasPacker.h
+ * @brief Le rangement des tuiles d'ombre dans un atlas 2D (algorithme skyline, en bas à gauche), pour
+ *        NkVirtualShadowMaps.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkShadowAtlasPacker.h — NKRenderer Tools/Shadow
 //

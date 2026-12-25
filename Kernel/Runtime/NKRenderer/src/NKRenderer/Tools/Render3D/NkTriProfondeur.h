@@ -21,6 +21,12 @@
 // et l'appelant garde alors l'ancien tri (meme resultat qu'avant, au bit pres).
 // -----------------------------------------------------------------------------
 #pragma once
+/**
+ * @file NkTriProfondeur.h
+ * @brief Le tri des dessins par profondeur, stable et en temps linéaire, sans la bibliothèque standard.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"

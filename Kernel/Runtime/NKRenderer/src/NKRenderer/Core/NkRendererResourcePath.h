@@ -1,5 +1,12 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkRendererResourcePath.h
+ * @brief Trouve le dossier Resources/NKRenderer quel que soit le dossier de lancement : le chemin relatif d'abord,
+ *        puis le premier dossier qui le contient en remontant depuis l'exécutable.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkRendererResourcePath.h — OU TROUVER `Resources/NKRenderer`, quel que soit
 // le dossier depuis lequel l'application a ete lancee.
@@ -38,24 +45,33 @@
 namespace nkentseu {
 	namespace renderer {
 
-		/// Le dossier ABSOLU (barre finale comprise) qui contient
-		/// `Resources/NKRenderer`, trouve en remontant depuis le dossier de
-		/// l'executable (lui compris, douze niveaux au plus). Vide si aucun.
-		/// Cherche une seule fois par processus.
+		/**
+		 * @brief Le dossier ABSOLU (barre finale comprise) qui contient `Resources/NKRenderer`.
+		 *
+		 * Trouve en remontant depuis le dossier de l'executable (lui compris, douze niveaux au plus).
+		 * Cherche une seule fois par processus.
+		 * @return Le dossier, ou une chaîne vide si aucun.
+		 */
 		const NkString &NkRendererResourceRoot() noexcept;
 
-		/// Resout un chemin RELATIF de ressource (« Resources/NKRenderer/... ») par
-		/// `NkPath::LocateResource` (2026-10-01) : le repertoire courant d'abord
-		/// (comportement historique), puis le dossier de l'executable et ses
-		/// parents, puis les parents du dossier courant.
-		/// Rend le premier qui existe (fichier OU dossier). Si aucun n'existe, rend
-		/// le chemin d'origine INCHANGE : le message d'erreur de l'appelant reste
-		/// celui qu'il etait, et il dit ce qu'on cherchait.
+		/**
+		 * @brief Resout un chemin RELATIF de ressource (« Resources/NKRenderer/... ») par
+		 *        `NkPath::LocateResource` (2026-10-01).
+		 *
+		 * Le repertoire courant d'abord (comportement historique), puis le dossier de l'executable et ses
+		 * parents, puis les parents du dossier courant.
+		 * @param relatif Le chemin relatif cherché.
+		 * @return Le premier qui existe (fichier OU dossier). Si aucun n'existe, le chemin d'origine
+		 *         INCHANGE : le message d'erreur de l'appelant reste celui qu'il etait, et il dit ce qu'on
+		 *         cherchait.
+		 */
 		NkString NkRendererResolvePath(const NkString &relatif) noexcept;
 
-		/// Une ligne pour les diagnostics : ou la recherche a regarde.
-		/// Ex. « racine trouvee en remontant depuis l'executable : C:/.../Nkentseu/ »
-		/// ou « aucune racine en remontant depuis C:/.../Bin/Debug-Windows/NKCraft ».
+		/**
+		 * @brief Une ligne pour les diagnostics : ou la recherche a regarde.
+		 * @return Par exemple « racine trouvee en remontant depuis l'executable : C:/.../Nkentseu/ » ou
+		 *         « aucune racine en remontant depuis C:/.../Bin/Debug-Windows/NKCraft ».
+		 */
 		NkString NkRendererResourceSearchReport() noexcept;
 
 	} // namespace renderer

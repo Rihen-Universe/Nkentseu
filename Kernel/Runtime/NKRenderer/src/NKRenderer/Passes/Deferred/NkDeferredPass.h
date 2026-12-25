@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkDeferredPass.h
+ * @brief La passe de rendu différé : remplissage du G-buffer, puis accumulation de l'éclairage en HDR.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkDeferredPass.h  — NKRenderer v4.0  (Passes/Deferred/)
 //

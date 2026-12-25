@@ -256,7 +256,7 @@ namespace nkentseu {
 				VersMaillage(s, base);
 				NkModifierStack pile;
 				NkMeshModifier mod;
-				mod.type = NkModifierType::Array;
+				mod.type = NkModifierType::NK_ModifierType_Array;
 				mod.arrayCount = n < 1 ? 1 : n;
 				mod.arrayOffset = pas;
 				pile.Add(mod);
@@ -661,7 +661,7 @@ namespace nkentseu {
 						// qui se desaccorderait au premier changement.
 						const bool poigneeEnBas = (nb == 1 || b == 1);
 						const float32 xGond = poigneeEnBas ? bx1 : bx0;
-						Articuler(S, poigneeEnBas ? "montant_droit" : "montant_gauche", NkFamilleLiaison::Charniere,
+						Articuler(S, poigneeEnBas ? "montant_droit" : "montant_gauche", NkFamilleLiaison::NK_FamilleLiaison_Charniere,
 								  {xGond, 0.f, 0.f}, {0.f, 1.f, 0.f}, 0.f, 110.f);
 						if (det) {
 							// POIGNEE : une rosace tournee et un bec, cote ouverture.
@@ -672,7 +672,7 @@ namespace nkentseu {
 							// suit. C'est une liaison FIXE, et le dire vaut mieux que de la
 							// laisser sans parent -- une piece sans parent reste au cadre
 							// quand la porte s'ouvre.
-							Articuler(S, nomB, NkFamilleLiaison::Fixe, {hx, 1.0f, ep * 0.5f}, {0.f, 0.f, 1.f}, 0.f, 0.f);
+							Articuler(S, nomB, NkFamilleLiaison::NK_FamilleLiaison_Fixe, {hx, 1.0f, ep * 0.5f}, {0.f, 0.f, 1.f}, 0.f, 0.f);
 							Soupe bec;
 							const float32 sens = (nb == 1 || b == 1) ? 1.f : -1.f;
 							Pave(bec, hx, 0.99f, ep * 0.5f + 0.012f, hx + sens * 0.12f, 1.01f, ep * 0.5f + 0.03f);
@@ -681,7 +681,7 @@ namespace nkentseu {
 							// LA POIGNEE TOURNE SUR L'AXE DE SA ROSACE, perpendiculaire a
 							// la face de la porte -- pas sur l'axe de la porte. Butees :
 							// du repos jusqu'a 45 degres vers le bas.
-							Articuler(S, nomB, NkFamilleLiaison::Charniere, {hx, 1.0f, ep * 0.5f}, {0.f, 0.f, 1.f},
+							Articuler(S, nomB, NkFamilleLiaison::NK_FamilleLiaison_Charniere, {hx, 1.0f, ep * 0.5f}, {0.f, 0.f, 1.f},
 									  -45.f, 0.f);
 						}
 					}
@@ -1108,8 +1108,8 @@ namespace nkentseu {
 			if (!sortie)
 				return;
 			Articuler(*(Sortie *)sortie, parent,
-					  liaison == 1 ? NkFamilleLiaison::Charniere
-								   : (liaison == 2 ? NkFamilleLiaison::Glissiere : NkFamilleLiaison::Fixe),
+					  liaison == 1 ? NkFamilleLiaison::NK_FamilleLiaison_Charniere
+								   : (liaison == 2 ? NkFamilleLiaison::NK_FamilleLiaison_Glissiere : NkFamilleLiaison::NK_FamilleLiaison_Fixe),
 					  {px, py, pz}, {ax, ay, az}, bmin, bmax);
 		}
 

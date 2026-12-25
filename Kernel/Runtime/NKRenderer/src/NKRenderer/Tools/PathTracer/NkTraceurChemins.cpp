@@ -137,7 +137,7 @@ namespace nkentseu {
 					NkVector<Tri> tris;
 					NkVector<Noeud> noeuds;
 					NkVector<uint32> ordre;
-					Carte cartes[kMatClasses];
+					Carte cartes[NK_MatiereClasse_Classes];
 					NkVector<CarteObjet> cobj; ///< (11/11) les cartes d'objet chargees
 					NkVector<int32> carteDe;	///< (11/11) par matiere : sa carte d'objet dans `cobj`, -1 aucune
 					NkVector<int32> normaleDe;	///< (13/11) par matiere : sa carte NORMALE (photo) dans `cobj`, -1 aucune
@@ -669,7 +669,7 @@ namespace nkentseu {
 				S.emis = S.albedo * m.emission;
 				S.lustre = m.lustre;
 				S.lustreRug = m.lustreRug;
-				if (!sansCartes && m.classe >= 0 && m.classe < kMatClasses && g.cartes[m.classe].w > 0) {
+				if (!sansCartes && m.classe >= 0 && m.classe < NK_MatiereClasse_Classes && g.cartes[m.classe].w > 0) {
 					const Carte &c = g.cartes[m.classe];
 					const float32 *UV = g.s.UV.Data();
 					const float32 u = (UV[t.i0 * 2] * w0 + UV[t.i1 * 2] * h.b1 + UV[t.i2 * 2] * h.b2) / m.tuile;
@@ -2815,7 +2815,7 @@ namespace nkentseu {
 					EcrireBvhCache(g, nt);
 				}
 				// cartes de couleur (classes employees)
-				for (int32 c = 0; c < kMatClasses; ++c) {
+				for (int32 c = 0; c < NK_MatiereClasse_Classes; ++c) {
 					g.cartes[c].w = 0;
 					bool sert = false;
 					for (usize m = 0; m < g.s.mats.Size(); ++m)
@@ -4807,7 +4807,7 @@ namespace nkentseu {
 				if (guide) // (05/12/2026, guidage-rayons-1) l'en-tete, la table, les points, les cumuls
 					v4 += 4u + (usize)gu.cap + (usize)gu.nCases * (usize)(2 * kGuR + 1 + 128) + 4u;
 				usize texels = 8u;
-				for (int32 c = 0; c < kMatClasses; ++c)
+				for (int32 c = 0; c < NK_MatiereClasse_Classes; ++c)
 					if (g.cartes[c].w > 0)
 						texels += (usize)g.cartes[c].w * (usize)g.cartes[c].h;
 				for (usize k = 0; k < g.cobj.Size(); ++k)
@@ -4879,7 +4879,7 @@ namespace nkentseu {
 			int32 nVitresMinces = 0; // (05/12/2026, guidage-rayons-2)
 			for (usize i = 0; i < g.s.mats.Size(); ++i) {
 				const NkScMateriau &m = g.s.mats[i];
-				const bool carte = m.classe >= 0 && m.classe < kMatClasses && g.cartes[m.classe].w > 0;
+				const bool carte = m.classe >= 0 && m.classe < NK_MatiereClasse_Classes && g.cartes[m.classe].w > 0;
 				pousse(m.couleur[0], m.couleur[1], m.couleur[2], m.rugosite);
 				pousse(m.metal, m.transmission, m.emission, carte ? (float32)m.classe : -1.f);
 				pousse(m.tuile, carte && NkMatiereDe(m.classe).couleurPropre ? 1.f : 0.f, m.lustre, m.lustreRug); // (10/11) z, w : le lustre
@@ -4915,7 +4915,7 @@ namespace nkentseu {
 			p.puissanceTotale = g.puissanceTotale;
 			const NkElapsedTime tE3 = NkChrono::Now();
 			// cartes : RGBA8 empaquete (r en poids faible)
-			for (int32 c = 0; c < kMatClasses; ++c) {
+			for (int32 c = 0; c < NK_MatiereClasse_Classes; ++c) {
 				p.carteOff[c] = -1;
 				p.carteW[c] = 0;
 				p.carteH[c] = 0;
@@ -5031,7 +5031,7 @@ namespace nkentseu {
 				}
 				if (p.cartes.Size() == 1 && p.cartes[0] == 0u) {
 					bool aucuneClasse = true;
-					for (int32 c = 0; c < kMatClasses; ++c)
+					for (int32 c = 0; c < NK_MatiereClasse_Classes; ++c)
 						if (p.carteOff[c] >= 0)
 							aucuneClasse = false;
 					if (aucuneClasse)
@@ -5700,7 +5700,7 @@ namespace nkentseu {
 				rouge.metal = 0.6f;
 				rouge.vernis = 1.f;
 				rouge.paillettes = 0.5f;
-				rouge.classe = kMatBois;
+				rouge.classe = NK_MatiereClasse_Bois;
 				NkScMateriau blanc;
 				blanc.couleur[0] = blanc.couleur[1] = blanc.couleur[2] = kArgileAlbedo;
 				blanc.rugosite = kArgileRug;

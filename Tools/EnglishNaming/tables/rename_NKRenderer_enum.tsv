@@ -1,0 +1,617 @@
+module	kind	old_name	new_name	scope	note
+NKRenderer	enumerator	nkentseu::renderer::NkDrawableCategory::NK_DRAWABLE_OPAQUE	NK_DrawableCategory_Opaque		préfixe commun retiré : Drawable
+NKRenderer	enumerator	nkentseu::renderer::NkDrawableCategory::NK_DRAWABLE_TRANSPARENT	NK_DrawableCategory_Transparent		préfixe commun retiré : Drawable
+NKRenderer	enumerator	nkentseu::renderer::NkDrawableCategory::NK_DRAWABLE_VFX	NK_DrawableCategory_VFX		préfixe commun retiré : Drawable ; sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkDrawableCategory::NK_DRAWABLE_2D	NK_DrawableCategory_2D		préfixe commun retiré : Drawable
+NKRenderer	enumerator	nkentseu::renderer::NkDrawableCategory::NK_DRAWABLE_DEBUG	NK_DrawableCategory_Debug		préfixe commun retiré : Drawable
+NKRenderer	enumerator	nkentseu::renderer::NkLightGizmo::Style::BlenderWire	NK_Style_Blender_Wire		
+NKRenderer	enumerator	nkentseu::renderer::NkLightGizmo::Style::UnrealBillboard	NK_Style_Unreal_Billboard		
+NKRenderer	enumerator	nkentseu::renderer::NkLightGizmo::Style::Solid3D	NK_Style_Solid_3D		
+NKRenderer	enumerator	nkentseu::renderer::NkLightScaleMeaning::None	NK_LightScaleMeaning_None		
+NKRenderer	enumerator	nkentseu::renderer::NkLightScaleMeaning::Range	NK_LightScaleMeaning_Range		
+NKRenderer	enumerator	nkentseu::renderer::NkLightScaleMeaning::Dimensions	NK_LightScaleMeaning_Dimensions		
+NKRenderer	enumerator	nkentseu::renderer::NkOperateurTons::NK_COURBE_ACES	NK_OperateurTons_Aces		préfixe commun retiré : Courbe
+NKRenderer	enumerator	nkentseu::renderer::NkOperateurTons::NK_COURBE_NEUTRE	NK_OperateurTons_Neutre		préfixe commun retiré : Courbe
+NKRenderer	enumerator	nkentseu::renderer::NkOperateurTons::NK_COURBE_REINHARD	NK_OperateurTons_Reinhard		préfixe commun retiré : Courbe
+NKRenderer	enumerator	nkentseu::renderer::NkOperateurTons::NK_COURBE_AUCUNE	NK_OperateurTons_Aucune		préfixe commun retiré : Courbe
+NKRenderer	enumerator	nkentseu::renderer::NkPipelineMode::NK_FORWARD	NK_PipelineMode_Forward		
+NKRenderer	enumerator	nkentseu::renderer::NkPipelineMode::NK_DEFERRED	NK_PipelineMode_Deferred		
+NKRenderer	enumerator	nkentseu::renderer::NkPipelineMode::NK_FORWARD_PLUS	NK_PipelineMode_Forward_Plus		
+NKRenderer	enumerator	nkentseu::renderer::NkPipelineMode::NK_TILED_DEFERRED	NK_PipelineMode_Tiled_Deferred		
+NKRenderer	enumerator	nkentseu::renderer::NkRenderQuality::NK_MOBILE	NK_RenderQuality_Mobile		
+NKRenderer	enumerator	nkentseu::renderer::NkRenderQuality::NK_LOW	NK_RenderQuality_Low		
+NKRenderer	enumerator	nkentseu::renderer::NkRenderQuality::NK_MEDIUM	NK_RenderQuality_Medium		
+NKRenderer	enumerator	nkentseu::renderer::NkRenderQuality::NK_HIGH	NK_RenderQuality_High		
+NKRenderer	enumerator	nkentseu::renderer::NkRenderQuality::NK_ULTRA	NK_RenderQuality_Ultra		
+NKRenderer	enumerator	nkentseu::renderer::NkRenderQuality::NK_CINEMATIC	NK_RenderQuality_Cinematic		
+NKRenderer	enumerator	nkentseu::renderer::NkStyleRendu::NK_STYLE_RENDU_REALISTE	NK_StyleRendu_Realiste		
+NKRenderer	enumerator	nkentseu::renderer::NkStyleRendu::NK_STYLE_RENDU_DESSINE	NK_StyleRendu_Dessine		
+NKRenderer	enumerator	nkentseu::renderer::NkStyleRendu::NK_STYLE_RENDU_PERSONNALISE	NK_StyleRendu_Personnalise		
+NKRenderer	enumerator	nkentseu::renderer::NkSubsystemFlags::NK_SS_NONE	NK_SubsystemFlags_None		préfixe commun retiré : Ss
+NKRenderer	enumerator	nkentseu::renderer::NkSubsystemFlags::NK_SS_RENDER2D	NK_SubsystemFlags_Render_2D		préfixe commun retiré : Ss
+NKRenderer	enumerator	nkentseu::renderer::NkSubsystemFlags::NK_SS_RENDER3D	NK_SubsystemFlags_Render_3D		préfixe commun retiré : Ss
+NKRenderer	enumerator	nkentseu::renderer::NkSubsystemFlags::NK_SS_TEXT	NK_SubsystemFlags_Text		préfixe commun retiré : Ss
+NKRenderer	enumerator	nkentseu::renderer::NkSubsystemFlags::NK_SS_UI	NK_SubsystemFlags_UI		préfixe commun retiré : Ss
+NKRenderer	enumerator	nkentseu::renderer::NkSubsystemFlags::NK_SS_SHADOW	NK_SubsystemFlags_Shadow		préfixe commun retiré : Ss
+NKRenderer	enumerator	nkentseu::renderer::NkSubsystemFlags::NK_SS_POST_PROCESS	NK_SubsystemFlags_Post_Process		préfixe commun retiré : Ss
+NKRenderer	enumerator	nkentseu::renderer::NkSubsystemFlags::NK_SS_VFX	NK_SubsystemFlags_VFX		préfixe commun retiré : Ss ; sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkSubsystemFlags::NK_SS_ANIMATION	NK_SubsystemFlags_Animation		préfixe commun retiré : Ss
+NKRenderer	enumerator	nkentseu::renderer::NkSubsystemFlags::NK_SS_OVERLAY	NK_SubsystemFlags_Overlay		préfixe commun retiré : Ss
+NKRenderer	enumerator	nkentseu::renderer::NkSubsystemFlags::NK_SS_SIMULATION	NK_SubsystemFlags_Simulation		préfixe commun retiré : Ss
+NKRenderer	enumerator	nkentseu::renderer::NkSubsystemFlags::NK_SS_OFFSCREEN	NK_SubsystemFlags_Offscreen		préfixe commun retiré : Ss
+NKRenderer	enumerator	nkentseu::renderer::NkSubsystemFlags::NK_SS_RAYTRACING	NK_SubsystemFlags_Raytracing		préfixe commun retiré : Ss
+NKRenderer	enumerator	nkentseu::renderer::NkSubsystemFlags::NK_SS_GPU_CULLING	NK_SubsystemFlags_GPU_Culling		préfixe commun retiré : Ss
+NKRenderer	enumerator	nkentseu::renderer::NkSubsystemFlags::NK_SS_2D_ESSENTIALS	NK_SubsystemFlags_2D_Essentials		préfixe commun retiré : Ss
+NKRenderer	enumerator	nkentseu::renderer::NkSubsystemFlags::NK_SS_3D_BASE	NK_SubsystemFlags_3D_Base		préfixe commun retiré : Ss
+NKRenderer	enumerator	nkentseu::renderer::NkSubsystemFlags::NK_SS_DEBUG	NK_SubsystemFlags_Debug		préfixe commun retiré : Ss
+NKRenderer	enumerator	nkentseu::renderer::NkSubsystemFlags::NK_SS_ALL	NK_SubsystemFlags_All		préfixe commun retiré : Ss
+NKRenderer	enumerator	nkentseu::renderer::NkRendererImpl::NkFrameState::Idle	NK_FrameState_Idle		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkRendererImpl::NkFrameState::Recording	NK_FrameState_Recording		
+NKRenderer	enumerator	nkentseu::renderer::NkRendererImpl::NkFrameState::Submitted	NK_FrameState_Submitted		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkRResult::NK_OK	NK_RResult_OK		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkRResult::NK_NOT_READY	NK_RResult_Not_Ready		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkRResult::NK_PARTIAL	NK_RResult_Partial		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkRResult::NK_FALLBACK_USED	NK_RResult_Fallback_Used		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkRResult::NK_ERR_INVALID_DEVICE	NK_RResult_Err_Invalid_Device		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkRResult::NK_ERR_INVALID_HANDLE	NK_RResult_Err_Invalid_Handle		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkRResult::NK_ERR_INVALID_ARGUMENT	NK_RResult_Err_Invalid_Argument		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkRResult::NK_ERR_NOT_SUPPORTED	NK_RResult_Err_Not_Supported		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkRResult::NK_ERR_NOT_FOUND	NK_RResult_Err_Not_Found		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkRResult::NK_ERR_ALREADY_EXISTS	NK_RResult_Err_Already_Exists		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkRResult::NK_ERR_COMPILE_FAILED	NK_RResult_Err_Compile_Failed		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkRResult::NK_ERR_LINK_FAILED	NK_RResult_Err_Link_Failed		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkRResult::NK_ERR_IO	NK_RResult_Err_IO		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkRResult::NK_ERR_BAD_FORMAT	NK_RResult_Err_Bad_Format		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkRResult::NK_ERR_OUT_OF_MEMORY	NK_RResult_Err_Out_Of_Memory		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkRResult::NK_ERR_DEVICE_LOST	NK_RResult_Err_Device_Lost		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkRResult::NK_ERR_DEVICE_REMOVED	NK_RResult_Err_Device_Removed		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkRResult::NK_ERR_VALIDATION_FAILED	NK_RResult_Err_Validation_Failed		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkRResult::NK_ERR_UNKNOWN	NK_RResult_Err_Unknown		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkBlendMode::NK_OPAQUE	NK_BlendMode_Opaque		
+NKRenderer	enumerator	nkentseu::renderer::NkBlendMode::NK_ALPHA	NK_BlendMode_Alpha		
+NKRenderer	enumerator	nkentseu::renderer::NkBlendMode::NK_ADDITIVE	NK_BlendMode_Additive		
+NKRenderer	enumerator	nkentseu::renderer::NkBlendMode::NK_MULTIPLY	NK_BlendMode_Multiply		
+NKRenderer	enumerator	nkentseu::renderer::NkBlendMode::NK_PREMULT	NK_BlendMode_Premult		
+NKRenderer	enumerator	nkentseu::renderer::NkBlendMode::NK_SCREEN	NK_BlendMode_Screen		
+NKRenderer	enumerator	nkentseu::renderer::NkLightType::NK_DIRECTIONAL	NK_LightType_Directional		
+NKRenderer	enumerator	nkentseu::renderer::NkLightType::NK_POINT	NK_LightType_Point		
+NKRenderer	enumerator	nkentseu::renderer::NkLightType::NK_SPOT	NK_LightType_Spot		
+NKRenderer	enumerator	nkentseu::renderer::NkLightType::NK_AREA	NK_LightType_Area		
+NKRenderer	enumerator	nkentseu::renderer::NkRenderQueue::NK_BACKGROUND	NK_RenderQueue_Background		
+NKRenderer	enumerator	nkentseu::renderer::NkRenderQueue::NK_OPAQUE	NK_RenderQueue_Opaque		
+NKRenderer	enumerator	nkentseu::renderer::NkRenderQueue::NK_ALPHA_TEST	NK_RenderQueue_Alpha_Test		
+NKRenderer	enumerator	nkentseu::renderer::NkRenderQueue::NK_TRANSPARENT	NK_RenderQueue_Transparent		
+NKRenderer	enumerator	nkentseu::renderer::NkRenderQueue::NK_OVERLAY	NK_RenderQueue_Overlay		
+NKRenderer	enumerator	nkentseu::renderer::NkViewMode::NK_SOLID	NK_ViewMode_Solid		
+NKRenderer	enumerator	nkentseu::renderer::NkViewMode::NK_WIREFRAME	NK_ViewMode_Wireframe		
+NKRenderer	enumerator	nkentseu::renderer::NkViewMode::NK_NORMALS	NK_ViewMode_Normals		
+NKRenderer	enumerator	nkentseu::renderer::NkViewMode::NK_UV	NK_ViewMode_UV		
+NKRenderer	enumerator	nkentseu::renderer::NkViewMode::NK_DEPTH	NK_ViewMode_Depth		
+NKRenderer	enumerator	nkentseu::renderer::NkViewMode::NK_AO	NK_ViewMode_AO		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkViewMode::NK_UNLIT	NK_ViewMode_Unlit		
+NKRenderer	enumerator	nkentseu::renderer::NkPassType::NK_SHADOW	NK_PassType_Shadow		
+NKRenderer	enumerator	nkentseu::renderer::NkPassType::NK_GEOMETRY	NK_PassType_Geometry		
+NKRenderer	enumerator	nkentseu::renderer::NkPassType::NK_TRANSPARENT	NK_PassType_Transparent		
+NKRenderer	enumerator	nkentseu::renderer::NkPassType::NK_LIGHTING	NK_PassType_Lighting		
+NKRenderer	enumerator	nkentseu::renderer::NkPassType::NK_COMPUTE	NK_PassType_Compute		
+NKRenderer	enumerator	nkentseu::renderer::NkPassType::NK_POST_PROCESS	NK_PassType_Post_Process		
+NKRenderer	enumerator	nkentseu::renderer::NkPassType::NK_UI_OVERLAY	NK_PassType_UI_Overlay		
+NKRenderer	enumerator	nkentseu::renderer::NkPassType::NK_PRESENT	NK_PassType_Present		
+NKRenderer	enumerator	nkentseu::renderer::NkPassType::NK_CUSTOM	NK_PassType_Custom		
+NKRenderer	enumerator	nkentseu::renderer::NkDescSetIndex::NK_SET_FRAME	NK_DescSetIndex_Frame		préfixe commun retiré : Set
+NKRenderer	enumerator	nkentseu::renderer::NkDescSetIndex::NK_SET_OBJECT	NK_DescSetIndex_Object		préfixe commun retiré : Set
+NKRenderer	enumerator	nkentseu::renderer::NkDescSetIndex::NK_SET_MATERIAL	NK_DescSetIndex_Material		préfixe commun retiré : Set
+NKRenderer	enumerator	nkentseu::renderer::NkDescSetIndex::NK_SET_POSTPROCESS	NK_DescSetIndex_Postprocess		préfixe commun retiré : Set
+NKRenderer	enumerator	nkentseu::renderer::NkFrameBinding::NK_BIND_CAMERA_UBO	NK_FrameBinding_Camera_UBO		préfixe commun retiré : Bind ; nom écrit dans une chaîne du module : la lecture garde l'ancien nom ; sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkFrameBinding::NK_BIND_LIGHTS_UBO	NK_FrameBinding_Lights_UBO		préfixe commun retiré : Bind ; nom écrit dans une chaîne du module : la lecture garde l'ancien nom ; sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkFrameBinding::NK_BIND_LIGHTS_SSBO	NK_FrameBinding_Lights_SSBO		préfixe commun retiré : Bind ; nom écrit dans une chaîne du module : la lecture garde l'ancien nom ; sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkFrameBinding::NK_BIND_CLUSTERS_SSBO	NK_FrameBinding_Clusters_SSBO		préfixe commun retiré : Bind ; nom écrit dans une chaîne du module : la lecture garde l'ancien nom ; sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkFrameBinding::NK_BIND_SHADOW_ATLAS	NK_FrameBinding_Shadow_Atlas		préfixe commun retiré : Bind ; nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkFrameBinding::NK_BIND_IBL_IRRADIANCE	NK_FrameBinding_IBL_Irradiance		préfixe commun retiré : Bind ; nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkFrameBinding::NK_BIND_IBL_SPECULAR	NK_FrameBinding_IBL_Specular		préfixe commun retiré : Bind ; nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkFrameBinding::NK_BIND_BRDF_LUT	NK_FrameBinding_BRDF_LUT		préfixe commun retiré : Bind ; nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialBinding::NK_BIND_PBR_PARAMS	NK_MaterialBinding_PBR_Params		préfixe commun retiré : Bind ; nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialBinding::NK_BIND_TEX_ALBEDO	NK_MaterialBinding_Tex_Albedo		préfixe commun retiré : Bind ; nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialBinding::NK_BIND_TEX_NORMAL	NK_MaterialBinding_Tex_Normal		préfixe commun retiré : Bind ; nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialBinding::NK_BIND_TEX_ORM	NK_MaterialBinding_Tex_Orm		préfixe commun retiré : Bind ; nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialBinding::NK_BIND_TEX_EMISSIVE	NK_MaterialBinding_Tex_Emissive		préfixe commun retiré : Bind ; nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialBinding::NK_BIND_TEX_AO	NK_MaterialBinding_Tex_AO		préfixe commun retiré : Bind ; nom écrit dans une chaîne du module : la lecture garde l'ancien nom ; sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkObjectBinding::NK_BIND_OBJECT_UBO	NK_ObjectBinding_Object_UBO		préfixe commun retiré : Bind ; nom écrit dans une chaîne du module : la lecture garde l'ancien nom ; sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkObjectBinding::NK_BIND_BONES_SSBO	NK_ObjectBinding_Bones_SSBO		préfixe commun retiré : Bind ; nom écrit dans une chaîne du module : la lecture garde l'ancien nom ; sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkObjectBinding::NK_BIND_INSTANCE_SSBO	NK_ObjectBinding_Instance_SSBO		préfixe commun retiré : Bind ; nom écrit dans une chaîne du module : la lecture garde l'ancien nom ; sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkPostProcessBinding::NK_BIND_PP_INPUT	NK_PostProcessBinding_PP_Input		nom écrit dans une chaîne du module : la lecture garde l'ancien nom ; sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::matgraph::NkMatGraphError::Ok	NK_MatGraphError_OK		
+NKRenderer	enumerator	nkentseu::renderer::matgraph::NkMatGraphError::NoOutput	NK_MatGraphError_No_Output		
+NKRenderer	enumerator	nkentseu::renderer::matgraph::NkMatGraphError::MultipleOutput	NK_MatGraphError_Multiple_Output		
+NKRenderer	enumerator	nkentseu::renderer::matgraph::NkMatGraphError::OutputUnlinked	NK_MatGraphError_Output_Unlinked		
+NKRenderer	enumerator	nkentseu::renderer::matgraph::NkMatGraphError::Cycle	NK_MatGraphError_Cycle		
+NKRenderer	enumerator	nkentseu::renderer::matgraph::NkMatGraphError::UnknownNodeType	NK_MatGraphError_Unknown_Node_Type		
+NKRenderer	enumerator	nkentseu::renderer::matgraph::NkMatPointsErreur::Ok	NK_MatPointsErreur_OK		
+NKRenderer	enumerator	nkentseu::renderer::matgraph::NkMatPointsErreur::Absente	NK_MatPointsErreur_Absente		
+NKRenderer	enumerator	nkentseu::renderer::matgraph::NkMatPointsErreur::MalFormee	NK_MatPointsErreur_Mal_Formee		
+NKRenderer	enumerator	nkentseu::renderer::matgraph::NkMatPointsErreur::Vide	NK_MatPointsErreur_Vide		
+NKRenderer	enumerator	nkentseu::renderer::matgraph::NkMatPointsErreur::PasAssez	NK_MatPointsErreur_Pas_Assez		
+NKRenderer	enumerator	nkentseu::renderer::matgraph::NkMatPointsErreur::TropDElements	NK_MatPointsErreur_Trop_D_Elements		
+NKRenderer	enumerator	nkentseu::renderer::matgraph::NkMatPointsErreur::NonTriee	NK_MatPointsErreur_Non_Triee		
+NKRenderer	enumerator	nkentseu::renderer::matgraph::NkMatPointsErreur::PositionsEgales	NK_MatPointsErreur_Positions_Egales		
+NKRenderer	enumerator	nkentseu::renderer::matgraph::NkMatRegistreErreur::Ok	NK_MatRegistreErreur_OK		
+NKRenderer	enumerator	nkentseu::renderer::matgraph::NkMatRegistreErreur::NomVide	NK_MatRegistreErreur_Nom_Vide		
+NKRenderer	enumerator	nkentseu::renderer::matgraph::NkMatRegistreErreur::NomTropLong	NK_MatRegistreErreur_Nom_Trop_Long		
+NKRenderer	enumerator	nkentseu::renderer::matgraph::NkMatRegistreErreur::DejaStatique	NK_MatRegistreErreur_Deja_Statique		
+NKRenderer	enumerator	nkentseu::renderer::matgraph::NkMatRegistreErreur::DejaEnregistre	NK_MatRegistreErreur_Deja_Enregistre		
+NKRenderer	enumerator	nkentseu::renderer::matgraph::NkMatRegistreErreur::Plein	NK_MatRegistreErreur_Plein		
+NKRenderer	enumerator	nkentseu::renderer::matgraph::NkMatRegistreErreur::TropDePrises	NK_MatRegistreErreur_Trop_De_Prises		
+NKRenderer	enumerator	nkentseu::renderer::matgraph::NkMatRegistreErreur::SansPrise	NK_MatRegistreErreur_Sans_Prise		
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::Kind::K_STUDIO	NK_Kind_Studio	kernel/runtime/nkrenderer/src/nkrenderer/materials/nkmatcaplibrary.cpp	sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::Kind::K_HEMI	NK_Kind_Hemi	kernel/runtime/nkrenderer/src/nkrenderer/materials/nkmatcaplibrary.cpp	sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::Kind::K_METAL	NK_Kind_Metal	kernel/runtime/nkrenderer/src/nkrenderer/materials/nkmatcaplibrary.cpp	sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::Kind::K_TOON	NK_Kind_Toon	kernel/runtime/nkrenderer/src/nkrenderer/materials/nkmatcaplibrary.cpp	sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::Kind::K_CHECK_NORMAL	NK_Kind_Check_Normal	kernel/runtime/nkrenderer/src/nkrenderer/materials/nkmatcaplibrary.cpp	sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::Kind::K_CHECK_REFLECT	NK_Kind_Check_Reflect	kernel/runtime/nkrenderer/src/nkrenderer/materials/nkmatcaplibrary.cpp	sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::Kind::K_ANISO	NK_Kind_Aniso	kernel/runtime/nkrenderer/src/nkrenderer/materials/nkmatcaplibrary.cpp	sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::Kind::K_SKIN	NK_Kind_Skin	kernel/runtime/nkrenderer/src/nkrenderer/materials/nkmatcaplibrary.cpp	sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::Kind::K_OLD_STUDIO	NK_Kind_Old_Studio	kernel/runtime/nkrenderer/src/nkrenderer/materials/nkmatcaplibrary.cpp	sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::Kind::K_OLD_CLAY	NK_Kind_Old_Clay	kernel/runtime/nkrenderer/src/nkrenderer/materials/nkmatcaplibrary.cpp	sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::Kind::K_OLD_METAL	NK_Kind_Old_Metal	kernel/runtime/nkrenderer/src/nkrenderer/materials/nkmatcaplibrary.cpp	sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::Kind::K_OLD_TOON	NK_Kind_Old_Toon	kernel/runtime/nkrenderer/src/nkrenderer/materials/nkmatcaplibrary.cpp	sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkCullMode::NK_BACK	NK_CullMode_Back		
+NKRenderer	enumerator	nkentseu::renderer::NkCullMode::NK_FRONT	NK_CullMode_Front		
+NKRenderer	enumerator	nkentseu::renderer::NkCullMode::NK_NONE	NK_CullMode_None		
+NKRenderer	enumerator	nkentseu::renderer::NkFillMode::NK_SOLID	NK_FillMode_Solid		
+NKRenderer	enumerator	nkentseu::renderer::NkFillMode::NK_WIREFRAME	NK_FillMode_Wireframe		
+NKRenderer	enumerator	nkentseu::renderer::NkLayerMaskSource::NK_LAYER_MASK_VCOLOR_R	NK_LayerMaskSource_Vcolor_R		préfixe commun retiré : Layer_Mask
+NKRenderer	enumerator	nkentseu::renderer::NkLayerMaskSource::NK_LAYER_MASK_VCOLOR_G	NK_LayerMaskSource_Vcolor_G		préfixe commun retiré : Layer_Mask
+NKRenderer	enumerator	nkentseu::renderer::NkLayerMaskSource::NK_LAYER_MASK_VCOLOR_B	NK_LayerMaskSource_Vcolor_B		préfixe commun retiré : Layer_Mask
+NKRenderer	enumerator	nkentseu::renderer::NkLayerMaskSource::NK_LAYER_MASK_VCOLOR_A	NK_LayerMaskSource_Vcolor_A		préfixe commun retiré : Layer_Mask
+NKRenderer	enumerator	nkentseu::renderer::NkLayerMaskSource::NK_LAYER_MASK_UV_X	NK_LayerMaskSource_UV_X		préfixe commun retiré : Layer_Mask
+NKRenderer	enumerator	nkentseu::renderer::NkLayerMaskSource::NK_LAYER_MASK_UV_Y	NK_LayerMaskSource_UV_Y		préfixe commun retiré : Layer_Mask
+NKRenderer	enumerator	nkentseu::renderer::NkLayerMaskSource::NK_LAYER_MASK_CONSTANT	NK_LayerMaskSource_Constant		préfixe commun retiré : Layer_Mask
+NKRenderer	enumerator	nkentseu::renderer::NkLayerMaskSource::NK_LAYER_MASK_LAYER_ALPHA	NK_LayerMaskSource_Layer_Alpha		préfixe commun retiré : Layer_Mask
+NKRenderer	enumerator	nkentseu::renderer::NkLayerMaskSource::NK_LAYER_MASK_TEX_R	NK_LayerMaskSource_Tex_R		préfixe commun retiré : Layer_Mask
+NKRenderer	enumerator	nkentseu::renderer::NkLayerMaskSource::NK_LAYER_MASK_TEX_G	NK_LayerMaskSource_Tex_G		préfixe commun retiré : Layer_Mask
+NKRenderer	enumerator	nkentseu::renderer::NkLayerMaskSource::NK_LAYER_MASK_TEX_B	NK_LayerMaskSource_Tex_B		préfixe commun retiré : Layer_Mask
+NKRenderer	enumerator	nkentseu::renderer::NkLayerMaskSource::NK_LAYER_MASK_TEX_A	NK_LayerMaskSource_Tex_A		préfixe commun retiré : Layer_Mask
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialInstance::Param::Kind::F	NK_Param_F		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialInstance::Param::Kind::V2	NK_Param_V2		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialInstance::Param::Kind::V3	NK_Param_V3		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialInstance::Param::Kind::V4	NK_Param_V4		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialInstance::Param::Kind::I	NK_Param_I		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialInstance::Param::Kind::B	NK_Param_B		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialInstance::Param::Kind::TEX	NK_Param_Tex		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_PBR_METALLIC	NK_MaterialType_PBR_Metallic		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_PBR_SPECULAR	NK_MaterialType_PBR_Specular		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_ARCHIVIZ	NK_MaterialType_Archiviz		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_SKIN	NK_MaterialType_Skin		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_HAIR	NK_MaterialType_Hair		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_GLASS	NK_MaterialType_Glass		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_CLOTH	NK_MaterialType_Cloth		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_CAR_PAINT	NK_MaterialType_Car_Paint		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_FOLIAGE	NK_MaterialType_Foliage		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_WATER	NK_MaterialType_Water		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_TERRAIN	NK_MaterialType_Terrain		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_EMISSIVE	NK_MaterialType_Emissive		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_VOLUME	NK_MaterialType_Volume		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_REFL_FLOOR	NK_MaterialType_Refl_Floor		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_TOON	NK_MaterialType_Toon		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_TOON_INK	NK_MaterialType_Toon_Ink		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_ANIME	NK_MaterialType_Anime		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_WATERCOLOR	NK_MaterialType_Watercolor		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_SKETCH	NK_MaterialType_Sketch		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_PIXEL_ART	NK_MaterialType_Pixel_Art		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_FLAT	NK_MaterialType_Flat		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_UPBGE_EEVEE	NK_MaterialType_Upbge_Eevee		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_UNLIT	NK_MaterialType_Unlit		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_DEBUG_NORMALS	NK_MaterialType_Debug_Normals		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_DEBUG_UV	NK_MaterialType_Debug_UV		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_WIREFRAME_MAT	NK_MaterialType_Wireframe_Mat		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_DEBUG_DEPTH	NK_MaterialType_Debug_Depth		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_DEBUG_AO	NK_MaterialType_Debug_AO		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_LAYERED	NK_MaterialType_Layered		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_LAYERED_V1	NK_MaterialType_Layered_V1		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_CUSTOM	NK_MaterialType_Custom		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_SPRITE_2D	NK_MaterialType_Sprite_2D		
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialType::NK_GLOW_2D	NK_MaterialType_Glow_2D		
+NKRenderer	enumerator	nkentseu::renderer::NkPBROverrideBit::NK_PBR_O_ALBEDO	NK_PBROverrideBit_Albedo		préfixe commun retiré : PBR_O
+NKRenderer	enumerator	nkentseu::renderer::NkPBROverrideBit::NK_PBR_O_EMISSIVE	NK_PBROverrideBit_Emissive		préfixe commun retiré : PBR_O
+NKRenderer	enumerator	nkentseu::renderer::NkPBROverrideBit::NK_PBR_O_METALLIC	NK_PBROverrideBit_Metallic		préfixe commun retiré : PBR_O
+NKRenderer	enumerator	nkentseu::renderer::NkPBROverrideBit::NK_PBR_O_ROUGHNESS	NK_PBROverrideBit_Roughness		préfixe commun retiré : PBR_O
+NKRenderer	enumerator	nkentseu::renderer::NkPBROverrideBit::NK_PBR_O_AO	NK_PBROverrideBit_AO		préfixe commun retiré : PBR_O ; sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkPBROverrideBit::NK_PBR_O_NORMAL_STR	NK_PBROverrideBit_Normal_Str		préfixe commun retiré : PBR_O
+NKRenderer	enumerator	nkentseu::renderer::NkPBROverrideBit::NK_PBR_O_CLEARCOAT	NK_PBROverrideBit_Clearcoat		préfixe commun retiré : PBR_O
+NKRenderer	enumerator	nkentseu::renderer::NkPBROverrideBit::NK_PBR_O_SUBSURFACE	NK_PBROverrideBit_Subsurface		préfixe commun retiré : PBR_O
+NKRenderer	enumerator	nkentseu::renderer::NkPBROverrideBit::NK_PBR_O_ANISOTROPY	NK_PBROverrideBit_Anisotropy		préfixe commun retiré : PBR_O
+NKRenderer	enumerator	nkentseu::renderer::NkPBROverrideBit::NK_PBR_O_SHEEN	NK_PBROverrideBit_Sheen		préfixe commun retiré : PBR_O
+NKRenderer	enumerator	nkentseu::renderer::NkPBROverrideBit::NK_PBR_O_REFL_FLOOR	NK_PBROverrideBit_Refl_Floor		préfixe commun retiré : PBR_O
+NKRenderer	enumerator	nkentseu::renderer::NkToonOverrideBit::NK_TOON_O_ALBEDO	NK_ToonOverrideBit_Albedo		préfixe commun retiré : Toon_O
+NKRenderer	enumerator	nkentseu::renderer::NkToonOverrideBit::NK_TOON_O_SHADOW_TH	NK_ToonOverrideBit_Shadow_Th		préfixe commun retiré : Toon_O
+NKRenderer	enumerator	nkentseu::renderer::NkToonOverrideBit::NK_TOON_O_SHADOW_SMOOTH	NK_ToonOverrideBit_Shadow_Smooth		préfixe commun retiré : Toon_O
+NKRenderer	enumerator	nkentseu::renderer::NkToonOverrideBit::NK_TOON_O_SHADOW_COLOR	NK_ToonOverrideBit_Shadow_Color		préfixe commun retiré : Toon_O
+NKRenderer	enumerator	nkentseu::renderer::NkToonOverrideBit::NK_TOON_O_OUTLINE	NK_ToonOverrideBit_Outline		préfixe commun retiré : Toon_O
+NKRenderer	enumerator	nkentseu::renderer::NkToonOverrideBit::NK_TOON_O_RIM	NK_ToonOverrideBit_Rim		préfixe commun retiré : Toon_O
+NKRenderer	enumerator	nkentseu::renderer::NkToonOverrideBit::NK_TOON_O_SPEC	NK_ToonOverrideBit_Spec		préfixe commun retiré : Toon_O
+NKRenderer	enumerator	nkentseu::renderer::NkToonOverrideBit::NK_TOON_O_MATCAP	NK_ToonOverrideBit_Matcap		préfixe commun retiré : Toon_O
+NKRenderer	enumerator	nkentseu::renderer::NkToonOverrideBit::NK_TOON_O_BANDS	NK_ToonOverrideBit_Bands		préfixe commun retiré : Toon_O
+NKRenderer	enumerator	nkentseu::renderer::NkToonOverrideBit::NK_TOON_O_DESSIN	NK_ToonOverrideBit_Dessin		préfixe commun retiré : Toon_O
+NKRenderer	enumerator	nkentseu::renderer::NkMatiere::NK_MATIERE_PLASTIQUE	NK_Matiere_Plastique		
+NKRenderer	enumerator	nkentseu::renderer::NkMatiere::NK_MATIERE_METAL	NK_Matiere_Metal		
+NKRenderer	enumerator	nkentseu::renderer::NkMatiere::NK_MATIERE_PEAU	NK_Matiere_Peau		
+NKRenderer	enumerator	nkentseu::renderer::NkMatiere::NK_MATIERE_TISSU	NK_Matiere_Tissu		
+NKRenderer	enumerator	nkentseu::renderer::NkRenderStyle::NK_STYLE_REALISTE	NK_RenderStyle_Realiste		préfixe commun retiré : Style
+NKRenderer	enumerator	nkentseu::renderer::NkRenderStyle::NK_STYLE_CARTOON	NK_RenderStyle_Cartoon		préfixe commun retiré : Style
+NKRenderer	enumerator	nkentseu::renderer::NkRenderStyle::NK_STYLE_RIHEN	NK_RenderStyle_Rihen		préfixe commun retiré : Style
+NKRenderer	enumerator	nkentseu::renderer::NkCreaturePoids::Nk_CreaturePoids_Construction	NK_CreaturePoids_Construction		
+NKRenderer	enumerator	nkentseu::renderer::NkCreaturePoids::Nk_CreaturePoids_Rigide	NK_CreaturePoids_Rigide		
+NKRenderer	enumerator	nkentseu::renderer::NkCreatureSkinning::Nk_CreatureSkinning_QuaternionsDuaux	NK_CreatureSkinning_Quaternions_Duaux		
+NKRenderer	enumerator	nkentseu::renderer::NkCreatureSkinning::Nk_CreatureSkinning_Lineaire	NK_CreatureSkinning_Lineaire		
+NKRenderer	enumerator	nkentseu::renderer::LireSceneInterne()::NkSceneSection::Nk_SceneSection_Entete	NK_SceneSection_Entete	kernel/runtime/nkrenderer/src/nkrenderer/mesh/nkcreaturescene.cpp	
+NKRenderer	enumerator	nkentseu::renderer::LireSceneInterne()::NkSceneSection::Nk_SceneSection_Squelette	NK_SceneSection_Squelette	kernel/runtime/nkrenderer/src/nkrenderer/mesh/nkcreaturescene.cpp	
+NKRenderer	enumerator	nkentseu::renderer::LireSceneInterne()::NkSceneSection::Nk_SceneSection_Forme	NK_SceneSection_Forme	kernel/runtime/nkrenderer/src/nkrenderer/mesh/nkcreaturescene.cpp	
+NKRenderer	enumerator	nkentseu::renderer::LireSceneInterne()::NkSceneSection::Nk_SceneSection_Volumes	NK_SceneSection_Volumes	kernel/runtime/nkrenderer/src/nkrenderer/mesh/nkcreaturescene.cpp	
+NKRenderer	enumerator	nkentseu::renderer::NkEditMesh::DeleteMode::Faces	NK_DeleteMode_Faces		
+NKRenderer	enumerator	nkentseu::renderer::NkEditMesh::DeleteMode::Edges	NK_DeleteMode_Edges		
+NKRenderer	enumerator	nkentseu::renderer::NkEditMesh::DeleteMode::Verts	NK_DeleteMode_Verts		
+NKRenderer	enumerator	nkentseu::renderer::NkExtrudeParams::Direction::Region	NK_Direction_Region		
+NKRenderer	enumerator	nkentseu::renderer::NkExtrudeParams::Direction::AlongNormals	NK_Direction_Along_Normals		
+NKRenderer	enumerator	nkentseu::renderer::NkExtrudeParams::Direction::ToCursor	NK_Direction_To_Cursor		
+NKRenderer	enumerator	nkentseu::renderer::NkMergeParams::Mode::Center	NK_Mode_Center		
+NKRenderer	enumerator	nkentseu::renderer::NkMergeParams::Mode::First	NK_Mode_First		
+NKRenderer	enumerator	nkentseu::renderer::NkMergeParams::Mode::Last	NK_Mode_Last		
+NKRenderer	enumerator	nkentseu::renderer::NkMergeParams::Mode::AtCursor	NK_Mode_At_Cursor		
+NKRenderer	enumerator	nkentseu::renderer::NkMergeParams::Mode::Collapse	NK_Mode_Collapse		
+NKRenderer	enumerator	nkentseu::renderer::NkMergeParams::Mode::ByDistance	NK_Mode_By_Distance		
+NKRenderer	enumerator	nkentseu::renderer::NkMeshEditOp::None	NK_MeshEditOp_None		
+NKRenderer	enumerator	nkentseu::renderer::NkMeshEditOp::Extrude	NK_MeshEditOp_Extrude		
+NKRenderer	enumerator	nkentseu::renderer::NkMeshEditOp::Delete	NK_MeshEditOp_Delete		
+NKRenderer	enumerator	nkentseu::renderer::NkMeshEditOp::Merge	NK_MeshEditOp_Merge		
+NKRenderer	enumerator	nkentseu::renderer::NkMeshEditOp::MakeFace	NK_MeshEditOp_Make_Face		
+NKRenderer	enumerator	nkentseu::renderer::NkMeshEditOp::Subdivide	NK_MeshEditOp_Subdivide		
+NKRenderer	enumerator	nkentseu::renderer::NkMeshEditOp::LoopCut	NK_MeshEditOp_Loop_Cut		
+NKRenderer	enumerator	nkentseu::renderer::NkMeshEditOp::Bisect	NK_MeshEditOp_Bisect		
+NKRenderer	enumerator	nkentseu::renderer::NkMeshEditOp::Move	NK_MeshEditOp_Move		
+NKRenderer	enumerator	nkentseu::renderer::NkMeshEditOp::ExtrudeVerts	NK_MeshEditOp_Extrude_Verts		
+NKRenderer	enumerator	nkentseu::renderer::NkMeshEditOp::ExtrudeEdges	NK_MeshEditOp_Extrude_Edges		
+NKRenderer	enumerator	nkentseu::renderer::NkMeshEditOp::Bevel	NK_MeshEditOp_Bevel		
+NKRenderer	enumerator	nkentseu::renderer::NkMeshEditOp::Inset	NK_MeshEditOp_Inset		
+NKRenderer	enumerator	nkentseu::renderer::NkMeshEditOp::EdgeSplit	NK_MeshEditOp_Edge_Split		
+NKRenderer	enumerator	nkentseu::renderer::NkMeshEditOp::Spin	NK_MeshEditOp_Spin		
+NKRenderer	enumerator	nkentseu::renderer::NkMeshEditOp::Dissolve	NK_MeshEditOp_Dissolve		
+NKRenderer	enumerator	nkentseu::renderer::NkMeshEditOp::ToSphere	NK_MeshEditOp_To_Sphere		
+NKRenderer	enumerator	nkentseu::renderer::NkMeshEditOp::ShrinkFatten	NK_MeshEditOp_Shrink_Fatten		
+NKRenderer	enumerator	nkentseu::renderer::NkMeshEditOp::DeleteEdges	NK_MeshEditOp_Delete_Edges		
+NKRenderer	enumerator	nkentseu::renderer::NkMeshEditOp::DeleteVerts	NK_MeshEditOp_Delete_Verts		
+NKRenderer	enumerator	nkentseu::renderer::NkMeshEditOp::Sculpt	NK_MeshEditOp_Sculpt		
+NKRenderer	enumerator	nkentseu::renderer::NkMeshEditOp::MaskAll	NK_MeshEditOp_Mask_All		
+NKRenderer	enumerator	nkentseu::renderer::NkMeshEditOp::SculptTransform	NK_MeshEditOp_Sculpt_Transform		
+NKRenderer	enumerator	nkentseu::renderer::NkMeshEditOp::NettoyerIsoles	NK_MeshEditOp_Nettoyer_Isoles		
+NKRenderer	enumerator	nkentseu::renderer::NkMeshEditOp::LisserAretes	NK_MeshEditOp_Lisser_Aretes		
+NKRenderer	enumerator	nkentseu::renderer::NkMeshEditOp::ProjeterSurface	NK_MeshEditOp_Projeter_Surface		
+NKRenderer	enumerator	nkentseu::renderer::NkModParamType::Nk_ModParamType_Bool	NK_ModParamType_Bool		
+NKRenderer	enumerator	nkentseu::renderer::NkModParamType::Nk_ModParamType_Int	NK_ModParamType_Int		
+NKRenderer	enumerator	nkentseu::renderer::NkModParamType::Nk_ModParamType_Float	NK_ModParamType_Float		
+NKRenderer	enumerator	nkentseu::renderer::NkModParamType::Nk_ModParamType_Vec3	NK_ModParamType_Vec3		
+NKRenderer	enumerator	nkentseu::renderer::NkModifierType::Mirror	NK_ModifierType_Mirror		
+NKRenderer	enumerator	nkentseu::renderer::NkModifierType::Array	NK_ModifierType_Array		
+NKRenderer	enumerator	nkentseu::renderer::NkModifierType::Subsurf	NK_ModifierType_Subsurf		
+NKRenderer	enumerator	nkentseu::renderer::NkModifierType::Solidify	NK_ModifierType_Solidify		
+NKRenderer	enumerator	nkentseu::renderer::NkModifierType::Triangulate	NK_ModifierType_Triangulate		
+NKRenderer	enumerator	nkentseu::renderer::NkModifierType::Weld	NK_ModifierType_Weld		
+NKRenderer	enumerator	nkentseu::renderer::NkModifierType::Bevel	NK_ModifierType_Bevel		
+NKRenderer	enumerator	nkentseu::renderer::NkModifierType::Screw	NK_ModifierType_Screw		
+NKRenderer	enumerator	nkentseu::renderer::NkModifierType::EdgeSplit	NK_ModifierType_Edge_Split		
+NKRenderer	enumerator	nkentseu::renderer::NkModifierType::Decimate	NK_ModifierType_Decimate		
+NKRenderer	enumerator	nkentseu::renderer::NkModifierType::Build	NK_ModifierType_Build		
+NKRenderer	enumerator	nkentseu::renderer::NkModifierType::Mask	NK_ModifierType_Mask		
+NKRenderer	enumerator	nkentseu::renderer::NkModifierType::Cast	NK_ModifierType_Cast		
+NKRenderer	enumerator	nkentseu::renderer::NkModifierType::SimpleDeform	NK_ModifierType_Simple_Deform		
+NKRenderer	enumerator	nkentseu::renderer::NkModifierType::Smooth	NK_ModifierType_Smooth		
+NKRenderer	enumerator	nkentseu::renderer::NkModifierType::Wave	NK_ModifierType_Wave		
+NKRenderer	enumerator	nkentseu::renderer::NkModifierType::SmoothByAngle	NK_ModifierType_Smooth_By_Angle		
+NKRenderer	enumerator	nkentseu::renderer::NkProportionalParams::Falloff::Smooth	NK_Falloff_Smooth		
+NKRenderer	enumerator	nkentseu::renderer::NkProportionalParams::Falloff::Sphere	NK_Falloff_Sphere		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkProportionalParams::Falloff::Root	NK_Falloff_Root		
+NKRenderer	enumerator	nkentseu::renderer::NkProportionalParams::Falloff::Sharp	NK_Falloff_Sharp		
+NKRenderer	enumerator	nkentseu::renderer::NkProportionalParams::Falloff::Linear	NK_Falloff_Linear		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkProportionalParams::Falloff::Constant	NK_Falloff_Constant		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkGLTFInterp::LINEAR	NK_GLTFInterp_Linear		
+NKRenderer	enumerator	nkentseu::renderer::NkGLTFInterp::STEP	NK_GLTFInterp_Step		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkGLTFInterp::CUBICSPLINE	NK_GLTFInterp_Cubicspline		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkGLTFPath::TRANSLATION	NK_GLTFPath_Translation		
+NKRenderer	enumerator	nkentseu::renderer::NkGLTFPath::ROTATION	NK_GLTFPath_Rotation		
+NKRenderer	enumerator	nkentseu::renderer::NkGLTFPath::SCALE	NK_GLTFPath_Scale		
+NKRenderer	enumerator	nkentseu::renderer::NkGLTFPath::WEIGHTS	NK_GLTFPath_Weights		
+NKRenderer	enumerator	nkentseu::renderer::NkFamilleLiaison::Fixe	NK_FamilleLiaison_Fixe		
+NKRenderer	enumerator	nkentseu::renderer::NkFamilleLiaison::Charniere	NK_FamilleLiaison_Charniere		
+NKRenderer	enumerator	nkentseu::renderer::NkFamilleLiaison::Glissiere	NK_FamilleLiaison_Glissiere		
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::NkR32Genre::Nk_R32Genre_Partie	NK_R32Genre_Partie	kernel/runtime/nkrenderer/src/nkrenderer/mesh/nkmeshr32.cpp	
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::NkR32Genre::Nk_R32Genre_Adresse	NK_R32Genre_Adresse	kernel/runtime/nkrenderer/src/nkrenderer/mesh/nkmeshr32.cpp	
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::NkR32Genre::Nk_R32Genre_Critere	NK_R32Genre_Critere	kernel/runtime/nkrenderer/src/nkrenderer/mesh/nkmeshr32.cpp	
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::NkR32Genre::Nk_R32Genre_Groupe	NK_R32Genre_Groupe	kernel/runtime/nkrenderer/src/nkrenderer/mesh/nkmeshr32.cpp	
+NKRenderer	enumerator	nkentseu::renderer::NkR32Auteur::Nk_R32Auteur_Humain	NK_R32Auteur_Humain		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Auteur::Nk_R32Auteur_Auto	NK_R32Auteur_Auto		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Auteur::Nk_R32Auteur_Ia	NK_R32Auteur_Ia		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Cause::Nk_R32Cause_Aucune	NK_R32Cause_Aucune		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Cause::Nk_R32Cause_OsDisparu	NK_R32Cause_OS_Disparu		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Cause::Nk_R32Cause_RenommageAConfirmer	NK_R32Cause_Renommage_A_Confirmer		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Cause::Nk_R32Cause_RenommageRefuse	NK_R32Cause_Renommage_Refuse		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Cause::Nk_R32Cause_ReferenceChangeeHorsVersion	NK_R32Cause_Reference_Changee_Hors_Version		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Cause::Nk_R32Cause_CibleVide	NK_R32Cause_Cible_Vide		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Cause::Nk_R32Cause_DesignationInconnue	NK_R32Cause_Designation_Inconnue		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Cause::Nk_R32Cause_DesignationPasEnG0	NK_R32Cause_Designation_Pas_En_G0		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Cause::Nk_R32Cause_GroupeInconnu	NK_R32Cause_Groupe_Inconnu		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Cause::Nk_R32Cause_OperationEchouee	NK_R32Cause_Operation_Echouee		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Cause::Nk_R32Cause_RejeuInterrompu	NK_R32Cause_Rejeu_Interrompu		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Lieu::Nk_R32Lieu_Tube	NK_R32Lieu_Tube		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Lieu::Nk_R32Lieu_BoutDebut	NK_R32Lieu_Bout_Debut		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Lieu::Nk_R32Lieu_BoutFin	NK_R32Lieu_Bout_Fin		
+NKRenderer	enumerator	nkentseu::renderer::NkR32LigneeType::Nk_R32LigneeType_Renomme	NK_R32LigneeType_Renomme		
+NKRenderer	enumerator	nkentseu::renderer::NkR32LigneeType::Nk_R32LigneeType_Coupe	NK_R32LigneeType_Coupe		
+NKRenderer	enumerator	nkentseu::renderer::NkR32LigneeType::Nk_R32LigneeType_Fusion	NK_R32LigneeType_Fusion		
+NKRenderer	enumerator	nkentseu::renderer::NkR32LigneeType::Nk_R32LigneeType_Reoriente	NK_R32LigneeType_Reoriente		
+NKRenderer	enumerator	nkentseu::renderer::NkR32LigneeType::Nk_R32LigneeType_Supprime	NK_R32LigneeType_Supprime		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Role::Nk_R32Role_Base	NK_R32Role_Base		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Role::Nk_R32Role_Bout	NK_R32Role_Bout		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Role::Nk_R32Role_Flanc	NK_R32Role_Flanc		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Statut::Nk_R32Statut_Appliquee	NK_R32Statut_Appliquee		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Statut::Nk_R32Statut_Reportee	NK_R32Statut_Reportee		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Statut::Nk_R32Statut_Orpheline	NK_R32Statut_Orpheline		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Statut::Nk_R32Statut_AConfirmer	NK_R32Statut_A_Confirmer		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Verbe::Nk_R32Verbe_Extruder	NK_R32Verbe_Extruder		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Verbe::Nk_R32Verbe_Deplacer	NK_R32Verbe_Deplacer		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Verbe::Nk_R32Verbe_Echelle	NK_R32Verbe_Echelle		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Verbe::Nk_R32Verbe_Inserer	NK_R32Verbe_Inserer		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Verbe::Nk_R32Verbe_Supprimer	NK_R32Verbe_Supprimer		
+NKRenderer	enumerator	nkentseu::renderer::NkVertexAttr::NK_POSITION	NK_VertexAttr_Position		
+NKRenderer	enumerator	nkentseu::renderer::NkVertexAttr::NK_NORMAL	NK_VertexAttr_Normal		
+NKRenderer	enumerator	nkentseu::renderer::NkVertexAttr::NK_TANGENT	NK_VertexAttr_Tangent		
+NKRenderer	enumerator	nkentseu::renderer::NkVertexAttr::NK_BITANGENT	NK_VertexAttr_Bitangent		
+NKRenderer	enumerator	nkentseu::renderer::NkVertexAttr::NK_COLOR	NK_VertexAttr_Color		
+NKRenderer	enumerator	nkentseu::renderer::NkVertexAttr::NK_TEXCOORD0	NK_VertexAttr_Texcoord_0		
+NKRenderer	enumerator	nkentseu::renderer::NkVertexAttr::NK_TEXCOORD1	NK_VertexAttr_Texcoord_1		
+NKRenderer	enumerator	nkentseu::renderer::NkVertexAttr::NK_JOINTS	NK_VertexAttr_Joints		
+NKRenderer	enumerator	nkentseu::renderer::NkVertexAttr::NK_WEIGHTS	NK_VertexAttr_Weights		
+NKRenderer	enumerator	nkentseu::renderer::NkVertexAttr::NK_CUSTOM	NK_VertexAttr_Custom		
+NKRenderer	enumerator	nkentseu::renderer::NkVertexFmt::NK_F1	NK_VertexFmt_F1		
+NKRenderer	enumerator	nkentseu::renderer::NkVertexFmt::NK_F2	NK_VertexFmt_F2		
+NKRenderer	enumerator	nkentseu::renderer::NkVertexFmt::NK_F3	NK_VertexFmt_F3		
+NKRenderer	enumerator	nkentseu::renderer::NkVertexFmt::NK_F4	NK_VertexFmt_F4		
+NKRenderer	enumerator	nkentseu::renderer::NkVertexFmt::NK_U8x4_NORM	NK_VertexFmt_U8_X4_Norm		
+NKRenderer	enumerator	nkentseu::renderer::NkVertexFmt::NK_U16x4	NK_VertexFmt_U16_X4		
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::PlyType::PT_CHAR	NK_PlyType_Char	kernel/runtime/nkrenderer/src/nkrenderer/mesh/nkplyloader.cpp	sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::PlyType::PT_UCHAR	NK_PlyType_Uchar	kernel/runtime/nkrenderer/src/nkrenderer/mesh/nkplyloader.cpp	sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::PlyType::PT_SHORT	NK_PlyType_Short	kernel/runtime/nkrenderer/src/nkrenderer/mesh/nkplyloader.cpp	sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::PlyType::PT_USHORT	NK_PlyType_Ushort	kernel/runtime/nkrenderer/src/nkrenderer/mesh/nkplyloader.cpp	sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::PlyType::PT_INT	NK_PlyType_Int	kernel/runtime/nkrenderer/src/nkrenderer/mesh/nkplyloader.cpp	sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::PlyType::PT_UINT	NK_PlyType_Uint	kernel/runtime/nkrenderer/src/nkrenderer/mesh/nkplyloader.cpp	sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::PlyType::PT_FLOAT	NK_PlyType_Float	kernel/runtime/nkrenderer/src/nkrenderer/mesh/nkplyloader.cpp	sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::PlyType::PT_DOUBLE	NK_PlyType_Double	kernel/runtime/nkrenderer/src/nkrenderer/mesh/nkplyloader.cpp	sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::PlyType::PT_NONE	NK_PlyType_None	kernel/runtime/nkrenderer/src/nkrenderer/mesh/nkplyloader.cpp	sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkTerrainStatut::NK_OK	NK_TerrainStatut_OK		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkTerrainStatut::NK_IMAGE_INVALIDE	NK_TerrainStatut_Image_Invalide		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkTerrainStatut::NK_IMAGE_TROP_PETITE	NK_TerrainStatut_Image_Trop_Petite		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkTerrainStatut::NK_CANAL_ABSENT	NK_TerrainStatut_Canal_Absent		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkTerrainStatut::NK_FORMAT_INCONNU	NK_TerrainStatut_Format_Inconnu		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkSableStatut::NK_OK	NK_SableStatut_OK		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkSableStatut::NK_CHAMP_INVALIDE	NK_SableStatut_Champ_Invalide		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkSableStatut::NK_DIMENSIONS_INCOMPATIBLES	NK_SableStatut_Dimensions_Incompatibles		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkSableStatut::NK_PARAMETRE_HORS_DOMAINE	NK_SableStatut_Parametre_Hors_Domaine		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkTerrainCouche::NK_TERRAIN_HERBE	NK_TerrainCouche_Herbe		préfixe commun retiré : Terrain
+NKRenderer	enumerator	nkentseu::renderer::NkTerrainCouche::NK_TERRAIN_TERRE	NK_TerrainCouche_Terre		préfixe commun retiré : Terrain
+NKRenderer	enumerator	nkentseu::renderer::NkTerrainCouche::NK_TERRAIN_ROCHE	NK_TerrainCouche_Roche		préfixe commun retiré : Terrain
+NKRenderer	enumerator	nkentseu::renderer::NkTerrainCouche::NK_TERRAIN_NEIGE	NK_TerrainCouche_Neige		préfixe commun retiré : Terrain
+NKRenderer	enumerator	nkentseu::renderer::NkUVRefus::Aucun	NK_UVRefus_Aucun		
+NKRenderer	enumerator	nkentseu::renderer::NkUVRefus::MaillageVide	NK_UVRefus_Maillage_Vide		
+NKRenderer	enumerator	nkentseu::renderer::NkUVRefus::IlotNonDisque	NK_UVRefus_Ilot_Non_Disque		
+NKRenderer	enumerator	nkentseu::renderer::NkUVRefus::AreteNonManifold	NK_UVRefus_Arete_Non_Manifold		
+NKRenderer	enumerator	nkentseu::renderer::NkUVRefus::SolveurNonConverge	NK_UVRefus_Solveur_Non_Converge		
+NKRenderer	enumerator	nkentseu::renderer::NkUVRefus::CoinsSoudes	NK_UVRefus_Coins_Soudes		
+NKRenderer	enumerator	nkentseu::renderer::NkShaderStage::NK_VERTEX	NK_ShaderStage_Vertex		
+NKRenderer	enumerator	nkentseu::renderer::NkShaderStage::NK_FRAGMENT	NK_ShaderStage_Fragment		
+NKRenderer	enumerator	nkentseu::renderer::NkShaderStage::NK_GEOMETRY	NK_ShaderStage_Geometry		
+NKRenderer	enumerator	nkentseu::renderer::NkShaderStage::NK_COMPUTE	NK_ShaderStage_Compute		
+NKRenderer	enumerator	nkentseu::renderer::NkShaderStage::NK_TESS_CTRL	NK_ShaderStage_Tess_Ctrl		
+NKRenderer	enumerator	nkentseu::renderer::NkShaderStage::NK_TESS_EVAL	NK_ShaderStage_Tess_Eval		
+NKRenderer	enumerator	nkentseu::renderer::NkShaderStage::NK_MESH	NK_ShaderStage_Mesh		
+NKRenderer	enumerator	nkentseu::renderer::NkShaderStage::NK_TASK	NK_ShaderStage_Task		
+NKRenderer	enumerator	nkentseu::renderer::NkStreamState::NK_UNLOADED	NK_StreamState_Unloaded		
+NKRenderer	enumerator	nkentseu::renderer::NkStreamState::NK_PENDING	NK_StreamState_Pending		
+NKRenderer	enumerator	nkentseu::renderer::NkStreamState::NK_LOADING	NK_StreamState_Loading		
+NKRenderer	enumerator	nkentseu::renderer::NkStreamState::NK_RESIDENT	NK_StreamState_Resident		
+NKRenderer	enumerator	nkentseu::renderer::NkStreamState::NK_EVICTING	NK_StreamState_Evicting		
+NKRenderer	enumerator	nkentseu::renderer::NkAIChannel::NK_AI_NONE	NK_AIChannel_None		préfixe commun retiré : AI
+NKRenderer	enumerator	nkentseu::renderer::NkAIChannel::NK_AI_COLOR	NK_AIChannel_Color		préfixe commun retiré : AI
+NKRenderer	enumerator	nkentseu::renderer::NkAIChannel::NK_AI_DEPTH	NK_AIChannel_Depth		préfixe commun retiré : AI
+NKRenderer	enumerator	nkentseu::renderer::NkAIChannel::NK_AI_NORMAL	NK_AIChannel_Normal		préfixe commun retiré : AI
+NKRenderer	enumerator	nkentseu::renderer::NkAIChannel::NK_AI_ALBEDO	NK_AIChannel_Albedo		préfixe commun retiré : AI
+NKRenderer	enumerator	nkentseu::renderer::NkAIChannel::NK_AI_MOTION	NK_AIChannel_Motion		préfixe commun retiré : AI
+NKRenderer	enumerator	nkentseu::renderer::NkAIChannel::NK_AI_INSTANCE_ID	NK_AIChannel_Instance_ID		préfixe commun retiré : AI
+NKRenderer	enumerator	nkentseu::renderer::NkAIChannel::NK_AI_CUSTOM	NK_AIChannel_Custom		préfixe commun retiré : AI
+NKRenderer	enumerator	nkentseu::renderer::NkAIDataFormat::NK_AI_UINT8	NK_AIDataFormat_Uint8		préfixe commun retiré : AI
+NKRenderer	enumerator	nkentseu::renderer::NkAIDataFormat::NK_AI_FP16	NK_AIDataFormat_FP16		préfixe commun retiré : AI
+NKRenderer	enumerator	nkentseu::renderer::NkAIDataFormat::NK_AI_FP32	NK_AIDataFormat_FP32		préfixe commun retiré : AI
+NKRenderer	enumerator	nkentseu::renderer::NkCullResult::NK_VISIBLE	NK_CullResult_Visible		
+NKRenderer	enumerator	nkentseu::renderer::NkCullResult::NK_CULLED_FRUSTUM	NK_CullResult_Culled_Frustum		
+NKRenderer	enumerator	nkentseu::renderer::NkCullResult::NK_CULLED_OCCLUSION	NK_CullResult_Culled_Occlusion		
+NKRenderer	enumerator	nkentseu::renderer::NkCullResult::NK_CULLED_DISTANCE	NK_CullResult_Culled_Distance		
+NKRenderer	enumerator	nkentseu::renderer::NkCullResult::NK_CULLED_BACKFACE	NK_CullResult_Culled_Backface		
+NKRenderer	enumerator	nkentseu::renderer::NkDenoiserBackend::NK_DENOISE_OIDN	NK_DenoiserBackend_OIDN		préfixe commun retiré : Denoise ; sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkDenoiserBackend::NK_DENOISE_NRD	NK_DenoiserBackend_NRD		préfixe commun retiré : Denoise ; sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkDenoiserBackend::NK_DENOISE_SPATIAL	NK_DenoiserBackend_Spatial		préfixe commun retiré : Denoise
+NKRenderer	enumerator	nkentseu::renderer::NkDenoiserBackend::NK_DENOISE_TAA	NK_DenoiserBackend_TAA		préfixe commun retiré : Denoise
+NKRenderer	enumerator	nkentseu::renderer::NkDenoiserBackend::NK_DENOISE_AUTO	NK_DenoiserBackend_Auto		préfixe commun retiré : Denoise
+NKRenderer	enumerator	nkentseu::renderer::NkNRDMode::NK_NRD_REBLUR	NK_NRDMode_Reblur		préfixe commun retiré : Nrd
+NKRenderer	enumerator	nkentseu::renderer::NkNRDMode::NK_NRD_RELAX	NK_NRDMode_Relax		préfixe commun retiré : Nrd
+NKRenderer	enumerator	nkentseu::renderer::NkNRDMode::NK_NRD_SIGMA	NK_NRDMode_Sigma		préfixe commun retiré : Nrd
+NKRenderer	enumerator	nkentseu::renderer::NkEmotion::NK_EMOTION_NEUTRAL	NK_Emotion_Neutral		
+NKRenderer	enumerator	nkentseu::renderer::NkEmotion::NK_EMOTION_JOY	NK_Emotion_Joy		
+NKRenderer	enumerator	nkentseu::renderer::NkEmotion::NK_EMOTION_SADNESS	NK_Emotion_Sadness		
+NKRenderer	enumerator	nkentseu::renderer::NkEmotion::NK_EMOTION_ANGER	NK_Emotion_Anger		
+NKRenderer	enumerator	nkentseu::renderer::NkEmotion::NK_EMOTION_FEAR	NK_Emotion_Fear		
+NKRenderer	enumerator	nkentseu::renderer::NkEmotion::NK_EMOTION_SURPRISE	NK_Emotion_Surprise		
+NKRenderer	enumerator	nkentseu::renderer::NkEmotion::NK_EMOTION_DISGUST	NK_Emotion_Disgust		
+NKRenderer	enumerator	nkentseu::renderer::NkEmotion::NK_EMOTION_COUNT	NK_Emotion_Count		
+NKRenderer	enumerator	nkentseu::renderer::NkEnvSource::NK_ENV_PROCEDURAL	NK_EnvSource_Procedural		préfixe commun retiré : Env
+NKRenderer	enumerator	nkentseu::renderer::NkEnvSource::NK_ENV_HDR_FILE	NK_EnvSource_HDR_File		préfixe commun retiré : Env
+NKRenderer	enumerator	nkentseu::renderer::NkEnvSource::NK_ENV_NONE	NK_EnvSource_None		préfixe commun retiré : Env
+NKRenderer	enumerator	nkentseu::renderer::NkSkyModel::NK_SKY_GRADIENT	NK_SkyModel_Gradient		préfixe commun retiré : Sky
+NKRenderer	enumerator	nkentseu::renderer::NkSkyModel::NK_SKY_PHYSICAL	NK_SkyModel_Physical		préfixe commun retiré : Sky
+NKRenderer	enumerator	nkentseu::renderer::NkSkyModel::NK_SKY_ATMOSPHERE	NK_SkyModel_Atmosphere		préfixe commun retiré : Sky
+NKRenderer	enumerator	nkentseu::renderer::NkSkyModel::NK_SKY_HOSEK	NK_SkyModel_Hosek		préfixe commun retiré : Sky
+NKRenderer	enumerator	nkentseu::renderer::NkSkyModel::NK_SKY_PRAGUE	NK_SkyModel_Prague		préfixe commun retiré : Sky
+NKRenderer	enumerator	nkentseu::renderer::NkSkyModel::NK_SKY_ALIEN	NK_SkyModel_Alien		préfixe commun retiré : Sky
+NKRenderer	enumerator	nkentseu::renderer::NkIKConstraintType::NK_FREE	NK_IKConstraintType_Free		
+NKRenderer	enumerator	nkentseu::renderer::NkIKConstraintType::NK_HINGE	NK_IKConstraintType_Hinge		
+NKRenderer	enumerator	nkentseu::renderer::NkIKConstraintType::NK_BALL_SOCKET	NK_IKConstraintType_Ball_Socket		
+NKRenderer	enumerator	nkentseu::renderer::NkIKConstraintType::NK_TWIST	NK_IKConstraintType_Twist		
+NKRenderer	enumerator	nkentseu::renderer::NkIKConstraintType::NK_PLANAR	NK_IKConstraintType_Planar		
+NKRenderer	enumerator	nkentseu::renderer::NkIKMethod::NK_TWO_BONE	NK_IKMethod_Two_Bone		
+NKRenderer	enumerator	nkentseu::renderer::NkIKMethod::NK_CCD	NK_IKMethod_CCD		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkIKMethod::NK_FABRIK	NK_IKMethod_Fabrik		
+NKRenderer	enumerator	nkentseu::renderer::NkIKMethod::NK_SPLINE	NK_IKMethod_Spline		
+NKRenderer	enumerator	nkentseu::renderer::NkIKMethod::NK_FBIK	NK_IKMethod_FBIK		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkBrushParse::NK_BRUSH_OK	NK_BrushParse_OK		préfixe commun retiré : Brush
+NKRenderer	enumerator	nkentseu::renderer::NkBrushParse::NK_BRUSH_ERR_MAGIC	NK_BrushParse_Err_Magic		préfixe commun retiré : Brush
+NKRenderer	enumerator	nkentseu::renderer::NkBrushParse::NK_BRUSH_ERR_VERSION	NK_BrushParse_Err_Version		préfixe commun retiré : Brush
+NKRenderer	enumerator	nkentseu::renderer::NkBrushParse::NK_BRUSH_ERR_NO_NAME	NK_BrushParse_Err_No_Name		préfixe commun retiré : Brush
+NKRenderer	enumerator	nkentseu::renderer::NkBrushParse::NK_BRUSH_ERR_UNKNOWN_OP	NK_BrushParse_Err_Unknown_Op		préfixe commun retiré : Brush
+NKRenderer	enumerator	nkentseu::renderer::NkBrushParse::NK_BRUSH_ERR_UNKNOWN_FALLOFF	NK_BrushParse_Err_Unknown_Falloff		préfixe commun retiré : Brush
+NKRenderer	enumerator	nkentseu::renderer::NkBrushParse::NK_BRUSH_ERR_BAD_NUMBER	NK_BrushParse_Err_Bad_Number		préfixe commun retiré : Brush
+NKRenderer	enumerator	nkentseu::renderer::NkBrushParse::NK_BRUSH_ERR_OUT_OF_RANGE	NK_BrushParse_Err_Out_Of_Range		préfixe commun retiré : Brush
+NKRenderer	enumerator	nkentseu::renderer::NkSculptFalloffKind::NK_FALLOFF_SMOOTH	NK_SculptFalloffKind_Smooth		préfixe commun retiré : Falloff
+NKRenderer	enumerator	nkentseu::renderer::NkSculptFalloffKind::NK_FALLOFF_LINEAR	NK_SculptFalloffKind_Linear		préfixe commun retiré : Falloff
+NKRenderer	enumerator	nkentseu::renderer::NkSculptFalloffKind::NK_FALLOFF_CONSTANT	NK_SculptFalloffKind_Constant		préfixe commun retiré : Falloff
+NKRenderer	enumerator	nkentseu::renderer::NkSculptFalloffKind::NK_FALLOFF_SHARP	NK_SculptFalloffKind_Sharp		préfixe commun retiré : Falloff
+NKRenderer	enumerator	nkentseu::renderer::NkSculptFalloffKind::NK_FALLOFF_SPHERE	NK_SculptFalloffKind_Sphere		préfixe commun retiré : Falloff
+NKRenderer	enumerator	nkentseu::renderer::NkSculptFalloffKind::NK_FALLOFF_COUNT	NK_SculptFalloffKind_Count		préfixe commun retiré : Falloff
+NKRenderer	enumerator	nkentseu::renderer::NkSculptOp::NK_SCULPT_OP_NORMAL	NK_SculptOp_Normal		
+NKRenderer	enumerator	nkentseu::renderer::NkSculptOp::NK_SCULPT_OP_SMOOTH	NK_SculptOp_Smooth		
+NKRenderer	enumerator	nkentseu::renderer::NkSculptOp::NK_SCULPT_OP_MASK	NK_SculptOp_Mask		
+NKRenderer	enumerator	nkentseu::renderer::NkSculptOp::NK_SCULPT_OP_COUNT	NK_SculptOp_Count		
+NKRenderer	enumerator	nkentseu::renderer::NkMatiereClasse::kMatEnduit	NK_MatiereClasse_Enduit		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkMatiereClasse::kMatBeton	NK_MatiereClasse_Beton		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkMatiereClasse::kMatPierre	NK_MatiereClasse_Pierre		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkMatiereClasse::kMatBois	NK_MatiereClasse_Bois		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkMatiereClasse::kMatCarrelage	NK_MatiereClasse_Carrelage		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkMatiereClasse::kMatMetal	NK_MatiereClasse_Metal		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkMatiereClasse::kMatFeuillage	NK_MatiereClasse_Feuillage		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkMatiereClasse::kMatHerbe	NK_MatiereClasse_Herbe		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkMatiereClasse::kMatCeramique	NK_MatiereClasse_Ceramique		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkMatiereClasse::kMatCuir	NK_MatiereClasse_Cuir		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkMatiereClasse::kMatPeinture	NK_MatiereClasse_Peinture		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkMatiereClasse::kMatVerre	NK_MatiereClasse_Verre		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkMatiereClasse::kMatEmissif	NK_MatiereClasse_Emissif		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkMatiereClasse::kMatTissu	NK_MatiereClasse_Tissu		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkMatiereClasse::kMatVelours	NK_MatiereClasse_Velours		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkMatiereClasse::kMatPlacage	NK_MatiereClasse_Placage		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkMatiereClasse::kMatClasses	NK_MatiereClasse_Classes		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkSculptBrushMode::NK_RAISE	NK_SculptBrushMode_Raise		
+NKRenderer	enumerator	nkentseu::renderer::NkSculptBrushMode::NK_LOWER	NK_SculptBrushMode_Lower		
+NKRenderer	enumerator	nkentseu::renderer::NkSculptBrushMode::NK_SMOOTH	NK_SculptBrushMode_Smooth		
+NKRenderer	enumerator	nkentseu::renderer::NkSculptBrushMode::NK_PINCH	NK_SculptBrushMode_Pinch		
+NKRenderer	enumerator	nkentseu::renderer::NkSculptBrushMode::NK_INFLATE	NK_SculptBrushMode_Inflate		
+NKRenderer	enumerator	nkentseu::renderer::NkSculptBrushMode::NK_FLATTEN	NK_SculptBrushMode_Flatten		
+NKRenderer	enumerator	nkentseu::renderer::NkSculptBrushMode::NK_MASK	NK_SculptBrushMode_Mask		
+NKRenderer	enumerator	nkentseu::renderer::NkSculptBrushMode::NK_PAINT	NK_SculptBrushMode_Paint		
+NKRenderer	enumerator	nkentseu::renderer::NkSculptBrushMode::NK_COUNT	NK_SculptBrushMode_Count		
+NKRenderer	enumerator	nkentseu::renderer::NkSculptFalloff::NK_SMOOTH	NK_SculptFalloff_Smooth		
+NKRenderer	enumerator	nkentseu::renderer::NkSculptFalloff::NK_LINEAR	NK_SculptFalloff_Linear		
+NKRenderer	enumerator	nkentseu::renderer::NkSculptFalloff::NK_CONSTANT	NK_SculptFalloff_Constant		
+NKRenderer	enumerator	nkentseu::renderer::NkSculptFalloff::NK_SHARP	NK_SculptFalloff_Sharp		
+NKRenderer	enumerator	nkentseu::renderer::NkSculptFalloff::NK_SPHERE	NK_SculptFalloff_Sphere		
+NKRenderer	enumerator	nkentseu::renderer::NkSculptFalloff::NK_COUNT	NK_SculptFalloff_Count		
+NKRenderer	enumerator	nkentseu::renderer::NkPostProcessStack::NkBlitCible::NK_VERS_ECRAN	NK_BlitCible_Ecran		préfixe commun retiré : Vers
+NKRenderer	enumerator	nkentseu::renderer::NkPostProcessStack::NkBlitCible::NK_VERS_CIBLE	NK_BlitCible_Cible		préfixe commun retiré : Vers
+NKRenderer	enumerator	nkentseu::renderer::NkRrLecture::Lue	NK_RrLecture_Lue		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLecture::Absente	NK_RrLecture_Absente		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLecture::Etrangere	NK_RrLecture_Etrangere		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLecture::Tronquee	NK_RrLecture_Tronquee		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLecture::AutreScene	NK_RrLecture_Autre_Scene		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLecture::SansReflets	NK_RrLecture_Sans_Reflets		
+NKRenderer	enumerator	nkentseu::renderer::NkRrOrigine::Rien	NK_RrOrigine_Rien		
+NKRenderer	enumerator	nkentseu::renderer::NkRrOrigine::Relue	NK_RrOrigine_Relue		
+NKRenderer	enumerator	nkentseu::renderer::NkRrOrigine::RelueAncien	NK_RrOrigine_Relue_Ancien		
+NKRenderer	enumerator	nkentseu::renderer::NkRrOrigine::Cuite	NK_RrOrigine_Cuite		
+NKRenderer	enumerator	nkentseu::renderer::NkRrOrigine::Refusee	NK_RrOrigine_Refusee		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLumiereVive::Cout::Comparer	NK_Cout_Comparer		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLumiereVive::Cout::Joindre	NK_Cout_Joindre		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLumiereVive::Cout::Grille	NK_Cout_Grille		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLumiereVive::Cout::Ouvrir	NK_Cout_Ouvrir		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLumiereVive::Cout::Sondes	NK_Cout_Sondes		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLumiereVive::Cout::Lier	NK_Cout_Lier		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLumiereVive::Cout::Lancer	NK_Cout_Lancer		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLumiereVive::Cout::Nombre	NK_Cout_Nombre		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkRrLumiereVive::Etape::Repos	NK_Etape_Repos		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLumiereVive::Etape::Cuisson	NK_Etape_Cuisson		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLumiereVive::Etape::Montee	NK_Etape_Montee		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLumiereVive::Moment::Vu	NK_Moment_Vu		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLumiereVive::Moment::Lancer	NK_Moment_Lancer		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLumiereVive::Moment::Injection	NK_Moment_Injection		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLumiereVive::Moment::Ciel	NK_Moment_Ciel		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLumiereVive::Moment::Faces	NK_Moment_Faces		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLumiereVive::Moment::Rebonds	NK_Moment_Rebonds		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLumiereVive::Moment::Sondes	NK_Moment_Sondes		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLumiereVive::Moment::Finie	NK_Moment_Finie		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLumiereVive::Moment::Montee	NK_Moment_Montee		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLumiereVive::Moment::Montree	NK_Moment_Montree		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLumiereVive::Moment::Nombre	NK_Moment_Nombre		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkRrNiveauImage::Complet	NK_RrNiveauImage_Complet		
+NKRenderer	enumerator	nkentseu::renderer::NkRrNiveauImage::Moyen	NK_RrNiveauImage_Moyen		
+NKRenderer	enumerator	nkentseu::renderer::NkRrNiveauImage::Telephone	NK_RrNiveauImage_Telephone		
+NKRenderer	enumerator	nkentseu::renderer::NkRrPartImage::kNkRrImagePost	NK_RrPartImage_Post		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkRrPartImage::kNkRrImageOmbres	NK_RrPartImage_Ombres		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkRrPartImage::kNkRrImageAmbiance	NK_RrPartImage_Ambiance		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkRrPartImage::kNkRrImageMatieres	NK_RrPartImage_Matieres		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkRrPartImage::kNkRrImageExpoLocale	NK_RrPartImage_Expo_Locale		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkRrPartImage::kNkRrImageCiel	NK_RrPartImage_Ciel		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkRrPartImage::kNkRrImageFond	NK_RrPartImage_Fond		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::NkRrPartImage::kNkRrImageTout	NK_RrPartImage_Tout		sigle ou préfixe repris à la main
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::Bande::Mode::Ecrire	NK_Mode_Ecrire	kernel/runtime/nkrenderer/src/nkrenderer/tools/realiste/nkscenerealiste.cpp	
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::Bande::Mode::Lire	NK_Mode_Lire	kernel/runtime/nkrenderer/src/nkrenderer/tools/realiste/nkscenerealiste.cpp	
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::Bande::Mode::Empreinte	NK_Mode_Empreinte	kernel/runtime/nkrenderer/src/nkrenderer/tools/realiste/nkscenerealiste.cpp	
+NKRenderer	enumerator	nkentseu::renderer::NkPlanarFaceMode::FRONT_ONLY	NK_PlanarFaceMode_Front_Only		
+NKRenderer	enumerator	nkentseu::renderer::NkPlanarFaceMode::BACK_ONLY	NK_PlanarFaceMode_Back_Only		
+NKRenderer	enumerator	nkentseu::renderer::NkPlanarFaceMode::BOTH	NK_PlanarFaceMode_Both		
+NKRenderer	enumerator	nkentseu::renderer::NkPCFMode::NONE	NK_PCFMode_None		
+NKRenderer	enumerator	nkentseu::renderer::NkPCFMode::PCF3x3	NK_PCFMode_PCF3_X3		
+NKRenderer	enumerator	nkentseu::renderer::NkPCFMode::PCF5x5	NK_PCFMode_PCF5_X5		
+NKRenderer	enumerator	nkentseu::renderer::NkPCFMode::POISSON	NK_PCFMode_Poisson		
+NKRenderer	enumerator	nkentseu::renderer::NkPCFMode::PCSS	NK_PCFMode_PCSS		
+NKRenderer	enumerator	nkentseu::renderer::NkVSMShadowQuality::NONE	NK_VSMShadowQuality_None		
+NKRenderer	enumerator	nkentseu::renderer::NkVSMShadowQuality::PCF3x3	NK_VSMShadowQuality_PCF3_X3		
+NKRenderer	enumerator	nkentseu::renderer::NkVSMShadowQuality::PCF5x5	NK_VSMShadowQuality_PCF5_X5		
+NKRenderer	enumerator	nkentseu::renderer::NkVSMShadowQuality::POISSON	NK_VSMShadowQuality_Poisson		
+NKRenderer	enumerator	nkentseu::renderer::NkVSMShadowQuality::PCSS	NK_VSMShadowQuality_PCSS		
+NKRenderer	enumerator	nkentseu::renderer::NkVSMSlotType::DIR_CASCADE	NK_VSMSlotType_Dir_Cascade		
+NKRenderer	enumerator	nkentseu::renderer::NkVSMSlotType::SPOT	NK_VSMSlotType_Spot		
+NKRenderer	enumerator	nkentseu::renderer::NkVSMSlotType::POINT_FACE	NK_VSMSlotType_Point_Face		
+NKRenderer	enumerator	nkentseu::renderer::NkFluidFluxLimiter::Ordre1	NK_FluidFluxLimiter_Ordre_1		
+NKRenderer	enumerator	nkentseu::renderer::NkFluidFluxLimiter::Aucun	NK_FluidFluxLimiter_Aucun		
+NKRenderer	enumerator	nkentseu::renderer::NkFluidFluxLimiter::MinMod	NK_FluidFluxLimiter_Min_Mod		
+NKRenderer	enumerator	nkentseu::renderer::NkFluidFluxLimiter::VanLeer	NK_FluidFluxLimiter_Van_Leer		
+NKRenderer	enumerator	nkentseu::renderer::NkFluidFluxLimiter::Superbee	NK_FluidFluxLimiter_Superbee		
+NKRenderer	enumerator	nkentseu::renderer::NkForceFieldType::NONE	NK_ForceFieldType_None		
+NKRenderer	enumerator	nkentseu::renderer::NkForceFieldType::UNIFORM	NK_ForceFieldType_Uniform		
+NKRenderer	enumerator	nkentseu::renderer::NkForceFieldType::VORTEX	NK_ForceFieldType_Vortex		
+NKRenderer	enumerator	nkentseu::renderer::NkForceFieldType::TURBULENCE	NK_ForceFieldType_Turbulence		
+NKRenderer	enumerator	nkentseu::renderer::NkForceFieldType::CURL	NK_ForceFieldType_Curl		
+NKRenderer	enumerator	nkentseu::renderer::NkEmitterShape::POINT	NK_EmitterShape_Point		
+NKRenderer	enumerator	nkentseu::renderer::NkEmitterShape::SPHERE	NK_EmitterShape_Sphere		
+NKRenderer	enumerator	nkentseu::renderer::NkEmitterShape::BOX	NK_EmitterShape_Box		
+NKRenderer	enumerator	nkentseu::renderer::NkEmitterShape::CONE	NK_EmitterShape_Cone		
+NKRenderer	enumerator	nkentseu::renderer::NkEmitterShape::DISK	NK_EmitterShape_Disk		
+NKRenderer	enumerator	nkentseu::renderer::NkEmitterShape::EDGE	NK_EmitterShape_Edge		
+NKRenderer	enumerator	nkentseu::renderer::NkSimTarget::AUTO	NK_SimTarget_Auto		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkSimTarget::CPU	NK_SimTarget_CPU		
+NKRenderer	enumerator	nkentseu::renderer::NkSimTarget::GPU	NK_SimTarget_GPU		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKRenderer	enumerator	nkentseu::renderer::NkVoxelBrushMode::NK_ADD	NK_VoxelBrushMode_Add		
+NKRenderer	enumerator	nkentseu::renderer::NkVoxelBrushMode::NK_SUB	NK_VoxelBrushMode_Sub		
+NKRenderer	enumerator	nkentseu::renderer::NkVoxelBrushMode::NK_PAINT	NK_VoxelBrushMode_Paint		
+NKRenderer	enumerator	nkentseu::renderer::NkVoxelBrushMode::NK_SMOOTH	NK_VoxelBrushMode_Smooth		
+NKRenderer	enumerator	nkentseu::renderer::NkVoxelBrushMode::NK_FLATTEN	NK_VoxelBrushMode_Flatten		
+NKRenderer	enumerator	nkentseu::renderer::NkVoxelBrushMode::NK_COUNT	NK_VoxelBrushMode_Count		
+NKRenderer	enumerator	nkentseu::renderer::NkVoxelFalloff::NK_SMOOTH	NK_VoxelFalloff_Smooth		
+NKRenderer	enumerator	nkentseu::renderer::NkVoxelFalloff::NK_LINEAR	NK_VoxelFalloff_Linear		
+NKRenderer	enumerator	nkentseu::renderer::NkVoxelFalloff::NK_CONSTANT	NK_VoxelFalloff_Constant		
+NKRenderer	enumerator	nkentseu::renderer::NkVoxelFalloff::NK_SPHERE	NK_VoxelFalloff_Sphere		
+NKRenderer	enumerator	nkentseu::renderer::NkVoxelFalloff::NK_COUNT	NK_VoxelFalloff_Count		
+NKRenderer	enumerator	nkentseu::renderer::NkVoxelForme::NK_VOXEL_FORME_BOITE	NK_VoxelForme_Boite		
+NKRenderer	enumerator	nkentseu::renderer::NkVoxelForme::NK_VOXEL_FORME_ELLIPSOIDE	NK_VoxelForme_Ellipsoide		

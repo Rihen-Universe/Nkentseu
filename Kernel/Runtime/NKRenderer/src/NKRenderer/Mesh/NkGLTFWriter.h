@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkGLTFWriter.h
+ * @brief L'écrivain glTF 2.0 binaire (.glb), le pendant de NkGLTFLoader : maillage riggé, poids et formes.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // FICHIER: NKRenderer/Mesh/NkGLTFWriter.h
@@ -29,6 +35,10 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief Une forme clé à écrire : son nom, un écart de position par sommet, des écarts de normale
+		 *        facultatifs et son poids par défaut.
+		 */
 		struct NkGLTFWriteMorph {
 				NkString name;
 				const math::NkVec3f *dPos = nullptr;	///< un delta par sommet (obligatoire)
@@ -36,10 +46,13 @@ namespace nkentseu {
 				float32 defaultWeight = 0.f;
 		};
 
-		/// (22/11/2026, nkavatar-p4) UN MAILLAGE DE PLUS, sous la MEME peau que le maillage principal : son noeud, son
-		/// materiau, sa texture de couleur facultative (un PNG, embarque tel quel dans le .glb). Les yeux, les dents, la
-		/// langue, les sourcils et les cils d'un personnage (NKAvatar) : « les yeux exportes dans le .glb ». Sans parties,
-		/// le fichier est celui d'avant, octet pour octet.
+		/**
+		 * @brief (22/11/2026, nkavatar-p4) UN MAILLAGE DE PLUS, sous la MEME peau que le maillage principal.
+		 *
+		 * Son noeud, son materiau, sa texture de couleur facultative (un PNG, embarque tel quel dans le .glb).
+		 * Les yeux, les dents, la langue, les sourcils et les cils d'un personnage (NKAvatar) : « les yeux
+		 * exportes dans le .glb ». Sans parties, le fichier est celui d'avant, octet pour octet.
+		 */
 		struct NkGLTFWritePart {
 				NkString name = NkString("Partie");
 				const math::NkVec3f *positions = nullptr;
@@ -57,6 +70,10 @@ namespace nkentseu {
 				bool doubleSided = false;
 		};
 
+		/**
+		 * @brief La description du .glb à écrire : le maillage principal, sa peau, ses formes clés et les
+		 *        maillages de plus.
+		 */
 		struct NkGLTFWriteDesc {
 				NkString name = NkString("Maillage");
 				const math::NkVec3f *positions = nullptr;
@@ -109,7 +126,13 @@ namespace nkentseu {
 				NkVector<NkGLTFWritePart> parts;
 		};
 
-		/// Ecrit un .glb. Rend faux et dit pourquoi (`why`) si rien n'est ecrit.
+		/**
+		 * @brief Ecrit un .glb.
+		 * @param path Le chemin du fichier à écrire.
+		 * @param d Ce qu'il faut écrire.
+		 * @param why Reçoit la raison si rien n'est écrit (peut être nul).
+		 * @return Faux si rien n'est ecrit.
+		 */
 		bool NkWriteGLB(const NkString &path, const NkGLTFWriteDesc &d, NkString *why = nullptr);
 
 	} // namespace renderer

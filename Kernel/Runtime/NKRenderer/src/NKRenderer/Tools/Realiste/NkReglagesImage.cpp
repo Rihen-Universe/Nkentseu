@@ -367,7 +367,7 @@ namespace nkentseu {
 		NkRendererConfig NkRrImageConfig(graphics::NkGraphicsApi api, uint32 largeur, uint32 hauteur) {
 			NkRendererConfig cfg = NkRendererConfig::ForGame(api, largeur, hauteur);
 			cfg.shadow.cascadeCount = 1;
-			cfg.Enable(NK_SS_OFFSCREEN);
+			cfg.Enable(NK_SubsystemFlags_Offscreen);
 			cfg.postProcess.ssao = false;
 			cfg.postProcess.ssaoCentreTexel = true;
 			// (22/12/2026, rendu-tr-socle-31) l'ombre de contact sous les objets poses (NkPostConfig::contact) : la SSAO a petit
@@ -423,9 +423,9 @@ namespace nkentseu {
 			NkRrReglagesImage d = demandee;
 			NkRrImageBorner(d);
 			NkRender3D *r3 = r->GetRender3D();
-			if (parts & kNkRrImagePost)
+			if (parts & NK_RrPartImage_Post)
 				r->SetPostConfig(d.post);
-			if (parts & kNkRrImageOmbres)
+			if (parts & NK_RrPartImage_Ombres)
 				if (auto *sh = r->GetShadow()) {
 					auto &c = sh->GetConfig();
 					c.normalBias = d.ombres.biaisNormal;
@@ -442,7 +442,7 @@ namespace nkentseu {
 						c.autoFitMax = {d.ombres.mx[0], d.ombres.mx[1], d.ombres.mx[2]};
 					}
 				}
-			if ((parts & kNkRrImageAmbiance) && r3) {
+			if ((parts & NK_RrPartImage_Ambiance) && r3) {
 				r3->SetIBLUseEnv(d.ibl);
 				r3->SetIBLColor({d.iblTeinte[0], d.iblTeinte[1], d.iblTeinte[2]});
 				r3->SetIBLStrength(d.iblForce);
@@ -450,20 +450,20 @@ namespace nkentseu {
 					r3->SetSkyboxEnabled(d.cielVisible);
 				r3->SetSkyIntensity(d.cielForce);
 			}
-			if ((parts & kNkRrImageMatieres) && r3) {
+			if ((parts & NK_RrPartImage_Matieres) && r3) {
 				r3->SetPoidsRefletF0(d.refletF0);
 				r3->SetTableBrdfTraceur(d.tableBrdfTraceur);
 			}
-			if (parts & kNkRrImageExpoLocale)
+			if (parts & NK_RrPartImage_Expo_Locale)
 				if (auto *pp = r->GetPostProcess()) {
 					if (d.expoLocaleForce >= 0.f)
 						pp->SetExpositionLocaleForce(d.expoLocaleForce);
 					else
 						pp->SetExpositionLocale(d.expoLocaleHautes, d.expoLocaleOmbres);
 				}
-			if (parts & kNkRrImageFond)
+			if (parts & NK_RrPartImage_Fond)
 				r->SetBackgroundColor({d.fond[0], d.fond[1], d.fond[2], 1.f});
-			if (parts & kNkRrImageCiel) {
+			if (parts & NK_RrPartImage_Ciel) {
 				if (r3)
 					{
 						NkSkyParams vu = d.ciel; // le ciel dessine : l'echelle de stockage ne vaut que pour les cubes
@@ -543,7 +543,7 @@ namespace nkentseu {
 			if (!d.soleilEclaire && !Mute("soleil"))
 				return false;
 			sortie = NkLightDesc{};
-			sortie.type = NkLightType::NK_DIRECTIONAL;
+			sortie.type = NkLightType::NK_LightType_Directional;
 			sortie.direction = d.ciel.sunDirection;
 			sortie.color = d.ciel.sunColor;
 			sortie.intensity = d.ciel.sunIntensity; // la meme echelle que le ciel : une seule unite pour les soleils
@@ -564,12 +564,12 @@ namespace nkentseu {
 		}
 
 		void NkRrImageNiveau(NkRrReglagesImage &d, NkRrNiveauImage n) {
-			if (n == NkRrNiveauImage::Complet && !Mute("niveau"))
+			if (n == NkRrNiveauImage::NK_RrNiveauImage_Complet && !Mute("niveau"))
 				return;
 			d.post.ssao = false;
 			d.post.ssr = false;
 			d.ombres.tuile = d.ombres.tuile > 1024u ? 1024u : d.ombres.tuile;
-			if (n != NkRrNiveauImage::Telephone)
+			if (n != NkRrNiveauImage::NK_RrNiveauImage_Telephone)
 				return;
 			d.post.bloom = false;
 			d.post.contact = false; // (rendu-tr-socle-31) la passe de l'ombre de contact coute celle de la SSAO
@@ -699,11 +699,11 @@ namespace nkentseu {
 			NkRrReglagesImage n0 = a, n2 = defaut;
 			n0.ombres.tuile = 2048u; // (le brouilleur pose 1) : une tuile qu'un niveau reduit
 			const NkRrReglagesImage n0Avant = n0;
-			NkRrImageNiveau(n0, NkRrNiveauImage::Complet);
+			NkRrImageNiveau(n0, NkRrNiveauImage::NK_RrNiveauImage_Complet);
 			n2.post.bloom = n2.post.ssao = true;
 			n2.ombres.tuile = 2048u;
 			const NkRrReglagesImage n2Avant = n2;
-			NkRrImageNiveau(n2, NkRrNiveauImage::Telephone);
+			NkRrImageNiveau(n2, NkRrNiveauImage::NK_RrNiveauImage_Telephone);
 			(void)NkSnprintf(l, sizeof(l), "le niveau complet ne change rien (%d) ; le telephone reduit la meme description (%d valeurs)",
 							 (int)NkRrImageEcarts(n0, n0Avant), (int)NkRrImageEcarts(n2, n2Avant));
 			verdict(l, NkRrImageEcarts(n0, n0Avant) == 0 && !n2.post.bloom && !n2.post.ssao && !n2.post.taa && n2.post.fxaa &&
@@ -716,7 +716,7 @@ namespace nkentseu {
 			so.ciel.sunIntensity = 40.f;
 			const bool allume = NkRrImageSoleil(so, s);
 			verdict("le soleil du ciel : aucune lumiere s'il n'eclaire pas, sinon la directionnelle a sa force",
-					eteint && allume && s.type == NkLightType::NK_DIRECTIONAL && s.intensity == 40.f &&
+					eteint && allume && s.type == NkLightType::NK_LightType_Directional && s.intensity == 40.f &&
 						s.direction.x == so.ciel.sunDirection.x && s.castShadow);
 
 			const NkSkyParams cu = NkRrImageCielCuit(a.ciel), vide;

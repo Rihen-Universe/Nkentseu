@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkMatieresProcedurales.h
+ * @brief Les matières physiques calculées par notre code (enduit, pierre, bois, carrelage), sans aucune image
+ *        téléchargée.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkMatieresProcedurales.h
@@ -38,27 +45,34 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief Les classes de matières calculées : chacune a son générateur de cartes et ses réglages.
+		 */
 		enum NkMatiereClasse : int32 {
-			kMatEnduit = 0,	  ///< murs blancs, plafonds : grain fin d'enduit
-			kMatBeton,		  ///< marches, dalles, poteaux : pores et nuances
-			kMatPierre,		  ///< parements : moellons irreguliers et joints
-			kMatBois,		  ///< bardage, menuiserie : fil, cernes, lames
-			kMatCarrelage,	  ///< sols interieurs : carreaux de 60 cm, joints de 4 mm
-			kMatMetal,		  ///< chassis, garde-corps : metal brosse
-			kMatFeuillage,	  ///< plantes : feuilles en cellules
-			kMatHerbe,		  ///< le terrain : herbe et terre (couleur propre)
-			kMatCeramique,	  ///< sanitaires, faiences : poli
-			kMatCuir,		  ///< assises : grain fin
-			kMatPeinture,	  ///< teintes sombres ou colorees non classees
-			kMatVerre,		  ///< vitrages : pas de carte, transmission par l'opacite
-			kMatEmissif,	  ///< bandeaux, spots, ecrans : pas de carte
+			NK_MatiereClasse_Enduit = 0,	  ///< murs blancs, plafonds : grain fin d'enduit
+			NK_MatiereClasse_Beton,		  ///< marches, dalles, poteaux : pores et nuances
+			NK_MatiereClasse_Pierre,		  ///< parements : moellons irreguliers et joints
+			NK_MatiereClasse_Bois,		  ///< bardage, menuiserie : fil, cernes, lames
+			NK_MatiereClasse_Carrelage,	  ///< sols interieurs : carreaux de 60 cm, joints de 4 mm
+			NK_MatiereClasse_Metal,		  ///< chassis, garde-corps : metal brosse
+			NK_MatiereClasse_Feuillage,	  ///< plantes : feuilles en cellules
+			NK_MatiereClasse_Herbe,		  ///< le terrain : herbe et terre (couleur propre)
+			NK_MatiereClasse_Ceramique,	  ///< sanitaires, faiences : poli
+			NK_MatiereClasse_Cuir,		  ///< assises : grain fin
+			NK_MatiereClasse_Peinture,	  ///< teintes sombres ou colorees non classees
+			NK_MatiereClasse_Verre,		  ///< vitrages : pas de carte, transmission par l'opacite
+			NK_MatiereClasse_Emissif,	  ///< bandeaux, spots, ecrans : pas de carte
 			// (10/11/2026, pour le film de l'archviz) les etoffes et les placages
-			kMatTissu,		  ///< lin, chenille, bouclette, plaid : une TRAME (fils de chaine et de trame, flammes du lin)
-			kMatVelours,	  ///< velours : poil fin, moire d'ecrasement ; le lustre fait le reste
-			kMatPlacage,	  ///< grands panneaux : fil continu sur 2,4 m, lies assortis en livre, sans lames ni damier
-			kMatClasses
+			NK_MatiereClasse_Tissu,		  ///< lin, chenille, bouclette, plaid : une TRAME (fils de chaine et de trame, flammes du lin)
+			NK_MatiereClasse_Velours,	  ///< velours : poil fin, moire d'ecrasement ; le lustre fait le reste
+			NK_MatiereClasse_Placage,	  ///< grands panneaux : fil continu sur 2,4 m, lies assortis en livre, sans lames ni damier
+			NK_MatiereClasse_Classes
 		};
 
+		/**
+		 * @brief Les réglages d'une classe de matière : nom, taille de tuile, rugosité, métal, relief, et si
+		 *        elle a des cartes.
+		 */
 		struct NkMatiereParams {
 				const char *nom;
 				float32 tuileM;	   ///< taille de la tuile en metres (UV = metres / tuileM)
@@ -69,24 +83,43 @@ namespace nkentseu {
 				bool couleurPropre; ///< true : la carte porte la couleur (herbe), la teinte est blanche
 		};
 
-		/// La table des classes (bornee : une classe hors table rend l'enduit).
+		/**
+		 * @brief La table des classes.
+		 * @param classe La classe (une classe hors table rend l'enduit).
+		 * @return Les réglages de la classe.
+		 */
 		const NkMatiereParams &NkMatiereDe(int32 classe);
 
-		/// Genere (ou retrouve) les trois cartes d'une classe dans `dossier` :
-		/// `<nom>_couleur_v<version>.png`, `_normale_`, `_orm_`. `taille` en pixels
-		/// (puissance de 2 conseillee). `moyenneLin` recoit la moyenne LINEAIRE de la
-		/// carte de couleur (r, g, b) : le chargeur divise la teinte par elle pour
-		/// que la piece garde sa teinte moyenne. Rend faux si une ecriture echoue.
+		/**
+		 * @brief Genere (ou retrouve) les trois cartes d'une classe : `<nom>_couleur_v<version>.png`,
+		 *        `_normale_`, `_orm_`.
+		 * @param classe La classe.
+		 * @param dossier Le dossier des cartes.
+		 * @param taille Le côté des cartes, en pixels (puissance de 2 conseillee).
+		 * @param moyenneLin3 Reçoit la moyenne LINEAIRE de la carte de couleur (r, g, b) : le chargeur divise
+		 *        la teinte par elle pour que la piece garde sa teinte moyenne.
+		 * @return Faux si une ecriture echoue.
+		 */
 		bool NkMatiereGenerer(int32 classe, const char *dossier, int32 taille, float32 *moyenneLin3);
 
-		/// Les chemins des cartes d'une classe (apres NkMatiereGenerer). `canal` :
-		/// 0 couleur, 1 normale, 2 orm.
+		/**
+		 * @brief Le chemin d'une carte d'une classe (apres NkMatiereGenerer).
+		 * @param classe La classe.
+		 * @param dossier Le dossier des cartes.
+		 * @param canal 0 couleur, 1 normale, 2 orm.
+		 * @param out Reçoit le chemin.
+		 * @param cap La capacité de `out`, en octets.
+		 */
 		void NkMatiereChemin(int32 classe, const char *dossier, int32 canal, char *out, int32 cap);
 
-		/// BANC de justesse des generateurs (sans GPU) : periodicite (le bord gauche
-		/// prolonge le bord droit), bornes, moyenne et ecart-type par classe, et la
-		/// contre-epreuve `mutation` (bruit NON periodique : le banc doit le voir).
-		/// Ecrit le compte rendu sur la sortie ; rend le nombre d'echecs.
+		/**
+		 * @brief BANC de justesse des generateurs (sans GPU).
+		 *
+		 * Periodicite (le bord gauche prolonge le bord droit), bornes, moyenne et ecart-type par classe. Le
+		 * compte rendu est ecrit sur la sortie.
+		 * @param mutation La contre-epreuve : bruit NON periodique, que le banc doit voir.
+		 * @return Le nombre d'echecs.
+		 */
 		int32 NkMatieresBanc(bool mutation);
 
 	} // namespace renderer

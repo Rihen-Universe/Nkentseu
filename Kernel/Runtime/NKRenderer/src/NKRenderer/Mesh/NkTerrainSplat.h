@@ -1,6 +1,12 @@
 // =============================================================================
 // NkTerrainSplat.h — NKRenderer / Mesh
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkTerrainSplat.h
+ * @brief La pente choisit la couche du terrain (roche, terre, neige...) : quatre poids par sommet, de somme 1.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // LA PENTE CHOISIT LA COUCHE : la roche sur le raide, la terre en bas, la neige
 // en haut. Quatre poids par sommet, dont la somme vaut 1.
@@ -60,7 +66,7 @@
 // `NkTerrainSable.{h,cpp}` porte le champ de hauteur déformable et la relaxation
 // à l'angle de repos ; banc `NkSableCheck`, 35 critères, 0 rouge.
 // **Les deux ne se remplacent pas, et CELUI-CI RENSEIGNE L'AUTRE** : c'est le
-// poids de `NK_TERRAIN_ROCHE` produit ici qui interdit le creusement là-bas
+// poids de `NK_TerrainCouche_Roche` produit ici qui interdit le creusement là-bas
 // (`NkSableDeformabiliteDepuisPoids` : `déformabilité = 1 - w[ROCHE]`).
 // ⚠️ Et c'est bien la couche **2**. Un lot de travail a demandé « la roche,
 // couche 0 dominante » : coder cet énoncé aurait rendu l'HERBE indéformable et
@@ -83,10 +89,10 @@ namespace nkentseu {
 		// ⚠️ NON TRANCHÉ : ces quatre matières, leur ordre, et toute couleur
 		// d'aperçu sont les yeux de Rodolf. Adopté ≠ décidé.
 		enum NkTerrainCouche : uint8 {
-			NK_TERRAIN_HERBE = 0, // Grass
-			NK_TERRAIN_TERRE = 1, // Dirt — c'est ici que « le sable » atterrit, COMME COUCHE
-			NK_TERRAIN_ROCHE = 2, // Rock
-			NK_TERRAIN_NEIGE = 3, // Snow
+			NK_TerrainCouche_Herbe = 0, // Grass
+			NK_TerrainCouche_Terre = 1, // Dirt — c'est ici que « le sable » atterrit, COMME COUCHE
+			NK_TerrainCouche_Roche = 2, // Rock
+			NK_TerrainCouche_Neige = 3, // Snow
 		};
 
 		// Un jeu de quatre poids. `w[NK_TERRAIN_*]`, somme = 1.

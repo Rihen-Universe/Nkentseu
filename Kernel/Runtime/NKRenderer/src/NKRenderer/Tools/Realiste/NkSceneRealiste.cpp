@@ -32,8 +32,8 @@ namespace nkentseu {
 
 			// ── UNE SEULE DESCRIPTION DU FICHIER, pour ecrire, relire et prendre l'empreinte ──
 			struct Bande {
-					enum Mode { Ecrire, Lire, Empreinte };
-					Mode mode = Ecrire;
+					enum Mode { NK_Mode_Ecrire, NK_Mode_Lire, NK_Mode_Empreinte };
+					Mode mode = NK_Mode_Ecrire;
 					NkVector<nk_uint8> *sortie = nullptr;
 					const nk_uint8 *source = nullptr;
 					usize taille = 0, tete = 0;
@@ -43,11 +43,11 @@ namespace nkentseu {
 						if (!bon || n == 0)
 							return;
 						const nk_uint8 *o = (const nk_uint8 *)p;
-						if (mode == Ecrire) {
+						if (mode == NK_Mode_Ecrire) {
 							const usize d = sortie->Size();
 							sortie->Resize(d + n);
 							memory::NkCopy(sortie->Data() + d, p, n);
-						} else if (mode == Lire) {
+						} else if (mode == NK_Mode_Lire) {
 							if (n > taille - tete) {
 								bon = false;
 								return;
@@ -70,7 +70,7 @@ namespace nkentseu {
 					template <typename T> void Suite(NkVector<T> &v) {
 						uint32 n = (uint32)v.Size();
 						V(n);
-						if (mode == Lire) {
+						if (mode == NK_Mode_Lire) {
 							if (!bon || (usize)n * sizeof(T) > taille - tete) {
 								bon = false;
 								return;
@@ -86,7 +86,7 @@ namespace nkentseu {
 				b.V(version);
 				b.V(ts);
 				b.V(tl);
-				if (b.mode == Bande::Lire &&
+				if (b.mode == Bande::NK_Mode_Lire &&
 					(m != magie || version != 1u || ts != (uint32)sizeof(NkVertex3D) || tl != (uint32)sizeof(NkLightDesc)))
 					b.bon = false; // un autre fichier, ou une autre version du moteur : refuse
 			}
@@ -132,7 +132,7 @@ namespace nkentseu {
 				b.Suite(g.luminaires);
 				uint32 n = (uint32)s.morceaux.Size();
 				b.V(n);
-				if (b.mode == Bande::Lire) {
+				if (b.mode == Bande::NK_Mode_Lire) {
 					if (!b.bon || (usize)n * sizeof(NkRrMatiere) / 2u > b.taille) { // un nombre que le fichier ne peut pas porter
 						b.bon = false;
 						return;
@@ -153,7 +153,7 @@ namespace nkentseu {
 					b.B(m.pergola);
 					b.Suite(m.sommets);
 					b.Suite(m.indices);
-					if (b.mode == Bande::Lire)
+					if (b.mode == Bande::NK_Mode_Lire)
 						for (usize k = 0; k < m.indices.Size() && b.bon; ++k)
 							b.bon = m.indices[k] < (uint32)m.sommets.Size();
 				}
@@ -175,7 +175,7 @@ namespace nkentseu {
 					return false;
 				const NkVector<nk_uint8> f = NkFile::ReadAllBytes(chemin);
 				Bande b;
-				b.mode = Bande::Lire;
+				b.mode = Bande::NK_Mode_Lire;
 				b.source = f.Data();
 				b.taille = f.Size();
 				decrire(b, t);
@@ -195,7 +195,7 @@ namespace nkentseu {
 			e->SetClearcoat(m.vernis, m.vernisRugosite)->SetSubsurface(m.diffusion, alb);
 			// un emissif sans teinte emet sa couleur
 			const bool nul = m.emissif[0] <= 0.001f && m.emissif[1] <= 0.001f && m.emissif[2] <= 0.001f;
-			const bool sienne = nul && m.type == (int32)NkMaterialType::NK_EMISSIVE;
+			const bool sienne = nul && m.type == (int32)NkMaterialType::NK_MaterialType_Emissive;
 			e->SetEmissive(sienne ? alb : NkVec3f{m.emissif[0], m.emissif[1], m.emissif[2]}, m.forceEmissif);
 			e->SetParallaxScale(m.parallaxe);
 			e->SetTransShadowMode((uint32)m.ombre);
@@ -393,7 +393,7 @@ namespace nkentseu {
 		}
 		uint64 NkRrPrepareeEmpreinte(const NkRrScenePreparee &s) {
 			Bande b;
-			b.mode = Bande::Empreinte;
+			b.mode = Bande::NK_Mode_Empreinte;
 			DecrireScene(b, const_cast<NkRrScenePreparee &>(s));
 			return b.h;
 		}
@@ -451,7 +451,7 @@ namespace nkentseu {
 			dit("la grille voxel : 40 x 32 x 40, des voxels de 17,5 cm",
 				s.grille.res[0] == 40u && s.grille.res[1] == 32u && s.grille.res[2] == 40u);
 			NkLightDesc lampe;
-			lampe.type = NkLightType::NK_POINT;
+			lampe.type = NkLightType::NK_LightType_Point;
 			lampe.position = {1.f, 2.f, 1.f};
 			s.grille.luminaires.PushBack(lampe);
 

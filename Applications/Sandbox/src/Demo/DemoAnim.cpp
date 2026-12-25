@@ -405,14 +405,14 @@ namespace nkentseu {
 			sctx.camera = cam;
 			sctx.time = ctx.totalTime;
 			NkLightDesc sun;
-			sun.type = NkLightType::NK_DIRECTIONAL;
+			sun.type = NkLightType::NK_LightType_Directional;
 			sun.direction = {-0.4f, -0.8f, -0.5f};
 			sun.color = {1.f, 0.97f, 0.92f};
 			sun.intensity = 2.2f;
 			sun.castShadow = true;
 			sctx.lights.PushBack(sun);
 			NkLightDesc fill;
-			fill.type = NkLightType::NK_DIRECTIONAL;
+			fill.type = NkLightType::NK_LightType_Directional;
 			fill.direction = {0.5f, -0.3f, 0.6f};
 			fill.color = {0.6f, 0.7f, 0.9f};
 			fill.intensity = 0.8f;

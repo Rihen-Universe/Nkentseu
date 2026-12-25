@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkShaderBackend.h
+ * @brief La compilation des shaders pour chaque API (GLSL OpenGL et Vulkan, HLSL DX11 et DX12, MSL, NkSL).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkShaderBackend.h  — NKRenderer v4.0  (Shader/)
 //
@@ -60,14 +66,14 @@ namespace nkentseu {
 		// Étape de shader
 		// =========================================================================
 		enum class NkShaderStage : uint8 {
-			NK_VERTEX = 0,
-			NK_FRAGMENT = 1,
-			NK_GEOMETRY = 2,
-			NK_COMPUTE = 3,
-			NK_TESS_CTRL = 4,
-			NK_TESS_EVAL = 5,
-			NK_MESH = 6, // DX12/Vulkan mesh shaders
-			NK_TASK = 7,
+			NK_ShaderStage_Vertex = 0,
+			NK_ShaderStage_Fragment = 1,
+			NK_ShaderStage_Geometry = 2,
+			NK_ShaderStage_Compute = 3,
+			NK_ShaderStage_Tess_Ctrl = 4,
+			NK_ShaderStage_Tess_Eval = 5,
+			NK_ShaderStage_Mesh = 6, // DX12/Vulkan mesh shaders
+			NK_ShaderStage_Task = 7,
 		};
 
 		// =========================================================================

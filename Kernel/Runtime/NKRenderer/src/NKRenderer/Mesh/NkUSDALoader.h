@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkUSDALoader.h
+ * @brief Le chargeur USD texte (.usda) écrit sans la bibliothèque standard : maillages, normales et coordonnées
+ *        de texture, polygones triangulés en éventail.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkUSDALoader.h — NKRenderer (Mesh/)
 //
@@ -18,6 +25,13 @@
 
 namespace nkentseu {
 	namespace renderer {
+		/**
+		 * @brief Charge un fichier USD texte (.usda) dans le format de maillage commun.
+		 * @param path Le chemin du fichier.
+		 * @param out Reçoit le maillage.
+		 * @return false si le fichier est introuvable ou vide, s'il ne commence pas par « #usda » (le binaire
+		 *         USDC n'est pas pris en charge) ou s'il n'a aucune géométrie.
+		 */
 		bool LoadUSDA(const NkString &path, NkGLTFMeshData &out);
 	}
 } // namespace nkentseu

@@ -252,17 +252,17 @@ namespace nkentseu {
 
 		static ::nkentseu::NkSLStage ToNkSLStage(NkShaderStage s) {
 			switch (s) {
-				case NkShaderStage::NK_VERTEX:
+				case NkShaderStage::NK_ShaderStage_Vertex:
 					return ::nkentseu::NkSLStage::NK_VERTEX;
-				case NkShaderStage::NK_FRAGMENT:
+				case NkShaderStage::NK_ShaderStage_Fragment:
 					return ::nkentseu::NkSLStage::NK_FRAGMENT;
-				case NkShaderStage::NK_GEOMETRY:
+				case NkShaderStage::NK_ShaderStage_Geometry:
 					return ::nkentseu::NkSLStage::NK_GEOMETRY;
-				case NkShaderStage::NK_COMPUTE:
+				case NkShaderStage::NK_ShaderStage_Compute:
 					return ::nkentseu::NkSLStage::NK_COMPUTE;
-				case NkShaderStage::NK_TESS_CTRL:
+				case NkShaderStage::NK_ShaderStage_Tess_Ctrl:
 					return ::nkentseu::NkSLStage::NK_TESS_CONTROL;
-				case NkShaderStage::NK_TESS_EVAL:
+				case NkShaderStage::NK_ShaderStage_Tess_Eval:
 					return ::nkentseu::NkSLStage::NK_TESS_EVAL;
 				default:
 					return ::nkentseu::NkSLStage::NK_VERTEX;
@@ -283,7 +283,7 @@ namespace nkentseu {
 			// Source canonique = VK. Mais on tolere les sources legacy en GL natif
 			// (heuristique : pas de layout(set=,binding=) ni push_constant).
 			NkString glslGL;
-			const char *stageName = (stage == NkShaderStage::NK_VERTEX) ? "VS" : "FS";
+			const char *stageName = (stage == NkShaderStage::NK_ShaderStage_Vertex) ? "VS" : "FS";
 			if (LooksLikeVulkanGlsl(src)) {
 #if defined(NK_OPENGL_ES)
 				const bool targetES = true;
@@ -338,16 +338,16 @@ namespace nkentseu {
 #if defined(NK_BACKEND_GL)
 			GLenum glStage;
 			switch (stage) {
-				case NkShaderStage::NK_VERTEX:
+				case NkShaderStage::NK_ShaderStage_Vertex:
 					glStage = GL_VERTEX_SHADER;
 					break;
-				case NkShaderStage::NK_FRAGMENT:
+				case NkShaderStage::NK_ShaderStage_Fragment:
 					glStage = GL_FRAGMENT_SHADER;
 					break;
-				case NkShaderStage::NK_GEOMETRY:
+				case NkShaderStage::NK_ShaderStage_Geometry:
 					glStage = GL_GEOMETRY_SHADER;
 					break;
-				case NkShaderStage::NK_COMPUTE:
+				case NkShaderStage::NK_ShaderStage_Compute:
 					glStage = GL_COMPUTE_SHADER;
 					break;
 				default:
@@ -398,21 +398,21 @@ namespace nkentseu {
 		// =========================================================================
 		static ::nkentseu::NkShaderStage ToRHIStage(NkShaderStage s) {
 			switch (s) {
-				case NkShaderStage::NK_VERTEX:
+				case NkShaderStage::NK_ShaderStage_Vertex:
 					return ::nkentseu::NkShaderStage::NK_VERTEX;
-				case NkShaderStage::NK_FRAGMENT:
+				case NkShaderStage::NK_ShaderStage_Fragment:
 					return ::nkentseu::NkShaderStage::NK_FRAGMENT;
-				case NkShaderStage::NK_GEOMETRY:
+				case NkShaderStage::NK_ShaderStage_Geometry:
 					return ::nkentseu::NkShaderStage::NK_GEOMETRY;
-				case NkShaderStage::NK_COMPUTE:
+				case NkShaderStage::NK_ShaderStage_Compute:
 					return ::nkentseu::NkShaderStage::NK_COMPUTE;
-				case NkShaderStage::NK_TESS_CTRL:
+				case NkShaderStage::NK_ShaderStage_Tess_Ctrl:
 					return ::nkentseu::NkShaderStage::NK_TESS_CTRL;
-				case NkShaderStage::NK_TESS_EVAL:
+				case NkShaderStage::NK_ShaderStage_Tess_Eval:
 					return ::nkentseu::NkShaderStage::NK_TESS_EVAL;
-				case NkShaderStage::NK_MESH:
+				case NkShaderStage::NK_ShaderStage_Mesh:
 					return ::nkentseu::NkShaderStage::NK_MESH;
-				case NkShaderStage::NK_TASK:
+				case NkShaderStage::NK_ShaderStage_Task:
 					return ::nkentseu::NkShaderStage::NK_TASK;
 			}
 			return ::nkentseu::NkShaderStage::NK_VERTEX;
@@ -426,10 +426,10 @@ namespace nkentseu {
 				return res;
 			}
 
-			const char *stageName = stage == NkShaderStage::NK_VERTEX	  ? "VS"
-									: stage == NkShaderStage::NK_FRAGMENT ? "FS"
-									: stage == NkShaderStage::NK_GEOMETRY ? "GS"
-									: stage == NkShaderStage::NK_COMPUTE  ? "CS"
+			const char *stageName = stage == NkShaderStage::NK_ShaderStage_Vertex	  ? "VS"
+									: stage == NkShaderStage::NK_ShaderStage_Fragment ? "FS"
+									: stage == NkShaderStage::NK_ShaderStage_Geometry ? "GS"
+									: stage == NkShaderStage::NK_ShaderStage_Compute  ? "CS"
 																		  : "??";
 			logger.Info("[NkShaderBackendVK] Compile {0} start (src={1} bytes)\n", stageName, (uint32)src.Size());
 
@@ -480,16 +480,16 @@ namespace nkentseu {
 #if defined(NK_BACKEND_DX11)
 			const char *target;
 			switch (stage) {
-				case NkShaderStage::NK_VERTEX:
+				case NkShaderStage::NK_ShaderStage_Vertex:
 					target = "vs_5_0";
 					break;
-				case NkShaderStage::NK_FRAGMENT:
+				case NkShaderStage::NK_ShaderStage_Fragment:
 					target = "ps_5_0";
 					break;
-				case NkShaderStage::NK_GEOMETRY:
+				case NkShaderStage::NK_ShaderStage_Geometry:
 					target = "gs_5_0";
 					break;
-				case NkShaderStage::NK_COMPUTE:
+				case NkShaderStage::NK_ShaderStage_Compute:
 					target = "cs_5_0";
 					break;
 				default:
@@ -663,7 +663,7 @@ namespace nkentseu {
 			res.preprocessed = r.source; // GLSL-GL / HLSL / MSL (texte) ; vide si SPIR-V pur
 			// DIAG : log du source généré par NkSL (comparer bindings vs attendu renderer).
 			if (getenv("NK_NKSL_DUMP") && !r.source.Empty()) {
-				logger.Infof("[NkSL-DUMP %s/%s]\n%s\n", (stage == NkShaderStage::NK_VERTEX ? "VS" : "FS"),
+				logger.Infof("[NkSL-DUMP %s/%s]\n%s\n", (stage == NkShaderStage::NK_ShaderStage_Vertex ? "VS" : "FS"),
 							 NkSLTargetName(target), r.source.CStr());
 			}
 			if (!r.bytecode.Empty()) {

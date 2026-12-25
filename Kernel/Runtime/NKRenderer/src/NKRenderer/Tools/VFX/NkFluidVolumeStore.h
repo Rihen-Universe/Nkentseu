@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkFluidVolumeStore.h
+ * @brief Le registre des volumes de fluide, sur le processeur seul : une poignée stable par volume, le suivi
+ *        de son entité, le vent, et le pas de simulation.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkFluidVolumeStore.h — BRANCHER la grille (2026-09-06).

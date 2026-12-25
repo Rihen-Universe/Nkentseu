@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkParticleStore.h
+ * @brief Le stockage de l'état des particules d'un émetteur, derrière une interface, avec la cible de
+ *        simulation choisie par émetteur.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkParticleStore.h — le STOCKAGE de l'état des particules d'un émetteur (2026-09-04)

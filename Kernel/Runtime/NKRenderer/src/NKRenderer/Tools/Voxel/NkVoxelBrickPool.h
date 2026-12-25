@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkVoxelBrickPool.h
+ * @brief Squelette, hors de la première version : des briques de voxels pour des volumes plus gros qu'une
+ *        grille dense.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkVoxelBrickPool.h  — NKRenderer v5.0  (Tools/Voxel/)
 //
@@ -32,6 +39,9 @@ namespace nkentseu {
 		static constexpr uint32 kNkBrickSize = 16; // 16^3 voxels par brique
 
 		// Une brique : un bloc local de voxels, potentiellement non-resident.
+		/**
+		 * @brief Une brique : un bloc local de 16 x 16 x 16 voxels, résident ou non dans le réservoir.
+		 */
 		struct NkVoxelBrick {
 				uint32 poolSlot = 0xFFFFFFFFu; ///< Slot dans l'atlas/pool (0xFFFFFFFF = vide).
 				bool resident = false;
@@ -40,6 +50,9 @@ namespace nkentseu {
 		};
 
 		// Pool de briques epars. NON IMPLEMENTE.
+		/**
+		 * @brief Le réservoir de briques éparses ; non implémenté, l'interface prévue est gardée en commentaire.
+		 */
 		class NkVoxelBrickPool {
 			public:
 				NkVoxelBrickPool() noexcept = default;
