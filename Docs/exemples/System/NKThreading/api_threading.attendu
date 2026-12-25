@@ -1,0 +1,8 @@
+initialisé : 1, version 0x10200
+après Shutdown : 0
+pool actif : non, tâches démarrées 20, fils actifs après arrêt 0
+mode de construction : bibliothèque statique
+branche de plateforme choisie : oui
+nouvelle API : 42
+attribut sur la structure : taille 64 octets, décalage de 'ecritures' 8
+attribut sur chaque membre : taille 192 octets, décalage de 'ecritures' 64, de 'erreurs' 128

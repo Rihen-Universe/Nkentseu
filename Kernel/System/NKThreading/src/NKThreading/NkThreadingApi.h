@@ -20,7 +20,8 @@
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les macros d'export et de mode de construction de NKThreading, posées sur celles de NKPlatform.
  * @ingroup ThreadingBuildConfig
- * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkThreadingApi.md
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/api_threading.cpp (les fragments de a_compiler/NkThreadingApi.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkThreadingApi.md (trace des fragments)
  */
 
 #pragma once

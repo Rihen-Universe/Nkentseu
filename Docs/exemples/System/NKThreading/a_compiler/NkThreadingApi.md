@@ -11,6 +11,36 @@ NKThreading, avec support multiplateforme et multi-compilateur.
 
 ## Exemple 1 : Déclaration d'une fonction publique NKThreading (style C)
 
+**Compilés le 25/12/2026 : `../api_threading.cpp`** (sortie vérifiée par `../api_threading.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- le nom de l'en-tête est `NKThreading/NkThreadingApi.h` (et non `NKThreadingApi.h`, que la page écrit partout) :
+  sur un système de fichiers qui distingue les majuscules, l'inclusion du fragment échoue ;
+- `NKENTSEU_THREADING_EXTERN_C_BEGIN` et `_END` n'existent pas : ce sont `NKENTSEU_EXTERN_C_BEGIN` et `_END`
+  (NKPlatform/NkPlatformExport.h) ; `NKENTSEU_THREADING_DEPRECATED_MESSAGE` n'existe pas non plus : c'est
+  `NKENTSEU_DEPRECATED_MSG(message)` (NKPlatform/NkCompilerDetect.h) ; l'appel d'une fonction ainsi marquée produit
+  bien un avertissement (mesuré : « 'Ancienne' is deprecated: ancienne ») ;
+- `uint32_t` (exemple 1) : le code Nkentseu écrit `nk_uint32` ; `<functional>`, `<atomic>`, `<iostream>`,
+  `std::function`, `std::atomic` : la bibliothèque standard n'entre pas dans le code Nkentseu ; `NkThreadPool::Task`
+  (le type `Task` de `NkThreadPool.h`), `NkAtomic<T>` (NKCore/NkAtomic.h) à la place ;
+- exemple 2 : une classe `ThreadPool` n'existe pas dans `nkentseu::threading` (c'est `NkThreadPool`, sans
+  `Submit` ni `IsRunning` : `Enqueue`, `Shutdown`) ; l'exemple écrit une petite classe `PoolMinimal` qui montre les
+  macros d'export et d'inline ; un `NKENTSEU_THREADING_API` sur chaque méthode est inutile quand la classe
+  porte déjà `NKENTSEU_THREADING_CLASS_EXPORT` ;
+- exemples 3 et 4 sont du CMake et exemples 4 et 5 du code qui cite `NKThreading/ThreadPool.h`, `Mutex.h`,
+  `Atomic.h`, `AtomicCounter` : ces fichiers et ce type n'existent pas ; NKThreading se construit par Jenga ;
+- exemple 5 : le mode « en-têtes seuls » (`NKENTSEU_THREADING_HEADER_ONLY`) est reconnu par les macros mais le module
+  a des fichiers `.cpp` : il n'est pas réellement sans bibliothèque ; l'exemple compilé dit le mode réellement
+  utilisé (statique) ;
+- exemple 7 : `NK_FOUNDATION_LOG_INFO` existe (NKPlatform/NkFoundationLog.h), `InitializeWindowsThreadingOptimizations`
+  et ses frères n'existent pas ; `NKENTSEU_STRINGIZE`, utilisé par NkThreadingApi.h sous `NKENTSEU_THREADING_DEBUG`,
+  n'existe pas non plus : définir `NKENTSEU_THREADING_DEBUG` arrête la compilation (« pragma message requires
+  parenthesized string », défaut du CODE, signalé, non corrigé) ;
+- exemple 8 : `NKENTSEU_ALIGN_64` placé sur la STRUCTURE n'aligne que la structure : les trois compteurs restent aux
+  décalages 0, 8 et 16 dans une structure de 64 octets (mesuré), contrairement au commentaire « Offset 0-63, 64-127,
+  128-191 » ; pour une ligne de cache par compteur, l'attribut va sur CHAQUE membre (192 octets, décalages 0, 64,
+  128, mesuré).
+
 ```cpp fragment
 // Dans nkthreading_public.h :
 #include "NKThreading/NKThreadingApi.h"
