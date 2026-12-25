@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkAIRenderingTarget.h
+ * @brief La cible de rendu des traitements par IA (agrandissement, segmentation, débruitage neuronal...).
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkAIRenderingTarget.h  — NKRenderer v4.0  (Tools/AIRendering/)
 //

@@ -24,6 +24,13 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
+/**
+ * @file NkRoleContext.h
+ * @brief Le contexte de rôle de la couche acteur et directeur : la sortie du modèle de langage, structurée et
+ *        validée par un schéma, hors de la boucle temps réel.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"

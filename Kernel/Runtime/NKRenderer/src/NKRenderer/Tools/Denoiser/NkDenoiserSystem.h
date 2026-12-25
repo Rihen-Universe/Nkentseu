@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkDenoiserSystem.h
+ * @brief Le débruitage des sorties de rendu (lancer de rayons, path tracing, occlusion stochastique), avec plusieurs
+ *        dorsaux au choix.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkDenoiserSystem.h  — NKRenderer v4.0  (Tools/Denoiser/)
 //

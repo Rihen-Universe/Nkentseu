@@ -15,6 +15,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
+/**
+ * @file NkPoseDebugDraw.h
+ * @brief Le dessin de débogage de l'équilibre d'une pose (centre de masse et appuis), par les primitives de NkRender3D.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 
 #include "NKCore/NkTypes.h"
 #include "NKMath/NKMath.h"

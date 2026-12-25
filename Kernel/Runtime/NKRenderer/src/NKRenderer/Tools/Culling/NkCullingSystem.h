@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkCullingSystem.h
+ * @brief L'élimination des objets invisibles (frustum, occlusion, distance, faces arrière), accélérée par un octree.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // =============================================================================
 // NkCullingSystem.h  — NKRenderer v4.0  (Tools/Culling/)
 //

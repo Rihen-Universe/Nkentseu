@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkPontOIDN.h
+ * @brief Le pont vers Intel Open Image Denoise, utilisé en attendant notre propre débruiteur.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Denoiser/NkPontOIDN.h
