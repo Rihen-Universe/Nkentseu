@@ -286,9 +286,14 @@ namespace nkentseu {
 			/**
 			 * @fn Close
 			 * @brief Ferme le fichier et libère le descripteur système.
-			 * @note Idempotent : sans effet si le fichier est déjà fermé
+			 * @return false si la fermeture a échoué : les octets encore en tampon n'ont pas pu être écrits (disque
+			 *         plein, plage verrouillée, erreur d'entrée-sortie) ; true sinon, y compris déjà fermé.
+			 * @note Idempotent : sans effet si le fichier est déjà fermé. Une écriture n'est réussie qu'une fois la
+			 *       fermeture réussie : c'est fclose qui vide le tampon.
 			 */
-			void Close();
+			bool Close();
+			// void Close(); // jusqu'au 25/12/2026 : le retour de fclose était perdu (WriteAllBytes disait réussie une
+			//               // écriture ratée au vidage du tampon)
 
 			/**
 			 * @fn IsOpen

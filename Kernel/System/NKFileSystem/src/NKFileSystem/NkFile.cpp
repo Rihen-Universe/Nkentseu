@@ -445,27 +445,36 @@ namespace nkentseu {
 		return Open(path.CStr(), mode);
 	}
 
-	void NkFile::Close() {
+	// (25/12/2026) Close rend le résultat de fclose : c'est fclose qui vide le tampon d'écriture sur le disque, et
+	// un échec à ce moment (disque plein, plage verrouillée par une autre poignée, erreur d'entrée-sortie) était
+	// perdu. Ancienne signature : void NkFile::Close() ; les anciens appels « fclose(...) ; » sont gardés en
+	// commentaire à côté de leur remplaçant. Banc : tests/test_fermeture_ratee.cpp.
+	bool NkFile::Close() {
+		bool ok = true;
 		if (mIsOpen && mHandle) {
 #if defined(NKENTSEU_PLATFORM_ANDROID)
 			if (mIsAsset) {
 				AAsset_close(static_cast<AAsset *>(mHandle));
 			} else {
-				fclose(static_cast<FILE *>(mHandle));
+				// fclose(static_cast<FILE *>(mHandle));
+				ok = fclose(static_cast<FILE *>(mHandle)) == 0;
 			}
 #elif defined(NKENTSEU_PLATFORM_HARMONYOS)
 			if (mIsAsset) {
 				OH_ResourceManager_CloseRawFile64(static_cast<RawFile64 *>(mHandle));
 			} else {
-				fclose(static_cast<FILE *>(mHandle));
+				// fclose(static_cast<FILE *>(mHandle));
+				ok = fclose(static_cast<FILE *>(mHandle)) == 0;
 			}
 #else
-			fclose(static_cast<FILE *>(mHandle));
+			// fclose(static_cast<FILE *>(mHandle));
+			ok = fclose(static_cast<FILE *>(mHandle)) == 0;
 #endif
 			mHandle = nullptr;
 			mIsOpen = false;
 			mIsAsset = false;
 		}
+		return ok;
 	}
 
 	bool NkFile::IsOpen() const {
@@ -1056,7 +1065,11 @@ namespace nkentseu {
 
 		// Écriture avec vérification que tout le contenu a été écrit
 		const usize len = strlen(text);
-		return file.Write(text, len) == len;
+		// return file.Write(text, len) == len; // (jusqu'au 25/12/2026 : la fermeture, qui vide le tampon, n'était
+		//                                      //  pas vérifiée)
+		const bool written = file.Write(text, len) == len;
+		const bool closed = file.Close(); // toujours appelée, même après une écriture courte
+		return written && closed;
 	}
 
 	bool NkFile::WriteAllText(const NkPath &path, const NkString &text) {
@@ -1077,7 +1090,11 @@ namespace nkentseu {
 		}
 
 		// Écriture avec vérification que toutes les données ont été écrites
-		return file.Write(data.Data(), data.Size()) == data.Size();
+		// return file.Write(data.Data(), data.Size()) == data.Size(); // (jusqu'au 25/12/2026 : la fermeture, qui
+		//                                                             //  vide le tampon, n'était pas vérifiée)
+		const bool written = file.Write(data.Data(), data.Size()) == data.Size();
+		const bool closed = file.Close(); // toujours appelée, même après une écriture courte
+		return written && closed;
 	}
 
 	bool NkFile::WriteAllBytes(const NkPath &path, const NkVector<nk_uint8> &data) {
@@ -1109,7 +1126,10 @@ namespace nkentseu {
 		if (len == 0u) {
 			return true;
 		}
-		return file.Write(text, len) == len;
+		// return file.Write(text, len) == len; // (jusqu'au 25/12/2026 : fermeture non vérifiée)
+		const bool written = file.Write(text, len) == len;
+		const bool closed = file.Close();
+		return written && closed;
 	}
 
 	bool NkFile::AppendAllText(const NkPath &path, const NkString &text) {
@@ -1127,7 +1147,10 @@ namespace nkentseu {
 		if (data.Size() == 0u) {
 			return true;
 		}
-		return file.Write(data.Data(), data.Size()) == data.Size();
+		// return file.Write(data.Data(), data.Size()) == data.Size(); // (jusqu'au 25/12/2026 : fermeture non vérifiée)
+		const bool written = file.Write(data.Data(), data.Size()) == data.Size();
+		const bool closed = file.Close();
+		return written && closed;
 	}
 
 	bool NkFile::AppendAllBytes(const NkPath &path, const NkVector<nk_uint8> &data) {
