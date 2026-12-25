@@ -11,6 +11,13 @@ Il est conçu pour être utilisé dans tout le codebase avec une API cohérente.
 
 ## Exemple 1 : Utilisation basique des niveaux de log
 
+**Compilés le 25/12/2026 : `../niveaux.cpp`** (sortie vérifiée par `../niveaux.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- Le namespace `nkentseu::logger` n'existe pas : les fonctions sont dans `nkentseu`. `GetCurrentLogLevel`, `LogTrace`, `Logger::SetGlobalLevel`, `ConfigGetString`, `LoggerConfig.h`, `NkLogEntry.h`, `NkConfig.h` (`core::Config`) n'existent pas ; `NKENTSEU_LOGGER_API_INLINE` n'est pas fait pour un type utilisateur.
+- `assert`/`<cassert>`/`std::strcmp`/`std::getenv`/`std::string`/`printf`/`windows.h` sont retirés : les vérifications sont comptées, les chaînes se comparent par `NkString`, les sources de réglage sont des paramètres.
+- Mesuré : `NkLogLevelToString` donne `warning` et `error` (noms longs), `NkLogLevelToShortString` donne `INF`, `WRN`, `ERR` ; le code ANSI fait 5 caractères et commence par ESC ; les couleurs Windows de Info, Warn, Error valent 10, 14, 12. Le niveau `NK_LogLevel_Off` existe (valeur 7) et la page ne le cite pas.
+
 ```cpp fragment
 #include <NKLogger/NkLogLevel.h>
 

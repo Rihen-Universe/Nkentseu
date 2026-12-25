@@ -1,0 +1,19 @@
+debug se dit debug et info se dit INF
+trace ignorée pour le seuil info
+debug se dit debug et info se dit INF
+trace activée
+réglage « warn » : niveau warning
+réglage « ERROR » : niveau error
+réglage « n'importe quoi » : niveau info
+réglage « (rien) » : niveau info
+INF : code ANSI de 5 caractères, commence par ESC : oui, couleur Windows 10
+WRN : code ANSI de 5 caractères, commence par ESC : oui, couleur Windows 14
+ERR : code ANSI de 5 caractères, commence par ESC : oui, couleur Windows 12
+filtre Warn : Info accepté non, Error accepté oui
+filtre Debug : Info accepté oui, minimum debug
+conversions : 13 vérifications réussies sur 13
+ligne de commande l'emporte : error
+sans ligne de commande, l'environnement du module : debug
+sinon l'environnement global : trace
+sinon le fichier : warning
+sinon le défaut : info

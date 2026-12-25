@@ -21,7 +21,8 @@
  * @brief NkLogLevel : les niveaux de journal (TRACE à FATAL, OFF) et leur conversion en texte.
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/premier_journal.cpp
- * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkLogLevel.md
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/niveaux.cpp (les fragments de a_compiler/NkLogLevel.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkLogLevel.md (trace des fragments)
  */
 
 #pragma once
