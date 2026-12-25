@@ -3645,15 +3645,31 @@ namespace nkentseu {
 			// (24/12, nkcharacter-modele-16, criteres_courbe_m16.json) NK_CS_RIG_COLONNE_COURBE=1 (eteint par defaut) : une pose
 			// de spine03 d'axe 0, 1 ou 2 se partage avec les lombaires par les liens du groupe 3, chacun autour de SA tete (une
 			// courbe au lieu d'un pli a une jointure). Raison : diagnostic_flexion_m16.json (laterale 1,50-1,67 au flanc).
-			bool colonneCourbe = false;
+			// (25/12/2026, coordinateur : « OUI pour allumer NK_CS_RIG_COLONNE_COURBE et NK_CS_RIG_TISSU par defaut ») LA COURBE
+			// ET LE TISSU SONT ALLUMES PAR DEFAUT ; =0 rend l'ancien comportement au bit. L'ancien defaut, garde avec ses mesures
+			// (zones2, 10 corps ; banc87 apres la refonte et banc du tissu) : les deux eteints, colonne_flexion_30 0/10 (volume
+			// -2,4 a -2,7 %), colonne_laterale_30 2/10 (etirement 1,50-1,67), colonne_torsion_30 6/10 ; la courbe seule : 1/10
+			// (volume -1,85 a -2,16 %), 7/10 (1,508-1,526), 10/10 ; la courbe et le tissu : 10/10, 10/10, 10/10.
+			// ancien, garde (raison : eteint par defaut jusqu'au 25/12) :
+			// bool colonneCourbe = false;
+			// if (const char *e = env::GetEnvVar("NK_CS_RIG_COLONNE_COURBE"))
+			// 	colonneCourbe = e[0] == '1';
+			bool colonneCourbe = true;
 			if (const char *e = env::GetEnvVar("NK_CS_RIG_COLONNE_COURBE"))
-				colonneCourbe = e[0] == '1';
-			// (25/12/2026, criteres_tissu.json) NK_CS_RIG_TISSU=1 (eteint par defaut) : le tissu incompressible sur une pose
-			// de spine03 d'axe 0, 1 ou 2 (AppliquerTissu, juste apres le skinning) ; rho = distance tete de spine03 - tete de
-			// spine05 du corps. Raison : la flexion avant (volume) et la laterale (etirement) restent rouges avec la courbe.
-			bool tissu = false;
+				if (e[0])
+					colonneCourbe = e[0] != '0';
+			// (25/12/2026, criteres_tissu.json) NK_CS_RIG_TISSU (allume par defaut depuis le 25/12, voir plus haut ; =0
+			// l'eteint) : le tissu incompressible sur une pose de spine03 d'axe 0, 1 ou 2 (AppliquerTissu, juste apres le
+			// skinning) ; rho = distance tete de spine03 - tete de spine05 du corps. Raison : la flexion avant (volume) et la
+			// laterale (etirement) restent rouges avec la courbe seule.
+			// ancien, garde (raison : eteint par defaut jusqu'au 25/12) :
+			// bool tissu = false;
+			// if (const char *e = env::GetEnvVar("NK_CS_RIG_TISSU"))
+			// 	tissu = e[0] == '1';
+			bool tissu = true;
 			if (const char *e = env::GetEnvVar("NK_CS_RIG_TISSU"))
-				tissu = e[0] == '1';
+				if (e[0])
+					tissu = e[0] != '0';
 			const int32 iSpine03Tissu = TrouverOs(S, "spine03");
 			const int32 iSpine05Tissu = TrouverOs(S, "spine05");
 			float64 rhoTissu = 0.0;
