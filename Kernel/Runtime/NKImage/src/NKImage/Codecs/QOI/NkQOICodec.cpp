@@ -158,9 +158,15 @@ namespace nkentseu {
 		const NkImage *src = &img;
 		NkImage conv;
 		const int32 ch = img.Channels();
-		if (ch != 3 && ch != 4) {
+		// 25/12/2026 : on juge le FORMAT, pas le nombre de canaux. RGB96_F et RGBA128_F ont 3 et 4 canaux
+		// mais en flottants : ils passaient tels quels et leurs octets étaient lus comme des uint8.
+		// if (ch != 3 && ch != 4) {
+		// 	const NkImagePixelFormat tgt =
+		// 		(ch == 1 || ch == 2) ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 : NkImagePixelFormat::NK_ImagePixelFormat_RGB24;
+		const NkImagePixelFormat fmt0 = img.Format();
+		if (fmt0 != NkImagePixelFormat::NK_ImagePixelFormat_RGB24 && fmt0 != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32) {
 			const NkImagePixelFormat tgt =
-				(ch == 1 || ch == 2) ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 : NkImagePixelFormat::NK_ImagePixelFormat_RGB24;
+				(ch == 3) ? NkImagePixelFormat::NK_ImagePixelFormat_RGB24 : NkImagePixelFormat::NK_ImagePixelFormat_RGBA32;
 			conv = img.Convert(tgt);
 			if (!conv.IsValid())
 				return false;
