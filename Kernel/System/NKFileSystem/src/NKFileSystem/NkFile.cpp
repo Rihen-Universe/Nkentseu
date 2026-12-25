@@ -790,7 +790,25 @@ namespace nkentseu {
 			return OH_ResourceManager_GetRawFileRemainingLength64(static_cast<RawFile64 *>(mHandle)) == 0;
 		}
 #endif
-		return feof(static_cast<FILE *>(mHandle)) != 0;
+		// CORRIGE 25/12/2026 : feof() ne dit vrai qu'APRES une lecture qui a butte sur la fin ; IsEOF restait donc faux
+		// apres la derniere ligne. On regarde l'octet suivant (puis on le rend) pour repondre "il n'y a plus rien a lire".
+		// Ancien code : return feof(static_cast<FILE *>(mHandle)) != 0;
+		FILE *file = static_cast<FILE *>(mHandle);
+		if (feof(file) != 0) {
+			return true;
+		}
+		const int next = fgetc(file);
+		if (next != EOF) {
+			ungetc(next, file);
+			// fseek sur place : rend le fichier utilisable en ecriture apres une lecture (exigence de la libc)
+			fseek(file, 0, SEEK_CUR);
+			return false;
+		}
+		const bool fin = (feof(file) != 0);
+		if (!fin) {
+			clearerr(file); // mode sans lecture (ecriture seule) : fgetc a echoue, ce n'est pas la fin du fichier
+		}
+		return fin;
 	}
 
 	// =============================================================================
