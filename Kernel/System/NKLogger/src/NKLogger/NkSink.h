@@ -22,7 +22,8 @@
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkISink : l'interface de toute destination de journal (console, fichier, réseau...).
  * @ingroup LoggerComponents
- * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkSink.md
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/sink_perso.cpp (les fragments de a_compiler/NkSink.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkSink.md (trace des fragments)
  */
 
 #pragma once

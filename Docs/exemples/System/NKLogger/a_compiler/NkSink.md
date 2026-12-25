@@ -11,6 +11,14 @@ Il permet l'extensibilité via héritage pour supporter de nouveaux sinks.
 
 ## Exemple 1 : Implémentation minimaliste d'un sink console
 
+**Compilés le 25/12/2026 : `../sink_perso.cpp`** (sortie vérifiée par `../sink_perso.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- `<cstdio>`, `fopen/fprintf/fwrite/fflush/fclose`, `_commit/fsync`, `std::move`, `m_Formatter.get()`, `memory::MakeUnique`, `NkLogLevelFromString`, `core::Config`, gtest, `Logger::Log` ne sont pas utilisables : `NkPrintln`, `NkFile::AppendAllText`, `traits::NkMove`, `Get()`, `memory::NkMakeUnique`, `NkStringToLogLevel`, des réglages déjà lus.
+- Les six fonctions virtuelles pures de `NkISink` sont `Log`, `Flush`, `SetFormatter`, `SetPattern`, `GetFormatter`, `GetPattern` : les exemples 2, 3 et 6 les remplaçaient par « ... autres overrides requis », ce qui laisse la classe abstraite (impossible à instancier) ; l'exemple compilé les écrit toutes.
+- Exemple 5 : déclarer `ShouldLog(niveau, nom)` CACHE `ShouldLog(niveau)` de la base (même nom, autres paramètres) ; l'exemple donne un autre nom au pré-filtre. `message.Contains(NkString)` est ambigu (conversion vers `NkStringView`) : passer `CStr()` à `Find`.
+- Un sink qui ne fournit aucun formateur (`GetFormatter()` rend `nullptr`) ne reçoit pas le motif du logger : le décorateur de l'exemple 6, bâti sur une console sans formateur posé, écrit le message sans le niveau. `NkSinkPtr` est un alias de `memory::NkSharedPtr<NkISink>`. Les accents sont retirés du texte par le logger avant d'arriver au sink.
+
 ```cpp fragment
 #include <NKLogger/NkSink.h>
 #include <NKLogger/NkLoggerFormatter.h>

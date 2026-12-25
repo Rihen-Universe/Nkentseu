@@ -1,0 +1,13 @@
+[INF] message d'information
+[ERR] message d'erreur
+nom du sink : console, niveau : info
+[INF] premiere ligne
+[WRN] deuxieme ligne
+
+messages capturés : 1, premier : Test message, niveau Info : oui
+après Vider : 0
+console : niveau warning, motif [%L] %v ; fichier : niveau trace, motif %v ; inconnu : niveau info
+messages retenus : 1
+  timeout sur le serveur
+[MYAPP] message decore
+motif lu par le décorateur : 
