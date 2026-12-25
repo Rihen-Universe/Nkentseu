@@ -2228,9 +2228,13 @@ namespace nkentseu {
 
 				// Extraction des composantes sources avec repli gracieux
 				uint8 r = sp[0];
-				uint8 g = (srcCh > 1) ? sp[1] : r; // grayscale → répète R
+				// 25/12/2026 : une source grise à 2 canaux (Gray_A16) porte l'alpha en sp[1] ; avant, il était
+				// lu comme le vert et l'alpha rendu opaque. Anciennes lignes :
+				// uint8 g = (srcCh > 1) ? sp[1] : r; // grayscale → répète R
+				// uint8 a = (srcCh > 3) ? sp[3] : 255; // alpha par défaut = opaque
+				uint8 g = (srcCh > 2) ? sp[1] : r; // gris (1 ou 2 canaux) : répète la luminance
 				uint8 b = (srcCh > 2) ? sp[2] : r;
-				uint8 a = (srcCh > 3) ? sp[3] : 255; // alpha par défaut = opaque
+				uint8 a = (srcCh == 2) ? sp[1] : (srcCh > 3) ? sp[3] : 255; // alpha par défaut = opaque
 
 				// Remplissage destination
 				switch (dstCh) {
