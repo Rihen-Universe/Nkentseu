@@ -58,6 +58,10 @@
 #include "NKCore/NkTraits.h"
 #include "NKContainers/Heterogeneous/NkPair.h"
 #include "NKMemory/NkAllocator.h"
+// Le placement new (« new (mem) CallableImpl(...) » plus bas) : comme les autres conteneurs, NkFunction le reçoit
+// de NkCompat.h. Sans cette inclusion (avant le 25/12/2026), l'en-tête ne se compilait que si une autre inclusion
+// l'avait déjà apporté : NkBind.h seul échouait (« no matching 'operator new' ... include <new> »).
+#include "NKContainers/NkCompat.h"
 
 namespace nkentseu {
 
