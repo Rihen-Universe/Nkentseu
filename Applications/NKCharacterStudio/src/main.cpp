@@ -9,6 +9,8 @@
 //   --subdiviser <cage.obj> <sortie.obj> <niveaux>       Catmull-Clark par-dessus une cage (NkCsLissage.h)
 //   --valider <maillage.obj> [brut.obj]                  le validateur (NkCsValidateur.h)
 //   --valider-rig <donnees> <reglages.nkmh|->            le squelette regresse sous des poses types
+//   --zones-param <base> <zones> <pile> <sortie.obj>      (25/12/2026) les deformations par zone (NkAvatarZonesParam.h),
+//                                                        le banc de « gonfler » (criteres_gonfler.json)
 //   (sans argument)                                      lance la fenetre, NKCharacterStudioFenetre.exe (24/12)
 // Se lance depuis la racine Nkentseu\ ; aucune fenetre a lui (la fenetre est un autre executable).
 // -----------------------------------------------------------------------------
@@ -17,6 +19,7 @@
 #include "NKCharacterStudio/NkCsValidateur.h"
 #include "NKCharacterStudio/NkCsVisage.h"
 #include "NKCharacterStudio/Sources/NkSourceMakeHuman.h"
+#include "NKAvatar/NkAvatarZonesParam.h"
 #include "NKCore/Text/NkSortie.h"
 
 namespace {
@@ -42,6 +45,10 @@ int main(int argc, char **argv) {
 		return (int)studio::NkCsValider(argv[2], argc >= 4 ? argv[3] : nullptr);
 	if (argc >= 4 && Egal(argv[1], "--valider-rig"))
 		return (int)studio::NkCsValiderRig(argv[2], argv[3]);
+	// (25/12/2026, criteres_gonfler.json) les deformations par zone sur n'importe quelle base, comme NKCraft
+	// --avatar-zones-param : le banc de « gonfler » se construit avec le studio
+	if (argc >= 6 && Egal(argv[1], "--zones-param"))
+		return (int)avatar::NkAvBancZonesParam(argv[2], argv[3], argv[4], argv[5]);
 	// (25/11, nkcharacter-visage-2) la subdivision seule, sur une cage deja ecrite (le temoin du « au bit » : elle doit
 	// redonner les octets du .lisse.obj que --visage ecrit quand le .nkchar porte « subdivision N »)
 	if (argc >= 5 && Egal(argv[1], "--subdiviser")) {
