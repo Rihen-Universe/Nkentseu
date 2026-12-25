@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkUICanvasBackend.cpp — Backend NKUI -> NkRenderer2D (NKCanvas)
 // =============================================================================

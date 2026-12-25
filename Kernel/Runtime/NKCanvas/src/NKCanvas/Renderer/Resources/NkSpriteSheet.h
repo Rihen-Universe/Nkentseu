@@ -2,6 +2,7 @@
 #pragma once
 /**
  * @file NkSpriteSheet.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Une planche de sprites : des cases nommées dans une même image.
  * @ingroup CanvasModule
  */

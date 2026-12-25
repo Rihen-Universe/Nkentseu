@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkSoftwareComputeContext.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le calcul exécuté sur le processeur, de repli quand aucune carte n'est disponible.
  * @ingroup CanvasModule
  */

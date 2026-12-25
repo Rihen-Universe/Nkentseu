@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkRenderWindow.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La cible de rendu d'une fenêtre (NkWindow).
  * @ingroup CanvasModule
  */

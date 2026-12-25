@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkRenderer2DTypes.cpp — Matrix math for 2D renderer
 // Orthographic projection (Y-down, maps to NDC [-1,+1])

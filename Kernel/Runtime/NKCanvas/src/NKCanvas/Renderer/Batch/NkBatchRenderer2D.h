@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkBatchRenderer2D.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le regroupement des dessins 2D en lots, commun aux backends.
  * @ingroup CanvasModule
  */

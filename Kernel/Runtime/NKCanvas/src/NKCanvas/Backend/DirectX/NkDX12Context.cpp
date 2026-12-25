@@ -1,4 +1,5 @@
-﻿// =============================================================================
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// =============================================================================
 // NkDX12Context.cpp — Version Robuste avec gestion des redimensionnements
 // =============================================================================
 #include "NKPlatform/NkPlatformDetect.h"

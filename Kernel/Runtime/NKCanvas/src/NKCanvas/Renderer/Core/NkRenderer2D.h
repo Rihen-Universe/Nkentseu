@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkRenderer2D.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La façade de dessin 2D d'une cible de rendu, qui transmet chaque appel à son moteur (NkIRenderer2D).
  * @ingroup CanvasModule
  */

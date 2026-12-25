@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkIGraphicsContext.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'interface des contextes graphiques, commune aux backends : image, présentation, redimensionnement,
  *        synchronisation verticale, informations.
  * @ingroup CanvasModule

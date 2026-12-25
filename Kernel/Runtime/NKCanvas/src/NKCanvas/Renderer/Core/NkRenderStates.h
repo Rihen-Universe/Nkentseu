@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkRenderStates.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'état d'un dessin : transformation, mode de mélange, texture, nuanceur (comme sf::RenderStates).
  * @ingroup CanvasModule
  */

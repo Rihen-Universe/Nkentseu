@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkOpenGLComputeContext.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le calcul (compute shaders) sur OpenGL.
  * @ingroup CanvasModule
  */

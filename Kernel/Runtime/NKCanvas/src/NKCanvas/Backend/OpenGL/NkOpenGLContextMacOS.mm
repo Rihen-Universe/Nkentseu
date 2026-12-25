@@ -1,4 +1,5 @@
-﻿// =============================================================================
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// =============================================================================
 // NkOpenGLContext_macOS.mm â€” ImplÃ©mentation macOS (Objective-C++)
 // Compiler avec : -x objective-c++
 // CMake : set_source_files_properties(NkOpenGLContext_macOS.mm

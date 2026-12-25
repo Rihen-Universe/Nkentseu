@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkMetalComputeContext.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le calcul (compute shaders) sur Metal.
  * @ingroup CanvasModule
  */

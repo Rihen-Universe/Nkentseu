@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkTransformable.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La base des objets 2D qu'on place, tourne et met à l'échelle (comme sf::Transformable).
  * @ingroup CanvasModule
  */

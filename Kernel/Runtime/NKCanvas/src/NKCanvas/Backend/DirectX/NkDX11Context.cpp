@@ -1,4 +1,5 @@
-﻿// =============================================================================
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// =============================================================================
 // NkDX11Context.cpp â€” Production Ready
 // Patches : device lost (DXGI_ERROR_DEVICE_REMOVED), OnResize 0x0,
 //           destructor auto-shutdown, compute via ID3D11ComputeShader

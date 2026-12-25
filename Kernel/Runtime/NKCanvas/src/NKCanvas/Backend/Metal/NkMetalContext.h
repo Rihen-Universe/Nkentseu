@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkMetalContext.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le contexte graphique Metal (macOS et iOS) et ses objets natifs.
  * @ingroup CanvasModule
  */

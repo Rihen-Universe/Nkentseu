@@ -1,5 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @file NkCanvasText.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Écrire du texte NKGui par le haut de la ligne et non par sa ligne de base : largeur, hauteur de ligne, texte
  *        posé, centré, à droite ou dans une boîte.
  * @ingroup CanvasModule

@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkDirectXContextData.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les objets natifs des contextes Direct3D 11 et Direct3D 12.
  * @ingroup CanvasModule
  */

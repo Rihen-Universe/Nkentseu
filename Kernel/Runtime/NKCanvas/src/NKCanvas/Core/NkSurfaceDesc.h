@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkSurfaceDesc.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Ancien chemin gardé : inclut NKWindow/Core/NkSurface.h, où vivent les types de surface.
  * @ingroup CanvasModule
  */

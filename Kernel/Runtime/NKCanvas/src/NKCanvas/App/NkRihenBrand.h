@@ -1,5 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @file NkRihenBrand.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le symbole de Rihen, embarqué en texte SVG.
  * @ingroup CanvasModule
  */

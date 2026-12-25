@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkDrawable.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'interface des objets qui se dessinent sur une cible (comme sf::Drawable).
  * @ingroup CanvasModule
  */

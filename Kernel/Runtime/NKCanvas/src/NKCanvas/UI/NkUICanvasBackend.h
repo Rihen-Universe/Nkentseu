@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkUICanvasBackend.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief DÉPRÉCIÉ : le pont qui dessinait NKUI par NKCanvas ; utiliser NkGuiCanvasBackend.h.
  * @ingroup CanvasModule
  */

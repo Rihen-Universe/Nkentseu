@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkContextInfo.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Ce qu'un contexte graphique dit de lui-même une fois créé (GetInfo).
  * @ingroup CanvasModule
  */

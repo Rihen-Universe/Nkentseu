@@ -1,5 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @file NkCanvasSplash.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'écran d'ouverture, identique d'un jeu à l'autre : le volet du moteur, et le nom du jeu dessous.
  * @ingroup CanvasModule
  */

@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkDXContext.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les contextes graphiques Direct3D 11 et Direct3D 12 (Windows seulement).
  * @ingroup CanvasModule
  */

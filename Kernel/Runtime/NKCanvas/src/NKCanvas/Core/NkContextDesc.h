@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkContextDesc.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La description d'un contexte graphique à créer : API, réglages par API, carte préférée.
  * @ingroup CanvasModule
  */

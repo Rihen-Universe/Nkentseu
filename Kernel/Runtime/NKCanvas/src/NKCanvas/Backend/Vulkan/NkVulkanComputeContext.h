@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkVulkanComputeContext.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le calcul (compute shaders) sur Vulkan.
  * @ingroup CanvasModule
  */

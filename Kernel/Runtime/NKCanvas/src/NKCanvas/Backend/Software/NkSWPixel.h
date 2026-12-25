@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkSWPixel.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'ordre des octets d'un pixel du rendu logiciel (BGRA sous Windows, RGBA ailleurs) et les écritures de pixels
  *        et de lignes (SSE2 ou NEON).
  * @ingroup CanvasModule

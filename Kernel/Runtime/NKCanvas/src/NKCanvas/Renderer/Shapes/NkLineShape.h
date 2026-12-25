@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkLineShape.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Un segment épais dessiné comme un quadrilatère.
  * @ingroup CanvasModule
  */

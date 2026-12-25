@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkShaderBackend.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La table de rappels par laquelle NkShader agit sur le backend actif.
  * @ingroup CanvasModule
  */

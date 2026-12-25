@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkShape.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La base des formes 2D : remplissage, contour, texture (comme sf::Shape).
  * @ingroup CanvasModule
  */

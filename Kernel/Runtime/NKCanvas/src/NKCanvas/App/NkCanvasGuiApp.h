@@ -1,5 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @file NkCanvasGuiApp.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La coquille NkCanvasApp avec l'interface NKGui, en en-tête seul (pour ne pas imposer NKGui aux dépendants de
  *        NKCanvas).
  * @ingroup CanvasModule

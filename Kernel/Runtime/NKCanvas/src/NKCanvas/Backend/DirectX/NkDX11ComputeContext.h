@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkDX11ComputeContext.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le calcul (compute shaders) sur Direct3D 11.
  * @ingroup CanvasModule
  */

@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkRectangleShape.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Un rectangle (comme sf::RectangleShape).
  * @ingroup CanvasModule
  */

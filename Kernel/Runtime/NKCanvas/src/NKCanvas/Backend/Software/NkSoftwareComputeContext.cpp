@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #include "NkSoftwareComputeContext.h"
 #include "NKContainers/NKContainers.h"
 #include "NKLogger/NkLog.h"

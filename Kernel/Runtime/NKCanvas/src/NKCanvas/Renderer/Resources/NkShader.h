@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkShader.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les nuanceurs écrits par l'application, à poser dans NkRenderStates.
  * @ingroup CanvasModule
  */

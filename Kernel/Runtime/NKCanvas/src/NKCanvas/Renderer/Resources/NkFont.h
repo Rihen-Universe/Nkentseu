@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkFont.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les polices de caractères du rendu 2D et leurs pages d'atlas de glyphes.
  * @ingroup CanvasModule
  */

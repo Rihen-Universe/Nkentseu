@@ -1,5 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @file NkVulkanShaderCompiler.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La compilation des nuanceurs GLSL en SPIR-V pendant l'exécution, quand un compilateur est branché.
  * @ingroup CanvasModule
  */

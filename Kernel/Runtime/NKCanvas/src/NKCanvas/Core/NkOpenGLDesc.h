@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkOpenGLDesc.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les réglages d'un contexte OpenGL à créer : version, profil, drapeaux de création, intervalle de présentation,
  *        tampons, indications GLX et EGL, format de pixel WGL de repli.
  * @ingroup CanvasModule

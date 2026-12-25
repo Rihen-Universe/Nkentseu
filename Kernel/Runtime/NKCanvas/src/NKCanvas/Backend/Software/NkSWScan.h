@@ -1,6 +1,7 @@
 #pragma once
 /**
  * @file NkSWScan.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le balayage d'un triangle du rendu logiciel (quelles lignes, quels pixels), tenu à part pour qu'une arête
  *        partagée ne soit peinte qu'une fois.
  * @ingroup CanvasModule

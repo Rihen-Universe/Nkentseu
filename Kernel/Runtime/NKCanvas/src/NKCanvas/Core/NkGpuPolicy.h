@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkGpuPolicy.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le choix de la carte graphique, partagé par les backends.
  * @ingroup CanvasModule
  */

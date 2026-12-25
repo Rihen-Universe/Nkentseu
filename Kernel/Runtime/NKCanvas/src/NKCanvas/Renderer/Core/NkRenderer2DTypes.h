@@ -2,6 +2,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @file NkRenderer2DTypes.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les types du rendu 2D : couleur, vecteurs, rectangles, vue, sommet, modes de mélange, de redimensionnement et
  *        de primitive, compteurs.
  * @ingroup CanvasModule

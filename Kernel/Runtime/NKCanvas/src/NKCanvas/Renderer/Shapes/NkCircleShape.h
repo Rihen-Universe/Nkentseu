@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkCircleShape.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Un cercle dessiné comme un polygone régulier (comme sf::CircleShape).
  * @ingroup CanvasModule
  */

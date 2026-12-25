@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NKRenderer2D.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Inclut d'un coup le rendu 2D de NKCanvas : types, interface, fabrique, textures, polices, sprites et textes.
  * @ingroup CanvasModule
  */

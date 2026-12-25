@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkOpenGLRenderer2D.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le moteur de rendu 2D du backend OpenGL (OpenGL 3.3 core ou OpenGL ES 3.0).
  * @ingroup CanvasModule
  */

@@ -1,5 +1,6 @@
 /**
  * @file NkRihenLogo.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le logo complet de Rihen, embarqué en texte SVG.
  * @ingroup CanvasModule
  */
@@ -26,7 +27,7 @@
 // ⚠️ LE LOGO EST LE VRAI. Ce n'est pas une marque redessinee : c'est le fichier
 //    officiel, celui que Pong charge depuis le disque, octet pour octet.
 //
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 #pragma once

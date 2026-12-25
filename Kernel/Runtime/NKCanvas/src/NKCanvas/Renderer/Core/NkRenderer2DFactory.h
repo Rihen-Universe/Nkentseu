@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkRenderer2DFactory.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La fabrique des moteurs de rendu 2D, sur un contexte graphique existant.
  * @ingroup CanvasModule
  */

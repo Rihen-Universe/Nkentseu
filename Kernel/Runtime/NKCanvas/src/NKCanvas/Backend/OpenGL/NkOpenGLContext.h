@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkOpenGLContext.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le contexte graphique OpenGL, sur WGL, GLX, EGL, NSOpenGL ou WebGL selon la plateforme.
  * @ingroup CanvasModule
  */

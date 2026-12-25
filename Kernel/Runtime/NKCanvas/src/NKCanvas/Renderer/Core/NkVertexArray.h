@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkVertexArray.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Un tableau de sommets et son type de primitive (comme sf::VertexArray).
  * @ingroup CanvasModule
  */

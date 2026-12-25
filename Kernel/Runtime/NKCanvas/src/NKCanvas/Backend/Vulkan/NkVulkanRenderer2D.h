@@ -2,6 +2,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @file NkVulkanRenderer2D.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le moteur de rendu 2D du backend Vulkan, construit sur NkBatchRenderer2D.
  * @ingroup CanvasModule
  */

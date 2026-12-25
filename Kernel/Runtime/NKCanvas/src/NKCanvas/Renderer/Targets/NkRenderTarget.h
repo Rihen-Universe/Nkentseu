@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkRenderTarget.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La cible de rendu 2D abstraite (comme sf::RenderTarget).
  * @ingroup CanvasModule
  */

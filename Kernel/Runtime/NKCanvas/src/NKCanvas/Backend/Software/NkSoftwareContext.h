@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkSoftwareContext.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le contexte graphique logiciel et son image en mémoire centrale (NkSoftwareFramebuffer).
  * @ingroup CanvasModule
  */

@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkTextureBackend.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La table de rappels par laquelle NkTexture agit sur le backend actif.
  * @ingroup CanvasModule
  */

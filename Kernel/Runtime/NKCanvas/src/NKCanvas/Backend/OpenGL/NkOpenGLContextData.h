@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkOpenGLContextData.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les objets natifs d'un contexte OpenGL, par plateforme.
  * @ingroup CanvasModule
  */

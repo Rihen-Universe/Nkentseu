@@ -2,6 +2,7 @@
 #pragma once
 /**
  * @file NkMipmaps.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les niveaux réduits (mipmaps) d'une texture RGBA8, calculés sur le processeur.
  * @ingroup CanvasModule
  */

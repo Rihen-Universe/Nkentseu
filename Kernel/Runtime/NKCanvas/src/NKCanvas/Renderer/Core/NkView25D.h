@@ -1,6 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @file NkView25D.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La vue 2.5D : une vue 2D avec l'inclinaison de la caméra.
  * @ingroup CanvasModule
  */

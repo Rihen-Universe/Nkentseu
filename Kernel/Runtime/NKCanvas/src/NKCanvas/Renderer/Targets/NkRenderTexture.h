@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkRenderTexture.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Une cible de rendu hors écran, qui dessine dans une texture.
  * @ingroup CanvasModule
  */

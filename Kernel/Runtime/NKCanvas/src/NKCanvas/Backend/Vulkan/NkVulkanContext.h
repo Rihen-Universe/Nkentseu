@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkVulkanContext.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le contexte graphique Vulkan.
  * @ingroup CanvasModule
  */

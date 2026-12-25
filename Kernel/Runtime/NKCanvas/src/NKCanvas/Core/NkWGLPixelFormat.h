@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkWGLPixelFormat.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le format de pixel demandé à WGL (Windows) pour créer un contexte OpenGL.
  * @ingroup CanvasModule
  */

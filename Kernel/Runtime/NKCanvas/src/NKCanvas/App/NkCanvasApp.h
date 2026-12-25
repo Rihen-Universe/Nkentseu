@@ -1,5 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @file NkCanvasApp.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La coquille d'application 2D sur NKCanvas : on en hérite et on remplit ses méthodes ; la fenêtre, la boucle et
  *        le cycle de vie mobile sont déjà faits.
  * @ingroup CanvasModule

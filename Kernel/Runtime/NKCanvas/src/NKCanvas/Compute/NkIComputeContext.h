@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkIComputeContext.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'interface des contextes de calcul (compute shaders), commune aux backends.
  * @ingroup CanvasModule
  */

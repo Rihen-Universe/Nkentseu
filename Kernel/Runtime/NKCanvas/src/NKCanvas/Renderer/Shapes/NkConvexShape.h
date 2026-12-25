@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkConvexShape.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Un polygone convexe dont l'appelant donne les sommets (comme sf::ConvexShape).
  * @ingroup CanvasModule
  */

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #include "NkGpuPolicy.h"
 
 #include "NKPlatform/NkPlatformDetect.h"

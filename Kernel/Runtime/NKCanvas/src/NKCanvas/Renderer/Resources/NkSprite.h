@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkSprite.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les objets dessinables de haut niveau : le sprite (NkSprite) et le texte (NkText).
  * @ingroup CanvasModule
  */

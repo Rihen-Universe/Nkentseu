@@ -1,6 +1,7 @@
 #pragma once
 /**
  * @file NkGuiCanvasBackend.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le pont qui dessine les listes de commandes de NKGui par NKCanvas.
  * @ingroup CanvasModule
  */

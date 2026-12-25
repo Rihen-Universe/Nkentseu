@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkNativeContextAccess.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'accès typé aux objets natifs d'un contexte graphique, vérifié selon son API.
  * @ingroup CanvasModule
  */

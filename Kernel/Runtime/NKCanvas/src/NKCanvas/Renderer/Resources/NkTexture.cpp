@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkTexture.cpp — GPU texture lifecycle (backend dispatch)
 // The renderer backend sets the GPU ID / handle after creation.

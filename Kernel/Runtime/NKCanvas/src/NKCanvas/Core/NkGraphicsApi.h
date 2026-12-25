@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkGraphicsApi.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le nom lisible d'une API graphique (NkGraphicsApiName) et sa disponibilité sur la plateforme de construction
  *        (NkGraphicsApiIsAvailable).
  * @ingroup CanvasModule

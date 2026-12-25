@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkTexture.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La texture du rendu 2D, indépendante du backend.
  * @ingroup CanvasModule
  */

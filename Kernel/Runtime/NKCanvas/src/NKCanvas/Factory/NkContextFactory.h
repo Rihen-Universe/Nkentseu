@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkContextFactory.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La fabrique des contextes graphiques et de calcul.
  * @ingroup CanvasModule
  */

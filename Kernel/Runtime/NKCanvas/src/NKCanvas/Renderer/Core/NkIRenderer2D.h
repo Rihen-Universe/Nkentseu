@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkIRenderer2D.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'interface des moteurs de rendu 2D, et celle des objets de l'ancienne voie (NkIDrawable2D).
  * @ingroup CanvasModule
  */

@@ -2,6 +2,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @file NkDX11Renderer2D.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le moteur de rendu 2D du backend Direct3D 11.
  * @ingroup CanvasModule
  */

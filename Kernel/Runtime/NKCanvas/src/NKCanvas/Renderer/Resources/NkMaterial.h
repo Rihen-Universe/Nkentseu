@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkMaterial.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Un matériau 2D : nuanceur, mode de mélange, texture principale et valeurs d'uniformes.
  * @ingroup CanvasModule
  */

@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @file NkTransform.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Une transformation affine 2D (comme sf::Transform).
  * @ingroup CanvasModule
  */
