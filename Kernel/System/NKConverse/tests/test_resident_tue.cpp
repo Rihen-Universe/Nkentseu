@@ -113,6 +113,20 @@ TEST_CASE(NKConverseResidentTue, ErreurNommeeSansAttente) {
 	ASSERT_TRUE(seconds3 < 5.0);
 	ASSERT_TRUE(ok4 && Has(t4, "demande 1,"));
 	ASSERT_TRUE(launches == 2u && PidOf(t4) != pid);
+	// 5. (05:10) Tué PENDANT la demande (un moteur qui tenait la carte finit lentement : vu au banc réel de 05:02) :
+	//    le faux moteur « 3 » meurt à sa deuxième demande avec le code 1, sans répondre. Même erreur nommée, pas de
+	//    relance silencieuse ; la demande suivante relance. (« 2 », code 0 = --inactif, garde sa relance : 6 ter.)
+	NkIaMoteurCommande engine2;
+	NkString u1, u2, u3, f2;
+	env::SetEnvVar("NK_IA_FAUX_RESIDENT", "3");
+	const bool v1 = engine2.Generer(ms[static_cast<usize>(b)], d, [&](const NkString &t) { u1.Append(t); return true; }, err);
+	const bool v2 = engine2.Generer(ms[static_cast<usize>(b)], d, [&](const NkString &t) { u2.Append(t); return true; }, f2);
+	const bool v3 = engine2.Generer(ms[static_cast<usize>(b)], d, [&](const NkString &t) { u3.Append(t); return true; }, err);
+	env::SetEnvVar("NK_IA_FAUX_RESIDENT", "");
+	ASSERT_TRUE(v1 && Has(u1, "demande 1,"));
+	ASSERT_FALSE(v2);
+	ASSERT_TRUE(Has(f2, "s'est arrêté (code 1) pendant la demande") && u2.Empty());
+	ASSERT_TRUE(v3 && Has(u3, "demande 1,") && engine2.Processus().Lancements() == 2u);
 	env::SetEnvVar("NK_IA_MODELES", "");
 	env::SetEnvVar("NK_IA_MODELES_PLUS", "");
 	env::SetEnvVar("OLLAMA_MODELS", "");

@@ -66,7 +66,9 @@ namespace {
 			FauxResident() {
 				char v[4] = {};
 				// « 1 » : répond toujours ; « 2 » : meurt sans répondre à sa deuxième demande (un moteur arrêté par --inactif).
-				if (GetEnvironmentVariableA("NK_IA_FAUX_RESIDENT", v, sizeof(v)) == 0 || (v[0] != '1' && v[0] != '2'))
+				// (25/12/2026, ilyana-outils-1) « 3 » : meurt à sa deuxième demande avec le code 1 (tué ou planté pendant la
+				// demande) ; tests/test_resident_tue.cpp. Avant : `(v[0] != '1' && v[0] != '2')`.
+				if (GetEnvironmentVariableA("NK_IA_FAUX_RESIDENT", v, sizeof(v)) == 0 || (v[0] != '1' && v[0] != '2' && v[0] != '3'))
 					return;
 				HANDLE in = GetStdHandle(STD_INPUT_HANDLE), out = GetStdHandle(STD_OUTPUT_HANDLE);
 				char ligne[2048];
@@ -90,6 +92,8 @@ namespace {
 					n = 0;
 					if (++k == 2 && v[0] == '2')
 						ExitProcess(0);
+					if (k == 2 && v[0] == '3') // (25/12/2026, ilyana-outils-1)
+						ExitProcess(1);
 					char rep[2300];
 					// « [INF] [def » sans retour : le début de ligne qu'un autre tampon de journal laisse devant (vu le 19/12).
 					const int t = snprintf(rep, sizeof(rep), "journal : demande lue\n[INF] [defNKR 1| écho de « %s », demande %d, pid %lu\n",

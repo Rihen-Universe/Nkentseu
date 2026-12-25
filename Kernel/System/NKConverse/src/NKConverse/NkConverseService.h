@@ -276,11 +276,12 @@ namespace nkentseu::converse {
 			}
 			/// (25/12/2026, ilyana-outils-1) Vrai si le processus lancé par Demarrer s'est arrêté SEUL depuis (tué, planté,
 			/// ou --inactif), sans qu'Arreter l'ait demandé ; `code` reçoit son code de sortie (0 : arrêt voulu, --inactif).
-			bool ExitedOnItsOwn(uint32 &code) const {
+			/// `attenteMs` : combien attendre sa fin (un processus qui tenait la carte finit lentement après sa mort).
+			bool ExitedOnItsOwn(uint32 &code, uint32 attenteMs = 0u) const {
 				code = 0u;
 #if defined(_WIN32)
 				DWORD c = 0;
-				if (!mProcessus || WaitForSingleObject(mProcessus, 0) != WAIT_OBJECT_0 || !GetExitCodeProcess(mProcessus, &c))
+				if (!mProcessus || WaitForSingleObject(mProcessus, attenteMs) != WAIT_OBJECT_0 || !GetExitCodeProcess(mProcessus, &c))
 					return false;
 				code = static_cast<uint32>(c);
 				return true;
@@ -674,6 +675,17 @@ namespace nkentseu::converse {
 							return false;
 						}
 						// toute autre ligne est son journal (chargement, temps) : ignorée
+					}
+					// (25/12/2026, ilyana-outils-1) MORT PENDANT LA DEMANDE. Un moteur tué juste avant (il tenait la carte et
+					// finissait encore) meurt ici, sans répondre : avec un code non nul, c'est la même erreur nommée qu'en
+					// tête ; la relance silencieuse reste pour le code 0 (--inactif). Mesuré au banc réel du 25/12 05:02 :
+					// tué 1 s avant la question, il avait été relancé en silence.
+					uint32 fin = 0u;
+					if (mResident.ExitedOnItsOwn(fin, 3000u) && fin != 0u && !Muter("resident-tue-relance")) {
+						mResident.Arreter();
+						erreur = NkString("le moteur résident « ") + moteur + " » s'est arrêté (code " + Entier(static_cast<int64>(fin)) +
+								 ") pendant la demande : tué ou planté ; il sera relancé à la prochaine demande";
+						return false;
 					}
 					mResident.Arreter(); // mort sans répondre : relancé au tour suivant
 				}
