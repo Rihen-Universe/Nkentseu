@@ -58,6 +58,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @class NkOctree
 	 * @brief Classe template implémentant un Octree pour le partitionnement spatial 3D
 	 *
 	 * Structure de données hiérarchique divisant récursivement un volume 3D en 8 octants.
@@ -106,6 +107,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @struct Bounds
 			 * @brief Structure représentant un volume englobant axis-aligned (AABB) en 3D
 			 *
 			 * Définit un parallélépipède rectangle aligné sur les axes du repère monde.
@@ -138,6 +140,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn Contains
 					 * @brief Teste si un point 3D est contenu dans le volume
 					 * @param px Coordonnée X du point à tester
 					 * @param py Coordonnée Y du point à tester
@@ -151,6 +154,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn Intersects
 					 * @brief Teste si ce volume intersecte un autre volume AABB
 					 * @param other Autre Bounds à tester pour intersection
 					 * @return true si les deux volumes ont une intersection non-nulle
@@ -164,6 +168,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn GetCenter
 					 * @brief Calcule le centre géométrique du volume
 					 * @return Tableau [cx, cy, cz] des coordonnées du centre
 					 * @note Utile pour les calculs de distance et de subdivision
@@ -184,6 +189,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @struct Entry
 			 * @brief Structure encapsulant un objet indexé avec ses coordonnées spatiales
 			 *
 			 * Conteneur interne associant une donnée utilisateur T à sa position 3D.
@@ -478,6 +484,7 @@ namespace nkentseu {
 			// ====================================================================
 		public:
 			/**
+			 * @fn Empty
 			 * @brief Teste si l'Octree ne contient aucun objet indexé
 			 * @return true si mSize == 0, false sinon
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -489,6 +496,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Size
 			 * @brief Retourne le nombre total d'objets actuellement indexés
 			 * @return Valeur de type SizeType représentant mSize
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -504,6 +512,7 @@ namespace nkentseu {
 			// ====================================================================
 		public:
 			/**
+			 * @fn Insert
 			 * @brief Insère un nouvel objet à une position 3D dans l'Octree
 			 * @param data Donnée utilisateur de type T à indexer
 			 * @param x Coordonnée X de la position spatiale de l'objet
@@ -522,6 +531,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Clear
 			 * @brief Supprime tous les objets et réinitialise la structure de l'Octree
 			 * @note Détruit récursivement tous les nœuds via DestroyNode(mRoot)
 			 * @note Recrée un nouveau nœud racine avec les mêmes Bounds que l'original
@@ -541,6 +551,7 @@ namespace nkentseu {
 			// ====================================================================
 		public:
 			/**
+			 * @fn Query
 			 * @brief Exécute une requête par boîte englobante (AABB) sur l'Octree
 			 * @tparam Func Type du foncteur/callable de visite (signature: void(const T&))
 			 * @param x Coordonnée X du coin minimum de la zone de requête
@@ -563,6 +574,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn QueryRadius
 			 * @brief Exécute une requête par sphère (rayon) sur l'Octree
 			 * @tparam Func Type du foncteur/callable de visite (signature: void(const T&))
 			 * @param centerX Coordonnée X du centre de la sphère de requête
@@ -592,6 +604,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetRootBounds
 			 * @brief Récupère le volume englobant racine de l'Octree
 			 * @return Référence const vers le Bounds du nœud racine
 			 * @note Utile pour les calculs de containment global ou de requêtes englobantes
@@ -603,6 +616,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetAllocator
 			 * @brief Retourne le pointeur vers l'allocateur utilisé par l'Octree
 			 * @return Pointeur const vers l'instance Allocator gérant la mémoire
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -619,6 +633,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @fn NkSwap
 	 * @brief Fonction utilitaire pour échanger deux Octrees en temps constant
 	 * @tparam T Type des données indexées dans les Octrees
 	 * @tparam Allocator Type de l'allocateur des Octrees

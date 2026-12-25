@@ -85,6 +85,7 @@ namespace nkentseu {
 	 */
 	template <typename T> struct NkHash {
 			/**
+			 * @fn operator()
 			 * @brief Opérateur d'appel pour calculer le hachage d'une clé
 			 * @param key Référence const vers la clé à hacher
 			 * @return Valeur de type usize représentant le hachage
@@ -279,6 +280,7 @@ namespace nkentseu {
 	 */
 	template <typename T> struct NkEqual {
 			/**
+			 * @fn operator()
 			 * @brief Compare deux valeurs pour l'égalité
 			 * @param lhs Premier opérande (left-hand side)
 			 * @param rhs Second opérande (right-hand side)
@@ -304,6 +306,7 @@ namespace nkentseu {
 	 */
 	template <typename T> struct NkLess {
 			/**
+			 * @fn operator()
 			 * @brief Compare deux valeurs pour l'ordre strict croissant
 			 * @param lhs Premier opérande
 			 * @param rhs Second opérande
@@ -325,6 +328,7 @@ namespace nkentseu {
 	 */
 	template <typename T> struct NkGreater {
 			/**
+			 * @fn operator()
 			 * @brief Compare deux valeurs pour l'ordre strict décroissant
 			 * @param lhs Premier opérande
 			 * @param rhs Second opérande
@@ -346,6 +350,7 @@ namespace nkentseu {
 	 */
 	template <typename T> struct NkLessEqual {
 			/**
+			 * @fn operator()
 			 * @brief Compare deux valeurs pour l'ordre large croissant
 			 * @param lhs Premier opérande
 			 * @param rhs Second opérande
@@ -367,6 +372,7 @@ namespace nkentseu {
 	 */
 	template <typename T> struct NkGreaterEqual {
 			/**
+			 * @fn operator()
 			 * @brief Compare deux valeurs pour l'ordre large décroissant
 			 * @param lhs Premier opérande
 			 * @param rhs Second opérande
@@ -395,6 +401,7 @@ namespace nkentseu {
 	 */
 	template <typename T> struct NkLogicalAnd {
 			/**
+			 * @fn operator()
 			 * @brief Applique l'opérateur logique ET entre deux valeurs
 			 * @param lhs Premier opérande
 			 * @param rhs Second opérande
@@ -417,6 +424,7 @@ namespace nkentseu {
 	 */
 	template <typename T> struct NkLogicalOr {
 			/**
+			 * @fn operator()
 			 * @brief Applique l'opérateur logique OU entre deux valeurs
 			 * @param lhs Premier opérande
 			 * @param rhs Second opérande
@@ -439,6 +447,7 @@ namespace nkentseu {
 	 */
 	template <typename T> struct NkLogicalNot {
 			/**
+			 * @fn operator()
 			 * @brief Applique la négation logique à une valeur
 			 * @param value Opérande à nier
 			 * @return true si value est falsy, false si value est truthy

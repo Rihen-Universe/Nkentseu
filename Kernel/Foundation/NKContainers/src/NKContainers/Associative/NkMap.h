@@ -5,6 +5,11 @@
 // DATE: 2026-02-09
 // VERSION: 1.0.0
 // -----------------------------------------------------------------------------
+/**
+ * @file NkMap.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Map ordonnée : paires clé-valeur rangées dans un arbre rouge-noir (NkMap), avec son comparateur par défaut.
+ */
 
 #pragma once
 
@@ -37,6 +42,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @struct NkMapLess
 	 * @brief Foncteur de comparaison par défaut pour NkMap
 	 *
 	 * Implémente un ordre strict faible basé sur l'opérateur <.
@@ -50,6 +56,7 @@ namespace nkentseu {
 	 */
 	template <typename Key> struct NkMapLess {
 			/**
+			 * @fn operator()
 			 * @brief Opérateur de comparaison pour deux clés
 			 * @param lhs Première clé à comparer (côté gauche)
 			 * @param rhs Seconde clé à comparer (côté droit)
@@ -67,6 +74,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @class NkMap
 	 * @brief Classe template implémentant une map ordonnée via arbre Rouge-Noir
 	 *
 	 * Conteneur associatif ordonné stockant des paires clé-valeur uniques,
@@ -141,6 +149,7 @@ namespace nkentseu {
 #if defined(NK_CPP11)
 
 					/**
+					 * @fn Node
 					 * @brief Constructeur avec forwarding parfait pour C++11+
 					 * @tparam K Type déduit pour la clé (avec référence collapsing)
 					 * @tparam V Type déduit pour la valeur (avec référence collapsing)
@@ -177,6 +186,7 @@ namespace nkentseu {
 					// ====================================================================
 
 					/**
+					 * @fn Node
 					 * @brief Construit la clé par copie et la valeur SUR PLACE
 					 * @tparam Args Types déduits des arguments destinés au constructeur de Value
 					 * @param key Clé à copier dans la paire
@@ -219,6 +229,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @class Iterator
 			 * @brief Itérateur bidirectionnel pour parcourir les éléments triés de la Map
 			 *
 			 * Itérateur qui suit l'ordre in-order de l'arbre (gauche, racine, droite),
@@ -305,6 +316,7 @@ namespace nkentseu {
 					// ====================================================================
 
 					/**
+					 * @fn operator*
 					 * @brief Opérateur de déréférencement pour accès à la paire clé-valeur
 					 * @return Référence non-const vers la paire stockée dans le nœud courant
 					 * @pre L'itérateur ne doit pas être end() (accès à mNode supposé valide)
@@ -314,6 +326,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator->
 					 * @brief Opérateur flèche pour accès aux membres de la paire
 					 * @return Pointeur vers la paire stockée dans le nœud courant
 					 * @note Permet it->First et it->Second comme syntaxe familière
@@ -323,6 +336,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator++
 					 * @brief Opérateur de pré-incrémentation : avance vers le successeur in-order
 					 * @return Référence vers l'itérateur avancé pour chaînage
 					 * @note Préférer ++it à it++ pour éviter la copie temporaire
@@ -334,6 +348,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator++
 					 * @brief Opérateur de post-incrémentation : retourne copie puis avance
 					 * @return Copie de l'itérateur avant l'avancement
 					 * @note Crée une copie temporaire : légèrement moins efficace que pré-incrément
@@ -349,6 +364,7 @@ namespace nkentseu {
 					// ====================================================================
 
 					/**
+					 * @fn operator==
 					 * @brief Opérateur d'égalité : compare les pointeurs de nœuds
 					 * @param o Autre itérateur à comparer avec l'instance courante
 					 * @return true si les deux itérateurs pointent vers le même nœud
@@ -359,6 +375,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator!=
 					 * @brief Opérateur d'inégalité : négation de l'égalité
 					 * @param o Autre itérateur à comparer avec l'instance courante
 					 * @return true si les itérateurs pointent vers des nœuds différents
@@ -369,6 +386,7 @@ namespace nkentseu {
 			};
 
 			/**
+			 * @typedef ConstIterator
 			 * @brief Alias pour l'itérateur en lecture seule
 			 * @note Dans cette implémentation, ConstIterator == Iterator
 			 * @note La const-correctness est assurée par les méthodes const de NkMap
@@ -707,6 +725,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par copie avec gestion d'auto-affectation
 			 * @param other Map source à copier
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -733,6 +752,7 @@ namespace nkentseu {
 #if defined(NK_CPP11)
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par déplacement avec transfert de ressources
 			 * @param other Map source dont transférer le contenu
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -757,6 +777,7 @@ namespace nkentseu {
 #endif // defined(NK_CPP11)
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation depuis NkInitializerList
 			 * @param init Nouvelle liste de paires pour remplacer le contenu actuel
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -772,6 +793,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation depuis std::initializer_list
 			 * @param init Nouvelle liste standard de paires pour remplacer le contenu
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -790,6 +812,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn begin
 			 * @brief Retourne un itérateur mutable vers le premier élément (clé minimale)
 			 * @return Iterator pointant vers le nœud le plus à gauche, ou end() si vide
 			 * @note Complexité O(log n) : descente depuis la racine vers la feuille gauche
@@ -800,6 +823,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn begin
 			 * @brief Retourne un itérateur const vers le premier élément (clé minimale)
 			 * @return ConstIterator pointant vers le nœud le plus à gauche, ou end() si vide
 			 * @note Version const pour itération en lecture seule sur Map const
@@ -809,6 +833,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn end
 			 * @brief Retourne un itérateur mutable vers la position "fin" (sentinelle)
 			 * @return Iterator avec mNode == nullptr marquant la fin du parcours
 			 * @note Complexité O(1) : construction directe sans recherche
@@ -819,6 +844,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn end
 			 * @brief Retourne un itérateur const vers la position "fin" (sentinelle)
 			 * @return ConstIterator avec mNode == nullptr marquant la fin du parcours
 			 * @note Version const pour comparaison avec des itérateurs const
@@ -828,6 +854,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Begin
 			 * @brief Alias uppercase de begin() pour compatibilité avec les conventions internes
 			 * @return Iterator mutable vers le premier élément
 			 * @note Permet l'usage cohérent avec Begin()/End() dans le codebase
@@ -837,6 +864,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Begin
 			 * @brief Alias uppercase const de begin() pour compatibilité interne
 			 * @return ConstIterator vers le premier élément
 			 */
@@ -845,6 +873,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn End
 			 * @brief Alias uppercase de end() pour compatibilité avec les conventions internes
 			 * @return Iterator sentinelle de fin
 			 */
@@ -853,6 +882,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn End
 			 * @brief Alias uppercase const de end() pour compatibilité interne
 			 * @return ConstIterator sentinelle de fin
 			 */
@@ -865,6 +895,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Empty
 			 * @brief Teste si la Map ne contient aucun élément
 			 * @return true si mSize == 0, false sinon
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -875,6 +906,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Size
 			 * @brief Retourne le nombre d'éléments stockés dans la Map
 			 * @return Valeur de type SizeType représentant la cardinalité
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -889,6 +921,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Clear
 			 * @brief Supprime tous les éléments et libère la mémoire des nœuds
 			 * @note Complexité O(n) : destruction post-order de chaque Node
 			 * @note Réinitialise mRoot à nullptr et mSize à 0
@@ -901,6 +934,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Insert
 			 * @brief Insère ou met à jour une paire clé-valeur dans la Map ordonnée
 			 * @param key Clé d'indexation pour l'élément (copiée en const dans le nœud)
 			 * @param value Valeur associée à stocker ou à mettre à jour si la clé existe
@@ -940,6 +974,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Insert
 			 * @brief Insère ou met à jour une paire clé-valeur en DÉPLAÇANT la valeur
 			 * @param key Clé d'indexation pour l'élément (toujours copiée)
 			 * @param value Valeur rvalue dont les ressources sont transférées dans la map
@@ -982,6 +1017,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Emplace
 			 * @brief Construit la valeur SUR PLACE dans le nœud, sans copie ni déplacement
 			 * @tparam Args Types déduits des arguments du constructeur de Value
 			 * @param key Clé d'indexation pour l'élément (copiée, comme partout ailleurs)
@@ -1030,6 +1066,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Contains
 			 * @brief Teste la présence d'une clé dans la Map
 			 * @param key Clé à vérifier
 			 * @return true si la clé existe, false sinon
@@ -1041,6 +1078,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Find
 			 * @brief Recherche une valeur par clé et retourne un pointeur modifiable
 			 * @param key Clé à rechercher dans la Map
 			 * @return Pointeur non-const vers la valeur trouvée, ou nullptr si absente
@@ -1053,6 +1091,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Find
 			 * @brief Recherche une valeur par clé et retourne un pointeur en lecture seule
 			 * @param key Clé à rechercher dans la Map
 			 * @return Pointeur const vers la valeur trouvée, ou nullptr si absente
@@ -1064,6 +1103,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn FindIterator
 			 * @brief Recherche une clé et retourne un itérateur mutable vers l'élément
 			 * @param key Clé à localiser dans la Map
 			 * @return Iterator vers la paire trouvée, ou end() si clé absente
@@ -1075,6 +1115,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn FindIterator
 			 * @brief Recherche une clé et retourne un itérateur const vers l'élément
 			 * @param key Clé à localiser dans la Map
 			 * @return ConstIterator vers la paire trouvée, ou end() si clé absente
@@ -1085,6 +1126,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn At
 			 * @brief Accède à une valeur par clé avec assertion sur présence
 			 * @param key Clé dont accéder à la valeur associée
 			 * @return Référence non-const vers la valeur trouvée
@@ -1099,6 +1141,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn At
 			 * @brief Accède à une valeur par clé en lecture seule avec assertion
 			 * @param key Clé dont accéder à la valeur associée
 			 * @return Référence const vers la valeur trouvée
@@ -1112,6 +1155,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn TryGet
 			 * @brief Tente d'extraire une valeur par clé avec sémantique optionnelle
 			 * @param key Clé à rechercher
 			 * @param outValue Référence vers la variable de sortie pour recevoir la valeur
@@ -1129,6 +1173,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn InsertOrAssign
 			 * @brief Insère une nouvelle paire ou met à jour une existante avec retour de statut
 			 * @param key Clé à insérer ou mettre à jour
 			 * @param value Valeur à associer à la clé
@@ -1151,6 +1196,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Erase
 			 * @brief Supprime un élément par clé si présent dans la Map
 			 * @param key Clé de l'élément à supprimer
 			 * @return true si l'élément a été trouvé et supprimé, false si clé absente
@@ -1189,6 +1235,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Erase
 			 * @brief Supprime un élément via itérateur et retourne l'itérateur suivant
 			 * @param position Itérateur pointant vers l'élément à supprimer
 			 * @return Itérateur vers l'élément suivant, ou end() si fin de parcours
@@ -1210,6 +1257,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn operator[]
 			 * @brief Opérateur d'accès par clé avec insertion automatique si absent
 			 * @param key Clé pour laquelle accéder à la valeur associée
 			 * @return Référence non-const vers la valeur (existante ou nouvellement créée)

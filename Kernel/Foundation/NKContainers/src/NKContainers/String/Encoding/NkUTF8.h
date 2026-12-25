@@ -36,6 +36,7 @@ namespace nkentseu {
 			// =================================================================
 
 			/**
+			 * @fn NkDecodeChar
 			 * @brief Décode un codepoint Unicode à partir d'une séquence UTF-8
 			 *
 			 * @param str Pointeur vers le début de la séquence UTF-8 à décoder
@@ -48,6 +49,7 @@ namespace nkentseu {
 			NKENTSEU_CONTAINERS_API usize NkDecodeChar(const char *str, uint32 &outCodepoint);
 
 			/**
+			 * @fn NkEncodeChar
 			 * @brief Encode un codepoint Unicode en séquence UTF-8
 			 *
 			 * @param codepoint Codepoint Unicode à encoder (0x0000 - 0x10FFFF)
@@ -63,6 +65,7 @@ namespace nkentseu {
 			// =================================================================
 
 			/**
+			 * @fn NkCharLength
 			 * @brief Détermine la longueur attendue d'une séquence UTF-8 depuis son premier byte
 			 *
 			 * @param firstByte Premier byte de la séquence à analyser
@@ -71,6 +74,7 @@ namespace nkentseu {
 			NKENTSEU_CONTAINERS_API usize NkCharLength(char firstByte);
 
 			/**
+			 * @fn NkCodepointLength
 			 * @brief Calcule le nombre de bytes nécessaires pour encoder un codepoint en UTF-8
 			 *
 			 * @param codepoint Codepoint Unicode à analyser
@@ -83,6 +87,7 @@ namespace nkentseu {
 			// =================================================================
 
 			/**
+			 * @fn NkCountChars
 			 * @brief Compte le nombre de caractères (codepoints) dans une séquence UTF-8
 			 *
 			 * @param str Pointeur vers les données UTF-8
@@ -94,6 +99,7 @@ namespace nkentseu {
 			NKENTSEU_CONTAINERS_API usize NkCountChars(const char *str, usize byteLength);
 
 			/**
+			 * @fn NkNextChar
 			 * @brief Avance le pointeur au début du prochain caractère UTF-8
 			 *
 			 * @param str Pointeur vers le caractère courant
@@ -104,6 +110,7 @@ namespace nkentseu {
 			NKENTSEU_CONTAINERS_API const char *NkNextChar(const char *str);
 
 			/**
+			 * @fn NkPrevChar
 			 * @brief Recule le pointeur au début du caractère UTF-8 précédent
 			 *
 			 * @param str Pointeur vers une position dans la chaîne
@@ -119,6 +126,7 @@ namespace nkentseu {
 			// =================================================================
 
 			/**
+			 * @fn NkIsContinuationByte
 			 * @brief Vérifie si un byte est un byte de continuation UTF-8 (10xxxxxx)
 			 *
 			 * @param byte Byte à tester
@@ -133,6 +141,7 @@ namespace nkentseu {
 			// =================================================================
 
 			/**
+			 * @fn NkIsValid
 			 * @brief Valide l'intégrité d'une séquence de bytes en UTF-8
 			 *
 			 * @param str Pointeur vers les données à valider
@@ -145,6 +154,7 @@ namespace nkentseu {
 			NKENTSEU_CONTAINERS_API bool NkIsValid(const char *str, usize length);
 
 			/**
+			 * @fn NkIsValidCodepoint
 			 * @brief Vérifie si un codepoint est valide dans l'espace Unicode
 			 *
 			 * @param codepoint Valeur à tester
@@ -157,6 +167,7 @@ namespace nkentseu {
 			// =================================================================
 
 			/**
+			 * @fn NkToUTF16
 			 * @brief Convertit une séquence UTF-8 vers UTF-16
 			 *
 			 * @param src Pointeur vers la source UTF-8
@@ -173,6 +184,7 @@ namespace nkentseu {
 																 usize dstLen, usize &bytesRead, usize &charsWritten);
 
 			/**
+			 * @fn NkToUTF32
 			 * @brief Convertit une séquence UTF-8 vers UTF-32
 			 *
 			 * @param src Pointeur vers la source UTF-8
@@ -191,6 +203,7 @@ namespace nkentseu {
 			// =================================================================
 
 			/**
+			 * @fn NkFromUTF16
 			 * @brief Convertit une séquence UTF-16 vers UTF-8
 			 *
 			 * @param src Pointeur vers la source UTF-16
@@ -205,6 +218,7 @@ namespace nkentseu {
 																   usize dstLen, usize &charsRead, usize &bytesWritten);
 
 			/**
+			 * @fn NkFromUTF32
 			 * @brief Convertit une séquence UTF-32 vers UTF-8
 			 *
 			 * @param src Pointeur vers la source UTF-32

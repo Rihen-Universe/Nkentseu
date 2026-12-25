@@ -36,6 +36,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @struct NkUnorderedMapDefaultHasher
 	 * @brief Foncteur de hachage par défaut pour les clés de NkUnorderedMap
 	 *
 	 * Implémente l'algorithme FNV-1a (Fowler-Noll-Vo) pour un hachage
@@ -59,6 +60,7 @@ namespace nkentseu {
 	 */
 	template <typename Key> struct NkUnorderedMapDefaultHasher {
 			/**
+			 * @fn operator()
 			 * @brief Calcule le hash d'une clé selon l'algorithme FNV-1a
 			 * @param key Référence const vers la clé à hacher
 			 * @return Valeur de type usize représentant le hash calculé
@@ -119,6 +121,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkUnorderedMapDefaultEqual
 	 * @brief Foncteur de comparaison d'égalité par défaut pour les clés
 	 *
 	 * Implémente une comparaison basée sur l'opérateur == du type Key.
@@ -132,6 +135,7 @@ namespace nkentseu {
 	 */
 	template <typename Key> struct NkUnorderedMapDefaultEqual {
 			/**
+			 * @fn operator()
 			 * @brief Compare deux clés pour l'égalité
 			 * @param lhs Première clé à comparer (côté gauche)
 			 * @param rhs Seconde clé à comparer (côté droit)
@@ -149,6 +153,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @class NkUnorderedMap
 	 * @brief Classe template implémentant une table de hachage non-ordonnée avec chaînage séparé
 	 *
 	 * Conteneur associatif non-ordonné stockant des paires clé-valeur uniques.
@@ -221,6 +226,7 @@ namespace nkentseu {
 #if defined(NK_CPP11)
 
 					/**
+					 * @fn Node
 					 * @brief Constructeur avec forwarding parfait pour C++11+
 					 * @tparam K Type déduit pour la clé (avec référence collapsing)
 					 * @tparam V Type déduit pour la valeur (avec référence collapsing)
@@ -256,6 +262,7 @@ namespace nkentseu {
 					// ====================================================================
 
 					/**
+					 * @fn Node
 					 * @brief Construit la clé par copie et la valeur SUR PLACE
 					 * @tparam Args Types déduits des arguments destinés au constructeur de Value
 					 * @param hash Hash pré-calculé de la clé
@@ -468,6 +475,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par copie avec gestion d'auto-affectation
 			 * @param other UnorderedMap source à copier
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -503,6 +511,7 @@ namespace nkentseu {
 #if defined(NK_CPP11)
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par déplacement avec transfert de ressources
 			 * @param other UnorderedMap source dont transférer le contenu
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -533,6 +542,7 @@ namespace nkentseu {
 #endif // defined(NK_CPP11)
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation depuis NkInitializerList
 			 * @param init Nouvelle liste de paires pour remplacer le contenu actuel
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -547,6 +557,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation depuis std::initializer_list
 			 * @param init Nouvelle liste standard de paires pour remplacer le contenu
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -565,6 +576,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Rehash
 			 * @brief Redimensionne explicitement la table de hachage avec un nouveau nombre de buckets
 			 * @param newBucketCount Nouveau nombre de buckets souhaité (minimum 1)
 			 * @note Complexité O(n) : redistribution de tous les éléments existants
@@ -599,6 +611,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Empty
 			 * @brief Teste si la UnorderedMap ne contient aucun élément
 			 * @return true si mSize == 0, false sinon
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -609,6 +622,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Size
 			 * @brief Retourne le nombre d'éléments stockés dans la UnorderedMap
 			 * @return Valeur de type SizeType représentant la cardinalité
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -619,6 +633,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn empty
 			 * @brief Alias lowercase de Empty() pour compatibilité STL
 			 * @return true si la map est vide, false sinon
 			 * @note Permet l'usage idiomatique : if (map.empty()) { ... }
@@ -628,6 +643,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn size
 			 * @brief Alias lowercase de Size() pour compatibilité STL
 			 * @return Nombre d'éléments stockés
 			 * @note Permet l'usage idiomatique : auto n = map.size();
@@ -637,6 +653,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn BucketCount
 			 * @brief Retourne le nombre total de buckets alloués dans la table
 			 * @return Valeur de type SizeType représentant la capacité de hachage
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -647,6 +664,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn LoadFactor
 			 * @brief Calcule le facteur de charge courant de la table de hachage
 			 * @return Ratio mSize / mBucketCount comme float, ou 0.0f si aucun bucket
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -661,6 +679,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Clear
 			 * @brief Supprime tous les éléments et libère la mémoire des nœuds
 			 * @note Complexité O(n) : destruction de chaque Node via son destructeur
 			 * @note Ne libère pas le tableau de buckets : conserve la capacité allouée
@@ -681,6 +700,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Insert
 			 * @brief Insère ou met à jour une paire clé-valeur dans la UnorderedMap
 			 * @param key Clé d'indexation pour l'élément (copiée en const dans le nœud)
 			 * @param value Valeur associée à stocker ou à mettre à jour si la clé existe
@@ -708,6 +728,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Insert
 			 * @brief Insère ou met à jour une paire clé-valeur en DÉPLAÇANT la valeur
 			 * @param key Clé d'indexation pour l'élément (toujours copiée)
 			 * @param value Valeur rvalue dont les ressources sont transférées dans la map
@@ -736,6 +757,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Emplace
 			 * @brief Construit la valeur SUR PLACE dans le nœud, sans copie ni déplacement
 			 * @tparam Args Types déduits des arguments du constructeur de Value
 			 * @param key Clé d'indexation pour l'élément (copiée, comme partout ailleurs)
@@ -768,6 +790,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Erase
 			 * @brief Supprime un élément par clé si présent dans la UnorderedMap
 			 * @param key Clé de l'élément à supprimer
 			 * @return true si l'élément a été trouvé et supprimé, false si clé absente
@@ -799,6 +822,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Find
 			 * @brief Recherche une valeur par clé et retourne un pointeur modifiable
 			 * @param key Clé à rechercher dans la UnorderedMap
 			 * @return Pointeur non-const vers la valeur trouvée, ou nullptr si absente
@@ -819,6 +843,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Find
 			 * @brief Recherche une valeur par clé et retourne un pointeur en lecture seule
 			 * @param key Clé à rechercher dans la UnorderedMap
 			 * @return Pointeur const vers la valeur trouvée, ou nullptr si absente
@@ -838,6 +863,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Contains
 			 * @brief Teste la présence d'une clé dans la UnorderedMap
 			 * @param key Clé à vérifier
 			 * @return true si la clé existe, false sinon
@@ -853,6 +879,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn operator[]
 			 * @brief Opérateur d'accès par clé avec insertion automatique si absent
 			 * @param key Clé pour laquelle accéder à la valeur associée
 			 * @return Référence non-const vers la valeur (existante ou nouvellement créée)
@@ -875,6 +902,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn ForEach
 			 * @brief Applique une fonction à chaque paire clé-valeur de la map (version mutable)
 			 * @tparam Fn Type du callable accepté (fonction, lambda, functor)
 			 * @param fn Fonction à appliquer, recevant (const Key&, Value&) en paramètres
@@ -893,6 +921,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ForEach
 			 * @brief Applique une fonction à chaque paire clé-valeur de la map (version const)
 			 * @tparam Fn Type du callable accepté (fonction, lambda, functor)
 			 * @param fn Fonction à appliquer, recevant (const Key&, const Value&) en paramètres
@@ -944,6 +973,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator*
 					 * @brief Opérateur de déréférencement pour accès à la paire clé-valeur
 					 * @return Référence non-const vers la paire stockée dans le nœud courant
 					 * @pre L'itérateur ne doit pas être end() (accès à mNode supposé valide)
@@ -953,6 +983,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator->
 					 * @brief Opérateur flèche pour accès aux membres de la paire
 					 * @return Pointeur vers la paire stockée dans le nœud courant
 					 * @note Permet it->First et it->Second comme syntaxe familière
@@ -962,6 +993,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator++
 					 * @brief Opérateur de pré-incrémentation : avance vers l'élément suivant
 					 * @return Référence vers l'itérateur avancé pour chaînage
 					 * @note Saute les buckets vides automatiquement lors de l'avancement
@@ -976,6 +1008,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator++
 					 * @brief Opérateur de post-incrémentation : retourne copie puis avance
 					 * @return Copie de l'itérateur avant l'avancement
 					 * @note Crée une copie temporaire : légèrement moins efficace que pré-incrément
@@ -987,6 +1020,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator==
 					 * @brief Opérateur d'égalité : compare les pointeurs de nœuds
 					 * @param o Autre itérateur à comparer avec l'instance courante
 					 * @return true si les deux itérateurs pointent vers le même nœud
@@ -997,6 +1031,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator!=
 					 * @brief Opérateur d'inégalité : négation de l'égalité
 					 * @param o Autre itérateur à comparer avec l'instance courante
 					 * @return true si les itérateurs pointent vers des nœuds différents
@@ -1033,6 +1068,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator*
 					 * @brief Opérateur de déréférencement const pour accès en lecture
 					 * @return Référence const vers la paire stockée dans le nœud courant
 					 */
@@ -1041,6 +1077,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator->
 					 * @brief Opérateur flèche const pour accès aux membres en lecture
 					 * @return Pointeur const vers la paire stockée dans le nœud courant
 					 */
@@ -1049,6 +1086,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator++
 					 * @brief Opérateur de pré-incrémentation const
 					 * @return Référence vers l'itérateur const avancé pour chaînage
 					 */
@@ -1061,6 +1099,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator++
 					 * @brief Opérateur de post-incrémentation const
 					 * @return Copie de l'itérateur const avant l'avancement
 					 */
@@ -1071,6 +1110,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator==
 					 * @brief Opérateur d'égalité pour itérateurs const
 					 * @param o Autre itérateur const à comparer
 					 * @return true si les deux pointent vers le même nœud physique
@@ -1080,6 +1120,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator!=
 					 * @brief Opérateur d'inégalité pour itérateurs const
 					 * @param o Autre itérateur const à comparer
 					 * @return true si les itérateurs pointent vers des nœuds différents
@@ -1141,6 +1182,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Begin
 			 * @brief Retourne un itérateur mutable vers le premier élément (convention NKEngine)
 			 * @return Iterator pointant vers le premier nœud non-null, ou End() si vide
 			 * @note Invalidation : tout Insert/Erase/Rehash invalide les itérateurs existants
@@ -1150,6 +1192,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn End
 			 * @brief Retourne un itérateur mutable vers la position "fin" (convention NKEngine)
 			 * @return Iterator sentinelle marquant la fin du parcours
 			 */
@@ -1158,6 +1201,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Begin
 			 * @brief Retourne un itérateur const vers le premier élément (convention NKEngine)
 			 * @return ConstIterator pointant vers le premier nœud non-null, ou End() si vide
 			 */
@@ -1166,6 +1210,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn End
 			 * @brief Retourne un itérateur const vers la position "fin" (convention NKEngine)
 			 * @return ConstIterator sentinelle marquant la fin du parcours
 			 */
@@ -1174,6 +1219,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn CBegin
 			 * @brief Alias const pour Begin() (convention NKEngine)
 			 * @return ConstIterator vers le premier élément ou end()
 			 */
@@ -1182,6 +1228,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn CEnd
 			 * @brief Alias const pour End() (convention NKEngine)
 			 * @return ConstIterator sentinelle de fin
 			 */
@@ -1194,6 +1241,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn begin
 			 * @brief Alias lowercase de Begin() pour compatibilité range-based for (C++11)
 			 * @return Iterator mutable vers le premier élément
 			 * @note Permet : for (auto& entry : map) { ... }
@@ -1203,6 +1251,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn end
 			 * @brief Alias lowercase de End() pour compatibilité range-based for (C++11)
 			 * @return Iterator sentinelle de fin
 			 */
@@ -1211,6 +1260,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn begin
 			 * @brief Alias lowercase const de Begin() pour range-based for sur const
 			 * @return ConstIterator vers le premier élément
 			 */
@@ -1219,6 +1269,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn end
 			 * @brief Alias lowercase const de End() pour range-based for sur const
 			 * @return ConstIterator sentinelle de fin
 			 */
@@ -1227,6 +1278,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn cbegin
 			 * @brief Alias lowercase de CBegin() pour compatibilité STL
 			 * @return ConstIterator vers le premier élément
 			 */
@@ -1235,6 +1287,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn cend
 			 * @brief Alias lowercase de CEnd() pour compatibilité STL
 			 * @return ConstIterator sentinelle de fin
 			 */

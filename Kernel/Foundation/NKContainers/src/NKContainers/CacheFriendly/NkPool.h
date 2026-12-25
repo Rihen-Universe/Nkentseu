@@ -33,6 +33,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @class NkPool
 	 * @brief Classe template implémentant un pool d'objets pour allocation rapide
 	 *
 	 * Structure de données pré-allouant un bloc de mémoire contigu et gérant
@@ -202,6 +203,7 @@ namespace nkentseu {
 			// ====================================================================
 		public:
 			/**
+			 * @fn Allocate
 			 * @brief Alloue un slot du pool et retourne un pointeur vers l'objet brut
 			 * @return Pointeur vers T si un slot est disponible, nullptr si le pool est plein
 			 * @note Complexité O(1) : pop du premier élément de la free list
@@ -220,6 +222,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Deallocate
 			 * @brief Libère un slot du pool en le retournant à la free list
 			 * @param ptr Pointeur vers l'objet T à libérer (doit provenir de ce pool)
 			 * @note Complexité O(1) : push en tête de la free list
@@ -247,6 +250,7 @@ namespace nkentseu {
 #if defined(NK_CPP11)
 
 			/**
+			 * @fn Construct
 			 * @brief Alloue et construit un objet avec forwarding parfait des arguments
 			 * @tparam Args Types des arguments de construction de T
 			 * @param args Arguments forwarded vers le constructeur de T
@@ -264,6 +268,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Destroy
 			 * @brief Détruit un objet et le retourne au pool
 			 * @param ptr Pointeur vers l'objet T à détruire et libérer
 			 * @note Appelle explicitement le destructeur ~T() puis Deallocate()
@@ -328,6 +333,7 @@ namespace nkentseu {
 			// ====================================================================
 		public:
 			/**
+			 * @fn Capacity
 			 * @brief Retourne la capacité totale du pool (nombre de slots)
 			 * @return Valeur constexpr de type SizeType égale à la capacité configurée
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -338,6 +344,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Allocated
 			 * @brief Retourne le nombre de slots actuellement alloués
 			 * @return Valeur de type SizeType représentant le compteur d'allocations actives
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -348,6 +355,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Available
 			 * @brief Retourne le nombre de slots disponibles pour allocation
 			 * @return Valeur de type SizeType égale à Capacity() - Allocated()
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -358,6 +366,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn IsFull
 			 * @brief Teste si le pool est plein (aucun slot disponible)
 			 * @return true si mAllocated >= mCapacity, false sinon
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -368,6 +377,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Empty
 			 * @brief Teste si le pool est vide (aucune allocation active)
 			 * @return true si mAllocated == 0, false sinon
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -382,6 +392,7 @@ namespace nkentseu {
 			// ====================================================================
 		public:
 			/**
+			 * @fn Owns
 			 * @brief Vérifie si un pointeur appartient au bloc mémoire de ce pool
 			 * @param ptr Pointeur const vers un objet T à vérifier
 			 * @return true si ptr est dans l'intervalle [&mBlocks[0].Object, &mBlocks[mCapacity-1].Object]
@@ -394,6 +405,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Reset
 			 * @brief Réinitialise le pool en reconstruisant la free list sans détruire les objets
 			 * @note Reconstruit la free list en chaînant tous les slots : O(capacity)
 			 * @note Réinitialise mAllocated à 0 et mFreeList à mBlocks
@@ -411,6 +423,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Clear
 			 * @brief Libère tous les slots sans destruction automatique des objets
 			 * @note Alias sémantique pour Reset() : même comportement, nom plus explicite
 			 * @note ATTENTION : n'appelle PAS les destructeurs des objets potentiellement actifs

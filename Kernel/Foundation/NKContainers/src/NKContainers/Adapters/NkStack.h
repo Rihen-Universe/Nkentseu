@@ -33,6 +33,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @class NkStack
 	 * @brief Classe template implémentant un adaptateur de pile LIFO (Last In First Out)
 	 *
 	 * Adaptateur de conteneur fournissant une interface de pile avec sémantique
@@ -152,6 +153,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation depuis NkInitializerList
 			 * @param init Nouvelle liste d'éléments pour remplacer le contenu actuel
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -169,6 +171,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation depuis std::initializer_list (C++11)
 			 * @param init Nouvelle liste standard d'éléments pour remplacer le contenu
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -189,6 +192,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Top
 			 * @brief Accède à l'élément au sommet de la pile (version mutable)
 			 * @return Référence non-const vers l'élément du sommet
 			 * @pre La pile ne doit pas être vide (assertion NKENTSEU_ASSERT en debug)
@@ -201,6 +205,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Top
 			 * @brief Accède à l'élément au sommet de la pile (version const)
 			 * @return Référence const vers l'élément du sommet
 			 * @pre La pile ne doit pas être vide (assertion NKENTSEU_ASSERT en debug)
@@ -217,6 +222,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Empty
 			 * @brief Teste si la pile ne contient aucun élément
 			 * @return true si le conteneur sous-jacent est vide, false sinon
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -227,6 +233,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Size
 			 * @brief Retourne le nombre d'éléments actuellement dans la pile
 			 * @return Valeur de type SizeType représentant la hauteur de la pile
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -241,6 +248,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Push
 			 * @brief Ajoute un nouvel élément au sommet de la pile
 			 * @param value Référence const vers l'élément à pousser sur la pile
 			 * @note Complexité O(1) amorti avec NkVector (réallocation occasionnelle)
@@ -256,6 +264,7 @@ namespace nkentseu {
 #if defined(NK_CPP11)
 
 			/**
+			 * @fn Push
 			 * @brief Ajoute un élément par déplacement au sommet de la pile
 			 * @param value Rvalue reference vers l'élément à déplacer sur la pile
 			 * @note Optimise les transferts pour les types lourds (NkString, NkVector, etc.)
@@ -266,6 +275,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Emplace
 			 * @brief Construit et ajoute un élément directement au sommet de la pile
 			 * @tparam Args Types des arguments de construction de T
 			 * @param args Arguments forwarding vers le constructeur de T
@@ -279,6 +289,7 @@ namespace nkentseu {
 #endif // defined(NK_CPP11)
 
 			/**
+			 * @fn Pop
 			 * @brief Supprime l'élément au sommet de la pile
 			 * @pre La pile ne doit pas être vide (assertion NKENTSEU_ASSERT en debug)
 			 * @note Complexité O(1) : délégation directe à Container::PopBack()
@@ -295,6 +306,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Swap
 			 * @brief Échange le contenu de cette pile avec une autre en temps constant
 			 * @param other Autre instance de NkStack à échanger
 			 * @note noexcept : délègue à Container::Swap() pour échange de pointeurs
@@ -311,6 +323,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @fn NkSwap
 	 * @brief Fonction swap non-membre pour ADL (Argument-Dependent Lookup)
 	 * @tparam T Type des éléments de la pile
 	 * @tparam Container Type du conteneur sous-jacent
@@ -325,6 +338,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator==
 	 * @brief Opérateur d'égalité pour comparer deux piles
 	 * @tparam T Type des éléments de la pile
 	 * @tparam Container Type du conteneur sous-jacent
@@ -340,6 +354,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator!=
 	 * @brief Opérateur d'inégalité pour comparer deux piles
 	 * @tparam T Type des éléments de la pile
 	 * @tparam Container Type du conteneur sous-jacent

@@ -71,6 +71,7 @@ namespace nkentseu {
 	// SECTION 3 : CLASSE TEMPLATE NKDOUBLELIST
 	// ====================================================================
 	/**
+	 * @class NkDoubleList
 	 * @brief Liste doublement chaînée — conteneur séquentiel à insertion/suppression O(1) partout.
 	 * @tparam T Type des éléments stockés dans la liste
 	 * @tparam Allocator Type de l'allocateur utilisé pour la gestion mémoire des nœuds
@@ -173,6 +174,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn Node
 					 * @brief Constructeur C++11 avec forwarding parfait
 					 * @tparam Args Types des arguments de construction (déduits)
 					 * @param args Arguments forwardés au constructeur de T
@@ -211,19 +213,34 @@ namespace nkentseu {
 					friend class NkDoubleList;
 
 				public:
-					/** @brief Type pour les différences entre itérateurs */
+					/**
+					 * @typedef DifferenceType
+					 * @brief Type pour les différences entre itérateurs
+					 */
 					using DifferenceType = nkentseu::ptrdiff;
 
-					/** @brief Type des valeurs pointées par l'itérateur */
+					/**
+					 * @typedef ValueType
+					 * @brief Type des valeurs pointées par l'itérateur
+					 */
 					using ValueType = T;
 
-					/** @brief Type de pointeur mutable retourné par operator-> */
+					/**
+					 * @typedef Pointer
+					 * @brief Type de pointeur mutable retourné par operator->
+					 */
 					using Pointer = T *;
 
-					/** @brief Type de référence mutable retourné par operator* */
+					/**
+					 * @typedef Reference
+					 * @brief Type de référence mutable retourné par operator*
+					 */
 					using Reference = T &;
 
-					/** @brief Catégorie d'itérateur : Bidirectional */
+					/**
+					 * @typedef IteratorCategory
+					 * @brief Catégorie d'itérateur : Bidirectional
+					 */
 					using IteratorCategory = NkBidirectionalIteratorTag;
 
 					/**
@@ -242,6 +259,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator*
 					 * @brief Déréférencement — accès à l'élément courant
 					 * @return Référence mutable vers value du nœud courant
 					 * @ingroup DoubleListIterators
@@ -256,6 +274,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator->
 					 * @brief Accès membre via pointeur — équivalent à &(operator*())
 					 * @return Pointeur mutable vers value du nœud courant
 					 * @ingroup DoubleListIterators
@@ -270,6 +289,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator++
 					 * @brief Incrémentation préfixe — avance au nœud suivant
 					 * @return Référence vers *this après avancement
 					 * @ingroup DoubleListIterators
@@ -291,6 +311,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator++
 					 * @brief Incrémentation postfixe — avance et retourne l'ancienne position
 					 * @return Copie de l'itérateur avant avancement
 					 * @ingroup DoubleListIterators
@@ -311,6 +332,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator--
 					 * @brief Décrémentation préfixe — recule au nœud précédent
 					 * @return Référence vers *this après recul
 					 * @ingroup DoubleListIterators
@@ -332,6 +354,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator--
 					 * @brief Décrémentation postfixe — recule et retourne l'ancienne position
 					 * @return Copie de l'itérateur avant recul
 					 * @ingroup DoubleListIterators
@@ -346,6 +369,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator==
 					 * @brief Comparaison d'égalité entre deux itérateurs
 					 * @param other Autre itérateur à comparer
 					 * @return true si les deux itérateurs pointent sur le même nœud
@@ -359,6 +383,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator!=
 					 * @brief Comparaison de non-égalité entre deux itérateurs
 					 * @param other Autre itérateur à comparer
 					 * @return true si les itérateurs pointent sur des nœuds différents
@@ -396,19 +421,34 @@ namespace nkentseu {
 					friend class NkDoubleList;
 
 				public:
-					/** @brief Type pour les différences entre itérateurs */
+					/**
+					 * @typedef DifferenceType
+					 * @brief Type pour les différences entre itérateurs
+					 */
 					using DifferenceType = nkentseu::ptrdiff;
 
-					/** @brief Type des valeurs pointées par l'itérateur */
+					/**
+					 * @typedef ValueType
+					 * @brief Type des valeurs pointées par l'itérateur
+					 */
 					using ValueType = T;
 
-					/** @brief Type de pointeur constant retourné par operator-> */
+					/**
+					 * @typedef Pointer
+					 * @brief Type de pointeur constant retourné par operator->
+					 */
 					using Pointer = const T *;
 
-					/** @brief Type de référence constante retourné par operator* */
+					/**
+					 * @typedef Reference
+					 * @brief Type de référence constante retourné par operator*
+					 */
 					using Reference = const T &;
 
-					/** @brief Catégorie d'itérateur : Bidirectional */
+					/**
+					 * @typedef IteratorCategory
+					 * @brief Catégorie d'itérateur : Bidirectional
+					 */
 					using IteratorCategory = NkBidirectionalIteratorTag;
 
 					/**
@@ -438,6 +478,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator*
 					 * @brief Déréférencement — accès en lecture seule à l'élément courant
 					 * @return Référence constante vers value du nœud courant
 					 * @ingroup DoubleListIterators
@@ -451,6 +492,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator->
 					 * @brief Accès membre via pointeur constant — lecture seule
 					 * @return Pointeur constant vers value du nœud courant
 					 * @ingroup DoubleListIterators
@@ -464,6 +506,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator++
 					 * @brief Incrémentation préfixe — avance au nœud suivant
 					 * @return Référence vers *this après avancement
 					 * @ingroup DoubleListIterators
@@ -478,6 +521,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator++
 					 * @brief Incrémentation postfixe — avance et retourne l'ancienne position
 					 * @return Copie de l'itérateur avant avancement
 					 * @ingroup DoubleListIterators
@@ -492,6 +536,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator--
 					 * @brief Décrémentation préfixe — recule au nœud précédent
 					 * @return Référence vers *this après recul
 					 * @ingroup DoubleListIterators
@@ -507,6 +552,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator--
 					 * @brief Décrémentation postfixe — recule et retourne l'ancienne position
 					 * @return Copie de l'itérateur avant recul
 					 * @ingroup DoubleListIterators
@@ -521,6 +567,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator==
 					 * @brief Comparaison d'égalité entre deux itérateurs constants
 					 * @param other Autre itérateur constant à comparer
 					 * @return true si les deux pointent sur le même nœud
@@ -534,6 +581,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn operator!=
 					 * @brief Comparaison de non-égalité entre deux itérateurs constants
 					 * @param other Autre itérateur constant à comparer
 					 * @return true si les itérateurs pointent sur des nœuds différents
@@ -551,18 +599,21 @@ namespace nkentseu {
 			// Sous-section : Types membres publics
 			// -----------------------------------------------------------------
 			/**
+			 * @typedef ValueType
 			 * @brief Type des valeurs stockées dans le conteneur
 			 * @ingroup DoubleListTypes
 			 */
 			using ValueType = T;
 
 			/**
+			 * @typedef AllocatorType
 			 * @brief Type de l'allocateur utilisé pour la gestion mémoire
 			 * @ingroup DoubleListTypes
 			 */
 			using AllocatorType = Allocator;
 
 			/**
+			 * @typedef SizeType
 			 * @brief Type utilisé pour représenter la taille et les index
 			 * @ingroup DoubleListTypes
 			 * @note Alias vers nk_size pour cohérence avec le reste du framework
@@ -570,18 +621,21 @@ namespace nkentseu {
 			using SizeType = nk_size;
 
 			/**
+			 * @typedef Reference
 			 * @brief Type de référence mutable aux éléments
 			 * @ingroup DoubleListTypes
 			 */
 			using Reference = T &;
 
 			/**
+			 * @typedef ConstReference
 			 * @brief Type de référence constante aux éléments
 			 * @ingroup DoubleListTypes
 			 */
 			using ConstReference = const T &;
 
 			/**
+			 * @typedef ReverseIterator
 			 * @brief Type d'itérateur inversé mutable
 			 * @ingroup DoubleListTypes
 			 * @note Adaptateur NkReverseIterator pour parcours en sens inverse
@@ -589,6 +643,7 @@ namespace nkentseu {
 			using ReverseIterator = NkReverseIterator<Iterator>;
 
 			/**
+			 * @typedef ConstReverseIterator
 			 * @brief Type d'itérateur inversé constant
 			 * @ingroup DoubleListTypes
 			 */
@@ -863,6 +918,7 @@ namespace nkentseu {
 			// Sous-section : Opérateurs d'affectation
 			// -----------------------------------------------------------------
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par copie — syntaxe list1 = list2
 			 * @param other Liste source à copier
 			 * @return Référence vers *this pour chaînage d'opérations
@@ -895,6 +951,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par déplacement — transfert efficace
 			 * @param other Liste source dont transférer le contenu
 			 * @return Référence vers *this pour chaînage d'opérations
@@ -931,6 +988,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation depuis NkInitializerList
 			 * @param init Liste d'initialisation contenant les nouvelles valeurs
 			 * @return Référence vers *this pour chaînage d'opérations
@@ -957,6 +1015,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation depuis std::initializer_list
 			 * @param init Liste d'initialisation STL standard
 			 * @return Référence vers *this pour chaînage d'opérations
@@ -981,6 +1040,7 @@ namespace nkentseu {
 			// Sous-section : Itérateurs — Style minuscule (compatibilité STL)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn begin
 			 * @brief Itérateur mutable vers le début de la liste
 			 * @return Iterator pointant sur le premier nœud (ou end() si vide)
 			 * @ingroup DoubleListIterators
@@ -1004,6 +1064,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn begin
 			 * @brief Itérateur constant vers le début de la liste
 			 * @return ConstIterator pointant sur le premier nœud (ou end() si vide)
 			 * @ingroup DoubleListIterators
@@ -1029,6 +1090,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn cbegin
 			 * @brief Itérateur constant explicite vers le début (compatibilité STL)
 			 * @return ConstIterator pointant sur le premier nœud
 			 * @ingroup DoubleListIterators
@@ -1056,6 +1118,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn end
 			 * @brief Itérateur mutable vers la fin de la liste (sentinelle nullptr)
 			 * @return Iterator sentinelle marquant la fin du parcours
 			 * @ingroup DoubleListIterators
@@ -1081,6 +1144,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn end
 			 * @brief Itérateur constant vers la fin de la liste (sentinelle nullptr)
 			 * @return ConstIterator sentinelle pour parcours const
 			 * @ingroup DoubleListIterators
@@ -1097,6 +1161,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn cend
 			 * @brief Itérateur constant explicite vers la fin (compatibilité STL)
 			 * @return ConstIterator sentinelle pour parcours const
 			 * @ingroup DoubleListIterators
@@ -1113,6 +1178,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn rbegin
 			 * @brief Itérateur inversé mutable vers le dernier élément
 			 * @return ReverseIterator pointant sur le dernier nœud (ou rend() si vide)
 			 * @ingroup DoubleListIterators
@@ -1138,6 +1204,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn rbegin
 			 * @brief Itérateur inversé constant vers le dernier élément
 			 * @return ConstReverseIterator pointant sur le dernier nœud
 			 * @ingroup DoubleListIterators
@@ -1164,6 +1231,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn crbegin
 			 * @brief Itérateur inversé constant explicite (compatibilité STL)
 			 * @return ConstReverseIterator pointant sur le dernier élément
 			 * @ingroup DoubleListIterators
@@ -1180,6 +1248,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn rend
 			 * @brief Itérateur inversé mutable vers avant le premier élément
 			 * @return ReverseIterator sentinelle marquant la fin du parcours inversé
 			 * @ingroup DoubleListIterators
@@ -1206,6 +1275,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn rend
 			 * @brief Itérateur inversé constant vers avant le premier élément
 			 * @return ConstReverseIterator sentinelle pour parcours inversé const
 			 * @ingroup DoubleListIterators
@@ -1222,6 +1292,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn crend
 			 * @brief Itérateur inversé constant explicite (compatibilité STL)
 			 * @return ConstReverseIterator sentinelle pour parcours inversé const
 			 * @ingroup DoubleListIterators
@@ -1241,6 +1312,7 @@ namespace nkentseu {
 			// Sous-section : Méthodes de capacité
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Empty
 			 * @brief Vérifie si la liste est vide — style PascalCase
 			 * @return true si Size() == 0, false sinon
 			 * @ingroup DoubleListCapacity
@@ -1264,6 +1336,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn empty
 			 * @brief Vérifie si la liste est vide — compatibilité STL empty()
 			 * @return true si Size() == 0, false sinon
 			 * @ingroup DoubleListCapacity
@@ -1290,6 +1363,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Size
 			 * @brief Retourne le nombre d'éléments actuellement stockés
 			 * @return Valeur de type SizeType représentant la taille courante
 			 * @ingroup DoubleListCapacity
@@ -1314,6 +1388,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn size
 			 * @brief Retourne le nombre d'éléments — alias de Size() compatibilité STL
 			 * @return Valeur de type SizeType représentant la taille courante
 			 * @ingroup DoubleListCapacity
@@ -1333,6 +1408,7 @@ namespace nkentseu {
 			// Sous-section : Accès aux éléments (extrémités uniquement)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Front
 			 * @brief Accès au premier élément — version mutable
 			 * @return Référence mutable vers le value du premier nœud
 			 * @ingroup DoubleListAccess
@@ -1357,6 +1433,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Front
 			 * @brief Accès au premier élément — version constante
 			 * @return Référence constante vers le value du premier nœud
 			 * @ingroup DoubleListAccess
@@ -1380,6 +1457,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Back
 			 * @brief Accès au dernier élément — version mutable
 			 * @return Référence mutable vers le value du dernier nœud
 			 * @ingroup DoubleListAccess
@@ -1404,6 +1482,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Back
 			 * @brief Accès au dernier élément — version constante
 			 * @return Référence constante vers le value du dernier nœud
 			 * @ingroup DoubleListAccess
@@ -1430,6 +1509,7 @@ namespace nkentseu {
 			// Sous-section : Modificateurs de contenu
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Clear
 			 * @brief Détruit tous les nœuds et remet la liste à l'état vide
 			 * @ingroup DoubleListModifiers
 			 *
@@ -1462,6 +1542,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn PushFront
 			 * @brief Ajoute une copie de l'élément au début de la liste
 			 * @param value Valeur à copier et insérer en tête
 			 * @ingroup DoubleListModifiers
@@ -1501,6 +1582,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn PushBack
 			 * @brief Ajoute une copie de l'élément à la fin de la liste
 			 * @param value Valeur à copier et insérer en queue
 			 * @ingroup DoubleListModifiers
@@ -1540,6 +1622,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn PushFront
 			 * @brief Ajoute un élément par déplacement au début de la liste
 			 * @param value Valeur à déplacer et insérer en tête
 			 * @ingroup DoubleListModifiers
@@ -1578,6 +1661,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn PushBack
 			 * @brief Ajoute un élément par déplacement à la fin de la liste
 			 * @param value Valeur à déplacer et insérer en queue
 			 * @ingroup DoubleListModifiers
@@ -1616,6 +1700,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn EmplaceFront
 			 * @brief Construit un élément in-place au début de la liste
 			 * @tparam Args Types des arguments de construction (déduits)
 			 * @param args Arguments forwardés au constructeur de T
@@ -1656,6 +1741,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn EmplaceBack
 			 * @brief Construit un élément in-place à la fin de la liste
 			 * @tparam Args Types des arguments de construction (déduits)
 			 * @param args Arguments forwardés au constructeur de T
@@ -1691,6 +1777,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn PopFront
 			 * @brief Supprime le premier élément de la liste
 			 * @ingroup DoubleListModifiers
 			 *
@@ -1728,6 +1815,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn PopBack
 			 * @brief Supprime le dernier élément de la liste
 			 * @ingroup DoubleListModifiers
 			 *
@@ -1765,6 +1853,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Insert
 			 * @brief Insère une copie d'un élément avant une position donnée
 			 * @param pos Itérateur constant vers la position avant laquelle insérer
 			 * @param value Valeur à copier et insérer
@@ -1813,6 +1902,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Erase
 			 * @brief Supprime un élément à une position donnée
 			 * @param pos Itérateur constant vers l'élément à supprimer
 			 * @return Iterator pointant vers l'élément suivant la suppression
@@ -1860,6 +1950,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Reverse
 			 * @brief Inverse l'ordre des nœuds dans la liste in-place
 			 * @ingroup DoubleListModifiers
 			 *
@@ -1895,6 +1986,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Swap
 			 * @brief Échange le contenu de cette liste avec une autre en O(1)
 			 * @param other Autre liste avec laquelle échanger le contenu
 			 * @ingroup DoubleListModifiers
@@ -1936,6 +2028,7 @@ namespace nkentseu {
 	// NkDoubleList, compatible avec les algorithmes génériques et les idiomes C++.
 
 	/**
+	 * @fn NkSwap
 	 * @brief Échange le contenu de deux listes via leur méthode membre Swap
 	 * @tparam T Type des éléments stockés
 	 * @tparam Allocator Type de l'allocateur utilisé

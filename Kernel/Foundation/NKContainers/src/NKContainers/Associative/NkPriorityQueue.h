@@ -32,6 +32,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @struct NkPriorityLess
 	 * @brief Foncteur de comparaison par défaut pour NkPriorityQueue
 	 *
 	 * Implémente un ordre strict faible basé sur l'opérateur <.
@@ -45,6 +46,7 @@ namespace nkentseu {
 	 */
 	template <typename T> struct NkPriorityLess {
 			/**
+			 * @fn operator()
 			 * @brief Opérateur de comparaison pour deux éléments
 			 * @param lhs Premier opérande (côté gauche)
 			 * @param rhs Second opérande (côté droit)
@@ -61,6 +63,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @class NkPriorityQueue
 	 * @brief Classe template implémentant une file de priorité par tas binaire
 	 *
 	 * Structure de données permettant d'accéder en O(1) à l'élément de plus
@@ -241,6 +244,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'assignation depuis NkInitializerList
 			 * @param init Nouvelle liste d'éléments pour remplacer le contenu
 			 * @return Référence vers l'instance courante pour chaînage
@@ -255,6 +259,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'assignation depuis std::initializer_list
 			 * @param init Nouvelle liste standard d'éléments
 			 * @return Référence vers l'instance courante pour chaînage
@@ -273,6 +278,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Top
 			 * @brief Accède à l'élément de plus haute priorité (sans le supprimer)
 			 * @return Référence const vers l'élément en tête du heap
 			 * @pre La file ne doit pas être vide (assertion en mode debug)
@@ -289,6 +295,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Empty
 			 * @brief Teste si la file de priorité est vide
 			 * @return true si aucun élément n'est présent, false sinon
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -299,6 +306,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Size
 			 * @brief Retourne le nombre d'éléments actuellement dans la file
 			 * @return Valeur de type SizeType représentant la cardinalité
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -309,6 +317,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetAllocator
 			 * @brief Fournit un accès à l'allocateur utilisé par l'instance
 			 * @return Pointeur const vers l'allocateur mémoire actif
 			 * @note noexcept garantie, opération O(1)
@@ -323,6 +332,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Push
 			 * @brief Insère un nouvel élément en maintenant l'invariant de heap
 			 * @param value Élément à ajouter (copié)
 			 * @note Complexité amortie O(log n) pour la remontée (heapify-up)
@@ -339,6 +349,7 @@ namespace nkentseu {
 #if defined(NK_CPP11)
 
 			/**
+			 * @fn Push
 			 * @brief Insère un élément par déplacement (move) pour éviter une copie
 			 * @param value Élément à ajouter (déplacé)
 			 * @note Nécessite que T soit MoveConstructible
@@ -350,6 +361,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Emplace
 			 * @brief Construit et insère un élément directement dans le heap
 			 * @tparam Args Types des arguments de construction de T
 			 * @param args Arguments forwarding vers le constructeur de T
@@ -364,6 +376,7 @@ namespace nkentseu {
 #endif // defined(NK_CPP11)
 
 			/**
+			 * @fn Pop
 			 * @brief Supprime l'élément de plus haute priorité (en tête)
 			 * @pre La file ne doit pas être vide (assertion en mode debug)
 			 * @note Complexité O(log n) pour la descente (heapify-down)
@@ -381,6 +394,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Clear
 			 * @brief Supprime tous les éléments et libère la mémoire interne
 			 * @note Complexité O(n) pour la destruction de tous les éléments
 			 * @note La capacité du vecteur interne peut être conservée (dépend de NkVector)
@@ -391,6 +405,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Swap
 			 * @brief Échange le contenu de cette file avec une autre en temps constant
 			 * @param other Autre instance de NkPriorityQueue à échanger
 			 * @note Complexité O(1) : échange des pointeurs et métadonnées uniquement
@@ -409,6 +424,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @fn NkSwap
 	 * @brief Fonction swap non-membre pour ADL (Argument-Dependent Lookup)
 	 * @tparam T Type des éléments de la file
 	 * @tparam Allocator Type de l'allocateur

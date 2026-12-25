@@ -62,30 +62,35 @@ namespace nkentseu {
 	/** @{ */
 
 	/**
+	 * @struct NkInputIteratorTag
 	 * @brief Tag pour itérateurs d'entrée (lecture seule, unidirectionnel)
 	 * @ingroup IteratorTags
 	 */
 	struct NKENTSEU_CONTAINERS_CLASS_EXPORT NkInputIteratorTag {};
 
 	/**
+	 * @struct NkOutputIteratorTag
 	 * @brief Tag pour itérateurs de sortie (écriture seule, unidirectionnel)
 	 * @ingroup IteratorTags
 	 */
 	struct NKENTSEU_CONTAINERS_CLASS_EXPORT NkOutputIteratorTag {};
 
 	/**
+	 * @struct NkForwardIteratorTag
 	 * @brief Tag pour itérateurs avant (lecture/écriture, multi-pass)
 	 * @ingroup IteratorTags
 	 */
 	struct NKENTSEU_CONTAINERS_CLASS_EXPORT NkForwardIteratorTag : NkInputIteratorTag {};
 
 	/**
+	 * @struct NkBidirectionalIteratorTag
 	 * @brief Tag pour itérateurs bidirectionnels (avant/arrière)
 	 * @ingroup IteratorTags
 	 */
 	struct NKENTSEU_CONTAINERS_CLASS_EXPORT NkBidirectionalIteratorTag : NkForwardIteratorTag {};
 
 	/**
+	 * @struct NkRandomAccessIteratorTag
 	 * @brief Tag pour itérateurs à accès aléatoire (arithmétique, indexation)
 	 * @ingroup IteratorTags
 	 */
@@ -97,6 +102,7 @@ namespace nkentseu {
 	// SECTION 4 : NKITERATOR_TRAITS (Métaprogrammation)
 	// -------------------------------------------------------------------------
 	/**
+	 * @struct NkIteratorTraits
 	 * @brief Traits pour l'introspection des types d'itérateurs
 	 * @tparam Iterator Type de l'itérateur à analyser
 	 * @ingroup IteratorUtilities
@@ -140,6 +146,7 @@ namespace nkentseu {
 	// SECTION 5 : NKITERATOR (Itérateur mutable générique)
 	// -------------------------------------------------------------------------
 	/**
+	 * @class NkIterator
 	 * @brief Itérateur mutable pour conteneurs NKContainers
 	 * @tparam T Type des éléments pointés
 	 * @tparam Category Catégorie d'itérateur (défaut: NkRandomAccessIteratorTag)
@@ -185,6 +192,7 @@ namespace nkentseu {
 			// Accès aux éléments
 			// -----------------------------------------------------------------
 			/**
+			 * @fn operator*
 			 * @brief Accès à l'élément pointé
 			 * @return L'élément pointé.
 			 */
@@ -193,6 +201,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator->
 			 * @brief Accès aux membres de l'élément pointé
 			 * @return L'adresse de l'élément pointé.
 			 */
@@ -204,6 +213,7 @@ namespace nkentseu {
 			// Incrémentation/Décrémentation (toutes catégories)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn operator++
 			 * @brief Pré-incrémentation : avance d'un élément ; rend l'itérateur déplacé
 			 * @return *this, avancé d'un élément.
 			 */
@@ -214,6 +224,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator++
 			 * @brief Post-incrémentation : avance d'un élément ; rend la position d'avant
 			 * @return Une copie de l'itérateur d'avant l'avance.
 			 */
@@ -225,6 +236,7 @@ namespace nkentseu {
 
 			// Décrémentation : uniquement pour Bidirectional+
 			/**
+			 * @fn operator--
 			 * @brief Pré-décrémentation : recule d'un élément ; rend l'itérateur déplacé
 			 * @return *this, reculé d'un élément.
 			 */
@@ -235,6 +247,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator--
 			 * @brief Post-décrémentation : recule d'un élément ; rend la position d'avant
 			 * @return Une copie de l'itérateur d'avant le recul.
 			 */
@@ -249,6 +262,7 @@ namespace nkentseu {
 			// Arithmétique : uniquement pour RandomAccess
 			// -----------------------------------------------------------------
 			/**
+			 * @fn operator+
 			 * @brief Itérateur décalé de @p offset éléments
 			 * @param offset Décalage en éléments
 			 * @return Un nouvel itérateur avancé de offset éléments.
@@ -260,6 +274,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator-
 			 * @brief Itérateur reculé de @p offset éléments
 			 * @param offset Décalage en éléments
 			 * @return Un nouvel itérateur reculé de offset éléments.
@@ -271,6 +286,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator+=
 			 * @brief Avance de @p offset éléments, en place
 			 * @param offset Décalage en éléments
 			 * @return *this, avancé de offset éléments.
@@ -282,6 +298,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator-=
 			 * @brief Recule de @p offset éléments, en place
 			 * @param offset Décalage en éléments
 			 * @return *this, reculé de offset éléments.
@@ -293,6 +310,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator[]
 			 * @brief Accès à l'élément situé à @p offset positions
 			 * @param offset Décalage en éléments
 			 * @return L'élément situé offset positions plus loin (non vérifié).
@@ -305,6 +323,7 @@ namespace nkentseu {
 
 			// Distance entre itérateurs
 			/**
+			 * @fn operator-
 			 * @brief Distance en éléments depuis @p other
 			 * @param other Itérateur de départ
 			 * @return Nombre d'éléments entre les deux positions
@@ -319,6 +338,7 @@ namespace nkentseu {
 			// Comparaisons
 			// -----------------------------------------------------------------
 			/**
+			 * @fn operator==
 			 * @brief Vrai si les deux itérateurs désignent la même position
 			 * @param other Itérateur comparé
 			 * @return Vrai si les deux itérateurs désignent la même position.
@@ -329,6 +349,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator!=
 			 * @brief Vrai si les deux itérateurs désignent des positions différentes
 			 * @param other Itérateur comparé
 			 * @return Vrai si les deux itérateurs désignent des positions différentes.
@@ -340,6 +361,7 @@ namespace nkentseu {
 
 			// Comparaisons avec nullptr
 			/**
+			 * @fn operator==
 			 * @brief Vrai si l'itérateur est nul
 			 * @return Vrai si l'itérateur est nul.
 			 */
@@ -348,6 +370,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator!=
 			 * @brief Vrai si l'itérateur n'est pas nul
 			 * @return Vrai si l'itérateur n'est pas nul.
 			 */
@@ -357,6 +380,7 @@ namespace nkentseu {
 
 			// Comparaisons ordonnées : RandomAccess uniquement
 			/**
+			 * @fn operator<
 			 * @brief Vrai si cette position précède celle de @p other
 			 * @param other Itérateur comparé
 			 * @return Vrai si cet itérateur vient avant other.
@@ -368,6 +392,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator<=
 			 * @brief Vrai si cette position précède ou égale celle de @p other
 			 * @param other Itérateur comparé
 			 * @return Vrai si cet itérateur vient avant other ou à la même position.
@@ -379,6 +404,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator>
 			 * @brief Vrai si cette position suit celle de @p other
 			 * @param other Itérateur comparé
 			 * @return Vrai si cet itérateur vient après other.
@@ -390,6 +416,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator>=
 			 * @brief Vrai si cette position suit ou égale celle de @p other
 			 * @param other Itérateur comparé
 			 * @return Vrai si cet itérateur vient après other ou à la même position.
@@ -408,6 +435,7 @@ namespace nkentseu {
 	// SECTION 6 : NKCONSTITERATOR (Itérateur constant générique)
 	// -------------------------------------------------------------------------
 	/**
+	 * @class NkConstIterator
 	 * @brief Itérateur constant pour conteneurs NKContainers
 	 * @tparam T Type des éléments pointés
 	 * @tparam Category Catégorie d'itérateur (défaut: NkRandomAccessIteratorTag)
@@ -434,6 +462,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkConstIterator<T, Category>
 			 * @brief Conversion implicite depuis un NkIterator mutable vers la même position
 			 * @param other Itérateur mutable de départ
 			 * @note Absente quand T est déjà const (SFINAE sur U = T)
@@ -445,6 +474,7 @@ namespace nkentseu {
 
 			// Accès
 			/**
+			 * @fn operator*
 			 * @brief Accès à l'élément pointé
 			 * @return L'élément pointé.
 			 */
@@ -453,6 +483,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator->
 			 * @brief Accès aux membres de l'élément pointé
 			 * @return L'adresse de l'élément pointé.
 			 */
@@ -462,6 +493,7 @@ namespace nkentseu {
 
 			// Incrémentation
 			/**
+			 * @fn operator++
 			 * @brief Pré-incrémentation : avance d'un élément ; rend l'itérateur déplacé
 			 * @return *this, avancé d'un élément.
 			 */
@@ -472,6 +504,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator++
 			 * @brief Post-incrémentation : avance d'un élément ; rend la position d'avant
 			 * @return Une copie de l'itérateur d'avant l'avance.
 			 */
@@ -483,6 +516,7 @@ namespace nkentseu {
 
 			// Décrémentation : Bidirectional+
 			/**
+			 * @fn operator--
 			 * @brief Pré-décrémentation : recule d'un élément ; rend l'itérateur déplacé
 			 * @return *this, reculé d'un élément.
 			 */
@@ -493,6 +527,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator--
 			 * @brief Post-décrémentation : recule d'un élément ; rend la position d'avant
 			 * @return Une copie de l'itérateur d'avant le recul.
 			 */
@@ -505,6 +540,7 @@ namespace nkentseu {
 
 			// Arithmétique : RandomAccess
 			/**
+			 * @fn operator+
 			 * @brief Itérateur décalé de @p offset éléments
 			 * @param offset Décalage en éléments
 			 * @return Un nouvel itérateur avancé de offset éléments.
@@ -516,6 +552,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator-
 			 * @brief Itérateur reculé de @p offset éléments
 			 * @param offset Décalage en éléments
 			 * @return Un nouvel itérateur reculé de offset éléments.
@@ -527,6 +564,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator+=
 			 * @brief Avance de @p offset éléments, en place
 			 * @param offset Décalage en éléments
 			 * @return *this, avancé de offset éléments.
@@ -538,6 +576,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator-=
 			 * @brief Recule de @p offset éléments, en place
 			 * @param offset Décalage en éléments
 			 * @return *this, reculé de offset éléments.
@@ -549,6 +588,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator[]
 			 * @brief Accès à l'élément situé à @p offset positions
 			 * @param offset Décalage en éléments
 			 * @return L'élément situé offset positions plus loin (non vérifié).
@@ -560,6 +600,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator-
 			 * @brief Distance en éléments depuis @p other
 			 * @param other Itérateur de départ
 			 * @return Nombre d'éléments entre les deux positions
@@ -572,6 +613,7 @@ namespace nkentseu {
 
 			// Comparaisons
 			/**
+			 * @fn operator==
 			 * @brief Vrai si les deux itérateurs désignent la même position
 			 * @param other Itérateur comparé
 			 * @return Vrai si les deux itérateurs désignent la même position.
@@ -582,6 +624,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator!=
 			 * @brief Vrai si les deux itérateurs désignent des positions différentes
 			 * @param other Itérateur comparé
 			 * @return Vrai si les deux itérateurs désignent des positions différentes.
@@ -592,6 +635,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator==
 			 * @brief Vrai si l'itérateur est nul
 			 * @return Vrai si l'itérateur est nul.
 			 */
@@ -600,6 +644,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator!=
 			 * @brief Vrai si l'itérateur n'est pas nul
 			 * @return Vrai si l'itérateur n'est pas nul.
 			 */
@@ -609,6 +654,7 @@ namespace nkentseu {
 
 			// Comparaisons ordonnées
 			/**
+			 * @fn operator<
 			 * @brief Vrai si cette position précède celle de @p other
 			 * @param other Itérateur comparé
 			 * @return Vrai si cet itérateur vient avant other.
@@ -620,6 +666,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator<=
 			 * @brief Vrai si cette position précède ou égale celle de @p other
 			 * @param other Itérateur comparé
 			 * @return Vrai si cet itérateur vient avant other ou à la même position.
@@ -631,6 +678,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator>
 			 * @brief Vrai si cette position suit celle de @p other
 			 * @param other Itérateur comparé
 			 * @return Vrai si cet itérateur vient après other.
@@ -642,6 +690,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator>=
 			 * @brief Vrai si cette position suit ou égale celle de @p other
 			 * @param other Itérateur comparé
 			 * @return Vrai si cet itérateur vient après other ou à la même position.
@@ -654,6 +703,7 @@ namespace nkentseu {
 
 			// Comparaison hétérogène avec NkIterator mutable
 			/**
+			 * @fn operator==
 			 * @brief Vrai si les deux itérateurs désignent la même position (comparaison avec un NkIterator mutable)
 			 * @param other Itérateur mutable comparé
 			 * @return Vrai si les deux itérateurs désignent la même position.
@@ -664,6 +714,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator!=
 			 * @brief Vrai si les deux itérateurs désignent des positions différentes (comparaison avec un NkIterator mutable)
 			 * @param other Itérateur mutable comparé
 			 * @return Vrai si les deux itérateurs désignent des positions différentes.
@@ -700,6 +751,7 @@ namespace nkentseu {
 	// SECTION 8 : NKREVERSEITERATOR (Adaptateur d'itération inversée)
 	// -------------------------------------------------------------------------
 	/**
+	 * @class NkReverseIterator
 	 * @brief Adaptateur pour itérer en sens inverse
 	 * @tparam Iterator Type de l'itérateur sous-jacent
 	 * @ingroup IteratorAdapters
@@ -734,6 +786,7 @@ namespace nkentseu {
 
 			// Accès : déréférence l'élément PRÉCÉDENT dans l'ordre normal
 			/**
+			 * @fn operator*
 			 * @brief Accès à l'élément pointé (celui qui précède la position sous-jacente)
 			 * @return L'élément juste avant la position de l'itérateur sous-jacent.
 			 */
@@ -743,6 +796,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator->
 			 * @brief Accès aux membres de l'élément pointé (celui qui précède la position sous-jacente)
 			 * @return L'adresse de l'élément juste avant la position de l'itérateur sous-jacent.
 			 */
@@ -753,6 +807,7 @@ namespace nkentseu {
 
 			// Incrémentation = décrémenter l'itérateur sous-jacent
 			/**
+			 * @fn operator++
 			 * @brief Pré-incrémentation : recule l'itérateur sous-jacent ; rend l'itérateur déplacé
 			 * @return *this, avancé d'un élément dans le sens inverse (l'itérateur sous-jacent recule).
 			 */
@@ -763,6 +818,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator++
 			 * @brief Post-incrémentation : recule l'itérateur sous-jacent ; rend la position d'avant
 			 * @return Une copie de l'itérateur d'avant l'avance.
 			 */
@@ -774,6 +830,7 @@ namespace nkentseu {
 
 			// Décrémentation = incrémenter l'itérateur sous-jacent (Bidirectional+)
 			/**
+			 * @fn operator--
 			 * @brief Pré-décrémentation : avance l'itérateur sous-jacent ; rend l'itérateur déplacé
 			 * @return *this, reculé d'un élément dans le sens inverse (l'itérateur sous-jacent avance).
 			 */
@@ -784,6 +841,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator--
 			 * @brief Post-décrémentation : avance l'itérateur sous-jacent ; rend la position d'avant
 			 * @return Une copie de l'itérateur d'avant le recul.
 			 */
@@ -796,6 +854,7 @@ namespace nkentseu {
 
 			// Arithmétique inversée (RandomAccess)
 			/**
+			 * @fn operator+
 			 * @brief Itérateur décalé de @p offset éléments (dans le sens inverse)
 			 * @param offset Décalage en éléments
 			 * @return Un nouvel itérateur avancé de offset éléments dans le sens inverse.
@@ -807,6 +866,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator-
 			 * @brief Itérateur reculé de @p offset éléments (dans le sens inverse)
 			 * @param offset Décalage en éléments
 			 * @return Un nouvel itérateur reculé de offset éléments dans le sens inverse.
@@ -818,6 +878,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator+=
 			 * @brief Avance de @p offset éléments (dans le sens inverse), en place
 			 * @param offset Décalage en éléments
 			 * @return *this, avancé de offset éléments dans le sens inverse.
@@ -830,6 +891,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator-=
 			 * @brief Recule de @p offset éléments (dans le sens inverse), en place
 			 * @param offset Décalage en éléments
 			 * @return *this, reculé de offset éléments dans le sens inverse.
@@ -842,6 +904,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator[]
 			 * @brief Accès à l'élément situé à @p offset positions (dans le sens inverse)
 			 * @param offset Décalage en éléments
 			 * @return L'élément situé offset positions plus loin dans le sens inverse (non vérifié).
@@ -854,6 +917,7 @@ namespace nkentseu {
 
 			// Distance inversée
 			/**
+			 * @fn operator-
 			 * @brief Distance en éléments depuis @p other (dans le sens inverse)
 			 * @param other Itérateur de départ
 			 * @return Nombre d'éléments entre les deux positions
@@ -866,6 +930,7 @@ namespace nkentseu {
 
 			// Comparaisons (note: l'ordre est inversé)
 			/**
+			 * @fn operator==
 			 * @brief Vrai si les deux itérateurs désignent la même position
 			 * @param other Itérateur comparé
 			 * @return Vrai si les deux itérateurs désignent la même position.
@@ -876,6 +941,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator!=
 			 * @brief Vrai si les deux itérateurs désignent des positions différentes
 			 * @param other Itérateur comparé
 			 * @return Vrai si les deux itérateurs désignent des positions différentes.
@@ -886,6 +952,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator<
 			 * @brief Vrai si cette position précède celle de @p other (dans le sens inverse)
 			 * @param other Itérateur comparé
 			 * @return Vrai si cet itérateur vient avant other dans le sens inverse.
@@ -897,6 +964,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator<=
 			 * @brief Vrai si cette position précède ou égale celle de @p other (dans le sens inverse)
 			 * @param other Itérateur comparé
 			 * @return Vrai si cet itérateur vient avant other ou à la même position (sens inverse).
@@ -908,6 +976,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator>
 			 * @brief Vrai si cette position suit celle de @p other (dans le sens inverse)
 			 * @param other Itérateur comparé
 			 * @return Vrai si cet itérateur vient après other dans le sens inverse.
@@ -919,6 +988,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator>=
 			 * @brief Vrai si cette position suit ou égale celle de @p other (dans le sens inverse)
 			 * @param other Itérateur comparé
 			 * @return Vrai si cet itérateur vient après other ou à la même position (sens inverse).
@@ -943,6 +1013,7 @@ namespace nkentseu {
 	/** @{ */
 
 	/**
+	 * @fn GetBegin
 	 * @brief Obtient l'itérateur de début d'un tableau
 	 * @tparam T Type des éléments
 	 * @tparam N Taille du tableau
@@ -956,6 +1027,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn GetEnd
 	 * @brief Obtient l'itérateur de fin d'un tableau
 	 * @tparam T Type des éléments
 	 * @tparam N Taille du tableau
@@ -969,6 +1041,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn GetBegin
 	 * @brief Obtient l'itérateur de début d'un conteneur
 	 * @tparam Container Type du conteneur (doit avoir Begin())
 	 * @param container Conteneur source
@@ -982,6 +1055,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn GetEnd
 	 * @brief Obtient l'itérateur de fin d'un conteneur
 	 * @tparam Container Type du conteneur (doit avoir End())
 	 * @param container Conteneur source
@@ -995,6 +1069,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn GetBegin
 	 * @brief Version const de GetBegin
 	 * @ingroup IteratorUtilities
 	 * @param container Le conteneur (constant) dont on veut le début.
@@ -1007,6 +1082,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn GetEnd
 	 * @brief Version const de GetEnd
 	 * @ingroup IteratorUtilities
 	 * @param container Le conteneur (constant) dont on veut la fin.
@@ -1019,6 +1095,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkAdvance
 	 * @brief Avance un itérateur de n positions
 	 * @tparam Iterator Type de l'itérateur
 	 * @param it Itérateur à avancer (modifié in-place)
@@ -1032,6 +1109,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkDistance
 	 * @brief Calcule la distance entre deux itérateurs
 	 * @tparam Iterator Type de l'itérateur
 	 * @param first Itérateur de début
@@ -1046,6 +1124,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkNext
 	 * @brief Retourne un itérateur avancé de n positions (sans modifier l'original)
 	 * @tparam Iterator Type de l'itérateur
 	 * @param it Itérateur de base
@@ -1060,6 +1139,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkPrev
 	 * @brief Retourne un itérateur reculé de n positions
 	 * @tparam Iterator Type de l'itérateur
 	 * @param it Itérateur de base
@@ -1085,6 +1165,7 @@ namespace nkentseu {
 	/** @{ */
 
 	/**
+	 * @fn NkForeach
 	 * @brief Applique une opération à chaque élément d'une plage
 	 * @tparam Iterator Type d'itérateur
 	 * @tparam Operation Type du callable (doit accepter Reference)
@@ -1106,6 +1187,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkForeach
 	 * @brief Applique une opération à chaque élément d'un conteneur
 	 * @tparam Container Type du conteneur
 	 * @tparam Operation Type du callable
@@ -1119,6 +1201,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkForeachIndexed
 	 * @brief Applique une opération avec index à chaque élément
 	 * @tparam Iterator Type d'itérateur
 	 * @tparam Operation Callable acceptant (Reference, nk_size)
@@ -1136,6 +1219,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkForeachWithBreak
 	 * @brief Parcours avec condition d'arrêt personnalisée
 	 * @tparam Iterator Type d'itérateur
 	 * @tparam Operation Callable pour traitement
@@ -1157,6 +1241,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkWhileach
 	 * @brief Parcours tant qu'une condition est vraie
 	 * @tparam Iterator Type d'itérateur
 	 * @tparam Condition Callable retournant bool pour continuation
@@ -1176,6 +1261,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkWhileach
 	 * @brief Version conteneur de NkWhileach
 	 * @ingroup IteratorAlgorithms
 	 * @param container Le conteneur à parcourir du début à la fin.
@@ -1194,6 +1280,7 @@ namespace nkentseu {
 	// SECTION 11 : TRAITS DE DÉTECTION D'ITÉRATEUR
 	// -------------------------------------------------------------------------
 	/**
+	 * @struct NkIsIterator
 	 * @brief Trait pour détecter si un type est un itérateur NKContainers
 	 * @tparam T Type à tester
 	 * @ingroup IteratorTraits

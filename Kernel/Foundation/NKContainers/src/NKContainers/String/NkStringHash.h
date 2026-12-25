@@ -46,6 +46,7 @@ namespace nkentseu {
 		// FNV-1a (Fowler-Noll-Vo) - 32 bits
 		// -----------------------------------------------------------------
 		/**
+		 * @fn NkHashFNV1a32
 		 * @brief Calcule l'empreinte FNV-1a sur 32 bits pour une vue de chaîne.
 		 * @param str Vue de chaîne à hacher.
 		 * @return Valeur de hachage 32 bits.
@@ -54,6 +55,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint32 NkHashFNV1a32(NkStringView str) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashFNV1a32
 		 * @brief Calcule l'empreinte FNV-1a sur 32 bits pour un pointeur C-string.
 		 * @param str Pointeur vers une chaîne terminée par '\0'.
 		 * @return Valeur de hachage 32 bits.
@@ -61,6 +63,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint32 NkHashFNV1a32(const char *str) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashFNV1a32
 		 * @brief Calcule l'empreinte FNV-1a sur 32 bits avec longueur explicite.
 		 * @param str Pointeur vers les données à hacher.
 		 * @param length Nombre d'octets à traiter.
@@ -73,6 +76,7 @@ namespace nkentseu {
 		// FNV-1a - 64 bits
 		// -----------------------------------------------------------------
 		/**
+		 * @fn NkHashFNV1a64
 		 * @brief Calcule l'empreinte FNV-1a sur 64 bits pour une vue de chaîne.
 		 * @param str Vue de chaîne à hacher.
 		 * @return Valeur de hachage 64 bits.
@@ -81,6 +85,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint64 NkHashFNV1a64(NkStringView str) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashFNV1a64
 		 * @brief Calcule l'empreinte FNV-1a sur 64 bits pour un pointeur C-string.
 		 * @param str Pointeur vers une chaîne terminée par '\0'.
 		 * @return Valeur de hachage 64 bits.
@@ -88,6 +93,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint64 NkHashFNV1a64(const char *str) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashFNV1a64
 		 * @brief Calcule l'empreinte FNV-1a sur 64 bits avec longueur explicite.
 		 * @param str Pointeur vers les données à hacher.
 		 * @param length Nombre d'octets à traiter.
@@ -99,6 +105,7 @@ namespace nkentseu {
 		// MurmurHash3 - 32 bits
 		// -----------------------------------------------------------------
 		/**
+		 * @fn NkHashMurmur3_32
 		 * @brief Calcule l'empreinte MurmurHash3 sur 32 bits avec graine optionnelle.
 		 * @param str Vue de chaîne à hacher.
 		 * @param seed Graine initiale pour le hachage (valeur par défaut : 0).
@@ -108,6 +115,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint32 NkHashMurmur3_32(NkStringView str, uint32 seed = 0) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashMurmur3_32
 		 * @brief Calcule l'empreinte MurmurHash3 sur 32 bits avec longueur et graine.
 		 * @param str Pointeur vers les données à hacher.
 		 * @param length Nombre d'octets à traiter.
@@ -121,6 +129,7 @@ namespace nkentseu {
 		// MurmurHash3 - 128 bits
 		// -----------------------------------------------------------------
 		/**
+		 * @fn NkHashMurmur3_128
 		 * @brief Calcule l'empreinte MurmurHash3 sur 128 bits.
 		 * @param str Vue de chaîne à hacher.
 		 * @param out Tableau de 2 uint64 pour stocker le résultat 128 bits.
@@ -131,6 +140,7 @@ namespace nkentseu {
 													   uint32 seed = 0) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashMurmur3_128
 		 * @brief Calcule l'empreinte MurmurHash3 sur 128 bits avec longueur explicite.
 		 * @param str Pointeur vers les données à hacher.
 		 * @param length Nombre d'octets à traiter.
@@ -144,6 +154,7 @@ namespace nkentseu {
 		// CityHash - 64 bits (haute performance)
 		// -----------------------------------------------------------------
 		/**
+		 * @fn NkHashCity64
 		 * @brief Calcule l'empreinte CityHash sur 64 bits pour une vue de chaîne.
 		 * @param str Vue de chaîne à hacher.
 		 * @return Valeur de hachage 64 bits.
@@ -152,6 +163,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint64 NkHashCity64(NkStringView str) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashCity64
 		 * @brief Calcule l'empreinte CityHash sur 64 bits avec longueur explicite.
 		 * @param str Pointeur vers les données à hacher.
 		 * @param length Nombre d'octets à traiter.
@@ -163,6 +175,7 @@ namespace nkentseu {
 		// CityHash - 128 bits
 		// -----------------------------------------------------------------
 		/**
+		 * @fn NkHashCity128
 		 * @brief Calcule l'empreinte CityHash sur 128 bits.
 		 * @param str Vue de chaîne à hacher.
 		 * @param out Tableau de 2 uint64 pour stocker le résultat 128 bits.
@@ -170,6 +183,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API void NkHashCity128(NkStringView str, uint64 out[2]) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashCity128
 		 * @brief Calcule l'empreinte CityHash sur 128 bits avec longueur explicite.
 		 * @param str Pointeur vers les données à hacher.
 		 * @param length Nombre d'octets à traiter.
@@ -181,6 +195,7 @@ namespace nkentseu {
 		// SDBM Hash (simple et efficace)
 		// -----------------------------------------------------------------
 		/**
+		 * @fn NkHashSDBM32
 		 * @brief Calcule l'empreinte SDBM sur 32 bits pour une vue de chaîne.
 		 * @param str Vue de chaîne à hacher.
 		 * @return Valeur de hachage 32 bits.
@@ -189,6 +204,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint32 NkHashSDBM32(NkStringView str) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashSDBM32
 		 * @brief Calcule l'empreinte SDBM sur 32 bits pour un pointeur C-string.
 		 * @param str Pointeur vers une chaîne terminée par '\0'.
 		 * @return Valeur de hachage 32 bits.
@@ -196,6 +212,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint32 NkHashSDBM32(const char *str) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashSDBM32
 		 * @brief Calcule l'empreinte SDBM sur 32 bits avec longueur explicite.
 		 * @param str Pointeur vers les données à hacher.
 		 * @param length Nombre d'octets à traiter.
@@ -207,6 +224,7 @@ namespace nkentseu {
 		// DJB2 Hash (Bernstein) - Versions 32 et 64 bits
 		// -----------------------------------------------------------------
 		/**
+		 * @fn NkHashDJB2_32
 		 * @brief Calcule l'empreinte DJB2 sur 32 bits pour une vue de chaîne.
 		 * @param str Vue de chaîne à hacher.
 		 * @return Valeur de hachage 32 bits.
@@ -215,6 +233,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint32 NkHashDJB2_32(NkStringView str) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashDJB2_32
 		 * @brief Calcule l'empreinte DJB2 sur 32 bits pour un pointeur C-string.
 		 * @param str Pointeur vers une chaîne terminée par '\0'.
 		 * @return Valeur de hachage 32 bits.
@@ -222,6 +241,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint32 NkHashDJB2_32(const char *str) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashDJB2_32
 		 * @brief Calcule l'empreinte DJB2 sur 32 bits avec longueur explicite.
 		 * @param str Pointeur vers les données à hacher.
 		 * @param length Nombre d'octets à traiter.
@@ -230,6 +250,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint32 NkHashDJB2_32(const char *str, usize length) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashDJB2_64
 		 * @brief Calcule l'empreinte DJB2 sur 64 bits pour une vue de chaîne.
 		 * @param str Vue de chaîne à hacher.
 		 * @return Valeur de hachage 64 bits.
@@ -238,6 +259,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint64 NkHashDJB2_64(NkStringView str) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashDJB2_64
 		 * @brief Calcule l'empreinte DJB2 sur 64 bits avec longueur explicite.
 		 * @param str Pointeur vers les données à hacher.
 		 * @param length Nombre d'octets à traiter.
@@ -249,6 +271,7 @@ namespace nkentseu {
 		// CRC32 (Cyclic Redundancy Check)
 		// -----------------------------------------------------------------
 		/**
+		 * @fn NkHashCRC32
 		 * @brief Calcule l'empreinte CRC32 pour une vue de chaîne.
 		 * @param str Vue de chaîne à hacher.
 		 * @return Valeur de hachage 32 bits.
@@ -257,6 +280,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint32 NkHashCRC32(NkStringView str) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashCRC32
 		 * @brief Calcule l'empreinte CRC32 pour un pointeur C-string.
 		 * @param str Pointeur vers une chaîne terminée par '\0'.
 		 * @return Valeur de hachage 32 bits.
@@ -264,6 +288,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint32 NkHashCRC32(const char *str) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashCRC32
 		 * @brief Calcule l'empreinte CRC32 avec longueur explicite.
 		 * @param str Pointeur vers les données à hacher.
 		 * @param length Nombre d'octets à traiter.
@@ -275,6 +300,7 @@ namespace nkentseu {
 		// Adler-32 Checksum
 		// -----------------------------------------------------------------
 		/**
+		 * @fn NkHashAdler32
 		 * @brief Calcule la somme de contrôle Adler-32 pour une vue de chaîne.
 		 * @param str Vue de chaîne à hacher.
 		 * @return Valeur de checksum 32 bits.
@@ -283,6 +309,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint32 NkHashAdler32(NkStringView str) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashAdler32
 		 * @brief Calcule la somme de contrôle Adler-32 pour un pointeur C-string.
 		 * @param str Pointeur vers une chaîne terminée par '\0'.
 		 * @return Valeur de checksum 32 bits.
@@ -290,6 +317,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint32 NkHashAdler32(const char *str) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashAdler32
 		 * @brief Calcule la somme de contrôle Adler-32 avec longueur explicite.
 		 * @param str Pointeur vers les données à hacher.
 		 * @param length Nombre d'octets à traiter.
@@ -301,6 +329,7 @@ namespace nkentseu {
 		// XXHash - 32 bits (très rapide)
 		// -----------------------------------------------------------------
 		/**
+		 * @fn NkHashXX32
 		 * @brief Calcule l'empreinte XXHash sur 32 bits avec graine optionnelle.
 		 * @param str Vue de chaîne à hacher.
 		 * @param seed Graine initiale pour le hachage (valeur par défaut : 0).
@@ -310,6 +339,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint32 NkHashXX32(NkStringView str, uint32 seed = 0) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashXX32
 		 * @brief Calcule l'empreinte XXHash sur 32 bits avec longueur et graine.
 		 * @param str Pointeur vers les données à hacher.
 		 * @param length Nombre d'octets à traiter.
@@ -322,6 +352,7 @@ namespace nkentseu {
 		// XXHash - 64 bits
 		// -----------------------------------------------------------------
 		/**
+		 * @fn NkHashXX64
 		 * @brief Calcule l'empreinte XXHash sur 64 bits avec graine optionnelle.
 		 * @param str Vue de chaîne à hacher.
 		 * @param seed Graine initiale pour le hachage (valeur par défaut : 0).
@@ -330,6 +361,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint64 NkHashXX64(NkStringView str, uint64 seed = 0) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashXX64
 		 * @brief Calcule l'empreinte XXHash sur 64 bits avec longueur et graine.
 		 * @param str Pointeur vers les données à hacher.
 		 * @param length Nombre d'octets à traiter.
@@ -342,6 +374,7 @@ namespace nkentseu {
 		// Jenkins Hash (one-at-a-time)
 		// -----------------------------------------------------------------
 		/**
+		 * @fn NkHashJenkins32
 		 * @brief Calcule l'empreinte Jenkins one-at-a-time sur 32 bits.
 		 * @param str Vue de chaîne à hacher.
 		 * @return Valeur de hachage 32 bits.
@@ -350,6 +383,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint32 NkHashJenkins32(NkStringView str) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashJenkins32
 		 * @brief Calcule l'empreinte Jenkins one-at-a-time pour un pointeur C-string.
 		 * @param str Pointeur vers une chaîne terminée par '\0'.
 		 * @return Valeur de hachage 32 bits.
@@ -357,6 +391,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint32 NkHashJenkins32(const char *str) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashJenkins32
 		 * @brief Calcule l'empreinte Jenkins one-at-a-time avec longueur explicite.
 		 * @param str Pointeur vers les données à hacher.
 		 * @param length Nombre d'octets à traiter.
@@ -368,6 +403,7 @@ namespace nkentseu {
 		// Lookup3 Hash (Bob Jenkins)
 		// -----------------------------------------------------------------
 		/**
+		 * @fn NkHashLookup3
 		 * @brief Calcule l'empreinte Lookup3 avec graine optionnelle.
 		 * @param str Vue de chaîne à hacher.
 		 * @param seed Graine initiale pour le hachage (valeur par défaut : 0).
@@ -377,6 +413,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint32 NkHashLookup3(NkStringView str, uint32 seed = 0) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashLookup3
 		 * @brief Calcule l'empreinte Lookup3 avec longueur et graine.
 		 * @param str Pointeur vers les données à hacher.
 		 * @param length Nombre d'octets à traiter.
@@ -389,6 +426,7 @@ namespace nkentseu {
 		// SpookyHash - 128 bits (Bob Jenkins)
 		// -----------------------------------------------------------------
 		/**
+		 * @fn NkHashSpooky128
 		 * @brief Calcule l'empreinte SpookyHash sur 128 bits avec deux graines.
 		 * @param str Vue de chaîne à hacher.
 		 * @param out Tableau de 2 uint64 pour stocker le résultat 128 bits.
@@ -400,6 +438,7 @@ namespace nkentseu {
 													 uint64 seed2 = 0) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashSpooky128
 		 * @brief Calcule l'empreinte SpookyHash sur 128 bits avec longueur et graines.
 		 * @param str Pointeur vers les données à hacher.
 		 * @param length Nombre d'octets à traiter.
@@ -418,6 +457,7 @@ namespace nkentseu {
 		// Fonctions de hachage par défaut (alias vers FNV-1a)
 		// -----------------------------------------------------------------
 		/**
+		 * @fn NkHash
 		 * @brief Fonction de hachage par défaut utilisant FNV-1a 64 bits.
 		 * @param str Vue de chaîne à hacher.
 		 * @return Valeur de hachage 64 bits.
@@ -428,6 +468,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkHash32
 		 * @brief Fonction de hachage 32 bits par défaut utilisant FNV-1a.
 		 * @param str Vue de chaîne à hacher.
 		 * @return Valeur de hachage 32 bits.
@@ -437,6 +478,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkHash64
 		 * @brief Fonction de hachage 64 bits par défaut utilisant FNV-1a.
 		 * @param str Vue de chaîne à hacher.
 		 * @return Valeur de hachage 64 bits.
@@ -449,6 +491,7 @@ namespace nkentseu {
 		// Fonction de combinaison de hachages
 		// -----------------------------------------------------------------
 		/**
+		 * @fn NkHashCombine
 		 * @brief Combine deux valeurs de hachage en une seule.
 		 * @tparam T Type de la valeur de hachage (généralement uint32 ou uint64).
 		 * @param seed Valeur de hachage accumulée.
@@ -461,6 +504,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkHashCombine
 		 * @brief Combine récursivement plusieurs valeurs de hachage.
 		 * @tparam T Type de la valeur de hachage.
 		 * @tparam Args Types des arguments restants.
@@ -483,6 +527,7 @@ namespace nkentseu {
 		// Déclarations des fonctions de hachage insensibles à la casse
 		// -----------------------------------------------------------------
 		/**
+		 * @fn NkHashIgnoreCase32
 		 * @brief Calcule un hachage 32 bits insensible à la casse.
 		 * @param str Vue de chaîne à hacher.
 		 * @return Valeur de hachage 32 bits.
@@ -491,6 +536,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint32 NkHashIgnoreCase32(NkStringView str) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashIgnoreCase64
 		 * @brief Calcule un hachage 64 bits insensible à la casse.
 		 * @param str Vue de chaîne à hacher.
 		 * @return Valeur de hachage 64 bits.
@@ -498,6 +544,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint64 NkHashIgnoreCase64(NkStringView str) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashFNV1aIgnoreCase32
 		 * @brief Calcule un hachage FNV-1a 32 bits insensible à la casse.
 		 * @param str Vue de chaîne à hacher.
 		 * @return Valeur de hachage 32 bits.
@@ -505,6 +552,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint32 NkHashFNV1aIgnoreCase32(NkStringView str) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashFNV1aIgnoreCase64
 		 * @brief Calcule un hachage FNV-1a 64 bits insensible à la casse.
 		 * @param str Vue de chaîne à hacher.
 		 * @return Valeur de hachage 64 bits.
@@ -515,6 +563,7 @@ namespace nkentseu {
 		// Wrappers par défaut pour hachage insensible à la casse
 		// -----------------------------------------------------------------
 		/**
+		 * @fn NkHash32IgnoreCase
 		 * @brief Wrapper 32 bits pour le hachage insensible à la casse.
 		 * @param str Vue de chaîne à hacher.
 		 * @return Valeur de hachage 32 bits.
@@ -524,6 +573,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkHash64IgnoreCase
 		 * @brief Wrapper 64 bits pour le hachage insensible à la casse.
 		 * @param str Vue de chaîne à hacher.
 		 * @return Valeur de hachage 64 bits.
@@ -540,6 +590,7 @@ namespace nkentseu {
 		// Fonctions constexpr pour hachage FNV-1a à la compilation
 		// -----------------------------------------------------------------
 		/**
+		 * @fn NkHashCompileTime32
 		 * @brief Calcule un hachage FNV-1a 32 bits à la compilation.
 		 * @param str Pointeur vers une chaîne littérale.
 		 * @param length Longueur de la chaîne.
@@ -556,6 +607,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkHashCompileTime64
 		 * @brief Calcule un hachage FNV-1a 64 bits à la compilation.
 		 * @param str Pointeur vers une chaîne littérale.
 		 * @param length Longueur de la chaîne.
@@ -576,6 +628,7 @@ namespace nkentseu {
 #if defined(NK_CPP11)
 		inline namespace literals {
 			/**
+			 * @fn operator""_hash32
 			 * @brief Littéral "_hash32" pour hachage 32 bits compile-time.
 			 * @param str Chaîne littérale.
 			 * @param length Longueur de la chaîne.
@@ -586,6 +639,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator""_hash64
 			 * @brief Littéral "_hash64" pour hachage 64 bits compile-time.
 			 * @param str Chaîne littérale.
 			 * @param length Longueur de la chaîne.
@@ -596,6 +650,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator""_hash
 			 * @brief Littéral "_hash" alias vers _hash32 pour hachage compile-time.
 			 * @param str Chaîne littérale.
 			 * @param length Longueur de la chaîne.
@@ -606,6 +661,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator""_murmur
 			 * @brief Littéral "_murmur" (fallback vers FNV car MurmurHash non constexpr).
 			 * @param str Chaîne littérale.
 			 * @param length Longueur de la chaîne.
@@ -626,11 +682,13 @@ namespace nkentseu {
 		// Foncteur de hachage pour NkUnorderedMap
 		// -----------------------------------------------------------------
 		/**
+		 * @struct NkStringHash
 		 * @brief Foncteur de hachage pour utilisation avec NkUnorderedMap.
 		 * @note Compatible avec la STL et les conteneurs associatifs.
 		 */
 		struct NKENTSEU_CONTAINERS_API NkStringHash {
 				/**
+				 * @fn operator()
 				 * @brief Opérateur de hachage pour NkStringView.
 				 * @param str Vue de chaîne à hacher.
 				 * @return Valeur de hachage de type usize.
@@ -640,6 +698,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator()
 				 * @brief Opérateur de hachage pour C-string.
 				 * @param str Pointeur vers une chaîne terminée par '\0'.
 				 * @return Valeur de hachage de type usize.
@@ -653,10 +712,12 @@ namespace nkentseu {
 		// Foncteur de hachage insensible à la casse
 		// -----------------------------------------------------------------
 		/**
+		 * @struct NkStringHashIgnoreCase
 		 * @brief Foncteur de hachage insensible à la casse pour NkUnorderedMap.
 		 */
 		struct NKENTSEU_CONTAINERS_API NkStringHashIgnoreCase {
 				/**
+				 * @fn operator()
 				 * @brief Opérateur de hachage insensible à la casse pour NkStringView.
 				 * @param str Vue de chaîne à hacher.
 				 * @return Valeur de hachage de type usize.
@@ -666,6 +727,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator()
 				 * @brief Opérateur de hachage insensible à la casse pour C-string.
 				 * @param str Pointeur vers une chaîne terminée par '\0'.
 				 * @return Valeur de hachage de type usize.
@@ -683,6 +745,7 @@ namespace nkentseu {
 		// Foncteur de hachage avec graine configurable
 		// -----------------------------------------------------------------
 		/**
+		 * @struct NkSeededStringHash
 		 * @brief Foncteur de hachage paramétrable avec graine.
 		 * @tparam SeedType Type de la graine (uint32 ou uint64).
 		 * @note Sélectionne automatiquement MurmurHash3 ou XXHash selon la taille de la graine.
@@ -698,6 +761,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator()
 				 * @brief Opérateur de hachage pour NkStringView.
 				 * @param str Vue de chaîne à hacher.
 				 * @return Valeur de hachage de type usize.
@@ -711,6 +775,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator()
 				 * @brief Opérateur de hachage pour C-string.
 				 * @param str Pointeur vers une chaîne terminée par '\0'.
 				 * @return Valeur de hachage de type usize.
@@ -732,11 +797,13 @@ namespace nkentseu {
 		// Comparateur d'égalité pour hachages
 		// -----------------------------------------------------------------
 		/**
+		 * @struct NkStringHashEqual
 		 * @brief Comparateur d'égalité pour utilisation avec les foncteurs de hachage.
 		 * @tparam HashType Type du foncteur de hachage associé.
 		 */
 		template <typename HashType = NkStringHash> struct NKENTSEU_CONTAINERS_API NkStringHashEqual {
 				/**
+				 * @fn operator()
 				 * @brief Compare deux NkStringView pour l'égalité.
 				 * @param lhs Première vue de chaîne.
 				 * @param rhs Deuxième vue de chaîne.
@@ -747,6 +814,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator()
 				 * @brief Compare deux C-strings pour l'égalité.
 				 * @param lhs Premier pointeur de chaîne.
 				 * @param rhs Deuxième pointeur de chaîne.
@@ -761,12 +829,14 @@ namespace nkentseu {
 		// Comparateur d'égalité insensible à la casse
 		// -----------------------------------------------------------------
 		/**
+		 * @struct NkStringHashEqualIgnoreCase
 		 * @brief Comparateur d'égalité insensible à la casse.
 		 * @tparam HashType Type du foncteur de hachage associé.
 		 */
 		template <typename HashType = NkStringHashIgnoreCase>
 		struct NKENTSEU_CONTAINERS_API NkStringHashEqualIgnoreCase {
 				/**
+				 * @fn operator()
 				 * @brief Compare deux NkStringView sans tenir compte de la casse.
 				 * @param lhs Première vue de chaîne.
 				 * @param rhs Deuxième vue de chaîne.
@@ -777,6 +847,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator()
 				 * @brief Compare deux C-strings sans tenir compte de la casse.
 				 * @param lhs Premier pointeur de chaîne.
 				 * @param rhs Deuxième pointeur de chaîne.
@@ -795,6 +866,7 @@ namespace nkentseu {
 		// Hachage rapide pour petites chaînes
 		// -----------------------------------------------------------------
 		/**
+		 * @fn NkHashFast32
 		 * @brief Fonction de hachage optimisée pour les courtes chaînes (32 bits).
 		 * @param str Vue de chaîne à hacher.
 		 * @return Valeur de hachage 32 bits.
@@ -803,6 +875,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint32 NkHashFast32(NkStringView str) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashFast64
 		 * @brief Fonction de hachage optimisée pour les courtes chaînes (64 bits).
 		 * @param str Vue de chaîne à hacher.
 		 * @return Valeur de hachage 64 bits.
@@ -813,6 +886,7 @@ namespace nkentseu {
 		// Hachage cryptographique simplifié (SHA-1)
 		// -----------------------------------------------------------------
 		/**
+		 * @fn NkHashSHA1
 		 * @brief Calcule une empreinte SHA-1 simplifiée (non sécurisée).
 		 * @param str Vue de chaîne à hacher.
 		 * @param out Tableau de 20 uint8 pour stocker le résultat.
@@ -821,6 +895,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API void NkHashSHA1(NkStringView str, uint8 out[20]) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashSHA1
 		 * @brief Calcule une empreinte SHA-1 simplifiée avec longueur explicite.
 		 * @param str Pointeur vers les données à hacher.
 		 * @param length Nombre d'octets à traiter.
@@ -832,6 +907,7 @@ namespace nkentseu {
 		// Conversion de hachage vers représentations textuelles
 		// -----------------------------------------------------------------
 		/**
+		 * @fn NkHashToHex32
 		 * @brief Convertit un hachage 32 bits en chaîne hexadécimale.
 		 * @param hash Valeur de hachage 32 bits.
 		 * @return Chaîne hexadécimale représentant le hachage.
@@ -839,6 +915,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkHashToHex32(uint32 hash) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashToHex64
 		 * @brief Convertit un hachage 64 bits en chaîne hexadécimale.
 		 * @param hash Valeur de hachage 64 bits.
 		 * @return Chaîne hexadécimale représentant le hachage.
@@ -846,6 +923,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkHashToHex64(uint64 hash) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashToHex128
 		 * @brief Convertit un hachage 128 bits en chaîne hexadécimale.
 		 * @param hash Tableau de 2 uint64 contenant le hachage 128 bits.
 		 * @return Chaîne hexadécimale représentant le hachage.
@@ -853,6 +931,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkHashToHex128(const uint64 hash[2]) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashToBase64_32
 		 * @brief Encode un hachage 32 bits en chaîne Base64.
 		 * @param hash Valeur de hachage 32 bits.
 		 * @return Chaîne Base64 représentant le hachage.
@@ -860,6 +939,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API NkString NkHashToBase64_32(uint32 hash) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashToBase64_64
 		 * @brief Encode un hachage 64 bits en chaîne Base64.
 		 * @param hash Valeur de hachage 64 bits.
 		 * @return Chaîne Base64 représentant le hachage.
@@ -870,6 +950,7 @@ namespace nkentseu {
 		// Hachage combiné de multiples chaînes
 		// -----------------------------------------------------------------
 		/**
+		 * @fn NkHashMulti
 		 * @brief Combine le hachage de deux chaînes en une valeur 64 bits.
 		 * @param str1 Première vue de chaîne.
 		 * @param str2 Deuxième vue de chaîne.
@@ -878,6 +959,7 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API uint64 NkHashMulti(NkStringView str1, NkStringView str2) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashMulti
 		 * @brief Combine le hachage de trois chaînes en une valeur 64 bits.
 		 * @param str1 Première vue de chaîne.
 		 * @param str2 Deuxième vue de chaîne.
@@ -888,6 +970,7 @@ namespace nkentseu {
 												   NkStringView str3) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashMulti
 		 * @brief Combine le hachage de N chaînes via variadic templates.
 		 * @tparam Args Types des arguments restants.
 		 * @param first Première vue de chaîne.
@@ -903,6 +986,7 @@ namespace nkentseu {
 		// Outils de benchmark et analyse statistique
 		// -----------------------------------------------------------------
 		/**
+		 * @fn NkHashBenchmark
 		 * @brief Exécute un benchmark de performance sur les algorithmes de hachage.
 		 * @param testString Chaîne de test pour le benchmark.
 		 * @param iterations Nombre d'itérations à exécuter (défaut : 1 000 000).
@@ -912,6 +996,7 @@ namespace nkentseu {
 													 usize iterations = 1000000) NKENTSEU_NOEXCEPT;
 
 		/**
+		 * @fn NkHashCollisionProbability
 		 * @brief Estime la probabilité de collision pour un espace de hachage donné.
 		 * @param numItems Nombre d'éléments à insérer.
 		 * @param hashSpace Taille de l'espace de hachage (2^bits).

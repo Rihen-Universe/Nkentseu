@@ -19,6 +19,7 @@ namespace nkentseu {
 		namespace base64 {
 
 			/**
+			 * @fn NkEncode
 			 * @brief Encode data to Base64
 			 * @param data Les octets à encoder (nul est accepté : rend une chaîne vide).
 			 * @param length Le nombre d'octets de data.
@@ -27,6 +28,7 @@ namespace nkentseu {
 			NKENTSEU_CONTAINERS_API NkString NkEncode(const uint8 *data, usize length);
 
 			/**
+			 * @fn NkDecode
 			 * @brief Decode Base64 to data
 			 * @param base64 Le texte Base64 ; le remplissage '=' et les blancs (espace, tabulation, retours à la ligne) sont ignorés.
 			 * @param out Le tampon qui reçoit les octets décodés, ou nul pour seulement compter ; aucune capacité n'est vérifiée : il doit tenir au moins base64.Size() * 3 / 4 octets.
@@ -36,6 +38,7 @@ namespace nkentseu {
 			NKENTSEU_CONTAINERS_API bool NkDecode(NkStringView base64, uint8 *out, usize *outLength);
 
 			/**
+			 * @fn NkDecodeToString
 			 * @brief Decode Base64 to string
 			 * @param base64 Le texte Base64 à décoder.
 			 * @return Les octets décodés, rangés dans une chaîne ; vide si l'entrée est invalide (ou vide).
@@ -43,6 +46,7 @@ namespace nkentseu {
 			NKENTSEU_CONTAINERS_API NkString NkDecodeToString(NkStringView base64);
 
 			/**
+			 * @fn NkEncodeString
 			 * @brief Encode string to Base64
 			 * @param str Le texte dont les octets sont encodés tels quels.
 			 * @return Le texte Base64 de str (même résultat que NkEncode sur ses octets).
@@ -50,6 +54,7 @@ namespace nkentseu {
 			NKENTSEU_CONTAINERS_API NkString NkEncodeString(NkStringView str);
 
 			/**
+			 * @fn NkEncodeURLSafe
 			 * @brief URL-safe Base64 encode
 			 * @param data Les octets à encoder.
 			 * @param length Le nombre d'octets de data.
@@ -59,6 +64,7 @@ namespace nkentseu {
 			NKENTSEU_CONTAINERS_API NkString NkEncodeURLSafe(const uint8 *data, usize length);
 
 			/**
+			 * @fn NkDecodeURLSafe
 			 * @brief URL-safe Base64 decode
 			 * @param base64 Le texte Base64 à alphabet des adresses web.
 			 * @param out Le tampon qui reçoit les octets décodés.
@@ -69,6 +75,7 @@ namespace nkentseu {
 			NKENTSEU_CONTAINERS_API bool NkDecodeURLSafe(NkStringView base64, uint8 *out, usize *outLength);
 
 			/**
+			 * @fn NkIsValid
 			 * @brief Check if string is valid Base64
 			 * @param base64 Le texte à examiner.
 			 * @return Vrai si base64 est un texte Base64 valide.

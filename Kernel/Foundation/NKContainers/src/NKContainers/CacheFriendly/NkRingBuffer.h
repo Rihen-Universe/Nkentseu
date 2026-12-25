@@ -35,6 +35,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @class NkRingBuffer
 	 * @brief Classe template implémentant un tampon circulaire FIFO à capacité fixe
 	 *
 	 * Structure de données en anneau offrant une file First-In-First-Out avec
@@ -248,6 +249,7 @@ namespace nkentseu {
 			// ====================================================================
 		public:
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation depuis NkInitializerList
 			 * @param init Nouvelle liste d'éléments pour remplacer le contenu actuel
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -263,6 +265,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation depuis std::initializer_list (C++11)
 			 * @param init Nouvelle liste standard d'éléments pour remplacer le contenu
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -277,6 +280,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par copie avec gestion d'auto-affectation
 			 * @param other Tampon source à copier
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -310,6 +314,7 @@ namespace nkentseu {
 #if defined(NK_CPP11)
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par déplacement avec transfert de ressources
 			 * @param other Tampon source dont transférer le contenu
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -345,6 +350,7 @@ namespace nkentseu {
 			// ====================================================================
 		public:
 			/**
+			 * @fn Front
 			 * @brief Accède à l'élément à l'avant du tampon (le plus ancien, version mutable)
 			 * @return Référence non-const vers l'élément à mTail (prochain à être poppé)
 			 * @pre Le tampon ne doit pas être vide (assertion NKENTSEU_ASSERT en debug)
@@ -357,6 +363,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Front
 			 * @brief Accède à l'élément à l'avant du tampon (version const)
 			 * @return Référence const vers l'élément à mTail
 			 * @pre Le tampon ne doit pas être vide (assertion NKENTSEU_ASSERT en debug)
@@ -369,6 +376,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Back
 			 * @brief Accède à l'élément à l'arrière du tampon (le plus récent, version mutable)
 			 * @return Référence non-const vers l'élément avant mHead (dernier Push())
 			 * @pre Le tampon ne doit pas être vide (assertion NKENTSEU_ASSERT en debug)
@@ -382,6 +390,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Back
 			 * @brief Accède à l'élément à l'arrière du tampon (version const)
 			 * @return Référence const vers l'élément avant mHead
 			 * @pre Le tampon ne doit pas être vide (assertion NKENTSEU_ASSERT en debug)
@@ -395,6 +404,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator[]
 			 * @brief Accès par index avec vérification des bornes en debug
 			 * @param index Position dans [0, mSize) relative au début logique (mTail)
 			 * @return Référence non-const vers l'élément à la position logique index
@@ -409,6 +419,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator[]
 			 * @brief Accès par index avec vérification des bornes en debug (version const)
 			 * @param index Position dans [0, mSize) relative au début logique (mTail)
 			 * @return Référence const vers l'élément à la position logique index
@@ -427,6 +438,7 @@ namespace nkentseu {
 			// ====================================================================
 		public:
 			/**
+			 * @fn Empty
 			 * @brief Teste si le tampon ne contient aucun élément
 			 * @return true si mSize == 0, false sinon
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -437,6 +449,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn IsFull
 			 * @brief Teste si le tampon a atteint sa capacité maximale
 			 * @return true si mSize == mCapacity, false sinon
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -447,6 +460,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Size
 			 * @brief Retourne le nombre d'éléments actuellement stockés
 			 * @return Valeur de type SizeType dans [0, mCapacity]
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -457,6 +471,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Capacity
 			 * @brief Retourne la capacité maximale fixe du tampon
 			 * @return Valeur de type SizeType égale à la capacité configurée à la construction
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -471,6 +486,7 @@ namespace nkentseu {
 			// ====================================================================
 		public:
 			/**
+			 * @fn Clear
 			 * @brief Supprime tous les éléments en appelant leurs destructeurs
 			 * @note Complexité O(N) où N = mSize : appel de Pop() en boucle
 			 * @note Détruit chaque élément via son destructeur avant de libérer le slot
@@ -484,6 +500,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Push
 			 * @brief Ajoute un nouvel élément à l'arrière du tampon (Push FIFO)
 			 * @param value Référence const vers l'élément à ajouter
 			 * @note Si le tampon est plein : écrase l'élément le plus ancien (mTail avance)
@@ -511,6 +528,7 @@ namespace nkentseu {
 #if defined(NK_CPP11)
 
 			/**
+			 * @fn Push
 			 * @brief Ajoute un élément par déplacement à l'arrière du tampon
 			 * @param value Rvalue reference vers l'élément à déplacer dans le tampon
 			 * @note Optimise les transferts pour les types lourds (NkString, NkVector, etc.)
@@ -531,6 +549,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Emplace
 			 * @brief Construit et ajoute un élément directement à l'arrière du tampon
 			 * @tparam Args Types des arguments de construction de T
 			 * @param args Arguments forwarding vers le constructeur de T
@@ -554,6 +573,7 @@ namespace nkentseu {
 #endif // defined(NK_CPP11)
 
 			/**
+			 * @fn Pop
 			 * @brief Supprime et retourne l'élément à l'avant du tampon (Pop FIFO)
 			 * @return Copie de l'élément qui était à mTail (le plus ancien)
 			 * @pre Le tampon ne doit pas être vide (assertion NKENTSEU_ASSERT en debug)
@@ -573,6 +593,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn PopDiscard
 			 * @brief Supprime l'élément à l'avant sans retourner sa valeur (optimisation)
 			 * @pre Le tampon ne doit pas être vide (assertion NKENTSEU_ASSERT en debug)
 			 * @note Détruit l'élément via son destructeur sans copie pour retour
@@ -589,6 +610,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Swap
 			 * @brief Échange le contenu de ce tampon avec un autre en temps constant
 			 * @param other Autre instance de NkRingBuffer à échanger
 			 * @note noexcept : échange de pointeurs et métadonnées via traits::NkSwap()
@@ -610,6 +632,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @fn NkSwap
 	 * @brief Fonction swap non-membre pour ADL (Argument-Dependent Lookup)
 	 * @tparam T Type des éléments du tampon
 	 * @tparam Allocator Type de l'allocateur pour le bloc principal

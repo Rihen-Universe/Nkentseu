@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkBind.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Application partielle (NkBind) : un callable dont les premiers arguments sont liés d'avance, et NkIndexSequence.
+ */
 #pragma once
 
 #ifndef NK_MEMORY_NKBIND_H
@@ -38,11 +43,13 @@ namespace nkentseu {
 	// ---------------------------------------------------------------------
 
 	/**
+	 * @struct NkIndexSequence
 	 * @brief Séquence d'indices entiers connue à la compilation (type fantôme, sans donnée)
 	 * @tparam Indices Les indices portés
 	 */
 	template <usize... Indices> struct NkIndexSequence {
 			/**
+			 * @fn size
 			 * @brief Retourne le nombre d'indices dans la séquence
 			 * @return Le nombre d'indices de la séquence (sizeof...(Indices)).
 			 */
@@ -88,6 +95,7 @@ namespace nkentseu {
 	// ---------------------------------------------------------------------
 
 	/**
+	 * @typedef NkMakeIndexSequence
 	 * @brief NkIndexSequence<0, 1, ..., N-1>
 	 * @tparam N Nombre d'indices
 	 */
@@ -112,6 +120,7 @@ namespace nkentseu {
 	// =====================================================================
 
 	/**
+	 * @class NkBoundCallable
 	 * @brief Callable rendu par NkBind : appelle func_(arguments liés..., arguments libres...)
 	 * @tparam F Callable d'origine (après decay)
 	 * @tparam BoundTuple NkTuple des arguments liés
@@ -202,6 +211,7 @@ namespace nkentseu {
 			// -----------------------------------------------------------------
 
 			/**
+			 * @fn operator()
 			 * @brief Appelle le callable avec les arguments liés, suivis de @p freeArgs
 			 * @param freeArgs Arguments libres, transmis tels quels
 			 * @return Ce que rend le callable
@@ -213,6 +223,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator()
 			 * @brief Version const de l'opérateur d'invocation
 			 * @param freeArgs Les arguments libres, placés après les arguments liés.
 			 * @return Ce que rend la fonction liée, appelée avec les arguments liés puis freeArgs.
@@ -240,6 +251,7 @@ namespace nkentseu {
 	// =====================================================================
 
 	/**
+	 * @fn NkBind
 	 * @brief Crée un callable avec application partielle des arguments
 	 *
 	 * @tparam F         Type du callable source (déduit)
@@ -278,6 +290,7 @@ namespace nkentseu {
 	// =====================================================================
 
 	/**
+	 * @fn NkBind
 	 * @brief Bind partiel sur une méthode membre non-const
 	 *
 	 * @tparam T         Type de la classe
@@ -311,6 +324,7 @@ namespace nkentseu {
 	// =====================================================================
 
 	/**
+	 * @fn NkBind
 	 * @brief Bind partiel sur une méthode membre const
 	 *
 	 * @tparam T         Type de la classe
@@ -348,6 +362,7 @@ namespace nkentseu {
 	// =====================================================================
 
 	/**
+	 * @fn NkBind0
 	 * @brief Wrap une méthode membre non-const en callable libre (sans bind partiel)
 	 *
 	 * @param obj    Objet cible
@@ -366,6 +381,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkBind0
 	 * @brief Wrap une méthode membre const en callable libre (sans bind partiel)
 	 *
 	 * @param obj    Objet cible
@@ -405,6 +421,7 @@ namespace nkentseu {
 	// =====================================================================
 
 	/**
+	 * @fn NkBindThreadFunc
 	 * @brief Crée un NkFunction<void(void*)> depuis une méthode membre non-const
 	 *
 	 * Résout directement l'erreur de NkAsyncSink : NkThread::Start attend
@@ -426,6 +443,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkBindThreadFunc
 	 * @brief Crée un NkFunction<void(void*)> depuis une méthode membre const
 	 *
 	 * Variante const de NkBindThreadFunc pour les objets const-correctement
@@ -459,6 +477,7 @@ namespace nkentseu {
 	// =====================================================================
 
 	/**
+	 * @fn NkBindThreadFuncNoArg
 	 * @brief Crée un NkFunction<void(void*)> depuis une méthode sans paramètre
 	 *
 	 * Utile quand la méthode thread-entry ne prend pas de void* mais que
@@ -480,6 +499,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkBindThreadFuncNoArg
 	 * @brief Variante const de NkBindThreadFuncNoArg
 	 *
 	 * @tparam T     Type de la classe
@@ -498,6 +518,7 @@ namespace nkentseu {
 	// }
 
 	/**
+	 * @fn NkBindThreadFunc
 	 * @brief Crée un NkFunction<void(void*)> depuis un pointeur de fonction libre
 	 *
 	 * Couvre le cas où WorkerThreadEntry est statique ou libre : void(*)(void*)
@@ -531,6 +552,7 @@ namespace nkentseu {
 	// =====================================================================
 
 	/**
+	 * @struct NkPartialCallable
 	 * @brief Wrapper pour la curryfication progressive d'un callable
 	 *
 	 * @tparam F Type du callable à curryfier
@@ -568,6 +590,7 @@ namespace nkentseu {
 			// -----------------------------------------------------------------
 
 			/**
+			 * @fn operator()
 			 * @brief Appelle le callable enveloppé avec @p args
 			 * @param args Arguments transmis tels quels
 			 * @return Ce que rend le callable
@@ -578,6 +601,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator()
 			 * @brief Appel sur un objet const ; même effet que la version non const
 			 * @param args Les arguments transmis tels quels (renvoi parfait) à la fonction enveloppée.
 			 * @return Ce que rend la fonction enveloppée.
@@ -589,6 +613,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @fn NkPartial
 	 * @brief Crée un NkPartialCallable pour la curryfication progressive
 	 *
 	 * @tparam F  Type du callable (déduit)

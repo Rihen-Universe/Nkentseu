@@ -34,6 +34,7 @@ namespace nkentseu {
 	// =====================================================================
 
 	/**
+	 * @class NkStringBuilder
 	 * @brief Builder de chaînes pour concaténations efficaces
 	 *
 	 * Cette classe fournit un mécanisme optimisé pour construire des chaînes
@@ -70,31 +71,37 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @typedef SizeType
 			 * @brief Type utilisé pour les tailles, indices et capacités
 			 */
 			using SizeType = usize;
 
 			/**
+			 * @typedef ValueType
 			 * @brief Type des éléments stockés (caractères)
 			 */
 			using ValueType = char;
 
 			/**
+			 * @typedef Iterator
 			 * @brief Itérateur modifiable sur le buffer interne
 			 */
 			using Iterator = char *;
 
 			/**
+			 * @typedef ConstIterator
 			 * @brief Itérateur constant sur le buffer interne
 			 */
 			using ConstIterator = const char *;
 
 			/**
+			 * @typedef ReverseIterator
 			 * @brief Itérateur inverse modifiable
 			 */
 			using ReverseIterator = char *;
 
 			/**
+			 * @typedef ConstReverseIterator
 			 * @brief Itérateur inverse constant
 			 */
 			using ConstReverseIterator = const char *;
@@ -214,6 +221,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn operator=
 			 * @brief Affectation par copie
 			 *
 			 * @param other Instance source à copier
@@ -226,6 +234,7 @@ namespace nkentseu {
 			NkStringBuilder &operator=(const NkStringBuilder &other);
 
 			/**
+			 * @fn operator=
 			 * @brief Affectation par déplacement
 			 *
 			 * @param other Instance source à déplacer
@@ -238,6 +247,7 @@ namespace nkentseu {
 			NkStringBuilder &operator=(NkStringBuilder &&other) noexcept;
 
 			/**
+			 * @fn operator=
 			 * @brief Affectation depuis NkStringView
 			 *
 			 * @param view Vue de chaîne à copier
@@ -249,6 +259,7 @@ namespace nkentseu {
 			NkStringBuilder &operator=(NkStringView view);
 
 			/**
+			 * @fn operator=
 			 * @brief Affectation depuis chaîne C-style
 			 *
 			 * @param str Chaîne C terminée par null à copier
@@ -260,6 +271,7 @@ namespace nkentseu {
 			NkStringBuilder &operator=(const char *str);
 
 			/**
+			 * @fn operator=
 			 * @brief Affectation depuis NkString
 			 *
 			 * @param str Instance NkString à copier
@@ -275,6 +287,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn Append
 			 * @brief Ajoute une chaîne C à la fin
 			 *
 			 * @param str Chaîne C terminée par null à ajouter
@@ -287,6 +300,7 @@ namespace nkentseu {
 			NkStringBuilder &Append(const char *str);
 
 			/**
+			 * @fn Append
 			 * @brief Ajoute N caractères depuis un buffer à la fin
 			 *
 			 * @param str Pointeur vers les données à ajouter
@@ -299,6 +313,7 @@ namespace nkentseu {
 			NkStringBuilder &Append(const char *str, SizeType length);
 
 			/**
+			 * @fn Append
 			 * @brief Ajoute le contenu d'une autre NkString à la fin
 			 *
 			 * @param str Instance NkString à concaténer
@@ -310,6 +325,7 @@ namespace nkentseu {
 			NkStringBuilder &Append(const NkString &str);
 
 			/**
+			 * @fn Append
 			 * @brief Ajoute le contenu d'une NkStringView à la fin
 			 *
 			 * @param view Vue de chaîne à concaténer
@@ -320,6 +336,7 @@ namespace nkentseu {
 			NkStringBuilder &Append(NkStringView view);
 
 			/**
+			 * @fn Append
 			 * @brief Ajoute un caractère unique à la fin
 			 *
 			 * @param ch Caractère à ajouter
@@ -331,6 +348,7 @@ namespace nkentseu {
 			NkStringBuilder &Append(char ch);
 
 			/**
+			 * @fn Append
 			 * @brief Ajoute N répétitions d'un caractère à la fin
 			 *
 			 * @param count Nombre de fois répéter le caractère
@@ -343,6 +361,7 @@ namespace nkentseu {
 			NkStringBuilder &Append(SizeType count, char ch);
 
 			/**
+			 * @fn Append
 			 * @brief Ajoute une plage d'éléments via itérateurs
 			 *
 			 * @tparam InputIterator Type d'itérateur d'entrée (ForwardIterator minimum)
@@ -362,6 +381,7 @@ namespace nkentseu {
 			template <typename InputIterator> NkStringBuilder &Append(InputIterator first, InputIterator last);
 
 			/**
+			 * @fn Append
 			 * @brief Ajoute tous les éléments d'un conteneur
 			 *
 			 * @tparam Container Type de conteneur itérable (vector, list, array, etc.)
@@ -378,6 +398,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn Append
 			 * @brief Ajoute un entier signé 8 bits en représentation décimale
 			 *
 			 * @param value Valeur à convertir et ajouter
@@ -388,6 +409,7 @@ namespace nkentseu {
 			NkStringBuilder &Append(int8 value);
 
 			/**
+			 * @fn Append
 			 * @brief Ajoute un entier signé 16 bits en représentation décimale
 			 *
 			 * @param value Valeur à convertir et ajouter
@@ -396,6 +418,7 @@ namespace nkentseu {
 			NkStringBuilder &Append(int16 value);
 
 			/**
+			 * @fn Append
 			 * @brief Ajoute un entier signé 32 bits en représentation décimale
 			 *
 			 * @param value Valeur à convertir et ajouter
@@ -404,6 +427,7 @@ namespace nkentseu {
 			NkStringBuilder &Append(int32 value);
 
 			/**
+			 * @fn Append
 			 * @brief Ajoute un entier signé 64 bits en représentation décimale
 			 *
 			 * @param value Valeur à convertir et ajouter
@@ -412,6 +436,7 @@ namespace nkentseu {
 			NkStringBuilder &Append(int64 value);
 
 			/**
+			 * @fn Append
 			 * @brief Ajoute un entier non-signé 8 bits en représentation décimale
 			 *
 			 * @param value Valeur à convertir et ajouter
@@ -420,6 +445,7 @@ namespace nkentseu {
 			NkStringBuilder &Append(uint8 value);
 
 			/**
+			 * @fn Append
 			 * @brief Ajoute un entier non-signé 16 bits en représentation décimale
 			 *
 			 * @param value Valeur à convertir et ajouter
@@ -428,6 +454,7 @@ namespace nkentseu {
 			NkStringBuilder &Append(uint16 value);
 
 			/**
+			 * @fn Append
 			 * @brief Ajoute un entier non-signé 32 bits en représentation décimale
 			 *
 			 * @param value Valeur à convertir et ajouter
@@ -436,6 +463,7 @@ namespace nkentseu {
 			NkStringBuilder &Append(uint32 value);
 
 			/**
+			 * @fn Append
 			 * @brief Ajoute un entier non-signé 64 bits en représentation décimale
 			 *
 			 * @param value Valeur à convertir et ajouter
@@ -444,6 +472,7 @@ namespace nkentseu {
 			NkStringBuilder &Append(uint64 value);
 
 			/**
+			 * @fn Append
 			 * @brief Ajoute un flottant 32 bits en représentation décimale
 			 *
 			 * @param value Valeur à convertir et ajouter
@@ -455,6 +484,7 @@ namespace nkentseu {
 			NkStringBuilder &Append(float32 value);
 
 			/**
+			 * @fn Append
 			 * @brief Ajoute un flottant 64 bits en représentation décimale
 			 *
 			 * @param value Valeur à convertir et ajouter
@@ -465,6 +495,7 @@ namespace nkentseu {
 			NkStringBuilder &Append(float64 value);
 
 			/**
+			 * @fn Append
 			 * @brief Ajoute une valeur booléenne en texte
 			 *
 			 * @param value Valeur booléenne à convertir
@@ -479,6 +510,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn AppendHex
 			 * @brief Ajoute un entier non-signé 32 bits en hexadécimal
 			 *
 			 * @param value Valeur à convertir
@@ -491,6 +523,7 @@ namespace nkentseu {
 			NkStringBuilder &AppendHex(uint32 value, bool prefix = false);
 
 			/**
+			 * @fn AppendHex
 			 * @brief Ajoute un entier non-signé 64 bits en hexadécimal
 			 *
 			 * @param value Valeur à convertir
@@ -500,6 +533,7 @@ namespace nkentseu {
 			NkStringBuilder &AppendHex(uint64 value, bool prefix = false);
 
 			/**
+			 * @fn AppendBinary
 			 * @brief Ajoute un entier non-signé 32 bits en binaire
 			 *
 			 * @param value Valeur à convertir
@@ -512,6 +546,7 @@ namespace nkentseu {
 			NkStringBuilder &AppendBinary(uint32 value, SizeType bits = 32);
 
 			/**
+			 * @fn AppendBinary
 			 * @brief Ajoute un entier non-signé 64 bits en binaire
 			 *
 			 * @param value Valeur à convertir
@@ -521,6 +556,7 @@ namespace nkentseu {
 			NkStringBuilder &AppendBinary(uint64 value, SizeType bits = 64);
 
 			/**
+			 * @fn AppendOctal
 			 * @brief Ajoute un entier non-signé 32 bits en octal
 			 *
 			 * @param value Valeur à convertir
@@ -532,6 +568,7 @@ namespace nkentseu {
 			NkStringBuilder &AppendOctal(uint32 value, bool prefix = false);
 
 			/**
+			 * @fn AppendOctal
 			 * @brief Ajoute un entier non-signé 64 bits en octal
 			 *
 			 * @param value Valeur à convertir
@@ -545,6 +582,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn operator<<
 			 * @brief Opérateur << pour chaîne C
 			 *
 			 * @param str Chaîne C à ajouter
@@ -556,6 +594,7 @@ namespace nkentseu {
 			NkStringBuilder &operator<<(const char *str);
 
 			/**
+			 * @fn operator<<
 			 * @brief Opérateur << pour NkString
 			 *
 			 * @param str Instance NkString à ajouter
@@ -566,6 +605,7 @@ namespace nkentseu {
 			NkStringBuilder &operator<<(const NkString &str);
 
 			/**
+			 * @fn operator<<
 			 * @brief Opérateur << pour NkStringView
 			 *
 			 * @param view Vue de chaîne à ajouter
@@ -576,6 +616,7 @@ namespace nkentseu {
 			NkStringBuilder &operator<<(NkStringView view);
 
 			/**
+			 * @fn operator<<
 			 * @brief Opérateur << pour caractère unique
 			 *
 			 * @param ch Caractère à ajouter
@@ -586,6 +627,7 @@ namespace nkentseu {
 			NkStringBuilder &operator<<(char ch);
 
 			/**
+			 * @fn operator<<
 			 * @brief Opérateur << pour entier signé 8 bits
 			 *
 			 * @param value Valeur à ajouter
@@ -596,6 +638,7 @@ namespace nkentseu {
 			NkStringBuilder &operator<<(int8 value);
 
 			/**
+			 * @fn operator<<
 			 * @brief Opérateur << pour entier signé 16 bits
 			 *
 			 * @param value Valeur à ajouter
@@ -604,6 +647,7 @@ namespace nkentseu {
 			NkStringBuilder &operator<<(int16 value);
 
 			/**
+			 * @fn operator<<
 			 * @brief Opérateur << pour entier signé 32 bits
 			 *
 			 * @param value Valeur à ajouter
@@ -612,6 +656,7 @@ namespace nkentseu {
 			NkStringBuilder &operator<<(int32 value);
 
 			/**
+			 * @fn operator<<
 			 * @brief Opérateur << pour entier signé 64 bits
 			 *
 			 * @param value Valeur à ajouter
@@ -620,6 +665,7 @@ namespace nkentseu {
 			NkStringBuilder &operator<<(int64 value);
 
 			/**
+			 * @fn operator<<
 			 * @brief Opérateur << pour entier non-signé 8 bits
 			 *
 			 * @param value Valeur à ajouter
@@ -628,6 +674,7 @@ namespace nkentseu {
 			NkStringBuilder &operator<<(uint8 value);
 
 			/**
+			 * @fn operator<<
 			 * @brief Opérateur << pour entier non-signé 16 bits
 			 *
 			 * @param value Valeur à ajouter
@@ -636,6 +683,7 @@ namespace nkentseu {
 			NkStringBuilder &operator<<(uint16 value);
 
 			/**
+			 * @fn operator<<
 			 * @brief Opérateur << pour entier non-signé 32 bits
 			 *
 			 * @param value Valeur à ajouter
@@ -644,6 +692,7 @@ namespace nkentseu {
 			NkStringBuilder &operator<<(uint32 value);
 
 			/**
+			 * @fn operator<<
 			 * @brief Opérateur << pour entier non-signé 64 bits
 			 *
 			 * @param value Valeur à ajouter
@@ -652,6 +701,7 @@ namespace nkentseu {
 			NkStringBuilder &operator<<(uint64 value);
 
 			/**
+			 * @fn operator<<
 			 * @brief Opérateur << pour flottant 32 bits
 			 *
 			 * @param value Valeur à ajouter
@@ -660,6 +710,7 @@ namespace nkentseu {
 			NkStringBuilder &operator<<(float32 value);
 
 			/**
+			 * @fn operator<<
 			 * @brief Opérateur << pour flottant 64 bits
 			 *
 			 * @param value Valeur à ajouter
@@ -668,6 +719,7 @@ namespace nkentseu {
 			NkStringBuilder &operator<<(float64 value);
 
 			/**
+			 * @fn operator<<
 			 * @brief Opérateur << pour booléen
 			 *
 			 * @param value Valeur booléenne à ajouter
@@ -682,6 +734,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn AppendLine
 			 * @brief Ajoute un saut de ligne (newline)
 			 *
 			 * @return Référence vers this pour chaînage
@@ -692,6 +745,7 @@ namespace nkentseu {
 			NkStringBuilder &AppendLine();
 
 			/**
+			 * @fn AppendLine
 			 * @brief Ajoute une chaîne suivie d'un saut de ligne
 			 *
 			 * @param str Vue de chaîne à ajouter avant le newline
@@ -702,6 +756,7 @@ namespace nkentseu {
 			NkStringBuilder &AppendLine(NkStringView str);
 
 			/**
+			 * @fn AppendLine
 			 * @brief Ajoute une chaîne C suivie d'un saut de ligne
 			 *
 			 * @param str Chaîne C à ajouter avant le newline
@@ -712,6 +767,7 @@ namespace nkentseu {
 			NkStringBuilder &AppendLine(const char *str);
 
 			/**
+			 * @fn AppendLine
 			 * @brief Ajoute une NkString suivie d'un saut de ligne
 			 *
 			 * @param str Instance NkString à ajouter avant le newline
@@ -722,6 +778,7 @@ namespace nkentseu {
 			NkStringBuilder &AppendLine(const NkString &str);
 
 			/**
+			 * @fn AppendFormat
 			 * @brief Ajoute une chaîne formatée style printf
 			 *
 			 * @param format Chaîne de format avec spécificateurs (%s, %d, %.2f, etc.)
@@ -740,6 +797,7 @@ namespace nkentseu {
 			NkStringBuilder &AppendFormat(const char *format, ...);
 
 			/**
+			 * @fn AppendVFormat
 			 * @brief Ajoute une chaîne formatée avec va_list
 			 *
 			 * @param format Chaîne de format avec spécificateurs
@@ -756,6 +814,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn Insert
 			 * @brief Insère un caractère à une position donnée
 			 *
 			 * @param pos Index où insérer le nouveau caractère (0 = début)
@@ -768,6 +827,7 @@ namespace nkentseu {
 			NkStringBuilder &Insert(SizeType pos, char ch);
 
 			/**
+			 * @fn Insert
 			 * @brief Insère une chaîne C à une position donnée
 			 *
 			 * @param pos Index d'insertion
@@ -779,6 +839,7 @@ namespace nkentseu {
 			NkStringBuilder &Insert(SizeType pos, const char *str);
 
 			/**
+			 * @fn Insert
 			 * @brief Insère N caractères depuis un buffer à une position
 			 *
 			 * @param pos Index d'insertion
@@ -791,6 +852,7 @@ namespace nkentseu {
 			NkStringBuilder &Insert(SizeType pos, const char *str, SizeType length);
 
 			/**
+			 * @fn Insert
 			 * @brief Insère une NkStringView à une position donnée
 			 *
 			 * @param pos Index d'insertion
@@ -802,6 +864,7 @@ namespace nkentseu {
 			NkStringBuilder &Insert(SizeType pos, NkStringView view);
 
 			/**
+			 * @fn Insert
 			 * @brief Insère une NkString à une position donnée
 			 *
 			 * @param pos Index d'insertion
@@ -813,6 +876,7 @@ namespace nkentseu {
 			NkStringBuilder &Insert(SizeType pos, const NkString &str);
 
 			/**
+			 * @fn Insert
 			 * @brief Insère N répétitions d'un caractère à une position
 			 *
 			 * @param pos Index d'insertion
@@ -825,6 +889,7 @@ namespace nkentseu {
 			NkStringBuilder &Insert(SizeType pos, SizeType count, char ch);
 
 			/**
+			 * @fn Insert
 			 * @brief Insère une plage d'éléments via itérateurs à une position
 			 *
 			 * @tparam InputIterator Type d'itérateur d'entrée
@@ -843,6 +908,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn Replace
 			 * @brief Remplace une plage par une chaîne C
 			 *
 			 * @param pos Index de début de la plage à remplacer
@@ -856,6 +922,7 @@ namespace nkentseu {
 			NkStringBuilder &Replace(SizeType pos, SizeType count, const char *str);
 
 			/**
+			 * @fn Replace
 			 * @brief Remplace une plage par une NkStringView
 			 *
 			 * @param pos Index de début de la plage
@@ -866,6 +933,7 @@ namespace nkentseu {
 			NkStringBuilder &Replace(SizeType pos, SizeType count, NkStringView view);
 
 			/**
+			 * @fn Replace
 			 * @brief Remplace toutes les occurrences d'un caractère par un autre
 			 *
 			 * @param oldChar Caractère à rechercher
@@ -878,6 +946,7 @@ namespace nkentseu {
 			NkStringBuilder &Replace(char oldChar, char newChar);
 
 			/**
+			 * @fn Replace
 			 * @brief Remplace la première occurrence d'une sous-chaîne
 			 *
 			 * @param oldStr Sous-chaîne à rechercher
@@ -889,6 +958,7 @@ namespace nkentseu {
 			NkStringBuilder &Replace(NkStringView oldStr, NkStringView newStr);
 
 			/**
+			 * @fn ReplaceAll
 			 * @brief Remplace toutes les occurrences d'un caractère par un autre
 			 *
 			 * @param oldChar Caractère à rechercher
@@ -900,6 +970,7 @@ namespace nkentseu {
 			NkStringBuilder &ReplaceAll(char oldChar, char newChar);
 
 			/**
+			 * @fn ReplaceAll
 			 * @brief Remplace toutes les occurrences d'une sous-chaîne
 			 *
 			 * @param oldStr Sous-chaîne à rechercher
@@ -916,6 +987,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn Remove
 			 * @brief Supprime une plage de caractères
 			 *
 			 * @param pos Index de début de la plage à supprimer
@@ -928,6 +1000,7 @@ namespace nkentseu {
 			NkStringBuilder &Remove(SizeType pos, SizeType count);
 
 			/**
+			 * @fn RemoveAt
 			 * @brief Supprime le caractère à une position donnée
 			 *
 			 * @param pos Index du caractère à supprimer
@@ -938,6 +1011,7 @@ namespace nkentseu {
 			NkStringBuilder &RemoveAt(SizeType pos);
 
 			/**
+			 * @fn RemovePrefix
 			 * @brief Supprime N caractères au début de la chaîne
 			 *
 			 * @param count Nombre de caractères à retirer du préfixe
@@ -948,6 +1022,7 @@ namespace nkentseu {
 			NkStringBuilder &RemovePrefix(SizeType count);
 
 			/**
+			 * @fn RemoveSuffix
 			 * @brief Supprime N caractères à la fin de la chaîne
 			 *
 			 * @param count Nombre de caractères à retirer du suffixe
@@ -958,6 +1033,7 @@ namespace nkentseu {
 			NkStringBuilder &RemoveSuffix(SizeType count);
 
 			/**
+			 * @fn RemoveAll
 			 * @brief Supprime toutes les occurrences d'un caractère
 			 *
 			 * @param ch Caractère à supprimer
@@ -969,6 +1045,7 @@ namespace nkentseu {
 			NkStringBuilder &RemoveAll(char ch);
 
 			/**
+			 * @fn RemoveAll
 			 * @brief Supprime toutes les occurrences d'une sous-chaîne
 			 *
 			 * @param str Sous-chaîne à supprimer
@@ -979,6 +1056,7 @@ namespace nkentseu {
 			NkStringBuilder &RemoveAll(NkStringView str);
 
 			/**
+			 * @fn RemoveWhitespace
 			 * @brief Supprime tous les caractères d'espacement (whitespace)
 			 *
 			 * @return Référence vers this pour chaînage
@@ -989,6 +1067,7 @@ namespace nkentseu {
 			NkStringBuilder &RemoveWhitespace();
 
 			/**
+			 * @fn Trim
 			 * @brief Supprime les espaces blancs aux deux extrémités
 			 *
 			 * @return Référence vers this pour chaînage
@@ -998,6 +1077,7 @@ namespace nkentseu {
 			NkStringBuilder &Trim();
 
 			/**
+			 * @fn TrimLeft
 			 * @brief Supprime les espaces blancs à gauche uniquement
 			 *
 			 * @return Référence vers this pour chaînage
@@ -1005,6 +1085,7 @@ namespace nkentseu {
 			NkStringBuilder &TrimLeft();
 
 			/**
+			 * @fn TrimRight
 			 * @brief Supprime les espaces blancs à droite uniquement
 			 *
 			 * @return Référence vers this pour chaînage
@@ -1012,6 +1093,7 @@ namespace nkentseu {
 			NkStringBuilder &TrimRight();
 
 			/**
+			 * @fn Clear
 			 * @brief Vide le builder sans libérer la capacité
 			 *
 			 * @note Met Length() à 0, préserve Capacity() pour réutilisation.
@@ -1021,6 +1103,7 @@ namespace nkentseu {
 			void Clear() noexcept;
 
 			/**
+			 * @fn Reset
 			 * @brief Réinitialise le builder (alias pour Clear)
 			 *
 			 * @note Identique fonctionnellement à Clear().
@@ -1029,6 +1112,7 @@ namespace nkentseu {
 			void Reset() noexcept;
 
 			/**
+			 * @fn Release
 			 * @brief Libère toute la mémoire allouée
 			 *
 			 * @note Réinitialise à l'état par défaut : capacité DEFAULT_CAPACITY.
@@ -1041,6 +1125,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn Length
 			 * @brief Retourne le nombre de caractères dans le builder
 			 *
 			 * @return Longueur actuelle en caractères (exclut null-terminator)
@@ -1050,6 +1135,7 @@ namespace nkentseu {
 			SizeType Length() const noexcept;
 
 			/**
+			 * @fn Size
 			 * @brief Alias pour Length() (convention STL)
 			 *
 			 * @return Nombre d'éléments dans le builder
@@ -1057,6 +1143,7 @@ namespace nkentseu {
 			SizeType Size() const noexcept;
 
 			/**
+			 * @fn Count
 			 * @brief Alias pour Length() avec cast explicite usize
 			 *
 			 * @return Longueur castée en type usize standard
@@ -1064,6 +1151,7 @@ namespace nkentseu {
 			usize Count() const noexcept;
 
 			/**
+			 * @fn Capacity
 			 * @brief Retourne la capacité totale allouée
 			 *
 			 * @return Nombre maximal de caractères stockables sans réallocation
@@ -1074,6 +1162,7 @@ namespace nkentseu {
 			SizeType Capacity() const noexcept;
 
 			/**
+			 * @fn MaxSize
 			 * @brief Retourne la taille maximale théorique
 			 *
 			 * @return MAX_CAPACITY : valeur limite avant overflow
@@ -1081,6 +1170,7 @@ namespace nkentseu {
 			SizeType MaxSize() const noexcept;
 
 			/**
+			 * @fn Empty
 			 * @brief Teste si le builder est vide
 			 *
 			 * @return true si Length() == 0, false sinon
@@ -1088,6 +1178,7 @@ namespace nkentseu {
 			bool Empty() const noexcept;
 
 			/**
+			 * @fn IsNull
 			 * @brief Teste si le buffer interne est nullptr
 			 *
 			 * @return true si mBuffer == nullptr, false sinon
@@ -1097,6 +1188,7 @@ namespace nkentseu {
 			bool IsNull() const noexcept;
 
 			/**
+			 * @fn IsNullOrEmpty
 			 * @brief Teste si le builder est nullptr OU vide
 			 *
 			 * @return true si mBuffer == nullptr OU mLength == 0
@@ -1106,6 +1198,7 @@ namespace nkentseu {
 			bool IsNullOrEmpty() const noexcept;
 
 			/**
+			 * @fn IsFull
 			 * @brief Teste si le buffer est plein (Length() == Capacity())
 			 *
 			 * @return true si aucune croissance possible sans réallocation
@@ -1115,6 +1208,7 @@ namespace nkentseu {
 			bool IsFull() const noexcept;
 
 			/**
+			 * @fn Reserve
 			 * @brief Réserve de la capacité pour croissance future
 			 *
 			 * @param newCapacity Nouvelle capacité minimale souhaitée
@@ -1126,6 +1220,7 @@ namespace nkentseu {
 			void Reserve(SizeType newCapacity);
 
 			/**
+			 * @fn Resize
 			 * @brief Redimensionne le builder à une longueur cible
 			 *
 			 * @param newSize Nouvelle longueur souhaitée
@@ -1138,6 +1233,7 @@ namespace nkentseu {
 			void Resize(SizeType newSize, char fillChar = '\0');
 
 			/**
+			 * @fn ShrinkToFit
 			 * @brief Réduit la capacité au strict nécessaire
 			 *
 			 * @note Si Length() < Capacity() : réalloue à taille exacte.
@@ -1151,6 +1247,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn operator[]
 			 * @brief Accès indexé sans vérification de bornes (version modifiable)
 			 *
 			 * @param index Position du caractère à accéder
@@ -1162,6 +1259,7 @@ namespace nkentseu {
 			char &operator[](SizeType index);
 
 			/**
+			 * @fn operator[]
 			 * @brief Accès indexé sans vérification de bornes (version constante)
 			 *
 			 * @param index Position du caractère à accéder
@@ -1170,6 +1268,7 @@ namespace nkentseu {
 			const char &operator[](SizeType index) const;
 
 			/**
+			 * @fn At
 			 * @brief Accès indexé avec vérification de bornes (version modifiable)
 			 *
 			 * @param index Position du caractère à accéder
@@ -1181,6 +1280,7 @@ namespace nkentseu {
 			char &At(SizeType index);
 
 			/**
+			 * @fn At
 			 * @brief Accès indexé avec vérification de bornes (version constante)
 			 *
 			 * @param index Position du caractère à accéder
@@ -1189,6 +1289,7 @@ namespace nkentseu {
 			const char &At(SizeType index) const;
 
 			/**
+			 * @fn Front
 			 * @brief Accès au premier caractère (version modifiable)
 			 *
 			 * @return Référence modifiable vers le caractère en position 0
@@ -1198,6 +1299,7 @@ namespace nkentseu {
 			char &Front();
 
 			/**
+			 * @fn Front
 			 * @brief Accès au premier caractère (version constante)
 			 *
 			 * @return Référence constante vers le caractère en position 0
@@ -1205,6 +1307,7 @@ namespace nkentseu {
 			const char &Front() const;
 
 			/**
+			 * @fn Back
 			 * @brief Accès au dernier caractère (version modifiable)
 			 *
 			 * @return Référence modifiable vers le dernier caractère
@@ -1214,6 +1317,7 @@ namespace nkentseu {
 			char &Back();
 
 			/**
+			 * @fn Back
 			 * @brief Accès au dernier caractère (version constante)
 			 *
 			 * @return Référence constante vers le dernier caractère
@@ -1221,6 +1325,7 @@ namespace nkentseu {
 			const char &Back() const;
 
 			/**
+			 * @fn Data
 			 * @brief Accès aux données brutes (version modifiable)
 			 *
 			 * @return Pointeur modifiable vers le premier caractère
@@ -1232,6 +1337,7 @@ namespace nkentseu {
 			char *Data() noexcept;
 
 			/**
+			 * @fn Data
 			 * @brief Accès aux données brutes (version constante)
 			 *
 			 * @return Pointeur constant vers le premier caractère
@@ -1242,6 +1348,7 @@ namespace nkentseu {
 			const char *Data() const noexcept;
 
 			/**
+			 * @fn CStr
 			 * @brief Accès compatible C-string (null-terminated garanti)
 			 *
 			 * @return Pointeur constant vers chaîne C-style
@@ -1257,6 +1364,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn SubStr
 			 * @brief Extrait une sous-vue à partir d'une position
 			 *
 			 * @param pos Position de départ dans le builder courant
@@ -1270,6 +1378,7 @@ namespace nkentseu {
 			NkStringView SubStr(SizeType pos = 0, SizeType count = NkStringView::npos) const;
 
 			/**
+			 * @fn Slice
 			 * @brief Extrait une sous-vue par bornes [start, end)
 			 *
 			 * @param start Index inclus du début de la sous-vue
@@ -1282,6 +1391,7 @@ namespace nkentseu {
 			NkStringView Slice(SizeType start, SizeType end) const;
 
 			/**
+			 * @fn Left
 			 * @brief Retourne une vue sur les N premiers caractères
 			 *
 			 * @param count Nombre de caractères à extraire du début
@@ -1290,6 +1400,7 @@ namespace nkentseu {
 			NkStringView Left(SizeType count) const;
 
 			/**
+			 * @fn Right
 			 * @brief Retourne une vue sur les N derniers caractères
 			 *
 			 * @param count Nombre de caractères à extraire de la fin
@@ -1298,6 +1409,7 @@ namespace nkentseu {
 			NkStringView Right(SizeType count) const;
 
 			/**
+			 * @fn Mid
 			 * @brief Alias pour SubStr() (convention Qt-style)
 			 *
 			 * @param pos Position de départ
@@ -1307,6 +1419,7 @@ namespace nkentseu {
 			NkStringView Mid(SizeType pos, SizeType count = NkStringView::npos) const;
 
 			/**
+			 * @fn ToString
 			 * @brief Crée une copie possédante du contenu actuel
 			 *
 			 * @return Nouvelle instance NkString avec copie des données
@@ -1317,6 +1430,7 @@ namespace nkentseu {
 			NkString ToString() const;
 
 			/**
+			 * @fn ToString
 			 * @brief Crée une copie possédante d'une sous-partie
 			 *
 			 * @param pos Position de départ dans le builder
@@ -1332,6 +1446,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn Find
 			 * @brief Recherche la première occurrence d'un caractère
 			 *
 			 * @param ch Caractère à rechercher
@@ -1343,6 +1458,7 @@ namespace nkentseu {
 			SizeType Find(char ch, SizeType pos = 0) const noexcept;
 
 			/**
+			 * @fn Find
 			 * @brief Recherche la première occurrence d'une sous-chaîne
 			 *
 			 * @param str Sous-chaîne à rechercher
@@ -1354,6 +1470,7 @@ namespace nkentseu {
 			SizeType Find(NkStringView str, SizeType pos = 0) const noexcept;
 
 			/**
+			 * @fn FindLast
 			 * @brief Recherche la dernière occurrence d'un caractère
 			 *
 			 * @param ch Caractère à rechercher
@@ -1365,6 +1482,7 @@ namespace nkentseu {
 			SizeType FindLast(char ch, SizeType pos = NkStringView::npos) const noexcept;
 
 			/**
+			 * @fn FindLast
 			 * @brief Recherche la dernière occurrence d'une sous-chaîne
 			 *
 			 * @param str Sous-chaîne à rechercher
@@ -1374,6 +1492,7 @@ namespace nkentseu {
 			SizeType FindLast(NkStringView str, SizeType pos = NkStringView::npos) const noexcept;
 
 			/**
+			 * @fn Contains
 			 * @brief Vérifie si le builder contient un caractère donné
 			 *
 			 * @param ch Caractère à rechercher
@@ -1382,6 +1501,7 @@ namespace nkentseu {
 			bool Contains(char ch) const noexcept;
 
 			/**
+			 * @fn Contains
 			 * @brief Vérifie si le builder contient une sous-chaîne donnée
 			 *
 			 * @param str Sous-chaîne à rechercher
@@ -1390,6 +1510,7 @@ namespace nkentseu {
 			bool Contains(NkStringView str) const noexcept;
 
 			/**
+			 * @fn StartsWith
 			 * @brief Vérifie si le builder commence par un caractère donné
 			 *
 			 * @param ch Caractère à tester en première position
@@ -1398,6 +1519,7 @@ namespace nkentseu {
 			bool StartsWith(char ch) const noexcept;
 
 			/**
+			 * @fn StartsWith
 			 * @brief Vérifie si le builder commence par un préfixe donné
 			 *
 			 * @param prefix Vue représentant le préfixe attendu
@@ -1408,6 +1530,7 @@ namespace nkentseu {
 			bool StartsWith(NkStringView prefix) const noexcept;
 
 			/**
+			 * @fn EndsWith
 			 * @brief Vérifie si le builder se termine par un caractère donné
 			 *
 			 * @param ch Caractère à tester en dernière position
@@ -1416,6 +1539,7 @@ namespace nkentseu {
 			bool EndsWith(char ch) const noexcept;
 
 			/**
+			 * @fn EndsWith
 			 * @brief Vérifie si le builder se termine par un suffixe donné
 			 *
 			 * @param suffix Vue représentant le suffixe attendu
@@ -1430,6 +1554,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn Compare
 			 * @brief Compare lexicographiquement avec une NkStringView
 			 *
 			 * @param other Vue de chaîne à comparer
@@ -1441,6 +1566,7 @@ namespace nkentseu {
 			int Compare(NkStringView other) const noexcept;
 
 			/**
+			 * @fn Compare
 			 * @brief Compare lexicographiquement avec un autre NkStringBuilder
 			 *
 			 * @param other Autre builder à comparer
@@ -1451,6 +1577,7 @@ namespace nkentseu {
 			int Compare(const NkStringBuilder &other) const noexcept;
 
 			/**
+			 * @fn Equals
 			 * @brief Teste l'égalité binaire avec une NkStringView
 			 *
 			 * @param other Vue de chaîne à comparer
@@ -1459,6 +1586,7 @@ namespace nkentseu {
 			bool Equals(NkStringView other) const noexcept;
 
 			/**
+			 * @fn Equals
 			 * @brief Teste l'égalité binaire avec un autre NkStringBuilder
 			 *
 			 * @param other Autre builder à comparer
@@ -1471,6 +1599,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn ToLower
 			 * @brief Convertit le contenu en minuscules (ASCII) in-place
 			 *
 			 * @return Référence vers this pour chaînage
@@ -1481,6 +1610,7 @@ namespace nkentseu {
 			NkStringBuilder &ToLower();
 
 			/**
+			 * @fn ToUpper
 			 * @brief Convertit le contenu en majuscules (ASCII) in-place
 			 *
 			 * @return Référence vers this pour chaînage
@@ -1488,6 +1618,7 @@ namespace nkentseu {
 			NkStringBuilder &ToUpper();
 
 			/**
+			 * @fn Capitalize
 			 * @brief Met la première lettre en majuscule, le reste en minuscules
 			 *
 			 * @return Référence vers this pour chaînage
@@ -1498,6 +1629,7 @@ namespace nkentseu {
 			NkStringBuilder &Capitalize();
 
 			/**
+			 * @fn TitleCase
 			 * @brief Met chaque mot en Title Case (majuscule après espace)
 			 *
 			 * @return Référence vers this pour chaînage
@@ -1508,6 +1640,7 @@ namespace nkentseu {
 			NkStringBuilder &TitleCase();
 
 			/**
+			 * @fn Reverse
 			 * @brief Inverse l'ordre des caractères in-place
 			 *
 			 * @return Référence vers this pour chaînage
@@ -1518,6 +1651,7 @@ namespace nkentseu {
 			NkStringBuilder &Reverse();
 
 			/**
+			 * @fn PadLeft
 			 * @brief Remplit à gauche avec un caractère pour atteindre une largeur cible
 			 *
 			 * @param totalWidth Largeur finale souhaitée
@@ -1530,6 +1664,7 @@ namespace nkentseu {
 			NkStringBuilder &PadLeft(SizeType totalWidth, char paddingChar = ' ');
 
 			/**
+			 * @fn PadRight
 			 * @brief Remplit à droite avec un caractère pour atteindre une largeur cible
 			 *
 			 * @param totalWidth Largeur finale souhaitée
@@ -1541,6 +1676,7 @@ namespace nkentseu {
 			NkStringBuilder &PadRight(SizeType totalWidth, char paddingChar = ' ');
 
 			/**
+			 * @fn PadCenter
 			 * @brief Centre le contenu avec remplissage symétrique
 			 *
 			 * @param totalWidth Largeur finale souhaitée
@@ -1557,6 +1693,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn begin
 			 * @brief Itérateur modifiable vers le premier élément
 			 *
 			 * @return Pointeur modifiable vers Data()
@@ -1564,6 +1701,7 @@ namespace nkentseu {
 			Iterator begin() noexcept;
 
 			/**
+			 * @fn begin
 			 * @brief Itérateur constant vers le premier élément
 			 *
 			 * @return Pointeur constant vers Data()
@@ -1571,6 +1709,7 @@ namespace nkentseu {
 			ConstIterator begin() const noexcept;
 
 			/**
+			 * @fn cbegin
 			 * @brief Alias const pour begin() (cohérence API STL)
 			 *
 			 * @return Pointeur constant vers Data()
@@ -1578,6 +1717,7 @@ namespace nkentseu {
 			ConstIterator cbegin() const noexcept;
 
 			/**
+			 * @fn end
 			 * @brief Itérateur modifiable vers après le dernier élément
 			 *
 			 * @return Pointeur modifiable vers Data() + Length()
@@ -1585,6 +1725,7 @@ namespace nkentseu {
 			Iterator end() noexcept;
 
 			/**
+			 * @fn end
 			 * @brief Itérateur constant vers après le dernier élément
 			 *
 			 * @return Pointeur constant vers Data() + Length()
@@ -1592,6 +1733,7 @@ namespace nkentseu {
 			ConstIterator end() const noexcept;
 
 			/**
+			 * @fn cend
 			 * @brief Alias const pour end() (cohérence API STL)
 			 *
 			 * @return Pointeur constant vers Data() + Length()
@@ -1599,6 +1741,7 @@ namespace nkentseu {
 			ConstIterator cend() const noexcept;
 
 			/**
+			 * @fn rbegin
 			 * @brief Itérateur inverse modifiable vers le dernier élément
 			 *
 			 * @return Pointeur modifiable vers Data() + Length() - 1
@@ -1608,6 +1751,7 @@ namespace nkentseu {
 			ReverseIterator rbegin() noexcept;
 
 			/**
+			 * @fn rbegin
 			 * @brief Itérateur inverse constant vers le dernier élément
 			 *
 			 * @return Pointeur constant vers Data() + Length() - 1
@@ -1615,6 +1759,7 @@ namespace nkentseu {
 			ConstReverseIterator rbegin() const noexcept;
 
 			/**
+			 * @fn crbegin
 			 * @brief Alias const pour rbegin()
 			 *
 			 * @return Pointeur constant vers Data() + Length() - 1
@@ -1622,6 +1767,7 @@ namespace nkentseu {
 			ConstReverseIterator crbegin() const noexcept;
 
 			/**
+			 * @fn rend
 			 * @brief Itérateur inverse modifiable vers avant le premier élément
 			 *
 			 * @return Pointeur modifiable vers Data() - 1
@@ -1631,6 +1777,7 @@ namespace nkentseu {
 			ReverseIterator rend() noexcept;
 
 			/**
+			 * @fn rend
 			 * @brief Itérateur inverse constant vers avant le premier élément
 			 *
 			 * @return Pointeur constant vers Data() - 1
@@ -1638,6 +1785,7 @@ namespace nkentseu {
 			ConstReverseIterator rend() const noexcept;
 
 			/**
+			 * @fn crend
 			 * @brief Alias const pour rend()
 			 *
 			 * @return Pointeur constant vers Data() - 1
@@ -1649,6 +1797,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn Write
 			 * @brief Écrit des données brutes dans le builder
 			 *
 			 * @param data Pointeur vers les données à écrire
@@ -1661,6 +1810,7 @@ namespace nkentseu {
 			NkStringBuilder &Write(const void *data, SizeType size);
 
 			/**
+			 * @fn WriteChar
 			 * @brief Écrit un caractère unique
 			 *
 			 * @param ch Caractère à écrire
@@ -1671,6 +1821,7 @@ namespace nkentseu {
 			NkStringBuilder &WriteChar(char ch);
 
 			/**
+			 * @fn WriteLine
 			 * @brief Écrit une chaîne suivie d'un saut de ligne
 			 *
 			 * @param str Vue de chaîne à écrire avant le newline (optionnel)
@@ -1717,6 +1868,7 @@ namespace nkentseu {
 			operator const char *() const noexcept;
 
 			/**
+			 * @fn View
 			 * @brief Retourne une vue sur le contenu actuel
 			 *
 			 * @return NkStringView en lecture seule sur les données internes
@@ -1733,6 +1885,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn Swap
 			 * @brief Échange le contenu avec un autre builder en O(1)
 			 *
 			 * @param other Référence vers l'autre NkStringBuilder à échanger
@@ -1744,6 +1897,7 @@ namespace nkentseu {
 			void Swap(NkStringBuilder &other) noexcept;
 
 			/**
+			 * @fn Hash
 			 * @brief Calcule un hash rapide du contenu actuel
 			 *
 			 * @return Valeur de hash SizeType
@@ -1758,6 +1912,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn Join
 			 * @brief Joint un tableau de NkStringView avec un séparateur
 			 *
 			 * @param separator Vue du séparateur à insérer entre les éléments
@@ -1771,6 +1926,7 @@ namespace nkentseu {
 			static NkStringBuilder Join(NkStringView separator, const NkStringView *strings, SizeType count);
 
 			/**
+			 * @fn Join
 			 * @brief Joint un tableau de NkStringBuilder avec un séparateur
 			 *
 			 * @param separator Vue du séparateur à insérer entre les éléments
@@ -1783,6 +1939,7 @@ namespace nkentseu {
 			static NkStringBuilder Join(NkStringView separator, const NkStringBuilder *builders, SizeType count);
 
 			/**
+			 * @fn Join
 			 * @brief Joint un conteneur quelconque avec un séparateur
 			 *
 			 * @tparam Container Type de conteneur itérable (vector, list, array, etc.)
@@ -1971,6 +2128,7 @@ namespace nkentseu {
 	// =====================================================================
 
 	/**
+	 * @fn operator==
 	 * @brief Teste l'égalité binaire entre deux NkStringBuilder
 	 *
 	 * @param lhs Opérande gauche
@@ -1982,6 +2140,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator!=
 	 * @brief Teste la différence entre deux NkStringBuilder
 	 *
 	 * @param lhs Opérande gauche
@@ -1993,6 +2152,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator==
 	 * @brief Teste l'égalité NkStringBuilder vs NkStringView
 	 *
 	 * @param lhs Builder à comparer
@@ -2004,6 +2164,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator!=
 	 * @brief Teste la différence NkStringBuilder vs NkStringView
 	 *
 	 * @param lhs Builder à comparer
@@ -2015,6 +2176,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator==
 	 * @brief Teste l'égalité NkStringView vs NkStringBuilder (symétrique)
 	 *
 	 * @param lhs Vue de chaîne à comparer
@@ -2026,6 +2188,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator!=
 	 * @brief Teste la différence NkStringView vs NkStringBuilder (symétrique)
 	 *
 	 * @param lhs Vue de chaîne à comparer
@@ -2041,6 +2204,7 @@ namespace nkentseu {
 	// =====================================================================
 
 	/**
+	 * @fn operator+
 	 * @brief Concatène un NkStringBuilder avec une NkStringView
 	 *
 	 * @param lhs Builder de gauche
@@ -2057,6 +2221,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator+
 	 * @brief Concatène une NkStringView avec un NkStringBuilder
 	 *
 	 * @param lhs Vue de chaîne à gauche
@@ -2070,6 +2235,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator+
 	 * @brief Concatène deux NkStringBuilder
 	 *
 	 * @param lhs Builder de gauche

@@ -5,6 +5,11 @@
 // DATE: 2026-02-09
 // VERSION: 1.0.0
 // -----------------------------------------------------------------------------
+/**
+ * @file NkPair.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Paire hétérogène (NkPair) : deux valeurs de types différents, sans la bibliothèque standard.
+ */
 
 #pragma once
 
@@ -37,6 +42,7 @@ namespace nkentseu {
 	// celles-ci tiraient `NkPair.h` : l'ordre d'inclusion masquait le manque.
 
 	/**
+	 * @struct NkPair
 	 * @brief Structure template représentant une paire de valeurs hétérogènes
 	 *
 	 * Conteneur générique permettant de regrouper deux valeurs de types potentiellement
@@ -110,6 +116,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkPair<T1, T2>
 			 * @brief Constructeur de conversion depuis une paire de types compatibles
 			 * @tparam U1 Type du premier élément de la paire source
 			 * @tparam U2 Type du second élément de la paire source
@@ -121,6 +128,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkPair<T1, T2>
 			 * @brief Construit First par copie et Second SUR PLACE depuis des arguments forwardés
 			 * @tparam Args Types déduits des arguments destinés au constructeur de T2
 			 * @param first Valeur à copier dans le premier membre
@@ -164,6 +172,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkPair<T1, T2>
 			 * @brief Constructeur de déplacement avec conversion de types
 			 * @tparam U1 Type convertible vers T1 pour le premier membre
 			 * @tparam U2 Type convertible vers T2 pour le second membre
@@ -177,6 +186,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkPair<T1, T2>
 			 * @brief Constructeur par forwarding parfait pour construction in-place
 			 * @tparam U1 Type déduit du premier argument (avec référence collapsing)
 			 * @tparam U2 Type déduit du second argument (avec référence collapsing)
@@ -196,6 +206,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par copie avec protection d'auto-affectation
 			 * @param other Paire source à copier
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -210,6 +221,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation avec conversion de types
 			 * @tparam U1 Type du premier élément de la paire source
 			 * @tparam U2 Type du second élément de la paire source
@@ -229,6 +241,7 @@ namespace nkentseu {
 #if defined(NK_CPP11)
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par déplacement
 			 * @param other Paire source dont les membres seront déplacés
 			 * @return Référence vers l'instance courante pour le chaînage
@@ -241,6 +254,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par déplacement avec conversion
 			 * @tparam U1 Type déplaçable vers T1 pour le premier membre
 			 * @tparam U2 Type déplaçable vers T2 pour le second membre
@@ -260,6 +274,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Swap
 			 * @brief Échange les valeurs de cette paire avec une autre en temps constant
 			 * @param other Autre paire dont échanger le contenu
 			 * @note noexcept : délègue à traits::NkSwap pour chaque membre
@@ -276,6 +291,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @fn operator==
 	 * @brief Opérateur d'égalité : comparaison membre à membre
 	 * @tparam T1 Type du premier élément (doit supporter operator==)
 	 * @tparam T2 Type du second élément (doit supporter operator==)
@@ -290,6 +306,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator!=
 	 * @brief Opérateur d'inégalité : négation de l'égalité
 	 * @tparam T1 Type du premier élément
 	 * @tparam T2 Type du second élément
@@ -304,6 +321,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator<
 	 * @brief Opérateur de comparaison inférieure : ordre lexicographique
 	 * @tparam T1 Type du premier élément (doit supporter operator<)
 	 * @tparam T2 Type du second élément (doit supporter operator<)
@@ -319,6 +337,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator<=
 	 * @brief Opérateur de comparaison inférieure ou égale
 	 * @tparam T1 Type du premier élément
 	 * @tparam T2 Type du second élément
@@ -333,6 +352,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator>
 	 * @brief Opérateur de comparaison supérieure
 	 * @tparam T1 Type du premier élément
 	 * @tparam T2 Type du second élément
@@ -347,6 +367,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator>=
 	 * @brief Opérateur de comparaison supérieure ou égale
 	 * @tparam T1 Type du premier élément
 	 * @tparam T2 Type du second élément
@@ -365,6 +386,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @fn NkMakePair
 	 * @brief Fonction factory avec déduction automatique des types
 	 * @tparam T1 Type déduit du premier argument
 	 * @tparam T2 Type déduit du second argument
@@ -384,6 +406,7 @@ namespace nkentseu {
 #if defined(NK_CPP11)
 
 	/**
+	 * @fn NkMakePair
 	 * @brief Fonction factory avec forwarding parfait et decay des types
 	 * @tparam T1 Type déduit (avec références) du premier argument
 	 * @tparam T2 Type déduit (avec références) du second argument
@@ -403,6 +426,7 @@ namespace nkentseu {
 #endif // defined(NK_CPP11)
 
 	/**
+	 * @fn NkSwap
 	 * @brief Fonction swap non-membre pour ADL (Argument-Dependent Lookup)
 	 * @tparam T1 Type du premier élément de la paire
 	 * @tparam T2 Type du second élément de la paire
@@ -420,6 +444,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @fn NkGetFirst
 	 * @brief Accès au premier élément via fonction libre (version non-const)
 	 * @tparam T1 Type du premier élément
 	 * @tparam T2 Type du second élément
@@ -432,6 +457,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkGetFirst
 	 * @brief Accès au premier élément via fonction libre (version const)
 	 * @tparam T1 Type du premier élément
 	 * @tparam T2 Type du second élément
@@ -445,6 +471,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkGetSecond
 	 * @brief Accès au second élément via fonction libre (version non-const)
 	 * @tparam T1 Type du premier élément
 	 * @tparam T2 Type du second élément
@@ -457,6 +484,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkGetSecond
 	 * @brief Accès au second élément via fonction libre (version const)
 	 * @tparam T1 Type du premier élément
 	 * @tparam T2 Type du second élément
@@ -538,6 +566,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @fn NkGet
 	 * @brief Accès générique par index à la compilation (version non-const)
 	 * @tparam Index Position de l'élément (0 ou 1)
 	 * @tparam T1 Type du premier élément
@@ -553,6 +582,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkGet
 	 * @brief Accès générique par index à la compilation (version const)
 	 * @tparam Index Position de l'élément (0 ou 1)
 	 * @tparam T1 Type du premier élément
@@ -569,6 +599,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkGet
 	 * @brief Accès générique par index avec rvalue reference (pour move)
 	 * @tparam Index Position de l'élément (0 ou 1)
 	 * @tparam T1 Type du premier élément

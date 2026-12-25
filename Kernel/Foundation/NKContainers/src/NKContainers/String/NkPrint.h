@@ -23,6 +23,7 @@
 namespace nkentseu {
 
 	/**
+	 * @fn NkPrint
 	 * @brief Formate (voir NkFormat) et écrit sur la sortie standard, sans retour à la ligne
 	 * @param fmt Le modèle de format, avec des {} pour les valeurs (voir NkFormat).
 	 * @param args Les valeurs à placer dans le modèle, dans l'ordre.
@@ -32,6 +33,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkPrintln
 	 * @brief Formate et écrit sur la sortie standard, suivi d'un retour à la ligne
 	 * @param fmt Le modèle de format, avec des {} pour les valeurs (voir NkFormat).
 	 * @param args Les valeurs à placer dans le modèle, dans l'ordre.
@@ -41,6 +43,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkEPrint
 	 * @brief Formate et écrit sur la sortie d'erreur, sans retour à la ligne
 	 * @param fmt Le modèle de format, avec des {} pour les valeurs (voir NkFormat).
 	 * @param args Les valeurs à placer dans le modèle, dans l'ordre.
@@ -50,6 +53,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkEPrintln
 	 * @brief Formate et écrit sur la sortie d'erreur, suivi d'un retour à la ligne
 	 * @param fmt Le modèle de format, avec des {} pour les valeurs (voir NkFormat).
 	 * @param args Les valeurs à placer dans le modèle, dans l'ordre.

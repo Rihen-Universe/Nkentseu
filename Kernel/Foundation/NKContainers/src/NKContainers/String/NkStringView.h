@@ -48,6 +48,7 @@ namespace nkentseu {
 	// =====================================================================
 
 	/**
+	 * @class NkStringView
 	 * @brief Vue de chaîne non-possessive en lecture seule
 	 *
 	 * Cette classe fournit une référence légère et non-possessive vers
@@ -73,31 +74,37 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @typedef ValueType
 			 * @brief Type des éléments stockés (caractères)
 			 */
 			using ValueType = char;
 
 			/**
+			 * @typedef SizeType
 			 * @brief Type utilisé pour les tailles et indices
 			 */
 			using SizeType = usize;
 
 			/**
+			 * @typedef Iterator
 			 * @brief Itérateur en lecture seule sur les caractères
 			 */
 			using Iterator = const char *;
 
 			/**
+			 * @typedef ConstIterator
 			 * @brief Alias pour itérateur constant (cohérence API)
 			 */
 			using ConstIterator = const char *;
 
 			/**
+			 * @typedef ReverseIterator
 			 * @brief Itérateur inverse en lecture seule
 			 */
 			using ReverseIterator = const char *;
 
 			/**
+			 * @typedef ConstReverseIterator
 			 * @brief Alias pour itérateur inverse constant
 			 */
 			using ConstReverseIterator = const char *;
@@ -154,6 +161,7 @@ namespace nkentseu {
 			NkStringView(const NkString &str) noexcept;
 
 			/**
+			 * @fn NkStringView
 			 * @brief Constructeur depuis un tableau de caractères statique
 			 *
 			 * @tparam N Taille compile-time du tableau source
@@ -201,6 +209,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par copie
 			 *
 			 * @return Référence vers this pour chaînage
@@ -208,6 +217,7 @@ namespace nkentseu {
 			NkStringView &operator=(const NkStringView &) noexcept = default;
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par déplacement
 			 *
 			 * @return Référence vers this pour chaînage
@@ -215,6 +225,7 @@ namespace nkentseu {
 			NkStringView &operator=(NkStringView &&) noexcept = default;
 
 			/**
+			 * @fn operator=
 			 * @brief Affectation depuis une chaîne C-style
 			 *
 			 * @param str Pointeur vers chaîne C terminée par null
@@ -233,6 +244,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn operator[]
 			 * @brief Accès indexé sans vérification de bornes (release)
 			 *
 			 * @param index Position du caractère à accéder
@@ -247,6 +259,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn At
 			 * @brief Accès indexé avec vérification de bornes
 			 *
 			 * @param index Position du caractère à accéder
@@ -261,6 +274,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Front
 			 * @brief Accès au premier caractère de la vue
 			 *
 			 * @return Référence constante vers le premier caractère
@@ -273,6 +287,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Back
 			 * @brief Accès au dernier caractère de la vue
 			 *
 			 * @return Référence constante vers le dernier caractère
@@ -285,6 +300,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Data
 			 * @brief Accès direct au pointeur de données brutes
 			 *
 			 * @return Pointeur constant vers le premier caractère
@@ -297,6 +313,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn CStr
 			 * @brief Accès compatible C-string (avec avertissement)
 			 *
 			 * @return Pointeur constant vers les données
@@ -310,6 +327,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DataMutable
 			 * @brief Accès mutable aux données (contourne la const)
 			 *
 			 * @return Pointeur non-constant vers les données
@@ -328,6 +346,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn Length
 			 * @brief Retourne le nombre de caractères dans la vue
 			 *
 			 * @return Longueur de la séquence en caractères
@@ -339,6 +358,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Size
 			 * @brief Alias pour Length() (convention STL)
 			 *
 			 * @return Nombre d'éléments dans la vue
@@ -348,6 +368,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Count
 			 * @brief Alias pour Length() avec cast explicite usize
 			 *
 			 * @return Longueur castée en type usize standard
@@ -357,6 +378,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Empty
 			 * @brief Teste si la vue ne contient aucun caractère
 			 *
 			 * @return true si Length() == 0, false sinon
@@ -366,6 +388,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn IsNull
 			 * @brief Teste si le pointeur interne est nullptr
 			 *
 			 * @return true si mData == nullptr, false sinon
@@ -377,6 +400,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn IsNullOrEmpty
 			 * @brief Teste si la vue est nullptr OU vide
 			 *
 			 * @return true si mData == nullptr OU mLength == 0
@@ -388,6 +412,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Capacity
 			 * @brief Retourne la capacité théorique (identique à Length pour View)
 			 *
 			 * @return Valeur égale à Length() : pas de buffer sur-alloué
@@ -399,6 +424,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn MaxSize
 			 * @brief Retourne la taille maximale théorique
 			 *
 			 * @return npos - 1 : valeur limite avant overflow
@@ -412,6 +438,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn Clear
 			 * @brief Réinitialise la vue à l'état vide/null
 			 *
 			 * @note Ne libère aucune mémoire : la vue ne possède pas les données.
@@ -423,6 +450,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Reset
 			 * @brief Alias pour Clear() (sémantique de reset)
 			 *
 			 * @note Identique fonctionnellement à Clear().
@@ -437,6 +465,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn RemovePrefix
 			 * @brief Réduit la vue en supprimant N caractères au début
 			 *
 			 * @param n Nombre de caractères à retirer du préfixe
@@ -451,6 +480,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn RemoveSuffix
 			 * @brief Réduit la vue en supprimant N caractères à la fin
 			 *
 			 * @param n Nombre de caractères à retirer du suffixe
@@ -464,6 +494,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ShrinkToFit
 			 * @brief No-op pour compatibilité API conteneurs
 			 *
 			 * @note NkStringView n'alloue pas : pas de mémoire à "shrink".
@@ -478,6 +509,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn SubStr
 			 * @brief Extrait une sous-vue à partir d'une position
 			 *
 			 * @param pos Position de départ dans la vue courante
@@ -494,6 +526,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Slice
 			 * @brief Extrait une sous-vue par bornes [start, end)
 			 *
 			 * @param start Index inclus du début de la sous-vue
@@ -509,6 +542,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Left
 			 * @brief Retourne les N premiers caractères
 			 *
 			 * @param count Nombre de caractères à extraire du début
@@ -519,6 +553,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Right
 			 * @brief Retourne les N derniers caractères
 			 *
 			 * @param count Nombre de caractères à extraire de la fin
@@ -532,6 +567,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Mid
 			 * @brief Alias pour SubStr() (convention Qt-style)
 			 *
 			 * @param pos Position de départ
@@ -543,6 +579,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Trimmed
 			 * @brief Retourne une vue avec espaces blancs supprimés aux deux extrémités
 			 *
 			 * @return Nouvelle vue tronquée des espaces en début et fin
@@ -553,6 +590,7 @@ namespace nkentseu {
 			NkStringView Trimmed() const noexcept;
 
 			/**
+			 * @fn TrimmedLeft
 			 * @brief Retourne une vue avec espaces blancs supprimés à gauche uniquement
 			 *
 			 * @return Nouvelle vue tronquée des espaces en début
@@ -560,6 +598,7 @@ namespace nkentseu {
 			NkStringView TrimmedLeft() const noexcept;
 
 			/**
+			 * @fn TrimmedRight
 			 * @brief Retourne une vue avec espaces blancs supprimés à droite uniquement
 			 *
 			 * @return Nouvelle vue tronquée des espaces en fin
@@ -567,6 +606,7 @@ namespace nkentseu {
 			NkStringView TrimmedRight() const noexcept;
 
 			/**
+			 * @fn TrimmedChars
 			 * @brief Trime les caractères spécifiés aux deux extrémités
 			 *
 			 * @param chars Chaîne C contenant les caractères à retirer
@@ -612,6 +652,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn TrimmedLeftChars
 			 * @brief Trime les caractères spécifiés à gauche uniquement
 			 *
 			 * @param chars Chaîne C contenant les caractères à retirer
@@ -636,6 +677,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn TrimmedRightChars
 			 * @brief Trime les caractères spécifiés à droite uniquement
 			 *
 			 * @param chars Chaîne C contenant les caractères à retirer
@@ -660,6 +702,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Swap
 			 * @brief Échange le contenu de deux vues en O(1)
 			 *
 			 * @param other Référence vers l'autre vue à échanger
@@ -682,6 +725,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn Compare
 			 * @brief Compare lexicographiquement avec une autre vue
 			 *
 			 * @param other Vue à comparer avec this
@@ -710,6 +754,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn CompareIgnoreCase
 			 * @brief Compare en ignorant la casse ASCII
 			 *
 			 * @param other Vue à comparer
@@ -721,6 +766,7 @@ namespace nkentseu {
 			int CompareIgnoreCase(NkStringView other) const noexcept;
 
 			/**
+			 * @fn CompareNatural
 			 * @brief Compare avec tri "naturel" (nombres comparés numériquement)
 			 *
 			 * @param other Vue à comparer
@@ -732,6 +778,7 @@ namespace nkentseu {
 			int CompareNatural(NkStringView other) const noexcept;
 
 			/**
+			 * @fn Equals
 			 * @brief Teste l'égalité binaire avec une autre vue
 			 *
 			 * @param other Vue à comparer
@@ -742,6 +789,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn EqualsIgnoreCase
 			 * @brief Teste l'égalité en ignorant la casse ASCII
 			 *
 			 * @param other Vue à comparer
@@ -752,6 +800,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn EqualsNatural
 			 * @brief Teste l'égalité avec comparaison naturelle
 			 *
 			 * @param other Vue à comparer
@@ -762,6 +811,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn StartsWith
 			 * @brief Vérifie si la vue commence par un préfixe donné
 			 *
 			 * @param prefix Vue représentant le préfixe attendu
@@ -778,6 +828,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn StartsWith
 			 * @brief Vérifie si la vue commence par un caractère donné
 			 *
 			 * @param c Caractère à tester en première position
@@ -788,6 +839,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn StartsWithIgnoreCase
 			 * @brief Vérifie le préfixe en ignorant la casse
 			 *
 			 * @param prefix Préfixe attendu
@@ -796,6 +848,7 @@ namespace nkentseu {
 			bool StartsWithIgnoreCase(NkStringView prefix) const noexcept;
 
 			/**
+			 * @fn EndsWith
 			 * @brief Vérifie si la vue se termine par un suffixe donné
 			 *
 			 * @param suffix Vue représentant le suffixe attendu
@@ -812,6 +865,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn EndsWith
 			 * @brief Vérifie si la vue se termine par un caractère donné
 			 *
 			 * @param c Caractère à tester en dernière position
@@ -822,6 +876,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn EndsWithIgnoreCase
 			 * @brief Vérifie le suffixe en ignorant la casse
 			 *
 			 * @param suffix Suffixe attendu
@@ -830,6 +885,7 @@ namespace nkentseu {
 			bool EndsWithIgnoreCase(NkStringView suffix) const noexcept;
 
 			/**
+			 * @fn Contains
 			 * @brief Vérifie si la vue contient une sous-chaîne donnée
 			 *
 			 * @param str Sous-chaîne à rechercher
@@ -840,6 +896,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Contains
 			 * @brief Vérifie si la vue contient un caractère donné
 			 *
 			 * @param c Caractère à rechercher
@@ -850,6 +907,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ContainsIgnoreCase
 			 * @brief Vérifie la présence d'une sous-chaîne (case-insensitive)
 			 *
 			 * @param str Sous-chaîne à rechercher
@@ -858,6 +916,7 @@ namespace nkentseu {
 			bool ContainsIgnoreCase(NkStringView str) const noexcept;
 
 			/**
+			 * @fn ContainsAny
 			 * @brief Vérifie si la vue contient au moins un des caractères donnés
 			 *
 			 * @param chars Chaîne C des caractères à tester
@@ -866,6 +925,7 @@ namespace nkentseu {
 			bool ContainsAny(const char *chars) const noexcept;
 
 			/**
+			 * @fn ContainsAll
 			 * @brief Vérifie si la vue contient TOUS les caractères donnés
 			 *
 			 * @param chars Chaîne C des caractères requis
@@ -874,6 +934,7 @@ namespace nkentseu {
 			bool ContainsAll(const char *chars) const noexcept;
 
 			/**
+			 * @fn ContainsNone
 			 * @brief Vérifie si la vue ne contient AUCUN des caractères donnés
 			 *
 			 * @param chars Chaîne C des caractères interdits
@@ -886,6 +947,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn Find
 			 * @brief Recherche la première occurrence d'une sous-chaîne
 			 *
 			 * @param str Sous-chaîne à rechercher
@@ -898,6 +960,7 @@ namespace nkentseu {
 			SizeType Find(NkStringView str, SizeType pos = 0) const noexcept;
 
 			/**
+			 * @fn Find
 			 * @brief Recherche la première occurrence d'un caractère
 			 *
 			 * @param c Caractère à rechercher
@@ -909,6 +972,7 @@ namespace nkentseu {
 			SizeType Find(char c, SizeType pos = 0) const noexcept;
 
 			/**
+			 * @fn FindIgnoreCase
 			 * @brief Recherche case-insensitive d'une sous-chaîne
 			 *
 			 * @param str Sous-chaîne à rechercher
@@ -918,6 +982,7 @@ namespace nkentseu {
 			SizeType FindIgnoreCase(NkStringView str, SizeType pos = 0) const noexcept;
 
 			/**
+			 * @fn RFind
 			 * @brief Recherche la dernière occurrence d'une sous-chaîne
 			 *
 			 * @param str Sous-chaîne à rechercher
@@ -929,6 +994,7 @@ namespace nkentseu {
 			SizeType RFind(NkStringView str, SizeType pos = npos) const noexcept;
 
 			/**
+			 * @fn RFind
 			 * @brief Recherche la dernière occurrence d'un caractère
 			 *
 			 * @param c Caractère à rechercher
@@ -938,6 +1004,7 @@ namespace nkentseu {
 			SizeType RFind(char c, SizeType pos = npos) const noexcept;
 
 			/**
+			 * @fn RFindIgnoreCase
 			 * @brief Recherche arrière case-insensitive d'une sous-chaîne
 			 *
 			 * @param str Sous-chaîne à rechercher
@@ -951,6 +1018,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn FindFirstOf
 			 * @brief Trouve le premier caractère appartenant à un ensemble
 			 *
 			 * @param chars Vue des caractères à rechercher
@@ -962,6 +1030,7 @@ namespace nkentseu {
 			SizeType FindFirstOf(NkStringView chars, SizeType pos = 0) const noexcept;
 
 			/**
+			 * @fn FindFirstOf
 			 * @brief Trouve le premier caractère appartenant à un ensemble (C-string)
 			 *
 			 * @param chars Chaîne C des caractères à rechercher
@@ -971,6 +1040,7 @@ namespace nkentseu {
 			SizeType FindFirstOf(const char *chars, SizeType pos = 0) const noexcept;
 
 			/**
+			 * @fn FindFirstOf
 			 * @brief Alias pour Find(char, pos) via interface FindFirstOf
 			 *
 			 * @param c Caractère unique à rechercher
@@ -980,6 +1050,7 @@ namespace nkentseu {
 			SizeType FindFirstOf(char c, SizeType pos = 0) const noexcept;
 
 			/**
+			 * @fn FindLastOf
 			 * @brief Trouve le dernier caractère appartenant à un ensemble
 			 *
 			 * @param chars Vue des caractères à rechercher
@@ -989,6 +1060,7 @@ namespace nkentseu {
 			SizeType FindLastOf(NkStringView chars, SizeType pos = npos) const noexcept;
 
 			/**
+			 * @fn FindLastOf
 			 * @brief Trouve le dernier caractère appartenant à un ensemble (C-string)
 			 *
 			 * @param chars Chaîne C des caractères à rechercher
@@ -998,6 +1070,7 @@ namespace nkentseu {
 			SizeType FindLastOf(const char *chars, SizeType pos = npos) const noexcept;
 
 			/**
+			 * @fn FindLastOf
 			 * @brief Alias pour RFind(char, pos) via interface FindLastOf
 			 *
 			 * @param c Caractère unique à rechercher
@@ -1011,6 +1084,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn FindFirstNotOf
 			 * @brief Trouve le premier caractère N'APPARTENANT PAS à un ensemble
 			 *
 			 * @param chars Vue des caractères à exclure
@@ -1022,6 +1096,7 @@ namespace nkentseu {
 			SizeType FindFirstNotOf(NkStringView chars, SizeType pos = 0) const noexcept;
 
 			/**
+			 * @fn FindFirstNotOf
 			 * @brief Trouve le premier caractère N'APPARTENANT PAS à un ensemble (C-string)
 			 *
 			 * @param chars Chaîne C des caractères à exclure
@@ -1031,6 +1106,7 @@ namespace nkentseu {
 			SizeType FindFirstNotOf(const char *chars, SizeType pos = 0) const noexcept;
 
 			/**
+			 * @fn FindFirstNotOf
 			 * @brief Alias pour recherche d'un caractère spécifique via exclusion
 			 *
 			 * @param c Caractère à exclure (recherche tout sauf c)
@@ -1040,6 +1116,7 @@ namespace nkentseu {
 			SizeType FindFirstNotOf(char c, SizeType pos = 0) const noexcept;
 
 			/**
+			 * @fn FindLastNotOf
 			 * @brief Trouve le dernier caractère N'APPARTENANT PAS à un ensemble
 			 *
 			 * @param chars Vue des caractères à exclure
@@ -1049,6 +1126,7 @@ namespace nkentseu {
 			SizeType FindLastNotOf(NkStringView chars, SizeType pos = npos) const noexcept;
 
 			/**
+			 * @fn FindLastNotOf
 			 * @brief Trouve le dernier caractère N'APPARTENANT PAS à un ensemble (C-string)
 			 *
 			 * @param chars Chaîne C des caractères à exclure
@@ -1058,6 +1136,7 @@ namespace nkentseu {
 			SizeType FindLastNotOf(const char *chars, SizeType pos = npos) const noexcept;
 
 			/**
+			 * @fn FindLastNotOf
 			 * @brief Alias pour recherche arrière d'un caractère spécifique via exclusion
 			 *
 			 * @param c Caractère à exclure
@@ -1071,6 +1150,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn Count
 			 * @brief Compte le nombre d'occurrences d'une sous-chaîne
 			 *
 			 * @param str Sous-chaîne à compter
@@ -1081,6 +1161,7 @@ namespace nkentseu {
 			SizeType Count(NkStringView str) const noexcept;
 
 			/**
+			 * @fn Count
 			 * @brief Compte le nombre d'occurrences d'un caractère
 			 *
 			 * @param c Caractère à compter
@@ -1091,6 +1172,7 @@ namespace nkentseu {
 			SizeType Count(char c) const noexcept;
 
 			/**
+			 * @fn CountAny
 			 * @brief Compte le total d'occurrences de caractères d'un ensemble
 			 *
 			 * @param chars Chaîne C des caractères à comptabiliser
@@ -1103,6 +1185,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn ToInt
 			 * @brief Tente de parser la vue comme entier signé
 			 *
 			 * @param out Référence pour stocker le résultat
@@ -1114,6 +1197,7 @@ namespace nkentseu {
 			bool ToInt(int &out) const noexcept;
 
 			/**
+			 * @fn ToInt32
 			 * @brief Tente de parser comme int32 explicite
 			 *
 			 * @param out Référence pour le résultat int32
@@ -1122,6 +1206,7 @@ namespace nkentseu {
 			bool ToInt32(int32 &out) const noexcept;
 
 			/**
+			 * @fn ToInt64
 			 * @brief Tente de parser comme int64 pour grandes valeurs
 			 *
 			 * @param out Référence pour le résultat int64
@@ -1130,6 +1215,7 @@ namespace nkentseu {
 			bool ToInt64(int64 &out) const noexcept;
 
 			/**
+			 * @fn ToUInt
 			 * @brief Tente de parser comme entier non-signé 32 bits
 			 *
 			 * @param out Référence pour le résultat uint32
@@ -1138,6 +1224,7 @@ namespace nkentseu {
 			bool ToUInt(uint32 &out) const noexcept;
 
 			/**
+			 * @fn ToUInt64
 			 * @brief Tente de parser comme entier non-signé 64 bits
 			 *
 			 * @param out Référence pour le résultat uint64
@@ -1146,6 +1233,7 @@ namespace nkentseu {
 			bool ToUInt64(uint64 &out) const noexcept;
 
 			/**
+			 * @fn ToFloat
 			 * @brief Tente de parser comme nombre flottant simple précision
 			 *
 			 * @param out Référence pour le résultat float32
@@ -1156,6 +1244,7 @@ namespace nkentseu {
 			bool ToFloat(float32 &out) const noexcept;
 
 			/**
+			 * @fn ToDouble
 			 * @brief Tente de parser comme nombre flottant double précision
 			 *
 			 * @param out Référence pour le résultat float64
@@ -1164,6 +1253,7 @@ namespace nkentseu {
 			bool ToDouble(float64 &out) const noexcept;
 
 			/**
+			 * @fn ToBool
 			 * @brief Tente de parser comme valeur booléenne
 			 *
 			 * @param out Référence pour le résultat bool
@@ -1178,6 +1268,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn ToIntOrDefault
 			 * @brief Parse en int ou retourne la valeur par défaut
 			 *
 			 * @param defaultValue Valeur à retourner en cas d'échec
@@ -1189,6 +1280,7 @@ namespace nkentseu {
 			int ToIntOrDefault(int defaultValue = 0) const noexcept;
 
 			/**
+			 * @fn ToInt32OrDefault
 			 * @brief Parse en int32 avec fallback
 			 *
 			 * @param defaultValue Valeur par défaut en cas d'échec
@@ -1197,6 +1289,7 @@ namespace nkentseu {
 			int32 ToInt32OrDefault(int32 defaultValue = 0) const noexcept;
 
 			/**
+			 * @fn ToInt64OrDefault
 			 * @brief Parse en int64 avec fallback
 			 *
 			 * @param defaultValue Valeur par défaut en cas d'échec
@@ -1205,6 +1298,7 @@ namespace nkentseu {
 			int64 ToInt64OrDefault(int64 defaultValue = 0) const noexcept;
 
 			/**
+			 * @fn ToUIntOrDefault
 			 * @brief Parse en uint32 avec fallback
 			 *
 			 * @param defaultValue Valeur par défaut en cas d'échec
@@ -1213,6 +1307,7 @@ namespace nkentseu {
 			uint32 ToUIntOrDefault(uint32 defaultValue = 0) const noexcept;
 
 			/**
+			 * @fn ToUInt64OrDefault
 			 * @brief Parse en uint64 avec fallback
 			 *
 			 * @param defaultValue Valeur par défaut en cas d'échec
@@ -1221,6 +1316,7 @@ namespace nkentseu {
 			uint64 ToUInt64OrDefault(uint64 defaultValue = 0) const noexcept;
 
 			/**
+			 * @fn ToFloatOrDefault
 			 * @brief Parse en float32 avec fallback
 			 *
 			 * @param defaultValue Valeur par défaut en cas d'échec
@@ -1229,6 +1325,7 @@ namespace nkentseu {
 			float32 ToFloatOrDefault(float32 defaultValue = 0.0f) const noexcept;
 
 			/**
+			 * @fn ToDoubleOrDefault
 			 * @brief Parse en float64 avec fallback
 			 *
 			 * @param defaultValue Valeur par défaut en cas d'échec
@@ -1237,6 +1334,7 @@ namespace nkentseu {
 			float64 ToDoubleOrDefault(float64 defaultValue = 0.0) const noexcept;
 
 			/**
+			 * @fn ToBoolOrDefault
 			 * @brief Parse en bool avec fallback
 			 *
 			 * @param defaultValue Valeur par défaut en cas d'échec
@@ -1249,6 +1347,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn ToString
 			 * @brief Crée une copie possédante de la vue
 			 *
 			 * @return Nouvelle instance NkString avec copie des données
@@ -1259,6 +1358,7 @@ namespace nkentseu {
 			NkString ToString() const noexcept;
 
 			/**
+			 * @fn ToLower
 			 * @brief Retourne une version en minuscules (ASCII)
 			 *
 			 * @return Nouveau NkString avec caractères convertis
@@ -1269,6 +1369,7 @@ namespace nkentseu {
 			NkString ToLower() const noexcept;
 
 			/**
+			 * @fn ToUpper
 			 * @brief Retourne une version en majuscules (ASCII)
 			 *
 			 * @return Nouveau NkString avec caractères convertis
@@ -1276,6 +1377,7 @@ namespace nkentseu {
 			NkString ToUpper() const noexcept;
 
 			/**
+			 * @fn ToCapitalized
 			 * @brief Retourne une version avec première lettre en majuscule
 			 *
 			 * @return Nouveau NkString capitalisé
@@ -1285,6 +1387,7 @@ namespace nkentseu {
 			NkString ToCapitalized() const noexcept;
 
 			/**
+			 * @fn ToTitleCase
 			 * @brief Retourne une version en Title Case (majuscule après espace)
 			 *
 			 * @return Nouveau NkString en title case
@@ -1298,6 +1401,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn IsWhitespace
 			 * @brief Vérifie si la vue ne contient que des espaces blancs
 			 *
 			 * @return true si tous les caractères sont whitespace
@@ -1305,6 +1409,7 @@ namespace nkentseu {
 			bool IsWhitespace() const noexcept;
 
 			/**
+			 * @fn IsDigits
 			 * @brief Vérifie si la vue ne contient que des chiffres décimaux
 			 *
 			 * @return true si tous les caractères sont '0'-'9'
@@ -1312,6 +1417,7 @@ namespace nkentseu {
 			bool IsDigits() const noexcept;
 
 			/**
+			 * @fn IsAlpha
 			 * @brief Vérifie si la vue ne contient que des lettres ASCII
 			 *
 			 * @return true si tous les caractères sont A-Z ou a-z
@@ -1319,6 +1425,7 @@ namespace nkentseu {
 			bool IsAlpha() const noexcept;
 
 			/**
+			 * @fn IsAlphaNumeric
 			 * @brief Vérifie si la vue est alphanumérique ASCII
 			 *
 			 * @return true si tous les caractères sont lettres ou chiffres
@@ -1326,6 +1433,7 @@ namespace nkentseu {
 			bool IsAlphaNumeric() const noexcept;
 
 			/**
+			 * @fn IsHexDigits
 			 * @brief Vérifie si la vue contient uniquement des chiffres hexadécimaux
 			 *
 			 * @return true si tous les caractères sont 0-9, A-F ou a-f
@@ -1333,6 +1441,7 @@ namespace nkentseu {
 			bool IsHexDigits() const noexcept;
 
 			/**
+			 * @fn IsLower
 			 * @brief Vérifie si tous les caractères alphabétiques sont en minuscules
 			 *
 			 * @return true si aucune majuscule présente (ignore non-lettres)
@@ -1340,6 +1449,7 @@ namespace nkentseu {
 			bool IsLower() const noexcept;
 
 			/**
+			 * @fn IsUpper
 			 * @brief Vérifie si tous les caractères alphabétiques sont en majuscules
 			 *
 			 * @return true si aucune minuscule présente (ignore non-lettres)
@@ -1347,6 +1457,7 @@ namespace nkentseu {
 			bool IsUpper() const noexcept;
 
 			/**
+			 * @fn IsPrintable
 			 * @brief Vérifie si tous les caractères sont imprimables ASCII
 			 *
 			 * @return true si tous dans la plage 32-126
@@ -1354,6 +1465,7 @@ namespace nkentseu {
 			bool IsPrintable() const noexcept;
 
 			/**
+			 * @fn IsNumeric
 			 * @brief Vérifie si la vue représente un nombre valide (entier ou flottant)
 			 *
 			 * @return true si format numérique reconnu
@@ -1363,6 +1475,7 @@ namespace nkentseu {
 			bool IsNumeric() const noexcept;
 
 			/**
+			 * @fn IsInteger
 			 * @brief Vérifie si la vue représente un entier valide
 			 *
 			 * @return true si format entier signé/non-signé reconnu
@@ -1370,6 +1483,7 @@ namespace nkentseu {
 			bool IsInteger() const noexcept;
 
 			/**
+			 * @fn IsFloat
 			 * @brief Vérifie si la vue représente un flottant valide
 			 *
 			 * @return true si format décimal ou scientifique reconnu
@@ -1377,6 +1491,7 @@ namespace nkentseu {
 			bool IsFloat() const noexcept;
 
 			/**
+			 * @fn IsBoolean
 			 * @brief Vérifie si la vue représente une valeur booléenne texte
 			 *
 			 * @return true si "true"/"false"/"1"/"0"/"yes"/"no" (case-insensitive)
@@ -1384,6 +1499,7 @@ namespace nkentseu {
 			bool IsBoolean() const noexcept;
 
 			/**
+			 * @fn IsPalindrome
 			 * @brief Vérifie si la vue est un palindrome (lecture identique dans les deux sens)
 			 *
 			 * @return true si symétrie caractères par caractères
@@ -1397,6 +1513,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn begin
 			 * @brief Itérateur vers le premier élément
 			 *
 			 * @return Pointeur constant vers mData
@@ -1406,6 +1523,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn end
 			 * @brief Itérateur vers la position après le dernier élément
 			 *
 			 * @return Pointeur constant vers mData + mLength
@@ -1415,6 +1533,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn cbegin
 			 * @brief Alias const pour begin() (cohérence API STL)
 			 *
 			 * @return Pointeur constant vers mData
@@ -1424,6 +1543,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn cend
 			 * @brief Alias const pour end() (cohérence API STL)
 			 *
 			 * @return Pointeur constant vers mData + mLength
@@ -1433,6 +1553,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn rbegin
 			 * @brief Itérateur inverse vers le dernier élément
 			 *
 			 * @return Pointeur constant vers mData + mLength - 1
@@ -1444,6 +1565,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn rend
 			 * @brief Itérateur inverse vers avant le premier élément
 			 *
 			 * @return Pointeur constant vers mData - 1
@@ -1455,6 +1577,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn crbegin
 			 * @brief Alias const pour rbegin()
 			 *
 			 * @return Pointeur constant vers mData + mLength - 1
@@ -1464,6 +1587,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn crend
 			 * @brief Alias const pour rend()
 			 *
 			 * @return Pointeur constant vers mData - 1
@@ -1477,6 +1601,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn Hash
 			 * @brief Calcule un hash rapide de la vue
 			 *
 			 * @return Valeur de hash SizeType
@@ -1487,6 +1612,7 @@ namespace nkentseu {
 			SizeType Hash() const noexcept;
 
 			/**
+			 * @fn HashIgnoreCase
 			 * @brief Calcule un hash case-insensitive
 			 *
 			 * @return Valeur de hash SizeType (ASCII lowercase avant hash)
@@ -1494,6 +1620,7 @@ namespace nkentseu {
 			SizeType HashIgnoreCase() const noexcept;
 
 			/**
+			 * @fn HashFNV1a
 			 * @brief Calcule un hash via l'algorithme FNV-1a
 			 *
 			 * @return Valeur de hash SizeType selon spécification FNV-1a
@@ -1503,6 +1630,7 @@ namespace nkentseu {
 			SizeType HashFNV1a() const noexcept;
 
 			/**
+			 * @fn HashFNV1aIgnoreCase
 			 * @brief Calcule un hash FNV-1a case-insensitive
 			 *
 			 * @return Valeur de hash SizeType (ASCII lowercase avant FNV-1a)
@@ -1510,6 +1638,7 @@ namespace nkentseu {
 			SizeType HashFNV1aIgnoreCase() const noexcept;
 
 			/**
+			 * @fn LevenshteinDistance
 			 * @brief Calcule la distance de Levenshtein (nombre d'éditions)
 			 *
 			 * @param other Vue à comparer
@@ -1521,6 +1650,7 @@ namespace nkentseu {
 			SizeType LevenshteinDistance(NkStringView other) const noexcept;
 
 			/**
+			 * @fn Similarity
 			 * @brief Calcule un score de similarité normalisé [0.0 - 1.0]
 			 *
 			 * @param other Vue à comparer
@@ -1531,6 +1661,7 @@ namespace nkentseu {
 			float64 Similarity(NkStringView other) const noexcept;
 
 			/**
+			 * @fn WithoutPrefix
 			 * @brief Retourne une vue sans les N premiers caractères
 			 *
 			 * @param count Nombre de caractères à retirer du début
@@ -1543,6 +1674,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn WithoutSuffix
 			 * @brief Retourne une vue sans les N derniers caractères
 			 *
 			 * @param count Nombre de caractères à retirer de la fin
@@ -1555,6 +1687,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn WithoutPadding
 			 * @brief Alias pour Trimmed() (sémantique de suppression de padding)
 			 *
 			 * @return Vue tronquée des espaces en bordure
@@ -1564,6 +1697,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn MatchesPattern
 			 * @brief Vérifie si la vue correspond à un pattern avec wildcards
 			 *
 			 * @param pattern Pattern avec '*' (multi) et '?' (single)
@@ -1575,6 +1709,7 @@ namespace nkentseu {
 			bool MatchesPattern(NkStringView pattern) const noexcept;
 
 			/**
+			 * @fn MatchesRegex
 			 * @brief Vérifie si la vue correspond à une expression régulière
 			 *
 			 * @param regex Expression régulière au format supporté
@@ -1586,6 +1721,7 @@ namespace nkentseu {
 			bool MatchesRegex(NkStringView regex) const noexcept;
 
 			/**
+			 * @fn FindLast
 			 * @brief Alias pour RFind(str, pos) (nom alternatif)
 			 *
 			 * @param str Sous-chaîne à rechercher
@@ -1597,6 +1733,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn FindLast
 			 * @brief Alias pour RFind(c, pos) (nom alternatif)
 			 *
 			 * @param c Caractère à rechercher
@@ -1612,6 +1749,7 @@ namespace nkentseu {
 			// =================================================================
 		public:
 			/**
+			 * @fn operator*
 			 * @brief Accès au premier caractère via déréférencement d'itérateur
 			 *
 			 * @return Caractère en position 0
@@ -1623,6 +1761,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator+=
 			 * @brief Opérateur d'ajout : no-op pour StringView
 			 *
 			 * @param other Vue à "ajouter" (ignorée)
@@ -1638,6 +1777,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator==
 			 * @brief Opérateur d'égalité générique via conversion implicite
 			 *
 			 * @tparam T Type convertible en NkStringView
@@ -1649,6 +1789,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator!=
 			 * @brief Opérateur de différence générique
 			 *
 			 * @tparam T Type convertible en NkStringView
@@ -1660,6 +1801,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator<
 			 * @brief Opérateur de comparaison inférieure générique
 			 *
 			 * @tparam T Type convertible en NkStringView
@@ -1671,6 +1813,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator<=
 			 * @brief Opérateur de comparaison inférieure ou égale générique
 			 *
 			 * @tparam T Type convertible en NkStringView
@@ -1682,6 +1825,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator>
 			 * @brief Opérateur de comparaison supérieure générique
 			 *
 			 * @tparam T Type convertible en NkStringView
@@ -1693,6 +1837,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator>=
 			 * @brief Opérateur de comparaison supérieure ou égale générique
 			 *
 			 * @tparam T Type convertible en NkStringView
@@ -1738,6 +1883,7 @@ namespace nkentseu {
 	// =====================================================================
 
 	/**
+	 * @fn operator==
 	 * @brief Comparaison d'égalité entre deux NkStringView
 	 *
 	 * @param lhs Vue de gauche
@@ -1749,6 +1895,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator==
 	 * @brief Comparaison d'égalité NkStringView vs C-string
 	 *
 	 * @param lhs Vue à comparer
@@ -1762,6 +1909,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator==
 	 * @brief Comparaison d'égalité C-string vs NkStringView (symétrique)
 	 *
 	 * @param lhs Chaîne C terminée par null
@@ -1773,6 +1921,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator!=
 	 * @brief Comparaison de différence entre deux NkStringView
 	 *
 	 * @param lhs Vue de gauche
@@ -1784,6 +1933,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator!=
 	 * @brief Comparaison de différence NkStringView vs C-string
 	 *
 	 * @param lhs Vue à comparer
@@ -1795,6 +1945,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator!=
 	 * @brief Comparaison de différence C-string vs NkStringView (symétrique)
 	 *
 	 * @param lhs Chaîne C
@@ -1821,7 +1972,10 @@ namespace nkentseu {
 	namespace nkdetail_sv {
 		// NkSvLike<T>::value == true ssi NkStringView est constructible
 		// depuis `const T&` (NkString, NkStringView, const char*, char[N]).
-		/** @brief Vrai si un NkStringView se construit depuis const T& (spécialisation plus bas) ; faux par défaut */
+		/**
+		 * @struct NkSvLike
+		 * @brief Vrai si un NkStringView se construit depuis const T& (spécialisation plus bas) ; faux par défaut
+		 */
 		template <typename T, typename = void> struct NkSvLike : ::nkentseu::traits::NkFalseType {};
 
 		template <typename T>
@@ -1833,6 +1987,7 @@ namespace nkentseu {
 	} // namespace nkdetail_sv
 
 	/**
+	 * @fn operator<
 	 * @brief Comparaison inférieure générique via NkStringView
 	 * @tparam T1,T2 Types convertibles en NkStringView (sinon SFINAE-out)
 	 * @param lhs La chaîne de gauche (tout type convertible en NkStringView).
@@ -1845,6 +2000,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator<=
 	 * @brief Comparaison inférieure ou égale générique
 	 * @tparam T1,T2 Types convertibles en NkStringView (sinon SFINAE-out)
 	 * @param lhs La chaîne de gauche (tout type convertible en NkStringView).
@@ -1857,6 +2013,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator>
 	 * @brief Comparaison supérieure générique
 	 * @tparam T1,T2 Types convertibles en NkStringView (sinon SFINAE-out)
 	 * @param lhs La chaîne de gauche (tout type convertible en NkStringView).
@@ -1869,6 +2026,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator>=
 	 * @brief Comparaison supérieure ou égale générique
 	 * @tparam T1,T2 Types convertibles en NkStringView (sinon SFINAE-out)
 	 * @param lhs La chaîne de gauche (tout type convertible en NkStringView).
@@ -1888,6 +2046,7 @@ namespace nkentseu {
 	inline namespace literals {
 
 		/**
+		 * @fn operator""_sv
 		 * @brief Littéral "_sv" pour création concise de NkStringView
 		 *
 		 * @param str Pointeur vers les données du littéral
@@ -1902,6 +2061,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn operator""_nv
 		 * @brief Littéral alternatif "_nv" (nkentseu view)
 		 *
 		 * @param str Pointeur vers les données du littéral

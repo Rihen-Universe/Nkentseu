@@ -148,6 +148,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkInitializerList<T>
 			 * @brief Constructeur depuis tableau statique
 			 * @tparam N Taille du tableau (déduite automatiquement)
 			 * @param arr Tableau statique à référencer
@@ -172,6 +173,7 @@ namespace nkentseu {
 			// =================================================================
 
 			/**
+			 * @fn Begin
 			 * @brief Itérateur constant vers le premier élément
 			 * @return Un itérateur sur le premier élément.
 			 */
@@ -180,6 +182,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn End
 			 * @brief Itérateur constant vers après le dernier élément
 			 * @return Un itérateur juste après le dernier élément.
 			 */
@@ -188,6 +191,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn CBegin
 			 * @brief Alias CBegin() pour compatibilité STL
 			 * @return Un itérateur constant sur le premier élément.
 			 */
@@ -196,6 +200,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn CEnd
 			 * @brief Alias CEnd() pour compatibilité STL
 			 * @return Un itérateur constant juste après le dernier élément.
 			 */
@@ -204,6 +209,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn RBegin
 			 * @brief Itérateur inverse vers le dernier élément
 			 * @return Un itérateur inverse sur le dernier élément.
 			 */
@@ -212,6 +218,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn REnd
 			 * @brief Itérateur inverse vers avant le premier élément
 			 * @return Un itérateur inverse juste avant le premier élément.
 			 */
@@ -220,6 +227,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn CRBegin
 			 * @brief Alias CRBegin() pour compatibilité STL
 			 * @return Le même itérateur que RBegin().
 			 */
@@ -228,6 +236,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn CREnd
 			 * @brief Alias CREnd() pour compatibilité STL
 			 * @return Le même itérateur que REnd().
 			 */
@@ -240,6 +249,7 @@ namespace nkentseu {
 			// =================================================================
 
 			/**
+			 * @fn Data
 			 * @brief Pointeur vers le premier élément (ou nullptr si vide)
 			 * @return L'adresse du premier élément (nulle pour une liste vide construite par défaut).
 			 */
@@ -248,6 +258,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Size
 			 * @brief Nombre d'éléments dans la liste
 			 * @return Le nombre d'éléments.
 			 */
@@ -256,6 +267,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Empty
 			 * @brief Teste si la liste est vide
 			 * @return Vrai si la liste ne contient aucun élément.
 			 */
@@ -264,6 +276,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Front
 			 * @brief Référence au premier élément (undefined si Empty())
 			 * @return Le premier élément (comportement indéfini si la liste est vide).
 			 */
@@ -272,6 +285,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Back
 			 * @brief Référence au dernier élément (undefined si Empty())
 			 * @return Le dernier élément (comportement indéfini si la liste est vide).
 			 */
@@ -280,6 +294,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator[]
 			 * @brief Accès par index (sans bounds checking)
 			 * @param index La position de l'élément, de 0 à Size() - 1 (non vérifiée).
 			 * @return L'élément à la position index.
@@ -294,6 +309,7 @@ namespace nkentseu {
 			// =================================================================
 
 			/**
+			 * @fn operator==
 			 * @brief Égalité élément par élément
 			 * @param other Autre liste à comparer
 			 * @return true si même taille et mêmes éléments dans le même ordre
@@ -310,6 +326,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator!=
 			 * @brief Non-égalité : inverse de operator==
 			 * @param other La liste à comparer.
 			 * @return Vrai si les tailles diffèrent ou si un élément diffère (inverse de operator==, qui compare élément par élément).
@@ -324,6 +341,7 @@ namespace nkentseu {
 			// =================================================================
 
 			/**
+			 * @fn operator=
 			 * @brief Assignation depuis une autre NkInitializerList
 			 * @param other La liste dont on reprend la vue (les éléments ne sont pas copiés).
 			 * @return *this.
@@ -336,6 +354,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Assignation depuis std::initializer_list (non-const ref)
 			 * @param init La liste d'initialisation du langage dont on reprend la vue.
 			 * @return *this.
@@ -348,6 +367,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Assignation depuis std::initializer_list (const ref)
 			 * @param init La liste d'initialisation du langage dont on reprend la vue.
 			 * @return *this.
@@ -381,6 +401,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @struct NkInitializerListHelper
 	 * @brief Helper interne pour construction depuis liste d'arguments
 	 * @note Stocke les éléments dans un tableau interne temporaire
 	 * @warning À utiliser uniquement pour initialisation locale (pas de retour)
@@ -419,6 +440,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @fn NkMakeInitializerList
 	 * @brief Crée une NkInitializerList depuis une liste d'arguments
 	 * @tparam T Type des éléments
 	 * @tparam Args Types des arguments (doivent être convertibles vers T)
@@ -447,6 +469,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkMakeInitializerList
 	 * @brief Crée une NkInitializerList depuis un tableau statique
 	 * @param arr Le tableau C à envelopper ; il doit vivre plus longtemps que la liste rendue.
 	 * @return Une liste qui voit les N éléments de arr.
@@ -458,6 +481,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkMakeInitializerList
 	 * @brief Crée une NkInitializerList depuis pointeur + taille
 	 * @param data L'adresse du premier élément ; la mémoire doit vivre plus longtemps que la liste rendue.
 	 * @param size Le nombre d'éléments à voir à partir de data.
@@ -470,6 +494,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkMakeInitializerList
 	 * @brief Crée une NkInitializerList vide
 	 * @return Une liste vide.
 	 */
@@ -479,6 +504,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkMakeInitializerList
 	 * @brief Crée une NkInitializerList depuis std::initializer_list
 	 * @param init La liste d'initialisation du langage à envelopper.
 	 * @return Une liste qui voit les mêmes éléments que init.
@@ -494,6 +520,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @fn begin
 	 * @brief begin() libre pour NkInitializerList
 	 * @param list La liste à parcourir.
 	 * @return L'adresse du premier élément (pour la boucle for sur intervalle).
@@ -504,6 +531,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn end
 	 * @brief end() libre pour NkInitializerList
 	 * @param list La liste à parcourir.
 	 * @return L'adresse juste après le dernier élément (pour la boucle for sur intervalle).

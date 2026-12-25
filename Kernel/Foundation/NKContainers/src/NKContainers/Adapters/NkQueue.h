@@ -33,6 +33,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @class NkQueue
 	 * @brief Classe template implémentant un adaptateur de file FIFO (First In First Out)
 	 *
 	 * Adaptateur de conteneur fournissant une interface de file avec sémantique
@@ -153,6 +154,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation depuis NkInitializerList
 			 * @param init Nouvelle liste d'éléments pour remplacer le contenu actuel
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -170,6 +172,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation depuis std::initializer_list (C++11)
 			 * @param init Nouvelle liste standard d'éléments pour remplacer le contenu
 			 * @return Référence vers l'instance courante pour le chaînage d'opérations
@@ -190,6 +193,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Front
 			 * @brief Accède à l'élément à l'avant de la file (version mutable)
 			 * @return Référence non-const vers l'élément le plus ancien (premier entré)
 			 * @pre La file ne doit pas être vide (assertion NKENTSEU_ASSERT en debug)
@@ -202,6 +206,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Front
 			 * @brief Accède à l'élément à l'avant de la file (version const)
 			 * @return Référence const vers l'élément le plus ancien (premier entré)
 			 * @pre La file ne doit pas être vide (assertion NKENTSEU_ASSERT en debug)
@@ -214,6 +219,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Back
 			 * @brief Accède à l'élément à l'arrière de la file (version mutable)
 			 * @return Référence non-const vers l'élément le plus récent (dernier entré)
 			 * @pre La file ne doit pas être vide (assertion NKENTSEU_ASSERT en debug)
@@ -226,6 +232,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Back
 			 * @brief Accède à l'élément à l'arrière de la file (version const)
 			 * @return Référence const vers l'élément le plus récent (dernier entré)
 			 * @pre La file ne doit pas être vide (assertion NKENTSEU_ASSERT en debug)
@@ -242,6 +249,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Empty
 			 * @brief Teste si la file ne contient aucun élément
 			 * @return true si le conteneur sous-jacent est vide, false sinon
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -252,6 +260,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Size
 			 * @brief Retourne le nombre d'éléments actuellement dans la file
 			 * @return Valeur de type SizeType représentant la longueur de la file
 			 * @note Opération O(1) sans effet de bord, noexcept garantie
@@ -266,6 +275,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Push
 			 * @brief Ajoute un nouvel élément à l'arrière de la file
 			 * @param value Référence const vers l'élément à enfiler
 			 * @note Complexité O(1) avec NkDeque (ajout efficace aux deux extrémités)
@@ -281,6 +291,7 @@ namespace nkentseu {
 #if defined(NK_CPP11)
 
 			/**
+			 * @fn Push
 			 * @brief Ajoute un élément par déplacement à l'arrière de la file
 			 * @param value Rvalue reference vers l'élément à déplacer dans la file
 			 * @note Optimise les transferts pour les types lourds (NkString, NkVector, etc.)
@@ -291,6 +302,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Emplace
 			 * @brief Construit et ajoute un élément directement à l'arrière de la file
 			 * @tparam Args Types des arguments de construction de T
 			 * @param args Arguments forwarding vers le constructeur de T
@@ -304,6 +316,7 @@ namespace nkentseu {
 #endif // defined(NK_CPP11)
 
 			/**
+			 * @fn Pop
 			 * @brief Supprime l'élément à l'avant de la file (le plus ancien)
 			 * @pre La file ne doit pas être vide (assertion NKENTSEU_ASSERT en debug)
 			 * @note Complexité O(1) : délégation directe à Container::PopFront()
@@ -320,6 +333,7 @@ namespace nkentseu {
 			// ====================================================================
 
 			/**
+			 * @fn Swap
 			 * @brief Échange le contenu de cette file avec une autre en temps constant
 			 * @param other Autre instance de NkQueue à échanger
 			 * @note noexcept : délègue à Container::Swap() pour échange de pointeurs
@@ -336,6 +350,7 @@ namespace nkentseu {
 	// ====================================================================
 
 	/**
+	 * @fn NkSwap
 	 * @brief Fonction swap non-membre pour ADL (Argument-Dependent Lookup)
 	 * @tparam T Type des éléments de la file
 	 * @tparam Container Type du conteneur sous-jacent

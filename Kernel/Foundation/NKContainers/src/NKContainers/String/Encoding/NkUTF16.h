@@ -59,6 +59,7 @@ namespace nkentseu {
 			// =================================================================
 
 			/**
+			 * @fn NkIsHighSurrogate
 			 * @brief Vérifie si une unité UTF-16 est un high surrogate
 			 *
 			 * @param ch Valeur uint16 à tester
@@ -71,6 +72,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkIsLowSurrogate
 			 * @brief Vérifie si une unité UTF-16 est un low surrogate
 			 *
 			 * @param ch Valeur uint16 à tester
@@ -83,6 +85,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkIsSurrogate
 			 * @brief Vérifie si une unité UTF-16 est un surrogate (high ou low)
 			 *
 			 * @param ch Valeur uint16 à tester
@@ -97,6 +100,7 @@ namespace nkentseu {
 			// =================================================================
 
 			/**
+			 * @fn NkDecodeChar
 			 * @brief Décode un codepoint Unicode depuis une ou deux unités UTF-16
 			 *
 			 * @param str Pointeur vers les unités UTF-16 à décoder
@@ -108,6 +112,7 @@ namespace nkentseu {
 			NKENTSEU_CONTAINERS_API usize NkDecodeChar(const uint16 *str, uint32 &outCodepoint);
 
 			/**
+			 * @fn NkEncodeChar
 			 * @brief Encode un codepoint Unicode en une ou deux unités UTF-16
 			 *
 			 * @param codepoint Codepoint Unicode à encoder (0x0000 - 0x10FFFF)
@@ -123,6 +128,7 @@ namespace nkentseu {
 			// =================================================================
 
 			/**
+			 * @fn NkCharLength
 			 * @brief Détermine la longueur d'un caractère UTF-16 depuis sa première unité
 			 *
 			 * @param firstUnit Première unité uint16 à analyser
@@ -131,6 +137,7 @@ namespace nkentseu {
 			NKENTSEU_CONTAINERS_API usize NkCharLength(uint16 firstUnit);
 
 			/**
+			 * @fn NkCodepointLength
 			 * @brief Calcule le nombre d'unités UTF-16 nécessaires pour un codepoint
 			 *
 			 * @param codepoint Codepoint Unicode à analyser
@@ -143,6 +150,7 @@ namespace nkentseu {
 			// =================================================================
 
 			/**
+			 * @fn NkCountChars
 			 * @brief Compte le nombre de caractères (codepoints) dans une séquence UTF-16
 			 *
 			 * @param str Pointeur vers les données UTF-16
@@ -152,6 +160,7 @@ namespace nkentseu {
 			NKENTSEU_CONTAINERS_API usize NkCountChars(const uint16 *str, usize unitLength);
 
 			/**
+			 * @fn NkNextChar
 			 * @brief Avance au début du prochain caractère UTF-16
 			 *
 			 * @param str Pointeur vers le caractère courant
@@ -160,6 +169,7 @@ namespace nkentseu {
 			NKENTSEU_CONTAINERS_API const uint16 *NkNextChar(const uint16 *str);
 
 			/**
+			 * @fn NkPrevChar
 			 * @brief Recule au début du caractère UTF-16 précédent
 			 *
 			 * @param str Pointeur vers une position dans la séquence
@@ -175,6 +185,7 @@ namespace nkentseu {
 			// =================================================================
 
 			/**
+			 * @fn NkIsValid
 			 * @brief Valide l'intégrité d'une séquence d'unités UTF-16
 			 *
 			 * @param str Pointeur vers les données à valider
@@ -191,6 +202,7 @@ namespace nkentseu {
 			// =================================================================
 
 			/**
+			 * @fn NkToUTF8
 			 * @brief Convertit une séquence UTF-16 vers UTF-8
 			 *
 			 * @param src Pointeur vers la source UTF-16
@@ -205,6 +217,7 @@ namespace nkentseu {
 																usize dstLen, usize &charsRead, usize &bytesWritten);
 
 			/**
+			 * @fn NkToUTF32
 			 * @brief Convertit une séquence UTF-16 vers UTF-32
 			 *
 			 * @param src Pointeur vers la source UTF-16

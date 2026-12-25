@@ -415,6 +415,7 @@ namespace nkentseu {
 		// -----------------------------------------------------------------
 
 		/**
+		 * @fn NkVectorErrorToString
 		 * @brief Convertit un code NkVectorError en chaîne de caractères lisible.
 		 * @param error Code d'erreur de type NkVectorError à convertir.
 		 * @return Pointeur vers chaîne statique décrivant l'erreur en clair.
