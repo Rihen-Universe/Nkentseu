@@ -19,10 +19,14 @@
 #include "NKImage/Core/NkBlockCompress.h"
 #include "NKImage/Core/NkImage.h"
 #include "NKSerialization/Asset/NkTextureAssetFormat.h"
+#include "NKFileSystem/NkFile.h" // 25/12/2026 : Fingerprint lit la source par NkFile (avant : std::fopen)
+#include "NKMemory/NkUtils.h"	 // 25/12/2026 : NkMemCopy (avant : memcpy de <cstring>)
+#include "NKCore/NkTraits.h"	 // 25/12/2026 : traits::NkMove (avant : std::move de <utility>)
 
-#include <cstdio>
-#include <cstring>
-#include <utility>
+// 25/12/2026 : la bibliothèque standard ne sert plus dans ce fichier ; anciens en-têtes gardés pour mémoire.
+// #include <cstdio>
+// #include <cstring>
+// #include <utility>
 
 namespace nkentseu {
 
@@ -167,7 +171,8 @@ namespace nkentseu {
 				out.Clear();
 				out.Resize(step * nk_size(img.Height()));
 				for (int32 y = 0; y < img.Height(); ++y)
-					memcpy(out.Data() + nk_size(y) * step, img.RowPtr(y), step);
+					// memcpy(out.Data() + nk_size(y) * step, img.RowPtr(y), step); // avant le 25/12/2026
+					memory::NkMemCopy(out.Data() + nk_size(y) * step, img.RowPtr(y), step);
 			}
 
 			/**
@@ -337,7 +342,8 @@ namespace nkentseu {
 				NkVector<nk_uint32> widths, heights;
 
 				{
-					NkImage current = std::move(work);
+					// NkImage current = std::move(work); // avant le 25/12/2026
+					NkImage current = traits::NkMove(work);
 					for (nk_uint32 i = 0; i < nMax; ++i) {
 						PackRows(current, bytes[i]);
 						widths.PushBack(nk_uint32(current.Width()));
@@ -347,7 +353,8 @@ namespace nkentseu {
 						NkImage next = current.ReduceHalf();
 						if (!next.IsValid())
 							break;
-						current = std::move(next);
+						// current = std::move(next); // avant le 25/12/2026
+						current = traits::NkMove(next);
 					}
 				}
 
@@ -376,7 +383,8 @@ namespace nkentseu {
 					for (nk_size i = 0; i < widths.Size(); ++i) {
 						NkVector<nk_uint8> blocks;
 						NkBlockCompress::EncodeBC1(bytes[i].Data(), widths[i], heights[i], blocks);
-						bytes[i] = std::move(blocks);
+						// bytes[i] = std::move(blocks); // avant le 25/12/2026
+						bytes[i] = traits::NkMove(blocks);
 					}
 					codeFinal = requested;
 					bppFinal = 0u; // un format par blocs n'a pas d'octet-par-pixel
@@ -515,9 +523,13 @@ namespace nkentseu {
 													 const NkTexOvenSettings &settings) noexcept {
 				if (!sourcePath)
 					return 0u;
-				std::FILE *f = std::fopen(sourcePath, "rb");
-				if (!f)
+				// std::FILE *f = std::fopen(sourcePath, "rb"); // avant le 25/12/2026
+				// if (!f)
+				// 	return 0u;
+				NkFile f(sourcePath, NkFileMode::NK_READ_BINARY);
+				if (!f.IsOpen())
 					return 0u;
+				const nk_int64 expected = f.GetSize();
 
 				constexpr nk_uint64 kBase = 14695981039346656037ULL;
 				constexpr nk_uint64 kPrime = 1099511628211ULL;
@@ -534,14 +546,19 @@ namespace nkentseu {
 				// on ne la met pas entiere en memoire juste pour la hacher.
 				nk_uint8 buffer[64u * 1024u];
 				for (;;) {
-					const nk_size lu = std::fread(buffer, 1, sizeof(buffer), f);
+					// const nk_size lu = std::fread(buffer, 1, sizeof(buffer), f); // avant le 25/12/2026
+					const nk_size lu = f.Read(buffer, sizeof(buffer));
 					if (lu == 0u)
 						break;
 					h = mix(h, buffer, lu);
 					total += lu;
 				}
-				const bool damaged = (std::ferror(f) != 0);
-				std::fclose(f);
+				// const bool damaged = (std::ferror(f) != 0); // avant le 25/12/2026
+				// std::fclose(f);
+				// NkFile ne distingue pas une erreur de la fin : une lecture plus courte que la taille du
+				// fichier est une lecture abîmée.
+				const bool damaged = expected >= 0 && total != nk_uint64(expected);
+				f.Close();
 				if (damaged || total == 0u)
 					return 0u;
 
