@@ -40,13 +40,14 @@ ses commandes ; sa sortie attendue est `liste_de_dessin.attendu`.
 - `NkUIContentBrowser::LoadFolder` posait environ 1,6 Mo sur la pile ; le tableau est pris sur le tas
   (`tests/TestLoadFolderPile.cpp`) ;
 - `NkUI::BeginSplitPane2` calculait mal la largeur du second panneau et ne le plaçait pas en partage horizontal ;
-  il part maintenant du rectangle total gardé par `BeginSplit` (`tests/TestPartageDeux.cpp`).
+  il part maintenant du rectangle total gardé par `BeginSplit` (`tests/TestPartageDeux.cpp`) ;
+- `NkUI::SliderFloat2` donnait au premier curseur l'identifiant « 0 », partagé par tous les SliderFloat2 d'une
+  fenêtre ; il devient « <label>0 » (`tests/TestSliderFloat2Ids.cpp`).
 
 **Défauts connus**, décrits dans les en-têtes et pas encore corrigés :
 - `NkUIDrawList::AddText` et `AddTextWrapped` ne dessinent rien : les étiquettes que `NkUIGizmo` et `NkUIViewport3D`
   leur confient n'apparaissent pas ;
-- `NkUI::SliderFloat2` donne au premier curseur l'identifiant « 0 », partagé par tous ; avec une largeur 0 dans un
-  nœud de mise en page, ses curseurs ont une largeur nulle ;
+- `NkUI::SliderFloat2` : avec une largeur 0 dans un nœud de mise en page, ses curseurs ont une largeur nulle ;
 - `NkUI::ColorPicker` et `NkUIFontNKFont` sont des bouchons ; `NkUI::Combo` ne défile pas au-delà de 8 éléments ;
 - `NkUIRenderer::SavePNG` écrit un fichier PPM.
 

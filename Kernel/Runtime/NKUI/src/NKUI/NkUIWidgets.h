@@ -528,8 +528,8 @@ namespace nkentseu {
 				 * @param ls Pile de mise en page.
 				 * @param dl Liste de dessin.
 				 * @param font Police.
-				 * @param label Libellé : le premier curseur prend l'identifiant « 0 », le même pour tous les
-				 *              SliderFloat2 d'une même portée (défaut connu).
+				 * @param label Libellé, affiché près du premier curseur ; les deux curseurs prennent les
+				 *              identifiants « <label>0 » et « <label>1 ».
 				 * @param values Tableau d'au moins deux réels, lus et modifiés.
 				 * @param vmin Borne basse.
 				 * @param vmax Borne haute.

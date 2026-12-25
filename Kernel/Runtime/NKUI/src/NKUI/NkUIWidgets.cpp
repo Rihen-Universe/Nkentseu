@@ -1470,7 +1470,12 @@ namespace nkentseu {
 								const NkUISliderValueOptions *valueOpts) noexcept {
 			bool changed = false;
 			char buf[128];
-			nkentseu::NkSnprintf(buf, sizeof(buf), "%s##0", label);
+			// (25/12/2026) « <label>##0 » donnait au premier curseur l'identifiant « 0 », le même pour TOUS les
+			// SliderFloat2 d'une fenêtre : en tirer un les tirait tous (banc tests/TestSliderFloat2Ids.cpp). Ancien
+			// code :
+			//     nkentseu::NkSnprintf(buf, sizeof(buf), "%s##0", label);
+			// Le libellé reste affiché ; l'identifiant devient « <label>0 », comme « <label>1 » pour le second.
+			nkentseu::NkSnprintf(buf, sizeof(buf), "%s##%s0", label, label);
 			SetNextWidth(ctx, ls, width > 0 ? width * 0.5f : 0);
 			changed |= SliderFloat(ctx, ls, dl, font, buf, values[0], vmin, vmax, "%.2f", width > 0 ? width * 0.5f : 0,
 								   valueOpts);
