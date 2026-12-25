@@ -68,7 +68,7 @@ namespace nkentseu {
 
 	// Pattern détaillé : toutes les métadonnées pour debugging avancé
 	const char *NkLoggerFormatter::NK_DETAILED_PATTERN =
-		"[%Y-%m-%d %H:%M:%S.%e] [%L] [%n] [thread %t] [%s:%# in %f] -> %v";
+		"[%Y-%m-%d %H:%M:%S.%e] [%L] [%n] [thread %t] [%s:%# in %F] -> %v";
 
 	// Pattern NKENTSEU : avec support des couleurs via %^ et %$ autour du niveau
 	const char *NkLoggerFormatter::NK_NKENTSEU_PATTERN = "[%Y-%m-%d %H:%M:%S.%e] [%^%L%$] [%n] [%s:%# in %F] -> %v";
@@ -79,7 +79,7 @@ namespace nkentseu {
 	// Pattern JSON : format structuré pour ingestion dans systèmes de métriques
 	// Note : les champs sont échappés pour validité JSON stricte
 	const char *NkLoggerFormatter::NK_JSON_PATTERN =
-		R"({"time":"%Y-%m-%dT%H:%M:%S.%fZ","level":"%l","thread":%t,"logger":"%n","file":"%s","line":%#,"function":"%f","message":"%v"})";
+		R"({"time":"%Y-%m-%dT%H:%M:%S.%fZ","level":"%l","thread":%t,"logger":"%n","file":"%s","line":%#,"function":"%F","message":"%v"})";
 
 	// Pattern court pour production : "12:34:56 INF Message"
 	const char *NkLoggerFormatter::NK_SHORT_PATTERN = "%H:%M:%S %L %v";

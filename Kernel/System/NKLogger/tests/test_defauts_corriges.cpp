@@ -4,6 +4,7 @@
 #include <Unitest/Unitest.h>
 
 #include "NKLogger/NkLogger.h"
+#include "NKLogger/NkLoggerFormatter.h"
 #include "NKLogger/NkRegistry.h"
 
 using namespace nkentseu;
@@ -29,4 +30,15 @@ TEST_CASE(NKLoggerLogger, DestructeurVirtuel) {
 	NkLogger *journal = new JournalDeriveEssai();
 	delete journal;
 	ASSERT_TRUE(gDeriveDetruit);
+}
+
+// Les motifs NK_JSON_PATTERN et NK_DETAILED_PATTERN écrivaient la fonction avec %f, qui est la fraction de microsecondes
+// (la fonction est %F) : le champ "function" contenait un nombre. Avant la correction la fonction était absente de la ligne.
+TEST_CASE(NKLoggerFormatter, MotifJsonEcritLaFonction) {
+	NkLogMessage message(NkLogLevel::NK_LogLevel_Info, "x", "serveur.cpp", 42, "TraiterRequete", "essai");
+	message.timestamp = 1705329045123000000ULL;
+	NkLoggerFormatter json(NkLoggerFormatter::NK_JSON_PATTERN);
+	ASSERT_TRUE(json.Format(message, false).Find("\"function\":\"TraiterRequete\"") != NkString::npos);
+	NkLoggerFormatter detaille(NkLoggerFormatter::NK_DETAILED_PATTERN);
+	ASSERT_TRUE(detaille.Format(message, false).Find("in TraiterRequete]") != NkString::npos);
 }
