@@ -6,6 +6,29 @@ Déplacés le 24/12/2026 depuis la fin de `Kernel/System/NKThreading/src/NKThrea
 compilé : chaque bloc est un fragment, à vérifier avant usage. Les compiler et les ranger avec les exemples
 compilés du module reste à faire.
 
+**Compilés le 25/12/2026 : `../loquet.cpp`** (sortie vérifiée par `../loquet.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- `std::vector<NkThread>`, `emplace_back`, `std::atomic`, `std::vector<int>`, `std::this_thread::sleep_for`,
+  `std::chrono`, `gtest`, `NK_LOG_WARNING`, `NK_LOG_INFO`, `NK_LOG_DEBUG`, `NKCore/NkLogger.h` : la bibliothèque standard
+  n'entre pas dans le code Nkentseu et `NKCore/NkLogger.h` n'existe pas ; `NkVector<NkThread>`, `NkAtomic` à la place ;
+  NKThreading n'a pas de fonction de sommeil, l'exemple attend un `NkSemaphore` jamais libéré (`TryAcquireFor`) ;
+- `NkLatch::Wait()` et `IsReady()` sont `[[nodiscard]]` : un `latch.Wait();` seul provoque un avertissement du
+  compilateur ; l'exemple écrit `(void)loquet.Wait();` ; `Wait(délai)` prend un `nk_int32` (délai négatif = sans limite) ;
+- exemple 7 : le fragment crée un `NkLatch(0)`, que `Wait()` laisse passer aussitôt, puis se corrige lui-même dans un
+  commentaire ; seule la forme corrigée (compte connu à l'avance) est compilée. `NkThreadPool` n'a pas de
+  `Join()` : l'exemple utilise le loquet, puis `Shutdown()` ;
+- exemple 8 : `NkThread::Yield()` n'existe pas (le sondage attend un sémaphore) ; le commentaire « /\** » est une coquille
+  de page pour un commentaire de documentation ;
+- exemple 9 : le test de délai exige `45 <= durée <= 100 ms` : c'est une mesure de temps, non reprise ici (sortie
+  non déterministe) ; l'exemple affiche seulement que `Wait(50)` rend faux ;
+- exemple 10 est du CMake (écarté) ; exemple 11 : l'enveloppe cache `CountDown()` et `Wait()` (non virtuels) ;
+  exemple 12 : tableau de comparaison, non compilable ; le texte « NkLatch : usage unique » est exact (le compte ne
+  remonte jamais) ;
+- `InitializeService`, `StartApplication`, `RunWorker`, `PrepareSharedResources`, `ProcessChunk`, `ProcessBatch`, `OnAllComplete`,
+  `UseResult`, `ProcessTask`, `DoBackgroundWork`, `ProcessItem`, `Item`, `FallbackInitialization` : noms non définis,
+  remplacés par de petits corps réels.
+
 ```cpp fragment
 // ---------------------------------------------------------------------
 // Exemple 1 : Synchronisation d'initialisation de services

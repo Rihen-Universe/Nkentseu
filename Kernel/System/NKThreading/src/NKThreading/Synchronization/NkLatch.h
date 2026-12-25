@@ -31,7 +31,8 @@
  * @brief Le loquet à compte à rebours : on attend que le compteur tombe à zéro.
  * @ingroup ThreadingPrimitives
  * @note Exemple compilé : Docs/exemples/System/NKThreading/attendre.cpp
- * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkLatch.md
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/loquet.cpp (les fragments de a_compiler/NkLatch.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkLatch.md (trace des fragments)
  */
 
 #pragma once

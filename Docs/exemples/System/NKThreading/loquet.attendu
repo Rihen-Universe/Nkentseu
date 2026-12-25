@@ -1,0 +1,14 @@
+services initialisés quand Wait() rend la main : 4
+fils partis après le coup de départ : 4
+somme des 8 résultats partiels : 280
+unités restantes quand l'attenteur reprend : 0
+loquet à 5 sans signal, délai 20 ms : délai écoulé, 5 unités restantes
+après CountDown(5) : complet, 0 unités restantes
+surveillance : dernier compte lu entre 1 et 3 : oui, loquet prêt : oui
+tâches traitées quand le loquet de 100 est prêt : 100
+5 éléments traités (somme 15), prêt : oui ; loquet à 0 : Wait rend aussitôt ; loquet à 10 avec 5 signaux : Wait délai écoulé ; sondage terminé : oui
+comptage et attente : 4 signalés, prêt oui, compte 0
+par lots : restent 7 puis 2 puis 0, prêt oui
+délai de 50 ms sans CountDown : délai écoulé (faux)
+5 attenteurs, 3 signaleurs : 5 revenus, prêt oui
+loquet « InitServices » : prêt oui, 2 décomptes, 1 attente(s)
