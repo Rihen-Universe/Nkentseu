@@ -10,6 +10,13 @@
 // L'éclairement d'une face vaut leur produit, par le cosinus à la face. Le cône d'un projecteur est à part (les deux
 // appelants l'ont déjà) ; une directionnelle ne s'atténue pas.
 // =============================================================================
+/**
+ * @file NkLoiLumiere.h
+ * @brief La loi d'une lampe écrite une seule fois : son intensité dans l'unité de sa loi et la part qui arrive
+ *        à une distance donnée, partagées par l'image directe et le rebond.
+ * @ingroup RendererModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ */
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKMath/NkFunctions.h"
 
