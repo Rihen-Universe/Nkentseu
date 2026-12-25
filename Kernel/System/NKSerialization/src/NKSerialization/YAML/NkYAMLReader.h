@@ -25,6 +25,12 @@
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
+/**
+ * @file NkYAMLReader.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Désérialiseur YAML vers NkArchive.
+ * @ingroup NKSerialization
+ */
 
 #pragma once
 
@@ -121,6 +127,7 @@ namespace nkentseu {
 			// MÉTHODE STATIQUE : DÉSÉRIALISATION YAML
 			// -----------------------------------------------------------------
 			/**
+			 * @fn ReadArchive
 			 * @brief Désérialise du texte YAML dans un NkArchive fourni
 			 * @param yaml Vue de chaîne contenant le texte YAML à parser
 			 * @param outArchive Référence vers l'archive de destination (vidée avant parsing)

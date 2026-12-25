@@ -1,3 +1,9 @@
+/**
+ * @file NkReflectSerializer.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Pont entre la réflexion et la sérialisation : un objet réfléchi s'écrit et se relit sans code à la main.
+ * @ingroup NKSerialization
+ */
 // =============================================================================
 // NKSerialization/Reflection/NkReflectSerializer.h
 // Pont Reflection <-> Serialization : (de)serialisation AUTOMATIQUE d'un objet
@@ -79,6 +85,7 @@ namespace nkentseu {
 			// SERIALISATION : objet reflechi -> archive
 			// -------------------------------------------------------------
 			/**
+			 * @fn SerializeReflected
 			 * @brief Serialise une instance reflechie dans une archive.
 			 * @param cls      Meta-classe decrivant l'instance (non nul).
 			 * @param instance Adresse de l'objet a serialiser (non nul).
@@ -97,6 +104,7 @@ namespace nkentseu {
 			// DESERIALISATION : archive -> objet reflechi
 			// -------------------------------------------------------------
 			/**
+			 * @fn DeserializeReflected
 			 * @brief Remplit une instance reflechie depuis une archive.
 			 * @param cls      Meta-classe decrivant l'instance (non nul).
 			 * @param instance Adresse de l'objet a remplir (non nul).
@@ -113,9 +121,13 @@ namespace nkentseu {
 			// HELPERS TYPES : resolution automatique du NkClass via T
 			// -------------------------------------------------------------
 			/**
+			 * @fn SerializeObject
 			 * @brief Serialise un objet T en resolvant son NkClass.
 			 * @tparam T Type reflechi (doit exposer GetStaticClass() ou etre
 			 *           enregistre dans NkRegistry).
+			 * @param obj Objet a serialiser ; sa meta-classe est resolue par ResolveClass<T>().
+			 * @param ar Archive qui recoit les proprietes.
+			 * @return Le resultat de SerializeReflected : false si la meta-classe est introuvable ou les arguments invalides.
 			 */
 			template <typename T> static nk_bool SerializeObject(const T &obj, NkArchive &ar) {
 				const reflection::NkClass *cls = ResolveClass<T>();
@@ -123,8 +135,12 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DeserializeObject
 			 * @brief Deserialise un objet T en resolvant son NkClass.
 			 * @tparam T Type reflechi (voir SerializeObject).
+			 * @param obj Objet a remplir ; sa meta-classe est resolue par ResolveClass<T>().
+			 * @param ar Archive source.
+			 * @return Le resultat de DeserializeReflected : false si la meta-classe est introuvable ou les arguments invalides.
 			 */
 			template <typename T> static nk_bool DeserializeObject(T &obj, const NkArchive &ar) {
 				const reflection::NkClass *cls = ResolveClass<T>();

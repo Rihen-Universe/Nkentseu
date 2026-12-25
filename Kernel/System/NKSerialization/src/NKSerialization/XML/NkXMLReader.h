@@ -27,6 +27,12 @@
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
+/**
+ * @file NkXMLReader.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Désérialiseur XML vers NkArchive.
+ * @ingroup NKSerialization
+ */
 
 #pragma once
 
@@ -124,6 +130,7 @@ namespace nkentseu {
 			// MÉTHODE STATIQUE : DÉSÉRIALISATION XML
 			// -----------------------------------------------------------------
 			/**
+			 * @fn ReadArchive
 			 * @brief Désérialise du texte XML dans un NkArchive fourni
 			 * @param xml Vue de chaîne contenant le texte XML à parser
 			 * @param outArchive Référence vers l'archive de destination (vidée avant parsing)

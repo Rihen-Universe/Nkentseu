@@ -31,6 +31,12 @@
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
+/**
+ * @file NkBinaryReader.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Désérialiseur binaire simple NKS0 pour archives plates.
+ * @ingroup NKSerialization
+ */
 
 #pragma once
 
@@ -118,6 +124,7 @@ namespace nkentseu {
 			// MÉTHODE STATIQUE : DÉSÉRIALISATION BINAIRE NKS0
 			// -----------------------------------------------------------------
 			/**
+			 * @fn ReadArchive
 			 * @brief Désérialise un buffer binaire NKS0 dans un NkArchive
 			 * @param data Pointeur const vers le buffer binaire source
 			 * @param size Taille du buffer en bytes

@@ -30,6 +30,12 @@
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
+/**
+ * @file NkBinaryWriter.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Sérialiseur binaire simple NKS0 pour archives plates.
+ * @ingroup NKSerialization
+ */
 
 #pragma once
 
@@ -109,6 +115,7 @@ namespace nkentseu {
 			// MÉTHODE STATIQUE : SÉRIALISATION BINAIRE NKS0
 			// -----------------------------------------------------------------
 			/**
+			 * @fn WriteArchive
 			 * @brief Sérialise un NkArchive en format binaire plat NKS0
 			 * @param archive Archive source à sérialiser (doit être plate pour résultats optimaux)
 			 * @param outData Référence vers NkVector<nk_uint8> pour recevoir le payload binaire

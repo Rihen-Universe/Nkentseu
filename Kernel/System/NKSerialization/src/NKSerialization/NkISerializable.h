@@ -136,6 +136,7 @@ namespace nkentseu {
 			virtual ~NkISerializable() noexcept;
 
 			/**
+			 * @fn Serialize
 			 * @brief Sérialise l'état de l'objet dans un archive.
 			 * @param archive Archive de destination (binaire, JSON, texte, etc.).
 			 * @return true si la sérialisation a réussi, false en cas d'erreur.
@@ -151,6 +152,7 @@ namespace nkentseu {
 			[[nodiscard]] virtual nk_bool Serialize(NkArchive &archive) const = 0;
 
 			/**
+			 * @fn Deserialize
 			 * @brief Désérialise l'état de l'objet depuis un archive.
 			 * @param archive Archive source contenant les données.
 			 * @return true si la désérialisation a réussi, false en cas d'erreur.
@@ -166,6 +168,7 @@ namespace nkentseu {
 			[[nodiscard]] virtual nk_bool Deserialize(const NkArchive &archive) = 0;
 
 			/**
+			 * @fn GetTypeName
 			 * @brief Retourne le nom du type pour identification dans le registry.
 			 * @return String C statique, valide à vie, unique par type.
 			 *
@@ -265,6 +268,7 @@ namespace nkentseu {
 			};
 
 			/**
+			 * @fn Global
 			 * @brief Accès au singleton global du registry.
 			 * @return Référence à l'instance unique de NkSerializableRegistry.
 			 *
@@ -278,6 +282,7 @@ namespace nkentseu {
 			[[nodiscard]] static NkSerializableRegistry &Global() noexcept;
 
 			/**
+			 * @fn Register
 			 * @brief Enregistre un type T dans le registry sous un nom donné.
 			 * @tparam T Type à enregistrer (doit dériver de NkISerializable).
 			 * @param typeName Nom unique pour lookup via Create()/IsRegistered().
@@ -306,6 +311,7 @@ namespace nkentseu {
 			template <typename T> static void Register(const char *typeName) noexcept;
 
 			/**
+			 * @fn RegisterFactory
 			 * @brief Enregistre une factory personnalisée pour un type.
 			 * @param typeName Nom unique pour lookup via Create()/IsRegistered().
 			 * @param factory Fonction factory retournant NkISerializable* via new.
@@ -332,6 +338,7 @@ namespace nkentseu {
 			static void RegisterFactory(const char *typeName, FactoryFn factory) noexcept;
 
 			/**
+			 * @fn Unregister
 			 * @brief Désenregistre un type du registry par son nom.
 			 * @param typeName Nom du type à retirer.
 			 *
@@ -350,6 +357,7 @@ namespace nkentseu {
 			static void Unregister(const char *typeName) noexcept;
 
 			/**
+			 * @fn Create
 			 * @brief Crée une instance dynamique d'un type enregistré.
 			 * @param typeName Nom du type à instancier (doit être enregistré).
 			 * @return Pointeur vers NkISerializable nouvellement alloué, ou nullptr.
@@ -391,6 +399,7 @@ namespace nkentseu {
 			[[nodiscard]] NkISerializable *Create(const char *typeName) const noexcept;
 
 			/**
+			 * @fn IsRegistered
 			 * @brief Vérifie si un type est enregistré dans le registry.
 			 * @param typeName Nom du type à tester.
 			 * @return true si le type est enregistré avec une factory valide.

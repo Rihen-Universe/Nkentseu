@@ -25,6 +25,12 @@
 //   - NKContainers (NkString, NkVector, NkFormat)
 //   - NKReflection (optionnel, pour la serialisation reflexive)
 // =============================================================================
+/**
+ * @file NKSerialization.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief En-tête parapluie : un accès unique à toutes les fonctions de sérialisation du module.
+ * @ingroup NKSerialization
+ */
 
 #pragma once
 

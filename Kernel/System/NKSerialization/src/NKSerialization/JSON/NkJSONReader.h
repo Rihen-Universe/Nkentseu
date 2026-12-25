@@ -25,6 +25,12 @@
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
+/**
+ * @file NkJSONReader.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Désérialiseur JSON vers NkArchive.
+ * @ingroup NKSerialization
+ */
 
 #pragma once
 
@@ -123,6 +129,7 @@ namespace nkentseu {
 			// MÉTHODE STATIQUE : DÉSÉRIALISATION JSON
 			// -----------------------------------------------------------------
 			/**
+			 * @fn ReadArchive
 			 * @brief Désérialise du texte JSON dans un NkArchive fourni
 			 * @param json Vue de chaîne contenant le texte JSON à parser
 			 * @param outArchive Référence vers l'archive de destination (vidée avant parsing)
