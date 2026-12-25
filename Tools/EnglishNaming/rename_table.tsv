@@ -152,7 +152,7 @@ NKCore	parameter	nkentseu::NkPoserRappelSignalInterface()::rappel	callback	Kerne
 NKCore	parameter	nkentseu::NkPoserRappelSignalInterface()::donnee	userData	Kernel/Foundation/NKCore/src/NKCore/NkSignalInterface.h	
 NKCore	macro	NK_A_INTRINSEQUE	NK_HAS_INTRINSIC		vrai si le compilateur offre la primitive (__has_builtin)
 # ---------------------------------------------------------------------------------------------------------------
-# NKMemory (Kernel/Foundation/NKMemory) : seuls deux bancs avaient des noms français (24/12, doc-code-2)
+# NKMemory (Kernel/Foundation/NKMemory) : seuls deux bancs avaient des noms français (24/12, refonte)
 # ---------------------------------------------------------------------------------------------------------------
 NKMemory	variable	(anonymous)::gDetruitsV	gDestroyedV	Kernel/Foundation/NKMemory/tests/test_sharedptr_conversion.cpp	
 NKMemory	variable	(anonymous)::gDetruitsNV	gDestroyedNV	Kernel/Foundation/NKMemory/tests/test_sharedptr_conversion.cpp	

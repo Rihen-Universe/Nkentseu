@@ -1,6 +1,6 @@
 module	kind	old_name	new_name	scope	note
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-# Table de correspondance de NKMath (24/12/2026, doc-math-1) ; s'applique avec nk_rename.py --table rename_table_nkmath.tsv --module NKMath.
+# Table de correspondance de NKMath (24/12/2026, refonte) ; s'applique avec nk_rename.py --table rename_table_nkmath.tsv --module NKMath.
 # Colonnes : module, genre, ancien nom, nouveau nom, portée, note (séparées par des tabulations).
 NKMath	function	(anonymous)::Ecarts	Deviations	Kernel/Foundation/NKMath/tests/test_fonctions_speciales.cpp	
 NKMath	parameter	(anonymous)::Ecarts()::pireAbsolu	worstAbsolute	Kernel/Foundation/NKMath/tests/test_fonctions_speciales.cpp	

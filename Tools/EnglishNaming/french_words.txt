@@ -181,7 +181,7 @@ videur
 visibles
 vivant
 vue
-# NKImage (nkplan-2, 24/12/2026)
+# NKImage (refonte, 24/12/2026)
 chemin
 ecart
 ecarts

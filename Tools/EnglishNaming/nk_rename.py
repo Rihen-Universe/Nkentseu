@@ -93,7 +93,7 @@ class RenameRow:
         """
         @brief Vrai si la portée de la ligne contient ce fichier.
 
-        (24/12, conquerror-regles-2) La portée ne servait qu'à trouver les fichiers candidats : une ligne d'aide
+        (24/12, refonte) La portée ne servait qu'à trouver les fichiers candidats : une ligne d'aide
         anonyme (`(anonymous)::Ecart`, portée un fichier de NKAnima) renommait aussi l'homonyme EXACT d'un autre
         fichier devenu candidat par une autre ligne (NkRenduDessineProbe, NkTexGrapheBanc...), et deux lignes de
         même nom qualifié dans deux fichiers prenaient toutes les deux le nouveau nom de la première.
@@ -669,7 +669,7 @@ def _logical_line_head(content, offset):
 def _text_refusal(path, offset, spelling, file_rows):
     """
     @brief Dit pourquoi un jeton que le compilateur n'a pas vu ne peut PAS être renommé
-           comme texte (24/12, défaut vu par nogee-fenetres-2, tuto-nkcode-1, NKMath).
+           comme texte (24/12, défaut vu pendant la refonte, NKMath).
 
     - dans une directive sans code (`#if defined(X)`, `#ifdef`, `#undef`, `#include`...),
       ou comme nom ou paramètre d'un `#define` : ce n'est pas une valeur de la table ;

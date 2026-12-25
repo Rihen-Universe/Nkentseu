@@ -1,6 +1,6 @@
 module	old_path	new_path	alias	scope	note
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-# Noms de fichiers de NKMedia (mock-rig-29, 24/12/2026). Voir ../README.md.
+# Noms de fichiers de NKMedia (refonte, 24/12/2026). Voir ../README.md.
 NKMedia	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkAspirateur.h	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkCrawler.h			aspirateur = robot qui relève les pages
 NKMedia	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkPageWeb.h	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkWebPage.h			
 NKMedia	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfColonnes.h	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfColumns.h			

@@ -1,6 +1,6 @@
 module	old_path	new_path	alias	scope	note
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-# NKGraph : noms de fichiers français -> anglais (taim-5, 24/12/2026), appliquée par nk_rename_files.py.
+# NKGraph : noms de fichiers français -> anglais (refonte, 24/12/2026), appliquée par nk_rename_files.py.
 NKGraph	Kernel/Runtime/NKGraph/src/NKTexture/NkTexApercu.cpp	Kernel/Runtime/NKGraph/src/NKTexture/NkTexPreview.cpp			
 NKGraph	Kernel/Runtime/NKGraph/src/NKTexture/NkTexAtelier.cpp	Kernel/Runtime/NKGraph/src/NKTexture/NkTexWorkshop.cpp			
 NKGraph	Kernel/Runtime/NKGraph/src/NKTexture/NkTexAtelier.h	Kernel/Runtime/NKGraph/src/NKTexture/NkTexWorkshop.h			

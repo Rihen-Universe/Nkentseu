@@ -1,6 +1,6 @@
 module	kind	old_name	new_name	scope	note
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-# NKCamera (Kernel/Runtime/NKCamera) : les noms français du module (24/12, vague du soir, etude-createurs-2).
+# NKCamera (Kernel/Runtime/NKCamera) : les noms français du module (24/12, vague du soir, refonte).
 # Portée : le fichier pour les locales, paramètres et noms d'espace anonyme ; le module pour les membres privés
 # des dorsaux (utilisés aussi par les .mm et les bancs). Aucun nom public d'en-tête n'était français.
 NKCamera	function	(anonymous)::Avancer	Advance	Kernel/Runtime/NKCamera/tests/test_photo.cpp	

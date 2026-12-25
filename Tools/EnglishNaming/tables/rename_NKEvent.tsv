@@ -1,6 +1,6 @@
 module	kind	old_name	new_name	scope	note
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-# NKEvent : noms français -> anglais (doc-code-2, 24/12/2026), appliquée par nk_rename.py --table.
+# NKEvent : noms français -> anglais (refonte, 24/12/2026), appliquée par nk_rename.py --table.
 NKEvent	struct	(anonymous)::Banc	Bench	Kernel/Runtime/NKEvent/tests/test_gesture_recognizer.cpp	
 NKEvent	method	(anonymous)::Banc::Annuler	Cancel	Kernel/Runtime/NKEvent/tests/test_gesture_recognizer.cpp	
 NKEvent	method	(anonymous)::Banc::Bouger	Move	Kernel/Runtime/NKEvent/tests/test_gesture_recognizer.cpp	

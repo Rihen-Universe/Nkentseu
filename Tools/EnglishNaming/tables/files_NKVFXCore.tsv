@@ -1,6 +1,6 @@
 module	old_path	new_path	alias	scope	note
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-# NKVFXCore : noms de fichiers français -> anglais (etude-createurs-2, 24/12/2026), par nk_rename_files.py --table.
+# NKVFXCore : noms de fichiers français -> anglais (refonte, 24/12/2026), par nk_rename_files.py --table.
 NKVFXCore	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxApercu.h	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxPreview.h			
 NKVFXCore	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxApercu.cpp	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxPreview.cpp			
 NKVFXCore	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxCourbe.h	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxCurve.h			

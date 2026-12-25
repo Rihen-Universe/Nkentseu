@@ -1,6 +1,6 @@
 module	old_path	new_path	alias	scope	note
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-# NKFont : noms de fichiers français -> anglais (nogee-interface-2, 24/12/2026), appliquée par nk_rename_files.py --table.
+# NKFont : noms de fichiers français -> anglais (refonte, 24/12/2026), appliquée par nk_rename_files.py --table.
 NKFont	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontVerrou.h	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontLock.h			le verrou du rasteriseur partagé
 NKFont	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	Kernel/Runtime/NKFont/tests/TestAtlasWithoutConfig.cpp			
 NKFont	Kernel/Runtime/NKFont/tests/TestDecodageUtf8.cpp	Kernel/Runtime/NKFont/tests/TestUtf8Decoding.cpp			

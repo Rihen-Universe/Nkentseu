@@ -64,7 +64,7 @@ ACRONYMS = (
     # Codecs, conteneurs et normes audio et vidéo (NKMedia, 24/12) : HEVC, MJPEG, MPEG(-2 ES), AVI, MOV,
     # FLV, IVF, OGV, TS (MPEG-TS), WebM ; SID (trame de silence AMR) ; SMPTE (matrice 240M).
     "HEVC", "MJPEG", "MPEG", "ES", "AVI", "MOV", "FLV", "IVF", "OGV", "TS", "WebM", "SID", "SMPTE",
-    # Tailles d'image nommées et formats de photo (NKCamera, 24/12, etude-createurs-2) : QVGA, VGA, HD, FHD,
+    # Tailles d'image nommées et formats de photo (NKCamera, 24/12, refonte) : QVGA, VGA, HD, FHD,
     # HEIF, TIFF.
     "QVGA", "VGA", "HD", "FHD", "HEIF", "TIFF",
 )

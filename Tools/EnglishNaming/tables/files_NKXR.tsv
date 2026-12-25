@@ -1,6 +1,6 @@
 module	old_path	new_path	alias	scope	note
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-# NKXR : noms de fichiers (petite-carte-1, 24/12/2026), appliquée par nk_rename_files.py --table.
+# NKXR : noms de fichiers (refonte, 24/12/2026), appliquée par nk_rename_files.py --table.
 # Casse seule, faite à la main par `git mv` (l'outil refuse : sur un disque insensible à la casse, la cible « existe déjà ») :
 # Kernel/Runtime/NKXR/src/NKXR/NKIXrBackend.h -> Kernel/Runtime/NKXR/src/NKXR/NkIXrBackend.h (préfixe Nk, comme la classe)
 NKXR	Kernel/Runtime/NKXR/tests/outil_ar_image.cpp	Kernel/Runtime/NKXR/tests/tool_ar_image.cpp

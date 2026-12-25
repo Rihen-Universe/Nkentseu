@@ -1,6 +1,6 @@
 module	kind	old_name	new_name	scope	note
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-# NKCollision (Kernel/Runtime/NKCollision) : noms français et valeurs de NkShapeType (24/12, rendu-tr-socle-37).
+# NKCollision (Kernel/Runtime/NKCollision) : noms français et valeurs de NkShapeType (24/12, refonte).
 # Portée vide pour les noms publics (appelants dans NKPhysics, NKNavigation, NKRenderer, Applications).
 # Valeurs d'énumération : NK_<Type sans Nk>_<Mots>, les sigles 2D et 3D gardent leur écriture (CONVENTIONS_CODE.md § 5.1).
 NKCollision	enumerator	nkentseu::collision::NkShapeType::NK_POINT2D	NK_ShapeType_Point_2D

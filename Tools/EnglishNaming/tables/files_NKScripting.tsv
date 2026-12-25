@@ -1,6 +1,6 @@
 module	old_path	new_path	alias	scope	note
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-# NKScripting : noms de FICHIERS (ancien -> nouveau), appliquée par nk_rename_files.py --table (video-explicative-1, 24/12/2026).
+# NKScripting : noms de FICHIERS (ancien -> nouveau), appliquée par nk_rename_files.py --table (refonte, 24/12/2026).
 # Les en-têtes sont inclus par Engine/Unkeny et Engine/Noge (dépôts privés, hors de cet arbre) : renvoi gardé à l'ancien nom.
 NKScripting	Kernel/Runtime/NKScripting/src/NKScripting/NkMachineScript.h	Kernel/Runtime/NKScripting/src/NKScripting/NkScriptMachine.h	garder		la machine commune ; incluse par Unkeny et Noge
 NKScripting	Kernel/Runtime/NKScripting/src/NKScripting/NkMachineScript.cpp	Kernel/Runtime/NKScripting/src/NKScripting/NkScriptMachine.cpp

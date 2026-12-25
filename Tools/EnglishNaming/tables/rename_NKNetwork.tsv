@@ -1,6 +1,6 @@
 module	kind	old_name	new_name	scope	note
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-# NKNetwork : noms français -> anglais (doc-reflection-1, 24/12/2026), appliquée par nk_rename.py --table.
+# NKNetwork : noms français -> anglais (refonte, 24/12/2026), appliquée par nk_rename.py --table.
 NKNetwork	local	(anonymous)::AllerRetour()::tampon	buffer	Kernel/System/NKNetwork/tests/test_adresse_et_quantification.cpp	
 NKNetwork	method	(anonymous)::Banc::Dernier	Last	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
 NKNetwork	parameter	(anonymous)::Banc::Jusqua()::fini	finished	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	

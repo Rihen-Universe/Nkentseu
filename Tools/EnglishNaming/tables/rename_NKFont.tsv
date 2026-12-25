@@ -1,6 +1,6 @@
 module	kind	old_name	new_name	scope	note
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-# NKFont : noms français -> anglais (nogee-interface-2, 24/12/2026), appliquée par nk_rename.py --table.
+# NKFont : noms français -> anglais (refonte, 24/12/2026), appliquée par nk_rename.py --table.
 NKFont	function	(anonymous)::AncienDecodage	LegacyDecode	Kernel/Runtime/NKFont/tests/TestDecodageUtf8.cpp	
 NKFont	parameter	(anonymous)::Atlas()::octets	bytes	Kernel/Runtime/NKFont/tests/TestAtlasSdf.cpp	
 NKFont	parameter	(anonymous)::Atlas()::police	font	Kernel/Runtime/NKFont/tests/TestAtlasSdf.cpp	

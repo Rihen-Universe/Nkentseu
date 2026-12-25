@@ -1,6 +1,6 @@
 module	old_path	new_path	alias	scope	note
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-# NKAnima : noms de fichiers français -> anglais (conquerror-regles-2, 24/12/2026), par nk_rename_files.py --table.
+# NKAnima : noms de fichiers français -> anglais (refonte, 24/12/2026), par nk_rename_files.py --table.
 NKAnima	Kernel/Runtime/NKAnima/src/NKAnima/Rig/NkRythmeEpaule.h	Kernel/Runtime/NKAnima/src/NKAnima/Rig/NkShoulderRhythm.h	garder		inclus par NkAnimaEditor et PV3DE (dépôts privés) : renvoi gardé
 NKAnima	Kernel/Runtime/NKAnima/tests/test_contraintes.cpp	Kernel/Runtime/NKAnima/tests/test_constraints.cpp			
 NKAnima	Kernel/Runtime/NKAnima/tests/test_couches_de_pose.cpp	Kernel/Runtime/NKAnima/tests/test_pose_layers.cpp			

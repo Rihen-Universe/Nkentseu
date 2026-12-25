@@ -1,6 +1,6 @@
 module	kind	old_name	new_name	scope	note
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-# NKVFXCore : noms français -> anglais (etude-createurs-2, 24/12/2026), appliquée par nk_rename.py --table.
+# NKVFXCore : noms français -> anglais (refonte, 24/12/2026), appliquée par nk_rename.py --table.
 # Portée vide : nom public distinctif (NkVfx..., NK_...) ; un membre public au nom courant est écrit deux fois,
 # portée NKVFXCore et portée NKVFX (ses seuls appelants dans ce dépôt). Pour rejouer sur un dépôt privé qui inclut
 # NKVFXCore (Unkeny...), ajouter une copie de ces lignes avec la portée de ce dépôt. Les autres : le dossier du module.

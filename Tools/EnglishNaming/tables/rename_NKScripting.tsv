@@ -1,6 +1,6 @@
 module	kind	old_name	new_name	scope	note
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-# NKScripting : noms français -> anglais (video-explicative-1, 24/12/2026), appliquée par nk_rename.py --table.
+# NKScripting : noms français -> anglais (refonte, 24/12/2026), appliquée par nk_rename.py --table.
 NKScripting	macro	NK_MONO_CHAMP	NK_MONO_FIELD	Kernel/Runtime/NKScripting/src/NKScripting/CSharp/NkMachineMono.cpp	
 NKScripting	macro	NK_MONO_FONCTIONS	NK_MONO_FUNCTIONS	Kernel/Runtime/NKScripting/src/NKScripting/CSharp/NkMachineMono.cpp	
 NKScripting	macro	NK_MONO_FONCTIONS_ANDROID	NK_MONO_FUNCTIONS_ANDROID	Kernel/Runtime/NKScripting/src/NKScripting/CSharp/NkMachineMono.cpp	

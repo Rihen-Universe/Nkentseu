@@ -1,6 +1,6 @@
 module	kind	old_name	new_name	scope	note
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-# Table de NKMedia (mock-rig-29, 24/12/2026) : les noms français du module en anglais. Voir ../README.md.
+# Table de NKMedia (refonte, 24/12/2026) : les noms français du module en anglais. Voir ../README.md.
 # Écartés à dessein : « Vert » = vertical (AV1, HEVC, VP9, H.264), xMis/yMis, par (parité), de (fin de données
 # EBML), en (Encode), et les tables « dico » de l'AMR (noms 3GPP, écrites par tools/gen_tables_inc.py).
 NKMedia	enum	nkentseu::media::(anonymous)::MatriceYuv	YuvMatrix	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	

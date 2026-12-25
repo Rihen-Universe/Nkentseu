@@ -1,6 +1,6 @@
 module	kind	old_name	new_name	scope	note
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-# NKAnima : noms français -> anglais (conquerror-regles-2, 24/12/2026), appliquée par nk_rename.py --table.
+# NKAnima : noms français -> anglais (refonte, 24/12/2026), appliquée par nk_rename.py --table.
 NKAnima	struct	nkentseu::anim::(anonymous)::Ecrivain	Writer	Kernel/Runtime/NKAnima/src/NKAnima/Blend/NkAnimMix.cpp	
 NKAnima	struct	nkentseu::anim::(anonymous)::Ecrivain	Writer	Kernel/Runtime/NKAnima/src/NKAnima/Skeleton/NkSkeleton2D.cpp	
 NKAnima	function	nkentseu::anim::(anonymous)::EvaluerMachine	EvaluateMachine	Kernel/Runtime/NKAnima/src/NKAnima/Blend/NkAnimMix.cpp	

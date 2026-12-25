@@ -1,6 +1,6 @@
 module	kind	old_name	new_name	scope	note
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-# NKNavigation : noms français -> anglais (nkagency-37, 24/12/2026), appliquée par nk_rename.py --table.
+# NKNavigation : noms français -> anglais (refonte, 24/12/2026), appliquée par nk_rename.py --table.
 NKNavigation	field	nkentseu::nav::NkGridPath::mBloque	mBlocked	Kernel/Runtime/NKNavigation/src/NKNavigation
 NKNavigation	parameter	nkentseu::nav::NkGridPath::Init()::largeur	width	Kernel/Runtime/NKNavigation/src/NKNavigation
 NKNavigation	parameter	nkentseu::nav::NkGridPath::Init()::hauteur	height	Kernel/Runtime/NKNavigation/src/NKNavigation
