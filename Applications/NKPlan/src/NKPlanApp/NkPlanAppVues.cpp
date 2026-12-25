@@ -324,24 +324,50 @@ namespace nkentseu {
 					return;
 				}
 				// la mise à l'échelle : le niveau entier dans la zone, marges pour les cotes, puis le zoom et le déplacement
-				const float32 marge = 64.f, tete = 46.f, pied = 30.f;
-				const float32 lw = z.w - 2.f * marge, lh = z.h - 2.f * marge - tete - pied;
+				// (25/12, dispositions) sans tête ni pied (la disposition les écrit ailleurs), la feuille les rend au plan.
+				// Avant : const float32 marge = 64.f, tete = 46.f, pied = 30.f;
+				// Puis : tete = t.sansTete ? 0.f : 46.f, pied = t.sansPied ? 0.f : 30.f (sans les retraits des cartes) ;
+				// lw = z.w - 2.f * marge et cx = z.x + z.w * 0.5f + e.panX (sans retrait à gauche)
+				const float32 marge = 64.f, tete = (t.sansTete ? 0.f : 46.f) + t.retraitHaut, pied = (t.sansPied ? 0.f : 30.f) + t.retraitBas;
+				const float32 lw = z.w - 2.f * marge - t.retraitGauche, lh = z.h - 2.f * marge - tete - pied;
 				if (lw < 20.f || lh < 20.f)
 					return;
 				const double sx = static_cast<double>(lw) / static_cast<double>(X1 - X0), sy = static_cast<double>(lh) / static_cast<double>(Y1 - Y0);
-				const double s = (sx < sy ? sx : sy) * static_cast<double>(e.zoom2D);
-				const double cx = static_cast<double>(z.x + z.w * 0.5f + e.panX), cy = static_cast<double>(z.y + tete + (z.h - tete - pied) * 0.5f + e.panY);
+				// (25/12, dispositions) Avant : s = (sx < sy ? sx : sy) * e.zoom2D (l'ampleur vaut 1 par défaut)
+				const double s = (sx < sy ? sx : sy) * static_cast<double>(e.zoom2D) * static_cast<double>(t.ampleur);
+				const double cx = static_cast<double>(z.x + t.retraitGauche + (z.w - t.retraitGauche) * 0.5f + e.panX), cy = static_cast<double>(z.y + tete + (z.h - tete - pied) * 0.5f + e.panY);
 				const double mx = static_cast<double>(X0 + X1) * 0.5, my = static_cast<double>(Y0 + Y1) * 0.5;
 				auto P = [=](double xd, double yd) {
 					return NkVec2{static_cast<float32>(cx + (xd - mx) * s), static_cast<float32>(cy - (yd - my) * s)};
 				};
-				// (24/12, nkplan-2) le cadrage, gardé pour la souris et la sonde de l'image suivante (la même formule que P)
+				// (24/12) le cadrage, gardé pour la souris et la sonde de l'image suivante (la même formule que P)
 				e.cadrage.valide = true;
 				e.cadrage.s = s;
 				e.cadrage.cx = cx;
 				e.cadrage.cy = cy;
 				e.cadrage.mx = mx;
 				e.cadrage.my = my;
+				// (25/12, dispositions) la grille d'un mètre (20 000 demi-unités), plus marquée tous les 5 m, sous les sols
+				if (t.grille && s > 0.0) {
+					const double m = 20000.0;
+					const double xa = mx + (static_cast<double>(z.x) - cx) / s, xb = mx + (static_cast<double>(z.x + z.w) - cx) / s;
+					const double yb = my + (cy - static_cast<double>(z.y)) / s, ya = my + (cy - static_cast<double>(z.y + z.h)) / s;
+					const nk_int64 ka = static_cast<nk_int64>(xa / m) - 1, kb = static_cast<nk_int64>(xb / m) + 1;
+					const nk_int64 la = static_cast<nk_int64>(ya / m) - 1, lb = static_cast<nk_int64>(yb / m) + 1;
+					if (kb - ka < 400 && lb - la < 400) {
+						const NkColor fin{240, 238, 232, 255}, fort{226, 223, 215, 255};
+						for (nk_int64 k = ka; k <= kb; ++k) {
+							const float32 gx = P(static_cast<double>(k) * m, 0.0).x;
+							if (gx > z.x && gx < z.x + z.w)
+								p.Trait(NkVec2{gx, z.y}, NkVec2{gx, z.y + z.h}, (k % 5 == 0) ? fort : fin, 1.f);
+						}
+						for (nk_int64 l = la; l <= lb; ++l) {
+							const float32 gy = P(0.0, static_cast<double>(l) * m).y;
+							if (gy > z.y && gy < z.y + z.h)
+								p.Trait(NkVec2{z.x, gy}, NkVec2{z.x + z.w, gy}, (l % 5 == 0) ? fort : fin, 1.f);
+						}
+					}
+				}
 				auto R = [&](nk_int64 x0, nk_int64 y0, nk_int64 x1, nk_int64 y1) { // un rectangle (demi-unités) à l'écran
 					const NkVec2 a = P(static_cast<double>(x0), static_cast<double>(y1)), b = P(static_cast<double>(x1), static_cast<double>(y0));
 					return NkRect{a.x, a.y, b.x - a.x, b.y - a.y};
@@ -445,7 +471,7 @@ namespace nkentseu {
 					p.Texte(m.x, m.y - lh2, fo.nom, encre, 1);
 					p.Texte(m.x, m.y + 1.f, plan::NkPlanQuartsFr(q) + " m²", NkColor{10, 79, 87, 255}, 1);
 				}
-				// (24/12, nkplan-2) 3 bis. le mur sous la souris (surligné), et le mur tenu à sa place d'arrivée, avec le
+				// (24/12) 3 bis. le mur sous la souris (surligné), et le mur tenu à sa place d'arrivée, avec le
 				// déplacement écrit à côté : rien ne change dans le document avant le relâchement
 				const NkPlanAppMur &mv = e.glisseMur ? e.saisi : e.survol;
 				if (mv.trouve) {
@@ -453,10 +479,13 @@ namespace nkentseu {
 					const nk_int64 pos = 2 * (mv.pos + (e.glisseMur ? e.deltaMur : 0));
 					const NkVec2 a = vert ? P(static_cast<double>(pos), static_cast<double>(2 * mv.de)) : P(static_cast<double>(2 * mv.de), static_cast<double>(pos));
 					const NkVec2 b = vert ? P(static_cast<double>(pos), static_cast<double>(2 * mv.a)) : P(static_cast<double>(2 * mv.a), static_cast<double>(pos));
-					p.Trait(a, b, t.accent, e.glisseMur ? 5.f : 4.f);
+					// (25/12, lot 3) sous un fantôme, le mur visé reste fin (2 px) : le fantôme se voit par-dessus (banc 12 :
+					// le fantôme admis, de la même teinte et presque de la même épaisseur, se perdait dans le mur surligné).
+					// Avant : p.Trait(a, b, t.accent, e.glisseMur ? 5.f : 4.f);
+					p.Trait(a, b, t.accent, e.glisseMur ? 5.f : (e.fantome ? 2.f : 4.f));
 					if (e.glisseMur) {
 						const NkString d = (e.deltaMur > 0 ? NkString("+") : NkString()) + NkPlanAppMetres(e.deltaMur) + " m";
-						// (nkplan-2) l'étiquette du côté OÙ VA le mur (elle chevauchait le mur d'origine, capture
+						// (24/12) l'étiquette du côté OÙ VA le mur (elle chevauchait le mur d'origine, capture
 						// pendant_souris.png du banc 3), sur un fond de papier pour rester lisible par-dessus les traits,
 						// près d'un BOUT du mur et non au milieu (au milieu, elle couvrait la surface de la pièce, banc 4)
 						const float32 lt = p.Largeur(d.CStr());
@@ -468,7 +497,7 @@ namespace nkentseu {
 						p.Texte(tx, ty, d, t.accent);
 					}
 				}
-				// (24/12, nkplan-2, lot 2) 3 ter. la pièce tenue : son contour à sa place d'arrivée, et le déplacement écrit
+				// (24/12, lot 2) 3 ter. la pièce tenue : son contour à sa place d'arrivée, et le déplacement écrit
 				// au-dessus de son coin haut gauche (fond de papier) ; rien ne change dans le document avant le relâchement
 				if (e.glissePiece && e.pieceSaisie < n->pieces.Size()) {
 					const plan::NkPlanPiece &q = n->pieces[e.pieceSaisie];
@@ -488,7 +517,7 @@ namespace nkentseu {
 						const NkString d = NkString("x ") + (e.deltaPX > 0 ? NkString("+") : NkString()) + NkPlanAppMetres(e.deltaPX) + " m · y " +
 										   (e.deltaPY > 0 ? NkString("+") : NkString()) + NkPlanAppMetres(e.deltaPY) + " m";
 						const float32 lt = p.Largeur(d.CStr());
-						// (nkplan-2) gardée dans la vue : près du bord droit, elle sortait du cadre (capture pendant_piece du banc 7)
+						// (24/12) gardée dans la vue : près du bord droit, elle sortait du cadre (capture pendant_piece du banc 7)
 						const float32 txMax = z.x + z.w - 8.f - lt, tyMin = z.y + 6.f;
 						const float32 tx = gauche < txMax ? gauche : txMax;
 						const float32 ty = haut - lh2 - 8.f > tyMin ? haut - lh2 - 8.f : tyMin;
@@ -496,7 +525,7 @@ namespace nkentseu {
 						p.Texte(tx, ty, d, t.accent);
 					}
 				}
-				// (24/12, nkplan-2, lot 2) la porte ou la fenêtre que la gomme retirerait au clic, surlignée sur sa largeur
+				// (24/12, lot 2) la porte ou la fenêtre que la gomme retirerait au clic, surlignée sur sa largeur
 				if (e.ouvertureSurvol.trouve) {
 					const NkPlanAppOuverture &o = e.ouvertureSurvol;
 					const bool okPorte = o.porte && o.indice < n->portes.Size(), okFenetre = !o.porte && o.indice < n->fenetres.Size();
@@ -508,6 +537,55 @@ namespace nkentseu {
 						const bool vert = se == plan::NkPlanSens::NK_V;
 						const double d0 = static_cast<double>(2 * ce - la), d1 = static_cast<double>(2 * ce + la), pp = static_cast<double>(2 * po);
 						p.Trait(vert ? P(pp, d0) : P(d0, pp), vert ? P(pp, d1) : P(d1, pp), t.accent, 7.f);
+					}
+				}
+				// (25/12, lot 3) la pièce que la gomme retirerait au clic : son contour surligné ; et le rectangle d'une
+				// pièce en cours de tracé (outil Pièce), avec ses mesures écrites au-dessus
+				auto Contour = [&](nk_int64 x0, nk_int64 y0, nk_int64 x1, nk_int64 y1, float32 ep) {
+					const NkVec2 hg = P(static_cast<double>(2 * x0), static_cast<double>(2 * y1)), bd = P(static_cast<double>(2 * x1), static_cast<double>(2 * y0));
+					p.Trait(hg, NkVec2{bd.x, hg.y}, t.accent, ep);
+					p.Trait(NkVec2{bd.x, hg.y}, bd, t.accent, ep);
+					p.Trait(bd, NkVec2{hg.x, bd.y}, t.accent, ep);
+					p.Trait(NkVec2{hg.x, bd.y}, hg, t.accent, ep);
+					return hg;
+				};
+				if (e.pieceSurvol >= 0 && static_cast<nk_size>(e.pieceSurvol) < n->pieces.Size()) {
+					const plan::NkPlanPiece &q = n->pieces[static_cast<nk_size>(e.pieceSurvol)];
+					for (nk_size k = 0; k < q.rects.Size(); ++k)
+						(void)Contour(q.rects[k].x0, q.rects[k].y0, q.rects[k].x1, q.rects[k].y1, 5.f);
+				}
+				if (e.tracePiece) {
+					const nk_int64 x0 = e.traceX0 < e.traceX1 ? e.traceX0 : e.traceX1, x1 = e.traceX0 < e.traceX1 ? e.traceX1 : e.traceX0;
+					const nk_int64 y0 = e.traceY0 < e.traceY1 ? e.traceY0 : e.traceY1, y1 = e.traceY0 < e.traceY1 ? e.traceY1 : e.traceY0;
+					const NkVec2 hg = Contour(x0, y0, x1, y1, 3.f);
+					const NkString d = NkPlanAppMetres(x1 - x0) + " m × " + NkPlanAppMetres(y1 - y0) + " m";
+					const float32 lt = p.Largeur(d.CStr());
+					const float32 txMax = z.x + z.w - 8.f - lt, tyMin = z.y + 6.f;
+					const float32 tx = hg.x < txMax ? hg.x : txMax;
+					const float32 ty = hg.y - lh2 - 8.f > tyMin ? hg.y - lh2 - 8.f : tyMin;
+					p.Rect(NkRect{tx - 4.f, ty - 2.f, lt + 8.f, lh2 + 4.f}, NkColor{246, 245, 241, 235});
+					p.Texte(tx, ty, d, t.accent);
+				}
+				// (25/12, lot 3) le fantôme de la porte ou de la fenêtre sous la souris : sur sa largeur, à sa place ; teinte
+				// de l'accent si le clic la poserait, rouge sinon, avec le refus écrit au-dessus
+				if (e.fantome) {
+					const bool porteF = e.outil == NkPlanAppOutil::NK_PlanAppOutil_Porte;
+					const nk_int64 la = porteF ? NK_PLAN_APP_PORTE_LARGEUR : NK_PLAN_APP_FENETRE_LARGEUR;
+					const bool vertF = e.fantomeMur.sens == plan::NkPlanSens::NK_V;
+					const double d0 = static_cast<double>(2 * e.fantomeLe - la), d1 = static_cast<double>(2 * e.fantomeLe + la);
+					const double pp = static_cast<double>(2 * e.fantomeMur.pos);
+					// vert si le clic la poserait, rouge sinon (l'accent se confondait avec le mur surligné)
+					const NkColor cf = e.fantomeAdmis ? NkColor{34, 139, 84, 255} : NkColor{196, 64, 52, 255};
+					const NkVec2 f0 = vertF ? P(pp, d0) : P(d0, pp), f1 = vertF ? P(pp, d1) : P(d1, pp);
+					p.Trait(f0, f1, cf, 7.f);
+					if (!e.fantomeAdmis && !e.fantomeRaison.Empty()) {
+						const float32 lt = p.Largeur(e.fantomeRaison.CStr());
+						const float32 txMax = z.x + z.w - 8.f - lt, tyMin = z.y + 6.f;
+						const float32 gx = f0.x < f1.x ? f0.x : f1.x, gy = f0.y < f1.y ? f0.y : f1.y;
+						const float32 tx = gx < txMax ? gx : txMax;
+						const float32 ty = gy - lh2 - 10.f > tyMin ? gy - lh2 - 10.f : tyMin;
+						p.Rect(NkRect{tx - 4.f, ty - 2.f, lt + 8.f, lh2 + 4.f}, NkColor{246, 245, 241, 235});
+						p.Texte(tx, ty, e.fantomeRaison, cf);
 					}
 				}
 				p.dl.PopClipRect();
@@ -534,19 +612,24 @@ namespace nkentseu {
 				Chaine(p, ensY, false, gauche - 46.f, P, cote);
 				// 5. la tête et le pied de la feuille
 				const plan::NkPlanBatiment &bt = e.doc.batiments[static_cast<nk_size>(e.batiment)];
-				p.Texte(z.x + 14.f, z.y + 8.f, e.doc.titre.Empty() ? NkString("Plan sans titre") : e.doc.titre, encre);
-				p.Texte(z.x + 14.f, z.y + 8.f + lh2 + 2.f,
-						bt.nom + " · " + n->nom + " · sol à " + NkPlanAppMetres(n->z) + " m · hauteur " + NkPlanAppMetres(n->h) + " m · coupe à 1,20 m", doux);
+				// (25/12, dispositions) la tête et le pied se taisent quand la disposition les écrit ailleurs
+				if (!t.sansTete) {
+					p.Texte(z.x + 14.f, z.y + 8.f, e.doc.titre.Empty() ? NkString("Plan sans titre") : e.doc.titre, encre);
+					p.Texte(z.x + 14.f, z.y + 8.f + lh2 + 2.f,
+							bt.nom + " · " + n->nom + " · sol à " + NkPlanAppMetres(n->z) + " m · hauteur " + NkPlanAppMetres(n->h) + " m · coupe à 1,20 m", doux);
+				}
 				NkString piedTexte = NkString("Emprise au sol : ") + plan::NkPlanQuartsFr(e.empriseTotale) + " m²";
 				if (e.doc.aTerrain)
 					piedTexte += NkString(" · CES : ") + NkPlanAppMetres(e.ces);
 				piedTexte += e.reglesOk ? NkString(" · règles des pièces : vérifiées") : NkString(" · règles des pièces : à revoir");
-				p.Texte(z.x + 14.f, z.y + z.h - lh2 - 8.f, piedTexte, encre);
-				(void)t;
+				if (!t.sansPied)
+					p.Texte(z.x + 14.f, z.y + z.h - lh2 - 8.f, piedTexte, encre);
 			}
 
 			// ── LE PLAN DE MASSE ─────────────────────────────────────────────────────────────────────────────────
-			void DessinerMasse(Pinceau &p, const NkRect &z, NkPlanAppEtat &e) {
+			// (25/12, dispositions) les teintes passent aussi au plan de masse (sa tête et son pied). Avant :
+			//   void DessinerMasse(Pinceau &p, const NkRect &z, NkPlanAppEtat &e) {
+			void DessinerMasse(Pinceau &p, const NkRect &z, NkPlanAppEtat &e, const NkPlanAppTeintes &t) {
 				const NkColor papier{246, 245, 241, 255}, encre{40, 40, 40, 255}, doux{110, 110, 110, 255}, cote{60, 72, 92, 255};
 				p.Rect(z, papier);
 				const plan::NkPlanTerrain &tr = e.doc.terrain;
@@ -556,13 +639,17 @@ namespace nkentseu {
 				// l'étendue (demi-unités) : le terrain et sa rue
 				const nk_int64 X0 = cote4 == "ouest" ? -2 * tr.rue : 0, X1 = cote4 == "est" ? 2 * (tr.largeur + tr.rue) : 2 * tr.largeur;
 				const nk_int64 Y0 = cote4 == "sud" ? -2 * tr.rue : 0, Y1 = cote4 == "nord" ? 2 * (tr.profondeur + tr.rue) : 2 * tr.profondeur;
-				const float32 marge = 64.f, tete = 46.f, pied = 30.f;
-				const float32 lw = z.w - 2.f * marge, lh = z.h - 2.f * marge - tete - pied;
+				// (25/12, dispositions) Avant : const float32 marge = 64.f, tete = 46.f, pied = 30.f;
+				// Puis : tete = t.sansTete ? 0.f : 46.f, pied = t.sansPied ? 0.f : 30.f (sans les retraits des cartes) ;
+				// lw = z.w - 2.f * marge et cx = z.x + z.w * 0.5f + e.panX (sans retrait à gauche)
+				const float32 marge = 64.f, tete = (t.sansTete ? 0.f : 46.f) + t.retraitHaut, pied = (t.sansPied ? 0.f : 30.f) + t.retraitBas;
+				const float32 lw = z.w - 2.f * marge - t.retraitGauche, lh = z.h - 2.f * marge - tete - pied;
 				if (lw < 20.f || lh < 20.f || X1 <= X0 || Y1 <= Y0)
 					return;
 				const double sx = static_cast<double>(lw) / static_cast<double>(X1 - X0), sy = static_cast<double>(lh) / static_cast<double>(Y1 - Y0);
-				const double s = (sx < sy ? sx : sy) * static_cast<double>(e.zoom2D);
-				const double cx = static_cast<double>(z.x + z.w * 0.5f + e.panX), cy = static_cast<double>(z.y + tete + (z.h - tete - pied) * 0.5f + e.panY);
+				// (25/12, dispositions) Avant : s = (sx < sy ? sx : sy) * e.zoom2D (l'ampleur vaut 1 par défaut)
+				const double s = (sx < sy ? sx : sy) * static_cast<double>(e.zoom2D) * static_cast<double>(t.ampleur);
+				const double cx = static_cast<double>(z.x + t.retraitGauche + (z.w - t.retraitGauche) * 0.5f + e.panX), cy = static_cast<double>(z.y + tete + (z.h - tete - pied) * 0.5f + e.panY);
 				const double mx = static_cast<double>(X0 + X1) * 0.5, my = static_cast<double>(Y0 + Y1) * 0.5;
 				auto P = [=](double xd, double yd) {
 					return NkVec2{static_cast<float32>(cx + (xd - mx) * s), static_cast<float32>(cy - (yd - my) * s)};
@@ -629,13 +716,17 @@ namespace nkentseu {
 				Chaine(p, lx, true, bas + 26.f, P, cote);
 				Chaine(p, ly, false, gauche - 26.f, P, cote);
 				const float32 lh2 = p.Hauteur();
-				p.Texte(z.x + 14.f, z.y + 8.f, e.doc.titre.Empty() ? NkString("Plan sans titre") : e.doc.titre, encre);
-				p.Texte(z.x + 14.f, z.y + 8.f + lh2 + 2.f, NkString("Plan de masse · rue côté ") + cote4, doux);
+				// (25/12, dispositions) la tête et le pied se taisent quand la disposition les écrit ailleurs
+				if (!t.sansTete) {
+					p.Texte(z.x + 14.f, z.y + 8.f, e.doc.titre.Empty() ? NkString("Plan sans titre") : e.doc.titre, encre);
+					p.Texte(z.x + 14.f, z.y + 8.f + lh2 + 2.f, NkString("Plan de masse · rue côté ") + cote4, doux);
+				}
 				const nk_int64 aireTerrain = 4 * tr.largeur * tr.profondeur;
-				p.Texte(z.x + 14.f, z.y + z.h - lh2 - 8.f,
-						NkString("Terrain : ") + NkPlanAppMetres(tr.largeur) + " × " + NkPlanAppMetres(tr.profondeur) + " m = " + plan::NkPlanQuartsFr(aireTerrain) +
-							" m² · emprise au sol (nu extérieur) : " + plan::NkPlanQuartsFr(e.empriseTotale) + " m² · CES : " + NkPlanAppMetres(e.ces),
-						encre);
+				if (!t.sansPied)
+					p.Texte(z.x + 14.f, z.y + z.h - lh2 - 8.f,
+							NkString("Terrain : ") + NkPlanAppMetres(tr.largeur) + " × " + NkPlanAppMetres(tr.profondeur) + " m = " + plan::NkPlanQuartsFr(aireTerrain) +
+								" m² · emprise au sol (nu extérieur) : " + plan::NkPlanQuartsFr(e.empriseTotale) + " m² · CES : " + NkPlanAppMetres(e.ces),
+							encre);
 			}
 
 			// ── LE VOLUME : les facettes de la maquette, gardées tant que le document ne change pas ─────────────────
@@ -777,7 +868,7 @@ namespace nkentseu {
 				}
 			}
 
-			/// (24/12, nkplan-2, lot 2) LE PAS DE LA SOURIS SUIT LE ZOOM : le plus petit des pas usuels (5 cm, 10 cm, 25 cm,
+			/// (24/12, lot 2) LE PAS DE LA SOURIS SUIT LE ZOOM : le plus petit des pas usuels (5 cm, 10 cm, 25 cm,
 			/// 50 cm, 1 m), au moins « minimum », qui mesure 2 px à l'écran. Au pas fixe de 5 cm, un pixel valait plus d'un pas
 			/// dès 20 px par mètre (la vue d'un niveau étalé) : la valeur arrondie sautait d'un pas selon le demi-pixel, la
 			/// souris ne pouvait pas viser 0,50 m. À 2 px le pas, l'erreur d'un demi-pixel reste sous le demi-pas.
@@ -792,6 +883,19 @@ namespace nkentseu {
 			nk_int64 PixelsEnUnites(double px, const NkPlanAppCadrage &c, nk_int64 pas) {
 				const double unites = px / c.s * 0.5;
 				return plan::NkPlanArrondi(unites / static_cast<double>(pas)) * pas;
+			}
+			/// (25/12, lot 3) Le centre visé le long d'un mur (unités, au pas des ouvertures) : y pour un mur vertical, x
+			/// sinon. Le clic et le fantôme le lisent ici tous les deux.
+			nk_int64 CentreVise(const NkPlanAppCadrage &c, const NkPlanAppMur &m, float32 sx, float32 sy) {
+				const double le = m.sens == plan::NkPlanSens::NK_V ? c.my - (static_cast<double>(sy) - c.cy) / c.s : c.mx + (static_cast<double>(sx) - c.cx) / c.s;
+				const nk_int64 pas = PasSouris(c, NK_PLAN_APP_PAS_OUVERTURE);
+				return plan::NkPlanArrondi(le * 0.5 / static_cast<double>(pas)) * pas;
+			}
+			/// (25/12, lot 3) Un point de l'écran en unités du plan, chaque coordonnée arrondie au pas.
+			void PointEnUnites(float32 x, float32 y, const NkPlanAppCadrage &c, nk_int64 pas, nk_int64 &ux, nk_int64 &uy) {
+				const double xd = c.mx + (static_cast<double>(x) - c.cx) / c.s, yd = c.my - (static_cast<double>(y) - c.cy) / c.s;
+				ux = plan::NkPlanArrondi(xd * 0.5 / static_cast<double>(pas)) * pas;
+				uy = plan::NkPlanArrondi(yd * 0.5 / static_cast<double>(pas)) * pas;
 			}
 			/// « -0.5 », « +1 », « 2,25 » : des mètres signés ; faux si le texte n'est pas un nombre.
 			bool LireMetres(const NkString &s, double &v) {
@@ -833,11 +937,11 @@ namespace nkentseu {
 			emp.Remettre();
 			Pinceau p{ui.DL(), emp, ui.font};
 			// la souris : molette = zoom autour du centre, glisser = déplacer (seulement si le geste commence dans la vue)
-			// (24/12, nkplan-2) SAUF SUR UN MUR : l'appui à 6 px d'un bord de pièce saisit ce mur ; le glisser le promène au
+			// (24/12) SAUF SUR UN MUR : l'appui à 6 px d'un bord de pièce saisit ce mur ; le glisser le promène au
 			// pas de 5 cm (surligné, le déplacement écrit) ; le relâchement l'applique par la porte NkPlanAppDeplacerMur
 			// (pièces voisines, portes, fenêtres et cotes suivent ; la maquette 3D est refaite). Le cadrage lu ici est celui
 			// de l'image précédente, posé par le dessin du niveau.
-			// (24/12, nkplan-2, lot 2) L'OUTIL CHOISI au panneau : Sélection (un mur glissé comme avant ; l'appui DANS une
+			// (24/12, lot 2) L'OUTIL CHOISI au panneau : Sélection (un mur glissé comme avant ; l'appui DANS une
 			// pièce, loin de ses murs, la saisit tout entière : elle se promène au pas de la souris, et le relâchement
 			// l'applique par NkPlanAppDeplacerPiece) ; Porte et Fenêtre (le clic sur un mur y pose une porte de 0,90 m ou
 			// une fenêtre de 1,20 m, centrée au pas de 10 cm au moins) ; Gomme (le clic sur une porte ou une fenêtre la
@@ -847,13 +951,42 @@ namespace nkentseu {
 			const float32 sx = ui.input.mousePos.x, sy = ui.input.mousePos.y;
 			const NkPlanAppOutil outil = e.outil;
 			const bool selection = outil == NkPlanAppOutil::NK_PlanAppOutil_Selection, gomme = outil == NkPlanAppOutil::NK_PlanAppOutil_Gomme;
+			// (25/12, lot 3) l'outil Pièce : l'appui hors des pièces commence un rectangle, le relâchement l'ajoute
+			const bool outilPiece = outil == NkPlanAppOutil::NK_PlanAppOutil_Piece;
+			const bool ouvrant = outil == NkPlanAppOutil::NK_PlanAppOutil_Porte || outil == NkPlanAppOutil::NK_PlanAppOutil_Fenetre;
 			e.survol = NkPlanAppMur();
 			e.ouvertureSurvol = NkPlanAppOuverture();
-			if (niveauVu && dedans && !e.glisseMur && !e.glissePiece && !e.glisse2D) {
-				if (gomme)
-					(void)NkPlanAppOuvertureSousPoint(e, sx, sy, e.ouvertureSurvol);
-				else
+			e.pieceSurvol = -1;
+			if (niveauVu && dedans && !e.glisseMur && !e.glissePiece && !e.glisse2D && !e.tracePiece) {
+				// (25/12, lot 3) la gomme vise une ouverture, sinon la pièce sous la souris ; l'outil Pièce ne vise rien.
+				// Avant : if (gomme) ouverture ; else mur (l'outil Pièce aurait surligné les murs).
+				if (gomme) {
+					// une pièce n'est visée que loin de ses murs : un clic de gomme sur un mur sans ouverture ne retire
+					// rien (le banc « outil_debranche » a vu l'escalier retiré par un clic sur son mur est)
+					NkPlanAppMur mur;
+					if (!NkPlanAppOuvertureSousPoint(e, sx, sy, e.ouvertureSurvol) && !NkPlanAppMurSousPoint(e, sx, sy, mur))
+						e.pieceSurvol = NkPlanAppPieceSousPoint(e, sx, sy);
+				} else if (!outilPiece) {
 					(void)NkPlanAppMurSousPoint(e, sx, sy, e.survol);
+				}
+			}
+			// (25/12, lot 3) le FANTÔME : avec Porte ou Fenêtre, le mur visé montre l'ouverture que le clic poserait, à sa
+			// place exacte, et dit si elle serait acceptée (les mêmes règles que la pose, NkPlanAppOuvertureAdmise)
+			e.fantome = false;
+			e.fantomeAdmis = false;
+			e.fantomeRaison = NkString();
+			// après une pose, la pause dure tant que la souris reste à 3 px du clic (défaut vu dans le banc 12 : la porte
+			// à peine posée était jugée par le fantôme, « Refusé » rouge écrit dessus)
+			if (e.fantomeEnPause) {
+				const float32 ddx = sx - e.pauseX, ddy = sy - e.pauseY;
+				if (ddx * ddx + ddy * ddy > 9.f || !ouvrant)
+					e.fantomeEnPause = false;
+			}
+			if (ouvrant && e.survol.trouve && e.cadrage.valide && e.cadrage.s > 0.0 && !NkPlanAppFantomeDebranche() && !e.fantomeEnPause) {
+				e.fantome = true;
+				e.fantomeMur = e.survol;
+				e.fantomeLe = CentreVise(e.cadrage, e.survol, sx, sy);
+				e.fantomeAdmis = NkPlanAppOuvertureAdmise(e, outil == NkPlanAppOutil::NK_PlanAppOutil_Porte, e.survol.sens, e.survol.pos, e.fantomeLe, &e.fantomeRaison);
 			}
 			if (ui.input.mouseClicked[0] && dedans) {
 				const nk_int32 piece = (niveauVu && selection && !e.survol.trouve) ? NkPlanAppPieceSousPoint(e, sx, sy) : -1;
@@ -869,14 +1002,21 @@ namespace nkentseu {
 					e.departX = sx;
 					e.departY = sy;
 					e.deltaPX = e.deltaPY = 0;
-				} else if (!selection && !gomme && e.survol.trouve && e.cadrage.valide && e.cadrage.s > 0.0) {
+				// (25/12, lot 3) seuls Porte et Fenêtre posent une ouverture ; avant : « !selection && !gomme »
+				// } else if (!selection && !gomme && e.survol.trouve && e.cadrage.valide && e.cadrage.s > 0.0) {
+				} else if (ouvrant && e.survol.trouve && e.cadrage.valide && e.cadrage.s > 0.0) {
 					// le long du mur, la coordonnée visée (unités), arrondie au pas : y pour un mur vertical, x sinon
-					const NkPlanAppCadrage &c = e.cadrage;
-					const double le = e.survol.sens == plan::NkPlanSens::NK_V ? c.my - (static_cast<double>(sy) - c.cy) / c.s
-																				 : c.mx + (static_cast<double>(sx) - c.cx) / c.s;
-					const nk_int64 pas = PasSouris(c, NK_PLAN_APP_PAS_OUVERTURE);
-					const nk_int64 l = plan::NkPlanArrondi(le * 0.5 / static_cast<double>(pas)) * pas;
+					// (25/12, lot 3) par CentreVise, que le fantôme lit aussi ; avant, le calcul était écrit ici :
+					//   const double le = sens V ? c.my - (sy - c.cy) / c.s : c.mx + (sx - c.cx) / c.s;
+					//   const nk_int64 pas = PasSouris(c, NK_PLAN_APP_PAS_OUVERTURE);
+					//   const nk_int64 l = plan::NkPlanArrondi(le * 0.5 / pas) * pas;
+					const nk_int64 l = CentreVise(e.cadrage, e.survol, sx, sy);
 					const NkPlanAppMur m = e.survol;
+					if (!NkPlanAppFantomeSansPause()) {
+						e.fantomeEnPause = true; // le fantôme se tait jusqu'au prochain mouvement de la souris
+						e.pauseX = sx;
+						e.pauseY = sy;
+					}
 					if (outil == NkPlanAppOutil::NK_PlanAppOutil_Porte)
 						(void)NkPlanAppAjouterPorte(e, m.sens, m.pos, l);
 					else
@@ -885,13 +1025,26 @@ namespace nkentseu {
 					const NkPlanAppOuverture o = e.ouvertureSurvol;
 					e.ouvertureSurvol = NkPlanAppOuverture(); // l'indice ne vaut plus rien après le retrait
 					(void)NkPlanAppRetirerOuverture(e, o);
+				} else if (gomme && e.pieceSurvol >= 0) {
+					// (25/12, lot 3) la gomme dans une pièce, loin de ses ouvertures : la pièce est retirée
+					const nk_size q = static_cast<nk_size>(e.pieceSurvol);
+					e.pieceSurvol = -1; // le rang ne vaut plus rien après le retrait
+					(void)NkPlanAppRetirerPiece(e, q);
+				} else if (outilPiece && niveauVu && e.cadrage.valide && e.cadrage.s > 0.0 && NkPlanAppPieceSousPoint(e, sx, sy) < 0) {
+					// (25/12, lot 3) l'outil Pièce hors des pièces : un rectangle commence, au pas de la souris
+					e.tracePiece = true;
+					PointEnUnites(sx, sy, e.cadrage, PasSouris(e.cadrage, NK_PLAN_APP_PAS_MUR), e.traceX0, e.traceY0);
+					e.traceX1 = e.traceX0;
+					e.traceY1 = e.traceY0;
 				} else {
 					e.glisse2D = true;
 				}
 			}
+			if (e.tracePiece && e.cadrage.valide && e.cadrage.s > 0.0)
+				PointEnUnites(sx, sy, e.cadrage, PasSouris(e.cadrage, NK_PLAN_APP_PAS_MUR), e.traceX1, e.traceY1);
 			if (e.glisseMur && e.cadrage.valide && e.cadrage.s > 0.0) {
 				// l'écran en unités : un pixel vaut 1 / s demi-unités ; l'axe y de l'écran descend, celui du plan monte
-				// (nkplan-2, lot 2) au pas de la souris (5 cm, plus gros si le zoom le demande), plus au pas fixe :
+				// (24/12, lot 2) au pas de la souris (5 cm, plus gros si le zoom le demande), plus au pas fixe :
 				//   const double pas = static_cast<double>(NK_PLAN_APP_PAS_MUR);
 				//   e.deltaMur = plan::NkPlanArrondi(unites / pas) * NK_PLAN_APP_PAS_MUR;
 				const double px = e.saisi.sens == plan::NkPlanSens::NK_V ? static_cast<double>(sx - e.departX) : -static_cast<double>(sy - e.departY);
@@ -915,6 +1068,13 @@ namespace nkentseu {
 					e.glissePiece = false;
 					(void)NkPlanAppDeplacerPiece(e, q, dx, dy);
 				}
+				if (e.tracePiece) {
+					// (25/12, lot 3) le rectangle tracé devient une pièce (les refus sont dits par la porte)
+					const nk_int64 x0 = e.traceX0, y0 = e.traceY0, x1 = e.traceX1, y1 = e.traceY1;
+					e.tracePiece = false;
+					if (x0 != x1 && y0 != y1)
+						(void)NkPlanAppAjouterPiece(e, x0, y0, x1, y1);
+				}
 				e.glisseMur = false;
 				e.deltaMur = 0;
 				e.glissePiece = false;
@@ -933,7 +1093,7 @@ namespace nkentseu {
 			}
 			e.cadrage.valide = false; // le dessin du niveau le repose ; le plan de masse ne se vise pas à la souris
 			if (!niveauVu)
-				DessinerMasse(p, zone, e);
+				DessinerMasse(p, zone, e, t); // (25/12, dispositions) avant : DessinerMasse(p, zone, e);
 			else
 				DessinerNiveau(p, zone, e, t);
 		}
@@ -1055,7 +1215,7 @@ namespace nkentseu {
 			}
 			if (point == tout.Length())
 				return false;
-			// (nkplan-2, lot 2) « <pièce>.centre[/x<±m>][/y<±m>] » : le centre de son premier rectangle, décalé
+			// (24/12, lot 2) « <pièce>.centre[/x<±m>][/y<±m>] » : le centre de son premier rectangle, décalé
 			const NkString suite = tout.SubStr(point + 1);
 			if (suite.Length() >= 6 && suite.SubStr(0, 6) == "centre") {
 				double dxm = 0.0, dym = 0.0;
@@ -1255,11 +1415,14 @@ namespace nkentseu {
 			}
 			p.dl.PopClipRect();
 			const float32 lh = p.Hauteur();
-			p.Texte(zone.x + 12.f, zone.y + 8.f, NkString("Volume"), t.texte);
-			p.Texte(zone.x + 12.f, zone.y + zone.h - lh - 8.f,
-					NkString::Format("%d boîtes · %d solides · acrotères %.2f m³ · glisser : tourner · molette : rapprocher",
-									 static_cast<int>(e.maquette.boites.Size()), static_cast<int>(e.solides), e.volumeAcrotere),
-					t.texteDoux);
+			// (25/12, dispositions) la tête et le pied se taisent quand la disposition les écrit ailleurs
+			if (!t.sansTete)
+				p.Texte(zone.x + 12.f, zone.y + 8.f, NkString("Volume"), t.texte);
+			if (!t.sansPied)
+				p.Texte(zone.x + 12.f, zone.y + zone.h - lh - 8.f,
+						NkString::Format("%d boîtes · %d solides · acrotères %.2f m³ · glisser : tourner · molette : rapprocher",
+										 static_cast<int>(e.maquette.boites.Size()), static_cast<int>(e.solides), e.volumeAcrotere),
+						t.texteDoux);
 		}
 
 	} // namespace planapp

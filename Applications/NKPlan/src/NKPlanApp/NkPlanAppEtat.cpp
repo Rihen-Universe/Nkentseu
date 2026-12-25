@@ -35,13 +35,13 @@ namespace nkentseu {
 				if (d.version < 3)
 					d.version = 3;
 			}
-			/// (24/12, nkplan-2) Garde le document tel qu'il est, juste AVANT un changement accepté (pour Ctrl+Z).
+			/// (24/12) Garde le document tel qu'il est, juste AVANT un changement accepté (pour Ctrl+Z).
 			void Memoriser(NkPlanAppEtat &e) {
 				if (e.annulations.Size() >= NK_PLAN_APP_ANNULATIONS_MAX)
 					e.annulations.Erase(e.annulations.Begin());
 				e.annulations.PushBack(e.doc);
 			}
-			/// (24/12, nkplan-2) La contre-épreuve de l'application nommée (NK_PLAN_APP_MUTATION), lue une fois.
+			/// (24/12) La contre-épreuve de l'application nommée (NK_PLAN_APP_MUTATION), lue une fois.
 			bool MutationApp(const char *nom) {
 				static const NkString m = []() {
 					const char *v = env::GetEnvVar("NK_PLAN_APP_MUTATION");
@@ -49,7 +49,7 @@ namespace nkentseu {
 				}();
 				return m == nom;
 			}
-			/// (24/12, nkplan-2) Vrai sous la contre-épreuve « annuler_debranche » : Ctrl+Z ne fait rien.
+			/// (24/12) Vrai sous la contre-épreuve « annuler_debranche » : Ctrl+Z ne fait rien.
 			bool AnnulerDebranche() {
 				static const bool debranche = []() {
 					const char *v = env::GetEnvVar("NK_PLAN_APP_MUTATION");
@@ -86,6 +86,14 @@ namespace nkentseu {
 			return debranche;
 		}
 
+		bool NkPlanAppFantomeDebranche() {
+			return MutationApp("fantome_debranche");
+		}
+
+		bool NkPlanAppFantomeSansPause() {
+			return MutationApp("fantome_sans_pause");
+		}
+
 		bool NkPlanAppEnregistrerDebranche() {
 			static const bool debranche = []() {
 				const char *v = env::GetEnvVar("NK_PLAN_APP_MUTATION");
@@ -94,7 +102,7 @@ namespace nkentseu {
 			return debranche;
 		}
 
-		// ── LE MUR GLISSÉ À LA SOURIS (24/12, nkplan-2) ─────────────────────────────────────────────────────────────
+		// ── LE MUR GLISSÉ À LA SOURIS (24/12) ─────────────────────────────────────────────────────────────
 		namespace {
 			/// Le bord d'un rectangle sur la ligne (sens, pos) : son étendue [r0, r1] le long de la ligne ; faux s'il n'y est pas.
 			/// « cote » : 0 pour le petit bord (x0 ou y0), 1 pour le grand (x1 ou y1).
@@ -238,7 +246,7 @@ namespace nkentseu {
 			return true;
 		}
 
-		// ── LA PIÈCE GLISSÉE, LES PORTES ET FENÊTRES POSÉES OU RETIRÉES (24/12, nkplan-2) ─────────────────────────────
+		// ── LA PIÈCE GLISSÉE, LES PORTES ET FENÊTRES POSÉES OU RETIRÉES (24/12) ─────────────────────────────
 		namespace {
 			/// « +1,25 » ou « -0,50 » : des unités en mètres, au centimètre, virgule française, signe toujours écrit.
 			NkString MetresSignes(nk_int64 u) {
@@ -310,7 +318,8 @@ namespace nkentseu {
 					continue;
 				for (nk_size k = 0; k < q.rects.Size(); ++k)
 					for (nk_size l = 0; l < n.pieces[j].rects.Size(); ++l)
-						if (Chevauchent(q.rects[k], n.pieces[j].rects[l])) {
+						// (25/12, lot 3) contre-épreuve « chevauchement_admis » : le refus sauté, le banc du refus doit rougir
+						if (Chevauchent(q.rects[k], n.pieces[j].rects[l]) && !MutationApp("chevauchement_admis")) {
 							e.message = NkString("Refusé : « ") + q.nom + " » chevaucherait « " + n.pieces[j].nom + " ».";
 							return false;
 						}
@@ -349,18 +358,42 @@ namespace nkentseu {
 			return true;
 		}
 
+		bool NkPlanAppOuvertureAdmise(const NkPlanAppEtat &e, bool porte, plan::NkPlanSens sens, nk_int64 pos, nk_int64 le, NkString *raison) {
+			if (raison)
+				*raison = NkString();
+			const plan::NkPlanNiveau *nv = NkPlanAppNiveau(e);
+			if (!nv)
+				return false;
+			const plan::NkPlanNiveau &n = *nv;
+			const nk_int64 w = porte ? NK_PLAN_APP_PORTE_LARGEUR : NK_PLAN_APP_FENETRE_LARGEUR, de = le - w / 2, a = le + w / 2;
+			const nk_int32 ia = PieceDuCote(n, sens, pos, de, a, true), ib = PieceDuCote(n, sens, pos, de, a, false);
+			NkString r;
+			if (porte && ia < 0 && ib < 0)
+				r = NkString("Refusé : aucun bord de pièce ici ne porte une porte de 0,90 m entière.");
+			else if (!porte && (ia >= 0) == (ib >= 0))
+				r = ia >= 0 ? NkString("Refusé : une fenêtre se pose sur un mur extérieur (une pièce de chaque côté ici).")
+							: NkString("Refusé : aucun bord de pièce ici ne porte une fenêtre de 1,20 m entière.");
+			else if (OuvertureMord(n, sens, pos, de, a))
+				r = porte ? NkString("Refusé : la porte mordrait sur une autre porte ou fenêtre de ce mur.")
+						  : NkString("Refusé : la fenêtre mordrait sur une autre porte ou fenêtre de ce mur.");
+			if (raison)
+				*raison = r;
+			return r.Empty();
+		}
+
 		bool NkPlanAppAjouterPorte(NkPlanAppEtat &e, plan::NkPlanSens sens, nk_int64 pos, nk_int64 le) {
 			if (MutationApp("outil_debranche") || !NkPlanAppNiveau(e))
 				return false;
 			const plan::NkPlanNiveau &n = *NkPlanAppNiveau(e);
 			const nk_int64 w = NK_PLAN_APP_PORTE_LARGEUR, de = le - w / 2, a = le + w / 2;
 			const nk_int32 ia = PieceDuCote(n, sens, pos, de, a, true), ib = PieceDuCote(n, sens, pos, de, a, false);
-			if (ia < 0 && ib < 0) {
-				e.message = NkString("Refusé : aucun bord de pièce ici ne porte une porte de 0,90 m entière.");
-				return false;
-			}
-			if (OuvertureMord(n, sens, pos, de, a)) {
-				e.message = NkString("Refusé : la porte mordrait sur une autre porte ou fenêtre de ce mur.");
+			// (25/12, lot 3) les refus sont dans NkPlanAppOuvertureAdmise, que le fantôme sous la souris lit aussi (un seul
+			// site pour la règle). Avant, ici :
+			//   if (ia < 0 && ib < 0) { e.message = "Refusé : aucun bord de pièce ici ne porte une porte de 0,90 m entière."; return false; }
+			//   if (OuvertureMord(n, sens, pos, de, a)) { e.message = "Refusé : la porte mordrait sur ..."; return false; }
+			NkString refus;
+			if (!NkPlanAppOuvertureAdmise(e, true, sens, pos, le, &refus)) {
+				e.message = refus;
 				return false;
 			}
 			plan::NkPlanPorte p;
@@ -387,13 +420,13 @@ namespace nkentseu {
 			const plan::NkPlanNiveau &n = *NkPlanAppNiveau(e);
 			const nk_int64 w = NK_PLAN_APP_FENETRE_LARGEUR, de = le - w / 2, a = le + w / 2;
 			const nk_int32 ia = PieceDuCote(n, sens, pos, de, a, true), ib = PieceDuCote(n, sens, pos, de, a, false);
-			if ((ia >= 0) == (ib >= 0)) {
-				e.message = ia >= 0 ? NkString("Refusé : une fenêtre se pose sur un mur extérieur (une pièce de chaque côté ici).")
-									: NkString("Refusé : aucun bord de pièce ici ne porte une fenêtre de 1,20 m entière.");
-				return false;
-			}
-			if (OuvertureMord(n, sens, pos, de, a)) {
-				e.message = NkString("Refusé : la fenêtre mordrait sur une autre porte ou fenêtre de ce mur.");
+			// (25/12, lot 3) les refus sont dans NkPlanAppOuvertureAdmise (lue aussi par le fantôme). Avant, ici :
+			//   if ((ia >= 0) == (ib >= 0)) { e.message = ia >= 0 ? "Refusé : une fenêtre se pose sur un mur extérieur ..."
+			//                                                     : "Refusé : aucun bord de pièce ici ne porte une fenêtre ..."; return false; }
+			//   if (OuvertureMord(n, sens, pos, de, a)) { e.message = "Refusé : la fenêtre mordrait sur ..."; return false; }
+			NkString refus;
+			if (!NkPlanAppOuvertureAdmise(e, false, sens, pos, le, &refus)) {
+				e.message = refus;
 				return false;
 			}
 			plan::NkPlanFenetre f;
@@ -428,6 +461,101 @@ namespace nkentseu {
 			e.modifie = true;
 			NkPlanAppReconstruire(e);
 			e.message = o.porte ? NkString("Porte retirée.") : NkString("Fenêtre retirée.");
+			return true;
+		}
+
+		// ── LA PIÈCE AJOUTÉE OU RETIRÉE À LA SOURIS (25/12, lot 3) ─────────────────────────────────────────────────────
+		namespace {
+			/// « 3,00 » : des unités positives en mètres, au centimètre, virgule française.
+			NkString Metres(nk_int64 u) {
+				const nk_int64 cm = (u + 50) / 100;
+				return NkString::Format("%lld,%02lld", static_cast<long long>(cm / 100), static_cast<long long>(cm % 100));
+			}
+		} // namespace
+
+		bool NkPlanAppAjouterPiece(NkPlanAppEtat &e, nk_int64 x0, nk_int64 y0, nk_int64 x1, nk_int64 y1) {
+			if (MutationApp("pieces_debranchees") || !NkPlanAppNiveau(e))
+				return false;
+			const plan::NkPlanNiveau &n = *NkPlanAppNiveau(e);
+			plan::NkPlanRect r;
+			r.x0 = x0 < x1 ? x0 : x1;
+			r.x1 = x0 < x1 ? x1 : x0;
+			r.y0 = y0 < y1 ? y0 : y1;
+			r.y1 = y0 < y1 ? y1 : y0;
+			if (r.x1 - r.x0 < NK_PLAN_APP_COTE_MIN || r.y1 - r.y0 < NK_PLAN_APP_COTE_MIN) {
+				e.message = NkString("Refusé : une pièce fait au moins 0,50 m de côté.");
+				return false;
+			}
+			for (nk_size j = 0; j < n.pieces.Size(); ++j)
+				for (nk_size l = 0; l < n.pieces[j].rects.Size(); ++l)
+					if (Chevauchent(r, n.pieces[j].rects[l])) {
+						e.message = NkString("Refusé : la nouvelle pièce chevaucherait « ") + n.pieces[j].nom + " ».";
+						return false;
+					}
+			// le premier « p<N> » que le niveau n'emploie pas
+			nk_int32 numero = 1;
+			for (;; ++numero) {
+				const NkString id = NkString::Format("p%d", static_cast<int>(numero));
+				bool pris = false;
+				for (nk_size j = 0; j < n.pieces.Size() && !pris; ++j)
+					pris = n.pieces[j].id == id;
+				if (!pris)
+					break;
+			}
+			plan::NkPlanPiece q;
+			q.id = NkString::Format("p%d", static_cast<int>(numero));
+			q.type = "autre";
+			q.nom = NkString::Format("Pièce %d", static_cast<int>(numero));
+			q.rects.PushBack(r);
+			Memoriser(e);
+			NiveauMontre(e)->pieces.PushBack(q);
+			e.modifie = true;
+			NkPlanAppReconstruire(e);
+			e.message = NkString("« ") + q.nom + " » ajoutée (" + Metres(r.x1 - r.x0) + " m × " + Metres(r.y1 - r.y0) + " m).";
+			return true;
+		}
+
+		bool NkPlanAppRetirerPiece(NkPlanAppEtat &e, nk_size indice) {
+			if (MutationApp("pieces_debranchees") || !NkPlanAppNiveau(e))
+				return false;
+			const plan::NkPlanNiveau &n = *NkPlanAppNiveau(e);
+			if (indice >= n.pieces.Size())
+				return false;
+			const NkString id = n.pieces[indice].id, nom = n.pieces[indice].nom;
+			for (nk_size j = 0; j < n.pieces.Size(); ++j)
+				if (j != indice && n.pieces[j].chambre == id) {
+					e.message = NkString("Refusé : « ") + n.pieces[j].nom + " » dépend de « " + nom + " » (à retirer d'abord).";
+					return false;
+				}
+			plan::NkPlanNiveau m = n; // une copie : le document ne change que si tout est fait
+			nk_int32 portes = 0, fenetres = 0;
+			for (nk_size i = m.portes.Size(); i-- > 0;)
+				if (m.portes[i].a == id || m.portes[i].b == id) {
+					m.portes.Erase(m.portes.Begin() + i);
+					++portes;
+				}
+			for (nk_size i = m.fenetres.Size(); i-- > 0;)
+				if (m.fenetres[i].piece == id) {
+					m.fenetres.Erase(m.fenetres.Begin() + i);
+					++fenetres;
+				}
+			for (nk_size i = m.pleins.Size(); i-- > 0;)
+				if (m.pleins[i].piece == id)
+					m.pleins.Erase(m.pleins.Begin() + i);
+			for (nk_size i = m.sansMur.Size(); i-- > 0;)
+				if (m.sansMur[i].a == id || m.sansMur[i].b == id)
+					m.sansMur.Erase(m.sansMur.Begin() + i);
+			for (nk_size i = m.murets.Size(); i-- > 0;)
+				if (m.murets[i].a == id || m.murets[i].b == id)
+					m.murets.Erase(m.murets.Begin() + i);
+			m.pieces.Erase(m.pieces.Begin() + indice);
+			Memoriser(e);
+			*NiveauMontre(e) = m;
+			e.modifie = true;
+			NkPlanAppReconstruire(e);
+			e.message = NkString("« ") + nom + " » retirée (" + NkString::Format("%d porte%s, %d fenêtre%s", static_cast<int>(portes), portes > 1 ? "s" : "",
+																				 static_cast<int>(fenetres), fenetres > 1 ? "s" : "") +
+						" avec elle).";
 			return true;
 		}
 
@@ -472,11 +600,11 @@ namespace nkentseu {
 			e.chemin = chemin;
 			e.ouvert = true;
 			e.modifie = false;
-			e.annulations.Clear(); // (nkplan-2) on n'annule pas vers un autre fichier
+			e.annulations.Clear(); // (24/12) on n'annule pas vers un autre fichier
 			e.glisseMur = false;
 			e.survol = NkPlanAppMur();
 			e.saisi = NkPlanAppMur();
-			e.glissePiece = false; // (nkplan-2, lot 2) plus rien n'est tenu dans un autre fichier
+			e.glissePiece = false; // (24/12, lot 2) plus rien n'est tenu dans un autre fichier
 			e.deltaPX = e.deltaPY = 0;
 			e.ouvertureSurvol = NkPlanAppOuverture();
 			e.batiment = 0;
