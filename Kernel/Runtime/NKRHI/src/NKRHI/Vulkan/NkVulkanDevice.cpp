@@ -219,8 +219,13 @@ namespace nkentseu {
 		uint32_t layerCount;
 		vkEnumerateInstanceLayerProperties(&layerCount, nullptr);
 
-		std::vector<VkLayerProperties> availableLayers(layerCount);
-		vkEnumerateInstanceLayerProperties(&layerCount, availableLayers.data());
+		// (25/12/2026) Le conteneur maison, comme les autres listes du fichier : std::vector n'avait pas son
+		// en-tête <vector> (il n'arrivait que par une inclusion transitive) et la bibliothèque standard n'a pas
+		// sa place dans le code Nkentseu. Avant :
+		//   std::vector<VkLayerProperties> availableLayers(layerCount);
+		//   vkEnumerateInstanceLayerProperties(&layerCount, availableLayers.data());
+		NkVector<VkLayerProperties> availableLayers(layerCount);
+		vkEnumerateInstanceLayerProperties(&layerCount, availableLayers.Data());
 
 		for (const auto &layer : availableLayers) {
 			logger.Info("{0}", layer.layerName);
