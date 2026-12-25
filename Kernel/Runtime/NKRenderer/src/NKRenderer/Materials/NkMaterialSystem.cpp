@@ -50,7 +50,7 @@ namespace nkentseu {
 			//   binding 4 = normal sampled texture
 			//   binding 5 = orm sampled texture
 			//   binding 6 = emissive sampled texture
-			// NK_ALL_GRAPHICS est dans ::nkentseu::NkShaderStage (RHI), pas dans
+			// NK_SLStage_All_Graphics est dans ::nkentseu::NkShaderStage (RHI), pas dans
 			// renderer::NkShaderStage. Qualification explicite pour eviter l'ambiguite.
 			using RHIStage = ::nkentseu::NkShaderStage;
 			// Binding 8 pour l'UBO materiau : binding=4 collide avec texNormal
@@ -60,13 +60,13 @@ namespace nkentseu {
 			//                   3=albedo, 4=normal, 5=ORM, 6=emissive texture.
 			// → binding=8 est libre dans les deux namespaces (UBO et texture).
 			NkDescriptorSetLayoutDesc instLayout;
-			instLayout.Add(NK_MATBIND_UBO, NkDescriptorType::NK_UNIFORM_BUFFER, RHIStage::NK_ALL_GRAPHICS)
-				.Add(NK_MATBIND_ALBEDO, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_ALL_GRAPHICS)
-				.Add(NK_MATBIND_NORMAL_OR_MATCAP, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_ALL_GRAPHICS)
-				.Add(NK_MATBIND_ORM, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_ALL_GRAPHICS)
-				.Add(NK_MATBIND_EMISSIVE, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_ALL_GRAPHICS)
+			instLayout.Add(NK_MATBIND_UBO, NkDescriptorType::NK_UNIFORM_BUFFER, RHIStage::NK_SLStage_All_Graphics)
+				.Add(NK_MATBIND_ALBEDO, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_SLStage_All_Graphics)
+				.Add(NK_MATBIND_NORMAL_OR_MATCAP, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_SLStage_All_Graphics)
+				.Add(NK_MATBIND_ORM, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_SLStage_All_Graphics)
+				.Add(NK_MATBIND_EMISSIVE, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_SLStage_All_Graphics)
 				// binding 7 : carte de HAUTEUR du parallax (etape 3, 10 aout).
-				.Add(NK_MATBIND_HEIGHT, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_ALL_GRAPHICS)
+				.Add(NK_MATBIND_HEIGHT, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_SLStage_All_Graphics)
 				// binding 9 : carte de MASQUE des couches (22 aout, LayeredV1).
 				//
 				// ⚠️ CE LAYOUT EST UNIQUE ET PARTAGE PAR TOUS LES ARCHETYPES. Ce
@@ -79,13 +79,13 @@ namespace nkentseu {
 				//
 				// 8 est deja pris par l'UBO materiau ; on saute donc a 9.
 				// (15/12/2026, rendu-tr-socle-7) LiaisonMasqueCouches() = NK_MATBIND_LAYER_MASK (25), 9 sous le mutant
-				.Add(LiaisonMasqueCouches(), NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_ALL_GRAPHICS)
+				.Add(LiaisonMasqueCouches(), NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_SLStage_All_Graphics)
 				// (09/11/2026) binding 31 : la carte de DETAIL (micro-relief tuile), OPT-IN :
 				// toute instance la recoit (la normale plate 1x1 par defaut), seul le PBR la
 				// lit, et seulement quand le dessin en demande (uObj.wetParams.w > 0).
 				// Temoin d'identite : tests/temoin_detail_identite.py (NKCraft, PV3DE, Nogee,
 				// NkAnimaEditor au pixel pres, avant et apres).
-				.Add(NK_MATBIND_DETAIL, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_ALL_GRAPHICS);
+				.Add(NK_MATBIND_DETAIL, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_SLStage_All_Graphics);
 			mInstDescLayout = mDevice->CreateDescriptorSetLayout(instLayout);
 
 			// (09/12/2026) NK_ANISOTROPIE=<2 a 16> : le filtrage anisotrope des cartes de matiere. En trilineaire, un sol vu au

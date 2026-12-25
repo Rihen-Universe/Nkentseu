@@ -256,23 +256,23 @@ namespace nkentseu {
 	}
 
 	void NkVulkanCommandBuffer::PushConstants(NkShaderStage stages, uint32 offset, uint32 size, const void *data) {
-		// Conversion exhaustive : sinon NK_ALL_GRAPHICS (qui inclut GEOMETRY +
+		// Conversion exhaustive : sinon NK_SLStage_All_Graphics (qui inclut GEOMETRY +
 		// TESS_*) ne se traduisait qu'en VERTEX|FRAGMENT, ne matchant pas un
-		// range pipeline declare avec NK_ALL_GRAPHICS -> validation error
+		// range pipeline declare avec NK_SLStage_All_Graphics -> validation error
 		// VUID-vkCmdPushConstants-offset-01796.
 		VkShaderStageFlags vkStages = 0;
 		const uint32 s = (uint32)stages;
-		if (s & (uint32)NkShaderStage::NK_VERTEX)
+		if (s & (uint32)NkShaderStage::NK_SLStage_Vertex)
 			vkStages |= VK_SHADER_STAGE_VERTEX_BIT;
-		if (s & (uint32)NkShaderStage::NK_FRAGMENT)
+		if (s & (uint32)NkShaderStage::NK_SLStage_Fragment)
 			vkStages |= VK_SHADER_STAGE_FRAGMENT_BIT;
-		if (s & (uint32)NkShaderStage::NK_GEOMETRY)
+		if (s & (uint32)NkShaderStage::NK_SLStage_Geometry)
 			vkStages |= VK_SHADER_STAGE_GEOMETRY_BIT;
-		if (s & (uint32)NkShaderStage::NK_TESS_CTRL)
+		if (s & (uint32)NkShaderStage::NK_SLStage_Tess_Ctrl)
 			vkStages |= VK_SHADER_STAGE_TESSELLATION_CONTROL_BIT;
-		if (s & (uint32)NkShaderStage::NK_TESS_EVAL)
+		if (s & (uint32)NkShaderStage::NK_SLStage_Tess_Eval)
 			vkStages |= VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT;
-		if (s & (uint32)NkShaderStage::NK_COMPUTE)
+		if (s & (uint32)NkShaderStage::NK_SLStage_Compute)
 			vkStages |= VK_SHADER_STAGE_COMPUTE_BIT;
 		if (vkStages == 0)
 			vkStages = VK_SHADER_STAGE_ALL;

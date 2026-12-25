@@ -81,9 +81,9 @@ namespace nkentseu {
 			NkDescSetHandle &layout = prep ? mLayoutPrep : mLayoutNiv;
 			if (!layout.IsValid()) {
 				NkDescriptorSetLayoutDesc dl;
-				dl.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+				dl.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 				if (prep)
-					dl.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+					dl.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 				layout = mDevice->CreateDescriptorSetLayout(dl);
 				NkDescSetHandle *jeux = prep ? mJeuxPrep : mJeuxNiv;
 				for (int i = 0; i < kJeux; i++)
@@ -100,7 +100,7 @@ namespace nkentseu {
 				pd.blend = NkBlendDesc::Opaque();
 				pd.debugName = prep ? "PP_SsrPrep" : "PP_SsrNiv";
 				pd.renderPass = rp;
-				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, 32);
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, 32);
 				pd.descriptorSetLayouts.PushBack(layout);
 				pipe = mDevice->CreateGraphicsPipeline(pd);
 				logger.Info("[NkRefletsEcran] pipeline {0} : valide={1}\n", pd.debugName, pipe.IsValid() ? 1 : 0);
@@ -132,7 +132,7 @@ namespace nkentseu {
 			cmd->BindGraphicsPipeline(mPipePrep);
 			cmd->BindDescriptorSet(jeu, 0);
 			const float32 pc[8] = {A, B, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f};
-			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), pc);
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), pc);
 			cmd->Draw(3, 1, 0, 0);
 			return true;
 		}
@@ -152,7 +152,7 @@ namespace nkentseu {
 			cmd->BindGraphicsPipeline(mPipeNiv);
 			cmd->BindDescriptorSet(jeu, 0);
 			const float32 pc[8] = {(float32)largeur, (float32)hauteur, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f};
-			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), pc);
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), pc);
 			cmd->Draw(3, 1, 0, 0);
 			return true;
 		}
@@ -179,8 +179,8 @@ namespace nkentseu {
 			if (!mLayoutPasse.IsValid()) {
 				NkDescriptorSetLayoutDesc dl;
 				for (uint32 b = 0; b < 5u; ++b)
-					dl.Add(b, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
-				dl.Add(5, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+					dl.Add(b, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+				dl.Add(5, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 				mLayoutPasse = mDevice->CreateDescriptorSetLayout(dl);
 				for (int i = 0; i < kJeux && mLayoutPasse.IsValid(); i++) {
 					mJeuxPasse[i] = mDevice->AllocateDescriptorSet(mLayoutPasse);

@@ -283,7 +283,7 @@ void main() {
 			// ── Descriptor set layout : 1 sampler combine pour la texture d'entree ──
 			// Utilise par bloom_down, bloom_up, ssao, fxaa.
 			NkDescriptorSetLayoutDesc layout;
-			layout.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+			layout.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 			mInputTexLayout = mDevice->CreateDescriptorSetLayout(layout);
 			mInputTexSet = mDevice->AllocateDescriptorSet(mInputTexLayout);
 			mBlitTexSet = mDevice->AllocateDescriptorSet(mInputTexLayout);
@@ -302,11 +302,11 @@ void main() {
 			//   - binding 3 = uColorLUT (Phase L : 3D LUT cinema grading)
 			//   - binding 4 = uAvgLuma  (Phase L V1 : luminance moyenne 1x1 mesuree)
 			NkDescriptorSetLayoutDesc tonelay;
-			tonelay.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
-			tonelay.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
-			tonelay.Add(2, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
-			tonelay.Add(3, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
-			tonelay.Add(4, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+			tonelay.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			tonelay.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			tonelay.Add(2, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			tonelay.Add(3, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			tonelay.Add(4, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 			mToneLayout = mDevice->CreateDescriptorSetLayout(tonelay);
 			mToneSet = mDevice->AllocateDescriptorSet(mToneLayout);
 
@@ -315,9 +315,9 @@ void main() {
 			// (scene + halo), pas sur la scene seule — sinon elle ne voit jamais
 			// le halo qu'elle amplifie ensuite.
 			NkDescriptorSetLayoutDesc aelay;
-			aelay.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
-			aelay.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
-			aelay.Add(2, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+			aelay.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			aelay.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			aelay.Add(2, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 			mAutoExpLayout = mDevice->CreateDescriptorSetLayout(aelay);
 			for (int i = 0; i < kAutoExpDescSets; i++)
 				mAutoExpSets[i] = mDevice->AllocateDescriptorSet(mAutoExpLayout);
@@ -325,15 +325,15 @@ void main() {
 
 			// ── TAA : layout 3 samplers (courant LDR + historique + profondeur) ──
 			NkDescriptorSetLayoutDesc taalay;
-			taalay.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
-			taalay.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
-			taalay.Add(2, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+			taalay.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			taalay.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			taalay.Add(2, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 			// binding 3 : les VECTEURS DE MOUVEMENT (17/09/2026). Toujours declare,
 			// meme quand la passe qui les produit est eteinte : un slot non declare
 			// ferait diverger le layout du nuanceur et le pipeline echouerait au
 			// lieu de degrader. Quand la cible n'existe pas, on y lie la profondeur
 			// -- ce qui donne un deplacement lu comme nul, donc le repli PROFONDEUR.
-			taalay.Add(3, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+			taalay.Add(3, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 			mTAALayout = mDevice->CreateDescriptorSetLayout(taalay);
 			for (int i = 0; i < kTAADescSets; i++)
 				mTAASets[i] = mDevice->AllocateDescriptorSet(mTAALayout);
@@ -342,8 +342,8 @@ void main() {
 			// Le nuanceur declare toujours les deux ; la profondeur n'est lue que sous l'ombre de contact.
 			{
 				NkDescriptorSetLayoutDesc flay;
-				flay.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
-				flay.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+				flay.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+				flay.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 				mSSAOBlurLayout = mDevice->CreateDescriptorSetLayout(flay);
 				for (int i = 0; i < kSSAOBlurDescSets; i++)
 					mSSAOBlurSets[i] = mDevice->AllocateDescriptorSet(mSSAOBlurLayout);
@@ -352,8 +352,8 @@ void main() {
 			// ── (12/11/2026) LA RESOLUTION DU MSAA : couleur et profondeur multi-echantillonnees ──
 			{
 				NkDescriptorSetLayoutDesc rlay;
-				rlay.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
-				rlay.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+				rlay.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+				rlay.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 				mResolveMSLayout = mDevice->CreateDescriptorSetLayout(rlay);
 				for (int i = 0; i < kResolveMSDescSets; i++)
 					mResolveMSSets[i] = mDevice->AllocateDescriptorSet(mResolveMSLayout);
@@ -362,7 +362,7 @@ void main() {
 
 			// ── Sonde des vecteurs de mouvement : UN sampler (la cible RG16F) ────
 			NkDescriptorSetLayoutDesc mdlay;
-			mdlay.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+			mdlay.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 			mMotionDbgLayout = mDevice->CreateDescriptorSetLayout(mdlay);
 			for (int i = 0; i < kMotionDbgDescSets; i++)
 				mMotionDbgSets[i] = mDevice->AllocateDescriptorSet(mMotionDbgLayout);
@@ -432,7 +432,7 @@ void main() {
 				pd.rasterizer = NkRasterizerDesc::NoCull();
 				pd.blend = NkBlendDesc::Opaque();
 				pd.debugName = "PP_Tone";
-				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0,
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0,
 								   64); // PC[0]=(exposure,gamma,vignette,sat) PC[1]=(bloomStr,lutStr,yFlipUV,lutSize)
 										// PC[2]=(autoExpStr,autoExpKey,bloomYFlip,hdrClamp)
 										// PC[3]=(expMin,expMax,_,_) — VS+FS
@@ -471,7 +471,7 @@ void main() {
 				pd.blend = NkBlendDesc::Opaque();
 				pd.debugName = "PP_BloomDown";
 				pd.renderPass = mBloomRT[0].GetRenderPass();
-				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0,
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0,
 								   16); // (srcInvW, srcInvH, threshold, yFlipUV) — VS+FS
 				if (mInputTexLayout.IsValid())
 					pd.descriptorSetLayouts.PushBack(mInputTexLayout);
@@ -497,7 +497,7 @@ void main() {
 				pd.blend = NkBlendDesc::Alpha();
 				pd.debugName = "PP_BloomUp";
 				pd.renderPass = mBloomRT[0].GetRenderPass();
-				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0,
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0,
 								   16); // (srcInvW, srcInvH, strength, yFlipUV) — VS+FS
 				if (mInputTexLayout.IsValid())
 					pd.descriptorSetLayouts.PushBack(mInputTexLayout);
@@ -522,7 +522,7 @@ void main() {
 				// 128 octets : mat4 invViewProj (64) + camPos (16) + camFwd (16)
 				// + p0 (16) + p1 (16). Exactement la garantie Vulkan et les 32
 				// DWORDs de root constants DX12 — ne plus rien y ajouter.
-				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, 128);
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, 128);
 				if (mInputTexLayout.IsValid())
 					pd.descriptorSetLayouts.PushBack(mInputTexLayout);
 				mPipeSSAO = mDevice->CreateGraphicsPipeline(pd);
@@ -542,7 +542,7 @@ void main() {
 				pd.blend = NkBlendDesc::Opaque();
 				pd.debugName = "PP_SSAOBlur";
 				pd.renderPass = mSSAORT.GetRenderPass(); // meme format R8_UNORM
-				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0,
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0,
 								   16); // (invResW, invResH, yFlipUV, _pad)
 				// if (mInputTexLayout.IsValid()) // (avant rendu-tr-socle-32 : l'occlusion seule)
 				// 	pd.descriptorSetLayouts.PushBack(mInputTexLayout);
@@ -570,7 +570,7 @@ void main() {
 				pd.blend = NkBlendDesc::Opaque();
 				pd.debugName = "PP_AutoExposure";
 				pd.renderPass = mLumaRT[0].GetRenderPass();
-				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0,
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0,
 								   32); // PC[0]=(dtSeconds, adaptSpeed, minLuma, maxLuma)
 										// PC[1]=(bloomStrength, hasBloom, _, _) — VS+FS
 				if (mAutoExpLayout.IsValid())
@@ -626,7 +626,7 @@ void main() {
 				pd.debugName = "PP_FXAA";
 				// Pas de renderPass specifie : fallback sur swapchain RP (compat
 				// color-only standard, comme PP_Tone).
-				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0,
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0,
 								   16); // (invResW, invResH, yFlipUV, _pad)
 				if (mInputTexLayout.IsValid())
 					pd.descriptorSetLayouts.PushBack(mInputTexLayout);
@@ -650,7 +650,7 @@ void main() {
 				pd.rasterizer = NkRasterizerDesc::NoCull();
 				pd.blend = NkBlendDesc::Opaque();
 				pd.debugName = "Blit";
-				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, 16);
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, 16);
 				if (mInputTexLayout.IsValid())
 					pd.descriptorSetLayouts.PushBack(mInputTexLayout);
 				mPipeBlit = mDevice->CreateGraphicsPipeline(pd);
@@ -951,11 +951,11 @@ void main() {
 			if (pushConst && pcSize > 0) {
 				// PP shaders : VS ET FS lisent le push constant (VS lit yFlipUV,
 				// FS lit exposure/gamma/etc). Le pipeline declare la range avec
-				// NK_ALL_GRAPHICS (cf. AddPushConstant lors de CreateGraphicsPipeline).
+				// NK_SLStage_All_Graphics (cf. AddPushConstant lors de CreateGraphicsPipeline).
 				// Le push DOIT matcher exactement le stageFlags de la range sinon
 				// VUID-vkCmdPushConstants-offset-01796 (push stages doit inclure
 				// toutes les stages de la range overlappante).
-				cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, pcSize, pushConst);
+				cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, pcSize, pushConst);
 			}
 			// Fullscreen triangle : 3 verts sans VBO.
 			cmd->Draw(3, 1, 0, 0);
@@ -1207,9 +1207,9 @@ void main() {
 							  // (23/11/2026, trr17) sans elle (pp_tonemap), p3.z < 0 : la VIGNETTE DU TRACEUR (- tan du demi-champ
 							  // vertical ; p3.w : contraste et chaleur empaquetes ; NkPostFinitionTraceur) ; 0 : la finition d avant
 							  expoLoc ? mExpoLocHautes : (VignetteTraceurTan() > 0.f ? -VignetteTraceurTan() : 0.f), expoLoc ? mExpoLocOmbres : FinitionTraceurPaquet()};
-			// Push avec NK_ALL_GRAPHICS pour matcher la range pipeline (cf. fix
+			// Push avec NK_SLStage_All_Graphics pour matcher la range pipeline (cf. fix
 			// VUID-vkCmdPushConstants-offset-01796 — VS lit yFlipUV au slot PC[1].z).
-			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), pc);
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), pc);
 
 			// Fullscreen triangle : 3 verts sans VBO.
 			cmd->Draw(3, 1, 0, 0);
@@ -1272,7 +1272,7 @@ void main() {
 				}
 			}
 			pc._pad = 0.f;
-			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), &pc);
 			cmd->Draw(3, 1, 0, 0);
 		}
 
@@ -1341,7 +1341,7 @@ void main() {
 					pc.yFlipUV = versEcran ? (estVulkan ? -1.f : +1.f) : (pasOpenGL ? -1.f : +1.f);
 			}
 			pc._pad = 0.f;
-			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), &pc);
 			cmd->Draw(3, 1, 0, 0);
 		}
 
@@ -1361,7 +1361,7 @@ void main() {
 				pd.blend = NkBlendDesc::Opaque();
 				pd.debugName = "Blit_RT";
 				pd.renderPass = rp;
-				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, 16);
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, 16);
 				if (mInputTexLayout.IsValid())
 					pd.descriptorSetLayouts.PushBack(mInputTexLayout);
 				mPipeBlitRT = mDevice->CreateGraphicsPipeline(pd);
@@ -1401,7 +1401,7 @@ void main() {
 			// (17/11/2026) TAA v2 : la copie GARDE l'alpha (le nombre d'images accumulees, cf. pp_taa.frag.nksl) ;
 			// v1 : alpha 1, comme avant. Seule TAA_Store appelle cette fonction.
 			pc._pad = NkTAAVersion2() ? 1.f : 0.f;
-			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), &pc);
 			cmd->Draw(3, 1, 0, 0);
 		}
 
@@ -1422,8 +1422,8 @@ void main() {
 				return false;
 			if (!mFilmLayout.IsValid()) {
 				NkDescriptorSetLayoutDesc fl;
-				fl.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
-				fl.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+				fl.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+				fl.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 				mFilmLayout = mDevice->CreateDescriptorSetLayout(fl);
 				for (int i = 0; i < kFilmDescSets; i++)
 					mFilmSets[i] = mFilmLayout.IsValid() ? mDevice->AllocateDescriptorSet(mFilmLayout) : NkDescSetHandle{};
@@ -1437,7 +1437,7 @@ void main() {
 				pd.blend = NkBlendDesc::Opaque();
 				pd.debugName = copie ? "PP_FilmStore" : "PP_FilmAccum";
 				pd.renderPass = rp;
-				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, 16);
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, 16);
 				pd.descriptorSetLayouts.PushBack(mFilmLayout);
 				pipe = mDevice->CreateGraphicsPipeline(pd);
 				logger.Info("[NkPostProcessStack] {0} pipeline (lazy) : valid={1}\n", pd.debugName, pipe.IsValid() ? 1 : 0);
@@ -1463,7 +1463,7 @@ void main() {
 							 : +1.f;
 			// la copie : poids 1 sur le courant (la moyenne passee en `courant`) ; sans moyenne valide : la moyenne repart
 			pc.poids = (copie || !moyenne.IsValid()) ? 1.f : poids;
-			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), &pc);
 			cmd->Draw(3, 1, 0, 0);
 			return true;
 		}
@@ -1568,7 +1568,7 @@ void main() {
 
 		NkTexHandle NkPostProcessStack::RunFXAA(NkICommandBuffer *cmd, NkTexHandle ldr) {
 			// Phase L : push 16 bytes (invResW, invResH, yFlipUV, _pad) pour matcher
-			// le pipeline range NK_ALL_GRAPHICS du VS+FS (cf. pp_fxaa.{vert,frag}.vk.glsl).
+			// le pipeline range NK_SLStage_All_Graphics du VS+FS (cf. pp_fxaa.{vert,frag}.vk.glsl).
 			struct PC {
 					float invResW, invResH, yFlipUV, _pad;
 			} pc;
@@ -1651,7 +1651,7 @@ void main() {
 				if (sMut != 0.f)
 					pc.yFlipUV = sMut;
 			}
-			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), &pc);
 
 			// Fullscreen triangle : 3 verts sans VBO.
 			cmd->Draw(3, 1, 0, 0);
@@ -1710,7 +1710,7 @@ void main() {
 				if (sMut != 0.f)
 					pc.yFlipUV = sMut;
 			}
-			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), &pc);
 
 			// Fullscreen triangle : 3 verts sans VBO.
 			cmd->Draw(3, 1, 0, 0);
@@ -1821,7 +1821,7 @@ void main() {
 				if (face && face[0] == '0' && face[1] == '\0')
 					pc.p1[2] = -pc.p1[2] - 1.f;
 			}
-			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), &pc);
 
 			cmd->Draw(3, 1, 0, 0);
 		}
@@ -1905,7 +1905,7 @@ void main() {
 				if (pc._pad > 0.5f && isDXf && !miroirOff)
 					pc._pad = 2.f;
 			}
-			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), &pc);
 
 			cmd->Draw(3, 1, 0, 0);
 		}
@@ -2113,7 +2113,7 @@ void main() {
 			// static const bool sAutoExpArretAncien = env::GetEnvVar("NK_AUTOEXP_ARRET_ANCIEN") != nullptr;
 			// if (sAutoExpArretAncien && pc.pad0 > 0.f && pc.pad1 > 0.f)
 			// 	pc.pad1 = -pc.pad1;
-			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), &pc);
 			cmd->Draw(3, 1, 0, 0);
 			mLumaRT[write].EndRender(cmd);
 
@@ -2184,7 +2184,7 @@ void main() {
 				pd.blend = NkBlendDesc::Opaque();
 				pd.debugName = "PP_LocalExposure";
 				pd.renderPass = mExpoLocRT.GetRenderPass();
-				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, 16); // (largeur, hauteur, _, _)
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, 16); // (largeur, hauteur, _, _)
 				pd.descriptorSetLayouts.PushBack(mInputTexLayout);
 				mPipeExpoLoc = mDevice->CreateGraphicsPipeline(pd);
 				for (int i = 0; i < kExpoLocDescSets; i++)
@@ -2194,7 +2194,7 @@ void main() {
 				// le jeu du rendu des tons, plus la liaison 5 (la grille)
 				NkDescriptorSetLayoutDesc lay;
 				for (uint32 b = 0; b < 6; b++)
-					lay.Add(b, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+					lay.Add(b, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 				mToneLELayout = mDevice->CreateDescriptorSetLayout(lay);
 				mToneLESet = mDevice->AllocateDescriptorSet(mToneLELayout);
 				NkGraphicsPipelineDesc pd;
@@ -2203,7 +2203,7 @@ void main() {
 				pd.rasterizer = NkRasterizerDesc::NoCull();
 				pd.blend = NkBlendDesc::Opaque();
 				pd.debugName = "PP_ToneLE";
-				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, 64); // comme PP_Tone
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, 64); // comme PP_Tone
 				if (mToneLELayout.IsValid())
 					pd.descriptorSetLayouts.PushBack(mToneLELayout);
 				mPipeToneLE = mDevice->CreateGraphicsPipeline(pd);
@@ -2247,7 +2247,7 @@ void main() {
 			cmd->BindGraphicsPipeline(mPipeExpoLoc);
 			cmd->BindDescriptorSet(set, 0);
 			const float32 pc[4] = {(float32)gw, (float32)gh, 0.f, 0.f};
-			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), pc);
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), pc);
 			cmd->Draw(3, 1, 0, 0);
 			mExpoLocRT.EndRender(cmd);
 			mExpoLocGrilleEcrite = true;
@@ -2489,7 +2489,7 @@ void main() {
 			pd.blend = NkBlendDesc::Opaque();
 			pd.debugName = "PP_TAAF";
 			pd.renderPass = rp;
-			pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, 112);
+			pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, 112);
 			if (mTAALayout.IsValid())
 				pd.descriptorSetLayouts.PushBack(mTAALayout);
 			mPipeTAAF = mDevice->CreateGraphicsPipeline(pd);
@@ -2519,7 +2519,7 @@ void main() {
 			// convention Y, distincte des deux autres -- la cible de mouvement suit
 			// le NDC du dorsal sans retournement, ce qui ne coincide ni avec l'UV
 			// d'echantillonnage ni avec le NDC reconstruit.
-			pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, 112);
+			pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, 112);
 			if (mTAALayout.IsValid())
 				pd.descriptorSetLayouts.PushBack(mTAALayout);
 			mPipeTAA = mDevice->CreateGraphicsPipeline(pd);
@@ -2556,7 +2556,7 @@ void main() {
 				pd.blend = NkBlendDesc::Opaque();
 				pd.debugName = "PP_ResolveMS";
 				pd.renderPass = rp;
-				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, 16);
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, 16);
 				pd.descriptorSetLayouts.PushBack(mResolveMSLayout);
 				mPipeResolveMS = mDevice->CreateGraphicsPipeline(pd);
 				mPipeResolveMSRP = rp;
@@ -2576,7 +2576,7 @@ void main() {
 			cmd->BindGraphicsPipeline(mPipeResolveMS);
 			cmd->BindDescriptorSet(set, 0);
 			const float32 pc[4] = {(float32)echantillons, 0.f, 0.f, 0.f};
-			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), pc);
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), pc);
 			cmd->Draw(3, 1, 0, 0);
 			return true;
 		}
@@ -2593,7 +2593,7 @@ void main() {
 				pd.blend = NkBlendDesc::Opaque();
 				pd.debugName = "MotionDbg";
 				pd.renderPass = rp;
-				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, 16);
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, 16);
 				if (mMotionDbgLayout.IsValid())
 					pd.descriptorSetLayouts.PushBack(mMotionDbgLayout);
 				mPipeMotionDbg = mDevice->CreateGraphicsPipeline(pd);
@@ -2625,7 +2625,7 @@ void main() {
 			// lue a (x, 1 - y), comme dans le TAA, pour que la carte reste a l'endroit. Un exe d'avant pousse 0.
 			pc.pad0 = (api == NkGraphicsApi::NK_GFX_API_OPENGL && NkMotionCommeGeometrieGL()) ? 1.f : 0.f;
 			pc.pad1 = 0.f;
-			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), &pc);
 			cmd->Draw(3, 1, 0, 0);
 		}
 
@@ -2850,7 +2850,7 @@ void main() {
 					pc.gamma = (float32)atof(v);
 			pc.invResW = mW > 0 ? 1.f / (float32)mW : 0.f;
 			pc.invResH = mH > 0 ? 1.f / (float32)mH : 0.f;
-			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), &pc);
 			cmd->Draw(3, 1, 0, 0);
 
 			// Trace de demarrage : de quoi verifier d'un coup d'oeil, sur un nouveau
@@ -2905,7 +2905,7 @@ void main() {
 			pd.debugName = "PP_TAAU";
 			pd.renderPass = rp;
 			// 128 octets : mat4 reproj (64) + p0, p1, p2, p3 (64) -- la garantie Vulkan et les 32 DWORDs de DX12, pleins
-			pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, 128);
+			pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, 128);
 			if (mTAALayout.IsValid())
 				pd.descriptorSetLayouts.PushBack(mTAALayout);
 			mPipeTAAU = mDevice->CreateGraphicsPipeline(pd);
@@ -3015,7 +3015,7 @@ void main() {
 					signeGigueY = -signeGigueY;
 			pc.gigueU = 0.5f * gigueNdcX;
 			pc.gigueV = 0.5f * signeGigueY * gigueNdcY;
-			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), &pc);
 			cmd->Draw(3, 1, 0, 0);
 
 			static int sDiag = 0;
@@ -3049,7 +3049,7 @@ void main() {
 				pd.blend = NkBlendDesc::Opaque();
 				pd.debugName = "PP_Nettete";
 				pd.renderPass = rp;
-				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, 16);
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, 16);
 				// la disposition du TAA (quatre echantillonneurs) : la passe n'en lit qu'un, les autres sont lies a la
 				// meme source (aucun emplacement laisse vide)
 				pd.descriptorSetLayouts.PushBack(mTAALayout);
@@ -3082,7 +3082,7 @@ void main() {
 			pc.invResH = 1.0f / (float32)(mH > 0 ? mH : 1);
 			pc.yFlipUV = versEcran ? (pasOpenGL ? -1.f : +1.f) : (estVulkan ? -1.f : +1.f);
 			pc.force = force;
-			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), &pc);
 			cmd->Draw(3, 1, 0, 0);
 			return true;
 		}

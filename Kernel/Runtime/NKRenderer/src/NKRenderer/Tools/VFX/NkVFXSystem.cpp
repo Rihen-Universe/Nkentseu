@@ -78,7 +78,7 @@ namespace nkentseu {
 			// uCam, lie par nom sur le chemin aplati GL -- le jeu global Vulkan est la borne 3).
 			{
 				NkDescriptorSetLayoutDesc tl;
-				tl.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+				tl.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 				tl.debugName = "ParticlesTexture";
 				mTexLayout = mDevice->CreateDescriptorSetLayout(tl);
 			}
@@ -755,7 +755,7 @@ namespace nkentseu {
 				if (d->desc.fadeOut && d->desc.lifetime > 0)
 					ub.opacity *= 1.f - (d->age / d->desc.lifetime);
 				ub.normalBlend = d->desc.normalBlend;
-				cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(ub), &ub);
+				cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(ub), &ub);
 				cmd->Draw(36, 1, 0, 0);
 			}
 		}

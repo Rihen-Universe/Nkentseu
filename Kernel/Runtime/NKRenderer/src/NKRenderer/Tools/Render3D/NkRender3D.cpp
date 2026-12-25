@@ -328,59 +328,59 @@ namespace nkentseu {
 			// materiel par defaut(4-7) + Env irradiance/prefilter/BRDFLUT(8/9/10)
 			// + Shadow map(11). Bindings matchent le shader PBR.
 			NkDescriptorSetLayoutDesc frameLayout;
-			frameLayout.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
-				.Add(2, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
-				.Add(3, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
-				.Add(4, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
-				.Add(5, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
-				.Add(6, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
-				.Add(7, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
-				.Add(8, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
-				.Add(9, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
-				.Add(10, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
-				.Add(11, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
+			frameLayout.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(2, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(3, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(4, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(5, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(6, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(7, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(8, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(9, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(10, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(11, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
 				// binding=12 : meme shadow atlas qu'au binding 11 mais lue avec
 				// un sampler non-compare (sampler2D au lieu de sampler2DShadow)
 				// pour le blocker search PCSS.
-				.Add(12, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
+				.Add(12, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
 				// Phase E.6 : bindings 13..20 = 8 light cookies (sampler2D)
-				.Add(13, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
-				.Add(14, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
-				.Add(15, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
-				.Add(16, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
-				.Add(17, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
-				.Add(18, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
-				.Add(19, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
-				.Add(20, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
+				.Add(13, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(14, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(15, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(16, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(17, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(18, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(19, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(20, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
 				// Phase E.6b : bindings 21..24 = 4 point cookies (samplerCube)
-				.Add(21, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
-				.Add(22, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
-				.Add(23, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
-				.Add(24, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
+				.Add(21, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(22, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(23, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(24, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
 				// Phase M.2 : binding=25 = Material Parameter Collection UBO
 				// (pool global de params nommes, partage par tous les shaders
 				// qui le declarent).
-				.Add(25, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
+				.Add(25, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
 				// Phase N v1 : binding=26 = tSkyEnvCube (samplerCube RGBA32F).
 				// Cubemap HDR brut sans Reinhard, sample uniquement par le
 				// shader skybox (set=0,binding=26). Permet un background avec
 				// vrai dynamic range, separe du tEnvPrefilter qui doit garder
 				// Reinhard pour l'IBL specular.
-				.Add(26, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
+				.Add(26, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
 				// Phase H.6 : binding=27 = tVoxelOpacity (sampler3D R8_UNORM).
 				// Voxel grid de la scene pour AO long-range via cone-tracing
 				// dans le PBR shader. cf. NkVoxelAOSystem.
-				.Add(27, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
+				.Add(27, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
 				// Mode d'affichage : binding=28 = tMatcap (sampler2D), boule matcap
 				// échantillonnée par la normale-vue en mode SOLID/WIREFRAME (matcap texture).
-				.Add(28, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
+				.Add(28, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
 				// Tables LTC (lumieres surfaciques) : 29 = M^-1, 30 = norm/Fresnel.
-				.Add(29, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
-				.Add(30, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS)
+				.Add(29, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
+				.Add(30, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics)
 				// (10/11/2026) binding=1 = tSondes (sampler3D RGBA16F) : le volume des sondes
 				// d'irradiance cuites par le traceur (NkSondes.glsli) ; libre en DX11 (t1), en
 				// Vulkan (set 0) et en OpenGL (unite 1).
-				.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+				.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 			// (20/11/2026, trr15) 32 a 35 : les reflets dans l'ecran (SetSsr ; lus par la seule variante PBRSsr). VULKAN
 			// SEUL : DX11 n'a que 16 echantillonneurs (s0-s15) et les autres dorsaux n'ont pas la variante ; hors du set 2
 			// (materiau, jusqu'a 31). Lies a une texture par defaut tant que rien ne les remplit (preBindGlobalSet).
@@ -398,7 +398,7 @@ namespace nkentseu {
 			mSsrLiaisonsCreees = ssrPossible; // (trr22) LiaisonsSsrPresentes : la bascule en cours de route en depend
 			if (ssrPossible)
 				for (uint32 b = 32u; b <= 35u; ++b)
-					frameLayout.Add(b, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+					frameLayout.Add(b, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 			mGlobalLayout = mDevice->CreateDescriptorSetLayout(frameLayout);
 
 			// Object set layout (set 1) : Object UBO(1) + Bones/Instance UBO(4).
@@ -413,8 +413,8 @@ namespace nkentseu {
 			// touché). binding=4 est libre côté global set (0/2/3/8/25/27). UBO
 			// (ex-SSBO) : portable et solide sur les 4 backends.
 			NkDescriptorSetLayoutDesc objectLayout;
-			objectLayout.Add(1, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
-			objectLayout.Add(4, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+			objectLayout.Add(1, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
+			objectLayout.Add(4, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 			mObjectLayout = mDevice->CreateDescriptorSetLayout(objectLayout);
 
 			// ── Allocate descriptor sets ─────────────────────────────────────────
@@ -719,7 +719,7 @@ namespace nkentseu {
 				// pushent avec stage=ALL_GRAPHICS (convention NkShadowSystem /
 				// NkRender3D) de respecter le range declare. Le shader Shadow VS
 				// est le seul a lire le push_constant en pratique.
-				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(NkMat4f));
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(NkMat4f));
 				// Layout : [global, object] meme si Shadow VS n'utilise que object.
 				// Necessaire pour que le bind a set=1 (convention) reste valide en VK.
 				pd.descriptorSetLayouts.PushBack(mGlobalLayout);
@@ -754,7 +754,7 @@ namespace nkentseu {
 				pd.blend = NkBlendDesc::Opaque();
 				pd.debugName = "Shadow_Linear";
 				// PC etendu : lightVP (64) + lightPosFar (16) = 80 octets.
-				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0,
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0,
 								   sizeof(NkMat4f) + sizeof(NkVec4f));
 				pd.descriptorSetLayouts.PushBack(mGlobalLayout);
 				pd.descriptorSetLayouts.PushBack(mObjectLayout);
@@ -785,7 +785,7 @@ namespace nkentseu {
 				pd.rasterizer = NkRasterizerDesc::NoCull();
 				pd.blend = NkBlendDesc::Opaque();
 				pd.debugName = "ShadowInstanced_DepthOnly";
-				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(NkMat4f));
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(NkMat4f));
 				pd.descriptorSetLayouts.PushBack(mGlobalLayout);
 				pd.descriptorSetLayouts.PushBack(mObjectLayout); // binding1 + binding4
 				pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
@@ -819,7 +819,7 @@ namespace nkentseu {
 				pd.rasterizer.depthBiasClamp = 0.004f;
 				pd.blend = NkBlendDesc::Opaque();
 				pd.debugName = "ShadowSkinned_DepthOnly";
-				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(NkMat4f));
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(NkMat4f));
 				pd.descriptorSetLayouts.PushBack(mGlobalLayout);
 				pd.descriptorSetLayouts.PushBack(mObjectLayout); // binding1 + binding4 (os)
 				pd.vertexLayout.AddBinding(0, sizeof(NkVertexSkinned), false)
@@ -918,7 +918,7 @@ namespace nkentseu {
 				pd.rasterizer = NkRasterizerDesc::NoCull();
 				pd.blend = NkBlendDesc::Opaque();
 				pd.debugName = "Shadow_AlphaTest";
-				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(NkMat4f));
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(NkMat4f));
 				pd.descriptorSetLayouts.PushBack(mGlobalLayout);
 				pd.descriptorSetLayouts.PushBack(mObjectLayout);
 				pd.descriptorSetLayouts.PushBack(mMat->GetInstanceLayout());
@@ -1079,10 +1079,10 @@ namespace nkentseu {
 			if (!mGBufLayout.IsValid()) {
 				using RHIStage = ::nkentseu::NkShaderStage;
 				NkDescriptorSetLayoutDesc gl;
-				gl.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_ALL_GRAPHICS)
-					.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_ALL_GRAPHICS)
-					.Add(2, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_ALL_GRAPHICS)
-					.Add(3, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_ALL_GRAPHICS);
+				gl.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_SLStage_All_Graphics)
+					.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_SLStage_All_Graphics)
+					.Add(2, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_SLStage_All_Graphics)
+					.Add(3, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_SLStage_All_Graphics);
 				mGBufLayout = mDevice->CreateDescriptorSetLayout(gl);
 				mGBufSet = mDevice->AllocateDescriptorSet(mGBufLayout);
 			}
@@ -1094,7 +1094,7 @@ namespace nkentseu {
 			pd.blend = NkBlendDesc::Opaque();
 			pd.debugName = "Deferred_Lighting";
 			pd.renderPass = currentRP;
-			pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, 16);
+			pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, 16);
 			pd.descriptorSetLayouts.PushBack(mGlobalLayout);
 			pd.descriptorSetLayouts.PushBack(mGBufLayout);
 			// Fullscreen triangle via gl_VertexID : aucun vertex input.
@@ -1352,7 +1352,7 @@ namespace nkentseu {
 			pd.debugName = "InfiniteGrid";
 			pd.renderPass = currentRP;
 			// Push constant = 6 vec4 (lineColor, cellColor, axisX, axisZ, params, extra).
-			pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(NkVec4f) * 6);
+			pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(NkVec4f) * 6);
 			pd.descriptorSetLayouts.PushBack(mGlobalLayout); // set 0 = CameraUBO
 			// Pas de vertex layout (le quad est généré via gl_VertexID).
 
@@ -1385,7 +1385,7 @@ namespace nkentseu {
 			pc.params = NkVec4f{mGridParams.cellSize, mGridParams.majorEvery, mGridParams.extent, mGridParams.fadeEnd};
 			pc.extra = NkVec4f{mGridParams.planeY, mGridParams.showMinor ? 1.f : 0.f, mGridParams.showMajor ? 1.f : 0.f,
 							   mGridParams.showAxes ? 1.f : 0.f};
-			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(GridPC), &pc);
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(GridPC), &pc);
 
 			NkDescSetHandle gs = (mFrameSlot < mGlobalSetRing.Size()) ? mGlobalSetRing[mFrameSlot] : NkDescSetHandle{};
 			if (gs.IsValid())
@@ -1455,7 +1455,7 @@ namespace nkentseu {
 			// le masque ressortait VIDE — plus aucun lisere, sans le moindre message
 			// d'erreur. Toute evolution du push-constant d'un shader doit etre reportee
 			// ICI, sous peine d'une disparition silencieuse.
-			pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0,
+			pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0,
 							   (uint32)(sizeof(NkMat4f) + sizeof(NkVec4f)));
 			pd.descriptorSetLayouts.PushBack(mGlobalLayout);								   // set 0 = CameraUBO
 			pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
@@ -1492,7 +1492,7 @@ namespace nkentseu {
 				const uint32 di = (uint32)(&dc - mSelection.Data());
 				const bool act = (di < (uint32)mSelectionActive.Size()) && mSelectionActive[di] != 0;
 				mpc.level = {act ? 1.f : 0.5f, 0.f, 0.f, 0.f};
-				cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(mpc), &mpc);
+				cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(mpc), &mpc);
 				mMesh->BindMesh(cmd, dc.mesh);
 				if (dc.subMeshIdx == 0xFFFFFFFFu)
 					mMesh->DrawAll(cmd, dc.mesh);
@@ -1522,7 +1522,7 @@ namespace nkentseu {
 				return false;
 			if (!mSelTexLayout.IsValid()) {
 				NkDescriptorSetLayoutDesc layout;
-				layout.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+				layout.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 				mSelTexLayout = mDevice->CreateDescriptorSetLayout(layout);
 				mSelTexSet = mDevice->AllocateDescriptorSet(mSelTexLayout);
 			}
@@ -1540,7 +1540,7 @@ namespace nkentseu {
 			// params + color : DEUX vec4, pas plus. Sur le chemin OpenGL, au-dela de
 			// cette taille les valeurs ne sont pas livrees de facon fiable — le shader
 			// derive donc lui-meme la teinte de l'objet actif.
-			pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(NkVec4f) * 2);
+			pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(NkVec4f) * 2);
 			if (mSelTexLayout.IsValid())
 				pd.descriptorSetLayouts.PushBack(mSelTexLayout);
 			// Pas de vertex layout (triangle plein-écran généré via gl_VertexID).
@@ -1591,7 +1591,7 @@ namespace nkentseu {
 			pc.params = {1.f / (float32)(mW > 0 ? mW : 1), 1.f / (float32)(mH > 0 ? mH : 1), mSelOutlineThickness,
 						 isGL ? 1.f : -1.f};
 			pc.color = mSelOutlineColor;
-			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), &pc);
 			cmd->Draw(3, 1, 0, 0);
 		}
 
@@ -1717,7 +1717,7 @@ namespace nkentseu {
 				return false;
 			if (!mDessinTexLayout.IsValid()) {
 				NkDescriptorSetLayoutDesc layout;
-				layout.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+				layout.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_SLStage_All_Graphics);
 				mDessinTexLayout = mDevice->CreateDescriptorSetLayout(layout);
 				mDessinTexSet = mDevice->AllocateDescriptorSet(mDessinTexLayout);
 			}
@@ -1734,7 +1734,7 @@ namespace nkentseu {
 			pd.debugName = "DessinEncre";
 			pd.renderPass = currentRP;
 			// DEUX vec4, pas plus (cf. SelOutline : au-dela, OpenGL ne les livre pas surement).
-			pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(NkVec4f) * 2);
+			pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(NkVec4f) * 2);
 			if (mDessinTexLayout.IsValid())
 				pd.descriptorSetLayouts.PushBack(mDessinTexLayout);
 			mDessinEncrePipeline = mDevice->CreateGraphicsPipeline(pd);
@@ -1784,7 +1784,7 @@ namespace nkentseu {
 			// pc.p0 = {R, Ri, 0.05f, 0.f};   // ancien seuil relatif (voir plus haut)
 			pc.p0 = {R, Ri, ortho ? 0.f : taille, ortho ? taille : 0.f};
 			pc.p1 = {(float32)w, (float32)h, 6.f, 0.f};
-			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), &pc);
 			cmd->Draw(3, 1, 0, 0);
 		}
 
@@ -2729,7 +2729,7 @@ namespace nkentseu {
 				sDbg = (v && v[0]) ? atoi(v) : 0;
 			}
 			pc._pad = (float32)sDbg; // 1=N, 2=worldPos, 3=albedo (diag)
-			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), &pc);
 			cmd->Draw(3, 1, 0, 0);
 		}
 
@@ -2832,7 +2832,7 @@ namespace nkentseu {
 					pd.blend = NkBlendDesc::Opaque();
 					pd.debugName = k ? "MotionFeuillage" : "MotionMasque";
 					pd.renderPass = rp;
-					pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, 128);
+					pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, 128);
 					pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
 						.AddAttribute(0, 0, NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0);
 					mMotionMasquePipeline[k] = mDevice->CreateGraphicsPipeline(pd);
@@ -2887,7 +2887,7 @@ namespace nkentseu {
 				// 128 octets : deux mat4 deja composees cote CPU. Exactement la
 				// garantie Vulkan, exactement les root constants DX12 (32 DWORDs).
 				// Trois matrices separees en feraient 192 et ne passeraient pas.
-				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, 128);
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, 128);
 				pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
 					.AddAttribute(0, 0, NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0);
 				mMotionPipeline = mDevice->CreateGraphicsPipeline(pd);
@@ -2960,7 +2960,7 @@ namespace nkentseu {
 							cmd->BindGraphicsPipeline(mMotionMasquePipeline[k]);
 							masqueLie = k;
 						}
-						cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
+						cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), &pc);
 					};
 					mMesh->BindMesh(cmd, dc.mesh);
 					if (dc.subMeshIdx == 0xFFFFFFFFu && !dc.materialSlots.Empty() && mMat) {
@@ -2984,7 +2984,7 @@ namespace nkentseu {
 					dessines++;
 					continue;
 				}
-				cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
+				cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), &pc);
 				mMesh->BindMesh(cmd, dc.mesh);
 				if (dc.subMeshIdx == 0xFFFFFFFFu)
 					mMesh->DrawAll(cmd, dc.mesh);
@@ -4273,7 +4273,7 @@ namespace nkentseu {
 
 			cmd->BindGraphicsPipeline(mShadowPipeline);
 			// lightVP en push constant (4 vec4 = 64 bytes)
-			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(NkMat4f), &lightVP);
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(NkMat4f), &lightVP);
 
 			// Re-uploaded ObjectUBO + draw mesh pour chaque opaque qui caste.
 			// Meme layout ObjBlock que dans FlushOpaque (le linker GLSL exige une
@@ -4387,7 +4387,7 @@ namespace nkentseu {
 					if (wantAlphaP != usingAlpha) {
 						usingAlpha = wantAlphaP;
 						cmd->BindGraphicsPipeline(usingAlpha ? mShadowAlphaPipeline : mShadowPipeline);
-						cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(NkMat4f), &lightVP);
+						cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(NkMat4f), &lightVP);
 					}
 					if (usingAlpha && matInstP->GetDescSet().IsValid())
 						cmd->BindDescriptorSet(matInstP->GetDescSet(), 2);
@@ -4424,7 +4424,7 @@ namespace nkentseu {
 				if (wantAlpha != usingAlpha) {
 					usingAlpha = wantAlpha;
 					cmd->BindGraphicsPipeline(usingAlpha ? mShadowAlphaPipeline : mShadowPipeline);
-					cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(NkMat4f), &lightVP);
+					cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(NkMat4f), &lightVP);
 				}
 				if (usingAlpha && matInst->GetDescSet().IsValid())
 					cmd->BindDescriptorSet(matInst->GetDescSet(), 2);
@@ -4462,7 +4462,7 @@ namespace nkentseu {
 			// (mUBOShadowInstPool) → pas de hazard entre les passes shadow successives.
 			if (mShadowInstancePipeline.IsValid() && !mInstanced.Empty() && mFrameSlot < mUBOShadowInstPool.Size()) {
 				cmd->BindGraphicsPipeline(mShadowInstancePipeline);
-				cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(NkMat4f), &lightVP);
+				cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(NkMat4f), &lightVP);
 
 				static NkMat4f sShModels[kMaxInstancesUBO];
 				for (auto &dc : mInstanced) {
@@ -4536,7 +4536,7 @@ namespace nkentseu {
 					}
 					if (!lie) {
 						cmd->BindGraphicsPipeline(mShadowSkinPipeline);
-						cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(NkMat4f), &lightVP);
+						cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(NkMat4f), &lightVP);
 						lie = true;
 					}
 					const NkBufferHandle os = BonesDuDraw(k);
@@ -4615,7 +4615,7 @@ namespace nkentseu {
 					NkMat4f lightVP;
 					NkVec4f lightPosFar;
 			} pcl{lightVP, posFar};
-			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(PCLin), &pcl);
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(PCLin), &pcl);
 
 			// Meme ObjBlock 224 octets que RenderShadowPass (binding 1 partage).
 			struct ObjBlock {
@@ -5216,7 +5216,7 @@ namespace nkentseu {
 			pd.blend = NkBlendDesc::Opaque();
 			pd.debugName = "ToonOutline";
 			pd.renderPass = currentRP;
-			pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(NkVec4f));
+			pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(NkVec4f));
 			pd.descriptorSetLayouts.PushBack(mGlobalLayout);
 			pd.descriptorSetLayouts.PushBack(mObjectLayout);
 			pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
@@ -5309,7 +5309,7 @@ namespace nkentseu {
 					cmd->BindDescriptorSet(os, 1);
 				NkVec3f col = mMat->InstanceOutlineColor(mi);
 				NkVec4f pc{w, col.x, col.y, col.z};
-				cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
+				cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), &pc);
 				mMesh->BindMesh(cmd, dc.mesh);
 				if (dc.subMeshIdx == 0xFFFFFFFFu)
 					mMesh->DrawAll(cmd, dc.mesh);

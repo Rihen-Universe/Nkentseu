@@ -88,18 +88,18 @@ namespace nkentseu {
 	NkSLStage NkShaderFileResolver::StageFrom(const NkString &path) {
 		std::string ext = ToStd(StageExt(path));
 		if (ext == "vert" || ext == "vs")
-			return NkSLStage::NK_VERTEX;
+			return NkSLStage::NK_SLStage_Vertex;
 		if (ext == "frag" || ext == "fs" || ext == "ps")
-			return NkSLStage::NK_FRAGMENT;
+			return NkSLStage::NK_SLStage_Fragment;
 		if (ext == "geom" || ext == "gs")
-			return NkSLStage::NK_GEOMETRY;
+			return NkSLStage::NK_SLStage_Geometry;
 		if (ext == "tesc" || ext == "hs")
-			return NkSLStage::NK_TESS_CONTROL;
+			return NkSLStage::NK_SLStage_Tess_Control;
 		if (ext == "tese" || ext == "ds")
-			return NkSLStage::NK_TESS_EVAL;
+			return NkSLStage::NK_SLStage_Tess_Eval;
 		if (ext == "comp" || ext == "cs")
-			return NkSLStage::NK_COMPUTE;
-		return NkSLStage::NK_VERTEX; // fallback
+			return NkSLStage::NK_SLStage_Compute;
+		return NkSLStage::NK_SLStage_Vertex; // fallback
 	}
 
 	NkString NkShaderFileResolver::ResolveVariant(const NkString &path, const NkString &targetFmtExt) {
@@ -131,17 +131,17 @@ namespace nkentseu {
 
 	static EShLanguage ToGlslangStage(NkSLStage stage) {
 		switch (stage) {
-			case NkSLStage::NK_VERTEX:
+			case NkSLStage::NK_SLStage_Vertex:
 				return EShLangVertex;
-			case NkSLStage::NK_FRAGMENT:
+			case NkSLStage::NK_SLStage_Fragment:
 				return EShLangFragment;
-			case NkSLStage::NK_GEOMETRY:
+			case NkSLStage::NK_SLStage_Geometry:
 				return EShLangGeometry;
-			case NkSLStage::NK_TESS_CONTROL:
+			case NkSLStage::NK_SLStage_Tess_Control:
 				return EShLangTessControl;
-			case NkSLStage::NK_TESS_EVAL:
+			case NkSLStage::NK_SLStage_Tess_Eval:
 				return EShLangTessEvaluation;
-			case NkSLStage::NK_COMPUTE:
+			case NkSLStage::NK_SLStage_Compute:
 				return EShLangCompute;
 			default:
 				return EShLangVertex;
@@ -322,7 +322,7 @@ namespace nkentseu {
 			//    vide — seul gl_Position est écrit). La convention Y du shadow map doit
 			//    rester cohérente avec le sampling PBR (cascadeMats non-flippées) ;
 			//    flipper créerait un décalage UV Y → ombres sur les mauvais pixels.
-			if (stage == NkSLStage::NK_VERTEX && !resources.stage_inputs.empty()) {
+			if (stage == NkSLStage::NK_SLStage_Vertex && !resources.stage_inputs.empty()) {
 				bool purePC = !resources.push_constant_buffers.empty() && resources.uniform_buffers.empty();
 				bool depthOnly = resources.stage_outputs.empty();
 				opts.vertex.flip_vert_y = !purePC && !depthOnly;
@@ -374,10 +374,10 @@ namespace nkentseu {
 			// Note : l'ancienne COMPACTION par classe (t0,t1,...) est SUPPRIMEE car elle
 			// desalignait register vs binding pour les bindings non contigus (skin).
 			const bool useSpaces = false;
-			spv::ExecutionModel em = (stage == NkSLStage::NK_VERTEX)	 ? spv::ExecutionModelVertex
-									 : (stage == NkSLStage::NK_FRAGMENT) ? spv::ExecutionModelFragment
-									 : (stage == NkSLStage::NK_COMPUTE)	 ? spv::ExecutionModelGLCompute
-									 : (stage == NkSLStage::NK_GEOMETRY) ? spv::ExecutionModelGeometry
+			spv::ExecutionModel em = (stage == NkSLStage::NK_SLStage_Vertex)	 ? spv::ExecutionModelVertex
+									 : (stage == NkSLStage::NK_SLStage_Fragment) ? spv::ExecutionModelFragment
+									 : (stage == NkSLStage::NK_SLStage_Compute)	 ? spv::ExecutionModelGLCompute
+									 : (stage == NkSLStage::NK_SLStage_Geometry) ? spv::ExecutionModelGeometry
 																		 : spv::ExecutionModelFragment;
 
 			// ── Semantics des attributs de vertex (input layout DX) ────────────────
@@ -390,7 +390,7 @@ namespace nkentseu {
 			// but declaration doesn't provide a matching name") -> PSO E_INVALIDARG.
 			// Les shaders passant par NkSL (PBR/Shadow/Skybox) generent deja ces noms ;
 			// ce remap aligne le chemin SPIRV-Cross (ex. Skin) sur la meme convention.
-			if (stage == NkSLStage::NK_VERTEX) {
+			if (stage == NkSLStage::NK_SLStage_Vertex) {
 				static const char *kVtxSemantic[] = {"POSITION",  "NORMAL", "TANGENT",		"TEXCOORD0",
 													 "TEXCOORD1", "COLOR",	"BLENDINDICES", "BLENDWEIGHT"};
 				auto vtxRes = compiler.get_shader_resources();
@@ -567,7 +567,7 @@ namespace nkentseu {
 			// PREUVE : dump GL du skin = DEUX « gl_Position.y=-... » (manuel source +
 			// flip_vert_y) = net nul ; dump HLSL = UN seul -> net inverse. Ce flip
 			// ramene le HLSL au meme net nul que GL (rendu correct).
-			if (stage == NkSLStage::NK_VERTEX) {
+			if (stage == NkSLStage::NK_SLStage_Vertex) {
 				auto vtxRes2 = compiler.get_shader_resources();
 				bool purePC = !vtxRes2.push_constant_buffers.empty() && vtxRes2.uniform_buffers.empty();
 				bool depthOnly = vtxRes2.stage_outputs.empty();
@@ -640,8 +640,8 @@ namespace nkentseu {
 
 			// Samplers au-dela des 16 cases de Metal : constexpr dans le shader. Le
 			// PBR en declare une trentaine (IBL, cookies, atlas d'ombre...).
-			const spirv_cross::ShaderResources ressources = compiler.get_shader_resources();
-			auto horsTable = [&](const spirv_cross::Resource &r) {
+			const spirv_cross::ShaderResources shaderResources = compiler.get_shader_resources();
+			auto outOfTable = [&](const spirv_cross::Resource &r) {
 				const spirv_cross::SPIRType &type = compiler.get_type(r.type_id);
 				if (!type.array.empty())
 					return; // un tableau de samplers ne peut pas etre constexpr
@@ -662,10 +662,10 @@ namespace nkentseu {
 				}
 				compiler.remap_constexpr_sampler(r.id, s);
 			};
-			for (const auto &r : ressources.sampled_images)
-				horsTable(r);
-			for (const auto &r : ressources.separate_samplers)
-				horsTable(r);
+			for (const auto &r : shaderResources.sampled_images)
+				outOfTable(r);
+			for (const auto &r : shaderResources.separate_samplers)
+				outOfTable(r);
 
 			std::string msl = compiler.compile();
 			// Les (ensemble, binding) que ce nuanceur LIT : Metal n'a qu'une table
@@ -673,33 +673,33 @@ namespace nkentseu {
 			// materiau ecrasait la cubemap binding 9 de l'ensemble global, CI du
 			// 2026-10-01). NkMetalCommandBuffer ne lie que ceux-la.
 			{
-				std::string entete;
-				auto lister = [&](const spirv_cross::SmallVector<spirv_cross::Resource> &v) {
+				std::string mslPrefix;
+				auto listResources = [&](const spirv_cross::SmallVector<spirv_cross::Resource> &v) {
 					for (const auto &r : v) {
-						char ligne[64];
-						snprintf(ligne, sizeof(ligne), "// nk_rsrc %u %u\n",
+						char line[64];
+						snprintf(line, sizeof(line), "// nk_rsrc %u %u\n",
 								 compiler.get_decoration(r.id, spv::DecorationDescriptorSet),
 								 compiler.get_decoration(r.id, spv::DecorationBinding));
-						entete += ligne;
+						mslPrefix += line;
 					}
 				};
-				lister(ressources.uniform_buffers);
-				lister(ressources.storage_buffers);
-				lister(ressources.sampled_images);
-				lister(ressources.separate_images);
-				lister(ressources.separate_samplers);
-				lister(ressources.storage_images);
-				msl = entete + msl;
+				listResources(shaderResources.uniform_buffers);
+				listResources(shaderResources.storage_buffers);
+				listResources(shaderResources.sampled_images);
+				listResources(shaderResources.separate_images);
+				listResources(shaderResources.separate_samplers);
+				listResources(shaderResources.storage_images);
+				msl = mslPrefix + msl;
 			}
 			// Compute : Metal demande la taille de groupe a CHAQUE dispatch, le MSL
 			// ne l'impose pas. On l'ecrit en tete ; NkMetalDevice::CreateShader la lit.
 			if (compiler.get_execution_model() == spv::ExecutionModelGLCompute) {
-				char entete[96];
-				snprintf(entete, sizeof(entete), "// nk_threadgroup %u %u %u\n",
+				char mslPrefix[96];
+				snprintf(mslPrefix, sizeof(mslPrefix), "// nk_threadgroup %u %u %u\n",
 						 compiler.get_execution_mode_argument(spv::ExecutionModeLocalSize, 0),
 						 compiler.get_execution_mode_argument(spv::ExecutionModeLocalSize, 1),
 						 compiler.get_execution_mode_argument(spv::ExecutionModeLocalSize, 2));
-				msl = std::string(entete) + msl;
+				msl = std::string(mslPrefix) + msl;
 			}
 			out.source = NkString(msl.c_str());
 			out.success = true;
@@ -886,19 +886,19 @@ namespace nkentseu {
 	// par faire — aurait laisse la sonde prouver une propriete que le moteur
 	// n'aurait plus eue au premier changement de hachage : le juge et le juge
 	// venus du meme endroit, mais divergents.
-	uint64 NkShaderCache::ComputeKeyPourVersion(const NkString &source, NkSLStage stage,
+	uint64 NkShaderCache::ComputeKeyForVersion(const NkString &source, NkSLStage stage,
 												const NkString &targetFormat,
-												uint32 versionGenerateur) noexcept {
+												uint32 generatorVersion) noexcept {
 		uint64 h = 14695981039346656037ULL;
 		h = Fnv1a64(source.CStr(), strlen(source.CStr()), h);
 		h = Fnv1a64(&stage, sizeof(stage), h);
 		h = Fnv1a64(targetFormat.CStr(), strlen(targetFormat.CStr()), h);
-		h = Fnv1a64(&versionGenerateur, sizeof(versionGenerateur), h);
+		h = Fnv1a64(&generatorVersion, sizeof(generatorVersion), h);
 		return h;
 	}
 
 	uint64 NkShaderCache::ComputeKey(const NkString &source, NkSLStage stage, const NkString &targetFormat) noexcept {
-		return ComputeKeyPourVersion(source, stage, targetFormat, kNkSLGeneratorVersion);
+		return ComputeKeyForVersion(source, stage, targetFormat, kNkSLGeneratorVersion);
 	}
 
 	// ⚠ Zéro `std::string` ici — même raison qu'à `EnsureDirExists` ci-dessus, et

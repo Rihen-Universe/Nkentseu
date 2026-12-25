@@ -443,7 +443,7 @@ namespace nkentseu {
 	// Shader source / bytecode
 	// =============================================================================
 	struct NkShaderStageDesc {
-			NkShaderStage stage = NkShaderStage::NK_VERTEX;
+			NkShaderStage stage = NkShaderStage::NK_SLStage_Vertex;
 			const char *glslSource = nullptr; // GLSL pour OpenGL
 			const char *hlslSource = nullptr; // HLSL pour DX11/DX12
 			const char *mslSource = nullptr;  // MSL pour Metal
@@ -526,7 +526,7 @@ namespace nkentseu {
 
 			NkShaderDesc &AddSWVertex(const NkVertexShaderSoftware &fn) {
 				NkShaderStageDesc s;
-				s.stage = NkShaderStage::NK_VERTEX;
+				s.stage = NkShaderStage::NK_SLStage_Vertex;
 				s.cpuFn = nkentseu::memory::NkGetDefaultAllocator().New<NkVertexShaderSoftware>(
 					fn); // libéré dans CreateShader
 				stages.PushBack(s);
@@ -535,7 +535,7 @@ namespace nkentseu {
 
 			NkShaderDesc &AddSWFragment(const NkPixelShaderSoftware &fn) {
 				NkShaderStageDesc s;
-				s.stage = NkShaderStage::NK_FRAGMENT;
+				s.stage = NkShaderStage::NK_SLStage_Fragment;
 				s.cpuFn = nkentseu::memory::NkGetDefaultAllocator().New<NkPixelShaderSoftware>(fn);
 				stages.PushBack(s);
 				return AddStage(s);
@@ -543,7 +543,7 @@ namespace nkentseu {
 
 			NkShaderDesc &AddSWCompute(const NkComputeShaderSoftware &fn) {
 				NkShaderStageDesc s;
-				s.stage = NkShaderStage::NK_COMPUTE;
+				s.stage = NkShaderStage::NK_SLStage_Compute;
 				s.cpuFn = nkentseu::memory::NkGetDefaultAllocator().New<NkComputeShaderSoftware>(fn);
 				stages.PushBack(s);
 				return AddStage(s);
@@ -758,7 +758,7 @@ namespace nkentseu {
 			uint32 binding = 0;
 			NkDescriptorType type = NkDescriptorType::NK_UNIFORM_BUFFER;
 			uint32 count = 1; // array size
-			NkShaderStage stages = NkShaderStage::NK_ALL_GRAPHICS;
+			NkShaderStage stages = NkShaderStage::NK_SLStage_All_Graphics;
 	};
 
 	struct NkDescriptorSetLayoutDesc {
@@ -767,7 +767,7 @@ namespace nkentseu {
 			const char *debugName = nullptr;
 
 			NkDescriptorSetLayoutDesc &Add(uint32 binding, NkDescriptorType type,
-										   NkShaderStage stages = NkShaderStage::NK_ALL_GRAPHICS, uint32 count = 1) {
+										   NkShaderStage stages = NkShaderStage::NK_SLStage_All_Graphics, uint32 count = 1) {
 				bindings.PushBack({binding, type, count, stages});
 				return *this;
 			}

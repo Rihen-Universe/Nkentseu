@@ -400,23 +400,23 @@ static NkShaderDesc MakeShaderDesc(NkGraphicsApi api) {
 	sd.debugName = "Phong3D";
 	switch (api) {
 		case NkGraphicsApi::NK_GFX_API_VULKAN:
-			sd.AddSPIRV(NkShaderStage::NK_VERTEX, kVkRHIFullDemoVertSpv,
+			sd.AddSPIRV(NkShaderStage::NK_SLStage_Vertex, kVkRHIFullDemoVertSpv,
 						(uint64)kVkRHIFullDemoVertSpvWordCount * sizeof(uint32));
-			sd.AddSPIRV(NkShaderStage::NK_FRAGMENT, kVkRHIFullDemoFragSpv,
+			sd.AddSPIRV(NkShaderStage::NK_SLStage_Fragment, kVkRHIFullDemoFragSpv,
 						(uint64)kVkRHIFullDemoFragSpvWordCount * sizeof(uint32));
 			break;
 		case NkGraphicsApi::NK_GFX_API_DX11:
 		case NkGraphicsApi::NK_GFX_API_DX12:
-			sd.AddHLSL(NkShaderStage::NK_VERTEX, kHLSL_VS, "VSMain");
-			sd.AddHLSL(NkShaderStage::NK_FRAGMENT, kHLSL_PS, "PSMain");
+			sd.AddHLSL(NkShaderStage::NK_SLStage_Vertex, kHLSL_VS, "VSMain");
+			sd.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kHLSL_PS, "PSMain");
 			break;
 		case NkGraphicsApi::NK_GFX_API_METAL:
-			sd.AddMSL(NkShaderStage::NK_VERTEX, kMSL_Shaders, "vmain");
-			sd.AddMSL(NkShaderStage::NK_FRAGMENT, kMSL_Shaders, "fmain");
+			sd.AddMSL(NkShaderStage::NK_SLStage_Vertex, kMSL_Shaders, "vmain");
+			sd.AddMSL(NkShaderStage::NK_SLStage_Fragment, kMSL_Shaders, "fmain");
 			break;
 		default: // OpenGL + Software fallback GLSL
-			sd.AddGLSL(NkShaderStage::NK_VERTEX, kGLSL_Vert);
-			sd.AddGLSL(NkShaderStage::NK_FRAGMENT, kGLSL_Frag);
+			sd.AddGLSL(NkShaderStage::NK_SLStage_Vertex, kGLSL_Vert);
+			sd.AddGLSL(NkShaderStage::NK_SLStage_Fragment, kGLSL_Frag);
 			break;
 	}
 	return sd;
@@ -510,9 +510,9 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	// ── Descriptor Set Layout (créé AVANT le pipeline pour Vulkan) ───────────
 	// binding 0 = UBO, binding 1 = shadow sampler si dispo
 	NkDescriptorSetLayoutDesc layoutDesc;
-	layoutDesc.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_ALL_GRAPHICS);
+	layoutDesc.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_All_Graphics);
 	if (hasShadowMap)
-		layoutDesc.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_FRAGMENT);
+		layoutDesc.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
 
 	NkDescSetHandle hLayout = device->CreateDescriptorSetLayout(layoutDesc);
 
@@ -615,8 +615,8 @@ int nkmain(const nkentseu::NkEntryState &state) {
 		// Shader profondeur (position seule)
 		NkShaderDesc shadowSd;
 		shadowSd.debugName = "ShadowDepth";
-		shadowSd.AddGLSL(NkShaderStage::NK_VERTEX, kGLSL_ShadowVert);
-		shadowSd.AddGLSL(NkShaderStage::NK_FRAGMENT, kGLSL_ShadowFrag);
+		shadowSd.AddGLSL(NkShaderStage::NK_SLStage_Vertex, kGLSL_ShadowVert);
+		shadowSd.AddGLSL(NkShaderStage::NK_SLStage_Fragment, kGLSL_ShadowFrag);
 		hShadowShader = device->CreateShader(shadowSd);
 
 		// Pipeline shadow (position seule, front cull + depth bias)

@@ -261,7 +261,7 @@ bool DemoContexte::Monter() {
 	device->WriteBuffer(ubo, &cam, sizeof(cam));
 
 	NkDescriptorSetLayoutDesc ld;
-	ld.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, RHIStage::NK_ALL_GRAPHICS);
+	ld.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, RHIStage::NK_SLStage_All_Graphics);
 	setLayout = device->CreateDescriptorSetLayout(ld);
 	set = device->AllocateDescriptorSet(setLayout);
 	NkDescriptorWrite w{};
@@ -731,9 +731,9 @@ static bool JoueLigne(DemoContexte &ctx, const LigneMatrice &l, uint8 rgba[4], N
 	NkDescSetHandle lA, lB, lVide;
 	{
 		NkDescriptorSetLayoutDesc d;
-		d.Add(l.bindA, NkDescriptorType::NK_UNIFORM_BUFFER, RHIStage::NK_ALL_GRAPHICS);
+		d.Add(l.bindA, NkDescriptorType::NK_UNIFORM_BUFFER, RHIStage::NK_SLStage_All_Graphics);
 		if (l.nbBlocs == 2 && l.nbSetsCpp == 1)
-			d.Add(l.bindB, NkDescriptorType::NK_UNIFORM_BUFFER, RHIStage::NK_ALL_GRAPHICS);
+			d.Add(l.bindB, NkDescriptorType::NK_UNIFORM_BUFFER, RHIStage::NK_SLStage_All_Graphics);
 		lA = ctx.device->CreateDescriptorSetLayout(d);
 	}
 	if (!lA.IsValid()) {
@@ -753,7 +753,7 @@ static bool JoueLigne(DemoContexte &ctx, const LigneMatrice &l, uint8 rgba[4], N
 	}
 	if (l.nbBlocs == 2 && l.nbSetsCpp == 2) {
 		NkDescriptorSetLayoutDesc d;
-		d.Add(l.bindB, NkDescriptorType::NK_UNIFORM_BUFFER, RHIStage::NK_ALL_GRAPHICS);
+		d.Add(l.bindB, NkDescriptorType::NK_UNIFORM_BUFFER, RHIStage::NK_SLStage_All_Graphics);
 		lB = ctx.device->CreateDescriptorSetLayout(d);
 		if (!lB.IsValid()) {
 			pourquoiPas = NkString("layout du second set refuse");
@@ -993,7 +993,7 @@ static bool RendreParamsDeuxValeurs(DemoContexte &ctx, const NkMatCompileResult 
 	NkDescSetHandle lCam, lVide, lPar;
 	{
 		NkDescriptorSetLayoutDesc d;
-		d.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, RHIStage::NK_ALL_GRAPHICS);
+		d.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, RHIStage::NK_SLStage_All_Graphics);
 		lCam = ctx.device->CreateDescriptorSetLayout(d);
 	}
 	{
@@ -1002,7 +1002,7 @@ static bool RendreParamsDeuxValeurs(DemoContexte &ctx, const NkMatCompileResult 
 	}
 	{
 		NkDescriptorSetLayoutDesc d;
-		d.Add(NK_MATBIND_GRAPH_PARAMS, NkDescriptorType::NK_UNIFORM_BUFFER, RHIStage::NK_ALL_GRAPHICS);
+		d.Add(NK_MATBIND_GRAPH_PARAMS, NkDescriptorType::NK_UNIFORM_BUFFER, RHIStage::NK_SLStage_All_Graphics);
 		lPar = ctx.device->CreateDescriptorSetLayout(d);
 	}
 	if (!lCam.IsValid() || !lVide.IsValid() || !lPar.IsValid()) {
@@ -1480,7 +1480,7 @@ int main() {
 				// pas le NkSL. Les regles de rangement d un cbuffer HLSL ne sont
 				// PAS celles de std140.
 				NkSLCompiler cc;
-				NkSLCompileResult hr = cc.Compile(rp.source, NkSLStage::NK_FRAGMENT, NkSLTarget::NK_HLSL_DX11);
+				NkSLCompileResult hr = cc.Compile(rp.source, NkSLStage::NK_SLStage_Fragment, NkSLTarget::NK_SLTarget_HLSL_DX11);
 				FILE *fh = fopen(avecReel ? "mesures_matgraph/params_2.hlsl" : "mesures_matgraph/params_1.hlsl", "wb");
 				if (fh) {
 					fwrite(hr.source.CStr(), 1, (size_t)hr.source.Size(), fh);

@@ -47,100 +47,100 @@ namespace nkentseu {
 	// =========================================================================
 	static bool ResolveKind(const NkString &name, NkShaderAnnotationKind &out) {
 		if (name == "param") {
-			out = NkShaderAnnotationKind::NK_PARAM;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Param;
 			return true;
 		}
 		if (name == "color") {
-			out = NkShaderAnnotationKind::NK_COLOR;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Color;
 			return true;
 		}
 		if (name == "range") {
-			out = NkShaderAnnotationKind::NK_RANGE;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Range;
 			return true;
 		}
 		if (name == "texture2D") {
-			out = NkShaderAnnotationKind::NK_TEXTURE_2D;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Texture_2D;
 			return true;
 		}
 		if (name == "cubemap") {
-			out = NkShaderAnnotationKind::NK_TEXTURE_CUBE;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Texture_Cube;
 			return true;
 		}
 		if (name == "texture3D") {
-			out = NkShaderAnnotationKind::NK_TEXTURE_3D;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Texture_3D;
 			return true;
 		}
 		if (name == "textureArray") {
-			out = NkShaderAnnotationKind::NK_TEXTURE_ARRAY;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Texture_Array;
 			return true;
 		}
 		if (name == "enum") {
-			out = NkShaderAnnotationKind::NK_ENUM;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Enum;
 			return true;
 		}
 		if (name == "group") {
-			out = NkShaderAnnotationKind::NK_GROUP;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Group;
 			return true;
 		}
 		if (name == "hidden") {
-			out = NkShaderAnnotationKind::NK_HIDDEN;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Hidden;
 			return true;
 		}
 		if (name == "material") {
-			out = NkShaderAnnotationKind::NK_MATERIAL;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Material;
 			return true;
 		}
 		if (name == "stage") {
-			out = NkShaderAnnotationKind::NK_STAGE;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Stage;
 			return true;
 		}
 		if (name == "entry") {
-			out = NkShaderAnnotationKind::NK_ENTRY;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Entry;
 			return true;
 		}
 		// Alias types natifs
 		if (name == "float") {
-			out = NkShaderAnnotationKind::NK_TYPE_FLOAT;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Float;
 			return true;
 		}
 		if (name == "int") {
-			out = NkShaderAnnotationKind::NK_TYPE_INT;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Int;
 			return true;
 		}
 		if (name == "bool") {
-			out = NkShaderAnnotationKind::NK_TYPE_BOOL;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Bool;
 			return true;
 		}
 		if (name == "vec2") {
-			out = NkShaderAnnotationKind::NK_TYPE_VEC2;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Vec2;
 			return true;
 		}
 		if (name == "vec3") {
-			out = NkShaderAnnotationKind::NK_TYPE_VEC3;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Vec3;
 			return true;
 		}
 		if (name == "vec4") {
-			out = NkShaderAnnotationKind::NK_TYPE_VEC4;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Vec4;
 			return true;
 		}
 		if (name == "ivec2") {
-			out = NkShaderAnnotationKind::NK_TYPE_IVEC2;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Ivec_2;
 			return true;
 		}
 		if (name == "ivec3") {
-			out = NkShaderAnnotationKind::NK_TYPE_IVEC3;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Ivec_3;
 			return true;
 		}
 		if (name == "ivec4") {
-			out = NkShaderAnnotationKind::NK_TYPE_IVEC4;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Ivec_4;
 			return true;
 		}
 		if (name == "mat3") {
-			out = NkShaderAnnotationKind::NK_TYPE_MAT3;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Mat3;
 			return true;
 		}
 		if (name == "mat4") {
-			out = NkShaderAnnotationKind::NK_TYPE_MAT4;
+			out = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Mat4;
 			return true;
 		}
 		return false;
@@ -150,27 +150,27 @@ namespace nkentseu {
 	// Apres ApplyArgs, ces alias deviennent equivalents a @param(type=X, ...).
 	static const char *GlslTypeForKind(NkShaderAnnotationKind k) {
 		switch (k) {
-			case NkShaderAnnotationKind::NK_TYPE_FLOAT:
+			case NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Float:
 				return "float";
-			case NkShaderAnnotationKind::NK_TYPE_INT:
+			case NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Int:
 				return "int";
-			case NkShaderAnnotationKind::NK_TYPE_BOOL:
+			case NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Bool:
 				return "bool";
-			case NkShaderAnnotationKind::NK_TYPE_VEC2:
+			case NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Vec2:
 				return "vec2";
-			case NkShaderAnnotationKind::NK_TYPE_VEC3:
+			case NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Vec3:
 				return "vec3";
-			case NkShaderAnnotationKind::NK_TYPE_VEC4:
+			case NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Vec4:
 				return "vec4";
-			case NkShaderAnnotationKind::NK_TYPE_IVEC2:
+			case NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Ivec_2:
 				return "ivec2";
-			case NkShaderAnnotationKind::NK_TYPE_IVEC3:
+			case NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Ivec_3:
 				return "ivec3";
-			case NkShaderAnnotationKind::NK_TYPE_IVEC4:
+			case NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Ivec_4:
 				return "ivec4";
-			case NkShaderAnnotationKind::NK_TYPE_MAT3:
+			case NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Mat3:
 				return "mat3";
-			case NkShaderAnnotationKind::NK_TYPE_MAT4:
+			case NkShaderAnnotationKind::NK_ShaderAnnotationKind_Type_Mat4:
 				return "mat4";
 			default:
 				return nullptr;
@@ -201,7 +201,7 @@ namespace nkentseu {
 				++i;
 			if (i >= len || s[i] != '"')
 				return false;
-			out.type = NkShaderAnnotationValue::Type::NK_STRING;
+			out.type = NkShaderAnnotationValue::Type::NK_ShaderAnnotationValue_String;
 			out.s = NkString(s + start, i - start);
 			++i; // skip "
 			return true;
@@ -239,13 +239,13 @@ namespace nkentseu {
 			out.f[2] = vals[2];
 			out.f[3] = vals[3];
 			if (count == 2)
-				out.type = NkShaderAnnotationValue::Type::NK_VEC2;
+				out.type = NkShaderAnnotationValue::Type::NK_ShaderAnnotationValue_Vec2;
 			else if (count == 3)
-				out.type = NkShaderAnnotationValue::Type::NK_VEC3;
+				out.type = NkShaderAnnotationValue::Type::NK_ShaderAnnotationValue_Vec3;
 			else if (count == 4)
-				out.type = NkShaderAnnotationValue::Type::NK_VEC4;
+				out.type = NkShaderAnnotationValue::Type::NK_ShaderAnnotationValue_Vec4;
 			else {
-				out.type = NkShaderAnnotationValue::Type::NK_FLOAT;
+				out.type = NkShaderAnnotationValue::Type::NK_ShaderAnnotationValue_Float;
 				out.f[0] = vals[0];
 			}
 			return true;
@@ -264,10 +264,10 @@ namespace nkentseu {
 			}
 			NkString numStr(s + numStart, i - numStart);
 			if (isFloat) {
-				out.type = NkShaderAnnotationValue::Type::NK_FLOAT;
+				out.type = NkShaderAnnotationValue::Type::NK_ShaderAnnotationValue_Float;
 				out.f[0] = (float32)atof(numStr.CStr());
 			} else {
-				out.type = NkShaderAnnotationValue::Type::NK_INT;
+				out.type = NkShaderAnnotationValue::Type::NK_ShaderAnnotationValue_Int;
 				out.i = atoi(numStr.CStr());
 			}
 			return true;
@@ -277,16 +277,16 @@ namespace nkentseu {
 		if (IsIdentStart(s[i])) {
 			NkString ident = ReadIdent(s, len, i);
 			if (ident == "true") {
-				out.type = NkShaderAnnotationValue::Type::NK_BOOL;
+				out.type = NkShaderAnnotationValue::Type::NK_ShaderAnnotationValue_Bool;
 				out.b = true;
 				return true;
 			}
 			if (ident == "false") {
-				out.type = NkShaderAnnotationValue::Type::NK_BOOL;
+				out.type = NkShaderAnnotationValue::Type::NK_ShaderAnnotationValue_Bool;
 				out.b = false;
 				return true;
 			}
-			out.type = NkShaderAnnotationValue::Type::NK_STRING;
+			out.type = NkShaderAnnotationValue::Type::NK_ShaderAnnotationValue_String;
 			out.s = ident;
 			return true;
 		}
@@ -352,16 +352,16 @@ namespace nkentseu {
 			const ArgKV &kv = args[idx];
 			// Mapping des keys nommees
 			if (kv.key == "name") {
-				if (kv.val.type == NkShaderAnnotationValue::Type::NK_STRING)
+				if (kv.val.type == NkShaderAnnotationValue::Type::NK_ShaderAnnotationValue_String)
 					a.name = kv.val.s;
 			} else if (kv.key == "label") {
-				if (kv.val.type == NkShaderAnnotationValue::Type::NK_STRING)
+				if (kv.val.type == NkShaderAnnotationValue::Type::NK_ShaderAnnotationValue_String)
 					a.label = kv.val.s;
 			} else if (kv.key == "tooltip") {
-				if (kv.val.type == NkShaderAnnotationValue::Type::NK_STRING)
+				if (kv.val.type == NkShaderAnnotationValue::Type::NK_ShaderAnnotationValue_String)
 					a.tooltip = kv.val.s;
 			} else if (kv.key == "group") {
-				if (kv.val.type == NkShaderAnnotationValue::Type::NK_STRING)
+				if (kv.val.type == NkShaderAnnotationValue::Type::NK_ShaderAnnotationValue_String)
 					a.group = kv.val.s;
 			} else if (kv.key == "min") {
 				a.minValue = kv.val;
@@ -370,13 +370,13 @@ namespace nkentseu {
 			} else if (kv.key == "default") {
 				a.defaultValue = kv.val;
 			} else if (kv.key == "slot") {
-				if (kv.val.type == NkShaderAnnotationValue::Type::NK_INT)
+				if (kv.val.type == NkShaderAnnotationValue::Type::NK_ShaderAnnotationValue_Int)
 					a.slot = (uint32)kv.val.i;
 			} else if (kv.key == "srgb") {
-				if (kv.val.type == NkShaderAnnotationValue::Type::NK_BOOL)
+				if (kv.val.type == NkShaderAnnotationValue::Type::NK_ShaderAnnotationValue_Bool)
 					a.srgb = kv.val.b;
 			} else if (kv.key == "type") {
-				if (kv.val.type == NkShaderAnnotationValue::Type::NK_STRING)
+				if (kv.val.type == NkShaderAnnotationValue::Type::NK_ShaderAnnotationValue_String)
 					a.glslType = kv.val.s;
 			} else if (kv.key == "values") {
 				// @enum(values=(a,b,c)) -> parse comme tuple ? Notre parser le voit comme
@@ -384,7 +384,7 @@ namespace nkentseu {
 				// si premier char est ident. On supporte la forme :
 				//   @enum(values=("A","B","C"))  -> parse tuple de strings ? Pas supporte
 				// Workaround pour v1 : list comma-separated dans une seule string.
-				if (kv.val.type == NkShaderAnnotationValue::Type::NK_STRING) {
+				if (kv.val.type == NkShaderAnnotationValue::Type::NK_ShaderAnnotationValue_String) {
 					// Split sur ',' (simple)
 					const NkString &s = kv.val.s;
 					NkString cur;
@@ -401,11 +401,11 @@ namespace nkentseu {
 					}
 				}
 			} else if (kv.key == "path" || kv.key == "default_path") {
-				if (kv.val.type == NkShaderAnnotationValue::Type::NK_STRING)
+				if (kv.val.type == NkShaderAnnotationValue::Type::NK_ShaderAnnotationValue_String)
 					a.defaultPath = kv.val.s;
 			} else if (kv.key.Empty()) {
 				// Positionnel : par convention le 1er positionnel = name
-				if (idx == 0 && a.name.Empty() && kv.val.type == NkShaderAnnotationValue::Type::NK_STRING) {
+				if (idx == 0 && a.name.Empty() && kv.val.type == NkShaderAnnotationValue::Type::NK_ShaderAnnotationValue_String) {
 					a.name = kv.val.s;
 				}
 			}
@@ -482,32 +482,32 @@ namespace nkentseu {
 							ApplyArgs(args, a);
 
 							// Traitements speciaux
-							if (kind == NkShaderAnnotationKind::NK_MATERIAL) {
+							if (kind == NkShaderAnnotationKind::NK_ShaderAnnotationKind_Material) {
 								if (!a.name.Empty())
 									res.metadata.materialName = a.name;
-							} else if (kind == NkShaderAnnotationKind::NK_GROUP) {
+							} else if (kind == NkShaderAnnotationKind::NK_ShaderAnnotationKind_Group) {
 								// @group("foo") modifie le groupe courant pour les annotations suivantes
 								if (!a.name.Empty())
 									currentGroup = a.name;
 								else if (!args.Empty() &&
-										 args[0].val.type == NkShaderAnnotationValue::Type::NK_STRING) {
+										 args[0].val.type == NkShaderAnnotationValue::Type::NK_ShaderAnnotationValue_String) {
 									currentGroup = args[0].val.s;
 								}
-							} else if (kind == NkShaderAnnotationKind::NK_STAGE) {
+							} else if (kind == NkShaderAnnotationKind::NK_ShaderAnnotationKind_Stage) {
 								// @stage(vertex|fragment|compute|geometry|tess_ctrl|tess_eval)
 								if (!a.name.Empty()) {
 									NkString stg = a.name;
 									if (stg == "vertex")
-										res.metadata.stage = NkSLStage::NK_VERTEX;
+										res.metadata.stage = NkSLStage::NK_SLStage_Vertex;
 									else if (stg == "fragment")
-										res.metadata.stage = NkSLStage::NK_FRAGMENT;
+										res.metadata.stage = NkSLStage::NK_SLStage_Fragment;
 									else if (stg == "compute")
-										res.metadata.stage = NkSLStage::NK_COMPUTE;
+										res.metadata.stage = NkSLStage::NK_SLStage_Compute;
 									else if (stg == "geometry")
-										res.metadata.stage = NkSLStage::NK_GEOMETRY;
+										res.metadata.stage = NkSLStage::NK_SLStage_Geometry;
 									res.metadata.stageExplicit = true;
 								}
-							} else if (kind == NkShaderAnnotationKind::NK_ENTRY) {
+							} else if (kind == NkShaderAnnotationKind::NK_ShaderAnnotationKind_Entry) {
 								if (!a.name.Empty())
 									res.metadata.entryPoint = a.name;
 							} else {

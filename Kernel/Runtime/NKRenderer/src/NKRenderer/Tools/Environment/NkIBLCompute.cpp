@@ -216,7 +216,7 @@ void main() {
 			src.Append(nkslSrc);
 
 			NkSLCompiler slc;
-			NkSLCompileResult gl = slc.Compile(src, NkSLStage::NK_COMPUTE, NkSLTarget::NK_GLSL_VULKAN);
+			NkSLCompileResult gl = slc.Compile(src, NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_GLSL_Vulkan);
 			if (!gl.success) {
 				logger.Warnf("[NkIBLCompute] NkSL->GLSL KO (%s) — fallback CPU\n", name);
 				return false;
@@ -231,33 +231,33 @@ void main() {
 			const NkGraphicsApi api = mDevice->GetApi();
 			if (api == NkGraphicsApi::NK_GFX_API_DX11 || api == NkGraphicsApi::NK_GFX_API_DX12) {
 				// SM5.0 pour DX11 ET DX12 (chemin fxc prouvé par NkTensorGpu).
-				hl = NkShaderConverter::GlslToHlsl(gl.source, NkSLStage::NK_COMPUTE, 50u, name);
+				hl = NkShaderConverter::GlslToHlsl(gl.source, NkSLStage::NK_SLStage_Compute, 50u, name);
 				if (!hl.success) {
 					logger.Warnf("[NkIBLCompute] GLSL->HLSL KO (%s) — fallback CPU\n", name);
 					return false;
 				}
-				sd.AddHLSL(NkShaderStage::NK_COMPUTE, hl.source.CStr(), "main");
+				sd.AddHLSL(NkShaderStage::NK_SLStage_Compute, hl.source.CStr(), "main");
 			} else if (api == NkGraphicsApi::NK_GFX_API_VULKAN) {
-				sp = NkShaderConverter::GlslToSpirv(gl.source, NkSLStage::NK_COMPUTE, name);
+				sp = NkShaderConverter::GlslToSpirv(gl.source, NkSLStage::NK_SLStage_Compute, name);
 				if (!sp.success) {
 					logger.Warnf("[NkIBLCompute] GLSL->SPIRV KO (%s) — fallback CPU\n", name);
 					return false;
 				}
-				sd.AddSPIRV(NkShaderStage::NK_COMPUTE, sp.binary.Data(), (uint64)sp.binary.Size());
+				sd.AddSPIRV(NkShaderStage::NK_SLStage_Compute, sp.binary.Data(), (uint64)sp.binary.Size());
 			} else if (api == NkGraphicsApi::NK_GFX_API_METAL) {
-				ms = NkShaderConverter::GlslToMsl(gl.source, NkSLStage::NK_COMPUTE, name);
+				ms = NkShaderConverter::GlslToMsl(gl.source, NkSLStage::NK_SLStage_Compute, name);
 				if (!ms.success) {
 					logger.Warnf("[NkIBLCompute] GLSL->MSL KO (%s) — fallback CPU\n", name);
 					return false;
 				}
-				sd.AddMSL(NkShaderStage::NK_COMPUTE, ms.source.CStr(), "main");
+				sd.AddMSL(NkShaderStage::NK_SLStage_Compute, ms.source.CStr(), "main");
 			} else if (api == NkGraphicsApi::NK_GFX_API_OPENGL) {
-				glo = slc.Compile(src, NkSLStage::NK_COMPUTE, NkSLTarget::NK_GLSL);
+				glo = slc.Compile(src, NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_GLSL);
 				if (!glo.success) {
 					logger.Warnf("[NkIBLCompute] NkSL->GLSL(GL) KO (%s) — fallback CPU\n", name);
 					return false;
 				}
-				sd.AddGLSL(NkShaderStage::NK_COMPUTE, glo.source.CStr(), "main");
+				sd.AddGLSL(NkShaderStage::NK_SLStage_Compute, glo.source.CStr(), "main");
 			} else {
 				// Software / API sans compute : fallback CPU silencieux.
 				return false;
@@ -270,9 +270,9 @@ void main() {
 			}
 
 			NkDescriptorSetLayoutDesc ld;
-			ld.Add(0, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_COMPUTE);
-			ld.Add(1, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_COMPUTE);
-			ld.Add(2, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_COMPUTE);
+			ld.Add(0, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(1, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(2, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Compute);
 			out.layout = mDevice->CreateDescriptorSetLayout(ld);
 
 			NkComputePipelineDesc cpd;

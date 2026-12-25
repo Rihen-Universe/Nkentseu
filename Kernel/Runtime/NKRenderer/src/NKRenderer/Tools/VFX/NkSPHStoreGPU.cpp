@@ -665,7 +665,7 @@ void main() {
 			src.Append(NkForceFieldNkSL());
 			src.Append(body);
 			NkSLCompiler slc;
-			NkSLCompileResult gl = slc.Compile(src, NkSLStage::NK_COMPUTE, NkSLTarget::NK_GLSL_VULKAN);
+			NkSLCompileResult gl = slc.Compile(src, NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_GLSL_Vulkan);
 			if (!gl.success) {
 				mFail = "NkSL -> GLSL refuse";
 				std::fprintf(stderr, "[NkSPHStoreGPU] NkSL refuse le noyau %s\n", name);
@@ -677,28 +677,28 @@ void main() {
 			sd.debugName = name;
 			const NkGraphicsApi api = mDevice->GetApi();
 			if (api == NkGraphicsApi::NK_GFX_API_DX11 || api == NkGraphicsApi::NK_GFX_API_DX12) {
-				hl = NkShaderConverter::GlslToHlsl(gl.source, NkSLStage::NK_COMPUTE, 50u, name);
+				hl = NkShaderConverter::GlslToHlsl(gl.source, NkSLStage::NK_SLStage_Compute, 50u, name);
 				if (!hl.success) {
 					mFail = "GLSL -> HLSL refuse";
 					return false;
 				}
-				sd.AddHLSL(NkShaderStage::NK_COMPUTE, hl.source.CStr(), "main");
+				sd.AddHLSL(NkShaderStage::NK_SLStage_Compute, hl.source.CStr(), "main");
 			} else if (api == NkGraphicsApi::NK_GFX_API_VULKAN) {
-				sp = NkShaderConverter::GlslToSpirv(gl.source, NkSLStage::NK_COMPUTE, name);
+				sp = NkShaderConverter::GlslToSpirv(gl.source, NkSLStage::NK_SLStage_Compute, name);
 				if (!sp.success) {
 					mFail = "GLSL -> SPIR-V refuse";
 					return false;
 				}
-				sd.AddSPIRV(NkShaderStage::NK_COMPUTE, sp.binary.Data(), (uint64)sp.binary.Size());
+				sd.AddSPIRV(NkShaderStage::NK_SLStage_Compute, sp.binary.Data(), (uint64)sp.binary.Size());
 			} else if (api == NkGraphicsApi::NK_GFX_API_METAL) {
-				ms = NkShaderConverter::GlslToMsl(gl.source, NkSLStage::NK_COMPUTE, name);
+				ms = NkShaderConverter::GlslToMsl(gl.source, NkSLStage::NK_SLStage_Compute, name);
 				if (!ms.success) {
 					mFail = "GLSL -> MSL refuse";
 					return false;
 				}
-				sd.AddMSL(NkShaderStage::NK_COMPUTE, ms.source.CStr(), "main");
+				sd.AddMSL(NkShaderStage::NK_SLStage_Compute, ms.source.CStr(), "main");
 			} else if (api == NkGraphicsApi::NK_GFX_API_OPENGL) {
-				glo = slc.Compile(src, NkSLStage::NK_COMPUTE, NkSLTarget::NK_GLSL);
+				glo = slc.Compile(src, NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_GLSL);
 				if (!glo.success) {
 					mFail = "NkSL -> GLSL(GL) refuse";
 					return false;
@@ -708,7 +708,7 @@ void main() {
 					std::fwrite(glo.source.CStr(), 1, glo.source.Size(), stderr);
 					std::fputs("\n[NkSPHStoreGPU] fin du GLSL\n", stderr);
 				}
-				sd.AddGLSL(NkShaderStage::NK_COMPUTE, glo.source.CStr(), "main");
+				sd.AddGLSL(NkShaderStage::NK_SLStage_Compute, glo.source.CStr(), "main");
 			} else {
 				mFail = "API sans compute";
 				std::fprintf(stderr, "[NkSPHStoreGPU] refuse : %s\n", mFail);
@@ -884,14 +884,14 @@ void main() {
 			// Layout : 12 tampons de stockage + 2 uniformes (NVIDIA : 16 blocs de stockage par etage, mesure le 05/09).
 			NkDescriptorSetLayoutDesc ld;
 			for (uint32 b = 0; b < 12u; ++b)
-				ld.Add(b, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_COMPUTE);
-			ld.Add(12, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_COMPUTE);
-			ld.Add(13, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_COMPUTE);
-			ld.Add(14, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_COMPUTE);
-			ld.Add(15, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_COMPUTE);
-			ld.Add(16, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_COMPUTE);
-			ld.Add(17, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_COMPUTE);
-			ld.Add(18, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_COMPUTE);
+				ld.Add(b, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(12, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(13, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(14, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(15, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(16, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(17, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(18, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
 			mLayout = mDevice->CreateDescriptorSetLayout(ld);
 			static const char *names[K_COUNT] = {"sph_birth", "sph_count", "sph_fill", "sph_scatter", "sph_dens", "sph_kappa",
 												 "sph_correct", "sph_warm", "sph_storewarm", "sph_nonp", "sph_apply", "sph_reduce",

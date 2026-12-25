@@ -2493,16 +2493,16 @@ static void CasMasqueCompileSurLesBackends() {
 			NkSLTarget cible;
 			const char *nom;
 	} cibles[4] = {
-		{NkSLTarget::NK_GLSL, "GL"},
-		{NkSLTarget::NK_GLSL_VULKAN, "VK"},
-		{NkSLTarget::NK_HLSL_DX11, "DX11"},
-		{NkSLTarget::NK_HLSL_DX12, "DX12"},
+		{NkSLTarget::NK_SLTarget_GLSL, "GL"},
+		{NkSLTarget::NK_SLTarget_GLSL_Vulkan, "VK"},
+		{NkSLTarget::NK_SLTarget_HLSL_DX11, "DX11"},
+		{NkSLTarget::NK_SLTarget_HLSL_DX12, "DX12"},
 	};
 	uint32 ok = 0;
 	NkString detail;
 	bool lectureTexturePartout = true;
 	for (uint32 t = 0; t < 4; ++t) {
-		NkSLCompileResult r = c.Compile(shader, NkSLStage::NK_FRAGMENT, cibles[t].cible);
+		NkSLCompileResult r = c.Compile(shader, NkSLStage::NK_SLStage_Fragment, cibles[t].cible);
 		// « ca a compile » ne suffit pas : le code produit doit REELLEMENT
 		// contenir une lecture de texture. Un backend qui replierait la branche
 		// rendrait un succes vide.
@@ -2518,7 +2518,7 @@ static void CasMasqueCompileSurLesBackends() {
 		const bool declare = r.success && ContientSansCasse(r.source, "tmask");
 		const bool echantillonne =
 			r.success && (ContientSansCasse(r.source, "texture(") || ContientSansCasse(r.source, ".sample("));
-		const bool hlsl = (cibles[t].cible == NkSLTarget::NK_HLSL_DX11 || cibles[t].cible == NkSLTarget::NK_HLSL_DX12);
+		const bool hlsl = (cibles[t].cible == NkSLTarget::NK_SLTarget_HLSL_DX11 || cibles[t].cible == NkSLTarget::NK_SLTarget_HLSL_DX12);
 			// PAS de parenthese fermante : DX11 ecrit « register(t9) » et DX12
 		// « register(t9, space0) ». Fermer la parenthese ferait echouer DX12
 		// pour une raison qui n a rien a voir avec le masque — mesure le 22/08.
@@ -2542,10 +2542,10 @@ static void CasMasqueCompileSurLesBackends() {
 							   NkString(bonRegistre ? "" : "(mauvais registre!)")));
 	}
 	// Cinquieme verdict : le seul rendu par un vrai compilateur (glslang, via
-	// NK_SPIRV). Lu au MOT MAGIQUE, jamais a `success` -- voir la note longue
+	// NK_SLTarget_SPIRV). Lu au MOT MAGIQUE, jamais a `success` -- voir la note longue
 	// dans CompileSurLesBackends : quand glslang refuse, success reste a 1.
 	{
-		NkSLCompileResult sp = c.Compile(shader, NkSLStage::NK_FRAGMENT, NkSLTarget::NK_SPIRV);
+		NkSLCompileResult sp = c.Compile(shader, NkSLStage::NK_SLStage_Fragment, NkSLTarget::NK_SLTarget_SPIRV);
 		bool vrai = false;
 		if (sp.bytecode.Size() >= 4) {
 			const uint8 *o = sp.bytecode.Data();
@@ -2568,15 +2568,15 @@ static uint32 CompileSurLesBackends(const NkString &nksl, NkString &detail, NkSt
 			NkSLTarget cible;
 			const char *nom;
 	} cibles[4] = {
-		{NkSLTarget::NK_GLSL, "GL"},
-		{NkSLTarget::NK_GLSL_VULKAN, "VK"},
-		{NkSLTarget::NK_HLSL_DX11, "DX11"},
-		{NkSLTarget::NK_HLSL_DX12, "DX12"},
+		{NkSLTarget::NK_SLTarget_GLSL, "GL"},
+		{NkSLTarget::NK_SLTarget_GLSL_Vulkan, "VK"},
+		{NkSLTarget::NK_SLTarget_HLSL_DX11, "DX11"},
+		{NkSLTarget::NK_SLTarget_HLSL_DX12, "DX12"},
 	};
 	uint32 ok = 0;
 	detail = NkString("");
 	for (uint32 t = 0; t < 4; ++t) {
-		NkSLCompileResult r = c.Compile(nksl, NkSLStage::NK_FRAGMENT, cibles[t].cible);
+		NkSLCompileResult r = c.Compile(nksl, NkSLStage::NK_SLStage_Fragment, cibles[t].cible);
 		if (r.success)
 			++ok;
 		else if (premiereErreur && premiereErreur->Size() == 0 && r.errors.Size() > 0)
@@ -2593,7 +2593,7 @@ static uint32 CompileSurLesBackends(const NkString &nksl, NkString &detail, NkSt
 	}
 
 	// ── Le CINQUIEME verdict, et le seul rendu par un vrai compilateur ────────
-	// La cible NK_SPIRV genere le GLSL Vulkan puis le passe a glslang EMBARQUE
+	// La cible NK_SLTarget_SPIRV genere le GLSL Vulkan puis le passe a glslang EMBARQUE
 	// (NkGLSLToSPIRV). glslang, lui, REFUSE une fonction non declaree.
 	//
 	// 🔴 MAIS ON NE PEUT PAS LIRE SON VERDICT DANS `success`. Quand glslang
@@ -2608,7 +2608,7 @@ static uint32 CompileSurLesBackends(const NkString &nksl, NkString &detail, NkSt
 	// C'est exactement l'erreur qui a fait passer pour « compile sur 4 backends »
 	// une chaine qui n'en compilait aucun.
 	{
-		NkSLCompileResult sp = c.Compile(nksl, NkSLStage::NK_FRAGMENT, NkSLTarget::NK_SPIRV);
+		NkSLCompileResult sp = c.Compile(nksl, NkSLStage::NK_SLStage_Fragment, NkSLTarget::NK_SLTarget_SPIRV);
 		bool vrai = false;
 		if (sp.bytecode.Size() >= 4) {
 			const uint8 *o = sp.bytecode.Data();
@@ -4075,7 +4075,7 @@ static void CasAccordStd140HLSLSurLeHLSLEmis() {
 	NkSLCompiler c;
 	NkString hlsl;
 	if (r.ok) {
-		NkSLCompileResult h = c.Compile(r.source, NkSLStage::NK_FRAGMENT, NkSLTarget::NK_HLSL_DX11);
+		NkSLCompileResult h = c.Compile(r.source, NkSLStage::NK_SLStage_Fragment, NkSLTarget::NK_SLTarget_HLSL_DX11);
 		hlsl = h.source;
 	}
 	NkString noms[24];
@@ -7257,7 +7257,7 @@ static void CasRang4ObjectInfoIndisponibleAvecSaRaison() {
 // CompileSurLesBackends : quand glslang refuse, `success` reste a 1.
 static bool GlslangAccepte(const NkString &nksl, NkString *outMsg) {
 	NkSLCompiler c;
-	NkSLCompileResult sp = c.Compile(nksl, NkSLStage::NK_FRAGMENT, NkSLTarget::NK_SPIRV);
+	NkSLCompileResult sp = c.Compile(nksl, NkSLStage::NK_SLStage_Fragment, NkSLTarget::NK_SLTarget_SPIRV);
 	bool vrai = false;
 	if (sp.bytecode.Size() >= 4) {
 		const uint8 *o = sp.bytecode.Data();
@@ -7377,7 +7377,7 @@ static void CasEmisCredibleContreEmisQuiEchoue() {
 	//
 	// ── CE CAS A CHANGE DE VERDICT LE JOUR MEME, ET C'EST VOULU ──────────
 	// Ecrit le 2026-08-23 apres-midi, il EPINGLAIT l'etat mesure : le mot
-	// n'arrivait PAS. `NkSLCompiler.cpp`, cas NK_SPIRV, remplacait le resultat
+	// n'arrivait PAS. `NkSLCompiler.cpp`, cas NK_SLTarget_SPIRV, remplacait le resultat
 	// de glslang par celui du generateur GLSL -- les erreurs mouraient la et
 	// `errors` ressortait VIDE. Le cas exigeait donc l'ABSENCE du mot, pour
 	// qu'un correctif ne puisse pas passer inapercu.
@@ -7729,16 +7729,16 @@ static void CasSortieParPixelDeuxCiblesCouleur() {
 			const char *nom;
 			bool hlsl;
 	} cibles[4] = {
-		{NkSLTarget::NK_GLSL, "GL", false},
-		{NkSLTarget::NK_GLSL_VULKAN, "VK", false},
-		{NkSLTarget::NK_HLSL_DX11, "DX11", true},
-		{NkSLTarget::NK_HLSL_DX12, "DX12", true},
+		{NkSLTarget::NK_SLTarget_GLSL, "GL", false},
+		{NkSLTarget::NK_SLTarget_GLSL_Vulkan, "VK", false},
+		{NkSLTarget::NK_SLTarget_HLSL_DX11, "DX11", true},
+		{NkSLTarget::NK_SLTarget_HLSL_DX12, "DX12", true},
 	};
 	NkString detail;
 	uint32 genere = 0;
 	bool semantiquePartout = true;
 	for (uint32 t = 0; t < 4; ++t) {
-		NkSLCompileResult r = c.Compile(NkString(kDeuxCibles), NkSLStage::NK_FRAGMENT, cibles[t].cible);
+		NkSLCompileResult r = c.Compile(NkString(kDeuxCibles), NkSLStage::NK_SLStage_Fragment, cibles[t].cible);
 		if (r.success)
 			++genere;
 		// Le SEMANTIQUE du second attachement. C'est lui qui distingue « deux
@@ -7760,7 +7760,7 @@ static void CasSortieParPixelDeuxCiblesCouleur() {
 	// Le cinquieme verdict, lu au MOT MAGIQUE et jamais a `success`.
 	bool spirv = false;
 	{
-		NkSLCompileResult sp = c.Compile(NkString(kDeuxCibles), NkSLStage::NK_FRAGMENT, NkSLTarget::NK_SPIRV);
+		NkSLCompileResult sp = c.Compile(NkString(kDeuxCibles), NkSLStage::NK_SLStage_Fragment, NkSLTarget::NK_SLTarget_SPIRV);
 		if (sp.bytecode.Size() >= 4) {
 			const uint8 *o = sp.bytecode.Data();
 			spirv = (o[0] == 0x03 && o[1] == 0x02 && o[2] == 0x23 && o[3] == 0x07);
@@ -7769,7 +7769,7 @@ static void CasSortieParPixelDeuxCiblesCouleur() {
 	// Le temoin a une seule cible.
 	bool temoin = false;
 	{
-		NkSLCompileResult sp = c.Compile(NkString(kUneCible), NkSLStage::NK_FRAGMENT, NkSLTarget::NK_SPIRV);
+		NkSLCompileResult sp = c.Compile(NkString(kUneCible), NkSLStage::NK_SLStage_Fragment, NkSLTarget::NK_SLTarget_SPIRV);
 		if (sp.bytecode.Size() >= 4) {
 			const uint8 *o = sp.bytecode.Data();
 			temoin = (o[0] == 0x03 && o[1] == 0x02 && o[2] == 0x23 && o[3] == 0x07);

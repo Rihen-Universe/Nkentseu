@@ -367,22 +367,22 @@ static NkShaderHandle MakeBgShader(NkIDevice *dev, NkGraphicsApi api) {
 	NkVertexSoftwareShader vs;
 	NkSWPixelShader fs;
 	if (api == NkGraphicsApi::NK_GFX_API_DX11 || api == NkGraphicsApi::NK_GFX_API_DX12) {
-		sd.AddHLSL(NkShaderStage::NK_VERTEX, kHLSL_BgVS, "VSMain");
-		sd.AddHLSL(NkShaderStage::NK_FRAGMENT, kHLSL_BgPS, "PSMain");
+		sd.AddHLSL(NkShaderStage::NK_SLStage_Vertex, kHLSL_BgVS, "VSMain");
+		sd.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kHLSL_BgPS, "PSMain");
 	} else if (api == NkGraphicsApi::NK_GFX_API_SOFTWARE) {
 		vs = MakeBgVertSW();
 		fs = MakeBgFragSW();
 		NkShaderStageDesc svs;
-		svs.stage = NkShaderStage::NK_VERTEX;
+		svs.stage = NkShaderStage::NK_SLStage_Vertex;
 		svs.cpuVertFn = &vs;
 		sd.stages.PushBack(svs);
 		NkShaderStageDesc sfs;
-		sfs.stage = NkShaderStage::NK_FRAGMENT;
+		sfs.stage = NkShaderStage::NK_SLStage_Fragment;
 		sfs.cpuFragFn = &fs;
 		sd.stages.PushBack(sfs);
 	} else {
-		sd.AddGLSL(NkShaderStage::NK_VERTEX, kGLSL_BgVS);
-		sd.AddGLSL(NkShaderStage::NK_FRAGMENT, kGLSL_BgFS);
+		sd.AddGLSL(NkShaderStage::NK_SLStage_Vertex, kGLSL_BgVS);
+		sd.AddGLSL(NkShaderStage::NK_SLStage_Fragment, kGLSL_BgFS);
 	}
 	return dev->CreateShader(sd);
 }
@@ -394,22 +394,22 @@ static NkShaderHandle MakeTextShader(NkIDevice *dev, NkGraphicsApi api) {
 	NkVertexSoftwareShader vs;
 	NkSWPixelShader fs;
 	if (api == NkGraphicsApi::NK_GFX_API_DX11 || api == NkGraphicsApi::NK_GFX_API_DX12) {
-		sd.AddHLSL(NkShaderStage::NK_VERTEX, kHLSL_TextVS, "VSMain");
-		sd.AddHLSL(NkShaderStage::NK_FRAGMENT, kHLSL_TextPS, "PSMain");
+		sd.AddHLSL(NkShaderStage::NK_SLStage_Vertex, kHLSL_TextVS, "VSMain");
+		sd.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kHLSL_TextPS, "PSMain");
 	} else if (api == NkGraphicsApi::NK_GFX_API_SOFTWARE) {
 		vs = MakeTextVertSW();
 		fs = MakeTextFragSW();
 		NkShaderStageDesc svs;
-		svs.stage = NkShaderStage::NK_VERTEX;
+		svs.stage = NkShaderStage::NK_SLStage_Vertex;
 		svs.cpuVertFn = &vs;
 		sd.stages.PushBack(svs);
 		NkShaderStageDesc sfs;
-		sfs.stage = NkShaderStage::NK_FRAGMENT;
+		sfs.stage = NkShaderStage::NK_SLStage_Fragment;
 		sfs.cpuFragFn = &fs;
 		sd.stages.PushBack(sfs);
 	} else {
-		sd.AddGLSL(NkShaderStage::NK_VERTEX, kGLSL_TextVS);
-		sd.AddGLSL(NkShaderStage::NK_FRAGMENT, kGLSL_TextFS);
+		sd.AddGLSL(NkShaderStage::NK_SLStage_Vertex, kGLSL_TextVS);
+		sd.AddGLSL(NkShaderStage::NK_SLStage_Fragment, kGLSL_TextFS);
 	}
 	return dev->CreateShader(sd);
 }
@@ -595,14 +595,14 @@ int nkmain(const NkEntryState &state) {
 	// ── Descriptor set layouts ────────────────────────────────────────────
 	// Layout A : background (pas de sampler)
 	NkDescriptorSetLayoutDesc dslA;
-	dslA.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_ALL_GRAPHICS);
+	dslA.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_All_Graphics);
 	NkDescSetHandle hDSLA = device->CreateDescriptorSetLayout(dslA);
 
 	// Layout B : texte — UBO + atlas texture (non-SW)
 	NkDescriptorSetLayoutDesc dslB;
-	dslB.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_ALL_GRAPHICS);
+	dslB.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_All_Graphics);
 	if (!isSW)
-		dslB.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_FRAGMENT);
+		dslB.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
 	NkDescSetHandle hDSLB = device->CreateDescriptorSetLayout(dslB);
 
 	NkDescSetHandle hDSText = device->AllocateDescriptorSet(hDSLB);

@@ -356,9 +356,9 @@ namespace {
 				const char *nom;
 		};
 		const Cible cibles[5] = {
-			{NkSLTarget::NK_GLSL, "GLSL-OpenGL"},	  {NkSLTarget::NK_GLSL_VULKAN, "GLSL-Vulkan"},
-			{NkSLTarget::NK_HLSL_DX11, "HLSL-DX11"},  {NkSLTarget::NK_HLSL_DX12, "HLSL-DX12"},
-			{NkSLTarget::NK_MSL, "MSL-Metal"},
+			{NkSLTarget::NK_SLTarget_GLSL, "GLSL-OpenGL"},	  {NkSLTarget::NK_SLTarget_GLSL_Vulkan, "GLSL-Vulkan"},
+			{NkSLTarget::NK_SLTarget_HLSL_DX11, "HLSL-DX11"},  {NkSLTarget::NK_SLTarget_HLSL_DX12, "HLSL-DX12"},
+			{NkSLTarget::NK_SLTarget_MSL, "MSL-Metal"},
 		};
 		// ⚠️ TOLERANCE DATEE, ET ELLE SE RESORBE TOUTE SEULE. Au 2026-09-07, le
 		// generateur MSL n'emet AUCUNE declaration de bloc uniforme : son point
@@ -373,7 +373,7 @@ namespace {
 		for (uint32 i = 0; i < 5u; ++i) {
 			for (uint32 e = 0; e < 2u; ++e) {
 				const NkString &src = (e == 0u) ? srcVert : srcFrag;
-				const NkSLStage st = (e == 0u) ? NkSLStage::NK_VERTEX : NkSLStage::NK_FRAGMENT;
+				const NkSLStage st = (e == 0u) ? NkSLStage::NK_SLStage_Vertex : NkSLStage::NK_SLStage_Fragment;
 				NkSLCompileResult r = c.Compile(src, st, cibles[i].t);
 				// ⚠️ On ne juge PAS sur `r.success` : le corpus a mesuré qu'un shader
 				// appelant une fonction inexistante rend `success` sur ces cibles. Le
@@ -397,7 +397,7 @@ namespace {
 						std::fprintf(stderr, "        texte genere depose dans %s\n", dest);
 					}
 					++manquants;
-					if (cibles[i].t != NkSLTarget::NK_MSL)
+					if (cibles[i].t != NkSLTarget::NK_SLTarget_MSL)
 						++manquantsHorsMSL;
 					// Pas de UCHECK ici : le verdict est rendu APRES la boucle, sur
 					// l'ENSEMBLE des backends. Un rouge par backend aurait fige la
@@ -410,7 +410,7 @@ namespace {
 					std::fprintf(stderr, "     %s %s : sequence generee '%s'\n", cibles[i].nom,
 								 (e == 0u) ? "VS" : "FS", seq.CStr());
 					++manquants;
-					if (cibles[i].t != NkSLTarget::NK_MSL)
+					if (cibles[i].t != NkSLTarget::NK_SLTarget_MSL)
 						++manquantsHorsMSL;
 					continue;
 				}
@@ -431,8 +431,8 @@ namespace {
 		// cette ligne plutôt qu'un `r.success`.
 		for (uint32 e = 0; e < 2u; ++e) {
 			const NkString &src = (e == 0u) ? srcVert : srcFrag;
-			const NkSLStage st = (e == 0u) ? NkSLStage::NK_VERTEX : NkSLStage::NK_FRAGMENT;
-			NkSLCompileResult r = c.Compile(src, st, NkSLTarget::NK_SPIRV);
+			const NkSLStage st = (e == 0u) ? NkSLStage::NK_SLStage_Vertex : NkSLStage::NK_SLStage_Fragment;
+			NkSLCompileResult r = c.Compile(src, st, NkSLTarget::NK_SLTarget_SPIRV);
 			bool magique = false;
 			if (r.bytecode.Size() >= 4u) {
 				const uint32 m = (uint32)r.bytecode[0] | ((uint32)r.bytecode[1] << 8) |

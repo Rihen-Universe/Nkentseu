@@ -1,9 +1,13 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
-// =============================================================================
-// NkSLAST.h
-// Nœuds de l'AST (Abstract Syntax Tree) du langage NkSL.
-// =============================================================================
+/**
+ * @file NkSLAST.h
+ * @brief Les nœuds de l'arbre syntaxique (AST) du langage NkSL.
+ * @ingroup NKSL
+ *
+ * Un nœud possède ses enfants (children) et les libère à sa destruction ; les champs nommés d'un nœud
+ * spécialisé (condition, body, left...) pointent vers des nœuds rangés aussi dans children par l'analyseur.
+ */
 #include "NKSL/Core/NkSLTypes.h"
 
 namespace nkentseu {
@@ -11,64 +15,73 @@ namespace nkentseu {
 	// =============================================================================
 	// Types de nœuds AST
 	// =============================================================================
+	/**
+	 * @brief La sorte d'un nœud : programme, déclaration, type, expression, instruction ou annotation.
+	 * @ingroup NKSL
+	 */
 	enum class NkSLNodeKind : uint32 {
 		// Programme
-		NK_PROGRAM,
-		NK_TRANSLATION_UNIT,
+		NK_SLNodeKind_Program,
+		NK_SLNodeKind_Translation_Unit,
 
 		// Déclarations
-		NK_DECL_FUNCTION,
-		NK_DECL_VAR,
-		NK_DECL_STRUCT,
-		NK_DECL_UNIFORM_BLOCK, // uniform Block { ... } name;
-		NK_DECL_STORAGE_BLOCK, // buffer Block { ... } name;
-		NK_DECL_PUSH_CONSTANT, // layout(push_constant) uniform Block { ... }
-		NK_DECL_INPUT,		   // in type name;
-		NK_DECL_OUTPUT,		   // out type name;
-		NK_DECL_PARAM,		   // paramètre de fonction
+		NK_SLNodeKind_Decl_Function,
+		NK_SLNodeKind_Decl_Var,
+		NK_SLNodeKind_Decl_Struct,
+		NK_SLNodeKind_Decl_Uniform_Block, // uniform Block { ... } name;
+		NK_SLNodeKind_Decl_Storage_Block, // buffer Block { ... } name;
+		NK_SLNodeKind_Decl_Push_Constant, // layout(push_constant) uniform Block { ... }
+		NK_SLNodeKind_Decl_Input,		   // in type name;
+		NK_SLNodeKind_Decl_Output,		   // out type name;
+		NK_SLNodeKind_Decl_Param,		   // paramètre de fonction
 
 		// Types
-		NK_TYPE_BASIC,
-		NK_TYPE_ARRAY,
-		NK_TYPE_STRUCT_REF,
+		NK_SLNodeKind_Type_Basic,
+		NK_SLNodeKind_Type_Array,
+		NK_SLNodeKind_Type_Struct_Ref,
 
 		// Expressions
-		NK_EXPR_LITERAL,
-		NK_EXPR_IDENT,
-		NK_EXPR_UNARY,
-		NK_EXPR_BINARY,
-		NK_EXPR_TERNARY,
-		NK_EXPR_CALL,	// foo(a, b)
-		NK_EXPR_INDEX,	// a[i]
-		NK_EXPR_MEMBER, // a.b
-		NK_EXPR_CAST,	// type(expr)
-		NK_EXPR_ASSIGN,
+		NK_SLNodeKind_Expr_Literal,
+		NK_SLNodeKind_Expr_Ident,
+		NK_SLNodeKind_Expr_Unary,
+		NK_SLNodeKind_Expr_Binary,
+		NK_SLNodeKind_Expr_Ternary,
+		NK_SLNodeKind_Expr_Call,	// foo(a, b)
+		NK_SLNodeKind_Expr_Index,	// a[i]
+		NK_SLNodeKind_Expr_Member, // a.b
+		NK_SLNodeKind_Expr_Cast,	// type(expr)
+		NK_SLNodeKind_Expr_Assign,
 
 		// Statements
-		NK_STMT_BLOCK,
-		NK_STMT_EXPR,
-		NK_STMT_IF,
-		NK_STMT_FOR,
-		NK_STMT_WHILE,
-		NK_STMT_DO_WHILE,
-		NK_STMT_RETURN,
-		NK_STMT_BREAK,
-		NK_STMT_CONTINUE,
-		NK_STMT_DISCARD,
-		NK_STMT_SWITCH,
-		NK_STMT_CASE,
+		NK_SLNodeKind_Stmt_Block,
+		NK_SLNodeKind_Stmt_Expr,
+		NK_SLNodeKind_Stmt_If,
+		NK_SLNodeKind_Stmt_For,
+		NK_SLNodeKind_Stmt_While,
+		NK_SLNodeKind_Stmt_Do_While,
+		NK_SLNodeKind_Stmt_Return,
+		NK_SLNodeKind_Stmt_Break,
+		NK_SLNodeKind_Stmt_Continue,
+		NK_SLNodeKind_Stmt_Discard,
+		NK_SLNodeKind_Stmt_Switch,
+		NK_SLNodeKind_Stmt_Case,
 
 		// Annotations
-		NK_ANNOTATION_BINDING,
-		NK_ANNOTATION_LOCATION,
-		NK_ANNOTATION_BUILTIN,
-		NK_ANNOTATION_STAGE,
-		NK_ANNOTATION_ENTRY,
+		NK_SLNodeKind_Annotation_Binding,
+		NK_SLNodeKind_Annotation_Location,
+		NK_SLNodeKind_Annotation_Builtin,
+		NK_SLNodeKind_Annotation_Stage,
+		NK_SLNodeKind_Annotation_Entry,
 	};
 
 	// =============================================================================
 	// Nœud AST de base
 	// =============================================================================
+	/**
+	 * @brief Le nœud de base : sa sorte, sa position dans le texte, ses enfants et son parent.
+	 * @ingroup NKSL
+	 * @note Le destructeur libère tous les enfants : ne détruire que la racine.
+	 */
 	struct NkSLNode {
 			NkSLNodeKind kind;
 			uint32 line = 0;
@@ -84,6 +97,10 @@ namespace nkentseu {
 					delete c;
 			}
 
+			/**
+			 * @brief Ajoute un enfant, dont ce nœud devient le parent et le propriétaire.
+			 * @param n L'enfant ; nul : ignoré.
+			 */
 			void AddChild(NkSLNode *n) {
 				if (n) {
 					n->parent = this;
@@ -96,95 +113,122 @@ namespace nkentseu {
 	// Nœuds spécialisés
 	// =============================================================================
 
-	// Type (leaf)
+	/**
+	 * @brief Un type (feuille) : type de base, nom de structure, taille de tableau.
+	 * @ingroup NKSL
+	 */
 	struct NkSLTypeNode : NkSLNode {
-			NkSLBaseType baseType = NkSLBaseType::NK_FLOAT;
+			NkSLBaseType baseType = NkSLBaseType::NK_SLBaseType_Float;
 			NkString typeName;	  // nom du struct si STRUCT
 			uint32 arraySize = 0; // 0 = pas de tableau, UINT32_MAX = non borné
 			bool isUnsized = false;
 
-			NkSLTypeNode() : NkSLNode(NkSLNodeKind::NK_TYPE_BASIC) {
+			NkSLTypeNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Type_Basic) {
 			}
 	};
 
-	// Annotation
+	/**
+	 * @brief Une annotation @ : liaison, nom intégré, étage ou point d'entrée, selon sa sorte.
+	 * @ingroup NKSL
+	 */
 	struct NkSLAnnotationNode : NkSLNode {
 			NkSLBinding binding;
 			NkString builtinName;
-			NkSLStage stage = NkSLStage::NK_VERTEX;
+			NkSLStage stage = NkSLStage::NK_SLStage_Vertex;
 			NkString entryPoint;
 
 			NkSLAnnotationNode(NkSLNodeKind k) : NkSLNode(k) {
 			}
 	};
 
-	// Déclaration de variable
+	/**
+	 * @brief Une déclaration de variable : nom, type, valeur initiale, qualificatifs et liaison.
+	 * @ingroup NKSL
+	 */
 	struct NkSLVarDeclNode : NkSLNode {
 			NkString name;
 			NkSLTypeNode *type = nullptr;
 			NkSLNode *initializer = nullptr;
-			NkSLStorageQual storage = NkSLStorageQual::NK_NONE;
-			NkSLInterpolation interp = NkSLInterpolation::NK_SMOOTH;
-			NkSLPrecision precision = NkSLPrecision::NK_NONE;
+			NkSLStorageQual storage = NkSLStorageQual::NK_SLStorageQual_None;
+			NkSLInterpolation interp = NkSLInterpolation::NK_SLInterpolation_Smooth;
+			NkSLPrecision precision = NkSLPrecision::NK_SLPrecision_None;
 			NkSLBinding binding;
 			bool isConst = false;
 			bool isInvariant = false;
 			bool isBuiltin = false;
 			NkString builtinName;
 
-			NkSLVarDeclNode() : NkSLNode(NkSLNodeKind::NK_DECL_VAR) {
+			NkSLVarDeclNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Decl_Var) {
 			}
 	};
 
-	// Block (uniform / storage buffer)
+	/**
+	 * @brief Un bloc d'uniformes ou de stockage : nom GLSL, instance, liaison et membres.
+	 * @ingroup NKSL
+	 */
 	struct NkSLBlockDeclNode : NkSLNode {
 			NkString blockName;	   // nom du block GLSL
 			NkString instanceName; // nom de l'instance (peut être vide)
-			NkSLStorageQual storage = NkSLStorageQual::NK_UNIFORM;
+			NkSLStorageQual storage = NkSLStorageQual::NK_SLStorageQual_Uniform;
 			NkSLBinding binding;
 			NkVector<NkSLVarDeclNode *> members;
 
-			NkSLBlockDeclNode() : NkSLNode(NkSLNodeKind::NK_DECL_UNIFORM_BLOCK) {
+			NkSLBlockDeclNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Decl_Uniform_Block) {
 			}
 	};
 
-	// Struct
+	/**
+	 * @brief Une déclaration de structure : son nom et ses membres.
+	 * @ingroup NKSL
+	 */
 	struct NkSLStructDeclNode : NkSLNode {
 			NkString name;
 			NkVector<NkSLVarDeclNode *> members;
 
-			NkSLStructDeclNode() : NkSLNode(NkSLNodeKind::NK_DECL_STRUCT) {
+			NkSLStructDeclNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Decl_Struct) {
 			}
 	};
 
-	// Paramètre de fonction
+	/**
+	 * @brief Un paramètre de fonction : nom, type, qualificatif (in, out, inout) et précision.
+	 * @ingroup NKSL
+	 */
 	struct NkSLParamNode : NkSLNode {
 			NkString name;
 			NkSLTypeNode *type = nullptr;
-			NkSLStorageQual storage = NkSLStorageQual::NK_NONE;
-			NkSLPrecision precision = NkSLPrecision::NK_NONE;
+			NkSLStorageQual storage = NkSLStorageQual::NK_SLStorageQual_None;
+			NkSLPrecision precision = NkSLPrecision::NK_SLPrecision_None;
 
-			NkSLParamNode() : NkSLNode(NkSLNodeKind::NK_DECL_PARAM) {
+			NkSLParamNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Decl_Param) {
 			}
 	};
 
-	// Déclaration de fonction
+	/**
+	 * @brief Une déclaration de fonction : nom, type rendu, paramètres et corps (nul pour un prototype).
+	 * @ingroup NKSL
+	 */
 	struct NkSLFunctionDeclNode : NkSLNode {
 			NkString name;
 			NkSLTypeNode *returnType = nullptr;
 			NkVector<NkSLParamNode *> params;
 			NkSLNode *body = nullptr; // STMT_BLOCK ou nullptr si prototype
 			bool isEntry = false;	  // @entry
-			NkSLStage stage = NkSLStage::NK_VERTEX;
+			NkSLStage stage = NkSLStage::NK_SLStage_Vertex;
 
-			NkSLFunctionDeclNode() : NkSLNode(NkSLNodeKind::NK_DECL_FUNCTION) {
+			NkSLFunctionDeclNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Decl_Function) {
 			}
 	};
 
-	// Littéral
+	/**
+	 * @brief Un littéral : son type de base et sa valeur.
+	 * @ingroup NKSL
+	 */
 	struct NkSLLiteralNode : NkSLNode {
-			NkSLBaseType baseType = NkSLBaseType::NK_FLOAT;
+			NkSLBaseType baseType = NkSLBaseType::NK_SLBaseType_Float;
 
+			/**
+			 * @brief La valeur, selon baseType : intVal, uintVal, floatVal (simple ou double) ou boolVal.
+			 */
 			union {
 					int64 intVal = 0;
 					uint64 uintVal;
@@ -192,135 +236,178 @@ namespace nkentseu {
 					bool boolVal;
 			};
 
-			NkSLLiteralNode() : NkSLNode(NkSLNodeKind::NK_EXPR_LITERAL) {
+			NkSLLiteralNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Expr_Literal) {
 			}
 	};
 
-	// Identifiant
+	/**
+	 * @brief Un identifiant (nom de variable, de constante ou de fonction).
+	 * @ingroup NKSL
+	 */
 	struct NkSLIdentNode : NkSLNode {
 			NkString name;
 
-			NkSLIdentNode() : NkSLNode(NkSLNodeKind::NK_EXPR_IDENT) {
+			NkSLIdentNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Expr_Ident) {
 			}
 	};
 
-	// Unaire
+	/**
+	 * @brief Une opération unaire (-, +, !, ~, ++, --), préfixe ou suffixe (++ et -- seulement).
+	 * @ingroup NKSL
+	 */
 	struct NkSLUnaryNode : NkSLNode {
 			NkString op;
 			bool prefix = true;
 			NkSLNode *operand = nullptr;
 
-			NkSLUnaryNode() : NkSLNode(NkSLNodeKind::NK_EXPR_UNARY) {
+			NkSLUnaryNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Expr_Unary) {
 			}
 	};
 
-	// Binaire
+	/**
+	 * @brief Une opération binaire : son opérateur et ses deux opérandes.
+	 * @ingroup NKSL
+	 */
 	struct NkSLBinaryNode : NkSLNode {
 			NkString op;
 			NkSLNode *left = nullptr;
 			NkSLNode *right = nullptr;
 
-			NkSLBinaryNode() : NkSLNode(NkSLNodeKind::NK_EXPR_BINARY) {
+			NkSLBinaryNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Expr_Binary) {
 			}
 	};
 
-	// Appel de fonction / constructeur
+	/**
+	 * @brief Un appel de fonction ou de constructeur (vec3(...), mat4(...)), avec ses arguments.
+	 * @ingroup NKSL
+	 */
 	struct NkSLCallNode : NkSLNode {
 			NkString callee;				// nom de la fonction ou du constructeur
 			NkSLNode *calleeExpr = nullptr; // si méthode
 			NkVector<NkSLNode *> args;
 
-			NkSLCallNode() : NkSLNode(NkSLNodeKind::NK_EXPR_CALL) {
+			NkSLCallNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Expr_Call) {
 			}
 	};
 
-	// Accès membre
+	/**
+	 * @brief Un accès à un membre (objet.membre), swizzle compris (v.xyz).
+	 * @ingroup NKSL
+	 */
 	struct NkSLMemberNode : NkSLNode {
 			NkSLNode *object = nullptr;
 			NkString member;
 
-			NkSLMemberNode() : NkSLNode(NkSLNodeKind::NK_EXPR_MEMBER) {
+			NkSLMemberNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Expr_Member) {
 			}
 	};
 
-	// Index
+	/**
+	 * @brief Un accès indexé (tableau[indice]).
+	 * @ingroup NKSL
+	 */
 	struct NkSLIndexNode : NkSLNode {
 			NkSLNode *array = nullptr;
 			NkSLNode *index = nullptr;
 
-			NkSLIndexNode() : NkSLNode(NkSLNodeKind::NK_EXPR_INDEX) {
+			NkSLIndexNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Expr_Index) {
 			}
 	};
 
-	// Cast
+	/**
+	 * @brief Une conversion explicite vers un type.
+	 * @ingroup NKSL
+	 */
 	struct NkSLCastNode : NkSLNode {
 			NkSLTypeNode *targetType = nullptr;
 			NkSLNode *expr = nullptr;
 
-			NkSLCastNode() : NkSLNode(NkSLNodeKind::NK_EXPR_CAST) {
+			NkSLCastNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Expr_Cast) {
 			}
 	};
 
-	// Assignation
+	/**
+	 * @brief Une affectation, simple (=) ou composée (+=, -=...).
+	 * @ingroup NKSL
+	 */
 	struct NkSLAssignNode : NkSLNode {
 			NkString op; // "=", "+=", etc.
 			NkSLNode *lhs = nullptr;
 			NkSLNode *rhs = nullptr;
 
-			NkSLAssignNode() : NkSLNode(NkSLNodeKind::NK_EXPR_ASSIGN) {
+			NkSLAssignNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Expr_Assign) {
 			}
 	};
 
-	// Bloc de statements
+	/**
+	 * @brief Un bloc d'instructions entre accolades ; les instructions sont ses enfants, dans l'ordre.
+	 * @ingroup NKSL
+	 */
 	struct NkSLBlockNode : NkSLNode {
 			// children = liste de statements
 
-			NkSLBlockNode() : NkSLNode(NkSLNodeKind::NK_STMT_BLOCK) {
+			NkSLBlockNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Stmt_Block) {
 			}
 	};
 
-	// If
+	/**
+	 * @brief Une instruction if : condition, branche alors, branche sinon (nulle s'il n'y en a pas).
+	 * @ingroup NKSL
+	 */
 	struct NkSLIfNode : NkSLNode {
 			NkSLNode *condition = nullptr;
 			NkSLNode *thenBranch = nullptr;
 			NkSLNode *elseBranch = nullptr;
 
-			NkSLIfNode() : NkSLNode(NkSLNodeKind::NK_STMT_IF) {
+			NkSLIfNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Stmt_If) {
 			}
 	};
 
-	// For
+	/**
+	 * @brief Une boucle for : initialisation, condition, incrément et corps (chacun peut être nul sauf le corps).
+	 * @ingroup NKSL
+	 */
 	struct NkSLForNode : NkSLNode {
 			NkSLNode *init = nullptr;
 			NkSLNode *condition = nullptr;
 			NkSLNode *increment = nullptr;
 			NkSLNode *body = nullptr;
 
-			NkSLForNode() : NkSLNode(NkSLNodeKind::NK_STMT_FOR) {
+			NkSLForNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Stmt_For) {
 			}
 	};
 
-	// While
+	/**
+	 * @brief Une boucle while : condition et corps.
+	 * @ingroup NKSL
+	 */
 	struct NkSLWhileNode : NkSLNode {
 			NkSLNode *condition = nullptr;
 			NkSLNode *body = nullptr;
 
-			NkSLWhileNode() : NkSLNode(NkSLNodeKind::NK_STMT_WHILE) {
+			NkSLWhileNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Stmt_While) {
 			}
 	};
 
-	// Return
+	/**
+	 * @brief Une instruction return, avec sa valeur (nulle pour une fonction void).
+	 * @ingroup NKSL
+	 */
 	struct NkSLReturnNode : NkSLNode {
 			NkSLNode *value = nullptr;
 
-			NkSLReturnNode() : NkSLNode(NkSLNodeKind::NK_STMT_RETURN) {
+			NkSLReturnNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Stmt_Return) {
 			}
 	};
 
-	// Programme entier
+	/**
+	 * @brief La racine : un programme entier ; ses enfants sont les déclarations globales, dans l'ordre.
+	 * @ingroup NKSL
+	 * @note Porte aussi la taille de groupe de travail (calcul) et l'usage des requêtes de rayons.
+	 */
 	struct NkSLProgramNode : NkSLNode {
 			NkString filename;
-			NkSLStage stage = NkSLStage::NK_VERTEX;
+			NkSLStage stage = NkSLStage::NK_SLStage_Vertex;
 			// children = déclarations globales dans l'ordre
 
 			// Compute : taille de workgroup déclarée via
@@ -333,7 +420,7 @@ namespace nkentseu {
 			// GLSL Vulkan et SPIR-V l'acceptent (NkSLCompiler refuse les autres avec un message clair)
 			bool usesRayQuery = false;
 
-			NkSLProgramNode() : NkSLNode(NkSLNodeKind::NK_PROGRAM) {
+			NkSLProgramNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Program) {
 			}
 	};
 

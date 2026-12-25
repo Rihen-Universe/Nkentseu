@@ -1,13 +1,15 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
-// =============================================================================
-// NkSLFeatures.h  — v4.0
-//
-// NOUVEAUTÉS :
-//   - NkSLFeatureCaps::ForTarget() étendu pour NK_GLSL_VULKAN, NK_HLSL_DX11,
-//     NK_HLSL_DX12 avec les bonnes capacités par API/SM
-//   - NkSLFeatureCaps::ShaderModelDX12() : retourne les caps selon le SM DX12
-// =============================================================================
+/**
+ * @file NkSLFeatures.h
+ * @brief Capacités avancées par cible (version 4.0) et générateurs d'enveloppes pour les étages avancés.
+ * @ingroup NKSL
+ *
+ * NkSLFeatureCaps::ForTarget dit ce qu'une cible sait faire (maillage, lancer de rayons, sans liaison...) ;
+ * ForHLSL_DX12 le dit selon le modèle de nuanceur DX12. Les fonctions Generate... écrivent l'enveloppe HLSL ou
+ * MSL d'un étage avancé (maillage, tessellation, lancer de rayons) autour d'un corps fourni en texte, ou un
+ * en-tête d'accès sans liaison.
+ */
 #include "NKSL/Core/NkSLTypes.h"
 
 namespace nkentseu {
@@ -15,18 +17,48 @@ namespace nkentseu {
 	// =============================================================================
 	// Stages avancés (extensions de NkSLStage)
 	// =============================================================================
+	/**
+	 * @brief Numéro de l'étage de tâche (amplification), à la suite des étages classiques.
+	 * @note Ces huit numéros (6 à 13) ne sont lus par aucun code, et ce ne sont PAS les valeurs de NkSLStage, qui
+	 *       sont des bits (NkSLStage::NK_SLStage_Task vaut 1 << 7). Pour un étage, utiliser NkSLStage.
+	 */
 	constexpr uint32 NK_SL_STAGE_TASK = 6;
+	/**
+	 * @brief Numéro de l'étage de maillage (voir NK_SL_STAGE_TASK).
+	 */
 	constexpr uint32 NK_SL_STAGE_MESH = 7;
+	/**
+	 * @brief Numéro de l'étage de génération de rayons (voir NK_SL_STAGE_TASK).
+	 */
 	constexpr uint32 NK_SL_STAGE_RAY_GEN = 8;
+	/**
+	 * @brief Numéro de l'étage « any hit » du lancer de rayons (voir NK_SL_STAGE_TASK).
+	 */
 	constexpr uint32 NK_SL_STAGE_ANY_HIT = 9;
+	/**
+	 * @brief Numéro de l'étage « closest hit » du lancer de rayons (voir NK_SL_STAGE_TASK).
+	 */
 	constexpr uint32 NK_SL_STAGE_CLOSEST = 10;
+	/**
+	 * @brief Numéro de l'étage « miss » du lancer de rayons (voir NK_SL_STAGE_TASK).
+	 */
 	constexpr uint32 NK_SL_STAGE_MISS = 11;
+	/**
+	 * @brief Numéro de l'étage d'intersection du lancer de rayons (voir NK_SL_STAGE_TASK).
+	 */
 	constexpr uint32 NK_SL_STAGE_INTERSECT = 12;
+	/**
+	 * @brief Numéro de l'étage appelable du lancer de rayons (voir NK_SL_STAGE_TASK).
+	 */
 	constexpr uint32 NK_SL_STAGE_CALLABLE = 13;
 
 	// =============================================================================
 	// Capacités par cible de compilation
 	// =============================================================================
+	/**
+	 * @brief Les capacités d'une cible de compilation (un booléen par fonction avancée).
+	 * @ingroup NKSL
+	 */
 	struct NkSLFeatureCaps {
 			bool bindless = false;			  // Bindless resources
 			bool meshShaders = false;		  // Mesh + Task shaders
@@ -48,11 +80,19 @@ namespace nkentseu {
 			// ==========================================================================
 			// Capacités par target
 			// ==========================================================================
+			/**
+			 * @brief Les capacités d'une cible.
+			 * @param t      La cible (GLSL, GLSL Vulkan, SPIR-V, HLSL DX11, HLSL DX12, MSL).
+			 * @param hlslSM Le modèle de nuanceur × 10 (60 = SM 6.0), lu seulement pour HLSL DX12.
+			 * @return Les capacités ; une cible non listée garde les valeurs par défaut de la structure.
+			 * @note DX12 : opérations de vague et entiers 64 bits dès 60, flottants 16 bits dès 62, lancer de
+			 *       rayons dès 63, débit variable dès 64, maillage dès 65, sans liaison dès 66.
+			 */
 			static NkSLFeatureCaps ForTarget(NkSLTarget t, uint32 hlslSM = 50) {
 				NkSLFeatureCaps caps;
 				switch (t) {
 					// GLSL OpenGL 4.30+ — capacités classiques, pas d'extensions Vulkan
-					case NkSLTarget::NK_GLSL:
+					case NkSLTarget::NK_SLTarget_GLSL:
 						caps.tessellation = true;
 						caps.geometryShaders = true;
 						caps.computeAtomics = true;
@@ -66,7 +106,7 @@ namespace nkentseu {
 						break;
 
 					// GLSL Vulkan 4.50+ — extensions Vulkan activées
-					case NkSLTarget::NK_GLSL_VULKAN:
+					case NkSLTarget::NK_SLTarget_GLSL_Vulkan:
 						caps.tessellation = true;
 						caps.geometryShaders = true;
 						caps.computeAtomics = true;
@@ -81,7 +121,7 @@ namespace nkentseu {
 						break;
 
 					// SPIR-V — capacités Vulkan complètes
-					case NkSLTarget::NK_SPIRV:
+					case NkSLTarget::NK_SLTarget_SPIRV:
 						caps.tessellation = true;
 						caps.geometryShaders = true;
 						caps.computeAtomics = true;
@@ -98,7 +138,7 @@ namespace nkentseu {
 						break;
 
 					// HLSL DX11 — SM5, fxc, pas de wave/mesh/RT
-					case NkSLTarget::NK_HLSL_DX11:
+					case NkSLTarget::NK_SLTarget_HLSL_DX11:
 						caps.tessellation = true;
 						caps.geometryShaders = true;
 						caps.computeAtomics = true;
@@ -113,7 +153,7 @@ namespace nkentseu {
 						break;
 
 					// HLSL DX12 — SM6+, capacités selon la version du SM
-					case NkSLTarget::NK_HLSL_DX12:
+					case NkSLTarget::NK_SLTarget_HLSL_DX12:
 						caps.tessellation = true;
 						caps.geometryShaders = true;
 						caps.computeAtomics = true;
@@ -129,8 +169,8 @@ namespace nkentseu {
 						break;
 
 					// MSL — Metal
-					case NkSLTarget::NK_MSL:
-					case NkSLTarget::NK_MSL_SPIRV_CROSS:
+					case NkSLTarget::NK_SLTarget_MSL:
+					case NkSLTarget::NK_SLTarget_MSL_SPIRV_Cross:
 						caps.tessellation = false;	  // pas de tessellation native < Metal 3
 						caps.geometryShaders = false; // pas de geometry shaders Metal
 						caps.computeAtomics = true;
@@ -147,15 +187,23 @@ namespace nkentseu {
 				return caps;
 			}
 
-			// Alias pour DX12 selon le SM exact
+			/**
+			 * @brief Les capacités HLSL DX12 pour un modèle de nuanceur précis.
+			 * @param shaderModel Le modèle × 10 (60 = SM 6.0, 66 = SM 6.6).
+			 * @return ForTarget(NK_SLTarget_HLSL_DX12, shaderModel).
+			 */
 			static NkSLFeatureCaps ForHLSL_DX12(uint32 shaderModel) {
-				return ForTarget(NkSLTarget::NK_HLSL_DX12, shaderModel);
+				return ForTarget(NkSLTarget::NK_SLTarget_HLSL_DX12, shaderModel);
 			}
 	};
 
 	// =============================================================================
 	// Mesh shader
 	// =============================================================================
+	/**
+	 * @brief La forme d'un nuanceur de maillage : sommets et primitives au plus, topologie, taille de groupe.
+	 * @ingroup NKSL
+	 */
 	struct NkSLMeshShaderLayout {
 			uint32 maxVertices = 128;
 			uint32 maxPrimitives = 128;
@@ -165,15 +213,33 @@ namespace nkentseu {
 			uint32 groupSizeZ = 1;
 	};
 
+	/**
+	 * @brief Écrit un nuanceur de maillage HLSL (SM 6.5 et plus) autour d'un corps donné.
+	 * @param meshEntrySource Le corps de la fonction d'entrée, en HLSL, recopié tel quel.
+	 * @param layout          Taille de groupe, topologie, sommets et primitives au plus.
+	 * @param opts            Les options de compilation (non lues aujourd'hui).
+	 * @return Le texte HLSL : structures MeshVertex et MeshPrimitive, attributs, main et SetMeshOutputCounts.
+	 */
 	NkString GenerateMeshShaderHLSL(const NkString &meshEntrySource, const NkSLMeshShaderLayout &layout,
 									const NkSLCompileOptions &opts);
 
+	/**
+	 * @brief Écrit un nuanceur de maillage Metal 3 autour d'un corps donné.
+	 * @param meshEntrySource Le corps de la fonction d'entrée, en MSL, recopié tel quel.
+	 * @param layout          Taille de groupe, topologie (triangle, sinon ligne), sommets et primitives au plus.
+	 * @param opts            Les options de compilation (non lues aujourd'hui).
+	 * @return Le texte MSL.
+	 */
 	NkString GenerateMeshShaderMSL(const NkString &meshEntrySource, const NkSLMeshShaderLayout &layout,
 								   const NkSLCompileOptions &opts);
 
 	// =============================================================================
 	// Tessellation (DX12 SM6 utilise le même mécanisme que DX11)
 	// =============================================================================
+	/**
+	 * @brief La forme d'une tessellation HLSL : domaine, partition, topologie, points de contrôle, facteur.
+	 * @ingroup NKSL
+	 */
 	struct NkSLTessLayout {
 			NkString domain = "tri";
 			NkString partitioning = "fractional_even";
@@ -183,34 +249,94 @@ namespace nkentseu {
 			float defaultTessFactor = 4.0f;
 	};
 
+	/**
+	 * @brief Écrit un nuanceur de coque (hull) HLSL et sa fonction de constantes de patch.
+	 * @param source Le code HLSL ajouté dans le corps, recopié tel quel.
+	 * @param layout Domaine, partition, topologie, points de contrôle, nom de la fonction de patch, facteur par
+	 *               défaut (écrit dans toutes les arêtes et l'intérieur).
+	 * @param opts   Les options de compilation (non lues aujourd'hui).
+	 * @return Le texte HLSL.
+	 */
 	NkString GenerateTessControlHLSL(const NkString &source, const NkSLTessLayout &layout,
 									 const NkSLCompileOptions &opts);
 
+	/**
+	 * @brief Écrit un nuanceur de domaine HLSL autour d'un corps donné.
+	 * @param source Le code HLSL ajouté dans le corps, recopié tel quel.
+	 * @param layout Le domaine (« tri » : coordonnées float3, sinon float2) et les points de contrôle.
+	 * @param opts   Les options de compilation (non lues aujourd'hui).
+	 * @return Le texte HLSL.
+	 */
 	NkString GenerateTessEvalHLSL(const NkString &source, const NkSLTessLayout &layout, const NkSLCompileOptions &opts);
 
 	// =============================================================================
 	// Ray tracing
 	// =============================================================================
+	/**
+	 * @brief Réglages du lancer de rayons : profondeur de récursion, lancer en ligne.
+	 * @ingroup NKSL
+	 * @note Aucun générateur ne lit encore cette structure.
+	 */
 	struct NkSLRayTracingConfig {
 			uint32 maxRecursionDepth = 1;
 			bool useInlineRT = false;
 	};
 
+	/**
+	 * @brief Écrit un nuanceur de génération de rayons DXR ([shader("raygeneration")]) autour d'un corps.
+	 * @param src  Le corps HLSL, recopié tel quel.
+	 * @param opts Les options de compilation (non lues aujourd'hui).
+	 * @return Le texte HLSL.
+	 */
 	NkString GenerateRayGenHLSL(const NkString &src, const NkSLCompileOptions &opts);
+	/**
+	 * @brief Écrit un nuanceur d'impact le plus proche DXR ([shader("closesthit")]) autour d'un corps.
+	 * @param src  Le corps HLSL, recopié tel quel.
+	 * @param opts Les options de compilation (non lues aujourd'hui).
+	 * @return Le texte HLSL.
+	 */
 	NkString GenerateClosestHitHLSL(const NkString &src, const NkSLCompileOptions &opts);
+	/**
+	 * @brief Écrit un nuanceur d'échec DXR ([shader("miss")]) autour d'un corps.
+	 * @param src  Le corps HLSL, recopié tel quel.
+	 * @param opts Les options de compilation (non lues aujourd'hui).
+	 * @return Le texte HLSL.
+	 */
 	NkString GenerateMissHLSL(const NkString &src, const NkSLCompileOptions &opts);
+	/**
+	 * @brief Écrit un nuanceur d'impact quelconque DXR ([shader("anyhit")]) autour d'un corps.
+	 * @param src  Le corps HLSL, recopié tel quel.
+	 * @param opts Les options de compilation (non lues aujourd'hui).
+	 * @return Le texte HLSL.
+	 */
 	NkString GenerateAnyHitHLSL(const NkString &src, const NkSLCompileOptions &opts);
 
 	// =============================================================================
 	// Bindless
 	// =============================================================================
+	/**
+	 * @brief Réglages de l'accès sans liaison (bindless) : tas SM 6.6, tampons d'arguments Metal, descripteurs au plus.
+	 * @ingroup NKSL
+	 * @note Seul maxDescriptors est lu aujourd'hui (par GenerateBindlessMSL).
+	 */
 	struct NkSLBindlessConfig {
 			bool useSM66Heap = true;
 			bool useArgumentBuffers = true;
 			uint32 maxDescriptors = 1000000;
 	};
 
+	/**
+	 * @brief Écrit l'en-tête HLSL d'accès sans liaison (SM 6.6, ResourceDescriptorHeap).
+	 * @param cfg Les réglages (non lus aujourd'hui).
+	 * @return Le texte HLSL : constantes poussées des indices et macros NK_BINDLESS_TEX, _TEX3D, _CUBE, _RWTEX,
+	 *         _BUF, _RWBUF.
+	 */
 	NkString GenerateBindlessHLSL(const NkSLBindlessConfig &cfg);
+	/**
+	 * @brief Écrit l'en-tête MSL d'accès sans liaison (tampons d'arguments, niveau 2).
+	 * @param cfg Les réglages : maxDescriptors donne la taille des tableaux de ressources.
+	 * @return Le texte MSL.
+	 */
 	NkString GenerateBindlessMSL(const NkSLBindlessConfig &cfg);
 
 } // namespace nkentseu

@@ -1029,8 +1029,8 @@ namespace nkentseu {
 
 			// ── Cas SkSL (fonctions déjà compilées, stockées par valeur) ──────────
 			// if (s.hasSwFn) {
-			//     if (s.stage == NkShaderStage::NK_VERTEX   && s.swVertFn) sh.vertFn = s.swVertFn;
-			//     if (s.stage == NkShaderStage::NK_FRAGMENT && s.swFragFn) sh.fragFn = s.swFragFn;
+			//     if (s.stage == NkShaderStage::NK_SLStage_Vertex   && s.swVertFn) sh.vertFn = s.swVertFn;
+			//     if (s.stage == NkShaderStage::NK_SLStage_Fragment && s.swFragFn) sh.fragFn = s.swFragFn;
 			//     continue;
 			// }
 
@@ -1038,15 +1038,15 @@ namespace nkentseu {
 			if (s.cpuFn == nullptr)
 				continue;
 
-			if (s.stage == NkShaderStage::NK_VERTEX) {
+			if (s.stage == NkShaderStage::NK_SLStage_Vertex) {
 				sh.vertFn = *static_cast<const NkVertexShaderSoftware *>(s.cpuFn);
 				nkentseu::memory::NkGetDefaultAllocator().Delete(
 					const_cast<NkVertexShaderSoftware *>(static_cast<const NkVertexShaderSoftware *>(s.cpuFn)));
-			} else if (s.stage == NkShaderStage::NK_FRAGMENT) {
+			} else if (s.stage == NkShaderStage::NK_SLStage_Fragment) {
 				sh.fragFn = *static_cast<const NkPixelShaderSoftware *>(s.cpuFn);
 				nkentseu::memory::NkGetDefaultAllocator().Delete(
 					const_cast<NkPixelShaderSoftware *>(static_cast<const NkPixelShaderSoftware *>(s.cpuFn)));
-			} else if (s.stage == NkShaderStage::NK_COMPUTE) {
+			} else if (s.stage == NkShaderStage::NK_SLStage_Compute) {
 				sh.isCompute = true;
 				sh.computeFn = *static_cast<const NkComputeShaderSoftware *>(s.cpuFn);
 				nkentseu::memory::NkGetDefaultAllocator().Delete(
@@ -1055,7 +1055,7 @@ namespace nkentseu {
 		}
 
 		// ── v5 Phase A : VM bytecode NkSL (opt-in NK_SW_VM) — exécute le VRAI shader ──
-		// Compile swSource → NK_BYTECODE → NkSLVM. STOPGAP mono-UBO (env.uniforms = set0,b0) ;
+		// Compile swSource → NK_SLTarget_Bytecode → NkSLVM. STOPGAP mono-UBO (env.uniforms = set0,b0) ;
 		// le multi-UBO (Camera/Object/Lights) = Phase B. Si la VM installe vertFn/fragFn, le
 		// fixed-function ci-dessous est court-circuité (garde !sh.vertFn).
 		{
@@ -1066,9 +1066,9 @@ namespace nkentseu {
 				const auto &s = desc.stages[i];
 				if (s.cpuFn)
 					hasCpu = true;
-				if (s.stage == NkShaderStage::NK_VERTEX && s.swSource)
+				if (s.stage == NkShaderStage::NK_SLStage_Vertex && s.swSource)
 					vSw = s.swSource;
-				if (s.stage == NkShaderStage::NK_FRAGMENT && s.swSource)
+				if (s.stage == NkShaderStage::NK_SLStage_Fragment && s.swSource)
 					fSw = s.swSource;
 			}
 			const char *vmEnv = std::getenv("NK_SW_VM");
@@ -1077,9 +1077,9 @@ namespace nkentseu {
 				NkSLCompileOptions o;
 				o.optimize = false;
 				o.debugInfo = false;
-				auto vr = comp.CompileWithReflection(NkString(vSw), NkSLStage::NK_VERTEX, NkSLTarget::NK_BYTECODE, o,
+				auto vr = comp.CompileWithReflection(NkString(vSw), NkSLStage::NK_SLStage_Vertex, NkSLTarget::NK_SLTarget_Bytecode, o,
 													 "sw.vert");
-				auto fr = comp.CompileWithReflection(NkString(fSw), NkSLStage::NK_FRAGMENT, NkSLTarget::NK_BYTECODE, o,
+				auto fr = comp.CompileWithReflection(NkString(fSw), NkSLStage::NK_SLStage_Fragment, NkSLTarget::NK_SLTarget_Bytecode, o,
 													 "sw.frag");
 				if (!vr.result.success)
 					for (auto &e : vr.result.errors)

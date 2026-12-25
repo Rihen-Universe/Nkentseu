@@ -465,7 +465,7 @@ bool Scene::Monter() {
 	device->WriteBuffer(ubo, &u, sizeof(u));
 
 	NkDescriptorSetLayoutDesc ld;
-	ld.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, RHIStage::NK_ALL_GRAPHICS);
+	ld.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, RHIStage::NK_SLStage_All_Graphics);
 	setLayout = device->CreateDescriptorSetLayout(ld);
 	set = device->AllocateDescriptorSet(setLayout);
 	NkDescriptorWrite w{};
