@@ -165,7 +165,7 @@
 			 * @post ClearSinks() appelé pour libération des références partagées
 			 * @note Garantit qu'aucun log en buffer n'est perdu à la destruction
 			 */
-			~NkLogger();
+			virtual ~NkLogger();
 
 
 			// -----------------------------------------------------------------

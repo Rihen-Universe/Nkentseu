@@ -14,3 +14,19 @@ TEST_CASE(NKLoggerRegistry, InitializeRendLaMain) {
 	NkRegistry::Initialize();
 	ASSERT_TRUE(NkRegistry::Instance().GetDefaultLogger().IsValid());
 }
+
+// NkLogger a des fonctions virtuelles : son destructeur doit l'être aussi, sinon détruire un dérivé par un NkLogger* perd
+// le destructeur du dérivé (comportement indéfini). Avant la correction le drapeau restait faux.
+static bool gDeriveDetruit = false;
+class JournalDeriveEssai : public NkLogger {
+	public:
+		JournalDeriveEssai() : NkLogger("essai") {}
+		~JournalDeriveEssai() { gDeriveDetruit = true; }
+};
+
+TEST_CASE(NKLoggerLogger, DestructeurVirtuel) {
+	gDeriveDetruit = false;
+	NkLogger *journal = new JournalDeriveEssai();
+	delete journal;
+	ASSERT_TRUE(gDeriveDetruit);
+}
