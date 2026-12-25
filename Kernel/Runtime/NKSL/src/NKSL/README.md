@@ -19,9 +19,11 @@ bytecode. Les pièces :
 connaît pas NKRHI : la conversion en `NkShaderDesc` vit dans `Kernel/Runtime/NKRHI/src/NKRHI/SL/`. Construction
 par Jenga depuis la racine.
 
-**Exemple** : `Docs/exemples/Runtime/NKSL/compiler_un_nuanceur.cpp` (sortie attendue à côté). Syntaxe vérifiée le
-24/12 (clang -fsyntax-only : 0 erreur ; la contre-épreuve qui appelle une méthode absente rend 1) ; sa
-construction et son exécution passent par `NkDocExemples.jenga`.
+**Exemple** : `Docs/exemples/Runtime/NKSL/compiler_un_nuanceur.cpp` (sortie attendue à côté,
+`compiler_un_nuanceur.attendu`). Construit le 25/12 par Jenga comme le projet `NkDocEx_NKSL_compiler_un_nuanceur` de
+`NkDocExemples.jenga` (0 avertissement), lié à NKSL et exécuté depuis la racine : code 0, sortie identique à
+l'attendu. Contre-épreuve : la seconde compilation visant GLSL au lieu de HLSL DX11, la ligne « contient
+SV_Position » passe à false et la comparaison échoue.
 
 ```cpp fragment
 NkSLCompiler compilateur;
