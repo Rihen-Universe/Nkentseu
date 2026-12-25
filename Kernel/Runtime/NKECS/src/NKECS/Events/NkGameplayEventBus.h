@@ -60,24 +60,28 @@ namespace nkentseu {
 				virtual ~IEventQueue() noexcept;
 
 				/**
+				 * @fn Drain
 				 * @brief Exécute tous les événements en attente dans la file.
 				 * @note Appelle les handlers pour chaque événement, puis vide la file.
 				 */
 				virtual void Drain() noexcept = 0;
 
 				/**
+				 * @fn Clear
 				 * @brief Vide la file sans exécuter les événements en attente.
 				 * @note Utile pour annuler des événements différés non encore traités.
 				 */
 				virtual void Clear() noexcept = 0;
 
 				/**
+				 * @fn Empty
 				 * @brief Vérifie si la file contient des événements en attente.
 				 * @return true si la file est vide, false sinon.
 				 */
 				virtual bool Empty() const noexcept = 0;
 
 				/**
+				 * @fn EmitErased
 				 * @brief (25/11/2026, scripts) Émission EFFACÉE de type : l'appelant garantit que
 				 *        `event` pointe un événement du type de ce canal (NkGameplayEventBus::EmitRaw).
 				 * @note Non pure : un canal qui ne la surcharge pas ignore l'émission.
@@ -120,11 +124,13 @@ namespace nkentseu {
 		template <typename T> class NkEventChannel final : public IEventQueue {
 			public:
 				/**
+				 * @typedef Handler
 				 * @brief Type du callback handler : fonction prenant const T& en argument
 				 */
 				using Handler = NkFunction<void(const T &)>;
 
 				/**
+				 * @typedef HandleId
 				 * @brief Type des IDs de subscription pour ce canal
 				 */
 				using HandleId = uint32;
@@ -134,6 +140,7 @@ namespace nkentseu {
 
 				// ── Abonnement / Désabonnement ─────────────────────────────
 				/**
+				 * @fn Subscribe
 				 * @brief Souscrit un handler à ce canal d'événements.
 				 * @param handler Callback à exécuter lors de l'émission d'un événement.
 				 * @return HandleId unique pour désabonnement ultérieur.
@@ -152,6 +159,7 @@ namespace nkentseu {
 				HandleId Subscribe(Handler handler) noexcept;
 
 				/**
+				 * @fn Unsubscribe
 				 * @brief Désabonne un handler précédemment souscrit.
 				 * @param id HandleId retourné par Subscribe().
 				 *
@@ -168,6 +176,7 @@ namespace nkentseu {
 
 				// ── Émission immédiate ─────────────────────────────────────
 				/**
+				 * @fn Emit
 				 * @brief Émet un événement à tous les handlers actifs immédiatement.
 				 * @param event Événement à émettre (copié par const reference).
 				 *
@@ -188,6 +197,7 @@ namespace nkentseu {
 
 				// ── File différée : Queue / Drain ──────────────────────────
 				/**
+				 * @fn Queue
 				 * @brief Ajoute un événement à la file d'attente pour exécution différée.
 				 * @param event Événement à queue (copié par const reference).
 				 *
@@ -202,6 +212,7 @@ namespace nkentseu {
 				void Queue(const T &event) noexcept;
 
 				/**
+				 * @fn Queue
 				 * @brief Version avec sémantique de move pour Queue().
 				 * @param event Événement à queue (déplacé pour éviter la copie).
 				 *
@@ -259,6 +270,7 @@ namespace nkentseu {
 
 				// ── Métriques et debug ─────────────────────────────────────
 				/**
+				 * @fn HandlerCount
 				 * @brief Retourne le nombre de handlers actuellement souscrits.
 				 * @return Nombre d'entrées dans mHandlers (actives + inactives avant purge).
 				 *
@@ -323,6 +335,7 @@ namespace nkentseu {
 		class NkGameplayEventBus {
 			public:
 				/**
+				 * @typedef SubscriptionId
 				 * @brief Type des IDs de subscription : encodage 64 bits.
 				 *
 				 * 🔹 Layout :
@@ -340,6 +353,7 @@ namespace nkentseu {
 
 				// ── Abonnement / Désabonnement ─────────────────────────────
 				/**
+				 * @fn Subscribe
 				 * @brief Souscrit un handler à un type d'événement T.
 				 * @tparam T Type de l'événement à écouter.
 				 * @tparam Fn Type du callable (fonction, lambda, functor).
@@ -361,6 +375,7 @@ namespace nkentseu {
 				template <typename T, typename Fn> SubscriptionId Subscribe(Fn &&fn) noexcept;
 
 				/**
+				 * @fn Unsubscribe
 				 * @brief Désabonne un handler précédemment souscrit.
 				 * @tparam T Type de l'événement (doit correspondre au Subscribe original).
 				 * @param id SubscriptionId retourné par Subscribe<T>().
@@ -382,6 +397,7 @@ namespace nkentseu {
 
 				// ── Émission immédiate ─────────────────────────────────────
 				/**
+				 * @fn Emit
 				 * @brief Émet un événement de type T à tous les handlers souscrits.
 				 * @tparam T Type de l'événement à émettre.
 				 * @param event Événement à émettre (copié par const reference).
@@ -398,6 +414,7 @@ namespace nkentseu {
 				template <typename T> void Emit(const T &event) noexcept;
 
 				/**
+				 * @fn Emit
 				 * @brief Version avec sémantique de move pour Emit().
 				 * @tparam T Type de l'événement.
 				 * @param event Événement à émettre (déplacé pour éviter la copie).
@@ -409,6 +426,7 @@ namespace nkentseu {
 
 				// ── File différée : Queue / Drain ──────────────────────────
 				/**
+				 * @fn Queue
 				 * @brief Ajoute un événement de type T à la file d'attente différée.
 				 * @tparam T Type de l'événement.
 				 * @param event Événement à queue (copié par const reference).
@@ -424,6 +442,7 @@ namespace nkentseu {
 				template <typename T> void Queue(const T &event) noexcept;
 
 				/**
+				 * @fn Queue
 				 * @brief Version avec sémantique de move pour Queue().
 				 * @tparam T Type de l'événement.
 				 * @param event Événement à queue (déplacé pour éviter la copie).
@@ -440,12 +459,14 @@ namespace nkentseu {
 				// événements de C#). Avant : interblocage (le verrou SRW n'est pas réentrant). Les abonnés
 				// typés (Subscribe<T>) tournent toujours sous le verrou de LEUR canal (NkEventChannel::Emit).
 				/**
+				 * @typedef NkRawEventFn
 				 * @brief Rappel d'un abonné sans gabarit : `fn(userData, event)`.
 				 * @note `event` pointe les octets d'un événement du type abonné ; il ne vit que le temps de l'appel.
 				 */
 				using NkRawEventFn = void (*)(void *userData, const void *event);
 				static constexpr uint32 kMaxRawSubscribers = 128u;
 				/**
+				 * @fn SubscribeRaw
 				 * @brief Abonne un rappel à un type d'événement désigné par son identifiant.
 				 *
 				 * Le rappel reçoit chaque émission de ce type, typée (Emit<T>) ou non (EmitRaw).
@@ -457,11 +478,13 @@ namespace nkentseu {
 				 */
 				SubscriptionId SubscribeRaw(NkComponentId typeId, NkRawEventFn fn, void *userData) noexcept;
 				/**
+				 * @fn UnsubscribeRaw
 				 * @brief Retire un abonnement fait par SubscribeRaw ; l'ordre des autres est gardé.
 				 * @param id Identifiant rendu par SubscribeRaw ; un identifiant inconnu ou typé est ignoré.
 				 */
 				void UnsubscribeRaw(SubscriptionId id) noexcept;
 				/**
+				 * @fn EmitRaw
 				 * @brief Émet tout de suite un événement désigné par son identifiant de type.
 				 *
 				 * Les abonnés sans gabarit ET les abonnés typés (Subscribe<T>) de ce type le reçoivent.
@@ -473,6 +496,7 @@ namespace nkentseu {
 
 				// ── Drain / Clear coordonnés sur tous les canaux ───────────
 				/**
+				 * @fn Drain
 				 * @brief Exécute tous les événements en file sur tous les canaux actifs.
 				 *
 				 * 🔹 Algorithme :
@@ -494,6 +518,7 @@ namespace nkentseu {
 				void Drain() noexcept;
 
 				/**
+				 * @fn Clear
 				 * @brief Vide toutes les files d'attente sans exécuter les événements.
 				 * @note Utile pour :
 				 *    • Changement de niveau/scene : annuler les événements en transit
@@ -503,6 +528,7 @@ namespace nkentseu {
 				void Clear() noexcept;
 
 				/**
+				 * @fn HasPending
 				 * @brief Vérifie s'il reste des événements en attente sur n'importe quel canal.
 				 * @return true si au moins un canal a !Empty(), false sinon.
 				 *
@@ -620,6 +646,7 @@ namespace nkentseu {
 		// 🔗 Alias de compatibilité transitoire
 		// =====================================================================
 		/**
+		 * @typedef NkEventBus
 		 * @brief Alias pour migration progressive : NkEventBus → NkGameplayEventBus.
 		 * @deprecated Utiliser directement NkGameplayEventBus dans le nouveau code.
 		 *

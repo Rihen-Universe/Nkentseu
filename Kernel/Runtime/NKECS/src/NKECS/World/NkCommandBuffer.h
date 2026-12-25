@@ -35,6 +35,7 @@ namespace nkentseu {
 	namespace ecs {
 
 		/**
+		 * @class NkParallelCommandBuffer
 		 * @brief Le tampon de commandes que des systèmes PARALLÈLES remplissent, joué ensuite sur le fil principal.
 		 *
 		 * Chaque fil écrit dans son propre tampon ; Playback fusionne dans l'ordre (clé, rang d'écriture), ce qui
@@ -55,6 +56,7 @@ namespace nkentseu {
 				NkParallelCommandBuffer &operator=(const NkParallelCommandBuffer &) = delete;
 
 				/**
+				 * @fn IsProvisional
 				 * @brief Vrai si `e` est une entité provisoire rendue par CreateEntity.
 				 * @param e Identifiant testé.
 				 * @return true si sa génération vaut kProvisionalGen.
@@ -65,6 +67,7 @@ namespace nkentseu {
 
 				// ── Écriture : depuis N'IMPORTE QUEL fil ─────────────────────────────────────────────────────
 				/**
+				 * @fn CreateEntity
 				 * @brief Une entité PROVISOIRE (Invalid si le fil a déjà créé 2^24 entités dans cette époque).
 				 * @param key Clé de tri du travail qui écrit (par exemple l'index de l'entité traitée).
 				 * @return L'entité provisoire, utilisable dans les commandes suivantes ; Resolve donne la vraie
@@ -81,6 +84,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Destroy
 				 * @brief Note la destruction de `e`, jouée par Playback.
 				 * @param key Clé de tri du travail qui écrit.
 				 * @param e   Entité réelle ou provisoire.
@@ -90,6 +94,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Add
 				 * @brief Note l'ajout du composant T à `e`, joué par Playback.
 				 *
 				 * Au moment du jeu, les champs NkEntityId réfléchis de la valeur qui désignent des entités
@@ -116,6 +121,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Remove
 				 * @brief Note le retrait du composant T de `e`, joué par Playback.
 				 * @tparam T Type du composant.
 				 * @param key Clé de tri du travail qui écrit.
@@ -126,6 +132,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Call
 				 * @brief Une commande libre (elle reçoit le monde ; Resolve lui rend les vraies entités).
 				 * @param key     Clé de tri du travail qui écrit.
 				 * @param command Fonction appelée par Playback avec le monde ; déplacée dans la commande.
@@ -137,6 +144,7 @@ namespace nkentseu {
 
 				// ── Lecture : le fil principal, aucun écrivain actif ─────────────────────────────────────────
 				/**
+				 * @fn Resolve
 				 * @brief La vraie entité d'une provisoire (après sa création par Playback ; Invalid avant) ; `e` sinon.
 				 * @param e Entité provisoire ou réelle.
 				 * @return L'entité réelle correspondante, Invalid() si elle n'est pas encore créée, ou `e` tel quel
@@ -155,6 +163,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Count
 				 * @brief Le nombre de commandes en attente, tous fils confondus.
 				 * @return La somme des commandes des kMaxThreadBuffers + 1 tampons.
 				 */
@@ -167,6 +176,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Playback
 				 * @brief Joue toutes les commandes dans l'ordre (clé, rang d'écriture), puis vide les tampons et ouvre une
 				 * nouvelle époque. Rend le nombre de commandes jouées. Une commande sur une entité morte, ou sur une
 				 * provisoire pas encore créée (la clé de sa création vient APRÈS), est sautée et comptée.
@@ -237,6 +247,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Skipped
 				 * @brief Les commandes sautées au dernier Playback (entité morte, ou provisoire créée trop tard).
 				 * @return Leur nombre.
 				 */
@@ -245,6 +256,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn LastThreadBuffers
 				 * @brief Le nombre de fils qui avaient écrit avant le dernier Playback (le banc : la preuve du parallèle).
 				 * @return Le nombre de tampons de fil ouverts pendant l'époque jouée (kMaxThreadBuffers au plus ;
 				 *         au-delà, les fils partagent le tampon commun).

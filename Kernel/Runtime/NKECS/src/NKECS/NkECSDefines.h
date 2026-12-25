@@ -23,36 +23,70 @@ namespace nkentseu {
 		// =============================================================================
 		// 2. Alias de types numériques (cohérence avec les conventions du moteur)
 		// =============================================================================
-		/** @brief Entier non signé sur 8 bits (nkentseu::uint8, repris dans ecs). */
+		/**
+		 * @typedef uint8
+		 * @brief Entier non signé sur 8 bits (nkentseu::uint8, repris dans ecs).
+		 */
 		using uint8 = nkentseu::uint8;
-		/** @brief Entier non signé sur 16 bits (nkentseu::uint16, repris dans ecs). */
+		/**
+		 * @typedef uint16
+		 * @brief Entier non signé sur 16 bits (nkentseu::uint16, repris dans ecs).
+		 */
 		using uint16 = nkentseu::uint16;
-		/** @brief Entier non signé sur 32 bits (nkentseu::uint32, repris dans ecs). */
+		/**
+		 * @typedef uint32
+		 * @brief Entier non signé sur 32 bits (nkentseu::uint32, repris dans ecs).
+		 */
 		using uint32 = nkentseu::uint32;
-		/** @brief Entier non signé sur 64 bits (nkentseu::uint64, repris dans ecs). */
+		/**
+		 * @typedef uint64
+		 * @brief Entier non signé sur 64 bits (nkentseu::uint64, repris dans ecs).
+		 */
 		using uint64 = nkentseu::uint64;
 
-		/** @brief Entier signé sur 8 bits (nkentseu::int8, repris dans ecs). */
+		/**
+		 * @typedef int8
+		 * @brief Entier signé sur 8 bits (nkentseu::int8, repris dans ecs).
+		 */
 		using int8 = nkentseu::int8;
-		/** @brief Entier signé sur 16 bits (nkentseu::int16, repris dans ecs). */
+		/**
+		 * @typedef int16
+		 * @brief Entier signé sur 16 bits (nkentseu::int16, repris dans ecs).
+		 */
 		using int16 = nkentseu::int16;
-		/** @brief Entier signé sur 32 bits (nkentseu::int32, repris dans ecs). */
+		/**
+		 * @typedef int32
+		 * @brief Entier signé sur 32 bits (nkentseu::int32, repris dans ecs).
+		 */
 		using int32 = nkentseu::int32;
-		/** @brief Entier signé sur 64 bits (nkentseu::int64, repris dans ecs). */
+		/**
+		 * @typedef int64
+		 * @brief Entier signé sur 64 bits (nkentseu::int64, repris dans ecs).
+		 */
 		using int64 = nkentseu::int64;
 
-		/** @brief Taille ou nombre d'éléments, non signé (nkentseu::usize, repris dans ecs). */
+		/**
+		 * @typedef usize
+		 * @brief Taille ou nombre d'éléments, non signé (nkentseu::usize, repris dans ecs).
+		 */
 		using usize = nkentseu::usize;
 
-		/** @brief Flottant simple précision, 32 bits (nkentseu::float32, repris dans ecs). */
+		/**
+		 * @typedef float32
+		 * @brief Flottant simple précision, 32 bits (nkentseu::float32, repris dans ecs).
+		 */
 		using float32 = nkentseu::float32;
-		/** @brief Flottant double précision, 64 bits (nkentseu::float64, repris dans ecs). */
+		/**
+		 * @typedef float64
+		 * @brief Flottant double précision, 64 bits (nkentseu::float64, repris dans ecs).
+		 */
 		using float64 = nkentseu::float64;
 
 		// =============================================================================
 		// 3. NkEntityId — Identifiant fort d'entité avec protection contre la réutilisation
 		// =============================================================================
 		/**
+		 * @struct NkEntityId
 		 * @brief L'identifiant d'une entité : un index dans la table du monde et une génération.
 		 *
 		 * Quand une entité est détruite, la génération de son index augmente : un ancien
@@ -72,6 +106,7 @@ namespace nkentseu {
 
 				// --- Vérification de validité ---
 				/**
+				 * @fn IsValid
 				 * @brief Vrai si l'identifiant est bien formé (index et génération non réservés).
 				 * @return true si index != kInvalidIndex et gen != kInvalidGen.
 				 * @note Ne dit pas si l'entité vit encore : seul NkWorld::IsAlive le sait.
@@ -82,6 +117,7 @@ namespace nkentseu {
 
 				// --- Sérialisation / désérialisation sur 64 bits ---
 				/**
+				 * @fn Pack
 				 * @brief Range l'identifiant dans un seul entier de 64 bits.
 				 * @return La génération dans les 32 bits hauts, l'index dans les 32 bits bas.
 				 */
@@ -90,6 +126,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Unpack
 				 * @brief Reconstruit un identifiant rangé par Pack().
 				 * @param v Valeur de 64 bits : génération en haut, index en bas.
 				 * @return L'identifiant correspondant (Unpack(id.Pack()) == id).
@@ -103,6 +140,7 @@ namespace nkentseu {
 
 				// --- Constructeur d'identifiant invalide ---
 				/**
+				 * @fn Invalid
 				 * @brief L'identifiant « aucune entité ».
 				 * @return {kInvalidIndex, kInvalidGen} ; IsValid() y rend false.
 				 */
@@ -112,6 +150,7 @@ namespace nkentseu {
 
 				// --- Opérateurs de comparaison ---
 				/**
+				 * @fn operator==
 				 * @brief Égalité : même index et même génération.
 				 * @param o Identifiant comparé.
 				 * @return true si les deux champs sont égaux.
@@ -121,6 +160,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator!=
 				 * @brief Différence : l'inverse de operator==.
 				 * @param o Identifiant comparé.
 				 * @return true si l'index ou la génération diffère.
@@ -130,6 +170,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator<
 				 * @brief Ordre total, pour servir de clé dans un conteneur trié.
 				 * @param o Identifiant comparé.
 				 * @return true si Pack() < o.Pack() (génération d'abord, puis index).
@@ -143,6 +184,7 @@ namespace nkentseu {
 		// 4. Identifiants pour les composants et les archétypes
 		// =============================================================================
 		/**
+		 * @typedef NkComponentId
 		 * @brief Le numéro d'un type de composant, donné par NkTypeRegistry à son enregistrement.
 		 * @note Valeur réservée : kInvalidComponentId (0xFFFFFFFF).
 		 */
@@ -152,6 +194,7 @@ namespace nkentseu {
 		static constexpr NkComponentId kInvalidComponentId = 0xFFFFFFFFu;
 
 		/**
+		 * @typedef NkArchetypeId
 		 * @brief Le numéro d'un archétype (une combinaison unique de types de composants).
 		 * @note Valeur réservée : kInvalidArchetypeId (0xFFFFFFFF).
 		 */
@@ -261,6 +304,7 @@ namespace nkentseu {
 		// 9. NkSpan — Vue légère sur un tableau contigu (compatibilité C++20)
 		// =============================================================================
 		/**
+		 * @struct NkSpan
 		 * @brief Une vue sur un tableau contigu : un pointeur et un nombre d'éléments, sans copie.
 		 * @tparam T Type des éléments (const T pour une vue en lecture).
 		 * @note La vue ne possède rien : le tableau doit vivre plus longtemps qu'elle. Aucun
@@ -282,6 +326,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn NkSpan<T>
 				 * @brief Vue sur un tableau C entier ; sa taille N est déduite.
 				 * @param arr Tableau regardé (non copié).
 				 */
@@ -289,6 +334,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn begin
 				 * @brief Début de la vue, pour une boucle `for (x : vue)`.
 				 * @return Pointeur sur le premier élément (data).
 				 */
@@ -297,6 +343,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn end
 				 * @brief Fin de la vue, juste après le dernier élément.
 				 * @return data + size.
 				 */
@@ -305,6 +352,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator[]
 				 * @brief Accès à l'élément i, sans contrôle de bornes.
 				 * @param i Position, de 0 à size - 1.
 				 * @return Référence sur data[i].
@@ -314,6 +362,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn empty
 				 * @brief Vrai si la vue ne contient aucun élément.
 				 * @return true si size == 0.
 				 */

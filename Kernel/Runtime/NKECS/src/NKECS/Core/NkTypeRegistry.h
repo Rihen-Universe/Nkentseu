@@ -51,6 +51,7 @@ namespace nkentseu {
 		// ComponentMeta
 		// =========================================================================
 		/**
+		 * @struct ComponentMeta
 		 * @brief Tout ce que l'ECS doit savoir d'un type de composant sans connaître T : numéro, nom, taille,
 		 *        alignement, fonctions de cycle de vie et crochets de réflexion.
 		 *
@@ -218,6 +219,7 @@ namespace nkentseu {
 		// NkTypeRegistry – Singleton global gérant l'enregistrement des types
 		// =========================================================================
 		/**
+		 * @class NkTypeRegistry
 		 * @brief Le registre unique des types de composants : il donne un numéro à chaque type, au premier
 		 *        usage, et garde ses métadonnées (ComponentMeta) dans un tableau indexé par ce numéro.
 		 * @note kMaxComponentTypes types au plus. Register et RegisterDynamic sont sûrs entre fils (verrou
@@ -227,6 +229,7 @@ namespace nkentseu {
 		class NkTypeRegistry {
 			public:
 				/**
+				 * @fn Global
 				 * @brief Le registre unique du programme (variable statique locale).
 				 * @return Référence sur le registre.
 				 */
@@ -236,6 +239,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Register
 				 * @brief Enregistre le type T s'il ne l'est pas encore et rend son numéro.
 				 *
 				 * Lecture sans verrou quand le numéro existe déjà ; sinon, sous le verrou, les métadonnées sont
@@ -307,6 +311,7 @@ namespace nkentseu {
 				// Le nom n'est PAS copié : il doit vivre aussi longtemps que le registre.
 				// ---------------------------------------------------------------------
 				/**
+				 * @fn RegisterDynamic
 				 * @brief Enregistre un composant déclaré à l'exécution (par un script), sans type C++.
 				 * @param name  Nom du composant ; non copié, il doit vivre aussi longtemps que le registre.
 				 * @param size  Taille en octets, non nulle.
@@ -349,6 +354,7 @@ namespace nkentseu {
 				// NK_COMPONENT, de SetName ou de RegisterDynamic) ; kInvalidComponentId sinon.
 				// ---------------------------------------------------------------------
 				/**
+				 * @fn FindByName
 				 * @brief Le numéro d'un composant enregistré, par son nom.
 				 * @param name Nom donné par NK_COMPONENT, SetName ou RegisterDynamic.
 				 * @return Son numéro, ou kInvalidComponentId (nom nul ou inconnu).
@@ -363,6 +369,7 @@ namespace nkentseu {
 				// Typiquement appelé par la macro NK_COMPONENT.
 				// ---------------------------------------------------------------------
 				/**
+				 * @fn SetName
 				 * @brief Remplace le nom d'un composant par un nom lisible (macro NK_COMPONENT).
 				 * @param id   Numéro du composant ; ignoré au-delà de kMaxComponentTypes.
 				 * @param name Nouveau nom, non copié (un littéral).
@@ -378,6 +385,7 @@ namespace nkentseu {
 				// Appele par le pont NkRegisterComponentReflection<T>() (Phase 4).
 				// ---------------------------------------------------------------------
 				/**
+				 * @fn SetReflection
 				 * @brief Branche la réflexion et la sérialisation d'un composant (NkRegisterComponentReflection<T>).
 				 * @param id           Numéro du composant ; ignoré au-delà de kMaxComponentTypes.
 				 * @param reflectClass Classe NKReflection générée pour le composant.
@@ -399,6 +407,7 @@ namespace nkentseu {
 				// Retourne nullptr si l'ID est invalide ou non enregistré.
 				// ---------------------------------------------------------------------
 				/**
+				 * @fn Get
 				 * @brief Les métadonnées d'un composant.
 				 * @param id Numéro du composant.
 				 * @return Ses métadonnées, ou nullptr si `id` n'est pas inférieur à Count().
@@ -414,6 +423,7 @@ namespace nkentseu {
 				// Retourne le nombre total de types enregistrés jusqu'à présent.
 				// ---------------------------------------------------------------------
 				/**
+				 * @fn Count
 				 * @brief Le nombre de cases utiles : le plus haut numéro attribué, plus un.
 				 * @return Ce nombre.
 				 */
@@ -425,6 +435,7 @@ namespace nkentseu {
 				// Helper : retourne l'ID du type T (enregistre automatiquement si besoin).
 				// ---------------------------------------------------------------------
 				/**
+				 * @fn IdOf
 				 * @brief Le numéro du type T, enregistré au besoin (même chose que Register<T>()).
 				 * @tparam T Type du composant.
 				 * @return Son numéro.
@@ -439,6 +450,7 @@ namespace nkentseu {
 				// composant. Voir doc NkWorld.h (« typeid().name() -> TypeName<T>() »).
 				// ---------------------------------------------------------------------
 				/**
+				 * @fn TypeName
 				 * @brief Le nom du type T dans le registre (enregistré au besoin), clé de composant du moteur.
 				 * @tparam T Type du composant.
 				 * @return Son nom (celui de NK_COMPONENT s'il est posé, sinon celui de typeid), ou "".
@@ -453,6 +465,7 @@ namespace nkentseu {
 				// Si le type n'a jamais été enregistré, retourne kInvalidComponentId.
 				// ---------------------------------------------------------------------
 				/**
+				 * @fn IdOfConst
 				 * @brief Le numéro du type T s'il est déjà enregistré, sans rien enregistrer.
 				 * @tparam T Type du composant.
 				 * @return Son numéro, ou kInvalidComponentId s'il n'a jamais été enregistré.
@@ -511,6 +524,7 @@ namespace nkentseu {
 
 						// Boucle jusqu'à l'acquisition du verrou.
 						/**
+						 * @fn lock
 						 * @brief Prend le verrou, en attente active jusqu'à ce qu'il se libère.
 						 */
 						void lock() noexcept {
@@ -521,6 +535,7 @@ namespace nkentseu {
 
 						// Libère le verrou.
 						/**
+						 * @fn unlock
 						 * @brief Rend le verrou.
 						 */
 						void unlock() noexcept {
@@ -549,6 +564,7 @@ namespace nkentseu {
 		// =========================================================================
 
 		/**
+		 * @fn NkIdOf
 		 * @brief Le numéro de composant du type T dans le registre global, enregistré au besoin.
 		 * @tparam T Type du composant.
 		 * @return Son numéro.
@@ -559,6 +575,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkMetaOf
 		 * @brief Les métadonnées du type T dans le registre global, enregistré au besoin.
 		 * @tparam T Type du composant.
 		 * @return Ses métadonnées (jamais nul une fois T enregistré).
@@ -576,6 +593,7 @@ namespace nkentseu {
 		// requêtes (Query). Chaque bit correspond à un ComponentId.
 		// La taille est fixée à kMaxComponentTypes bits (256 bits → 4 mots de 64).
 		/**
+		 * @struct NkComponentMask
 		 * @brief Un ensemble de numéros de composants, un bit par numéro (kMaxComponentTypes bits).
 		 * @note Sert de signature aux archétypes et de filtre aux requêtes. Un numéro hors bornes est ignoré
 		 *       par Set et Clear, et absent pour Has.
@@ -589,6 +607,7 @@ namespace nkentseu {
 				uint64 words[kWords] = {};
 
 				/**
+				 * @fn Set
 				 * @brief Ajoute un composant à l'ensemble.
 				 * @param id Numéro du composant.
 				 */
@@ -599,6 +618,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Clear
 				 * @brief Retire un composant de l'ensemble.
 				 * @param id Numéro du composant.
 				 */
@@ -609,6 +629,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Has
 				 * @brief Dit si un composant est dans l'ensemble.
 				 * @param id Numéro du composant.
 				 * @return true s'il y est ; false s'il n'y est pas ou si `id` est hors bornes.
@@ -621,6 +642,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ContainsAll
 				 * @brief Dit si cet ensemble contient tous les composants d'un autre.
 				 * @param other Ensemble cherché.
 				 * @return true si cet ensemble est un sur-ensemble de `other` (vrai aussi si `other` est vide).
@@ -635,6 +657,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn HasAny
 				 * @brief Dit si les deux ensembles ont au moins un composant en commun.
 				 * @param other Autre ensemble.
 				 * @return true s'ils se recoupent.
@@ -649,6 +672,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn IsEmpty
 				 * @brief Dit si l'ensemble est vide.
 				 * @return true si aucun composant n'y est.
 				 */
@@ -662,6 +686,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator==
 				 * @brief Égalité bit à bit (deux archétypes de même signature).
 				 * @param o Autre ensemble.
 				 * @return true si les deux ensembles sont identiques.
@@ -671,6 +696,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator!=
 				 * @brief Négation de l'égalité.
 				 * @param o Autre ensemble.
 				 * @return true si les deux ensembles diffèrent d'au moins un composant.
@@ -680,6 +706,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Hash
 				 * @brief Empreinte 64 bits de l'ensemble (FNV-1a sur ses mots), clé de la table des archétypes.
 				 * @return L'empreinte.
 				 */
@@ -688,6 +715,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Count
 				 * @brief Le nombre de composants dans l'ensemble.
 				 * @return Le nombre de bits à 1.
 				 */
@@ -700,6 +728,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ForEach
 				 * @brief Appelle une fonction pour chaque composant de l'ensemble, par numéro croissant.
 				 * @param fn Fonction appelée avec chaque NkComponentId.
 				 */

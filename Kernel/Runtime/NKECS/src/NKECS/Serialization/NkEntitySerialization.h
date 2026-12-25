@@ -83,6 +83,7 @@ namespace nkentseu {
 			// =====================================================================
 
 			/**
+			 * @fn FindComponentIdByName
 			 * @brief Retrouve le ComponentId d'un composant à partir de son nom
 			 *        (tel que stocké dans ComponentMeta.name, posé par NK_COMPONENT).
 			 * @param name Nom cherché (nul : introuvable).
@@ -108,6 +109,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetComponentRaw
 			 * @brief Pointeur brut (void*) vers l'instance du composant `cid` porté
 			 *        par l'entité `id` dans le monde `world`.
 			 * @param world Monde de l'entité.
@@ -133,6 +135,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn AddComponentByIdRaw
 			 * @brief Ajoute le composant identifié par `cid` à l'entité `id` (type-
 			 *        erased) et retourne le pointeur brut de la nouvelle instance
 			 *        (construite par défaut). No-op si déjà présent (retourne
@@ -216,6 +219,7 @@ namespace nkentseu {
 			// 1. SERIALISATION D'UNE ENTITÉ
 			// =====================================================================
 			/**
+			 * @fn SerializeEntity
 			 * @brief Sérialise tous les composants RÉFLÉCHIS d'une entité dans `ar`.
 			 *
 			 * Pour chaque ComponentId présent dans le masque de l'archétype de
@@ -273,6 +277,7 @@ namespace nkentseu {
 			// 2. DESERIALISATION D'UNE ENTITÉ
 			// =====================================================================
 			/**
+			 * @fn DeserializeEntity
 			 * @brief Reconstruit les composants d'une entité depuis `ar`.
 			 *
 			 * Pour chaque clé de l'archive (un sous-objet par composant, nommé par le
@@ -344,6 +349,7 @@ namespace nkentseu {
 			// Aujourd'hui il ne sait pas l'écrire : le champ est absent de l'archive du hook, nul à la relecture.
 
 			/**
+			 * @struct NkEntityRefStats
 			 * @brief Le compte d'une (dé)sérialisation de références.
 			 */
 			struct NkEntityRefStats {
@@ -353,11 +359,13 @@ namespace nkentseu {
 			};
 
 			/**
+			 * @class NkEntityRefWriter
 			 * @brief Écriture : entité du monde -> identifiant local (son rang dans le fichier, 1..N ; 0 = hors du fichier).
 			 */
 			class NkEntityRefWriter {
 				public:
 					/**
+					 * @fn Add
 					 * @brief Inscrit une entité dans le fichier et rend son identifiant local.
 					 * @param e Entité du monde qui écrit.
 					 * @return Son identifiant local (1..N), le même si elle est déjà inscrite ; 0 si `e` est invalide.
@@ -380,6 +388,7 @@ namespace nkentseu {
 						return mCount;
 					}
 					/**
+					 * @fn Local
 					 * @brief L'identifiant local d'une entité déjà inscrite, sans rien inscrire.
 					 * @param e Entité du monde qui écrit.
 					 * @return Son identifiant local, ou 0 si elle n'est pas dans le fichier (ou d'une autre génération).
@@ -391,6 +400,7 @@ namespace nkentseu {
 						return mLocal[e.index];
 					}
 					/**
+					 * @fn Count
 					 * @brief Le nombre d'entités inscrites.
 					 * @return Ce nombre, qui est aussi le plus grand identifiant local donné.
 					 */
@@ -405,11 +415,13 @@ namespace nkentseu {
 			};
 
 			/**
+			 * @class NkEntityRefReader
 			 * @brief Lecture : identifiant local du fichier -> entité NEUVE du monde qui charge.
 			 */
 			class NkEntityRefReader {
 				public:
 					/**
+					 * @fn Reserve
 					 * @brief Prépare la table pour les entités du fichier, toutes encore sans entité neuve.
 					 * @param n Nombre d'entités du fichier.
 					 */
@@ -417,6 +429,7 @@ namespace nkentseu {
 						mNewIds.Resize(n, NkEntityId::Invalid());
 					}
 					/**
+					 * @fn Assign
 					 * @brief Associe un identifiant local du fichier à l'entité neuve qui le remplace.
 					 * @param local Identifiant local (1..N).
 					 * @param newId Entité neuve du monde qui charge.
@@ -431,6 +444,7 @@ namespace nkentseu {
 						return true;
 					}
 					/**
+					 * @fn Lookup
 					 * @brief L'entité neuve d'un identifiant local.
 					 * @param local Identifiant local (1..N).
 					 * @return L'entité, ou NkEntityId::Invalid() si `local` est 0, hors du fichier ou pas encore associé.
@@ -651,6 +665,7 @@ namespace nkentseu {
 			} // namespace detail
 
 			/**
+			 * @fn ForEachEntityRef
 			 * @brief Appelle une fonction sur chaque référence d'entité d'une instance réfléchie : champs NkEntityId,
 			 *        tableaux NkEntityId[K] et sous-structures réfléchies.
 			 * @param cls   Classe de réflexion de l'instance (rien n'est fait si nulle).
@@ -691,6 +706,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SerializeEntityRefs
 			 * @brief Sérialise une entité (SerializeEntity), puis réécrit ses références d'entités en identifiants
 			 *        locaux du fichier.
 			 * @param world Monde de l'entité.
@@ -734,6 +750,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DeserializeEntityRefs
 			 * @brief Recoud les références d'entités d'une entité déjà relue (DeserializeEntity) par la table.
 			 * @param world Monde qui charge.
 			 * @param id    Entité neuve, déjà pourvue de ses composants.
@@ -775,6 +792,7 @@ namespace nkentseu {
 			// {"ref": ...} ; avant, c'était le Pack() brut, « purement informatif ».
 
 			/**
+			 * @fn SerializeEntities
 			 * @brief Sérialise les entités `ids` (vivantes, sans doublon, dans cet ordre) sous "entities". Une
 			 *        référence vers une entité hors de la liste est écrite NULLE, avec un avertissement.
 			 * @param world Monde des entités.
@@ -814,6 +832,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SerializeWorld
 			 * @brief Sérialise toutes les entités vivantes du monde sous la clé
 			 *        "entities" (tableau d'objets entité).
 			 * @param world Monde à écrire.
@@ -840,6 +859,7 @@ namespace nkentseu {
 			// 4. DESERIALISATION (recrée les entités, puis recoud leurs références)
 			// =====================================================================
 			/**
+			 * @fn DeserializeEntities
 			 * @brief Recrée les entités de la clé "entities" dans de NOUVELLES entités (passe 1 : composants), puis
 			 *        recoud chaque référence d'entité par la table « id local -> entité neuve » (passe 2 : toutes les
 			 *        entités existent). Hors du fichier, brute ou illisible : nulle, avec un avertissement.
@@ -893,6 +913,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DeserializeWorld
 			 * @brief Recrée dans le monde les entités d'une archive écrite par SerializeWorld
 			 *        (DeserializeEntities sans liste de sortie).
 			 * @param world Monde qui charge ; ses entités existantes restent.

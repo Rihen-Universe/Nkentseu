@@ -54,6 +54,7 @@ namespace nkentseu {
 		// distinguait) ; cela ne compte que s'ils vivent dans le même ordonnanceur et servent à After<> ou à
 		// SetEnabled<>. Les const et volatile sont retirés, comme typeid le faisait.
 		/**
+		 * @typedef NkSystemTypeId
 		 * @brief L'identité d'un type de système : une empreinte de 64 bits de son nom complet.
 		 * @note Même valeur dans l'exécutable et ses DLL. Deux types de même nom dans deux espaces de noms
 		 *       anonymes ont la même empreinte (voir le commentaire au-dessus).
@@ -68,6 +69,7 @@ namespace nkentseu {
 		} // namespace detail
 
 		/**
+		 * @fn NkSystemTypeKey
 		 * @brief L'empreinte du type de système T, const et volatile retirés (calculée une fois).
 		 * @tparam T Type de système.
 		 * @return Son NkSystemTypeId, utilisé par After<T>() et NkScheduler::SetEnabled<T>().
@@ -80,6 +82,7 @@ namespace nkentseu {
 		// NkSystemGroup
 		// =====================================================================
 		/**
+		 * @enum NkSystemGroup
 		 * @brief La phase de l'image où tourne un système.
 		 * @note NkScheduler::Run enchaîne NK_SystemGroup_Pre_Update, NK_SystemGroup_Update,
 		 *       NK_SystemGroup_Post_Update puis NK_SystemGroup_Render ; NK_SystemGroup_Fixed_Update ne tourne que
@@ -99,6 +102,7 @@ namespace nkentseu {
 		// NkSystemDesc
 		// =====================================================================
 		/**
+		 * @struct NkSystemDesc
 		 * @brief La description d'un système : ce qu'il lit et écrit, son groupe, sa priorité, ses dépendances.
 		 *
 		 * L'ordonnanceur s'en sert pour ordonner les systèmes d'un groupe et décider lesquels peuvent
@@ -125,6 +129,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 
 				/**
+				 * @fn Reads
 				 * @brief Déclare que le système lit le composant T.
 				 * @tparam T Composant (const ignoré).
 				 * @return Cette description, pour enchaîner.
@@ -135,6 +140,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Writes
 				 * @brief Déclare que le système écrit le composant T (et donc le lit aussi).
 				 * @tparam T Composant (const ignoré).
 				 * @return Cette description, pour enchaîner.
@@ -146,6 +152,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Excludes
 				 * @brief Note le composant T dans le masque d'exclusion du système.
 				 * @tparam T Composant (const ignoré).
 				 * @return Cette description, pour enchaîner.
@@ -158,6 +165,7 @@ namespace nkentseu {
 
 				// (ecs-std) était afterTypes.push_back(std::type_index(typeid(OtherSystem)))
 				/**
+				 * @fn After
 				 * @brief Déclare que ce système tourne après le système de type OtherSystem (même groupe).
 				 * @tparam OtherSystem Type du système à attendre.
 				 * @return Cette description, pour enchaîner.
@@ -168,6 +176,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn InGroup
 				 * @brief Choisit la phase de l'image où le système tourne.
 				 * @param g Groupe (Update par défaut).
 				 * @return Cette description, pour enchaîner.
@@ -178,6 +187,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn WithPriority
 				 * @brief Fixe la priorité dans le groupe : la plus petite passe d'abord, à dépendances égales.
 				 * @param p Priorité (0 par défaut).
 				 * @return Cette description, pour enchaîner.
@@ -188,6 +198,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Sequential
 				 * @brief Interdit au système de tourner sur un fil de travail : il tourne sur le fil principal.
 				 * @return Cette description, pour enchaîner.
 				 */
@@ -197,6 +208,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Named
 				 * @brief Donne un nom au système, pour les journaux et le débogage.
 				 * @param n Chaîne qui doit vivre aussi longtemps que la description (non copiée).
 				 * @return Cette description, pour enchaîner.
@@ -210,6 +222,7 @@ namespace nkentseu {
 				// Détection de conflit avec un autre descripteur
 				// -----------------------------------------------------------------
 				/**
+				 * @fn ConflictsWith
 				 * @brief Vrai si les deux systèmes ne peuvent pas tourner en même temps : l'un écrit un
 				 *        composant que l'autre lit ou écrit.
 				 * @param other Description de l'autre système.
@@ -238,6 +251,7 @@ namespace nkentseu {
 		// NkSystem
 		// =====================================================================
 		/**
+		 * @class NkSystem
 		 * @brief La classe de base d'un système : une logique qui tourne à chaque image sur le monde.
 		 *
 		 * Un système dérivé écrit Describe() (ce qu'il lit et écrit, son groupe) et Execute() (son travail).
@@ -251,12 +265,14 @@ namespace nkentseu {
 				virtual ~NkSystem() noexcept = default;
 
 				/**
+				 * @fn Describe
 				 * @brief La description du système, lue une fois à son enregistrement.
 				 * @return Sa NkSystemDesc (accès, groupe, priorité, dépendances).
 				 */
 				[[nodiscard]] virtual NkSystemDesc Describe() const = 0;
 
 				/**
+				 * @fn Execute
 				 * @brief Le travail du système, appelé une fois par passage de son groupe s'il est actif.
 				 * @param world Monde sur lequel il travaille.
 				 * @param dt    Durée de l'image (ou du pas fixe), en secondes.
@@ -264,6 +280,7 @@ namespace nkentseu {
 				virtual void Execute(NkWorld &world, float32 dt) = 0;
 
 				/**
+				 * @fn OnCreate
 				 * @brief Appelé une fois à l'initialisation de l'ordonnanceur (ou à l'ajout, s'il est
 				 *        déjà initialisé), que le système soit actif ou non. Ne fait rien par défaut.
 				 */
@@ -271,24 +288,28 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn OnDestroy
 				 * @brief Appelé une fois par NkScheduler::Shutdown. Ne fait rien par défaut.
 				 */
 				virtual void OnDestroy(NkWorld & /*world*/) noexcept {
 				}
 
 				/**
+				 * @fn OnEnable
 				 * @brief Appelé quand SetEnabled(true) réactive le système. Ne fait rien par défaut.
 				 */
 				virtual void OnEnable() noexcept {
 				}
 
 				/**
+				 * @fn OnDisable
 				 * @brief Appelé quand SetEnabled(false) coupe le système. Ne fait rien par défaut.
 				 */
 				virtual void OnDisable() noexcept {
 				}
 
 				/**
+				 * @fn IsEnabled
 				 * @brief Vrai si le système tourne (actif par défaut).
 				 * @return L'état actif.
 				 */
@@ -300,6 +321,7 @@ namespace nkentseu {
 				// comme OnStartRunning / OnStopRunning d'Unity. Avant : OnEnable et OnDisable n'étaient
 				// appelés nulle part (banc Engine/Noge/tests/test_angelscript_banc_commun.cpp, s1).
 				/**
+				 * @fn SetEnabled
 				 * @brief Active ou coupe le système ; OnEnable ou OnDisable n'est appelé que si l'état change.
 				 * @param enabled true pour l'activer, false pour le couper.
 				 */
@@ -330,6 +352,7 @@ namespace nkentseu {
 		// NkLambdaSystem
 		// =====================================================================
 		/**
+		 * @class NkLambdaSystem
 		 * @brief Un système fait d'une description et d'une fonction, sans classe à écrire.
 		 * @note Créé par NkScheduler::AddLambda.
 		 * @ingroup ECSSystems
@@ -337,6 +360,7 @@ namespace nkentseu {
 		class NkLambdaSystem final : public NkSystem {
 			public:
 				/**
+				 * @typedef ExecFn
 				 * @brief La fonction exécutée : `void(NkWorld &world, float32 dt)`.
 				 */
 				using ExecFn = NkFunction<void(NkWorld &, float32)>; // (ecs-std) était std::function

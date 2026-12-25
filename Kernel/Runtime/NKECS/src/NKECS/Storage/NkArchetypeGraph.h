@@ -31,6 +31,7 @@ namespace nkentseu {
 		// NkArchetypeGraph
 		// =====================================================================
 		/**
+		 * @class NkArchetypeGraph
 		 * @brief Le graphe des archétypes d'un monde : il les crée, les retrouve par masque et mémorise les
 		 *        transitions d'ajout et de retrait de composant.
 		 *
@@ -82,6 +83,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator=
 				 * @brief Libère les archétypes possédés, puis prend ceux de `other`.
 				 * @param other Graphe source, laissé vide (son destructeur ne libère rien deux fois).
 				 * @return Ce graphe.
@@ -104,6 +106,7 @@ namespace nkentseu {
 				// Accès aux archétypes par identifiant
 				// -----------------------------------------------------------------
 				/**
+				 * @fn Get
 				 * @brief L'archétype de numéro `id`.
 				 * @param id Numéro d'archétype.
 				 * @return L'archétype, ou nullptr si `id` dépasse le nombre d'archétypes créés.
@@ -116,6 +119,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Get
 				 * @brief L'archétype de numéro `id`, en lecture.
 				 * @param id Numéro d'archétype.
 				 * @return L'archétype, ou nullptr si `id` dépasse le nombre d'archétypes créés.
@@ -131,6 +135,7 @@ namespace nkentseu {
 				// Propriétés du graphe
 				// -----------------------------------------------------------------
 				/**
+				 * @fn EmptyId
 				 * @brief Le numéro de l'archétype vide, où naissent les entités sans composant.
 				 * @return Le numéro créé à la construction (0 pour un graphe neuf).
 				 */
@@ -139,6 +144,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Count
 				 * @brief Le nombre d'archétypes créés depuis la construction (vide compris ; aucun n'est retiré).
 				 * @return Ce nombre.
 				 */
@@ -150,6 +156,7 @@ namespace nkentseu {
 				// Recherche / création d'un archétype à partir d'un masque
 				// -----------------------------------------------------------------
 				/**
+				 * @fn GetOrCreate
 				 * @brief L'archétype qui a exactement ces composants ; il est créé s'il n'existe pas.
 				 * @param mask Ensemble des composants (un bit par type).
 				 * @return Son numéro.
@@ -167,6 +174,7 @@ namespace nkentseu {
 				// Transition : ajout d'un composant
 				// -----------------------------------------------------------------
 				/**
+				 * @fn AddComponent
 				 * @brief L'archétype obtenu en ajoutant le composant `cid` à `srcId` (transition mémorisée).
 				 * @param srcId Archétype de départ ; il doit exister (assertion).
 				 * @param cid   Composant ajouté.
@@ -200,6 +208,7 @@ namespace nkentseu {
 				// Transition : retrait d'un composant
 				// -----------------------------------------------------------------
 				/**
+				 * @fn RemoveComponent
 				 * @brief L'archétype obtenu en retirant le composant `cid` de `srcId` (transition mémorisée).
 				 * @param srcId Archétype de départ ; il doit exister (assertion).
 				 * @param cid   Composant retiré.
@@ -228,6 +237,7 @@ namespace nkentseu {
 				// Itération sur les archétypes correspondant à une requête
 				// -----------------------------------------------------------------
 				/**
+				 * @fn ForEachMatching
 				 * @brief Appelle fn pour chaque archétype NON VIDE qui a tous les composants de `required` et
 				 *        aucun de `excluded`, dans l'ordre de création.
 				 * @param required Composants exigés.

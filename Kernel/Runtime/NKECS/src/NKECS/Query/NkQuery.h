@@ -66,6 +66,7 @@ namespace nkentseu {
 		// NkQueryResult<Ts...>
 		// =====================================================================
 		/**
+		 * @class NkQueryResult
 		 * @brief Une requête sur le monde : les entités qui ont tous les composants Ts, plus des filtres.
 		 *
 		 * Construite par NkWorld::Query<Ts...>(). With<T>() et Without<T>() ajoutent des filtres ;
@@ -98,6 +99,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 
 				/**
+				 * @fn With
 				 * @brief Exige aussi le composant T, sans le passer à la fonction de parcours.
 				 * @tparam T Composant exigé (const ignoré).
 				 * @return La requête elle-même, pour enchaîner les filtres.
@@ -112,6 +114,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Without
 				 * @brief Écarte les entités qui ont le composant T.
 				 * @tparam T Composant exclu (const ignoré).
 				 * @return La requête elle-même, pour enchaîner les filtres.
@@ -125,6 +128,7 @@ namespace nkentseu {
 				// ForEach : itération entité par entité
 				// -----------------------------------------------------------------
 				/**
+				 * @fn ForEach
 				 * @brief Appelle fn pour chaque entité qui correspond, archétype par archétype.
 				 * @param fn Appelable `void(NkEntityId, T1&, T2&, ...)` ; un `const T` arrive en `const T&`.
 				 *           Il est appelé sur le fil courant, ligne après ligne.
@@ -155,6 +159,7 @@ namespace nkentseu {
 				// ForEachBatch : itération par archétype (accès aux tableaux bruts)
 				// -----------------------------------------------------------------
 				/**
+				 * @fn ForEachBatch
 				 * @brief Appelle fn une fois par archétype non vide, avec ses tableaux de composants.
 				 * @param fn Appelable `void(uint32 count, const NkEntityId *entities, T1 *c1, T2 *c2, ...)` :
 				 *           count lignes, les tableaux sont contigus (bon pour le traitement en masse).
@@ -174,6 +179,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 
 				/**
+				 * @fn Count
 				 * @brief Compte les entités qui correspondent (somme des archétypes compatibles).
 				 * @return Le nombre d'entités au moment de l'appel.
 				 */
@@ -187,6 +193,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn First
 				 * @brief La première entité trouvée (ligne 0 du premier archétype non vide).
 				 * @return Son identifiant, ou NkEntityId::Invalid() si aucune ne correspond.
 				 */
@@ -202,6 +209,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Any
 				 * @brief Vrai si au moins une entité correspond.
 				 * @return Count() > 0.
 				 */

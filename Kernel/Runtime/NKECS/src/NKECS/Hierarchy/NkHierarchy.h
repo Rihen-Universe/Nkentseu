@@ -67,6 +67,7 @@ namespace nkentseu {
 		// NkParent — le lien, porte par l'ENFANT. Invalid() = racine.
 		// =====================================================================
 		/**
+		 * @struct NkParent
 		 * @brief Le composant qui relie un enfant à son parent ; il est porté par l'ENFANT.
 		 * @note Une entité sans NkParent, ou dont `entity` vaut Invalid(), est une racine. Le lien
 		 *       se pose par NkSetParent, qui refuse les boucles.
@@ -78,6 +79,7 @@ namespace nkentseu {
 		NK_COMPONENT(NkParent)
 
 		/**
+		 * @fn NkGetParent
 		 * @brief Le parent VIVANT de `e`, ou Invalid() (racine, ou parent detruit).
 		 * @param world Monde où vit l'entité.
 		 * @param e     Entité dont on cherche le parent.
@@ -92,6 +94,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkIsDescendantOf
 		 * @brief `e` est-il `ancestor`, ou l'un de ses descendants ? (e == ancestor : vrai)
 		 * @param world    Monde où vivent les entités.
 		 * @param e        Entité testée.
@@ -111,6 +114,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkHierarchyDepth
 		 * @brief Nombre de parents vivants au-dessus de `e` (0 = racine).
 		 * @param world Monde où vit l'entité.
 		 * @param e     Entité mesurée.
@@ -127,6 +131,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkSetParent
 		 * @brief Rattache `child` a `parent`. `parent` Invalid() = detacher (racine).
 		 * Refuse — rend false sans rien changer — une entite morte, un lien de
 		 * soi a soi, et tout lien qui fermerait une boucle (parent descendant
@@ -157,6 +162,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkCollectChildren
 		 * @brief Les enfants DIRECTS vivants de `parent`, dans l'ordre de la requete.
 		 * @param world  Monde parcouru (une requête sur NkParent, O(n) par appel).
 		 * @param parent Entité dont on veut les enfants.
@@ -172,6 +178,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkCollectDescendants
 		 * @brief Tous les descendants vivants de `root` (sans lui), parents AVANT
 		 * enfants : l'ordre qu'il faut pour propager une transformation.
 		 * @param world Monde parcouru (une requête par entité rencontrée).
@@ -198,6 +205,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkDestroyRecursive
 		 * @brief Detruit `root` ET toute sa descendance, feuilles d'abord.
 		 * ⚠️ Pas pendant une iteration de Query : NkWorld::Destroy deplace les
 		 *    lignes d'archetype (meme regle que Destroy).

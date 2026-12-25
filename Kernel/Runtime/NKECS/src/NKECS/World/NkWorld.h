@@ -78,6 +78,7 @@ namespace nkentseu {
 				explicit NkEntityBuilder(NkWorld &world) noexcept;
 
 				/**
+				 * @fn With
 				 * @brief Ajoute tout de suite un composant (copié) à l'entité en construction.
 				 * @tparam T Type du composant.
 				 * @param value Valeur initiale (par défaut T{}).
@@ -86,6 +87,7 @@ namespace nkentseu {
 				template <typename T> NkEntityBuilder &With(const T &value = T{}) noexcept;
 
 				/**
+				 * @fn With
 				 * @brief Ajoute tout de suite un composant (déplacé) à l'entité en construction.
 				 * @tparam T Type du composant.
 				 * @param value Valeur initiale, déplacée.
@@ -94,6 +96,7 @@ namespace nkentseu {
 				template <typename T> NkEntityBuilder &With(T &&value) noexcept;
 
 				/**
+				 * @fn Build
 				 * @brief Termine la chaîne.
 				 * @return L'entité, créée dès la construction du constructeur ; ses composants sont déjà posés.
 				 */
@@ -128,6 +131,7 @@ namespace nkentseu {
 				NkBatchBuilder(NkWorld &world, NkEntityId *out, uint32 count) noexcept;
 
 				/**
+				 * @fn With
 				 * @brief Note un composant à poser sur chaque entité du lot (rien n'est créé avant Build).
 				 * @tparam T Type du composant.
 				 * @param value Valeur copiée sur chaque entité (par défaut T{}).
@@ -136,6 +140,7 @@ namespace nkentseu {
 				template <typename T> NkBatchBuilder &With(const T &value = T{}) noexcept;
 
 				/**
+				 * @fn Build
 				 * @brief Crée les entités du lot, leur pose les composants notés, dans l'ordre, et les écrit dans
 				 *        le tableau de sortie.
 				 */
@@ -205,18 +210,21 @@ namespace nkentseu {
 
 				// ── Création d'entités ───────────────────────────────────────
 				/**
+				 * @fn CreateEntity
 				 * @brief Crée une entité vide (sans composants).
 				 * @return ID de la nouvelle entité.
 				 */
 				[[nodiscard]] NkEntityId CreateEntity() noexcept;
 
 				/**
+				 * @fn Create
 				 * @brief Retourne un builder pour création fluide d'entité.
 				 * @return NkEntityBuilder configuré.
 				 */
 				[[nodiscard]] NkEntityBuilder Create() noexcept;
 
 				/**
+				 * @fn CreateBatch
 				 * @brief Prépare un builder pour création en masse.
 				 * @param count Nombre d'entités à créer.
 				 * @param out   Tableau de sortie pour les IDs (doit avoir 'count' éléments).
@@ -229,6 +237,7 @@ namespace nkentseu {
 
 				// ── Destruction d'entités ────────────────────────────────────
 				/**
+				 * @fn Destroy
 				 * @brief Détruit immédiatement une entité et libère ses ressources.
 				 * @param id ID de l'entité à détruire.
 				 * @warning Ne pas appeler pendant l'itération sur un Query !
@@ -236,6 +245,7 @@ namespace nkentseu {
 				void Destroy(NkEntityId id) noexcept;
 
 				/**
+				 * @fn DestroyDeferred
 				 * @brief Marque une entité pour destruction différée (sécurisée).
 				 * @param id ID de l'entité à détruire.
 				 * @note La destruction effective aura lieu au prochain FlushDeferred().
@@ -243,6 +253,7 @@ namespace nkentseu {
 				void DestroyDeferred(NkEntityId id) noexcept;
 
 				/**
+				 * @fn Defer
 				 * @brief Le tampon de commandes : diffère une commande quelconque (faire apparaître un objet, poser
 				 *        plusieurs composants...), jouée par FlushDeferred dans l'ordre de soumission, avec les
 				 *        AddDeferred / RemoveDeferred / DestroyDeferred.
@@ -256,6 +267,7 @@ namespace nkentseu {
 				void Defer(NkFunction<void(NkWorld &)> command) noexcept;
 
 				/**
+				 * @fn DeferredCount
 				 * @brief Le nombre d'opérations différées en attente.
 				 * @return Ce nombre (commandes Defer et Add/Remove/DestroyDeferred, hors tampon entre fils).
 				 */
@@ -264,6 +276,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ParallelCommands
 				 * @brief Le tampon de commandes protégé entre fils : des systèmes parallèles y créent, détruisent,
 				 *        ajoutent, chacun dans le tampon de son fil, avec une clé de tri.
 				 * @return Le tampon du monde (inclure NKECS/World/NkCommandBuffer.h pour l'écrire).
@@ -276,6 +289,7 @@ namespace nkentseu {
 
 				// ── État des entités ─────────────────────────────────────────
 				/**
+				 * @fn IsAlive
 				 * @brief Dit si un identifiant désigne une entité vivante de ce monde.
 				 * @param id Identifiant testé.
 				 * @return true s'il est vivant et de la génération courante.
@@ -285,6 +299,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn EntityCount
 				 * @brief Le nombre d'entités vivantes.
 				 * @return Ce nombre.
 				 */
@@ -295,6 +310,7 @@ namespace nkentseu {
 				// (25/11/2026) CONTRE-ÉPREUVE SEULEMENT (tests/test_free_list.cpp) : 256 rend
 				// l'ancienne liste d'indices libres plafonnée, 0 (défaut) celle qui grandit.
 				/**
+				 * @fn SetLegacyFreeListCap
 				 * @brief Pour la contre-épreuve du banc test_free_list seulement : rétablit l'ancienne liste des
 				 *        index libres, plafonnée.
 				 * @param cap 256 : l'ancienne liste plafonnée ; 0 (défaut) : la liste qui grandit.
@@ -305,6 +321,7 @@ namespace nkentseu {
 
 				// ── Gestion des composants (ajout immédiat) ─────────────────
 				/**
+				 * @fn Add
 				 * @brief Ajoute ou met à jour un composant de type T sur une entité.
 				 * @tparam T Type du composant.
 				 * @param id    ID de l'entité cible.
@@ -314,6 +331,7 @@ namespace nkentseu {
 				template <typename T> T &Add(NkEntityId id, const T &value = T{}) noexcept;
 
 				/**
+				 * @fn Add
 				 * @brief Ajoute ou met à jour un composant de type T sur une entité, par déplacement.
 				 * @tparam T Type du composant.
 				 * @param id    ID de l'entité cible, vivante (assertion).
@@ -323,6 +341,7 @@ namespace nkentseu {
 				template <typename T> T &Add(NkEntityId id, T &&value) noexcept;
 
 				/**
+				 * @fn Remove
 				 * @brief Supprime immédiatement un composant d'une entité.
 				 * @tparam T Type du composant à supprimer.
 				 * @param id ID de l'entité cible.
@@ -332,6 +351,7 @@ namespace nkentseu {
 
 				// ── Gestion des composants (opérations différées) ───────────
 				/**
+				 * @fn AddDeferred
 				 * @brief Ajoute (ou met à jour) un composant au prochain FlushDeferred.
 				 * @tparam T Type du composant.
 				 * @param id    Entité cible.
@@ -340,6 +360,7 @@ namespace nkentseu {
 				template <typename T> void AddDeferred(NkEntityId id, const T &value = T{}) noexcept;
 
 				/**
+				 * @fn RemoveDeferred
 				 * @brief Retire un composant au prochain FlushDeferred.
 				 * @tparam T Type du composant.
 				 * @param id Entité cible.
@@ -348,6 +369,7 @@ namespace nkentseu {
 
 				// ── Accès aux composants (lecture/écriture) ─────────────────
 				/**
+				 * @fn Get
 				 * @brief Le composant T d'une entité.
 				 * @tparam T Type du composant.
 				 * @param id Entité.
@@ -356,6 +378,7 @@ namespace nkentseu {
 				template <typename T> [[nodiscard]] T *Get(NkEntityId id) noexcept;
 
 				/**
+				 * @fn Get
 				 * @brief Le composant T d'une entité, en lecture seule.
 				 * @tparam T Type du composant.
 				 * @param id Entité.
@@ -364,6 +387,7 @@ namespace nkentseu {
 				template <typename T> [[nodiscard]] const T *Get(NkEntityId id) const noexcept;
 
 				/**
+				 * @fn GetRef
 				 * @brief Récupère une référence garantie vers un composant.
 				 * @warning Asserte si le composant n'existe pas.
 				 * @tparam T Type du composant.
@@ -373,6 +397,7 @@ namespace nkentseu {
 				template <typename T> [[nodiscard]] T &GetRef(NkEntityId id) noexcept;
 
 				/**
+				 * @fn Has
 				 * @brief Dit si une entité porte le composant T.
 				 * @tparam T Type du composant.
 				 * @param id Entité.
@@ -381,6 +406,7 @@ namespace nkentseu {
 				template <typename T> [[nodiscard]] bool Has(NkEntityId id) const noexcept;
 
 				/**
+				 * @fn Set
 				 * @brief Met à jour la valeur d'un composant existant.
 				 * @note Silencieusement ignoré si le composant n'existe pas.
 				 *       Pour garantir l'ajout, utiliser Add<T>() à la place.
@@ -399,6 +425,7 @@ namespace nkentseu {
 				// nullptr pour le défaut (zéro pour un composant dynamique). Rend l'adresse du
 				// composant, ou nullptr (entité morte, identifiant inconnu, marqueur vide).
 				/**
+				 * @fn AddRaw
 				 * @brief Ajoute un composant par son numéro, sans type C++ (scripts, composants dynamiques) ;
 				 *        le remplace s'il est déjà là.
 				 * @param id    Entité vivante.
@@ -409,6 +436,7 @@ namespace nkentseu {
 				 */
 				void *AddRaw(NkEntityId id, NkComponentId cid, const void *value = nullptr) noexcept;
 				/**
+				 * @fn GetRaw
 				 * @brief L'adresse d'un composant, par son numéro.
 				 * @param id  Entité.
 				 * @param cid Numéro du composant.
@@ -416,6 +444,7 @@ namespace nkentseu {
 				 */
 				[[nodiscard]] void *GetRaw(NkEntityId id, NkComponentId cid) noexcept;
 				/**
+				 * @fn HasRaw
 				 * @brief Dit si une entité porte un composant, par son numéro.
 				 * @param id  Entité.
 				 * @param cid Numéro du composant.
@@ -423,6 +452,7 @@ namespace nkentseu {
 				 */
 				[[nodiscard]] bool HasRaw(NkEntityId id, NkComponentId cid) const noexcept;
 				/**
+				 * @fn RemoveRaw
 				 * @brief Retire tout de suite un composant, par son numéro.
 				 * @param id  Entité.
 				 * @param cid Numéro du composant.
@@ -435,11 +465,13 @@ namespace nkentseu {
 				// Rend le nombre d'entités visitées.
 				static constexpr uint32 kMaxRawQuery = 16u;
 				/**
+				 * @typedef NkRawEachFn
 				 * @brief La fonction de ForEachRaw : (données de l'appelant, entité, adresses des composants dans
 				 *        l'ordre demandé).
 				 */
 				using NkRawEachFn = void (*)(void *userData, NkEntityId entity, void *const *comps);
 				/**
+				 * @fn ForEachRaw
 				 * @brief Parcourt chaque entité qui porte tous les composants demandés, par leurs numéros.
 				 * @param ids      Numéros des composants.
 				 * @param n        Nombre de numéros, de 1 à kMaxRawQuery.
@@ -453,6 +485,7 @@ namespace nkentseu {
 
 				// ── Système de requêtes (Queries) ───────────────────────────
 				/**
+				 * @fn Query
 				 * @brief Crée une requête filtrant les entités par composants requis.
 				 * @tparam Ts... Liste des types de composants requis.
 				 * @return NkQueryResult, à parcourir par ForEach ou ForEachBatch (il n'a pas de begin/end : une
@@ -463,6 +496,7 @@ namespace nkentseu {
 
 				// ── Système d'événements gameplay ───────────────────────────
 				/**
+				 * @fn Subscribe
 				 * @brief Abonne une fonction aux événements de type T (bus du monde).
 				 * @tparam T Type d'événement.
 				 * @param fn Fonction appelée avec chaque événement T.
@@ -471,6 +505,7 @@ namespace nkentseu {
 				template <typename T, typename Fn> NkGameplayEventBus::SubscriptionId Subscribe(Fn &&fn) noexcept;
 
 				/**
+				 * @fn Unsubscribe
 				 * @brief Retire un abonnement aux événements de type T.
 				 * @tparam T Type d'événement.
 				 * @param id Identifiant rendu par Subscribe.
@@ -478,6 +513,7 @@ namespace nkentseu {
 				template <typename T> void Unsubscribe(NkGameplayEventBus::SubscriptionId id) noexcept;
 
 				/**
+				 * @fn Emit
 				 * @brief Émet un événement tout de suite : les abonnés de T sont appelés avant le retour.
 				 * @tparam T Type d'événement.
 				 * @param event Événement.
@@ -485,6 +521,7 @@ namespace nkentseu {
 				template <typename T> void Emit(const T &event) noexcept;
 
 				/**
+				 * @fn Emit
 				 * @brief Émet un événement tout de suite, par déplacement.
 				 * @tparam T Type d'événement.
 				 * @param event Événement déplacé.
@@ -492,6 +529,7 @@ namespace nkentseu {
 				template <typename T> void Emit(T &&event) noexcept;
 
 				/**
+				 * @fn QueueEvent
 				 * @brief Met un événement en file ; il est remis aux abonnés au prochain DrainEvents.
 				 * @tparam T Type d'événement.
 				 * @param event Événement copié.
@@ -500,12 +538,14 @@ namespace nkentseu {
 
 				// ── Gestion des opérations différées ────────────────────────
 				/**
+				 * @fn FlushDeferred
 				 * @brief Exécute toutes les opérations différées en attente.
 				 * @note À appeler à la fin de chaque frame/logic update.
 				 */
 				void FlushDeferred() noexcept;
 
 				/**
+				 * @fn DrainEvents
 				 * @brief Remet aux abonnés les événements mis en file par QueueEvent.
 				 */
 				void DrainEvents() noexcept {
@@ -514,6 +554,7 @@ namespace nkentseu {
 
 				// ── Accès aux sous-systèmes internes (usage avancé) ─────────
 				/**
+				 * @fn Graph
 				 * @brief Le graphe des archétypes du monde (usage avancé).
 				 * @return Référence sur le graphe.
 				 */
@@ -522,6 +563,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn EntityIndex
 				 * @brief La table des entités du monde (usage avancé).
 				 * @return Référence sur la table.
 				 */
@@ -530,6 +572,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn EventBus
 				 * @brief Le bus d'événements du monde.
 				 * @return Référence sur le bus.
 				 */
@@ -538,6 +581,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Registry
 				 * @brief Le registre global des types de composants (le même pour tous les mondes).
 				 * @return NkTypeRegistry::Global().
 				 */
@@ -566,6 +610,7 @@ namespace nkentseu {
 
 				struct DeferredOp {
 						/**
+						 * @enum Kind
 						 * @brief La sorte d'opération différée : ajout, retrait, destruction ou commande (Defer).
 						 */
 						enum class Kind : uint8 { NK_DeferredOp_Add, NK_DeferredOp_Remove, NK_DeferredOp_Destroy, NK_DeferredOp_Call }; // Call : (27/11/2026, ecs-std-5) Defer

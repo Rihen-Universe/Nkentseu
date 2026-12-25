@@ -35,6 +35,7 @@ namespace nkentseu {
 		// NkComponentPool
 		// =====================================================================
 		/**
+		 * @class NkComponentPool
 		 * @brief Le tableau contigu des valeurs d'UN type de composant dans un archétype.
 		 *
 		 * Le type n'est connu que par ses métadonnées (ComponentMeta : taille, alignement, crochets de
@@ -84,6 +85,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator=
 				 * @brief Détruit le contenu actuel, puis prend le bloc de `o`.
 				 * @param o Réserve source, laissée vide.
 				 * @return Cette réserve.
@@ -102,6 +104,7 @@ namespace nkentseu {
 				// Accesseurs (lecture seule)
 				// -----------------------------------------------------------------
 				/**
+				 * @fn Size
 				 * @brief Le nombre de valeurs stockées.
 				 * @return La taille logique.
 				 */
@@ -110,6 +113,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Capacity
 				 * @brief Le nombre de valeurs que le bloc actuel peut tenir sans réallouer.
 				 * @return La capacité (0 pour une étiquette).
 				 */
@@ -118,6 +122,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Empty
 				 * @brief Vrai si la réserve ne contient aucune valeur.
 				 * @return Size() == 0.
 				 */
@@ -126,6 +131,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Meta
 				 * @brief Les métadonnées du type stocké.
 				 * @return Le pointeur donné à la construction (nullptr pour une réserve par défaut).
 				 */
@@ -134,6 +140,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn At
 				 * @brief L'adresse de la valeur `index`.
 				 * @param index Ligne, inférieure à Size() (assertion).
 				 * @return Son adresse ; nullptr pour une étiquette ou une réserve sans métadonnées.
@@ -150,6 +157,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn AtTyped
 				 * @brief At(index) converti en T*.
 				 * @tparam T Type stocké ; non vérifié, il doit être celui des métadonnées.
 				 * @param index Ligne, inférieure à Size() (assertion).
@@ -165,6 +173,7 @@ namespace nkentseu {
 				// AVANT d'incrémenter la taille logique. La capacité doit être
 				// garantie au préalable (Reserve).
 				/**
+				 * @fn Slot
 				 * @brief L'adresse de la case `index`, SANS contrôle par rapport à Size().
 				 * @param index Case, inférieure à Capacity() (à garantir par Reserve).
 				 * @return Son adresse ; nullptr pour une étiquette ou une réserve sans métadonnées.
@@ -177,6 +186,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Data
 				 * @brief Le tableau brut des valeurs, pour un parcours en masse.
 				 * @tparam T Type stocké ; non vérifié.
 				 * @return Pointeur sur la première valeur (nullptr si rien n'est alloué).
@@ -190,6 +200,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 
 				/**
+				 * @fn PushDefault
 				 * @brief Ajoute à la fin une valeur construite par défaut (ou mise à zéro sans crochet).
 				 * @return La ligne de la nouvelle valeur (l'ancienne taille) ; sans métadonnées, Size() sans ajout.
 				 */
@@ -211,6 +222,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn PushCopy
 				 * @brief Ajoute à la fin une copie de la valeur pointée par `src`.
 				 * @param src Valeur du même type ; si elle est nulle, la valeur est construite par défaut (ou à zéro).
 				 * @return La ligne de la nouvelle valeur ; sans métadonnées, Size() sans ajout.
@@ -236,6 +248,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn PushMove
 				 * @brief Ajoute à la fin une valeur déplacée depuis `src` (copie d'octets sans crochet).
 				 * @param src Valeur du même type, laissée dans l'état « déplacé » ; nulle : valeur par défaut.
 				 * @return La ligne de la nouvelle valeur ; sans métadonnées, Size() sans ajout.
@@ -264,6 +277,7 @@ namespace nkentseu {
 				static constexpr uint32 kSwapRemoveNoSwap = 0xFFFFFFFFu;
 
 				/**
+				 * @fn SwapRemove
 				 * @brief Retire la valeur `index` en O(1) : la dernière prend sa place, puis la dernière case
 				 *        est détruite. L'ordre des valeurs change.
 				 * @param index Ligne retirée, inférieure à Size() (assertion).
@@ -299,6 +313,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn MoveFrom
 				 * @brief Ajoute à la fin la valeur `srcIdx` de `srcPool`, déplacée (migration entre archétypes).
 				 * @param srcPool Réserve du même type (assertion) ; sa case n'est PAS retirée ici.
 				 * @param srcIdx  Ligne de la valeur source.
@@ -323,6 +338,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Clear
 				 * @brief Détruit toutes les valeurs et remet la taille à zéro ; le bloc mémoire est gardé.
 				 */
 				void Clear() noexcept {
@@ -337,6 +353,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Shrink
 				 * @brief Ramène la capacité à la taille : réalloue juste Size() valeurs (ou libère tout si vide).
 				 * @note Sans effet pour une étiquette, une réserve sans métadonnées ou déjà ajustée.
 				 */
@@ -367,6 +384,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Reserve
 				 * @brief Garantit une capacité d'au moins `minCapacity` valeurs.
 				 *
 				 * Au besoin, un bloc aligné plus grand est alloué et les valeurs y sont déplacées (ou copiées

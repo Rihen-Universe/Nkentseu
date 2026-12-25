@@ -19,6 +19,7 @@ namespace nkentseu {
 		namespace reflect {
 
 			/**
+			 * @fn NkSameNames
 			 * @brief (scripts-7) Deux noms égaux (nul : jamais égal) ; remplace std::strcmp dans ce fichier.
 			 * @param a Premier nom (chaîne terminée par un zéro).
 			 * @param b Second nom.
@@ -39,6 +40,7 @@ namespace nkentseu {
 			// 1. TYPES DE CHAMPS SUPPORTÉS
 			// ============================================================================
 			/**
+			 * @enum NkFieldType
 			 * @brief La nature d'un champ décrit par la réflexion de NKECS (primitif, mathématique, ECS, composé).
 			 * @ingroup ECSReflection
 			 */
@@ -81,6 +83,7 @@ namespace nkentseu {
 			// 2. MÉTADONNÉES EXTENSIBLES (FLAGS 64-BITS)
 			// ============================================================================
 			/**
+			 * @enum NkMetaFlag
 			 * @brief Les drapeaux d'un champ (visibilité, sérialisation, édition, script, réseau, affichage),
 			 *        un bit chacun, à combiner par `|` dans NkFieldInfo::metaFlags.
 			 * @note Les bits 56 à 63 (NK_MetaFlag_User_0 à 7) sont laissés à l'utilisateur.
@@ -142,6 +145,7 @@ namespace nkentseu {
 			// 3. NkFieldInfo — Description d'un champ avec métadonnées
 			// ============================================================================
 			/**
+			 * @struct NkFieldInfo
 			 * @brief La description d'un champ d'un composant : nom, nature, position, taille, drapeaux et
 			 *        indications pour l'éditeur.
 			 * @note Les chaînes ne sont pas copiées : elles doivent vivre tout le programme (littéraux).
@@ -173,6 +177,7 @@ namespace nkentseu {
 
 					// ── Helpers ──────────────────────────────────────────────────────────
 					/**
+					 * @fn HasFlag
 					 * @brief Vrai si le champ porte le drapeau donné.
 					 * @param flag Drapeau cherché (un bit, ou plusieurs : vrai si l'un d'eux est mis).
 					 * @return true si `metaFlags & flag` n'est pas nul.
@@ -182,6 +187,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn IsArray
 					 * @brief Vrai si le champ est un tableau.
 					 * @return true si count > 1 ou si sa nature est NkFieldType::Array.
 					 */
@@ -190,6 +196,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn IsEditable
 					 * @brief Vrai si l'éditeur peut le modifier.
 					 * @return true sauf avec NK_MetaFlag_Read_Only ou NK_MetaFlag_No_Edit.
 					 */
@@ -198,6 +205,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn IsSerializable
 					 * @brief Vrai si le champ est écrit à la sérialisation.
 					 * @return true avec NK_MetaFlag_Serialize et sans NK_MetaFlag_No_Serialize.
 					 */
@@ -210,6 +218,7 @@ namespace nkentseu {
 			// 4. NkTypeInfo — Informations de réflexion complètes pour un type
 			// ============================================================================
 			/**
+			 * @struct NkTypeInfo
 			 * @brief La réflexion complète d'un type de composant : nom, taille, champs, fonctions de cycle de
 			 *        vie et de sérialisation.
 			 * @note Exemples non compilés : Docs/exemples/Runtime/NKECS/a_compiler/NkReflect.md
@@ -224,13 +233,25 @@ namespace nkentseu {
 					uint32 fieldCount = 0;
 
 					// ── Fonctions de cycle de vie ────────────────────────────────────────
-					/** @brief Construit une valeur par défaut à l'adresse donnée. */
+					/**
+					 * @typedef CtorFn
+					 * @brief Construit une valeur par défaut à l'adresse donnée.
+					 */
 					using CtorFn = void (*)(void *);
-					/** @brief Détruit la valeur à l'adresse donnée. */
+					/**
+					 * @typedef DtorFn
+					 * @brief Détruit la valeur à l'adresse donnée.
+					 */
 					using DtorFn = void (*)(void *);
-					/** @brief Construit par copie : (destination, source). */
+					/**
+					 * @typedef CopyFn
+					 * @brief Construit par copie : (destination, source).
+					 */
 					using CopyFn = void (*)(void *, const void *);
-					/** @brief Construit par déplacement : (destination, source). */
+					/**
+					 * @typedef MoveFn
+					 * @brief Construit par déplacement : (destination, source).
+					 */
 					using MoveFn = void (*)(void *, void *);
 
 					CtorFn defaultCtor = nullptr;
@@ -239,9 +260,15 @@ namespace nkentseu {
 					MoveFn moveCtor = nullptr;
 
 					// ── Sérialisation JSON ───────────────────────────────────────────────
-					/** @brief Écrit la valeur en texte : (valeur, tampon, taille du tampon) ; rend false en cas d'échec. */
+					/**
+					 * @typedef SerializeFn
+					 * @brief Écrit la valeur en texte : (valeur, tampon, taille du tampon) ; rend false en cas d'échec.
+					 */
 					using SerializeFn = bool (*)(const void *, char *, uint32);
-					/** @brief Relit la valeur depuis un texte terminé par un zéro ; rend false en cas d'échec. */
+					/**
+					 * @typedef DeserializeFn
+					 * @brief Relit la valeur depuis un texte terminé par un zéro ; rend false en cas d'échec.
+					 */
 					using DeserializeFn = bool (*)(void *, const char *);
 
 					SerializeFn serialize = nullptr;
@@ -249,6 +276,7 @@ namespace nkentseu {
 
 					// ── Helpers ──────────────────────────────────────────────────────────
 					/**
+					 * @fn FindField
 					 * @brief Cherche un champ par son nom.
 					 * @param name Nom exact du champ.
 					 * @return Le premier champ de ce nom, ou nullptr.
@@ -263,6 +291,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn HasField
 					 * @brief Vrai si le type a un champ de ce nom.
 					 * @param name Nom exact du champ.
 					 * @return FindField(name) != nullptr.
@@ -276,6 +305,7 @@ namespace nkentseu {
 			// 5. NkReflectRegistry — Registre global des types réfléchis
 			// ============================================================================
 			/**
+			 * @class NkReflectRegistry
 			 * @brief Le registre des réflexions de composants, rangées par numéro de composant.
 			 * @note Pas de verrou : enregistrer au démarrage, avant que des fils lisent.
 			 * @ingroup ECSReflection
@@ -283,6 +313,7 @@ namespace nkentseu {
 			class NkReflectRegistry {
 				public:
 					/**
+					 * @fn Global
 					 * @brief Le registre unique du programme (variable statique locale).
 					 * @return Référence sur le registre.
 					 */
@@ -292,6 +323,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn Register
 					 * @brief Range (ou remplace) la réflexion d'un type à la case de son componentId.
 					 * @param info Réflexion copiée ; ignorée si componentId >= kMaxComponentTypes.
 					 */
@@ -306,6 +338,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn Get
 					 * @brief La réflexion rangée pour un numéro de composant.
 					 * @param id Numéro de composant.
 					 * @return La case, ou nullptr si `id` dépasse la plus haute case remplie. Une case jamais
@@ -319,6 +352,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn GetByName
 					 * @brief Cherche une réflexion par le nom du type (recherche linéaire).
 					 * @param name Nom exact du type.
 					 * @return La première réflexion de ce nom, ou nullptr.
@@ -333,6 +367,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn ForEach
 					 * @brief Appelle fn sur chaque case de 0 à Count() - 1 dont le nom n'est pas nul.
 					 * @param fn Appelable `void(const NkTypeInfo &)`.
 					 * @note Les cases jamais remplies ont le nom "<type>" : elles sont aussi passées.
@@ -346,6 +381,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn Count
 					 * @brief Le nombre de cases utiles : le plus haut componentId rangé, plus un.
 					 * @return Ce nombre.
 					 */

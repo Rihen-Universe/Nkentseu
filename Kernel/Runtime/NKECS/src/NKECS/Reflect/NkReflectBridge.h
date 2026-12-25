@@ -76,6 +76,7 @@ namespace nkentseu {
 			// 1. MAPPING : NkFieldType (NKECS) -> NkTypeCategory (NKReflection)
 			// =============================================================
 			/**
+			 * @fn FieldTypeToCategory
 			 * @brief Convertit une categorie de champ ECS en categorie de
 			 *        type NKReflection.
 			 *
@@ -148,6 +149,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn FieldTypeIsScalar
 			 * @brief Vrai si le champ est un scalaire primitif/chaine/enum
 			 *        directement (de)serialisable par NkReflectSerializer.
 			 * @param t Catégorie du champ dans la réflexion de NKECS.
@@ -170,6 +172,7 @@ namespace nkentseu {
 			// seule fois (premiere invocation de NkRegisterComponentReflection<T>()).
 
 			/**
+			 * @struct NkComponentReflectionStore
 			 * @brief Le bloc statique qui héberge, pour le composant T, ses NkType, ses NkProperty et
 			 *        son NkClass générés.
 			 * @tparam T Type du composant.
@@ -194,6 +197,7 @@ namespace nkentseu {
 					bool built = false;
 
 					/**
+					 * @fn TypeAt
 					 * @brief La case du NkType du champ i dans le tampon (construit sur place par l'appelant).
 					 * @param i Rang du champ, de 0 à kMaxFields - 1 (non vérifié).
 					 * @return Adresse de la case.
@@ -203,6 +207,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn PropAt
 					 * @brief La case de la NkProperty du champ i dans le tampon (construite sur place par l'appelant).
 					 * @param i Rang du champ, de 0 à kMaxFields - 1 (non vérifié).
 					 * @return Adresse de la case.
@@ -213,6 +218,7 @@ namespace nkentseu {
 			};
 
 			/**
+			 * @fn NkComponentStore
 			 * @brief Le bloc de réflexion unique du composant T (variable statique locale).
 			 * @tparam T Type du composant.
 			 * @return Référence sur le bloc ; il est vide (cls nul) tant que la réflexion de T n'est pas enregistrée.
@@ -229,6 +235,7 @@ namespace nkentseu {
 			// generique NkReflectSerializer en passant le reflectClass genere.
 
 			/**
+			 * @fn NkComponentSerializeHook
 			 * @brief Crochet ComponentMeta::serialize : écrit les champs réfléchis d'un T dans une archive.
 			 * @tparam T Type du composant.
 			 * @param comp Adresse d'un T.
@@ -243,6 +250,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn NkComponentDeserializeHook
 			 * @brief Crochet ComponentMeta::deserialize : relit les champs réfléchis d'un T depuis une archive.
 			 * @tparam T Type du composant.
 			 * @param comp Adresse d'un T déjà construit, mis à jour champ par champ.
@@ -260,6 +268,7 @@ namespace nkentseu {
 			// 4. CONSTRUCTION DU NkClass A PARTIR DES NkFieldInfo
 			// =============================================================
 			/**
+			 * @fn NkRegisterComponentReflection
 			 * @brief Genere (une fois) le NkClass NKReflection d'un composant
 			 *        T a partir de ses NkFieldInfo (NKECS/Reflect), puis
 			 *        renseigne ComponentMeta.reflectClass + hooks serialize/

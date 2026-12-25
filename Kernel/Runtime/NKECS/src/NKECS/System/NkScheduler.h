@@ -51,6 +51,7 @@ namespace nkentseu {
 		// -----------------------------------------------------------------------------
 
 		/**
+		 * @class NkJobPool
 		 * @brief Un petit groupe de fils de travail : Submit pose un travail, WaitAll attend qu'ils soient tous finis.
 		 * @note Les fils sont créés à la construction et rejoints à la destruction (les travaux en file sont
 		 *       d'abord terminés). Non copiable.
@@ -88,6 +89,7 @@ namespace nkentseu {
 				NkJobPool &operator=(const NkJobPool &) = delete;
 
 				/**
+				 * @fn Submit
 				 * @brief Met un travail en file et rend la main tout de suite ; un fil libre le prendra.
 				 * @param job Fonction à exécuter sur un fil de travail (déplacée dans la file).
 				 */
@@ -101,6 +103,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn WaitAll
 				 * @brief Bloque le fil appelant jusqu'à ce que tous les travaux soumis soient terminés.
 				 */
 				void WaitAll() noexcept {
@@ -109,6 +112,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ThreadCount
 				 * @brief Le nombre de fils de travail.
 				 * @return Celui demandé à la construction ; par défaut, les cœurs logiques moins un (au moins 1).
 				 */
@@ -160,6 +164,7 @@ namespace nkentseu {
 		// -----------------------------------------------------------------------------
 
 		/**
+		 * @class NkScheduler
 		 * @brief L'ordonnanceur : il possède les systèmes et les fait tourner groupe par groupe à chaque image.
 		 *
 		 * Dans un groupe, les systèmes actifs sont triés par dépendances, puis lancés par vagues : les
@@ -179,6 +184,7 @@ namespace nkentseu {
 				// (ecs-std) new T(...) dans un NkUniquePtr à suppresseur `delete` (comme std::make_unique) ;
 				// l'empreinte du type est prise ICI, où T est connu (c'était typeid(*sys), le même type).
 				/**
+				 * @fn AddSystem
 				 * @brief Crée un système de type T et l'enregistre ; l'ordonnanceur le possède.
 				 * @tparam T Type du système, dérivé de NkSystem.
 				 * @param args Arguments passés au constructeur de T.
@@ -192,6 +198,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn AddLambda
 				 * @brief Enregistre un système fait d'une simple fonction (pour essayer vite).
 				 * @param desc Description du système (nom, groupe, priorité, accès).
 				 * @param fn   Fonction appelée à chaque exécution du système.
@@ -204,6 +211,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetEnabled
 				 * @brief Active ou coupe le premier système enregistré de type T.
 				 * @tparam T Type du système.
 				 * @param enabled true pour qu'il tourne, false pour qu'il soit sauté.
@@ -224,6 +232,7 @@ namespace nkentseu {
 				// monde est retenu pour l'OnCreate des systèmes ajoutés APRÈS Init (RegisterSystem) et
 				// pour Shutdown. Avant : un système ajouté après Init n'avait jamais d'OnCreate.
 				/**
+				 * @fn Init
 				 * @brief Appelle OnCreate une fois sur chaque système, puis construit le graphe des dépendances.
 				 * @param world Monde retenu pour les OnCreate des systèmes ajoutés plus tard et pour Shutdown.
 				 * @note Run et RunFixed l'appellent d'eux-mêmes au premier passage.
@@ -243,6 +252,7 @@ namespace nkentseu {
 				// (25/11/2026, scripts-2) OnDestroy de chaque système créé, dans l'ordre INVERSE de leur
 				// ajout, une seule fois ; appelé par NkEngineLayer::OnDetach. Avant : jamais appelé.
 				/**
+				 * @fn Shutdown
 				 * @brief Appelle OnDestroy sur chaque système créé, dans l'ordre inverse de leur ajout, une seule fois.
 				 * @param world Monde passé à OnDestroy.
 				 */
@@ -260,6 +270,7 @@ namespace nkentseu {
 				// ── Exécution par frame ───────────────────────────────────────────────────
 
 				/**
+				 * @fn Run
 				 * @brief Une image : événements en attente, groupes Pre_Update, Update, Post_Update et Render,
 				 *        changements différés, puis événements émis pendant l'image.
 				 * @note Les groupes sont les valeurs NK_SystemGroup_* de NkSystemGroup, joués dans cet ordre.
@@ -289,6 +300,7 @@ namespace nkentseu {
 				// ── NK_SystemGroup_Fixed_Update (appelé séparément par la boucle de jeu) ─────────────────
 
 				/**
+				 * @fn RunFixed
 				 * @brief Un pas fixe : le groupe NK_SystemGroup_Fixed_Update, puis les changements différés.
 				 * @param world   Monde mis à jour.
 				 * @param fixedDt Durée du pas fixe, en secondes ; la boucle de jeu l'appelle à part.
@@ -303,6 +315,7 @@ namespace nkentseu {
 				// ── Statistiques ─────────────────────────────────────────────────────────
 
 				/**
+				 * @fn SystemCount
 				 * @brief Le nombre de systèmes enregistrés, actifs ou non.
 				 * @return Ce nombre.
 				 */
@@ -311,6 +324,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetSystemName
 				 * @brief Le nom d'un système, pour le débogage.
 				 * @param index Rang d'enregistrement, de 0 à SystemCount() - 1.
 				 * @return Le nom de sa description, ou "<invalid>" si `index` est hors limites.
@@ -329,6 +343,7 @@ namespace nkentseu {
 				// passerait par un allocateur, que `new T` n'a pas employé.
 				struct NkSystemDeleter {
 						/**
+						 * @fn operator()
 						 * @brief Détruit un système créé par `new` (destructeur virtuel de NkSystem).
 						 * @param system Système à détruire ; nul accepté.
 						 */

@@ -36,6 +36,7 @@ namespace nkentseu {
 		// NkEntityRecord
 		// =====================================================================
 		/**
+		 * @struct NkEntityRecord
 		 * @brief La place d'une entité vivante dans le stockage : son archétype et sa ligne.
 		 * @note Gardé par NkEntityIndex pour un accès en temps constant. kInvalidArchetypeId : entité sans
 		 *       composant ; 0xFFFFFFFF : ligne invalide.
@@ -54,6 +55,7 @@ namespace nkentseu {
 		// NkArchetype
 		// =====================================================================
 		/**
+		 * @class NkArchetype
 		 * @brief Les entités qui portent exactement la même combinaison de composants, rangées en colonnes :
 		 *        une NkComponentPool par composant, une ligne par entité.
 		 * @note Les lignes restent compactes : retirer une entité déplace la dernière ligne dans le trou
@@ -121,6 +123,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				NkArchetype(NkArchetype &&) noexcept = default;
 				/**
+				 * @fn operator=
 				 * @brief Affectation par déplacement (pools et entités passent à cet archétype).
 				 * @return Référence sur cet archétype.
 				 */
@@ -130,6 +133,7 @@ namespace nkentseu {
 				// Accesseurs (lecture seule)
 				// -----------------------------------------------------------------
 				/**
+				 * @fn Id
 				 * @brief Le numéro de l'archétype dans le graphe.
 				 * @return Ce numéro.
 				 */
@@ -138,6 +142,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Mask
 				 * @brief La signature de l'archétype : l'ensemble de ses composants.
 				 * @return Le masque.
 				 */
@@ -146,6 +151,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Count
 				 * @brief Le nombre d'entités (de lignes).
 				 * @return Ce nombre.
 				 */
@@ -154,6 +160,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Empty
 				 * @brief Dit si l'archétype n'a aucune entité.
 				 * @return true s'il est vide.
 				 */
@@ -162,6 +169,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Has
 				 * @brief Dit si un composant fait partie de l'archétype.
 				 * @param cid Numéro du composant.
 				 * @return true s'il est dans la signature.
@@ -171,6 +179,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetPool
 				 * @brief La colonne (pool) d'un composant.
 				 * @param cid Numéro du composant.
 				 * @return La pool, ou nullptr si le composant n'est pas dans l'archétype.
@@ -181,6 +190,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetPool
 				 * @brief La colonne (pool) d'un composant, en lecture seule.
 				 * @param cid Numéro du composant.
 				 * @return La pool, ou nullptr si le composant n'est pas dans l'archétype.
@@ -191,6 +201,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetEntity
 				 * @brief L'entité d'une ligne.
 				 * @param row Ligne, inférieure à Count() (assertion).
 				 * @return L'identifiant de l'entité.
@@ -201,6 +212,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Entities
 				 * @brief Les entités de l'archétype, dans l'ordre des lignes.
 				 * @return Une vue en lecture seule, valable jusqu'au prochain ajout ou retrait.
 				 */
@@ -213,6 +225,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 
 				/**
+				 * @fn AddEntity
 				 * @brief Ajoute une entité en dernière ligne, tous ses composants construits par défaut.
 				 * @param id Entité ajoutée.
 				 * @return Sa ligne.
@@ -239,6 +252,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn RemoveEntity
 				 * @brief Retire une ligne en temps constant : la dernière ligne vient boucher le trou.
 				 * @param row Ligne retirée, inférieure à Count() (assertion).
 				 * @return L'entité déplacée vers `row`, à réinscrire dans NkEntityIndex ;
@@ -272,6 +286,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn MigrateFrom
 				 * @brief Fait passer une entité d'un autre archétype dans celui-ci, en dernière ligne.
 				 *
 				 * Les composants communs aux deux archétypes sont déplacés ; ceux qui manquent à la source sont
@@ -312,6 +327,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ForEachRow
 				 * @brief Appelle une fonction pour chaque ligne, dans l'ordre.
 				 * @param fn Fonction appelée avec (uint32 ligne, NkEntityId entité) ; elle ne doit ni ajouter ni
 				 *           retirer de ligne.
@@ -327,6 +343,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 
 				/**
+				 * @fn GetComponent
 				 * @brief Le composant T d'une ligne.
 				 * @tparam T Type du composant.
 				 * @param row Ligne.
@@ -342,6 +359,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetComponent
 				 * @brief Le composant T d'une ligne, en lecture seule.
 				 * @tparam T Type du composant.
 				 * @param row Ligne.
@@ -357,6 +375,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ComponentData
 				 * @brief La colonne entière des composants T, contiguë (Count() éléments).
 				 * @tparam T Type du composant.
 				 * @return Le début du tableau, ou nullptr si T n'est pas dans l'archétype.
@@ -371,6 +390,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetComponent
 				 * @brief Copie une valeur dans le composant T d'une ligne ; sans effet si T n'est pas dans l'archétype.
 				 * @tparam T Type du composant.
 				 * @param row   Ligne.
@@ -448,6 +468,7 @@ namespace nkentseu {
 		// devient automatiquement invalide car la génération ne correspond plus.
 		// =====================================================================
 		/**
+		 * @class NkEntityIndex
 		 * @brief La table des entités : pour chaque index, sa génération, s'il est vivant, et sa place
 		 *        (archétype, ligne).
 		 * @note Libérer une entité augmente la génération de son index : tous les anciens NkEntityId qui
@@ -461,6 +482,7 @@ namespace nkentseu {
 				// Entrée de la table
 				// -----------------------------------------------------------------
 				/**
+				 * @struct Entry
 				 * @brief Une case de la table : place, génération (0 : jamais allouée) et vie.
 				 */
 				struct Entry {
@@ -473,6 +495,7 @@ namespace nkentseu {
 				// Allocation d'un nouvel identifiant d'entité
 				// -----------------------------------------------------------------
 				/**
+				 * @fn Allocate
 				 * @brief Donne un identifiant d'entité vivante, sans place (record vide).
 				 * @return Un index libéré repris avec sa génération courante, sinon un index neuf de génération 1 ;
 				 *         NkEntityId::Invalid() si kMaxEntities index sont déjà pris.
@@ -512,6 +535,7 @@ namespace nkentseu {
 				// Libération d'une entité
 				// -----------------------------------------------------------------
 				/**
+				 * @fn Free
 				 * @brief Libère une entité : sa génération augmente et son index redevient disponible.
 				 * @param id Entité libérée ; sans effet si elle n'est pas vivante.
 				 * @note Ne touche pas aux archétypes : l'appelant a déjà retiré la ligne.
@@ -534,6 +558,7 @@ namespace nkentseu {
 				// Test de validité d'un identifiant
 				// -----------------------------------------------------------------
 				/**
+				 * @fn IsAlive
 				 * @brief Dit si un identifiant désigne une entité vivante.
 				 * @param id Identifiant testé.
 				 * @return true s'il est valide, dans la table, vivant et de la génération courante.
@@ -550,6 +575,7 @@ namespace nkentseu {
 				// Accès à l'enregistrement de position
 				// -----------------------------------------------------------------
 				/**
+				 * @fn GetRecord
 				 * @brief La place d'une entité vivante, modifiable.
 				 * @param id Entité.
 				 * @return Son enregistrement, ou nullptr si elle n'est pas vivante.
@@ -562,6 +588,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetRecord
 				 * @brief La place d'une entité vivante, en lecture seule.
 				 * @param id Entité.
 				 * @return Son enregistrement, ou nullptr si elle n'est pas vivante.
@@ -577,6 +604,7 @@ namespace nkentseu {
 				// Mise à jour de la position d'une entité
 				// -----------------------------------------------------------------
 				/**
+				 * @fn SetRecord
 				 * @brief Enregistre la nouvelle place d'une entité (après un ajout, une migration ou un swap-remove).
 				 * @param id          Entité ; sans effet si elle n'est pas vivante.
 				 * @param archetypeId Son archétype.
@@ -595,6 +623,7 @@ namespace nkentseu {
 				// Statistiques
 				// -----------------------------------------------------------------
 				/**
+				 * @fn AliveCount
 				 * @brief Le nombre d'entités vivantes.
 				 * @return Index pris moins index libérés.
 				 */
@@ -605,6 +634,7 @@ namespace nkentseu {
 				// (25/11/2026) CONTRE-ÉPREUVE SEULEMENT (tests/test_free_list.cpp) : 256 rend
 				// l'ancienne liste plafonnée, 0 (défaut) la liste qui grandit.
 				/**
+				 * @fn SetLegacyFreeListCap
 				 * @brief Pour la contre-épreuve du banc test_free_list seulement : rétablit l'ancienne liste des
 				 *        index libres, plafonnée.
 				 * @param cap 256 : l'ancienne liste plafonnée ; 0 (défaut) : la liste qui grandit.
@@ -645,6 +675,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator=
 				 * @brief Affectation par déplacement : libère la table courante et prend celle de `other`.
 				 * @param other Table déplacée, laissée vide.
 				 * @return Référence sur cette table.
@@ -705,6 +736,7 @@ namespace nkentseu {
 							Take(o);
 						}
 						/**
+						 * @fn operator=
 						 * @brief Affectation par déplacement : libère le tas courant et prend le contenu de `o`.
 						 * @param o Liste déplacée, laissée vide.
 						 * @return Référence sur cette liste.
@@ -719,6 +751,7 @@ namespace nkentseu {
 							return *this;
 						}
 						/**
+						 * @fn Take
 						 * @brief Prend le contenu de `o` (places en ligne, tas, plafond de contre-épreuve).
 						 * @param o Liste qui repart vide, son plafond de contre-épreuve compris ; son tas n'est
 						 *          pas libéré, il change de propriétaire.
@@ -738,6 +771,7 @@ namespace nkentseu {
 						}
 
 						/**
+						 * @fn PushBack
 						 * @brief Empile un index libéré : 256 places en ligne, puis un tas qui double.
 						 * @param v Index libéré ; perdu seulement si le tas ne peut grandir ou sous le plafond de
 						 *          contre-épreuve atteint.
@@ -771,6 +805,7 @@ namespace nkentseu {
 						}
 
 						/**
+						 * @fn Back
 						 * @brief Le dernier index empilé, sans le retirer.
 						 * @return Cet index ; la liste ne doit pas être vide.
 						 */
@@ -779,6 +814,7 @@ namespace nkentseu {
 						}
 
 						/**
+						 * @fn PopBack
 						 * @brief Retire le dernier index empilé ; sans effet sur une liste vide.
 						 */
 						void PopBack() noexcept {
@@ -788,6 +824,7 @@ namespace nkentseu {
 						}
 
 						/**
+						 * @fn Empty
 						 * @brief Dit si aucun index n'attend.
 						 * @return true si la liste est vide.
 						 */
@@ -796,6 +833,7 @@ namespace nkentseu {
 						}
 
 						/**
+						 * @fn Size
 						 * @brief Le nombre d'index en attente.
 						 * @return Ce nombre.
 						 */
