@@ -45,6 +45,7 @@ namespace nkentseu {
 	//                    Compilé avec dxc.exe (DirectXShaderCompiler).
 	// =============================================================================
 	/**
+	 * @enum NkSLTarget
 	 * @brief Les cibles de compilation de NkSL.
 	 * @ingroup NKSL
 	 * @note NK_SLTarget_HLSL est un alias de NK_SLTarget_HLSL_DX11, gardé pour la compatibilité (à éviter dans le code neuf).
@@ -66,6 +67,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @fn NkSLTargetName
 	 * @brief Le nom lisible d'une cible, pour les journaux.
 	 * @param t La cible.
 	 * @return Le nom (« GLSL », « Bytecode(NkSLVM) »...) ; « Unknown » hors de l'énumération.
@@ -96,6 +98,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkSLTargetIsGLSL
 	 * @brief Indique si la cible produit du GLSL.
 	 * @param t La cible.
 	 * @return true pour NK_SLTarget_GLSL et NK_SLTarget_GLSL_Vulkan.
@@ -105,6 +108,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkSLTargetIsHLSL
 	 * @brief Indique si la cible produit du HLSL.
 	 * @param t La cible.
 	 * @return true pour NK_SLTarget_HLSL_DX11 et NK_SLTarget_HLSL_DX12.
@@ -114,6 +118,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkSLTargetIsMSL
 	 * @brief Indique si la cible produit du MSL.
 	 * @param t La cible.
 	 * @return true pour NK_SLTarget_MSL et NK_SLTarget_MSL_SPIRV_Cross.
@@ -123,6 +128,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkSLTargetIsVulkan
 	 * @brief Indique si la cible vise Vulkan.
 	 * @param t La cible.
 	 * @return true pour NK_SLTarget_GLSL_Vulkan et NK_SLTarget_SPIRV.
@@ -138,6 +144,7 @@ namespace nkentseu {
 	// pas de duplication, pas de couplage inverse (NKRHI dépend de NKSL).
 	// =============================================================================
 	/**
+	 * @enum NkSLStage
 	 * @brief L'étage d'un nuanceur, en drapeaux combinables (un bit par étage).
 	 * @ingroup NKSL
 	 * @note Énumération unique : NKRHI la nomme NkShaderStage (using, dans NkTypes.h), sans copie.
@@ -158,6 +165,7 @@ namespace nkentseu {
 
 	// ── Opérateurs bitmask (étage = flags) ───────────────────────────────────
 	/**
+	 * @fn operator|
 	 * @brief L'union de deux ensembles d'étages.
 	 * @param a Premier ensemble.
 	 * @param b Second ensemble.
@@ -168,6 +176,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator&
 	 * @brief L'intersection de deux ensembles d'étages.
 	 * @param a Premier ensemble.
 	 * @param b Second ensemble.
@@ -178,6 +187,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator~
 	 * @brief Le complément d'un ensemble d'étages (sur les 32 bits).
 	 * @param a L'ensemble.
 	 * @return Tous les bits absents de a.
@@ -187,6 +197,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator|=
 	 * @brief Ajoute des étages à un ensemble.
 	 * @param a L'ensemble modifié.
 	 * @param b Les étages ajoutés.
@@ -198,6 +209,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn operator&=
 	 * @brief Ne garde d'un ensemble que les étages communs avec un autre.
 	 * @param a L'ensemble modifié.
 	 * @param b Les étages gardés.
@@ -209,6 +221,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkSLStageHas
 	 * @brief Indique si un ensemble contient un étage.
 	 * @param flags L'ensemble.
 	 * @param s     L'étage (ou un ensemble).
@@ -219,6 +232,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkSLStageToString
 	 * @brief Le texte d'un ensemble d'étages, combinaisons comprises.
 	 * @param s L'ensemble.
 	 * @return Les noms séparés par « | » (« VERTEX|FRAGMENT ») ; « NONE » pour l'ensemble vide.
@@ -251,6 +265,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkSLStageName
 	 * @brief Le nom en minuscules d'un étage seul.
 	 * @param s L'étage (un seul bit).
 	 * @return « vertex », « fragment », « geometry », « tess_control », « tess_eval » ou « compute » ;
@@ -279,6 +294,7 @@ namespace nkentseu {
 	// Types NkSL (identiques à GLSL standard)
 	// =============================================================================
 	/**
+	 * @enum NkSLBaseType
 	 * @brief Les types de base du langage, les mêmes qu'en GLSL (scalaires, vecteurs, matrices, échantillonneurs,
 	 *        images), plus half et les types du lancer de rayons en ligne.
 	 * @ingroup NKSL
@@ -391,6 +407,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @fn NkSLTypeIsRayQuery
 	 * @brief Indique si le type sert au lancer de rayons en ligne.
 	 * @param t Le type.
 	 * @return true pour accelerationStructure et rayQuery.
@@ -400,6 +417,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkSLTypeIsSampler
 	 * @brief Indique si le type est un échantillonneur de texture.
 	 * @param t Le type.
 	 * @return true de NK_SLBaseType_Sampler_2D à NK_SLBaseType_Usampler_Cube_Array (l'ordre de l'énumération compte).
@@ -409,6 +427,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkSLTypeIsImage
 	 * @brief Indique si le type est une image en lecture et écriture.
 	 * @param t Le type.
 	 * @return true de NK_SLBaseType_Image_2D à NK_SLBaseType_Uimage_2D_Array (l'ordre de l'énumération compte).
@@ -418,6 +437,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkSLTypeIsMatrix
 	 * @brief Indique si le type est une matrice.
 	 * @param t Le type.
 	 * @return true pour mat2, mat3, mat4 et les matrices rectangulaires matNxM.
@@ -432,6 +452,7 @@ namespace nkentseu {
 	// Qualificateurs
 	// =============================================================================
 	/**
+	 * @enum NkSLStorageQual
 	 * @brief Le qualificatif de stockage d'une variable (in, out, uniform, buffer, push_constant, shared...).
 	 * @ingroup NKSL
 	 */
@@ -449,6 +470,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @enum NkSLInterpolation
 	 * @brief L'interpolation d'une variable entre étages : lisse, plate ou sans perspective.
 	 * @ingroup NKSL
 	 */
@@ -459,6 +481,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @enum NkSLPrecision
 	 * @brief Le qualificatif de précision GLSL (lowp, mediump, highp), ou aucun.
 	 * @ingroup NKSL
 	 */
@@ -468,6 +491,7 @@ namespace nkentseu {
 	// Métadonnées de binding
 	// =============================================================================
 	/**
+	 * @struct NkSLBinding
 	 * @brief Les métadonnées de liaison d'une déclaration (@binding, @location...) ; -1 = non précisé.
 	 * @ingroup NKSL
 	 */
@@ -482,6 +506,7 @@ namespace nkentseu {
 			NkString imageFormat;
 
 			/**
+			 * @fn HasBinding
 			 * @brief Indique si une liaison a été précisée.
 			 * @return true si binding est positif ou nul.
 			 */
@@ -490,6 +515,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn HasLocation
 			 * @brief Indique si une location a été précisée.
 			 * @return true si location est positive ou nulle.
 			 */
@@ -498,6 +524,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn HasSet
 			 * @brief Indique si un ensemble (set) est donné.
 			 * @return true si set est positif ou nul ; set vaut 0 par défaut, donc vrai sauf valeur négative.
 			 */
@@ -506,6 +533,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn HasInputAttachment
 			 * @brief Indique si la variable est une pièce jointe d'entrée Vulkan (subpassInput).
 			 * @return true si inputAttachment est positif ou nul.
 			 */
@@ -514,6 +542,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn HasImageFormat
 			 * @brief Indique si un format d'image de stockage est donné.
 			 * @return true si imageFormat n'est pas vide.
 			 */
@@ -526,6 +555,7 @@ namespace nkentseu {
 	// Résultat de compilation
 	// =============================================================================
 	/**
+	 * @struct NkSLCompileError
 	 * @brief Un diagnostic de compilation : position, fichier, message, et s'il est bloquant.
 	 * @ingroup NKSL
 	 * @note Sert aussi aux avertissements (isFatal = false).
@@ -539,6 +569,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLCompileResult
 	 * @brief Le résultat d'une compilation : succès, texte ou octets produits, diagnostics, cible et étage.
 	 * @ingroup NKSL
 	 */
@@ -552,6 +583,7 @@ namespace nkentseu {
 			NkSLStage stage = NkSLStage::NK_SLStage_Vertex;
 
 			/**
+			 * @fn IsText
 			 * @brief Indique si le résultat est du texte (source) plutôt que des octets (bytecode).
 			 * @return false pour SPIR-V seulement, true pour toutes les autres cibles.
 			 */
@@ -560,6 +592,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetSource
 			 * @brief Le texte produit, en chaîne C.
 			 * @return source.CStr(), valide tant que le résultat vit et que source ne change pas.
 			 */
@@ -568,6 +601,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn AddError
 			 * @brief Ajoute une erreur.
 			 * @param line  La ligne dans le texte du nuanceur.
 			 * @param msg   Le message.
@@ -580,6 +614,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn AddWarning
 			 * @brief Ajoute un avertissement ; success ne change pas.
 			 * @param line La ligne dans le texte du nuanceur.
 			 * @param msg  Le message.
@@ -593,6 +628,7 @@ namespace nkentseu {
 	// Options de compilation
 	// =============================================================================
 	/**
+	 * @struct NkSLCompileOptions
 	 * @brief Les options de compilation : versions visées, liaisons, débogage, réglages par cible.
 	 * @ingroup NKSL
 	 */
@@ -658,6 +694,7 @@ namespace nkentseu {
 	// Reflection — descripteurs extraits automatiquement de l'AST
 	// =============================================================================
 	/**
+	 * @enum NkSLResourceKind
 	 * @brief La sorte d'une ressource relevée : bloc d'uniformes ou de stockage, push constants, texture, image...
 	 * @ingroup NKSL
 	 */
@@ -672,6 +709,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLResourceBinding
 	 * @brief Une ressource relevée : nom, sorte, ensemble et liaison, étages, type, taille de tableau et octets.
 	 * @ingroup NKSL
 	 */
@@ -689,6 +727,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLVertexInput
 	 * @brief Une entrée de sommet relevée : nom, location, type et nombre de composantes.
 	 * @ingroup NKSL
 	 */
@@ -700,6 +739,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLStageOutput
 	 * @brief Une sortie d'étage relevée : nom, location et type.
 	 * @ingroup NKSL
 	 */
@@ -710,6 +750,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLReflection
 	 * @brief La réflexion d'un étage : ses ressources, ses entrées de sommets, ses sorties, sa taille de groupe.
 	 * @ingroup NKSL
 	 */
@@ -722,6 +763,7 @@ namespace nkentseu {
 			uint32 localSizeZ = 1;
 
 			/**
+			 * @fn FindResource
 			 * @brief Cherche une ressource par son nom.
 			 * @param name Le nom cherché.
 			 * @return La première ressource de ce nom, ou nullptr ; le pointeur vaut tant que resources ne change pas.
@@ -734,6 +776,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn FindBinding
 			 * @brief Cherche une ressource par son ensemble et sa liaison.
 			 * @param set     L'ensemble (set).
 			 * @param binding La liaison (binding).
@@ -747,6 +790,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetUBOSize
 			 * @brief La taille en octets d'un bloc d'uniformes, cherché par son nom.
 			 * @param name Le nom de la ressource.
 			 * @return sizeBytes de la ressource ; 0 si elle est introuvable.

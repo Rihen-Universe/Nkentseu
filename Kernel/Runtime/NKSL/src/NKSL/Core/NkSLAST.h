@@ -16,6 +16,7 @@ namespace nkentseu {
 	// Types de nœuds AST
 	// =============================================================================
 	/**
+	 * @enum NkSLNodeKind
 	 * @brief La sorte d'un nœud : programme, déclaration, type, expression, instruction ou annotation.
 	 * @ingroup NKSL
 	 */
@@ -78,6 +79,7 @@ namespace nkentseu {
 	// Nœud AST de base
 	// =============================================================================
 	/**
+	 * @struct NkSLNode
 	 * @brief Le nœud de base : sa sorte, sa position dans le texte, ses enfants et son parent.
 	 * @ingroup NKSL
 	 * @note Le destructeur libère tous les enfants : ne détruire que la racine.
@@ -98,6 +100,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn AddChild
 			 * @brief Ajoute un enfant, dont ce nœud devient le parent et le propriétaire.
 			 * @param n L'enfant ; nul : ignoré.
 			 */
@@ -114,6 +117,7 @@ namespace nkentseu {
 	// =============================================================================
 
 	/**
+	 * @struct NkSLTypeNode
 	 * @brief Un type (feuille) : type de base, nom de structure, taille de tableau.
 	 * @ingroup NKSL
 	 */
@@ -128,6 +132,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLAnnotationNode
 	 * @brief Une annotation @ : liaison, nom intégré, étage ou point d'entrée, selon sa sorte.
 	 * @ingroup NKSL
 	 */
@@ -142,6 +147,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLVarDeclNode
 	 * @brief Une déclaration de variable : nom, type, valeur initiale, qualificatifs et liaison.
 	 * @ingroup NKSL
 	 */
@@ -163,6 +169,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLBlockDeclNode
 	 * @brief Un bloc d'uniformes ou de stockage : nom GLSL, instance, liaison et membres.
 	 * @ingroup NKSL
 	 */
@@ -178,6 +185,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLStructDeclNode
 	 * @brief Une déclaration de structure : son nom et ses membres.
 	 * @ingroup NKSL
 	 */
@@ -190,6 +198,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLParamNode
 	 * @brief Un paramètre de fonction : nom, type, qualificatif (in, out, inout) et précision.
 	 * @ingroup NKSL
 	 */
@@ -204,6 +213,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLFunctionDeclNode
 	 * @brief Une déclaration de fonction : nom, type rendu, paramètres et corps (nul pour un prototype).
 	 * @ingroup NKSL
 	 */
@@ -220,6 +230,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLLiteralNode
 	 * @brief Un littéral : son type de base et sa valeur.
 	 * @ingroup NKSL
 	 */
@@ -241,6 +252,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLIdentNode
 	 * @brief Un identifiant (nom de variable, de constante ou de fonction).
 	 * @ingroup NKSL
 	 */
@@ -252,6 +264,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLUnaryNode
 	 * @brief Une opération unaire (-, +, !, ~, ++, --), préfixe ou suffixe (++ et -- seulement).
 	 * @ingroup NKSL
 	 */
@@ -265,6 +278,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLBinaryNode
 	 * @brief Une opération binaire : son opérateur et ses deux opérandes.
 	 * @ingroup NKSL
 	 */
@@ -278,6 +292,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLCallNode
 	 * @brief Un appel de fonction ou de constructeur (vec3(...), mat4(...)), avec ses arguments.
 	 * @ingroup NKSL
 	 */
@@ -291,6 +306,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLMemberNode
 	 * @brief Un accès à un membre (objet.membre), swizzle compris (v.xyz).
 	 * @ingroup NKSL
 	 */
@@ -303,6 +319,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLIndexNode
 	 * @brief Un accès indexé (tableau[indice]).
 	 * @ingroup NKSL
 	 */
@@ -315,6 +332,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLCastNode
 	 * @brief Une conversion explicite vers un type.
 	 * @ingroup NKSL
 	 */
@@ -327,6 +345,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLAssignNode
 	 * @brief Une affectation, simple (=) ou composée (+=, -=...).
 	 * @ingroup NKSL
 	 */
@@ -340,6 +359,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLBlockNode
 	 * @brief Un bloc d'instructions entre accolades ; les instructions sont ses enfants, dans l'ordre.
 	 * @ingroup NKSL
 	 */
@@ -351,6 +371,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLIfNode
 	 * @brief Une instruction if : condition, branche alors, branche sinon (nulle s'il n'y en a pas).
 	 * @ingroup NKSL
 	 */
@@ -364,6 +385,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLForNode
 	 * @brief Une boucle for : initialisation, condition, incrément et corps (chacun peut être nul sauf le corps).
 	 * @ingroup NKSL
 	 */
@@ -378,6 +400,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLWhileNode
 	 * @brief Une boucle while : condition et corps.
 	 * @ingroup NKSL
 	 */
@@ -390,6 +413,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLReturnNode
 	 * @brief Une instruction return, avec sa valeur (nulle pour une fonction void).
 	 * @ingroup NKSL
 	 */
@@ -401,6 +425,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLProgramNode
 	 * @brief La racine : un programme entier ; ses enfants sont les déclarations globales, dans l'ordre.
 	 * @ingroup NKSL
 	 * @note Porte aussi la taille de groupe de travail (calcul) et l'usage des requêtes de rayons.

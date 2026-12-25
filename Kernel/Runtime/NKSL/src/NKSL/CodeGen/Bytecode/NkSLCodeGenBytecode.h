@@ -22,12 +22,14 @@
 namespace nkentseu {
 
 	/**
+	 * @class NkSLCodeGenBytecode
 	 * @brief Traduit l'arbre syntaxique d'un étage en programme de bytecode pour NkSLVM.
 	 * @ingroup NKSL
 	 */
 	class NkSLCodeGenBytecode {
 		public:
 			/**
+			 * @fn Generate
 			 * @brief Compile la fonction d'entrée d'un étage en bytecode.
 			 * @param ast    L'arbre syntaxique du programme (lu, non libéré).
 			 * @param stage  L'étage à compiler : la fonction marquée comme entrée, sinon la fonction main.
@@ -60,6 +62,7 @@ namespace nkentseu {
 					NkVector<Sym> syms;
 
 					/**
+					 * @fn operator[]
 					 * @brief Le symbole d'un nom, créé vide s'il n'existe pas.
 					 * @param n Le nom cherché.
 					 * @return Le symbole ; parcours à rebours : la liaison la plus récente (paramètre ou local d'une
@@ -75,6 +78,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn Find
 					 * @brief Cherche un symbole sans le créer.
 					 * @param n Le nom cherché.
 					 * @return La liaison la plus récente de ce nom, ou nullptr ; le pointeur vaut jusqu'au prochain ajout.
@@ -87,6 +91,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn Push
 					 * @brief Ajoute toujours une liaison, même si le nom existe (nouvelle portée).
 					 * @param n Le nom.
 					 * @param s Le symbole lié.
@@ -97,6 +102,7 @@ namespace nkentseu {
 					} // toujours ajouter (scope)
 
 					/**
+					 * @fn Size
 					 * @brief Le nombre de liaisons, à garder pour fermer une portée avec Truncate.
 					 * @return Le nombre de liaisons.
 					 */
@@ -105,6 +111,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn Truncate
 					 * @brief Ferme une portée : retire les liaisons ajoutées depuis.
 					 * @param sz La taille gardée (valeur de Size() à l'ouverture de la portée).
 					 */
@@ -116,6 +123,7 @@ namespace nkentseu {
 					}
 
 					/**
+					 * @fn Clear
 					 * @brief Retire toutes les liaisons.
 					 */
 					void Clear() {

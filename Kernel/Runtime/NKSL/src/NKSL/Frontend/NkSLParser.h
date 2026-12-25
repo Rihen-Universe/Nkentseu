@@ -13,6 +13,7 @@
 namespace nkentseu {
 
 	/**
+	 * @class NkSLParser
 	 * @brief Analyseur syntaxique NkSL : jetons en entrée, arbre syntaxique en sortie.
 	 * @ingroup NKSL
 	 */
@@ -25,6 +26,7 @@ namespace nkentseu {
 			explicit NkSLParser(NkSLLexer &lexer);
 
 			/**
+			 * @fn Parse
 			 * @brief Analyse le programme entier, jusqu'à la fin du texte.
 			 * @return L'arbre syntaxique, alloué par new : l'appelant le libère (NkSLCompiler le confie à une
 			 *         garde locale). Jamais nul, même en cas d'erreurs.
@@ -34,6 +36,7 @@ namespace nkentseu {
 			NkSLProgramNode *Parse();
 
 			/**
+			 * @fn GetErrors
 			 * @brief Les erreurs relevées pendant Parse().
 			 * @return La liste des erreurs, valide tant que l'analyseur vit.
 			 */
@@ -42,6 +45,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetWarnings
 			 * @brief Les avertissements relevés pendant Parse().
 			 * @return La liste des avertissements, valide tant que l'analyseur vit.
 			 */
@@ -50,6 +54,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn HasErrors
 			 * @brief Indique si Parse() a relevé au moins une erreur.
 			 * @return true s'il y a au moins une erreur.
 			 */

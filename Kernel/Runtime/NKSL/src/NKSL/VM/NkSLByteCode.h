@@ -27,6 +27,7 @@
 namespace nkentseu {
 
 	/**
+	 * @struct NkSLValue
 	 * @brief Une valeur à l'exécution : de 1 à 16 floats (scalaire, vecteur, mat3 ou mat4 par colonnes).
 	 * @ingroup NKSL
 	 */
@@ -35,6 +36,7 @@ namespace nkentseu {
 			uint8 count = 1; // nb de floats valides (1,2,3,4,9,16)
 
 			/**
+			 * @fn Scalar
 			 * @brief Fabrique une valeur scalaire.
 			 * @param x La valeur.
 			 * @return Une valeur à une composante (count = 1, v[0] = x).
@@ -48,6 +50,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @enum NkSLOp
 	 * @brief Les codes d'opération du bytecode.
 	 * @ingroup NKSL
 	 * @note Opérandes : a = destination, b et c = sources, imm = indice ou valeur immédiate selon l'opération.
@@ -153,6 +156,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLInstr
 	 * @brief Une instruction : un code d'opération, trois registres, une valeur immédiate et un compte auxiliaire.
 	 * @ingroup NKSL
 	 */
@@ -166,6 +170,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLVMSymbol
 	 * @brief Une entrée, une sortie ou un uniforme : son nom et sa place dans le tableau plat ou le bloc d'octets.
 	 * @ingroup NKSL
 	 */
@@ -177,6 +182,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLVMSampler
 	 * @brief Un échantillonneur de texture : son nom, sa liaison et s'il compare la profondeur (ombre).
 	 * @ingroup NKSL
 	 */
@@ -187,6 +193,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLUBOBlock
 	 * @brief Le descripteur (set, binding) d'un bloc d'uniformes, rangé à son indice de bloc.
 	 * @ingroup NKSL
 	 * @note NK_SLOp_Op_Load_Uni.c porte l'indice de bloc ; l'hôte fournit env.uboBlobs[indice].
@@ -197,6 +204,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLByteProgram
 	 * @brief Le programme de bytecode d'un étage : instructions, constantes, registres et disposition des données.
 	 * @ingroup NKSL
 	 */
@@ -216,6 +224,7 @@ namespace nkentseu {
 			uint32 outputFloats = 0; // taille du tableau d'outputs (floats)
 
 			/**
+			 * @fn IsValid
 			 * @brief Indique si le programme contient du code.
 			 * @return true s'il y a au moins une instruction.
 			 */
@@ -225,6 +234,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @fn NkSLMakeSwizzle
 	 * @brief Encode un masque de swizzle : 4 composantes sur 2 bits chacune, et leur nombre.
 	 * @param a Première composante : 0 à 3 pour x, y, z, w.
 	 * @param b Deuxième composante, ou 0xFF si absente.
@@ -247,6 +257,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkSLSwizzleCount
 	 * @brief Le nombre de composantes d'un masque de swizzle.
 	 * @param mask Le masque fait par NkSLMakeSwizzle.
 	 * @return De 1 à 4.
@@ -256,6 +267,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkSLSwizzleIdx
 	 * @brief L'indice source d'une composante d'un masque de swizzle.
 	 * @param mask Le masque fait par NkSLMakeSwizzle.
 	 * @param i    Le rang de la composante dans le résultat (0 à 3).
@@ -266,6 +278,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @struct NkSLVMEnv
 	 * @brief L'environnement d'une exécution, fourni par l'hôte (périphérique logiciel).
 	 * @ingroup NKSL
 	 * @note Les tableaux plats sont remplis et lus par l'hôte selon la disposition des symboles du programme ;

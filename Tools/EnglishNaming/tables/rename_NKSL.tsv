@@ -1,6 +1,6 @@
 module	kind	old_name	new_name	scope	note
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-# NKSL : noms français -> anglais (tuto-nkcode-1, 24/12/2026), appliquée par nk_rename.py --table (sans --module :
+# NKSL : noms français -> anglais (24/12/2026), appliquée par nk_rename.py --table (sans --module :
 # NKRenderer, NKRHI et Sandbox citent des noms publics). Portée vide = noms publics déclarés dans un en-tête.
 NKSL	function	nkentseu::(anonymous)::RefuserRayQuery	RejectRayQuery	Kernel/Runtime/NKSL/src/NKSL/Compiler/NkSLCompiler.cpp	refuse les requêtes de rayon hors Vulkan/SPIR-V
 NKSL	local	nkentseu::NkGLSLToSPIRV()::cible	targetVersion	Kernel/Runtime/NKSL/src/NKSL/Compiler/NkGLSLCompiler.cpp	version SPIR-V visée

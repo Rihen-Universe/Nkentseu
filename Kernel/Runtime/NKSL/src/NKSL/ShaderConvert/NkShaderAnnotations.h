@@ -58,6 +58,7 @@ namespace nkentseu {
 	//   @bool (name="useNormalMap", default=true)
 	// =========================================================================
 	/**
+	 * @enum NkShaderAnnotationKind
 	 * @brief La sorte d'une annotation @xxx (paramètre, couleur, texture, énumération, groupe, étage, etc.).
 	 * @ingroup NKSL
 	 */
@@ -93,11 +94,13 @@ namespace nkentseu {
 	// Valeur typee (pour default values, min, max, etc.)
 	// =========================================================================
 	/**
+	 * @struct NkShaderAnnotationValue
 	 * @brief Une valeur typée d'annotation (défaut, minimum, maximum) : nombre, vecteur, chaîne ou booléen.
 	 * @ingroup NKSL
 	 */
 	struct NkShaderAnnotationValue {
 			/**
+			 * @enum Type
 			 * @brief Le type rangé : NK_ShaderAnnotationValue_None (absente), entier (i), réel ou vecteur (f), chaîne (s), booléen (b).
 			 */
 			enum class Type : uint32 { NK_ShaderAnnotationValue_None, NK_ShaderAnnotationValue_Int, NK_ShaderAnnotationValue_Float, NK_ShaderAnnotationValue_Vec2, NK_ShaderAnnotationValue_Vec3, NK_ShaderAnnotationValue_Vec4, NK_ShaderAnnotationValue_String, NK_ShaderAnnotationValue_Bool };
@@ -112,6 +115,7 @@ namespace nkentseu {
 	// Annotation parsee (forme generique, kind discrimine les champs utiles)
 	// =========================================================================
 	/**
+	 * @struct NkShaderAnnotation
 	 * @brief Une annotation lue, sous forme générique : kind dit quels champs ont un sens.
 	 * @ingroup NKSL
 	 */
@@ -146,6 +150,7 @@ namespace nkentseu {
 	// Metadata d'un shader (resultat global du parsing)
 	// =========================================================================
 	/**
+	 * @struct NkShaderMetadata
 	 * @brief Les métadonnées d'un nuanceur : nom du matériau, étage, point d'entrée et toutes les annotations.
 	 * @ingroup NKSL
 	 */
@@ -158,6 +163,7 @@ namespace nkentseu {
 			NkVector<NkShaderAnnotation> annotations; // toutes les annotations parsees
 
 			/**
+			 * @fn FindByName
 			 * @brief Cherche une annotation par son nom.
 			 * @param n Le nom cherché (champ name, sensible à la casse).
 			 * @return La première annotation de ce nom, ou nullptr ; le pointeur vaut tant que annotations ne
@@ -175,6 +181,7 @@ namespace nkentseu {
 	// Resultat du preprocessing
 	// =========================================================================
 	/**
+	 * @struct NkShaderAnnotationResult
 	 * @brief Le résultat du préprocesseur : le texte nettoyé, les métadonnées et les diagnostics.
 	 * @ingroup NKSL
 	 */
@@ -189,12 +196,14 @@ namespace nkentseu {
 	// Parser d'annotations
 	// =========================================================================
 	/**
+	 * @class NkShaderAnnotationParser
 	 * @brief Lit les annotations @xxx d'un nuanceur GLSL Vulkan et les retire du texte.
 	 * @ingroup NKSL
 	 */
 	class NkShaderAnnotationParser {
 		public:
 			/**
+			 * @fn Parse
 			 * @brief Lit les annotations sémantiques d'un nuanceur et rend le texte sans elles.
 			 * @param rawSource Le texte GLSL Vulkan avec ses annotations ; une annotation se reconnaît en début de
 			 *                  ligne (après des espaces éventuels).
@@ -209,6 +218,7 @@ namespace nkentseu {
 												  NkSLStage hintStage = NkSLStage::NK_SLStage_Vertex);
 
 			/**
+			 * @fn StripAnnotations
 			 * @brief Retire les annotations, sans garder les métadonnées (compilation seule).
 			 * @param rawSource Le texte GLSL Vulkan avec ses annotations.
 			 * @return Le texte nettoyé, identique au cleanSource de Parse(rawSource).

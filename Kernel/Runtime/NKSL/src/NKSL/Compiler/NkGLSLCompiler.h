@@ -15,6 +15,7 @@
 namespace nkentseu {
 
 	/**
+	 * @struct NkGLSLCompileResult
 	 * @brief Résultat d'une compilation GLSL vers SPIR-V.
 	 * @ingroup NKSL
 	 */
@@ -25,6 +26,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @fn NkGLSLToSPIRV
 	 * @brief Compile un nuanceur GLSL 450 en SPIR-V pour Vulkan.
 	 * @param stage        L'étage du nuanceur (sommet, fragment, géométrie, tessellation, calcul) ; un étage
 	 *                     inconnu est traité comme un nuanceur de sommets.
@@ -40,11 +42,13 @@ namespace nkentseu {
 	 */
 	NkGLSLCompileResult NkGLSLToSPIRV(NkSLStage stage, const char *glslSrc, const char *entry = "main", uint32 spirvVersion = 100u);
 	/**
+	 * @fn NkGLSLCompilerInit
 	 * @brief Initialise glslang pour le processus (glslang::InitializeProcess).
 	 * @note Facultatif : NkGLSLToSPIRV initialise glslang lui-même au premier appel. Sans glslang : ne fait rien.
 	 */
 	void NkGLSLCompilerInit();
 	/**
+	 * @fn NkGLSLCompilerShutdown
 	 * @brief Libère glslang pour le processus (glslang::FinalizeProcess).
 	 * @note À appeler à la fermeture, après la dernière compilation. Sans glslang : ne fait rien.
 	 */

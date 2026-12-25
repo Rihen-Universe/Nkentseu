@@ -11,6 +11,7 @@
 namespace nkentseu {
 
 	/**
+	 * @struct NkSLSemanticResult
 	 * @brief Le résultat de l'analyse sémantique : succès, erreurs et avertissements.
 	 * @ingroup NKSL
 	 */
@@ -19,6 +20,7 @@ namespace nkentseu {
 			NkVector<NkSLCompileError> errors, warnings;
 
 			/**
+			 * @fn AddError
 			 * @brief Ajoute une erreur ; success passe à false.
 			 * @param l La ligne dans le texte du nuanceur.
 			 * @param m Le message.
@@ -29,6 +31,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn AddWarning
 			 * @brief Ajoute un avertissement ; success ne change pas.
 			 * @param l La ligne dans le texte du nuanceur.
 			 * @param m Le message.
@@ -39,6 +42,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @class NkSLSemantic
 	 * @brief L'analyseur sémantique d'un étage : vérifie l'arbre et relève entrées, sorties, blocs et uniformes.
 	 * @ingroup NKSL
 	 */
@@ -51,6 +55,7 @@ namespace nkentseu {
 			explicit NkSLSemantic(NkSLStage stage);
 
 			/**
+			 * @fn Analyze
 			 * @brief Analyse un programme : déclarations, types, conflits de liaison, présence d'un point d'entrée.
 			 * @param program L'arbre syntaxique (lu ; les listes Get... pointent dans cet arbre). Nul : une erreur.
 			 * @return Le résultat ; success est faux s'il y a au moins une erreur.
@@ -59,6 +64,7 @@ namespace nkentseu {
 			NkSLSemanticResult Analyze(NkSLProgramNode *program);
 
 			/**
+			 * @fn GetInputVars
 			 * @brief Les variables d'entrée (in) relevées par Analyze.
 			 * @return Les déclarations, valides tant que l'arbre analysé vit.
 			 */
@@ -67,6 +73,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetOutputVars
 			 * @brief Les variables de sortie (out) relevées par Analyze.
 			 * @return Les déclarations, valides tant que l'arbre analysé vit.
 			 */
@@ -75,6 +82,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetBlocks
 			 * @brief Les blocs d'uniformes et de stockage relevés par Analyze.
 			 * @return Les déclarations, valides tant que l'arbre analysé vit.
 			 */
@@ -83,6 +91,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetUniforms
 			 * @brief Les uniformes hors bloc (textures, échantillonneurs, valeurs isolées) relevés par Analyze.
 			 * @return Les déclarations, valides tant que l'arbre analysé vit.
 			 */
@@ -91,6 +100,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetEntryPoints
 			 * @brief Les fonctions marquées @entry relevées par Analyze.
 			 * @return Les déclarations, valides tant que l'arbre analysé vit ; vide : un avertissement a été émis.
 			 */
@@ -99,6 +109,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn TypeName
 			 * @brief Le nom lisible d'un type résolu, pour les messages.
 			 * @param t Le type.
 			 * @return Le nom GLSL (« vec3 », « mat4 »...) ou le nom de la structure.
@@ -106,6 +117,7 @@ namespace nkentseu {
 			static NkString TypeName(const NkSLResolvedType &t);
 
 			/**
+			 * @fn CheckStageInterface
 			 * @brief Vérifie que les sorties des sommets nourrissent les entrées des fragments.
 			 * @param vertexSem   L'analyseur de l'étage des sommets, après Analyze.
 			 * @param fragmentSem L'analyseur de l'étage des fragments, après Analyze.

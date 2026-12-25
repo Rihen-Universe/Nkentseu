@@ -15,6 +15,7 @@ namespace nkentseu {
 	// Tokens
 	// =============================================================================
 	/**
+	 * @enum NkSLTokenKind
 	 * @brief La nature d'un jeton : littéral, identifiant, mot-clé, opérateur, délimiteur ou fin du texte.
 	 * @ingroup NKSL
 	 */
@@ -222,6 +223,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSLToken
 	 * @brief Un jeton lu dans le texte : sa nature, son texte brut, sa position et, pour un littéral, sa valeur.
 	 * @ingroup NKSL
 	 */
@@ -247,6 +249,7 @@ namespace nkentseu {
 	// NkSLLexer
 	// =============================================================================
 	/**
+	 * @class NkSLLexer
 	 * @brief Découpe un texte NkSL en jetons, à la demande, avec une file de jetons lus d'avance.
 	 * @ingroup NKSL
 	 */
@@ -260,16 +263,19 @@ namespace nkentseu {
 			explicit NkSLLexer(const NkString &source, const NkString &filename = "shader");
 
 			/**
+			 * @fn Next
 			 * @brief Consomme le prochain jeton.
 			 * @return Le jeton ; NK_SLTokenKind_End_Of_File à la fin du texte, puis encore à chaque appel.
 			 */
 			NkSLToken Next();
 			/**
+			 * @fn Peek
 			 * @brief Regarde le prochain jeton sans le consommer.
 			 * @return Le jeton que rendra le prochain Next().
 			 */
 			NkSLToken Peek();
 			/**
+			 * @fn PeekAt
 			 * @brief Regarde un jeton plus loin, sans rien consommer.
 			 * @param offset Le rang du jeton : 0 = le prochain (comme Peek), 1 = celui d'après, etc.
 			 * @return Le jeton à ce rang ; NK_SLTokenKind_End_Of_File au-delà de la fin.
@@ -277,6 +283,7 @@ namespace nkentseu {
 			NkSLToken PeekAt(uint32 offset);
 
 			/**
+			 * @fn IsAtEnd
 			 * @brief Indique si le texte a été lu jusqu'au bout.
 			 * @return true quand la lecture a atteint la fin du texte.
 			 * @note Des jetons lus d'avance par Peek ou PeekAt peuvent encore attendre dans la file : pour savoir
@@ -285,6 +292,7 @@ namespace nkentseu {
 			bool IsAtEnd() const;
 
 			/**
+			 * @fn GetLine
 			 * @brief La ligne où en est la lecture.
 			 * @return Le numéro de ligne, à partir de 1.
 			 * @note C'est la position de lecture, en avance sur les jetons lus d'avance : la position d'un jeton
@@ -295,6 +303,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetColumn
 			 * @brief La colonne où en est la lecture.
 			 * @return Le numéro de colonne, à partir de 1.
 			 */
@@ -303,6 +312,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetErrors
 			 * @brief Les erreurs lexicales relevées (caractère inattendu, littéral mal formé, etc.).
 			 * @return La liste des erreurs, valide tant que le lexer vit.
 			 */

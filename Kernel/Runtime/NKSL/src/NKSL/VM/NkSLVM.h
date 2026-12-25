@@ -17,12 +17,14 @@
 namespace nkentseu {
 
 	/**
+	 * @class NkSLVM
 	 * @brief Interpréteur du bytecode NkSL : une seule fonction, sans état entre deux appels.
 	 * @ingroup NKSL
 	 */
 	class NkSLVM {
 		public:
 			/**
+			 * @fn Execute
 			 * @brief Exécute le programme pour un sommet ou un fragment.
 			 * @param prog Le programme compilé (un étage), lu sans être modifié.
 			 * @param env  L'environnement : entrées, uniformes et textures lus, sorties écrites dans env.outputs.

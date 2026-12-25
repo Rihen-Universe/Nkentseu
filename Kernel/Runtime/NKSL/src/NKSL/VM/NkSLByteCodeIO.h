@@ -19,6 +19,7 @@
 namespace nkentseu {
 
 	/**
+	 * @fn NkSLByteCodeSerialize
 	 * @brief Écrit `prog` en octets.
 	 * @param prog Le programme à enregistrer.
 	 * @param out  Reçoit les octets ; vidé d'abord.
@@ -28,6 +29,7 @@ namespace nkentseu {
 	bool NkSLByteCodeSerialize(const NkSLByteProgram &prog, NkVector<uint8> &out);
 
 	/**
+	 * @fn NkSLByteCodeDeserialize
 	 * @brief Relit un programme depuis des octets écrits par NkSLByteCodeSerialize.
 	 * @param data Début des octets.
 	 * @param size Nombre d'octets lisibles à partir de `data`.
@@ -38,6 +40,7 @@ namespace nkentseu {
 	bool NkSLByteCodeDeserialize(const uint8 *data, usize size, NkSLByteProgram &prog);
 
 	/**
+	 * @fn NkSLByteCodeSaveFile
 	 * @brief Enregistre `prog` dans un fichier .nkbc (par NKFileSystem).
 	 * @param prog Le programme à enregistrer.
 	 * @param path Chemin du fichier, écrasé s'il existe.
@@ -47,6 +50,7 @@ namespace nkentseu {
 	bool NkSLByteCodeSaveFile(const NkSLByteProgram &prog, const char *path);
 
 	/**
+	 * @fn NkSLByteCodeLoadFile
 	 * @brief Charge un programme depuis un fichier .nkbc.
 	 * @param path Chemin du fichier.
 	 * @param prog Reçoit le programme.

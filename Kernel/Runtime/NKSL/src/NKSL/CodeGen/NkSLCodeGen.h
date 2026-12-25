@@ -15,12 +15,14 @@
 namespace nkentseu {
 
 	/**
+	 * @fn NkSLBaseTypeName
 	 * @brief Le nom GLSL d'un type de base (utilitaire partagé par tous les générateurs).
 	 * @param t Le type.
 	 * @return Le nom (« vec3 », « mat4 », « sampler2D »...) ; « float » pour un type sans nom.
 	 */
 	const char *NkSLBaseTypeName(NkSLBaseType t);
 	/**
+	 * @fn NkSLTypeName
 	 * @brief Le nom GLSL d'un type de base, en NkString.
 	 * @param t Le type.
 	 * @return NkSLBaseTypeName(t).
@@ -28,6 +30,7 @@ namespace nkentseu {
 	NkString NkSLTypeName(NkSLBaseType t);
 
 	/**
+	 * @fn NkSLBaseTypeSize
 	 * @brief La taille en octets d'un type de base, règles std140 des blocs d'uniformes.
 	 * @param t Le type.
 	 * @return La taille : 4 pour un scalaire 32 bits, 2 pour half, 8 pour double, 12 pour vec3, 48 pour mat3
@@ -74,6 +77,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkSLBaseTypeComponents
 	 * @brief Le nombre de composantes d'un type de base.
 	 * @param t Le type.
 	 * @return 2, 3 ou 4 pour un vecteur, 4, 9 ou 16 pour mat2, mat3, mat4 ; 1 pour tout le reste.
@@ -107,6 +111,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkSLInjectExtensionIfUsed
 	 * @brief Ajoute une ligne #extension au GLSL déjà généré, si un jeton y paraît (FP16 natif).
 	 * @param src           Le texte GLSL généré.
 	 * @param needle        Le jeton cherché (par exemple « float16_t »).
@@ -134,6 +139,7 @@ namespace nkentseu {
 	// Classe de base
 	// =============================================================================
 	/**
+	 * @class NkSLCodeGenBase
 	 * @brief La base des générateurs de texte : la cible, le texte en cours, l'indentation et les diagnostics.
 	 * @ingroup NKSL
 	 */
@@ -144,6 +150,7 @@ namespace nkentseu {
 
 			virtual ~NkSLCodeGenBase() = default;
 			/**
+			 * @fn Generate
 			 * @brief Génère le code d'un étage pour la cible du générateur.
 			 * @param ast   L'arbre syntaxique, déjà analysé (lu, non libéré).
 			 * @param stage L'étage à générer.
@@ -154,6 +161,7 @@ namespace nkentseu {
 											   const NkSLCompileOptions &opts) = 0;
 
 			/**
+			 * @fn GetTarget
 			 * @brief La cible de ce générateur.
 			 * @return La cible donnée à la construction.
 			 */
@@ -209,6 +217,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @fn NkSLImageFormatToHLSLElem
 	 * @brief Le type d'élément HLSL d'un RWTexture2D (cs_5_0, cs_6_0) pour un format d'image NkSL.
 	 * @param fmt Le format NkSL (« r32f », « rgba8 », « rgba16f », « r32ui »...).
 	 * @return float, float2, int, uint, int4 ou uint4 selon les canaux et leur type ; float4 par défaut
@@ -232,6 +241,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkSLImageFormatToMSLElem
 	 * @brief Le type d'élément MSL (texture2d<T, ...>) pour un format d'image NkSL.
 	 * @param fmt Le format NkSL.
 	 * @return int pour les formats entiers signés, uint pour les non signés, float pour tous les autres.
@@ -249,6 +259,7 @@ namespace nkentseu {
 	// GLSL — OpenGL 4.30+ (bindings aplatis, pas de set=)
 	// =============================================================================
 	/**
+	 * @class NkSLCodeGenGLSL
 	 * @brief Générateur GLSL pour OpenGL 4.30 et plus (liaisons aplaties, pas de set=).
 	 * @ingroup NKSL
 	 * @note Les push constants sont émulés par un tableau uniform vec4 _PushConstants[N] ; les locations
@@ -333,6 +344,7 @@ namespace nkentseu {
 	//   - gl_VertexIndex, gl_InstanceIndex au lieu de gl_VertexID, gl_InstanceID
 	// =============================================================================
 	/**
+	 * @class NkSLCodeGenGLSLVulkan
 	 * @brief Générateur GLSL 4.50 pour Vulkan (layout(set, binding), push_constant, subpassInput).
 	 * @ingroup NKSL
 	 * @note Les locations d'entrée et de sortie sont toujours explicites (glslang les exige).
@@ -388,6 +400,7 @@ namespace nkentseu {
 	// mul(M, v)), la LIGNE i. Une matrice indicee s'emet donc transpose(M)[i]. Definis dans NkSLCodeGenHLSL.cpp.
 	// =============================================================================
 	/**
+	 * @fn NkSL_InnerIndex
 	 * @brief Le nom sous un double indice : pour models[k][i], le nœud de models (élément d'un tableau de matrices).
 	 * @param idx L'indice extérieur.
 	 * @return Le nœud du nom (identifiant ou membre) quand idx->array est lui-même un indice sur un nom, sinon nullptr.
@@ -395,6 +408,7 @@ namespace nkentseu {
 	 */
 	NkSLNode *NkSL_InnerIndex(NkSLIndexNode *idx);
 	/**
+	 * @fn NkSL_IndexHLSL
 	 * @brief Le texte HLSL d'un accès indexé : transpose(M)[i] quand l'objet indexé est une matrice, sinon tab[i].
 	 * @param idx        Le nœud d'indice (sa forme dit comment reconnaître une matrice).
 	 * @param tab        Le texte émis de idx->array.
@@ -410,6 +424,7 @@ namespace nkentseu {
 	NkString NkSL_IndexHLSL(NkSLIndexNode *idx, const NkString &tab, const NkString &innerArray, const NkString &index,
 							 const NkVector<NkString> &singles, const NkVector<NkString> &arrays);
 	/**
+	 * @fn NkSL_ScanMatrixLocals
 	 * @brief Relève les variables locales de type matrice d'un sous-arbre (corps de fonction).
 	 * @param node    La racine du sous-arbre ; nulle : rien.
 	 * @param singles Reçoit les noms des matrices seules, en minuscules (ajoutés, la liste n'est pas vidée).
@@ -426,6 +441,7 @@ namespace nkentseu {
 	// register(uN)  RWTexture2D / RWStructuredBuffer
 	// =============================================================================
 	/**
+	 * @class NkSLCodeGenHLSL_DX11
 	 * @brief Générateur HLSL pour DirectX 11 (SM 5, fxc, registres b, t, s, u classiques).
 	 * @ingroup NKSL
 	 */
@@ -446,6 +462,7 @@ namespace nkentseu {
 			 */
 			NkSLCompileResult Generate(NkSLProgramNode *ast, NkSLStage stage, const NkSLCompileOptions &opts) override;
 			/**
+			 * @fn IntrinsicToHLSL_Static
 			 * @brief Le nom HLSL d'une fonction intégrée NkSL (mix devient lerp, fract devient frac...).
 			 * @param name Le nom NkSL (GLSL).
 			 * @return Le nom HLSL ; le nom reçu quand il n'a pas d'équivalent connu.
@@ -505,6 +522,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @typedef NkSLCodeGenHLSL
 	 * @brief Ancien nom du générateur HLSL DX11, gardé pour la compatibilité.
 	 * @ingroup NKSL
 	 */
@@ -524,6 +542,7 @@ namespace nkentseu {
 	//   - SM6 → #define NKSL_SM  60  (SM6.0), 65 (SM6.5), 66 (SM6.6) etc.
 	// =============================================================================
 	/**
+	 * @class NkSLCodeGenHLSL_DX12
 	 * @brief Générateur HLSL pour DirectX 12 (SM 6 et plus, dxc, register space, opérations de vague, sans liaison).
 	 * @ingroup NKSL
 	 */
@@ -544,6 +563,7 @@ namespace nkentseu {
 			 */
 			NkSLCompileResult Generate(NkSLProgramNode *ast, NkSLStage stage, const NkSLCompileOptions &opts) override;
 			/**
+			 * @fn IntrinsicToHLSL_Static
 			 * @brief Le nom HLSL d'une fonction intégrée ou d'un constructeur NkSL (vec3 devient float3, mix lerp...).
 			 * @param name Le nom NkSL (GLSL).
 			 * @return Le nom HLSL ; le nom reçu quand il est identique en HLSL (abs, sin, pow, clamp...).
@@ -601,6 +621,7 @@ namespace nkentseu {
 	// MSL (générateur natif depuis AST)
 	// =============================================================================
 	/**
+	 * @class NkSLCodeGen_MSL
 	 * @brief Générateur MSL (Metal) natif, écrit directement depuis l'arbre syntaxique.
 	 * @ingroup NKSL
 	 */
@@ -651,6 +672,7 @@ namespace nkentseu {
 	// MSL via SPIRV-Cross (chemin alternatif plus robuste pour les cas edge)
 	// =============================================================================
 	/**
+	 * @class NkSLCodeGenMSLSpirvCross
 	 * @brief Générateur MSL par SPIRV-Cross : arbre vers GLSL Vulkan, puis SPIR-V (glslang), puis MSL.
 	 * @ingroup NKSL
 	 * @note Sans SPIRV-Cross ou sans compilateur SPIR-V, Generate se replie sur NkSLCodeGen_MSL (le résultat
@@ -673,6 +695,7 @@ namespace nkentseu {
 			 */
 			NkSLCompileResult Generate(NkSLProgramNode *ast, NkSLStage stage, const NkSLCompileOptions &opts) override;
 			/**
+			 * @fn GenerateFromSPIRV
 			 * @brief Traduit du SPIR-V déjà compilé en MSL par SPIRV-Cross.
 			 * @param spirvWords Les mots SPIR-V d'un étage.
 			 * @param stage      L'étage.
@@ -691,6 +714,7 @@ namespace nkentseu {
 	// C++ Software Rasterizer
 	// =============================================================================
 	/**
+	 * @class NkSLCodeGenCPP
 	 * @brief Générateur C++ : traduit un étage en code C++ pour le rendu logiciel.
 	 * @ingroup NKSL
 	 */
@@ -731,12 +755,14 @@ namespace nkentseu {
 	// NkSLReflector — extraction automatique des bindings depuis l'AST
 	// =============================================================================
 	/**
+	 * @class NkSLReflector
 	 * @brief Relève les liaisons d'un programme (ressources, entrées de sommets, sorties) depuis l'arbre.
 	 * @ingroup NKSL
 	 */
 	class NkSLReflector {
 		public:
 			/**
+			 * @fn Reflect
 			 * @brief Relève les ressources, entrées et sorties d'un étage, et la taille de groupe de calcul.
 			 * @param ast   L'arbre syntaxique (lu) ; nul : une réflexion vide.
 			 * @param stage L'étage relevé.
@@ -746,12 +772,14 @@ namespace nkentseu {
 			NkSLReflection Reflect(NkSLProgramNode *ast, NkSLStage stage);
 
 			/**
+			 * @fn GenerateLayoutJSON
 			 * @brief Décrit une réflexion en JSON.
 			 * @param reflection La réflexion à décrire.
 			 * @return Un objet JSON aux tableaux « resources », « vertex_inputs » et « stage_outputs ».
 			 */
 			NkString GenerateLayoutJSON(const NkSLReflection &reflection);
 			/**
+			 * @fn GenerateLayoutCPP
 			 * @brief Écrit le code C++ qui remplit un NkDescriptorSetLayoutDesc d'après une réflexion.
 			 * @param reflection La réflexion à traduire.
 			 * @param varName    Le nom de la variable déclarée dans le code (« layout » par défaut).

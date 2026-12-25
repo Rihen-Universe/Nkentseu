@@ -33,6 +33,7 @@ namespace nkentseu {
 	//     }
 	// };
 	/**
+	 * @struct NkDXResourceBinding
 	 * @brief Les registres DirectX attribués à une ressource Vulkan (set, binding) lors de la conversion vers
 	 *        HLSL.
 	 * @note Le périphérique DirectX DOIT lier la ressource à ces mêmes registres. 0xFFFFFFFF : la classe de
@@ -50,6 +51,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkShaderConvertResult
 	 * @brief Le résultat d'une conversion : un texte (GLSL, HLSL, MSL) ou un binaire SPIR-V, et les erreurs.
 	 * @note binary range les mots SPIR-V en octets ; dxBindings n'est rempli que par SpirvToHlsl.
 	 */
@@ -61,6 +63,7 @@ namespace nkentseu {
 			NkVector<NkDXResourceBinding> dxBindings; // rempli par SpirvToHlsl (remap compact)
 
 			/**
+			 * @fn SpirvWords
 			 * @brief Lit binary comme un tableau de mots SPIR-V, sans copie.
 			 * @return Le début du tableau, ou nullptr si binary est vide.
 			 * @note L'alignement sur 4 octets n'est pas vérifié ; GetSpirvWordsCopy rend une copie alignée.
@@ -75,6 +78,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SpirvWordCount
 			 * @brief Compte les mots SPIR-V entiers de binary.
 			 * @return La taille de binary divisée par 4.
 			 */
@@ -83,6 +87,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetSpirvWordsCopy
 			 * @brief Copie binary dans un tableau de mots, donc aligné.
 			 * @return Les mots SPIR-V ; vide si binary est vide.
 			 * @note DÉFAUT CONNU (24/12/2026) : la copie porte sur toute la taille de binary ; si elle n'est pas
@@ -110,6 +115,7 @@ namespace nkentseu {
 	//   FindVariants("shader.vert.glsl")   → liste de variantes existant sur disque
 	// =============================================================================
 	/**
+	 * @class NkShaderFileResolver
 	 * @brief Lit et transforme les chemins de nuanceurs nommés nom.étage.format.
 	 * @note Les extensions se coupent au dernier point du chemin entier, dossiers compris : un fichier sans
 	 *       extension dans un dossier à point (« a.b/shader ») est mal découpé.
@@ -117,6 +123,7 @@ namespace nkentseu {
 	class NkShaderFileResolver {
 		public:
 			/**
+			 * @fn BasePath
 			 * @brief Retire l'extension de format.
 			 * @param path Le chemin, par exemple « path/shader.vert.glsl ».
 			 * @return Le chemin sans sa dernière extension : « path/shader.vert » ; inchangé s'il n'a pas de point.
@@ -124,6 +131,7 @@ namespace nkentseu {
 			static NkString BasePath(const NkString &path);
 
 			/**
+			 * @fn FormatExt
 			 * @brief Lit l'extension de format (la dernière).
 			 * @param path Le chemin, par exemple « shader.vert.glsl ».
 			 * @return « glsl » ; vide si le chemin n'a pas de point.
@@ -131,6 +139,7 @@ namespace nkentseu {
 			static NkString FormatExt(const NkString &path);
 
 			/**
+			 * @fn StageExt
 			 * @brief Lit l'extension d'étage (l'avant-dernière).
 			 * @param path Le chemin, par exemple « shader.vert.glsl ».
 			 * @return « vert » ; vide s'il n'y en a pas.
@@ -138,6 +147,7 @@ namespace nkentseu {
 			static NkString StageExt(const NkString &path);
 
 			/**
+			 * @fn StageFrom
 			 * @brief Déduit l'étage de l'extension d'étage.
 			 * @param path Le chemin, par exemple « shader.vert.glsl ».
 			 * @return L'étage : vert ou vs, frag, fs ou ps, geom ou gs, tesc ou hs, tese ou ds, comp ou cs.
@@ -146,6 +156,7 @@ namespace nkentseu {
 			static NkSLStage StageFrom(const NkString &path);
 
 			/**
+			 * @fn ResolveVariant
 			 * @brief Remplace l'extension de format en gardant l'étage.
 			 * @param path         Le chemin, par exemple « shader.vert.glsl ».
 			 * @param targetFmtExt Le nouveau format, sans point, par exemple « spirv ».
@@ -154,6 +165,7 @@ namespace nkentseu {
 			static NkString ResolveVariant(const NkString &path, const NkString &targetFmtExt);
 
 			/**
+			 * @fn FindVariants
 			 * @brief Cherche sur le disque les variantes d'un nuanceur.
 			 * @param path Le chemin d'une des variantes.
 			 * @return Les chemins existants parmi .glsl, .spirv, .spv, .hlsl et .msl, dans cet ordre.
@@ -161,6 +173,7 @@ namespace nkentseu {
 			static NkVector<NkString> FindVariants(const NkString &path);
 
 			/**
+			 * @fn FileExists
 			 * @brief Teste l'existence d'un fichier.
 			 * @param path Le chemin.
 			 * @return Vrai si le fichier existe.
@@ -172,6 +185,7 @@ namespace nkentseu {
 	// NkShaderConverter
 	// =============================================================================
 	/**
+	 * @class NkShaderConverter
 	 * @brief Convertit des nuanceurs entre GLSL Vulkan, SPIR-V, HLSL, MSL et GLSL OpenGL (glslang et
 	 *        SPIRV-Cross).
 	 * @note Chaque fonction rend success faux et un message dans errors quand la bibliothèque qu'elle
@@ -180,27 +194,32 @@ namespace nkentseu {
 	class NkShaderConverter {
 		public:
 			/**
+			 * @fn CanGlslToSpirv
 			 * @brief Dit si GLSL vers SPIR-V est compilé.
 			 * @return Vrai si NK_RHI_GLSLANG_ENABLED est défini.
 			 */
 			static bool CanGlslToSpirv(); // NK_RHI_GLSLANG_ENABLED
 			/**
+			 * @fn CanSpirvToGlsl
 			 * @brief Dit si SPIR-V vers GLSL est compilé.
 			 * @return Vrai si NK_RHI_SPIRVCROSS_ENABLED est défini.
 			 */
 			static bool CanSpirvToGlsl(); // NK_RHI_SPIRVCROSS_ENABLED
 			/**
+			 * @fn CanSpirvToHlsl
 			 * @brief Dit si SPIR-V vers HLSL est compilé.
 			 * @return Vrai si NK_RHI_SPIRVCROSS_ENABLED est défini.
 			 */
 			static bool CanSpirvToHlsl(); // NK_RHI_SPIRVCROSS_ENABLED
 			/**
+			 * @fn CanSpirvToMsl
 			 * @brief Dit si SPIR-V vers MSL est compilé.
 			 * @return Vrai si NK_RHI_SPIRVCROSS_ENABLED est défini.
 			 */
 			static bool CanSpirvToMsl();  // NK_RHI_SPIRVCROSS_ENABLED
 
 			/**
+			 * @fn GlslToSpirv
 			 * @brief Compile du GLSL Vulkan en SPIR-V par glslang (NK_RHI_GLSLANG_ENABLED).
 			 * @param glslSource Le texte GLSL (version 450 par défaut), sans annotation NkSL.
 			 * @param stage      L'étage.
@@ -213,6 +232,7 @@ namespace nkentseu {
 													 const NkString &debugName = "shader");
 
 			/**
+			 * @fn SpirvToGlsl
 			 * @brief Traduit du SPIR-V en GLSL OpenGL par SPIRV-Cross (NK_RHI_SPIRVCROSS_ENABLED).
 			 * @param spirvWords Les mots SPIR-V.
 			 * @param wordCount  Leur nombre.
@@ -226,6 +246,7 @@ namespace nkentseu {
 			static NkShaderConvertResult SpirvToGlsl(const uint32 *spirvWords, uint32 wordCount, NkSLStage stage,
 													 bool targetES = false);
 			/**
+			 * @fn SpirvToHlsl
 			 * @brief Traduit du SPIR-V en HLSL par SPIRV-Cross (NK_RHI_SPIRVCROSS_ENABLED).
 			 * @param spirvWords      Les mots SPIR-V.
 			 * @param wordCount       Leur nombre.
@@ -241,6 +262,7 @@ namespace nkentseu {
 			static NkShaderConvertResult SpirvToHlsl(const uint32 *spirvWords, uint32 wordCount, NkSLStage stage,
 													 uint32 hlslShaderModel = 50);
 			/**
+			 * @fn SpirvToMsl
 			 * @brief Traduit du SPIR-V en MSL 2.1 par SPIRV-Cross (NK_RHI_SPIRVCROSS_ENABLED).
 			 * @param spirvWords Les mots SPIR-V.
 			 * @param wordCount  Leur nombre.
@@ -254,6 +276,7 @@ namespace nkentseu {
 			static NkShaderConvertResult SpirvToMsl(const uint32 *spirvWords, uint32 wordCount, NkSLStage stage);
 
 			/**
+			 * @fn SpirvToGlsl
 			 * @brief SpirvToGlsl sur le binaire d'un résultat.
 			 * @param spirv    Un résultat qui porte du SPIR-V.
 			 * @param s        L'étage.
@@ -266,6 +289,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SpirvToHlsl
 			 * @brief SpirvToHlsl sur le binaire d'un résultat.
 			 * @param spirv Un résultat qui porte du SPIR-V.
 			 * @param s     L'étage.
@@ -277,6 +301,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SpirvToMsl
 			 * @brief SpirvToMsl sur le binaire d'un résultat.
 			 * @param spirv Un résultat qui porte du SPIR-V.
 			 * @param s     L'étage.
@@ -287,6 +312,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn LoadFile
 			 * @brief Charge un fichier de nuanceur selon son extension de format.
 			 * @param path Le chemin.
 			 * @return .spirv ou .spv : les octets dans binary ; toute autre extension : le texte dans source.
@@ -295,6 +321,7 @@ namespace nkentseu {
 			static NkShaderConvertResult LoadFile(const NkString &path);
 
 			/**
+			 * @fn LoadAsSpirv
 			 * @brief Charge un fichier et rend du SPIR-V.
 			 * @param path Le chemin : .spirv et .spv sont lus tels quels, .glsl est compilé par GlslToSpirv
 			 *             (étage tiré de l'extension).
@@ -304,6 +331,7 @@ namespace nkentseu {
 			static NkShaderConvertResult LoadAsSpirv(const NkString &path);
 
 			/**
+			 * @fn GlslFileToHlsl
 			 * @brief Fichier GLSL vers HLSL : LoadAsSpirv puis SpirvToHlsl.
 			 * @param glslPath Le chemin (l'étage est tiré de l'extension).
 			 * @param sm       Le modèle de nuanceur.
@@ -311,12 +339,14 @@ namespace nkentseu {
 			 */
 			static NkShaderConvertResult GlslFileToHlsl(const NkString &glslPath, uint32 sm = 50);
 			/**
+			 * @fn GlslFileToMsl
 			 * @brief Fichier GLSL vers MSL : LoadAsSpirv puis SpirvToMsl.
 			 * @param glslPath Le chemin (l'étage est tiré de l'extension).
 			 * @return Le MSL, ou l'erreur de la première étape qui échoue.
 			 */
 			static NkShaderConvertResult GlslFileToMsl(const NkString &glslPath);
 			/**
+			 * @fn GlslFileToGlsl
 			 * @brief Fichier GLSL vers GLSL OpenGL de bureau : LoadAsSpirv puis SpirvToGlsl.
 			 * @param glslPath Le chemin (l'étage est tiré de l'extension).
 			 * @return Le GLSL, ou l'erreur de la première étape qui échoue.
@@ -324,6 +354,7 @@ namespace nkentseu {
 			static NkShaderConvertResult GlslFileToGlsl(const NkString &glslPath);
 
 			/**
+			 * @fn GlslToHlsl
 			 * @brief GLSL Vulkan vers HLSL (DirectX 11 et 12) : GlslToSpirv puis SpirvToHlsl.
 			 * @param glslSource      Le texte GLSL Vulkan (layout(set, binding), push_constant...).
 			 * @param stage           L'étage.
@@ -336,6 +367,7 @@ namespace nkentseu {
 			static NkShaderConvertResult GlslToHlsl(const NkString &glslSource, NkSLStage stage,
 													uint32 hlslShaderModel = 50, const NkString &debugName = "shader");
 			/**
+			 * @fn GlslToMsl
 			 * @brief GLSL Vulkan vers MSL (Metal) : GlslToSpirv puis SpirvToMsl.
 			 * @param glslSource Le texte GLSL Vulkan.
 			 * @param stage      L'étage.
@@ -345,6 +377,7 @@ namespace nkentseu {
 			static NkShaderConvertResult GlslToMsl(const NkString &glslSource, NkSLStage stage,
 												   const NkString &debugName = "shader");
 			/**
+			 * @fn GlslToGlsl
 			 * @brief GLSL Vulkan vers GLSL OpenGL : GlslToSpirv puis SpirvToGlsl.
 			 * @param glslSource Le texte GLSL Vulkan.
 			 * @param stage      L'étage.
@@ -433,6 +466,7 @@ namespace nkentseu {
 	inline constexpr uint32 kNkSLGeneratorVersion = 7u;
 
 	/**
+	 * @class NkShaderCache
 	 * @brief Cache disque des conversions de nuanceurs : un fichier .nksc par clé.
 	 * @note Format d'un fichier : magic « NKSC » sur 4 octets, la clé sur 8, la taille sur 4, puis les données.
 	 *       Le nom du fichier est la clé en 16 chiffres hexadécimaux. Sans dossier (SetCacheDir jamais
@@ -442,12 +476,14 @@ namespace nkentseu {
 	class NkShaderCache {
 		public:
 			/**
+			 * @fn SetCacheDir
 			 * @brief Choisit le dossier du cache et le crée s'il manque.
 			 * @param dir Le dossier.
 			 */
 			void SetCacheDir(const NkString &dir) noexcept;
 
 			/**
+			 * @fn CacheDir
 			 * @brief Lit le dossier du cache.
 			 * @return Le dossier ; vide si aucun n'a été choisi.
 			 */
@@ -456,6 +492,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ComputeKey
 			 * @brief Calcule la clé FNV-1a 64 bits d'une conversion.
 			 * @param source       Le texte source.
 			 * @param stage        L'étage.
@@ -466,6 +503,7 @@ namespace nkentseu {
 									 const NkString &targetFormat = "spirv") noexcept;
 
 			/**
+			 * @fn ComputeKeyForVersion
 			 * @brief Calcule la même clé que ComputeKey avec une version de générateur choisie.
 			 * @param source           Le texte source.
 			 * @param stage            L'étage.
@@ -479,6 +517,7 @@ namespace nkentseu {
 												const NkString &targetFormat, uint32 generatorVersion) noexcept;
 
 			/**
+			 * @fn Load
 			 * @brief Lit une entrée.
 			 * @param key La clé.
 			 * @return Les données dans binary, success vrai ; success faux si l'entrée manque ou ne porte pas la
@@ -488,6 +527,7 @@ namespace nkentseu {
 			NkShaderConvertResult Load(uint64 key) const noexcept;
 
 			/**
+			 * @fn Save
 			 * @brief Écrit (ou remplace) une entrée.
 			 * @param key    La clé.
 			 * @param result Le résultat : binary s'il n'est pas vide, sinon le texte de source.
@@ -496,12 +536,14 @@ namespace nkentseu {
 			bool Save(uint64 key, const NkShaderConvertResult &result) noexcept;
 
 			/**
+			 * @fn Invalidate
 			 * @brief Supprime le fichier d'une entrée.
 			 * @param key La clé.
 			 */
 			void Invalidate(uint64 key) noexcept;
 
 			/**
+			 * @fn Clear
 			 * @brief Supprime tous les fichiers .nksc du dossier.
 			 */
 			void Clear() noexcept;
@@ -513,6 +555,7 @@ namespace nkentseu {
 			// permettent une purge selective.
 
 			/**
+			 * @fn PurgeUnused
 			 * @brief Supprime les fichiers .nksc dont la clé n'est pas dans livingKeys.
 			 * @param livingKeys Les clés à garder.
 			 * @return Le nombre de fichiers supprimés.
@@ -521,6 +564,7 @@ namespace nkentseu {
 			uint32 PurgeUnused(const NkVector<uint64> &livingKeys) noexcept;
 
 			/**
+			 * @fn PurgeUnusedThisSession
 			 * @brief Supprime les fichiers .nksc ni lus ni écrits pendant cette session (appel typique
 			 *        à l'arrêt).
 			 * @return Le nombre de fichiers supprimés.
@@ -530,6 +574,7 @@ namespace nkentseu {
 			uint32 PurgeUnusedThisSession() noexcept;
 
 			/**
+			 * @fn PurgeOlderThan
 			 * @brief Supprime les fichiers .nksc modifiés il y a plus de maxAgeSeconds.
 			 * @param maxAgeSeconds L'âge limite en secondes, par exemple 30*24*3600 pour 30 jours.
 			 * @return Le nombre de fichiers supprimés.
@@ -537,6 +582,7 @@ namespace nkentseu {
 			uint32 PurgeOlderThan(uint64 maxAgeSeconds) noexcept;
 
 			/**
+			 * @fn Global
 			 * @brief Donne le cache global du processus.
 			 * @return L'instance unique, créée au premier appel, sans dossier tant que SetCacheDir n'est pas
 			 *         appelé.

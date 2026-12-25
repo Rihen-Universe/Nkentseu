@@ -56,6 +56,7 @@ namespace nkentseu {
 	// Capacités par cible de compilation
 	// =============================================================================
 	/**
+	 * @struct NkSLFeatureCaps
 	 * @brief Les capacités d'une cible de compilation (un booléen par fonction avancée).
 	 * @ingroup NKSL
 	 */
@@ -81,6 +82,7 @@ namespace nkentseu {
 			// Capacités par target
 			// ==========================================================================
 			/**
+			 * @fn ForTarget
 			 * @brief Les capacités d'une cible.
 			 * @param t      La cible (GLSL, GLSL Vulkan, SPIR-V, HLSL DX11, HLSL DX12, MSL).
 			 * @param hlslSM Le modèle de nuanceur × 10 (60 = SM 6.0), lu seulement pour HLSL DX12.
@@ -188,6 +190,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ForHLSL_DX12
 			 * @brief Les capacités HLSL DX12 pour un modèle de nuanceur précis.
 			 * @param shaderModel Le modèle × 10 (60 = SM 6.0, 66 = SM 6.6).
 			 * @return ForTarget(NK_SLTarget_HLSL_DX12, shaderModel).
@@ -201,6 +204,7 @@ namespace nkentseu {
 	// Mesh shader
 	// =============================================================================
 	/**
+	 * @struct NkSLMeshShaderLayout
 	 * @brief La forme d'un nuanceur de maillage : sommets et primitives au plus, topologie, taille de groupe.
 	 * @ingroup NKSL
 	 */
@@ -214,6 +218,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @fn GenerateMeshShaderHLSL
 	 * @brief Écrit un nuanceur de maillage HLSL (SM 6.5 et plus) autour d'un corps donné.
 	 * @param meshEntrySource Le corps de la fonction d'entrée, en HLSL, recopié tel quel.
 	 * @param layout          Taille de groupe, topologie, sommets et primitives au plus.
@@ -224,6 +229,7 @@ namespace nkentseu {
 									const NkSLCompileOptions &opts);
 
 	/**
+	 * @fn GenerateMeshShaderMSL
 	 * @brief Écrit un nuanceur de maillage Metal 3 autour d'un corps donné.
 	 * @param meshEntrySource Le corps de la fonction d'entrée, en MSL, recopié tel quel.
 	 * @param layout          Taille de groupe, topologie (triangle, sinon ligne), sommets et primitives au plus.
@@ -237,6 +243,7 @@ namespace nkentseu {
 	// Tessellation (DX12 SM6 utilise le même mécanisme que DX11)
 	// =============================================================================
 	/**
+	 * @struct NkSLTessLayout
 	 * @brief La forme d'une tessellation HLSL : domaine, partition, topologie, points de contrôle, facteur.
 	 * @ingroup NKSL
 	 */
@@ -250,6 +257,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @fn GenerateTessControlHLSL
 	 * @brief Écrit un nuanceur de coque (hull) HLSL et sa fonction de constantes de patch.
 	 * @param source Le code HLSL ajouté dans le corps, recopié tel quel.
 	 * @param layout Domaine, partition, topologie, points de contrôle, nom de la fonction de patch, facteur par
@@ -261,6 +269,7 @@ namespace nkentseu {
 									 const NkSLCompileOptions &opts);
 
 	/**
+	 * @fn GenerateTessEvalHLSL
 	 * @brief Écrit un nuanceur de domaine HLSL autour d'un corps donné.
 	 * @param source Le code HLSL ajouté dans le corps, recopié tel quel.
 	 * @param layout Le domaine (« tri » : coordonnées float3, sinon float2) et les points de contrôle.
@@ -273,6 +282,7 @@ namespace nkentseu {
 	// Ray tracing
 	// =============================================================================
 	/**
+	 * @struct NkSLRayTracingConfig
 	 * @brief Réglages du lancer de rayons : profondeur de récursion, lancer en ligne.
 	 * @ingroup NKSL
 	 * @note Aucun générateur ne lit encore cette structure.
@@ -283,6 +293,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @fn GenerateRayGenHLSL
 	 * @brief Écrit un nuanceur de génération de rayons DXR ([shader("raygeneration")]) autour d'un corps.
 	 * @param src  Le corps HLSL, recopié tel quel.
 	 * @param opts Les options de compilation (non lues aujourd'hui).
@@ -290,6 +301,7 @@ namespace nkentseu {
 	 */
 	NkString GenerateRayGenHLSL(const NkString &src, const NkSLCompileOptions &opts);
 	/**
+	 * @fn GenerateClosestHitHLSL
 	 * @brief Écrit un nuanceur d'impact le plus proche DXR ([shader("closesthit")]) autour d'un corps.
 	 * @param src  Le corps HLSL, recopié tel quel.
 	 * @param opts Les options de compilation (non lues aujourd'hui).
@@ -297,6 +309,7 @@ namespace nkentseu {
 	 */
 	NkString GenerateClosestHitHLSL(const NkString &src, const NkSLCompileOptions &opts);
 	/**
+	 * @fn GenerateMissHLSL
 	 * @brief Écrit un nuanceur d'échec DXR ([shader("miss")]) autour d'un corps.
 	 * @param src  Le corps HLSL, recopié tel quel.
 	 * @param opts Les options de compilation (non lues aujourd'hui).
@@ -304,6 +317,7 @@ namespace nkentseu {
 	 */
 	NkString GenerateMissHLSL(const NkString &src, const NkSLCompileOptions &opts);
 	/**
+	 * @fn GenerateAnyHitHLSL
 	 * @brief Écrit un nuanceur d'impact quelconque DXR ([shader("anyhit")]) autour d'un corps.
 	 * @param src  Le corps HLSL, recopié tel quel.
 	 * @param opts Les options de compilation (non lues aujourd'hui).
@@ -315,6 +329,7 @@ namespace nkentseu {
 	// Bindless
 	// =============================================================================
 	/**
+	 * @struct NkSLBindlessConfig
 	 * @brief Réglages de l'accès sans liaison (bindless) : tas SM 6.6, tampons d'arguments Metal, descripteurs au plus.
 	 * @ingroup NKSL
 	 * @note Seul maxDescriptors est lu aujourd'hui (par GenerateBindlessMSL).
@@ -326,6 +341,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @fn GenerateBindlessHLSL
 	 * @brief Écrit l'en-tête HLSL d'accès sans liaison (SM 6.6, ResourceDescriptorHeap).
 	 * @param cfg Les réglages (non lus aujourd'hui).
 	 * @return Le texte HLSL : constantes poussées des indices et macros NK_BINDLESS_TEX, _TEX3D, _CUBE, _RWTEX,
@@ -333,6 +349,7 @@ namespace nkentseu {
 	 */
 	NkString GenerateBindlessHLSL(const NkSLBindlessConfig &cfg);
 	/**
+	 * @fn GenerateBindlessMSL
 	 * @brief Écrit l'en-tête MSL d'accès sans liaison (tampons d'arguments, niveau 2).
 	 * @param cfg Les réglages : maxDescriptors donne la taille des tableaux de ressources.
 	 * @return Le texte MSL.

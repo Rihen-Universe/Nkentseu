@@ -18,6 +18,7 @@
 #include "NKThreading/NkMutex.h"
 
 /**
+ * @typedef NkSLMutexLock
  * @brief Le verrou à portée de NKSL (alias local, évite l'ambiguïté entre NkScopedLock et NkScopedMutex).
  * @ingroup NKSL
  */
@@ -29,6 +30,7 @@ namespace nkentseu {
 	// Entrée de cache
 	// =============================================================================
 	/**
+	 * @struct NkSLCacheEntry
 	 * @brief Une entrée du cache : clé (empreinte, cible, étage) et résultat gardé (octets ou texte).
 	 * @ingroup NKSL
 	 * @note timestamp n'est ni rempli ni écrit sur disque aujourd'hui.
@@ -47,6 +49,7 @@ namespace nkentseu {
 	// NkSLCache — O(1) via NkUnorderedMap
 	// =============================================================================
 	/**
+	 * @class NkSLCache
 	 * @brief Le cache des compilations, en mémoire et dans le fichier <dossier>/nksl.cache ; sûr entre fils.
 	 * @ingroup NKSL
 	 */
@@ -59,6 +62,7 @@ namespace nkentseu {
 			explicit NkSLCache(const NkString &cacheDir = "");
 
 			/**
+			 * @fn SetDirectory
 			 * @brief Change le dossier du fichier de cache (sans le charger : appeler Load).
 			 * @param dir Le nouveau dossier.
 			 */
@@ -68,6 +72,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Has
 			 * @brief Indique si une compilation est en cache.
 			 * @param hash L'empreinte de la source et des options (NkSLCompiler::HashSource).
 			 * @param t    La cible.
@@ -76,6 +81,7 @@ namespace nkentseu {
 			 */
 			bool Has(uint64 hash, NkSLTarget t, NkSLStage s) const;
 			/**
+			 * @fn Get
 			 * @brief Lit une compilation en cache.
 			 * @param hash L'empreinte de la source et des options.
 			 * @param t    La cible.
@@ -85,6 +91,7 @@ namespace nkentseu {
 			 */
 			bool Get(uint64 hash, NkSLTarget t, NkSLStage s, NkSLCacheEntry &out) const;
 			/**
+			 * @fn Put
 			 * @brief Range une compilation (texte et octets), en remplaçant l'entrée de même clé.
 			 * @param hash L'empreinte de la source et des options.
 			 * @param t    La cible.
@@ -93,20 +100,24 @@ namespace nkentseu {
 			 */
 			void Put(uint64 hash, NkSLTarget t, NkSLStage s, const NkSLCompileResult &r);
 			/**
+			 * @fn Clear
 			 * @brief Vide le cache en mémoire (le fichier ne change pas).
 			 */
 			void Clear();
 			/**
+			 * @fn Flush
 			 * @brief Écrit tout le cache dans <dossier>/nksl.cache (format binaire) ; sans dossier : rien.
 			 */
 			void Flush();
 			/**
+			 * @fn Load
 			 * @brief Ajoute au cache les entrées du fichier <dossier>/nksl.cache, s'il existe.
 			 * @note Un fichier tronqué est lu jusqu'à la dernière entrée complète.
 			 */
 			void Load();
 
 			/**
+			 * @fn Size
 			 * @brief Le nombre d'entrées en mémoire.
 			 * @return Le nombre d'entrées.
 			 */
@@ -127,6 +138,7 @@ namespace nkentseu {
 	// Résultat avec reflection
 	// =============================================================================
 	/**
+	 * @struct NkSLCompileResultWithReflection
 	 * @brief Un résultat de compilation accompagné de la réflexion de l'étage.
 	 * @ingroup NKSL
 	 */
@@ -140,6 +152,7 @@ namespace nkentseu {
 	// NkSLCompiler — v4.0
 	// =============================================================================
 	/**
+	 * @class NkSLCompiler
 	 * @brief Le compilateur NkSL : un texte NkSL et un étage en entrée, le code d'une cible en sortie.
 	 * @ingroup NKSL
 	 */
@@ -153,6 +166,7 @@ namespace nkentseu {
 			~NkSLCompiler() = default;
 
 			/**
+			 * @fn Compile
 			 * @brief Compile un étage pour une cible.
 			 * @param source   Le texte NkSL.
 			 * @param stage    L'étage.
@@ -170,6 +184,7 @@ namespace nkentseu {
 									  const NkSLCompileOptions &opts = {}, const NkString &filename = "shader");
 
 			/**
+			 * @fn CompileWithReflection
 			 * @brief Compile un étage et, s'il réussit, en relève la réflexion.
 			 * @param source   Le texte NkSL.
 			 * @param stage    L'étage.
@@ -185,6 +200,7 @@ namespace nkentseu {
 																  const NkString &filename = "shader");
 
 			/**
+			 * @fn Reflect
 			 * @brief Relève la réflexion d'un étage, sans générer de code.
 			 * @param source   Le texte NkSL.
 			 * @param stage    L'étage.
@@ -194,6 +210,7 @@ namespace nkentseu {
 			NkSLReflection Reflect(const NkString &source, NkSLStage stage, const NkString &filename = "shader");
 
 			/**
+			 * @struct MultiTargetResult
 			 * @brief Les résultats d'une compilation vers plusieurs cibles, et la réflexion commune.
 			 */
 			struct MultiTargetResult {
@@ -201,6 +218,7 @@ namespace nkentseu {
 					NkSLReflection reflection;
 
 					/**
+					 * @fn allSucceeded
 					 * @brief Indique si toutes les cibles ont réussi.
 					 * @return true si chaque résultat a success vrai (vrai aussi pour une liste vide).
 					 */
@@ -213,6 +231,7 @@ namespace nkentseu {
 			};
 
 			/**
+			 * @fn CompileAllTargets
 			 * @brief Compile un étage vers plusieurs cibles.
 			 * @param source   Le texte NkSL.
 			 * @param stage    L'étage.
@@ -227,6 +246,7 @@ namespace nkentseu {
 												const NkString &filename = "shader");
 
 			/**
+			 * @fn CompileToSPIRV
 			 * @brief Compile du GLSL Vulkan (pas du NkSL) en SPIR-V.
 			 * @param glslSource Le texte GLSL Vulkan.
 			 * @param stage      L'étage.
@@ -239,6 +259,7 @@ namespace nkentseu {
 											 const NkSLCompileOptions &opts = {});
 
 			/**
+			 * @fn CompileToMSL_SpirvCross
 			 * @brief Compile un étage NkSL en MSL par SPIRV-Cross.
 			 * @param source   Le texte NkSL.
 			 * @param stage    L'étage.
@@ -257,6 +278,7 @@ namespace nkentseu {
 			// réflexion). La conversion vers NkShaderDesc est l'affaire de l'intégration.
 
 			/**
+			 * @fn Validate
 			 * @brief Vérifie un texte sans rien générer : prétraitement, syntaxe, sémantique.
 			 * @param source   Le texte NkSL.
 			 * @param filename Le nom porté par les diagnostics.
@@ -267,6 +289,7 @@ namespace nkentseu {
 			NkVector<NkSLCompileError> Validate(const NkString &source, const NkString &filename = "shader");
 
 			/**
+			 * @fn Preprocess
 			 * @brief Prétraite un texte : #include (avec garde, comme #pragma once), #define d'objets, #if, #ifdef,
 			 *        #ifndef, #elif, #else, #endif, #undef.
 			 * @param source        Le texte.
@@ -280,6 +303,7 @@ namespace nkentseu {
 								NkVector<NkString> *includedFiles = nullptr);
 
 			/**
+			 * @fn CompileWithSemantic
 			 * @brief Compile un étage avec une analyse sémantique BLOQUANTE.
 			 * @param source   Le texte NkSL.
 			 * @param stage    L'étage.
@@ -295,12 +319,14 @@ namespace nkentseu {
 												  const NkString &filename = "shader");
 
 			/**
+			 * @fn SetCacheDir
 			 * @brief Change le dossier du fichier de cache.
 			 * @param dir Le nouveau dossier (le fichier n'est pas rechargé).
 			 */
 			void SetCacheDir(const NkString &dir);
 
 			/**
+			 * @fn SetGlslangPath
 			 * @brief Retient le chemin d'un exécutable glslang.
 			 * @param path Le chemin.
 			 * @note Sans effet aujourd'hui : la valeur n'est lue nulle part (NkGLSLToSPIRV est lié directement).
@@ -310,6 +336,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn EnableCache
 			 * @brief Active ou coupe le cache de Compile et CompileWithReflection.
 			 * @param v Vrai : chercher dans le cache avant de compiler, et y ranger chaque succès.
 			 */
@@ -318,6 +345,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn EnableDebug
 			 * @brief Retient un mode de débogage.
 			 * @param v Vrai pour l'activer.
 			 * @note Sans effet aujourd'hui : la valeur n'est lue nulle part ; les informations de débogage se
@@ -328,6 +356,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetCache
 			 * @brief Donne accès au cache du compilateur.
 			 * @return Le cache (par exemple pour Flush ou Clear).
 			 */
@@ -356,6 +385,7 @@ namespace nkentseu {
 	// NkSLShaderLibrary — bibliothèque avec hot-reload, thread-safe
 	// =============================================================================
 	/**
+	 * @class NkSLShaderLibrary
 	 * @brief Bibliothèque de nuanceurs nommés, compilés ensemble et rechargés à chaud ; chaque accès prend un
 	 *        verrou interne.
 	 * @note Les entrées s'ajoutent sans contrôle de nom : un nom enregistré deux fois donne deux entrées, et
@@ -364,6 +394,7 @@ namespace nkentseu {
 	class NkSLShaderLibrary {
 		public:
 			/**
+			 * @struct ShaderEntry
 			 * @brief Une entrée : un texte NkSL, ses étages et leurs résultats.
 			 * @note sourcePath est vide pour une entrée en ligne (RegisterInline) ; compiled suit l'ordre de
 			 *       stages ; dirty vaut vrai tant que l'entrée attend une compilation.
@@ -386,6 +417,7 @@ namespace nkentseu {
 			explicit NkSLShaderLibrary(NkSLCompiler *compiler, const NkString &baseDir = "");
 
 			/**
+			 * @fn Register
 			 * @brief Enregistre un nuanceur lu dans un fichier.
 			 * @param name     Le nom de l'entrée.
 			 * @param filePath Le chemin du fichier, relatif à baseDir.
@@ -395,6 +427,7 @@ namespace nkentseu {
 			bool Register(const NkString &name, const NkString &filePath, const NkVector<NkSLStage> &stages);
 
 			/**
+			 * @fn RegisterInline
 			 * @brief Enregistre un nuanceur donné en texte (jamais rechargé à chaud).
 			 * @param name   Le nom de l'entrée.
 			 * @param source Le texte NkSL.
@@ -404,6 +437,7 @@ namespace nkentseu {
 			bool RegisterInline(const NkString &name, const NkString &source, const NkVector<NkSLStage> &stages);
 
 			/**
+			 * @fn CompileAll
 			 * @brief Compile chaque entrée en attente, pour chacun de ses étages (par CompileWithReflection).
 			 * @param target La cible.
 			 * @param opts   Les options de compilation.
@@ -414,6 +448,7 @@ namespace nkentseu {
 			bool CompileAll(NkSLTarget target, const NkSLCompileOptions &opts = {});
 
 			/**
+			 * @fn Get
 			 * @brief Cherche le résultat d'un étage d'une entrée.
 			 * @param name   Le nom de l'entrée.
 			 * @param stage  L'étage.
@@ -424,6 +459,7 @@ namespace nkentseu {
 			 */
 			const NkSLCompileResult *Get(const NkString &name, NkSLStage stage, NkSLTarget target) const;
 			/**
+			 * @fn GetReflection
 			 * @brief Donne la réflexion d'une entrée.
 			 * @param name Le nom de l'entrée.
 			 * @return La réflexion, ou nullptr si le nom est inconnu.
@@ -434,6 +470,7 @@ namespace nkentseu {
 			// FillShaderDesc* (NkShaderDesc = type NKRHI) déplacés dans NkSLIntegration.
 
 			/**
+			 * @fn HotReload
 			 * @brief Relit les fichiers des entrées, marque celles qui ont changé, puis appelle CompileAll.
 			 * @param target La cible.
 			 * @param opts   Les options de compilation.
@@ -444,6 +481,7 @@ namespace nkentseu {
 			uint32 HotReload(NkSLTarget target, const NkSLCompileOptions &opts = {});
 
 			/**
+			 * @fn Count
 			 * @brief Compte les entrées.
 			 * @return Le nombre d'entrées enregistrées.
 			 */
