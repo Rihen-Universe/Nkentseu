@@ -512,6 +512,12 @@ namespace nkentseu {
 			 */
 			mutable threading::NkMutex m_Mutex;
 
+			/** @brief Dernier motif demandé à SetPattern() : appliqué aussi aux sinks ajoutés ensuite. */
+			NkString m_Pattern;
+
+			/** @brief Vrai si SetPattern() a été appelé au moins une fois. */
+			bool m_HasPattern = false;
+
 	}; // class NkDistributingSink
 
 } // namespace nkentseu

@@ -133,6 +133,9 @@ namespace nkentseu {
 		threading::NkScopedLock lock(m_Mutex);
 
 		// Propagation directe : appel de SetPattern() sur chaque sous-sink non-null
+		m_Pattern = pattern;
+		m_HasPattern = true;
+
 		for (auto &sink : m_Sinks) {
 			if (sink) {
 				sink->SetPattern(pattern);
@@ -184,6 +187,18 @@ namespace nkentseu {
 
 		// Acquisition du mutex pour modification thread-safe de m_Sinks
 		threading::NkScopedLock lock(m_Mutex);
+
+		// Pas de doublon : un même sink ajouté deux fois recevrait chaque message deux fois.
+		for (const auto &existant : m_Sinks) {
+			if (existant.Get() == sink.Get()) {
+				return;
+			}
+		}
+
+		// Un sink ajouté après SetPattern() reçoit le motif demandé.
+		if (m_HasPattern) {
+			sink->SetPattern(m_Pattern);
+		}
 
 		// Ajout en fin de collection : ordre d'insertion préservé pour distribution
 		m_Sinks.PushBack(sink);

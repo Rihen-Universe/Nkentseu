@@ -6,6 +6,8 @@
 #include "NKLogger/NkLogger.h"
 #include "NKLogger/NkLoggerFormatter.h"
 #include "NKLogger/NkRegistry.h"
+#include "NKLogger/Sinks/NkConsoleSink.h"
+#include "NKLogger/Sinks/NkDistributingSink.h"
 
 using namespace nkentseu;
 
@@ -41,4 +43,16 @@ TEST_CASE(NKLoggerFormatter, MotifJsonEcritLaFonction) {
 	ASSERT_TRUE(json.Format(message, false).Find("\"function\":\"TraiterRequete\"") != NkString::npos);
 	NkLoggerFormatter detaille(NkLoggerFormatter::NK_DETAILED_PATTERN);
 	ASSERT_TRUE(detaille.Format(message, false).Find("in TraiterRequete]") != NkString::npos);
+}
+
+// NkDistributingSink : SetPattern() ne touchait que les sinks déjà ajoutés, et AddSink() acceptait le même sink deux fois
+// (chaque message partait en double). Avant la correction : le motif restait celui par défaut et le compte valait 2.
+TEST_CASE(NKLoggerDistributingSink, MotifRetenuEtPasDeDoublon) {
+	NkDistributingSink distributeur;
+	distributeur.SetPattern("D: %v");
+	auto console = memory::NkMakeShared<NkConsoleSink>();
+	distributeur.AddSink(console);
+	distributeur.AddSink(console);
+	ASSERT_EQUAL(static_cast<usize>(1), distributeur.GetSinkCount());
+	ASSERT_TRUE(console->GetPattern() == "D: %v");
 }
