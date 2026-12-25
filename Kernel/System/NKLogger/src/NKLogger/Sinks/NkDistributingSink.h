@@ -64,6 +64,8 @@ namespace nkentseu {
 	// ---------------------------------------------------------------------
 	/**
 	 * @class NkDistributingSink
+	 * @note SetLevel() du distributeur n'est PAS propagé aux sous-sinks : le niveau du distributeur filtre AVANT la
+	 *       distribution, et chaque sous-sink garde son propre niveau (un sous-sink peut donc être plus strict).
 	 * @brief Sink composite qui distribue les messages à plusieurs sous-sinks
 	 * @ingroup LoggerSinks
 	 *
