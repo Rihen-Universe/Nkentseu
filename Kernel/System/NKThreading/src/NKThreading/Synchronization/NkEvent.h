@@ -31,7 +31,8 @@
  * @brief L'événement à signaler (réarmement manuel ou automatique), à la manière de Win32.
  * @ingroup ThreadingPrimitives
  * @note Exemple compilé : Docs/exemples/System/NKThreading/attendre.cpp
- * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkEvent.md
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/evenement.cpp (les fragments de a_compiler/NkEvent.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkEvent.md (trace des fragments)
  */
 
 #pragma once

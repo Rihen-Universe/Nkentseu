@@ -1,0 +1,13 @@
+fils nettoyés après le signal d'arrêt : 4
+donnée traitée après le relais : 84
+initialisation, délai 20 ms : sans signal délai écoulé, signal posé terminée
+Pulse sans fil en attente : signalé non, Wait(0) non
+fils ManualReset libérés par Pulse répétés : 3
+fils partis ensemble sur un événement ManualReset : 4
+combinaison : avant le signal non, après oui
+indicateur persistant : 13 (3 fils + signalé = 13) ; AutoReset : vrai puis faux ; ManualReset : vrai puis vrai
+tâche asynchrone : avant pas fini, après fini (opération = 99), après Reset pas fini
+ManualReset : 4 fils sur 4 ont vu le signal, Wait(0) ensuite : vrai
+AutoReset : 1 fil réveillé sur 4
+délai de 50 ms sur un événement non signalé : faux (délai écoulé)
+événement « InitialisationTerminee » : signalé oui, 1 Set, 1 Reset, 1 attente(s)
