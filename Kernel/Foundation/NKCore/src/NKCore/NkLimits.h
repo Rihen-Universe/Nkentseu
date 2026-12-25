@@ -27,7 +27,8 @@
  * @brief NkNumericLimits : les bornes de chaque type numérique, sans <limits>.
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/types_et_limites.cpp
- * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkLimits.md
+ * @note Exemple compilé : Docs/exemples/Foundation/NKCore/limites.cpp (les fragments de a_compiler/NkLimits.md)
+ * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkLimits.md (trace des fragments)
  */
 
 #pragma once

@@ -1,0 +1,11 @@
+nk_int8   : [-128, 127]
+nk_uint32 : [0, 4294967295]
+nk_int64  : [-9223372036854775808, 9223372036854775807]
+0.1f + 0.2f proche de 0.3f : oui
+somme de 1000 fois 0.001f : exactement 1 : non, proche avec tolérance 1 : non, avec tolérance 10 : non
+valide : 1.5 oui, NaN non, infini non
+mesures bornées : 10 100 -100 0
+100 + 50 en int8 : 127, 65000 + 1000 en uint16 : 65535, -100 + -50 en int8 : -128
+int32 dans la plage : oui, uint8 dans [0, 255] : oui
+float32 dans [-1, 1] : oui, float64 dans [0, 100] : oui
+le même tirage avec la même graine : oui

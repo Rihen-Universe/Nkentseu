@@ -11,6 +11,13 @@ numériques du framework NKCore.
 
 ## Exemple 1 : Accès direct aux limites des types entiers
 
+**Compilés le 25/12/2026 : `../limites.cpp`** (sortie vérifiée par `../limites.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+`<cstdio>`/`printf`, `<random>`/`std::mt19937`/`std::uniform_*_distribution` des fragments sont interdits dans Nkentseu : l'exemple utilise NkPrintln et un petit générateur congruentiel à graine fixe. `IsValidFloat` (utilisée par le fragment 5) est définie dans le fragment 3 et ne se trouve pas dans NkLimits.h.
+Le fragment 2 annonçait qu'une somme de mille `0.001f` est « assez proche » de 1 avec une tolérance de 10 epsilons : mesuré, ce n'est PAS le cas (l'erreur d'arrondi cumulée dépasse 10 epsilons). Pour des sommes accumulées, prends une tolérance bien plus large.
+`NkNumericLimits<T>::infinity()` et `quiet_NaN()` ne sont pas `constexpr` (seuls `min`, `max`, `epsilon` le sont).
+
 ```cpp fragment
 #include "NKCore/NkLimits.h"
 #include <cstdio>
