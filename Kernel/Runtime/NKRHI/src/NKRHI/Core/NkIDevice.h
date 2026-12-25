@@ -130,6 +130,9 @@ namespace nkentseu {
 			//     donne donc UN echantillon : sans erreur, sans journal, sans retour.
 			//     L'appelant croit avoir du MSAA et n'en a pas. C'est exactement
 			//     « un repli qui preserve success n'est pas un repli, c'est un mensonge ».
+			//     (25/12/2026) Fermé pour les textures : NkVulkanDevice::CreateTexture refuse (journal,
+			//     handle nul) tout nombre que SupportsSamples refuse, et QueryCaps lit les drapeaux sur la
+			//     carte au lieu de les fabriquer (banc NkMsaaVulkanCheck : 9 OK / 0 FAIL).
 			//
 			// Cette fonction rend la question DICIBLE avant quelle atteigne un backend.
 			// Elle ne corrige pas ToVkSamples — elle permet de ne jamais l'appeler avec
