@@ -80,6 +80,7 @@ int main() {
 		clip = MulPoint(projGl, { 0.f, 0.f, -nearP, 1.f });
 		CHECK(Near(clip.z / clip.w, -1.f), "proj asym [-1,1] : near -> -1");
 	}
+
 	{
 		// Cas symétrique : doit coïncider coefficient par coefficient avec la
 		// Perspective du moteur (même FOV vertical, aspect depuis les tangentes)
@@ -95,6 +96,7 @@ int main() {
 				same = false;
 			}
 		}
+
 		CHECK(same, "proj symétrique == NkMat4::Perspective (16 coefficients)");
 	}
 
@@ -124,6 +126,7 @@ int main() {
 				}
 			}
 		}
+
 		CHECK(isIdentity, "ToViewMatrix * ToMat4 == identité");
 
 		// pose * pose^-1 == identité (position ET orientation).
@@ -137,6 +140,7 @@ int main() {
 		const NkQuatf from{};
 		const NkQuatf to = NkQuatf(math::NkMat4f::RotationY(math::NkAngle::FromRad(30.f * kDeg))).Normalized();
 		const math::NkVec3f omega = NkXrAngularVelocity(from, to, 0.1f);
+
 		// 30° en 0,1 s = 5,236 rad/s autour de Y — le signe de l'axe compte.
 		CHECK(Near(omega.y, (30.f * kDeg) / 0.1f, 1e-2f) && Near(omega.x, 0.f) && Near(omega.z, 0.f),
 			  "vitesse angulaire : 30°/0,1s autour de +Y");
@@ -166,20 +170,21 @@ int main() {
 		desc.window = nullptr; // sans tête : tests numériques purs.
 		NkXrSimulatorBackend backend;
 		CHECK(backend.Initialize(desc), "simulateur : Initialize sans fenêtre");
-		CHECK(backend.GetState() == NkXrSessionState::NK_XR_STATE_READY, "simulateur : READY après Initialize");
+		CHECK(backend.GetState() == NkXrSessionState::NK_XrSessionState_Ready, "simulateur : READY après Initialize");
 
 		// Pitch +45° (regard vers le haut) : l'avant monte en +Y. Un ordre de
 		// composition yaw/pitch inversé donnerait un roll parasite ici.
 		backend.DebugSetHead(0.f, 45.f * kDeg, { 0.f, 1.7f, 0.f });
 		NkXrView views[NK_XR_EYE_COUNT];
-		CHECK(backend.LocateViews(NkXrSpaceType::NK_XR_SPACE_STAGE, NkXrSession::Now(), views), "LocateViews STAGE");
+		CHECK(backend.LocateViews(NkXrSpaceType::NK_XrSpaceType_Stage, NkXrSession::Now(), views), "LocateViews STAGE");
 		CHECK(NearV3(NkXrForward(views[0].orientation), { 0.f, 0.70711f, -0.70711f }, 1e-3f),
 			  "pitch +45° : avant (0, +0.707, -0.707)");
 
 		// Séparation des yeux = IPD, portée par l'axe DROITE de la tête.
 		backend.DebugSetHead(90.f * kDeg, 0.f, { 0.f, 1.7f, 0.f });
-		CHECK(backend.LocateViews(NkXrSpaceType::NK_XR_SPACE_STAGE, NkXrSession::Now(), views), "LocateViews yaw 90°");
+		CHECK(backend.LocateViews(NkXrSpaceType::NK_XrSpaceType_Stage, NkXrSession::Now(), views), "LocateViews yaw 90°");
 		const math::NkVec3f gap = views[1].position - views[0].position;
+
 		// Tête tournée de +90° : droite locale (+X) pointe vers -Z monde.
 		CHECK(Near(gap.Len(), desc.ipdMeters, 1e-4f), "écart des yeux == IPD");
 		CHECK(Near(gap.z, -desc.ipdMeters, 1e-4f) && Near(gap.x, 0.f, 1e-4f), "écart porté par la droite TOURNÉE de la tête");
@@ -190,27 +195,28 @@ int main() {
 
 		// Cycle de vie + LOCAL : l'ancre est prise au Begin, yaw seul.
 		CHECK(backend.BeginSession(), "BeginSession en READY");
-		CHECK(backend.GetState() == NkXrSessionState::NK_XR_STATE_FOCUSED, "FOCUSED après Begin");
+		CHECK(backend.GetState() == NkXrSessionState::NK_XrSessionState_Focused, "FOCUSED après Begin");
 		NkXrEvent ev;
 		int stateEvents = 0;
 		while (backend.PollEvent(ev)) {
-			if (ev.type == NkXrEventType::NK_XR_EVENT_STATE_CHANGED) {
+			if (ev.type == NkXrEventType::NK_XrEventType_State_Changed) {
 				++stateEvents;
 			}
 		}
+
 		// READY + SYNCHRONIZED + VISIBLE + FOCUSED = 4 transitions annoncées.
 		CHECK(stateEvents == 4, "4 événements d'état (READY..FOCUSED)");
 
 		// Dans LOCAL, la tête du Begin est à l'origine, avant = -Z, même si
 		// elle était tournée en STAGE : c'est la définition de LOCAL.
-		CHECK(backend.LocateViews(NkXrSpaceType::NK_XR_SPACE_LOCAL, NkXrSession::Now(), views), "LocateViews LOCAL");
+		CHECK(backend.LocateViews(NkXrSpaceType::NK_XrSpaceType_Local, NkXrSession::Now(), views), "LocateViews LOCAL");
 		const math::NkVec3f mid = (views[0].position + views[1].position) * 0.5f;
 		CHECK(NearV3(mid, { 0.f, 0.f, 0.f }, 1e-3f), "LOCAL : tête du Begin à l'origine");
 		CHECK(NearV3(NkXrForward(views[0].orientation), { 0.f, 0.f, -1.f }, 1e-3f), "LOCAL : avant du Begin == -Z");
 
 		// LocateSpace : VIEW dans STAGE == pose de tête ; cohérence inverse.
 		NkXrPose viewInStage;
-		CHECK(backend.LocateSpace(NkXrSpaceType::NK_XR_SPACE_VIEW, NkXrSpaceType::NK_XR_SPACE_STAGE,
+		CHECK(backend.LocateSpace(NkXrSpaceType::NK_XrSpaceType_View, NkXrSpaceType::NK_XrSpaceType_Stage,
 								  NkXrSession::Now(), viewInStage),
 			  "LocateSpace VIEW/STAGE");
 		CHECK(NearV3(viewInStage.position, { 0.f, 1.7f, 0.f }, 1e-3f), "VIEW dans STAGE == position de tête");
@@ -224,7 +230,7 @@ int main() {
 		backend.DebugPushSample(sample, 5000000000);
 		sample.orientation = NkQuatf(math::NkMat4f::RotationY(math::NkAngle::FromRad(0.1f))).Normalized();
 		backend.DebugPushSample(sample, 5100000000);
-		CHECK(backend.LocateViews(NkXrSpaceType::NK_XR_SPACE_STAGE, 5150000000, views), "LocateViews à T+50ms");
+		CHECK(backend.LocateViews(NkXrSpaceType::NK_XrSpaceType_Stage, 5150000000, views), "LocateViews à T+50ms");
 		const math::NkVec3f fwd = NkXrForward(views[0].orientation);
 		CHECK(Near(fwd.x, -math::NkSin(0.15f), 5e-3f) && Near(fwd.z, -math::NkCos(0.15f), 5e-3f),
 			  "prédiction : yaw extrapolé à 0,15 rad");
@@ -237,9 +243,9 @@ int main() {
 		NkXrFrameEndInfo endInfo;
 		CHECK(backend.EndFrame(endInfo), "EndFrame (soumission vide tolérée backend)");
 		backend.RequestExit();
-		CHECK(backend.GetState() == NkXrSessionState::NK_XR_STATE_STOPPING, "RequestExit -> STOPPING");
+		CHECK(backend.GetState() == NkXrSessionState::NK_XrSessionState_Stopping, "RequestExit -> STOPPING");
 		CHECK(backend.EndSession(), "EndSession en STOPPING");
-		CHECK(backend.GetState() == NkXrSessionState::NK_XR_STATE_EXITING, "EndSession -> EXITING");
+		CHECK(backend.GetState() == NkXrSessionState::NK_XrSessionState_Exiting, "EndSession -> EXITING");
 		backend.Shutdown();
 	}
 
@@ -252,9 +258,9 @@ int main() {
 		if (session != nullptr) {
 			NkXrActionSet actions;
 			const NkXrActionHandle select = actions.CreateAction(
-				{ "selectionner", NkXrActionType::NK_XR_ACTION_BOOL, NkXrActionUsage::NK_XR_USAGE_SELECT });
+				{ "selectionner", NkXrActionType::NK_XrActionType_Bool, NkXrActionUsage::NK_XrActionUsage_Select });
 			const NkXrActionHandle aim = actions.CreateAction(
-				{ "viser", NkXrActionType::NK_XR_ACTION_POSE, NkXrActionUsage::NK_XR_USAGE_AIM_POSE });
+				{ "viser", NkXrActionType::NK_XrActionType_Pose, NkXrActionUsage::NK_XrActionUsage_Aim_Pose });
 			CHECK(session->AttachActionSet(actions), "AttachActionSet");
 			CHECK(!session->AttachActionSet(actions), "2e AttachActionSet refusé (handles figés)");
 
@@ -299,7 +305,7 @@ int main() {
 			CHECK(session->GetActionStateBool(select, selectState), "GetActionStateBool");
 			CHECK(!selectState.active, "sans fenêtre : action inactive (rien de lié)");
 			NkXrPose aimPose;
-			NkXrSpace stage(NkXrSpaceType::NK_XR_SPACE_STAGE);
+			NkXrSpace stage(NkXrSpaceType::NK_XrSpaceType_Stage);
 			CHECK(session->LocateActionPose(aim, stage, NkXrSession::Now(), aimPose), "LocateActionPose (main simulée)");
 			CHECK(aimPose.position.y < 1.7f && aimPose.position.z < 0.f, "main simulée : sous le regard, devant");
 			CHECK(!session->LocateActionPose(select, stage, NkXrSession::Now(), aimPose),

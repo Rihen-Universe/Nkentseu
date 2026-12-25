@@ -1,3 +1,9 @@
+/**
+ * @file NkArCalibration.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief La calibration d'une caméra par une planche de marqueurs.
+ * @ingroup NKXR
+ */
 //
 // NkArCalibration.h
 // =============================================================================
@@ -49,71 +55,131 @@ namespace nkentseu {
 		// ── La planche de calibration ────────────────────────────────────────
 		// Une grille de marqueurs à positions CONNUES. L'identifiant du premier
 		// marqueur est `firstId` ; ils se suivent en balayant les lignes.
+		/**
+		 * @struct NkArCalibrationBoard
+		 * @brief La planche de calibration : une grille cols × rows de marqueurs à positions CONNUES, numérotés depuis firstId en balayant les lignes.
+		 *   Tailles en mètres : le côté du carré noir (markerSizeMeters) donne l'échelle.
+		 * @ingroup NKXR
+		 */
 		struct NkArCalibrationBoard {
 			uint32 cols = 3;
 			uint32 rows = 3;
 			uint32 gridBits = 4;
 			int32 firstId = 100;
+
 			/// Côté du CARRÉ NOIR d'un marqueur, en mètres, tel qu'il est
 			/// affiché ou imprimé. C'est lui qui donne l'échelle.
 			float32 markerSizeMeters = 0.04f;
+
 			/// Distance entre les CENTRES de deux marqueurs voisins.
 			float32 spacingMeters = 0.06f;
 
-			/// Position du centre d'un marqueur dans le plan de la planche.
+			/**
+			 * @fn CenterOf
+			 * @brief Position du centre d'un marqueur dans le plan de la planche.
+			 * @param id Le code du marqueur.
+			 * @param outX Reçoit l'abscisse du centre, en mètres, origine au centre de la planche.
+			 * @param outY Reçoit l'ordonnée du centre, en mètres, vers le haut.
+			 * @return false si le marqueur n'appartient pas à la planche (sorties inchangées).
+			 */
 			bool CenterOf(int32 id, float32 &outX, float32 &outY) const;
 		};
 
 		// ── Résultat ─────────────────────────────────────────────────────────
+		/**
+		 * @struct NkArCalibrationResult
+		 * @brief Le résultat d'une calibration : intrinsèques résolues, nombre de vues utilisées, erreur moyenne de reprojection (pixels) et champ horizontal (degrés).
+		 * @ingroup NKXR
+		 */
 		struct NkArCalibrationResult {
 			bool valid = false;
 			NkArCameraIntrinsics intrinsics{};
 			uint32 viewsUsed = 0;
+
 			/// Erreur moyenne de reprojection, en pixels. C'est LE chiffre qui
 			/// dit si la calibration vaut quelque chose : sous un pixel, elle
 			/// est bonne ; au-delà de trois, quelque chose cloche (planche non
 			/// plane, vues trop semblables, détections fausses).
 			float32 reprojectionErrorPixels = 0.f;
+
 			/// Champ horizontal correspondant, en degrés — pour comparer d'un
 			/// coup d'œil à la valeur qu'on supposait.
 			float32 fovXDegrees = 0.f;
 		};
 
 		// ── Le calibrateur ───────────────────────────────────────────────────
+		/**
+		 * @class NkArCalibration
+		 * @brief Le calibrateur de caméra : il accumule des vues de la planche sous des angles différents et en résout les intrinsèques.
+		 *   Sans fichier : l'application range le résultat où elle veut.
+		 * @note Le détail : Docs/reference/fr/NKXR/NkArCalibration.md
+		 * @ingroup NKXR
+		 */
 		class NkArCalibration {
 			public:
+				/**
+				 * @fn Initialize
+				 * @brief Pose la planche et la taille des images, et oublie les vues déjà prises.
+				 * @param board La planche filmée.
+				 * @param imageWidth La largeur des images, en pixels.
+				 * @param imageHeight La hauteur des images, en pixels.
+				 */
 				void Initialize(const NkArCalibrationBoard &board, uint32 imageWidth, uint32 imageHeight);
+
+				/**
+				 * @fn Reset
+				 * @brief Oublie les vues déjà prises ; garde la planche et la taille des images.
+				 */
 				void Reset();
 
-				/// Ajoute une vue depuis les marqueurs détectés dans une image.
-				/// Rend false si la vue n'apporte rien (trop peu de marqueurs,
-				/// ou point de vue trop proche d'une vue déjà prise — deux vues
-				/// identiques donnent deux fois la même équation, donc aucune
-				/// information supplémentaire).
+				/**
+				 * @fn AddView
+				 * @brief Ajoute une vue depuis les marqueurs détectés dans une image.
+				 * Rend false si la vue n'apporte rien (trop peu de marqueurs,
+				 * ou point de vue trop proche d'une vue déjà prise — deux vues
+				 * identiques donnent deux fois la même équation, donc aucune
+				 * information supplémentaire).
+				 * @param detections Les marqueurs détectés dans l'image ; ceux qui n'appartiennent pas à la planche sont ignorés.
+				 * @return true si la vue est retenue ; false s'il y a moins de trois marqueurs de la planche, si la forme est trop proche d'une vue déjà prise, ou si l'homographie est dégénérée.
+				 */
 				bool AddView(const NkVector<NkArDetection> &detections);
 
-				uint32 GetViewCount() const { return uint32(mViews.Size()); }
-				/// Trois vues suffisent en théorie ; on en demande davantage,
-				/// car chacune est bruitée et la moyenne vaut mieux qu'un pari.
-				bool IsReady() const { return mViews.Size() >= mMinViews; }
+				/**
+				 * @fn GetViewCount
+				 * @brief Le nombre de vues retenues.
+				 * @return Le nombre de vues.
+				 */
+				uint32 GetViewCount() const {
+					return uint32(mViews.Size());
+				}
 
-				/// Résout la géométrie de l'objectif. À appeler quand IsReady().
+				/**
+				 * @fn IsReady
+				 * @brief Trois vues suffisent en théorie ; on en demande davantage,
+				 * car chacune est bruitée et la moyenne vaut mieux qu'un pari.
+				 * @return true dès que le nombre de vues retenues atteint le minimum demandé (6).
+				 */
+				bool IsReady() const {
+					return mViews.Size() >= mMinViews;
+				}
+
+				/**
+				 * @fn Solve
+				 * @brief Résout la géométrie de l'objectif. À appeler quand IsReady().
+				 * @return Le résultat ; valid = false s'il y a moins de trois vues ou si la solution n'est pas physique.
+				 */
 				NkArCalibrationResult Solve() const;
 
-				/// Supposer le centre optique AU MILIEU de l'image et ne
-				/// résoudre que les deux focales.
-				///
-				/// Ce n'est pas un renoncement, c'est le bon compromis. Avec une
-				/// planche plane et une poignée d'angles, le centre optique est
-				/// de loin le paramètre le plus mal contraint : mesuré sur le
-				/// téléphone de Rihen, il sortait à −186 pixels pour une image
-				/// large de 720 — une valeur qui n'a aucun sens physique et qui
-				/// empoisonne la pose. Un capteur de téléphone est centré à
-				/// quelques pour cent près ; supposer le centre coûte donc bien
-				/// moins que de le deviner mal.
-				/// À rouvrir le jour où l'on saura recueillir vingt vues
-				/// franchement inclinées.
-				void SetAssumeCenteredPrincipalPoint(bool centered) { mAssumeCentered = centered; }
+				/**
+				 * @fn SetAssumeCenteredPrincipalPoint
+				 * @brief Supposer le centre optique AU MILIEU de l'image et ne
+				 * résoudre que les deux focales (le défaut, et le bon compromis).
+				 * @note Pourquoi : Docs/reference/fr/NKXR/NkArCalibration.md.
+				 * @param centered true (défaut) : centre supposé au milieu, seules les focales sont résolues ; false : le centre est résolu aussi.
+				 */
+				void SetAssumeCenteredPrincipalPoint(bool centered) {
+					mAssumeCentered = centered;
+				}
 
 				// Volontairement SANS lecture ni écriture de fichier : un module
 				// de calcul géométrique n'a pas à connaître le disque, et NKXR ne
@@ -132,6 +198,7 @@ namespace nkentseu {
 				uint32 mWidth = 0;
 				uint32 mHeight = 0;
 				uint32 mMinViews = 6;
+
 				/// Différence minimale de FORME entre deux vues retenues, une fois
 				/// leur centre et leur échelle retirés.
 				///
@@ -148,8 +215,16 @@ namespace nkentseu {
 				bool mAssumeCentered = true;
 		};
 
-		/// Dessine la planche de calibration en niveaux de gris (255 = blanc).
-		/// L'appelant fournit un tampon de `outWidth * outHeight`.
+		/**
+		 * @fn NkArRenderCalibrationBoard
+		 * @brief Dessine la planche de calibration en niveaux de gris (255 = blanc).
+		 * L'appelant fournit un tampon de `outWidth * outHeight`.
+		 * @param board La planche à dessiner.
+		 * @param outGray Le tampon de outWidth × outHeight octets.
+		 * @param outWidth La largeur de l'image, en pixels (64 au moins).
+		 * @param outHeight La hauteur de l'image, en pixels (64 au moins).
+		 * @return false si le tampon est nul ou l'image trop petite.
+		 */
 		bool NkArRenderCalibrationBoard(const NkArCalibrationBoard &board, uint8 *outGray, uint32 outWidth,
 										uint32 outHeight);
 

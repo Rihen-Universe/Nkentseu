@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// tests/sonde_openxr_blend.cpp — demander au runtime OpenXR ce qu'il annonce,
+// tests/probe_openxr_blend.cpp — demander au runtime OpenXR ce qu'il annonce,
 // sans ouvrir de fenetre ni de renderer.
 //
 // ⚠️ C'EST UN INSTRUMENT, PAS UN PRODUIT, PAS UNE DEMO.
@@ -54,7 +54,7 @@
 // Construction (pas de bibliotheque a lier : le loader est ouvert dynamiquement,
 // comme le fait NkXrOpenXRBackend) :
 //   clang++ -std=c++17 -O2 -IExternals/Libs/NKOpenXR/include \
-//       Kernel/Runtime/NKXR/tests/sonde_openxr_blend.cpp -o /tmp/sonde_xr.exe
+//       Kernel/Runtime/NKXR/tests/probe_openxr_blend.cpp -o /tmp/probe_xr.exe
 // =============================================================================
 #define XR_USE_PLATFORM_WIN32
 #include <openxr/openxr.h>
@@ -74,6 +74,7 @@
 static HMODULE ChargerRuntimeActif(char *outPath, size_t cap) {
 	char manifeste[1024] = {};
 	DWORD taille = sizeof(manifeste);
+
 	// XR_RUNTIME_JSON prime sur le registre (comportement du loader Khronos).
 	const char *envJson = getenv("XR_RUNTIME_JSON");
 	if (envJson != nullptr && *envJson != '\0') {
@@ -89,6 +90,7 @@ static HMODULE ChargerRuntimeActif(char *outPath, size_t cap) {
 		printf("        manifeste illisible : %s\n", manifeste);
 		return nullptr;
 	}
+
 	char json[2048] = {};
 	const size_t lus = fread(json, 1, sizeof(json) - 1, f);
 	fclose(f);
@@ -99,20 +101,25 @@ static HMODULE ChargerRuntimeActif(char *outPath, size_t cap) {
 		printf("        library_path absent de %s\n", manifeste);
 		return nullptr;
 	}
+
 	const char *deb = strchr(cle + 14, '"');
 	if (deb == nullptr) {
 		return nullptr;
 	}
+
 	++deb;
 	char libPath[512] = {};
 	size_t n = 0;
+
 	// Les JSON Windows echappent les antislash : ".\\LibOVRRTImpl64_1.dll".
 	for (; *deb != '\0' && *deb != '"' && n + 1 < sizeof(libPath); ++deb) {
 		if (*deb == '\\' && *(deb + 1) == '\\') {
 			++deb;
 		}
+
 		libPath[n++] = *deb;
 	}
+
 	libPath[n] = '\0';
 
 	// Chemin relatif = relatif au DOSSIER du manifeste (spec loader).
@@ -129,11 +136,13 @@ static HMODULE ChargerRuntimeActif(char *outPath, size_t cap) {
 			snprintf(s + 1, sizeof(complet) - size_t(s + 1 - complet), "%s", libPath);
 		}
 	}
+
 	HMODULE lib = LoadLibraryA(complet);
 	if (lib == nullptr) {
 		printf("        chargement KO : %s (GetLastError=%lu)\n", complet, GetLastError());
 		return nullptr;
 	}
+
 	snprintf(outPath, cap, "%s", complet);
 	return lib;
 }
@@ -170,14 +179,17 @@ int main() {
 		snprintf(venuDe, sizeof(venuDe), "%s", override_);
 		printf("voie 1 — NK_XR_OPENXR_LOADER=%s : %s\n", override_, lib ? "charge" : "echec");
 	}
+
 	// Voie 2 : loader Khronos pose a cote de l'exe.
 	if (lib == nullptr) {
 		lib = LoadLibraryA("openxr_loader.dll");
 		printf("voie 2 — openxr_loader.dll : %s\n", lib ? "charge" : "absent");
 	}
+
 	if (lib != nullptr) {
 		getProc = PFN_xrGetInstanceProcAddr(GetProcAddress(lib, "xrGetInstanceProcAddr"));
 	}
+
 	// Voie 3 : negociation directe avec le runtime actif (registre Khronos).
 	// C'est CELLE-CI qui sert en pratique sur cette machine.
 	if (getProc == nullptr) {
@@ -185,6 +197,7 @@ int main() {
 			FreeLibrary(lib);
 			lib = nullptr;
 		}
+
 		lib = ChargerRuntimeActif(venuDe, sizeof(venuDe));
 		printf("voie 3 — runtime actif du registre : %s\n", lib ? venuDe : "indisponible");
 		if (lib != nullptr) {
@@ -198,6 +211,7 @@ int main() {
 				li.minInterfaceVersion = 1;
 				li.maxInterfaceVersion = XR_CURRENT_LOADER_RUNTIME_VERSION;
 				li.minApiVersion = XR_MAKE_VERSION(1, 0, 0);
+
 				// Tout 1.x, comme le backend : annoncer la version exacte de nos
 				// en-tetes a deja fait refuser le runtime Meta.
 				li.maxApiVersion = XR_MAKE_VERSION(1, 0xFFFF, 0xFFFFFFFFu);
@@ -215,10 +229,12 @@ int main() {
 			}
 		}
 	}
+
 	if (getProc == nullptr) {
 		printf("[ECHEC 1] ni loader, ni runtime actif negociable.\n");
 		return 1;
 	}
+
 	printf("point d'entree OpenXR obtenu depuis : %s\n\n", venuDe);
 
 	PFN_xrCreateInstance createInstance = nullptr;
@@ -231,7 +247,7 @@ int main() {
 	XrInstanceCreateInfo ci{};
 	ci.type = XR_TYPE_INSTANCE_CREATE_INFO;
 	ci.applicationInfo.apiVersion = XR_CURRENT_API_VERSION;
-	snprintf(ci.applicationInfo.applicationName, XR_MAX_APPLICATION_NAME_SIZE, "sonde_openxr_blend");
+	snprintf(ci.applicationInfo.applicationName, XR_MAX_APPLICATION_NAME_SIZE, "probe_openxr_blend");
 	ci.applicationInfo.applicationVersion = 1;
 
 	XrInstance instance = XR_NULL_HANDLE;
@@ -264,6 +280,7 @@ int main() {
 			for (uint32_t i = 0; i < cap; ++i) {
 				props[i].type = XR_TYPE_EXTENSION_PROPERTIES;
 			}
+
 			uint32_t ecrit = 0;
 			bool passthrough = false;
 			if (XR_SUCCEEDED(enumExt(nullptr, cap, &ecrit, props))) {
@@ -273,6 +290,7 @@ int main() {
 					}
 				}
 			}
+
 			printf("  XR_FB_passthrough : %s\n", passthrough ? "PRESENTE" : "ABSENTE");
 			printf("  (le passthrough exige en outre un APK autonome Quest, non produit ici)\n\n");
 		}
@@ -313,6 +331,7 @@ int main() {
 					break;
 				}
 			}
+
 			const XrEnvironmentBlendMode choisi = opaqueAnnonce ? XR_ENVIRONMENT_BLEND_MODE_OPAQUE : modes[0];
 			printf("\nregle rejouee -> mode soumis : %s\n", NomMode(choisi));
 			printf("  (OPAQUE annonce par le runtime : %s)\n", opaqueAnnonce ? "oui" : "NON");
@@ -325,6 +344,7 @@ int main() {
 					break;
 				}
 			}
+
 			if (!choisiEstAnnonce) {
 				printf("\n[ECHEC 4] le mode soumis n'est PAS dans la liste annoncee — "
 					   "soumission invalide au regard de la spec.\n");
@@ -338,6 +358,7 @@ int main() {
 	if (destroyInstance != nullptr) {
 		destroyInstance(instance);
 	}
+
 	FreeLibrary(lib);
 	printf("code de sortie : %d\n", code);
 	return code;

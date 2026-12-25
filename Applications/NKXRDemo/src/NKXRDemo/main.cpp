@@ -242,7 +242,7 @@ int nkmain(const NkEntryState &state) {
 	xrDesc.halfRate = false;      // le moteur tient ~70 i/s : pas de verrou
 	xrDesc.submitDepthLayer = true;
 	nkxr::NkXrApplyEnvOverrides(xrDesc);
-	const bool wantOpenXR = (xrDesc.backend == nkxr::NkXrBackendType::NK_XR_BACKEND_OPENXR);
+	const bool wantOpenXR = (xrDesc.backend == nkxr::NkXrBackendType::NK_XrBackendType_OpenXR);
 	// Le backend CHOISI est dit AVANT la création. Sans cette ligne, un journal
 	// qui commence par « système : NKXR Simulator » ne distingue pas « le casque
 	// a échoué » de « le casque n'a jamais été demandé » : le second n'écrit
@@ -353,7 +353,7 @@ int nkmain(const NkEntryState &state) {
 		if (wantOpenXR) {
 			logger.Warn("[NKXRDemo] OpenXR indisponible — repli sur le SIMULATEUR.");
 		}
-		xrDesc.backend = nkxr::NkXrBackendType::NK_XR_BACKEND_SIMULATOR;
+		xrDesc.backend = nkxr::NkXrBackendType::NK_XrBackendType_Simulator;
 		xrSession = nkxr::NkXrSession::Create(xrDesc);
 	}
 	if (xrSession == nullptr) {
@@ -519,13 +519,13 @@ int nkmain(const NkEntryState &state) {
 	// ── 4) Actions ────────────────────────────────────────────────────────────
 	nkxr::NkXrActionSet actions;
 	const nkxr::NkXrActionHandle actSelect = actions.CreateAction(
-		{ "selectionner", nkxr::NkXrActionType::NK_XR_ACTION_BOOL, nkxr::NkXrActionUsage::NK_XR_USAGE_SELECT });
+		{ "selectionner", nkxr::NkXrActionType::NK_XrActionType_Bool, nkxr::NkXrActionUsage::NK_XrActionUsage_Select });
 	const nkxr::NkXrActionHandle actAim = actions.CreateAction(
-		{ "viser", nkxr::NkXrActionType::NK_XR_ACTION_POSE, nkxr::NkXrActionUsage::NK_XR_USAGE_AIM_POSE });
+		{ "viser", nkxr::NkXrActionType::NK_XrActionType_Pose, nkxr::NkXrActionUsage::NK_XrActionUsage_Aim_Pose });
 	const nkxr::NkXrActionHandle actMove = actions.CreateAction(
-		{ "deplacer", nkxr::NkXrActionType::NK_XR_ACTION_VEC2, nkxr::NkXrActionUsage::NK_XR_USAGE_MOVE });
+		{ "deplacer", nkxr::NkXrActionType::NK_XrActionType_Vec2, nkxr::NkXrActionUsage::NK_XrActionUsage_Move });
 	const nkxr::NkXrActionHandle actHaptic = actions.CreateAction(
-		{ "vibrer", nkxr::NkXrActionType::NK_XR_ACTION_HAPTIC, nkxr::NkXrActionUsage::NK_XR_USAGE_HAPTIC });
+		{ "vibrer", nkxr::NkXrActionType::NK_XrActionType_Haptic, nkxr::NkXrActionUsage::NK_XrActionUsage_Haptic });
 	xrSession->AttachActionSet(actions);
 
 	// ── 5) Événements fenêtre ─────────────────────────────────────────────────
@@ -561,7 +561,7 @@ int nkmain(const NkEntryState &state) {
 	window.ClipMouseToClient(true);
 
 	// ── 6) Boucle principale ──────────────────────────────────────────────────
-	nkxr::NkXrSpace stageSpace(nkxr::NkXrSpaceType::NK_XR_SPACE_STAGE);
+	nkxr::NkXrSpace stageSpace(nkxr::NkXrSpaceType::NK_XrSpaceType_Stage);
 	uint64 frameIdx = 0;
 	bool sessionRunning = false;
 	// Mesure de cadence casque : les « déchirures » à basse cadence viennent
@@ -599,20 +599,20 @@ int nkmain(const NkEntryState &state) {
 		// La pompe d'événements XR : c'est ELLE qui pilote le cycle de vie.
 		nkxr::NkXrEvent xev;
 		while (xrSession->PollEvent(xev)) {
-			if (xev.type != nkxr::NkXrEventType::NK_XR_EVENT_STATE_CHANGED) {
+			if (xev.type != nkxr::NkXrEventType::NK_XrEventType_State_Changed) {
 				continue;
 			}
 			switch (xev.state) {
-				case nkxr::NkXrSessionState::NK_XR_STATE_READY: {
+				case nkxr::NkXrSessionState::NK_XrSessionState_Ready: {
 					sessionRunning = xrSession->Begin();
 					break;
 				}
-				case nkxr::NkXrSessionState::NK_XR_STATE_STOPPING: {
+				case nkxr::NkXrSessionState::NK_XrSessionState_Stopping: {
 					xrSession->End();
 					sessionRunning = false;
 					break;
 				}
-				case nkxr::NkXrSessionState::NK_XR_STATE_EXITING: {
+				case nkxr::NkXrSessionState::NK_XrSessionState_Exiting: {
 					running = false;
 					break;
 				}
@@ -764,7 +764,9 @@ int nkmain(const NkEntryState &state) {
 				NkSceneContext sctx;
 				sctx.camera = CameraFromXrView(views[e], worldOffset);
 				sctx.time = animTime;
-				sctx.ambientIntensity = 0.15f;
+				// Ancienne ligne (25/12) : champ déprécié, jamais lu par le moteur (voir NkSceneContext.h) ; l'écrire
+				// n'avait aucun effet et coûtait un avertissement. La passer par SetIBLStrength changerait l'image.
+				// sctx.ambientIntensity = 0.15f;
 				NkLightDesc sun;
 				sun.type = NkLightType::NK_DIRECTIONAL;
 				sun.direction = { -0.4f, -1.f, -0.3f };
@@ -893,7 +895,7 @@ int nkmain(const NkEntryState &state) {
 
 		// EndFrame TOUJOURS soumis (même sans rendu) : la boucle reste calée.
 		nkxr::NkXrLayerProjection projLayer;
-		projLayer.space = nkxr::NkXrSpaceType::NK_XR_SPACE_STAGE;
+		projLayer.space = nkxr::NkXrSpaceType::NK_XrSpaceType_Stage;
 		for (uint32 e = 0; e < nkxr::NK_XR_EYE_COUNT; ++e) {
 			projLayer.views[e].pose.position = views[e].position;
 			projLayer.views[e].pose.orientation = views[e].orientation;
@@ -921,7 +923,10 @@ int nkmain(const NkEntryState &state) {
 			if (elapsedSeconds < targetSeconds) {
 				NkChrono::SleepNanoseconds(int64((targetSeconds - elapsedSeconds) * 1e9));
 			}
-			frameLimiter.Reset();
+			// Ancienne ligne (25/12) : le temps écoulé que rend Reset() ([[nodiscard]]) était ignoré sans le dire
+			// (-Wunused-result). On ne veut que repartir de zéro : le retour est écarté exprès.
+			// frameLimiter.Reset();
+			(void)frameLimiter.Reset();
 		}
 
 		// Cadence réelle toutes les ~144 frames (2 s à 72 Hz) quand le casque

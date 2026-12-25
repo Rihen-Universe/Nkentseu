@@ -17,7 +17,7 @@
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
-#include "NKXR/NKIXrBackend.h"
+#include "NKXR/NkIXrBackend.h"
 
 #include <cstdlib>
 #include <cstring>
@@ -32,6 +32,7 @@ namespace nkentseu {
 				if (text == nullptr || *text == '\0') {
 					return false;
 				}
+
 				target = float32(atof(text));
 				return true;
 			}
@@ -41,6 +42,7 @@ namespace nkentseu {
 				if (text == nullptr || *text == '\0') {
 					return false;
 				}
+
 				// « 0 » ou « false » désarment ; toute autre valeur arme —
 				// y compris une variable définie à vide côté shell.
 				target = !(text[0] == '0' || strcmp(text, "false") == 0);
@@ -53,6 +55,7 @@ namespace nkentseu {
 				if (text == nullptr || *text == '\0') {
 					return 0;
 				}
+
 				uint32 count = 0;
 				const char *cursor = text;
 				while (count < maxCount) {
@@ -61,16 +64,19 @@ namespace nkentseu {
 					if (end == cursor) {
 						break;
 					}
+
 					out[count] = float32(value);
 					++count;
 					cursor = end;
 					while (*cursor == ',' || *cursor == ' ') {
 						++cursor;
 					}
+
 					if (*cursor == '\0') {
 						break;
 					}
 				}
+
 				return count;
 			}
 
@@ -79,8 +85,9 @@ namespace nkentseu {
 		void NkXrApplyEnvOverrides(NkXrSessionDesc &desc) {
 			const char *backend = getenv("NK_XR_BACKEND");
 			if (backend != nullptr && strcmp(backend, "openxr") == 0) {
-				desc.backend = NkXrBackendType::NK_XR_BACKEND_OPENXR;
+				desc.backend = NkXrBackendType::NK_XrBackendType_OpenXR;
 			}
+
 			EnvFloat("NK_XR_RENDER_SCALE", desc.renderScale);
 			EnvBool("NK_XR_HALF_RATE", desc.halfRate);
 			EnvBool("NK_XR_DEPTH_LAYER", desc.submitDepthLayer);
@@ -100,6 +107,7 @@ namespace nkentseu {
 				desc.simulator.pitchDegrees = pose[1];
 				desc.simulator.position = NkVec3f(pose[2], pose[3], pose[4]);
 			}
+
 			float32 fovDeg[4]{};
 			if (EnvFloatList("NK_XR_SIM_FOV", fovDeg, 4u) == 4u) {
 				desc.simulator.fovOverride = true;
@@ -109,6 +117,7 @@ namespace nkentseu {
 				desc.simulator.fov.angleUp = fovDeg[2] * toRad;
 				desc.simulator.fov.angleDown = fovDeg[3] * toRad;
 			}
+
 			EnvFloat("NK_XR_SIM_EYE_HEIGHT", desc.simulator.eyeHeightMeters);
 			EnvFloat("NK_XR_SIM_SPEED", desc.simulator.moveSpeed);
 			EnvFloat("NK_XR_SIM_HZ", desc.simulator.displayHz);

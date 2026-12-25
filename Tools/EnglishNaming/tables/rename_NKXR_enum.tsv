@@ -1,0 +1,42 @@
+module	kind	old_name	new_name	scope	note
+NKXR	enumerator	nkentseu::xr::NkArAnchorMode::NK_AR_ANCHOR_TRACKED	NK_ArAnchorMode_Tracked		préfixe commun retiré : AR_Anchor
+NKXR	enumerator	nkentseu::xr::NkArAnchorMode::NK_AR_ANCHOR_PERSISTENT	NK_ArAnchorMode_Persistent		préfixe commun retiré : AR_Anchor
+NKXR	enumerator	nkentseu::xr::NkArImageFormat::NK_AR_GRAY8	NK_ArImageFormat_Gray_8		préfixe commun retiré : AR
+NKXR	enumerator	nkentseu::xr::NkArImageFormat::NK_AR_RGBA8	NK_ArImageFormat_RGBA8		préfixe commun retiré : AR
+NKXR	enumerator	nkentseu::xr::NkArImageFormat::NK_AR_BGRA8	NK_ArImageFormat_BGRA8		préfixe commun retiré : AR
+NKXR	enumerator	nkentseu::xr::NkXrBackendType::NK_XR_BACKEND_SIMULATOR	NK_XrBackendType_Simulator		préfixe commun retiré : XR_Backend
+NKXR	enumerator	nkentseu::xr::NkXrBackendType::NK_XR_BACKEND_OPENXR	NK_XrBackendType_OpenXR		préfixe commun retiré : XR_Backend
+NKXR	enumerator	nkentseu::xr::NkXrActionType::NK_XR_ACTION_BOOL	NK_XrActionType_Bool		préfixe commun retiré : XR_Action
+NKXR	enumerator	nkentseu::xr::NkXrActionType::NK_XR_ACTION_FLOAT	NK_XrActionType_Float		préfixe commun retiré : XR_Action
+NKXR	enumerator	nkentseu::xr::NkXrActionType::NK_XR_ACTION_VEC2	NK_XrActionType_Vec2		préfixe commun retiré : XR_Action
+NKXR	enumerator	nkentseu::xr::NkXrActionType::NK_XR_ACTION_POSE	NK_XrActionType_Pose		préfixe commun retiré : XR_Action
+NKXR	enumerator	nkentseu::xr::NkXrActionType::NK_XR_ACTION_HAPTIC	NK_XrActionType_Haptic		préfixe commun retiré : XR_Action
+NKXR	enumerator	nkentseu::xr::NkXrActionUsage::NK_XR_USAGE_SELECT	NK_XrActionUsage_Select		préfixe commun retiré : XR_Usage
+NKXR	enumerator	nkentseu::xr::NkXrActionUsage::NK_XR_USAGE_GRAB	NK_XrActionUsage_Grab		préfixe commun retiré : XR_Usage
+NKXR	enumerator	nkentseu::xr::NkXrActionUsage::NK_XR_USAGE_MENU	NK_XrActionUsage_Menu		préfixe commun retiré : XR_Usage
+NKXR	enumerator	nkentseu::xr::NkXrActionUsage::NK_XR_USAGE_MOVE	NK_XrActionUsage_Move		préfixe commun retiré : XR_Usage
+NKXR	enumerator	nkentseu::xr::NkXrActionUsage::NK_XR_USAGE_AIM_POSE	NK_XrActionUsage_Aim_Pose		préfixe commun retiré : XR_Usage
+NKXR	enumerator	nkentseu::xr::NkXrActionUsage::NK_XR_USAGE_GRIP_POSE	NK_XrActionUsage_Grip_Pose		préfixe commun retiré : XR_Usage
+NKXR	enumerator	nkentseu::xr::NkXrActionUsage::NK_XR_USAGE_HAPTIC	NK_XrActionUsage_Haptic		préfixe commun retiré : XR_Usage
+NKXR	enumerator	nkentseu::xr::NkXrActionUsage::NK_XR_USAGE_SELECT_LEFT	NK_XrActionUsage_Select_Left		préfixe commun retiré : XR_Usage
+NKXR	enumerator	nkentseu::xr::NkXrActionUsage::NK_XR_USAGE_GRAB_LEFT	NK_XrActionUsage_Grab_Left		préfixe commun retiré : XR_Usage
+NKXR	enumerator	nkentseu::xr::NkXrActionUsage::NK_XR_USAGE_AIM_POSE_LEFT	NK_XrActionUsage_Aim_Pose_Left		préfixe commun retiré : XR_Usage
+NKXR	enumerator	nkentseu::xr::NkXrActionUsage::NK_XR_USAGE_GRIP_POSE_LEFT	NK_XrActionUsage_Grip_Pose_Left		préfixe commun retiré : XR_Usage
+NKXR	enumerator	nkentseu::xr::NkXrActionUsage::NK_XR_USAGE_HAPTIC_LEFT	NK_XrActionUsage_Haptic_Left		préfixe commun retiré : XR_Usage
+NKXR	enumerator	nkentseu::xr::NkXrActionUsage::NK_XR_USAGE_MOVE_RIGHT	NK_XrActionUsage_Move_Right		préfixe commun retiré : XR_Usage
+NKXR	enumerator	nkentseu::xr::NkXrHandSide::NK_XR_HAND_LEFT	NK_XrHandSide_Left		préfixe commun retiré : XR_Hand
+NKXR	enumerator	nkentseu::xr::NkXrHandSide::NK_XR_HAND_RIGHT	NK_XrHandSide_Right		préfixe commun retiré : XR_Hand
+NKXR	enumerator	nkentseu::xr::NkXrEventType::NK_XR_EVENT_NONE	NK_XrEventType_None		préfixe commun retiré : XR_Event
+NKXR	enumerator	nkentseu::xr::NkXrEventType::NK_XR_EVENT_STATE_CHANGED	NK_XrEventType_State_Changed		préfixe commun retiré : XR_Event
+NKXR	enumerator	nkentseu::xr::NkXrEye::NK_XR_EYE_LEFT	NK_XrEye_Left		
+NKXR	enumerator	nkentseu::xr::NkXrEye::NK_XR_EYE_RIGHT	NK_XrEye_Right		
+NKXR	enumerator	nkentseu::xr::NkXrSessionState::NK_XR_STATE_IDLE	NK_XrSessionState_Idle		préfixe commun retiré : XR_State
+NKXR	enumerator	nkentseu::xr::NkXrSessionState::NK_XR_STATE_READY	NK_XrSessionState_Ready		préfixe commun retiré : XR_State
+NKXR	enumerator	nkentseu::xr::NkXrSessionState::NK_XR_STATE_SYNCHRONIZED	NK_XrSessionState_Synchronized		préfixe commun retiré : XR_State
+NKXR	enumerator	nkentseu::xr::NkXrSessionState::NK_XR_STATE_VISIBLE	NK_XrSessionState_Visible		préfixe commun retiré : XR_State
+NKXR	enumerator	nkentseu::xr::NkXrSessionState::NK_XR_STATE_FOCUSED	NK_XrSessionState_Focused		préfixe commun retiré : XR_State
+NKXR	enumerator	nkentseu::xr::NkXrSessionState::NK_XR_STATE_STOPPING	NK_XrSessionState_Stopping		préfixe commun retiré : XR_State
+NKXR	enumerator	nkentseu::xr::NkXrSessionState::NK_XR_STATE_EXITING	NK_XrSessionState_Exiting		préfixe commun retiré : XR_State
+NKXR	enumerator	nkentseu::xr::NkXrSpaceType::NK_XR_SPACE_VIEW	NK_XrSpaceType_View		préfixe commun retiré : XR_Space
+NKXR	enumerator	nkentseu::xr::NkXrSpaceType::NK_XR_SPACE_LOCAL	NK_XrSpaceType_Local		préfixe commun retiré : XR_Space
+NKXR	enumerator	nkentseu::xr::NkXrSpaceType::NK_XR_SPACE_STAGE	NK_XrSpaceType_Stage		préfixe commun retiré : XR_Space

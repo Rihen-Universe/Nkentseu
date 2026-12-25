@@ -596,7 +596,7 @@ int nkmain(const NkEntryState &state) {
 		// ensuite en place — on peut ranger la carte. C'est le modele
 		// « carte -> systeme solaire ». Valable camera FIXE (poste, borne).
 		if (NkFlag("NK_AR_ANCHOR")) {
-			arCfg.anchorMode = nkxr::NkArAnchorMode::NK_AR_ANCHOR_PERSISTENT;
+			arCfg.anchorMode = nkxr::NkArAnchorMode::NK_ArAnchorMode_Persistent;
 		}
 	}
 	// Le MONDE : repere commun, stable, independant de la camera. Les objets y
@@ -1006,7 +1006,7 @@ int nkmain(const NkEntryState &state) {
 		const bool analyze = newFrame && !waitingForCamera;
 		if (analyze) {
 			visible = arSession.ProcessFrame(frameRGBA, arWidth, arHeight, arWidth * 4u,
-											 nkxr::NkArImageFormat::NK_AR_RGBA8);
+											 nkxr::NkArImageFormat::NK_ArImageFormat_RGBA8);
 		}
 		renderer->GetTextures()->Update(videoTex, frameRGBA, arWidth * 4u);
 		// Le monde se met à jour APRÈS la détection : il en tire la pose de la
@@ -1124,7 +1124,9 @@ int nkmain(const NkEntryState &state) {
 		NkSceneContext sctx;
 		sctx.camera = NkCamera3D(camData);
 		sctx.time = total;
-		sctx.ambientIntensity = 0.45f;
+		// Ancienne ligne (25/12) : champ déprécié, jamais lu par le moteur (voir NkSceneContext.h) ; l'écrire
+		// n'avait aucun effet et coûtait un avertissement. La passer par SetIBLStrength changerait l'image.
+		// sctx.ambientIntensity = 0.45f;
 		NkLightDesc key;
 		key.type = NkLightType::NK_DIRECTIONAL;
 		key.direction = { -0.3f, -0.7f, -0.6f };

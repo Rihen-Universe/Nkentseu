@@ -1,3 +1,9 @@
+/**
+ * @file NkArImu.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief La centrale inertielle : la rotation de l'appareil par ses capteurs (Android).
+ * @ingroup NKXR
+ */
 //
 // NkArImu.h
 // =============================================================================
@@ -37,12 +43,19 @@
 namespace nkentseu {
 	namespace xr {
 
+		/**
+		 * @struct NkArImuSample
+		 * @brief Ce que rend la centrale inertielle à chaque lecture : l'incrément de rotation et la direction de la pesanteur, dans le repère de l'appareil.
+		 * @ingroup NKXR
+		 */
 		struct NkArImuSample {
 			bool valid = false;
+
 			/// Rotation accumulée depuis la dernière lecture, dans le repère de
 			/// l'appareil. C'est un INCRÉMENT : l'appelant le compose, il ne le
 			/// remplace pas.
 			NkQuatf deltaRotation{};
+
 			/// Direction de la pesanteur dans le repère de l'appareil, normalisée.
 			/// Utile telle quelle : elle dit où est le bas, donc l'inclinaison
 			/// réelle de l'appareil, sans aucune image.
@@ -55,16 +68,45 @@ namespace nkentseu {
 		// Implémentée sur Android (ASensorManager) ; ailleurs, elle rend
 		// poliment « pas disponible » — une application peut donc l'appeler
 		// partout sans se garder elle-même.
+		/**
+		 * @class NkArImu
+		 * @brief La centrale inertielle : la rotation de l'appareil mesurée par ses capteurs (gyroscope, accéléromètre), pas par l'image.
+		 *   Sur Android seulement (ASensorManager) ; ailleurs elle rend « pas disponible ». Ne donne PAS la translation.
+		 * @note Le détail : Docs/reference/fr/NKXR/NkArImu.md
+		 * @ingroup NKXR
+		 */
 		class NkArImu {
 			public:
+				/**
+				 * @fn Initialize
+				 * @brief Ouvre les capteurs (gyroscope, accéléromètre) et leur file d'événements sur le fil appelant.
+				 * @return false hors d'Android, ou si l'appareil n'a ni gyroscope ni accéléromètre, ou si la file est refusée (journalisé).
+				 */
 				bool Initialize();
-				void Shutdown();
-				bool IsAvailable() const { return mAvailable; }
 
-				/// Consomme les mesures arrivées depuis l'appel précédent et rend
-				/// la rotation cumulée sur cet intervalle. À appeler une fois par
-				/// image : les mesures arrivent beaucoup plus vite que les images,
-				/// et les cumuler ici évite d'en perdre.
+				/**
+				 * @fn Shutdown
+				 * @brief Ferme les capteurs et la file ; la centrale n'est plus disponible.
+				 */
+				void Shutdown();
+
+				/**
+				 * @fn IsAvailable
+				 * @brief Dit si la centrale a été ouverte avec succès.
+				 * @return true après un Initialize réussi et avant Shutdown.
+				 */
+				bool IsAvailable() const {
+					return mAvailable;
+				}
+
+				/**
+				 * @fn Poll
+				 * @brief Consomme les mesures arrivées depuis l'appel précédent et rend
+				 * la rotation cumulée sur cet intervalle. À appeler une fois par
+				 * image : les mesures arrivent beaucoup plus vite que les images,
+				 * et les cumuler ici évite d'en perdre.
+				 * @return Les mesures cumulées ; valid = false si la centrale n'est pas disponible ou si aucune mesure n'est arrivée.
+				 */
 				NkArImuSample Poll();
 
 			private:

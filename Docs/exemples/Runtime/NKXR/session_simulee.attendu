@@ -1,0 +1,5 @@
+systeme : NKXR Simulator
+demarree : oui ; 4 changements d'etat ; etat final 4
+frame : attendue oui, ouverte oui, vues oui, soumise oui
+oeil gauche x -32 mm, oeil droit x 32 mm, hauteur 1700 mm
+terminee : oui ; pointeur remis a zero : oui

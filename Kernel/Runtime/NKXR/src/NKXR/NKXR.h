@@ -1,4 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NKXR.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief L'en-tête unique du runtime VR, AR et XR de Nkentseu : session, poses, espaces, swapchains, couches, actions, backends.
+ * @defgroup NKXR NKXR : réalité virtuelle et augmentée
+ *   Le runtime XR de Nkentseu, sans bibliothèque standard : un simulateur de casque sur ordinateur, OpenXR pour les vrais casques, et l'AR par marqueurs.
+ * @ingroup NKXR
+ */
 #pragma once
 // =============================================================================
 // NKXR.h — Include unique du runtime VR/AR/XR de Nkentseu (ZÉRO STL).
@@ -16,5 +24,5 @@
 #include "NKXR/NkXrSwapchain.h"
 #include "NKXR/NkXrLayer.h"
 #include "NKXR/NkXrInput.h"
-#include "NKXR/NKIXrBackend.h"
+#include "NKXR/NkIXrBackend.h"
 #include "NKXR/NkXrSession.h"

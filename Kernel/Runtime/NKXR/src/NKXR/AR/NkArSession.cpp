@@ -30,6 +30,7 @@ namespace nkentseu {
 			if (imageWidth < 16u || imageHeight < 16u) {
 				return false;
 			}
+
 			mConfig = config;
 			mWidth = imageWidth;
 			mHeight = imageHeight;
@@ -46,6 +47,7 @@ namespace nkentseu {
 							 "(fx=%.1f) — distances approximatives.\n",
 							 config.fallbackFovXDegrees, mIntrinsics.fx);
 			}
+
 			return true;
 		}
 
@@ -64,6 +66,7 @@ namespace nkentseu {
 					return &mTracked[i];
 				}
 			}
+
 			return nullptr;
 		}
 
@@ -75,6 +78,7 @@ namespace nkentseu {
 					return true;
 				}
 			}
+
 			return false;
 		}
 
@@ -87,8 +91,9 @@ namespace nkentseu {
 			if (pixels == nullptr || width != mWidth || height != mHeight) {
 				return 0;
 			}
+
 			if (stride == 0u) {
-				stride = width * ((format == NkArImageFormat::NK_AR_GRAY8) ? 1u : 4u);
+				stride = width * ((format == NkArImageFormat::NK_ArImageFormat_Gray_8) ? 1u : 4u);
 			}
 
 			// ── Conversion en niveaux de gris ────────────────────────────────
@@ -96,19 +101,19 @@ namespace nkentseu {
 				const uint8 *row = pixels + nk_size(y) * stride;
 				uint8 *dst = &mGray[nk_size(y) * width];
 				switch (format) {
-					case NkArImageFormat::NK_AR_GRAY8: {
+					case NkArImageFormat::NK_ArImageFormat_Gray_8: {
 						for (uint32 x = 0; x < width; ++x) {
 							dst[x] = row[x];
 						}
 						break;
 					}
-					case NkArImageFormat::NK_AR_RGBA8: {
+					case NkArImageFormat::NK_ArImageFormat_RGBA8: {
 						for (uint32 x = 0; x < width; ++x) {
 							dst[x] = Luminance(row[x * 4u + 0u], row[x * 4u + 1u], row[x * 4u + 2u]);
 						}
 						break;
 					}
-					case NkArImageFormat::NK_AR_BGRA8: {
+					case NkArImageFormat::NK_ArImageFormat_BGRA8: {
 						for (uint32 x = 0; x < width; ++x) {
 							dst[x] = Luminance(row[x * 4u + 2u], row[x * 4u + 1u], row[x * 4u + 0u]);
 						}
@@ -132,6 +137,7 @@ namespace nkentseu {
 				if (!NkArPoseFromDetection(detection, mConfig.markerSizeMeters, mIntrinsics, pose)) {
 					continue;
 				}
+
 				++visible;
 
 				// Appariement par IDENTIFIANT : c'est ce que le marqueur porte
@@ -144,6 +150,7 @@ namespace nkentseu {
 						break;
 					}
 				}
+
 				if (tracked == nullptr) {
 					NkArTrackedMarker fresh;
 					fresh.id = detection.id;
@@ -190,6 +197,7 @@ namespace nkentseu {
 						const float32 angle = 2.f * math::NkAcos(math::NkClamp(dot, 0.f, 1.f));
 						const float32 turn = math::NkClamp(angle / mConfig.turnReferenceRadians, 0.f, 1.f);
 						const float32 adaptiveRot = alpha * (1.f - turn);
+
 						// Slerp et non interpolation composante par composante :
 						// sur les quaternions, la seconde raccourcit les
 						// rotations et fait « accélérer » l'objet au passage.
@@ -198,9 +206,11 @@ namespace nkentseu {
 						tracked->pose.orientation = tracked->pose.orientation.Normalized();
 					}
 				}
+
 				for (uint32 c = 0; c < 4u; ++c) {
 					tracked->corners[c] = detection.corners[c];
 				}
+
 				tracked->visibleThisFrame = true;
 				tracked->framesSinceSeen = 0;
 				++tracked->framesTracked;
@@ -210,9 +220,10 @@ namespace nkentseu {
 			// En mode ANCRÉ, on n'oublie JAMAIS de soi-même : c'est
 			// l'application qui décide, par Forget(). Une scène posée ne doit
 			// pas s'évaporer parce que la carte a été rangée.
-			if (mConfig.anchorMode == NkArAnchorMode::NK_AR_ANCHOR_PERSISTENT) {
+			if (mConfig.anchorMode == NkArAnchorMode::NK_ArAnchorMode_Persistent) {
 				return visible;
 			}
+
 			for (nk_size i = mTracked.Size(); i > 0; --i) {
 				const nk_size index = i - 1u;
 				if (mTracked[index].framesSinceSeen > mConfig.lostToleranceFrames) {
@@ -220,6 +231,7 @@ namespace nkentseu {
 					mTracked.PopBack();
 				}
 			}
+
 			return visible;
 		}
 

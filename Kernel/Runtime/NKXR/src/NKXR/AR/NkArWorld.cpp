@@ -38,12 +38,15 @@ namespace nkentseu {
 			if (!mHasOrigin) {
 				return 0.f;
 			}
+
 			if (mConfig.maxBlindFrames == 0u || mBlindFrames == 0u) {
 				return 1.f;
 			}
+
 			if (mBlindFrames >= mConfig.maxBlindFrames) {
 				return 0.f;
 			}
+
 			return 1.f - float32(mBlindFrames) / float32(mConfig.maxBlindFrames);
 		}
 
@@ -51,9 +54,11 @@ namespace nkentseu {
 			if (!mHasOrigin) {
 				return false;
 			}
+
 			if (mConfig.maxBlindFrames == 0u) {
 				return true; // l'application assume la dérive
 			}
+
 			return mBlindFrames < mConfig.maxBlindFrames;
 		}
 
@@ -63,6 +68,7 @@ namespace nkentseu {
 					return &mMap[i];
 				}
 			}
+
 			return nullptr;
 		}
 
@@ -80,10 +86,12 @@ namespace nkentseu {
 				if (!mImuReady) {
 					mImuReady = mImu.Initialize();
 				}
+
 				if (mImu.IsAvailable()) {
 					imu = mImu.Poll();
 				}
 			}
+
 			const NkVector<NkArTrackedMarker> &tracked = session.GetTracked();
 
 			// ── 0) Mesurer le mouvement de l'image, à CHAQUE image ───────────
@@ -108,6 +116,7 @@ namespace nkentseu {
 					if (!tracked[i].visibleThisFrame || tracked[i].framesTracked < mConfig.minFramesToTrust) {
 						continue;
 					}
+
 					NkArMapEntry origin;
 					origin.id = tracked[i].id;
 					origin.poseInWorld = NkXrPose::Identity();
@@ -119,6 +128,7 @@ namespace nkentseu {
 					break;
 				}
 			}
+
 			if (!mHasOrigin) {
 				++mFramesSinceLocalized;
 				return false;
@@ -137,15 +147,18 @@ namespace nkentseu {
 				if (!tracked[i].visibleThisFrame) {
 					continue;
 				}
+
 				const NkArMapEntry *entry = FindMapEntry(tracked[i].id);
 				if (entry == nullptr) {
 					continue;
 				}
+
 				if (best == nullptr || tracked[i].pose.position.LenSq() < best->pose.position.LenSq()) {
 					best = &tracked[i];
 					bestEntry = entry;
 				}
 			}
+
 			if (best != nullptr) {
 				mCameraInWorld = bestEntry->poseInWorld * best->pose.Inverted();
 				mLocalizedThisFrame = true;
@@ -155,6 +168,7 @@ namespace nkentseu {
 			}
 			else {
 				++mFramesSinceLocalized;
+
 				// ── 2bis) Aucun marqueur : entretenir la pose par l'image ────
 				// La rotation mesurée est exprimée dans le repère de l'objectif,
 				// donc elle se compose À DROITE de l'orientation courante. La
@@ -179,6 +193,7 @@ namespace nkentseu {
 					mBlindFrames = 0;
 					return false; // pas localisé par marqueur, mais la pose est ENTRETENUE
 				}
+
 				const bool alive = mLastFlow.inliers > 0;
 				const bool trusted = mLastFlow.valid && mLastFlow.residualPixels <= mConfig.maxFlowResidualPixels;
 				if (mConfig.trackByImage && alive) {
@@ -188,6 +203,7 @@ namespace nkentseu {
 				else {
 					++mBlindFrames;
 				}
+
 				if (mConfig.trackByImage && trusted) {
 					const NkQuatf delta = NkQuatf::RotateZ(math::NkAngle::FromRad(mLastFlow.rollRad)) *
 										  NkQuatf::RotateY(math::NkAngle::FromRad(mLastFlow.yawRad)) *
@@ -210,12 +226,14 @@ namespace nkentseu {
 					if (!marker.visibleThisFrame || FindMapEntry(marker.id) != nullptr) {
 						continue;
 					}
+
 					// Même exigence que pour l'origine : une détection fugace
 					// n'entre pas dans la carte. Elle y resterait, et tout ce
 					// qu'on poserait ensuite hériterait de son erreur.
 					if (marker.framesTracked < mConfig.minFramesToTrust) {
 						continue;
 					}
+
 					NkArMapEntry entry;
 					entry.id = marker.id;
 					entry.poseInWorld = mCameraInWorld * marker.pose;
@@ -225,6 +243,7 @@ namespace nkentseu {
 								 uint32(mMap.Size()));
 				}
 			}
+
 			return mLocalizedThisFrame;
 		}
 
@@ -241,6 +260,7 @@ namespace nkentseu {
 			if (!mHasOrigin) {
 				return 0; // sans monde, « devant » ne veut rien dire
 			}
+
 			// « Devant » = -Z dans le repère caméra, transporté dans le monde.
 			NkXrPose local;
 			local.position = NkVec3f(0.f, 0.f, -metersAhead);
@@ -255,6 +275,7 @@ namespace nkentseu {
 					return true;
 				}
 			}
+
 			return false;
 		}
 
@@ -270,6 +291,7 @@ namespace nkentseu {
 			if (!IsPoseUsable()) {
 				return false;
 			}
+
 			// Le passage inverse : du monde vers l'objectif. La pose de caméra
 			// utilisée peut dater (aucun marqueur en vue) — c'est délibéré, et
 			// c'est à l'appelant de le DIRE à l'utilisateur via IsLocalizedNow().
@@ -283,6 +305,7 @@ namespace nkentseu {
 					return ToCamera(mAnchors[i].poseInWorld, outPose);
 				}
 			}
+
 			return false;
 		}
 

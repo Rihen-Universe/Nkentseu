@@ -40,29 +40,35 @@ namespace nkentseu {
 				logger.Warn("[NkArImu] Gestionnaire de capteurs indisponible.\n");
 				return false;
 			}
+
 			const ASensor *gyro = ASensorManager_getDefaultSensor(manager, ASENSOR_TYPE_GYROSCOPE);
 			const ASensor *accel = ASensorManager_getDefaultSensor(manager, ASENSOR_TYPE_ACCELEROMETER);
 			if (gyro == nullptr && accel == nullptr) {
 				logger.Warn("[NkArImu] Ni gyroscope ni accelerometre sur cet appareil.\n");
 				return false;
 			}
+
 			ALooper *looper = ALooper_forThread();
 			if (looper == nullptr) {
 				looper = ALooper_prepare(ALOOPER_PREPARE_ALLOW_NON_CALLBACKS);
 			}
+
 			ASensorEventQueue *queue = ASensorManager_createEventQueue(manager, looper, kLooperId, nullptr, nullptr);
 			if (queue == nullptr) {
 				logger.Warn("[NkArImu] Creation de la file d'evenements refusee.\n");
 				return false;
 			}
+
 			if (gyro != nullptr) {
 				ASensorEventQueue_enableSensor(queue, gyro);
 				ASensorEventQueue_setEventRate(queue, gyro, kSamplingPeriodUs);
 			}
+
 			if (accel != nullptr) {
 				ASensorEventQueue_enableSensor(queue, accel);
 				ASensorEventQueue_setEventRate(queue, accel, kSamplingPeriodUs);
 			}
+
 			mManager = manager;
 			mQueue = queue;
 			mGyro = gyro;
@@ -80,11 +86,14 @@ namespace nkentseu {
 				if (mGyro != nullptr) {
 					ASensorEventQueue_disableSensor(queue, static_cast<const ASensor *>(mGyro));
 				}
+
 				if (mAccel != nullptr) {
 					ASensorEventQueue_disableSensor(queue, static_cast<const ASensor *>(mAccel));
 				}
+
 				ASensorManager_destroyEventQueue(static_cast<ASensorManager *>(mManager), queue);
 			}
+
 			mManager = nullptr;
 			mQueue = nullptr;
 			mGyro = nullptr;
@@ -97,6 +106,7 @@ namespace nkentseu {
 			if (!mAvailable || mQueue == nullptr) {
 				return out;
 			}
+
 			ASensorEventQueue *queue = static_cast<ASensorEventQueue *>(mQueue);
 			ASensorEvent event;
 			NkVec3f angle(0.f, 0.f, 0.f);
@@ -109,6 +119,7 @@ namespace nkentseu {
 					// gigue de la boucle de rendu dans une mesure qui n'en a pas.
 					if (mLastTimestamp != 0) {
 						const float32 dt = float32(double(event.timestamp - mLastTimestamp) * 1e-9);
+
 						// Un intervalle absurde (mise en veille, capteur relancé)
 						// ne doit pas se traduire par un bond de rotation.
 						if (dt > 0.f && dt < 0.2f) {
@@ -118,6 +129,7 @@ namespace nkentseu {
 							++out.samples;
 						}
 					}
+
 					mLastTimestamp = event.timestamp;
 				}
 				else if (event.type == ASENSOR_TYPE_ACCELEROMETER) {
@@ -133,6 +145,7 @@ namespace nkentseu {
 					}
 				}
 			}
+
 			if (out.samples > 0) {
 				// Petits angles : composer trois rotations d'axes séparés est
 				// exact au second ordre près, et c'est très en deçà du bruit du
@@ -146,6 +159,7 @@ namespace nkentseu {
 			else if (out.hasGravity) {
 				out.valid = true;
 			}
+
 			return out;
 		}
 

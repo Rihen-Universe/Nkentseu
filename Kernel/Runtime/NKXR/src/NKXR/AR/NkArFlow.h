@@ -1,3 +1,9 @@
+/**
+ * @file NkArFlow.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le suivi de la rotation de la caméra par l'image, quand aucun marqueur n'est visible.
+ * @ingroup NKXR
+ */
 //
 // NkArFlow.h
 // =============================================================================
@@ -47,6 +53,12 @@ namespace nkentseu {
 	namespace xr {
 
 		// ── Le mouvement estimé entre deux images ────────────────────────────
+		/**
+		 * @struct NkArFlowResult
+		 * @brief La rotation de la caméra estimée entre l'image de référence et l'image courante, avec ses mesures de qualité.
+		 *   Angles en radians ; valid = false : trop peu de points fiables, ne rien conclure.
+		 * @ingroup NKXR
+		 */
 		struct NkArFlowResult {
 			bool valid = false;      ///< false = trop peu de points fiables : ne rien conclure.
 			float32 yawRad = 0.f;    ///< Rotation autour de +Y (haut) : tourner à gauche > 0.
@@ -56,16 +68,24 @@ namespace nkentseu {
 			uint32 candidates = 0;   ///< Points assez texturés pour être suivis.
 			uint32 ambiguous = 0;    ///< Points ÉCARTÉS faute d'un pic net (voir plus bas).
 			float32 residualPixels = 0.f; ///< Écart moyen restant : la qualité de l'ajustement.
+
 			// Glissement médian observé, en pixels. Grand ET mal ajusté = la
 			// scène a probablement changé (objet qui passe, lumière) plutôt que
 			// la caméra : l'appelant peut refuser d'y croire.
 			float32 medianShiftPixels = 0.f;
 		};
 
+		/**
+		 * @struct NkArFlowConfig
+		 * @brief Les réglages du suivi par l'image : grille de sélection, vignettes, rayon de recherche, seuils de relief et d'ambiguïté, image de référence.
+		 *   Distances en pixels ; les valeurs par défaut sont celles mesurées par tests/bench_ar_flow.cpp.
+		 * @ingroup NKXR
+		 */
 		struct NkArFlowConfig {
 			uint32 cellsX = 10;         ///< Grille de sélection : un point fort par case,
 			uint32 cellsY = 8;          ///< pour couvrir l'image au lieu de s'agglutiner.
 			uint32 patchRadius = 5;     ///< Demi-côté de la vignette comparée (11×11).
+
 			// Déplacement maximal cherché, en pixels. Au-delà, un mouvement vif
 			// sort de la fenêtre et le suivi s'accrocherait à un mauvais minimum :
 			// il croirait que RIEN n'a bougé, ce qui est pire que d'avouer son
@@ -87,17 +107,21 @@ namespace nkentseu {
 			// jusqu'à 32 px (1,99°), **aucun point retenu dès 48 px**. Bande
 			// utile constatée : 0,25° à 2,0° par image, soit ~60°/s à 30 img/s.
 			uint32 searchRadius = 40;
+
 			// Pas du balayage grossier. Le pic reste trouvable car la vignette
 			// est plus large que le pas ; l'affinage rattrape le reste.
 			uint32 coarseStep = 3;
+
 			// Relief minimal pour qu'une vignette soit suivie. Bas exprès : une
 			// pièce ordinaire (murs clairs, lumière plate) n'offre pas beaucoup
 			// mieux, et un seuil sévère laisserait le suivi sans aucun point.
 			uint32 minGradient = 700;
+
 			// Nombre de points effectivement suivis : les MEILLEURS du lot, par
 			// relief décroissant. Un seuil absolu convient à une scène et affame
 			// la suivante ; un classement s'adapte tout seul.
 			uint32 maxPoints = 32;
+
 			// Un vote « rien n'a bougé » n'est accepté que d'une vignette dont le
 			// relief atteint la MÉDIANE des points retenus. Asymétrie voulue :
 			// un mur uni, un ciel, une zone surexposée ne contiennent plus que du
@@ -115,18 +139,21 @@ namespace nkentseu {
 			// reviendrait à jeter la moitié des preuves du mouvement réel.
 			uint32 stillRadiusPixels = 1;
 			uint32 minInliers = 6;      ///< En dessous, on préfère ne rien dire.
+
 			// En dessous de ce nombre de points retenus, le quota par région est
 			// LEVÉ : sur une scène pauvre, les rares points texturés sont
 			// naturellement groupés, et les jeter au nom de la répartition
 			// revient à ne rien mesurer du tout.
 			uint32 minPointsBeforeQuota = 16;
 			float32 inlierPixels = 4.f; ///< Tolérance autour du mouvement médian.
+
 			// Le meilleur accord doit être NETTEMENT meilleur que le meilleur
 			// accord concurrent situé ailleurs. Sans ce test, une vignette qui se
 			// recolle presque aussi bien à dix endroits vote quand même — et comme
 			// ces votes-là se concentrent sur « rien n'a bougé », ils forment une
 			// fausse majorité qui fait rejeter les vrais points en mouvement.
 			float32 ambiguityRatio = 0.88f;
+
 			// ── Image de RÉFÉRENCE, et non image précédente ──────────────────
 			// Un panoramique lent déplace l'image d'un pixel ou deux par image.
 			// C'est le niveau du BRUIT d'une webcam en faible lumière : mesuré
@@ -138,11 +165,13 @@ namespace nkentseu {
 			// Le mouvement s'accumule alors dans l'IMAGE, où il est visible, au
 			// lieu de s'accumuler dans une somme de presque-riens.
 			float32 keyframeShiftPixels = 3.f;
+
 			// Filet de sécurité : au-delà de cet âge on conclut quand même et
 			// l'on renouvelle la référence. Sans lui, une scène qui change
 			// d'aspect (exposition, ombre) garderait une référence périmée que
 			// plus rien ne peut apparier.
 			uint32 keyframeMaxAgeFrames = 45;
+
 			// « Ailleurs » = à plus de tant de pixels du pic. Une webcam donne une
 			// image molle : le creux d'accord est LARGE, et à quatre pixels du
 			// fond on est encore sur son flanc — le comparer au fond faisait
@@ -157,15 +186,52 @@ namespace nkentseu {
 		// plusieurs images d'un coup et le glissement sortirait du rayon de
 		// recherche — un suivi qui ne s'entretient pas est un suivi qui ment
 		// au moment précis où l'on a besoin de lui.
+		/**
+		 * @class NkArImageFlow
+		 * @brief L'estimateur de rotation par l'image, pour une caméra sans capteurs : il compare l'image courante à une image de référence conservée.
+		 *   Appeler Track à CHAQUE image, même quand un marqueur est visible, sinon le glissement sort du rayon de recherche.
+		 * @note Le détail : Docs/reference/fr/NKXR/NkArImageFlow.md
+		 * @ingroup NKXR
+		 */
 		class NkArImageFlow {
 			public:
-				void Initialize(const NkArFlowConfig &config) { mConfig = config; }
+				/**
+				 * @fn Initialize
+				 * @brief Pose les réglages ; n'efface pas l'image de référence (voir Reset).
+				 * @param config Les réglages (copiés).
+				 */
+				void Initialize(const NkArFlowConfig &config) {
+					mConfig = config;
+				}
+
+				/**
+				 * @fn Reset
+				 * @brief Oublie l'image de référence : le prochain Track repart de zéro.
+				 */
 				void Reset();
 
+				/**
+				 * @fn Track
+				 * @brief Compare une image en niveaux de gris à la référence et en déduit la rotation de la caméra.
+				 *   La première image, ou une image de taille différente, devient la référence (résultat non valide).
+				 *   Tant que le glissement reste sous keyframeShiftPixels (et la référence plus jeune que keyframeMaxAgeFrames), la référence est gardée et le résultat est non valide ; sinon la rotation est rendue et l'image devient la nouvelle référence.
+				 * @param gray L'image, un octet par pixel, width × height, lignes contiguës.
+				 * @param width La largeur, en pixels (32 au moins).
+				 * @param height La hauteur, en pixels (32 au moins).
+				 * @param intrinsics Les paramètres de la caméra (focale, centre optique), pour passer des pixels aux angles.
+				 * @return La rotation depuis la référence et ses mesures ; valid = false si rien ne peut être conclu.
+				 */
 				NkArFlowResult Track(const uint8 *gray, uint32 width, uint32 height,
 									 const NkArCameraIntrinsics &intrinsics);
 
-				const NkArFlowConfig &GetConfig() const { return mConfig; }
+				/**
+				 * @fn GetConfig
+				 * @brief Les réglages courants.
+				 * @return Les réglages posés par Initialize.
+				 */
+				const NkArFlowConfig &GetConfig() const {
+					return mConfig;
+				}
 
 			private:
 				NkArFlowConfig mConfig{};

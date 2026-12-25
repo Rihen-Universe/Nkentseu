@@ -24,6 +24,7 @@ namespace nkentseu {
 				if (cx < 2u || cy < 2u || cx + 2u >= w || cy + 2u >= h) {
 					return 0;
 				}
+
 				uint32 score = 0;
 				for (int32 dy = -2; dy <= 2; ++dy) {
 					const uint8 *row = img + (nk_size(cy) + nk_size(dy)) * nk_size(w) + nk_size(cx);
@@ -33,6 +34,7 @@ namespace nkentseu {
 						score += uint32((gx < 0 ? -gx : gx) + (gy < 0 ? -gy : gy));
 					}
 				}
+
 				return score;
 			}
 
@@ -50,10 +52,12 @@ namespace nkentseu {
 						const int32 d = int32(ra[dx]) - int32(rb[dx]);
 						sum += uint32(d < 0 ? -d : d);
 					}
+
 					if (sum >= bestSoFar) {
 						return sum; // inutile de finir : déjà pire
 					}
 				}
+
 				return sum;
 			}
 
@@ -67,11 +71,14 @@ namespace nkentseu {
 						values[j] = values[j - 1];
 						--j;
 					}
+
 					values[j] = key;
 				}
+
 				if (values.Size() == 0) {
 					return 0.f;
 				}
+
 				return values[values.Size() / 2u];
 			}
 
@@ -90,9 +97,11 @@ namespace nkentseu {
 							pivot = row;
 						}
 					}
+
 					if (best < 1e-9f) {
 						return false;
 					}
+
 					if (pivot != col) {
 						for (uint32 k = 0; k < 4u; ++k) {
 							const float32 t = m[col][k];
@@ -100,23 +109,28 @@ namespace nkentseu {
 							m[pivot][k] = t;
 						}
 					}
+
 					const float32 inv = 1.f / m[col][col];
 					for (uint32 k = col; k < 4u; ++k) {
 						m[col][k] *= inv;
 					}
+
 					for (uint32 row = 0; row < 3u; ++row) {
 						if (row == col) {
 							continue;
 						}
+
 						const float32 f = m[row][col];
 						if (f == 0.f) {
 							continue;
 						}
+
 						for (uint32 k = col; k < 4u; ++k) {
 							m[row][k] -= f * m[col][k];
 						}
 					}
 				}
+
 				out[0] = m[0][3];
 				out[1] = m[1][3];
 				out[2] = m[2][3];
@@ -148,6 +162,7 @@ namespace nkentseu {
 				for (nk_size i = 0; i < mPrev.Size(); ++i) {
 					mPrev[i] = gray[i];
 				}
+
 				mHasPrev = true;
 				mRefAge = 0;
 				return result;
@@ -155,6 +170,7 @@ namespace nkentseu {
 
 			const uint32 radius = mConfig.patchRadius;
 			const uint32 search = mConfig.searchRadius;
+
 			// L'affinage sort du rayon de recherche d'un pas : la marge doit
 			// l'inclure, sinon une vignette lirait hors de l'image.
 			const uint32 margin = radius + search + mConfig.coarseStep + 3u;
@@ -172,6 +188,7 @@ namespace nkentseu {
 			if (cellW < 4u || cellH < 4u) {
 				return result;
 			}
+
 			NkVector<uint32> candX;
 			NkVector<uint32> candY;
 			NkVector<uint32> candGrad;
@@ -181,6 +198,7 @@ namespace nkentseu {
 					uint32 bx = 0;
 					uint32 by = 0;
 					bool found = false;
+
 					// Un point sur trois suffit à repérer la case la plus
 					// texturée : c'est un choix de coût, pas de précision — le
 					// raffinement se fait ensuite à l'appariement.
@@ -195,6 +213,7 @@ namespace nkentseu {
 							}
 						}
 					}
+
 					if (found) {
 						candX.PushBack(bx);
 						candY.PushBack(by);
@@ -219,10 +238,12 @@ namespace nkentseu {
 					candY[j] = candY[j - 1];
 					--j;
 				}
+
 				candGrad[j] = g;
 				candX[j] = x;
 				candY[j] = y;
 			}
+
 			// QUOTA PAR RÉGION, et c'est indispensable : sans lui, le classement
 			// par relief laisse l'objet le plus contrasté monopoliser TOUS les
 			// points. Quelqu'un qui se filme en tournant sur place en est le cas
@@ -241,7 +262,9 @@ namespace nkentseu {
 				if (regionCount[region] >= perRegion) {
 					continue;
 				}
+
 				++regionCount[region];
+
 				// Compactage en place : les retenus migrent vers le début.
 				const uint32 g = candGrad[i], x = candX[i], y = candY[i];
 				candGrad[i] = candGrad[kept];
@@ -252,6 +275,7 @@ namespace nkentseu {
 				candY[kept] = y;
 				++kept;
 			}
+
 			// Le quota est une PRÉCAUTION contre la monopolisation, pas une
 			// punition. Sur une scène pauvre — mur uni, faible lumière — les
 			// rares points texturés sont naturellement groupés, et le quota les
@@ -271,6 +295,7 @@ namespace nkentseu {
 					++kept;
 				}
 			}
+
 			// Relief médian des points retenus : c'est LUI qui sert de référence
 			// au vote d'immobilité, et non un chiffre décidé d'avance. Par
 			// construction, la moitié des points le franchit toujours — la règle
@@ -308,6 +333,7 @@ namespace nkentseu {
 								if (hasBest && far) {
 									secondSad = bestSad;
 								}
+
 								bestSad = sad;
 								bestDx = ox;
 								bestDy = oy;
@@ -318,6 +344,7 @@ namespace nkentseu {
 							}
 						}
 					}
+
 					// Affinage : le balayage grossier a pu manquer le fond du
 					// creux de la moitié du pas, on le retrouve pixel par pixel.
 					// Le centre est FIGÉ avant la boucle : s'en servir comme borne
@@ -329,6 +356,7 @@ namespace nkentseu {
 							if (ox == centerX && oy == centerY) {
 								continue;
 							}
+
 							const uint32 sad = PatchSad(&mPrev[0], gray, width, bx, by, uint32(int32(bx) + ox),
 														uint32(int32(by) + oy), radius, bestSad);
 							if (sad < bestSad) {
@@ -338,6 +366,7 @@ namespace nkentseu {
 							}
 						}
 					}
+
 					// Vignette qui ne retrouve nulle part son pareil : occultée,
 					// sortie du champ, ou changement d'éclairage. L'écarter vaut
 					// mieux que de la laisser voter.
@@ -346,7 +375,9 @@ namespace nkentseu {
 					if (bestSad > maxSad) {
 						continue;
 					}
+
 					++result.candidates;
+
 					// Pic mou : la vignette s'accorde presque aussi bien ailleurs.
 					// Elle ne sait pas où elle est allée — la laisser voter, c'est
 					// précisément ce qui produisait une fausse « rotation nulle ».
@@ -355,6 +386,7 @@ namespace nkentseu {
 						++result.ambiguous;
 						continue;
 					}
+
 					// Vote « rien n'a bougé » : on ne l'accepte que d'une vignette
 					// franchement texturée (voir minGradientForStillVote).
 					const int32 still = int32(mConfig.stillRadiusPixels);
@@ -364,6 +396,7 @@ namespace nkentseu {
 						++result.ambiguous;
 						continue;
 					}
+
 					// ── Affinage SOUS-PIXEL ───────────────────────────────────
 					// Décisif, et voici pourquoi : un panoramique lent déplace
 					// l'image d'un ou deux pixels par image. Arrondi à l'entier,
@@ -390,6 +423,7 @@ namespace nkentseu {
 							}
 						}
 					}
+
 					{
 						const uint32 sUp = PatchSad(&mPrev[0], gray, width, bx, by, uint32(int32(bx) + bestDx),
 													uint32(int32(by) + bestDy - 1), radius, 0xFFFFFFFFu);
@@ -403,6 +437,7 @@ namespace nkentseu {
 							}
 						}
 					}
+
 					du.PushBack(subX);
 					dv.PushBack(subY);
 					px.PushBack(float32(bx) - intrinsics.cx);
@@ -416,6 +451,7 @@ namespace nkentseu {
 				for (nk_size i = 0; i < mPrev.Size(); ++i) {
 					mPrev[i] = gray[i];
 				}
+
 				mRefAge = 0; // appariement impossible : la reference est perimee, on repart de celle-ci
 				return result;
 			}
@@ -450,19 +486,23 @@ namespace nkentseu {
 					if (math::NkSqrt(ex * ex + ey * ey) > mConfig.inlierPixels) {
 						continue;
 					}
+
 					++count;
 					sumX += px[i];
 					sumY += py[i];
 					sumXX += px[i] * px[i];
 					sumYY += py[i] * py[i];
 				}
+
 				if (count < mConfig.minInliers) {
 					continue;
 				}
+
 				const float32 n = float32(count);
 				const float32 varX = sumXX / n - (sumX / n) * (sumX / n);
 				const float32 varY = sumYY / n - (sumY / n) * (sumY / n);
 				const float32 spread = math::NkSqrt(varX + varY) / imageDiag;
+
 				// Le nombre compte encore — mais il ne suffit plus à lui seul.
 				const float32 score = n * (0.20f + spread);
 				if (score > bestScore) {
@@ -471,20 +511,24 @@ namespace nkentseu {
 					medV = dv[h];
 				}
 			}
+
 			if (bestScore < 0.f) {
 				// Aucune hypothèse ne réunit assez de partisans : ne rien dire.
 				for (nk_size i = 0; i < mPrev.Size(); ++i) {
 					mPrev[i] = gray[i];
 				}
+
 				mRefAge = 0; // appariement impossible : la reference est perimee, on repart de celle-ci
 				return result;
 			}
+
 			NkVector<float32> shifts;
 			for (nk_size i = 0; i < du.Size(); ++i) {
 				const float32 sx = du[i] - medU;
 				const float32 sy = dv[i] - medV;
 				shifts.PushBack(math::NkSqrt(sx * sx + sy * sy));
 			}
+
 			result.medianShiftPixels = math::NkSqrt(medU * medU + medV * medV);
 
 			// ── 4) Ajustement d'une rotation pure ─────────────────────────────
@@ -501,16 +545,20 @@ namespace nkentseu {
 				if (shifts[i] > mConfig.inlierPixels) {
 					continue;
 				}
+
 				const float32 u = px[i];
 				const float32 v = py[i];
+
 				// Ligne « du » : [1, 0, −v] · (tx, ty, γ) = du
 				m[0][0] += 1.f;
 				m[0][2] += -v;
 				m[0][3] += du[i];
+
 				// Ligne « dv » : [0, 1, u] · (tx, ty, γ) = dv
 				m[1][1] += 1.f;
 				m[1][2] += u;
 				m[1][3] += dv[i];
+
 				// Ligne du paramètre γ
 				m[2][0] += -v;
 				m[2][1] += u;
@@ -518,10 +566,12 @@ namespace nkentseu {
 				m[2][3] += -du[i] * v + dv[i] * u;
 				++used;
 			}
+
 			if (used < mConfig.minInliers) {
 				for (nk_size i = 0; i < mPrev.Size(); ++i) {
 					mPrev[i] = gray[i];
 				}
+
 				mRefAge = 0; // appariement impossible : la reference est perimee, on repart de celle-ci
 				return result;
 			}
@@ -531,6 +581,7 @@ namespace nkentseu {
 			if (solved) {
 				const float32 fx = intrinsics.fx > 1.f ? intrinsics.fx : 1.f;
 				const float32 fy = intrinsics.fy > 1.f ? intrinsics.fy : 1.f;
+
 				// Le contenu glisse à DROITE quand la caméra tourne à GAUCHE :
 				// le signe est celui-ci, il a été vérifié contre la pose donnée
 				// par le marqueur lui-même (test de non-régression).
@@ -548,10 +599,12 @@ namespace nkentseu {
 					if (shifts[i] > mConfig.inlierPixels) {
 						continue;
 					}
+
 					const float32 eu = du[i] - (sol[0] - sol[2] * py[i]);
 					const float32 ev = dv[i] - (sol[1] + sol[2] * px[i]);
 					residual += math::NkSqrt(eu * eu + ev * ev);
 				}
+
 				result.residualPixels = residual / float32(used);
 			}
 
@@ -570,9 +623,11 @@ namespace nkentseu {
 				result.rollRad = 0.f;
 				return result; // référence CONSERVÉE
 			}
+
 			for (nk_size i = 0; i < mPrev.Size(); ++i) {
 				mPrev[i] = gray[i];
 			}
+
 			mRefAge = 0;
 			return result;
 		}
