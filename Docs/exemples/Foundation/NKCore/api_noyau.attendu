@@ -1,0 +1,7 @@
+initialisé : 1, version : 0x010200
+après Core_Shutdown : 0
+avant : non initialisé
+après InitialiserAvecConfig(3) : initialisé, niveau 3, version 0x010200
+après Arreter : non initialisé
+taille du tampon : 64 octets, alignement 32 : oui
+mode de construction de NKCore : bibliothèque statique

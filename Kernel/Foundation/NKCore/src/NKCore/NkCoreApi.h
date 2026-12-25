@@ -43,7 +43,8 @@
  *
  * @note NKCore et NKPlatform peuvent avoir des modes de build différents.
  * Exemple valide : NKPlatform en DLL + NKCore en static.
- * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkCoreApi.md
+ * @note Exemple compilé : Docs/exemples/Foundation/NKCore/api_noyau.cpp (les fragments de a_compiler/NkCoreApi.md)
+ * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkCoreApi.md (trace des fragments)
  *
  * @example CMakeLists.txt
  * @code

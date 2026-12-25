@@ -6,6 +6,13 @@ Déplacés le 24/12/2026 depuis la fin de `Kernel/Foundation/NKCore/src/NKCore/N
 compilé : chaque bloc est un fragment, à vérifier avant usage. Les compiler et les ranger avec les exemples
 compilés du module reste à faire.
 
+**Compilés le 25/12/2026 : `../api_noyau.cpp`** (sortie vérifiée par `../api_noyau.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+`NKENTSEU_CORE_EXTERN_C_BEGIN/END`, `NKENTSEU_CORE_DEPRECATED_MESSAGE` et la classe `CoreManager` (et son en-tête `NKCore/CoreManager.h`) n'existent pas : le lien C vient de NKPlatform (`NKENTSEU_EXTERN_C_BEGIN/END`), la dépréciation de `NKENTSEU_DEPRECATED`. Les fragments CMake (exemples 3 et 4) restent illustratifs.
+Défaut du code : `NKENTSEU_DEPRECATED_MESSAGE(msg)` est utilisée par NkCoreApi.h, NkVersion.h (`NKENTSEU_API_EXPERIMENTAL`), NkContainersApi.h et NkMathApi.h mais n'est définie NULLE PART : toute utilisation échoue à la compilation. Banc : `banc_defaut_deprecated_message.cpp` (erreur de compilation).
+Dans une construction statique (`NKENTSEU_CORE_STATIC_LIB`), `NKENTSEU_CORE_API` est vide ; `NKENTSEU_CORE_API_FORCE_INLINE` reste utilisable sur une méthode.
+
 ```cpp fragment
 // Exemple 1 : Déclaration d'une fonction publique NKCore
 #include "NKCore/NkCoreApi.h"
