@@ -36,6 +36,11 @@ namespace nkentseu {
 		// Palette de couleurs sémantiques
 		// ============================================================
 
+		/**
+		 * @struct NkUIColorPalette
+		 * @brief Les couleurs d'un thème : fonds, textes, accent, bordures et couleurs de chaque famille de widgets ;
+		 *       les valeurs par défaut forment le thème clair.
+		 */
 		struct NKUI_API NkUIColorPalette {
 				// Fond
 				NkColor bgPrimary = NkColor::GrayValue(245);
@@ -108,6 +113,11 @@ namespace nkentseu {
 		// Mesures (espacements, tailles, coins)
 		// ============================================================
 
+		/**
+		 * @struct NkUIMetrics
+		 * @brief Les mesures d'un thème, en pixels : marges intérieures, espacements, rayons des coins, épaisseurs,
+		 *       hauteurs des widgets.
+		 */
 		struct NKUI_API NkUIMetrics {
 				// Padding intérieur des widgets
 				float32 paddingX = 10.f;
@@ -166,6 +176,11 @@ namespace nkentseu {
 		// Polices (références — résolues par NkUIFont)
 		// ============================================================
 
+		/**
+		 * @struct NkUIFontDef
+		 * @brief Une police du thème : famille (nom ou chemin), taille en pixels, gras, italique, interligne (facteur)
+		 *       et espacement des lettres.
+		 */
 		struct NKUI_API NkUIFontDef {
 				char family[64] = "sans-serif"; // nom ou chemin
 				float32 size = 14.f;
@@ -175,6 +190,11 @@ namespace nkentseu {
 				float32 letterSpacing = 0.f;
 		};
 
+		/**
+		 * @struct NkUIFonts
+		 * @brief Les polices nommées d'un thème : corps (14 px), petite (11 px), grande (17 px), titre (16 px gras),
+		 *       chasse fixe (13 px) et icônes.
+		 */
 		struct NKUI_API NkUIFonts {
 				NkUIFontDef body;
 				NkUIFontDef small = {.size = 11.f};
@@ -188,6 +208,11 @@ namespace nkentseu {
 		// Animations
 		// ============================================================
 
+		/**
+		 * @struct NkUIAnimDef
+		 * @brief Les durées (en secondes) et courbes des animations des widgets ; la courbe vaut 0 linéaire, 1
+		 *       accélérée, 2 ralentie, 3 les deux.
+		 */
 		struct NKUI_API NkUIAnimDef {
 				float32 hoverDuration = 0.12f;
 				float32 pressDuration = 0.08f;
@@ -205,6 +230,11 @@ namespace nkentseu {
 		// NkUITheme — thème complet
 		// ============================================================
 
+		/**
+		 * @struct NkUITheme
+		 * @brief Un thème complet : nom, mode sombre, couleurs, mesures, polices et animations. Il se passe
+		 *       à NkUIContext::SetTheme.
+		 */
 		struct NKUI_API NkUITheme {
 				char name[64] = "NkDefault";
 				bool darkMode = false;
@@ -214,9 +244,31 @@ namespace nkentseu {
 				NkUIAnimDef anim;
 
 				// Thèmes prédéfinis
+				/**
+				 * @fn Default
+				 * @brief Le thème clair par défaut, nommé « NkDefault ».
+				 * @return Une copie du thème, avec les valeurs par défaut de chaque structure.
+				 */
 				static NkUITheme Default() noexcept;
+				/**
+				 * @fn Dark
+				 * @brief Le thème sombre, nommé « NkDark » (darkMode vrai, fonds sombres et textes clairs).
+				 * @return Une copie du thème sombre.
+				 */
 				static NkUITheme Dark() noexcept;
+				/**
+				 * @fn Minimal
+				 * @brief Le thème « NkMinimal » : le thème clair avec des coins de 2 px, des bordures de 1 px et des
+				 *       boutons blancs.
+				 * @return Une copie du thème minimal.
+				 */
 				static NkUITheme Minimal() noexcept;
+				/**
+				 * @fn HighContrast
+				 * @brief Le thème « NkHighContrast » : fonds blancs, textes et bordures noirs, accent bleu foncé,
+				 *       bordures de 2 px, coins droits.
+				 * @return Une copie du thème à fort contraste.
+				 */
 				static NkUITheme HighContrast() noexcept;
 		};
 
@@ -224,76 +276,100 @@ namespace nkentseu {
 		// NkUIWidgetType — liste de tous les types de widgets
 		// ============================================================
 
+		/**
+		 * @enum NkUIWidgetType
+		 * @brief Les familles de widgets que le thème sait habiller (bouton, case, curseur, champ, menu...) ; NK_UIWidgetType_Count
+		 *       donne leur nombre.
+		 */
 		enum class NkUIWidgetType : uint8 {
-			NK_NONE = 0,
-			NK_BUTTON,
-			NK_BUTTON_SMALL,
-			NK_BUTTON_LARGE,
-			NK_CHECKBOX,
-			NK_RADIO,
-			NK_TOGGLE,
-			NK_SLIDER_FLOAT,
-			NK_SLIDER_INT,
-			NK_SLIDER_FLOAT2,
-			NK_INPUT_TEXT,
-			NK_INPUT_INT,
-			NK_INPUT_FLOAT,
-			NK_INPUT_MULTILINE,
-			NK_COMBO,
-			NK_COMBO_MULTI,
-			NK_LIST_BOX,
-			NK_TREE_NODE,
-			NK_TREE_LEAF,
-			NK_TABLE,
-			NK_TABLE_ROW,
-			NK_TABLE_CELL,
-			NK_PROGRESS_BAR,
-			NK_PROGRESS_CIRCLE,
-			NK_SEPARATOR,
-			NK_SPACER,
-			NK_LABEL,
-			NK_LABEL_SMALL,
-			NK_LABEL_LARGE,
-			NK_IMAGE,
-			NK_CANVAS,
-			NK_COLOR_PICKER,
-			NK_COLOR_BUTTON,
-			NK_SCROLLBAR,
-			NK_TITLE_BAR,
-			NK_CLOSE_BUTTON,
-			NK_MIN_BUTTON,
-			NK_MAX_BUTTON,
-			NK_TAB,
-			NK_TAB_BAR,
-			NK_MENU_BAR,
-			NK_MENU_ITEM,
-			NK_MENU,
-			NK_TOOLTIP,
-			NK_MODAL,
-			NK_CUSTOM,
-			NK_COUNT
+			NK_UIWidgetType_None = 0,
+			NK_UIWidgetType_Button,
+			NK_UIWidgetType_Button_Small,
+			NK_UIWidgetType_Button_Large,
+			NK_UIWidgetType_Checkbox,
+			NK_UIWidgetType_Radio,
+			NK_UIWidgetType_Toggle,
+			NK_UIWidgetType_Slider_Float,
+			NK_UIWidgetType_Slider_Int,
+			NK_UIWidgetType_Slider_Float2,
+			NK_UIWidgetType_Input_Text,
+			NK_UIWidgetType_Input_Int,
+			NK_UIWidgetType_Input_Float,
+			NK_UIWidgetType_Input_Multiline,
+			NK_UIWidgetType_Combo,
+			NK_UIWidgetType_Combo_Multi,
+			NK_UIWidgetType_List_Box,
+			NK_UIWidgetType_Tree_Node,
+			NK_UIWidgetType_Tree_Leaf,
+			NK_UIWidgetType_Table,
+			NK_UIWidgetType_Table_Row,
+			NK_UIWidgetType_Table_Cell,
+			NK_UIWidgetType_Progress_Bar,
+			NK_UIWidgetType_Progress_Circle,
+			NK_UIWidgetType_Separator,
+			NK_UIWidgetType_Spacer,
+			NK_UIWidgetType_Label,
+			NK_UIWidgetType_Label_Small,
+			NK_UIWidgetType_Label_Large,
+			NK_UIWidgetType_Image,
+			NK_UIWidgetType_Canvas,
+			NK_UIWidgetType_Color_Picker,
+			NK_UIWidgetType_Color_Button,
+			NK_UIWidgetType_Scrollbar,
+			NK_UIWidgetType_Title_Bar,
+			NK_UIWidgetType_Close_Button,
+			NK_UIWidgetType_Min_Button,
+			NK_UIWidgetType_Max_Button,
+			NK_UIWidgetType_Tab,
+			NK_UIWidgetType_Tab_Bar,
+			NK_UIWidgetType_Menu_Bar,
+			NK_UIWidgetType_Menu_Item,
+			NK_UIWidgetType_Menu,
+			NK_UIWidgetType_Tooltip,
+			NK_UIWidgetType_Modal,
+			NK_UIWidgetType_Custom,
+			NK_UIWidgetType_Count
 		};
 
 		// ============================================================
 		// NkUIWidgetState — état combiné d'un widget
 		// ============================================================
 
+		/**
+		 * @enum NkUIWidgetState
+		 * @brief L'état d'un widget, en drapeaux combinables par operator| : survolé, actif, focalisé, désactivé,
+		 *       sélectionné, coché.
+		 */
 		enum class NkUIWidgetState : uint8 {
-			NK_NORMAL = 0,
-			NK_HOVERED = 1 << 0,
-			NK_ACTIVE = 1 << 1,
-			NK_FOCUSED = 1 << 2,
-			NK_DISABLED = 1 << 3,
-			NK_SELECTED = 1 << 4,
-			NK_CHECKED = 1 << 5,
+			NK_UIWidgetState_Normal = 0,
+			NK_UIWidgetState_Hovered = 1 << 0,
+			NK_UIWidgetState_Active = 1 << 1,
+			NK_UIWidgetState_Focused = 1 << 2,
+			NK_UIWidgetState_Disabled = 1 << 3,
+			NK_UIWidgetState_Selected = 1 << 4,
+			NK_UIWidgetState_Checked = 1 << 5,
 		};
 
 		// Opérateur OU binaire pour NkUIWidgetState
+		/**
+		 * @fn operator|
+		 * @brief Réunit deux ensembles de drapeaux d'état.
+		 * @param a Premier ensemble.
+		 * @param b Second ensemble.
+		 * @return Les drapeaux de a et de b.
+		 */
 		NKUI_INLINE NkUIWidgetState operator|(NkUIWidgetState a, NkUIWidgetState b) noexcept {
 			return static_cast<NkUIWidgetState>(static_cast<uint8>(a) | static_cast<uint8>(b));
 		}
 
 		// Vérifie si un état contient un drapeau donné
+		/**
+		 * @fn HasState
+		 * @brief Dit si un état porte un drapeau.
+		 * @param s L'état à tester.
+		 * @param flag Le drapeau (ou les drapeaux) cherché.
+		 * @return Vrai si au moins un bit de flag est présent dans s.
+		 */
 		NKUI_INLINE bool HasState(NkUIWidgetState s, NkUIWidgetState flag) noexcept {
 			return (static_cast<uint8>(s) & static_cast<uint8>(flag)) != 0;
 		}

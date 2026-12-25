@@ -112,18 +112,18 @@ namespace nkentseu {
 			const bool bottom = (edge & 2u) != 0u;
 
 			if ((left && top) || (right && bottom)) {
-				return NkUIMouseCursor::NK_RESIZE_NWSE;
+				return NkUIMouseCursor::NK_UIMouseCursor_Resize_Nwse;
 			}
 			if ((right && top) || (left && bottom)) {
-				return NkUIMouseCursor::NK_RESIZE_NESW;
+				return NkUIMouseCursor::NK_UIMouseCursor_Resize_Nesw;
 			}
 			if (left || right) {
-				return NkUIMouseCursor::NK_RESIZE_WE;
+				return NkUIMouseCursor::NK_UIMouseCursor_Resize_We;
 			}
 			if (top || bottom) {
-				return NkUIMouseCursor::NK_RESIZE_NS;
+				return NkUIMouseCursor::NK_UIMouseCursor_Resize_Ns;
 			}
-			return NkUIMouseCursor::NK_ARROW;
+			return NkUIMouseCursor::NK_UIMouseCursor_Arrow;
 		}
 
 		// ============================================================
@@ -224,13 +224,13 @@ namespace nkentseu {
 			int32 n = 0;
 			for (int32 i = 0; i < numZOrder; ++i) {
 				NkUIWindowState *ws = Find(zOrder[i]);
-				if (ws && !HasFlag(ws->flags, NkUIWindowFlags::NK_ALWAYS_ON_TOP)) {
+				if (ws && !HasFlag(ws->flags, NkUIWindowFlags::NK_UIWindowFlags_Always_On_Top)) {
 					ordered[n++] = zOrder[i];
 				}
 			}
 			for (int32 i = 0; i < numZOrder; ++i) {
 				NkUIWindowState *ws = Find(zOrder[i]);
-				if (ws && HasFlag(ws->flags, NkUIWindowFlags::NK_ALWAYS_ON_TOP)) {
+				if (ws && HasFlag(ws->flags, NkUIWindowFlags::NK_UIWindowFlags_Always_On_Top)) {
 					ordered[n++] = zOrder[i];
 				}
 			}
@@ -249,7 +249,7 @@ namespace nkentseu {
 
 				const float32 hitH =
 					ws->isCollapsed
-						? (HasFlag(ws->flags, NkUIWindowFlags::NK_NO_TITLE_BAR) ? ws->size.y : titleBarHeight)
+						? (HasFlag(ws->flags, NkUIWindowFlags::NK_UIWindowFlags_No_Title_Bar) ? ws->size.y : titleBarHeight)
 						: ws->size.y;
 				const NkRect r = {ws->pos.x, ws->pos.y, ws->size.x, hitH};
 				if (NkRectContains(r, pos)) {
@@ -268,7 +268,7 @@ namespace nkentseu {
 				if (ws && ws->isDocked) {
 					movingId = NKUI_ID_NONE;
 				}
-				if (ws && !ws->isDocked && !HasFlag(ws->flags, NkUIWindowFlags::NK_NO_MOVE)) {
+				if (ws && !ws->isDocked && !HasFlag(ws->flags, NkUIWindowFlags::NK_UIWindowFlags_No_Move)) {
 					ws->pos.x = ctx.input.mousePos.x - moveOffset.x;
 					ws->pos.y = ctx.input.mousePos.y - moveOffset.y;
 
@@ -295,7 +295,7 @@ namespace nkentseu {
 					resizingId = NKUI_ID_NONE;
 					resizeEdge = 0;
 				}
-				if (ws && !ws->isDocked && !HasFlag(ws->flags, NkUIWindowFlags::NK_NO_RESIZE)) {
+				if (ws && !ws->isDocked && !HasFlag(ws->flags, NkUIWindowFlags::NK_UIWindowFlags_No_Resize)) {
 					ctx.SetMouseCursor(CursorFromResizeEdge(resizeEdge));
 
 					const float32 mx = ctx.input.mousePos.x;
@@ -385,7 +385,7 @@ namespace nkentseu {
 
 			// Focus : clic sur une fenêtre
 			if (ctx.IsMouseClicked(0) && movingId == NKUI_ID_NONE && resizingId == NKUI_ID_NONE) {
-				if (hovered && !HasFlag(hovered->flags, NkUIWindowFlags::NK_NO_BRING_TO_FRONT_ON_FOCUS)) {
+				if (hovered && !HasFlag(hovered->flags, NkUIWindowFlags::NK_UIWindowFlags_No_Bring_To_Front_On_Focus)) {
 					BringToFront(hovered->id);
 					activeId = hovered->id;
 				} else if (hovered) {
@@ -449,8 +449,8 @@ namespace nkentseu {
 			// Titre
 			if (ws.name[0]) {
 				const float32 btnW = m.titleBarHeight;
-				const float32 btnCount = (!HasFlag(ws.flags, NkUIWindowFlags::NK_NO_CLOSE) ? 1.f : 0.f) +
-										 (!HasFlag(ws.flags, NkUIWindowFlags::NK_NO_COLLAPSE) ? 1.f : 0.f);
+				const float32 btnCount = (!HasFlag(ws.flags, NkUIWindowFlags::NK_UIWindowFlags_No_Close) ? 1.f : 0.f) +
+										 (!HasFlag(ws.flags, NkUIWindowFlags::NK_UIWindowFlags_No_Collapse) ? 1.f : 0.f);
 				const float32 textMaxW = titleR.w - m.titleBarPadX * 2 - btnCount * btnW;
 				const float32 ty = BaselineY(titleR, font);
 				font.RenderText(dl, {titleR.x + m.titleBarPadX, ty}, ws.name, c.titleBarText, textMaxW, true);
@@ -465,7 +465,7 @@ namespace nkentseu {
 			bool hasCollapse = false;
 
 			// Bouton fermeture
-			if (!HasFlag(ws.flags, NkUIWindowFlags::NK_NO_CLOSE)) {
+			if (!HasFlag(ws.flags, NkUIWindowFlags::NK_UIWindowFlags_No_Close)) {
 				btnX -= btnSz;
 				closeR = {btnX, titleR.y, btnSz, btnSz};
 				hasClose = true;
@@ -485,7 +485,7 @@ namespace nkentseu {
 			}
 
 			// Bouton collapse (réduire/agrandir)
-			if (!HasFlag(ws.flags, NkUIWindowFlags::NK_NO_COLLAPSE)) {
+			if (!HasFlag(ws.flags, NkUIWindowFlags::NK_UIWindowFlags_No_Collapse)) {
 				btnX -= btnSz;
 				collapseR = {btnX, titleR.y, btnSz, btnSz};
 				hasCollapse = true;
@@ -514,15 +514,15 @@ namespace nkentseu {
 
 			// Double-clic pour collapse
 			if (canInteract && NkRectContains(dragR, ctx.input.mousePos) && ctx.input.mouseDblClick[0] &&
-				!HasFlag(ws.flags, NkUIWindowFlags::NK_NO_COLLAPSE)) {
+				!HasFlag(ws.flags, NkUIWindowFlags::NK_UIWindowFlags_No_Collapse)) {
 				ws.isCollapsed = !ws.isCollapsed;
 			}
 
 			// Drag pour déplacement (uniquement si on n'est pas sur un bord de redimensionnement)
 			// if (canInteract && NkRectContains(dragR, ctx.input.mousePos) && ctx.IsMouseClicked(0) &&
-			// !HasFlag(ws.flags, NkUIWindowFlags::NK_NO_MOVE)) {
+			// !HasFlag(ws.flags, NkUIWindowFlags::NK_UIWindowFlags_No_Move)) {
 			if (canInteract && !ws.isDocked && NkRectContains(dragR, ctx.input.mousePos) && ctx.IsMouseClicked(0) &&
-				!HasFlag(ws.flags, NkUIWindowFlags::NK_NO_MOVE)) {
+				!HasFlag(ws.flags, NkUIWindowFlags::NK_UIWindowFlags_No_Move)) {
 				const float32 rb = ctx.theme.metrics.resizeBorder;
 				const uint8 edge =
 					ComputeResizeEdge({ws.pos.x, ws.pos.y, ws.size.x, ws.size.y}, ctx.input.mousePos, rb, true);
@@ -543,7 +543,7 @@ namespace nkentseu {
 		// ============================================================
 
 		void NkUIWindow::HandleResize(NkUIContext &ctx, NkUIDrawList & /*dl*/, NkUIWindowState &ws) noexcept {
-			if (HasFlag(ws.flags, NkUIWindowFlags::NK_NO_RESIZE) || ws.isCollapsed)
+			if (HasFlag(ws.flags, NkUIWindowFlags::NK_UIWindowFlags_No_Resize) || ws.isCollapsed)
 				return;
 			const bool canInteract = WindowCanCapturePointer(ctx, ws.id);
 			const float32 rb = ctx.theme.metrics.resizeBorder;
@@ -578,7 +578,7 @@ namespace nkentseu {
 
 		void NkUIWindow::DrawResizeBorders(NkUIDrawList &dl, const NkUIContext &ctx,
 										   const NkUIWindowState &ws) noexcept {
-			if (HasFlag(ws.flags, NkUIWindowFlags::NK_NO_RESIZE) || ws.isCollapsed)
+			if (HasFlag(ws.flags, NkUIWindowFlags::NK_UIWindowFlags_No_Resize) || ws.isCollapsed)
 				return;
 			const NkRect r = {ws.pos.x, ws.pos.y, ws.size.x, ws.size.y};
 			const float32 sz = 5.f; // taille de la poignée de coin
@@ -652,7 +652,7 @@ namespace nkentseu {
 				NkUILayoutNode *node = ls.Push();
 				if (node) {
 					*node = NkUILayoutNode{};
-					node->type = NkUILayoutType::NK_SCROLL;
+					node->type = NkUILayoutType::NK_UILayoutType_Scroll;
 					node->bounds = {contentStart.x, clientR.y, contentW, clientR.h};
 					node->cursor = contentStart;
 					node->scrollX = ws->scrollX;
@@ -673,7 +673,7 @@ namespace nkentseu {
 
 			const bool focused = (wm.activeId == ws->id);
 			const float32 titleH =
-				HasFlag(ws->flags, NkUIWindowFlags::NK_NO_TITLE_BAR) ? 0.f : ctx.theme.metrics.titleBarHeight;
+				HasFlag(ws->flags, NkUIWindowFlags::NK_UIWindowFlags_No_Title_Bar) ? 0.f : ctx.theme.metrics.titleBarHeight;
 			const float32 rx = ctx.theme.metrics.cornerRadius;
 
 			// Dessin du fond de fenêtre
@@ -688,7 +688,7 @@ namespace nkentseu {
 			}
 
 			// Barre de titre
-			if (!HasFlag(ws->flags, NkUIWindowFlags::NK_NO_TITLE_BAR)) {
+			if (!HasFlag(ws->flags, NkUIWindowFlags::NK_UIWindowFlags_No_Title_Bar)) {
 				DrawTitleBar(ctx, dl, font, *ws);
 			}
 
@@ -706,7 +706,7 @@ namespace nkentseu {
 			const float32 sbW = ctx.theme.metrics.scrollbarWidth;
 			float32 clientW = ws->size.x;
 			float32 clientH = contentH;
-			if (!HasFlag(ws->flags, NkUIWindowFlags::NK_NO_SCROLLBAR)) {
+			if (!HasFlag(ws->flags, NkUIWindowFlags::NK_UIWindowFlags_No_Scrollbar)) {
 				bool showV = ws->contentSize.y > clientH;
 				bool showH = ws->contentSize.x > clientW;
 				if (showV)
@@ -738,7 +738,7 @@ namespace nkentseu {
 			NkUILayoutNode *node = ls.Push();
 			if (node) {
 				*node = NkUILayoutNode{};
-				node->type = NkUILayoutType::NK_SCROLL;
+				node->type = NkUILayoutType::NK_UILayoutType_Scroll;
 				node->bounds = {contentStart.x, clientR.y, contentW, clientR.h};
 				node->cursor = contentStart;
 				node->scrollX = ws->scrollX;
@@ -787,7 +787,7 @@ namespace nkentseu {
 				ls.Pop();
 			}
 			NkUILayoutNode *node = ls.Top();
-			if (node && node->type == NkUILayoutType::NK_SCROLL && node->id == ws->id) {
+			if (node && node->type == NkUILayoutType::NK_UILayoutType_Scroll && node->id == ws->id) {
 				ws->contentSize.x = node->contentSize.x;
 				ws->contentSize.y = node->contentSize.y;
 				ws->scrollX = node->scrollX;
@@ -801,14 +801,14 @@ namespace nkentseu {
 			const float32 titleH =
 				ws->isDocked
 					? 0.f
-					: (HasFlag(ws->flags, NkUIWindowFlags::NK_NO_TITLE_BAR) ? 0.f : ctx.theme.metrics.titleBarHeight);
+					: (HasFlag(ws->flags, NkUIWindowFlags::NK_UIWindowFlags_No_Title_Bar) ? 0.f : ctx.theme.metrics.titleBarHeight);
 			const float32 fullViewW = ws->size.x;
 			const float32 fullViewH = ws->size.y - titleH;
 			const float32 sbW = ctx.theme.metrics.scrollbarWidth;
 
 			bool showV = false;
 			bool showH = false;
-			if (!HasFlag(ws->flags, NkUIWindowFlags::NK_NO_SCROLLBAR)) {
+			if (!HasFlag(ws->flags, NkUIWindowFlags::NK_UIWindowFlags_No_Scrollbar)) {
 				showV = ws->contentSize.y > fullViewH;
 				float32 viewW = fullViewW - (showV ? sbW : 0.f);
 				showH = ws->contentSize.x > viewW;
@@ -830,7 +830,7 @@ namespace nkentseu {
 			const bool allowWheelForWindow = ws->isDocked ? (pointerInWheelRect && dockedNotBlockedByFloating)
 														  : (pointerInWheelRect && floatingHoverMatch);
 
-			if (!HasFlag(ws->flags, NkUIWindowFlags::NK_NO_SCROLL_WITH_MOUSE) && allowWheelForWindow) {
+			if (!HasFlag(ws->flags, NkUIWindowFlags::NK_UIWindowFlags_No_Scroll_With_Mouse) && allowWheelForWindow) {
 				if (!ctx.wheelConsumed && ctx.input.mouseWheel != 0.f) {
 					ws->scrollY -= ctx.input.mouseWheel * ctx.theme.metrics.itemHeight * 3.f;
 					ctx.wheelConsumed = true;
@@ -936,7 +936,7 @@ namespace nkentseu {
 			// Fond modal si nécessaire
 			for (int32 i = 0; i < wm.numZOrder; ++i) {
 				NkUIWindowState *ws = wm.Find(wm.zOrder[i]);
-				if (ws && ws->isOpen && HasFlag(ws->flags, NkUIWindowFlags::NK_MODAL)) {
+				if (ws && ws->isOpen && HasFlag(ws->flags, NkUIWindowFlags::NK_UIWindowFlags_Modal)) {
 					dl.AddRectFilled({0, 0, static_cast<float32>(ctx.viewW), static_cast<float32>(ctx.viewH)},
 									 ctx.theme.colors.overlay);
 					break;

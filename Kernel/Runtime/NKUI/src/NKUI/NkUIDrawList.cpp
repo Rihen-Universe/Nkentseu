@@ -103,7 +103,7 @@ namespace nkentseu {
 
 		void NkUIDrawList::EnsureCmd() noexcept {
 			const NkRect clip = GetClipRect();
-			const bool needNew = (cmdCount == 0) || (cmds[cmdCount - 1].type != NkUIDrawCmdType::NK_TRIANGLES) ||
+			const bool needNew = (cmdCount == 0) || (cmds[cmdCount - 1].type != NkUIDrawCmdType::NK_UIDrawCmdType_Triangles) ||
 								 (cmds[cmdCount - 1].clipRect.x != clip.x) ||
 								 (cmds[cmdCount - 1].clipRect.y != clip.y) ||
 								 (cmds[cmdCount - 1].clipRect.w != clip.w) || (cmds[cmdCount - 1].clipRect.h != clip.h);
@@ -112,7 +112,7 @@ namespace nkentseu {
 				if (cmdCount >= cmdCap)
 					return;
 				NkUIDrawCmd &c = cmds[cmdCount++];
-				c.type = NkUIDrawCmdType::NK_TRIANGLES;
+				c.type = NkUIDrawCmdType::NK_UIDrawCmdType_Triangles;
 				c.idxOffset = idxCount;
 				c.idxCount = 0;
 				c.clipRect = clip;
@@ -150,7 +150,7 @@ namespace nkentseu {
 				clipStack[clipDepth++] = r;
 			// Nouvelle commande pour ce clip
 			if (cmdCount < cmdCap) {
-				cmds[cmdCount].type = NkUIDrawCmdType::NK_CLIP_RECT;
+				cmds[cmdCount].type = NkUIDrawCmdType::NK_UIDrawCmdType_Clip_Rect;
 				cmds[cmdCount].clipRect = r;
 				cmds[cmdCount].idxOffset = idxCount;
 				cmds[cmdCount].idxCount = 0;
@@ -163,7 +163,7 @@ namespace nkentseu {
 				--clipDepth;
 			// Nouvelle commande avec le clip précédent
 			if (cmdCount < cmdCap) {
-				cmds[cmdCount].type = NkUIDrawCmdType::NK_CLIP_RECT;
+				cmds[cmdCount].type = NkUIDrawCmdType::NK_UIDrawCmdType_Clip_Rect;
 				cmds[cmdCount].clipRect = GetClipRect();
 				cmds[cmdCount].idxOffset = idxCount;
 				cmds[cmdCount].idxCount = 0;
@@ -489,7 +489,7 @@ namespace nkentseu {
 		//     { NkRect clipped=NkRectIntersect(dst,GetClipRect()); if(clipped.w<=0||clipped.h<=0) return; }
 		//     // Nouvelle commande avec texture
 		//     if(cmdCount>=cmdCap) return;
-		//     cmds[cmdCount].type=NkUIDrawCmdType::NK_TEXTURED_TRIS;
+		//     cmds[cmdCount].type=NkUIDrawCmdType::NK_UIDrawCmdType_Textured_Tris;
 		//     cmds[cmdCount].texId=texId;
 		//     cmds[cmdCount].idxOffset=idxCount;
 		//     cmds[cmdCount].idxCount=0;
@@ -522,7 +522,7 @@ namespace nkentseu {
 			bool merged = false;
 			if (cmdCount > 0) {
 				NkUIDrawCmd &prev = cmds[cmdCount - 1];
-				if (prev.type == NkUIDrawCmdType::NK_TEXTURED_TRIS && prev.texId == texId &&
+				if (prev.type == NkUIDrawCmdType::NK_UIDrawCmdType_Textured_Tris && prev.texId == texId &&
 					prev.clipRect.x == clip.x && prev.clipRect.y == clip.y && prev.clipRect.w == clip.w &&
 					prev.clipRect.h == clip.h) {
 					merged = true;
@@ -532,7 +532,7 @@ namespace nkentseu {
 			if (!merged) {
 				if (cmdCount >= cmdCap)
 					return;
-				cmds[cmdCount].type = NkUIDrawCmdType::NK_TEXTURED_TRIS;
+				cmds[cmdCount].type = NkUIDrawCmdType::NK_UIDrawCmdType_Textured_Tris;
 				cmds[cmdCount].texId = texId;
 				cmds[cmdCount].idxOffset = idxCount;
 				cmds[cmdCount].idxCount = 0;

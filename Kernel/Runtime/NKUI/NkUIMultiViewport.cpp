@@ -399,7 +399,7 @@ namespace nkentseu {
 			cfg.resizable = true;
 			cfg.movable = true;
 			cfg.closable = true;
-			cfg.frame = !HasFlag(ws->flags, NkUIWindowFlags::NK_NO_TITLE_BAR);
+			cfg.frame = !HasFlag(ws->flags, NkUIWindowFlags::NK_UIWindowFlags_No_Title_Bar);
 			cfg.visible = true;
 			cfg.centered = false;
 

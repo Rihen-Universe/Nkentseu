@@ -46,7 +46,7 @@ namespace nkentseu {
 			ProjectCtx pc;
 			pc.center.x = viewport.x + viewport.w * 0.5f;
 			pc.center.y = viewport.y + viewport.h * 0.5f;
-			pc.isPerspective = (cam.mode == NkVP3DCameraMode::NK_VP3D_PERSPECTIVE);
+			pc.isPerspective = (cam.mode == NkVP3DCameraMode::NK_VP3DCameraMode_Perspective);
 			pc.cameraMode = cam.mode;
 			pc.orthoZoom = cam.orthoZoom > 0.01f ? cam.orthoZoom : 0.01f;
 
@@ -247,7 +247,7 @@ namespace nkentseu {
 			const float32 r = 10.f;
 			dl.AddCircle(c, r, col, 1.5f, 12);
 			dl.AddCircleFilled(c, r * 0.45f, col.WithAlpha(200), 8);
-			if (type == NkVP3DObjectShape::NK_VP3D_LIGHT_POINT) {
+			if (type == NkVP3DObjectShape::NK_VP3DObjectShape_Light_Point) {
 				// Rayons
 				for (int32 i = 0; i < 8; ++i) {
 					const float32 a = i * NKUI_PI * 0.25f;
@@ -307,29 +307,29 @@ namespace nkentseu {
 			const float32 sz = ::fmaxf(0.01f, obj.transform.scale.z);
 
 			switch (obj.shape) {
-				case NkVP3DObjectShape::NK_VP3D_CUBE:
+				case NkVP3DObjectShape::NK_VP3DObjectShape_Cube:
 					DrawCube(dl, viewport, pc, px, py, pz, sx, sy, sz, wireCol, lw);
 					break;
-				case NkVP3DObjectShape::NK_VP3D_SPHERE:
+				case NkVP3DObjectShape::NK_VP3DObjectShape_Sphere:
 					DrawSphere(dl, viewport, pc, px, py, pz, sx * 0.5f, wireCol, lw);
 					break;
-				case NkVP3DObjectShape::NK_VP3D_CYLINDER:
+				case NkVP3DObjectShape::NK_VP3DObjectShape_Cylinder:
 					DrawCylinder(dl, viewport, pc, px, py, pz, sx * 0.5f, sy, wireCol, lw);
 					break;
-				case NkVP3DObjectShape::NK_VP3D_CONE:
+				case NkVP3DObjectShape::NK_VP3DObjectShape_Cone:
 					DrawCone(dl, viewport, pc, px, py, pz, sx * 0.5f, sy, wireCol, lw);
 					break;
-				case NkVP3DObjectShape::NK_VP3D_PLANE:
+				case NkVP3DObjectShape::NK_VP3DObjectShape_Plane:
 					DrawPlane(dl, viewport, pc, px, py, pz, sx, sz, wireCol, lw);
 					break;
-				case NkVP3DObjectShape::NK_VP3D_LIGHT_POINT:
-				case NkVP3DObjectShape::NK_VP3D_LIGHT_DIR:
+				case NkVP3DObjectShape::NK_VP3DObjectShape_Light_Point:
+				case NkVP3DObjectShape::NK_VP3DObjectShape_Light_Dir:
 					DrawLightIcon(dl, pc, px, py, pz, obj.shape, wireCol);
 					break;
-				case NkVP3DObjectShape::NK_VP3D_CAMERA:
+				case NkVP3DObjectShape::NK_VP3DObjectShape_Camera:
 					DrawCameraIcon(dl, pc, px, py, pz, wireCol);
 					break;
-				case NkVP3DObjectShape::NK_VP3D_EMPTY:
+				case NkVP3DObjectShape::NK_VP3DObjectShape_Empty:
 					DrawEmptyIcon(dl, pc, px, py, pz, wireCol);
 					break;
 				default:
@@ -358,25 +358,25 @@ namespace nkentseu {
 
 		const char *NkUIViewport3D::ShapeName(NkVP3DObjectShape s) noexcept {
 			switch (s) {
-				case NkVP3DObjectShape::NK_VP3D_CUBE:
+				case NkVP3DObjectShape::NK_VP3DObjectShape_Cube:
 					return "Cube";
-				case NkVP3DObjectShape::NK_VP3D_SPHERE:
+				case NkVP3DObjectShape::NK_VP3DObjectShape_Sphere:
 					return "Sphere";
-				case NkVP3DObjectShape::NK_VP3D_CYLINDER:
+				case NkVP3DObjectShape::NK_VP3DObjectShape_Cylinder:
 					return "Cylinder";
-				case NkVP3DObjectShape::NK_VP3D_PLANE:
+				case NkVP3DObjectShape::NK_VP3DObjectShape_Plane:
 					return "Plane";
-				case NkVP3DObjectShape::NK_VP3D_CONE:
+				case NkVP3DObjectShape::NK_VP3DObjectShape_Cone:
 					return "Cone";
-				case NkVP3DObjectShape::NK_VP3D_TORUS:
+				case NkVP3DObjectShape::NK_VP3DObjectShape_Torus:
 					return "Torus";
-				case NkVP3DObjectShape::NK_VP3D_LIGHT_POINT:
+				case NkVP3DObjectShape::NK_VP3DObjectShape_Light_Point:
 					return "Point Light";
-				case NkVP3DObjectShape::NK_VP3D_LIGHT_DIR:
+				case NkVP3DObjectShape::NK_VP3DObjectShape_Light_Dir:
 					return "Dir Light";
-				case NkVP3DObjectShape::NK_VP3D_CAMERA:
+				case NkVP3DObjectShape::NK_VP3DObjectShape_Camera:
 					return "Camera";
-				case NkVP3DObjectShape::NK_VP3D_EMPTY:
+				case NkVP3DObjectShape::NK_VP3DObjectShape_Empty:
 					return "Empty";
 				default:
 					return "Object";
@@ -386,15 +386,15 @@ namespace nkentseu {
 		void NkUIViewport3D::DrawShapeIcon(NkUIDrawList &dl, NkRect r, NkVP3DObjectShape s, NkColor col) noexcept {
 			const float32 cx = r.x + r.w * 0.5f, cy = r.y + r.h * 0.5f, sz = r.w * 0.38f;
 			switch (s) {
-				case NkVP3DObjectShape::NK_VP3D_CUBE:
+				case NkVP3DObjectShape::NK_VP3DObjectShape_Cube:
 					dl.AddRect({cx - sz, cy - sz, sz * 2.f, sz * 2.f}, col, 1.2f);
 					dl.AddRect({cx - sz * 0.6f, cy - sz * 1.4f, sz * 1.2f, sz * 2.f}, col.WithAlpha(120), 0.8f);
 					break;
-				case NkVP3DObjectShape::NK_VP3D_SPHERE:
+				case NkVP3DObjectShape::NK_VP3DObjectShape_Sphere:
 					dl.AddCircle({cx, cy}, sz, col, 1.2f, 12);
 					dl.AddEllipse({cx, cy}, sz, sz * 0.4f, col.WithAlpha(120), 1.f, 12);
 					break;
-				case NkVP3DObjectShape::NK_VP3D_LIGHT_POINT:
+				case NkVP3DObjectShape::NK_VP3DObjectShape_Light_Point:
 					dl.AddCircle({cx, cy}, sz * 0.6f, col, 1.2f, 8);
 					dl.AddCircleFilled({cx, cy}, sz * 0.28f, col.WithAlpha(200), 6);
 					for (int32 i = 0; i < 6; ++i) {
@@ -403,13 +403,13 @@ namespace nkentseu {
 								   {cx + ::cosf(a) * sz, cy + ::sinf(a) * sz}, col, 1.f);
 					}
 					break;
-				case NkVP3DObjectShape::NK_VP3D_CAMERA:
+				case NkVP3DObjectShape::NK_VP3DObjectShape_Camera:
 					dl.AddRectFilled({cx - sz, cy - sz * 0.5f, sz * 1.6f, sz}, {col.r, col.g, col.b, 100}, 2.f);
 					dl.AddRect({cx - sz, cy - sz * 0.5f, sz * 1.6f, sz}, col, 1.f, 2.f);
 					dl.AddTriangleFilled({cx + sz * 0.7f, cy - sz * 0.6f}, {cx + sz * 1.3f, cy - sz * 0.4f},
 										 {cx + sz * 0.7f, cy + sz * 0.6f}, col.WithAlpha(160));
 					break;
-				case NkVP3DObjectShape::NK_VP3D_EMPTY:
+				case NkVP3DObjectShape::NK_VP3DObjectShape_Empty:
 					dl.AddLine({cx - sz, cy}, {cx + sz, cy}, col, 1.f);
 					dl.AddLine({cx, cy - sz}, {cx, cy + sz}, col, 1.f);
 					dl.AddCircle({cx, cy}, sz * 0.5f, col.WithAlpha(120), 1.f, 8);
@@ -448,11 +448,11 @@ namespace nkentseu {
 			state.camera.pitch = 28.f;
 			state.camera.distance = 12.f;
 			state.camera.fovDeg = 60.f;
-			state.camera.mode = NkVP3DCameraMode::NK_VP3D_PERSPECTIVE;
+			state.camera.mode = NkVP3DCameraMode::NK_VP3DCameraMode_Perspective;
 
 			// Gizmo config
-			state.gizmoCfg.mode = NkUIGizmoMode::NK_TRANSLATE;
-			state.gizmoCfg.axisMask = NK_GIZMO_AXIS_ALL;
+			state.gizmoCfg.mode = NkUIGizmoMode::NK_UIGizmoMode_Translate;
+			state.gizmoCfg.axisMask = NK_UIGizmoAxisMask_All;
 			state.gizmoCfg.axisLength = 60.f;
 			state.gizmoCfg.showCenter = true;
 			state.gizmoCfg.showAxisLabels = true;
@@ -464,23 +464,23 @@ namespace nkentseu {
 
 			// Objets
 			int32 i;
-			i = AddObject(state, "Cube", NkVP3DObjectShape::NK_VP3D_CUBE, {100, 180, 255, 255});
+			i = AddObject(state, "Cube", NkVP3DObjectShape::NK_VP3DObjectShape_Cube, {100, 180, 255, 255});
 			state.objects[i].transform.position = {-2.5f, 0.f, 0.f};
 
-			i = AddObject(state, "Sphere", NkVP3DObjectShape::NK_VP3D_SPHERE, {255, 160, 60, 255});
+			i = AddObject(state, "Sphere", NkVP3DObjectShape::NK_VP3DObjectShape_Sphere, {255, 160, 60, 255});
 			state.objects[i].transform.position = {0.f, 1.f, 0.f};
 
-			i = AddObject(state, "Cylinder", NkVP3DObjectShape::NK_VP3D_CYLINDER, {80, 220, 140, 255});
+			i = AddObject(state, "Cylinder", NkVP3DObjectShape::NK_VP3DObjectShape_Cylinder, {80, 220, 140, 255});
 			state.objects[i].transform.position = {2.5f, 0.f, 0.f};
 
-			i = AddObject(state, "Ground", NkVP3DObjectShape::NK_VP3D_PLANE, {120, 120, 130, 255});
+			i = AddObject(state, "Ground", NkVP3DObjectShape::NK_VP3DObjectShape_Plane, {120, 120, 130, 255});
 			state.objects[i].transform.position = {0.f, -0.5f, 0.f};
 			state.objects[i].transform.scale = {8.f, 1.f, 8.f};
 
-			i = AddObject(state, "Point Light", NkVP3DObjectShape::NK_VP3D_LIGHT_POINT, {255, 240, 180, 255});
+			i = AddObject(state, "Point Light", NkVP3DObjectShape::NK_VP3DObjectShape_Light_Point, {255, 240, 180, 255});
 			state.objects[i].transform.position = {0.f, 4.f, 0.f};
 
-			i = AddObject(state, "Camera", NkVP3DObjectShape::NK_VP3D_CAMERA, {160, 200, 255, 255});
+			i = AddObject(state, "Camera", NkVP3DObjectShape::NK_VP3DObjectShape_Camera, {160, 200, 255, 255});
 			state.objects[i].transform.position = {5.f, 3.f, 7.f};
 		}
 
@@ -583,22 +583,22 @@ namespace nkentseu {
 			sep();
 
 			// Translate
-			if (btn("Translate", 72.f, state.gizmoCfg.mode == NkUIGizmoMode::NK_TRANSLATE))
-				state.gizmoCfg.mode = NkUIGizmoMode::NK_TRANSLATE;
+			if (btn("Translate", 72.f, state.gizmoCfg.mode == NkUIGizmoMode::NK_UIGizmoMode_Translate))
+				state.gizmoCfg.mode = NkUIGizmoMode::NK_UIGizmoMode_Translate;
 			// Rotate
-			if (btn("Rotate", 62.f, state.gizmoCfg.mode == NkUIGizmoMode::NK_ROTATE))
-				state.gizmoCfg.mode = NkUIGizmoMode::NK_ROTATE;
+			if (btn("Rotate", 62.f, state.gizmoCfg.mode == NkUIGizmoMode::NK_UIGizmoMode_Rotate))
+				state.gizmoCfg.mode = NkUIGizmoMode::NK_UIGizmoMode_Rotate;
 			// Scale
-			if (btn("Scale", 55.f, state.gizmoCfg.mode == NkUIGizmoMode::NK_SCALE))
-				state.gizmoCfg.mode = NkUIGizmoMode::NK_SCALE;
+			if (btn("Scale", 55.f, state.gizmoCfg.mode == NkUIGizmoMode::NK_UIGizmoMode_Scale))
+				state.gizmoCfg.mode = NkUIGizmoMode::NK_UIGizmoMode_Scale;
 
 			sep();
 
 			// ── SECTION 2 : Espace de coordonnées ─────────────────────────
-			if (btn("World", 52.f, state.gizmoCfg.space == NkUIGizmoSpace::NK_WORLD))
-				state.gizmoCfg.space = NkUIGizmoSpace::NK_WORLD;
-			if (btn("Local", 48.f, state.gizmoCfg.space == NkUIGizmoSpace::NK_LOCAL))
-				state.gizmoCfg.space = NkUIGizmoSpace::NK_LOCAL;
+			if (btn("World", 52.f, state.gizmoCfg.space == NkUIGizmoSpace::NK_UIGizmoSpace_World))
+				state.gizmoCfg.space = NkUIGizmoSpace::NK_UIGizmoSpace_World;
+			if (btn("Local", 48.f, state.gizmoCfg.space == NkUIGizmoSpace::NK_UIGizmoSpace_Local))
+				state.gizmoCfg.space = NkUIGizmoSpace::NK_UIGizmoSpace_Local;
 
 			sep();
 
@@ -629,10 +629,10 @@ namespace nkentseu {
 			// ── SECTION 4 : Mode de vue caméra ────────────────────────────
 			const char *viewLabels[] = {"Persp", "Front", "Back", "Left", "Right", "Top", "Bot"};
 			const NkVP3DCameraMode viewModes[] = {
-				NkVP3DCameraMode::NK_VP3D_PERSPECTIVE,	NkVP3DCameraMode::NK_VP3D_ORTHO_FRONT,
-				NkVP3DCameraMode::NK_VP3D_ORTHO_BACK,	NkVP3DCameraMode::NK_VP3D_ORTHO_LEFT,
-				NkVP3DCameraMode::NK_VP3D_ORTHO_RIGHT,	NkVP3DCameraMode::NK_VP3D_ORTHO_TOP,
-				NkVP3DCameraMode::NK_VP3D_ORTHO_BOTTOM,
+				NkVP3DCameraMode::NK_VP3DCameraMode_Perspective,	NkVP3DCameraMode::NK_VP3DCameraMode_Ortho_Front,
+				NkVP3DCameraMode::NK_VP3DCameraMode_Ortho_Back,	NkVP3DCameraMode::NK_VP3DCameraMode_Ortho_Left,
+				NkVP3DCameraMode::NK_VP3DCameraMode_Ortho_Right,	NkVP3DCameraMode::NK_VP3DCameraMode_Ortho_Top,
+				NkVP3DCameraMode::NK_VP3DCameraMode_Ortho_Bottom,
 			};
 			const float32 viewBW[] = {46.f, 46.f, 44.f, 42.f, 48.f, 40.f, 38.f};
 			for (int32 i = 0; i < 7; ++i) {
@@ -643,12 +643,12 @@ namespace nkentseu {
 			sep();
 
 			// ── SECTION 5 : Shading ───────────────────────────────────────
-			if (btn("Wire", 42.f, state.shadingMode == NkVP3DShadingMode::NK_VP3D_WIREFRAME))
-				state.shadingMode = NkVP3DShadingMode::NK_VP3D_WIREFRAME;
-			if (btn("Solid", 46.f, state.shadingMode == NkVP3DShadingMode::NK_VP3D_SOLID))
-				state.shadingMode = NkVP3DShadingMode::NK_VP3D_SOLID;
-			if (btn("Unlit", 44.f, state.shadingMode == NkVP3DShadingMode::NK_VP3D_UNLIT))
-				state.shadingMode = NkVP3DShadingMode::NK_VP3D_UNLIT;
+			if (btn("Wire", 42.f, state.shadingMode == NkVP3DShadingMode::NK_VP3DShadingMode_Wireframe))
+				state.shadingMode = NkVP3DShadingMode::NK_VP3DShadingMode_Wireframe;
+			if (btn("Solid", 46.f, state.shadingMode == NkVP3DShadingMode::NK_VP3DShadingMode_Solid))
+				state.shadingMode = NkVP3DShadingMode::NK_VP3DShadingMode_Solid;
+			if (btn("Unlit", 44.f, state.shadingMode == NkVP3DShadingMode::NK_VP3DShadingMode_Unlit))
+				state.shadingMode = NkVP3DShadingMode::NK_VP3DShadingMode_Unlit;
 
 			sep();
 
@@ -679,7 +679,7 @@ namespace nkentseu {
 					char nm[32];
 					nkentseu::NkSnprintf(nm, sizeof(nm), "Cube%d", state.numObjects);
 					uint8 r = (140 + state.numObjects * 20) % 256;
-					AddObject(state, nm, NkVP3DObjectShape::NK_VP3D_CUBE, {r, 180, 255, 255});
+					AddObject(state, nm, NkVP3DObjectShape::NK_VP3DObjectShape_Cube, {r, 180, 255, 255});
 				}
 			}
 		}
@@ -873,8 +873,8 @@ namespace nkentseu {
 			font.RenderText(dl, {x + 6.f, ly}, buf, kTextSecond, panW - 8.f, false);
 			ly += lh;
 
-			const char *modeName = state.gizmoCfg.mode == NkUIGizmoMode::NK_TRANSLATE ? "Translate"
-								   : state.gizmoCfg.mode == NkUIGizmoMode::NK_ROTATE  ? "Rotate"
+			const char *modeName = state.gizmoCfg.mode == NkUIGizmoMode::NK_UIGizmoMode_Translate ? "Translate"
+								   : state.gizmoCfg.mode == NkUIGizmoMode::NK_UIGizmoMode_Rotate  ? "Rotate"
 																					  : "Scale";
 			nkentseu::NkSnprintf(buf, sizeof(buf), "Mode: %s", modeName);
 			font.RenderText(dl, {x + 6.f, ly}, buf, kAccent, panW - 8.f, false);
@@ -916,9 +916,9 @@ namespace nkentseu {
 				char buf[80];
 				const auto &t = obj.transform;
 				const auto &g = state.gizmoCfg;
-				if (g.mode == NkUIGizmoMode::NK_TRANSLATE)
+				if (g.mode == NkUIGizmoMode::NK_UIGizmoMode_Translate)
 					nkentseu::NkSnprintf(buf, sizeof(buf), "%.2f, %.2f, %.2f", t.position.x, t.position.y, t.position.z);
-				else if (g.mode == NkUIGizmoMode::NK_ROTATE)
+				else if (g.mode == NkUIGizmoMode::NK_UIGizmoMode_Rotate)
 					nkentseu::NkSnprintf(buf, sizeof(buf), "%.1f, %.1f, %.1f deg", t.rotationDeg.x, t.rotationDeg.y,
 							   t.rotationDeg.z);
 				else
@@ -1026,11 +1026,11 @@ namespace nkentseu {
 
 			// G → Translate, R → Rotate, S → Scale
 			if (ctx.input.IsKeyPressed(NkKey::NK_G))
-				state.gizmoCfg.mode = NkUIGizmoMode::NK_TRANSLATE;
+				state.gizmoCfg.mode = NkUIGizmoMode::NK_UIGizmoMode_Translate;
 			if (ctx.input.IsKeyPressed(NkKey::NK_R))
-				state.gizmoCfg.mode = NkUIGizmoMode::NK_ROTATE;
+				state.gizmoCfg.mode = NkUIGizmoMode::NK_UIGizmoMode_Rotate;
 			if (ctx.input.IsKeyPressed(NkKey::NK_S))
-				state.gizmoCfg.mode = NkUIGizmoMode::NK_SCALE;
+				state.gizmoCfg.mode = NkUIGizmoMode::NK_UIGizmoMode_Scale;
 
 			// F → Focus
 			if (ctx.input.IsKeyPressed(NkKey::NK_F)) {
@@ -1070,24 +1070,24 @@ namespace nkentseu {
 
 			// Vues numpad (simplifiées via touches numériques)
 			if (ctx.input.IsKeyPressed(NkKey::NK_NUMPAD_0)) {
-				state.camera.mode = NkVP3DCameraMode::NK_VP3D_ORTHO_FRONT;
+				state.camera.mode = NkVP3DCameraMode::NK_VP3DCameraMode_Ortho_Front;
 				state.camera.yaw = 0;
 				state.camera.pitch = 0;
 			}
 			if (ctx.input.IsKeyPressed(NkKey::NK_NUMPAD_3)) {
-				state.camera.mode = NkVP3DCameraMode::NK_VP3D_ORTHO_RIGHT;
+				state.camera.mode = NkVP3DCameraMode::NK_VP3DCameraMode_Ortho_Right;
 				state.camera.yaw = 90;
 				state.camera.pitch = 0;
 			}
 			if (ctx.input.IsKeyPressed(NkKey::NK_NUMPAD_7)) {
-				state.camera.mode = NkVP3DCameraMode::NK_VP3D_ORTHO_TOP;
+				state.camera.mode = NkVP3DCameraMode::NK_VP3DCameraMode_Ortho_Top;
 				state.camera.yaw = 0;
 				state.camera.pitch = 90;
 			}
 			if (ctx.input.IsKeyPressed(NkKey::NK_NUMPAD_5))
-				state.camera.mode = (state.camera.mode == NkVP3DCameraMode::NK_VP3D_PERSPECTIVE)
-										? NkVP3DCameraMode::NK_VP3D_ORTHO_TOP
-										: NkVP3DCameraMode::NK_VP3D_PERSPECTIVE;
+				state.camera.mode = (state.camera.mode == NkVP3DCameraMode::NK_VP3DCameraMode_Perspective)
+										? NkVP3DCameraMode::NK_VP3DCameraMode_Ortho_Top
+										: NkVP3DCameraMode::NK_VP3DCameraMode_Perspective;
 		}
 
 		// =====================================================================
@@ -1170,12 +1170,12 @@ namespace nkentseu {
 						state.numSelected = 1;
 						state.selectedIdx[0] = bestPickIdx;
 					}
-					result.event = NkVP3DEvent::NK_VP3D_OBJECT_SELECTED;
+					result.event = NkVP3DEvent::NK_VP3DEvent_Object_Selected;
 					result.objIdx = bestPickIdx;
 				} else if (!ctrl) {
 					// Clic dans le vide → déselectionner
 					state.numSelected = 0;
-					result.event = NkVP3DEvent::NK_VP3D_OBJECT_DESELECTED;
+					result.event = NkVP3DEvent::NK_VP3DEvent_Object_Deselected;
 				}
 			}
 			(void)font;
@@ -1242,7 +1242,7 @@ namespace nkentseu {
 				obj.transform.scale.y = ::fmaxf(0.001f, obj.transform.scale.y + gr.deltaScale.y);
 				obj.transform.scale.z = ::fmaxf(0.001f, obj.transform.scale.z + gr.deltaScale.z);
 				// Rotation déjà appliquée dans Manipulate3D
-				result.event = NkVP3DEvent::NK_VP3D_OBJECT_TRANSFORMED;
+				result.event = NkVP3DEvent::NK_VP3DEvent_Object_Transformed;
 				result.objIdx = idx;
 				result.newTransform = obj.transform;
 			}
@@ -1740,7 +1740,7 @@ namespace nkentseu {
 			// Viewport 3D
 			{
 				NkVP3DResult vr = DrawViewport(ctx, dl, font, id, ly.viewport3D, cfg, state, dt);
-				if (vr.event != NkVP3DEvent::NK_VP3D_NONE)
+				if (vr.event != NkVP3DEvent::NK_VP3DEvent_None)
 					result = vr;
 			}
 

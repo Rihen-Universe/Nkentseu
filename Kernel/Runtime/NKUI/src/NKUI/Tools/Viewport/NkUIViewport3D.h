@@ -1,36 +1,14 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 
-/*
- * NkUIViewport3D.h
- * Viewport 3D production-ready style Unreal Engine.
- *
- * Fonctionnalités :
- *  ┌─────────────────────────────────────────────────────┐
- *  │  Barre d'outils supérieure (mode transform, vue, snap, stats)
- *  │  ┌──────────────────────────────┬──────────────────┐
- *  │  │                              │                  │
- *  │  │   Viewport 3D                │   Outliner       │
- *  │  │   - Grille infinie           │   - Liste objets │
- *  │  │   - Axes XYZ                 │   - Icônes type  │
- *  │  │   - Gizmo multi-mode         │                  │
- *  │  │   - Objets 3D                ├──────────────────┤
- *  │  │   - Minimap caméra           │   Détails        │
- *  │  │                              │   - Transform    │
- *  │  │   Navigation info            │   - Couleur      │
- *  │  └──────────────────────────────┴──────────────────┘
- *  │  Barre de statut (pos, rot, scale, fps, infos)
- *  └─────────────────────────────────────────────────────┘
- *
- *  Navigation :
- *   - LMB drag   : orbite caméra
- *   - RMB drag   : pan
- *   - Molette    : zoom
- *   - F          : focus sur objet sélectionné
- *   - Numpad 1/3/7 : vues front/right/top
- *   - G/R/S       : activer mode translate/rotate/scale
- *   - Ctrl+Z     : undo (1 niveau)
- *   - Del        : supprimer objet
+/**
+ * @file    NkUIViewport3D.h
+ * @brief   Viewport 3D complet en mode immédiat : barre d'outils, vue 3D avec grille et gizmo, liste des objets,
+ *          détails et barre d'état.
+ * @author  TEUGUIA TADJUIDJE Rodolf Séderis
+ * @ingroup NKUI
+ * @note    Les zones et les commandes au clavier et à la souris, et l'ancien commentaire :
+ *          Docs/site/fr/nkentseu/manuel/runtime/nkui-viewport-3d.md.
  */
 
 #include "NKUI/NkUIContext.h"
@@ -45,50 +23,69 @@ namespace nkentseu {
 		//  Types de projection caméra
 		// =====================================================================
 
+		/**
+		 * @enum NkVP3DCameraMode
+		 * @brief Le mode de la caméra du viewport : perspective, ou l'une des six vues orthographiques (face, dos,
+		 *        gauche, droite, dessus, dessous).
+		 */
 		enum class NkVP3DCameraMode : uint8 {
-			NK_VP3D_PERSPECTIVE = 0,
-			NK_VP3D_ORTHO_FRONT,
-			NK_VP3D_ORTHO_BACK,
-			NK_VP3D_ORTHO_LEFT,
-			NK_VP3D_ORTHO_RIGHT,
-			NK_VP3D_ORTHO_TOP,
-			NK_VP3D_ORTHO_BOTTOM,
+			NK_VP3DCameraMode_Perspective = 0,
+			NK_VP3DCameraMode_Ortho_Front,
+			NK_VP3DCameraMode_Ortho_Back,
+			NK_VP3DCameraMode_Ortho_Left,
+			NK_VP3DCameraMode_Ortho_Right,
+			NK_VP3DCameraMode_Ortho_Top,
+			NK_VP3DCameraMode_Ortho_Bottom,
 		};
 
 		// =====================================================================
 		//  Type de shading/rendu wireframe
 		// =====================================================================
 
+		/**
+		 * @enum NkVP3DShadingMode
+		 * @brief Le mode d'affichage des objets : fil de fer, plein éclairé, ou plein sans éclairage.
+		 */
 		enum class NkVP3DShadingMode : uint8 {
-			NK_VP3D_WIREFRAME = 0,
-			NK_VP3D_SOLID,
-			NK_VP3D_UNLIT,
+			NK_VP3DShadingMode_Wireframe = 0,
+			NK_VP3DShadingMode_Solid,
+			NK_VP3DShadingMode_Unlit,
 		};
 
 		// =====================================================================
 		//  Type d'objet dans la scène
 		// =====================================================================
 
+		/**
+		 * @enum NkVP3DObjectShape
+		 * @brief La forme d'un objet de la scène de démonstration : primitives (cube, sphère, cylindre, plan, cône,
+		 *        tore), lumières, caméra ou objet vide.
+		 */
 		enum class NkVP3DObjectShape : uint8 {
-			NK_VP3D_CUBE = 0,
-			NK_VP3D_SPHERE,
-			NK_VP3D_CYLINDER,
-			NK_VP3D_PLANE,
-			NK_VP3D_CONE,
-			NK_VP3D_TORUS,
-			NK_VP3D_LIGHT_POINT,
-			NK_VP3D_LIGHT_DIR,
-			NK_VP3D_CAMERA,
-			NK_VP3D_EMPTY,
+			NK_VP3DObjectShape_Cube = 0,
+			NK_VP3DObjectShape_Sphere,
+			NK_VP3DObjectShape_Cylinder,
+			NK_VP3DObjectShape_Plane,
+			NK_VP3DObjectShape_Cone,
+			NK_VP3DObjectShape_Torus,
+			NK_VP3DObjectShape_Light_Point,
+			NK_VP3DObjectShape_Light_Dir,
+			NK_VP3DObjectShape_Camera,
+			NK_VP3DObjectShape_Empty,
 		};
 
 		// =====================================================================
 		//  Objet 3D de la scène
 		// =====================================================================
 
+		/**
+		 * @struct NkVP3DObject
+		 * @brief Un objet de la scène : nom (63 caractères au plus), forme, transformation, état de son gizmo,
+		 *        couleurs, visibilité, verrou, sélection, et la transformation d'avant pour l'annulation.
+		 */
 		struct NkVP3DObject {
 				char name[64] = {};
-				NkVP3DObjectShape shape = NkVP3DObjectShape::NK_VP3D_CUBE;
+				NkVP3DObjectShape shape = NkVP3DObjectShape::NK_VP3DObjectShape_Cube;
 				NkUIGizmoTransform transform = {};
 				NkUIGizmoState gizmoState = {};
 				NkColor color = {180, 180, 180, 255};
@@ -105,6 +102,11 @@ namespace nkentseu {
 		//  Caméra de la scène
 		// =====================================================================
 
+		/**
+		 * @struct NkVP3DCamera
+		 * @brief La caméra en orbite : lacet et tangage en degrés, distance au pivot, pivot, champ de vision en degrés,
+		 *        zoom orthographique, mode.
+		 */
 		struct NkVP3DCamera {
 				float32 yaw = 35.f;
 				float32 pitch = 25.f;
@@ -114,13 +116,18 @@ namespace nkentseu {
 				float32 pivotZ = 0.f;
 				float32 fovDeg = 60.f;
 				float32 orthoZoom = 1.f; ///< zoom en mode orthographique
-				NkVP3DCameraMode mode = NkVP3DCameraMode::NK_VP3D_PERSPECTIVE;
+				NkVP3DCameraMode mode = NkVP3DCameraMode::NK_VP3DCameraMode_Perspective;
 		};
 
 		// =====================================================================
 		//  Configuration du viewport
 		// =====================================================================
 
+		/**
+		 * @struct NkVP3DConfig
+		 * @brief Les réglages du viewport : tailles des panneaux en pixels, grille, surcouches affichées, sensibilités
+		 *        de navigation, couleurs, pas d'aimantation (translation, rotation en degrés, échelle).
+		 */
 		struct NkVP3DConfig {
 				// Dimensions panneaux
 				float32 outlinerW = 220.f; ///< largeur panneau droit
@@ -148,8 +155,8 @@ namespace nkentseu {
 				NkColor bgColor = {25, 25, 28, 255};
 				NkColor bgGradTop = {20, 22, 30, 255};
 				NkColor bgGradBot = {14, 16, 22, 255};
-				NkColor selectionColor = {255, 140, 0, 200}; ///< orange Unreal
-				NkColor accentColor = {0, 122, 204, 255};	 ///< bleu UE
+				NkColor selectionColor = {255, 140, 0, 200}; ///< orange de sélection
+				NkColor accentColor = {0, 122, 204, 255};	 ///< bleu d'accent
 
 				// Snap
 				float32 snapTranslate = 0.25f;
@@ -161,7 +168,14 @@ namespace nkentseu {
 		//  État runtime du viewport
 		// =====================================================================
 
+		/**
+		 * @struct NkVP3DState
+		 * @brief L'état du viewport d'une image à l'autre : objets (MAX_OBJECTS, 64, au plus), sélection, caméra,
+		 *        navigation, gizmo, annulation à un niveau, images par seconde, animation de cadrage. Il appartient
+		 *        à l'appelant.
+		 */
 		struct NkVP3DState {
+				/** @brief Nombre maximal d'objets de la scène. */
 				static constexpr int32 MAX_OBJECTS = 64;
 
 				// Objets de la scène
@@ -185,7 +199,7 @@ namespace nkentseu {
 
 				// UI state
 				bool snapEnabled = false;
-				NkVP3DShadingMode shadingMode = NkVP3DShadingMode::NK_VP3D_WIREFRAME;
+				NkVP3DShadingMode shadingMode = NkVP3DShadingMode::NK_VP3DShadingMode_Wireframe;
 
 				// Undo (1 niveau)
 				bool hasUndo = false;
@@ -211,17 +225,27 @@ namespace nkentseu {
 		//  Résultat du viewport (événements)
 		// =====================================================================
 
+		/**
+		 * @enum NkVP3DEvent
+		 * @brief L'événement rendu par NkUIViewport3D::Draw : rien, objet sélectionné, désélectionné, transformé,
+		 *        supprimé, ou caméra déplacée.
+		 */
 		enum class NkVP3DEvent : uint8 {
-			NK_VP3D_NONE = 0,
-			NK_VP3D_OBJECT_SELECTED,
-			NK_VP3D_OBJECT_DESELECTED,
-			NK_VP3D_OBJECT_TRANSFORMED,
-			NK_VP3D_OBJECT_DELETED,
-			NK_VP3D_CAMERA_MOVED,
+			NK_VP3DEvent_None = 0,
+			NK_VP3DEvent_Object_Selected,
+			NK_VP3DEvent_Object_Deselected,
+			NK_VP3DEvent_Object_Transformed,
+			NK_VP3DEvent_Object_Deleted,
+			NK_VP3DEvent_Camera_Moved,
 		};
 
+		/**
+		 * @struct NkVP3DResult
+		 * @brief Ce que rend NkUIViewport3D::Draw : l'événement de l'image, l'indice de l'objet concerné (-1 sinon) et
+		 *        sa nouvelle transformation.
+		 */
 		struct NkVP3DResult {
-				NkVP3DEvent event = NkVP3DEvent::NK_VP3D_NONE;
+				NkVP3DEvent event = NkVP3DEvent::NK_VP3DEvent_None;
 				int32 objIdx = -1;
 				NkUIGizmoTransform newTransform = {};
 		};
@@ -230,19 +254,56 @@ namespace nkentseu {
 		//  NkUIViewport3D — le widget complet
 		// =====================================================================
 
+		/**
+		 * @struct NkUIViewport3D
+		 * @brief Le viewport 3D complet en mode immédiat : barre d'outils, vue 3D avec grille et gizmo, liste des
+		 *        objets, panneau de détails et barre d'état. Ses fonctions sont statiques ; l'état vit dans
+		 *        NkVP3DState.
+		 */
 		struct NKUI_API NkUIViewport3D {
-				/// Dessine le viewport complet dans rect.
+				/**
+				 * @fn Draw
+				 * @brief Dessine le viewport complet dans rect.
+				 * @param ctx Le contexte de l'image (entrées, identifiants actifs).
+				 * @param dl La liste de dessin où peindre.
+				 * @param font La police des textes.
+				 * @param id Identifiant du widget (stable d'une image à l'autre).
+				 * @param rect Le rectangle occupé, en pixels.
+				 * @param cfg Les réglages (lus, et changés par la barre d'outils).
+				 * @param state L'état de la scène, mis à jour par la navigation, la sélection et le gizmo.
+				 * @param dt Durée de l'image en secondes (animations, images par seconde).
+				 * @return L'événement de la vue 3D pendant cette image, ou NK_VP3DEvent_None.
+				 */
 				static NkVP3DResult Draw(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, NkUIID id, NkRect rect,
 										 NkVP3DConfig &cfg, NkVP3DState &state, float32 dt) noexcept;
 
-				/// Ajoute un objet à la scène.
+				/**
+				 * @fn AddObject
+				 * @brief Ajoute un objet à la scène.
+				 * @param state L'état qui reçoit l'objet.
+				 * @param name Nom de l'objet, copié (63 caractères au plus).
+				 * @param shape La forme de l'objet.
+				 * @param color Couleur de l'objet, et de son fil de fer.
+				 * @return L'indice du nouvel objet (position à l'origine, échelle 1), ou -1 si les MAX_OBJECTS objets
+				 *         sont pris.
+				 */
 				static int32 AddObject(NkVP3DState &state, const char *name, NkVP3DObjectShape shape,
 									   NkColor color = {180, 180, 180, 255}) noexcept;
 
-				/// Focus la caméra sur l'objet sélectionné (ou tous les objets).
+				/**
+				 * @fn FocusSelected
+				 * @brief Cadre la caméra sur le centre des objets sélectionnés ; sans sélection, elle revient sur
+				 *        l'origine, à 10 unités.
+				 * @param state L'état dont la caméra est déplacée.
+				 * @param cfg Les réglages (focusPaddingFactor règle la distance).
+				 */
 				static void FocusSelected(NkVP3DState &state, const NkVP3DConfig &cfg) noexcept;
 
-				/// Initialise l'état avec des objets de démonstration.
+				/**
+				 * @fn SetupDemoScene
+				 * @brief Initialise l'état avec des objets de démonstration.
+				 * @param state L'état à remettre à zéro puis à remplir (caméra par défaut et quelques objets).
+				 */
 				static void SetupDemoScene(NkVP3DState &state) noexcept;
 
 			private:

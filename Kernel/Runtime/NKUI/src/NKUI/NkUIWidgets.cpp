@@ -680,16 +680,16 @@ namespace nkentseu {
 		// ---------------------------------------------------------------------
 
 		NkUIWidgetState NkUI::CalcState(NkUIContext &ctx, NkUIID id, NkRect r, bool enabled) noexcept {
-			NkUIWidgetState s = NkUIWidgetState::NK_NORMAL;
+			NkUIWidgetState s = NkUIWidgetState::NK_UIWidgetState_Normal;
 			if (!enabled)
-				return NkUIWidgetState::NK_DISABLED;
+				return NkUIWidgetState::NK_UIWidgetState_Disabled;
 
 			const bool canInteract = WindowAllowsInputForWidget(ctx, ctx.currentWindowId, id);
 
 			// Hover : seulement si la fenêtre est autorisée à recevoir les événements.
 			if (canInteract && ctx.IsHovered(r)) {
 				ctx.SetHot(id);
-				s = s | NkUIWidgetState::NK_HOVERED;
+				s = s | NkUIWidgetState::NK_UIWidgetState_Hovered;
 
 				// Début de clic : prend le focus actif seulement si libre.
 				if (ctx.IsMouseClicked(0) && (ctx.activeId == NKUI_ID_NONE || ctx.activeId == id)) {
@@ -699,12 +699,12 @@ namespace nkentseu {
 
 			// Active : widget maintenu actif (drag, etc.).
 			if (ctx.IsActive(id)) {
-				s = s | NkUIWidgetState::NK_ACTIVE;
+				s = s | NkUIWidgetState::NK_UIWidgetState_Active;
 			}
 
 			// Focus clavier.
 			if (ctx.IsFocused(id)) {
-				s = s | NkUIWidgetState::NK_FOCUSED;
+				s = s | NkUIWidgetState::NK_UIWidgetState_Focused;
 			}
 
 			return s;
@@ -720,24 +720,24 @@ namespace nkentseu {
 			const auto &m = t.metrics;
 			const float32 rx = m.cornerRadius;
 			NkColor bg, border;
-			const bool hov = HasState(state, NkUIWidgetState::NK_HOVERED);
-			const bool act = HasState(state, NkUIWidgetState::NK_ACTIVE);
-			const bool dis = HasState(state, NkUIWidgetState::NK_DISABLED);
-			const bool foc = HasState(state, NkUIWidgetState::NK_FOCUSED);
+			const bool hov = HasState(state, NkUIWidgetState::NK_UIWidgetState_Hovered);
+			const bool act = HasState(state, NkUIWidgetState::NK_UIWidgetState_Active);
+			const bool dis = HasState(state, NkUIWidgetState::NK_UIWidgetState_Disabled);
+			const bool foc = HasState(state, NkUIWidgetState::NK_UIWidgetState_Focused);
 
 			switch (type) {
-				case NkUIWidgetType::NK_BUTTON:
+				case NkUIWidgetType::NK_UIWidgetType_Button:
 					bg = dis ? c.accentDisabled : (act ? c.buttonActive : (hov ? c.buttonHover : c.buttonBg));
 					border = foc ? c.borderFocus : (hov ? c.borderHover : c.border);
 					break;
-				case NkUIWidgetType::NK_INPUT_TEXT:
-				case NkUIWidgetType::NK_INPUT_INT:
-				case NkUIWidgetType::NK_INPUT_FLOAT:
+				case NkUIWidgetType::NK_UIWidgetType_Input_Text:
+				case NkUIWidgetType::NK_UIWidgetType_Input_Int:
+				case NkUIWidgetType::NK_UIWidgetType_Input_Float:
 					bg = dis ? NkColor::GrayValue(240) : c.inputBg;
 					border = foc ? c.borderFocus : (hov ? c.borderHover : c.border);
 					break;
-				case NkUIWidgetType::NK_CHECKBOX:
-				case NkUIWidgetType::NK_RADIO:
+				case NkUIWidgetType::NK_UIWidgetType_Checkbox:
+				case NkUIWidgetType::NK_UIWidgetType_Radio:
 					bg = dis ? NkColor::GrayValue(240) : c.checkBg;
 					border = foc ? c.borderFocus : c.border;
 					break;
@@ -778,7 +778,7 @@ namespace nkentseu {
 			if (!node)
 				return;
 			ResetLayoutNode(*node);
-			node->type = NkUILayoutType::NK_ROW;
+			node->type = NkUILayoutType::NK_UILayoutType_Row;
 			const float32 px = parent ? (parent->cursor.x - parent->scrollX) : ctx.cursor.x;
 			const float32 py = parent ? (parent->cursor.y - parent->scrollY) : ctx.cursor.y;
 			float32 pw = parent ? (parent->bounds.x + parent->bounds.w - px) : (static_cast<float32>(ctx.viewW) - px);
@@ -810,7 +810,7 @@ namespace nkentseu {
 			if (!node)
 				return;
 			ResetLayoutNode(*node);
-			node->type = NkUILayoutType::NK_COLUMN;
+			node->type = NkUILayoutType::NK_UILayoutType_Column;
 			const float32 px = parent ? (parent->cursor.x - parent->scrollX) : ctx.cursor.x;
 			const float32 py = parent ? (parent->cursor.y - parent->scrollY) : ctx.cursor.y;
 			float32 pw = parent ? (parent->bounds.x + parent->bounds.w - px) : (static_cast<float32>(ctx.viewW) - px);
@@ -842,7 +842,7 @@ namespace nkentseu {
 			if (!node)
 				return;
 			ResetLayoutNode(*node);
-			node->type = NkUILayoutType::NK_GROUP;
+			node->type = NkUILayoutType::NK_UILayoutType_Group;
 			const float32 px = parent ? (parent->cursor.x - parent->scrollX) : ctx.cursor.x;
 			const float32 py = parent ? (parent->cursor.y - parent->scrollY) : ctx.cursor.y;
 			float32 pw = parent ? (parent->bounds.x + parent->bounds.w - px) : (static_cast<float32>(ctx.viewW) - px);
@@ -875,7 +875,7 @@ namespace nkentseu {
 			if (!node)
 				return false;
 			ResetLayoutNode(*node);
-			node->type = NkUILayoutType::NK_GRID;
+			node->type = NkUILayoutType::NK_UILayoutType_Grid;
 			const float32 px = parent ? (parent->cursor.x - parent->scrollX) : ctx.cursor.x;
 			const float32 py = parent ? (parent->cursor.y - parent->scrollY) : ctx.cursor.y;
 			float32 pw = parent ? (parent->bounds.x + parent->bounds.w - px) : (static_cast<float32>(ctx.viewW) - px);
@@ -899,7 +899,7 @@ namespace nkentseu {
 			if (!node)
 				return false;
 			ResetLayoutNode(*node);
-			node->type = NkUILayoutType::NK_SCROLL;
+			node->type = NkUILayoutType::NK_UILayoutType_Scroll;
 			node->bounds = rect;
 			node->id = ctx.GetID(id);
 			node->scrollXPtr = scrollX;
@@ -967,7 +967,7 @@ namespace nkentseu {
 			if (!node)
 				return false;
 			ResetLayoutNode(*node);
-			node->type = NkUILayoutType::NK_SPLIT;
+			node->type = NkUILayoutType::NK_UILayoutType_Split;
 			node->bounds = rect;
 			node->id = ctx.GetID(id);
 			node->splitVertical = vertical;
@@ -989,7 +989,7 @@ namespace nkentseu {
 
 		bool NkUI::BeginSplitPane2(NkUIContext &ctx, NkUILayoutStack &ls) noexcept {
 			NkUILayoutNode *node = ls.Top();
-			if (!node || node->type != NkUILayoutType::NK_SPLIT)
+			if (!node || node->type != NkUILayoutType::NK_UILayoutType_Split)
 				return false;
 			node->splitSecondPane = true;
 			const NkRect &full = node->bounds;
@@ -1138,18 +1138,18 @@ namespace nkentseu {
 			const NkRect r = NkUILayout::NextItemRect(ctx, ls, pw, ph2);
 			const NkUIWidgetState state = CalcState(ctx, id, r);
 
-			if (!ctx.CallShapeOverride(NkUIWidgetType::NK_BUTTON, r, state, lp.label)) {
-				DrawWidgetBg(dl, ctx.theme, r, NkUIWidgetType::NK_BUTTON, state);
+			if (!ctx.CallShapeOverride(NkUIWidgetType::NK_UIWidgetType_Button, r, state, lp.label)) {
+				DrawWidgetBg(dl, ctx.theme, r, NkUIWidgetType::NK_UIWidgetType_Button, state);
 				DrawLabel(dl, font, ctx.theme, r, lp.label, true);
 			}
 			NkUILayout::AdvanceItem(ctx, ls, r);
 			ctx.lastId = id;
 
 			// Animation de pression
-			ctx.Animate(id, HasState(state, NkUIWidgetState::NK_HOVERED) ? 1.f : 0.f);
+			ctx.Animate(id, HasState(state, NkUIWidgetState::NK_UIWidgetState_Hovered) ? 1.f : 0.f);
 
 			// Clic : relâché et était actif
-			if (HasState(state, NkUIWidgetState::NK_ACTIVE) && ctx.IsMouseReleased(0) && ctx.IsHovered(r)) {
+			if (HasState(state, NkUIWidgetState::NK_UIWidgetState_Active) && ctx.IsMouseReleased(0) && ctx.IsHovered(r)) {
 				ctx.ClearActive();
 				return true;
 			}
@@ -1158,8 +1158,8 @@ namespace nkentseu {
 
 		bool NkUI::ButtonSmall(NkUIContext &ctx, NkUILayoutStack &ls, NkUIDrawList &dl, NkUIFont &font,
 							   const char *label) noexcept {
-			ctx.PushStyleVar(NkStyleVar::NK_PADDING_X, 5.f);
-			ctx.PushStyleVar(NkStyleVar::NK_PADDING_Y, 3.f);
+			ctx.PushStyleVar(NkStyleVar::NK_StyleVar_Padding_X, 5.f);
+			ctx.PushStyleVar(NkStyleVar::NK_StyleVar_Padding_Y, 3.f);
 			const bool r = Button(ctx, ls, dl, font, label);
 			ctx.PopStyle(2);
 			return r;
@@ -1172,7 +1172,7 @@ namespace nkentseu {
 			const NkUIWidgetState state = CalcState(ctx, id, r);
 			dl.AddImage(texId, r, {0, 0}, {1, 1}, tint);
 			NkUILayout::AdvanceItem(ctx, ls, r);
-			return HasState(state, NkUIWidgetState::NK_ACTIVE) && ctx.IsMouseReleased(0) && ctx.IsHovered(r);
+			return HasState(state, NkUIWidgetState::NK_UIWidgetState_Active) && ctx.IsMouseReleased(0) && ctx.IsHovered(r);
 		}
 
 		bool NkUI::InvisibleButton(NkUIContext &ctx, NkUILayoutStack &ls, const char *label, NkVec2 size) noexcept {
@@ -1180,7 +1180,7 @@ namespace nkentseu {
 			const NkRect r = NkUILayout::NextItemRect(ctx, ls, size.x, size.y);
 			const NkUIWidgetState state = CalcState(ctx, id, r);
 			NkUILayout::AdvanceItem(ctx, ls, r);
-			return HasState(state, NkUIWidgetState::NK_ACTIVE) && ctx.IsMouseReleased(0) && ctx.IsHovered(r);
+			return HasState(state, NkUIWidgetState::NK_UIWidgetState_Active) && ctx.IsMouseReleased(0) && ctx.IsHovered(r);
 		}
 
 		// ---------------------------------------------------------------------
@@ -1199,18 +1199,18 @@ namespace nkentseu {
 			const NkUIWidgetState state = CalcState(ctx, id, r);
 			bool changed = false;
 
-			if (HasState(state, NkUIWidgetState::NK_ACTIVE) && ctx.IsMouseReleased(0) && ctx.IsHovered(r)) {
+			if (HasState(state, NkUIWidgetState::NK_UIWidgetState_Active) && ctx.IsMouseReleased(0) && ctx.IsHovered(r)) {
 				value = !value;
 				changed = true;
 				ctx.ClearActive();
 			}
 
-			if (!ctx.CallShapeOverride(NkUIWidgetType::NK_CHECKBOX, r,
-									   value ? state | NkUIWidgetState::NK_CHECKED : state, lp.label, (float32)value)) {
+			if (!ctx.CallShapeOverride(NkUIWidgetType::NK_UIWidgetType_Checkbox, r,
+									   value ? state | NkUIWidgetState::NK_UIWidgetState_Checked : state, lp.label, (float32)value)) {
 				// Case à cocher
 				dl.AddRectFilled(box, ctx.theme.colors.checkBg, ctx.theme.metrics.cornerRadiusSm);
 				dl.AddRect(box,
-						   HasState(state, NkUIWidgetState::NK_FOCUSED) ? ctx.theme.colors.borderFocus
+						   HasState(state, NkUIWidgetState::NK_UIWidgetState_Focused) ? ctx.theme.colors.borderFocus
 																		: ctx.theme.colors.border,
 						   1.f, ctx.theme.metrics.cornerRadiusSm);
 				if (value) {
@@ -1246,7 +1246,7 @@ namespace nkentseu {
 			const NkUIWidgetState state = CalcState(ctx, id, r);
 			bool changed = false;
 
-			if (HasState(state, NkUIWidgetState::NK_ACTIVE) && ctx.IsMouseReleased(0) && ctx.IsHovered(r)) {
+			if (HasState(state, NkUIWidgetState::NK_UIWidgetState_Active) && ctx.IsMouseReleased(0) && ctx.IsHovered(r)) {
 				selected = value;
 				changed = true;
 				ctx.ClearActive();
@@ -1282,7 +1282,7 @@ namespace nkentseu {
 			const NkUIWidgetState state = CalcState(ctx, id, r);
 			bool changed = false;
 
-			if (HasState(state, NkUIWidgetState::NK_ACTIVE) && ctx.IsMouseReleased(0) && ctx.IsHovered(r)) {
+			if (HasState(state, NkUIWidgetState::NK_UIWidgetState_Active) && ctx.IsMouseReleased(0) && ctx.IsHovered(r)) {
 				value = !value;
 				changed = true;
 				ctx.ClearActive();
@@ -1322,15 +1322,15 @@ namespace nkentseu {
 			float32 labelW = 0.f;
 			if (lp.label[0]) {
 				labelW = font.MeasureWidth(lp.label) + ctx.GetPaddingX();
-				if (opts.placement == NkUISliderValuePlacement::NK_IN_LABEL) {
+				if (opts.placement == NkUISliderValuePlacement::NK_UISliderValuePlacement_In_Label) {
 					labelW += valW + 6.f;
 				}
 			}
 
 			float32 reservedLeft = 0.f, reservedRight = 0.f;
-			if (opts.placement == NkUISliderValuePlacement::NK_LEFT_OF_SLIDER)
+			if (opts.placement == NkUISliderValuePlacement::NK_UISliderValuePlacement_Left_Of_Slider)
 				reservedLeft = valueExtra;
-			if (opts.placement == NkUISliderValuePlacement::NK_RIGHT_OF_SLIDER)
+			if (opts.placement == NkUISliderValuePlacement::NK_UISliderValuePlacement_Right_Of_Slider)
 				reservedRight = valueExtra;
 
 			const float32 asc = FontAscender(font);
@@ -1339,9 +1339,9 @@ namespace nkentseu {
 			const float32 lineH = (font.metrics.lineHeight > 0.f) ? font.metrics.lineHeight : (asc + desc);
 
 			float32 valuePadTop = 0.f, valuePadBottom = 0.f;
-			if (opts.placement == NkUISliderValuePlacement::NK_ABOVE_THUMB)
+			if (opts.placement == NkUISliderValuePlacement::NK_UISliderValuePlacement_Above_Thumb)
 				valuePadTop = lineH + opts.gap;
-			if (opts.placement == NkUISliderValuePlacement::NK_BELOW_THUMB)
+			if (opts.placement == NkUISliderValuePlacement::NK_UISliderValuePlacement_Below_Thumb)
 				valuePadBottom = lineH + opts.gap;
 
 			float32 totalW = width > 0 ? width : (200.f + labelW + reservedLeft + reservedRight);
@@ -1359,7 +1359,7 @@ namespace nkentseu {
 			bool changed = false;
 
 			// Interaction
-			if (HasState(state, NkUIWidgetState::NK_ACTIVE)) {
+			if (HasState(state, NkUIWidgetState::NK_UIWidgetState_Active)) {
 				const float32 t = (ctx.input.mousePos.x - sliderR.x) / sliderR.w;
 				const float32 newVal = vmin + (vmax - vmin) * ::fmaxf(0, ::fminf(1, t));
 				if (newVal != value) {
@@ -1372,7 +1372,7 @@ namespace nkentseu {
 
 			const float32 t = (vmax > vmin) ? (value - vmin) / (vmax - vmin) : 0.f;
 
-			if (!ctx.CallShapeOverride(NkUIWidgetType::NK_SLIDER_FLOAT, r, state, lp.label, t)) {
+			if (!ctx.CallShapeOverride(NkUIWidgetType::NK_UIWidgetType_Slider_Float, r, state, lp.label, t)) {
 				// Track
 				const float32 th = ctx.theme.metrics.sliderTrackH;
 				const NkRect track = {sliderR.x, sliderR.y + (sliderR.h - th) * 0.5f, sliderR.w, th};
@@ -1385,36 +1385,36 @@ namespace nkentseu {
 				const float32 tw2 = ctx.theme.metrics.sliderThumbW;
 				const NkVec2 thumbC = {sliderR.x + sliderR.w * t, sliderR.y + sliderR.h * 0.5f};
 				const NkColor thumbC2 =
-					(HasState(state, NkUIWidgetState::NK_ACTIVE) || HasState(state, NkUIWidgetState::NK_HOVERED))
+					(HasState(state, NkUIWidgetState::NK_UIWidgetState_Active) || HasState(state, NkUIWidgetState::NK_UIWidgetState_Hovered))
 						? ctx.theme.colors.accentHover
 						: ctx.theme.colors.sliderThumb;
 				dl.AddCircleFilled(thumbC, tw2 * 0.5f, thumbC2);
 				dl.AddCircle(thumbC, tw2 * 0.5f, ctx.theme.colors.border, 1.f);
-				if (HasState(state, NkUIWidgetState::NK_ACTIVE) && ::fabsf(ctx.input.mouseDelta.x) > 0.01f) {
+				if (HasState(state, NkUIWidgetState::NK_UIWidgetState_Active) && ::fabsf(ctx.input.mouseDelta.x) > 0.01f) {
 					const int32 dir = (ctx.input.mouseDelta.x >= 0.f) ? 0 : 2;
 					dl.AddArrow({thumbC.x, thumbC.y - tw2 * 0.9f}, 7.f, dir, ctx.theme.colors.textSecondary);
 				}
 
 				// Valeur
-				if (opts.placement != NkUISliderValuePlacement::NK_HIDDEN &&
-					opts.placement != NkUISliderValuePlacement::NK_IN_LABEL) {
+				if (opts.placement != NkUISliderValuePlacement::NK_UISliderValuePlacement_Hidden &&
+					opts.placement != NkUISliderValuePlacement::NK_UISliderValuePlacement_In_Label) {
 					float32 tx = 0.f, ty = TextBaselineY(sliderR, font);
 					switch (opts.placement) {
-						case NkUISliderValuePlacement::NK_ABOVE_THUMB: {
+						case NkUISliderValuePlacement::NK_UISliderValuePlacement_Above_Thumb: {
 							const float32 ax = opts.followThumb ? thumbC.x : (sliderR.x + sliderR.w * 0.5f);
 							tx = ax - valW * 0.5f;
 							ty = sliderR.y - opts.gap;
 						} break;
-						case NkUISliderValuePlacement::NK_BELOW_THUMB: {
+						case NkUISliderValuePlacement::NK_UISliderValuePlacement_Below_Thumb: {
 							const float32 ax = opts.followThumb ? thumbC.x : (sliderR.x + sliderR.w * 0.5f);
 							tx = ax - valW * 0.5f;
 							ty = sliderR.y + sliderR.h + opts.gap + asc;
 						} break;
-						case NkUISliderValuePlacement::NK_LEFT_OF_SLIDER: {
+						case NkUISliderValuePlacement::NK_UISliderValuePlacement_Left_Of_Slider: {
 							tx = sliderR.x - opts.gap - 4.f - valW;
 							ty = TextBaselineY(sliderR, font);
 						} break;
-						case NkUISliderValuePlacement::NK_RIGHT_OF_SLIDER: {
+						case NkUISliderValuePlacement::NK_UISliderValuePlacement_Right_Of_Slider: {
 							tx = sliderR.x + sliderR.w + opts.gap + 4.f;
 							ty = TextBaselineY(sliderR, font);
 						} break;
@@ -1430,7 +1430,7 @@ namespace nkentseu {
 				if (lp.label[0]) {
 					const float32 labelX = r.x + r.w - labelW + ctx.GetPaddingX() * 0.5f;
 					const float32 labelY = TextBaselineY(sliderR, font);
-					if (opts.placement == NkUISliderValuePlacement::NK_IN_LABEL) {
+					if (opts.placement == NkUISliderValuePlacement::NK_UISliderValuePlacement_In_Label) {
 						char labelValue[320];
 						nkentseu::NkSnprintf(labelValue, sizeof(labelValue), "%s: %s", lp.label, valBuf);
 						font.RenderText(dl, {labelX, labelY}, labelValue, ctx.theme.colors.textPrimary);
@@ -1478,7 +1478,7 @@ namespace nkentseu {
 			const NkRect r = NkUILayout::NextItemRect(ctx, ls, w, ctx.GetItemHeight());
 			const NkUIWidgetState state = CalcState(ctx, id, r);
 			bool changed = false;
-			if (HasState(state, NkUIWidgetState::NK_ACTIVE)) {
+			if (HasState(state, NkUIWidgetState::NK_UIWidgetState_Active)) {
 				value += ctx.input.mouseDelta.x * speed;
 				if (value < vmin)
 					value = vmin;
@@ -1488,7 +1488,7 @@ namespace nkentseu {
 				if (!ctx.input.mouseDown[0])
 					ctx.ClearActive();
 			}
-			DrawWidgetBg(dl, ctx.theme, r, NkUIWidgetType::NK_INPUT_FLOAT, state);
+			DrawWidgetBg(dl, ctx.theme, r, NkUIWidgetType::NK_UIWidgetType_Input_Float, state);
 			char buf[32];
 			nkentseu::NkSnprintf(buf, sizeof(buf), "%.3f", value);
 			DrawLabel(dl, font, ctx.theme, r, buf, true);
@@ -1642,8 +1642,8 @@ namespace nkentseu {
 			if (edit.scrollX > maxScrollX)
 				edit.scrollX = maxScrollX;
 
-			const NkUIWidgetState drawState = ctx.IsFocused(id) ? (state | NkUIWidgetState::NK_FOCUSED) : state;
-			DrawWidgetBg(dl, ctx.theme, inputR, NkUIWidgetType::NK_INPUT_TEXT, drawState);
+			const NkUIWidgetState drawState = ctx.IsFocused(id) ? (state | NkUIWidgetState::NK_UIWidgetState_Focused) : state;
+			DrawWidgetBg(dl, ctx.theme, inputR, NkUIWidgetType::NK_UIWidgetType_Input_Text, drawState);
 
 			const char *displayText = (buf && buf[0]) ? buf : "";
 			const bool hasText = displayText[0] != 0;
@@ -1994,8 +1994,8 @@ namespace nkentseu {
 			if (edit.scrollY > maxScrollY)
 				edit.scrollY = maxScrollY;
 
-			const NkUIWidgetState drawState = ctx.IsFocused(id) ? (state | NkUIWidgetState::NK_FOCUSED) : state;
-			DrawWidgetBg(dl, ctx.theme, r, NkUIWidgetType::NK_INPUT_TEXT, drawState);
+			const NkUIWidgetState drawState = ctx.IsFocused(id) ? (state | NkUIWidgetState::NK_UIWidgetState_Focused) : state;
+			DrawWidgetBg(dl, ctx.theme, r, NkUIWidgetType::NK_UIWidgetType_Input_Text, drawState);
 
 			const NkRect textRect = {inner.x, inner.y, viewW, viewH};
 			dl.PushClipRect(textRect);
@@ -2077,7 +2077,7 @@ namespace nkentseu {
 			if (ctx.IsActive(id) && !ctx.input.mouseDown[0])
 				ctx.ClearActive();
 
-			DrawWidgetBg(dl, ctx.theme, comboR, NkUIWidgetType::NK_COMBO, state);
+			DrawWidgetBg(dl, ctx.theme, comboR, NkUIWidgetType::NK_UIWidgetType_Combo, state);
 			if (selected >= 0 && selected < numItems) {
 				font.RenderText(dl, {comboR.x + ctx.GetPaddingX(), TextBaselineY(comboR, font)}, items[selected],
 								ctx.theme.colors.inputText,
@@ -2376,7 +2376,7 @@ namespace nkentseu {
 			// Couleur par-dessus
 			dl.AddRectFilled(box, col, ctx.theme.metrics.cornerRadiusSm);
 			dl.AddRect(box,
-					   HasState(state, NkUIWidgetState::NK_HOVERED) ? ctx.theme.colors.borderHover
+					   HasState(state, NkUIWidgetState::NK_UIWidgetState_Hovered) ? ctx.theme.colors.borderHover
 																	: ctx.theme.colors.border,
 					   1.f, ctx.theme.metrics.cornerRadiusSm);
 			if (lp.label[0]) {
@@ -2384,7 +2384,7 @@ namespace nkentseu {
 								ctx.theme.colors.textPrimary);
 			}
 			NkUILayout::AdvanceItem(ctx, ls, r);
-			return HasState(state, NkUIWidgetState::NK_ACTIVE) && ctx.IsMouseReleased(0) && ctx.IsHovered(box);
+			return HasState(state, NkUIWidgetState::NK_UIWidgetState_Active) && ctx.IsMouseReleased(0) && ctx.IsHovered(box);
 		}
 
 		// ---------------------------------------------------------------------
@@ -2464,14 +2464,14 @@ namespace nkentseu {
 
 			const NkRect r = NkUILayout::NextItemRect(ctx, ls, availW, h);
 			const NkUIWidgetState state = CalcState(ctx, id, r);
-			if (HasState(state, NkUIWidgetState::NK_ACTIVE) && ctx.IsMouseReleased(0) && ctx.IsHovered(r)) {
+			if (HasState(state, NkUIWidgetState::NK_UIWidgetState_Active) && ctx.IsMouseReleased(0) && ctx.IsHovered(r)) {
 				open = !open;
 				if (openPtr)
 					storedOpen = open;
 				ctx.ClearActive();
 			}
 
-			if (HasState(state, NkUIWidgetState::NK_HOVERED)) {
+			if (HasState(state, NkUIWidgetState::NK_UIWidgetState_Hovered)) {
 				dl.AddRectFilled(r, ctx.theme.colors.buttonHover, ctx.theme.metrics.cornerRadiusSm);
 			}
 
@@ -2480,7 +2480,7 @@ namespace nkentseu {
 			const float32 arrowX = r.x + ctx.theme.metrics.treeIndent * 0.35f + 4.f;
 			dl.AddArrow({arrowX, r.y + h * .5f}, 7.f, arrowDir, ctx.theme.colors.textSecondary);
 
-			const NkColor lblCol = HasState(state, NkUIWidgetState::NK_DISABLED) ? ctx.theme.colors.textDisabled
+			const NkColor lblCol = HasState(state, NkUIWidgetState::NK_UIWidgetState_Disabled) ? ctx.theme.colors.textDisabled
 																				 : ctx.theme.colors.textPrimary;
 			const float32 textX = r.x + ctx.theme.metrics.treeIndent * 0.35f + 14.f;
 			font.RenderText(dl, {textX, TreeBaseY(r, font)}, lp.label, lblCol, r.w - (textX - r.x) - 4.f, true);
@@ -2505,7 +2505,7 @@ namespace nkentseu {
 		// Table
 		// ---------------------------------------------------------------------
 
-		struct TableState {
+		struct NkUITableState {
 				int32 cols;
 				float32 w;
 				float32 y;
@@ -2515,7 +2515,7 @@ namespace nkentseu {
 				int32 selectedRow;
 		};
 
-		static TableState sTables[64] = {};
+		static NkUITableState sTables[64] = {};
 		static int32 sTableDepth = 0;
 		static NkWidgetStateStore<int32, 2048> sTableSelectionStore;
 
@@ -2523,7 +2523,7 @@ namespace nkentseu {
 							  int32 columns, float32 width) noexcept {
 			if (sTableDepth >= 64)
 				return false;
-			TableState &ts = sTables[sTableDepth++];
+			NkUITableState &ts = sTables[sTableDepth++];
 			ts.cols = columns > 0 ? columns : 1;
 			ts.w = width > 0 ? width : (ls.Top() ? ls.Top()->bounds.w : 200.f);
 			NkUILayoutNode *n = ls.Top();
@@ -2553,7 +2553,7 @@ namespace nkentseu {
 		bool NkUI::TableNextRow(NkUIContext &ctx, NkUILayoutStack &ls, NkUIDrawList &dl, bool striped) noexcept {
 			if (sTableDepth <= 0)
 				return false;
-			TableState &ts = sTables[sTableDepth - 1];
+			NkUITableState &ts = sTables[sTableDepth - 1];
 			++ts.row;
 			ts.col = 0;
 			NkUILayoutNode *n = ls.Top();
@@ -2588,7 +2588,7 @@ namespace nkentseu {
 
 		void NkUI::EndTable(NkUIContext &ctx, NkUILayoutStack &ls, NkUIDrawList &dl) noexcept {
 			if (sTableDepth > 0) {
-				const TableState &ts = sTables[sTableDepth - 1];
+				const NkUITableState &ts = sTables[sTableDepth - 1];
 				AccessWidgetState(sTableSelectionStore, ts.id, -1) = ts.selectedRow;
 			}
 			EndGrid(ctx, ls);

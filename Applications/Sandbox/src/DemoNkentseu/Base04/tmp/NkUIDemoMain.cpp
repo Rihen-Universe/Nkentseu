@@ -529,7 +529,7 @@ int main(int, char **) {
 //     //     // Pour chaque DrawCmd :
 //     //     for (uint32 ci = 0; ci < dl.cmdCount; ++ci) {
 //     //         const NkUIDrawCmd& dc = dl.cmds[ci];
-//     //         if (dc.type == NkUIDrawCmdType::NK_CLIP_RECT) {
+//     //         if (dc.type == NkUIDrawCmdType::NK_UIDrawCmdType_Clip_Rect) {
 //     //             cmd->SetScissor({(int)dc.clipRect.x, (int)dc.clipRect.y,
 //     //                              (int)dc.clipRect.w, (int)dc.clipRect.h});
 //     //         } else {

@@ -129,7 +129,7 @@ namespace nkentseu {
 					const nkui::NkUIDrawCmd &dc = dl.cmds[ci];
 					if (dc.idxCount == 0u)
 						continue;
-					if (dc.type == nkui::NkUIDrawCmdType::NK_CLIP_RECT || dc.type == nkui::NkUIDrawCmdType::NK_SET_FONT)
+					if (dc.type == nkui::NkUIDrawCmdType::NK_UIDrawCmdType_Clip_Rect || dc.type == nkui::NkUIDrawCmdType::NK_UIDrawCmdType_Set_Font)
 						continue; // non geometriques
 
 					// Clip (clamp au framebuffer). clipRect "infini" (1e9) -> pas de clip.
@@ -150,7 +150,7 @@ namespace nkentseu {
 					}
 
 					NkTexture *tex = nullptr;
-					if (dc.type == nkui::NkUIDrawCmdType::NK_TEXTURED_TRIS && dc.texId != 0u) {
+					if (dc.type == nkui::NkUIDrawCmdType::NK_UIDrawCmdType_Textured_Tris && dc.texId != 0u) {
 						NkTexture **found = mTextures.Find(dc.texId);
 						if (found)
 							tex = *found;

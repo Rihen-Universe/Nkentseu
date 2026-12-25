@@ -168,7 +168,7 @@ namespace nkentseu {
 				mouseClickConsumed[i] = false;
 				mouseReleaseConsumed[i] = false;
 			}
-			mouseCursor = NkUIMouseCursor::NK_ARROW;
+			mouseCursor = NkUIMouseCursor::NK_UIMouseCursor_Arrow;
 
 			// Réinitialise les DrawLists
 			for (int32 i = 0; i < LAYER_COUNT; ++i)
@@ -275,15 +275,15 @@ namespace nkentseu {
 
 			// Applique la nouvelle couleur et sauvegarde l'ancienne
 			switch (var) {
-				case NkStyleVar::NK_BUTTON_BG:
+				case NkStyleVar::NK_StyleVar_Button_Bg:
 					e.prev.col = theme.colors.buttonBg;
 					theme.colors.buttonBg = col;
 					break;
-				case NkStyleVar::NK_BUTTON_TEXT:
+				case NkStyleVar::NK_StyleVar_Button_Text:
 					e.prev.col = theme.colors.buttonText;
 					theme.colors.buttonText = col;
 					break;
-				case NkStyleVar::NK_TEXT_COLOR:
+				case NkStyleVar::NK_StyleVar_Text_Color:
 					e.prev.col = theme.colors.textPrimary;
 					theme.colors.textPrimary = col;
 					break;
@@ -300,27 +300,27 @@ namespace nkentseu {
 			e.var = var;
 
 			switch (var) {
-				case NkStyleVar::NK_ITEM_SPACING:
+				case NkStyleVar::NK_StyleVar_Item_Spacing:
 					e.prev.f = theme.metrics.itemSpacing;
 					theme.metrics.itemSpacing = val;
 					break;
-				case NkStyleVar::NK_PADDING_X:
+				case NkStyleVar::NK_StyleVar_Padding_X:
 					e.prev.f = theme.metrics.paddingX;
 					theme.metrics.paddingX = val;
 					break;
-				case NkStyleVar::NK_PADDING_Y:
+				case NkStyleVar::NK_StyleVar_Padding_Y:
 					e.prev.f = theme.metrics.paddingY;
 					theme.metrics.paddingY = val;
 					break;
-				case NkStyleVar::NK_CORNER_RADIUS:
+				case NkStyleVar::NK_StyleVar_Corner_Radius:
 					e.prev.f = theme.metrics.cornerRadius;
 					theme.metrics.cornerRadius = val;
 					break;
-				case NkStyleVar::NK_BORDER_WIDTH:
+				case NkStyleVar::NK_StyleVar_Border_Width:
 					e.prev.f = theme.metrics.borderWidth;
 					theme.metrics.borderWidth = val;
 					break;
-				case NkStyleVar::NK_ALPHA:
+				case NkStyleVar::NK_StyleVar_Alpha:
 					e.prev.f = globalAlpha;
 					globalAlpha = val;
 					break;
@@ -334,31 +334,31 @@ namespace nkentseu {
 			for (int32 i = 0; i < count && styleDepth > 0; ++i) {
 				const NkStyleVarEntry &e = styleStack[--styleDepth];
 				switch (e.var) {
-					case NkStyleVar::NK_BUTTON_BG:
+					case NkStyleVar::NK_StyleVar_Button_Bg:
 						theme.colors.buttonBg = e.prev.col;
 						break;
-					case NkStyleVar::NK_BUTTON_TEXT:
+					case NkStyleVar::NK_StyleVar_Button_Text:
 						theme.colors.buttonText = e.prev.col;
 						break;
-					case NkStyleVar::NK_TEXT_COLOR:
+					case NkStyleVar::NK_StyleVar_Text_Color:
 						theme.colors.textPrimary = e.prev.col;
 						break;
-					case NkStyleVar::NK_ITEM_SPACING:
+					case NkStyleVar::NK_StyleVar_Item_Spacing:
 						theme.metrics.itemSpacing = e.prev.f;
 						break;
-					case NkStyleVar::NK_PADDING_X:
+					case NkStyleVar::NK_StyleVar_Padding_X:
 						theme.metrics.paddingX = e.prev.f;
 						break;
-					case NkStyleVar::NK_PADDING_Y:
+					case NkStyleVar::NK_StyleVar_Padding_Y:
 						theme.metrics.paddingY = e.prev.f;
 						break;
-					case NkStyleVar::NK_CORNER_RADIUS:
+					case NkStyleVar::NK_StyleVar_Corner_Radius:
 						theme.metrics.cornerRadius = e.prev.f;
 						break;
-					case NkStyleVar::NK_BORDER_WIDTH:
+					case NkStyleVar::NK_StyleVar_Border_Width:
 						theme.metrics.borderWidth = e.prev.f;
 						break;
-					case NkStyleVar::NK_ALPHA:
+					case NkStyleVar::NK_StyleVar_Alpha:
 						globalAlpha = e.prev.f;
 						break;
 					default:
@@ -373,7 +373,7 @@ namespace nkentseu {
 
 		void NkUIContext::SetShapeOverride(NkUIWidgetType type, NkUIShapeOverrideFn fn, const void *ud) noexcept {
 			const int32 idx = static_cast<int32>(type);
-			if (idx <= 0 || idx >= static_cast<int32>(NkUIWidgetType::NK_COUNT))
+			if (idx <= 0 || idx >= static_cast<int32>(NkUIWidgetType::NK_UIWidgetType_Count))
 				return;
 			overrides[idx] = fn;
 			overrideUD[idx] = ud;
@@ -381,14 +381,14 @@ namespace nkentseu {
 
 		void NkUIContext::ClearShapeOverride(NkUIWidgetType type) noexcept {
 			const int32 idx = static_cast<int32>(type);
-			if (idx > 0 && idx < static_cast<int32>(NkUIWidgetType::NK_COUNT))
+			if (idx > 0 && idx < static_cast<int32>(NkUIWidgetType::NK_UIWidgetType_Count))
 				overrides[idx] = nullptr;
 		}
 
 		bool NkUIContext::CallShapeOverride(NkUIWidgetType type, NkRect rect, NkUIWidgetState state, const char *label,
 											float32 val) noexcept {
 			const int32 idx = static_cast<int32>(type);
-			if (idx <= 0 || idx >= static_cast<int32>(NkUIWidgetType::NK_COUNT) || !overrides[idx])
+			if (idx <= 0 || idx >= static_cast<int32>(NkUIWidgetType::NK_UIWidgetType_Count) || !overrides[idx])
 				return false;
 			NkUIShapeOverrideCtx sctx = {dl, rect, state, &theme, overrideUD[idx], label, val};
 			overrides[idx](sctx);
@@ -439,31 +439,31 @@ namespace nkentseu {
 
 		NkColor NkUIContext::GetColor(NkUIWidgetType type, NkUIWidgetState state) const noexcept {
 			const auto &c = theme.colors;
-			if (HasState(state, NkUIWidgetState::NK_DISABLED))
+			if (HasState(state, NkUIWidgetState::NK_UIWidgetState_Disabled))
 				return c.accentDisabled;
 
 			switch (type) {
-				case NkUIWidgetType::NK_BUTTON:
-					if (HasState(state, NkUIWidgetState::NK_ACTIVE))
+				case NkUIWidgetType::NK_UIWidgetType_Button:
+					if (HasState(state, NkUIWidgetState::NK_UIWidgetState_Active))
 						return c.buttonActive;
-					if (HasState(state, NkUIWidgetState::NK_HOVERED))
+					if (HasState(state, NkUIWidgetState::NK_UIWidgetState_Hovered))
 						return c.buttonHover;
 					return c.buttonBg;
 
-				case NkUIWidgetType::NK_CHECKBOX:
-				case NkUIWidgetType::NK_RADIO:
+				case NkUIWidgetType::NK_UIWidgetType_Checkbox:
+				case NkUIWidgetType::NK_UIWidgetType_Radio:
 					return c.checkBg;
 
-				case NkUIWidgetType::NK_SLIDER_FLOAT:
-				case NkUIWidgetType::NK_SLIDER_INT:
-					if (HasState(state, NkUIWidgetState::NK_ACTIVE) || HasState(state, NkUIWidgetState::NK_HOVERED))
+				case NkUIWidgetType::NK_UIWidgetType_Slider_Float:
+				case NkUIWidgetType::NK_UIWidgetType_Slider_Int:
+					if (HasState(state, NkUIWidgetState::NK_UIWidgetState_Active) || HasState(state, NkUIWidgetState::NK_UIWidgetState_Hovered))
 						return c.accentHover;
 					return c.sliderThumb;
 
-				case NkUIWidgetType::NK_INPUT_TEXT:
-				case NkUIWidgetType::NK_INPUT_INT:
-				case NkUIWidgetType::NK_INPUT_FLOAT:
-					if (HasState(state, NkUIWidgetState::NK_FOCUSED))
+				case NkUIWidgetType::NK_UIWidgetType_Input_Text:
+				case NkUIWidgetType::NK_UIWidgetType_Input_Int:
+				case NkUIWidgetType::NK_UIWidgetType_Input_Float:
+					if (HasState(state, NkUIWidgetState::NK_UIWidgetState_Focused))
 						return c.inputBg;
 					return c.inputBg;
 

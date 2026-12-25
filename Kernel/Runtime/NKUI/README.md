@@ -1,6 +1,44 @@
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
 # NKUI - Guide Complet de Maintenance et Integration
 
 > **Dépréciée le 16/08/2026** : NKUI est remplacée par [NKGui](../NKGui/README.md) (noms 100 % Nkentseu, voir son README). Ce guide reste utile pour maintenir ce qui dépend encore de NKUI ; le code neuf utilise NKGui.
+
+## En bref (24/12/2026)
+
+**Rôle.** Une interface graphique en mode immédiat : le code de l'interface s'exécute à chaque image, et l'état qui
+doit durer (identifiants, focus, défilements, fenêtres) vit dans des magasins internes.
+- `NkUIContext` : l'état de l'image (entrées, identifiants, thème, piles de style, quatre couches de dessin) ;
+- `NkUIDrawList` : les sommets, indices et commandes qu'un dorsal de rendu dessine (`NkUICPURenderer` en fournit un
+  sans carte graphique) ;
+- `NkUILayoutStack` et `NkUILayout` : la mise en page (rangées, colonnes, grilles, zones défilantes, partages) ;
+- `NkUIFont`, `NkUIFontManager`, `NkUIFontBridge` : les polices, chargées par NKFont ;
+- `NkUI` (`NkUIWidgets.h`) : les widgets (boutons, cases, curseurs, saisies, listes, arbres, tables, infobulles) ;
+- `NkUIWindowManager`, `NkUIDockManager`, `NkUIMenu`, `NkUIAnimator` : fenêtres, ancrage, menus, animations ;
+- `Tools/` : navigateur de fichiers, gizmo de transformation, viewport 3D.
+
+L'en-tête unique est `NKUI/NKUI.h`. Chaque symbole public porte son bloc `@brief`, `@param`, `@return` ; les textes
+longs sont dans le manuel du site (`Docs/site/fr/nkentseu/manuel/runtime/nkui-polices.md`, `nkui-viewport-3d.md`),
+et les exemples non compilés des anciens commentaires d'en-tête, gardés tels quels, dans
+`Docs/exemples/Runtime/NKUI/a_compiler/`.
+
+**Dépendances.** `NKPlatform`, `NKCore`, `NKMemory`, `NKMath`, `NKThreading`, `NKLogger`, `NKContainers`, `NKEvent`,
+`NKFont` (déclarées dans `NKUI.jenga`, en C++17). Le module ne compile que `src/**.cpp` : `NkUIMultiViewport.h` et
+`.cpp`, à la racine du module, ne sont pas construits (ils incluent un `NkUINKRHIBackend.h` absent).
+
+**Exemple compilé.** `Docs/exemples/Runtime/NKUI/liste_de_dessin.cpp` remplit une liste de dessin sans fenêtre et lit
+ses commandes ; sa sortie attendue est `liste_de_dessin.attendu`.
+
+**Défauts connus**, décrits dans les en-têtes et pas encore corrigés :
+- `NkUIContext::AnimateToward` est déclarée mais jamais définie (un appel échoue à l'édition des liens) ;
+- `NkUIDrawList::AddText` et `AddTextWrapped` ne dessinent rien : les étiquettes que `NkUIGizmo` et `NkUIViewport3D`
+  leur confient n'apparaissent pas ;
+- `NkUIDrawList::AddEllipse` déborde son tableau local à partir de 256 segments ;
+- `NkUI::BeginSplitPane2` calcule mal la largeur du second panneau, et ne le place pas en partage horizontal ;
+- `NkUI::SliderFloat2` donne au premier curseur l'identifiant « 0 », partagé par tous ; avec une largeur 0 dans un
+  nœud de mise en page, ses curseurs ont une largeur nulle ;
+- `NkUI::ColorPicker` et `NkUIFontNKFont` sont des bouchons ; `NkUI::Combo` ne défile pas au-delà de 8 éléments ;
+- `NkUIRenderer::SavePNG` écrit un fichier PPM ;
+- `NkUIContentBrowser::LoadFolder` pose environ 1,6 Mo sur la pile (débordement avec la pile de 1 Mo de Windows).
 
 Ce document explique l architecture de `NKUI`, les responsabilites de chaque fichier, le cycle frame par frame, les points sensibles (focus, input, clipping, scroll, rendu), et une methode de debug pour corriger les bugs sans casser ce qui fonctionne.
 
@@ -78,7 +116,7 @@ Fenetre top-most:
 
 Deux niveaux:
 1. Clip rect logique dans `NkUIDrawList` (`PushClipRect` / `PopClipRect`).
-2. Scissor GPU applique par draw command `NK_CLIP_RECT`.
+2. Scissor GPU applique par draw command `NK_UIDrawCmdType_Clip_Rect`.
 
 Regles:
 - Toujours equilibrer Push/Pop.

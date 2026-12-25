@@ -130,8 +130,8 @@ namespace nkentseu {
 					NkUIFileEntry &e = out[n++];
 					::strncpy(e.name, fd.cFileName, 255);
 					nkentseu::NkSnprintf(e.path, 511, "%s\\%s", path, fd.cFileName);
-					e.type = (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ? NkUIFileType::NK_FT_DIRECTORY
-																			  : NkUIFileType::NK_FT_FILE;
+					e.type = (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ? NkUIFileType::NK_UIFileType_Directory
+																			  : NkUIFileType::NK_UIFileType_File;
 					e.isHidden = (fd.dwFileAttributes & FILE_ATTRIBUTE_HIDDEN) != 0;
 					e.isReadOnly = (fd.dwFileAttributes & FILE_ATTRIBUTE_READONLY) != 0;
 					ULARGE_INTEGER sz;
@@ -162,9 +162,9 @@ namespace nkentseu {
 					nkentseu::NkSnprintf(e.path, 511, "%s/%s", path, de->d_name);
 					struct stat st{};
 					::stat(e.path, &st);
-					e.type = S_ISDIR(st.st_mode)   ? NkUIFileType::NK_FT_DIRECTORY
-							 : S_ISLNK(st.st_mode) ? NkUIFileType::NK_FT_SYMLINK
-												   : NkUIFileType::NK_FT_FILE;
+					e.type = S_ISDIR(st.st_mode)   ? NkUIFileType::NK_UIFileType_Directory
+							 : S_ISLNK(st.st_mode) ? NkUIFileType::NK_UIFileType_Symlink
+												   : NkUIFileType::NK_UIFileType_File;
 					e.size = static_cast<uint64>(st.st_size);
 					e.modifiedTime = static_cast<uint64>(st.st_mtime);
 					e.isHidden = (de->d_name[0] == '.');
@@ -185,8 +185,8 @@ namespace nkentseu {
 				::FindClose(h);
 				::strncpy(out->name, fd.cFileName, 255);
 				::strncpy(out->path, path, 511);
-				out->type = (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ? NkUIFileType::NK_FT_DIRECTORY
-																			 : NkUIFileType::NK_FT_FILE;
+				out->type = (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ? NkUIFileType::NK_UIFileType_Directory
+																			 : NkUIFileType::NK_UIFileType_File;
 				ULARGE_INTEGER sz;
 				sz.LowPart = fd.nFileSizeLow;
 				sz.HighPart = fd.nFileSizeHigh;
@@ -196,7 +196,7 @@ namespace nkentseu {
 				struct stat st{};
 				if (::stat(path, &st) != 0)
 					return false;
-				out->type = S_ISDIR(st.st_mode) ? NkUIFileType::NK_FT_DIRECTORY : NkUIFileType::NK_FT_FILE;
+				out->type = S_ISDIR(st.st_mode) ? NkUIFileType::NK_UIFileType_Directory : NkUIFileType::NK_UIFileType_File;
 				out->size = static_cast<uint64>(st.st_size);
 				out->modifiedTime = static_cast<uint64>(st.st_mtime);
 				const char *sl = ::strrchr(path, '/');
@@ -317,7 +317,7 @@ namespace nkentseu {
 		bool NkUIFileBrowser::MatchesFilter(const NkUIFileEntry &e, const char *f) noexcept {
 			if (!f || !f[0])
 				return true;
-			if (e.type == NkUIFileType::NK_FT_DIRECTORY)
+			if (e.type == NkUIFileType::NK_UIFileType_Directory)
 				return true;
 			const char *dot = ::strrchr(e.name, '.');
 			return dot ? ExtMatchesFilter(dot, f) : false;
@@ -337,21 +337,21 @@ namespace nkentseu {
 				for (int32 j = 0; j < n - 1 - i; ++j) {
 					NkUIFileEntry &a = s.entries[j];
 					NkUIFileEntry &b = s.entries[j + 1];
-					const bool ad = (a.type == NkUIFileType::NK_FT_DIRECTORY);
-					const bool bd = (b.type == NkUIFileType::NK_FT_DIRECTORY);
+					const bool ad = (a.type == NkUIFileType::NK_UIFileType_Directory);
+					const bool bd = (b.type == NkUIFileType::NK_UIFileType_Directory);
 					int32 cmp = 0;
 					if (ad != bd)
 						cmp = ad ? -1 : 1;
 					else {
 						switch (col) {
-							case NkUIFBSortCol::NK_FBS_SIZE:
+							case NkUIFBSortCol::NK_UIFBSortCol_Size:
 								cmp = (a.size < b.size) ? -1 : (a.size > b.size ? 1 : 0);
 								break;
-							case NkUIFBSortCol::NK_FBS_DATE:
+							case NkUIFBSortCol::NK_UIFBSortCol_Date:
 								cmp =
 									(a.modifiedTime < b.modifiedTime) ? -1 : (a.modifiedTime > b.modifiedTime ? 1 : 0);
 								break;
-							case NkUIFBSortCol::NK_FBS_TYPE: {
+							case NkUIFBSortCol::NK_UIFBSortCol_Type: {
 								const char *da = ::strrchr(a.name, '.'), *db = ::strrchr(b.name, '.');
 								if (!da && !db)
 									cmp = 0;
@@ -409,7 +409,7 @@ namespace nkentseu {
 					NkUIFileEntry &e = s.entries[n++];
 					nkentseu::NkSnprintf(e.name, sizeof(e.name), "%c:", d);
 					nkentseu::NkSnprintf(e.path, sizeof(e.path), "%c:\\", d);
-					e.type = NkUIFileType::NK_FT_DIRECTORY;
+					e.type = NkUIFileType::NK_UIFileType_Directory;
 					e.size = 0;
 					e.modifiedTime = 0;
 				}
@@ -498,9 +498,9 @@ namespace nkentseu {
 		// =============================================================================
 
 		NkColor NkUIFileBrowser::IconColorForEntry(const NkUIFileEntry &e) noexcept {
-			if (e.type == NkUIFileType::NK_FT_DIRECTORY)
+			if (e.type == NkUIFileType::NK_UIFileType_Directory)
 				return {255, 200, 50, 255};
-			if (e.type == NkUIFileType::NK_FT_SYMLINK)
+			if (e.type == NkUIFileType::NK_UIFileType_Symlink)
 				return {180, 120, 255, 255};
 			const char *dot = ::strrchr(e.name, '.');
 			return dot ? ExtensionAccentColor(dot + 1) : NkColor{160, 160, 160, 255};
@@ -702,9 +702,9 @@ namespace nkentseu {
 
 		void NkUIFileBrowser::DrawEntryIcon(NkUIDrawList &dl, NkRect r, const NkUIFileEntry &e, float32) noexcept {
 			const NkColor col = IconColorForEntry(e);
-			if (e.type == NkUIFileType::NK_FT_DIRECTORY)
+			if (e.type == NkUIFileType::NK_UIFileType_Directory)
 				DrawIconFolder(dl, r, col);
-			else if (e.type == NkUIFileType::NK_FT_SYMLINK)
+			else if (e.type == NkUIFileType::NK_UIFileType_Symlink)
 				DrawIconSymlink(dl, r, col);
 			else
 				DrawIconFile(dl, r, col);
@@ -722,7 +722,7 @@ namespace nkentseu {
 			DrawEntryIcon(dl, ir, e);
 			// Badge extension en bas à droite
 			const char *dot = ::strrchr(e.name, '.');
-			if (dot && e.type != NkUIFileType::NK_FT_DIRECTORY) {
+			if (dot && e.type != NkUIFileType::NK_UIFileType_Directory) {
 				const float32 bw = r.w * 0.52f, bh = 12.f;
 				const NkRect badge = {r.x + (r.w - bw) * 0.5f, r.y + r.h - bh - 3.f, bw, bh};
 				dl.AddRectFilled(badge, col.WithAlpha(130), 3.f);
@@ -736,14 +736,14 @@ namespace nkentseu {
 		NkUIFileBrowser::Layout NkUIFileBrowser::ComputeLayout(NkRect rect, const NkUIFileBrowserConfig &cfg) noexcept {
 			Layout ly;
 			ly.hasBookmarks = cfg.showBookmarks && cfg.numBookmarks > 0;
-			ly.hasSave = (cfg.mode == NkUIFBMode::NK_FBM_SAVE);
+			ly.hasSave = (cfg.mode == NkUIFBMode::NK_UIFBMode_Save);
 
 			const float32 tbH = cfg.toolbarHeight;
 			const float32 bcH = cfg.breadcrumbHeight;
 			const float32 sbH = cfg.statusBarHeight;
 			const float32 confH = cfg.showConfirmButtons ? (cfg.rowHeight + 10.f) : 0.f;
 			const float32 saveH = ly.hasSave ? (cfg.rowHeight + 10.f) : 0.f;
-			const float32 hdrH = (cfg.viewMode == NkUIFBViewMode::NK_FBVM_LIST) ? cfg.rowHeight : 0.f;
+			const float32 hdrH = (cfg.viewMode == NkUIFBViewMode::NK_UIFBViewMode_List) ? cfg.rowHeight : 0.f;
 			const float32 bkW = ly.hasBookmarks ? cfg.bookmarkPanelW : 0.f;
 
 			ly.toolbar = {rect.x, rect.y, rect.w, tbH};
@@ -901,16 +901,16 @@ namespace nkentseu {
 				cx += 6.f;
 
 				// Bouton mode liste
-				const bool isList = (cfg.viewMode == NkUIFBViewMode::NK_FBVM_LIST);
+				const bool isList = (cfg.viewMode == NkUIFBViewMode::NK_UIFBViewMode_List);
 				if (iconBtn(bw, true, [&](NkRect ir, NkColor c, bool) {
 						if (isList)
 							dl.AddRectFilled(ir, ctx.theme.colors.accent.WithAlpha(50), 2.f);
 						DrawIconList(dl, ir, isList ? ctx.theme.colors.accent : c);
 					})) {
-					cfg.viewMode = NkUIFBViewMode::NK_FBVM_LIST;
+					cfg.viewMode = NkUIFBViewMode::NK_UIFBViewMode_List;
 				}
 				// Bouton mode grille petite
-				const bool isSmall = (cfg.viewMode == NkUIFBViewMode::NK_FBVM_ICONS_SMALL);
+				const bool isSmall = (cfg.viewMode == NkUIFBViewMode::NK_UIFBViewMode_Icons_Small);
 				if (iconBtn(bw, true, [&](NkRect ir, NkColor c, bool) {
 						if (isSmall)
 							dl.AddRectFilled(ir, ctx.theme.colors.accent.WithAlpha(50), 2.f);
@@ -921,19 +921,19 @@ namespace nkentseu {
 								dl.AddRectFilled({ir.x + p2 + cc * (g + p2), ir.y + p2 + rr * (g + p2), g, g},
 												 isSmall ? ctx.theme.colors.accent : c, 1.f);
 					})) {
-					cfg.viewMode = NkUIFBViewMode::NK_FBVM_ICONS_SMALL;
+					cfg.viewMode = NkUIFBViewMode::NK_UIFBViewMode_Icons_Small;
 				}
 				// Bouton mode grille large
-				const bool isLarge = (cfg.viewMode == NkUIFBViewMode::NK_FBVM_ICONS_LARGE);
+				const bool isLarge = (cfg.viewMode == NkUIFBViewMode::NK_UIFBViewMode_Icons_Large);
 				if (iconBtn(bw, true, [&](NkRect ir, NkColor c, bool) {
 						if (isLarge)
 							dl.AddRectFilled(ir, ctx.theme.colors.accent.WithAlpha(50), 2.f);
 						DrawIconGrid(dl, ir, isLarge ? ctx.theme.colors.accent : c);
 					})) {
-					cfg.viewMode = NkUIFBViewMode::NK_FBVM_ICONS_LARGE;
+					cfg.viewMode = NkUIFBViewMode::NK_UIFBViewMode_Icons_Large;
 				}
 				// Bouton mode tuiles
-				const bool isTile = (cfg.viewMode == NkUIFBViewMode::NK_FBVM_TILES);
+				const bool isTile = (cfg.viewMode == NkUIFBViewMode::NK_UIFBViewMode_Tiles);
 				if (iconBtn(bw, true, [&](NkRect ir, NkColor c, bool) {
 						if (isTile)
 							dl.AddRectFilled(ir, ctx.theme.colors.accent.WithAlpha(50), 2.f);
@@ -948,7 +948,7 @@ namespace nkentseu {
 							{ir.x + ir.w * 0.08f + sz + 2.f, ir.y + ir.h * 0.56f, ir.w * 0.30f, ir.h * 0.10f},
 							isTile ? ctx.theme.colors.accent.WithAlpha(150) : c.WithAlpha(130), 1.f);
 					})) {
-					cfg.viewMode = NkUIFBViewMode::NK_FBVM_TILES;
+					cfg.viewMode = NkUIFBViewMode::NK_UIFBViewMode_Tiles;
 				}
 			}
 
@@ -1190,7 +1190,7 @@ namespace nkentseu {
 		void NkUIFileBrowser::DrawColumnHeaders(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, const Layout &ly,
 												const NkUIFileBrowserConfig &cfg,
 												NkUIFileBrowserState &state) noexcept {
-			if (cfg.viewMode != NkUIFBViewMode::NK_FBVM_LIST)
+			if (cfg.viewMode != NkUIFBViewMode::NK_UIFBViewMode_List)
 				return;
 			const NkRect &r = ly.header;
 			dl.AddRectFilled(r, ctx.theme.colors.bgHeader);
@@ -1213,11 +1213,11 @@ namespace nkentseu {
 
 			const float32 cx = r.x + kIconCol;
 			const ColDef cols[] = {
-				{"Nom", cx, state.colNameW, NkUIFBSortCol::NK_FBS_NAME},
-				{cfg.showFileSize ? "Taille" : "", cx + state.colNameW, szW, NkUIFBSortCol::NK_FBS_SIZE},
+				{"Nom", cx, state.colNameW, NkUIFBSortCol::NK_UIFBSortCol_Name},
+				{cfg.showFileSize ? "Taille" : "", cx + state.colNameW, szW, NkUIFBSortCol::NK_UIFBSortCol_Size},
 				{cfg.showModifiedDate ? "Modifi\xc3\xa9" : "", cx + state.colNameW + szW, dtW,
-				 NkUIFBSortCol::NK_FBS_DATE},
-				{cfg.showTypeCol ? "Type" : "", cx + state.colNameW + szW + dtW, tpW, NkUIFBSortCol::NK_FBS_TYPE},
+				 NkUIFBSortCol::NK_UIFBSortCol_Date},
+				{cfg.showTypeCol ? "Type" : "", cx + state.colNameW + szW + dtW, tpW, NkUIFBSortCol::NK_UIFBSortCol_Type},
 			};
 			for (const auto &col : cols) {
 				if (!col.lbl || !col.lbl[0] || col.w < 4.f)
@@ -1340,7 +1340,7 @@ namespace nkentseu {
 							if (prov.move(e.path, np, prov.userData)) {
 								::strncpy(result.path, e.path, 511);
 								::strncpy(result.target, np, 511);
-								result.event = NkUIFileBrowserEvent::NK_FB_RENAME_COMMITTED;
+								result.event = NkUIFileBrowserEvent::NK_UIFileBrowserEvent_Rename_Committed;
 								state.needsRefresh = true;
 							}
 						}
@@ -1359,7 +1359,7 @@ namespace nkentseu {
 
 			// ── Taille ───────────────────────────────────────────────────────────────
 			if (cfg.showFileSize && state.colSizeW > 0.f) {
-				if (e.type != NkUIFileType::NK_FT_DIRECTORY) {
+				if (e.type != NkUIFileType::NK_UIFileType_Directory) {
 					char szBuf[32];
 					FormatSize(e.size, szBuf, 32);
 					font.RenderText(dl, {nX + state.colNameW + ph, bly}, szBuf, ctx.theme.colors.textSecondary,
@@ -1386,7 +1386,7 @@ namespace nkentseu {
 				if (ctx.input.IsMouseClicked(0)) {
 					// Clic simple : sélectionner
 					const bool ctrl = ctx.input.ctrl, shift = ctx.input.shift;
-					const bool multi = (cfg.mode == NkUIFBMode::NK_FBM_MULTI);
+					const bool multi = (cfg.mode == NkUIFBMode::NK_UIFBMode_Multi);
 					if (multi && ctrl) {
 						bool found = false;
 						for (int32 k = 0; k < state.numSelected; ++k)
@@ -1412,12 +1412,12 @@ namespace nkentseu {
 					state.lastClickedIdx = idx;
 				}
 				if (ctx.input.mouseDblClick[0]) {
-					if (e.type == NkUIFileType::NK_FT_DIRECTORY) {
+					if (e.type == NkUIFileType::NK_UIFileType_Directory) {
 						Navigate(state, e.path);
-						result.event = NkUIFileBrowserEvent::NK_FB_DIR_CHANGED;
+						result.event = NkUIFileBrowserEvent::NK_UIFileBrowserEvent_Dir_Changed;
 						::strncpy(result.path, e.path, 511);
 					} else {
-						result.event = NkUIFileBrowserEvent::NK_FB_FILE_SELECTED;
+						result.event = NkUIFileBrowserEvent::NK_UIFileBrowserEvent_File_Selected;
 						::strncpy(result.path, e.path, 511);
 					}
 				}
@@ -1443,7 +1443,7 @@ namespace nkentseu {
 			}
 
 			// DnD cible (dossier survolé)
-			if (state.dndActive && hovered && state.dndSourceIdx != idx && e.type == NkUIFileType::NK_FT_DIRECTORY) {
+			if (state.dndActive && hovered && state.dndSourceIdx != idx && e.type == NkUIFileType::NK_UIFileType_Directory) {
 				dl.AddRect(row, ctx.theme.colors.accent, 2.f, 3.f);
 				if (!ctx.input.mouseDown[0]) {
 					const NkUIFileEntry &src = state.entries[state.dndSourceIdx];
@@ -1452,7 +1452,7 @@ namespace nkentseu {
 					if (prov.move && prov.move(src.path, dst, prov.userData)) {
 						::strncpy(result.path, src.path, 511);
 						::strncpy(result.target, dst, 511);
-						result.event = NkUIFileBrowserEvent::NK_FB_DND_DROP;
+						result.event = NkUIFileBrowserEvent::NK_UIFileBrowserEvent_Dnd_Drop;
 						state.needsRefresh = true;
 					}
 					state.dndActive = false;
@@ -1507,12 +1507,12 @@ namespace nkentseu {
 							nkentseu::NkSnprintf(np, sizeof(np), "%s/%s", state.currentPath, buf);
 							if (isDir && prov.mkdir_ && prov.mkdir_(np, prov.userData)) {
 								::strncpy(result.path, np, 511);
-								result.event = NkUIFileBrowserEvent::NK_FB_CREATE_DIR;
+								result.event = NkUIFileBrowserEvent::NK_UIFileBrowserEvent_Create_Dir;
 								state.needsRefresh = true;
 							} else if (!isDir && prov.write) {
 								prov.write(np, nullptr, 0, prov.userData);
 								::strncpy(result.path, np, 511);
-								result.event = NkUIFileBrowserEvent::NK_FB_CREATE_FILE;
+								result.event = NkUIFileBrowserEvent::NK_UIFileBrowserEvent_Create_File;
 								state.needsRefresh = true;
 							}
 						}
@@ -1574,12 +1574,12 @@ namespace nkentseu {
 				if (ctx.input.IsKeyPressed(NkKey::NK_ENTER) && state.numSelected > 0) {
 					NkUIFileBrowserResult tmp{};
 					const NkUIFileEntry &e = state.entries[state.selected[0]];
-					if (e.type == NkUIFileType::NK_FT_DIRECTORY) {
+					if (e.type == NkUIFileType::NK_UIFileType_Directory) {
 						Navigate(state, e.path);
-						tmp.event = NkUIFileBrowserEvent::NK_FB_DIR_CHANGED;
+						tmp.event = NkUIFileBrowserEvent::NK_UIFileBrowserEvent_Dir_Changed;
 						::strncpy(tmp.path, e.path, 511);
 					} else {
-						tmp.event = NkUIFileBrowserEvent::NK_FB_FILE_SELECTED;
+						tmp.event = NkUIFileBrowserEvent::NK_UIFileBrowserEvent_File_Selected;
 						::strncpy(tmp.path, e.path, 511);
 					}
 					result = tmp;
@@ -1623,7 +1623,7 @@ namespace nkentseu {
 					}
 
 				NkUIFileBrowserResult rr = DrawEntryRow(ctx, dl, font, rowRect, i, sel, hov, cfg, state, prov);
-				if (rr.event != NkUIFileBrowserEvent::NK_FB_NONE)
+				if (rr.event != NkUIFileBrowserEvent::NK_UIFileBrowserEvent_None)
 					result = rr;
 				y += rowH;
 			}
@@ -1677,13 +1677,13 @@ namespace nkentseu {
 
 			// Taille de la cellule selon le mode
 			float32 cellW, cellH;
-			const bool isTile = (cfg.viewMode == NkUIFBViewMode::NK_FBVM_TILES);
+			const bool isTile = (cfg.viewMode == NkUIFBViewMode::NK_UIFBViewMode_Tiles);
 			if (isTile) {
 				cellW = r.w - kSBW;
 				cellH = cfg.rowHeight * 2.0f;
 			} else {
 				const float32 sz =
-					(cfg.viewMode == NkUIFBViewMode::NK_FBVM_ICONS_SMALL) ? cfg.iconSmallSize : cfg.iconGridSize;
+					(cfg.viewMode == NkUIFBViewMode::NK_UIFBViewMode_Icons_Small) ? cfg.iconSmallSize : cfg.iconGridSize;
 				cellW = sz + 8.f;
 				cellH = sz + font.metrics.lineHeight + 10.f;
 			}
@@ -1762,7 +1762,7 @@ namespace nkentseu {
 						font.RenderText(dl, {tx, nameY + asc}, e.name,
 										sel ? ctx.theme.colors.textOnAccent : ctx.theme.colors.textPrimary,
 										cell.w - isz - 12.f, true);
-						if (e.type != NkUIFileType::NK_FT_DIRECTORY) {
+						if (e.type != NkUIFileType::NK_UIFileType_Directory) {
 							char szBuf[32];
 							FormatSize(e.size, szBuf, 32);
 							font.RenderText(dl, {tx, nameY + font.metrics.lineHeight + 4.f + asc}, szBuf,
@@ -1795,7 +1795,7 @@ namespace nkentseu {
 					if (hov) {
 						if (ctx.input.IsMouseClicked(0)) {
 							const bool ctrl = ctx.input.ctrl, shift = ctx.input.shift;
-							const bool multi = (cfg.mode == NkUIFBMode::NK_FBM_MULTI);
+							const bool multi = (cfg.mode == NkUIFBMode::NK_UIFBMode_Multi);
 							if (multi && ctrl) {
 								bool found = false;
 								for (int32 kk = 0; kk < state.numSelected; ++kk)
@@ -1822,12 +1822,12 @@ namespace nkentseu {
 							state.lastClickedIdx = i;
 						}
 						if (ctx.input.mouseDblClick[0]) {
-							if (e.type == NkUIFileType::NK_FT_DIRECTORY) {
+							if (e.type == NkUIFileType::NK_UIFileType_Directory) {
 								Navigate(state, e.path);
-								result.event = NkUIFileBrowserEvent::NK_FB_DIR_CHANGED;
+								result.event = NkUIFileBrowserEvent::NK_UIFileBrowserEvent_Dir_Changed;
 								::strncpy(result.path, e.path, 511);
 							} else {
-								result.event = NkUIFileBrowserEvent::NK_FB_FILE_SELECTED;
+								result.event = NkUIFileBrowserEvent::NK_UIFileBrowserEvent_File_Selected;
 								::strncpy(result.path, e.path, 511);
 							}
 						}
@@ -1907,7 +1907,7 @@ namespace nkentseu {
 			char info[160];
 			if (state.numSelected == 1 && state.selected[0] >= 0 && state.selected[0] < state.numEntries) {
 				const NkUIFileEntry &e = state.entries[state.selected[0]];
-				if (e.type != NkUIFileType::NK_FT_DIRECTORY) {
+				if (e.type != NkUIFileType::NK_UIFileType_Directory) {
 					char sz[32];
 					FormatSize(e.size, sz, 32);
 					nkentseu::NkSnprintf(info, sizeof(info), "%s  (%s)", e.name, sz);
@@ -1956,7 +1956,7 @@ namespace nkentseu {
 			// Pré-remplissage si fichier sélectionné
 			if (!state.saveFilenameBuffer[0] && state.numSelected == 1) {
 				const NkUIFileEntry &e = state.entries[state.selected[0]];
-				if (e.type == NkUIFileType::NK_FT_FILE)
+				if (e.type == NkUIFileType::NK_UIFileType_File)
 					::strncpy(state.saveFilenameBuffer, e.name, 255);
 			}
 
@@ -1967,7 +1967,7 @@ namespace nkentseu {
 						char full[512];
 						nkentseu::NkSnprintf(full, sizeof(full), "%s/%s", state.currentPath, state.saveFilenameBuffer);
 						::strncpy(result.path, full, 511);
-						result.event = NkUIFileBrowserEvent::NK_FB_SAVE_CONFIRMED;
+						result.event = NkUIFileBrowserEvent::NK_UIFileBrowserEvent_Save_Confirmed;
 					}
 			(void)cfg;
 			return result;
@@ -2004,7 +2004,7 @@ namespace nkentseu {
 					{btn.x + (bw - font.MeasureWidth(lbl)) * 0.5f, btn.y + (bh - font.metrics.lineHeight) * 0.5f + asc},
 					lbl, ctx.theme.colors.textPrimary, bw, false);
 				if (hov && ctx.ConsumeMouseClick(0))
-					result.event = NkUIFileBrowserEvent::NK_FB_CANCELLED;
+					result.event = NkUIFileBrowserEvent::NK_UIFileBrowserEvent_Cancelled;
 			}
 
 			// ── OK ─────────────────────────────────────────────────────────────────────
@@ -2012,35 +2012,35 @@ namespace nkentseu {
 				const NkRect btn = {r.x + r.w - bw - ph, by, bw, bh};
 				const bool hov = NkRectContains(btn, ctx.input.mousePos);
 				dl.AddRectFilled(btn, hov ? ctx.theme.colors.accentHover : ctx.theme.colors.accent, kBtnR);
-				const char *oklbl = (cfg.mode == NkUIFBMode::NK_FBM_SAVE)		  ? "Enregistrer"
-									: (cfg.mode == NkUIFBMode::NK_FBM_SELECT_DIR) ? "S\xc3\xa9lectionner"
+				const char *oklbl = (cfg.mode == NkUIFBMode::NK_UIFBMode_Save)		  ? "Enregistrer"
+									: (cfg.mode == NkUIFBMode::NK_UIFBMode_Select_Dir) ? "S\xc3\xa9lectionner"
 																				  : "Ouvrir";
 				font.RenderText(dl,
 								{btn.x + (bw - font.MeasureWidth(oklbl)) * 0.5f,
 								 btn.y + (bh - font.metrics.lineHeight) * 0.5f + asc},
 								oklbl, ctx.theme.colors.textOnAccent, bw, false);
 				if (hov && ctx.ConsumeMouseClick(0)) {
-					if (cfg.mode == NkUIFBMode::NK_FBM_SAVE && state.saveFilenameBuffer[0]) {
+					if (cfg.mode == NkUIFBMode::NK_UIFBMode_Save && state.saveFilenameBuffer[0]) {
 						char full[512];
 						nkentseu::NkSnprintf(full, sizeof(full), "%s/%s", state.currentPath, state.saveFilenameBuffer);
 						::strncpy(result.path, full, 511);
-						result.event = NkUIFileBrowserEvent::NK_FB_SAVE_CONFIRMED;
-					} else if (cfg.mode == NkUIFBMode::NK_FBM_SELECT_DIR) {
+						result.event = NkUIFileBrowserEvent::NK_UIFileBrowserEvent_Save_Confirmed;
+					} else if (cfg.mode == NkUIFBMode::NK_UIFBMode_Select_Dir) {
 						::strncpy(result.path, state.currentPath, 511);
-						result.event = NkUIFileBrowserEvent::NK_FB_DIR_SELECTED;
-					} else if (cfg.mode == NkUIFBMode::NK_FBM_MULTI) {
+						result.event = NkUIFileBrowserEvent::NK_UIFileBrowserEvent_Dir_Selected;
+					} else if (cfg.mode == NkUIFBMode::NK_UIFBMode_Multi) {
 						result.numPaths = 0;
 						for (int32 k = 0; k < state.numSelected && k < NkUIFileBrowserResult::MAX_SELECTED; ++k)
 							::strncpy(result.paths[result.numPaths++], state.entries[state.selected[k]].path, 511);
 						if (result.numPaths > 0) {
 							::strncpy(result.path, result.paths[0], 511);
-							result.event = NkUIFileBrowserEvent::NK_FB_FILES_SELECTED;
+							result.event = NkUIFileBrowserEvent::NK_UIFileBrowserEvent_Files_Selected;
 						}
 					} else {
 						const char *sp = GetSelectedPath(state);
 						if (sp && sp[0]) {
 							::strncpy(result.path, sp, 511);
-							result.event = NkUIFileBrowserEvent::NK_FB_FILE_SELECTED;
+							result.event = NkUIFileBrowserEvent::NK_UIFileBrowserEvent_File_Selected;
 						}
 					}
 				}
@@ -2108,8 +2108,8 @@ namespace nkentseu {
 								ctx.theme.colors.textOnAccent, bw, false);
 				if (hov && ctx.ConsumeMouseClick(0)) {
 					::strncpy(result.path, state.confirmDeletePath, 511);
-					result.event = state.confirmPermanentDelete ? NkUIFileBrowserEvent::NK_FB_DELETE_PERMANENT
-																: NkUIFileBrowserEvent::NK_FB_DELETE_REQUESTED;
+					result.event = state.confirmPermanentDelete ? NkUIFileBrowserEvent::NK_UIFileBrowserEvent_Delete_Permanent
+																: NkUIFileBrowserEvent::NK_UIFileBrowserEvent_Delete_Requested;
 					state.confirmDeletePending = false;
 				}
 			}
@@ -2149,7 +2149,7 @@ namespace nkentseu {
 				::strncpy(state.currentPath, cfg.rootPath, 511);
 				state.needsRefresh = true;
 			}
-			if (cfg.mode == NkUIFBMode::NK_FBM_SAVE && !state.saveFilenameBuffer[0] && cfg.saveFilename[0])
+			if (cfg.mode == NkUIFBMode::NK_UIFBMode_Save && !state.saveFilenameBuffer[0] && cfg.saveFilename[0])
 				::strncpy(state.saveFilenameBuffer, cfg.saveFilename, 255);
 			if (state.needsRefresh)
 				Refresh(state, provider, cfg);
@@ -2170,17 +2170,17 @@ namespace nkentseu {
 			// Vue active
 			{
 				NkUIFileBrowserResult vr;
-				if (cfg.viewMode == NkUIFBViewMode::NK_FBVM_LIST)
+				if (cfg.viewMode == NkUIFBViewMode::NK_UIFBViewMode_List)
 					vr = DrawListView(ctx, dl, font, id, ly, cfg, state, provider);
 				else
 					vr = DrawGridView(ctx, dl, font, id, ly, cfg, state, provider);
-				if (vr.event != NkUIFileBrowserEvent::NK_FB_NONE)
+				if (vr.event != NkUIFileBrowserEvent::NK_UIFileBrowserEvent_None)
 					result = vr;
 			}
 
 			if (ly.hasSave) {
 				NkUIFileBrowserResult sr = DrawSaveRow(ctx, dl, font, id, ly, cfg, state);
-				if (sr.event != NkUIFileBrowserEvent::NK_FB_NONE)
+				if (sr.event != NkUIFileBrowserEvent::NK_UIFileBrowserEvent_None)
 					result = sr;
 			}
 
@@ -2188,7 +2188,7 @@ namespace nkentseu {
 
 			if (cfg.showConfirmButtons) {
 				NkUIFileBrowserResult cr = DrawConfirmButtons(ctx, dl, font, ly, cfg, state);
-				if (cr.event != NkUIFileBrowserEvent::NK_FB_NONE)
+				if (cr.event != NkUIFileBrowserEvent::NK_UIFileBrowserEvent_None)
 					result = cr;
 			}
 
@@ -2208,61 +2208,61 @@ namespace nkentseu {
 		NkUIAssetType NkUIContentBrowser::GuessAssetType(const char *filename) noexcept {
 			const char *dot = ::strrchr(filename, '.');
 			if (!dot)
-				return NkUIAssetType::NK_ASSET_UNKNOWN;
+				return NkUIAssetType::NK_UIAssetType_Unknown;
 			const char *x = dot + 1;
 			if (!::strcasecmp(x, "png") || !::strcasecmp(x, "jpg") || !::strcasecmp(x, "jpeg") ||
 				!::strcasecmp(x, "bmp") || !::strcasecmp(x, "tga") || !::strcasecmp(x, "dds") ||
 				!::strcasecmp(x, "hdr") || !::strcasecmp(x, "exr") || !::strcasecmp(x, "gif") ||
 				!::strcasecmp(x, "webp"))
-				return NkUIAssetType::NK_ASSET_TEXTURE;
+				return NkUIAssetType::NK_UIAssetType_Texture;
 			if (!::strcasecmp(x, "obj") || !::strcasecmp(x, "fbx") || !::strcasecmp(x, "gltf") ||
 				!::strcasecmp(x, "glb") || !::strcasecmp(x, "blend") || !::strcasecmp(x, "mesh") ||
 				!::strcasecmp(x, "dae") || !::strcasecmp(x, "3ds"))
-				return NkUIAssetType::NK_ASSET_MESH;
+				return NkUIAssetType::NK_UIAssetType_Mesh;
 			if (!::strcasecmp(x, "mp3") || !::strcasecmp(x, "wav") || !::strcasecmp(x, "ogg") ||
 				!::strcasecmp(x, "flac") || !::strcasecmp(x, "m4a") || !::strcasecmp(x, "aiff"))
-				return NkUIAssetType::NK_ASSET_AUDIO;
+				return NkUIAssetType::NK_UIAssetType_Audio;
 			if (!::strcasecmp(x, "mat") || !::strcasecmp(x, "material") || !::strcasecmp(x, "glsl") ||
 				!::strcasecmp(x, "hlsl") || !::strcasecmp(x, "wgsl") || !::strcasecmp(x, "vert") ||
 				!::strcasecmp(x, "frag") || !::strcasecmp(x, "shader"))
-				return NkUIAssetType::NK_ASSET_MATERIAL;
+				return NkUIAssetType::NK_UIAssetType_Material;
 			if (!::strcasecmp(x, "scene") || !::strcasecmp(x, "level") || !::strcasecmp(x, "world") ||
 				!::strcasecmp(x, "map"))
-				return NkUIAssetType::NK_ASSET_SCENE;
+				return NkUIAssetType::NK_UIAssetType_Scene;
 			if (!::strcasecmp(x, "lua") || !::strcasecmp(x, "py") || !::strcasecmp(x, "cs") || !::strcasecmp(x, "js") ||
 				!::strcasecmp(x, "ts") || !::strcasecmp(x, "cpp") || !::strcasecmp(x, "script"))
-				return NkUIAssetType::NK_ASSET_SCRIPT;
+				return NkUIAssetType::NK_UIAssetType_Script;
 			if (!::strcasecmp(x, "ttf") || !::strcasecmp(x, "otf") || !::strcasecmp(x, "woff") ||
 				!::strcasecmp(x, "woff2") || !::strcasecmp(x, "font"))
-				return NkUIAssetType::NK_ASSET_FONT;
+				return NkUIAssetType::NK_UIAssetType_Font;
 			if (!::strcasecmp(x, "anim") || !::strcasecmp(x, "animation") || !::strcasecmp(x, "anm"))
-				return NkUIAssetType::NK_ASSET_ANIMATION;
+				return NkUIAssetType::NK_UIAssetType_Animation;
 			if (!::strcasecmp(x, "prefab") || !::strcasecmp(x, "pfb"))
-				return NkUIAssetType::NK_ASSET_PREFAB;
-			return NkUIAssetType::NK_ASSET_UNKNOWN;
+				return NkUIAssetType::NK_UIAssetType_Prefab;
+			return NkUIAssetType::NK_UIAssetType_Unknown;
 		}
 
 		const char *NkUIContentBrowser::AssetTypeLabel(NkUIAssetType t) noexcept {
 			switch (t) {
-				case NkUIAssetType::NK_ASSET_TEXTURE:
+				case NkUIAssetType::NK_UIAssetType_Texture:
 					return "Texture";
-				case NkUIAssetType::NK_ASSET_MESH:
+				case NkUIAssetType::NK_UIAssetType_Mesh:
 					return "Mesh";
-				case NkUIAssetType::NK_ASSET_AUDIO:
+				case NkUIAssetType::NK_UIAssetType_Audio:
 					return "Audio";
-				case NkUIAssetType::NK_ASSET_MATERIAL:
+				case NkUIAssetType::NK_UIAssetType_Material:
 					return "Material";
-				case NkUIAssetType::NK_ASSET_SCENE:
+				case NkUIAssetType::NK_UIAssetType_Scene:
 					return "Scene";
-				case NkUIAssetType::NK_ASSET_SCRIPT:
+				case NkUIAssetType::NK_UIAssetType_Script:
 					return "Script";
-				case NkUIAssetType::NK_ASSET_FONT:
+				case NkUIAssetType::NK_UIAssetType_Font:
 					return "Font";
-				case NkUIAssetType::NK_ASSET_ANIMATION:
+				case NkUIAssetType::NK_UIAssetType_Animation:
 					return "Animation";
-				case NkUIAssetType::NK_ASSET_PREFAB:
+				case NkUIAssetType::NK_UIAssetType_Prefab:
 					return "Prefab";
-				case NkUIAssetType::NK_ASSET_FOLDER:
+				case NkUIAssetType::NK_UIAssetType_Folder:
 					return "Folder";
 				default:
 					return "Asset";
@@ -2271,25 +2271,25 @@ namespace nkentseu {
 
 		NkColor NkUIContentBrowser::AssetTypeColor(NkUIAssetType t) noexcept {
 			switch (t) {
-				case NkUIAssetType::NK_ASSET_TEXTURE:
+				case NkUIAssetType::NK_UIAssetType_Texture:
 					return {70, 170, 255, 255};
-				case NkUIAssetType::NK_ASSET_MESH:
+				case NkUIAssetType::NK_UIAssetType_Mesh:
 					return {255, 175, 80, 255};
-				case NkUIAssetType::NK_ASSET_AUDIO:
+				case NkUIAssetType::NK_UIAssetType_Audio:
 					return {200, 90, 255, 255};
-				case NkUIAssetType::NK_ASSET_MATERIAL:
+				case NkUIAssetType::NK_UIAssetType_Material:
 					return {100, 230, 140, 255};
-				case NkUIAssetType::NK_ASSET_SCENE:
+				case NkUIAssetType::NK_UIAssetType_Scene:
 					return {80, 220, 220, 255};
-				case NkUIAssetType::NK_ASSET_SCRIPT:
+				case NkUIAssetType::NK_UIAssetType_Script:
 					return {255, 215, 80, 255};
-				case NkUIAssetType::NK_ASSET_FONT:
+				case NkUIAssetType::NK_UIAssetType_Font:
 					return {140, 200, 255, 255};
-				case NkUIAssetType::NK_ASSET_ANIMATION:
+				case NkUIAssetType::NK_UIAssetType_Animation:
 					return {255, 140, 200, 255};
-				case NkUIAssetType::NK_ASSET_PREFAB:
+				case NkUIAssetType::NK_UIAssetType_Prefab:
 					return {200, 160, 255, 255};
-				case NkUIAssetType::NK_ASSET_FOLDER:
+				case NkUIAssetType::NK_UIAssetType_Folder:
 					return {255, 200, 50, 255};
 				default:
 					return {160, 160, 160, 255};
@@ -2307,14 +2307,14 @@ namespace nkentseu {
 			const float32 hs = sz * 0.5f;
 
 			switch (t) {
-				case NkUIAssetType::NK_ASSET_TEXTURE: {
+				case NkUIAssetType::NK_UIAssetType_Texture: {
 					// Cadre image avec montagne
 					dl.AddRect({cx - hs, cy - hs, sz, sz}, col, 1.5f, 2.f);
 					dl.AddTriangleFilled({cx - hs * 0.5f, cy + hs * 0.3f}, {cx, cy - hs * 0.2f},
 										 {cx + hs * 0.5f, cy + hs * 0.3f}, col.WithAlpha(160));
 					dl.AddCircle({cx + hs * 0.4f, cy - hs * 0.3f}, hs * 0.22f, col, 1.f, 8);
 				} break;
-				case NkUIAssetType::NK_ASSET_MESH: {
+				case NkUIAssetType::NK_UIAssetType_Mesh: {
 					// Cube wireframe simplifié
 					const float32 s = hs * 0.7f, off = hs * 0.22f;
 					dl.AddRect({cx - s, cy - s + off, s * 2.f, s * 2.f}, col, 1.5f);
@@ -2323,7 +2323,7 @@ namespace nkentseu {
 					dl.AddLine({cx + s, cy - s + off}, {cx + s + off, cy - s - off}, col, 1.f);
 					dl.AddLine({cx + s, cy + s + off}, {cx + s + off, cy + s - off}, col, 1.f);
 				} break;
-				case NkUIAssetType::NK_ASSET_AUDIO: {
+				case NkUIAssetType::NK_UIAssetType_Audio: {
 					// Onde sonore
 					for (int32 i = 0; i < 5; ++i) {
 						const float32 a = (i - 2) * hs * 0.32f + cx;
@@ -2331,7 +2331,7 @@ namespace nkentseu {
 						dl.AddLine({a, cy - h2}, {a, cy + h2}, col, 2.f);
 					}
 				} break;
-				case NkUIAssetType::NK_ASSET_MATERIAL: {
+				case NkUIAssetType::NK_UIAssetType_Material: {
 					// Sphère stylisée (cercle + bande de reflet)
 					dl.AddCircleFilled({cx, cy}, hs * 0.85f, col.WithAlpha(180), 16);
 					dl.AddCircle({cx, cy}, hs * 0.85f, col, 1.5f, 16);
@@ -2339,14 +2339,14 @@ namespace nkentseu {
 					dl.AddArc({cx - hs * 0.18f, cy - hs * 0.25f}, hs * 0.48f, NKUI_PI * 0.95f, NKUI_PI * 1.55f,
 							  {255, 255, 255, 120}, 2.5f, 8);
 				} break;
-				case NkUIAssetType::NK_ASSET_SCENE: {
+				case NkUIAssetType::NK_UIAssetType_Scene: {
 					// Cadre + cible (scène)
 					dl.AddCircle({cx, cy}, hs * 0.80f, col, 1.5f, 16);
 					dl.AddLine({cx - hs, cy}, {cx + hs, cy}, col.WithAlpha(100), 1.f);
 					dl.AddLine({cx, cy - hs}, {cx, cy + hs}, col.WithAlpha(100), 1.f);
 					dl.AddCircleFilled({cx, cy}, hs * 0.22f, col, 8);
 				} break;
-				case NkUIAssetType::NK_ASSET_SCRIPT: {
+				case NkUIAssetType::NK_UIAssetType_Script: {
 					// Accolades { }
 					const float32 sw = hs * 0.18f, sh = hs * 0.65f;
 					// {
@@ -2360,7 +2360,7 @@ namespace nkentseu {
 					dl.AddLine({cx + hs * 0.7f, cy}, {cx + hs * 0.5f, cy + sh * 0.5f}, col, 1.8f);
 					dl.AddLine({cx + hs * 0.5f, cy + sh * 0.5f}, {cx + hs * 0.5f - sw, cy + sh}, col, 1.8f);
 				} break;
-				case NkUIAssetType::NK_ASSET_FONT: {
+				case NkUIAssetType::NK_UIAssetType_Font: {
 					// Lettre A stylisée
 					dl.AddTriangleFilled({cx, cy - hs * 0.75f}, {cx - hs * 0.55f, cy + hs * 0.65f},
 										 {cx + hs * 0.55f, cy + hs * 0.65f}, col.WithAlpha(50));
@@ -2368,7 +2368,7 @@ namespace nkentseu {
 					dl.AddLine({cx, cy - hs * 0.75f}, {cx + hs * 0.55f, cy + hs * 0.65f}, col, 2.f);
 					dl.AddLine({cx - hs * 0.25f, cy + hs * 0.10f}, {cx + hs * 0.25f, cy + hs * 0.10f}, col, 2.f);
 				} break;
-				case NkUIAssetType::NK_ASSET_ANIMATION: {
+				case NkUIAssetType::NK_UIAssetType_Animation: {
 					// Courbe de Bézier + points de contrôle
 					for (int32 i = 0; i < 4; ++i) {
 						const float32 px = cx - hs * 0.8f + i * hs * 0.53f;
@@ -2381,7 +2381,7 @@ namespace nkentseu {
 						}
 					}
 				} break;
-				case NkUIAssetType::NK_ASSET_PREFAB: {
+				case NkUIAssetType::NK_UIAssetType_Prefab: {
 					// Hexagone (composant)
 					const float32 hr = hs * 0.80f;
 					for (int32 i = 0; i < 6; ++i) {
@@ -2392,7 +2392,7 @@ namespace nkentseu {
 					}
 					dl.AddCircleFilled({cx, cy}, hr * 0.35f, col.WithAlpha(200), 8);
 				} break;
-				case NkUIAssetType::NK_ASSET_FOLDER:
+				case NkUIAssetType::NK_UIAssetType_Folder:
 					NkUIFileBrowser::DrawIconFolder(dl, r, col);
 					break;
 				default:
@@ -2419,8 +2419,8 @@ namespace nkentseu {
 				::strncpy(a.path, entries[i].path, 511);
 				a.size = entries[i].size;
 				a.thumbnailTexId = 0;
-				a.isFolder = (entries[i].type == NkUIFileType::NK_FT_DIRECTORY);
-				a.type = a.isFolder ? NkUIAssetType::NK_ASSET_FOLDER : GuessAssetType(entries[i].name);
+				a.isFolder = (entries[i].type == NkUIFileType::NK_UIFileType_Directory);
+				a.type = a.isFolder ? NkUIAssetType::NK_UIAssetType_Folder : GuessAssetType(entries[i].name);
 				a.hasUnsavedChanges = false;
 			}
 			state.needsRefresh = false;
@@ -2450,7 +2450,7 @@ namespace nkentseu {
 			NkUIFileEntry entries[256];
 			const int32 n = prov.list(rootPath, entries, 256, prov.userData);
 			for (int32 i = 0; i < n && state.numTreeNodes < NkUIContentBrowserState::MAX_TREE_NODES; ++i) {
-				if (entries[i].type != NkUIFileType::NK_FT_DIRECTORY)
+				if (entries[i].type != NkUIFileType::NK_UIFileType_Directory)
 					continue;
 				root.hasChildren = true;
 				auto &node = state.treeNodes[state.numTreeNodes++];
@@ -2464,7 +2464,7 @@ namespace nkentseu {
 				NkUIFileEntry sub[32];
 				const int32 sn = prov.list(entries[i].path, sub, 32, prov.userData);
 				for (int32 j = 0; j < sn; ++j)
-					if (sub[j].type == NkUIFileType::NK_FT_DIRECTORY) {
+					if (sub[j].type == NkUIFileType::NK_UIFileType_Directory) {
 						node.hasChildren = true;
 						break;
 					}
@@ -2527,7 +2527,7 @@ namespace nkentseu {
 						node.expanded = !node.expanded;
 					// Charger le dossier
 					LoadFolder(state, node.path, prov);
-					result.event = NkUIContentBrowserEvent::NK_CB_FOLDER_CHANGED;
+					result.event = NkUIContentBrowserEvent::NK_UIContentBrowserEvent_Folder_Changed;
 					::strncpy(result.path, node.path, 511);
 				}
 				y += rowH;
@@ -2733,15 +2733,15 @@ namespace nkentseu {
 						state.numSelected = 1;
 						state.selected[0] = idx;
 					}
-					result.event = NkUIContentBrowserEvent::NK_CB_ASSET_SELECTED;
+					result.event = NkUIContentBrowserEvent::NK_UIContentBrowserEvent_Asset_Selected;
 					::strncpy(result.path, a.path, 511);
 				}
 				if (ctx.input.mouseDblClick[0]) {
 					if (a.isFolder) {
-						result.event = NkUIContentBrowserEvent::NK_CB_FOLDER_CHANGED;
+						result.event = NkUIContentBrowserEvent::NK_UIContentBrowserEvent_Folder_Changed;
 						::strncpy(result.path, a.path, 511);
 					} else {
-						result.event = NkUIContentBrowserEvent::NK_CB_ASSET_DOUBLE_CLICKED;
+						result.event = NkUIContentBrowserEvent::NK_UIContentBrowserEvent_Asset_Double_Clicked;
 						::strncpy(result.path, a.path, 511);
 					}
 				}
@@ -2899,7 +2899,7 @@ namespace nkentseu {
 				// Grille assets à droite
 				const NkRect gridR = {rect.x + cfg.treeWidth, contentY, rect.w - cfg.treeWidth, contentH};
 				NkUIContentBrowserResult gr = DrawAssetGrid(ctx, dl, font, id, gridR, cfg, state);
-				if (gr.event != NkUIContentBrowserEvent::NK_CB_NONE)
+				if (gr.event != NkUIContentBrowserEvent::NK_UIContentBrowserEvent_None)
 					result = gr;
 
 				// Ligne de séparation arbre/grille
@@ -2908,7 +2908,7 @@ namespace nkentseu {
 			} else {
 				const NkRect gridR = {rect.x, contentY, rect.w, contentH};
 				NkUIContentBrowserResult gr = DrawAssetGrid(ctx, dl, font, id, gridR, cfg, state);
-				if (gr.event != NkUIContentBrowserEvent::NK_CB_NONE)
+				if (gr.event != NkUIContentBrowserEvent::NK_UIContentBrowserEvent_None)
 					result = gr;
 			}
 

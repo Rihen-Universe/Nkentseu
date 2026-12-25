@@ -1,0 +1,240 @@
+module	kind	old_name	new_name	scope	note
+NKUI	enumerator	nkentseu::nkui::NkEase::NK_LINEAR	NK_Ease_Linear		
+NKUI	enumerator	nkentseu::nkui::NkEase::NK_IN_QUAD	NK_Ease_In_Quad		
+NKUI	enumerator	nkentseu::nkui::NkEase::NK_OUT_QUAD	NK_Ease_Out_Quad		
+NKUI	enumerator	nkentseu::nkui::NkEase::NK_IN_OUT_QUAD	NK_Ease_In_Out_Quad		
+NKUI	enumerator	nkentseu::nkui::NkEase::NK_IN_CUBIC	NK_Ease_In_Cubic		
+NKUI	enumerator	nkentseu::nkui::NkEase::NK_OUT_CUBIC	NK_Ease_Out_Cubic		
+NKUI	enumerator	nkentseu::nkui::NkEase::NK_IN_OUT_CUBIC	NK_Ease_In_Out_Cubic		
+NKUI	enumerator	nkentseu::nkui::NkEase::NK_IN_QUART	NK_Ease_In_Quart		
+NKUI	enumerator	nkentseu::nkui::NkEase::NK_OUT_QUART	NK_Ease_Out_Quart		
+NKUI	enumerator	nkentseu::nkui::NkEase::NK_IN_OUT_QUART	NK_Ease_In_Out_Quart		
+NKUI	enumerator	nkentseu::nkui::NkEase::NK_IN_SINE	NK_Ease_In_Sine		
+NKUI	enumerator	nkentseu::nkui::NkEase::NK_OUT_SINE	NK_Ease_Out_Sine		
+NKUI	enumerator	nkentseu::nkui::NkEase::NK_IN_OUT_SINE	NK_Ease_In_Out_Sine		
+NKUI	enumerator	nkentseu::nkui::NkEase::NK_IN_EXPO	NK_Ease_In_Expo		
+NKUI	enumerator	nkentseu::nkui::NkEase::NK_OUT_EXPO	NK_Ease_Out_Expo		
+NKUI	enumerator	nkentseu::nkui::NkEase::NK_IN_OUT_EXPO	NK_Ease_In_Out_Expo		
+NKUI	enumerator	nkentseu::nkui::NkEase::NK_IN_ELASTIC	NK_Ease_In_Elastic		
+NKUI	enumerator	nkentseu::nkui::NkEase::NK_OUT_ELASTIC	NK_Ease_Out_Elastic		
+NKUI	enumerator	nkentseu::nkui::NkEase::NK_IN_OUT_ELASTIC	NK_Ease_In_Out_Elastic		
+NKUI	enumerator	nkentseu::nkui::NkEase::NK_IN_BOUNCE	NK_Ease_In_Bounce		
+NKUI	enumerator	nkentseu::nkui::NkEase::NK_OUT_BOUNCE	NK_Ease_Out_Bounce		
+NKUI	enumerator	nkentseu::nkui::NkEase::NK_IN_OUT_BOUNCE	NK_Ease_In_Out_Bounce		
+NKUI	enumerator	nkentseu::nkui::NkEase::NK_IN_BACK	NK_Ease_In_Back		
+NKUI	enumerator	nkentseu::nkui::NkEase::NK_OUT_BACK	NK_Ease_Out_Back		
+NKUI	enumerator	nkentseu::nkui::NkEase::NK_IN_OUT_BACK	NK_Ease_In_Out_Back		
+NKUI	enumerator	nkentseu::nkui::NkEase::NK_COUNT	NK_Ease_Count		
+NKUI	enumerator	nkentseu::nkui::NkStyleVar::NK_ITEM_SPACING	NK_StyleVar_Item_Spacing		
+NKUI	enumerator	nkentseu::nkui::NkStyleVar::NK_PADDING_X	NK_StyleVar_Padding_X		
+NKUI	enumerator	nkentseu::nkui::NkStyleVar::NK_PADDING_Y	NK_StyleVar_Padding_Y		
+NKUI	enumerator	nkentseu::nkui::NkStyleVar::NK_CORNER_RADIUS	NK_StyleVar_Corner_Radius		
+NKUI	enumerator	nkentseu::nkui::NkStyleVar::NK_BORDER_WIDTH	NK_StyleVar_Border_Width		
+NKUI	enumerator	nkentseu::nkui::NkStyleVar::NK_ALPHA	NK_StyleVar_Alpha		
+NKUI	enumerator	nkentseu::nkui::NkStyleVar::NK_BUTTON_BG	NK_StyleVar_Button_Bg		
+NKUI	enumerator	nkentseu::nkui::NkStyleVar::NK_BUTTON_TEXT	NK_StyleVar_Button_Text		
+NKUI	enumerator	nkentseu::nkui::NkStyleVar::NK_TEXT_COLOR	NK_StyleVar_Text_Color		
+NKUI	enumerator	nkentseu::nkui::NkStyleVar::NK_COUNT	NK_StyleVar_Count		
+NKUI	enumerator	nkentseu::nkui::NkUIMouseCursor::NK_ARROW	NK_UIMouseCursor_Arrow		
+NKUI	enumerator	nkentseu::nkui::NkUIMouseCursor::NK_TEXT_INPUT	NK_UIMouseCursor_Text_Input		
+NKUI	enumerator	nkentseu::nkui::NkUIMouseCursor::NK_HAND	NK_UIMouseCursor_Hand		
+NKUI	enumerator	nkentseu::nkui::NkUIMouseCursor::NK_RESIZE_NS	NK_UIMouseCursor_Resize_Ns		
+NKUI	enumerator	nkentseu::nkui::NkUIMouseCursor::NK_RESIZE_WE	NK_UIMouseCursor_Resize_We		
+NKUI	enumerator	nkentseu::nkui::NkUIMouseCursor::NK_RESIZE_NWSE	NK_UIMouseCursor_Resize_Nwse		
+NKUI	enumerator	nkentseu::nkui::NkUIMouseCursor::NK_RESIZE_NESW	NK_UIMouseCursor_Resize_Nesw		
+NKUI	enumerator	nkentseu::nkui::NkUIDockDrop::NK_NONE	NK_UIDockDrop_None		
+NKUI	enumerator	nkentseu::nkui::NkUIDockDrop::NK_LEFT	NK_UIDockDrop_Left		
+NKUI	enumerator	nkentseu::nkui::NkUIDockDrop::NK_RIGHT	NK_UIDockDrop_Right		
+NKUI	enumerator	nkentseu::nkui::NkUIDockDrop::NK_TOP	NK_UIDockDrop_Top		
+NKUI	enumerator	nkentseu::nkui::NkUIDockDrop::NK_BOTTOM	NK_UIDockDrop_Bottom		
+NKUI	enumerator	nkentseu::nkui::NkUIDockDrop::NK_CENTER	NK_UIDockDrop_Center		
+NKUI	enumerator	nkentseu::nkui::NkUIDockDrop::NK_TAB	NK_UIDockDrop_Tab		
+NKUI	enumerator	nkentseu::nkui::NkUIDockNodeType::NK_ROOT	NK_UIDockNodeType_Root		
+NKUI	enumerator	nkentseu::nkui::NkUIDockNodeType::NK_LEAF	NK_UIDockNodeType_Leaf		
+NKUI	enumerator	nkentseu::nkui::NkUIDockNodeType::NK_SPLIT_H	NK_UIDockNodeType_Split_H		
+NKUI	enumerator	nkentseu::nkui::NkUIDockNodeType::NK_SPLIT_V	NK_UIDockNodeType_Split_V		
+NKUI	enumerator	nkentseu::nkui::NkUIDrawCmdType::NK_TRIANGLES	NK_UIDrawCmdType_Triangles		
+NKUI	enumerator	nkentseu::nkui::NkUIDrawCmdType::NK_TEXTURED_TRIS	NK_UIDrawCmdType_Textured_Tris		
+NKUI	enumerator	nkentseu::nkui::NkUIDrawCmdType::NK_CLIP_RECT	NK_UIDrawCmdType_Clip_Rect		
+NKUI	enumerator	nkentseu::nkui::NkUIDrawCmdType::NK_SET_FONT	NK_UIDrawCmdType_Set_Font		
+NKUI	enumerator	nkentseu::nkui::NkUIConstraint::Type::NK_AUTO	NK_UIConstraint_Auto		
+NKUI	enumerator	nkentseu::nkui::NkUIConstraint::Type::NK_FIXED	NK_UIConstraint_Fixed		
+NKUI	enumerator	nkentseu::nkui::NkUIConstraint::Type::NK_PERCENT	NK_UIConstraint_Percent		
+NKUI	enumerator	nkentseu::nkui::NkUIConstraint::Type::NK_GROW	NK_UIConstraint_Grow		
+NKUI	enumerator	nkentseu::nkui::NkUILayoutType::NK_NONE	NK_UILayoutType_None		
+NKUI	enumerator	nkentseu::nkui::NkUILayoutType::NK_FREE	NK_UILayoutType_Free		
+NKUI	enumerator	nkentseu::nkui::NkUILayoutType::NK_ROW	NK_UILayoutType_Row		
+NKUI	enumerator	nkentseu::nkui::NkUILayoutType::NK_COLUMN	NK_UILayoutType_Column		
+NKUI	enumerator	nkentseu::nkui::NkUILayoutType::NK_GRID	NK_UILayoutType_Grid		
+NKUI	enumerator	nkentseu::nkui::NkUILayoutType::NK_SPLIT	NK_UILayoutType_Split		
+NKUI	enumerator	nkentseu::nkui::NkUILayoutType::NK_TAB	NK_UILayoutType_Tab		
+NKUI	enumerator	nkentseu::nkui::NkUILayoutType::NK_SCROLL	NK_UILayoutType_Scroll		
+NKUI	enumerator	nkentseu::nkui::NkUILayoutType::NK_GROUP	NK_UILayoutType_Group		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetState::NK_NORMAL	NK_UIWidgetState_Normal		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetState::NK_HOVERED	NK_UIWidgetState_Hovered		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetState::NK_ACTIVE	NK_UIWidgetState_Active		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetState::NK_FOCUSED	NK_UIWidgetState_Focused		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetState::NK_DISABLED	NK_UIWidgetState_Disabled		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetState::NK_SELECTED	NK_UIWidgetState_Selected		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetState::NK_CHECKED	NK_UIWidgetState_Checked		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_NONE	NK_UIWidgetType_None		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_BUTTON	NK_UIWidgetType_Button		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_BUTTON_SMALL	NK_UIWidgetType_Button_Small		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_BUTTON_LARGE	NK_UIWidgetType_Button_Large		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_CHECKBOX	NK_UIWidgetType_Checkbox		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_RADIO	NK_UIWidgetType_Radio		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_TOGGLE	NK_UIWidgetType_Toggle		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_SLIDER_FLOAT	NK_UIWidgetType_Slider_Float		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_SLIDER_INT	NK_UIWidgetType_Slider_Int		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_SLIDER_FLOAT2	NK_UIWidgetType_Slider_Float2		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_INPUT_TEXT	NK_UIWidgetType_Input_Text		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_INPUT_INT	NK_UIWidgetType_Input_Int		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_INPUT_FLOAT	NK_UIWidgetType_Input_Float		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_INPUT_MULTILINE	NK_UIWidgetType_Input_Multiline		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_COMBO	NK_UIWidgetType_Combo		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_COMBO_MULTI	NK_UIWidgetType_Combo_Multi		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_LIST_BOX	NK_UIWidgetType_List_Box		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_TREE_NODE	NK_UIWidgetType_Tree_Node		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_TREE_LEAF	NK_UIWidgetType_Tree_Leaf		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_TABLE	NK_UIWidgetType_Table		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_TABLE_ROW	NK_UIWidgetType_Table_Row		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_TABLE_CELL	NK_UIWidgetType_Table_Cell		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_PROGRESS_BAR	NK_UIWidgetType_Progress_Bar		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_PROGRESS_CIRCLE	NK_UIWidgetType_Progress_Circle		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_SEPARATOR	NK_UIWidgetType_Separator		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_SPACER	NK_UIWidgetType_Spacer		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_LABEL	NK_UIWidgetType_Label		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_LABEL_SMALL	NK_UIWidgetType_Label_Small		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_LABEL_LARGE	NK_UIWidgetType_Label_Large		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_IMAGE	NK_UIWidgetType_Image		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_CANVAS	NK_UIWidgetType_Canvas		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_COLOR_PICKER	NK_UIWidgetType_Color_Picker		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_COLOR_BUTTON	NK_UIWidgetType_Color_Button		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_SCROLLBAR	NK_UIWidgetType_Scrollbar		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_TITLE_BAR	NK_UIWidgetType_Title_Bar		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_CLOSE_BUTTON	NK_UIWidgetType_Close_Button		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_MIN_BUTTON	NK_UIWidgetType_Min_Button		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_MAX_BUTTON	NK_UIWidgetType_Max_Button		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_TAB	NK_UIWidgetType_Tab		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_TAB_BAR	NK_UIWidgetType_Tab_Bar		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_MENU_BAR	NK_UIWidgetType_Menu_Bar		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_MENU_ITEM	NK_UIWidgetType_Menu_Item		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_MENU	NK_UIWidgetType_Menu		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_TOOLTIP	NK_UIWidgetType_Tooltip		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_MODAL	NK_UIWidgetType_Modal		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_CUSTOM	NK_UIWidgetType_Custom		
+NKUI	enumerator	nkentseu::nkui::NkUIWidgetType::NK_COUNT	NK_UIWidgetType_Count		
+NKUI	enumerator	nkentseu::nkui::NkUISliderValuePlacement::NK_ABOVE_THUMB	NK_UISliderValuePlacement_Above_Thumb		
+NKUI	enumerator	nkentseu::nkui::NkUISliderValuePlacement::NK_BELOW_THUMB	NK_UISliderValuePlacement_Below_Thumb		
+NKUI	enumerator	nkentseu::nkui::NkUISliderValuePlacement::NK_LEFT_OF_SLIDER	NK_UISliderValuePlacement_Left_Of_Slider		
+NKUI	enumerator	nkentseu::nkui::NkUISliderValuePlacement::NK_RIGHT_OF_SLIDER	NK_UISliderValuePlacement_Right_Of_Slider		
+NKUI	enumerator	nkentseu::nkui::NkUISliderValuePlacement::NK_IN_LABEL	NK_UISliderValuePlacement_In_Label		
+NKUI	enumerator	nkentseu::nkui::NkUISliderValuePlacement::NK_HIDDEN	NK_UISliderValuePlacement_Hidden		
+NKUI	enumerator	nkentseu::nkui::NkUIWindowFlags::NK_NONE	NK_UIWindowFlags_None		
+NKUI	enumerator	nkentseu::nkui::NkUIWindowFlags::NK_NO_TITLE_BAR	NK_UIWindowFlags_No_Title_Bar		
+NKUI	enumerator	nkentseu::nkui::NkUIWindowFlags::NK_NO_RESIZE	NK_UIWindowFlags_No_Resize		
+NKUI	enumerator	nkentseu::nkui::NkUIWindowFlags::NK_NO_MOVE	NK_UIWindowFlags_No_Move		
+NKUI	enumerator	nkentseu::nkui::NkUIWindowFlags::NK_NO_SCROLLBAR	NK_UIWindowFlags_No_Scrollbar		
+NKUI	enumerator	nkentseu::nkui::NkUIWindowFlags::NK_NO_SCROLL_WITH_MOUSE	NK_UIWindowFlags_No_Scroll_With_Mouse		
+NKUI	enumerator	nkentseu::nkui::NkUIWindowFlags::NK_NO_COLLAPSE	NK_UIWindowFlags_No_Collapse		
+NKUI	enumerator	nkentseu::nkui::NkUIWindowFlags::NK_NO_CLOSE	NK_UIWindowFlags_No_Close		
+NKUI	enumerator	nkentseu::nkui::NkUIWindowFlags::NK_NO_BACKGROUND	NK_UIWindowFlags_No_Background		
+NKUI	enumerator	nkentseu::nkui::NkUIWindowFlags::NK_NO_BRING_TO_FRONT_ON_FOCUS	NK_UIWindowFlags_No_Bring_To_Front_On_Focus		
+NKUI	enumerator	nkentseu::nkui::NkUIWindowFlags::NK_ALWAYS_ON_TOP	NK_UIWindowFlags_Always_On_Top		
+NKUI	enumerator	nkentseu::nkui::NkUIWindowFlags::NK_MODAL	NK_UIWindowFlags_Modal		
+NKUI	enumerator	nkentseu::nkui::NkUIWindowFlags::NK_AUTO_SIZE	NK_UIWindowFlags_Auto_Size		
+NKUI	enumerator	nkentseu::nkui::NkUIWindowFlags::NK_CHILD_WINDOW	NK_UIWindowFlags_Child_Window		
+NKUI	enumerator	nkentseu::nkui::NkUIWindowFlags::NK_NO_TABS	NK_UIWindowFlags_No_Tabs		
+NKUI	enumerator	nkentseu::nkui::NkUIWindowFlags::NK_ALLOW_DOCK_CHILD	NK_UIWindowFlags_Allow_Dock_Child		
+NKUI	enumerator	nkentseu::nkui::NkUIWindowFlags::NK_NO_DOCK	NK_UIWindowFlags_No_Dock		
+NKUI	enumerator	nkentseu::nkui::NkUIAssetType::NK_ASSET_UNKNOWN	NK_UIAssetType_Unknown		préfixe commun retiré : Asset
+NKUI	enumerator	nkentseu::nkui::NkUIAssetType::NK_ASSET_TEXTURE	NK_UIAssetType_Texture		préfixe commun retiré : Asset
+NKUI	enumerator	nkentseu::nkui::NkUIAssetType::NK_ASSET_MESH	NK_UIAssetType_Mesh		préfixe commun retiré : Asset
+NKUI	enumerator	nkentseu::nkui::NkUIAssetType::NK_ASSET_AUDIO	NK_UIAssetType_Audio		préfixe commun retiré : Asset
+NKUI	enumerator	nkentseu::nkui::NkUIAssetType::NK_ASSET_MATERIAL	NK_UIAssetType_Material		préfixe commun retiré : Asset
+NKUI	enumerator	nkentseu::nkui::NkUIAssetType::NK_ASSET_SCENE	NK_UIAssetType_Scene		préfixe commun retiré : Asset
+NKUI	enumerator	nkentseu::nkui::NkUIAssetType::NK_ASSET_SCRIPT	NK_UIAssetType_Script		préfixe commun retiré : Asset
+NKUI	enumerator	nkentseu::nkui::NkUIAssetType::NK_ASSET_FONT	NK_UIAssetType_Font		préfixe commun retiré : Asset
+NKUI	enumerator	nkentseu::nkui::NkUIAssetType::NK_ASSET_ANIMATION	NK_UIAssetType_Animation		préfixe commun retiré : Asset
+NKUI	enumerator	nkentseu::nkui::NkUIAssetType::NK_ASSET_PREFAB	NK_UIAssetType_Prefab		préfixe commun retiré : Asset
+NKUI	enumerator	nkentseu::nkui::NkUIAssetType::NK_ASSET_FOLDER	NK_UIAssetType_Folder		préfixe commun retiré : Asset
+NKUI	enumerator	nkentseu::nkui::NkUIContentBrowserEvent::NK_CB_NONE	NK_UIContentBrowserEvent_None		préfixe commun retiré : Cb
+NKUI	enumerator	nkentseu::nkui::NkUIContentBrowserEvent::NK_CB_ASSET_SELECTED	NK_UIContentBrowserEvent_Asset_Selected		préfixe commun retiré : Cb
+NKUI	enumerator	nkentseu::nkui::NkUIContentBrowserEvent::NK_CB_ASSETS_SELECTED	NK_UIContentBrowserEvent_Assets_Selected		préfixe commun retiré : Cb
+NKUI	enumerator	nkentseu::nkui::NkUIContentBrowserEvent::NK_CB_ASSET_DOUBLE_CLICKED	NK_UIContentBrowserEvent_Asset_Double_Clicked		préfixe commun retiré : Cb
+NKUI	enumerator	nkentseu::nkui::NkUIContentBrowserEvent::NK_CB_ASSET_DRAGGED	NK_UIContentBrowserEvent_Asset_Dragged		préfixe commun retiré : Cb
+NKUI	enumerator	nkentseu::nkui::NkUIContentBrowserEvent::NK_CB_FOLDER_CHANGED	NK_UIContentBrowserEvent_Folder_Changed		préfixe commun retiré : Cb
+NKUI	enumerator	nkentseu::nkui::NkUIContentBrowserEvent::NK_CB_ASSET_RENAMED	NK_UIContentBrowserEvent_Asset_Renamed		préfixe commun retiré : Cb
+NKUI	enumerator	nkentseu::nkui::NkUIContentBrowserEvent::NK_CB_ASSET_DELETED	NK_UIContentBrowserEvent_Asset_Deleted		préfixe commun retiré : Cb
+NKUI	enumerator	nkentseu::nkui::NkUIFBMode::NK_FBM_OPEN	NK_UIFBMode_Open		préfixe commun retiré : Fbm
+NKUI	enumerator	nkentseu::nkui::NkUIFBMode::NK_FBM_SAVE	NK_UIFBMode_Save		préfixe commun retiré : Fbm
+NKUI	enumerator	nkentseu::nkui::NkUIFBMode::NK_FBM_SELECT_DIR	NK_UIFBMode_Select_Dir		préfixe commun retiré : Fbm
+NKUI	enumerator	nkentseu::nkui::NkUIFBMode::NK_FBM_MULTI	NK_UIFBMode_Multi		préfixe commun retiré : Fbm
+NKUI	enumerator	nkentseu::nkui::NkUIFBSortCol::NK_FBS_NAME	NK_UIFBSortCol_Name		préfixe commun retiré : Fbs
+NKUI	enumerator	nkentseu::nkui::NkUIFBSortCol::NK_FBS_SIZE	NK_UIFBSortCol_Size		préfixe commun retiré : Fbs
+NKUI	enumerator	nkentseu::nkui::NkUIFBSortCol::NK_FBS_DATE	NK_UIFBSortCol_Date		préfixe commun retiré : Fbs
+NKUI	enumerator	nkentseu::nkui::NkUIFBSortCol::NK_FBS_TYPE	NK_UIFBSortCol_Type		préfixe commun retiré : Fbs
+NKUI	enumerator	nkentseu::nkui::NkUIFBViewMode::NK_FBVM_LIST	NK_UIFBViewMode_List		préfixe commun retiré : Fbvm
+NKUI	enumerator	nkentseu::nkui::NkUIFBViewMode::NK_FBVM_ICONS_SMALL	NK_UIFBViewMode_Icons_Small		préfixe commun retiré : Fbvm
+NKUI	enumerator	nkentseu::nkui::NkUIFBViewMode::NK_FBVM_ICONS_LARGE	NK_UIFBViewMode_Icons_Large		préfixe commun retiré : Fbvm
+NKUI	enumerator	nkentseu::nkui::NkUIFBViewMode::NK_FBVM_TILES	NK_UIFBViewMode_Tiles		préfixe commun retiré : Fbvm
+NKUI	enumerator	nkentseu::nkui::NkUIFileBrowserEvent::NK_FB_NONE	NK_UIFileBrowserEvent_None		préfixe commun retiré : Fb
+NKUI	enumerator	nkentseu::nkui::NkUIFileBrowserEvent::NK_FB_FILE_SELECTED	NK_UIFileBrowserEvent_File_Selected		préfixe commun retiré : Fb
+NKUI	enumerator	nkentseu::nkui::NkUIFileBrowserEvent::NK_FB_FILES_SELECTED	NK_UIFileBrowserEvent_Files_Selected		préfixe commun retiré : Fb
+NKUI	enumerator	nkentseu::nkui::NkUIFileBrowserEvent::NK_FB_SAVE_CONFIRMED	NK_UIFileBrowserEvent_Save_Confirmed		préfixe commun retiré : Fb
+NKUI	enumerator	nkentseu::nkui::NkUIFileBrowserEvent::NK_FB_DIR_SELECTED	NK_UIFileBrowserEvent_Dir_Selected		préfixe commun retiré : Fb
+NKUI	enumerator	nkentseu::nkui::NkUIFileBrowserEvent::NK_FB_DIR_CHANGED	NK_UIFileBrowserEvent_Dir_Changed		préfixe commun retiré : Fb
+NKUI	enumerator	nkentseu::nkui::NkUIFileBrowserEvent::NK_FB_RENAME_COMMITTED	NK_UIFileBrowserEvent_Rename_Committed		préfixe commun retiré : Fb
+NKUI	enumerator	nkentseu::nkui::NkUIFileBrowserEvent::NK_FB_DELETE_REQUESTED	NK_UIFileBrowserEvent_Delete_Requested		préfixe commun retiré : Fb
+NKUI	enumerator	nkentseu::nkui::NkUIFileBrowserEvent::NK_FB_DELETE_PERMANENT	NK_UIFileBrowserEvent_Delete_Permanent		préfixe commun retiré : Fb
+NKUI	enumerator	nkentseu::nkui::NkUIFileBrowserEvent::NK_FB_CREATE_DIR	NK_UIFileBrowserEvent_Create_Dir		préfixe commun retiré : Fb
+NKUI	enumerator	nkentseu::nkui::NkUIFileBrowserEvent::NK_FB_CREATE_FILE	NK_UIFileBrowserEvent_Create_File		préfixe commun retiré : Fb
+NKUI	enumerator	nkentseu::nkui::NkUIFileBrowserEvent::NK_FB_DND_DROP	NK_UIFileBrowserEvent_Dnd_Drop		préfixe commun retiré : Fb
+NKUI	enumerator	nkentseu::nkui::NkUIFileBrowserEvent::NK_FB_CANCELLED	NK_UIFileBrowserEvent_Cancelled		préfixe commun retiré : Fb
+NKUI	enumerator	nkentseu::nkui::NkUIFileType::NK_FT_UNKNOWN	NK_UIFileType_Unknown		préfixe commun retiré : Ft
+NKUI	enumerator	nkentseu::nkui::NkUIFileType::NK_FT_FILE	NK_UIFileType_File		préfixe commun retiré : Ft
+NKUI	enumerator	nkentseu::nkui::NkUIFileType::NK_FT_DIRECTORY	NK_UIFileType_Directory		préfixe commun retiré : Ft
+NKUI	enumerator	nkentseu::nkui::NkUIFileType::NK_FT_SYMLINK	NK_UIFileType_Symlink		préfixe commun retiré : Ft
+NKUI	enumerator	nkentseu::nkui::NkUIGizmoAxisMask::NK_GIZMO_AXIS_NONE	NK_UIGizmoAxisMask_None		préfixe commun retiré : Gizmo_Axis
+NKUI	enumerator	nkentseu::nkui::NkUIGizmoAxisMask::NK_GIZMO_AXIS_X	NK_UIGizmoAxisMask_X		préfixe commun retiré : Gizmo_Axis
+NKUI	enumerator	nkentseu::nkui::NkUIGizmoAxisMask::NK_GIZMO_AXIS_Y	NK_UIGizmoAxisMask_Y		préfixe commun retiré : Gizmo_Axis
+NKUI	enumerator	nkentseu::nkui::NkUIGizmoAxisMask::NK_GIZMO_AXIS_Z	NK_UIGizmoAxisMask_Z		préfixe commun retiré : Gizmo_Axis
+NKUI	enumerator	nkentseu::nkui::NkUIGizmoAxisMask::NK_GIZMO_AXIS_ALL	NK_UIGizmoAxisMask_All		préfixe commun retiré : Gizmo_Axis
+NKUI	enumerator	nkentseu::nkui::NkUIGizmoMode::NK_TRANSLATE	NK_UIGizmoMode_Translate		
+NKUI	enumerator	nkentseu::nkui::NkUIGizmoMode::NK_ROTATE	NK_UIGizmoMode_Rotate		
+NKUI	enumerator	nkentseu::nkui::NkUIGizmoMode::NK_SCALE	NK_UIGizmoMode_Scale		
+NKUI	enumerator	nkentseu::nkui::NkUIGizmoSpace::NK_LOCAL	NK_UIGizmoSpace_Local		
+NKUI	enumerator	nkentseu::nkui::NkUIGizmoSpace::NK_WORLD	NK_UIGizmoSpace_World		
+NKUI	enumerator	nkentseu::nkui::NkUIGizmoSpace::NK_NORMAL	NK_UIGizmoSpace_Normal		
+NKUI	enumerator	nkentseu::nkui::NkUITreeEvent::NK_TREE_NONE	NK_UITreeEvent_None		préfixe commun retiré : Tree
+NKUI	enumerator	nkentseu::nkui::NkUITreeEvent::NK_TREE_NODE_SELECTED	NK_UITreeEvent_Node_Selected		préfixe commun retiré : Tree
+NKUI	enumerator	nkentseu::nkui::NkUITreeEvent::NK_TREE_NODE_ACTIVATED	NK_UITreeEvent_Node_Activated		préfixe commun retiré : Tree
+NKUI	enumerator	nkentseu::nkui::NkUITreeEvent::NK_TREE_NODE_RENAMED	NK_UITreeEvent_Node_Renamed		préfixe commun retiré : Tree
+NKUI	enumerator	nkentseu::nkui::NkUITreeEvent::NK_TREE_NODE_MOVED	NK_UITreeEvent_Node_Moved		préfixe commun retiré : Tree
+NKUI	enumerator	nkentseu::nkui::NkUITreeEvent::NK_TREE_EXPAND_CHANGED	NK_UITreeEvent_Expand_Changed		préfixe commun retiré : Tree
+NKUI	enumerator	nkentseu::nkui::NkVP3DCameraMode::NK_VP3D_PERSPECTIVE	NK_VP3DCameraMode_Perspective		préfixe commun retiré : Vp_3D
+NKUI	enumerator	nkentseu::nkui::NkVP3DCameraMode::NK_VP3D_ORTHO_FRONT	NK_VP3DCameraMode_Ortho_Front		préfixe commun retiré : Vp_3D
+NKUI	enumerator	nkentseu::nkui::NkVP3DCameraMode::NK_VP3D_ORTHO_BACK	NK_VP3DCameraMode_Ortho_Back		préfixe commun retiré : Vp_3D
+NKUI	enumerator	nkentseu::nkui::NkVP3DCameraMode::NK_VP3D_ORTHO_LEFT	NK_VP3DCameraMode_Ortho_Left		préfixe commun retiré : Vp_3D
+NKUI	enumerator	nkentseu::nkui::NkVP3DCameraMode::NK_VP3D_ORTHO_RIGHT	NK_VP3DCameraMode_Ortho_Right		préfixe commun retiré : Vp_3D
+NKUI	enumerator	nkentseu::nkui::NkVP3DCameraMode::NK_VP3D_ORTHO_TOP	NK_VP3DCameraMode_Ortho_Top		préfixe commun retiré : Vp_3D
+NKUI	enumerator	nkentseu::nkui::NkVP3DCameraMode::NK_VP3D_ORTHO_BOTTOM	NK_VP3DCameraMode_Ortho_Bottom		préfixe commun retiré : Vp_3D
+NKUI	enumerator	nkentseu::nkui::NkVP3DEvent::NK_VP3D_NONE	NK_VP3DEvent_None		préfixe commun retiré : Vp_3D
+NKUI	enumerator	nkentseu::nkui::NkVP3DEvent::NK_VP3D_OBJECT_SELECTED	NK_VP3DEvent_Object_Selected		préfixe commun retiré : Vp_3D
+NKUI	enumerator	nkentseu::nkui::NkVP3DEvent::NK_VP3D_OBJECT_DESELECTED	NK_VP3DEvent_Object_Deselected		préfixe commun retiré : Vp_3D
+NKUI	enumerator	nkentseu::nkui::NkVP3DEvent::NK_VP3D_OBJECT_TRANSFORMED	NK_VP3DEvent_Object_Transformed		préfixe commun retiré : Vp_3D
+NKUI	enumerator	nkentseu::nkui::NkVP3DEvent::NK_VP3D_OBJECT_DELETED	NK_VP3DEvent_Object_Deleted		préfixe commun retiré : Vp_3D
+NKUI	enumerator	nkentseu::nkui::NkVP3DEvent::NK_VP3D_CAMERA_MOVED	NK_VP3DEvent_Camera_Moved		préfixe commun retiré : Vp_3D
+NKUI	enumerator	nkentseu::nkui::NkVP3DObjectShape::NK_VP3D_CUBE	NK_VP3DObjectShape_Cube		préfixe commun retiré : Vp_3D
+NKUI	enumerator	nkentseu::nkui::NkVP3DObjectShape::NK_VP3D_SPHERE	NK_VP3DObjectShape_Sphere		préfixe commun retiré : Vp_3D
+NKUI	enumerator	nkentseu::nkui::NkVP3DObjectShape::NK_VP3D_CYLINDER	NK_VP3DObjectShape_Cylinder		préfixe commun retiré : Vp_3D
+NKUI	enumerator	nkentseu::nkui::NkVP3DObjectShape::NK_VP3D_PLANE	NK_VP3DObjectShape_Plane		préfixe commun retiré : Vp_3D
+NKUI	enumerator	nkentseu::nkui::NkVP3DObjectShape::NK_VP3D_CONE	NK_VP3DObjectShape_Cone		préfixe commun retiré : Vp_3D
+NKUI	enumerator	nkentseu::nkui::NkVP3DObjectShape::NK_VP3D_TORUS	NK_VP3DObjectShape_Torus		préfixe commun retiré : Vp_3D
+NKUI	enumerator	nkentseu::nkui::NkVP3DObjectShape::NK_VP3D_LIGHT_POINT	NK_VP3DObjectShape_Light_Point		préfixe commun retiré : Vp_3D
+NKUI	enumerator	nkentseu::nkui::NkVP3DObjectShape::NK_VP3D_LIGHT_DIR	NK_VP3DObjectShape_Light_Dir		préfixe commun retiré : Vp_3D
+NKUI	enumerator	nkentseu::nkui::NkVP3DObjectShape::NK_VP3D_CAMERA	NK_VP3DObjectShape_Camera		préfixe commun retiré : Vp_3D
+NKUI	enumerator	nkentseu::nkui::NkVP3DObjectShape::NK_VP3D_EMPTY	NK_VP3DObjectShape_Empty		préfixe commun retiré : Vp_3D
+NKUI	enumerator	nkentseu::nkui::NkVP3DShadingMode::NK_VP3D_WIREFRAME	NK_VP3DShadingMode_Wireframe		préfixe commun retiré : Vp_3D
+NKUI	enumerator	nkentseu::nkui::NkVP3DShadingMode::NK_VP3D_SOLID	NK_VP3DShadingMode_Solid		préfixe commun retiré : Vp_3D
+NKUI	enumerator	nkentseu::nkui::NkVP3DShadingMode::NK_VP3D_UNLIT	NK_VP3DShadingMode_Unlit		préfixe commun retiré : Vp_3D

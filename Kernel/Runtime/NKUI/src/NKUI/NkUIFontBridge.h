@@ -1,40 +1,13 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// -----------------------------------------------------------------------------
-// FICHIER: NkUIFontBridge.h
-// DESCRIPTION: Pont entre NKUIFont et NKFont.
-//              Permet à NKUIFont d'utiliser NKFont comme backend par défaut,
-//              tout en laissant l'utilisateur brancher son propre système
-//              via des fonctions de callback.
-//
-// ARCHITECTURE :
-//
-//   NkUIFont (UI layer)
-//       │
-//       ├── Backend par défaut : NkUIFontBridge → NKFont
-//       │        • Chargement TTF/OTF/WOFF
-//       │        • Rastérisation vers atlas NkUIFontAtlas
-//       │        • Métriques automatiques
-//       │
-//       └── Backend utilisateur : NkUIFontLoaderDesc (callbacks)
-//                • LoadFont(path, size, ...) → opaque handle
-//                • GetGlyph(handle, codepoint, ...) → NkUIGlyph
-//                • GetMetrics(handle, ...) → NkUIFontMetrics
-//                • DestroyFont(handle)
-//
-// USAGE — Backend NKFont (défaut) :
-//   NkUIFontBridge bridge;
-//   bridge.Init(&atlas, "Resources/Fonts/Roboto.ttf", 16.f);
-//   // atlas est rempli, fonts[0].atlas = &atlas
-//
-// USAGE — Backend custom (FreeType, DirectWrite...) :
-//   NkUIFontLoaderDesc desc;
-//   desc.LoadFont   = [](const char* path, float size, void* user, void** handle) { ... };
-//   desc.GetGlyph   = [](void* handle, uint32 cp, NkUIGlyph* out, void* user) { ... };
-//   desc.GetMetrics = [](void* handle, NkUIFontMetrics* out, void* user) { ... };
-//   desc.Destroy    = [](void* handle, void* user) { ... };
-//   desc.userData   = myFreeTypeLib;
-//   bridge.InitCustom(&atlas, "arial.ttf", 16.f, &desc);
-// -----------------------------------------------------------------------------
+/**
+ * @file    NkUIFontBridge.h
+ * @brief   Pont entre les polices de NKUI et NKFont : remplit un atlas et une NkUIFont depuis un fichier, un tampon,
+ *          ou des fonctions fournies par l'application.
+ * @author  TEUGUIA TADJUIDJE Rodolf Séderis
+ * @ingroup NKUI
+ * @note    Les deux chemins et un exemple : Docs/site/fr/nkentseu/manuel/runtime/nkui-polices.md (l'ancien
+ *          commentaire, périmé, est gardé dans Docs/exemples/Runtime/NKUI/a_compiler/NkUIFontBridge.md).
+ */
 #pragma once
 
 #include "NKUI/NkUIFont.h"			  // NkUIFontAtlas, NkUIGlyph, NkUIFontMetrics
@@ -48,7 +21,8 @@ namespace nkentseu {
 		// ─────────────────────────────────────────────────────────────────────────────
 
 		/**
-		 * @brief Callback de chargement d'une police.
+		 * @typedef NkUIFontLoadFn
+		 * @brief Fonction de rappel qui charge une police.
 		 * @param path     Chemin vers le fichier TTF/OTF (peut être nullptr si data fournie).
 		 * @param data     Buffer mémoire de la police (nullptr si path fourni).
 		 * @param dataSize Taille du buffer (0 si path fourni).
@@ -61,7 +35,8 @@ namespace nkentseu {
 										nkft_float32 sizePx, void *userData, void **outHandle);
 
 		/**
-		 * @brief Callback de récupération d'un glyphe.
+		 * @typedef NkUIFontGetGlyphFn
+		 * @brief Fonction de rappel qui fournit un glyphe.
 		 * @param handle   Handle retourné par LoadFont.
 		 * @param cp       Codepoint Unicode.
 		 * @param atlasPixels Buffer de l'atlas (Gray8, largeur atlasW).
@@ -77,7 +52,8 @@ namespace nkentseu {
 											void *userData, NkUIGlyph *outGlyph);
 
 		/**
-		 * @brief Callback de récupération des métriques globales.
+		 * @typedef NkUIFontGetMetricsFn
+		 * @brief Fonction de rappel qui fournit les métriques de la police.
 		 * @param handle   Handle retourné par LoadFont.
 		 * @param userData Données utilisateur.
 		 * @param outMetrics [out] Métriques de la police.
@@ -85,7 +61,8 @@ namespace nkentseu {
 		using NkUIFontGetMetricsFn = void (*)(void *handle, void *userData, NkUIFontMetrics *outMetrics);
 
 		/**
-		 * @brief Callback de bounding box d'un glyphe (pour allouer dans l'atlas).
+		 * @typedef NkUIFontGetBBoxFn
+		 * @brief Fonction de rappel qui fournit la boîte englobante d'un glyphe (pour lui réserver sa place dans l'atlas).
 		 * @param handle   Handle retourné par LoadFont.
 		 * @param cp       Codepoint Unicode.
 		 * @param userData Données utilisateur.
@@ -97,7 +74,8 @@ namespace nkentseu {
 										   nkft_int32 *outH);
 
 		/**
-		 * @brief Callback de destruction.
+		 * @typedef NkUIFontDestroyFn
+		 * @brief Fonction de rappel qui libère la police chargée.
 		 * @param handle   Handle à libérer.
 		 * @param userData Données utilisateur.
 		 */
@@ -107,6 +85,11 @@ namespace nkentseu {
 		// Descripteur complet d'un loader custom
 		// ─────────────────────────────────────────────────────────────────────────────
 
+		/**
+		 * @struct NkUIFontLoaderDesc
+		 * @brief Les cinq fonctions d'un chargeur de polices fourni par l'application, et le userData qui leur est
+		 *        rendu.
+		 */
 		struct NkUIFontLoaderDesc {
 				NkUIFontLoadFn LoadFont = nullptr;		   ///< Charge la police
 				NkUIFontGetGlyphFn GetGlyph = nullptr;	   ///< Rastérise un glyphe dans l'atlas
@@ -115,6 +98,12 @@ namespace nkentseu {
 				NkUIFontDestroyFn Destroy = nullptr;	   ///< Libère la police
 				void *userData = nullptr;				   ///< Données utilisateur
 
+				/**
+				 * @fn IsValid
+				 * @brief Dit si le descripteur est complet.
+				 * @return Vrai si les cinq fonctions (LoadFont, GetGlyph, GetBBox, GetMetrics, Destroy) sont posées ;
+				 *        userData peut rester nul.
+				 */
 				bool IsValid() const {
 					return LoadFont && GetGlyph && GetBBox && GetMetrics && Destroy;
 				}
@@ -126,7 +115,7 @@ namespace nkentseu {
 
 		/**
 		 * @struct NkUIFontBridge
-		 * @brief Charge une police dans NkUIFontAtlas via NKFont ou un backend custom.
+		 * @brief Charge une police dans un NkUIFontAtlas, par NKFont ou par un chargeur de l'application.
 		 *
 		 * Ce bridge remplit automatiquement un NkUIFontAtlas à partir d'une police
 		 * TTF/OTF, en utilisant NKFont comme backend par défaut.
@@ -149,7 +138,8 @@ namespace nkentseu {
 				// ── Init avec NKFont (backend par défaut) ─────────────────────────────
 
 				/**
-				 * @brief Initialise le bridge avec NKFont depuis un fichier.
+				 * @fn InitFromFile
+				 * @brief Prépare le pont avec NKFont, depuis un fichier.
 				 * @param atlas     Atlas à remplir.
 				 * @param fontOut   Police NkUI à configurer.
 				 * @param path      Chemin vers le fichier TTF/OTF/WOFF.
@@ -161,7 +151,18 @@ namespace nkentseu {
 								  const nkft_uint32 *ranges = nullptr);
 
 				/**
-				 * @brief Initialise le bridge avec NKFont depuis un buffer mémoire.
+				 * @fn InitFromMemory
+				 * @brief Prépare le pont avec NKFont, depuis un tampon en mémoire.
+				 * @param atlas Atlas à remplir (non nul).
+				 * @param fontOut Police NkUI à configurer (non nulle).
+				 * @param data Contenu du fichier de police ; il est COPIÉ dans un tampon du pont, l'appelant peut
+				 *            libérer le sien au retour.
+				 * @param dataSize Taille de data en octets (0 fait échouer).
+				 * @param sizePx Taille de la police en pixels.
+				 * @param ranges Plages de points de code par paires (début, fin) terminées par 0 ; nullptr prend
+				 *              RangesDefault().
+				 * @return Vrai si la face est lue et l'atlas construit ; faux si un argument est nul, si la copie ou la
+				 *        lecture échoue.
 				 */
 				bool InitFromMemory(NkUIFontAtlas *atlas, NkUIFont *fontOut, const nkft_uint8 *data, nkft_size dataSize,
 									nkft_float32 sizePx, const nkft_uint32 *ranges = nullptr);
@@ -169,7 +170,8 @@ namespace nkentseu {
 				// ── Init avec un backend custom ────────────────────────────────────────
 
 				/**
-				 * @brief Initialise le bridge avec un loader custom.
+				 * @fn InitCustom
+				 * @brief Prépare le pont avec un chargeur fourni par l'application.
 				 * @param atlas     Atlas à remplir.
 				 * @param fontOut   Police NkUI à configurer.
 				 * @param path      Chemin (passé tel quel au loader).
@@ -183,11 +185,31 @@ namespace nkentseu {
 
 				// ── Destruction ────────────────────────────────────────────────────────
 
+				/**
+				 * @fn Destroy
+				 * @brief Libère la face NKFont et sa copie des données (ou appelle customDesc.Destroy pour un chargeur
+				 *       maison), puis oublie l'atlas et la police.
+				 */
 				void Destroy();
 
 				// ── Plages Unicode prédéfinies ─────────────────────────────────────────
+				/**
+				 * @fn RangesASCII
+				 * @brief Plage ASCII imprimable (0x20 à 0x7E).
+				 * @return Un tableau statique { 0x20, 0x7E, 0 }, à ne pas libérer.
+				 */
 				static const nkft_uint32 *RangesASCII();
+				/**
+				 * @fn RangesLatinExtended
+				 * @brief Plages ASCII et Latin-1 imprimables (0x20 à 0x7E, 0xA0 à 0xFF).
+				 * @return Un tableau statique { 0x20, 0x7E, 0xA0, 0xFF, 0 }, à ne pas libérer.
+				 */
 				static const nkft_uint32 *RangesLatinExtended();
+				/**
+				 * @fn RangesDefault
+				 * @brief Plages prises quand ranges vaut nullptr : les mêmes que RangesLatinExtended().
+				 * @return Le tableau statique de RangesLatinExtended(), à ne pas libérer.
+				 */
 				static const nkft_uint32 *RangesDefault(); ///< ASCII + Latin-1 supplement
 
 			private:

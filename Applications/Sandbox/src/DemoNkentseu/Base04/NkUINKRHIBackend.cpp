@@ -570,7 +570,7 @@ float4 PSMain(PSIn i) : SV_Target {
 				for (uint32 ci = 0; ci < dl.cmdCount; ++ci) {
 					const NkUIDrawCmd &dc = dl.cmds[ci];
 
-					if (dc.type == NkUIDrawCmdType::NK_CLIP_RECT) {
+					if (dc.type == NkUIDrawCmdType::NK_UIDrawCmdType_Clip_Rect) {
 						const float32 x0 = ::fmaxf(dc.clipRect.x, 0.f);
 						const float32 y0 = ::fmaxf(dc.clipRect.y, 0.f);
 						const float32 x1 = ::fminf(dc.clipRect.x + dc.clipRect.w, static_cast<float32>(fbW));
@@ -597,7 +597,7 @@ float4 PSMain(PSIn i) : SV_Target {
 						continue;
 					}
 
-					const uint32 texId = (dc.type == NkUIDrawCmdType::NK_TEXTURED_TRIS) ? dc.texId : 0u;
+					const uint32 texId = (dc.type == NkUIDrawCmdType::NK_UIDrawCmdType_Textured_Tris) ? dc.texId : 0u;
 					BindTexture(cmd, texId);
 					cmd->DrawIndexed(dc.idxCount, 1, layerIndexBase + dc.idxOffset, 0, 0);
 				}
