@@ -235,6 +235,8 @@ namespace nkentseu {
 					if (mFrameBuffer.Size() < need)
 						return;
 					f.data.Resize((uint32)need);
+					// À FAIRE (Emscripten) : std::memcpy -> memory::NkCopy (NKMemory/NkFunction.h), sans en-tête <cstring> ici,
+					// l'analyse échoue ; à corriger et éprouver sous emcc (25/12, corr-nkcamera, non éprouvable sous Windows).
 					std::memcpy(f.data.Data(), mFrameBuffer.Data(), need);
 					f.frameIndex = ++mFrameCounter;
 					mLastFrame = f;

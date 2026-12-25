@@ -141,6 +141,7 @@ TEST_CASE(NKCameraLinuxBackend, CounterSeesWhatItShould) {
 
 #include <signal.h>
 #include <sys/resource.h>
+#include <sys/wait.h>
 
 namespace nkentseu {
 
@@ -150,6 +151,30 @@ namespace nkentseu {
 				threading::NkScopedLock<threading::NkMutex> lock(backend.mMutex);
 				backend.mLastFrame = frame;
 				backend.mHasFrame = true;
+			}
+
+			// Les aides privées du dorsal (lanceur de processus, PPM, minuscules), appelées telles quelles.
+			using Shell = NkLinuxCameraBackend::ShellProcess;
+			static int RunShellReadAll(const char *command, NkString &output) {
+				return NkLinuxCameraBackend::RunShellReadAll(command, output);
+			}
+			static bool StartShell(const char *command, bool writeToChild, Shell &out) {
+				return NkLinuxCameraBackend::StartShell(command, writeToChild, out);
+			}
+			static int FinishShell(Shell &p) {
+				return NkLinuxCameraBackend::FinishShell(p);
+			}
+			static bool WriteAll(int fd, const uint8 *data, usize size) {
+				return NkLinuxCameraBackend::WriteAll(fd, data, size);
+			}
+			static bool WritePpmFile(const char *path, uint32 w, uint32 h, const NkVector<uint8> &rgb) {
+				return NkLinuxCameraBackend::WritePpmFile(path, w, h, rgb);
+			}
+			static NkString ToLowerCopy(const NkString &value) {
+				return NkLinuxCameraBackend::ToLowerCopy(value);
+			}
+			static bool FfmpegExists() {
+				return NkLinuxCameraBackend::FfmpegExists();
 			}
 	};
 
@@ -206,6 +231,118 @@ TEST_CASE(NKCameraLinuxBackend, PhotoToFileReportsWriteFailure) {
 	setrlimit(RLIMIT_FSIZE, &original); // rendu AVANT de juger : une assertion qui échoue quitte le cas
 	sigaction(SIGXFSZ, &previous, nullptr);
 	ASSERT_FALSE(written);
+}
+
+// Le lanceur maison rend toute la sortie du fils et son statut (avant corr-nkcamera : popen, fgets, pclose).
+TEST_CASE(NKCameraLinuxBackend, ShellReadsOutputAndStatus) {
+	using Bench = NkLinuxCameraBackendBench;
+	NkString out;
+	const int ok = Bench::RunShellReadAll("printf 'a b\\nc'", out);
+	ASSERT_TRUE(WIFEXITED(ok) != 0);
+	ASSERT_EQUAL(0, WEXITSTATUS(ok));
+	ASSERT_TRUE(out == "a b\nc");
+
+	NkString none;
+	const int three = Bench::RunShellReadAll("exit 3", none);
+	ASSERT_TRUE(WIFEXITED(three) != 0);
+	ASSERT_EQUAL(3, WEXITSTATUS(three));
+	ASSERT_EQUAL(0, int(none.Size()));
+
+	// Plus grand que le tube (64 Kio) : la lecture continue jusqu'à la fin du fils.
+	NkString big;
+	ASSERT_EQUAL(0, Bench::RunShellReadAll("head -c 100000 /dev/zero | tr '\\000' x", big));
+	ASSERT_EQUAL(100000, int(big.Size()));
+}
+
+// Écrire dans l'entrée du fils : tout le tampon arrive, même plus grand que le tube, et le tube se referme.
+TEST_CASE(NKCameraLinuxBackend, ShellWritesWholeBufferToChild) {
+	using Bench = NkLinuxCameraBackendBench;
+	NkDirectory::CreateRecursive(kLinuxBenchDir);
+	const NkString path = NkString(kLinuxBenchDir) + "/tube.bin";
+	const NkString command = NkString("cat > ") + path;
+	NkVector<uint8> data;
+	data.Resize(70000);
+	for (usize i = 0; i < data.Size(); ++i)
+		data[i] = uint8((i * 31u) ^ (i >> 8));
+
+	Bench::Shell p;
+	const bool started = Bench::StartShell(command.CStr(), true, p);
+	const bool all = started && Bench::WriteAll(p.fd, data.Data(), data.Size());
+	const int status = Bench::FinishShell(p);
+	ASSERT_TRUE(started);
+	ASSERT_TRUE(all);
+	ASSERT_EQUAL(0, status);
+	ASSERT_EQUAL(-1, p.fd);
+	ASSERT_EQUAL(-1, int(p.pid));
+
+	const NkVector<nk_uint8> back = NkFile::ReadAllBytes(path.CStr());
+	ASSERT_EQUAL(int(data.Size()), int(back.Size()));
+	bool same = back.Size() == data.Size();
+	for (usize i = 0; same && i < data.Size(); ++i)
+		same = back[i] == data[i];
+	ASSERT_TRUE(same);
+}
+
+// Un fils qui ne lit pas et se termine : l'écriture doit échouer et se dire (SIGPIPE ignoré, comme dans
+// StartVideoRecord). Contre-épreuve dans le même cas : vers « cat > /dev/null », tout s'écrit.
+TEST_CASE(NKCameraLinuxBackend, WriteAllReportsClosedPipe) {
+	using Bench = NkLinuxCameraBackendBench;
+	struct sigaction ignore = {};
+	ignore.sa_handler = SIG_IGN;
+	sigemptyset(&ignore.sa_mask);
+	struct sigaction previous = {};
+	sigaction(SIGPIPE, &ignore, &previous);
+
+	NkVector<uint8> data;
+	data.Resize(usize(1) << 20); // 1 Mio, plus que le tube : l'écriture attend la fin du fils, puis échoue
+	for (usize i = 0; i < data.Size(); ++i)
+		data[i] = uint8(i);
+	Bench::Shell dead;
+	const bool deadStarted = Bench::StartShell("exec true", true, dead);
+	const bool deadWritten = deadStarted && Bench::WriteAll(dead.fd, data.Data(), data.Size());
+	Bench::FinishShell(dead);
+	Bench::Shell sink;
+	const bool sinkStarted = Bench::StartShell("cat > /dev/null", true, sink);
+	const bool sinkWritten = sinkStarted && Bench::WriteAll(sink.fd, data.Data(), data.Size());
+	const int sinkStatus = Bench::FinishShell(sink);
+
+	sigaction(SIGPIPE, &previous, nullptr); // rendu AVANT de juger
+	ASSERT_TRUE(deadStarted);
+	ASSERT_FALSE(deadWritten);
+	ASSERT_TRUE(sinkStarted);
+	ASSERT_TRUE(sinkWritten);
+	ASSERT_EQUAL(0, sinkStatus);
+}
+
+// Le PPM du dorsal, octet par octet : « P6\n2 1\n255\n » (11 octets) puis les 6 octets RVB.
+TEST_CASE(NKCameraLinuxBackend, PpmFileExactBytes) {
+	using Bench = NkLinuxCameraBackendBench;
+	NkDirectory::CreateRecursive(kLinuxBenchDir);
+	const NkString path = NkString(kLinuxBenchDir) + "/deux.ppm";
+	NkVector<uint8> rgb;
+	for (uint8 v = 1; v <= 6; ++v)
+		rgb.PushBack(v);
+	ASSERT_TRUE(Bench::WritePpmFile(path.CStr(), 2, 1, rgb));
+
+	const NkVector<nk_uint8> back = NkFile::ReadAllBytes(path.CStr());
+	const char expected[] = "P6\n2 1\n255\n\x01\x02\x03\x04\x05\x06";
+	ASSERT_EQUAL(17, int(back.Size()));
+	bool same = back.Size() == 17;
+	for (usize i = 0; same && i < 17; ++i)
+		same = back[i] == nk_uint8(expected[i]);
+	ASSERT_TRUE(same);
+
+	// Dans un dossier qui n'existe pas, l'ouverture échoue et se dit.
+	ASSERT_FALSE(Bench::WritePpmFile("Build/banc_nkcamera_linux/absent/x.ppm", 2, 1, rgb));
+}
+
+// Minuscules ASCII (avant : std::tolower) ; ffmpeg se dit présent exactement quand le shell le trouve.
+TEST_CASE(NKCameraLinuxBackend, LowerCaseAndFfmpegProbe) {
+	using Bench = NkLinuxCameraBackendBench;
+	ASSERT_TRUE(Bench::ToLowerCopy(NkString("H264_VAAPI Encoder")) == "h264_vaapi encoder");
+	NkString ignored;
+	const bool found = Bench::RunShellReadAll("command -v ffmpeg >/dev/null 2>&1", ignored) == 0;
+	ASSERT_TRUE(found == Bench::FfmpegExists());
 }
 
 #endif
