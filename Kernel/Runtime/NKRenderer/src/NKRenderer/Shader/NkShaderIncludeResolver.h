@@ -33,6 +33,10 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief Le résolveur des #include des nuanceurs : il recopie le contenu des fichiers inclus dans la
+		 *        source.
+		 */
 		class NkShaderIncludeResolver {
 			public:
 				// Résout les #include dans `source`. `currentFilePath` est le chemin
@@ -40,6 +44,13 @@ namespace nkentseu {
 				// Retourne la source avec les inclusions inlinées. Si une inclusion
 				// échoue (fichier introuvable), elle est remplacée par un commentaire
 				// d'erreur et un warning est logué.
+				/**
+				 * @brief Résout les #include de `source` ; une inclusion introuvable devient un commentaire
+				 *        d'erreur, avec un avertissement au journal.
+				 * @param source La source du nuanceur.
+				 * @param currentFilePath Le chemin du fichier en cours, pour les inclusions relatives au fichier.
+				 * @return La source, inclusions recopiées.
+				 */
 				static NkString Resolve(const NkString &source, const NkString &currentFilePath = "");
 
 			private:

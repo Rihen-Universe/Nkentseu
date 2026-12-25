@@ -34,6 +34,9 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief Le stockage des particules ordinaires sur le GPU, intégré par un noyau de calcul NkSL.
+		 */
 		class NkParticleStoreGPU final : public NkIParticleStore {
 			public:
 				bool Init(NkIDevice *device, const NkEmitterDesc &desc) override;
@@ -54,6 +57,10 @@ namespace nkentseu {
 					return true;
 				}
 				// Pourquoi Init a refusé (compute absent, NkSL, shader, pipeline, tampon) : l'appelant le dit.
+				/**
+				 * @brief Pourquoi Init a refusé, pour que l'appelant le dise.
+				 * @return La raison (calcul absent, NkSL, nuanceur, pipeline, tampon).
+				 */
 				const char *FailReason() const {
 					return mFail;
 				}

@@ -110,6 +110,7 @@ namespace nkentseu {
 		 * l'allume ; tout autre texte est sans effet.
 		 * @param ssao NkPostConfig::ssao.
 		 * @param champConfig NkPostConfig::contact.
+		 * @return true si l'ombre de contact tourne.
 		 */
 		inline bool NkOmbreContact(const char *texteVariable, bool ssao, bool champConfig) noexcept {
 			return !ssao && NkSsaoCentreTexel(texteVariable, champConfig);
@@ -118,6 +119,9 @@ namespace nkentseu {
 		/**
 		 * @brief (22/12/2026, rendu-tr-socle-31) Un reglage de l'ombre de contact : la variable de mesure (NK_OMBRE_CONTACT_RAYON,
 		 * _BIAIS, _FORCE : un reel positif ou nul) l'emporte sur le champ de la configuration.
+		 * @param texteVariable Le texte de la variable de mesure (nullptr ou vide : absente).
+		 * @param champConfig La valeur du champ de NkPostConfig.
+		 * @return La valeur de la variable si c'est un réel positif ou nul, sinon celle du champ.
 		 */
 		inline float32 NkOmbreContactReglage(const char *texteVariable, float32 champConfig) noexcept {
 			float32 v = 0.f;

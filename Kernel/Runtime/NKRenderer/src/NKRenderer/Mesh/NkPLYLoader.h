@@ -23,6 +23,13 @@
 
 namespace nkentseu {
 	namespace renderer {
+		/**
+		 * @brief Charge un fichier .ply dans le format de maillage commun.
+		 * @param path Le chemin du fichier.
+		 * @param out Reçoit le maillage.
+		 * @return false si le fichier est introuvable ou vide, s'il ne commence pas par « ply », s'il est en
+		 *         binaire gros-boutiste (non pris en charge) ou s'il n'a aucun sommet.
+		 */
 		bool LoadPLY(const NkString &path, NkGLTFMeshData &out);
 	}
 } // namespace nkentseu

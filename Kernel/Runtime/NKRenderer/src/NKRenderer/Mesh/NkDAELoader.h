@@ -26,6 +26,13 @@
 
 namespace nkentseu {
 	namespace renderer {
+		/**
+		 * @brief Charge un fichier COLLADA (.dae) dans le format de maillage commun.
+		 * @param path Le chemin du fichier.
+		 * @param out Reçoit le maillage.
+		 * @return false si le fichier est introuvable ou vide, si son XML n'est pas du COLLADA, ou s'il n'a
+		 *         aucune géométrie exploitable.
+		 */
 		bool LoadDAE(const NkString &path, NkGLTFMeshData &out);
 	}
 } // namespace nkentseu

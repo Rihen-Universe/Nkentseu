@@ -50,6 +50,13 @@
 
 namespace nkentseu {
 	namespace renderer {
+		/**
+		 * @brief Charge un fichier FBX, binaire ou texte, dans le format de maillage commun.
+		 * @param path Le chemin du fichier.
+		 * @param out Reçoit le maillage.
+		 * @return false si le fichier est introuvable ou trop court, si son arbre est vide, ou s'il n'a aucune
+		 *         géométrie exploitable.
+		 */
 		bool LoadFBX(const NkString &path, NkGLTFMeshData &out);
 	}
 } // namespace nkentseu

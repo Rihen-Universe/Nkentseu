@@ -45,6 +45,15 @@ namespace nkentseu {
 		// que le clip soit editable, sauvegardable en .nkanim et rejouable par
 		// NkAnimationPlayer sans que rien de tout cela ne connaisse glTF.
 		// Renvoie false si le modele n'est pas skinne.
+		/**
+		 * @brief Échantillonne une animation glTF et en fait un clip indépendant de glTF (images clés locales
+		 *        aux os et squelette).
+		 * @param data Le modèle chargé, avec ses animations.
+		 * @param animIdx L'indice de l'animation à échantillonner.
+		 * @param fps La cadence d'échantillonnage, en images par seconde.
+		 * @param out Reçoit le clip.
+		 * @return false si le modèle n'a pas de peau liée à un squelette.
+		 */
 		bool BakeClipFromGLTF(const NkGLTFMeshData &data, int32 animIdx, float32 fps, anim::NkAnimationClip &out);
 
 	} // namespace renderer
