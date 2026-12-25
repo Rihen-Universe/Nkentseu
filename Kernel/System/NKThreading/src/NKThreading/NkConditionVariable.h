@@ -121,6 +121,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Wait
 				 * @brief Attend une notification (bloquant, sans timeout).
 				 * @param lock Guard RAII sur le mutex associé (sera relâché temporairement).
 				 * @note Le mutex est automatiquement relâché pendant l'attente.
@@ -135,6 +136,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn WaitFor
 				 * @brief Attend avec timeout relatif en millisecondes.
 				 * @param lock Guard RAII sur le mutex associé.
 				 * @param milliseconds Durée d'attente maximale.
@@ -149,6 +151,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn WaitUntil
 				 * @brief Attend jusqu'à ce que le prédicat retourne true.
 				 * @param lock Guard RAII sur le mutex associé.
 				 * @param predicate Fonction/callable retournant bool.
@@ -163,6 +166,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn WaitUntil
 				 * @brief Attend jusqu'à une échéance monotonic absolue en ms.
 				 * @param lock Guard RAII sur le mutex associé.
 				 * @param deadlineMs Timestamp absolu (GetMonotonicTimeMs() + délai).
@@ -173,6 +177,7 @@ namespace nkentseu {
 				[[nodiscard]] nk_bool WaitUntil(NkScopedLockMutex &lock, nk_uint64 deadlineMs) noexcept;
 
 				/**
+				 * @fn WaitUntil
 				 * @brief Attend jusqu'à deadline OU prédicat vrai.
 				 * @param lock Guard RAII sur le mutex associé.
 				 * @param deadlineMs Timestamp absolu d'échéance.
@@ -190,6 +195,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn NotifyOne
 				 * @brief Notifie un thread en attente (si présent).
 				 * @note Sélection arbitraire parmi les threads bloqués sur Wait().
 				 * @note Plus efficace que NotifyAll() quand un seul thread peut progresser.
@@ -198,6 +204,7 @@ namespace nkentseu {
 				void NotifyOne() noexcept;
 
 				/**
+				 * @fn NotifyAll
 				 * @brief Notifie tous les threads en attente.
 				 * @note Tous les threads bloqués sur Wait() sont réveillés.
 				 * @note Utile pour les conditions de broadcast (shutdown, reconfiguration).
@@ -210,6 +217,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn GetMonotonicTimeMs
 				 * @brief Récupère le temps monotone courant en millisecondes.
 				 * @return Timestamp en ms depuis le boot système (monotone, non-décrémentable).
 				 * @note Utilisé pour les deadlines absolues dans WaitUntil().

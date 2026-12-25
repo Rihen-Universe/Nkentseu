@@ -108,12 +108,14 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @typedef ThreadFunc
 				 * @brief Type de fonction exécutable par le thread.
 				 * @note Basé sur NkFunction<void()> pour flexibilité maximale.
 				 */
 				using ThreadFunc = NkFunction<void(void *userData)>;
 
 				/**
+				 * @typedef ThreadId
 				 * @brief Type d'identifiant unique de thread.
 				 * @note nk_uint64 pour compatibilité multiplateforme.
 				 */
@@ -131,6 +133,7 @@ namespace nkentseu {
 				NkThread() noexcept;
 
 				/**
+				 * @fn NkThread
 				 * @brief Constructeur avec fonction : crée et démarre le thread.
 				 * @tparam Func Type callable compatible avec void().
 				 * @param func Fonction à exécuter dans le nouveau thread.
@@ -167,6 +170,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator=
 				 * @brief Opérateur d'affectation par déplacement.
 				 * @param other Instance source dont la propriété est transférée.
 				 * @return Référence vers cette instance après transfert.
@@ -200,6 +204,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Join
 				 * @brief Attend la fin d'exécution du thread (bloquant).
 				 * @note Bloque le thread appelant jusqu'à ce que le thread cible termine.
 				 * @note Après Join(), le thread n'est plus joinable : Joinable() retourne false.
@@ -210,6 +215,7 @@ namespace nkentseu {
 				void Join() noexcept;
 
 				/**
+				 * @fn Detach
 				 * @brief Détache le thread : exécution indépendante jusqu'à completion.
 				 * @note Le thread continue son exécution même après destruction du NkThread.
 				 * @note Les ressources système sont libérées automatiquement à la fin du thread.
@@ -219,6 +225,7 @@ namespace nkentseu {
 				void Detach() noexcept;
 
 				/**
+				 * @fn Joinable
 				 * @brief Vérifie si le thread est joinable (peut être joint).
 				 * @return true si le thread a été créé et ni Join() ni Detach() n'a été appelé.
 				 * @note Thread-safe : peut être appelé depuis n'importe quel thread.
@@ -231,6 +238,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn GetID
 				 * @brief Récupère l'identifiant unique du thread.
 				 * @return ThreadId opaque représentant le thread OS sous-jacent.
 				 * @note Retourne 0 si le thread n'est pas joinable (non-initialisé/détaché).
@@ -240,6 +248,7 @@ namespace nkentseu {
 				[[nodiscard]] ThreadId GetID() const noexcept;
 
 				/**
+				 * @fn GetCurrentThreadId
 				 * @brief Récupère l'identifiant du thread courant.
 				 * @return ThreadId du thread qui appelle cette méthode.
 				 * @note Fonction statique : peut être appelée sans instance NkThread.
@@ -252,6 +261,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn SetName
 				 * @brief Définit un nom lisible pour le thread (debugging/profiling).
 				 * @param name Chaîne UTF-8 représentant le nom du thread.
 				 * @note Windows : utilise SetThreadDescription() (Kernel32.dll, Windows 10+).
@@ -263,6 +273,7 @@ namespace nkentseu {
 				void SetName(const nk_char *name) noexcept;
 
 				/**
+				 * @fn SetAffinity
 				 * @brief Définit l'affinité CPU : pinning sur un core spécifique.
 				 * @param cpuCore Index du core CPU (0 = premier core, 1 = deuxième, etc.).
 				 * @note Windows : utilise SetThreadAffinityMask() avec bitmask.
@@ -274,6 +285,7 @@ namespace nkentseu {
 				void SetAffinity(nk_uint32 cpuCore) noexcept;
 
 				/**
+				 * @fn SetPriority
 				 * @brief Définit la priorité de scheduling du thread.
 				 * @param priority Valeur dans [-2, +2] : -2=lowest, 0=normal, +2=highest.
 				 * @note Windows : mappe vers THREAD_PRIORITY_* constants natifs.
@@ -285,6 +297,7 @@ namespace nkentseu {
 				void SetPriority(nk_int32 priority) noexcept;
 
 				/**
+				 * @fn GetCurrentCore
 				 * @brief Récupère l'index du core CPU sur lequel le thread courant s'exécute.
 				 * @return Index du core (0-based), ou 0 en cas d'erreur/plattform non-supportée.
 				 * @note Fonction membre const : peut être appelée sur n'importe quelle instance.
@@ -316,6 +329,7 @@ namespace nkentseu {
 
 			public:
 				/**
+				 * @fn Start
 				 * @brief Démarre l'exécution du thread avec la fonction spécifiée.
 				 * @param function Fonction à exécuter dans le nouveau thread.
 				 * @note Détache le thread courant si déjà joinable avant de créer le nouveau.

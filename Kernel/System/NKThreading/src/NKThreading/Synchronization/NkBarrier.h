@@ -115,6 +115,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Wait
 				 * @brief Attend que tous les threads atteignent la barrière.
 				 * @return true pour le dernier thread arrivé, false pour les autres.
 				 * @note Le thread qui reçoit true peut effectuer des actions post-sync
@@ -127,6 +128,7 @@ namespace nkentseu {
 				[[nodiscard]] nk_bool Wait() noexcept;
 
 				/**
+				 * @fn Reset
 				 * @brief Réinitialise la barrière pour une nouvelle itération.
 				 * @note Force la completion de la phase courante même si mCount < mNumThreads.
 				 * @note Notifie tous les threads en attente pour qu'ils reprennent l'exécution.

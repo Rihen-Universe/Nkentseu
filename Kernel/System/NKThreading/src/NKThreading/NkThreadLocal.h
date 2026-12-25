@@ -121,6 +121,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Get
 				 * @brief Récupère la référence vers la valeur thread-local.
 				 * @return Référence vers T spécifique au thread appelant.
 				 * @note Initialisation lazy : la valeur est créée au premier appel dans chaque thread.
@@ -131,6 +132,7 @@ namespace nkentseu {
 				[[nodiscard]] T &Get() const noexcept;
 
 				/**
+				 * @fn Set
 				 * @brief Définit la valeur thread-local (copie).
 				 * @param value Nouvelle valeur à assigner (copiée dans le storage thread-local).
 				 * @note Équivalent à Get() = value mais avec sémantique explicite.
@@ -139,6 +141,7 @@ namespace nkentseu {
 				void Set(const T &value) noexcept;
 
 				/**
+				 * @fn Set
 				 * @brief Définit la valeur thread-local (déplacement).
 				 * @param value Nouvelle valeur à assigner (déplacée dans le storage thread-local).
 				 * @note Plus efficace que Set(const T&) pour les types coûteux.
@@ -151,6 +154,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn operator->
 				 * @brief Opérateur de déréférencement par flèche (mutable).
 				 * @return Pointeur vers la valeur thread-local pour accès membre.
 				 * @note Permet la syntaxe : threadLocal->memberFunction().
@@ -159,6 +163,7 @@ namespace nkentseu {
 				T *operator->() noexcept;
 
 				/**
+				 * @fn operator->
 				 * @brief Opérateur de déréférencement par flèche (const).
 				 * @return Pointeur const vers la valeur thread-local.
 				 * @note Permet la syntaxe const-correcte : constThreadLocal->memberFunction().
@@ -166,6 +171,7 @@ namespace nkentseu {
 				const T *operator->() const noexcept;
 
 				/**
+				 * @fn operator*
 				 * @brief Opérateur de déréférencement par astérisque (mutable).
 				 * @return Référence vers la valeur thread-local.
 				 * @note Permet la syntaxe : (*threadLocal).member ou *threadLocal = newValue.
@@ -173,6 +179,7 @@ namespace nkentseu {
 				T &operator*() noexcept;
 
 				/**
+				 * @fn operator*
 				 * @brief Opérateur de déréférencement par astérisque (const).
 				 * @return Référence const vers la valeur thread-local.
 				 * @note Permet l'accès en lecture seule via *constThreadLocal.
@@ -214,6 +221,7 @@ namespace nkentseu {
 	// ALIAS LEGACY : NkThreadLocal<T>
 	// -----------------------------------------------------------------
 	/**
+	 * @typedef NkThreadLocal
 	 * @brief Alias de compatibilité legacy pour NkThreadLocal<T>.
 	 * @ingroup LegacyCompatibility
 	 * @deprecated Utiliser nkentseu::threading::NkThreadLocal<T> directement.

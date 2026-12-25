@@ -53,6 +53,7 @@ namespace nkentseu {
 	// ALIAS LEGACY : NkRecursiveMutex
 	// -----------------------------------------------------------------
 	/**
+	 * @typedef NkRecursiveMutex
 	 * @brief Alias de compatibilité pour NkRecursiveMutex.
 	 * @ingroup LegacyCompatibility
 	 * @deprecated Utiliser directement nkentseu::threading::NkRecursiveMutex

@@ -53,6 +53,7 @@ namespace nkentseu {
 	// ALIAS LEGACY : NkPromise<T>
 	// -----------------------------------------------------------------
 	/**
+	 * @typedef NkPromise
 	 * @brief Alias de compatibilité pour NkPromise<T>.
 	 * @ingroup LegacyCompatibility
 	 * @tparam T Type de la valeur produite par le promise.
@@ -66,6 +67,7 @@ namespace nkentseu {
 	// ALIAS LEGACY : NkFuture<T>
 	// -----------------------------------------------------------------
 	/**
+	 * @typedef NkFuture
 	 * @brief Alias de compatibilité pour NkFuture<T>.
 	 * @ingroup LegacyCompatibility
 	 * @tparam T Type de la valeur consommée via le future.

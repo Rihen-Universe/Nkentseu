@@ -113,6 +113,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Set
 				 * @brief Signale l'événement : réveille les threads en attente.
 				 * @note Mode ManualReset : le signal persiste jusqu'à un Reset() explicite.
 				 * @note Mode AutoReset : le signal est consommé par le premier Wait() qui retourne.
@@ -122,6 +123,7 @@ namespace nkentseu {
 				void Set() noexcept;
 
 				/**
+				 * @fn Reset
 				 * @brief Remet l'événement à l'état non-signalé.
 				 * @note En mode ManualReset : annule l'effet d'un Set() précédent.
 				 * @note En mode AutoReset : généralement inutile car le reset est automatique.
@@ -131,6 +133,7 @@ namespace nkentseu {
 				void Reset() noexcept;
 
 				/**
+				 * @fn Pulse
 				 * @brief Pulse : signale puis reset immédiatement l'événement.
 				 * @note Réveille uniquement les threads déjà en attente au moment de l'appel.
 				 * @note Les Wait() appelés après Pulse() ne seront pas affectés (signal éphémère).
@@ -144,6 +147,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Wait
 				 * @brief Attend que l'événement soit signalé.
 				 * @param timeoutMs Durée d'attente maximale en millisecondes.
 				 *        -1 = attente infinie (défaut), 0 = retour immédiat (polling).
@@ -156,6 +160,7 @@ namespace nkentseu {
 				[[nodiscard]] nk_bool Wait(nk_int32 timeoutMs = -1) noexcept;
 
 				/**
+				 * @fn IsSignaled
 				 * @brief Vérifie l'état courant de l'événement sans attendre.
 				 * @return true si l'événement est signalé, false sinon.
 				 * @note Non-bloquant : retourne immédiatement dans tous les cas.

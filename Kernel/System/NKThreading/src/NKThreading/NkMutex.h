@@ -146,6 +146,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Lock
 				 * @brief Verrouille le mutex de manière bloquante.
 				 * @note Si le mutex est déjà détenu, le thread appelant est suspendu.
 				 * @warning Appel récursif depuis le même thread = deadlock immédiat.
@@ -154,6 +155,7 @@ namespace nkentseu {
 				void Lock() noexcept;
 
 				/**
+				 * @fn TryLock
 				 * @brief Tente de verrouiller le mutex sans blocage.
 				 * @return true si le verrou a été acquis, false sinon.
 				 * @note Retourne immédiatement dans tous les cas (non-bloquant).
@@ -162,6 +164,7 @@ namespace nkentseu {
 				[[nodiscard]] nk_bool TryLock() noexcept;
 
 				/**
+				 * @fn Unlock
 				 * @brief Déverrouille le mutex précédemment acquis.
 				 * @warning Doit être appelé depuis le thread détenteur du verrou.
 				 * @warning Appel sans Lock() préalable = comportement indéfini.
@@ -170,6 +173,7 @@ namespace nkentseu {
 				void Unlock() noexcept;
 
 				/**
+				 * @fn TryLockFor
 				 * @brief Tente de verrouiller avec un timeout maximal.
 				 * @param milliseconds Durée d'attente maximale en millisecondes.
 				 * @return true si le verrou a été acquis, false en cas de timeout.
@@ -185,6 +189,7 @@ namespace nkentseu {
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 				/**
+				 * @fn GetNativeHandle
 				 * @brief Accède au handle SRWLOCK natif Windows.
 				 * @return Référence vers le SRWLOCK sous-jacent.
 				 * @warning Usage réservé aux intégrations bas-niveau.
@@ -200,6 +205,7 @@ namespace nkentseu {
 #endif
 
 				/**
+				 * @fn Get
 				 * @brief Handle natif (SRWLOCK sous Windows, pthread_mutex_t ailleurs), sans contrôle.
 				 * @return Une référence au handle natif du mutex.
 				 * @warning Usage réservé aux intégrations bas-niveau, comme GetNativeHandle.
@@ -312,18 +318,21 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Lock
 				 * @brief Verrouille le mutex réentrant (bloquant).
 				 * @note Incrémente le compteur de récursivité interne.
 				 */
 				void Lock() noexcept;
 
 				/**
+				 * @fn TryLock
 				 * @brief Tente de verrouiller sans blocage.
 				 * @return true si acquis, false si déjà détenu par un autre thread.
 				 */
 				[[nodiscard]] nk_bool TryLock() noexcept;
 
 				/**
+				 * @fn Unlock
 				 * @brief Déverrouille le mutex (décrémente le compteur de récursivité).
 				 * @note Le mutex n'est réellement libéré que lorsque le compteur atteint 0.
 				 */
@@ -344,7 +353,7 @@ namespace nkentseu {
 		};
 
 		/**
-		 * @class NkScopedLock
+		 * @class NkScopedLockMutex
 		 * @brief Guard RAII pour la gestion automatique et sécurisée des verrous de mutex.
 		 *
 		 * Pattern Resource Acquisition Is Initialization :
@@ -389,6 +398,7 @@ namespace nkentseu {
 				NkScopedLockMutex(NkScopedLockMutex &&other) noexcept;
 
 				/**
+				 * @fn operator=
 				 * @brief Opérateur d'affectation par déplacement.
 				 * @param other Instance source dont la propriété est transférée.
 				 * @return Référence vers cette instance après transfert.
@@ -410,18 +420,21 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/**
+				 * @fn Unlock
 				 * @brief Libère manuellement le mutex avant la destruction du guard.
 				 * @note Rend le guard inactif : le destructeur n'appellera pas Unlock().
 				 */
 				void Unlock() noexcept;
 
 				/**
+				 * @fn GetMutex
 				 * @brief Accède au mutex protégé par ce guard.
 				 * @return Pointeur vers le mutex, ou nullptr si le guard a été déplacé.
 				 */
 				[[nodiscard]] NkMutex *GetMutex() noexcept;
 
 				/**
+				 * @fn GetMutex
 				 * @brief Accède au mutex protégé (version const).
 				 * @return Pointeur const vers le mutex, ou nullptr si déplacé.
 				 */
