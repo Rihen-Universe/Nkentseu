@@ -34,7 +34,10 @@
 // échec si le compte diffère. Ni l'un ni l'autre n'existe aujourd'hui.
 // =============================================================================
 #include "NKXR/AR/NkArMarker.h"
-#include "NKImage/NkImage.h"
+// Ancienne ligne (25/12) : la casse ne correspondait pas au fichier versionné NKImage/NKImage.h
+// (-Wnonportable-include-path ; introuvable sur un disque sensible à la casse).
+// #include "NKImage/NkImage.h"
+#include "NKImage/NKImage.h"
 #include "NKLogger/NkLog.h"
 #include "NKMemory/NkAllocator.h"
 
