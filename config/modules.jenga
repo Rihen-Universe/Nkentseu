@@ -69,7 +69,9 @@ _REGISTRY: dict = {
     # NKData (25/12/2026) : + NKFileSystem, NkFile remplace FILE* (lecteur MNIST, fichiers « NKBP ») ; pas de cycle.
     "NKData"         : _m("NKENTSEU_DATA",          ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKMath", "NKLogger", "NKTensor", "NKFileSystem"]),
     "NKTrain"        : _m("NKENTSEU_TRAIN",         ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKMath", "NKLogger", "NKTensor", "NKAutograd", "NKNN", "NKData", "NKOptim"]),
-    "NKInfer"        : _m("NKENTSEU_INFER",         ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKMath", "NKLogger", "NKTensor", "NKAutograd"]),
+    # NKInfer (25/12/2026) : + NKFileSystem, NkFile remplace FILE* (fichiers de poids « NKMD ») ; le lecteur GGUF
+    # l'utilisait déjà sans que le registre le dise ; pas de cycle.
+    "NKInfer"        : _m("NKENTSEU_INFER",         ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKMath", "NKLogger", "NKTensor", "NKAutograd", "NKFileSystem"]),
     "NKRL"           : _m("NKENTSEU_RL",            ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKMath", "NKLogger", "NKTensor"]),
     # NKPetiteCarte (24/12/2026, petite-carte-1) : entrainer de gros modeles sur de petites cartes (formule du budget
     # memoire, planificateur, dechargement couche par couche). Prive, Kernel/AI.
