@@ -11,6 +11,14 @@ Il combine persistance fichier et gestion d'historique pour production.
 
 ## Exemple 1 : Configuration basique avec rotation
 
+**Compilés le 25/12/2026 : `../fichier_tournant.cpp`** (sortie vérifiée par `../fichier_tournant.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- `NkLog::Instance().AddSink`, `NkConfig.h`/`core::Config`, `NkLogLevelFromString` (le nom réel est `NkStringToLogLevel`), `NkFileExists`/`NkFileDelete`, `NkString(200, 'X')`, gtest n'existent pas ou ne compilent pas : `NkFile` (NKFileSystem), `NkString::Append`, des réglages déjà lus. `NkString::Format` est de style printf (`"%d"`), pas à accolades.
+- Mesuré : avec `NkRotatingFileSink(chemin, taille, 3)` on obtient le fichier courant plus `.0`, `.1`, `.2` (`.0` la plus récente), soit `maxFiles` sauvegardes ; une rotation manuelle (`Rotate()`) fait du fichier courant `.0`.
+- Exemple 2 : le fragment cherchait le sink dans le logger par une boucle vide (« suppose un accès direct ») ; il suffit de garder le pointeur du sink. Exemple 4 : le format `{3:.1}` du fragment compte des chiffres significatifs (voir la page NkLog) : l'exemple calcule des entiers.
+- Exemple 6 : `m_CurrentSize` n'existe pas et `CheckRotation()` est PRIVÉE dans `NkRotatingFileSink` (l'appeler, comme le faisait le fragment, ne compile pas) ; seul `Log()` est redéfinissable. `GetFileSize()` (héritée de `NkFileSink`) interroge le disque à chaque appel.
+
 ```cpp fragment
 #include <NKLogger/Sinks/NkRotatingFileSink.h>
 

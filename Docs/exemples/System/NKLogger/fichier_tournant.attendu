@@ -1,0 +1,14 @@
+après 20 messages :
+  courant oui, .0 oui, .1 oui, .2 oui, .3 non
+taille maximale 120 octets, fichiers gardés 3
+avant Rotate :
+  courant oui, .0 non, .1 non, .2 non, .3 non
+après Rotate :
+  courant oui, .0 oui, .1 non, .2 non, .3 non
+réglé : 52428800 octets, 5 fichiers, niveau warning
+modifié : 2048 octets, 2 fichiers
+état : fichier Build/DocExemples/ft_etat.log, 48 octets sur 1000 (4 %), historique 5 fichiers, espace maximal 5000 octets
+ouvert : oui
+après 10 messages de 200 caractères pour 1024 octets :
+  courant oui, .0 oui, .1 non, .2 non, .3 non
+messages comptés par le sink dérivé : 7

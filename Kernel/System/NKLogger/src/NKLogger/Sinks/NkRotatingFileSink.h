@@ -23,7 +23,8 @@
  * @brief Une destination fichier qui passe au fichier suivant quand le courant atteint une taille donnée.
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/fichiers.cpp
- * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkRotatingFileSink.md
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/fichier_tournant.cpp (les fragments de a_compiler/NkRotatingFileSink.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkRotatingFileSink.md (trace des fragments)
  */
 
 #pragma once
