@@ -31,7 +31,8 @@
  * @brief Le sémaphore compteur : limite le nombre de fils qui entrent ensemble.
  * @ingroup ThreadingPrimitives
  * @note Exemple compilé : Docs/exemples/System/NKThreading/attendre.cpp
- * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkSemaphore.md
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/semaphore.cpp (les fragments de a_compiler/NkSemaphore.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkSemaphore.md (trace des fragments)
  */
 
 #pragma once

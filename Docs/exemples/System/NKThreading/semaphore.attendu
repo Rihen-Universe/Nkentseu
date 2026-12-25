@@ -1,0 +1,16 @@
+8 clients, 5 connexions : 160 utilisations au total
+8 fils, 4 places : 8 opérations, jamais plus de 4 à la fois : oui
+TryAcquireFor(20) sans place : délai écoulé
+file de capacité 3 : somme des 10 éléments 55, file vide avec délai : délai écoulé
+file pleine : premier Enfiler accepté, second avec délai refusé
+avant le signal, partis : 0
+après Release(5), partis : 5
+5 requêtes, limite 2 : 2 acceptées, 3 remises à plus tard
+Release(10) : accepté, puis Release(1) au-delà du maximum : refusé
+unités libres 4, maximum 10, en usage 6
+Consommer(3) : oui, Consommer(4) avec 2 restants : non, restants 2
+après Recharger : 5 jetons (recharge 2 par seconde)
+UsageSur sans unité libre : refusé, avec une unité : acquis, unités après : 1
+après une fuite : 0 unité(s) (une était perdue)
+Release sans Acquire préalable sous un maximum : refusé
+6 tâches sous un limiteur de 2 : somme 21

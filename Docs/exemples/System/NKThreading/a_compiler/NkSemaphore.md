@@ -6,6 +6,29 @@ Déplacés le 24/12/2026 depuis la fin de `Kernel/System/NKThreading/src/NKThrea
 compilé : chaque bloc est un fragment, à vérifier avant usage. Les compiler et les ranger avec les exemples
 compilés du module reste à faire.
 
+**Compilés le 25/12/2026 : `../semaphore.cpp`** (sortie vérifiée par `../semaphore.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- `std::vector`, `std::queue`, `std::thread`, `std::forward`, `std::move`, `try/catch` : la bibliothèque standard et
+  les exceptions n'entrent pas dans le code Nkentseu ; `NkVector` lu par un indice de tête, `NkThread`, un type
+  appelable en paramètre de modèle à la place ;
+- `Release()`, `TryAcquire()` et `TryAcquireFor()` sont `[[nodiscard]]` : les fragments qui appellent
+  `sem.Release();` sans lire le résultat provoquent un avertissement du compilateur ; l'exemple écrit `(void)` quand
+  le retour est volontairement ignoré, et lit le retour quand il compte (exemples 6 et 9) ;
+- exemple 8 : `NkSemaphore::TryAcquire(tokens)` n'existe pas (`TryAcquire()` ne prend pas de nombre) ; l'exemple
+  prend les jetons un par un et rend ce qu'il a pris en cas d'échec (tout ou rien). `NkSemaphore(capacité)` seul
+  laisse le maximum à `0xFFFFFFFF` : l'exemple écrit `NkSemaphore(capacité, capacité)` ;
+- exemple 4 : `std::vector<std::thread>`, `t.start()` et `Release(workers.size())` (conversion `size_t` vers
+  `nk_uint32`) : remplacés par un tableau de `NkThread` et `Release(5)` ;
+- exemple 10 : `pool.Enqueue(std::move(wrapped))` : `NkThreadPool::Enqueue` prend un `NkFunction<void()>` copiable,
+  un type appelable copié convient ; le `try/catch` n'a pas de contrepartie (pas d'exceptions) ;
+- exemple 9 : `NK_ASSERT(false && ...)` écarté (assertion qui arrête le programme) ; `LeakUsage` est réellement
+  exécutée (une unité perdue, mesuré) ; `UnbalancedUsage` : `Release()` sans `Acquire()` n'est refusée que sous un
+  maximum (sinon le compte grimpe sans erreur) ;
+- `LogWarning`, `LogError`, `LogInfo`, `DatabaseConnection`, `Request`, `ProcessRequest`, `QueueForLater`, `DoWork`,
+  `PerformExpensiveWork` : noms non définis, remplacés par de petits corps réels. NKThreading n'a pas de fonction
+  de sommeil : l'exemple se sert de `TryAcquireFor` sur un sémaphore jamais libéré comme pause.
+
 ```cpp fragment
 // ---------------------------------------------------------------------
 // Exemple 1 : Pool de ressources limitées (pattern classique)
