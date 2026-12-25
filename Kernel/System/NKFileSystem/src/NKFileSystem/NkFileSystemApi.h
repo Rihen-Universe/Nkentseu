@@ -20,6 +20,13 @@
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkFileSystemApi.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Gestion de la visibilité des symboles et de l'API publique du module NKFileSystem.
+ * @ingroup NKFileSystem
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_FILESYSTEM_NKFILESYSTEMAPI_H

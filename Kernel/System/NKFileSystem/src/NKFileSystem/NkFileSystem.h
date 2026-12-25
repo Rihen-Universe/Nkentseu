@@ -19,6 +19,13 @@
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkFileSystem.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Utilitaires cross-platform pour l'accès aux métadonnées du système de fichiers.
+ * @ingroup NKFileSystem
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_FILESYSTEM_NKFILESYSTEM_H
@@ -64,8 +71,12 @@ namespace nkentseu {
 	// =====================================================================
 	//  Énumération : NkFileSystemType
 	// =====================================================================
-	/// Types de systèmes de fichiers reconnus pour identifier un volume.
-	/// @note NK_UNKNOW est conservé pour compatibilité API (faute de frappe historique).
+	/**
+	 * @enum NkFileSystemType
+	 * @brief Types de systèmes de fichiers reconnus pour identifier un volume.
+	 * @note NK_UNKNOW est conservé pour compatibilité API (faute de frappe historique).
+	 * @note Seuls NK_NTFS, NK_FAT32 et NK_EXFAT sont produits aujourd'hui (Windows) ; les autres valeurs sont réservées.
+	 */
 	enum class NkFileSystemType {
 		NK_UNKNOW, ///< Type inconnu ou non détecté (compatibilité legacy).
 		NK_NTFS,   ///< NTFS : système de fichiers Windows moderne.
@@ -81,11 +92,14 @@ namespace nkentseu {
 	// =====================================================================
 	//  Structure : NkDriveInfo
 	// =====================================================================
-	/// Informations sur un lecteur ou un volume monté, telles que les rend
-	/// NkFileSystem::GetDrives(). Les tailles sont en octets ; une valeur copiée,
-	/// sans lien avec le volume après sa création.
+	/**
+	 * @struct NkDriveInfo
+	 * @brief Informations sur un lecteur ou un volume monté, telles que les rend
+	 *        NkFileSystem::GetDrives(). Les tailles sont en octets ; une valeur copiée,
+	 *        sans lien avec le volume après sa création.
+	 */
 	struct NKENTSEU_FILESYSTEM_CLASS_EXPORT NkDriveInfo {
-			NkString Name;			 ///< Nom du lecteur (ex: "C:/" ou "/").
+			NkString Name;			 ///< Nom du lecteur (ex: "C:\" sous Windows, "/" sous POSIX).
 			NkString Label;			 ///< Étiquette volumique (nom convivial du volume).
 			NkFileSystemType Type;	 ///< Type de système de fichiers détecté.
 			nk_int64 TotalSize;		 ///< Taille totale du volume en octets.
@@ -97,19 +111,24 @@ namespace nkentseu {
 			// Constructeurs
 			// -------------------------------------------------------------
 
-			/// Constructeur par défaut : initialise tous les membres à des valeurs neutres.
+			/**
+			 * @brief Constructeur par défaut : initialise tous les membres à des valeurs neutres.
+			 */
 			NkDriveInfo();
 	};
 
 	// =====================================================================
 	//  Structure : NkFileAttributes
 	// =====================================================================
-	/// Attributs et dates d'un fichier ou d'un répertoire, tels que les rend
-	/// NkFileSystem::GetFileAttributes().
-	/// Les dates sont brutes : sous Windows, des FILETIME (intervalles de 100 ns
-	/// depuis le 1er janvier 1601, SANS conversion) ; sous POSIX, des secondes
-	/// depuis le 1er janvier 1970. Comparer deux dates de la même plateforme, ne
-	/// pas les mélanger.
+	/**
+	 * @struct NkFileAttributes
+	 * @brief Attributs et dates d'un fichier ou d'un répertoire, tels que les rend
+	 *        NkFileSystem::GetFileAttributes().
+	 *        Les dates sont brutes : sous Windows, des FILETIME (intervalles de 100 ns
+	 *        depuis le 1er janvier 1601, SANS conversion) ; sous POSIX, des secondes
+	 *        depuis le 1er janvier 1970. Comparer deux dates de la même plateforme, ne
+	 *        pas les mélanger.
+	 */
 	struct NKENTSEU_FILESYSTEM_CLASS_EXPORT NkFileAttributes {
 			bool IsReadOnly;		 ///< Indicateur : fichier en lecture seule.
 			bool IsHidden;			 ///< Indicateur : fichier masqué (Windows uniquement).
@@ -125,18 +144,23 @@ namespace nkentseu {
 			// Constructeurs
 			// -------------------------------------------------------------
 
-			/// Constructeur par défaut : initialise tous les indicateurs à false et timestamps à 0.
+			/**
+			 * @brief Constructeur par défaut : initialise tous les indicateurs à false et timestamps à 0.
+			 */
 			NkFileAttributes();
 	};
 
 	// =====================================================================
 	//  Classe : NkFileSystem
 	// =====================================================================
-	/// Accès aux métadonnées du système de fichiers : lecteurs, attributs, dates,
-	/// espace disque, chemins absolus.
-	/// Classe utilitaire sans état : toutes les méthodes sont statiques, aucune
-	/// instance n'est nécessaire ; les chemins sont en UTF-8 et les méthodes
-	/// appelables depuis n'importe quel fil.
+	/**
+	 * @class NkFileSystem
+	 * @brief Accès aux métadonnées du système de fichiers : lecteurs, attributs, dates,
+	 *        espace disque, chemins absolus.
+	 *        Classe utilitaire sans état : toutes les méthodes sont statiques, aucune
+	 *        instance n'est nécessaire ; les chemins sont en UTF-8 et les méthodes
+	 *        appelables depuis n'importe quel fil.
+	 */
 	class NKENTSEU_FILESYSTEM_CLASS_EXPORT NkFileSystem {
 		public:
 			// -------------------------------------------------------------
@@ -144,19 +168,29 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Méthodes pour énumérer et interroger les lecteurs montés.
 
-			/// Énumère tous les lecteurs/logical drives disponibles sur le système.
-			/// @return Vecteur contenant les informations de chaque lecteur détecté.
-			/// @note Sur Unix, retourne uniquement le répertoire racine "/".
+			/**
+			 * @fn GetDrives
+			 * @brief Énumère tous les lecteurs/logical drives disponibles sur le système.
+			 * @return Vecteur contenant les informations de chaque lecteur détecté.
+			 * @note Sur Unix, retourne uniquement le répertoire racine "/".
+			 */
 			static NkVector<NkDriveInfo> GetDrives();
 
-			/// Obtient les informations détaillées d'un lecteur à partir d'un chemin.
-			/// @param path Chemin C-string sur le volume à interroger.
-			/// @return NkDriveInfo contenant les métadonnées du volume, ou objet vide en cas d'erreur.
+			/**
+			 * @fn GetDriveInfo
+			 * @brief Obtient les informations détaillées d'un lecteur à partir d'un chemin.
+			 * @param path Chemin C-string sur le volume à interroger.
+			 * @return NkDriveInfo contenant les métadonnées du volume, ou objet vide en cas d'erreur.
+			 * @note Windows : seule la lettre de lecteur (« C: ») est lue ; un chemin sans lettre donne un objet vide. POSIX : rend toujours la racine « / ».
+			 */
 			static NkDriveInfo GetDriveInfo(const char *path);
 
-			/// Obtient les informations détaillées d'un lecteur à partir d'un NkPath.
-			/// @param path Objet NkPath représentant un chemin sur le volume à interroger.
-			/// @return NkDriveInfo contenant les métadonnées du volume, ou objet vide en cas d'erreur.
+			/**
+			 * @fn GetDriveInfo
+			 * @brief Obtient les informations détaillées d'un lecteur à partir d'un NkPath.
+			 * @param path Objet NkPath représentant un chemin sur le volume à interroger.
+			 * @return NkDriveInfo contenant les métadonnées du volume, ou objet vide en cas d'erreur.
+			 */
 			static NkDriveInfo GetDriveInfo(const NkPath &path);
 
 			// -------------------------------------------------------------
@@ -164,34 +198,52 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Méthodes pour obtenir les capacités de stockage d'un volume.
 
-			/// Obtient la taille totale d'un volume en octets.
-			/// @param path Chemin C-string sur le volume à interroger.
-			/// @return Taille totale en octets, ou 0 en cas d'erreur.
+			/**
+			 * @fn GetTotalSpace
+			 * @brief Obtient la taille totale d'un volume en octets.
+			 * @param path Chemin C-string sur le volume à interroger.
+			 * @return Taille totale en octets, ou 0 en cas d'erreur.
+			 */
 			static nk_int64 GetTotalSpace(const char *path);
 
-			/// Obtient la taille totale d'un volume en octets (version NkPath).
-			/// @param path Objet NkPath sur le volume à interroger.
-			/// @return Taille totale en octets, ou 0 en cas d'erreur.
+			/**
+			 * @fn GetTotalSpace
+			 * @brief Obtient la taille totale d'un volume en octets (version NkPath).
+			 * @param path Objet NkPath sur le volume à interroger.
+			 * @return Taille totale en octets, ou 0 en cas d'erreur.
+			 */
 			static nk_int64 GetTotalSpace(const NkPath &path);
 
-			/// Obtient l'espace libre total d'un volume en octets.
-			/// @param path Chemin C-string sur le volume à interroger.
-			/// @return Espace libre en octets (inclut espace réservé système), ou 0 en cas d'erreur.
+			/**
+			 * @fn GetFreeSpace
+			 * @brief Obtient l'espace libre total d'un volume en octets.
+			 * @param path Chemin C-string sur le volume à interroger.
+			 * @return Espace libre en octets (inclut espace réservé système), ou 0 en cas d'erreur.
+			 */
 			static nk_int64 GetFreeSpace(const char *path);
 
-			/// Obtient l'espace libre total d'un volume en octets (version NkPath).
-			/// @param path Objet NkPath sur le volume à interroger.
-			/// @return Espace libre en octets, ou 0 en cas d'erreur.
+			/**
+			 * @fn GetFreeSpace
+			 * @brief Obtient l'espace libre total d'un volume en octets (version NkPath).
+			 * @param path Objet NkPath sur le volume à interroger.
+			 * @return Espace libre en octets, ou 0 en cas d'erreur.
+			 */
 			static nk_int64 GetFreeSpace(const NkPath &path);
 
-			/// Obtient l'espace disponible pour l'utilisateur en octets.
-			/// @param path Chemin C-string sur le volume à interroger.
-			/// @return Espace disponible en octets (exclut quotas et réservé système), ou 0 en cas d'erreur.
+			/**
+			 * @fn GetAvailableSpace
+			 * @brief Obtient l'espace disponible pour l'utilisateur en octets.
+			 * @param path Chemin C-string sur le volume à interroger.
+			 * @return Espace disponible en octets (exclut quotas et réservé système), ou 0 en cas d'erreur.
+			 */
 			static nk_int64 GetAvailableSpace(const char *path);
 
-			/// Obtient l'espace disponible pour l'utilisateur en octets (version NkPath).
-			/// @param path Objet NkPath sur le volume à interroger.
-			/// @return Espace disponible en octets, ou 0 en cas d'erreur.
+			/**
+			 * @fn GetAvailableSpace
+			 * @brief Obtient l'espace disponible pour l'utilisateur en octets (version NkPath).
+			 * @param path Objet NkPath sur le volume à interroger.
+			 * @return Espace disponible en octets, ou 0 en cas d'erreur.
+			 */
 			static nk_int64 GetAvailableSpace(const NkPath &path);
 
 			// -------------------------------------------------------------
@@ -199,50 +251,75 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Méthodes pour lire et modifier les attributs des fichiers.
 
-			/// Obtient tous les attributs d'un fichier ou répertoire.
-			/// @param path Chemin C-string de l'élément à interroger.
-			/// @return NkFileAttributes contenant les métadonnées, ou objet vide en cas d'erreur.
+			/**
+			 * @fn GetFileAttributes
+			 * @brief Obtient tous les attributs d'un fichier ou répertoire.
+			 * @param path Chemin C-string de l'élément à interroger.
+			 * @return NkFileAttributes contenant les métadonnées, ou objet vide en cas d'erreur.
+			 */
 			static NkFileAttributes GetFileAttributes(const char *path);
 
-			/// Obtient tous les attributs d'un fichier ou répertoire (version NkPath).
-			/// @param path Objet NkPath de l'élément à interroger.
-			/// @return NkFileAttributes contenant les métadonnées, ou objet vide en cas d'erreur.
+			/**
+			 * @fn GetFileAttributes
+			 * @brief Obtient tous les attributs d'un fichier ou répertoire (version NkPath).
+			 * @param path Objet NkPath de l'élément à interroger.
+			 * @return NkFileAttributes contenant les métadonnées, ou objet vide en cas d'erreur.
+			 */
 			static NkFileAttributes GetFileAttributes(const NkPath &path);
 
-			/// Définit les attributs d'un fichier ou répertoire.
-			/// @param path Chemin C-string de l'élément à modifier.
-			/// @param attrs Structure NkFileAttributes contenant les nouveaux attributs.
-			/// @return true si la modification a réussi, false sinon.
+			/**
+			 * @fn SetFileAttributes
+			 * @brief Définit les attributs d'un fichier ou répertoire.
+			 * @param path Chemin C-string de l'élément à modifier.
+			 * @param attrs Structure NkFileAttributes contenant les nouveaux attributs.
+			 * @return true si la modification a réussi, false sinon.
+			 * @note Windows : seuls IsReadOnly, IsHidden, IsSystem et IsArchive sont posés, et ils REMPLACENT tous les attributs du fichier. POSIX : seul IsReadOnly compte (bits d'écriture de chmod).
+			 */
 			static bool SetFileAttributes(const char *path, const NkFileAttributes &attrs);
 
-			/// Définit les attributs d'un fichier ou répertoire (version NkPath).
-			/// @param path Objet NkPath de l'élément à modifier.
-			/// @param attrs Structure NkFileAttributes contenant les nouveaux attributs.
-			/// @return true si la modification a réussi, false sinon.
+			/**
+			 * @fn SetFileAttributes
+			 * @brief Définit les attributs d'un fichier ou répertoire (version NkPath).
+			 * @param path Objet NkPath de l'élément à modifier.
+			 * @param attrs Structure NkFileAttributes contenant les nouveaux attributs.
+			 * @return true si la modification a réussi, false sinon.
+			 */
 			static bool SetFileAttributes(const NkPath &path, const NkFileAttributes &attrs);
 
-			/// Définit ou supprime l'attribut lecture seule d'un fichier.
-			/// @param path Chemin C-string de l'élément à modifier.
-			/// @param readOnly true pour activer la lecture seule, false pour désactiver.
-			/// @return true si la modification a réussi, false sinon.
+			/**
+			 * @fn SetReadOnly
+			 * @brief Définit ou supprime l'attribut lecture seule d'un fichier.
+			 * @param path Chemin C-string de l'élément à modifier.
+			 * @param readOnly true pour activer la lecture seule, false pour désactiver.
+			 * @return true si la modification a réussi, false sinon.
+			 */
 			static bool SetReadOnly(const char *path, bool readOnly);
 
-			/// Définit ou supprime l'attribut lecture seule d'un fichier (version NkPath).
-			/// @param path Objet NkPath de l'élément à modifier.
-			/// @param readOnly true pour activer la lecture seule, false pour désactiver.
-			/// @return true si la modification a réussi, false sinon.
+			/**
+			 * @fn SetReadOnly
+			 * @brief Définit ou supprime l'attribut lecture seule d'un fichier (version NkPath).
+			 * @param path Objet NkPath de l'élément à modifier.
+			 * @param readOnly true pour activer la lecture seule, false pour désactiver.
+			 * @return true si la modification a réussi, false sinon.
+			 */
 			static bool SetReadOnly(const NkPath &path, bool readOnly);
 
-			/// Définit ou supprime l'attribut caché d'un fichier (Windows uniquement).
-			/// @param path Chemin C-string de l'élément à modifier.
-			/// @param hidden true pour masquer le fichier, false pour l'afficher.
-			/// @return true si la modification a réussi, false sinon (toujours false sur Unix).
+			/**
+			 * @fn SetHidden
+			 * @brief Définit ou supprime l'attribut caché d'un fichier (Windows uniquement).
+			 * @param path Chemin C-string de l'élément à modifier.
+			 * @param hidden true pour masquer le fichier, false pour l'afficher.
+			 * @return true si la modification a réussi, false sinon (toujours false sur Unix).
+			 */
 			static bool SetHidden(const char *path, bool hidden);
 
-			/// Définit ou supprime l'attribut caché d'un fichier (version NkPath, Windows uniquement).
-			/// @param path Objet NkPath de l'élément à modifier.
-			/// @param hidden true pour masquer le fichier, false pour l'afficher.
-			/// @return true si la modification a réussi, false sinon (toujours false sur Unix).
+			/**
+			 * @fn SetHidden
+			 * @brief Définit ou supprime l'attribut caché d'un fichier (version NkPath, Windows uniquement).
+			 * @param path Objet NkPath de l'élément à modifier.
+			 * @param hidden true pour masquer le fichier, false pour l'afficher.
+			 * @return true si la modification a réussi, false sinon (toujours false sur Unix).
+			 */
 			static bool SetHidden(const NkPath &path, bool hidden);
 
 			// -------------------------------------------------------------
@@ -250,70 +327,106 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Méthodes pour lire et modifier les timestamps des fichiers.
 
-			/// Obtient l'horodatage de création d'un fichier.
-			/// @param path Chemin C-string de l'élément à interroger.
-			/// @return Timestamp en format epoch Unix (ou FILETIME converti sur Windows), ou 0 en cas d'erreur.
+			/**
+			 * @fn GetCreationTime
+			 * @brief Obtient l'horodatage de création d'un fichier.
+			 * @param path Chemin C-string de l'élément à interroger.
+			 * @return Date brute, sans conversion : sous Windows un FILETIME (intervalles de 100 ns depuis 1601), sous POSIX des secondes depuis 1970 (la date de changement de l'inode, faute de date de création) ; 0 en cas d'erreur.
+			 */
 			static nk_int64 GetCreationTime(const char *path);
 
-			/// Obtient l'horodatage de création d'un fichier (version NkPath).
-			/// @param path Objet NkPath de l'élément à interroger.
-			/// @return Timestamp en format epoch Unix, ou 0 en cas d'erreur.
+			/**
+			 * @fn GetCreationTime
+			 * @brief Obtient l'horodatage de création d'un fichier (version NkPath).
+			 * @param path Objet NkPath de l'élément à interroger.
+			 * @return Date brute (FILETIME sous Windows, secondes depuis 1970 sous POSIX), ou 0 en cas d'erreur.
+			 */
 			static nk_int64 GetCreationTime(const NkPath &path);
 
-			/// Obtient l'horodatage du dernier accès d'un fichier.
-			/// @param path Chemin C-string de l'élément à interroger.
-			/// @return Timestamp du dernier accès en lecture, ou 0 en cas d'erreur.
+			/**
+			 * @fn GetLastAccessTime
+			 * @brief Obtient l'horodatage du dernier accès d'un fichier.
+			 * @param path Chemin C-string de l'élément à interroger.
+			 * @return Timestamp du dernier accès en lecture, ou 0 en cas d'erreur.
+			 */
 			static nk_int64 GetLastAccessTime(const char *path);
 
-			/// Obtient l'horodatage du dernier accès d'un fichier (version NkPath).
-			/// @param path Objet NkPath de l'élément à interroger.
-			/// @return Timestamp du dernier accès en lecture, ou 0 en cas d'erreur.
+			/**
+			 * @fn GetLastAccessTime
+			 * @brief Obtient l'horodatage du dernier accès d'un fichier (version NkPath).
+			 * @param path Objet NkPath de l'élément à interroger.
+			 * @return Timestamp du dernier accès en lecture, ou 0 en cas d'erreur.
+			 */
 			static nk_int64 GetLastAccessTime(const NkPath &path);
 
-			/// Obtient l'horodatage de la dernière modification d'un fichier.
-			/// @param path Chemin C-string de l'élément à interroger.
-			/// @return Timestamp de la dernière écriture, ou 0 en cas d'erreur.
+			/**
+			 * @fn GetLastWriteTime
+			 * @brief Obtient l'horodatage de la dernière modification d'un fichier.
+			 * @param path Chemin C-string de l'élément à interroger.
+			 * @return Timestamp de la dernière écriture, ou 0 en cas d'erreur.
+			 */
 			static nk_int64 GetLastWriteTime(const char *path);
 
-			/// Obtient l'horodatage de la dernière modification d'un fichier (version NkPath).
-			/// @param path Objet NkPath de l'élément à interroger.
-			/// @return Timestamp de la dernière écriture, ou 0 en cas d'erreur.
+			/**
+			 * @fn GetLastWriteTime
+			 * @brief Obtient l'horodatage de la dernière modification d'un fichier (version NkPath).
+			 * @param path Objet NkPath de l'élément à interroger.
+			 * @return Timestamp de la dernière écriture, ou 0 en cas d'erreur.
+			 */
 			static nk_int64 GetLastWriteTime(const NkPath &path);
 
-			/// Définit l'horodatage de création d'un fichier (Windows uniquement).
-			/// @param path Chemin C-string de l'élément à modifier.
-			/// @param time Nouveau timestamp en format epoch Unix.
-			/// @return true si la modification a réussi, false sinon (toujours false sur Unix).
+			/**
+			 * @fn SetCreationTime
+			 * @brief Définit l'horodatage de création d'un fichier (Windows uniquement).
+			 * @param path Chemin C-string de l'élément à modifier.
+			 * @param time Nouveau timestamp en format epoch Unix.
+			 * @return true si la modification a réussi, false sinon (toujours false sur Unix).
+			 */
 			static bool SetCreationTime(const char *path, nk_int64 time);
 
-			/// Définit l'horodatage de création d'un fichier (version NkPath, Windows uniquement).
-			/// @param path Objet NkPath de l'élément à modifier.
-			/// @param time Nouveau timestamp en format epoch Unix.
-			/// @return true si la modification a réussi, false sinon.
+			/**
+			 * @fn SetCreationTime
+			 * @brief Définit l'horodatage de création d'un fichier (version NkPath, Windows uniquement).
+			 * @param path Objet NkPath de l'élément à modifier.
+			 * @param time Nouveau timestamp en format epoch Unix.
+			 * @return true si la modification a réussi, false sinon.
+			 */
 			static bool SetCreationTime(const NkPath &path, nk_int64 time);
 
-			/// Définit l'horodatage du dernier accès d'un fichier.
-			/// @param path Chemin C-string de l'élément à modifier.
-			/// @param time Nouveau timestamp en format epoch Unix.
-			/// @return true si la modification a réussi, false sinon.
+			/**
+			 * @fn SetLastAccessTime
+			 * @brief Définit l'horodatage du dernier accès d'un fichier.
+			 * @param path Chemin C-string de l'élément à modifier.
+			 * @param time Nouveau timestamp en format epoch Unix.
+			 * @return true si la modification a réussi, false sinon.
+			 */
 			static bool SetLastAccessTime(const char *path, nk_int64 time);
 
-			/// Définit l'horodatage du dernier accès d'un fichier (version NkPath).
-			/// @param path Objet NkPath de l'élément à modifier.
-			/// @param time Nouveau timestamp en format epoch Unix.
-			/// @return true si la modification a réussi, false sinon.
+			/**
+			 * @fn SetLastAccessTime
+			 * @brief Définit l'horodatage du dernier accès d'un fichier (version NkPath).
+			 * @param path Objet NkPath de l'élément à modifier.
+			 * @param time Nouveau timestamp en format epoch Unix.
+			 * @return true si la modification a réussi, false sinon.
+			 */
 			static bool SetLastAccessTime(const NkPath &path, nk_int64 time);
 
-			/// Définit l'horodatage de la dernière modification d'un fichier.
-			/// @param path Chemin C-string de l'élément à modifier.
-			/// @param time Nouveau timestamp en format epoch Unix.
-			/// @return true si la modification a réussi, false sinon.
+			/**
+			 * @fn SetLastWriteTime
+			 * @brief Définit l'horodatage de la dernière modification d'un fichier.
+			 * @param path Chemin C-string de l'élément à modifier.
+			 * @param time Nouveau timestamp en format epoch Unix.
+			 * @return true si la modification a réussi, false sinon.
+			 */
 			static bool SetLastWriteTime(const char *path, nk_int64 time);
 
-			/// Définit l'horodatage de la dernière modification d'un fichier (version NkPath).
-			/// @param path Objet NkPath de l'élément à modifier.
-			/// @param time Nouveau timestamp en format epoch Unix.
-			/// @return true si la modification a réussi, false sinon.
+			/**
+			 * @fn SetLastWriteTime
+			 * @brief Définit l'horodatage de la dernière modification d'un fichier (version NkPath).
+			 * @param path Objet NkPath de l'élément à modifier.
+			 * @param time Nouveau timestamp en format epoch Unix.
+			 * @return true si la modification a réussi, false sinon.
+			 */
 			static bool SetLastWriteTime(const NkPath &path, nk_int64 time);
 
 			// -------------------------------------------------------------
@@ -321,39 +434,58 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Méthodes utilitaires pour la manipulation et validation des chemins.
 
-			/// Vérifie si un nom de fichier est valide (sans chemin).
-			/// @param name Nom de fichier C-string à valider.
-			/// @return true si le nom ne contient pas de caractères interdits, false sinon.
-			/// @note Rejette : < > " | ? * et caractères de contrôle (< 32).
+			/**
+			 * @fn IsValidFileName
+			 * @brief Vérifie si un nom de fichier est valide (sans chemin).
+			 * @param name Nom de fichier C-string à valider.
+			 * @return true si le nom ne contient pas de caractères interdits, false sinon.
+			 * @note Rejette : < > : " | ? * et caractères de contrôle (< 32), le nom vide et, sous Windows, les noms réservés (CON, NUL, COM1, LPT1...).
+			 */
 			static bool IsValidFileName(const char *name);
 
-			/// Vérifie si un chemin complet est syntaxiquement valide.
-			/// @param path Chemin C-string à valider.
-			/// @return true si le chemin est valide, false sinon.
-			/// @note Délègue à NkPath::IsValidPath() pour cohérence.
+			/**
+			 * @fn IsValidPath
+			 * @brief Vérifie si un chemin complet est syntaxiquement valide.
+			 * @param path Chemin C-string à valider.
+			 * @return true si le chemin est valide, false sinon.
+			 * @note Délègue à NkPath::IsValidPath() pour cohérence.
+			 */
 			static bool IsValidPath(const char *path);
 
-			/// Obtient le chemin absolu équivalent d'un chemin relatif.
-			/// @param path Chemin C-string (relatif ou absolu) à résoudre.
-			/// @return NkString contenant le chemin absolu résolu, ou chaîne vide en cas d'erreur.
+			/**
+			 * @fn GetAbsolutePath
+			 * @brief Obtient le chemin absolu équivalent d'un chemin relatif.
+			 * @param path Chemin C-string (relatif ou absolu) à résoudre.
+			 * @return NkString contenant le chemin absolu résolu ; si la résolution échoue, le chemin reçu tel quel.
+			 * @note POSIX : la résolution passe par realpath, le chemin doit exister et les liens symboliques sont suivis.
+			 */
 			static NkString GetAbsolutePath(const char *path);
 
-			/// Obtient le chemin absolu équivalent d'un chemin relatif (version NkPath).
-			/// @param path Objet NkPath à résoudre.
-			/// @return NkString contenant le chemin absolu résolu, ou chaîne vide en cas d'erreur.
+			/**
+			 * @fn GetAbsolutePath
+			 * @brief Obtient le chemin absolu équivalent d'un chemin relatif (version NkPath).
+			 * @param path Objet NkPath à résoudre.
+			 * @return NkString contenant le chemin absolu résolu ; si la résolution échoue, le chemin reçu tel quel.
+			 */
 			static NkString GetAbsolutePath(const NkPath &path);
 
-			/// Calcule le chemin relatif d'une cible par rapport à une origine.
-			/// @param from Chemin C-string de l'origine.
-			/// @param to Chemin C-string de la cible.
-			/// @return NkString contenant le chemin relatif, ou le chemin absolu de 'to' en cas d'échec.
-			/// @note Implémentation basique : retourne 'to' tel quel (à étendre si nécessaire).
+			/**
+			 * @fn GetRelativePath
+			 * @brief Calcule le chemin relatif d'une cible par rapport à une origine.
+			 * @param from Chemin C-string de l'origine.
+			 * @param to Chemin C-string de la cible.
+			 * @return NkString contenant `to` tel quel (le calcul d'un chemin relatif n'est pas encore fait).
+			 * @note Implémentation basique : `from` est IGNORÉ et `to` est rendu tel quel, quel que soit le cas (à étendre si nécessaire).
+			 */
 			static NkString GetRelativePath(const char *from, const char *to);
 
-			/// Calcule le chemin relatif d'une cible par rapport à une origine (version NkPath).
-			/// @param from Objet NkPath de l'origine.
-			/// @param to Objet NkPath de la cible.
-			/// @return NkString contenant le chemin relatif, ou le chemin absolu de 'to' en cas d'échec.
+			/**
+			 * @fn GetRelativePath
+			 * @brief Calcule le chemin relatif d'une cible par rapport à une origine (version NkPath).
+			 * @param from Objet NkPath de l'origine.
+			 * @param to Objet NkPath de la cible.
+			 * @return NkString contenant `to` tel quel (le calcul d'un chemin relatif n'est pas encore fait).
+			 */
 			static NkString GetRelativePath(const NkPath &from, const NkPath &to);
 
 			// -------------------------------------------------------------
@@ -361,24 +493,37 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Méthodes pour interroger les caractéristiques du FS sous-jacent.
 
-			/// Obtient le type de système de fichiers d'un volume.
-			/// @param path Chemin C-string sur le volume à interroger.
-			/// @return NkFileSystemType identifiant le FS, ou NK_UNKNOW en cas d'erreur.
+			/**
+			 * @fn GetFileSystemType
+			 * @brief Obtient le type de système de fichiers d'un volume.
+			 * @param path Chemin C-string sur le volume à interroger.
+			 * @return NkFileSystemType identifiant le FS, ou NK_UNKNOW en cas d'erreur.
+			 * @note Windows : seuls NTFS, FAT32 et exFAT sont reconnus ; tout autre type, et tout volume POSIX, rend NK_UNKNOW.
+			 */
 			static NkFileSystemType GetFileSystemType(const char *path);
 
-			/// Obtient le type de système de fichiers d'un volume (version NkPath).
-			/// @param path Objet NkPath sur le volume à interroger.
-			/// @return NkFileSystemType identifiant le FS, ou NK_UNKNOW en cas d'erreur.
+			/**
+			 * @fn GetFileSystemType
+			 * @brief Obtient le type de système de fichiers d'un volume (version NkPath).
+			 * @param path Objet NkPath sur le volume à interroger.
+			 * @return NkFileSystemType identifiant le FS, ou NK_UNKNOW en cas d'erreur.
+			 */
 			static NkFileSystemType GetFileSystemType(const NkPath &path);
 
-			/// Vérifie si le système de fichiers est sensible à la casse.
-			/// @param path Chemin C-string sur le volume à interroger.
-			/// @return true si le FS est case-sensitive (Unix), false sinon (Windows par défaut).
+			/**
+			 * @fn IsCaseSensitive
+			 * @brief Vérifie si le système de fichiers est sensible à la casse.
+			 * @param path Chemin C-string sur le volume à interroger.
+			 * @return true si le FS est case-sensitive (Unix), false sinon (Windows par défaut).
+			 */
 			static bool IsCaseSensitive(const char *path);
 
-			/// Vérifie si le système de fichiers est sensible à la casse (version NkPath).
-			/// @param path Objet NkPath sur le volume à interroger.
-			/// @return true si le FS est case-sensitive, false sinon.
+			/**
+			 * @fn IsCaseSensitive
+			 * @brief Vérifie si le système de fichiers est sensible à la casse (version NkPath).
+			 * @param path Objet NkPath sur le volume à interroger.
+			 * @return true si le FS est case-sensitive, false sinon.
+			 */
 			static bool IsCaseSensitive(const NkPath &path);
 
 			// -------------------------------------------------------------
@@ -386,38 +531,57 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Méthodes pour créer, lire et tester les liens symboliques.
 
-			/// Vérifie si un chemin pointe vers un lien symbolique.
-			/// @param path Chemin C-string à tester.
-			/// @return true si le chemin est un symlink, false sinon.
+			/**
+			 * @fn IsSymbolicLink
+			 * @brief Vérifie si un chemin pointe vers un lien symbolique.
+			 * @param path Chemin C-string à tester.
+			 * @return true si le chemin est un symlink, false sinon.
+			 * @note Windows : vrai pour tout point d'analyse (reparse point), pas seulement un lien symbolique.
+			 */
 			static bool IsSymbolicLink(const char *path);
 
-			/// Vérifie si un chemin pointe vers un lien symbolique (version NkPath).
-			/// @param path Objet NkPath à tester.
-			/// @return true si le chemin est un symlink, false sinon.
+			/**
+			 * @fn IsSymbolicLink
+			 * @brief Vérifie si un chemin pointe vers un lien symbolique (version NkPath).
+			 * @param path Objet NkPath à tester.
+			 * @return true si le chemin est un symlink, false sinon.
+			 */
 			static bool IsSymbolicLink(const NkPath &path);
 
-			/// Obtient la cible d'un lien symbolique.
-			/// @param path Chemin C-string du lien à résoudre.
-			/// @return NkString contenant le chemin cible, ou chaîne vide en cas d'erreur ou si non-symlink.
-			/// @note Sur Windows, retourne toujours une chaîne vide (non implémenté).
+			/**
+			 * @fn GetSymbolicLinkTarget
+			 * @brief Obtient la cible d'un lien symbolique.
+			 * @param path Chemin C-string du lien à résoudre.
+			 * @return NkString contenant le chemin cible, ou chaîne vide en cas d'erreur ou si non-symlink.
+			 * @note Sur Windows, retourne toujours une chaîne vide (non implémenté).
+			 */
 			static NkString GetSymbolicLinkTarget(const char *path);
 
-			/// Obtient la cible d'un lien symbolique (version NkPath).
-			/// @param path Objet NkPath du lien à résoudre.
-			/// @return NkString contenant le chemin cible, ou chaîne vide en cas d'erreur.
+			/**
+			 * @fn GetSymbolicLinkTarget
+			 * @brief Obtient la cible d'un lien symbolique (version NkPath).
+			 * @param path Objet NkPath du lien à résoudre.
+			 * @return NkString contenant le chemin cible, ou chaîne vide en cas d'erreur.
+			 */
 			static NkString GetSymbolicLinkTarget(const NkPath &path);
 
-			/// Crée un nouveau lien symbolique pointant vers une cible.
-			/// @param link Chemin C-string du nouveau lien à créer.
-			/// @param target Chemin C-string de la cible du lien.
-			/// @return true si la création a réussi, false sinon.
-			/// @note Sur Windows, nécessite les privilèges administrateur ou mode développeur.
+			/**
+			 * @fn CreateSymbolicLink
+			 * @brief Crée un nouveau lien symbolique pointant vers une cible.
+			 * @param link Chemin C-string du nouveau lien à créer.
+			 * @param target Chemin C-string de la cible du lien.
+			 * @return true si la création a réussi, false sinon.
+			 * @note Sur Windows, nécessite les privilèges administrateur ou mode développeur.
+			 */
 			static bool CreateSymbolicLink(const char *link, const char *target);
 
-			/// Crée un nouveau lien symbolique pointant vers une cible (version NkPath).
-			/// @param link Objet NkPath du nouveau lien à créer.
-			/// @param target Objet NkPath de la cible du lien.
-			/// @return true si la création a réussi, false sinon.
+			/**
+			 * @fn CreateSymbolicLink
+			 * @brief Crée un nouveau lien symbolique pointant vers une cible (version NkPath).
+			 * @param link Objet NkPath du nouveau lien à créer.
+			 * @param target Objet NkPath de la cible du lien.
+			 * @return true si la création a réussi, false sinon.
+			 */
 			static bool CreateSymbolicLink(const NkPath &link, const NkPath &target);
 
 	}; // class NkFileSystem

@@ -25,26 +25,36 @@
 
 namespace nkentseu {
 
-	/// Résultat de NkFileCreateExclusive.
+	/**
+	 * @enum NkCreateExclusiveResult
+	 * @brief Résultat de NkFileCreateExclusive.
+	 */
 	enum class NkCreateExclusiveResult {
 		NK_CREATED,		   ///< Le nom était libre : le fichier est créé et le contenu écrit
 		NK_ALREADY_EXISTS, ///< Le nom était pris (fichier ou dossier) : rien n'est touché
 		NK_FAILED		   ///< Autre échec (dossier parent absent, droits, disque plein) : rien ne reste
 	};
 
-	/// Crée `path` SEULEMENT si ce nom est libre, puis y écrit `size` octets tels quels (aucune conversion de fin de
-	/// ligne). Atomique entre processus d'une même machine : de plusieurs appels simultanés sur le même nom, un seul
-	/// rend NK_CREATED.
-	/// @param path Chemin UTF-8 du fichier à créer ; son dossier doit exister
-	/// @param data Octets à écrire (peut être nul si size vaut 0)
-	/// @param size Nombre d'octets
-	/// @return NK_CREATED, NK_ALREADY_EXISTS (rien n'est touché) ou NK_FAILED (rien ne reste)
-	/// @note Si l'écriture échoue après la création, le fichier que CET appel vient de créer est retiré (il n'a jamais
-	///       contenu que des octets partiels de cet appel) et le résultat est NK_FAILED.
+	/**
+	 * @fn NkFileCreateExclusive
+	 * @brief Crée `path` SEULEMENT si ce nom est libre, puis y écrit `size` octets tels quels (aucune conversion de fin de
+	 *        ligne). Atomique entre processus d'une même machine : de plusieurs appels simultanés sur le même nom, un seul
+	 *        rend NK_CREATED.
+	 * @param path Chemin UTF-8 du fichier à créer ; son dossier doit exister
+	 * @param data Octets à écrire (peut être nul si size vaut 0)
+	 * @param size Nombre d'octets
+	 * @return NK_CREATED, NK_ALREADY_EXISTS (rien n'est touché) ou NK_FAILED (rien ne reste ; aussi rendu si `path` est nul ou vide, ou si `data` est nul avec `size` > 0)
+	 * @note Si l'écriture échoue après la création, le fichier que CET appel vient de créer est retiré (il n'a jamais
+	 *       contenu que des octets partiels de cet appel) et le résultat est NK_FAILED.
+	 */
 	NKENTSEU_FILESYSTEM_API NkCreateExclusiveResult NkFileCreateExclusive(const char *path, const void *data,
 																		   usize size);
 
-	/// Vrai si la contre-épreuve des bancs est active (NK_FS_MUTATION=exclusif-non-atomique), lue une fois.
+	/**
+	 * @fn NkFileExclusiveMutation
+	 * @brief Vrai si la contre-épreuve des bancs est active (NK_FS_MUTATION=exclusif-non-atomique), lue une fois.
+	 * @return true si la mutation est demandée par l'environnement
+	 */
 	NKENTSEU_FILESYSTEM_API bool NkFileExclusiveMutation();
 
 } // namespace nkentseu
