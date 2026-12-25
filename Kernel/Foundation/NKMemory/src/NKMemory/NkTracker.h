@@ -53,7 +53,7 @@
  * nkentseu::memory::NkAllocationInfo info{};
  * info.userPtr = ptr;
  * info.size = size;
- * info.tag = static_cast<nk_uint8>(nkentseu::memory::NkMemoryTag::NK_MEMORY_RENDER);
+ * info.tag = static_cast<nk_uint8>(nkentseu::memory::NkMemoryTag::NK_MemoryTag_Render);
  * info.file = __FILE__;
  * info.line = __LINE__;
  * info.function = __func__;
@@ -150,6 +150,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Make
 				 * @brief Helper de construction rapide pour usage courant
 				 * @param ptr Pointeur utilisateur
 				 * @param sz Taille en bytes
@@ -206,7 +207,7 @@ namespace nkentseu {
 		 *     void* ptr = malloc(size);
 		 *     if (ptr) {
 		 *         auto info = nkentseu::memory::NkAllocationInfo::Make(
-		 *             ptr, size, nkentseu::memory::NkMemoryTag::NK_MEMORY_ENGINE,
+		 *             ptr, size, nkentseu::memory::NkMemoryTag::NK_MemoryTag_Engine,
 		 *             file, line, __func__);
 		 *         gMemoryTracker.Register(info);
 		 *     }
@@ -254,6 +255,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn Register
 				 * @brief Enregistre une nouvelle allocation dans le tracker
 				 * @param info Métadonnées de l'allocation à tracker
 				 * @note Thread-safe : acquiert un spinlock pour la durée de l'opération
@@ -264,13 +266,14 @@ namespace nkentseu {
 				 * @code
 				 * void* ptr = malloc(1024);
 				 * NkAllocationInfo info = NkAllocationInfo::Make(ptr, 1024,
-				 *     NkMemoryTag::NK_MEMORY_ENGINE, __FILE__, __LINE__, __func__);
+				 *     NkMemoryTag::NK_MemoryTag_Engine, __FILE__, __LINE__, __func__);
 				 * tracker.Register(info);
 				 * @endcode
 				 */
 				void Register(const NkAllocationInfo &info) noexcept;
 
 				/**
+				 * @fn Unregister
 				 * @brief Désenregistre une allocation précédemment trackée
 				 * @param ptr Pointeur utilisateur à désenregistrer
 				 * @note Thread-safe : acquiert un spinlock pour la durée de l'opération
@@ -286,6 +289,7 @@ namespace nkentseu {
 				void Unregister(void *ptr) noexcept;
 
 				/**
+				 * @fn Find
 				 * @brief Recherche les métadonnées d'une allocation par pointeur
 				 * @param ptr Pointeur utilisateur à rechercher
 				 * @return Pointeur vers NkAllocationInfo si trouvé, nullptr sinon
@@ -309,6 +313,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn DumpLeaks
 				 * @brief Dump formaté de toutes les allocations non-libérées (fuites)
 				 * @note Thread-safe : acquiert un spinlock pour la durée du dump
 				 * @note Output vers NK_FOUNDATION_LOG_INFO (configurable)
@@ -341,6 +346,7 @@ namespace nkentseu {
 				};
 
 				/**
+				 * @fn GetStats
 				 * @brief Obtient un snapshot thread-safe des statistiques
 				 * @return Structure Stats avec les métriques courantes
 				 * @note Thread-safe : acquiert un spinlock pour la lecture cohérente
@@ -354,6 +360,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn Clear
 				 * @brief Réinitialise complètement le tracker (libère toutes les entrées)
 				 * @note Thread-safe : acquiert un spinlock pour la durée de l'opération
 				 * @note Utile avant shutdown pour éviter les faux positifs de fuites
@@ -454,7 +461,7 @@ namespace nkentseu {
  * @example
  * @code
  * void* ptr = malloc(1024);
- * NK_TRACK_ALLOC(ptr, 1024, NkMemoryTag::NK_MEMORY_ENGINE);
+ * NK_TRACK_ALLOC(ptr, 1024, NkMemoryTag::NK_MemoryTag_Engine);
  * @endcode
  */
 #if !defined(NKENTSEU_DISABLE_MEMORY_TRACKING)
@@ -495,6 +502,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn GetGlobalMemoryTracker
 		 * @brief Accès à l'instance globale du tracker (singleton)
 		 * @return Référence vers l'instance unique de NkMemoryTracker
 		 * @note Thread-safe à l'initialisation (Meyer's singleton, C++11+)
@@ -574,7 +582,7 @@ namespace nkentseu {
 			void* ptr = ::malloc(size);
 			if (ptr) {
 				auto info = nkentseu::memory::NkAllocationInfo::Make(
-					ptr, size, nkentseu::memory::NkMemoryTag::NK_MEMORY_DEBUG,
+					ptr, size, nkentseu::memory::NkMemoryTag::NK_MemoryTag_Debug,
 					file, line, "DebugMalloc");
 				nkentseu::memory::GetGlobalMemoryTracker().Register(info);
 			}

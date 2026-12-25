@@ -75,12 +75,16 @@ namespace nkentseu {
 				// @name Gestion des références fortes (shared_ptr)
 				// =================================================================
 
-				/** @brief Incrémente le compteur de références fortes (thread-safe) */
+				/**
+				 * @fn AddStrongRef
+				 * @brief Incrémente le compteur de références fortes (thread-safe)
+				 */
 				void AddStrongRef() noexcept {
 					mStrong.FetchAdd(1);
 				}
 
 				/**
+				 * @fn ReleaseStrongRef
 				 * @brief Décrémente le compteur fort et détruit l'objet si dernier
 				 * @note Si mStrong passe de 1 à 0 : appelle DestroyObject() puis ReleaseWeakRef()
 				 * @note Thread-safe : opération atomique avec mémoire ordering approprié
@@ -97,12 +101,16 @@ namespace nkentseu {
 				// @name Gestion des références faibles (weak_ptr)
 				// =================================================================
 
-				/** @brief Incrémente le compteur de références faibles (thread-safe) */
+				/**
+				 * @fn AddWeakRef
+				 * @brief Incrémente le compteur de références faibles (thread-safe)
+				 */
 				void AddWeakRef() noexcept {
 					mWeak.FetchAdd(1);
 				}
 
 				/**
+				 * @fn ReleaseWeakRef
 				 * @brief Décrémente le compteur faible et détruit le bloc si dernier
 				 * @note Le compteur weak inclut la référence "implicite" du bloc lui-même
 				 * @note Si mWeak passe de 1 à 0 : le bloc de contrôle est dealloqué
@@ -118,6 +126,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn StrongCount
 				 * @brief Retourne le nombre actuel de shared_ptr pointant vers l'objet
 				 * @return Le nombre de NkSharedPtr qui possèdent l'objet (lecture atomique).
 				 */
@@ -126,6 +135,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn WeakCount
 				 * @brief Retourne le nombre de weak_ptr (exclut la référence interne du bloc)
 				 * @note weak_count = mWeak.Load() - 1 (la soustraction retire la référence du bloc)
 				 * @return Le nombre de NkWeakPtr qui observent l'objet, sans la référence interne du bloc.
@@ -135,6 +145,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Expired
 				 * @brief Teste si l'objet géré a été détruit (strong_count == 0)
 				 * @return Vrai si l'objet géré a été détruit (plus aucun NkSharedPtr).
 				 */
@@ -143,6 +154,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn TryAddStrongRef
 				 * @brief Tente d'incrémenter strong_count de manière atomique et conditionnelle
 				 * @return true si l'objet est encore valide et le compteur a été incrémenté
 				 * @note Utilisé par NkWeakPtr::Lock() pour promotion weak->strong thread-safe
@@ -254,6 +266,7 @@ namespace nkentseu {
 		// -------------------------------------------------------------------------
 
 		/**
+		 * @struct NkIsPointerConvertible
 		 * @brief Vrai si un U* se convertit IMPLICITEMENT en T* (Derivee -> Base, T -> const T)
 		 * @note Sans <type_traits> : la surcharge (T*) n'est choisie que si la conversion existe.
 		 */
@@ -352,6 +365,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn NkSharedPtr<T>
 				 * @brief Conversion vers une base (copie), comme std::shared_ptr (21/10/2026)
 				 * @note N'existe que si U* se convertit implicitement en T* (Derivee -> Base,
 				 *       T -> const T). Le bloc de controle garde le type REEL : la destruction
@@ -370,6 +384,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn NkSharedPtr<T>
 				 * @brief Conversion vers une base (deplacement) : la source devient vide
 				 * @param other Le pointeur partagé du type dérivé ; il est vidé, sa part de possession passe à celui-ci.
 				 */
@@ -414,6 +429,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn operator=
 				 * @brief Assignation par copie : gère proprement l'ancien et le nouveau
 				 * @note Utilise l'idiome copy-and-swap pour la sécurité exception
 				 * @note Thread-safe : les incréments/décréments de compteurs sont atomiques
@@ -429,6 +445,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator=
 				 * @brief Assignation par mouvement : transfert efficace sans toucher aux compteurs
 				 * @param other Le pointeur partagé source ; il est vidé.
 				 * @return *this. L'ancien objet est relâché (détruit s'il n'avait plus d'autre propriétaire).
@@ -441,6 +458,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator=
 				 * @brief Assignation depuis nullptr : équivaut à Reset()
 				 * @return *this, désormais vide.
 				 */
@@ -453,12 +471,16 @@ namespace nkentseu {
 				// @name Gestion manuelle du cycle de vie
 				// =================================================================
 
-				/** @brief Réinitialise à l'état nul, libérant l'objet précédent si présent */
+				/**
+				 * @fn Reset
+				 * @brief Réinitialise à l'état nul, libérant l'objet précédent si présent
+				 */
 				void Reset() noexcept {
 					NkSharedPtr().Swap(*this);
 				}
 
 				/**
+				 * @fn Reset
 				 * @brief Réinitialise avec un nouvel objet
 				 * @param ptr Nouveau pointeur à gérer
 				 * @param allocator Allocateur à utiliser pour le nouvel objet
@@ -469,6 +491,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Swap
 				 * @brief Échange le contenu avec un autre NkSharedPtr
 				 * @param other Instance avec laquelle échanger
 				 * @note noexcept : opération sûre même en contexte d'exception
@@ -491,6 +514,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn Get
 				 * @brief Retourne le pointeur brut géré (peut être nullptr)
 				 * @return Le pointeur brut géré, ou nullptr ; la possession reste partagée.
 				 */
@@ -499,6 +523,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator*
 				 * @brief Déférencement : accès à l'objet pointé
 				 * @return Une référence vers l'objet pointé (non vérifié : le pointeur ne doit pas être nul).
 				 */
@@ -507,6 +532,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator->
 				 * @brief Accès membre : équivalent à Get()->member
 				 * @return Le pointeur brut géré (non vérifié : il ne doit pas être nul pour accéder à un membre).
 				 */
@@ -515,6 +541,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn UseCount
 				 * @brief Retourne le nombre de shared_ptr partageant cet objet
 				 * @note Thread-safe : lecture atomique du compteur
 				 * @note Retourne 0 si ce shared_ptr est vide
@@ -525,6 +552,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Unique
 				 * @brief Teste si ce shared_ptr est le seul propriétaire (use_count == 1)
 				 * @return Vrai si UseCount() vaut 1.
 				 */
@@ -533,6 +561,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn IsValid
 				 * @brief Teste si le pointeur est valide (non-null)
 				 * @return Vrai si le pointeur géré n'est pas nul.
 				 */
@@ -635,6 +664,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn operator=
 				 * @brief Assignation par copie : observe le même objet que `other` (le compteur faible suit)
 				 * @param other Le pointeur faible à copier.
 				 * @return *this, qui observe désormais le même objet que other.
@@ -647,6 +677,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator=
 				 * @brief Assignation depuis NkSharedPtr : commence à observer cet objet
 				 * @param shared Le pointeur partagé dont l'objet est à observer.
 				 * @return *this, qui observe désormais l'objet de shared.
@@ -657,6 +688,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator=
 				 * @brief Assignation par déplacement : reprend l'observation de `other`, qui devient vide
 				 * @param other Le pointeur faible source ; il est vidé.
 				 * @return *this, qui observe désormais l'objet que other observait.
@@ -672,12 +704,16 @@ namespace nkentseu {
 				// @name Gestion manuelle
 				// =================================================================
 
-				/** @brief Arrête d'observer l'objet (décrémente weak_count) */
+				/**
+				 * @fn Reset
+				 * @brief Arrête d'observer l'objet (décrémente weak_count)
+				 */
 				void Reset() noexcept {
 					NkWeakPtr().Swap(*this);
 				}
 
 				/**
+				 * @fn Swap
 				 * @brief Échange l'observation avec un autre weak_ptr
 				 * @param other Le pointeur faible avec lequel échanger.
 				 */
@@ -696,6 +732,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn UseCount
 				 * @brief Retourne le nombre de shared_ptr pointant vers l'objet observé
 				 * @return Le nombre de NkSharedPtr qui possèdent l'objet observé, ou 0 s'il n'y en a plus.
 				 */
@@ -704,6 +741,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Expired
 				 * @brief Teste si l'objet observé a été détruit (strong_count == 0)
 				 * @return Vrai si l'objet observé a été détruit, ou si rien n'est observé.
 				 */
@@ -712,6 +750,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn IsValid
 				 * @brief Teste si l'objet observé existe encore : l'inverse de Expired()
 				 * @return Vrai si l'objet observé existe encore : l'inverse de Expired().
 				 */
@@ -720,6 +759,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Lock
 				 * @brief Tente de promouvoir cette référence faible en shared_ptr fort
 				 * @return NkSharedPtr<T> valide si l'objet existe encore, sinon shared_ptr vide
 				 * @note Thread-safe : utilise TryAddStrongRef() pour éviter les races
@@ -763,6 +803,7 @@ namespace nkentseu {
 		 */
 
 		/**
+		 * @fn NkMakeShared
 		 * @brief Crée un NkSharedPtr<T> avec construction in-place
 		 * @tparam T Type de l'objet à créer
 		 * @tparam Args Types des arguments du constructeur de T
@@ -791,6 +832,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkMakeSharedWithAllocator
 		 * @brief Crée un NkSharedPtr<T> avec allocateur personnalisé
 		 * @tparam T Type de l'objet à créer
 		 * @tparam Args Types des arguments du constructeur

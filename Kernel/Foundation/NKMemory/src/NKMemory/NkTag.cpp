@@ -92,41 +92,41 @@ namespace {
 	const char *TagName(nkentseu::memory::NkMemoryTag tag) {
 		using namespace nkentseu::memory;
 		switch (tag) {
-			case NkMemoryTag::NK_MEMORY_ENGINE:
+			case NkMemoryTag::NK_MemoryTag_Engine:
 				return "ENGINE";
-			case NkMemoryTag::NK_MEMORY_CONTAINER:
+			case NkMemoryTag::NK_MemoryTag_Container:
 				return "CONTAINER";
-			case NkMemoryTag::NK_MEMORY_ALLOCATOR:
+			case NkMemoryTag::NK_MemoryTag_Allocator:
 				return "ALLOCATOR";
-			case NkMemoryTag::NK_MEMORY_GAME:
+			case NkMemoryTag::NK_MemoryTag_Game:
 				return "GAME";
-			case NkMemoryTag::NK_MEMORY_ENTITY:
+			case NkMemoryTag::NK_MemoryTag_Entity:
 				return "ENTITY";
-			case NkMemoryTag::NK_MEMORY_SCRIPT:
+			case NkMemoryTag::NK_MemoryTag_Script:
 				return "SCRIPT";
-			case NkMemoryTag::NK_MEMORY_RENDER:
+			case NkMemoryTag::NK_MemoryTag_Render:
 				return "RENDER";
-			case NkMemoryTag::NK_MEMORY_TEXTURE:
+			case NkMemoryTag::NK_MemoryTag_Texture:
 				return "TEXTURE";
-			case NkMemoryTag::NK_MEMORY_MESH:
+			case NkMemoryTag::NK_MemoryTag_Mesh:
 				return "MESH";
-			case NkMemoryTag::NK_MEMORY_SHADER:
+			case NkMemoryTag::NK_MemoryTag_Shader:
 				return "SHADER";
-			case NkMemoryTag::NK_MEMORY_PHYSICS:
+			case NkMemoryTag::NK_MemoryTag_Physics:
 				return "PHYSICS";
-			case NkMemoryTag::NK_MEMORY_COLLISION:
+			case NkMemoryTag::NK_MemoryTag_Collision:
 				return "COLLISION";
-			case NkMemoryTag::NK_MEMORY_RIGID:
+			case NkMemoryTag::NK_MemoryTag_Rigid:
 				return "RIGID";
-			case NkMemoryTag::NK_MEMORY_AUDIO:
+			case NkMemoryTag::NK_MemoryTag_Audio:
 				return "AUDIO";
-			case NkMemoryTag::NK_MEMORY_SOUND:
+			case NkMemoryTag::NK_MemoryTag_Sound:
 				return "SOUND";
-			case NkMemoryTag::NK_MEMORY_STREAMING:
+			case NkMemoryTag::NK_MemoryTag_Streaming:
 				return "STREAMING";
-			case NkMemoryTag::NK_MEMORY_NETWORK:
+			case NkMemoryTag::NK_MemoryTag_Network:
 				return "NETWORK";
-			case NkMemoryTag::NK_MEMORY_DEBUG:
+			case NkMemoryTag::NK_MemoryTag_Debug:
 				return "DEBUG";
 			default:
 				return "UNKNOWN";
@@ -272,12 +272,12 @@ namespace nkentseu {
 
 			// Liste des tags à afficher (on skip les reserved et unknown)
 			constexpr NkMemoryTag displayedTags[] = {
-				NkMemoryTag::NK_MEMORY_ENGINE,	  NkMemoryTag::NK_MEMORY_CONTAINER, NkMemoryTag::NK_MEMORY_ALLOCATOR,
-				NkMemoryTag::NK_MEMORY_GAME,	  NkMemoryTag::NK_MEMORY_ENTITY,	NkMemoryTag::NK_MEMORY_SCRIPT,
-				NkMemoryTag::NK_MEMORY_RENDER,	  NkMemoryTag::NK_MEMORY_TEXTURE,	NkMemoryTag::NK_MEMORY_MESH,
-				NkMemoryTag::NK_MEMORY_SHADER,	  NkMemoryTag::NK_MEMORY_PHYSICS,	NkMemoryTag::NK_MEMORY_COLLISION,
-				NkMemoryTag::NK_MEMORY_RIGID,	  NkMemoryTag::NK_MEMORY_AUDIO,		NkMemoryTag::NK_MEMORY_SOUND,
-				NkMemoryTag::NK_MEMORY_STREAMING, NkMemoryTag::NK_MEMORY_NETWORK,	NkMemoryTag::NK_MEMORY_DEBUG,
+				NkMemoryTag::NK_MemoryTag_Engine,	  NkMemoryTag::NK_MemoryTag_Container, NkMemoryTag::NK_MemoryTag_Allocator,
+				NkMemoryTag::NK_MemoryTag_Game,	  NkMemoryTag::NK_MemoryTag_Entity,	NkMemoryTag::NK_MemoryTag_Script,
+				NkMemoryTag::NK_MemoryTag_Render,	  NkMemoryTag::NK_MemoryTag_Texture,	NkMemoryTag::NK_MemoryTag_Mesh,
+				NkMemoryTag::NK_MemoryTag_Shader,	  NkMemoryTag::NK_MemoryTag_Physics,	NkMemoryTag::NK_MemoryTag_Collision,
+				NkMemoryTag::NK_MemoryTag_Rigid,	  NkMemoryTag::NK_MemoryTag_Audio,		NkMemoryTag::NK_MemoryTag_Sound,
+				NkMemoryTag::NK_MemoryTag_Streaming, NkMemoryTag::NK_MemoryTag_Network,	NkMemoryTag::NK_MemoryTag_Debug,
 			};
 
 			char usedBuf[32], budgetBuf[32], peakBuf[32];

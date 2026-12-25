@@ -202,6 +202,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn Instance
 				 * @brief Retourne l'instance unique du système mémoire
 				 * @return Référence vers le singleton NkMemorySystem
 				 * @note Thread-safe à l'initialisation (Meyer's singleton, C++11+)
@@ -214,6 +215,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn Initialize
 				 * @brief Initialise le système mémoire avec un allocateur optionnel
 				 * @param allocator Allocateur à utiliser pour les allocations internes
 				 * @note Thread-safe : acquiert un lock pour configuration
@@ -224,6 +226,7 @@ namespace nkentseu {
 				void Initialize(NkAllocator *allocator = nullptr) noexcept;
 
 				/**
+				 * @fn Shutdown
 				 * @brief Shut down le système et rapporte les fuites mémoire
 				 * @param reportLeaks Si true, logger toutes les allocations non-libérées
 				 * @note Thread-safe : acquiert un lock pour cleanup
@@ -234,6 +237,7 @@ namespace nkentseu {
 				void Shutdown(nk_bool reportLeaks = true) noexcept;
 
 				/**
+				 * @fn IsInitialized
 				 * @brief Teste si le système est initialisé
 				 * @return Vrai si le système est initialisé, faux sinon.
 				 */
@@ -244,6 +248,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn SetLogCallback
 				 * @brief Définit un callback personnalisé pour les logs mémoire
 				 * @param callback Fonction à appeler pour chaque log (nullptr = fallback vers NK_FOUNDATION_LOG)
 				 * @note Thread-safe : mise à jour atomique du pointeur de callback
@@ -256,6 +261,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn Allocate
 				 * @brief Alloue de la mémoire avec tracking complet
 				 * @param size Nombre d'octets à allouer
 				 * @param alignment Alignement requis (puissance de 2)
@@ -282,6 +288,7 @@ namespace nkentseu {
 							   const nk_char *function, const nk_char *tag = nullptr);
 
 				/**
+				 * @fn Free
 				 * @brief Libère de la mémoire précédemment allouée via Allocate()
 				 * @param pointer Pointeur à libérer (nullptr accepté, no-op)
 				 * @note Thread-safe : acquiert un lock pour unregistration du tracker
@@ -295,6 +302,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn New
 				 * @brief Alloue et construit un objet de type T avec tracking
 				 * @tparam T Type de l'objet à créer
 				 * @tparam Args Types des arguments du constructeur de T
@@ -326,6 +334,7 @@ namespace nkentseu {
 				T *New(const nk_char *file, nk_int32 line, const nk_char *function, const nk_char *tag, Args &&...args);
 
 				/**
+				 * @fn Delete
 				 * @brief Détruit et libère un objet créé via New<T>()
 				 * @tparam T Type de l'objet à détruire
 				 * @param pointer Pointeur vers l'objet (nullptr accepté, no-op)
@@ -336,6 +345,7 @@ namespace nkentseu {
 				template <typename T> void Delete(T *pointer) noexcept;
 
 				/**
+				 * @fn NewArray
 				 * @brief Alloue et construit un tableau d'objets de type T
 				 * @tparam T Type des éléments du tableau
 				 * @param count Nombre d'éléments à allouer
@@ -353,6 +363,7 @@ namespace nkentseu {
 							const nk_char *tag);
 
 				/**
+				 * @fn DeleteArray
 				 * @brief Détruit et libère un tableau créé via NewArray<T>()
 				 * @tparam T Type des éléments du tableau
 				 * @param pointer Pointeur vers le tableau (nullptr accepté, no-op)
@@ -367,6 +378,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn GetStats
 				 * @brief Obtient un snapshot thread-safe des statistiques mémoire
 				 * @return Structure NkMemoryStats avec les métriques courantes
 				 * @note Thread-safe : acquiert un lock pour lecture cohérente
@@ -377,6 +389,7 @@ namespace nkentseu {
 				NkMemoryStats GetStats() const noexcept;
 
 				/**
+				 * @fn DumpLeaks
 				 * @brief Dump formaté de toutes les allocations non-libérées (fuites)
 				 * @note Thread-safe : acquiert un lock pour lecture cohérente
 				 * @note Output vers NK_FOUNDATION_LOG_INFO ou callback personnalisé
@@ -389,6 +402,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn CreateGc
 				 * @brief Crée un nouveau garbage collector managé par le système
 				 * @param allocator Allocateur à utiliser pour ce GC (nullptr = défaut)
 				 * @return Pointeur vers le nouveau NkGarbageCollector, ou nullptr en cas d'échec
@@ -409,6 +423,7 @@ namespace nkentseu {
 				NkGarbageCollector *CreateGc(NkAllocator *allocator = nullptr) noexcept;
 
 				/**
+				 * @fn DestroyGc
 				 * @brief Détruit un garbage collector précédemment créé via CreateGc()
 				 * @param collector Pointeur vers le GC à détruire (nullptr = false)
 				 * @return true si succès, false si collector invalide ou est le GC par défaut
@@ -419,6 +434,7 @@ namespace nkentseu {
 				nk_bool DestroyGc(NkGarbageCollector *collector) noexcept;
 
 				/**
+				 * @fn SetGcName
 				 * @brief Définit un nom lisible pour un garbage collector
 				 * @param collector Pointeur vers le GC à nommer
 				 * @param name Nom à assigner (max 63 caractères + null terminator)
@@ -429,6 +445,7 @@ namespace nkentseu {
 				nk_bool SetGcName(NkGarbageCollector *collector, const nk_char *name) noexcept;
 
 				/**
+				 * @fn GetGcProfile
 				 * @brief Obtient le profil d'un garbage collector managé
 				 * @param collector Pointeur vers le GC à interroger
 				 * @param outProfile Pointeur vers structure de sortie pour recevoir le profil
@@ -439,6 +456,7 @@ namespace nkentseu {
 				nk_bool GetGcProfile(const NkGarbageCollector *collector, NkGcProfile *outProfile) const noexcept;
 
 				/**
+				 * @fn GetGcCount
 				 * @brief Retourne le nombre de garbage collectors actuellement managés
 				 * @return Nombre total de GC (inclut le GC par défaut)
 				 * @note Thread-safe : acquiert un lock pour lecture
@@ -447,6 +465,7 @@ namespace nkentseu {
 				nk_size GetGcCount() const noexcept;
 
 				/**
+				 * @fn Gc
 				 * @brief Retourne une référence vers le garbage collector par défaut
 				 * @return Référence vers le GC par défaut (toujours valide après Initialize())
 				 * @note Non thread-safe pour l'accès au GC lui-même : synchronisation externe requise
@@ -669,6 +688,7 @@ namespace nkentseu {
 namespace nkentseu {
 	namespace memory {
 		/**
+		 * @fn NkGeneralGc
 		 * @brief Accès rapide au garbage collector par défaut
 		 * @return Référence vers le GC par défaut via NkMemorySystem::Instance().Gc()
 		 * @ingroup MemorySystem
@@ -1025,7 +1045,7 @@ namespace nkentseu {
 		nkentseu::memory::NkAllocationInfo info{};
 		info.userPtr = suspect;
 		info.size = 1024;
-		info.tag = static_cast<nk_uint8>(nkentseu::memory::NkMemoryTag::NK_MEMORY_DEBUG);
+		info.tag = static_cast<nk_uint8>(nkentseu::memory::NkMemoryTag::NK_MemoryTag_Debug);
 		info.file = __FILE__;
 		info.line = __LINE__;
 		info.function = __func__;

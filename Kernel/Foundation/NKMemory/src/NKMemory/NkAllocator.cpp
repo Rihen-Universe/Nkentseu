@@ -396,8 +396,8 @@ namespace nkentseu {
 
 		NkVirtualAllocator::NkVirtualAllocator() noexcept
 			: NkAllocator("NkVirtualAllocator"),
-			  flags(NK_MEMORY_FLAG_READ | NK_MEMORY_FLAG_WRITE | NK_MEMORY_FLAG_RESERVE | NK_MEMORY_FLAG_COMMIT |
-					NK_MEMORY_FLAG_ANONYMOUS),
+			  flags(NK_MemoryFlag_Read | NK_MemoryFlag_Write | NK_MemoryFlag_Reserve | NK_MemoryFlag_Commit |
+					NK_MemoryFlag_Anonymous),
 			  mBlocks(nullptr) {
 		}
 
@@ -483,18 +483,18 @@ namespace nkentseu {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 			// Traduction des flags NKMemory vers protection Windows
 			DWORD protection = PAGE_NOACCESS;
-			if ((flags & NK_MEMORY_FLAG_READ) && (flags & NK_MEMORY_FLAG_WRITE)) {
+			if ((flags & NK_MemoryFlag_Read) && (flags & NK_MemoryFlag_Write)) {
 				protection = PAGE_READWRITE;
-			} else if (flags & NK_MEMORY_FLAG_READ) {
+			} else if (flags & NK_MemoryFlag_Read) {
 				protection = PAGE_READONLY;
-			} else if (flags & NK_MEMORY_FLAG_EXECUTE) {
+			} else if (flags & NK_MemoryFlag_Execute) {
 				protection = PAGE_EXECUTE_READWRITE;
 			}
 
 			// Combinaison des flags d'allocation
 			DWORD allocFlags = 0;
-			allocFlags |= (flags & NK_MEMORY_FLAG_RESERVE) ? MEM_RESERVE : 0;
-			allocFlags |= (flags & NK_MEMORY_FLAG_COMMIT) ? MEM_COMMIT : 0;
+			allocFlags |= (flags & NK_MemoryFlag_Reserve) ? MEM_RESERVE : 0;
+			allocFlags |= (flags & NK_MemoryFlag_Commit) ? MEM_COMMIT : 0;
 			if (allocFlags == 0) {
 				allocFlags = MEM_RESERVE | MEM_COMMIT; // Défaut : réserve + commit
 			}
@@ -504,11 +504,11 @@ namespace nkentseu {
 #elif defined(NKENTSEU_PLATFORM_POSIX)
 			// Traduction des flags vers protections POSIX
 			int protection = PROT_NONE;
-			if (flags & NK_MEMORY_FLAG_READ)
+			if (flags & NK_MemoryFlag_Read)
 				protection |= PROT_READ;
-			if (flags & NK_MEMORY_FLAG_WRITE)
+			if (flags & NK_MemoryFlag_Write)
 				protection |= PROT_WRITE;
-			if (flags & NK_MEMORY_FLAG_EXECUTE)
+			if (flags & NK_MemoryFlag_Execute)
 				protection |= PROT_EXEC;
 
 			int mapFlags = MAP_PRIVATE;

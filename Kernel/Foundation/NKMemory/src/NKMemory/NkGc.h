@@ -126,6 +126,7 @@ namespace nkentseu {
 				explicit NkGcTracer(NkGarbageCollector &gc) noexcept;
 
 				/**
+				 * @fn Mark
 				 * @brief Marque un objet comme atteint depuis les racines
 				 * @param object Pointeur vers l'objet à marquer (nullptr ignoré)
 				 * @note Idempotent : marquer plusieurs fois le même objet est sans effet
@@ -206,6 +207,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn Trace
 				 * @brief Déclare les références sortantes vers d'autres objets managés
 				 * @param tracer Interface pour notifier le GC des références
 				 * @note Par défaut : no-op (objet sans références sortantes)
@@ -222,6 +224,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn IsMarked
 				 * @brief Teste si l'objet a été marqué pendant la dernière collecte
 				 * @return true si marqué, false sinon
 				 * @note Utile pour debugging : ne pas utiliser pour la logique métier
@@ -302,6 +305,7 @@ namespace nkentseu {
 				explicit NkGcRoot(NkGcObject **slot = nullptr) noexcept;
 
 				/**
+				 * @fn Bind
 				 * @brief Met à jour le pointeur protégé par cette racine
 				 * @param slot Nouvelle adresse du pointeur à protéger
 				 * @note Utile quand le pointeur lui-même est déplacé (ex: réallocation de tableau)
@@ -309,6 +313,7 @@ namespace nkentseu {
 				void Bind(NkGcObject **slot) noexcept;
 
 				/**
+				 * @fn Slot
 				 * @brief Retourne l'adresse du pointeur protégé
 				 * @return Pointeur vers pointeur (NkGcObject**) ou nullptr si non bindé
 				 */
@@ -398,6 +403,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn SetAllocator
 				 * @brief Définit l'allocateur à utiliser pour les futures allocations
 				 * @param allocator Nouvel allocateur (nullptr = fallback vers défaut)
 				 * @note Thread-safe : acquiert le lock pour mise à jour
@@ -407,6 +413,7 @@ namespace nkentseu {
 				void SetAllocator(NkAllocator *allocator) noexcept;
 
 				/**
+				 * @fn GetAllocator
 				 * @brief Retourne l'allocateur actuellement configuré
 				 * @return Le pointeur vers l'allocateur configuré (non possédé par l'appelant).
 				 */
@@ -417,6 +424,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn RegisterObject
 				 * @brief Enregistre un objet managé dans le GC
 				 * @param object Pointeur vers l'objet à tracker (doit hériter de NkGcObject)
 				 * @note Thread-safe : acquiert le lock pour insertion dans la hash table
@@ -426,6 +434,7 @@ namespace nkentseu {
 				void RegisterObject(NkGcObject *object) noexcept;
 
 				/**
+				 * @fn UnregisterObject
 				 * @brief Désenregistre un objet managé du GC
 				 * @param object Pointeur vers l'objet à retirer du tracking
 				 * @note Thread-safe : acquiert le lock pour suppression de la hash table
@@ -435,6 +444,7 @@ namespace nkentseu {
 				void UnregisterObject(NkGcObject *object) noexcept;
 
 				/**
+				 * @fn AddRoot
 				 * @brief Ajoute une racine externe au GC
 				 * @param root Pointeur vers la racine à protéger
 				 * @note Thread-safe : acquiert le lock pour insertion dans la liste des racines
@@ -443,6 +453,7 @@ namespace nkentseu {
 				void AddRoot(NkGcRoot *root) noexcept;
 
 				/**
+				 * @fn RemoveRoot
 				 * @brief Retire une racine externe du GC
 				 * @param root Pointeur vers la racine à retirer
 				 * @note Thread-safe : acquiert le lock pour suppression de la liste des racines
@@ -455,6 +466,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn New
 				 * @brief Alloue et construit un objet managé de type T
 				 * @tparam T Type de l'objet (doit hériter publiquement de NkGcObject)
 				 * @tparam Args Types des arguments du constructeur de T
@@ -478,6 +490,7 @@ namespace nkentseu {
 				template <typename T, typename... Args> T *New(Args &&...args);
 
 				/**
+				 * @fn Delete
 				 * @brief Détruit et désenregistre un objet managé de type T
 				 * @tparam T Type de l'objet (doit hériter de NkGcObject)
 				 * @param object Pointeur vers l'objet à détruire (nullptr accepté, no-op)
@@ -489,6 +502,7 @@ namespace nkentseu {
 				template <typename T> void Delete(T *object) noexcept;
 
 				/**
+				 * @fn NewArray
 				 * @brief Alloue un tableau d'objets managés de type T
 				 * @tparam T Type des éléments (doit hériter de NkGcObject)
 				 * @param count Nombre d'éléments à allouer
@@ -500,6 +514,7 @@ namespace nkentseu {
 				template <typename T> T *NewArray(nk_size count);
 
 				/**
+				 * @fn DeleteArray
 				 * @brief Détruit un tableau d'objets managés de type T
 				 * @tparam T Type des éléments
 				 * @param objects Pointeur vers le tableau (nullptr accepté, no-op)
@@ -514,6 +529,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn Allocate
 				 * @brief Alloue de la mémoire brute via l'allocateur configuré
 				 * @param size Nombre d'octets à allouer
 				 * @param alignment Alignement requis (défaut: alignof(void*))
@@ -524,6 +540,7 @@ namespace nkentseu {
 				void *Allocate(nk_size size, nk_size alignment = alignof(void *)) noexcept;
 
 				/**
+				 * @fn Free
 				 * @brief Libère de la mémoire allouée via Allocate()
 				 * @param pointer Pointeur à libérer (nullptr accepté, no-op)
 				 * @note Délègue à l'allocateur configuré
@@ -536,6 +553,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn ContainsObject
 				 * @brief Teste si un objet est actuellement managé par ce GC
 				 * @param object Pointeur vers l'objet à tester
 				 * @return true si l'objet est enregistré, false sinon
@@ -546,6 +564,7 @@ namespace nkentseu {
 				nk_bool ContainsObject(const NkGcObject *object) const noexcept;
 
 				/**
+				 * @fn Collect
 				 * @brief Déclenche une collecte garbage (mark-and-sweep)
 				 * @note Thread-safe : acquiert le lock pour toute la durée de l'opération
 				 * @note Bloquant : tous les threads doivent attendre la fin de Collect()
@@ -558,6 +577,7 @@ namespace nkentseu {
 				void Collect() noexcept;
 
 				/**
+				 * @fn ObjectCount
 				 * @brief Retourne le nombre d'objets actuellement managés
 				 * @return Le nombre d'objets actuellement gérés par le ramasse-miettes.
 				 */

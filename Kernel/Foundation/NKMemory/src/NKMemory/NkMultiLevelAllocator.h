@@ -79,7 +79,7 @@ namespace nkentseu {
 		// SECTION 3 : STRUCTURE DE STATISTIQUES DÉTAILLÉES
 		// -------------------------------------------------------------------------
 		/**
-		 * @struct NkMultiLevelAllocator::Stats::PoolStats
+		 * @struct NkMultiLevelAllocatorStatsPool
 		 * @brief Statistiques pour un tier de pool individuel
 		 * @ingroup MemoryMultiLevel
 		 */
@@ -94,7 +94,7 @@ namespace nkentseu {
 		};
 
 		/**
-		 * @struct NkMultiLevelAllocator::Stats
+		 * @struct NkMultiLevelAllocatorStats
 		 * @brief Snapshot des statistiques globales de l'allocateur multi-niveaux
 		 * @ingroup MemoryMultiLevel
 		 *
@@ -110,6 +110,7 @@ namespace nkentseu {
 				nk_size largeBytes;		  ///< Total d'octets alloués via malloc
 
 				/**
+				 * @fn GetFragmentation
 				 * @brief Estime la fragmentation globale [0.0 - 1.0]
 				 * @return 0.0 = pas de fragmentation, 1.0 = fragmentation maximale
 				 * @note Formule : 1.0 - (used_bytes / total_capacity)
@@ -265,6 +266,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn GetStats
 				 * @brief Obtient un snapshot thread-safe des statistiques globales
 				 * @return Structure Stats avec les métriques par tier et globales
 				 * @note Thread-safe : acquiert un lock pour lecture cohérente des compteurs
@@ -274,6 +276,7 @@ namespace nkentseu {
 				[[nodiscard]] NkMultiLevelAllocatorStats GetStats() const noexcept;
 
 				/**
+				 * @fn DumpStats
 				 * @brief Dump formaté des statistiques pour debugging
 				 * @note Thread-safe : acquiert un lock pour lecture cohérente
 				 * @note Output vers NK_FOUNDATION_LOG_INFO (configurable)
@@ -299,10 +302,10 @@ namespace nkentseu {
 				 * @note Stocké dans l'header de dispatch pour deallocation correcte
 				 */
 				enum class NkAllocTier : nk_uint8 {
-					Tiny = 0,	///< Tier TINY : 1-64 bytes
-					Small = 1,	///< Tier SMALL : 65-1024 bytes
-					Medium = 2, ///< Tier MEDIUM : 1KB-1MB
-					Large = 3	///< Tier LARGE : >1MB (malloc direct)
+					NK_AllocTier_Tiny = 0,	///< Tier TINY : 1-64 bytes
+					NK_AllocTier_Small = 1,	///< Tier SMALL : 65-1024 bytes
+					NK_AllocTier_Medium = 2, ///< Tier MEDIUM : 1KB-1MB
+					NK_AllocTier_Large = 3	///< Tier LARGE : >1MB (malloc direct)
 				};
 
 			private:
@@ -379,6 +382,7 @@ namespace nkentseu {
 		// -------------------------------------------------------------------------
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkGetMultiLevelAllocator
 		 * @brief Retourne l'instance globale de l'allocateur multi-niveaux
 		 * @return Référence vers le singleton NkMultiLevelAllocator
 		 * @note Thread-safe à l'initialisation (Meyer's singleton, C++11+)

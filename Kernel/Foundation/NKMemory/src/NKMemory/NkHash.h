@@ -205,6 +205,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn Initialize
 				 * @brief Alloue et initialise la table de hachage
 				 * @param initialCapacity Capacité initiale souhaitée (arrondie à puissance de 2)
 				 * @param allocator Allocateur à utiliser (override du constructeur si fourni)
@@ -215,6 +216,7 @@ namespace nkentseu {
 				nk_bool Initialize(nk_size initialCapacity = 64u, NkAllocator *allocator = nullptr) noexcept;
 
 				/**
+				 * @fn Shutdown
 				 * @brief Libère toute la mémoire interne et réinitialise l'état
 				 * @note Safe : no-op si déjà shutdown ou non-initialisé
 				 * @note Après appel : IsInitialized() retourne false
@@ -226,6 +228,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn Reserve
 				 * @brief Réserve de la capacité pour au moins N éléments sans rehash
 				 * @param requestedCapacity Nombre minimum d'éléments à supporter
 				 * @return true si succès, false si échec d'allocation
@@ -235,6 +238,7 @@ namespace nkentseu {
 				nk_bool Reserve(nk_size requestedCapacity) noexcept;
 
 				/**
+				 * @fn Clear
 				 * @brief Supprime toutes les entrées mais conserve la capacité allouée
 				 * @note Plus rapide que Shutdown+Initialize si réutilisation prévue
 				 * @note Réinitialise Size() à 0 et le compteur de tombstones
@@ -246,6 +250,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn Insert
 				 * @brief Insère une clé dans le set (ignore les doublons)
 				 * @param key Pointeur à insérer (ne doit pas être nullptr ni tombstone)
 				 * @return true si inséré (nouveau), false si déjà présent ou erreur
@@ -255,6 +260,7 @@ namespace nkentseu {
 				nk_bool Insert(const void *key) noexcept;
 
 				/**
+				 * @fn Contains
 				 * @brief Teste si une clé est présente dans le set
 				 * @param key Pointeur à rechercher
 				 * @return true si trouvé, false sinon
@@ -264,6 +270,7 @@ namespace nkentseu {
 				nk_bool Contains(const void *key) const noexcept;
 
 				/**
+				 * @fn Erase
 				 * @brief Supprime une clé du set (marquage tombstone)
 				 * @param key Pointeur à supprimer
 				 * @return true si supprimé (était présent), false si absent
@@ -277,6 +284,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn IsInitialized
 				 * @brief Teste si la structure est initialisée (buffer alloué)
 				 * @return Vrai si le tableau des clés est alloué.
 				 */
@@ -285,6 +293,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Size
 				 * @brief Nombre d'éléments actuellement stockés
 				 * @return Le nombre d'éléments stockés.
 				 */
@@ -293,6 +302,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Capacity
 				 * @brief Capacité totale de la table (puissance de 2)
 				 * @return Le nombre de cases de la table (une puissance de 2, 0 avant l'allocation).
 				 */
@@ -301,6 +311,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn LoadFactor
 				 * @brief Ratio d'occupation actuel : Size() / Capacity()
 				 * @return Size() / Capacity(), ou 0 si la table n'est pas allouée.
 				 */
@@ -440,6 +451,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn Initialize
 				 * @brief Alloue la table. Sans effet (et vrai) si elle l'est déjà.
 				 * @param initialCapacity Capacité souhaitée, en entrées.
 				 * @param allocator       Allocateur à utiliser à la place de celui du constructeur ; nul : garder
@@ -449,6 +461,7 @@ namespace nkentseu {
 				nk_bool Initialize(nk_size initialCapacity = 64u, NkAllocator *allocator = nullptr) noexcept;
 
 				/**
+				 * @fn Shutdown
 				 * @brief Rend le tableau d'entrées à l'allocateur et remet la carte à vide (Initialize la relance).
 				 */
 				void Shutdown() noexcept;
@@ -458,6 +471,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn Reserve
 				 * @brief Garantit la place pour `requestedCapacity` entrées (initialise la carte si besoin).
 				 * @param requestedCapacity Nombre d'entrées voulu.
 				 * @return true si la place est là, false si l'allocation a échoué.
@@ -465,6 +479,7 @@ namespace nkentseu {
 				nk_bool Reserve(nk_size requestedCapacity) noexcept;
 
 				/**
+				 * @fn Clear
 				 * @brief Retire toutes les entrées et garde le tableau alloué (Size() revient à 0).
 				 */
 				void Clear() noexcept;
@@ -474,6 +489,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn Insert
 				 * @brief Insère ou met à jour une paire clé/valeur
 				 * @param key Clé à insérer/mettre à jour
 				 * @param value Valeur à associer
@@ -484,6 +500,7 @@ namespace nkentseu {
 				nk_bool Insert(const void *key, void *value) noexcept;
 
 				/**
+				 * @fn Find
 				 * @brief Recherche une valeur par clé
 				 * @param key Clé à rechercher
 				 * @return Pointeur vers la valeur si trouvée, nullptr sinon
@@ -495,6 +512,7 @@ namespace nkentseu {
 				void *Find(const void *key) const noexcept;
 
 				/**
+				 * @fn TryGet
 				 * @brief Recherche une valeur avec distinction explicite du résultat
 				 * @param key Clé à rechercher
 				 * @param outValue Pointeur vers pointeur pour recevoir la valeur
@@ -506,6 +524,7 @@ namespace nkentseu {
 				nk_bool TryGet(const void *key, void **outValue) const noexcept;
 
 				/**
+				 * @fn Contains
 				 * @brief Teste si une clé est présente (sans récupérer la valeur)
 				 * @param key Clé à tester
 				 * @return true si présente, false sinon
@@ -515,6 +534,7 @@ namespace nkentseu {
 				nk_bool Contains(const void *key) const noexcept;
 
 				/**
+				 * @fn Erase
 				 * @brief Supprime une entrée et optionnellement retourne sa valeur
 				 * @param key Clé à supprimer
 				 * @param outValue Optionnel : pointeur vers pointeur pour recevoir l'ancienne valeur
@@ -529,6 +549,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn IsInitialized
 				 * @brief Vrai si la table est allouée (après Initialize ou Reserve, avant Shutdown).
 				 * @return Vrai si le tableau des entrées est alloué.
 				 */
@@ -537,6 +558,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Size
 				 * @brief Nombre de paires clé/valeur présentes.
 				 * @return Le nombre de paires clé/valeur présentes.
 				 */
@@ -545,6 +567,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Capacity
 				 * @brief Nombre d'entrées du tableau (occupées, libres ou effacées).
 				 * @return Le nombre d'entrées du tableau, toutes catégories confondues.
 				 */
@@ -553,6 +576,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn LoadFactor
 				 * @brief Taux de remplissage Size() / Capacity(), entre 0 et 1 ; 0 si la table n'est pas allouée.
 				 * @return Size() / Capacity(), entre 0 et 1 ; 0 si la table n'est pas allouée.
 				 */
