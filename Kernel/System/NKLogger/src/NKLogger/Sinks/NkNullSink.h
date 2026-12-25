@@ -22,7 +22,8 @@
  * @brief Une destination nulle : elle accepte chaque ligne et ne l'écrit nulle part.
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/asynchrone.cpp
- * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkNullSink.md
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/sink_nul.cpp (les fragments de a_compiler/NkNullSink.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkNullSink.md (trace des fragments)
  */
 
 #pragma once

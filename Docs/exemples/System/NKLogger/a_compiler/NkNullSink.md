@@ -11,6 +11,14 @@ Il combine compatibilité API complète et overhead minimal garanti.
 
 ## Exemple 1 : Désactivation conditionnelle du logging en production
 
+**Compilés le 25/12/2026 : `../sink_nul.cpp`** (sortie vérifiée par `../sink_nul.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- gtest, `NKCore/NkConfig.h` (`core::Config::GetString/GetUint64`), `NKCore/NkBenchmark.h` (`NkBenchmark`), `<chrono>`, `<cassert>`, `printf` et `NkMemorySink` n'existent pas ou sont de la bibliothèque standard : un type de sink donné en paramètre, des compteurs d'appels, `NkPrintln`.
+- Exemple 2 : le composant du fragment gardait une référence `NkLogger& logger` jamais initialisée ; l'exemple la reçoit par le constructeur.
+- Exemples 3 et 6 : une durée par appel (« moins de 10 ns ») ne peut pas figurer dans une sortie comparée ; l'exemple vérifie à la place ce qui est stable (un million d'appels de `Log` sans effet, `GetFormatter()` rend `nullptr`, `GetPattern()` rend une chaîne vide).
+- `NkSinkPtr` existe bien (alias de `memory::NkSharedPtr<NkISink>`). Le `NkRotatingFileSink` de l'exemple 1 prend `(nom, tailleMax, nombreDeFichiers)`.
+
 ```cpp fragment
 #include <NKLogger/Sinks/NkNullSink.h>
 #include <NKLogger/Sinks/NkFileSink.h>

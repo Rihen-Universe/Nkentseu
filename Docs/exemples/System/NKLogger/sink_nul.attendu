@@ -1,0 +1,10 @@
+production : 1 sink, développement : 1 sink
+composant : 5 éléments traités, aucune sortie produite
+chemin critique : somme = 9999900000
+[INF] journal actif
+[INF] journal de nouveau actif
+type console : vrai sink
+type file : vrai sink
+type rotating : vrai sink
+type inconnu : sink nul
+sink nul : 1000000 appels de Log, formatteur nullptr : oui, motif vide : oui
