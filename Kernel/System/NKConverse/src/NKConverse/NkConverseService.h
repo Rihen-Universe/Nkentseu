@@ -26,13 +26,17 @@
 //       NkAITestEngine    une réponse FIXE, en morceaux : les bancs (aucun modèle chargé, aucune carte graphique) ;
 //       NkAIOllamaEngine   les modèles du magasin d'Ollama (moteur = ollama), relayés à Ollama par NkAIChat ;
 //       NkAICommandEngine nos modèles (moteur = nkinfer) : une commande réglée (`moteur.nkinfer = ` dans
-//                          reglages.txt, ou NK_IA_MOTEUR_NKINFER), lancée à chaque demande (NKBoltTrain --repondre).
+//                          reglages.txt, ou NK_IA_MOTEUR_NKINFER), lancée à chaque demande (NKBoltTrain --repondre) ;
+//                          (19/12/2026, ilyana-moteur-1) OU RÉSIDENTE (`moteur.nkinfer.resident = `, NKBoltTrain
+//                          --servir) : lancée une fois, elle GARDE le modèle chargé tant que le service vit.
 //     Un seul calcul à la fois (une carte graphique) ; les listes répondent pendant un calcul.
-//     PLUS TARD (après l'entraînement d'Ilyana, sur la carte) : un moteur NKInfer qui GARDE le modèle chargé.
 //
 // Contre-épreuves (NK_IA_MAGASIN_MUTATION) : service-garde-fichier (le fichier reste à l'arrêt), flux-entier (la
 // réponse d'essai en un seul morceau), pid-ignore (un pid mort passe pour vivant), sans-repli (pas de repli NKIa sans
-// service) ; chacune doit faire rougir tests/test_service.cpp.
+// service), resident-relance (le moteur résident relancé à chaque demande), resident-sans-reprise (un moteur résident
+// mort sans répondre n'est pas relancé), resident-debut-de-ligne (« NKR » cherché en tête de ligne seulement) ; chacune
+// doit faire rougir tests/test_service.cpp. (25/12/2026, ilyana-outils-1) resident-tue-relance (un moteur TUÉ entre deux
+// demandes est relancé en silence au lieu d'une erreur nommée) : doit faire rougir tests/test_resident_tue.cpp.
 // -----------------------------------------------------------------------------
 
 /**
@@ -341,6 +345,200 @@ namespace nkentseu::converse {
 			}
 	};
 
+	/// (19/12/2026, ilyana-moteur-1) LE PROCESSUS RÉSIDENT : une commande lancée UNE fois, reliée par deux tuyaux (son
+	/// entrée et sa sortie standard), gardée tant que son propriétaire vit. Le propriétaire meurt (ou Arreter) : l'entrée
+	/// du moteur se ferme et il s'arrête de lui-même ; l'objet job « tuer à la fermeture » le garantit même si le service
+	/// est tué. Seuls les deux bouts de tuyau passent à l'enfant (jamais les sockets du service). Windows seulement :
+	/// ailleurs Demarrer refuse, et la commande d'une demande sert comme avant.
+	class NkIaProcessusResident {
+		public:
+			NkIaProcessusResident() = default;
+			~NkIaProcessusResident() {
+				Arreter();
+			}
+			NkIaProcessusResident(const NkIaProcessusResident &) = delete;
+			NkIaProcessusResident &operator=(const NkIaProcessusResident &) = delete;
+
+			/// La ligne de commande du processus en marche (vide s'il n'y en a pas).
+			const NkString &Ligne() const {
+				return mLigne;
+			}
+			/// Combien de fois un processus a été lancé (les bancs : une seule fois pour plusieurs demandes).
+			uint32 Lancements() const {
+				return mLancements;
+			}
+			bool Vivant() const {
+#if defined(_WIN32)
+				return mProcessus && WaitForSingleObject(mProcessus, 0) == WAIT_TIMEOUT;
+#else
+				return false;
+#endif
+			}
+			/// (25/12/2026, ilyana-outils-1) Vrai si le processus lancé par Demarrer s'est arrêté SEUL depuis (tué, planté,
+			/// ou --inactif), sans qu'Arreter l'ait demandé ; `code` reçoit son code de sortie (0 : arrêt voulu, --inactif).
+			/// `attenteMs` : combien attendre sa fin (un processus qui tenait la carte finit lentement après sa mort).
+			bool ExitedOnItsOwn(uint32 &code, uint32 attenteMs = 0u) const {
+				code = 0u;
+#if defined(_WIN32)
+				DWORD c = 0;
+				if (!mProcessus || WaitForSingleObject(mProcessus, attenteMs) != WAIT_OBJECT_0 || !GetExitCodeProcess(mProcessus, &c))
+					return false;
+				code = static_cast<uint32>(c);
+				return true;
+#else
+				return false;
+#endif
+			}
+			bool Demarrer(const NkString &ligne, NkString &erreur) {
+				Arreter();
+#if defined(_WIN32)
+				SECURITY_ATTRIBUTES sa;
+				memset(&sa, 0, sizeof(sa));
+				sa.nLength = sizeof(sa);
+				sa.bInheritHandle = TRUE;
+				HANDLE entreeEnfant = nullptr, entree = nullptr, sortie = nullptr, sortieEnfant = nullptr;
+				if (!CreatePipe(&entreeEnfant, &entree, &sa, 0) || !CreatePipe(&sortie, &sortieEnfant, &sa, 0)) {
+					Fermer(entreeEnfant);
+					Fermer(entree);
+					erreur = NkString("tuyaux du moteur résident refusés par le système");
+					return false;
+				}
+				(void)SetHandleInformation(entree, HANDLE_FLAG_INHERIT, 0); // nos bouts restent à nous
+				(void)SetHandleInformation(sortie, HANDLE_FLAG_INHERIT, 0);
+				// Seuls les deux bouts de l'enfant passent : la liste d'héritage (sinon toute poignée héritable du service,
+				// ses sockets compris, vivrait aussi dans l'enfant).
+				HANDLE herites[2] = {entreeEnfant, sortieEnfant};
+				SIZE_T taille = 0;
+				(void)InitializeProcThreadAttributeList(nullptr, 1, 0, &taille);
+				uint8 *attributs = new uint8[taille > 0 ? taille : 1];
+				LPPROC_THREAD_ATTRIBUTE_LIST liste = reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(attributs);
+				bool ok = InitializeProcThreadAttributeList(liste, 1, 0, &taille) != 0;
+				ok = ok && UpdateProcThreadAttribute(liste, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, herites, sizeof(herites), nullptr,
+													 nullptr) != 0;
+				const int n = MultiByteToWideChar(CP_UTF8, 0, ligne.CStr(), -1, nullptr, 0);
+				wchar_t *w = new wchar_t[static_cast<usize>(n > 0 ? n : 1)];
+				w[0] = 0;
+				if (n > 0)
+					(void)MultiByteToWideChar(CP_UTF8, 0, ligne.CStr(), -1, w, n);
+				STARTUPINFOEXW si;
+				PROCESS_INFORMATION pi;
+				memset(&si, 0, sizeof(si));
+				memset(&pi, 0, sizeof(pi));
+				si.StartupInfo.cb = sizeof(si);
+				si.StartupInfo.dwFlags = STARTF_USESTDHANDLES;
+				si.StartupInfo.hStdInput = entreeEnfant;
+				si.StartupInfo.hStdOutput = sortieEnfant;
+				si.StartupInfo.hStdError = sortieEnfant;
+				si.lpAttributeList = liste;
+				// Suspendu le temps d'entrer dans le job : aucun instant où il pourrait survivre au service.
+				ok = ok && n > 0 &&
+					 CreateProcessW(nullptr, w, nullptr, nullptr, TRUE, CREATE_NO_WINDOW | CREATE_SUSPENDED | EXTENDED_STARTUPINFO_PRESENT,
+									nullptr, nullptr, &si.StartupInfo, &pi) != 0;
+				DeleteProcThreadAttributeList(liste);
+				delete[] attributs;
+				delete[] w;
+				Fermer(entreeEnfant);
+				Fermer(sortieEnfant);
+				if (!ok) {
+					Fermer(entree);
+					Fermer(sortie);
+					erreur = NkString("le moteur résident n'a pas pu être lancé : ") + ligne;
+					return false;
+				}
+				mJob = CreateJobObjectW(nullptr, nullptr);
+				if (mJob) {
+					JOBOBJECT_EXTENDED_LIMIT_INFORMATION li;
+					memset(&li, 0, sizeof(li));
+					li.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+					(void)SetInformationJobObject(mJob, JobObjectExtendedLimitInformation, &li, sizeof(li));
+					(void)AssignProcessToJobObject(mJob, pi.hProcess);
+				}
+				(void)ResumeThread(pi.hThread);
+				CloseHandle(pi.hThread);
+				mProcessus = pi.hProcess;
+				mEntree = entree;
+				mSortie = sortie;
+				mLigne = ligne;
+				mDebut = mFin = 0;
+				++mLancements;
+				return true;
+#else
+				(void)ligne;
+				erreur = NkString("moteur résident : Windows seulement pour l'instant");
+				return false;
+#endif
+			}
+			/// Écrit `texte` sur l'entrée du processus ; faux s'il ne la lit plus.
+			bool Ecrire(const NkString &texte) {
+#if defined(_WIN32)
+				const char *p = texte.CStr();
+				DWORD reste = static_cast<DWORD>(texte.Length());
+				while (mEntree && reste > 0) {
+					DWORD ecrits = 0;
+					if (!WriteFile(mEntree, p, reste, &ecrits, nullptr) || ecrits == 0)
+						return false;
+					p += ecrits;
+					reste -= ecrits;
+				}
+				return mEntree != nullptr;
+#else
+				(void)texte;
+				return false;
+#endif
+			}
+			/// Une ligne de sa sortie, sans son retour ; faux s'il s'est arrêté.
+			bool LireLigne(NkString &ligne) {
+				ligne = NkString();
+#if defined(_WIN32)
+				for (;;) {
+					if (mDebut >= mFin) {
+						DWORD lus = 0;
+						if (!mSortie || !ReadFile(mSortie, mTampon, static_cast<DWORD>(sizeof(mTampon)), &lus, nullptr) || lus == 0)
+							return false;
+						mDebut = 0;
+						mFin = static_cast<int32>(lus);
+					}
+					const char c = mTampon[mDebut++];
+					if (c == '\n')
+						return true;
+					if (c != '\r')
+						ligne.Append(c);
+				}
+#else
+				return false;
+#endif
+			}
+			/// Ferme son entrée (il s'arrête de lui-même), l'attend dix secondes, sinon l'arrête ; le job ferme le reste.
+			void Arreter() {
+#if defined(_WIN32)
+				Fermer(mEntree);
+				if (mProcessus) {
+					if (WaitForSingleObject(mProcessus, 10000) == WAIT_TIMEOUT)
+						(void)TerminateProcess(mProcessus, 1); // c'est NOTRE enfant : lancé par Demarrer
+					Fermer(mProcessus);
+				}
+				Fermer(mSortie);
+				Fermer(mJob);
+#endif
+				mLigne = NkString();
+				mDebut = mFin = 0;
+			}
+
+		private:
+#if defined(_WIN32)
+			static void Fermer(HANDLE &h) {
+				if (h)
+					CloseHandle(h);
+				h = nullptr;
+			}
+			HANDLE mProcessus = nullptr, mJob = nullptr, mEntree = nullptr, mSortie = nullptr;
+#endif
+			NkString mLigne;
+			char mTampon[4096] = {};
+			int32 mDebut = 0, mFin = 0;
+			uint32 mLancements = 0;
+	};
+
 	/**
 	 * @class NkAICommandEngine
 	 * @brief Moteur par commande : nos modèles (moteur = nkinfer aujourd'hui) calculés par un programme lancé à chaque
@@ -349,11 +547,17 @@ namespace nkentseu::converse {
 	 * @note Explication longue (gabarit, trous, formats « texte » et « questions ») :
 	 *       Docs/reference/fr/NKConverse/NkAICommandEngine.md.
 	 */
+	/// (19/12/2026, ilyana-moteur-1) LE MODE RÉSIDENT (format « questions » seulement) : `resident`, sinon
+	///   NK_IA_MOTEUR_<MOTEUR>_RESIDENT, sinon `moteur.<moteur>.resident = ` : une commande (trous {poids}, {adaptateur},
+	///   {modele}, {contexte}) lancée UNE fois (NKBoltTrain --servir), qui garde le modèle chargé tant que le service vit.
+	///   Chaque demande lui part en une ligne « @<tokens> 1 | fr | discuter | ... » ; elle rend « NKR 1| <réponse> » ou
+	///   « NKE <raison> ». Un autre modèle demandé : l'ancien moteur s'arrête, le nouveau démarre.
 	class NkAICommandEngine final : public NkAIEngine {
 		public:
 			NkString engine = NkString("nkinfer");
 			NkString commandTemplate;
 			NkString format;
+			NkString resident;
 
 			/**
 			 * @fn Setting
@@ -374,7 +578,11 @@ namespace nkentseu::converse {
 					e.Append("_");
 					e.Append(suffix);
 					r.Append(".");
-					r.Append(suffix);
+					// (19/12/2026) La clé de reglages.txt en minuscules (« moteur.nkinfer.format = », comme
+					// le dit la documentation) : « FORMAT » tel quel ne trouvait jamais la ligne, et le format retombait sur
+					// « texte ».
+					for (const char *s = suffix; *s; ++s)
+						r.Append((*s >= 'A' && *s <= 'Z') ? static_cast<char>(*s - 'A' + 'a') : *s);
 				}
 				const char *v = env::GetEnvVar(e.CStr());
 				if (v && *v)
@@ -401,11 +609,21 @@ namespace nkentseu::converse {
 				const NkString f = Setting("FORMAT");
 				return f.Empty() ? NkString("texte") : f;
 			}
+			/// La commande du moteur résident, vide sans mode résident (ou hors du format « questions »).
+			NkString Resident() const {
+				if (Format() != "questions")
+					return NkString();
+				return resident.Empty() ? Setting("RESIDENT") : resident;
+			}
+			/// Le processus résident (les bancs : combien de lancements, est-il vivant).
+			const NkIaProcessusResident &Processus() const {
+				return mResident;
+			}
 			const char *Name() const override {
 				return "commande";
 			}
 			bool Knows(const NkAIModel &m) const override {
-				return m.engine == engine && !Template().Empty();
+				return m.engine == engine && (!Template().Empty() || !Resident().Empty());
 			}
 
 			/**
@@ -496,6 +714,15 @@ namespace nkentseu::converse {
 					if (const NkAIModelFile *bp = ms[static_cast<usize>(b)].File("poids"))
 						weights = bp->resolved;
 				}
+				const NkString contexte = FormatInteger(d.context > 0 ? d.context : (m.context > 0 ? m.context : 4096));
+				NkString r = Resident();
+				if (!r.Empty()) {
+					Fill(r, "{poids}", weights);
+					Fill(r, "{adaptateur}", adapter);
+					Fill(r, "{modele}", m.FullName());
+					Fill(r, "{contexte}", contexte);
+					return GenererResident(r, d, onChunk, error);
+				}
 				NkString g = Template();
 				if (g.Empty()) {
 					error = NkString("aucune commande pour le moteur « ") + engine + " » (moteur." + engine +
@@ -506,7 +733,7 @@ namespace nkentseu::converse {
 				Fill(g, "{adaptateur}", adapter);
 				Fill(g, "{modele}", m.FullName());
 				Fill(g, "{tokens}", FormatInteger(d.tokens > 0 ? d.tokens : 256));
-				Fill(g, "{contexte}", FormatInteger(d.context > 0 ? d.context : (m.context > 0 ? m.context : 4096)));
+				Fill(g, "{contexte}", contexte);
 				const bool questions = Format() == "questions";
 				NkConverseRequest req;
 				req.prompt = questions ? Questions(d) : Transcription(d);
@@ -530,6 +757,76 @@ namespace nkentseu::converse {
 				}
 				(void)onChunk(text);
 				return true;
+			}
+
+		private:
+			NkIaProcessusResident mResident;
+
+			/// Une demande au moteur résident `ligne` (lancé s'il ne vit pas, relancé si la commande a changé). Le moteur
+			/// peut s'être arrêté de lui-même (--inactif : il rend la carte) juste avant la demande : s'il meurt sans rien
+			/// répondre, il est relancé UNE fois et la demande lui est redonnée.
+			bool GenererResident(const NkString &ligne, const NkAIServiceRequest &d, const NkAIOnChunk &sur, NkString &erreur) {
+				using namespace servicedetail;
+				if (IsMutated("resident-relance")) // contre-épreuve : un lancement par demande, comme avant
+					mResident.Arreter();
+				const NkString demande = NkString("@") + FormatInteger(d.tokens > 0 ? d.tokens : 256) + " " + Questions(d);
+				const int32 essais = IsMutated("resident-sans-reprise") ? 1 : 2; // contre-épreuve : aucune reprise
+				// (25/12/2026, ilyana-outils-1) LE MOTEUR TUÉ ENTRE DEUX DEMANDES. Arrêté seul avec un code NON NUL (tué,
+				// planté), il n'est plus relancé en silence : CETTE demande reçoit une erreur nommée, tout de suite, et la
+				// suivante le relance. Le code 0 (--inactif : il a rendu la carte) garde la relance silencieuse d'avant.
+				// Contre-épreuve : resident-tue-relance (la relance silencieuse, aussi pour un moteur tué).
+				uint32 code = 0u;
+				if (ligne == mResident.Ligne() && mResident.ExitedOnItsOwn(code) && code != 0u && !IsMutated("resident-tue-relance")) {
+					mResident.Arreter();
+					erreur = NkString("le moteur résident « ") + engine + " » s'est arrêté (code " + FormatInteger(static_cast<int64>(code)) +
+							 ") depuis la demande précédente : tué ou planté ; il sera relancé à la prochaine demande";
+					return false;
+				}
+				for (int32 essai = 0; essai < essais; ++essai) {
+					if ((!mResident.Vivant() || mResident.Ligne() != ligne) && !mResident.Demarrer(ligne, erreur))
+						return false;
+					NkString l;
+					const bool ecrit = mResident.Ecrire(demande);
+					while (ecrit && mResident.LireLigne(l)) {
+						// Cherchées DANS la ligne : le journal du moteur passe par un autre tampon et peut laisser un début
+						// de ligne devant (vu le 19/12 : « [INF] [defréponse : ... »).
+						NkString::SizeType r = l.Find("NKR "), e = l.Find("NKE ");
+						if (IsMutated("resident-debut-de-ligne")) { // contre-épreuve : en tête de ligne seulement
+							r = l.StartsWith("NKR ") ? 0 : NkString::npos;
+							e = l.StartsWith("NKE ") ? 0 : NkString::npos;
+						}
+						if (r != NkString::npos) {
+							const NkString texte = ReadQuestions(l.SubStr(r + 4));
+							if (texte.Empty()) {
+								erreur = NkString("le moteur « ") + engine + " » a rendu une réponse vide";
+								return false;
+							}
+							(void)sur(texte);
+							return true;
+						}
+						if (e != NkString::npos) {
+							erreur = NkString("le moteur résident « ") + engine + " » : " + l.SubStr(e + 4);
+							if (!mResident.Vivant())
+								mResident.Arreter();
+							return false;
+						}
+						// toute autre ligne est son journal (chargement, temps) : ignorée
+					}
+					// (25/12/2026, ilyana-outils-1) MORT PENDANT LA DEMANDE. Un moteur tué juste avant (il tenait la carte et
+					// finissait encore) meurt ici, sans répondre : avec un code non nul, c'est la même erreur nommée qu'en
+					// tête ; la relance silencieuse reste pour le code 0 (--inactif). Mesuré au banc réel du 25/12 05:02 :
+					// tué 1 s avant la question, il avait été relancé en silence.
+					uint32 fin = 0u;
+					if (mResident.ExitedOnItsOwn(fin, 3000u) && fin != 0u && !IsMutated("resident-tue-relance")) {
+						mResident.Arreter();
+						erreur = NkString("le moteur résident « ") + engine + " » s'est arrêté (code " + FormatInteger(static_cast<int64>(fin)) +
+								 ") pendant la demande : tué ou planté ; il sera relancé à la prochaine demande";
+						return false;
+					}
+					mResident.Arreter(); // mort sans répondre : relancé au tour suivant
+				}
+				erreur = NkString("le moteur résident « ") + engine + " » s'est arrêté avant de répondre : " + ligne;
+				return false;
 			}
 	};
 

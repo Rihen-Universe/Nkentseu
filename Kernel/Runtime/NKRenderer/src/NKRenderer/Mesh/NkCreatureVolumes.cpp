@@ -120,6 +120,65 @@ namespace nkentseu {
 				return e && e[0] == '1';
 			}
 
+			// (lot 13, creature-2) LA DIRECTION DE POUSSEE PAR LA NORMALE DE LA PEAU, levier de
+			// mesure NK_G3_DIRECTION_PEAU : 0 ou absent : la radiale de la capsule la plus proche
+			// (le defaut, lot 2) ; 1 : les sommets de JONCTION (bout d'un os qui porte deux enfants
+			// ou plus : le cube et les ponts) suivent la normale de la peau de base (moyenne des
+			// faces) ; 3 : la jonction et les anneaux 0 et 1 de ses enfants ; 2 : tous les sommets.
+			// MESURE (lot 13, 24/12, sous le raccord compense) : =1 / =3 / =2 : garrot du muscle
+			// 70,7 -> 172,6 / 172,8 / 172,8 et 15 auto-intersections (« cou x cou ») : a la jonction
+			// la normale de la peau pointe le long d'un os enfant, le rayon traverse le muscle de cet
+			// os dans sa longueur. REFUTE, le levier reste ETEINT (la radiale de capsule, perpendiculaire
+			// a l'os, sort vite de l'ellipsoide : c'est sa raison d'etre).
+			uint32 DirectionPeau() {
+				const char *e = env::GetEnvVar("NK_G3_DIRECTION_PEAU");
+				if (!e || e[0] < '1' || e[0] > '3') {
+					return 0u;
+				}
+				return (uint32)(e[0] - '0');
+			}
+
+			bool MemeNom(const char *a, const char *b);  // plus bas : deux noms d'os egaux
+
+			// (lot 13) Le marquage des sommets qui suivent la normale de la peau (voir
+			// DirectionPeau) : 1 si le sommet est concerne par le mode.
+			void MarquerDirectionPeau(const NkR32Document &doc, const NkR32Peau &peau, uint32 mode, NkVector<uint8> &marque) {
+				const uint32 nv = peau.maillage.VertCount();
+				const uint32 nOs = (uint32)doc.os.Size();
+				marque.Resize(nv);
+				NkVector<uint32> nEnf;
+				NkVector<int32> parent;
+				nEnf.Resize(nOs);
+				parent.Resize(nOs);
+				for (uint32 o = 0u; o < nOs; ++o) {
+					nEnf[o] = 0u;
+					parent[o] = -1;
+				}
+				for (uint32 c = 0u; c < nOs; ++c) {
+					for (uint32 o = 0u; o < nOs; ++o) {
+						if (doc.os[c].parent[0] && MemeNom(doc.os[c].parent, doc.os[o].nom)) {
+							++nEnf[o];
+							parent[c] = (int32)o;
+						}
+					}
+				}
+				for (uint32 v = 0u; v < nv; ++v) {
+					const NkR32AdresseSommet &a = peau.sommets[v];
+					const bool jonction = a.lieu == NkR32Lieu::NK_R32Lieu_Bout_Fin && a.os < nOs && nEnf[a.os] >= 2u;
+					const bool enfantProche = a.lieu == NkR32Lieu::NK_R32Lieu_Tube && a.os < nOs && parent[a.os] >= 0 &&
+											  nEnf[(uint32)parent[a.os]] >= 2u && a.anneau <= 1;
+					uint8 x = 0u;
+					if (mode == 2u) {
+						x = 1u;
+					} else if (mode == 1u) {
+						x = jonction ? 1u : 0u;
+					} else if (mode == 3u) {
+						x = (jonction || enfantProche) ? 1u : 0u;
+					}
+					marque[v] = x;
+				}
+			}
+
 			bool MemeNom(const char *a, const char *b) {
 				uint32 i = 0u;
 				while (a[i] && a[i] == b[i]) {
@@ -432,6 +491,12 @@ namespace nkentseu {
 			}
 			NkVector<NkVec3f> cibles;
 			cibles.Resize(nv);
+			// (lot 13) le levier de la direction (eteint par defaut).
+			const uint32 modeDirection = DirectionPeau();
+			NkVector<uint8> marqueDirection;
+			if (modeDirection != 0u) {
+				MarquerDirectionPeau(doc, peau, modeDirection, marqueDirection);
+			}
 			for (uint32 v = 0u; v < nv; ++v) {
 				const NkVec3f p = m.verts[v].pos;
 				cibles[v] = p;
@@ -498,6 +563,11 @@ namespace nkentseu {
 					if (Norme(somme) > 1e-6f) {
 						n = Unitaire(somme);
 					}
+				}
+				// (lot 13) le levier NK_G3_DIRECTION_PEAU : la normale de la peau de base pour les
+				// sommets marques (voir DirectionPeau) ; le repli reste la radiale si elle est nulle.
+				if (modeDirection != 0u && marqueDirection[v] && Norme(normales[v]) > 1e-12f) {
+					n = Unitaire(normales[v]);
 				}
 				if (mute == 2u) {
 					// Contre-epreuve 2 : au point le plus proche de l'ellipsoide, sans union lisse.

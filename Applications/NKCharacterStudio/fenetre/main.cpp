@@ -2,7 +2,7 @@
 // @File    Applications/NKCharacterStudio/fenetre/main.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
-// LA FENETRE DE NKCHARACTER STUDIO (24/12/2026, nkavatar-createur-1)
+// LA FENETRE DE NKCHARACTER STUDIO (24/12/2026)
 //
 // Rodolf a lance NKCharacterStudio.exe le 24/12 : une ligne de commande, aucune fenetre. Cette application est la
 // fenetre : la coquille du kit (NKEditorKit : panneaux ancrables, menus, palette, theme), une vue 3D du personnage
@@ -61,6 +61,11 @@ namespace {
 		int32 modeBoite = 0; ///< 1 ouvrir, 2 enregistrer sous, 3 exporter le maillage
 		int32 image = 0;
 		char message[300] = {0};
+		/// (24/12) les cheveux, et la version du corps sur laquelle ils ont pousse
+		studio::NkCsfCheveux cheveux;
+		uint32 corpsCheveux = 0xFFFFFFFFu;
+		/// (24/12) le dernier nombre de segments de meches dit au journal (C10 du banc des cheveux)
+		uint32 segmentsDits = 0xFFFFFFFFu;
 	};
 
 	Etat *gEtat = nullptr;
@@ -125,10 +130,20 @@ namespace {
 		} else
 			NkSnprintf(l, sizeof(l), "ECHEC a l'ouverture de %s : %s", chemin, pq);
 		Dire(E, l);
+		// (24/12) la ligne « cheveux » du personnage (style aucun si elle manque) ; la pousse se fait a l'image suivante
+		if (E.perso.pret) {
+			char pc[300] = {0};
+			E.cheveux.LireDepuis(E.perso.perso, pc, sizeof(pc));
+			E.corpsCheveux = 0xFFFFFFFFu;
+			NkSnprintf(l, sizeof(l), "cheveux lus : %s%s%s", studio::NkCsfCheveux::NomStyle(E.cheveux.style),
+					   pc[0] ? " ; " : "", pc);
+			Dire(E, l);
+		}
 	}
 
 	void EnregistrerSous(Etat &E, const char *chemin) {
 		char pq[512] = {0}, l[900];
+		E.cheveux.EcrireDans(E.perso.perso); // (24/12) la ligne « cheveux » part avec le personnage
 		if (E.perso.Enregistrer(chemin, pq, sizeof(pq)))
 			NkSnprintf(l, sizeof(l), "enregistre %s", chemin);
 		else
@@ -223,6 +238,18 @@ namespace {
 	bool Resoudre(const char *nom, float32 &x, float32 &y) {
 		if (!gEtat)
 			return false;
+		// (24/12) « @vue_corps », « @vue_visage », « @vue_profil » : les trois boutons de cadrage (NkCsfVue3D::OnUI les
+		// pose a a.x + 10 + 78 i, a.y + 10, 72 x 24)
+		if (gEtat->vue && (Egal(nom, "vue_corps") || Egal(nom, "vue_visage") || Egal(nom, "vue_profil"))) {
+			const nkgui::NkRect &z = gEtat->vue->zone;
+			if (z.w <= 0.f)
+				return false;
+			const float32 i = Egal(nom, "vue_corps") ? 0.f : (Egal(nom, "vue_visage") ? 1.f : 2.f);
+			x = z.x + 10.f + 78.f * i + 36.f;
+			y = z.y + 22.f;
+			NkPrintfSortie("[fenetre] point @%s -> (%.1f, %.1f)\n", nom, (float64)x, (float64)y);
+			return true;
+		}
 		if (gEtat->vue && (Egal(nom, "vue") || Egal(nom, "vue_d"))) {
 			const nkgui::NkRect &z = gEtat->vue->zone;
 			if (z.w <= 0.f)
@@ -253,6 +280,33 @@ namespace {
 			NkPrintfOutput("[fenetre] point @%s -> (%.1f, %.1f)\n", nom, (float64)x, (float64)y);
 			return true;
 		}
+		// (24/12) les cheveux : « @s_<style> » (la ligne du style, par son nom de fichier : crepue, bouclee...) et
+		// « @h_<reglage>[_g|_d] » (longueur, eumelanine, pheomelanine ; la poignee, 5 % ou 95 % de la piste)
+		if (gEtat->reglages && (nom[0] == 's' || nom[0] == 'h') && nom[1] == '_') {
+			char id[64];
+			usize k = 0u;
+			while (nom[2 + k] && k + 1u < sizeof(id)) {
+				id[k] = nom[2 + k];
+				++k;
+			}
+			id[k] = 0;
+			bool ok = false;
+			if (nom[0] == 's') {
+				for (uint32 s = 0u; s < studio::NkCsfCheveux::kNbStyles && !ok; ++s)
+					if (Egal(id, studio::NkCsfCheveux::NomStyle(s)))
+						ok = gEtat->reglages->PointStyle(s, x, y);
+			} else {
+				float32 part = -1.f;
+				if (k > 2u && id[k - 2u] == '_' && (id[k - 1u] == 'g' || id[k - 1u] == 'd')) {
+					part = id[k - 1u] == 'g' ? 0.05f : 0.95f;
+					id[k - 2u] = 0;
+				}
+				ok = gEtat->reglages->PointCheveux(id, part, x, y);
+			}
+			if (ok)
+				NkPrintfSortie("[fenetre] point @%s -> (%.1f, %.1f)\n", nom, (float64)x, (float64)y);
+			return ok;
+		}
 		return false;
 	}
 
@@ -272,11 +326,51 @@ namespace {
 				NkSnprintf(l, sizeof(l), "ECHEC de la reconstruction : %s", pq);
 			Dire(E, l);
 		}
+		// (24/12) LES CHEVEUX : le style clique, puis la pousse sur le corps courant quand un reglage
+		// des cheveux ou le corps a change. Pas pendant un glisser (un curseur tenu) : la pousse coute plus qu'une
+		// reconstruction du corps ; elle se fait au relachement.
+		if (E.reglages && E.reglages->styleDemande != 0xFFFFFFFFu) {
+			char pq[300] = {0}, l[400];
+			const uint32 s = E.reglages->styleDemande;
+			E.reglages->styleDemande = 0xFFFFFFFFu;
+			if (E.cheveux.Choisir(s, pq, sizeof(pq)))
+				NkSnprintf(l, sizeof(l), "style de cheveux : %s", studio::NkCsfCheveux::NomStyle(s));
+			else
+				NkSnprintf(l, sizeof(l), "ECHEC du style de cheveux : %s", pq);
+			Dire(E, l);
+		}
+		const bool tenu = ec.Ui().activeId != nkgui::NKGUI_ID_NONE;
+		if (!tenu && E.perso.pret && (E.cheveux.sale || (E.cheveux.style != 0u && E.corpsCheveux != E.perso.version))) {
+			char pq[300] = {0}, l[500];
+			E.corpsCheveux = E.perso.version;
+			if (E.cheveux.Pousser(E.perso.maillage, pq, sizeof(pq)))
+				NkSnprintf(l, sizeof(l), "cheveux %s : %u meches, %u points, en %.0f ms (corps v%u)",
+						   studio::NkCsfCheveux::NomStyle(E.cheveux.style), E.cheveux.meches.NbMeches(),
+						   (uint32)(E.cheveux.meches.points.Size() / 3u), (float64)E.cheveux.dureeMs, E.perso.version);
+			else
+				NkSnprintf(l, sizeof(l), "ECHEC de la pousse des cheveux : %s", pq);
+			Dire(E, l);
+		}
+		// (24/12 vers 09 h) ce que la vue envoie au dessin, au journal seulement (le message affiche ne change pas) :
+		// le banc verifie que les sommets restent sous la capacite des tampons de NKCanvas (C10)
+		if (E.vue && E.vue->segmentsPeints != E.segmentsDits) {
+			E.segmentsDits = E.vue->segmentsPeints;
+			NkPrintfSortie("[fenetre] image %d : vue : %u segments dessines, %u sommets du corps\n", E.image,
+						   E.vue->segmentsPeints, (uint32)E.perso.maillage.p.Size());
+		}
 		static NkEditorScriptEvenements sScript;
 		sScript.Tick();
 		char ch[400];
 		if (EntreeImage(env::GetEnvVar("NK_CS_MAILLAGE"), E.image, ch, sizeof(ch)))
 			Exporter(E, ch);
+		// (24/12) les cheveux courants au format .nkmeches (le meme ecrivain que NKCsCreateur --meches)
+		if (EntreeImage(env::GetEnvVar("NK_CS_MECHES"), E.image, ch, sizeof(ch))) {
+			char l[600];
+			NkSnprintf(l, sizeof(l), "%s %s (%u meches)",
+					   studio::NkCsEcrireMeches(ch, E.cheveux.meches) ? "meches ecrites" : "ECHEC : meches non ecrites", ch,
+					   E.cheveux.meches.NbMeches());
+			Dire(E, l);
+		}
 		if (EntreeImage(env::GetEnvVar("NK_CS_ENREGISTRER"), E.image, ch, sizeof(ch)))
 			EnregistrerSous(E, ch);
 		if (EntreeImage(env::GetEnvVar("NK_CS_RECHARGER"), E.image, ch, sizeof(ch)))
@@ -298,7 +392,7 @@ namespace {
 		}
 	}
 
-	/// (24/12, nkavatar-createur-2) LANCEE PAR UN DOUBLE-CLIC. Les chemins des donnees (le personnage livre, le
+	/// (24/12) LANCEE PAR UN DOUBLE-CLIC. Les chemins des donnees (le personnage livre, le
 	/// studio.nkparams qu'il cite) sont relatifs a la racine `Nkentseu\`. Lancee depuis l'explorateur, le dossier courant
 	/// est celui de l'exe (Build/Bin/Release-Windows/NKCharacterStudioFenetre) : rien ne s'ouvrait. Si le personnage livre
 	/// n'est pas vu depuis le dossier courant, on remonte depuis le dossier de l'exe (8 niveaux au plus) jusqu'au dossier
@@ -345,6 +439,8 @@ int nkmain(const NkEntryState &state) {
 	static studio::NkCsfReglages reglages(&E.perso);
 	E.vue = &vue;
 	E.reglages = &reglages;
+	vue.cheveux = &E.cheveux; // (24/12) les cheveux, dessines par la vue, regles dans les reglages
+	reglages.cheveux = &E.cheveux;
 	shell->AddPanel(&vue);
 	shell->AddPanel(&reglages);
 

@@ -2,8 +2,9 @@
 
 (French version: `LISEZMOI.md`.)
 
-For Windows x86_64 (clang 18 and libc++, the NKCode compiler, llvm-mingw) and for macOS (Apple's compiler, libc++;
-Apple silicon and Intel Macs, see "On a Mac"), in Debug and Release.
+For Windows x86_64 (clang 18 and libc++, the NKCode compiler, llvm-mingw), for macOS (Apple's compiler, libc++;
+Apple silicon and Intel Macs, see "On a Mac") and for Linux x86_64 (clang and the system libstdc++, see "On Linux"),
+in Debug and Release.
 NKXR opens an XR session, gives the pose of the head and of each eye, and submits the images to the headset. Without
 a headset, it starts in **simulator** mode (a virtual head): everything builds and runs on an ordinary computer.
 
@@ -64,7 +65,9 @@ Do not write `dependson(["NKCore"])`: the modules are the libraries of the kit, 
 ## What the kit needs
 
 On Windows: the NKCode compiler (clang 18, libc++) or llvm-mingw 18, and Jenga 2.12.0 or later: the one in NKCode
-1.7.2. On a Mac: macOS 12 or newer, Xcode's tools and Jenga 2.12.1 or later (see "On a Mac").
+1.7.2. On a Mac: macOS 12 or newer, Xcode's tools and Jenga 2.12.1 or later (see "On a Mac"). On Linux: x86_64,
+glibc 2.35 or newer (Ubuntu 22.04 or newer), clang or gcc, a few packages and Jenga 2.12.1 or later (see "On
+Linux").
 
 ## On a Mac (macOS 12 or newer)
 
@@ -83,3 +86,30 @@ Mac, VR runs in the simulator, without a headset**: `NK_XR_BACKEND=openxr` is re
 
 Tested on GitHub's machines with this kit alone and the published Jenga: a VR project written from scratch (built,
 run, the image of both eyes checked: the gap between the eyes shows).
+
+## On Linux (x86_64)
+
+**Limit: this Linux kit was tested on GitHub's Ubuntu 22.04 and 24.04 machines, not yet on a learner's computer. On
+Linux, VR runs in the simulator, without a headset**: `NK_XR_BACKEND=openxr` is refused there with the message
+"Backend OpenXR non porté sur cette plateforme" (the program says so, it does not crash).
+
+- The archive: `NKXR-{VERSION}-linux-x86_64-...zip`, for a 64-bit Linux with glibc 2.35 or newer (Ubuntu 22.04 or
+  newer; only Ubuntu was tested).
+- System packages, once, in a terminal (Ubuntu, Debian, Mint):
+
+```text
+sudo apt update
+sudo apt install clang python3 git unzip libx11-dev libxrandr-dev libxext-dev libgl1-mesa-dev libasound2-dev
+```
+
+- Jenga 2.12.1 or later: `git clone --branch v2.12.1 https://github.com/Rihen-Universe/Jenga ~/Jenga`, then
+  `export PYTHONPATH=~/Jenga`; the command is `python3 -m Jenga` (or `alias jenga="python3 -m Jenga"`). The R3D
+  kit README (section 9) says it step by step.
+- The `NKXR` folder in `MonProjet/Kits/`, or once for all your projects in `~/.jenga/kits/`. The `MonProjet.jenga`
+  above does not change. Then `jenga build` and `jenga run`. gcc works too: alone, Jenga takes it; with clang,
+  `jenga build --toolchain host-gcc`.
+- The simulator runs even without a window: each eye's pose and field of view come from `LocateViews`, as with a
+  headset.
+
+Tested on GitHub's Ubuntu machines with this kit alone, the packages above and the published Jenga: a VR project
+written from scratch (built, run, the image of both eyes checked: the gap between the eyes shows).

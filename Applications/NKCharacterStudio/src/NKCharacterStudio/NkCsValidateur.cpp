@@ -1263,6 +1263,256 @@ namespace nkentseu {
 				return v / 6.0;
 			}
 
+			/// (25/12/2026, criteres_tissu.json) L'angle de la rotation de m autour de l'axe unitaire a (radians, signe de
+			/// Rodrigues) : cos = (trace - 1) / 2, sin = la partie antisymetrique projetee sur a. 0 pour l'identite.
+			float64 AngleAutour(const Rigide &m, const V3 &a) {
+				const float64 c = 0.5 * (m.r[0] + m.r[4] + m.r[8] - 1.0);
+				const float64 s = 0.5 * ((m.r[7] - m.r[5]) * a.x + (m.r[2] - m.r[6]) * a.y + (m.r[3] - m.r[1]) * a.z);
+				return math::NkAtan2(s, c);
+			}
+
+			/// (25/12/2026, criteres_tissu.json) Le tas binaire de Dijkstra : (distance, sommet), le plus proche en tete.
+			struct TasTissu {
+					NkVector<float64> d;
+					NkVector<uint32> s;
+					void Vider() {
+						d.Clear();
+						s.Clear();
+					}
+					bool Vide() const {
+						return d.Size() == 0u;
+					}
+					void Pousser(float64 dist, uint32 som) {
+						d.PushBack(dist);
+						s.PushBack(som);
+						usize i = d.Size() - 1u;
+						while (i > 0u) {
+							const usize p = (i - 1u) / 2u;
+							if (d[p] <= d[i])
+								break;
+							const float64 td = d[p];
+							d[p] = d[i];
+							d[i] = td;
+							const uint32 ts = s[p];
+							s[p] = s[i];
+							s[i] = ts;
+							i = p;
+						}
+					}
+					void Tirer(float64 &dist, uint32 &som) {
+						dist = d[0];
+						som = s[0];
+						const usize n = d.Size() - 1u;
+						d[0] = d[n];
+						s[0] = s[n];
+						d.PopBack();
+						s.PopBack();
+						usize i = 0u;
+						for (;;) {
+							const usize g = 2u * i + 1u, r = g + 1u;
+							usize m = i;
+							if (g < n && d[g] < d[m])
+								m = g;
+							if (r < n && d[r] < d[m])
+								m = r;
+							if (m == i)
+								break;
+							const float64 td = d[m];
+							d[m] = d[i];
+							d[i] = td;
+							const uint32 ts = s[m];
+							s[m] = s[i];
+							s[i] = ts;
+							i = m;
+						}
+					}
+			};
+
+			/// (25/12/2026, criteres_tissu.json ; emulateur emul_tissu.py) LE TISSU INCOMPRESSIBLE. alpha[v] : l'angle dont la
+			/// pose fait tourner le sommet v autour de `axe` (ses poids fois l'angle de chaque os). Autour de l'axe, l'angle
+			/// s'etire de lambda = 1 + d(alpha)/d(phi) ; le secteur garde son aire si le rayon devient r / racine(lambda).
+			/// alpha est lisse : regression lineaire locale, poids gaussiens de la distance geodesique (le long des aretes
+			/// des triangles, pour ne pas meler un bras colle au torse), rayon rho, voisinage 2 rho ; lambda vient du
+			/// gradient. La regle vaut pour tout sommet dont le voisinage voit varier alpha (ailleurs lambda = 1 : rien ne
+			/// bouge, pas de saut au bord du melange). Le rayon corrige part de la pose (une partie rigide ne bouge pas).
+			/// lambda borne a [0,25 ; 4] ; un sommet a moins de 1 cm de l'axe garde sa pose. Rend le nombre de sommets
+			/// deplaces ; lamMin, lamMax : les bornes vues.
+			uint32 AppliquerTissu(const Maillage &repos, const NkVector<float64> &alpha, const V3 &axe, const V3 &pivot, float64 rho,
+								  Maillage &pose, float64 &lamMin, float64 &lamMax) {
+				lamMin = 1.0;
+				lamMax = 1.0;
+				const uint32 nv = (uint32)repos.p.Size();
+				if (nv == 0u || alpha.Size() != nv || pose.p.Size() != nv || rho <= 0.0)
+					return 0u;
+				// les voisins (aretes des triangles, chaque arete dans les deux sens ; un doublon ne change pas Dijkstra)
+				NkVector<uint32> deb, vois;
+				NkVector<float64> lon;
+				deb.Resize(nv + 1u);
+				for (uint32 i = 0; i <= nv; ++i)
+					deb[i] = 0u;
+				const uint32 nt = repos.NbTri();
+				for (uint32 f = 0; f < nt; ++f)
+					for (uint32 j = 0; j < 3u; ++j) {
+						++deb[repos.t[3u * f + j] + 1u];
+						++deb[repos.t[3u * f + (j + 1u) % 3u] + 1u];
+					}
+				for (uint32 i = 0; i < nv; ++i)
+					deb[i + 1u] += deb[i];
+				vois.Resize(deb[nv]);
+				lon.Resize(deb[nv]);
+				NkVector<uint32> rem;
+				rem.Resize(nv);
+				for (uint32 i = 0; i < nv; ++i)
+					rem[i] = deb[i];
+				for (uint32 f = 0; f < nt; ++f)
+					for (uint32 j = 0; j < 3u; ++j) {
+						const uint32 a = repos.t[3u * f + j], b = repos.t[3u * f + (j + 1u) % 3u];
+						const float64 l = math::NkSqrt(Len2(Sub(repos.p[a], repos.p[b])));
+						vois[rem[a]] = b;
+						lon[rem[a]++] = l;
+						vois[rem[b]] = a;
+						lon[rem[b]++] = l;
+					}
+				const float64 rmax = 2.0 * rho;
+				const float64 kInf = 1e30;
+				NkVector<float64> dist;
+				dist.Resize(nv);
+				for (uint32 i = 0; i < nv; ++i)
+					dist[i] = kInf;
+				TasTissu tas;
+				// 1. les sommets a moins de 2 rho d'une arete dont alpha varie (seuls ceux-la peuvent voir alpha varier)
+				for (uint32 i = 0; i < nv; ++i)
+					for (uint32 k = deb[i]; k < deb[i + 1u]; ++k)
+						if (math::NkFabs(alpha[i] - alpha[vois[k]]) > 1e-12 && dist[i] > 0.0) {
+							dist[i] = 0.0;
+							tas.Pousser(0.0, i);
+						}
+				while (!tas.Vide()) {
+					float64 du;
+					uint32 u;
+					tas.Tirer(du, u);
+					if (du > dist[u])
+						continue;
+					for (uint32 k = deb[u]; k < deb[u + 1u]; ++k) {
+						const float64 nd = du + lon[k];
+						if (nd <= rmax && nd < dist[vois[k]]) {
+							dist[vois[k]] = nd;
+							tas.Pousser(nd, vois[k]);
+						}
+					}
+				}
+				NkVector<uint32> candidats;
+				for (uint32 i = 0; i < nv; ++i)
+					if (dist[i] < kInf)
+						candidats.PushBack(i);
+				// 2. pour chaque candidat : Dijkstra local, regression, lambda (calcules sur le repos, la pose n'y entre pas)
+				for (uint32 i = 0; i < nv; ++i)
+					dist[i] = kInf;
+				NkVector<uint32> touches;
+				NkVector<float64> lam;
+				lam.Resize(candidats.Size());
+				uint32 nMod = 0u;
+				for (usize c = 0; c < candidats.Size(); ++c) {
+					lam[c] = 0.0; // 0 : le sommet garde sa pose
+					const uint32 v = candidats[c];
+					touches.Clear();
+					tas.Vider();
+					dist[v] = 0.0;
+					touches.PushBack(v);
+					tas.Pousser(0.0, v);
+					while (!tas.Vide()) {
+						float64 du;
+						uint32 u;
+						tas.Tirer(du, u);
+						if (du > dist[u])
+							continue;
+						for (uint32 k = deb[u]; k < deb[u + 1u]; ++k) {
+							const float64 nd = du + lon[k];
+							const uint32 w = vois[k];
+							if (nd <= rmax && nd < dist[w]) {
+								if (dist[w] >= kInf)
+									touches.PushBack(w);
+								dist[w] = nd;
+								tas.Pousser(nd, w);
+							}
+						}
+					}
+					float64 aMin = alpha[v], aMax = alpha[v];
+					float64 A[4][5];
+					for (int32 r = 0; r < 4; ++r)
+						for (int32 s = 0; s < 5; ++s)
+							A[r][s] = 0.0;
+					for (usize t = 0; t < touches.Size(); ++t) {
+						const uint32 u = touches[t];
+						aMin = Min2(aMin, alpha[u]);
+						aMax = Max2(aMax, alpha[u]);
+						const float64 q = dist[u] / rho;
+						const float64 wt = math::NkExp(-0.5 * q * q);
+						const float64 x[4] = {1.0, repos.p[u].x - repos.p[v].x, repos.p[u].y - repos.p[v].y,
+											  repos.p[u].z - repos.p[v].z};
+						for (int32 r = 0; r < 4; ++r) {
+							A[r][4] += wt * x[r] * alpha[u];
+							for (int32 s = 0; s < 4; ++s)
+								A[r][s] += wt * x[r] * x[s];
+						}
+					}
+					for (usize t = 0; t < touches.Size(); ++t)
+						dist[touches[t]] = kInf;
+					if (aMax - aMin < 1e-9)
+						continue; // alpha constant autour : lambda = 1
+					// la direction normale a la surface n'est pas vue : une arete de Tikhonov sur le gradient
+					for (int32 r = 1; r < 4; ++r)
+						A[r][r] += 1e-6 * A[0][0] * rho * rho;
+					bool ok = true;
+					for (int32 col = 0; col < 4 && ok; ++col) {
+						int32 piv = col;
+						for (int32 r = col + 1; r < 4; ++r)
+							if (math::NkFabs(A[r][col]) > math::NkFabs(A[piv][col]))
+								piv = r;
+						if (math::NkFabs(A[piv][col]) < 1e-14) {
+							ok = false;
+							break;
+						}
+						if (piv != col)
+							for (int32 s = 0; s < 5; ++s) {
+								const float64 tmp = A[col][s];
+								A[col][s] = A[piv][s];
+								A[piv][s] = tmp;
+							}
+						for (int32 r = 0; r < 4; ++r)
+							if (r != col) {
+								const float64 f = A[r][col] / A[col][col];
+								for (int32 s = 0; s < 5; ++s)
+									A[r][s] -= f * A[col][s];
+							}
+					}
+					if (!ok)
+						continue;
+					const V3 G = Fv(A[1][4] / A[1][1], A[2][4] / A[2][2], A[3][4] / A[3][3]);
+					const V3 d0 = Sub(repos.p[v], pivot);
+					const V3 rad0 = Sub(d0, Mul(axe, Dot(d0, axe)));
+					if (Len2(rad0) < 1e-4)
+						continue; // a moins de 1 cm de l'axe
+					float64 l = 1.0 + Dot(G, Cross(axe, rad0));
+					l = Min2(Max2(l, 0.25), 4.0);
+					lam[c] = l;
+				}
+				// 3. le rayon de la pose divise par racine(lambda) (l'angle et la hauteur le long de l'axe restent ceux de la pose)
+				for (usize c = 0; c < candidats.Size(); ++c) {
+					if (lam[c] <= 0.0)
+						continue;
+					const uint32 v = candidats[c];
+					const V3 d = Sub(pose.p[v], pivot);
+					const float64 a = Dot(d, axe);
+					const V3 rad = Sub(d, Mul(axe, a));
+					pose.p[v] = Add(Add(pivot, Mul(axe, a)), Mul(rad, 1.0 / math::NkSqrt(lam[c])));
+					lamMin = Min2(lamMin, lam[c]);
+					lamMax = Max2(lamMax, lam[c]);
+					++nMod;
+				}
+				return nMod;
+			}
+
 			V3 Normale(const Maillage &m, uint32 i) {
 				const V3 &a = m.p[m.t[3u * i]];
 				return Cross(Sub(m.p[m.t[3u * i + 1u]], a), Sub(m.p[m.t[3u * i + 2u]], a));
@@ -3392,6 +3642,47 @@ namespace nkentseu {
 			if (const char *e = env::GetEnvVar("NK_CS_RIG_TORSION_COLONNE_F"))
 				if (e[0])
 					fracTorsion[3] = NkCsLireReel(e);
+			// (24/12, nkcharacter-modele-16, criteres_courbe_m16.json) NK_CS_RIG_COLONNE_COURBE=1 (eteint par defaut) : une pose
+			// de spine03 d'axe 0, 1 ou 2 se partage avec les lombaires par les liens du groupe 3, chacun autour de SA tete (une
+			// courbe au lieu d'un pli a une jointure). Raison : diagnostic_flexion_m16.json (laterale 1,50-1,67 au flanc).
+			// (25/12/2026, coordinateur : « OUI pour allumer NK_CS_RIG_COLONNE_COURBE et NK_CS_RIG_TISSU par defaut ») LA COURBE
+			// ET LE TISSU SONT ALLUMES PAR DEFAUT ; =0 rend l'ancien comportement au bit. L'ancien defaut, garde avec ses mesures
+			// (zones2, 10 corps ; banc87 apres la refonte et banc du tissu) : les deux eteints, colonne_flexion_30 0/10 (volume
+			// -2,4 a -2,7 %), colonne_laterale_30 2/10 (etirement 1,50-1,67), colonne_torsion_30 6/10 ; la courbe seule : 1/10
+			// (volume -1,85 a -2,16 %), 7/10 (1,508-1,526), 10/10 ; la courbe et le tissu : 10/10, 10/10, 10/10.
+			// ancien, garde (raison : eteint par defaut jusqu'au 25/12) :
+			// bool colonneCourbe = false;
+			// if (const char *e = env::GetEnvVar("NK_CS_RIG_COLONNE_COURBE"))
+			// 	colonneCourbe = e[0] == '1';
+			bool colonneCourbe = true;
+			if (const char *e = env::GetEnvVar("NK_CS_RIG_COLONNE_COURBE"))
+				if (e[0])
+					colonneCourbe = e[0] != '0';
+			// (25/12/2026, criteres_tissu.json) NK_CS_RIG_TISSU (allume par defaut depuis le 25/12, voir plus haut ; =0
+			// l'eteint) : le tissu incompressible sur une pose de spine03 d'axe 0, 1 ou 2 (AppliquerTissu, juste apres le
+			// skinning) ; rho = distance tete de spine03 - tete de spine05 du corps. Raison : la flexion avant (volume) et la
+			// laterale (etirement) restent rouges avec la courbe seule.
+			// ancien, garde (raison : eteint par defaut jusqu'au 25/12) :
+			// bool tissu = false;
+			// if (const char *e = env::GetEnvVar("NK_CS_RIG_TISSU"))
+			// 	tissu = e[0] == '1';
+			bool tissu = true;
+			if (const char *e = env::GetEnvVar("NK_CS_RIG_TISSU"))
+				if (e[0])
+					tissu = e[0] != '0';
+			const int32 iSpine03Tissu = TrouverOs(S, "spine03");
+			const int32 iSpine05Tissu = TrouverOs(S, "spine05");
+			float64 rhoTissu = 0.0;
+			if (iSpine03Tissu >= 0 && iSpine05Tissu >= 0 && S.os[(uint32)iSpine03Tissu].teteIndex >= 0 &&
+				S.os[(uint32)iSpine05Tissu].teteIndex >= 0) {
+				const math::NkVec3f &t3 = J[(uint32)S.os[(uint32)iSpine03Tissu].teteIndex];
+				const math::NkVec3f &t5 = J[(uint32)S.os[(uint32)iSpine05Tissu].teteIndex];
+				const V3 d35 = Fv(0.1 * ((float64)t3.x - (float64)t5.x), 0.1 * ((float64)t3.y - (float64)t5.y),
+								  0.1 * ((float64)t3.z - (float64)t5.z));
+				rhoTissu = math::NkSqrt(Len2(d35));
+			}
+			if (tissu)
+				NkPrintfSortie("RIGTISSU actif=1 rho=%.4f\n", rhoTissu);
 			// (24/12, addendum_avb1) NK_CS_RIG_TORSION_AVANTBRAS_COUDE=0 : lowerarm01 n'est pas lie (le calcul d'exe54)
 			bool lienCoude = true;
 			if (const char *e = env::GetEnvVar("NK_CS_RIG_TORSION_AVANTBRAS_COUDE"))
@@ -3420,8 +3711,9 @@ namespace nkentseu {
 				NkPrintfOutput("RIGREGLAGE rythme_cote=%s masse_cible=%s masse_porte=%s pli_relache=%s pli_relache_cou=%s\n", rc ? rc : "-",
 							   mc ? mc : "-", mp ? mp : "-", pr ? pr : "-", pc ? pc : "-");
 			}
-			NkPrintfOutput("RIGTORSIONLIENS actifs=%d jambe_f=%.3f cou_f=%.3f avantbras_f=%.3f avantbras_coude=%d colonne_f=%.3f\n",
-						   liensTorsion ? 1 : 0, fracTorsion[0], fracTorsion[1], fracTorsion[2], lienCoude ? 1 : 0, fracTorsion[3]);
+			NkPrintfOutput("RIGTORSIONLIENS actifs=%d jambe_f=%.3f cou_f=%.3f avantbras_f=%.3f avantbras_coude=%d colonne_f=%.3f colonne_courbe=%d\n",
+						   liensTorsion ? 1 : 0, fracTorsion[0], fracTorsion[1], fracTorsion[2], lienCoude ? 1 : 0, fracTorsion[3],
+						   colonneCourbe ? 1 : 0);
 			// (24/12, lot -17 (2)) L'IK : NK_CS_RIG_IK=1 (eteint par defaut) sur le jeu ik ; NK_CS_RIG_IK_POLE_INVERSE=1 : le pole
 			// renverse (la contre-epreuve : le coude, le genou plient a l'envers). L'etat d'une pose IK vit entre ses passes
 			// (la passe 0 est la FK de reference ; les suivantes rejouent la meme pose avec la direction de l'IK).
@@ -3713,7 +4005,12 @@ namespace nkentseu {
 					lienActif[b] = 0u;
 				// seulement une TORSION (axe 3 le long de l'os, axe 4 le long du parent) : une flexion de la cheville ne passe
 				// pas a la jambe
-				if (liensTorsion && ps.bras == 0 && (ps.axe == 3 || ps.axe == 4)) {
+				// (24/12, criteres_courbe_m16.json) la courbe de la colonne : une flexion, une laterale ou la verticale (axes 0 a 2)
+				// passe aux seuls liens du groupe 3 (les lombaires), chacun par sa propre tete
+				const bool courbe = colonneCourbe && ps.bras == 0 && ps.axe >= 0 && ps.axe <= 2;
+				// ancien, garde (raison : la courbe s'ajoute ; COURBE absent rend ce test) :
+				// if (liensTorsion && ps.bras == 0 && (ps.axe == 3 || ps.axe == 4)) {
+				if ((liensTorsion && ps.bras == 0 && (ps.axe == 3 || ps.axe == 4)) || courbe) {
 					const float64 theta = (ps.deg + deltaDeg) * kRad;
 					float64 fDernier = 0.0;
 					// des ancetres de la source vers la racine ; chaque os de torsion lie a CETTE source
@@ -3722,7 +4019,8 @@ namespace nkentseu {
 					uint32 nLie = 0u;
 					for (int32 a = S.os[(uint32)cible].parentIndex; a >= 0; a = S.os[(uint32)a].parentIndex)
 						for (uint32 l = 0; l < nLiens; ++l)
-							if (lienOs[l] == a && lienSource[l] == cible && (lienCoude || !kLiensTorsion[l].coude)) {
+							if (lienOs[l] == a && lienSource[l] == cible && (lienCoude || !kLiensTorsion[l].coude) &&
+								(!courbe || kLiensTorsion[l].groupe == 3)) {
 								fOs[nLie] = kLiensTorsion[l].part * fracTorsion[kLiensTorsion[l].groupe];
 								osLie[nLie] = a;
 								++nLie;
@@ -3737,7 +4035,9 @@ namespace nkentseu {
 					for (uint32 k = 0; k < nLie; ++k) {
 						const float64 fAnc = k + 1u < nLie ? fOs[k + 1u] : 0.0;
 						V3 pivotLien = tete;
-						if (pivotPropre && S.os[(uint32)osLie[k]].teteIndex >= 0) {
+						// ancien, garde (raison : la courbe tourne toujours par la tete propre) :
+						// if (pivotPropre && S.os[(uint32)osLie[k]].teteIndex >= 0) {
+						if ((pivotPropre || courbe) && S.os[(uint32)osLie[k]].teteIndex >= 0) {
 							const math::NkVec3f &tl = J[(uint32)S.os[(uint32)osLie[k]].teteIndex];
 							pivotLien = Fv(0.1 * tl.x, 0.1 * tl.y, 0.1 * tl.z);
 						}
@@ -3749,7 +4049,7 @@ namespace nkentseu {
 					if (nLie > 0u) {
 						// ancien, garde (raison : liens eteints rend ce calcul) : local = Rotation(axe, theta, tete) (plus haut)
 						local = Rotation(axe, (1.0 - fDernier) * theta, tete);
-						NkPrintfOutput("RIGLIENS %s liens=%u f_dernier=%.3f\n", ps.nom, nLie, fDernier);
+						NkPrintfOutput("RIGLIENS %s liens=%u f_dernier=%.3f courbe=%d\n", ps.nom, nLie, fDernier, courbe ? 1 : 0);
 					}
 				}
 				// du parent vers l'enfant (passes jusqu'a ce que tout soit fait)
@@ -4030,6 +4330,37 @@ namespace nkentseu {
 						const V3 pd = AppliquerQuatDual(acc[i], repos.p[i]);
 						pose.p[i] = Add(Mul(pose.p[i], 1.0 - a), Mul(pd, a));
 					}
+				}
+				// (25/12/2026, criteres_tissu.json) le tissu incompressible, juste apres le skinning (NK_CS_RIG_TISSU=1, une pose de
+				// spine03 d'axe 0 a 2) : alpha = l'angle dont le skinning fait tourner chaque sommet autour de l'axe de la pose
+				// (ses poids, aide comprise, fois l'angle de chaque transformation), puis AppliquerTissu
+				if (tissu && ps.bras == 0 && ps.axe >= 0 && ps.axe <= 2 && cible == iSpine03Tissu && rhoTissu > 0.0) {
+					static NkVector<float64> alphaTissu;
+					alphaTissu.Resize(nv);
+					for (uint32 i = 0; i < nv; ++i)
+						alphaTissu[i] = 0.0;
+					for (uint32 b = 0; b < nos; ++b) {
+						uint32 bt = b;
+						if (echanger && (int32)b == ia)
+							bt = (uint32)ib;
+						else if (echanger && (int32)b == ib)
+							bt = (uint32)ia;
+						const float64 ab = AngleAutour(M[bt], axe);
+						if (ab == 0.0)
+							continue;
+						for (uint32 k = W.debut[b]; k < W.debut[b + 1u]; ++k) {
+							const uint32 v = W.sommets[k];
+							alphaTissu[v] += (float64)W.poids[k] * facteurAide(b, v) * ab;
+						}
+					}
+					for (uint32 i = 0; i < nv; ++i) {
+						alphaTissu[i] = wsum[i] > 0.0 ? alphaTissu[i] / wsum[i] : 0.0;
+						if (coteAide[i])
+							alphaTissu[i] += hAide[i] * echelleAide[coteAide[i] - 1u] * AngleAutour(Haide[coteAide[i] - 1u], axe);
+					}
+					float64 lamMin = 1.0, lamMax = 1.0;
+					const uint32 nTissu = AppliquerTissu(repos, alphaTissu, axe, tete, rhoTissu, pose, lamMin, lamMax);
+					NkPrintfSortie("RIGTISSU %s sommets=%u lambda=%.4f..%.4f rho=%.4f\n", ps.nom, nTissu, lamMin, lamMax, rhoTissu);
 				}
 				// (07/12, nkcharacter-modele-12) les formes correctrices de l'epaule et de l'aisselle, apres le skinning
 				float64 wcCote[2] = {0.0, 0.0};

@@ -111,12 +111,15 @@ namespace nkentseu {
 		void NkCsfVue3D::Preparer(const NkRect &a) noexcept {
 			const NkCsfMaillage &M = mP->maillage;
 			const float32 cle[6] = {mLacet, mTangage, mDist, mCible.x + mCible.y * 7.f + mCible.z * 13.f, a.w, a.h};
-			bool memeCam = mVersion == mP->version;
+			// (24/12) les cheveux comptent aussi : une nouvelle pousse refait le dessin
+			const uint32 vCheveux = cheveux ? cheveux->version : 0u;
+			bool memeCam = mVersion == mP->version && mVersionCheveux == vCheveux;
 			for (uint32 i = 0u; i < 6u && memeCam; ++i)
 				memeCam = cle[i] == mCle[i];
 			if (memeCam)
 				return;
 			mVersion = mP->version;
+			mVersionCheveux = vCheveux;
 			for (uint32 i = 0u; i < 6u; ++i)
 				mCle[i] = cle[i];
 			// la camera orbitale
@@ -162,6 +165,117 @@ namespace nkentseu {
 				mCols[i] = NkColor{Octet(peau.x * e * 1.04f + rim * 0.9f), Octet(peau.y * e + rim * 0.85f),
 								   Octet(peau.z * e * 0.97f + rim * 0.8f), 255};
 			}
+			// (24/12) LES MECHES : un ruban mince par segment (4 sommets apres ceux du corps), eclaire
+			// comme un cheveu (Kajiya et Kay 1989 : diffus = sinus de l'angle tangente-lumiere, reflet = sinus de l'angle
+			// tangente-demi-vecteur a une puissance), plus sombre a la racine (l'ombre des meches voisines). Une meche sur
+			// `pas`, au plus kSegmentsVus segments chacune ; la largeur compense les meches non dessinees (`couverture`).
+			mProfRuban.Clear();
+			uint32 nr = 0u;
+			uint32 rubansMax = 0u; // (24/12) la place laissee par le corps dans les tampons de NKCanvas
+			const NkCsMechesCalculees *mc = (cheveux && cheveux->style != 0u) ? &cheveux->meches : nullptr;
+			if (mc && mc->NbMeches() > 0u) {
+				const uint32 N = mc->NbMeches();
+				// (24/12, 2e version, apres la capture crepue_visage de banc_cheveux1 : des fils raides et clairsemes, le
+				// haut du crane nu) TROIS CHANGEMENTS. 1. Une boucle serree (pas <= 3 cm, 12 points par tour : la chaine
+				// de NkCsMeches.h) se dessine UN POINT PAR TOUR : ces points ont tous la meme phase et suivent la ligne
+				// moyenne decalee du rayon ; prendre 16 points sur 13 tours tombait a des phases au hasard (le crenelage
+				// faisait des pointes). Le ruban prend alors la largeur de la boucle (2 rayons) : il montre le volume de
+				// la meche enroulee. 2. Un budget de segments (kSegmentsBudget) plutot qu'un nombre de meches : plus de
+				// meches quand elles ont peu de segments. 3. Le reflet suit la couleur (un cheveu noir a un reflet sombre,
+				// pas gris) et le ruban est avance de 6 mm vers l'oeil dans le tri (une racine posee sur un grand
+				// triangle du crane passait derriere lui). Premiere version : un ruban de 16 segments sur 2500 meches.
+				const bool serree = cheveux->coiffure.rayonBoucle > 0.f && cheveux->coiffure.pasBoucle > 0.f &&
+									cheveux->coiffure.pasBoucle <= 0.03f;
+				const float32 largeurBoucle = serree ? 2.f * cheveux->coiffure.rayonBoucle : 0.f;
+				uint32 segsMoy = 0u;
+				for (uint32 i = 0u; i < N && i < 64u; ++i) {
+					const uint32 np = mc->nbPoints[i];
+					const uint32 sg = serree ? (np - 1u) / 12u : np - 1u;
+					segsMoy += sg < kSegmentsVus ? (sg > 0u ? sg : 1u) : kSegmentsVus;
+				}
+				segsMoy = segsMoy / (N < 64u ? N : 64u);
+				segsMoy = segsMoy > 0u ? segsMoy : 1u;
+				// (24/12 vers 09 h 30) la capacite des tampons de NKCanvas (voir kSommetsVue dans l'en-tete) : le corps
+				// d'abord, les rubans dans ce qui reste ; ni le budget ni le minimum de meches ne la depassent
+				const uint32 ntri = (uint32)(M.tri.Size() / 3u);
+				const uint32 parSommets = kSommetsVue > nv ? (kSommetsVue - nv) / 4u : 0u;
+				const uint32 parIndices = kIndicesVue > 3u * ntri ? (kIndicesVue - 3u * ntri) / 6u : 0u;
+				rubansMax = parSommets < parIndices ? parSommets : parIndices;
+				const uint32 budget = kSegmentsBudget < rubansMax ? kSegmentsBudget : rubansMax;
+				uint32 vues = budget / segsMoy;
+				vues = vues < kMechesVues ? kMechesVues : vues; // au moins kMechesVues meches
+				const uint32 vuesMax = rubansMax / segsMoy;
+				vues = vues > vuesMax ? vuesMax : vues;
+				vues = vues > 0u ? vues : 1u;
+				const uint32 pas = (N + vues - 1u) / vues;
+				const float32 couverture = (float32)pas;
+				const V3 H = Norme(Plus(L1, Mul(f, -1.f))); // entre la lumiere et l'oeil (l'oeil regarde selon f)
+				uint32 debut = 0u;
+				for (uint32 i = 0u; i < N && nr < rubansMax; ++i) { // (24/12) arret ferme a la capacite (avant : i < N)
+					const uint32 np = mc->nbPoints[i];
+					const uint32 d0 = debut;
+					debut += np;
+					if (i % pas != 0u || np < 2u)
+						continue;
+					const float32 *att = &mc->attributs[4u * i];
+					// les points dessines : un par tour pour une boucle serree (le dernier point ferme la meche), sinon un
+					// echantillon regulier d'au plus kSegmentsVus segments
+					const uint32 tours = serree ? (np - 1u) / 12u : 0u;
+					uint32 segs = tours > 0u ? tours : (np - 1u);
+					segs = segs < kSegmentsVus ? segs : kSegmentsVus;
+					const uint32 toursParSeg = tours > 0u ? tours / segs : 0u; // >= 1 : segs <= tours
+					uint32 kA = 0u;
+					for (uint32 s = 1u; s <= segs && nr < rubansMax; ++s) { // (24/12) avant : s <= segs
+						// une boucle serree : des points a un nombre entier de tours (meme phase) ; sinon un echantillon regulier
+						const uint32 kB = tours > 0u ? 12u * toursParSeg * s
+													 : (uint32)(((uint64)s * (uint64)(np - 1u)) / (uint64)segs);
+						const float32 *pa = &mc->points[3u * (d0 + kA)];
+						const float32 *pb = &mc->points[3u * (d0 + kB)];
+						kA = kB;
+						const V3 A{pa[0], pa[1], pa[2]}, B{pb[0], pb[1], pb[2]};
+						const V3 da = Moins(A, oeil), db = Moins(B, oeil);
+						const float32 za = Point(da, f), zb = Point(db, f);
+						if (za < 0.02f || zb < 0.02f)
+							continue;
+						const NkVec2 sa{cx + Point(da, r) / za * focale, cy - Point(da, u) / za * focale};
+						const NkVec2 sb{cx + Point(db, r) / zb * focale, cy - Point(db, u) / zb * focale};
+						const float32 ex = sb.x - sa.x, ey = sb.y - sa.y;
+						const float32 el = math::NkSqrt(ex * ex + ey * ey);
+						if (el < 1e-4f)
+							continue;
+						const float32 zm = 0.5f * (za + zb);
+						const float32 avance = (float32)s / (float32)segs;
+						const float32 ep = att[0] * (1.f - 0.7f * avance); // la pointe a 30 % de la racine
+						// la demi-largeur : l'epaisseur (multipliee par les meches non dessinees), ou la boucle (2 rayons)
+						// pour une boucle serree ; bornee pour rester un trait
+						float32 w = 0.5f * ep * focale / zm * couverture;
+						const float32 wb = 0.5f * largeurBoucle * focale / zm;
+						w = wb > w ? wb : w;
+						w = w < 0.45f ? 0.45f : (w > 6.f ? 6.f : w);
+						const float32 nx = -ey / el * w, ny = ex / el * w;
+						const V3 T = Norme(Moins(B, A));
+						const float32 tl = Point(T, L1), th = Point(T, H);
+						const float32 diff = math::NkSqrt(1.f - tl * tl > 0.f ? 1.f - tl * tl : 0.f);
+						const float32 reflet = math::NkPow(math::NkSqrt(1.f - th * th > 0.f ? 1.f - th * th : 0.f), 60.f);
+						const float32 e = (0.30f + 0.70f * diff) * (0.45f + 0.55f * avance);
+						// (24/12) le reflet suit la couleur du cheveu (premiere version : +0,20 gris, des fils blancs sur
+						// un cheveu noir). Ligne d'avant : Octet(att[1] * e + 0.20f * reflet), ... 0.18f, 0.16f
+						const float32 rf = 0.35f * reflet;
+						const NkColor c{Octet(att[1] * (e + rf) + 0.015f * reflet), Octet(att[2] * (e + rf) + 0.013f * reflet),
+										Octet(att[3] * (e + rf) + 0.011f * reflet), 255};
+						mPts.PushBack(NkVec2{sa.x + nx, sa.y + ny});
+						mPts.PushBack(NkVec2{sb.x + nx, sb.y + ny});
+						mPts.PushBack(NkVec2{sb.x - nx, sb.y - ny});
+						mPts.PushBack(NkVec2{sa.x - nx, sa.y - ny});
+						for (uint32 q = 0u; q < 4u; ++q)
+							mCols.PushBack(c);
+						mProfRuban.PushBack(zm - 0.006f); // avance de 6 mm vers l'oeil dans le tri (voir plus haut)
+						++nr;
+					}
+				}
+			}
+			segmentsPeints = nr;
+
 			// les faces vues de face, triees de l'arriere vers l'avant (seaux sur 16 bits, deux passes de 8)
 			mTmp.Clear();
 			mCles.Clear();
@@ -177,12 +291,21 @@ namespace nkentseu {
 				zmax = z > zmax ? z : zmax;
 				mTmp.PushBack((uint32)t);
 			}
+			const uint32 ntCorps = (uint32)mTmp.Size();
+			// (24/12) les rubans des meches entrent dans le MEME tri (une entree marquee kRuban)
+			for (uint32 k = 0u; k < nr; ++k) {
+				const float32 z = mProfRuban[k];
+				zmin = z < zmin ? z : zmin;
+				zmax = z > zmax ? z : zmax;
+				mTmp.PushBack(kRuban | k);
+			}
 			const uint32 nt = (uint32)mTmp.Size();
 			mCles.Resize(nt);
 			const float32 et = zmax - zmin > 1e-6f ? zmax - zmin : 1e-6f;
 			for (uint32 k = 0u; k < nt; ++k) {
 				const uint32 t = mTmp[k];
-				const float32 z = (mProf[NK_GuiKey_M.tri[t]] + mProf[NK_GuiKey_M.tri[t + 1u]] + mProf[NK_GuiKey_M.tri[t + 2u]]) * (1.f / 3.f);
+				const float32 z = (t & kRuban) != 0u ? mProfRuban[t & ~kRuban]
+													 : (mProf[NK_GuiKey_M.tri[t]] + mProf[NK_GuiKey_M.tri[t + 1u]] + mProf[NK_GuiKey_M.tri[t + 2u]]) * (1.f / 3.f);
 				// la plus lointaine d'abord : grande profondeur -> petite cle
 				mCles[k] = (uint16)((zmax - z) / et * 65535.f);
 			}
@@ -205,14 +328,26 @@ namespace nkentseu {
 				for (uint32 k = 0u; k < nt; ++k)
 					ordre[k] = ordre2[k];
 			}
-			mIdx.Resize(nt * 3u);
+			// une face : ses 3 sommets ; un ruban : 2 triangles sur ses 4 sommets (rangés apres les nv sommets du corps)
+			mIdx.Resize(ntCorps * 3u + nr * 6u);
+			uint32 o = 0u;
 			for (uint32 k = 0u; k < nt; ++k) {
 				const uint32 t = mTmp[ordre[k]];
-				mIdx[3u * k] = NK_GuiKey_M.tri[t];
-				mIdx[3u * k + 1u] = NK_GuiKey_M.tri[t + 1u];
-				mIdx[3u * k + 2u] = NK_GuiKey_M.tri[t + 2u];
+				if ((t & kRuban) != 0u) {
+					const uint32 b = nv + 4u * (t & ~kRuban);
+					mIdx[o++] = b;
+					mIdx[o++] = b + 1u;
+					mIdx[o++] = b + 2u;
+					mIdx[o++] = b;
+					mIdx[o++] = b + 2u;
+					mIdx[o++] = b + 3u;
+				} else {
+					mIdx[o++] = NK_GuiKey_M.tri[t];
+					mIdx[o++] = NK_GuiKey_M.tri[t + 1u];
+					mIdx[o++] = NK_GuiKey_M.tri[t + 2u];
+				}
 			}
-			trianglesPeints = nt;
+			trianglesPeints = ntCorps;
 		}
 
 		void NkCsfVue3D::OnUI(editorkit::NkEditorFrameContext &ec) {
@@ -303,6 +438,12 @@ namespace nkentseu {
 			NkSnprintf(info, sizeof(info), "Taille %.2f m   Masse estimée %.0f kg", (float64)mP->maillage.size,
 					   (float64)(mP->maillage.volume * 980.f));
 			nkgui::TextAt(ctx, NkVec2{a.x + 12.f, a.y + a.h - 64.f}, info);
+			// (24/12) les cheveux : meches calculees (le .nkmeches les garde toutes) et rubans dessines
+			if (cheveux && cheveux->style != 0u) {
+				NkSnprintf(info, sizeof(info), "Cheveux : %u mèches calculées en %.0f ms, %u segments dessinés",
+						   cheveux->meches.NbMeches(), (float64)cheveux->dureeMs, segmentsPeints);
+				nkgui::TextAt(ctx, NkVec2{a.x + 12.f, a.y + a.h - 84.f}, info);
+			}
 			NkSnprintf(info, sizeof(info), "%u sommets, %u faces vues, reconstruit en %.1f ms",
 					   (uint32)mP->maillage.p.Size(), trianglesPeints, (float64)mP->dureeMs);
 			nkgui::TextAt(ctx, NkVec2{a.x + 12.f, a.y + a.h - 44.f}, info);
@@ -382,17 +523,19 @@ namespace nkentseu {
 					cats[nc++] = mP->defs.params[i].category;
 			}
 			if (!mInit) {
+				// (24/12) avec les cheveux, l'identite et les cheveux ouverts au depart (le crane replie : sans quoi la
+				// colonne deborde). Ligne d'avant : mOuvert[c] = c < 2u;
 				for (uint32 c = 0u; c < 32u; ++c)
-					mOuvert[c] = c < 2u;
+					mOuvert[c] = cheveux ? c < 1u : c < 2u;
 				mInit = true;
 			}
 			for (uint32 c = 0u; c < nc; ++c) {
 				NkSnprintf(ligne, sizeof(ligne), "%s  %s", mOuvert[c] ? "[-]" : "[+]", NomCategorie(cats[c]));
 				if (nkgui::Selectable(ctx, ligne, mOuvert[c]))
 					mOuvert[c] = !mOuvert[c];
-				if (!mOuvert[c])
-					continue;
-				for (usize i = 0u; i < n; ++i) {
+				for (usize i = 0u; i < n && mOuvert[c]; ++i) {
+					// (24/12) la boucle s'arrete si la categorie est repliee (avant : « if (!mOuvert[c]) continue; » sur la
+					// categorie, qui aurait aussi saute la categorie des cheveux placee apres l'identite)
 					const geometry::NkGeoParameter &prm = mP->defs.params[i];
 					if (!Egal(prm.category, cats[c]))
 						continue;
@@ -406,7 +549,7 @@ namespace nkentseu {
 							NkPrintfOutput("[fenetre] curseur %s = %.6f\n", prm.id, (float64)v);
 						}
 					}
-					// (24/12, nkavatar-createur-2) le rectangle de la ligne du curseur est `layout.prevItem` : nkgui::SliderFloat
+					// (24/12) le rectangle de la ligne du curseur est `layout.prevItem` : nkgui::SliderFloat
 					// ne pose PAS `lastItemRect` (seul ButtonBehavior le fait, NkGuiContext.cpp), qui gardait donc celui
 					// de l'en-tete de categorie au-dessus ; le banc visait l'en-tete et le curseur ne bougeait pas
 					// (banc_fenetre2 : @c_graisse -> y = 153, l'en-tete « Identite », au lieu de y = 357). Ligne d'avant :
@@ -414,7 +557,79 @@ namespace nkentseu {
 					mRects[i] = ctx.layout.prevItem;
 					mVisible[i] = 1u;
 				}
+				// (24/12) les cheveux, juste apres l'identite
+				if (c == 0u && cheveux)
+					ReglagesCheveux(ctx);
 			}
+		}
+
+		// ── les cheveux (24/12) ───────────────────────────────────────────────────────────────
+		void NkCsfReglages::ReglagesCheveux(nkgui::NkGuiContext &ctx) noexcept {
+			mCheveuxVisibles = false;
+			if (nkgui::Selectable(ctx, mCheveuxOuvert ? "[-]  Cheveux" : "[+]  Cheveux", mCheveuxOuvert))
+				mCheveuxOuvert = !mCheveuxOuvert;
+			if (!mCheveuxOuvert)
+				return;
+			mCheveuxVisibles = true;
+			for (uint32 s = 0u; s < NkCsfCheveux::kNbStyles; ++s) {
+				char l[80];
+				NkSnprintf(l, sizeof(l), "      %s", NkCsfCheveux::LibelleStyle(s));
+				if (nkgui::Selectable(ctx, l, cheveux->style == s) && cheveux->style != s)
+					styleDemande = s;
+				mRectStyle[s] = ctx.layout.prevItem;
+			}
+			if (cheveux->style == 0u)
+				return;
+			struct Reglage {
+				const char *nom;
+				float32 *v;
+				float32 mn, mx;
+			};
+			const Reglage regl[3] = {{"Longueur", &cheveux->coiffure.longueur, 0.02f, 0.60f},
+									 {"Eumélanine", &cheveux->coiffure.eumelanine, 0.f, 8.f},
+									 {"Phéomélanine", &cheveux->coiffure.pheomelanine, 0.f, 2.f}};
+			for (uint32 k = 0u; k < 3u; ++k) {
+				float32 v = *regl[k].v;
+				if (nkgui::SliderFloat(ctx, regl[k].nom, v, regl[k].mn, regl[k].mx) && v != *regl[k].v) {
+					*regl[k].v = v;
+					cheveux->sale = true;
+					NkPrintfSortie("[fenetre] cheveux %u = %.6f\n", k, (float64)v);
+				}
+				mRectCheveux[k] = ctx.layout.prevItem;
+			}
+		}
+
+		bool NkCsfReglages::PointStyle(uint32 i, float32 &x, float32 &y) const noexcept {
+			if (!mCheveuxVisibles || i >= NkCsfCheveux::kNbStyles || mRectStyle[i].w <= 0.f)
+				return false;
+			x = mRectStyle[i].x + 0.5f * mRectStyle[i].w;
+			y = mRectStyle[i].y + 0.5f * mRectStyle[i].h;
+			return true;
+		}
+
+		bool NkCsfReglages::PointCheveux(const char *id, float32 part, float32 &x, float32 &y) const noexcept {
+			if (!mCheveuxVisibles || !cheveux || cheveux->style == 0u)
+				return false;
+			const char *ids[3] = {"longueur", "eumelanine", "pheomelanine"};
+			const float32 mn[3] = {0.02f, 0.f, 0.f}, mx[3] = {0.60f, 8.f, 2.f};
+			const float32 val[3] = {cheveux->coiffure.longueur, cheveux->coiffure.eumelanine, cheveux->coiffure.pheomelanine};
+			for (uint32 k = 0u; k < 3u; ++k) {
+				if (!Egal(id, ids[k]))
+					continue;
+				const NkRect &r = mRectCheveux[k];
+				if (r.w <= 0.f)
+					return false;
+				// le meme contrat que PointCurseur : la piste prend 55 % de la ligne (40 px au moins)
+				const float32 piste = r.w * 0.55f > 40.f ? r.w * 0.55f : 40.f;
+				if (part < 0.f) {
+					part = (val[k] - mn[k]) / (mx[k] - mn[k]);
+					part = part < 0.f ? 0.f : (part > 1.f ? 1.f : part);
+				}
+				x = r.x + part * piste;
+				y = r.y + 0.5f * r.h;
+				return true;
+			}
+			return false;
 		}
 
 	} // namespace studio

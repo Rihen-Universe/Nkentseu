@@ -5,8 +5,8 @@
 // connexion-ia-3).
 //
 // Rodolf (11/12) : NKAgency et NKCode peuvent se servir de Claude Code, Codex, Gemini CLI, Grok… quand l'utilisateur y
-// est DÉJÀ connecté, mais SEULEMENT après un geste explicite de sa part. GBS fait de travers ce qu'on fait ici :
-// à son premier lancement, SANS geste, il lance ces outils et lit l'usage des comptes (gbs-essai-1, 11/12).
+// est DÉJÀ connecté, mais SEULEMENT après un geste explicite de sa part. Un outil tiers observé le 11/12 fait de
+// travers ce qu'on fait ici : à son premier lancement, SANS geste, il lance ces outils et lit l'usage des comptes.
 //
 // LE CONTRAT (et il est tenu par le code, pas par une consigne) :
 //   1. RIEN AU DÉMARRAGE. Aucune fonction de ce fichier n'est appelée à la construction d'un objet ou à l'ouverture

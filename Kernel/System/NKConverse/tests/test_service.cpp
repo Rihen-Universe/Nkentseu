@@ -16,6 +16,7 @@
 #include "NKConverse/NkConverseService.h"
 #include "NKConverse/NkConverseFakeServer.h"
 
+#include <cstdio>
 #include <cstring>
 
 using namespace nkentseu;
@@ -51,8 +52,58 @@ namespace {
 		env::SetEnvVar("NK_IA_COMMANDE", "");
 		env::SetEnvVar("NK_IA_OLLAMA", "");
 		env::SetEnvVar("NK_IA_MOTEUR_NKINFER", "");
+		env::SetEnvVar("NK_IA_MOTEUR_NKINFER_RESIDENT", "");
+		env::SetEnvVar("NK_IA_MOTEUR_NKINFER_FORMAT", "");
 		NkDirectory::Delete(r.CStr(), true);
 	}
+
+#if defined(_WIN32)
+	// (19/12/2026, ilyana-moteur-1) LE FAUX MOTEUR RÉSIDENT : ce même banc, relancé par le service avec
+	// NK_IA_FAUX_RESIDENT=1. Il répond à chaque ligne « NKR 1| écho de <la demande>, demande <k>, pid <p> » : le numéro
+	// de demande et le pid prouvent que c'est le MÊME processus qui répond deux fois. Aucun modèle, aucune carte.
+	// Il tourne avant tout le reste (initialisation statique) et sort sans jamais rendre la main au banc.
+	struct FauxResident {
+			FauxResident() {
+				char v[4] = {};
+				// « 1 » : répond toujours ; « 2 » : meurt sans répondre à sa deuxième demande (un moteur arrêté par --inactif).
+				// (25/12/2026, ilyana-outils-1) « 3 » : meurt à sa deuxième demande avec le code 1 (tué ou planté pendant la
+				// demande) ; tests/test_resident_tue.cpp. Avant : `(v[0] != '1' && v[0] != '2')`.
+				if (GetEnvironmentVariableA("NK_IA_FAUX_RESIDENT", v, sizeof(v)) == 0 || (v[0] != '1' && v[0] != '2' && v[0] != '3'))
+					return;
+				HANDLE in = GetStdHandle(STD_INPUT_HANDLE), out = GetStdHandle(STD_OUTPUT_HANDLE);
+				char ligne[2048];
+				int k = 0, n = 0;
+				DWORD ecrits = 0;
+				const char *pret = "journal : faux moteur prêt\nNKPRET\n";
+				(void)WriteFile(out, pret, (DWORD)strlen(pret), &ecrits, nullptr);
+				for (;;) {
+					char c = 0;
+					DWORD lus = 0;
+					if (!ReadFile(in, &c, 1, &lus, nullptr) || lus == 0)
+						break;
+					if (c == '\r')
+						continue;
+					if (c != '\n') {
+						if (n < (int)sizeof(ligne) - 1)
+							ligne[n++] = c;
+						continue;
+					}
+					ligne[n] = 0;
+					n = 0;
+					if (++k == 2 && v[0] == '2')
+						ExitProcess(0);
+					if (k == 2 && v[0] == '3') // (25/12/2026, ilyana-outils-1)
+						ExitProcess(1);
+					char rep[2300];
+					// « [INF] [def » sans retour : le début de ligne qu'un autre tampon de journal laisse devant (vu le 19/12).
+					const int t = snprintf(rep, sizeof(rep), "journal : demande lue\n[INF] [defNKR 1| écho de « %s », demande %d, pid %lu\n",
+										   ligne, k, (unsigned long)GetCurrentProcessId());
+					(void)WriteFile(out, rep, (DWORD)(t > 0 ? t : 0), &ecrits, nullptr);
+				}
+				ExitProcess(0);
+			}
+	} gFauxResident;
+#endif
 	void Write(const NkString &path, const char *text) {
 		NkDirectory::CreateRecursive(NkPath(path.CStr()).GetParent().ToString().CStr());
 		NkFile::WriteAllText(path.CStr(), text);
@@ -330,6 +381,105 @@ TEST_CASE(NKConverseService, CommandEngine) {
 	q.messages.PushBack(m3);
 	ASSERT_TRUE(Equals(NkAICommandEngine::Questions(q), "1 | fr | discuter | Salut ça va ? => Oui / merci => Qui es-tu ?\n"));
 	ASSERT_TRUE(Equals(NkAICommandEngine::ReadQuestions(NkString("1 | Je suis Ilyana.\\nEt toi ?\n")), "Je suis Ilyana.\nEt toi ?"));
+	Finish(r);
+}
+
+// ── 6 bis. (19/12/2026, ilyana-moteur-1) Le moteur RÉSIDENT : lancé UNE fois, il répond à plusieurs demandes et
+//    s'arrête avec son moteur ; un autre modèle le relance. La clé de reglages.txt se lit en minuscules
+//    (« moteur.nkinfer.format = »). Contre-épreuve : NK_IA_MAGASIN_MUTATION=resident-relance (un lancement par demande).
+TEST_CASE(NKConverseService, MoteurResident) {
+	const NkString r = Prepare("resident");
+	ASSERT_TRUE(Declare(r, "base:e4b", 0));
+	ASSERT_TRUE(Declare(r, "ilyana", 100, "adaptateur", "base:e4b"));
+	NkVector<NkAIModel> ms;
+	NkAISearchModels(ms);
+	const int32 i = NkAIFindModel(ms, "ilyana"), b = NkAIFindModel(ms, "base:e4b");
+	ASSERT_TRUE(i >= 0 && ms[static_cast<usize>(i)].full && b >= 0);
+	const NkString reglages = JoinPath(JoinPath(r, "u"), "reglages.txt");
+	unsigned long pid = 0;
+	{
+		NkAICommandEngine c;
+		Write(reglages, "moteur.nkinfer.format = questions\n");
+		ASSERT_TRUE(Equals(c.Format(), "questions")); // la ligne du fichier, en minuscules comme la documentation
+		ASSERT_FALSE(c.Knows(ms[static_cast<usize>(i)])); // ni gabarit, ni résident
+#if defined(_WIN32)
+		char exe[MAX_PATH] = {};
+		ASSERT_TRUE(GetModuleFileNameA(nullptr, exe, MAX_PATH) > 0);
+		const NkString contenu = NkString("moteur.nkinfer.format = questions\nmoteur.nkinfer.resident = \"") + exe +
+								 "\" --poids=\"{poids}\" --adaptateur=\"{adaptateur}\"\n";
+		Write(reglages, contenu.CStr());
+		ASSERT_TRUE(c.Knows(ms[static_cast<usize>(i)])); // le mode résident suffit
+		NkAIServiceRequest d;
+		d.model = NkString("ilyana");
+		NkAIServiceMessage u;
+		u.role = NkString("user");
+		u.content = NkString("Qui es-tu ?");
+		d.messages.PushBack(u);
+		d.tokens = 64;
+		NkString t1, t2, t3, e;
+		env::SetEnvVar("NK_IA_FAUX_RESIDENT", "1"); // l'enfant (ce banc relancé) joue le moteur
+		const bool ok1 = c.Generate(ms[static_cast<usize>(i)], d, [&](const NkString &t) { t1.Append(t); return true; }, e);
+		d.messages[0].content = NkString("Et ton nom ?");
+		const bool ok2 = c.Generate(ms[static_cast<usize>(i)], d, [&](const NkString &t) { t2.Append(t); return true; }, e);
+		const uint32 lancementsIlyana = c.Processus().Lancements();
+		const bool vivant = c.Processus().Vivant();
+		const bool ok3 = c.Generate(ms[static_cast<usize>(b)], d, [&](const NkString &t) { t3.Append(t); return true; }, e);
+		env::SetEnvVar("NK_IA_FAUX_RESIDENT", "");
+		ASSERT_TRUE(ok1 && ok2 && ok3);
+		ASSERT_TRUE(Contains(t1, "« @64 1 | fr | discuter | Qui es-tu ? »")); // la demande telle que l'écrit le service
+		ASSERT_TRUE(Contains(t1, "demande 1,"));
+		ASSERT_TRUE(Contains(t2, "demande 2,")); // le MÊME processus : son compteur avance
+		ASSERT_TRUE(lancementsIlyana == 1u && vivant);
+		const char *p1 = strstr(t1.CStr(), "pid "), *p2 = strstr(t2.CStr(), "pid ");
+		ASSERT_TRUE(p1 && p2 && strcmp(p1, p2) == 0); // même pid
+		ASSERT_TRUE(Contains(t3, "demande 1,") && c.Processus().Lancements() == 2u); // un autre modèle : relancé
+		const char *p3 = strstr(t3.CStr(), "pid "); // les ASSERT ne sortent pas : jamais un pointeur nul déréférencé
+		ASSERT_TRUE(p3 != nullptr);
+		pid = p3 ? strtoul(p3 + 4, nullptr, 10) : 0ul;
+#endif
+	}
+#if defined(_WIN32)
+	// Le moteur détruit : son processus résident est fini (l'entrée fermée, attendu par Arreter).
+	HANDLE h = OpenProcess(SYNCHRONIZE, FALSE, static_cast<DWORD>(pid));
+	const bool fini = h == nullptr || WaitForSingleObject(h, 0) == WAIT_OBJECT_0;
+	if (h)
+		CloseHandle(h);
+	ASSERT_TRUE(pid != 0 && fini);
+#endif
+	(void)pid;
+	Finish(r);
+}
+
+// ── 6 ter. (19/12/2026, ilyana-moteur-1) Le moteur résident meurt sans répondre (arrêté par --inactif juste avant la
+//    demande) : le service le relance UNE fois et lui redonne la demande. Contre-épreuve : resident-sans-reprise.
+TEST_CASE(NKConverseService, MoteurResidentReprise) {
+	const NkString r = Prepare("reprise");
+	ASSERT_TRUE(Declare(r, "base:e4b", 0));
+	NkVector<NkAIModel> ms;
+	NkAISearchModels(ms);
+	const int32 b = NkAIFindModel(ms, "base:e4b");
+	ASSERT_TRUE(b >= 0 && ms[static_cast<usize>(b)].full);
+#if defined(_WIN32)
+	char exe[MAX_PATH] = {};
+	ASSERT_TRUE(GetModuleFileNameA(nullptr, exe, MAX_PATH) > 0);
+	const NkString contenu = NkString("moteur.nkinfer.format = questions\nmoteur.nkinfer.resident = \"") + exe + "\" --poids=\"{poids}\"\n";
+	Write(JoinPath(JoinPath(r, "u"), "reglages.txt"), contenu.CStr());
+	NkAICommandEngine c;
+	NkAIServiceRequest d;
+	d.model = NkString("base:e4b");
+	NkAIServiceMessage u;
+	u.role = NkString("user");
+	u.content = NkString("Bonjour");
+	d.messages.PushBack(u);
+	NkString t1, t2, e;
+	env::SetEnvVar("NK_IA_FAUX_RESIDENT", "2"); // le faux moteur meurt à sa deuxième demande, sans répondre
+	const bool ok1 = c.Generate(ms[static_cast<usize>(b)], d, [&](const NkString &t) { t1.Append(t); return true; }, e);
+	const bool ok2 = c.Generate(ms[static_cast<usize>(b)], d, [&](const NkString &t) { t2.Append(t); return true; }, e);
+	env::SetEnvVar("NK_IA_FAUX_RESIDENT", "");
+	ASSERT_TRUE(ok1 && Contains(t1, "demande 1,"));
+	ASSERT_TRUE(ok2 && Contains(t2, "demande 1,")); // un NOUVEAU processus a répondu
+	ASSERT_TRUE(c.Processus().Lancements() == 2u);
+#endif
 	Finish(r);
 }
 

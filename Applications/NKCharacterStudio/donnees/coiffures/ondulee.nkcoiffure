@@ -1,0 +1,16 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# (24/12/2026) une coiffure du studio : cle valeur (voir createur/NKCsCreateur/NkCsMeches.h)
+# ondulee, mi-longue, raie a gauche, brun
+raie gauche
+longueur 0.18
+variation 0.12
+gravite 0.7
+volume 0.008
+densite 120
+rayon_boucle 0.012
+pas_boucle 0.08
+coherence 0.7
+frisottis 0.001
+eumelanine 3
+pheomelanine 0.3
+graine 2

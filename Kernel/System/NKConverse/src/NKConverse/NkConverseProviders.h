@@ -759,7 +759,14 @@ namespace nkentseu::converse {
 		nkentseu::NkVector<NkAIModel> ms;
 		NkAISearchModels(ms);
 		const NkString d = storedetail::Mutation("sans-defaut-local") ? NkString() : NkAIDefaultModel(ms);
-		if (d.Empty() || (forOllama && ms[static_cast<usize>(NkAIFindModel(ms, d.CStr()))].engine != "ollama"))
+		// (25/12/2026, ilyana-outils-1) Une demande INTROUVABLE (NkIaRequestedModelMissing, index -1) est rendue telle
+		// quelle : le service de l'application la refusera en la nommant, au lieu de la constante d'avant. Avant :
+		//   if (d.Empty() || (forOllama && ms[static_cast<usize>(NkAIFindModel(ms, d.CStr()))].engine != "ollama"))
+		// indexait -1 pour un nom absent du magasin.
+		int32 i = -1;
+		if (NkIaRequestedModelMissing(ms, d, i) && i < 0)
+			return d;
+		if (d.Empty() || (forOllama && ms[static_cast<usize>(i)].engine != "ollama"))
 			return NkString(before ? before : "");
 		return d;
 	}
@@ -781,7 +788,11 @@ namespace nkentseu::converse {
 		const NkString d = storedetail::Mutation("sans-defaut-local") ? NkString() : NkAIDefaultModel(ms);
 		if (model)
 			*model = d;
-		if (d.Empty() || ms[static_cast<usize>(NkAIFindModel(ms, d.CStr()))].engine == "ollama")
+		// (25/12/2026, ilyana-outils-1) Une demande introuvable (index -1) passe par NKIa, qui la refuse en la nommant.
+		// Avant : `ms[static_cast<usize>(NkAIFindModel(ms, d.CStr()))].engine == "ollama"`, indexé sans garde.
+		int32 i = -1;
+		const bool introuvable = NkIaRequestedModelMissing(ms, d, i) && i < 0;
+		if (d.Empty() || (!introuvable && ms[static_cast<usize>(i)].engine == "ollama"))
 			return NkString();
 		const NkString nkia = NkAINKIaCommand();
 		if (nkia.Empty())
@@ -816,7 +827,12 @@ namespace nkentseu::converse {
 		const NkString d = storedetail::Mutation("sans-defaut-local") ? NkString() : NkAIDefaultModel(ms);
 		if (d.Empty())
 			return false;
-		if (ms[static_cast<usize>(NkAIFindModel(ms, d.CStr()))].engine == "ollama") {
+		// (25/12/2026, ilyana-outils-1) Une demande introuvable (index -1) va à NOTRE service, qui la refuse en la
+		// nommant (404, NK_MODELE_ABSENT). Avant : `ms[...NkAIFindModel(ms, d.CStr())].moteur`, indexé sans garde.
+		int32 i = -1;
+		const bool manque = NkIaRequestedModelMissing(ms, d, i);
+		const bool introuvable = manque && i < 0;
+		if (!introuvable && ms[static_cast<usize>(i)].engine == "ollama") {
 			model = d;
 			protocol = NkString("ollama");
 			return true;
@@ -828,7 +844,9 @@ namespace nkentseu::converse {
 			protocol = NkString("service");
 			return true;
 		}
-		if (NkAINKIaCommand().Empty())
+		// (25/12/2026, ilyana-outils-1) une demande absente, même sans NKIa, reste « a-lancer » : le lancement échoue
+		// en nommant NKIa introuvable, au lieu de rendre faux (le kit reprenait alors son modèle d'avant, en silence).
+		if (NkAINKIaCommand().Empty() && !manque)
 			return false;
 		model = d;
 		address = NkString("http://127.0.0.1:11488");
@@ -856,8 +874,14 @@ namespace nkentseu::converse {
 		const NkString d = NkAIDefaultModel(ms);
 		if (d.Empty())
 			return;
-		const NkAIModel &m = ms[static_cast<usize>(NkAIFindModel(ms, d.CStr()))];
-		if (m.engine == "ollama") {
+		// (25/12/2026, ilyana-outils-1) LA DEMANDE ABSENTE (NkConverseMagasin.h, point 4) : « nos-modeles » la porte sous
+		// SON nom, et son libellé le dit (« ABSENT ») ; le service (ou NKIa en processus) la refusera en la nommant.
+		// Jamais le défaut suivant à sa place. Une demande introuvable (index -1) suit le chemin de notre moteur.
+		// Avant : `const NkAIModel &m = ms[static_cast<usize>(NkAIFindModel(ms, d.CStr()))];` (indexé sans garde).
+		int32 im = -1;
+		const bool manque = NkIaRequestedModelMissing(ms, d, im);
+		const NkAIModel *pm = im >= 0 ? &ms[static_cast<usize>(im)] : nullptr;
+		if (pm && pm->engine == "ollama") {
 			for (usize i = 0; i < out.Size(); ++i)
 				if (out[i].kind == NkProviderKind::NK_ProviderKind_Ollama && !out[i].Remote() && out[i].model.Empty() &&
 					out[i].id != "nos-modeles")
@@ -877,24 +901,32 @@ namespace nkentseu::converse {
 		}
 		NkProviderSettings &n = out[k];
 		n.name = NkString("Nos modèles (") + d + ")";
+		if (manque) // (25/12/2026, ilyana-outils-1) le libellé nomme l'absence avant même la première demande
+			n.name = NkString("Nos modèles (") + d + " : ABSENT, " + (pm ? NkString("incomplet") : NkString("introuvable")) + ")";
 		n.model = d;
 		n.kind = NkProviderKind::NK_ProviderKind_Ollama;
 		n.address = service.Empty() ? NkString("http://127.0.0.1:11488") : service;
-		if (m.context > 0)
-			n.context = m.context;
+		if (pm && pm->context > 0)
+			n.context = pm->context;
 		if (service.Empty()) {
 			// (19/12/2026, ilyana-partout-2) LE REPLI SANS SERVICE : la commande NKIa lit le magasin elle-même et
 			// calcule (contrat NK_ProviderKind_Process, `NKIa --invite F --sortie F --modele=X`). Introuvable (ou contre-épreuve
 			// NK_IA_MAGASIN_MUTATION=sans-repli) : comme avant, « nos-modeles » est listé, pas actif.
 			const NkString nkia = storedetail::Mutation("sans-repli") ? NkString() : NkAINKIaCommand();
-			if (nkia.Empty()) {
+			// (25/12/2026, ilyana-outils-1) Une demande absente, sans service ni NKIa : « nos-modeles » devient quand même
+			// actif (plus bas) ; sa demande échoue en nommant le service absent, au lieu de partir en silence vers
+			// « ollama-local ». Avant : `if (nkia.Empty()) { if (actif == "nos-modeles") actif = ...; return; }`.
+			if (nkia.Empty() && !manque) {
 				if (active == "nos-modeles")
 					active = NkString("ollama-local");
 				return;
 			}
-			n.kind = NkProviderKind::NK_ProviderKind_Process;
-			n.address = nkia;
-			n.name = NkString("Nos modèles (") + d + ", sans service)";
+			if (!nkia.Empty()) {
+				n.kind = NkProviderKind::NK_ProviderKind_Process;
+				n.address = nkia;
+				if (!manque) // (25/12/2026, ilyana-outils-1) le libellé « ABSENT » posé plus haut n'est pas recouvert
+					n.name = NkString("Nos modèles (") + d + ", sans service)";
+			}
 		}
 		bool activeLocal = active.Empty();
 		for (usize i = 0; i < out.Size(); ++i)
@@ -1988,7 +2020,12 @@ namespace nkentseu::converse {
 			return NkAIDiagnosis::NK_AIDiagnosis_Tools_Refused;
 		}
 		if (h.status == 404u && (msg.Find("model") != NkString::npos || msg.Find("modele") != NkString::npos)) {
-			if (r.kind == NkProviderKind::NK_ProviderKind_Ollama)
+			// (25/12/2026, ilyana-outils-1) NOTRE service (« nos-modeles ») : « ollama pull » serait un faux conseil (Ollama
+			// refuse les adaptateurs d'Ilyana : ETAT_ilyana-v3-banc.md, 25/12) ; on nomme le magasin et NKIa.
+			if (r.id == "nos-modeles")
+				pattern = NkString("« ") + r.model + " » est absent du magasin de nos modèles (NKIa liste ; un adaptateur se " +
+						"déclare par NKIa declarer) -- le service répond, mais ce modèle n'y est pas (" + msg + ")";
+			else if (r.kind == NkProviderKind::NK_ProviderKind_Ollama)
 				pattern = NkString("Installez le modèle : « ollama pull ") + r.model +
 						" » -- le serveur répond, mais ce modèle n'y est pas (" + msg + ")";
 			else
@@ -2385,6 +2422,8 @@ namespace nkentseu::converse {
 			if (resp.diag == NkAIDiagnosis::NK_AIDiagnosis_Error && dec.error.Find("not found") != NkString::npos) {
 				resp.diag = NkAIDiagnosis::NK_AIDiagnosis_No_Model;
 				resp.error = NkString("Installez le modèle : « ollama pull ") + r.model + " » (" + dec.error + ")";
+				if (r.id == "nos-modeles") // (25/12/2026, ilyana-outils-1) notre service : le magasin, pas « ollama pull »
+					resp.error = NkString("« ") + r.model + " » est absent du magasin de nos modèles (NKIa liste) (" + dec.error + ")";
 			}
 			return false;
 		}
