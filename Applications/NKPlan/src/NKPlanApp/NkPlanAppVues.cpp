@@ -649,6 +649,47 @@ namespace nkentseu {
 					p.Rect(NkRect{tx - 4.f, ty - 2.f, lt + 8.f, lh2 + 4.f}, NkColor{246, 245, 241, 235});
 					p.Texte(tx, ty, d, t.accent);
 				}
+				// (26/12, lot 2) LE REPÈRE DE L'ACCROCHAGE (outil Pièce) : carré vert sur une extrémité de mur, triangle sur un
+				// milieu, croix sur la grille, diagonale en pointillé depuis le premier coin à 45° ; le mot à côté
+				if (e.outil == NkPlanAppOutil::NK_PlanAppOutil_Piece && e.accroche != NkPlanAppAccroche::NK_PlanAppAccroche_Aucun) {
+					const NkVec2 a = P(static_cast<double>(2 * e.accrocheX), static_cast<double>(2 * e.accrocheY));
+					const NkColor vertA{34, 139, 84, 255}, gris{90, 90, 90, 255};
+					const char *mot = "";
+					switch (e.accroche) {
+						case NkPlanAppAccroche::NK_PlanAppAccroche_Extremite: {
+							p.Rect(NkRect{a.x - 5.f, a.y - 5.f, 10.f, 10.f}, vertA);
+							mot = "extrémité";
+							break;
+						}
+						case NkPlanAppAccroche::NK_PlanAppAccroche_Milieu: {
+							const NkVec2 tri[3] = {{a.x, a.y - 7.f}, {a.x + 6.f, a.y + 5.f}, {a.x - 6.f, a.y + 5.f}};
+							p.Poly(tri, 3, NkColor{0, 150, 170, 255});
+							mot = "milieu";
+							break;
+						}
+						case NkPlanAppAccroche::NK_PlanAppAccroche_Grille: {
+							p.Trait(NkVec2{a.x - 6.f, a.y - 6.f}, NkVec2{a.x + 6.f, a.y + 6.f}, gris, 2.f);
+							p.Trait(NkVec2{a.x - 6.f, a.y + 6.f}, NkVec2{a.x + 6.f, a.y - 6.f}, gris, 2.f);
+							mot = "grille";
+							break;
+						}
+						case NkPlanAppAccroche::NK_PlanAppAccroche_Diagonale: {
+							const NkVec2 o = P(static_cast<double>(2 * e.traceX0), static_cast<double>(2 * e.traceY0));
+							const float32 lx = a.x - o.x, ly = a.y - o.y;
+							for (nk_int32 q = 0; q < 12; q += 2) // un pointillé de six traits
+								p.Trait(NkVec2{o.x + lx * static_cast<float32>(q) / 12.f, o.y + ly * static_cast<float32>(q) / 12.f},
+										NkVec2{o.x + lx * static_cast<float32>(q + 1) / 12.f, o.y + ly * static_cast<float32>(q + 1) / 12.f}, t.accent, 2.f);
+							mot = "45°";
+							break;
+						}
+						default:
+							break;
+					}
+					const NkString m(mot);
+					const float32 lt = p.Largeur(m.CStr());
+					p.Rect(NkRect{a.x + 9.f, a.y + 6.f, lt + 8.f, lh2 + 4.f}, NkColor{246, 245, 241, 235});
+					p.Texte(a.x + 13.f, a.y + 8.f, m, NkColor{30, 30, 30, 255});
+				}
 				// (25/12, lot 3) le fantôme de la porte ou de la fenêtre sous la souris : sur sa largeur, à sa place ; teinte
 				// de l'accent si le clic la poserait, rouge sinon, avec le refus écrit au-dessus
 				if (e.fantome) {
@@ -980,6 +1021,68 @@ namespace nkentseu {
 				ux = plan::NkPlanArrondi(xd * 0.5 / static_cast<double>(pas)) * pas;
 				uy = plan::NkPlanArrondi(yd * 0.5 / static_cast<double>(pas)) * pas;
 			}
+			/// (26/12, lot 2) L'ACCROCHAGE MAGNÉTIQUE d'un coin du tracé (outil Pièce), en unités. Dans cet ordre : à moins de
+			/// 10 px, une EXTRÉMITÉ de mur (un coin de pièce du niveau montré), sinon le MILIEU d'un mur (d'un bord de pièce) ;
+			/// le second coin, à 45° du premier (un carré) ; la GRILLE de 0,50 m. La diagonale et la grille n'attirent qu'à
+			/// min(10 px, 0,10 m) : de loin, la grille couvrirait tout le plan et le pas de 5 cm deviendrait inatteignable.
+			/// Sinon, le pas de la souris. Contre-épreuve « accrochage_debranche ».
+			NkPlanAppAccroche Accrocher(const NkPlanAppEtat &e, float32 sx, float32 sy, bool second, nk_int64 &ux, nk_int64 &uy) {
+				const NkPlanAppCadrage &c = e.cadrage;
+				PointEnUnites(sx, sy, c, PasSouris(c, NK_PLAN_APP_PAS_MUR), ux, uy);
+				const plan::NkPlanNiveau *n = NkPlanAppNiveau(e);
+				if (NkPlanAppAccrochageDebranche() || !n || !c.valide || c.s <= 0.0)
+					return NkPlanAppAccroche::NK_PlanAppAccroche_Aucun;
+				// la souris en unités, sans arrondi ; un écart en unités vaut 2 × s pixels
+				const double rx = (c.mx + (static_cast<double>(sx) - c.cx) / c.s) * 0.5, ry = (c.my - (static_cast<double>(sy) - c.cy) / c.s) * 0.5;
+				const double pxParUnite = 2.0 * c.s, rayon = 10.0;
+				const double rayonFin = rayon < 1000.0 * pxParUnite ? rayon : 1000.0 * pxParUnite;
+				for (nk_int32 passe = 0; passe < 2; ++passe) { // 0 : les extrémités ; 1 : les milieux
+					double meilleur = rayon * rayon;
+					bool trouve = false;
+					nk_int64 bx = 0, by = 0;
+					for (nk_size i = 0; i < n->pieces.Size(); ++i)
+						for (nk_size k = 0; k < n->pieces[i].rects.Size(); ++k) {
+							const plan::NkPlanRect &r = n->pieces[i].rects[k];
+							const nk_int64 mxr = (r.x0 + r.x1) / 2, myr = (r.y0 + r.y1) / 2;
+							const nk_int64 cx4[4] = {passe == 0 ? r.x0 : mxr, passe == 0 ? r.x1 : r.x1, passe == 0 ? r.x1 : mxr, passe == 0 ? r.x0 : r.x0};
+							const nk_int64 cy4[4] = {passe == 0 ? r.y0 : r.y0, passe == 0 ? r.y0 : myr, passe == 0 ? r.y1 : r.y1, passe == 0 ? r.y1 : myr};
+							for (nk_int32 q = 0; q < 4; ++q) {
+								const double dx = (static_cast<double>(cx4[q]) - rx) * pxParUnite, dy = (static_cast<double>(cy4[q]) - ry) * pxParUnite;
+								if (dx * dx + dy * dy < meilleur) {
+									meilleur = dx * dx + dy * dy;
+									bx = cx4[q];
+									by = cy4[q];
+									trouve = true;
+								}
+							}
+						}
+					if (trouve) {
+						ux = bx;
+						uy = by;
+						return passe == 0 ? NkPlanAppAccroche::NK_PlanAppAccroche_Extremite : NkPlanAppAccroche::NK_PlanAppAccroche_Milieu;
+					}
+				}
+				if (second) { // à 45° du premier coin : |dx| = |dy|, au pas de 5 cm
+					const double dx = rx - static_cast<double>(e.traceX0), dy = ry - static_cast<double>(e.traceY0);
+					const double adx = dx < 0.0 ? -dx : dx, ady = dy < 0.0 ? -dy : dy;
+					const double ecart = (adx > ady ? adx - ady : ady - adx) * pxParUnite;
+					if (ecart < rayonFin && adx + ady > 2.0 * static_cast<double>(NK_PLAN_APP_PAS_MUR)) {
+						const nk_int64 d = plan::NkPlanArrondi((adx + ady) * 0.5 / static_cast<double>(NK_PLAN_APP_PAS_MUR)) * NK_PLAN_APP_PAS_MUR;
+						ux = e.traceX0 + (dx < 0.0 ? -d : d);
+						uy = e.traceY0 + (dy < 0.0 ? -d : d);
+						return NkPlanAppAccroche::NK_PlanAppAccroche_Diagonale;
+					}
+				}
+				const nk_int64 maille = 5000; // la grille de 0,50 m
+				const nk_int64 gx = plan::NkPlanArrondi(rx / static_cast<double>(maille)) * maille, gy = plan::NkPlanArrondi(ry / static_cast<double>(maille)) * maille;
+				const double ex = (static_cast<double>(gx) - rx) * pxParUnite, ey = (static_cast<double>(gy) - ry) * pxParUnite;
+				if ((ex < 0.0 ? -ex : ex) < rayonFin && (ey < 0.0 ? -ey : ey) < rayonFin) {
+					ux = gx;
+					uy = gy;
+					return NkPlanAppAccroche::NK_PlanAppAccroche_Grille;
+				}
+				return NkPlanAppAccroche::NK_PlanAppAccroche_Aucun;
+			}
 			/// « -0.5 », « +1 », « 2,25 » : des mètres signés ; faux si le texte n'est pas un nombre.
 			bool LireMetres(const NkString &s, double &v) {
 				v = 0.0;
@@ -1118,15 +1221,30 @@ namespace nkentseu {
 				} else if (outilPiece && niveauVu && e.cadrage.valide && e.cadrage.s > 0.0 && NkPlanAppPieceSousPoint(e, sx, sy) < 0) {
 					// (25/12, lot 3) l'outil Pièce hors des pièces : un rectangle commence, au pas de la souris
 					e.tracePiece = true;
-					PointEnUnites(sx, sy, e.cadrage, PasSouris(e.cadrage, NK_PLAN_APP_PAS_MUR), e.traceX0, e.traceY0);
+					// (26/12, lot 2) le premier coin accroche (extrémité, milieu, grille) ; avant :
+					//   PointEnUnites(sx, sy, e.cadrage, PasSouris(e.cadrage, NK_PLAN_APP_PAS_MUR), e.traceX0, e.traceY0);
+					e.accroche = Accrocher(e, sx, sy, false, e.traceX0, e.traceY0);
+					e.accrocheX = e.traceX0;
+					e.accrocheY = e.traceY0;
 					e.traceX1 = e.traceX0;
 					e.traceY1 = e.traceY0;
 				} else {
 					e.glisse2D = true;
 				}
 			}
-			if (e.tracePiece && e.cadrage.valide && e.cadrage.s > 0.0)
-				PointEnUnites(sx, sy, e.cadrage, PasSouris(e.cadrage, NK_PLAN_APP_PAS_MUR), e.traceX1, e.traceY1);
+			// (26/12, lot 2) le second coin accroche aussi (et à 45° du premier) ; sans tracé, l'outil Pièce montre déjà ce
+			// qu'accrocherait un appui. Avant :
+			//   if (e.tracePiece && e.cadrage.valide && e.cadrage.s > 0.0)
+			//       PointEnUnites(sx, sy, e.cadrage, PasSouris(e.cadrage, NK_PLAN_APP_PAS_MUR), e.traceX1, e.traceY1);
+			if (e.tracePiece && e.cadrage.valide && e.cadrage.s > 0.0) {
+				e.accroche = Accrocher(e, sx, sy, true, e.traceX1, e.traceY1);
+				e.accrocheX = e.traceX1;
+				e.accrocheY = e.traceY1;
+			} else if (outilPiece && dedans && niveauVu && e.cadrage.valide && e.cadrage.s > 0.0) {
+				e.accroche = Accrocher(e, sx, sy, false, e.accrocheX, e.accrocheY);
+			} else {
+				e.accroche = NkPlanAppAccroche::NK_PlanAppAccroche_Aucun;
+			}
 			if (e.glisseMur && e.cadrage.valide && e.cadrage.s > 0.0) {
 				// l'écran en unités : un pixel vaut 1 / s demi-unités ; l'axe y de l'écran descend, celui du plan monte
 				// (24/12, lot 2) au pas de la souris (5 cm, plus gros si le zoom le demande), plus au pas fixe :

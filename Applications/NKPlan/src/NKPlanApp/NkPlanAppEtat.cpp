@@ -731,6 +731,10 @@ namespace nkentseu {
 			return MutationApp("pousser_debranche");
 		}
 
+		bool NkPlanAppAccrochageDebranche() {
+			return MutationApp("accrochage_debranche");
+		}
+
 		bool NkPlanAppSaisieIgnoree() {
 			return MutationApp("saisie_ignoree");
 		}

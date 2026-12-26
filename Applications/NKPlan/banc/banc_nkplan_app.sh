@@ -97,6 +97,18 @@ GESTES="$GESTES;212:m:@volume.face.mur;214:d:@volume.face.mur;216:m:@volume.face
 GESTES="$GESTES;226:u:@volume.face.mur/n+0.1;232:k:ctrl+z"
 GESTES="$GESTES;238:m:@volume.face.ouverture;240:d:@volume.face.ouverture;242:m:@volume.face.ouverture/n+0.25"
 GESTES="$GESTES;244:u:@volume.face.ouverture/n+0.25"
+# (26/12, lot 2) L'accrochage du tracé (outil Pièce) : à 0,11 m du coin sud-ouest du séjour (60000,80000), le premier
+# coin accroche à l'extrémité ; le second, à 0,10 m du point de grille (35000,45000), à la grille ; puis un rectangle qui
+# part à 0,08 m du milieu du bord sud du séjour (100000,80000) et finit presque à 45° : un carré (78500,58500) ; enfin un
+# point loin de tout (28000,37000 environ) : le pas de la souris, sans accrochage. Le séjour vaut 60000,80000 -
+# 140000,150000. Chaque point visé est choisi pour que le simple arrondi au pas de la souris (5 ou 10 cm) NE donne PAS le
+# point accroché (banc 25 : visés à 3-7 cm, l'arrondi au pas tombait déjà sur le coin, la grille et le carré, et la
+# contre-épreuve « accrochage_debranche » laissait passer le carré).
+GESTES="$GESTES;262:m:@outil.piece;263:d:@outil.piece;265:u:@outil.piece;268:m:@sejour.centre/x-4.08/y-3.58"
+GESTES="$GESTES;272:d:@sejour.centre/x-4.08/y-3.58;274:m:@sejour.centre/x-5.5/y-5;276:m:@sejour.centre/x-6.43/y-6.93"
+GESTES="$GESTES;280:u:@sejour.centre/x-6.43/y-6.93;286:m:@sejour.centre/x+0.03/y-3.57;288:d:@sejour.centre/x+0.03/y-3.57"
+GESTES="$GESTES;290:m:@sejour.centre/x-1/y-4.5;292:m:@sejour.centre/x-2.17/y-5.615;296:u:@sejour.centre/x-2.17/y-5.615"
+GESTES="$GESTES;302:m:@sejour.centre/x-7.18/y-7.82"
 # Ce que la pièce glissée et les outils doivent donner (unités de 0,1 mm).
 PIECE_AVANT="^PIECE_AVANT niveau=1.0 loc=350000,180000,390000,220000 porte_loc=v,350000,200000,9000 gar=280000,180000,340000,220000 cadrage=1"
 PIECE_APRES="^PIECE_APRES loc=345000,190000,385000,230000 porte_loc=v,345000,210000,9000 gar=280000,180000,340000,220000 modifie=1 plan=change volume=change"
@@ -203,9 +215,21 @@ verifier() {
 	lb=$(sed -n 's/^POUSSE_OUVERTURE trouvee=1 porte=[01] avant=\([0-9]*\) apres=\([0-9]*\) annulations=1 .*/\2/p' "$j" | head -1)
 	[ -n "$la" ] && [ -n "$lb" ] && { [ $((lb - la)) = 2500 ] || [ $((la - lb)) = 2500 ]; } || r="$r pousse_ouverture"
 	grep -q "^POUSSE_SOL descend=0 monte=1 dz=5000 dh=-5000 porte_haute=0 plafond=1 dplafond=12500 refus=Refusé : le sol ne descend pas sous le terrain. | Refusé : la hauteur d'une porte est fixe (2,10 m).$" "$j" || r="$r pousse_sol"
+	# (26/12, lot 2) L'ACCROCHAGE : extrémité au survol (genre 1), grille pour le second coin (3), la pièce aux mesures
+	# EXACTES ; milieu pour le premier coin du second rectangle, 45° pour le second (4) : un carré exact ; loin de tout,
+	# aucun accrochage (0) et un point hors de la grille de 0,50 m (le pas de la souris).
+	grep -q "^ACCROCHE image=270 outil=4 genre=1 x=60000 y=80000 trace=0 " "$j" || r="$r accroche_extremite"
+	grep -q "^ACCROCHE image=278 outil=4 genre=3 x=35000 y=45000 trace=1 de=60000,80000$" "$j" || r="$r accroche_grille"
+	grep -q "^PIECE_TRACEE image=283 pieces=[0-9]* rect=35000,45000,60000,80000 " "$j" || r="$r trace_accroche"
+	grep -q "^ACCROCHE image=294 outil=4 genre=4 x=78500 y=58500 trace=1 de=100000,80000$" "$j" || r="$r accroche_milieu_45"
+	grep -q "^PIECE_TRACEE image=299 pieces=[0-9]* rect=78500,58500,100000,80000 " "$j" || r="$r trace_carre"
+	local ax ay
+	ax=$(sed -n 's/^ACCROCHE image=304 outil=4 genre=0 x=\([0-9]*\) y=\([0-9]*\) trace=0 .*/\1/p' "$j" | head -1)
+	ay=$(sed -n 's/^ACCROCHE image=304 outil=4 genre=0 x=\([0-9]*\) y=\([0-9]*\) trace=0 .*/\2/p' "$j" | head -1)
+	[ -n "$ax" ] && [ -n "$ay" ] && { [ $((ax % 5000)) != 0 ] || [ $((ay % 5000)) != 0 ]; } || r="$r sans_accroche"
 	# avant le 25/12 (lot 3) : la liste s'arrêtait à apres_gomme
 	for f in avant_niveau avant_masse apres_masse apres_niveau pendant_souris apres_souris pendant_piece apres_piece apres_outils gomme_survol apres_gomme \
-		pendant_refus gomme_piece_survol apres_retrait pendant_trace apres_ajout fantome_admis fantome_refuse poignee pousse; do
+		pendant_refus gomme_piece_survol apres_retrait pendant_trace apres_ajout fantome_admis fantome_refuse poignee pousse accroche; do
 		[ -s "$d/$f.bmp" ] || r="$r $f.bmp"
 	done
 	grep -q "^FIN" "$j" || r="$r fin"
@@ -395,6 +419,16 @@ if echo "$v" | grep -q " poignee_pendant"; then
 	echo "contre-epreuve poignee_debranchee (code $c) : poignee jamais tenue, verification $v (attendu)"
 else
 	echo "contre-epreuve poignee_debranchee (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (26/12, lot 2) l'accrochage débranché : les coins restent au pas de la souris, ni extrémité, ni grille, ni carré
+c=$(lancer "$SORTIE/accrochage_debranche" "accrochage_debranche" "")
+v=$(verifier "$SORTIE/accrochage_debranche")
+if echo "$v" | grep -q " accroche_extremite" && echo "$v" | grep -q " trace_accroche" && echo "$v" | grep -q " trace_carre"; then
+	echo "contre-epreuve accrochage_debranche (code $c) : rien n'accroche, verification $v (attendu)"
+else
+	echo "contre-epreuve accrochage_debranche (code $c) : NE ROUGIT PAS ($v)"
 	vert=0
 fi
 

@@ -80,6 +80,15 @@ namespace nkentseu {
 				bool deplacee = false; ///< posée sous (ou sur) l'escalier de la pièce plutôt qu'au milieu
 		};
 
+		/// (26/12, lot 2) Ce à quoi un coin du tracé (outil Pièce) s'accroche.
+		enum class NkPlanAppAccroche : nk_uint8 {
+			NK_PlanAppAccroche_Aucun = 0, ///< le pas de la souris (5 cm de près)
+			NK_PlanAppAccroche_Extremite, ///< une extrémité de mur (un coin de pièce)
+			NK_PlanAppAccroche_Milieu,	  ///< le milieu d'un mur (d'un bord de pièce)
+			NK_PlanAppAccroche_Grille,	  ///< un point de la grille de 0,50 m
+			NK_PlanAppAccroche_Diagonale  ///< le second coin à 45° du premier (un carré)
+		};
+
 		/// (26/12) Une face du volume, trouvée par un rayon de la caméra (mètres).
 		struct NkPlanAppFace {
 				NkPlanAppGenreFace genre = NkPlanAppGenreFace::NK_PlanAppFace_Aucune;
@@ -189,6 +198,10 @@ namespace nkentseu {
 				nk_int64 pousseDelta = 0; ///< le déplacement en cours le long de la normale (unités)
 				NkString pousseSaisie;	  ///< la longueur tapée pendant le geste (« 1,25 »)
 				NkString pousseMessage;	  ///< le dernier refus ou le dernier changement, dit sur le volume
+				// (26/12, lot 2) L'ACCROCHAGE MAGNÉTIQUE du tracé (outil Pièce) : ce qui accroche sous la souris (survol ou coin
+				// tenu), et où (unités), pour le repère dessiné
+				NkPlanAppAccroche accroche = NkPlanAppAccroche::NK_PlanAppAccroche_Aucun;
+				nk_int64 accrocheX = 0, accrocheY = 0;
 				/// pour la sonde : un point de chaque genre de face visible (recalculé quand la caméra change)
 				NkPlanAppPointFace pointsFaces[7];
 				float32 pointsCle[4] = {-1.f, -1.f, -1.f, -1.f};
@@ -241,6 +254,8 @@ namespace nkentseu {
 		/// (26/12) Vrai sous « etiquette_sur_escalier » : l'étiquette d'une pièce reste au milieu, même sur son escalier
 		/// (le comportement d'avant, où la flèche de l'escalier tournant couvrait « Tour »).
 		bool NkPlanAppEtiquetteSurEscalier();
+		/// (26/12, lot 2) Vrai sous « accrochage_debranche » : les coins du tracé restent au pas de la souris.
+		bool NkPlanAppAccrochageDebranche();
 		/// (26/12) Vrai sous « pousser_debranche » : le pousser-tirer ne change rien au document.
 		bool NkPlanAppPousserDebranche();
 		/// (26/12) Vrai sous « saisie_ignoree » : la longueur tapée pendant le geste est ignorée.

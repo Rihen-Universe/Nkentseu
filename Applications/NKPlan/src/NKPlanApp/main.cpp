@@ -1205,8 +1205,24 @@ namespace {
 										monte ? 1 : 0, static_cast<long long>(z1 - z0), static_cast<long long>(h1 - h0), porteHaute ? 1 : 0, plafondOk ? 1 : 0,
 										static_cast<long long>(hp1 - hp0)) +
 					   r1 + " | " + r3);
-		} else if (i == 260) {
-			// avant le 25/12 (lot 3), la fin venait à l'image 95, puis 135, puis 145, puis 185 (avant le pousser-tirer)
+		} else if (i == 270 || i == 278 || i == 294 || i == 304) {
+			// 15. (26/12, lot 2) L'ACCROCHAGE du tracé (outil Pièce, 262-265) : ce qui accroche sous la souris, et où
+			Journal(a, NkString::Format("ACCROCHE image=%d outil=%d genre=%d x=%lld y=%lld trace=%d de=%lld,%lld", static_cast<int>(i), static_cast<int>(e.outil),
+										static_cast<int>(e.accroche), static_cast<long long>(e.accrocheX), static_cast<long long>(e.accrocheY), e.tracePiece ? 1 : 0,
+										static_cast<long long>(e.traceX0), static_cast<long long>(e.traceY0)));
+			if (i == 278)
+				Journal(a, Photo(a, "accroche.bmp"));
+		} else if (i == 283 || i == 299) {
+			// le rectangle relâché (280, 296) : la dernière pièce du niveau, ses mesures exactes
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			const plan::NkPlanPiece *q = (n && !n->pieces.Empty()) ? &n->pieces[n->pieces.Size() - 1] : nullptr;
+			Journal(a, NkString::Format("PIECE_TRACEE image=%d pieces=%d ", static_cast<int>(i), n ? static_cast<int>(n->pieces.Size()) : -1) +
+					   (q && !q->rects.Empty() ? NkString::Format("rect=%lld,%lld,%lld,%lld", static_cast<long long>(q->rects[0].x0), static_cast<long long>(q->rects[0].y0),
+																  static_cast<long long>(q->rects[0].x1), static_cast<long long>(q->rects[0].y1))
+											: NkString("rect=aucun")) +
+					   " message=" + e.message);
+		} else if (i == 325) {
+			// avant le 25/12 (lot 3), la fin venait à l'image 95, puis 135, puis 145, puis 185, puis 260 (avant l'accrochage)
 			Journal(a, NkString("FIN"));
 			a.shell->RequestClose();
 		}
