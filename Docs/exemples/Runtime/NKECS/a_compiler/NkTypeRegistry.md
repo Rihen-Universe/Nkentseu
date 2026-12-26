@@ -6,6 +6,14 @@ Déplacés le 24/12/2026 depuis `Kernel/Runtime/NKECS/src/NKECS/Core/NkTypeRegis
 compilé : chaque bloc est un fragment, à vérifier avant usage (certains noms ont changé
 depuis). Les exemples compilés du module sont dans `Docs/exemples/Runtime/NKECS/`.
 
+**Compilés le 26/12/2026** : `Docs/exemples/Runtime/NKECS/ecs_registre_types.cpp` (sortie dans `ecs_registre_types.attendu`,
+zéro avertissement en `-Wall -Wextra`, trois courses identiques, avec contre-épreuves : nom inconnu, masque sans
+recouvrement, `Clear`). Corrections de la page d'après le vrai code : l'en-tête s'inclut par `NKECS/Core/NkTypeRegistry.h`
+(et non `NkECS/…`) ; `float` devient `float32`, `printf` devient `NkPrintln` (`using nkentseu::NkPrintln;`) ;
+`assert` et `std::string` (bibliothèque standard) sont remplacés par des comparaisons affichées ; la macro s'écrit
+`NK_COMPONENT(Health)` sans point-virgule ; `NkComponentMask::Count()` existe et rend le nombre de bits actifs ;
+`FindByName` retrouve un type par son nom (`kInvalidComponentId` sinon).
+
 ## Lignes 748 à 866 de l'en-tête
 
 ```cpp

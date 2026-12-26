@@ -1,0 +1,18 @@
+Composant 'Position' : taille 12, alignement 4
+Register deux fois = même numéro : oui
+NkIdOf = numéro du registre : oui
+NkMetaOf<Velocity> : 'Velocity', 12 octets
+recherche par nom 'Velocity' : retrouvé
+recherche par nom 'Inconnu' : absent
+NK_COMPONENT : nom 'Health', taille 8
+Armor aussi : 'Armor'
+Health et Armor ont deux numéros : oui
+masque a Position : oui, Velocity : oui, Health : non
+bits actifs : 2
+le masque contient : Position
+le masque contient : Velocity
+masque contient tout masque2 : oui
+masque2 contient tout masque : non
+ils partagent un bit : oui
+masque et masque3 partagent un bit : non
+après Clear, masque == masque2 : oui
