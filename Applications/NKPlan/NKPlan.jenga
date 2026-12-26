@@ -1,6 +1,6 @@
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """
-NKPlan.exe — la fenêtre de NKPlan (24/12/2026, agent nkplan-1 ; Rodolf avait ouvert NKPlan et n'avait trouvé que
+NKPlan.exe — la fenêtre de NKPlan (24/12/2026 ; Rodolf avait ouvert NKPlan et n'avait trouvé que
 NKPlanBanc.exe). Une application NKEditorKit (coquille, composants, thème du kit) sur le cœur Kernel/Runtime/NKPlan :
   - ouvrir et enregistrer un .nkplan (la boîte de fichiers du kit) ;
   - le plan en 2D : pièces, murs et ouvertures coupés à 1,20 m, cotes, surfaces, emprise et CES ; le plan de masse ;
@@ -17,7 +17,9 @@ Partie PRIVÉE (NKEditorKit) : incluse par includeprive() ; sans le kit, retirer
 from Jenga import *
 from jengaconfig import *
 
-_NKPLANAPP_DEPS = ["NKPlan", "NKEditorKit", "NKCanvas", "NKGui", "NKReflection", "NKFileSystem", "NKWindow", "NKEvent",
+# (26/12) NKConverse : « Demander à Ilyana » parle au modèle des réglages partagés des fournisseurs (NkPlanAppIlyana) ;
+# il tire NKNetwork (le flux HTTP) et NKThreading, comme pour NkAnimaEditor.
+_NKPLANAPP_DEPS = ["NKPlan", "NKEditorKit", "NKCanvas", "NKGui", "NKReflection", "NKFileSystem", "NKWindow", "NKEvent", "NKConverse",
                    "NKGlad", "NKFont", "NKImage", "NKLogger", "NKMath", "NKTime", "NKStream", "NKContainers",
                    "NKMemory", "NKCore", "NKPlatform", "NKThreading"]
 

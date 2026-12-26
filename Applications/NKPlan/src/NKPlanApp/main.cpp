@@ -39,7 +39,7 @@
 #include "NKEditorKit/NkEditorScriptEvenements.h" // (24/12) les gestes de la sonde, rejoués dans le processus
 #include "NKMemory/NkUniquePtr.h"
 #include "NKPlatform/NkEnv.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKFileSystem/NkFile.h"
 
 using namespace nkentseu;
@@ -88,6 +88,11 @@ namespace {
 			bool policesSocle = false;
 			NkString sondeDispo;
 			nk_int32 imageDispo = 0;
+			// (26/12) les boutons du fichier au panneau Réglages, en pixels, pour la sonde : le haut d'« Ouvrir... », le
+			// rectangle d'« Enregistrer sous... », la limite du contenu et le bord du panneau (le banc regarde la capture
+			// entre les deux : rien ne doit y déborder)
+			float32 fichierHaut = 0.f, contenuDroit = 0.f, panneauDroit = 0.f;
+			nkgui::NkRect sousRect{0.f, 0.f, 0.f, 0.f};
 	};
 
 	NkPlanApp *gApp = nullptr; ///< pour le résolveur des noms de la sonde (« @sejour.est »)
@@ -271,12 +276,28 @@ namespace {
 					ec.Text("modifié, non enregistré");
 				if (ec.Button("Ouvrir..."))
 					OuvrirBoite(mA, 1);
+				mA.fichierHaut = ui.layout.prevItem.y; // (26/12) pour la sonde
 				ui.SameLine();
 				if (ec.Button("Enregistrer"))
 					Enregistrer(mA);
-				ui.SameLine();
+				// (26/12) « Enregistrer sous... » passe à la ligne quand il ne tient plus à droite d'« Enregistrer » : le
+				// bord du panneau le coupait (capture du banc 15). Sa largeur est celle que nkgui::Button lui donne (texte,
+				// deux marges, 6 px). Contre-épreuve NK_PLAN_APP_MUTATION=sous_coupe : toujours sur la même ligne.
+				// Avant : ui.SameLine(); sans condition.
+				{
+					const char *sous = "Enregistrer sous...";
+					const float32 lSous = ((ui.font && ui.font->Valid()) ? ui.font->MeasureWidth(sous) : 40.f) + ui.theme.framePadX * 2.f + 6.f;
+					const float32 reste = (ui.layout.region.x + ui.layout.region.w - ui.layout.padding) -
+										  (ui.layout.prevItem.x + ui.layout.prevItem.w + ui.layout.itemSpacingX);
+					const char *mut = env::GetEnvVar("NK_PLAN_APP_MUTATION");
+					if (lSous <= reste || (mut != nullptr && NkString(mut) == "sous_coupe"))
+						ui.SameLine();
+				}
 				if (ec.Button("Enregistrer sous..."))
 					OuvrirBoite(mA, 2);
+				mA.sousRect = ui.layout.prevItem; // (26/12) pour la sonde
+				mA.panneauDroit = ui.layout.region.x + ui.layout.region.w;
+				mA.contenuDroit = mA.panneauDroit - ui.layout.padding;
 				// (24/12) le dernier changement (mur glissé, réglage) se défait
 				if (!e.annulations.Empty() && ec.Button(NkString::Format("Annuler (%d)", static_cast<int>(e.annulations.Size())).CStr()))
 					(void)planapp::NkPlanAppAnnuler(e);
@@ -684,6 +705,26 @@ namespace {
 				ecrire(NkString::Format("  PROPOSITION ouverte=%d comprise=%d admise=%d cassees=%d ligne=", a.dispo.propOuverte ? 1 : 0, a.dispo.prop.comprise ? 1 : 0,
 										a.dispo.prop.admise ? 1 : 0, static_cast<int>(a.dispo.prop.cassees)) +
 					   a.dispo.prop.ligne + " | phrase=" + a.dispo.prop.phrase + " | raison=" + a.dispo.prop.raison);
+				{
+					// (26/12) « Demander à Ilyana » : la phase, les demandes (confiées à NKConverse, écrites d'avance), la consigne (pièces nommées
+					// sur les pièces du niveau, verbes), la réponse sur une ligne
+					const planapp::NkPlanAppIlyana &il = a.dispo.ilyana;
+					nk_int32 nbPieces = 0;
+					for (nk_size q = 0; nv && q < nv->rooms.Size(); ++q)
+						nbPieces += nv->rooms[q].rects.Empty() ? 0 : 1;
+					NkString rep;
+					for (nk_size q = 0; q < il.reponse.Length(); ++q) {
+						const char c = il.reponse.CStr()[q];
+						if (c == '\n')
+							rep += "\\n";
+						else if (c != '\r')
+							rep += c;
+					}
+					ecrire(NkString::Format("  ILYANA phase=%d demandes=%d envois_ecrits=%d consigne_pieces=%d/%d verbes=%d diag=", static_cast<int>(il.phase),
+											static_cast<int>(il.demandes), static_cast<int>(il.envoisEcrits), static_cast<int>(il.consignePieces),
+											static_cast<int>(nbPieces), static_cast<int>(il.consigneVerbes)) +
+						   il.diag + " | reponse=" + rep + " | raison=" + il.raison);
+				}
 				for (nk_size q = 0; nv && q < nv->doors.Size(); ++q)
 					ecrire(NkString("  PORTE ") + nv->doors[q].a + " " + nv->doors[q].b + NkString::Format(" %lld %lld", static_cast<long long>(nv->doors[q].pos),
 																												   static_cast<long long>(nv->doors[q].center)));
@@ -746,6 +787,17 @@ namespace {
 										static_cast<double>(a.zoneVolume.h), static_cast<int>(largeur), static_cast<int>(hauteur),
 										(DansFenetre(a.zonePlan, largeur, hauteur) && DansFenetre(a.zoneVolume, largeur, hauteur)) ? 1 : 0));
 			Journal(a, Photo(a, "avant_niveau.bmp"));
+			// (26/12) les boutons du fichier (le banc regarde la capture entre la limite du contenu et le bord du panneau)
+			Journal(a, NkString::Format("BOUTONS_FICHIER haut=%.0f bas=%.0f contenu=%.0f bord=%.0f sous=%.0f,%.0f", static_cast<double>(a.fichierHaut),
+										static_cast<double>(a.sousRect.y + a.sousRect.h), static_cast<double>(a.contenuDroit),
+										static_cast<double>(a.panneauDroit), static_cast<double>(a.sousRect.x),
+										static_cast<double>(a.sousRect.x + a.sousRect.w)));
+			// (26/12) les étiquettes que ce dessin a posées : le banc compte, sur la capture, les pixels de l'escalier dessous
+			for (nk_size k = 0; k < e.etiquettes.Size(); ++k)
+				Journal(a, NkString::Format("ETIQUETTE %.0f %.0f %.0f %.0f deplacee=%d nom=", static_cast<double>(e.etiquettes[k].x0),
+											static_cast<double>(e.etiquettes[k].y0), static_cast<double>(e.etiquettes[k].x1),
+											static_cast<double>(e.etiquettes[k].y1), e.etiquettes[k].deplacee ? 1 : 0) +
+						   e.etiquettes[k].nom);
 			Journal(a, NkString::Format("AVANT_NIVEAU plan=%016llx volume=%016llx ", static_cast<unsigned long long>(a.avantNiveau),
 										static_cast<unsigned long long>(a.avantVolume)) +
 						   Chiffres(a));

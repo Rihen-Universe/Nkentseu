@@ -60,6 +60,14 @@ namespace nkentseu {
 				nk_size indice = 0;
 		};
 
+		/// (26/12) L'étiquette d'une pièce (son nom et sa surface) telle que le dessin du niveau l'a posée, en pixels de
+		/// l'écran : la sonde l'écrit, et le banc compte sur la capture les pixels de l'escalier qui tombent dessous.
+		struct NkPlanAppEtiquette {
+				NkString nom;
+				float32 x0 = 0.f, y0 = 0.f, x1 = 0.f, y1 = 0.f;
+				bool deplacee = false; ///< posée sous (ou sur) l'escalier de la pièce plutôt qu'au milieu
+		};
+
 		struct NkPlanAppEtat {
 				plan::NkPlanDocument doc;
 				NkString chemin;		 ///< le fichier ouvert (vide : aucun)
@@ -120,6 +128,9 @@ namespace nkentseu {
 				/// bougé de 3 px : sinon il jugeait aussitôt la porte qu'on venait de poser et écrivait « Refusé » dessus
 				bool fantomeEnPause = false;
 				float32 pauseX = 0.f, pauseY = 0.f; ///< où le clic a eu lieu (écran)
+
+				/// (26/12) les étiquettes des pièces posées par le dernier dessin du niveau (vidées à chaque dessin)
+				NkVector<NkPlanAppEtiquette> etiquettes;
 		};
 
 		/// (24/12) Les mesures des ouvertures posées à la souris : porte 0,90 m ; fenêtre 1,20 m, allège 0,90 m,
@@ -165,6 +176,9 @@ namespace nkentseu {
 		/// (25/12, lot 3) Vrai sous « fantome_sans_pause » : le fantôme reprend dès l'image qui suit la pose (le
 		/// comportement d'avant la correction, où « Refusé » s'écrivait sur la porte qu'on venait de poser).
 		bool NkPlanAppFantomeSansPause();
+		/// (26/12) Vrai sous « etiquette_sur_escalier » : l'étiquette d'une pièce reste au milieu, même sur son escalier
+		/// (le comportement d'avant, où la flèche de l'escalier tournant couvrait « Tour »).
+		bool NkPlanAppEtiquetteSurEscalier();
 		/// (24/12) Vrai sous « enregistrer_debranche » : l'enregistrement rend faux sans écrire.
 		bool NkPlanAppEnregistrerDebranche();
 		/// (24/12) Le mur du niveau montré qui suit la ligne (sens, pos) et touche [de, a] : l'étendue grandit

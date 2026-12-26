@@ -60,6 +60,9 @@ GESTES="22:d:@sejour.est;24:m:@sejour.est-0.5;26:m:@sejour.est-1;28:u:@sejour.es
 # clic ; Gomme, survol, clic. Chaque appui suit un DÉPLACEMENT de la souris une ou deux images plus tôt, comme une
 # main : NKGui ne donne le clic qu'au panneau survolé à l'image PRÉCÉDENTE (hoveredWindowId) ; un appui « téléporté »
 # sur une ligne du panneau était perdu (banc 6 : niveau et outil jamais choisis).
+# (26/12) Depuis qu'« Enregistrer sous... » a sa ligne, « Jardin » tombe sous le bas du panneau (y = 875, visible=0
+# au banc 16) : comme une main, la molette fait d'abord défiler le panneau (3 crans vers le bas, sur la liste des outils).
+GESTES="$GESTES;41:m:@outil.piece;42:w:@outil.piece:-3"
 GESTES="$GESTES;44:m:@niveau.1.0;46:d:@niveau.1.0;48:u:@niveau.1.0;50:m:@loc.centre;52:d:@loc.centre"
 GESTES="$GESTES;54:m:@loc.centre/x-0.25/y+0.5;56:m:@loc.centre/x-0.5/y+1;58:u:@loc.centre/x-0.5/y+1"
 GESTES="$GESTES;60:m:@niveau.0.0;62:d:@niveau.0.0;64:u:@niveau.0.0;65:m:@outil.fenetre;66:d:@outil.fenetre;68:u:@outil.fenetre"
@@ -119,6 +122,14 @@ verifier() {
 	# les lignes du panneau cachées sous l'onglet « Plan et volume »)
 	px=$(sed -n 's/^VUES plan=\([0-9]*\),.*/\1/p' "$j" | head -1)
 	[ -n "$px" ] && [ "$px" -ge 200 ] || r="$r reglages_a_gauche"
+	# (26/12) sur la capture avant_niveau (mesure_capture.py) : rien ne déborde à droite des boutons du fichier, entre
+	# la limite du contenu et le bord du panneau Réglages (« Enregistrer sous... » y était coupé), et l'étiquette de
+	# la Tour ne tombe pas sur son escalier tournant (sa flèche couvrait « Tour »)
+	m=$(${PYTHON:-python} Applications/NKPlan/banc/mesure_capture.py "$d/avant_niveau.bmp" "$j" 2>&1)
+	echo "$m" > "$d/mesure_capture.txt"
+	echo "$m" | grep -q '^DEBORD 0 ' || r="$r boutons_coupes"
+	nt=$(echo "$m" | sed -n 's/^ESCALIER_SOUS Tour \([0-9]*\) .*/\1/p' | head -1)
+	[ -n "$nt" ] && [ "$nt" -le 2 ] || r="$r tour_sur_escalier"
 	[ "$(grep -c '^POINT .* dans_vue=1' "$j")" -ge 4 ] && ! grep -q '^POINT .* dans_vue=0' "$j" || r="$r points_hors_vue"
 	grep -q "$AVANT_SOURIS" "$j" || r="$r souris_avant"
 	grep -q "^PENDANT_SOURIS tenu=1 delta=-10000$" "$j" || r="$r souris_pendant"
@@ -331,6 +342,26 @@ if echo "$v" | grep -q " reglages_a_gauche"; then
 	echo "contre-epreuve reglages_au_depart (code $c) : reglages en onglet, verification $v (attendu)"
 else
 	echo "contre-epreuve reglages_au_depart (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (26/12) « Enregistrer sous... » toujours sur la ligne d'« Enregistrer » (le défaut du banc 15) : coupé par le bord
+c=$(lancer "$SORTIE/sous_coupe" "sous_coupe" "")
+v=$(verifier "$SORTIE/sous_coupe")
+if echo "$v" | grep -q " boutons_coupes"; then
+	echo "contre-epreuve sous_coupe (code $c) : bouton coupe, verification $v (attendu)"
+else
+	echo "contre-epreuve sous_coupe (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (26/12) l'étiquette au milieu de la pièce même sur son escalier (le défaut du banc 15) : « Tour » sous la flèche
+c=$(lancer "$SORTIE/etiquette_sur_escalier" "etiquette_sur_escalier" "")
+v=$(verifier "$SORTIE/etiquette_sur_escalier")
+if echo "$v" | grep -q " tour_sur_escalier"; then
+	echo "contre-epreuve etiquette_sur_escalier (code $c) : Tour sur l'escalier, verification $v (attendu)"
+else
+	echo "contre-epreuve etiquette_sur_escalier (code $c) : NE ROUGIT PAS ($v)"
 	vert=0
 fi
 
