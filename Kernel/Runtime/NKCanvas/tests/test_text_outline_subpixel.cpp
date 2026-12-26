@@ -4,6 +4,9 @@
 // (NkFontConfig::subpixelH) et le contour par distance (NkFontConfig::contourPx), rendus par le balayage du dorsal
 // LOGICIEL (NkSWScan.h) avec son echantillonnage de texture (le texel le plus proche, comme
 // NkSoftwareRenderer2D), a partir d'une NkGuiDrawList et d'une NkGuiFont (Inter embarquee).
+// (23/12/2026) « comme NkSoftwareRenderer2D » n'est plus vrai pour une texture LINEAIRE : le dorsal
+// la lit desormais en bilineaire (le « d » perdait sa hampe, test_glyphes_logiciel.cpp). Ce banc garde sa copie au
+// texel le plus proche : ses criteres ont ete mesures avec elle ; elle reste la loi d'une police « texte coupe ».
 //
 // ORIGINE (19/11/2026, Rodolf sur les captures du Ludo NKORA) : (1) au zoom, le contour fonce des libelles (« Jouer »)
 // avait des bords en marches alors que le texte plein etait lisse : seize copies du glyphe, calees au pixel ; (2) a
