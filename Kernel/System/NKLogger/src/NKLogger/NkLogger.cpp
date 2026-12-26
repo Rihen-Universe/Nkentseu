@@ -467,10 +467,23 @@ namespace nkentseu {
 		}
 #endif
 
-		// Acquisition du lock pour émission thread-safe vers les sinks
+		// Émission vers les sinks : point d'extension (synchrone ici, mise en file pour NkAsyncLogger), hors verrou
+		EmitMessage(logMessage);
+
+		// Réinitialisation des métadonnées de source temporaires après usage
+		threading::NkScopedLockMutex lock(m_Mutex);
+		m_SourceFile.Clear();
+		m_FunctionName.Clear();
+		m_SourceLine = 0;
+	}
+
+	// -------------------------------------------------------------------------
+	// MÉTHODE : EmitMessage (protégée, virtuelle)
+	// DESCRIPTION : Émission synchrone vers chaque sink, sous le verrou du logger
+	// -------------------------------------------------------------------------
+	void NkLogger::EmitMessage(const NkLogMessage &logMessage) {
 		threading::NkScopedLockMutex lock(m_Mutex);
 
-		// Émission à chaque sink configuré
 		for (auto &sink : m_Sinks) {
 			if (sink) {
 				// Propagation du pattern du logger vers le sink, SAUF si le sink a son propre motif (SetPattern/SetFormatter
@@ -486,11 +499,6 @@ namespace nkentseu {
 				sink->Log(logMessage);
 			}
 		}
-
-		// Réinitialisation des métadonnées de source temporaires après usage
-		m_SourceFile.Clear();
-		m_FunctionName.Clear();
-		m_SourceLine = 0;
 	}
 
 	// -------------------------------------------------------------------------

@@ -474,6 +474,12 @@ namespace nkentseu {
 			 */
 			NkAsyncOverflowPolicy GetOverflowPolicy() const;
 
+			/**
+			 * @brief Nombre de messages perdus à cause d'un débordement de la file (politiques Drop_Oldest et Drop_Newest)
+			 * @note Thread-safe : lecture protégée via m_QueueMutex ; la politique Block ne perd jamais de message
+			 */
+			usize GetDroppedCount() const;
+
 			// -----------------------------------------------------------------
 			// SECTION 4 : MEMBRES PRIVÉS (IMPLÉMENTATION INTERNE)
 			// -----------------------------------------------------------------
@@ -517,6 +523,13 @@ namespace nkentseu {
 			 * @warning Ne pas appeler directement : exécutée uniquement par NkThread
 			 */
 			void WorkerThread();
+
+			/**
+			 * @brief Redéfinition du point d'extension de NkLogger : met le message en file au lieu de l'écrire
+			 * @note Si le worker ne tourne pas (Start() non appelé ou Stop() fait), retombe sur l'émission synchrone : aucun
+			 *       message n'est perdu faute de worker
+			 */
+			void EmitMessage(const NkLogMessage &message) override;
 
 			/**
 			 * @brief Point d'entrée C-compatible pour NkThread::Start()
@@ -653,6 +666,18 @@ namespace nkentseu {
 			 * @note Supporte wait avec timeout pour flush périodique via m_FlushInterval
 			 */
 			threading::NkConditionVariable m_Condition;
+
+			/**
+			 * @brief Réveille les producteurs bloqués (politique Block : place libérée) et les Flush() (file vidée)
+			 * @note Utilisée avec m_QueueMutex
+			 */
+			threading::NkConditionVariable m_SpaceOrIdle;
+
+			/** @brief Vrai tant que le worker traite un message déjà sorti de la file (protégé par m_QueueMutex) */
+			bool m_InFlight = false;
+
+			/** @brief Messages perdus par débordement (protégé par m_QueueMutex) */
+			usize m_Dropped = 0;
 
 			/**
 			 * @brief Indicateur atomique d'exécution du worker thread

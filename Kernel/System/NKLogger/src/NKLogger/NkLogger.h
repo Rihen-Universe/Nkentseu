@@ -1131,6 +1131,16 @@
         
         protected:
 			/**
+			 * @brief Point d'extension : émet un message déjà construit et filtré vers les sinks
+			 * @param message Message complet (niveau, texte, source, thread, horodatage)
+			 *
+			 * L'implémentation par défaut écrit dans chaque sink, sous le verrou du logger, dans le fil appelant.
+			 * NkAsyncLogger la redéfinit pour mettre le message en file et laisser un fil de travail l'écrire.
+			 * @note Appelée SANS tenir le verrou du logger : une redéfinition peut bloquer (file pleine) sans geler les autres.
+			 */
+			virtual void EmitMessage(const NkLogMessage& message);
+
+			/**
 			 * @brief Formatage variadique style printf via NkFormatf
 			 * @param format Chaîne de format style printf
 			 * @param args va_list des arguments à formater
