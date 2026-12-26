@@ -7,12 +7,23 @@
 #include "NKLogger/NkLog.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKContainers/Sequential/NkVector.h"
+#include "NKPlatform/NkEnv.h" // (26/12/2026) env::GetEnvVar : la mutation de l'enroulement
 
 namespace nkentseu {
 	namespace renderer {
 
 		namespace {
 			using namespace meshutil;
+
+			/// (26/12/2026) La contre-epreuve de l'enroulement : NK_IMPORT_DAE_SANS_ENROULEMENT=1 garde l'ordre du fichier,
+			/// comme avant (le nom est celui que lisait deja l'import de NKCraft, NkImpRetournerEnroulement).
+			bool DAEOrdreDuFichier() {
+				static const bool sOrdre = [] {
+					const char *v = env::GetEnvVar("NK_IMPORT_DAE_SANS_ENROULEMENT");
+					return v != nullptr && v[0] == '1';
+				}();
+				return sOrdre;
+			}
 
 			// ── Mini DOM XML ─────────────────────────────────────────────────
 			struct XmlAttr {
@@ -457,6 +468,22 @@ namespace nkentseu {
 					v.pos = {v.pos.x, v.pos.z, -v.pos.y};
 					v.normal = {v.normal.x, v.normal.z, -v.normal.y};
 				}
+
+			// (26/12/2026) L'ENROULEMENT DU DEPOT, A LA SOURCE (comme les chargeurs glTF, OBJ, STL et PLY). Un COLLADA est
+			// ecrit CCW vu de dehors (la norme 1.4/1.5 ; les normales calculees plus haut suivent l'ordre du fichier, donc
+			// sortent du volume). La conversion Z_UP ci-dessus est une rotation (determinant +1) : elle garde l'ordre. Le
+			// depot rend en avant = HORAIRE (NkCubeAtlas.cpp, NkEditMesh.cpp « CONVENTION DE WINDING ») ; recopie tel quel,
+			// chaque triangle etait vu DE DOS. Mesure (Nogee, scene du rocher a matiere unie ou rock.obj est remplace par
+			// son COLLADA ecrit dans le meme ordre) : fenetre du rocher 71,8 contre 213,5 pour le .obj. On echange donc ICI
+			// les deux derniers indices de chaque triangle ; sommets et normales inchanges. L'import de NKCraft ne retourne
+			// plus le .dae en aval. MUTATION : NK_IMPORT_DAE_SANS_ENROULEMENT=1, l'ordre du fichier.
+			if (!DAEOrdreDuFichier()) {
+				for (uint32 i = 0; i + 2 < (uint32)out.indices.Size(); i += 3) {
+					const uint32 echange = out.indices[i + 1];
+					out.indices[i + 1] = out.indices[i + 2];
+					out.indices[i + 2] = echange;
+				}
+			}
 
 			ComputeBounds(out);
 			out.debugName = path;
