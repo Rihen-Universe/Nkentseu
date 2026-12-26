@@ -108,6 +108,9 @@ namespace {
 			nk_int64 pousseH = 0, pousseLargeur = 0;
 			nk_uint64 pousseEmp = 0;
 			planapp::NkPlanAppOuverture pousseOuverture;
+			// (26/12, lot 8) la sonde de l'ouverture tracée sur un mur : les annulations, portes et fenêtres avant le geste
+			nk_int32 traceAnnul = 0;
+			nk_int32 tracePortes = 0, traceFenetres = 0;
 	};
 
 	NkPlanApp *gApp = nullptr; ///< pour le résolveur des noms de la sonde (« @sejour.est »)
@@ -349,8 +352,13 @@ namespace {
 				static const char *const kAides[] = {
 					("Glisser un mur le déplace, les pièces voisines et les ouvertures suivent ; glisser l'intérieur d'une pièce la "
 					 "déplace tout entière, ses fenêtres et ses portes vers le dehors avec elle (pas de 5 cm, plus gros de loin)."),
-					"Cliquer un mur y pose une porte de 0,90 m (entre les deux pièces, ou vers le dehors).",
-					"Cliquer un mur extérieur y pose une fenêtre de 1,20 m (allège 0,90 m, hauteur 1,30 m).",
+					// (26/12, lot 8) le tracé sur la face d'un mur du volume ; avant, la première phrase seule :
+					//   "Cliquer un mur y pose une porte de 0,90 m (entre les deux pièces, ou vers le dehors)."
+					//   "Cliquer un mur extérieur y pose une fenêtre de 1,20 m (allège 0,90 m, hauteur 1,30 m)."
+					("Cliquer un mur y pose une porte de 0,90 m (entre les deux pièces, ou vers le dehors). Sur le volume : appuyer sur "
+					 "la face d'un mur et glisser trace sa largeur (pas de 5 cm, hauteur 2,10 m), cotes en direct ; Échap abandonne."),
+					("Cliquer un mur extérieur y pose une fenêtre de 1,20 m (allège 0,90 m, hauteur 1,30 m). Sur le volume : appuyer sur "
+					 "la face d'un mur et glisser trace son rectangle (pas de 5 cm), avec ses cotes depuis les bouts du mur et le sol."),
 					// (25/12, lot 3) la gomme retire aussi une pièce ; avant : "Cliquer une porte ou une fenêtre la retire."
 					"Cliquer une porte ou une fenêtre la retire ; cliquer l'intérieur d'une pièce la retire, avec ses ouvertures.",
 					// (26/12, lot 4) la longueur tapée et Maj ; avant : la première phrase seule
@@ -858,6 +866,46 @@ namespace {
 				x = e.pointsFaces[g].x;
 				y = e.pointsFaces[g].y;
 				gFace = g;
+			} else if (base.StartsWith("volume.mur.") && base.Length() > 13) {
+				// (26/12, lot 8) « volume.mur.<v|h>.<pos>/u<m>/z<m> » : le point du mur (sens, pos en unités) du niveau montré, à
+				// u mètres le long du plan et z mètres au-dessus de son sol, sur la face tournée vers la caméra. Un demi-pixel
+				// ajouté : le script tronque les positions, l'arrondi au pixel le plus proche reste à un demi-pixel du point
+				const char sensC = base.CStr()[11];
+				nk_int64 pos = 0;
+				for (nk_size i = 13; i < base.Length(); ++i)
+					if (base.CStr()[i] >= '0' && base.CStr()[i] <= '9')
+						pos = pos * 10 + (base.CStr()[i] - '0');
+				double u = 0.0, z = 0.0;
+				for (nk_size i = barre; i < tout.Length();) {
+					const char axe = i + 1 < tout.Length() ? tout.CStr()[i + 1] : '\0';
+					nk_size j = i + 2;
+					double signe = 1.0, v = 0.0, f = 0.1;
+					if (j < tout.Length() && (tout.CStr()[j] == '+' || tout.CStr()[j] == '-'))
+						signe = tout.CStr()[j++] == '-' ? -1.0 : 1.0;
+					bool fraction = false;
+					for (; j < tout.Length() && tout.CStr()[j] != '/'; ++j) {
+						const char ch = tout.CStr()[j];
+						if (ch == '.')
+							fraction = true;
+						else if (ch >= '0' && ch <= '9') {
+							if (fraction) {
+								v += (ch - '0') * f;
+								f *= 0.1;
+							} else
+								v = v * 10.0 + (ch - '0');
+						}
+					}
+					if (axe == 'u')
+						u = signe * v;
+					else if (axe == 'z')
+						z = signe * v;
+					i = j;
+				}
+				if ((sensC != 'v' && sensC != 'h') ||
+					!planapp::NkPlanAppPointMurVolume(e, sensC == 'v' ? plan::NkPlanSens::NK_V : plan::NkPlanSens::NK_H, pos, u, z, x, y))
+					return false;
+				x += 0.5f;
+				y += 0.5f;
 			} else {
 				return false;
 			}
@@ -1581,10 +1629,102 @@ namespace {
 			Journal(a, NkString::Format("RELU_COPIES %s batiments=%d version=%d ", memes ? "identique" : "different", static_cast<int>(relu.batiments.Size()),
 										static_cast<int>(relu.version)) +
 					   (lu ? ou : err.message));
-		} else if (i == 712) {
+		} else if (i == 714) {
+			// 21. (26/12, lot 8) L'OUVERTURE TRACÉE SUR LA FACE D'UN MUR. Une copie vierge de l'exemple, rouverte par la porte de
+			// l'ouverture (le volume redevient la maison et l'annexe, le rez-de-chaussée est montré) ; puis la caméra du banc, à
+			// l'ouest-sud-ouest, face au mur ouest du séjour (la vue seule : le tracé passe ensuite par la souris)
+			const bool ok = planapp::NkPlanAppOuvrir(e, (a.sonde + "/vierge.nkplan").CStr());
+			e.lacet = -2.83f;
+			e.tangage = 0.15f;
+			e.distance = 26.8f;
+			Journal(a, NkString::Format("VIERGE ok=%d vue=%d.%d batiments=%d annulations=%d", ok ? 1 : 0, static_cast<int>(e.batiment), static_cast<int>(e.niveau),
+										static_cast<int>(e.doc.batiments.Size()), static_cast<int>(e.annulations.Size())));
+		} else if (i == 724 || i == 774) {
+			Journal(a, NkString::Format("OUTIL image=%d outil=%d", i, static_cast<int>(e.outil)));
+		} else if (i == 730) {
+			// la souris sur la face du mur ouest (726) : le point visé, au pas de 5 cm
+			Journal(a, NkString::Format("SURVOL_MUR vise=%d sens=%s pos=%lld de=%lld a=%lld u=%lld z=%lld", e.murVise ? 1 : 0,
+										e.murOuv.sens == plan::NkPlanSens::NK_V ? "v" : "h", static_cast<long long>(e.murOuv.pos), static_cast<long long>(e.murOuv.de),
+										static_cast<long long>(e.murOuv.a), static_cast<long long>(e.murViseU), static_cast<long long>(e.murViseZ)));
+			Journal(a, Photo(a, "survol_mur.bmp"));
+		} else if (i == 740 || i == 762) {
+			// le rectangle tenu (fenêtre 732-736, porte 756-758) : ses coins, et les cotes dessinées à l'image d'avant
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			a.traceAnnul = static_cast<nk_int32>(e.annulations.Size());
+			a.tracePortes = n ? static_cast<nk_int32>(n->portes.Size()) : -1;
+			a.traceFenetres = n ? static_cast<nk_int32>(n->fenetres.Size()) : -1;
+			Journal(a, NkString::Format("%s tenu=%d u0=%lld z0=%lld u1=%lld z1=%lld cotes=%d valeurs=%lld,%lld,%lld,%lld,%lld", i == 740 ? "TRACE_FENETRE" : "TRACE_PORTE",
+										e.traceMur ? 1 : 0, static_cast<long long>(e.traceMurU0), static_cast<long long>(e.traceMurZ0),
+										static_cast<long long>(e.traceMurU1), static_cast<long long>(e.traceMurZ1), static_cast<int>(e.cotesTraceNombre),
+										static_cast<long long>(e.cotesTrace[0]), static_cast<long long>(e.cotesTrace[1]), static_cast<long long>(e.cotesTrace[2]),
+										static_cast<long long>(e.cotesTrace[3]), static_cast<long long>(e.cotesTrace[4])));
+			if (i == 740)
+				Journal(a, Photo(a, "trace_mur.bmp"));
+		} else if (i == 746) {
+			// relâché (742) : la fenêtre posée, aux mesures exactes du rectangle, une annulation
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			const plan::NkPlanFenetre *f = n && !n->fenetres.Empty() ? &n->fenetres[n->fenetres.Size() - 1] : nullptr;
+			Journal(a, NkString::Format("FENETRE_TRACEE tenu=%d fenetres=%d annulations=%d derniere=%s,%s,%lld,%lld,%lld,%lld,%lld message=", e.traceMur ? 1 : 0,
+										n ? static_cast<int>(n->fenetres.Size()) - a.traceFenetres : -99, static_cast<int>(e.annulations.Size()) - a.traceAnnul,
+										f ? f->piece.CStr() : "aucune", f && f->sens == plan::NkPlanSens::NK_V ? "v" : "h", f ? static_cast<long long>(f->pos) : -1LL,
+										f ? static_cast<long long>(f->centre) : -1LL, f ? static_cast<long long>(f->largeur) : -1LL, f ? static_cast<long long>(f->allege) : -1LL,
+										f ? static_cast<long long>(f->hauteur) : -1LL) +
+					   e.message);
+		} else if (i == 768) {
+			// relâchée (764) : la porte posée, du rangement vers le dehors, une annulation de plus
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			const plan::NkPlanPorte *p = n && !n->portes.Empty() ? &n->portes[n->portes.Size() - 1] : nullptr;
+			Journal(a, NkString::Format("PORTE_TRACEE tenu=%d portes=%d annulations=%d derniere=%s,%s,%s,%lld,%lld,%lld message=", e.traceMur ? 1 : 0,
+										n ? static_cast<int>(n->portes.Size()) - a.tracePortes : -99, static_cast<int>(e.annulations.Size()) - a.traceAnnul,
+										p ? p->a.CStr() : "aucune", p ? p->b.CStr() : "aucune", p && p->sens == plan::NkPlanSens::NK_V ? "v" : "h",
+										p ? static_cast<long long>(p->pos) : -1LL, p ? static_cast<long long>(p->centre) : -1LL, p ? static_cast<long long>(p->largeur) : -1LL) +
+					   e.message);
+			a.traceAnnul = static_cast<nk_int32>(e.annulations.Size());
+			a.tracePortes = n ? static_cast<nk_int32>(n->portes.Size()) : -1;
+			a.traceFenetres = n ? static_cast<nk_int32>(n->fenetres.Size()) : -1;
+		} else if (i == 786 || i == 796) {
+			// refus : la fenêtre tracée sur la fenêtre du séjour (776-782), un clic sans glisser (788-792) : rien de posé
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			Journal(a, NkString::Format("%s tenu=%d portes=%d fenetres=%d annulations=%d message=", i == 786 ? "REFUS_TRACE" : "PETIT_TRACE", e.traceMur ? 1 : 0,
+										n ? static_cast<int>(n->portes.Size()) - a.tracePortes : -99, n ? static_cast<int>(n->fenetres.Size()) - a.traceFenetres : -99,
+										static_cast<int>(e.annulations.Size()) - a.traceAnnul) +
+					   e.message);
+		} else if (i == 802) {
+			// Ctrl+Z (798) : la porte s'en va, la fenêtre reste (une annulation par ouverture)
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			Journal(a, NkString::Format("ANNULE_TRACE portes=%d fenetres=%d annulations=%d", n ? static_cast<int>(n->portes.Size()) : -1,
+										n ? static_cast<int>(n->fenetres.Size()) : -1, static_cast<int>(e.annulations.Size())));
+		} else if (i == 804) {
+			// les refus de la règle, par la même porte que le tracé (sans souris) : une fenêtre sur la cloison du séjour et de la
+			// chambre, une fenêtre qui sortirait du niveau (haut à 3,40 m sous un plafond à 3 m), 0,30 m et 4,50 m de large, une
+			// porte hors du mur ; rien ne change. Puis le plan s'écrit (la ligne de la fenêtre tracée y est) et se relit égal.
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			const int p0 = n ? static_cast<int>(n->portes.Size()) : -1, f0 = n ? static_cast<int>(n->fenetres.Size()) : -1;
+			const int a0 = static_cast<int>(e.annulations.Size());
+			NkString r1, r2, r3, r4, r5;
+			const bool interieur = planapp::NkPlanAppAjouterOuvertureTracee(e, false, plan::NkPlanSens::NK_V, 140000, 110000, 12000, 9000, 13000, &r1);
+			const bool horsNiveau = planapp::NkPlanAppAjouterOuvertureTracee(e, false, plan::NkPlanSens::NK_H, 80000, 132500, 10000, 25000, 9000, &r2);
+			const bool etroite = planapp::NkPlanAppAjouterOuvertureTracee(e, false, plan::NkPlanSens::NK_H, 80000, 132500, 3000, 9000, 12000, &r3);
+			const bool large = planapp::NkPlanAppAjouterOuvertureTracee(e, false, plan::NkPlanSens::NK_H, 80000, 132500, 45000, 9000, 12000, &r4);
+			const bool horsMur = planapp::NkPlanAppAjouterOuvertureTracee(e, true, plan::NkPlanSens::NK_H, 80000, 180000, 9000, 0, plan::NK_PLAN_PORTE_HAUTEUR, &r5);
+			n = planapp::NkPlanAppNiveau(e);
+			const bool inchange = n && static_cast<int>(n->portes.Size()) == p0 && static_cast<int>(n->fenetres.Size()) == f0 && static_cast<int>(e.annulations.Size()) == a0;
+			Journal(a, NkString::Format("REGLES_TRACE interieur=%d hors_niveau=%d etroite=%d large=%d hors_mur=%d inchange=%d raisons=", interieur ? 1 : 0,
+										horsNiveau ? 1 : 0, etroite ? 1 : 0, large ? 1 : 0, horsMur ? 1 : 0, inchange ? 1 : 0) +
+					   r1 + " | " + r2 + " | " + r3 + " | " + r4 + " | " + r5);
+			const NkString t = plan::NkPlanEcrire(e.doc);
+			plan::NkPlanDocument relu;
+			plan::NkPlanErreur err;
+			NkString ou;
+			const bool lu = plan::NkPlanLire(t.CStr(), t.Length(), relu, err);
+			const bool memes = lu && plan::NkPlanEgaux(e.doc, relu, ou);
+			Journal(a, NkString::Format("RELU_TRACE %s version=%d ligne_fenetre=%d ", memes ? "identique" : "different", static_cast<int>(relu.version),
+										t.Contains("fenetre sejour mur v pos 6 centre 13.5 largeur 1.4 allege 0.9 hauteur 1.2 vers dehors") ? 1 : 0) +
+					   (lu ? ou : err.message));
+		} else if (i == 808) {
 			// avant le 25/12 (lot 3), la fin venait à l'image 95, puis 135, puis 145, puis 185, puis 260 (avant l'accrochage),
 			// puis 325 (avant les lignes de guidage), puis 350 (avant la longueur tapée), puis 440 (avant le mur doublé), puis 545 (avant la hauteur d'un mur),
-			// puis 630 (avant la copie d'un niveau)
+			// puis 630 (avant la copie d'un niveau), puis 712 (avant l'ouverture tracée sur un mur)
 			Journal(a, NkString("FIN"));
 			a.shell->RequestClose();
 		}

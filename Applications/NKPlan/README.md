@@ -30,6 +30,15 @@ Une application NKEditorKit posée sur le cœur `Kernel/Runtime/NKPlan` (format 
   haut d'un autre bâtiment, son coin calé sur le sien. Tout le niveau est copié (pièces, ouvertures, formes, cotes,
   hauteurs des murs), avec un identifiant libre (« rdc_2 ») ; la copie devient le niveau montré, et les deux se
   modifient ensuite à part. Le format ne change pas : la copie s'écrit avec les lignes de toujours.
+- **Tracer une ouverture sur la face d'un mur** (outils Porte et Fenêtre, sur le volume 3D) : sous la souris, une croix
+  suit la face d'un mur du niveau montré et dit où elle est (depuis le bout du mur, au-dessus du sol) ; appuyer, glisser,
+  relâcher trace le rectangle dans le plan du mur, au pas de 5 cm, avec ses cotes en direct : jusqu'aux deux bouts du
+  mur, la largeur, l'allège et la hauteur. Une fenêtre prend la largeur, l'allège et la hauteur tracées ; une porte, la
+  largeur (sa hauteur est celle des portes, 2,10 m, que le format ne dit pas). Mêmes refus que la pose au clic (une
+  fenêtre sur un mur extérieur, rien qui sorte du mur ou morde sur une autre ouverture), plus les mesures : 0,40 m à 4 m
+  de large, une fenêtre dans le niveau (allège positive, 0,30 m de haut au moins, 0,10 m sous le plafond). Un tracé de
+  moins de 0,20 m ne pose rien ; Échap abandonne ; une annulation par ouverture. Le format ne change pas (les lignes
+  `porte` et `fenetre` de toujours). L'élévation 2D d'un mur n'existe pas encore : le tracé se fait sur le volume.
 - **Annuler** le dernier changement : Ctrl+Z, menu Édition ou bouton « Annuler ».
 
 ## Construire et lancer (depuis la racine du dépôt)
@@ -63,7 +72,10 @@ Un mur choisi prend sa hauteur (muret, garde-corps, mur plus haut) au panneau, e
 sur le volume ; le plan passe alors à la version 4 du format (`hauteur_mur`), et reste inchangé sans hauteur particulière.
 Un niveau se copie au-dessus, dans un bâtiment neuf ou sur un autre bâtiment ; la sonde vérifie chaque coordonnée
 décalée par son propre calcul.
-Trente-deux contre-épreuves (`NK_PLAN_APP_MUTATION` = `reglage_debranche`, `pousser_debranche`, `saisie_ignoree`,
+Une copie vierge de l'exemple est ensuite rouverte (la caméra placée face au mur ouest du séjour) : une fenêtre et une
+porte sont tracées sur la face du mur, leurs mesures et les cotes dessinées vérifiées au pas de 5 cm près, puis les refus.
+Trente-quatre contre-épreuves (`NK_PLAN_APP_MUTATION` = `reglage_debranche`, `pousser_debranche`, `saisie_ignoree`,
+`trace_mur_debranche`, `cotes_trace_absentes`,
 `accrochage_debranche`, `guides_debranches`, `saisie_trace_ignoree`, `maj_ignoree`, `doubler_debranche`, `double_clic_debranche`, `etiquette_sur_cote`, `hauteur_mur_debranchee`,
 `duplication_debranchee`, `niveaux_non_decales`, `copie_sans_hauteurs`, `translation_incomplete`,
 `souris_debranchee`, `enregistrer_debranche`, `annuler_debranche`, `hauteur_brute`, `piece_debranchee`,

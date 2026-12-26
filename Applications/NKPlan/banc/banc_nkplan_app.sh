@@ -38,6 +38,8 @@
 #      règles sont « à revoir » dès l'ouverture, doit rougir.
 #   (26/12, lot 7) la passe normale copie aussi un niveau (au-dessus, dans un bâtiment neuf, sur un autre bâtiment) ;
 #      contre-épreuves duplication_debranchee, niveaux_non_decales, copie_sans_hauteurs, translation_incomplete.
+#   (26/12, lot 8) puis, sur une copie vierge de l'exemple, trace une fenêtre et une porte sur la face d'un mur du volume ;
+#      contre-épreuves trace_mur_debranche, cotes_trace_absentes.
 # Sortie : une ligne par passe, puis « BANC VERT » ou « BANC ROUGE » (code 0 ou 1).
 # =============================================================================
 set -u
@@ -169,6 +171,20 @@ GESTES="$GESTES;676:m:@niveau.neuf;677:d:@niveau.neuf;679:u:@niveau.neuf;688:m:@
 # les boutons « Sur » tombent sous le bas du panneau (y = 943 à l'essai 7b) : la molette le fait défiler (6 crans ; avec 3,
 # le bouton restait à y = 867, visible=0, quand le message du bâtiment neuf prend quatre lignes : banc 7)
 GESTES="$GESTES;692:w:@niveau.1.0:-6;696:m:@niveau.sur.0;697:d:@niveau.sur.0;699:u:@niveau.sur.0"
+# (26/12, lot 8) L'OUVERTURE TRACÉE SUR LA FACE D'UN MUR. La sonde rouvre une copie vierge de l'exemple (714 : vierge.nkplan)
+# et place la caméra face au mur ouest du séjour ; le panneau remonte (716), l'outil Fenêtre est choisi (718-721). Sur le
+# volume : la souris sur le mur (726), une fenêtre tracée de (12,80 ; 0,90) à (14,20 ; 2,10) (732-742) ; l'outil Porte, une
+# porte tracée sur le rangement de 15,50 à 16,40 (754-764) ; l'outil Fenêtre, une fenêtre tracée sur celle du séjour (refus,
+# 776-782), un clic sans glisser (788-792) ; Ctrl+Z (798). « @volume.mur.v.60000/u<m>/z<m> » : le point du mur x = 6 m, à u
+# mètres le long de y et z mètres au-dessus du sol, sur la face tournée vers la caméra.
+GESTES="$GESTES;716:w:@niveau.copier:6;718:m:@outil.fenetre;719:d:@outil.fenetre;721:u:@outil.fenetre"
+GESTES="$GESTES;726:m:@volume.mur.v.60000/u12.8/z0.9;732:d:@volume.mur.v.60000/u12.8/z0.9;734:m:@volume.mur.v.60000/u13.5/z1.5"
+GESTES="$GESTES;736:m:@volume.mur.v.60000/u14.2/z2.1;742:u:@volume.mur.v.60000/u14.2/z2.1"
+GESTES="$GESTES;748:m:@outil.porte;749:d:@outil.porte;751:u:@outil.porte"
+GESTES="$GESTES;754:m:@volume.mur.v.60000/u15.5/z0.5;756:d:@volume.mur.v.60000/u15.5/z0.5;758:m:@volume.mur.v.60000/u16.4/z1.5"
+GESTES="$GESTES;764:u:@volume.mur.v.60000/u16.4/z1.5;770:m:@outil.fenetre;771:d:@outil.fenetre;773:u:@outil.fenetre"
+GESTES="$GESTES;776:m:@volume.mur.v.60000/u10/z1;778:d:@volume.mur.v.60000/u10/z1;780:m:@volume.mur.v.60000/u11.2/z2;782:u:@volume.mur.v.60000/u11.2/z2"
+GESTES="$GESTES;788:m:@volume.mur.v.60000/u9/z1;790:d:@volume.mur.v.60000/u9/z1;792:u:@volume.mur.v.60000/u9/z1;798:k:ctrl+z"
 # Ce que la pièce glissée et les outils doivent donner (unités de 0,1 mm).
 PIECE_AVANT="^PIECE_AVANT niveau=1.0 loc=350000,180000,390000,220000 porte_loc=v,350000,200000,9000 gar=280000,180000,340000,220000 cadrage=1"
 PIECE_APRES="^PIECE_APRES loc=345000,190000,385000,230000 porte_loc=v,345000,210000,9000 gar=280000,180000,340000,220000 modifie=1 plan=change volume=change"
@@ -343,10 +359,30 @@ verifier() {
 	grep -q "^COPIE_SUR_AVANT vue=1.0 ok=1 dx=149000 dy=39000$" "$j" || r="$r copie_sur_avant"
 	grep -q "^COPIE_SUR niveaux=4 id=jar_2 z=91000 faute=aucune coin=1 vue=0.3 " "$j" || r="$r copie_sur"
 	grep -q "^RELU_COPIES identique batiments=3 version=4 $" "$j" || r="$r relu_copies"
-	# avant le 25/12 (lot 3) : la liste s'arrêtait à apres_gomme ; avant le lot 7 : à muret
+	# (26/12, lot 8) L'OUVERTURE TRACÉE SUR UN MUR (copie vierge de l'exemple, rez-de-chaussée de 3 m) : le point visé au pas
+	# de 5 cm ; la fenêtre tracée aux mesures exactes, ses 5 cotes en direct (bout bas 4,80, bout haut 2,80, sol 0,90, largeur
+	# 1,40, hauteur 1,20) ; la porte (4 cotes, 2,10 m de haut) entre le rangement et le dehors ; une fenêtre qui mord, un clic
+	# sans glisser : rien ; Ctrl+Z retire la porte seule ; les refus de la règle ; le plan relu est le même, en version 3.
+	grep -q "^VIERGE ok=1 vue=0.0 batiments=2 annulations=0$" "$j" || r="$r vierge"
+	grep -q "^OUTIL image=724 outil=2$" "$j" || r="$r outil_fenetre"
+	grep -q "^SURVOL_MUR vise=1 sens=v pos=60000 de=80000 a=170000 u=128000 z=9000$" "$j" || r="$r survol_mur"
+	grep -q "^TRACE_FENETRE tenu=1 u0=128000 z0=9000 u1=142000 z1=21000 cotes=5 valeurs=48000,28000,9000,14000,12000$" "$j" || r="$r trace_fenetre"
+	grep -q "^FENETRE_TRACEE tenu=0 fenetres=1 annulations=1 derniere=sejour,v,60000,135000,14000,9000,12000 message=Fenêtre de 1,40 m × 1,20 m posée sur « Séjour » (allège 0,90 m).$" "$j" ||
+		r="$r fenetre_tracee"
+	grep -q "^TRACE_PORTE tenu=1 u0=155000 z0=5000 u1=164000 z1=15000 cotes=4 valeurs=75000,6000,0,9000,21000$" "$j" || r="$r trace_porte"
+	grep -q "^PORTE_TRACEE tenu=0 portes=1 annulations=1 derniere=rang,dehors,v,60000,159500,9000 message=Porte de 0,90 m posée entre « Rangement » et le dehors (hauteur 2,10 m).$" "$j" ||
+		r="$r porte_tracee"
+	grep -q "^OUTIL image=774 outil=2$" "$j" || r="$r outil_fenetre2"
+	grep -q "^REFUS_TRACE tenu=0 portes=0 fenetres=0 annulations=0 message=Refusé : la fenêtre mordrait sur une autre porte ou fenêtre de ce mur.$" "$j" || r="$r refus_trace"
+	grep -q "^PETIT_TRACE tenu=0 portes=0 fenetres=0 annulations=0 message=Tracé trop petit : rien n'est posé" "$j" || r="$r petit_trace"
+	grep -q "^ANNULE_TRACE portes=4 fenetres=4 annulations=1$" "$j" || r="$r annule_trace"
+	grep -q "^REGLES_TRACE interieur=0 hors_niveau=0 etroite=0 large=0 hors_mur=0 inchange=1 raisons=Refusé : une fenêtre se pose sur un mur extérieur (une pièce de chaque côté ici). | Refusé : la fenêtre sortirait du niveau (allège, hauteur). | Refusé : une ouverture fait de 0,40 m à 4 m de large. | Refusé : une ouverture fait de 0,40 m à 4 m de large. | Refusé : aucun bord de pièce ici ne porte une porte de 0,90 m entière.$" "$j" ||
+		r="$r regles_trace"
+	grep -q "^RELU_TRACE identique version=3 ligne_fenetre=1 $" "$j" || r="$r relu_trace"
+	# avant le 25/12 (lot 3) : la liste s'arrêtait à apres_gomme ; avant le lot 7 : à muret ; avant le lot 8 : à neuf
 	for f in avant_niveau avant_masse apres_masse apres_niveau pendant_souris apres_souris pendant_piece apres_piece apres_outils gomme_survol apres_gomme \
 		pendant_refus gomme_piece_survol apres_retrait pendant_trace apres_ajout fantome_admis fantome_refuse poignee pousse accroche guides saisie doubler muret \
-		copie neuf; do
+		copie neuf survol_mur trace_mur; do
 		[ -s "$d/$f.bmp" ] || r="$r $f.bmp"
 	done
 	grep -q "^FIN" "$j" || r="$r fin"
@@ -360,6 +396,7 @@ lancer() {
 	mkdir -p "$1"
 	rm -f "$1/journal.txt" "$1/console.txt" "$1"/*.bmp "$1"/*.nkplan
 	cp "$EXEMPLE" "$1/plan.nkplan"
+	cp "$EXEMPLE" "$1/vierge.nkplan" # (26/12, lot 8) rouverte par la sonde à l'image 714, intacte
 	local w
 	w=$(cygpath -m "$1")
 	NK_FENETRE_CACHEE=1 NK_SONDE=1 NK_SONDE_HORS_ECRAN=1 NK_PLAN_SONDE="$w" NK_PLAN_APP_MUTATION="$2" NK_PLAN_MUTATION="$3" \
@@ -707,6 +744,26 @@ if echo "$v" | grep -q " copie_neuf" && echo "$v" | grep -Eq " copie_sur( |$)"; 
 	echo "contre-epreuve translation_incomplete (code $c) : formes non decalees, verification $v (attendu)"
 else
 	echo "contre-epreuve translation_incomplete (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (26/12, lot 8) l'ouverture tracée débranchée : le relâchement ne pose rien (ni la fenêtre, ni la porte)
+c=$(lancer "$SORTIE/trace_mur_debranche" "trace_mur_debranche" "")
+v=$(verifier "$SORTIE/trace_mur_debranche")
+if echo "$v" | grep -Eq " fenetre_tracee( |$)" && echo "$v" | grep -Eq " porte_tracee( |$)"; then
+	echo "contre-epreuve trace_mur_debranche (code $c) : rien de pose, verification $v (attendu)"
+else
+	echo "contre-epreuve trace_mur_debranche (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (26/12, lot 8) les cotes du tracé absentes : aucune cote dessinée pendant le geste (le compteur reste à 0)
+c=$(lancer "$SORTIE/cotes_trace_absentes" "cotes_trace_absentes" "")
+v=$(verifier "$SORTIE/cotes_trace_absentes")
+if echo "$v" | grep -Eq " trace_fenetre( |$)" && echo "$v" | grep -Eq " trace_porte( |$)"; then
+	echo "contre-epreuve cotes_trace_absentes (code $c) : aucune cote, verification $v (attendu)"
+else
+	echo "contre-epreuve cotes_trace_absentes (code $c) : NE ROUGIT PAS ($v)"
 	vert=0
 fi
 

@@ -110,6 +110,18 @@ namespace nkentseu {
 				float32 x = 0.f, y = 0.f, vx = 0.f, vy = 0.f, gain = 0.f;
 		};
 
+		/// (26/12, lot 8) LA CAMÉRA DU VOLUME à la dernière image, posée par son dessin : de quoi projeter un point (mètres) à
+		/// l'écran hors du dessin (la sonde vise un point d'un mur), comme le cadrage du plan 2D. Fausse avant le premier dessin.
+		struct NkPlanAppCamera3D {
+				bool valide = false;
+				float32 ex = 0.f, ey = 0.f, ez = 0.f; ///< l'œil (mètres)
+				float32 fx = 0.f, fy = 0.f, fz = 0.f; ///< l'avant, unitaire
+				float32 rx = 0.f, ry = 0.f, rz = 0.f; ///< la droite, unitaire
+				float32 ux = 0.f, uy = 0.f, uz = 0.f; ///< le haut, unitaire
+				float32 focale = 0.f;				  ///< pixels
+				float32 ox = 0.f, oy = 0.f;			  ///< le milieu de la vue, à l'écran
+		};
+
 		struct NkPlanAppEtat {
 				plan::NkPlanDocument doc;
 				NkString chemin;		 ///< le fichier ouvert (vide : aucun)
@@ -233,6 +245,19 @@ namespace nkentseu {
 				// par défaut (3 m à l'est de tout ce qui est bâti), recalculé à chaque image
 				bool decalageTape = false;
 				nk_int64 decalageX = 0, decalageY = 0;
+				// (26/12, lot 8) L'OUVERTURE TRACÉE SUR LA FACE D'UN MUR (outils Porte et Fenêtre, sur le volume) : le point du
+				// mur sous la souris, puis le rectangle tenu. Unités du plan : u le long du mur (y pour un mur vertical du plan, x
+				// sinon), z au-dessus du sol du niveau montré, au pas de 5 cm.
+				NkPlanAppCamera3D camera;
+				bool murVise = false;		///< une face de mur du niveau montré est sous la souris
+				NkPlanAppMur murOuv;		///< le mur de cette face (survol), puis celui du tracé
+				nk_int32 murOuvAxe = 0;		///< la normale de la face : 0 x (mur vertical du plan), 1 y
+				float32 murOuvPlan = 0.f;	///< la coordonnée de la face le long de sa normale (mètres)
+				nk_int64 murViseU = 0, murViseZ = 0; ///< le point visé
+				bool traceMur = false;		///< un rectangle est tenu
+				nk_int64 traceMurU0 = 0, traceMurZ0 = 0, traceMurU1 = 0, traceMurZ1 = 0; ///< le coin de l'appui, le coin sous la souris
+				nk_int32 cotesTraceNombre = 0; ///< les cotes dessinées à la dernière image (la sonde les compte)
+				nk_int64 cotesTrace[5] = {};   ///< leurs valeurs : bout bas, bout haut, sol (allège), largeur, hauteur
 				/// pour la sonde : un point de chaque genre de face visible (recalculé quand la caméra change)
 				NkPlanAppPointFace pointsFaces[8]; ///< (lot 6 : un huitième genre, le haut d'un mur ; avant : 7)
 				float32 pointsCle[4] = {-1.f, -1.f, -1.f, -1.f};
@@ -356,6 +381,24 @@ namespace nkentseu {
 		/// acceptée ? Les MÊMES règles que NkPlanAppAjouterPorte et NkPlanAppAjouterFenetre, qui l'appellent ; « raison »
 		/// (si non nul) reçoit le refus. Sert au fantôme dessiné sous la souris avant le clic.
 		bool NkPlanAppOuvertureAdmise(const NkPlanAppEtat &e, bool porte, plan::NkPlanSens sens, nk_int64 pos, nk_int64 le, NkString *raison);
+		/// (26/12, lot 8) La même règle pour une ouverture de « largeur » unités (la pose au clic l'appelle avec 0,90 m ou
+		/// 1,20 m) : un bord de pièce la porte entière (une pièce de chaque côté, ou une et le dehors ; une seule pour une
+		/// fenêtre : un mur extérieur), sans mordre sur une autre ouverture de la même ligne.
+		bool NkPlanAppOuvertureAdmiseLargeur(const NkPlanAppEtat &e, bool porte, plan::NkPlanSens sens, nk_int64 pos, nk_int64 le, nk_int64 largeur,
+											 NkString *raison);
+		/// (26/12, lot 8) L'ouverture TRACÉE sur la face d'un mur serait-elle acceptée ? Les mesures de
+		/// NkPlanAppRedimensionnerOuverture (0,40 m à 4 m de large ; une fenêtre : allège >= 0, hauteur >= 0,30 m, haut à 0,10 m
+		/// au moins sous le plafond), puis NkPlanAppOuvertureAdmiseLargeur. Une porte : sa hauteur est celle des portes
+		/// (2,10 m), allège et hauteur ne sont pas lues. Le tracé en cours la lit à chaque image, la pose aussi.
+		bool NkPlanAppOuvertureTraceeAdmise(const NkPlanAppEtat &e, bool porte, plan::NkPlanSens sens, nk_int64 pos, nk_int64 centre, nk_int64 largeur,
+											nk_int64 allege, nk_int64 hauteur, NkString *raison);
+		/// (26/12, lot 8) POSE l'ouverture tracée (centre, largeur ; allège et hauteur pour une fenêtre) sur la ligne (sens, pos)
+		/// du niveau montré, si NkPlanAppOuvertureTraceeAdmise l'accepte (sinon faux, et « raison »). Une annulation. Le format
+		/// ne change pas : ce sont les lignes « porte » et « fenetre » de toujours. Contre-épreuve « trace_mur_debranche ».
+		bool NkPlanAppAjouterOuvertureTracee(NkPlanAppEtat &e, bool porte, plan::NkPlanSens sens, nk_int64 pos, nk_int64 centre, nk_int64 largeur,
+											 nk_int64 allege, nk_int64 hauteur, NkString *raison);
+		/// (26/12, lot 8) Vrai sous « cotes_trace_absentes » : le tracé sur un mur ne dessine aucune cote.
+		bool NkPlanAppCotesTraceAbsentes();
 		/// (24/12) Retire la porte ou la fenêtre visée du niveau montré.
 		bool NkPlanAppRetirerOuverture(NkPlanAppEtat &e, const NkPlanAppOuverture &o);
 		/// (25/12, lot 3) Ajoute au niveau montré une pièce d'un rectangle (unités, coins dans n'importe quel

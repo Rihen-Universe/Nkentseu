@@ -414,20 +414,31 @@ namespace nkentseu {
 		}
 
 		bool NkPlanAppOuvertureAdmise(const NkPlanAppEtat &e, bool porte, plan::NkPlanSens sens, nk_int64 pos, nk_int64 le, NkString *raison) {
+			// (26/12, lot 8) la règle prend une largeur (l'ouverture tracée sur un mur) ; la pose au clic garde ses largeurs
+			return NkPlanAppOuvertureAdmiseLargeur(e, porte, sens, pos, le, porte ? NK_PLAN_APP_PORTE_LARGEUR : NK_PLAN_APP_FENETRE_LARGEUR, raison);
+		}
+
+		bool NkPlanAppOuvertureAdmiseLargeur(const NkPlanAppEtat &e, bool porte, plan::NkPlanSens sens, nk_int64 pos, nk_int64 le, nk_int64 largeur,
+											 NkString *raison) {
+			// (26/12, lot 8) le corps d'avant de NkPlanAppOuvertureAdmise, la largeur en paramètre. Avant, la première ligne était
+			//   const nk_int64 w = porte ? NK_PLAN_APP_PORTE_LARGEUR : NK_PLAN_APP_FENETRE_LARGEUR, de = le - w / 2, a = le + w / 2;
+			// et les refus disaient « une porte de 0,90 m », « une fenêtre de 1,20 m » (les mêmes mots pour ces largeurs)
 			if (raison)
 				*raison = NkString();
 			const plan::NkPlanNiveau *nv = NkPlanAppNiveau(e);
 			if (!nv)
 				return false;
 			const plan::NkPlanNiveau &n = *nv;
-			const nk_int64 w = porte ? NK_PLAN_APP_PORTE_LARGEUR : NK_PLAN_APP_FENETRE_LARGEUR, de = le - w / 2, a = le + w / 2;
+			const nk_int64 w = largeur, de = le - w / 2, a = le + w / 2;
+			const nk_int64 cm = (w + 50) / 100;
+			const NkString lw = NkString::Format("%lld,%02lld", static_cast<long long>(cm / 100), static_cast<long long>(cm % 100));
 			const nk_int32 ia = PieceDuCote(n, sens, pos, de, a, true), ib = PieceDuCote(n, sens, pos, de, a, false);
 			NkString r;
 			if (porte && ia < 0 && ib < 0)
-				r = NkString("Refusé : aucun bord de pièce ici ne porte une porte de 0,90 m entière.");
+				r = NkString("Refusé : aucun bord de pièce ici ne porte une porte de ") + lw + " m entière.";
 			else if (!porte && (ia >= 0) == (ib >= 0))
 				r = ia >= 0 ? NkString("Refusé : une fenêtre se pose sur un mur extérieur (une pièce de chaque côté ici).")
-							: NkString("Refusé : aucun bord de pièce ici ne porte une fenêtre de 1,20 m entière.");
+							: NkString("Refusé : aucun bord de pièce ici ne porte une fenêtre de ") + lw + " m entière.";
 			else if (OuvertureMord(n, sens, pos, de, a))
 				r = porte ? NkString("Refusé : la porte mordrait sur une autre porte ou fenêtre de ce mur.")
 						  : NkString("Refusé : la fenêtre mordrait sur une autre porte ou fenêtre de ce mur.");
@@ -498,6 +509,88 @@ namespace nkentseu {
 			e.modifie = true;
 			NkPlanAppReconstruire(e);
 			e.message = NkString("Fenêtre posée sur ") + NomPiece(n, f.piece) + ".";
+			return true;
+		}
+
+		// ── L'OUVERTURE TRACÉE SUR LA FACE D'UN MUR (26/12, lot 8) ─────────────────────────────────────────────────────
+		namespace {
+			/// « 1,40 » : des unités positives en mètres, au centimètre (le Metres de la pièce ajoutée vient plus bas).
+			NkString MetresTrace(nk_int64 u) {
+				const nk_int64 cm = (u + 50) / 100;
+				return NkString::Format("%lld,%02lld", static_cast<long long>(cm / 100), static_cast<long long>(cm % 100));
+			}
+		} // namespace
+
+		bool NkPlanAppCotesTraceAbsentes() {
+			return MutationApp("cotes_trace_absentes");
+		}
+
+		bool NkPlanAppOuvertureTraceeAdmise(const NkPlanAppEtat &e, bool porte, plan::NkPlanSens sens, nk_int64 pos, nk_int64 centre, nk_int64 largeur,
+											nk_int64 allege, nk_int64 hauteur, NkString *raison) {
+			if (raison)
+				*raison = NkString();
+			const plan::NkPlanNiveau *n = NkPlanAppNiveau(e);
+			if (!n)
+				return false;
+			auto refus = [&](const char *t) {
+				if (raison)
+					*raison = t;
+				return false;
+			};
+			// les mesures de NkPlanAppRedimensionnerOuverture (la même borne pour une ouverture tracée ou tirée)
+			if (largeur < 4000 || largeur > 40000)
+				return refus("Refusé : une ouverture fait de 0,40 m à 4 m de large.");
+			if (!porte && (allege < 0 || hauteur < 3000 || allege + hauteur > n->h - 1000))
+				return refus("Refusé : la fenêtre sortirait du niveau (allège, hauteur).");
+			return NkPlanAppOuvertureAdmiseLargeur(e, porte, sens, pos, centre, largeur, raison);
+		}
+
+		bool NkPlanAppAjouterOuvertureTracee(NkPlanAppEtat &e, bool porte, plan::NkPlanSens sens, nk_int64 pos, nk_int64 centre, nk_int64 largeur,
+											 nk_int64 allege, nk_int64 hauteur, NkString *raison) {
+			if (MutationApp("trace_mur_debranche") || !NkPlanAppNiveau(e))
+				return false;
+			if (!NkPlanAppOuvertureTraceeAdmise(e, porte, sens, pos, centre, largeur, allege, hauteur, raison))
+				return false;
+			const plan::NkPlanNiveau &n = *NkPlanAppNiveau(e);
+			const nk_int64 de = centre - largeur / 2, a = centre + largeur / 2;
+			const nk_int32 ia = PieceDuCote(n, sens, pos, de, a, true), ib = PieceDuCote(n, sens, pos, de, a, false);
+			// les mêmes lignes que la pose au clic (NkPlanAppAjouterPorte, NkPlanAppAjouterFenetre), aux mesures tracées
+			if (porte) {
+				plan::NkPlanPorte p;
+				p.type = "battant";
+				p.a = n.pieces[static_cast<nk_size>(ia >= 0 ? ia : ib)].id;
+				p.b = (ia >= 0 && ib >= 0) ? n.pieces[static_cast<nk_size>(ib)].id : NkString("dehors");
+				p.sens = sens;
+				p.pos = pos;
+				p.centre = centre;
+				p.largeur = largeur;
+				p.vers = p.b == "dehors" ? p.a : p.b;
+				p.charniere = "min";
+				const NkString message = NkString("Porte de ") + MetresTrace(largeur) + " m posée entre " + NomPiece(n, p.a) + " et " + NomPiece(n, p.b) +
+										 " (hauteur " + MetresTrace(plan::NK_PLAN_PORTE_HAUTEUR) + " m).";
+				Memoriser(e);
+				NiveauMontre(e)->portes.PushBack(p);
+				e.modifie = true;
+				NkPlanAppReconstruire(e);
+				e.message = message;
+				return true;
+			}
+			plan::NkPlanFenetre f;
+			f.piece = n.pieces[static_cast<nk_size>(ia >= 0 ? ia : ib)].id;
+			f.sens = sens;
+			f.pos = pos;
+			f.centre = centre;
+			f.largeur = largeur;
+			f.allege = allege;
+			f.hauteur = hauteur;
+			f.vers = "dehors";
+			const NkString message = NkString("Fenêtre de ") + MetresTrace(largeur) + " m × " + MetresTrace(hauteur) + " m posée sur " + NomPiece(n, f.piece) +
+									 " (allège " + MetresTrace(allege) + " m).";
+			Memoriser(e);
+			NiveauMontre(e)->fenetres.PushBack(f);
+			e.modifie = true;
+			NkPlanAppReconstruire(e);
+			e.message = message;
 			return true;
 		}
 
@@ -1038,6 +1131,8 @@ namespace nkentseu {
 			e.deltaPX = e.deltaPY = 0;
 			e.ouvertureSurvol = NkPlanAppOuverture();
 			e.decalageTape = false; // (26/12, lot 7) le décalage d'une copie reprend sa valeur par défaut
+			e.traceMur = false;		// (26/12, lot 8) ni un rectangle tracé sur un mur
+			e.murVise = false;
 			e.batiment = 0;
 			e.niveau = 0;
 			e.masse = false;
