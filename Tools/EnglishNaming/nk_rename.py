@@ -345,6 +345,13 @@ def _match_row(cursor, rows_by_short, nk_clang, file_key=None):
     if cursor.kind in nk_clang.CLASS_NAMED_KINDS:
         cursor = cursor.semantic_parent
 
+    # (26/12/2026) Un appel à arguments de modèle explicites (`c.Prendre<int64>()`) désigne la SPÉCIALISATION, une
+    # méthode, alors que la table donne au modèle le genre de son curseur FUNCTION_TEMPLATE (« function ») : la
+    # déclaration se renommait, pas ses appels (36 dans NKTrain). On remonte au modèle. Banc : banc_nk_rename_modele.py.
+    template = cursor.specialized_template
+    if template is not None and template.kind == cindex.CursorKind.FUNCTION_TEMPLATE:
+        cursor = template
+
     spelling = cursor.spelling
     if cursor.kind == cindex.CursorKind.DESTRUCTOR:
         spelling = spelling.lstrip("~")
