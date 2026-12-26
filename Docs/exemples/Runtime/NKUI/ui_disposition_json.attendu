@@ -1,0 +1,26 @@
+fenêtres créées : oui oui oui
+nœuds de l'arbre d'arrimage : 5
+SaveToMemory : réussi, 936 octets
+{
+  "windows":[
+    {"name":"Proprietes","x":100.00,"y":100.00,"w":400.00,"h":300.00,"open":true,"collapsed":false,"maximized":false,"scrollY":0.00  },
+    {"name":"Console","x":20.00,"y":400.00,"w":600.00,"h":200.00,"open":true,"collapsed":false,"maximized":false,"scrollY":0.00  },
+    {"name":"Viewport","x":300.00,"y":50.00,"w":800.00,"h":500.00,"open":true,"collapsed":false,"maximized":false,"scrollY":0.00  }
+  ],
+  "dock":{
+    "root":0,
+    "nodes":[
+      {"idx":0,"type":3,"ratio":0.50,"c0":3,"c1":4,"parent":-1,"active":0,"wins":[]},
+      {"idx":1,"type":1,"ratio":0.50,"c0":-1,"c1":-1,"parent":0,"active":0,"wins":["Viewport"]},
+      {"idx":2,"type":1,"ratio":0.50,"c0":-1,"c1":-1,"parent":0,"active":0,"wins":["Proprietes"]},
+      {"idx":3,"type":1,"ratio":0.50,"c0":-1,"c1":-1,"parent":0,"active":0,"wins":[]},
+      {"idx":4,"type":1,"ratio":0.50,"c0":-1,"c1":-1,"parent":0,"active":0,"wins":["Console"]}
+    ]
+  }
+}
+
+LoadFromMemory : réussi
+la console rechargée existe : oui
+sa position : (20, 400), sa taille : (600, 200)
+nœuds après rechargement : 1 (la racine seule : LoadFromMemory ne relit PAS l'arrimage)
+LoadFromMemory d'un texte sans fenêtre ni clé : accepté

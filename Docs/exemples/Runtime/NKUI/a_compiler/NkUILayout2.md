@@ -2,6 +2,15 @@
 
 # Exemple non compilé de NkUILayout2.h
 
+**Compilé le 26/12/2026** : `Docs/exemples/Runtime/NKUI/ui_disposition_json.cpp` (sortie dans `ui_disposition_json.attendu`,
+zéro avertissement en `-Wall -Wextra`, trois courses identiques) écrit le JSON que produit `SaveToMemory` (les clés
+décrites ci-dessous sont celles du programme) puis le recharge. NKUI est déprécié : son code n'a pas été touché, les
+défauts relevés sont notés ici. **Défauts constatés (NON corrigés)** : (1) `LoadFromMemory` ne relit que les fenêtres,
+jamais l'arrimage (le code dit « dock left as-is ») : après rechargement l'arbre d'arrimage est vide ; (2) il ignore sa
+longueur, ne valide rien et rend TOUJOURS vrai, même pour un texte qui n'est pas du JSON ; (3) le commentaire de
+`SaveToMemory` dit de libérer le tampon par `free()`, alors qu'il est alloué par `memory::NkAlloc` : le programme le
+libère par `memory::NkFree` (un `free()` de la bibliothèque C fait planter).
+
 Déplacé le 24/12/2026 depuis le commentaire de `NkUILayoutSerializer::Save` dans
 `Kernel/Runtime/NKUI/src/NKUI/NkUILayout2.h`. Cet exemple est FAUX : il ne correspond pas à ce qu'écrit
 `NkUILayoutSerializer::SaveToMemory`. Il est gardé pour mémoire, pas pour s'en servir.
