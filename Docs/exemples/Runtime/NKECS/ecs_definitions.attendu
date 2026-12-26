@@ -1,0 +1,12 @@
+id1 valide : oui
+Pack = 4294967338 (génération en haut, index en bas)
+Unpack(Pack) == id1 : oui
+index 42 génération 1
+Invalid() valide : non
+(42, 0) valide : non
+(42, 2) == (42, 1) : non
+taille 5 premier 10 dernier 10
+vue vide : non
+vue par défaut vide : oui
+assertion vraie : rien de signalé, le programme continue
+couleurs : rouge vert bleu
