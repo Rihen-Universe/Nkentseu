@@ -13,8 +13,16 @@
 // LA CARTE, AVEC REPLI (décision du 26/12 : « les oreilles tournent sur la carte, À CÔTÉ des autres et non en exclusif
 // [...] Si la mémoire libre de la carte ne suffit pas, repli automatique sur le processeur, sans erreur pour
 // l'utilisateur »). Quand le service ne répond pas, EnsureRunning :
-//   1. lit la mémoire libre de la carte (nvidia-smi ; NK_CARD_FREE_MB la SIMULE pour les bancs ; inconnue = 0) ;
-//   2. si une commande « carte » est réglée ET que la mémoire libre atteint son besoin (`cardNeedMb`), il la lance ;
+//   1. lit la mémoire libre et totale de la carte (nvidia-smi ; NK_CARD_FREE_MB et NK_CARD_TOTAL_MB la SIMULENT pour
+//      les bancs ; inconnue = 0) ;
+//   2. compte la PLACE (26/12, après l'incident de 13:45, où la mémoire de l'instant a fait partir le service sur une
+//      carte qu'un autre travail déclarait entière) :
+//        - un dossier de partage réglé et présent (NK_CARD_SHARE_DIR | carte.partage : notre machine) : place = totale
+//          - réserve (NK_CARD_RESERVE_MB, 600) - pics DÉCLARÉS par les autres ; la déclaration de ce service s'écrit
+//          AVANT le lancement, reçoit son pid ensuite, part s'il ne tient pas, à StopLaunchedService(), ou quand un
+//          client suivant la trouve morte ;
+//        - sinon : il faut le besoin PLUS une marge (NK_CARD_MARGIN_MB | carte.marge.mo, 1000 Mo) ;
+//      si une commande « carte » est réglée et que la place suffit, il la lance ;
 //      si ce service meurt avant d'être prêt (la carte s'est remplie entre-temps), il passe à la commande processeur ;
 //   3. sinon, la commande processeur. Aucune erreur pour l'utilisateur tant qu'une des deux voies répond.
 //   `LaunchNote()` dit ce qui a été choisi et pourquoi (les bancs le lisent ; l'interface peut l'afficher).
@@ -24,13 +32,18 @@
 //
 // Contre-épreuves (variable de mutation du client) : distant-ouvert (la garde de l'adresse laisse tout passer),
 // repli-ignore (la commande carte est lancée même quand la mémoire manque), repli-mort (le service de la carte mort
-// n'est pas remplacé par celui du processeur) : chacune doit faire rougir tests/test_transcription.cpp.
+// n'est pas remplacé par celui du processeur), partage-ignore (la mémoire de l'instant seule, sans déclarations ni
+// marge : le geste de 13:45) : chacune doit faire rougir tests/test_transcription.cpp.
 // -----------------------------------------------------------------------------
 
 // NkConverseTransport.h D'ABORD : il tire NkConverse.h, qui tient l'ordre winsock2.h puis windows.h pour tout le module.
 #include "NKConverse/NkConverseTransport.h"
 #include "NKConverse/NkConverseMagasin.h"
+#include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
+#include "NKFileSystem/NkDirectory.h"
+#include "NKFileSystem/NkFile.h"
+#include "NKFileSystem/NkPath.h"
 #include "NKPlatform/NkEnv.h"
 #include "NKTime/NkChrono.h"
 
@@ -72,12 +85,18 @@ namespace nkentseu::converse {
 		}
 	} // namespace localservicedetail
 
-	/// La mémoire LIBRE de la carte, en Mo (la plus grande si plusieurs) ; 0 si on ne sait pas (pas de nvidia-smi).
-	/// NK_CARD_FREE_MB la remplace (bancs : la carte « pleine » ou « libre », simulée).
-	inline uint32 NkCardFreeMb() {
-		const NkString sim = magasindetail::Env("NK_CARD_FREE_MB");
-		if (!sim.Empty())
-			return localservicedetail::Digits(sim);
+	/// La mémoire de la carte, en Mo : LIBRE et TOTALE (la carte qui a le plus de mémoire libre) ; 0 et 0 si on ne sait
+	/// pas (pas de nvidia-smi). NK_CARD_FREE_MB et NK_CARD_TOTAL_MB les remplacent (bancs : carte simulée).
+	inline void NkCardMemory(uint32 &freeMb, uint32 &totalMb) {
+		freeMb = 0u;
+		totalMb = 0u;
+		const NkString simFree = magasindetail::Env("NK_CARD_FREE_MB");
+		const NkString simTotal = magasindetail::Env("NK_CARD_TOTAL_MB");
+		if (!simFree.Empty()) {
+			freeMb = localservicedetail::Digits(simFree);
+			totalMb = simTotal.Empty() ? 8192u : localservicedetail::Digits(simTotal);
+			return;
+		}
 		NkString out;
 		int32 code = -1;
 		bool cut = false;
@@ -85,27 +104,41 @@ namespace nkentseu::converse {
 			out.Append(p, static_cast<NkString::SizeType>(n));
 			return out.Length() < 4096u;
 		};
-		if (!transportdetail::LancerEnFlux(NkString("nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits"), read,
-										   code, cut) ||
+		if (!transportdetail::LancerEnFlux(NkString("nvidia-smi --query-gpu=memory.free,memory.total --format=csv,noheader,nounits"),
+										   read, code, cut) ||
 			code != 0)
-			return 0u;
-		uint32 best = 0u;
+			return;
+		// Une ligne par carte : « libre, totale ».
 		NkString::SizeType i = 0;
 		while (i < out.Length()) {
-			while (i < out.Length() && (out[i] < '0' || out[i] > '9'))
-				++i;
-			uint32 v = 0u;
-			bool any = false;
-			for (; i < out.Length() && out[i] >= '0' && out[i] <= '9'; ++i) {
-				v = v * 10u + static_cast<uint32>(out[i] - '0');
-				any = true;
+			uint32 v[2] = {0u, 0u};
+			uint32 k = 0u;
+			while (i < out.Length() && out[i] != '\n' && k < 2u) {
+				while (i < out.Length() && out[i] != '\n' && (out[i] < '0' || out[i] > '9'))
+					++i;
+				bool any = false;
+				for (; i < out.Length() && out[i] >= '0' && out[i] <= '9'; ++i) {
+					v[k] = v[k] * 10u + static_cast<uint32>(out[i] - '0');
+					any = true;
+				}
+				if (any)
+					++k;
 			}
-			if (any && v > best)
-				best = v;
+			if (k == 2u && v[0] > freeMb) {
+				freeMb = v[0];
+				totalMb = v[1];
+			}
 			while (i < out.Length() && out[i] != '\n')
 				++i;
+			if (i < out.Length())
+				++i;
 		}
-		return best;
+	}
+	/// La mémoire LIBRE de la carte, en Mo ; 0 si on ne sait pas.
+	inline uint32 NkCardFreeMb() {
+		uint32 f = 0u, t = 0u;
+		NkCardMemory(f, t);
+		return f;
 	}
 
 	/// Les noms qu'un client donne à son service (ils entrent dans les messages d'erreur, pour qu'ils disent quoi régler).
@@ -116,13 +149,26 @@ namespace nkentseu::converse {
 			const char *remoteEnv = "";					   ///< « NK_TRANSCRIPTION_REMOTE »
 			const char *remoteKey = "";					   ///< « transcription.distant »
 			const char *mutationEnv = "NK_SERVICE_MUTATION"; ///< la variable des contre-épreuves du client
+			const char *declarationName = "service";		   ///< la déclaration sur la carte : `<partage>/<nom>.txt`
 	};
 
 	/// UN SERVICE LOCAL : son adresse, ses commandes (carte, processeur), son lancement. Il ne garde aucun état entre deux
 	/// demandes, sauf le pid du service qu'IL a lancé.
 	class NkLocalService {
 		public:
-			explicit NkLocalService(const NkLocalServiceNames &names = NkLocalServiceNames()) : mNames(names) {}
+			/// Lit le partage de la carte, commun à nos services : NK_CARD_SHARE_DIR | carte.partage (le dossier des pics
+			/// déclarés), NK_CARD_RESERVE_MB | carte.reserve.mo (600), NK_CARD_MARGIN_MB | carte.marge.mo (1000, sans partage).
+			explicit NkLocalService(const NkLocalServiceNames &names = NkLocalServiceNames()) : mNames(names) {
+				using localservicedetail::Setting;
+				mShareDir = Setting("NK_CARD_SHARE_DIR", "carte.partage");
+				mDeclName = NkString(names.declarationName);
+				const NkString r = Setting("NK_CARD_RESERVE_MB", "carte.reserve.mo");
+				if (!r.Empty())
+					mReserveMb = localservicedetail::Digits(r);
+				const NkString m = Setting("NK_CARD_MARGIN_MB", "carte.marge.mo");
+				if (!m.Empty())
+					mMarginMb = localservicedetail::Digits(m);
+			}
 
 			bool Mutation(const char *name) const {
 				const char *v = env::GetEnvVar(mNames.mutationEnv);
@@ -157,6 +203,47 @@ namespace nkentseu::converse {
 			}
 			void AllowRemote(bool yes) {
 				mRemote = yes;
+			}
+			/// (26/12/2026) LE PARTAGE DE LA CARTE : `dir` = le dossier où chaque travail déclare son pic (vide : aucun) ;
+			/// `name` = le nom de la déclaration de CE service (`<dir>/<name>.txt`) ; `reserveMb` = ce que le système garde.
+			void SetCardSharing(const NkString &dir, const NkString &name, uint32 reserveMb = 600u) {
+				mShareDir = dir;
+				mDeclName = name;
+				mReserveMb = reserveMb;
+			}
+			/// Sans dossier de partage : la marge exigée en plus du besoin (Mo).
+			void SetCardMargin(uint32 marginMb) {
+				mMarginMb = marginMb;
+			}
+			/// Le chemin de la déclaration de ce service (vide sans partage).
+			NkString DeclarationPath() const {
+				if (mShareDir.Empty() || mDeclName.Empty())
+					return NkString();
+				return (NkPath(mShareDir.CStr()) / (mDeclName + ".txt").CStr()).ToString();
+			}
+			/// Arrête le service que CET objet a lancé (son pid, et lui seul) et retire sa déclaration de la carte.
+			bool StopLaunchedService(uint32 waitMs = 10000u) {
+				bool ok = mPid == 0u;
+#if defined(_WIN32)
+				if (mPid != 0u) {
+					HANDLE h = OpenProcess(PROCESS_TERMINATE | SYNCHRONIZE, FALSE, static_cast<DWORD>(mPid));
+					if (h) {
+						(void)TerminateProcess(h, 0u);
+						ok = WaitForSingleObject(h, waitMs) == WAIT_OBJECT_0;
+						CloseHandle(h);
+					} else {
+						ok = true; // déjà sorti
+					}
+				}
+#else
+				(void)waitMs;
+#endif
+				if (ok) {
+					mPid = 0u;
+					mOnCard = false;
+					RemoveDeclaration();
+				}
+				return ok;
 			}
 			/// Le pid du service que CET objet a lancé (0 : aucun). Seul ce pid peut être arrêté par celui qui l'a lancé.
 			uint32 LaunchedProcessId() const {
@@ -225,19 +312,48 @@ namespace nkentseu::converse {
 					return false;
 				}
 				// LA CARTE D'ABORD, si elle a la place.
+				// (26/12/2026, après l'incident de 13:45) LA PLACE NE SE LIT PLUS SEULEMENT DANS LA MÉMOIRE DE L'INSTANT :
+				//   - un dossier de partage réglé et présent (notre machine : celui où chaque travail déclare son pic) :
+				//     place = totale - réserve - pics DÉCLARÉS par les autres ; il faut place >= besoin ET libre >= besoin ;
+				//     la déclaration de ce service s'écrit AVANT le lancement et part s'il ne tient pas (ou à l'arrêt) ;
+				//   - sinon : libre >= besoin + marge (réglable).
+				//   Un travail qui démarre n'a pas encore atteint son pic : la mémoire libre de l'instant ment (13:45).
 				if (!mCardCommand.Empty()) {
-					const uint32 freeMb = NkCardFreeMb();
-					const bool fits = freeMb >= mCardNeedMb && freeMb > 0u;
+					uint32 freeMb = 0u, totalMb = 0u;
+					NkCardMemory(freeMb, totalMb);
+					bool fits = false;
+					const bool sharing = !mShareDir.Empty() && NkDirectory::Exists(mShareDir.CStr()) && !Mutation("partage-ignore");
+					NkString detail, extra;
+					if (sharing) {
+						CleanStaleDeclaration();
+						const uint32 declared = DeclaredByOthersMb();
+						const int64 place = static_cast<int64>(totalMb) - static_cast<int64>(mReserveMb) - static_cast<int64>(declared);
+						fits = freeMb > 0u && place >= static_cast<int64>(mCardNeedMb) && freeMb >= mCardNeedMb;
+						detail = NkString::Format("place déclarée %lld Mo, %u Mo libres pour %u", static_cast<long long>(place),
+												  static_cast<unsigned>(freeMb), static_cast<unsigned>(mCardNeedMb));
+						extra = NkString::Format(" ; %u Mo déclarés par les autres", static_cast<unsigned>(declared));
+					} else if (Mutation("partage-ignore")) {
+						fits = freeMb > 0u && freeMb >= mCardNeedMb; // contre-épreuve : la mémoire de l'instant SEULE (13:45)
+						detail = NkString::Format("%u Mo libres pour %u", static_cast<unsigned>(freeMb), static_cast<unsigned>(mCardNeedMb));
+					} else {
+						fits = freeMb > 0u && freeMb >= mCardNeedMb + mMarginMb;
+						detail = NkString::Format("%u Mo libres pour %u", static_cast<unsigned>(freeMb), static_cast<unsigned>(mCardNeedMb));
+						extra = NkString::Format(" ; marge %u Mo", static_cast<unsigned>(mMarginMb));
+					}
 					if (fits || Mutation("repli-ignore")) {
-						mNote = NkString::Format("carte : %u Mo libres pour %u", static_cast<unsigned>(freeMb),
-												 static_cast<unsigned>(mCardNeedMb));
+						mNote = NkString("carte : ") + detail + extra;
+						if (sharing)
+							WriteDeclaration(0u); // AVANT le lancement : un autre qui compte la place nous voit déjà
 						NkString cardError;
 						// killIfNotReady : un service de la carte resté muet est arrêté (son pid, le nôtre) avant le repli, sinon
 						// il prendrait le port plus tard sous le service du processeur.
 						if (LaunchAndWait(mCardCommand, waitMs, cardError, true)) {
 							mOnCard = true;
+							if (sharing)
+								WriteDeclaration(mPid); // le pid connu : une déclaration morte se reconnaîtra
 							return true;
 						}
+						RemoveDeclaration(); // il n'a pas tenu : sa place est rendue
 						// Le service de la carte n'a pas tenu (la carte s'est remplie, le pilote a refusé) : le processeur.
 						if (mCommand.Empty() || Mutation("repli-mort")) {
 							error = cardError;
@@ -245,8 +361,7 @@ namespace nkentseu::converse {
 						}
 						mNote = NkString("processeur : le service de la carte n'a pas tenu (") + cardError + ")";
 					} else {
-						mNote = NkString::Format("processeur : carte pleine (%u Mo libres pour %u)", static_cast<unsigned>(freeMb),
-												 static_cast<unsigned>(mCardNeedMb));
+						mNote = NkString("processeur : carte pleine (") + detail + ")" + extra;
 					}
 				} else {
 					mNote = NkString("processeur : aucune commande carte");
@@ -270,6 +385,74 @@ namespace nkentseu::converse {
 			uint32 mPid = 0u;
 			bool mOnCard = false;
 			NkString mNote;
+			NkString mShareDir;		 ///< le dossier de partage de la carte (vide : aucun)
+			NkString mDeclName;		 ///< le nom de la déclaration de ce service
+			uint32 mReserveMb = 600u; ///< ce que le système garde sur la carte (PROTOCOLE : Windows et marge)
+			uint32 mMarginMb = 1000u; ///< sans partage : la marge exigée en plus du besoin
+
+			/// La somme des pics DÉCLARÉS par les autres (premier nombre de la première ligne de chaque `*.txt`).
+			uint32 DeclaredByOthersMb() const {
+				uint32 sum = 0u;
+				const NkString mine = DeclarationPath();
+				const NkVector<NkString> files = NkDirectory::GetFiles(mShareDir.CStr(), "*.txt");
+				for (usize i = 0; i < files.Size(); ++i) {
+					if (!mine.Empty() && NkPath(files[i].CStr()).GetFileName() == NkPath(mine.CStr()).GetFileName())
+						continue;
+					const NkString t = NkFile::ReadAllText(files[i].CStr());
+					NkString::SizeType k = 0;
+					while (k < t.Length() && (t[k] == ' ' || t[k] == '\t' || t[k] == '\xEF' || t[k] == '\xBB' || t[k] == '\xBF'))
+						++k;
+					uint32 v = 0u;
+					for (; k < t.Length() && t[k] >= '0' && t[k] <= '9'; ++k)
+						v = v * 10u + static_cast<uint32>(t[k] - '0');
+					sum += v;
+				}
+				return sum;
+			}
+			void WriteDeclaration(uint32 pid) const {
+				const NkString p = DeclarationPath();
+				if (p.Empty())
+					return;
+				NkString line = NkString::Format("%u Mo, ", static_cast<unsigned>(mCardNeedMb));
+#if defined(_WIN32)
+				SYSTEMTIME st{};
+				GetLocalTime(&st);
+				line.Append(NkString::Format("%04u-%02u-%02u %02u:%02u, ", static_cast<unsigned>(st.wYear), static_cast<unsigned>(st.wMonth),
+											 static_cast<unsigned>(st.wDay), static_cast<unsigned>(st.wHour),
+											 static_cast<unsigned>(st.wMinute)));
+#endif
+				line.Append(mNames.what);
+				line.Append(NkString::Format(" sur la carte, à côté (pid %u)\n", static_cast<unsigned>(pid)));
+				(void)NkFile::WriteAllText(p.CStr(), line.CStr());
+			}
+			void RemoveDeclaration() const {
+				const NkString p = DeclarationPath();
+				if (!p.Empty() && NkFile::Exists(p.CStr()))
+					(void)NkFile::Delete(p.CStr());
+			}
+			/// Une déclaration de CE service laissée par un service mort (ou jamais lancé : pid 0) est retirée.
+			void CleanStaleDeclaration() const {
+				const NkString p = DeclarationPath();
+				if (p.Empty() || !NkFile::Exists(p.CStr()))
+					return;
+				const NkString t = NkFile::ReadAllText(p.CStr());
+				const NkString::SizeType at = t.Find("pid ");
+				uint32 pid = 0u;
+				for (NkString::SizeType k = at == NkString::npos ? t.Length() : at + 4u; k < t.Length() && t[k] >= '0' && t[k] <= '9'; ++k)
+					pid = pid * 10u + static_cast<uint32>(t[k] - '0');
+				bool alive = false;
+#if defined(_WIN32)
+				if (pid != 0u) {
+					HANDLE h = OpenProcess(SYNCHRONIZE, FALSE, static_cast<DWORD>(pid));
+					if (h) {
+						alive = WaitForSingleObject(h, 0) == WAIT_TIMEOUT;
+						CloseHandle(h);
+					}
+				}
+#endif
+				if (!alive)
+					(void)NkFile::Delete(p.CStr());
+			}
 
 			/// Attend /health ; `child` non nul : si ce processus meurt avant, erreur nommée (avec son code).
 			bool Wait(void *child, uint32 waitMs, NkString &error) {

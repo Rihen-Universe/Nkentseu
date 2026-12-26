@@ -439,8 +439,15 @@ namespace {
 				a.sin_port = htons(static_cast<u_short>(port));
 				a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
 				u_long nonBlocking = 1u;
-				if (s == INVALID_SOCKET || bind(s, reinterpret_cast<sockaddr *>(&a), sizeof(a)) != 0 || listen(s, 8) != 0 ||
-					ioctlsocket(s, FIONBIO, &nonBlocking) != 0)
+				// Le port vient d'être rendu par l'enfant d'avant : Windows peut le tenir quelques instants (connexions
+				// fermées) ; on réessaie 5 s au plus avant d'abandonner (code 5).
+				bool bound = false;
+				for (int t = 0; s != INVALID_SOCKET && t < 50 && !bound; ++t) {
+					bound = bind(s, reinterpret_cast<sockaddr *>(&a), sizeof(a)) == 0;
+					if (!bound)
+						Sleep(100);
+				}
+				if (s == INVALID_SOCKET || !bound || listen(s, 8) != 0 || ioctlsocket(s, FIONBIO, &nonBlocking) != 0)
 					ExitProcess(5u);
 				static char buf[65536];
 				char body[96];
@@ -501,8 +508,19 @@ namespace {
 	FakeChildRaw sFakeChild;
 #endif
 
+	/// (26/12/2026, 14 h) UN CLIENT DE BANC EST HERMÉTIQUE : ni commande de la carte, ni dossier de partage venus de
+	/// l'environnement. Le banc entier tourne aussi pendant une mesure (« --filter= » est ignoré) qui, elle, règle
+	/// NK_TRANSCRIPTION_COMMAND_CARD : sans cela, un cas d'erreur pouvait LANCER le vrai service de la carte.
+	template <class Client>
+	void Hermetic(Client &c) {
+		c.SetCardCommand(NkString(), 0u);
+		c.SetCardSharing(NkString());
+		c.SetCardMargin(1000u);
+	}
+
 	NkTranscriptionClient ClientFor(const FakeEars &ears) {
 		NkTranscriptionClient c;
+		Hermetic(c);
 		c.SetAddress(ears.Address());
 		c.SetLaunchCommand(NkString());
 		return c;
@@ -621,6 +639,7 @@ TEST_CASE(NKConverseTranscription, NamedErrorsNeverText) {
 	const NkString address = ears.Address();
 	ears.Stop();
 	NkTranscriptionClient gone;
+	Hermetic(gone);
 	gone.SetAddress(address);
 	gone.SetLaunchCommand(NkString());
 	NkTranscriptionResult r5;
@@ -636,6 +655,7 @@ TEST_CASE(NKConverseTranscription, NamedErrorsNeverText) {
 // ── La voix ne quitte pas la machine ────────────────────────────────────────
 TEST_CASE(NKConverseTranscription, RefusesNonLocalAddress) {
 	NkTranscriptionClient c;
+	Hermetic(c);
 	c.AllowRemote(false);
 	// 0.0.0.0 : pas une adresse locale au sens de la garde, et un connect() n'y fait sortir aucun paquet.
 	c.SetAddress(NkString("http://0.0.0.0:11489"));
@@ -671,6 +691,7 @@ TEST_CASE(NKConverseTranscription, EnsureRunningLaunchesDetachedService) {
 	// Un service qui meurt aussitôt : erreur nommée, sans attendre le délai entier.
 	env::SetEnvVar("NK_TRANSCRIPTION_FAKE_CHILD", "bad");
 	NkTranscriptionClient dying;
+	Hermetic(dying);
 	dying.SetAddress(NkString::Format("http://127.0.0.1:%u", static_cast<unsigned>(port)));
 	dying.SetLaunchCommand(command);
 	NkString e1;
@@ -682,6 +703,7 @@ TEST_CASE(NKConverseTranscription, EnsureRunningLaunchesDetachedService) {
 	// Le vrai lancement : l'enfant (ce banc relancé) répond, et c'est LUI qui répond (son pid dans le texte).
 	env::SetEnvVar("NK_TRANSCRIPTION_FAKE_CHILD", NkString::Format("%u", static_cast<unsigned>(port)).CStr());
 	NkTranscriptionClient c;
+	Hermetic(c);
 	c.SetAddress(NkString::Format("http://127.0.0.1:%u", static_cast<unsigned>(port)));
 	c.SetLaunchCommand(command);
 	NkString e2;
@@ -698,6 +720,7 @@ TEST_CASE(NKConverseTranscription, EnsureRunningLaunchesDetachedService) {
 
 	// Déjà vivant : un second client ne lance rien.
 	NkTranscriptionClient second;
+	Hermetic(second);
 	second.SetAddress(c.Address());
 	second.SetLaunchCommand(command);
 	NkString e3;
@@ -761,6 +784,7 @@ TEST_CASE(NKConverseTranscription, CardFirstThenProcessorFallback) {
 	// 1. La carte a la place : le service part sur la carte.
 	env::SetEnvVar("NK_CARD_FREE_MB", "6000");
 	NkTranscriptionClient a;
+	Hermetic(a);
 	a.SetAddress(address);
 	a.SetLaunchCommand(cpu);
 	a.SetCardCommand(card, 1800u);
@@ -774,6 +798,7 @@ TEST_CASE(NKConverseTranscription, CardFirstThenProcessorFallback) {
 	// 2. La carte est PLEINE (500 Mo pour 1800) : le processeur, sans erreur.
 	env::SetEnvVar("NK_CARD_FREE_MB", "500");
 	NkTranscriptionClient b;
+	Hermetic(b);
 	b.SetAddress(address);
 	b.SetLaunchCommand(cpu);
 	b.SetCardCommand(card, 1800u);
@@ -787,6 +812,7 @@ TEST_CASE(NKConverseTranscription, CardFirstThenProcessorFallback) {
 	// 3. La carte a la place, mais son service MEURT au chargement : le processeur, sans erreur.
 	env::SetEnvVar("NK_CARD_FREE_MB", "6000");
 	NkTranscriptionClient c;
+	Hermetic(c);
 	c.SetAddress(address);
 	c.SetLaunchCommand(cpu);
 	c.SetCardCommand(dying, 1800u);
@@ -800,6 +826,7 @@ TEST_CASE(NKConverseTranscription, CardFirstThenProcessorFallback) {
 	// 4. Carte pleine et AUCUNE commande processeur : une erreur nommée (rien à lancer).
 	env::SetEnvVar("NK_CARD_FREE_MB", "500");
 	NkTranscriptionClient d;
+	Hermetic(d);
 	d.SetAddress(address);
 	d.SetLaunchCommand(NkString());
 	d.SetCardCommand(card, 1800u);
@@ -827,6 +854,114 @@ TEST_CASE(NKConverseTranscription, CardFirstThenProcessorFallback) {
 	ASSERT_TRUE(ed.Find("aucune commande processeur") != NkString::npos);
 	ASSERT_EQUAL(0u, d.LaunchedProcessId());
 }
+
+// ── LA PLACE SE COMPTE SUR LES PICS DÉCLARÉS (26/12/2026, après l'incident de 13:45) ──────────────────────────
+// Un dossier de partage À SOI (dossier temporaire du banc, jamais celui de la machine) ; carte simulée 8192 Mo dont
+// 6000 libres « à l'instant » : la mémoire de l'instant dit oui, les déclarations des autres disent non.
+TEST_CASE(NKConverseTranscription, CardSharingCountsDeclaredPeaks) {
+	uint16 port = 0u;
+	{
+		FakeEars probe;
+		ASSERT_TRUE(probe.Listen(39700u));
+		port = probe.Port();
+	}
+	char exe[MAX_PATH] = {0};
+	ASSERT_TRUE(GetModuleFileNameA(nullptr, exe, MAX_PATH) > 0);
+	const NkString cpu = NkString("\"") + exe + "\"";
+	const NkString card = NkString("\"") + exe + "\" --role=carte";
+	const NkString address = NkString::Format("http://127.0.0.1:%u", static_cast<unsigned>(port));
+	const NkString share = Join(WorkDir(), "partage_carte");
+	if (NkDirectory::Exists(share.CStr()))
+		NkDirectory::Delete(share.CStr(), true);
+	NkDirectory::CreateRecursive(share.CStr());
+	const NkString other = Join(share, "un-autre-travail.txt");
+	env::SetEnvVar("NK_TRANSCRIPTION_FAKE_CHILD", NkString::Format("%u", static_cast<unsigned>(port)).CStr());
+	env::SetEnvVar("NK_CARD_FREE_MB", "6000");
+	env::SetEnvVar("NK_CARD_TOTAL_MB", "8192");
+	const NkVector<nk_uint8> w = MakeWav(16000u, 0.3);
+	NkTranscriptionRequest rq;
+	auto client = [&](NkTranscriptionClient &c) {
+		Hermetic(c);
+		c.SetAddress(address);
+		c.SetLaunchCommand(cpu);
+		c.SetCardCommand(card, 1800u);
+		c.SetCardSharing(share, 600u);
+	};
+
+	// 1. Un autre DÉCLARE la carte entière (8000 Mo) : place 8192 - 600 - 8000 < 1800 -> le processeur, rien déclaré.
+	ASSERT_TRUE(NkFile::WriteAllText(other.CStr(), "8000 Mo, 2026-12-26 12:50, un autre travail, carte entière\n"));
+	NkTranscriptionClient a;
+	client(a);
+	NkString ea;
+	const bool upA = a.EnsureRunning(ea, 20000u);
+	NkTranscriptionResult ra;
+	const bool okA = upA && a.TranscribeWav(w.Data(), w.Size(), rq, ra);
+	const bool declaredA = NkFile::Exists(a.CardDeclarationPath().CStr());
+	const uint32 pidA = a.LaunchedProcessId();
+	const bool stopA = StopChild(address, pidA);
+
+	// 2. L'autre déclare 1000 Mo : place 6592 >= 1800 -> la carte ; la déclaration existe PENDANT, avec le pid ; à
+	//    l'arrêt (StopLaunchedService), elle part.
+	ASSERT_TRUE(NkFile::WriteAllText(other.CStr(), "1000 Mo, 2026-12-26 12:50, un autre travail\n"));
+	NkTranscriptionClient b;
+	client(b);
+	NkString eb;
+	const bool upB = b.EnsureRunning(eb, 20000u);
+	NkTranscriptionResult rb;
+	const bool okB = upB && b.TranscribeWav(w.Data(), w.Size(), rq, rb);
+	const NkString declB = NkFile::ReadAllText(b.CardDeclarationPath().CStr());
+	const uint32 pidB = b.LaunchedProcessId();
+	const bool onCardB = b.LaunchedOnCard(); // AVANT l'arrêt (StopLaunchedService le remet à faux)
+	const NkString noteB = b.LaunchNote();
+	const bool stoppedB = b.StopLaunchedService(10000u);
+	const bool goneB = !NkFile::Exists(b.CardDeclarationPath().CStr());
+
+	// 3. Une déclaration de CE service laissée par un mort (pid inexistant) est retirée au lancement suivant.
+	ASSERT_TRUE(NkFile::WriteAllText(b.CardDeclarationPath().CStr(), "1800 Mo, 2026-12-26 09:00, mort (pid 4294967)\n"));
+	NkTranscriptionClient c;
+	client(c);
+	NkString ec;
+	const bool upC = c.EnsureRunning(ec, 20000u);
+	const NkString declC = NkFile::ReadAllText(c.CardDeclarationPath().CStr());
+	const uint32 pidC = c.LaunchedProcessId();
+	const bool onCardC = c.LaunchedOnCard();
+	const bool stoppedC = c.StopLaunchedService(10000u);
+
+	// 4. SANS dossier de partage : le besoin PLUS la marge (2500 libres < 1800 + 1000 -> le processeur).
+	env::SetEnvVar("NK_CARD_FREE_MB", "2500");
+	NkTranscriptionClient d;
+	client(d);
+	d.SetCardSharing(NkString());
+	NkString ed;
+	const bool upD = d.EnsureRunning(ed, 20000u);
+	const bool cardD = d.LaunchedOnCard();
+	const NkString noteD = d.LaunchNote();
+	const bool stoppedD = d.StopLaunchedService(10000u);
+	env::SetEnvVar("NK_CARD_FREE_MB", "");
+	env::SetEnvVar("NK_CARD_TOTAL_MB", "");
+	env::SetEnvVar("NK_TRANSCRIPTION_FAKE_CHILD", "");
+
+	ASSERT_TRUE_MSG(okA, ea.CStr());
+	ASSERT_FALSE(a.LaunchedOnCard());
+	ASSERT_TRUE(SameText(ra.text, NkString::Format("enfant %u", static_cast<unsigned>(pidA))));
+	ASSERT_TRUE(a.LaunchNote().Find("carte pleine (place déclarée -408 Mo") != NkString::npos);
+	ASSERT_FALSE(declaredA);
+	ASSERT_TRUE(stopA);
+	ASSERT_TRUE_MSG(okB, eb.CStr());
+	ASSERT_TRUE_MSG(onCardB, noteB.CStr());
+	ASSERT_TRUE(SameText(rb.text, NkString::Format("carte %u", static_cast<unsigned>(pidB))));
+	ASSERT_TRUE(declB.StartsWith("1800 Mo, "));
+	ASSERT_TRUE(declB.Find(NkString::Format("(pid %u)", static_cast<unsigned>(pidB)).CStr()) != NkString::npos);
+	ASSERT_TRUE(stoppedB && goneB);
+	ASSERT_TRUE_MSG(upC && onCardC, ec.CStr());
+	ASSERT_TRUE(declC.Find("mort") == NkString::npos);
+	ASSERT_TRUE(declC.Find(NkString::Format("(pid %u)", static_cast<unsigned>(pidC)).CStr()) != NkString::npos);
+	ASSERT_TRUE(stoppedC);
+	ASSERT_TRUE(upD);
+	ASSERT_FALSE(cardD);
+	ASSERT_TRUE(noteD.Find("carte pleine (2500 Mo libres pour 1800) ; marge 1000 Mo") != NkString::npos);
+	ASSERT_TRUE(stoppedD);
+}
 #endif
 
 // ── LA VOIX (lot 2) : le texte part tel quel, le WAV revient vérifié ──────────────────────────────────────────
@@ -836,6 +971,7 @@ TEST_CASE(NKConverseTranscription, SpeechReturnsCheckedWav) {
 	fake.speechWav = NkString(reinterpret_cast<const char *>(w.Data()), static_cast<NkString::SizeType>(w.Size()));
 	ASSERT_TRUE(fake.Start(39660u));
 	NkSpeechClient c;
+	Hermetic(c);
 	c.SetAddress(fake.Address());
 	c.SetLaunchCommand(NkString());
 	NkSpeechRequest rq;
@@ -876,6 +1012,7 @@ TEST_CASE(NKConverseTranscription, SpeechNamedErrorsNeverSound) {
 	fake.speechWav = NkString(reinterpret_cast<const char *>(w.Data()), static_cast<NkString::SizeType>(w.Size()));
 	ASSERT_TRUE(fake.Start(39660u));
 	NkSpeechClient c;
+	Hermetic(c);
 	c.SetAddress(fake.Address());
 	c.SetLaunchCommand(NkString());
 	NkSpeechRequest rq;
@@ -914,6 +1051,7 @@ TEST_CASE(NKConverseTranscription, SpeechNamedErrorsNeverSound) {
 	const NkString address = fake.Address();
 	fake.Stop();
 	NkSpeechClient gone;
+	Hermetic(gone);
 	gone.SetAddress(address);
 	gone.SetLaunchCommand(NkString());
 	NkSpeechResult r4;
@@ -925,6 +1063,7 @@ TEST_CASE(NKConverseTranscription, SpeechNamedErrorsNeverSound) {
 
 	// La voix ne part pas vers une autre machine.
 	NkSpeechClient remote;
+	Hermetic(remote);
 	remote.AllowRemote(false);
 	remote.SetAddress(NkString("http://0.0.0.0:11490"));
 	NkSpeechResult r5;
