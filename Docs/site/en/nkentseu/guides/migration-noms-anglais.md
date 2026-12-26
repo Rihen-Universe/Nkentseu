@@ -52,6 +52,6 @@ To migrate your project, replace each former name with the new one. Look up an e
 | [NKUI](@/guides/migration/nkui) | 239 | 0 |
 | [NKVFX](@/guides/migration/nkvfx) | 26 | 0 |
 | [NKVFXCore](@/guides/migration/nkvfxcore) | 232 | 5 |
-| [NKWindow](@/guides/migration/nkwindow) | 288 | 8 |
+| [NKWindow](@/guides/migration/nkwindow) | 321 | 8 |
 | [NKXR](@/guides/migration/nkxr) | 42 | 0 |
-| [Noge](@/guides/migration/noge) | 1682 | 35 |
+| [Noge](@/guides/migration/noge) | 2029 | 35 |

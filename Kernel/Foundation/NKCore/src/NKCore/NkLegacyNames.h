@@ -12,7 +12,7 @@
  * relèvent de l'outil de migration.
  *
  * Généré par Tools/EnglishNaming/nk_compat_header.py depuis les tables de renommage : ne pas modifier à la main.
- * 3186 noms ; écartés : 127 ambigus, 45 encore employés.
+ * 3212 noms ; écartés : 127 ambigus, 48 encore employés.
  */
 #pragma once
 
@@ -2113,6 +2113,12 @@
 #define NK_nk_char NK_TypeCategory_Char
 #define NkActionNommee NkNamedAction
 #define NkAdresseParDefaut NkDefaultAddress
+#define NkAndroidMutationImeMuet NkAndroidMutationImeMuted
+#define NkAndroidNoterClavierReel NkAndroidRecordRealKeyboard
+#define NkAndroidPoserTampons NkAndroidSetBuffers
+#define NkAndroidSondeSaisie NkAndroidProbeInput
+#define NkAndroidTailleFenetre NkAndroidWindowSize
+#define NkAndroidTailleReelle NkAndroidRealSize
 #define NkAntConnexion NkAntConnection
 #define NkAntConnexionSonder NkAntProbeConnection
 #define NkAntJeton NkAntToken
@@ -2147,6 +2153,18 @@
 #define NkClaudeEtat NkClaudeState
 #define NkClaudeExeNatif NkClaudeNativeExe
 #define NkClavierMutation NkKeyboardMutation
+#define NkCocoaAppuisDuSysteme NkCocoaSystemPresses
+#define NkCocoaAppuisVusParLaPompe NkCocoaPressesSeenByPump
+#define NkCocoaBarreTitreDoubleClic NkCocoaTitleBarDoubleClick
+#define NkCocoaBarreTitreIntegrer NkCocoaTitleBarIntegrate
+#define NkCocoaBarreTitreLire NkCocoaTitleBarRead
+#define NkCocoaBarreTitreMenuAgrandir NkCocoaTitleBarMaximizeMenu
+#define NkCocoaBarreTitrePlacer NkCocoaTitleBarPlace
+#define NkCocoaCommandeEnfoncee NkCocoaCommandPressed
+#define NkCocoaDansLaPompe NkCocoaInPump
+#define NkCocoaPompeEntrer NkCocoaPumpEnter
+#define NkCocoaPompeSortir NkCocoaPumpExit
+#define NkCocoaRedimDirectNoter NkCocoaResizeDirectRecord
 #define NkContactCorpsP2D NkBodyContactP2D
 #define NkConverseBackendConserve NkConverseBackendCanned
 #define NkConverseBackendFichier NkConverseBackendFile
@@ -3047,6 +3065,10 @@
 #define NkTriFusionRec NkMergeSortRec
 #define NkTriInsertion NkInsertionSort
 #define NkTrouveSansCasse NkFindCaseInsensitive
+#define NkUIKitPoserArrierePlan NkUIKitSetBackground
+#define NkUIKitPoserFocus NkUIKitSetFocus
+#define NkUIKitPoserScene NkUIKitSetScene
+#define NkUIKitSceneCourante NkUIKitSceneCurrent
 #define NkValeur NkValue
 #define NkVecRacine NkVecSqrt
 #define NkVecTropCourt NkVecIsTooShort
@@ -3114,6 +3136,7 @@
 #define NkWin32CouleurDeFond NkWin32BackgroundColor
 #define NkWin32DirePlace NkWin32ReportPlace
 #define NkWin32ImeAppliquerZone NkWin32ImeApplyZone
+#define NkWin32ImeConvertir NkWin32ImeConvert
 #define NkWin32ImeEstInline NkWin32ImeIsInline
 #define NkWin32ImeLireComposition NkWin32ImeReadComposition
 #define NkWin32ImeOublier NkWin32ImeForget
@@ -3140,10 +3163,13 @@
 #define NkWindowIdentitePourExecutable NkWindowIdentityForExecutable
 #define NkWindowNomExecutable NkWindowExecutableName
 #define NkWindowPropNom NkWindowPropName
+#define NkWindowRefuserMethode NkWindowRefuseMethod
 #define NkWindowRefuserUneFois NkWindowRefuseOnce
 #define NkWindowSegmentIdentite NkWindowIdentitySegment
 #define NkX11EmballerIcones NkX11WrapIcons
 #define NkX11RefuserIcone NkX11RefuseIcon
+#define NkXLibAtomesPp NkXLibPpAtoms
+#define NkXLibTextePossede NkXLibTextOwned
 #define NkXsContexte NkXsContext
 #define NkXsEmettreUtf8 NkXsEmitUtf8
 #define NkXsOuvrir NkXsOpen
@@ -5301,6 +5327,12 @@
 #pragma clang deprecated(NK_nk_char, "ancien nom : NK_TypeCategory_Char")
 #pragma clang deprecated(NkActionNommee, "ancien nom : NkNamedAction")
 #pragma clang deprecated(NkAdresseParDefaut, "ancien nom : NkDefaultAddress")
+#pragma clang deprecated(NkAndroidMutationImeMuet, "ancien nom : NkAndroidMutationImeMuted")
+#pragma clang deprecated(NkAndroidNoterClavierReel, "ancien nom : NkAndroidRecordRealKeyboard")
+#pragma clang deprecated(NkAndroidPoserTampons, "ancien nom : NkAndroidSetBuffers")
+#pragma clang deprecated(NkAndroidSondeSaisie, "ancien nom : NkAndroidProbeInput")
+#pragma clang deprecated(NkAndroidTailleFenetre, "ancien nom : NkAndroidWindowSize")
+#pragma clang deprecated(NkAndroidTailleReelle, "ancien nom : NkAndroidRealSize")
 #pragma clang deprecated(NkAntConnexion, "ancien nom : NkAntConnection")
 #pragma clang deprecated(NkAntConnexionSonder, "ancien nom : NkAntProbeConnection")
 #pragma clang deprecated(NkAntJeton, "ancien nom : NkAntToken")
@@ -5335,6 +5367,18 @@
 #pragma clang deprecated(NkClaudeEtat, "ancien nom : NkClaudeState")
 #pragma clang deprecated(NkClaudeExeNatif, "ancien nom : NkClaudeNativeExe")
 #pragma clang deprecated(NkClavierMutation, "ancien nom : NkKeyboardMutation")
+#pragma clang deprecated(NkCocoaAppuisDuSysteme, "ancien nom : NkCocoaSystemPresses")
+#pragma clang deprecated(NkCocoaAppuisVusParLaPompe, "ancien nom : NkCocoaPressesSeenByPump")
+#pragma clang deprecated(NkCocoaBarreTitreDoubleClic, "ancien nom : NkCocoaTitleBarDoubleClick")
+#pragma clang deprecated(NkCocoaBarreTitreIntegrer, "ancien nom : NkCocoaTitleBarIntegrate")
+#pragma clang deprecated(NkCocoaBarreTitreLire, "ancien nom : NkCocoaTitleBarRead")
+#pragma clang deprecated(NkCocoaBarreTitreMenuAgrandir, "ancien nom : NkCocoaTitleBarMaximizeMenu")
+#pragma clang deprecated(NkCocoaBarreTitrePlacer, "ancien nom : NkCocoaTitleBarPlace")
+#pragma clang deprecated(NkCocoaCommandeEnfoncee, "ancien nom : NkCocoaCommandPressed")
+#pragma clang deprecated(NkCocoaDansLaPompe, "ancien nom : NkCocoaInPump")
+#pragma clang deprecated(NkCocoaPompeEntrer, "ancien nom : NkCocoaPumpEnter")
+#pragma clang deprecated(NkCocoaPompeSortir, "ancien nom : NkCocoaPumpExit")
+#pragma clang deprecated(NkCocoaRedimDirectNoter, "ancien nom : NkCocoaResizeDirectRecord")
 #pragma clang deprecated(NkContactCorpsP2D, "ancien nom : NkBodyContactP2D")
 #pragma clang deprecated(NkConverseBackendConserve, "ancien nom : NkConverseBackendCanned")
 #pragma clang deprecated(NkConverseBackendFichier, "ancien nom : NkConverseBackendFile")
@@ -6235,6 +6279,10 @@
 #pragma clang deprecated(NkTriFusionRec, "ancien nom : NkMergeSortRec")
 #pragma clang deprecated(NkTriInsertion, "ancien nom : NkInsertionSort")
 #pragma clang deprecated(NkTrouveSansCasse, "ancien nom : NkFindCaseInsensitive")
+#pragma clang deprecated(NkUIKitPoserArrierePlan, "ancien nom : NkUIKitSetBackground")
+#pragma clang deprecated(NkUIKitPoserFocus, "ancien nom : NkUIKitSetFocus")
+#pragma clang deprecated(NkUIKitPoserScene, "ancien nom : NkUIKitSetScene")
+#pragma clang deprecated(NkUIKitSceneCourante, "ancien nom : NkUIKitSceneCurrent")
 #pragma clang deprecated(NkValeur, "ancien nom : NkValue")
 #pragma clang deprecated(NkVecRacine, "ancien nom : NkVecSqrt")
 #pragma clang deprecated(NkVecTropCourt, "ancien nom : NkVecIsTooShort")
@@ -6302,6 +6350,7 @@
 #pragma clang deprecated(NkWin32CouleurDeFond, "ancien nom : NkWin32BackgroundColor")
 #pragma clang deprecated(NkWin32DirePlace, "ancien nom : NkWin32ReportPlace")
 #pragma clang deprecated(NkWin32ImeAppliquerZone, "ancien nom : NkWin32ImeApplyZone")
+#pragma clang deprecated(NkWin32ImeConvertir, "ancien nom : NkWin32ImeConvert")
 #pragma clang deprecated(NkWin32ImeEstInline, "ancien nom : NkWin32ImeIsInline")
 #pragma clang deprecated(NkWin32ImeLireComposition, "ancien nom : NkWin32ImeReadComposition")
 #pragma clang deprecated(NkWin32ImeOublier, "ancien nom : NkWin32ImeForget")
@@ -6328,10 +6377,13 @@
 #pragma clang deprecated(NkWindowIdentitePourExecutable, "ancien nom : NkWindowIdentityForExecutable")
 #pragma clang deprecated(NkWindowNomExecutable, "ancien nom : NkWindowExecutableName")
 #pragma clang deprecated(NkWindowPropNom, "ancien nom : NkWindowPropName")
+#pragma clang deprecated(NkWindowRefuserMethode, "ancien nom : NkWindowRefuseMethod")
 #pragma clang deprecated(NkWindowRefuserUneFois, "ancien nom : NkWindowRefuseOnce")
 #pragma clang deprecated(NkWindowSegmentIdentite, "ancien nom : NkWindowIdentitySegment")
 #pragma clang deprecated(NkX11EmballerIcones, "ancien nom : NkX11WrapIcons")
 #pragma clang deprecated(NkX11RefuserIcone, "ancien nom : NkX11RefuseIcon")
+#pragma clang deprecated(NkXLibAtomesPp, "ancien nom : NkXLibPpAtoms")
+#pragma clang deprecated(NkXLibTextePossede, "ancien nom : NkXLibTextOwned")
 #pragma clang deprecated(NkXsContexte, "ancien nom : NkXsContext")
 #pragma clang deprecated(NkXsEmettreUtf8, "ancien nom : NkXsEmitUtf8")
 #pragma clang deprecated(NkXsOuvrir, "ancien nom : NkXsOpen")

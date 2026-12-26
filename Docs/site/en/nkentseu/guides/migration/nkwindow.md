@@ -144,9 +144,31 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkWindowProp::ScreenOrientation` | `NkWindowProp::NK_WindowProp_Screen_Orientation` | enum value |
 | `NkWindowProp::Transparent` | `NkWindowProp::NK_WindowProp_Transparent` | enum value |
 | `NkWindowProp::Visible` | `NkWindowProp::NK_WindowProp_Visible` | enum value |
+| `emscripten_canvas::AccorderTampon` | `emscripten_canvas::MatchBuffer` | function |
 | `nk_imm_dyn::Disponible` | `nk_imm_dyn::Available` | function |
 | `nk_imm_dyn::Fonctions` | `nk_imm_dyn::Functions` | function |
 | `nk_winrt_dyn::Fonctions` | `nk_winrt_dyn::Functions` | function |
+| `NkAndroidEcranAllume` | `NkAndroidScreenOn` | function |
+| `NkAndroidEpinglerEcran` | `NkAndroidPinScreen` | function |
+| `NkAndroidGarderEcranAllume` | `NkAndroidKeepScreenOn` | function |
+| `NkAndroidMutationImeMuet` | `NkAndroidMutationImeMuted` | function |
+| `NkAndroidNoterClavierReel` | `NkAndroidRecordRealKeyboard` | function |
+| `NkAndroidPoserTampons` | `NkAndroidSetBuffers` | function |
+| `NkAndroidSondeSaisie` | `NkAndroidProbeInput` | function |
+| `NkAndroidTailleFenetre` | `NkAndroidWindowSize` | function |
+| `NkAndroidTailleReelle` | `NkAndroidRealSize` | function |
+| `NkCocoaAppuisDuSysteme` | `NkCocoaSystemPresses` | function |
+| `NkCocoaAppuisVusParLaPompe` | `NkCocoaPressesSeenByPump` | function |
+| `NkCocoaBarreTitreDoubleClic` | `NkCocoaTitleBarDoubleClick` | function |
+| `NkCocoaBarreTitreIntegrer` | `NkCocoaTitleBarIntegrate` | function |
+| `NkCocoaBarreTitreLire` | `NkCocoaTitleBarRead` | function |
+| `NkCocoaBarreTitreMenuAgrandir` | `NkCocoaTitleBarMaximizeMenu` | function |
+| `NkCocoaBarreTitrePlacer` | `NkCocoaTitleBarPlace` | function |
+| `NkCocoaCommandeEnfoncee` | `NkCocoaCommandPressed` | function |
+| `NkCocoaDansLaPompe` | `NkCocoaInPump` | function |
+| `NkCocoaPompeEntrer` | `NkCocoaPumpEnter` | function |
+| `NkCocoaPompeSortir` | `NkCocoaPumpExit` | function |
+| `NkCocoaRedimDirectNoter` | `NkCocoaResizeDirectRecord` | function |
 | `NkEchelleSurface` | `NkSurfaceScale` | function |
 | `NkPlaceAutorisee` | `NkPlaceAllowed` | function |
 | `NkPlaceCharger` | `NkPlaceLoad` | function |
@@ -164,6 +186,10 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkPlantageVigie` | `NkCrashSentinel` | function |
 | `NkPoserRegleSurface` | `NkSetSurfaceRule` | function |
 | `NkSurfaceReduiteEtat` | `NkReducedSurfaceState` | function |
+| `NkUIKitPoserArrierePlan` | `NkUIKitSetBackground` | function |
+| `NkUIKitPoserFocus` | `NkUIKitSetFocus` | function |
+| `NkUIKitPoserScene` | `NkUIKitSetScene` | function |
+| `NkUIKitSceneCourante` | `NkUIKitSceneCurrent` | function |
 | `NkWin32_BoutonGaucheTenu` | `NkWin32_LeftButtonHeld` | function |
 | `NkWin32AppliquerMenuSysteme` | `NkWin32ApplySystemMenu` | function |
 | `NkWin32BordsMasques` | `NkWin32HiddenBorders` | function |
@@ -171,6 +197,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkWin32CouleurDeFond` | `NkWin32BackgroundColor` | function |
 | `NkWin32DirePlace` | `NkWin32ReportPlace` | function |
 | `NkWin32ImeAppliquerZone` | `NkWin32ImeApplyZone` | function |
+| `NkWin32ImeConvertir` | `NkWin32ImeConvert` | function |
 | `NkWin32ImeEstInline` | `NkWin32ImeIsInline` | function |
 | `NkWin32ImeLireComposition` | `NkWin32ImeReadComposition` | function |
 | `NkWin32ImeOublier` | `NkWin32ImeForget` | function |
@@ -193,11 +220,14 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkWindowIdentitePourExecutable` | `NkWindowIdentityForExecutable` | function |
 | `NkWindowNomExecutable` | `NkWindowExecutableName` | function |
 | `NkWindowPropNom` | `NkWindowPropName` | function |
+| `NkWindowRefuserMethode` | `NkWindowRefuseMethod` | function |
 | `NkWindowRefuserUneFois` | `NkWindowRefuseOnce` | function |
 | `NkWindowSegmentIdentite` | `NkWindowIdentitySegment` | function |
 | `NkWinRTRemplir` | `NkWinRTFill` | function |
 | `NkX11EmballerIcones` | `NkX11WrapIcons` | function |
 | `NkX11RefuserIcone` | `NkX11RefuseIcon` | function |
+| `NkXLibAtomesPp` | `NkXLibPpAtoms` | function |
+| `NkXLibTextePossede` | `NkXLibTextOwned` | function |
 | `xlibpp::NkPpAttendre` | `xlibpp::NkPpWait` | function |
 | `xlibpp::NkPpLire` | `xlibpp::NkPpRead` | function |
 | `xlibpp::NkPpPrendre` | `xlibpp::NkPpTake` | function |
@@ -235,9 +265,11 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkWebView::Impl::Majuscule` | `NkWebView::Impl::Uppercase` | method |
 | `NkWebView::Montrer` | `NkWebView::Show` | method |
 | `NkWebView::Motif` | `NkWebView::Reason` | method |
+| `NkWebView::Navigations` | `NkWebView::NavigationCount` | method |
 | `NkWebView::Naviguer` | `NkWebView::Navigate` | method |
 | `NkWebView::PeutAvancer` | `NkWebView::CanGoForward` | method |
 | `NkWebView::PeutReculer` | `NkWebView::CanGoBack` | method |
+| `NkWebView::Positionner` | `NkWebView::Position` | method |
 | `NkWebView::Precedent` | `NkWebView::Previous` | method |
 | `NkWebView::Recharger` | `NkWebView::Reload` | method |
 | `NkWebView::Suivant` | `NkWebView::Next` | method |
@@ -246,6 +278,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkWindow::NativeCadreHauteur` | `NkWindow::NativeFrameHeight` | method |
 | `NkWindow::NativeSouris` | `NkWindow::NativeMouse` | method |
 | `NkWinRTGamepad::Disponible` | `NkWinRTGamepad::Available` | method |
+| `NkWinRTGamepad::Emplacement` | `NkWinRTGamepad::Slot` | method |
 | `NkWinRTGamepad::Identite` | `NkWinRTGamepad::Identity` | method |
 | `NkWinRTGamepad::Liberer` | `NkWinRTGamepad::Release` | method |
 | `NkPlaceEcran::hauteur` | `NkPlaceScreen::height` | field |

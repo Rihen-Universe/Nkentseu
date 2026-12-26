@@ -346,6 +346,27 @@ NKWindow	enumerator	nkentseu::(unnamed enum)::NK_WIN32_BORD_BAS	NK_WIN32_BORDER_
 NKWindow	enumerator	nkentseu::(unnamed enum)::NK_WIN32_BORD_DROITE	NK_WIN32_BORDER_RIGHT		
 NKWindow	enumerator	nkentseu::(unnamed enum)::NK_WIN32_BORD_GAUCHE	NK_WIN32_BORDER_LEFT		
 NKWindow	enumerator	nkentseu::(unnamed enum)::NK_WIN32_BORD_HAUT	NK_WIN32_BORDER_TOP		
+NKWindow	function	nkentseu::NkAndroidEcranAllume	NkAndroidScreenOn		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
+NKWindow	function	nkentseu::NkAndroidEpinglerEcran	NkAndroidPinScreen		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
+NKWindow	function	nkentseu::NkAndroidGarderEcranAllume	NkAndroidKeepScreenOn		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
+NKWindow	function	nkentseu::NkAndroidMutationImeMuet	NkAndroidMutationImeMuted		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
+NKWindow	function	nkentseu::NkAndroidNoterClavierReel	NkAndroidRecordRealKeyboard		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
+NKWindow	function	nkentseu::NkAndroidPoserTampons	NkAndroidSetBuffers		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
+NKWindow	function	nkentseu::NkAndroidSondeSaisie	NkAndroidProbeInput		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
+NKWindow	function	nkentseu::NkAndroidTailleFenetre	NkAndroidWindowSize		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
+NKWindow	function	nkentseu::NkAndroidTailleReelle	NkAndroidRealSize		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
+NKWindow	function	nkentseu::NkCocoaAppuisDuSysteme	NkCocoaSystemPresses		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
+NKWindow	function	nkentseu::NkCocoaAppuisVusParLaPompe	NkCocoaPressesSeenByPump		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
+NKWindow	function	nkentseu::NkCocoaBarreTitreDoubleClic	NkCocoaTitleBarDoubleClick		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
+NKWindow	function	nkentseu::NkCocoaBarreTitreIntegrer	NkCocoaTitleBarIntegrate		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
+NKWindow	function	nkentseu::NkCocoaBarreTitreLire	NkCocoaTitleBarRead		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
+NKWindow	function	nkentseu::NkCocoaBarreTitreMenuAgrandir	NkCocoaTitleBarMaximizeMenu		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
+NKWindow	function	nkentseu::NkCocoaBarreTitrePlacer	NkCocoaTitleBarPlace		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
+NKWindow	function	nkentseu::NkCocoaCommandeEnfoncee	NkCocoaCommandPressed		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
+NKWindow	function	nkentseu::NkCocoaDansLaPompe	NkCocoaInPump		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
+NKWindow	function	nkentseu::NkCocoaPompeEntrer	NkCocoaPumpEnter		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
+NKWindow	function	nkentseu::NkCocoaPompeSortir	NkCocoaPumpExit		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
+NKWindow	function	nkentseu::NkCocoaRedimDirectNoter	NkCocoaResizeDirectRecord		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
 NKWindow	local	nkentseu::NkDialogs::Blocked()::cachee	hidden	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkDialogs.cpp	
 NKWindow	function	nkentseu::NkEchelleSurface	NkSurfaceScale		
 NKWindow	local	nkentseu::NkLauncher::OpenURL()::sans	without	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkLauncher.cpp	
@@ -457,6 +478,10 @@ NKWindow	struct	nkentseu::NkSurfaceReduite	NkReducedSurface
 NKWindow	field	nkentseu::NkSurfaceReduite::echelle	scale	Kernel/Runtime/NKWindow	
 NKWindow	field	nkentseu::NkSurfaceReduite::regle	rule	Kernel/Runtime/NKWindow	
 NKWindow	function	nkentseu::NkSurfaceReduiteEtat	NkReducedSurfaceState		
+NKWindow	function	nkentseu::NkUIKitPoserArrierePlan	NkUIKitSetBackground		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
+NKWindow	function	nkentseu::NkUIKitPoserFocus	NkUIKitSetFocus		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
+NKWindow	function	nkentseu::NkUIKitPoserScene	NkUIKitSetScene		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
+NKWindow	function	nkentseu::NkUIKitSceneCourante	NkUIKitSceneCurrent		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
 NKWindow	template_parameter	nkentseu::NkWESystem::ForEachWindow()::Visiteur	Visitor		
 NKWindow	parameter	nkentseu::NkWESystem::ForEachWindow()::visiteur	visitor	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWESystem.h	
 NKWindow	method	nkentseu::NkWebView::Adresse	Address		
@@ -503,9 +528,11 @@ NKWindow	field	nkentseu::NkWebView::Impl::vivant	alive	Kernel/Runtime/NKWindow
 NKWindow	field	nkentseu::NkWebView::Impl::vue	view	Kernel/Runtime/NKWindow	
 NKWindow	method	nkentseu::NkWebView::Montrer	Show		
 NKWindow	method	nkentseu::NkWebView::Motif	Reason		
+NKWindow	method	nkentseu::NkWebView::Navigations	NavigationCount		(26/12) manquait : renommée dans NkWebView.h sans ligne de table
 NKWindow	method	nkentseu::NkWebView::Naviguer	Navigate		
 NKWindow	method	nkentseu::NkWebView::PeutAvancer	CanGoForward		
 NKWindow	method	nkentseu::NkWebView::PeutReculer	CanGoBack		
+NKWindow	method	nkentseu::NkWebView::Positionner	Position		(26/12) manquait : renommée dans NkWebView.h sans ligne de table
 NKWindow	method	nkentseu::NkWebView::Precedent	Previous		
 NKWindow	method	nkentseu::NkWebView::Recharger	Reload		
 NKWindow	method	nkentseu::NkWebView::Suivant	Next		
@@ -529,6 +556,7 @@ NKWindow	parameter	nkentseu::NkWin32DropTarget::EffetFichiers()::cles	keys	Kerne
 NKWindow	parameter	nkentseu::NkWin32DropTarget::EffetFichiers()::permis	allowed	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32DropTarget.h	
 NKWindow	field	nkentseu::NkWin32DropTarget::mDonnees	mData	Kernel/Runtime/NKWindow	
 NKWindow	function	nkentseu::NkWin32ImeAppliquerZone	NkWin32ImeApplyZone		
+NKWindow	function	nkentseu::NkWin32ImeConvertir	NkWin32ImeConvert		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
 NKWindow	local	nkentseu::NkWin32ImeConvertir()::bas	bottom	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Ime.h	
 NKWindow	parameter	nkentseu::NkWin32ImeConvertir()::capacite	capacity	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Ime.h	
 NKWindow	parameter	nkentseu::NkWin32ImeConvertir()::curseur16	cursor16	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Ime.h	
@@ -597,6 +625,7 @@ NKWindow	local	nkentseu::NkWin32_ProcessMessage()::rienHaut	nothingTop	Kernel/Ru
 NKWindow	local	nkentseu::NkWin32_ProcessMessage()::sDemiHaut	sHalfTop	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
 NKWindow	local	nkentseu::NkWin32_ProcessMessage()::texte	text	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
 NKWindow	method	nkentseu::NkWinRTGamepad::Disponible	Available		
+NKWindow	method	nkentseu::NkWinRTGamepad::Emplacement	Slot		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
 NKWindow	local	nkentseu::NkWinRTGamepad::Emplacement()::libre	free	Kernel/Runtime/NKWindow/src/NKWindow/Platform/UWP/NkWinRTGamepad.h	
 NKWindow	local	nkentseu::NkWinRTGamepad::GetSnapshot()::vide	empty	Kernel/Runtime/NKWindow/src/NKWindow/Platform/UWP/NkWinRTGamepad.h	
 NKWindow	method	nkentseu::NkWinRTGamepad::Identite	Identity		
@@ -680,6 +709,7 @@ NKWindow	local	nkentseu::NkWindowNomExecutable()::chemin	path	Kernel/Runtime/NKW
 NKWindow	local	nkentseu::NkWindowNomExecutable()::debut	start	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowIdentite.cpp	
 NKWindow	local	nkentseu::NkWindowNomExecutable()::nom	name	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowIdentite.cpp	
 NKWindow	function	nkentseu::NkWindowPropNom	NkWindowPropName		
+NKWindow	function	nkentseu::NkWindowRefuserMethode	NkWindowRefuseMethod		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
 NKWindow	parameter	nkentseu::NkWindowRefuserMethode()::plateforme	platform	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowAudit.cpp	
 NKWindow	parameter	nkentseu::NkWindowRefuserMethode()::raison	reason	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowAudit.cpp	
 NKWindow	function	nkentseu::NkWindowRefuserUneFois	NkWindowRefuseOnce		
@@ -694,9 +724,12 @@ NKWindow	function	nkentseu::NkX11RefuserIcone	NkX11RefuseIcon
 NKWindow	parameter	nkentseu::NkX11RefuserIcone()::chemin	path	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Common/NkX11Icon.h	
 NKWindow	local	nkentseu::NkX11RefuserIcone()::dejaDit	alreadySaid	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Common/NkX11Icon.h	
 NKWindow	parameter	nkentseu::NkX11RefuserIcone()::dorsal	backend	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Common/NkX11Icon.h	
+NKWindow	function	nkentseu::NkXLibAtomesPp	NkXLibPpAtoms		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
+NKWindow	function	nkentseu::NkXLibTextePossede	NkXLibTextOwned		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
 NKWindow	local	nkentseu::SyncConfigFromWindow()::styleSeul	styleSingle	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
 NKWindow	local	nkentseu::Win32PrepareFilter()::motif	pattern	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkDialogs.cpp	
 NKWindow	local	nkentseu::Win32PrepareFilter()::tous	all	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkDialogs.cpp	
+NKWindow	function	nkentseu::emscripten_canvas::AccorderTampon	MatchBuffer		(26/12) manquait : renommée dans un en-tête de plateforme sans ligne de table
 NKWindow	local	nkentseu::harmonydetail::OnDispatchTouchEventCB()::brut	raw	Kernel/Runtime/NKWindow/src/NKWindow/EntryPoints/NkHarmonyOS.h	
 NKWindow	local	nkentseu::harmonydetail::OnDispatchTouchEventCB()::lu	read	Kernel/Runtime/NKWindow/src/NKWindow/EntryPoints/NkHarmonyOS.h	
 NKWindow	local	nkentseu::harmonydetail::OnDispatchTouchEventCB()::premier	first	Kernel/Runtime/NKWindow/src/NKWindow/EntryPoints/NkHarmonyOS.h	
