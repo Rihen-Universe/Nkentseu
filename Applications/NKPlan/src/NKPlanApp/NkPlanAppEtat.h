@@ -50,7 +50,19 @@ namespace nkentseu {
 			NK_PlanAppOutil_Porte,
 			NK_PlanAppOutil_Fenetre,
 			NK_PlanAppOutil_Gomme,
-			NK_PlanAppOutil_Piece
+			NK_PlanAppOutil_Piece,
+			NK_PlanAppOutil_Pousser ///< (26/12) pousser-tirer une face du volume ; sur le plan, il agit comme Sélection
+		};
+
+		/// (26/12) Ce qu'est une FACE du volume visée par l'outil Pousser-tirer.
+		enum class NkPlanAppGenreFace : nk_uint8 {
+			NK_PlanAppFace_Aucune = 0,
+			NK_PlanAppFace_Mur,			  ///< le côté d'un mur : le mur du plan se déplace
+			NK_PlanAppFace_Plafond,		  ///< le haut du niveau : sa hauteur
+			NK_PlanAppFace_Sol,			  ///< le bas du niveau : son sol monte ou descend, son plafond reste
+			NK_PlanAppFace_OuvertureCote, ///< le bord vertical d'une porte ou d'une fenêtre : sa largeur
+			NK_PlanAppFace_OuvertureHaut, ///< le haut d'une fenêtre : sa hauteur
+			NK_PlanAppFace_OuvertureBas	  ///< le bas d'une fenêtre : son allège
 		};
 
 		/// (24/12) Une ouverture visée (porte ou fenêtre du niveau montré), par son rang dans sa liste.
@@ -66,6 +78,25 @@ namespace nkentseu {
 				NkString nom;
 				float32 x0 = 0.f, y0 = 0.f, x1 = 0.f, y1 = 0.f;
 				bool deplacee = false; ///< posée sous (ou sur) l'escalier de la pièce plutôt qu'au milieu
+		};
+
+		/// (26/12) Une face du volume, trouvée par un rayon de la caméra (mètres).
+		struct NkPlanAppFace {
+				NkPlanAppGenreFace genre = NkPlanAppGenreFace::NK_PlanAppFace_Aucune;
+				nk_int32 axe = 0;		///< sa normale : 0 x, 1 y, 2 z
+				nk_int32 signe = 1;		///< +1 ou -1 le long de cet axe
+				nk_int32 cote = 1;		///< un bord d'ouverture : +1 celui des grandes coordonnées, -1 l'autre
+				float32 coins[12] = {}; ///< ses quatre coins (x, y, z en mètres), pour le contour
+				NkPlanAppMur mur;			  ///< Mur : le mur du plan
+				NkPlanAppOuverture ouverture; ///< une ouverture : laquelle
+				NkString raison;			  ///< une face visée qui ne se pousse pas : pourquoi
+		};
+
+		/// (26/12) Un point d'une face du volume pour la sonde (« @volume.face.mur ») : à l'écran, avec la normale de la face
+		/// projetée (un mètre, en pixels) et le gain du geste.
+		struct NkPlanAppPointFace {
+				bool trouve = false;
+				float32 x = 0.f, y = 0.f, vx = 0.f, vy = 0.f, gain = 0.f;
 		};
 
 		struct NkPlanAppEtat {
@@ -146,6 +177,22 @@ namespace nkentseu {
 				float32 hauteurDepartX = 0.f, hauteurDepartY = 0.f; ///< où l'appui a eu lieu (écran)
 				nk_int64 hauteurAvant = 0;				///< la hauteur du niveau à l'appui (unités)
 				nk_int64 deltaHauteur = 0;				///< le changement en cours (unités, multiple de 5 cm)
+
+				// (26/12) LE POUSSER-TIRER (outil Pousser-tirer, sur le volume) : la face sous la souris, celle qu'on pousse,
+				// le geste (au gain d'au moins 37 px par mètre, au pas de 5 cm), la longueur tapée pendant le geste
+				NkPlanAppFace faceSurvol;
+				NkPlanAppFace faceTenue;
+				bool pousse = false;
+				float32 pousseDepartX = 0.f, pousseDepartY = 0.f;
+				float32 pousseVX = 0.f, pousseVY = 0.f; ///< un mètre le long de la normale, à l'écran (au départ)
+				float32 pousseGain = 0.f;
+				nk_int64 pousseDelta = 0; ///< le déplacement en cours le long de la normale (unités)
+				NkString pousseSaisie;	  ///< la longueur tapée pendant le geste (« 1,25 »)
+				NkString pousseMessage;	  ///< le dernier refus ou le dernier changement, dit sur le volume
+				/// pour la sonde : un point de chaque genre de face visible (recalculé quand la caméra change)
+				NkPlanAppPointFace pointsFaces[7];
+				float32 pointsCle[4] = {-1.f, -1.f, -1.f, -1.f};
+				nk_int32 pointsRevision = -1;
 		};
 
 		/// (24/12) Les mesures des ouvertures posées à la souris : porte 0,90 m ; fenêtre 1,20 m, allège 0,90 m,
@@ -194,6 +241,25 @@ namespace nkentseu {
 		/// (26/12) Vrai sous « etiquette_sur_escalier » : l'étiquette d'une pièce reste au milieu, même sur son escalier
 		/// (le comportement d'avant, où la flèche de l'escalier tournant couvrait « Tour »).
 		bool NkPlanAppEtiquetteSurEscalier();
+		/// (26/12) Vrai sous « pousser_debranche » : le pousser-tirer ne change rien au document.
+		bool NkPlanAppPousserDebranche();
+		/// (26/12) Vrai sous « saisie_ignoree » : la longueur tapée pendant le geste est ignorée.
+		bool NkPlanAppSaisieIgnoree();
+		/// (26/12) La face du volume que touche le rayon (origine o, direction d, en mètres) en premier, parmi toutes les
+		/// boîtes de la maquette : elle n'est poussable que si elle appartient au niveau montré (sinon « raison »).
+		NkPlanAppFace NkPlanAppFaceSousRayon(const NkPlanAppEtat &e, const float32 o[3], const float32 d[3]);
+		/// (26/12) Pousse ou tire la face de « delta » unités le long de sa normale (positif : dans le sens de la normale), par
+		/// la porte de ce qu'elle est : un mur (NkPlanAppDeplacerMur), le plafond (NkPlanAppReglerHauteurNiveau), le sol
+		/// (NkPlanAppDeplacerSol), le bord d'une ouverture (NkPlanAppRedimensionnerOuverture). Une entrée d'annulation.
+		/// Faux, avec la raison, si c'est refusé.
+		bool NkPlanAppPousser(NkPlanAppEtat &e, const NkPlanAppFace &f, nk_int64 delta, NkString *raison);
+		/// (26/12) Le sol du niveau monte de « dz » unités (descend si négatif) : le niveau rapetisse d'autant, son plafond
+		/// ne bouge pas ; le niveau du dessous, s'il porte ce sol, grandit d'autant. Hauteurs de 2 m à 8 m ; pas sous le terrain.
+		bool NkPlanAppDeplacerSol(NkPlanAppEtat &e, nk_size bat, nk_size niv, nk_int64 dz, NkString *raison);
+		/// (26/12) Les mesures d'une ouverture du niveau montré : centre et largeur (portes et fenêtres), allège et hauteur
+		/// (fenêtres). Elle reste dans son mur, sans toucher une autre ouverture ; largeur de 0,40 m à 4 m.
+		bool NkPlanAppRedimensionnerOuverture(NkPlanAppEtat &e, const NkPlanAppOuverture &o, nk_int64 centre, nk_int64 largeur, nk_int64 allege,
+											  nk_int64 hauteur, NkString *raison);
 		/// (26/12) Vrai sous « poignee_debranchee » : la poignée du volume ne se saisit pas (le glisser tourne la caméra).
 		bool NkPlanAppPoigneeDebranchee();
 		/// (26/12) Vrai sous « poignee_sans_pas » : la hauteur glissée n'est pas arrondie au pas de 5 cm.

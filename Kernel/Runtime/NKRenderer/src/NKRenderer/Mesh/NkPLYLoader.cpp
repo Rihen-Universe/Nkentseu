@@ -8,12 +8,23 @@
 #include "NKLogger/NkLog.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKContainers/Sequential/NkVector.h"
+#include "NKPlatform/NkEnv.h" // (26/12/2026) env::GetEnvVar : la mutation de l'enroulement
 
 namespace nkentseu {
 	namespace renderer {
 
 		namespace {
 			using namespace meshutil;
+
+			/// (26/12/2026) La contre-epreuve de l'enroulement : NK_IMPORT_PLY_SANS_ENROULEMENT=1 garde l'ordre du fichier,
+			/// comme avant (le nom est celui que lisait deja l'import de NKCraft, NkImpRetournerEnroulement).
+			bool PLYOrdreDuFichier() {
+				static const bool sOrdre = [] {
+					const char *v = env::GetEnvVar("NK_IMPORT_PLY_SANS_ENROULEMENT");
+					return v != nullptr && v[0] == '1';
+				}();
+				return sOrdre;
+			}
 
 			enum PlyType : uint8 {
 				NK_PlyType_Char,
@@ -345,12 +356,30 @@ namespace nkentseu {
 			}
 			// Maillage sans faces (nuage de points) : on genere des indices points->triangles
 			// degeneres n'a pas de sens ; on laisse indices vide -> un seul sous-mesh "points".
+			const bool desFaces = !out.indices.Empty(); // (26/12/2026) un nuage de points ne se retourne pas
 			if (out.indices.Empty()) {
 				for (uint32 i = 0; i < (uint32)out.vertices.Size(); ++i)
 					out.indices.PushBack(i);
 			}
 			if (!anyNormal)
 				GenerateSmoothNormals(out);
+
+			// (26/12/2026) L'ENROULEMENT DU DEPOT, A LA SOURCE (comme NkGLTFLoader.cpp depuis le 02/12, NkOBJLoader.cpp et
+			// NkSTLLoader.cpp depuis les 25 et 26/12). Un PLY est ecrit CCW vu de dehors (l'usage des outils, et ce que
+			// l'import de NKCraft supposait deja en le retournant en aval). Le depot rend en avant = HORAIRE
+			// (NkCubeAtlas.cpp, NkEditMesh.cpp « CONVENTION DE WINDING »). Recopie tel quel, chaque triangle etait vu DE
+			// DOS. Mesure (Nogee, scene du rocher a matiere unie ou rock.obj est remplace par son PLY ecrit dans le meme
+			// ordre) : fenetre du rocher 71,3 en ASCII comme en binaire, contre 213,6 pour le .obj. On echange donc ICI les
+			// deux derniers indices de chaque triangle, APRES le calcul des normales absentes (qui suit l'ordre du
+			// fichier, donc sort du volume) ; les sommets et les normales ne changent pas. L'import de NKCraft ne retourne
+			// plus le .ply en aval. MUTATION : NK_IMPORT_PLY_SANS_ENROULEMENT=1, l'ordre du fichier.
+			if (desFaces && !PLYOrdreDuFichier()) {
+				for (uint32 i = 0; i + 2 < (uint32)out.indices.Size(); i += 3) {
+					const uint32 echange = out.indices[i + 1];
+					out.indices[i + 1] = out.indices[i + 2];
+					out.indices[i + 2] = echange;
+				}
+			}
 
 			NkSubMesh sm;
 			sm.firstIndex = 0;

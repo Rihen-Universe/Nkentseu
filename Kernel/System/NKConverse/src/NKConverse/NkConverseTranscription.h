@@ -220,7 +220,22 @@ namespace nkentseu::converse {
 				n.remoteEnv = "NK_TRANSCRIPTION_REMOTE";
 				n.remoteKey = "transcription.distant";
 				n.mutationEnv = "NK_TRANSCRIPTION_MUTATION";
+				n.declarationName = "service-transcription";
 				return n;
+			}
+			/// Le partage de la carte (voir NkLocalService::SetCardSharing) ; un dossier vide : aucun partage.
+			void SetCardSharing(const NkString &dir, uint32 reserveMb = 600u) {
+				mService.SetCardSharing(dir, NkString(Names().declarationName), reserveMb);
+			}
+			void SetCardMargin(uint32 marginMb) {
+				mService.SetCardMargin(marginMb);
+			}
+			NkString CardDeclarationPath() const {
+				return mService.DeclarationPath();
+			}
+			/// Arrête le service que CE client a lancé (son pid seul) et retire sa déclaration de la carte.
+			bool StopLaunchedService(uint32 waitMs = 10000u) {
+				return mService.StopLaunchedService(waitMs);
 			}
 			static NkString DefaultAddress() {
 				return NkString::Format("http://127.0.0.1:%u", static_cast<unsigned>(NK_TRANSCRIPTION_PORT));

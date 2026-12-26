@@ -42,8 +42,10 @@ sauté (un point nommé qui ne se résout plus) ou si, en Origine, le panneau R�
 une capture, `banc/mesure_capture.py` vérifie que rien ne déborde du panneau à droite des boutons du fichier et que
 l'étiquette d'une pièce ne tombe pas sur son escalier tournant. Sur le volume, la poignée de la hauteur du niveau
 montré est glissée d'un demi-mètre (pas de 5 cm, rien ne change avant le relâchement, une annulation, Ctrl+Z), et un
-glisser ailleurs tourne toujours la caméra.
-Dix-huit contre-épreuves (`NK_PLAN_APP_MUTATION` = `reglage_debranche`,
+glisser ailleurs tourne toujours la caméra. Avec l'outil Pousser-tirer, un mur du volume est tiré d'un demi-mètre (rien
+ne change avant le relâchement, une annulation, Ctrl+Z), puis de « 1,25 » tapé pendant le geste ; le bord d'une
+ouverture élargit la baie ; le sol, le plafond et la hauteur fixe d'une porte passent par la même porte.
+Vingt contre-épreuves (`NK_PLAN_APP_MUTATION` = `reglage_debranche`, `pousser_debranche`, `saisie_ignoree`,
 `souris_debranchee`, `enregistrer_debranche`, `annuler_debranche`, `hauteur_brute`, `piece_debranchee`,
 `outil_debranche`, `chevauchement_admis`, `pieces_debranchees`, `fantome_debranche`, `fantome_sans_pause`,
 `reglages_au_depart`, `sous_coupe`, `etiquette_sur_escalier`, `poignee_debranchee`, `poignee_sans_pas` ;

@@ -85,7 +85,17 @@ namespace nkentseu::converse {
 				n.remoteEnv = "NK_SPEECH_REMOTE";
 				n.remoteKey = "voix.distant";
 				n.mutationEnv = "NK_SPEECH_MUTATION";
+				n.declarationName = "service-voix";
 				return n;
+			}
+			void SetCardSharing(const NkString &dir, uint32 reserveMb = 600u) {
+				mService.SetCardSharing(dir, NkString(Names().declarationName), reserveMb);
+			}
+			void SetCardMargin(uint32 marginMb) {
+				mService.SetCardMargin(marginMb);
+			}
+			bool StopLaunchedService(uint32 waitMs = 10000u) {
+				return mService.StopLaunchedService(waitMs);
 			}
 			static NkString DefaultAddress() {
 				return NkString::Format("http://127.0.0.1:%u", static_cast<unsigned>(NK_SPEECH_PORT));

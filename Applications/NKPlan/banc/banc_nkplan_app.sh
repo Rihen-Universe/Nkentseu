@@ -88,6 +88,15 @@ GESTES="$GESTES;133:m:@outil.fenetre;134:d:@outil.fenetre;136:u:@outil.fenetre;1
 GESTES="$GESTES;150:m:@volume.poignee;152:d:@volume.poignee;154:m:@volume.poignee/h+0.25;156:m:@volume.poignee/h+0.5"
 GESTES="$GESTES;158:m:@volume.poignee/h+0.5;160:u:@volume.poignee/h+0.5;166:k:ctrl+z"
 GESTES="$GESTES;172:m:@volume.coin;174:d:@volume.coin;176:m:@volume.coin/x+40;178:m:@volume.coin/x+80;180:u:@volume.coin/x+80"
+# (26/12) Le pousser-tirer : l'outil au panneau ; un mur du volume tiré d'un demi-mètre le long de sa normale, Ctrl+Z ;
+# le même mur, « 1,25 » tapé pendant le geste puis Entrée, Ctrl+Z ; le bord d'une ouverture tiré d'un quart de mètre.
+GESTES="$GESTES;186:m:@outil.pousser;187:d:@outil.pousser;189:u:@outil.pousser"
+GESTES="$GESTES;192:m:@volume.face.mur;194:d:@volume.face.mur;196:m:@volume.face.mur/n+0.25;198:m:@volume.face.mur/n+0.5"
+GESTES="$GESTES;200:u:@volume.face.mur/n+0.5;206:k:ctrl+z"
+GESTES="$GESTES;212:m:@volume.face.mur;214:d:@volume.face.mur;216:m:@volume.face.mur/n+0.1;218:t:1,25;224:k:enter"
+GESTES="$GESTES;226:u:@volume.face.mur/n+0.1;232:k:ctrl+z"
+GESTES="$GESTES;238:m:@volume.face.ouverture;240:d:@volume.face.ouverture;242:m:@volume.face.ouverture/n+0.25"
+GESTES="$GESTES;244:u:@volume.face.ouverture/n+0.25"
 # Ce que la pièce glissée et les outils doivent donner (unités de 0,1 mm).
 PIECE_AVANT="^PIECE_AVANT niveau=1.0 loc=350000,180000,390000,220000 porte_loc=v,350000,200000,9000 gar=280000,180000,340000,220000 cadrage=1"
 PIECE_APRES="^PIECE_APRES loc=345000,190000,385000,230000 porte_loc=v,345000,210000,9000 gar=280000,180000,340000,220000 modifie=1 plan=change volume=change"
@@ -179,9 +188,24 @@ verifier() {
 	[ "$dd" = "5000" ] || r="$r poignee_appliquee"
 	grep -q "^POIGNEE_ANNULEE h=[0-9]* revenue=1$" "$j" || r="$r poignee_annulee"
 	grep -q "^TOURNE lacet_change=1 tenu=0 h=${h0:-x}$" "$j" || r="$r volume_tourne"
+	# (26/12) LE POUSSER-TIRER : l'outil choisi, un mur et une ouverture visibles ; le mur tenu d'un demi-mètre sans rien
+	# changer, puis déplacé par sa porte (son message : 0,50 m), une annulation ; Ctrl+Z rend le plan ; « 1,25 » tapé
+	# donne 1,25 m exactement ; le bord d'une ouverture tiré d'un quart de mètre change sa largeur d'autant ; le sol du
+	# rez-de-chaussée ne descend pas sous le terrain, il monte de 0,50 m (le niveau rapetisse d'autant) ; la hauteur d'une
+	# porte est fixe ; le plafond prend 1,25 m exactement.
+	grep -q "^POUSSE_FACES outil=5 mur=1 .* ouverture=1 " "$j" || r="$r pousse_faces"
+	grep -Eq "^POUSSE_PENDANT tenu=1 genre=1 signe=-?1 delta=5000 annulations=0$" "$j" || r="$r pousse_pendant"
+	grep -Eq "^POUSSE_MUR tenu=0 annulations=1 plan=change message=Mur déplacé de [+-]0,50 m" "$j" || r="$r pousse_mur"
+	[ "$(grep -c '^POUSSE_ANNULE annulations=0 plan=identique ' "$j")" = "2" ] || r="$r pousse_annule"
+	grep -Eq "^POUSSE_SAISIE tenu=0 annulations=1 message=Mur déplacé de [+-]1,25 m" "$j" || r="$r pousse_saisie"
+	local la lb
+	la=$(sed -n 's/^POUSSE_OUVERTURE trouvee=1 porte=[01] avant=\([0-9]*\) apres=\([0-9]*\) annulations=1 .*/\1/p' "$j" | head -1)
+	lb=$(sed -n 's/^POUSSE_OUVERTURE trouvee=1 porte=[01] avant=\([0-9]*\) apres=\([0-9]*\) annulations=1 .*/\2/p' "$j" | head -1)
+	[ -n "$la" ] && [ -n "$lb" ] && { [ $((lb - la)) = 2500 ] || [ $((la - lb)) = 2500 ]; } || r="$r pousse_ouverture"
+	grep -q "^POUSSE_SOL descend=0 monte=1 dz=5000 dh=-5000 porte_haute=0 plafond=1 dplafond=12500 refus=Refusé : le sol ne descend pas sous le terrain. | Refusé : la hauteur d'une porte est fixe (2,10 m).$" "$j" || r="$r pousse_sol"
 	# avant le 25/12 (lot 3) : la liste s'arrêtait à apres_gomme
 	for f in avant_niveau avant_masse apres_masse apres_niveau pendant_souris apres_souris pendant_piece apres_piece apres_outils gomme_survol apres_gomme \
-		pendant_refus gomme_piece_survol apres_retrait pendant_trace apres_ajout fantome_admis fantome_refuse poignee; do
+		pendant_refus gomme_piece_survol apres_retrait pendant_trace apres_ajout fantome_admis fantome_refuse poignee pousse; do
 		[ -s "$d/$f.bmp" ] || r="$r $f.bmp"
 	done
 	grep -q "^FIN" "$j" || r="$r fin"
@@ -371,6 +395,26 @@ if echo "$v" | grep -q " poignee_pendant"; then
 	echo "contre-epreuve poignee_debranchee (code $c) : poignee jamais tenue, verification $v (attendu)"
 else
 	echo "contre-epreuve poignee_debranchee (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (26/12) le pousser-tirer débranché : rien ne change, ni le mur, ni l'ouverture, ni le sol
+c=$(lancer "$SORTIE/pousser_debranche" "pousser_debranche" "")
+v=$(verifier "$SORTIE/pousser_debranche")
+if echo "$v" | grep -q " pousse_mur" && echo "$v" | grep -q " pousse_sol"; then
+	echo "contre-epreuve pousser_debranche (code $c) : rien ne bouge, verification $v (attendu)"
+else
+	echo "contre-epreuve pousser_debranche (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (26/12) la longueur tapée ignorée : le mur prend le geste (0,10 m), pas les 1,25 m tapés
+c=$(lancer "$SORTIE/saisie_ignoree" "saisie_ignoree" "")
+v=$(verifier "$SORTIE/saisie_ignoree")
+if echo "$v" | grep -q " pousse_saisie"; then
+	echo "contre-epreuve saisie_ignoree (code $c) : longueur tapee perdue, verification $v (attendu)"
+else
+	echo "contre-epreuve saisie_ignoree (code $c) : NE ROUGIT PAS ($v)"
 	vert=0
 fi
 

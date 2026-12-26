@@ -98,6 +98,12 @@ namespace {
 			nk_int64 hauteurPoignee = 0;
 			nk_int32 annulPoignee = 0;
 			float32 lacetPoignee = 0.f;
+			// (26/12) la sonde du pousser-tirer : les annulations, la hauteur, la largeur de l'ouverture, l'empreinte du plan
+			// avant chaque geste, et l'ouverture tenue
+			nk_int32 pousseAnnul = 0;
+			nk_int64 pousseH = 0, pousseLargeur = 0;
+			nk_uint64 pousseEmp = 0;
+			planapp::NkPlanAppOuverture pousseOuverture;
 	};
 
 	NkPlanApp *gApp = nullptr; ///< pour le résolveur des noms de la sonde (« @sejour.est »)
@@ -326,10 +332,11 @@ namespace {
 				ec.Separator();
 				ec.Text("Outil de la souris sur le plan");
 				// (25/12, lot 3) un cinquième outil, Pièce ; avant : quatre lignes (Sélection, Porte, Fenêtre, Gomme)
+				// (26/12) 6e outil : Pousser-tirer (sur le volume) ; avant, 5 lignes
 				static const char *const kOutils[] = {"Sélection##outil_selection", "Porte##outil_porte", "Fenêtre##outil_fenetre", "Gomme##outil_gomme",
-													  "Pièce##outil_piece"};
-				static const char *const kCibles[] = {"outil.selection", "outil.porte", "outil.fenetre", "outil.gomme", "outil.piece"};
-				for (nk_uint8 k = 0; k < 5; ++k) {
+													  "Pièce##outil_piece",			"Pousser-tirer##outil_pousser"};
+				static const char *const kCibles[] = {"outil.selection", "outil.porte", "outil.fenetre", "outil.gomme", "outil.piece", "outil.pousser"};
+				for (nk_uint8 k = 0; k < 6; ++k) {
 					const planapp::NkPlanAppOutil o = static_cast<planapp::NkPlanAppOutil>(k);
 					if (nkgui::Selectable(ui, kOutils[k], e.outil == o))
 						e.outil = o;
@@ -342,7 +349,10 @@ namespace {
 					"Cliquer un mur extérieur y pose une fenêtre de 1,20 m (allège 0,90 m, hauteur 1,30 m).",
 					// (25/12, lot 3) la gomme retire aussi une pièce ; avant : "Cliquer une porte ou une fenêtre la retire."
 					"Cliquer une porte ou une fenêtre la retire ; cliquer l'intérieur d'une pièce la retire, avec ses ouvertures.",
-					"Tracer un rectangle hors des pièces ajoute une pièce (pas de 5 cm, 0,50 m de côté au moins)."};
+					"Tracer un rectangle hors des pièces ajoute une pièce (pas de 5 cm, 0,50 m de côté au moins).",
+					("Sur le volume : glisser une face (un mur, le plafond, le sol, le bord d'une porte ou d'une fenêtre) la pousse ou la "
+					 "tire, au pas de 5 cm ; taper une longueur pendant le geste puis Entrée la donne exactement ; Échap abandonne. "
+					 "Sur le plan, il fait comme Sélection.")};
 				nkgui::TextWrapped(ui, kAides[static_cast<nk_size>(e.outil)]);
 				nkgui::TextWrapped(ui, "Glisser ailleurs déplace la vue ; molette : zoom. Sur le volume : glisser pour tourner. Ctrl+Z annule.");
 				ec.Separator();
@@ -610,6 +620,7 @@ namespace {
 			const NkString base = tout.SubStr(0, barre);
 			const planapp::NkPlanAppEtat &e = gApp->e;
 			const nkgui::NkRect &zv = gApp->zoneVolume;
+			nk_int32 gFace = 0; // (26/12) le genre de la face visée (« volume.face.* »), pour le décalage « /n »
 			if (base == "volume.poignee") {
 				if (!e.poigneeValide)
 					return false;
@@ -618,6 +629,19 @@ namespace {
 			} else if (base == "volume.coin") {
 				x = zv.x + 40.f;
 				y = zv.y + zv.h - 70.f;
+			} else if (base.StartsWith("volume.face.")) {
+				// (26/12) un point d'une face poussable de ce genre (calculé par le dessin du volume quand la caméra change),
+				// « /n±m » : décalé de tant de mètres le long de sa normale à l'écran, au gain du geste
+				static const char *const kGenres[7] = {"", "mur", "plafond", "sol", "ouverture", "haut", "bas"};
+				nk_int32 g = 0;
+				for (nk_int32 q = 1; q < 7; ++q)
+					if (base == NkString("volume.face.") + kGenres[q])
+						g = q;
+				if (g == 0 || !e.pointsFaces[g].trouve)
+					return false;
+				x = e.pointsFaces[g].x;
+				y = e.pointsFaces[g].y;
+				gFace = g;
 			} else {
 				return false;
 			}
@@ -647,6 +671,9 @@ namespace {
 					const float32 g = e.poigneePxParM > 0.f ? e.poigneeGain / e.poigneePxParM : 0.f;
 					x += static_cast<float32>(v) * e.poigneeVX * g;
 					y += static_cast<float32>(v) * e.poigneeVY * g;
+				} else if (axe == 'n' && gFace > 0) { // (26/12) en mètres le long de la normale de la face visée, au gain du geste
+					x += static_cast<float32>(v) * e.pointsFaces[gFace].gain * e.pointsFaces[gFace].vx;
+					y += static_cast<float32>(v) * e.pointsFaces[gFace].gain * e.pointsFaces[gFace].vy;
 				} else if (axe == 'x') {
 					x += static_cast<float32>(v);
 				} else if (axe == 'y') {
@@ -1093,8 +1120,93 @@ namespace {
 			const float32 dl = e.lacet - a.lacetPoignee;
 			Journal(a, NkString::Format("TOURNE lacet_change=%d tenu=%d h=%lld", (dl > 0.05f || dl < -0.05f) ? 1 : 0, e.glisseHauteur ? 1 : 0,
 										static_cast<long long>(n ? n->h : -1)));
-		} else if (i == 185) {
-			// avant le 25/12 (lot 3), la fin venait à l'image 95, puis 135, puis 145 (avant la poignée du 26/12)
+		} else if (i == 190 || i == 211 || i == 237) {
+			// 14. (26/12) LE POUSSER-TIRER : l'outil choisi au panneau (186-189) ; avant chaque geste, ce qui va être comparé
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			a.pousseAnnul = static_cast<nk_int32>(e.annulations.Size());
+			a.pousseH = n ? n->h : -1;
+			a.pousseEmp = a.empPlan.h;
+			if (i == 190)
+				Journal(a, NkString::Format("POUSSE_FACES outil=%d mur=%d plafond=%d sol=%d ouverture=%d haut=%d bas=%d", static_cast<int>(e.outil),
+											e.pointsFaces[1].trouve ? 1 : 0, e.pointsFaces[2].trouve ? 1 : 0, e.pointsFaces[3].trouve ? 1 : 0,
+											e.pointsFaces[4].trouve ? 1 : 0, e.pointsFaces[5].trouve ? 1 : 0, e.pointsFaces[6].trouve ? 1 : 0));
+		} else if (i == 199 || i == 241) {
+			// la face tenue, à mi-geste : le document n'a pas changé
+			if (i == 241 && e.faceTenue.ouverture.trouve) {
+				const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+				a.pousseOuverture = e.faceTenue.ouverture;
+				a.pousseLargeur = n ? (e.faceTenue.ouverture.porte ? n->doors[e.faceTenue.ouverture.indice].width : n->windows[e.faceTenue.ouverture.indice].width) : -1;
+			}
+			if (i == 199)
+				Journal(a, Photo(a, "pousse.bmp"));
+			Journal(a, NkString::Format("POUSSE_PENDANT tenu=%d genre=%d signe=%d delta=%lld annulations=%d", e.pousse ? 1 : 0, static_cast<int>(e.faceTenue.genre),
+										static_cast<int>(e.faceTenue.signe), static_cast<long long>(e.pousseDelta),
+										static_cast<int>(e.annulations.Size()) - a.pousseAnnul));
+		} else if (i == 203) {
+			// relâché (200) : le mur s'est déplacé par sa porte (son message), une annulation de plus
+			Journal(a, NkString::Format("POUSSE_MUR tenu=%d annulations=%d plan=%s message=", e.pousse ? 1 : 0, static_cast<int>(e.annulations.Size()) - a.pousseAnnul,
+										a.empPlan.h != a.pousseEmp ? "change" : "identique") +
+					   e.message);
+		} else if (i == 209 || i == 235) {
+			// Ctrl+Z (206, 232) : le plan d'avant
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			Journal(a, NkString::Format("POUSSE_ANNULE annulations=%d plan=%s h=%lld", static_cast<int>(e.annulations.Size()) - a.pousseAnnul,
+										a.empPlan.h == a.pousseEmp ? "identique" : "change", static_cast<long long>(n ? n->h : -1)));
+		} else if (i == 229) {
+			// le mur tenu, « 1,25 » tapé puis Entrée (218-224) : exactement 1,25 m (le message du mur le dit)
+			Journal(a, NkString::Format("POUSSE_SAISIE tenu=%d annulations=%d message=", e.pousse ? 1 : 0, static_cast<int>(e.annulations.Size()) - a.pousseAnnul) +
+					   e.message);
+		} else if (i == 247) {
+			// le bord d'une ouverture tiré d'un quart de mètre (238-244) : sa largeur a changé d'autant
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			const planapp::NkPlanAppOuverture &o = a.pousseOuverture;
+			const nk_int64 l = (n && o.trouve) ? (o.porte ? n->doors[o.indice].width : n->windows[o.indice].width) : -1;
+			Journal(a, NkString::Format("POUSSE_OUVERTURE trouvee=%d porte=%d avant=%lld apres=%lld annulations=%d message=", o.trouve ? 1 : 0, o.porte ? 1 : 0,
+										static_cast<long long>(a.pousseLargeur), static_cast<long long>(l), static_cast<int>(e.annulations.Size()) - a.pousseAnnul) +
+					   e.message);
+		} else if (i == 250) {
+			// le sol et la hauteur d'une porte, par la porte du pousser-tirer (sans souris) : le sol du rez-de-chaussée ne
+			// descend pas sous le terrain ; il monte de 0,50 m (le niveau rapetisse d'autant) ; la hauteur d'une porte est fixe
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			const nk_int64 z0 = n ? n->z : -1, h0 = n ? n->h : -1;
+			planapp::NkPlanAppFace sol;
+			sol.genre = planapp::NkPlanAppGenreFace::NK_PlanAppFace_Sol;
+			sol.axe = 2;
+			sol.signe = -1;
+			NkString r1, r2, r3;
+			const bool descend = planapp::NkPlanAppPousser(e, sol, 5000, &r1); // vers le bas : sous le terrain
+			const bool monte = planapp::NkPlanAppPousser(e, sol, -5000, &r2);  // vers le haut
+			n = planapp::NkPlanAppNiveau(e);
+			const nk_int64 z1 = n ? n->z : -1, h1 = n ? n->h : -1;
+			if (monte)
+				(void)planapp::NkPlanAppAnnuler(e);
+			n = planapp::NkPlanAppNiveau(e); // (banc 23) Annuler remplace le document : l'ancien pointeur ne vaut plus rien
+			planapp::NkPlanAppFace haut;
+			haut.genre = planapp::NkPlanAppGenreFace::NK_PlanAppFace_OuvertureHaut;
+			haut.axe = 2;
+			haut.signe = 1;
+			haut.ouverture.trouve = n && !n->doors.Empty();
+			haut.ouverture.porte = true;
+			haut.ouverture.indice = 0;
+			const bool porteHaute = planapp::NkPlanAppPousser(e, haut, 2000, &r3);
+			// le plafond, par la même porte : 1,25 m de plus exactement, puis Annuler
+			planapp::NkPlanAppFace plafond;
+			plafond.genre = planapp::NkPlanAppGenreFace::NK_PlanAppFace_Plafond;
+			plafond.axe = 2;
+			plafond.signe = 1;
+			n = planapp::NkPlanAppNiveau(e);
+			const nk_int64 hp0 = n ? n->h : -1;
+			const bool plafondOk = planapp::NkPlanAppPousser(e, plafond, 12500, nullptr);
+			n = planapp::NkPlanAppNiveau(e);
+			const nk_int64 hp1 = n ? n->h : -1;
+			if (plafondOk)
+				(void)planapp::NkPlanAppAnnuler(e);
+			Journal(a, NkString::Format("POUSSE_SOL descend=%d monte=%d dz=%lld dh=%lld porte_haute=%d plafond=%d dplafond=%lld refus=", descend ? 1 : 0,
+										monte ? 1 : 0, static_cast<long long>(z1 - z0), static_cast<long long>(h1 - h0), porteHaute ? 1 : 0, plafondOk ? 1 : 0,
+										static_cast<long long>(hp1 - hp0)) +
+					   r1 + " | " + r3);
+		} else if (i == 260) {
+			// avant le 25/12 (lot 3), la fin venait à l'image 95, puis 135, puis 145, puis 185 (avant le pousser-tirer)
 			Journal(a, NkString("FIN"));
 			a.shell->RequestClose();
 		}
