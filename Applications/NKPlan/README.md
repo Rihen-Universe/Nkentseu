@@ -40,11 +40,13 @@ une pièce, en tracer une, viser un mur avec la fenêtre) sur une COPIE de l'exe
 l'ouverture, les empreintes du dessin et le fichier relu, et prend des captures ; il rougit aussi si un geste est
 sauté (un point nommé qui ne se résout plus) ou si, en Origine, le panneau Réglages n'est pas ancré à gauche. Sur
 une capture, `banc/mesure_capture.py` vérifie que rien ne déborde du panneau à droite des boutons du fichier et que
-l'étiquette d'une pièce ne tombe pas sur son escalier tournant.
-Seize contre-épreuves (`NK_PLAN_APP_MUTATION` = `reglage_debranche`,
+l'étiquette d'une pièce ne tombe pas sur son escalier tournant. Sur le volume, la poignée de la hauteur du niveau
+montré est glissée d'un demi-mètre (pas de 5 cm, rien ne change avant le relâchement, une annulation, Ctrl+Z), et un
+glisser ailleurs tourne toujours la caméra.
+Dix-huit contre-épreuves (`NK_PLAN_APP_MUTATION` = `reglage_debranche`,
 `souris_debranchee`, `enregistrer_debranche`, `annuler_debranche`, `hauteur_brute`, `piece_debranchee`,
 `outil_debranche`, `chevauchement_admis`, `pieces_debranchees`, `fantome_debranche`, `fantome_sans_pause`,
-`reglages_au_depart`, `sous_coupe`, `etiquette_sur_escalier` ;
+`reglages_au_depart`, `sous_coupe`, `etiquette_sur_escalier`, `poignee_debranchee`, `poignee_sans_pas` ;
 `NK_PLAN_MUTATION` =
 `forme_ecrivain_oublie`, `trou_boite_unique`) doivent chacune rougir.
 
@@ -56,6 +58,11 @@ banc est local, sur un port mort, sans modèle choisi (NKConverse refuse avant t
 entourée de prose, réponse sans verbe, aucun modèle choisi) et trois
 contre-épreuves (`NK_PLAN_DISPO_MUTATION` = `ilyana_reponse_ignoree`, `ilyana_lecture_stricte`,
 `ilyana_applique_aussitot`).
+
+`bash Applications/NKPlan/banc/banc_phrases.sh <dossier>` : ce que les règles de la barre IA comprennent, phrase par
+phrase (`NK_PLAN_PHRASES`). Une pièce n'est créée que si un verbe le demande (« ajoute », « crée », « mets »… ou « une
+nouvelle ») : les phrases pièges qui citent seulement un type de pièce (« j'aimerais aller de la chambre à
+l'escalier ») ne sont pas comprises. Contre-épreuve `NK_PLAN_DISPO_MUTATION` = `ajout_sans_verbe`.
 
 ## Confidentialité
 Les plans réels (terrains, maisons de clients) ne vont jamais dans ce dépôt, ni dans un banc, ni dans une capture :

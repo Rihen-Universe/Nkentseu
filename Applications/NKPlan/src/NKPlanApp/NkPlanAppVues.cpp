@@ -1401,7 +1401,49 @@ namespace nkentseu {
 			}
 			// la souris : glisser = tourner autour du volume, molette = rapprocher
 			const bool dedans = ui.InputHits(zone);
-			if (ui.input.mouseClicked[0] && dedans)
+			// (26/12) LA POIGNÉE de la hauteur du niveau montré : un appui à 9 px d'elle la saisit, et ce glisser ne tourne pas
+			// la caméra ; le glisser vertical change la hauteur au pas de 5 cm (montrée à côté, rien ne change dans le
+			// document) ; le relâchement l'applique par la même porte que le panneau (NkPlanAppReglerHauteurNiveau : les
+			// niveaux au-dessus suivent, une entrée d'annulation). Sa place et son échelle sont celles du dessin précédent,
+			// comme le cadrage du plan. Contre-épreuves : « poignee_debranchee », « poignee_sans_pas ».
+			{
+				const float32 mx = ui.input.mousePos.x, my = ui.input.mousePos.y;
+				const float32 ddx = mx - e.poigneeX, ddy = my - e.poigneeY;
+				e.poigneeSurvol = e.poigneeValide && dedans && !e.masse && ddx * ddx + ddy * ddy <= 81.f;
+				if (ui.input.mouseClicked[0] && e.poigneeSurvol && !NkPlanAppPoigneeDebranchee()) {
+					if (const plan::NkPlanLevel *n = NkPlanAppNiveau(e)) {
+						e.glisseHauteur = true;
+						e.hauteurDepartX = mx;
+						e.hauteurDepartY = my;
+						e.hauteurAvant = n->h;
+						e.deltaHauteur = 0;
+					}
+				}
+				if (e.glisseHauteur) {
+					if (e.poigneePxParM > 0.f && e.poigneeGain > 0.f) {
+						// le déplacement de la souris projeté sur la verticale de la poignée à l'écran, en mètres (au gain du geste)
+						// avant (banc 20) : / (ppm × ppm), soit un mètre par ppm pixels, 6,8 px de loin
+						const double metres = (static_cast<double>(mx - e.hauteurDepartX) * e.poigneeVX + static_cast<double>(my - e.hauteurDepartY) * e.poigneeVY) /
+											  (static_cast<double>(e.poigneePxParM) * e.poigneeGain);
+						nk_int64 d = plan::NkPlanRound(metres * 10000.0);
+						if (!NkPlanAppPoigneeSansPas())
+							d = plan::NkPlanRound(static_cast<double>(d) / 500.0) * 500;
+						if (e.hauteurAvant + d < 20000)
+							d = 20000 - e.hauteurAvant;
+						if (e.hauteurAvant + d > 80000)
+							d = 80000 - e.hauteurAvant;
+						e.deltaHauteur = d;
+					}
+					if (!ui.input.mouseDown[0]) {
+						if (e.deltaHauteur != 0)
+							(void)NkPlanAppReglerHauteurNiveau(e, static_cast<nk_size>(e.batiment), static_cast<nk_size>(e.niveau), e.hauteurAvant + e.deltaHauteur);
+						e.glisseHauteur = false;
+						e.deltaHauteur = 0;
+					}
+				}
+			}
+			// avant (26/12) : if (ui.input.mouseClicked[0] && dedans) e.glisse3D = true;
+			if (ui.input.mouseClicked[0] && dedans && !e.glisseHauteur)
 				e.glisse3D = true;
 			if (!ui.input.mouseDown[0])
 				e.glisse3D = false;
@@ -1494,6 +1536,78 @@ namespace nkentseu {
 				p.Poly(pts, f.nb, teinte);
 				if (!f.verre)
 					p.Contour(pts, f.nb, NkColor{60, 56, 50, 70}, 1.f);
+			}
+			// (26/12) la POIGNÉE de la hauteur du niveau montré : au-dessus du milieu de ses murs, en haut de leur hauteur ;
+			// tenue, elle monte ou descend du changement en cours, la hauteur écrite à côté. Sa place et son échelle (pixels
+			// par mètre vertical) servent au geste de l'image suivante.
+			e.poigneeValide = false;
+			{
+				const nk_int32 rangN = NkPlanAppRangNiveau(e);
+				float32 wx0 = 0.f, wy0 = 0.f, wx1 = 0.f, wy1 = 0.f, wz1 = 0.f;
+				bool aMur = false;
+				const float32 k = 1.f / 20000.f; // demi-unités -> mètres
+				for (nk_size i = 0; !e.masse && i < e.maquette.boxes.Size(); ++i) {
+					const plan::NkPlanBox &b = e.maquette.boxes[i];
+					if (b.level != rangN || b.kind != plan::NkPlanBoxKind::NK_PlanBoxKind_Wall)
+						continue;
+					const float32 x0 = static_cast<float32>(b.x0) * k, y0 = static_cast<float32>(b.y0) * k, x1 = static_cast<float32>(b.x1) * k,
+								  y1 = static_cast<float32>(b.y1) * k, z1 = static_cast<float32>(b.z1) * k;
+					wx0 = (!aMur || x0 < wx0) ? x0 : wx0;
+					wy0 = (!aMur || y0 < wy0) ? y0 : wy0;
+					wx1 = (!aMur || x1 > wx1) ? x1 : wx1;
+					wy1 = (!aMur || y1 > wy1) ? y1 : wy1;
+					wz1 = (!aMur || z1 > wz1) ? z1 : wz1;
+					aMur = true;
+				}
+				if (aMur) {
+					derriere = false;
+					const NkVec2 T = projeter((wx0 + wx1) * 0.5f, (wy0 + wy1) * 0.5f, wz1);
+					const NkVec2 U = projeter((wx0 + wx1) * 0.5f, (wy0 + wy1) * 0.5f, wz1 + 1.f);
+					const float32 vx = U.x - T.x, vy = U.y - T.y;
+					const float32 ppm = math::NkSqrt(vx * vx + vy * vy);
+					if (!derriere && ppm > 1.f && T.x >= zone.x && T.x <= zone.x + zone.w && T.y >= zone.y && T.y <= zone.y + zone.h) {
+						e.poigneeValide = true;
+						e.poigneeX = T.x;
+						e.poigneeY = T.y;
+						e.poigneePxParM = ppm;
+						e.poigneeVX = vx;
+						e.poigneeVY = vy;
+						// le gain du geste : au moins 37 px par mètre, pour que le pas de 5 cm vaille près de 2 px même de loin
+						// (37 plutôt qu'un compte rond : un pixel n'est pas une fraction exacte du pas, si bien qu'un oubli de
+						// l'arrondi au pas se voit toujours au banc)
+						e.poigneeGain = ppm > 37.f ? ppm : 37.f;
+						// tenue, elle suit la souris le long de sa verticale (au gain du geste)
+						const float32 m = e.glisseHauteur ? static_cast<float32>(e.deltaHauteur) / 10000.f * e.poigneeGain / ppm : 0.f;
+						const NkVec2 P{T.x + vx * m, T.y + vy * m};
+						const NkColor fond{255, 255, 255, 255};
+						if (e.glisseHauteur)
+							p.Trait(T, P, t.accent, 2.f);
+						const float32 rayon = (e.poigneeSurvol || e.glisseHauteur) ? 8.f : 6.f;
+						NkVec2 disque[16];
+						for (nk_int32 q = 0; q < 16; ++q) {
+							const float32 a = static_cast<float32>(q) * 6.2831853f / 16.f;
+							disque[q] = NkVec2{P.x + rayon * math::NkCos(a), P.y + rayon * math::NkSin(a)};
+						}
+						p.Poly(disque, 16, t.accent);
+						p.Contour(disque, 16, fond, 1.5f);
+						// les deux flèches : la poignée monte et descend
+						const NkVec2 haut[3] = {{P.x, P.y - rayon - 9.f}, {P.x - 5.f, P.y - rayon - 3.f}, {P.x + 5.f, P.y - rayon - 3.f}};
+						const NkVec2 bas[3] = {{P.x, P.y + rayon + 9.f}, {P.x + 5.f, P.y + rayon + 3.f}, {P.x - 5.f, P.y + rayon + 3.f}};
+						p.Poly(haut, 3, t.accent);
+						p.Poly(bas, 3, t.accent);
+						if (e.poigneeSurvol || e.glisseHauteur) {
+							const plan::NkPlanLevel *n = NkPlanAppNiveau(e);
+							const nk_int64 h0 = e.glisseHauteur ? e.hauteurAvant : (n ? n->h : 0);
+							const NkString s = e.glisseHauteur && e.deltaHauteur != 0
+												   ? NkString("Hauteur : ") + NkPlanAppMetres(h0) + " m, puis " + NkPlanAppMetres(h0 + e.deltaHauteur) + " m"
+												   : NkString("Hauteur du niveau : ") + NkPlanAppMetres(h0) + " m (glisser)";
+							const float32 lt = p.Largeur(s.CStr()), lh2 = p.Hauteur();
+							const NkRect fondTexte{P.x + rayon + 8.f, P.y - lh2 * 0.5f - 3.f, lt + 10.f, lh2 + 6.f};
+							p.Rect(fondTexte, NkColor{255, 255, 255, 230});
+							p.Texte(fondTexte.x + 5.f, fondTexte.y + 3.f, s, NkColor{30, 30, 30, 255});
+						}
+					}
+				}
 			}
 			p.dl.PopClipRect();
 			const float32 lh = p.Hauteur();

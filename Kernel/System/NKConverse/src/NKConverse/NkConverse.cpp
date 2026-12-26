@@ -39,6 +39,9 @@
 // (26/12/2026) Les oreilles d'emprunt (un WAV vers un service local de transcription) : même épreuve. Le banc
 // tests/test_transcription.cpp l'inclut, lui, EN PREMIER (contexte vide au sens strict).
 #include "NKConverse/NkConverseTranscription.h"
+// (26/12/2026, lot 2) La voix d'emprunt (un texte vers un service local de synthèse) et le lancement partagé.
+#include "NKConverse/NkConverseSpeech.h"
+#include "NKConverse/NkConverseLocalService.h"
 
 namespace nkentseu::converse {
 
