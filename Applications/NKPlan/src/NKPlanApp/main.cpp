@@ -26,6 +26,7 @@
 #include "NKPlanApp/NkPlanAppEtat.h"
 #include "NKPlanApp/NkPlanAppVues.h"
 #include "NKPlanApp/NkPlanAppDispositions.h" // (25/12, dispositions) les quatre dispositions choisies par Rodolf
+#include "NKPlanApp/NkPlanAppIA.h"			 // (26/12) NkPlanAppComprendre, pour le banc des phrases
 #include "NKPlan/NkPlanDocument.h"
 #include "NKPlan/NkPlanMaquette.h"
 #include "NKPlan/NkPlanSurfaces.h"
@@ -93,6 +94,10 @@ namespace {
 			// entre les deux : rien ne doit y déborder)
 			float32 fichierHaut = 0.f, contenuDroit = 0.f, panneauDroit = 0.f;
 			nkgui::NkRect sousRect{0.f, 0.f, 0.f, 0.f};
+			// (26/12) la sonde de la poignée du volume : la hauteur et les annulations avant le geste, le lacet avant la rotation
+			nk_int64 hauteurPoignee = 0;
+			nk_int32 annulPoignee = 0;
+			float32 lacetPoignee = 0.f;
 	};
 
 	NkPlanApp *gApp = nullptr; ///< pour le résolveur des noms de la sonde (« @sejour.est »)
@@ -595,6 +600,65 @@ namespace {
 				Journal(*gApp, NkString::Format("CIBLE @%s -> %.2f %.2f visible=%d", nom, static_cast<double>(x), static_cast<double>(y), c.visible ? 1 : 0));
 			return true;
 		}
+		// (26/12) les points du VOLUME : « volume.poignee[/h<±m>] », la poignée de la hauteur du niveau (décalée de tant de
+		// mètres le long de sa verticale à l'écran) ; « volume.coin[/x<±px>][/y<±px>] », un coin vide de la vue du volume
+		if (gApp && nom[0] == 'v' && NkString(nom).StartsWith("volume.")) {
+			const NkString tout(nom);
+			nk_size barre = 0;
+			while (barre < tout.Length() && tout.CStr()[barre] != '/')
+				++barre;
+			const NkString base = tout.SubStr(0, barre);
+			const planapp::NkPlanAppEtat &e = gApp->e;
+			const nkgui::NkRect &zv = gApp->zoneVolume;
+			if (base == "volume.poignee") {
+				if (!e.poigneeValide)
+					return false;
+				x = e.poigneeX;
+				y = e.poigneeY;
+			} else if (base == "volume.coin") {
+				x = zv.x + 40.f;
+				y = zv.y + zv.h - 70.f;
+			} else {
+				return false;
+			}
+			// les décalages : /h en mètres (le long de la verticale de la poignée), /x et /y en pixels
+			for (nk_size i = barre; i < tout.Length();) {
+				const char axe = i + 1 < tout.Length() ? tout.CStr()[i + 1] : '\0';
+				nk_size j = i + 2;
+				double signe = 1.0, v = 0.0, f = 0.1;
+				if (j < tout.Length() && (tout.CStr()[j] == '+' || tout.CStr()[j] == '-'))
+					signe = tout.CStr()[j++] == '-' ? -1.0 : 1.0;
+				bool fraction = false;
+				for (; j < tout.Length() && tout.CStr()[j] != '/'; ++j) {
+					const char ch = tout.CStr()[j];
+					if (ch == '.') {
+						fraction = true;
+					} else if (ch >= '0' && ch <= '9') {
+						if (fraction) {
+							v += (ch - '0') * f;
+							f *= 0.1;
+						} else {
+							v = v * 10.0 + (ch - '0');
+						}
+					}
+				}
+				v *= signe;
+				if (axe == 'h') { // en mètres de hauteur, au gain du geste (pixels par mètre, au moins 37)
+					const float32 g = e.poigneePxParM > 0.f ? e.poigneeGain / e.poigneePxParM : 0.f;
+					x += static_cast<float32>(v) * e.poigneeVX * g;
+					y += static_cast<float32>(v) * e.poigneeVY * g;
+				} else if (axe == 'x') {
+					x += static_cast<float32>(v);
+				} else if (axe == 'y') {
+					y += static_cast<float32>(v);
+				}
+				i = j;
+			}
+			const bool dansVolume = x >= zv.x && y >= zv.y && x <= zv.x + zv.w && y <= zv.y + zv.h;
+			if (!gApp->sonde.Empty())
+				Journal(*gApp, NkString::Format("POINT @%s -> %.2f %.2f dans_volume=%d", nom, static_cast<double>(x), static_cast<double>(y), dansVolume ? 1 : 0));
+			return true;
+		}
 		if (!gApp || !planapp::NkPlanAppPointNomme(gApp->e, nom, x, y))
 			return false;
 		const nkgui::NkRect &z = gApp->zonePlan; // le point visé doit tomber DANS la vue du plan, à l'écran
@@ -678,6 +742,25 @@ namespace {
 					   plan::NkPlanQuartsFr(v.pieces[k].quarts));
 			for (nk_size k = 0; k < v.regles.Size(); ++k)
 				ecrire(NkString::Format("REGLE etat=%d ", static_cast<int>(v.regles[k].etat)) + v.regles[k].texte + " | " + v.regles[k].mesure);
+			// (26/12) le banc des phrases (NK_PLAN_PHRASES : un fichier, une phrase par ligne) : ce que les règles en
+			// comprennent, sur le niveau montré, sans rien changer au document
+			const char *fp = env::GetEnvVar("NK_PLAN_PHRASES");
+			if (fp && *fp) {
+				const NkString tout = NkFile::ReadAllText(fp);
+				const char *c = tout.CStr();
+				while (*c) {
+					const char *f = c;
+					while (*f && *f != '\n' && *f != '\r')
+						++f;
+					const NkString phrase(c, static_cast<NkString::SizeType>(f - c));
+					if (!phrase.Empty()) {
+						planapp::NkPlanAppProposition pr;
+						const bool ok = planapp::NkPlanAppComprendre(a.e, phrase.CStr(), pr);
+						ecrire(NkString::Format("PHRASE comprise=%d verbe=%d ligne=", ok ? 1 : 0, static_cast<int>(pr.verbe)) + pr.ligne + " | phrase=" + phrase);
+					}
+					c = *f ? f + 1 : f;
+				}
+			}
 		}
 		for (nk_size k = 0; k < suite.Size(); ++k)
 			if (suite[k].image == i) {
@@ -977,8 +1060,41 @@ namespace {
 										e.fantomeMur.sens == plan::NkPlanSens::NK_V ? "v" : "h", static_cast<long long>(e.fantomeMur.pos),
 										static_cast<long long>(e.fantomeLe)) +
 						   e.fantomeRaison);
-		} else if (i == 145) {
-			// avant le 25/12 (lot 3), la fin venait à l'image 95, puis 135
+		} else if (i == 146) {
+			// 13. (26/12) LA POIGNÉE DU VOLUME : avant le geste (sa place, son échelle, la hauteur du niveau montré)
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			a.hauteurPoignee = n ? n->h : -1;
+			a.annulPoignee = static_cast<nk_int32>(e.annulations.Size());
+			Journal(a, NkString::Format("POIGNEE_AVANT valide=%d x=%.0f y=%.0f ppm=%.1f gain=%.1f h=%lld annulations=%d", e.poigneeValide ? 1 : 0,
+										static_cast<double>(e.poigneeX), static_cast<double>(e.poigneeY), static_cast<double>(e.poigneePxParM),
+										static_cast<double>(e.poigneeGain),
+										static_cast<long long>(a.hauteurPoignee), static_cast<int>(a.annulPoignee)));
+		} else if (i == 159) {
+			// la poignée tenue un demi-mètre plus haut (152-158) : le document ne change pas avant le relâchement
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			Journal(a, Photo(a, "poignee.bmp"));
+			Journal(a, NkString::Format("POIGNEE_PENDANT tenu=%d delta=%lld h=%lld annulations=%d", e.glisseHauteur ? 1 : 0, static_cast<long long>(e.deltaHauteur),
+										static_cast<long long>(n ? n->h : -1), static_cast<int>(e.annulations.Size())));
+		} else if (i == 163) {
+			// relâchée (160) : la hauteur a changé par la porte du panneau, une annulation de plus
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			const nk_int64 h = n ? n->h : -1;
+			Journal(a, NkString::Format("POIGNEE_APRES tenu=%d h=%lld delta=%lld annulations=%d modifie=%d", e.glisseHauteur ? 1 : 0, static_cast<long long>(h),
+										static_cast<long long>(h - a.hauteurPoignee), static_cast<int>(e.annulations.Size()) - a.annulPoignee, e.modifie ? 1 : 0));
+		} else if (i == 169) {
+			// Ctrl+Z (166) : la hauteur d'avant
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			Journal(a, NkString::Format("POIGNEE_ANNULEE h=%lld revenue=%d", static_cast<long long>(n ? n->h : -1), (n && n->h == a.hauteurPoignee) ? 1 : 0));
+		} else if (i == 171) {
+			a.lacetPoignee = e.lacet;
+		} else if (i == 182) {
+			// un glisser AILLEURS dans le volume (172-180) tourne toujours la caméra, et ne touche pas la hauteur
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			const float32 dl = e.lacet - a.lacetPoignee;
+			Journal(a, NkString::Format("TOURNE lacet_change=%d tenu=%d h=%lld", (dl > 0.05f || dl < -0.05f) ? 1 : 0, e.glisseHauteur ? 1 : 0,
+										static_cast<long long>(n ? n->h : -1)));
+		} else if (i == 185) {
+			// avant le 25/12 (lot 3), la fin venait à l'image 95, puis 135, puis 145 (avant la poignée du 26/12)
 			Journal(a, NkString("FIN"));
 			a.shell->RequestClose();
 		}

@@ -83,6 +83,11 @@ GESTES="$GESTES;126:m:@ter0.centre/x-7.5/y+0;128:m:@ter0.centre/x-9/y-1;130:u:@t
 # (25/12, lot 3) Le fantôme : Fenêtre, la souris sur le mur ouest de la pièce ajoutée (admis), puis sur le mur séjour |
 # chambre (refusé : intérieur), sans clic.
 GESTES="$GESTES;133:m:@outil.fenetre;134:d:@outil.fenetre;136:u:@outil.fenetre;137:m:@p1.ouest;140:m:@ch.ouest"
+# (26/12) La poignée du volume : saisie, montée d'un demi-mètre le long de sa verticale à l'écran, relâchée ; Ctrl+Z ;
+# puis un glisser AILLEURS dans le volume (un coin vide), qui doit tourner la caméra sans toucher la hauteur.
+GESTES="$GESTES;150:m:@volume.poignee;152:d:@volume.poignee;154:m:@volume.poignee/h+0.25;156:m:@volume.poignee/h+0.5"
+GESTES="$GESTES;158:m:@volume.poignee/h+0.5;160:u:@volume.poignee/h+0.5;166:k:ctrl+z"
+GESTES="$GESTES;172:m:@volume.coin;174:d:@volume.coin;176:m:@volume.coin/x+40;178:m:@volume.coin/x+80;180:u:@volume.coin/x+80"
 # Ce que la pièce glissée et les outils doivent donner (unités de 0,1 mm).
 PIECE_AVANT="^PIECE_AVANT niveau=1.0 loc=350000,180000,390000,220000 porte_loc=v,350000,200000,9000 gar=280000,180000,340000,220000 cadrage=1"
 PIECE_APRES="^PIECE_APRES loc=345000,190000,385000,230000 porte_loc=v,345000,210000,9000 gar=280000,180000,340000,220000 modifie=1 plan=change volume=change"
@@ -160,9 +165,23 @@ verifier() {
 	grep -q "^FANTOME_APRES_POSE quoi=fenetre fantome=0 admis=0 raison=$" "$j" || r="$r fantome_apres_fenetre"
 	grep -q "^FANTOME_APRES_POSE quoi=porte fantome=0 admis=0 raison=$" "$j" || r="$r fantome_apres_porte"
 	grep -qF "${FANTOME_REFUSE#^}" "$j" || r="$r fantome_refuse"
+	# (26/12) LA POIGNÉE DU VOLUME : visible avant ; tenue un demi-mètre plus haut, le changement vaut EXACTEMENT 0,50 m
+	# (5000 unités : le pas de 5 cm, au gain du geste d'au moins 37 px par mètre, absorbe le pixel tronqué) et le
+	# document n'a pas bougé ; relâchée, la hauteur a changé de 0,50 m avec UNE annulation de plus ; Ctrl+Z rend la
+	# hauteur d'avant ; un glisser ailleurs tourne et ne touche rien. (Banc 20 : 6,8 px par mètre de loin, 0,45 m ; le
+	# critère d'alors, « 0,40 à 0,60 m », laissait passer ce pas inatteignable.)
+	grep -q "^POIGNEE_AVANT valide=1 " "$j" || r="$r poignee_visible"
+	local h0 dp dd
+	h0=$(sed -n 's/^POIGNEE_AVANT .* h=\([0-9]*\) .*/\1/p' "$j" | head -1)
+	dp=$(sed -n 's/^POIGNEE_PENDANT tenu=1 delta=\([-0-9]*\) h=\([0-9]*\) .*/\1 \2/p' "$j" | head -1)
+	[ -n "$h0" ] && [ -n "$dp" ] && [ "${dp#* }" = "$h0" ] && [ "${dp% *}" = "5000" ] || r="$r poignee_pendant"
+	dd=$(sed -n 's/^POIGNEE_APRES tenu=0 h=[0-9]* delta=\([-0-9]*\) annulations=1 modifie=1$/\1/p' "$j" | head -1)
+	[ "$dd" = "5000" ] || r="$r poignee_appliquee"
+	grep -q "^POIGNEE_ANNULEE h=[0-9]* revenue=1$" "$j" || r="$r poignee_annulee"
+	grep -q "^TOURNE lacet_change=1 tenu=0 h=${h0:-x}$" "$j" || r="$r volume_tourne"
 	# avant le 25/12 (lot 3) : la liste s'arrêtait à apres_gomme
 	for f in avant_niveau avant_masse apres_masse apres_niveau pendant_souris apres_souris pendant_piece apres_piece apres_outils gomme_survol apres_gomme \
-		pendant_refus gomme_piece_survol apres_retrait pendant_trace apres_ajout fantome_admis fantome_refuse; do
+		pendant_refus gomme_piece_survol apres_retrait pendant_trace apres_ajout fantome_admis fantome_refuse poignee; do
 		[ -s "$d/$f.bmp" ] || r="$r $f.bmp"
 	done
 	grep -q "^FIN" "$j" || r="$r fin"
@@ -342,6 +361,26 @@ if echo "$v" | grep -q " reglages_a_gauche"; then
 	echo "contre-epreuve reglages_au_depart (code $c) : reglages en onglet, verification $v (attendu)"
 else
 	echo "contre-epreuve reglages_au_depart (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (26/12) la poignée du volume débranchée : elle ne se saisit pas, le glisser tourne la caméra, la hauteur ne bouge pas
+c=$(lancer "$SORTIE/poignee_debranchee" "poignee_debranchee" "")
+v=$(verifier "$SORTIE/poignee_debranchee")
+if echo "$v" | grep -q " poignee_pendant"; then
+	echo "contre-epreuve poignee_debranchee (code $c) : poignee jamais tenue, verification $v (attendu)"
+else
+	echo "contre-epreuve poignee_debranchee (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (26/12) la hauteur glissée sans le pas de 5 cm : le changement n'est plus un multiple de 500 unités
+c=$(lancer "$SORTIE/poignee_sans_pas" "poignee_sans_pas" "")
+v=$(verifier "$SORTIE/poignee_sans_pas")
+if echo "$v" | grep -q " poignee_appliquee"; then
+	echo "contre-epreuve poignee_sans_pas (code $c) : hauteur hors du pas, verification $v (attendu)"
+else
+	echo "contre-epreuve poignee_sans_pas (code $c) : NE ROUGIT PAS ($v)"
 	vert=0
 fi
 

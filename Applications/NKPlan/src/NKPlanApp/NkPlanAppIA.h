@@ -3,7 +3,8 @@
 // NKPlanApp/NkPlanAppIA.h — LA PARTIE IA DES DISPOSITIONS DE NKPLAN (25/12/2026).
 //
 // Rodolf, 25/12 : « sans oublier d'ajouter la partie IA ». Dans les quatre dispositions, une barre où l'on écrit en
-// mots (« pose une porte entre le bureau et le séjour », « une chambre de 4 x 4 au nord du rangement ») :
+// mots (« pose une porte entre le bureau et le séjour », « ajoute une chambre de 4 x 4 au nord du rangement » ; (26/12)
+// une pièce n'est créée que si un verbe le demande, « ajoute », « crée », « mets »… ou « une nouvelle ») :
 //   1. la phrase devient UNE PROPOSITION, dans le vocabulaire des VERBES de NKPlan (ajouter une pièce, poser une porte
 //      ou une fenêtre, coter une pièce) : ce sont les verbes que le chef des IA appellera (IA_CREATION_JEUX.md § 2) ;
 //   2. la proposition est ESSAYÉE sur une copie du document, par les mêmes portes que la souris : admise ou refusée

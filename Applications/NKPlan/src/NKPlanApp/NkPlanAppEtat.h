@@ -131,6 +131,21 @@ namespace nkentseu {
 
 				/// (26/12) les étiquettes des pièces posées par le dernier dessin du niveau (vidées à chaque dessin)
 				NkVector<NkPlanAppEtiquette> etiquettes;
+
+				// (26/12) LA POIGNÉE DU VOLUME : la hauteur du niveau montré, glissée sur le volume 3D (pas de 5 cm), appliquée
+				// au relâchement par la même porte que le panneau (NkPlanAppReglerHauteurNiveau, Annuler)
+				bool poigneeValide = false;				///< posée par le dernier dessin du volume
+				float32 poigneeX = 0.f, poigneeY = 0.f; ///< sa place à l'écran (dessin précédent)
+				float32 poigneePxParM = 0.f;			///< pixels par mètre vertical, là où elle est
+				float32 poigneeVX = 0.f, poigneeVY = 0.f; ///< un mètre vers le haut, à l'écran, là où elle est
+				/// les pixels de souris par mètre de hauteur pendant le geste : ceux de la vue, mais AU MOINS 37 (banc 20 : la
+				/// vue d'ensemble donnait 6,8 px par mètre, un pixel valait 15 cm et le pas de 5 cm était inatteignable)
+				float32 poigneeGain = 0.f;
+				bool poigneeSurvol = false;				///< la souris est sur elle
+				bool glisseHauteur = false;				///< la poignée est tenue (le glisser ne tourne plus la caméra)
+				float32 hauteurDepartX = 0.f, hauteurDepartY = 0.f; ///< où l'appui a eu lieu (écran)
+				nk_int64 hauteurAvant = 0;				///< la hauteur du niveau à l'appui (unités)
+				nk_int64 deltaHauteur = 0;				///< le changement en cours (unités, multiple de 5 cm)
 		};
 
 		/// (24/12) Les mesures des ouvertures posées à la souris : porte 0,90 m ; fenêtre 1,20 m, allège 0,90 m,
@@ -179,6 +194,10 @@ namespace nkentseu {
 		/// (26/12) Vrai sous « etiquette_sur_escalier » : l'étiquette d'une pièce reste au milieu, même sur son escalier
 		/// (le comportement d'avant, où la flèche de l'escalier tournant couvrait « Tour »).
 		bool NkPlanAppEtiquetteSurEscalier();
+		/// (26/12) Vrai sous « poignee_debranchee » : la poignée du volume ne se saisit pas (le glisser tourne la caméra).
+		bool NkPlanAppPoigneeDebranchee();
+		/// (26/12) Vrai sous « poignee_sans_pas » : la hauteur glissée n'est pas arrondie au pas de 5 cm.
+		bool NkPlanAppPoigneeSansPas();
 		/// (24/12) Vrai sous « enregistrer_debranche » : l'enregistrement rend faux sans écrire.
 		bool NkPlanAppEnregistrerDebranche();
 		/// (24/12) Le mur du niveau montré qui suit la ligne (sens, pos) et touche [de, a] : l'étendue grandit

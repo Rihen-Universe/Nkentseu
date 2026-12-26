@@ -109,6 +109,20 @@ namespace nkentseu {
 				return -1;
 			}
 
+			/// (26/12) Les mots qui DEMANDENT un ajout (texte normalisé : minuscules, sans accents). Sans l'un d'eux, une phrase
+			/// qui cite un type de pièce n'en crée pas : « j'aimerais aller de la chambre à l'escalier » devenait « ajoute une
+			/// chambre ». Les noms communs ambigus sont écartés (« la place », « une trace »). Contre-épreuve « ajout_sans_verbe ».
+			const char *const kMotsAjout[] = {"ajoute", "ajouter", "ajoutes", "ajoutez", "ajoutons", "rajoute", "rajouter", "rajoutez",
+											  "cree",	"creer",	 "crees",	"creez",	 "creons",	 "mets",	 "met",		 "mettre",
+											  "mettez", "mettons",	 "placer",	"placez",	 "placons",	 "construis", "construire", "construisez",
+											  "insere", "inserer",	 "inserez", "dessine",	 "dessiner", "nouvelle",  "nouveau"};
+			bool DemandeAjout(const char *t) {
+				for (const char *m : kMotsAjout)
+					if (Mot(t, m) >= 0)
+						return true;
+				return false;
+			}
+
 			struct Nombre {
 					double v = 0.0;
 					nk_int32 pos = 0, fin = 0;
@@ -512,6 +526,12 @@ namespace nkentseu {
 				if (!type) {
 					p.raison = "Je n'ai pas compris. Essaie : « ajoute une chambre de 4 x 4 au nord du rangement », « pose une porte entre la chambre et "
 							   "l'escalier », « la chambre fait 4,50 de large ».";
+					return false;
+				}
+				// (26/12) un type de pièce cité ne suffit pas : il faut un verbe (ou un « nouvelle ») qui demande l'ajout
+				if (!DemandeAjout(t) && !Mutation("ajout_sans_verbe")) {
+					p.raison = NkString("Je n'ajoute une pièce que si on me le demande (« ajoute une chambre de 4 x 4 au nord du rangement », "
+										"« crée un bureau… »). Pour le reste, essaie « Demander à Ilyana ».");
 					return false;
 				}
 				nk_int64 lx = 0, ly = 0;

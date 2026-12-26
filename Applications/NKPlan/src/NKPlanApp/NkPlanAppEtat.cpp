@@ -98,6 +98,14 @@ namespace nkentseu {
 			return MutationApp("etiquette_sur_escalier");
 		}
 
+		bool NkPlanAppPoigneeDebranchee() {
+			return MutationApp("poignee_debranchee");
+		}
+
+		bool NkPlanAppPoigneeSansPas() {
+			return MutationApp("poignee_sans_pas");
+		}
+
 		bool NkPlanAppEnregistrerDebranche() {
 			static const bool debranche = []() {
 				const char *v = env::GetEnvVar("NK_PLAN_APP_MUTATION");
@@ -609,6 +617,8 @@ namespace nkentseu {
 			e.survol = NkPlanAppMur();
 			e.saisi = NkPlanAppMur();
 			e.glissePiece = false; // (24/12, lot 2) plus rien n'est tenu dans un autre fichier
+			e.glisseHauteur = false; // (26/12) ni la poignée du volume
+			e.deltaHauteur = 0;
 			e.deltaPX = e.deltaPY = 0;
 			e.ouvertureSurvol = NkPlanAppOuverture();
 			e.batiment = 0;
