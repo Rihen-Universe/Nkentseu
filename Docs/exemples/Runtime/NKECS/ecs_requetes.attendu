@@ -1,0 +1,12 @@
+entités avec Position et Velocity : 50
+entités avec Position : 100
+e1 = 0, e2 = 1, e3 = 2
+l'entité 0 a 100 de vie (avec Armor, sans Dead)
+Health sans Dead et sans Armor : 0
+Health sans Dead : 1
+somme des vies lues : 200
+ForEachBatch : 3 appels (un par archétype non vide), total 203
+un joueur existe : non
+un joueur existe : oui
+First est valide : oui, c'est le joueur : oui
+First d'une requête vide est valide : non

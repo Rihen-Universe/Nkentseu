@@ -6,6 +6,14 @@ Déplacés le 24/12/2026 depuis `Kernel/Runtime/NKECS/src/NKECS/Query/NkQuery.h`
 compilé : chaque bloc est un fragment, à vérifier avant usage (certains noms ont changé
 depuis). Les exemples compilés du module sont dans `Docs/exemples/Runtime/NKECS/`.
 
+**Compilés le 26/12/2026** : `Docs/exemples/Runtime/NKECS/ecs_requetes.cpp` (sortie dans `ecs_requetes.attendu`, zéro
+avertissement en `-Wall -Wextra`, trois courses identiques, avec contre-épreuves : `Without` qui exclut tout, `First`
+d'une requête vide, `Any` avant et après création). Corrections de la page d'après le vrai code : `NkWorld::CreateEntity` et
+`AddComponent` n'existent pas (on crée par `Create().With<T>(...).Build()`, on ajoute après coup par `Add<T>(entité, valeur)`) ;
+l'en-tête s'inclut par `NKECS/NKECS.h` ; `printf` devient `NkPrintln` ; l'exemple SIMD (`xmmintrin.h`) est remplacé par un
+traitement simple des tableaux contigus, `ForEachBatch` appelant `fn(nombre, entités, composants...)` UNE FOIS PAR
+ARCHÉTYPE non vide ; `NkWorld` est gros, il se crée sur le tas.
+
 ## Lignes 245 à 420 de l'en-tête
 
 ```cpp
