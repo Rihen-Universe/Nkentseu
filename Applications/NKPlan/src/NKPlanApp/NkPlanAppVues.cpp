@@ -8,6 +8,7 @@
 #include "NKPlan/NkPlanSurfaces.h"
 #include "NKPlan/NkPlanFormes.h"
 #include "NKMath/NKMath.h"
+#include "NKPlatform/NkEnv.h" // (26/12) NK_PLAN_SONDE : les points des faces du volume pour la sonde
 
 namespace nkentseu {
 	namespace planapp {
@@ -1032,7 +1033,9 @@ namespace nkentseu {
 			const bool niveauVu = !(e.masse && e.doc.aTerrain);
 			const float32 sx = ui.input.mousePos.x, sy = ui.input.mousePos.y;
 			const NkPlanAppOutil outil = e.outil;
-			const bool selection = outil == NkPlanAppOutil::NK_PlanAppOutil_Selection, gomme = outil == NkPlanAppOutil::NK_PlanAppOutil_Gomme;
+			// (26/12) l'outil Pousser-tirer agit sur le volume ; sur le plan, il fait comme Sélection
+			const bool selection = outil == NkPlanAppOutil::NK_PlanAppOutil_Selection || outil == NkPlanAppOutil::NK_PlanAppOutil_Pousser,
+					   gomme = outil == NkPlanAppOutil::NK_PlanAppOutil_Gomme;
 			// (25/12, lot 3) l'outil Pièce : l'appui hors des pièces commence un rectangle, le relâchement l'ajoute
 			const bool outilPiece = outil == NkPlanAppOutil::NK_PlanAppOutil_Piece;
 			const bool ouvrant = outil == NkPlanAppOutil::NK_PlanAppOutil_Porte || outil == NkPlanAppOutil::NK_PlanAppOutil_Fenetre;
@@ -1442,8 +1445,22 @@ namespace nkentseu {
 					}
 				}
 			}
+			// (26/12) LE POUSSER-TIRER (outil Pousser-tirer) : un appui sur la face désignée à l'image précédente (hors de la
+			// poignée) commence le geste, et ce glisser ne tourne pas la caméra ; un appui dans le vide tourne comme avant.
+			const bool outilPousser = e.outil == NkPlanAppOutil::NK_PlanAppOutil_Pousser;
+			if (outilPousser && ui.input.mouseClicked[0] && dedans && !e.glisseHauteur && !e.pousse &&
+				e.faceSurvol.genre != NkPlanAppGenreFace::NK_PlanAppFace_Aucune) {
+				e.pousse = true;
+				e.faceTenue = e.faceSurvol;
+				e.pousseDepartX = ui.input.mousePos.x;
+				e.pousseDepartY = ui.input.mousePos.y;
+				e.pousseDelta = 0;
+				e.pousseSaisie = NkString();
+				e.pousseGain = 0.f; // la normale à l'écran et le gain : plus bas, avec la caméra de cette image
+			}
 			// avant (26/12) : if (ui.input.mouseClicked[0] && dedans) e.glisse3D = true;
-			if (ui.input.mouseClicked[0] && dedans && !e.glisseHauteur)
+			// puis (26/12, poignée) : if (ui.input.mouseClicked[0] && dedans && !e.glisseHauteur) e.glisse3D = true;
+			if (ui.input.mouseClicked[0] && dedans && !e.glisseHauteur && !e.pousse)
 				e.glisse3D = true;
 			if (!ui.input.mouseDown[0])
 				e.glisse3D = false;
@@ -1483,6 +1500,163 @@ namespace nkentseu {
 				return NkVec2{ox + (vx * rx + vy * ry + vz * rz) / zc * focale, oy - (vx * ux + vy * uy + vz * uz) / zc * focale};
 			};
 			p.dl.PushClipRect(zone);
+			// (26/12) LE POUSSER-TIRER, avec la caméra de cette image : le rayon de la souris ; la normale d'une face à l'écran
+			auto rayon = [&](float32 sx, float32 sy, float32 o[3], float32 d[3]) {
+				o[0] = ex;
+				o[1] = ey;
+				o[2] = ez;
+				const float32 a = (sx - ox) / focale, bb = -(sy - oy) / focale;
+				d[0] = fx + a * rx + bb * ux;
+				d[1] = fy + a * ry + bb * uy;
+				d[2] = fz + a * rz + bb * uz;
+			};
+			auto normaleEcran = [&](const NkPlanAppFace &f, float32 &vx, float32 &vy) -> bool { // un mètre de normale, au milieu
+				float32 c[3] = {0.f, 0.f, 0.f};
+				for (nk_int32 q = 0; q < 4; ++q)
+					for (nk_int32 kk = 0; kk < 3; ++kk)
+						c[kk] += f.coins[q * 3 + kk] * 0.25f;
+				float32 c2[3] = {c[0], c[1], c[2]};
+				c2[f.axe] += static_cast<float32>(f.signe);
+				derriere = false;
+				const NkVec2 a = projeter(c[0], c[1], c[2]), b2 = projeter(c2[0], c2[1], c2[2]);
+				if (derriere)
+					return false;
+				vx = b2.x - a.x;
+				vy = b2.y - a.y;
+				return true;
+			};
+			if (e.pousse) {
+				if (e.pousseGain <= 0.f) { // au premier tour du geste : la normale à l'écran (unitaire) et le gain
+					float32 vx = 0.f, vy = 0.f;
+					const float32 l = normaleEcran(e.faceTenue, vx, vy) ? math::NkSqrt(vx * vx + vy * vy) : 0.f;
+					e.pousseVX = l > 0.f ? vx / l : 0.f;
+					e.pousseVY = l > 0.f ? vy / l : -1.f;
+					e.pousseGain = l > 37.f ? l : 37.f;
+				}
+				// la longueur tapée pendant le geste : chiffres, virgule (ou point), un moins en tête ; Retour arrière efface
+				for (nk_int32 q = 0; q < ui.input.charCount; ++q) {
+					const nk_uint32 cp = ui.input.chars[q];
+					if ((cp >= '0' && cp <= '9') || cp == ',' || cp == '.' || (cp == '-' && e.pousseSaisie.Empty()))
+						e.pousseSaisie += static_cast<char>(cp == '.' ? ',' : cp);
+				}
+				if (ui.input.KeyPressed(nkgui::NkGuiKey::Backspace) && !e.pousseSaisie.Empty())
+					e.pousseSaisie = e.pousseSaisie.SubStr(0, e.pousseSaisie.Length() - 1);
+				const double metres = (static_cast<double>(ui.input.mousePos.x - e.pousseDepartX) * e.pousseVX +
+									   static_cast<double>(ui.input.mousePos.y - e.pousseDepartY) * e.pousseVY) /
+									  static_cast<double>(e.pousseGain);
+				e.pousseDelta = plan::NkPlanArrondi(metres * 10000.0 / 500.0) * 500;
+				bool fin = false, appliquer = false;
+				nk_int64 valeur = e.pousseDelta;
+				if (ui.input.KeyPressed(nkgui::NkGuiKey::Escape)) {
+					fin = true;
+					e.message = "Pousser-tirer abandonné.";
+				} else if (ui.input.KeyPressed(nkgui::NkGuiKey::Enter) && !e.pousseSaisie.Empty() && !NkPlanAppSaisieIgnoree()) {
+					// la longueur tapée, en mètres : dans le sens du geste (vers la normale s'il n'a pas bougé), ou signée
+					double v = 0.0, fr = 0.1;
+					bool virgule = false;
+					for (nk_size q = 0; q < e.pousseSaisie.Length(); ++q) {
+						const char ch = e.pousseSaisie.CStr()[q];
+						if (ch == ',')
+							virgule = true;
+						else if (ch >= '0' && ch <= '9') {
+							if (virgule) {
+								v += (ch - '0') * fr;
+								fr *= 0.1;
+							} else
+								v = v * 10.0 + (ch - '0');
+						}
+					}
+					const nk_int64 u = plan::NkPlanArrondi(v * 10000.0);
+					valeur = e.pousseSaisie.CStr()[0] == '-' ? -u : (e.pousseDelta < 0 ? -u : u);
+					fin = appliquer = true;
+				} else if (!ui.input.mouseDown[0]) {
+					fin = true;
+					appliquer = e.pousseDelta != 0;
+				}
+				if (fin) {
+					if (appliquer) {
+						NkString raison;
+						if (NkPlanAppPousser(e, e.faceTenue, valeur, &raison)) {
+							if (e.faceTenue.genre != NkPlanAppGenreFace::NK_PlanAppFace_Mur) // le mur écrit déjà son message
+								e.message = NkString("Poussé de ") + (valeur > 0 ? "+" : "") + NkPlanAppMetres(valeur) + " m.";
+						} else {
+							e.message = raison.Empty() ? NkString("Refusé.") : raison;
+						}
+					}
+					e.pousse = false;
+					e.pousseDelta = 0;
+					e.pousseSaisie = NkString();
+					e.pousseGain = 0.f;
+					e.faceTenue = NkPlanAppFace();
+				}
+			}
+			// la face sous la souris (hors geste, hors poignée)
+			if (outilPousser && !e.pousse && dedans && !e.poigneeSurvol && !e.glisse3D && !e.glisseHauteur) {
+				float32 o[3], d[3];
+				rayon(ui.input.mousePos.x, ui.input.mousePos.y, o, d);
+				e.faceSurvol = NkPlanAppFaceSousRayon(e, o, d);
+			} else if (!e.pousse) {
+				e.faceSurvol = NkPlanAppFace();
+			}
+			// pour la sonde (NK_PLAN_SONDE) : un point de chaque genre de face poussable, quand la caméra a changé
+			{
+				static const bool sonde = []() {
+					const char *v = env::GetEnvVar("NK_PLAN_SONDE");
+					return v != nullptr && *v != '\0';
+				}();
+				if (sonde && (e.pointsRevision != e.revision || e.pointsCle[0] != e.lacet || e.pointsCle[1] != e.tangage || e.pointsCle[2] != e.distance ||
+							  e.pointsCle[3] != zone.x + zone.w * 1000.f)) {
+					e.pointsRevision = e.revision;
+					e.pointsCle[0] = e.lacet;
+					e.pointsCle[1] = e.tangage;
+					e.pointsCle[2] = e.distance;
+					e.pointsCle[3] = zone.x + zone.w * 1000.f;
+					float32 sx[7] = {}, sy[7] = {};
+					nk_int32 nb[7] = {};
+					NkVector<NkVec2> pts[7];
+					for (float32 yy = zone.y + 6.f; yy < zone.y + zone.h - 6.f; yy += 10.f)
+						for (float32 xx = zone.x + 6.f; xx < zone.x + zone.w - 6.f; xx += 10.f) {
+							float32 o[3], d[3];
+							rayon(xx, yy, o, d);
+							const NkPlanAppFace f = NkPlanAppFaceSousRayon(e, o, d);
+							const nk_int32 g = static_cast<nk_int32>(f.genre);
+							if (g <= 0 || g >= 7)
+								continue;
+							sx[g] += xx;
+							sy[g] += yy;
+							++nb[g];
+							pts[g].PushBack(NkVec2{xx, yy});
+						}
+					for (nk_int32 g = 0; g < 7; ++g) {
+						e.pointsFaces[g] = NkPlanAppPointFace();
+						if (nb[g] == 0)
+							continue;
+						const float32 mxg = sx[g] / static_cast<float32>(nb[g]), myg = sy[g] / static_cast<float32>(nb[g]);
+						nk_size best = 0;
+						float32 bd = 1e30f;
+						for (nk_size q = 0; q < pts[g].Size(); ++q) {
+							const float32 ddx = pts[g][q].x - mxg, ddy = pts[g][q].y - myg;
+							if (ddx * ddx + ddy * ddy < bd) {
+								bd = ddx * ddx + ddy * ddy;
+								best = q;
+							}
+						}
+						float32 o[3], d[3], vx = 0.f, vy = 0.f;
+						rayon(pts[g][best].x, pts[g][best].y, o, d);
+						const NkPlanAppFace f = NkPlanAppFaceSousRayon(e, o, d);
+						if (!normaleEcran(f, vx, vy))
+							continue;
+						const float32 l = math::NkSqrt(vx * vx + vy * vy);
+						NkPlanAppPointFace &pf = e.pointsFaces[g];
+						pf.trouve = l > 0.f;
+						pf.x = pts[g][best].x;
+						pf.y = pts[g][best].y;
+						pf.vx = l > 0.f ? vx / l : 0.f;
+						pf.vy = l > 0.f ? vy / l : 0.f;
+						pf.gain = l > 37.f ? l : 37.f;
+					}
+				}
+			}
 			// le sol : le terrain (et sa rue) s'il y en a un, sinon un dallage autour du volume
 			{
 				float32 g0x = c.bx0 - dx * 0.4f, g0y = c.by0 - dy * 0.4f, g1x = c.bx1 + dx * 0.4f, g1y = c.by1 + dy * 0.4f;
@@ -1536,6 +1710,51 @@ namespace nkentseu {
 				p.Poly(pts, f.nb, teinte);
 				if (!f.verre)
 					p.Contour(pts, f.nb, NkColor{60, 56, 50, 70}, 1.f);
+			}
+			// (26/12) LE POUSSER-TIRER, dessiné : la face désignée (contour), ou la face tenue à sa place d'arrivée avec la cote
+			// (ou la longueur tapée) ; une face qui ne se pousse pas dit pourquoi
+			if (outilPousser) {
+				const NkPlanAppFace &f = e.pousse ? e.faceTenue : e.faceSurvol;
+				const bool poussable = f.genre != NkPlanAppGenreFace::NK_PlanAppFace_Aucune;
+				if (poussable || !f.raison.Empty()) {
+					const float32 dm = e.pousse ? static_cast<float32>(e.pousseDelta) / 10000.f : 0.f;
+					NkVec2 q4[4];
+					derriere = false;
+					float32 mx4 = 0.f, my4 = 0.f;
+					for (nk_int32 q = 0; q < 4; ++q) {
+						float32 v3[3] = {f.coins[q * 3], f.coins[q * 3 + 1], f.coins[q * 3 + 2]};
+						v3[f.axe] += static_cast<float32>(f.signe) * dm;
+						q4[q] = projeter(v3[0], v3[1], v3[2]);
+						mx4 += q4[q].x * 0.25f;
+						my4 += q4[q].y * 0.25f;
+					}
+					if (!derriere) {
+						if (poussable) {
+							p.Poly(q4, 4, NkColor{t.accent.r, t.accent.g, t.accent.b, 70});
+							p.Contour(q4, 4, t.accent, 2.5f);
+						}
+						const char *nomFace = "";
+						switch (f.genre) {
+							case NkPlanAppGenreFace::NK_PlanAppFace_Mur: nomFace = "Mur"; break;
+							case NkPlanAppGenreFace::NK_PlanAppFace_Plafond: nomFace = "Plafond"; break;
+							case NkPlanAppGenreFace::NK_PlanAppFace_Sol: nomFace = "Sol"; break;
+							case NkPlanAppGenreFace::NK_PlanAppFace_OuvertureCote: nomFace = "Bord de l'ouverture"; break;
+							case NkPlanAppGenreFace::NK_PlanAppFace_OuvertureHaut: nomFace = "Haut de la fenêtre"; break;
+							case NkPlanAppGenreFace::NK_PlanAppFace_OuvertureBas: nomFace = "Bas de la fenêtre"; break;
+							default: break;
+						}
+						NkString s;
+						if (e.pousse)
+							s = e.pousseSaisie.Empty() ? NkString(nomFace) + " : " + (e.pousseDelta > 0 ? "+" : "") + NkPlanAppMetres(e.pousseDelta) + " m"
+													   : NkString("Longueur : ") + e.pousseSaisie + " m (Entrée)";
+						else
+							s = poussable ? NkString(nomFace) + " : glisser pour pousser ou tirer, ou taper une longueur" : f.raison;
+						const float32 lt = p.Largeur(s.CStr()), lh2 = p.Hauteur();
+						const NkRect fondTexte{mx4 + 12.f, my4 - lh2 - 10.f, lt + 10.f, lh2 + 6.f};
+						p.Rect(fondTexte, NkColor{255, 255, 255, 230});
+						p.Texte(fondTexte.x + 5.f, fondTexte.y + 3.f, s, poussable ? NkColor{30, 30, 30, 255} : NkColor{150, 60, 50, 255});
+					}
+				}
 			}
 			// (26/12) la POIGNÉE de la hauteur du niveau montré : au-dessus du milieu de ses murs, en haut de leur hauteur ;
 			// tenue, elle monte ou descend du changement en cours, la hauteur écrite à côté. Sa place et son échelle (pixels
