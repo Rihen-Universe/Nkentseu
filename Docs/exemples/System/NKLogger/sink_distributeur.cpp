@@ -77,7 +77,7 @@ memory::NkSharedPtr<NkDistributingSink> ConfigurerProduction(const NkString &fic
 	histoire->SetLevel(NkLogLevel::NK_LogLevel_Debug);
 	distributeur->AddSink(histoire);
 
-	// Le distributeur ne propage le motif qu'aux sinks DÉJÀ ajoutés : on le règle donc après les ajouts.
+	// Le distributeur retient son motif et l'applique aussi aux sinks ajoutés ensuite (corrigé le 26/12/2026).
 	distributeur->SetLevel(NkLogLevel::NK_LogLevel_Debug);
 	distributeur->SetPattern("[%L] %v");
 	return distributeur;

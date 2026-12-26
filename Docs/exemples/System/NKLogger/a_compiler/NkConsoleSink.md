@@ -16,7 +16,7 @@ valait plus, et ce que l'exemple compilé fait à la place :
 
 - `logger.Info(...)`, `NkLog::Instance()` et les cibles `core::Config::GetBool/GetString` (exemple 4), gtest et `EXPECT_*` (exemple 5) ne sont pas repris : un `NkLogger` local, des réglages déjà lus, `NkPrintln`.
 - Exemple 6 : `SupportsColors()`, `GetColorCode()` et `GetResetCode()` sont PRIVÉES ; seul `IsColorEnabled()` est public (il dit ce qui est configuré, pas ce que le terminal supporte). Les « notes de maintenance » citent `RefreshColorSupport()` et `SetHyperlinkEnabled()`, qui n'existent pas.
-- DÉFAUT DU CODE (signalé, non corrigé) : `NkLogger::LogInternal` recopie le motif du LOGGER dans le formateur de chaque sink avant chaque message ; `SetPattern` sur un sink ajouté à un logger est donc écrasé (le motif des exemples 1 à 4 est fixé aussi sur le logger). Banc : `doc_exemples/banc_defaut_motif_sink.cpp` (attendu `SINK: message`, mesuré `LOGGER: message`).
+- DÉFAUT DU CODE (CORRIGÉ le 26/12/2026 : un sink dont on a appelé `SetPattern` ou `SetFormatter` garde son motif ; un sink sans motif propre suit celui du logger) : `NkLogger::LogInternal` recopiait le motif du LOGGER dans le formateur de chaque sink avant chaque message ; `SetPattern` sur un sink ajouté à un logger est donc écrasé (le motif des exemples 1 à 4 est fixé aussi sur le logger). Banc : `doc_exemples/banc_defaut_motif_sink.cpp` (attendu `SINK: message`, mesuré `LOGGER: message`).
 - Le motif par défaut contient l'heure et l'identifiant du fil : les exemples fixent un motif pour une sortie stable. Le sink console enlève les accents des messages.
 - Les exemples écrivent avec les couleurs coupées et sans stderr : une sortie comparée ne peut pas dépendre du terminal ni de l'ordre entre stdout et stderr.
 
