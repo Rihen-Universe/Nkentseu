@@ -1,0 +1,142 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// =============================================================================
+// test_ordonnanceur_after : After<X> explicite contre l'arête implicite des conflits d'accès, et le vrai cycle.
+//
+// Le défaut (trouvé en compilant la page NkSystem) : NkScheduler::RebuildDAG ajoute une arête implicite pour deux
+// systèmes qui se disputent un composant dans le même groupe (le premier enregistré passe d'abord). Quand l'un d'eux
+// déclare After<l'autre> et qu'il a été enregistré le premier, les deux arêtes se contredisent : RunGroup voit un
+// cycle et abandonne le groupe SANS RIEN DIRE ; aucun système ne tourne.
+//
+// Décision de Rodolf (26/12/2026) : l'arête explicite l'emporte ; un vrai cycle (A après B et B après A) écrit une
+// erreur au journal au lieu de se taire.
+//
+// Usage : test_ordonnanceur_after <cas> (un cas par processus), cas = 1 à 4 :
+//   1  Movement (qui lit Velocity, After<Input>) enregistré AVANT Input (qui écrit Velocity) : ordre Input, Movement ;
+//   2  enregistrés dans l'ordre naturel (Input d'abord) : même ordre (le cas qui marchait déjà) ;
+//   3  vrai cycle (A après B, B après A) : aucun des deux ne tourne ET une erreur est journalisée ;
+//   4  contre-épreuve : deux systèmes sans lien tournent tous les deux, et aucune erreur n'est journalisée.
+// Critères annoncés AVANT la mesure : cas 1 ROUGE (rien ne tourne) et cas 3 ROUGE (rien n'est journalisé) sur le code
+// d'avant ; cas 2 et 4 verts des deux côtés ; tout vert après la correction.
+// =============================================================================
+
+#include "NKLogger/NkRegistry.h" // avant tout en-tête qui tire NkLog.h : la macro logger renomme tout mot « logger » qui suit
+#include "NKLogger/NkLog.h"
+#include "NKECS/World/NkWorld.h"
+#include "NKECS/System/NkSystem.h"
+#include "NKECS/System/NkScheduler.h"
+#include "NKLogger/Sinks/NkConsoleSink.h"
+#include "NKCore/NkTypes.h"
+#include "NKContainers/String/NkPrint.h"
+
+using namespace nkentseu;
+using namespace nkentseu::ecs;
+
+struct Velocity {
+	float32 vx = 0.f;
+};
+struct Transform {
+	float32 x = 0.f;
+};
+
+static const char *g_ordre[8];
+static uint32 g_nombre = 0;
+static void Noter(const char *nom) {
+	if (g_nombre < 8) {
+		g_ordre[g_nombre++] = nom;
+	}
+}
+
+class InputSystem : public NkSystem {
+	public:
+		NkSystemDesc Describe() const override { return NkSystemDesc{}.Writes<Velocity>().Named("Input"); }
+		void Execute(NkWorld &, float32) override { Noter("Input"); }
+};
+class MovementSystem : public NkSystem {
+	public:
+		NkSystemDesc Describe() const override {
+			return NkSystemDesc{}.Writes<Transform>().Reads<Velocity>().After<InputSystem>().Named("Movement");
+		}
+		void Execute(NkWorld &, float32) override { Noter("Movement"); }
+};
+class SansLienA : public NkSystem {
+	public:
+		NkSystemDesc Describe() const override { return NkSystemDesc{}.Named("A"); }
+		void Execute(NkWorld &, float32) override { Noter("A"); }
+};
+class SansLienB : public NkSystem {
+	public:
+		NkSystemDesc Describe() const override { return NkSystemDesc{}.Named("B"); }
+		void Execute(NkWorld &, float32) override { Noter("B"); }
+};
+class CycleB;
+class CycleA : public NkSystem {
+	public:
+		NkSystemDesc Describe() const override { return NkSystemDesc{}.After<CycleB>().Named("CycleA"); }
+		void Execute(NkWorld &, float32) override { Noter("CycleA"); }
+};
+class CycleB : public NkSystem {
+	public:
+		NkSystemDesc Describe() const override { return NkSystemDesc{}.After<CycleA>().Named("CycleB"); }
+		void Execute(NkWorld &, float32) override { Noter("CycleB"); }
+};
+
+// Un sink qui compte les messages d'erreur.
+class PuitDErreurs : public NkISink {
+	public:
+		PuitDErreurs() : mFormateur(memory::NkMakeUnique<NkLoggerFormatter>("%v")) {}
+		void Log(const NkLogMessage &message) override {
+			if (message.level >= NkLogLevel::NK_LogLevel_Error) {
+				++erreurs;
+			}
+		}
+		void Flush() override {}
+		void SetFormatter(memory::NkUniquePtr<NkLoggerFormatter> formateur) override { mFormateur = traits::NkMove(formateur); }
+		void SetPattern(const NkString &motif) override { mFormateur->SetPattern(motif); }
+		NkLoggerFormatter *GetFormatter() const override { return mFormateur.Get(); }
+		NkString GetPattern() const override { return mFormateur->GetPattern(); }
+		uint32 erreurs = 0;
+
+	private:
+		memory::NkUniquePtr<NkLoggerFormatter> mFormateur;
+};
+
+template <typename A, typename B> static void Lancer(NkScheduler &s) {
+	s.AddSystem<A>();
+	s.AddSystem<B>();
+}
+
+int main(int argc, char **argv) {
+	const int32 cas = argc > 1 ? (argv[1][0] - '0') : 0;
+	auto puit = memory::NkMakeShared<PuitDErreurs>();
+	NkLog::Instance().ClearSinks();
+	NkLog::Instance().AddSink(puit);
+	NkLog::Instance().SetLevel(NkLogLevel::NK_LogLevel_Debug);
+
+	NkWorld *monde = new NkWorld();
+	NkScheduler *s = new NkScheduler(1);
+	bool ok = false;
+	if (cas == 1) {
+		Lancer<MovementSystem, InputSystem>(*s); // le mouvement d'abord, l'entrée ensuite
+	} else if (cas == 2) {
+		Lancer<InputSystem, MovementSystem>(*s);
+	} else if (cas == 3) {
+		Lancer<CycleA, CycleB>(*s);
+	} else if (cas == 4) {
+		Lancer<SansLienA, SansLienB>(*s);
+	}
+	s->Init(*monde);
+	s->Run(*monde, 0.016f);
+	s->Shutdown(*monde);
+
+	if (cas == 1 || cas == 2) {
+		ok = (g_nombre == 2 && g_ordre[0][0] == 'I' && g_ordre[1][0] == 'M');
+	} else if (cas == 3) {
+		ok = (g_nombre == 0 && puit->erreurs >= 1);
+	} else if (cas == 4) {
+		ok = (g_nombre == 2 && puit->erreurs == 0);
+	}
+	NkPrintln("cas {} : exécutés {}, erreurs journalisées {} : {}", cas, g_nombre, puit->erreurs, ok ? "OK" : "ECHEC");
+	delete s;
+	delete monde;
+	return ok ? 0 : 1;
+}

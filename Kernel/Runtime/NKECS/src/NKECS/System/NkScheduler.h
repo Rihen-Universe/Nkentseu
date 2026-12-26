@@ -388,6 +388,15 @@ namespace nkentseu {
 
 				// ── Construction du DAG ───────────────────────────────────────────────────
 
+				// Vrai si le système `a` déclare After<le type de b> (ordre explicite).
+				static bool DeclaresAfter(const SystemEntry &a, const SystemEntry &b) noexcept {
+					for (const auto &t : a.desc.afterTypes) {
+						if (t == b.typeId)
+							return true;
+					}
+					return false;
+				}
+
 				void RebuildDAG() noexcept {
 					// 1. Réinitialise les dépendances
 					for (auto &e : mSystems)
@@ -410,10 +419,14 @@ namespace nkentseu {
 								continue;
 							if (mSystems[i].desc.ConflictsWith(mSystems[j].desc)) {
 								// j s'exécute avant i si j a une priorité plus basse
-								if (mSystems[j].desc.priority <= mSystems[i].desc.priority)
-									mSystems[i].dependsOn.PushBack(j);
-								else
-									mSystems[j].dependsOn.PushBack(i);
+								const bool jAvantI = mSystems[j].desc.priority <= mSystems[i].desc.priority;
+								const uint32 apres = jAvantI ? i : j; // celui qui attendrait par cette arête implicite
+								const uint32 avant = jAvantI ? j : i;
+								// (26/12/2026) L'ordre EXPLICITE l'emporte : si « avant » déclare After<apres>, l'arête
+								// implicite dirait l'inverse et formerait un cycle (le groupe était alors abandonné sans
+								// rien dire). On ne l'ajoute pas ; l'arête explicite suffit.
+								if (!DeclaresAfter(mSystems[avant], mSystems[apres]))
+									mSystems[apres].dependsOn.PushBack(avant);
 							}
 						}
 					}
@@ -434,6 +447,11 @@ namespace nkentseu {
 
 					// Tri topologique (Kahn's algorithm)
 					const NkVector<uint32> sorted = TopoSort(toRun);
+					// (26/12/2026) Les systèmes pris dans un cycle (A après B et B après A) sont écartés du tri : on le dit.
+					if (sorted.Size() < toRun.Size()) {
+						logger.Error("NkScheduler : cycle de dependances entre systemes, groupe {0} : {1} systeme(s) non execute(s)",
+									 static_cast<int32>(group), static_cast<int32>(toRun.Size() - sorted.Size()));
+					}
 
 					// Exécution par vagues parallèles
 					// Chaque vague = ensemble de systèmes sans dépendances entre eux
@@ -458,8 +476,12 @@ namespace nkentseu {
 								wave.PushBack(idx);
 						}
 
-						if (wave.Empty())
+						if (wave.Empty()) {
+							// (26/12/2026) Un vrai cycle (A après B et B après A) : le groupe s'arrête, mais plus en silence.
+							logger.Error("NkScheduler : cycle de dependances entre systemes, groupe {0} abandonne ({1} systeme(s) non execute(s))",
+										 static_cast<int32>(group), static_cast<int32>(remaining));
 							break; // cycle de dépendances → abort
+						}
 
 						// (25/11/2026, scripts-2) Avant, le PREMIER système de la vague décidait pour tous : un
 						// système « runInParallel = false » (une machine de script, qui n'est pas multi-fils)
