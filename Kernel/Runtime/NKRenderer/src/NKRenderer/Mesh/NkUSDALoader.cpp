@@ -7,12 +7,36 @@
 #include "NKLogger/NkLog.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKContainers/Sequential/NkVector.h"
+#include "NKPlatform/NkEnv.h" // (26/12/2026) env::GetEnvVar : les mutations de l'enroulement
 
 namespace nkentseu {
 	namespace renderer {
 
 		namespace {
 			using namespace meshutil;
+
+			/// (26/12/2026) Les contre-epreuves de l'enroulement : NK_IMPORT_USDA_SANS_ENROULEMENT=1 garde l'ordre du
+			/// fichier, comme avant ; NK_IMPORT_USDA_SANS_GAUCHE=1 traite un maillage « leftHanded » comme un
+			/// « rightHanded » (la garde sautee). Les noms sont ceux que lisait deja l'import de NKCraft.
+			bool USDAMutation(const char *nom) {
+				const char *v = env::GetEnvVar(nom);
+				return v != nullptr && v[0] == '1';
+			}
+
+			/// (26/12/2026) Vrai si [bs, be) contient `mot`.
+			bool Contient(const char *bs, const char *be, const char *mot) {
+				usize n = 0;
+				while (mot[n])
+					++n;
+				for (const char *q = bs; q + n <= be; ++q) {
+					usize i = 0;
+					while (i < n && q[i] == mot[i])
+						++i;
+					if (i == n)
+						return true;
+				}
+				return false;
+			}
 
 			// Cherche `name` suivi (apres espaces) de '=' puis '[' ; renvoie le
 			// contenu entre '[' et ']' matching. [s,e) ou false.
@@ -195,6 +219,31 @@ namespace nkentseu {
 							n.z /= l;
 						} else
 							n = {0.f, 1.f, 0.f};
+					}
+				}
+				// (26/12/2026) L'ENROULEMENT DU DEPOT, A LA SOURCE (comme les chargeurs glTF, OBJ, STL, PLY et DAE). Un
+				// maillage USD est « rightHanded » par defaut : ses faces sont CCW vu de dehors ; « leftHanded » (attribut
+				// orientation du Mesh) : CW, deja l'avant du depot (NkCubeAtlas.cpp, NkEditMesh.cpp « CONVENTION DE
+				// WINDING »). Recopie tel quel, un maillage rightHanded etait vu DE DOS. Mesure (Nogee, scene du rocher a
+				// matiere unie ou rock.obj est remplace par son USDA ecrit dans le meme ordre) : fenetre du rocher 71,8
+				// contre 213,5 pour le .obj. On echange donc ICI les deux derniers indices de chaque triangle d'un maillage
+				// rightHanded (les normales calculees plus haut suivent l'ordre du fichier : elles sortent). Un maillage
+				// leftHanded garde son ordre ; ses normales CALCULEES (le calcul suppose le sens direct) rentraient : on les
+				// retourne (celles du fichier sont gardees). La conversion Z plus bas est une rotation : elle garde
+				// l'ordre. L'import de NKCraft ne retourne plus le .usda en aval.
+				// MUTATIONS : NK_IMPORT_USDA_SANS_ENROULEMENT=1 (l'ordre du fichier), NK_IMPORT_USDA_SANS_GAUCHE=1.
+				const bool gauche = !USDAMutation("NK_IMPORT_USDA_SANS_GAUCHE") && Contient(bs, be, "\"leftHanded\"");
+				if (gauche) {
+					if (!anyNormal)
+						for (uint32 vi = baseV; vi < (uint32)out.vertices.Size(); ++vi) {
+							NkVec3f &n = out.vertices[vi].normal;
+							n = {-n.x, -n.y, -n.z};
+						}
+				} else if (!USDAMutation("NK_IMPORT_USDA_SANS_ENROULEMENT")) {
+					for (uint32 ii = subStart; ii + 2 < subStart + idxCount; ii += 3) {
+						const uint32 echange = out.indices[ii + 1];
+						out.indices[ii + 1] = out.indices[ii + 2];
+						out.indices[ii + 2] = echange;
 					}
 				}
 				NkSubMesh sm;
