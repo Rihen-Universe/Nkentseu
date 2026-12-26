@@ -34,6 +34,7 @@ import subprocess
 import sys
 
 SORTIE = "Kernel/Foundation/NKCore/src/NKCore/NkLegacyNames.h"
+MODULES_A_PART = ("Noge",)   # modules au-dessus du noyau, chacun son en-tête (--module)
 GENRES_EXCLUS = {"local", "parameter", "template_parameter", "token", "namespace"}
 PREFIXES = ("Nk", "NK_", "NKENTSEU_", "nk")
 IDENTIFIANT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
@@ -56,8 +57,8 @@ def lire_tables(fichiers):
     return noms
 
 
-def noms_employes(racine, candidats):
-    """Les candidats encore écrits comme mots entiers dans les sources suivies de l'arbre."""
+def noms_employes(racine, candidats, sortie_rel=SORTIE):
+    """Les candidats encore écrits comme mots entiers dans les sources suivies de l'arbre (l'en-tête produit à part)."""
     # (25/12/2026) Une première version passait les candidats à « git grep -w -F -f » : plus de dix minutes pour
     # 3 500 motifs. Lire chaque source suivie une fois et en tirer ses mots est l'affaire de quelques secondes.
     if not candidats:
@@ -69,7 +70,7 @@ def noms_employes(racine, candidats):
     hors_code = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'', re.S)
     vus = set()
     for rel in liste:
-        if not rel or rel.replace("\\", "/") == SORTIE:
+        if not rel or rel.replace("\\", "/") == sortie_rel:
             continue
         try:
             texte = open(os.path.join(racine, rel), encoding="utf-8", errors="replace").read()
@@ -79,24 +80,31 @@ def noms_employes(racine, candidats):
     return vus
 
 
-def construire(racine, fichiers_tables):
+def construire(racine, fichiers_tables, module=None, sortie_rel=SORTIE):
+    """
+    @param module     None : l'en-tête des tables du moteur (NkLegacyNames.h de NKCore) ; un nom de module (Noge) :
+                      l'en-tête de ce module seul, à côté de son code (25/12/2026, noms français de Noge).
+    @param sortie_rel Chemin de l'en-tête produit, relatif à la racine : il ne compte pas comme un emploi.
+    """
     noms = lire_tables(fichiers_tables)
     prefixes = {a: n for a, n in noms.items() if a.startswith(PREFIXES)}
     ambigus = sorted(a for a, n in prefixes.items() if len(n) > 1)
     uniques = {a: next(iter(n)) for a, n in prefixes.items() if len(n) == 1}
-    employes = noms_employes(racine, set(uniques))
+    employes = noms_employes(racine, set(uniques), sortie_rel)
     retenus = {a: n for a, n in uniques.items() if a not in employes}
+    fichier, groupe, qui = ("NkLegacyNames.h", "NKCore", "Nkentseu") if module is None \
+        else (os.path.basename(sortie_rel), module, module)
     lignes = [
         "// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen",
         "/**",
-        " * @file NkLegacyNames.h",
+        f" * @file {fichier}",
         " * @author TEUGUIA TADJUIDJE Rodolf Séderis",
-        " * @brief Les anciens noms publics de Nkentseu (avant les noms en anglais), marqués obsolètes, pour une version.",
-        " * @ingroup NKCore",
+        f" * @brief Les anciens noms publics de {qui} (avant les noms en anglais), marqués obsolètes, pour une version.",
+        f" * @ingroup {groupe}",
         " *",
         " * Un projet écrit avec les anciens noms inclut cet en-tête EN PREMIER (ou le passe par -include) : il compile",
         " * et chaque ancien nom employé avertit (clang : -Wdeprecated-pragma), le temps de migrer avec l'outil de",
-        " * migration. Aucun code de Nkentseu ne l'inclut. Couverts : les anciens noms préfixés (Nk, NK_, NKENTSEU_, nk)",
+        f" * migration. Aucun code de {qui} ne l'inclut. Couverts : les anciens noms préfixés (Nk, NK_, NKENTSEU_, nk)",
         " * qui n'ont qu'un nouveau nom et ne nomment plus rien dans le moteur ; les autres (sans préfixe, ambigus)",
         " * relèvent de l'outil de migration.",
         " *",
@@ -114,7 +122,7 @@ def construire(racine, fichiers_tables):
     lignes += [
         "#elif defined(__GNUC__) || defined(_MSC_VER)",
         "// Ni GCC ni MSVC ne marquent une macro obsolète à chaque emploi : un seul avertissement, à l'inclusion.",
-        "#pragma message(\"NkLegacyNames.h : anciens noms de Nkentseu, obsolètes ; migrer avec l'outil de migration\")",
+        f"#pragma message(\"{fichier} : anciens noms de {qui}, obsolètes ; migrer avec l'outil de migration\")",
         "#endif",
         "",
     ]
@@ -127,13 +135,30 @@ def main():
     p.add_argument("--tables", default=None, help="dossier des tables (défaut : Tools/EnglishNaming)")
     p.add_argument("--out", default=None)
     p.add_argument("--check", action="store_true")
+    p.add_argument("--module", default=None,
+                   help="en-tête d'un module seul (ex. Noge) : --tables ne doit contenir que ses tables, --out son chemin")
     a = p.parse_args()
     racine = os.path.abspath(a.root)
     base = a.tables or os.path.join(racine, "Tools", "EnglishNaming")
     fichiers = sorted(glob.glob(os.path.join(base, "tables", "rename_*.tsv")) +
                       glob.glob(os.path.join(base, "rename_table*.tsv")))
-    texte, retenus, ambigus = construire(racine, fichiers)
+    # (25/12/2026) Un module qui a son propre en-tête (Noge, au-dessus du noyau) : ses tables n'entrent pas dans
+    # NkLegacyNames.h (le noyau ne nomme rien de Noge), et son en-tête ne prend que ses tables.
+    a_part = lambda f, m: os.path.basename(f).startswith(f"rename_{m}.") or os.path.basename(f).startswith(f"rename_{m}_")
+    if a.module:
+        fichiers = [f for f in fichiers if a_part(f, a.module)]
+    else:
+        fichiers = [f for f in fichiers if not any(a_part(f, m) for m in MODULES_A_PART)]
     sortie = a.out or os.path.join(racine, SORTIE)
+    # Le fichier qui ne compte pas comme un emploi : l'en-tête du noyau dans l'arbre (même si --out écrit ailleurs),
+    # ou celui du module.
+    sortie_rel = SORTIE
+    if a.module:
+        try:
+            sortie_rel = os.path.relpath(os.path.abspath(sortie), racine).replace("\\", "/")
+        except ValueError:   # un autre disque : l'en-tête produit n'est pas dans l'arbre, rien à écarter
+            sortie_rel = ""
+    texte, retenus, ambigus = construire(racine, fichiers, a.module, sortie_rel)
     if a.check:
         actuel = open(sortie, encoding="utf-8").read() if os.path.isfile(sortie) else ""
         a_jour = actuel == texte
