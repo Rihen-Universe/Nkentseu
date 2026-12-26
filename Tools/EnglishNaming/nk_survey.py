@@ -284,6 +284,10 @@ def main():
     parser.add_argument("output_dir", help="dossier où écrire les inventaires")
     parser.add_argument("--db", default=None, help="compile_commands.json (défaut : <racine>/Build/)")
     parser.add_argument("--db-root", default=None, help="racine de l'arbre qui a écrit la base")
+    # (26/12, phase 2 de Noge) même option que nk_rename.py : une base écrite avant un renommage de fichiers cite les
+    # anciens chemins ; sans elle, l'analyse d'un fichier renommé échouait (TranslationUnitLoadError, fichier absent).
+    parser.add_argument("--file-table", default=None,
+                        help="table des noms de fichiers (nk_rename_files.py) : suit les unités renommées")
     parser.add_argument("--header-include", action="append", default=[],
                         help="dossier d'inclusion en plus pour les en-têtes analysés seuls (pont opt-in, "
                              "ex. NkMathReflect.h qui inclut NKMath) ; répétable")
@@ -294,6 +298,10 @@ def main():
     db_path = options.db or os.path.join(tree_root, "Build", "compile_commands.json")
     db_root = options.db_root or tree_root
     database = CompileDatabase(db_path, db_root, tree_root)
+    if options.file_table:
+        from nk_rename_files import load_table as load_file_table
+        moved = database.apply_file_renames(load_file_table(options.file_table))
+        print(f"table des fichiers : {moved} unité(s) suivie(s) sous leur nouveau nom")
 
     seen = {}
     documentation = {}
