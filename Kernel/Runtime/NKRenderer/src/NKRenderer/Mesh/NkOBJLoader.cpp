@@ -8,12 +8,23 @@
 #include "NKLogger/NkLog.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKContainers/Associative/NkHashMap.h"
+#include "NKPlatform/NkEnv.h" // (25/12/2026) env::GetEnvVar : la mutation de l'enroulement
 
 namespace nkentseu {
 	namespace renderer {
 
 		namespace {
 			using namespace meshutil;
+
+			/// (25/12/2026) La contre-epreuve de l'enroulement : NK_IMPORT_OBJ_SANS_ENROULEMENT=1 garde l'ordre du fichier,
+			/// comme avant (le nom est celui que lisait deja l'import de NKCraft, NkImpRetournerEnroulement).
+			bool OBJOrdreDuFichier() {
+				static const bool sOrdre = [] {
+					const char *v = env::GetEnvVar("NK_IMPORT_OBJ_SANS_ENROULEMENT");
+					return v != nullptr && v[0] == '1';
+				}();
+				return sOrdre;
+			}
 
 			// Dossier parent d'un chemin (sans le separateur final). "" si aucun.
 			NkString DirOf(const NkString &path) {
@@ -362,6 +373,24 @@ namespace nkentseu {
 			// Si le fichier ne fournit aucune normale, on les calcule (lissees).
 			if (!anyNormalRef)
 				GenerateSmoothNormals(out);
+
+			// (25/12/2026) L'ENROULEMENT DU DEPOT, A LA SOURCE (comme NkGLTFLoader.cpp le fait depuis le 02/12). Un .obj
+			// est ecrit CCW vu de dehors (la norme ; les « vn » du fichier sortent du volume). Le depot rend en avant =
+			// HORAIRE (NkCubeAtlas.cpp, NkEditMesh.cpp « CONVENTION DE WINDING »). Recopie tel quel, chaque triangle
+			// etait vu DE DOS et le PBR retournait sa normale : le cote au soleil s'eteignait. Mesure (Nogee, rocher du
+			// depot sous « nktex:bois », non peint) : 47,43,42 en moyenne, ses normales inversees a la main 134,82,41,
+			// le cube primitive 117,69,33 ; le cube .obj du banc de la peinture, sombre aussi. On echange donc ICI les
+			// deux derniers indices de chaque triangle, APRES le calcul des normales absentes (qui suit l'ordre du
+			// fichier, donc sort du volume). Les sommets et les normales ne changent pas. L'import de NKCraft, qui
+			// retournait les .obj en aval (NkImpRetournerEnroulement), ne le fait plus. Banc : Nogee
+			// NOGEE_BANC=peinture, p12. MUTATION : NK_IMPORT_OBJ_SANS_ENROULEMENT=1, l'ordre du fichier.
+			if (!OBJOrdreDuFichier()) {
+				for (uint32 i = 0; i + 2 < (uint32)out.indices.Size(); i += 3) {
+					const uint32 echange = out.indices[i + 1];
+					out.indices[i + 1] = out.indices[i + 2];
+					out.indices[i + 2] = echange;
+				}
+			}
 
 			// Au moins un sous-mesh (fallback : tout). Cas limite d'un OBJ SANS
 			// aucun marqueur `o`/`g` : aucune frontiere de model n'est declaree,
