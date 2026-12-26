@@ -1,0 +1,13 @@
+l'archétype vide a 0 entités, le graphe en compte 1
+GetOrCreate une seconde fois rend le même archétype : oui
+le graphe contient 2 archétypes, Position en porte 1
+AddComponent deux fois = même archétype : oui, rien de créé : oui
+RemoveComponent retombe sur l'original : oui
+signature Position+Velocity : oui oui
+avec Position, sans Velocity : archétype 1 (1 entité)
+avec Position : archétype 1 (1 entité)
+avec Position : archétype 2 (1 entité)
+archétypes avec Velocity listés : 1 (le vide Velocity seul est ignoré)
+l'entité a Position et Velocity : oui
+l'ancien archétype est vide : oui
+l'index la place dans l'archétype d'arrivée : oui

@@ -6,6 +6,14 @@ Déplacés le 24/12/2026 depuis `Kernel/Runtime/NKECS/src/NKECS/Storage/NkArchet
 compilé : chaque bloc est un fragment, à vérifier avant usage (certains noms ont changé
 depuis). Les exemples compilés du module sont dans `Docs/exemples/Runtime/NKECS/`.
 
+**Compilés le 26/12/2026** : `Docs/exemples/Runtime/NKECS/ecs_graphe_archetypes.cpp` (sortie dans
+`ecs_graphe_archetypes.attendu`, zéro avertissement en `-Wall -Wextra`, trois courses identiques, avec contre-épreuves :
+transition en cache sans création, archétype vide ignoré). Corrections de la page d'après le vrai code : l'en-tête
+s'inclut par `NKECS/Storage/NkArchetypeGraph.h` ; `printf` devient `NkPrintln`, `assert` est remplacé par des tests
+affichés ; **`ForEachMatching` ne liste JAMAIS un archétype vide** : l'exemple 3 de la page, où les deux archétypes sont
+vides, ne listait rien (le programme y met une entité chacun) ; le graphe et `NkEntityIndex` sont gros, ils se
+créent sur le tas.
+
 ## Lignes 458 à 630 de l'en-tête
 
 ```cpp
