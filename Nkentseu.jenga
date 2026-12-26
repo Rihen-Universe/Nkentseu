@@ -1012,7 +1012,9 @@ with workspace("Nkentseu", location="."):
         pass
 
     # (24/12/2026, taim-4) NKReglageFinEssai : la course d'essai du réglage fin que TAIM lance (étape 6 du plan).
-    with includeprive("Kernel/AI/Applications/NKReglageFinEssai/NKReglageFinEssai.jenga"):
+    # (26/12/2026) Renommée NKFineTuningTrial avec la refonte en anglais (dossier, fichier .jenga et projet).
+    # Ancienne ligne : with includeprive("Kernel/AI/Applications/NKReglageFinEssai/NKReglageFinEssai.jenga"):
+    with includeprive("Kernel/AI/Applications/NKFineTuningTrial/NKFineTuningTrial.jenga"):
         pass
 
     # (24/12/2026, petite-carte-1) NKPetiteCarteBanc : le banc de NKPetiteCarte (formule contre mesure, déchargement
