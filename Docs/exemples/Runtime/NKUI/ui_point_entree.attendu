@@ -1,0 +1,9 @@
+ctx.Init : réussi
+police par défaut : prête
+rendu processeur : prêt
+la fenêtre « Proprietes » a été dessinée : oui
+sans entrée, rien n'a changé : valeur 0.5, nom vide : oui, quitter : non
+le tampon fait 320 x 200 pixels, pixels non vides : oui
+plus de la moitié de l'image est colorée (fond et fenêtre) : oui
+formes redessinées avant l'override : 0
+formes redessinées par la fonction de l'application : oui

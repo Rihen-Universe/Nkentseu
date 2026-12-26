@@ -7,6 +7,21 @@ texte est en partie PÉRIMÉ (noms de fonctions et signatures qui n'existent plu
 fragment est à vérifier contre l'en-tête avant usage. Les compiler et les ranger avec les exemples compilés du
 module reste à faire ; `liste_de_dessin.cpp`, à côté, l'est déjà.
 
+**Compilé le 26/12/2026** : `Docs/exemples/Runtime/NKUI/ui_point_entree.cpp` (sortie dans `ui_point_entree.attendu`, zéro
+avertissement en `-Wall -Wextra`, trois courses identiques, avec contre-épreuve : aucune forme redessinée avant
+`SetShapeOverride`) joue l'« usage complet » sur une vue de 320 x 200, sans fenêtre ni carte graphique. NKUI est déprécié
+(remplacé par NKEditorKit et NKGui) : son code n'a pas été touché. Corrections de la page d'après le vrai code :
+l'en-tête s'inclut par `NKUI/NKUI.h` (pas `NKUI/NkUI.h`) ; `fonts.Default()` demande d'abord `polices.Init()` ;
+`NkUIWindow::Begin` prend `(ctx, wm, dl, font, ls, nom, &ouverte, drapeaux)` (la liste de dessin AVANT la police) et
+`End(ctx, wm, dl, ls)` ; `dock.Update(ctx, wm)` n'existe pas : l'arrimage se suit par `dock.BeginFrame(ctx, wm, dl, font)`
+avant les fenêtres et se dessine par `dock.Render(ctx, dl, font, wm, ls)` ; les drapeaux d'une fenêtre sont
+`NkUIWindowFlags::NK_UIWindowFlags_...` (il n'y a pas de `Dockable`) ; `NkUIMenu::EndMenu(ctx)` ne prend pas la liste de
+dessin ; le type d'un widget s'écrit `NkUIWidgetType::NK_UIWidgetType_Button` ; `SetShapeOverride` prend une fonction
+SANS capture (`void(*)(NkUIShapeOverrideCtx &)`) ; les gros objets (contexte, polices, gestionnaires, rendu) vivent sur
+le tas ; le journal global écrit des messages d'information (le programme le coupe par `logger.SetEnabled(false)`).
+Le point d'entrée ne compile que si le journal global est celui du dépôt à jour (une ancienne bibliothèque de journal
+faisait planter `logger`).
+
 ## L'ancien commentaire, tel quel
 
 ```cpp
