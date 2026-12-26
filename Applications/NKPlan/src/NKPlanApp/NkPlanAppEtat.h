@@ -86,7 +86,8 @@ namespace nkentseu {
 			NK_PlanAppAccroche_Extremite, ///< une extrémité de mur (un coin de pièce)
 			NK_PlanAppAccroche_Milieu,	  ///< le milieu d'un mur (d'un bord de pièce)
 			NK_PlanAppAccroche_Grille,	  ///< un point de la grille de 0,50 m
-			NK_PlanAppAccroche_Diagonale  ///< le second coin à 45° du premier (un carré)
+			NK_PlanAppAccroche_Diagonale, ///< le second coin à 45° du premier (un carré)
+			NK_PlanAppAccroche_Guide	  ///< (lot 3) sur une ligne de guidage : le prolongement d'un mur, ou la perpendiculaire par son milieu
 		};
 
 		/// (26/12) Une face du volume, trouvée par un rayon de la caméra (mètres).
@@ -202,6 +203,13 @@ namespace nkentseu {
 				// tenu), et où (unités), pour le repère dessiné
 				NkPlanAppAccroche accroche = NkPlanAppAccroche::NK_PlanAppAccroche_Aucun;
 				nk_int64 accrocheX = 0, accrocheY = 0;
+				// (26/12, lot 3) LES LIGNES DE GUIDAGE actives : un x (ligne verticale) et un y (ligne horizontale), chacun avec le
+				// point du mur d'où part le pointillé ; et, pour un mur glissé, la ligne du mur parallèle sur laquelle il se cale
+				bool guideX = false, guideY = false;
+				nk_int64 guideXPos = 0, guideXDe = 0; ///< la ligne x = guideXPos, le pointillé part de (guideXPos, guideXDe)
+				nk_int64 guideYPos = 0, guideYDe = 0; ///< la ligne y = guideYPos, le pointillé part de (guideYDe, guideYPos)
+				bool guideMur = false;
+				nk_int64 guideMurPos = 0, guideMurDe = 0, guideMurA = 0; ///< la ligne du mur parallèle, et l'étendue du pointillé
 				/// pour la sonde : un point de chaque genre de face visible (recalculé quand la caméra change)
 				NkPlanAppPointFace pointsFaces[7];
 				float32 pointsCle[4] = {-1.f, -1.f, -1.f, -1.f};
@@ -256,6 +264,8 @@ namespace nkentseu {
 		bool NkPlanAppEtiquetteSurEscalier();
 		/// (26/12, lot 2) Vrai sous « accrochage_debranche » : les coins du tracé restent au pas de la souris.
 		bool NkPlanAppAccrochageDebranche();
+		/// (26/12, lot 3) Vrai sous « guides_debranches » : plus de ligne de guidage (ni calage, ni pointillé).
+		bool NkPlanAppGuidesDebranches();
 		/// (26/12) Vrai sous « pousser_debranche » : le pousser-tirer ne change rien au document.
 		bool NkPlanAppPousserDebranche();
 		/// (26/12) Vrai sous « saisie_ignoree » : la longueur tapée pendant le geste est ignorée.

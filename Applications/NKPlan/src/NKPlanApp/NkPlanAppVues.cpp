@@ -682,6 +682,26 @@ namespace nkentseu {
 							mot = "45°";
 							break;
 						}
+						case NkPlanAppAccroche::NK_PlanAppAccroche_Guide: {
+							// (26/12, lot 3) les lignes de guidage en pointillé, du point du mur au point calé, et un losange
+							auto pointille = [&](const NkVec2 &u0, const NkVec2 &u1) {
+								const float32 lx = u1.x - u0.x, ly = u1.y - u0.y;
+								const float32 l = math::NkSqrt(lx * lx + ly * ly);
+								const nk_int32 nb = l > 10.f ? static_cast<nk_int32>(l / 10.f) : 1;
+								for (nk_int32 q = 0; q < nb; ++q) {
+									const float32 t0 = static_cast<float32>(q) / static_cast<float32>(nb), t1 = t0 + 0.6f / static_cast<float32>(nb);
+									p.Trait(NkVec2{u0.x + lx * t0, u0.y + ly * t0}, NkVec2{u0.x + lx * t1, u0.y + ly * t1}, NkColor{200, 90, 40, 255}, 1.5f);
+								}
+							};
+							if (e.guideX)
+								pointille(P(static_cast<double>(2 * e.guideXPos), static_cast<double>(2 * e.guideXDe)), a);
+							if (e.guideY)
+								pointille(P(static_cast<double>(2 * e.guideYDe), static_cast<double>(2 * e.guideYPos)), a);
+							const NkVec2 los[4] = {{a.x, a.y - 6.f}, {a.x + 6.f, a.y}, {a.x, a.y + 6.f}, {a.x - 6.f, a.y}};
+							p.Poly(los, 4, NkColor{200, 90, 40, 255});
+							mot = e.guideX && e.guideY ? "guides" : "guide";
+							break;
+						}
 						default:
 							break;
 					}
@@ -689,6 +709,20 @@ namespace nkentseu {
 					const float32 lt = p.Largeur(m.CStr());
 					p.Rect(NkRect{a.x + 9.f, a.y + 6.f, lt + 8.f, lh2 + 4.f}, NkColor{246, 245, 241, 235});
 					p.Texte(a.x + 13.f, a.y + 8.f, m, NkColor{30, 30, 30, 255});
+				}
+				// (26/12, lot 3) le mur glissé calé sur un mur parallèle : leur ligne commune en pointillé, sur l'étendue des deux
+				if (e.glisseMur && e.guideMur) {
+					const bool vm = e.saisi.sens == plan::NkPlanSens::NK_V;
+					const double pp = 2.0 * static_cast<double>(e.guideMurPos), d0 = 2.0 * static_cast<double>(e.guideMurDe),
+								 d1 = 2.0 * static_cast<double>(e.guideMurA);
+					const NkVec2 u0 = vm ? P(pp, d0) : P(d0, pp), u1 = vm ? P(pp, d1) : P(d1, pp);
+					const float32 lx = u1.x - u0.x, ly = u1.y - u0.y;
+					const float32 l = math::NkSqrt(lx * lx + ly * ly);
+					const nk_int32 nb = l > 10.f ? static_cast<nk_int32>(l / 10.f) : 1;
+					for (nk_int32 q = 0; q < nb; ++q) {
+						const float32 t0 = static_cast<float32>(q) / static_cast<float32>(nb), t1 = t0 + 0.6f / static_cast<float32>(nb);
+						p.Trait(NkVec2{u0.x + lx * t0, u0.y + ly * t0}, NkVec2{u0.x + lx * t1, u0.y + ly * t1}, NkColor{200, 90, 40, 255}, 1.5f);
+					}
 				}
 				// (25/12, lot 3) le fantôme de la porte ou de la fenêtre sous la souris : sur sa largeur, à sa place ; teinte
 				// de l'accent si le clic la poserait, rouge sinon, avec le refus écrit au-dessus
@@ -1026,8 +1060,9 @@ namespace nkentseu {
 			/// le second coin, à 45° du premier (un carré) ; la GRILLE de 0,50 m. La diagonale et la grille n'attirent qu'à
 			/// min(10 px, 0,10 m) : de loin, la grille couvrirait tout le plan et le pas de 5 cm deviendrait inatteignable.
 			/// Sinon, le pas de la souris. Contre-épreuve « accrochage_debranche ».
-			NkPlanAppAccroche Accrocher(const NkPlanAppEtat &e, float32 sx, float32 sy, bool second, nk_int64 &ux, nk_int64 &uy) {
+			NkPlanAppAccroche Accrocher(NkPlanAppEtat &e, float32 sx, float32 sy, bool second, nk_int64 &ux, nk_int64 &uy) {
 				const NkPlanAppCadrage &c = e.cadrage;
+				e.guideX = e.guideY = false; // (lot 3) les lignes de guidage de ce point, posées plus bas
 				PointEnUnites(sx, sy, c, PasSouris(c, NK_PLAN_APP_PAS_MUR), ux, uy);
 				const plan::NkPlanNiveau *n = NkPlanAppNiveau(e);
 				if (NkPlanAppAccrochageDebranche() || !n || !c.valide || c.s <= 0.0)
@@ -1060,6 +1095,47 @@ namespace nkentseu {
 						ux = bx;
 						uy = by;
 						return passe == 0 ? NkPlanAppAccroche::NK_PlanAppAccroche_Extremite : NkPlanAppAccroche::NK_PlanAppAccroche_Milieu;
+					}
+				}
+				// (26/12, lot 3) LES LIGNES DE GUIDAGE : à moins de 10 px du prolongement d'un bord de pièce (x d'un bord
+				// vertical, y d'un bord horizontal) ou de la perpendiculaire par le milieu d'un bord, la coordonnée s'y cale ; un x
+				// et un y venus de deux murs se combinent (l'intersection des deux guides). Le pointillé part du point du mur le
+				// plus proche. Après les extrémités, les milieux et le carré à 45° (l'intention du carré est explicite ; au banc,
+				// une ligne de guidage à 0,33 m volait le carré du lot 2), avant la grille. Contre-épreuve « guides_debranches ».
+				bool carre = false;
+				if (second) {
+					const double dx = rx - static_cast<double>(e.traceX0), dy = ry - static_cast<double>(e.traceY0);
+					const double adx = dx < 0.0 ? -dx : dx, ady = dy < 0.0 ? -dy : dy;
+					carre = (adx > ady ? adx - ady : ady - adx) * pxParUnite < rayonFin && adx + ady > 2.0 * static_cast<double>(NK_PLAN_APP_PAS_MUR);
+				}
+				if (!NkPlanAppGuidesDebranches() && !carre) {
+					double bdx = rayon, bdy = rayon;
+					for (nk_size i = 0; i < n->pieces.Size(); ++i)
+						for (nk_size k = 0; k < n->pieces[i].rects.Size(); ++k) {
+							const plan::NkPlanRect &r = n->pieces[i].rects[k];
+							const nk_int64 xs[3] = {r.x0, r.x1, (r.x0 + r.x1) / 2}, ys[3] = {r.y0, r.y1, (r.y0 + r.y1) / 2};
+							for (nk_int32 q = 0; q < 3; ++q) {
+								const double dx = (static_cast<double>(xs[q]) - rx) * pxParUnite, dy = (static_cast<double>(ys[q]) - ry) * pxParUnite;
+								if ((dx < 0.0 ? -dx : dx) < bdx) {
+									bdx = dx < 0.0 ? -dx : dx;
+									e.guideX = true;
+									e.guideXPos = xs[q];
+									e.guideXDe = ry < static_cast<double>(r.y0) ? r.y0 : (ry > static_cast<double>(r.y1) ? r.y1 : plan::NkPlanArrondi(ry));
+								}
+								if ((dy < 0.0 ? -dy : dy) < bdy) {
+									bdy = dy < 0.0 ? -dy : dy;
+									e.guideY = true;
+									e.guideYPos = ys[q];
+									e.guideYDe = rx < static_cast<double>(r.x0) ? r.x0 : (rx > static_cast<double>(r.x1) ? r.x1 : plan::NkPlanArrondi(rx));
+								}
+							}
+						}
+					if (e.guideX || e.guideY) {
+						if (e.guideX)
+							ux = e.guideXPos;
+						if (e.guideY)
+							uy = e.guideYPos;
+						return NkPlanAppAccroche::NK_PlanAppAccroche_Guide;
 					}
 				}
 				if (second) { // à 45° du premier coin : |dx| = |dy|, au pas de 5 cm
@@ -1252,6 +1328,38 @@ namespace nkentseu {
 				//   e.deltaMur = plan::NkPlanArrondi(unites / pas) * NK_PLAN_APP_PAS_MUR;
 				const double px = e.saisi.sens == plan::NkPlanSens::NK_V ? static_cast<double>(sx - e.departX) : -static_cast<double>(sy - e.departY);
 				e.deltaMur = PixelsEnUnites(px, e.cadrage, PasSouris(e.cadrage, NK_PLAN_APP_PAS_MUR));
+				// (26/12, lot 3) PARALLÈLE : le mur glissé se cale à moins de 10 px sur la ligne d'un autre mur de même orientation
+				// (un bord de pièce), et la ligne en pointillé le montre ; le déplacement appliqué est alors exact.
+				// Contre-épreuve « guides_debranches ».
+				e.guideMur = false;
+				const plan::NkPlanNiveau *nv = NkPlanAppNiveau(e);
+				if (!NkPlanAppGuidesDebranches() && nv) {
+					const bool vm = e.saisi.sens == plan::NkPlanSens::NK_V;
+					const double brut = static_cast<double>(e.saisi.pos) + px / (2.0 * e.cadrage.s); // la position visée, en unités
+					double meilleur = 10.0;
+					for (nk_size i = 0; i < nv->pieces.Size(); ++i)
+						for (nk_size k = 0; k < nv->pieces[i].rects.Size(); ++k) {
+							const plan::NkPlanRect &r = nv->pieces[i].rects[k];
+							const nk_int64 lignes[2] = {vm ? r.x0 : r.y0, vm ? r.x1 : r.y1};
+							for (nk_int32 q = 0; q < 2; ++q) {
+								if (lignes[q] == e.saisi.pos)
+									continue;
+								const double d = (static_cast<double>(lignes[q]) - brut) * 2.0 * e.cadrage.s;
+								if ((d < 0.0 ? -d : d) < meilleur) {
+									meilleur = d < 0.0 ? -d : d;
+									e.guideMur = true;
+									e.guideMurPos = lignes[q];
+									const nk_int64 r0 = vm ? r.y0 : r.x0, r1 = vm ? r.y1 : r.x1;
+									e.guideMurDe = r0 < e.saisi.de ? r0 : e.saisi.de;
+									e.guideMurA = r1 > e.saisi.a ? r1 : e.saisi.a;
+								}
+							}
+						}
+					if (e.guideMur)
+						e.deltaMur = e.guideMurPos - e.saisi.pos;
+				}
+			} else {
+				e.guideMur = false;
 			}
 			if (e.glissePiece && e.cadrage.valide && e.cadrage.s > 0.0) {
 				const nk_int64 pas = PasSouris(e.cadrage, NK_PLAN_APP_PAS_MUR);

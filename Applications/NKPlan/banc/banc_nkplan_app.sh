@@ -109,6 +109,14 @@ GESTES="$GESTES;272:d:@sejour.centre/x-4.08/y-3.58;274:m:@sejour.centre/x-5.5/y-
 GESTES="$GESTES;280:u:@sejour.centre/x-6.43/y-6.93;286:m:@sejour.centre/x+0.03/y-3.57;288:d:@sejour.centre/x+0.03/y-3.57"
 GESTES="$GESTES;290:m:@sejour.centre/x-1/y-4.5;292:m:@sejour.centre/x-2.17/y-5.615;296:u:@sejour.centre/x-2.17/y-5.615"
 GESTES="$GESTES;302:m:@sejour.centre/x-7.18/y-7.82"
+# (26/12, lot 3) Les lignes de guidage : survol à 0,06 m de la ligne du mur est de p1 (x = 90000) et à 0,07 m de celle du
+# bas de p2 (y = 45000) : les deux guides, le point (90000,45000) ; appui, puis second coin à 0,07 m de la ligne du mur
+# est du séjour (x = 140000), loin de toute ligne en y : un seul guide ; la pièce tracée de x = 90000 à 140000. Puis
+# Sélection : le mur ouest de p3 (x = 78500) glissé jusqu'à 0,07 m de la ligne de p1 (x = 90000) : il s'y cale, +1,15 m.
+GESTES="$GESTES;306:m:@sejour.centre/x-0.94/y-6.93;310:d:@sejour.centre/x-0.94/y-6.93;312:m:@sejour.centre/x+2/y-7.5"
+GESTES="$GESTES;314:m:@sejour.centre/x+4.07/y-8.47;318:u:@sejour.centre/x+4.07/y-8.47"
+GESTES="$GESTES;324:m:@outil.selection;325:d:@outil.selection;327:u:@outil.selection;330:m:@p3.ouest;332:d:@p3.ouest"
+GESTES="$GESTES;334:m:@p3.ouest+0.5;336:m:@p3.ouest+1.08;338:u:@p3.ouest+1.08"
 # Ce que la pièce glissée et les outils doivent donner (unités de 0,1 mm).
 PIECE_AVANT="^PIECE_AVANT niveau=1.0 loc=350000,180000,390000,220000 porte_loc=v,350000,200000,9000 gar=280000,180000,340000,220000 cadrage=1"
 PIECE_APRES="^PIECE_APRES loc=345000,190000,385000,230000 porte_loc=v,345000,210000,9000 gar=280000,180000,340000,220000 modifie=1 plan=change volume=change"
@@ -227,9 +235,17 @@ verifier() {
 	ax=$(sed -n 's/^ACCROCHE image=304 outil=4 genre=0 x=\([0-9]*\) y=\([0-9]*\) trace=0 .*/\1/p' "$j" | head -1)
 	ay=$(sed -n 's/^ACCROCHE image=304 outil=4 genre=0 x=\([0-9]*\) y=\([0-9]*\) trace=0 .*/\2/p' "$j" | head -1)
 	[ -n "$ax" ] && [ -n "$ay" ] && { [ $((ax % 5000)) != 0 ] || [ $((ay % 5000)) != 0 ]; } || r="$r sans_accroche"
+	# (26/12, lot 3) LES LIGNES DE GUIDAGE : au survol, deux guides (x de p1, y de p2) et le point EXACT à leur croisement ;
+	# le second coin sur le seul guide x du séjour ; la pièce tracée de x = 90000 à 140000 ; le mur de p3 glissé se cale
+	# sur la ligne parallèle de p1 : +1,15 m exactement.
+	grep -q "^ACCROCHE image=308 outil=4 genre=5 x=90000 y=45000 trace=0 " "$j" && grep -q "^GUIDES image=308 gx=1 x=90000 gy=1 y=45000$" "$j" || r="$r guides_survol"
+	grep -q "^ACCROCHE image=316 outil=4 genre=5 x=140000 y=[0-9]* trace=1 de=90000,45000$" "$j" && grep -q "^GUIDES image=316 gx=1 x=140000 gy=0 " "$j" || r="$r guide_trace"
+	grep -q "^PIECE_TRACEE image=321 pieces=[0-9]* rect=90000,[0-9]*,140000,45000 " "$j" || r="$r trace_guidee"
+	grep -q "^GUIDE_MUR tenu=1 guide=1 pos=90000 delta=11500$" "$j" || r="$r guide_mur"
+	grep -q "^MUR_GUIDE message=Mur déplacé de +1,15 m" "$j" || r="$r mur_guide"
 	# avant le 25/12 (lot 3) : la liste s'arrêtait à apres_gomme
 	for f in avant_niveau avant_masse apres_masse apres_niveau pendant_souris apres_souris pendant_piece apres_piece apres_outils gomme_survol apres_gomme \
-		pendant_refus gomme_piece_survol apres_retrait pendant_trace apres_ajout fantome_admis fantome_refuse poignee pousse accroche; do
+		pendant_refus gomme_piece_survol apres_retrait pendant_trace apres_ajout fantome_admis fantome_refuse poignee pousse accroche guides; do
 		[ -s "$d/$f.bmp" ] || r="$r $f.bmp"
 	done
 	grep -q "^FIN" "$j" || r="$r fin"
@@ -419,6 +435,16 @@ if echo "$v" | grep -q " poignee_pendant"; then
 	echo "contre-epreuve poignee_debranchee (code $c) : poignee jamais tenue, verification $v (attendu)"
 else
 	echo "contre-epreuve poignee_debranchee (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (26/12, lot 3) les lignes de guidage débranchées : ni calage sur le prolongement d'un mur, ni mur parallèle
+c=$(lancer "$SORTIE/guides_debranches" "guides_debranches" "")
+v=$(verifier "$SORTIE/guides_debranches")
+if echo "$v" | grep -q " guides_survol" && echo "$v" | grep -q " guide_mur"; then
+	echo "contre-epreuve guides_debranches (code $c) : aucun guide, verification $v (attendu)"
+else
+	echo "contre-epreuve guides_debranches (code $c) : NE ROUGIT PAS ($v)"
 	vert=0
 fi
 
