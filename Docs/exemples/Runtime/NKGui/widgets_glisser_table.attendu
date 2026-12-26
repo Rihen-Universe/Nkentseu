@@ -1,0 +1,4 @@
+glisser : livre=1 entite=42 parent=7
+lacher hors cible : livre=0
+table : lignes=3 cellules=9
+table sans colonne ouverte : 0
