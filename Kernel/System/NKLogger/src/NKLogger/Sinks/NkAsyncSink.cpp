@@ -250,13 +250,26 @@ namespace nkentseu {
 		// Copie de la liste des sinks sous verrou, écriture HORS verrou : un sink lent ne doit pas tenir le verrou du logger,
 		// sinon les appelants (qui le prennent brièvement dans LogInternal) resteraient bloqués derrière lui.
 		NkVector<memory::NkSharedPtr<NkISink>> sinks;
+		NkString motifDuLogger;
+		bool aUnMotif = false;
 		{
 			threading::NkScopedLockMutex lock(m_Mutex);
 			sinks = m_Sinks;
+			if (m_Formatter) {
+				motifDuLogger = m_Formatter->GetPattern();
+				aUnMotif = true;
+			}
 		}
 
 		for (auto &sink : sinks) {
 			if (sink) {
+				// Même règle que NkLogger::EmitMessage : le motif du logger gagne sauf si le sink a son propre motif
+				if (aUnMotif && !sink->HasOwnPattern()) {
+					NkLoggerFormatter *sinkFormatter = sink->GetFormatter();
+					if (sinkFormatter && sinkFormatter->GetPattern() != motifDuLogger) {
+						sinkFormatter->SetPattern(motifDuLogger);
+					}
+				}
 				sink->Log(message);
 			}
 		}

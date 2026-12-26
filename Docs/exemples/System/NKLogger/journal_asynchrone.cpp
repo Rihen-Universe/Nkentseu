@@ -3,9 +3,9 @@
 // (a_compiler/NkAsyncSink.md) rendus compilables : configuration, politique de débordement, arrêt propre, surveillance
 // de la file, vérification, création selon un réglage.
 // Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à journal_asynchrone.attendu.
-// ATTENTION : dans l'état actuel du code, NkAsyncLogger écrit dans ses sinks par le fil APPELANT (sa file n'est jamais
-// remplie et sa politique de débordement jamais lue : défaut du code signalé dans la page). L'exemple n'affirme donc
-// aucun comportement asynchrone ; il vérifie ce qui est vrai : l'interface, le démarrage, l'arrêt, les messages écrits.
+// Depuis la correction du 26/12/2026, NkAsyncLogger est vraiment asynchrone : Info() met le message en file et un fil de
+// travail l'écrit dans les sinks ; la politique de débordement est lue quand la file est pleine. La sortie de cet exemple
+// ne dépend pas du fil qui écrit : elle reste stable.
 
 #include "NKLogger/NkLogger.h"
 #include "NKLogger/Sinks/NkAsyncSink.h"
@@ -108,7 +108,7 @@ NkAsyncOverflowPolicy LirePolitique(const NkString &texte) {
 }
 memory::NkSharedPtr<NkAsyncLogger> CreerSelonReglages(const NkString &nom, usize tailleFile, nk_uint32 intervalle, const NkString &politique, bool demarrer) {
 	auto journal = memory::NkMakeShared<NkAsyncLogger>(nom, tailleFile, intervalle);
-	(void)LirePolitique(politique); // SetOverflowPolicy n'est pas définie dans le code : la valeur lue reste sans effet
+	journal->SetOverflowPolicy(LirePolitique(politique));
 	if (demarrer) {
 		journal->Start();
 	}
@@ -130,12 +130,13 @@ int main() {
 	// [/extrait]
 
 	// [extrait:debordement_usage]
-	// Exemple 2 : les trois politiques de débordement se règlent et se relisent. Dans l'état actuel du code, la politique
-	// n'a aucun effet observable (la file n'est pas utilisée) : on ne montre donc que le réglage.
+	// Exemple 2 : les trois politiques de débordement se règlent et se relisent ; elles décident de ce qui arrive quand la file
+	// est pleine (Drop_Oldest perd le plus ancien, Drop_Newest perd le nouveau, Block attend une place).
 	{
 		NkAsyncLogger journal("MetricsCollector", 65536, 5000);
-		// SetOverflowPolicy et GetOverflowPolicy sont déclarées mais jamais définies (défaut du code, voir la page) :
-		// l'édition des liens échouerait. On montre seulement les trois valeurs de l'énumération.
+		journal.SetOverflowPolicy(NkAsyncOverflowPolicy::NK_AsyncOverflowPolicy_Block);
+		NkPrintln("politique réglée : {}", NomPolitique(journal.GetOverflowPolicy()));
+		journal.SetOverflowPolicy(NkAsyncOverflowPolicy::NK_AsyncOverflowPolicy_Drop_Oldest);
 		NkPrintln("politiques : {}, {}, {}", NomPolitique(NkAsyncOverflowPolicy::NK_AsyncOverflowPolicy_Drop_Oldest),
 			NomPolitique(NkAsyncOverflowPolicy::NK_AsyncOverflowPolicy_Drop_Newest), NomPolitique(NkAsyncOverflowPolicy::NK_AsyncOverflowPolicy_Block));
 		auto metriques = memory::NkMakeShared<SinkMemoire>();

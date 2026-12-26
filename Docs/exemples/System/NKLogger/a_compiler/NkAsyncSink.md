@@ -16,8 +16,8 @@ valait plus, et ce que l'exemple compilé fait à la place :
 
 Les `std::`, `gtest`, `chrono`, `core::Config`, `NkMemorySink` et `NkMetricsSink` des fragments n'existent pas dans Nkentseu : l'exemple utilise NkVector, NkPrintln et un sink de capture écrit pour l'occasion.
 `NKLogger/NkAsyncLogger.h` n'existe pas : la classe est dans `NKLogger/Sinks/NkAsyncSink.h`.
-Défaut du code : NkAsyncLogger n'est pas réellement asynchrone. Il dérive de NkLogger, dont Info() écrit directement dans les sinks par le fil appelant ; Enqueue() n'est appelée par personne (banc `banc_defaut_asynchrone.cpp`, code 1).
-Défaut du code : SetOverflowPolicy et GetOverflowPolicy sont déclarées dans l'en-tête mais jamais définies : tout appel échoue à l'édition des liens. Les politiques de débordement sont donc inutilisables pour l'instant.
+Défaut du code CORRIGÉ le 26/12/2026 (NkAsyncLogger met maintenant les messages en file et un fil de travail les écrit ; `NkLogger` offre pour cela le point d'extension `EmitMessage`) : NkAsyncLogger n'était pas réellement asynchrone. Il dérive de NkLogger, dont Info() écrit directement dans les sinks par le fil appelant ; Enqueue() n'est appelée par personne (banc `banc_defaut_asynchrone.cpp`, code 1).
+Défaut du code CORRIGÉ le 26/12/2026 (les deux sont définies, et `GetDroppedCount()` compte les messages perdus) : SetOverflowPolicy et GetOverflowPolicy étaient déclarées dans l'en-tête mais jamais définies : tout appel échoue à l'édition des liens. Les politiques de débordement sont donc inutilisables pour l'instant.
 Pour tester, l'exemple appelle Flush() puis relit le sink, au lieu de dormir en espérant que le fil ait écrit.
 
 ```cpp fragment

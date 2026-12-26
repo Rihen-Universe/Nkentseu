@@ -8,6 +8,7 @@
 #include "NKCore/NkAtomic.h"
 #include "NKLogger/NkLogger.h"
 #include "NKLogger/Sinks/NkAsyncSink.h"
+#include "NKLogger/Sinks/NkConsoleSink.h"
 #include "NKThreading/NkMutex.h"
 #include "NKThreading/NkScopedLock.h"
 #include "NKThreading/NkThread.h"
@@ -194,4 +195,23 @@ TEST_CASE(NKLoggerAsync, DeuxProducteursOrdreParFilConserve) {
 	ASSERT_TRUE(ordreOk);
 	ASSERT_EQUAL(50, suivantA);
 	ASSERT_EQUAL(50, suivantB);
+}
+
+// Le motif du logger doit atteindre les sinks aussi par le chemin asynchrone (sauf pour un sink à motif propre).
+TEST_CASE(NKLoggerAsync, MotifDuLoggerAtteintLesSinks) {
+	NkAsyncLogger journal("motif", 100, 50);
+	auto console = memory::NkMakeShared<NkConsoleSink>();
+	console->SetColorEnabled(false);
+	auto propre = memory::NkMakeShared<NkConsoleSink>();
+	propre->SetColorEnabled(false);
+	propre->SetPattern("PROPRE: %v");
+	journal.AddSink(console);
+	journal.AddSink(propre);
+	journal.SetPattern("[%L] %v");
+	journal.Start();
+	journal.Info("x");
+	journal.Flush();
+	journal.Stop();
+	ASSERT_TRUE(console->GetPattern() == "[%L] %v");
+	ASSERT_TRUE(propre->GetPattern() == "PROPRE: %v");
 }
