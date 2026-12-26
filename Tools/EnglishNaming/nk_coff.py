@@ -138,9 +138,23 @@ def make_translator(renames):
             return name
         out = []
         position = 0
+        # (26/12/2026) Les fins des identifiants NON traduits : la lecture repart à l'intérieur de l'identifiant (un
+        # faux « <longueur> », comme le 5 de `Li5E`, ne doit pas masquer le nom qui suit), mais une suite de chiffres
+        # ne déborde jamais sur la fin de cet identifiant : dans `6NkVec38Uniforme`, le 3 de NkVec3 et le 8 de la
+        # longueur suivante ne font pas « 38 ».
+        boundaries = set()
         while position < len(name):
             match = digits.match(name, position)
-            if match is None or (position > 0 and name[position - 1].isdigit()):
+            if match is not None:
+                inner = [b for b in boundaries if position < b < match.end()]
+                if inner:
+                    match = digits.match(name, position, min(inner))
+            # (26/12/2026) Garde retirée : « le caractère précédent est un chiffre ». Une suite de chiffres est
+            # toujours lue en entier ; un chiffre ne suit donc un chiffre qu'après un identifiant qui finit par un
+            # chiffre (NkAleaPcg32, NkCasV2, NkIA3), et la garde empêchait alors de lire la longueur du nom suivant :
+            # `11NkAleaPcg328Uniforme` donnait `13NkRandomPcg328Uniforme`. Banc : banc_nk_coff.py.
+            # if match is None or (position > 0 and name[position - 1].isdigit()):
+            if match is None:
                 out.append(name[position])
                 position += 1
                 continue
@@ -153,6 +167,8 @@ def make_translator(renames):
                 position = start + length
             else:
                 out.append(match.group(0))
+                if len(identifier) == length:
+                    boundaries.add(start + length)
                 position = start
         return "".join(out)
 
