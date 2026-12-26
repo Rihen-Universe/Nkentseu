@@ -805,7 +805,7 @@ namespace nkentseu {
 					emp *= 1099511628211ULL;
 				}
 				const int32 eclairees = nc - vides;
-				NkPrintfOutput("[traceur-gpu] GUIDE APPRIS (guidage-rayons-1) : %d cases, %d sans lumiere, %d iteration(s) (eclairement moyen %.4g) ; les 16 directions les plus fortes "
+				NkPrintfOutput("[traceur-gpu] GUIDE APPRIS (guidage des rayons) : %d cases, %d sans lumiere, %d iteration(s) (eclairement moyen %.4g) ; les 16 directions les plus fortes "
 							   "portent %.1f %% en moyenne ; carte %.0f ms en %d envois (le plus long %.1f ms), total %.0f ms ; empreinte %016llx\n",
 							   (int)nc, (int)vides, (int)iterations, eclMoyen, eclairees > 0 ? 100.0 * concentration / (float64)eclairees : 0.0, msCarte, (int)envois,
 							   envoiMax, (NkChrono::Now() - t0).ToMilliseconds(), (unsigned long long)emp);

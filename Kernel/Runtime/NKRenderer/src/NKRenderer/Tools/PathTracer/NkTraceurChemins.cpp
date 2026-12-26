@@ -4298,7 +4298,7 @@ namespace nkentseu {
 				float32 aireTot = 0.f;
 				for (usize k = 0u; k < sortie.Size(); ++k)
 					aireTot += sortie[k].aire;
-				NkPrintfOutput("[traceur] TACHES DE SOLEIL (guidage-rayons-4) : %d candidate(s) (%d quart(s) sans soleil, %d sans plan) ; "
+				NkPrintfOutput("[traceur] TACHES DE SOLEIL (guidage des rayons) : %d candidate(s) (%d quart(s) sans soleil, %d sans plan) ; "
 							   "%d TACHE(S) gardee(s), %.2f m2, en %.0f ms\n",
 							   (int)cand.Size(), (int)sansSoleil, (int)sansPlan, (int)sortie.Size(), (double)aireTot,
 							   (NkChrono::Now() - t0).ToMilliseconds());
@@ -4460,7 +4460,7 @@ namespace nkentseu {
 							partSomme += (float64)gp.part[c * (usize)kGpK + (usize)k];
 						}
 				}
-				NkPrintfOutput("[traceur] GRILLE DES PORTAILS (guidage-rayons-7) : %d x %d x %d cases de %.2f m (%llu pleines sur %llu), "
+				NkPrintfOutput("[traceur] GRILLE DES PORTAILS (guidage des rayons) : %d x %d x %d cases de %.2f m (%llu pleines sur %llu), "
 							   "%.1f portails par case pleine, part du ciel moyenne %.3f, %.0f ms\n",
 							   (int)gp.n[0], (int)gp.n[1], (int)gp.n[2], (float64)cote, (unsigned long long)pleines, (unsigned long long)nc,
 							   pleines ? (float64)entrees / (float64)pleines : 0.0, entrees ? partSomme / (float64)entrees : 0.0,
@@ -4768,7 +4768,7 @@ namespace nkentseu {
 						cote *= 1.5f;
 					}
 				}
-				NkPrintfOutput("[traceur] GUIDAGE (guidage-rayons-1) : %d cases de %.3f m (%d x %d x %d, 6 orientations), boite %.1f %.1f %.1f -> "
+				NkPrintfOutput("[traceur] GUIDAGE (guidage des rayons) : %d cases de %.3f m (%d x %d x %d, 6 orientations), boite %.1f %.1f %.1f -> "
 							   "%.1f %.1f %.1f, table %d, %d point(s) refuse(s) ; alpha %.2f, %d essais par direction%s ; tranches le long de "
 							   "la normale %d ; %.0f ms\n",
 							   (int)gu.nCases, (double)gu.cote, (int)gu.n[0], (int)gu.n[1], (int)gu.n[2], (double)bmn[0], (double)bmn[1],
