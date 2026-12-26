@@ -1,0 +1,13 @@
+[INF] Application started with async logging
+fil de travail : démarré, sinks : 2
+fichier : contient le message
+politique réglée : Block
+politiques : Drop_Oldest, Drop_Newest, Block
+1000 messages émis, 1000 reçus par le sink
+après l'arrêt : fil arrêté, messages reçus 1
+le fil de travail ne tourne pas : des messages risquent d'être perdus
+file : 0 sur 200 (0 %)
+taille maximale changée : 500
+intervalle changé : 250 ms
+capturés : 1, texte : Async message 42
+créé : taille 8192, intervalle 1000 ms, démarré oui
