@@ -27,7 +27,11 @@
 //   NK_TRANSCRIPTION_URL     | transcription.adresse    l'adresse du service (http://127.0.0.1:11489 par défaut)
 //   NK_TRANSCRIPTION_COMMAND | transcription.commande   la ligne qui le lance quand il ne répond pas (rien par défaut).
 //     EnsureRunning() la lance DÉTACHÉE, sans console : le service survit à l'application et sert les suivantes,
-//     comme `NKIa servir` (NkConverseService.h). Le modèle reste chargé tant qu'il vit.
+//     comme `NKIa servir` (NkConverseService.h). Le modèle reste chargé tant qu'il vit. C'est la voie du PROCESSEUR.
+//   NK_TRANSCRIPTION_COMMAND_CARD | transcription.commande.carte  (26/12/2026) la ligne qui le lance sur la CARTE ;
+//   NK_TRANSCRIPTION_CARD_MB      | transcription.carte.mo        la mémoire libre qu'il lui faut (1800 Mo par défaut).
+//     La carte est essayée d'abord si elle a la place ; sinon, ou si son service meurt au chargement, le processeur,
+//     sans erreur pour l'utilisateur (NkConverseLocalService.h ; LaunchNote() dit pourquoi).
 //
 // LE WAV est vérifié AVANT l'envoi (RIFF, WAVE, un bloc fmt PCM ou flottant, un bloc data non vide) : un fichier qui
 // n'en est pas un rend une erreur NOMMÉE et ne part pas. Le service ramène lui-même tout WAV à 16 kHz mono.
@@ -35,12 +39,14 @@
 // Contre-épreuves (NK_TRANSCRIPTION_MUTATION) : entete-wav (les 12 premiers octets envoyés sont mis à zéro),
 // champ-fichier (le WAV part sous le nom « audio »), cle-texte (la réponse est lue sous la clé « texte »),
 // sans-verification (le WAV n'est pas vérifié avant l'envoi), distant-ouvert (la garde de l'adresse laisse tout
-// passer) ; chacune doit faire rougir tests/test_transcription.cpp ou le banc de mesure.
+// passer), repli-ignore et repli-mort (voir NkConverseLocalService.h) ; chacune doit faire rougir
+// tests/test_transcription.cpp ou le banc de mesure.
 // -----------------------------------------------------------------------------
 
 // NkConverseTransport.h D'ABORD : il tire NkConverse.h, qui tient l'ordre winsock2.h puis windows.h pour tout le module.
 #include "NKConverse/NkConverseTransport.h"
 #include "NKConverse/NkConverseJson.h"
+#include "NKConverse/NkConverseLocalService.h"
 #include "NKConverse/NkConverseMagasin.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
@@ -120,29 +126,13 @@ namespace nkentseu::converse {
 			body.Append(value);
 			body.Append("\r\n");
 		}
-		/// L'hôte de l'adresse (« http://127.0.0.1:11489/x » -> « 127.0.0.1 », « http://[::1]:5/ » -> « ::1 »).
-		inline NkString Host(const NkString &url) {
-			NkString::SizeType p = url.Find("://");
-			p = (p == NkString::npos) ? 0u : p + 3u;
-			if (p < url.Length() && url[p] == '[') {
-				const NkString::SizeType f = url.Find("]", p);
-				return f == NkString::npos ? NkString() : url.SubStr(p + 1u, f - p - 1u);
-			}
-			NkString::SizeType e = p;
-			while (e < url.Length() && url[e] != ':' && url[e] != '/')
-				++e;
-			NkString h = url.SubStr(p, e - p);
-			h.ToLower();
-			return h;
-		}
+		// (26/12/2026, lot 2) L'hôte, la garde de l'adresse et le réglage vivent désormais dans NkConverseLocalService.h,
+		// partagés avec la voix ; ces deux noms restent pour les appelants d'avant (le banc).
 		inline bool IsLoopback(const NkString &url) {
-			const NkString h = Host(url);
-			return h == "127.0.0.1" || h == "localhost" || h == "::1";
+			return localservicedetail::IsLoopback(url);
 		}
-		/// Le réglage : la variable d'environnement, sinon la clé de reglages.txt.
 		inline NkString Setting(const char *envName, const char *key) {
-			const NkString e = magasindetail::Env(envName);
-			return e.Empty() ? NkIaReglageMagasin(key) : e;
+			return localservicedetail::Setting(envName, key);
 		}
 	} // namespace transcriptiondetail
 
@@ -207,137 +197,77 @@ namespace nkentseu::converse {
 	/// entre deux transcriptions (le service, lui, garde le modèle chargé).
 	class NkTranscriptionClient {
 		public:
-			NkTranscriptionClient() {
-				const NkString a = transcriptiondetail::Setting("NK_TRANSCRIPTION_URL", "transcription.adresse");
-				mAddress = a.Empty() ? DefaultAddress() : a;
-				mCommand = transcriptiondetail::Setting("NK_TRANSCRIPTION_COMMAND", "transcription.commande");
-				const NkString d = transcriptiondetail::Setting("NK_TRANSCRIPTION_REMOTE", "transcription.distant");
-				mRemote = d == "1" || d == "oui" || d == "yes";
+			/// Les réglages : NK_TRANSCRIPTION_URL | transcription.adresse ; NK_TRANSCRIPTION_COMMAND | transcription.commande
+			/// (le PROCESSEUR, toujours la voie de repli) ; NK_TRANSCRIPTION_COMMAND_CARD | transcription.commande.carte et
+			/// NK_TRANSCRIPTION_CARD_MB | transcription.carte.mo (la CARTE et la mémoire libre qu'il lui faut, 1800 Mo par
+			/// défaut) ; NK_TRANSCRIPTION_REMOTE | transcription.distant.
+			NkTranscriptionClient() : mService(Names()) {
+				using localservicedetail::Setting;
+				const NkString a = Setting("NK_TRANSCRIPTION_URL", "transcription.adresse");
+				mService.SetAddress(a.Empty() ? DefaultAddress() : a);
+				mService.SetLaunchCommand(Setting("NK_TRANSCRIPTION_COMMAND", "transcription.commande"));
+				const NkString mb = Setting("NK_TRANSCRIPTION_CARD_MB", "transcription.carte.mo");
+				mService.SetCardCommand(Setting("NK_TRANSCRIPTION_COMMAND_CARD", "transcription.commande.carte"),
+										mb.Empty() ? 1800u : localservicedetail::Digits(mb));
+				mService.AllowRemote(localservicedetail::Yes(Setting("NK_TRANSCRIPTION_REMOTE", "transcription.distant")));
 			}
 
+			static NkLocalServiceNames Names() {
+				NkLocalServiceNames n;
+				n.what = "le service de transcription";
+				n.commandEnv = "NK_TRANSCRIPTION_COMMAND";
+				n.commandKey = "transcription.commande";
+				n.remoteEnv = "NK_TRANSCRIPTION_REMOTE";
+				n.remoteKey = "transcription.distant";
+				n.mutationEnv = "NK_TRANSCRIPTION_MUTATION";
+				return n;
+			}
 			static NkString DefaultAddress() {
 				return NkString::Format("http://127.0.0.1:%u", static_cast<unsigned>(NK_TRANSCRIPTION_PORT));
 			}
 			void SetAddress(const NkString &url) {
-				mAddress = url;
-				while (mAddress.Length() && mAddress[mAddress.Length() - 1] == '/')
-					mAddress.PopBack();
+				mService.SetAddress(url);
 			}
 			const NkString &Address() const {
-				return mAddress;
+				return mService.Address();
 			}
+			/// La commande du processeur (la voie de repli).
 			void SetLaunchCommand(const NkString &command) {
-				mCommand = command;
+				mService.SetLaunchCommand(command);
 			}
 			const NkString &LaunchCommand() const {
-				return mCommand;
+				return mService.LaunchCommand();
+			}
+			/// La commande de la carte et la mémoire libre qu'il lui faut ; vide : jamais la carte.
+			void SetCardCommand(const NkString &command, uint32 needMb) {
+				mService.SetCardCommand(command, needMb);
 			}
 			void AllowRemote(bool yes) {
-				mRemote = yes;
+				mService.AllowRemote(yes);
 			}
 			/// Le pid du service que CE client a lancé (0 : aucun). Seul ce pid peut être arrêté par celui qui l'a lancé.
 			uint32 LaunchedProcessId() const {
-				return mPid;
+				return mService.LaunchedProcessId();
+			}
+			bool LaunchedOnCard() const {
+				return mService.LaunchedOnCard();
+			}
+			/// Ce qui a été lancé et pourquoi (carte, ou processeur et la raison).
+			const NkString &LaunchNote() const {
+				return mService.LaunchNote();
 			}
 
 			/// Le service répond-il, modèle chargé ? `status` reçoit le statut HTTP (503 : il charge encore ; 0 : personne).
 			bool IsReady(NkString *error = nullptr, uint32 *status = nullptr) const {
-				NkString why;
-				if (!AddressAllowed(why)) {
-					if (error)
-						*error = why;
-					if (status)
-						*status = 0u;
-					return false;
-				}
-				NkRequeteHttpIA rq;
-				rq.post = false;
-				rq.url = mAddress + "/health";
-				rq.delaiMs = 3000u;
-				NkResultatHttpIA res;
-				(void)NkHttpIA(rq, res);
-				if (status)
-					*status = res.statut;
-				if (res.statut == 200u && res.corps.Find("ok") != NkString::npos)
-					return true;
-				if (error)
-					*error = res.statut == 0u ? NkString("le service de transcription ne répond pas sur ") + mAddress
-											  : NkString::Format("le service de transcription répond %u sur /health",
-																 static_cast<unsigned>(res.statut));
-				return false;
+				return mService.IsReady(error, status);
 			}
 
-			/// Le service répond, ou il est lancé (la commande réglée) puis attendu `waitMs` au plus. Rend false, NOMMÉ,
-			/// s'il ne répond pas et qu'aucune commande ne le lance, si la commande échoue ou si le service lancé meurt.
+			/// Le service répond, ou il est lancé (la carte si elle a la place, sinon le processeur ; le processeur aussi si
+			/// le service de la carte meurt) puis attendu `waitMs` au plus. Rend false, NOMMÉ, si aucune voie ne répond.
+			/// (26/12/2026, lot 2) Le lancement d'avant, une seule commande, est DÉPLACÉ dans NkLocalService (même code,
+			/// même messages) : la voix s'en sert aussi.
 			bool EnsureRunning(NkString &error, uint32 waitMs = 120000u) {
-				uint32 status = 0u;
-				if (IsReady(&error, &status))
-					return true;
-				NkString why;
-				if (!AddressAllowed(why)) {
-					error = why;
-					return false;
-				}
-				const bool alive = status != 0u; // il répond déjà, mais charge encore son modèle : on ne lance rien
-				if (!alive && mCommand.Empty()) {
-					error = NkString("le service de transcription ne répond pas sur ") + mAddress +
-							" et aucune commande ne le lance (NK_TRANSCRIPTION_COMMAND, ou transcription.commande dans reglages.txt)";
-					return false;
-				}
-#if defined(_WIN32)
-				HANDLE child = nullptr;
-				if (!alive) {
-					const int n = MultiByteToWideChar(CP_UTF8, 0, mCommand.CStr(), -1, nullptr, 0);
-					if (n <= 0) {
-						error = NkString("commande du service illisible");
-						return false;
-					}
-					wchar_t *w = new wchar_t[static_cast<usize>(n)];
-					(void)MultiByteToWideChar(CP_UTF8, 0, mCommand.CStr(), -1, w, n);
-					STARTUPINFOW si{};
-					si.cb = sizeof(si);
-					PROCESS_INFORMATION pi{};
-					// DÉTACHÉ et sans console : le service survit à l'application, comme NKIa servir.
-					const BOOL ok = CreateProcessW(nullptr, w, nullptr, nullptr, FALSE,
-												   CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP, nullptr, nullptr, &si, &pi);
-					delete[] w;
-					if (!ok) {
-						error = NkString("le service de transcription n'a pas pu être lancé : ") + mCommand;
-						return false;
-					}
-					CloseHandle(pi.hThread);
-					child = pi.hProcess;
-					mPid = static_cast<uint32>(pi.dwProcessId);
-				}
-				NkChrono clock;
-				bool ready = false;
-				NkString last;
-				while (clock.Elapsed().ToSeconds() * 1000.0 < static_cast<float64>(waitMs)) {
-					if (IsReady(&last)) {
-						ready = true;
-						break;
-					}
-					if (child && WaitForSingleObject(child, 0) == WAIT_OBJECT_0) {
-						DWORD code = 0;
-						(void)GetExitCodeProcess(child, &code);
-						error = NkString::Format("le service de transcription lancé s'est arrêté seul (code %u) : ",
-												 static_cast<unsigned>(code)) + mCommand;
-						CloseHandle(child);
-						mPid = 0u;
-						return false;
-					}
-					NkChrono::Sleep(static_cast<int64>(200));
-				}
-				if (child)
-					CloseHandle(child);
-				if (!ready)
-					error = NkString::Format("le service de transcription ne répond toujours pas après %u ms : ",
-											 static_cast<unsigned>(waitMs)) + last;
-				return ready;
-#else
-				error = NkString("lancement du service de transcription : Windows seulement pour l'instant (lancez-le à la main)");
-				return false;
-#endif
+				return mService.EnsureRunning(error, waitMs);
 			}
 
 			/// Transcrit les octets d'un fichier WAV. `out.ok` dit si un texte est revenu (il peut être VIDE : le service
@@ -390,7 +320,7 @@ namespace nkentseu::converse {
 
 				NkRequeteHttpIA http;
 				http.post = true;
-				http.url = mAddress + "/inference";
+				http.url = mService.Address() + "/inference";
 				http.corps = body;
 				http.delaiMs = rq.timeoutMs;
 				http.entetes.PushBack({NkString("Content-Type"), NkString("multipart/form-data; boundary=") + boundary});
@@ -399,7 +329,7 @@ namespace nkentseu::converse {
 				out.status = res.statut;
 				out.elapsedSeconds = clock.Elapsed().ToSeconds();
 				if (res.statut == 0u) {
-					out.error = NkString("le service de transcription ne répond pas sur ") + mAddress +
+					out.error = NkString("le service de transcription ne répond pas sur ") + mService.Address() +
 								(res.erreur.Empty() ? NkString() : NkString(" : ") + res.erreur);
 					return false;
 				}
@@ -447,17 +377,11 @@ namespace nkentseu::converse {
 			}
 
 		private:
-			NkString mAddress;
-			NkString mCommand;
-			bool mRemote = false;
-			uint32 mPid = 0u;
+			// (26/12/2026, lot 2) L'adresse, les commandes, la garde de l'adresse et le pid lancé : dans NkLocalService.
+			NkLocalService mService;
 
 			bool AddressAllowed(NkString &error) const {
-				if (mRemote || transcriptiondetail::IsLoopback(mAddress) || transcriptiondetail::Mutation("distant-ouvert"))
-					return true;
-				error = NkString("adresse refusée : la voix ne quitte pas la machine (") + mAddress +
-						") ; une autre machine exige NK_TRANSCRIPTION_REMOTE=1 ou transcription.distant = 1";
-				return false;
+				return mService.AddressAllowed(error);
 			}
 	};
 

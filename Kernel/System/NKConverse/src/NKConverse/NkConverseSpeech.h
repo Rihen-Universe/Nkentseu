@@ -1,0 +1,214 @@
+#pragma once
+// -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @File    Kernel/System/NKConverse/src/NKConverse/NkConverseSpeech.h
+// @Brief   LA VOIX D'EMPRUNT : un texte part vers un service LOCAL de synthèse (127.0.0.1), un WAV revient.
+// @License Proprietary - All Rights Reserved (see LICENSE)
+//
+// (26/12/2026) Chantier « parler à nos agents à la voix », lot 2 (VOIX_POUR_NOS_AGENTS.md) : la réponse ÉCRITE de
+// l'agent redevient parole en local. Aucun modèle de langue ici : le texte part tel que l'agent l'a écrit.
+//
+// LE SERVICE : tout programme qui parle le protocole « audio/speech » compatible OpenAI, servi en LOCAL :
+//   GET  /health            {"status":"ok"} quand la voix est chargée
+//   POST /v1/audio/speech   {"model","input","voice","response_format":"wav","speed","language"} -> le WAV
+//                           (400 et {"error":{"message":"..."}} sinon)
+// Port 11490 par défaut (oreilles : 11489, NKIa servir : 11488). Ce module n'embarque AUCUNE voix : le jour où la
+// nôtre existe (NKTTSTrain, TAIM), elle prend ce protocole et rien ne change chez les applications.
+//
+// LES RÉGLAGES (l'environnement d'abord, puis `<magasin de l'utilisateur>/reglages.txt`, hors du dépôt) :
+//   NK_SPEECH_URL          | voix.adresse          l'adresse (http://127.0.0.1:11490 par défaut)
+//   NK_SPEECH_COMMAND      | voix.commande         la ligne qui lance le service sur le PROCESSEUR
+//   NK_SPEECH_COMMAND_CARD | voix.commande.carte   la ligne qui le lance sur la CARTE ; NK_SPEECH_CARD_MB | voix.carte.mo
+//   NK_SPEECH_VOICE        | voix.voix             la voix par défaut (le service choisit sinon)
+//   NK_SPEECH_REMOTE       | voix.distant          1 : une autre machine est permise (sinon : refusée, nommée)
+//   Le lancement, la carte et son repli : NkConverseLocalService.h (le même chemin que les oreilles).
+//
+// LE WAV REVENU est vérifié (NkWavInspect) : une réponse qui n'en est pas un rend une erreur NOMMÉE, jamais un son.
+//
+// Contre-épreuves (NK_SPEECH_MUTATION) : champ-texte (le texte part sous la clé « text » au lieu de « input »),
+// sans-verification (la réponse n'est pas vérifiée), distant-ouvert, repli-ignore, repli-mort ; chacune doit faire
+// rougir tests/test_transcription.cpp ou le banc de mesure.
+// -----------------------------------------------------------------------------
+
+// NkConverseTransport.h D'ABORD : il tire NkConverse.h, qui tient l'ordre winsock2.h puis windows.h pour tout le module.
+#include "NKConverse/NkConverseTransport.h"
+#include "NKConverse/NkConverseJson.h"
+#include "NKConverse/NkConverseLocalService.h"
+#include "NKConverse/NkConverseTranscription.h"
+#include "NKContainers/Sequential/NkVector.h"
+#include "NKContainers/String/NkString.h"
+#include "NKFileSystem/NkFile.h"
+#include "NKTime/NkChrono.h"
+
+namespace nkentseu::converse {
+
+	/// Le port de notre voix (oreilles : 11489).
+	constexpr uint16 NK_SPEECH_PORT = 11490u;
+
+	struct NkSpeechRequest {
+			NkString text;	   ///< ce que l'agent a écrit, tel quel
+			NkString voice;	   ///< vide : la voix réglée, sinon celle du service
+			NkString language; ///< fr, en... ; vide : le service la déduit de la voix
+			float32 speed = 1.0f;
+			uint32 timeoutMs = 300000u;
+	};
+
+	struct NkSpeechResult {
+			bool ok = false;
+			NkVector<uint8> wav; ///< le WAV ENTIER, tel que le service l'a rendu
+			NkWavInfo info;		 ///< son en-tête lu (durée, fréquence)
+			uint32 status = 0u;	 ///< le statut HTTP ; 0 = personne n'a répondu
+			NkString error;		 ///< ce qui a manqué, NOMMÉ ; vide quand `ok`
+			float64 elapsedSeconds = 0.0; ///< l'aller-retour entier, vu du client
+	};
+
+	/// LE CLIENT DE LA VOIX : le texte part, le WAV revient, vérifié. Un objet par application suffit.
+	class NkSpeechClient {
+		public:
+			NkSpeechClient() : mService(Names()) {
+				using localservicedetail::Setting;
+				const NkString a = Setting("NK_SPEECH_URL", "voix.adresse");
+				mService.SetAddress(a.Empty() ? DefaultAddress() : a);
+				mService.SetLaunchCommand(Setting("NK_SPEECH_COMMAND", "voix.commande"));
+				const NkString mb = Setting("NK_SPEECH_CARD_MB", "voix.carte.mo");
+				mService.SetCardCommand(Setting("NK_SPEECH_COMMAND_CARD", "voix.commande.carte"),
+										mb.Empty() ? 1000u : localservicedetail::Digits(mb));
+				mService.AllowRemote(localservicedetail::Yes(Setting("NK_SPEECH_REMOTE", "voix.distant")));
+				mVoice = Setting("NK_SPEECH_VOICE", "voix.voix");
+			}
+
+			static NkLocalServiceNames Names() {
+				NkLocalServiceNames n;
+				n.what = "le service de voix";
+				n.commandEnv = "NK_SPEECH_COMMAND";
+				n.commandKey = "voix.commande";
+				n.remoteEnv = "NK_SPEECH_REMOTE";
+				n.remoteKey = "voix.distant";
+				n.mutationEnv = "NK_SPEECH_MUTATION";
+				return n;
+			}
+			static NkString DefaultAddress() {
+				return NkString::Format("http://127.0.0.1:%u", static_cast<unsigned>(NK_SPEECH_PORT));
+			}
+			void SetAddress(const NkString &url) {
+				mService.SetAddress(url);
+			}
+			const NkString &Address() const {
+				return mService.Address();
+			}
+			void SetLaunchCommand(const NkString &command) {
+				mService.SetLaunchCommand(command);
+			}
+			void SetCardCommand(const NkString &command, uint32 needMb) {
+				mService.SetCardCommand(command, needMb);
+			}
+			void AllowRemote(bool yes) {
+				mService.AllowRemote(yes);
+			}
+			void SetDefaultVoice(const NkString &voice) {
+				mVoice = voice;
+			}
+			uint32 LaunchedProcessId() const {
+				return mService.LaunchedProcessId();
+			}
+			bool LaunchedOnCard() const {
+				return mService.LaunchedOnCard();
+			}
+			const NkString &LaunchNote() const {
+				return mService.LaunchNote();
+			}
+			bool IsReady(NkString *error = nullptr, uint32 *status = nullptr) const {
+				return mService.IsReady(error, status);
+			}
+			bool EnsureRunning(NkString &error, uint32 waitMs = 120000u) {
+				return mService.EnsureRunning(error, waitMs);
+			}
+
+			/// Fait dire `rq.text`. `out.ok` : un WAV vérifié est revenu. Rien ne part si le texte est vide ou si
+			/// l'adresse n'est pas locale.
+			bool Synthesize(const NkSpeechRequest &rq, NkSpeechResult &out) const {
+				out = NkSpeechResult();
+				NkChrono clock;
+				if (!mService.AddressAllowed(out.error))
+					return false;
+				if (magasindetail::Rogner(rq.text).Empty()) {
+					out.error = NkString("texte vide : rien à dire");
+					return false;
+				}
+				NkString body("{\"model\":\"kokoro\",\"");
+				body.Append(mService.Mutation("champ-texte") ? "text" : "input");
+				body.Append("\":");
+				NkJsonChaine(rq.text, body);
+				const NkString voice = rq.voice.Empty() ? mVoice : rq.voice;
+				if (!voice.Empty()) {
+					body.Append(",\"voice\":");
+					NkJsonChaine(voice, body);
+				}
+				if (!rq.language.Empty()) {
+					body.Append(",\"language\":");
+					NkJsonChaine(rq.language, body);
+				}
+				body.Append(NkString::Format(",\"response_format\":\"wav\",\"speed\":%.2f}", static_cast<double>(rq.speed)));
+
+				NkRequeteHttpIA http;
+				http.post = true;
+				http.url = mService.Address() + "/v1/audio/speech";
+				http.corps = body; // Content-Type: application/json, posé par le transport
+				http.delaiMs = rq.timeoutMs;
+				NkResultatHttpIA res;
+				(void)NkHttpIA(http, res);
+				out.status = res.statut;
+				out.elapsedSeconds = clock.Elapsed().ToSeconds();
+				if (res.statut == 0u) {
+					out.error = NkString("le service de voix ne répond pas sur ") + mService.Address() +
+								(res.erreur.Empty() ? NkString() : NkString(" : ") + res.erreur);
+					return false;
+				}
+				if (res.statut != 200u) {
+					NkJsonDoc doc;
+					NkString said;
+					if (doc.Lire(res.corps)) {
+						said = doc.TexteDe(doc.Racine(), "error.message");
+						if (said.Empty())
+							said = doc.TexteDe(doc.Racine(), "error");
+					}
+					out.error = NkString::Format("le service de voix a refusé (%u) : ", static_cast<unsigned>(res.statut)) +
+								(said.Empty() ? res.corps.SubStr(0, 200) : said);
+					return false;
+				}
+				const uint8 *bytes = reinterpret_cast<const uint8 *>(res.corps.CStr());
+				const usize n = static_cast<usize>(res.corps.Length());
+				NkString why;
+				if (!NkWavInspect(bytes, n, out.info, why) && !mService.Mutation("sans-verification")) {
+					out.error = NkString("la réponse du service de voix n'est pas un WAV : ") + why;
+					return false;
+				}
+				out.wav.Reserve(n);
+				for (usize i = 0; i < n; ++i)
+					out.wav.PushBack(bytes[i]);
+				out.ok = true;
+				return true;
+			}
+
+			/// Fait dire `rq.text` et écrit le WAV dans `path` (seulement s'il est vérifié).
+			bool SynthesizeToFile(const NkSpeechRequest &rq, const char *path, NkSpeechResult &out) const {
+				if (!Synthesize(rq, out))
+					return false;
+				NkVector<nk_uint8> copy;
+				copy.Reserve(out.wav.Size());
+				for (usize i = 0; i < out.wav.Size(); ++i)
+					copy.PushBack(static_cast<nk_uint8>(out.wav[i]));
+				if (!path || !*path || !NkFile::WriteAllBytes(path, copy)) {
+					out.ok = false;
+					out.error = NkString("WAV non écrit : ") + (path ? path : "");
+					return false;
+				}
+				return true;
+			}
+
+		private:
+			NkLocalService mService;
+			NkString mVoice;
+	};
+
+} // namespace nkentseu::converse

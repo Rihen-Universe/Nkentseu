@@ -16,6 +16,7 @@
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 #include "NKConverse/NkConverseTranscription.h"
+#include "NKConverse/NkConverseSpeech.h"
 #include "NKCore/NkAtomic.h"
 #include "NKFileSystem/NkDirectory.h"
 #include "NKFileSystem/NkPath.h"
@@ -105,8 +106,10 @@ namespace {
 		public:
 			/// Deux segments, comme le vrai service les rend (un par ligne, chacun précédé d'une espace).
 			NkString reply = NkString(" Bonjour Ilyana,\n lance la construction.\n");
-			uint32 forcedStatus = 0u; ///< non nul : /inference répond ce statut et `forcedBody`
+			uint32 forcedStatus = 0u; ///< non nul : /inference et /v1/audio/speech répondent ce statut et `forcedBody`
 			NkString forcedBody;
+			NkString forcedType = NkString("application/json");
+			NkString speechWav; ///< (lot 2) les octets que /v1/audio/speech rend
 
 			~FakeEars() {
 				Stop();
@@ -165,6 +168,14 @@ namespace {
 				threading::NkLockGuard g(mLock);
 				return mContentType;
 			}
+			uint32 SpeechPosts() {
+				threading::NkLockGuard g(mLock);
+				return mSpeechPosts;
+			}
+			NkString LastSpeechBody() {
+				threading::NkLockGuard g(mLock);
+				return mSpeechBody;
+			}
 			/// Sert jusqu'à l'arrêt, ou `deadlineSeconds` (> 0) au plus.
 			void Loop(float64 deadlineSeconds) {
 				NkChrono clock;
@@ -193,15 +204,17 @@ namespace {
 			NkString mFile;
 			NkString mLanguage;
 			NkString mContentType;
+			uint32 mSpeechPosts = 0u;
+			NkString mSpeechBody;
 
 			static void Send(net::NkSocket &s, const NkString &t) {
 				if (!t.Empty())
 					(void)s.Send(t.CStr(), static_cast<uint32>(t.Length()));
 			}
-			static void Answer(net::NkSocket &s, uint32 status, const NkString &body) {
-				Send(s, NkString::Format("HTTP/1.1 %u %s\r\nContent-Type: application/json\r\nContent-Length: %u\r\n"
+			static void Answer(net::NkSocket &s, uint32 status, const NkString &body, const char *type = "application/json") {
+				Send(s, NkString::Format("HTTP/1.1 %u %s\r\nContent-Type: %s\r\nContent-Length: %u\r\n"
 										 "Connection: close\r\n\r\n",
-										 static_cast<unsigned>(status), status == 200u ? "OK" : "Error",
+										 static_cast<unsigned>(status), status == 200u ? "OK" : "Error", type,
 										 static_cast<unsigned>(body.Length())));
 				Send(s, body);
 			}
@@ -243,6 +256,27 @@ namespace {
 				if (method == "GET" && path == "/stop") {
 					Answer(s, 200u, NkString("{\"status\":\"stopped\"}"));
 					mStop.Store(true);
+					return;
+				}
+				// (26/12/2026, lot 2) LA VOIX : POST /v1/audio/speech (JSON) -> un WAV, comme le vrai service.
+				if (method == "POST" && path == "/v1/audio/speech") {
+					NkJsonDoc d;
+					const bool json = d.Lire(body);
+					const NkString input = json ? d.TexteDe(d.Racine(), "input") : NkString();
+					{
+						threading::NkLockGuard g(mLock);
+						++mSpeechPosts;
+						mSpeechBody = body;
+					}
+					if (forcedStatus != 0u) {
+						Answer(s, forcedStatus, forcedBody, forcedType.CStr());
+						return;
+					}
+					if (input.Empty()) {
+						Answer(s, 400u, NkString("{\"error\":{\"message\":\"input is required\"}}"));
+						return;
+					}
+					Answer(s, 200u, speechWav, "audio/wav");
 					return;
 				}
 				if (!(method == "POST" && path == "/inference")) {
@@ -384,6 +418,17 @@ namespace {
 					return;
 				if (v[0] == 'b')
 					ExitProcess(4u);
+				// (26/12/2026, la carte avec repli) Le RÔLE vient de la ligne de commande (deux commandes, un même banc) :
+				// « --role=carte » répond « carte <pid> » ; « --role=meurt » meurt au « chargement » (code 6), comme un
+				// service de la carte que le pilote refuse.
+				const char *line = GetCommandLineA();
+				bool card = false;
+				for (const char *p = line; p && *p; ++p) {
+					if (Starts(p, "--role=meurt"))
+						ExitProcess(6u);
+					if (Starts(p, "--role=carte"))
+						card = true;
+				}
 				const unsigned port = Digits(v);
 				WSADATA wd;
 				if (port == 0u || port > 65535u || WSAStartup(MAKEWORD(2, 2), &wd) != 0)
@@ -399,7 +444,7 @@ namespace {
 					ExitProcess(5u);
 				static char buf[65536];
 				char body[96];
-				int bn = Put(body, 0, "{\"text\":\" enfant ");
+				int bn = Put(body, 0, card ? "{\"text\":\" carte " : "{\"text\":\" enfant ");
 				bn = PutU(body, bn, static_cast<unsigned>(GetCurrentProcessId()));
 				bn = Put(body, bn, "\\n\"}");
 				body[bn] = 0;
@@ -675,6 +720,218 @@ TEST_CASE(NKConverseTranscription, EnsureRunningLaunchesDetachedService) {
 }
 #endif
 
+#if defined(_WIN32)
+namespace {
+	/// Arrête, par /stop, l'enfant que CE banc a lancé (son pid), et attend qu'il soit sorti (le port redevient libre).
+	bool StopChild(const NkString &address, uint32 pid) {
+		HANDLE h = pid ? OpenProcess(SYNCHRONIZE, FALSE, static_cast<DWORD>(pid)) : nullptr;
+		NkRequeteHttpIA stop;
+		stop.post = false;
+		stop.url = address + "/stop";
+		stop.delaiMs = 3000u;
+		NkResultatHttpIA sr;
+		(void)NkHttpIA(stop, sr);
+		const bool ended = h && WaitForSingleObject(h, 10000u) == WAIT_OBJECT_0;
+		if (h)
+			CloseHandle(h);
+		return ended;
+	}
+} // namespace
+
+// ── LA CARTE D'ABORD, LE PROCESSEUR EN REPLI (26/12/2026, décision du coordinateur) ─────────────────────────────
+// La mémoire libre de la carte est SIMULÉE (NK_CARD_FREE_MB) ; les deux « services » sont ce banc relancé, son rôle
+// dans la ligne de commande (« --role=carte » répond « carte <pid> », « --role=meurt » meurt au chargement).
+TEST_CASE(NKConverseTranscription, CardFirstThenProcessorFallback) {
+	uint16 port = 0u;
+	{
+		FakeEars probe;
+		ASSERT_TRUE(probe.Listen(39600u));
+		port = probe.Port();
+	}
+	char exe[MAX_PATH] = {0};
+	ASSERT_TRUE(GetModuleFileNameA(nullptr, exe, MAX_PATH) > 0);
+	const NkString cpu = NkString("\"") + exe + "\"";
+	const NkString card = NkString("\"") + exe + "\" --role=carte";
+	const NkString dying = NkString("\"") + exe + "\" --role=meurt";
+	const NkString address = NkString::Format("http://127.0.0.1:%u", static_cast<unsigned>(port));
+	env::SetEnvVar("NK_TRANSCRIPTION_FAKE_CHILD", NkString::Format("%u", static_cast<unsigned>(port)).CStr());
+	const NkVector<nk_uint8> w = MakeWav(16000u, 0.3);
+	NkTranscriptionRequest rq;
+
+	// 1. La carte a la place : le service part sur la carte.
+	env::SetEnvVar("NK_CARD_FREE_MB", "6000");
+	NkTranscriptionClient a;
+	a.SetAddress(address);
+	a.SetLaunchCommand(cpu);
+	a.SetCardCommand(card, 1800u);
+	NkString e;
+	const bool upA = a.EnsureRunning(e, 20000u);
+	NkTranscriptionResult ra;
+	const bool okA = upA && a.TranscribeWav(w.Data(), w.Size(), rq, ra);
+	const uint32 pidA = a.LaunchedProcessId();
+	const bool stopA = StopChild(address, pidA);
+
+	// 2. La carte est PLEINE (500 Mo pour 1800) : le processeur, sans erreur.
+	env::SetEnvVar("NK_CARD_FREE_MB", "500");
+	NkTranscriptionClient b;
+	b.SetAddress(address);
+	b.SetLaunchCommand(cpu);
+	b.SetCardCommand(card, 1800u);
+	NkString eb;
+	const bool upB = b.EnsureRunning(eb, 20000u);
+	NkTranscriptionResult rb;
+	const bool okB = upB && b.TranscribeWav(w.Data(), w.Size(), rq, rb);
+	const uint32 pidB = b.LaunchedProcessId();
+	const bool stopB = StopChild(address, pidB);
+
+	// 3. La carte a la place, mais son service MEURT au chargement : le processeur, sans erreur.
+	env::SetEnvVar("NK_CARD_FREE_MB", "6000");
+	NkTranscriptionClient c;
+	c.SetAddress(address);
+	c.SetLaunchCommand(cpu);
+	c.SetCardCommand(dying, 1800u);
+	NkString ec;
+	const bool upC = c.EnsureRunning(ec, 20000u);
+	NkTranscriptionResult rcx;
+	const bool okC = upC && c.TranscribeWav(w.Data(), w.Size(), rq, rcx);
+	const uint32 pidC = c.LaunchedProcessId();
+	const bool stopC = StopChild(address, pidC);
+
+	// 4. Carte pleine et AUCUNE commande processeur : une erreur nommée (rien à lancer).
+	env::SetEnvVar("NK_CARD_FREE_MB", "500");
+	NkTranscriptionClient d;
+	d.SetAddress(address);
+	d.SetLaunchCommand(NkString());
+	d.SetCardCommand(card, 1800u);
+	NkString ed;
+	const bool upD = d.EnsureRunning(ed, 5000u);
+	env::SetEnvVar("NK_CARD_FREE_MB", "");
+	env::SetEnvVar("NK_TRANSCRIPTION_FAKE_CHILD", "");
+
+	ASSERT_TRUE_MSG(okA, e.CStr());
+	ASSERT_TRUE(a.LaunchedOnCard());
+	ASSERT_TRUE(SameText(ra.text, NkString::Format("carte %u", static_cast<unsigned>(pidA))));
+	ASSERT_TRUE(a.LaunchNote().StartsWith("carte : 6000 Mo libres pour 1800"));
+	ASSERT_TRUE(stopA);
+	ASSERT_TRUE_MSG(okB, eb.CStr());
+	ASSERT_FALSE(b.LaunchedOnCard());
+	ASSERT_TRUE(SameText(rb.text, NkString::Format("enfant %u", static_cast<unsigned>(pidB))));
+	ASSERT_TRUE(b.LaunchNote().Find("carte pleine (500 Mo libres pour 1800)") != NkString::npos);
+	ASSERT_TRUE(stopB);
+	ASSERT_TRUE_MSG(okC, ec.CStr());
+	ASSERT_FALSE(c.LaunchedOnCard());
+	ASSERT_TRUE(SameText(rcx.text, NkString::Format("enfant %u", static_cast<unsigned>(pidC))));
+	ASSERT_TRUE(c.LaunchNote().Find("n'a pas tenu") != NkString::npos && c.LaunchNote().Find("code 6") != NkString::npos);
+	ASSERT_TRUE(stopC);
+	ASSERT_FALSE(upD);
+	ASSERT_TRUE(ed.Find("aucune commande processeur") != NkString::npos);
+	ASSERT_EQUAL(0u, d.LaunchedProcessId());
+}
+#endif
+
+// ── LA VOIX (lot 2) : le texte part tel quel, le WAV revient vérifié ──────────────────────────────────────────
+TEST_CASE(NKConverseTranscription, SpeechReturnsCheckedWav) {
+	FakeEars fake;
+	const NkVector<nk_uint8> w = MakeWav(24000u, 0.75);
+	fake.speechWav = NkString(reinterpret_cast<const char *>(w.Data()), static_cast<NkString::SizeType>(w.Size()));
+	ASSERT_TRUE(fake.Start(39660u));
+	NkSpeechClient c;
+	c.SetAddress(fake.Address());
+	c.SetLaunchCommand(NkString());
+	NkSpeechRequest rq;
+	rq.text = NkString("Bonjour, je suis Ilyana. « Prête » ?");
+	rq.voice = NkString("ff_siwis");
+	rq.language = NkString("fr");
+	NkSpeechResult r;
+	const bool ok = c.Synthesize(rq, r);
+	ASSERT_TRUE_MSG(ok, r.error.CStr());
+	ASSERT_EQUAL(200u, r.status);
+	ASSERT_EQUAL(static_cast<uint32>(w.Size()), static_cast<uint32>(r.wav.Size()));
+	bool same = r.wav.Size() == w.Size();
+	for (usize i = 0; same && i < w.Size(); ++i)
+		same = r.wav[i] == w[i];
+	ASSERT_TRUE(same); // les octets du WAV, zéros compris
+	ASSERT_EQUAL(24000u, r.info.sampleRate);
+	ASSERT_NEAR(0.75, r.info.seconds, 1e-9);
+	// Ce qui est parti : le texte TEL QUEL (guillemets et accents), sous « input », la voix, la langue.
+	NkJsonDoc d;
+	ASSERT_TRUE(d.Lire(fake.LastSpeechBody()));
+	ASSERT_TRUE(SameText(d.TexteDe(d.Racine(), "input"), rq.text));
+	ASSERT_TRUE(SameText(d.TexteDe(d.Racine(), "voice"), NkString("ff_siwis")));
+	ASSERT_TRUE(SameText(d.TexteDe(d.Racine(), "language"), NkString("fr")));
+	ASSERT_TRUE(SameText(d.TexteDe(d.Racine(), "response_format"), NkString("wav")));
+	// Vers un fichier : les mêmes octets.
+	const NkString f = Join(WorkDir(), "voix.wav");
+	NkSpeechResult r2;
+	ASSERT_TRUE(c.SynthesizeToFile(rq, f.CStr(), r2));
+	const NkVector<nk_uint8> back = NkFile::ReadAllBytes(f.CStr());
+	ASSERT_EQUAL(static_cast<uint32>(w.Size()), static_cast<uint32>(back.Size()));
+	ASSERT_EQUAL(2u, fake.SpeechPosts());
+	fake.Stop();
+}
+
+TEST_CASE(NKConverseTranscription, SpeechNamedErrorsNeverSound) {
+	FakeEars fake;
+	const NkVector<nk_uint8> w = MakeWav(24000u, 0.2);
+	fake.speechWav = NkString(reinterpret_cast<const char *>(w.Data()), static_cast<NkString::SizeType>(w.Size()));
+	ASSERT_TRUE(fake.Start(39660u));
+	NkSpeechClient c;
+	c.SetAddress(fake.Address());
+	c.SetLaunchCommand(NkString());
+	NkSpeechRequest rq;
+
+	// Un texte vide (ou de blancs) ne part pas.
+	rq.text = NkString("   \n ");
+	NkSpeechResult r1;
+	ASSERT_FALSE(c.Synthesize(rq, r1));
+	ASSERT_TRUE(r1.error.Find("texte vide") != NkString::npos);
+	ASSERT_EQUAL(0u, fake.SpeechPosts());
+
+	// Une réponse 200 qui n'est pas un WAV : erreur nommée, aucun son, aucun fichier.
+	rq.text = NkString("Bonjour.");
+	fake.forcedStatus = 200u;
+	fake.forcedType = NkString("audio/wav");
+	fake.forcedBody = NkString("ceci n'est pas un son");
+	NkSpeechResult r2;
+	const NkString f = Join(WorkDir(), "jamais.wav");
+	(void)NkFile::Delete(f.CStr());
+	ASSERT_FALSE(c.SynthesizeToFile(rq, f.CStr(), r2));
+	ASSERT_TRUE(r2.error.Find("pas un WAV") != NkString::npos);
+	ASSERT_EQUAL(0u, static_cast<uint32>(r2.wav.Size()));
+	ASSERT_FALSE(NkFile::Exists(f.CStr()));
+
+	// Le service refuse (400, format d'OpenAI) : son message est rendu.
+	fake.forcedStatus = 400u;
+	fake.forcedType = NkString("application/json");
+	fake.forcedBody = NkString("{\"error\":{\"message\":\"voice not found\"}}");
+	NkSpeechResult r3;
+	ASSERT_FALSE(c.Synthesize(rq, r3));
+	ASSERT_EQUAL(400u, r3.status);
+	ASSERT_TRUE(r3.error.Find("voice not found") != NkString::npos);
+	fake.forcedStatus = 0u;
+
+	// Personne n'écoute.
+	const NkString address = fake.Address();
+	fake.Stop();
+	NkSpeechClient gone;
+	gone.SetAddress(address);
+	gone.SetLaunchCommand(NkString());
+	NkSpeechResult r4;
+	ASSERT_FALSE(gone.Synthesize(rq, r4));
+	ASSERT_TRUE(r4.error.Find("ne répond pas") != NkString::npos);
+	NkString e;
+	ASSERT_FALSE(gone.EnsureRunning(e, 2000u));
+	ASSERT_TRUE(e.Find("NK_SPEECH_COMMAND") != NkString::npos);
+
+	// La voix ne part pas vers une autre machine.
+	NkSpeechClient remote;
+	remote.AllowRemote(false);
+	remote.SetAddress(NkString("http://0.0.0.0:11490"));
+	NkSpeechResult r5;
+	ASSERT_FALSE(remote.Synthesize(rq, r5));
+	ASSERT_TRUE(r5.error.Find("adresse refusée") != NkString::npos);
+}
+
 // ── LA MESURE, conduite de dehors (un script de mesure, hors du dépôt) ─────────────
 // NK_TRANSCRIPTION_SET : un fichier « id<TAB>chemin.wav<TAB>langue » par ligne ; NK_TRANSCRIPTION_OUT : le résultat,
 // « id<TAB>ok<TAB>secondes de son<TAB>secondes de calcul<TAB>texte ou erreur ». Sans eux, ce cas ne fait rien : le
@@ -718,6 +975,59 @@ TEST_CASE(NKConverseTranscription, MeasureSet) {
 		out.Append(said);
 		out.Append("\n");
 		ASSERT_TRUE(NkFile::WriteAllText(outPath, out.CStr())); // à chaque ligne : une coupure garde ce qui est fait
+		++lines;
+	}
+	ASSERT_TRUE(lines > 0u);
+}
+
+// ── LA MESURE DE LA VOIX (lot 2), conduite de dehors ────────────────────────────────────────────────────────
+// NK_SPEECH_SET : « id<TAB>langue<TAB>voix<TAB>texte » par ligne ; NK_SPEECH_OUT_DIR : un dossier où chaque WAV
+// s'écrit (<id>.wav) avec l'index « index.tsv » (id, ok, secondes de son, secondes de calcul, erreur). Sans eux, rien.
+// L'intelligibilité se juge dehors : chaque WAV repasse par les OREILLES (le client d'au-dessus).
+TEST_CASE(NKConverseTranscription, SpeechMeasureSet) {
+	const char *set = env::GetEnvVar("NK_SPEECH_SET");
+	const char *dir = env::GetEnvVar("NK_SPEECH_OUT_DIR");
+	if (!set || !*set || !dir || !*dir)
+		return;
+	const NkString list = NkFile::ReadAllText(set);
+	ASSERT_FALSE(list.Empty());
+	NkDirectory::CreateRecursive(dir);
+	NkSpeechClient c;
+	NkString e;
+	ASSERT_TRUE_MSG(c.EnsureRunning(e, 600000u), e.CStr());
+	NkString index;
+	NkString::SizeType p = 0u;
+	uint32 lines = 0u;
+	while (p < list.Length()) {
+		NkString::SizeType f = list.Find("\n", p);
+		if (f == NkString::npos)
+			f = list.Length();
+		NkString line = list.SubStr(p, f - p);
+		p = f + 1u;
+		while (line.Length() && (line[line.Length() - 1] == '\r' || line[line.Length() - 1] == '\n'))
+			line.PopBack();
+		const NkString::SizeType t1 = line.Find("\t");
+		const NkString::SizeType t2 = t1 == NkString::npos ? NkString::npos : line.Find("\t", t1 + 1u);
+		const NkString::SizeType t3 = t2 == NkString::npos ? NkString::npos : line.Find("\t", t2 + 1u);
+		if (line.Empty() || t3 == NkString::npos)
+			continue;
+		NkSpeechRequest rq;
+		const NkString id = line.SubStr(0, t1);
+		rq.language = line.SubStr(t1 + 1u, t2 - t1 - 1u);
+		rq.voice = line.SubStr(t2 + 1u, t3 - t2 - 1u);
+		rq.text = line.SubStr(t3 + 1u);
+		NkSpeechResult r;
+		const NkString wav = Join(NkString(dir), (id + ".wav").CStr());
+		(void)c.SynthesizeToFile(rq, wav.CStr(), r);
+		NkString why = r.ok ? NkString() : r.error;
+		for (NkString::SizeType k = 0; k < why.Length(); ++k)
+			if (why[k] == '\t' || why[k] == '\n' || why[k] == '\r')
+				why[k] = ' ';
+		index.Append(id);
+		index.Append(NkString::Format("\t%d\t%.3f\t%.3f\t", r.ok ? 1 : 0, r.info.seconds, r.elapsedSeconds));
+		index.Append(why);
+		index.Append("\n");
+		ASSERT_TRUE(NkFile::WriteAllText(Join(NkString(dir), "index.tsv").CStr(), index.CStr()));
 		++lines;
 	}
 	ASSERT_TRUE(lines > 0u);
