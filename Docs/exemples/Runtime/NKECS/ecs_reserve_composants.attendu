@@ -1,0 +1,15 @@
+lignes rendues : 0 1 2
+copie en ligne 3 : 100 / 100
+taille 4, la capacité couvre la taille : oui
+SwapRemove(0) : l'ancienne ligne 3 est venue en 0
+ligne 0 = ancienne ligne 3 : 100 / 100
+taille après retrait : 3
+retirer la dernière ligne ne déplace rien : oui
+après MoveFrom, la source garde sa case : taille 1
+valeur déplacée : 50 / 100
+taille source 0, destination 1
+1000 composants mis à jour, premier 10, dernier 1009
+étiquettes : taille 2, capacité 0
+At rend nul pour une étiquette : oui
+après retrait : taille 1
+At rend une adresse pour Health : oui

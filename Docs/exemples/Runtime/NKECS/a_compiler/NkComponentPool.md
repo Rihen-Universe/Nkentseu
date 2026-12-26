@@ -6,6 +6,17 @@ Déplacés le 24/12/2026 depuis `Kernel/Runtime/NKECS/src/NKECS/Storage/NkCompon
 compilé : chaque bloc est un fragment, à vérifier avant usage (certains noms ont changé
 depuis). Les exemples compilés du module sont dans `Docs/exemples/Runtime/NKECS/`.
 
+**Compilés le 26/12/2026** : `Docs/exemples/Runtime/NKECS/ecs_reserve_composants.cpp` (sortie dans
+`ecs_reserve_composants.attendu`, zéro avertissement en `-Wall -Wextra`, trois courses identiques, avec contre-épreuves :
+retrait de la dernière ligne, étiquette sans adresse, composant ordinaire avec adresse). Corrections de la page d'après le
+vrai code : l'en-tête s'inclut par `NKECS/Storage/NkComponentPool.h` ; `printf` devient `NkPrintln`, `assert` est retiré ;
+`SwapRemove` rend l'ANCIENNE ligne de la valeur déplacée (ou `kSwapRemoveNoSwap`), pas « l'élément déplacé » ;
+`MoveFrom` ne retire pas la case source (l'exemple 2 le fait par `SwapRemove`). **Défaut du code trouvé et corrigé** : dans
+l'exemple 1, `PushCopy(h1)` copiait une source située DANS la réserve ; si la réserve est pleine, `Reserve` déplace les
+valeurs, détruit les anciennes et libère le tampon AVANT la lecture de `h1` (lecture de mémoire libérée). `PushCopy` et
+`PushMove` retrouvent maintenant leur source après la réallocation (banc `tests/test_pool_copie_interne.cpp`, rouge avant,
+vert après). Un composant non trivial doit aussi fournir `swap(a, b)` (appelé sans qualification par le registre).
+
 ## Lignes 440 à 595 de l'en-tête
 
 ```cpp
