@@ -1,5 +1,6 @@
 // toon.frag.nksl — NKRenderer — Toon/Cel-shading Fragment (VRAI dialecte NkSL).
 // (cle du cache) Revision des inclusions du 15/12/2026 : NkShadowAtlas.glsli (bande de fondu, biasParams.w), NkSondes.glsli.
+// (26/12/2026) ce nuanceur inclut maintenant NkSondes.glsli (la lumiere indirecte des aplats, SetToonIndirect).
 @location(0) in vec3 vWorldPos;
 @location(1) in vec3 vNormal;
 @location(2) in vec2 vUV;
@@ -14,6 +15,23 @@ uniform CameraUBO {
     float _p0, _p1, _p2;
     mat4  mirrorViewProj;
     vec4  reflectionFlags;
+    // (26/12/2026) LA LUMIERE INDIRECTE DES APLATS : le bloc s'etend jusqu'a la grille des sondes et aux
+    // drapeaux de la GI (NkSondes.glsli), exactement comme eausurface.frag.nksl (meme bloc que pbr.frag.nksl,
+    // le tampon PBRCamUBO de NkRender3D, deja lie a ce jeu pour tous les nuanceurs de materiau).
+    vec4  viewOpts;
+    vec4  iblColor;
+    vec4  fogColor;
+    vec4  fogParams;
+    vec4  _skyPad[24];
+    vec4  fogHeight;
+    vec4  voxelMin;
+    vec4  voxelMax;
+    vec4  sondeMin;
+    vec4  sondeMax;
+    mat4  ssrPadVue;
+    vec4  ssrPad1;
+    vec4  ssrPad2;
+    vec4  giDrapeaux;
 } uCam;
 
 @binding(set=1, binding=1)
@@ -81,7 +99,17 @@ uniform ToonUBO {
     vec4  dessin;
     vec4  encre;
     vec4  palette[8];
+    // (26/12/2026) LUMIERE INDIRECTE DES APLATS, en QUEUE (NkToonParams, 272 o ; SetToonIndirect) :
+    // .x = mode (0 aucun, 1 avant les bandes, 2 apres), .y = gain sur les sondes cuites,
+    // .z = niveau constant sans sondes, .w = reserve.
+    vec4  indirect;
 } uToon;
+
+// (26/12/2026) les sondes d'irradiance (NkSondes.glsli) : jeu 0, liaison 1, liees par NkRender3D pour tous
+// les nuanceurs de materiau (un volume vide de 1 texel tant qu'aucune cuisson ne le remplace). Lues dans la
+// seule branche a palette, en mode 1 ou 2, et seulement si sondeMax.w > 1,5 (des sondes sont posees).
+@binding(set=0, binding=1) uniform sampler3D tSondes;
+#include "Include/NkSondes.glsli"
 
 @binding(set=2, binding=3) uniform sampler2D tAlbedo;
 @binding(set=2, binding=4) uniform sampler2D tMatcap;
@@ -234,13 +262,38 @@ void main() {
     // CONSTANT de la bibliotheque), teintee par la couleur de la lumiere qui
     // eclaire. Ni reflet, ni liseré, ni matcap : un aplat. Sans palette
     // (dessin.x = 0, le defaut) cette branche ne s'arme pas.
+    // (26/12/2026) LUMIERE INDIRECTE DES APLATS (indirect.x, SetToonIndirect) : I = l'eclairement des sondes
+    // cuites x indirect.y si des sondes sont posees, sinon le niveau constant indirect.z (blanc).
+    //   mode 1, AVANT les bandes : la lumiere recue devient recu + luminance(I), puis le meme choix de bande ;
+    //           tout reste en aplats de la palette, une zone eclairee par rebond monte d'une bande.
+    //   mode 2, APRES les bandes : bande x couleur recue + I x albedo ; les bandes restent celles des
+    //           lumieres, l'indirect fait un fond doux dessous.
+    //   mode 0 (le defaut) : recuB = recu et rien n'est ajoute, le calcul d'avant ; aucune sonde n'est lue.
+    // Branche d'avant, gardee :
+    //   vec3 bande = uToon.palette[0].rgb;
+    //   for (int k = 1; k < 8; k++) {
+    //       if (float(k) >= uToon.dessin.x) break;
+    //       if (recu >= uToon.palette[k].w) bande = uToon.palette[k].rgb;
+    //   }
+    //   total = bande * recuCoul;
     if (uToon.dessin.x > 0.5) {
+        vec3  indI  = vec3(0.0);
+        float recuB = recu;
+        if (uToon.indirect.x > 0.5) {
+            indI = vec3(uToon.indirect.z);
+            if (uCam.sondeMax.w > 1.5) {
+                vec4 indRf;
+                indI = NkSondesEclairement(vWorldPos, N, V, reflect(-V, N), indRf).rgb * uToon.indirect.y;
+            }
+            if (uToon.indirect.x < 1.5) recuB = recu + dot(indI, vec3(0.2126, 0.7152, 0.0722));
+        }
         vec3 bande = uToon.palette[0].rgb;
         for (int k = 1; k < 8; k++) {
             if (float(k) >= uToon.dessin.x) break;
-            if (recu >= uToon.palette[k].w) bande = uToon.palette[k].rgb;
+            if (recuB >= uToon.palette[k].w) bande = uToon.palette[k].rgb;
         }
         total = bande * recuCoul;
+        if (uToon.indirect.x > 1.5) total += indI * albedo.rgb;
     }
 
     // (07/12/2026, rendu-dessine-2) COULEURS EXACTES (encre.w > 1,5, SetCouleursExactes ; palette seulement) : la

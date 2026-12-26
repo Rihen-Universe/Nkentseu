@@ -241,6 +241,21 @@ namespace nkentseu {
 				// seuil <= lumiere recue, calculee a chaque image depuis les
 				// lumieres de la scene (rien n'est cuit).
 				NkVec4f palette[8] = {};
+				// ── LUMIERE INDIRECTE DES APLATS (26/12/2026) : palette seulement ──
+				// AJOUTE EN QUEUE, comme le rendu dessine : les blocs plus courts
+				// (toonink, anime, dessinmasque) en restent un prefixe exact, et un
+				// materiau qui ne l'appelle pas le garde a zero = rendu d'avant, au bit.
+				// indirect.x = mode : 0 = aucun (le calcul d'avant, rien n'est lu) ;
+				//              1 = AVANT les bandes (la lumiere recue + l'indirect,
+				//                  puis le meme choix de bande : tout reste en aplats) ;
+				//              2 = APRES les bandes (bande x couleur recue + indirect x
+				//                  albedo : un fond doux sous les bandes, qui restent).
+				// indirect.y = gain sur l'eclairement des sondes cuites (1 = tel quel,
+				//              dans l'unite de l'intensite des lumieres de la scene) ;
+				// indirect.z = niveau CONSTANT (blanc, en part de la lumiere recue)
+				//              employe quand aucune sonde n'est liee ;
+				// indirect.w = reserve (0).
+				NkVec4f indirect = {0.f, 0.f, 0.f, 0.f};
 		};
 
 		// ═════════════════════════════════════════════════════════════════════
@@ -283,7 +298,9 @@ namespace nkentseu {
 		static_assert(sizeof(NkLayeredV1Params) == 336, "NkLayeredV1Params a change de taille : layeredv1.frag doit suivre");
 		// (07/12/2026, rendu-dessine-1) 96 -> 256 : + dessin, encre, palette[8] (toon.frag
 		// et dessinmasque.frag suivent). Ancienne garde : sizeof(NkToonParams) == 96.
-		static_assert(sizeof(NkToonParams) == 256, "NkToonParams a change de taille : toon.frag doit suivre");
+		// (26/12/2026) 256 -> 272 : + indirect (toon.frag suit ; les autres blocs Toon en restent un prefixe).
+		// Garde d'avant : static_assert(sizeof(NkToonParams) == 256, ...).
+		static_assert(sizeof(NkToonParams) == 272, "NkToonParams a change de taille : toon.frag doit suivre");
 
 		// =========================================================================
 		// Descripteur template
@@ -342,6 +359,8 @@ namespace nkentseu {
 			// (07/12/2026, rendu-dessine-1) palette, encre et decoupe : un seul bit,
 			// ils se reglent ensemble (le « rendu dessine » d'un materiau).
 			NK_TOON_O_DESSIN = 1u << 9,
+			// (26/12/2026) la lumiere indirecte des aplats (SetToonIndirect).
+			NK_TOON_O_INDIRECT = 1u << 10,
 		};
 
 		// =========================================================================
@@ -436,6 +455,13 @@ namespace nkentseu {
 				// tels quels a l'ecran meme dans une scene realiste (ni courbe, ni exposition, ni halo, ni SSAO :
 				// pp_tonemap reconnait ses pixels a l'alpha HDR + 1). Sans palette, sans effet. encre.a = 2.
 				NkMaterialInstance *SetCouleursExactes(bool oui);
+				// (26/12/2026) LUMIERE INDIRECTE DES APLATS (Toon a palette ; sans palette, sans effet) :
+				// mode 0 = aucune (le defaut, le rendu d'avant au bit), 1 = AVANT les bandes (elle s'ajoute a
+				// la lumiere recue avant le choix de la bande), 2 = APRES les bandes (indirect x albedo ajoute
+				// sous les bandes). L'indirect est l'eclairement des sondes cuites x `gainSondes` quand des
+				// sondes sont liees (NkRender3D::SetSondes), sinon `niveauConstant` (blanc, en part de la
+				// lumiere recue). Mode hors de 0..2 : ramene a 0.
+				NkMaterialInstance *SetToonIndirect(int32 mode, float32 gainSondes, float32 niveauConstant);
 				NkMaterialInstance *SetFloat(const NkString &n, float32 v);
 				NkMaterialInstance *SetVec2(const NkString &n, NkVec2f v);
 				NkMaterialInstance *SetVec3(const NkString &n, NkVec3f v);

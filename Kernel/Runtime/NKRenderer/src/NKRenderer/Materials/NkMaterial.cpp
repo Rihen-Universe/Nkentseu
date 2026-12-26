@@ -388,6 +388,13 @@ namespace nkentseu {
 			return this;
 		}
 
+		// (26/12/2026) lumiere indirecte des aplats
+		NkMaterial *NkMaterial::SetToonIndirect(int32 mode, float32 gainSondes, float32 niveauConstant) {
+			if (mInstance)
+				mInstance->SetToonIndirect(mode, gainSondes, niveauConstant);
+			return this;
+		}
+
 		NkMaterial *NkMaterial::SetRim(float32 intensity, NkVec3f c) {
 			if (mInstance)
 				mInstance->SetRim(intensity, c);

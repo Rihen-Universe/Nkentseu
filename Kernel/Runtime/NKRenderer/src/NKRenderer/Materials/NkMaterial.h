@@ -165,6 +165,9 @@ namespace nkentseu {
 				NkMaterial *SetDecoupeAlpha(float32 seuil);
 				// (07/12/2026, rendu-dessine-2) aplats de palette exacts a l'ecran, meme en scene realiste.
 				NkMaterial *SetCouleursExactes(bool oui);
+				// (26/12/2026) lumiere indirecte des aplats (Toon a palette) : 0 aucune, 1 avant les bandes,
+				// 2 apres les bandes. Cf. NkMaterialInstance::SetToonIndirect.
+				NkMaterial *SetToonIndirect(int32 mode, float32 gainSondes, float32 niveauConstant);
 				NkMaterial *SetRim(float32 intensity, NkVec3f color = {1, 1, 1});
 				NkMaterial *SetSpecHardness(float32 v);
 				NkMaterial *SetMatcapMap(NkTexHandle t);
