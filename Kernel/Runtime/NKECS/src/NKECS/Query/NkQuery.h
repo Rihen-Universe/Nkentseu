@@ -49,14 +49,14 @@ namespace nkentseu {
 			template <typename... Ts> NkComponentMask MakeMask() noexcept {
 				NkComponentMask mask{};
 				// Fold expression C++17 : itère sur chaque type, supprime const et référence.
-				(mask.Set(NkIdOf<std::remove_const_t<Ts>>()), ...);
+				(mask.Set(NkIdOf<traits::NkRemoveConst_t<Ts>>()), ...);
 				return mask;
 			}
 
 			// Retourne un pointeur vers le début du tableau brut des composants de type `T`
 			// au sein de l'archétype `arch`. Utilisé pour les itérations batch.
 			template <typename T> T *GetPoolPtr(NkArchetype *arch, uint32 /*row*/) noexcept {
-				using TRaw = std::remove_const_t<T>;
+				using TRaw = traits::NkRemoveConst_t<T>;
 				return arch->ComponentData<TRaw>();
 			}
 
@@ -105,7 +105,7 @@ namespace nkentseu {
 				 * @return La requête elle-même, pour enchaîner les filtres.
 				 */
 				template <typename T> NkQueryResult &With() noexcept {
-					mWithFilter.Set(NkIdOf<std::remove_const_t<T>>());
+					mWithFilter.Set(NkIdOf<traits::NkRemoveConst_t<T>>());
 					// Recalcule le masque final.
 					for (uint32 w = 0; w < NkComponentMask::kWords; ++w) {
 						mFinalInclude.words[w] = mRequired.words[w] | mWithFilter.words[w];
@@ -120,7 +120,7 @@ namespace nkentseu {
 				 * @return La requête elle-même, pour enchaîner les filtres.
 				 */
 				template <typename T> NkQueryResult &Without() noexcept {
-					mWithoutFilter.Set(NkIdOf<std::remove_const_t<T>>());
+					mWithoutFilter.Set(NkIdOf<traits::NkRemoveConst_t<T>>());
 					return *this;
 				}
 

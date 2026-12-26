@@ -26,7 +26,6 @@
 #include "NKECS/Core/NkTypeRegistry.h"
 #include "NKMemory/NkAllocator.h" // pour nkentseu::memory::NkAlloc / NkFree
 #include "NKMemory/NkUtils.h"	  // NkMemCopy / NkMemZero (composants triviaux, 25/11/2026)
-#include <cstring>				  // pour std::memcpy
 
 namespace nkentseu {
 	namespace ecs {
@@ -95,7 +94,7 @@ namespace nkentseu {
 						// Destruction explicite de l'état actuel.
 						this->~NkComponentPool();
 						// Reconstruction par déplacement.
-						new (this) NkComponentPool(std::move(o));
+						new (this) NkComponentPool(traits::NkMove(o));
 					}
 					return *this;
 				}
@@ -384,7 +383,7 @@ namespace nkentseu {
 					if (mMeta->moveConstruct != nullptr) {
 						mMeta->moveConstruct(newData, mData, mSize);
 					} else {
-						std::memcpy(newData, mData, bytes);
+						memory::NkMemCopy(newData, mData, bytes);
 					}
 					if (mMeta->destruct != nullptr) {
 						mMeta->destruct(mData, mSize);
@@ -424,7 +423,7 @@ namespace nkentseu {
 							mMeta->moveConstruct(newData, mData, mSize);
 						} else {
 							// Fallback si moveConstruct absent : copie binaire.
-							std::memcpy(newData, mData, static_cast<usize>(mSize) * mMeta->size);
+							memory::NkMemCopy(newData, mData, static_cast<usize>(mSize) * mMeta->size);
 						}
 
 						// Destruction des anciens éléments (avant libération du buffer).

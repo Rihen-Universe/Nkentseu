@@ -28,6 +28,7 @@
 #include "NKECS/Core/NkTypeRegistry.h"
 #include "NKECS/Storage/NkComponentPool.h"
 #include "NKMemory/NkAllocator.h" // pour nkentseu::memory::NkAlloc / NkAllocZero / NkFree
+#include "NKMemory/NkUtils.h"	  // NkMemCopy
 
 namespace nkentseu {
 	namespace ecs {
@@ -428,7 +429,7 @@ namespace nkentseu {
 						nkentseu::memory::NkAlloc(static_cast<nk_size>(newCap) * sizeof(NkEntityId)));
 
 					if (mEntityIds != nullptr) {
-						std::memcpy(newArr, mEntityIds, mSize * sizeof(NkEntityId));
+						memory::NkMemCopy(newArr, mEntityIds, mSize * sizeof(NkEntityId));
 						nkentseu::memory::NkFree(mEntityIds);
 					}
 
@@ -857,7 +858,7 @@ namespace nkentseu {
 						nkentseu::memory::NkAllocZero(static_cast<nk_size>(newCap), sizeof(Entry)));
 
 					if (mEntries != nullptr) {
-						std::memcpy(newArr, mEntries, mCapacity * sizeof(Entry));
+						memory::NkMemCopy(newArr, mEntries, mCapacity * sizeof(Entry));
 						nkentseu::memory::NkFree(mEntries);
 					}
 

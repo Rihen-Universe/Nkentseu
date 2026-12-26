@@ -25,10 +25,10 @@
 // En-têtes nécessaires pour le registre de types
 // -----------------------------------------------------------------------------
 #include "NKECS/NkECSDefines.h" // Constantes (kMaxComponentTypes) et macros utilitaires
-#include <atomic>				// Pour les opérations thread‑safe sur les IDs
-#include <cstring>				// Pour std::memcpy, std::memcmp
-#include <typeinfo>				// Pour obtenir le nom du type à l'exécution
-#include <new>					// Pour le placement new (construction dans un buffer)
+#include "NKCore/NkAtomic.h"	// NkAtomic, NkAtomicFlag, NkMemoryOrder (opérations thread-safe sur les IDs)
+#include "NKCore/NkTraits.h"	// Traits de type maison (NkIsEmpty_v, NkRemoveConst_t, NkMove, NkSwap...)
+#include "NKMemory/NkUtils.h"	// NkMemCopy, NkMemCompare
+#include <typeinfo>				// Pour obtenir le nom du type à l'exécution (typeid : pas d'équivalent maison)
 
 namespace nkentseu {
 
@@ -78,7 +78,7 @@ namespace nkentseu {
 				// Alignement requis en octets (retourné par alignof(T)).
 				uint32 align = 0;
 
-				// Vrai si le type est une classe vide (std::is_empty_v<T>).
+				// Vrai si le type est une classe vide (traits::NkIsEmpty_v<T>).
 				// Les tag components ne consomment pas de mémoire dans les chunks.
 				bool isZeroSize = false;
 
@@ -141,7 +141,7 @@ namespace nkentseu {
 			// Construction par défaut de `count` objets T à l'adresse `ptr`.
 			// Si T est vide, aucune opération n'est effectuée (gain de performance).
 			template <typename T> void DefaultConstruct(void *ptr, uint32 count) noexcept {
-				if constexpr (!std::is_empty_v<T>) {
+				if constexpr (!traits::NkIsEmpty_v<T>) {
 					T *p = static_cast<T *>(ptr);
 					for (uint32 i = 0; i < count; ++i) {
 						new (p + i) T();
@@ -152,7 +152,7 @@ namespace nkentseu {
 			// Destruction de `count` objets T à l'adresse `ptr`.
 			// Ignorée si T est vide ou trivialement destructible.
 			template <typename T> void Destruct(void *ptr, uint32 count) noexcept {
-				if constexpr (!std::is_empty_v<T> && !std::is_trivially_destructible_v<T>) {
+				if constexpr (!traits::NkIsEmpty_v<T> && !traits::NkIsTriviallyDestructible<T>) {
 					T *p = static_cast<T *>(ptr);
 					for (uint32 i = 0; i < count; ++i) {
 						p[i].~T();
@@ -163,14 +163,14 @@ namespace nkentseu {
 			// Construction par déplacement de `count` objets T de `src` vers `dst`.
 			// Utilise std::memcpy si le type est trivialement déplaçable.
 			template <typename T> void MoveConstruct(void *dst, void *src, uint32 count) noexcept {
-				if constexpr (!std::is_empty_v<T>) {
+				if constexpr (!traits::NkIsEmpty_v<T>) {
 					T *d = static_cast<T *>(dst);
 					T *s = static_cast<T *>(src);
-					if constexpr (std::is_trivially_move_constructible_v<T>) {
-						std::memcpy(d, s, count * sizeof(T));
+					if constexpr (traits::NkIsTriviallyCopyable_v<T>) {
+						memory::NkMemCopy(d, s, count * sizeof(T));
 					} else {
 						for (uint32 i = 0; i < count; ++i) {
-							new (d + i) T(std::move(s[i]));
+							new (d + i) T(traits::NkMove(s[i]));
 						}
 					}
 				}
@@ -179,11 +179,11 @@ namespace nkentseu {
 			// Construction par copie de `count` objets T de `src` vers `dst`.
 			// Utilise std::memcpy si le type est trivialement copiable.
 			template <typename T> void CopyConstruct(void *dst, const void *src, uint32 count) noexcept {
-				if constexpr (!std::is_empty_v<T>) {
+				if constexpr (!traits::NkIsEmpty_v<T>) {
 					T *d = static_cast<T *>(dst);
 					const T *s = static_cast<const T *>(src);
-					if constexpr (std::is_trivially_copy_constructible_v<T>) {
-						std::memcpy(d, s, count * sizeof(T));
+					if constexpr (traits::NkIsTriviallyCopyable_v<T>) {
+						memory::NkMemCopy(d, s, count * sizeof(T));
 					} else {
 						for (uint32 i = 0; i < count; ++i) {
 							new (d + i) T(s[i]);
@@ -195,9 +195,8 @@ namespace nkentseu {
 			// Échange deux instances de T en utilisant ADL (Argument Dependent Lookup)
 			// sur std::swap ou une surcharge personnalisée.
 			template <typename T> void SwapAt(void *a, void *b) noexcept {
-				if constexpr (!std::is_empty_v<T>) {
-					using std::swap;
-					swap(*static_cast<T *>(a), *static_cast<T *>(b));
+				if constexpr (!traits::NkIsEmpty_v<T>) {
+					traits::NkSwap(*static_cast<T *>(a), *static_cast<T *>(b));
 				}
 			}
 
@@ -205,12 +204,12 @@ namespace nkentseu {
 			// Compteur global pour les IDs de composants.
 			// Démarré à 1 car la valeur 0 est réservée pour "invalide".
 			// ---------------------------------------------------------------------
-			inline std::atomic<uint32> gNextComponentId{1u};
+			inline NkAtomic<uint32> gNextComponentId{1u};
 
 			// Stockage thread‑safe de l'ID pour un type T.
 			// Chaque type a sa propre instance statique de cette structure.
 			template <typename T> struct ComponentIdStorage {
-					inline static std::atomic<NkComponentId> value{kInvalidComponentId};
+					inline static NkAtomic<NkComponentId> value{kInvalidComponentId};
 			};
 
 		} // namespace detail
@@ -249,10 +248,10 @@ namespace nkentseu {
 				 */
 				template <typename T> NkComponentId Register() noexcept {
 					// Supprime les qualificateurs const et référence.
-					using TRaw = std::remove_const_t<std::remove_reference_t<T>>;
+					using TRaw = traits::NkRemoveConst_t<traits::NkRemoveReference_t<T>>;
 
 					// Lecture atomique sans lock – la plupart des appels trouveront l'ID déjà présent.
-					NkComponentId id = detail::ComponentIdStorage<TRaw>::value.load(std::memory_order_acquire);
+					NkComponentId id = detail::ComponentIdStorage<TRaw>::value.Load(NkMemoryOrder::NK_MemoryOrder_Acquire);
 					if (id != kInvalidComponentId) {
 						return id;
 					}
@@ -263,13 +262,13 @@ namespace nkentseu {
 					// std::unique_lock — mMutex est un SpinLock maison, et cela evite une
 					// dependance a <mutex> en compilation standalone.
 					UniqueLock lock(mMutex);
-					id = detail::ComponentIdStorage<TRaw>::value.load(std::memory_order_relaxed);
+					id = detail::ComponentIdStorage<TRaw>::value.Load(NkMemoryOrder::NK_MemoryOrder_Relaxed);
 					if (id != kInvalidComponentId) {
 						return id;
 					}
 
 					// Attribution d'un nouvel ID depuis le compteur global.
-					id = detail::gNextComponentId.fetch_add(1, std::memory_order_relaxed);
+					id = detail::gNextComponentId.FetchAdd(1, NkMemoryOrder::NK_MemoryOrder_Relaxed);
 					// Vérification que l'on ne dépasse pas la capacité maximale définie.
 					NKECS_ASSERT(id < kMaxComponentTypes);
 
@@ -280,7 +279,7 @@ namespace nkentseu {
 					meta.typeHash = detail::FNV1a(typeid(TRaw).name());
 					meta.size = static_cast<uint32>(sizeof(TRaw));
 					meta.align = static_cast<uint32>(alignof(TRaw));
-					meta.isZeroSize = std::is_empty_v<TRaw>;
+					meta.isZeroSize = traits::NkIsEmpty_v<TRaw>;
 					meta.defaultConstruct = detail::DefaultConstruct<TRaw>;
 					meta.destruct = detail::Destruct<TRaw>;
 					meta.moveConstruct = detail::MoveConstruct<TRaw>;
@@ -293,7 +292,7 @@ namespace nkentseu {
 					}
 
 					// Sauvegarde de l'ID dans le stockage atomique du type T.
-					detail::ComponentIdStorage<TRaw>::value.store(id, std::memory_order_release);
+					detail::ComponentIdStorage<TRaw>::value.Store(id, NkMemoryOrder::NK_MemoryOrder_Release);
 
 					// Mise à jour du nombre de types enregistrés.
 					mNumRegistered = id + 1;
@@ -330,7 +329,7 @@ namespace nkentseu {
 						const ComponentMeta &m = mMetas[existing];
 						return (m.isDynamic && m.size == size && m.align == align) ? existing : kInvalidComponentId;
 					}
-					const NkComponentId id = detail::gNextComponentId.fetch_add(1u); // (28/11, sans-std) etait memory_order_relaxed ; l'ordre par defaut est plus fort, sous le verrou mMutex
+					const NkComponentId id = detail::gNextComponentId.FetchAdd(1u); // (28/11, sans-std) etait memory_order_relaxed ; l'ordre par defaut est plus fort, sous le verrou mMutex
 					if (id >= kMaxComponentTypes) {
 						return kInvalidComponentId;
 					}
@@ -471,8 +470,8 @@ namespace nkentseu {
 				 * @return Son numéro, ou kInvalidComponentId s'il n'a jamais été enregistré.
 				 */
 				template <typename T> [[nodiscard]] NkComponentId IdOfConst() const noexcept {
-					using TRaw = std::remove_const_t<std::remove_reference_t<T>>;
-					const NkComponentId id = detail::ComponentIdStorage<TRaw>::value.load(std::memory_order_acquire);
+					using TRaw = traits::NkRemoveConst_t<traits::NkRemoveReference_t<T>>;
+					const NkComponentId id = detail::ComponentIdStorage<TRaw>::value.Load(NkMemoryOrder::NK_MemoryOrder_Acquire);
 					return id;
 				}
 
@@ -520,7 +519,7 @@ namespace nkentseu {
 				// L'enregistrement est rare (une fois par type au démarrage), donc
 				// un spinlock est acceptable.
 				struct SpinLock {
-						std::atomic_flag flag = ATOMIC_FLAG_INIT;
+						NkAtomicFlag flag;
 
 						// Boucle jusqu'à l'acquisition du verrou.
 						/**
@@ -528,7 +527,7 @@ namespace nkentseu {
 						 * @brief Prend le verrou, en attente active jusqu'à ce qu'il se libère.
 						 */
 						void lock() noexcept {
-							while (flag.test_and_set(std::memory_order_acquire)) {
+							while (flag.TestAndSet(NkMemoryOrder::NK_MemoryOrder_Acquire)) {
 								// attente active
 							}
 						}
@@ -539,7 +538,7 @@ namespace nkentseu {
 						 * @brief Rend le verrou.
 						 */
 						void unlock() noexcept {
-							flag.clear(std::memory_order_release);
+							flag.Clear(NkMemoryOrder::NK_MemoryOrder_Release);
 						}
 				};
 
@@ -692,7 +691,7 @@ namespace nkentseu {
 				 * @return true si les deux ensembles sont identiques.
 				 */
 				bool operator==(const NkComponentMask &o) const noexcept {
-					return std::memcmp(words, o.words, sizeof(words)) == 0;
+					return memory::NkMemCompare(words, o.words, sizeof(words)) == 0;
 				}
 
 				/**

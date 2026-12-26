@@ -8,13 +8,8 @@
 // =============================================================================
 // 1. En-têtes système et dépendances internes
 // =============================================================================
-#include <cstdint>	   // Pour les types entiers à largeur fixe
-#include <cstddef>	   // Pour std::size_t
-#include <type_traits> // Pour les traits de type (utilitaires templates)
-#include <utility>	   // Pour std::forward, std::move, etc.
-#include <limits>	   // Pour les valeurs limites des types numériques
-
-#include "NKCore/NkTypes.h" // Définitions communes de types du moteur (uint8, float32, etc.)
+#include "NKCore/NkTypes.h"	 // Définitions communes de types du moteur (entiers à largeur fixe, size_t, uint8, float32, etc.)
+#include "NKCore/NkTraits.h" // Traits de type et NkForward / NkMove maison
 #include "NKLogger/NkLog.h" // Système de logging (utilisé pour les assertions)
 
 namespace nkentseu {

@@ -171,7 +171,7 @@ namespace nkentseu {
 			 * @brief Constructeur par défaut (valeur initialisée à zéro)
 			 * @ingroup AtomicOperations
 			 */
-			NkAtomic() NKENTSEU_NOEXCEPT : mValue() {
+			constexpr NkAtomic() NKENTSEU_NOEXCEPT : mValue() {
 			}
 
 			/**
@@ -179,7 +179,7 @@ namespace nkentseu {
 			 * @param value Valeur initiale à stocker
 			 * @ingroup AtomicOperations
 			 */
-			explicit NkAtomic(T value) NKENTSEU_NOEXCEPT : mValue(value) {
+			constexpr explicit NkAtomic(T value) NKENTSEU_NOEXCEPT : mValue(value) {
 			}
 
 			// Suppression des opérations de copie pour éviter les copies non-atomiques
@@ -685,7 +685,7 @@ namespace nkentseu {
 			 * @param flag Valeur initiale (défaut: false)
 			 * @ingroup AtomicOperations
 			 */
-			NkAtomicFlag(nk_bool flag = false) NKENTSEU_NOEXCEPT : mFlag(flag) {
+			constexpr NkAtomicFlag(nk_bool flag = false) NKENTSEU_NOEXCEPT : mFlag(flag) {
 			}
 
 			/**

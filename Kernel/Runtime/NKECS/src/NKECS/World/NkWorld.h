@@ -748,7 +748,7 @@ namespace nkentseu {
 		}
 
 		template <typename... Ts> NkQueryResult<Ts...> NkWorld::Query() noexcept {
-			const NkComponentMask required = detail::MakeMask<std::remove_const_t<Ts>...>();
+			const NkComponentMask required = detail::MakeMask<traits::NkRemoveConst_t<Ts>...>();
 			return NkQueryResult<Ts...>(mGraph, mEntityIndex, required, NkComponentMask{}, NkComponentMask{});
 		}
 
