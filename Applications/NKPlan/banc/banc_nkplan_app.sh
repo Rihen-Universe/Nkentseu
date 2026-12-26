@@ -117,6 +117,19 @@ GESTES="$GESTES;306:m:@sejour.centre/x-0.94/y-6.93;310:d:@sejour.centre/x-0.94/y
 GESTES="$GESTES;314:m:@sejour.centre/x+4.07/y-8.47;318:u:@sejour.centre/x+4.07/y-8.47"
 GESTES="$GESTES;324:m:@outil.selection;325:d:@outil.selection;327:u:@outil.selection;330:m:@p3.ouest;332:d:@p3.ouest"
 GESTES="$GESTES;334:m:@p3.ouest+0.5;336:m:@p3.ouest+1.08;338:u:@p3.ouest+1.08"
+# (26/12, lot 4) La longueur tapée et Maj, sur la place libre au sud. « 3,20 », Entrée, « 2,50 », Entrée ; « 1,80 », Tab,
+# « 1,20 » puis relâcher ; Maj fige la largeur (première bougée) pendant qu'on règle la profondeur ; le mur ouest de p3
+# tiré, « 1,15 » tapé, Entrée. La molette à zéro cran (401) porte le Maj tenu jusqu'à l'application : l'appui de touche
+# rejoué ne porte pas ses modificateurs.
+GESTES="$GESTES;352:m:@outil.piece;353:d:@outil.piece;355:u:@outil.piece"
+GESTES="$GESTES;358:m:@sejour.centre/x-4/y-12;360:d:@sejour.centre/x-4/y-12;362:m:@sejour.centre/x-2/y-13"
+GESTES="$GESTES;364:t:3,20;366:k:enter;368:t:2,50;372:k:enter;374:u:@sejour.centre/x-2/y-13"
+GESTES="$GESTES;378:m:@sejour.centre/x+1/y-12;380:d:@sejour.centre/x+1/y-12;382:m:@sejour.centre/x+3/y-13"
+GESTES="$GESTES;384:t:1,80;386:k:tab;388:t:1,20;390:u:@sejour.centre/x+3/y-13"
+GESTES="$GESTES;393:m:@sejour.centre/x+5/y-12;394:d:@sejour.centre/x+5/y-12;396:m:@sejour.centre/x+7.2/y-12.6"
+GESTES="$GESTES;400:h:shift;401:w:@sejour.centre/x+7.2/y-12.6:0;402:m:@sejour.centre/x+9/y-14.5;406:u:@sejour.centre/x+9/y-14.5;408:r:shift"
+GESTES="$GESTES;412:m:@outil.selection;413:d:@outil.selection;415:u:@outil.selection;418:m:@p3.ouest;420:d:@p3.ouest"
+GESTES="$GESTES;422:m:@p3.ouest-0.3;424:t:1,15;428:k:enter;430:u:@p3.ouest"
 # Ce que la pièce glissée et les outils doivent donner (unités de 0,1 mm).
 PIECE_AVANT="^PIECE_AVANT niveau=1.0 loc=350000,180000,390000,220000 porte_loc=v,350000,200000,9000 gar=280000,180000,340000,220000 cadrage=1"
 PIECE_APRES="^PIECE_APRES loc=345000,190000,385000,230000 porte_loc=v,345000,210000,9000 gar=280000,180000,340000,220000 modifie=1 plan=change volume=change"
@@ -243,9 +256,23 @@ verifier() {
 	grep -q "^PIECE_TRACEE image=321 pieces=[0-9]* rect=90000,[0-9]*,140000,45000 " "$j" || r="$r trace_guidee"
 	grep -q "^GUIDE_MUR tenu=1 guide=1 pos=90000 delta=11500$" "$j" || r="$r guide_mur"
 	grep -q "^MUR_GUIDE message=Mur déplacé de +1,15 m" "$j" || r="$r mur_guide"
+	# (26/12, lot 4) LA LONGUEUR TAPÉE : la cote tenue et la pièce aux mesures EXACTES (Entrée, puis Tab et relâchement) ;
+	# Maj : la largeur ne bouge plus, la profondeur suit ; le mur tiré de 1,15 m exactement.
+	grep -q "^TRACE_TENUE image=370 tenu=1 champ=1 l=32000 p=-25000$" "$j" || r="$r trace_tape"
+	grep -q "^PIECE_TAPEE image=376 pieces=[0-9]* l=32000 p=25000 coin=1$" "$j" || r="$r piece_tapee"
+	grep -q "^PIECE_TAPEE image=392 pieces=[0-9]* l=18000 p=12000 coin=1$" "$j" || r="$r piece_tab"
+	local ml mp nl np fl
+	ml=$(sed -n 's/^TRACE_TENUE image=398 tenu=1 champ=0 l=\([0-9]*\) p=-\([0-9]*\)$/\1/p' "$j")
+	mp=$(sed -n 's/^TRACE_TENUE image=398 tenu=1 champ=0 l=\([0-9]*\) p=-\([0-9]*\)$/\2/p' "$j")
+	nl=$(sed -n 's/^TRACE_TENUE image=404 tenu=1 champ=0 l=\([0-9]*\) p=-\([0-9]*\)$/\1/p' "$j")
+	np=$(sed -n 's/^TRACE_TENUE image=404 tenu=1 champ=0 l=\([0-9]*\) p=-\([0-9]*\)$/\2/p' "$j")
+	fl=$(sed -n 's/^PIECE_TAPEE image=410 pieces=[0-9]* l=\([0-9]*\) .*/\1/p' "$j")
+	[ -n "$ml" ] && [ -n "$nl" ] && [ "$nl" = "$ml" ] && [ "$fl" = "$ml" ] && [ $((np - mp)) -gt 10000 ] || r="$r trace_maj"
+	grep -q "^MUR_TAPE_PENDANT tenu=1 delta=-11500$" "$j" || r="$r mur_tape_pendant"
+	grep -q "^MUR_TAPE tenu=0 message=Mur déplacé de -1,15 m" "$j" || r="$r mur_tape"
 	# avant le 25/12 (lot 3) : la liste s'arrêtait à apres_gomme
 	for f in avant_niveau avant_masse apres_masse apres_niveau pendant_souris apres_souris pendant_piece apres_piece apres_outils gomme_survol apres_gomme \
-		pendant_refus gomme_piece_survol apres_retrait pendant_trace apres_ajout fantome_admis fantome_refuse poignee pousse accroche guides; do
+		pendant_refus gomme_piece_survol apres_retrait pendant_trace apres_ajout fantome_admis fantome_refuse poignee pousse accroche guides saisie; do
 		[ -s "$d/$f.bmp" ] || r="$r $f.bmp"
 	done
 	grep -q "^FIN" "$j" || r="$r fin"
@@ -435,6 +462,26 @@ if echo "$v" | grep -q " poignee_pendant"; then
 	echo "contre-epreuve poignee_debranchee (code $c) : poignee jamais tenue, verification $v (attendu)"
 else
 	echo "contre-epreuve poignee_debranchee (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (26/12, lot 4) la longueur tapée ignorée au tracé et au mur glissé : les mesures restent celles de la souris
+c=$(lancer "$SORTIE/saisie_trace_ignoree" "saisie_trace_ignoree" "")
+v=$(verifier "$SORTIE/saisie_trace_ignoree")
+if echo "$v" | grep -q " trace_tape" && echo "$v" | grep -q " piece_tapee" && echo "$v" | grep -q " mur_tape"; then
+	echo "contre-epreuve saisie_trace_ignoree (code $c) : longueurs tapees perdues, verification $v (attendu)"
+else
+	echo "contre-epreuve saisie_trace_ignoree (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (26/12, lot 4) Maj ignorée : la largeur suit la souris
+c=$(lancer "$SORTIE/maj_ignoree" "maj_ignoree" "")
+v=$(verifier "$SORTIE/maj_ignoree")
+if echo "$v" | grep -q " trace_maj"; then
+	echo "contre-epreuve maj_ignoree (code $c) : rien n'est fige, verification $v (attendu)"
+else
+	echo "contre-epreuve maj_ignoree (code $c) : NE ROUGIT PAS ($v)"
 	vert=0
 fi
 

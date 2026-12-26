@@ -743,6 +743,14 @@ namespace nkentseu {
 			return MutationApp("saisie_ignoree");
 		}
 
+		bool NkPlanAppSaisieTraceIgnoree() {
+			return MutationApp("saisie_trace_ignoree");
+		}
+
+		bool NkPlanAppMajIgnoree() {
+			return MutationApp("maj_ignoree");
+		}
+
 		namespace {
 			/// Le premier contact d'un rayon avec une boîte (mètres) : t, l'axe et le signe de la face touchée. Faux sinon.
 			bool RayonBoite(const float32 o[3], const float32 d[3], const float32 b0[3], const float32 b1[3], float32 &t, nk_int32 &axe, nk_int32 &signe) {

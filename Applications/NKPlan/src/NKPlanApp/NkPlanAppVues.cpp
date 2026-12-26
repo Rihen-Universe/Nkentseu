@@ -556,6 +556,23 @@ namespace nkentseu {
 				}
 				// (24/12) 3 bis. le mur sous la souris (surligné), et le mur tenu à sa place d'arrivée, avec le
 				// déplacement écrit à côté : rien ne change dans le document avant le relâchement
+				// (26/12, lot 4) LES ÉTIQUETTES DU CURSEUR (mesures, accrochage, refus) : retenues ici et peintes après les
+				// cotes et le pied, sur leur fond de papier ; avant, chacune était peinte sur place et les cotes passaient
+				// par-dessus (l'étiquette « guide » mêlée à la cote totale)
+				struct EtiquetteCurseur {
+						float32 x = 0.f, y = 0.f;
+						NkString texte;
+						NkColor encre;
+				};
+				NkVector<EtiquetteCurseur> curseur;
+				auto AuCurseur = [&](float32 x, float32 y, const NkString &s, const NkColor &c) {
+					EtiquetteCurseur ec;
+					ec.x = x;
+					ec.y = y;
+					ec.texte = s;
+					ec.encre = c;
+					curseur.PushBack(ec);
+				};
 				const NkPlanAppMur &mv = e.glisseMur ? e.saisi : e.survol;
 				if (mv.trouve) {
 					const bool vert = mv.sens == plan::NkPlanSens::NK_V;
@@ -567,7 +584,9 @@ namespace nkentseu {
 					// Avant : p.Trait(a, b, t.accent, e.glisseMur ? 5.f : 4.f);
 					p.Trait(a, b, t.accent, e.glisseMur ? 5.f : (e.fantome ? 2.f : 4.f));
 					if (e.glisseMur) {
-						const NkString d = (e.deltaMur > 0 ? NkString("+") : NkString()) + NkPlanAppMetres(e.deltaMur) + " m";
+						NkString d = (e.deltaMur > 0 ? NkString("+") : NkString()) + NkPlanAppMetres(e.deltaMur) + " m";
+						if (!e.murSaisie.Empty())
+							d += NkString(" (tapé : ") + e.murSaisie + ")";
 						// (24/12) l'étiquette du côté OÙ VA le mur (elle chevauchait le mur d'origine, capture
 						// pendant_souris.png du banc 3), sur un fond de papier pour rester lisible par-dessus les traits,
 						// près d'un BOUT du mur et non au milieu (au milieu, elle couvrait la surface de la pièce, banc 4)
@@ -576,8 +595,7 @@ namespace nkentseu {
 						const float32 haut = a.y < b.y ? a.y : b.y, gauche = a.x < b.x ? a.x : b.x;
 						const float32 tx = vert ? (versMoins ? a.x - 10.f - lt : a.x + 10.f) : gauche + 10.f;
 						const float32 ty = vert ? haut + 8.f : (versMoins ? a.y + 8.f : a.y - lh2 - 8.f);
-						p.Rect(NkRect{tx - 4.f, ty - 2.f, lt + 8.f, lh2 + 4.f}, NkColor{246, 245, 241, 235});
-						p.Texte(tx, ty, d, t.accent);
+						AuCurseur(tx, ty, d, t.accent);
 					}
 				}
 				// (24/12, lot 2) 3 ter. la pièce tenue : son contour à sa place d'arrivée, et le déplacement écrit
@@ -604,8 +622,7 @@ namespace nkentseu {
 						const float32 txMax = z.x + z.w - 8.f - lt, tyMin = z.y + 6.f;
 						const float32 tx = gauche < txMax ? gauche : txMax;
 						const float32 ty = haut - lh2 - 8.f > tyMin ? haut - lh2 - 8.f : tyMin;
-						p.Rect(NkRect{tx - 4.f, ty - 2.f, lt + 8.f, lh2 + 4.f}, NkColor{246, 245, 241, 235});
-						p.Texte(tx, ty, d, t.accent);
+						AuCurseur(tx, ty, d, t.accent);
 					}
 				}
 				// (24/12, lot 2) la porte ou la fenêtre que la gomme retirerait au clic, surlignée sur sa largeur
@@ -641,13 +658,23 @@ namespace nkentseu {
 					const nk_int64 x0 = e.traceX0 < e.traceX1 ? e.traceX0 : e.traceX1, x1 = e.traceX0 < e.traceX1 ? e.traceX1 : e.traceX0;
 					const nk_int64 y0 = e.traceY0 < e.traceY1 ? e.traceY0 : e.traceY1, y1 = e.traceY0 < e.traceY1 ? e.traceY1 : e.traceY0;
 					const NkVec2 hg = Contour(x0, y0, x1, y1, 3.f);
-					const NkString d = NkPlanAppMetres(x1 - x0) + " m × " + NkPlanAppMetres(y1 - y0) + " m";
+					// (26/12, lot 4) la cote en direct, avec ce qui est tapé ou figé, et la dimension qu'on tape
+					auto Cote = [&](nk_int32 axe, nk_int64 l) {
+						NkString s = NkPlanAppMetres(l) + " m";
+						if (!e.traceSaisie[axe].Empty())
+							s += NkString(" (tapé : ") + e.traceSaisie[axe] + ")";
+						else if (e.axeFige && e.axeBouge == axe)
+							s += " (figé)";
+						else if (e.traceChamp == axe && e.traceChamp == 1)
+							s += " (à taper)";
+						return s;
+					};
+					const NkString d = Cote(0, x1 - x0) + " × " + Cote(1, y1 - y0);
 					const float32 lt = p.Largeur(d.CStr());
 					const float32 txMax = z.x + z.w - 8.f - lt, tyMin = z.y + 6.f;
 					const float32 tx = hg.x < txMax ? hg.x : txMax;
 					const float32 ty = hg.y - lh2 - 8.f > tyMin ? hg.y - lh2 - 8.f : tyMin;
-					p.Rect(NkRect{tx - 4.f, ty - 2.f, lt + 8.f, lh2 + 4.f}, NkColor{246, 245, 241, 235});
-					p.Texte(tx, ty, d, t.accent);
+					AuCurseur(tx, ty, d, t.accent);
 				}
 				// (26/12, lot 2) LE REPÈRE DE L'ACCROCHAGE (outil Pièce) : carré vert sur une extrémité de mur, triangle sur un
 				// milieu, croix sur la grille, diagonale en pointillé depuis le premier coin à 45° ; le mot à côté
@@ -705,10 +732,7 @@ namespace nkentseu {
 						default:
 							break;
 					}
-					const NkString m(mot);
-					const float32 lt = p.Largeur(m.CStr());
-					p.Rect(NkRect{a.x + 9.f, a.y + 6.f, lt + 8.f, lh2 + 4.f}, NkColor{246, 245, 241, 235});
-					p.Texte(a.x + 13.f, a.y + 8.f, m, NkColor{30, 30, 30, 255});
+					AuCurseur(a.x + 13.f, a.y + 8.f, NkString(mot), NkColor{30, 30, 30, 255});
 				}
 				// (26/12, lot 3) le mur glissé calé sur un mur parallèle : leur ligne commune en pointillé, sur l'étendue des deux
 				if (e.glisseMur && e.guideMur) {
@@ -742,8 +766,7 @@ namespace nkentseu {
 						const float32 gx = f0.x < f1.x ? f0.x : f1.x, gy = f0.y < f1.y ? f0.y : f1.y;
 						const float32 tx = gx < txMax ? gx : txMax;
 						const float32 ty = gy - lh2 - 10.f > tyMin ? gy - lh2 - 10.f : tyMin;
-						p.Rect(NkRect{tx - 4.f, ty - 2.f, lt + 8.f, lh2 + 4.f}, NkColor{246, 245, 241, 235});
-						p.Texte(tx, ty, e.fantomeRaison, cf);
+						AuCurseur(tx, ty, e.fantomeRaison, cf);
 					}
 				}
 				p.dl.PopClipRect();
@@ -782,6 +805,12 @@ namespace nkentseu {
 				piedTexte += e.reglesOk ? NkString(" · règles des pièces : vérifiées") : NkString(" · règles des pièces : à revoir");
 				if (!t.sansPied)
 					p.Texte(z.x + 14.f, z.y + z.h - lh2 - 8.f, piedTexte, encre);
+				// (26/12, lot 4) les étiquettes du curseur, au-dessus de tout
+				for (nk_size i = 0; i < curseur.Size(); ++i) {
+					const EtiquetteCurseur &ec = curseur[i];
+					p.Rect(NkRect{ec.x - 4.f, ec.y - 2.f, p.Largeur(ec.texte.CStr()) + 8.f, lh2 + 4.f}, NkColor{246, 245, 241, 250});
+					p.Texte(ec.x, ec.y, ec.texte, ec.encre);
+				}
 			}
 
 			// ── LE PLAN DE MASSE ─────────────────────────────────────────────────────────────────────────────────
@@ -1192,6 +1221,57 @@ namespace nkentseu {
 					v = -v;
 				return true;
 			}
+			/// (26/12, lot 4) Les touches de l'image ajoutées à la longueur tapée : chiffres, virgule (ou point), un moins en
+			/// tête si « signe » ; Retour arrière efface.
+			void SaisirMetres(const nkgui::NkGuiContext &ui, NkString &s, bool signe) {
+				for (nk_int32 q = 0; q < ui.input.charCount; ++q) {
+					const nk_uint32 cp = ui.input.chars[q];
+					if ((cp >= '0' && cp <= '9') || cp == ',' || cp == '.' || (signe && cp == '-' && s.Empty()))
+						s += static_cast<char>(cp == '.' ? ',' : cp);
+				}
+				if (ui.input.KeyPressed(nkgui::NkGuiKey::Backspace) && !s.Empty())
+					s = s.SubStr(0, s.Length() - 1);
+			}
+			/// (26/12, lot 4) La longueur tapée en unités ; faux si elle est vide ou n'est pas un nombre.
+			bool SaisieEnUnites(const NkString &s, nk_int64 &u) {
+				double m = 0.0;
+				if (!LireMetres(s, m))
+					return false;
+				u = plan::NkPlanArrondi(m * 10000.0);
+				return true;
+			}
+			/// (26/12, lot 4) LE TRACÉ PAR LA LONGUEUR, après l'accrochage du second coin : Maj fige la première dimension
+			/// bougée, puis la largeur et la profondeur tapées remplacent celles de la souris, dans le sens du geste (exactes).
+			void AjusterTrace(const nkgui::NkGuiContext &ui, NkPlanAppEtat &e) {
+				const nk_int64 sx1 = e.traceX1, sy1 = e.traceY1; // le coin sous la souris (accroché)
+				const float32 dx = ui.input.mousePos.x - e.traceAppuiX, dy = ui.input.mousePos.y - e.traceAppuiY;
+				const float32 adx = dx < 0.f ? -dx : dx, ady = dy < 0.f ? -dy : dy;
+				if (e.axeBouge < 0 && (adx > 3.f || ady > 3.f))
+					e.axeBouge = adx >= ady ? 0 : 1;
+				if (ui.input.shiftDown && e.axeBouge >= 0 && !NkPlanAppMajIgnoree()) {
+					if (!e.axeFige) { // à l'appui de Maj : la valeur qu'on voyait à l'image d'avant
+						e.axeFige = true;
+						e.axeValeur = e.axeBouge == 0 ? e.accrocheX : e.accrocheY;
+					}
+					(e.axeBouge == 0 ? e.traceX1 : e.traceY1) = e.axeValeur;
+				} else {
+					e.axeFige = false;
+				}
+				nk_int64 u = 0;
+				if (!NkPlanAppSaisieTraceIgnoree()) {
+					if (SaisieEnUnites(e.traceSaisie[0], u))
+						e.traceX1 = e.traceX0 + (ui.input.mousePos.x < e.traceAppuiX ? -u : u);
+					if (SaisieEnUnites(e.traceSaisie[1], u))
+						e.traceY1 = e.traceY0 + (ui.input.mousePos.y > e.traceAppuiY ? -u : u);
+				}
+				// le repère et les guides ne montrent pas un calage que le coin ne suit plus
+				if (e.traceX1 != sx1)
+					e.guideX = false;
+				if (e.traceY1 != sy1)
+					e.guideY = false;
+				if ((e.traceX1 != sx1 || e.traceY1 != sy1) && !e.guideX && !e.guideY)
+					e.accroche = NkPlanAppAccroche::NK_PlanAppAccroche_Aucun;
+			}
 
 		} // namespace
 
@@ -1256,6 +1336,7 @@ namespace nkentseu {
 				const nk_int32 piece = (niveauVu && selection && !e.survol.trouve) ? NkPlanAppPieceSousPoint(e, sx, sy) : -1;
 				if (selection && e.survol.trouve) {
 					e.glisseMur = true;
+					e.murSaisie = NkString();
 					e.saisi = e.survol;
 					e.departX = sx;
 					e.departY = sy;
@@ -1302,6 +1383,13 @@ namespace nkentseu {
 					e.accroche = Accrocher(e, sx, sy, false, e.traceX0, e.traceY0);
 					e.accrocheX = e.traceX0;
 					e.accrocheY = e.traceY0;
+					// (26/12, lot 4) un tracé neuf : rien de tapé, rien de figé
+					e.traceSaisie[0] = e.traceSaisie[1] = NkString();
+					e.traceChamp = 0;
+					e.axeBouge = -1;
+					e.axeFige = false;
+					e.traceAppuiX = sx;
+					e.traceAppuiY = sy;
 					e.traceX1 = e.traceX0;
 					e.traceY1 = e.traceY0;
 				} else {
@@ -1313,9 +1401,35 @@ namespace nkentseu {
 			//   if (e.tracePiece && e.cadrage.valide && e.cadrage.s > 0.0)
 			//       PointEnUnites(sx, sy, e.cadrage, PasSouris(e.cadrage, NK_PLAN_APP_PAS_MUR), e.traceX1, e.traceY1);
 			if (e.tracePiece && e.cadrage.valide && e.cadrage.s > 0.0) {
+				// (26/12, lot 4) la longueur tapée : « ; », Tab ou Entrée passent de la largeur à la profondeur ; Entrée sur la
+				// profondeur ajoute la pièce ; Échap abandonne
+				bool suivant = false;
+				for (nk_int32 q = 0; q < ui.input.charCount; ++q)
+					suivant = suivant || ui.input.chars[q] == ';';
+				SaisirMetres(ui, e.traceSaisie[e.traceChamp], false);
+				const bool entree = ui.input.KeyPressed(nkgui::NkGuiKey::Enter);
+				bool valider = false;
+				if (suivant)
+					e.traceChamp = 1;
+				else if (ui.input.KeyPressed(nkgui::NkGuiKey::Tab))
+					e.traceChamp = 1 - e.traceChamp;
+				else if (entree && e.traceChamp == 1)
+					valider = true;
+				else if (entree && !e.traceSaisie[0].Empty())
+					e.traceChamp = 1;
 				e.accroche = Accrocher(e, sx, sy, true, e.traceX1, e.traceY1);
+				AjusterTrace(ui, e);
 				e.accrocheX = e.traceX1;
 				e.accrocheY = e.traceY1;
+				if (ui.input.KeyPressed(nkgui::NkGuiKey::Escape)) {
+					e.tracePiece = false;
+					e.message = "Tracé abandonné.";
+				} else if (valider) {
+					const nk_int64 x0 = e.traceX0, y0 = e.traceY0, x1 = e.traceX1, y1 = e.traceY1;
+					e.tracePiece = false;
+					if (x0 != x1 && y0 != y1)
+						(void)NkPlanAppAjouterPiece(e, x0, y0, x1, y1);
+				}
 			} else if (outilPiece && dedans && niveauVu && e.cadrage.valide && e.cadrage.s > 0.0) {
 				e.accroche = Accrocher(e, sx, sy, false, e.accrocheX, e.accrocheY);
 			} else {
@@ -1357,6 +1471,26 @@ namespace nkentseu {
 						}
 					if (e.guideMur)
 						e.deltaMur = e.guideMurPos - e.saisi.pos;
+				}
+				// (26/12, lot 4) la longueur tapée pendant le glisser : exacte, dans le sens du geste ou signée ; Entrée
+				// l'applique, Échap abandonne
+				SaisirMetres(ui, e.murSaisie, true);
+				nk_int64 u = 0;
+				if (!NkPlanAppSaisieTraceIgnoree() && SaisieEnUnites(e.murSaisie, u)) {
+					e.deltaMur = e.murSaisie.CStr()[0] == '-' ? u : (px < 0.0 ? -u : u);
+					e.guideMur = false;
+				}
+				if (ui.input.KeyPressed(nkgui::NkGuiKey::Escape)) {
+					e.glisseMur = false;
+					e.deltaMur = 0;
+					e.message = "Déplacement du mur abandonné.";
+				} else if (ui.input.KeyPressed(nkgui::NkGuiKey::Enter) && !e.murSaisie.Empty() && e.deltaMur != 0) {
+					const NkPlanAppMur m = e.saisi;
+					const nk_int64 d = e.deltaMur;
+					e.glisseMur = false;
+					e.guideMur = false;
+					e.deltaMur = 0;
+					(void)NkPlanAppDeplacerMur(e, m, d);
 				}
 			} else {
 				e.guideMur = false;

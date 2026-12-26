@@ -199,6 +199,15 @@ namespace nkentseu {
 				nk_int64 pousseDelta = 0; ///< le déplacement en cours le long de la normale (unités)
 				NkString pousseSaisie;	  ///< la longueur tapée pendant le geste (« 1,25 »)
 				NkString pousseMessage;	  ///< le dernier refus ou le dernier changement, dit sur le volume
+				// (26/12, lot 4) LA LONGUEUR TAPÉE pendant le tracé d'une pièce (largeur puis profondeur) et pendant le glisser
+				// d'un mur ; Maj fige la première dimension bougée (axeBouge : 0 la largeur, 1 la profondeur)
+				NkString traceSaisie[2];
+				nk_int32 traceChamp = 0; ///< la dimension qu'on tape : 0 la largeur, 1 la profondeur
+				nk_int32 axeBouge = -1;	 ///< -1 : la souris n'a pas encore bougé
+				float32 traceAppuiX = 0.f, traceAppuiY = 0.f; ///< où le premier coin a été posé (écran)
+				bool axeFige = false;	 ///< Maj est tenue et la dimension axeBouge garde sa valeur
+				nk_int64 axeValeur = 0;	 ///< le second coin figé sur cet axe (unités)
+				NkString murSaisie;		 ///< le déplacement tapé pendant le glisser d'un mur
 				// (26/12, lot 2) L'ACCROCHAGE MAGNÉTIQUE du tracé (outil Pièce) : ce qui accroche sous la souris (survol ou coin
 				// tenu), et où (unités), pour le repère dessiné
 				NkPlanAppAccroche accroche = NkPlanAppAccroche::NK_PlanAppAccroche_Aucun;
@@ -270,6 +279,11 @@ namespace nkentseu {
 		bool NkPlanAppPousserDebranche();
 		/// (26/12) Vrai sous « saisie_ignoree » : la longueur tapée pendant le geste est ignorée.
 		bool NkPlanAppSaisieIgnoree();
+		/// (26/12, lot 4) Vrai sous « saisie_trace_ignoree » : la longueur tapée pendant le tracé ou le glisser d'un mur est
+		/// ignorée.
+		bool NkPlanAppSaisieTraceIgnoree();
+		/// (26/12, lot 4) Vrai sous « maj_ignoree » : Maj ne fige plus la dimension.
+		bool NkPlanAppMajIgnoree();
 		/// (26/12) La face du volume que touche le rayon (origine o, direction d, en mètres) en premier, parmi toutes les
 		/// boîtes de la maquette : elle n'est poussable que si elle appartient au niveau montré (sinon « raison »).
 		NkPlanAppFace NkPlanAppFaceSousRayon(const NkPlanAppEtat &e, const float32 o[3], const float32 d[3]);

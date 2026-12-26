@@ -349,7 +349,10 @@ namespace {
 					"Cliquer un mur extérieur y pose une fenêtre de 1,20 m (allège 0,90 m, hauteur 1,30 m).",
 					// (25/12, lot 3) la gomme retire aussi une pièce ; avant : "Cliquer une porte ou une fenêtre la retire."
 					"Cliquer une porte ou une fenêtre la retire ; cliquer l'intérieur d'une pièce la retire, avec ses ouvertures.",
-					"Tracer un rectangle hors des pièces ajoute une pièce (pas de 5 cm, 0,50 m de côté au moins).",
+					// (26/12, lot 4) la longueur tapée et Maj ; avant : la première phrase seule
+					("Tracer un rectangle hors des pièces ajoute une pièce (pas de 5 cm, 0,50 m de côté au moins). En tenant le coin : "
+					 "taper la largeur, puis « ; », Tab ou Entrée et la profondeur, puis Entrée ; Maj fige la première dimension ; "
+					 "Échap abandonne."),
 					("Sur le volume : glisser une face (un mur, le plafond, le sol, le bord d'une porte ou d'une fenêtre) la pousse ou la "
 					 "tire, au pas de 5 cm ; taper une longueur pendant le geste puis Entrée la donne exactement ; Échap abandonne. "
 					 "Sur le plan, il fait comme Sélection.")};
@@ -1234,9 +1237,29 @@ namespace {
 																  static_cast<long long>(q->rects[0].x1), static_cast<long long>(q->rects[0].y1))
 											: NkString("rect=aucun")) +
 					   " message=" + e.message);
-		} else if (i == 350) {
+		} else if (i == 370 || i == 398 || i == 404) {
+			// 17. (26/12, lot 4) LA LONGUEUR TAPÉE et MAJ : la cote du tracé tenu (largeur et profondeur signées)
+			Journal(a, NkString::Format("TRACE_TENUE image=%d tenu=%d champ=%d l=%lld p=%lld", static_cast<int>(i), e.tracePiece ? 1 : 0, static_cast<int>(e.traceChamp),
+										static_cast<long long>(e.traceX1 - e.traceX0), static_cast<long long>(e.traceY1 - e.traceY0)));
+			if (i == 370)
+				Journal(a, Photo(a, "saisie.bmp"));
+		} else if (i == 376 || i == 392 || i == 410) {
+			// la pièce ajoutée : ses mesures exactes, et le coin de l'appui resté à sa place (tracée vers l'est et le sud)
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			const plan::NkPlanPiece *q = (n && !n->pieces.Empty()) ? &n->pieces[n->pieces.Size() - 1] : nullptr;
+			const bool r = q && !q->rects.Empty();
+			Journal(a, NkString::Format("PIECE_TAPEE image=%d pieces=%d l=%lld p=%lld coin=%d", static_cast<int>(i), n ? static_cast<int>(n->pieces.Size()) : -1,
+										r ? static_cast<long long>(q->rects[0].x1 - q->rects[0].x0) : -1LL,
+										r ? static_cast<long long>(q->rects[0].y1 - q->rects[0].y0) : -1LL,
+										r && q->rects[0].x0 == e.traceX0 && q->rects[0].y1 == e.traceY0 ? 1 : 0));
+		} else if (i == 426) {
+			// le mur ouest de p3 tenu, « 1,15 » tapé
+			Journal(a, NkString::Format("MUR_TAPE_PENDANT tenu=%d delta=%lld", e.glisseMur ? 1 : 0, static_cast<long long>(e.deltaMur)));
+		} else if (i == 432) {
+			Journal(a, NkString::Format("MUR_TAPE tenu=%d message=", e.glisseMur ? 1 : 0) + e.message);
+		} else if (i == 440) {
 			// avant le 25/12 (lot 3), la fin venait à l'image 95, puis 135, puis 145, puis 185, puis 260 (avant l'accrochage),
-			// puis 325 (avant les lignes de guidage)
+			// puis 325 (avant les lignes de guidage), puis 350 (avant la longueur tapée)
 			Journal(a, NkString("FIN"));
 			a.shell->RequestClose();
 		}

@@ -48,9 +48,11 @@ ouverture élargit la baie ; le sol, le plafond et la hauteur fixe d'une porte p
 Pièce, les coins du tracé accrochent aux extrémités et aux milieux des murs, à la grille de 0,50 m et à 45° (un carré),
 avec un repère visible ; loin de tout, le pas de 5 cm. Les lignes de guidage en pointillé calent un coin sur le
 prolongement d'un mur ou sur la perpendiculaire par son milieu (deux guides se croisent), et un mur glissé sur la ligne
-d'un mur parallèle.
-Vingt-deux contre-épreuves (`NK_PLAN_APP_MUTATION` = `reglage_debranche`, `pousser_debranche`, `saisie_ignoree`,
-`accrochage_debranche`, `guides_debranches`,
+d'un mur parallèle. La longueur se tape aussi : pendant le tracé, la largeur puis, après « ; », Tab ou Entrée, la
+profondeur ; Maj fige la première dimension bougée ; pendant le glisser d'un mur, son déplacement. La cote en direct suit
+la souris et la saisie, et les étiquettes du curseur passent au-dessus des cotes.
+Vingt-quatre contre-épreuves (`NK_PLAN_APP_MUTATION` = `reglage_debranche`, `pousser_debranche`, `saisie_ignoree`,
+`accrochage_debranche`, `guides_debranches`, `saisie_trace_ignoree`, `maj_ignoree`,
 `souris_debranchee`, `enregistrer_debranche`, `annuler_debranche`, `hauteur_brute`, `piece_debranchee`,
 `outil_debranche`, `chevauchement_admis`, `pieces_debranchees`, `fantome_debranche`, `fantome_sans_pause`,
 `reglages_au_depart`, `sous_coupe`, `etiquette_sur_escalier`, `poignee_debranchee`, `poignee_sans_pas` ;
