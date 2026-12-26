@@ -137,11 +137,15 @@ def vers_ancien_vocabulaire(lignes):
 
 def identifiants_du_kit(kits):
     """
-    @brief Les identifiants écrits dans les en-têtes de l'ancien kit (pour la garde de composer_les_chaines).
+    @brief Les identifiants de l'ancien kit, PAR PORTÉE (pour la garde de composer_les_chaines).
+
+    Pour chaque nom court de portée (classe, structure, énumération, espace) : les identifiants des fichiers qui la
+    déclarent. Une garde globale bloquait trop : NK_WATER existe ailleurs dans l'ancien kit, pas dans NkPresetP2D.
+
     @param kits Dossiers d'en-têtes de l'ancien kit.
-    @return Ensemble d'identifiants.
+    @return Dictionnaire nom court de portée -> ensemble d'identifiants.
     """
-    vus = set()
+    par_portee = {}
     for kit in kits:
         for dossier, sous, fichiers in os.walk(kit):
             sous[:] = [s for s in sous if s not in _EXCLUS]
@@ -149,10 +153,14 @@ def identifiants_du_kit(kits):
                 if nom.endswith((".h", ".hpp", ".inl")):
                     try:
                         with open(os.path.join(dossier, nom), encoding="utf-8", errors="replace") as f:
-                            vus.update(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", f.read()))
+                            texte = f.read()
                     except OSError:
                         continue
-    return vus
+                    ids = set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", texte))
+                    for portee in re.findall(r"\b(?:class|struct|union|enum|namespace)\s+(?:class\s+)?([A-Za-z_]\w*)",
+                                             texte):
+                        par_portee.setdefault(portee, set()).update(ids)
+    return par_portee
 
 
 def composer_les_chaines(lignes, anciens_identifiants=None):
@@ -169,7 +177,7 @@ def composer_les_chaines(lignes, anciens_identifiants=None):
     ferait de Ajouter un Append.
 
     @param lignes Lignes dans l'ancien vocabulaire (genre, ancien qualifié, neuf court, table).
-    @param anciens_identifiants Identifiants des en-têtes de l'ancien kit (None : aucune garde).
+    @param anciens_identifiants Identifiants de l'ancien kit par portée (identifiants_du_kit ; None : aucune garde).
     @return (lignes, nombre de lignes dont le nouveau nom a été composé).
     """
     suivant = {}
@@ -181,8 +189,10 @@ def composer_les_chaines(lignes, anciens_identifiants=None):
         p = parent(ancien)
         final, vus = neuf, {neuf}
         for _ in range(8):  # point fixe, sans boucle
-            if anciens_identifiants is not None and final in anciens_identifiants:
-                break
+            if anciens_identifiants is not None:
+                portee = parent(ancien).split("::")[-1] if parent(ancien) else ""
+                if final in anciens_identifiants.get(portee, set()):
+                    break
             cle = (genre, (p + "::" if p else "") + final)
             prochain = suivant.get(cle)
             if prochain is None or prochain in vus:

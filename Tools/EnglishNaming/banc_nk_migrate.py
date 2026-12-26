@@ -145,6 +145,33 @@ def compile_contre(clang, source, en_tetes):
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+def fautes_des_chaines(outil):
+    """
+    @brief (26/12/2026) La garde des renommages en deux temps, sur des lignes écrites ici.
+
+    Composée : A -> B puis B -> C, B absent de la portée dans l'ancien kit : A doit aller jusqu'à C.
+    Gardée : X -> Y puis Y -> Z, mais Y existe DÉJÀ dans la portée (un autre nom, renommé à son tour) : X reste Y.
+    @param outil Chemin de nk_migrate.py.
+    @return Liste des fautes.
+    """
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("nk_migrate_sous_banc", outil)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    if not hasattr(module, "composer_les_chaines"):
+        return ["chaînes : nk_migrate.py ne compose pas les renommages en deux temps"]
+    lignes = [("enumerator", "n::E::NK_A", "NK_B", "t1"), ("enumerator", "n::E::NK_B", "NK_C", "t2"),
+              ("method", "n::F::Ajouter", "Add", "t1"), ("method", "n::F::Add", "Append", "t2")]
+    resultat, _ = module.composer_les_chaines(lignes, {"E": {"E", "NK_A"}, "F": {"F", "Ajouter", "Add"}})
+    finaux = {(g, a): n for g, a, n, _t in resultat}
+    fautes = []
+    if finaux.get(("enumerator", "n::E::NK_A")) != "NK_C":
+        fautes.append(f"chaînes : NK_A devrait aller jusqu'à NK_C, pas {finaux.get(('enumerator', 'n::E::NK_A'))}")
+    if finaux.get(("method", "n::F::Ajouter")) != "Add":
+        fautes.append(f"chaînes : Ajouter devrait rester Add (Add existait), pas {finaux.get(('method', 'n::F::Ajouter'))}")
+    return fautes
+
+
 def main():
     analyseur = argparse.ArgumentParser(description="Banc de nk_migrate.py")
     analyseur.add_argument("--tool", default=os.path.join(os.path.dirname(os.path.abspath(__file__)),
@@ -205,6 +232,7 @@ def main():
             fautes.append("migration : le projet migré ne compile pas contre les en-têtes nouveaux")
     finally:
         shutil.rmtree(temporaire, ignore_errors=True)
+    fautes += fautes_des_chaines(options.tool)
 
     for faute in fautes:
         print("FAUTE :", faute)
