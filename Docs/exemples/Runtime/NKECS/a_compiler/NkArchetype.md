@@ -6,6 +6,14 @@ Déplacés le 24/12/2026 depuis `Kernel/Runtime/NKECS/src/NKECS/Storage/NkArchet
 compilé : chaque bloc est un fragment, à vérifier avant usage (certains noms ont changé
 depuis). Les exemples compilés du module sont dans `Docs/exemples/Runtime/NKECS/`.
 
+**Compilés le 26/12/2026** : `Docs/exemples/Runtime/NKECS/ecs_archetype.cpp` (sortie dans `ecs_archetype.attendu`, zéro
+avertissement en `-Wall -Wextra`, trois courses identiques, avec contre-épreuves : composant absent de l'archétype,
+entité libérée, génération). Corrections de la page d'après le vrai code : l'en-tête s'inclut par
+`NKECS/Storage/NkArchetype.h` ; `printf` devient `NkPrintln`, `assert` est remplacé par des tests affichés ; `ForEachRow`
+rend `(ligne, NkEntityId)` ; `MigrateFrom` ne retire pas la ligne source (l'appelant fait `RemoveEntity`) ; les
+composants d'une ligne neuve sont construits par défaut (à zéro) ; `NkSpan::size` est un membre ; `NkEntityIndex` est
+gros, il se crée sur le tas.
+
 ## Lignes 840 à 1021 de l'en-tête
 
 ```cpp

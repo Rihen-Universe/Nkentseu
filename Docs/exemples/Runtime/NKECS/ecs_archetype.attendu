@@ -1,0 +1,18 @@
+lignes : 0 et 1, entités : 2
+p1 : 10 20 0 ; v2.vx : 1
+ligne 0 entité (0, 1) : x = 13
+ligne 1 entité (1, 1) : x = 1
+après RemoveEntity(0) : entités 1, déplacée vers la ligne 0 : (1, 1)
+la ligne 0 porte maintenant : (1, 1)
+après MigrateFrom, la source garde l'entité : 1
+après RemoveEntity, source 0 entité(s), destination 1
+x conservé : 5 ; vitesse neuve : 0
+Position seule : GetComponent<Velocity> nul : oui
+a vivante : oui, b vivante : oui
+a est dans l'archétype 0 à la ligne 10
+après Free, a vivante : non
+GetRecord d'une entité libérée nul : oui
+c reprend l'index de a : oui, avec une génération plus grande : oui
+l'ancienne a reste invalide : oui
+entités vivantes : 2
+1000 entités, la dernière : (999), x = 1
