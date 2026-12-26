@@ -11,8 +11,9 @@
 //  meches calculees (le .nkmeches du lot 1), pas dessinees a la main :
 //    1. le regroupement  chaque meche est decrite par quatre de ses S = 24 points reechantillonnes (0, 8, 16 et 23 :
 //                        environ 0, 1/3, 2/3 et 1 de sa longueur d'arc) ; les
-//                        meches sont rangees en groupes par k-moyennes sur ces 12 nombres (graines par le point le plus
-//                        eloigne, iterations en nombre fixe : le resultat est le meme au bit) ;
+//                        meches sont rangees en groupes par k-moyennes sur ces 12 nombres et la longueur du trajet
+//                        de la meche (25/12) ; graines par le point le plus eloigne, iterations en nombre fixe : le
+//                        resultat est le meme au bit ;
 //    2. la ligne du milieu chaque meche du groupe est reechantillonnee en S points a pas d'arc regulier ; la carte suit
 //                        leur moyenne, de la racine a la pointe ;
 //    3. la largeur       a chaque echantillon, les points du groupe sont projetes dans le plan perpendiculaire a la

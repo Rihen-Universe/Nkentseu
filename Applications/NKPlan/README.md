@@ -16,7 +16,13 @@ Une application NKEditorKit posée sur le cœur `Kernel/Runtime/NKPlan` (format 
   ailleurs déplace la vue.
 - **Poser, retirer** (outils Porte, Fenêtre, Gomme du panneau) : un clic sur un mur y pose une porte de 0,90 m (entre
   les deux pièces, ou vers le dehors) ou une fenêtre de 1,20 m (sur un mur extérieur seulement) ; un clic de la gomme
-  sur une porte ou une fenêtre la retire.
+  sur une porte ou une fenêtre la retire. Avant le clic, l'ouverture visée est dessinée à sa place exacte : en vert si
+  le clic la poserait, en rouge avec le refus écrit sinon ; juste après une pose, il se tait jusqu'à ce que la souris
+  bouge.
+- **Ajouter, retirer une pièce** (outils Pièce et Gomme) : un rectangle tracé hors des pièces devient une pièce
+  (« Pièce 1 », au pas de la souris, 0,50 m de côté au moins, refus si elle en recouvre une autre) ; un clic de la gomme
+  dans une pièce, loin de ses ouvertures, la retire avec ses fenêtres et les portes qui la touchent (refus si une
+  salle d'eau en dépend).
 - **Régler** : hauteur du niveau, acrotère des toits plats, côté de la rue.
 - **Annuler** le dernier changement : Ctrl+Z, menu Édition ou bouton « Annuler ».
 
@@ -29,10 +35,15 @@ Une application NKEditorKit posée sur le cœur `Kernel/Runtime/NKPlan` (format 
 ## Le banc
 `bash Applications/NKPlan/banc/banc_nkplan_app.sh <dossier>` : la sonde (`NK_PLAN_SONDE`, fenêtre cachée, la vraie
 souris n'entre pas) rejoue des gestes par `NK_EVENEMENTS` (glisser un mur, Ctrl+S, Ctrl+Z, choisir un niveau et un
-outil au panneau, glisser une pièce, poser une fenêtre et une porte, gommer) sur une COPIE de l'exemple, vérifie le
-document, les règles à l'ouverture, les empreintes du dessin et le fichier relu, et prend des captures. Neuf
-contre-épreuves (`NK_PLAN_APP_MUTATION` = `reglage_debranche`, `souris_debranchee`, `enregistrer_debranche`,
-`annuler_debranche`, `hauteur_brute`, `piece_debranchee`, `outil_debranche` ; `NK_PLAN_MUTATION` =
+outil au panneau, glisser une pièce, poser une fenêtre et une porte, gommer, lâcher une pièce sur une autre, retirer
+une pièce, en tracer une, viser un mur avec la fenêtre) sur une COPIE de l'exemple, vérifie le document, les règles à
+l'ouverture, les empreintes du dessin et le fichier relu, et prend des captures ; il rougit aussi si un geste est
+sauté (un point nommé qui ne se résout plus) ou si, en Origine, le panneau Réglages n'est pas ancré à gauche.
+Quatorze contre-épreuves (`NK_PLAN_APP_MUTATION` = `reglage_debranche`,
+`souris_debranchee`, `enregistrer_debranche`, `annuler_debranche`, `hauteur_brute`, `piece_debranchee`,
+`outil_debranche`, `chevauchement_admis`, `pieces_debranchees`, `fantome_debranche`, `fantome_sans_pause`,
+`reglages_au_depart` ;
+`NK_PLAN_MUTATION` =
 `forme_ecrivain_oublie`, `trou_boite_unique`) doivent chacune rougir.
 
 ## Confidentialité

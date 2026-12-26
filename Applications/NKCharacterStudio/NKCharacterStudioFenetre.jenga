@@ -31,7 +31,8 @@ with project("NKCharacterStudioFenetre"):
     location(".")
     # (24/12) les cheveux : le coeur des meches du createur (createur/NKCsCreateur), le meme que
     # celui de NKCsCreateur --meches, compile ici par son chemin (seulement les meches et le maillage, pas l'apercu).
-    files(["fenetre/**.cpp", "createur/NKCsCreateur/NkCsMeches.cpp", "createur/NKCsCreateur/NkCsMaillage.cpp"])
+    files(["fenetre/**.cpp", "createur/NKCsCreateur/NkCsMeches.cpp", "createur/NKCsCreateur/NkCsMaillage.cpp",
+           "createur/NKCsCreateur/NkCsNattes.cpp"])
 
     # La coquille du kit (comme NKEditorKitDemo) + la chaine de NKRenderer dont NkAvatarZonesParam a besoin pour ses
     # chargeurs (comme NKCharacterStudio). NKAnima n'y est pas : la fenetre n'appelle pas le validateur du rig.

@@ -10,7 +10,7 @@
 #   1. normale : l'aller-retour du .nkplan redonne les mêmes octets ; les trois réglages (acrotère, hauteur du
 #      niveau, côté de la rue) passent ; le plan du niveau, le plan de masse et le volume CHANGENT (empreintes du
 #      dessin), les volumes de la maquette aussi ; le plan changé, enregistré puis relu, est le même ;
-#      (24/12, nkplan-2) LA SOURIS : par les gestes de NK_EVENEMENTS (rejoués dans le processus), le mur x = 14 m du
+#      (24/12) LA SOURIS : par les gestes de NK_EVENEMENTS (rejoués dans le processus), le mur x = 14 m du
 #      rez-de-chaussée est saisi, glissé et relâché un mètre à l'ouest : le séjour rétrécit, la chambre et l'escalier
 #      grandissent, les deux portes posées sur ce mur le suivent, le plan et le volume changent ; puis Ctrl+S enregistre
 #      le fichier ouvert, qui relu est le document à l'écran ; 7 captures ;
@@ -18,15 +18,15 @@
 #      volume doivent rester IDENTIQUES (et la vérification de la passe 1 doit rougir) ;
 #   3. contre-épreuve NK_PLAN_MUTATION=forme_ecrivain_oublie (l'écrivain du cœur oublie les formes) : l'aller-retour
 #      et la relecture doivent rougir ;
-#   4. (nkplan-2) contre-épreuve NK_PLAN_APP_MUTATION=souris_debranchee : la porte du mur glissé ne fait rien, les
+#   4. (24/12) contre-épreuve NK_PLAN_APP_MUTATION=souris_debranchee : la porte du mur glissé ne fait rien, les
 #      pièces restent où elles étaient et la vérification doit rougir ;
-#   5. (nkplan-2) contre-épreuve NK_PLAN_APP_MUTATION=enregistrer_debranche : Ctrl+S n'écrit rien, le fichier relu
+#   5. (24/12) contre-épreuve NK_PLAN_APP_MUTATION=enregistrer_debranche : Ctrl+S n'écrit rien, le fichier relu
 #      n'est pas le document à l'écran et la vérification doit rougir ;
-#   6. (nkplan-2) contre-épreuve NK_PLAN_APP_MUTATION=annuler_debranche : Ctrl+Z ne fait rien, le mur reste glissé et
+#   6. (24/12) contre-épreuve NK_PLAN_APP_MUTATION=annuler_debranche : Ctrl+Z ne fait rien, le mur reste glissé et
 #      la vérification doit rougir (la passe normale exige le retour du mur à x = 14 m) ;
-#   7. (nkplan-2) contre-épreuve NK_PLAN_APP_MUTATION=hauteur_brute : la hauteur des vues prise sans la découpe (le
+#   7. (24/12) contre-épreuve NK_PLAN_APP_MUTATION=hauteur_brute : la hauteur des vues prise sans la découpe (le
 #      défaut du premier banc : vues d'un million de pixels, plan hors de l'écran) ; « VUES dedans=0 », doit rougir.
-#   (24/12, nkplan-2, lot 2) la passe normale exige aussi : les règles des pièces vérifiées dès l'ouverture ; le niveau
+#   (24/12, lot 2) la passe normale exige aussi : les règles des pièces vérifiées dès l'ouverture ; le niveau
 #      « Jardin » choisi au panneau par la souris de la sonde, le local glissé tout entier (-0,50 m en x, +1 m en y)
 #      avec sa porte vers le dehors ; au rez-de-chaussée, l'outil Fenêtre puis un clic sur le mur est de l'escalier
 #      (une fenêtre de 1,20 m), l'outil Porte puis un clic sur le mur nord de la chambre (une porte chambre-escalier),
@@ -43,7 +43,7 @@ SORTIE=${1:?dossier de sortie}
 DORSAL=${2:-software}
 EXE=./Build/Bin/Release-Windows/NKPlan/NKPlan.exe
 EXEMPLE=Applications/NKPlan/exemples/maison_exemple.nkplan
-# (24/12, nkplan-2) Une PAUSE des fenêtres demandée par le coordinateur (Rodolf se sert de la vraie souris : une fenêtre
+# (24/12) Une PAUSE des fenêtres demandée par le coordinateur (Rodolf se sert de la vraie souris : une fenêtre
 # de banc, même cachée, prendrait le premier plan) : tant que le fichier NK_PLAN_BANC_PAUSE existe (par défaut
 # ../Tests/agents_14-10/pause_fenetres_nkplan, le dossier des agents), rien ne part.
 NK_PLAN_BANC_PAUSE=${NK_PLAN_BANC_PAUSE:-../Tests/agents_14-10/pause_fenetres_nkplan}
@@ -54,9 +54,9 @@ fi
 [ -x "$EXE" ] || { echo "BANC ROUGE : $EXE absent (construire NKPlanApp)"; exit 1; }
 [ -s "$EXEMPLE" ] || { echo "BANC ROUGE : $EXEMPLE absent"; exit 1; }
 
-# (nkplan-2) Les gestes : appui sur le bord est du séjour (x = 14 m), glisser à -0,5 m puis -1 m, relâcher ; Ctrl+S.
+# (24/12) Les gestes : appui sur le bord est du séjour (x = 14 m), glisser à -0,5 m puis -1 m, relâcher ; Ctrl+S.
 GESTES="22:d:@sejour.est;24:m:@sejour.est-0.5;26:m:@sejour.est-1;28:u:@sejour.est-1;34:k:ctrl+s;40:k:ctrl+z"
-# (nkplan-2, lot 2) Puis : le niveau Jardin au panneau, le local glissé ; le rez-de-chaussée ; Fenêtre, clic ; Porte,
+# (24/12, lot 2) Puis : le niveau Jardin au panneau, le local glissé ; le rez-de-chaussée ; Fenêtre, clic ; Porte,
 # clic ; Gomme, survol, clic. Chaque appui suit un DÉPLACEMENT de la souris une ou deux images plus tôt, comme une
 # main : NKGui ne donne le clic qu'au panneau survolé à l'image PRÉCÉDENTE (hoveredWindowId) ; un appui « téléporté »
 # sur une ligne du panneau était perdu (banc 6 : niveau et outil jamais choisis).
@@ -66,6 +66,20 @@ GESTES="$GESTES;60:m:@niveau.0.0;62:d:@niveau.0.0;64:u:@niveau.0.0;65:m:@outil.f
 GESTES="$GESTES;69:m:@esc.est;70:d:@esc.est;72:u:@esc.est;73:m:@outil.porte;74:d:@outil.porte;76:u:@outil.porte"
 GESTES="$GESTES;77:m:@ch.nord;78:d:@ch.nord;80:u:@ch.nord;81:m:@outil.gomme;82:d:@outil.gomme;84:u:@outil.gomme"
 GESTES="$GESTES;85:m:@esc.est;88:d:@esc.est;90:u:@esc.est"
+# (25/12, lot 3) Puis : Sélection, le rangement lâché 1 m au sud sur le séjour (refusé) ; Gomme, survol puis clic dans
+# le rangement (retiré) ; Pièce, un rectangle tracé de (9 ; 17) à (6 ; 15) m (ajouté).
+GESTES="$GESTES;93:m:@outil.selection;94:d:@outil.selection;96:u:@outil.selection;97:m:@rang.centre;98:d:@rang.centre"
+GESTES="$GESTES;100:m:@rang.centre/y-0.5;102:m:@rang.centre/y-1;104:u:@rang.centre/y-1"
+# Le clic de gomme sur le rangement est nommé depuis le séjour : un point nommé d'après la pièce retirée ne se résout
+# plus à l'image du relâchement, le pas est sauté et le bouton reste enfoncé (banc 10 : le clic suivant au panneau
+# était perdu). Avant : 114:d:@rang.centre;116:u:@rang.centre
+GESTES="$GESTES;107:m:@outil.gomme;108:d:@outil.gomme;110:u:@outil.gomme;111:m:@rang.centre"
+GESTES="$GESTES;114:d:@sejour.centre/x-1/y+4.5;116:u:@sejour.centre/x-1/y+4.5"
+GESTES="$GESTES;119:m:@outil.piece;120:d:@outil.piece;122:u:@outil.piece;123:m:@ter0.centre/x-6/y+1;124:d:@ter0.centre/x-6/y+1"
+GESTES="$GESTES;126:m:@ter0.centre/x-7.5/y+0;128:m:@ter0.centre/x-9/y-1;130:u:@ter0.centre/x-9/y-1"
+# (25/12, lot 3) Le fantôme : Fenêtre, la souris sur le mur ouest de la pièce ajoutée (admis), puis sur le mur séjour |
+# chambre (refusé : intérieur), sans clic.
+GESTES="$GESTES;133:m:@outil.fenetre;134:d:@outil.fenetre;136:u:@outil.fenetre;137:m:@p1.ouest;140:m:@ch.ouest"
 # Ce que la pièce glissée et les outils doivent donner (unités de 0,1 mm).
 PIECE_AVANT="^PIECE_AVANT niveau=1.0 loc=350000,180000,390000,220000 porte_loc=v,350000,200000,9000 gar=280000,180000,340000,220000 cadrage=1"
 PIECE_APRES="^PIECE_APRES loc=345000,190000,385000,230000 porte_loc=v,345000,210000,9000 gar=280000,180000,340000,220000 modifie=1 plan=change volume=change"
@@ -73,6 +87,13 @@ OUTILS_AVANT="^OUTILS_AVANT niveau=0.0 outil=2 fenetres_esc=aucune portes_ch_esc
 FENETRE_POSEE="^FENETRE_POSEE fenetres_esc=v,180000,135000,12000 portes=4 fenetres=4"
 PORTE_POSEE="^PORTE_POSEE outil=1 portes_ch_esc=h,120000,160000,9000 portes=5 fenetres=4"
 GOMME="^GOMME outil=3 fenetres_esc=aucune portes_ch_esc=h,120000,160000,9000 portes=5 fenetres=3 annulations=7"
+# (25/12, lot 3) Le refus, la pièce retirée, la pièce ajoutée.
+REFUS="^REFUS outil=0 rang=60000,150000,120000,170000 sejour=60000,80000,140000,150000 annulations=7 message=Refusé : « Rangement » chevaucherait « Séjour »."
+PIECE_RETIREE="^PIECE_RETIREE rang=absente portes_sejour_rang=aucune pieces=4 portes=4 fenetres=3 annulations=8 message=« Rangement » retirée (1 porte, 0 fenêtre avec elle)."
+PENDANT_TRACE="^PENDANT_TRACE outil=4 tenu=1 de=90000,170000 a=60000,150000$"
+PIECE_AJOUTEE="^PIECE_AJOUTEE p1=60000,150000,90000,170000 pieces=5 annulations=9 modifie=1 message=« Pièce 1 » ajoutée (3,00 m × 2,00 m)."
+FANTOME_ADMIS="^FANTOME_ADMIS outil=2 fantome=1 admis=1 sens=v pos=60000 le=160000 raison=$"
+FANTOME_REFUSE="^FANTOME_REFUSE outil=2 fantome=1 admis=0 sens=v pos=140000 le=100000 raison=Refusé : une fenêtre se pose sur un mur extérieur (une pièce de chaque côté ici)."
 # Ce que le mur glissé doit donner (unités de 0,1 mm), et ce qu'il y avait avant.
 AVANT_SOURIS="^SOURIS_AVANT sejour=60000,80000,140000,150000 ch=140000,80000,180000,120000 esc=140000,120000,180000,150000 ouvertures_x14=2 ouvertures_x13=0 cadrage=1"
 APRES_SOURIS="^SOURIS_APRES sejour=60000,80000,130000,150000 ch=130000,80000,180000,120000 esc=130000,120000,180000,150000 ouvertures_x14=0 ouvertures_x13=2 modifie=1 plan=change volume=change"
@@ -90,16 +111,21 @@ verifier() {
 	for v in plan_niveau plan_masse volume volume_boites volume_acroteres; do
 		grep -Eq "^VERDICT.*(^| )$v=change( |$)" "$j" || r="$r $v"
 	done
-	# (nkplan-2) les deux vues tiennent dans la fenêtre, et chaque point visé tombe dans la vue du plan (le premier
+	# (24/12) les deux vues tiennent dans la fenêtre, et chaque point visé tombe dans la vue du plan (le premier
 	# banc les avait d'un million de pixels de haut, le plan dessiné à y = 500 000, hors de l'écran)
 	grep -q "^VUES .* dedans=1" "$j" || r="$r vues_hors_fenetre"
+	# (25/12, lot 3) en Origine, le panneau Réglages est ancré à gauche : la vue du plan commence après lui (x = 330 au
+	# banc 13). Ancré avant le premier tour de la coquille, il passait en onglet à côté des vues (banc 14 : x = 10, et
+	# les lignes du panneau cachées sous l'onglet « Plan et volume »)
+	px=$(sed -n 's/^VUES plan=\([0-9]*\),.*/\1/p' "$j" | head -1)
+	[ -n "$px" ] && [ "$px" -ge 200 ] || r="$r reglages_a_gauche"
 	[ "$(grep -c '^POINT .* dans_vue=1' "$j")" -ge 4 ] && ! grep -q '^POINT .* dans_vue=0' "$j" || r="$r points_hors_vue"
 	grep -q "$AVANT_SOURIS" "$j" || r="$r souris_avant"
 	grep -q "^PENDANT_SOURIS tenu=1 delta=-10000$" "$j" || r="$r souris_pendant"
 	grep -q "$APRES_SOURIS" "$j" || r="$r souris_apres"
 	grep -q "$ENREGISTRE" "$j" || r="$r enregistre_clavier"
 	grep -q "$ANNULE" "$j" || r="$r annule"
-	# (nkplan-2, lot 2) les règles à l'ouverture, la pièce entière, les outils
+	# (24/12, lot 2) les règles à l'ouverture, la pièce entière, les outils
 	grep -q "^REGLES_OUVERTURE ok=1" "$j" || r="$r regles_ouverture"
 	[ "$(grep -c '^CIBLE .* visible=1' "$j")" -ge 8 ] && ! grep -q '^CIBLE .* visible=0' "$j" || r="$r cibles_panneau"
 	grep -q "$PIECE_AVANT" "$j" || r="$r piece_avant"
@@ -110,10 +136,27 @@ verifier() {
 	grep -q "$PORTE_POSEE" "$j" || r="$r porte_posee"
 	grep -q "^GOMME_SURVOL trouve=1 porte=0" "$j" || r="$r gomme_survol"
 	grep -q "$GOMME" "$j" || r="$r gomme"
-	for f in avant_niveau avant_masse apres_masse apres_niveau pendant_souris apres_souris pendant_piece apres_piece apres_outils gomme_survol apres_gomme; do
+	# (25/12, lot 3) le refus d'une pièce lâchée sur une autre, la pièce retirée à la gomme, la pièce tracée
+	grep -q "^PENDANT_REFUS tenu=1 dx=0 dy=-10000$" "$j" || r="$r refus_pendant"
+	grep -qF "${REFUS#^}" "$j" || r="$r refus"
+	grep -q "^GOMME_PIECE_SURVOL outil=3 piece=rang ouverture=0$" "$j" || r="$r gomme_piece_survol"
+	grep -qF "${PIECE_RETIREE#^}" "$j" || r="$r piece_retiree"
+	grep -q "$PENDANT_TRACE" "$j" || r="$r pendant_trace"
+	grep -qF "${PIECE_AJOUTEE#^}" "$j" || r="$r piece_ajoutee"
+	grep -q "$FANTOME_ADMIS" "$j" || r="$r fantome_admis"
+	# (25/12, lot 3) juste après une pose, souris immobile : pas de fantôme (audit du design sur le banc 12 : « Refusé »
+	# rouge écrit sur la porte qu'on venait de poser)
+	grep -q "^FANTOME_APRES_POSE quoi=fenetre fantome=0 admis=0 raison=$" "$j" || r="$r fantome_apres_fenetre"
+	grep -q "^FANTOME_APRES_POSE quoi=porte fantome=0 admis=0 raison=$" "$j" || r="$r fantome_apres_porte"
+	grep -qF "${FANTOME_REFUSE#^}" "$j" || r="$r fantome_refuse"
+	# avant le 25/12 (lot 3) : la liste s'arrêtait à apres_gomme
+	for f in avant_niveau avant_masse apres_masse apres_niveau pendant_souris apres_souris pendant_piece apres_piece apres_outils gomme_survol apres_gomme \
+		pendant_refus gomme_piece_survol apres_retrait pendant_trace apres_ajout fantome_admis fantome_refuse; do
 		[ -s "$d/$f.bmp" ] || r="$r $f.bmp"
 	done
 	grep -q "^FIN" "$j" || r="$r fin"
+	# (25/12, lot 3) aucun geste sauté : un pas dont le point ne se résout plus est perdu sans que rien d'autre rougisse
+	! grep -q "est saute" "$d/console.txt" || r="$r geste_saute"
 	[ -z "$r" ] && echo "OK" || echo "ROUGE$r"
 }
 
@@ -125,7 +168,8 @@ lancer() {
 	local w
 	w=$(cygpath -m "$1")
 	NK_FENETRE_CACHEE=1 NK_SONDE=1 NK_SONDE_HORS_ECRAN=1 NK_PLAN_SONDE="$w" NK_PLAN_APP_MUTATION="$2" NK_PLAN_MUTATION="$3" \
-		NK_EVENEMENTS="$GESTES" timeout 180 "$EXE" "$w/plan.nkplan" "--backend=$DORSAL" > "$1/console.txt" 2>&1
+		NK_EVENEMENTS="$GESTES" timeout 300 "$EXE" "$w/plan.nkplan" "--backend=$DORSAL" > "$1/console.txt" 2>&1
+	# (25/12, lot 3) 300 s au lieu de 180 : 145 images, et deux passes du banc 11 ont touché 180 s sur la machine chargée
 	echo $?
 }
 
@@ -155,7 +199,7 @@ else
 	vert=0
 fi
 
-# (nkplan-2) la souris débranchée : les pièces n'ont pas bougé, le plan est identique, la vérification rougit
+# (24/12) la souris débranchée : les pièces n'ont pas bougé, le plan est identique, la vérification rougit
 c=$(lancer "$SORTIE/souris_debranchee" "souris_debranchee" "")
 j="$SORTIE/souris_debranchee/journal.txt"
 v=$(verifier "$SORTIE/souris_debranchee")
@@ -167,7 +211,7 @@ else
 	vert=0
 fi
 
-# (nkplan-2) l'enregistrement débranché : Ctrl+S n'écrit rien, le fichier relu garde le séjour d'avant
+# (24/12) l'enregistrement débranché : Ctrl+S n'écrit rien, le fichier relu garde le séjour d'avant
 c=$(lancer "$SORTIE/enregistrer_debranche" "enregistrer_debranche" "")
 j="$SORTIE/enregistrer_debranche/journal.txt"
 v=$(verifier "$SORTIE/enregistrer_debranche")
@@ -178,7 +222,7 @@ else
 	vert=0
 fi
 
-# (nkplan-2) l'annulation débranchée : Ctrl+Z ne fait rien, le séjour garde le mur glissé
+# (24/12) l'annulation débranchée : Ctrl+Z ne fait rien, le séjour garde le mur glissé
 c=$(lancer "$SORTIE/annuler_debranche" "annuler_debranche" "")
 j="$SORTIE/annuler_debranche/journal.txt"
 v=$(verifier "$SORTIE/annuler_debranche")
@@ -189,7 +233,7 @@ else
 	vert=0
 fi
 
-# (nkplan-2) la hauteur brute (AvailHeight seul, l'erreur du premier banc) : les vues sortent de la fenêtre
+# (24/12) la hauteur brute (AvailHeight seul, l'erreur du premier banc) : les vues sortent de la fenêtre
 c=$(lancer "$SORTIE/hauteur_brute" "hauteur_brute" "")
 j="$SORTIE/hauteur_brute/journal.txt"
 v=$(verifier "$SORTIE/hauteur_brute")
@@ -201,7 +245,7 @@ else
 fi
 
 PIECE_IMMOBILE="^PIECE_APRES loc=350000,180000,390000,220000 porte_loc=v,350000,200000,9000 .* plan=identique volume=identique"
-# (nkplan-2, lot 2) la pièce glissée débranchée : le local reste où il était, avec sa porte
+# (24/12, lot 2) la pièce glissée débranchée : le local reste où il était, avec sa porte
 c=$(lancer "$SORTIE/piece_debranchee" "piece_debranchee" "")
 j="$SORTIE/piece_debranchee/journal.txt"
 v=$(verifier "$SORTIE/piece_debranchee")
@@ -212,7 +256,7 @@ else
 	vert=0
 fi
 
-# (nkplan-2, lot 2) les outils débranchés : ni fenêtre ni porte posée
+# (24/12, lot 2) les outils débranchés : ni fenêtre ni porte posée
 c=$(lancer "$SORTIE/outil_debranche" "outil_debranche" "")
 j="$SORTIE/outil_debranche/journal.txt"
 v=$(verifier "$SORTIE/outil_debranche")
@@ -224,7 +268,7 @@ else
 	vert=0
 fi
 
-# (nkplan-2, lot 2) la règle du trou d'avant (une seule boîte par niveau) : « à revoir » dès l'ouverture
+# (24/12, lot 2) la règle du trou d'avant (une seule boîte par niveau) : « à revoir » dès l'ouverture
 c=$(lancer "$SORTIE/trou_boite_unique" "" "trou_boite_unique")
 j="$SORTIE/trou_boite_unique/journal.txt"
 v=$(verifier "$SORTIE/trou_boite_unique")
@@ -232,6 +276,61 @@ if grep -q "^REGLES_OUVERTURE ok=0" "$j" && [ "$v" != "OK" ]; then
 	echo "contre-epreuve trou_boite_unique (code $c) : regles a revoir des l'ouverture, verification $v (attendu)"
 else
 	echo "contre-epreuve trou_boite_unique (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (25/12, lot 3) le refus sauté : le rangement lâché sur le séjour est accepté, il descend de 1 m
+c=$(lancer "$SORTIE/chevauchement_admis" "chevauchement_admis" "")
+j="$SORTIE/chevauchement_admis/journal.txt"
+v=$(verifier "$SORTIE/chevauchement_admis")
+if grep -q "^REFUS outil=0 rang=60000,140000,120000,160000 " "$j" && [ "$v" != "OK" ]; then
+	echo "contre-epreuve chevauchement_admis (code $c) : rangement pose sur le sejour, verification $v (attendu)"
+else
+	echo "contre-epreuve chevauchement_admis (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (25/12, lot 3) l'ajout et le retrait débranchés : le rangement reste, aucune pièce p1
+c=$(lancer "$SORTIE/pieces_debranchees" "pieces_debranchees" "")
+j="$SORTIE/pieces_debranchees/journal.txt"
+v=$(verifier "$SORTIE/pieces_debranchees")
+if grep -q "^PIECE_RETIREE rang=60000,150000,120000,170000 " "$j" && grep -q "^PIECE_AJOUTEE p1=absente " "$j" && [ "$v" != "OK" ]; then
+	echo "contre-epreuve pieces_debranchees (code $c) : rien retire ni ajoute, verification $v (attendu)"
+else
+	echo "contre-epreuve pieces_debranchees (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (25/12, lot 3) le fantôme débranché : rien n'est montré sous la souris avant le clic
+c=$(lancer "$SORTIE/fantome_debranche" "fantome_debranche" "")
+j="$SORTIE/fantome_debranche/journal.txt"
+v=$(verifier "$SORTIE/fantome_debranche")
+if grep -q "^FANTOME_ADMIS outil=2 fantome=0 " "$j" && [ "$v" != "OK" ]; then
+	echo "contre-epreuve fantome_debranche (code $c) : aucun fantome, verification $v (attendu)"
+else
+	echo "contre-epreuve fantome_debranche (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (25/12, lot 3) le fantôme sans pause (le comportement d'avant) : « Refusé » sur la porte à peine posée
+c=$(lancer "$SORTIE/fantome_sans_pause" "fantome_sans_pause" "")
+j="$SORTIE/fantome_sans_pause/journal.txt"
+v=$(verifier "$SORTIE/fantome_sans_pause")
+if grep -q "^FANTOME_APRES_POSE quoi=porte fantome=1 admis=0 raison=Refusé : la porte mordrait" "$j" && [ "$v" != "OK" ]; then
+	echo "contre-epreuve fantome_sans_pause (code $c) : refus ecrit sur la porte posee, verification $v (attendu)"
+else
+	echo "contre-epreuve fantome_sans_pause (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (25/12, lot 3) le panneau des réglages ancré avant le premier tour de la coquille (le défaut du banc 14) : en onglet
+c=$(lancer "$SORTIE/reglages_au_depart" "reglages_au_depart" "")
+j="$SORTIE/reglages_au_depart/journal.txt"
+v=$(verifier "$SORTIE/reglages_au_depart")
+if echo "$v" | grep -q " reglages_a_gauche"; then
+	echo "contre-epreuve reglages_au_depart (code $c) : reglages en onglet, verification $v (attendu)"
+else
+	echo "contre-epreuve reglages_au_depart (code $c) : NE ROUGIT PAS ($v)"
 	vert=0
 fi
 

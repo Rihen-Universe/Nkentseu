@@ -18,13 +18,14 @@
 // niveau et le plan de masse, change trois réglages par les MÊMES portes que le panneau (acrotère 1,50 m, hauteur du
 // premier niveau + 0,50 m, rue à l'est), rephotographie, compare les empreintes du dessin avant et après, enregistre
 // le plan changé, le relit et le compare. Tout va dans <dossier>/journal.txt ; la fenêtre se ferme seule.
-// (24/12, nkplan-2) PUIS LA SOURIS ET LE CLAVIER, par les gestes de NK_EVENEMENTS (rejoués DANS le processus, après
+// (24/12) PUIS LA SOURIS ET LE CLAVIER, par les gestes de NK_EVENEMENTS (rejoués DANS le processus, après
 // chaque image ; « @sejour.est-1 » vise un bord de pièce par son nom, NkPlanAppPointNomme) : le banc glisse un mur du
 // rez-de-chaussée d'un mètre, vérifie les pièces, les ouvertures et les empreintes, puis enregistre par Ctrl+S et relit
 // le fichier. Le banc ouvre une COPIE de l'exemple : Ctrl+S n'écrit jamais dans exemples/.
 // =============================================================================
 #include "NKPlanApp/NkPlanAppEtat.h"
 #include "NKPlanApp/NkPlanAppVues.h"
+#include "NKPlanApp/NkPlanAppDispositions.h" // (25/12, dispositions) les quatre dispositions choisies par Rodolf
 #include "NKPlan/NkPlanDocument.h"
 #include "NKPlan/NkPlanModel.h"
 #include "NKPlan/NkPlanSurfaces.h"
@@ -35,7 +36,7 @@
 #include "NKEditorKit/NkEditorCanvasRenderer.h"
 #include "NKEditorKit/NkBoiteFichiers.h"
 #include "NKEditorKit/NkThemeToGui.h"
-#include "NKEditorKit/NkEditorScriptEvenements.h" // (24/12, nkplan-2) les gestes de la sonde, rejoués dans le processus
+#include "NKEditorKit/NkEditorScriptEvenements.h" // (24/12) les gestes de la sonde, rejoués dans le processus
 #include "NKMemory/NkUniquePtr.h"
 #include "NKPlatform/NkEnv.h"
 #include "NKCore/Text/NkSortie.h"
@@ -65,12 +66,12 @@ namespace {
 			nk_int32 image = 0;
 			nk_uint64 avantNiveau = 0, avantMasse = 0, avantVolume = 0, apresNiveau = 0, apresMasse = 0, apresVolume = 0;
 			double avantBoites = 0.0, avantAcroteres = 0.0;
-			// (24/12, nkplan-2) les gestes de NK_EVENEMENTS (souris et clavier rejoués DANS le processus, jamais la vraie
+			// (24/12) les gestes de NK_EVENEMENTS (souris et clavier rejoués DANS le processus, jamais la vraie
 			// souris), et les empreintes avant et après le mur glissé
 			NkEditorScriptEvenements script;
 			nk_uint64 avantSourisPlan = 0, avantSourisVolume = 0;
 			nkgui::NkRect zonePlan{0.f, 0.f, 0.f, 0.f}, zoneVolume{0.f, 0.f, 0.f, 0.f}; ///< les deux vues, à la dernière image
-			// (24/12, nkplan-2, lot 2) les lignes du panneau que la sonde vise par leur nom (« @outil.porte »,
+			// (24/12, lot 2) les lignes du panneau que la sonde vise par leur nom (« @outil.porte »,
 			// « @niveau.1.0 ») : leur rectangle à l'écran, posé à chaque image, et s'il tient dans la découpe du panneau
 			struct Cible {
 					NkString nom;
@@ -79,6 +80,14 @@ namespace {
 			};
 			NkVector<Cible> cibles;
 			nk_uint64 avantPiecePlan = 0, avantPieceVolume = 0;
+			// (25/12, dispositions) la disposition montrée (Origine : l'écran d'avant), le panneau des réglages qu'elle
+			// ferme, les polices du socle (chargées à la première image d'une disposition), et la sonde des dispositions
+			// (NK_PLAN_DISPO_SONDE : photos et changements de disposition aux images dites par le banc)
+			planapp::NkPlanAppDispoEtat dispo;
+			NkEditorPanel *panneauReglages = nullptr;
+			bool policesSocle = false;
+			NkString sondeDispo;
+			nk_int32 imageDispo = 0;
 	};
 
 	NkPlanApp *gApp = nullptr; ///< pour le résolveur des noms de la sonde (« @sejour.est »)
@@ -125,13 +134,13 @@ namespace {
 			(void)planapp::NkPlanAppEnregistrer(a.e, a.e.chemin.CStr());
 	}
 
-	/// (24/12, nkplan-2, lot 2) Le rectangle de la dernière ligne du panneau, sous un nom que la sonde peut viser.
+	/// (24/12, lot 2) Le rectangle de la dernière ligne du panneau, sous un nom que la sonde peut viser.
 	void PoserCible(NkPlanApp &a, nkgui::NkGuiContext &ui, const NkString &nom) {
 		const nkgui::NkRect r = ui.lastItemRect;
 		const nkgui::NkRect d = ui.DL().CurrentClip();
 		const bool visible = r.w > 0.f && r.h > 0.f && r.x >= d.x && r.y >= d.y && r.x + r.w <= d.x + d.w + 0.5f && r.y + r.h <= d.y + d.h + 0.5f;
 		for (nk_size k = 0; k < a.cibles.Size(); ++k)
-			if (a.cibles[k].name == nom) {
+			if (a.cibles[k].nom == nom) { // (26/12) .name : faux renommage d'avant la fusion, le champ de Cible est « nom »
 				a.cibles[k].r = r;
 				a.cibles[k].visible = visible;
 				return;
@@ -150,6 +159,101 @@ namespace {
 		a.teintes.texte = NkThemeUnpack(t.Get(NkRole::Text));
 		a.teintes.texteDoux = NkThemeUnpack(t.Get(NkRole::TextMuted));
 		a.teintes.accent = NkThemeUnpack(t.Get(NkRole::AccentUi));
+	}
+
+	// ── (25/12, dispositions) LES DISPOSITIONS : le choix, les polices du socle, les cibles de la sonde ────────────
+	/// Un composant de la disposition, sous un nom que la sonde peut viser (« @dispo.outil.piece »).
+	void CibleDispo(void *u, const char *nom, const nkgui::NkRect &r) {
+		NkPlanApp &a = *static_cast<NkPlanApp *>(u);
+		const NkString n(nom);
+		for (nk_size k = 0; k < a.cibles.Size(); ++k)
+			if (a.cibles[k].nom == n) {
+				a.cibles[k].r = r;
+				a.cibles[k].visible = r.w > 0.f && r.h > 0.f;
+				return;
+			}
+		NkPlanApp::Cible c;
+		c.nom = n;
+		c.r = r;
+		c.visible = r.w > 0.f && r.h > 0.f;
+		a.cibles.PushBack(c);
+	}
+
+	bool TeleverserPolice(void *u, const nkgui::NkGuiFont &f) {
+		NkEditorShell *shell = static_cast<NkEditorShell *>(u);
+		return shell && shell->Renderer() && shell->Renderer()->UploadFontGray8(f.TexId(), f.pixels, f.atlasW, f.atlasH);
+	}
+
+	bool MutationDispo(const char *nom) {
+		const char *v = env::GetEnvVar("NK_PLAN_DISPO_MUTATION");
+		return v != nullptr && NkString(v) == nom;
+	}
+
+	/// La porte du menu « Affichage > Disposition » (et de la sonde) : montre la disposition, ferme ou rouvre le panneau
+	/// des réglages et la barre d'état du kit, et garde le choix si « garder ».
+	void ChoisirDisposition(NkPlanApp &a, planapp::NkPlanAppDisposition d, bool garder) {
+		if (!planapp::NkPlanAppDispositionPrete(d) || MutationDispo("menu_debranche"))
+			return;
+		a.dispo.disposition = d;
+		const bool origine = d == planapp::NkPlanAppDisposition::NK_PlanAppDisposition_Origine;
+		// le panneau des réglages : retiré de son ancrage hors d'Origine (sa feuille se replie), rouvert en Origine ; la
+		// barre de défilement du dock se tait hors d'Origine ; la barre d'état du kit reste, la disposition y écrit
+		// (25/12, lot 3) FocusPanel seulement quand le panneau REVIENT (il était fermé par A, B ou C). Au départ en Origine, le
+		// panneau est déjà ouvert et la coquille l'ancre à gauche à son premier tour (BootstrapDocking) ; FocusPanel appelé
+		// AVANT ce premier tour l'ancrait seul, et les vues arrivaient ensuite en ONGLET à côté de lui (banc 14 : VUES
+		// plan=10,76,785,798 au lieu de 330,48,606,826, et les lignes du panneau cachées sous l'onglet « Plan et volume »).
+		// Avant :
+		//   a.panneauReglages->SetOpen(origine);
+		//   if (origine && a.shell)
+		//       (void)a.shell->FocusPanel(a.panneauReglages->Title());
+		// Contre-épreuve NK_PLAN_APP_MUTATION=reglages_au_depart : FocusPanel comme avant, le banc doit rougir (reglages_a_gauche).
+		if (a.panneauReglages) {
+			if (!origine && a.shell)
+				a.shell->DetachPanel(a.panneauReglages->Title());
+			const char *mut = env::GetEnvVar("NK_PLAN_APP_MUTATION");
+			const bool commeAvant = mut != nullptr && NkString(mut) == "reglages_au_depart";
+			const bool revient = origine && (commeAvant || !a.panneauReglages->IsOpen());
+			a.panneauReglages->SetOpen(origine);
+			if (revient && a.shell)
+				(void)a.shell->FocusPanel(a.panneauReglages->Title());
+		}
+		if (a.shell) {
+			a.shell->SetDockScrollbarVisible(origine);
+			if (origine)
+				a.shell->SetFooter("", "");
+		}
+		if (garder)
+			(void)planapp::NkPlanAppDispositionEcrire(d);
+	}
+
+	/// La disposition choisie, sur tout le panneau du centre (sa découpe), à la place des deux vues d'origine.
+	void DessinerDispo(NkPlanApp &a, nkgui::NkGuiContext &ui) {
+		if (!a.policesSocle) {
+			a.policesSocle = true;
+			const nk_int32 n = planapp::NkPlanSoclePolices(ui.font, (ui.font && ui.font->sizeLoaded > 1.f) ? ui.font->sizeLoaded : 14.f,
+														   &TeleverserPolice, a.shell);
+			if (!a.sondeDispo.Empty())
+				(void)NkFile::AppendAllText((a.sondeDispo + "/journal.txt").CStr(), NkString::Format("POLICES socle=%d\n", static_cast<int>(n)).CStr());
+		}
+		const nkgui::NkRect decoupe = ui.DL().CurrentClip();
+		// la hauteur visible est réservée, comme le panneau d'origine : le panneau ne défile pas
+		const float32 visible = (decoupe.y + decoupe.h) - ui.layout.cursor.y - 4.f;
+		(void)ui.NextItemRect(0.f, visible > 60.f ? visible : 60.f);
+		planapp::NkPlanAppDispoCtx c;
+		c.e = &a.e;
+		c.empPlan = &a.empPlan;
+		c.empVolume = &a.empVolume;
+		c.poserCible = &CibleDispo;
+		c.u = &a;
+		c.pied = +[](void *u, const char *g, const char *d) { static_cast<NkPlanApp *>(u)->shell->SetFooter(g, d); };
+		planapp::NkPlanAppDispoIntention it;
+		planapp::NkPlanAppDessinerDisposition(ui, decoupe, a.dispo, c, it);
+		a.zonePlan = a.dispo.zonePlan;
+		a.zoneVolume = a.dispo.zoneVolume;
+		if (it.ouvrir)
+			OuvrirBoite(a, 1);
+		if (it.enregistrer)
+			Enregistrer(a);
 	}
 
 	// ── LE PANNEAU DES RÉGLAGES ───────────────────────────────────────────────────────────────────────────────
@@ -173,7 +277,7 @@ namespace {
 				ui.SameLine();
 				if (ec.Button("Enregistrer sous..."))
 					OuvrirBoite(mA, 2);
-				// (24/12, nkplan-2) le dernier changement (mur glissé, réglage) se défait
+				// (24/12) le dernier changement (mur glissé, réglage) se défait
 				if (!e.annulations.Empty() && ec.Button(NkString::Format("Annuler (%d)", static_cast<int>(e.annulations.Size())).CStr()))
 					(void)planapp::NkPlanAppAnnuler(e);
 				if (!e.message.Empty())
@@ -189,15 +293,17 @@ namespace {
 					e.masse = true;
 				if (ec.Button("Recadrer les vues"))
 					Recadrer(e);
-				// (24/12, nkplan-2) ce que fait la souris sur le plan
-				// (nkplan-2, lot 2) l'aide suit l'outil ; avant, une seule phrase :
+				// (24/12) ce que fait la souris sur le plan
+				// (24/12, lot 2) l'aide suit l'outil ; avant, une seule phrase :
 				//   "Sur le plan : glisser un mur le déplace (pas de 5 cm), les pièces voisines et les ouvertures suivent ; "
 				//   "glisser ailleurs déplace la vue ; molette : zoom. Sur le volume : glisser pour tourner."
 				ec.Separator();
 				ec.Text("Outil de la souris sur le plan");
-				static const char *const kOutils[] = {"Sélection##outil_selection", "Porte##outil_porte", "Fenêtre##outil_fenetre", "Gomme##outil_gomme"};
-				static const char *const kCibles[] = {"outil.selection", "outil.porte", "outil.fenetre", "outil.gomme"};
-				for (nk_uint8 k = 0; k < 4; ++k) {
+				// (25/12, lot 3) un cinquième outil, Pièce ; avant : quatre lignes (Sélection, Porte, Fenêtre, Gomme)
+				static const char *const kOutils[] = {"Sélection##outil_selection", "Porte##outil_porte", "Fenêtre##outil_fenetre", "Gomme##outil_gomme",
+													  "Pièce##outil_piece"};
+				static const char *const kCibles[] = {"outil.selection", "outil.porte", "outil.fenetre", "outil.gomme", "outil.piece"};
+				for (nk_uint8 k = 0; k < 5; ++k) {
 					const planapp::NkPlanAppOutil o = static_cast<planapp::NkPlanAppOutil>(k);
 					if (nkgui::Selectable(ui, kOutils[k], e.outil == o))
 						e.outil = o;
@@ -208,7 +314,9 @@ namespace {
 					 "déplace tout entière, ses fenêtres et ses portes vers le dehors avec elle (pas de 5 cm, plus gros de loin)."),
 					"Cliquer un mur y pose une porte de 0,90 m (entre les deux pièces, ou vers le dehors).",
 					"Cliquer un mur extérieur y pose une fenêtre de 1,20 m (allège 0,90 m, hauteur 1,30 m).",
-					"Cliquer une porte ou une fenêtre la retire."};
+					// (25/12, lot 3) la gomme retire aussi une pièce ; avant : "Cliquer une porte ou une fenêtre la retire."
+					"Cliquer une porte ou une fenêtre la retire ; cliquer l'intérieur d'une pièce la retire, avec ses ouvertures.",
+					"Tracer un rectangle hors des pièces ajoute une pièce (pas de 5 cm, 0,50 m de côté au moins)."};
 				nkgui::TextWrapped(ui, kAides[static_cast<nk_size>(e.outil)]);
 				nkgui::TextWrapped(ui, "Glisser ailleurs déplace la vue ; molette : zoom. Sur le volume : glisser pour tourner. Ctrl+Z annule.");
 				ec.Separator();
@@ -224,7 +332,7 @@ namespace {
 							e.niveau = static_cast<nk_int32>(n);
 							e.masse = false;
 						}
-						PoserCible(mA, ui, NkString::Format("niveau.%d.%d", static_cast<int>(b), static_cast<int>(n))); // (nkplan-2)
+						PoserCible(mA, ui, NkString::Format("niveau.%d.%d", static_cast<int>(b), static_cast<int>(n))); // (24/12)
 					}
 				if (const plan::NkPlanLevel *niv = planapp::NkPlanAppNiveau(e)) {
 					float32 h = static_cast<float32>(niv->h) / 10000.f;
@@ -279,7 +387,12 @@ namespace {
 			void OnUI(NkEditorFrameContext &ec) override {
 				nkgui::NkGuiContext &ui = ec.Ui();
 				PoserTeintes(mA);
-				// (24/12, nkplan-2) LA HAUTEUR QUI SE VOIT. La région d'un panneau ancré qui défile mesure 1 000 000 px de
+				// (25/12, dispositions) hors d'« Origine », la disposition choisie occupe tout le panneau
+				if (mA.dispo.disposition != planapp::NkPlanAppDisposition::NK_PlanAppDisposition_Origine) {
+					DessinerDispo(mA, ui);
+					return;
+				}
+				// (24/12) LA HAUTEUR QUI SE VOIT. La région d'un panneau ancré qui défile mesure 1 000 000 px de
 				// haut : AvailHeight seul donnait un cadre d'un million de pixels, le plan et le volume centrés à y = 500 000,
 				// hors de l'écran (capture pendant_souris.bmp du premier banc : les deux vues vides). On la coupe par le
 				// rectangle de découpe, comme NKCode (Panels.h) et NKCharacterStudio (NkCsfPanneaux.cpp). Avant :
@@ -323,7 +436,7 @@ namespace {
 				a.shell->RequestClose();
 			nkgui::EndMenu(ui);
 		}
-		if (nkgui::BeginMenu(ui, "Édition")) { // (24/12, nkplan-2)
+		if (nkgui::BeginMenu(ui, "Édition")) { // (24/12)
 			if (nkgui::MenuItem(ui, "Annuler", "Ctrl+Z", !a.e.annulations.Empty()))
 				(void)planapp::NkPlanAppAnnuler(a.e);
 			nkgui::EndMenu(ui);
@@ -335,6 +448,13 @@ namespace {
 				a.e.masse = true;
 			if (nkgui::MenuItem(ui, "Recadrer les vues"))
 				Recadrer(a.e);
+			// (25/12, dispositions) les dispositions de l'écran ; le choix est gardé (%USERPROFILE%/.nkplan_reglages.cfg)
+			for (nk_size k = 0; k < static_cast<nk_size>(planapp::NkPlanAppDisposition::NK_PlanAppDisposition_Nombre); ++k) {
+				const planapp::NkPlanAppDisposition d = static_cast<planapp::NkPlanAppDisposition>(k);
+				const NkString lib = NkString("Disposition : ") + planapp::NkPlanAppDispositionNom(d);
+				if (nkgui::MenuItem(ui, lib.CStr(), nullptr, planapp::NkPlanAppDispositionPrete(d), a.dispo.disposition == d))
+					ChoisirDisposition(a, d, true);
+			}
 			nkgui::EndMenu(ui);
 		}
 	}
@@ -377,7 +497,7 @@ namespace {
 								a.empVolume.primitives);
 	}
 
-	/// (24/12, nkplan-2) Les rectangles d'une pièce d'un niveau, en unités : « x0,y0,x1,y1 » (« absente » sinon).
+	/// (24/12) Les rectangles d'une pièce d'un niveau, en unités : « x0,y0,x1,y1 » (« absente » sinon).
 	NkString RectsPiece(const plan::NkPlanLevel *n, const char *id) {
 		if (!n)
 			return NkString("absente");
@@ -395,7 +515,7 @@ namespace {
 		return NkString("absente");
 	}
 
-	/// (24/12, nkplan-2) Les portes et fenêtres du niveau montré posées sur le mur vertical x = pos (unités).
+	/// (24/12) Les portes et fenêtres du niveau montré posées sur le mur vertical x = pos (unités).
 	int OuverturesSurX(const planapp::NkPlanAppEtat &e, nk_int64 pos) {
 		const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
 		int c = 0;
@@ -408,7 +528,7 @@ namespace {
 		return c;
 	}
 
-	/// (24/12, nkplan-2, lot 2) Les portes entre deux pièces (dans un sens ou l'autre ; « dehors » compris) :
+	/// (24/12, lot 2) Les portes entre deux pièces (dans un sens ou l'autre ; « dehors » compris) :
 	/// « v,pos,centre,largeur » jointes par « + », « aucune » sinon.
 	NkString PortesEntre(const plan::NkPlanLevel *n, const char *a, const char *b) {
 		NkString s;
@@ -422,7 +542,7 @@ namespace {
 		return s.Empty() ? NkString("aucune") : s;
 	}
 
-	/// (24/12, nkplan-2, lot 2) Les fenêtres d'une pièce, même écriture.
+	/// (24/12, lot 2) Les fenêtres d'une pièce, même écriture.
 	NkString FenetresDe(const plan::NkPlanLevel *n, const char *piece) {
 		NkString s;
 		for (nk_size i = 0; n && i < n->windows.Size(); ++i) {
@@ -435,15 +555,15 @@ namespace {
 		return s.Empty() ? NkString("aucune") : s;
 	}
 
-	/// (24/12, nkplan-2, lot 2) Combien de portes et de fenêtres compte le niveau montré.
+	/// (24/12, lot 2) Combien de portes et de fenêtres compte le niveau montré.
 	NkString Ouvertures(const planapp::NkPlanAppEtat &e) {
 		const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
 		return NkString::Format("portes=%d fenetres=%d", n ? static_cast<int>(n->doors.Size()) : -1, n ? static_cast<int>(n->windows.Size()) : -1);
 	}
 
-	/// (24/12, nkplan-2) Le résolveur des noms de NK_EVENEMENTS (« @sejour.est-1 », voir NkPlanAppPointNomme).
+	/// (24/12) Le résolveur des noms de NK_EVENEMENTS (« @sejour.est-1 », voir NkPlanAppPointNomme).
 	bool Resoudre(const char *nom, float32 &x, float32 &y) {
-		// (nkplan-2, lot 2) d'abord les lignes du panneau (« @outil.porte », « @niveau.1.0 ») : leur milieu
+		// (24/12, lot 2) d'abord les lignes du panneau (« @outil.porte », « @niveau.1.0 ») : leur milieu
 		for (nk_size k = 0; gApp && k < gApp->cibles.Size(); ++k) {
 			const NkPlanApp::Cible &c = gApp->cibles[k];
 			if (!(c.nom == nom))
@@ -463,24 +583,144 @@ namespace {
 		return true;
 	}
 
-	/// (24/12, nkplan-2) Une vue tient-elle dans la fenêtre (largeur x hauteur) ? Le premier banc a vu les deux vues
+	/// (24/12) Une vue tient-elle dans la fenêtre (largeur x hauteur) ? Le premier banc a vu les deux vues
 	/// d'un million de pixels de haut, centrées hors de l'écran.
 	bool DansFenetre(const nkgui::NkRect &z, int32 largeur, int32 hauteur) {
 		return z.w > 100.f && z.h > 100.f && z.x >= 0.f && z.y >= 0.f && z.x + z.w <= static_cast<float32>(largeur) + 0.5f &&
 			   z.y + z.h <= static_cast<float32>(hauteur) + 0.5f;
 	}
 
+	// (25/12, dispositions) LA SONDE DES DISPOSITIONS (NK_PLAN_DISPO_SONDE=<dossier>, fenêtre cachée, NK_SONDE=1). Le banc
+	// dit, par image : NK_PLAN_DISPO_SUITE « 10:a;60:ar » (la disposition choisie par la porte du menu, puis relue dans le
+	// fichier des réglages NK_PLAN_REGLAGES), NK_PLAN_DISPO_PHOTOS « 40:A_e1;80:A_e2 » (une capture et l'état), et
+	// NK_PLAN_DISPO_FIN (la dernière image). Les gestes viennent de NK_EVENEMENTS (« @dispo.outil.piece »).
+	struct NkPlanPasSonde {
+			nk_int32 image = 0;
+			NkString valeur;
+	};
+	void LirePasSonde(const char *variable, NkVector<NkPlanPasSonde> &sortie) {
+		const char *v = env::GetEnvVar(variable);
+		if (!v)
+			return;
+		NkPlanPasSonde p;
+		NkString courant;
+		bool image = true;
+		for (const char *c = v;; ++c) {
+			if (*c == ':' && image) {
+				p.image = 0;
+				for (nk_size k = 0; k < courant.Length(); ++k)
+					p.image = p.image * 10 + (courant[k] - '0');
+				courant = NkString();
+				image = false;
+			} else if (*c == ';' || *c == '\0') {
+				if (!image) {
+					p.valeur = courant;
+					sortie.PushBack(p);
+				}
+				courant = NkString();
+				image = true;
+				if (*c == '\0')
+					break;
+			} else {
+				courant += *c;
+			}
+		}
+	}
+
+	void SondeDispositions(NkPlanApp &a, nkgui::NkGuiContext &ui) {
+		(void)ui;
+		static NkVector<NkPlanPasSonde> suite, photos;
+		static nk_int32 fin = -1;
+		if (fin < 0) {
+			LirePasSonde("NK_PLAN_DISPO_SUITE", suite);
+			LirePasSonde("NK_PLAN_DISPO_PHOTOS", photos);
+			const char *f = env::GetEnvVar("NK_PLAN_DISPO_FIN");
+			fin = 0;
+			for (const char *c = f; c && *c; ++c)
+				fin = fin * 10 + (*c - '0');
+			if (fin <= 0)
+				fin = 60;
+		}
+		a.shell->Reveiller(1.f);
+		const nk_int32 i = ++a.imageDispo;
+		const NkString journal = a.sondeDispo + "/journal.txt";
+		auto ecrire = [&](const NkString &ligne) { (void)NkFile::AppendAllText(journal.CStr(), (ligne + "\n").CStr()); };
+		if (i == 3) {
+			// la couche de données, à côté du cœur : les pièces du niveau, leurs surfaces nettes, les règles
+			planapp::NkPlanAppVue v;
+			planapp::NkPlanAppConstruireVue(a.e, v);
+			ecrire(NkString::Format("VUE pieces=%d total=%lld regles=%d/%d regles_coeur=%d niveaux=%d batiments=%d", static_cast<int>(v.pieces.Size()),
+									static_cast<long long>(v.totalQuarts), static_cast<int>(v.reglesTenues), static_cast<int>(v.reglesVerifiees),
+									a.e.reglesOk ? 1 : 0, static_cast<int>(v.niveaux.Size()), static_cast<int>(v.batiments.Size())));
+			for (nk_size k = 0; k < v.pieces.Size(); ++k)
+				ecrire(NkString::Format("PIECE %d ", static_cast<int>(v.pieces[k].rang)) + v.pieces[k].nom + " " + v.pieces[k].type + " " +
+					   plan::NkPlanQuartersFr(v.pieces[k].quarts));
+			for (nk_size k = 0; k < v.regles.Size(); ++k)
+				ecrire(NkString::Format("REGLE etat=%d ", static_cast<int>(v.regles[k].etat)) + v.regles[k].texte + " | " + v.regles[k].mesure);
+		}
+		for (nk_size k = 0; k < suite.Size(); ++k)
+			if (suite[k].image == i) {
+				planapp::NkPlanAppDisposition d = planapp::NkPlanAppDisposition::NK_PlanAppDisposition_Origine;
+				(void)planapp::NkPlanAppDispositionDepuisCle(suite[k].valeur.CStr(), d);
+				ChoisirDisposition(a, d, true);
+				planapp::NkPlanAppDisposition relue = planapp::NkPlanAppDisposition::NK_PlanAppDisposition_Origine;
+				const bool lu = planapp::NkPlanAppDispositionLire(relue);
+				ecrire(NkString("CHOIX ") + suite[k].valeur + " montree=" + planapp::NkPlanAppDispositionCle(a.dispo.disposition) +
+					   " relue=" + (lu ? planapp::NkPlanAppDispositionCle(relue) : "aucune") + " reglages=" + (a.panneauReglages && a.panneauReglages->IsOpen() ? "ouvert" : "ferme"));
+			}
+		for (nk_size k = 0; k < photos.Size(); ++k)
+			if (photos[k].image == i) {
+				const NkString chemin = a.sondeDispo + "/" + photos[k].valeur + ".bmp";
+				const bool ok = a.shell->Renderer() && a.shell->Renderer()->CaptureNext(chemin.CStr());
+				const NkString msg = a.e.message;
+				const plan::NkPlanLevel *nv = planapp::NkPlanAppNiveau(a.e);
+				ecrire(NkString::Format("PHOTO %s capture=%d image=%d dispo=%s outil=%d pieces=%d portes=%d choisie=%d modifie=%d polices=%d plan=%016llx volume=%016llx ",
+										photos[k].valeur.CStr(), ok ? 1 : 0, static_cast<int>(i), planapp::NkPlanAppDispositionCle(a.dispo.disposition),
+										static_cast<int>(a.e.outil), static_cast<int>(a.dispo.vue.pieces.Size()), nv ? static_cast<int>(nv->doors.Size()) : -1,
+										static_cast<int>(a.dispo.choisie),
+										a.e.modifie ? 1 : 0, planapp::NkPlanSoclePolicesPrises() ? 1 : 0, static_cast<unsigned long long>(a.empPlan.h),
+										static_cast<unsigned long long>(a.empVolume.h)) +
+					   NkString::Format("horsbornes=%d ", static_cast<int>(a.dispo.horsBornes)) + "message=" + msg);
+				ecrire(NkString::Format("  PROPOSITION ouverte=%d comprise=%d admise=%d cassees=%d ligne=", a.dispo.propOuverte ? 1 : 0, a.dispo.prop.comprise ? 1 : 0,
+										a.dispo.prop.admise ? 1 : 0, static_cast<int>(a.dispo.prop.cassees)) +
+					   a.dispo.prop.ligne + " | phrase=" + a.dispo.prop.phrase + " | raison=" + a.dispo.prop.raison);
+				for (nk_size q = 0; nv && q < nv->doors.Size(); ++q)
+					ecrire(NkString("  PORTE ") + nv->doors[q].a + " " + nv->doors[q].b + NkString::Format(" %lld %lld", static_cast<long long>(nv->doors[q].pos),
+																												   static_cast<long long>(nv->doors[q].center)));
+				for (nk_size q = 0; q < a.dispo.vue.pieces.Size(); ++q)
+					ecrire(NkString::Format("  PIECE %d ", static_cast<int>(a.dispo.vue.pieces[q].rang)) + a.dispo.vue.pieces[q].nom + " " +
+						   a.dispo.vue.pieces[q].type + " " + plan::NkPlanQuartersFr(a.dispo.vue.pieces[q].quarts) + " " +
+						   planapp::NkPlanAppMetres(a.dispo.vue.pieces[q].largeur) + "x" + planapp::NkPlanAppMetres(a.dispo.vue.pieces[q].profondeur));
+			}
+		if (i >= fin) {
+			ecrire("FIN");
+			a.shell->RequestClose();
+		}
+	}
+
 	void NkPlanApresImage(nkgui::NkGuiContext &ui, int32 largeur, int32 hauteur, void *user) {
 		(void)ui;
 		NkPlanApp &a = *static_cast<NkPlanApp *>(user);
-		// (24/12, nkplan-2) les gestes de cette image (NK_EVENEMENTS), rejoués APRÈS l'image comme le système livre les
+		// (24/12) les gestes de cette image (NK_EVENEMENTS), rejoués APRÈS l'image comme le système livre les
 		// siens entre deux images : l'image suivante les lit. Sans la variable, rien n'est joué.
 		a.script.Tick();
+		// (25/12, dispositions) la sonde des dispositions, à part de celle d'avant
+		if (!a.sondeDispo.Empty()) {
+			SondeDispositions(a, ui);
+			return;
+		}
 		if (a.sonde.Empty())
 			return;
 		a.shell->Reveiller(1.f);
 		const nk_int32 i = ++a.image;
 		planapp::NkPlanAppEtat &e = a.e;
+		// (25/12, lot 3) le témoin du clic perdu au panneau juste après une pièce retirée : à chaque image de 113 à
+		// 123, l'outil, le widget survolé (et celui de l'image d'avant), la fenêtre survolée, le widget actif, la souris
+		if (i >= 113 && i <= 123)
+			Journal(a, NkString::Format("IMAGE %d outil=%d hot=%u hot_avant=%u fenetre=%u actif=%u souris=%.0f,%.0f appui=%d", static_cast<int>(i),
+										static_cast<int>(e.outil), static_cast<unsigned>(ui.hotId), static_cast<unsigned>(ui.hotIdPrev),
+										static_cast<unsigned>(ui.hoveredWindowId), static_cast<unsigned>(ui.activeId), static_cast<double>(ui.input.mousePos.x),
+										static_cast<double>(ui.input.mousePos.y), ui.input.mouseDown[0] ? 1 : 0));
 		if (i == 4) {
 			// 1. l'aller-retour : le plan ouvert, réécrit tel quel, doit redonner les mêmes octets
 			const NkString sortie = a.sonde + "/aller_retour.nkplan";
@@ -492,7 +732,7 @@ namespace {
 			Journal(a, NkString::Format("ALLER_RETOUR %s octets=%d/%d", memes ? "identique" : "different", static_cast<int>(x.Size()),
 										static_cast<int>(y.Size())));
 			Journal(a, NkString("OUVERT ") + NomCourt(e.chemin) + " titre=" + e.doc.title);
-			// (nkplan-2, lot 2) les règles des pièces À L'OUVERTURE (le pied disait « à revoir » sur l'exemple livré)
+			// (24/12, lot 2) les règles des pièces À L'OUVERTURE (le pied disait « à revoir » sur l'exemple livré)
 			Journal(a, NkString::Format("REGLES_OUVERTURE ok=%d", e.reglesOk ? 1 : 0));
 			e.masse = false;
 		} else if (i == 7) {
@@ -549,7 +789,7 @@ namespace {
 										a.apresVolume != a.avantVolume ? "change" : "identique", e.volumeBoites != a.avantBoites ? "change" : "identique",
 										e.volumeAcrotere != a.avantAcroteres ? "change" : "identique"));
 		} else if (i == 19) {
-			// 4. (24/12, nkplan-2) LA SOURIS : le banc glisse le mur x = 14 m du rez-de-chaussée (séjour | chambre et
+			// 4. (24/12) LA SOURIS : le banc glisse le mur x = 14 m du rez-de-chaussée (séjour | chambre et
 			// escalier) d'un mètre vers l'ouest par les gestes de NK_EVENEMENTS (appui image 22, glisser 24 et 26,
 			// relâchement 28), puis Ctrl+S (image 34) l'enregistre dans le fichier ouvert (une COPIE de l'exemple)
 			a.avantSourisPlan = a.empPlan.h;
@@ -588,7 +828,7 @@ namespace {
 			Journal(a, NkString::Format("ANNULE sejour=%s ch=%s ouvertures_x14=%d modifie=%d reste=%d", RectsPiece(n, "sejour").CStr(), RectsPiece(n, "ch").CStr(),
 										OuverturesSurX(e, 140000), e.modifie ? 1 : 0, static_cast<int>(e.annulations.Size())));
 		} else if (i == 51) {
-			// 7. (24/12, nkplan-2, lot 2) LA PIÈCE ENTIÈRE : le niveau « Jardin » est choisi au panneau par la souris de la
+			// 7. (24/12, lot 2) LA PIÈCE ENTIÈRE : le niveau « Jardin » est choisi au panneau par la souris de la
 			// sonde (appui 46, relâchement 48 sur « @niveau.1.0 »), puis le local est glissé de -0,50 m en x et +1 m en y
 			// (appui 52 au centre, glisser 54 et 56, relâchement 58) ; sa porte vers le dehors le suit
 			a.avantPiecePlan = a.empPlan.h;
@@ -618,11 +858,15 @@ namespace {
 		} else if (i == 73) {
 			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
 			Journal(a, NkString::Format("FENETRE_POSEE fenetres_esc=%s ", FenetresDe(n, "esc").CStr()) + Ouvertures(e) + " message=" + e.message);
+			// (25/12, lot 3) la souris n'a pas bougé depuis la pose : le fantôme se tait (avant : « Refusé » sur la fenêtre posée)
+			Journal(a, NkString::Format("FANTOME_APRES_POSE quoi=fenetre fantome=%d admis=%d raison=", e.fantome ? 1 : 0, e.fantomeAdmis ? 1 : 0) + e.fantomeRaison);
 		} else if (i == 81) {
 			Journal(a, Photo(a, "apres_outils.bmp"));
 			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
 			Journal(a, NkString::Format("PORTE_POSEE outil=%d portes_ch_esc=%s ", static_cast<int>(e.outil), PortesEntre(n, "ch", "esc").CStr()) + Ouvertures(e) +
 						   " message=" + e.message);
+			// (25/12, lot 3) même témoin pour la porte (le défaut vu par l'audit du design dans la capture apres_outils)
+			Journal(a, NkString::Format("FANTOME_APRES_POSE quoi=porte fantome=%d admis=%d raison=", e.fantome ? 1 : 0, e.fantomeAdmis ? 1 : 0) + e.fantomeRaison);
 		} else if (i == 86) {
 			// la souris amenée sur la fenêtre de l'escalier (85), sans appui : la gomme la surligne
 			Journal(a, Photo(a, "gomme_survol.bmp"));
@@ -633,7 +877,56 @@ namespace {
 			Journal(a, NkString::Format("GOMME outil=%d fenetres_esc=%s portes_ch_esc=%s ", static_cast<int>(e.outil), FenetresDe(n, "esc").CStr(),
 										PortesEntre(n, "ch", "esc").CStr()) +
 						   Ouvertures(e) + NkString::Format(" annulations=%d message=", static_cast<int>(e.annulations.Size())) + e.message);
-		} else if (i == 95) {
+		} else if (i == 103) {
+			// 9. (25/12, lot 3) LE REFUS : l'outil Sélection (93-96), le rangement saisi en son centre (98) et lâché 1 m plus
+			// au sud, sur le séjour (104) : refusé, rien ne bouge. Ici, pendant le glisser, son contour est sur le séjour.
+			Journal(a, Photo(a, "pendant_refus.bmp"));
+			Journal(a, NkString::Format("PENDANT_REFUS tenu=%d dx=%lld dy=%lld", e.glissePiece ? 1 : 0, static_cast<long long>(e.deltaPX),
+										static_cast<long long>(e.deltaPY)));
+		} else if (i == 106) {
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			Journal(a, NkString::Format("REFUS outil=%d rang=%s sejour=%s annulations=%d message=", static_cast<int>(e.outil), RectsPiece(n, "rang").CStr(),
+										RectsPiece(n, "sejour").CStr(), static_cast<int>(e.annulations.Size())) +
+						   e.message);
+		} else if (i == 113) {
+			// 10. LA PIÈCE RETIRÉE : la gomme (107-110), la souris sur le rangement (111) le surligne, le clic (114-116)
+			// le retire avec sa porte vers le séjour
+			Journal(a, Photo(a, "gomme_piece_survol.bmp"));
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			Journal(a, NkString::Format("GOMME_PIECE_SURVOL outil=%d piece=%s ouverture=%d", static_cast<int>(e.outil),
+										(n && e.pieceSurvol >= 0 && static_cast<nk_size>(e.pieceSurvol) < n->rooms.Size()) ? n->rooms[static_cast<nk_size>(e.pieceSurvol)].id.CStr()
+																														   : "aucune",
+										e.ouvertureSurvol.trouve ? 1 : 0));
+		} else if (i == 118) {
+			Journal(a, Photo(a, "apres_retrait.bmp"));
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			Journal(a, NkString::Format("PIECE_RETIREE rang=%s portes_sejour_rang=%s pieces=%d ", RectsPiece(n, "rang").CStr(), PortesEntre(n, "sejour", "rang").CStr(),
+										n ? static_cast<int>(n->rooms.Size()) : -1) +
+						   Ouvertures(e) + NkString::Format(" annulations=%d message=", static_cast<int>(e.annulations.Size())) + e.message);
+		} else if (i == 129) {
+			// 11. LA PIÈCE AJOUTÉE : l'outil Pièce (119-122), un rectangle tracé de (9 ; 17) à (6 ; 15) m, là où était le
+			// rangement (124-130) ; ici, pendant le tracé, le rectangle et ses mesures sont dessinés
+			Journal(a, Photo(a, "pendant_trace.bmp"));
+			Journal(a, NkString::Format("PENDANT_TRACE outil=%d tenu=%d de=%lld,%lld a=%lld,%lld", static_cast<int>(e.outil), e.tracePiece ? 1 : 0,
+										static_cast<long long>(e.traceX0), static_cast<long long>(e.traceY0), static_cast<long long>(e.traceX1),
+										static_cast<long long>(e.traceY1)));
+		} else if (i == 132) {
+			Journal(a, Photo(a, "apres_ajout.bmp"));
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			Journal(a, NkString::Format("PIECE_AJOUTEE p1=%s pieces=%d annulations=%d modifie=%d message=", RectsPiece(n, "p1").CStr(),
+										n ? static_cast<int>(n->rooms.Size()) : -1, static_cast<int>(e.annulations.Size()), e.modifie ? 1 : 0) +
+						   e.message);
+		} else if (i == 139 || i == 142) {
+			// 12. (25/12, lot 3) LE FANTÔME : l'outil Fenêtre (133-136), la souris sur le mur ouest de la pièce ajoutée (137,
+			// un mur extérieur : la fenêtre serait posée), puis sur le mur séjour | chambre (140, intérieur : refusée)
+			Journal(a, Photo(a, i == 139 ? "fantome_admis.bmp" : "fantome_refuse.bmp"));
+			Journal(a, NkString::Format("%s outil=%d fantome=%d admis=%d sens=%s pos=%lld le=%lld raison=", i == 139 ? "FANTOME_ADMIS" : "FANTOME_REFUSE",
+										static_cast<int>(e.outil), e.fantome ? 1 : 0, e.fantomeAdmis ? 1 : 0,
+										e.fantomeMur.sens == plan::NkPlanOrientation::NK_PlanOrientation_V ? "v" : "h", static_cast<long long>(e.fantomeMur.pos),
+										static_cast<long long>(e.fantomeLe)) +
+						   e.fantomeRaison);
+		} else if (i == 145) {
+			// avant le 25/12 (lot 3), la fin venait à l'image 95, puis 135
 			Journal(a, NkString("FIN"));
 			a.shell->RequestClose();
 		}
@@ -664,6 +957,12 @@ int nkmain(const NkEntryState &state) {
 	if (sonde && *sonde) {
 		a.sonde = NkString(sonde);
 		(void)NkFile::WriteAllText((a.sonde + "/journal.txt").CStr(), "NKPlan sonde\n");
+	}
+	// (25/12, dispositions) la sonde des dispositions
+	const char *sondeDispo = env::GetEnvVar("NK_PLAN_DISPO_SONDE");
+	if (sondeDispo && *sondeDispo) {
+		a.sondeDispo = NkString(sondeDispo);
+		(void)NkFile::WriteAllText((a.sondeDispo + "/journal.txt").CStr(), "NKPlan sonde des dispositions\n");
 	}
 
 	NkEditorShellConfig cfg;
@@ -698,7 +997,22 @@ int nkmain(const NkEntryState &state) {
 	shell->RegisterCommand("Enregistrer le plan sous", +[](void *u) { OuvrirBoite(*static_cast<NkPlanApp *>(u), 2); }, &a);
 	shell->RegisterCommand("Recadrer les vues", +[](void *u) { Recadrer(static_cast<NkPlanApp *>(u)->e); }, &a);
 	shell->RegisterCommand("Annuler le dernier changement", +[](void *u) { (void)planapp::NkPlanAppAnnuler(static_cast<NkPlanApp *>(u)->e); }, &a,
-						   "Ctrl+Z"); // (24/12, nkplan-2)
+						   "Ctrl+Z"); // (24/12)
 	shell->SetApresImage(&NkPlanApresImage, &a);
+	// (25/12, dispositions) la disposition du départ : NK_PLAN_DISPOSITION si elle est donnée ; sinon celle gardée dans les
+	// réglages, sauf pour une sonde (les bancs d'avant restent sur « Origine », l'écran qu'ils connaissent)
+	a.panneauReglages = &reglages;
+	{
+		planapp::NkPlanAppDisposition d0 = planapp::NkPlanAppDisposition::NK_PlanAppDisposition_Origine;
+		const char *force = env::GetEnvVar("NK_PLAN_DISPOSITION");
+		if (force && *force)
+			(void)planapp::NkPlanAppDispositionDepuisCle(force, d0);
+		else if (a.sonde.Empty() && a.sondeDispo.Empty())
+			(void)planapp::NkPlanAppDispositionLire(d0);
+		ChoisirDisposition(a, d0, false);
+		if (!a.sondeDispo.Empty())
+			(void)NkFile::AppendAllText((a.sondeDispo + "/journal.txt").CStr(),
+										(NkString("DEPART dispo=") + planapp::NkPlanAppDispositionCle(a.dispo.disposition) + "\n").CStr());
+	}
 	return shell->Run();
 }

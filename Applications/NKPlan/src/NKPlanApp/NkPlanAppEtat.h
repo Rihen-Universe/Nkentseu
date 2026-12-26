@@ -8,7 +8,7 @@
 // et le volume suivent. Contre-épreuve : NK_PLAN_APP_MUTATION=reglage_debranche, la porte rend faux sans rien changer
 // (le plan et le volume restent identiques : le banc doit alors rougir).
 //
-// (24/12, nkplan-2) Le mur glissé à la souris passe lui aussi par UNE porte (NkPlanAppDeplacerMur), et chaque porte
+// (24/12) Le mur glissé à la souris passe lui aussi par UNE porte (NkPlanAppDeplacerMur), et chaque porte
 // garde le document d'avant pour Ctrl+Z (NkPlanAppAnnuler). Contre-épreuves : souris_debranchee, enregistrer_debranche,
 // annuler_debranche.
 //
@@ -25,7 +25,7 @@
 namespace nkentseu {
 	namespace planapp {
 
-		/// (24/12, nkplan-2) Le cadrage du plan 2D À LA DERNIÈRE IMAGE : de quoi passer d'un point de l'écran à un point du
+		/// (24/12) Le cadrage du plan 2D À LA DERNIÈRE IMAGE : de quoi passer d'un point de l'écran à un point du
 		/// plan et retour (viser un mur à la souris, résoudre un nom de la sonde). Écran = (cx + (xd - mx) s, cy - (yd - my) s),
 		/// xd et yd en DEMI-unités (0,05 mm). Faux tant que le niveau n'a pas été dessiné une fois.
 		struct NkPlanAppCadrage {
@@ -33,7 +33,7 @@ namespace nkentseu {
 				double s = 0.0, cx = 0.0, cy = 0.0, mx = 0.0, my = 0.0;
 		};
 
-		/// (24/12, nkplan-2) UN MUR DU PLAN, tel que la souris le saisit : la ligne (sens, pos, en unités) et l'étendue
+		/// (24/12) UN MUR DU PLAN, tel que la souris le saisit : la ligne (sens, pos, en unités) et l'étendue
 		/// [de, a] des bords de pièces qui la suivent sans interruption (un mur commun à plusieurs pièces bouge d'un bloc).
 		struct NkPlanAppMur {
 				bool trouve = false;
@@ -41,16 +41,19 @@ namespace nkentseu {
 				nk_int64 pos = 0, de = 0, a = 0;
 		};
 
-		/// (24/12, nkplan-2) L'OUTIL de la souris sur le plan 2D. Sélection : glisser un mur ou une pièce ; Porte et
+		/// (24/12) L'OUTIL de la souris sur le plan 2D. Sélection : glisser un mur ou une pièce ; Porte et
 		/// Fenêtre : un clic sur un mur en pose une ; Gomme : un clic sur une porte ou une fenêtre la retire.
+		/// (25/12, lot 3) Gomme : un clic dans une pièce, loin de ses ouvertures, retire la pièce ; Pièce : un
+		/// rectangle tracé hors des pièces en ajoute une.
 		enum class NkPlanAppOutil : nk_uint8 {
 			NK_PlanAppOutil_Selection,
 			NK_PlanAppOutil_Porte,
 			NK_PlanAppOutil_Fenetre,
-			NK_PlanAppOutil_Gomme
+			NK_PlanAppOutil_Gomme,
+			NK_PlanAppOutil_Piece
 		};
 
-		/// (24/12, nkplan-2) Une ouverture visée (porte ou fenêtre du niveau montré), par son rang dans sa liste.
+		/// (24/12) Une ouverture visée (porte ou fenêtre du niveau montré), par son rang dans sa liste.
 		struct NkPlanAppOuverture {
 				bool trouve = false;
 				bool porte = false; ///< vrai : n.portes[indice] ; faux : n.fenetres[indice]
@@ -83,7 +86,7 @@ namespace nkentseu {
 				bool glisse2D = false, glisse3D = false;
 				float32 lacet = 0.75f, tangage = 0.55f, distance = 0.f; ///< la caméra 3D (distance 0 : à recadrer)
 
-				// (24/12, nkplan-2) la souris sur le plan : glisser un mur le déplace (au pas de 5 cm)
+				// (24/12) la souris sur le plan : glisser un mur le déplace (au pas de 5 cm)
 				NkPlanAppCadrage cadrage;		 ///< posé par le dessin du niveau, lu par la souris et la sonde
 				NkPlanAppMur survol;			 ///< le mur sous la souris (surligné)
 				NkPlanAppMur saisi;				 ///< le mur qu'on glisse
@@ -91,32 +94,49 @@ namespace nkentseu {
 				float32 departX = 0.f, departY = 0.f; ///< où l'appui a eu lieu (écran)
 				nk_int64 deltaMur = 0;			 ///< le déplacement en cours (unités, multiple de 5 cm), appliqué au relâchement
 
-				// (24/12, nkplan-2) l'annulation : le document d'avant chaque changement (portes NkPlanAppRegler..., mur glissé)
+				// (24/12) l'annulation : le document d'avant chaque changement (portes NkPlanAppRegler..., mur glissé)
 				NkVector<plan::NkPlanDocument> annulations;
 
-				// (24/12, nkplan-2) la pièce glissée tout entière, et l'outil de la souris
+				// (24/12) la pièce glissée tout entière, et l'outil de la souris
 				bool glissePiece = false;		  ///< une pièce est tenue
 				nk_size pieceSaisie = 0;		  ///< son rang dans le niveau montré
 				nk_int64 deltaPX = 0, deltaPY = 0; ///< son déplacement en cours (unités, multiples de 5 cm)
 				NkPlanAppOutil outil = NkPlanAppOutil::NK_PlanAppOutil_Selection;
 				NkPlanAppOuverture ouvertureSurvol; ///< la porte ou la fenêtre sous la souris (gomme)
+
+				// (25/12, lot 3) la pièce que la gomme retirerait, et le rectangle d'une pièce en cours de tracé
+				nk_int32 pieceSurvol = -1;		///< son rang dans le niveau montré (-1 : aucune)
+				bool tracePiece = false;		///< un rectangle est tenu (outil Pièce)
+				nk_int64 traceX0 = 0, traceY0 = 0; ///< le coin de l'appui (unités, au pas de la souris)
+				nk_int64 traceX1 = 0, traceY1 = 0; ///< le coin sous la souris
+
+				// (25/12, lot 3) le FANTÔME de la porte ou de la fenêtre que le clic poserait (outils Porte et Fenêtre)
+				bool fantome = false;		 ///< un mur est visé : le fantôme est dessiné
+				bool fantomeAdmis = false;	 ///< le clic serait accepté (sinon fantomeRaison dit pourquoi)
+				NkPlanAppMur fantomeMur;	 ///< le mur visé
+				nk_int64 fantomeLe = 0;		 ///< le centre visé le long du mur (unités, au pas)
+				NkString fantomeRaison;		 ///< le refus que le clic dirait
+				/// (25/12, lot 3) après un clic qui pose (ou tente de poser), le fantôme se tait tant que la souris n'a pas
+				/// bougé de 3 px : sinon il jugeait aussitôt la porte qu'on venait de poser et écrivait « Refusé » dessus
+				bool fantomeEnPause = false;
+				float32 pauseX = 0.f, pauseY = 0.f; ///< où le clic a eu lieu (écran)
 		};
 
-		/// (24/12, nkplan-2) Les mesures des ouvertures posées à la souris : porte 0,90 m ; fenêtre 1,20 m, allège 0,90 m,
+		/// (24/12) Les mesures des ouvertures posées à la souris : porte 0,90 m ; fenêtre 1,20 m, allège 0,90 m,
 		/// hauteur 1,30 m (celles de l'exemple livré).
 		static constexpr nk_int64 NK_PLAN_APP_PORTE_LARGEUR = 9000;
 		static constexpr nk_int64 NK_PLAN_APP_FENETRE_LARGEUR = 12000;
 		static constexpr nk_int64 NK_PLAN_APP_FENETRE_ALLEGE = 9000;
 		static constexpr nk_int64 NK_PLAN_APP_FENETRE_HAUTEUR = 13000;
-		/// (24/12, nkplan-2) Le plus petit pas du centre d'une porte ou d'une fenêtre posée au clic : 10 cm.
+		/// (24/12) Le plus petit pas du centre d'une porte ou d'une fenêtre posée au clic : 10 cm.
 		static constexpr nk_int64 NK_PLAN_APP_PAS_OUVERTURE = 1000;
 
-		/// (24/12, nkplan-2) Combien de changements on peut annuler (les plus anciens s'oublient).
+		/// (24/12) Combien de changements on peut annuler (les plus anciens s'oublient).
 		static constexpr nk_size NK_PLAN_APP_ANNULATIONS_MAX = 50;
 
-		/// (24/12, nkplan-2) Le pas de la souris sur un mur : 5 cm (500 unités de 0,1 mm).
+		/// (24/12) Le pas de la souris sur un mur : 5 cm (500 unités de 0,1 mm).
 		static constexpr nk_int64 NK_PLAN_APP_PAS_MUR = 500;
-		/// (24/12, nkplan-2) La plus petite pièce qu'un mur glissé peut laisser : 0,50 m de côté.
+		/// (24/12) La plus petite pièce qu'un mur glissé peut laisser : 0,50 m de côté.
 		static constexpr nk_int64 NK_PLAN_APP_COTE_MIN = 5000;
 
 		/// Lit un fichier .nkplan ; faux (et le message) s'il est refusé, le document d'avant restant en place.
@@ -137,33 +157,50 @@ namespace nkentseu {
 		/// Le côté de la rue (« sud », « nord », « est », « ouest ») ; faux sans terrain. Version 3 aussi.
 		bool NkPlanAppReglerCoteRue(NkPlanAppEtat &e, const char *cote);
 
-		/// (24/12, nkplan-2) Vrai sous la contre-épreuve « souris_debranchee » : la porte du mur glissé rend faux sans rien
+		/// (24/12) Vrai sous la contre-épreuve « souris_debranchee » : la porte du mur glissé rend faux sans rien
 		/// changer (le banc de la fenêtre doit rougir).
 		bool NkPlanAppSourisDebranchee();
-		/// (24/12, nkplan-2) Vrai sous « enregistrer_debranche » : l'enregistrement rend faux sans écrire.
+		/// (25/12, lot 3) Vrai sous la contre-épreuve « fantome_debranche » : aucun fantôme n'est calculé sous la souris.
+		bool NkPlanAppFantomeDebranche();
+		/// (25/12, lot 3) Vrai sous « fantome_sans_pause » : le fantôme reprend dès l'image qui suit la pose (le
+		/// comportement d'avant la correction, où « Refusé » s'écrivait sur la porte qu'on venait de poser).
+		bool NkPlanAppFantomeSansPause();
+		/// (24/12) Vrai sous « enregistrer_debranche » : l'enregistrement rend faux sans écrire.
 		bool NkPlanAppEnregistrerDebranche();
-		/// (24/12, nkplan-2) Le mur du niveau montré qui suit la ligne (sens, pos) et touche [de, a] : l'étendue grandit
+		/// (24/12) Le mur du niveau montré qui suit la ligne (sens, pos) et touche [de, a] : l'étendue grandit
 		/// tant qu'un autre bord de pièce sur la même ligne la touche. Faux si aucun bord de pièce n'est sur cette ligne.
 		bool NkPlanAppEtendreMur(const plan::NkPlanLevel &n, plan::NkPlanOrientation sens, nk_int64 pos, nk_int64 de, nk_int64 a, NkPlanAppMur &m);
-		/// (24/12, nkplan-2) LA PORTE DU MUR GLISSÉ (la souris et la sonde y passent) : déplace de « delta » (unités) les
+		/// (24/12) LA PORTE DU MUR GLISSÉ (la souris et la sonde y passent) : déplace de « delta » (unités) les
 		/// bords des pièces du niveau montré qui forment ce mur, les portes, fenêtres, pleins et cotes posés dessus. Refuse
 		/// (faux, et le dit dans e.message) une pièce plus étroite que 0,50 m ou un chevauchement avec une autre pièce.
 		bool NkPlanAppDeplacerMur(NkPlanAppEtat &e, const NkPlanAppMur &m, nk_int64 delta);
-		/// (24/12, nkplan-2) LA PORTE DE LA PIÈCE GLISSÉE : déplace tous les rectangles de la pièce « indice » du niveau
+		/// (24/12) LA PORTE DE LA PIÈCE GLISSÉE : déplace tous les rectangles de la pièce « indice » du niveau
 		/// montré de (dx, dy) unités, avec son étiquette posée à la main, ses fenêtres, ses pleins et ses portes vers le
 		/// dehors. Une porte vers une autre pièce reste où elle est (elle relie toujours ces deux pièces : à replacer).
 		/// Refuse (faux, et le dit) un chevauchement avec une autre pièce. Contre-épreuve « piece_debranchee ».
 		bool NkPlanAppDeplacerPiece(NkPlanAppEtat &e, nk_size indice, nk_int64 dx, nk_int64 dy);
-		/// (24/12, nkplan-2) Pose une porte (0,90 m) sur la ligne de mur (sens, pos), centrée à « le » le long du mur,
+		/// (24/12) Pose une porte (0,90 m) sur la ligne de mur (sens, pos), centrée à « le » le long du mur,
 		/// entre les deux pièces de part et d'autre (ou une pièce et le dehors). Refuse hors d'un bord de pièce, si la
 		/// porte dépasse ce bord, ou si elle mord sur une autre ouverture du même mur. Contre-épreuve « outil_debranche ».
 		bool NkPlanAppAjouterPorte(NkPlanAppEtat &e, plan::NkPlanOrientation sens, nk_int64 pos, nk_int64 le);
-		/// (24/12, nkplan-2) Pose une fenêtre (1,20 m) sur un mur EXTÉRIEUR (une pièce d'un seul côté), mêmes refus.
+		/// (24/12) Pose une fenêtre (1,20 m) sur un mur EXTÉRIEUR (une pièce d'un seul côté), mêmes refus.
 		bool NkPlanAppAjouterFenetre(NkPlanAppEtat &e, plan::NkPlanOrientation sens, nk_int64 pos, nk_int64 le);
-		/// (24/12, nkplan-2) Retire la porte ou la fenêtre visée du niveau montré.
+		/// (25/12, lot 3) La porte (porte vrai) ou la fenêtre centrée à « le » sur la ligne (sens, pos) serait-elle
+		/// acceptée ? Les MÊMES règles que NkPlanAppAjouterPorte et NkPlanAppAjouterFenetre, qui l'appellent ; « raison »
+		/// (si non nul) reçoit le refus. Sert au fantôme dessiné sous la souris avant le clic.
+		bool NkPlanAppOuvertureAdmise(const NkPlanAppEtat &e, bool porte, plan::NkPlanOrientation sens, nk_int64 pos, nk_int64 le, NkString *raison);
+		/// (24/12) Retire la porte ou la fenêtre visée du niveau montré.
 		bool NkPlanAppRetirerOuverture(NkPlanAppEtat &e, const NkPlanAppOuverture &o);
+		/// (25/12, lot 3) Ajoute au niveau montré une pièce d'un rectangle (unités, coins dans n'importe quel
+		/// ordre), d'identifiant « p<N> » libre et de nom « Pièce <N> ». Refuse (faux, et le dit) un côté de moins de
+		/// 0,50 m ou un chevauchement avec une autre pièce. Contre-épreuve « pieces_debranchees ».
+		bool NkPlanAppAjouterPiece(NkPlanAppEtat &e, nk_int64 x0, nk_int64 y0, nk_int64 x1, nk_int64 y1);
+		/// (25/12, lot 3) Retire la pièce « indice » du niveau montré, avec ses fenêtres, ses pleins, les portes
+		/// qui la touchent et les paires « sans mur » et « muret » qui la nomment. Refuse (faux, et le dit) une pièce dont
+		/// une autre dépend (une salle d'eau rattachée à cette chambre). Contre-épreuve « pieces_debranchees ».
+		bool NkPlanAppRetirerPiece(NkPlanAppEtat &e, nk_size indice);
 
-		/// (24/12, nkplan-2) Annule le dernier changement (Ctrl+Z) : le document d'avant revient, la maquette est refaite.
+		/// (24/12) Annule le dernier changement (Ctrl+Z) : le document d'avant revient, la maquette est refaite.
 		/// Faux s'il n'y a rien à annuler (ou sous la contre-épreuve « annuler_debranche »).
 		bool NkPlanAppAnnuler(NkPlanAppEtat &e);
 

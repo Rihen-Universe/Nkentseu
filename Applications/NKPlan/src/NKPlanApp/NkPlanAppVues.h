@@ -50,6 +50,19 @@ namespace nkentseu {
 				nkgui::NkColor texte{230, 230, 230, 255};
 				nkgui::NkColor texteDoux{150, 150, 150, 255};
 				nkgui::NkColor accent{17, 119, 209, 255};
+				// (25/12, dispositions) le style de la feuille choisi par la disposition (NkPlanAppDispositions.h) ; par
+				// défaut, le dessin d'avant à l'identique (mêmes empreintes pour les bancs d'avant)
+				bool sansTete = false; ///< ni le titre ni la ligne du niveau en haut de la feuille (la disposition les dit)
+				bool sansPied = false; ///< ni l'emprise ni les règles au pied de la feuille
+				bool grille = false;   ///< une grille d'un mètre, plus marquée tous les 5 m, sous le niveau
+				// la bande que les cartes flottantes de la disposition couvrent en haut et en bas de la feuille : le
+				// cadrage y loge le niveau entier dans ce qui reste visible (0 = le cadrage d'avant)
+				float32 retraitHaut = 0.f;
+				float32 retraitBas = 0.f;
+				float32 retraitGauche = 0.f;
+				/// la part de la zone libre que le niveau occupe au cadrage (1 = toute, le cadrage d'avant ; moins = de la
+				/// place autour du niveau pour y poser des pièces sans d'abord dézoomer)
+				float32 ampleur = 1.f;
 		};
 
 		/// Le plan 2D dans « zone » (un niveau, ou le plan de masse si e.masse).
@@ -59,20 +72,20 @@ namespace nkentseu {
 		void NkPlanAppDessinerVolume(nkgui::NkGuiContext &ui, const nkgui::NkRect &zone, NkPlanAppEtat &e, const NkPlanAppTeintes &t,
 									 NkPlanAppEmpreinte &emp);
 
-		/// (24/12, nkplan-2) Le mur du niveau montré sous le point (x, y) de l'écran, à 6 px près (le cadrage de la dernière
+		/// (24/12) Le mur du niveau montré sous le point (x, y) de l'écran, à 6 px près (le cadrage de la dernière
 		/// image) ; faux hors d'un bord de pièce ou en vue de masse.
 		bool NkPlanAppMurSousPoint(const NkPlanAppEtat &e, float32 x, float32 y, NkPlanAppMur &m);
-		/// (24/12, nkplan-2) Un point du plan VISÉ PAR SON NOM, pour la sonde des bancs (« @<nom> » de NK_EVENEMENTS) :
+		/// (24/12) Un point du plan VISÉ PAR SON NOM, pour la sonde des bancs (« @<nom> » de NK_EVENEMENTS) :
 		/// « <pièce>.<est|ouest|nord|sud> » = le milieu de ce bord de son premier rectangle ; suivi de « +<m> » ou « -<m> »,
 		/// le même point décalé de tant de mètres le long de l'axe (x pour est et ouest, y pour nord et sud). Le décalage est
 		/// rendu en pixels ENTIERS depuis le point de départ arrondi (le script tronque les positions), si bien que le
 		/// glisser vaut ce décalage à un demi-pixel près, bien moins que le pas de 5 cm.
-		/// (nkplan-2, lot 2) « <pièce>.centre » = le centre de son premier rectangle, suivi de « /x<±m> » et « /y<±m> »
+		/// (24/12, lot 2) « <pièce>.centre » = le centre de son premier rectangle, suivi de « /x<±m> » et « /y<±m> »
 		/// (« loc.centre/x-0.5/y+1 ») pour le même point décalé, en pixels entiers, le long de chaque axe du plan.
 		bool NkPlanAppPointNomme(const NkPlanAppEtat &e, const char *nom, float32 &x, float32 &y);
-		/// (24/12, nkplan-2) L'indice de la pièce du niveau montré qui contient le point (x, y) de l'écran ; -1 : aucune.
+		/// (24/12) L'indice de la pièce du niveau montré qui contient le point (x, y) de l'écran ; -1 : aucune.
 		nk_int32 NkPlanAppPieceSousPoint(const NkPlanAppEtat &e, float32 x, float32 y);
-		/// (24/12, nkplan-2) La porte ou la fenêtre du niveau montré sous le point (x, y) de l'écran, à 6 px près de son
+		/// (24/12) La porte ou la fenêtre du niveau montré sous le point (x, y) de l'écran, à 6 px près de son
 		/// segment (l'axe du mur, sur sa largeur) ; faux sinon.
 		bool NkPlanAppOuvertureSousPoint(const NkPlanAppEtat &e, float32 x, float32 y, NkPlanAppOuverture &o);
 
