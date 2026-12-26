@@ -7,6 +7,17 @@ texte est en partie PÉRIMÉ (noms de fonctions et signatures qui n'existent plu
 fragment est à vérifier contre l'en-tête avant usage. Les compiler et les ranger avec les exemples compilés du
 module reste à faire ; `liste_de_dessin.cpp`, à côté, l'est déjà.
 
+**Compilé le 26/12/2026** : `Docs/exemples/Runtime/NKUI/ui_pont_police.cpp` (sortie dans `ui_pont_police.attendu`, zéro
+avertissement en `-Wall -Wextra`, trois courses identiques, avec contre-épreuve : un descripteur sans `GetBBox` est refusé).
+NKUI est déprécié (remplacé par NKEditorKit et NKGui) : l'exemple le documente tel qu'il est, son code n'a pas été touché.
+Corrections de la page d'après le vrai code : `bridge.Init(&atlas, chemin, taille)` n'existe plus ; les méthodes sont
+`InitFromFile(atlas, &police, chemin, taille, plages)`, `InitFromMemory(atlas, &police, données, taille, ...)` et
+`InitCustom(atlas, &police, chemin, taille, descripteur, plages)` (la police de sortie est un paramètre) ; le descripteur
+de chargeur a CINQ fonctions (`LoadFont`, `GetGlyph`, `GetBBox`, `GetMetrics`, `Destroy`) et les signatures de la page
+sont fausses (`GetGlyph` reçoit le tampon de l'atlas, son pas, la place allouée et la taille du glyphe, et rastérise
+directement dedans ; `GetBBox` donne la taille du glyphe avant l'allocation) ; l'atlas pèse un mégaoctet, il se crée
+sur le tas ; le pont écrit des messages d'information par le journal global.
+
 ## L'ancien commentaire, tel quel
 
 ```cpp

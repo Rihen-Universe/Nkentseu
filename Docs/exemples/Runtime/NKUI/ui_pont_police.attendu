@@ -1,0 +1,10 @@
+descripteur complet : oui
+InitCustom : réussi
+police : taille 16, hauteur de ligne 11, atlas branché : oui
+glyphes dans l'atlas : 95
+'A' trouvé : oui, avance 7
+espace trouvé : oui
+caractère hors plage 'é' trouvé : non
+largeur de "AB" : 14
+Destroy a appelé le chargeur : 1 fois
+descripteur sans GetBBox : valide non, InitCustom refusé
