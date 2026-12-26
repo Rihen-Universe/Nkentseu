@@ -74,7 +74,7 @@ namespace nkentseu {
 		 * @see NkEventChannel<T>::Drain() pour les détails d'exécution par canal.
 		 */
 		void NkGameplayEventBus::Drain() noexcept {
-			threading::NkScopedLockMutex lock(mMutex);
+			threading::NkScopedLock<threading::NkRecursiveMutex> lock(mMutex);
 			for (uint32 i = 0; i < mCount; ++i) {
 				if (mEntries[i].queue) {
 					mEntries[i].queue->Drain();
@@ -99,7 +99,7 @@ namespace nkentseu {
 		 *          qu'un autre thread ajoute des événements critiques).
 		 */
 		void NkGameplayEventBus::Clear() noexcept {
-			threading::NkScopedLockMutex lock(mMutex);
+			threading::NkScopedLock<threading::NkRecursiveMutex> lock(mMutex);
 			for (uint32 i = 0; i < mCount; ++i) {
 				if (mEntries[i].queue) {
 					mEntries[i].queue->Clear();
@@ -127,7 +127,7 @@ namespace nkentseu {
 		 *          stricte, appeler HasPending() et agir dans la même section critique.
 		 */
 		bool NkGameplayEventBus::HasPending() const noexcept {
-			threading::NkScopedLockMutex lock(mMutex);
+			threading::NkScopedLock<threading::NkRecursiveMutex> lock(mMutex);
 			for (uint32 i = 0; i < mCount; ++i) {
 				if (mEntries[i].queue && !mEntries[i].queue->Empty()) {
 					return true;
@@ -149,7 +149,7 @@ namespace nkentseu {
 			if (fn == nullptr || typeId == kInvalidComponentId) {
 				return 0u;
 			}
-			threading::NkScopedLockMutex lock(mMutex);
+			threading::NkScopedLock<threading::NkRecursiveMutex> lock(mMutex);
 			if (mRawCount >= kMaxRawSubscribers) {
 				return 0u;
 			}
@@ -166,7 +166,7 @@ namespace nkentseu {
 				return;
 			}
 			const uint32 wantedId = static_cast<uint32>(id & 0xFFFFFFFFu);
-			threading::NkScopedLockMutex lock(mMutex);
+			threading::NkScopedLock<threading::NkRecursiveMutex> lock(mMutex);
 			for (uint32 i = 0; i < mRawCount; ++i) {
 				if (mRaw[i].id == wantedId) {
 					// Garde l'ordre des abonnements : décale la fin d'une case.
@@ -189,7 +189,7 @@ namespace nkentseu {
 			uint32 rawCount = 0;
 			IEventQueue *channel = nullptr;
 			{
-				threading::NkScopedLockMutex lock(mMutex);
+				threading::NkScopedLock<threading::NkRecursiveMutex> lock(mMutex);
 				rawCount = CopyRawNoLock(typeId, rawCalls);
 				for (uint32 i = 0; i < mCount; ++i) {
 					if (mEntries[i].typeId == typeId && mEntries[i].queue != nullptr) {

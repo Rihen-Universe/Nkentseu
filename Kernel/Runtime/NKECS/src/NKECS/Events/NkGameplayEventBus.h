@@ -23,6 +23,7 @@
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/Functional/NkFunction.h"
 #include "NKThreading/NkMutex.h"
+#include "NKThreading/NkScopedLock.h"
 
 namespace nkentseu {
 	namespace ecs {
@@ -290,8 +291,10 @@ namespace nkentseu {
 						bool active; ///< Flag d'activation (false = marqué pour purge)
 				};
 
-				// Mutex pour thread-safety sur toutes les opérations publiques
-				mutable threading::NkMutex mMutex;
+				// Mutex pour thread-safety sur toutes les opérations publiques. RÉCURSIF (26/12/2026) : Emit et Drain
+				// appellent les rappels verrou tenu ; un rappel qui se désabonne (Unsubscribe) ou poste un événement
+				// (Queue) sur le même canal reprenait ce verrou sur le même fil et bloquait pour toujours.
+				mutable threading::NkRecursiveMutex mMutex;
 
 				// Liste des handlers souscrits (actifs et inactifs avant purge)
 				NkVector<HandlerEntry> mHandlers;
@@ -578,7 +581,7 @@ namespace nkentseu {
 				uint32 mCount = 0;
 
 				// Mutex pour thread-safety sur la gestion des canaux
-				mutable threading::NkMutex mMutex;
+				mutable threading::NkRecursiveMutex mMutex; // récursif (26/12/2026) : Drain tient ce verrou pendant les rappels, qui peuvent appeler Unsubscribe/Queue
 
 				// (25/11/2026, scripts) Abonnés SANS GABARIT (SubscribeRaw), table fixe.
 				struct RawEntry {
@@ -663,14 +666,14 @@ namespace nkentseu {
 		// ── NkEventChannel<T> : Abonnement ─────────────────────────────────
 		template <typename T>
 		typename NkEventChannel<T>::HandleId NkEventChannel<T>::Subscribe(Handler handler) noexcept {
-			threading::NkScopedLockMutex lock(mMutex);
+			threading::NkScopedLock<threading::NkRecursiveMutex> lock(mMutex);
 			const HandleId id = mNextId++;
 			mHandlers.PushBack({id, static_cast<Handler &&>(handler), true});
 			return id;
 		}
 
 		template <typename T> void NkEventChannel<T>::Unsubscribe(HandleId id) noexcept {
-			threading::NkScopedLockMutex lock(mMutex);
+			threading::NkScopedLock<threading::NkRecursiveMutex> lock(mMutex);
 			for (nk_usize i = 0; i < mHandlers.Size(); ++i) {
 				if (mHandlers[i].id == id) {
 					mHandlers[i].active = false;
@@ -681,7 +684,7 @@ namespace nkentseu {
 
 		// ── NkEventChannel<T> : Émission immédiate ────────────────────────
 		template <typename T> void NkEventChannel<T>::Emit(const T &event) noexcept {
-			threading::NkScopedLockMutex lock(mMutex);
+			threading::NkScopedLock<threading::NkRecursiveMutex> lock(mMutex);
 			for (nk_usize i = 0; i < mHandlers.Size(); ++i) {
 				auto &e = mHandlers[i];
 				if (e.active && e.fn) {
@@ -692,18 +695,18 @@ namespace nkentseu {
 
 		// ── NkEventChannel<T> : File différée ─────────────────────────────
 		template <typename T> void NkEventChannel<T>::Queue(const T &event) noexcept {
-			threading::NkScopedLockMutex lock(mMutex);
+			threading::NkScopedLock<threading::NkRecursiveMutex> lock(mMutex);
 			mQueue.PushBack(event);
 		}
 
 		template <typename T> void NkEventChannel<T>::Queue(T &&event) noexcept {
-			threading::NkScopedLockMutex lock(mMutex);
+			threading::NkScopedLock<threading::NkRecursiveMutex> lock(mMutex);
 			mQueue.PushBack(static_cast<T &&>(event));
 		}
 
 		// ── NkEventChannel<T> : Drain (exécution différée + purge) ────────
 		template <typename T> void NkEventChannel<T>::Drain() noexcept {
-			threading::NkScopedLockMutex lock(mMutex);
+			threading::NkScopedLock<threading::NkRecursiveMutex> lock(mMutex);
 
 			// ── Étape 1 : Swap local pour éviter la réentrance ──
 			NkVector<T> toDispatch;
@@ -734,24 +737,24 @@ namespace nkentseu {
 
 		// ── NkEventChannel<T> : Clear / Empty / HandlerCount ─────────────
 		template <typename T> void NkEventChannel<T>::Clear() noexcept {
-			threading::NkScopedLockMutex lock(mMutex);
+			threading::NkScopedLock<threading::NkRecursiveMutex> lock(mMutex);
 			mQueue.Clear();
 		}
 
 		template <typename T> bool NkEventChannel<T>::Empty() const noexcept {
-			threading::NkScopedLockMutex lock(mMutex);
+			threading::NkScopedLock<threading::NkRecursiveMutex> lock(mMutex);
 			return mQueue.IsEmpty();
 		}
 
 		template <typename T> uint32 NkEventChannel<T>::HandlerCount() const noexcept {
-			threading::NkScopedLockMutex lock(mMutex);
+			threading::NkScopedLock<threading::NkRecursiveMutex> lock(mMutex);
 			return static_cast<uint32>(mHandlers.Size());
 		}
 
 		// ── NkGameplayEventBus : Subscribe / Unsubscribe ─────────────────
 		template <typename T, typename Fn>
 		typename NkGameplayEventBus::SubscriptionId NkGameplayEventBus::Subscribe(Fn &&fn) noexcept {
-			threading::NkScopedLockMutex lock(mMutex);
+			threading::NkScopedLock<threading::NkRecursiveMutex> lock(mMutex);
 			NkEventChannel<T> &ch = GetOrCreate<T>();
 			typename NkEventChannel<T>::HandleId hid =
 				ch.Subscribe(NkFunction<void(const T &)>(traits::NkForward<Fn>(fn)));
@@ -760,7 +763,7 @@ namespace nkentseu {
 		}
 
 		template <typename T> void NkGameplayEventBus::Unsubscribe(SubscriptionId id) noexcept {
-			threading::NkScopedLockMutex lock(mMutex);
+			threading::NkScopedLock<threading::NkRecursiveMutex> lock(mMutex);
 			NkEventChannel<T> *ch = Find<T>();
 			if (ch) {
 				ch->Unsubscribe(static_cast<uint32>(id & 0xFFFFFFFFu));
@@ -775,7 +778,7 @@ namespace nkentseu {
 			uint32 rawCount = 0;
 			NkEventChannel<T> *ch = nullptr;
 			{
-				threading::NkScopedLockMutex lock(mMutex);
+				threading::NkScopedLock<threading::NkRecursiveMutex> lock(mMutex);
 				if (mRawCount != 0u) { // (25/11/2026, scripts) abonnés sans gabarit d'abord
 					rawCount = CopyRawNoLock(NkTypeRegistry::Global().IdOf<T>(), rawCalls);
 				}
@@ -792,7 +795,7 @@ namespace nkentseu {
 			uint32 rawCount = 0;
 			NkEventChannel<T> *ch = nullptr;
 			{
-				threading::NkScopedLockMutex lock(mMutex);
+				threading::NkScopedLock<threading::NkRecursiveMutex> lock(mMutex);
 				if (mRawCount != 0u) { // (25/11/2026, scripts) AVANT le déplacement de `event`
 					rawCount = CopyRawNoLock(NkTypeRegistry::Global().IdOf<T>(), rawCalls);
 				}
@@ -806,12 +809,12 @@ namespace nkentseu {
 
 		// ── NkGameplayEventBus : Queue (différé) ─────────────────────────
 		template <typename T> void NkGameplayEventBus::Queue(const T &event) noexcept {
-			threading::NkScopedLockMutex lock(mMutex);
+			threading::NkScopedLock<threading::NkRecursiveMutex> lock(mMutex);
 			GetOrCreate<T>().Queue(event);
 		}
 
 		template <typename T> void NkGameplayEventBus::Queue(T &&event) noexcept {
-			threading::NkScopedLockMutex lock(mMutex);
+			threading::NkScopedLock<threading::NkRecursiveMutex> lock(mMutex);
 			GetOrCreate<T>().Queue(traits::NkForward<T>(event));
 		}
 
