@@ -352,11 +352,37 @@ namespace {
 					// (26/12, lot 4) la longueur tapée et Maj ; avant : la première phrase seule
 					("Tracer un rectangle hors des pièces ajoute une pièce (pas de 5 cm, 0,50 m de côté au moins). En tenant le coin : "
 					 "taper la largeur, puis « ; », Tab ou Entrée et la profondeur, puis Entrée ; Maj fige la première dimension ; "
-					 "Échap abandonne."),
+					 "Échap abandonne. Un double-clic dans une zone vide fermée par des murs la remplit d'une pièce."),
 					("Sur le volume : glisser une face (un mur, le plafond, le sol, le bord d'une porte ou d'une fenêtre) la pousse ou la "
 					 "tire, au pas de 5 cm ; taper une longueur pendant le geste puis Entrée la donne exactement ; Échap abandonne. "
 					 "Sur le plan, il fait comme Sélection.")};
 				nkgui::TextWrapped(ui, kAides[static_cast<nk_size>(e.outil)]);
+				// (26/12, lot 5) LE MUR CHOISI (un clic sur un mur, Sélection) : la commande « Doubler le mur »
+				if (e.murChoisi) {
+					nkgui::TextWrapped(ui, (NkString("Mur choisi : ") + planapp::NkPlanAppMetres(e.choisi.a - e.choisi.de) +
+											" m. Taper la distance (la souris sur le plan) puis Entrée.")
+											   .CStr());
+					nk_int64 distance = 10000; // 1 m tant que rien n'est tapé
+					double saisie = 0.0, rang = 1.0;
+					bool virgule = false;
+					for (nk_size q = 0; q < e.doubleSaisie.Length(); ++q) {
+						const char ch = e.doubleSaisie.CStr()[q];
+						if (ch == ',')
+							virgule = true;
+						else if (virgule)
+							saisie += static_cast<double>(ch - '0') * (rang *= 0.1);
+						else
+							saisie = saisie * 10.0 + static_cast<double>(ch - '0');
+					}
+					if (!e.doubleSaisie.Empty())
+						distance = plan::NkPlanArrondi(saisie * 10000.0);
+					const bool doubler = ec.Button((NkString("Doubler le mur (") + planapp::NkPlanAppMetres(distance) + " m)##mur_doubler").CStr());
+					PoserCible(mA, ui, NkString("mur.doubler"));
+					if (doubler) {
+						const planapp::NkPlanAppMur choisi = e.choisi;
+						e.murChoisi = !planapp::NkPlanAppDoublerMur(e, choisi, distance);
+					}
+				}
 				nkgui::TextWrapped(ui, "Glisser ailleurs déplace la vue ; molette : zoom. Sur le volume : glisser pour tourner. Ctrl+Z annule.");
 				ec.Separator();
 				// les niveaux, et la hauteur du niveau montré
@@ -1219,8 +1245,11 @@ namespace {
 			if (i >= 308) {
 				Journal(a, NkString::Format("GUIDES image=%d gx=%d x=%lld gy=%d y=%lld", static_cast<int>(i), e.guideX ? 1 : 0, static_cast<long long>(e.guideXPos),
 											e.guideY ? 1 : 0, static_cast<long long>(e.guideYPos)));
-				if (i == 316)
+				if (i == 316) {
+					// (26/12, lot 5) l'étiquette « guide » s'écarte de la cote qu'elle couvrait
+					Journal(a, NkString::Format("CURSEUR nombre=%d chevauche=%d", static_cast<int>(e.curseurNombre), static_cast<int>(e.curseurChevauche)));
 					Journal(a, Photo(a, "guides.bmp"));
+				}
 			}
 		} else if (i == 337) {
 			// (26/12, lot 3) le mur ouest de la pièce p3 tenu près de la ligne du mur est de p1 (330-336) : il s'y cale
@@ -1257,9 +1286,23 @@ namespace {
 			Journal(a, NkString::Format("MUR_TAPE_PENDANT tenu=%d delta=%lld", e.glisseMur ? 1 : 0, static_cast<long long>(e.deltaMur)));
 		} else if (i == 432) {
 			Journal(a, NkString::Format("MUR_TAPE tenu=%d message=", e.glisseMur ? 1 : 0) + e.message);
-		} else if (i == 440) {
+		} else if (i == 463 || i == 468 || i == 472 || i == 496 || i == 502 || i == 520 || i == 536) {
+			// 18. (26/12, lot 5) LA ZONE REMPLIE au double-clic et LE MUR DOUBLÉ : le nombre de pièces et la dernière
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			const plan::NkPlanPiece *q = (n && !n->pieces.Empty()) ? &n->pieces[n->pieces.Size() - 1] : nullptr;
+			const bool r = q && !q->rects.Empty();
+			Journal(a, NkString::Format("LOT5 image=%d pieces=%d l=%lld p=%lld message=", static_cast<int>(i), n ? static_cast<int>(n->pieces.Size()) : -1,
+										r ? static_cast<long long>(q->rects[0].x1 - q->rects[0].x0) : -1LL,
+										r ? static_cast<long long>(q->rects[0].y1 - q->rects[0].y0) : -1LL) +
+					   e.message);
+		} else if (i == 490 || i == 530) {
+			Journal(a, NkString::Format("MUR_CHOISI image=%d choisi=%d long=%lld", static_cast<int>(i), e.murChoisi ? 1 : 0,
+										static_cast<long long>(e.choisi.a - e.choisi.de)));
+			if (i == 490)
+				Journal(a, Photo(a, "doubler.bmp"));
+		} else if (i == 545) {
 			// avant le 25/12 (lot 3), la fin venait à l'image 95, puis 135, puis 145, puis 185, puis 260 (avant l'accrochage),
-			// puis 325 (avant les lignes de guidage), puis 350 (avant la longueur tapée)
+			// puis 325 (avant les lignes de guidage), puis 350 (avant la longueur tapée), puis 440 (avant le mur doublé)
 			Journal(a, NkString("FIN"));
 			a.shell->RequestClose();
 		}

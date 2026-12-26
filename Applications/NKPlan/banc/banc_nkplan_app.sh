@@ -127,9 +127,21 @@ GESTES="$GESTES;364:t:3,20;366:k:enter;368:t:2,50;372:k:enter;374:u:@sejour.cent
 GESTES="$GESTES;378:m:@sejour.centre/x+1/y-12;380:d:@sejour.centre/x+1/y-12;382:m:@sejour.centre/x+3/y-13"
 GESTES="$GESTES;384:t:1,80;386:k:tab;388:t:1,20;390:u:@sejour.centre/x+3/y-13"
 GESTES="$GESTES;393:m:@sejour.centre/x+5/y-12;394:d:@sejour.centre/x+5/y-12;396:m:@sejour.centre/x+7.2/y-12.6"
-GESTES="$GESTES;400:h:shift;401:w:@sejour.centre/x+7.2/y-12.6:0;402:m:@sejour.centre/x+9/y-14.5;406:u:@sejour.centre/x+9/y-14.5;408:r:shift"
+GESTES="$GESTES;400:h:shift;401:w:@sejour.centre/x+7.2/y-12.6:0;402:m:@sejour.centre/x+9/y-14.5;406:u:@sejour.centre/x+9/y-14.5;408:l:shift"
 GESTES="$GESTES;412:m:@outil.selection;413:d:@outil.selection;415:u:@outil.selection;418:m:@p3.ouest;420:d:@p3.ouest"
 GESTES="$GESTES;422:m:@p3.ouest-0.3;424:t:1,15;428:k:enter;430:u:@p3.ouest"
+# (26/12, lot 5) Deux pièces tracées entre les deux premières du lot 4 (au nord et au sud du vide qui les sépare de la
+# troisième) ferment une zone : le double-clic la remplit (464), et ne fait rien en plein air (470). Puis le mur est de la
+# troisième : cliqué, « 1,20 » tapé, Entrée, Ctrl+Z ; recliqué, le bouton « Doubler le mur » (1 m) ; un mur intérieur refuse.
+GESTES="$GESTES;442:m:@outil.piece;443:d:@outil.piece;445:u:@outil.piece"
+GESTES="$GESTES;447:m:@sejour.centre/x+2.95/y-11.9;448:d:@sejour.centre/x+2.95/y-11.9;450:m:@sejour.centre/x+5/y-10.5;452:u:@sejour.centre/x+5/y-10.5"
+GESTES="$GESTES;455:m:@sejour.centre/x+2.95/y-13.3;456:d:@sejour.centre/x+2.95/y-13.3;458:m:@sejour.centre/x+5/y-14.5;460:u:@sejour.centre/x+5/y-14.5"
+GESTES="$GESTES;464:2:@sejour.centre/x+3.9/y-12.6;470:2:@sejour.centre/x+7.5/y-10"
+GESTES="$GESTES;474:m:@outil.selection;475:d:@outil.selection;477:u:@outil.selection"
+GESTES="$GESTES;480:m:@sejour.centre/x+7.2/y-13.2;482:d:@sejour.centre/x+7.2/y-13.2;484:u:@sejour.centre/x+7.2/y-13.2;488:t:1,20;492:k:enter;498:k:ctrl+z"
+GESTES="$GESTES;506:m:@sejour.centre/x+7.2/y-13.2;508:d:@sejour.centre/x+7.2/y-13.2;510:u:@sejour.centre/x+7.2/y-13.2"
+GESTES="$GESTES;513:m:@mur.doubler;514:d:@mur.doubler;516:u:@mur.doubler"
+GESTES="$GESTES;524:m:@sejour.centre/x+2.8/y-12.6;526:d:@sejour.centre/x+2.8/y-12.6;528:u:@sejour.centre/x+2.8/y-12.6;532:t:1,00;534:k:enter"
 # Ce que la pièce glissée et les outils doivent donner (unités de 0,1 mm).
 PIECE_AVANT="^PIECE_AVANT niveau=1.0 loc=350000,180000,390000,220000 porte_loc=v,350000,200000,9000 gar=280000,180000,340000,220000 cadrage=1"
 PIECE_APRES="^PIECE_APRES loc=345000,190000,385000,230000 porte_loc=v,345000,210000,9000 gar=280000,180000,340000,220000 modifie=1 plan=change volume=change"
@@ -270,9 +282,23 @@ verifier() {
 	[ -n "$ml" ] && [ -n "$nl" ] && [ "$nl" = "$ml" ] && [ "$fl" = "$ml" ] && [ $((np - mp)) -gt 10000 ] || r="$r trace_maj"
 	grep -q "^MUR_TAPE_PENDANT tenu=1 delta=-11500$" "$j" || r="$r mur_tape_pendant"
 	grep -q "^MUR_TAPE tenu=0 message=Mur déplacé de -1,15 m" "$j" || r="$r mur_tape"
+	# (26/12, lot 5) LA ZONE FERMÉE ET LE MUR DOUBLÉ : le double-clic pose la pièce aux mesures du vide (et rien en plein
+	# air) ; le mur cliqué puis « 1,20 » donne une bande de 1,20 m sur toute sa longueur, Ctrl+Z la retire ; le bouton en
+	# pose une de 1 m ; le mur entre deux pièces refuse ; l'étiquette du curseur ne mord plus sur une cote.
+	local p0
+	p0=$(sed -n 's/^LOT5 image=463 pieces=\([0-9]*\) .*/\1/p' "$j")
+	p0=${p0:-0}
+	grep -q "^LOT5 image=468 pieces=$((p0 + 1)) l=22000 p=12000 " "$j" || r="$r vide_rempli"
+	grep -q "^LOT5 image=472 pieces=$((p0 + 1)) .*message=Aucune zone fermée" "$j" || r="$r vide_ouvert"
+	grep -q "^MUR_CHOISI image=490 choisi=1 long=25000$" "$j" || r="$r mur_choisi"
+	grep -q "^LOT5 image=496 pieces=$((p0 + 2)) l=12000 p=25000 message=Mur doublé à 1,20 m" "$j" || r="$r mur_double"
+	grep -q "^LOT5 image=502 pieces=$((p0 + 1)) " "$j" || r="$r mur_double_annule"
+	grep -q "^LOT5 image=520 pieces=$((p0 + 2)) l=10000 p=25000 message=Mur doublé à 1,00 m" "$j" || r="$r mur_bouton"
+	grep -q "^LOT5 image=536 pieces=$((p0 + 2)) .*message=Refusé : pas de place à 1,00 m" "$j" || r="$r mur_interieur"
+	grep -q "^CURSEUR nombre=[1-9] chevauche=0$" "$j" || r="$r etiquette_cote"
 	# avant le 25/12 (lot 3) : la liste s'arrêtait à apres_gomme
 	for f in avant_niveau avant_masse apres_masse apres_niveau pendant_souris apres_souris pendant_piece apres_piece apres_outils gomme_survol apres_gomme \
-		pendant_refus gomme_piece_survol apres_retrait pendant_trace apres_ajout fantome_admis fantome_refuse poignee pousse accroche guides saisie; do
+		pendant_refus gomme_piece_survol apres_retrait pendant_trace apres_ajout fantome_admis fantome_refuse poignee pousse accroche guides saisie doubler; do
 		[ -s "$d/$f.bmp" ] || r="$r $f.bmp"
 	done
 	grep -q "^FIN" "$j" || r="$r fin"
@@ -462,6 +488,36 @@ if echo "$v" | grep -q " poignee_pendant"; then
 	echo "contre-epreuve poignee_debranchee (code $c) : poignee jamais tenue, verification $v (attendu)"
 else
 	echo "contre-epreuve poignee_debranchee (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (26/12, lot 5) le mur ne se double pas
+c=$(lancer "$SORTIE/doubler_debranche" "doubler_debranche" "")
+v=$(verifier "$SORTIE/doubler_debranche")
+if echo "$v" | grep -q " mur_double" && echo "$v" | grep -q " mur_bouton"; then
+	echo "contre-epreuve doubler_debranche (code $c) : aucun mur parallele, verification $v (attendu)"
+else
+	echo "contre-epreuve doubler_debranche (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (26/12, lot 5) le double-clic ne remplit plus rien
+c=$(lancer "$SORTIE/double_clic_debranche" "double_clic_debranche" "")
+v=$(verifier "$SORTIE/double_clic_debranche")
+if echo "$v" | grep -q " vide_rempli"; then
+	echo "contre-epreuve double_clic_debranche (code $c) : le vide reste vide, verification $v (attendu)"
+else
+	echo "contre-epreuve double_clic_debranche (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (26/12, lot 5) l'étiquette du curseur reste sur la cote
+c=$(lancer "$SORTIE/etiquette_sur_cote" "etiquette_sur_cote" "")
+v=$(verifier "$SORTIE/etiquette_sur_cote")
+if echo "$v" | grep -q " etiquette_cote"; then
+	echo "contre-epreuve etiquette_sur_cote (code $c) : etiquette sur la cote, verification $v (attendu)"
+else
+	echo "contre-epreuve etiquette_sur_cote (code $c) : NE ROUGIT PAS ($v)"
 	vert=0
 fi
 

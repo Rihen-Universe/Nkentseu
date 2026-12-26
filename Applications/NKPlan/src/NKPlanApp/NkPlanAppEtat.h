@@ -208,6 +208,15 @@ namespace nkentseu {
 				bool axeFige = false;	 ///< Maj est tenue et la dimension axeBouge garde sa valeur
 				nk_int64 axeValeur = 0;	 ///< le second coin figé sur cet axe (unités)
 				NkString murSaisie;		 ///< le déplacement tapé pendant le glisser d'un mur
+				// (26/12, lot 5) LE MUR CHOISI (un clic sans glisser, outil Sélection) : on le double à une distance tapée. Le
+				// choix tombe si le document, le bâtiment ou le niveau montré changent
+				bool murChoisi = false;
+				NkPlanAppMur choisi;
+				nk_int32 choisiRevision = 0, choisiBatiment = 0, choisiNiveau = 0;
+				NkString doubleSaisie;	///< la distance tapée pour le doubler
+				// (26/12, lot 5) les étiquettes du curseur du dernier dessin du niveau : combien, et combien mordent encore sur
+				// une cote (0 attendu)
+				nk_int32 curseurNombre = 0, curseurChevauche = 0;
 				// (26/12, lot 2) L'ACCROCHAGE MAGNÉTIQUE du tracé (outil Pièce) : ce qui accroche sous la souris (survol ou coin
 				// tenu), et où (unités), pour le repère dessiné
 				NkPlanAppAccroche accroche = NkPlanAppAccroche::NK_PlanAppAccroche_Aucun;
@@ -284,6 +293,16 @@ namespace nkentseu {
 		bool NkPlanAppSaisieTraceIgnoree();
 		/// (26/12, lot 4) Vrai sous « maj_ignoree » : Maj ne fige plus la dimension.
 		bool NkPlanAppMajIgnoree();
+		/// (26/12, lot 5) Vrai sous « etiquette_sur_cote » : les étiquettes du curseur ne s'écartent plus des cotes.
+		bool NkPlanAppEtiquetteSurCote();
+		/// (26/12, lot 5) LE MUR DOUBLÉ : une pièce de « distance » unités (0,50 m au moins) collée au mur sur toute sa
+		/// longueur, du côté libre : son bord est le mur parallèle. Refuse (faux, et le dit) s'il n'y a de place d'aucun
+		/// côté. Contre-épreuve « doubler_debranche ».
+		bool NkPlanAppDoublerMur(NkPlanAppEtat &e, const NkPlanAppMur &m, nk_int64 distance);
+		/// (26/12, lot 5) LA ZONE FERMÉE autour du point (unités) remplie d'une pièce : le rectangle que bornent les murs
+		/// les plus proches dans les quatre directions, s'ils couvrent chacun tout leur côté. Refuse (faux, et le dit)
+		/// sinon. Contre-épreuve « double_clic_debranche ».
+		bool NkPlanAppRemplirVide(NkPlanAppEtat &e, nk_int64 x, nk_int64 y);
 		/// (26/12) La face du volume que touche le rayon (origine o, direction d, en mètres) en premier, parmi toutes les
 		/// boîtes de la maquette : elle n'est poussable que si elle appartient au niveau montré (sinon « raison »).
 		NkPlanAppFace NkPlanAppFaceSousRayon(const NkPlanAppEtat &e, const float32 o[3], const float32 d[3]);

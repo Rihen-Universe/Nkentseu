@@ -241,7 +241,8 @@ namespace nkentseu {
 			/// Une chaîne de cotes horizontale (à l'ordonnée écran « y ») ou verticale (à l'abscisse « x »), entre des
 			/// positions en demi-unités ; « P » mène du plan à l'écran.
 			template <class Projeter>
-			void Chaine(Pinceau &p, const NkVector<nk_int64> &pos, bool horizontale, float32 ligne, Projeter P, const NkColor &c) {
+			void Chaine(Pinceau &p, const NkVector<nk_int64> &pos, bool horizontale, float32 ligne, Projeter P, const NkColor &c,
+						NkVector<NkRect> &textes) { // (26/12, lot 5) « textes » : la place de chaque cote écrite
 				if (pos.Size() < 2)
 					return;
 				const float32 tic = 4.f;
@@ -260,10 +261,14 @@ namespace nkentseu {
 					const float32 place = horizontale ? (n.x - m.x) : (m.y - n.y);
 					if (place < p.Largeur(txt.CStr()) + 6.f)
 						continue; // trop serré à cette échelle : la cote d'ensemble la dit
-					if (horizontale)
+					const float32 lt = p.Largeur(txt.CStr()), lh = p.Hauteur();
+					if (horizontale) {
 						p.Texte((m.x + n.x) * 0.5f, ligne - p.Hauteur() - 1.f, txt, c, 1);
-					else
+						textes.PushBack(NkRect{(m.x + n.x) * 0.5f - lt * 0.5f, ligne - lh - 1.f, lt, lh});
+					} else {
 						p.TexteMontant(ligne - 3.f, (m.y + n.y) * 0.5f, txt, c);
+						textes.PushBack(NkRect{ligne - 3.f - lh, (m.y + n.y) * 0.5f - lt * 0.5f, lh, lt});
+					}
 				}
 			}
 
@@ -598,6 +603,15 @@ namespace nkentseu {
 						AuCurseur(tx, ty, d, t.accent);
 					}
 				}
+				// (26/12, lot 5) le mur choisi, et la distance qu'on tape pour le doubler
+				if (e.murChoisi && !e.glisseMur) {
+					const bool vc = e.choisi.sens == plan::NkPlanSens::NK_V;
+					const double pc = 2.0 * static_cast<double>(e.choisi.pos), c0 = 2.0 * static_cast<double>(e.choisi.de), c1 = 2.0 * static_cast<double>(e.choisi.a);
+					const NkVec2 a = vc ? P(pc, c0) : P(c0, pc), b = vc ? P(pc, c1) : P(c1, pc);
+					p.Trait(a, b, t.accent, 5.f);
+					if (!e.doubleSaisie.Empty())
+						AuCurseur((a.x + b.x) * 0.5f + 10.f, (a.y + b.y) * 0.5f - lh2 * 0.5f, NkString("doubler à ") + e.doubleSaisie + " m", t.accent);
+				}
 				// (24/12, lot 2) 3 ter. la pièce tenue : son contour à sa place d'arrivée, et le déplacement écrit
 				// au-dessus de son coin haut gauche (fond de papier) ; rien ne change dans le document avant le relâchement
 				if (e.glissePiece && e.pieceSaisie < n->pieces.Size()) {
@@ -787,10 +801,11 @@ namespace nkentseu {
 				ensY.PushBack(Y0);
 				ensY.PushBack(Y1);
 				const float32 bas = P(0.0, static_cast<double>(Y0)).y, gauche = P(static_cast<double>(X0), 0.0).x;
-				Chaine(p, xs, true, bas + 24.f, P, cote);
-				Chaine(p, ensX, true, bas + 46.f, P, cote);
-				Chaine(p, ys, false, gauche - 24.f, P, cote);
-				Chaine(p, ensY, false, gauche - 46.f, P, cote);
+				NkVector<NkRect> textesCotes;
+				Chaine(p, xs, true, bas + 24.f, P, cote, textesCotes);
+				Chaine(p, ensX, true, bas + 46.f, P, cote, textesCotes);
+				Chaine(p, ys, false, gauche - 24.f, P, cote, textesCotes);
+				Chaine(p, ensY, false, gauche - 46.f, P, cote, textesCotes);
 				// 5. la tête et le pied de la feuille
 				const plan::NkPlanBatiment &bt = e.doc.batiments[static_cast<nk_size>(e.batiment)];
 				// (25/12, dispositions) la tête et le pied se taisent quand la disposition les écrit ailleurs
@@ -806,10 +821,35 @@ namespace nkentseu {
 				if (!t.sansPied)
 					p.Texte(z.x + 14.f, z.y + z.h - lh2 - 8.f, piedTexte, encre);
 				// (26/12, lot 4) les étiquettes du curseur, au-dessus de tout
+				// (26/12, lot 5) et à côté des cotes : une étiquette qui mordrait sur une cote écrite descend juste dessous (au
+				// bas de la vue, elle monte au-dessus). Contre-épreuve « etiquette_sur_cote ».
+				auto Mord = [&](const NkRect &r, NkRect &gene) {
+					for (nk_size k = 0; k < textesCotes.Size(); ++k) {
+						const NkRect &o = textesCotes[k];
+						if (r.x < o.x + o.w && o.x < r.x + r.w && r.y < o.y + o.h && o.y < r.y + r.h) {
+							gene = o;
+							return true;
+						}
+					}
+					return false;
+				};
+				e.curseurNombre = static_cast<nk_int32>(curseur.Size());
+				e.curseurChevauche = 0;
 				for (nk_size i = 0; i < curseur.Size(); ++i) {
 					const EtiquetteCurseur &ec = curseur[i];
-					p.Rect(NkRect{ec.x - 4.f, ec.y - 2.f, p.Largeur(ec.texte.CStr()) + 8.f, lh2 + 4.f}, NkColor{246, 245, 241, 250});
-					p.Texte(ec.x, ec.y, ec.texte, ec.encre);
+					NkRect r{ec.x - 4.f, ec.y - 2.f, p.Largeur(ec.texte.CStr()) + 8.f, lh2 + 4.f}, gene{0.f, 0.f, 0.f, 0.f};
+					const float32 y0 = r.y;
+					for (nk_int32 q = 0; q < 8 && !NkPlanAppEtiquetteSurCote() && Mord(r, gene); ++q)
+						r.y = gene.y + gene.h + 1.f;
+					if (r.y + r.h > z.y + z.h) {
+						r.y = y0;
+						for (nk_int32 q = 0; q < 8 && Mord(r, gene); ++q)
+							r.y = gene.y - r.h - 1.f;
+					}
+					if (Mord(r, gene))
+						++e.curseurChevauche;
+					p.Rect(r, NkColor{246, 245, 241, 250});
+					p.Texte(r.x + 4.f, r.y + 2.f, ec.texte, ec.encre);
 				}
 			}
 
@@ -900,8 +940,9 @@ namespace nkentseu {
 				ly.PushBack(0);
 				ly.PushBack(2 * tr.profondeur);
 				const float32 bas = P(0.0, static_cast<double>(Y0)).y, gauche = P(static_cast<double>(X0), 0.0).x;
-				Chaine(p, lx, true, bas + 26.f, P, cote);
-				Chaine(p, ly, false, gauche - 26.f, P, cote);
+				NkVector<NkRect> sansEtiquette; // le plan de masse n'a pas d'étiquette au curseur
+				Chaine(p, lx, true, bas + 26.f, P, cote, sansEtiquette);
+				Chaine(p, ly, false, gauche - 26.f, P, cote, sansEtiquette);
 				const float32 lh2 = p.Hauteur();
 				// (25/12, dispositions) la tête et le pied se taisent quand la disposition les écrit ailleurs
 				if (!t.sansTete) {
@@ -1300,6 +1341,22 @@ namespace nkentseu {
 			const bool ouvrant = outil == NkPlanAppOutil::NK_PlanAppOutil_Porte || outil == NkPlanAppOutil::NK_PlanAppOutil_Fenetre;
 			e.survol = NkPlanAppMur();
 			e.ouvertureSurvol = NkPlanAppOuverture();
+			// (26/12, lot 5) LE MUR CHOISI : la distance se tape tant que la souris est sur le plan (un champ du panneau
+			// garde ses chiffres), Entrée le double, Échap le lâche
+			if (e.murChoisi && (outil != NkPlanAppOutil::NK_PlanAppOutil_Selection || !niveauVu || e.choisiRevision != e.revision ||
+								e.choisiBatiment != e.batiment || e.choisiNiveau != e.niveau))
+				e.murChoisi = false;
+			if (e.murChoisi && dedans && !e.glisseMur) {
+				SaisirMetres(ui, e.doubleSaisie, false);
+				nk_int64 u = 0;
+				if (ui.input.KeyPressed(nkgui::NkGuiKey::Escape)) {
+					e.murChoisi = false;
+				} else if (ui.input.KeyPressed(nkgui::NkGuiKey::Enter) && !NkPlanAppSaisieTraceIgnoree() && SaisieEnUnites(e.doubleSaisie, u)) {
+					const NkPlanAppMur m = e.choisi;
+					e.murChoisi = !NkPlanAppDoublerMur(e, m, u); // refusé : le mur reste choisi, la distance est à retaper
+					e.doubleSaisie = NkString();
+				}
+			}
 			e.pieceSurvol = -1;
 			if (niveauVu && dedans && !e.glisseMur && !e.glissePiece && !e.glisse2D && !e.tracePiece) {
 				// (25/12, lot 3) la gomme vise une ouverture, sinon la pièce sous la souris ; l'outil Pièce ne vise rien.
@@ -1333,6 +1390,7 @@ namespace nkentseu {
 				e.fantomeAdmis = NkPlanAppOuvertureAdmise(e, outil == NkPlanAppOutil::NK_PlanAppOutil_Porte, e.survol.sens, e.survol.pos, e.fantomeLe, &e.fantomeRaison);
 			}
 			if (ui.input.mouseClicked[0] && dedans) {
+				e.murChoisi = false; // (26/12, lot 5) un appui sur le plan lâche le mur choisi (le relâchement peut le reprendre)
 				const nk_int32 piece = (niveauVu && selection && !e.survol.trouve) ? NkPlanAppPieceSousPoint(e, sx, sy) : -1;
 				if (selection && e.survol.trouve) {
 					e.glisseMur = true;
@@ -1395,6 +1453,14 @@ namespace nkentseu {
 				} else {
 					e.glisse2D = true;
 				}
+			}
+			// (26/12, lot 5) LE DOUBLE-CLIC de l'outil Pièce dans une zone vide fermée par des murs : une pièce la remplit
+			if (outilPiece && dedans && niveauVu && ui.input.mouseDoubleClicked[0] && e.cadrage.valide && e.cadrage.s > 0.0 &&
+				NkPlanAppPieceSousPoint(e, sx, sy) < 0) {
+				nk_int64 ux = 0, uy = 0;
+				PointEnUnites(sx, sy, e.cadrage, 1, ux, uy);
+				e.tracePiece = false; // l'appui du double-clic avait commencé un rectangle vide
+				(void)NkPlanAppRemplirVide(e, ux, uy);
 			}
 			// (26/12, lot 2) le second coin accroche aussi (et à 45° du premier) ; sans tracé, l'outil Pièce montre déjà ce
 			// qu'accrocherait un appui. Avant :
@@ -1501,6 +1567,16 @@ namespace nkentseu {
 				e.deltaPY = PixelsEnUnites(-static_cast<double>(sy - e.departY), e.cadrage, pas);
 			}
 			if (!ui.input.mouseDown[0]) {
+				// (26/12, lot 5) un mur cliqué sans être glissé est CHOISI
+				const float32 bx = sx - e.departX, by = sy - e.departY;
+				if (e.glisseMur && e.deltaMur == 0 && bx * bx + by * by < 9.f && outil == NkPlanAppOutil::NK_PlanAppOutil_Selection) {
+					e.murChoisi = true;
+					e.choisi = e.saisi;
+					e.choisiRevision = e.revision;
+					e.choisiBatiment = e.batiment;
+					e.choisiNiveau = e.niveau;
+					e.doubleSaisie = NkString();
+				}
 				if (e.glisseMur && e.deltaMur != 0) {
 					const NkPlanAppMur m = e.saisi;
 					const nk_int64 d = e.deltaMur;

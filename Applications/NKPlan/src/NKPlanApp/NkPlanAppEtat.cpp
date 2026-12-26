@@ -527,6 +527,80 @@ namespace nkentseu {
 			return true;
 		}
 
+		bool NkPlanAppDoublerMur(NkPlanAppEtat &e, const NkPlanAppMur &m, nk_int64 distance) {
+			if (MutationApp("doubler_debranche") || !NkPlanAppNiveau(e) || !m.trouve)
+				return false;
+			if (distance < NK_PLAN_APP_COTE_MIN) {
+				e.message = NkString("Refusé : le mur se double à 0,50 m au moins.");
+				return false;
+			}
+			const plan::NkPlanNiveau &n = *NkPlanAppNiveau(e);
+			const bool vert = m.sens == plan::NkPlanSens::NK_V;
+			for (nk_int32 cote = 0; cote < 2; ++cote) { // l'est ou le nord d'abord, puis l'autre côté
+				const nk_int64 p0 = cote == 0 ? m.pos : m.pos - distance, p1 = p0 + distance;
+				plan::NkPlanRect r;
+				r.x0 = vert ? p0 : m.de;
+				r.x1 = vert ? p1 : m.a;
+				r.y0 = vert ? m.de : p0;
+				r.y1 = vert ? m.a : p1;
+				bool libre = true;
+				for (nk_size j = 0; j < n.pieces.Size() && libre; ++j)
+					for (nk_size l = 0; l < n.pieces[j].rects.Size() && libre; ++l)
+						libre = !Chevauchent(r, n.pieces[j].rects[l]);
+				if (!libre)
+					continue;
+				if (!NkPlanAppAjouterPiece(e, r.x0, r.y0, r.x1, r.y1))
+					return false; // la porte a dit pourquoi (un côté de moins de 0,50 m)
+				e.message = NkString("Mur doublé à ") + Metres(distance) + " m. " + e.message;
+				return true;
+			}
+			e.message = NkString("Refusé : pas de place à ") + Metres(distance) + " m, d'aucun côté de ce mur.";
+			return false;
+		}
+
+		bool NkPlanAppRemplirVide(NkPlanAppEtat &e, nk_int64 x, nk_int64 y) {
+			if (MutationApp("double_clic_debranche") || !NkPlanAppNiveau(e))
+				return false;
+			const plan::NkPlanNiveau &n = *NkPlanAppNiveau(e);
+			// le mur le plus proche dans chaque direction : ouest, est, sud, nord
+			nk_int64 borne[4] = {0, 0, 0, 0};
+			bool trouve[4] = {false, false, false, false};
+			auto Retenir = [&](nk_int32 q, nk_int64 v, bool plusGrand) {
+				if (!trouve[q] || (plusGrand ? v > borne[q] : v < borne[q]))
+					borne[q] = v;
+				trouve[q] = true;
+			};
+			for (nk_size j = 0; j < n.pieces.Size(); ++j)
+				for (nk_size l = 0; l < n.pieces[j].rects.Size(); ++l) {
+					const plan::NkPlanRect &r = n.pieces[j].rects[l];
+					if (r.y0 < y && y < r.y1) {
+						if (r.x1 <= x)
+							Retenir(0, r.x1, true);
+						if (r.x0 >= x)
+							Retenir(1, r.x0, false);
+					}
+					if (r.x0 < x && x < r.x1) {
+						if (r.y1 <= y)
+							Retenir(2, r.y1, true);
+						if (r.y0 >= y)
+							Retenir(3, r.y0, false);
+					}
+				}
+			bool ferme = trouve[0] && trouve[1] && trouve[2] && trouve[3];
+			// chaque côté doit être un mur sur toute sa longueur (pas seulement face au point)
+			for (nk_int32 q = 0; q < 4 && ferme; ++q) {
+				const bool vert = q < 2;
+				const nk_int64 de = vert ? borne[2] : borne[0], a = vert ? borne[3] : borne[1];
+				NkPlanAppMur m;
+				ferme = NkPlanAppEtendreMur(n, vert ? plan::NkPlanSens::NK_V : plan::NkPlanSens::NK_H, borne[q], de, a, m) && m.de <= de && m.a >= a;
+			}
+			if (!ferme) {
+				e.message = NkString("Aucune zone fermée par des murs à cet endroit.");
+				return false;
+			}
+			return NkPlanAppAjouterPiece(e, borne[0], borne[2], borne[1], borne[3]);
+		}
+
 		bool NkPlanAppRetirerPiece(NkPlanAppEtat &e, nk_size indice) {
 			if (MutationApp("pieces_debranchees") || !NkPlanAppNiveau(e))
 				return false;
@@ -749,6 +823,10 @@ namespace nkentseu {
 
 		bool NkPlanAppMajIgnoree() {
 			return MutationApp("maj_ignoree");
+		}
+
+		bool NkPlanAppEtiquetteSurCote() {
+			return MutationApp("etiquette_sur_cote");
 		}
 
 		namespace {
