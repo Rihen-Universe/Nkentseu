@@ -3,10 +3,10 @@
 //   1. glisser-déposer d'une entité d'une liste vers une autre ;
 //   2. une table à trois colonnes.
 // Sans fenêtre : le contexte est piloté image par image, la souris est simulée par ctx.input.
-// Aucune bibliothèque standard, aucun son, aucune fenêtre.
+// Aucune bibliothèque standard (sortie par NkPrintln), aucun son, aucune fenêtre.
 
 #include "NKGui/NKGui.h"
-#include <stdio.h>
+#include "NKContainers/String/NkPrint.h"
 
 using namespace nkentseu;
 using namespace nkentseu::nkgui;
@@ -98,7 +98,7 @@ int main() {
 		ImageGlisser(ctx);
 		ctx.EndFrame();
 	}
-	printf("glisser : livre=%d entite=%u parent=%u\n", g_livre ? 1 : 0, g_reparente, g_parent);
+	NkPrintln("glisser : livre={} entite={} parent={}", g_livre ? 1 : 0, g_reparente, g_parent);
 
 	// Contre-épreuve : un lâcher hors de toute cible ne livre rien.
 	g_livre = false;
@@ -112,7 +112,7 @@ int main() {
 		ImageGlisser(ctx);
 		ctx.EndFrame();
 	}
-	printf("lacher hors cible : livre=%d\n", g_livre ? 1 : 0);
+	NkPrintln("lacher hors cible : livre={}", g_livre ? 1 : 0);
 
 	// ── Exemple 2 : la table ──
 	const Entite liste[] = {
@@ -124,10 +124,10 @@ int main() {
 	ctx.BeginFrame(dt);
 	ImageTable(ctx, liste, 3);
 	ctx.EndFrame();
-	printf("table : lignes=%d cellules=%d\n", g_lignes, g_cellules);
+	NkPrintln("table : lignes={} cellules={}", g_lignes, g_cellules);
 	// Contre-épreuve : une table sans colonne ne s'ouvre pas.
 	ctx.BeginFrame(dt);
-	printf("table sans colonne ouverte : %d\n", BeginTable(ctx, "vide", 0) ? 1 : 0);
+	NkPrintln("table sans colonne ouverte : {}", BeginTable(ctx, "vide", 0) ? 1 : 0);
 	ctx.EndFrame();
 
 	ctx.Shutdown();
