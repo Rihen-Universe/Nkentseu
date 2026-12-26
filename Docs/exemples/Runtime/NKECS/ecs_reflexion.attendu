@@ -1,0 +1,14 @@
+Type : PlayerStats, taille : 12 octets, champs : 3
+  - health : décalage 0, taille 4
+    plage : de 0 à 1000
+  - mana : décalage 4, taille 4
+    plage : de 0 à 500
+  - level : décalage 8, taille 4
+même description par le nom : oui
+[Stats] health (Points de vie du joueur)
+[Stats] mana (Points de mana du joueur)
+[Stats] level (Niveau du personnage (lecture seule))
+  lecture seule
+type inconnu trouvé : non
+health en lecture seule : non
+level en lecture seule : oui

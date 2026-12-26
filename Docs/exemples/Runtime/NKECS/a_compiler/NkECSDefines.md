@@ -9,7 +9,7 @@ depuis). Les exemples compilés du module sont dans `Docs/exemples/Runtime/NKECS
 **Compilés le 26/12/2026** : `Docs/exemples/Runtime/NKECS/ecs_definitions.cpp` (sortie dans `ecs_definitions.attendu`,
 zéro avertissement en `-Wall -Wextra`, trois courses identiques, avec contre-épreuves : `Invalid()`, génération réservée,
 vue vide). Corrections de la page d'après le vrai code : l'en-tête s'inclut par `NKECS/NkECSDefines.h` (et non
-`NkECS/…`) ; `assert` et le `uint64` nu ne sont pas ceux du module (le programme n'emploie aucun en-tête standard) ;
+`NkECS/…`) ; `assert` vient de la bibliothèque standard, que le module ne prend pas (le programme n'en emploie aucun en-tête) ;
 `NkSpan::size` est un membre, pas une fonction ; `NKECS_ASSERT` échoué n'arrête rien : il écrit une erreur dans le
 journal (`AssertFail`) et le programme continue.
 

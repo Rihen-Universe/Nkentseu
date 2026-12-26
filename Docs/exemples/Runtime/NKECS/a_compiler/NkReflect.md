@@ -6,6 +6,13 @@ Déplacés le 24/12/2026 depuis `Kernel/Runtime/NKECS/src/NKECS/Reflect/NkReflec
 compilé : chaque bloc est un fragment, à vérifier avant usage (certains noms ont changé
 depuis). Les exemples compilés du module sont dans `Docs/exemples/Runtime/NKECS/`.
 
+**Compilés le 26/12/2026** : `Docs/exemples/Runtime/NKECS/ecs_reflexion.cpp` (sortie dans `ecs_reflexion.attendu`, zéro
+avertissement en `-Wall -Wextra`, trois courses identiques, avec contre-épreuves : nom inconnu, lecture seule limitée à
+`level`). Corrections de la page d'après le vrai code : `NK_REFLECT_END` prend le type (`NK_REFLECT_END(PlayerStats)`) ;
+`NK_FIELD_META` ne renseigne pas `displayName` (il reste nul, on affiche alors `name`) ; les bornes sont des `float32`
+(`1.f, 100.f`) ; `NkIdOf` s'écrit `ecs::NkIdOf` : avec `using namespace nkentseu;` ET `using namespace nkentseu::ecs;`
+ensemble l'appel est ambigu (alias du namespace `nkentseu` et fonction d'`ecs`) ; `printf` est remplacé par `NkPrintln`.
+
 ## Lignes 515 à 605 de l'en-tête
 
 ```cpp
