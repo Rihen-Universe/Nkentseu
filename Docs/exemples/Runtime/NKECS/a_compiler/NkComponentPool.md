@@ -11,8 +11,8 @@ depuis). Les exemples compilés du module sont dans `Docs/exemples/Runtime/NKECS
 retrait de la dernière ligne, étiquette sans adresse, composant ordinaire avec adresse). Corrections de la page d'après le
 vrai code : l'en-tête s'inclut par `NKECS/Storage/NkComponentPool.h` ; `printf` devient `NkPrintln`, `assert` est retiré ;
 `SwapRemove` rend l'ANCIENNE ligne de la valeur déplacée (ou `kSwapRemoveNoSwap`), pas « l'élément déplacé » ;
-`MoveFrom` ne retire pas la case source (l'exemple 2 le fait par `SwapRemove`). **Défaut du code trouvé et corrigé** : dans
-l'exemple 1, `PushCopy(h1)` copiait une source située DANS la réserve ; si la réserve est pleine, `Reserve` déplace les
+`MoveFrom` ne retire pas la case source (l'exemple 2 le fait par `SwapRemove`). **Défaut du code trouvé et corrigé** : `PushCopy(h1)`
+(exemple 1) copie une source située DANS la réserve ; si la réserve est pleine (l'exemple n'y arrive pas : capacité 8), `Reserve` déplace les
 valeurs, détruit les anciennes et libère le tampon AVANT la lecture de `h1` (lecture de mémoire libérée). `PushCopy` et
 `PushMove` retrouvent maintenant leur source après la réallocation (banc `tests/test_pool_copie_interne.cpp`, rouge avant,
 vert après). Un composant non trivial doit aussi fournir `swap(a, b)` (appelé sans qualification par le registre).
