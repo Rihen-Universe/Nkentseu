@@ -54,3 +54,4 @@ Pour migrer ton projet, remplace chaque ancien nom par le nouveau. Cherche une v
 | [NKVFXCore](@/guides/migration/nkvfxcore) | 232 | 5 |
 | [NKWindow](@/guides/migration/nkwindow) | 288 | 8 |
 | [NKXR](@/guides/migration/nkxr) | 42 | 0 |
+| [Noge](@/guides/migration/noge) | 1682 | 35 |
