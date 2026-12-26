@@ -36,6 +36,8 @@
 #   9. contre-épreuve NK_PLAN_APP_MUTATION=outil_debranche : poser et retirer ne font rien, doit rougir ;
 #  10. contre-épreuve NK_PLAN_MUTATION=trou_boite_unique (la règle d'avant : UNE boîte pour tout le niveau) : les
 #      règles sont « à revoir » dès l'ouverture, doit rougir.
+#   (26/12, lot 7) la passe normale copie aussi un niveau (au-dessus, dans un bâtiment neuf, sur un autre bâtiment) ;
+#      contre-épreuves duplication_debranchee, niveaux_non_decales, copie_sans_hauteurs, translation_incomplete.
 # Sortie : une ligne par passe, puis « BANC VERT » ou « BANC ROUGE » (code 0 ou 1).
 # =============================================================================
 set -u
@@ -153,6 +155,20 @@ GESTES="$GESTES;588:m:@volume.face.hautmur;590:d:@volume.face.hautmur;592:m:@vol
 GESTES="$GESTES;603:m:@outil.selection;604:d:@outil.selection;606:u:@outil.selection"
 GESTES="$GESTES;608:m:@sejour.centre/x+8.2/y-13.2;609:d:@sejour.centre/x+8.2/y-13.2;610:u:@sejour.centre/x+8.2/y-13.2"
 GESTES="$GESTES;612:m:@mur.usage;613:d:@mur.usage;615:u:@mur.usage"
+# (26/12, lot 7) LA COPIE D'UN NIVEAU : le muret remis (622-625) ; la Gomme choisie (626-629 : le mur n'est plus choisi, ses
+# lignes quittent le panneau) ; le rez-de-chaussée copié au-dessus (632-635) ; la terrasse retirée de la copie seule
+# (647-652) ; deux Ctrl+Z (658, 662) ; le rez choisi, copié dans un bâtiment neuf (668-679) ; le Jardin choisi, copié sur
+# la maison (688-699).
+GESTES="$GESTES;622:m:@mur.muret;623:d:@mur.muret;625:u:@mur.muret;626:m:@outil.gomme;627:d:@outil.gomme;629:u:@outil.gomme"
+GESTES="$GESTES;632:m:@niveau.copier;633:d:@niveau.copier;635:u:@niveau.copier"
+# le clic de gomme sur la terrasse est nommé depuis le séjour (une pièce retirée ne se résout plus au relâchement, le pas
+# serait sauté et le bouton resterait enfoncé : essai 7b, le clic suivant au panneau perdu). Avant : 647:m:@ter0.centre...
+GESTES="$GESTES;647:m:@sejour.centre/x+5/y+4.5;650:d:@sejour.centre/x+5/y+4.5;652:u:@sejour.centre/x+5/y+4.5"
+GESTES="$GESTES;658:k:ctrl+z;662:k:ctrl+z;668:m:@niveau.0.0;669:d:@niveau.0.0;671:u:@niveau.0.0"
+GESTES="$GESTES;676:m:@niveau.neuf;677:d:@niveau.neuf;679:u:@niveau.neuf;688:m:@niveau.1.0;689:d:@niveau.1.0;691:u:@niveau.1.0"
+# les boutons « Sur » tombent sous le bas du panneau (y = 943 à l'essai 7b) : la molette le fait défiler (6 crans ; avec 3,
+# le bouton restait à y = 867, visible=0, quand le message du bâtiment neuf prend quatre lignes : banc 7)
+GESTES="$GESTES;692:w:@niveau.1.0:-6;696:m:@niveau.sur.0;697:d:@niveau.sur.0;699:u:@niveau.sur.0"
 # Ce que la pièce glissée et les outils doivent donner (unités de 0,1 mm).
 PIECE_AVANT="^PIECE_AVANT niveau=1.0 loc=350000,180000,390000,220000 porte_loc=v,350000,200000,9000 gar=280000,180000,340000,220000 cadrage=1"
 PIECE_APRES="^PIECE_APRES loc=345000,190000,385000,230000 porte_loc=v,345000,210000,9000 gar=280000,180000,340000,220000 modifie=1 plan=change volume=change"
@@ -314,9 +330,23 @@ verifier() {
 	grep -q "^HAUTEUR_MUR image=570 nombre=0 h=0 long=0 v4=0 " "$j" || r="$r mur_annule"
 	grep -q "^HAUTEUR_MUR image=600 nombre=1 h=15000 long=25000 v4=1 " "$j" || r="$r mur_tire"
 	grep -q "^HAUTEUR_MUR image=618 nombre=0 .*message=Le mur reprend la hauteur du niveau." "$j" || r="$r mur_usage"
-	# avant le 25/12 (lot 3) : la liste s'arrêtait à apres_gomme
+	# (26/12, lot 7) LA COPIE D'UN NIVEAU : le rez (3,50 m, un muret) copié au-dessus : même texte, id libre, sol à 3,50 m,
+	# l'étage et le belvédère montés de 3,50 m ; la terrasse retirée de la copie seule ; deux Ctrl+Z rendent le document
+	# d'avant au texte près ; le rez copié dans un bâtiment neuf, 3 m à l'est de tout (+38 m), chaque coordonnée vérifiée ; le
+	# Jardin copié sur la maison, au-dessus du belvédère (9,10 m), son coin calé ; le plan relu est le même.
+	grep -q "^COPIE_AVANT vue=0.0 niveaux=3 hm=1 annulations=26$" "$j" || r="$r copie_avant"
+	grep -q "^COPIE_DESSUS vue=0.1 niveaux=4 id=rdc_2 z=35000 h=35000 hm=1 egal=1 dessus=70000,98000 ids_uniques=1 annulations=27 " "$j" || r="$r copie_dessus"
+	grep -q "^COPIE_MODIFIEE vue=0.1 source_egale=1 copie_ter0=absente source_ter0=120000,150000,180000,170000 " "$j" || r="$r copie_modifiee"
+	grep -q "^COPIE_ANNULEE niveaux=3 egal_avant=1 annulations=26$" "$j" || r="$r copie_annulee"
+	grep -q "^COPIE_DECALAGE vue=0.0 dx=380000 dy=0 panneau=380000,0$" "$j" || r="$r copie_decalage"
+	grep -q "^COPIE_NEUF batiments=3 id=maison_2 niveaux=1 niv=rdc_2 z=0 faute=aucune vue=2.0 ids_uniques=1 .*Il sort du terrain" "$j" || r="$r copie_neuf"
+	grep -q "^COPIE_SUR_AVANT vue=1.0 ok=1 dx=149000 dy=39000$" "$j" || r="$r copie_sur_avant"
+	grep -q "^COPIE_SUR niveaux=4 id=jar_2 z=91000 faute=aucune coin=1 vue=0.3 " "$j" || r="$r copie_sur"
+	grep -q "^RELU_COPIES identique batiments=3 version=4 $" "$j" || r="$r relu_copies"
+	# avant le 25/12 (lot 3) : la liste s'arrêtait à apres_gomme ; avant le lot 7 : à muret
 	for f in avant_niveau avant_masse apres_masse apres_niveau pendant_souris apres_souris pendant_piece apres_piece apres_outils gomme_survol apres_gomme \
-		pendant_refus gomme_piece_survol apres_retrait pendant_trace apres_ajout fantome_admis fantome_refuse poignee pousse accroche guides saisie doubler muret; do
+		pendant_refus gomme_piece_survol apres_retrait pendant_trace apres_ajout fantome_admis fantome_refuse poignee pousse accroche guides saisie doubler muret \
+		copie neuf; do
 		[ -s "$d/$f.bmp" ] || r="$r $f.bmp"
 	done
 	grep -q "^FIN" "$j" || r="$r fin"
@@ -636,6 +666,47 @@ if echo "$v" | grep -q " tour_sur_escalier"; then
 	echo "contre-epreuve etiquette_sur_escalier (code $c) : Tour sur l'escalier, verification $v (attendu)"
 else
 	echo "contre-epreuve etiquette_sur_escalier (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (26/12, lot 7) LA COPIE D'UN NIVEAU débranchée : aucune copie (au-dessus, bâtiment neuf, sur la maison)
+c=$(lancer "$SORTIE/duplication_debranchee" "duplication_debranchee" "")
+v=$(verifier "$SORTIE/duplication_debranchee")
+# « copie_sur » seul, pas « copie_sur_avant » (en fin de ligne il n'est suivi d'aucune espace : banc 7)
+if echo "$v" | grep -q " copie_dessus" && echo "$v" | grep -q " copie_neuf" && echo "$v" | grep -Eq " copie_sur( |$)"; then
+	echo "contre-epreuve duplication_debranchee (code $c) : aucune copie, verification $v (attendu)"
+else
+	echo "contre-epreuve duplication_debranchee (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (26/12, lot 7) les niveaux du dessus ne montent pas : la copie les recouvre (sols à 3,50 et 6,30 m au lieu de 7 et 9,80 m)
+c=$(lancer "$SORTIE/niveaux_non_decales" "niveaux_non_decales" "")
+v=$(verifier "$SORTIE/niveaux_non_decales")
+if echo "$v" | grep -q " copie_dessus"; then
+	echo "contre-epreuve niveaux_non_decales (code $c) : niveaux recouverts, verification $v (attendu)"
+else
+	echo "contre-epreuve niveaux_non_decales (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (26/12, lot 7) la copie sans les hauteurs des murs : le muret reste sur la source seule
+c=$(lancer "$SORTIE/copie_sans_hauteurs" "copie_sans_hauteurs" "")
+v=$(verifier "$SORTIE/copie_sans_hauteurs")
+if echo "$v" | grep -q " copie_dessus"; then
+	echo "contre-epreuve copie_sans_hauteurs (code $c) : muret perdu, verification $v (attendu)"
+else
+	echo "contre-epreuve copie_sans_hauteurs (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (26/12, lot 7) le décalage oublie les formes (la tour, l'escalier, le kiosque, les toits restent où ils étaient)
+c=$(lancer "$SORTIE/translation_incomplete" "translation_incomplete" "")
+v=$(verifier "$SORTIE/translation_incomplete")
+if echo "$v" | grep -q " copie_neuf" && echo "$v" | grep -Eq " copie_sur( |$)"; then
+	echo "contre-epreuve translation_incomplete (code $c) : formes non decalees, verification $v (attendu)"
+else
+	echo "contre-epreuve translation_incomplete (code $c) : NE ROUGIT PAS ($v)"
 	vert=0
 fi
 

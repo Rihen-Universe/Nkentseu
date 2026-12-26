@@ -24,6 +24,12 @@ Une application NKEditorKit posée sur le cœur `Kernel/Runtime/NKPlan` (format 
   dans une pièce, loin de ses ouvertures, la retire avec ses fenêtres et les portes qui la touchent (refus si une
   salle d'eau en dépend).
 - **Régler** : hauteur du niveau, acrotère des toits plats, côté de la rue.
+- **Copier un niveau** (panneau, sous la liste des niveaux) : « Au-dessus » pose la copie juste au-dessus (les niveaux
+  du dessus montent d'une hauteur d'étage) ; « Bâtiment neuf » en fait le niveau d'un bâtiment neuf, décalé (3 m à
+  l'est de tout ce qui est bâti tant qu'aucun décalage n'est tapé) ; « Sur « … » » la pose au-dessus du niveau le plus
+  haut d'un autre bâtiment, son coin calé sur le sien. Tout le niveau est copié (pièces, ouvertures, formes, cotes,
+  hauteurs des murs), avec un identifiant libre (« rdc_2 ») ; la copie devient le niveau montré, et les deux se
+  modifient ensuite à part. Le format ne change pas : la copie s'écrit avec les lignes de toujours.
 - **Annuler** le dernier changement : Ctrl+Z, menu Édition ou bouton « Annuler ».
 
 ## Construire et lancer (depuis la racine du dépôt)
@@ -55,8 +61,11 @@ l'outil Pièce remplit une zone vide fermée par des murs ; un mur cliqué (Sél
 par « Doubler le mur » : une bande du côté libre, dont le bord est le mur parallèle.
 Un mur choisi prend sa hauteur (muret, garde-corps, mur plus haut) au panneau, et le haut d'un mur ainsi réglé se tire
 sur le volume ; le plan passe alors à la version 4 du format (`hauteur_mur`), et reste inchangé sans hauteur particulière.
-Vingt-huit contre-épreuves (`NK_PLAN_APP_MUTATION` = `reglage_debranche`, `pousser_debranche`, `saisie_ignoree`,
+Un niveau se copie au-dessus, dans un bâtiment neuf ou sur un autre bâtiment ; la sonde vérifie chaque coordonnée
+décalée par son propre calcul.
+Trente-deux contre-épreuves (`NK_PLAN_APP_MUTATION` = `reglage_debranche`, `pousser_debranche`, `saisie_ignoree`,
 `accrochage_debranche`, `guides_debranches`, `saisie_trace_ignoree`, `maj_ignoree`, `doubler_debranche`, `double_clic_debranche`, `etiquette_sur_cote`, `hauteur_mur_debranchee`,
+`duplication_debranchee`, `niveaux_non_decales`, `copie_sans_hauteurs`, `translation_incomplete`,
 `souris_debranchee`, `enregistrer_debranche`, `annuler_debranche`, `hauteur_brute`, `piece_debranchee`,
 `outil_debranche`, `chevauchement_admis`, `pieces_debranchees`, `fantome_debranche`, `fantome_sans_pause`,
 `reglages_au_depart`, `sous_coupe`, `etiquette_sur_escalier`, `poignee_debranchee`, `poignee_sans_pas` ;

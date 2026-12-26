@@ -229,6 +229,10 @@ namespace nkentseu {
 				nk_int64 guideYPos = 0, guideYDe = 0; ///< la ligne y = guideYPos, le pointillé part de (guideYDe, guideYPos)
 				bool guideMur = false;
 				nk_int64 guideMurPos = 0, guideMurDe = 0, guideMurA = 0; ///< la ligne du mur parallèle, et l'étendue du pointillé
+				// (26/12, lot 7) le décalage d'une copie de niveau dans un bâtiment neuf, tapé au panneau (unités) ; faux : celui
+				// par défaut (3 m à l'est de tout ce qui est bâti), recalculé à chaque image
+				bool decalageTape = false;
+				nk_int64 decalageX = 0, decalageY = 0;
 				/// pour la sonde : un point de chaque genre de face visible (recalculé quand la caméra change)
 				NkPlanAppPointFace pointsFaces[8]; ///< (lot 6 : un huitième genre, le haut d'un mur ; avant : 7)
 				float32 pointsCle[4] = {-1.f, -1.f, -1.f, -1.f};
@@ -362,6 +366,26 @@ namespace nkentseu {
 		/// qui la touchent et les paires « sans mur » et « muret » qui la nomment. Refuse (faux, et le dit) une pièce dont
 		/// une autre dépend (une salle d'eau rattachée à cette chambre). Contre-épreuve « pieces_debranchees ».
 		bool NkPlanAppRetirerPiece(NkPlanAppEtat &e, nk_size indice);
+
+		/// (26/12, lot 7) LA COPIE D'UN NIVEAU (le niveau « niv » du bâtiment « bat »), reçue par le bâtiment « dest » :
+		///   - dest == bat : juste au-dessus du niveau copié (z + h), les niveaux du dessus montent de h ; (dx, dy) nuls ;
+		///   - un autre bâtiment : au-dessus de son niveau le plus haut, décalée de (dx, dy) unités ;
+		///   - dest == le nombre de bâtiments : un bâtiment neuf (id libre « <id>_2 »…, nom « … (copie) », emprise décalée),
+		///     la copie au sol du bâtiment copié, décalée de (dx, dy).
+		/// Tout le niveau est copié (pièces, ouvertures, formes, cotes, hauteurs des murs) ; il prend un id de niveau libre
+		/// dans tout le document (« <id>_2 »…), le nom « … (copie) », le nom court « … (c) », et devient le niveau montré. Les
+		/// deux niveaux se modifient ensuite à part. Une annulation. Contre-épreuves « duplication_debranchee »,
+		/// « niveaux_non_decales », « copie_sans_hauteurs », « translation_incomplete ».
+		bool NkPlanAppDupliquerNiveau(NkPlanAppEtat &e, nk_size bat, nk_size niv, nk_size dest, nk_int64 dx, nk_int64 dy);
+		/// (26/12, lot 7) Le rectangle qui contient un niveau, à l'axe des murs (pièces, salles, murs courbes, colonnes,
+		/// coupoles, escaliers tournants, toits avec leur débord) ; faux si le niveau est vide.
+		bool NkPlanAppBoiteNiveau(const plan::NkPlanNiveau &n, plan::NkPlanRect &r);
+		/// (26/12, lot 7) Le décalage par défaut d'une copie dans un bâtiment neuf : 3 m à l'est de tout ce qui est bâti, à
+		/// la même hauteur sur le plan (dy = 0).
+		void NkPlanAppDecalageNeuf(const NkPlanAppEtat &e, nk_size bat, nk_size niv, nk_int64 &dx, nk_int64 &dy);
+		/// (26/12, lot 7) Le décalage qui cale le coin bas-gauche du niveau copié sur celui du niveau le plus haut du bâtiment
+		/// « dest » ; faux si l'un des deux est vide.
+		bool NkPlanAppDecalageSur(const NkPlanAppEtat &e, nk_size bat, nk_size niv, nk_size dest, nk_int64 &dx, nk_int64 &dy);
 
 		/// (24/12) Annule le dernier changement (Ctrl+Z) : le document d'avant revient, la maquette est refaite.
 		/// Faux s'il n'y a rien à annuler (ou sous la contre-épreuve « annuler_debranche »).

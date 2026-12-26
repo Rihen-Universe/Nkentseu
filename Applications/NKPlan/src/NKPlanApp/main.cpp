@@ -67,6 +67,10 @@ namespace {
 			nk_int32 image = 0;
 			nk_uint64 avantNiveau = 0, avantMasse = 0, avantVolume = 0, apresNiveau = 0, apresMasse = 0, apresVolume = 0;
 			double avantBoites = 0.0, avantAcroteres = 0.0;
+			// (26/12, lot 7) la copie d'un niveau : le document et le niveau source d'avant la copie (textes canoniques), et le
+			// décalage attendu d'une copie sur un autre bâtiment, lu avant le clic
+			NkString texteAvantCopie, texteSource;
+			nk_int64 copieDx = 0, copieDy = 0;
 			// (24/12) les gestes de NK_EVENEMENTS (souris et clavier rejoués DANS le processus, jamais la vraie
 			// souris), et les empreintes avant et après le mur glissé
 			NkEditorScriptEvenements script;
@@ -422,6 +426,63 @@ namespace {
 						(void)planapp::NkPlanAppReglerHauteurNiveau(e, static_cast<nk_size>(e.batiment), static_cast<nk_size>(e.niveau),
 																	Unites(h));
 				}
+				// (26/12, lot 7) LA COPIE DU NIVEAU MONTRÉ : au-dessus (les niveaux du dessus montent), dans un bâtiment neuf
+				// (décalé : 3 m à l'est de tout ce qui est bâti tant que rien n'est tapé), ou sur un autre bâtiment (au-dessus de
+				// son niveau le plus haut, coin bas-gauche calé sur le sien). La copie devient le niveau montré.
+				if (planapp::NkPlanAppNiveau(e) && !e.masse) {
+					const nk_size bat = static_cast<nk_size>(e.batiment), niv = static_cast<nk_size>(e.niveau);
+					// les boutons se suivent sur une ligne tant qu'ils tiennent (le panneau ne défile pas au banc : les
+					// derniers boutons d'une colonne sortaient de la fenêtre, essai 7) ; le texte avant « ## » seul compte
+					auto aLaSuite = [&](const char *lib) {
+						nk_size n = 0;
+						while (lib[n] && !(lib[n] == '#' && lib[n + 1] == '#'))
+							++n;
+						const NkString vu = NkString(lib).SubStr(0, n);
+						const float32 l = ((ui.font && ui.font->Valid()) ? ui.font->MeasureWidth(vu.CStr()) : 40.f) + ui.theme.framePadX * 2.f + 6.f;
+						const float32 reste = (ui.layout.region.x + ui.layout.region.w - ui.layout.padding) -
+											  (ui.layout.prevItem.x + ui.layout.prevItem.w + ui.layout.itemSpacingX);
+						if (l <= reste)
+							ui.SameLine();
+					};
+					ec.Text("Copier ce niveau :");
+					const bool dessus = ec.Button("Au-dessus##niv_copier_dessus");
+					PoserCible(mA, ui, NkString("niveau.copier"));
+					aLaSuite("Bâtiment neuf##niv_copier_neuf");
+					const bool neuf = ec.Button("Bâtiment neuf##niv_copier_neuf");
+					PoserCible(mA, ui, NkString("niveau.neuf"));
+					nk_int32 sur = -1;
+					bool premier = true;
+					for (nk_size b = 0; b < d.batiments.Size(); ++b) {
+						if (b == bat)
+							continue;
+						// l'identifiant, court, plutôt que le nom (un nom long sortirait du panneau)
+						const NkString lib = NkString("Sur « ") + d.batiments[b].id + NkString::Format(" »##niv_copier_sur%d", static_cast<int>(b));
+						if (!premier)
+							aLaSuite(lib.CStr());
+						premier = false;
+						if (ec.Button(lib.CStr()))
+							sur = static_cast<nk_int32>(b);
+						PoserCible(mA, ui, NkString::Format("niveau.sur.%d", static_cast<int>(b)));
+					}
+					// le décalage du bâtiment neuf, sous les boutons
+					if (!e.decalageTape)
+						planapp::NkPlanAppDecalageNeuf(e, bat, niv, e.decalageX, e.decalageY);
+					float32 dxm = static_cast<float32>(e.decalageX) / 10000.f, dym = static_cast<float32>(e.decalageY) / 10000.f;
+					if (nkgui::InputFloat(ui, "Neuf : décalage x (m)", dxm, 0.5f, -500.f, 500.f))
+						e.decalageX = Unites(dxm), e.decalageTape = true;
+					if (nkgui::InputFloat(ui, "Neuf : décalage y (m)", dym, 0.5f, -500.f, 500.f))
+						e.decalageY = Unites(dym), e.decalageTape = true;
+					if (dessus) {
+						(void)planapp::NkPlanAppDupliquerNiveau(e, bat, niv, bat, 0, 0);
+					} else if (neuf) {
+						if (planapp::NkPlanAppDupliquerNiveau(e, bat, niv, d.batiments.Size(), e.decalageX, e.decalageY))
+							e.decalageTape = false;
+					} else if (sur >= 0) {
+						nk_int64 dx = 0, dy = 0;
+						if (planapp::NkPlanAppDecalageSur(e, bat, niv, static_cast<nk_size>(sur), dx, dy))
+							(void)planapp::NkPlanAppDupliquerNiveau(e, bat, niv, static_cast<nk_size>(sur), dx, dy);
+					}
+				}
 				ec.Separator();
 				// l'acrotère des toits plats
 				ec.Text("Acrotère des toits plats");
@@ -577,6 +638,115 @@ namespace {
 		return NkString::Format("boites=%.6f acroteres=%.6f emprise=%lld ces=%lld primitives_plan=%d primitives_volume=%d", a.e.volumeBoites,
 								a.e.volumeAcrotere, static_cast<long long>(a.e.empriseTotale), static_cast<long long>(a.e.ces), a.empPlan.primitives,
 								a.empVolume.primitives);
+	}
+
+	/// (26/12, lot 7) Le texte canonique d'un niveau seul (un document d'un bâtiment, d'un niveau), id, noms et z mis à part :
+	/// deux niveaux identiques à cela près ont le même texte.
+	NkString TexteNiveau(const plan::NkPlanDocument &d, const plan::NkPlanNiveau &n) {
+		plan::NkPlanDocument seul;
+		seul.version = d.version;
+		seul.murExt = d.murExt;
+		seul.murInt = d.murInt;
+		plan::NkPlanBatiment b;
+		b.id = "b";
+		b.nom = "b";
+		b.niveaux.PushBack(n);
+		b.niveaux[0].id = "n";
+		b.niveaux[0].nom = "n";
+		b.niveaux[0].court = "n";
+		b.niveaux[0].z = 0;
+		seul.batiments.PushBack(b);
+		return plan::NkPlanEcrire(seul);
+	}
+
+	/// (26/12, lot 7) La copie « c » est-elle la source « s » décalée de (dx, dy) EXACTEMENT, champ par champ ? Ce calcul
+	/// est celui de la sonde, écrit à part de la porte (NkPlanAppDupliquerNiveau) : il rend la première liste fautive, vide
+	/// si tout tombe juste.
+	NkString FauteDecalage(const plan::NkPlanNiveau &s, const plan::NkPlanNiveau &c, nk_int64 dx, nk_int64 dy) {
+		if (s.pieces.Size() != c.pieces.Size())
+			return "pieces";
+		for (nk_size i = 0; i < s.pieces.Size(); ++i) {
+			const plan::NkPlanPiece &p = s.pieces[i], &q = c.pieces[i];
+			if (!(p.id == q.id) || p.rects.Size() != q.rects.Size() || p.aEtiquette != q.aEtiquette)
+				return "pieces";
+			for (nk_size k = 0; k < p.rects.Size(); ++k)
+				if (q.rects[k].x0 != p.rects[k].x0 + dx || q.rects[k].x1 != p.rects[k].x1 + dx || q.rects[k].y0 != p.rects[k].y0 + dy ||
+					q.rects[k].y1 != p.rects[k].y1 + dy)
+					return "rects";
+			if (p.aEtiquette && (q.etiquette.x != p.etiquette.x + dx || q.etiquette.y != p.etiquette.y + dy))
+				return "etiquettes";
+		}
+		if (s.portes.Size() != c.portes.Size())
+			return "portes";
+		for (nk_size i = 0; i < s.portes.Size(); ++i) {
+			const plan::NkPlanPorte &p = s.portes[i], &q = c.portes[i];
+			const bool v = p.sens == plan::NkPlanSens::NK_V;
+			if (p.sens != q.sens || q.pos != p.pos + (v ? dx : dy) || q.centre != p.centre + (v ? dy : dx) || q.largeur != p.largeur)
+				return "portes";
+		}
+		if (s.fenetres.Size() != c.fenetres.Size())
+			return "fenetres";
+		for (nk_size i = 0; i < s.fenetres.Size(); ++i) {
+			const plan::NkPlanFenetre &p = s.fenetres[i], &q = c.fenetres[i];
+			const bool v = p.sens == plan::NkPlanSens::NK_V;
+			if (p.sens != q.sens || q.pos != p.pos + (v ? dx : dy) || q.centre != p.centre + (v ? dy : dx) || q.largeur != p.largeur ||
+				q.allege != p.allege || q.hauteur != p.hauteur)
+				return "fenetres";
+		}
+		if (s.pleins.Size() != c.pleins.Size())
+			return "pleins";
+		for (nk_size i = 0; i < s.pleins.Size(); ++i)
+			if (c.pleins[i].pos != s.pleins[i].pos + (s.pleins[i].sens == plan::NkPlanSens::NK_V ? dx : dy))
+				return "pleins";
+		if (s.cotes.Size() != c.cotes.Size())
+			return "cotes";
+		for (nk_size i = 0; i < s.cotes.Size(); ++i)
+			if (c.cotes[i].a.x != s.cotes[i].a.x + dx || c.cotes[i].a.y != s.cotes[i].a.y + dy || c.cotes[i].b.x != s.cotes[i].b.x + dx ||
+				c.cotes[i].b.y != s.cotes[i].b.y + dy)
+				return "cotes";
+		if (s.formes.Size() != c.formes.Size())
+			return "formes";
+		for (nk_size i = 0; i < s.formes.Size(); ++i) {
+			const plan::NkPlanForme &f = s.formes[i], &g = c.formes[i];
+			if (f.genre != g.genre || f.r != g.r || f.r2 != g.r2 || f.a0 != g.a0 || f.a1 != g.a1 || f.points.Size() != g.points.Size())
+				return "formes";
+			for (nk_size k = 0; k < f.points.Size(); ++k)
+				if (g.points[k].x != f.points[k].x + dx || g.points[k].y != f.points[k].y + dy)
+					return "formes_points";
+			const bool toit = f.genre == plan::NkPlanGenreForme::NK_TOIT_DEUX_PANS || f.genre == plan::NkPlanGenreForme::NK_TOIT_QUATRE_PANS ||
+							  f.genre == plan::NkPlanGenreForme::NK_TOIT_VOUTE;
+			const bool poly = f.genre == plan::NkPlanGenreForme::NK_SALLE_POLY;
+			if (toit && (g.rect.x0 != f.rect.x0 + dx || g.rect.x1 != f.rect.x1 + dx || g.rect.y0 != f.rect.y0 + dy || g.rect.y1 != f.rect.y1 + dy))
+				return "formes_toits";
+			if (!toit && !poly && (g.cx != f.cx + dx || g.cy != f.cy + dy))
+				return "formes_centres";
+		}
+		if (s.ouverturesCourbes.Size() != c.ouverturesCourbes.Size())
+			return "ouvertures_courbes";
+		for (nk_size i = 0; i < s.ouverturesCourbes.Size(); ++i)
+			if (!(s.ouverturesCourbes[i].forme == c.ouverturesCourbes[i].forme) || s.ouverturesCourbes[i].angle != c.ouverturesCourbes[i].angle ||
+				s.ouverturesCourbes[i].centre != c.ouverturesCourbes[i].centre || s.ouverturesCourbes[i].largeur != c.ouverturesCourbes[i].largeur)
+				return "ouvertures_courbes";
+		if (s.hauteursMurs.Size() != c.hauteursMurs.Size())
+			return "hauteurs";
+		for (nk_size i = 0; i < s.hauteursMurs.Size(); ++i) {
+			const plan::NkPlanHauteurMur &m = s.hauteursMurs[i], &w = c.hauteursMurs[i];
+			const bool v = m.sens == plan::NkPlanSens::NK_V;
+			if (w.h != m.h || w.pos != m.pos + (v ? dx : dy) || w.de != m.de + (v ? dy : dx) || w.a != m.a + (v ? dy : dx))
+				return "hauteurs";
+		}
+		return NkString();
+	}
+
+	/// (26/12, lot 7) Les identifiants de niveau du document sont-ils tous différents ?
+	bool IdsNiveauUniques(const plan::NkPlanDocument &d) {
+		for (nk_size b = 0; b < d.batiments.Size(); ++b)
+			for (nk_size n = 0; n < d.batiments[b].niveaux.Size(); ++n)
+				for (nk_size c = 0; c < d.batiments.Size(); ++c)
+					for (nk_size m = 0; m < d.batiments[c].niveaux.Size(); ++m)
+						if ((b != c || n != m) && d.batiments[b].niveaux[n].id == d.batiments[c].niveaux[m].id)
+							return false;
+		return true;
 	}
 
 	/// (24/12) Les rectangles d'une pièce d'un niveau, en unités : « x0,y0,x1,y1 » (« absente » sinon).
@@ -1330,8 +1500,91 @@ namespace {
 			if (i == 578)
 				Journal(a, Photo(a, "muret.bmp"));
 		} else if (i == 630) {
+			// 20. (26/12, lot 7) LA COPIE D'UN NIVEAU. Le rez-de-chaussée porte un muret (bouton, 622-625) ; le document et le
+			// niveau source sont gardés en texte canonique, avant la copie au-dessus (632-635)
+			a.texteAvantCopie = plan::NkPlanEcrire(e.doc);
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			a.texteSource = n ? TexteNiveau(e.doc, *n) : NkString();
+			Journal(a, NkString::Format("COPIE_AVANT vue=%d.%d niveaux=%d hm=%d annulations=%d", static_cast<int>(e.batiment), static_cast<int>(e.niveau),
+										e.doc.batiments.Empty() ? -1 : static_cast<int>(e.doc.batiments[0].niveaux.Size()), n ? static_cast<int>(n->hauteursMurs.Size()) : -1,
+										static_cast<int>(e.annulations.Size())));
+		} else if (i == 640) {
+			// la copie juste au-dessus : même texte que la source (id, noms et z à part), les niveaux du dessus montés de h
+			const plan::NkPlanNiveau *c = planapp::NkPlanAppNiveau(e);
+			const plan::NkPlanBatiment *b0 = e.doc.batiments.Empty() ? nullptr : &e.doc.batiments[0];
+			const bool egal = c && b0 && b0->niveaux.Size() > 1 && TexteNiveau(e.doc, *c) == a.texteSource && TexteNiveau(e.doc, b0->niveaux[0]) == a.texteSource;
+			NkString dessus;
+			for (nk_size k = 2; b0 && k < b0->niveaux.Size(); ++k)
+				dessus += NkString::Format(k > 2 ? ",%lld" : "%lld", static_cast<long long>(b0->niveaux[k].z));
+			Journal(a, NkString::Format("COPIE_DESSUS vue=%d.%d niveaux=%d id=%s z=%lld h=%lld hm=%d egal=%d dessus=%s ids_uniques=%d annulations=%d message=",
+										static_cast<int>(e.batiment), static_cast<int>(e.niveau), b0 ? static_cast<int>(b0->niveaux.Size()) : -1,
+										c ? c->id.CStr() : "aucun", c ? static_cast<long long>(c->z) : -1LL, c ? static_cast<long long>(c->h) : -1LL,
+										c ? static_cast<int>(c->hauteursMurs.Size()) : -1, egal ? 1 : 0, dessus.CStr(), IdsNiveauUniques(e.doc) ? 1 : 0,
+										static_cast<int>(e.annulations.Size())) +
+					   e.message);
+			Journal(a, Photo(a, "copie.bmp"));
+		} else if (i == 656) {
+			// la terrasse retirée de la copie seule (Gomme, 642-652) : la source n'a pas bougé
+			const plan::NkPlanNiveau *c = planapp::NkPlanAppNiveau(e);
+			const plan::NkPlanNiveau *s = e.doc.batiments.Empty() || e.doc.batiments[0].niveaux.Empty() ? nullptr : &e.doc.batiments[0].niveaux[0];
+			Journal(a, NkString::Format("COPIE_MODIFIEE vue=%d.%d source_egale=%d copie_ter0=", static_cast<int>(e.batiment), static_cast<int>(e.niveau),
+										s && TexteNiveau(e.doc, *s) == a.texteSource ? 1 : 0) +
+					   RectsPiece(c, "ter0") + " source_ter0=" + RectsPiece(s, "ter0") + " message=" + e.message);
+		} else if (i == 666) {
+			// deux Ctrl+Z (658, 662) : la terrasse revient, puis la copie s'en va ; le document est celui d'avant la copie
+			Journal(a, NkString::Format("COPIE_ANNULEE niveaux=%d egal_avant=%d annulations=%d",
+										e.doc.batiments.Empty() ? -1 : static_cast<int>(e.doc.batiments[0].niveaux.Size()),
+										plan::NkPlanEcrire(e.doc) == a.texteAvantCopie ? 1 : 0, static_cast<int>(e.annulations.Size())));
+		} else if (i == 674) {
+			// le rez-de-chaussée choisi au panneau (668-671) : le décalage par défaut d'une copie dans un bâtiment neuf
+			planapp::NkPlanAppDecalageNeuf(e, 0, 0, a.copieDx, a.copieDy);
+			Journal(a, NkString::Format("COPIE_DECALAGE vue=%d.%d dx=%lld dy=%lld panneau=%lld,%lld", static_cast<int>(e.batiment), static_cast<int>(e.niveau),
+										static_cast<long long>(a.copieDx), static_cast<long long>(a.copieDy), static_cast<long long>(e.decalageX),
+										static_cast<long long>(e.decalageY)));
+		} else if (i == 684) {
+			// la copie dans un bâtiment neuf (676-679) : chaque coordonnée décalée de (dx, dy) exacts, vérifiée par la sonde
+			const plan::NkPlanBatiment *bn = e.doc.batiments.Size() > 2 ? &e.doc.batiments[e.doc.batiments.Size() - 1] : nullptr;
+			const plan::NkPlanNiveau *c = bn && !bn->niveaux.Empty() ? &bn->niveaux[0] : nullptr;
+			const plan::NkPlanNiveau *s = e.doc.batiments.Empty() || e.doc.batiments[0].niveaux.Empty() ? nullptr : &e.doc.batiments[0].niveaux[0];
+			const NkString faute = c && s ? FauteDecalage(*s, *c, a.copieDx, a.copieDy) : NkString("absente");
+			Journal(a, NkString::Format("COPIE_NEUF batiments=%d id=%s niveaux=%d niv=%s z=%lld faute=%s vue=%d.%d ids_uniques=%d message=",
+										static_cast<int>(e.doc.batiments.Size()), bn ? bn->id.CStr() : "aucun", bn ? static_cast<int>(bn->niveaux.Size()) : -1,
+										c ? c->id.CStr() : "aucun", c ? static_cast<long long>(c->z) : -1LL, faute.Empty() ? "aucune" : faute.CStr(),
+										static_cast<int>(e.batiment), static_cast<int>(e.niveau), IdsNiveauUniques(e.doc) ? 1 : 0) +
+					   e.message);
+			Journal(a, Photo(a, "neuf.bmp"));
+		} else if (i == 694) {
+			// le Jardin choisi (688-691) : le décalage qui cale son coin sur celui du niveau le plus haut de la maison
+			const bool ok = planapp::NkPlanAppDecalageSur(e, 1, 0, 0, a.copieDx, a.copieDy);
+			Journal(a, NkString::Format("COPIE_SUR_AVANT vue=%d.%d ok=%d dx=%lld dy=%lld", static_cast<int>(e.batiment), static_cast<int>(e.niveau), ok ? 1 : 0,
+										static_cast<long long>(a.copieDx), static_cast<long long>(a.copieDy)));
+		} else if (i == 704) {
+			// la copie sur la maison (696-699) : au-dessus de son niveau le plus haut, décalée, son coin calé
+			const plan::NkPlanBatiment *b0 = e.doc.batiments.Empty() ? nullptr : &e.doc.batiments[0];
+			const plan::NkPlanNiveau *c = b0 && b0->niveaux.Size() > 3 ? &b0->niveaux[3] : nullptr;
+			const plan::NkPlanNiveau *s = e.doc.batiments.Size() > 1 && !e.doc.batiments[1].niveaux.Empty() ? &e.doc.batiments[1].niveaux[0] : nullptr;
+			const NkString faute = c && s ? FauteDecalage(*s, *c, a.copieDx, a.copieDy) : NkString("absente");
+			plan::NkPlanRect rc, rh;
+			const bool coin = c && planapp::NkPlanAppBoiteNiveau(*c, rc) && planapp::NkPlanAppBoiteNiveau(b0->niveaux[2], rh) && rc.x0 == rh.x0 && rc.y0 == rh.y0;
+			Journal(a, NkString::Format("COPIE_SUR niveaux=%d id=%s z=%lld faute=%s coin=%d vue=%d.%d message=", b0 ? static_cast<int>(b0->niveaux.Size()) : -1,
+										c ? c->id.CStr() : "aucun", c ? static_cast<long long>(c->z) : -1LL, faute.Empty() ? "aucune" : faute.CStr(), coin ? 1 : 0,
+										static_cast<int>(e.batiment), static_cast<int>(e.niveau)) +
+					   e.message);
+		} else if (i == 708) {
+			// le plan avec ses copies, écrit puis relu : le même document, par les lignes de toujours
+			const NkString t = plan::NkPlanEcrire(e.doc);
+			plan::NkPlanDocument relu;
+			plan::NkPlanErreur err;
+			NkString ou;
+			const bool lu = plan::NkPlanLire(t.CStr(), t.Length(), relu, err);
+			const bool memes = lu && plan::NkPlanEgaux(e.doc, relu, ou);
+			Journal(a, NkString::Format("RELU_COPIES %s batiments=%d version=%d ", memes ? "identique" : "different", static_cast<int>(relu.batiments.Size()),
+										static_cast<int>(relu.version)) +
+					   (lu ? ou : err.message));
+		} else if (i == 712) {
 			// avant le 25/12 (lot 3), la fin venait à l'image 95, puis 135, puis 145, puis 185, puis 260 (avant l'accrochage),
-			// puis 325 (avant les lignes de guidage), puis 350 (avant la longueur tapée), puis 440 (avant le mur doublé), puis 545 (avant la hauteur d'un mur)
+			// puis 325 (avant les lignes de guidage), puis 350 (avant la longueur tapée), puis 440 (avant le mur doublé), puis 545 (avant la hauteur d'un mur),
+			// puis 630 (avant la copie d'un niveau)
 			Journal(a, NkString("FIN"));
 			a.shell->RequestClose();
 		}
