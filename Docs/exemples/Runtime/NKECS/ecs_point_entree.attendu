@@ -1,0 +1,6 @@
+le système a lu 100 de vie
+deux composants, deux numéros différents : oui
+même type, même numéro : oui
+un type pas encore enregistré reçoit un autre numéro : oui
+le décor porte Health : non
+le joueur porte les deux : oui
