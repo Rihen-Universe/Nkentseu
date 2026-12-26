@@ -1,0 +1,661 @@
+module	kind	old_name	new_name	scope	note
+NKEvent	enumerator	nkentseu::NkDropType::NK_DROP_TYPE_UNKNOWN	NK_DropType_Unknown		
+NKEvent	enumerator	nkentseu::NkDropType::NK_DROP_TYPE_FILE	NK_DropType_File		
+NKEvent	enumerator	nkentseu::NkDropType::NK_DROP_TYPE_TEXT	NK_DropType_Text		
+NKEvent	enumerator	nkentseu::NkDropType::NK_DROP_TYPE_IMAGE	NK_DropType_Image		
+NKEvent	enumerator	nkentseu::NkDropType::NK_DROP_TYPE_URL	NK_DropType_URL		
+NKEvent	enumerator	nkentseu::NkDropType::NK_DROP_TYPE_MAX	NK_DropType_Max		
+NKEvent	enumerator	nkentseu::NkEventCategory::Value::NK_CAT_NONE	NK_EventCategory_None		préfixe commun retiré : Cat
+NKEvent	enumerator	nkentseu::NkEventCategory::Value::NK_CAT_APPLICATION	NK_EventCategory_Application		préfixe commun retiré : Cat
+NKEvent	enumerator	nkentseu::NkEventCategory::Value::NK_CAT_INPUT	NK_EventCategory_Input		préfixe commun retiré : Cat
+NKEvent	enumerator	nkentseu::NkEventCategory::Value::NK_CAT_KEYBOARD	NK_EventCategory_Keyboard		préfixe commun retiré : Cat
+NKEvent	enumerator	nkentseu::NkEventCategory::Value::NK_CAT_MOUSE	NK_EventCategory_Mouse		préfixe commun retiré : Cat
+NKEvent	enumerator	nkentseu::NkEventCategory::Value::NK_CAT_WINDOW	NK_EventCategory_Window		préfixe commun retiré : Cat
+NKEvent	enumerator	nkentseu::NkEventCategory::Value::NK_CAT_GRAPHICS	NK_EventCategory_Graphics		préfixe commun retiré : Cat
+NKEvent	enumerator	nkentseu::NkEventCategory::Value::NK_CAT_TOUCH	NK_EventCategory_Touch		préfixe commun retiré : Cat
+NKEvent	enumerator	nkentseu::NkEventCategory::Value::NK_CAT_GAMEPAD	NK_EventCategory_Gamepad		préfixe commun retiré : Cat
+NKEvent	enumerator	nkentseu::NkEventCategory::Value::NK_CAT_CUSTOM	NK_EventCategory_Custom		préfixe commun retiré : Cat
+NKEvent	enumerator	nkentseu::NkEventCategory::Value::NK_CAT_TRANSFER	NK_EventCategory_Transfer		préfixe commun retiré : Cat
+NKEvent	enumerator	nkentseu::NkEventCategory::Value::NK_CAT_GENERIC_HID	NK_EventCategory_Generic_HID		préfixe commun retiré : Cat
+NKEvent	enumerator	nkentseu::NkEventCategory::Value::NK_CAT_DROP	NK_EventCategory_Drop		préfixe commun retiré : Cat
+NKEvent	enumerator	nkentseu::NkEventCategory::Value::NK_CAT_SYSTEM	NK_EventCategory_System		préfixe commun retiré : Cat
+NKEvent	enumerator	nkentseu::NkEventCategory::Value::NK_CAT_ALL	NK_EventCategory_All		préfixe commun retiré : Cat
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_NONE	NK_EventType_None		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_APP_LAUNCH	NK_EventType_App_Launch		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_APP_TICK	NK_EventType_App_Tick		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_APP_UPDATE	NK_EventType_App_Update		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_APP_RENDER	NK_EventType_App_Render		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_APP_CLOSE	NK_EventType_App_Close		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_WINDOW_CREATE	NK_EventType_Window_Create		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_WINDOW_CLOSE	NK_EventType_Window_Close		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_WINDOW_DESTROY	NK_EventType_Window_Destroy		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_WINDOW_PAINT	NK_EventType_Window_Paint		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_WINDOW_RESIZE	NK_EventType_Window_Resize		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_WINDOW_RESIZE_BEGIN	NK_EventType_Window_Resize_Begin		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_WINDOW_RESIZE_END	NK_EventType_Window_Resize_End		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_WINDOW_MOVE	NK_EventType_Window_Move		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_WINDOW_MOVE_BEGIN	NK_EventType_Window_Move_Begin		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_WINDOW_MOVE_END	NK_EventType_Window_Move_End		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_WINDOW_FOCUS_GAINED	NK_EventType_Window_Focus_Gained		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_WINDOW_FOCUS_LOST	NK_EventType_Window_Focus_Lost		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_WINDOW_MINIMIZE	NK_EventType_Window_Minimize		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_WINDOW_MAXIMIZE	NK_EventType_Window_Maximize		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_WINDOW_RESTORE	NK_EventType_Window_Restore		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_WINDOW_FULLSCREEN	NK_EventType_Window_Fullscreen		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_WINDOW_WINDOWED	NK_EventType_Window_Windowed		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_WINDOW_DPI_CHANGE	NK_EventType_Window_DPI_Change		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_WINDOW_THEME_CHANGE	NK_EventType_Window_Theme_Change		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_WINDOW_SHOWN	NK_EventType_Window_Shown		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_WINDOW_HIDDEN	NK_EventType_Window_Hidden		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_WINDOW_VIRTUAL_KEYBOARD_CHANGED	NK_EventType_Window_Virtual_Keyboard_Changed		
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_WINDOW_SAFE_AREA_CHANGED	NK_EventType_Window_Safe_Area_Changed		
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_WINDOW_ORIENTATION_CHANGED	NK_EventType_Window_Orientation_Changed		
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_WINDOW_SURFACE_DESTROYED	NK_EventType_Window_Surface_Destroyed		
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_WINDOW_SURFACE_CREATED	NK_EventType_Window_Surface_Created		
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_KEY_PRESSED	NK_EventType_Key_Pressed		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_KEY_REPEATED	NK_EventType_Key_Repeated		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_KEY_RELEASED	NK_EventType_Key_Released		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_TEXT_INPUT	NK_EventType_Text_Input		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_CHAR_ENTERED	NK_EventType_Char_Entered		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_MOUSE_MOVE	NK_EventType_Mouse_Move		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_MOUSE_RAW	NK_EventType_Mouse_Raw		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_MOUSE_BUTTON_PRESSED	NK_EventType_Mouse_Button_Pressed		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_MOUSE_BUTTON_RELEASED	NK_EventType_Mouse_Button_Released		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_MOUSE_DOUBLE_CLICK	NK_EventType_Mouse_Double_Click		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_MOUSE_WHEEL_VERTICAL	NK_EventType_Mouse_Wheel_Vertical		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_MOUSE_WHEEL_HORIZONTAL	NK_EventType_Mouse_Wheel_Horizontal		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_MOUSE_SCROLL	NK_EventType_Mouse_Scroll		
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_MOUSE_ENTER	NK_EventType_Mouse_Enter		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_MOUSE_LEAVE	NK_EventType_Mouse_Leave		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_MOUSE_WINDOW	NK_EventType_Mouse_Window		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_MOUSE_WINDOW_ENTER	NK_EventType_Mouse_Window_Enter		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_MOUSE_WINDOW_LEAVE	NK_EventType_Mouse_Window_Leave		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_MOUSE_CAPTURE_BEGIN	NK_EventType_Mouse_Capture_Begin		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_MOUSE_CAPTURE_END	NK_EventType_Mouse_Capture_End		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_GAMEPAD_CONNECT	NK_EventType_Gamepad_Connect		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_GAMEPAD_DISCONNECT	NK_EventType_Gamepad_Disconnect		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_GAMEPAD_BUTTON_PRESSED	NK_EventType_Gamepad_Button_Pressed		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_GAMEPAD_BUTTON_RELEASED	NK_EventType_Gamepad_Button_Released		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_GAMEPAD_AXIS_MOTION	NK_EventType_Gamepad_Axis_Motion		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_GAMEPAD_RUMBLE	NK_EventType_Gamepad_Rumble		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_GAMEPAD_STICK	NK_EventType_Gamepad_Stick		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_GAMEPAD_TRIGGERED	NK_EventType_Gamepad_Triggered		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_GENERIC_CONNECT	NK_EventType_Generic_Connect		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_GENERIC_DISCONNECT	NK_EventType_Generic_Disconnect		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_GENERIC_BUTTON_PRESSED	NK_EventType_Generic_Button_Pressed		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_GENERIC_BUTTON_RELEASED	NK_EventType_Generic_Button_Released		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_GENERIC_AXIS_MOTION	NK_EventType_Generic_Axis_Motion		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_GENERIC_RUMBLE	NK_EventType_Generic_Rumble		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_GENERIC_STICK	NK_EventType_Generic_Stick		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_GENERIC_TRIGGERED	NK_EventType_Generic_Triggered		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_TOUCH_BEGIN	NK_EventType_Touch_Begin		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_TOUCH_MOVE	NK_EventType_Touch_Move		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_TOUCH_END	NK_EventType_Touch_End		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_TOUCH_CANCEL	NK_EventType_Touch_Cancel		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_TOUCH_PRESSED	NK_EventType_Touch_Pressed		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_TOUCH_RELEASED	NK_EventType_Touch_Released		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_GESTURE_PINCH	NK_EventType_Gesture_Pinch		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_GESTURE_ROTATE	NK_EventType_Gesture_Rotate		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_GESTURE_PAN	NK_EventType_Gesture_Pan		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_GESTURE_SWIPE	NK_EventType_Gesture_Swipe		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_GESTURE_TAP	NK_EventType_Gesture_Tap		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_GESTURE_LONG_PRESS	NK_EventType_Gesture_Long_Press		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_DROP_FILE	NK_EventType_Drop_File		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_DROP_TEXT	NK_EventType_Drop_Text		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_DROP_IMAGE	NK_EventType_Drop_Image		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_DROP_ENTER	NK_EventType_Drop_Enter		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_DROP_OVER	NK_EventType_Drop_Over		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_DROP_LEAVE	NK_EventType_Drop_Leave		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_SYSTEM_POWER	NK_EventType_System_Power		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_SYSTEM_LOCALE	NK_EventType_System_Locale		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_SYSTEM_DISPLAY	NK_EventType_System_Display		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_SYSTEM_MEMORY	NK_EventType_System_Memory		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_TRANSFER	NK_EventType_Transfer		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_CUSTOM	NK_EventType_Custom		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_TEXT_COMPOSITION	NK_EventType_Text_Composition		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkEventType::Value::NK_EVENT_COUNT	NK_EventType_Event_Count		
+NKEvent	enumerator	nkentseu::NkInputDevice::NK_KEYBOARD	NK_InputDevice_Keyboard		
+NKEvent	enumerator	nkentseu::NkInputDevice::NK_MOUSE	NK_InputDevice_Mouse		
+NKEvent	enumerator	nkentseu::NkInputDevice::NK_MOUSEWHEEL	NK_InputDevice_Mousewheel		
+NKEvent	enumerator	nkentseu::NkInputDevice::NK_GAMEPAD	NK_InputDevice_Gamepad		
+NKEvent	enumerator	nkentseu::NkInputDevice::NK_GAMEPAD_AXIS	NK_InputDevice_Gamepad_Axis		
+NKEvent	enumerator	nkentseu::NkAxisDirection::Value::NK_AXIS_DIR_UNDEFINED	NK_AxisDirection_Undefined		préfixe commun retiré : Axis_Dir
+NKEvent	enumerator	nkentseu::NkAxisDirection::Value::NK_AXIS_DIR_HORIZONTAL	NK_AxisDirection_Horizontal		préfixe commun retiré : Axis_Dir
+NKEvent	enumerator	nkentseu::NkAxisDirection::Value::NK_AXIS_DIR_VERTICAL	NK_AxisDirection_Vertical		préfixe commun retiré : Axis_Dir
+NKEvent	enumerator	nkentseu::NkAxisDirection::Value::NK_AXIS_DIR_DEPTH	NK_AxisDirection_Depth		préfixe commun retiré : Axis_Dir
+NKEvent	enumerator	nkentseu::NkAxisDirection::Value::NK_AXIS_DIR_HORIZONTAL_VERTICAL	NK_AxisDirection_Horizontal_Vertical		préfixe commun retiré : Axis_Dir
+NKEvent	enumerator	nkentseu::NkAxisDirection::Value::NK_AXIS_DIR_HORIZONTAL_DEPTH	NK_AxisDirection_Horizontal_Depth		préfixe commun retiré : Axis_Dir
+NKEvent	enumerator	nkentseu::NkAxisDirection::Value::NK_AXIS_DIR_VERTICAL_DEPTH	NK_AxisDirection_Vertical_Depth		préfixe commun retiré : Axis_Dir
+NKEvent	enumerator	nkentseu::NkAxisDirection::Value::NK_AXIS_DIR_ALL	NK_AxisDirection_All		préfixe commun retiré : Axis_Dir
+NKEvent	enumerator	nkentseu::NkAxisState::Value::NK_AXIS_UNDEFINED	NK_AxisState_Undefined		préfixe commun retiré : Axis
+NKEvent	enumerator	nkentseu::NkAxisState::Value::NK_AXIS_NEUTRAL	NK_AxisState_Neutral		préfixe commun retiré : Axis
+NKEvent	enumerator	nkentseu::NkAxisState::Value::NK_AXIS_POSITIVE	NK_AxisState_Positive		préfixe commun retiré : Axis
+NKEvent	enumerator	nkentseu::NkAxisState::Value::NK_AXIS_NEGATIVE	NK_AxisState_Negative		préfixe commun retiré : Axis
+NKEvent	enumerator	nkentseu::NkConnectionState::Value::NK_CONNECTION_UNDEFINED	NK_ConnectionState_Undefined		préfixe commun retiré : Connection
+NKEvent	enumerator	nkentseu::NkConnectionState::Value::NK_CONNECTION_ESTABLISHED	NK_ConnectionState_Established		préfixe commun retiré : Connection
+NKEvent	enumerator	nkentseu::NkConnectionState::Value::NK_CONNECTION_TERMINATED	NK_ConnectionState_Terminated		préfixe commun retiré : Connection
+NKEvent	enumerator	nkentseu::NkDraggedState::Value::NK_DRAGGED_UNDEFINED	NK_DraggedState_Undefined		préfixe commun retiré : Dragged
+NKEvent	enumerator	nkentseu::NkDraggedState::Value::NK_DRAGGED_ACTIVE	NK_DraggedState_Active		préfixe commun retiré : Dragged
+NKEvent	enumerator	nkentseu::NkDraggedState::Value::NK_DRAGGED_DROPPED	NK_DraggedState_Dropped		préfixe commun retiré : Dragged
+NKEvent	enumerator	nkentseu::NkDraggedState::Value::NK_DRAGGED_CANCELLED	NK_DraggedState_Cancelled		préfixe commun retiré : Dragged
+NKEvent	enumerator	nkentseu::NkFocusState::Value::NK_FOCUS_UNDEFINED	NK_FocusState_Undefined		préfixe commun retiré : Focus
+NKEvent	enumerator	nkentseu::NkFocusState::Value::NK_FOCUS_GAINED	NK_FocusState_Gained		préfixe commun retiré : Focus
+NKEvent	enumerator	nkentseu::NkFocusState::Value::NK_FOCUS_LOST	NK_FocusState_Lost		préfixe commun retiré : Focus
+NKEvent	enumerator	nkentseu::NkRegionState::Value::NK_REGION_UNDEFINED	NK_RegionState_Undefined		préfixe commun retiré : Region
+NKEvent	enumerator	nkentseu::NkRegionState::Value::NK_REGION_ENTERED	NK_RegionState_Entered		préfixe commun retiré : Region
+NKEvent	enumerator	nkentseu::NkRegionState::Value::NK_REGION_INSIDE	NK_RegionState_Inside		préfixe commun retiré : Region
+NKEvent	enumerator	nkentseu::NkRegionState::Value::NK_REGION_EXITED	NK_RegionState_Exited		préfixe commun retiré : Region
+NKEvent	enumerator	nkentseu::NkResizeState::Value::NK_RESIZE_UNDEFINED	NK_ResizeState_Undefined		préfixe commun retiré : Resize
+NKEvent	enumerator	nkentseu::NkResizeState::Value::NK_RESIZE_EXPANDED	NK_ResizeState_Expanded		préfixe commun retiré : Resize
+NKEvent	enumerator	nkentseu::NkResizeState::Value::NK_RESIZE_REDUCED	NK_ResizeState_Reduced		préfixe commun retiré : Resize
+NKEvent	enumerator	nkentseu::NkResizeState::Value::NK_RESIZE_NO_CHANGE	NK_ResizeState_No_Change		préfixe commun retiré : Resize
+NKEvent	enumerator	nkentseu::NkStatusState::Value::NK_STATUS_UNDEFINED	NK_StatusState_Undefined		préfixe commun retiré : Status
+NKEvent	enumerator	nkentseu::NkStatusState::Value::NK_STATUS_CONNECTED	NK_StatusState_Connected		préfixe commun retiré : Status
+NKEvent	enumerator	nkentseu::NkStatusState::Value::NK_STATUS_DISCONNECTED	NK_StatusState_Disconnected		préfixe commun retiré : Status
+NKEvent	enumerator	nkentseu::NkStatusState::Value::NK_STATUS_UNAVAILABLE	NK_StatusState_Unavailable		préfixe commun retiré : Status
+NKEvent	enumerator	nkentseu::NkWindowState::Value::NK_WINDOW_UNDEFINED	NK_WindowState_Undefined		préfixe commun retiré : Window
+NKEvent	enumerator	nkentseu::NkWindowState::Value::NK_WINDOW_CREATED	NK_WindowState_Created		préfixe commun retiré : Window
+NKEvent	enumerator	nkentseu::NkWindowState::Value::NK_WINDOW_MINIMIZED	NK_WindowState_Minimized		préfixe commun retiré : Window
+NKEvent	enumerator	nkentseu::NkWindowState::Value::NK_WINDOW_MAXIMIZED	NK_WindowState_Maximized		préfixe commun retiré : Window
+NKEvent	enumerator	nkentseu::NkWindowState::Value::NK_WINDOW_FULLSCREEN	NK_WindowState_Fullscreen		préfixe commun retiré : Window ; nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkWindowState::Value::NK_WINDOW_HIDDEN	NK_WindowState_Hidden		préfixe commun retiré : Window ; nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkWindowState::Value::NK_WINDOW_CLOSED	NK_WindowState_Closed		préfixe commun retiré : Window
+NKEvent	enumerator	nkentseu::NkEventPriority::HIGH	NK_EventPriority_High	Kernel/Runtime/NKEvent	nom court générique : portée limitée au module (tous ses usages y sont)
+NKEvent	enumerator	nkentseu::NkEventPriority::NORMAL	NK_EventPriority_Normal	Kernel/Runtime/NKEvent	nom écrit dans une chaîne du module : la lecture garde l'ancien nom ; nom court générique : portée limitée au module (tous ses usages y sont)
+NKEvent	enumerator	nkentseu::NkGamepadAxis::NK_GP_AXIS_LX	NK_GamepadAxis_LX		préfixe commun retiré : Gp_Axis
+NKEvent	enumerator	nkentseu::NkGamepadAxis::NK_GP_AXIS_LY	NK_GamepadAxis_LY		préfixe commun retiré : Gp_Axis
+NKEvent	enumerator	nkentseu::NkGamepadAxis::NK_GP_AXIS_RX	NK_GamepadAxis_RX		préfixe commun retiré : Gp_Axis
+NKEvent	enumerator	nkentseu::NkGamepadAxis::NK_GP_AXIS_RY	NK_GamepadAxis_RY		préfixe commun retiré : Gp_Axis
+NKEvent	enumerator	nkentseu::NkGamepadAxis::NK_GP_AXIS_LT	NK_GamepadAxis_LT		préfixe commun retiré : Gp_Axis
+NKEvent	enumerator	nkentseu::NkGamepadAxis::NK_GP_AXIS_RT	NK_GamepadAxis_RT		préfixe commun retiré : Gp_Axis
+NKEvent	enumerator	nkentseu::NkGamepadAxis::NK_GP_AXIS_DPAD_X	NK_GamepadAxis_DPad_X		préfixe commun retiré : Gp_Axis
+NKEvent	enumerator	nkentseu::NkGamepadAxis::NK_GP_AXIS_DPAD_Y	NK_GamepadAxis_DPad_Y		préfixe commun retiré : Gp_Axis
+NKEvent	enumerator	nkentseu::NkGamepadAxis::NK_GAMEPAD_AXIS_MAX	NK_GamepadAxis_Max		préfixe commun retiré : Gp_Axis
+NKEvent	enumerator	nkentseu::NkGamepadButton::NK_GP_UNKNOWN	NK_GamepadButton_Unknown		préfixe commun retiré : Gp
+NKEvent	enumerator	nkentseu::NkGamepadButton::NK_GP_SOUTH	NK_GamepadButton_South		préfixe commun retiré : Gp ; nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkGamepadButton::NK_GP_EAST	NK_GamepadButton_East		préfixe commun retiré : Gp
+NKEvent	enumerator	nkentseu::NkGamepadButton::NK_GP_WEST	NK_GamepadButton_West		préfixe commun retiré : Gp
+NKEvent	enumerator	nkentseu::NkGamepadButton::NK_GP_NORTH	NK_GamepadButton_North		préfixe commun retiré : Gp
+NKEvent	enumerator	nkentseu::NkGamepadButton::NK_GP_LB	NK_GamepadButton_LB		préfixe commun retiré : Gp
+NKEvent	enumerator	nkentseu::NkGamepadButton::NK_GP_RB	NK_GamepadButton_RB		préfixe commun retiré : Gp
+NKEvent	enumerator	nkentseu::NkGamepadButton::NK_GP_LT_DIGITAL	NK_GamepadButton_LT_Digital		préfixe commun retiré : Gp
+NKEvent	enumerator	nkentseu::NkGamepadButton::NK_GP_RT_DIGITAL	NK_GamepadButton_RT_Digital		préfixe commun retiré : Gp
+NKEvent	enumerator	nkentseu::NkGamepadButton::NK_GP_LSTICK	NK_GamepadButton_Left_Stick		préfixe commun retiré : Gp
+NKEvent	enumerator	nkentseu::NkGamepadButton::NK_GP_RSTICK	NK_GamepadButton_Right_Stick		préfixe commun retiré : Gp
+NKEvent	enumerator	nkentseu::NkGamepadButton::NK_GP_DPAD_UP	NK_GamepadButton_DPad_Up		préfixe commun retiré : Gp
+NKEvent	enumerator	nkentseu::NkGamepadButton::NK_GP_DPAD_DOWN	NK_GamepadButton_DPad_Down		préfixe commun retiré : Gp
+NKEvent	enumerator	nkentseu::NkGamepadButton::NK_GP_DPAD_LEFT	NK_GamepadButton_DPad_Left		préfixe commun retiré : Gp
+NKEvent	enumerator	nkentseu::NkGamepadButton::NK_GP_DPAD_RIGHT	NK_GamepadButton_DPad_Right		préfixe commun retiré : Gp
+NKEvent	enumerator	nkentseu::NkGamepadButton::NK_GP_START	NK_GamepadButton_Start		préfixe commun retiré : Gp
+NKEvent	enumerator	nkentseu::NkGamepadButton::NK_GP_BACK	NK_GamepadButton_Back		préfixe commun retiré : Gp
+NKEvent	enumerator	nkentseu::NkGamepadButton::NK_GP_GUIDE	NK_GamepadButton_Guide		préfixe commun retiré : Gp
+NKEvent	enumerator	nkentseu::NkGamepadButton::NK_GP_TOUCHPAD	NK_GamepadButton_Touchpad		préfixe commun retiré : Gp
+NKEvent	enumerator	nkentseu::NkGamepadButton::NK_GP_CAPTURE	NK_GamepadButton_Capture		préfixe commun retiré : Gp
+NKEvent	enumerator	nkentseu::NkGamepadButton::NK_GP_MIC	NK_GamepadButton_Mic		préfixe commun retiré : Gp
+NKEvent	enumerator	nkentseu::NkGamepadButton::NK_GP_PADDLE_1	NK_GamepadButton_Paddle_1		préfixe commun retiré : Gp
+NKEvent	enumerator	nkentseu::NkGamepadButton::NK_GP_PADDLE_2	NK_GamepadButton_Paddle_2		préfixe commun retiré : Gp
+NKEvent	enumerator	nkentseu::NkGamepadButton::NK_GP_PADDLE_3	NK_GamepadButton_Paddle_3		préfixe commun retiré : Gp
+NKEvent	enumerator	nkentseu::NkGamepadButton::NK_GP_PADDLE_4	NK_GamepadButton_Paddle_4		préfixe commun retiré : Gp
+NKEvent	enumerator	nkentseu::NkGamepadButton::NK_GAMEPAD_BUTTON_MAX	NK_GamepadButton_Max		préfixe commun retiré : Gp
+NKEvent	enumerator	nkentseu::NkGamepadType::NK_GP_TYPE_UNKNOWN	NK_GamepadType_Unknown		préfixe commun retiré : Gp_Type
+NKEvent	enumerator	nkentseu::NkGamepadType::NK_GP_TYPE_XBOX	NK_GamepadType_Xbox		préfixe commun retiré : Gp_Type
+NKEvent	enumerator	nkentseu::NkGamepadType::NK_GP_TYPE_PLAYSTATION	NK_GamepadType_Playstation		préfixe commun retiré : Gp_Type
+NKEvent	enumerator	nkentseu::NkGamepadType::NK_GP_TYPE_NINTENDO	NK_GamepadType_Nintendo		préfixe commun retiré : Gp_Type
+NKEvent	enumerator	nkentseu::NkGamepadType::NK_GP_TYPE_STEAM	NK_GamepadType_Steam		préfixe commun retiré : Gp_Type
+NKEvent	enumerator	nkentseu::NkGamepadType::NK_GP_TYPE_STADIA	NK_GamepadType_Stadia		préfixe commun retiré : Gp_Type
+NKEvent	enumerator	nkentseu::NkGamepadType::NK_GP_TYPE_GENERIC	NK_GamepadType_Generic		préfixe commun retiré : Gp_Type
+NKEvent	enumerator	nkentseu::NkGamepadType::NK_GP_TYPE_MOBILE	NK_GamepadType_Mobile		préfixe commun retiré : Gp_Type
+NKEvent	enumerator	nkentseu::NkGamepadType::NK_GP_TYPE_MAX	NK_GamepadType_Max		préfixe commun retiré : Gp_Type
+NKEvent	enumerator	nkentseu::NkHidUsagePage::NK_HID_PAGE_UNDEFINED	NK_HidUsagePage_Undefined		préfixe commun retiré : HID_Page
+NKEvent	enumerator	nkentseu::NkHidUsagePage::NK_HID_PAGE_GENERIC	NK_HidUsagePage_Generic		préfixe commun retiré : HID_Page
+NKEvent	enumerator	nkentseu::NkHidUsagePage::NK_HID_PAGE_SIMULATION	NK_HidUsagePage_Simulation		préfixe commun retiré : HID_Page
+NKEvent	enumerator	nkentseu::NkHidUsagePage::NK_HID_PAGE_VR	NK_HidUsagePage_VR		préfixe commun retiré : HID_Page
+NKEvent	enumerator	nkentseu::NkHidUsagePage::NK_HID_PAGE_SPORT	NK_HidUsagePage_Sport		préfixe commun retiré : HID_Page
+NKEvent	enumerator	nkentseu::NkHidUsagePage::NK_HID_PAGE_GAME	NK_HidUsagePage_Game		préfixe commun retiré : HID_Page
+NKEvent	enumerator	nkentseu::NkHidUsagePage::NK_HID_PAGE_KEYBOARD	NK_HidUsagePage_Keyboard		préfixe commun retiré : HID_Page
+NKEvent	enumerator	nkentseu::NkHidUsagePage::NK_HID_PAGE_LED	NK_HidUsagePage_Led		préfixe commun retiré : HID_Page
+NKEvent	enumerator	nkentseu::NkHidUsagePage::NK_HID_PAGE_BUTTON	NK_HidUsagePage_Button		préfixe commun retiré : HID_Page
+NKEvent	enumerator	nkentseu::NkHidUsagePage::NK_HID_PAGE_DIGITIZER	NK_HidUsagePage_Digitizer		préfixe commun retiré : HID_Page
+NKEvent	enumerator	nkentseu::NkHidUsagePage::NK_HID_PAGE_CONSUMER	NK_HidUsagePage_Consumer		préfixe commun retiré : HID_Page
+NKEvent	enumerator	nkentseu::NkHidUsagePage::NK_HID_PAGE_SENSOR	NK_HidUsagePage_Sensor		préfixe commun retiré : HID_Page
+NKEvent	enumerator	nkentseu::NkHidUsagePage::NK_HID_PAGE_VENDOR_FIRST	NK_HidUsagePage_Vendor_First		préfixe commun retiré : HID_Page
+NKEvent	enumerator	nkentseu::NkHidUsagePage::NK_HID_PAGE_VENDOR_LAST	NK_HidUsagePage_Vendor_Last		préfixe commun retiré : HID_Page
+NKEvent	enumerator	nkentseu::NkGpuMemoryLevel::NK_GPU_MEM_NORMAL	NK_GpuMemoryLevel_Normal		préfixe commun retiré : GPU_Mem
+NKEvent	enumerator	nkentseu::NkGpuMemoryLevel::NK_GPU_MEM_LOW	NK_GpuMemoryLevel_Low		préfixe commun retiré : GPU_Mem
+NKEvent	enumerator	nkentseu::NkGpuMemoryLevel::NK_GPU_MEM_CRITICAL	NK_GpuMemoryLevel_Critical		préfixe commun retiré : GPU_Mem
+NKEvent	enumerator	nkentseu::NkGpuMemoryLevel::NK_GPU_MEM_MAX	NK_GpuMemoryLevel_Max		préfixe commun retiré : GPU_Mem
+NKEvent	enumerator	nkentseu::NkInputDeadZone::NK_INPUT_DEADZONE_NONE	NK_InputDeadZone_None		préfixe commun retiré : Input_Deadzone
+NKEvent	enumerator	nkentseu::NkInputDeadZone::NK_INPUT_DEADZONE_AXIAL	NK_InputDeadZone_Axial		préfixe commun retiré : Input_Deadzone
+NKEvent	enumerator	nkentseu::NkInputDeadZone::NK_INPUT_DEADZONE_RADIAL	NK_InputDeadZone_Radial		préfixe commun retiré : Input_Deadzone
+NKEvent	enumerator	nkentseu::NkInputGesture::NK_INPUT_GESTURE_TAP	NK_InputGesture_Tap		
+NKEvent	enumerator	nkentseu::NkInputGesture::NK_INPUT_GESTURE_DOUBLE_TAP	NK_InputGesture_Double_Tap		
+NKEvent	enumerator	nkentseu::NkInputGesture::NK_INPUT_GESTURE_LONG_PRESS	NK_InputGesture_Long_Press		
+NKEvent	enumerator	nkentseu::NkInputGesture::NK_INPUT_GESTURE_SWIPE_LEFT	NK_InputGesture_Swipe_Left		
+NKEvent	enumerator	nkentseu::NkInputGesture::NK_INPUT_GESTURE_SWIPE_RIGHT	NK_InputGesture_Swipe_Right		
+NKEvent	enumerator	nkentseu::NkInputGesture::NK_INPUT_GESTURE_SWIPE_UP	NK_InputGesture_Swipe_Up		
+NKEvent	enumerator	nkentseu::NkInputGesture::NK_INPUT_GESTURE_SWIPE_DOWN	NK_InputGesture_Swipe_Down		
+NKEvent	enumerator	nkentseu::NkInputGesture::NK_INPUT_GESTURE_PINCH	NK_InputGesture_Pinch		
+NKEvent	enumerator	nkentseu::NkInputGesture::NK_INPUT_GESTURE_ROTATE	NK_InputGesture_Rotate		
+NKEvent	enumerator	nkentseu::NkInputGesture::NK_INPUT_GESTURE_PAN	NK_InputGesture_Pan		
+NKEvent	enumerator	nkentseu::NkInputGesture::NK_INPUT_GESTURE_COUNT	NK_InputGesture_Count		
+NKEvent	enumerator	nkentseu::NkInputPhase::NK_INPUT_STARTED	NK_InputPhase_Started		préfixe commun retiré : Input
+NKEvent	enumerator	nkentseu::NkInputPhase::NK_INPUT_ONGOING	NK_InputPhase_Ongoing		préfixe commun retiré : Input
+NKEvent	enumerator	nkentseu::NkInputPhase::NK_INPUT_COMPLETED	NK_InputPhase_Completed		préfixe commun retiré : Input
+NKEvent	enumerator	nkentseu::NkInputSourceKind::NK_INPUT_SRC_NONE	NK_InputSourceKind_None		préfixe commun retiré : Input_Src
+NKEvent	enumerator	nkentseu::NkInputSourceKind::NK_INPUT_SRC_CODE	NK_InputSourceKind_Code		préfixe commun retiré : Input_Src
+NKEvent	enumerator	nkentseu::NkInputSourceKind::NK_INPUT_SRC_COMPOSITE	NK_InputSourceKind_Composite		préfixe commun retiré : Input_Src
+NKEvent	enumerator	nkentseu::NkInputSourceKind::NK_INPUT_SRC_STICK	NK_InputSourceKind_Stick		préfixe commun retiré : Input_Src
+NKEvent	enumerator	nkentseu::NkInputSourceKind::NK_INPUT_SRC_MOUSE_DELTA	NK_InputSourceKind_Mouse_Delta		préfixe commun retiré : Input_Src
+NKEvent	enumerator	nkentseu::NkInputSourceKind::NK_INPUT_SRC_SCREEN_BUTTON	NK_InputSourceKind_Screen_Button		préfixe commun retiré : Input_Src
+NKEvent	enumerator	nkentseu::NkInputSourceKind::NK_INPUT_SRC_SCREEN_STICK	NK_InputSourceKind_Screen_Stick		préfixe commun retiré : Input_Src
+NKEvent	enumerator	nkentseu::NkInputSourceKind::NK_INPUT_SRC_GESTURE	NK_InputSourceKind_Gesture		préfixe commun retiré : Input_Src
+NKEvent	enumerator	nkentseu::NkInputTriggerKind::NK_INPUT_TRIGGER_DOWN	NK_InputTriggerKind_Down		préfixe commun retiré : Input_Trigger
+NKEvent	enumerator	nkentseu::NkInputTriggerKind::NK_INPUT_TRIGGER_PRESSED	NK_InputTriggerKind_Pressed		préfixe commun retiré : Input_Trigger
+NKEvent	enumerator	nkentseu::NkInputTriggerKind::NK_INPUT_TRIGGER_RELEASED	NK_InputTriggerKind_Released		préfixe commun retiré : Input_Trigger
+NKEvent	enumerator	nkentseu::NkInputTriggerKind::NK_INPUT_TRIGGER_HOLD	NK_InputTriggerKind_Hold		préfixe commun retiré : Input_Trigger
+NKEvent	enumerator	nkentseu::NkInputTriggerKind::NK_INPUT_TRIGGER_TAP	NK_InputTriggerKind_Tap		préfixe commun retiré : Input_Trigger
+NKEvent	enumerator	nkentseu::NkInputTriggerKind::NK_INPUT_TRIGGER_DOUBLE_TAP	NK_InputTriggerKind_Double_Tap		préfixe commun retiré : Input_Trigger
+NKEvent	enumerator	nkentseu::NkInputValueType::NK_INPUT_BUTTON	NK_InputValueType_Button		préfixe commun retiré : Input
+NKEvent	enumerator	nkentseu::NkInputValueType::NK_INPUT_AXIS1D	NK_InputValueType_Axis_1D		préfixe commun retiré : Input
+NKEvent	enumerator	nkentseu::NkInputValueType::NK_INPUT_AXIS2D	NK_InputValueType_Axis_2D		préfixe commun retiré : Input
+NKEvent	enumerator	nkentseu::NkKey::NK_UNKNOWN	NK_Key_Unknown		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_ESCAPE	NK_Key_Escape		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_F1	NK_Key_F1		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_F2	NK_Key_F2		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_F3	NK_Key_F3		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_F4	NK_Key_F4		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_F5	NK_Key_F5		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_F6	NK_Key_F6		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_F7	NK_Key_F7		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_F8	NK_Key_F8		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_F9	NK_Key_F9		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_F10	NK_Key_F10		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_F11	NK_Key_F11		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_F12	NK_Key_F12		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_F13	NK_Key_F13		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_F14	NK_Key_F14		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_F15	NK_Key_F15		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_F16	NK_Key_F16		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_F17	NK_Key_F17		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_F18	NK_Key_F18		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_F19	NK_Key_F19		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_F20	NK_Key_F20		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_F21	NK_Key_F21		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_F22	NK_Key_F22		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_F23	NK_Key_F23		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_F24	NK_Key_F24		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_GRAVE	NK_Key_Grave		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUM1	NK_Key_Num_1		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUM2	NK_Key_Num_2		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUM3	NK_Key_Num_3		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUM4	NK_Key_Num_4		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUM5	NK_Key_Num_5		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUM6	NK_Key_Num_6		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUM7	NK_Key_Num_7		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUM8	NK_Key_Num_8		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUM9	NK_Key_Num_9		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUM0	NK_Key_Num_0		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_MINUS	NK_Key_Minus		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_EQUALS	NK_Key_Equals		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_BACK	NK_Key_Back		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_TAB	NK_Key_Tab		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_Q	NK_Key_Q		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_W	NK_Key_W		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_E	NK_Key_E		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_R	NK_Key_R		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_T	NK_Key_T		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_Y	NK_Key_Y		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_U	NK_Key_U		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_I	NK_Key_I		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_O	NK_Key_O		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_P	NK_Key_P		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_LBRACKET	NK_Key_Left_Bracket		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_RBRACKET	NK_Key_Right_Bracket		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_BACKSLASH	NK_Key_Backslash		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_CAPSLOCK	NK_Key_Caps_Lock		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_A	NK_Key_A		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_S	NK_Key_S		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_D	NK_Key_D		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_F	NK_Key_F		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_G	NK_Key_G		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_H	NK_Key_H		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_J	NK_Key_J		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_K	NK_Key_K		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_L	NK_Key_L		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_SEMICOLON	NK_Key_Semicolon		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_APOSTROPHE	NK_Key_Apostrophe		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_ENTER	NK_Key_Enter		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_LSHIFT	NK_Key_Left_Shift		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_Z	NK_Key_Z		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_X	NK_Key_X		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_C	NK_Key_C		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_V	NK_Key_V		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_B	NK_Key_B		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_N	NK_Key_N		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_M	NK_Key_M		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_COMMA	NK_Key_Comma		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_PERIOD	NK_Key_Period		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_SLASH	NK_Key_Slash		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_RSHIFT	NK_Key_Right_Shift		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_LCTRL	NK_Key_Left_Ctrl		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_LSUPER	NK_Key_Left_Super		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_LALT	NK_Key_Left_Alt		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_SPACE	NK_Key_Space		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_RALT	NK_Key_Right_Alt		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_RSUPER	NK_Key_Right_Super		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_MENU	NK_Key_Menu		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_RCTRL	NK_Key_Right_Ctrl		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_PRINT_SCREEN	NK_Key_Print_Screen		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_SCROLL_LOCK	NK_Key_Scroll_Lock		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_PAUSE_BREAK	NK_Key_Pause_Break		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_INSERT	NK_Key_Insert		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_DELETE	NK_Key_Delete		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_HOME	NK_Key_Home		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_END	NK_Key_End		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_PAGE_UP	NK_Key_Page_Up		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_PAGE_DOWN	NK_Key_Page_Down		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_UP	NK_Key_Up		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_DOWN	NK_Key_Down		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_LEFT	NK_Key_Left		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_RIGHT	NK_Key_Right		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUM_LOCK	NK_Key_Num_Lock		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUMPAD_DIV	NK_Key_Numpad_Div		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUMPAD_MUL	NK_Key_Numpad_Mul		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUMPAD_SUB	NK_Key_Numpad_Sub		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUMPAD_ADD	NK_Key_Numpad_Add		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUMPAD_ENTER	NK_Key_Numpad_Enter		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUMPAD_DOT	NK_Key_Numpad_Dot		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUMPAD_0	NK_Key_Numpad_0		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUMPAD_1	NK_Key_Numpad_1		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUMPAD_2	NK_Key_Numpad_2		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUMPAD_3	NK_Key_Numpad_3		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUMPAD_4	NK_Key_Numpad_4		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUMPAD_5	NK_Key_Numpad_5		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUMPAD_6	NK_Key_Numpad_6		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUMPAD_7	NK_Key_Numpad_7		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUMPAD_8	NK_Key_Numpad_8		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUMPAD_9	NK_Key_Numpad_9		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_NUMPAD_EQUALS	NK_Key_Numpad_Equals		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_MEDIA_PLAY_PAUSE	NK_Key_Media_Play_Pause		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_MEDIA_STOP	NK_Key_Media_Stop		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_MEDIA_NEXT	NK_Key_Media_Next		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_MEDIA_PREV	NK_Key_Media_Prev		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_MEDIA_VOLUME_UP	NK_Key_Media_Volume_Up		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_MEDIA_VOLUME_DOWN	NK_Key_Media_Volume_Down		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_MEDIA_MUTE	NK_Key_Media_Mute		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_APP_BACK	NK_Key_App_Back		
+NKEvent	enumerator	nkentseu::NkKey::NK_HOME_BUTTON	NK_Key_Home_Button		
+NKEvent	enumerator	nkentseu::NkKey::NK_APP_SWITCH	NK_Key_App_Switch		
+NKEvent	enumerator	nkentseu::NkKey::NK_POWER	NK_Key_Power		
+NKEvent	enumerator	nkentseu::NkKey::NK_CAMERA	NK_Key_Camera		
+NKEvent	enumerator	nkentseu::NkKey::NK_FOCUS	NK_Key_Focus		
+NKEvent	enumerator	nkentseu::NkKey::NK_SEARCH	NK_Key_Search		
+NKEvent	enumerator	nkentseu::NkKey::NK_HEADSET_HOOK	NK_Key_Headset_Hook		
+NKEvent	enumerator	nkentseu::NkKey::NK_CALL	NK_Key_Call		
+NKEvent	enumerator	nkentseu::NkKey::NK_ENDCALL	NK_Key_Endcall		
+NKEvent	enumerator	nkentseu::NkKey::NK_ASSIST	NK_Key_Assist		
+NKEvent	enumerator	nkentseu::NkKey::NK_VOICE_ASSIST	NK_Key_Voice_Assist		
+NKEvent	enumerator	nkentseu::NkKey::NK_BRIGHTNESS_UP	NK_Key_Brightness_Up		
+NKEvent	enumerator	nkentseu::NkKey::NK_BRIGHTNESS_DOWN	NK_Key_Brightness_Down		
+NKEvent	enumerator	nkentseu::NkKey::NK_WAKEUP	NK_Key_Wakeup		
+NKEvent	enumerator	nkentseu::NkKey::NK_NOTIFICATION	NK_Key_Notification		
+NKEvent	enumerator	nkentseu::NkKey::NK_SETTINGS	NK_Key_Settings		
+NKEvent	enumerator	nkentseu::NkKey::NK_MEDIA_PLAY	NK_Key_Media_Play		
+NKEvent	enumerator	nkentseu::NkKey::NK_MEDIA_PAUSE	NK_Key_Media_Pause		
+NKEvent	enumerator	nkentseu::NkKey::NK_STEM_PRIMARY	NK_Key_Stem_Primary		
+NKEvent	enumerator	nkentseu::NkKey::NK_STEM_1	NK_Key_Stem_1		
+NKEvent	enumerator	nkentseu::NkKey::NK_STEM_2	NK_Key_Stem_2		
+NKEvent	enumerator	nkentseu::NkKey::NK_STEM_3	NK_Key_Stem_3		
+NKEvent	enumerator	nkentseu::NkKey::NK_BROWSER_BACK	NK_Key_Browser_Back		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_BROWSER_FORWARD	NK_Key_Browser_Forward		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_BROWSER_REFRESH	NK_Key_Browser_Refresh		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_BROWSER_HOME	NK_Key_Browser_Home		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_BROWSER_SEARCH	NK_Key_Browser_Search		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_BROWSER_FAVORITES	NK_Key_Browser_Favorites		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_KANA	NK_Key_Kana		
+NKEvent	enumerator	nkentseu::NkKey::NK_KANJI	NK_Key_Kanji		
+NKEvent	enumerator	nkentseu::NkKey::NK_CONVERT	NK_Key_Convert		
+NKEvent	enumerator	nkentseu::NkKey::NK_NONCONVERT	NK_Key_Nonconvert		
+NKEvent	enumerator	nkentseu::NkKey::NK_HANGUL	NK_Key_Hangul		
+NKEvent	enumerator	nkentseu::NkKey::NK_HANJA	NK_Key_Hanja		
+NKEvent	enumerator	nkentseu::NkKey::NK_SLEEP	NK_Key_Sleep		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_CLEAR	NK_Key_Clear		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_SEPARATOR	NK_Key_Separator		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkKey::NK_OEM_1	NK_Key_OEM_1		
+NKEvent	enumerator	nkentseu::NkKey::NK_OEM_2	NK_Key_OEM_2		
+NKEvent	enumerator	nkentseu::NkKey::NK_OEM_3	NK_Key_OEM_3		
+NKEvent	enumerator	nkentseu::NkKey::NK_OEM_4	NK_Key_OEM_4		
+NKEvent	enumerator	nkentseu::NkKey::NK_OEM_5	NK_Key_OEM_5		
+NKEvent	enumerator	nkentseu::NkKey::NK_OEM_6	NK_Key_OEM_6		
+NKEvent	enumerator	nkentseu::NkKey::NK_OEM_7	NK_Key_OEM_7		
+NKEvent	enumerator	nkentseu::NkKey::NK_OEM_8	NK_Key_OEM_8		
+NKEvent	enumerator	nkentseu::NkKey::NK_KEY_MAX	NK_Key_Max		
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_UNKNOWN	NK_Scancode_Unknown		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_A	NK_Scancode_A		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_B	NK_Scancode_B		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_C	NK_Scancode_C		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_D	NK_Scancode_D		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_E	NK_Scancode_E		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_F	NK_Scancode_F		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_G	NK_Scancode_G		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_H	NK_Scancode_H		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_I	NK_Scancode_I		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_J	NK_Scancode_J		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_K	NK_Scancode_K		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_L	NK_Scancode_L		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_M	NK_Scancode_M		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_N	NK_Scancode_N		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_O	NK_Scancode_O		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_P	NK_Scancode_P		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_Q	NK_Scancode_Q		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_R	NK_Scancode_R		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_S	NK_Scancode_S		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_T	NK_Scancode_T		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_U	NK_Scancode_U		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_V	NK_Scancode_V		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_W	NK_Scancode_W		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_X	NK_Scancode_X		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_Y	NK_Scancode_Y		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_Z	NK_Scancode_Z		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_1	NK_Scancode_1		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_2	NK_Scancode_2		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_3	NK_Scancode_3		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_4	NK_Scancode_4		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_5	NK_Scancode_5		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_6	NK_Scancode_6		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_7	NK_Scancode_7		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_8	NK_Scancode_8		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_9	NK_Scancode_9		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_0	NK_Scancode_0		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_ENTER	NK_Scancode_Enter		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_ESCAPE	NK_Scancode_Escape		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_BACKSPACE	NK_Scancode_Backspace		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_TAB	NK_Scancode_Tab		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_SPACE	NK_Scancode_Space		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_MINUS	NK_Scancode_Minus		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_EQUALS	NK_Scancode_Equals		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_LBRACKET	NK_Scancode_Left_Bracket		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_RBRACKET	NK_Scancode_Right_Bracket		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_BACKSLASH	NK_Scancode_Backslash		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_NONUS_HASH	NK_Scancode_Nonus_Hash		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_SEMICOLON	NK_Scancode_Semicolon		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_APOSTROPHE	NK_Scancode_Apostrophe		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_GRAVE	NK_Scancode_Grave		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_COMMA	NK_Scancode_Comma		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_PERIOD	NK_Scancode_Period		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_SLASH	NK_Scancode_Slash		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_CAPS_LOCK	NK_Scancode_Caps_Lock		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_F1	NK_Scancode_F1		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_F2	NK_Scancode_F2		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_F3	NK_Scancode_F3		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_F4	NK_Scancode_F4		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_F5	NK_Scancode_F5		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_F6	NK_Scancode_F6		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_F7	NK_Scancode_F7		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_F8	NK_Scancode_F8		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_F9	NK_Scancode_F9		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_F10	NK_Scancode_F10		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_F11	NK_Scancode_F11		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_F12	NK_Scancode_F12		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_PRINT_SCREEN	NK_Scancode_Print_Screen		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_SCROLL_LOCK	NK_Scancode_Scroll_Lock		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_PAUSE	NK_Scancode_Pause		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_INSERT	NK_Scancode_Insert		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_HOME	NK_Scancode_Home		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_PAGE_UP	NK_Scancode_Page_Up		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_DELETE	NK_Scancode_Delete		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_END	NK_Scancode_End		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_PAGE_DOWN	NK_Scancode_Page_Down		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_RIGHT	NK_Scancode_Right		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_LEFT	NK_Scancode_Left		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_DOWN	NK_Scancode_Down		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_UP	NK_Scancode_Up		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_NUM_LOCK	NK_Scancode_Num_Lock		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_NUMPAD_DIV	NK_Scancode_Numpad_Div		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_NUMPAD_MUL	NK_Scancode_Numpad_Mul		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_NUMPAD_SUB	NK_Scancode_Numpad_Sub		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_NUMPAD_ADD	NK_Scancode_Numpad_Add		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_NUMPAD_ENTER	NK_Scancode_Numpad_Enter		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_NUMPAD_1	NK_Scancode_Numpad_1		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_NUMPAD_2	NK_Scancode_Numpad_2		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_NUMPAD_3	NK_Scancode_Numpad_3		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_NUMPAD_4	NK_Scancode_Numpad_4		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_NUMPAD_5	NK_Scancode_Numpad_5		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_NUMPAD_6	NK_Scancode_Numpad_6		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_NUMPAD_7	NK_Scancode_Numpad_7		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_NUMPAD_8	NK_Scancode_Numpad_8		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_NUMPAD_9	NK_Scancode_Numpad_9		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_NUMPAD_0	NK_Scancode_Numpad_0		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_NUMPAD_DOT	NK_Scancode_Numpad_Dot		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_ADD	NK_Scancode_Add		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_SUBTRACT	NK_Scancode_Subtract		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_MULTIPLY	NK_Scancode_Multiply		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_DIVIDE	NK_Scancode_Divide		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_DECIMAL	NK_Scancode_Decimal		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_NONUS_BACKSLASH	NK_Scancode_Nonus_Backslash		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_APPLICATION	NK_Scancode_Application		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_POWER	NK_Scancode_Power		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_NUMPAD_EQUALS	NK_Scancode_Numpad_Equals		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_F13	NK_Scancode_F13		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_F14	NK_Scancode_F14		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_F15	NK_Scancode_F15		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_F16	NK_Scancode_F16		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_F17	NK_Scancode_F17		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_F18	NK_Scancode_F18		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_F19	NK_Scancode_F19		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_F20	NK_Scancode_F20		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_F21	NK_Scancode_F21		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_F22	NK_Scancode_F22		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_F23	NK_Scancode_F23		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_F24	NK_Scancode_F24		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_MEDIA_PLAY_PAUSE	NK_Scancode_Media_Play_Pause		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_MEDIA_STOP	NK_Scancode_Media_Stop		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_MEDIA_NEXT	NK_Scancode_Media_Next		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_MEDIA_PREV	NK_Scancode_Media_Prev		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_EXECUTE	NK_Scancode_Execute		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_HELP	NK_Scancode_Help		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_MENU	NK_Scancode_Menu		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_SELECT	NK_Scancode_Select		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_STOP	NK_Scancode_Stop		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_AGAIN	NK_Scancode_Again		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_UNDO	NK_Scancode_Undo		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_CUT	NK_Scancode_Cut		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_COPY	NK_Scancode_Copy		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_PASTE	NK_Scancode_Paste		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_FIND	NK_Scancode_Find		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_MUTE	NK_Scancode_Mute		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_VOLUME_UP	NK_Scancode_Volume_Up		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_VOLUME_DOWN	NK_Scancode_Volume_Down		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_LCTRL	NK_Scancode_Left_Ctrl		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_LSHIFT	NK_Scancode_Left_Shift		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_LALT	NK_Scancode_Left_Alt		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_LSUPER	NK_Scancode_Left_Super		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_RCTRL	NK_Scancode_Right_Ctrl		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_RSHIFT	NK_Scancode_Right_Shift		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_RALT	NK_Scancode_Right_Alt		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_RSUPER	NK_Scancode_Right_Super		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkScancode::NK_SC_MAX	NK_Scancode_Max		préfixe commun retiré : Sc
+NKEvent	enumerator	nkentseu::NkButtonState::NK_RELEASED	NK_ButtonState_Released		
+NKEvent	enumerator	nkentseu::NkButtonState::NK_PRESSED	NK_ButtonState_Pressed		
+NKEvent	enumerator	nkentseu::NkMouseButton::NK_MB_UNKNOWN	NK_MouseButton_Unknown		préfixe commun retiré : Mb
+NKEvent	enumerator	nkentseu::NkMouseButton::NK_MB_LEFT	NK_MouseButton_Left		préfixe commun retiré : Mb ; nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKEvent	enumerator	nkentseu::NkMouseButton::NK_MB_RIGHT	NK_MouseButton_Right		préfixe commun retiré : Mb
+NKEvent	enumerator	nkentseu::NkMouseButton::NK_MB_MIDDLE	NK_MouseButton_Middle		préfixe commun retiré : Mb
+NKEvent	enumerator	nkentseu::NkMouseButton::NK_MB_BACK	NK_MouseButton_Back		préfixe commun retiré : Mb
+NKEvent	enumerator	nkentseu::NkMouseButton::NK_MB_FORWARD	NK_MouseButton_Forward		préfixe commun retiré : Mb
+NKEvent	enumerator	nkentseu::NkMouseButton::NK_MB_6	NK_MouseButton_6		préfixe commun retiré : Mb
+NKEvent	enumerator	nkentseu::NkMouseButton::NK_MB_7	NK_MouseButton_7		préfixe commun retiré : Mb
+NKEvent	enumerator	nkentseu::NkMouseButton::NK_MB_8	NK_MouseButton_8		préfixe commun retiré : Mb
+NKEvent	enumerator	nkentseu::NkMouseButton::NK_MOUSE_BUTTON_MAX	NK_MouseButton_Max		préfixe commun retiré : Mb
+NKEvent	enumerator	nkentseu::NkPointerPhase::NK_POINTER_NONE	NK_PointerPhase_None		préfixe commun retiré : Pointer
+NKEvent	enumerator	nkentseu::NkPointerPhase::NK_POINTER_DOWN	NK_PointerPhase_Down		préfixe commun retiré : Pointer
+NKEvent	enumerator	nkentseu::NkPointerPhase::NK_POINTER_MOVE	NK_PointerPhase_Move		préfixe commun retiré : Pointer
+NKEvent	enumerator	nkentseu::NkPointerPhase::NK_POINTER_UP	NK_PointerPhase_Up		préfixe commun retiré : Pointer
+NKEvent	enumerator	nkentseu::NkPointerPhase::NK_POINTER_CANCEL	NK_PointerPhase_Cancel		préfixe commun retiré : Pointer
+NKEvent	enumerator	nkentseu::NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO	NK_ScreenOrientation_Auto		
+NKEvent	enumerator	nkentseu::NkScreenOrientation::NK_SCREEN_ORIENTATION_PORTRAIT	NK_ScreenOrientation_Portrait		
+NKEvent	enumerator	nkentseu::NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE	NK_ScreenOrientation_Landscape		
+NKEvent	enumerator	nkentseu::NkDisplayChange::NK_DISPLAY_ADDED	NK_DisplayChange_Added		préfixe commun retiré : Display
+NKEvent	enumerator	nkentseu::NkDisplayChange::NK_DISPLAY_REMOVED	NK_DisplayChange_Removed		préfixe commun retiré : Display
+NKEvent	enumerator	nkentseu::NkDisplayChange::NK_DISPLAY_RESOLUTION_CHANGED	NK_DisplayChange_Resolution_Changed		préfixe commun retiré : Display
+NKEvent	enumerator	nkentseu::NkDisplayChange::NK_DISPLAY_ORIENTATION_CHANGED	NK_DisplayChange_Orientation_Changed		préfixe commun retiré : Display
+NKEvent	enumerator	nkentseu::NkDisplayChange::NK_DISPLAY_DPI_CHANGED	NK_DisplayChange_DPI_Changed		préfixe commun retiré : Display
+NKEvent	enumerator	nkentseu::NkDisplayChange::NK_DISPLAY_PRIMARY_CHANGED	NK_DisplayChange_Primary_Changed		préfixe commun retiré : Display
+NKEvent	enumerator	nkentseu::NkDisplayChange::NK_DISPLAY_MAX	NK_DisplayChange_Max		préfixe commun retiré : Display
+NKEvent	enumerator	nkentseu::NkMemoryPressure::NK_MEM_NORMAL	NK_MemoryPressure_Normal		préfixe commun retiré : Mem
+NKEvent	enumerator	nkentseu::NkMemoryPressure::NK_MEM_MODERATE	NK_MemoryPressure_Moderate		préfixe commun retiré : Mem
+NKEvent	enumerator	nkentseu::NkMemoryPressure::NK_MEM_CRITICAL	NK_MemoryPressure_Critical		préfixe commun retiré : Mem
+NKEvent	enumerator	nkentseu::NkMemoryPressure::NK_MEM_MAX	NK_MemoryPressure_Max		préfixe commun retiré : Mem
+NKEvent	enumerator	nkentseu::NkPowerState::NK_POWER_NORMAL	NK_PowerState_Normal		préfixe commun retiré : Power
+NKEvent	enumerator	nkentseu::NkPowerState::NK_POWER_LOW_BATTERY	NK_PowerState_Low_Battery		préfixe commun retiré : Power
+NKEvent	enumerator	nkentseu::NkPowerState::NK_POWER_CRITICAL_BATTERY	NK_PowerState_Critical_Battery		préfixe commun retiré : Power
+NKEvent	enumerator	nkentseu::NkPowerState::NK_POWER_PLUGGED_IN	NK_PowerState_Plugged_In		préfixe commun retiré : Power
+NKEvent	enumerator	nkentseu::NkPowerState::NK_POWER_UNPLUGGED	NK_PowerState_Unplugged		préfixe commun retiré : Power
+NKEvent	enumerator	nkentseu::NkPowerState::NK_POWER_SUSPEND	NK_PowerState_Suspend		préfixe commun retiré : Power
+NKEvent	enumerator	nkentseu::NkPowerState::NK_POWER_RESUME	NK_PowerState_Resume		préfixe commun retiré : Power
+NKEvent	enumerator	nkentseu::NkPowerState::NK_POWER_HIBERNATE	NK_PowerState_Hibernate		préfixe commun retiré : Power
+NKEvent	enumerator	nkentseu::NkPowerState::NK_POWER_SHUTDOWN	NK_PowerState_Shutdown		préfixe commun retiré : Power
+NKEvent	enumerator	nkentseu::NkPowerState::NK_POWER_MAX	NK_PowerState_Max		préfixe commun retiré : Power
+NKEvent	enumerator	nkentseu::NkSystemThemeEvent::Theme::Light	NK_Theme_Light	Kernel/Runtime/NKEvent	nom écrit dans une chaîne du module : la lecture garde l'ancien nom ; nom court générique : portée limitée au module (tous ses usages y sont)
+NKEvent	enumerator	nkentseu::NkSystemThemeEvent::Theme::Dark	NK_Theme_Dark	Kernel/Runtime/NKEvent	nom écrit dans une chaîne du module : la lecture garde l'ancien nom ; nom court générique : portée limitée au module (tous ses usages y sont)
+NKEvent	enumerator	nkentseu::NkSystemThemeEvent::Theme::HighContrast	NK_Theme_High_Contrast	Kernel/Runtime/NKEvent	nom écrit dans une chaîne du module : la lecture garde l'ancien nom ; nom court générique : portée limitée au module (tous ses usages y sont)
+NKEvent	enumerator	nkentseu::NkCompositionPhase::NK_COMPOSITION_BEGIN	NK_CompositionPhase_Begin		préfixe commun retiré : Composition
+NKEvent	enumerator	nkentseu::NkCompositionPhase::NK_COMPOSITION_UPDATE	NK_CompositionPhase_Update		préfixe commun retiré : Composition
+NKEvent	enumerator	nkentseu::NkCompositionPhase::NK_COMPOSITION_END	NK_CompositionPhase_End		préfixe commun retiré : Composition
+NKEvent	enumerator	nkentseu::NkSwipeDirection::NK_SWIPE_NONE	NK_SwipeDirection_None		préfixe commun retiré : Swipe
+NKEvent	enumerator	nkentseu::NkSwipeDirection::NK_SWIPE_LEFT	NK_SwipeDirection_Left		préfixe commun retiré : Swipe
+NKEvent	enumerator	nkentseu::NkSwipeDirection::NK_SWIPE_RIGHT	NK_SwipeDirection_Right		préfixe commun retiré : Swipe
+NKEvent	enumerator	nkentseu::NkSwipeDirection::NK_SWIPE_UP	NK_SwipeDirection_Up		préfixe commun retiré : Swipe
+NKEvent	enumerator	nkentseu::NkSwipeDirection::NK_SWIPE_DOWN	NK_SwipeDirection_Down		préfixe commun retiré : Swipe
+NKEvent	enumerator	nkentseu::NkTouchPhase::NK_TOUCH_PHASE_BEGAN	NK_TouchPhase_Began		
+NKEvent	enumerator	nkentseu::NkTouchPhase::NK_TOUCH_PHASE_MOVED	NK_TouchPhase_Moved		
+NKEvent	enumerator	nkentseu::NkTouchPhase::NK_TOUCH_PHASE_STATIONARY	NK_TouchPhase_Stationary		
+NKEvent	enumerator	nkentseu::NkTouchPhase::NK_TOUCH_PHASE_ENDED	NK_TouchPhase_Ended		
+NKEvent	enumerator	nkentseu::NkTouchPhase::NK_TOUCH_PHASE_CANCELLED	NK_TouchPhase_Cancelled		
+NKEvent	enumerator	nkentseu::NkTouchPhase::NK_TOUCH_PHASE_MAX	NK_TouchPhase_Max		
+NKEvent	enumerator	nkentseu::NkTransferDirection::NK_TRANSFER_SEND	NK_TransferDirection_Send		préfixe commun retiré : Transfer
+NKEvent	enumerator	nkentseu::NkTransferDirection::NK_TRANSFER_RECEIVE	NK_TransferDirection_Receive		préfixe commun retiré : Transfer
+NKEvent	enumerator	nkentseu::NkTransferProtocol::NK_TRANSFER_PROTO_UNKNOWN	NK_TransferProtocol_Unknown		préfixe commun retiré : Transfer_Proto
+NKEvent	enumerator	nkentseu::NkTransferProtocol::NK_TRANSFER_PROTO_FILE	NK_TransferProtocol_File		préfixe commun retiré : Transfer_Proto
+NKEvent	enumerator	nkentseu::NkTransferProtocol::NK_TRANSFER_PROTO_HTTP	NK_TransferProtocol_HTTP		préfixe commun retiré : Transfer_Proto
+NKEvent	enumerator	nkentseu::NkTransferProtocol::NK_TRANSFER_PROTO_FTP	NK_TransferProtocol_Ftp		préfixe commun retiré : Transfer_Proto
+NKEvent	enumerator	nkentseu::NkTransferProtocol::NK_TRANSFER_PROTO_BLUETOOTH	NK_TransferProtocol_Bluetooth		préfixe commun retiré : Transfer_Proto
+NKEvent	enumerator	nkentseu::NkTransferProtocol::NK_TRANSFER_PROTO_USB	NK_TransferProtocol_USB		préfixe commun retiré : Transfer_Proto
+NKEvent	enumerator	nkentseu::NkTransferProtocol::NK_TRANSFER_PROTO_IPC	NK_TransferProtocol_Ipc		préfixe commun retiré : Transfer_Proto
+NKEvent	enumerator	nkentseu::NkTransferProtocol::NK_TRANSFER_PROTO_CUSTOM	NK_TransferProtocol_Custom		préfixe commun retiré : Transfer_Proto
+NKEvent	enumerator	nkentseu::NkTransferProtocol::NK_TRANSFER_PROTO_MAX	NK_TransferProtocol_Max		préfixe commun retiré : Transfer_Proto
+NKEvent	enumerator	nkentseu::NkTransferStatus::NK_TRANSFER_STATUS_SUCCESS	NK_TransferStatus_Success		
+NKEvent	enumerator	nkentseu::NkTransferStatus::NK_TRANSFER_STATUS_ERROR	NK_TransferStatus_Error		
+NKEvent	enumerator	nkentseu::NkTransferStatus::NK_TRANSFER_STATUS_TIMEOUT	NK_TransferStatus_Timeout		
+NKEvent	enumerator	nkentseu::NkTransferStatus::NK_TRANSFER_STATUS_DENIED	NK_TransferStatus_Denied		
+NKEvent	enumerator	nkentseu::NkTransferStatus::NK_TRANSFER_STATUS_CORRUPTED	NK_TransferStatus_Corrupted		
+NKEvent	enumerator	nkentseu::NkTransferStatus::NK_TRANSFER_STATUS_CANCELLED	NK_TransferStatus_Cancelled		
+NKEvent	enumerator	nkentseu::NkTransferStatus::NK_TRANSFER_STATUS_MAX	NK_TransferStatus_Max		
+NKEvent	enumerator	nkentseu::NkWindowResizeEvent::ResizeState::NK_NOT_DEFINE	NK_ResizeState_Not_Define		
+NKEvent	enumerator	nkentseu::NkWindowResizeEvent::ResizeState::NK_EXPANDED	NK_ResizeState_Expanded		
+NKEvent	enumerator	nkentseu::NkWindowResizeEvent::ResizeState::NK_REDUCED	NK_ResizeState_Reduced		
+NKEvent	enumerator	nkentseu::NkWindowResizeEvent::ResizeState::NK_NOT_CHANGE	NK_ResizeState_Not_Change		
+NKEvent	enumerator	nkentseu::NkWindowTheme::NK_THEME_UNKNOWN	NK_WindowTheme_Unknown		préfixe commun retiré : Theme
+NKEvent	enumerator	nkentseu::NkWindowTheme::NK_THEME_LIGHT	NK_WindowTheme_Light		préfixe commun retiré : Theme
+NKEvent	enumerator	nkentseu::NkWindowTheme::NK_THEME_DARK	NK_WindowTheme_Dark		préfixe commun retiré : Theme
+NKEvent	enumerator	nkentseu::NkWindowTheme::NK_THEME_HIGH_CONTRAST	NK_WindowTheme_High_Contrast		préfixe commun retiré : Theme

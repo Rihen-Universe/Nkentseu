@@ -12,7 +12,7 @@
  * relèvent de l'outil de migration.
  *
  * Généré par Tools/EnglishNaming/nk_compat_header.py depuis les tables de renommage : ne pas modifier à la main.
- * 3186 noms ; écartés : 143 ambigus, 661 encore employés.
+ * 3186 noms ; écartés : 127 ambigus, 45 encore employés.
  */
 #pragma once
 
