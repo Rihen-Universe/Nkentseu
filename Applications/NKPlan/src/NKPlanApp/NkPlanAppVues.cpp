@@ -603,6 +603,17 @@ namespace nkentseu {
 						AuCurseur(tx, ty, d, t.accent);
 					}
 				}
+				// (26/12, lot 6) les hauteurs particulières, écrites au milieu de leur mur
+				for (nk_size i = 0; i < n->hauteursMurs.Size(); ++i) {
+					const plan::NkPlanHauteurMur &h = n->hauteursMurs[i];
+					const bool vh = h.sens == plan::NkPlanSens::NK_V;
+					const double ph = 2.0 * static_cast<double>(h.pos), mh = static_cast<double>(h.de + h.a);
+					const NkVec2 c = vh ? P(ph, mh) : P(mh, ph);
+					const NkString s = NkString("h ") + NkPlanAppMetres(h.h);
+					const float32 lt = p.Largeur(s.CStr());
+					p.Rect(NkRect{c.x - lt * 0.5f - 3.f, c.y - lh2 * 0.5f - 1.f, lt + 6.f, lh2 + 2.f}, NkColor{246, 245, 241, 235});
+					p.Texte(c.x, c.y - lh2 * 0.5f, s, NkColor{200, 90, 40, 255}, 1);
+				}
 				// (26/12, lot 5) le mur choisi, et la distance qu'on tape pour le doubler
 				if (e.murChoisi && !e.glisseMur) {
 					const bool vc = e.choisi.sens == plan::NkPlanSens::NK_V;
@@ -1513,7 +1524,10 @@ namespace nkentseu {
 				// Contre-épreuve « guides_debranches ».
 				e.guideMur = false;
 				const plan::NkPlanNiveau *nv = NkPlanAppNiveau(e);
-				if (!NkPlanAppGuidesDebranches() && nv) {
+				// (26/12, lot 6) seulement une fois le mur glissé (3 px) : un clic sur un mur à moins de 10 px d'un parallèle le
+				// déplaçait au lieu de le choisir
+				const float32 gx = sx - e.departX, gy = sy - e.departY;
+				if (!NkPlanAppGuidesDebranches() && nv && gx * gx + gy * gy >= 9.f) {
 					const bool vm = e.saisi.sens == plan::NkPlanSens::NK_V;
 					const double brut = static_cast<double>(e.saisi.pos) + px / (2.0 * e.cadrage.s); // la position visée, en unités
 					double meilleur = 10.0;
@@ -2047,23 +2061,45 @@ namespace nkentseu {
 					e.pointsCle[1] = e.tangage;
 					e.pointsCle[2] = e.distance;
 					e.pointsCle[3] = zone.x + zone.w * 1000.f;
-					float32 sx[7] = {}, sy[7] = {};
-					nk_int32 nb[7] = {};
-					NkVector<NkVec2> pts[7];
+					float32 sx[8] = {}, sy[8] = {};
+					nk_int32 nb[8] = {};
+					NkVector<NkVec2> pts[8]; // (26/12, lot 6) 8 genres ; avant : 7
 					for (float32 yy = zone.y + 6.f; yy < zone.y + zone.h - 6.f; yy += 10.f)
 						for (float32 xx = zone.x + 6.f; xx < zone.x + zone.w - 6.f; xx += 10.f) {
 							float32 o[3], d[3];
 							rayon(xx, yy, o, d);
 							const NkPlanAppFace f = NkPlanAppFaceSousRayon(e, o, d);
 							const nk_int32 g = static_cast<nk_int32>(f.genre);
-							if (g <= 0 || g >= 7)
+							if (g <= 0 || g >= 8)
 								continue;
 							sx[g] += xx;
 							sy[g] += yy;
 							++nb[g];
 							pts[g].PushBack(NkVec2{xx, yy});
 						}
-					for (nk_int32 g = 0; g < 7; ++g) {
+					// (26/12, lot 6) le haut d'un mur (0,20 m de large) passe entre les points de la grille : on le vise aussi sur
+					// sa ligne, au dixième près
+					const plan::NkPlanNiveau *nm = NkPlanAppNiveau(e);
+					for (nk_size i = 0; nm && i < nm->hauteursMurs.Size(); ++i) {
+						const plan::NkPlanHauteurMur &h = nm->hauteursMurs[i];
+						for (nk_int32 k = 1; k < 10; ++k) {
+							const float32 le = static_cast<float32>(h.de + (h.a - h.de) * k / 10) / 10000.f, tr = static_cast<float32>(h.pos) / 10000.f;
+							const bool vert = h.sens == plan::NkPlanSens::NK_V;
+							derriere = false;
+							const NkVec2 q = projeter(vert ? tr : le, vert ? le : tr, static_cast<float32>(nm->z + h.h) / 10000.f);
+							if (derriere || q.x < zone.x || q.x >= zone.x + zone.w || q.y < zone.y || q.y >= zone.y + zone.h)
+								continue;
+							float32 o[3], d[3];
+							rayon(q.x, q.y, o, d);
+							if (NkPlanAppFaceSousRayon(e, o, d).genre != NkPlanAppGenreFace::NK_PlanAppFace_MurHaut)
+								continue;
+							sx[7] += q.x;
+							sy[7] += q.y;
+							++nb[7];
+							pts[7].PushBack(q);
+						}
+					}
+					for (nk_int32 g = 0; g < 8; ++g) {
 						e.pointsFaces[g] = NkPlanAppPointFace();
 						if (nb[g] == 0)
 							continue;
@@ -2177,6 +2213,7 @@ namespace nkentseu {
 							case NkPlanAppGenreFace::NK_PlanAppFace_OuvertureCote: nomFace = "Bord de l'ouverture"; break;
 							case NkPlanAppGenreFace::NK_PlanAppFace_OuvertureHaut: nomFace = "Haut de la fenêtre"; break;
 							case NkPlanAppGenreFace::NK_PlanAppFace_OuvertureBas: nomFace = "Bas de la fenêtre"; break;
+							case NkPlanAppGenreFace::NK_PlanAppFace_MurHaut: nomFace = "Haut du mur"; break;
 							default: break;
 						}
 						NkString s;

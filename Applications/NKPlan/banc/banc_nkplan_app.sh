@@ -142,6 +142,17 @@ GESTES="$GESTES;480:m:@sejour.centre/x+7.2/y-13.2;482:d:@sejour.centre/x+7.2/y-1
 GESTES="$GESTES;506:m:@sejour.centre/x+7.2/y-13.2;508:d:@sejour.centre/x+7.2/y-13.2;510:u:@sejour.centre/x+7.2/y-13.2"
 GESTES="$GESTES;513:m:@mur.doubler;514:d:@mur.doubler;516:u:@mur.doubler"
 GESTES="$GESTES;524:m:@sejour.centre/x+2.8/y-12.6;526:d:@sejour.centre/x+2.8/y-12.6;528:u:@sejour.centre/x+2.8/y-12.6;532:t:1,00;534:k:enter"
+# (26/12, lot 6) Le mur est de la bande posée au bouton, cliqué : « Muret (1,00 m) » (562), Ctrl+Z, le muret de nouveau ;
+# son haut tiré d'un demi-mètre avec Pousser-tirer (600) ; recliqué, « Hauteur du niveau » rend le mur à l'usage (618).
+GESTES="$GESTES;546:m:@sejour.centre/x+8.2/y-13.2;548:d:@sejour.centre/x+8.2/y-13.2;550:u:@sejour.centre/x+8.2/y-13.2"
+GESTES="$GESTES;556:m:@mur.muret;558:d:@mur.muret;560:u:@mur.muret;566:k:ctrl+z"
+GESTES="$GESTES;568:m:@sejour.centre/x+8.2/y-13.2;569:d:@sejour.centre/x+8.2/y-13.2;571:u:@sejour.centre/x+8.2/y-13.2"
+GESTES="$GESTES;573:m:@mur.muret;574:d:@mur.muret;576:u:@mur.muret"
+GESTES="$GESTES;580:m:@outil.pousser;581:d:@outil.pousser;583:u:@outil.pousser"
+GESTES="$GESTES;588:m:@volume.face.hautmur;590:d:@volume.face.hautmur;592:m:@volume.face.hautmur/n+0.25;594:m:@volume.face.hautmur/n+0.5;596:u:@volume.face.hautmur/n+0.5"
+GESTES="$GESTES;603:m:@outil.selection;604:d:@outil.selection;606:u:@outil.selection"
+GESTES="$GESTES;608:m:@sejour.centre/x+8.2/y-13.2;609:d:@sejour.centre/x+8.2/y-13.2;610:u:@sejour.centre/x+8.2/y-13.2"
+GESTES="$GESTES;612:m:@mur.usage;613:d:@mur.usage;615:u:@mur.usage"
 # Ce que la pièce glissée et les outils doivent donner (unités de 0,1 mm).
 PIECE_AVANT="^PIECE_AVANT niveau=1.0 loc=350000,180000,390000,220000 porte_loc=v,350000,200000,9000 gar=280000,180000,340000,220000 cadrage=1"
 PIECE_APRES="^PIECE_APRES loc=345000,190000,385000,230000 porte_loc=v,345000,210000,9000 gar=280000,180000,340000,220000 modifie=1 plan=change volume=change"
@@ -296,9 +307,16 @@ verifier() {
 	grep -q "^LOT5 image=520 pieces=$((p0 + 2)) l=10000 p=25000 message=Mur doublé à 1,00 m" "$j" || r="$r mur_bouton"
 	grep -q "^LOT5 image=536 pieces=$((p0 + 2)) .*message=Refusé : pas de place à 1,00 m" "$j" || r="$r mur_interieur"
 	grep -q "^CURSEUR nombre=[1-9] chevauche=0$" "$j" || r="$r etiquette_cote"
+	# (26/12, lot 6) LA HAUTEUR D'UN MUR : le muret au bouton (le plan passe à « nkplan 4 »), Ctrl+Z (plus rien d'écrit),
+	# son haut tiré d'un demi-mètre, puis la hauteur du niveau. Le plan d'avant, sans hauteur, s'est relu et réécrit à
+	# l'octet au début de la course (aller_retour).
+	grep -q "^HAUTEUR_MUR image=562 nombre=1 h=10000 long=25000 v4=1 " "$j" || r="$r mur_muret"
+	grep -q "^HAUTEUR_MUR image=570 nombre=0 h=0 long=0 v4=0 " "$j" || r="$r mur_annule"
+	grep -q "^HAUTEUR_MUR image=600 nombre=1 h=15000 long=25000 v4=1 " "$j" || r="$r mur_tire"
+	grep -q "^HAUTEUR_MUR image=618 nombre=0 .*message=Le mur reprend la hauteur du niveau." "$j" || r="$r mur_usage"
 	# avant le 25/12 (lot 3) : la liste s'arrêtait à apres_gomme
 	for f in avant_niveau avant_masse apres_masse apres_niveau pendant_souris apres_souris pendant_piece apres_piece apres_outils gomme_survol apres_gomme \
-		pendant_refus gomme_piece_survol apres_retrait pendant_trace apres_ajout fantome_admis fantome_refuse poignee pousse accroche guides saisie doubler; do
+		pendant_refus gomme_piece_survol apres_retrait pendant_trace apres_ajout fantome_admis fantome_refuse poignee pousse accroche guides saisie doubler muret; do
 		[ -s "$d/$f.bmp" ] || r="$r $f.bmp"
 	done
 	grep -q "^FIN" "$j" || r="$r fin"
@@ -518,6 +536,16 @@ if echo "$v" | grep -q " etiquette_cote"; then
 	echo "contre-epreuve etiquette_sur_cote (code $c) : etiquette sur la cote, verification $v (attendu)"
 else
 	echo "contre-epreuve etiquette_sur_cote (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (26/12, lot 6) la hauteur d'un mur débranchée : ni muret, ni haut tiré
+c=$(lancer "$SORTIE/hauteur_mur_debranchee" "hauteur_mur_debranchee" "")
+v=$(verifier "$SORTIE/hauteur_mur_debranchee")
+if echo "$v" | grep -q " mur_muret" && echo "$v" | grep -q " mur_tire"; then
+	echo "contre-epreuve hauteur_mur_debranchee (code $c) : tous les murs a leur hauteur, verification $v (attendu)"
+else
+	echo "contre-epreuve hauteur_mur_debranchee (code $c) : NE ROUGIT PAS ($v)"
 	vert=0
 fi
 

@@ -62,7 +62,8 @@ namespace nkentseu {
 			NK_PlanAppFace_Sol,			  ///< le bas du niveau : son sol monte ou descend, son plafond reste
 			NK_PlanAppFace_OuvertureCote, ///< le bord vertical d'une porte ou d'une fenêtre : sa largeur
 			NK_PlanAppFace_OuvertureHaut, ///< le haut d'une fenêtre : sa hauteur
-			NK_PlanAppFace_OuvertureBas	  ///< le bas d'une fenêtre : son allège
+			NK_PlanAppFace_OuvertureBas,  ///< le bas d'une fenêtre : son allège
+			NK_PlanAppFace_MurHaut		  ///< (26/12, lot 6) le haut d'un mur à hauteur particulière : sa hauteur
 		};
 
 		/// (24/12) Une ouverture visée (porte ou fenêtre du niveau montré), par son rang dans sa liste.
@@ -229,7 +230,7 @@ namespace nkentseu {
 				bool guideMur = false;
 				nk_int64 guideMurPos = 0, guideMurDe = 0, guideMurA = 0; ///< la ligne du mur parallèle, et l'étendue du pointillé
 				/// pour la sonde : un point de chaque genre de face visible (recalculé quand la caméra change)
-				NkPlanAppPointFace pointsFaces[7];
+				NkPlanAppPointFace pointsFaces[8]; ///< (lot 6 : un huitième genre, le haut d'un mur ; avant : 7)
 				float32 pointsCle[4] = {-1.f, -1.f, -1.f, -1.f};
 				nk_int32 pointsRevision = -1;
 		};
@@ -295,6 +296,11 @@ namespace nkentseu {
 		bool NkPlanAppMajIgnoree();
 		/// (26/12, lot 5) Vrai sous « etiquette_sur_cote » : les étiquettes du curseur ne s'écartent plus des cotes.
 		bool NkPlanAppEtiquetteSurCote();
+		/// (26/12, lot 6) La hauteur particulière du mur (unités, 0,20 à 8 m) au-dessus du sol du niveau ; 0 ou la hauteur du
+		/// niveau : il reprend sa hauteur d'usage (rien d'écrit). Une annulation. Contre-épreuve « hauteur_mur_debranchee ».
+		bool NkPlanAppReglerHauteurMur(NkPlanAppEtat &e, const NkPlanAppMur &m, nk_int64 h);
+		/// (26/12, lot 6) La hauteur particulière écrite au milieu de ce mur, 0 s'il n'en a pas.
+		nk_int64 NkPlanAppHauteurMur(const NkPlanAppEtat &e, const NkPlanAppMur &m);
 		/// (26/12, lot 5) LE MUR DOUBLÉ : une pièce de « distance » unités (0,50 m au moins) collée au mur sur toute sa
 		/// longueur, du côté libre : son bord est le mur parallèle. Refuse (faux, et le dit) s'il n'y a de place d'aucun
 		/// côté. Contre-épreuve « doubler_debranche ».

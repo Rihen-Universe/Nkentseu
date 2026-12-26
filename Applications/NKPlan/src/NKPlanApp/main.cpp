@@ -383,6 +383,23 @@ namespace {
 						e.murChoisi = !planapp::NkPlanAppDoublerMur(e, choisi, distance);
 					}
 				}
+				// (26/12, lot 6) LA HAUTEUR DU MUR CHOISI : muret, garde-corps, mur plus haut ; le mur reste choisi
+				if (e.murChoisi) {
+					const planapp::NkPlanAppMur choisi = e.choisi;
+					const plan::NkPlanNiveau *niv = planapp::NkPlanAppNiveau(e);
+					const nk_int64 propre = planapp::NkPlanAppHauteurMur(e, choisi);
+					float32 h = static_cast<float32>(propre ? propre : (niv ? niv->h : 0)) / 10000.f;
+					nk_int64 voulue = -1;
+					if (nkgui::InputFloat(ui, "Hauteur du mur (m)", h, 0.05f, 0.2f, 8.f))
+						voulue = Unites(h);
+					const bool muret = ec.Button("Muret (1,00 m)##mur_muret");
+					PoserCible(mA, ui, NkString("mur.muret"));
+					const bool usage = ec.Button("Hauteur du niveau##mur_usage");
+					PoserCible(mA, ui, NkString("mur.usage"));
+					voulue = muret ? 10000 : (usage ? 0 : voulue);
+					if (voulue >= 0 && planapp::NkPlanAppReglerHauteurMur(e, choisi, voulue))
+						e.choisiRevision = e.revision;
+				}
 				nkgui::TextWrapped(ui, "Glisser ailleurs déplace la vue ; molette : zoom. Sur le volume : glisser pour tourner. Ctrl+Z annule.");
 				ec.Separator();
 				// les niveaux, et la hauteur du niveau montré
@@ -661,9 +678,9 @@ namespace {
 			} else if (base.StartsWith("volume.face.")) {
 				// (26/12) un point d'une face poussable de ce genre (calculé par le dessin du volume quand la caméra change),
 				// « /n±m » : décalé de tant de mètres le long de sa normale à l'écran, au gain du geste
-				static const char *const kGenres[7] = {"", "mur", "plafond", "sol", "ouverture", "haut", "bas"};
+				static const char *const kGenres[8] = {"", "mur", "plafond", "sol", "ouverture", "haut", "bas", "hautmur"}; // (lot 6) « hautmur »
 				nk_int32 g = 0;
-				for (nk_int32 q = 1; q < 7; ++q)
+				for (nk_int32 q = 1; q < 8; ++q)
 					if (base == NkString("volume.face.") + kGenres[q])
 						g = q;
 				if (g == 0 || !e.pointsFaces[g].trouve)
@@ -1300,9 +1317,21 @@ namespace {
 										static_cast<long long>(e.choisi.a - e.choisi.de)));
 			if (i == 490)
 				Journal(a, Photo(a, "doubler.bmp"));
-		} else if (i == 545) {
+		} else if (i == 562 || i == 570 || i == 578 || i == 600 || i == 618) {
+			// 19. (26/12, lot 6) LA HAUTEUR D'UN MUR : ce que le niveau écrit, ce que le plan enregistré dirait
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			const bool a_ = n && !n->hauteursMurs.Empty();
+			const NkString t = plan::NkPlanEcrire(e.doc);
+			Journal(a, NkString::Format("HAUTEUR_MUR image=%d nombre=%d h=%lld long=%lld v4=%d annulations=%d message=", static_cast<int>(i),
+										n ? static_cast<int>(n->hauteursMurs.Size()) : -1, a_ ? static_cast<long long>(n->hauteursMurs[0].h) : 0LL,
+										a_ ? static_cast<long long>(n->hauteursMurs[0].a - n->hauteursMurs[0].de) : 0LL,
+										t.Length() > 9 && t.SubStr(0, 9) == "nkplan 4\n" ? 1 : 0, static_cast<int>(e.annulations.Size())) +
+					   e.message);
+			if (i == 578)
+				Journal(a, Photo(a, "muret.bmp"));
+		} else if (i == 630) {
 			// avant le 25/12 (lot 3), la fin venait à l'image 95, puis 135, puis 145, puis 185, puis 260 (avant l'accrochage),
-			// puis 325 (avant les lignes de guidage), puis 350 (avant la longueur tapée), puis 440 (avant le mur doublé)
+			// puis 325 (avant les lignes de guidage), puis 350 (avant la longueur tapée), puis 440 (avant le mur doublé), puis 545 (avant la hauteur d'un mur)
 			Journal(a, NkString("FIN"));
 			a.shell->RequestClose();
 		}

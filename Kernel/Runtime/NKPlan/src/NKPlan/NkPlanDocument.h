@@ -85,7 +85,10 @@ namespace nkentseu {
 		/// l'écrivain ne passe à 2 que si une pièce porte « monte ». (Première version : « NK_PLAN_VERSION = 1 », seule lue.)
 		/// 3 (23/12, soir) : les formes et les ouvertures dans un mur courbe ; l'écrivain ne passe à 3 que s'il y en a.
 		/// (Avant : « NK_PLAN_VERSION = 2 ».)
-		static constexpr nk_int32 NK_PLAN_VERSION = 3;
+		// LA VERSION 4 (26/12) : « hauteur_mur <v|h> <pos> <de> <a> <hauteur> » sur un niveau (muret, mur plus haut,
+		/// garde-corps). L'écrivain ne passe à 4 que si une hauteur particulière existe ; un lecteur d'avant refuse la
+		/// version. (Avant : « NK_PLAN_VERSION = 3 ».)
+		static constexpr nk_int32 NK_PLAN_VERSION = 4;
 
 		/// Un mur vertical (x constant) ou horizontal (y constant).
 		enum class NkPlanSens : nk_uint8 { NK_V, NK_H };
@@ -220,6 +223,13 @@ namespace nkentseu {
 			nk_int64 centre = 0;
 		};
 
+		/// (version 4) La hauteur particulière d'un tronçon de mur, au-dessus du sol du niveau.
+		struct NkPlanHauteurMur {
+			NkPlanSens sens = NkPlanSens::NK_V;
+			nk_int64 pos = 0, de = 0, a = 0, h = 0; ///< sa ligne, son étendue, sa hauteur (unités)
+			nk_int32 ligne = 0;
+		};
+
 		struct NkPlanNiveau {
 			NkString id, nom, court;
 			nk_int64 z = 0, h = 0; ///< altitude du sol fini et hauteur d'étage
@@ -231,6 +241,7 @@ namespace nkentseu {
 			NkVector<NkPlanCote> cotes;
 			NkVector<NkPlanForme> formes;					   ///< (version 3)
 			NkVector<NkPlanOuvertureCourbe> ouverturesCourbes; ///< (version 3)
+			NkVector<NkPlanHauteurMur> hauteursMurs;		   ///< (version 4) vide : tous les murs à leur hauteur d'usage
 		};
 
 		struct NkPlanBatiment {
@@ -337,6 +348,7 @@ namespace nkentseu {
 			NK_FORME_EMPRISE_AXE,			 ///< l'emprise et le CES à l'axe des murs (FORMES-2), pas au nu extérieur
 			NK_TROU_BOITE_UNIQUE			 ///< (24/12, nkplan-2) le trou mesuré dans UNE boîte pour tout le niveau (avant :
 											 ///< deux bâtisses séparées d'un même niveau faisaient un faux « trou »)
+			, NK_HAUTEUR_MUR_IGNOREE	 ///< (version 4) la maquette ignore « hauteur_mur »
 		};
 		NkPlanMutation NkPlanMutationActive();
 

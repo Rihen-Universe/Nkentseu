@@ -53,8 +53,10 @@ profondeur ; Maj fige la première dimension bougée ; pendant le glisser d'un m
 la souris et la saisie, et les étiquettes du curseur passent au-dessus des cotes et s'en écartent. Un double-clic de
 l'outil Pièce remplit une zone vide fermée par des murs ; un mur cliqué (Sélection) se double à une distance tapée ou
 par « Doubler le mur » : une bande du côté libre, dont le bord est le mur parallèle.
-Vingt-sept contre-épreuves (`NK_PLAN_APP_MUTATION` = `reglage_debranche`, `pousser_debranche`, `saisie_ignoree`,
-`accrochage_debranche`, `guides_debranches`, `saisie_trace_ignoree`, `maj_ignoree`, `doubler_debranche`, `double_clic_debranche`, `etiquette_sur_cote`,
+Un mur choisi prend sa hauteur (muret, garde-corps, mur plus haut) au panneau, et le haut d'un mur ainsi réglé se tire
+sur le volume ; le plan passe alors à la version 4 du format (`hauteur_mur`), et reste inchangé sans hauteur particulière.
+Vingt-huit contre-épreuves (`NK_PLAN_APP_MUTATION` = `reglage_debranche`, `pousser_debranche`, `saisie_ignoree`,
+`accrochage_debranche`, `guides_debranches`, `saisie_trace_ignoree`, `maj_ignoree`, `doubler_debranche`, `double_clic_debranche`, `etiquette_sur_cote`, `hauteur_mur_debranchee`,
 `souris_debranchee`, `enregistrer_debranche`, `annuler_debranche`, `hauteur_brute`, `piece_debranchee`,
 `outil_debranche`, `chevauchement_admis`, `pieces_debranchees`, `fantome_debranche`, `fantome_sans_pause`,
 `reglages_au_depart`, `sous_coupe`, `etiquette_sur_escalier`, `poignee_debranchee`, `poignee_sans_pas` ;

@@ -1541,6 +1541,13 @@ namespace nkentseu {
 						Y.PushBack(O[i].r.y0);
 						Y.PushBack(O[i].r.y1);
 					}
+					// (version 4) les bouts des hauteurs particulières coupent la grille
+					for (nk_size i = 0; i < n.hauteursMurs.Size(); ++i) {
+						const NkPlanHauteurMur &p = n.hauteursMurs[i];
+						NkVector<nk_int64> &V = p.sens == NkPlanSens::NK_V ? Y : X;
+						V.PushBack(2 * p.de);
+						V.PushBack(2 * p.a);
+					}
 					TrierUniques(X);
 					TrierUniques(Y);
 					// (23/12) des matières que le lecteur de NKCraft reconnaît à leur nom (Classer : platre_, pierre_, bois_,
@@ -1553,8 +1560,9 @@ namespace nkentseu {
 					};
 					// une rangée de cases de même nature : la poser en boîtes. Classe 3 : un mur extérieur (pleine
 					// hauteur), 2 : une cloison (sous la dalle), 1 : un muret
-					auto poser = [&](int classe, nk_int32 op, nk_int64 x0, nk_int64 y0, nk_int64 x1, nk_int64 y1) {
-						const nk_int64 haut = classe == 3 ? hm : sousDalle;
+					// (version 4) « haut » : le haut de la case (sa classe, ou la hauteur particulière du mur) ; avant :
+					//   const nk_int64 haut = classe == 3 ? hm : sousDalle;
+					auto poser = [&](int classe, nk_int64 haut, nk_int32 op, nk_int64 x0, nk_int64 y0, nk_int64 x1, nk_int64 y1) {
 						if (classe >= 2 && op < 0)
 							Boite(m, x0, y0, zb, x1, y1, zb + haut, NkPlanGenreBoite::NK_MUR, objMurs, rang);
 						else if (classe >= 2) {
@@ -1562,12 +1570,13 @@ namespace nkentseu {
 							o.percee = true;
 							if (o.objet < 0 && (o.bas > 0 || o.haut < haut))
 								o.objet = Objet(m, prefixe + "ouverture_" + o.nom, MatiereDe(kMatMur));
-							Boite(m, x0, y0, zb, x1, y1, zb + o.bas, NkPlanGenreBoite::NK_AUTOUR_OUVERTURE, o.objet, rang);
-							Boite(m, x0, y0, zb + o.haut, x1, y1, zb + haut, NkPlanGenreBoite::NK_AUTOUR_OUVERTURE, o.objet, rang);
+							Boite(m, x0, y0, zb, x1, y1, zb + (o.bas < haut ? o.bas : haut), NkPlanGenreBoite::NK_AUTOUR_OUVERTURE, o.objet, rang);
+							if (o.haut < haut)
+								Boite(m, x0, y0, zb + o.haut, x1, y1, zb + haut, NkPlanGenreBoite::NK_AUTOUR_OUVERTURE, o.objet, rang);
 						} else if (classe == 1) {
 							if (objMurets < 0)
 								objMurets = Objet(m, prefixe + "murets", MatiereDe(kMatMuret));
-							Boite(m, x0, y0, zb, x1, y1, zb + hMuret, NkPlanGenreBoite::NK_MURET, objMurets, rang);
+							Boite(m, x0, y0, zb, x1, y1, zb + haut, NkPlanGenreBoite::NK_MURET, objMurets, rang);
 						}
 					};
 					// les rangées de chaque ligne de la grille, puis fusionnées d'une ligne à la suivante quand elles ont
@@ -1577,45 +1586,59 @@ namespace nkentseu {
 						nk_int64 x0, y0, x1, y1;
 						int classe;
 						nk_int32 op;
+						nk_int64 haut;
 					};
 					NkVector<Rangee> R;
-					auto rangee = [&R](int classe, nk_int32 op, nk_int64 x0, nk_int64 y0, nk_int64 x1, nk_int64 y1) {
+					auto rangee = [&R](int classe, nk_int64 haut, nk_int32 op, nk_int64 x0, nk_int64 y0, nk_int64 x1, nk_int64 y1) {
 						for (nk_size k = 0; k < R.Size(); ++k)
-							if (R[k].y1 == y0 && R[k].x0 == x0 && R[k].x1 == x1 && R[k].classe == classe && R[k].op == op) {
+							if (R[k].y1 == y0 && R[k].x0 == x0 && R[k].x1 == x1 && R[k].classe == classe && R[k].op == op && R[k].haut == haut) {
 								R[k].y1 = y1;
 								return;
 							}
-						R.PushBack(Rangee{x0, y0, x1, y1, classe, op});
+						R.PushBack(Rangee{x0, y0, x1, y1, classe, op, haut});
 					};
 					for (nk_size j = 0; j + 1 < Y.Size(); ++j) {
 						int classeR = 0;
 						nk_int32 opR = -1;
-						nk_int64 debut = 0;
+						nk_int64 debut = 0, hautR = 0;
 						for (nk_size i = 0; i + 1 < X.Size(); ++i) {
 							int classe = 0; // le mur le plus haut qui couvre la case l'emporte (première version : le premier, 1 ou 2)
-							for (nk_size w = 0; w < M.Size() && classe < 3; ++w)
+							// (version 4) le haut de la case : le plus haut des murs qui la couvrent, chacun à sa hauteur d'usage ou à
+							// sa hauteur particulière (« hauteur_mur ») ; au coin, le mur resté haut l'emporte
+							nk_int64 haut = 0;
+							for (nk_size w = 0; w < M.Size(); ++w)
 								if (dedans(M[w].r2, X[i], Y[j], X[i + 1], Y[j + 1])) {
 									const int c = M[w].genre == NkPlanGenreMur::NK_MURET ? 1 : (M[w].genre == NkPlanGenreMur::NK_EXT ? 3 : 2);
 									classe = c > classe ? c : classe;
+									nk_int64 h = c == 3 ? hm : (c == 2 ? sousDalle : hMuret);
+									const bool vertical = M[w].sens == NkPlanSens::NK_V;
+									const nk_int64 le = vertical ? (Y[j] + Y[j + 1]) / 2 : (X[i] + X[i + 1]) / 2;
+									for (nk_size k = 0; k < n.hauteursMurs.Size() && NkPlanMutationActive() != NkPlanMutation::NK_HAUTEUR_MUR_IGNOREE; ++k) {
+										const NkPlanHauteurMur &p = n.hauteursMurs[k];
+										if (p.sens == M[w].sens && p.pos == M[w].pos && le >= 2 * p.de - M[w].epaisseur && le <= 2 * p.a + M[w].epaisseur)
+											h = 2 * p.h;
+									}
+									haut = h > haut ? h : haut;
 								}
 							nk_int32 op = -1;
 							if (classe >= 2 && !pleine)
 								for (nk_size k = 0; k < O.Size() && op < 0; ++k)
 									if (dedans(O[k].r, X[i], Y[j], X[i + 1], Y[j + 1]))
 										op = static_cast<nk_int32>(k);
-							if (classe != classeR || op != opR) {
+							if (classe != classeR || op != opR || haut != hautR) {
 								if (classeR)
-									rangee(classeR, opR, debut, Y[j], X[i], Y[j + 1]);
+									rangee(classeR, hautR, opR, debut, Y[j], X[i], Y[j + 1]);
 								classeR = classe;
+								hautR = haut;
 								opR = op;
 								debut = X[i];
 							}
 						}
 						if (classeR && !X.Empty())
-							rangee(classeR, opR, debut, Y[j], X[X.Size() - 1], Y[j + 1]);
+							rangee(classeR, hautR, opR, debut, Y[j], X[X.Size() - 1], Y[j + 1]);
 					}
 					for (nk_size k = 0; k < R.Size(); ++k)
-						poser(R[k].classe, R[k].op, R[k].x0, R[k].y0, R[k].x1, R[k].y1);
+						poser(R[k].classe, R[k].haut, R[k].op, R[k].x0, R[k].y0, R[k].x1, R[k].y1);
 					for (nk_size k = 0; k < O.Size(); ++k)
 						if (O[k].percee)
 							++m.ouvertures;
