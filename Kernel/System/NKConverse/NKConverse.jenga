@@ -29,6 +29,9 @@ Contenu (src/NKConverse/) :
                             travail, et la sonde (lister / tester) qui ne gele pas
   NkConverseFauxServeur.h => (2026-10-01) un faux serveur LOCAL qui parle Ollama,
                             OpenAI et Anthropic : les bancs, sans rien installer
+  NkConverseTranscription.h => (2026-12-26) LES OREILLES D'EMPRUNT : un WAV vers un
+                            service local de transcription (127.0.0.1, protocole du
+                            serveur de whisper.cpp), le texte BRUT en retour
   NkConverse.cpp         => AUCUNE logique : il inclut les en-tetes dans un
                             contexte VIDE, ce qui PROUVE la regle 2 ci-dessous.
 

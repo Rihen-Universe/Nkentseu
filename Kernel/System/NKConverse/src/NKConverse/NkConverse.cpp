@@ -36,6 +36,9 @@
 // contexte est VIDE, chacun doit tirer ce qu'il utilise.
 #include "NKConverse/NkConverseChatFlux.h"
 #include "NKConverse/NkConverseFauxServeur.h"
+// (26/12/2026) Les oreilles d'emprunt (un WAV vers un service local de transcription) : même épreuve. Le banc
+// tests/test_transcription.cpp l'inclut, lui, EN PREMIER (contexte vide au sens strict).
+#include "NKConverse/NkConverseTranscription.h"
 
 namespace nkentseu::converse {
 
