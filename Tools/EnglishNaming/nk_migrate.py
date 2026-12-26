@@ -135,6 +135,66 @@ def vers_ancien_vocabulaire(lignes):
     return resultat, reecrits
 
 
+def identifiants_du_kit(kits):
+    """
+    @brief Les identifiants écrits dans les en-têtes de l'ancien kit (pour la garde de composer_les_chaines).
+    @param kits Dossiers d'en-têtes de l'ancien kit.
+    @return Ensemble d'identifiants.
+    """
+    vus = set()
+    for kit in kits:
+        for dossier, sous, fichiers in os.walk(kit):
+            sous[:] = [s for s in sous if s not in _EXCLUS]
+            for nom in fichiers:
+                if nom.endswith((".h", ".hpp", ".inl")):
+                    try:
+                        with open(os.path.join(dossier, nom), encoding="utf-8", errors="replace") as f:
+                            vus.update(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", f.read()))
+                    except OSError:
+                        continue
+    return vus
+
+
+def composer_les_chaines(lignes, anciens_identifiants=None):
+    """
+    @brief Mène chaque ancien nom jusqu'à son nom FINAL quand il a été renommé en deux temps.
+
+    Une valeur d'énumération renommée par la table d'un module puis par la table des valeurs (NkPresetP2D::NK_EAU
+    devient NK_WATER dans rename_NKPhysics.tsv, puis NK_WATER devient NK_PresetP2D_Water dans
+    rename_NKPhysics_enum.tsv) : le kit 1.x écrit NK_EAU, le nouveau kit ne connaît que NK_PresetP2D_Water ; poser
+    NK_WATER, le nom intermédiaire, laissait un projet qui ne compile plus (26/12/2026, UKBlob dans Labo).
+
+    Une chaîne n'est suivie que si le nom intermédiaire N'EXISTE PAS dans l'ancien kit : sinon c'est un autre nom,
+    déjà là, qui a été renommé à son tour (Foo::Add -> Append pour libérer Add, et Foo::Ajouter -> Add) ; composer
+    ferait de Ajouter un Append.
+
+    @param lignes Lignes dans l'ancien vocabulaire (genre, ancien qualifié, neuf court, table).
+    @param anciens_identifiants Identifiants des en-têtes de l'ancien kit (None : aucune garde).
+    @return (lignes, nombre de lignes dont le nouveau nom a été composé).
+    """
+    suivant = {}
+    for genre, ancien, neuf, _table in lignes:
+        suivant.setdefault((genre, ancien), neuf)
+    composees = 0
+    resultat = []
+    for genre, ancien, neuf, table in lignes:
+        p = parent(ancien)
+        final, vus = neuf, {neuf}
+        for _ in range(8):  # point fixe, sans boucle
+            if anciens_identifiants is not None and final in anciens_identifiants:
+                break
+            cle = (genre, (p + "::" if p else "") + final)
+            prochain = suivant.get(cle)
+            if prochain is None or prochain in vus:
+                break
+            vus.add(prochain)
+            final = prochain
+        if final != neuf:
+            composees += 1
+        resultat.append((genre, ancien, final, table))
+    return resultat, composees
+
+
 def table_reunie(lignes, sortie):
     """
     @brief Écrit la table unique du projet (sans portée), sans doublon ; signale les contradictions.
@@ -330,6 +390,9 @@ def main():
 
     lignes = lire_lignes(tables_de_la_refonte())
     lignes, reecrits = vers_ancien_vocabulaire(lignes)
+    lignes, composees = composer_les_chaines(lignes, identifiants_du_kit(kits))
+    if composees:
+        print(f"{composees} renommage(s) en deux temps composé(s) jusqu'au nom final")
     temporaire = tempfile.mkdtemp(prefix="nk_migrate_")
     table = os.path.join(temporaire, "table_migration.tsv")
     nombre = table_reunie(lignes, table)

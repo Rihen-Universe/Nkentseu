@@ -7,7 +7,8 @@
 Un petit projet est écrit dans un dossier temporaire, avec deux jeux d'en-têtes : « ancien » (les noms du kit 1.x,
 posé dans le projet sous Kits/, comme le livre le kit) et « nouveau » (les noms de la refonte). Les noms viennent des
 vraies tables de la refonte : NkLightType::NK_DIRECTIONAL, NK_SS_TEXT (NKRenderer), NkRythmeEpauleClavicule et
-l'en-tête renommé NKAnima/Rig/NkRythmeEpaule.h (NKAnima). Le source du projet a des fins de ligne CRLF et un
+l'en-tête renommé NKAnima/Rig/NkRythmeEpaule.h (NKAnima), et un renommage en deux temps (NkPresetP2D::NK_EAU ->
+NK_WATER -> NK_PresetP2D_Water, NKPhysics, 26/12/2026). Le source du projet a des fins de ligne CRLF et un
 homonyme à lui (mon::NK_DIRECTIONAL). Sont attendus :
 - --essai : code 0, les différences affichées, AUCUN octet du projet changé ;
 - contre-épreuve : le projet NON migré ne compile pas contre les en-têtes nouveaux ;
@@ -42,6 +43,16 @@ ANCIEN = {
         "    }\n"
         "}\n"
     ),
+    # (26/12/2026) Un renommage en DEUX TEMPS : NK_EAU -> NK_WATER (rename_NKPhysics.tsv) -> NK_PresetP2D_Water
+    # (rename_NKPhysics_enum.tsv) ; le nom intermédiaire n'existe dans aucun kit.
+    "NKPhysics/NkParticules2DFabrique.h": (
+        "#pragma once\n"
+        "namespace nkentseu {\n"
+        "    namespace physics {\n"
+        "        enum class NkPresetP2D : unsigned char { NK_EAU };\n"
+        "    }\n"
+        "}\n"
+    ),
 }
 
 NOUVEAU = {
@@ -64,11 +75,20 @@ NOUVEAU = {
         "    }\n"
         "}\n"
     ),
+    "NKPhysics/NkParticles2DFactory.h": (
+        "#pragma once\n"
+        "namespace nkentseu {\n"
+        "    namespace physics {\n"
+        "        enum class NkPresetP2D : unsigned char { NK_PresetP2D_Water };\n"
+        "    }\n"
+        "}\n"
+    ),
 }
 
 MAIN = (
     "#include \"NKRenderer/NkLight.h\"\n"
     "#include \"NKAnima/Rig/NkRythmeEpaule.h\"\n"
+    "#include \"NKPhysics/NkParticules2DFabrique.h\"\n"
     "\n"
     "namespace mon {\n"
     "    enum Etat { NK_DIRECTIONAL = 7 };\n"
@@ -79,7 +99,8 @@ MAIN = (
     "    unsigned drapeaux = nkentseu::renderer::NK_SS_TEXT;\n"
     "    float rythme = nkentseu::anim::NkRythmeEpauleClavicule(1.0f, 2.0f);\n"
     "    int etat = mon::NK_DIRECTIONAL;\n"
-    "    return static_cast<int>(type) + static_cast<int>(drapeaux) + static_cast<int>(rythme) + etat;\n"
+    "    int eau = static_cast<int>(nkentseu::physics::NkPresetP2D::NK_EAU);\n"
+    "    return static_cast<int>(type) + static_cast<int>(drapeaux) + static_cast<int>(rythme) + etat + eau;\n"
     "}\n"
 ).replace("\n", "\r\n")
 
