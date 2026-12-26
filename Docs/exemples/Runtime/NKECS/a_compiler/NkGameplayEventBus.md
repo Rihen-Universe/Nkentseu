@@ -6,6 +6,21 @@ Déplacés le 24/12/2026 depuis `Kernel/Runtime/NKECS/src/NKECS/Events/NkGamepla
 compilé : chaque bloc est un fragment, à vérifier avant usage (certains noms ont changé
 depuis). Les exemples compilés du module sont dans `Docs/exemples/Runtime/NKECS/`.
 
+**Compilés le 26/12/2026** : `Docs/exemples/Runtime/NKECS/ecs_bus_evenements.cpp` (sortie dans `ecs_bus_evenements.attendu`,
+zéro avertissement en `-Wall -Wextra`, trois courses identiques) couvre les six exemples, le canal seul (`NkEventChannel`)
+et les trois petits extraits de l'en-tête. Corrections de la page d'après le vrai code : `printf` devient `NkPrintln`,
+`std::move` est remplacé par un `static_cast<T &&>` ; `for (auto [a, b] : world.Query<...>())`, `NkTransform`,
+`ownerEntity` n'existent pas (on parcourt par `Query<...>().ForEach(...)`) ; `NkGameplayEventBus::Queue` et `Drain` sont
+bien ceux de la page, mais `HasPending()` ne compte que les événements en file ; un handler reçoit un `const T &` :
+l'exemple « événement mutable » de l'exemple 5 ne peut pas modifier l'événement (le programme passe l'adresse du résultat
+dans l'événement) ; dans l'exemple 3 `[&bus, onceSubId]` capture l'identifiant AVANT qu'il soit rempli (le programme
+le capture par référence) ; les rappels tournent dans le fil qui appelle `Emit` ou `Drain`. **Défaut du code trouvé et
+corrigé** : `NkEventChannel` et `NkGameplayEventBus` gardaient un `NkMutex` non récursif pendant les rappels ; un abonné
+qui se retirait lui-même (exemple 3 : « auto-désabonnement ») ou postait un événement (`Queue`) bloquait pour toujours. Les
+verrous sont maintenant récursifs (banc `tests/test_bus_reentrance.cpp`, cas 1 à 3 rouges avant, verts après).
+**Reste vrai** : un abonné qui s'ABONNE (`Subscribe`) pendant un `Emit` n'est pas sûr (le tableau des abonnés peut changer
+de place sous le rappel en cours).
+
 ## Lignes 868 à 1338 de l'en-tête
 
 ```cpp

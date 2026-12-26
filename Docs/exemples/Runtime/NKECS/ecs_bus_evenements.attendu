@@ -1,0 +1,19 @@
+après Emit : 25 de dégâts reçus
+après Emit déplacé : 30
+après Unsubscribe : 30 (inchangé)
+ordre d'appel des trois abonnés : 1 2 3
+en file : 0 reçus, en attente : oui
+après Drain : 2 reçus, en attente : non
+après Clear puis Drain : 2 reçus (rien de plus)
+sans Drain : 2 reçus, en attente : oui
+le manager a vu la quête 42
+après la destruction du manager, l'émission ne plante pas
+première complétion de quête 1
+l'abonné unique a été appelé 1 fois
+abonnés comptés avant la purge : 2
+abonnés comptés après Drain : 1
+fil principal : 100 messages reçus, somme 5050
+dégâts finaux après les deux abonnés : 50
+événements retenus par le filtre : 1 sur 3
+canal : 10 avant Drain
+canal : 15 après Drain
