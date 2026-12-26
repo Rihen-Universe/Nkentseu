@@ -46,6 +46,7 @@
 #include "NKFileSystem/NkPath.h"
 #include "NKPlatform/NkEnv.h"
 #include "NKTime/NkChrono.h"
+#include "NKTime/NkSystemClock.h"
 
 namespace nkentseu::converse {
 
@@ -258,6 +259,23 @@ namespace nkentseu::converse {
 				return mNote;
 			}
 
+			/// (26/12/2026 soir, la voix française sur la carte) LE JOURNAL : chaque lancement s'y écrit, une ligne datée
+			/// (le service, la voie choisie et pourquoi, le résultat) ; un REPLI sur le processeur n'est donc jamais
+			/// silencieux. Chemin : SetJournal, sinon NK_SERVICES_JOURNAL | services.journal, sinon
+			/// ~/.nkentseu/journal_services.txt. Contre-épreuve : mutation « journal-muet » (rien n'est écrit).
+			void SetJournal(const NkString &path) {
+				mJournal = path;
+				mJournalSet = true;
+			}
+			NkString JournalPath() const {
+				if (mJournalSet)
+					return mJournal;
+				const NkString s = localservicedetail::Setting("NK_SERVICES_JOURNAL", "services.journal");
+				if (!s.Empty())
+					return s;
+				return (NkDirectory::GetHomeDirectory() / ".nkentseu" / "journal_services.txt").ToString();
+			}
+
 			bool AddressAllowed(NkString &error) const {
 				if (mRemote || localservicedetail::IsLoopback(mAddress) || Mutation("distant-ouvert"))
 					return true;
@@ -351,12 +369,14 @@ namespace nkentseu::converse {
 							mOnCard = true;
 							if (sharing)
 								WriteDeclaration(mPid); // le pid connu : une déclaration morte se reconnaîtra
+							WriteJournal(mNote + " -> lancé sur la CARTE");
 							return true;
 						}
 						RemoveDeclaration(); // il n'a pas tenu : sa place est rendue
 						// Le service de la carte n'a pas tenu (la carte s'est remplie, le pilote a refusé) : le processeur.
 						if (mCommand.Empty() || Mutation("repli-mort")) {
 							error = cardError;
+							WriteJournal(mNote + " -> ÉCHEC sur la carte, aucun repli : " + cardError);
 							return false;
 						}
 						mNote = NkString("processeur : le service de la carte n'a pas tenu (") + cardError + ")";
@@ -369,13 +389,41 @@ namespace nkentseu::converse {
 				if (mCommand.Empty()) {
 					error = NkString(mNames.what) + " : la carte n'a pas la place et aucune commande processeur n'est réglée (" +
 							mNames.commandEnv + ")";
+					WriteJournal(mNote + " -> ÉCHEC : " + error);
 					return false;
 				}
 				mOnCard = false;
-				return LaunchAndWait(mCommand, waitMs, error, false);
+				const bool launched = LaunchAndWait(mCommand, waitMs, error, false);
+				// Une commande carte existait et c'est le processeur qui part : c'est un REPLI, il se dit.
+				WriteJournal(NkString(mCardCommand.Empty() ? "" : "REPLI ") + mNote +
+							 (launched ? NkString(" -> lancé sur le PROCESSEUR") : NkString(" -> ÉCHEC : ") + error));
+				return launched;
 			}
 
 		private:
+			/// Une ligne datée au journal : « 2026-12-26 20:41:07 le service de voix : <ligne> ». Le dossier est créé.
+			void WriteJournal(const NkString &line) const {
+				if (Mutation("journal-muet"))
+					return;
+				const NkString path = JournalPath();
+				if (path.Empty())
+					return;
+				NkString::SizeType cut = NkString::npos;
+				for (NkString::SizeType i = 0; i < path.Length(); ++i)
+					if (path[i] == '/' || path[i] == '\\')
+						cut = i;
+				if (cut != NkString::npos && cut > 0u)
+					NkDirectory::CreateRecursive(path.SubStr(0, cut).CStr());
+				const NkSystemDateTime t = NkSystemClock::LocalNow();
+				NkString out = NkString::Format("%04d-%02d-%02d %02d:%02d:%02d ", static_cast<int>(t.year), static_cast<int>(t.month),
+												static_cast<int>(t.day), static_cast<int>(t.hour), static_cast<int>(t.minute),
+												static_cast<int>(t.second));
+				out.Append(mNames.what);
+				out.Append(" : ");
+				out.Append(line);
+				out.Append("\n");
+				(void)NkFile::AppendAllText(path.CStr(), out.CStr());
+			}
 			NkLocalServiceNames mNames;
 			NkString mAddress;
 			NkString mCommand;
@@ -385,6 +433,8 @@ namespace nkentseu::converse {
 			uint32 mPid = 0u;
 			bool mOnCard = false;
 			NkString mNote;
+			NkString mJournal;		 ///< le journal réglé par SetJournal (sinon : JournalPath)
+			bool mJournalSet = false;
 			NkString mShareDir;		 ///< le dossier de partage de la carte (vide : aucun)
 			NkString mDeclName;		 ///< le nom de la déclaration de ce service
 			uint32 mReserveMb = 600u; ///< ce que le système garde sur la carte (PROTOCOLE : Windows et marge)

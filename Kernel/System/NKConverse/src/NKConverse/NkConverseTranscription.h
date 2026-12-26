@@ -230,6 +230,13 @@ namespace nkentseu::converse {
 			void SetCardMargin(uint32 marginMb) {
 				mService.SetCardMargin(marginMb);
 			}
+			/// Le journal des lancements (voir NkLocalService::SetJournal) : la carte, le repli sur le processeur.
+			void SetJournal(const NkString &path) {
+				mService.SetJournal(path);
+			}
+			NkString JournalPath() const {
+				return mService.JournalPath();
+			}
 			NkString CardDeclarationPath() const {
 				return mService.DeclarationPath();
 			}
