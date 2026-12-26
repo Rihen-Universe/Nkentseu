@@ -20,6 +20,7 @@
 #include "NKPlanApp/NkPlanAppEtat.h"
 #include "NKPlanApp/NkPlanAppVues.h"
 #include "NKPlanApp/NkPlanAppSocle.h"
+#include "NKPlanApp/NkPlanAppIlyana.h" // (26/12) « Demander à Ilyana »
 
 namespace nkentseu {
 	namespace planapp {
@@ -152,6 +153,8 @@ namespace nkentseu {
 				char ia[256] = {};
 				NkPlanAppProposition prop;
 				bool propOuverte = false;
+				/// (26/12) « Demander à Ilyana » (NKConverse) : la demande en vol, sa réponse, ses compteurs
+				NkPlanAppIlyana ilyana;
 				// ce que la sonde lit
 				nkgui::NkRect zonePlan{0.f, 0.f, 0.f, 0.f}, zoneVolume{0.f, 0.f, 0.f, 0.f};
 				/// les lectures hors du tableau des pièces que l'ancien test de la carte de B aurait faites (0 attendu ; la

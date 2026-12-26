@@ -94,6 +94,10 @@ namespace nkentseu {
 			return MutationApp("fantome_sans_pause");
 		}
 
+		bool NkPlanAppEtiquetteSurEscalier() {
+			return MutationApp("etiquette_sur_escalier");
+		}
+
 		bool NkPlanAppEnregistrerDebranche() {
 			static const bool debranche = []() {
 				const char *v = env::GetEnvVar("NK_PLAN_APP_MUTATION");

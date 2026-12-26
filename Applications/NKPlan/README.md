@@ -38,13 +38,24 @@ souris n'entre pas) rejoue des gestes par `NK_EVENEMENTS` (glisser un mur, Ctrl+
 outil au panneau, glisser une pièce, poser une fenêtre et une porte, gommer, lâcher une pièce sur une autre, retirer
 une pièce, en tracer une, viser un mur avec la fenêtre) sur une COPIE de l'exemple, vérifie le document, les règles à
 l'ouverture, les empreintes du dessin et le fichier relu, et prend des captures ; il rougit aussi si un geste est
-sauté (un point nommé qui ne se résout plus) ou si, en Origine, le panneau Réglages n'est pas ancré à gauche.
-Quatorze contre-épreuves (`NK_PLAN_APP_MUTATION` = `reglage_debranche`,
+sauté (un point nommé qui ne se résout plus) ou si, en Origine, le panneau Réglages n'est pas ancré à gauche. Sur
+une capture, `banc/mesure_capture.py` vérifie que rien ne déborde du panneau à droite des boutons du fichier et que
+l'étiquette d'une pièce ne tombe pas sur son escalier tournant.
+Seize contre-épreuves (`NK_PLAN_APP_MUTATION` = `reglage_debranche`,
 `souris_debranchee`, `enregistrer_debranche`, `annuler_debranche`, `hauteur_brute`, `piece_debranchee`,
 `outil_debranche`, `chevauchement_admis`, `pieces_debranchees`, `fantome_debranche`, `fantome_sans_pause`,
-`reglages_au_depart` ;
+`reglages_au_depart`, `sous_coupe`, `etiquette_sur_escalier` ;
 `NK_PLAN_MUTATION` =
 `forme_ecrivain_oublie`, `trou_boite_unique`) doivent chacune rougir.
+
+`bash Applications/NKPlan/banc/banc_ilyana.sh <dossier>` : « Demander à Ilyana ». Une phrase que les règles ne
+comprennent pas part chez le modèle des réglages partagés des fournisseurs de la famille (NKConverse) ; sa réponse,
+une ligne de verbe, est relue par la même porte que les verbes, essayée, montrée, et rien ne change avant « Accepter ».
+Le banc n'appelle aucun modèle : la réponse est écrite d'avance (`NK_PLAN_IA_REPONSE`), et le seul fournisseur du
+banc est local, sur un port mort, sans modèle choisi (NKConverse refuse avant toute connexion). Trois passes (réponse
+entourée de prose, réponse sans verbe, aucun modèle choisi) et trois
+contre-épreuves (`NK_PLAN_DISPO_MUTATION` = `ilyana_reponse_ignoree`, `ilyana_lecture_stricte`,
+`ilyana_applique_aussitot`).
 
 ## Confidentialité
 Les plans réels (terrains, maisons de clients) ne vont jamais dans ce dépôt, ni dans un banc, ni dans une capture :

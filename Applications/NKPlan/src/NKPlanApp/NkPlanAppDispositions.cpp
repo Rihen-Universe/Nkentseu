@@ -1258,6 +1258,22 @@ namespace nkentseu {
 					if (Mutation("ia_sans_accepter") && d.prop.admise) // contre-épreuve : le changement passe sans « Accepter »
 						(void)NkPlanAppAppliquer(e, d.prop);
 				}
+				// (26/12) la réponse d'Ilyana arrive : relue par la même porte que les verbes (NkPlanAppLireVerbe), essayée sur
+				// une copie, montrée dans la même carte ; rien ne change avant « Accepter »
+				if (NkPlanAppIlyanaTrame(d.ilyana)) {
+					NkPlanAppProposition r;
+					r.phrase = d.ilyana.phrase;
+					if (d.ilyana.phase == NkPlanAppIlyanaPhase::NK_PlanAppIlyana_Rendue) {
+						if (NkPlanAppIlyanaLire(e, d.ilyana.reponse, r))
+							NkPlanAppEssayer(e, r);
+					} else {
+						r.raison = NkString("Ilyana n'a pas répondu : ") + d.ilyana.raison;
+					}
+					d.prop = r;
+					d.propOuverte = true;
+					if (NkPlanAppIlyanaAppliqueAussitot() && d.prop.comprise && d.prop.admise) // contre-épreuve : sans « Accepter »
+						(void)NkPlanAppAppliquer(e, d.prop);
+				}
 				if (!d.propOuverte || carte.w <= 0.f)
 					return;
 				// la carte de la proposition
@@ -1315,12 +1331,17 @@ namespace nkentseu {
 						}
 					}
 				} else {
-					bool hov = false;
+					// (26/12) branché : la phrase part chez Ilyana (NkPlanAppIlyana, réglages partagés des fournisseurs). Avant,
+					// un bouton éteint et sa bulle :
+					//   (void)NkPlanBouton(s, "dispo.ia.ilyana", ri, "Demander à Ilyana", NkPlanGenre::NK_PlanGenre_Secondaire, "ia", false);
+					//   (void)NkPlanZone(s, "dispo.ia.ilyana.bulle", ri, &hov);
+					//   if (hov)
+					//       NkPlanBulle(s, ri.x - 120.f, ri.y - 34.f, "À brancher : le panneau IA du kit et Ilyana (NKConverse)");
+					const bool enVol = d.ilyana.phase == NkPlanAppIlyanaPhase::NK_PlanAppIlyana_Attente;
 					const NkRect ri{carte.x + carte.w - 14.f - 160.f, by, 160.f, 32.f};
-					(void)NkPlanBouton(s, "dispo.ia.ilyana", ri, "Demander à Ilyana", NkPlanGenre::NK_PlanGenre_Secondaire, "ia", false);
-					(void)NkPlanZone(s, "dispo.ia.ilyana.bulle", ri, &hov);
-					if (hov)
-						NkPlanBulle(s, ri.x - 120.f, ri.y - 34.f, "À brancher : le panneau IA du kit et Ilyana (NKConverse)");
+					if (NkPlanBouton(s, "dispo.ia.ilyana", ri, enVol ? "Ilyana réfléchit..." : "Demander à Ilyana", NkPlanGenre::NK_PlanGenre_Secondaire, "ia",
+									 !enVol && d.ia[0] != '\0'))
+						(void)NkPlanAppIlyanaDemander(d.ilyana, e, d.ia);
 				}
 			}
 

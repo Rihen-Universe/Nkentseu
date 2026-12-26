@@ -418,6 +418,8 @@ namespace nkentseu {
 					p.Rect(R(b.x0, b.y0, b.x1, b.y1), c);
 				}
 				NkVector<NkVec2> sec;
+				// (26/12) les marches et les noyaux coupés (l'escalier tournant), en pixels : les étiquettes s'en écartent
+				NkVector<NkRect> escaliers;
 				for (nk_size i = 0; i < e.maquette.solides.Size(); ++i) {
 					const plan::NkPlanSolide &so = e.maquette.solides[i];
 					if (so.niveau != rang)
@@ -425,6 +427,17 @@ namespace nkentseu {
 					Section(so, coupe, sec);
 					if (sec.Size() < 3)
 						continue;
+					if (so.genre == plan::NkPlanGenreBoite::NK_MARCHE || so.genre == plan::NkPlanGenreBoite::NK_COLONNE) {
+						float32 ex0 = 0.f, ey0 = 0.f, ex1 = 0.f, ey1 = 0.f;
+						for (nk_size k = 0; k < sec.Size(); ++k) {
+							const NkVec2 q = P(static_cast<double>(sec[k].x), static_cast<double>(sec[k].y));
+							ex0 = (k == 0 || q.x < ex0) ? q.x : ex0;
+							ey0 = (k == 0 || q.y < ey0) ? q.y : ey0;
+							ex1 = (k == 0 || q.x > ex1) ? q.x : ex1;
+							ey1 = (k == 0 || q.y > ey1) ? q.y : ey1;
+						}
+						escaliers.PushBack(NkRect{ex0, ey0, ex1 - ex0, ey1 - ey0});
+					}
 					const NkColor c = EstMur(so.genre) ? NkColor{44, 44, 44, 255}
 													   : (so.genre == plan::NkPlanGenreBoite::NK_VITRAGE ? NkColor{74, 134, 197, 255}
 																										  : (so.genre == plan::NkPlanGenreBoite::NK_MENUISERIE ? NkColor{139, 104, 74, 255}
@@ -437,6 +450,63 @@ namespace nkentseu {
 				NkVector<nk_int64> S;
 				plan::NkPlanSurfaces(e.doc, *n, S);
 				const float32 lh2 = p.Hauteur();
+				// (26/12) L'ÉTIQUETTE (nom, surface) NE SE POSE PLUS SUR L'ESCALIER DE LA PIÈCE : la flèche de l'escalier
+				// tournant couvrait « Tour » (capture du banc 15). Le bloc des deux lignes, centré en m, est comparé à
+				// l'enveloppe des marches et noyaux coupés qui tombent dans la pièce (« dans », en pixels) ; s'il la touche,
+				// il passe sous elle, ou au-dessus, pourvu qu'il reste dans la pièce ; sinon il reste au milieu. Une pièce
+				// sans escalier tournant garde son étiquette au milieu. Contre-épreuve : « etiquette_sur_escalier ».
+				e.etiquettes.Clear();
+				auto Coupe = [](const NkRect &a, const NkRect &b) {
+					return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+				};
+				auto Contient = [](const NkRect &a, const NkRect &b) {
+					return b.x >= a.x && b.y >= a.y && b.x + b.w <= a.x + a.w && b.y + b.h <= a.y + a.h;
+				};
+				auto Etiqueter = [&](const NkString &nom, const NkString &surface, const NkVec2 &m, const NkRect &dans) {
+					const float32 l1 = p.Largeur(nom.CStr()), l2 = p.Largeur(surface.CStr());
+					const float32 demi = (l1 > l2 ? l1 : l2) * 0.5f + 2.f;
+					auto Bloc = [&](float32 cy) { return NkRect{m.x - demi, cy - lh2 - 2.f, 2.f * demi, 2.f * lh2 + 5.f}; };
+					float32 cy = m.y;
+					bool deplacee = false;
+					bool aEnv = false;
+					NkRect env{0.f, 0.f, 0.f, 0.f};
+					for (nk_size k = 0; k < escaliers.Size(); ++k) {
+						if (!Coupe(escaliers[k], dans))
+							continue;
+						if (!aEnv) {
+							env = escaliers[k];
+							aEnv = true;
+							continue;
+						}
+						const float32 x1 = env.x + env.w > escaliers[k].x + escaliers[k].w ? env.x + env.w : escaliers[k].x + escaliers[k].w;
+						const float32 y1 = env.y + env.h > escaliers[k].y + escaliers[k].h ? env.y + env.h : escaliers[k].y + escaliers[k].h;
+						env.x = env.x < escaliers[k].x ? env.x : escaliers[k].x;
+						env.y = env.y < escaliers[k].y ? env.y : escaliers[k].y;
+						env.w = x1 - env.x;
+						env.h = y1 - env.y;
+					}
+					if (aEnv && !NkPlanAppEtiquetteSurEscalier() && Coupe(Bloc(cy), env)) {
+						const float32 dessous = env.y + env.h + lh2 + 4.f, dessus = env.y - lh2 - 5.f;
+						if (Contient(dans, Bloc(dessous))) {
+							cy = dessous;
+							deplacee = true;
+						} else if (Contient(dans, Bloc(dessus))) {
+							cy = dessus;
+							deplacee = true;
+						}
+					}
+					p.Texte(m.x, cy - lh2, nom, encre, 1);
+					p.Texte(m.x, cy + 1.f, surface, NkColor{10, 79, 87, 255}, 1);
+					const NkRect b = Bloc(cy);
+					NkPlanAppEtiquette et;
+					et.nom = nom;
+					et.x0 = b.x;
+					et.y0 = b.y;
+					et.x1 = b.x + b.w;
+					et.y1 = b.y + b.h;
+					et.deplacee = deplacee;
+					e.etiquettes.PushBack(et);
+				};
 				for (nk_size i = 0; i < n->pieces.Size(); ++i) {
 					const plan::NkPlanPiece &q = n->pieces[i];
 					if (q.muet || q.nom.Empty() || q.rects.Size() == 0)
@@ -451,9 +521,11 @@ namespace nkentseu {
 					const float32 largeurPiece = static_cast<float32>(static_cast<double>(2 * (r.x1 - r.x0)) * s);
 					if (largeurPiece < p.Largeur(q.nom.CStr()) * 0.6f)
 						continue; // illisible à cette échelle : on zoome
-					p.Texte(m.x, m.y - lh2, q.nom, encre, 1);
-					if (i < S.Size())
-						p.Texte(m.x, m.y + 1.f, plan::NkPlanQuartsFr(S[i]) + " m²", NkColor{10, 79, 87, 255}, 1);
+					// (26/12) par Etiqueter (l'escalier évité) ; avant :
+					//   p.Texte(m.x, m.y - lh2, q.nom, encre, 1);
+					//   if (i < S.Size())
+					//       p.Texte(m.x, m.y + 1.f, plan::NkPlanQuartsFr(S[i]) + " m²", NkColor{10, 79, 87, 255}, 1);
+					Etiqueter(q.nom, i < S.Size() ? plan::NkPlanQuartsFr(S[i]) + " m²" : NkString(), m, R(2 * r.x0, 2 * r.y0, 2 * r.x1, 2 * r.y1));
 				}
 				for (nk_size i = 0; i < salles.Size(); ++i) {
 					const plan::NkPlanForme &fo = n->formes[sallesRang[i]];
@@ -468,8 +540,18 @@ namespace nkentseu {
 					const NkVec2 m = P(sxm / nb, sym / nb);
 					const double a = plan::NkPlanAireDemi(salles[i]);
 					const nk_int64 q = plan::NkPlanArrondi((a < 0.0 ? -a : a) * static_cast<double>(plan::NK_PLAN_QUARTS_PAR_M2));
-					p.Texte(m.x, m.y - lh2, fo.nom, encre, 1);
-					p.Texte(m.x, m.y + 1.f, plan::NkPlanQuartsFr(q) + " m²", NkColor{10, 79, 87, 255}, 1);
+					// (26/12) par Etiqueter, dans l'enveloppe de la salle en pixels (l'escalier tournant évité) ; avant :
+					//   p.Texte(m.x, m.y - lh2, fo.nom, encre, 1);
+					//   p.Texte(m.x, m.y + 1.f, plan::NkPlanQuartsFr(q) + " m²", NkColor{10, 79, 87, 255}, 1);
+					float32 sx0 = m.x, sy0 = m.y, sx1 = m.x, sy1 = m.y;
+					for (nk_size k = 0; k < salles[i].Size(); ++k) {
+						const NkVec2 c = P(static_cast<double>(salles[i][k].x), static_cast<double>(salles[i][k].y));
+						sx0 = c.x < sx0 ? c.x : sx0;
+						sy0 = c.y < sy0 ? c.y : sy0;
+						sx1 = c.x > sx1 ? c.x : sx1;
+						sy1 = c.y > sy1 ? c.y : sy1;
+					}
+					Etiqueter(fo.nom, plan::NkPlanQuartsFr(q) + " m²", m, NkRect{sx0, sy0, sx1 - sx0, sy1 - sy0});
 				}
 				// (24/12) 3 bis. le mur sous la souris (surligné), et le mur tenu à sa place d'arrivée, avec le
 				// déplacement écrit à côté : rien ne change dans le document avant le relâchement
