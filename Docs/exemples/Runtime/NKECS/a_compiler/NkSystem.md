@@ -6,6 +6,17 @@ Déplacés le 24/12/2026 depuis `Kernel/Runtime/NKECS/src/NKECS/System/NkSystem.
 compilé : chaque bloc est un fragment, à vérifier avant usage (certains noms ont changé
 depuis). Les exemples compilés du module sont dans `Docs/exemples/Runtime/NKECS/`.
 
+**Compilés le 26/12/2026** : `Docs/exemples/Runtime/NKECS/ecs_systemes_ordre.cpp` (sortie dans `ecs_systemes_ordre.attendu`,
+zéro avertissement dans l'exemple, trois courses identiques, avec contre-épreuves). Corrections de la page d'après le vrai
+code : le groupe s'écrit `NkSystemGroup::NK_SystemGroup_Update` (et non `Update`) ; `NkScheduler::AddLambda` est une
+méthode de l'ordonnanceur (le `scheduler` de l'exemple 3 n'était pas déclaré) ; `NkWorld` et `NkScheduler` se créent sur le
+tas, l'ordonnanceur se prépare par `Init(monde)` et se ferme par `Shutdown(monde)` ; `Excludes<T>` n'est qu'une donnée
+de la description : il ne filtre aucune requête, c'est `Without<T>` qui exclut (le programme le prouve : 1 entité vue avec
+`Without`, 2 sans). **PIÈGE du code, constaté et NON corrigé (décision de conception)** : l'exemple 2 (`After<InputSystem>`)
+ne marche que si `InputSystem` est enregistré AVANT `MovementSystem`. Dans l'ordre inverse, la règle des conflits d'accès
+(« le premier enregistré passe d'abord ») et `After` se contredisent : l'ordonnanceur détecte un cycle et abandonne le
+groupe SANS RIEN DIRE, aucun des deux systèmes ne tourne (démontré dans le programme).
+
 ## Lignes 367 à 511 de l'en-tête
 
 ```cpp
