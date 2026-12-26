@@ -4,7 +4,9 @@ ordre d'exécution :
 avec After<InputSystem>, entrée enregistrée d'abord :
   1. InputSystem
   2. MovementApresEntree
-ordre inverse d'enregistrement (cycle) : systèmes exécutés :
+After<InputSystem>, mouvement enregistré avant l'entrée :
+  1. InputSystem
+  2. MovementApresEntree
 la gravité a fait baisser y de 4.905
 nom du système lambda : LambdaGravity
 entités traitées avec Without<Dead> : 1, entités vues sans filtre : 2

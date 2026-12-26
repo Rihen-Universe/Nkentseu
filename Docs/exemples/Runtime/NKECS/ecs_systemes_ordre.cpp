@@ -128,15 +128,15 @@ int main() {
 	AfficherOrdre("avec After<InputSystem>, entrée enregistrée d'abord");
 	s2->Shutdown(*monde);
 	delete s2;
-	// PIÈGE (voir la page) : enregistrés dans l'ordre inverse, les deux systèmes forment un CYCLE (l'écriture de
-	// Velocity par l'entrée impose « le mouvement d'abord » parce qu'il est enregistré le premier, After impose
-	// l'inverse) ; l'ordonnanceur abandonne le groupe sans rien dire : aucun des deux ne tourne.
+	// Enregistrés dans l'ordre inverse, ils tournent dans le même ordre : l'ordre explicite After l'emporte sur
+	// l'ordre d'enregistrement des conflits d'accès (corrigé le 26/12/2026 : avant, les deux se contredisaient, le
+	// groupe était abandonné en silence et aucun système ne tournait ; voir tests/test_ordonnanceur_after.cpp).
 	NkScheduler *s2b = new NkScheduler(1);
 	s2b->AddSystem<MovementApresEntree>();
 	s2b->AddSystem<InputSystem>();
 	s2b->Init(*monde);
 	s2b->Run(*monde, 1.f);
-	AfficherOrdre("ordre inverse d'enregistrement (cycle) : systèmes exécutés");
+	AfficherOrdre("After<InputSystem>, mouvement enregistré avant l'entrée");
 	s2b->Shutdown(*monde);
 	delete s2b;
 

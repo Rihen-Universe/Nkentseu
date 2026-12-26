@@ -12,10 +12,7 @@ code : le groupe s'écrit `NkSystemGroup::NK_SystemGroup_Update` (et non `Update
 méthode de l'ordonnanceur (le `scheduler` de l'exemple 3 n'était pas déclaré) ; `NkWorld` et `NkScheduler` se créent sur le
 tas, l'ordonnanceur se prépare par `Init(monde)` et se ferme par `Shutdown(monde)` ; `Excludes<T>` n'est qu'une donnée
 de la description : il ne filtre aucune requête, c'est `Without<T>` qui exclut (le programme le prouve : 1 entité vue avec
-`Without`, 2 sans). **PIÈGE du code, constaté et NON corrigé (décision de conception)** : l'exemple 2 (`After<InputSystem>`)
-ne marche que si `InputSystem` est enregistré AVANT `MovementSystem`. Dans l'ordre inverse, la règle des conflits d'accès
-(« le premier enregistré passe d'abord ») et `After` se contredisent : l'ordonnanceur détecte un cycle et abandonne le
-groupe SANS RIEN DIRE, aucun des deux systèmes ne tourne (démontré dans le programme).
+`Without`, 2 sans). **Défaut du code trouvé et CORRIGÉ le 26/12/2026** : l'exemple 2 (`After<InputSystem>`) ne marchait que si `InputSystem` était enregistré AVANT `MovementSystem` ; dans l'ordre inverse, l'ordre explicite et la règle des conflits d'accès (« le premier enregistré passe d'abord ») se contredisaient et l'ordonnanceur abandonnait le groupe SANS RIEN DIRE. Maintenant l'ordre explicite `After` l'emporte, quel que soit l'ordre d'enregistrement (le programme le montre), et un vrai cycle (A après B et B après A) écrit une erreur dans le journal et n'exécute pas les systèmes concernés (banc `tests/test_ordonnanceur_after.cpp`, cas 1 et 3 rouges avant, verts après).
 
 ## Lignes 367 à 511 de l'en-tête
 
