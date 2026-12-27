@@ -49,7 +49,7 @@ def _projet_exemple(module, source):
             defines(["_DEBUG", "DEBUG"])
 
 
-# ── Modules SANS ENTRÉE dans config/modules.jenga (24/12/2026, taim-5, accord de doc-code-2) ──────────────────
+# ── Modules SANS ENTRÉE dans config/modules.jenga (24/12/2026) ──────────────────
 # NKGraph est fait d'en-têtes purs, sans cible de construction : le registre ne le connaît pas, et
 # nkentseudependson(["NKGraph"]) s'arrêterait sur « module inconnu ». Ses exemples reçoivent son dossier
 # d'inclusion ; ses dépendances (NKContainers, NKCore, NKMemory, NKPlatform) sont déjà dans _BASE.
@@ -58,7 +58,7 @@ _SANS_REGISTRE = {
     "NKGraph": {"deps": [], "includes": ["%{wks.location}/Kernel/Runtime/NKGraph/src"]},
 }
 
-# ── Modules lus DIRECTEMENT par l'exemple, en plus de son module et de _BASE (25/12/2026, doc-code-2) ──────────
+# ── Modules lus DIRECTEMENT par l'exemple, en plus de son module et de _BASE (25/12/2026) ──────────
 # NkDocEx_NKAnima_marche inclut NKMath/NkFunctions.h lui-même : il lie NKMath sans compter sur une dépendance
 # transmise par NKAnima. Un autre cas s'ajoute ici, une ligne.
 _DEPS_EN_PLUS = {

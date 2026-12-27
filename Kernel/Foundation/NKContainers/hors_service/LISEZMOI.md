@@ -3,7 +3,7 @@
 AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 
 Rangés ici le 24/12/2026 pendant la refonte de la documentation, sans être modifiés, sur le modèle de
-`Kernel/Foundation/NKMemory/hors_service/` (décision de doc-code-2) : aucune unité de compilation ne les inclut, ils ne
+`Kernel/Foundation/NKMemory/hors_service/` : aucune unité de compilation ne les inclut, ils ne
 compilent pas seuls, et les outils de la documentation ne peuvent donc pas les analyser. Le ROADMAP.md du module les
 signalait déjà parmi les 3 en-têtes qui ne compilent pas seuls (le troisième, `NkBind.h`, compile dans le module et
 reste dans `src/`).
