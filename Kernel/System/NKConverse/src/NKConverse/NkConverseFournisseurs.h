@@ -104,7 +104,8 @@ namespace nkentseu::converse {
 			case NkGenreFournisseur::NK_OPENAI:
 				return "LM Studio (http://127.0.0.1:1234/v1), llama.cpp server (:8080/v1), vLLM (:8000/v1), ou un service en ligne.";
 			case NkGenreFournisseur::NK_ANTHROPIC:
-				return "La clé se saisit ici et se range HORS du dépôt ; l'invite part chez Anthropic.";
+				// (27/12/2026, aucune marque tierce dans nos phrases) avant : « ... ; l'invite part chez Anthropic. »
+				return "La clé se saisit ici et se range HORS du dépôt ; l'invite part chez ce service en ligne.";
 			case NkGenreFournisseur::NK_CLAUDE_CLI:
 				return "Le CLI « claude » déjà connecté (NKCode > Comptes) : aucune clé à saisir.";
 			case NkGenreFournisseur::NK_PROCESSUS:
