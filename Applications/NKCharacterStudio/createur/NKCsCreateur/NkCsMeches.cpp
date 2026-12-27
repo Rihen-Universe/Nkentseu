@@ -9,7 +9,7 @@
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
 #include "NKCore/Text/NkSnprintf.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKCsCreateur/NkCsMaillage.h"
 #include "NKCsCreateur/NkCsNattes.h"
 #include "NKFileSystem/NkFile.h"

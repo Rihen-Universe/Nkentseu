@@ -33,9 +33,9 @@ namespace nkentseu {
 				/// Fait pousser les meches sur le corps courant (rien si le style est « aucun »). Faux, avec le motif.
 				bool Pousser(const NkCsfMaillage &corps, char *pq, uint32 cap);
 				/// Lit la ligne « cheveux » du personnage (style aucun si elle manque).
-				void LireDepuis(const geometry::NkGeoPersonnage &p, char *pq, uint32 cap);
+				void LireDepuis(const geometry::NkGeoCharacter &p, char *pq, uint32 cap);
 				/// Ecrit (ou retire) la ligne « cheveux » dans les lignes gardees du personnage.
-				void EcrireDans(geometry::NkGeoPersonnage &p) const;
+				void EcrireDans(geometry::NkGeoCharacter &p) const;
 
 				uint32 style = 0u;
 				NkCsCoiffure coiffure;		///< les reglages du style, longueur et couleurs compris

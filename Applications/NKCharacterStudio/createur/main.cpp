@@ -11,7 +11,7 @@
 //   NKCsCreateur --cartes <corps.obj> <meches.nkmeches> <sortie.obj> [nombre de cartes] [coiffure.nkcoiffure]   (lot 2, 25/12)
 // Voir createur/README.md.
 // -----------------------------------------------------------------------------
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKCsCreateur/NkCsApercu.h"
 #include "NKCsCreateur/NkCsCartes.h"
 #include "NKCsCreateur/NkCsMeches.h"

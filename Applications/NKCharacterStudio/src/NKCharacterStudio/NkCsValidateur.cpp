@@ -3682,7 +3682,7 @@ namespace nkentseu {
 				rhoTissu = math::NkSqrt(Len2(d35));
 			}
 			if (tissu)
-				NkPrintfSortie("RIGTISSU actif=1 rho=%.4f\n", rhoTissu);
+				NkPrintfOutput("RIGTISSU actif=1 rho=%.4f\n", rhoTissu);
 			// (24/12, addendum_avb1) NK_CS_RIG_TORSION_AVANTBRAS_COUDE=0 : lowerarm01 n'est pas lie (le calcul d'exe54)
 			bool lienCoude = true;
 			if (const char *e = env::GetEnvVar("NK_CS_RIG_TORSION_AVANTBRAS_COUDE"))
@@ -4360,7 +4360,7 @@ namespace nkentseu {
 					}
 					float64 lamMin = 1.0, lamMax = 1.0;
 					const uint32 nTissu = AppliquerTissu(repos, alphaTissu, axe, tete, rhoTissu, pose, lamMin, lamMax);
-					NkPrintfSortie("RIGTISSU %s sommets=%u lambda=%.4f..%.4f rho=%.4f\n", ps.nom, nTissu, lamMin, lamMax, rhoTissu);
+					NkPrintfOutput("RIGTISSU %s sommets=%u lambda=%.4f..%.4f rho=%.4f\n", ps.nom, nTissu, lamMin, lamMax, rhoTissu);
 				}
 				// (07/12, nkcharacter-modele-12) les formes correctrices de l'epaule et de l'aisselle, apres le skinning
 				float64 wcCote[2] = {0.0, 0.0};

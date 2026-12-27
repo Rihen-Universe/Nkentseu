@@ -7,7 +7,7 @@
 #include "NKCsFenetre/NkCsfPanneaux.h"
 
 #include "NKCore/Text/NkSnprintf.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKMath/NkFunctions.h"
 
 namespace nkentseu {
@@ -95,12 +95,12 @@ namespace nkentseu {
 			const float32 t = math::NkTan(0.5f * kChampVertical);
 			if (mode == 1) {
 				// le visage : 32 cm de haut, centre 13 cm sous le sommet
-				mCible = math::NkVec3f(cx, NK_GuiKey_M.bmax.y - 0.13f, cz);
+				mCible = math::NkVec3f(cx, M.bmax.y - 0.13f, cz);
 				mDist = 0.5f * 0.32f / t;
 				mLacet = 0.25f;
 				mTangage = 0.02f;
 			} else {
-				mCible = math::NkVec3f(cx, NK_GuiKey_M.bmin.y + 0.5f * h, cz);
+				mCible = math::NkVec3f(cx, M.bmin.y + 0.5f * h, cz);
 				mDist = 0.5f * h * 1.12f / t;
 				mLacet = mode == 2 ? 0.5f * kPi : 0.35f;
 				mTangage = 0.05f;
@@ -282,8 +282,8 @@ namespace nkentseu {
 			float32 zmin = 1e30f, zmax = 0.f;
 			for (usize t = 0u; t + 2u < M.tri.Size(); t += 3u) {
 				const uint32 ia = M.tri[t], ib = M.tri[t + 1u], ic = M.tri[t + 2u];
-				const NkVec2 &A = mPts[ia], &NK_GuiKey_B = mPts[ib], &NK_GuiKey_C = mPts[ic];
-				const float32 aire = (NK_GuiKey_B.x - NK_GuiKey_A.x) * (NK_GuiKey_C.y - NK_GuiKey_A.y) - (NK_GuiKey_B.y - NK_GuiKey_A.y) * (NK_GuiKey_C.x - NK_GuiKey_A.x);
+				const NkVec2 &A = mPts[ia], &B = mPts[ib], &C = mPts[ic];
+				const float32 aire = (B.x - A.x) * (C.y - A.y) - (B.y - A.y) * (C.x - A.x);
 				if (aire >= 0.f) // face de dos (l'ecran a son y vers le bas : le sens direct des OBJ donne une aire negative)
 					continue;
 				const float32 z = (mProf[ia] + mProf[ib] + mProf[ic]) * (1.f / 3.f);
@@ -305,7 +305,7 @@ namespace nkentseu {
 			for (uint32 k = 0u; k < nt; ++k) {
 				const uint32 t = mTmp[k];
 				const float32 z = (t & kRuban) != 0u ? mProfRuban[t & ~kRuban]
-													 : (mProf[NK_GuiKey_M.tri[t]] + mProf[NK_GuiKey_M.tri[t + 1u]] + mProf[NK_GuiKey_M.tri[t + 2u]]) * (1.f / 3.f);
+													 : (mProf[M.tri[t]] + mProf[M.tri[t + 1u]] + mProf[M.tri[t + 2u]]) * (1.f / 3.f);
 				// la plus lointaine d'abord : grande profondeur -> petite cle
 				mCles[k] = (uint16)((zmax - z) / et * 65535.f);
 			}
@@ -342,9 +342,9 @@ namespace nkentseu {
 					mIdx[o++] = b + 2u;
 					mIdx[o++] = b + 3u;
 				} else {
-					mIdx[o++] = NK_GuiKey_M.tri[t];
-					mIdx[o++] = NK_GuiKey_M.tri[t + 1u];
-					mIdx[o++] = NK_GuiKey_M.tri[t + 2u];
+					mIdx[o++] = M.tri[t];
+					mIdx[o++] = M.tri[t + 1u];
+					mIdx[o++] = M.tri[t + 2u];
 				}
 			}
 			trianglesPeints = ntCorps;
@@ -435,7 +435,7 @@ namespace nkentseu {
 			}
 			char info[160];
 			// (24/12) la taille et la masse estimee (volume x 980 kg/m3), au-dessus de la ligne technique
-			NkSnprintf(info, sizeof(info), "Taille %.2f m   Masse estimée %.0f kg", (float64)mP->maillage.size,
+			NkSnprintf(info, sizeof(info), "Taille %.2f m   Masse estimée %.0f kg", (float64)mP->maillage.taille,
 					   (float64)(mP->maillage.volume * 980.f));
 			nkgui::TextAt(ctx, NkVec2{a.x + 12.f, a.y + a.h - 64.f}, info);
 			// (24/12) les cheveux : meches calculees (le .nkmeches les garde toutes) et rubans dessines
@@ -479,7 +479,7 @@ namespace nkentseu {
 			const float32 piste = r.w * 0.55f > 40.f ? r.w * 0.55f : 40.f;
 			if (part < 0.f) {
 				const float32 v = mP->valeurs[(usize)i];
-				part = prm.mx > prm.mn ? (v - prm.mn) / (prm.mx - prm.mn) : 0.f;
+				part = prm.maxValue > prm.minValue ? (v - prm.minValue) / (prm.maxValue - prm.minValue) : 0.f;
 				part = part < 0.f ? 0.f : (part > 1.f ? 1.f : part);
 			}
 			x = r.x + part * piste;
@@ -542,7 +542,7 @@ namespace nkentseu {
 					char nom[64];
 					NomLisible(prm.id, nom, sizeof(nom));
 					float32 v = mP->valeurs[i];
-					if (nkgui::SliderFloat(ctx, nom, v, prm.mn, prm.mx)) {
+					if (nkgui::SliderFloat(ctx, nom, v, prm.minValue, prm.maxValue)) {
 						if (v != mP->valeurs[i]) {
 							mP->valeurs[i] = v;
 							sale = true;
@@ -593,7 +593,7 @@ namespace nkentseu {
 				if (nkgui::SliderFloat(ctx, regl[k].nom, v, regl[k].mn, regl[k].mx) && v != *regl[k].v) {
 					*regl[k].v = v;
 					cheveux->sale = true;
-					NkPrintfSortie("[fenetre] cheveux %u = %.6f\n", k, (float64)v);
+					NkPrintfOutput("[fenetre] cheveux %u = %.6f\n", k, (float64)v);
 				}
 				mRectCheveux[k] = ctx.layout.prevItem;
 			}

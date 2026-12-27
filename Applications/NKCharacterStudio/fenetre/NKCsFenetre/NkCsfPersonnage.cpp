@@ -7,7 +7,7 @@
 #include "NKCsFenetre/NkCsfPersonnage.h"
 
 #include "NKCore/Text/NkSnprintf.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKMath/NkFunctions.h"
 #include "NKPlatform/NkEnv.h"
@@ -68,9 +68,9 @@ namespace nkentseu {
 			if (!geometry::NkGeoReadDefinitions(td.Data(), td.Length(), d, pq, cap))
 				return false;
 			// chaque valeur doit nommer un parametre (une faute de frappe ne passe pas en silence, comme --visage)
-			for (usize i = 0u; i < p.valeurs.Size(); ++i)
-				if (geometry::NkGeoParameterIndex(d, p.valeurs[i].id) < 0) {
-					NkSnprintf(pq, cap, "parametre inconnu : %s", p.valeurs[i].id);
+			for (usize i = 0u; i < p.values.Size(); ++i)
+				if (geometry::NkGeoParameterIndex(d, p.values[i].id) < 0) {
+					NkSnprintf(pq, cap, "parametre inconnu : %s", p.values[i].id);
 					return false;
 				}
 			// la base : NK_CS_DONNEES_MH la remplace (une autre machine), sinon celle du .nkchar
@@ -108,7 +108,7 @@ namespace nkentseu {
 			defs = d;
 			valeurs.Clear();
 			for (usize i = 0u; i < defs.params.Size(); ++i)
-				valeurs.PushBack(geometry::NkGeoValueOf(perso, defs.params[i].id, defs.params[i].defaut));
+				valeurs.PushBack(geometry::NkGeoValueOf(perso, defs.params[i].id, defs.params[i].defaultValue));
 			chemin = NkString(fichier);
 			pret = true;
 			return Construire(pq, cap);
@@ -120,15 +120,15 @@ namespace nkentseu {
 				return false;
 			}
 			geometry::NkGeoCharacter p = perso;
-			p.valeurs.Clear();
+			p.values.Clear();
 			// une valeur egale au defaut ne pilote rien : elle n'est pas ecrite (le fichier reste court et lisible)
 			for (usize i = 0u; i < defs.params.Size(); ++i) {
-				if (valeurs[i] == defs.params[i].defaut)
+				if (valeurs[i] == defs.params[i].defaultValue)
 					continue;
 				geometry::NkGeoValue v;
 				Copier(v.id, sizeof(v.id), defs.params[i].id);
 				v.v = valeurs[i];
-				p.valeurs.PushBack(v);
+				p.values.PushBack(v);
 			}
 			NkString t;
 			geometry::NkGeoWriteNkchar(p, t);
@@ -145,7 +145,7 @@ namespace nkentseu {
 
 		void NkCsfPersonnage::Reinitialiser() {
 			for (usize i = 0u; i < defs.params.Size(); ++i)
-				valeurs[i] = defs.params[i].defaut;
+				valeurs[i] = defs.params[i].defaultValue;
 		}
 
 		bool NkCsfPersonnage::Construire(char *pq, uint32 cap) {
@@ -171,13 +171,13 @@ namespace nkentseu {
 			for (usize c = 0u; c < cmd.Size(); ++c) {
 				bool estMacro = false;
 				for (uint32 k = 0u; k < avatar::kNkAvMhMacros; ++k)
-					if (Egal(cmd[c].cible, avatar::NkAvMhNomMacro(k))) {
+					if (Egal(cmd[c].target, avatar::NkAvMhNomMacro(k))) {
 						r.macro[k] += cmd[c].v[0];
 						estMacro = true;
 					}
 				if (!estMacro) {
 					avatar::NkAvMhModif m;
-					Copier(m.nom, sizeof(m.nom), cmd[c].cible);
+					Copier(m.nom, sizeof(m.nom), cmd[c].target);
 					m.v = cmd[c].v[0];
 					r.cibles.PushBack(m);
 				}

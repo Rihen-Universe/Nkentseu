@@ -30,7 +30,7 @@
 #include "NKEditorKit/NkEditorKit.h"
 #include "NKEditorKit/NkEditorScriptEvenements.h"
 #include "NKCore/Text/NkSnprintf.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKCsFenetre/NkCsfPanneaux.h"
 #include "NKCsFenetre/NkCsfPersonnage.h"
 #include "NKFileSystem/NkDirectory.h"
@@ -123,7 +123,7 @@ namespace {
 		if (E.perso.Ouvrir(chemin, pq, sizeof(pq))) {
 			NkSnprintf(l, sizeof(l), "ouvert %s : %u parametres, %u sommets, empreinte %016llx, taille %.3f m, masse %.1f kg",
 					   chemin, E.perso.NbParametres(), (uint32)E.perso.maillage.p.Size(),
-					   (unsigned long long)E.perso.maillage.empreinte, (float64)E.perso.maillage.size,
+					   (unsigned long long)E.perso.maillage.empreinte, (float64)E.perso.maillage.taille,
 					   (float64)(E.perso.maillage.volume * 980.f));
 			if (E.vue)
 				E.vue->Cadrer(0);
@@ -192,10 +192,10 @@ namespace {
 	void CmdEnregistrer(void *u) {
 		Etat &E = *(Etat *)u;
 		// le fichier livre avec le studio ne s'ecrase pas : la premiere sauvegarde demande un nom
-		if (E.perso.path.Empty() || Egal(E.perso.path.CStr(), studio::NkCsfPersonnage::kDefaut))
+		if (E.perso.chemin.Empty() || Egal(E.perso.chemin.CStr(), studio::NkCsfPersonnage::kDefaut))
 			OuvrirBoite(E, 2);
 		else
-			EnregistrerSous(E, E.perso.path.CStr());
+			EnregistrerSous(E, E.perso.chemin.CStr());
 	}
 	void CmdEnregistrerSous(void *u) {
 		OuvrirBoite(*(Etat *)u, 2);
@@ -247,7 +247,7 @@ namespace {
 			const float32 i = Egal(nom, "vue_corps") ? 0.f : (Egal(nom, "vue_visage") ? 1.f : 2.f);
 			x = z.x + 10.f + 78.f * i + 36.f;
 			y = z.y + 22.f;
-			NkPrintfSortie("[fenetre] point @%s -> (%.1f, %.1f)\n", nom, (float64)x, (float64)y);
+			NkPrintfOutput("[fenetre] point @%s -> (%.1f, %.1f)\n", nom, (float64)x, (float64)y);
 			return true;
 		}
 		if (gEtat->vue && (Egal(nom, "vue") || Egal(nom, "vue_d"))) {
@@ -304,7 +304,7 @@ namespace {
 				ok = gEtat->reglages->PointCheveux(id, part, x, y);
 			}
 			if (ok)
-				NkPrintfSortie("[fenetre] point @%s -> (%.1f, %.1f)\n", nom, (float64)x, (float64)y);
+				NkPrintfOutput("[fenetre] point @%s -> (%.1f, %.1f)\n", nom, (float64)x, (float64)y);
 			return ok;
 		}
 		return false;
@@ -321,7 +321,7 @@ namespace {
 			if (E.perso.Construire(pq, sizeof(pq)))
 				NkSnprintf(l, sizeof(l), "reconstruit v%u empreinte %016llx en %.1f ms (%u formes dosees), taille %.3f m, masse %.1f kg",
 						   E.perso.version, (unsigned long long)E.perso.maillage.empreinte, (float64)E.perso.dureeMs,
-						   E.perso.bilan.dosees, (float64)E.perso.maillage.size, (float64)(E.perso.maillage.volume * 980.f));
+						   E.perso.bilan.dosees, (float64)E.perso.maillage.taille, (float64)(E.perso.maillage.volume * 980.f));
 			else
 				NkSnprintf(l, sizeof(l), "ECHEC de la reconstruction : %s", pq);
 			Dire(E, l);
@@ -355,7 +355,7 @@ namespace {
 		// le banc verifie que les sommets restent sous la capacite des tampons de NKCanvas (C10)
 		if (E.vue && E.vue->segmentsPeints != E.segmentsDits) {
 			E.segmentsDits = E.vue->segmentsPeints;
-			NkPrintfSortie("[fenetre] image %d : vue : %u segments dessines, %u sommets du corps\n", E.image,
+			NkPrintfOutput("[fenetre] image %d : vue : %u segments dessines, %u sommets du corps\n", E.image,
 						   E.vue->segmentsPeints, (uint32)E.perso.maillage.p.Size());
 		}
 		static NkEditorScriptEvenements sScript;

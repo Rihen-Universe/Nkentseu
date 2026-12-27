@@ -5,7 +5,7 @@
 // Lancer la fenetre du studio depuis l'outil en ligne de commande : voir NkCsLancerFenetre.h.
 // -----------------------------------------------------------------------------
 #include "NKCharacterStudio/NkCsLancerFenetre.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKPlatform/NkPlatformDetect.h"
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)

@@ -8,7 +8,7 @@
 #include "NKCsFenetre/NkCsfCheveux.h"
 #include "NKCsCreateur/NkCsMaillage.h"
 #include "NKCore/Text/NkSnprintf.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKGeometry/NkGeoTexte.h"
 #include "NKTime/NkChrono.h"
 
@@ -111,16 +111,16 @@ namespace nkentseu {
 			return true;
 		}
 
-		void NkCsfCheveux::LireDepuis(const geometry::NkGeoPersonnage &p, char *pq, uint32 cap) {
+		void NkCsfCheveux::LireDepuis(const geometry::NkGeoCharacter &p, char *pq, uint32 cap) {
 			style = 0u;
 			coiffure = NkCsCoiffure();
 			meches = NkCsMechesCalculees();
 			sale = false;
-			for (usize i = 0u; i < p.inconnues.Size(); ++i) {
-				const char *l = p.inconnues[i].CStr();
+			for (usize i = 0u; i < p.unknownLines.Size(); ++i) {
+				const char *l = p.unknownLines[i].CStr();
 				if (!l || !LigneCheveux(l))
 					continue;
-				geometry::text::Lines L(l, p.inconnues[i].Length());
+				geometry::text::Lines L(l, p.unknownLines[i].Length());
 				char j[geometry::text::kTokens][geometry::text::kTokenSize];
 				uint32 nj = 0u;
 				if (!L.Next(j, nj) || nj < 2u)
@@ -148,14 +148,14 @@ namespace nkentseu {
 			++version;
 		}
 
-		void NkCsfCheveux::EcrireDans(geometry::NkGeoPersonnage &p) const {
+		void NkCsfCheveux::EcrireDans(geometry::NkGeoCharacter &p) const {
 			// la ligne d'avant est retiree (au plus une ligne « cheveux » dans le fichier)
 			NkVector<NkString> gardees;
-			for (usize i = 0u; i < p.inconnues.Size(); ++i) {
-				const char *l = p.inconnues[i].CStr();
+			for (usize i = 0u; i < p.unknownLines.Size(); ++i) {
+				const char *l = p.unknownLines[i].CStr();
 				if (l && LigneCheveux(l))
 					continue;
-				gardees.PushBack(p.inconnues[i]);
+				gardees.PushBack(p.unknownLines[i]);
 			}
 			if (style != 0u) {
 				char l[200];
@@ -163,7 +163,7 @@ namespace nkentseu {
 						   (float64)coiffure.longueur, (float64)coiffure.eumelanine, (float64)coiffure.pheomelanine);
 				gardees.PushBack(NkString(l));
 			}
-			p.inconnues = gardees;
+			p.unknownLines = gardees;
 		}
 
 	} // namespace studio
