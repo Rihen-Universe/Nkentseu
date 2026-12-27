@@ -50,7 +50,7 @@ ne sont pas décorés. `NkGuiExport.h` inclut `NkGuiApi.h` et porte en plus le r
 ## Le piège de X11 sous Linux
 
 Sous Linux, `<X11/X.h>` fait `#define None 0L`, alors que NKGui déclarait `None` dans plusieurs énumérations
-(`NkGuiButtonFlags::None`, `NkGuiInteract::None`, `NkGuiEdge::None`… ; depuis le renommage de décembre 2026, ces
+(`NkGuiButtonFlags::NK_GuiButtonFlags_None`, `NkGuiInteract::NK_GuiInteract_None`, `NkGuiEdge::NK_GuiEdge_None`… ; depuis le renommage de décembre 2026, ces
 valeurs s'appellent `NK_GuiButtonFlags_None` et suivantes, que la macro ne touche plus). NKWindow tire X11, et le compilateur disait alors
 « expected identifier » sur des lignes justes, loin de la vraie cause : avant le 1er septembre 2026 (mesure sous WSL2),
 NKGui n'avait jamais compilé sous Linux.

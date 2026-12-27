@@ -11,7 +11,7 @@ cles: noge rendu brume brouillard horizon lumière indirecte voxel dorsal vulkan
 ## À quoi il sert
 
 Noge ne dessine rien lui-même : il crée le renderer de NKRenderer (le même que NKCraft) et le RÈGLE. Tous ces réglages
-vivent dans un seul fichier, `Noge/Rendu/NkRenduNoge.h` : la configuration de création (`NkConfigRenduNoge`), ce qui se
+vivent dans un seul fichier, `Noge/Rendu/NkNogeRender.h` : la configuration de création (`NkConfigRenduNoge`), ce qui se
 règle après la création (`NkAppliquerRenduNoge`) et ce qui se règle à chaque image d'après la caméra
 (`NkRenduNogeParImage`, appelé par `NkRenderSystem`).
 
@@ -27,7 +27,7 @@ confiance gardée quand l'historique est sûr (2048) et l'image courante filtré
 clignotement baisse d'environ 28 %, et presque tout vient du feuillage. Le prix : une image un peu plus douce.
 
 Pour revenir au TAA d'avant, pose `NK_TAA_VARIANTE=0`. Si tu poses toi-même `NK_TAA_VARIANTE`, ta valeur l'emporte.
-Une application créée avec `renduRealiste = false` (comme PV3DE) ne voit jamais cette variante.
+Une application créée avec `realisticRender = false` (comme PV3DE) ne voit jamais cette variante.
 
 Ce qui clignote encore, mesuré le 02/12/2026 sur le travelling de l'île (`--banc=mouvement`, jugé contre une
 référence suréchantillonnée deux fois et un masque du feuillage) : caméra immobile, rien ne bouge (0,06 / 255) ; en
@@ -76,7 +76,7 @@ C'est le même brouillard que celui de NKCraft : un seul chemin dans NKRenderer 
 NKCraft propose trois lois dans son panneau Brouillard : linéaire (début, fin), exponentielle (densité), et
 « Exponentiel, couleur de l'horizon du ciel », qui est celle de Noge. La loi par défaut de NKCraft reste la linéaire.
 
-PV3DE ne prend pas la brume : il crée Noge avec l'ancien rendu (`renduRealiste = false`), qui n'écrit aucun réglage.
+PV3DE ne prend pas la brume : il crée Noge avec l'ancien rendu (`realisticRender = false`), qui n'écrit aucun réglage.
 
 ## La lumière indirecte (essai)
 
@@ -96,7 +96,7 @@ centre, au prorata de son volume. La forme par défaut reste la boîte, au bit p
 
 {{exemple:Runtime/NKRenderer/couronne_voxel}}
 
-L'île le fait pour ses arbres (`CouronneGI`, `NK_ILE_GI_COURONNE_FORME=boite` rend la boîte d'avant) ; le banc
+L'île le fait pour ses arbres (`GICrown`, `NK_ILE_GI_COURONNE_FORME=boite` rend la boîte d'avant) ; le banc
 `NkIleDemo --banc=couronnes` juge la forme, la voxelisation (`NkVoxelAOSystem::VoxeliserOccludeur`, le chemin même de
 `Build`) et les entrées abîmées, sans GPU.
 
@@ -122,13 +122,13 @@ La règle qui vaut pour tout ce que le PBR dessine, et pas seulement vu d'en hau
 `(p1 - p0) x (p2 - p0)` d'un triangle est OPPOSÉ à la normale de ses sommets. Trois autres géométries de l'île la
 violaient et sont remises à l'endroit par Noge au moment où il les reçoit :
 
-- la mer (`NkWaterSystem::Paver`) : la grille projetée de NKVFX écrit l'ordre des manuels ;
-- les fruits des arbres cuits (`NkArbreCuitFichier::OrienterPbr`, appelée au chargement) : chaque triangle de bois ou
+- la mer (`NkWaterSystem::Pave`) : la grille projetée de NKVFX écrit l'ordre des manuels ;
+- les fruits des arbres cuits (`NkBakedTreeFile::OrientPbr`, appelée au chargement) : chaque triangle de bois ou
   de fruit est orienté selon ses normales.
 
 Le mobilier (des `.glb`) était le troisième cas. Depuis le 02/12/2026, c'est le chargeur glTF lui-même
 (`renderer::LoadGLTF`) qui rend l'enroulement de NKRenderer : il échange les deux derniers indices de chaque triangle
-au chargement, sans toucher aux sommets ni aux normales. `NkMobilier::Charger` ne retourne donc plus rien, et
+au chargement, sans toucher aux sommets ni aux normales. `NkFurniture::Load` ne retourne donc plus rien, et
 l'import de NKCraft non plus pour `.gltf` et `.glb`. Tout `.glb` que tu charges par `LoadGLTF` arrive à l'endroit :
 ne le retourne pas une seconde fois, il reviendrait sombre.
 

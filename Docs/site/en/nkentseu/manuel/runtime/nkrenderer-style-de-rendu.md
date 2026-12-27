@@ -34,9 +34,9 @@ colour keeps its hue). **Saturation** moves each channel towards or away from th
 
 ```cpp fragment
 renderer::NkPostConfig pp = rendu->GetConfig().postProcess;
-pp.styleRendu = renderer::NkStyleRendu::NK_STYLE_RENDU_DESSINE;      // or _REALISTE, _PERSONNALISE
+pp.styleRendu = renderer::NkStyleRendu::NK_StyleRendu_Dessine;      // or _REALISTE, _PERSONNALISE
 // for the Custom style:
-pp.courbe     = renderer::NkOperateurTons::NK_COURBE_NEUTRE;         // _ACES, _REINHARD, _AUCUNE
+pp.courbe     = renderer::NkOperateurTons::NK_OperateurTons_Neutre;         // _ACES, _REINHARD, _AUCUNE
 pp.exposure   = 1.3f;
 pp.contrast   = 1.15f;
 pp.saturation = 1.2f;
@@ -51,7 +51,7 @@ end of the chain (`pp_tonemap`), it never erases a stored setting.
 In a realistic scene, a drawn character or tree can keep its exact palette:
 
 ```cpp fragment
-NkMaterial *tree = NkMaterial::Create(materials, NkMaterialType::NK_TOON);
+NkMaterial *tree = NkMaterial::Create(materials, NkMaterialType::NK_MaterialType_Toon);
 tree->SetToonPalette(thresholds, colours, 4);
 tree->SetCouleursExactes(true);   // its flat colours come out as they are, the rest of the image keeps ACES
 ```

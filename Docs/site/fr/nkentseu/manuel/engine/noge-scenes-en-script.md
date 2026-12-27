@@ -83,7 +83,7 @@ hotePython.LierScenes(&scenes);
 ecs::CSharpInternals::NkCS_LierScenes(&scenes);
 ```
 
-`NkScenesGestionnaire` (`Noge/ECS/Scripting/NkScenesGestionnaire.h`) traduit les demandes vers
+`NkScenesGestionnaire` (`Noge/ECS/Scripting/NkScenesManager.h`) traduit les demandes vers
 `NkSceneManager::RequestLoad` et `RequestReload`. Les scènes doivent avoir été enregistrées avec `RegisterScene`.
 
 ## Quand c'est refusé, c'est dit

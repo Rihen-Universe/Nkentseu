@@ -11,7 +11,7 @@ cles: noge rendering haze fog horizon indirect light voxel backend vulkan opengl
 ## What it is for
 
 Noge draws nothing by itself: it creates the NKRenderer renderer (the same one NKCraft uses) and SETS IT UP. All these
-settings live in one file, `Noge/Rendu/NkRenduNoge.h`: the creation configuration (`NkConfigRenduNoge`), what is set
+settings live in one file, `Noge/Rendu/NkNogeRender.h`: the creation configuration (`NkConfigRenduNoge`), what is set
 after creation (`NkAppliquerRenduNoge`) and what is set every frame from the camera (`NkRenduNogeParImage`, called by
 `NkRenderSystem`).
 
@@ -27,7 +27,7 @@ the history is safe (2048) and a filtered current frame (4096). On the island tr
 almost all of it on foliage. The cost: a slightly softer image.
 
 To get the previous TAA back, set `NK_TAA_VARIANTE=0`. If you set `NK_TAA_VARIANTE` yourself, your value wins. An
-application created with `renduRealiste = false` (such as PV3DE) never sees this variant.
+application created with `realisticRender = false` (such as PV3DE) never sees this variant.
 
 What still flickers, measured on 02/12/2026 on the island travelling shot (`--banc=mouvement`, judged against a
 reference supersampled twice and a foliage mask): with the camera still, nothing moves (0.06 / 255); in motion, the
@@ -73,7 +73,7 @@ It is the same fog as NKCraft's: a single path in NKRenderer (`NkSceneContext`, 
 laws in its Fog panel: linear (start, end), exponential (density), and "Exponential, horizon sky colour", which is
 Noge's. NKCraft's default law stays linear.
 
-PV3DE does not take the haze: it creates Noge with the old renderer (`renduRealiste = false`), which writes no setting.
+PV3DE does not take the haze: it creates Noge with the old renderer (`realisticRender = false`), which writes no setting.
 
 ## Indirect light (trial)
 
@@ -93,7 +93,7 @@ volume. The default shape stays the box, bit for bit.
 
 {{exemple:Runtime/NKRenderer/couronne_voxel}}
 
-The island does it for its trees (`CouronneGI`; `NK_ILE_GI_COURONNE_FORME=boite` gives back the old box); the bench
+The island does it for its trees (`GICrown`; `NK_ILE_GI_COURONNE_FORME=boite` gives back the old box); the bench
 `NkIleDemo --banc=couronnes` judges the shape, the voxelisation (`NkVoxelAOSystem::VoxeliserOccludeur`, the very path of
 `Build`) and damaged inputs, without a GPU.
 
@@ -118,13 +118,13 @@ The rule holds for everything the PBR draws, not only seen from above: a triangl
 OPPOSITE to the normal of its vertices. Three other island geometries broke it, and Noge now puts them right when it
 receives them:
 
-- the sea (`NkWaterSystem::Paver`): the NKVFX projected grid writes the textbook order;
-- the fruits of the baked trees (`NkArbreCuitFichier::OrienterPbr`, called on loading): every wood or fruit triangle is
+- the sea (`NkWaterSystem::Pave`): the NKVFX projected grid writes the textbook order;
+- the fruits of the baked trees (`NkBakedTreeFile::OrientPbr`, called on loading): every wood or fruit triangle is
   oriented by its normals.
 
 The street furniture (`.glb` files) was the third case. Since 02/12/2026 the glTF loader itself (`renderer::LoadGLTF`)
 returns the NKRenderer winding: it swaps the last two indices of every triangle on loading, without touching vertices
-or normals. `NkMobilier::Charger` no longer flips anything, and neither does the NKCraft import for `.gltf` and `.glb`.
+or normals. `NkFurniture::Load` no longer flips anything, and neither does the NKCraft import for `.gltf` and `.glb`.
 Every `.glb` you load through `LoadGLTF` arrives the right way: do not flip it a second time, it would come back dark.
 
 Foliage is not affected: its shader turns the normal toward the eye. The bench checks these too (the sea, the 18

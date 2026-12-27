@@ -82,7 +82,7 @@ pythonHost.LierScenes(&scenes);
 ecs::CSharpInternals::NkCS_LierScenes(&scenes);
 ```
 
-`NkScenesGestionnaire` (`Noge/ECS/Scripting/NkScenesGestionnaire.h`) turns the requests into
+`NkScenesGestionnaire` (`Noge/ECS/Scripting/NkScenesManager.h`) turns the requests into
 `NkSceneManager::RequestLoad` and `RequestReload`. The scenes must have been registered with `RegisterScene`.
 
 ## A refusal is always explained

@@ -35,9 +35,9 @@ luminance (0 : niveaux de gris).
 
 ```cpp fragment
 renderer::NkPostConfig pp = rendu->GetConfig().postProcess;
-pp.styleRendu = renderer::NkStyleRendu::NK_STYLE_RENDU_DESSINE;      // ou _REALISTE, _PERSONNALISE
+pp.styleRendu = renderer::NkStyleRendu::NK_StyleRendu_Dessine;      // ou _REALISTE, _PERSONNALISE
 // pour le Personnalisé :
-pp.courbe     = renderer::NkOperateurTons::NK_COURBE_NEUTRE;         // _ACES, _REINHARD, _AUCUNE
+pp.courbe     = renderer::NkOperateurTons::NK_OperateurTons_Neutre;         // _ACES, _REINHARD, _AUCUNE
 pp.exposure   = 1.3f;
 pp.contrast   = 1.15f;
 pp.saturation = 1.2f;
@@ -52,7 +52,7 @@ seulement de la fin de la chaîne (`pp_tonemap`), il n'efface aucun réglage enr
 Dans une scène réaliste, un personnage ou un arbre dessiné peut garder sa palette exacte :
 
 ```cpp fragment
-NkMaterial *arbre = NkMaterial::Create(materiaux, NkMaterialType::NK_TOON);
+NkMaterial *arbre = NkMaterial::Create(materiaux, NkMaterialType::NK_MaterialType_Toon);
 arbre->SetToonPalette(seuils, couleurs, 4);
 arbre->SetCouleursExactes(true);   // ses aplats sortent tels quels, le reste de l'image garde ACES
 ```

@@ -504,7 +504,7 @@
   "nkentseu::unkeny::NkUiPolicesTailles::nombre|8c90573db2": "occupied ranks",
   "nkentseu::unkeny::NkUiPolicesTailles::constructions|ffd0819c05": "fonts built since creation (or the last clearing)",
   "nkentseu::unkeny::NkUiPolicesTailles::envoisRates|27f2432d49": "atlases that `televerser` could not upload",
-  "nkentseu::unkeny::NkUiPoliceATaille|bf08e5b632": "The font `base` built for a line height of `lignePx` pixels (the loaded size is the half pixel floor of base.tailleChargee x lignePx / base.LineHeight()); null if `u` (an NkUiPolicesTailles*) or `base` is missing, out of bounds, or if building fails. The signature of NkUiOptionsDessin::policeATaille.",
+  "nkentseu::unkeny::NkUiPoliceATaille|bf08e5b632": "The font `base` built for a line height of `lignePx` pixels (the loaded size is the half pixel floor of base.sizeLoaded x lignePx / base.LineHeight()); null if `u` (an NkUiPolicesTailles*) or `base` is missing, out of bounds, or if building fails. The signature of NkUiOptionsDessin::policeATaille.",
   "nkentseu::unkeny::NkUiPolicesTaillesVider|dc207cbf1e": "Clears the cache: the fonts will be rebuilt (and uploaded again to the GPU) at the next request. After a loss of the graphics context (a phone coming back to the game), their textures are gone.",
   "nkentseu::unkeny::NkPlanEcran::bandeau|74e3125bb8": "the header",
   "nkentseu::unkeny::NkPlanEcran::aire|e8706ae466": "the central square (board, scene...)",
