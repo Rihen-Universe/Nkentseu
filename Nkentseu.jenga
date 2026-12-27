@@ -516,7 +516,9 @@ with workspace("Nkentseu", location="."):
     with includeprive("Applications/NKCode/NKCode.jenga"):
         pass
 
-    with includeprive("Applications/NKCraft/NKCraft.jenga"):
+    # (25/12/2026, lot 4 de FUSION_CRAFT_MODELEUR.md) l'application 3D s'appelle Likwat (ex-NKCraft). Avant :
+    # with includeprive("Applications/NKCraft/NKCraft.jenga"):
+    with includeprive("Applications/Likwat/Likwat.jenga"):
         pass
 
     # Integrations decouplees (ImGui / NKUI -> NKCanvas/NKRHI). Optionnelles :

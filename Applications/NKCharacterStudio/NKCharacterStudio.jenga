@@ -8,7 +8,7 @@ DETTE (ecrite dans Tests/agents_14-10/ETAT_nkcharacter-visage.md) : les sources 
 lecteur MakeHuman) sont compilees ICI PAR LEUR CHEMIN, sans etre deplacees ni modifiees. Plus tard, NKAvatar devra
 devenir une bibliotheque, et ce projet la liera.
 DETTE REMBOURSEE (25/12/2026, lot 2 de FUSION_CRAFT_MODELEUR.md) : NKAvatar est une bibliotheque statique, declaree
-dans Applications/NKCraft/NKCraft.jenga ; ce projet la lie. Les fichiers de src/NKCharacterStudio/Dette/ restent sur
+dans Applications/Likwat/Likwat.jenga ; ce projet la lie. Les fichiers de src/NKCharacterStudio/Dette/ restent sur
 le disque (l'historique de la dette) mais ne sont plus compiles (excludefiles plus bas).
 
 Branche dans Nkentseu.jenga par
@@ -29,7 +29,7 @@ with project("NKCharacterStudio"):
     cppdialect("C++17")
     location(".")
     # la DETTE : les sources NKAvatar sont compilees par src/NKCharacterStudio/Dette/*.cpp, qui les INCLUENT par leur
-    # chemin (une unite de compilation chacune, lecture seule ; Applications/NKCraft/src est dans les inclusions)
+    # chemin (une unite de compilation chacune, lecture seule ; Applications/Likwat/src est dans les inclusions)
     files(["src/**.cpp"])
 
     # NkAvatarZonesParam lit ses bases par les chargeurs de NKRenderer (OBJ, glTF) et ses profils de brosse
@@ -41,7 +41,7 @@ with project("NKCharacterStudio"):
          "NKFileSystem", "NKSerialization", "NKReflection", "NKGlad", "NKMath", "NKTime",
          "NKStream", "NKLogger", "NKContainers", "NKMemory", "NKCore", "NKPlatform",
          "NKThreading", "NKGLSlang", "NKSPIRVCross"],
-        extra_includes=["src", "%{wks.location}/Applications/NKCraft/src", "%{wks.location}/Kernel/Runtime/NKGeometry/src",
+        extra_includes=["src", "%{wks.location}/Applications/Likwat/src", "%{wks.location}/Kernel/Runtime/NKGeometry/src",
                         "%{NKGlad.location}/include"]
                        + ([VULKAN_INCLUDE] if VULKAN_INCLUDE else []),
         extra_defines=[f"NKENTSEU_ENABLE_VULKAN_BACKEND={1 if WANT_VULKAN else 0}"],
@@ -52,7 +52,7 @@ with project("NKCharacterStudio"):
     links(["NKGeometry"])
     # (25/12/2026, lot 2) NKAvatar se LIE (bibliotheque statique de NKCraft.jenga) au lieu d'etre recompile par les
     # trois sources de Dette/ (NkDetteEpousage, NkDetteMakeHuman, NkDetteZonesParam), qui sortent de la compilation.
-    # Les en-tetes NKAvatar/... viennent toujours de Applications/NKCraft/src (extra_includes plus haut).
+    # Les en-tetes NKAvatar/... viennent toujours de Applications/Likwat/src (extra_includes plus haut).
     excludefiles(["src/NKCharacterStudio/Dette/**.cpp"])
     dependson(["NKAvatar"])
     links(["NKAvatar"])
