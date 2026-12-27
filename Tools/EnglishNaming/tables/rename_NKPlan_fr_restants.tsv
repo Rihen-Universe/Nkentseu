@@ -1,0 +1,30 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKPlan : noms français restants -> anglais (27/12/2026), appliquée par nk_rename.py --table.
+module	kind	old_name	new_name	scope	note
+NKPlan	enumerator	nkentseu::plan::NkPlanMutation::NK_HAUTEUR_MUR_IGNOREE	NK_PlanMutation_Wall_Height_Ignored		neuf
+NKPlan	field	nkentseu::plan::NkPlanHauteurMur::ligne	line		neuf
+NKPlan	field	nkentseu::plan::NkPlanHauteurMur::sens	orientation		neuf
+NKPlan	field	nkentseu::plan::NkPlanMaquetteConstruire()::Rangee::haut	top	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanModel.cpp	neuf
+NKPlan	field	nkentseu::plan::NkPlanNiveau::hauteursMurs	wallHeights		neuf
+NKPlan	function	(anonymous)::BancHauteurMur	BenchWallHeight	Kernel/Runtime/NKPlan/banc/main.cpp	neuf
+NKPlan	local	(anonymous)::BancHauteurMur()::avant	before	Kernel/Runtime/NKPlan/banc/main.cpp	neuf
+NKPlan	local	(anonymous)::BancHauteurMur()::haut	top	Kernel/Runtime/NKPlan/banc/main.cpp	neuf
+NKPlan	local	(anonymous)::BancHauteurMur()::kSalle	kRoom	Kernel/Runtime/NKPlan/banc/main.cpp	neuf
+NKPlan	local	(anonymous)::BancHauteurMur()::refus	refusal	Kernel/Runtime/NKPlan/banc/main.cpp	neuf
+NKPlan	local	(anonymous)::BancHauteurMur()::relu	reread	Kernel/Runtime/NKPlan/banc/main.cpp	neuf
+NKPlan	local	nkentseu::plan::NkPlanEgaux()::hauteurs	heights	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	neuf
+NKPlan	local	nkentseu::plan::NkPlanMaquetteConstruire()::haut	top	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanModel.cpp	neuf
+NKPlan	local	nkentseu::plan::NkPlanMaquetteConstruire()::hautR	topR	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanModel.cpp	neuf
+NKPlan	struct	nkentseu::plan::NkPlanHauteurMur	NkPlanWallHeight		neuf
+NKPlan	local	(anonymous)::BancFormes()::lu	read	Kernel/Runtime/NKPlan/banc/main.cpp	ancien
+NKPlan	local	(anonymous)::BancFormes()::qui	who	Kernel/Runtime/NKPlan/banc/main.cpp	ancien
+NKPlan	local	(anonymous)::BancMaquette()::lu	read	Kernel/Runtime/NKPlan/banc/main.cpp	ancien
+NKPlan	local	(anonymous)::BancRefus()::lu	read	Kernel/Runtime/NKPlan/banc/main.cpp	ancien
+NKPlan	local	(anonymous)::PolygoneRentre()::lu	read	Kernel/Runtime/NKPlan/banc/main.cpp	ancien
+NKPlan	local	(anonymous)::VerifierDessin()::lu	read	Kernel/Runtime/NKPlan/banc/main.cpp	ancien
+NKPlan	local	(anonymous)::VerifierMaquette()::lu	read	Kernel/Runtime/NKPlan/banc/main.cpp	ancien
+NKPlan	local	nkentseu::plan::NkPlanFormeContour()::lu	read	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanShapes.cpp	ancien
+NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::(lambda)::operator()()::touche	key	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDrawing.cpp	ancien
+NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::tete_bas	head_down	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDrawing.cpp	ancien
+NKPlan	parameter	(anonymous)::BancFormes()::(lambda)::operator()()::lu	read	Kernel/Runtime/NKPlan/banc/main.cpp	ancien
+NKPlan	parameter	(anonymous)::BancFormes()::(lambda)::operator()()::qui	who	Kernel/Runtime/NKPlan/banc/main.cpp	ancien

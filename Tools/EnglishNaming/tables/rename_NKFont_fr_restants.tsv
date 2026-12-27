@@ -1,0 +1,19 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKFont : noms français restants -> anglais (27/12/2026), appliquée par nk_rename.py --table.
+module	kind	old_name	new_name	scope	note
+NKFont	function	nkentseu::(anonymous)::NkFontMutationQuadDemi	NkFontMutationQuadHalf	Kernel/Runtime/NKFont/src/NKFont/NkFontAtlas.cpp	branche
+NKFont	local	nkentseu::(anonymous)::NkFontMutationQuadDemi()::attendu	expected	Kernel/Runtime/NKFont/src/NKFont/NkFontAtlas.cpp	branche
+NKFont	local	nkentseu::(anonymous)::NkFontMutationQuadDemi()::lu	read	Kernel/Runtime/NKFont/src/NKFont/NkFontAtlas.cpp	branche
+NKFont	local	nkentseu::NkFontAtlas::Build()::entiere	whole	Kernel/Runtime/NKFont/src/NKFont/NkFontAtlas.cpp	branche
+NKFont	local	nkentseu::NkFontAtlas::Build()::largeur	width	Kernel/Runtime/NKFont/src/NKFont/NkFontAtlas.cpp	branche
+NKFont	field	nkentseu::NkFontGlyphSource::mNbFaces	mFaceCount		ancien
+NKFont	function	(anonymous)::Contours	Outlines	Kernel/Runtime/NKFont/tests/TestCompositeGlyphs.cpp	ancien
+NKFont	local	nkentseu::GenerateGlyphMesh3DInternal()::contours	outlines	Kernel/Runtime/NKFont/src/NKFont/NkFontMesh.cpp	ancien
+NKFont	local	nkentseu::NkFont::GetGlyphOutlinePoints()::contours	outlines	Kernel/Runtime/NKFont/src/NKFont/NkFontAtlas.cpp	ancien
+NKFont	local	nkentseu::NkFontGlyphSource::Ouvrir()::nbEmb	embCount	Kernel/Runtime/NKFont/src/NKFont/Text/NkFontGlyphSource.cpp	ancien
+NKFont	local	nkentseu::NkFontGlyphSource::SelectFace()::nbEmb	embCount	Kernel/Runtime/NKFont/src/NKFont/Text/NkFontGlyphSource.cpp	ancien
+NKFont	local	nkentseu::nkfont::ChercherSousTable()::nb	count	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontParser.cpp	ancien
+NKFont	local	nkentseu::nkfont::NkGetGlyphBox()::nb	count	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontParser.cpp	ancien
+NKFont	local	nkentseu::nkfont::NkLireFuts()::nb	count	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	ancien
+NKFont	local	nkentseu::nkfont::NkRangerNoeuds()::unPx	onePx	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	ancien
+NKFont	variable	nkentseu::nkfont::(anonymous)::kNbStd	kStandardCount	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	ancien

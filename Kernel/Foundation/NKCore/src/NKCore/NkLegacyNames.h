@@ -12,7 +12,7 @@
  * relèvent de l'outil de migration.
  *
  * Généré par Tools/EnglishNaming/nk_compat_header.py depuis les tables de renommage : ne pas modifier à la main.
- * 3212 noms ; écartés : 127 ambigus, 48 encore employés.
+ * 3227 noms ; écartés : 127 ambigus, 46 encore employés.
  */
 #pragma once
 
@@ -655,6 +655,7 @@
 #define NK_HASH NK_SLTokenKind_Hash
 #define NK_HAUT NK_Push_Top
 #define NK_HAUTEUR NK_HEIGHT
+#define NK_HAUTEUR_MUR_IGNOREE NK_PlanMutation_Wall_Height_Ignored
 #define NK_HB_CHEST NK_HumanBone_Chest
 #define NK_HB_COUNT NK_HumanBone_Count
 #define NK_HB_HEAD NK_HumanBone_Head
@@ -1793,6 +1794,10 @@
 #define NK_SWAPCHAIN_RGBA8_SRGB NK_SwapchainFormat_RGBA8_SRGB
 #define NK_SWAPCHAIN_RGBA8_UNORM NK_SwapchainFormat_RGBA8_Unorm
 #define NK_SWB NK_OpusBandwidth_Swb
+#define NK_SW_BILIN_COLONNE_FORCEE NK_SW_BILIN_FORCED_COLUMN
+#define NK_SW_BILIN_LIGNE_FORCEE NK_SW_BILIN_FORCED_ROW
+#define NK_SW_BILIN_RAPIDE NK_SW_BILIN_FAST
+#define NK_SW_BILIN_TEXEL_PROCHE NK_SW_BILIN_TEXEL_NEAREST
 #define NK_SYS_ACK NK_SystemPacketType_Ack
 #define NK_SYS_DATA NK_SystemPacketType_Data
 #define NK_SYS_END NK_SystemPacketType_End
@@ -2258,6 +2263,7 @@
 #define NkFluxCorps NkBodyStream
 #define NkFluxHttpIA NkAIHttpStream
 #define NkFonctionNative NkNativeFunction
+#define NkFontMutationQuadDemi NkFontMutationQuadHalf
 #define NkFontVerrou NkFontLock
 #define NkFsPointOuPoints NkFsIsDotOrDotDot
 #define NkFsVersUtf8 NkFsToUtf8
@@ -2340,6 +2346,7 @@
 #define NkGeoLireDefinitions NkGeoReadDefinitions
 #define NkGeoLireNkchar NkGeoReadNkchar
 #define NkGeoParametre NkGeoParameter
+#define NkGeoPersonnage NkGeoCharacter
 #define NkGeoPilote NkGeoDriver
 #define NkGeoValeur NkGeoValue
 #define NkGeoValeurDe NkGeoValueOf
@@ -2554,6 +2561,7 @@
 #define NkIaOutilsNatifs NkAINativeTools
 #define NkIaPidCourant NkAICurrentPid
 #define NkIaPoserCoffre NkAISetVault
+#define NkIaProcessusResident NkAIResidentProcess
 #define NkIaProcessusVivant NkAIProcessAlive
 #define NkIaReglageMagasin NkAIStoreSetting
 #define NkIaResoudreModeles NkAIResolveModels
@@ -2741,6 +2749,7 @@
 #define NkPlanGenreBoite NkPlanBoxKind
 #define NkPlanGenreForme NkPlanShapeKind
 #define NkPlanGenreMur NkPlanWallKind
+#define NkPlanHauteurMur NkPlanWallHeight
 #define NkPlanHtmlDossier NkPlanHtmlDrawingSet
 #define NkPlanLire NkPlanRead
 #define NkPlanLireFichier NkPlanReadFile
@@ -2805,6 +2814,7 @@
 #define NkPreparerBarres NkPrepareBars
 #define NkPreparerCalageVertical NkPrepareVerticalSnapping
 #define NkPreparerHampes NkPrepareStems
+#define NkPrintfSortie NkPrintfOutput
 #define NkPuissanceApprox NkPowerApprox
 #define NkPyHauteurPile NkPyStackHeight
 #define NkPyPrendrePlace NkPyTakeSlot
@@ -2844,12 +2854,17 @@
 #define NkSL_ScanLocalesMatricesIndice NkSL_ScanMatrixLocals
 #define NkSWBalayerTriangle NkSWScanTriangle
 #define NkSWCanalUni NkSWUniformChannel
+#define NkSWLigneBilin NkSWBilinRow
 #define NkSWLignesCouvertes NkSWCoveredLines
 #define NkSWPixelsCouverts NkSWCoveredPixels
 #define NkSWSommet NkSWVertex
 #define NkSWSurArete NkSWOnEdge
+#define NkSW_ChaineEgale NkSW_StringEquals
 #define NkSW_EchantillonMip NkSW_SampleMip
 #define NkSW_EchantillonNiveau NkSW_SampleLevel
+#define NkSW_LigneBilin NkSW_BilinRow
+#define NkSW_LireModeBilin NkSW_ReadBilinMode
+#define NkSW_TexelMot NkSW_TexelWord
 #define NkSW_UtiliseNiveaux NkSW_UsesLevels
 #define NkSautePrefixes NkSkipPrefixes
 #define NkSegmentPlanY NkSegmentPlaneY
@@ -3869,6 +3884,7 @@
 #pragma clang deprecated(NK_HASH, "ancien nom : NK_SLTokenKind_Hash")
 #pragma clang deprecated(NK_HAUT, "ancien nom : NK_Push_Top")
 #pragma clang deprecated(NK_HAUTEUR, "ancien nom : NK_HEIGHT")
+#pragma clang deprecated(NK_HAUTEUR_MUR_IGNOREE, "ancien nom : NK_PlanMutation_Wall_Height_Ignored")
 #pragma clang deprecated(NK_HB_CHEST, "ancien nom : NK_HumanBone_Chest")
 #pragma clang deprecated(NK_HB_COUNT, "ancien nom : NK_HumanBone_Count")
 #pragma clang deprecated(NK_HB_HEAD, "ancien nom : NK_HumanBone_Head")
@@ -5007,6 +5023,10 @@
 #pragma clang deprecated(NK_SWAPCHAIN_RGBA8_SRGB, "ancien nom : NK_SwapchainFormat_RGBA8_SRGB")
 #pragma clang deprecated(NK_SWAPCHAIN_RGBA8_UNORM, "ancien nom : NK_SwapchainFormat_RGBA8_Unorm")
 #pragma clang deprecated(NK_SWB, "ancien nom : NK_OpusBandwidth_Swb")
+#pragma clang deprecated(NK_SW_BILIN_COLONNE_FORCEE, "ancien nom : NK_SW_BILIN_FORCED_COLUMN")
+#pragma clang deprecated(NK_SW_BILIN_LIGNE_FORCEE, "ancien nom : NK_SW_BILIN_FORCED_ROW")
+#pragma clang deprecated(NK_SW_BILIN_RAPIDE, "ancien nom : NK_SW_BILIN_FAST")
+#pragma clang deprecated(NK_SW_BILIN_TEXEL_PROCHE, "ancien nom : NK_SW_BILIN_TEXEL_NEAREST")
 #pragma clang deprecated(NK_SYS_ACK, "ancien nom : NK_SystemPacketType_Ack")
 #pragma clang deprecated(NK_SYS_DATA, "ancien nom : NK_SystemPacketType_Data")
 #pragma clang deprecated(NK_SYS_END, "ancien nom : NK_SystemPacketType_End")
@@ -5472,6 +5492,7 @@
 #pragma clang deprecated(NkFluxCorps, "ancien nom : NkBodyStream")
 #pragma clang deprecated(NkFluxHttpIA, "ancien nom : NkAIHttpStream")
 #pragma clang deprecated(NkFonctionNative, "ancien nom : NkNativeFunction")
+#pragma clang deprecated(NkFontMutationQuadDemi, "ancien nom : NkFontMutationQuadHalf")
 #pragma clang deprecated(NkFontVerrou, "ancien nom : NkFontLock")
 #pragma clang deprecated(NkFsPointOuPoints, "ancien nom : NkFsIsDotOrDotDot")
 #pragma clang deprecated(NkFsVersUtf8, "ancien nom : NkFsToUtf8")
@@ -5554,6 +5575,7 @@
 #pragma clang deprecated(NkGeoLireDefinitions, "ancien nom : NkGeoReadDefinitions")
 #pragma clang deprecated(NkGeoLireNkchar, "ancien nom : NkGeoReadNkchar")
 #pragma clang deprecated(NkGeoParametre, "ancien nom : NkGeoParameter")
+#pragma clang deprecated(NkGeoPersonnage, "ancien nom : NkGeoCharacter")
 #pragma clang deprecated(NkGeoPilote, "ancien nom : NkGeoDriver")
 #pragma clang deprecated(NkGeoValeur, "ancien nom : NkGeoValue")
 #pragma clang deprecated(NkGeoValeurDe, "ancien nom : NkGeoValueOf")
@@ -5768,6 +5790,7 @@
 #pragma clang deprecated(NkIaOutilsNatifs, "ancien nom : NkAINativeTools")
 #pragma clang deprecated(NkIaPidCourant, "ancien nom : NkAICurrentPid")
 #pragma clang deprecated(NkIaPoserCoffre, "ancien nom : NkAISetVault")
+#pragma clang deprecated(NkIaProcessusResident, "ancien nom : NkAIResidentProcess")
 #pragma clang deprecated(NkIaProcessusVivant, "ancien nom : NkAIProcessAlive")
 #pragma clang deprecated(NkIaReglageMagasin, "ancien nom : NkAIStoreSetting")
 #pragma clang deprecated(NkIaResoudreModeles, "ancien nom : NkAIResolveModels")
@@ -5955,6 +5978,7 @@
 #pragma clang deprecated(NkPlanGenreBoite, "ancien nom : NkPlanBoxKind")
 #pragma clang deprecated(NkPlanGenreForme, "ancien nom : NkPlanShapeKind")
 #pragma clang deprecated(NkPlanGenreMur, "ancien nom : NkPlanWallKind")
+#pragma clang deprecated(NkPlanHauteurMur, "ancien nom : NkPlanWallHeight")
 #pragma clang deprecated(NkPlanHtmlDossier, "ancien nom : NkPlanHtmlDrawingSet")
 #pragma clang deprecated(NkPlanLire, "ancien nom : NkPlanRead")
 #pragma clang deprecated(NkPlanLireFichier, "ancien nom : NkPlanReadFile")
@@ -6019,6 +6043,7 @@
 #pragma clang deprecated(NkPreparerBarres, "ancien nom : NkPrepareBars")
 #pragma clang deprecated(NkPreparerCalageVertical, "ancien nom : NkPrepareVerticalSnapping")
 #pragma clang deprecated(NkPreparerHampes, "ancien nom : NkPrepareStems")
+#pragma clang deprecated(NkPrintfSortie, "ancien nom : NkPrintfOutput")
 #pragma clang deprecated(NkPuissanceApprox, "ancien nom : NkPowerApprox")
 #pragma clang deprecated(NkPyHauteurPile, "ancien nom : NkPyStackHeight")
 #pragma clang deprecated(NkPyPrendrePlace, "ancien nom : NkPyTakeSlot")
@@ -6058,12 +6083,17 @@
 #pragma clang deprecated(NkSL_ScanLocalesMatricesIndice, "ancien nom : NkSL_ScanMatrixLocals")
 #pragma clang deprecated(NkSWBalayerTriangle, "ancien nom : NkSWScanTriangle")
 #pragma clang deprecated(NkSWCanalUni, "ancien nom : NkSWUniformChannel")
+#pragma clang deprecated(NkSWLigneBilin, "ancien nom : NkSWBilinRow")
 #pragma clang deprecated(NkSWLignesCouvertes, "ancien nom : NkSWCoveredLines")
 #pragma clang deprecated(NkSWPixelsCouverts, "ancien nom : NkSWCoveredPixels")
 #pragma clang deprecated(NkSWSommet, "ancien nom : NkSWVertex")
 #pragma clang deprecated(NkSWSurArete, "ancien nom : NkSWOnEdge")
+#pragma clang deprecated(NkSW_ChaineEgale, "ancien nom : NkSW_StringEquals")
 #pragma clang deprecated(NkSW_EchantillonMip, "ancien nom : NkSW_SampleMip")
 #pragma clang deprecated(NkSW_EchantillonNiveau, "ancien nom : NkSW_SampleLevel")
+#pragma clang deprecated(NkSW_LigneBilin, "ancien nom : NkSW_BilinRow")
+#pragma clang deprecated(NkSW_LireModeBilin, "ancien nom : NkSW_ReadBilinMode")
+#pragma clang deprecated(NkSW_TexelMot, "ancien nom : NkSW_TexelWord")
 #pragma clang deprecated(NkSW_UtiliseNiveaux, "ancien nom : NkSW_UsesLevels")
 #pragma clang deprecated(NkSautePrefixes, "ancien nom : NkSkipPrefixes")
 #pragma clang deprecated(NkSegmentPlanY, "ancien nom : NkSegmentPlaneY")

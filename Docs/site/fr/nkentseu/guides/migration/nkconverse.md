@@ -32,6 +32,7 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `converse::NkIaMoteurCommande` | `converse::NkAICommandEngine` | classe |
 | `converse::NkIaMoteurEssai` | `converse::NkAITestEngine` | classe |
 | `converse::NkIaMoteurOllama` | `converse::NkAIOllamaEngine` | classe |
+| `converse::NkIaProcessusResident` | `converse::NkAIResidentProcess` | classe |
 | `converse::NkIaService` | `converse::NkAIService` | classe |
 | `converse::NkOAuthRetourLocal` | `converse::NkOAuthLocalCallback` | classe |
 | `converse::NkSondeIA` | `converse::NkAIProbe` | classe |
@@ -156,6 +157,7 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `converse::magasindetail::LireNosManifestes` | `converse::storedetail::ReadOurManifests` | fonction |
 | `converse::magasindetail::LireOllama` | `converse::storedetail::ReadOllama` | fonction |
 | `converse::magasindetail::NomSur` | `converse::storedetail::IsSafeName` | fonction |
+| `converse::magasindetail::Ranger` | `converse::storedetail::Store` | fonction |
 | `converse::magasindetail::Resoudre` | `converse::storedetail::Resolve` | fonction |
 | `converse::magasindetail::Rogner` | `converse::storedetail::Trim` | fonction |
 | `converse::mcpdetail::EntetesParametres` | `converse::mcpdetail::ParameterHeaders` | fonction |
@@ -355,6 +357,7 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `converse::NkFauxServeurIA::Envoyer` | `converse::NkFakeAIServer::Send` | méthode |
 | `converse::NkFauxServeurIA::FinFlux` | `converse::NkFakeAIServer::StreamEnd` | méthode |
 | `converse::NkFauxServeurIA::IdAppel` | `converse::NkFakeAIServer::CallId` | méthode |
+| `converse::NkFauxServeurIA::LimiteAtteinte` | `converse::NkFakeAIServer::LimitReached` | méthode |
 | `converse::NkFauxServeurIA::ModeleConnu` | `converse::NkFakeAIServer::IsKnownModel` | méthode |
 | `converse::NkFauxServeurIA::Morceau` | `converse::NkFakeAIServer::Chunk` | méthode |
 | `converse::NkFauxServeurIA::NomsModeles` | `converse::NkFakeAIServer::ModelNames` | méthode |
@@ -374,8 +377,10 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `converse::NkIaMoteur::Sait` | `converse::NkAIEngine::Knows` | méthode |
 | `converse::NkIaMoteurCommande::Gabarit` | `converse::NkAICommandEngine::Template` | méthode |
 | `converse::NkIaMoteurCommande::Generer` | `converse::NkAICommandEngine::Generate` | méthode |
+| `converse::NkIaMoteurCommande::GenererResident` | `converse::NkAICommandEngine::GenerateResident` | méthode |
 | `converse::NkIaMoteurCommande::LireQuestions` | `converse::NkAICommandEngine::ReadQuestions` | méthode |
 | `converse::NkIaMoteurCommande::Nom` | `converse::NkAICommandEngine::Name` | méthode |
+| `converse::NkIaMoteurCommande::Processus` | `converse::NkAICommandEngine::Process` | méthode |
 | `converse::NkIaMoteurCommande::Reglage` | `converse::NkAICommandEngine::Setting` | méthode |
 | `converse::NkIaMoteurCommande::Sait` | `converse::NkAICommandEngine::Knows` | méthode |
 | `converse::NkIaMoteurEssai::Generer` | `converse::NkAITestEngine::Generate` | méthode |
@@ -386,6 +391,13 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `converse::NkIaMoteurOllama::Generer` | `converse::NkAIOllamaEngine::Generate` | méthode |
 | `converse::NkIaMoteurOllama::Nom` | `converse::NkAIOllamaEngine::Name` | méthode |
 | `converse::NkIaMoteurOllama::Sait` | `converse::NkAIOllamaEngine::Knows` | méthode |
+| `converse::NkIaProcessusResident::Arreter` | `converse::NkAIResidentProcess::Stop` | méthode |
+| `converse::NkIaProcessusResident::Demarrer` | `converse::NkAIResidentProcess::Start` | méthode |
+| `converse::NkIaProcessusResident::Ecrire` | `converse::NkAIResidentProcess::Write` | méthode |
+| `converse::NkIaProcessusResident::Fermer` | `converse::NkAIResidentProcess::Close` | méthode |
+| `converse::NkIaProcessusResident::Ligne` | `converse::NkAIResidentProcess::Line` | méthode |
+| `converse::NkIaProcessusResident::LireLigne` | `converse::NkAIResidentProcess::ReadLine` | méthode |
+| `converse::NkIaProcessusResident::Vivant` | `converse::NkAIResidentProcess::IsAlive` | méthode |
 | `converse::NkIaService::Adresse` | `converse::NkAIService::Address` | méthode |
 | `converse::NkIaService::ArretDemande` | `converse::NkAIService::StopRequested` | méthode |
 | `converse::NkIaService::Arreter` | `converse::NkAIService::Stop` | méthode |
@@ -548,6 +560,7 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `converse::NkFauxServeurIA::mEntetes` | `converse::NkFakeAIServer::mHeaders` | champ |
 | `converse::NkFauxServeurIA::mFil` | `converse::NkFakeAIServer::mThread` | champ |
 | `converse::NkFauxServeurIA::mNumeroAppel` | `converse::NkFakeAIServer::mCallNumber` | champ |
+| `converse::NkFauxServeurIA::Modele::limite` | `converse::NkFakeAIServer::Model::limit` | champ |
 | `converse::NkFauxServeurIA::Modele::nom` | `converse::NkFakeAIServer::Model::name` | champ |
 | `converse::NkFauxServeurIA::Modele::outils` | `converse::NkFakeAIServer::Model::tools` | champ |
 | `converse::NkFauxServeurIA::Modele::parametres` | `converse::NkFakeAIServer::Model::parameters` | champ |
@@ -593,6 +606,13 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `converse::NkIaMoteurCommande::moteur` | `converse::NkAICommandEngine::engine` | champ |
 | `converse::NkIaMoteurEssai::appels` | `converse::NkAITestEngine::calls` | champ |
 | `converse::NkIaMoteurOllama::adresse` | `converse::NkAIOllamaEngine::address` | champ |
+| `converse::NkIaProcessusResident::mDebut` | `converse::NkAIResidentProcess::mStart` | champ |
+| `converse::NkIaProcessusResident::mEntree` | `converse::NkAIResidentProcess::mInput` | champ |
+| `converse::NkIaProcessusResident::mFin` | `converse::NkAIResidentProcess::mEnd` | champ |
+| `converse::NkIaProcessusResident::mLigne` | `converse::NkAIResidentProcess::mLine` | champ |
+| `converse::NkIaProcessusResident::mProcessus` | `converse::NkAIResidentProcess::mProcess` | champ |
+| `converse::NkIaProcessusResident::mSortie` | `converse::NkAIResidentProcess::mOutput` | champ |
+| `converse::NkIaProcessusResident::mTampon` | `converse::NkAIResidentProcess::mBuffer` | champ |
 | `converse::NkIaService::Connexion::fil` | `converse::NkAIService::Connection::thread` | champ |
 | `converse::NkIaService::Connexion::fini` | `converse::NkAIService::Connection::finished` | champ |
 | `converse::NkIaService::ecrireFichier` | `converse::NkAIService::writeFile` | champ |

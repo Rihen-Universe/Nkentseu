@@ -1,0 +1,69 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKConverse : noms français restants -> anglais (27/12/2026), appliquée par nk_rename.py --table.
+module	kind	old_name	new_name	scope	note
+NKConverse	local	NKConverseTranscriptionCardFirstThenProcessorFallbackTestCase::Run()::lignes	lines	Kernel/System/NKConverse/tests/test_transcription.cpp	neuf
+NKConverse	local	NKConverseTranscriptionCardFirstThenProcessorFallbackTestCase::Run()::replis	fallbacks	Kernel/System/NKConverse/tests/test_transcription.cpp	neuf
+NKConverse	local	NKConverseTranscriptionWavInspectTestCase::Run()::texte	text	Kernel/System/NKConverse/tests/test_transcription.cpp	branche
+NKConverse	local	NKConverseTranscriptionWavInspectTestCase::Run()::vide	empty	Kernel/System/NKConverse/tests/test_transcription.cpp	branche
+NKConverse	local	nkentseu::converse::NkWavInspect()::parSeconde	perSecond	Kernel/System/NKConverse/src/NKConverse/NkConverseTranscription.h	branche
+NKConverse	local	nkentseu::converse::NkWavInspect()::pas	stride	Kernel/System/NKConverse/src/NKConverse/NkConverseTranscription.h	branche
+NKConverse	local	nkentseu::converse::NkWavInspect()::reste	rest	Kernel/System/NKConverse/src/NKConverse/NkConverseTranscription.h	branche
+NKConverse	class	nkentseu::converse::NkIaProcessusResident	NkAIResidentProcess		ancien
+NKConverse	field	nkentseu::converse::NkFauxServeurIA::Modele::limite	limit		ancien
+NKConverse	field	nkentseu::converse::NkIaProcessusResident::mDebut	mStart		ancien
+NKConverse	field	nkentseu::converse::NkIaProcessusResident::mEntree	mInput		ancien
+NKConverse	field	nkentseu::converse::NkIaProcessusResident::mFin	mEnd		ancien
+NKConverse	field	nkentseu::converse::NkIaProcessusResident::mLigne	mLine		ancien
+NKConverse	field	nkentseu::converse::NkIaProcessusResident::mProcessus	mProcess		ancien
+NKConverse	field	nkentseu::converse::NkIaProcessusResident::mSortie	mOutput		ancien
+NKConverse	field	nkentseu::converse::NkIaProcessusResident::mTampon	mBuffer		ancien
+NKConverse	function	nkentseu::converse::magasindetail::Ranger	Store		ancien
+NKConverse	local	(anonymous)::FauxResident::FauxResident()::ecrits	written	Kernel/System/NKConverse/tests/test_service.cpp	ancien
+NKConverse	local	(anonymous)::FauxResident::FauxResident()::ligne	line	Kernel/System/NKConverse/tests/test_service.cpp	ancien
+NKConverse	local	(anonymous)::FauxResident::FauxResident()::lus	read	Kernel/System/NKConverse/tests/test_service.cpp	ancien
+NKConverse	local	(anonymous)::FauxResident::FauxResident()::pret	ready	Kernel/System/NKConverse/tests/test_service.cpp	ancien
+NKConverse	local	NKConverseServiceMoteurResidentRepriseTestCase::Run()::contenu	content	Kernel/System/NKConverse/tests/test_service.cpp	ancien
+NKConverse	local	NKConverseServiceMoteurResidentTestCase::Run()::contenu	content	Kernel/System/NKConverse/tests/test_service.cpp	ancien
+NKConverse	local	NKConverseServiceMoteurResidentTestCase::Run()::fini	finished	Kernel/System/NKConverse/tests/test_service.cpp	ancien
+NKConverse	local	NKConverseServiceMoteurResidentTestCase::Run()::reglages	settings	Kernel/System/NKConverse/tests/test_service.cpp	ancien
+NKConverse	local	NKConverseServiceMoteurResidentTestCase::Run()::vivant	alive	Kernel/System/NKConverse/tests/test_service.cpp	ancien
+NKConverse	local	nkentseu::converse::NkConverseBackendClaude::IsAvailable()::ignore	ignored	Kernel/System/NKConverse/src/NKConverse/NkConverseClaude.h	ancien
+NKConverse	local	nkentseu::converse::NkIaAppliquerMagasin()::manque	missing	Kernel/System/NKConverse/src/NKConverse/NkConverseProviders.h	ancien
+NKConverse	local	nkentseu::converse::NkIaDefautLocal()::manque	missing	Kernel/System/NKConverse/src/NKConverse/NkConverseProviders.h	ancien
+NKConverse	local	nkentseu::converse::NkIaMoteurCommande::Generer()::contexte	context	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	ancien
+NKConverse	local	nkentseu::converse::NkIaMoteurCommande::GenererResident()::demande	request	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	ancien
+NKConverse	local	nkentseu::converse::NkIaMoteurCommande::GenererResident()::ecrit	written	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	ancien
+NKConverse	local	nkentseu::converse::NkIaMoteurCommande::GenererResident()::essai	attempt	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	ancien
+NKConverse	local	nkentseu::converse::NkIaMoteurCommande::GenererResident()::essais	attempts	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	ancien
+NKConverse	local	nkentseu::converse::NkIaMoteurCommande::GenererResident()::fin	end	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	ancien
+NKConverse	local	nkentseu::converse::NkIaMoteurCommande::GenererResident()::texte	text	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	ancien
+NKConverse	local	nkentseu::converse::NkIaProcessusResident::Demarrer()::attributs	attributes	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	ancien
+NKConverse	local	nkentseu::converse::NkIaProcessusResident::Demarrer()::entree	input	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	ancien
+NKConverse	local	nkentseu::converse::NkIaProcessusResident::Demarrer()::entreeEnfant	childInput	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	ancien
+NKConverse	local	nkentseu::converse::NkIaProcessusResident::Demarrer()::liste	list	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	ancien
+NKConverse	local	nkentseu::converse::NkIaProcessusResident::Demarrer()::sortie	output	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	ancien
+NKConverse	local	nkentseu::converse::NkIaProcessusResident::Demarrer()::sortieEnfant	childOutput	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	ancien
+NKConverse	local	nkentseu::converse::NkIaProcessusResident::Demarrer()::taille	size	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	ancien
+NKConverse	local	nkentseu::converse::NkIaProcessusResident::Ecrire()::ecrits	written	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	ancien
+NKConverse	local	nkentseu::converse::NkIaProcessusResident::Ecrire()::reste	rest	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	ancien
+NKConverse	local	nkentseu::converse::NkIaProcessusResident::LireLigne()::lus	read	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	ancien
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::LimiteAtteinte	LimitReached		ancien
+NKConverse	method	nkentseu::converse::NkIaMoteurCommande::GenererResident	GenerateResident		ancien
+NKConverse	method	nkentseu::converse::NkIaMoteurCommande::Processus	Process		ancien
+NKConverse	method	nkentseu::converse::NkIaProcessusResident::Arreter	Stop		ancien
+NKConverse	method	nkentseu::converse::NkIaProcessusResident::Demarrer	Start		ancien
+NKConverse	method	nkentseu::converse::NkIaProcessusResident::Ecrire	Write		ancien
+NKConverse	method	nkentseu::converse::NkIaProcessusResident::Fermer	Close		ancien
+NKConverse	method	nkentseu::converse::NkIaProcessusResident::Ligne	Line		ancien
+NKConverse	method	nkentseu::converse::NkIaProcessusResident::LireLigne	ReadLine		ancien
+NKConverse	method	nkentseu::converse::NkIaProcessusResident::Vivant	IsAlive		ancien
+NKConverse	parameter	nkentseu::converse::NkFauxServeurIA::LimiteAtteinte()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseFakeServer.h	ancien
+NKConverse	parameter	nkentseu::converse::NkIaMoteurCommande::GenererResident()::erreur	error	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	ancien
+NKConverse	parameter	nkentseu::converse::NkIaMoteurCommande::GenererResident()::ligne	line	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	ancien
+NKConverse	parameter	nkentseu::converse::NkIaProcessusResident::Demarrer()::erreur	error	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	ancien
+NKConverse	parameter	nkentseu::converse::NkIaProcessusResident::Demarrer()::ligne	line	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	ancien
+NKConverse	parameter	nkentseu::converse::NkIaProcessusResident::Ecrire()::texte	text	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	ancien
+NKConverse	parameter	nkentseu::converse::NkIaProcessusResident::ExitedOnItsOwn()::attenteMs	waitMs	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	ancien
+NKConverse	parameter	nkentseu::converse::NkIaProcessusResident::LireLigne()::ligne	line	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	ancien
+NKConverse	struct	(anonymous)::FauxResident	FakeResident	Kernel/System/NKConverse/tests/test_service.cpp	ancien
+NKConverse	variable	(anonymous)::gFauxResident	gFakeResident	Kernel/System/NKConverse/tests/test_service.cpp	ancien

@@ -25,6 +25,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `plan::NkPlanErreur` | `plan::NkPlanError` | struct |
 | `plan::NkPlanFenetre` | `plan::NkPlanWindow` | struct |
 | `plan::NkPlanForme` | `plan::NkPlanShape` | struct |
+| `plan::NkPlanHauteurMur` | `plan::NkPlanWallHeight` | struct |
 | `plan::NkPlanMaquette` | `plan::NkPlanModel` | struct |
 | `plan::NkPlanMeuble` | `plan::NkPlanFurnitureItem` | struct |
 | `plan::NkPlanMurDeduit` | `plan::NkPlanDerivedWall` | struct |
@@ -105,6 +106,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `plan::NkPlanMutation::NK_FORME_TREMIE_ABSENTE` | `plan::NkPlanMutation::NK_PlanMutation_Shape_Stairwell_Missing` | enum value |
 | `plan::NkPlanMutation::NK_FORME_VOUTE_APLATIE` | `plan::NkPlanMutation::NK_PlanMutation_Shape_Flattened_Vault` | enum value |
 | `plan::NkPlanMutation::NK_FORME_VOUTE_SANS_TYMPAN` | `plan::NkPlanMutation::NK_PlanMutation_Shape_Vault_Without_Tympanum` | enum value |
+| `plan::NkPlanMutation::NK_HAUTEUR_MUR_IGNOREE` | `plan::NkPlanMutation::NK_PlanMutation_Wall_Height_Ignored` | enum value |
 | `plan::NkPlanMutation::NK_LECTEUR_LAXISTE` | `plan::NkPlanMutation::NK_PlanMutation_Lax_Reader` | enum value |
 | `plan::NkPlanMutation::NK_LOGEMENTS_IGNORES` | `plan::NkPlanMutation::NK_PlanMutation_Dwellings_Ignored` | enum value |
 | `plan::NkPlanMutation::NK_MAQUETTE_ETAGES_SANS_OUVERTURE` | `plan::NkPlanMutation::NK_PlanMutation_Model_Storeys_Without_Openings` | enum value |
@@ -237,6 +239,8 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `plan::NkPlanForme::muet` | `plan::NkPlanShape::nameHidden` | field |
 | `plan::NkPlanForme::nom` | `plan::NkPlanShape::name` | field |
 | `plan::NkPlanForme::pente` | `plan::NkPlanShape::pitch` | field |
+| `plan::NkPlanHauteurMur::ligne` | `plan::NkPlanWallHeight::line` | field |
+| `plan::NkPlanHauteurMur::sens` | `plan::NkPlanWallHeight::orientation` | field |
 | `plan::NkPlanMaquette::boites` | `plan::NkPlanModel::boxes` | field |
 | `plan::NkPlanMaquette::matieres` | `plan::NkPlanModel::materials` | field |
 | `plan::NkPlanMaquette::objets` | `plan::NkPlanModel::objects` | field |
@@ -257,6 +261,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `plan::NkPlanNiveau::court` | `plan::NkPlanLevel::shortName` | field |
 | `plan::NkPlanNiveau::fenetres` | `plan::NkPlanLevel::windows` | field |
 | `plan::NkPlanNiveau::formes` | `plan::NkPlanLevel::shapes` | field |
+| `plan::NkPlanNiveau::hauteursMurs` | `plan::NkPlanLevel::wallHeights` | field |
 | `plan::NkPlanNiveau::murets` | `plan::NkPlanLevel::lowWalls` | field |
 | `plan::NkPlanNiveau::nom` | `plan::NkPlanLevel::name` | field |
 | `plan::NkPlanNiveau::ouverturesCourbes` | `plan::NkPlanLevel::curvedOpenings` | field |

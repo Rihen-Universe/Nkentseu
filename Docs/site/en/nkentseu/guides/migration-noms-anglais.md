@@ -18,18 +18,18 @@ To migrate your project, replace each former name with the new one. Look up an e
 
 | Module | Names | Headers |
 |---|---|---|
-| [NKAnima](@/guides/migration/nkanima) | 252 | 1 |
+| [NKAnima](@/guides/migration/nkanima) | 257 | 1 |
 | [NKAudio](@/guides/migration/nkaudio) | 131 | 0 |
 | [NKCamera](@/guides/migration/nkcamera) | 107 | 0 |
 | [NKCanvas](@/guides/migration/nkcanvas) | 321 | 3 |
 | [NKCollision](@/guides/migration/nkcollision) | 26 | 0 |
 | [NKContainers](@/guides/migration/nkcontainers) | 28 | 0 |
-| [NKConverse](@/guides/migration/nkconverse) | 695 | 9 |
+| [NKConverse](@/guides/migration/nkconverse) | 715 | 9 |
 | [NKCore](@/guides/migration/nkcore) | 102 | 1 |
 | [NKECS](@/guides/migration/nkecs) | 137 | 0 |
 | [NKEvent](@/guides/migration/nkevent) | 15 | 1 |
 | [NKFileSystem](@/guides/migration/nkfilesystem) | 5 | 0 |
-| [NKFont](@/guides/migration/nkfont) | 61 | 1 |
+| [NKFont](@/guides/migration/nkfont) | 62 | 1 |
 | [NKGeometry](@/guides/migration/nkgeometry) | 33 | 0 |
 | [NKGraph](@/guides/migration/nkgraph) | 794 | 9 |
 | [NKGui](@/guides/migration/nkgui) | 1213 | 0 |
@@ -41,7 +41,7 @@ To migrate your project, replace each former name with the new one. Look up an e
 | [NKNavigation](@/guides/migration/nknavigation) | 1 | 0 |
 | [NKNetwork](@/guides/migration/nknetwork) | 171 | 0 |
 | [NKPhysics](@/guides/migration/nkphysics) | 388 | 2 |
-| [NKPlan](@/guides/migration/nkplan) | 316 | 5 |
+| [NKPlan](@/guides/migration/nkplan) | 321 | 5 |
 | [NKPlatform](@/guides/migration/nkplatform) | 2 | 0 |
 | [NKReflection](@/guides/migration/nkreflection) | 73 | 0 |
 | [NKRenderer](@/guides/migration/nkrenderer) | 584 | 0 |

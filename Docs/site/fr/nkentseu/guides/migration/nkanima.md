@@ -218,6 +218,7 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `anim::rigm::Origine` | `anim::rigm::Origin` | fonction |
 | `anim::rigm::Repere` | `anim::rigm::Frame` | fonction |
 | `anim::rigm::Tourner` | `anim::rigm::RotateVector` | fonction |
+| `anim::NkAnimationEditor::rendreRemplacees` | `anim::NkAnimationEditor::restoreReplaced` | méthode |
 | `anim::NkClipRegistry::DernierRefus` | `anim::NkClipRegistry::LastRejection` | méthode |
 | `anim::NkRigDocument::Prendre` | `anim::NkRigDocument::Capture` | méthode |
 | `anim::NkRigDocument::Rendre` | `anim::NkRigDocument::Restore` | méthode |
@@ -225,6 +226,8 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `anim::rt::NkPoseRagdoll::Recalculer` | `anim::rt::NkPoseRagdoll::Recompute` | méthode |
 | `anim::rt::NkRagdollBlend::CalculerRecalage` | `anim::rt::NkRagdollBlend::ComputeRealignment` | méthode |
 | `anim::rt::NkRagdollBlend::Melanger` | `anim::rt::NkRagdollBlend::Blend` | méthode |
+| `anim::NkAnimationEditor::Cmd::dureeAvant` | `anim::NkAnimationEditor::Cmd::durationBefore` | champ |
+| `anim::NkAnimationEditor::Cmd::remplacee` | `anim::NkAnimationEditor::Cmd::replaced` | champ |
 | `anim::NkAutoRigOptions::coupes` | `anim::NkAutoRigOptions::slices` | champ |
 | `anim::NkAutoRigOptions::maillonsChaine` | `anim::NkAutoRigOptions::chainLinks` | champ |
 | `anim::NkAutoRigOptions::reperesDansLeVolume` | `anim::NkAutoRigOptions::landmarksInsideVolume` | champ |
@@ -243,6 +246,8 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `anim::NkInertialBlend::mUnite` | `anim::NkInertialBlend::mUnit` | champ |
 | `anim::NkInertialBlend::Os::axe` | `anim::NkInertialBlend::Bone::axis` | champ |
 | `anim::NkRigControl::actif` | `anim::NkRigControl::active` | champ |
+| `anim::NkRigDocument::mTrait` | `anim::NkRigDocument::mStroke` | champ |
+| `anim::NkRigDocument::mTraitChanges` | `anim::NkRigDocument::mStrokeChanges` | champ |
 | `anim::NkRigDocument::poidsVisibiliteInterieure` | `anim::NkRigDocument::weightInnerVisibility` | champ |
 | `anim::NkRigDocument::reperesDansLeVolume` | `anim::NkRigDocument::landmarksInsideVolume` | champ |
 | `anim::NkRigDocument::symetrie` | `anim::NkRigDocument::symmetry` | champ |

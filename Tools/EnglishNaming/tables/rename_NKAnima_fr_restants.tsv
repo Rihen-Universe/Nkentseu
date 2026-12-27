@@ -1,0 +1,81 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKAnima : noms français restants -> anglais (27/12/2026), appliquée par nk_rename.py --table.
+module	kind	old_name	new_name	scope	note
+NKAnima	field	nkentseu::anim::NkAnimationEditor::Cmd::dureeAvant	durationBefore		branche
+NKAnima	field	nkentseu::anim::NkAnimationEditor::Cmd::remplacee	replaced		branche
+NKAnima	function	nkentseu::anim::(anonymous)::MutAnnulerSansRendre	MutUndoWithoutRestore	Kernel/Runtime/NKAnima/src/NKAnima/Edit/NkAnimationEditor.cpp	branche
+NKAnima	function	nkentseu::anim::(anonymous)::MutSupprimerSansRendre	MutDeleteWithoutRestore	Kernel/Runtime/NKAnima/src/NKAnima/Edit/NkAnimationEditor.cpp	branche
+NKAnima	local	nkentseu::anim::(anonymous)::MutAnnulerSansRendre()::lu	read	Kernel/Runtime/NKAnima/src/NKAnima/Edit/NkAnimationEditor.cpp	branche
+NKAnima	local	nkentseu::anim::(anonymous)::MutSupprimerSansRendre()::lu	read	Kernel/Runtime/NKAnima/src/NKAnima/Edit/NkAnimationEditor.cpp	branche
+NKAnima	local	nkentseu::anim::NkAnimationEditor::Redo()::avant	before	Kernel/Runtime/NKAnima/src/NKAnima/Edit/NkAnimationEditor.cpp	branche
+NKAnima	local	nkentseu::anim::NkAnimationEditor::captureRemplacees()::nb	count	Kernel/Runtime/NKAnima/src/NKAnima/Edit/NkAnimationEditor.cpp	branche
+NKAnima	local	nkentseu::anim::NkAnimationEditor::rendreRemplacees()::nb	count	Kernel/Runtime/NKAnima/src/NKAnima/Edit/NkAnimationEditor.cpp	branche
+NKAnima	method	nkentseu::anim::NkAnimationEditor::rendreRemplacees	restoreReplaced		branche
+NKAnima	field	nkentseu::anim::NkRigDocument::mTrait	mStroke		ancien
+NKAnima	field	nkentseu::anim::NkRigDocument::mTraitChanges	mStrokeChanges		ancien
+NKAnima	local	NKAnimaCP1_Une_couche_pese_ce_que_dit_son_poidsTestCase::Run()::pile	stack	Kernel/Runtime/NKAnima/tests/test_pose_layers.cpp	ancien
+NKAnima	local	NKAnimaCP2_L_ordre_des_couches_est_la_prioriteTestCase::Run()::pile	stack	Kernel/Runtime/NKAnima/tests/test_pose_layers.cpp	ancien
+NKAnima	local	NKAnimaCP3_Une_couche_additive_ajoute_son_ecartTestCase::Run()::pile	stack	Kernel/Runtime/NKAnima/tests/test_pose_layers.cpp	ancien
+NKAnima	local	NKAnimaEDITEUR_e1_ClipProprietesAllerRetourTestCase::Run()::lu	read	Kernel/Runtime/NKAnima/tests/test_editor.cpp	ancien
+NKAnima	local	NKAnimaEDITEUR_e5_MachineRelueEntiereTestCase::Run()::lu	read	Kernel/Runtime/NKAnima/tests/test_editor.cpp	ancien
+NKAnima	local	NKAnimaHFSM_h0_ApiPlateInchangeeTestCase::Run()::nb	count	Kernel/Runtime/NKAnima/tests/test_hfsm.cpp	ancien
+NKAnima	local	NKAnimaHK1_IK_a_deux_os_le_coude_reste_une_charniereTestCase::Run()::portee	reach	Kernel/Runtime/NKAnima/tests/test_hinge_ik.cpp	ancien
+NKAnima	local	NKAnimaMELANGE_m10_ControleurAllerRetourTestCase::Run()::lu	read	Kernel/Runtime/NKAnima/tests/test_blend.cpp	ancien
+NKAnima	local	NKAnimaMELANGE_m1_CourbeHermiteEtTangentesTestCase::Run()::lu	read	Kernel/Runtime/NKAnima/tests/test_blend.cpp	ancien
+NKAnima	local	NKAnimaMELANGE_m5_PoidsDesArbresTestCase::Run()::un	one	Kernel/Runtime/NKAnima/tests/test_blend.cpp	ancien
+NKAnima	local	NKAnimaMELANGE_m7_PistesDeClipsTestCase::Run()::lu	read	Kernel/Runtime/NKAnima/tests/test_blend.cpp	ancien
+NKAnima	local	NKAnimaMELANGE_m8_CourbeDeFonduTestCase::Run()::lu	read	Kernel/Runtime/NKAnima/tests/test_blend.cpp	ancien
+NKAnima	local	NKAnimaNKANIMCTL_h8_MachineAllerRetourTestCase::Run()::lu	read	Kernel/Runtime/NKAnima/tests/test_hfsm.cpp	ancien
+NKAnima	local	NKAnimaNKANIMCTL_h8b_AncienNkanimV3ReluTestCase::Run()::lu	read	Kernel/Runtime/NKAnima/tests/test_hfsm.cpp	ancien
+NKAnima	local	NKAnimaNKANIM_h7_AncienFormatReluTestCase::Run()::cas	testCase	Kernel/Runtime/NKAnima/tests/test_hfsm.cpp	ancien
+NKAnima	local	NKAnimaPL2_Repartition_des_poids_autour_de_l_articulationTestCase::Run()::passe	pass	Kernel/Runtime/NKAnima/tests/test_bend.cpp	ancien
+NKAnima	local	NKAnimaRIG3D_r12_VerrousEtDegradeTestCase::Run()::un	one	Kernel/Runtime/NKAnima/tests/test_rig3d.cpp	ancien
+NKAnima	local	NKAnimaRIG3D_r13_PinceauxDesFormesTestCase::Run()::un	one	Kernel/Runtime/NKAnima/tests/test_rig3d.cpp	ancien
+NKAnima	local	NKAnimaRIG3D_r9_FormesDeVisageTestCase::Run()::nb	count	Kernel/Runtime/NKAnima/tests/test_rig3d.cpp	ancien
+NKAnima	local	NKAnimaRT1_Ressort_converge_sans_exploserTestCase::Run()::cas	testCase	Kernel/Runtime/NKAnima/tests/test_realtime.cpp	ancien
+NKAnima	local	NKAnimaRT1_Ressort_converge_sans_exploserTestCase::Run()::kCas	kCases	Kernel/Runtime/NKAnima/tests/test_realtime.cpp	ancien
+NKAnima	local	NKAnimaRT1_Ressort_converge_sans_exploserTestCase::Run()::pic	peak	Kernel/Runtime/NKAnima/tests/test_realtime.cpp	ancien
+NKAnima	local	NKAnimaRT2_IK_des_pieds_sur_une_marcheTestCase::Run()::cas	testCase	Kernel/Runtime/NKAnima/tests/test_realtime.cpp	ancien
+NKAnima	local	NKAnimaRT5_Cout_par_imageTestCase::Run()::Mediane	Median	Kernel/Runtime/NKAnima/tests/test_realtime.cpp	ancien
+NKAnima	local	NKAnimaRT5_Cout_par_imageTestCase::Run()::passe	pass	Kernel/Runtime/NKAnima/tests/test_realtime.cpp	ancien
+NKAnima	local	NKAnimaSQUELETTE2D_s5_FichierNkskelTestCase::Run()::lu	read	Kernel/Runtime/NKAnima/tests/test_skeleton2d.cpp	ancien
+NKAnima	local	nkentseu::anim::(anonymous)::Coupe()::nb	count	Kernel/Runtime/NKAnima/src/NKAnima/Rig/NkAutoRig.cpp	ancien
+NKAnima	local	nkentseu::anim::(anonymous)::DetecterQuadrupede()::nb	count	Kernel/Runtime/NKAnima/src/NKAnima/Rig/NkAutoRig.cpp	ancien
+NKAnima	local	nkentseu::anim::(anonymous)::Grille::Construire()::pile	stack	Kernel/Runtime/NKAnima/src/NKAnima/Skin/NkSkinWeights.cpp	ancien
+NKAnima	local	nkentseu::anim::(anonymous)::MutationAide()::lu	read	Kernel/Runtime/NKAnima/src/NKAnima/Rig/NkTwistConstraint.cpp	ancien
+NKAnima	local	nkentseu::anim::(anonymous)::MutationB1()::lu	read	Kernel/Runtime/NKAnima/src/NKAnima/Rig/NkTwistConstraint.cpp	ancien
+NKAnima	local	nkentseu::anim::(anonymous)::Placement()::nb	count	Kernel/Runtime/NKAnima/src/NKAnima/Rig/NkRigSuggestions.cpp	ancien
+NKAnima	local	nkentseu::anim::(anonymous)::Ranger()::nb	count	Kernel/Runtime/NKAnima/src/NKAnima/Skin/NkSkinWeights.cpp	ancien
+NKAnima	local	nkentseu::anim::(anonymous)::ReadClipBody()::nb	count	Kernel/Runtime/NKAnima/src/NKAnima/Clip/NkAnimation.cpp	ancien
+NKAnima	local	nkentseu::anim::(anonymous)::Sections()::nb	count	Kernel/Runtime/NKAnima/src/NKAnima/Skeleton/NkSkeleton2D.cpp	ancien
+NKAnima	local	nkentseu::anim::LisserPoidsBras()::nb	count	Kernel/Runtime/NKAnima/src/NKAnima/Rig/NkRigDocument.cpp	ancien
+NKAnima	local	nkentseu::anim::NkAnimController::LoadFromBytes()::nb	count	Kernel/Runtime/NKAnima/src/NKAnima/Blend/NkAnimMix.cpp	ancien
+NKAnima	local	nkentseu::anim::NkAnimController::SaveToBytes()::nb	count	Kernel/Runtime/NKAnima/src/NKAnima/Blend/NkAnimMix.cpp	ancien
+NKAnima	local	nkentseu::anim::NkAnimStateMachine::LoadFromBytes()::ignore	ignored	Kernel/Runtime/NKAnima/src/NKAnima/Clip/NkAnimation.cpp	ancien
+NKAnima	local	nkentseu::anim::NkAnimStateMachine::LoadFromBytes()::lu	read	Kernel/Runtime/NKAnima/src/NKAnima/Clip/NkAnimation.cpp	ancien
+NKAnima	local	nkentseu::anim::NkAnimStateMachine::LoadFromBytes()::nbSections	sectionCount	Kernel/Runtime/NKAnima/src/NKAnima/Clip/NkAnimation.cpp	ancien
+NKAnima	local	nkentseu::anim::NkAnimStateMachine::MarkEntered()::nb	count	Kernel/Runtime/NKAnima/src/NKAnima/Clip/NkAnimation.cpp	ancien
+NKAnima	local	nkentseu::anim::NkAnimationClip::LoadBinary()::nb	count	Kernel/Runtime/NKAnima/src/NKAnima/Clip/NkAnimation.cpp	ancien
+NKAnima	local	nkentseu::anim::NkAnimationClip::LoadBinary()::nbSections	sectionCount	Kernel/Runtime/NKAnima/src/NKAnima/Clip/NkAnimation.cpp	ancien
+NKAnima	local	nkentseu::anim::NkAnimationClip::SaveBinary()::nbSections	sectionCount	Kernel/Runtime/NKAnima/src/NKAnima/Clip/NkAnimation.cpp	ancien
+NKAnima	local	nkentseu::anim::NkAnimationEditor::InsertPoseKey()::nb	count	Kernel/Runtime/NKAnima/src/NKAnima/Edit/NkAnimationEditor.cpp	ancien
+NKAnima	local	nkentseu::anim::NkAnimationEditor::capturePose()::nb	count	Kernel/Runtime/NKAnima/src/NKAnima/Edit/NkAnimationEditor.cpp	ancien
+NKAnima	local	nkentseu::anim::NkAnimationEditor::doInsert()::nb	count	Kernel/Runtime/NKAnima/src/NKAnima/Edit/NkAnimationEditor.cpp	ancien
+NKAnima	local	nkentseu::anim::NkArmature::Subdivide()::nb	count	Kernel/Runtime/NKAnima/src/NKAnima/Rig/NkArmature.cpp	ancien
+NKAnima	local	nkentseu::anim::NkAutoWeights()::aire	area	Kernel/Runtime/NKAnima/src/NKAnima/Skin/NkSkinWeights.cpp	ancien
+NKAnima	local	nkentseu::anim::NkAutoWeights()::nb	count	Kernel/Runtime/NKAnima/src/NKAnima/Skin/NkSkinWeights.cpp	ancien
+NKAnima	local	nkentseu::anim::NkLoadSkeletonDef()::lu	read	Kernel/Runtime/NKAnima/src/NKAnima/Skeleton/NkSkeleton2D.cpp	ancien
+NKAnima	local	nkentseu::anim::NkMakeMannequin()::passe	pass	Kernel/Runtime/NKAnima/src/NKAnima/Rig/NkRigMannequin.cpp	ancien
+NKAnima	local	nkentseu::anim::NkRigDocument::AddFaceShapes()::nb	count	Kernel/Runtime/NKAnima/src/NKAnima/Rig/NkRigDocument.cpp	ancien
+NKAnima	local	nkentseu::anim::NkRigDocument::SetVertexWeight()::un	one	Kernel/Runtime/NKAnima/src/NKAnima/Rig/NkRigDocument.cpp	ancien
+NKAnima	local	nkentseu::anim::NkShapeKeySet::SculptVertices()::sens	direction	Kernel/Runtime/NKAnima/src/NKAnima/Morph/NkShapeKeys.cpp	ancien
+NKAnima	local	nkentseu::anim::NkSkeleton2D::LoadFromBytes()::lu	read	Kernel/Runtime/NKAnima/src/NKAnima/Skeleton/NkSkeleton2D.cpp	ancien
+NKAnima	local	nkentseu::anim::NkSkinWeights::RemapBones()::nb	remapCount	Kernel/Runtime/NKAnima/src/NKAnima/Skin/NkSkinWeights.cpp	ancien
+NKAnima	local	nkentseu::anim::PartagerAide()::nb	count	Kernel/Runtime/NKAnima/src/NKAnima/Rig/NkRigDocument.cpp	ancien
+NKAnima	local	nkentseu::anim::RendreFlancAuTronc()::nb	count	Kernel/Runtime/NKAnima/src/NKAnima/Rig/NkRigDocument.cpp	ancien
+NKAnima	local	nkentseu::anim::rt::NkRtRig::Build()::pile	stack	Kernel/Runtime/NKAnima/src/NKAnima/Realtime/NkRtRig.cpp	ancien
+NKAnima	local	nkentseu::anim::rt::NkRtSolveChainIK()::passe	pass	Kernel/Runtime/NKAnima/src/NKAnima/Realtime/NkRtConstraints.cpp	ancien
+NKAnima	method	nkentseu::anim::(anonymous)::Grille::Cellule	Cell	Kernel/Runtime/NKAnima/src/NKAnima/Skin/NkSkinWeights.cpp	ancien
+NKAnima	parameter	(anonymous)::MachineDeReference::Ecarts()::lu	read	Kernel/Runtime/NKAnima/tests/test_hfsm.cpp	ancien
+NKAnima	parameter	nkentseu::anim::(anonymous)::Lisser()::nb	count	Kernel/Runtime/NKAnima/src/NKAnima/Skin/NkSkinWeights.cpp	ancien
+NKAnima	struct	NKAnimaRT1_Ressort_converge_sans_exploserTestCase::Run()::Cas	Case	Kernel/Runtime/NKAnima/tests/test_realtime.cpp	ancien

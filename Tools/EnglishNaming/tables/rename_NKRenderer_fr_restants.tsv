@@ -1,0 +1,24 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKRenderer : noms français restants -> anglais (27/12/2026), appliquée par nk_rename.py --table.
+module	kind	old_name	new_name	scope	note
+NKRenderer	function	nkentseu::renderer::(anonymous)::Contient	Contains	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkUSDALoader.cpp	neuf
+NKRenderer	function	nkentseu::renderer::(anonymous)::DAEOrdreDuFichier	DAEFileOrder	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkDAELoader.cpp	neuf
+NKRenderer	function	nkentseu::renderer::(anonymous)::FbxOrdreDuFichier	FbxFileOrder	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkFBXLoader.cpp	neuf
+NKRenderer	function	nkentseu::renderer::(anonymous)::OBJOrdreDuFichier	OBJFileOrder	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkOBJLoader.cpp	branche
+NKRenderer	function	nkentseu::renderer::(anonymous)::PLYOrdreDuFichier	PLYFileOrder	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkPLYLoader.cpp	branche
+NKRenderer	function	nkentseu::renderer::(anonymous)::STLOrdreDuFichier	STLFileOrder	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkSTLLoader.cpp	branche
+NKRenderer	local	nkentseu::renderer::(anonymous)::DAEOrdreDuFichier()::sOrdre	sOrder	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkDAELoader.cpp	neuf
+NKRenderer	local	nkentseu::renderer::(anonymous)::ExtractMeshBlock()::gauche	left	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkUSDALoader.cpp	neuf
+NKRenderer	local	nkentseu::renderer::(anonymous)::OBJOrdreDuFichier()::sOrdre	sOrder	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkOBJLoader.cpp	branche
+NKRenderer	local	nkentseu::renderer::(anonymous)::PLYOrdreDuFichier()::sOrdre	sOrder	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkPLYLoader.cpp	branche
+NKRenderer	local	nkentseu::renderer::(anonymous)::STLOrdreDuFichier()::sOrdre	sOrder	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkSTLLoader.cpp	branche
+NKRenderer	local	nkentseu::renderer::LoadPLY()::desFaces	hasFaces	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkPLYLoader.cpp	branche
+NKRenderer	local	nkentseu::renderer::NkBuildTorusData()::rMaj	rMajor	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkPrimitiveData.cpp	branche
+NKRenderer	parameter	nkentseu::renderer::(anonymous)::Contient()::mot	word	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkUSDALoader.cpp	neuf
+NKRenderer	parameter	nkentseu::renderer::(anonymous)::MutationPrimitive()::nom	name	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkPrimitiveData.cpp	branche
+NKRenderer	parameter	nkentseu::renderer::(anonymous)::USDAMutation()::nom	name	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkUSDALoader.cpp	neuf
+NKRenderer	parameter	nkentseu::renderer::NkBuildPrimitiveData()::nom	name	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkPrimitiveData.cpp	branche
+NKRenderer	parameter	nkentseu::renderer::NkMaterial::SetToonIndirect()::gainSondes	gainProbes	Kernel/Runtime/NKRenderer/src/NKRenderer/Materials/NkMaterial.cpp	neuf
+NKRenderer	parameter	nkentseu::renderer::NkMaterial::SetToonIndirect()::niveauConstant	constantLevel	Kernel/Runtime/NKRenderer/src/NKRenderer/Materials/NkMaterial.cpp	neuf
+NKRenderer	parameter	nkentseu::renderer::NkMaterialInstance::SetToonIndirect()::gainSondes	gainProbes	Kernel/Runtime/NKRenderer/src/NKRenderer/Materials/NkMaterialSystem.cpp	neuf
+NKRenderer	parameter	nkentseu::renderer::NkMaterialInstance::SetToonIndirect()::niveauConstant	constantLevel	Kernel/Runtime/NKRenderer/src/NKRenderer/Materials/NkMaterialSystem.cpp	neuf

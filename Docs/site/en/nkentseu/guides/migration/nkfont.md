@@ -70,6 +70,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkFontGlyphSource::Face::famille` | `NkFontGlyphSource::Face::family` | field |
 | `NkFontGlyphSource::Face::poids` | `NkFontGlyphSource::Face::weight` | field |
 | `NkFontGlyphSource::Face::ttfPropre` | `NkFontGlyphSource::Face::ownsTtf` | field |
+| `NkFontGlyphSource::mNbFaces` | `NkFontGlyphSource::mFaceCount` | field |
 | `nkfont::NkCalageHampes::NK_HAMPES_MAX` | `nkfont::NkStemSnapping::NK_STEMS_MAX` | variable |
 | `nkfont::NkCalageVertical::NK_CALAGE_MAX` | `nkfont::NkVerticalSnapping::NK_SNAPPING_MAX` | variable |
 | `nkfont::sRBarres` | `nkfont::sRBars` | variable |
