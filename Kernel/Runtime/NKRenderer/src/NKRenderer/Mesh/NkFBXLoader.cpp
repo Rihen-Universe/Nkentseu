@@ -1783,6 +1783,14 @@ namespace nkentseu {
 			};
 			FbxConvGlobale FbxLireConversion(const NkVector<FbxNode> &roots, bool forceZup);
 
+			/// (26/12/2026) La contre-epreuve de l'enroulement des geometries statiques : NK_IMPORT_FBX_SANS_ENROULEMENT=1
+			/// garde l'ancienne regle (l'ordre du fichier ; seul un miroir etait echange). Le nom est celui que lisait
+			/// deja l'import de NKCraft.
+			bool FbxOrdreDuFichier() {
+				const char *v = env::GetEnvVar("NK_IMPORT_FBX_SANS_ENROULEMENT");
+				return v != nullptr && v[0] == '1';
+			}
+
 			void FbxPoserStatique(const NkVector<FbxNode> &roots, const NkVector<FbxIdEntry> &models,
 								  const NkVector<FbxConn> &conns, const NkVector<int64> &geoIds,
 								  const NkVector<uint32> &geoStart, const NkVector<uint32> &geoEnd,
@@ -1819,7 +1827,20 @@ namespace nkentseu {
 								out.morphTargets[t].dNormal[v] = axe(W.TransformVector(out.morphTargets[t].dNormal[v]));
 							}
 					}
-					if (W.Determinant() * detA < 0.f) {
+					// (26/12/2026) L'ENROULEMENT DU DEPOT, A LA SOURCE (comme les chargeurs glTF, OBJ, STL, PLY, DAE et
+					// USDA). Un FBX est CCW vu de dehors (Blender, Maya, 3ds Max) ; l'avant du depot est horaire
+					// (NkCubeAtlas.cpp, NkEditMesh.cpp « CONVENTION DE WINDING »). Une pose MIROIR (determinant
+					// negatif) retourne deja chaque triangle : il arrive alors horaire, dans le sens du depot. Une pose
+					// DIRECTE le laisse CCW : c'est elle qu'on echange. Avant, la regle etait l'inverse (on echangeait
+					// le miroir pour rendre l'ordre du fichier) et l'import de NKCraft retournait ensuite TOUT le .fbx ;
+					// les autres lecteurs (Nogee, NkMeshSystem) le voyaient de dos : la boite de Blender en .fbx sortait
+					// sombre dans Nogee comme l'OBJ, le STL et le PLY avant leur lot. LE CHEMIN A PEAU NE CHANGE PAS
+					// (il ne passe pas ici : PV3DE, NkAnimaEditor, NkFBXParityDemo le lisent ; NKCraft retourne encore
+					// un .fbx a peau lui-meme). MUTATION NK_IMPORT_FBX_SANS_ENROULEMENT=1 : l'ancienne regle (l'ordre du
+					// fichier). Avant :
+					//     if (W.Determinant() * detA < 0.f) {
+					const bool miroir = W.Determinant() * detA < 0.f;
+					if (FbxOrdreDuFichier() ? miroir : !miroir) {
 						const uint32 i0 = geoIdxStart[(NkVector<uint32>::SizeType)g];
 						const uint32 i1 = geoIdxEnd[(NkVector<uint32>::SizeType)g];
 						for (uint32 t = i0; t + 2 < i1 && t + 2 < (uint32)out.indices.Size(); t += 3) {
@@ -1831,7 +1852,9 @@ namespace nkentseu {
 					}
 				}
 				NkLog::Instance().Infof("[NkFBXLoader] %s : statique pose -- axes (haut %d%s, avant %d%s, droite %d%s)%s, "
-										"unite %s x%g%s, noeuds %s, %u geometrie(s) a l'enroulement retourne",
+										// (26/12/2026) le compte : les geometries echangees vers le sens du depot (avant :
+										// celles en miroir, « a l'enroulement retourne »)
+										"unite %s x%g%s, noeuds %s, %u geometrie(s) echangee(s) vers le sens du depot",
 										path.CStr(), iU, sU < 0.f ? "-" : "+", iF, sF < 0.f ? "-" : "+", iC,
 										sC < 0.f ? "-" : "+", axes ? "" : (sansA ? " SAUTES (mutation)" : " invalides, ignores"),
 										usfLu ? "lue" : "absente", (double)k, sansU ? " (mutation : sautee)" : "",

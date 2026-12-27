@@ -121,13 +121,13 @@ sont déjà branchés sans une ligne à écrire chez eux.
 | l'erreur disparaît **avant** l'avertissement | la durée ne suit pas le niveau |
 
 La démo emploie `NkEcranLogVue`, **la vue du kit** — pas la pile de bandeaux de
-NKCraft. Elle prouve donc en même temps que l'affichage marche chez un hôte
+Likwat (ex-NKCraft). Elle prouve donc en même temps que l'affichage marche chez un hôte
 qui n'a aucune pile à lui : ce sera le cas de **Nogee, NkAnimaEditor et
 NKScena**.
 
 ---
 
-## Dans NKCraft — deux gestes, pas de démo à part
+## Dans Likwat — deux gestes, pas de démo à part
 
 | quoi faire | ce qu'on doit voir | ce qui prouverait que c'est cassé |
 |---|---|---|
@@ -148,14 +148,14 @@ mesure de provenance, pour rester vrai quand une icône naîtra. Un texte en dur
 se périmerait au premier ajout — et mentirait alors sur une licence.
 
 **Identité de construction** : `jenga build --config Release` (jamais
-`rebuild`), puis `python Applications/NKCraft/tests/sonde_barre_menus.py`
+`rebuild`), puis `python Applications/Likwat/tests/sonde_barre_menus.py`
 → **13/13**, dont `b10` (dégrisée), `b11` (elle reste ouverte) et `b12` (le menu
 se referme).
 
 ⚠️ **Les compteurs n'ont pas de démo à part, et c'est délibéré :** leur sujet est
 de **relayer** les chiffres d'un vrai rendu. Une démo qui les alimenterait avec
 des nombres inventés montrerait un relais de rien du tout — elle aurait l'air de
-marcher quel que soit l'état du câblage. NKCraft est le seul endroit où le
+marcher quel que soit l'état du câblage. Likwat est le seul endroit où le
 geste prouve quelque chose.
 
 | **La barre de menus.** Cliquer **Fichier**, puis **Fenêtre**, puis **Fichier** de nouveau. | Chaque menu **se déroule et reste ouvert** ; un second clic sur un autre titre y passe ; un second clic sur le même le referme. | • Rien ne se déroule → le défaut du 25/09 est revenu : le même clic est lu deux fois dans l'image, et la seconde lecture referme ce que la première vient d'ouvrir.<br>• Le menu clignote → même cause, à une image près. |
@@ -167,11 +167,11 @@ geste prouve quelque chose.
 ### Pour les bancs (sans souris, sans fenêtre)
 
 ```
-NKCraft.exe --sonde-messages                  -> 9/9   (le chemin logger -> bandeau)
-NKCraft.exe --sonde-ui-etat <fichier>         -> 14/14 (l'aller-retour, les bornes,
+Likwat.exe --sonde-messages                  -> 9/9   (le chemin logger -> bandeau)
+Likwat.exe --sonde-ui-etat <fichier>         -> 14/14 (l'aller-retour, les bornes,
                                                         et l'interrupteur des compteurs)
 NKEditorKitTest.exe                           -> 226/226 (familles 27 et 28 comprises)
-python Applications/NKCraft/tests/sonde_barre_menus.py -> 13/13 (la barre, l entree grisee, et A propos)
+python Applications/Likwat/tests/sonde_barre_menus.py -> 13/13 (la barre, l entree grisee, et A propos)
 ```
 
 Les deux appellent **les fonctions du produit** (`NkToastDrainerJournal`,
@@ -359,7 +359,7 @@ devait faire dans le `NkUVEditor` qui n'a jamais eu de corps.
 
 | démo | ce qu'on doit voir |
 |---|---|
-| **l'éditeur UV** | on ouvre, on déplace un îlot, la texture suit sur l'objet. Pas encore écrit : les opérations doivent d'abord vivre dans `NKRenderer/Mesh/` sur `NkEditMesh`, et le panneau dans `NKEditorKit` pour que NKCraft, NkAnimaEditor et NKScena l'hébergent à l'identique. |
+| **l'éditeur UV** | on ouvre, on déplace un îlot, la texture suit sur l'objet. Pas encore écrit : les opérations doivent d'abord vivre dans `NKRenderer/Mesh/` sur `NkEditMesh`, et le panneau dans `NKEditorKit` pour que Likwat, NkAnimaEditor et NKScena l'hébergent à l'identique. |
 
 
 ---

@@ -313,7 +313,8 @@ namespace nkentseu::converse {
 	 * @note Elle vit ici pour que toutes les applications disent la même chose.
 	 */
 	inline const char *NkClaudeWarning() {
-		return "SERVICE DISTANT : l'invite QUITTE cette machine et part chez Anthropic.";
+		// (27/12/2026, aucune marque tierce dans nos interfaces) avant : « ... et part chez Anthropic. »
+		return "SERVICE DISTANT : l'invite QUITTE cette machine et part chez le service en ligne.";
 	}
 
 	// ═══════════════════════════════════════════════════════════════════════

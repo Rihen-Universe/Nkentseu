@@ -67,9 +67,11 @@
 	path = Applications/NkAnimaEditor
 	url = https://github.com/Rihen-Universe/NkAnimaEditor.git
 	update = none
+# (25/12/2026) l'application 3D s'appelle Likwat (ex-NKCraft) : le nom de la section reste l'ancien (une cle
+# interne de git), le chemin et l'adresse du depot suivent le nouveau nom.
 [submodule "Applications/NKCraft"]
-	path = Applications/NKCraft
-	url = https://github.com/Rihen-Universe/NKCraft.git
+	path = Applications/Likwat
+	url = https://github.com/Rihen-Universe/Likwat.git
 	update = none
 [submodule "Applications/NKLettering"]
 	path = Applications/NKLettering

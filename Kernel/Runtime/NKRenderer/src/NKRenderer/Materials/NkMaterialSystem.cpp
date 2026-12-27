@@ -537,6 +537,9 @@ namespace nkentseu {
 						for (uint32 k = 0; k < 8u; ++k)
 							child->mToon.palette[k] = mToon.palette[k];
 						break;
+					case NK_TOON_O_INDIRECT: // (26/12/2026) la lumiere indirecte des aplats
+						child->mToon.indirect = mToon.indirect;
+						break;
 					default:
 						break;
 				}
@@ -1293,6 +1296,19 @@ namespace nkentseu {
 		NkMaterialInstance *NkMaterialInstance::SetCouleursExactes(bool oui) {
 			mToon.encre.w = oui ? 2.f : 1.f;
 			MarkToonChanged(NK_ToonOverrideBit_Dessin);
+			return this;
+		}
+
+		// (26/12/2026) LUMIERE INDIRECTE DES APLATS : lue par toon.frag dans la seule branche a palette.
+		// Mode 0 remet tout a zero : le bloc redevient celui d'un materiau qui n'a jamais appele ceci.
+		NkMaterialInstance *NkMaterialInstance::SetToonIndirect(int32 mode, float32 gainSondes, float32 niveauConstant) {
+			if (mode < 1 || mode > 2) {
+				mToon.indirect = {0.f, 0.f, 0.f, 0.f};
+			} else {
+				mToon.indirect = {(float32)mode, gainSondes > 0.f ? gainSondes : 0.f,
+								  niveauConstant > 0.f ? niveauConstant : 0.f, 0.f};
+			}
+			MarkToonChanged(NK_TOON_O_INDIRECT);
 			return this;
 		}
 

@@ -14,6 +14,22 @@ uniform CameraUBO {
     float _p0, _p1, _p2;
     mat4  mirrorViewProj;
     vec4  reflectionFlags;
+    // (26/12/2026) le bloc s'etend jusqu'aux sondes, comme toon.frag.nksl (meme bloc que
+    // eausurface.vert.nksl) : OpenGL veut le MEME bloc dans les deux etapes. Ce nuanceur ne les lit pas.
+    vec4  viewOpts;
+    vec4  iblColor;
+    vec4  fogColor;
+    vec4  fogParams;
+    vec4  _skyPad[24];
+    vec4  fogHeight;
+    vec4  voxelMin;
+    vec4  voxelMax;
+    vec4  sondeMin;
+    vec4  sondeMax;
+    mat4  ssrPadVue;
+    vec4  ssrPad1;
+    vec4  ssrPad2;
+    vec4  giDrapeaux;
 } uCam;
 
 @binding(set=1, binding=1)

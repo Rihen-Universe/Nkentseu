@@ -88,6 +88,21 @@ namespace nkentseu {
 		/// (24/12) La porte ou la fenêtre du niveau montré sous le point (x, y) de l'écran, à 6 px près de son
 		/// segment (l'axe du mur, sur sa largeur) ; faux sinon.
 		bool NkPlanAppOuvertureSousPoint(const NkPlanAppEtat &e, float32 x, float32 y, NkPlanAppOuverture &o);
+		/// (26/12, lot 8) Un point (mètres) projeté par la caméra du volume de la dernière image (e.camera) ; faux sans caméra
+		/// ou derrière l'œil. Le dessin du volume projette par la même fonction.
+		bool NkPlanAppProjeter(const NkPlanAppCamera3D &c, float32 x, float32 y, float32 z, float32 &sx, float32 &sy);
+		/// (26/12, lot 8) Le point d'un MUR du niveau montré sur le volume, pour la sonde (« @volume.mur.<v|h>.<pos>/u<m>/z<m> ») :
+		/// sur la ligne (sens, pos) (unités), à « u » mètres le long du plan (y pour un mur vertical, x sinon) et « z » mètres
+		/// au-dessus du sol du niveau, sur la face du mur tournée vers la caméra (celle de sa boîte dans la maquette ; à 0,10 m
+		/// de l'axe si aucune boîte n'est là). À l'écran, en pixels ; faux hors caméra.
+		bool NkPlanAppPointMurVolume(const NkPlanAppEtat &e, plan::NkPlanOrientation sens, nk_int64 pos, double u, double z, float32 &sx, float32 &sy);
+
+		/// (27/12, lot 10) Un point de l'ÉLÉVATION ouverte, pour la sonde (« @elevation.u<m>/z<m> ») : à « u » mètres le long du plan
+		/// (y pour un mur vertical, x sinon) et « z » mètres au-dessus du sol du niveau, à l'écran (cadrage de la dernière image).
+		/// Faux sans élévation dessinée.
+		bool NkPlanAppPointElevation(const NkPlanAppEtat &e, double u, double z, float32 &sx, float32 &sy);
+		/// (27/12, lot 10) L'empreinte du dernier dessin de l'élévation (la sonde la compare d'une image à l'autre).
+		const NkPlanAppEmpreinte &NkPlanAppEmpreinteElevation();
 
 		/// « 12,40 » : une longueur en unités de 0,1 mm, en mètres à deux décimales.
 		NkString NkPlanAppMetres(nk_int64 unites);

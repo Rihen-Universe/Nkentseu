@@ -715,6 +715,7 @@ namespace nkentseu {
 						{"forme_rue_cote_ignore", NkPlanMutation::NK_PlanMutation_Shape_Street_Side_Ignored},
 						{"forme_emprise_axe", NkPlanMutation::NK_PlanMutation_Shape_Footprint_Axis},
 						{"trou_boite_unique", NkPlanMutation::NK_PlanMutation_Hole_Single_Box}, // (24/12)
+						{"hauteur_mur_ignoree", NkPlanMutation::NK_HAUTEUR_MUR_IGNOREE},
 					};
 					for (const Name &x : kShapes)
 						if (Equal(v, x.text))
@@ -863,7 +864,7 @@ namespace nkentseu {
 					// version 3 : « v != NK_PLAN_UNITS_PER_METER && v != NK_PLAN_VERSION * NK_PLAN_UNITS_PER_METER »)
 					if (v % NK_PLAN_UNITS_PER_METER != 0 || v < NK_PLAN_UNITS_PER_METER ||
 						v > static_cast<nk_int64>(NK_PLAN_VERSION) * NK_PLAN_UNITS_PER_METER)
-						return c.Failure(NkString("version « ") + t[1].text + " » inconnue (ce lecteur lit les versions 1, 2 et 3)");
+						return c.Failure(NkString("version « ") + t[1].text + " » inconnue (ce lecteur lit les versions 1, 2, 3 et 4)");
 					doc.version = static_cast<nk_int32>(v / NK_PLAN_UNITS_PER_METER);
 					c.i = 2;
 					if (!c.End())
@@ -990,7 +991,7 @@ namespace nkentseu {
 					b.levels.PushBack(nv);
 					level = static_cast<nk_int32>(b.levels.Size()) - 1;
 				} else if (word == "piece" || word == "sans_mur" || word == "muret" || word == "plein" || word == "porte" ||
-						   word == "fenetre" || word == "cote" || word == "forme" || word == "ouverture") {
+						   word == "fenetre" || word == "cote" || word == "forme" || word == "ouverture" || word == "hauteur_mur") {
 					if (level < 0)
 						return c.Failure(NkString("« ") + word + " » hors d'un niveau (écrire « niveau » avant)");
 					NkPlanLevel &nv = doc.buildings[static_cast<nk_size>(bldg)].levels[static_cast<nk_size>(level)];
@@ -1068,6 +1069,17 @@ namespace nkentseu {
 						if (!c.Ident(p.a, "la première pièce") || !c.Ident(p.b, "la seconde pièce") || !c.End())
 							return false;
 						(word == "muret" ? nv.lowWalls : nv.noWallPairs).PushBack(p);
+					} else if (word == "hauteur_mur") {
+						if (doc.version < 4)
+							return c.Failure("« hauteur_mur » demande la version 4 du format (« nkplan 4 » en tête)");
+						NkPlanHauteurMur m;
+						m.ligne = number;
+						if (!c.Direction(m.sens) || !c.Number(m.pos, "la position") || !c.Number(m.de, "le début") || !c.Number(m.a, "la fin") ||
+							!c.Number(m.h, "la hauteur") || !c.End())
+							return false;
+						if (m.a <= m.de || m.h <= 0)
+							return c.Failure("« hauteur_mur » : une étendue et une hauteur positives");
+						nv.hauteursMurs.PushBack(m);
 					} else if (word == "plein") {
 						NkPlanSolidWall p;
 						p.line = number;
@@ -1173,8 +1185,10 @@ namespace nkentseu {
 					for (nk_size i = 0; i < nv.rooms.Size(); ++i)
 						if (!nv.rooms[i].riseDirection.Empty() && version < 2)
 							version = 2;
-					if (!nv.shapes.Empty() || !nv.curvedOpenings.Empty())
+					if ((!nv.shapes.Empty() || !nv.curvedOpenings.Empty()) && version < 3)
 						version = 3;
+					if (!nv.hauteursMurs.Empty())
+						version = 4;
 				}
 			o.Append(Integer(version));
 			o.Append('\n');
@@ -1270,6 +1284,10 @@ namespace nkentseu {
 					for (nk_size i = 0; i < n.solidWalls.Size(); ++i)
 						o += NkString("    plein ") + n.solidWalls[i].room + " " + DirectionText(n.solidWalls[i].orientation) + " " +
 							 N(n.solidWalls[i].pos) + "\n";
+					for (nk_size i = 0; i < n.hauteursMurs.Size(); ++i) {
+						const NkPlanHauteurMur &m = n.hauteursMurs[i];
+						o += NkString("    hauteur_mur ") + DirectionText(m.sens) + " " + N(m.pos) + " " + N(m.de) + " " + N(m.a) + " " + N(m.h) + "\n";
+					}
 					for (nk_size i = 0; i < n.doors.Size(); ++i) {
 						const NkPlanDoor &d = n.doors[i];
 						o += NkString("    porte ") + d.type + " entre " + d.a + " " + d.b + " mur " + DirectionText(d.orientation) +
@@ -1539,6 +1557,15 @@ namespace nkentseu {
 							where = l2 + " : plein";
 							return false;
 						}
+					bool hauteurs = n.hauteursMurs.Size() == m.hauteursMurs.Size();
+					for (nk_size i = 0; i < n.hauteursMurs.Size() && hauteurs; ++i) {
+						const NkPlanHauteurMur &p = n.hauteursMurs[i], &q = m.hauteursMurs[i];
+						hauteurs = p.sens == q.sens && p.pos == q.pos && p.de == q.de && p.a == q.a && p.h == q.h;
+					}
+					if (!hauteurs) {
+						where = l2 + " : hauteur_mur";
+						return false;
+					}
 					if (n.doors.Size() != m.doors.Size()) {
 						where = l2 + " : nombre de portes";
 						return false;

@@ -9,7 +9,7 @@ ses bancs ne changent pas. Sources : fenetre/ (voir fenetre/README.md).
 DETTE (la meme que NKCharacterStudio.jenga) : la source B du studio et les sources NKAvatar de NKCraft qu'elle utilise
 sont compilees ICI PAR LEUR CHEMIN (fenetre/Dette/*.cpp), sans etre deplacees ni modifiees.
 (25/12/2026, lot 2 de FUSION_CRAFT_MODELEUR.md) La part NKAvatar de cette dette est remboursee : NKAvatar est une
-bibliotheque statique (Applications/NKCraft/NKCraft.jenga), liee ici. Seule la source B du studio reste compilee par
+bibliotheque statique (Applications/Likwat/Likwat.jenga), liee ici. Seule la source B du studio reste compilee par
 son chemin (fenetre/Dette/NkCsfDetteSourceMakeHuman.cpp).
 
 Branche dans Nkentseu.jenga par
@@ -40,7 +40,7 @@ with project("NKCharacterStudioFenetre"):
         ["NKEditorKit", "NKCanvas", "NKGui", "NKRenderer", "NKRHI", "NKSL", "NKReflection", "NKWindow", "NKEvent",
          "NKGlad", "NKFont", "NKImage", "NKFileSystem", "NKSerialization", "NKLogger", "NKMath", "NKTime", "NKStream",
          "NKContainers", "NKMemory", "NKCore", "NKPlatform", "NKThreading", "NKGLSlang", "NKSPIRVCross"],
-        extra_includes=["fenetre", "createur", "src", "%{wks.location}/Applications/NKCraft/src",
+        extra_includes=["fenetre", "createur", "src", "%{wks.location}/Applications/Likwat/src",
                         "%{wks.location}/Kernel/Runtime/NKGeometry/src", "%{NKGlad.location}/include"]
                        + ([VULKAN_INCLUDE] if VULKAN_INCLUDE else []),
         extra_defines=[f"NKENTSEU_ENABLE_VULKAN_BACKEND={1 if WANT_VULKAN else 0}"],

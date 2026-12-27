@@ -25,7 +25,7 @@ jenga build --target NkCanvasDemo
 ```
 
 Les parties commerciales (moteurs `Engine/`, `Kernel/AI`, `Kernel/Bare`, `Spark`, les
-applications UnkenyEditor, Nogee, NKCode, NKCraft…) et les documents de conception
+applications UnkenyEditor, Nogee, NKCode, Likwat (ex-NKCraft)…) et les documents de conception
 (`Conception/` : architecture, wiki, guides) sont des **dépôts privés** de Rihen-Universe,
 montés en sous-modules. Sans accès, ces dossiers restent vides : le clone ne les demande pas,
 et Jenga construit le reste sans eux (les projets qui en dépendent sont simplement retirés).
@@ -88,7 +88,7 @@ Nkentseu/
 │   ├── AI/           (dépôt privé : sous-système d'intelligence artificielle : déjà en service, ce n'est plus un scaffold ; voir Kernel/AI/README.md)
 │   └── Bare/         (scaffold — couche OS bare-metal, différé)
 ├── Engine/           Noge (framework Application), NKEditorKit, Unkeny (privé)
-├── Applications/     Pong · Sandbox · NKCode · NKCraft · Nogee · PV3DE · UnkenyEditor ·
+├── Applications/     Pong · Sandbox · NKCode · Likwat · Nogee · PV3DE · UnkenyEditor ·
 │                     NkCameraDemos · NkImageDemo · NkAudioDemo · … (jeux Mou, Songoo,
 │                     Nkoung : dans Labo/, privé)
 ├── Externals/        Dépendances vendored (ex. NKGlad)
@@ -159,7 +159,7 @@ Nkentseu/
 |-----|-------------|:--:|
 | **Mou** | Plateforme de 6 jeux éducatifs maternelle (3–5 ans), sur NKCanvas ; vit dans `Labo/Mou` (privé) | ✅ jouable (Windows + Android) |
 | **Pong** | Jeu de référence multi-backend sur NKCanvas | ✅ |
-| **NKCraft / NKGui démos / outils** | Voir `Applications/` (dossiers par application) | 🔶 |
+| **Likwat / NKGui démos / outils** | Voir `Applications/` (dossiers par application) | 🔶 |
 | **Songoo** | Jeu 2D (migration NKCanvas + build Android) ; dans `Labo/Songoo` (privé) | 🔶 |
 | **Nkoung** | Plateforme de mini-jeux 2D ; dans `Labo/Nkoung` (privé) | 🔶 |
 | **Sandbox** | Bac à sable de démos (NKRHI, NKRenderer, NKUI…) | 🔶 |

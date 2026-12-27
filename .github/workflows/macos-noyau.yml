@@ -10,7 +10,7 @@
 #   fenetre    Tuto01Fenetre (l'equivalent de l'exercice) + NKWindow_Tests
 #   tutoriels  Tuto02Renderer .. Tuto05Meshes (NKRHI, NKRenderer)
 #   unkeny     UnkenyEditor --selftest, Physic2D --selftest
-#   nkcraft    NKCraft (sondes sans fenetre)
+#   likwat     Likwat, ex-NKCraft (sondes sans fenetre)
 # Chaque application fenetree est ensuite LANCEE quelques secondes : un
 # binaire qui se lie n'est pas un binaire qui demarre (NSApplication, la
 # premiere NSWindow, le calque Metal se jouent a l'execution).
@@ -395,9 +395,9 @@ jobs:
           if-no-files-found: warn
 
   # ===========================================================================
-  # NKCRAFT — le modeleur ; ses sondes geometrie et curseur tournent sans GPU
+  # LIKWAT (ex-NKCRAFT) — le modeleur ; ses sondes geometrie et curseur tournent sans GPU
   # ===========================================================================
-  nkcraft:
+  likwat:
     runs-on: macos-latest
     timeout-minutes: 120
     steps:
@@ -425,47 +425,47 @@ jobs:
       - name: Scripts executables
         run: chmod +x .github/scripts/*.sh
 
-      - name: Construire NKCraft
+      - name: Construire Likwat
         env:
           PYTHONPATH: ${{ github.workspace }}/jenga-src
-        run: .github/scripts/construire.sh build NKCraft "$CONFIG" "$JOURNAUX"
+        run: .github/scripts/construire.sh build Likwat "$CONFIG" "$JOURNAUX"
 
-      - name: Frameworks des statiques au lien (NKCraft)
-        if: ${{ !cancelled() && hashFiles('journaux/NKCraft.chemin') != '' }}
-        run: .github/scripts/frameworks-au-lien.sh "$(cat "$JOURNAUX/NKCraft.chemin")" MetalKit
+      - name: Frameworks des statiques au lien (Likwat)
+        if: ${{ !cancelled() && hashFiles('journaux/Likwat.chemin') != '' }}
+        run: .github/scripts/frameworks-au-lien.sh "$(cat "$JOURNAUX/Likwat.chemin")" MetalKit
 
-      - name: NKCraft --sonde-geo (sans fenetre)
-        if: ${{ !cancelled() && hashFiles('journaux/NKCraft.chemin') != '' }}
+      - name: Likwat --sonde-geo (sans fenetre)
+        if: ${{ !cancelled() && hashFiles('journaux/Likwat.chemin') != '' }}
         run: |
           mkdir -p "$JOURNAUX/sondes"
-          .github/scripts/lancer-banc.sh "$(cat "$JOURNAUX/NKCraft.chemin")" "NKCraft sonde-geo" "$JOURNAUX/bancs" --sonde-geo "$JOURNAUX/sondes"
+          .github/scripts/lancer-banc.sh "$(cat "$JOURNAUX/Likwat.chemin")" "Likwat sonde-geo" "$JOURNAUX/bancs" --sonde-geo "$JOURNAUX/sondes"
 
-      - name: NKCraft --sonde-wrap (sans fenetre)
-        if: ${{ !cancelled() && hashFiles('journaux/NKCraft.chemin') != '' }}
+      - name: Likwat --sonde-wrap (sans fenetre)
+        if: ${{ !cancelled() && hashFiles('journaux/Likwat.chemin') != '' }}
         run: |
           mkdir -p "$JOURNAUX/sondes"
-          .github/scripts/lancer-banc.sh "$(cat "$JOURNAUX/NKCraft.chemin")" "NKCraft sonde-wrap" "$JOURNAUX/bancs" --sonde-wrap "$JOURNAUX/sondes"
+          .github/scripts/lancer-banc.sh "$(cat "$JOURNAUX/Likwat.chemin")" "Likwat sonde-wrap" "$JOURNAUX/bancs" --sonde-wrap "$JOURNAUX/sondes"
 
-      - name: Lancer NKCraft (12 s)
-        if: ${{ !cancelled() && hashFiles('journaux/NKCraft.chemin') != '' }}
-        run: .github/scripts/lancer-fenetre.sh "$(cat "$JOURNAUX/NKCraft.chemin")" 12 "$JOURNAUX/execution"
+      - name: Lancer Likwat (12 s)
+        if: ${{ !cancelled() && hashFiles('journaux/Likwat.chemin') != '' }}
+        run: .github/scripts/lancer-fenetre.sh "$(cat "$JOURNAUX/Likwat.chemin")" 12 "$JOURNAUX/execution"
 
-      # Le dorsal par defaut de NKCraft passe par l'OpenGL de NKRHI, qui n'a
+      # Le dorsal par defaut de Likwat passe par l'OpenGL de NKRHI, qui n'a
       # pas de chemin Apple (refus nomme depuis le 2026-09-30). Les deux dorsaux
       # qui EXISTENT sur macOS sont donc eprouves a part, chacun sa sortie.
-      - name: Lancer NKCraft --backend=metal (12 s)
-        if: ${{ !cancelled() && hashFiles('journaux/NKCraft.chemin') != '' }}
-        run: .github/scripts/lancer-fenetre.sh "$(cat "$JOURNAUX/NKCraft.chemin")" 12 "$JOURNAUX/execution-metal" --backend=metal
+      - name: Lancer Likwat --backend=metal (12 s)
+        if: ${{ !cancelled() && hashFiles('journaux/Likwat.chemin') != '' }}
+        run: .github/scripts/lancer-fenetre.sh "$(cat "$JOURNAUX/Likwat.chemin")" 12 "$JOURNAUX/execution-metal" --backend=metal
 
-      - name: Lancer NKCraft --backend=software (12 s)
-        if: ${{ !cancelled() && hashFiles('journaux/NKCraft.chemin') != '' }}
-        run: .github/scripts/lancer-fenetre.sh "$(cat "$JOURNAUX/NKCraft.chemin")" 12 "$JOURNAUX/execution-software" --backend=software
+      - name: Lancer Likwat --backend=software (12 s)
+        if: ${{ !cancelled() && hashFiles('journaux/Likwat.chemin') != '' }}
+        run: .github/scripts/lancer-fenetre.sh "$(cat "$JOURNAUX/Likwat.chemin")" 12 "$JOURNAUX/execution-software" --backend=software
 
       - name: Journaux
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: macos-nkcraft-journaux
+          name: macos-likwat-journaux
           path: journaux/
           if-no-files-found: warn
 

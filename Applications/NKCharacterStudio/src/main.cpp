@@ -9,6 +9,7 @@
 //   --subdiviser <cage.obj> <sortie.obj> <niveaux>       Catmull-Clark par-dessus une cage (NkCsLissage.h)
 //   --valider <maillage.obj> [brut.obj]                  le validateur (NkCsValidateur.h)
 //   --valider-rig <donnees> <reglages.nkmh|->            le squelette regresse sous des poses types
+//   --poser-ik <squelette.txt> <cibles.txt> <sortie.txt>   (26/12/2026) la pose par cibles et IK (NkCsPoseIK.h)
 //   --zones-param <base> <zones> <pile> <sortie.obj>      (25/12/2026) les deformations par zone (NkAvatarZonesParam.h),
 //                                                        le banc de « gonfler » (criteres_gonfler.json)
 //   (sans argument)                                      lance la fenetre, NKCharacterStudioFenetre.exe (24/12)
@@ -16,6 +17,7 @@
 // -----------------------------------------------------------------------------
 #include "NKCharacterStudio/NkCsLancerFenetre.h"
 #include "NKCharacterStudio/NkCsLissage.h"
+#include "NKCharacterStudio/NkCsPoseIK.h"
 #include "NKCharacterStudio/NkCsValidateur.h"
 #include "NKCharacterStudio/NkCsVisage.h"
 #include "NKCharacterStudio/Sources/NkSourceMakeHuman.h"
@@ -49,6 +51,9 @@ int main(int argc, char **argv) {
 	// --avatar-zones-param : le banc de « gonfler » se construit avec le studio
 	if (argc >= 6 && Egal(argv[1], "--zones-param"))
 		return (int)avatar::NkAvBancZonesParam(argv[2], argv[3], argv[4], argv[5]);
+	// (26/12/2026) la pose d'une image de reference : des cibles appliquees au squelette Rihen par l'IK de NKAnima
+	if (argc >= 5 && Egal(argv[1], "--poser-ik"))
+		return (int)studio::NkCsPoserIK(argv[2], argv[3], argv[4]);
 	// (25/11, nkcharacter-visage-2) la subdivision seule, sur une cage deja ecrite (le temoin du « au bit » : elle doit
 	// redonner les octets du .lisse.obj que --visage ecrit quand le .nkchar porte « subdivision N »)
 	if (argc >= 5 && Egal(argv[1], "--subdiviser")) {

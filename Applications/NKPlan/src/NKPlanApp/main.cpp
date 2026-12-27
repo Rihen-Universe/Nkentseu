@@ -67,6 +67,10 @@ namespace {
 			nk_int32 image = 0;
 			nk_uint64 avantNiveau = 0, avantMasse = 0, avantVolume = 0, apresNiveau = 0, apresMasse = 0, apresVolume = 0;
 			double avantBoites = 0.0, avantAcroteres = 0.0;
+			// (26/12, lot 7) la copie d'un niveau : le document et le niveau source d'avant la copie (textes canoniques), et le
+			// décalage attendu d'une copie sur un autre bâtiment, lu avant le clic
+			NkString texteAvantCopie, texteSource;
+			nk_int64 copieDx = 0, copieDy = 0;
 			// (24/12) les gestes de NK_EVENEMENTS (souris et clavier rejoués DANS le processus, jamais la vraie
 			// souris), et les empreintes avant et après le mur glissé
 			NkEditorScriptEvenements script;
@@ -104,6 +108,11 @@ namespace {
 			nk_int64 pousseH = 0, pousseLargeur = 0;
 			nk_uint64 pousseEmp = 0;
 			planapp::NkPlanAppOuverture pousseOuverture;
+			// (26/12, lot 8) la sonde de l'ouverture tracée sur un mur : les annulations, portes et fenêtres avant le geste
+			nk_int32 traceAnnul = 0;
+			nk_int32 tracePortes = 0, traceFenetres = 0;
+			// (27/12, lot 10) la sonde de l'élévation : les empreintes du plan et du volume avant une pose
+			nk_uint64 elevEmpPlan = 0, elevEmpVolume = 0;
 	};
 
 	NkPlanApp *gApp = nullptr; ///< pour le résolveur des noms de la sonde (« @sejour.est »)
@@ -345,15 +354,93 @@ namespace {
 				static const char *const kAides[] = {
 					("Glisser un mur le déplace, les pièces voisines et les ouvertures suivent ; glisser l'intérieur d'une pièce la "
 					 "déplace tout entière, ses fenêtres et ses portes vers le dehors avec elle (pas de 5 cm, plus gros de loin)."),
-					"Cliquer un mur y pose une porte de 0,90 m (entre les deux pièces, ou vers le dehors).",
-					"Cliquer un mur extérieur y pose une fenêtre de 1,20 m (allège 0,90 m, hauteur 1,30 m).",
+					// (26/12, lot 8) le tracé sur la face d'un mur du volume ; avant, la première phrase seule :
+					//   "Cliquer un mur y pose une porte de 0,90 m (entre les deux pièces, ou vers le dehors)."
+					//   "Cliquer un mur extérieur y pose une fenêtre de 1,20 m (allège 0,90 m, hauteur 1,30 m)."
+					("Cliquer un mur y pose une porte de 0,90 m (entre les deux pièces, ou vers le dehors). Sur le volume : appuyer sur "
+					 "la face d'un mur et glisser trace sa largeur (pas de 5 cm, hauteur 2,10 m), cotes en direct ; Échap abandonne."),
+					("Cliquer un mur extérieur y pose une fenêtre de 1,20 m (allège 0,90 m, hauteur 1,30 m). Sur le volume : appuyer sur "
+					 "la face d'un mur et glisser trace son rectangle (pas de 5 cm), avec ses cotes depuis les bouts du mur et le sol."),
 					// (25/12, lot 3) la gomme retire aussi une pièce ; avant : "Cliquer une porte ou une fenêtre la retire."
 					"Cliquer une porte ou une fenêtre la retire ; cliquer l'intérieur d'une pièce la retire, avec ses ouvertures.",
-					"Tracer un rectangle hors des pièces ajoute une pièce (pas de 5 cm, 0,50 m de côté au moins).",
+					// (26/12, lot 4) la longueur tapée et Maj ; avant : la première phrase seule
+					("Tracer un rectangle hors des pièces ajoute une pièce (pas de 5 cm, 0,50 m de côté au moins). En tenant le coin : "
+					 "taper la largeur, puis « ; », Tab ou Entrée et la profondeur, puis Entrée ; Maj fige la première dimension ; "
+					 "Échap abandonne. Un double-clic dans une zone vide fermée par des murs la remplit d'une pièce."),
 					("Sur le volume : glisser une face (un mur, le plafond, le sol, le bord d'une porte ou d'une fenêtre) la pousse ou la "
 					 "tire, au pas de 5 cm ; taper une longueur pendant le geste puis Entrée la donne exactement ; Échap abandonne. "
 					 "Sur le plan, il fait comme Sélection.")};
 				nkgui::TextWrapped(ui, kAides[static_cast<nk_size>(e.outil)]);
+				// (26/12, lot 5) LE MUR CHOISI (un clic sur un mur, Sélection) : la commande « Doubler le mur »
+				// les boutons se suivent sur une ligne tant qu'ils tiennent (le panneau ne défile pas au banc : les
+				// derniers boutons d'une colonne sortaient de la fenêtre, essai 7) ; le texte avant « ## » seul compte
+				// (27/12, lot 10) définie ici, avant le mur choisi (son bouton « Vue de face ») ; elle était plus bas, dans la copie
+				// d'un niveau, qui s'en sert toujours
+				auto aLaSuite = [&](const char *lib) {
+					nk_size n = 0;
+					while (lib[n] && !(lib[n] == '#' && lib[n + 1] == '#'))
+						++n;
+					const NkString vu = NkString(lib).SubStr(0, n);
+					const float32 l = ((ui.font && ui.font->Valid()) ? ui.font->MeasureWidth(vu.CStr()) : 40.f) + ui.theme.framePadX * 2.f + 6.f;
+					const float32 reste = (ui.layout.region.x + ui.layout.region.w - ui.layout.padding) -
+										  (ui.layout.prevItem.x + ui.layout.prevItem.w + ui.layout.itemSpacingX);
+					if (l <= reste)
+						ui.SameLine();
+				};
+				// (27/12, lot 10) le texte dit aussi la vue de face (double-clic sur le mur, ou le bouton) ; avant : « ... puis Entrée. »
+				if (e.murChoisi) {
+					nkgui::TextWrapped(ui, (NkString("Mur choisi : ") + planapp::NkPlanAppMetres(e.choisi.a - e.choisi.de) +
+											" m. Taper la distance (la souris sur le plan) puis Entrée ; double-clic : sa vue de face.")
+											   .CStr());
+					nk_int64 distance = 10000; // 1 m tant que rien n'est tapé
+					double saisie = 0.0, rang = 1.0;
+					bool virgule = false;
+					for (nk_size q = 0; q < e.doubleSaisie.Length(); ++q) {
+						const char ch = e.doubleSaisie.CStr()[q];
+						if (ch == ',')
+							virgule = true;
+						else if (virgule)
+							saisie += static_cast<double>(ch - '0') * (rang *= 0.1);
+						else
+							saisie = saisie * 10.0 + static_cast<double>(ch - '0');
+					}
+					if (!e.doubleSaisie.Empty())
+						distance = plan::NkPlanRound(saisie * 10000.0);
+					const bool doubler = ec.Button((NkString("Doubler le mur (") + planapp::NkPlanAppMetres(distance) + " m)##mur_doubler").CStr());
+					PoserCible(mA, ui, NkString("mur.doubler"));
+					// (27/12, lot 10) LA VUE DE FACE du mur choisi, sur la même ligne si elle y tient ; le mur reste choisi
+					{
+						const char *lib = "Vue de face##mur_elevation";
+						aLaSuite(lib);
+						const bool face = ec.Button(lib);
+						PoserCible(mA, ui, NkString("mur.elevation"));
+						if (face) {
+							const planapp::NkPlanAppMur choisi = e.choisi;
+							(void)planapp::NkPlanAppOuvrirElevation(e, choisi, 1, "panneau");
+						}
+					}
+					if (doubler) {
+						const planapp::NkPlanAppMur choisi = e.choisi;
+						e.murChoisi = !planapp::NkPlanAppDoublerMur(e, choisi, distance);
+					}
+				}
+				// (26/12, lot 6) LA HAUTEUR DU MUR CHOISI : muret, garde-corps, mur plus haut ; le mur reste choisi
+				if (e.murChoisi) {
+					const planapp::NkPlanAppMur choisi = e.choisi;
+					const plan::NkPlanLevel *niv = planapp::NkPlanAppNiveau(e);
+					const nk_int64 propre = planapp::NkPlanAppHauteurMur(e, choisi);
+					float32 h = static_cast<float32>(propre ? propre : (niv ? niv->h : 0)) / 10000.f;
+					nk_int64 voulue = -1;
+					if (nkgui::InputFloat(ui, "Hauteur du mur (m)", h, 0.05f, 0.2f, 8.f))
+						voulue = Unites(h);
+					const bool muret = ec.Button("Muret (1,00 m)##mur_muret");
+					PoserCible(mA, ui, NkString("mur.muret"));
+					const bool usage = ec.Button("Hauteur du niveau##mur_usage");
+					PoserCible(mA, ui, NkString("mur.usage"));
+					voulue = muret ? 10000 : (usage ? 0 : voulue);
+					if (voulue >= 0 && planapp::NkPlanAppReglerHauteurMur(e, choisi, voulue))
+						e.choisiRevision = e.revision;
+				}
 				nkgui::TextWrapped(ui, "Glisser ailleurs déplace la vue ; molette : zoom. Sur le volume : glisser pour tourner. Ctrl+Z annule.");
 				ec.Separator();
 				// les niveaux, et la hauteur du niveau montré
@@ -375,6 +462,51 @@ namespace {
 					if (nkgui::InputFloat(ui, "Hauteur du niveau (m)", h, 0.05f, 2.f, 8.f))
 						(void)planapp::NkPlanAppReglerHauteurNiveau(e, static_cast<nk_size>(e.batiment), static_cast<nk_size>(e.niveau),
 																	Unites(h));
+				}
+				// (26/12, lot 7) LA COPIE DU NIVEAU MONTRÉ : au-dessus (les niveaux du dessus montent), dans un bâtiment neuf
+				// (décalé : 3 m à l'est de tout ce qui est bâti tant que rien n'est tapé), ou sur un autre bâtiment (au-dessus de
+				// son niveau le plus haut, coin bas-gauche calé sur le sien). La copie devient le niveau montré.
+				if (planapp::NkPlanAppNiveau(e) && !e.masse) {
+					const nk_size bat = static_cast<nk_size>(e.batiment), niv = static_cast<nk_size>(e.niveau);
+					// (27/12, lot 10) aLaSuite est définie plus haut (avant le mur choisi) ; elle était ici, à l'identique
+					ec.Text("Copier ce niveau :");
+					const bool dessus = ec.Button("Au-dessus##niv_copier_dessus");
+					PoserCible(mA, ui, NkString("niveau.copier"));
+					aLaSuite("Bâtiment neuf##niv_copier_neuf");
+					const bool neuf = ec.Button("Bâtiment neuf##niv_copier_neuf");
+					PoserCible(mA, ui, NkString("niveau.neuf"));
+					nk_int32 sur = -1;
+					bool premier = true;
+					for (nk_size b = 0; b < d.buildings.Size(); ++b) {
+						if (b == bat)
+							continue;
+						// l'identifiant, court, plutôt que le nom (un nom long sortirait du panneau)
+						const NkString lib = NkString("Sur « ") + d.buildings[b].id + NkString::Format(" »##niv_copier_sur%d", static_cast<int>(b));
+						if (!premier)
+							aLaSuite(lib.CStr());
+						premier = false;
+						if (ec.Button(lib.CStr()))
+							sur = static_cast<nk_int32>(b);
+						PoserCible(mA, ui, NkString::Format("niveau.sur.%d", static_cast<int>(b)));
+					}
+					// le décalage du bâtiment neuf, sous les boutons
+					if (!e.decalageTape)
+						planapp::NkPlanAppDecalageNeuf(e, bat, niv, e.decalageX, e.decalageY);
+					float32 dxm = static_cast<float32>(e.decalageX) / 10000.f, dym = static_cast<float32>(e.decalageY) / 10000.f;
+					if (nkgui::InputFloat(ui, "Neuf : décalage x (m)", dxm, 0.5f, -500.f, 500.f))
+						e.decalageX = Unites(dxm), e.decalageTape = true;
+					if (nkgui::InputFloat(ui, "Neuf : décalage y (m)", dym, 0.5f, -500.f, 500.f))
+						e.decalageY = Unites(dym), e.decalageTape = true;
+					if (dessus) {
+						(void)planapp::NkPlanAppDupliquerNiveau(e, bat, niv, bat, 0, 0);
+					} else if (neuf) {
+						if (planapp::NkPlanAppDupliquerNiveau(e, bat, niv, d.buildings.Size(), e.decalageX, e.decalageY))
+							e.decalageTape = false;
+					} else if (sur >= 0) {
+						nk_int64 dx = 0, dy = 0;
+						if (planapp::NkPlanAppDecalageSur(e, bat, niv, static_cast<nk_size>(sur), dx, dy))
+							(void)planapp::NkPlanAppDupliquerNiveau(e, bat, niv, static_cast<nk_size>(sur), dx, dy);
+					}
 				}
 				ec.Separator();
 				// l'acrotère des toits plats
@@ -533,6 +665,179 @@ namespace {
 								a.empVolume.primitives);
 	}
 
+	/// (27/12, lot 10) L'ÉLÉVATION vue par la sonde : d'où elle a été ouverte, le mur, le côté regardé, le sens de l'écran MESURÉ
+	/// (+1 : le bout « a » du mur est à droite du bout « de », par la porte des points de l'élévation), le niveau, la longueur, la
+	/// hauteur du niveau, les ouvertures qu'elle a DESSINÉES (« f:centre,largeur,allège,hauteur » ou « p:… », dans l'ordre du
+	/// dessin) et les axes des niveaux voisins dessinés en repère.
+	NkString LigneElevation(const planapp::NkPlanAppEtat &e) {
+		const planapp::NkPlanAppElevation &v = e.elev;
+		const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+		NkString liste;
+		for (nk_int32 k = 0; k < v.ouvertures && k < planapp::NK_PLAN_APP_ELEV_OUVERTURES_MAX; ++k) {
+			const planapp::NkPlanAppOuvertureElev &d = v.dessinees[static_cast<nk_size>(k)];
+			if (!liste.Empty())
+				liste += ";";
+			liste += NkString::Format("%s:%lld,%lld,%lld,%lld", d.porte ? "p" : "f", static_cast<long long>((d.u0 + d.u1) / 2), static_cast<long long>(d.u1 - d.u0),
+									  static_cast<long long>(d.z0), static_cast<long long>(d.z1 - d.z0));
+		}
+		float32 xd = 0.f, yd = 0.f, xa = 0.f, ya = 0.f;
+		int droite = 0;
+		if (planapp::NkPlanAppPointElevation(e, static_cast<double>(v.mur.de) / 10000.0, 0.0, xd, yd) &&
+			planapp::NkPlanAppPointElevation(e, static_cast<double>(v.mur.a) / 10000.0, 0.0, xa, ya))
+			droite = xa > xd ? 1 : -1;
+		return NkString::Format("ouverte=%d par=%s mur=%s,%lld,%lld,%lld cote=%d droite=%d vue=%d.%d longueur=%lld hauteur=%lld ouvertures=%d liste=%s reperes=%d",
+								v.ouverte ? 1 : 0, v.par.Empty() ? "aucun" : v.par.CStr(), v.mur.sens == plan::NkPlanOrientation::NK_PlanOrientation_V ? "v" : "h",
+								static_cast<long long>(v.mur.pos), static_cast<long long>(v.mur.de), static_cast<long long>(v.mur.a), static_cast<int>(v.cote), droite,
+								static_cast<int>(e.batiment), static_cast<int>(e.niveau), static_cast<long long>(v.mur.a - v.mur.de), static_cast<long long>(n ? n->h : -1),
+								static_cast<int>(v.ouvertures), liste.Empty() ? "aucune" : liste.CStr(), static_cast<int>(v.reperes));
+	}
+
+	/// (27/12, lot 10) La dernière fenêtre du niveau montré se retrouve-t-elle PAREIL dans le plan et dans le volume ? Le plan :
+	/// la porte de la souris (NkPlanAppOuvertureSousPoint) au point nommé « pointPlan » la trouve, et c'est elle (même ligne, même
+	/// centre, même largeur) ; le volume : la maquette (que le volume dessine) a son vitrage sur ce mur, au rang du niveau montré,
+	/// dans la largeur de la fenêtre (ses bornes, en unités, au-dessus du sol du niveau).
+	NkString PareilPlanVolume(const planapp::NkPlanAppEtat &e, const char *pointPlan) {
+		const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+		if (!n || n->windows.Empty())
+			return NkString("plan=0 volume=0 vitrage=aucun");
+		const plan::NkPlanWindow &f = n->windows[n->windows.Size() - 1];
+		float32 px = 0.f, py = 0.f;
+		planapp::NkPlanAppOuverture o;
+		bool vuPlan = false;
+		if (planapp::NkPlanAppPointNomme(e, pointPlan, px, py) && planapp::NkPlanAppOuvertureSousPoint(e, px, py, o) && o.trouve && !o.porte &&
+			o.indice < n->windows.Size()) {
+			const plan::NkPlanWindow &g = n->windows[o.indice];
+			vuPlan = g.orientation == f.orientation && g.pos == f.pos && g.center == f.center && g.width == f.width;
+		}
+		const nk_int32 rang = planapp::NkPlanAppRangNiveau(e);
+		const bool vert = f.orientation == plan::NkPlanOrientation::NK_PlanOrientation_V;
+		const nk_int64 axe2 = 2 * f.pos, b0 = 2 * (f.center - f.width / 2), b1 = 2 * (f.center + f.width / 2);
+		nk_int32 vitrages = 0;
+		nk_int64 v0 = 0, v1 = 0, w0 = 0, w1 = 0;
+		for (nk_size i = 0; i < e.maquette.boxes.Size(); ++i) {
+			const plan::NkPlanBox &b = e.maquette.boxes[i];
+			const nk_int64 n0 = vert ? b.x0 : b.y0, n1 = vert ? b.x1 : b.y1, l0 = vert ? b.y0 : b.x0, l1 = vert ? b.y1 : b.x1;
+			if (b.kind != plan::NkPlanBoxKind::NK_PlanBoxKind_Glazing || b.level != rang || n0 < axe2 - 4000 || n1 > axe2 + 4000 || l0 < b0 || l1 > b1)
+				continue;
+			if (vitrages == 0) {
+				v0 = l0 / 2, v1 = l1 / 2;
+				w0 = b.z0 / 2 - n->z, w1 = b.z1 / 2 - n->z;
+			}
+			++vitrages;
+		}
+		return NkString::Format("plan=%d volume=%d vitrage=%lld,%lld,%lld,%lld", vuPlan ? 1 : 0, static_cast<int>(vitrages), static_cast<long long>(v0),
+								static_cast<long long>(v1), static_cast<long long>(w0), static_cast<long long>(w1));
+	}
+
+	/// (26/12, lot 7) Le texte canonique d'un niveau seul (un document d'un bâtiment, d'un niveau), id, noms et z mis à part :
+	/// deux niveaux identiques à cela près ont le même texte.
+	NkString TexteNiveau(const plan::NkPlanDocument &d, const plan::NkPlanLevel &n) {
+		plan::NkPlanDocument seul;
+		seul.version = d.version;
+		seul.exteriorWall = d.exteriorWall;
+		seul.interiorWall = d.interiorWall;
+		plan::NkPlanBuilding b;
+		b.id = "b";
+		b.name = "b";
+		b.levels.PushBack(n);
+		b.levels[0].id = "n";
+		b.levels[0].name = "n";
+		b.levels[0].shortName = "n";
+		b.levels[0].z = 0;
+		seul.buildings.PushBack(b);
+		return plan::NkPlanWrite(seul);
+	}
+
+	/// (26/12, lot 7) La copie « c » est-elle la source « s » décalée de (dx, dy) EXACTEMENT, champ par champ ? Ce calcul
+	/// est celui de la sonde, écrit à part de la porte (NkPlanAppDupliquerNiveau) : il rend la première liste fautive, vide
+	/// si tout tombe juste.
+	NkString FauteDecalage(const plan::NkPlanLevel &s, const plan::NkPlanLevel &c, nk_int64 dx, nk_int64 dy) {
+		if (s.rooms.Size() != c.rooms.Size())
+			return "pieces";
+		for (nk_size i = 0; i < s.rooms.Size(); ++i) {
+			const plan::NkPlanRoom &p = s.rooms[i], &q = c.rooms[i];
+			if (!(p.id == q.id) || p.rects.Size() != q.rects.Size() || p.hasLabel != q.hasLabel)
+				return "pieces";
+			for (nk_size k = 0; k < p.rects.Size(); ++k)
+				if (q.rects[k].x0 != p.rects[k].x0 + dx || q.rects[k].x1 != p.rects[k].x1 + dx || q.rects[k].y0 != p.rects[k].y0 + dy ||
+					q.rects[k].y1 != p.rects[k].y1 + dy)
+					return "rects";
+			if (p.hasLabel && (q.label.x != p.label.x + dx || q.label.y != p.label.y + dy))
+				return "etiquettes";
+		}
+		if (s.doors.Size() != c.doors.Size())
+			return "portes";
+		for (nk_size i = 0; i < s.doors.Size(); ++i) {
+			const plan::NkPlanDoor &p = s.doors[i], &q = c.doors[i];
+			const bool v = p.orientation == plan::NkPlanOrientation::NK_PlanOrientation_V;
+			if (p.orientation != q.orientation || q.pos != p.pos + (v ? dx : dy) || q.center != p.center + (v ? dy : dx) || q.width != p.width)
+				return "portes";
+		}
+		if (s.windows.Size() != c.windows.Size())
+			return "fenetres";
+		for (nk_size i = 0; i < s.windows.Size(); ++i) {
+			const plan::NkPlanWindow &p = s.windows[i], &q = c.windows[i];
+			const bool v = p.orientation == plan::NkPlanOrientation::NK_PlanOrientation_V;
+			if (p.orientation != q.orientation || q.pos != p.pos + (v ? dx : dy) || q.center != p.center + (v ? dy : dx) || q.width != p.width ||
+				q.sill != p.sill || q.height != p.height)
+				return "fenetres";
+		}
+		if (s.solidWalls.Size() != c.solidWalls.Size())
+			return "pleins";
+		for (nk_size i = 0; i < s.solidWalls.Size(); ++i)
+			if (c.solidWalls[i].pos != s.solidWalls[i].pos + (s.solidWalls[i].orientation == plan::NkPlanOrientation::NK_PlanOrientation_V ? dx : dy))
+				return "pleins";
+		if (s.dimensions.Size() != c.dimensions.Size())
+			return "cotes";
+		for (nk_size i = 0; i < s.dimensions.Size(); ++i)
+			if (c.dimensions[i].a.x != s.dimensions[i].a.x + dx || c.dimensions[i].a.y != s.dimensions[i].a.y + dy || c.dimensions[i].b.x != s.dimensions[i].b.x + dx ||
+				c.dimensions[i].b.y != s.dimensions[i].b.y + dy)
+				return "cotes";
+		if (s.shapes.Size() != c.shapes.Size())
+			return "formes";
+		for (nk_size i = 0; i < s.shapes.Size(); ++i) {
+			const plan::NkPlanShape &f = s.shapes[i], &g = c.shapes[i];
+			if (f.kind != g.kind || f.r != g.r || f.r2 != g.r2 || f.a0 != g.a0 || f.a1 != g.a1 || f.points.Size() != g.points.Size())
+				return "formes";
+			for (nk_size k = 0; k < f.points.Size(); ++k)
+				if (g.points[k].x != f.points[k].x + dx || g.points[k].y != f.points[k].y + dy)
+					return "formes_points";
+			const bool toit = f.kind == plan::NkPlanShapeKind::NK_PlanShapeKind_Gable_Roof || f.kind == plan::NkPlanShapeKind::NK_PlanShapeKind_Hip_Roof ||
+							  f.kind == plan::NkPlanShapeKind::NK_PlanShapeKind_Vault_Roof;
+			const bool poly = f.kind == plan::NkPlanShapeKind::NK_PlanShapeKind_Polygon_Hall;
+			if (toit && (g.rect.x0 != f.rect.x0 + dx || g.rect.x1 != f.rect.x1 + dx || g.rect.y0 != f.rect.y0 + dy || g.rect.y1 != f.rect.y1 + dy))
+				return "formes_toits";
+			if (!toit && !poly && (g.cx != f.cx + dx || g.cy != f.cy + dy))
+				return "formes_centres";
+		}
+		if (s.curvedOpenings.Size() != c.curvedOpenings.Size())
+			return "ouvertures_courbes";
+		for (nk_size i = 0; i < s.curvedOpenings.Size(); ++i)
+			if (!(s.curvedOpenings[i].shape == c.curvedOpenings[i].shape) || s.curvedOpenings[i].angle != c.curvedOpenings[i].angle ||
+				s.curvedOpenings[i].center != c.curvedOpenings[i].center || s.curvedOpenings[i].width != c.curvedOpenings[i].width)
+				return "ouvertures_courbes";
+		if (s.hauteursMurs.Size() != c.hauteursMurs.Size())
+			return "hauteurs";
+		for (nk_size i = 0; i < s.hauteursMurs.Size(); ++i) {
+			const plan::NkPlanHauteurMur &m = s.hauteursMurs[i], &w = c.hauteursMurs[i];
+			const bool v = m.sens == plan::NkPlanOrientation::NK_PlanOrientation_V;
+			if (w.h != m.h || w.pos != m.pos + (v ? dx : dy) || w.de != m.de + (v ? dy : dx) || w.a != m.a + (v ? dy : dx))
+				return "hauteurs";
+		}
+		return NkString();
+	}
+
+	/// (26/12, lot 7) Les identifiants de niveau du document sont-ils tous différents ?
+	bool IdsNiveauUniques(const plan::NkPlanDocument &d) {
+		for (nk_size b = 0; b < d.buildings.Size(); ++b)
+			for (nk_size n = 0; n < d.buildings[b].levels.Size(); ++n)
+				for (nk_size c = 0; c < d.buildings.Size(); ++c)
+					for (nk_size m = 0; m < d.buildings[c].levels.Size(); ++m)
+						if ((b != c || n != m) && d.buildings[b].levels[n].id == d.buildings[c].levels[m].id)
+							return false;
+		return true;
+	}
+
 	/// (24/12) Les rectangles d'une pièce d'un niveau, en unités : « x0,y0,x1,y1 » (« absente » sinon).
 	NkString RectsPiece(const plan::NkPlanLevel *n, const char *id) {
 		if (!n)
@@ -610,6 +915,58 @@ namespace {
 				Journal(*gApp, NkString::Format("CIBLE @%s -> %.2f %.2f visible=%d", nom, static_cast<double>(x), static_cast<double>(y), c.visible ? 1 : 0));
 			return true;
 		}
+		// (27/12, lot 10) les points de l'ÉLÉVATION ouverte : « elevation.u<m>/z<m> » (u mètres le long du plan, z au-dessus du
+		// sol du niveau ; un demi-pixel ajouté, le script tronque les positions) ; « elevation.fermer », le bouton de l'en-tête
+		if (gApp && nom[0] == 'e' && NkString(nom).StartsWith("elevation.")) {
+			const NkString tout(nom);
+			const planapp::NkPlanAppElevation &v = gApp->e.elev;
+			if (tout == "elevation.fermer") {
+				if (!v.ouverte || !v.cadre)
+					return false;
+				x = static_cast<float32>(plan::NkPlanRound(static_cast<double>(v.fermerX + v.fermerW * 0.5f))) + 0.25f;
+				y = static_cast<float32>(plan::NkPlanRound(static_cast<double>(v.fermerY + v.fermerH * 0.5f))) + 0.25f;
+			} else {
+				double u = 0.0, z = 0.0;
+				bool aU = false, aZ = false;
+				for (nk_size i = 10; i < tout.Length();) {
+					const char axe = tout.CStr()[i];
+					nk_size j = i + 1;
+					double signe = 1.0, val = 0.0, f = 0.1;
+					if (j < tout.Length() && (tout.CStr()[j] == '+' || tout.CStr()[j] == '-'))
+						signe = tout.CStr()[j++] == '-' ? -1.0 : 1.0;
+					bool fraction = false;
+					for (; j < tout.Length() && tout.CStr()[j] != '/'; ++j) {
+						const char ch = tout.CStr()[j];
+						if (ch == '.') {
+							fraction = true;
+						} else if (ch >= '0' && ch <= '9') {
+							if (fraction) {
+								val += (ch - '0') * f;
+								f *= 0.1;
+							} else {
+								val = val * 10.0 + (ch - '0');
+							}
+						}
+					}
+					if (axe == 'u') {
+						u = signe * val;
+						aU = true;
+					} else if (axe == 'z') {
+						z = signe * val;
+						aZ = true;
+					}
+					i = j + 1;
+				}
+				if (!aU || !aZ || !planapp::NkPlanAppPointElevation(gApp->e, u, z, x, y))
+					return false;
+				x += 0.5f;
+				y += 0.5f;
+			}
+			const bool dansElev = x >= v.zx && y >= v.zy && x <= v.zx + v.zw && y <= v.zy + v.zh;
+			if (!gApp->sonde.Empty())
+				Journal(*gApp, NkString::Format("POINT @%s -> %.2f %.2f dans_elevation=%d", nom, static_cast<double>(x), static_cast<double>(y), dansElev ? 1 : 0));
+			return true;
+		}
 		// (26/12) les points du VOLUME : « volume.poignee[/h<±m>] », la poignée de la hauteur du niveau (décalée de tant de
 		// mètres le long de sa verticale à l'écran) ; « volume.coin[/x<±px>][/y<±px>] », un coin vide de la vue du volume
 		if (gApp && nom[0] == 'v' && NkString(nom).StartsWith("volume.")) {
@@ -632,9 +989,9 @@ namespace {
 			} else if (base.StartsWith("volume.face.")) {
 				// (26/12) un point d'une face poussable de ce genre (calculé par le dessin du volume quand la caméra change),
 				// « /n±m » : décalé de tant de mètres le long de sa normale à l'écran, au gain du geste
-				static const char *const kGenres[7] = {"", "mur", "plafond", "sol", "ouverture", "haut", "bas"};
+				static const char *const kGenres[8] = {"", "mur", "plafond", "sol", "ouverture", "haut", "bas", "hautmur"}; // (lot 6) « hautmur »
 				nk_int32 g = 0;
-				for (nk_int32 q = 1; q < 7; ++q)
+				for (nk_int32 q = 1; q < 8; ++q)
 					if (base == NkString("volume.face.") + kGenres[q])
 						g = q;
 				if (g == 0 || !e.pointsFaces[g].trouve)
@@ -642,6 +999,46 @@ namespace {
 				x = e.pointsFaces[g].x;
 				y = e.pointsFaces[g].y;
 				gFace = g;
+			} else if (base.StartsWith("volume.mur.") && base.Length() > 13) {
+				// (26/12, lot 8) « volume.mur.<v|h>.<pos>/u<m>/z<m> » : le point du mur (sens, pos en unités) du niveau montré, à
+				// u mètres le long du plan et z mètres au-dessus de son sol, sur la face tournée vers la caméra. Un demi-pixel
+				// ajouté : le script tronque les positions, l'arrondi au pixel le plus proche reste à un demi-pixel du point
+				const char sensC = base.CStr()[11];
+				nk_int64 pos = 0;
+				for (nk_size i = 13; i < base.Length(); ++i)
+					if (base.CStr()[i] >= '0' && base.CStr()[i] <= '9')
+						pos = pos * 10 + (base.CStr()[i] - '0');
+				double u = 0.0, z = 0.0;
+				for (nk_size i = barre; i < tout.Length();) {
+					const char axe = i + 1 < tout.Length() ? tout.CStr()[i + 1] : '\0';
+					nk_size j = i + 2;
+					double signe = 1.0, v = 0.0, f = 0.1;
+					if (j < tout.Length() && (tout.CStr()[j] == '+' || tout.CStr()[j] == '-'))
+						signe = tout.CStr()[j++] == '-' ? -1.0 : 1.0;
+					bool fraction = false;
+					for (; j < tout.Length() && tout.CStr()[j] != '/'; ++j) {
+						const char ch = tout.CStr()[j];
+						if (ch == '.')
+							fraction = true;
+						else if (ch >= '0' && ch <= '9') {
+							if (fraction) {
+								v += (ch - '0') * f;
+								f *= 0.1;
+							} else
+								v = v * 10.0 + (ch - '0');
+						}
+					}
+					if (axe == 'u')
+						u = signe * v;
+					else if (axe == 'z')
+						z = signe * v;
+					i = j;
+				}
+				if ((sensC != 'v' && sensC != 'h') ||
+					!planapp::NkPlanAppPointMurVolume(e, sensC == 'v' ? plan::NkPlanOrientation::NK_PlanOrientation_V : plan::NkPlanOrientation::NK_PlanOrientation_H, pos, u, z, x, y))
+					return false;
+				x += 0.5f;
+				y += 0.5f;
 			} else {
 				return false;
 			}
@@ -1205,8 +1602,502 @@ namespace {
 										monte ? 1 : 0, static_cast<long long>(z1 - z0), static_cast<long long>(h1 - h0), porteHaute ? 1 : 0, plafondOk ? 1 : 0,
 										static_cast<long long>(hp1 - hp0)) +
 					   r1 + " | " + r3);
-		} else if (i == 260) {
-			// avant le 25/12 (lot 3), la fin venait à l'image 95, puis 135, puis 145, puis 185 (avant le pousser-tirer)
+		} else if (i == 270 || i == 278 || i == 294 || i == 304 || i == 308 || i == 316) {
+			// 15. (26/12, lot 2) L'ACCROCHAGE du tracé (outil Pièce, 262-265) : ce qui accroche sous la souris, et où
+			Journal(a, NkString::Format("ACCROCHE image=%d outil=%d genre=%d x=%lld y=%lld trace=%d de=%lld,%lld", static_cast<int>(i), static_cast<int>(e.outil),
+										static_cast<int>(e.accroche), static_cast<long long>(e.accrocheX), static_cast<long long>(e.accrocheY), e.tracePiece ? 1 : 0,
+										static_cast<long long>(e.traceX0), static_cast<long long>(e.traceY0)));
+			if (i == 278)
+				Journal(a, Photo(a, "accroche.bmp"));
+			// (26/12, lot 3) les lignes de guidage actives à cette image
+			if (i >= 308) {
+				Journal(a, NkString::Format("GUIDES image=%d gx=%d x=%lld gy=%d y=%lld", static_cast<int>(i), e.guideX ? 1 : 0, static_cast<long long>(e.guideXPos),
+											e.guideY ? 1 : 0, static_cast<long long>(e.guideYPos)));
+				if (i == 316) {
+					// (26/12, lot 5) l'étiquette « guide » s'écarte de la cote qu'elle couvrait
+					Journal(a, NkString::Format("CURSEUR nombre=%d chevauche=%d", static_cast<int>(e.curseurNombre), static_cast<int>(e.curseurChevauche)));
+					Journal(a, Photo(a, "guides.bmp"));
+				}
+			}
+		} else if (i == 337) {
+			// (26/12, lot 3) le mur ouest de la pièce p3 tenu près de la ligne du mur est de p1 (330-336) : il s'y cale
+			Journal(a, NkString::Format("GUIDE_MUR tenu=%d guide=%d pos=%lld delta=%lld", e.glisseMur ? 1 : 0, e.guideMur ? 1 : 0,
+										static_cast<long long>(e.guideMurPos), static_cast<long long>(e.deltaMur)));
+		} else if (i == 341) {
+			Journal(a, NkString("MUR_GUIDE message=") + e.message);
+		} else if (i == 283 || i == 299 || i == 321) {
+			// le rectangle relâché (280, 296) : la dernière pièce du niveau, ses mesures exactes
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			const plan::NkPlanRoom *q = (n && !n->rooms.Empty()) ? &n->rooms[n->rooms.Size() - 1] : nullptr;
+			Journal(a, NkString::Format("PIECE_TRACEE image=%d pieces=%d ", static_cast<int>(i), n ? static_cast<int>(n->rooms.Size()) : -1) +
+					   (q && !q->rects.Empty() ? NkString::Format("rect=%lld,%lld,%lld,%lld", static_cast<long long>(q->rects[0].x0), static_cast<long long>(q->rects[0].y0),
+																  static_cast<long long>(q->rects[0].x1), static_cast<long long>(q->rects[0].y1))
+											: NkString("rect=aucun")) +
+					   " message=" + e.message);
+		} else if (i == 370 || i == 398 || i == 404) {
+			// 17. (26/12, lot 4) LA LONGUEUR TAPÉE et MAJ : la cote du tracé tenu (largeur et profondeur signées)
+			Journal(a, NkString::Format("TRACE_TENUE image=%d tenu=%d champ=%d l=%lld p=%lld", static_cast<int>(i), e.tracePiece ? 1 : 0, static_cast<int>(e.traceChamp),
+										static_cast<long long>(e.traceX1 - e.traceX0), static_cast<long long>(e.traceY1 - e.traceY0)));
+			if (i == 370)
+				Journal(a, Photo(a, "saisie.bmp"));
+		} else if (i == 376 || i == 392 || i == 410) {
+			// la pièce ajoutée : ses mesures exactes, et le coin de l'appui resté à sa place (tracée vers l'est et le sud)
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			const plan::NkPlanRoom *q = (n && !n->rooms.Empty()) ? &n->rooms[n->rooms.Size() - 1] : nullptr;
+			const bool r = q && !q->rects.Empty();
+			Journal(a, NkString::Format("PIECE_TAPEE image=%d pieces=%d l=%lld p=%lld coin=%d", static_cast<int>(i), n ? static_cast<int>(n->rooms.Size()) : -1,
+										r ? static_cast<long long>(q->rects[0].x1 - q->rects[0].x0) : -1LL,
+										r ? static_cast<long long>(q->rects[0].y1 - q->rects[0].y0) : -1LL,
+										r && q->rects[0].x0 == e.traceX0 && q->rects[0].y1 == e.traceY0 ? 1 : 0));
+		} else if (i == 426) {
+			// le mur ouest de p3 tenu, « 1,15 » tapé
+			Journal(a, NkString::Format("MUR_TAPE_PENDANT tenu=%d delta=%lld", e.glisseMur ? 1 : 0, static_cast<long long>(e.deltaMur)));
+		} else if (i == 432) {
+			Journal(a, NkString::Format("MUR_TAPE tenu=%d message=", e.glisseMur ? 1 : 0) + e.message);
+		} else if (i == 463 || i == 468 || i == 472 || i == 496 || i == 502 || i == 520 || i == 536) {
+			// 18. (26/12, lot 5) LA ZONE REMPLIE au double-clic et LE MUR DOUBLÉ : le nombre de pièces et la dernière
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			const plan::NkPlanRoom *q = (n && !n->rooms.Empty()) ? &n->rooms[n->rooms.Size() - 1] : nullptr;
+			const bool r = q && !q->rects.Empty();
+			Journal(a, NkString::Format("LOT5 image=%d pieces=%d l=%lld p=%lld message=", static_cast<int>(i), n ? static_cast<int>(n->rooms.Size()) : -1,
+										r ? static_cast<long long>(q->rects[0].x1 - q->rects[0].x0) : -1LL,
+										r ? static_cast<long long>(q->rects[0].y1 - q->rects[0].y0) : -1LL) +
+					   e.message);
+		} else if (i == 490 || i == 530) {
+			Journal(a, NkString::Format("MUR_CHOISI image=%d choisi=%d long=%lld", static_cast<int>(i), e.murChoisi ? 1 : 0,
+										static_cast<long long>(e.choisi.a - e.choisi.de)));
+			if (i == 490)
+				Journal(a, Photo(a, "doubler.bmp"));
+		} else if (i == 562 || i == 570 || i == 578 || i == 600 || i == 618) {
+			// 19. (26/12, lot 6) LA HAUTEUR D'UN MUR : ce que le niveau écrit, ce que le plan enregistré dirait
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			const bool a_ = n && !n->hauteursMurs.Empty();
+			const NkString t = plan::NkPlanWrite(e.doc);
+			Journal(a, NkString::Format("HAUTEUR_MUR image=%d nombre=%d h=%lld long=%lld v4=%d annulations=%d message=", static_cast<int>(i),
+										n ? static_cast<int>(n->hauteursMurs.Size()) : -1, a_ ? static_cast<long long>(n->hauteursMurs[0].h) : 0LL,
+										a_ ? static_cast<long long>(n->hauteursMurs[0].a - n->hauteursMurs[0].de) : 0LL,
+										t.Length() > 9 && t.SubStr(0, 9) == "nkplan 4\n" ? 1 : 0, static_cast<int>(e.annulations.Size())) +
+					   e.message);
+			if (i == 578)
+				Journal(a, Photo(a, "muret.bmp"));
+		} else if (i == 630) {
+			// 20. (26/12, lot 7) LA COPIE D'UN NIVEAU. Le rez-de-chaussée porte un muret (bouton, 622-625) ; le document et le
+			// niveau source sont gardés en texte canonique, avant la copie au-dessus (632-635)
+			a.texteAvantCopie = plan::NkPlanWrite(e.doc);
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			a.texteSource = n ? TexteNiveau(e.doc, *n) : NkString();
+			Journal(a, NkString::Format("COPIE_AVANT vue=%d.%d niveaux=%d hm=%d annulations=%d", static_cast<int>(e.batiment), static_cast<int>(e.niveau),
+										e.doc.buildings.Empty() ? -1 : static_cast<int>(e.doc.buildings[0].levels.Size()), n ? static_cast<int>(n->hauteursMurs.Size()) : -1,
+										static_cast<int>(e.annulations.Size())));
+		} else if (i == 640) {
+			// la copie juste au-dessus : même texte que la source (id, noms et z à part), les niveaux du dessus montés de h
+			const plan::NkPlanLevel *c = planapp::NkPlanAppNiveau(e);
+			const plan::NkPlanBuilding *b0 = e.doc.buildings.Empty() ? nullptr : &e.doc.buildings[0];
+			const bool egal = c && b0 && b0->levels.Size() > 1 && TexteNiveau(e.doc, *c) == a.texteSource && TexteNiveau(e.doc, b0->levels[0]) == a.texteSource;
+			NkString dessus;
+			for (nk_size k = 2; b0 && k < b0->levels.Size(); ++k)
+				dessus += NkString::Format(k > 2 ? ",%lld" : "%lld", static_cast<long long>(b0->levels[k].z));
+			Journal(a, NkString::Format("COPIE_DESSUS vue=%d.%d niveaux=%d id=%s z=%lld h=%lld hm=%d egal=%d dessus=%s ids_uniques=%d annulations=%d message=",
+										static_cast<int>(e.batiment), static_cast<int>(e.niveau), b0 ? static_cast<int>(b0->levels.Size()) : -1,
+										c ? c->id.CStr() : "aucun", c ? static_cast<long long>(c->z) : -1LL, c ? static_cast<long long>(c->h) : -1LL,
+										c ? static_cast<int>(c->hauteursMurs.Size()) : -1, egal ? 1 : 0, dessus.CStr(), IdsNiveauUniques(e.doc) ? 1 : 0,
+										static_cast<int>(e.annulations.Size())) +
+					   e.message);
+			Journal(a, Photo(a, "copie.bmp"));
+		} else if (i == 656) {
+			// la terrasse retirée de la copie seule (Gomme, 642-652) : la source n'a pas bougé
+			const plan::NkPlanLevel *c = planapp::NkPlanAppNiveau(e);
+			const plan::NkPlanLevel *s = e.doc.buildings.Empty() || e.doc.buildings[0].levels.Empty() ? nullptr : &e.doc.buildings[0].levels[0];
+			Journal(a, NkString::Format("COPIE_MODIFIEE vue=%d.%d source_egale=%d copie_ter0=", static_cast<int>(e.batiment), static_cast<int>(e.niveau),
+										s && TexteNiveau(e.doc, *s) == a.texteSource ? 1 : 0) +
+					   RectsPiece(c, "ter0") + " source_ter0=" + RectsPiece(s, "ter0") + " message=" + e.message);
+		} else if (i == 666) {
+			// deux Ctrl+Z (658, 662) : la terrasse revient, puis la copie s'en va ; le document est celui d'avant la copie
+			Journal(a, NkString::Format("COPIE_ANNULEE niveaux=%d egal_avant=%d annulations=%d",
+										e.doc.buildings.Empty() ? -1 : static_cast<int>(e.doc.buildings[0].levels.Size()),
+										plan::NkPlanWrite(e.doc) == a.texteAvantCopie ? 1 : 0, static_cast<int>(e.annulations.Size())));
+		} else if (i == 674) {
+			// le rez-de-chaussée choisi au panneau (668-671) : le décalage par défaut d'une copie dans un bâtiment neuf
+			planapp::NkPlanAppDecalageNeuf(e, 0, 0, a.copieDx, a.copieDy);
+			Journal(a, NkString::Format("COPIE_DECALAGE vue=%d.%d dx=%lld dy=%lld panneau=%lld,%lld", static_cast<int>(e.batiment), static_cast<int>(e.niveau),
+										static_cast<long long>(a.copieDx), static_cast<long long>(a.copieDy), static_cast<long long>(e.decalageX),
+										static_cast<long long>(e.decalageY)));
+		} else if (i == 684) {
+			// la copie dans un bâtiment neuf (676-679) : chaque coordonnée décalée de (dx, dy) exacts, vérifiée par la sonde
+			const plan::NkPlanBuilding *bn = e.doc.buildings.Size() > 2 ? &e.doc.buildings[e.doc.buildings.Size() - 1] : nullptr;
+			const plan::NkPlanLevel *c = bn && !bn->levels.Empty() ? &bn->levels[0] : nullptr;
+			const plan::NkPlanLevel *s = e.doc.buildings.Empty() || e.doc.buildings[0].levels.Empty() ? nullptr : &e.doc.buildings[0].levels[0];
+			const NkString faute = c && s ? FauteDecalage(*s, *c, a.copieDx, a.copieDy) : NkString("absente");
+			Journal(a, NkString::Format("COPIE_NEUF batiments=%d id=%s niveaux=%d niv=%s z=%lld faute=%s vue=%d.%d ids_uniques=%d message=",
+										static_cast<int>(e.doc.buildings.Size()), bn ? bn->id.CStr() : "aucun", bn ? static_cast<int>(bn->levels.Size()) : -1,
+										c ? c->id.CStr() : "aucun", c ? static_cast<long long>(c->z) : -1LL, faute.Empty() ? "aucune" : faute.CStr(),
+										static_cast<int>(e.batiment), static_cast<int>(e.niveau), IdsNiveauUniques(e.doc) ? 1 : 0) +
+					   e.message);
+			Journal(a, Photo(a, "neuf.bmp"));
+		} else if (i == 694) {
+			// le Jardin choisi (688-691) : le décalage qui cale son coin sur celui du niveau le plus haut de la maison
+			const bool ok = planapp::NkPlanAppDecalageSur(e, 1, 0, 0, a.copieDx, a.copieDy);
+			Journal(a, NkString::Format("COPIE_SUR_AVANT vue=%d.%d ok=%d dx=%lld dy=%lld", static_cast<int>(e.batiment), static_cast<int>(e.niveau), ok ? 1 : 0,
+										static_cast<long long>(a.copieDx), static_cast<long long>(a.copieDy)));
+		} else if (i == 704) {
+			// la copie sur la maison (696-699) : au-dessus de son niveau le plus haut, décalée, son coin calé
+			const plan::NkPlanBuilding *b0 = e.doc.buildings.Empty() ? nullptr : &e.doc.buildings[0];
+			const plan::NkPlanLevel *c = b0 && b0->levels.Size() > 3 ? &b0->levels[3] : nullptr;
+			const plan::NkPlanLevel *s = e.doc.buildings.Size() > 1 && !e.doc.buildings[1].levels.Empty() ? &e.doc.buildings[1].levels[0] : nullptr;
+			const NkString faute = c && s ? FauteDecalage(*s, *c, a.copieDx, a.copieDy) : NkString("absente");
+			plan::NkPlanRect rc, rh;
+			const bool coin = c && planapp::NkPlanAppBoiteNiveau(*c, rc) && planapp::NkPlanAppBoiteNiveau(b0->levels[2], rh) && rc.x0 == rh.x0 && rc.y0 == rh.y0;
+			Journal(a, NkString::Format("COPIE_SUR niveaux=%d id=%s z=%lld faute=%s coin=%d vue=%d.%d message=", b0 ? static_cast<int>(b0->levels.Size()) : -1,
+										c ? c->id.CStr() : "aucun", c ? static_cast<long long>(c->z) : -1LL, faute.Empty() ? "aucune" : faute.CStr(), coin ? 1 : 0,
+										static_cast<int>(e.batiment), static_cast<int>(e.niveau)) +
+					   e.message);
+		} else if (i == 708) {
+			// le plan avec ses copies, écrit puis relu : le même document, par les lignes de toujours
+			const NkString t = plan::NkPlanWrite(e.doc);
+			plan::NkPlanDocument relu;
+			plan::NkPlanError err;
+			NkString ou;
+			const bool lu = plan::NkPlanRead(t.CStr(), t.Length(), relu, err);
+			const bool memes = lu && plan::NkPlanEqual(e.doc, relu, ou);
+			Journal(a, NkString::Format("RELU_COPIES %s batiments=%d version=%d ", memes ? "identique" : "different", static_cast<int>(relu.buildings.Size()),
+										static_cast<int>(relu.version)) +
+					   (lu ? ou : err.message));
+		} else if (i == 714) {
+			// 21. (26/12, lot 8) L'OUVERTURE TRACÉE SUR LA FACE D'UN MUR. Une copie vierge de l'exemple, rouverte par la porte de
+			// l'ouverture (le volume redevient la maison et l'annexe, le rez-de-chaussée est montré) ; puis la caméra du banc, à
+			// l'ouest-sud-ouest, face au mur ouest du séjour (la vue seule : le tracé passe ensuite par la souris)
+			const bool ok = planapp::NkPlanAppOuvrir(e, (a.sonde + "/vierge.nkplan").CStr());
+			e.lacet = -2.83f;
+			e.tangage = 0.15f;
+			e.distance = 26.8f;
+			Journal(a, NkString::Format("VIERGE ok=%d vue=%d.%d batiments=%d annulations=%d", ok ? 1 : 0, static_cast<int>(e.batiment), static_cast<int>(e.niveau),
+										static_cast<int>(e.doc.buildings.Size()), static_cast<int>(e.annulations.Size())));
+		} else if (i == 724 || i == 774) {
+			Journal(a, NkString::Format("OUTIL image=%d outil=%d", i, static_cast<int>(e.outil)));
+		} else if (i == 730) {
+			// la souris sur la face du mur ouest (726) : le point visé, au pas de 5 cm
+			Journal(a, NkString::Format("SURVOL_MUR vise=%d sens=%s pos=%lld de=%lld a=%lld u=%lld z=%lld", e.murVise ? 1 : 0,
+										e.murOuv.sens == plan::NkPlanOrientation::NK_PlanOrientation_V ? "v" : "h", static_cast<long long>(e.murOuv.pos), static_cast<long long>(e.murOuv.de),
+										static_cast<long long>(e.murOuv.a), static_cast<long long>(e.murViseU), static_cast<long long>(e.murViseZ)));
+			Journal(a, Photo(a, "survol_mur.bmp"));
+		} else if (i == 740 || i == 762) {
+			// le rectangle tenu (fenêtre 732-736, porte 756-758) : ses coins, et les cotes dessinées à l'image d'avant
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			a.traceAnnul = static_cast<nk_int32>(e.annulations.Size());
+			a.tracePortes = n ? static_cast<nk_int32>(n->doors.Size()) : -1;
+			a.traceFenetres = n ? static_cast<nk_int32>(n->windows.Size()) : -1;
+			Journal(a, NkString::Format("%s tenu=%d u0=%lld z0=%lld u1=%lld z1=%lld cotes=%d valeurs=%lld,%lld,%lld,%lld,%lld", i == 740 ? "TRACE_FENETRE" : "TRACE_PORTE",
+										e.traceMur ? 1 : 0, static_cast<long long>(e.traceMurU0), static_cast<long long>(e.traceMurZ0),
+										static_cast<long long>(e.traceMurU1), static_cast<long long>(e.traceMurZ1), static_cast<int>(e.cotesTraceNombre),
+										static_cast<long long>(e.cotesTrace[0]), static_cast<long long>(e.cotesTrace[1]), static_cast<long long>(e.cotesTrace[2]),
+										static_cast<long long>(e.cotesTrace[3]), static_cast<long long>(e.cotesTrace[4])));
+			if (i == 740)
+				Journal(a, Photo(a, "trace_mur.bmp"));
+		} else if (i == 746) {
+			// relâché (742) : la fenêtre posée, aux mesures exactes du rectangle, une annulation
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			const plan::NkPlanWindow *f = n && !n->windows.Empty() ? &n->windows[n->windows.Size() - 1] : nullptr;
+			Journal(a, NkString::Format("FENETRE_TRACEE tenu=%d fenetres=%d annulations=%d derniere=%s,%s,%lld,%lld,%lld,%lld,%lld message=", e.traceMur ? 1 : 0,
+										n ? static_cast<int>(n->windows.Size()) - a.traceFenetres : -99, static_cast<int>(e.annulations.Size()) - a.traceAnnul,
+										f ? f->room.CStr() : "aucune", f && f->orientation == plan::NkPlanOrientation::NK_PlanOrientation_V ? "v" : "h", f ? static_cast<long long>(f->pos) : -1LL,
+										f ? static_cast<long long>(f->center) : -1LL, f ? static_cast<long long>(f->width) : -1LL, f ? static_cast<long long>(f->sill) : -1LL,
+										f ? static_cast<long long>(f->height) : -1LL) +
+					   e.message);
+		} else if (i == 768) {
+			// relâchée (764) : la porte posée, du rangement vers le dehors, une annulation de plus
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			const plan::NkPlanDoor *p = n && !n->doors.Empty() ? &n->doors[n->doors.Size() - 1] : nullptr;
+			Journal(a, NkString::Format("PORTE_TRACEE tenu=%d portes=%d annulations=%d derniere=%s,%s,%s,%lld,%lld,%lld message=", e.traceMur ? 1 : 0,
+										n ? static_cast<int>(n->doors.Size()) - a.tracePortes : -99, static_cast<int>(e.annulations.Size()) - a.traceAnnul,
+										p ? p->a.CStr() : "aucune", p ? p->b.CStr() : "aucune", p && p->orientation == plan::NkPlanOrientation::NK_PlanOrientation_V ? "v" : "h",
+										p ? static_cast<long long>(p->pos) : -1LL, p ? static_cast<long long>(p->center) : -1LL, p ? static_cast<long long>(p->width) : -1LL) +
+					   e.message);
+			a.traceAnnul = static_cast<nk_int32>(e.annulations.Size());
+			a.tracePortes = n ? static_cast<nk_int32>(n->doors.Size()) : -1;
+			a.traceFenetres = n ? static_cast<nk_int32>(n->windows.Size()) : -1;
+		} else if (i == 786 || i == 796) {
+			// refus : la fenêtre tracée sur la fenêtre du séjour (776-782), un clic sans glisser (788-792) : rien de posé
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			Journal(a, NkString::Format("%s tenu=%d portes=%d fenetres=%d annulations=%d message=", i == 786 ? "REFUS_TRACE" : "PETIT_TRACE", e.traceMur ? 1 : 0,
+										n ? static_cast<int>(n->doors.Size()) - a.tracePortes : -99, n ? static_cast<int>(n->windows.Size()) - a.traceFenetres : -99,
+										static_cast<int>(e.annulations.Size()) - a.traceAnnul) +
+					   e.message);
+		} else if (i == 802) {
+			// Ctrl+Z (798) : la porte s'en va, la fenêtre reste (une annulation par ouverture)
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			Journal(a, NkString::Format("ANNULE_TRACE portes=%d fenetres=%d annulations=%d", n ? static_cast<int>(n->doors.Size()) : -1,
+										n ? static_cast<int>(n->windows.Size()) : -1, static_cast<int>(e.annulations.Size())));
+		} else if (i == 804) {
+			// les refus de la règle, par la même porte que le tracé (sans souris) : une fenêtre sur la cloison du séjour et de la
+			// chambre, une fenêtre qui sortirait du niveau (haut à 3,40 m sous un plafond à 3 m), 0,30 m et 4,50 m de large, une
+			// porte hors du mur ; rien ne change. Puis le plan s'écrit (la ligne de la fenêtre tracée y est) et se relit égal.
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			const int p0 = n ? static_cast<int>(n->doors.Size()) : -1, f0 = n ? static_cast<int>(n->windows.Size()) : -1;
+			const int a0 = static_cast<int>(e.annulations.Size());
+			NkString r1, r2, r3, r4, r5;
+			const bool interieur = planapp::NkPlanAppAjouterOuvertureTracee(e, false, plan::NkPlanOrientation::NK_PlanOrientation_V, 140000, 110000, 12000, 9000, 13000, &r1);
+			const bool horsNiveau = planapp::NkPlanAppAjouterOuvertureTracee(e, false, plan::NkPlanOrientation::NK_PlanOrientation_H, 80000, 132500, 10000, 25000, 9000, &r2);
+			const bool etroite = planapp::NkPlanAppAjouterOuvertureTracee(e, false, plan::NkPlanOrientation::NK_PlanOrientation_H, 80000, 132500, 3000, 9000, 12000, &r3);
+			const bool large = planapp::NkPlanAppAjouterOuvertureTracee(e, false, plan::NkPlanOrientation::NK_PlanOrientation_H, 80000, 132500, 45000, 9000, 12000, &r4);
+			const bool horsMur = planapp::NkPlanAppAjouterOuvertureTracee(e, true, plan::NkPlanOrientation::NK_PlanOrientation_H, 80000, 180000, 9000, 0, plan::NK_PLAN_DOOR_HEIGHT, &r5);
+			n = planapp::NkPlanAppNiveau(e);
+			const bool inchange = n && static_cast<int>(n->doors.Size()) == p0 && static_cast<int>(n->windows.Size()) == f0 && static_cast<int>(e.annulations.Size()) == a0;
+			Journal(a, NkString::Format("REGLES_TRACE interieur=%d hors_niveau=%d etroite=%d large=%d hors_mur=%d inchange=%d raisons=", interieur ? 1 : 0,
+										horsNiveau ? 1 : 0, etroite ? 1 : 0, large ? 1 : 0, horsMur ? 1 : 0, inchange ? 1 : 0) +
+					   r1 + " | " + r2 + " | " + r3 + " | " + r4 + " | " + r5);
+			const NkString t = plan::NkPlanWrite(e.doc);
+			plan::NkPlanDocument relu;
+			plan::NkPlanError err;
+			NkString ou;
+			const bool lu = plan::NkPlanRead(t.CStr(), t.Length(), relu, err);
+			const bool memes = lu && plan::NkPlanEqual(e.doc, relu, ou);
+			Journal(a, NkString::Format("RELU_TRACE %s version=%d ligne_fenetre=%d ", memes ? "identique" : "different", static_cast<int>(relu.version),
+										t.Contains("fenetre sejour mur v pos 6 centre 13.5 largeur 1.4 allege 0.9 hauteur 1.2 vers dehors") ? 1 : 0) +
+					   (lu ? ou : err.message));
+		} else if (i == 810) {
+			// 22. (27/12, lot 9) LA FENÊTRE EN COLONNE. Le rez-de-chaussée montré, par la porte du calage (sans souris) : au-dessus,
+			// l'Étage a sa fenêtre du bureau sur la ligne h 8 (centre 10) et une sur la ligne v 6 (centre 11,50). À 10,15 : calée sur
+			// 10 ; à 10,30 (0,30 m, plus de 0,20 m) : rien ; v 6 à 11,60 : calée sur 11,50 ; la ligne h 8,40 (0,40 m de la ligne) : rien.
+			const plan::NkPlanBuilding *b0 = e.doc.buildings.Empty() ? nullptr : &e.doc.buildings[0];
+			auto idRef = [&](const planapp::NkPlanAppColonne &r) {
+				return b0 && r.trouve && r.niveau >= 0 && static_cast<nk_size>(r.niveau) < b0->levels.Size() ? b0->levels[static_cast<nk_size>(r.niveau)].id
+																											 : NkString("aucun");
+			};
+			planapp::NkPlanAppColonne r1, r2, r3, r4;
+			nk_int64 l1 = 101500, l2 = 103000, l3 = 116000, l4 = 101000;
+			const bool c1 = planapp::NkPlanAppCalerColonne(e, plan::NkPlanOrientation::NK_PlanOrientation_H, 80000, l1, &r1);
+			const bool c2 = planapp::NkPlanAppCalerColonne(e, plan::NkPlanOrientation::NK_PlanOrientation_H, 80000, l2, &r2);
+			const bool c3 = planapp::NkPlanAppCalerColonne(e, plan::NkPlanOrientation::NK_PlanOrientation_V, 60000, l3, &r3);
+			const bool c4 = planapp::NkPlanAppCalerColonne(e, plan::NkPlanOrientation::NK_PlanOrientation_H, 84000, l4, &r4);
+			Journal(a, NkString::Format("COLONNE_DESSUS vue=%d.%d h10.15=%lld,%d,", static_cast<int>(e.batiment), static_cast<int>(e.niveau), static_cast<long long>(l1),
+										c1 ? 1 : 0) +
+						   idRef(r1) + NkString::Format(" h10.30=%lld,%d v11.60=%lld,%d,", static_cast<long long>(l2), c2 ? 1 : 0, static_cast<long long>(l3), c3 ? 1 : 0) +
+						   idRef(r3) + NkString::Format(" ligne8.40=%lld,%d", static_cast<long long>(l4), c4 ? 1 : 0));
+		} else if (i == 818) {
+			// l'Étage choisi au panneau (812-815) ; l'outil Fenêtre reste choisi (770-773)
+			Journal(a, NkString::Format("ETAGE vue=%d.%d outil=%d", static_cast<int>(e.batiment), static_cast<int>(e.niveau), static_cast<int>(e.outil)));
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			a.traceAnnul = static_cast<nk_int32>(e.annulations.Size());
+			a.traceFenetres = n ? static_cast<nk_int32>(n->windows.Size()) : -1;
+		} else if (i == 834) {
+			// le rectangle tenu sur le mur ouest de l'Étage (826-830), de 12,95 à 14,25 : son centre 13,60 se cale sur 13,50 (la
+			// fenêtre tracée au rez à l'image 742), la largeur reste 1,30 ; le pointillé et les cotes du rectangle calé
+			const plan::NkPlanBuilding *b0 = e.doc.buildings.Empty() ? nullptr : &e.doc.buildings[0];
+			const planapp::NkPlanAppColonne &r = e.colonneTrace;
+			const NkString ref = b0 && r.trouve && r.niveau >= 0 && static_cast<nk_size>(r.niveau) < b0->levels.Size() ? b0->levels[static_cast<nk_size>(r.niveau)].id
+																														 : NkString("aucun");
+			Journal(a, NkString::Format("COLONNE_TRACE tenu=%d calee=%d ref=", e.traceMur ? 1 : 0, r.trouve ? 1 : 0) + ref +
+						   NkString::Format(" centre=%lld pointilles=%d cotes=%d valeurs=%lld,%lld,%lld,%lld,%lld", static_cast<long long>(r.trouve ? r.centre : -1),
+											static_cast<int>(e.pointillesTrace), static_cast<int>(e.cotesTraceNombre), static_cast<long long>(e.cotesTrace[0]),
+											static_cast<long long>(e.cotesTrace[1]), static_cast<long long>(e.cotesTrace[2]), static_cast<long long>(e.cotesTrace[3]),
+											static_cast<long long>(e.cotesTrace[4])));
+			Journal(a, Photo(a, "colonne_3d.bmp"));
+		} else if (i == 840) {
+			// relâché (836) : la fenêtre posée au centre calé, à la largeur tracée, une annulation
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			const plan::NkPlanWindow *f = n && !n->windows.Empty() ? &n->windows[n->windows.Size() - 1] : nullptr;
+			Journal(a, NkString::Format("FENETRE_COLONNE tenu=%d fenetres=%d annulations=%d derniere=%s,%s,%lld,%lld,%lld,%lld,%lld message=", e.traceMur ? 1 : 0,
+										n ? static_cast<int>(n->windows.Size()) - a.traceFenetres : -99, static_cast<int>(e.annulations.Size()) - a.traceAnnul,
+										f ? f->room.CStr() : "aucune", f && f->orientation == plan::NkPlanOrientation::NK_PlanOrientation_V ? "v" : "h", f ? static_cast<long long>(f->pos) : -1LL,
+										f ? static_cast<long long>(f->center) : -1LL, f ? static_cast<long long>(f->width) : -1LL, f ? static_cast<long long>(f->sill) : -1LL,
+										f ? static_cast<long long>(f->height) : -1LL) +
+					   e.message);
+			a.traceAnnul = static_cast<nk_int32>(e.annulations.Size());
+			a.traceFenetres = n ? static_cast<nk_int32>(n->windows.Size()) : -1;
+		} else if (i == 848) {
+			// la souris sur le plan de l'Étage (844), mur sud du bureau à 7,62 (le pas de 10 cm : 7,60) : le fantôme se cale sur
+			// 7,50 (la fenêtre du séjour, au rez), son axe en pointillé
+			const plan::NkPlanBuilding *b0 = e.doc.buildings.Empty() ? nullptr : &e.doc.buildings[0];
+			const planapp::NkPlanAppColonne &r = e.colonnePlan;
+			const NkString ref = b0 && r.trouve && r.niveau >= 0 && static_cast<nk_size>(r.niveau) < b0->levels.Size() ? b0->levels[static_cast<nk_size>(r.niveau)].id
+																														 : NkString("aucun");
+			Journal(a, NkString::Format("COLONNE_PLAN fantome=%d mur=%s,%lld le=%lld admis=%d colonne=%d ref=", e.fantome ? 1 : 0,
+										e.fantomeMur.sens == plan::NkPlanOrientation::NK_PlanOrientation_V ? "v" : "h", static_cast<long long>(e.fantomeMur.pos),
+										static_cast<long long>(e.fantomeLe), e.fantomeAdmis ? 1 : 0, r.trouve ? 1 : 0) +
+					   ref + NkString::Format(" pointilles=%d", static_cast<int>(e.pointillesPlan)));
+			Journal(a, Photo(a, "colonne_2d.bmp"));
+		} else if (i == 856) {
+			// cliqué (850-852) : la fenêtre posée au centre calé, de la largeur des fenêtres posées au clic (1,20 m)
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			const plan::NkPlanWindow *f = n && !n->windows.Empty() ? &n->windows[n->windows.Size() - 1] : nullptr;
+			Journal(a, NkString::Format("FENETRE_PLAN fenetres=%d annulations=%d derniere=%s,%s,%lld,%lld,%lld message=",
+										n ? static_cast<int>(n->windows.Size()) - a.traceFenetres : -99, static_cast<int>(e.annulations.Size()) - a.traceAnnul,
+										f ? f->room.CStr() : "aucune", f && f->orientation == plan::NkPlanOrientation::NK_PlanOrientation_V ? "v" : "h", f ? static_cast<long long>(f->pos) : -1LL,
+										f ? static_cast<long long>(f->center) : -1LL, f ? static_cast<long long>(f->width) : -1LL) +
+					   e.message);
+		} else if (i == 858) {
+			// le plan avec ces deux fenêtres en colonne, écrit puis relu : le même document, par les lignes de toujours (version 3)
+			const NkString t = plan::NkPlanWrite(e.doc);
+			plan::NkPlanDocument relu;
+			plan::NkPlanError err;
+			NkString ou;
+			const bool lu = plan::NkPlanRead(t.CStr(), t.Length(), relu, err);
+			const bool memes = lu && plan::NkPlanEqual(e.doc, relu, ou);
+			const int lignes = (t.Contains("fenetre bur mur v pos 6 centre 13.5 largeur 1.3 allege 0.9 hauteur 1.3 vers dehors") ? 1 : 0) +
+							   (t.Contains("fenetre bur mur h pos 8 centre 7.5 largeur 1.2 allege 0.9 hauteur 1.3 vers dehors") ? 1 : 0);
+			Journal(a, NkString::Format("RELU_COLONNE %s version=%d lignes=%d ", memes ? "identique" : "different", static_cast<int>(relu.version), lignes) +
+						   (lu ? ou : err.message));
+		} else if (i == 876) {
+			// 23. (27/12, lot 10) L'ÉLÉVATION D'UN MUR. Sélection choisie (864-867), double-clic sur le mur est de l'Étage dans le plan
+			// (@pal.est, 870-872) : sa vue de face s'ouvre au-dessus du volume, regardée du dehors (l'est), à l'échelle ; la fenêtre
+			// de la chambre 2 y est, l'axe de celle du rez (10,00) en repère ; le mur est surligné sur le plan
+			const planapp::NkPlanAppElevation &v = e.elev;
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			float32 x0 = 0.f, y0 = 0.f, x1 = 0.f, y1 = 0.f, x2 = 0.f, y2 = 0.f;
+			bool echelle = false;
+			if (n && planapp::NkPlanAppPointElevation(e, static_cast<double>(v.mur.de) / 10000.0, 0.0, x0, y0) &&
+				planapp::NkPlanAppPointElevation(e, static_cast<double>(v.mur.a) / 10000.0, 0.0, x1, y1) &&
+				planapp::NkPlanAppPointElevation(e, static_cast<double>(v.mur.de) / 10000.0, static_cast<double>(n->h) / 10000.0, x2, y2)) {
+				const double ppmU = static_cast<double>(x1 > x0 ? x1 - x0 : x0 - x1) / (static_cast<double>(v.mur.a - v.mur.de) / 10000.0);
+				const double ppmZ = static_cast<double>(y0 - y2) / (static_cast<double>(n->h) / 10000.0);
+				echelle = ppmU > 1.0 && (ppmU - ppmZ < 0.01 * ppmU) && (ppmZ - ppmU < 0.01 * ppmU);
+			}
+			const nkgui::NkRect &zv = a.zoneVolume;
+			const bool dansVue = v.zx >= zv.x - 0.5f && v.zy >= zv.y - 0.5f && v.zx + v.zw <= zv.x + zv.w + 0.5f && v.zy + v.zh <= zv.y + zv.h + 0.5f && v.vh > 100.f &&
+								 v.zh > 100.f;
+			Journal(a, NkString("ELEV_OUVERTE ") + LigneElevation(e) +
+						   NkString::Format(" echelle=%d trait_plan=%d dans_vue=%d", echelle ? 1 : 0, v.traitPlan ? 1 : 0, dansVue ? 1 : 0));
+			Journal(a, Photo(a, "elevation.bmp"));
+		} else if (i == 888) {
+			// l'outil Fenêtre (878-881), la souris sur l'élévation à u 12,80 z 0,90 (884) : le point visé, au pas de 5 cm ; les
+			// empreintes du plan et du volume avant la pose
+			const planapp::NkPlanAppElevation &v = e.elev;
+			Journal(a, NkString::Format("ELEV_SURVOL vise=%d u=%lld z=%lld outil=%d", v.vise ? 1 : 0, static_cast<long long>(v.viseU), static_cast<long long>(v.viseZ),
+										static_cast<int>(e.outil)));
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			a.traceAnnul = static_cast<nk_int32>(e.annulations.Size());
+			a.tracePortes = n ? static_cast<nk_int32>(n->doors.Size()) : -1;
+			a.traceFenetres = n ? static_cast<nk_int32>(n->windows.Size()) : -1;
+			a.elevEmpPlan = a.empPlan.h;
+			a.elevEmpVolume = a.empVolume.h;
+		} else if (i == 898 || i == 914 || i == 930 || i == 982 || i == 1006) {
+			// le rectangle tenu en élévation : jugé, calé ou non, et ses cotes (898 : la fenêtre du palier ; 914 : sur la fenêtre de
+			// la chambre 2 ; 930 : plus haut que le plafond ; 982 : sur l'escalier du rez, calée en colonne ; 1006 : la porte)
+			const planapp::NkPlanAppElevation &v = e.elev;
+			const plan::NkPlanBuilding *b0 = e.doc.buildings.Empty() ? nullptr : &e.doc.buildings[0];
+			const NkString ref = b0 && v.colonne.trouve && v.colonne.niveau >= 0 && static_cast<nk_size>(v.colonne.niveau) < b0->levels.Size()
+									 ? b0->levels[static_cast<nk_size>(v.colonne.niveau)].id
+									 : NkString("aucun");
+			const char *nom = i == 898 ? "ELEV_TRACE" : (i == 914 ? "ELEV_REFUS_PENDANT" : (i == 930 ? "ELEV_HORS_PENDANT" : (i == 982 ? "ELEV_COLONNE" : "ELEV_TRACE_PORTE")));
+			Journal(a, NkString::Format("%s tenu=%d admis=%d calee=%d ref=", nom, v.trace ? 1 : 0, v.admis ? 1 : 0, v.colonne.trouve ? 1 : 0) + ref +
+						   NkString::Format(" centre=%lld pointilles=%d cotes=%d valeurs=%lld,%lld,%lld,%lld,%lld raison=", static_cast<long long>(v.colonne.trouve ? v.colonne.centre : -1),
+											static_cast<int>(v.pointilles), static_cast<int>(v.cotesNombre), static_cast<long long>(v.cotes[0]), static_cast<long long>(v.cotes[1]),
+											static_cast<long long>(v.cotes[2]), static_cast<long long>(v.cotes[3]), static_cast<long long>(v.cotes[4])) +
+						   v.refus);
+			if (i == 898)
+				Journal(a, Photo(a, "elevation_trace.bmp"));
+			if (i == 982)
+				Journal(a, Photo(a, "elevation_colonne.bmp"));
+		} else if (i == 904 || i == 988) {
+			// relâché (900, 984) : la fenêtre posée aux mesures du rectangle (calé en colonne à 988), une annulation ; PAREIL dans
+			// le plan (la souris l'y trouve) et dans le volume (le vitrage de la maquette) ; l'élévation la dessine
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			const plan::NkPlanWindow *f = n && !n->windows.Empty() ? &n->windows[n->windows.Size() - 1] : nullptr;
+			Journal(a, NkString::Format("%s tenu=%d fenetres=%d annulations=%d derniere=%s,%s,%lld,%lld,%lld,%lld,%lld message=", i == 904 ? "ELEV_POSEE" : "ELEV_FENETRE_COLONNE",
+										e.elev.trace ? 1 : 0, n ? static_cast<int>(n->windows.Size()) - a.traceFenetres : -99,
+										static_cast<int>(e.annulations.Size()) - a.traceAnnul, f ? f->room.CStr() : "aucune",
+										f && f->orientation == plan::NkPlanOrientation::NK_PlanOrientation_V ? "v" : "h", f ? static_cast<long long>(f->pos) : -1LL, f ? static_cast<long long>(f->center) : -1LL,
+										f ? static_cast<long long>(f->width) : -1LL, f ? static_cast<long long>(f->sill) : -1LL, f ? static_cast<long long>(f->height) : -1LL) +
+						   e.message);
+			Journal(a, NkString(i == 904 ? "ELEV_PAREIL " : "ELEV_PAREIL_REZ ") + PareilPlanVolume(e, i == 904 ? "pal.est" : "esc.est") +
+						   NkString::Format(" plan_change=%d volume_change=%d elevation=%d", a.empPlan.h != a.elevEmpPlan ? 1 : 0, a.empVolume.h != a.elevEmpVolume ? 1 : 0,
+											static_cast<int>(e.elev.ouvertures)));
+			a.traceAnnul = static_cast<nk_int32>(e.annulations.Size());
+			a.tracePortes = n ? static_cast<nk_int32>(n->doors.Size()) : -1;
+			a.traceFenetres = n ? static_cast<nk_int32>(n->windows.Size()) : -1;
+		} else if (i == 920 || i == 936 || i == 950 || i == 960) {
+			// les refus en élévation : mord (916), sort du niveau (932), Échap (944), clic sans glisser (956) : rien de posé
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			const char *nom = i == 920 ? "ELEV_REFUS" : (i == 936 ? "ELEV_HORS" : (i == 950 ? "ELEV_ECHAP" : "ELEV_PETIT"));
+			Journal(a, NkString::Format("%s tenu=%d portes=%d fenetres=%d annulations=%d message=", nom, e.elev.trace ? 1 : 0,
+										n ? static_cast<int>(n->doors.Size()) - a.tracePortes : -99, n ? static_cast<int>(n->windows.Size()) - a.traceFenetres : -99,
+										static_cast<int>(e.annulations.Size()) - a.traceAnnul) +
+						   e.message);
+		} else if (i == 970) {
+			// le Rez choisi au panneau (962-965) : l'élévation suit la même ligne sur le rez ; les axes des deux fenêtres de l'Étage
+			// sur cette ligne (10,00, et 13,50 posée à 900) en repère
+			Journal(a, NkString("ELEV_SUIT ") + LigneElevation(e));
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			a.traceAnnul = static_cast<nk_int32>(e.annulations.Size());
+			a.tracePortes = n ? static_cast<nk_int32>(n->doors.Size()) : -1;
+			a.traceFenetres = n ? static_cast<nk_int32>(n->windows.Size()) : -1;
+			a.elevEmpPlan = a.empPlan.h;
+			a.elevEmpVolume = a.empVolume.h;
+		} else if (i == 1012) {
+			// la porte relâchée (1008) : posée de la chambre vers le dehors, une annulation
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			const plan::NkPlanDoor *q = n && !n->doors.Empty() ? &n->doors[n->doors.Size() - 1] : nullptr;
+			Journal(a, NkString::Format("ELEV_PORTE portes=%d annulations=%d derniere=%s,%s,%s,%lld,%lld,%lld message=", n ? static_cast<int>(n->doors.Size()) - a.tracePortes : -99,
+										static_cast<int>(e.annulations.Size()) - a.traceAnnul, q ? q->a.CStr() : "aucune", q ? q->b.CStr() : "aucune",
+										q && q->orientation == plan::NkPlanOrientation::NK_PlanOrientation_V ? "v" : "h", q ? static_cast<long long>(q->pos) : -1LL, q ? static_cast<long long>(q->center) : -1LL,
+										q ? static_cast<long long>(q->width) : -1LL) +
+						   e.message);
+		} else if (i == 1018) {
+			// Ctrl+Z (1014) : la porte s'en va, les fenêtres restent ; l'élévation ne dessine plus la porte
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			Journal(a, NkString::Format("ELEV_ANNULE portes=%d fenetres=%d elevation=%d", n ? static_cast<int>(n->doors.Size()) : -1, n ? static_cast<int>(n->windows.Size()) : -1,
+										static_cast<int>(e.elev.ouvertures)));
+		} else if (i == 1032) {
+			// Sélection (1020-1023), double-clic sur la face ouest du séjour dans le VOLUME (1026-1028) : la vue de face de ce mur,
+			// regardée de l'ouest ; la fenêtre tracée sur le volume au lot 8 (13,50) y est. Le sens de l'écran est celui du volume :
+			// la caméra du volume projette les deux bouts du mur, à mi-hauteur
+			Journal(a, NkString("ELEV_VOLUME ") + LigneElevation(e));
+			const planapp::NkPlanAppElevation &v = e.elev;
+			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);
+			float32 xd = 0.f, yd = 0.f, xa = 0.f, ya = 0.f, ed = 0.f, fd = 0.f, ea = 0.f, fa = 0.f;
+			int volume = 0, elevation = 0;
+			if (n && v.ouverte) {
+				const float32 zm = static_cast<float32>(n->z + n->h / 2) / 10000.f, p0 = static_cast<float32>(v.mur.pos) / 10000.f;
+				const float32 d0 = static_cast<float32>(v.mur.de) / 10000.f, d1 = static_cast<float32>(v.mur.a) / 10000.f;
+				const bool vert = v.mur.sens == plan::NkPlanOrientation::NK_PlanOrientation_V;
+				if ((vert ? planapp::NkPlanAppProjeter(e.camera, p0, d0, zm, xd, yd) : planapp::NkPlanAppProjeter(e.camera, d0, p0, zm, xd, yd)) &&
+					(vert ? planapp::NkPlanAppProjeter(e.camera, p0, d1, zm, xa, ya) : planapp::NkPlanAppProjeter(e.camera, d1, p0, zm, xa, ya)))
+					volume = xa > xd ? 1 : -1;
+				if (planapp::NkPlanAppPointElevation(e, static_cast<double>(d0), 1.0, ed, fd) && planapp::NkPlanAppPointElevation(e, static_cast<double>(d1), 1.0, ea, fa))
+					elevation = ea > ed ? 1 : -1;
+			}
+			Journal(a, NkString::Format("ELEV_SENS elevation=%d volume=%d", elevation, volume));
+			Journal(a, Photo(a, "elevation_volume.bmp"));
+		} else if (i == 1050) {
+			// l'outil Fenêtre (1034-1037), un clic sur le PLAN, mur ouest du rangement (1040-1046) : la fenêtre posée là apparaît dans
+			// l'élévation ouverte
+			const planapp::NkPlanAppElevation &v = e.elev;
+			const planapp::NkPlanAppOuvertureElev *d = v.ouvertures > 0 && v.ouvertures <= planapp::NK_PLAN_APP_ELEV_OUVERTURES_MAX
+														   ? &v.dessinees[static_cast<nk_size>(v.ouvertures - 1)]
+														   : nullptr;
+			Journal(a, NkString::Format("ELEV_INVERSE ouvertures=%d derniere=%s:%lld,%lld,%lld,%lld message=", static_cast<int>(v.ouvertures), d && d->porte ? "p" : "f",
+										d ? static_cast<long long>((d->u0 + d->u1) / 2) : -1LL, d ? static_cast<long long>(d->u1 - d->u0) : -1LL,
+										d ? static_cast<long long>(d->z0) : -1LL, d ? static_cast<long long>(d->z1 - d->z0) : -1LL) +
+						   e.message);
+			Journal(a, Photo(a, "elevation_inverse.bmp"));
+		} else if (i == 1058) {
+			// le bouton « Fermer » de l'en-tête (1052-1055) : l'élévation se ferme, le volume reprend toute sa zone
+			Journal(a, NkString::Format("ELEV_FERMEE ouverte=%d volume_plein=%d message=", e.elev.ouverte ? 1 : 0,
+										(e.camera.valide && e.camera.oy > a.zoneVolume.y + a.zoneVolume.h * 0.45f && e.camera.oy < a.zoneVolume.y + a.zoneVolume.h * 0.55f) ? 1 : 0) +
+						   e.message);
+		} else if (i == 1080) {
+			// Sélection (1060-1063), un clic sur le mur sud du séjour (1066-1070 : le mur choisi), le bouton « Vue de face » du
+			// panneau (1074-1077)
+			Journal(a, NkString::Format("ELEV_PANNEAU choisi=%d ", e.murChoisi ? 1 : 0) + LigneElevation(e));
+		} else if (i == 1082) {
+			// le plan avec les trois fenêtres posées par l'élévation et par le plan, écrit puis relu : le même document, par les
+			// lignes de toujours (version 3)
+			const NkString t = plan::NkPlanWrite(e.doc);
+			plan::NkPlanDocument relu;
+			plan::NkPlanError err;
+			NkString ou;
+			const bool lu = plan::NkPlanRead(t.CStr(), t.Length(), relu, err);
+			const bool memes = lu && plan::NkPlanEqual(e.doc, relu, ou);
+			const int lignes = (t.Contains("fenetre pal mur v pos 18 centre 13.5 largeur 1.4 allege 0.9 hauteur 1.2 vers dehors") ? 1 : 0) +
+							   (t.Contains("fenetre esc mur v pos 18 centre 13.5 largeur 1.3 allege 0.9 hauteur 1.3 vers dehors") ? 1 : 0) +
+							   (t.Contains("fenetre rang mur v pos 6 centre 16 largeur 1.2 allege 0.9 hauteur 1.3 vers dehors") ? 1 : 0);
+			Journal(a, NkString::Format("RELU_ELEVATION %s version=%d lignes=%d ", memes ? "identique" : "different", static_cast<int>(relu.version), lignes) +
+						   (lu ? ou : err.message));
+		} else if (i == 1086) {
+			// avant le 25/12 (lot 3), la fin venait à l'image 95, puis 135, puis 145, puis 185, puis 260 (avant l'accrochage),
+			// puis 325 (avant les lignes de guidage), puis 350 (avant la longueur tapée), puis 440 (avant le mur doublé), puis 545 (avant la hauteur d'un mur),
+			// puis 630 (avant la copie d'un niveau), puis 712 (avant l'ouverture tracée sur un mur), puis 808 (avant les colonnes),
+			// puis 862 (avant l'élévation d'un mur)
 			Journal(a, NkString("FIN"));
 			a.shell->RequestClose();
 		}

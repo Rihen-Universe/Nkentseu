@@ -110,6 +110,7 @@ namespace {
 			NkString forcedBody;
 			NkString forcedType = NkString("application/json");
 			NkString speechWav; ///< (lot 2) les octets que /v1/audio/speech rend
+			NkString speechHeaders; ///< (voix française) en-têtes ajoutés à la réponse, « X-Voix: nina\r\n » par exemple
 
 			~FakeEars() {
 				Stop();
@@ -211,11 +212,12 @@ namespace {
 				if (!t.Empty())
 					(void)s.Send(t.CStr(), static_cast<uint32>(t.Length()));
 			}
-			static void Answer(net::NkSocket &s, uint32 status, const NkString &body, const char *type = "application/json") {
+			static void Answer(net::NkSocket &s, uint32 status, const NkString &body, const char *type = "application/json",
+							   const char *extra = "") {
 				Send(s, NkString::Format("HTTP/1.1 %u %s\r\nContent-Type: %s\r\nContent-Length: %u\r\n"
-										 "Connection: close\r\n\r\n",
+										 "%sConnection: close\r\n\r\n",
 										 static_cast<unsigned>(status), status == 200u ? "OK" : "Error", type,
-										 static_cast<unsigned>(body.Length())));
+										 static_cast<unsigned>(body.Length()), extra));
 				Send(s, body);
 			}
 			void Serve(net::NkSocket &s) {
@@ -276,7 +278,7 @@ namespace {
 						Answer(s, 400u, NkString("{\"error\":{\"message\":\"input is required\"}}"));
 						return;
 					}
-					Answer(s, 200u, speechWav, "audio/wav");
+					Answer(s, 200u, speechWav, "audio/wav", speechHeaders.CStr());
 					return;
 				}
 				if (!(method == "POST" && path == "/inference")) {
@@ -511,11 +513,16 @@ namespace {
 	/// (26/12/2026, 14 h) UN CLIENT DE BANC EST HERMÉTIQUE : ni commande de la carte, ni dossier de partage venus de
 	/// l'environnement. Le banc entier tourne aussi pendant une mesure (« --filter= » est ignoré) qui, elle, règle
 	/// NK_TRANSCRIPTION_COMMAND_CARD : sans cela, un cas d'erreur pouvait LANCER le vrai service de la carte.
+	/// (voix française) Le journal des lancements d'un client de banc : dans le dossier du banc.
+	NkString BenchJournal() {
+		return Join(WorkDir(), "journal_services.txt");
+	}
 	template <class Client>
 	void Hermetic(Client &c) {
 		c.SetCardCommand(NkString(), 0u);
 		c.SetCardSharing(NkString());
 		c.SetCardMargin(1000u);
+		c.SetJournal(BenchJournal()); // jamais le journal de la machine
 	}
 
 	NkTranscriptionClient ClientFor(const FakeEars &ears) {
@@ -780,6 +787,8 @@ TEST_CASE(NKConverseTranscription, CardFirstThenProcessorFallback) {
 	env::SetEnvVar("NK_TRANSCRIPTION_FAKE_CHILD", NkString::Format("%u", static_cast<unsigned>(port)).CStr());
 	const NkVector<nk_uint8> w = MakeWav(16000u, 0.3);
 	NkTranscriptionRequest rq;
+	if (NkFile::Exists(BenchJournal().CStr()))
+		(void)NkFile::Delete(BenchJournal().CStr()); // le journal de CE cas seul
 
 	// 1. La carte a la place : le service part sur la carte.
 	env::SetEnvVar("NK_CARD_FREE_MB", "6000");
@@ -853,6 +862,23 @@ TEST_CASE(NKConverseTranscription, CardFirstThenProcessorFallback) {
 	ASSERT_FALSE(upD);
 	ASSERT_TRUE(ed.Find("aucune commande processeur") != NkString::npos);
 	ASSERT_EQUAL(0u, d.LaunchedProcessId());
+
+	// (voix française) LE REPLI N'EST JAMAIS SILENCIEUX : chaque lancement laisse sa ligne au journal ; les deux replis
+	// (carte pleine, carte morte) commencent par « REPLI », le lancement sur la carte et l'échec n'en sont pas.
+	ASSERT_TRUE(a.JournalPath() == BenchJournal());
+	const NkString journal = NkFile::Exists(BenchJournal().CStr()) ? NkFile::ReadAllText(BenchJournal().CStr()) : NkString();
+	uint32 replis = 0u, lignes = 0u;
+	for (NkString::SizeType p = journal.Find("REPLI "); p != NkString::npos; p = journal.Find("REPLI ", p + 1u))
+		++replis;
+	for (NkString::SizeType i = 0; i < journal.Length(); ++i)
+		if (journal[i] == '\n')
+			++lignes;
+	ASSERT_EQUAL(4u, lignes);
+	ASSERT_EQUAL(2u, replis);
+	ASSERT_TRUE(journal.Find("REPLI processeur : carte pleine (500 Mo libres pour 1800)") != NkString::npos);
+	ASSERT_TRUE(journal.Find("REPLI processeur : le service de la carte n'a pas tenu") != NkString::npos);
+	ASSERT_TRUE(journal.Find("-> lancé sur la CARTE") != NkString::npos);
+	ASSERT_TRUE(journal.Find("aucune commande processeur") != NkString::npos);
 }
 
 // ── LA PLACE SE COMPTE SUR LES PICS DÉCLARÉS (26/12/2026, après l'incident de 13:45) ──────────────────────────
@@ -1006,6 +1032,36 @@ TEST_CASE(NKConverseTranscription, SpeechReturnsCheckedWav) {
 	fake.Stop();
 }
 
+// ── LA RÉPONSE DIT QUELLE VOIX A PARLÉ (voix française, 26/12/2026) ─────────────────────────────────────────────
+// Le service rend « X-Voix » et « X-Moteur » : le client les rapporte tels quels, sans les deviner. Un service qui ne
+// les rend pas (l'ancien) laisse les deux vides, jamais « nina » par défaut. Contre-épreuve : NK_SPEECH_MUTATION=voix-ignoree.
+TEST_CASE(NKConverseTranscription, SpeechReportsVoiceAndEngine) {
+	FakeEars fake;
+	const NkVector<nk_uint8> w = MakeWav(24000u, 0.5);
+	fake.speechWav = NkString(reinterpret_cast<const char *>(w.Data()), static_cast<NkString::SizeType>(w.Size()));
+	fake.speechHeaders = NkString("x-VOIX: nina\r\nX-Moteur: libra\r\n");
+	ASSERT_TRUE(fake.Start(39720u));
+	NkSpeechClient c;
+	Hermetic(c);
+	c.SetAddress(fake.Address());
+	c.SetLaunchCommand(NkString());
+	NkSpeechRequest rq;
+	rq.text = NkString("Je suis Ilyana, et je te réponds en français.");
+	rq.language = NkString("fr");
+	NkSpeechResult r;
+	ASSERT_TRUE_MSG(c.Synthesize(rq, r), r.error.CStr());
+	ASSERT_TRUE(SameText(r.voice, NkString("nina")));
+	ASSERT_TRUE(SameText(r.engine, NkString("libra")));
+	// Le même service sans ces en-têtes : rien n'est inventé.
+	fake.speechHeaders = NkString();
+	NkSpeechResult r2;
+	ASSERT_TRUE_MSG(c.Synthesize(rq, r2), r2.error.CStr());
+	ASSERT_TRUE(r2.voice.Empty());
+	ASSERT_TRUE(r2.engine.Empty());
+	ASSERT_EQUAL(2u, fake.SpeechPosts());
+	fake.Stop();
+}
+
 TEST_CASE(NKConverseTranscription, SpeechNamedErrorsNeverSound) {
 	FakeEars fake;
 	const NkVector<nk_uint8> w = MakeWav(24000u, 0.2);
@@ -1121,7 +1177,8 @@ TEST_CASE(NKConverseTranscription, MeasureSet) {
 
 // ── LA MESURE DE LA VOIX (lot 2), conduite de dehors ────────────────────────────────────────────────────────
 // NK_SPEECH_SET : « id<TAB>langue<TAB>voix<TAB>texte » par ligne ; NK_SPEECH_OUT_DIR : un dossier où chaque WAV
-// s'écrit (<id>.wav) avec l'index « index.tsv » (id, ok, secondes de son, secondes de calcul, erreur). Sans eux, rien.
+// s'écrit (<id>.wav) avec l'index « index.tsv » (id, ok, secondes de son, secondes de calcul, erreur, voix, moteur).
+// Sans eux, rien. Le lancement (carte ou repli) se lit dans le journal des services (NK_SERVICES_JOURNAL).
 // L'intelligibilité se juge dehors : chaque WAV repasse par les OREILLES (le client d'au-dessus).
 TEST_CASE(NKConverseTranscription, SpeechMeasureSet) {
 	const char *set = env::GetEnvVar("NK_SPEECH_SET");
@@ -1134,6 +1191,9 @@ TEST_CASE(NKConverseTranscription, SpeechMeasureSet) {
 	NkSpeechClient c;
 	NkString e;
 	ASSERT_TRUE_MSG(c.EnsureRunning(e, 600000u), e.CStr());
+	// (voix française) Où le service est parti et pourquoi : la mesure le garde à côté de ses WAV.
+	ASSERT_TRUE(NkFile::WriteAllText(Join(NkString(dir), "lancement.txt").CStr(),
+									 (NkString(c.LaunchedOnCard() ? "carte\t" : "processeur\t") + c.LaunchNote() + "\n").CStr()));
 	NkString index;
 	NkString::SizeType p = 0u;
 	uint32 lines = 0u;
@@ -1165,6 +1225,11 @@ TEST_CASE(NKConverseTranscription, SpeechMeasureSet) {
 		index.Append(id);
 		index.Append(NkString::Format("\t%d\t%.3f\t%.3f\t", r.ok ? 1 : 0, r.info.seconds, r.elapsedSeconds));
 		index.Append(why);
+		// (voix française) après l'erreur, pour les lecteurs d'avant : la voix et le moteur que le SERVICE dit avoir pris.
+		index.Append("\t");
+		index.Append(r.voice);
+		index.Append("\t");
+		index.Append(r.engine);
 		index.Append("\n");
 		ASSERT_TRUE(NkFile::WriteAllText(Join(NkString(dir), "index.tsv").CStr(), index.CStr()));
 		++lines;

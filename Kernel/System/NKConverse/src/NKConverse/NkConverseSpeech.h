@@ -60,7 +60,28 @@ namespace nkentseu::converse {
 			uint32 status = 0u;	 ///< le statut HTTP ; 0 = personne n'a répondu
 			NkString error;		 ///< ce qui a manqué, NOMMÉ ; vide quand `ok`
 			float64 elapsedSeconds = 0.0; ///< l'aller-retour entier, vu du client
+			/// (26/12/2026 soir) QUI a parlé, tel que le service le dit (en-têtes X-Voix et X-Moteur) : « nina » et
+			/// « libra » pour le français sur la carte, « ff_siwis » et « kokoro » au repli. Vide : le service ne l'a pas dit.
+			NkString voice;
+			NkString engine;
 	};
+
+	namespace speechdetail {
+		/// Deux noms d'en-tête égaux sans tenir compte de la casse (ASCII).
+		inline bool SameHeader(const NkString &a, const char *b) {
+			NkString::SizeType i = 0;
+			for (; i < a.Length() && b[i]; ++i) {
+				char x = a[i], y = b[i];
+				if (x >= 'A' && x <= 'Z')
+					x = static_cast<char>(x - 'A' + 'a');
+				if (y >= 'A' && y <= 'Z')
+					y = static_cast<char>(y - 'A' + 'a');
+				if (x != y)
+					return false;
+			}
+			return i == a.Length() && !b[i];
+		}
+	} // namespace speechdetail
 
 	/// LE CLIENT DE LA VOIX : le texte part, le WAV revient, vérifié. Un objet par application suffit.
 	class NkSpeechClient {
@@ -126,6 +147,12 @@ namespace nkentseu::converse {
 			}
 			const NkString &LaunchNote() const {
 				return mService.LaunchNote();
+			}
+			void SetJournal(const NkString &path) {
+				mService.SetJournal(path);
+			}
+			NkString JournalPath() const {
+				return mService.JournalPath();
 			}
 			bool IsReady(NkString *error = nullptr, uint32 *status = nullptr) const {
 				return mService.IsReady(error, status);
@@ -196,6 +223,14 @@ namespace nkentseu::converse {
 				out.wav.Reserve(n);
 				for (usize i = 0; i < n; ++i)
 					out.wav.PushBack(bytes[i]);
+				// Qui a parlé : lu dans les en-têtes (contre-épreuve « voix-ignoree » : non lu, le banc doit rougir).
+				if (!mService.Mutation("voix-ignoree"))
+					for (usize i = 0; i < res.responseHeaders.Size(); ++i) {
+						if (speechdetail::SameHeader(res.responseHeaders[i].key, "x-voix"))
+							out.voice = res.responseHeaders[i].value;
+						else if (speechdetail::SameHeader(res.responseHeaders[i].key, "x-moteur"))
+							out.engine = res.responseHeaders[i].value;
+					}
 				out.ok = true;
 				return true;
 			}

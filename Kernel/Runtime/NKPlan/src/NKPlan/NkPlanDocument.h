@@ -26,7 +26,10 @@ namespace nkentseu {
 		 *       un mur courbe. L'écrivain garde la version du document et ne la monte que si son contenu l'exige : un
 		 *       fichier de version 1 se relit et se réécrit tel quel.
 		 */
-		static constexpr nk_int32 NK_PLAN_VERSION = 3;
+		// LA VERSION 4 (26/12) : « hauteur_mur <v|h> <pos> <de> <a> <hauteur> » sur un niveau (muret, mur plus haut,
+		/// garde-corps). L'écrivain ne passe à 4 que si une hauteur particulière existe ; un lecteur d'avant refuse la
+		/// version. (Avant : « NK_PLAN_VERSION = 3 ».)
+		static constexpr nk_int32 NK_PLAN_VERSION = 4;
 
 		/**
 		 * @enum NkPlanOrientation
@@ -216,6 +219,13 @@ namespace nkentseu {
 			nk_int64 center = 0;
 		};
 
+		/// (version 4) La hauteur particulière d'un tronçon de mur, au-dessus du sol du niveau.
+		struct NkPlanHauteurMur {
+			NkPlanOrientation sens = NkPlanOrientation::NK_PlanOrientation_V;
+			nk_int64 pos = 0, de = 0, a = 0, h = 0; ///< sa ligne, son étendue, sa hauteur (unités)
+			nk_int32 ligne = 0;
+		};
+
 		/**
 		 * @struct NkPlanLevel
 		 * @brief Un niveau d'un bâtiment : sa hauteur, ses pièces, ses ouvertures, ses cotes et ses formes. Les murs ne
@@ -232,6 +242,7 @@ namespace nkentseu {
 			NkVector<NkPlanDimension> dimensions;		///< ses cotes écrites
 			NkVector<NkPlanShape> shapes;					   ///< ses formes (version 3)
 			NkVector<NkPlanCurvedOpening> curvedOpenings; ///< ses ouvertures dans un mur courbe ou polygonal (version 3)
+			NkVector<NkPlanHauteurMur> hauteursMurs;		   ///< (version 4) vide : tous les murs à leur hauteur d'usage
 		};
 
 		/**
@@ -367,6 +378,7 @@ namespace nkentseu {
 			NK_PlanMutation_Shape_Footprint_Axis,			 ///< l'emprise et le CES à l'axe des murs (FORMES-2), pas au nu extérieur
 			NK_PlanMutation_Hole_Single_Box			 ///< (24/12) le trou mesuré dans UNE boîte pour tout le niveau (avant :
 													 ///< deux bâtisses séparées d'un même niveau faisaient un faux « trou »)
+			, NK_HAUTEUR_MUR_IGNOREE	 ///< (version 4) la maquette ignore « hauteur_mur »
 		};
 		/**
 		 * @fn NkPlanActiveMutation

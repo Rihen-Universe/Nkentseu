@@ -263,7 +263,7 @@ namespace {
 			// (lot 4) la version 2 existe désormais : le cas d'avant, « nkplan 2 », est devenu « nkplan 3 »
 			// (23/12, formes) la version 3 existe désormais : la version inconnue devient la 4. Avant :
 			// {"version_inconnue", "nkplan 3\n", 1, "version « 3 » inconnue"},
-			{"version_inconnue", "nkplan 4\n", 1, "version « 4 » inconnue"},
+			{"version_inconnue", "nkplan 5\n", 1, "version « 5 » inconnue"}, // (26/12) la 4 est lue ; avant : « nkplan 4 »
 			{"mot_inconnu", "nkplan 1\n\nmaison x\n", 3, "mot inconnu « maison »"},
 			{"piece_hors_niveau", "nkplan 1\npiece a chambre \"A\" rect 0 0 1 1\n", 2, "« piece » hors d'un niveau"},
 			{"murs_incomplets", "nkplan 1\nmurs ext 0.2\n", 2, "il manque « int »"},
@@ -1346,7 +1346,8 @@ namespace {
 		const bool rejection1 = !ReadText(t1.CStr(), x, e1) && Find(e1.message, "demande la version 2", 0) < e1.message.Length();
 		// (23/12, formes) la version 3 est lue désormais : la version refusée devient la 4. Avant :
 		// const NkString t3 = NkString("nkplan 3") + NkString(kV2 + 8);
-		const NkString t3 = NkString("nkplan 4") + NkString(kV2 + 8);
+		// (26/12) la version 4 est lue (les hauteurs de mur) : la version refusée devient la 5. Avant : « nkplan 4 »
+		const NkString t3 = NkString("nkplan 5") + NkString(kV2 + 8);
 		const bool rejection3 = !ReadText(t3.CStr(), x, e3) && Find(e3.message, "inconnue", 0) < e3.message.Length();
 		Verdict(v1 && rejection1 && rejection3, "format_version_1_telle_quelle",
 				v1 && rejection1 && rejection3 ? NkString("« nkplan 1 » réécrit tel quel ; « ") + e1.message + " » ; « " + e3.message + " »"
@@ -1384,6 +1385,52 @@ namespace {
 					 : NkString("flèches : esc1 ") + Integer(a[0]) + " " + Integer(a[1]) + " -> " + Integer(a[2]) + " " + Integer(a[3]) + ", esc2 " +
 						   Integer(b[0]) + " " + Integer(b[1]) + " -> " + Integer(b[2]) + " " + Integer(b[3]));
 	}
+	// (version 4) LA HAUTEUR PARTICULIÈRE D'UN MUR : un plan d'avant se relit et se réécrit à l'octet près, sans « hauteur_mur » ;
+	// avec la ligne, le plan passe à « nkplan 4 », se relit égal ; en version 3 la ligne est refusée ; dans le volume, le
+	// mur sud d'une pièce de 4 × 3 m monte à 1,00 m et les autres gardent l'étage.
+	void BancHauteurMur() {
+		static const char *const kSalle = "nkplan 1\nbatiment b \"B\"\nniveau n \"N\" court \"N\" z 0 h 3\n    piece p chambre \"P\" rect 0 0 4 3\n";
+		NkPlanDocument d, d2, x;
+		NkPlanError e, e3;
+		if (!ReadText(kSalle, d, e)) {
+			Verdict(false, "format_hauteur_mur", e.message);
+			return;
+		}
+		const NkString avant = NkPlanWrite(d);
+		NkPlanModel m0, m1;
+		NkPlanBuildModel(d, m0);
+		NkPlanHauteurMur h;
+		h.sens = NkPlanOrientation::NK_PlanOrientation_H;
+		h.pos = 0;
+		h.de = 0;
+		h.a = 40000;
+		h.h = 10000;
+		d.buildings[0].levels[0].hauteursMurs.PushBack(h);
+		const NkString t = NkPlanWrite(d);
+		NkString ou;
+		const bool relu = NkPlanRead(t.CStr(), t.Length(), d2, e) && NkPlanEqual(d, d2, ou) && NkPlanWrite(d2) == t;
+		const bool v4 = Find(t, "nkplan 4\n", 0) == 0 && Find(t, "hauteur_mur h 0 0 4 1\n", 0) < t.Length();
+		NkString t3 = NkString("nkplan 3") + NkString(t.CStr() + 8);
+		const bool refus = !ReadText(t3.CStr(), x, e3) && Find(e3.message, "demande la version 4", 0) < e3.message.Length();
+		Verdict(Find(avant, "nkplan 1\n", 0) == 0 && Find(avant, "hauteur_mur", 0) >= avant.Length() && relu && v4 && refus,
+				"format_hauteur_mur", NkString("relu=") + (relu ? "1" : "0") + " v4=" + (v4 ? "1" : "0") + " refus3=" + (refus ? "1" : "0") + " " + t);
+		// le volume : le haut du mur au milieu du côté sud (y = 0) et du côté nord (y = 3 m), en demi-unités
+		NkPlanBuildModel(d, m1);
+		auto haut = [](const NkPlanModel &m, nk_int64 y) {
+			nk_int64 z = 0;
+			for (nk_size i = 0; i < m.boxes.Size(); ++i) {
+				const NkPlanBox &b = m.boxes[i];
+				if (b.kind == NkPlanBoxKind::NK_PlanBoxKind_Wall && b.z0 < 60000 && b.x0 <= 40000 && 40000 <= b.x1 && b.y0 <= y && y <= b.y1 && b.z1 > z) // sans l'acrotère
+					z = b.z1;
+			}
+			return z;
+		};
+		const bool volume = haut(m0, 0) == 60000 && haut(m1, 0) == 20000 && haut(m1, 60000) == 60000;
+		Verdict(volume, "maquette_hauteur_mur",
+				NkString::Format("sud %lld puis %lld, nord %lld (demi-unités)", static_cast<long long>(haut(m0, 0)), static_cast<long long>(haut(m1, 0)),
+								 static_cast<long long>(haut(m1, 60000))));
+	}
+
 	void BenchUses() {
 		// la table des usages, attendus écrits avant : la buanderie et la laverie n'ont JAMAIS de douche
 		struct TestCase {
@@ -3824,6 +3871,7 @@ int main(int argc, char **argv) {
 	BenchModel();
 	BenchViews();
 	BenchVersion2();
+	BancHauteurMur();
 	BenchUses();
 	BenchShapes();
 	Say(NkString("BILAN : ") + Integer(gOk) + " OK, " + Integer(gRed) + " ROUGE");

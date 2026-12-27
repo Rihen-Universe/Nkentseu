@@ -1541,6 +1541,13 @@ namespace nkentseu {
 						Y.PushBack(O[i].r.y0);
 						Y.PushBack(O[i].r.y1);
 					}
+					// (version 4) les bouts des hauteurs particulières coupent la grille
+					for (nk_size i = 0; i < n.hauteursMurs.Size(); ++i) {
+						const NkPlanHauteurMur &p = n.hauteursMurs[i];
+						NkVector<nk_int64> &V = p.sens == NkPlanOrientation::NK_PlanOrientation_V ? Y : X;
+						V.PushBack(2 * p.de);
+						V.PushBack(2 * p.a);
+					}
 					SortUnique(X);
 					SortUnique(Y);
 					// (23/12) des matières que le lecteur de NKCraft reconnaît à leur nom (Classer : platre_, pierre_, bois_,
@@ -1553,8 +1560,9 @@ namespace nkentseu {
 					};
 					// une rangée de cases de même nature : la poser en boîtes. Classe 3 : un mur extérieur (pleine
 					// hauteur), 2 : une cloison (sous la dalle), 1 : un muret
-					auto place = [&](int category, nk_int32 op, nk_int64 x0, nk_int64 y0, nk_int64 x1, nk_int64 y1) {
-						const nk_int64 top = category == 3 ? hm : underSlab;
+					// (version 4) « haut » : le haut de la case (sa classe, ou la hauteur particulière du mur) ; avant :
+					//   const nk_int64 haut = classe == 3 ? hm : underSlab;
+					auto place = [&](int category, nk_int64 top, nk_int32 op, nk_int64 x0, nk_int64 y0, nk_int64 x1, nk_int64 y1) {
 						if (category >= 2 && op < 0)
 							Box(m, x0, y0, zb, x1, y1, zb + top, NkPlanBoxKind::NK_PlanBoxKind_Wall, objWalls, rank);
 						else if (category >= 2) {
@@ -1562,12 +1570,13 @@ namespace nkentseu {
 							o.pierced = true;
 							if (o.object < 0 && (o.bottom > 0 || o.top < top))
 								o.object = Object(m, prefix + "ouverture_" + o.name, MaterialOf(kMatWall));
-							Box(m, x0, y0, zb, x1, y1, zb + o.bottom, NkPlanBoxKind::NK_PlanBoxKind_Around_Opening, o.object, rank);
-							Box(m, x0, y0, zb + o.top, x1, y1, zb + top, NkPlanBoxKind::NK_PlanBoxKind_Around_Opening, o.object, rank);
+							Box(m, x0, y0, zb, x1, y1, zb + (o.bottom < top ? o.bottom : top), NkPlanBoxKind::NK_PlanBoxKind_Around_Opening, o.object, rank);
+							if (o.top < top)
+								Box(m, x0, y0, zb + o.top, x1, y1, zb + top, NkPlanBoxKind::NK_PlanBoxKind_Around_Opening, o.object, rank);
 						} else if (category == 1) {
 							if (objLowWalls < 0)
 								objLowWalls = Object(m, prefix + "murets", MaterialOf(kMatLowWall));
-							Box(m, x0, y0, zb, x1, y1, zb + hLowWall, NkPlanBoxKind::NK_PlanBoxKind_Low_Wall, objLowWalls, rank);
+							Box(m, x0, y0, zb, x1, y1, zb + top, NkPlanBoxKind::NK_PlanBoxKind_Low_Wall, objLowWalls, rank);
 						}
 					};
 					// les rangées de chaque ligne de la grille, puis fusionnées d'une ligne à la suivante quand elles ont
@@ -1577,45 +1586,59 @@ namespace nkentseu {
 						nk_int64 x0, y0, x1, y1;
 						int category;
 						nk_int32 op;
+						nk_int64 haut;
 					};
 					NkVector<Row> R;
-					auto row = [&R](int category, nk_int32 op, nk_int64 x0, nk_int64 y0, nk_int64 x1, nk_int64 y1) {
+					auto row = [&R](int category, nk_int64 top, nk_int32 op, nk_int64 x0, nk_int64 y0, nk_int64 x1, nk_int64 y1) {
 						for (nk_size k = 0; k < R.Size(); ++k)
-							if (R[k].y1 == y0 && R[k].x0 == x0 && R[k].x1 == x1 && R[k].category == category && R[k].op == op) {
+							if (R[k].y1 == y0 && R[k].x0 == x0 && R[k].x1 == x1 && R[k].category == category && R[k].op == op && R[k].haut == top) {
 								R[k].y1 = y1;
 								return;
 							}
-						R.PushBack(Row{x0, y0, x1, y1, category, op});
+						R.PushBack(Row{x0, y0, x1, y1, category, op, top});
 					};
 					for (nk_size j = 0; j + 1 < Y.Size(); ++j) {
 						int classR = 0;
 						nk_int32 opR = -1;
-						nk_int64 start = 0;
+						nk_int64 start = 0, hautR = 0;
 						for (nk_size i = 0; i + 1 < X.Size(); ++i) {
 							int category = 0; // le mur le plus haut qui couvre la case l'emporte (première version : le premier, 1 ou 2)
-							for (nk_size w = 0; w < M.Size() && category < 3; ++w)
+							// (version 4) le haut de la case : le plus haut des murs qui la couvrent, chacun à sa hauteur d'usage ou à
+							// sa hauteur particulière (« hauteur_mur ») ; au coin, le mur resté haut l'emporte
+							nk_int64 haut = 0;
+							for (nk_size w = 0; w < M.Size(); ++w)
 								if (inside(M[w].r2, X[i], Y[j], X[i + 1], Y[j + 1])) {
 									const int c = M[w].kind == NkPlanWallKind::NK_PlanWallKind_Low_Wall ? 1 : (M[w].kind == NkPlanWallKind::NK_PlanWallKind_Exterior ? 3 : 2);
 									category = c > category ? c : category;
+									nk_int64 h = c == 3 ? hm : (c == 2 ? underSlab : hLowWall);
+									const bool vertical = M[w].orientation == NkPlanOrientation::NK_PlanOrientation_V;
+									const nk_int64 le = vertical ? (Y[j] + Y[j + 1]) / 2 : (X[i] + X[i + 1]) / 2;
+									for (nk_size k = 0; k < n.hauteursMurs.Size() && NkPlanActiveMutation() != NkPlanMutation::NK_HAUTEUR_MUR_IGNOREE; ++k) {
+										const NkPlanHauteurMur &p = n.hauteursMurs[k];
+										if (p.sens == M[w].orientation && p.pos == M[w].pos && le >= 2 * p.de - M[w].thickness && le <= 2 * p.a + M[w].thickness)
+											h = 2 * p.h;
+									}
+									haut = h > haut ? h : haut;
 								}
 							nk_int32 op = -1;
 							if (category >= 2 && !solid)
 								for (nk_size k = 0; k < O.Size() && op < 0; ++k)
 									if (inside(O[k].r, X[i], Y[j], X[i + 1], Y[j + 1]))
 										op = static_cast<nk_int32>(k);
-							if (category != classR || op != opR) {
+							if (category != classR || op != opR || haut != hautR) {
 								if (classR)
-									row(classR, opR, start, Y[j], X[i], Y[j + 1]);
+									row(classR, hautR, opR, start, Y[j], X[i], Y[j + 1]);
 								classR = category;
+								hautR = haut;
 								opR = op;
 								start = X[i];
 							}
 						}
 						if (classR && !X.Empty())
-							row(classR, opR, start, Y[j], X[X.Size() - 1], Y[j + 1]);
+							row(classR, hautR, opR, start, Y[j], X[X.Size() - 1], Y[j + 1]);
 					}
 					for (nk_size k = 0; k < R.Size(); ++k)
-						place(R[k].category, R[k].op, R[k].x0, R[k].y0, R[k].x1, R[k].y1);
+						place(R[k].category, R[k].haut, R[k].op, R[k].x0, R[k].y0, R[k].x1, R[k].y1);
 					for (nk_size k = 0; k < O.Size(); ++k)
 						if (O[k].pierced)
 							++m.openings;
