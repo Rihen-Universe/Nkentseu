@@ -50,7 +50,7 @@ set -uo pipefail
 dire()  { printf '%s\n' "$*"; }
 dire2() { printf '%s\n' "$*" >&2; }
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT" || { dire2 "[ce-cap] cd $ROOT impossible"; exit 2; }
 
 ENTETE="Kernel/Runtime/NKRHI/src/NKRHI/Core/NkIDevice.h"
@@ -114,7 +114,7 @@ if [ -n "$sale" ]; then
   exit 2
 fi
 
-./verif_capacites.sh > /dev/null 2>&1
+./Tools/Verification/verif_capacites.sh > /dev/null 2>&1
 rc0=$?
 if [ "$rc0" -ne 0 ]; then
   dire2 "[ce-cap] REFUS DE DEMARRER : verif_capacites.sh rend deja $rc0 sur cet arbre."
@@ -174,7 +174,7 @@ dire "  ⚠️ aucun des trois ne porte TODO, stub, unimplemented ni WIP."
 # =============================================================================
 dire ""
 dire "-- E : capacite creuse non classee -> ECHEC de classement ------------"
-sortie=$(./verif_capacites.sh 2>&1)
+sortie=$(./Tools/Verification/verif_capacites.sh 2>&1)
 rcE=$?
 [ "$rcE" -eq 4 ] && vu "code 4 (echec de classement)" || rate "code $rcE, attendu 4"
 printf '%s' "$sortie" | grep -q "$SYM_D1" && vu "D1 nomme $SYM_D1" || rate "$SYM_D1 non nomme"
@@ -194,7 +194,7 @@ cp "$LISTE" "$LISTE.sauvegarde"
   printf '%s | %s | %s | %s | %s\n' "$SYM_D2" "D2" "vision-assumee" "" "contre-epreuve F"
 } >> "$LISTE"
 
-sortie=$(./verif_capacites.sh 2>&1)
+sortie=$(./Tools/Verification/verif_capacites.sh 2>&1)
 rcF=$?
 [ "$rcF" -eq 4 ] && vu "code 4 : le classement est refuse" || rate "code $rcF, attendu 4"
 printf '%s' "$sortie" | grep -q 'CLASSEMENT INTERDIT' \
@@ -215,7 +215,7 @@ cp "$LISTE.sauvegarde" "$LISTE"
   printf '%s | %s | %s | %s | %s\n' "$SYM_D2" "D2" "dette-datee" "2026-09-30" "contre-epreuve G"
 } >> "$LISTE"
 
-./verif_capacites.sh > /dev/null 2>&1
+./Tools/Verification/verif_capacites.sh > /dev/null 2>&1
 rcG=$?
 [ "$rcG" -eq 0 ] && vu "code 0 : on revient au vert en CLASSANT, pas en desactivant" \
                  || rate "code $rcG, attendu 0"
@@ -226,7 +226,7 @@ cp "$LISTE.sauvegarde" "$LISTE"
   printf '%s | %s | %s | %s | %s\n' "$SYM_D1" "D1" "dette-datee" "" "contre-epreuve G bis"
   printf '%s | %s | %s | %s | %s\n' "$SYM_D2" "D2" "dette-datee" "" "contre-epreuve G bis"
 } >> "$LISTE"
-sortie=$(./verif_capacites.sh 2>&1)
+sortie=$(./Tools/Verification/verif_capacites.sh 2>&1)
 rcG2=$?
 [ "$rcG2" -eq 4 ] && vu "« dette-datee » a date VIDE reste rouge (un oubli n'est pas une dette datee)" \
                   || rate "code $rcG2 sur une dette sans date, attendu 4"
@@ -248,7 +248,7 @@ cp "$LISTE.sauvegarde" "$LISTE"
 ' "$SYM_D2" "D2" "dette-datee" "A-DATER" "contre-epreuve I"
 } >> "$LISTE"
 
-sortie=$(./verif_capacites.sh 2>&1)
+sortie=$(./Tools/Verification/verif_capacites.sh 2>&1)
 rcI=$?
 [ "$rcI" -eq 4 ] && vu "code 4 : le cliquet refuse que le stock d'echeances non fixees MONTE"                  || rate "code $rcI sur un cliquet depasse, attendu 4"
 printf '%s' "$sortie" | grep -q 'CLIQUET ROMPU'   && vu "l'outil dit CLIQUET ROMPU, et nomme le plafond"   || rate "l'outil ne distingue pas un cliquet rompu d'une dette ordinaire"
@@ -257,7 +257,7 @@ printf '%s' "$sortie" | grep -q 'se date a la naissance'   && vu "la regle est r
 # -- et le cas symetrique : sans directive de plafond, PAS de silence vert ----
 cp "$LISTE.sauvegarde" "$LISTE"
 grep -v 'PLAFOND-A-DATER' "$LISTE" > "$LISTE.sansplafond" && mv -f "$LISTE.sansplafond" "$LISTE"
-sortie=$(./verif_capacites.sh 2>&1)
+sortie=$(./Tools/Verification/verif_capacites.sh 2>&1)
 rcI2=$?
 [ "$rcI2" -eq 2 ] && vu "sans directive de plafond : ECHEC D'INSTRUMENT (code 2), pas un vert"                   || rate "code $rcI2 sans directive de plafond, attendu 2"
 printf '%s' "$sortie" | grep -q 'meme sortie verte'   && vu "la raison est dite : un cliquet absent et un cliquet satisfait se ressemblent"   || rate "la raison de l'echec d'instrument n'est pas dite"
@@ -277,7 +277,7 @@ reste=$(git status --porcelain -- "$ENTETE" "$SOURCE" "$LISTE")
 [ -f "$LISTE.sauvegarde" ] && rate "$LISTE.sauvegarde n'a pas ete retire" \
                            || vu "aucune sauvegarde laissee derriere"
 
-./verif_capacites.sh > /dev/null 2>&1
+./Tools/Verification/verif_capacites.sh > /dev/null 2>&1
 rcH=$?
 [ "$rcH" -eq 0 ] && vu "code 0 : le detecteur est revenu au vert de lui-meme" \
                  || rate "code $rcH apres restauration, attendu 0"

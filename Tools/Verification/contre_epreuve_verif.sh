@@ -44,14 +44,14 @@
 # (trap EXIT). L'etat git est verifie a la fin.
 #
 # USAGE
-#   ./contre_epreuve_verif.sh [--banc NKSmoothMeshTest]
+#   ./Tools/Verification/contre_epreuve_verif.sh [--banc NKSmoothMeshTest]
 # =============================================================================
 set -uo pipefail
 
 dire()  { printf '%s\n' "$*"; }
 dire2() { printf '%s\n' "$*" >&2; }
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT" || { dire2 "[contre] cd $ROOT impossible"; exit 2; }
 
 BANC="NKSmoothMeshTest"
@@ -91,14 +91,14 @@ JR="Build/Verif/$BANC.run.log"
 # =============================================================================
 sep "CONTROLE NEGATIF — le banc doit etre DEJA au vert avant qu'on le casse"
 # =============================================================================
-SORTIE0=$(./verif_bancs.sh --banc "$BANC" --mode complet 2>&1); RC0=$?
+SORTIE0=$(./Tools/Verification/verif_bancs.sh --banc "$BANC" --mode complet 2>&1); RC0=$?
 dire "$SORTIE0" | tail -12
 if [ "$RC0" -ne 0 ]; then
   dire2 ""
   dire2 "[contre] ABANDON : $BANC est deja en echec (code $RC0)."
   dire2 "[contre] Casser un banc deja rouge rendrait les epreuves A et B vraies"
   dire2 "[contre] pour rien. Repare le banc d'abord, ou choisis-en un autre :"
-  dire2 "[contre]   ./contre_epreuve_verif.sh --banc <AutreBanc>"
+  dire2 "[contre]   ./Tools/Verification/contre_epreuve_verif.sh --banc <AutreBanc>"
   exit 2
 fi
 dire ""
@@ -129,7 +129,7 @@ PYFIN
 [ $? -eq 0 ] || { dire2 "[contre] injection impossible"; exit 2; }
 dire "   injecte dans $SRC : un identificateur non declare"
 
-SORTIE_A=$(./verif_bancs.sh --banc "$BANC" --mode complet 2>&1); RC_A=$?
+SORTIE_A=$(./Tools/Verification/verif_bancs.sh --banc "$BANC" --mode complet 2>&1); RC_A=$?
 dire ""
 dire "$SORTIE_A" | sed -n '/-- Bancs ---/,$p'
 dire ""
@@ -180,7 +180,7 @@ io.open(p, "w", encoding="utf-8", newline="").write(s)
 PYFIN
 dire "   injecte dans $SRC : return 3 en tete de main()"
 
-SORTIE_B=$(./verif_bancs.sh --banc "$BANC" --mode complet 2>&1); RC_B=$?
+SORTIE_B=$(./Tools/Verification/verif_bancs.sh --banc "$BANC" --mode complet 2>&1); RC_B=$?
 dire ""
 dire "$SORTIE_B" | sed -n '/-- Bancs ---/,$p'
 dire ""
@@ -203,7 +203,7 @@ sep "EPREUVE C — RETOUR AU VERT"
 # =============================================================================
 cat "$SAUVE" > "$SRC"; touch "$SRC"      # date rafraichie : voir la note sur `cp -p`
 dire "   $SRC restaure (date rafraichie, sinon le cache de Jenga ne le voit pas)"
-SORTIE_C=$(./verif_bancs.sh --banc "$BANC" --mode complet 2>&1); RC_C=$?
+SORTIE_C=$(./Tools/Verification/verif_bancs.sh --banc "$BANC" --mode complet 2>&1); RC_C=$?
 dire ""
 dire "$SORTIE_C" | sed -n '/-- Tableau ---/,$p'
 dire ""
@@ -241,7 +241,7 @@ mkdir -p "$FANTOME"
 } > "$FANTOME/NkBancFantome.jenga"
 dire "   cree : $FANTOME/NkBancFantome.jenga (aucune ligne dans config/bancs.list)"
 
-SORTIE_D=$(./verif_bancs.sh --liste 2>&1); RC_D=$?
+SORTIE_D=$(./Tools/Verification/verif_bancs.sh --liste 2>&1); RC_D=$?
 dire ""
 dire "$SORTIE_D" | sed -n '/-- Inventaire et garde/,/^$/p'
 dire ""
@@ -259,7 +259,7 @@ else
 fi
 
 nettoyer_fantome
-SORTIE_D2=$(./verif_bancs.sh --liste 2>&1); RC_D2=$?
+SORTIE_D2=$(./Tools/Verification/verif_bancs.sh --liste 2>&1); RC_D2=$?
 if [ "$RC_D2" -eq 0 ]; then attendu "retour au code 0 apres retrait du fantome" ok ""
 else attendu "retour au code 0 apres retrait du fantome" ko "$RC_D2"; fi
 

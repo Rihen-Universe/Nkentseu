@@ -47,11 +47,11 @@ set -uo pipefail
 dire()  { printf '%s\n' "$*"; }
 dire2() { printf '%s\n' "$*" >&2; }
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT" || { dire2 "[ce-ctl] cd $ROOT impossible"; exit 2; }
 
 LISTE="config/controles.list"
-JOURNAL="controles_rouges.journal"
+JOURNAL="Tools/Verification/controles_rouges.journal"
 ECHECS=0
 
 attendu() { # $1 = libelle, $2 = ok|ko
@@ -59,7 +59,7 @@ attendu() { # $1 = libelle, $2 = ok|ko
 }
 
 # --- CONTROLE NEGATIF, ET IL PASSE AVANT LE FILET ---------------------------
-for f in "$LISTE" "$JOURNAL" verif_controles.sh; do
+for f in "$LISTE" "$JOURNAL" Tools/Verification/verif_controles.sh; do
   [ -f "$f" ] || { dire2 "[ce-ctl] REFUS : $f absent."; exit 2; }
 done
 if ! git diff --quiet -- "$LISTE" "$JOURNAL" 2>/dev/null; then
@@ -68,7 +68,7 @@ if ! git diff --quiet -- "$LISTE" "$JOURNAL" 2>/dev/null; then
   dire2 "[ce-ctl]   controle-ci refusait justement d'ecraser. Commite d'abord."
   exit 2
 fi
-./verif_controles.sh > /dev/null 2>&1
+./Tools/Verification/verif_controles.sh > /dev/null 2>&1
 if [ "$?" -ne 0 ]; then
   dire2 "[ce-ctl] REFUS DE DEMARRER : verif_controles.sh est DEJA rouge."
   dire2 "[ce-ctl]   Casser un outil deja rouge rendrait l'epreuve J vraie pour rien."
@@ -88,7 +88,7 @@ dire "======================================================================"
 dire " EPREUVE J — un controle NEUF, jamais rouge -> CLIQUET ROMPU"
 dire "======================================================================"
 printf 'ce-ctl/fantome-jamais-rouge      | contre_epreuve_controles.sh | un controle neuf que personne n a fait rougir | aucune |\n' >> "$LISTE"
-SORTIE_J="$(./verif_controles.sh 2>&1)"; CODE_J=$?
+SORTIE_J="$(./Tools/Verification/verif_controles.sh 2>&1)"; CODE_J=$?
 dire "   code de sortie : $CODE_J   (attendu : 5)"
 [ "$CODE_J" -eq 5 ] && attendu "code 5 : le cliquet refuse que le stock d'intentions MONTE" ok \
                     || attendu "code 5 attendu, obtenu $CODE_J" ko
@@ -106,7 +106,7 @@ dire "======================================================================"
 dire " EPREUVE K — un MOTIF introuvable -> rien n'est ecrit au journal"
 dire "======================================================================"
 printf 'ce-ctl/motif-impossible          | contre_epreuve_controles.sh | un motif qui ne peut pas apparaitre | ce-capacites | NKMOTIFQUINEXISTEPASDUTOUT-20260824\n' >> "$LISTE"
-SORTIE_K="$(./verif_controles.sh --enregistrer ce-capacites 2>&1)"; CODE_K=$?
+SORTIE_K="$(./Tools/Verification/verif_controles.sh --enregistrer ce-capacites 2>&1)"; CODE_K=$?
 dire "   code de sortie : $CODE_K   (attendu : 0)"
 printf '%s\n' "$SORTIE_K" | grep -qF "motif ABSENT, rien enregistre : ce-ctl/motif-impossible" \
   && attendu "le motif introuvable est DIT, et rien n'est enregistre pour lui" ok \
@@ -125,7 +125,7 @@ dire "======================================================================"
 dire " EPREUVE L — plus de directive de plafond -> ECHEC D'INSTRUMENT"
 dire "======================================================================"
 grep -v '^# PLAFOND-JAMAIS-ROUGE' "$LISTE" > "$LISTE.tmp" && mv "$LISTE.tmp" "$LISTE"
-SORTIE_L="$(./verif_controles.sh 2>&1)"; CODE_L=$?
+SORTIE_L="$(./Tools/Verification/verif_controles.sh 2>&1)"; CODE_L=$?
 dire "   code de sortie : $CODE_L   (attendu : 2)"
 [ "$CODE_L" -eq 2 ] && attendu "code 2 : ECHEC D'INSTRUMENT, jamais un vert" ok \
                     || attendu "code 2 attendu, obtenu $CODE_L" ko
@@ -139,7 +139,7 @@ dire ""
 dire "======================================================================"
 dire " EPREUVE M — retrait complet -> VERT et arbre identique"
 dire "======================================================================"
-./verif_controles.sh > /dev/null 2>&1; CODE_M=$?
+./Tools/Verification/verif_controles.sh > /dev/null 2>&1; CODE_M=$?
 [ "$CODE_M" -eq 0 ] && attendu "code 0 : l'outil revient au vert de lui-meme" ok \
                     || attendu "code 0 attendu apres restauration, obtenu $CODE_M" ko
 if git diff --quiet -- "$LISTE" "$JOURNAL" 2>/dev/null; then

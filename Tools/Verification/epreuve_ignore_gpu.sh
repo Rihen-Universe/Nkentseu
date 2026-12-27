@@ -103,7 +103,7 @@ exiger() {
 passe() {
   # Lance la passe sur CE banc seul. Elle construit depuis la source injectee :
   # pas de risque d'ancien binaire.
-  ./verif_bancs.sh --mode complet --banc NkMsaaDeviceCheck --sans-capacites \
+  ./Tools/Verification/verif_bancs.sh --mode complet --banc NkMsaaDeviceCheck --sans-capacites \
     > "$PASSE_LOG" 2>&1
   printf '%s' "$?"
 }

@@ -43,7 +43,7 @@
 set -uo pipefail
 dire()  { printf '%s\n' "$*"; }
 dire2() { printf '%s\n' "$*" >&2; }
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT" || { dire2 "[ep-dis] cd impossible"; exit 2; }
 
 LISTE="config/capacites.list"
@@ -58,7 +58,7 @@ if ! git diff --quiet -- "$LISTE" 2>/dev/null; then
   dire2 "[ep-dis]   Les restaurer detruirait le travail que ce refus protege. Commite."
   exit 2
 fi
-./verif_capacites.sh > /dev/null 2>&1
+./Tools/Verification/verif_capacites.sh > /dev/null 2>&1
 if [ "$?" -ne 0 ]; then
   dire2 "[ep-dis] REFUS DE DEMARRER : verif_capacites.sh est DEJA rouge."
   exit 2
@@ -86,7 +86,7 @@ l=[x for x in s.split('\n') if x.startswith('$CIBLE ')][0]
 c=l.split('|'); c[2]=' dette-datee     '; c[3]=' A-DATER '
 io.open(p,'w',encoding='utf-8',newline='').write(s.replace(l,'|'.join(c),1))
 "
-S="$(./verif_capacites.sh 2>&1)"; C=$?
+S="$(./Tools/Verification/verif_capacites.sh 2>&1)"; C=$?
 dire "   code de sortie : $C   (attendu : 4)"
 [ "$C" -eq 4 ] && attendu "code 4 : une dette disparue sans reponse fait ROUGIR" ok || attendu "code 4 attendu, obtenu $C" ko
 printf '%s\n' "$S" | grep -qF "ONT DISPARU DE LA DETECTION SANS REPONSE" && attendu "l outil dit la disparition" ok || attendu "disparition non dite" ko
@@ -97,7 +97,7 @@ git checkout -- "$LISTE" 2>/dev/null
 
 sep "EPREUVE Y — le symbole n existe plus du tout : IL SE TAIT"
 printf '%-44s | %-3s | %-15s | %-7s | %s\n' "NkStructFantome::champDisparu" "D2" "dette-datee" "A-DATER" "fantome d epreuve" >> "$LISTE"
-S="$(./verif_capacites.sh 2>&1)"; C=$?
+S="$(./Tools/Verification/verif_capacites.sh 2>&1)"; C=$?
 dire "   code de sortie : $C   (attendu : 0)"
 [ "$C" -eq 0 ] && attendu "code 0 : une suppression de code ne fait PAS rougir" ok || attendu "code 0 attendu, obtenu $C" ko
 printf '%s\n' "$S" | grep -qF "PERIMEE" && attendu "la ligne est dite PERIMEE, et c est une information" ok || attendu "PERIMEE non dit" ko
@@ -105,14 +105,14 @@ printf '%s\n' "$S" | grep -qF "NkStructFantome::champDisparu" && attendu "le fan
 git checkout -- "$LISTE" 2>/dev/null
 
 sep "EPREUVE Z — la ligne porte deja une reponse : information seule"
-S="$(./verif_capacites.sh 2>&1)"; C=$?
+S="$(./Tools/Verification/verif_capacites.sh 2>&1)"; C=$?
 dire "   code de sortie : $C   (attendu : 0)"
 [ "$C" -eq 0 ] && attendu "code 0 : une disparition deja tranchee ne rougit pas" ok || attendu "code 0 attendu, obtenu $C" ko
 printf '%s\n' "$S" | grep -qF "PORTENT DEJA une reponse" && attendu "l outil dit qu elle porte deja une reponse" ok || attendu "non dit" ko
 
 sep "EPREUVE W — retrait -> vert et arbre identique"
 nettoyer
-./verif_capacites.sh > /dev/null 2>&1; C=$?
+./Tools/Verification/verif_capacites.sh > /dev/null 2>&1; C=$?
 [ "$C" -eq 0 ] && attendu "code 0 apres retrait" ok || attendu "code 0 attendu, obtenu $C" ko
 APRES="$(git status --porcelain -- "$LISTE" 2>/dev/null | sort)"
 [ "$AVANT" = "$APRES" ] && attendu "les fichiers touches sont identiques a AVANT (differentiel cible)" ok || attendu "fichiers touches identiques" ko

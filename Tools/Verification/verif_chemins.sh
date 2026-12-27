@@ -55,8 +55,8 @@
 #   cette machine. Sans lui, Tools/nkdeploy.py sortait a tort.
 #
 # USAGE
-#   ./verif_chemins.sh            # garde
-#   ./verif_chemins.sh --liste    # les occurrences trouvees, sans garde
+#   ./Tools/Verification/verif_chemins.sh            # garde
+#   ./Tools/Verification/verif_chemins.sh --liste    # les occurrences trouvees, sans garde
 #
 # CODES DE SORTIE
 #   0  toute occurrence est classee, et aucune n est « interdit »
@@ -68,7 +68,7 @@ set -uo pipefail
 dire()  { printf '%s\n' "$*"; }
 dire2() { printf '%s\n' "$*" >&2; }
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT" || { dire2 "[chem] cd $ROOT impossible"; exit 2; }
 
 LISTE="config/chemins_partages.list"

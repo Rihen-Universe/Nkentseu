@@ -28,7 +28,7 @@
 #   Il ne construit rien : construire d'abord (jenga build --target X).
 #
 # LE CONTRE-ESSAI (un banc qui n'a jamais rougi n'est qu'une intention)
-#   ./verif_ressources.sh --contre-essai
+#   ./Tools/Verification/verif_ressources.sh --contre-essai
 #   renomme TEMPORAIREMENT Applications/NKCode/data, Resources/Interface/NKUIDesign
 #   et Resources/NKRenderer/Shaders (suffixe .contre-essai), relance le banc,
 #   EXIGE qu'il rougisse, puis remet les dossiers (meme en cas d'interruption).
@@ -37,7 +37,7 @@
 # CODES : 0 vert, 1 rouge, 2 instrument casse (exe absent, mktemp refuse).
 # =============================================================================
 set -u
-RACINE="$(cd "$(dirname "$0")" && pwd)"
+RACINE="$(cd "$(dirname "$0")/../.." && pwd)"
 CFG="Debug-Windows"
 BIN="$RACINE/Build/Bin/$CFG"
 dire() { printf '%s\n' "$*"; }

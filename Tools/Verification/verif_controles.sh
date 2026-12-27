@@ -50,24 +50,24 @@ set -uo pipefail
 dire()  { printf '%s\n' "$*"; }
 dire2() { printf '%s\n' "$*" >&2; }
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT" || { dire2 "[ctl] cd $ROOT impossible"; exit 2; }
 
 LISTE="config/controles.list"
-JOURNAL="controles_rouges.journal"
+JOURNAL="Tools/Verification/controles_rouges.journal"
 
 # Les epreuves connues. C'est une DONNEE, pas une heuristique sur les noms de
 # fichiers : un script d'epreuve renomme doit se voir, pas disparaitre.
 epreuve_script() {
   case "$1" in
-    ce-bancs)     printf '%s\n' "./contre_epreuve_verif.sh" ;;
-    ce-capacites) printf '%s\n' "./contre_epreuve_capacites.sh" ;;
-    ignore-gpu)   printf '%s\n' "./epreuve_ignore_gpu.sh" ;;
-    msaa-contrat) printf '%s\n' "./epreuve_msaa_contract.sh" ;;
-    ce-controles) dire "./contre_epreuve_controles.sh" ;;
-    ce-chemins)   dire "./contre_epreuve_chemins.sh" ;;
-    temoins-cap)  dire "./epreuve_temoins_cap.sh" ;;
-    disparition)  dire "./epreuve_disparition.sh" ;;
+    ce-bancs)     printf '%s\n' "./Tools/Verification/contre_epreuve_verif.sh" ;;
+    ce-capacites) printf '%s\n' "./Tools/Verification/contre_epreuve_capacites.sh" ;;
+    ignore-gpu)   printf '%s\n' "./Tools/Verification/epreuve_ignore_gpu.sh" ;;
+    msaa-contrat) printf '%s\n' "./Tools/Verification/epreuve_msaa_contract.sh" ;;
+    ce-controles) dire "./Tools/Verification/contre_epreuve_controles.sh" ;;
+    ce-chemins)   dire "./Tools/Verification/contre_epreuve_chemins.sh" ;;
+    temoins-cap)  dire "./Tools/Verification/epreuve_temoins_cap.sh" ;;
+    disparition)  dire "./Tools/Verification/epreuve_disparition.sh" ;;
     *)            printf '%s\n' "" ;;
   esac
 }

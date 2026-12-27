@@ -62,7 +62,7 @@ set -uo pipefail
 dire()  { printf '%s\n' "$*"; }
 dire2() { printf '%s\n' "$*" >&2; }
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT" || { dire2 "[ep-tem] cd $ROOT impossible"; exit 2; }
 
 FANTOME="Kernel/NkTemoinFantome.cpp"
@@ -75,7 +75,7 @@ attendu() {
 sep() { dire ""; dire "======================================================================"; dire " $*"; dire "======================================================================"; }
 
 # --- CONTROLE NEGATIF, AVANT LE FILET ---------------------------------------
-[ -f verif_capacites.sh ] || { dire2 "[ep-tem] REFUS : verif_capacites.sh absent."; exit 2; }
+[ -f Tools/Verification/verif_capacites.sh ] || { dire2 "[ep-tem] REFUS : verif_capacites.sh absent."; exit 2; }
 if [ -e "$FANTOME" ]; then
   dire2 "[ep-tem] REFUS : $FANTOME existe deja. Je ne l ecrase pas."
   exit 2
@@ -84,7 +84,7 @@ if [ -e "$COPIE" ]; then
   dire2 "[ep-tem] REFUS : $COPIE existe deja (epreuve interrompue ?). Retire-le a la main."
   exit 2
 fi
-./verif_capacites.sh > /dev/null 2>&1
+./Tools/Verification/verif_capacites.sh > /dev/null 2>&1
 if [ "$?" -ne 0 ]; then
   dire2 "[ep-tem] REFUS DE DEMARRER : verif_capacites.sh est DEJA rouge."
   dire2 "[ep-tem]   Faire disparaitre un temoin dans un depot deja rouge rendrait"
@@ -125,7 +125,7 @@ poser_fantome() {
 # ---------------------------------------------------------------- U
 sep "EPREUVE U — le fantome tue LES DEUX temoins"
 poser_fantome les-deux
-S="$(./verif_capacites.sh 2>&1)"; C=$?
+S="$(./Tools/Verification/verif_capacites.sh 2>&1)"; C=$?
 dire "   code de sortie : $C   (attendu : 2)"
 [ "$C" -eq 2 ] && attendu "code 2 : ECHEC D INSTRUMENT, et surtout PAS un vert" ok \
                || attendu "code 2 attendu, obtenu $C" ko
@@ -142,7 +142,7 @@ printf '%s\n' "$S" | grep -qF "produisent la MEME sortie verte" \
 # ---------------------------------------------------------------- U1
 sep "EPREUVE U1 — seul D2 tombe (une lecture ajoutee)"
 poser_fantome lire
-S="$(./verif_capacites.sh 2>&1)"; C=$?
+S="$(./Tools/Verification/verif_capacites.sh 2>&1)"; C=$?
 dire "   code de sortie : $C   (attendu : 2)"
 [ "$C" -eq 2 ] && attendu "code 2" ok || attendu "code 2 attendu, obtenu $C" ko
 printf '%s\n' "$S" | grep -qF "NkDeviceCaps::timestampQueries(D2)" \
@@ -154,7 +154,7 @@ printf '%s\n' "$S" | grep -qF "NkIDevice::GetTimestampPeriodNs(D1)" \
 # ---------------------------------------------------------------- U2
 sep "EPREUVE U2 — seul D1 tombe (un appel ajoute)"
 poser_fantome appeler
-S="$(./verif_capacites.sh 2>&1)"; C=$?
+S="$(./Tools/Verification/verif_capacites.sh 2>&1)"; C=$?
 dire "   code de sortie : $C   (attendu : 2)"
 [ "$C" -eq 2 ] && attendu "code 2" ok || attendu "code 2 attendu, obtenu $C" ko
 printf '%s\n' "$S" | grep -qF "NkIDevice::GetTimestampPeriodNs(D1)" \
@@ -169,7 +169,7 @@ sep "EPREUVE V — temoins RETIRES + detecteur muet : LE FAUX VERT, MONTRE"
 # Sur une COPIE. L original n est jamais touche, donc rien a restaurer de lui.
 python - "$COPIE" <<'PYV'
 import io, sys
-s = io.open('verif_capacites.sh', encoding='utf-8', newline='').read()
+s = io.open('Tools/Verification/verif_capacites.sh', encoding='utf-8', newline='').read()
 s = s.replace('NB_DET=$(grep -c \'\' < "$TMP/detectes.txt")',
               ': > "$TMP/detectes.txt"\nNB_DET=$(grep -c \'\' < "$TMP/detectes.txt")', 1)
 s = s.replace('if [ -n "$manque" ]; then', 'if false; then', 1)
@@ -194,7 +194,7 @@ rm -f "$COPIE"
 # ---------------------------------------------------------------- W
 sep "EPREUVE W — retrait complet -> VERT et arbre identique"
 nettoyer
-./verif_capacites.sh > /dev/null 2>&1; C=$?
+./Tools/Verification/verif_capacites.sh > /dev/null 2>&1; C=$?
 [ "$C" -eq 0 ] && attendu "code 0 : le detecteur revient au vert de lui-meme" ok \
                || attendu "code 0 attendu apres retrait, obtenu $C" ko
 [ ! -e "$FANTOME" ] && attendu "le fantome est retire du disque" ok || attendu "le fantome traine" ko

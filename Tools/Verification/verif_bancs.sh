@@ -40,18 +40,18 @@
 #      dans le rapport et dans config/bancs.list.
 #
 # USAGE
-#   ./verif_bancs.sh                        # mode rapide, config Debug
-#   ./verif_bancs.sh --mode complet         # tous les bancs
-#   ./verif_bancs.sh --banc NkSLCheck       # un seul banc, par son nom
-#   ./verif_bancs.sh --liste                # inventaire seul, ne construit rien
-#   ./verif_bancs.sh --capacites            # garde des capacites SEULE (~10 s)
-#   ./verif_bancs.sh --sans-capacites       # passe sans la garde des capacites
-#   ./verif_bancs.sh --config Release
-#   ./verif_bancs.sh --sans-construire      # execute les exes deja presents
-#   ./verif_bancs.sh --reconstruire         # `jenga rebuild` : table rase par banc
+#   ./Tools/Verification/verif_bancs.sh                        # mode rapide, config Debug
+#   ./Tools/Verification/verif_bancs.sh --mode complet         # tous les bancs
+#   ./Tools/Verification/verif_bancs.sh --banc NkSLCheck       # un seul banc, par son nom
+#   ./Tools/Verification/verif_bancs.sh --liste                # inventaire seul, ne construit rien
+#   ./Tools/Verification/verif_bancs.sh --capacites            # garde des capacites SEULE (~10 s)
+#   ./Tools/Verification/verif_bancs.sh --sans-capacites       # passe sans la garde des capacites
+#   ./Tools/Verification/verif_bancs.sh --config Release
+#   ./Tools/Verification/verif_bancs.sh --sans-construire      # execute les exes deja presents
+#   ./Tools/Verification/verif_bancs.sh --reconstruire         # `jenga rebuild` : table rase par banc
 #
 # ET UN QUATRIEME OUTIL, A COTE DE CELUI-CI (2026-08-24)
-#   ./verif_controles.sh   dit lesquels de MES PROPRES CONTROLES ont deja
+#   ./Tools/Verification/verif_controles.sh   dit lesquels de MES PROPRES CONTROLES ont deja
 #   rougi au moins une fois, et nomme ceux qui n ont jamais rougi.
 #   « Un controle qui n a jamais rougi n est pas un controle, c est une
 #   intention. » Le journal (controles_rouges.journal) n est jamais ecrit de
@@ -62,7 +62,7 @@
 #   verif_capacites.sh. Personne ne peut aujourd hui distinguer « il garde »
 #   de « il ne garde plus » pour ces quatorze-la.
 #
-#   ./verif_chemins.sh     refuse qu un script suivi ecrive a un chemin FIXE
+#   ./Tools/Verification/verif_chemins.sh     refuse qu un script suivi ecrive a un chemin FIXE
 #   sous un repertoire temporaire partage. « Un chemin partage entre agents
 #   concurrents est une variable globale deguisee en fichier temporaire » :
 #   le 24/08, deux chantiers ont echange leurs messages de commit par ce
@@ -119,7 +119,7 @@ set -uo pipefail
 dire()  { printf '%s\n' "$*"; }
 dire2() { printf '%s\n' "$*" >&2; }
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT" || { dire2 "[verif] cd $ROOT impossible"; exit 2; }
 
 LISTE="config/bancs.list"
@@ -867,16 +867,16 @@ garde_liste || RC=3
 # aujourd'hui). Y ajouter 10 s, c'est fabriquer la raison de contourner le hook
 # — exactement le probleme que R3-b demande de ne pas reconstruire.
 # Elle vit donc dans la PASSE, et se lance a la demande :
-#     ./verif_bancs.sh --capacites     (la garde des capacites SEULE, ~10 s)
+#     ./Tools/Verification/verif_bancs.sh --capacites     (la garde des capacites SEULE, ~10 s)
 CAP_RC=0
 lancer_garde_capacites() {
-  if [ ! -f ./verif_capacites.sh ]; then
+  if [ ! -f ./Tools/Verification/verif_capacites.sh ]; then
     dire "[cap]     info verif_capacites.sh absent — garde des capacites non lancee."
     return 0
   fi
   dire ""
   dire "-- Garde des capacites annoncees -------------------------------------"
-  bash ./verif_capacites.sh
+  bash ./Tools/Verification/verif_capacites.sh
   CAP_RC=$?
   case "$CAP_RC" in
     0) return 0 ;;

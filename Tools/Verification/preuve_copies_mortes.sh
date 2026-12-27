@@ -32,8 +32,8 @@
 #   qui compile. Les deux erreurs n'ont pas le meme prix.
 #
 # USAGE
-#   ./preuve_copies_mortes.sh            # le tableau
-#   ./preuve_copies_mortes.sh --morts    # seulement les chemins prouves morts
+#   ./Tools/Verification/preuve_copies_mortes.sh            # le tableau
+#   ./Tools/Verification/preuve_copies_mortes.sh --morts    # seulement les chemins prouves morts
 #
 # =============================================================================
 # ⚠️ LE DOMAINE DE CETTE PREUVE, MESURE LE 27/08 — 736 FICHIERS SONT DEHORS
@@ -80,7 +80,7 @@
 set -uo pipefail
 dire() { printf '%s\n' "$*"; }
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT" || exit 2
 
 MORTS_SEULS=0

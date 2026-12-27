@@ -63,13 +63,13 @@
 #   D2  champ scalaire a valeur par defaut dont AUCUNE occurrence du depot n'est
 #       une lecture — que des ecritures, la declaration, des commentaires.
 #       Enonce exact : « quelqu'un peut regler ce champ et il ne se passe rien ».
-#   D3  NON LIVRE, et la raison est mesuree : `./verif_capacites.sh --pourquoi-pas-d3`
+#   D3  NON LIVRE, et la raison est mesuree : `./Tools/Verification/verif_capacites.sh --pourquoi-pas-d3`
 #
 # USAGE
-#   ./verif_capacites.sh                 # detecte, garde, rapporte
-#   ./verif_capacites.sh --liste         # les candidats detectes, sans garde
-#   ./verif_capacites.sh --nouveaux      # seulement les non classes, un par ligne
-#   ./verif_capacites.sh --pourquoi-pas-d3
+#   ./Tools/Verification/verif_capacites.sh                 # detecte, garde, rapporte
+#   ./Tools/Verification/verif_capacites.sh --liste         # les candidats detectes, sans garde
+#   ./Tools/Verification/verif_capacites.sh --nouveaux      # seulement les non classes, un par ligne
+#   ./Tools/Verification/verif_capacites.sh --pourquoi-pas-d3
 #
 # CODES DE SORTIE
 #   0  tout candidat detecte est classe, et aucun classement n'est interdit
@@ -82,7 +82,7 @@ set -uo pipefail
 dire()  { printf '%s\n' "$*"; }
 dire2() { printf '%s\n' "$*" >&2; }
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT" || { dire2 "[cap] cd $ROOT impossible"; exit 2; }
 
 LISTE="config/capacites.list"

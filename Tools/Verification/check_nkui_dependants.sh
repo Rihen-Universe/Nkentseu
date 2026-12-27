@@ -18,7 +18,7 @@
 #     sait rien trouver ne prouve rien (regle du corpus).
 #
 # QUAND IL TOURNE :
-#   - a la main :          ./check_nkui_dependants.sh
+#   - a la main :          ./Tools/Verification/check_nkui_dependants.sh
 #   - automatiquement :    via ./gitcommit.sh, pour tout commit qui touche un
 #                          fichier .jenga (c'est le seul chemin par lequel un
 #                          nouveau dependant peut naitre).
@@ -27,7 +27,7 @@
 # -----------------------------------------------------------------------------
 set -uo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT" || { echo "[garde-nkui] cd $ROOT impossible" >&2; exit 2; }
 
 LIST="config/nkui_dependants.list"

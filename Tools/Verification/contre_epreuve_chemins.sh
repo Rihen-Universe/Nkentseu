@@ -54,7 +54,7 @@ set -uo pipefail
 dire()  { printf '%s\n' "$*"; }
 dire2() { printf '%s\n' "$*" >&2; }
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT" || { dire2 "[ce-chem] cd $ROOT impossible"; exit 2; }
 
 LISTE="config/chemins_partages.list"
@@ -67,7 +67,7 @@ attendu() {
 
 # --- CONTROLE NEGATIF, ET IL PASSE AVANT LE FILET ---------------------------
 [ -f "$LISTE" ]           || { dire2 "[ce-chem] REFUS : $LISTE absent."; exit 2; }
-[ -f verif_chemins.sh ]   || { dire2 "[ce-chem] REFUS : verif_chemins.sh absent."; exit 2; }
+[ -f Tools/Verification/verif_chemins.sh ]   || { dire2 "[ce-chem] REFUS : verif_chemins.sh absent."; exit 2; }
 if [ -e "$FANTOME" ]; then
   dire2 "[ce-chem] REFUS : $FANTOME existe deja. Je ne l ecrase pas : il porte"
   dire2 "[ce-chem]   peut-etre le travail de quelqu un."
@@ -79,7 +79,7 @@ if ! git diff --quiet -- "$LISTE" 2>/dev/null; then
   dire2 "[ce-chem]   refusait justement d ecraser. Commite d abord."
   exit 2
 fi
-./verif_chemins.sh > /dev/null 2>&1
+./Tools/Verification/verif_chemins.sh > /dev/null 2>&1
 if [ "$?" -ne 0 ]; then
   dire2 "[ce-chem] REFUS DE DEMARRER : verif_chemins.sh est DEJA rouge."
   dire2 "[ce-chem]   Injecter dans un depot deja rouge rendrait l epreuve N vraie"
@@ -119,7 +119,7 @@ sep() { dire ""; dire "=========================================================
 
 # ---------------------------------------------------------------- N
 sep "EPREUVE N — un chemin fixe injecte, NON CLASSE"
-S="$(./verif_chemins.sh 2>&1)"; C=$?
+S="$(./Tools/Verification/verif_chemins.sh 2>&1)"; C=$?
 dire "   code de sortie : $C   (attendu : 6)"
 [ "$C" -eq 6 ] && attendu "code 6 : la garde rougit sur une occurrence non classee" ok \
                || attendu "code 6 attendu, obtenu $C" ko
@@ -133,7 +133,7 @@ printf '%s\n' "$S" | grep -qF "$CHEMIN" \
 # ---------------------------------------------------------------- O
 sep "EPREUVE O — classe « tolere » SANS note"
 classer "tolere" ""
-S="$(./verif_chemins.sh 2>&1)"; C=$?
+S="$(./Tools/Verification/verif_chemins.sh 2>&1)"; C=$?
 dire "   code de sortie : $C   (attendu : 6)"
 [ "$C" -eq 6 ] && attendu "code 6 : une tolerance sans raison ecrite ne fait pas taire l outil" ok \
                || attendu "code 6 attendu, obtenu $C" ko
@@ -143,7 +143,7 @@ printf '%s\n' "$S" | grep -qF "TOLERE SANS NOTE" \
 # ---------------------------------------------------------------- P
 sep "EPREUVE P — classe « tolere » AVEC note -> retour au VERT"
 classer "tolere" "fantome de contre-epreuve ; aucun agent ne lance ce script"
-S="$(./verif_chemins.sh 2>&1)"; C=$?
+S="$(./Tools/Verification/verif_chemins.sh 2>&1)"; C=$?
 dire "   code de sortie : $C   (attendu : 0)"
 [ "$C" -eq 0 ] && attendu "code 0 : on revient au vert en CLASSANT, pas en desactivant" ok \
                || attendu "code 0 attendu, obtenu $C" ko
@@ -154,7 +154,7 @@ printf '%s\n' "$S" | grep -qF "toleree(s) avec raison ecrite" \
 # ---------------------------------------------------------------- Q
 sep "EPREUVE Q — classe « interdit » -> reconnaitre un defaut ne le fait pas taire"
 classer "interdit" "deux agents peuvent se croiser dessus"
-S="$(./verif_chemins.sh 2>&1)"; C=$?
+S="$(./Tools/Verification/verif_chemins.sh 2>&1)"; C=$?
 dire "   code de sortie : $C   (attendu : 6)"
 [ "$C" -eq 6 ] && attendu "code 6 : « interdit » reste ROUGE, ce n est pas une case pour classer sans reparer" ok \
                || attendu "code 6 attendu, obtenu $C" ko
@@ -165,7 +165,7 @@ printf '%s\n' "$S" | grep -qF "[INTERDIT]" \
 sep "EPREUVE R — la directive CANARI retiree -> ECHEC D INSTRUMENT, jamais un vert"
 git checkout -- "$LISTE" 2>/dev/null
 grep -v '^# CANARI' "$LISTE" > "$LISTE.tmp" && mv "$LISTE.tmp" "$LISTE"
-S="$(./verif_chemins.sh 2>&1)"; C=$?
+S="$(./Tools/Verification/verif_chemins.sh 2>&1)"; C=$?
 dire "   code de sortie : $C   (attendu : 2)"
 [ "$C" -eq 2 ] && attendu "code 2 : ECHEC D INSTRUMENT, et surtout PAS un vert" ok \
                || attendu "code 2 attendu, obtenu $C" ko
@@ -185,7 +185,7 @@ for pfx in s K A c R v g D p e b a T E .; do
   printf '# EXCLU-ARBRE = %s
 ' "$pfx" >> "$LISTE"
 done
-S="$(./verif_chemins.sh 2>&1)"; C=$?
+S="$(./Tools/Verification/verif_chemins.sh 2>&1)"; C=$?
 dire "   code de sortie : $C   (attendu : 2)"
 [ "$C" -eq 2 ] && attendu "code 2 : un outil qui ne lit presque plus rien ne conclut pas" ok                || attendu "code 2 attendu, obtenu $C" ko
 printf '%s
@@ -197,7 +197,7 @@ git checkout -- "$LISTE" 2>/dev/null
 # ---------------------------------------------------------------- S
 sep "EPREUVE S — retrait complet -> VERT et arbre identique"
 nettoyer
-S="$(./verif_chemins.sh 2>&1)"; C=$?
+S="$(./Tools/Verification/verif_chemins.sh 2>&1)"; C=$?
 dire "   code de sortie : $C   (attendu : 0)"
 [ "$C" -eq 0 ] && attendu "code 0 : l outil revient au vert de lui-meme" ok \
                || attendu "code 0 attendu apres retrait, obtenu $C" ko

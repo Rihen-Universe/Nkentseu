@@ -47,8 +47,8 @@ fi
 # (config/nkui_dependants.list) est refuse AVANT le commit. Lancable aussi a
 # la main : ./check_nkui_dependants.sh. Ce n'est pas une CI — controle local.
 if git diff --cached --name-only | grep -q '\.jenga$'; then
-  if [ -f "$ROOT/check_nkui_dependants.sh" ]; then
-    bash "$ROOT/check_nkui_dependants.sh" || {
+  if [ -f "$ROOT/Tools/Verification/check_nkui_dependants.sh" ]; then
+    bash "$ROOT/Tools/Verification/check_nkui_dependants.sh" || {
       echo "[gitcommit] GARDE NKUI : commit refuse (voir ci-dessus)." >&2
       echo "[gitcommit] L'index reste stage ; corrige puis relance." >&2
       exit 1
@@ -68,8 +68,8 @@ fi
 #     construit et lance. Trop long pour un commit — le mettre ici le ferait
 #     contourner, et on aurait reconstruit le probleme qu'il devait resoudre.
 if git diff --cached --name-only | grep -qE '\.jenga$|^config/bancs\.list$'; then
-  if [ -f "$ROOT/verif_bancs.sh" ]; then
-    bash "$ROOT/verif_bancs.sh" --liste || {
+  if [ -f "$ROOT/Tools/Verification/verif_bancs.sh" ]; then
+    bash "$ROOT/Tools/Verification/verif_bancs.sh" --liste || {
       echo "[gitcommit] GARDE BANCS : commit refuse (voir ci-dessus)." >&2
       echo "[gitcommit] Classe le ou les projets dans config/bancs.list." >&2
       echo "[gitcommit] L'index reste stage ; corrige puis relance." >&2
