@@ -16,7 +16,7 @@ int main() {
 	using namespace nkentseu;
 
 	// Le dorsal annonce sa création dans le journal : on ne garde que les avertissements et les erreurs.
-	NkLog::Instance().SetLevel(NkLogLevel::NK_WARN);
+	NkLog::Instance().SetLevel(NkLogLevel::NK_LogLevel_Warn);
 
 	// 1. Le périphérique logiciel, sans fenêtre : la taille suffit.
 	const uint32 w = 8, h = 8;

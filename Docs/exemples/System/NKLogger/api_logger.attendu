@@ -7,9 +7,9 @@ EntreeDeLot : taille 320, alignement 64, décalage du fil 8, du message 24
 mode de construction : bibliothèque statique
   NKENTSEU_LOGGER_EXTERN_C_BEGIN : absente
   NKENTSEU_EXTERN_C_BEGIN : présente
-  NKENTSEU_DEPRECATED_MESSAGE : absente
+  NKENTSEU_DEPRECATED_MESSAGE : présente
   NKENTSEU_LIKELY : présente
   NKENTSEU_LOGGER_MIN_LEVEL : absente
   NKENTSEU_LOGGER_API_NO_INLINE : présente
-3 présentes, 3 absentes
+4 présentes, 2 absentes
 appel rapide : 2 messages traités sur 3

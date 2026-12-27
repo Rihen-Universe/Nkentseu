@@ -63,9 +63,33 @@ _SANS_REGISTRE = {
 # transmise par NKAnima. Un autre cas s'ajoute ici, une ligne.
 _DEPS_EN_PLUS = {
     "NKAnima": ["NKMath"],
+    # (27/12/2026) NkDocEx_NKCore_atomiques_complet et NkDocEx_NKCore_point_arret lancent de vrais fils
+    # (NKThreading/NkThread.h) ; sans cette ligne : « 'NKThreading/NkThread.h' file not found ». NKThreading ne lit que
+    # des modules de _BASE.
+    "NKCore": ["NKThreading"],
     # (25/12/2026) NkDocEx_NKPlan_maison : NKPlan appelle NkSin, NkCos, NkSqrt, NkAsin de NKMath ; sans cette ligne,
     # l'édition de liens de l'exemple échoue (références indéfinies), la dépendance n'étant pas transmise.
     "NKPlan": ["NKMath"],
+    # (27/12/2026, « jenga docs exemples » sur la branche) LE REGISTRE (config/modules.jenga) EST EN RETARD sur le .jenga de
+    # ces modules : la fermeture transitive ne donne pas ce que le module lit vraiment. Mêmes noms que dans leur .jenga :
+    #   NKAudio : NkOpusCodec appelle NKMedia (NkOpusFile::Decode) -> référence indéfinie ;
+    #   NKImage : ses en-têtes incluent NKStream/NKIResource.h -> fichier introuvable ;
+    #   NKCamera : ses en-têtes incluent NKWindow/Core/NkTypes.h ; la bibliothèque lit NKCanvas, NKImage, NKTime... ;
+    #   NKSL : glslang et SPIRV-Cross (NkGLSLCompiler : glslang::InitializeProcess indéfini) ;
+    #   NKWindow : NkWindowPlace lit NKFileSystem, la fenêtre NKTime (NkChrono::Now indéfini) ; donc aussi NKXR et NKRHI,
+    #     qui lisent NKWindow ; NKRHI lie en plus glad (gladLoadGL indéfini), glslang et SPIRV-Cross (par NKSL).
+    "NKAudio": ["NKMedia"],
+    "NKImage": ["NKStream"],
+    "NKCamera": ["NKThreading", "NKTime", "NKWindow", "NKCanvas", "NKImage", "NKStream", "NKFileSystem"],
+    "NKSL": ["NKGLSlang", "NKSPIRVCross"],
+    "NKWindow": ["NKTime", "NKThreading", "NKFileSystem"],
+    "NKXR": ["NKThreading", "NKFileSystem"],
+    "NKRHI": ["NKTime", "NKThreading", "NKGlad", "NKGLSlang", "NKSPIRVCross"],
+    # (27/12/2026) NkDocEx_NKLogger_fichier_journal inclut NKFileSystem/NkFile.h lui-même (le journal relu sur le disque).
+    "NKLogger": ["NKFileSystem"],
+    # (27/12/2026) NKNetwork (_NET_DEPS de son .jenga) lit NKTime et NKFileSystem, absents de son entrée du registre :
+    # NkDocEx_NKNetwork_echo_local s'arrêtait sur « 'NKTime/NkChrono.h' file not found ».
+    "NKNetwork": ["NKTime", "NKFileSystem"],
 }
 
 
