@@ -122,6 +122,15 @@ namespace nkentseu {
 				float32 ox = 0.f, oy = 0.f;			  ///< le milieu de la vue, à l'écran
 		};
 
+		/// (27/12, lot 9) LA FENÊTRE EN COLONNE : la fenêtre d'un niveau voisin (le plus proche au-dessous ou au-dessus par le
+		/// sol, dans le bâtiment montré) sur l'axe de laquelle une fenêtre tracée ou posée vient de se caler.
+		struct NkPlanAppColonne {
+				bool trouve = false;
+				nk_int32 niveau = -1;  ///< le rang du niveau voisin dans le bâtiment montré
+				nk_size fenetre = 0;   ///< le rang de sa fenêtre
+				nk_int64 centre = 0;   ///< l'axe (unités) : le centre calé
+		};
+
 		struct NkPlanAppEtat {
 				plan::NkPlanDocument doc;
 				NkString chemin;		 ///< le fichier ouvert (vide : aucun)
@@ -258,6 +267,10 @@ namespace nkentseu {
 				nk_int64 traceMurU0 = 0, traceMurZ0 = 0, traceMurU1 = 0, traceMurZ1 = 0; ///< le coin de l'appui, le coin sous la souris
 				nk_int32 cotesTraceNombre = 0; ///< les cotes dessinées à la dernière image (la sonde les compte)
 				nk_int64 cotesTrace[5] = {};   ///< leurs valeurs : bout bas, bout haut, sol (allège), largeur, hauteur
+				// (27/12, lot 9) la fenêtre en colonne : celle du tracé sur le volume, celle du fantôme sur le plan, et les tirets
+				// de leur repère pointillé dessinés à la dernière image (la sonde les compte)
+				NkPlanAppColonne colonneTrace, colonnePlan;
+				nk_int32 pointillesTrace = 0, pointillesPlan = 0;
 				/// pour la sonde : un point de chaque genre de face visible (recalculé quand la caméra change)
 				NkPlanAppPointFace pointsFaces[8]; ///< (lot 6 : un huitième genre, le haut d'un mur ; avant : 7)
 				float32 pointsCle[4] = {-1.f, -1.f, -1.f, -1.f};
@@ -280,6 +293,10 @@ namespace nkentseu {
 		static constexpr nk_int64 NK_PLAN_APP_PAS_MUR = 500;
 		/// (24/12) La plus petite pièce qu'un mur glissé peut laisser : 0,50 m de côté.
 		static constexpr nk_int64 NK_PLAN_APP_COTE_MIN = 5000;
+		/// (27/12, lot 9) La fenêtre en colonne : un centre à MOINS de 0,20 m de l'axe d'une fenêtre d'un niveau voisin s'y cale,
+		/// si sa ligne de mur est à 0,30 m au plus de la sienne (même sens).
+		static constexpr nk_int64 NK_PLAN_APP_COLONNE_ECART = 2000;
+		static constexpr nk_int64 NK_PLAN_APP_COLONNE_LIGNE = 3000;
 
 		/// Lit un fichier .nkplan ; faux (et le message) s'il est refusé, le document d'avant restant en place.
 		bool NkPlanAppOuvrir(NkPlanAppEtat &e, const char *chemin);
@@ -399,6 +416,14 @@ namespace nkentseu {
 											 nk_int64 allege, nk_int64 hauteur, NkString *raison);
 		/// (26/12, lot 8) Vrai sous « cotes_trace_absentes » : le tracé sur un mur ne dessine aucune cote.
 		bool NkPlanAppCotesTraceAbsentes();
+		/// (27/12, lot 9) LA FENÊTRE EN COLONNE. Cale « le » (le centre d'une fenêtre sur la ligne (sens, pos) du niveau montré) sur
+		/// l'axe de la fenêtre la plus proche des niveaux voisins (le plus haut sol sous le sien, le plus bas au-dessus, dans le
+		/// bâtiment montré) : même sens, ligne à NK_PLAN_APP_COLONNE_LIGNE près, centre à moins de NK_PLAN_APP_COLONNE_ECART ; le plus
+		/// petit écart l'emporte. Seules les fenêtres droites comptent (pas les portes, pas les ouvertures des formes). Vrai si
+		/// calé ; « ref » (si non nul) reçoit la fenêtre suivie (trouve faux sinon). La règle de pose n'en change pas.
+		bool NkPlanAppCalerColonne(const NkPlanAppEtat &e, plan::NkPlanSens sens, nk_int64 pos, nk_int64 &le, NkPlanAppColonne *ref);
+		/// (27/12, lot 9) Vrai sous « colonne_debranchee » : aucune fenêtre ne se cale (NkPlanAppCalerColonne rend faux).
+		bool NkPlanAppColonneDebranchee();
 		/// (24/12) Retire la porte ou la fenêtre visée du niveau montré.
 		bool NkPlanAppRetirerOuverture(NkPlanAppEtat &e, const NkPlanAppOuverture &o);
 		/// (25/12, lot 3) Ajoute au niveau montré une pièce d'un rectangle (unités, coins dans n'importe quel

@@ -39,6 +39,12 @@ Une application NKEditorKit posée sur le cœur `Kernel/Runtime/NKPlan` (format 
   de large, une fenêtre dans le niveau (allège positive, 0,30 m de haut au moins, 0,10 m sous le plafond). Un tracé de
   moins de 0,20 m ne pose rien ; Échap abandonne ; une annulation par ouverture. Le format ne change pas (les lignes
   `porte` et `fenetre` de toujours). L'élévation 2D d'un mur n'existe pas encore : le tracé se fait sur le volume.
+- **Fenêtres en colonne d'un étage à l'autre** : une fenêtre tracée sur le volume, ou posée au clic sur le plan, se cale
+  sur l'axe d'une fenêtre de l'étage voisin (le plus proche au-dessous et au-dessus par le sol, dans le même bâtiment) si
+  son centre en est à moins de 0,20 m et sa ligne de mur à 0,30 m au plus (même sens) ; le plus petit écart l'emporte, la
+  largeur tracée est gardée. Seules les fenêtres droites comptent (ni les portes, ni les ouvertures des formes). Le repère :
+  un pointillé violet vertical sur le mur, de l'axe de la fenêtre voisine au rectangle tracé ; sur le plan, l'axe en
+  pointillé perpendiculaire au mur, avec le nom court de l'étage voisin. Les règles de pose ne changent pas, le format non plus.
 - **Annuler** le dernier changement : Ctrl+Z, menu Édition ou bouton « Annuler ».
 
 ## Construire et lancer (depuis la racine du dépôt)
@@ -74,8 +80,10 @@ Un niveau se copie au-dessus, dans un bâtiment neuf ou sur un autre bâtiment ;
 décalée par son propre calcul.
 Une copie vierge de l'exemple est ensuite rouverte (la caméra placée face au mur ouest du séjour) : une fenêtre et une
 porte sont tracées sur la face du mur, leurs mesures et les cotes dessinées vérifiées au pas de 5 cm près, puis les refus.
-Trente-quatre contre-épreuves (`NK_PLAN_APP_MUTATION` = `reglage_debranche`, `pousser_debranche`, `saisie_ignoree`,
-`trace_mur_debranche`, `cotes_trace_absentes`,
+Sur l'Étage, une fenêtre tracée sur le volume puis une posée au clic sur le plan se calent sur l'axe d'une fenêtre du
+rez-de-chaussée (centres, pointillés, cotes du rectangle calé et plan relu vérifiés).
+Trente-cinq contre-épreuves (`NK_PLAN_APP_MUTATION` = `reglage_debranche`, `pousser_debranche`, `saisie_ignoree`,
+`trace_mur_debranche`, `cotes_trace_absentes`, `colonne_debranchee`,
 `accrochage_debranche`, `guides_debranches`, `saisie_trace_ignoree`, `maj_ignoree`, `doubler_debranche`, `double_clic_debranche`, `etiquette_sur_cote`, `hauteur_mur_debranchee`,
 `duplication_debranchee`, `niveaux_non_decales`, `copie_sans_hauteurs`, `translation_incomplete`,
 `souris_debranchee`, `enregistrer_debranche`, `annuler_debranche`, `hauteur_brute`, `piece_debranchee`,

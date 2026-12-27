@@ -40,6 +40,8 @@
 #      contre-épreuves duplication_debranchee, niveaux_non_decales, copie_sans_hauteurs, translation_incomplete.
 #   (26/12, lot 8) puis, sur une copie vierge de l'exemple, trace une fenêtre et une porte sur la face d'un mur du volume ;
 #      contre-épreuves trace_mur_debranche, cotes_trace_absentes.
+#   (27/12, lot 9) puis, sur l'Étage, une fenêtre tracée sur le volume et une posée au clic sur le plan se calent sur l'axe
+#      d'une fenêtre du rez-de-chaussée (la fenêtre en colonne) ; contre-épreuve colonne_debranchee.
 # Sortie : une ligne par passe, puis « BANC VERT » ou « BANC ROUGE » (code 0 ou 1).
 # =============================================================================
 set -u
@@ -185,6 +187,14 @@ GESTES="$GESTES;754:m:@volume.mur.v.60000/u15.5/z0.5;756:d:@volume.mur.v.60000/u
 GESTES="$GESTES;764:u:@volume.mur.v.60000/u16.4/z1.5;770:m:@outil.fenetre;771:d:@outil.fenetre;773:u:@outil.fenetre"
 GESTES="$GESTES;776:m:@volume.mur.v.60000/u10/z1;778:d:@volume.mur.v.60000/u10/z1;780:m:@volume.mur.v.60000/u11.2/z2;782:u:@volume.mur.v.60000/u11.2/z2"
 GESTES="$GESTES;788:m:@volume.mur.v.60000/u9/z1;790:d:@volume.mur.v.60000/u9/z1;792:u:@volume.mur.v.60000/u9/z1;798:k:ctrl+z"
+# (27/12, lot 9) LA FENÊTRE EN COLONNE. Le calage vu par la sonde sur le rez (810) ; l'Étage choisi au panneau (812-815) ; sur
+# le volume, une fenêtre tracée sur le mur ouest du bureau de 12,95 à 14,25 (820-836) : elle se cale sur l'axe de celle du
+# rez (13,50) ; sur le plan, le mur sud du bureau visé à x = 7,62 (844) puis cliqué (850-852) : la fenêtre se cale sur
+# celle du séjour du rez (7,50).
+GESTES="$GESTES;812:m:@niveau.0.1;813:d:@niveau.0.1;815:u:@niveau.0.1"
+GESTES="$GESTES;820:m:@volume.mur.v.60000/u12.95/z0.9;826:d:@volume.mur.v.60000/u12.95/z0.9;828:m:@volume.mur.v.60000/u13.6/z1.5"
+GESTES="$GESTES;830:m:@volume.mur.v.60000/u14.25/z2.2;836:u:@volume.mur.v.60000/u14.25/z2.2"
+GESTES="$GESTES;844:m:@bur.centre/x-2.38/y-3.5;850:d:@bur.centre/x-2.38/y-3.5;852:u:@bur.centre/x-2.38/y-3.5"
 # Ce que la pièce glissée et les outils doivent donner (unités de 0,1 mm).
 PIECE_AVANT="^PIECE_AVANT niveau=1.0 loc=350000,180000,390000,220000 porte_loc=v,350000,200000,9000 gar=280000,180000,340000,220000 cadrage=1"
 PIECE_APRES="^PIECE_APRES loc=345000,190000,385000,230000 porte_loc=v,345000,210000,9000 gar=280000,180000,340000,220000 modifie=1 plan=change volume=change"
@@ -379,10 +389,21 @@ verifier() {
 	grep -q "^REGLES_TRACE interieur=0 hors_niveau=0 etroite=0 large=0 hors_mur=0 inchange=1 raisons=Refusé : une fenêtre se pose sur un mur extérieur (une pièce de chaque côté ici). | Refusé : la fenêtre sortirait du niveau (allège, hauteur). | Refusé : une ouverture fait de 0,40 m à 4 m de large. | Refusé : une ouverture fait de 0,40 m à 4 m de large. | Refusé : aucun bord de pièce ici ne porte une porte de 0,90 m entière.$" "$j" ||
 		r="$r regles_trace"
 	grep -q "^RELU_TRACE identique version=3 ligne_fenetre=1 $" "$j" || r="$r relu_trace"
-	# avant le 25/12 (lot 3) : la liste s'arrêtait à apres_gomme ; avant le lot 7 : à muret ; avant le lot 8 : à neuf
+	# (27/12, lot 9) LA FENÊTRE EN COLONNE : le calage (sur l'Étage vu du rez : 10,15 -> 10 ; 10,30 et la ligne h 8,40 : rien ;
+	# v 6 à 11,60 -> 11,50) ; sur l'Étage, la fenêtre tracée se cale sur 13,50 (pointillé, cotes du rectangle calé : 4,85 ; 2,85 ;
+	# 0,90 ; 1,30 ; 1,30) et se pose ainsi ; le fantôme du plan se cale sur 7,50 (pointillé), le clic pose là ; relu, version 3.
+	grep -q "^COLONNE_DESSUS vue=0.0 h10.15=100000,1,r1 h10.30=103000,0 v11.60=115000,1,r1 ligne8.40=101000,0$" "$j" || r="$r colonne_dessus"
+	grep -q "^ETAGE vue=0.1 outil=2$" "$j" || r="$r etage"
+	grep -q "^COLONNE_TRACE tenu=1 calee=1 ref=rdc centre=135000 pointilles=[1-9][0-9]* cotes=5 valeurs=48500,28500,9000,13000,13000$" "$j" || r="$r colonne_trace"
+	grep -q "^FENETRE_COLONNE tenu=0 fenetres=1 annulations=1 derniere=bur,v,60000,135000,13000,9000,13000 message=Fenêtre de 1,30 m × 1,30 m posée sur « Bureau » (allège 0,90 m).$" "$j" ||
+		r="$r fenetre_colonne"
+	grep -q "^COLONNE_PLAN fantome=1 mur=h,80000 le=75000 admis=1 colonne=1 ref=rdc pointilles=[1-9][0-9]*$" "$j" || r="$r colonne_plan"
+	grep -q "^FENETRE_PLAN fenetres=1 annulations=1 derniere=bur,h,80000,75000,12000 message=Fenêtre posée sur « Bureau ».$" "$j" || r="$r fenetre_plan"
+	grep -q "^RELU_COLONNE identique version=3 lignes=2 $" "$j" || r="$r relu_colonne"
+	# avant le 25/12 (lot 3) : la liste s'arrêtait à apres_gomme ; avant le lot 7 : à muret ; avant le lot 8 : à neuf ; avant le lot 9 : à trace_mur
 	for f in avant_niveau avant_masse apres_masse apres_niveau pendant_souris apres_souris pendant_piece apres_piece apres_outils gomme_survol apres_gomme \
 		pendant_refus gomme_piece_survol apres_retrait pendant_trace apres_ajout fantome_admis fantome_refuse poignee pousse accroche guides saisie doubler muret \
-		copie neuf survol_mur trace_mur; do
+		copie neuf survol_mur trace_mur colonne_3d colonne_2d; do
 		[ -s "$d/$f.bmp" ] || r="$r $f.bmp"
 	done
 	grep -q "^FIN" "$j" || r="$r fin"
@@ -764,6 +785,16 @@ if echo "$v" | grep -Eq " trace_fenetre( |$)" && echo "$v" | grep -Eq " trace_po
 	echo "contre-epreuve cotes_trace_absentes (code $c) : aucune cote, verification $v (attendu)"
 else
 	echo "contre-epreuve cotes_trace_absentes (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (27/12, lot 9) la fenêtre en colonne débranchée : rien ne se cale (13,60 et 7,60 restent, aucun pointillé)
+c=$(lancer "$SORTIE/colonne_debranchee" "colonne_debranchee" "")
+v=$(verifier "$SORTIE/colonne_debranchee")
+if echo "$v" | grep -Eq " colonne_dessus( |$)" && echo "$v" | grep -Eq " colonne_trace( |$)" && echo "$v" | grep -Eq " colonne_plan( |$)"; then
+	echo "contre-epreuve colonne_debranchee (code $c) : rien ne se cale, verification $v (attendu)"
+else
+	echo "contre-epreuve colonne_debranchee (code $c) : NE ROUGIT PAS ($v)"
 	vert=0
 fi
 

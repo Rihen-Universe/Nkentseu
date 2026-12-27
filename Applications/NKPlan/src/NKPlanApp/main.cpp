@@ -1721,10 +1721,93 @@ namespace {
 			Journal(a, NkString::Format("RELU_TRACE %s version=%d ligne_fenetre=%d ", memes ? "identique" : "different", static_cast<int>(relu.version),
 										t.Contains("fenetre sejour mur v pos 6 centre 13.5 largeur 1.4 allege 0.9 hauteur 1.2 vers dehors") ? 1 : 0) +
 					   (lu ? ou : err.message));
-		} else if (i == 808) {
+		} else if (i == 810) {
+			// 22. (27/12, lot 9) LA FENÊTRE EN COLONNE. Le rez-de-chaussée montré, par la porte du calage (sans souris) : au-dessus,
+			// l'Étage a sa fenêtre du bureau sur la ligne h 8 (centre 10) et une sur la ligne v 6 (centre 11,50). À 10,15 : calée sur
+			// 10 ; à 10,30 (0,30 m, plus de 0,20 m) : rien ; v 6 à 11,60 : calée sur 11,50 ; la ligne h 8,40 (0,40 m de la ligne) : rien.
+			const plan::NkPlanBatiment *b0 = e.doc.batiments.Empty() ? nullptr : &e.doc.batiments[0];
+			auto idRef = [&](const planapp::NkPlanAppColonne &r) {
+				return b0 && r.trouve && r.niveau >= 0 && static_cast<nk_size>(r.niveau) < b0->niveaux.Size() ? b0->niveaux[static_cast<nk_size>(r.niveau)].id
+																											 : NkString("aucun");
+			};
+			planapp::NkPlanAppColonne r1, r2, r3, r4;
+			nk_int64 l1 = 101500, l2 = 103000, l3 = 116000, l4 = 101000;
+			const bool c1 = planapp::NkPlanAppCalerColonne(e, plan::NkPlanSens::NK_H, 80000, l1, &r1);
+			const bool c2 = planapp::NkPlanAppCalerColonne(e, plan::NkPlanSens::NK_H, 80000, l2, &r2);
+			const bool c3 = planapp::NkPlanAppCalerColonne(e, plan::NkPlanSens::NK_V, 60000, l3, &r3);
+			const bool c4 = planapp::NkPlanAppCalerColonne(e, plan::NkPlanSens::NK_H, 84000, l4, &r4);
+			Journal(a, NkString::Format("COLONNE_DESSUS vue=%d.%d h10.15=%lld,%d,", static_cast<int>(e.batiment), static_cast<int>(e.niveau), static_cast<long long>(l1),
+										c1 ? 1 : 0) +
+						   idRef(r1) + NkString::Format(" h10.30=%lld,%d v11.60=%lld,%d,", static_cast<long long>(l2), c2 ? 1 : 0, static_cast<long long>(l3), c3 ? 1 : 0) +
+						   idRef(r3) + NkString::Format(" ligne8.40=%lld,%d", static_cast<long long>(l4), c4 ? 1 : 0));
+		} else if (i == 818) {
+			// l'Étage choisi au panneau (812-815) ; l'outil Fenêtre reste choisi (770-773)
+			Journal(a, NkString::Format("ETAGE vue=%d.%d outil=%d", static_cast<int>(e.batiment), static_cast<int>(e.niveau), static_cast<int>(e.outil)));
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			a.traceAnnul = static_cast<nk_int32>(e.annulations.Size());
+			a.traceFenetres = n ? static_cast<nk_int32>(n->fenetres.Size()) : -1;
+		} else if (i == 834) {
+			// le rectangle tenu sur le mur ouest de l'Étage (826-830), de 12,95 à 14,25 : son centre 13,60 se cale sur 13,50 (la
+			// fenêtre tracée au rez à l'image 742), la largeur reste 1,30 ; le pointillé et les cotes du rectangle calé
+			const plan::NkPlanBatiment *b0 = e.doc.batiments.Empty() ? nullptr : &e.doc.batiments[0];
+			const planapp::NkPlanAppColonne &r = e.colonneTrace;
+			const NkString ref = b0 && r.trouve && r.niveau >= 0 && static_cast<nk_size>(r.niveau) < b0->niveaux.Size() ? b0->niveaux[static_cast<nk_size>(r.niveau)].id
+																														 : NkString("aucun");
+			Journal(a, NkString::Format("COLONNE_TRACE tenu=%d calee=%d ref=", e.traceMur ? 1 : 0, r.trouve ? 1 : 0) + ref +
+						   NkString::Format(" centre=%lld pointilles=%d cotes=%d valeurs=%lld,%lld,%lld,%lld,%lld", static_cast<long long>(r.trouve ? r.centre : -1),
+											static_cast<int>(e.pointillesTrace), static_cast<int>(e.cotesTraceNombre), static_cast<long long>(e.cotesTrace[0]),
+											static_cast<long long>(e.cotesTrace[1]), static_cast<long long>(e.cotesTrace[2]), static_cast<long long>(e.cotesTrace[3]),
+											static_cast<long long>(e.cotesTrace[4])));
+			Journal(a, Photo(a, "colonne_3d.bmp"));
+		} else if (i == 840) {
+			// relâché (836) : la fenêtre posée au centre calé, à la largeur tracée, une annulation
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			const plan::NkPlanFenetre *f = n && !n->fenetres.Empty() ? &n->fenetres[n->fenetres.Size() - 1] : nullptr;
+			Journal(a, NkString::Format("FENETRE_COLONNE tenu=%d fenetres=%d annulations=%d derniere=%s,%s,%lld,%lld,%lld,%lld,%lld message=", e.traceMur ? 1 : 0,
+										n ? static_cast<int>(n->fenetres.Size()) - a.traceFenetres : -99, static_cast<int>(e.annulations.Size()) - a.traceAnnul,
+										f ? f->piece.CStr() : "aucune", f && f->sens == plan::NkPlanSens::NK_V ? "v" : "h", f ? static_cast<long long>(f->pos) : -1LL,
+										f ? static_cast<long long>(f->centre) : -1LL, f ? static_cast<long long>(f->largeur) : -1LL, f ? static_cast<long long>(f->allege) : -1LL,
+										f ? static_cast<long long>(f->hauteur) : -1LL) +
+					   e.message);
+			a.traceAnnul = static_cast<nk_int32>(e.annulations.Size());
+			a.traceFenetres = n ? static_cast<nk_int32>(n->fenetres.Size()) : -1;
+		} else if (i == 848) {
+			// la souris sur le plan de l'Étage (844), mur sud du bureau à 7,62 (le pas de 10 cm : 7,60) : le fantôme se cale sur
+			// 7,50 (la fenêtre du séjour, au rez), son axe en pointillé
+			const plan::NkPlanBatiment *b0 = e.doc.batiments.Empty() ? nullptr : &e.doc.batiments[0];
+			const planapp::NkPlanAppColonne &r = e.colonnePlan;
+			const NkString ref = b0 && r.trouve && r.niveau >= 0 && static_cast<nk_size>(r.niveau) < b0->niveaux.Size() ? b0->niveaux[static_cast<nk_size>(r.niveau)].id
+																														 : NkString("aucun");
+			Journal(a, NkString::Format("COLONNE_PLAN fantome=%d mur=%s,%lld le=%lld admis=%d colonne=%d ref=", e.fantome ? 1 : 0,
+										e.fantomeMur.sens == plan::NkPlanSens::NK_V ? "v" : "h", static_cast<long long>(e.fantomeMur.pos),
+										static_cast<long long>(e.fantomeLe), e.fantomeAdmis ? 1 : 0, r.trouve ? 1 : 0) +
+					   ref + NkString::Format(" pointilles=%d", static_cast<int>(e.pointillesPlan)));
+			Journal(a, Photo(a, "colonne_2d.bmp"));
+		} else if (i == 856) {
+			// cliqué (850-852) : la fenêtre posée au centre calé, de la largeur des fenêtres posées au clic (1,20 m)
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			const plan::NkPlanFenetre *f = n && !n->fenetres.Empty() ? &n->fenetres[n->fenetres.Size() - 1] : nullptr;
+			Journal(a, NkString::Format("FENETRE_PLAN fenetres=%d annulations=%d derniere=%s,%s,%lld,%lld,%lld message=",
+										n ? static_cast<int>(n->fenetres.Size()) - a.traceFenetres : -99, static_cast<int>(e.annulations.Size()) - a.traceAnnul,
+										f ? f->piece.CStr() : "aucune", f && f->sens == plan::NkPlanSens::NK_V ? "v" : "h", f ? static_cast<long long>(f->pos) : -1LL,
+										f ? static_cast<long long>(f->centre) : -1LL, f ? static_cast<long long>(f->largeur) : -1LL) +
+					   e.message);
+		} else if (i == 858) {
+			// le plan avec ces deux fenêtres en colonne, écrit puis relu : le même document, par les lignes de toujours (version 3)
+			const NkString t = plan::NkPlanEcrire(e.doc);
+			plan::NkPlanDocument relu;
+			plan::NkPlanErreur err;
+			NkString ou;
+			const bool lu = plan::NkPlanLire(t.CStr(), t.Length(), relu, err);
+			const bool memes = lu && plan::NkPlanEgaux(e.doc, relu, ou);
+			const int lignes = (t.Contains("fenetre bur mur v pos 6 centre 13.5 largeur 1.3 allege 0.9 hauteur 1.3 vers dehors") ? 1 : 0) +
+							   (t.Contains("fenetre bur mur h pos 8 centre 7.5 largeur 1.2 allege 0.9 hauteur 1.3 vers dehors") ? 1 : 0);
+			Journal(a, NkString::Format("RELU_COLONNE %s version=%d lignes=%d ", memes ? "identique" : "different", static_cast<int>(relu.version), lignes) +
+						   (lu ? ou : err.message));
+		} else if (i == 862) {
 			// avant le 25/12 (lot 3), la fin venait à l'image 95, puis 135, puis 145, puis 185, puis 260 (avant l'accrochage),
 			// puis 325 (avant les lignes de guidage), puis 350 (avant la longueur tapée), puis 440 (avant le mur doublé), puis 545 (avant la hauteur d'un mur),
-			// puis 630 (avant la copie d'un niveau), puis 712 (avant l'ouverture tracée sur un mur)
+			// puis 630 (avant la copie d'un niveau), puis 712 (avant l'ouverture tracée sur un mur), puis 808 (avant les colonnes)
 			Journal(a, NkString("FIN"));
 			a.shell->RequestClose();
 		}

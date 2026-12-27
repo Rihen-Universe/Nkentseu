@@ -775,6 +775,7 @@ namespace nkentseu {
 				}
 				// (25/12, lot 3) le fantôme de la porte ou de la fenêtre sous la souris : sur sa largeur, à sa place ; teinte
 				// de l'accent si le clic la poserait, rouge sinon, avec le refus écrit au-dessus
+				e.pointillesPlan = 0; // (27/12, lot 9) les tirets de l'axe de la fenêtre en colonne, comptés ci-dessous
 				if (e.fantome) {
 					const bool porteF = e.outil == NkPlanAppOutil::NK_PlanAppOutil_Porte;
 					const nk_int64 la = porteF ? NK_PLAN_APP_PORTE_LARGEUR : NK_PLAN_APP_FENETRE_LARGEUR;
@@ -785,6 +786,39 @@ namespace nkentseu {
 					const NkColor cf = e.fantomeAdmis ? NkColor{34, 139, 84, 255} : NkColor{196, 64, 52, 255};
 					const NkVec2 f0 = vertF ? P(pp, d0) : P(d0, pp), f1 = vertF ? P(pp, d1) : P(d1, pp);
 					p.Trait(f0, f1, cf, 7.f);
+					// (27/12, lot 9) LA FENÊTRE EN COLONNE : calée sur l'axe d'une fenêtre de l'étage voisin, l'axe est montré en
+					// pointillé violet, perpendiculaire au mur (1,20 m de chaque côté), avec le nom court de cet étage côté dehors
+					const plan::NkPlanBatiment *bc = e.batiment >= 0 && static_cast<nk_size>(e.batiment) < e.doc.batiments.Size()
+														 ? &e.doc.batiments[static_cast<nk_size>(e.batiment)]
+														 : nullptr;
+					if (e.colonnePlan.trouve && bc && e.colonnePlan.niveau >= 0 && static_cast<nk_size>(e.colonnePlan.niveau) < bc->niveaux.Size()) {
+						const NkColor violet{120, 70, 180, 255};
+						const double ax = static_cast<double>(2 * e.fantomeLe);
+						const NkVec2 a0 = vertF ? P(pp - 24000.0, ax) : P(ax, pp - 24000.0), a1 = vertF ? P(pp + 24000.0, ax) : P(ax, pp + 24000.0);
+						const float32 dxA = a1.x - a0.x, dyA = a1.y - a0.y;
+						const float32 lA = math::NkSqrt(dxA * dxA + dyA * dyA);
+						const nk_int32 nbA = lA > 10.f ? static_cast<nk_int32>(lA / 10.f) : 1;
+						for (nk_int32 q = 0; q < nbA; ++q) {
+							const float32 t0 = static_cast<float32>(q) / static_cast<float32>(nbA), t1 = t0 + 0.6f / static_cast<float32>(nbA);
+							p.Trait(NkVec2{a0.x + dxA * t0, a0.y + dyA * t0}, NkVec2{a0.x + dxA * t1, a0.y + dyA * t1}, violet, 1.5f);
+						}
+						e.pointillesPlan += nbA;
+						// l'étiquette au bout côté DEDANS (celui qui va vers le milieu du niveau) : dehors, elle tombait sur la chaîne
+						// des cotes (essai 9a, colonne_2d.png : « axe : Rez » sur la cote de 18,70) ; à côté du bout d'un axe vertical,
+						// au-dessus du bout d'un axe horizontal
+						plan::NkPlanRect boite;
+						bool versPlus = true;
+						if (NkPlanAppBoiteNiveau(*n, boite)) {
+							const nk_int64 milieu = vertF ? boite.x0 + boite.x1 : boite.y0 + boite.y1; // demi-unités
+							versPlus = 2 * e.fantomeMur.pos < milieu;
+						}
+						const NkVec2 bout = versPlus ? a1 : a0;
+						const NkString axe = NkString("axe : ") + bc->niveaux[static_cast<nk_size>(e.colonnePlan.niveau)].court;
+						if (vertF)
+							AuCurseur(bout.x - p.Largeur(axe.CStr()) * 0.5f, bout.y - lh2 - 6.f, axe, violet);
+						else
+							AuCurseur(bout.x + 8.f, bout.y - lh2 * 0.5f, axe, violet);
+					}
 					if (!e.fantomeAdmis && !e.fantomeRaison.Empty()) {
 						const float32 lt = p.Largeur(e.fantomeRaison.CStr());
 						const float32 txMax = z.x + z.w - 8.f - lt, tyMin = z.y + 6.f;
@@ -1387,6 +1421,7 @@ namespace nkentseu {
 			e.fantome = false;
 			e.fantomeAdmis = false;
 			e.fantomeRaison = NkString();
+			e.colonnePlan = NkPlanAppColonne(); // (27/12, lot 9) la fenêtre en colonne du fantôme, recalculée ci-dessous
 			// après une pose, la pause dure tant que la souris reste à 3 px du clic (défaut vu dans le banc 12 : la porte
 			// à peine posée était jugée par le fantôme, « Refusé » rouge écrit dessus)
 			if (e.fantomeEnPause) {
@@ -1398,6 +1433,9 @@ namespace nkentseu {
 				e.fantome = true;
 				e.fantomeMur = e.survol;
 				e.fantomeLe = CentreVise(e.cadrage, e.survol, sx, sy);
+				// (27/12, lot 9) une fenêtre se cale sur l'axe d'une fenêtre de l'étage voisin, avant d'être jugée
+				if (outil == NkPlanAppOutil::NK_PlanAppOutil_Fenetre)
+					(void)NkPlanAppCalerColonne(e, e.survol.sens, e.survol.pos, e.fantomeLe, &e.colonnePlan);
 				e.fantomeAdmis = NkPlanAppOuvertureAdmise(e, outil == NkPlanAppOutil::NK_PlanAppOutil_Porte, e.survol.sens, e.survol.pos, e.fantomeLe, &e.fantomeRaison);
 			}
 			if (ui.input.mouseClicked[0] && dedans) {
@@ -1424,7 +1462,11 @@ namespace nkentseu {
 					//   const double le = sens V ? c.my - (sy - c.cy) / c.s : c.mx + (sx - c.cx) / c.s;
 					//   const nk_int64 pas = PasSouris(c, NK_PLAN_APP_PAS_OUVERTURE);
 					//   const nk_int64 l = plan::NkPlanArrondi(le * 0.5 / pas) * pas;
-					const nk_int64 l = CentreVise(e.cadrage, e.survol, sx, sy);
+					// (27/12, lot 9) l n'est plus const : une fenêtre se cale comme son fantôme. Avant :
+					//   const nk_int64 l = CentreVise(e.cadrage, e.survol, sx, sy);
+					nk_int64 l = CentreVise(e.cadrage, e.survol, sx, sy);
+					if (outil == NkPlanAppOutil::NK_PlanAppOutil_Fenetre)
+						(void)NkPlanAppCalerColonne(e, e.survol.sens, e.survol.pos, l, nullptr);
 					const NkPlanAppMur m = e.survol;
 					if (!NkPlanAppFantomeSansPause()) {
 						e.fantomeEnPause = true; // le fantôme se tait jusqu'au prochain mouvement de la souris
@@ -2128,6 +2170,11 @@ namespace nkentseu {
 				const nk_int64 u0 = e.traceMurU0 < e.traceMurU1 ? e.traceMurU0 : e.traceMurU1, u1 = e.traceMurU0 < e.traceMurU1 ? e.traceMurU1 : e.traceMurU0;
 				const nk_int64 z0 = e.traceMurZ0 < e.traceMurZ1 ? e.traceMurZ0 : e.traceMurZ1, z1 = e.traceMurZ0 < e.traceMurZ1 ? e.traceMurZ1 : e.traceMurZ0;
 				centre = (u0 + u1) / 2;
+				// (27/12, lot 9) une fenêtre tracée se cale sur l'axe d'une fenêtre de l'étage voisin (la largeur tracée est gardée) :
+				// le dessin et la pose au relâchement lisent tous deux ce centre
+				e.colonneTrace = NkPlanAppColonne();
+				if (!porteTrace)
+					(void)NkPlanAppCalerColonne(e, e.murOuv.sens, e.murOuv.pos, centre, &e.colonneTrace);
 				largeur = u1 - u0;
 				allege = porteTrace ? 0 : z0;
 				hauteur = porteTrace ? plan::NK_PLAN_PORTE_HAUTEUR : z1 - z0;
@@ -2383,6 +2430,7 @@ namespace nkentseu {
 			// écrit) et ses cotes en direct : jusqu'aux deux bouts du mur et la largeur (une chaîne au-dessus de l'ouverture),
 			// l'allège et la hauteur (à droite). La sonde compte les cotes dessinées (contre-épreuve « cotes_trace_absentes »).
 			e.cotesTraceNombre = 0;
+			e.pointillesTrace = 0; // (27/12, lot 9) les tirets du repère de la fenêtre en colonne
 			for (nk_int32 q = 0; q < 5; ++q)
 				e.cotesTrace[q] = 0;
 			if (outilOuvrant && nTrace && (e.traceMur || e.murVise)) {
@@ -2412,6 +2460,33 @@ namespace nkentseu {
 					if (!derriere) {
 						p.Poly(q4, 4, NkColor{cr.r, cr.g, cr.b, 70});
 						p.Contour(q4, 4, cr, 2.5f);
+						// (27/12, lot 9) LA FENÊTRE EN COLONNE : calé sur l'axe d'une fenêtre de l'étage voisin, un pointillé violet
+						// vertical sur le mur, de l'axe de cette fenêtre (son milieu en hauteur) au milieu du rectangle tracé
+						const plan::NkPlanBatiment *bc = e.batiment >= 0 && static_cast<nk_size>(e.batiment) < e.doc.batiments.Size()
+															 ? &e.doc.batiments[static_cast<nk_size>(e.batiment)]
+															 : nullptr;
+						const plan::NkPlanNiveau *nv = bc && e.colonneTrace.trouve && e.colonneTrace.niveau >= 0 &&
+																static_cast<nk_size>(e.colonneTrace.niveau) < bc->niveaux.Size()
+															? &bc->niveaux[static_cast<nk_size>(e.colonneTrace.niveau)]
+															: nullptr;
+						if (nv && e.colonneTrace.fenetre < nv->fenetres.Size()) {
+							const plan::NkPlanFenetre &fv = nv->fenetres[e.colonneTrace.fenetre];
+							const nk_int64 zv = nv->z + fv.allege + fv.hauteur / 2 - nTrace->z; // au-dessus du sol du niveau montré (négatif : dessous)
+							derriere = false;
+							const NkVec2 a0 = pointMur(centre, zv), a1 = pointMur(centre, (z0 + z1) / 2);
+							const float32 dxT = a1.x - a0.x, dyT = a1.y - a0.y;
+							const float32 lT = math::NkSqrt(dxT * dxT + dyT * dyT);
+							if (!derriere && lT >= 1.f) {
+								const NkColor violet{120, 70, 180, 255};
+								const nk_int32 nbT = lT > 10.f ? static_cast<nk_int32>(lT / 10.f) : 1;
+								for (nk_int32 q = 0; q < nbT; ++q) {
+									const float32 t0 = static_cast<float32>(q) / static_cast<float32>(nbT), t1 = t0 + 0.6f / static_cast<float32>(nbT);
+									p.Trait(NkVec2{a0.x + dxT * t0, a0.y + dyT * t0}, NkVec2{a0.x + dxT * t1, a0.y + dyT * t1}, violet, 2.f);
+								}
+								e.pointillesTrace += nbT;
+								etiquette(a0.x, a0.y, NkString("axe : ") + nv->court, violet);
+							}
+						}
 						if (!NkPlanAppCotesTraceAbsentes()) {
 							// une cote : le trait, deux traits d'arrêt, la valeur au milieu (rien pour une longueur nulle)
 							auto cote = [&](nk_int64 ua, nk_int64 za, nk_int64 ub, nk_int64 zb, nk_int64 valeur, nk_int32 rangCote) {

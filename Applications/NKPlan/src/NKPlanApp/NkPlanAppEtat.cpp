@@ -594,6 +594,61 @@ namespace nkentseu {
 			return true;
 		}
 
+		// ── LA FENÊTRE EN COLONNE (27/12, lot 9) ───────────────────────────────────────────────────────────────────────
+		// Une fenêtre tracée sur le volume ou posée au clic sur le plan se cale sur l'axe d'une fenêtre de l'étage du dessous
+		// ou du dessus : les façades gardent leurs travées alignées. Le calage ne déplace que le centre ; la pose passe ensuite
+		// par les règles de toujours (NkPlanAppOuvertureAdmise, NkPlanAppOuvertureTraceeAdmise), qui peuvent encore refuser.
+		bool NkPlanAppColonneDebranchee() {
+			return MutationApp("colonne_debranchee");
+		}
+
+		bool NkPlanAppCalerColonne(const NkPlanAppEtat &e, plan::NkPlanSens sens, nk_int64 pos, nk_int64 &le, NkPlanAppColonne *ref) {
+			if (ref)
+				*ref = NkPlanAppColonne();
+			const plan::NkPlanNiveau *n = NkPlanAppNiveau(e);
+			if (!n || NkPlanAppColonneDebranchee())
+				return false;
+			const plan::NkPlanBatiment &b = e.doc.batiments[static_cast<nk_size>(e.batiment)];
+			// les niveaux voisins : le plus haut sol sous celui du niveau montré, le plus bas au-dessus (-1 : aucun)
+			nk_int32 dessous = -1, dessus = -1;
+			for (nk_size k = 0; k < b.niveaux.Size(); ++k) {
+				const nk_int64 z = b.niveaux[k].z;
+				if (z < n->z && (dessous < 0 || z > b.niveaux[static_cast<nk_size>(dessous)].z))
+					dessous = static_cast<nk_int32>(k);
+				if (z > n->z && (dessus < 0 || z < b.niveaux[static_cast<nk_size>(dessus)].z))
+					dessus = static_cast<nk_int32>(k);
+			}
+			NkPlanAppColonne r;
+			nk_int64 meilleur = 0;
+			const nk_int32 voisins[2] = {dessous, dessus};
+			for (nk_int32 v = 0; v < 2; ++v) {
+				if (voisins[v] < 0)
+					continue;
+				const plan::NkPlanNiveau &m = b.niveaux[static_cast<nk_size>(voisins[v])];
+				// les fenêtres droites seules : une porte n'aligne pas une façade, une ouverture de forme n'a pas de ligne
+				for (nk_size i = 0; i < m.fenetres.Size(); ++i) {
+					const plan::NkPlanFenetre &f = m.fenetres[i];
+					const nk_int64 dl = f.pos > pos ? f.pos - pos : pos - f.pos;
+					const nk_int64 dc = f.centre > le ? f.centre - le : le - f.centre;
+					if (f.sens != sens || dl > NK_PLAN_APP_COLONNE_LIGNE || dc >= NK_PLAN_APP_COLONNE_ECART)
+						continue;
+					if (!r.trouve || dc < meilleur) { // le plus petit écart l'emporte ; à égalité, le premier vu (dessous d'abord)
+						meilleur = dc;
+						r.trouve = true;
+						r.niveau = voisins[v];
+						r.fenetre = i;
+						r.centre = f.centre;
+					}
+				}
+			}
+			if (!r.trouve)
+				return false;
+			le = r.centre;
+			if (ref)
+				*ref = r;
+			return true;
+		}
+
 		bool NkPlanAppRetirerOuverture(NkPlanAppEtat &e, const NkPlanAppOuverture &o) {
 			if (MutationApp("outil_debranche") || !o.trouve || !NkPlanAppNiveau(e))
 				return false;
