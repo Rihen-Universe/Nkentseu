@@ -33,7 +33,7 @@ namespace nkentseu {
 
 		/// `--poser-ik <squelette.txt> <cibles.txt> <sortie.txt>` : rend 0 si tout est ecrit, 2 si une entree manque ou
 		/// est refusee (le motif est imprime).
-		int32 NkCsPoserIK(const char *squelette, const char *cibles, const char *sortie);
+		int32 NkCsApplyIK(const char *squelette, const char *cibles, const char *sortie);
 
 	} // namespace studio
 } // namespace nkentseu

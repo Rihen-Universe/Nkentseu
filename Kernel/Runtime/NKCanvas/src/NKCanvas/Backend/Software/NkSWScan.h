@@ -89,12 +89,12 @@ namespace nkentseu {
 		 * rapide peint alors une seule valeur). Avant le 19/11, le test portait sur le pas PAR PIXEL : un degrade
 		 * lent (un halo qui s'eteint sur 150 pixels) passait pour uni et devenait un aplat par ligne.
 		 * @param stepPerPixel La variation du canal d'un pixel au suivant.
-		 * @param nbPixels Le nombre de pixels du span.
-		 * @return Vrai si |stepPerPixel| x (nbPixels - 1) est sous 0,5 niveau : le canal peut être peint d'une seule
+		 * @param pixelCount Le nombre de pixels du span.
+		 * @return Vrai si |stepPerPixel| x (pixelCount - 1) est sous 0,5 niveau : le canal peut être peint d'une seule
 		 *         valeur.
 		 */
-		inline bool NkSWUniformChannel(float32 stepPerPixel, int32 nbPixels) noexcept {
-			const float32 n = nbPixels > 1 ? static_cast<float32>(nbPixels - 1) : 0.f;
+		inline bool NkSWUniformChannel(float32 stepPerPixel, int32 pixelCount) noexcept {
+			const float32 n = pixelCount > 1 ? static_cast<float32>(pixelCount - 1) : 0.f;
 			return fabsf(stepPerPixel) * n < 0.5f;
 		}
 

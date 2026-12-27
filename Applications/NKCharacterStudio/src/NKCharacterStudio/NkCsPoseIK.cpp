@@ -22,12 +22,12 @@ namespace nkentseu {
 			using namespace anim::rt;
 
 			/// Un mot d'une ligne : [debut, fin).
-			struct Mot {
+			struct Word {
 					const char *d = nullptr;
 					const char *f = nullptr;
 			};
 
-			bool Egal(const Mot &m, const char *s) {
+			bool Egal(const Word &m, const char *s) {
 				const char *c = m.d;
 				while (c < m.f && *s && *c == *s) {
 					++c;
@@ -37,35 +37,35 @@ namespace nkentseu {
 			}
 
 			/// Les mots d'une ligne, separes par des espaces ou des tabulations.
-			uint32 Couper(const char *l, const char *fin, Mot *mots, uint32 cap) {
+			uint32 Couper(const char *l, const char *end, Word *words, uint32 cap) {
 				uint32 n = 0u;
 				const char *c = l;
-				while (c < fin && n < cap) {
-					while (c < fin && (*c == ' ' || *c == '\t' || *c == '\r'))
+				while (c < end && n < cap) {
+					while (c < end && (*c == ' ' || *c == '\t' || *c == '\r'))
 						++c;
-					if (c >= fin)
+					if (c >= end)
 						break;
-					mots[n].d = c;
-					while (c < fin && *c != ' ' && *c != '\t' && *c != '\r')
+					words[n].d = c;
+					while (c < end && *c != ' ' && *c != '\t' && *c != '\r')
 						++c;
-					mots[n].f = c;
+					words[n].f = c;
 					++n;
 				}
 				return n;
 			}
 
 			/// Un reel ecrit en notation C (signe, chiffres, point, exposant) ; faux si le mot n'en est pas un.
-			bool Reel(const Mot &m, float32 &out) {
+			bool ParseReal(const Word &m, float32 &out) {
 				const char *c = m.d;
 				float64 s = 1.0, v = 0.0;
 				if (c < m.f && (*c == '-' || *c == '+')) {
 					s = (*c == '-') ? -1.0 : 1.0;
 					++c;
 				}
-				bool chiffre = false;
+				bool digit = false;
 				while (c < m.f && *c >= '0' && *c <= '9') {
 					v = v * 10.0 + (float64)(*c++ - '0');
-					chiffre = true;
+					digit = true;
 				}
 				if (c < m.f && *c == '.') {
 					++c;
@@ -73,7 +73,7 @@ namespace nkentseu {
 					while (c < m.f && *c >= '0' && *c <= '9') {
 						v += p * (float64)(*c++ - '0');
 						p *= 0.1;
-						chiffre = true;
+						digit = true;
 					}
 				}
 				if (c < m.f && (*c == 'e' || *c == 'E')) {
@@ -89,30 +89,30 @@ namespace nkentseu {
 						v = (se > 0) ? v * 10.0 : v * 0.1;
 				}
 				out = (float32)(s * v);
-				return chiffre && c == m.f;
+				return digit && c == m.f;
 			}
 
-			bool Entier(const Mot &m, int32 &out) {
+			bool Integer(const Word &m, int32 &out) {
 				float32 x = 0.f;
-				if (!Reel(m, x))
+				if (!ParseReal(m, x))
 					return false;
 				out = (int32)x;
 				return (float32)out == x;
 			}
 
-			bool Vec(const Mot *m, NkVec3f &v) {
-				return Reel(m[0], v.x) && Reel(m[1], v.y) && Reel(m[2], v.z);
+			bool Vec(const Word *m, NkVec3f &v) {
+				return ParseReal(m[0], v.x) && ParseReal(m[1], v.y) && ParseReal(m[2], v.z);
 			}
 
-			int32 Indice(const NkVector<NkString> &noms, const Mot &m) {
-				for (usize i = 0; i < noms.Size(); ++i)
-					if (Egal(m, noms[i].CStr()))
+			int32 Index(const NkVector<NkString> &names, const Word &m) {
+				for (usize i = 0; i < names.Size(); ++i)
+					if (Egal(m, names[i].CStr()))
 						return (int32)i;
 				return -1;
 			}
 
-			bool Lire(const char *chemin, NkString &t) {
-				NkFile f(chemin, NkFileMode::NK_READ_BINARY);
+			bool Read(const char *path, NkString &t) {
+				NkFile f(path, NkFileMode::NK_READ_BINARY);
 				if (!f.IsOpen())
 					return false;
 				t = f.ReadAll();
@@ -128,39 +128,39 @@ namespace nkentseu {
 			}
 		} // namespace
 
-		int32 NkCsPoserIK(const char *squelette, const char *cibles, const char *sortie) {
+		int32 NkCsApplyIK(const char *squelette, const char *targets, const char *output) {
 			NkString ts, tc;
-			if (!Lire(squelette, ts) || !Lire(cibles, tc)) {
-				NkPrintfOutput("[poser-ik] ECHEC : entree illisible (%s, %s)\n", squelette, cibles);
+			if (!Read(squelette, ts) || !Read(targets, tc)) {
+				NkPrintfOutput("[poser-ik] ECHEC : entree illisible (%s, %s)\n", squelette, targets);
 				return 2;
 			}
 			// 1. le squelette au repos
-			NkVector<NkString> noms;
+			NkVector<NkString> names;
 			NkVector<int32> parents;
-			NkVector<NkVec3f> tetes;
-			Mot mots[24];
+			NkVector<NkVec3f> heads;
+			Word words[24];
 			const char *c = ts.CStr();
-			const char *fin = c + ts.Length();
-			while (c < fin) {
+			const char *end = c + ts.Length();
+			while (c < end) {
 				const char *l = c;
-				while (c < fin && *c != '\n')
+				while (c < end && *c != '\n')
 					++c;
-				const uint32 n = Couper(l, c, mots, 24u);
-				if (c < fin)
+				const uint32 n = Couper(l, c, words, 24u);
+				if (c < end)
 					++c;
 				int32 i = 0, p = 0;
 				NkVec3f h;
-				if (n >= 10u && Egal(mots[0], "os") && Entier(mots[1], i) && Entier(mots[3], p) && Vec(mots + 4, h)) {
-					if (i != (int32)noms.Size()) {
+				if (n >= 10u && Egal(words[0], "os") && Integer(words[1], i) && Integer(words[3], p) && Vec(words + 4, h)) {
+					if (i != (int32)names.Size()) {
 						NkPrintfOutput("[poser-ik] ECHEC : os %d hors d'ordre\n", (int)i);
 						return 2;
 					}
-					noms.PushBack(NkString(mots[2].d, (usize)(mots[2].f - mots[2].d)));
+					names.PushBack(NkString(words[2].d, (usize)(words[2].f - words[2].d)));
 					parents.PushBack(p);
-					tetes.PushBack(h);
+					heads.PushBack(h);
 				}
 			}
-			const uint32 nos = (uint32)noms.Size();
+			const uint32 nos = (uint32)names.Size();
 			NkRtRig rig;
 			if (nos == 0u || !rig.Build(parents.Data(), nos)) {
 				NkPrintfOutput("[poser-ik] ECHEC : squelette refuse (%u os)\n", (unsigned)nos);
@@ -170,50 +170,50 @@ namespace nkentseu {
 			local.Resize(nos);
 			world.Resize(nos);
 			for (uint32 i = 0; i < nos; ++i) {
-				const NkVec3f o = (parents[i] >= 0) ? Sub(tetes[i], tetes[(uint32)parents[i]]) : tetes[i];
+				const NkVec3f o = (parents[i] >= 0) ? Sub(heads[i], heads[(uint32)parents[i]]) : heads[i];
 				local[i] = MatFrom(QIdentity(), V3(1.f, 1.f, 1.f), o);
 			}
 			rig.LocalToWorld(local.Data(), world.Data());
 			const char *mut = env::GetEnvVar("NK_CS_IK_MUTATION");
-			const bool sansIK = mut && mut[0] == '1';
+			const bool noIK = mut && mut[0] == '1';
 			// 2. les commandes
-			NkString rapport;
-			char ligne[256];
-			uint32 numero = 0u, faites = 0u;
+			NkString report;
+			char line[256];
+			uint32 number = 0u, faites = 0u;
 			c = tc.CStr();
-			fin = c + tc.Length();
-			while (c < fin) {
+			end = c + tc.Length();
+			while (c < end) {
 				const char *l = c;
-				while (c < fin && *c != '\n')
+				while (c < end && *c != '\n')
 					++c;
-				const uint32 n = Couper(l, c, mots, 24u);
-				if (c < fin)
+				const uint32 n = Couper(l, c, words, 24u);
+				if (c < end)
 					++c;
-				++numero;
-				if (n == 0u || *mots[0].d == '#')
+				++number;
+				if (n == 0u || *words[0].d == '#')
 					continue;
 				bool ok = false;
-				if (Egal(mots[0], "racine") && n >= 4u) {
+				if (Egal(words[0], "racine") && n >= 4u) {
 					NkVec3f x;
 					static const char kBassin[] = "bassin";
-					const int32 b = Indice(noms, Mot{kBassin, kBassin + sizeof(kBassin) - 1u});
-					if (Vec(mots + 1, x) && b >= 0) {
+					const int32 b = Index(names, Word{kBassin, kBassin + sizeof(kBassin) - 1u});
+					if (Vec(words + 1, x) && b >= 0) {
 						const NkVec3f d = Sub(x, Origin(world[(uint32)b]));
 						SetOrigin(world[0], Add(Origin(world[0]), d));
 						rig.RefreshDescendants(0u, local.Data(), world.Data());
 						rig.WorldToLocal(world.Data(), local.Data());
 						ok = true;
 					}
-				} else if ((Egal(mots[0], "viser") && n >= 8u) || (Egal(mots[0], "cadre") && n >= 14u)) {
-					const int32 o = Indice(noms, mots[1]);
+				} else if ((Egal(words[0], "viser") && n >= 8u) || (Egal(words[0], "cadre") && n >= 14u)) {
+					const int32 o = Index(names, words[1]);
 					NkVec3f u, U;
-					if (o >= 0 && Vec(mots + 2, u) && Vec(mots + 5, U)) {
+					if (o >= 0 && Vec(words + 2, u) && Vec(words + 5, U)) {
 						const NkVec3f uc = Normalize(TransformDir(world[(uint32)o], u), V3(0.f, 1.f, 0.f));
 						const NkVec3f Un = Normalize(U, uc);
 						Tourner(rig, local, world, (uint32)o, QFromTo(uc, Un));
 						ok = true;
 						NkVec3f v, Vv;
-						if (n >= 14u && Vec(mots + 8, v) && Vec(mots + 11, Vv)) {
+						if (n >= 14u && Vec(words + 8, v) && Vec(words + 11, Vv)) {
 							// le roulis autour de U : v et V projetes sur le plan normal a U
 							const NkVec3f vc = TransformDir(world[(uint32)o], v);
 							const NkVec3f a = Normalize(Madd(vc, Un, -Dot(vc, Un)), AnyPerpendicular(Un));
@@ -225,22 +225,22 @@ namespace nkentseu {
 							Tourner(rig, local, world, (uint32)o, QFromAxisAngle(Un, angle));
 						}
 					}
-				} else if (Egal(mots[0], "chaine") && n >= 10u) {
-					const int32 a = Indice(noms, mots[1]), b = Indice(noms, mots[2]), cc = Indice(noms, mots[3]);
+				} else if (Egal(words[0], "chaine") && n >= 10u) {
+					const int32 a = Index(names, words[1]), b = Index(names, words[2]), cc = Index(names, words[3]);
 					NkVec3f t, p;
-					if (a >= 0 && b >= 0 && cc >= 0 && Vec(mots + 4, t) && Vec(mots + 7, p)) {
-						if (!sansIK) {
+					if (a >= 0 && b >= 0 && cc >= 0 && Vec(words + 4, t) && Vec(words + 7, p)) {
+						if (!noIK) {
 							NkRtSolveTwoBoneHinge(rig, local.Data(), world.Data(), (uint32)a, (uint32)b, (uint32)cc, t, p);
 							rig.WorldToLocal(world.Data(), local.Data());
 						}
-						const float32 reste = Distance(Origin(world[(uint32)cc]), t);
-						NkSnprintf(ligne, sizeof(ligne), "chaine %s reste %.6f\n", noms[(uint32)cc].CStr(), (double)reste);
-						rapport.Append(ligne);
+						const float32 rest = Distance(Origin(world[(uint32)cc]), t);
+						NkSnprintf(line, sizeof(line), "chaine %s reste %.6f\n", names[(uint32)cc].CStr(), (double)rest);
+						report.Append(line);
 						ok = true;
 					}
 				}
 				if (!ok) {
-					NkPrintfOutput("[poser-ik] ECHEC : commande %u refusee\n", (unsigned)numero);
+					NkPrintfOutput("[poser-ik] ECHEC : commande %u refusee\n", (unsigned)number);
 					return 2;
 				}
 				++faites;
@@ -249,21 +249,21 @@ namespace nkentseu {
 			NkString t;
 			for (uint32 i = 0; i < nos; ++i) {
 				const NkVec3f o = Origin(world[i]), x = AxisX(world[i]), y = AxisY(world[i]), z = AxisZ(world[i]);
-				NkSnprintf(ligne, sizeof(ligne), "os %u %s %.7f %.7f %.7f  %.7f %.7f %.7f  %.7f %.7f %.7f  %.7f %.7f %.7f\n",
-						   (unsigned)i, noms[i].CStr(), (double)o.x, (double)o.y, (double)o.z, (double)x.x, (double)x.y,
+				NkSnprintf(line, sizeof(line), "os %u %s %.7f %.7f %.7f  %.7f %.7f %.7f  %.7f %.7f %.7f  %.7f %.7f %.7f\n",
+						   (unsigned)i, names[i].CStr(), (double)o.x, (double)o.y, (double)o.z, (double)x.x, (double)x.y,
 						   (double)x.z, (double)y.x, (double)y.y, (double)y.z, (double)z.x, (double)z.y, (double)z.z);
-				t.Append(ligne);
+				t.Append(line);
 			}
-			t.Append(rapport);
-			NkFile fs(sortie, NkFileMode::NK_WRITE_BINARY);
+			t.Append(report);
+			NkFile fs(output, NkFileMode::NK_WRITE_BINARY);
 			if (!fs.IsOpen()) {
-				NkPrintfOutput("[poser-ik] ECHEC : sortie %s\n", sortie);
+				NkPrintfOutput("[poser-ik] ECHEC : sortie %s\n", output);
 				return 2;
 			}
 			fs.Write(t.Data(), t.Length());
 			fs.Close();
 			NkPrintfOutput("[poser-ik] %u os, %u commandes%s -> %s\n", (unsigned)nos, (unsigned)faites,
-						   sansIK ? " (MUTATION : IK ignoree)" : "", sortie);
+						   noIK ? " (MUTATION : IK ignoree)" : "", output);
 			return 0;
 		}
 

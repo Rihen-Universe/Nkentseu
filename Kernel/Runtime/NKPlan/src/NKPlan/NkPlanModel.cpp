@@ -1542,9 +1542,9 @@ namespace nkentseu {
 						Y.PushBack(O[i].r.y1);
 					}
 					// (version 4) les bouts des hauteurs particulières coupent la grille
-					for (nk_size i = 0; i < n.hauteursMurs.Size(); ++i) {
-						const NkPlanHauteurMur &p = n.hauteursMurs[i];
-						NkVector<nk_int64> &V = p.sens == NkPlanOrientation::NK_PlanOrientation_V ? Y : X;
+					for (nk_size i = 0; i < n.wallHeights.Size(); ++i) {
+						const NkPlanWallHeight &p = n.wallHeights[i];
+						NkVector<nk_int64> &V = p.orientation == NkPlanOrientation::NK_PlanOrientation_V ? Y : X;
 						V.PushBack(2 * p.de);
 						V.PushBack(2 * p.a);
 					}
@@ -1586,12 +1586,12 @@ namespace nkentseu {
 						nk_int64 x0, y0, x1, y1;
 						int category;
 						nk_int32 op;
-						nk_int64 haut;
+						nk_int64 top;
 					};
 					NkVector<Row> R;
 					auto row = [&R](int category, nk_int64 top, nk_int32 op, nk_int64 x0, nk_int64 y0, nk_int64 x1, nk_int64 y1) {
 						for (nk_size k = 0; k < R.Size(); ++k)
-							if (R[k].y1 == y0 && R[k].x0 == x0 && R[k].x1 == x1 && R[k].category == category && R[k].op == op && R[k].haut == top) {
+							if (R[k].y1 == y0 && R[k].x0 == x0 && R[k].x1 == x1 && R[k].category == category && R[k].op == op && R[k].top == top) {
 								R[k].y1 = y1;
 								return;
 							}
@@ -1600,12 +1600,12 @@ namespace nkentseu {
 					for (nk_size j = 0; j + 1 < Y.Size(); ++j) {
 						int classR = 0;
 						nk_int32 opR = -1;
-						nk_int64 start = 0, hautR = 0;
+						nk_int64 start = 0, topR = 0;
 						for (nk_size i = 0; i + 1 < X.Size(); ++i) {
 							int category = 0; // le mur le plus haut qui couvre la case l'emporte (première version : le premier, 1 ou 2)
 							// (version 4) le haut de la case : le plus haut des murs qui la couvrent, chacun à sa hauteur d'usage ou à
 							// sa hauteur particulière (« hauteur_mur ») ; au coin, le mur resté haut l'emporte
-							nk_int64 haut = 0;
+							nk_int64 top = 0;
 							for (nk_size w = 0; w < M.Size(); ++w)
 								if (inside(M[w].r2, X[i], Y[j], X[i + 1], Y[j + 1])) {
 									const int c = M[w].kind == NkPlanWallKind::NK_PlanWallKind_Low_Wall ? 1 : (M[w].kind == NkPlanWallKind::NK_PlanWallKind_Exterior ? 3 : 2);
@@ -1613,32 +1613,32 @@ namespace nkentseu {
 									nk_int64 h = c == 3 ? hm : (c == 2 ? underSlab : hLowWall);
 									const bool vertical = M[w].orientation == NkPlanOrientation::NK_PlanOrientation_V;
 									const nk_int64 le = vertical ? (Y[j] + Y[j + 1]) / 2 : (X[i] + X[i + 1]) / 2;
-									for (nk_size k = 0; k < n.hauteursMurs.Size() && NkPlanActiveMutation() != NkPlanMutation::NK_HAUTEUR_MUR_IGNOREE; ++k) {
-										const NkPlanHauteurMur &p = n.hauteursMurs[k];
-										if (p.sens == M[w].orientation && p.pos == M[w].pos && le >= 2 * p.de - M[w].thickness && le <= 2 * p.a + M[w].thickness)
+									for (nk_size k = 0; k < n.wallHeights.Size() && NkPlanActiveMutation() != NkPlanMutation::NK_PlanMutation_Wall_Height_Ignored; ++k) {
+										const NkPlanWallHeight &p = n.wallHeights[k];
+										if (p.orientation == M[w].orientation && p.pos == M[w].pos && le >= 2 * p.de - M[w].thickness && le <= 2 * p.a + M[w].thickness)
 											h = 2 * p.h;
 									}
-									haut = h > haut ? h : haut;
+									top = h > top ? h : top;
 								}
 							nk_int32 op = -1;
 							if (category >= 2 && !solid)
 								for (nk_size k = 0; k < O.Size() && op < 0; ++k)
 									if (inside(O[k].r, X[i], Y[j], X[i + 1], Y[j + 1]))
 										op = static_cast<nk_int32>(k);
-							if (category != classR || op != opR || haut != hautR) {
+							if (category != classR || op != opR || top != topR) {
 								if (classR)
-									row(classR, hautR, opR, start, Y[j], X[i], Y[j + 1]);
+									row(classR, topR, opR, start, Y[j], X[i], Y[j + 1]);
 								classR = category;
-								hautR = haut;
+								topR = top;
 								opR = op;
 								start = X[i];
 							}
 						}
 						if (classR && !X.Empty())
-							row(classR, hautR, opR, start, Y[j], X[X.Size() - 1], Y[j + 1]);
+							row(classR, topR, opR, start, Y[j], X[X.Size() - 1], Y[j + 1]);
 					}
 					for (nk_size k = 0; k < R.Size(); ++k)
-						place(R[k].category, R[k].haut, R[k].op, R[k].x0, R[k].y0, R[k].x1, R[k].y1);
+						place(R[k].category, R[k].top, R[k].op, R[k].x0, R[k].y0, R[k].x1, R[k].y1);
 					for (nk_size k = 0; k < O.Size(); ++k)
 						if (O[k].pierced)
 							++m.openings;

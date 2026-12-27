@@ -35,7 +35,7 @@ namespace nkentseu {
 	} // namespace
 
 	NkFontGlyphSource::~NkFontGlyphSource() noexcept {
-		for (int32 i = 0; i < mNbFaces; ++i) {
+		for (int32 i = 0; i < mFaceCount; ++i) {
 			if (mFaces[i].ok)
 				nkfont::NkFreeFontFace(&mFaces[i].info);
 			if (mFaces[i].ttf) {
@@ -49,12 +49,12 @@ namespace nkentseu {
 			mFaces[i].ok = false;
 		}
 
-		mNbFaces = 0;
+		mFaceCount = 0;
 		mActive = -1;
 	}
 
 	bool NkFontGlyphSource::AddFontFile(const char *family, int32 weight, const char *path) noexcept {
-		if (!family || !*family || !path || !*path || mNbFaces >= kMaxFaces)
+		if (!family || !*family || !path || !*path || mFaceCount >= kMaxFaces)
 			return false;
 		std::FILE *f = std::fopen(path, "rb");
 		if (!f)
@@ -80,7 +80,7 @@ namespace nkentseu {
 			return false;
 		}
 
-		Face &fa = mFaces[mNbFaces];
+		Face &fa = mFaces[mFaceCount];
 		std::strncpy(fa.family, family, sizeof(fa.family) - 1);
 		fa.family[sizeof(fa.family) - 1] = 0;
 		fa.weight = weight > 0 ? weight : 400;
@@ -94,7 +94,7 @@ namespace nkentseu {
 			return false;
 		}
 
-		++mNbFaces;
+		++mFaceCount;
 		return true;
 	}
 
@@ -106,7 +106,7 @@ namespace nkentseu {
 		// ouvertes pour cette famille. Prendre la premiere venue rendrait un
 		// Regular a qui demande un Bold alors qu'on a les deux.
 		int32 best = -1, minGap = 1 << 20;
-		for (int32 i = 0; i < mNbFaces; ++i) {
+		for (int32 i = 0; i < mFaceCount; ++i) {
 			if (CmpCaseInsensitive(mFaces[i].family, family) != 0 || !mFaces[i].ok)
 				continue;
 			const int32 e = (mFaces[i].weight > weight) ? (mFaces[i].weight - weight) : (weight - mFaces[i].weight);
@@ -118,18 +118,18 @@ namespace nkentseu {
 
 		if (best >= 0)
 			return best;
-		for (int32 i = 0; i < mNbFaces; ++i)
+		for (int32 i = 0; i < mFaceCount; ++i)
 			if (CmpCaseInsensitive(mFaces[i].family, family) == 0)
 				return -1; // deja tentee, et elle a echoue
-		if (mNbFaces >= kMaxFaces)
-			return (mNbFaces > 0 && mFaces[0].ok) ? 0 : -1;
+		if (mFaceCount >= kMaxFaces)
+			return (mFaceCount > 0 && mFaces[0].ok) ? 0 : -1;
 
 		// La police EMBARQUEE du meme nom, sinon Inter. C'est l'appelant qui dira
 		// le repli : cette fonction rend seulement un indice.
-		int32 nbEmb = 0;
-		const NkEmbeddedFontData *all = NkFontEmbedded::GetAll(&nbEmb);
+		int32 embCount = 0;
+		const NkEmbeddedFontData *all = NkFontEmbedded::GetAll(&embCount);
 		NkEmbeddedFontId chosen = NkEmbeddedFontId::NK_EmbeddedFontId_Inter;
-		for (int32 i = 0; i < nbEmb && all; ++i) {
+		for (int32 i = 0; i < embCount && all; ++i) {
 			if (all[i].name && CmpCaseInsensitive(all[i].name, family) == 0) {
 				chosen = (NkEmbeddedFontId)i;
 				break;
@@ -137,10 +137,10 @@ namespace nkentseu {
 		}
 
 		const NkEmbeddedFontData *d = NkFontEmbedded::GetData(chosen);
-		Face &f = mFaces[mNbFaces];
+		Face &f = mFaces[mFaceCount];
 		std::strncpy(f.family, family, sizeof(f.family) - 1);
 		f.family[sizeof(f.family) - 1] = 0;
-		++mNbFaces;
+		++mFaceCount;
 		if (!d) {
 			logger.Warn("[NkFontGlyphSource] aucune police embarquee dans ce binaire.");
 			return -1;
@@ -159,7 +159,7 @@ namespace nkentseu {
 			return -1;
 		}
 
-		return mNbFaces - 1;
+		return mFaceCount - 1;
 	}
 
 	bool NkFontGlyphSource::SelectFace(const char *family, int32 weight) noexcept {
@@ -172,16 +172,16 @@ namespace nkentseu {
 		// embarque, pas au nom range dans le cache (qui est celui qu'on a demande).
 		if (!family || !*family)
 			return true;
-		int32 nbEmb = 0;
-		const NkEmbeddedFontData *all = NkFontEmbedded::GetAll(&nbEmb);
-		for (int32 i = 0; i < nbEmb && all; ++i)
+		int32 embCount = 0;
+		const NkEmbeddedFontData *all = NkFontEmbedded::GetAll(&embCount);
+		for (int32 i = 0; i < embCount && all; ++i)
 			if (all[i].name && CmpCaseInsensitive(all[i].name, family) == 0)
 				return true;
 		return false; // un repli a ete pris : a l'appelant de le DIRE
 	}
 
 	const char *NkFontGlyphSource::ActiveFamily() const noexcept {
-		if (mActive < 0 || mActive >= mNbFaces)
+		if (mActive < 0 || mActive >= mFaceCount)
 			return "";
 		return mFaces[mActive].family;
 	}

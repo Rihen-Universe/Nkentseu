@@ -251,8 +251,8 @@ namespace {
 	/// (19/11, contre-epreuve M1) la pente se juge sur la fenetre, pas entre voisins : un bord sans anticrenelage
 	/// avance par sauts d'un pixel ENTIER entre deux lignes, et un filtre « |ecart entre voisins| < 1 » l'ecartait
 	/// tout entier (la rampe dure mesurait 0,000).
-	template <typename Bord>
-	float32 MaxStep(const Ink &e, int32 n, Bord edge) {
+	template <typename Edge>
+	float32 MaxStep(const Ink &e, int32 n, Edge edge) {
 		float32 worst = 0.f;
 		for (int32 k = 2; k + 2 < n; ++k) {
 			const float32 a = edge(e, k - 1), b = edge(e, k), c = edge(e, k + 1);

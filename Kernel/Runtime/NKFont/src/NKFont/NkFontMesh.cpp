@@ -136,19 +136,19 @@ namespace nkentseu {
 		}
 
 		// Découpage en contours individuels
-		NkVector<NkVector<NkVec2f>> contours;
+		NkVector<NkVector<NkVec2f>> outlines;
 		NkVector<NkVec2f> current;
 		for (size_t i = 0; i < outline.Size(); ++i) {
 			current.PushBack({outline[i].x, outline[i].y});
 			if (outline[i].isEndOfContour) {
 				if (current.Size() >= 3)
-					contours.PushBack(current);
+					outlines.PushBack(current);
 				current.Clear();
 			}
 		}
 
 		if (current.Size() >= 3)
-			contours.PushBack(current);
+			outlines.PushBack(current);
 
 		// Normales fixes pour faces avant/arrière
 		NkVec3f normFront = NkVec3f(0.f, 0.f, -1.f);
@@ -164,15 +164,15 @@ namespace nkentseu {
 		};
 
 		NkVector<ContourInfo> contourInfos;
-		for (size_t i = 0; i < contours.Size(); ++i) {
+		for (size_t i = 0; i < outlines.Size(); ++i) {
 			int depth = 0;
-			for (size_t j = 0; j < contours.Size(); ++j) {
-				if (i != j && contours[j].Size() > 0 && IsPointInPolygon(contours[j], contours[i][0]))
+			for (size_t j = 0; j < outlines.Size(); ++j) {
+				if (i != j && outlines[j].Size() > 0 && IsPointInPolygon(outlines[j], outlines[i][0]))
 					++depth;
 			}
 
-			float area = ComputeContourArea(contours[i]);
-			contourInfos.PushBack({contours[i], (depth % 2 == 0), area});
+			float area = ComputeContourArea(outlines[i]);
+			contourInfos.PushBack({outlines[i], (depth % 2 == 0), area});
 		}
 
 		// Normaliser le winding pour NkEarcut :

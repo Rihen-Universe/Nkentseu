@@ -336,7 +336,7 @@ namespace nkentseu {
 		// Règle de CONVENTIONS_FICHIERS.md §1 : deux fichiers qu'on dépose au même
 		// endroit avec le même effet partagent leur extension, sinon ils en
 		// changent. Le fichier se reconnaît à son MAGIC, 'NKAC', pas à son nom :
-		//   [magic 'NKAC'(u32)] [version(u32)=1] [nbSections(u32)]
+		//   [magic 'NKAC'(u32)] [version(u32)=1] [sectionCount(u32)]
 		//     par section : [étiquette(u32)] [taille(u32)] [contenu]
 		// La section 'HFSM' porte la machine (voir NkAnimStateMachine::SaveToBytes).
 		//
@@ -530,11 +530,11 @@ namespace nkentseu {
 				c.duration = r.f32();
 				c.fps = r.f32();
 				c.loop = (r.u8() != 0);
-				uint32 nb = bound(r.u32(), 9); // nom vide (4) + drapeau (1) + nombre de cles (4)
+				uint32 count = bound(r.u32(), 9); // nom vide (4) + drapeau (1) + nombre de cles (4)
 				c.boneTracks.Clear();
-				c.boneTracks.Resize(nb);
-				c.boneCount = nb;
-				for (uint32 b = 0; b < nb; ++b) {
+				c.boneTracks.Resize(count);
+				c.boneCount = count;
+				for (uint32 b = 0; b < count; ++b) {
 					NkAnimationTrack<NkMat4f> &tr = c.boneTracks[b];
 					tr.name = r.str();
 					tr.enabled = (r.u8() != 0);
@@ -572,14 +572,14 @@ namespace nkentseu {
 				// retrouvent leurs os par nom). Un clip sans noms reste sans noms.
 				c.jointNames.Clear();
 				bool named = false;
-				for (uint32 b = 0; b < nb; ++b)
+				for (uint32 b = 0; b < count; ++b)
 					named = named || !c.boneTracks[b].name.Empty();
 				if (named) {
-					c.jointNames.Resize(nb);
-					for (uint32 b = 0; b < nb; ++b)
+					c.jointNames.Resize(count);
+					for (uint32 b = 0; b < count; ++b)
 						c.jointNames[b] = c.boneTracks[b].name;
 				}
-				return nb;
+				return count;
 			}
 		} // namespace
 
@@ -600,14 +600,14 @@ namespace nkentseu {
 			const bool sequence = !clipTracks.Empty();
 			// (02/10, rig 3D) Les pistes de FORMES : une section de plus, seulement s'il y en a.
 			const bool shapes = !morphTracks.Empty();
-			const uint32 nbSections = (properties ? 1u : 0u) + (tangents ? 1u : 0u) + (sequence ? 1u : 0u) + (shapes ? 1u : 0u);
-			w.u32(nbSections > 0 ? kNkAnimPropertiesVersion : kNkAnimVersion);
+			const uint32 sectionCount = (properties ? 1u : 0u) + (tangents ? 1u : 0u) + (sequence ? 1u : 0u) + (shapes ? 1u : 0u);
+			w.u32(sectionCount > 0 ? kNkAnimPropertiesVersion : kNkAnimVersion);
 			WriteClipBody(w, *this);
-			if (nbSections > 0) {
-				w.u32(nbSections);
+			if (sectionCount > 0) {
+				w.u32(sectionCount);
 			}
 			if (properties) {
-				// [nbSections] puis 'PROP' : [version(u32)=1] [nbPistes(u32)]
+				// [sectionCount] puis 'PROP' : [version(u32)=1] [nbPistes(u32)]
 				//   par piste : [cible] [propriete] [genre(u8)] [active(u8)] [nbCles(u32)]
 				//     par cle : [temps(f32)] [x y z w (4*f32)] [interp(u8)]
 				ByteWriter sct;
@@ -755,7 +755,7 @@ namespace nkentseu {
 				logger.Errorf("[NkAnimClip] version %u non supportee : %s\n", ver, path.CStr());
 				return false;
 			}
-			const uint32 nb = ReadClipBody(r, ver, *this);
+			const uint32 count = ReadClipBody(r, ver, *this);
 			propertyTracks.Clear();
 			clipTracks.Clear();
 			morphTracks.Clear();
@@ -765,8 +765,8 @@ namespace nkentseu {
 			uint32 tangSize = 0;
 			if (r.ok && ver == kNkAnimPropertiesVersion) {
 				// Les sections : 'PROP' lue, toute autre SAUTEE grace a sa taille.
-				const uint32 nbSections = r.u32();
-				for (uint32 sc = 0; sc < nbSections && r.ok; ++sc) {
+				const uint32 sectionCount = r.u32();
+				for (uint32 sc = 0; sc < sectionCount && r.ok; ++sc) {
 					const uint32 tag = r.u32();
 					const uint32 size = r.u32();
 					if (!r.need(size)) {
@@ -925,7 +925,7 @@ namespace nkentseu {
 				logger.Errorf("[NkAnimClip] LoadBinary tronque : %s\n", path.CStr());
 				return false;
 			}
-			logger.Info("[NkAnimClip] Loaded '{0}' : {1} os, dur={2}s fps={3}\n", path.CStr(), nb, duration, fps);
+			logger.Info("[NkAnimClip] Loaded '{0}' : {1} os, dur={2}s fps={3}\n", path.CStr(), count, duration, fps);
 			return true;
 		}
 
@@ -2270,11 +2270,11 @@ namespace nkentseu {
 			int32 pa[NK_MAX_DEPTH];
 			int32 pb[NK_MAX_DEPTH];
 			const int32 na = BuildPath(from, pa);
-			const int32 nb = BuildPath(to, pb);
+			const int32 count = BuildPath(to, pb);
 			// Les niveaux communs aux deux chemins n'ont pas change d'etat : leur
 			// temps continue (passer de idle a marche ne remet pas « Sol » a zero).
 			int32 d = 0;
-			while (d < na && d < nb && pa[d] == pb[d]) {
+			while (d < na && d < count && pa[d] == pb[d]) {
 				++d;
 			}
 			for (; d < NK_MAX_DEPTH; ++d) {
@@ -2616,7 +2616,7 @@ namespace nkentseu {
 		}
 
 		// ── Sauvegarde .nkanimctl ────────────────────────────────────────────────
-		// [magic 'NKAC'(u32)] [version(u32)=1] [nbSections(u32)]
+		// [magic 'NKAC'(u32)] [version(u32)=1] [sectionCount(u32)]
 		//   par section : [etiquette(u32)] [taille(u32)] [contenu]
 		// (Le .nkanim v3 du 29/09 avait [magic 'NKAN'][3][corps de clip VIDE] en
 		// tete, puis exactement les memes sections : c'est ce qui le rend relisible.)
@@ -2750,22 +2750,22 @@ namespace nkentseu {
 				}
 				// Le .nkanim v3 du 29/09 : on saute son corps de clip vide, les
 				// sections qui suivent sont celles d'un .nkanimctl.
-				NkAnimationClip ignore;
-				ReadClipBody(r, ver, ignore);
+				NkAnimationClip ignored;
+				ReadClipBody(r, ver, ignored);
 			} else {
 				logger.Errorf("[NkAnimSM] magic invalide (0x%08X) : ni .nkanimctl ni .nkanim\n", magic);
 				return false;
 			}
-			const uint32 nbSections = r.u32();
+			const uint32 sectionCount = r.u32();
 			bool found = false;
-			NkAnimStateMachine lu;
+			NkAnimStateMachine read;
 			// La disposition de l'editeur ('GRPH'), appliquee APRES la boucle : elle
 			// peut venir avant ou apres la section des etats.
 			const nk_uint8 *grph = nullptr;
 			uint32 grphSize = 0;
 			const nk_uint8 *fade = nullptr; // (01/10 soir) les courbes de fondu
 			uint32 fadeSize = 0;
-			for (uint32 sct = 0; sct < nbSections && r.ok; ++sct) {
+			for (uint32 sct = 0; sct < sectionCount && r.ok; ++sct) {
 				const uint32 tag = r.u32();
 				const uint32 size = r.u32();
 				if (!r.need(size)) {
@@ -2808,11 +2808,11 @@ namespace nkentseu {
 					// Le parent doit PRECEDER l'enfant (c'est l'ordre d'ecriture) :
 					// sinon profondeur et chemin seraient faux sans le dire.
 					if (st.parent != NK_ROOT &&
-						(st.parent < 0 || st.parent >= (int32)i || !lu.mStates[(uint32)st.parent].composite)) {
+						(st.parent < 0 || st.parent >= (int32)i || !read.mStates[(uint32)st.parent].composite)) {
 						logger.Errorf("[NkAnimSM] etat %u : parent %d invalide\n", i, st.parent);
 						return false;
 					}
-					st.depth = (st.parent == NK_ROOT) ? 0 : lu.mStates[(uint32)st.parent].depth + 1;
+					st.depth = (st.parent == NK_ROOT) ? 0 : read.mStates[(uint32)st.parent].depth + 1;
 					if (st.depth >= NK_MAX_DEPTH) {
 						logger.Errorf("[NkAnimSM] etat %u : trop profond\n", i);
 						return false;
@@ -2828,9 +2828,9 @@ namespace nkentseu {
 						logger.Warn("[NkAnimSM] etat '{0}' : '{1}' non resolu, l'etat reste vide\n", st.name.CStr(),
 									st.ref.CStr());
 					}
-					lu.mStates.PushBack(st);
+					read.mStates.PushBack(st);
 				}
-				lu.mRootEntry = s.i32();
+				read.mRootEntry = s.i32();
 				const uint32 np = s.u32();
 				for (uint32 i = 0; i < np && s.ok; ++i) {
 					Param p;
@@ -2842,7 +2842,7 @@ namespace nkentseu {
 						logger.Errorf("[NkAnimSM] parametre '%s' : genre inconnu\n", p.name.CStr());
 						return false;
 					}
-					lu.mParams.PushBack(p);
+					read.mParams.PushBack(p);
 				}
 				const uint32 nt = s.u32();
 				for (uint32 i = 0; i < nt && s.ok; ++i) {
@@ -2865,7 +2865,7 @@ namespace nkentseu {
 						}
 						tr.conds.PushBack(c);
 					}
-					lu.mTransitions.PushBack(tr);
+					read.mTransitions.PushBack(tr);
 				}
 				if (!s.ok) {
 					logger.Errorf("[NkAnimSM] section HFSM tronquee\n");
@@ -2885,26 +2885,26 @@ namespace nkentseu {
 			// parametres, qui sont du CABLAGE et non de la definition, restent.
 			if (fade != nullptr) {
 				ByteReader f(fade, fadeSize);
-				if (f.u32() == 1u && f.u32() == (uint32)lu.mTransitions.Size()) {
-					for (uint32 i = 0; i < (uint32)lu.mTransitions.Size() && f.ok; ++i) {
+				if (f.u32() == 1u && f.u32() == (uint32)read.mTransitions.Size()) {
+					for (uint32 i = 0; i < (uint32)read.mTransitions.Size() && f.ok; ++i) {
 						const uint8 c = f.u8();
-						lu.mTransitions[i].curve = c < (uint8)NkFadeCurve::NK_FadeCurve_Count ? (NkFadeCurve)c : NkFadeCurve::NK_FadeCurve_Linear;
+						read.mTransitions[i].curve = c < (uint8)NkFadeCurve::NK_FadeCurve_Count ? (NkFadeCurve)c : NkFadeCurve::NK_FadeCurve_Linear;
 					}
 				}
 			}
-			mStates = lu.mStates;
-			mTransitions = lu.mTransitions;
-			mParams = lu.mParams;
+			mStates = read.mStates;
+			mTransitions = read.mTransitions;
+			mParams = read.mParams;
 			if (mParamOwner) {
 				// Parametres partages : la declaration va chez le proprietaire,
 				// sinon les conditions liraient des noms qu'il ne connait pas.
-				for (uint32 i = 0; i < (uint32)lu.mParams.Size(); ++i) {
-					if (!FindParamPtr(lu.mParams[i].name, lu.mParams[i].kind)) {
-						DeclareParam(lu.mParams[i].name, lu.mParams[i].kind, lu.mParams[i].defaultValue);
+				for (uint32 i = 0; i < (uint32)read.mParams.Size(); ++i) {
+					if (!FindParamPtr(read.mParams[i].name, read.mParams[i].kind)) {
+						DeclareParam(read.mParams[i].name, read.mParams[i].kind, read.mParams[i].defaultValue);
 					}
 				}
 			}
-			mRootEntry = lu.mRootEntry;
+			mRootEntry = read.mRootEntry;
 			// La disposition de l'editeur : relue si elle est la et coherente (autant
 			// d'etats), ignoree sinon -- elle n'a jamais d'effet sur la machine.
 			mPseudos.Clear();

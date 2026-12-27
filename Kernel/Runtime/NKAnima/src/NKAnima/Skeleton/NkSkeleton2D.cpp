@@ -470,10 +470,10 @@ namespace nkentseu {
 				if (!r.ok || version == 0 || version > kVersionSkel) {
 					return false;
 				}
-				const uint32 nb = r.count(8);
+				const uint32 count = r.count(8);
 				boneSection = pl = nullptr;
 				boneCount = npl = 0;
-				for (uint32 i = 0; i < nb && r.ok; ++i) {
+				for (uint32 i = 0; i < count && r.ok; ++i) {
 					const uint32 tag = r.u32();
 					const uint32 size = r.u32();
 					if (!r.need(size)) {
@@ -502,22 +502,22 @@ namespace nkentseu {
 				logger.Warn("[NKAnima] .nkskel illisible (magic, version ou section 'BONE')");
 				return false;
 			}
-			NkSkeleton2D lu;
+			NkSkeleton2D read;
 			Reader ro(boneSection, boneCount);
-			if (!ReadBone(ro, lu.skeleton)) {
+			if (!ReadBone(ro, read.skeleton)) {
 				logger.Warn("[NKAnima] .nkskel : section 'BONE' abimee (ou cycle)");
 				return false;
 			}
-			const uint32 n = lu.Count();
+			const uint32 n = read.Count();
 			if (pl != nullptr) {
 				Reader rp(pl, npl);
 				const uint32 version = rp.u32();
 				const uint32 nl = rp.count(4);
-				lu.lengths.Resize(n, 0.f);
+				read.lengths.Resize(n, 0.f);
 				for (uint32 k = 0; k < nl && rp.ok; ++k) {
 					const float32 l = rp.f32();
 					if (k < n) {
-						lu.lengths[k] = l;
+						read.lengths[k] = l;
 					}
 				}
 				const uint32 ns = rp.count(4 + 4 + 4 + 8);
@@ -531,7 +531,7 @@ namespace nkentseu {
 					}
 					s.attachment = rp.i32();
 					s.order = rp.i32();
-					lu.slots.PushBack(s);
+					read.slots.PushBack(s);
 				}
 				if (!rp.ok || version == 0) {
 					logger.Warn("[NKAnima] .nkskel : section 'PL2D' abimee");
@@ -543,23 +543,23 @@ namespace nkentseu {
 			} else {
 				// Un squelette 3D : accepte s'il tient dans le plan, longueurs deduites
 				// de son premier enfant.
-				lu.lengths.Resize(n, 0.f);
+				read.lengths.Resize(n, 0.f);
 				for (uint32 k = 0; k < n; ++k) {
 					for (uint32 e = 0; e < n; ++e) {
-						if (lu.Parent(e) == (int32)k) {
-							const NkVec3f d = lu.skeleton.BindLocal(e) * NkVec3f(0.f, 0.f, 0.f);
-							lu.lengths[k] = std::sqrt(d.x * d.x + d.y * d.y);
+						if (read.Parent(e) == (int32)k) {
+							const NkVec3f d = read.skeleton.BindLocal(e) * NkVec3f(0.f, 0.f, 0.f);
+							read.lengths[k] = std::sqrt(d.x * d.x + d.y * d.y);
 							break;
 						}
 					}
 				}
 			}
 			const char *reason = nullptr;
-			if (!lu.Validate(&reason)) {
+			if (!read.Validate(&reason)) {
 				logger.Warn("[NKAnima] .nkskel refuse en 2D : {0}", reason != nullptr ? reason : "?");
 				return false;
 			}
-			*this = lu;
+			*this = read;
 			return true;
 		}
 
@@ -587,14 +587,14 @@ namespace nkentseu {
 				return false;
 			}
 			Reader r(boneSection, boneCount);
-			NkSkeletonDef lu;
-			if (!ReadBone(r, lu)) {
+			NkSkeletonDef read;
+			if (!ReadBone(r, read)) {
 				return false;
 			}
 			if (is2D != nullptr) {
 				*is2D = pl != nullptr;
 			}
-			out = lu;
+			out = read;
 			std::strncpy(out.path, path.CStr(), sizeof(out.path) - 1);
 			return true;
 		}

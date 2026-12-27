@@ -19,19 +19,19 @@ namespace nkentseu {
 			/// (26/12/2026) Les contre-epreuves de l'enroulement : NK_IMPORT_USDA_SANS_ENROULEMENT=1 garde l'ordre du
 			/// fichier, comme avant ; NK_IMPORT_USDA_SANS_GAUCHE=1 traite un maillage « leftHanded » comme un
 			/// « rightHanded » (la garde sautee). Les noms sont ceux que lisait deja l'import de NKCraft.
-			bool USDAMutation(const char *nom) {
-				const char *v = env::GetEnvVar(nom);
+			bool USDAMutation(const char *name) {
+				const char *v = env::GetEnvVar(name);
 				return v != nullptr && v[0] == '1';
 			}
 
 			/// (26/12/2026) Vrai si [bs, be) contient `mot`.
-			bool Contient(const char *bs, const char *be, const char *mot) {
+			bool Contains(const char *bs, const char *be, const char *word) {
 				usize n = 0;
-				while (mot[n])
+				while (word[n])
 					++n;
 				for (const char *q = bs; q + n <= be; ++q) {
 					usize i = 0;
-					while (i < n && q[i] == mot[i])
+					while (i < n && q[i] == word[i])
 						++i;
 					if (i == n)
 						return true;
@@ -233,8 +233,8 @@ namespace nkentseu {
 				// retourne (celles du fichier sont gardees). La conversion Z plus bas est une rotation : elle garde
 				// l'ordre. L'import de NKCraft ne retourne plus le .usda en aval.
 				// MUTATIONS : NK_IMPORT_USDA_SANS_ENROULEMENT=1 (l'ordre du fichier), NK_IMPORT_USDA_SANS_GAUCHE=1.
-				const bool gauche = !USDAMutation("NK_IMPORT_USDA_SANS_GAUCHE") && Contient(bs, be, "\"leftHanded\"");
-				if (gauche) {
+				const bool left = !USDAMutation("NK_IMPORT_USDA_SANS_GAUCHE") && Contains(bs, be, "\"leftHanded\"");
+				if (left) {
 					if (!anyNormal)
 						for (uint32 vi = baseV; vi < (uint32)out.vertices.Size(); ++vi) {
 							NkVec3f &n = out.vertices[vi].normal;

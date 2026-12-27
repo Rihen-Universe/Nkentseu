@@ -59,7 +59,7 @@ namespace {
 		return stray;
 	}
 
-	int Contours(const NkFontVertexBuffer &b) {
+	int Outlines(const NkFontVertexBuffer &b) {
 		int n = 0;
 		for (nkft_uint32 i = 0; i < b.count; ++i)
 			if (b.verts[i].type == NK_FONT_VERTEX_MOVE)
@@ -100,7 +100,7 @@ void NkTestsCompositeGlyphs(void (*check)(bool, const char *)) {
 			label[k] = '\0';
 			check(read && StrayGlyphs(shape) == 0, label);
 			if (c.cp == 0x2026) {
-				check(read && Contours(shape) >= 3, "glyphes composes : l'ellipse a ses trois points (trois contours)");
+				check(read && Outlines(shape) >= 3, "glyphes composes : l'ellipse a ses trois points (trois contours)");
 
 				// NEGATIF : le defaut remis sur une copie (point de controle du dernier contour ramene a l'origine)
 				copy = shape;

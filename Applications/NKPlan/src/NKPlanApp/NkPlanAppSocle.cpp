@@ -14,67 +14,67 @@ namespace nkentseu {
 		using nkgui::NkVec2;
 
 		// ── LA PALETTE (SOCLE § 4 ; les mêmes valeurs que les maquettes, socle.css) ───────────────────────────────────
-		NkPlanPalette NkPlanPaletteSombre() noexcept {
+		NkPlanPalette NkPlanDarkPalette() noexcept {
 			NkPlanPalette p;
 			p.page = {20, 20, 20, 255};
 			p.panneau = {27, 27, 27, 255};
-			p.carte = {33, 33, 33, 255};
+			p.card = {33, 33, 33, 255};
 			p.eleve = {43, 43, 43, 255};
-			p.saisie = {16, 16, 16, 255};
-			p.bord = {51, 51, 51, 255};
-			p.texte = {232, 232, 232, 255};
-			p.discret = {160, 160, 160, 255};
-			p.inactif = {106, 106, 106, 255};
+			p.input = {16, 16, 16, 255};
+			p.edge = {51, 51, 51, 255};
+			p.text = {232, 232, 232, 255};
+			p.subtle = {160, 160, 160, 255};
+			p.inactive = {106, 106, 106, 255};
 			p.accent = {17, 119, 209, 255};
-			p.accentTexte = {90, 169, 240, 255};
-			p.accentDoux = {17, 119, 209, 46};
+			p.accentText = {90, 169, 240, 255};
+			p.softAccent = {17, 119, 209, 46};
 			p.surAccent = {255, 255, 255, 255};
 			p.ok = {63, 178, 127, 255};
 			p.attention = {242, 152, 14, 255};
-			p.erreur = {229, 72, 77, 255};
+			p.error = {229, 72, 77, 255};
 			p.info = {77, 163, 255, 255};
 			p.ia = {167, 139, 250, 255};
-			p.okDoux = {63, 178, 127, 41};
-			p.attentionDoux = {242, 152, 14, 41};
-			p.erreurDoux = {229, 72, 77, 41};
-			p.infoDoux = {77, 163, 255, 41};
-			p.iaDoux = {167, 139, 250, 38};
-			p.neutreDoux = {255, 255, 255, 18};
-			p.claire = false;
+			p.okSoft = {63, 178, 127, 41};
+			p.softAttention = {242, 152, 14, 41};
+			p.softError = {229, 72, 77, 41};
+			p.softInfo = {77, 163, 255, 41};
+			p.aiSoft = {167, 139, 250, 38};
+			p.softNeutral = {255, 255, 255, 18};
+			p.light = false;
 			return p;
 		}
 
-		NkPlanPalette NkPlanPaletteClaire() noexcept {
+		NkPlanPalette NkPlanLightPalette() noexcept {
 			NkPlanPalette p;
 			p.page = {244, 245, 247, 255};
 			p.panneau = {255, 255, 255, 255};
-			p.carte = {255, 255, 255, 255};
+			p.card = {255, 255, 255, 255};
 			p.eleve = {237, 239, 242, 255};
-			p.saisie = {255, 255, 255, 255};
-			p.bord = {218, 221, 226, 255};
-			p.texte = {26, 28, 32, 255};
-			p.discret = {94, 99, 107, 255};
-			p.inactif = {163, 168, 176, 255};
+			p.input = {255, 255, 255, 255};
+			p.edge = {218, 221, 226, 255};
+			p.text = {26, 28, 32, 255};
+			p.subtle = {94, 99, 107, 255};
+			p.inactive = {163, 168, 176, 255};
 			p.accent = {11, 99, 181, 255};
-			p.accentTexte = {11, 99, 181, 255};
-			p.accentDoux = {11, 99, 181, 26};
+			p.accentText = {11, 99, 181, 255};
+			p.softAccent = {11, 99, 181, 26};
 			p.surAccent = {255, 255, 255, 255};
 			p.ok = {30, 142, 90, 255};
 			p.attention = {184, 110, 0, 255};
-			p.erreur = {201, 37, 43, 255};
+			p.error = {201, 37, 43, 255};
 			p.info = {26, 111, 209, 255};
 			p.ia = {124, 92, 219, 255};
-			p.okDoux = {30, 142, 90, 26};
-			p.attentionDoux = {184, 110, 0, 31};
-			p.erreurDoux = {201, 37, 43, 26};
-			p.infoDoux = {26, 111, 209, 26};
-			p.iaDoux = {124, 92, 219, 26};
-			p.neutreDoux = {0, 0, 0, 13};
-			p.claire = true;
+			p.okSoft = {30, 142, 90, 26};
+			p.softAttention = {184, 110, 0, 31};
+			p.softError = {201, 37, 43, 26};
+			p.softInfo = {26, 111, 209, 26};
+			p.aiSoft = {124, 92, 219, 26};
+			p.softNeutral = {0, 0, 0, 13};
+			p.light = true;
 			return p;
 		}
 
-		NkColor NkPlanMelange(const NkColor &c, const NkColor &d, float32 t) noexcept {
+		NkColor NkPlanBlend(const NkColor &c, const NkColor &d, float32 t) noexcept {
 			const auto m = [t](nk_uint8 a, nk_uint8 b) {
 				const float32 v = static_cast<float32>(a) + (static_cast<float32>(b) - static_cast<float32>(a)) * t;
 				return static_cast<nk_uint8>(v < 0.f ? 0.f : (v > 255.f ? 255.f : v + 0.5f));
@@ -88,93 +88,93 @@ namespace nkentseu {
 
 		// ── LES POLICES ───────────────────────────────────────────────────────────────────────────────────────────
 		namespace {
-			struct NkPlanPoliceRole {
-					const char *graisse;
+			struct NkPlanFontRole {
+					const char *weight;
 					float32 px;
-					float32 ligne;
+					float32 line;
 			};
-			const NkPlanPoliceRole kRoles[static_cast<nk_size>(NkPlanTypo::NK_PlanTypo_Nombre)] = {
+			const NkPlanFontRole kRoles[static_cast<nk_size>(NkPlanTextStyle::NK_PlanTextStyle_Number)] = {
 				{"Medium", 12.f, 16.f},	  {"Regular", 13.f, 18.f}, {"Medium", 13.f, 18.f},	 {"SemiBold", 13.f, 18.f}, {"Regular", 14.f, 20.f},
 				{"Medium", 14.f, 20.f},	  {"SemiBold", 16.f, 24.f}, {"SemiBold", 20.f, 28.f}, {"SemiBold", 28.f, 32.f}, {"SemiBold", 40.f, 44.f}};
-			constexpr nk_size kNbRoles = static_cast<nk_size>(NkPlanTypo::NK_PlanTypo_Nombre);
-			nkgui::NkGuiFont sPolices[kNbRoles];
-			bool sPrises[kNbRoles] = {};
-			bool sChargees = false;
-			const nkgui::NkGuiFont *sRepli = nullptr;
-			float32 sRepliPx = 14.f;
+			constexpr nk_size kRoleCount = static_cast<nk_size>(NkPlanTextStyle::NK_PlanTextStyle_Number);
+			nkgui::NkGuiFont sFonts[kRoleCount];
+			bool sLoaded[kRoleCount] = {};
+			bool sFontsReady = false;
+			const nkgui::NkGuiFont *sFallback = nullptr;
+			float32 sFallbackPx = 14.f;
 			constexpr nk_uint32 kTexBase = 0x4E4B5000u; ///< « NKP » + le rang : distincts des autres polices
 
-			struct NkPlanPoliceVue {
+			struct NkPlanFontView {
 					const nkgui::NkGuiFont *f = nullptr;
 					float32 ech = 1.f;
 			};
-			NkPlanPoliceVue Police(NkPlanTypo t) {
-				const nk_size k = static_cast<nk_size>(t) < kNbRoles ? static_cast<nk_size>(t) : 0;
-				NkPlanPoliceVue v;
-				if (sPrises[k]) {
-					v.f = &sPolices[k];
+			NkPlanFontView Font(NkPlanTextStyle t) {
+				const nk_size k = static_cast<nk_size>(t) < kRoleCount ? static_cast<nk_size>(t) : 0;
+				NkPlanFontView v;
+				if (sLoaded[k]) {
+					v.f = &sFonts[k];
 					v.ech = 1.f;
-				} else if (sRepli && sRepli->Valid()) {
-					v.f = sRepli;
-					v.ech = kRoles[k].px / (sRepliPx > 1.f ? sRepliPx : 14.f);
+				} else if (sFallback && sFallback->Valid()) {
+					v.f = sFallback;
+					v.ech = kRoles[k].px / (sFallbackPx > 1.f ? sFallbackPx : 14.f);
 				}
 				return v;
 			}
 		} // namespace
 
-		nk_int32 NkPlanSoclePolices(const nkgui::NkGuiFont *repli, float32 repliPx, NkPlanTeleverser t, void *u) noexcept {
-			sRepli = repli;
-			sRepliPx = repliPx;
-			if (sChargees) {
+		nk_int32 NkPlanBaseFonts(const nkgui::NkGuiFont *fallback, float32 fallbackPx, NkPlanUpload t, void *u) noexcept {
+			sFallback = fallback;
+			sFallbackPx = fallbackPx;
+			if (sFontsReady) {
 				nk_int32 n = 0;
-				for (nk_size k = 0; k < kNbRoles; ++k)
-					n += sPrises[k] ? 1 : 0;
+				for (nk_size k = 0; k < kRoleCount; ++k)
+					n += sLoaded[k] ? 1 : 0;
 				return n;
 			}
-			sChargees = true;
+			sFontsReady = true;
 			// contre-épreuve d'un banc : les polices du socle absentes, le repli mis à l'échelle partout
 			const char *m = env::GetEnvVar("NK_PLAN_DISPO_MUTATION");
 			if (m != nullptr && NkString(m) == "polices_absentes")
 				return 0;
 			nk_int32 n = 0;
-			for (nk_size k = 0; k < kNbRoles; ++k) {
-				const NkString chemin = NkString::Format("Resources/Fonts/newfonts/Inter_18pt-%s.ttf", kRoles[k].graisse);
-				sPolices[k].texId = kTexBase + static_cast<nk_uint32>(k);
-				if (!sPolices[k].LoadFromFile(chemin.CStr(), kRoles[k].px, false) || !sPolices[k].Valid())
+			for (nk_size k = 0; k < kRoleCount; ++k) {
+				const NkString path = NkString::Format("Resources/Fonts/newfonts/Inter_18pt-%s.ttf", kRoles[k].weight);
+				sFonts[k].texId = kTexBase + static_cast<nk_uint32>(k);
+				if (!sFonts[k].LoadFromFile(path.CStr(), kRoles[k].px, false) || !sFonts[k].Valid())
 					continue;
-				if (t != nullptr && !t(u, sPolices[k]))
+				if (t != nullptr && !t(u, sFonts[k]))
 					continue;
-				sPrises[k] = true;
+				sLoaded[k] = true;
 				++n;
 			}
 			return n;
 		}
 
-		bool NkPlanSoclePolicesPrises() noexcept {
-			for (nk_size k = 0; k < kNbRoles; ++k)
-				if (!sPrises[k])
+		bool NkPlanBaseFontsLoaded() noexcept {
+			for (nk_size k = 0; k < kRoleCount; ++k)
+				if (!sLoaded[k])
 					return false;
 			return true;
 		}
 
-		float32 NkPlanInterligne(NkPlanTypo t) noexcept {
-			const nk_size k = static_cast<nk_size>(t) < kNbRoles ? static_cast<nk_size>(t) : 0;
-			return kRoles[k].ligne;
+		float32 NkPlanLeading(NkPlanTextStyle t) noexcept {
+			const nk_size k = static_cast<nk_size>(t) < kRoleCount ? static_cast<nk_size>(t) : 0;
+			return kRoles[k].line;
 		}
 
-		float32 NkPlanTexteLargeur(NkPlanTypo t, const char *s) noexcept {
-			const NkPlanPoliceVue v = Police(t);
+		float32 NkPlanTextWidth(NkPlanTextStyle t, const char *s) noexcept {
+			const NkPlanFontView v = Font(t);
 			if (!v.f || !s)
 				return 0.f;
 			return v.f->MeasureWidth(s) * v.ech;
 		}
 
-		float32 NkPlanTexte(nkgui::NkGuiDrawList &dl, NkPlanTypo t, float32 x, float32 y, const char *s, const NkColor &c, int align,
+		float32 NkPlanText(nkgui::NkGuiDrawList &dl, NkPlanTextStyle t, float32 x, float32 y, const char *s, const NkColor &c, int align,
 							float32 maxW) noexcept {
-			const NkPlanPoliceVue v = Police(t);
+			const NkPlanFontView v = Font(t);
 			if (!v.f || !s || !*s)
 				return 0.f;
-			const char *texte = s;
+			const char *text = s;
 			char abrege[512];
 			float32 w = v.f->MeasureWidth(s) * v.ech;
 			if (maxW > 0.f && w > maxW) {
@@ -185,24 +185,24 @@ namespace nkentseu {
 					ell = "...";
 					wEll = v.f->MeasureWidth(ell) * v.ech;
 				}
-				nk_size fin = 0, i = 0;
+				nk_size end = 0, i = 0;
 				while (s[i] && i + 4 < sizeof(abrege)) {
 					nk_size j = i + 1;
 					while (s[j] && (static_cast<nk_uint8>(s[j]) & 0xC0u) == 0x80u)
 						++j;
 					if (v.f->MeasureWidth(s, s + j) * v.ech + wEll > maxW)
 						break;
-					fin = j;
+					end = j;
 					i = j;
 				}
 				nk_size k = 0;
-				for (; k < fin; ++k)
+				for (; k < end; ++k)
 					abrege[k] = s[k];
 				for (const char *e = ell; *e && k + 1 < sizeof(abrege); ++e)
 					abrege[k++] = *e;
 				abrege[k] = '\0';
-				texte = abrege;
-				w = v.f->MeasureWidth(texte) * v.ech;
+				text = abrege;
+				w = v.f->MeasureWidth(text) * v.ech;
 			}
 			float32 x0 = x;
 			if (align == 1)
@@ -210,23 +210,23 @@ namespace nkentseu {
 			else if (align == 2)
 				x0 = x - w;
 			const float32 asc = v.f->Ascent() * v.ech, desc = math::NkFabs(v.f->Descent()) * v.ech;
-			const float32 ligne = NkPlanInterligne(t);
-			const float32 base = math::NkFloor(y + (ligne - (asc + desc)) * 0.5f + asc + 0.5f);
+			const float32 line = NkPlanLeading(t);
+			const float32 base = math::NkFloor(y + (line - (asc + desc)) * 0.5f + asc + 0.5f);
 			x0 = math::NkFloor(x0 + 0.5f);
 			if (v.ech > 0.999f && v.ech < 1.001f)
-				dl.AddText(v.f->Face(), v.f->TexId(), NkVec2{x0, base}, texte, c);
+				dl.AddText(v.f->Face(), v.f->TexId(), NkVec2{x0, base}, text, c);
 			else
-				dl.AddTextScaled(v.f->Face(), v.f->TexId(), NkVec2{x0, base}, texte, c, v.ech);
+				dl.AddTextScaled(v.f->Face(), v.f->TexId(), NkVec2{x0, base}, text, c, v.ech);
 			return w;
 		}
 
 		// ── LES ICÔNES (les chemins des maquettes, boîte de 24 ; R x y w h r : rectangle, O cx cy r : cercle) ────────
 		namespace {
-			struct NkPlanIconeDef {
-					const char *nom;
-					const char *chemin;
+			struct NkPlanIconDef {
+					const char *name;
+					const char *path;
 			};
-			const NkPlanIconeDef kIcones[] = {
+			const NkPlanIconDef kIcons[] = {
 				{"fleche", "M6 3l12 9-5.5 1.2L16 20l-2.6 1.1-3-6.6L6 18z"},
 				{"piece", "R4 5 16 14 1 M4 12h6v7"},
 				{"mur", "M4 18L20 6 M6 20.5L22 8.5"},
@@ -276,9 +276,9 @@ namespace nkentseu {
 						if (n < 192)
 							pts[n++] = NkVec2{ox + x * k, oy + y * k};
 					}
-					void Fin(bool ferme) {
+					void End(bool closed) {
 						if (n >= 2)
-							dl->AddPolyline(pts, n, c, t, ferme);
+							dl->AddPolyline(pts, n, c, t, closed);
 						n = 0;
 					}
 			};
@@ -287,17 +287,17 @@ namespace nkentseu {
 				return c >= '0' && c <= '9';
 			}
 
-			bool Nombre(const char *&p, float32 &v) {
+			bool Count(const char *&p, float32 &v) {
 				while (*p == ' ' || *p == ',')
 					++p;
-				const char *debut = p;
+				const char *start = p;
 				bool neg = false;
 				if (*p == '-' || *p == '+') {
 					neg = *p == '-';
 					++p;
 				}
 				if (!Chiffre(*p) && !(*p == '.' && Chiffre(p[1]))) {
-					p = debut;
+					p = start;
 					return false;
 				}
 				float32 e = 0.f;
@@ -316,7 +316,7 @@ namespace nkentseu {
 			}
 
 			// L'arc d'un chemin (forme « extrémités » vers « centre », sans rotation d'axe), échantillonné en points.
-			void Arc(NkPlanTrace &tr, float32 x1, float32 y1, float32 rx, float32 ry, bool grand, bool sens, float32 x2, float32 y2) {
+			void Arc(NkPlanTrace &tr, float32 x1, float32 y1, float32 rx, float32 ry, bool large, bool orientation, float32 x2, float32 y2) {
 				rx = math::NkFabs(rx);
 				ry = math::NkFabs(ry);
 				if (rx < 1e-4f || ry < 1e-4f) {
@@ -333,7 +333,7 @@ namespace nkentseu {
 				const float32 num = rx * rx * ry * ry - rx * rx * yp * yp - ry * ry * xp * xp;
 				const float32 den = rx * rx * yp * yp + ry * ry * xp * xp;
 				float32 coef = den > 1e-9f && num > 0.f ? math::NkSqrt(num / den) : 0.f;
-				if (grand == sens)
+				if (large == orientation)
 					coef = -coef;
 				const float32 cxp = coef * (rx * yp / ry), cyp = coef * (-(ry * xp / rx));
 				const float32 cx = cxp + (x1 + x2) * 0.5f, cy = cyp + (y1 + y2) * 0.5f;
@@ -341,9 +341,9 @@ namespace nkentseu {
 				const float32 a2 = math::NkAtan2((-yp - cyp) / ry, (-xp - cxp) / rx);
 				float32 d = a2 - a1;
 				const float32 pi = 3.14159265f;
-				if (!sens && d > 0.f)
+				if (!orientation && d > 0.f)
 					d -= 2.f * pi;
-				else if (sens && d < 0.f)
+				else if (orientation && d < 0.f)
 					d += 2.f * pi;
 				nk_int32 segs = static_cast<nk_int32>(math::NkFabs(d) / (pi / 12.f)) + 1;
 				if (segs < 4)
@@ -354,7 +354,7 @@ namespace nkentseu {
 				}
 			}
 
-			void Cubique(NkPlanTrace &tr, float32 x0, float32 y0, float32 x1, float32 y1, float32 x2, float32 y2, float32 x3, float32 y3) {
+			void Cubic(NkPlanTrace &tr, float32 x0, float32 y0, float32 x1, float32 y1, float32 x2, float32 y2, float32 x3, float32 y3) {
 				for (nk_int32 i = 1; i <= 10; ++i) {
 					const float32 t = static_cast<float32>(i) / 10.f, u = 1.f - t;
 					tr.Point(u * u * u * x0 + 3.f * u * u * t * x1 + 3.f * u * t * t * x2 + t * t * t * x3,
@@ -362,7 +362,7 @@ namespace nkentseu {
 				}
 			}
 
-			void Chemin(NkPlanTrace &tr, const char *p) {
+			void Path(NkPlanTrace &tr, const char *p) {
 				char cmd = 0;
 				float32 cx = 0.f, cy = 0.f, sx = 0.f, sy = 0.f, ctlx = 0.f, ctly = 0.f;
 				bool ctl = false;
@@ -379,9 +379,9 @@ namespace nkentseu {
 					switch (cmd) {
 						case 'M':
 						case 'm':
-							if (!Nombre(p, a) || !Nombre(p, b))
+							if (!Count(p, a) || !Count(p, b))
 								return;
-							tr.Fin(false);
+							tr.End(false);
 							cx = sx = bx + a;
 							cy = sy = by + b;
 							tr.Point(cx, cy);
@@ -390,7 +390,7 @@ namespace nkentseu {
 							break;
 						case 'L':
 						case 'l':
-							if (!Nombre(p, a) || !Nombre(p, b))
+							if (!Count(p, a) || !Count(p, b))
 								return;
 							cx = bx + a;
 							cy = by + b;
@@ -399,7 +399,7 @@ namespace nkentseu {
 							break;
 						case 'H':
 						case 'h':
-							if (!Nombre(p, a))
+							if (!Count(p, a))
 								return;
 							cx = bx + a;
 							tr.Point(cx, cy);
@@ -407,7 +407,7 @@ namespace nkentseu {
 							break;
 						case 'V':
 						case 'v':
-							if (!Nombre(p, a))
+							if (!Count(p, a))
 								return;
 							cy = by + a;
 							tr.Point(cx, cy);
@@ -415,7 +415,7 @@ namespace nkentseu {
 							break;
 						case 'Z':
 						case 'z':
-							tr.Fin(true);
+							tr.End(true);
 							cx = sx;
 							cy = sy;
 							tr.Point(cx, cy);
@@ -424,7 +424,7 @@ namespace nkentseu {
 							break;
 						case 'A':
 						case 'a':
-							if (!Nombre(p, a) || !Nombre(p, b) || !Nombre(p, c) || !Nombre(p, d) || !Nombre(p, e) || !Nombre(p, f) || !Nombre(p, g))
+							if (!Count(p, a) || !Count(p, b) || !Count(p, c) || !Count(p, d) || !Count(p, e) || !Count(p, f) || !Count(p, g))
 								return;
 							Arc(tr, cx, cy, a, b, d > 0.5f, e > 0.5f, bx + f, by + g);
 							cx = bx + f;
@@ -433,9 +433,9 @@ namespace nkentseu {
 							break;
 						case 'C':
 						case 'c':
-							if (!Nombre(p, a) || !Nombre(p, b) || !Nombre(p, c) || !Nombre(p, d) || !Nombre(p, e) || !Nombre(p, f))
+							if (!Count(p, a) || !Count(p, b) || !Count(p, c) || !Count(p, d) || !Count(p, e) || !Count(p, f))
 								return;
-							Cubique(tr, cx, cy, bx + a, by + b, bx + c, by + d, bx + e, by + f);
+							Cubic(tr, cx, cy, bx + a, by + b, bx + c, by + d, bx + e, by + f);
 							ctlx = bx + c;
 							ctly = by + d;
 							ctl = true;
@@ -444,10 +444,10 @@ namespace nkentseu {
 							break;
 						case 'S':
 						case 's': {
-							if (!Nombre(p, c) || !Nombre(p, d) || !Nombre(p, e) || !Nombre(p, f))
+							if (!Count(p, c) || !Count(p, d) || !Count(p, e) || !Count(p, f))
 								return;
 							const float32 x1 = ctl ? 2.f * cx - ctlx : cx, y1 = ctl ? 2.f * cy - ctly : cy;
-							Cubique(tr, cx, cy, x1, y1, bx + c, by + d, bx + e, by + f);
+							Cubic(tr, cx, cy, x1, y1, bx + c, by + d, bx + e, by + f);
 							ctlx = bx + c;
 							ctly = by + d;
 							ctl = true;
@@ -456,44 +456,44 @@ namespace nkentseu {
 							break;
 						}
 						case 'R': {
-							if (!Nombre(p, a) || !Nombre(p, b) || !Nombre(p, c) || !Nombre(p, d) || !Nombre(p, e))
+							if (!Count(p, a) || !Count(p, b) || !Count(p, c) || !Count(p, d) || !Count(p, e))
 								return;
-							tr.Fin(false);
+							tr.End(false);
 							const float32 h = tr.t * 0.5f;
 							tr.dl->AddRect(NkRect{tr.ox + a * tr.k - h, tr.oy + b * tr.k - h, c * tr.k + tr.t, d * tr.k + tr.t}, tr.c, tr.t, e * tr.k + h);
 							break;
 						}
 						case 'O':
-							if (!Nombre(p, a) || !Nombre(p, b) || !Nombre(p, c))
+							if (!Count(p, a) || !Count(p, b) || !Count(p, c))
 								return;
-							tr.Fin(false);
+							tr.End(false);
 							tr.dl->AddCircle(NkVec2{tr.ox + a * tr.k, tr.oy + b * tr.k}, c * tr.k, tr.c, tr.t);
 							break;
 						default:
 							return; // commande inconnue : on s'arrête là plutôt que de boucler
 					}
 				}
-				tr.Fin(false);
+				tr.End(false);
 			}
 		} // namespace
 
-		bool NkPlanIcone(nkgui::NkGuiDrawList &dl, const char *nom, const NkRect &boite, const NkColor &c, float32 trait) noexcept {
-			if (!nom)
+		bool NkPlanIcon(nkgui::NkGuiDrawList &dl, const char *name, const NkRect &box, const NkColor &c, float32 stroke) noexcept {
+			if (!name)
 				return false;
-			for (const NkPlanIconeDef &d : kIcones) {
+			for (const NkPlanIconDef &d : kIcons) {
 				nk_size i = 0;
-				while (d.nom[i] && d.nom[i] == nom[i])
+				while (d.name[i] && d.name[i] == name[i])
 					++i;
-				if (d.nom[i] != nom[i])
+				if (d.name[i] != name[i])
 					continue;
 				NkPlanTrace tr;
 				tr.dl = &dl;
 				tr.c = c;
-				tr.t = trait;
-				tr.k = boite.w / 24.f;
-				tr.ox = boite.x;
-				tr.oy = boite.y;
-				Chemin(tr, d.chemin);
+				tr.t = stroke;
+				tr.k = box.w / 24.f;
+				tr.ox = box.x;
+				tr.oy = box.y;
+				Path(tr, d.path);
 				return true;
 			}
 			return false;
@@ -501,225 +501,225 @@ namespace nkentseu {
 
 		// ── LES COMPOSANTS ────────────────────────────────────────────────────────────────────────────────────────
 		namespace {
-			NkColor Survol(const NkPlanPalette &p, const NkColor &fond, bool survol, bool tenu) {
-				if (tenu)
-					return NkPlanMelange(fond, NkColor{0, 0, 0, fond.a}, 0.06f);
-				if (survol)
-					return NkPlanMelange(fond, p.claire ? NkColor{0, 0, 0, fond.a} : NkColor{255, 255, 255, fond.a}, 0.06f);
-				return fond;
+			NkColor Hover(const NkPlanPalette &p, const NkColor &background, bool hover, bool held) {
+				if (held)
+					return NkPlanBlend(background, NkColor{0, 0, 0, background.a}, 0.06f);
+				if (hover)
+					return NkPlanBlend(background, p.light ? NkColor{0, 0, 0, background.a} : NkColor{255, 255, 255, background.a}, 0.06f);
+				return background;
 			}
 		} // namespace
 
-		bool NkPlanZone(NkPlanSocle &s, const char *id, const NkRect &r, bool *survol) noexcept {
-			bool hov = false, tenu = false;
-			const bool clic = s.ui->ButtonBehavior(s.ui->GetId(id), r, nkgui::NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &tenu);
-			if (survol)
-				*survol = hov;
-			s.Cible(id, r);
-			return clic;
+		bool NkPlanZone(NkPlanBase &s, const char *id, const NkRect &r, bool *hover) noexcept {
+			bool hov = false, held = false;
+			const bool click = s.ui->ButtonBehavior(s.ui->GetId(id), r, nkgui::NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held);
+			if (hover)
+				*hover = hov;
+			s.Target(id, r);
+			return click;
 		}
 
-		float32 NkPlanBoutonLargeur(const char *libelle, bool icone) noexcept {
-			const float32 w = (libelle && *libelle) ? NkPlanTexteLargeur(NkPlanTypo::NK_PlanTypo_Libelle, libelle) : 0.f;
-			return NkPlanEspace::E3 * 2.f + w + (icone ? (w > 0.f ? 16.f + NkPlanEspace::E2 : 16.f) : 0.f);
+		float32 NkPlanButtonWidth(const char *label, bool icon) noexcept {
+			const float32 w = (label && *label) ? NkPlanTextWidth(NkPlanTextStyle::NK_PlanTextStyle_Label, label) : 0.f;
+			return NkPlanSpace::E3 * 2.f + w + (icon ? (w > 0.f ? 16.f + NkPlanSpace::E2 : 16.f) : 0.f);
 		}
 
-		bool NkPlanBouton(NkPlanSocle &s, const char *id, const NkRect &r, const char *libelle, NkPlanGenre g, const char *icone, bool actif) noexcept {
+		bool NkPlanButton(NkPlanBase &s, const char *id, const NkRect &r, const char *label, NkPlanKind g, const char *icon, bool active) noexcept {
 			const NkPlanPalette &p = *s.p;
-			bool hov = false, tenu = false, clic = false;
-			if (actif)
-				clic = s.ui->ButtonBehavior(s.ui->GetId(id), r, nkgui::NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &tenu);
-			s.Cible(id, r);
+			bool hov = false, held = false, click = false;
+			if (active)
+				click = s.ui->ButtonBehavior(s.ui->GetId(id), r, nkgui::NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held);
+			s.Target(id, r);
 			nkgui::NkGuiDrawList &dl = s.DL();
-			NkColor texte = p.texte;
+			NkColor text = p.text;
 			switch (g) {
-				case NkPlanGenre::NK_PlanGenre_Primaire:
-					dl.AddRectFilled(r, Survol(p, actif ? p.accent : p.eleve, hov, tenu), NkPlanRayon::Md);
-					texte = actif ? p.surAccent : p.inactif;
+				case NkPlanKind::NK_PlanKind_Primary:
+					dl.AddRectFilled(r, Hover(p, active ? p.accent : p.eleve, hov, held), NkPlanRadius::Md);
+					text = active ? p.surAccent : p.inactive;
 					break;
-				case NkPlanGenre::NK_PlanGenre_Secondaire:
-					dl.AddRectFilled(r, Survol(p, p.eleve, hov, tenu), NkPlanRayon::Md);
-					dl.AddRect(r, p.bord, 1.f, NkPlanRayon::Md);
+				case NkPlanKind::NK_PlanKind_Secondary:
+					dl.AddRectFilled(r, Hover(p, p.eleve, hov, held), NkPlanRadius::Md);
+					dl.AddRect(r, p.edge, 1.f, NkPlanRadius::Md);
 					break;
-				case NkPlanGenre::NK_PlanGenre_Discret:
+				case NkPlanKind::NK_PlanKind_Subtle:
 					if (hov)
-						dl.AddRectFilled(r, p.neutreDoux, NkPlanRayon::Md);
+						dl.AddRectFilled(r, p.softNeutral, NkPlanRadius::Md);
 					break;
-				case NkPlanGenre::NK_PlanGenre_Danger:
+				case NkPlanKind::NK_PlanKind_Danger:
 					if (hov)
-						dl.AddRectFilled(r, p.erreurDoux, NkPlanRayon::Md);
-					dl.AddRect(r, NkPlanAlpha(p.erreur, 115), 1.f, NkPlanRayon::Md);
-					texte = p.erreur;
+						dl.AddRectFilled(r, p.softError, NkPlanRadius::Md);
+					dl.AddRect(r, NkPlanAlpha(p.error, 115), 1.f, NkPlanRadius::Md);
+					text = p.error;
 					break;
 			}
-			if (!actif && g != NkPlanGenre::NK_PlanGenre_Primaire)
-				texte = p.inactif;
-			const bool aTexte = libelle && *libelle;
-			const float32 wt = aTexte ? NkPlanTexteLargeur(NkPlanTypo::NK_PlanTypo_Libelle, libelle) : 0.f;
-			const float32 wi = icone ? 16.f : 0.f;
-			const float32 ecart = (icone && aTexte) ? NkPlanEspace::E2 : 0.f;
-			float32 x = r.x + (r.w - (wt + wi + ecart)) * 0.5f;
-			if (icone) {
-				NkPlanIcone(dl, icone, NkRect{math::NkFloor(x + 0.5f), math::NkFloor(r.y + (r.h - 16.f) * 0.5f + 0.5f), 16.f, 16.f}, texte);
-				x += wi + ecart;
+			if (!active && g != NkPlanKind::NK_PlanKind_Primary)
+				text = p.inactive;
+			const bool hasText = label && *label;
+			const float32 wt = hasText ? NkPlanTextWidth(NkPlanTextStyle::NK_PlanTextStyle_Label, label) : 0.f;
+			const float32 wi = icon ? 16.f : 0.f;
+			const float32 gap = (icon && hasText) ? NkPlanSpace::E2 : 0.f;
+			float32 x = r.x + (r.w - (wt + wi + gap)) * 0.5f;
+			if (icon) {
+				NkPlanIcon(dl, icon, NkRect{math::NkFloor(x + 0.5f), math::NkFloor(r.y + (r.h - 16.f) * 0.5f + 0.5f), 16.f, 16.f}, text);
+				x += wi + gap;
 			}
-			if (aTexte)
-				NkPlanTexte(dl, NkPlanTypo::NK_PlanTypo_Libelle, x, r.y + (r.h - 20.f) * 0.5f, libelle, texte, 0, r.w - NkPlanEspace::E3);
-			return clic;
+			if (hasText)
+				NkPlanText(dl, NkPlanTextStyle::NK_PlanTextStyle_Label, x, r.y + (r.h - 20.f) * 0.5f, label, text, 0, r.w - NkPlanSpace::E3);
+			return click;
 		}
 
-		bool NkPlanBoutonIcone(NkPlanSocle &s, const char *id, const NkRect &r, const char *icone, bool choisi, float32 tailleIcone) noexcept {
+		bool NkPlanButtonIcon(NkPlanBase &s, const char *id, const NkRect &r, const char *icon, bool chosen, float32 iconSize) noexcept {
 			const NkPlanPalette &p = *s.p;
-			bool hov = false, tenu = false;
-			const bool clic = s.ui->ButtonBehavior(s.ui->GetId(id), r, nkgui::NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &tenu);
-			s.Cible(id, r);
+			bool hov = false, held = false;
+			const bool click = s.ui->ButtonBehavior(s.ui->GetId(id), r, nkgui::NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held);
+			s.Target(id, r);
 			nkgui::NkGuiDrawList &dl = s.DL();
-			if (choisi) {
-				dl.AddRectFilled(r, p.accentDoux, NkPlanRayon::Lg - 2.f);
-				dl.AddRect(r, p.accent, 1.f, NkPlanRayon::Lg - 2.f);
+			if (chosen) {
+				dl.AddRectFilled(r, p.softAccent, NkPlanRadius::Lg - 2.f);
+				dl.AddRect(r, p.accent, 1.f, NkPlanRadius::Lg - 2.f);
 			} else if (hov) {
-				dl.AddRectFilled(r, p.neutreDoux, NkPlanRayon::Lg - 2.f);
+				dl.AddRectFilled(r, p.softNeutral, NkPlanRadius::Lg - 2.f);
 			}
-			const NkColor c = choisi ? p.accentTexte : (hov ? p.texte : p.discret);
-			NkPlanIcone(dl, icone, NkRect{math::NkFloor(r.x + (r.w - tailleIcone) * 0.5f + 0.5f), math::NkFloor(r.y + (r.h - tailleIcone) * 0.5f + 0.5f), tailleIcone, tailleIcone}, c);
-			return clic;
+			const NkColor c = chosen ? p.accentText : (hov ? p.text : p.subtle);
+			NkPlanIcon(dl, icon, NkRect{math::NkFloor(r.x + (r.w - iconSize) * 0.5f + 0.5f), math::NkFloor(r.y + (r.h - iconSize) * 0.5f + 0.5f), iconSize, iconSize}, c);
+			return click;
 		}
 
-		float32 NkPlanPastilleLargeur(const char *mot, bool point) noexcept {
-			return NkPlanEspace::E2 * 2.f + (point ? 8.f + 6.f : 0.f) + NkPlanTexteLargeur(NkPlanTypo::NK_PlanTypo_Legende, mot);
+		float32 NkPlanBadgeWidth(const char *word, bool point) noexcept {
+			return NkPlanSpace::E2 * 2.f + (point ? 8.f + 6.f : 0.f) + NkPlanTextWidth(NkPlanTextStyle::NK_PlanTextStyle_Caption, word);
 		}
 
-		float32 NkPlanPastille(NkPlanSocle &s, float32 x, float32 y, NkPlanTon ton, const char *mot, bool point) noexcept {
+		float32 NkPlanBadge(NkPlanBase &s, float32 x, float32 y, NkPlanTone tone, const char *word, bool point) noexcept {
 			const NkPlanPalette &p = *s.p;
-			NkColor fg = p.discret, bg = p.neutreDoux;
-			switch (ton) {
-				case NkPlanTon::NK_PlanTon_Info:
+			NkColor fg = p.subtle, bg = p.softNeutral;
+			switch (tone) {
+				case NkPlanTone::NK_PlanTone_Info:
 					fg = p.info;
-					bg = p.infoDoux;
+					bg = p.softInfo;
 					break;
-				case NkPlanTon::NK_PlanTon_Ok:
+				case NkPlanTone::NK_PlanTone_Ok:
 					fg = p.ok;
-					bg = p.okDoux;
+					bg = p.okSoft;
 					break;
-				case NkPlanTon::NK_PlanTon_Attention:
+				case NkPlanTone::NK_PlanTone_Attention:
 					fg = p.attention;
-					bg = p.attentionDoux;
+					bg = p.softAttention;
 					break;
-				case NkPlanTon::NK_PlanTon_Erreur:
-					fg = p.erreur;
-					bg = p.erreurDoux;
+				case NkPlanTone::NK_PlanTone_Error:
+					fg = p.error;
+					bg = p.softError;
 					break;
-				case NkPlanTon::NK_PlanTon_Ia:
+				case NkPlanTone::NK_PlanTone_Ai:
 					fg = p.ia;
-					bg = p.iaDoux;
+					bg = p.aiSoft;
 					break;
 				default:
 					break;
 			}
-			const float32 w = NkPlanPastilleLargeur(mot, point);
+			const float32 w = NkPlanBadgeWidth(word, point);
 			nkgui::NkGuiDrawList &dl = s.DL();
-			dl.AddRectFilled(NkRect{x, y, w, 22.f}, bg, NkPlanRayon::Sm);
-			float32 tx = x + NkPlanEspace::E2;
+			dl.AddRectFilled(NkRect{x, y, w, 22.f}, bg, NkPlanRadius::Sm);
+			float32 tx = x + NkPlanSpace::E2;
 			if (point) {
 				dl.AddCircleFilled(NkVec2{tx + 4.f, y + 11.f}, 4.f, fg);
 				tx += 14.f;
 			}
-			NkPlanTexte(dl, NkPlanTypo::NK_PlanTypo_Legende, tx, y + 3.f, mot, fg);
+			NkPlanText(dl, NkPlanTextStyle::NK_PlanTextStyle_Caption, tx, y + 3.f, word, fg);
 			return w;
 		}
 
-		bool NkPlanSegment(NkPlanSocle &s, const char *id, const NkRect &r, const char *const *options, nk_int32 n, nk_int32 &choisi) noexcept {
+		bool NkPlanSegment(NkPlanBase &s, const char *id, const NkRect &r, const char *const *options, nk_int32 n, nk_int32 &chosen) noexcept {
 			if (n <= 0)
 				return false;
 			const NkPlanPalette &p = *s.p;
 			nkgui::NkGuiDrawList &dl = s.DL();
-			dl.AddRectFilled(r, p.claire ? p.eleve : p.saisie, NkPlanRayon::Md);
-			if (!p.claire)
-				dl.AddRect(r, p.bord, 1.f, NkPlanRayon::Md);
+			dl.AddRectFilled(r, p.light ? p.eleve : p.input, NkPlanRadius::Md);
+			if (!p.light)
+				dl.AddRect(r, p.edge, 1.f, NkPlanRadius::Md);
 			const float32 w = (r.w - 4.f - 2.f * static_cast<float32>(n - 1)) / static_cast<float32>(n);
 			bool change = false;
 			for (nk_int32 k = 0; k < n; ++k) {
 				const NkRect o{r.x + 2.f + static_cast<float32>(k) * (w + 2.f), r.y + 2.f, w, r.h - 4.f};
-				const NkString nom = NkString::Format("%s.%d", id, static_cast<int>(k));
+				const NkString name = NkString::Format("%s.%d", id, static_cast<int>(k));
 				bool hov = false;
-				if (NkPlanZone(s, nom.CStr(), o, &hov) && choisi != k) {
-					choisi = k;
+				if (NkPlanZone(s, name.CStr(), o, &hov) && chosen != k) {
+					chosen = k;
 					change = true;
 				}
-				if (k == choisi) {
-					dl.AddRectFilled(o, p.claire ? p.carte : p.eleve, NkPlanRayon::Sm);
-					dl.AddRect(o, p.bord, 1.f, NkPlanRayon::Sm);
+				if (k == chosen) {
+					dl.AddRectFilled(o, p.light ? p.card : p.eleve, NkPlanRadius::Sm);
+					dl.AddRect(o, p.edge, 1.f, NkPlanRadius::Sm);
 				}
-				NkPlanTexte(dl, NkPlanTypo::NK_PlanTypo_PetitMoyen, o.x + o.w * 0.5f, o.y + (o.h - 18.f) * 0.5f, options[k],
-							k == choisi ? p.texte : (hov ? p.texte : p.discret), 1, o.w - 4.f);
+				NkPlanText(dl, NkPlanTextStyle::NK_PlanTextStyle_SmallMedium, o.x + o.w * 0.5f, o.y + (o.h - 18.f) * 0.5f, options[k],
+							k == chosen ? p.text : (hov ? p.text : p.subtle), 1, o.w - 4.f);
 			}
 			return change;
 		}
 
-		float32 NkPlanPuceLargeur(const char *mot) noexcept {
-			return NkPlanEspace::E3 * 2.f + NkPlanTexteLargeur(NkPlanTypo::NK_PlanTypo_PetitMoyen, mot);
+		float32 NkPlanChipWidth(const char *word) noexcept {
+			return NkPlanSpace::E3 * 2.f + NkPlanTextWidth(NkPlanTextStyle::NK_PlanTextStyle_SmallMedium, word);
 		}
 
-		bool NkPlanPuce(NkPlanSocle &s, const char *id, float32 x, float32 y, const char *mot, bool choisie, float32 *largeur) noexcept {
+		bool NkPlanChip(NkPlanBase &s, const char *id, float32 x, float32 y, const char *word, bool chosen, float32 *width) noexcept {
 			const NkPlanPalette &p = *s.p;
-			const float32 w = NkPlanPuceLargeur(mot);
-			if (largeur)
-				*largeur = w;
+			const float32 w = NkPlanChipWidth(word);
+			if (width)
+				*width = w;
 			const NkRect r{x, y, w, 28.f};
 			bool hov = false;
-			const bool clic = NkPlanZone(s, id, r, &hov);
+			const bool click = NkPlanZone(s, id, r, &hov);
 			nkgui::NkGuiDrawList &dl = s.DL();
-			if (choisie) {
-				dl.AddRectFilled(r, p.accentDoux, 14.f);
+			if (chosen) {
+				dl.AddRectFilled(r, p.softAccent, 14.f);
 			} else {
 				if (hov)
-					dl.AddRectFilled(r, p.neutreDoux, 14.f);
-				dl.AddRect(r, p.bord, 1.f, 14.f);
+					dl.AddRectFilled(r, p.softNeutral, 14.f);
+				dl.AddRect(r, p.edge, 1.f, 14.f);
 			}
-			NkPlanTexte(dl, NkPlanTypo::NK_PlanTypo_PetitMoyen, x + NkPlanEspace::E3, y + 5.f, mot, choisie ? p.accentTexte : p.discret);
-			return clic;
+			NkPlanText(dl, NkPlanTextStyle::NK_PlanTextStyle_SmallMedium, x + NkPlanSpace::E3, y + 5.f, word, chosen ? p.accentText : p.subtle);
+			return click;
 		}
 
-		void NkPlanCarte(NkPlanSocle &s, const NkRect &r, float32 rayon) noexcept {
+		void NkPlanCard(NkPlanBase &s, const NkRect &r, float32 radius) noexcept {
 			nkgui::NkGuiDrawList &dl = s.DL();
-			dl.AddRectFilled(r, s.p->carte, rayon);
-			dl.AddRect(r, s.p->bord, 1.f, rayon);
+			dl.AddRectFilled(r, s.p->card, radius);
+			dl.AddRect(r, s.p->edge, 1.f, radius);
 		}
 
-		void NkPlanFlottant(NkPlanSocle &s, const NkRect &r, float32 rayon) noexcept {
+		void NkPlanFloatingPanel(NkPlanBase &s, const NkRect &r, float32 radius) noexcept {
 			nkgui::NkGuiDrawList &dl = s.DL();
 			// l'ombre : trois voiles qui s'élargissent vers le bas (une ombre seulement pour ce qui flotte, SOCLE § 5)
-			const nk_uint8 a = s.p->claire ? 10 : 28;
+			const nk_uint8 a = s.p->light ? 10 : 28;
 			for (int i = 3; i >= 1; --i) {
 				const float32 e = static_cast<float32>(i) * 3.f;
-				dl.AddRectFilled(NkRect{r.x - e * 0.5f, r.y + e * 0.6f, r.w + e, r.h + e * 0.6f}, NkColor{0, 0, 0, a}, rayon + e * 0.5f);
+				dl.AddRectFilled(NkRect{r.x - e * 0.5f, r.y + e * 0.6f, r.w + e, r.h + e * 0.6f}, NkColor{0, 0, 0, a}, radius + e * 0.5f);
 			}
-			dl.AddRectFilled(r, s.p->claire ? s.p->carte : s.p->panneau, rayon);
-			dl.AddRect(r, s.p->bord, 1.f, rayon);
+			dl.AddRectFilled(r, s.p->light ? s.p->card : s.p->panneau, radius);
+			dl.AddRect(r, s.p->edge, 1.f, radius);
 		}
 
-		void NkPlanBulle(NkPlanSocle &s, float32 x, float32 y, const char *texte, const char *touche) noexcept {
+		void NkPlanBulle(NkPlanBase &s, float32 x, float32 y, const char *text, const char *key) noexcept {
 			nkgui::NkGuiDrawList &dl = s.DL();
-			const float32 wt = NkPlanTexteLargeur(NkPlanTypo::NK_PlanTypo_Legende, texte);
-			const float32 wk = touche ? NkPlanTexteLargeur(NkPlanTypo::NK_PlanTypo_Legende, touche) + 12.f : 0.f;
-			const float32 w = NkPlanEspace::E2 * 2.f + wt + (touche ? NkPlanEspace::E2 + wk : 0.f);
+			const float32 wt = NkPlanTextWidth(NkPlanTextStyle::NK_PlanTextStyle_Caption, text);
+			const float32 wk = key ? NkPlanTextWidth(NkPlanTextStyle::NK_PlanTextStyle_Caption, key) + 12.f : 0.f;
+			const float32 w = NkPlanSpace::E2 * 2.f + wt + (key ? NkPlanSpace::E2 + wk : 0.f);
 			const NkRect r{x, y, w, 28.f};
-			dl.AddRectFilled(NkRect{r.x, r.y + 2.f, r.w, r.h}, NkColor{0, 0, 0, 40}, NkPlanRayon::Md);
-			dl.AddRectFilled(r, NkColor{43, 43, 43, 245}, NkPlanRayon::Md);
-			NkPlanTexte(dl, NkPlanTypo::NK_PlanTypo_Legende, x + NkPlanEspace::E2, y + 6.f, texte, NkColor{255, 255, 255, 255});
-			if (touche) {
-				const NkRect k{x + NkPlanEspace::E2 + wt + NkPlanEspace::E2, y + 5.f, wk, 18.f};
-				dl.AddRectFilled(k, NkColor{255, 255, 255, 36}, NkPlanRayon::Sm);
-				NkPlanTexte(dl, NkPlanTypo::NK_PlanTypo_Legende, k.x + k.w * 0.5f, y + 6.f, touche, NkColor{255, 255, 255, 255}, 1);
+			dl.AddRectFilled(NkRect{r.x, r.y + 2.f, r.w, r.h}, NkColor{0, 0, 0, 40}, NkPlanRadius::Md);
+			dl.AddRectFilled(r, NkColor{43, 43, 43, 245}, NkPlanRadius::Md);
+			NkPlanText(dl, NkPlanTextStyle::NK_PlanTextStyle_Caption, x + NkPlanSpace::E2, y + 6.f, text, NkColor{255, 255, 255, 255});
+			if (key) {
+				const NkRect k{x + NkPlanSpace::E2 + wt + NkPlanSpace::E2, y + 5.f, wk, 18.f};
+				dl.AddRectFilled(k, NkColor{255, 255, 255, 36}, NkPlanRadius::Sm);
+				NkPlanText(dl, NkPlanTextStyle::NK_PlanTextStyle_Caption, k.x + k.w * 0.5f, y + 6.f, key, NkColor{255, 255, 255, 255}, 1);
 			}
 		}
 
-		void NkPlanFiletH(NkPlanSocle &s, float32 x, float32 y, float32 w) noexcept {
-			s.DL().AddRectFilled(NkRect{x, y, w, 1.f}, s.p->bord);
+		void NkPlanRuleH(NkPlanBase &s, float32 x, float32 y, float32 w) noexcept {
+			s.DL().AddRectFilled(NkRect{x, y, w, 1.f}, s.p->edge);
 		}
 
-		void NkPlanFiletV(NkPlanSocle &s, float32 x, float32 y, float32 h) noexcept {
-			s.DL().AddRectFilled(NkRect{x, y, 1.f, h}, s.p->bord);
+		void NkPlanRuleV(NkPlanBase &s, float32 x, float32 y, float32 h) noexcept {
+			s.DL().AddRectFilled(NkRect{x, y, 1.f, h}, s.p->edge);
 		}
 
 	} // namespace planapp

@@ -115,7 +115,7 @@ namespace nkentseu {
 			 * @return La graisse de la coupe active, 400 si aucune n'est active.
 			 */
 			int32 ActiveWeight() const noexcept override {
-				return (mActive >= 0 && mActive < mNbFaces) ? mFaces[mActive].weight : 400;
+				return (mActive >= 0 && mActive < mFaceCount) ? mFaces[mActive].weight : 400;
 			}
 
 			/**
@@ -148,7 +148,7 @@ namespace nkentseu {
 			};
 
 			Face mFaces[kMaxFaces];
-			int32 mNbFaces = 0;
+			int32 mFaceCount = 0;
 			int32 mActive = -1;
 			int32 mWeight = 400;
 

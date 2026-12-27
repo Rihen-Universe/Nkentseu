@@ -436,8 +436,8 @@ namespace nkentseu::converse {
 			 * @note Explication longue : Docs/reference/fr/NKConverse/NkConverseBackendClaude.md.
 			 */
 			bool IsAvailable() const override {
-				NkString ignore;
-				return NkClaudeDiagnostic(account, ignore) == NkClaudeState::NK_ClaudeState_Ready;
+				NkString ignored;
+				return NkClaudeDiagnostic(account, ignored) == NkClaudeState::NK_ClaudeState_Ready;
 			}
 
 			const char *Name() const override {

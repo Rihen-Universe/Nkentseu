@@ -214,7 +214,7 @@ namespace nkentseu {
 			}
 			// Deux lissages legers (les sommets de surface nets font des marches).
 			out.BuildTopology();
-			for (int32 passe = 0; passe < 2; ++passe) {
+			for (int32 pass = 0; pass < 2; ++pass) {
 				NkVector<NkVec3f> smooth = out.positions;
 				for (uint32 r = 0; r < (uint32)out.welded.Size(); ++r) {
 					const uint32 a = out.adjStart[r], z = out.adjStart[r + 1];

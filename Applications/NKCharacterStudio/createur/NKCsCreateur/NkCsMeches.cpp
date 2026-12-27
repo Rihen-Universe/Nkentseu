@@ -287,7 +287,7 @@ namespace nkentseu {
 				if (Egal(cle, "nattes_avant") || Egal(cle, "entree_meches")) {
 					const char *v = j[1];
 					const bool nattes = Egal(cle, "nattes_avant");
-					uint32 &o = nattes ? c.nattesAvant : c.entreeMeches;
+					uint32 &o = nattes ? c.braidsBefore : c.strandsInput;
 					if (Egal(v, nattes ? "devant" : "commun") || Egal(v, "0"))
 						o = 0u;
 					else if (Egal(v, nattes ? "derriere" : "proche") || Egal(v, "1"))
@@ -353,8 +353,8 @@ namespace nkentseu {
 				else if (Egal(cle, "graine")) c.graine = e;
 				else if (Egal(cle, "nattes")) c.nattes = e;
 				else if (Egal(cle, "natte_type")) c.natteType = e;
-				else if (Egal(cle, "largeur_natte")) c.largeurNatte = f;
-				else if (Egal(cle, "pas_natte")) c.pasNatte = f;
+				else if (Egal(cle, "largeur_natte")) c.braidWidth = f;
+				else if (Egal(cle, "pas_natte")) c.braidStep = f;
 				else if (Egal(cle, "affinement_natte")) c.affinementNatte = f;
 				else if (Egal(cle, "queue_natte")) c.queueNatte = f;
 				else {
@@ -416,7 +416,7 @@ namespace nkentseu {
 		// =============================================================================================================
 		// (24/12) le coeur de --meches, separe de la lecture et de l'ecriture des fichiers pour que la fenetre du studio
 		// l'appelle sur le corps qu'elle vient de construire (le code de la chaine n'a pas change)
-		bool NkCsPousserMeches(NkCsMaillage &m, const NkCsCoiffure &k, NkCsMechesCalculees &out, char *pq, uint32 cap,
+		bool NkCsPushStrands(NkCsMaillage &m, const NkCsCoiffure &k, NkCsMechesCalculees &out, char *pq, uint32 cap,
 							   NkCsNattesInfo *nattes) {
 			Crane c;
 			if (!RepereCrane(m, c)) {
@@ -488,16 +488,16 @@ namespace nkentseu {
 
 			// ---- (25/12, lot 3) les nattes : les racines sont tressees (NkCsNattes.cpp) au lieu des guides et des boucles
 			if (k.nattes > 0u) {
-				NkCsNattesReglages rg;
-				rg.nombre = k.nattes;
+				NkCsBraidSettings rg;
+				rg.count = k.nattes;
 				rg.type = k.natteType;
-				rg.largeur = k.largeurNatte;
-				rg.pas = k.pasNatte;
+				rg.width = k.braidWidth;
+				rg.step = k.braidStep;
 				rg.affinement = k.affinementNatte;
 				rg.queue = k.queueNatte;
-				rg.avantDerriere = k.nattesAvant == 1u;
-				rg.entreeProche = k.entreeMeches == 1u;
-				NkCsRepereCrane rc;
+				rg.frontBack = k.braidsBefore == 1u;
+				rg.nearestEntry = k.strandsInput == 1u;
+				NkCsSkullFrame rc;
 				rc.cx = c.cx;
 				rc.cz = c.cz;
 				rc.ax = c.ax;
@@ -869,7 +869,7 @@ namespace nkentseu {
 			NkCsMechesCalculees r;
 			NkCsNattesInfo nattes;
 			char pq[256] = {0};
-			if (!NkCsPousserMeches(m, k, r, pq, sizeof(pq), &nattes)) {
+			if (!NkCsPushStrands(m, k, r, pq, sizeof(pq), &nattes)) {
 				NkPrintfOutput("[meches] ECHEC : %s : %s\n", corps, pq);
 				return 2;
 			}
@@ -889,20 +889,20 @@ namespace nkentseu {
 				return 2;
 			}
 			// (25/12, lot 3) les nattes a cote : <sortie sans .nkmeches>_nattes.txt
-			if (nattes.nombre > 0u) {
-				char chemin[600];
+			if (nattes.count > 0u) {
+				char path[600];
 				usize l = 0u;
-				while (sortie[l] && l + 1u < sizeof(chemin)) {
-					chemin[l] = sortie[l];
+				while (sortie[l] && l + 1u < sizeof(path)) {
+					path[l] = sortie[l];
 					++l;
 				}
-				chemin[l] = 0;
-				if (l > 9u && Egal(chemin + l - 9u, ".nkmeches"))
-					chemin[l - 9u] = 0;
-				char complet[640];
-				NkSnprintf(complet, sizeof(complet), "%s_nattes.txt", chemin);
-				if (!NkCsEcrireNattes(complet, nattes)) {
-					NkPrintfOutput("[meches] ECHEC : %s non ecrit\n", complet);
+				path[l] = 0;
+				if (l > 9u && Egal(path + l - 9u, ".nkmeches"))
+					path[l - 9u] = 0;
+				char fullCommand[640];
+				NkSnprintf(fullCommand, sizeof(fullCommand), "%s_nattes.txt", path);
+				if (!NkCsWriteBraids(fullCommand, nattes)) {
+					NkPrintfOutput("[meches] ECHEC : %s non ecrit\n", fullCommand);
 					return 2;
 				}
 			}

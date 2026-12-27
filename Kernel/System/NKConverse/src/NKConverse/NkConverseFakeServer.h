@@ -80,7 +80,7 @@ namespace nkentseu::converse {
 					/// (24/12/2026, nkagency-37) LA LIMITE DU SERVICE : les `limite` prochaines conversations de CE modele sont
 					/// refusees en 429 (« rate_limit_error »), comme un vrai service au bout de son quota ; 0 : jamais (le defaut,
 					/// celui d'avant), 0xFFFFFFFF : toujours. Les requetes refusees sont comptees dans Requetes().
-					nkentseu::uint32 limite = 0u;
+					nkentseu::uint32 limit = 0u;
 			};
 			/**
 			 * @struct Turn
@@ -418,12 +418,12 @@ namespace nkentseu::converse {
 				return false;
 			}
 			/// (24/12/2026) Vrai si la conversation de `nom` doit etre refusee en 429 ; en consomme une.
-			bool LimiteAtteinte(const NkString &nom) {
+			bool LimitReached(const NkString &nom) {
 				threading::NkLockGuard g(mLock);
 				for (nkentseu::usize i = 0; i < models.Size(); ++i)
-					if (models[i].name == nom && models[i].limite != 0u) {
-						if (models[i].limite != 0xFFFFFFFFu)
-							--models[i].limite;
+					if (models[i].name == nom && models[i].limit != 0u) {
+						if (models[i].limit != 0xFFFFFFFFu)
+							--models[i].limit;
 						return true;
 					}
 				return false;
@@ -623,7 +623,7 @@ namespace nkentseu::converse {
 					return;
 				}
 				// (24/12/2026, nkagency-37) la limite du service atteinte pour ce modele : 429, le corps d'erreur de chaque protocole
-				if (LimiteAtteinte(model)) {
+				if (LimitReached(model)) {
 					if (anthropic)
 						Reply(s, 429u, "application/json",
 								 NkString("{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"rate limit reached for this model\"}}"));

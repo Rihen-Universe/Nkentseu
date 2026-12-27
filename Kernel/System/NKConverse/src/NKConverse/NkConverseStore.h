@@ -604,7 +604,7 @@ namespace nkentseu::converse {
 		 * @param m le modèle trouvé.
 		 * @note NK_IA_MAGASIN_MUTATION=dernier-gagne inverse la règle : c'est la contre-épreuve des bancs.
 		 */
-		inline void Ranger(NkVector<NkAIModel> &ms, const NkAIModel &m) {
+		inline void Store(NkVector<NkAIModel> &ms, const NkAIModel &m) {
 			usize at = 0;
 			if (!AlreadyListed(ms, m, at))
 				ms.PushBack(m);
@@ -634,7 +634,7 @@ namespace nkentseu::converse {
 					m.manifest = labels[j];
 					m.store = d.path;
 					m.source = d.source;
-					Ranger(ms, m);
+					Store(ms, m);
 				}
 			}
 		}
@@ -710,7 +710,7 @@ namespace nkentseu::converse {
 							m.manifest = labels[t];
 							m.store = d.path;
 							m.source = d.source;
-							Ranger(ms, m);
+							Store(ms, m);
 						}
 					}
 				}

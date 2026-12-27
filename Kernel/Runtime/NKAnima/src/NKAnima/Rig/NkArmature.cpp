@@ -344,13 +344,13 @@ namespace nkentseu {
 				const NkVec3f a = Lerp(src.head, src.tail, (float32)s / (float32)n);
 				const NkVec3f b = Lerp(src.head, src.tail, (float32)(s + 1) / (float32)n);
 				const int32 k = Add(src.name.CStr(), a, b, previous, true);
-				NkArmatureBone &nb = bones[(uint32)k];
-				nb.roll = src.roll;
-				nb.deform = src.deform;
-				nb.group = src.group;
-				nb.envelope = src.envelope;
-				nb.segments = src.segments;
-				nb.jointOffset = src.jointOffset; // meme direction, meme roulis : meme repere de joint
+				NkArmatureBone &count = bones[(uint32)k];
+				count.roll = src.roll;
+				count.deform = src.deform;
+				count.group = src.group;
+				count.envelope = src.envelope;
+				count.segments = src.segments;
+				count.jointOffset = src.jointOffset; // meme direction, meme roulis : meme repere de joint
 				previous = k;
 			}
 			for (uint32 e = 0; e < (uint32)children.Size(); ++e) {

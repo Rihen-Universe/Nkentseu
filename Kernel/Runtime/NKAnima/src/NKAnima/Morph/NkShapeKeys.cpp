@@ -245,8 +245,8 @@ namespace nkentseu {
 				if (brush == NkShapeBrush::NK_ShapeBrush_Erase) {
 					p[v] = Lerp(p[v], ref[v], fs[i]);
 				} else if (normals) {
-					const float32 sens = brush == NkShapeBrush::NK_ShapeBrush_Inflate ? 1.f : -1.f;
-					p[v] = Add(p[v], Mul(mesh.normals[v], sens * amount * fs[i]));
+					const float32 direction = brush == NkShapeBrush::NK_ShapeBrush_Inflate ? 1.f : -1.f;
+					p[v] = Add(p[v], Mul(mesh.normals[v], direction * amount * fs[i]));
 				}
 			}
 		}

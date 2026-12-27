@@ -1,7 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // Banc du moteur résident TUÉ entre deux demandes (25/12/2026, ilyana-outils-1) : NkConverseService.h,
-// NkIaMoteurCommande::GenererResident et NkIaProcessusResident::ExitedOnItsOwn.
+// NkIaMoteurCommande::GenererResident et NkAIResidentProcess::ExitedOnItsOwn.
 //
 // LA DEMANDE (le coordinateur, 25/12 vers 4 h 30, pour Ilyana v3 dans nos outils) : `NKIa servir` garde un moteur
 // résident (NKBoltTrain --servir) ; « le moteur tué entre les deux donne une erreur nommée, sans attente infinie ».
@@ -102,7 +102,7 @@ TEST_CASE(NKConverseResidentTue, ErreurNommeeSansAttente) {
 	const float64 seconds3 = clock.Elapsed().ToSeconds();
 	// 4. Celle d'après : relancé, un NOUVEAU processus répond.
 	const bool ok4 = engine.Generate(ms[static_cast<usize>(b)], d, [&](const NkString &t) { t4.Append(t); return true; }, e4);
-	const uint32 launches = engine.Processus().Lancements();
+	const uint32 launches = engine.Process().Lancements();
 	env::SetEnvVar("NK_IA_FAUX_RESIDENT", "");
 	ASSERT_TRUE(ok1 && Has(t1, "demande 1,"));
 	ASSERT_TRUE(ok2 && Has(t2, "demande 2,"));
@@ -126,7 +126,7 @@ TEST_CASE(NKConverseResidentTue, ErreurNommeeSansAttente) {
 	ASSERT_TRUE(v1 && Has(u1, "demande 1,"));
 	ASSERT_FALSE(v2);
 	ASSERT_TRUE(Has(f2, "s'est arrêté (code 1) pendant la demande") && u2.Empty());
-	ASSERT_TRUE(v3 && Has(u3, "demande 1,") && engine2.Processus().Lancements() == 2u);
+	ASSERT_TRUE(v3 && Has(u3, "demande 1,") && engine2.Process().Lancements() == 2u);
 	env::SetEnvVar("NK_IA_MODELES", "");
 	env::SetEnvVar("NK_IA_MODELES_PLUS", "");
 	env::SetEnvVar("OLLAMA_MODELS", "");

@@ -19,12 +19,12 @@ namespace nkentseu {
 
 			/// (25/12/2026) La contre-epreuve de l'enroulement : NK_IMPORT_OBJ_SANS_ENROULEMENT=1 garde l'ordre du fichier,
 			/// comme avant (le nom est celui que lisait deja l'import de NKCraft, NkImpRetournerEnroulement).
-			bool OBJOrdreDuFichier() {
-				static const bool sOrdre = [] {
+			bool OBJFileOrder() {
+				static const bool sOrder = [] {
 					const char *v = env::GetEnvVar("NK_IMPORT_OBJ_SANS_ENROULEMENT");
 					return v != nullptr && v[0] == '1';
 				}();
-				return sOrdre;
+				return sOrder;
 			}
 
 			// Dossier parent d'un chemin (sans le separateur final). "" si aucun.
@@ -385,7 +385,7 @@ namespace nkentseu {
 			// fichier, donc sort du volume). Les sommets et les normales ne changent pas. L'import de NKCraft, qui
 			// retournait les .obj en aval (NkImpRetournerEnroulement), ne le fait plus. Banc : Nogee
 			// NOGEE_BANC=peinture, p12. MUTATION : NK_IMPORT_OBJ_SANS_ENROULEMENT=1, l'ordre du fichier.
-			if (!OBJOrdreDuFichier()) {
+			if (!OBJFileOrder()) {
 				for (uint32 i = 0; i + 2 < (uint32)out.indices.Size(); i += 3) {
 					const uint32 echange = out.indices[i + 1];
 					out.indices[i + 1] = out.indices[i + 2];

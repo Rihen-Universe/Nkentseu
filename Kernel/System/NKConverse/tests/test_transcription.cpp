@@ -547,18 +547,18 @@ TEST_CASE(NKConverseTranscription, WavInspect) {
 	ASSERT_EQUAL(16000u, info.dataBytes);
 	ASSERT_NEAR(0.5, info.seconds, 1e-9);
 
-	const char texte[] = "bonjour, ceci n'est pas un son";
+	const char text[] = "bonjour, ceci n'est pas un son";
 	err = NkString();
-	ASSERT_FALSE(NkWavInspect(reinterpret_cast<const uint8 *>(texte), sizeof(texte) - 1u, info, err));
+	ASSERT_FALSE(NkWavInspect(reinterpret_cast<const uint8 *>(text), sizeof(text) - 1u, info, err));
 	ASSERT_TRUE(err.Find("RIFF") != NkString::npos);
 
 	err = NkString();
 	ASSERT_FALSE(NkWavInspect(w.Data(), 20u, info, err)); // l'en-tête coupé au milieu du bloc fmt
 	ASSERT_TRUE(err.Find("tronqué") != NkString::npos);
 
-	NkVector<nk_uint8> vide = MakeWav(16000u, 0.0);
+	NkVector<nk_uint8> empty = MakeWav(16000u, 0.0);
 	err = NkString();
-	ASSERT_FALSE(NkWavInspect(vide.Data(), vide.Size(), info, err));
+	ASSERT_FALSE(NkWavInspect(empty.Data(), empty.Size(), info, err));
 	ASSERT_TRUE(err.Find("sans échantillon") != NkString::npos);
 
 	NkVector<nk_uint8> bits = MakeWav(16000u, 0.1);
@@ -867,14 +867,14 @@ TEST_CASE(NKConverseTranscription, CardFirstThenProcessorFallback) {
 	// (carte pleine, carte morte) commencent par « REPLI », le lancement sur la carte et l'échec n'en sont pas.
 	ASSERT_TRUE(a.JournalPath() == BenchJournal());
 	const NkString journal = NkFile::Exists(BenchJournal().CStr()) ? NkFile::ReadAllText(BenchJournal().CStr()) : NkString();
-	uint32 replis = 0u, lignes = 0u;
+	uint32 fallbacks = 0u, lines = 0u;
 	for (NkString::SizeType p = journal.Find("REPLI "); p != NkString::npos; p = journal.Find("REPLI ", p + 1u))
-		++replis;
+		++fallbacks;
 	for (NkString::SizeType i = 0; i < journal.Length(); ++i)
 		if (journal[i] == '\n')
-			++lignes;
-	ASSERT_EQUAL(4u, lignes);
-	ASSERT_EQUAL(2u, replis);
+			++lines;
+	ASSERT_EQUAL(4u, lines);
+	ASSERT_EQUAL(2u, fallbacks);
 	ASSERT_TRUE(journal.Find("REPLI processeur : carte pleine (500 Mo libres pour 1800)") != NkString::npos);
 	ASSERT_TRUE(journal.Find("REPLI processeur : le service de la carte n'a pas tenu") != NkString::npos);
 	ASSERT_TRUE(journal.Find("-> lancé sur la CARTE") != NkString::npos);

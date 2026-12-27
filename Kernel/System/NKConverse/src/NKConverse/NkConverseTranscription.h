@@ -160,14 +160,14 @@ namespace nkentseu::converse {
 				info.bitsPerSample = Le16(data + body + 14);
 				fmt = true;
 			} else if (SameBytes(data + p, "data")) {
-				const usize reste = n - body;
-				info.dataBytes = static_cast<uint32>(static_cast<usize>(size) < reste ? static_cast<usize>(size) : reste);
+				const usize rest = n - body;
+				info.dataBytes = static_cast<uint32>(static_cast<usize>(size) < rest ? static_cast<usize>(size) : rest);
 				dat = true;
 			}
-			const usize pas = static_cast<usize>(size) + (size & 1u); // un bloc impair est bourré d'un octet
-			if (pas > n - body)
+			const usize stride = static_cast<usize>(size) + (size & 1u); // un bloc impair est bourré d'un octet
+			if (stride > n - body)
 				break;
-			p = body + pas;
+			p = body + stride;
 		}
 		if (!fmt) {
 			error = NkString("WAV sans bloc fmt (tronqué ou abîmé)");
@@ -187,9 +187,9 @@ namespace nkentseu::converse {
 			error = NkString("WAV sans échantillon : pas de bloc data, ou un bloc vide");
 			return false;
 		}
-		const float64 parSeconde = static_cast<float64>(info.sampleRate) * static_cast<float64>(info.channels) *
+		const float64 perSecond = static_cast<float64>(info.sampleRate) * static_cast<float64>(info.channels) *
 								   static_cast<float64>(info.bitsPerSample / 8u);
-		info.seconds = static_cast<float64>(info.dataBytes) / parSeconde;
+		info.seconds = static_cast<float64>(info.dataBytes) / perSecond;
 		return true;
 	}
 

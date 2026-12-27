@@ -344,7 +344,7 @@ namespace nkentseu {
 				 * @return true entre BeginStroke et EndStroke.
 				 */
 				bool InStroke() const {
-					return mTrait;
+					return mStroke;
 				}
 				/**
 				 * @brief Pose le poids d'un os sur un sommet ; annulable.
@@ -517,8 +517,8 @@ namespace nkentseu {
 				void Restore(const Photo &p);
 				NkVector<Photo> mUndo, mRedo;
 				uint32 mFusion = 0;
-				bool mTrait = false;
-				uint32 mTraitChanges = 0;
+				bool mStroke = false;
+				uint32 mStrokeChanges = 0;
 		};
 
 	} // namespace anim

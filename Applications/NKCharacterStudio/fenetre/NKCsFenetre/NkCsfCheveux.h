@@ -6,7 +6,7 @@
 //
 // La coiffure du personnage : un style (aucun, raide et longue, ondulee, bouclee, crepue : les fichiers
 // donnees/coiffures/<style>.nkcoiffure), et trois reglages par-dessus (longueur, eumelanine, pheomelanine). Les meches
-// poussent sur le corps COURANT par le coeur de `NKCsCreateur --meches` (NkCsPousserMeches, createur/NKCsCreateur),
+// poussent sur le corps COURANT par le coeur de `NKCsCreateur --meches` (NkCsPushStrands, createur/NKCsCreateur),
 // a une densite d'apercu (le dessin de la vue passe par la liste de dessin du kit : quelques milliers de meches).
 //
 // LE .nkchar : une ligne « cheveux <style> longueur <m> eumelanine <c> pheomelanine <c> », gardee par le lecteur parmi

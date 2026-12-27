@@ -66,7 +66,7 @@ namespace nkentseu {
 				"Uacutesmall", "Ucircumflexsmall", "Udieresissmall", "Yacutesmall", "Thornsmall", "Ydieresissmall",
 				"001.000", "001.001", "001.002", "001.003", "Black", "Bold", "Book", "Light", "Medium", "Regular",
 				"Roman", "Semibold"};
-			constexpr nkft_uint32 kNbStd = static_cast<nkft_uint32>(sizeof(kStd) / sizeof(kStd[0]));
+			constexpr nkft_uint32 kStandardCount = static_cast<nkft_uint32>(sizeof(kStd) / sizeof(kStd[0]));
 			static_assert(sizeof(kStd) / sizeof(kStd[0]) == 391, "391 chaines standard (TN 5176, annexe A)");
 
 			// ── StandardEncoding : code -> SID (TN 5176, annexe B) ──────────────
@@ -349,7 +349,7 @@ namespace nkentseu {
 
 			// Nom d'un SID : chaine standard, sinon INDEX des chaines.
 			bool SidName(const NkFontFaceInfo *info, nkft_uint32 sid, const char *&p, nkft_int32 &len) {
-				if (sid < kNbStd) {
+				if (sid < kStandardCount) {
 					p = kStd[sid];
 					len = static_cast<nkft_int32>(strlen(p));
 					return true;
@@ -357,7 +357,7 @@ namespace nkentseu {
 
 				Index st;
 				nkft_uint32 d = 0, l = 0;
-				if (!st.Read(info->data, info->cffStrings) || !st.Item(sid - kNbStd, d, l))
+				if (!st.Read(info->data, info->cffStrings) || !st.Item(sid - kStandardCount, d, l))
 					return false;
 				p = reinterpret_cast<const char *>(info->data.At(d));
 				len = static_cast<nkft_int32>(l);

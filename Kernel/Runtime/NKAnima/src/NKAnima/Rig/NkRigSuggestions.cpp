@@ -350,17 +350,17 @@ namespace nkentseu {
 					}
 					const float32 r = 0.06f * h;
 					NkVec3f sum = V(0.f, 0.f, 0.f);
-					uint32 nb = 0;
+					uint32 count = 0;
 					for (uint32 v = 0; v < d.mesh.VertexCount(); ++v) {
 						if (Dist(d.mesh.positions[v], d.mesh.positions[nearest]) < r) {
 							sum = Add(sum, d.mesh.positions[v]);
-							++nb;
+							++count;
 						}
 					}
-					if (nb == 0) {
+					if (count == 0) {
 						continue;
 					}
-					const NkVec3f c = Mul(sum, 1.f / (float32)nb);
+					const NkVec3f c = Mul(sum, 1.f / (float32)count);
 					if (!d.mesh.Contains(c)) {
 						continue;
 					}
@@ -370,7 +370,7 @@ namespace nkentseu {
 					s.title = NkString::Format("Ramener « %s » dans le volume", l[i].label.CStr());
 					s.detail = NkString::Format("Le repère est hors du maillage ; le centre des %u sommets de la surface la plus proche (à %.1f cm) "
 												"est dedans.",
-												nb, (double)(Dist(c, l[i].position) * 100.f));
+												count, (double)(Dist(c, l[i].position) * 100.f));
 					s.confidence = 0.85f;
 					s.action.kind = NkRigActionKind::NK_RigActionKind_Move_Landmarks;
 					s.action.ids.PushBack(l[i].id);

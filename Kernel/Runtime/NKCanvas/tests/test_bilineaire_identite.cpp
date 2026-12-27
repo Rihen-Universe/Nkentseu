@@ -61,100 +61,100 @@ using namespace nkentseu::nkgui;
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 namespace {
 
-	static constexpr int32 LARGEUR = 1024;
-	static constexpr int32 HAUTEUR = 512;
+	static constexpr int32 WIDTH = 1024;
+	static constexpr int32 HEIGHT = 512;
 	static constexpr int32 IMG_L = 61, IMG_H = 47;
 	static constexpr uint32 TEX_IMAGE = 0x51A70001u; ///< l'identifiant de l'image dans NkGuiCanvasBackend
-	static constexpr int32 PEINTS_MIN = 2000;		 ///< (i4) une scene non vide
+	static constexpr int32 MIN_PAINTED = 2000;		 ///< (i4) une scene non vide
 
-	static uint8 gRef[LARGEUR * HAUTEUR * 4];
-	static uint8 gRef2[LARGEUR * HAUTEUR * 4];
-	static uint8 gRapide[LARGEUR * HAUTEUR * 4];
+	static uint8 gRef[WIDTH * HEIGHT * 4];
+	static uint8 gRef2[WIDTH * HEIGHT * 4];
+	static uint8 gFast[WIDTH * HEIGHT * 4];
 	static uint8 gImage[IMG_L * IMG_H * 4];
 
 	/// La fenetre invisible et sa cible logicielle (comme test_glyphes_logiciel.cpp).
-	struct Banc {
-			NkWindow fenetre;
-			renderer::NkRenderWindow *cible = nullptr;
-			renderer::NkGuiCanvasBackend dorsal;
+	struct Bench {
+			NkWindow window;
+			renderer::NkRenderWindow *target = nullptr;
+			renderer::NkGuiCanvasBackend backend;
 			bool ok = false;
 
-			Banc() {
+			Bench() {
 				NkWESystem::Instance().Initialise();
 				NkWindowConfig cfg;
 				cfg.title = "NKCanvas_Tests bilineaire identite";
-				cfg.width = LARGEUR;
-				cfg.height = HAUTEUR;
+				cfg.width = WIDTH;
+				cfg.height = HEIGHT;
 				cfg.visible = false; // jamais montree, jamais activee
 				cfg.noActivate = true;
-				if (!fenetre.Create(cfg))
+				if (!window.Create(cfg))
 					return;
 				NkContextDesc desc;
 				desc.api = NkGraphicsApi::NK_GFX_API_SOFTWARE;
-				cible = memory::NkGetDefaultAllocator().New<renderer::NkRenderWindow>(fenetre, desc);
-				ok = cible && cible->IsValid() && dorsal.Init(cible->GetRenderer());
+				target = memory::NkGetDefaultAllocator().New<renderer::NkRenderWindow>(window, desc);
+				ok = target && target->IsValid() && backend.Init(target->GetRenderer());
 			}
-			~Banc() {
-				if (cible)
-					memory::NkGetDefaultAllocator().Delete(cible);
-				fenetre.Close();
+			~Bench() {
+				if (target)
+					memory::NkGetDefaultAllocator().Delete(target);
+				window.Close();
 			}
 	};
 
 	/// Copie le tampon avant (apres Display) ; rend le nombre de pixels non noirs.
-	int32 Lire(Banc &b, uint8 *dst) {
-		NkSoftwareContext *sw = dynamic_cast<NkSoftwareContext *>(b.cible->GetContext());
+	int32 Read(Bench &b, uint8 *dst) {
+		NkSoftwareContext *sw = dynamic_cast<NkSoftwareContext *>(b.target->GetContext());
 		if (!sw)
 			return -1;
 		const NkSoftwareFramebuffer &fb = sw->GetFrontBuffer();
-		if (static_cast<int32>(fb.width) < LARGEUR || static_cast<int32>(fb.height) < HAUTEUR)
+		if (static_cast<int32>(fb.width) < WIDTH || static_cast<int32>(fb.height) < HEIGHT)
 			return -1;
-		int32 peints = 0;
-		for (int32 y = 0; y < HAUTEUR; ++y) {
+		int32 painted = 0;
+		for (int32 y = 0; y < HEIGHT; ++y) {
 			const uint8 *src = fb.pixels.Data() + static_cast<usize>(y) * fb.stride;
-			uint8 *d = dst + static_cast<usize>(y) * LARGEUR * 4u;
-			for (int32 i = 0; i < LARGEUR * 4; ++i)
+			uint8 *d = dst + static_cast<usize>(y) * WIDTH * 4u;
+			for (int32 i = 0; i < WIDTH * 4; ++i)
 				d[i] = src[i];
-			for (int32 x = 0; x < LARGEUR; ++x)
-				peints += (d[x * 4] | d[x * 4 + 1] | d[x * 4 + 2]) != 0 ? 1 : 0;
+			for (int32 x = 0; x < WIDTH; ++x)
+				painted += (d[x * 4] | d[x * 4 + 1] | d[x * 4 + 2]) != 0 ? 1 : 0;
 		}
-		return peints;
+		return painted;
 	}
 
 	/// Octets differents entre deux tampons ; `pire` : le plus grand ecart d'un octet.
-	int32 Ecarts(const uint8 *a, const uint8 *c, int32 &pire) {
+	int32 Gaps(const uint8 *a, const uint8 *c, int32 &worst) {
 		int32 n = 0;
-		pire = 0;
-		for (int32 i = 0; i < LARGEUR * HAUTEUR * 4; ++i)
+		worst = 0;
+		for (int32 i = 0; i < WIDTH * HEIGHT * 4; ++i)
 			if (a[i] != c[i]) {
 				++n;
 				const int32 e = a[i] > c[i] ? a[i] - c[i] : c[i] - a[i];
-				pire = e > pire ? e : pire;
+				worst = e > worst ? e : worst;
 			}
 		return n;
 	}
 
-	/// La voie du bilineaire, lue par le dorsal a chaque SubmitBatches : VOIE_REFERENCE (NK_SW_BILINEAIRE=reference),
-	/// VOIE_RAPIDE (le defaut, sous la mutation venue du lancement s'il y en a une), VOIE_PROCHE (NK_SW_MUTATION=
+	/// La voie du bilineaire, lue par le dorsal a chaque SubmitBatches : PATH_REFERENCE (NK_SW_BILINEAIRE=reference),
+	/// PATH_FAST (le defaut, sous la mutation venue du lancement s'il y en a une), PATH_NEAREST (NK_SW_MUTATION=
 	/// texel-proche, la loi d'avant le 23/12, pour la mesure seulement). La mutation du lancement est recopiee au debut
 	/// du banc et remise apres chaque voie.
-	enum { VOIE_REFERENCE = 0, VOIE_RAPIDE = 1, VOIE_PROCHE = 2 };
-	static char gMutationLancement[64] = {};
-	void Voie(int32 voie) {
-		if (voie == VOIE_REFERENCE)
+	enum { PATH_REFERENCE = 0, PATH_FAST = 1, PATH_NEAREST = 2 };
+	static char gMutationLaunch[64] = {};
+	void SelectPath(int32 path) {
+		if (path == PATH_REFERENCE)
 			(void)env::SetEnvVar("NK_SW_BILINEAIRE", "reference");
 		else
 			(void)env::UnsetEnvVar("NK_SW_BILINEAIRE");
-		if (voie == VOIE_PROCHE)
+		if (path == PATH_NEAREST)
 			(void)env::SetEnvVar("NK_SW_MUTATION", "texel-proche");
-		else if (gMutationLancement[0] != 0)
-			(void)env::SetEnvVar("NK_SW_MUTATION", gMutationLancement);
+		else if (gMutationLaunch[0] != 0)
+			(void)env::SetEnvVar("NK_SW_MUTATION", gMutationLaunch);
 		else
 			(void)env::UnsetEnvVar("NK_SW_MUTATION");
 	}
 
 	/// Une image de 61 x 47 sans regularite : canaux et alpha varies (0 et 255 compris).
-	void FabriquerImage() {
+	void MakeImage() {
 		uint32 g = 12345u;
 		for (int32 y = 0; y < IMG_H; ++y)
 			for (int32 x = 0; x < IMG_L; ++x) {
@@ -168,47 +168,47 @@ namespace {
 			}
 	}
 
-	using FonctionScene = void (*)(Banc &b, int32 tour);
+	using SceneFunction = void (*)(Bench &b, int32 round);
 
 	/// Le texte (i1) : une taille par tour. La police, la render-texture et sa texture vivent dans le TEST (detruites
 	/// avant la fenetre et son dorsal) ; ces pointeurs les montrent aux scenes.
-	static NkGuiFont *gPolice = nullptr;
+	static NkGuiFont *gFont = nullptr;
 	static renderer::NkRenderTexture *gRT = nullptr;
 	static renderer::NkTexture *gTexRT = nullptr;
-	static float32 gTaille = 0.f;
-	void SceneTexte(Banc &b, int32 /*tour*/) {
+	static float32 gSize = 0.f;
+	void TextScene(Bench &b, int32 /*tour*/) {
 		// a-z A-Z 0-9 et des accentuees (UTF-8) : e aigu, e grave, a grave, c cedille, o circonflexe, u trema, E aigu, oe
-		static const char *const lignes[] = {"abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLM",
+		static const char *const lines[] = {"abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLM",
 											 "NOPQRSTUVWXYZ 0123456789 \xC3\xA9\xC3\xA8\xC3\xA0\xC3\xA7\xC3\xB4\xC3\xBC\xC3\x89\xC5\x93 dbqp"};
-		static const float32 decalX[] = {0.f, 0.25f, 0.5f, 0.75f};
-		static const float32 decalY[] = {0.f, 0.5f, 0.33f, 0.f};
+		static const float32 offsetX[] = {0.f, 0.25f, 0.5f, 0.75f};
+		static const float32 offsetY[] = {0.f, 0.5f, 0.33f, 0.f};
 		NkGuiDrawList dl;
-		float32 y = 4.f + gTaille;
+		float32 y = 4.f + gSize;
 		for (int32 d = 0; d < 4; ++d)
 			for (int32 l = 0; l < 2; ++l) {
-				const char *t = lignes[l];
+				const char *t = lines[l];
 				int32 n = 0;
 				while (t[n] != 0)
 					++n;
-				dl.AddTextRange(gPolice->Face(), gPolice->TexId(), math::NkVec2f(6.f + decalX[d], y + decalY[d]), t, t + n,
+				dl.AddTextRange(gFont->Face(), gFont->TexId(), math::NkVec2f(6.f + offsetX[d], y + offsetY[d]), t, t + n,
 								NkColor{255, 255, 255, 255});
 				if (d == 3) // une teinte, pour la modulation par la couleur
-					dl.AddTextRange(gPolice->Face(), gPolice->TexId(), math::NkVec2f(520.f + decalX[d], y + 0.5f), t, t + n,
+					dl.AddTextRange(gFont->Face(), gFont->TexId(), math::NkVec2f(520.f + offsetX[d], y + 0.5f), t, t + n,
 									NkColor{230, 180, 90, 200});
-				y += gTaille * 1.5f;
+				y += gSize * 1.5f;
 			}
-		b.cible->Clear(renderer::NkColor2D::Black);
-		b.dorsal.Submit(dl, static_cast<uint32>(LARGEUR), static_cast<uint32>(HAUTEUR));
-		b.cible->Display();
+		b.target->Clear(renderer::NkColor2D::Black);
+		b.backend.Submit(dl, static_cast<uint32>(WIDTH), static_cast<uint32>(HEIGHT));
+		b.target->Display();
 	}
 
 	/// Les images (i2).
-	void SceneImages(Banc &b, int32 /*tour*/) {
+	void SceneImages(Bench &b, int32 /*tour*/) {
 		NkGuiDrawList dl;
-		static const float32 echelles[] = {0.5f, 0.75f, 1.f, 1.3f, 2.7f};
+		static const float32 scales[] = {0.5f, 0.75f, 1.f, 1.3f, 2.7f};
 		float32 x = 4.f;
 		for (int32 e = 0; e < 5; ++e) {
-			const float32 s = echelles[e];
+			const float32 s = scales[e];
 			const float32 w = static_cast<float32>(IMG_L) * s, h = static_cast<float32>(IMG_H) * s;
 			dl.AddImage(TEX_IMAGE, NkRect{x, 4.f, w, h}, NkVec2{0.f, 0.f}, NkVec2{1.f, 1.f}, NkColor{255, 255, 255, 255});
 			dl.AddImage(TEX_IMAGE, NkRect{x + 0.37f, 140.f + 0.61f, w, h}, NkVec2{0.f, 0.f}, NkVec2{1.f, 1.f},
@@ -229,10 +229,10 @@ namespace {
 		for (int32 k = 0; k < 2; ++k) {
 			const float32 c = math::NkCos(angles[k]), sn = math::NkSin(angles[k]);
 			const float32 cx = 260.f + 150.f * static_cast<float32>(k), cy = 380.f, r = 55.f;
-			const NkVec2 coins[4] = {{-r, -r * 0.8f}, {r, -r * 0.8f}, {r, r * 0.8f}, {-r, r * 0.8f}};
+			const NkVec2 corners[4] = {{-r, -r * 0.8f}, {r, -r * 0.8f}, {r, r * 0.8f}, {-r, r * 0.8f}};
 			NkVec2 pts[4];
 			for (int32 i = 0; i < 4; ++i)
-				pts[i] = NkVec2{cx + coins[i].x * c - coins[i].y * sn, cy + coins[i].x * sn + coins[i].y * c};
+				pts[i] = NkVec2{cx + corners[i].x * c - corners[i].y * sn, cy + corners[i].x * sn + corners[i].y * c};
 			const NkVec2 uvs[4] = {{0.f, 0.f}, {1.f, 0.f}, {1.f, 1.f}, {0.f, 1.f}};
 			dl.AddImagePolygon(TEX_IMAGE, pts, uvs, 4, NkColor{255, 255, 255, 230});
 		}
@@ -242,14 +242,14 @@ namespace {
 		const NkColor mc[4] = {{255, 0, 0, 255}, {0, 255, 0, 200}, {0, 0, 255, 255}, {255, 255, 255, 120}};
 		const uint32 mi[6] = {0, 1, 2, 0, 2, 3};
 		dl.AddMesh(TEX_IMAGE, mp, muv, mc, 4, mi, 6);
-		b.cible->Clear(renderer::NkColor2D::Black);
-		b.dorsal.Submit(dl, static_cast<uint32>(LARGEUR), static_cast<uint32>(HAUTEUR));
-		b.cible->Display();
+		b.target->Clear(renderer::NkColor2D::Black);
+		b.backend.Submit(dl, static_cast<uint32>(WIDTH), static_cast<uint32>(HEIGHT));
+		b.target->Display();
 	}
 
 	/// La render-texture (i3), peinte une fois au debut du banc.
-	bool PreparerRT(Banc &b) {
-		if (!b.cible->GetRenderer() || !gRT->Create(*b.cible->GetRenderer(), 53u, 41u))
+	bool PrepareRT(Bench &b) {
+		if (!b.target->GetRenderer() || !gRT->Create(*b.target->GetRenderer(), 53u, 41u))
 			return false;
 		gRT->Clear(renderer::NkColor2D{30, 60, 90, 255});
 		const renderer::NkVertex tri[6] = {
@@ -262,8 +262,8 @@ namespace {
 		return gTexRT->IsValid();
 	}
 
-	void SceneRT(Banc &b, int32 /*tour*/) {
-		b.cible->Clear(renderer::NkColor2D::Black);
+	void SceneRT(Bench &b, int32 /*tour*/) {
+		b.target->Clear(renderer::NkColor2D::Black);
 		auto quad = [](renderer::NkVertex *v, float32 x, float32 y, float32 w, float32 h, uint8 r, uint8 g, uint8 bl, uint8 a) {
 			v[0] = {x, y, 0.f, 0.f, r, g, bl, a};
 			v[1] = {x + w, y, 1.f, 0.f, r, g, bl, a};
@@ -284,61 +284,61 @@ namespace {
 		v[17] = {330.f, 160.f, 0.f, 1.f, 255, 255, 200, 255};
 		renderer::NkRenderStates st = renderer::NkRenderStates::Default();
 		st.texture = gTexRT;
-		b.cible->Draw(v, 18u, renderer::NkPrimitiveType::NK_PrimitiveType_Triangles, st);
+		b.target->Draw(v, 18u, renderer::NkPrimitiveType::NK_PrimitiveType_Triangles, st);
 		renderer::NkVertex va[6];
 		quad(va, 500.5f, 40.25f, 53.f * 1.37f, 41.f * 1.37f, 255, 255, 255, 160);
 		st.blendMode = renderer::NkBlendMode::NK_BlendMode_Add;
-		b.cible->Draw(va, 6u, renderer::NkPrimitiveType::NK_PrimitiveType_Triangles, st);
-		b.cible->Display();
+		b.target->Draw(va, 6u, renderer::NkPrimitiveType::NK_PrimitiveType_Triangles, st);
+		b.target->Display();
 	}
 
 	/// Une scene : reference, voie rapide, reference ; rend les octets differents (rapide contre reference), -1 si la
 	/// scene est vide ou n'est pas deterministe.
-	int32 Juger(Banc &b, FonctionScene scene, const char *nom, int32 tour, int32 &pire) {
-		Voie(VOIE_REFERENCE);
-		scene(b, tour);
-		const int32 peints = Lire(b, gRef);
-		Voie(VOIE_RAPIDE);
-		scene(b, tour);
-		(void)Lire(b, gRapide);
-		Voie(VOIE_REFERENCE);
-		scene(b, tour);
-		(void)Lire(b, gRef2);
-		Voie(VOIE_RAPIDE);
-		int32 pireRef = 0;
-		const int32 instable = Ecarts(gRef, gRef2, pireRef);
-		const int32 n = Ecarts(gRef, gRapide, pire);
-		if (n != 0 || instable != 0 || peints < PEINTS_MIN)
+	int32 Judge(Bench &b, SceneFunction scene, const char *name, int32 round, int32 &worst) {
+		SelectPath(PATH_REFERENCE);
+		scene(b, round);
+		const int32 painted = Read(b, gRef);
+		SelectPath(PATH_FAST);
+		scene(b, round);
+		(void)Read(b, gFast);
+		SelectPath(PATH_REFERENCE);
+		scene(b, round);
+		(void)Read(b, gRef2);
+		SelectPath(PATH_FAST);
+		int32 worstRef = 0;
+		const int32 unstable = Gaps(gRef, gRef2, worstRef);
+		const int32 n = Gaps(gRef, gFast, worst);
+		if (n != 0 || unstable != 0 || painted < MIN_PAINTED)
 			NkPrintfOutput("[bilineaire] %s (tour %d) : %d pixels peints, %d octets differents (pire %d), reference instable "
 						   "%d\n",
-						   nom, tour, peints, n, pire, instable);
-		if (instable != 0 || peints < PEINTS_MIN)
+						   name, round, painted, n, worst, unstable);
+		if (unstable != 0 || painted < MIN_PAINTED)
 			return -1;
 		return n;
 	}
 
 	/// La mesure imprimee : `tours` images, reference, voie rapide et texel le plus proche (la loi d'avant le 23/12) en
 	/// alternance ; le meilleur temps de chacune.
-	void Mesurer(Banc &b, FonctionScene scene, const char *nom, int32 tours) {
-		float64 meilleur[3] = {1e9, 1e9, 1e9};
-		for (int32 t = 0; t < tours; ++t)
-			for (int32 voie = VOIE_REFERENCE; voie <= VOIE_PROCHE; ++voie) {
-				Voie(voie);
+	void MeasureScene(Bench &b, SceneFunction scene, const char *name, int32 rounds) {
+		float64 best[3] = {1e9, 1e9, 1e9};
+		for (int32 t = 0; t < rounds; ++t)
+			for (int32 path = PATH_REFERENCE; path <= PATH_NEAREST; ++path) {
+				SelectPath(path);
 				NkChrono c;
 				scene(b, 0);
 				const float64 ms = c.Elapsed().ToSeconds() * 1000.0;
-				meilleur[voie] = ms < meilleur[voie] ? ms : meilleur[voie];
+				best[path] = ms < best[path] ? ms : best[path];
 			}
-		Voie(VOIE_RAPIDE);
+		SelectPath(PATH_FAST);
 		NkPrintfOutput("[bilineaire] MESURE %s : reference %.2f ms, voie rapide %.2f ms, texel-proche %.2f ms par image "
 					   "(meilleur de %d, en alternance ; imprime, ne juge pas)\n",
-					   nom, meilleur[VOIE_REFERENCE], meilleur[VOIE_RAPIDE], meilleur[VOIE_PROCHE], tours);
+					   name, best[PATH_REFERENCE], best[PATH_FAST], best[PATH_NEAREST], rounds);
 	}
 
 } // namespace
 
-TEST_CASE(NKCanvasBilineaireIdentite, I1_I4_MemesOctets) {
-	Banc b;
+TEST_CASE(NKCanvasBilinearIdentity, I1_I4_SameBytes) {
+	Bench b;
 	ASSERT_TRUE(b.ok);
 	// detruits AVANT la fenetre et son dorsal (ordre inverse des declarations)
 	renderer::NkRenderTexture rt;
@@ -348,60 +348,60 @@ TEST_CASE(NKCanvasBilineaireIdentite, I1_I4_MemesOctets) {
 	const char *mutation = env::GetEnvVar("NK_SW_MUTATION");
 	NkPrintfOutput("[bilineaire] NK_SW_MUTATION=%s\n", mutation ? mutation : "(aucune)");
 	for (int32 i = 0; i < 63 && mutation && mutation[i] != 0; ++i) // recopiee : Voie la change puis la remet
-		gMutationLancement[i] = mutation[i];
+		gMutationLaunch[i] = mutation[i];
 
 	// (i1) le texte, 19 tailles
-	int32 texteFaux = 0, texteTailles = 0, pireTexte = 0, invalides = 0;
+	int32 wrongText = 0, textSizes = 0, worstText = 0, invalid = 0;
 	for (float32 px = 11.f; px <= 20.01f; px += 0.5f) {
-		NkGuiFont police; // une police neuve par taille, comme test_glyphes_logiciel.cpp
-		gPolice = &police;
-		ASSERT_TRUE(police.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Inter, px));
-		ASSERT_TRUE(b.dorsal.UploadFontGray8(police.TexId(), police.pixels, police.atlasW, police.atlasH));
-		gTaille = px;
-		int32 pire = 0;
-		const int32 n = Juger(b, &SceneTexte, "texte", static_cast<int32>(px * 10.f), pire);
-		invalides += n < 0 ? 1 : 0;
-		texteFaux += n > 0 ? n : 0;
-		pireTexte = pire > pireTexte ? pire : pireTexte;
-		++texteTailles;
+		NkGuiFont font; // une police neuve par taille, comme test_glyphes_logiciel.cpp
+		gFont = &font;
+		ASSERT_TRUE(font.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Inter, px));
+		ASSERT_TRUE(b.backend.UploadFontGray8(font.TexId(), font.pixels, font.atlasW, font.atlasH));
+		gSize = px;
+		int32 worst = 0;
+		const int32 n = Judge(b, &TextScene, "texte", static_cast<int32>(px * 10.f), worst);
+		invalid += n < 0 ? 1 : 0;
+		wrongText += n > 0 ? n : 0;
+		worstText = worst > worstText ? worst : worstText;
+		++textSizes;
 		if (px > 19.99f)
-			Mesurer(b, &SceneTexte, "texte 20 px", 60); // la mesure imprimee, tant que la police vit (15 avant 23 h : trop bruite)
-		gPolice = nullptr;
+			MeasureScene(b, &TextScene, "texte 20 px", 60); // la mesure imprimee, tant que la police vit (15 avant 23 h : trop bruite)
+		gFont = nullptr;
 	}
-	NkPrintfOutput("[bilineaire] (i1) texte : %d tailles, %d octets differents (pire %d)\n", texteTailles, texteFaux, pireTexte);
+	NkPrintfOutput("[bilineaire] (i1) texte : %d tailles, %d octets differents (pire %d)\n", textSizes, wrongText, worstText);
 
 	// (i2) les images
-	FabriquerImage();
-	ASSERT_TRUE(b.dorsal.UploadImageRGBA(TEX_IMAGE, gImage, IMG_L, IMG_H));
-	int32 pireImages = 0;
-	const int32 imagesFaux = Juger(b, &SceneImages, "images", 0, pireImages);
-	invalides += imagesFaux < 0 ? 1 : 0;
-	NkPrintfOutput("[bilineaire] (i2) images : %d octets differents (pire %d)\n", imagesFaux, pireImages);
+	MakeImage();
+	ASSERT_TRUE(b.backend.UploadImageRGBA(TEX_IMAGE, gImage, IMG_L, IMG_H));
+	int32 worstImages = 0;
+	const int32 wrongImages = Judge(b, &SceneImages, "images", 0, worstImages);
+	invalid += wrongImages < 0 ? 1 : 0;
+	NkPrintfOutput("[bilineaire] (i2) images : %d octets differents (pire %d)\n", wrongImages, worstImages);
 
 	// (i3) la render-texture
-	ASSERT_TRUE(PreparerRT(b));
-	int32 pireRT = 0;
-	const int32 rtFaux = Juger(b, &SceneRT, "render-texture", 0, pireRT);
-	invalides += rtFaux < 0 ? 1 : 0;
-	NkPrintfOutput("[bilineaire] (i3) render-texture : %d octets differents (pire %d)\n", rtFaux, pireRT);
+	ASSERT_TRUE(PrepareRT(b));
+	int32 worstRT = 0;
+	const int32 wrongRt = Judge(b, &SceneRT, "render-texture", 0, worstRT);
+	invalid += wrongRt < 0 ? 1 : 0;
+	NkPrintfOutput("[bilineaire] (i3) render-texture : %d octets differents (pire %d)\n", wrongRt, worstRT);
 
 	// la mesure (imprimee)
-	Mesurer(b, &SceneImages, "images", 60); // (15 avant 23 h : trop bruite sous la charge des compilateurs)
+	MeasureScene(b, &SceneImages, "images", 60); // (15 avant 23 h : trop bruite sous la charge des compilateurs)
 
 	NkPrintfOutput("[bilineaire] BILAN : texte %d, images %d, render-texture %d octets differents ; %d scene(s) vide(s) ou "
 				   "instable(s)\n",
-				   texteFaux, imagesFaux, rtFaux, invalides);
+				   wrongText, wrongImages, wrongRt, invalid);
 	texRT.SetGPUId(0u); // la texture n'emprunte que l'identifiant de la render-texture : elle ne le libere pas
 	rt.Destroy();
 	gRT = nullptr;
 	gTexRT = nullptr;
-	ASSERT_TRUE(invalides == 0);  // (i4)
-	ASSERT_TRUE(texteFaux == 0);  // (i1)
-	ASSERT_TRUE(imagesFaux == 0); // (i2)
-	ASSERT_TRUE(rtFaux == 0);	  // (i3)
+	ASSERT_TRUE(invalid == 0);  // (i4)
+	ASSERT_TRUE(wrongText == 0);  // (i1)
+	ASSERT_TRUE(wrongImages == 0); // (i2)
+	ASSERT_TRUE(wrongRt == 0);	  // (i3)
 }
 #else
-TEST_CASE(NKCanvasBilineaireIdentite, I1_I4_MemesOctets) {
+TEST_CASE(NKCanvasBilinearIdentity, I1_I4_SameBytes) {
 	// La fenetre invisible du banc n'est ecrite que pour Windows (NkWindowConfig::noActivate) : ailleurs, rien n'est mesure.
 	NkPrintfOutput("[bilineaire] non mesure sur cette plateforme\n");
 }

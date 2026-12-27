@@ -75,8 +75,8 @@ namespace nkentseu {
 				// les normales intérieures (à gauche, sens trigonométrique) des deux côtés qui se rencontrent en b
 				double ux = static_cast<double>(b.x - a.x), uy = static_cast<double>(b.y - a.y);
 				double vx = static_cast<double>(c.x - b.x), vy = static_cast<double>(c.y - b.y);
-				const double lu = NkPlanSqrt(ux * ux + uy * uy), lv = NkPlanSqrt(vx * vx + vy * vy);
-				const double n1x = -uy / lu, n1y = ux / lu, n2x = -vy / lv, n2y = vx / lv;
+				const double read = NkPlanSqrt(ux * ux + uy * uy), lv = NkPlanSqrt(vx * vx + vy * vy);
+				const double n1x = -uy / read, n1y = ux / read, n2x = -vy / lv, n2y = vx / lv;
 				const double k = d / (1.0 + n1x * n2x + n1y * n2y); // l'onglet : les deux côtés décalés se coupent là
 				output.PushBack(NkPlanPoint{NkPlanRound(static_cast<double>(b.x) + k * (n1x + n2x)),
 											NkPlanRound(static_cast<double>(b.y) + k * (n1y + n2y))});

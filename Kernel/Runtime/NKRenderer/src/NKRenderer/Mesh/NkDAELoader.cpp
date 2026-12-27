@@ -18,12 +18,12 @@ namespace nkentseu {
 
 			/// (26/12/2026) La contre-epreuve de l'enroulement : NK_IMPORT_DAE_SANS_ENROULEMENT=1 garde l'ordre du fichier,
 			/// comme avant (le nom est celui que lisait deja l'import de NKCraft, NkImpRetournerEnroulement).
-			bool DAEOrdreDuFichier() {
-				static const bool sOrdre = [] {
+			bool DAEFileOrder() {
+				static const bool sOrder = [] {
 					const char *v = env::GetEnvVar("NK_IMPORT_DAE_SANS_ENROULEMENT");
 					return v != nullptr && v[0] == '1';
 				}();
-				return sOrdre;
+				return sOrder;
 			}
 
 			// ── Mini DOM XML ─────────────────────────────────────────────────
@@ -478,7 +478,7 @@ namespace nkentseu {
 			// son COLLADA ecrit dans le meme ordre) : fenetre du rocher 71,8 contre 213,5 pour le .obj. On echange donc ICI
 			// les deux derniers indices de chaque triangle ; sommets et normales inchanges. L'import de NKCraft ne retourne
 			// plus le .dae en aval. MUTATION : NK_IMPORT_DAE_SANS_ENROULEMENT=1, l'ordre du fichier.
-			if (!DAEOrdreDuFichier()) {
+			if (!DAEFileOrder()) {
 				for (uint32 i = 0; i + 2 < (uint32)out.indices.Size(); i += 3) {
 					const uint32 echange = out.indices[i + 1];
 					out.indices[i + 1] = out.indices[i + 2];

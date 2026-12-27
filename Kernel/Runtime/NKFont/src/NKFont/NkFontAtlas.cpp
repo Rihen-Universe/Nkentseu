@@ -41,17 +41,17 @@ namespace nkentseu {
 		/// (23/12/2026) La contre-epreuve du quad de largeur entiere (Build, branche oversampleH > 1) :
 		/// NK_FONT_MUTATION=quad-demi remet le quad d'avant (bw / oversampleH pixels, son dernier demi-pixel jete par
 		/// la regle des GPU). Banc : NKCanvas_Tests, test_glyphes_logiciel.cpp. Lue une seule fois.
-		bool NkFontMutationQuadDemi() {
-			static int lu = -1;
-			if (lu < 0) {
+		bool NkFontMutationQuadHalf() {
+			static int read = -1;
+			if (read < 0) {
 				const char *m = env::GetEnvVar("NK_FONT_MUTATION");
-				const char *attendu = "quad-demi";
+				const char *expected = "quad-demi";
 				int i = 0;
-				while (m && m[i] != 0 && m[i] == attendu[i])
+				while (m && m[i] != 0 && m[i] == expected[i])
 					++i;
-				lu = (m && m[i] == 0 && attendu[i] == 0) ? 1 : 0;
+				read = (m && m[i] == 0 && expected[i] == 0) ? 1 : 0;
 			}
-			return lu == 1;
+			return read == 1;
 		}
 
 		struct NkPackRect {
@@ -841,11 +841,11 @@ namespace nkentseu {
 				// chaque « d » se dessinait en « c ». Le quad s'allonge donc jusqu'au pixel entier suivant, dans la marge
 				// transparente de l'atlas (texGlyphPadding >= 1 : au plus 0,5 pixel, soit un texel), la correspondance
 				// texel / pixel inchangee. Banc : NKCanvas_Tests, test_glyphes_logiciel.cpp.
-				const nkft_float32 largeur = g.x1 - g.x0;
-				const nkft_float32 entiere = math::NkCeil(largeur - 1e-4f);
-				if (texGlyphPadding >= 1 && largeur > 0.f && entiere > largeur + 1e-4f && !NkFontMutationQuadDemi()) {
-					g.u1 += (entiere - largeur) * (g.u1 - g.u0) / largeur;
-					g.x1 = g.x0 + entiere;
+				const nkft_float32 width = g.x1 - g.x0;
+				const nkft_float32 whole = math::NkCeil(width - 1e-4f);
+				if (texGlyphPadding >= 1 && width > 0.f && whole > width + 1e-4f && !NkFontMutationQuadHalf()) {
+					g.u1 += (whole - width) * (g.u1 - g.u0) / width;
+					g.x1 = g.x0 + whole;
 				}
 			}
 
@@ -1267,7 +1267,7 @@ namespace nkentseu {
 		const float oy = 0.0f; // offset Y
 
 		// Reconstruction des contours à partir des vertices
-		NkVector<NkVector<NkVec2f>> contours;
+		NkVector<NkVector<NkVec2f>> outlines;
 		NkVector<NkVec2f> currentContour;
 		bool started = false;
 		const float flatness_sq = 0.35f * 0.35f; // tolérance d'aplatissement
@@ -1281,7 +1281,7 @@ namespace nkentseu {
 			switch (v.type) {
 				case nkfont::NK_FONT_VERTEX_MOVE:
 					if (started && currentContour.Size() > 0) {
-						contours.PushBack(currentContour);
+						outlines.PushBack(currentContour);
 						currentContour.Clear();
 					}
 
@@ -1315,11 +1315,11 @@ namespace nkentseu {
 		}
 
 		if (started && currentContour.Size() > 0) {
-			contours.PushBack(currentContour);
+			outlines.PushBack(currentContour);
 		}
 
 		// Convertir les contours en sommets plats avec marqueur de fin de contour
-		for (const auto &contour : contours) {
+		for (const auto &contour : outlines) {
 			for (size_t i = 0; i < contour.Size(); ++i) {
 				NkFontOutlineVertex vtx;
 				vtx.x = contour[i].x;

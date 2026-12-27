@@ -163,7 +163,7 @@ namespace nkentseu {
 			/// (23/12/2026) La contre-epreuve du banc test_glyphes_logiciel.cpp : NK_SW_MUTATION=texel-proche
 			/// remet la loi d'avant (toute texture lue au texel le plus proche, son filtre ignore). Lue une seule fois.
 			/// (25/12/2026) MISE EN COMMENTAIRE : la meme variable est desormais relue a chaque
-			/// SubmitBatches par NkSW_LireModeBilin (NK_SW_BILIN_TEXEL_PROCHE), pour que test_bilineaire_identite.cpp
+			/// SubmitBatches par NkSW_ReadBilinMode (NK_SW_BILIN_TEXEL_NEAREST), pour que test_bilineaire_identite.cpp
 			/// chronometre la loi d'avant, la reference et la voie rapide en alternance DANS LE MEME processus. Lancee avec
 			/// NK_SW_MUTATION=texel-proche, la contre-epreuve de test_glyphes_logiciel.cpp ne change pas.
 			// static bool NkSW_MutationTexelProche() {
@@ -196,7 +196,7 @@ namespace nkentseu {
 
 			/// La voie du bilineaire, relue a chaque SubmitBatches (un banc la change entre deux images du MEME
 			/// processus ; au plus quelques lectures de l'environnement par image) :
-			/// - NK_SW_BILIN_RAPIDE (defaut) : la voie SSE2 ci-dessous (la reference hors SSE2) ;
+			/// - NK_SW_BILIN_FAST (defaut) : la voie SSE2 ci-dessous (la reference hors SSE2) ;
 			/// - NK_SW_BILINEAIRE=reference : le code scalaire d'un agent, tel quel ;
 			/// - NK_SW_MUTATION=ligne-forcee : CONTRE-EPREUVE, la voie rapide saute la 2e ligne meme quand ty != 0 (hors
 			///   de son domaine) ; le banc d'identite doit rougir sur les images et la render-texture. Le TEXTE n'y voit
@@ -207,15 +207,15 @@ namespace nkentseu {
 			/// Ecrite par SubmitBatches, lue par RasterizeTriangle ; deux rendus logiciels sur deux fils y ecrivent la
 			/// meme valeur (l'environnement du processus).
 			enum : int32 {
-				NK_SW_BILIN_RAPIDE = 0,
+				NK_SW_BILIN_FAST = 0,
 				NK_SW_BILIN_REFERENCE = 1,
-				NK_SW_BILIN_LIGNE_FORCEE = 2,
-				NK_SW_BILIN_COLONNE_FORCEE = 3,
-				NK_SW_BILIN_TEXEL_PROCHE = 4 ///< NK_SW_MUTATION=texel-proche, relue ici comme le reste
+				NK_SW_BILIN_FORCED_ROW = 2,
+				NK_SW_BILIN_FORCED_COLUMN = 3,
+				NK_SW_BILIN_TEXEL_NEAREST = 4 ///< NK_SW_MUTATION=texel-proche, relue ici comme le reste
 			};
-			static int32 gSWBilinMode = NK_SW_BILIN_RAPIDE;
+			static int32 gSWBilinMode = NK_SW_BILIN_FAST;
 
-			static bool NkSW_ChaineEgale(const char *a, const char *b) {
+			static bool NkSW_StringEquals(const char *a, const char *b) {
 				if (!a || !b)
 					return false;
 				int32 i = 0;
@@ -224,35 +224,35 @@ namespace nkentseu {
 				return a[i] == 0 && b[i] == 0;
 			}
 
-			static int32 NkSW_LireModeBilin() {
-				if (NkSW_ChaineEgale(env::GetEnvVar("NK_SW_BILINEAIRE"), "reference"))
+			static int32 NkSW_ReadBilinMode() {
+				if (NkSW_StringEquals(env::GetEnvVar("NK_SW_BILINEAIRE"), "reference"))
 					return NK_SW_BILIN_REFERENCE;
 				const char *mutation = env::GetEnvVar("NK_SW_MUTATION");
-				if (NkSW_ChaineEgale(mutation, "ligne-forcee"))
-					return NK_SW_BILIN_LIGNE_FORCEE;
-				if (NkSW_ChaineEgale(mutation, "colonne-forcee"))
-					return NK_SW_BILIN_COLONNE_FORCEE;
-				if (NkSW_ChaineEgale(mutation, "texel-proche"))
-					return NK_SW_BILIN_TEXEL_PROCHE;
-				return NK_SW_BILIN_RAPIDE;
+				if (NkSW_StringEquals(mutation, "ligne-forcee"))
+					return NK_SW_BILIN_FORCED_ROW;
+				if (NkSW_StringEquals(mutation, "colonne-forcee"))
+					return NK_SW_BILIN_FORCED_COLUMN;
+				if (NkSW_StringEquals(mutation, "texel-proche"))
+					return NK_SW_BILIN_TEXEL_NEAREST;
+				return NK_SW_BILIN_FAST;
 			}
 
 #if NK_SW_SIMD_SSE2
 			/// Une LIGNE du bilineaire : les deux rangees de texels (bornees) et le poids ty. Le calcul de
 			/// NkSW_SampleLevel a l'identique (plancher, ty AVANT les bornes), sorti pour etre fait une fois par span.
-			struct NkSWLigneBilin {
+			struct NkSWBilinRow {
 					const uint8 *l0 = nullptr;
 					const uint8 *l1 = nullptr;
 					float32 ty = 0.f;
-					bool deux = false;			   ///< ty != 0 : la 2e ligne compte (ty == 0 : a + (b - a) * 0 == a, au bit)
+					bool two = false;			   ///< ty != 0 : la 2e ligne compte (ty == 0 : a + (b - a) * 0 == a, au bit)
 					__m128 vty = _mm_setzero_ps(); ///< ty dans les 4 voies
 			};
 
-			static NK_FORCE_INLINE void NkSW_LigneBilin(const uint8 *px, int32 lw, int32 lh, float32 v, NkSWLigneBilin &o) {
+			static NK_FORCE_INLINE void NkSW_BilinRow(const uint8 *px, int32 lw, int32 lh, float32 v, NkSWBilinRow &o) {
 				const float32 fy = v * (float32)lh - 0.5f;
 				int32 y0 = (int32)(fy < 0.f ? fy - 1.f : fy); // plancher
 				o.ty = fy - (float32)y0;
-				o.deux = o.ty != 0.f;
+				o.two = o.ty != 0.f;
 				o.vty = _mm_set1_ps(o.ty);
 				const int32 y1 = nk_clampi(y0 + 1, 0, lh - 1);
 				y0 = nk_clampi(y0, 0, lh - 1);
@@ -261,14 +261,14 @@ namespace nkentseu {
 			}
 
 			/// Un texel (4 octets) en un mot : octet c = canal c (l'alpha, canal 3, dans les bits 24 a 31).
-			static NK_FORCE_INLINE uint32 NkSW_TexelMot(const uint8 *p) {
+			static NK_FORCE_INLINE uint32 NkSW_TexelWord(const uint8 *p) {
 				return (uint32)p[0] | ((uint32)p[1] << 8) | ((uint32)p[2] << 16) | ((uint32)p[3] << 24);
 			}
 
 			/// Un texel en 4 flottants : conversion exacte (0..255), comme `(float32)p[c]`.
-			static NK_FORCE_INLINE __m128 NkSW_TexelPs(uint32 mot) {
+			static NK_FORCE_INLINE __m128 NkSW_TexelPs(uint32 word) {
 				const __m128i z = _mm_setzero_si128();
-				const __m128i o16 = _mm_unpacklo_epi8(_mm_cvtsi32_si128((int32)mot), z);
+				const __m128i o16 = _mm_unpacklo_epi8(_mm_cvtsi32_si128((int32)word), z);
 				return _mm_cvtepi32_ps(_mm_unpacklo_epi16(o16, z));
 			}
 
@@ -276,12 +276,12 @@ namespace nkentseu {
 			/// NkSW_SampleLevel(u, v). `couleur` est dans l'ORDRE DES CANAUX DE LA TEXTURE (BGRA : cb, cg, cr, ca).
 			/// Rend les 4 octets dans ce meme ordre (octet c = canal c). nk_f2b : (int32)(x + 0,5) puis borne a 0..255 ;
 			/// ici la troncature vectorielle puis deux paquetages satures (int32 -> int16 -> uint8), la meme borne pour
-			/// tout entier. `ligneForcee`, `colonneForcee` : les contre-epreuves (2e ligne, 2e colonne sautees).
-			static NK_FORCE_INLINE uint32 NkSW_BilinModuleSSE2(const NkSWLigneBilin &ligne, int32 lw, float32 u, __m128 couleur,
-															  bool ligneForcee, bool colonneForcee) {
+			/// tout entier. `forcedRow`, `forcedColumn` : les contre-epreuves (2e ligne, 2e colonne sautees).
+			static NK_FORCE_INLINE uint32 NkSW_BilinModuleSSE2(const NkSWBilinRow &line, int32 lw, float32 u, __m128 color,
+															  bool forcedRow, bool forcedColumn) {
 				const float32 fx = u * (float32)lw - 0.5f;
 				int32 x0 = (int32)(fx < 0.f ? fx - 1.f : fx); // plancher
-				const float32 tx = colonneForcee ? 0.f : fx - (float32)x0;
+				const float32 tx = forcedColumn ? 0.f : fx - (float32)x0;
 				const int32 x1 = nk_clampi(x0 + 1, 0, lw - 1);
 				x0 = nk_clampi(x0, 0, lw - 1);
 				// (25/12/2026, 22 h 30) ESSAYE PUIS RETIRE, garde ici : le saut des pixels dont les texels lus sont tous
@@ -290,21 +290,21 @@ namespace nkentseu {
 				// 6,98 au texel le plus proche, texte 4,95 contre 4,35 ; sans ce saut (suite2) : 10,30 contre 10,05 et
 				// 4,88 contre 5,85. Plus lent : le branchement depend de 4 lectures, il se predit mal et casse le
 				// recouvrement d'un pixel a l'autre.
-				// const bool deuxLignes = ligne.ty != 0.f && !ligneForcee;
+				// const bool deuxLignes = ligne.ty != 0.f && !forcedRow;
 				// const uint32 m00 = ..., m10 = ..., m01 = deuxLignes ? ... : 0u, m11 = deuxLignes ? ... : 0u;
 				// if (((m00 | m10 | m01 | m11) & 0xFF000000u) == 0u)
 				// 	return 0u;
 				const __m128 vtx = _mm_set1_ps(tx);
-				const __m128 p00 = NkSW_TexelPs(NkSW_TexelMot(ligne.l0 + (usize)x0 * 4u));
-				const __m128 p10 = NkSW_TexelPs(NkSW_TexelMot(ligne.l0 + (usize)x1 * 4u));
+				const __m128 p00 = NkSW_TexelPs(NkSW_TexelWord(line.l0 + (usize)x0 * 4u));
+				const __m128 p10 = NkSW_TexelPs(NkSW_TexelWord(line.l0 + (usize)x1 * 4u));
 				__m128 t = _mm_add_ps(p00, _mm_mul_ps(_mm_sub_ps(p10, p00), vtx)); // a = p00 + (p10 - p00) * tx
-				if (ligne.deux && !ligneForcee) {
-					const __m128 p01 = NkSW_TexelPs(NkSW_TexelMot(ligne.l1 + (usize)x0 * 4u));
-					const __m128 p11 = NkSW_TexelPs(NkSW_TexelMot(ligne.l1 + (usize)x1 * 4u));
+				if (line.two && !forcedRow) {
+					const __m128 p01 = NkSW_TexelPs(NkSW_TexelWord(line.l1 + (usize)x0 * 4u));
+					const __m128 p11 = NkSW_TexelPs(NkSW_TexelWord(line.l1 + (usize)x1 * 4u));
 					const __m128 b = _mm_add_ps(p01, _mm_mul_ps(_mm_sub_ps(p11, p01), vtx));
-					t = _mm_add_ps(t, _mm_mul_ps(_mm_sub_ps(b, t), ligne.vty)); // a + (b - a) * ty
+					t = _mm_add_ps(t, _mm_mul_ps(_mm_sub_ps(b, t), line.vty)); // a + (b - a) * ty
 				}
-				const __m128 m = _mm_div_ps(_mm_mul_ps(t, couleur), _mm_set1_ps(255.f));
+				const __m128 m = _mm_div_ps(_mm_mul_ps(t, color), _mm_set1_ps(255.f));
 				__m128i e = _mm_cvttps_epi32(_mm_add_ps(m, _mm_set1_ps(0.5f)));
 				e = _mm_packs_epi32(e, e);
 				e = _mm_packus_epi16(e, e);
@@ -596,7 +596,7 @@ namespace nkentseu {
 												 uint32 vCount, const uint32 *idx, uint32 iCount) {
 			if (!mSWCtx || !verts || !idx || vCount == 0 || iCount == 0)
 				return;
-			gSWBilinMode = NkSW_LireModeBilin(); // (25/12/2026) la voie du bilineaire, voir sa definition
+			gSWBilinMode = NkSW_ReadBilinMode(); // (25/12/2026) la voie du bilineaire, voir sa definition
 			NkSoftwareFramebuffer &fb = gSWRT.target ? *gSWRT.target : mSWCtx->GetBackBuffer();
 			if (!fb.IsValid())
 				return;
@@ -764,16 +764,16 @@ namespace nkentseu {
 			// sur 19). Une texture posee a 1 texel par pixel ne bouge pas : le bilineaire lu au centre d'un texel rend
 			// ce texel. Contre-epreuve : NK_SW_MUTATION=texel-proche remet la loi d'avant (le texel le plus proche pour
 			// toutes les textures, le filtre ignore).
-			// const bool texLisse =
+			// const bool smoothTex =
 			// 	texPix && !texMip && tex->GetFilter() != NkTextureFilter::NK_TextureFilter_Nearest && !NkSW_MutationTexelProche();
 			// (25/12/2026) la meme loi, la mutation relue a chaque SubmitBatches (voir gSWBilinMode)
-			const bool texLisse =
-				texPix && !texMip && tex->GetFilter() != NkTextureFilter::NK_TextureFilter_Nearest && gSWBilinMode != NK_SW_BILIN_TEXEL_PROCHE;
+			const bool smoothTex =
+				texPix && !texMip && tex->GetFilter() != NkTextureFilter::NK_TextureFilter_Nearest && gSWBilinMode != NK_SW_BILIN_TEXEL_NEAREST;
 #if NK_SW_SIMD_SSE2
 			// (25/12/2026) la voie rapide du bilineaire (memes octets, voir NkSW_BilinModuleSSE2)
-			const bool bilinRapide = texLisse && gSWBilinMode != NK_SW_BILIN_REFERENCE;
-			const bool ligneForcee = gSWBilinMode == NK_SW_BILIN_LIGNE_FORCEE;
-			const bool colonneForcee = gSWBilinMode == NK_SW_BILIN_COLONNE_FORCEE;
+			const bool fastBilin = smoothTex && gSWBilinMode != NK_SW_BILIN_REFERENCE;
+			const bool forcedRow = gSWBilinMode == NK_SW_BILIN_FORCED_ROW;
+			const bool forcedColumn = gSWBilinMode == NK_SW_BILIN_FORCED_COLUMN;
 #endif
 
 			NkSWScanTriangle(MakeSV(v0), MakeSV(v1), MakeSV(v2), clipX0, clipY0, clipX1, clipY1,
@@ -784,13 +784,13 @@ namespace nkentseu {
 #if NK_SW_SIMD_SSE2
 				// (25/12/2026) v constant sur le span (pas nul : cv += 0 ne le change pas, au bit) :
 				// la ligne du bilineaire se calcule UNE fois ; sinon a chaque pixel, comme avant.
-				NkSWLigneBilin ligne;
-				const bool ligneFixe = bilinRapide && s.dv == 0.f;
-				if (ligneFixe)
-					NkSW_LigneBilin(texPix, texW, texH, cv, ligne);
+				NkSWBilinRow bilinRow;
+				const bool fixedRow = fastBilin && s.dv == 0.f;
+				if (fixedRow)
+					NkSW_BilinRow(texPix, texW, texH, cv, bilinRow);
 				// (23 h) couleur unie sur le span (pas nuls : cr += 0 ne la change pas) : ses 4 facteurs poses une fois
-				const bool couleurUnie = bilinRapide && s.dr == 0.f && s.dg == 0.f && s.db == 0.f && s.da == 0.f;
-				const __m128 couleurSpan = texBGRA ? _mm_setr_ps(cb, cg, cr, ca) : _mm_setr_ps(cr, cg, cb, ca);
+				const bool solidColor = fastBilin && s.dr == 0.f && s.dg == 0.f && s.db == 0.f && s.da == 0.f;
+				const __m128 colorSpan = texBGRA ? _mm_setr_ps(cb, cg, cr, ca) : _mm_setr_ps(cr, cg, cb, ca);
 #endif
 
 				// ── Cas optimisé : span uni sans texture → remplissage SIMD ──────────
@@ -825,16 +825,16 @@ namespace nkentseu {
 						sg = nk_f2b(t[1] * cg / 255.f);
 						sb = nk_f2b(t[2] * cb / 255.f);
 						sa_out = nk_f2b(t[3] * ca / 255.f);
-					} else if (texLisse) {
+					} else if (smoothTex) {
 #if NK_SW_SIMD_SSE2
-					  if (bilinRapide) {
+					  if (fastBilin) {
 						// (25/12/2026) la voie rapide : memes octets que la branche scalaire ci-dessous.
 						// La couleur dans l'ordre des canaux de la texture : render-texture en BGRA (cb, cg, cr, ca).
-						if (!ligneFixe)
-							NkSW_LigneBilin(texPix, texW, texH, cv, ligne);
-						const __m128 couleur = couleurUnie ? couleurSpan
+						if (!fixedRow)
+							NkSW_BilinRow(texPix, texW, texH, cv, bilinRow);
+						const __m128 color = solidColor ? colorSpan
 														   : (texBGRA ? _mm_setr_ps(cb, cg, cr, ca) : _mm_setr_ps(cr, cg, cb, ca));
-						const uint32 o = NkSW_BilinModuleSSE2(ligne, texW, cu, couleur, ligneForcee, colonneForcee);
+						const uint32 o = NkSW_BilinModuleSSE2(bilinRow, texW, cu, color, forcedRow, forcedColumn);
 						sr = (uint8)(o >> (texBGRA ? 16 : 0));
 						sg = (uint8)(o >> 8);
 						sb = (uint8)(o >> (texBGRA ? 0 : 16));
@@ -856,7 +856,7 @@ namespace nkentseu {
 					  }
 					} else if (texPix) {
 						// Le texel le plus proche. Avant le 23/12/2026, cette branche servait TOUTES les textures, filtre
-						// ignore (voir texLisse plus haut : la hampe du « d » s'y perdait) ; elle ne sert plus que les
+						// ignore (voir smoothTex plus haut : la hampe du « d » s'y perdait) ; elle ne sert plus que les
 						// textures « au plus proche » et la contre-epreuve NK_SW_MUTATION=texel-proche.
 						const int32 tx = nk_clampi((int32)(cu * texW), 0, texW - 1);
 						const int32 ty = nk_clampi((int32)(cv * texH), 0, texH - 1);

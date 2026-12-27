@@ -100,7 +100,7 @@ namespace nkentseu {
 			if (densiteApercu > 0.f && densiteApercu < k.densite)
 				k.densite = densiteApercu;
 			NkCsMechesCalculees r;
-			if (!NkCsPousserMeches(m, k, r, pq, cap)) {
+			if (!NkCsPushStrands(m, k, r, pq, cap)) {
 				meches = NkCsMechesCalculees();
 				++version;
 				return false;

@@ -518,9 +518,9 @@ namespace nkentseu {
 								const nk_int64 bw = B.x1 - B.x0, bh = B.y1 - B.y0;
 								const NkString name(list[k].name);
 								if (name == "lit") { // les deux oreillers, côté du coin (contre le mur)
-									const bool tete_bas = !(corner & 2) || direction;
+									const bool head_down = !(corner & 2) || direction;
 									if (!direction) {
-										const nk_int64 yo = tete_bas ? B.y0 + 600 : B.y1 - 3100;
+										const nk_int64 yo = head_down ? B.y0 + 600 : B.y1 - 3100;
 										f.Rect(NkPlanRect{B.x0 + 900, yo, mx - 400, yo + 2500}, "#EFEFEF", stroke);
 										f.Rect(NkPlanRect{mx + 400, yo, B.x1 - 900, yo + 2500}, "#EFEFEF", stroke);
 									} else {
@@ -1066,18 +1066,18 @@ namespace nkentseu {
 				// milieu en y ; bord en y (sud, nord) -> le milieu en x
 				auto middleOf = [&polys](nk_int64 edge, bool alongX) {
 					for (nk_size i = 0; i < polys.Size(); ++i) {
-						bool touche = false;
+						bool key = false;
 						nk_int64 a = alongX ? polys[i][0].y : polys[i][0].x, z = a;
 						for (nk_size k = 0; k < polys[i].Size(); ++k) {
 							const NkPlanPoint &p = polys[i][k];
-							touche = touche || (alongX ? p.x : p.y) == edge;
+							key = key || (alongX ? p.x : p.y) == edge;
 							const nk_int64 v = alongX ? p.y : p.x;
 							a = v < a ? v : a;
 							z = v > z ? v : z;
 						}
 						// au quart de la partie, pas au milieu : le nom du bâtiment, au milieu de sa plus grande partie, ne tombe
 						// pas sur la cote (premier essai : (a + z) / 4, le milieu)
-						if (touche)
+						if (key)
 							return (3 * a + z) / 8;
 					}
 					return edge / 2;

@@ -18,20 +18,20 @@ namespace nkentseu {
 
 			// (08/12/2026, etude-rig-tripo-15) Contre-epreuve B1 de CRITERES_14 : lue une fois par processus.
 			bool MutationB1() {
-				static const int32 lu = []() -> int32 {
+				static const int32 read = []() -> int32 {
 					const char *v = env::GetEnvVar("NK_RIG14_MUTATION_B1");
 					return (v != nullptr && v[0] == '1') ? 1 : 0;
 				}();
-				return lu == 1;
+				return read == 1;
 			}
 			// (08/12/2026, etude-rig-tripo-34) Contre-epreuve du banc --banc-aide (CRITERES_34 section 3) : NK_RIG34_MUT=1, le
 			// lien d'aide suit q entier (la torsion n'est pas retiree). Lue une fois par processus.
 			bool HelperMutated() {
-				static const int32 lu = []() -> int32 {
+				static const int32 read = []() -> int32 {
 					const char *v = env::GetEnvVar("NK_RIG34_MUT");
 					return (v != nullptr && v[0] == '1') ? 1 : 0;
 				}();
-				return lu == 1;
+				return read == 1;
 			}
 		} // namespace
 

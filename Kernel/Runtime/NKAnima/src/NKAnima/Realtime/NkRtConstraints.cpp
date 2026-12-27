@@ -219,7 +219,7 @@ namespace nkentseu {
 					// Le pole : chaque joint interieur tourne autour de la droite de ses deux
 					// voisins (longueurs et extremites gardees) vers le cote du pole. Tourner
 					// un joint deplace la droite de son voisin : quatre balayages.
-					for (uint32 passe = 0; pole && n >= 3 && passe < 4u; ++passe) {
+					for (uint32 pass = 0; pole && n >= 3 && pass < 4u; ++pass) {
 						for (uint32 k = 1; k + 1 < n; ++k) {
 							const NkVec3f d = Sub(p[k + 1], p[k - 1]);
 							if (Dot(d, d) < 1e-12f) {

@@ -12,25 +12,25 @@ namespace nkentseu {
 		namespace {
 			/// (25/12/2026) LA CONTRE-EPREUVE de l'annulation d'une insertion qui remplace : NK_MUT_EDITEUR_REMPLACE=1,
 			/// lu une fois, rend l'ancien comportement (la cle remplacee n'est pas rendue ; banc o5b de NkAnimaEditor).
-			bool MutAnnulerSansRendre() {
-				static int32 lu = -1;
-				if (lu < 0) {
+			bool MutUndoWithoutRestore() {
+				static int32 read = -1;
+				if (read < 0) {
 					const char *v = env::GetEnvVar("NK_MUT_EDITEUR_REMPLACE");
-					lu = (v != nullptr && v[0] == '1') ? 1 : 0;
+					read = (v != nullptr && v[0] == '1') ? 1 : 0;
 				}
-				return lu == 1;
+				return read == 1;
 			}
 
 			/// (25/12/2026) LA CONTRE-EPREUVE de l'annulation d'une suppression : NK_MUT_EDITEUR_SUPPRIME=1, lu une fois,
 			/// rend l'ancien comportement (doInsert de capturePose sur TOUTES les pistes : une cle identite sur chaque piste
 			/// qui n'en avait pas ; banc o7 de NkAnimaEditor).
-			bool MutSupprimerSansRendre() {
-				static int32 lu = -1;
-				if (lu < 0) {
+			bool MutDeleteWithoutRestore() {
+				static int32 read = -1;
+				if (read < 0) {
 					const char *v = env::GetEnvVar("NK_MUT_EDITEUR_SUPPRIME");
-					lu = (v != nullptr && v[0] == '1') ? 1 : 0;
+					read = (v != nullptr && v[0] == '1') ? 1 : 0;
 				}
-				return lu == 1;
+				return read == 1;
 			}
 		} // namespace
 
@@ -94,8 +94,8 @@ namespace nkentseu {
 		void NkAnimationEditor::doInsert(float32 t, const NkVector<NkMat4f> &vals, const NkVector<uint8> &interps) {
 			if (!mClip)
 				return;
-			uint32 nb = (uint32)mClip->boneTracks.Size();
-			for (uint32 b = 0; b < nb; ++b) {
+			uint32 count = (uint32)mClip->boneTracks.Size();
+			for (uint32 b = 0; b < count; ++b) {
 				NkMat4f v = (b < (uint32)vals.Size()) ? vals[b] : NkMat4f::Identity();
 				NkInterpMode im = (b < (uint32)interps.Size()) ? (NkInterpMode)interps[b] : NkInterpMode::NK_InterpMode_Linear;
 				// remplace une clé existante au même temps si présente
@@ -113,10 +113,10 @@ namespace nkentseu {
 			c.t0 = t;
 			if (!mClip)
 				return c;
-			uint32 nb = (uint32)mClip->boneTracks.Size();
-			c.values.Resize(nb);
-			c.interps.Resize(nb);
-			for (uint32 b = 0; b < nb; ++b) {
+			uint32 count = (uint32)mClip->boneTracks.Size();
+			c.values.Resize(count);
+			c.interps.Resize(count);
+			for (uint32 b = 0; b < count; ++b) {
 				int32 i = mClip->boneTracks[b].FindKeyAtTime(t, mTol);
 				if (i >= 0) {
 					c.values[b] = mClip->boneTracks[b].GetKey((uint32)i).value;
@@ -154,19 +154,19 @@ namespace nkentseu {
 		// (25/12/2026) CE QU'UNE INSERTION REMPLACE. doInsert remplace la cle qu'une piste a deja a ~t (mTol) ; son
 		// annulation faisait seulement doDelete(t) : la cle d'avant etait perdue (banc o5b de NkAnimaEditor : 60 cles
 		// avant le geste, 60 apres, 59 apres Ctrl+Z). On garde donc, piste par piste, la cle remplacee telle quelle
-		// (temps, valeur, interp) et la duree d'avant ; rendreRemplacees les remet apres le doDelete.
+		// (temps, valeur, interp) et la duree d'avant ; restoreReplaced les remet apres le doDelete.
 		void NkAnimationEditor::captureRemplacees(float32 t, Cmd &c) const {
-			c.remplacee.Clear();
+			c.replaced.Clear();
 			c.anciennes.Clear();
-			c.dureeAvant = mClip ? mClip->duration : 0.f;
+			c.durationBefore = mClip ? mClip->duration : 0.f;
 			if (!mClip)
 				return;
-			const uint32 nb = (uint32)mClip->boneTracks.Size();
-			c.remplacee.Resize(nb);
-			c.anciennes.Resize(nb);
-			for (uint32 b = 0; b < nb; ++b) {
+			const uint32 count = (uint32)mClip->boneTracks.Size();
+			c.replaced.Resize(count);
+			c.anciennes.Resize(count);
+			for (uint32 b = 0; b < count; ++b) {
 				const int32 i = mClip->boneTracks[b].FindKeyAtTime(t, mTol);
-				c.remplacee[b] = i >= 0 ? 1 : 0;
+				c.replaced[b] = i >= 0 ? 1 : 0;
 				if (i >= 0)
 					c.anciennes[b] = mClip->boneTracks[b].GetKey((uint32)i);
 			}
@@ -174,19 +174,19 @@ namespace nkentseu {
 
 		// (25/12/2026, suite) Sert aussi a l'annulation d'une SUPPRESSION (DELETE_KEY) : `remplacee` y dit quelles pistes
 		// avaient une cle a ~t0, `anciennes` ces cles telles quelles ; seules ces pistes la retrouvent. Chaque appelant
-		// teste sa contre-epreuve (MutAnnulerSansRendre pour INSERT_KEY, MutSupprimerSansRendre pour DELETE_KEY).
-		// Avant : if (!mClip || c.remplacee.Empty() || MutAnnulerSansRendre()) return;
-		void NkAnimationEditor::rendreRemplacees(const Cmd &c) {
-			if (!mClip || c.remplacee.Empty())
+		// teste sa contre-epreuve (MutUndoWithoutRestore pour INSERT_KEY, MutDeleteWithoutRestore pour DELETE_KEY).
+		// Avant : if (!mClip || c.remplacee.Empty() || MutUndoWithoutRestore()) return;
+		void NkAnimationEditor::restoreReplaced(const Cmd &c) {
+			if (!mClip || c.replaced.Empty())
 				return;
-			const uint32 nb = (uint32)mClip->boneTracks.Size();
-			for (uint32 b = 0; b < nb && b < (uint32)c.remplacee.Size() && b < (uint32)c.anciennes.Size(); ++b) {
-				if (c.remplacee[b] != 0) {
+			const uint32 count = (uint32)mClip->boneTracks.Size();
+			for (uint32 b = 0; b < count && b < (uint32)c.replaced.Size() && b < (uint32)c.anciennes.Size(); ++b) {
+				if (c.replaced[b] != 0) {
 					const NkKeyframe<NkMat4f> &k = c.anciennes[b];
 					mClip->boneTracks[b].AddKey(k.time, k.value, k.interp);
 				}
 			}
-			mClip->duration = c.dureeAvant; // la duree d'avant l'insertion, au bit (doDelete l'a recalculee)
+			mClip->duration = c.durationBefore; // la duree d'avant l'insertion, au bit (doDelete l'a recalculee)
 		}
 
 		void NkAnimationEditor::pushUndo(const Cmd &c) {
@@ -201,10 +201,10 @@ namespace nkentseu {
 			if (!mClip)
 				return;
 			float32 t = mCursor;
-			uint32 nb = (uint32)mClip->boneTracks.Size();
+			uint32 count = (uint32)mClip->boneTracks.Size();
 			NkVector<uint8> interps;
-			interps.Resize(nb);
-			for (uint32 b = 0; b < nb; ++b)
+			interps.Resize(count);
+			for (uint32 b = 0; b < count; ++b)
 				interps[b] = (uint8)NkInterpMode::NK_InterpMode_Linear;
 			// (25/12/2026) Ancien ordre, sans rien garder de ce que l'insertion remplace :
 			// doInsert(t, boneLocals, interps); Cmd c; c.type = NK_AnimEditKind_Insert_Key; c.t0 = t; // undo = delete(t)
@@ -298,17 +298,17 @@ namespace nkentseu {
 					inv.type = NkAnimEditKind::NK_AnimEditKind_Insert_Key; // pour redo : re-insert
 					inv.t0 = c.t0;
 					doDelete(c.t0);
-					if (!MutAnnulerSansRendre())
-						rendreRemplacees(c); // (25/12/2026) avant : rien, la cle remplacee etait perdue
+					if (!MutUndoWithoutRestore())
+						restoreReplaced(c); // (25/12/2026) avant : rien, la cle remplacee etait perdue
 					break;
 				case NkAnimEditKind::NK_AnimEditKind_Delete_Key: // annuler delete = re-insert les valeurs mémorisées
 					// (25/12/2026) Seules les pistes qui avaient une clé la retrouvent, au bit (temps, valeur, interp), et
 					// la durée d'avant. Avant : doInsert(c.t0, c.values, c.interps) sur TOUTES les pistes, capturePose
 					// mettant l'identité là où une piste n'avait pas de clé (une clé identité inventée ; banc o7).
-					if (c.remplacee.Empty() || MutSupprimerSansRendre())
+					if (c.replaced.Empty() || MutDeleteWithoutRestore())
 						doInsert(c.t0, c.values, c.interps);
 					else
-						rendreRemplacees(c);
+						restoreReplaced(c);
 					inv = c;
 					inv.type = NkAnimEditKind::NK_AnimEditKind_Delete_Key; // pour redo : delete
 					break;
@@ -332,15 +332,15 @@ namespace nkentseu {
 			switch (c.type) {
 				case NkAnimEditKind::NK_AnimEditKind_Insert_Key: { // refaire insert (valeurs mémorisées par l'undo)
 					// (25/12/2026) ce que la ré-insertion remplace (les clés rendues par l'undo), gardé AVANT doInsert
-					Cmd avant;
-					captureRemplacees(c.t0, avant);
+					Cmd before;
+					captureRemplacees(c.t0, before);
 					doInsert(c.t0, c.values, c.interps);
 					inv = capturePose(c.t0);
 					inv.type = NkAnimEditKind::NK_AnimEditKind_Insert_Key;
 					inv.t0 = c.t0;
-					inv.remplacee = avant.remplacee;
-					inv.anciennes = avant.anciennes;
-					inv.dureeAvant = avant.dureeAvant;
+					inv.replaced = before.replaced;
+					inv.anciennes = before.anciennes;
+					inv.durationBefore = before.durationBefore;
 					break;
 				}
 				case NkAnimEditKind::NK_AnimEditKind_Delete_Key:

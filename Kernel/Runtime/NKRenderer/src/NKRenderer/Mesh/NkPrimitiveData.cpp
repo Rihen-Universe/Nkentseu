@@ -28,15 +28,15 @@ namespace nkentseu {
 				return ((uint32)a << 24) | ((uint32)b << 16) | ((uint32)g << 8) | r;
 			}
 
-			bool MutationPrimitive(const char *nom) {
+			bool MutationPrimitive(const char *name) {
 				const char *m = env::GetEnvVar("NK_PRIMITIVE_MUTATION");
-				if (m == nullptr || nom == nullptr)
+				if (m == nullptr || name == nullptr)
 					return false;
-				while (*m != 0 && *m == *nom) {
+				while (*m != 0 && *m == *name) {
 					++m;
-					++nom;
+					++name;
 				}
-				return *m == 0 && *nom == 0;
+				return *m == 0 && *name == 0;
 			}
 
 			// Les chapeaux sont emis dans les deux sens : visibles quelle que soit la politique de culling.
@@ -296,7 +296,7 @@ namespace nkentseu {
 				rMin = 0.45f;
 			if (minorRadiusOut != nullptr)
 				*minorRadiusOut = rMin;
-			const float32 rMaj = 0.5f - rMin;
+			const float32 rMajor = 0.5f - rMin;
 			const uint32 white = PackColor(255, 255, 255);
 			for (uint32 j = 0; j <= minorSegs; j++) {
 				const float32 ph = 2.f * NK_PI * j / minorSegs;
@@ -305,7 +305,7 @@ namespace nkentseu {
 					const float32 th = 2.f * NK_PI * i / majorSegs;
 					const float32 ct = cosf(th), st2 = sinf(th);
 					NkVertex3D p2;
-					p2.pos = {(rMaj + rMin * cp) * ct, rMin * sp, (rMaj + rMin * cp) * st2};
+					p2.pos = {(rMajor + rMin * cp) * ct, rMin * sp, (rMajor + rMin * cp) * st2};
 					p2.normal = {cp * ct, sp, cp * st2};
 					p2.tangent = {-st2, 0.f, ct};
 					p2.uv = {(float32)i / majorSegs, (float32)j / minorSegs};
@@ -372,9 +372,9 @@ namespace nkentseu {
 				}
 		}
 
-		bool NkBuildPrimitiveData(const char *nom, NkVector<NkVertex3D> &v, NkVector<uint32> &idx) {
+		bool NkBuildPrimitiveData(const char *name, NkVector<NkVertex3D> &v, NkVector<uint32> &idx) {
 			auto Est = [&](const char *n) {
-				const char *a = nom, *b = n;
+				const char *a = name, *b = n;
 				if (a == nullptr)
 					return false;
 				while (*a != 0 && *a == *b) {

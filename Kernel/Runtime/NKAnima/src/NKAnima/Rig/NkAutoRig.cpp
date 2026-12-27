@@ -115,9 +115,9 @@ namespace nkentseu {
 			/// plan donnent des points, rassembles par cases de largeur `pas`.
 			void Slice(const NkSkinMesh &m, float32 y, float32 xmin, float32 step, uint32 cases, NkVector<Island> &out) {
 				out.Clear();
-				NkVector<uint32> nb;
+				NkVector<uint32> count;
 				NkVector<float32> sx, sz;
-				nb.Resize(cases, 0);
+				count.Resize(cases, 0);
 				sx.Resize(cases, 0.f);
 				sz.Resize(cases, 0.f);
 				const uint32 nt = m.TriangleCount();
@@ -132,7 +132,7 @@ namespace nkentseu {
 						const float32 x = p.x + (q.x - p.x) * k, z = p.z + (q.z - p.z) * k;
 						int32 c = (int32)((x - xmin) / step);
 						c = c < 0 ? 0 : (c >= (int32)cases ? (int32)cases - 1 : c);
-						nb[(uint32)c] += 1;
+						count[(uint32)c] += 1;
 						sx[(uint32)c] += x;
 						sz[(uint32)c] += z;
 					}
@@ -141,7 +141,7 @@ namespace nkentseu {
 				NkVector<uint8> occ;
 				occ.Resize(cases, 0);
 				for (uint32 c = 0; c < cases; ++c) {
-					if (nb[c]) {
+					if (count[c]) {
 						occ[c] = 1;
 						if (c > 0) {
 							occ[c - 1] = 1;
@@ -159,7 +159,7 @@ namespace nkentseu {
 					Island il;
 					il.x0 = xmin + (float32)c * step;
 					while (c < cases && occ[c]) {
-						il.n += nb[c];
+						il.n += count[c];
 						il.sx += sx[c];
 						il.sz += sz[c];
 						++c;
@@ -585,19 +585,19 @@ namespace nkentseu {
 				}
 				const float32 zMil = (z0 + z1) * 0.5f;
 				NkVec3f sum[4] = {V(0, 0, 0), V(0, 0, 0), V(0, 0, 0), V(0, 0, 0)};
-				uint32 nb[4] = {0, 0, 0, 0}; // 0 av.L, 1 av.R, 2 ar.L, 3 ar.R
+				uint32 count[4] = {0, 0, 0, 0}; // 0 av.L, 1 av.R, 2 ar.L, 3 ar.R
 				for (uint32 i = 0; i < (uint32)lowPoints.Size(); ++i) {
 					const NkVec3f &p = lowPoints[i];
 					const uint32 q = (p.z >= zMil ? 0u : 2u) + (p.x >= cx ? 0u : 1u);
 					sum[q] = Add(sum[q], p);
-					++nb[q];
+					++count[q];
 				}
 				for (uint32 q = 0; q < 4; ++q) {
-					if (nb[q] < 4) {
+					if (count[q] < 4) {
 						rp.message = NkString("quatre pattes introuvables pres du sol (le corps est-il le long de Z, Y en haut ?)");
 						return false;
 					}
-					sum[q] = Mul(sum[q], 1.f / (float32)nb[q]);
+					sum[q] = Mul(sum[q], 1.f / (float32)count[q]);
 				}
 				const float32 zAv = (sum[0].z + sum[1].z) * 0.5f, zAr = (sum[2].z + sum[3].z) * 0.5f;
 				// ── LE VENTRE ET LE DOS entre les pattes.

@@ -306,11 +306,11 @@ namespace nkentseu {
 		}
 
 		void NkSkinWeights::RemapBones(const NkVector<int32> &remap, const NkVector<int32> &heirs) {
-			const uint32 nb = (uint32)remap.Size();
+			const uint32 remapCount = (uint32)remap.Size();
 			if (!locks.Empty()) {
 				// (05/10) Les verrous suivent leur os.
 				NkVector<uint8> nv;
-				for (uint32 b = 0; b < nb && b < (uint32)locks.Size(); ++b) {
+				for (uint32 b = 0; b < remapCount && b < (uint32)locks.Size(); ++b) {
 					if (locks[b] != 0 && remap[b] >= 0) {
 						if ((uint32)nv.Size() <= (uint32)remap[b]) {
 							nv.Resize((usize)remap[b] + 1u, 0);
@@ -329,15 +329,15 @@ namespace nkentseu {
 				}
 				for (uint32 k = 0; k < kSlots; ++k) {
 					int32 b = before[k].bone;
-					if (b < 0 || (uint32)b >= nb || !(before[k].weight > 0.f)) {
+					if (b < 0 || (uint32)b >= remapCount || !(before[k].weight > 0.f)) {
 						continue;
 					}
 					// L'os retire legue son poids a son heritier (en remontant si besoin).
 					uint32 guard = 0;
-					while (b >= 0 && (uint32)b < nb && remap[(uint32)b] < 0 && guard++ < nb) {
+					while (b >= 0 && (uint32)b < remapCount && remap[(uint32)b] < 0 && guard++ < remapCount) {
 						b = (uint32)b < (uint32)heirs.Size() ? heirs[(uint32)b] : -1;
 					}
-					if (b < 0 || (uint32)b >= nb || remap[(uint32)b] < 0) {
+					if (b < 0 || (uint32)b >= remapCount || remap[(uint32)b] < 0) {
 						continue;
 					}
 					const int32 nv = remap[(uint32)b];
@@ -414,7 +414,7 @@ namespace nkentseu {
 					bool IsSolid(int32 x, int32 y, int32 z) const {
 						return InGrid(x, y, z) && state[Index(x, y, z)] != 0;
 					}
-					void Cellule(const NkVec3f &p, int32 &x, int32 &y, int32 &z) const {
+					void Cell(const NkVec3f &p, int32 &x, int32 &y, int32 &z) const {
 						x = (int32)std::floor((p.x - origin.x) / h);
 						y = (int32)std::floor((p.y - origin.y) / h);
 						z = (int32)std::floor((p.z - origin.z) / h);
@@ -452,7 +452,7 @@ namespace nkentseu {
 									const float32 u = (float32)i / (float32)step, v = (float32)j / (float32)step;
 									const NkVec3f p = Add(Add(Mul(a, 1.f - u - v), Mul(b, u)), Mul(c, v));
 									int32 x, y, z;
-									Cellule(p, x, y, z);
+									Cell(p, x, y, z);
 									if (InGrid(x, y, z)) {
 										state[Index(x, y, z)] = 1;
 									}
@@ -462,12 +462,12 @@ namespace nkentseu {
 						// EXTERIEUR : remplissage depuis le coin (la marge de deux voxels est vide).
 						NkVector<uint8> ext;
 						ext.Resize(state.Size(), 0);
-						NkVector<uint32> pile;
-						pile.PushBack(0);
+						NkVector<uint32> stack;
+						stack.PushBack(0);
 						ext[0] = 1;
-						while (!pile.Empty()) {
-							const uint32 i = pile[(uint32)pile.Size() - 1u];
-							pile.PopBack();
+						while (!stack.Empty()) {
+							const uint32 i = stack[(uint32)stack.Size() - 1u];
+							stack.PopBack();
 							const int32 x = (int32)(i % (uint32)nx), y = (int32)((i / (uint32)nx) % (uint32)ny),
 										z = (int32)(i / ((uint32)nx * (uint32)ny));
 							const int32 d[6][3] = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
@@ -479,7 +479,7 @@ namespace nkentseu {
 								const uint32 j = Index(a, b, c);
 								if (!ext[j] && state[j] == 0) {
 									ext[j] = 1;
-									pile.PushBack(j);
+									stack.PushBack(j);
 								}
 							}
 						}
@@ -502,7 +502,7 @@ namespace nkentseu {
 						for (int32 k = 1; k < step; ++k) {
 							const NkVec3f p = Lerp(a, b, (float32)k / (float32)step);
 							int32 x, y, z;
-							Cellule(p, x, y, z);
+							Cell(p, x, y, z);
 							outside += IsSolid(x, y, z) ? 0 : 1;
 						}
 						// Un echantillon sur huit dehors est pardonne : l'arrondi d'un bord.
@@ -562,7 +562,7 @@ namespace nkentseu {
 			/// influences de chaque sommet, nettoyees, limitees, normalisees.
 			void FillInfluences(const NkSkinMesh &m, const NkVector<int32> &bones, const NkVector<float32> &dense,
 						const NkAutoWeightOptions &opt, NkSkinWeights &out) {
-				const uint32 n = m.VertexCount(), nb = (uint32)bones.Size();
+				const uint32 n = m.VertexCount(), count = (uint32)bones.Size();
 				out.Resize(n);
 				for (uint32 v = 0; v < n; ++v) {
 					NkSkinInfluence *s = out.Of(v);
@@ -570,8 +570,8 @@ namespace nkentseu {
 						s[k] = NkSkinInfluence{};
 					}
 					const uint32 r = m.rep[v];
-					for (uint32 b = 0; b < nb; ++b) {
-						const float32 w = dense[(usize)r * nb + b];
+					for (uint32 b = 0; b < count; ++b) {
+						const float32 w = dense[(usize)r * count + b];
 						if (w > 1e-6f) {
 							out.Set(v, bones[b], w);
 						}
@@ -584,7 +584,7 @@ namespace nkentseu {
 			}
 
 			/// Lissage des poids denses sur la surface (moyenne avec les voisins).
-			void Smooth(const NkSkinMesh &m, uint32 nb, NkVector<float32> &dense, uint32 passes) {
+			void Smooth(const NkSkinMesh &m, uint32 count, NkVector<float32> &dense, uint32 passes) {
 				const uint32 ns = (uint32)m.welded.Size();
 				NkVector<float32> tmp;
 				for (uint32 p = 0; p < passes; ++p) {
@@ -595,12 +595,12 @@ namespace nkentseu {
 							continue;
 						}
 						const float32 inv = 1.f / (float32)(z - a);
-						for (uint32 b = 0; b < nb; ++b) {
+						for (uint32 b = 0; b < count; ++b) {
 							float32 s = 0.f;
 							for (uint32 k = a; k < z; ++k) {
-								s += tmp[(usize)m.adj[k] * nb + b];
+								s += tmp[(usize)m.adj[k] * count + b];
 							}
-							dense[(usize)r * nb + b] = 0.5f * tmp[(usize)r * nb + b] + 0.5f * s * inv;
+							dense[(usize)r * count + b] = 0.5f * tmp[(usize)r * count + b] + 0.5f * s * inv;
 						}
 					}
 				}
@@ -637,27 +637,27 @@ namespace nkentseu {
 				rp.message = NkString("aucun os deformant");
 				return false;
 			}
-			const uint32 ns = (uint32)m.welded.Size(), nb = (uint32)bones.Size();
+			const uint32 ns = (uint32)m.welded.Size(), count = (uint32)bones.Size();
 			const float32 diag = m.Diagonal() > 0.f ? m.Diagonal() : 1.f;
 			NkVector<float32> dense;
-			dense.Resize((usize)ns * nb, 0.f);
+			dense.Resize((usize)ns * count, 0.f);
 
 			// Distances representant -> os (segments au repos).
 			NkVector<float32> dist;
-			dist.Resize((usize)ns * nb, 0.f);
+			dist.Resize((usize)ns * count, 0.f);
 			for (uint32 r = 0; r < ns; ++r) {
 				const NkVec3f p = m.positions[m.welded[r]];
-				for (uint32 b = 0; b < nb; ++b) {
+				for (uint32 b = 0; b < count; ++b) {
 					const NkArmatureBone &o = arm.bones[(uint32)bones[b]];
-					dist[(usize)r * nb + b] = DistanceSegment(p, o.head, o.tail);
+					dist[(usize)r * count + b] = DistanceSegment(p, o.head, o.tail);
 				}
 			}
 
 			if (opt.method == NkAutoWeightMethod::NK_AutoWeightMethod_Proximity) {
 				for (uint32 r = 0; r < ns; ++r) {
-					for (uint32 b = 0; b < nb; ++b) {
-						const float32 d = dist[(usize)r * nb + b] / diag + 1e-4f;
-						dense[(usize)r * nb + b] = 1.f / (d * d * d * d);
+					for (uint32 b = 0; b < count; ++b) {
+						const float32 d = dist[(usize)r * count + b] / diag + 1e-4f;
+						dense[(usize)r * count + b] = 1.f / (d * d * d * d);
 					}
 				}
 				FillInfluences(m, bones, dense, opt, out);
@@ -678,7 +678,7 @@ namespace nkentseu {
 				NkVector<float32> D;
 				D.Resize(nv, 1e30f);
 				NkVector<float32> dVox; // distance geodesique (os b) au voxel de chaque representant
-				dVox.Resize((usize)ns * nb, 1e30f);
+				dVox.Resize((usize)ns * count, 1e30f);
 				// Le voxel solide le plus proche de chaque representant (une fois).
 				NkVector<int32> voxelOf;
 				voxelOf.Resize(ns, -1);
@@ -687,7 +687,7 @@ namespace nkentseu {
 				for (uint32 r = 0; r < ns; ++r) {
 					const NkVec3f p = m.positions[m.welded[r]];
 					int32 x, y, z;
-					g.Cellule(p, x, y, z);
+					g.Cell(p, x, y, z);
 					float32 best = 1e30f;
 					for (int32 dx = -1; dx <= 1; ++dx) {
 						for (int32 dy = -1; dy <= 1; ++dy) {
@@ -705,7 +705,7 @@ namespace nkentseu {
 					gapVox[r] = best < 1e29f ? best : 0.f;
 				}
 				const float32 hs[4] = {0.f, g.h, g.h * 1.41421356f, g.h * 1.7320508f};
-				for (uint32 b = 0; b < nb; ++b) {
+				for (uint32 b = 0; b < count; ++b) {
 					for (uint32 i = 0; i < nv; ++i) {
 						D[i] = 1e30f;
 					}
@@ -717,7 +717,7 @@ namespace nkentseu {
 					for (int32 k = 0; k <= step; ++k) {
 						const NkVec3f p = Lerp(o.head, o.tail, (float32)k / (float32)step);
 						int32 x, y, z;
-						g.Cellule(p, x, y, z);
+						g.Cell(p, x, y, z);
 						for (int32 dx = 0; dx <= 1; ++dx) {
 							for (int32 dy = 0; dy <= 1; ++dy) {
 								for (int32 dz = 0; dz <= 1; ++dz) {
@@ -782,7 +782,7 @@ namespace nkentseu {
 					}
 					for (uint32 r = 0; r < ns; ++r) {
 						if (voxelOf[r] >= 0 && D[(uint32)voxelOf[r]] < 1e29f) {
-							dVox[(usize)r * nb + b] = D[(uint32)voxelOf[r]] + gapVox[r];
+							dVox[(usize)r * count + b] = D[(uint32)voxelOf[r]] + gapVox[r];
 						}
 					}
 				}
@@ -790,39 +790,39 @@ namespace nkentseu {
 				const float32 f = opt.falloff > 0.5f ? opt.falloff : 4.f;
 				for (uint32 r = 0; r < ns; ++r) {
 					float32 dmin = 1e30f;
-					for (uint32 b = 0; b < nb; ++b) {
-						dmin = dVox[(usize)r * nb + b] < dmin ? dVox[(usize)r * nb + b] : dmin;
+					for (uint32 b = 0; b < count; ++b) {
+						dmin = dVox[(usize)r * count + b] < dmin ? dVox[(usize)r * count + b] : dmin;
 					}
-					for (uint32 b = 0; b < nb; ++b) {
-						const float32 d = dVox[(usize)r * nb + b];
+					for (uint32 b = 0; b < count; ++b) {
+						const float32 d = dVox[(usize)r * count + b];
 						if (d > 1e29f) {
 							continue;
 						}
 						// Relatif au plus proche : evite les debordements de (1/d)^4.
 						const float32 q = (dmin + g.h * 0.25f) / (d + g.h * 0.25f);
-						dense[(usize)r * nb + b] = std::pow(q, f);
+						dense[(usize)r * count + b] = std::pow(q, f);
 					}
 				}
 				// Normaliser AVANT de lisser : chaque representant pese pareil.
 				for (uint32 r = 0; r < ns; ++r) {
 					float32 s = 0.f;
-					for (uint32 b = 0; b < nb; ++b) {
-						s += dense[(usize)r * nb + b];
+					for (uint32 b = 0; b < count; ++b) {
+						s += dense[(usize)r * count + b];
 					}
 					if (s > 0.f) {
-						for (uint32 b = 0; b < nb; ++b) {
-							dense[(usize)r * nb + b] /= s;
+						for (uint32 b = 0; b < count; ++b) {
+							dense[(usize)r * count + b] /= s;
 						}
 					} else {
 						// Inatteignable (une piece isolee) : l'os le plus proche a vol d'oiseau.
 						uint32 bm = 0;
-						for (uint32 b = 1; b < nb; ++b) {
-							bm = dist[(usize)r * nb + b] < dist[(usize)r * nb + bm] ? b : bm;
+						for (uint32 b = 1; b < count; ++b) {
+							bm = dist[(usize)r * count + b] < dist[(usize)r * count + bm] ? b : bm;
 						}
-						dense[(usize)r * nb + bm] = 1.f;
+						dense[(usize)r * count + bm] = 1.f;
 					}
 				}
-				Smooth(m, nb, dense, opt.smoothPasses);
+				Smooth(m, count, dense, opt.smoothPasses);
 				FillInfluences(m, bones, dense, opt, out);
 				rp.ok = true;
 				rp.message = NkString::Format("voxels geodesiques : %u voxels solides, pas %.4f", rp.solidVoxels, (double)g.h);
@@ -835,8 +835,8 @@ namespace nkentseu {
 			// est cet os. Gradient conjugue, preconditionneur de Jacobi.
 			NkVector<float32> edgeWeight;
 			edgeWeight.Resize(m.adj.Size(), 0.f);
-			NkVector<float32> aire;
-			aire.Resize(ns, 0.f);
+			NkVector<float32> area;
+			area.Resize(ns, 0.f);
 			auto Edge = [&](uint32 a, uint32 b) -> int32 {
 				for (uint32 k = m.adjStart[a]; k < m.adjStart[a + 1]; ++k) {
 					if (m.adj[k] == b) {
@@ -854,7 +854,7 @@ namespace nkentseu {
 				const NkVec3f p[3] = {m.positions[m.welded[r[0]]], m.positions[m.welded[r[1]]], m.positions[m.welded[r[2]]]};
 				const float32 a2 = Len(Cross(Sub(p[1], p[0]), Sub(p[2], p[0])));
 				for (uint32 c = 0; c < 3; ++c) {
-					aire[r[c]] += a2 / 6.f;
+					area[r[c]] += a2 / 6.f;
 					// cot de l'angle en c, poids de l'arete opposee (c+1, c+2).
 					const NkVec3f u = Sub(p[(c + 1) % 3], p[c]), w = Sub(p[(c + 2) % 3], p[c]);
 					const float32 cr = Len(Cross(u, w));
@@ -886,16 +886,16 @@ namespace nkentseu {
 			NkVector<int32> nearest;
 			nearest.Resize(ns, -1);
 			NkVector<uint32> order;
-			order.Resize(nb, 0);
+			order.Resize(count, 0);
 			for (uint32 r = 0; r < ns; ++r) {
 				const NkVec3f p = m.positions[m.welded[r]];
-				for (uint32 b = 0; b < nb; ++b) {
+				for (uint32 b = 0; b < count; ++b) {
 					order[b] = b;
 				}
-				const float32 *dr = dist.Data() + (usize)r * nb;
-				NkSort(order.Data(), order.Data() + nb, [dr](uint32 a, uint32 b) { return dr[a] < dr[b]; });
+				const float32 *dr = dist.Data() + (usize)r * count;
+				NkSort(order.Data(), order.Data() + count, [dr](uint32 a, uint32 b) { return dr[a] < dr[b]; });
 				int32 chosen = -1;
-				for (uint32 k = 0; k < nb && k < 6 && chosen < 0; ++k) {
+				for (uint32 k = 0; k < count && k < 6 && chosen < 0; ++k) {
 					const NkArmatureBone &o = arm.bones[(uint32)bones[order[k]]];
 					float32 t = 0.f;
 					(void)DistanceSegment(p, o.head, o.tail, &t);
@@ -907,12 +907,12 @@ namespace nkentseu {
 					// proche est dans un voxel vide, on vise le point du segment le plus proche de lui qui est plein.
 					if (opt.innerVisibility && rp.solidVoxels > 0) {
 						int32 cx = 0, cy = 0, cz = 0;
-						g.Cellule(q, cx, cy, cz);
+						g.Cell(q, cx, cy, cz);
 						if (!g.IsSolid(cx, cy, cz)) {
 							float32 best = -1.f, gap = 2.f;
 							for (uint32 e = 0; e <= 16; ++e) {
 								const float32 s = (float32)e / 16.f;
-								g.Cellule(Lerp(o.head, o.tail, s), cx, cy, cz);
+								g.Cell(Lerp(o.head, o.tail, s), cx, cy, cz);
 								const float32 diff = s > t ? s - t : t - s;
 								if (g.IsSolid(cx, cy, cz) && diff < gap) {
 									gap = diff;
@@ -936,7 +936,7 @@ namespace nkentseu {
 				nearest[r] = chosen;
 				float32 d = dr[(uint32)chosen];
 				d = d > diag * 1e-3f ? d : diag * 1e-3f;
-				heat[r] = aire[r] / (d * d);
+				heat[r] = area[r] / (d * d);
 			}
 			// Le gradient conjugue, un os a la fois. Un os qui n'est le plus proche
 			// d'AUCUN sommet a un second membre nul : sa solution est nulle (il sera
@@ -964,7 +964,7 @@ namespace nkentseu {
 					res[r] = s;
 				}
 			};
-			for (uint32 b = 0; b < nb; ++b) {
+			for (uint32 b = 0; b < count; ++b) {
 				bool useful = false;
 				for (uint32 r = 0; r < ns && !useful; ++r) {
 					useful = nearest[r] == (int32)b;
@@ -1024,17 +1024,17 @@ namespace nkentseu {
 				}
 				rp.iterations += it;
 				for (uint32 r = 0; r < ns; ++r) {
-					dense[(usize)r * nb + b] = x[r] > 0.f ? x[r] : 0.f;
+					dense[(usize)r * count + b] = x[r] > 0.f ? x[r] : 0.f;
 				}
 			}
 			// Un representant sans chaleur nette (solution numerique nulle) : son os proche.
 			for (uint32 r = 0; r < ns; ++r) {
 				float32 s = 0.f;
-				for (uint32 b = 0; b < nb; ++b) {
-					s += dense[(usize)r * nb + b];
+				for (uint32 b = 0; b < count; ++b) {
+					s += dense[(usize)r * count + b];
 				}
 				if (!(s > 1e-6f)) {
-					dense[(usize)r * nb + (uint32)nearest[r]] = 1.f;
+					dense[(usize)r * count + (uint32)nearest[r]] = 1.f;
 				}
 			}
 			FillInfluences(m, bones, dense, opt, out);

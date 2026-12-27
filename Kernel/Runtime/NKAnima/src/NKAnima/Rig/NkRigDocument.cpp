@@ -116,7 +116,7 @@ namespace nkentseu {
 		}
 
 		bool NkRigDocument::Undo() {
-			if (mUndo.Empty() || mTrait) {
+			if (mUndo.Empty() || mStroke) {
 				return false;
 			}
 			const Photo p = mUndo[(uint32)mUndo.Size() - 1u];
@@ -129,7 +129,7 @@ namespace nkentseu {
 		}
 
 		bool NkRigDocument::Redo() {
-			if (mRedo.Empty() || mTrait) {
+			if (mRedo.Empty() || mStroke) {
 				return false;
 			}
 			const Photo p = mRedo[(uint32)mRedo.Size() - 1u];
@@ -554,9 +554,9 @@ namespace nkentseu {
 									uint32 floorPasses = 0u, bool floorLevelInverse = false,
 									const NkVector<float32> *smoothingExclusion = nullptr) {
 			const uint32 nv = mesh.VertexCount();
-			const uint32 nb = (uint32)armature.bones.Size();
+			const uint32 count = (uint32)armature.bones.Size();
 			const uint32 nt = (uint32)mesh.indices.Size() / 3u;
-			if (nv == 0u || nb == 0u || weights.VertexCount() != nv) {
+			if (nv == 0u || count == 0u || weights.VertexCount() != nv) {
 				return;
 			}
 			// les voisins par indice : chaque coin d'un triangle donne deux aretes orientees, puis sans doublon par sommet
@@ -643,8 +643,8 @@ namespace nkentseu {
 			NkVector<uint32> armVertices;
 			NkVector<uint32> isTrunk;
 			if (bound) {
-				armVertices.Resize(nb, 0u);
-				isTrunk.Resize(nb, 1u);
+				armVertices.Resize(count, 0u);
+				isTrunk.Resize(count, 1u);
 				for (uint32 c = 0; c < 2u; ++c) {
 					const int32 ua = armature.Find(armNames[c]);
 					const int32 clavicle = ua >= 0 ? armature.bones[(uint32)ua].parent : -1;
@@ -652,10 +652,10 @@ namespace nkentseu {
 						continue;
 					}
 					trunkSide[c] = armature.bones[(uint32)clavicle].parent;
-					for (uint32 b = 0; b < nb; ++b) {
+					for (uint32 b = 0; b < count; ++b) {
 						int32 x = (int32)b;
 						uint32 step = 0u;
-						while (x >= 0 && step <= nb) {
+						while (x >= 0 && step <= count) {
 							if (x == ua) {
 								armVertices[b] = 1u;
 							}
@@ -675,15 +675,15 @@ namespace nkentseu {
 			}
 			NkVector<float32> bufferA;
 			NkVector<float32> bufferB;
-			bufferA.Resize(nz * nb, 0.f);
-			bufferB.Resize(nz * nb, 0.f);
+			bufferA.Resize(nz * count, 0.f);
+			bufferB.Resize(nz * count, 0.f);
 			float32 *cur = bufferA.Data();
 			float32 *nxt = bufferB.Data();
 			for (uint32 k = 0; k < nz; ++k) {
 				const NkSkinInfluence *in = weights.Of(zone[k]);
 				for (uint32 s = 0; s < NkSkinWeights::kSlots; ++s) {
-					if (in[s].bone >= 0 && (uint32)in[s].bone < nb) {
-						cur[k * nb + (uint32)in[s].bone] += in[s].weight;
+					if (in[s].bone >= 0 && (uint32)in[s].bone < count) {
+						cur[k * count + (uint32)in[s].bone] += in[s].weight;
 					}
 				}
 			}
@@ -692,9 +692,9 @@ namespace nkentseu {
 			if (bound) {
 				trunk0.Resize(nz, 0.f);
 				for (uint32 k = 0; k < nz; ++k) {
-					for (uint32 b = 0; b < nb; ++b) {
+					for (uint32 b = 0; b < count; ++b) {
 						if (isTrunk[b] != 0u) {
-							trunk0[k] += cur[k * nb + b];
+							trunk0[k] += cur[k * count + b];
 						}
 					}
 				}
@@ -713,7 +713,7 @@ namespace nkentseu {
 							} else {
 								const NkSkinInfluence *in = weights.Of(n);
 								for (uint32 s = 0; s < NkSkinWeights::kSlots; ++s) {
-									if (in[s].bone >= 0 && (uint32)in[s].bone < nb && isTrunk[(uint32)in[s].bone] != 0u) {
+									if (in[s].bone >= 0 && (uint32)in[s].bone < count && isTrunk[(uint32)in[s].bone] != 0u) {
 										sum += in[s].weight;
 									}
 								}
@@ -729,29 +729,29 @@ namespace nkentseu {
 			for (uint32 it = 0; it < iterations; ++it) {
 				for (uint32 k = 0; k < nz; ++k) {
 					const uint32 v = zone[k];
-					float32 *dst = nxt + k * nb;
-					const float32 *src = cur + k * nb;
-					for (uint32 b = 0; b < nb; ++b) {
+					float32 *dst = nxt + k * count;
+					const float32 *src = cur + k * count;
+					for (uint32 b = 0; b < count; ++b) {
 						dst[b] = 0.f;
 					}
 					for (uint32 i = 0; i < degree[v]; ++i) {
 						const uint32 n = neighbors[start[v] + i];
 						if (rank[n] >= 0) {
-							const float32 *sn = cur + (uint32)rank[n] * nb;
-							for (uint32 b = 0; b < nb; ++b) {
+							const float32 *sn = cur + (uint32)rank[n] * count;
+							for (uint32 b = 0; b < count; ++b) {
 								dst[b] += sn[b];
 							}
 						} else {
 							const NkSkinInfluence *in = weights.Of(n);
 							for (uint32 s = 0; s < NkSkinWeights::kSlots; ++s) {
-								if (in[s].bone >= 0 && (uint32)in[s].bone < nb) {
+								if (in[s].bone >= 0 && (uint32)in[s].bone < count) {
 									dst[(uint32)in[s].bone] += in[s].weight;
 								}
 							}
 						}
 					}
 					const float32 dg = degree[v] > 0u ? (float32)degree[v] : 1.f;
-					for (uint32 b = 0; b < nb; ++b) {
+					for (uint32 b = 0; b < count; ++b) {
 						dst[b] = 0.5f * src[b] + 0.5f * dst[b] / dg;
 					}
 					// (etude-rig-tripo-30, CRITERES_30 section 3) le flanc DANS le lissage : la part du bras <= plafond (1 - f de
@@ -759,7 +759,7 @@ namespace nkentseu {
 					if (armCeiling != nullptr && v < (uint32)armCeiling->Size() && (*armCeiling)[v] < 1.f &&
 						trunkSide[sideZone[k]] >= 0) {
 						float32 a = 0.f;
-						for (uint32 b = 0; b < nb; ++b) {
+						for (uint32 b = 0; b < count; ++b) {
 							if (armVertices[b] != 0u) {
 								a += dst[b];
 							}
@@ -767,7 +767,7 @@ namespace nkentseu {
 						const float32 cap = (*armCeiling)[v];
 						if (a > cap) {
 							const float32 kb = cap / a;
-							for (uint32 b = 0; b < nb; ++b) {
+							for (uint32 b = 0; b < count; ++b) {
 								if (armVertices[b] != 0u) {
 									dst[b] *= kb;
 								}
@@ -780,7 +780,7 @@ namespace nkentseu {
 					if (trunkDose > 0.f) {
 						float32 tr = 0.f;
 						float32 tot = 0.f;
-						for (uint32 b = 0; b < nb; ++b) {
+						for (uint32 b = 0; b < count; ++b) {
 							tot += dst[b];
 							if (isTrunk[b] != 0u) {
 								tr += dst[b];
@@ -792,14 +792,14 @@ namespace nkentseu {
 							if (tr > floorLevel && tot > tr) {
 								const float32 kt = floorLevel / tr;
 								const float32 ka = (tot - floorLevel) / (tot - tr);
-								for (uint32 b = 0; b < nb; ++b) {
+								for (uint32 b = 0; b < count; ++b) {
 									dst[b] *= isTrunk[b] != 0u ? kt : ka;
 								}
 							}
 						} else if (tr > 0.f && tr < floorLevel && tot > tr) {
 							const float32 kt = floorLevel / tr;
 							const float32 ka = (tot - floorLevel) / (tot - tr);
-							for (uint32 b = 0; b < nb; ++b) {
+							for (uint32 b = 0; b < count; ++b) {
 								dst[b] *= isTrunk[b] != 0u ? kt : ka;
 							}
 						}
@@ -811,9 +811,9 @@ namespace nkentseu {
 			}
 			// la somme ramenee a 1, puis les kSlots plus forts, ecrits dans les cases du sommet
 			for (uint32 k = 0; k < nz; ++k) {
-				float32 *row = cur + k * nb;
+				float32 *row = cur + k * count;
 				float32 sum = 0.f;
-				for (uint32 b = 0; b < nb; ++b) {
+				for (uint32 b = 0; b < count; ++b) {
 					sum += row[b];
 				}
 				if (sum <= 0.f) {
@@ -822,7 +822,7 @@ namespace nkentseu {
 				NkSkinInfluence *out = weights.Of(zone[k]);
 				for (uint32 s = 0; s < NkSkinWeights::kSlots; ++s) {
 					int32 best = -1;
-					for (uint32 b = 0; b < nb; ++b) {
+					for (uint32 b = 0; b < count; ++b) {
 						if (row[b] > 0.f && (best < 0 || row[b] > row[(uint32)best])) {
 							best = (int32)b;
 						}
@@ -856,12 +856,12 @@ namespace nkentseu {
 		static void ReturnFlankToTrunk(const NkSkinMesh &mesh, NkArmature &armature, NkSkinWeights &weights, bool mutation,
 									   NkVector<float32> *ceilingOut = nullptr, NkVector<float32> *bandOut = nullptr) {
 			const uint32 nv = mesh.VertexCount();
-			const uint32 nb = (uint32)armature.bones.Size();
-			if (nv == 0u || nb == 0u || weights.VertexCount() != nv) {
+			const uint32 count = (uint32)armature.bones.Size();
+			if (nv == 0u || count == 0u || weights.VertexCount() != nv) {
 				return;
 			}
 			NkVector<uint32> armVertices;
-			armVertices.Resize(nb, 0u);
+			armVertices.Resize(count, 0u);
 			const char *armNames[2] = {"upperarm.L", "upperarm.R"};
 			for (uint32 c = 0; c < 2u; ++c) {
 				const int32 ua = armature.Find(armNames[c]);
@@ -876,10 +876,10 @@ namespace nkentseu {
 					continue;
 				}
 				// les os du bras : l'os et tous ses descendants
-				for (uint32 b = 0; b < nb; ++b) {
+				for (uint32 b = 0; b < count; ++b) {
 					int32 x = (int32)b;
 					uint32 step = 0u;
-					while (x >= 0 && x != ua && step < nb) {
+					while (x >= 0 && x != ua && step < count) {
 						x = armature.bones[(uint32)x].parent;
 						++step;
 					}
@@ -906,7 +906,7 @@ namespace nkentseu {
 					const NkSkinInfluence *iv = weights.Of(v);
 					float32 a = 0.f;
 					for (uint32 j = 0; j < NkSkinWeights::kSlots; ++j) {
-						if (iv[j].bone >= 0 && (uint32)iv[j].bone < nb && armVertices[(uint32)iv[j].bone] != 0u) {
+						if (iv[j].bone >= 0 && (uint32)iv[j].bone < count && armVertices[(uint32)iv[j].bone] != 0u) {
 							a += iv[j].weight;
 						}
 					}
@@ -990,7 +990,7 @@ namespace nkentseu {
 					NkSkinInfluence *in = weights.Of(v);
 					float32 a = 0.f;
 					for (uint32 j = 0; j < NkSkinWeights::kSlots; ++j) {
-						if (in[j].bone >= 0 && (uint32)in[j].bone < nb && armVertices[(uint32)in[j].bone] != 0u) {
+						if (in[j].bone >= 0 && (uint32)in[j].bone < count && armVertices[(uint32)in[j].bone] != 0u) {
 							a += in[j].weight;
 						}
 					}
@@ -1000,7 +1000,7 @@ namespace nkentseu {
 					}
 					const float32 k = ceiling / a;
 					for (uint32 j = 0; j < NkSkinWeights::kSlots; ++j) {
-						if (in[j].bone >= 0 && (uint32)in[j].bone < nb && armVertices[(uint32)in[j].bone] != 0u) {
+						if (in[j].bone >= 0 && (uint32)in[j].bone < count && armVertices[(uint32)in[j].bone] != 0u) {
 							in[j].weight *= k;
 						}
 					}
@@ -1017,8 +1017,8 @@ namespace nkentseu {
 		// m/a sur les os du bras, m/t sur les autres ; puis 4 influences au plus et renormalisation (Limit) sur les sommets
 		// touches seulement : les autres gardent leurs poids au bit.
 		static void ShareHelperWeights(const NkSkinMesh &mesh, const NkArmature &armature, NkSkinWeights &weights) {
-			const uint32 nb = (uint32)armature.bones.Size();
-			for (uint32 hb = 0; hb < nb; ++hb) {
+			const uint32 count = (uint32)armature.bones.Size();
+			for (uint32 hb = 0; hb < count; ++hb) {
 				if (armature.bones[hb].swingSource.Empty()) {
 					continue;
 				}
@@ -1032,8 +1032,8 @@ namespace nkentseu {
 					continue;
 				}
 				NkVector<uint32> armVertices;
-				armVertices.Resize(nb, 0u);
-				for (uint32 b = 0; b < nb; ++b) {
+				armVertices.Resize(count, 0u);
+				for (uint32 b = 0; b < count; ++b) {
 					armVertices[b] = ((int32)b == s || (armature.bones[b].parent == s && !armature.bones[b].twistSource.Empty())) ? 1u : 0u;
 				}
 				const char *varAxis37 = env::GetEnvVar("NK_RIG37_AXE");
@@ -1060,7 +1060,7 @@ namespace nkentseu {
 					}
 					float32 a = 0.f;
 					float32 t = 0.f;
-					for (uint32 b = 0; b < nb; ++b) {
+					for (uint32 b = 0; b < count; ++b) {
 						const float32 w = b == hb ? 0.f : weights.Get(v, (int32)b);
 						if (w > 0.f) {
 							a += armVertices[b] != 0u ? w : 0.f;
@@ -1073,7 +1073,7 @@ namespace nkentseu {
 					}
 					const float32 ka = (a - m) / a;
 					const float32 kt = (t - m) / t;
-					for (uint32 b = 0; b < nb; ++b) {
+					for (uint32 b = 0; b < count; ++b) {
 						const float32 w = b == hb ? 0.f : weights.Get(v, (int32)b);
 						if (w > 0.f) {
 							weights.Set(v, (int32)b, w * (armVertices[b] != 0u ? ka : kt));
@@ -1534,22 +1534,22 @@ namespace nkentseu {
 		}
 
 		void NkRigDocument::BeginStroke(const char *label) {
-			if (mTrait) {
+			if (mStroke) {
 				return;
 			}
 			Begin(label, NK_RigPart_Weights);
-			mTrait = true;
-			mTraitChanges = 0;
+			mStroke = true;
+			mStrokeChanges = 0;
 		}
 
 		uint32 NkRigDocument::Dab(int32 bone, const NkWeightBrush &brush, const uint32 *verts, const float32 *factors, uint32 n) {
-			if (!mTrait) {
+			if (!mStroke) {
 				BeginStroke();
 			}
 			NkWeightBrush b = brush;
 			b.symmetryX = brush.symmetryX;
 			const uint32 c = NkApplyBrush(weights, mesh, armature, bone, b, verts, factors, n);
-			mTraitChanges += c;
+			mStrokeChanges += c;
 			if (c > 0) {
 				Touch(NK_RigPart_Weights);
 			}
@@ -1557,11 +1557,11 @@ namespace nkentseu {
 		}
 
 		void NkRigDocument::EndStroke() {
-			if (!mTrait) {
+			if (!mStroke) {
 				return;
 			}
-			mTrait = false;
-			if (mTraitChanges == 0) {
+			mStroke = false;
+			if (mStrokeChanges == 0) {
 				Cancel();
 			}
 		}
@@ -1576,8 +1576,8 @@ namespace nkentseu {
 			b.value = w;
 			b.strength = 1.f;
 			b.autoNormalize = normalize;
-			const float32 un = 1.f;
-			(void)NkApplyBrush(weights, mesh, armature, bone, b, &v, &un, 1);
+			const float32 one = 1.f;
+			(void)NkApplyBrush(weights, mesh, armature, bone, b, &v, &one, 1);
 			Touch(NK_RigPart_Weights);
 			return true;
 		}
@@ -1823,10 +1823,10 @@ namespace nkentseu {
 			uint32 created = 0;
 			for (uint32 n = 0; n < (uint32)names.Size(); ++n) {
 				const NkString &name = names[n];
-				uint32 nb = 0;
-				const char *const *kNames = FaceShapeNames(nb);
+				uint32 count = 0;
+				const char *const *kNames = FaceShapeNames(count);
 				bool known = false;
-				for (uint32 q = 0; q < nb; ++q) {
+				for (uint32 q = 0; q < count; ++q) {
 					known = known || name == NkString(kNames[q]);
 				}
 				if (!known) {

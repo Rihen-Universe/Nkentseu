@@ -53,7 +53,7 @@ int main(int argc, char **argv) {
 		return (int)avatar::NkAvBancZonesParam(argv[2], argv[3], argv[4], argv[5]);
 	// (26/12/2026) la pose d'une image de reference : des cibles appliquees au squelette Rihen par l'IK de NKAnima
 	if (argc >= 5 && Egal(argv[1], "--poser-ik"))
-		return (int)studio::NkCsPoserIK(argv[2], argv[3], argv[4]);
+		return (int)studio::NkCsApplyIK(argv[2], argv[3], argv[4]);
 	// (25/11, nkcharacter-visage-2) la subdivision seule, sur une cage deja ecrite (le temoin du « au bit » : elle doit
 	// redonner les octets du .lisse.obj que --visage ecrit quand le .nkchar porte « subdivision N »)
 	if (argc >= 5 && Egal(argv[1], "--subdiviser")) {

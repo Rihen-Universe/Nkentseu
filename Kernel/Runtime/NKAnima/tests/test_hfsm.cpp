@@ -769,24 +769,24 @@ namespace {
 
 			// La machine relue se comporte-t-elle comme l'originale ? Rend le
 			// nombre d'ecarts (0 = oui).
-			int32 Gaps(SM &lu) const {
+			int32 Gaps(SM &read) const {
 				int32 e = 0;
-				e += lu.GetStateCount() != src.GetStateCount();
-				e += lu.GetTransitionCount() != src.GetTransitionCount();
-				e += lu.GetParamCount() != src.GetParamCount();
-				e += lu.GetEntryState(grp) != b;
-				e += lu.GetStateTag(b) != 7;
-				e += lu.GetCurrentState() != b;
-				e += (lu.GetFloat("seuil") != 0.25f); // le DEFAUT est relu
-				lu.Update(0.1f);
-				const float32 x = BoneX(lu);
+				e += read.GetStateCount() != src.GetStateCount();
+				e += read.GetTransitionCount() != src.GetTransitionCount();
+				e += read.GetParamCount() != src.GetParamCount();
+				e += read.GetEntryState(grp) != b;
+				e += read.GetStateTag(b) != 7;
+				e += read.GetCurrentState() != b;
+				e += (read.GetFloat("seuil") != 0.25f); // le DEFAUT est relu
+				read.Update(0.1f);
+				const float32 x = BoneX(read);
 				e += (x < 3.999f || x > 4.001f); // le clip retrouve par son nom
-				lu.SetTrigger("go");
-				lu.Update(0.1f);
-				e += lu.GetCurrentState() != b; // seuil 0,25 < 0,5 : la conjonction ne tient pas
-				lu.SetFloat("seuil", 0.9f);
-				lu.Update(0.1f);
-				e += lu.GetCurrentState() != z;
+				read.SetTrigger("go");
+				read.Update(0.1f);
+				e += read.GetCurrentState() != b; // seuil 0,25 < 0,5 : la conjonction ne tient pas
+				read.SetFloat("seuil", 0.9f);
+				read.Update(0.1f);
+				e += read.GetCurrentState() != z;
 				return e;
 			}
 	};

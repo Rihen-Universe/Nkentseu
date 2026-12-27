@@ -930,12 +930,12 @@ namespace nkentseu {
 
 			static constexpr nkft_int32 kEdges = 96;
 			Edge edges[kEdges];
-			nkft_int32 nb = 0;
+			nkft_int32 count = 0;
 			const nkft_float32 minLong = (0.2f * xHeight > 1.5f / sx) ? 0.2f * xHeight : 1.5f / sx;
 			const nkft_float32 quarterPx = 0.25f / sx;
 			const auto add = [&](nkft_float32 x, nkft_float32 ya, nkft_float32 yb, nkft_int32 direction) {
 				const nkft_float32 y0 = ya < yb ? ya : yb, y1 = ya < yb ? yb : ya;
-				for (nkft_int32 k = 0; k < nb; ++k) { // le meme bord vu deux fois (le segment, puis sa jonction)
+				for (nkft_int32 k = 0; k < count; ++k) { // le meme bord vu deux fois (le segment, puis sa jonction)
 					Edge &b = edges[k];
 					if (b.direction == direction && (b.x - x < quarterPx && x - b.x < quarterPx) && y0 <= b.y1 && y1 >= b.y0) {
 						b.y0 = b.y0 < y0 ? b.y0 : y0;
@@ -944,8 +944,8 @@ namespace nkentseu {
 					}
 				}
 
-				if (nb < kEdges) {
-					edges[nb++] = Edge{x, y0, y1, direction};
+				if (count < kEdges) {
+					edges[count++] = Edge{x, y0, y1, direction};
 				}
 			};
 
@@ -1003,14 +1003,14 @@ namespace nkentseu {
 			// 3. Les fûts : un bord gauche, le bord droit le plus proche a sa droite qui le chevauche en hauteur.
 			const nkft_float32 maxLarge = 0.45f * xHeight;
 			nkft_int32 n = 0;
-			for (nkft_int32 a = 0; a < nb; ++a) {
+			for (nkft_int32 a = 0; a < count; ++a) {
 				const Edge &g = edges[a];
 				if (g.direction != leftDirection) {
 					continue;
 				}
 
 				nkft_int32 best = -1;
-				for (nkft_int32 b = 0; b < nb; ++b) {
+				for (nkft_int32 b = 0; b < count; ++b) {
 					const Edge &d = edges[b];
 					if (d.direction == leftDirection || d.x <= g.x || d.x - g.x > maxLarge) {
 						continue;
@@ -1059,12 +1059,12 @@ namespace nkentseu {
 				dst[j + 1] = d;
 			}
 
-			const nkft_float32 unPx = 1.f / sx;
+			const nkft_float32 onePx = 1.f / sx;
 			for (nkft_int32 i = 0; i < n && h->n < NkStemSnapping::NK_STEMS_MAX; ++i) {
 				if (h->n > 0) {
 					const nkft_float32 gapBefore = src[i] - h->src[h->n - 1];
 					const nkft_float32 gapAfter = dst[i] - h->dst[h->n - 1];
-					if (gapBefore < quarterPx || gapAfter < 0.f || (gapBefore >= unPx && gapAfter < unPx * 0.999f)) {
+					if (gapBefore < quarterPx || gapAfter < 0.f || (gapBefore >= onePx && gapAfter < onePx * 0.999f)) {
 						continue;
 					}
 				}

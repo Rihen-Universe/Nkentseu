@@ -1786,7 +1786,7 @@ namespace nkentseu {
 			/// (26/12/2026) La contre-epreuve de l'enroulement des geometries statiques : NK_IMPORT_FBX_SANS_ENROULEMENT=1
 			/// garde l'ancienne regle (l'ordre du fichier ; seul un miroir etait echange). Le nom est celui que lisait
 			/// deja l'import de NKCraft.
-			bool FbxOrdreDuFichier() {
+			bool FbxFileOrder() {
 				const char *v = env::GetEnvVar("NK_IMPORT_FBX_SANS_ENROULEMENT");
 				return v != nullptr && v[0] == '1';
 			}
@@ -1840,7 +1840,7 @@ namespace nkentseu {
 					// fichier). Avant :
 					//     if (W.Determinant() * detA < 0.f) {
 					const bool miroir = W.Determinant() * detA < 0.f;
-					if (FbxOrdreDuFichier() ? miroir : !miroir) {
+					if (FbxFileOrder() ? miroir : !miroir) {
 						const uint32 i0 = geoIdxStart[(NkVector<uint32>::SizeType)g];
 						const uint32 i1 = geoIdxEnd[(NkVector<uint32>::SizeType)g];
 						for (uint32 t = i0; t + 2 < i1 && t + 2 < (uint32)out.indices.Size(); t += 3) {

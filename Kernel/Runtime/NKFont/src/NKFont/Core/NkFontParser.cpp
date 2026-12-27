@@ -722,8 +722,8 @@ namespace nkentseu {
 			if (fmt == 6) {
 				if (!s.IsValid(off + 6, 4))
 					return 0;
-				const nkft_uint32 first = NkReadU16(s.At(off + 6)), nb = NkReadU16(s.At(off + 8));
-				if (cp < first || cp >= first + nb || !s.IsValid(off + 10 + (cp - first) * 2, 2))
+				const nkft_uint32 first = NkReadU16(s.At(off + 6)), count = NkReadU16(s.At(off + 8));
+				if (cp < first || cp >= first + count || !s.IsValid(off + 10 + (cp - first) * 2, 2))
 					return 0;
 				return NkReadU16(s.At(off + 10 + (cp - first) * 2));
 			}
@@ -829,8 +829,8 @@ namespace nkentseu {
 				for (nkft_uint32 i = 0; i < buf.count; ++i) {
 					const NkFontVertex &v = buf.verts[i];
 					const nkft_int32 xs[3] = {v.x, v.cx, v.cx1}, ys[3] = {v.y, v.cy, v.cy1};
-					const nkft_int32 nb = v.type == NK_FONT_VERTEX_CUBIC ? 3 : 1;
-					for (nkft_int32 k = 0; k < nb; ++k) {
+					const nkft_int32 count = v.type == NK_FONT_VERTEX_CUBIC ? 3 : 1;
+					for (nkft_int32 k = 0; k < count; ++k) {
 						a = xs[k] < a ? xs[k] : a;
 						b = ys[k] < b ? ys[k] : b;
 						c = xs[k] > c ? xs[k] : c;

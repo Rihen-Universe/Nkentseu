@@ -6,9 +6,9 @@
 // donc 4 maquettes, et je vais choisir après avoir testé. » Les maquettes de référence : les planches A_e1..3,
 // B_e1..3, C_e1..3 et leur planche commune, rangées hors du dépôt avec les rendus de NKPlan (D:\Rihen_Rendus).
 //
-// UNE couche de données commune (NkPlanAppVue, construite depuis l'état à chaque révision) et des dispositions qui ne
+// UNE couche de données commune (NkPlanAppView, construite depuis l'état à chaque révision) et des dispositions qui ne
 // sont que des VUES : elles dessinent, et chaque geste passe par les portes existantes de NkPlanAppEtat.h
-// (NkPlanAppAjouterPiece, NkPlanAppDeplacerMur, NkPlanAppAnnuler...) : aucune logique en double. Les rares portes
+// (NkPlanAppAddRoom, NkPlanAppMoveWall, NkPlanAppCancel...) : aucune logique en double. Les rares portes
 // neuves (nommer et typer une pièce, taper une cote) sont ici, au même patron (mémoire pour Ctrl+Z, reconstruction).
 //
 // La disposition se choisit par « Affichage > Disposition » et se garde dans %USERPROFILE%/.nkplan_reglages.cfg
@@ -25,156 +25,156 @@
 namespace nkentseu {
 	namespace planapp {
 
-		enum class NkPlanAppDisposition : nk_uint8 {
-			NK_PlanAppDisposition_Origine = 0, ///< l'écran d'avant le 25/12
-			NK_PlanAppDisposition_A,		   ///< A · Atelier
-			NK_PlanAppDisposition_AR,		   ///< A avec les règles de C
-			NK_PlanAppDisposition_B,		   ///< B · Pas à pas
-			NK_PlanAppDisposition_C,		   ///< C · Plan, volume et règles
-			NK_PlanAppDisposition_Nombre
+		enum class NkPlanAppLayout : nk_uint8 {
+			NK_PlanAppLayout_Origin = 0, ///< l'écran d'avant le 25/12
+			NK_PlanAppLayout_A,		   ///< A · Atelier
+			NK_PlanAppLayout_AR,		   ///< A avec les règles de C
+			NK_PlanAppLayout_B,		   ///< B · Pas à pas
+			NK_PlanAppLayout_C,		   ///< C · Plan, volume et règles
+			NK_PlanAppLayout_Count
 		};
-		const char *NkPlanAppDispositionNom(NkPlanAppDisposition d) noexcept;
-		const char *NkPlanAppDispositionCle(NkPlanAppDisposition d) noexcept;
-		bool NkPlanAppDispositionDepuisCle(const char *cle, NkPlanAppDisposition &d) noexcept;
+		const char *NkPlanAppLayoutName(NkPlanAppLayout d) noexcept;
+		const char *NkPlanAppLayoutKey(NkPlanAppLayout d) noexcept;
+		bool NkPlanAppLayoutFromKey(const char *cle, NkPlanAppLayout &d) noexcept;
 		/// Vrai si la disposition est dessinée (les autres retombent sur A tant qu'elles ne le sont pas).
-		bool NkPlanAppDispositionPrete(NkPlanAppDisposition d) noexcept;
+		bool NkPlanAppLayoutReady(NkPlanAppLayout d) noexcept;
 		/// Le fichier des réglages de NKPlan (« cle=valeur » par ligne).
-		NkString NkPlanAppReglagesChemin();
-		bool NkPlanAppDispositionLire(NkPlanAppDisposition &d);
-		bool NkPlanAppDispositionEcrire(NkPlanAppDisposition d);
+		NkString NkPlanAppSettingsPath();
+		bool NkPlanAppLayoutRead(NkPlanAppLayout &d);
+		bool NkPlanAppLayoutWrite(NkPlanAppLayout d);
 
 		// ── LA COUCHE DE DONNÉES COMMUNE ─────────────────────────────────────────────────────────────────────────
-		enum class NkPlanAppEtatRegle : nk_uint8 {
-			NK_PlanAppEtatRegle_Ok = 0,
-			NK_PlanAppEtatRegle_Attention,
-			NK_PlanAppEtatRegle_Erreur,
-			NK_PlanAppEtatRegle_NonVerifiee ///< la valeur n'est pas écrite dans le plan
+		enum class NkPlanAppRuleStatus : nk_uint8 {
+			NK_PlanAppRuleStatus_Ok = 0,
+			NK_PlanAppRuleStatus_Warning,
+			NK_PlanAppRuleStatus_Error,
+			NK_PlanAppRuleStatus_Unchecked ///< la valeur n'est pas écrite dans le plan
 		};
-		struct NkPlanAppVueRegle {
-				NkString texte;	 ///< la règle en mots (« Chaque chambre fait au moins 9,00 m² »)
-				NkString mesure; ///< ce qu'on a mesuré, ou l'endroit fautif
-				NkPlanAppEtatRegle etat = NkPlanAppEtatRegle::NK_PlanAppEtatRegle_Ok;
+		struct NkPlanAppRuleView {
+				NkString text;	 ///< la règle en mots (« Chaque chambre fait au moins 9,00 m² »)
+				NkString measure; ///< ce qu'on a mesuré, ou l'endroit fautif
+				NkPlanAppRuleStatus state = NkPlanAppRuleStatus::NK_PlanAppRuleStatus_Ok;
 		};
-		struct NkPlanAppVuePiece {
-				NkString nom, type;
-				nk_int64 quarts = 0; ///< la surface nette (quarts de demi-unités², comme NkPlanSurfaces)
-				nk_int32 rang = 0;	 ///< son rang dans le niveau montré
-				bool exterieur = false;
-				nk_int64 largeur = 0, profondeur = 0; ///< son premier rectangle, axe des murs (unités)
+		struct NkPlanAppRoomView {
+				NkString name, type;
+				nk_int64 quarters = 0; ///< la surface nette (quarts de demi-unités², comme NkPlanSurfaces)
+				nk_int32 rank = 0;	 ///< son rang dans le niveau montré
+				bool exterior = false;
+				nk_int64 width = 0, depth = 0; ///< son premier rectangle, axe des murs (unités)
 		};
-		struct NkPlanAppVueNiveau {
-				NkString nom;
+		struct NkPlanAppLevelView {
+				NkString name;
 				nk_int64 z = 0;
-				nk_int32 batiment = 0, niveau = 0, pieces = 0;
+				nk_int32 building = 0, level = 0, rooms = 0;
 		};
-		struct NkPlanAppVue {
+		struct NkPlanAppView {
 				nk_int32 revision = -1;
-				NkString titre;
-				NkVector<NkString> batiments;
-				NkVector<NkPlanAppVueNiveau> niveaux; ///< ceux du bâtiment montré, du plus haut au plus bas
-				NkVector<NkPlanAppVuePiece> pieces;	  ///< celles du niveau montré
-				nk_int64 totalQuarts = 0;			  ///< hors pièces extérieures (terrasses, loggias)
-				NkVector<NkPlanAppVueRegle> regles;
-				nk_int32 reglesTenues = 0, reglesVerifiees = 0;
+				NkString title;
+				NkVector<NkString> buildings;
+				NkVector<NkPlanAppLevelView> levels; ///< ceux du bâtiment montré, du plus haut au plus bas
+				NkVector<NkPlanAppRoomView> rooms;	  ///< celles du niveau montré
+				nk_int64 totalQuarters = 0;			  ///< hors pièces extérieures (terrasses, loggias)
+				NkVector<NkPlanAppRuleView> rules;
+				nk_int32 metRules = 0, checkedRules = 0;
 				NkString terrain; ///< « 40,00 × 32,00 m », vide sans terrain
 		};
 		/// Remet la vue à jour si le document a changé (révision, niveau montré).
-		void NkPlanAppConstruireVue(const NkPlanAppEtat &e, NkPlanAppVue &v);
+		void NkPlanAppBuildView(const NkPlanAppState &e, NkPlanAppView &v);
 		/// Les règles du cœur (plan::NkPlanVerifierPieces), en mots, pour un document : sert à la vue et à l'aperçu
 		/// d'un changement avant de l'appliquer.
-		void NkPlanAppReglesEnMots(const plan::NkPlanDocument &doc, NkVector<NkPlanAppVueRegle> &sortie, nk_int32 &tenues, nk_int32 &verifiees);
+		void NkPlanAppRulesInWords(const plan::NkPlanDocument &doc, NkVector<NkPlanAppRuleView> &sortie, nk_int32 &tenues, nk_int32 &verifiees);
 		/// Vrai pour un type de pièce extérieur (terrasse, loggia, balcon, jardin, cour).
-		bool NkPlanAppTypeExterieur(const NkString &type) noexcept;
+		bool NkPlanAppIsExteriorType(const NkString &type) noexcept;
 
 		// ── LES PORTES NEUVES (au patron de NkPlanAppEtat.cpp) ──────────────────────────────────────────────────────
 		/// Nomme et type la pièce « rang » du niveau montré. Faux sans changement.
-		bool NkPlanAppNommerPiece(NkPlanAppEtat &e, nk_size rang, const char *type, const char *nom);
+		bool NkPlanAppNameRoom(NkPlanAppState &e, nk_size rang, const char *type, const char *nom);
 		/// Donne à la pièce « rang » la largeur (axe x) ou la profondeur (axe y) voulue, en glissant son mur est (ou
-		/// nord) par NkPlanAppDeplacerMur. Faux si refusé (le message de l'état dit pourquoi).
-		bool NkPlanAppCoterPiece(NkPlanAppEtat &e, nk_size rang, bool largeur, nk_int64 voulue);
+		/// nord) par NkPlanAppMoveWall. Faux si refusé (le message de l'état dit pourquoi).
+		bool NkPlanAppDimensionRoom(NkPlanAppState &e, nk_size rang, bool largeur, nk_int64 voulue);
 
 		// ── LA PARTIE IA : la proposition tirée d'une phrase (NkPlanAppIA.h la comprend, l'essaie, l'applique) ──────────
-		enum class NkPlanAppVerbe : nk_uint8 {
-			NK_PlanAppVerbe_Aucun = 0,
-			NK_PlanAppVerbe_AjouterPiece,
-			NK_PlanAppVerbe_PoserPorte,
-			NK_PlanAppVerbe_PoserFenetre,
-			NK_PlanAppVerbe_CoterPiece
+		enum class NkPlanAppVerb : nk_uint8 {
+			NK_PlanAppVerb_None = 0,
+			NK_PlanAppVerb_AddRoom,
+			NK_PlanAppVerb_SetDoor,
+			NK_PlanAppVerb_SetWindow,
+			NK_PlanAppVerb_DimensionRoom
 		};
 
 		struct NkPlanAppProposition {
 				bool comprise = false;	///< la phrase a donné un verbe
-				bool admise = false;	///< l'essai sur une copie a été accepté par la porte du document
-				NkPlanAppVerbe verbe = NkPlanAppVerbe::NK_PlanAppVerbe_Aucun;
+				bool allowed = false;	///< l'essai sur une copie a été accepté par la porte du document
+				NkPlanAppVerb verb = NkPlanAppVerb::NK_PlanAppVerb_None;
 				NkString phrase;		///< ce qui a été écrit
 				NkString compris;		///< ce qui a été compris, en mots
-				NkString ligne;			///< la forme verbe (« porte ch esc »)
-				NkString raison;		///< pourquoi ce n'est pas compris ou pas admis
+				NkString line;			///< la forme verbe (« porte ch esc »)
+				NkString reason;		///< pourquoi ce n'est pas compris ou pas admis
 				// une pièce
-				NkString type, nom;
+				NkString type, name;
 				nk_int64 x0 = 0, y0 = 0, x1 = 0, y1 = 0;
 				// une porte ou une fenêtre
-				plan::NkPlanOrientation sens = plan::NkPlanOrientation::NK_PlanOrientation_V;
+				plan::NkPlanOrientation orientation = plan::NkPlanOrientation::NK_PlanOrientation_V;
 				nk_int64 pos = 0, le = 0;
 				// une cote
-				nk_int32 rang = -1;
-				bool largeur = true;
-				nk_int64 valeur = 0;
+				nk_int32 rank = -1;
+				bool width = true;
+				nk_int64 value = 0;
 				// les règles après le changement (essai sur la copie)
-				NkVector<NkPlanAppVueRegle> regles;
-				nk_int32 tenues = 0, verifiees = 0, cassees = 0;
+				NkVector<NkPlanAppRuleView> rules;
+				nk_int32 met = 0, checked = 0, broken = 0;
 		};
 
 		// ── LE DESSIN ──────────────────────────────────────────────────────────────────────────────────────────
 		/// Ce que la disposition garde d'une image à l'autre (sélection, champ en cours, type choisi pour la pièce tracée).
-		struct NkPlanAppDispoEtat {
-				NkPlanAppDisposition disposition = NkPlanAppDisposition::NK_PlanAppDisposition_Origine;
-				NkPlanAppVue vue;
-				nk_int32 choisie = -1;		///< la pièce choisie (rang dans le niveau montré), -1 : aucune
+		struct NkPlanAppLayoutState {
+				NkPlanAppLayout layout = NkPlanAppLayout::NK_PlanAppLayout_Origin;
+				NkPlanAppView view;
+				nk_int32 chosen = -1;		///< la pièce choisie (rang dans le niveau montré), -1 : aucune
 				nk_int32 typeTrace = 1;		///< le type proposé à la pièce tracée (rang dans la liste des types)
-				nk_int32 piecesAvantTrace = -1; ///< le nombre de pièces quand le tracé a commencé (pour typer la nouvelle)
-				char champ[32] = {};		///< la cote en cours de saisie
-				nk_int32 champPiece = -1;
-				bool champLargeur = true;
-				bool echelleVolume = true;	///< la vignette du volume est montrée (A)
+				nk_int32 roomsBeforeTrace = -1; ///< le nombre de pièces quand le tracé a commencé (pour typer la nouvelle)
+				char field[32] = {};		///< la cote en cours de saisie
+				nk_int32 roomField = -1;
+				bool widthField = true;
+				bool scaleVolume = true;	///< la vignette du volume est montrée (A)
 				// B (pas à pas) : l'étape montrée, le plateau des pièces, la pièce du catalogue qui suit la souris, le mur cliqué
-				nk_int32 etape = 2;			///< 0 programme, 1 plan de masse, 2 pièces, 3 portes et fenêtres, 4 coupes, 5 maquette 3D
+				nk_int32 step = 2;			///< 0 programme, 1 plan de masse, 2 pièces, 3 portes et fenêtres, 4 coupes, 5 maquette 3D
 				bool plateau = false;
-				bool poser = false;
+				bool set = false;
 				nk_int32 typePose = 1;
-				bool murVise = false;
-				NkPlanAppMur mur;
-				nk_int64 murLe = 0;
-				float32 murX = 0.f, murY = 0.f; ///< où le mur a été cliqué (écran)
-				float32 appuiX = 0.f, appuiY = 0.f; ///< où l'appui a eu lieu (un clic = appui et relâchement au même endroit)
+				bool aimedWall = false;
+				NkPlanAppWall wall;
+				nk_int64 wallAlong = 0;
+				float32 wallX = 0.f, wallY = 0.f; ///< où le mur a été cliqué (écran)
+				float32 pressX = 0.f, pressY = 0.f; ///< où l'appui a eu lieu (un clic = appui et relâchement au même endroit)
 				// C : 0 le plan, 1 le plan et le volume, 2 le volume
-				nk_int32 vues = 1;
+				nk_int32 views = 1;
 				// la partie IA (les quatre) : la phrase écrite, la proposition qu'elle a donnée, sa carte ouverte
 				char ia[256] = {};
 				NkPlanAppProposition prop;
-				bool propOuverte = false;
+				bool proposalOpen = false;
 				/// (26/12) « Demander à Ilyana » (NKConverse) : la demande en vol, sa réponse, ses compteurs
 				NkPlanAppIlyana ilyana;
 				// ce que la sonde lit
 				nkgui::NkRect zonePlan{0.f, 0.f, 0.f, 0.f}, zoneVolume{0.f, 0.f, 0.f, 0.f};
 				/// les lectures hors du tableau des pièces que l'ancien test de la carte de B aurait faites (0 attendu ; la
 				/// contre-épreuve « choix_perime » les compte au lieu de les faire)
-				nk_int32 horsBornes = 0;
+				nk_int32 outOfBounds = 0;
 		};
 		/// Ce que l'application fait pour la disposition (ouvrir, enregistrer : les boîtes de main.cpp).
 		struct NkPlanAppDispoIntention {
-				bool ouvrir = false, enregistrer = false, exporter = false;
+				bool open = false, save = false, exporter = false;
 		};
 		struct NkPlanAppDispoCtx {
-				NkPlanAppEtat *e = nullptr;
-				NkPlanAppEmpreinte *empPlan = nullptr, *empVolume = nullptr;
-				void (*poserCible)(void *u, const char *nom, const nkgui::NkRect &r) = nullptr;
+				NkPlanAppState *e = nullptr;
+				NkPlanAppFingerprint *planFingerprint = nullptr, *volumeFingerprint = nullptr;
+				void (*setTarget)(void *u, const char *name, const nkgui::NkRect &r) = nullptr;
 				void *u = nullptr;
 				/// le pied de fenêtre du kit (sa barre d'état) : la disposition y écrit au lieu de dessiner la sienne
-				void (*pied)(void *u, const char *gauche, const char *droite) = nullptr;
+				void (*foot)(void *u, const char *left, const char *right) = nullptr;
 		};
 		/// Dessine la disposition choisie dans « zone » (tout le corps de la fenêtre sous les menus).
-		void NkPlanAppDessinerDisposition(nkgui::NkGuiContext &ui, const nkgui::NkRect &zone, NkPlanAppDispoEtat &d, NkPlanAppDispoCtx &c,
+		void NkPlanAppDrawLayout(nkgui::NkGuiContext &ui, const nkgui::NkRect &zone, NkPlanAppLayoutState &d, NkPlanAppDispoCtx &c,
 										  NkPlanAppDispoIntention &sortie);
 
 	} // namespace planapp

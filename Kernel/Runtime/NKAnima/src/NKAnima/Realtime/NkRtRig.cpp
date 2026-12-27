@@ -94,20 +94,20 @@ namespace nkentseu {
 					}
 				}
 				// Ordre prefixe, sans recursion : une pile explicite de joints.
-				NkVector<uint32> pile;
+				NkVector<uint32> stack;
 				for (uint32 r = count; r-- > 0;) {
 					if (mParent[r] < 0)
-						pile.PushBack(r);
+						stack.PushBack(r);
 				}
-				while (!pile.Empty()) {
-					const uint32 j = pile[(uint32)pile.Size() - 1u];
-					pile.PopBack();
+				while (!stack.Empty()) {
+					const uint32 j = stack[(uint32)stack.Size() - 1u];
+					stack.PopBack();
 					mPos[j] = (uint32)mOrder.Size();
 					mOrder.PushBack(j);
 					// Les enfants, empiles a l'envers pour sortir dans l'ordre des indices.
 					for (uint32 c = count; c-- > 0;) {
 						if (mParent[c] == (int32)j)
-							pile.PushBack(c);
+							stack.PushBack(c);
 					}
 					if ((uint32)mOrder.Size() > count)
 						break;

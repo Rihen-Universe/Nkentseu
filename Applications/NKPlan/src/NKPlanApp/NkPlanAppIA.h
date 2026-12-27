@@ -13,7 +13,7 @@
 // La compréhension de cette première version est faite de règles (déterministe, testable par un banc) : elle couvre les
 // verbes ci-dessus. Une phrase qu'elle ne comprend pas est à porter au panneau IA du kit (Ilyana par NKConverse),
 // qui devra rendre la même forme : une ligne de verbe (« porte ch esc », « piece chambre 40000 40000 nord rang »),
-// relue par NkPlanAppLireVerbe : le reste de la chaîne (essai, aperçu, Accepter) ne change pas.
+// relue par NkPlanAppParseVerb : le reste de la chaîne (essai, aperçu, Accepter) ne change pas.
 // =============================================================================
 #pragma once
 
@@ -26,14 +26,14 @@ namespace nkentseu {
 		// (l'énumération des verbes et la proposition sont dans NkPlanAppDispositions.h : la disposition les garde)
 
 		/// Comprend une phrase en français (les verbes de NKPlan) sur le niveau montré. Faux : rien de compris (« raison »).
-		bool NkPlanAppComprendre(const NkPlanAppEtat &e, const char *phrase, NkPlanAppProposition &p);
+		bool NkPlanAppComprendre(const NkPlanAppState &e, const char *phrase, NkPlanAppProposition &p);
 		/// Lit une ligne de verbe (ce que rendra le chef des IA) : « porte <id> <id> », « fenetre <id> <nord|sud|est|ouest> »,
 		/// « piece <type> <largeur> <profondeur> <nord|sud|est|ouest> <id> », « cote <id> <largeur|profondeur> <unités> ».
-		bool NkPlanAppLireVerbe(const NkPlanAppEtat &e, const char *ligne, NkPlanAppProposition &p);
+		bool NkPlanAppParseVerb(const NkPlanAppState &e, const char *ligne, NkPlanAppProposition &p);
 		/// Essaie la proposition sur une copie du document : « admise », et les règles après.
-		void NkPlanAppEssayer(const NkPlanAppEtat &e, NkPlanAppProposition &p);
+		void NkPlanAppEssayer(const NkPlanAppState &e, NkPlanAppProposition &p);
 		/// Applique la proposition par les mêmes portes ; vrai si le document a changé.
-		bool NkPlanAppAppliquer(NkPlanAppEtat &e, const NkPlanAppProposition &p);
+		bool NkPlanAppApply(NkPlanAppState &e, const NkPlanAppProposition &p);
 
 	} // namespace planapp
 } // namespace nkentseu

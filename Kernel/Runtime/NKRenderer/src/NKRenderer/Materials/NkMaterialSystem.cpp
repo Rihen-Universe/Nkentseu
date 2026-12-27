@@ -1301,12 +1301,12 @@ namespace nkentseu {
 
 		// (26/12/2026) LUMIERE INDIRECTE DES APLATS : lue par toon.frag dans la seule branche a palette.
 		// Mode 0 remet tout a zero : le bloc redevient celui d'un materiau qui n'a jamais appele ceci.
-		NkMaterialInstance *NkMaterialInstance::SetToonIndirect(int32 mode, float32 gainSondes, float32 niveauConstant) {
+		NkMaterialInstance *NkMaterialInstance::SetToonIndirect(int32 mode, float32 gainProbes, float32 constantLevel) {
 			if (mode < 1 || mode > 2) {
 				mToon.indirect = {0.f, 0.f, 0.f, 0.f};
 			} else {
-				mToon.indirect = {(float32)mode, gainSondes > 0.f ? gainSondes : 0.f,
-								  niveauConstant > 0.f ? niveauConstant : 0.f, 0.f};
+				mToon.indirect = {(float32)mode, gainProbes > 0.f ? gainProbes : 0.f,
+								  constantLevel > 0.f ? constantLevel : 0.f, 0.f};
 			}
 			MarkToonChanged(NK_TOON_O_INDIRECT);
 			return this;

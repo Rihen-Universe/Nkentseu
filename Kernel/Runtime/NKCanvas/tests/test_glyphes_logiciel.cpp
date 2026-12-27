@@ -73,11 +73,11 @@ namespace {
 	static constexpr int32 LARGEUR = 1200; ///< la fenetre (et le tampon logiciel)
 	static constexpr int32 HAUTEUR = 220;
 	static constexpr int32 CASE_L = 32;		 ///< une case par glyphe
-	static constexpr int32 PAR_LIGNE = 36;
+	static constexpr int32 PER_ROW = 36;
 	// static constexpr float32 ENCRE_ADMISE = 0.06f; // (g1) d'avant 11 h 40, glyphe par glyphe : voir l'en-tete
-	static constexpr float32 BIAIS_ADMIS = 0.03f;  ///< (g1) moyenne de l'ecart d'encre signe d'une taille
-	static constexpr float32 TRAIT_ADMIS = 0.40f;	///< (g2) manque d'une colonne (ligne) / colonne (ligne) la plus encree
-	static constexpr float32 TAILLE_MIN = 11.f, TAILLE_MAX = 20.f, TAILLE_PAS = 0.5f;
+	static constexpr float32 ALLOWED_BIAS = 0.03f;  ///< (g1) moyenne de l'ecart d'encre signe d'une taille
+	static constexpr float32 ALLOWED_STROKE = 0.40f;	///< (g2) manque d'une colonne (ligne) / colonne (ligne) la plus encree
+	static constexpr float32 MIN_SIZE = 11.f, MAX_SIZE = 20.f, SIZE_STEP = 0.5f;
 	static constexpr int32 CASE_H_MAX = 64; ///< 2 * 20 + 8 = 48 lignes au plus
 
 	/// Les 98 glyphes mesures : a-z, A-Z, 0-9, puis les lettres accentuees du francais.
@@ -85,7 +85,7 @@ namespace {
 									 0xF9, 0xFB, 0xFC, 0xFF, 0x153, 0xE6, 0xC0, 0xC2, 0xC4, 0xC7, 0xC9, 0xC8,
 									 0xCA, 0xCB, 0xCE, 0xCF, 0xD4, 0xD6, 0xD9, 0xDB, 0xDC, 0x178, 0x152, 0xC6};
 
-	int32 Glyphes(uint32 *cp) {
+	int32 Glyphs(uint32 *cp) {
 		int32 n = 0;
 		for (uint32 c = 'a'; c <= 'z'; ++c)
 			cp[n++] = c;
@@ -149,7 +149,7 @@ namespace {
 		const float32 sy = (p.v1 - p.v0) * H / (p.y1 - p.y0);
 		const float32 tx0 = p.u0 * W + (ax - p.x0) * sx, tx1 = p.u0 * W + (bx - p.x0) * sx;
 		const float32 ty0 = p.v0 * H + (ay - p.y0) * sy, ty1 = p.v0 * H + (by - p.y0) * sy;
-		float32 somme = 0.f;
+		float32 sum = 0.f;
 		for (int32 j = static_cast<int32>(ty0); static_cast<float32>(j) < ty1; ++j) {
 			const float32 oy = (static_cast<float32>(j + 1) < ty1 ? static_cast<float32>(j + 1) : ty1) -
 							   (static_cast<float32>(j) > ty0 ? static_cast<float32>(j) : ty0);
@@ -160,14 +160,14 @@ namespace {
 								   (static_cast<float32>(i) > tx0 ? static_cast<float32>(i) : tx0);
 				if (ox <= 0.f || i < 0 || i >= f.atlasW)
 					continue;
-				somme += static_cast<float32>(f.pixels[j * f.atlasW + i]) * ox * oy;
+				sum += static_cast<float32>(f.pixels[j * f.atlasW + i]) * ox * oy;
 			}
 		}
-		return somme / (sx * sy); // l'empreinte d'un pixel entier vaut sx * sy texels
+		return sum / (sx * sy); // l'empreinte d'un pixel entier vaut sx * sy texels
 	}
 
 	/// La valeur rendue au pixel (x, y), 0..255 : le canal vert (le meme en RGBA et en BGRA), blanc sur noir.
-	int32 Rendu(const NkSoftwareFramebuffer &fb, int32 x, int32 y) {
+	int32 Rendered(const NkSoftwareFramebuffer &fb, int32 x, int32 y) {
 		if (x < 0 || y < 0 || x >= static_cast<int32>(fb.width) || y >= static_cast<int32>(fb.height))
 			return 0;
 		return static_cast<int32>(fb.pixels[static_cast<usize>(y) * fb.stride + static_cast<usize>(x) * 4u + 1u]);
@@ -210,8 +210,8 @@ namespace {
 
 	/// Mesure une taille : pose chaque glyphe seul dans sa case, rend une image par le dorsal logiciel, compare.
 	/// Rend le nombre de glyphes faux ; `dFaux` : le « d » est faux.
-	int32 MesurerTaille(Banc &b, float32 px, int32 &nMesures, bool &dFaux, float32 &pireEncre, float32 &pireTrait,
-						 float32 &biaisMax) {
+	int32 MeasureSize(Banc &b, float32 px, int32 &nMeasures, bool &dWrong, float32 &worstInk, float32 &worstStroke,
+						 float32 &maxBias) {
 		NkGuiFont f;
 		if (!f.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Inter, px))
 			return -1;
@@ -219,7 +219,7 @@ namespace {
 			return -1;
 
 		uint32 cps[128];
-		const int32 n = Glyphes(cps);
+		const int32 n = Glyphs(cps);
 		static Pose poses[128];
 		NkGuiDrawList dl;
 		const int32 caseH = static_cast<int32>(px * 2.f) + 8;
@@ -227,19 +227,19 @@ namespace {
 			Pose &p = poses[i];
 			p = Pose{};
 			p.cp = cps[i];
-			p.cx0 = 4 + (i % PAR_LIGNE) * CASE_L;
-			p.cy0 = 4 + (i / PAR_LIGNE) * caseH;
+			p.cx0 = 4 + (i % PER_ROW) * CASE_L;
+			p.cy0 = 4 + (i / PER_ROW) * caseH;
 			p.cx1 = p.cx0 + CASE_L;
 			p.cy1 = p.cy0 + caseH;
 			char u8[8];
 			const int32 l = EnUtf8(p.cp, u8);
-			const uint32 avant = static_cast<uint32>(dl.idx.Size());
+			const uint32 before = static_cast<uint32>(dl.idx.Size());
 			// position ENTIERE : un texel par pixel
 			dl.AddTextRange(f.Face(), f.TexId(), math::NkVec2f(static_cast<float32>(p.cx0 + 8), static_cast<float32>(p.cy0) + px * 1.25f),
 							u8, u8 + l, NkColor{255, 255, 255, 255});
-			if (static_cast<uint32>(dl.idx.Size()) == avant + 6u) {
-				const NkGuiVertex &hg = dl.vtx[dl.idx[avant + 0u]]; // Tri(i0, i1, i2) : i0 haut-gauche, i2 bas-droit
-				const NkGuiVertex &bd = dl.vtx[dl.idx[avant + 2u]];
+			if (static_cast<uint32>(dl.idx.Size()) == before + 6u) {
+				const NkGuiVertex &hg = dl.vtx[dl.idx[before + 0u]]; // Tri(i0, i1, i2) : i0 haut-gauche, i2 bas-droit
+				const NkGuiVertex &bd = dl.vtx[dl.idx[before + 2u]];
 				p.quad = true;
 				p.x0 = hg.pos.x;
 				p.y0 = hg.pos.y;
@@ -260,63 +260,63 @@ namespace {
 			return -1;
 		const NkSoftwareFramebuffer &fb = sw->GetFrontBuffer();
 
-		int32 faux = 0, nBiais = 0;
-		float32 biais = 0.f, pireEncreTaille = 0.f;
-		uint32 pireCp = 0;
+		int32 wrong = 0, nBias = 0;
+		float32 bias = 0.f, worstInkSize = 0.f;
+		uint32 worstCp = 0;
 		for (int32 i = 0; i < n; ++i) {
 			const Pose &p = poses[i];
 			// (g1) l'encre de la case ; (g2) le manque par colonne et par ligne (un trait perdu)
-			float32 colRef[CASE_L] = {}, colManque[CASE_L] = {};
-			float32 ligRef[CASE_H_MAX] = {}, ligManque[CASE_H_MAX] = {};
-			float32 encreRef = 0.f, encreRendu = 0.f;
+			float32 colRef[CASE_L] = {}, colMissing[CASE_L] = {};
+			float32 ligRef[CASE_H_MAX] = {}, rowMissing[CASE_H_MAX] = {};
+			float32 inkRef = 0.f, renderedInk = 0.f;
 			for (int32 y = p.cy0; y < p.cy1; ++y)
 				for (int32 x = p.cx0; x < p.cx1; ++x) {
 					const float32 r = Reference(p, f, x, y) / 255.f;
-					const float32 v = static_cast<float32>(Rendu(fb, x, y)) / 255.f;
-					encreRef += r;
-					encreRendu += v;
+					const float32 v = static_cast<float32>(Rendered(fb, x, y)) / 255.f;
+					inkRef += r;
+					renderedInk += v;
 					colRef[x - p.cx0] += r;
 					ligRef[y - p.cy0] += r;
 					if (r > v) {
-						colManque[x - p.cx0] += r - v;
-						ligManque[y - p.cy0] += r - v;
+						colMissing[x - p.cx0] += r - v;
+						rowMissing[y - p.cy0] += r - v;
 					}
 				}
-			float32 colMax = 0.f, colPerdu = 0.f, ligMax = 0.f, ligPerdu = 0.f;
+			float32 colMax = 0.f, colLost = 0.f, ligMax = 0.f, rowLost = 0.f;
 			for (int32 k = 0; k < CASE_L; ++k) {
 				colMax = colRef[k] > colMax ? colRef[k] : colMax;
-				colPerdu = colManque[k] > colPerdu ? colManque[k] : colPerdu;
+				colLost = colMissing[k] > colLost ? colMissing[k] : colLost;
 			}
 			for (int32 k = 0; k < p.cy1 - p.cy0; ++k) {
 				ligMax = ligRef[k] > ligMax ? ligRef[k] : ligMax;
-				ligPerdu = ligManque[k] > ligPerdu ? ligManque[k] : ligPerdu;
+				rowLost = rowMissing[k] > rowLost ? rowMissing[k] : rowLost;
 			}
-			const float32 ecartEncre = encreRef > 0.f ? math::NkFabs(encreRendu - encreRef) / encreRef : 0.f;
-			const float32 traitCol = colMax > 0.f ? colPerdu / colMax : 0.f;
-			const float32 traitLig = ligMax > 0.f ? ligPerdu / ligMax : 0.f;
-			++nMesures;
+			const float32 inkGap = inkRef > 0.f ? math::NkFabs(renderedInk - inkRef) / inkRef : 0.f;
+			const float32 strokeCol = colMax > 0.f ? colLost / colMax : 0.f;
+			const float32 strokeRow = ligMax > 0.f ? rowLost / ligMax : 0.f;
+			++nMeasures;
 			char u8[8];
 			EnUtf8(p.cp, u8);
-			// (g1) d'avant 11 h 40 : const bool estFaux = ecartEncre > ENCRE_ADMISE || traitCol > TRAIT_ADMIS || ... ;
-			const bool estFaux = traitCol > TRAIT_ADMIS || traitLig > TRAIT_ADMIS; // (g2)
-			if (encreRef > 0.f) {
-				biais += (encreRendu - encreRef) / encreRef; // (g1) signe
-				++nBiais;
+			// (g1) d'avant 11 h 40 : const bool isWrong = inkGap > ENCRE_ADMISE || strokeCol > ALLOWED_STROKE || ... ;
+			const bool isWrong = strokeCol > ALLOWED_STROKE || strokeRow > ALLOWED_STROKE; // (g2)
+			if (inkRef > 0.f) {
+				bias += (renderedInk - inkRef) / inkRef; // (g1) signe
+				++nBias;
 			}
-			if (ecartEncre > pireEncreTaille) {
-				pireEncreTaille = ecartEncre;
-				pireCp = p.cp;
+			if (inkGap > worstInkSize) {
+				worstInkSize = inkGap;
+				worstCp = p.cp;
 			}
-			if (estFaux) {
-				++faux;
+			if (isWrong) {
+				++wrong;
 				NkPrintfOutput("[glyphes] FAUX %4.1f px : '%s' U+%04X encre %+6.1f %%, colonne perdue %4.2f, ligne perdue %4.2f\n",
-							   px, u8, p.cp, encreRef > 0.f ? (encreRendu - encreRef) / encreRef * 100.f : 0.f, traitCol, traitLig);
+							   px, u8, p.cp, inkRef > 0.f ? (renderedInk - inkRef) / inkRef * 100.f : 0.f, strokeCol, strokeRow);
 			}
-			pireEncre = ecartEncre > pireEncre ? ecartEncre : pireEncre;
-			pireTrait = traitCol > pireTrait ? traitCol : pireTrait;
-			pireTrait = traitLig > pireTrait ? traitLig : pireTrait;
+			worstInk = inkGap > worstInk ? inkGap : worstInk;
+			worstStroke = strokeCol > worstStroke ? strokeCol : worstStroke;
+			worstStroke = strokeRow > worstStroke ? strokeRow : worstStroke;
 			if (p.cp == 'd') {
-				dFaux = estFaux;
+				dWrong = isWrong;
 				// (g3) le « d » en caracteres : reference | rendu
 				NkPrintfOutput("[glyphes] 'd' a %.1f px (quad %.2f,%.2f -> %.2f,%.2f ; uv %.5f,%.5f -> %.5f,%.5f ; atlas %dx%d) : "
 							   "reference | rendu\n",
@@ -324,55 +324,55 @@ namespace {
 				const int32 gx0 = static_cast<int32>(p.x0) - 1, gx1 = static_cast<int32>(p.x1) + 2;
 				const int32 gy0 = static_cast<int32>(p.y0) - 1, gy1 = static_cast<int32>(p.y1) + 2;
 				for (int32 y = gy0; y < gy1; ++y) {
-					char ligne[96];
+					char line[96];
 					int32 k = 0;
 					for (int32 x = gx0; x < gx1 && k < 40; ++x)
-						ligne[k++] = Teinte(static_cast<int32>(Reference(p, f, x, y) + 0.5f));
-					ligne[k++] = ' ';
-					ligne[k++] = '|';
-					ligne[k++] = ' ';
+						line[k++] = Teinte(static_cast<int32>(Reference(p, f, x, y) + 0.5f));
+					line[k++] = ' ';
+					line[k++] = '|';
+					line[k++] = ' ';
 					for (int32 x = gx0; x < gx1 && k < 90; ++x)
-						ligne[k++] = Teinte(Rendu(fb, x, y));
-					ligne[k] = 0;
-					NkPrintfOutput("[glyphes]   %s\n", ligne);
+						line[k++] = Teinte(Rendered(fb, x, y));
+					line[k] = 0;
+					NkPrintfOutput("[glyphes]   %s\n", line);
 				}
 			}
 		}
-		biais = nBiais > 0 ? biais / static_cast<float32>(nBiais) : 0.f;
-		biaisMax = math::NkFabs(biais) > biaisMax ? math::NkFabs(biais) : biaisMax;
+		bias = nBias > 0 ? bias / static_cast<float32>(nBias) : 0.f;
+		maxBias = math::NkFabs(bias) > maxBias ? math::NkFabs(bias) : maxBias;
 		char u8[8];
-		EnUtf8(pireCp, u8);
-		const bool biaisFaux = math::NkFabs(biais) > BIAIS_ADMIS; // (g1) imprime seulement (voir l'en-tete, 11 h 50)
+		EnUtf8(worstCp, u8);
+		const bool wrongBias = math::NkFabs(bias) > ALLOWED_BIAS; // (g1) imprime seulement (voir l'en-tete, 11 h 50)
 		NkPrintfOutput("[glyphes] %4.1f px : %d glyphes mesures, %d faux (g2) ; biais d'encre %+5.1f %%%s (g1) ; pire ecart "
 					   "d'encre '%s' %.1f %% (imprime)\n",
-					   px, n, faux, biais * 100.f, biaisFaux ? " (hors 3 %)" : "", u8, pireEncreTaille * 100.f);
-		// return faux + (biaisFaux ? 1 : 0); // (g1) jugeait jusqu'a 11 h 50
-		return faux;
+					   px, n, wrong, bias * 100.f, wrongBias ? " (hors 3 %)" : "", u8, worstInkSize * 100.f);
+		// return faux + (wrongBias ? 1 : 0); // (g1) jugeait jusqu'a 11 h 50
+		return wrong;
 	}
 
 } // namespace
 
-TEST_CASE(NKCanvasGlyphesLogiciel, G1_G2_G3_ChaqueGlyphe) {
+TEST_CASE(NKCanvasSoftwareGlyphs, G1_G2_G3_EachGlyph) {
 	Banc b;
 	ASSERT_TRUE(b.ok);
-	int32 fauxTotal = 0, mesures = 0, dFauxCompte = 0, tailles = 0;
-	float32 pireEncre = 0.f, pireTrait = 0.f, biaisMax = 0.f;
-	for (float32 px = TAILLE_MIN; px <= TAILLE_MAX + 0.01f; px += TAILLE_PAS) {
-		bool dFaux = false;
-		const int32 faux = MesurerTaille(b, px, mesures, dFaux, pireEncre, pireTrait, biaisMax);
-		ASSERT_TRUE(faux >= 0);
-		fauxTotal += faux;
-		dFauxCompte += dFaux ? 1 : 0;
-		++tailles;
+	int32 wrongTotal = 0, measures = 0, dWrongCount = 0, sizes = 0;
+	float32 worstInk = 0.f, worstStroke = 0.f, maxBias = 0.f;
+	for (float32 px = MIN_SIZE; px <= MAX_SIZE + 0.01f; px += SIZE_STEP) {
+		bool dWrong = false;
+		const int32 wrong = MeasureSize(b, px, measures, dWrong, worstInk, worstStroke, maxBias);
+		ASSERT_TRUE(wrong >= 0);
+		wrongTotal += wrong;
+		dWrongCount += dWrong ? 1 : 0;
+		++sizes;
 	}
 	NkPrintfOutput("[glyphes] BILAN : %d tailles, %d mesures, %d glyphes faux (g2 ; dont le 'd' a %d tailles) ; pire biais d'encre %.1f %% (g1) ; pire ecart "
 				   "d'encre %.1f %%, pire trait perdu %.2f\n",
-				   tailles, mesures, fauxTotal, dFauxCompte, biaisMax * 100.f, pireEncre * 100.f, pireTrait);
-	ASSERT_TRUE(mesures == 98 * tailles);
-	ASSERT_TRUE(fauxTotal == 0);
+				   sizes, measures, wrongTotal, dWrongCount, maxBias * 100.f, worstInk * 100.f, worstStroke);
+	ASSERT_TRUE(measures == 98 * sizes);
+	ASSERT_TRUE(wrongTotal == 0);
 }
 #else
-TEST_CASE(NKCanvasGlyphesLogiciel, G1_G2_G3_ChaqueGlyphe) {
+TEST_CASE(NKCanvasSoftwareGlyphs, G1_G2_G3_EachGlyph) {
 	// La fenetre invisible du banc n'est ecrite que pour Windows (NkWindowConfig::noActivate) : ailleurs, rien n'est mesure.
 	NkPrintfOutput("[glyphes] non mesure sur cette plateforme\n");
 }

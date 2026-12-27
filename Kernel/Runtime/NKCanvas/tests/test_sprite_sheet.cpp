@@ -216,6 +216,6 @@ TEST_CASE(NKCanvasSpriteSheet, S6_Extract) {
 	ASSERT_EQUAL(0, static_cast<int32>(out.RowPtr(0)[3]));		// la marge : transparente
 	ASSERT_EQUAL(255, static_cast<int32>(out.RowPtr(1)[1 * 4 + 3])); // le coin du carre : opaque
 	ASSERT_EQUAL(255, static_cast<int32>(out.RowPtr(6)[6 * 4 + 3])); // le blanc interieur : opaque
-	NkImage rien;
-	ASSERT_FALSE(s.Extract(im, 5, math::NkColor(255, 255, 255, 255), 20, rien));
+	NkImage empty;
+	ASSERT_FALSE(s.Extract(im, 5, math::NkColor(255, 255, 255, 255), 20, empty));
 }

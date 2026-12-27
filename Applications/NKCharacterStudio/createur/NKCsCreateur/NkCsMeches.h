@@ -94,12 +94,12 @@ namespace nkentseu {
 			// les nattes (lot 3, 25/12 ; voir NkCsNattes.h) : nattes > 0 tresse les meches au lieu des guides
 			uint32 nattes = 0u;				 ///< [nattes] 0 : aucune natte
 			uint32 natteType = 0u;			 ///< [natte_type] 0 pendantes, 1 collees
-			float32 largeurNatte = 0.012f;	 ///< [largeur_natte] metres, a la base
-			float32 pasNatte = 0.012f;		 ///< [pas_natte] metres entre deux croisements
+			float32 braidWidth = 0.012f;	 ///< [largeur_natte] metres, a la base
+			float32 braidStep = 0.012f;		 ///< [pas_natte] metres entre deux croisements
 			float32 affinementNatte = 0.4f;	 ///< [affinement_natte] largeur a la pointe / a la base
 			float32 queueNatte = 0.10f;		 ///< [queue_natte] collees : longueur qui pend apres la nuque
-			uint32 nattesAvant = 0u;		 ///< [nattes_avant] 0 devant (defaut), 1 derriere (voir NkCsNattes.h)
-			uint32 entreeMeches = 0u;		 ///< [entree_meches] 0 commun (defaut), 1 proche (voir NkCsNattes.h)
+			uint32 braidsBefore = 0u;		 ///< [nattes_avant] 0 devant (defaut), 1 derriere (voir NkCsNattes.h)
+			uint32 strandsInput = 0u;		 ///< [entree_meches] 0 commun (defaut), 1 proche (voir NkCsNattes.h)
 		};
 
 		/// Lit un .nkcoiffure (une cle et une valeur par ligne, « # » commente) ; faux si une cle est inconnue.
@@ -124,7 +124,7 @@ namespace nkentseu {
 		/// est posee ici). Faux, avec le motif dans `pq`, si le crane ou les racines manquent. La meme entree donne le meme
 		/// resultat au bit. C'est le coeur de `--meches`, et ce qu'appelle la fenetre du studio.
 		/// (25/12, lot 3) `nattes` (facultatif) recoit les nattes quand la coiffure en a (pour <sortie>_nattes.txt).
-		bool NkCsPousserMeches(NkCsMaillage &m, const NkCsCoiffure &k, NkCsMechesCalculees &out, char *pq, uint32 cap,
+		bool NkCsPushStrands(NkCsMaillage &m, const NkCsCoiffure &k, NkCsMechesCalculees &out, char *pq, uint32 cap,
 							   NkCsNattesInfo *nattes = nullptr);
 
 		/// (24/12) Ecrit une coiffure calculee au format .nkmeches v1 (voir l'en-tete). Faux si le fichier n'est pas ecrit.

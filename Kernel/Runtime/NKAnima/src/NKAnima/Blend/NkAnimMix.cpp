@@ -850,10 +850,10 @@ namespace nkentseu {
 			if (added == 0) {
 				return; // une machine seule : le fichier d'avant, octet pour octet
 			}
-			uint32 nb = 0;
-			std::memcpy(&nb, out.Data() + 8, 4);
-			nb += added;
-			std::memcpy(out.Data() + 8, &nb, 4);
+			uint32 count = 0;
+			std::memcpy(&count, out.Data() + 8, 4);
+			count += added;
+			std::memcpy(out.Data() + 8, &count, 4);
 			for (uint32 i = 0; i < (uint32)w.buf.Size(); ++i) {
 				out.PushBack(w.buf[i]);
 			}
@@ -871,8 +871,8 @@ namespace nkentseu {
 				return true; // un .nkanim v3 (machine du 29/09) : la base seule
 			}
 			r.u32(); // version
-			const uint32 nb = r.u32();
-			for (uint32 sct = 0; sct < nb && r.ok; ++sct) {
+			const uint32 count = r.u32();
+			for (uint32 sct = 0; sct < count && r.ok; ++sct) {
 				const uint32 tag = r.u32();
 				const uint32 size = r.u32();
 				if (!r.need(size)) {
