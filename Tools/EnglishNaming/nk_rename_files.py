@@ -14,7 +14,9 @@ n'est employé que s'il désigne CE fichier seul dans l'arbre : `tests/test_x.cp
 présent dans deux modules n'est remplacé que sous sa forme longue (`NKA/tests/...`),
 sauf dans la portée (`scope`) donnée par la ligne, un dossier où la forme courte est
 sans ambiguïté (le module du fichier). Un suffixe n'est remplacé qu'entre deux bornes
-(ni lettre, ni chiffre, ni `_` de part et d'autre).
+(ni lettre, ni chiffre, ni `_` de part et d'autre). Une mention commence un chemin : jamais
+après un `.` ni `->` (`ui.ia.h` est un accès à un membre, pas le fichier `ia.h`). Dans du
+code, un nom SANS dossier ne compte que dans une chaîne, un commentaire ou une directive.
 
 Alias (colonne `alias` à `garder`, en-têtes seulement) : l'ancien chemin reste, réduit
 à un en-tête qui inclut le nouveau. Les branches qui incluent encore l'ancien nom
@@ -182,11 +184,37 @@ def build_replacements(rows, files):
 
 def bounded(text):
     """
-    @brief Expression qui trouve `text` entre deux bornes (ni lettre, ni chiffre, ni `_`).
+    @brief Expression qui trouve `text` en début de chemin, entre deux bornes (ni lettre, ni
+           chiffre, ni `_` ; jamais après `.` ni `->`).
     @param text Suffixe de chemin.
     @return Expression compilée.
     """
-    return re.compile(r"(?<![A-Za-z0-9_])" + re.escape(text) + r"(?![A-Za-z0-9_])")
+    return re.compile(r"(?<![A-Za-z0-9_.])(?<!->)" + re.escape(text) + r"(?![A-Za-z0-9_])")
+
+
+# Langages où `a.h` peut être un accès à un membre.
+_CODE_EXTENSIONS = (".h", ".hpp", ".hxx", ".inl", ".c", ".cc", ".cpp", ".cxx", ".m", ".mm", ".jenga", ".py")
+
+
+def is_mention(name, match):
+    """
+    @brief Dit si une occurrence trouvée par `bounded` désigne bien un fichier.
+
+    Un chemin avec un dossier, ou un fichier qui n'est pas du code : toujours. Un nom seul
+    dans du code : seulement dans une directive, une chaîne ou un commentaire de la ligne
+    (`h = ia.h;` reste un accès à un membre).
+
+    @param name  Fichier où l'occurrence a été trouvée.
+    @param match Occurrence.
+    @return Vrai s'il faut la traiter comme une mention.
+    """
+    if "/" in match.group(0) or not name.endswith(_CODE_EXTENSIONS):
+        return True
+    text = match.string
+    line = text[text.rfind("\n", 0, match.start()) + 1:match.start()]
+    if "//" in line or "/*" in line or line.lstrip().startswith(("#", "*")) or line.count('"') % 2:
+        return True
+    return name.endswith((".py", ".jenga")) and ("#" in line or line.count("'") % 2 == 1)
 
 
 def rewrite_mentions(root, files, replacements, dry_run):
@@ -218,8 +246,16 @@ def rewrite_mentions(root, files, replacements, dry_run):
         text = data.decode("utf-8", "surrogateescape")
         total = 0
         for pattern, new, _, _ in active:
-            text, count = pattern.subn(new, text)
-            total += count
+            found = []
+
+            def replace(match, new=new, found=found):
+                if not is_mention(name, match):
+                    return match.group(0)
+                found.append(match)
+                return new
+
+            text = pattern.sub(replace, text)
+            total += len(found)
 
         if total:
             counts[name] = total
@@ -356,6 +392,8 @@ def command_check(options):
         for pattern, scope, quick, old in patterns:
             if quick in data and (scope is None or name.startswith(scope)):
                 for match in pattern.finditer(data.decode("utf-8", "surrogateescape")):
+                    if not is_mention(name, match):
+                        continue
                     print(f"cite encore {old} : {name}")
                     problems += 1
                     break

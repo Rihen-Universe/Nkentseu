@@ -10,6 +10,8 @@ App). Sont attendus :
 - les mentions suivent dans la racine et dans les autres sous-modules ;
 - un nom court présent dans deux dépôts n'est remplacé que sous sa forme longue ;
 - un déplacement d'un dépôt vers un autre est refusé sans rien toucher ;
+- un accès à un membre (`ui.ia.h`, `p->ia.h`, `ia.h` nu) n'est pas pris pour le fichier `ia.h`,
+  alors que l'inclusion et le commentaire qui le citent suivent ;
 - `check` rend 0 après l'application, 1 si une ancienne mention revient.
 
 Usage : python banc_nk_rename_files.py [--tool chemin/nk_rename_files.py]
@@ -32,9 +34,12 @@ KIT_FILES = {
     "src/Kit/NkBarre.h": "#pragma once\n",
     "src/Kit/NkVieux.h": "#pragma once\n",
     "src/Kit/NkDouble.h": "#pragma once\n",
+    "src/Kit/ia.h": "#pragma once\n",
     "src/Kit/use.cpp": '#include "Kit/NkDouble.h"\n',
 }
+MEMBERS = "float a = ui.ia.h, b = p->ia.h;\nfloat c = ia.h;\n"
 APP_FILES = {
+    "ui.cpp": '#include "ia.h" // voir ia.h\n' + MEMBERS,
     "main.cpp": '#include "Kit/NkBarre.h"\n// voir NkBarre.h\n',
     "local/NkDouble.h": "#pragma once\n",
     "local/use.cpp": '#include "NkDouble.h"\n',
@@ -43,6 +48,7 @@ ROWS = (
     "M\tEngine/Kit/src/Kit/NkBarre.h\tEngine/Kit/src/Kit/NkBar.h\t\t\t\n"
     "M\tEngine/Kit/src/Kit/NkVieux.h\tEngine/Kit/src/Kit/NkOld.h\tgarder\t\t\n"
     "M\tEngine/Kit/src/Kit/NkDouble.h\tEngine/Kit/src/Kit/NkTwice.h\t\t\t\n"
+    "M\tEngine/Kit/src/Kit/ia.h\tEngine/Kit/src/Kit/ai.h\t\t\t\n"
     "M\tCore/NkRacine.h\tCore/NkRoot.h\t\t\t\n"
 )
 
@@ -135,6 +141,9 @@ def main():
         expect('"Kit/NkBar.h"' in main_cpp and "voir NkBar.h" in main_cpp, "mentions d'un autre sous-module")
         expect('"Kit/NkTwice.h"' in read(os.path.join(kit, "src/Kit/use.cpp")), "nom en double : forme longue remplacée")
         expect('"NkDouble.h"' in read(os.path.join(app, "local/use.cpp")), "nom en double : homonyme intact")
+        ui = read(os.path.join(app, "ui.cpp"))
+        expect(ui.endswith(MEMBERS), "membres `ui.ia.h`, `p->ia.h`, `ia.h` : intacts")
+        expect(ui.startswith('#include "ai.h" // voir ai.h'), "inclusion et commentaire de ia.h : suivis")
         expect(run("check").returncode == 0, "check : propre après l'application")
         expect(run("apply").returncode == 0, "rejeu : sans erreur")
         with open(os.path.join(app, "main.cpp"), "a", encoding="utf-8") as handle:
