@@ -623,6 +623,35 @@ namespace nkentseu {
 					if (!e.doubleSaisie.Empty())
 						AuCurseur((a.x + b.x) * 0.5f + 10.f, (a.y + b.y) * 0.5f - lh2 * 0.5f, NkString("doubler à ") + e.doubleSaisie + " m", t.accent);
 				}
+				// (27/12, lot 10) le mur dont la VUE DE FACE est ouverte : un trait violet sur toute sa longueur, et une flèche venue du
+				// côté d'où on le regarde (de 0,90 m à 0,25 m du mur, en son milieu), « vue de face » écrit à son pied
+				e.elev.traitPlan = false;
+				if (e.elev.ouverte && e.elev.batiment == e.batiment && e.elev.niveau == e.niveau) {
+					const NkPlanAppMur &me = e.elev.mur;
+					const bool ve = me.sens == plan::NkPlanSens::NK_V;
+					const double pe = 2.0 * static_cast<double>(me.pos), e0 = 2.0 * static_cast<double>(me.de), e1 = 2.0 * static_cast<double>(me.a);
+					const NkVec2 a = ve ? P(pe, e0) : P(e0, pe), b = ve ? P(pe, e1) : P(e1, pe);
+					const NkColor violet{120, 70, 180, 255};
+					p.Trait(a, b, violet, 4.f);
+					const double milieu = (e0 + e1) * 0.5, c = static_cast<double>(e.elev.cote);
+					const NkVec2 q0 = ve ? P(pe + c * 18000.0, milieu) : P(milieu, pe + c * 18000.0);
+					const NkVec2 q1 = ve ? P(pe + c * 5000.0, milieu) : P(milieu, pe + c * 5000.0);
+					const float32 fdx = q1.x - q0.x, fdy = q1.y - q0.y, fl = math::NkSqrt(fdx * fdx + fdy * fdy);
+					if (fl >= 4.f) {
+						const float32 ux = fdx / fl, uy = fdy / fl;
+						p.Trait(q0, q1, violet, 2.5f);
+						p.Trait(q1, NkVec2{q1.x - ux * 8.f - uy * 5.f, q1.y - uy * 8.f + ux * 5.f}, violet, 2.5f);
+						p.Trait(q1, NkVec2{q1.x - ux * 8.f + uy * 5.f, q1.y - uy * 8.f - ux * 5.f}, violet, 2.5f);
+						// à la queue de la flèche, du côté opposé au mur (essai 10a, elevation.bmp : écrit du côté du mur, sur le palier)
+						// avant : AuCurseur(q0.x + (ux < 0.f ? -10.f - p.Largeur("vue de face") : 8.f), q0.y + (uy < 0.f ? 4.f : -lh2 - 4.f), ...)
+						const float32 le = p.Largeur("vue de face");
+						const bool flecheHorizontale = ux * ux > uy * uy;
+						const float32 ex = flecheHorizontale ? (ux < 0.f ? q0.x + 6.f : q0.x - 6.f - le) : q0.x + 6.f;
+						const float32 ey = flecheHorizontale ? q0.y - lh2 - 4.f : (uy < 0.f ? q0.y + 4.f : q0.y - lh2 - 4.f);
+						AuCurseur(ex, ey, NkString("vue de face"), violet);
+					}
+					e.elev.traitPlan = true;
+				}
 				// (24/12, lot 2) 3 ter. la pièce tenue : son contour à sa place d'arrivée, et le déplacement écrit
 				// au-dessus de son coin haut gauche (fond de papier) ; rien ne change dans le document avant le relâchement
 				if (e.glissePiece && e.pieceSaisie < n->pieces.Size()) {
@@ -1515,6 +1544,18 @@ namespace nkentseu {
 				e.tracePiece = false; // l'appui du double-clic avait commencé un rectangle vide
 				(void)NkPlanAppRemplirVide(e, ux, uy);
 			}
+			// (27/12, lot 10) LE DOUBLE-CLIC SUR UN MUR (outil Sélection) ouvre sa VUE DE FACE : un mur extérieur se regarde du
+			// dehors, un mur intérieur du côté où l'on a cliqué. L'appui du double-clic avait saisi le mur : il est lâché.
+			if (outil == NkPlanAppOutil::NK_PlanAppOutil_Selection && dedans && niveauVu && ui.input.mouseDoubleClicked[0] && e.survol.trouve &&
+				e.cadrage.valide && e.cadrage.s > 0.0) {
+				nk_int64 ux = 0, uy = 0;
+				PointEnUnites(sx, sy, e.cadrage, 1, ux, uy);
+				const nk_int64 cote = e.survol.sens == plan::NkPlanSens::NK_V ? ux - e.survol.pos : uy - e.survol.pos;
+				if (NkPlanAppOuvrirElevation(e, e.survol, cote < 0 ? -1 : 1, "plan")) {
+					e.glisseMur = false;
+					e.deltaMur = 0;
+				}
+			}
 			// (26/12, lot 2) le second coin accroche aussi (et à 45° du premier) ; sans tracé, l'outil Pièce montre déjà ce
 			// qu'accrocherait un appui. Avant :
 			//   if (e.tracePiece && e.cadrage.valide && e.cadrage.s > 0.0)
@@ -1921,7 +1962,28 @@ namespace nkentseu {
 			return vert ? NkPlanAppProjeter(e.camera, face, uM, zm, sx, sy) : NkPlanAppProjeter(e.camera, uM, face, zm, sx, sy);
 		}
 
+		// (27/12, lot 10) L'ÉLÉVATION D'UN MUR, dessinée à la fin de ce fichier
+		static void DessinerElevation(nkgui::NkGuiContext &ui, const NkRect &zone, NkPlanAppEtat &e, const NkPlanAppTeintes &t);
+		static void DessinerVolumeDans(nkgui::NkGuiContext &ui, const NkRect &zone, NkPlanAppEtat &e, const NkPlanAppTeintes &t, NkPlanAppEmpreinte &emp);
+
 		void NkPlanAppDessinerVolume(nkgui::NkGuiContext &ui, const NkRect &zone, NkPlanAppEtat &e, const NkPlanAppTeintes &t, NkPlanAppEmpreinte &emp) {
+			// (27/12, lot 10) une élévation ouverte prend le haut de la zone du volume (56 %), le volume garde le bas : le plan, la
+			// vue de face et le volume se voient ensemble. Le mur suit d'abord le document et le niveau montré.
+			if (NkPlanAppSuivreElevation(e) && zone.h > 120.f) {
+				const float32 hh = static_cast<float32>(static_cast<nk_int32>(zone.h * 0.56f));
+				const NkRect haut{zone.x, zone.y, zone.w, hh - 3.f}, bas{zone.x, zone.y + hh + 3.f, zone.w, zone.h - hh - 3.f};
+				e.elev.vx = bas.x, e.elev.vy = bas.y, e.elev.vw = bas.w, e.elev.vh = bas.h;
+				DessinerElevation(ui, haut, e, t);
+				DessinerVolumeDans(ui, bas, e, t, emp);
+				return;
+			}
+			e.elev.cadre = false;
+			DessinerVolumeDans(ui, zone, e, t, emp);
+		}
+
+		// (27/12, lot 10) le corps d'avant de NkPlanAppDessinerVolume, dans la zone qu'on lui donne (toute la zone du volume, ou
+		// le bas quand une élévation est ouverte)
+		static void DessinerVolumeDans(nkgui::NkGuiContext &ui, const NkRect &zone, NkPlanAppEtat &e, const NkPlanAppTeintes &t, NkPlanAppEmpreinte &emp) {
 			emp.Remettre();
 			e.camera.valide = false; // (26/12, lot 8) posée plus bas, si le volume est dessiné
 			Pinceau p{ui.DL(), emp, ui.font};
@@ -2065,6 +2127,15 @@ namespace nkentseu {
 				d[1] = fy + a * ry + bb * uy;
 				d[2] = fz + a * rz + bb * uz;
 			};
+			// (27/12, lot 10) LE DOUBLE-CLIC sur la face d'un mur du niveau montré (outil Sélection) ouvre sa VUE DE FACE, regardée
+			// du dehors (un mur extérieur) ou du côté de cette face (un mur intérieur). Le plan de masse n'en a pas.
+			if (e.outil == NkPlanAppOutil::NK_PlanAppOutil_Selection && dedans && ui.input.mouseDoubleClicked[0] && !e.masse && !e.glisseHauteur) {
+				float32 o[3], d[3];
+				rayon(ui.input.mousePos.x, ui.input.mousePos.y, o, d);
+				const NkPlanAppFace f = NkPlanAppFaceSousRayon(e, o, d);
+				if (f.genre == NkPlanAppGenreFace::NK_PlanAppFace_Mur && f.axe < 2 && NkPlanAppOuvrirElevation(e, f.mur, f.signe, "volume"))
+					e.glisse3D = false; // l'appui du double-clic ne fait pas tourner la caméra
+			}
 			auto normaleEcran = [&](const NkPlanAppFace &f, float32 &vx, float32 &vy) -> bool { // un mètre de normale, au milieu
 				float32 c[3] = {0.f, 0.f, 0.f};
 				for (nk_int32 q = 0; q < 4; ++q)
@@ -2166,21 +2237,20 @@ namespace nkentseu {
 			// les mesures du rectangle tenu : centre et largeur le long du mur ; allège et hauteur d'une fenêtre (une porte : du
 			// sol à 2,10 m, le format ne dit pas sa hauteur)
 			const bool porteTrace = e.outil == NkPlanAppOutil::NK_PlanAppOutil_Porte;
+			// (27/12, lot 10) le calcul est passé dans NkPlanAppMesurerTrace, que l'élévation lit aussi (un seul site). Avant, ici :
+			//   const nk_int64 u0 = min(e.traceMurU0, e.traceMurU1), u1 = max(...) ; z0, z1 de même ; centre = (u0 + u1) / 2;
+			//   // (27/12, lot 9) une fenêtre tracée se cale sur l'axe d'une fenêtre de l'étage voisin (la largeur tracée est gardée) :
+			//   // le dessin et la pose au relâchement lisent tous deux ce centre
+			//   e.colonneTrace = NkPlanAppColonne();
+			//   if (!porteTrace) (void)NkPlanAppCalerColonne(e, e.murOuv.sens, e.murOuv.pos, centre, &e.colonneTrace);
+			//   largeur = u1 - u0; allege = porteTrace ? 0 : z0; hauteur = porteTrace ? plan::NK_PLAN_PORTE_HAUTEUR : z1 - z0;
 			auto mesuresTrace = [&](nk_int64 &centre, nk_int64 &largeur, nk_int64 &allege, nk_int64 &hauteur) {
-				const nk_int64 u0 = e.traceMurU0 < e.traceMurU1 ? e.traceMurU0 : e.traceMurU1, u1 = e.traceMurU0 < e.traceMurU1 ? e.traceMurU1 : e.traceMurU0;
-				const nk_int64 z0 = e.traceMurZ0 < e.traceMurZ1 ? e.traceMurZ0 : e.traceMurZ1, z1 = e.traceMurZ0 < e.traceMurZ1 ? e.traceMurZ1 : e.traceMurZ0;
-				centre = (u0 + u1) / 2;
-				// (27/12, lot 9) une fenêtre tracée se cale sur l'axe d'une fenêtre de l'étage voisin (la largeur tracée est gardée) :
-				// le dessin et la pose au relâchement lisent tous deux ce centre
-				e.colonneTrace = NkPlanAppColonne();
-				if (!porteTrace)
-					(void)NkPlanAppCalerColonne(e, e.murOuv.sens, e.murOuv.pos, centre, &e.colonneTrace);
-				largeur = u1 - u0;
-				allege = porteTrace ? 0 : z0;
-				hauteur = porteTrace ? plan::NK_PLAN_PORTE_HAUTEUR : z1 - z0;
+				NkPlanAppMesurerTrace(e, porteTrace, e.murOuv.sens, e.murOuv.pos, e.traceMurU0, e.traceMurZ0, e.traceMurU1, e.traceMurZ1, centre, largeur, allege,
+									  hauteur, &e.colonneTrace);
 			};
-			// un tracé de moins de 0,20 m (un clic sans glisser) ne pose rien
-			auto tracePetit = [&](nk_int64 largeur, nk_int64 hauteur) { return largeur < 2000 || (!porteTrace && hauteur < 2000); };
+			// un tracé de moins de 0,20 m (un clic sans glisser) ne pose rien (27/12, lot 10 : par NkPlanAppTracePetit ; avant, ici :
+			//   return largeur < 2000 || (!porteTrace && hauteur < 2000);)
+			auto tracePetit = [&](nk_int64 largeur, nk_int64 hauteur) { return NkPlanAppTracePetit(porteTrace, largeur, hauteur); };
 			if (appuiMur) {
 				float32 o[3], d[3];
 				rayon(ui.input.mousePos.x, ui.input.mousePos.y, o, d);
@@ -2631,6 +2701,468 @@ namespace nkentseu {
 						NkString::Format("%d boîtes · %d solides · acrotères %.2f m³ · glisser : tourner · molette : rapprocher",
 										 static_cast<int>(e.maquette.boites.Size()), static_cast<int>(e.solides), e.volumeAcrotere),
 						t.texteDoux);
+		}
+
+		// ── (27/12, lot 10) L'ÉLÉVATION D'UN MUR ────────────────────────────────────────────────────────────────────────
+		// La vue de face du mur e.elev.mur du niveau montré, à plat et à l'échelle (un seul facteur pour la longueur et la
+		// hauteur), regardée depuis le côté e.elev.cote. L'axe horizontal suit la caméra du volume (droite = avant × haut) :
+		// l'élévation n'est pas le miroir de ce que le volume montre du même côté. On y voit les boîtes de la maquette sur ce
+		// mur (la même maquette que le volume : murs, menuiseries, vitrages), le sol et le plafond du niveau, les portes et
+		// fenêtres du document, les pièces derrière le mur, la longueur et la hauteur cotées, et en pointillé violet les axes des
+		// fenêtres des niveaux voisins (le repère de la colonne, lot 9). Outils Porte et Fenêtre : appuyer, glisser, relâcher
+		// trace une ouverture au pas de 5 cm, par les mêmes fonctions que sur la face d'un mur du volume (lot 8) : les mêmes
+		// mesures (NkPlanAppMesurerTrace, calage en colonne compris), les mêmes refus, la même pose ; Échap abandonne.
+		namespace {
+			NkPlanAppEmpreinte &EmpreinteElev() {
+				static NkPlanAppEmpreinte emp;
+				return emp;
+			}
+		} // namespace
+
+		const NkPlanAppEmpreinte &NkPlanAppEmpreinteElevation() {
+			return EmpreinteElev();
+		}
+
+		bool NkPlanAppPointElevation(const NkPlanAppEtat &e, double u, double z, float32 &sx, float32 &sy) {
+			const NkPlanAppElevation &v = e.elev;
+			if (!v.ouverte || !v.cadre || v.s <= 0.0)
+				return false;
+			const double uu = u * 10000.0, zz = z * 10000.0;
+			const double d = v.droite > 0 ? uu - static_cast<double>(v.mur.de) : static_cast<double>(v.mur.a) - uu;
+			sx = v.x0 + static_cast<float32>(d * v.s);
+			sy = v.ySol - static_cast<float32>(zz * v.s);
+			return true;
+		}
+
+		static void DessinerElevation(nkgui::NkGuiContext &ui, const NkRect &zone, NkPlanAppEtat &e, const NkPlanAppTeintes &t) {
+			NkPlanAppEmpreinte &emp = EmpreinteElev();
+			emp.Remettre();
+			Pinceau p{ui.DL(), emp, ui.font};
+			NkPlanAppElevation &v = e.elev;
+			v.zx = zone.x, v.zy = zone.y, v.zw = zone.w, v.zh = zone.h;
+			v.cadre = false;
+			v.vise = false;
+			v.ouvertures = v.reperes = v.pointilles = v.cotesNombre = 0;
+			for (nk_int32 q = 0; q < 5; ++q)
+				v.cotes[q] = 0;
+			const NkColor papier{246, 245, 241, 255}, encre{40, 40, 46, 255}, doux{125, 122, 115, 255}, violet{120, 70, 180, 255};
+			const NkColor teinteCote{40, 70, 150, 255};
+			p.Rect(zone, papier);
+			const plan::NkPlanNiveau *n = NkPlanAppNiveau(e);
+			if (!n || v.mur.a <= v.mur.de)
+				return;
+			p.dl.PushClipRect(zone);
+			const float32 lh = p.Hauteur();
+			const bool dedans = ui.InputHits(zone);
+			const float32 mx = ui.input.mousePos.x, my = ui.input.mousePos.y;
+			const bool vert = v.mur.sens == plan::NkPlanSens::NK_V;
+			const nk_int64 de = v.mur.de, a = v.mur.a;
+			auto etiquette = [&](float32 x, float32 y, const NkString &s, const NkColor &c) { // centrée sur (x, y), fond blanc
+				const float32 lt = p.Largeur(s.CStr());
+				const NkRect r{x - lt * 0.5f - 3.f, y - lh * 0.5f - 1.f, lt + 6.f, lh + 2.f};
+				p.Rect(r, NkColor{255, 255, 255, 230});
+				p.Texte(r.x + 3.f, r.y + 1.f, s, c);
+			};
+
+			// L'EN-TÊTE : le titre, et le bouton « Fermer » (un appui dessus puis le relâchement dessus ferment la vue)
+			const float32 tete = lh + 12.f;
+			p.Rect(NkRect{zone.x, zone.y, zone.w, tete}, NkColor{232, 230, 224, 255});
+			const char *face = vert ? (v.cote > 0 ? "est" : "ouest") : (v.cote > 0 ? "nord" : "sud");
+			p.Texte(zone.x + 10.f, zone.y + 6.f,
+					NkString("Vue de face · face ") + face + " · " + (n->court.Empty() ? n->nom : n->court) + " · " + NkPlanAppMetres(a - de) + " m × " +
+						NkPlanAppMetres(n->h) + " m",
+					encre);
+			const NkString libFermer("Fermer");
+			const float32 bw = p.Largeur(libFermer.CStr()) + 18.f, bh = lh + 4.f;
+			v.fermerX = zone.x + zone.w - bw - 6.f, v.fermerY = zone.y + 4.f, v.fermerW = bw, v.fermerH = bh;
+			const bool surFermer = dedans && mx >= v.fermerX && mx <= v.fermerX + bw && my >= v.fermerY && my <= v.fermerY + bh;
+			p.Rect(NkRect{v.fermerX, v.fermerY, bw, bh}, surFermer ? NkColor{210, 205, 196, 255} : papier);
+			p.Texte(v.fermerX + 9.f, v.fermerY + 2.f, libFermer, encre);
+			if (ui.input.mouseClicked[0] && surFermer)
+				v.fermerTenu = true;
+			if (!ui.input.mouseDown[0] && v.fermerTenu) {
+				v.fermerTenu = false;
+				if (surFermer) {
+					p.dl.PopClipRect();
+					NkPlanAppFermerElevation(e);
+					e.message = "Vue de face fermée.";
+					return;
+				}
+			}
+
+			// LE CADRAGE : la longueur du mur et le haut dessiné (le niveau, ou une boîte de ce mur plus haute, plus 0,60 m pour la
+			// chaîne de cotes et un tracé qui dépasse) tiennent dans la zone, au même facteur ; les marges portent les cotes et les noms
+			const nk_int32 rang = NkPlanAppRangNiveau(e);
+			const nk_int64 axe2 = 2 * v.mur.pos; // demi-unités, comme les boîtes
+			auto surCeMur = [&](const plan::NkPlanBoite &b) {
+				using G = plan::NkPlanGenreBoite;
+				const nk_int64 n0 = vert ? b.x0 : b.y0, n1 = vert ? b.x1 : b.y1, l0 = vert ? b.y0 : b.x0, l1 = vert ? b.y1 : b.x1;
+				if (b.niveau != rang || n0 < axe2 - 4000 || n1 > axe2 + 4000 || l1 < 2 * (de - 3000) || l0 > 2 * (a + 3000))
+					return false; // pas dans l'épaisseur de ce mur (0,20 m de part et d'autre de l'axe), ou loin de ses bouts
+				return b.genre == G::NK_MUR || b.genre == G::NK_MURET || b.genre == G::NK_AUTOUR_OUVERTURE || b.genre == G::NK_MENUISERIE ||
+					   b.genre == G::NK_VITRAGE;
+			};
+			nk_int64 hautDessin = n->h;
+			for (nk_size i = 0; i < e.maquette.boites.Size(); ++i)
+				if (surCeMur(e.maquette.boites[i])) {
+					const nk_int64 zt = (e.maquette.boites[i].z1 + 1) / 2 - n->z;
+					hautDessin = zt > hautDessin ? zt : hautDessin;
+				}
+			// avant l'essai 10a : v.zMax = hautDessin + 6000 et margeH = tete + 28 (les étiquettes des axes, de la hauteur du niveau
+			// et du tracé logeaient dans ces 0,60 m, et se couvraient) ; maintenant trois bandes de texte au-dessus du dessin, en pixels :
+			// le texte du tracé sous l'en-tête, les étiquettes des axes, « hauteur du niveau »
+			v.zMax = hautDessin + 1500;
+			const nk_int64 L = a - de;
+			const float32 margeG = 76.f, margeD = 40.f, margeH = tete + 3.f * lh + 26.f, margeB = 3.f * lh + 34.f; // margeG 64 avant l'essai 10a (« sol » y loge)
+			const double aw = static_cast<double>(zone.w - margeG - margeD), ah = static_cast<double>(zone.h - margeH - margeB);
+			if (aw < 40.0 || ah < 40.0) {
+				p.Texte(zone.x + 10.f, zone.y + tete + 8.f, NkString("Vue de face : la zone est trop petite."), doux);
+				p.dl.PopClipRect();
+				return;
+			}
+			const double sL = aw / static_cast<double>(L), sZ = ah / static_cast<double>(v.zMax);
+			v.s = sL < sZ ? sL : sZ;
+			// la droite de l'écran est celle de la caméra du volume qui regarderait ce mur depuis ce côté : avant = -cote le long de
+			// la normale, droite = avant × haut (le calcul de la caméra du volume) ; un mur vertical du plan (normale x) : u = y croît
+			// vers la droite vu de l'est ; un mur horizontal (normale y) : u = x croît vers la droite vu du sud
+			v.droite = vert ? v.cote : -v.cote;
+			if (NkPlanAppElevationMiroir())
+				v.droite = -v.droite; // la contre-épreuve : l'image en miroir de celle du volume
+			v.x0 = zone.x + margeG + static_cast<float32>((aw - static_cast<double>(L) * v.s) * 0.5);
+			v.ySol = zone.y + margeH + static_cast<float32>((ah + static_cast<double>(v.zMax) * v.s) * 0.5);
+			v.cadre = true;
+			auto X = [&](double u) { return v.x0 + static_cast<float32>((v.droite > 0 ? u - static_cast<double>(de) : static_cast<double>(a) - u) * v.s); };
+			auto Y = [&](double z) { return v.ySol - static_cast<float32>(z * v.s); };
+			auto versU = [&](float32 x) {
+				const double d = static_cast<double>(x - v.x0) / v.s;
+				const double u = v.droite > 0 ? static_cast<double>(de) + d : static_cast<double>(a) - d;
+				return plan::NkPlanArrondi(u / static_cast<double>(NK_PLAN_APP_PAS_MUR)) * NK_PLAN_APP_PAS_MUR;
+			};
+			auto versZ = [&](float32 y) { return plan::NkPlanArrondi(static_cast<double>(v.ySol - y) / v.s / static_cast<double>(NK_PLAN_APP_PAS_MUR)) * NK_PLAN_APP_PAS_MUR; };
+
+			// LA SOURIS (outils Porte et Fenêtre) : l'appui sur le dessin commence le rectangle, le glisser le tient, le relâchement le
+			// pose par NkPlanAppAjouterOuvertureTracee (les règles du lot 8 : trop petit, mord, sort du niveau, mur intérieur...)
+			const bool porte = e.outil == NkPlanAppOutil::NK_PlanAppOutil_Porte;
+			const bool outilOuvrant = porte || e.outil == NkPlanAppOutil::NK_PlanAppOutil_Fenetre;
+			const bool surDessin = dedans && my > zone.y + tete && !surFermer;
+			if (!outilOuvrant)
+				v.trace = false;
+			if (outilOuvrant && ui.input.mouseClicked[0] && surDessin && !v.trace) {
+				v.trace = true;
+				v.u0 = v.u1 = versU(mx);
+				v.z0 = v.z1 = versZ(my);
+			}
+			if (v.trace) {
+				v.u1 = versU(mx);
+				v.z1 = versZ(my);
+				if (ui.input.KeyPressed(nkgui::NkGuiKey::Escape)) {
+					v.trace = false;
+					e.message = "Tracé abandonné.";
+				} else if (!ui.input.mouseDown[0]) {
+					v.trace = false;
+					nk_int64 centre = 0, largeur = 0, allege = 0, hauteur = 0;
+					NkPlanAppColonne col;
+					NkPlanAppMesurerTrace(e, porte, v.mur.sens, v.mur.pos, v.u0, v.z0, v.u1, v.z1, centre, largeur, allege, hauteur, &col);
+					NkString raison;
+					if (NkPlanAppTracePetit(porte, largeur, hauteur))
+						e.message = "Tracé trop petit : rien n'est posé (appuyer sur le mur, glisser, relâcher).";
+					else if (!NkPlanAppAjouterOuvertureTracee(e, porte, v.mur.sens, v.mur.pos, centre, largeur, allege, hauteur, &raison))
+						e.message = raison.Empty() ? NkString("Refusé.") : raison;
+				}
+			}
+			n = NkPlanAppNiveau(e); // le document a pu changer : pas de pointeur de niveau gardé au-delà d'une pose
+			if (!n) {
+				p.dl.PopClipRect();
+				return;
+			}
+			v.vise = outilOuvrant && !v.trace && surDessin;
+			if (v.vise) {
+				v.viseU = versU(mx);
+				v.viseZ = versZ(my);
+			}
+			// le rectangle tenu, mesuré comme il serait posé (le centre calé en colonne pour une fenêtre), et jugé
+			nk_int64 tCentre = 0, tLargeur = 0, tAllege = 0, tHauteur = 0;
+			bool tPetit = true;
+			v.admis = false;
+			v.refus = NkString();
+			v.colonne = NkPlanAppColonne();
+			if (v.trace) {
+				NkPlanAppMesurerTrace(e, porte, v.mur.sens, v.mur.pos, v.u0, v.z0, v.u1, v.z1, tCentre, tLargeur, tAllege, tHauteur, &v.colonne);
+				tPetit = NkPlanAppTracePetit(porte, tLargeur, tHauteur);
+				v.admis = !tPetit && NkPlanAppOuvertureTraceeAdmise(e, porte, v.mur.sens, v.mur.pos, tCentre, tLargeur, tAllege, tHauteur, &v.refus);
+			}
+
+			// LES BOÎTES DE CE MUR, celles de la maquette (le volume dessine les mêmes) : les murs, puis les menuiseries, puis les vitrages
+			const NkColor teinteMur{222, 216, 204, 255}, bordMur{150, 140, 125, 255}, teinteMenuiserie{105, 92, 80, 255}, teinteVerre{176, 206, 228, 255};
+			for (nk_int32 passe = 0; passe < 3; ++passe)
+				for (nk_size i = 0; i < e.maquette.boites.Size(); ++i) {
+					const plan::NkPlanBoite &b = e.maquette.boites[i];
+					if (!surCeMur(b))
+						continue;
+					const nk_int32 genre = b.genre == plan::NkPlanGenreBoite::NK_VITRAGE ? 2 : (b.genre == plan::NkPlanGenreBoite::NK_MENUISERIE ? 1 : 0);
+					if (genre != passe)
+						continue;
+					const double l0 = static_cast<double>(vert ? b.y0 : b.x0) * 0.5, l1 = static_cast<double>(vert ? b.y1 : b.x1) * 0.5;
+					const double z0 = static_cast<double>(b.z0) * 0.5 - static_cast<double>(n->z), z1 = static_cast<double>(b.z1) * 0.5 - static_cast<double>(n->z);
+					float32 xa = X(l0), xb = X(l1);
+					if (xa > xb) {
+						const float32 w = xa;
+						xa = xb;
+						xb = w;
+					}
+					p.Rect(NkRect{xa, Y(z1), xb - xa, Y(z0) - Y(z1)}, passe == 0 ? teinteMur : (passe == 1 ? teinteMenuiserie : teinteVerre));
+					if (passe == 0) {
+						const NkVec2 q4[4] = {NkVec2{xa, Y(z0)}, NkVec2{xb, Y(z0)}, NkVec2{xb, Y(z1)}, NkVec2{xa, Y(z1)}};
+						p.Contour(q4, 4, bordMur, 1.f);
+					}
+				}
+
+			// LE SOL (trait épais, hachures dessous, son altitude) et LE PLAFOND du niveau (tirets, sa hauteur)
+			const float32 xDe = X(static_cast<double>(de)), xA = X(static_cast<double>(a));
+			const float32 xG = xDe < xA ? xDe : xA, xD = xDe < xA ? xA : xDe;
+			const float32 deborde = static_cast<float32>(5000.0 * v.s);
+			p.Trait(NkVec2{xG - deborde, v.ySol}, NkVec2{xD + deborde, v.ySol}, encre, 2.5f);
+			for (float32 x = xG - deborde + 8.f; x <= xD + deborde; x += 12.f)
+				p.Trait(NkVec2{x, v.ySol + 1.f}, NkVec2{x - 7.f, v.ySol + 8.f}, doux, 1.f);
+			// les étiquettes que le texte du tracé ne doit pas couvrir (essai 10a, elevation_trace.png : il couvrait « axe : Rez »
+			// et « hauteur du niveau »)
+			NkRect evites[12];
+			nk_int32 nEvites = 0;
+			const float32 yPlafond = Y(static_cast<double>(n->h));
+			for (float32 x = xG; x < xD; x += 14.f)
+				p.Trait(NkVec2{x, yPlafond}, NkVec2{(x + 8.f < xD ? x + 8.f : xD), yPlafond}, doux, 1.f);
+			// « hauteur du niveau » s'écrit après les axes des étages voisins, à une place qu'ils laissent libre (essai 10a,
+			// elevation_volume.png : « axe : Étage » le couvrait) ; « sol » dans la marge gauche, avant le bout du mur : les noms des
+			// pièces ne le touchent plus (essai 10a : « sol 0,00 mRangement », à zone.x + 6)
+			const NkString sPlafond = NkString("hauteur du niveau ") + NkPlanAppMetres(n->h) + " m";
+			p.Texte(xG - 4.f, v.ySol + 10.f, NkString("sol ") + NkPlanAppMetres(n->z) + " m", doux, 2);
+			// la hauteur du niveau, cotée à gauche ; la longueur du mur, cotée sous les noms des pièces
+			{
+				const float32 xh = xG - 26.f, y0 = v.ySol, y1 = yPlafond;
+				p.Trait(NkVec2{xh, y0}, NkVec2{xh, y1}, teinteCote, 1.2f);
+				p.Trait(NkVec2{xh - 4.f, y0}, NkVec2{xh + 4.f, y0}, teinteCote, 1.2f);
+				p.Trait(NkVec2{xh - 4.f, y1}, NkVec2{xh + 4.f, y1}, teinteCote, 1.2f);
+				etiquette(xh, (y0 + y1) * 0.5f, NkPlanAppMetres(n->h), teinteCote);
+				const float32 yl = v.ySol + lh + 24.f;
+				p.Trait(NkVec2{xG, yl}, NkVec2{xD, yl}, teinteCote, 1.2f);
+				p.Trait(NkVec2{xG, yl - 4.f}, NkVec2{xG, yl + 4.f}, teinteCote, 1.2f);
+				p.Trait(NkVec2{xD, yl - 4.f}, NkVec2{xD, yl + 4.f}, teinteCote, 1.2f);
+				etiquette((xG + xD) * 0.5f, yl, NkPlanAppMetres(L), teinteCote);
+			}
+			// les pièces DERRIÈRE le mur (celles qu'il borde du côté opposé au regard), leurs noms sous le sol, un trait à leurs bouts
+			{
+				const bool bordHaut = v.cote > 0; // regardé depuis les grandes coordonnées : la pièce est du côté des petites (son bord haut)
+				for (nk_size i = 0; i < n->pieces.Size(); ++i)
+					for (nk_size k = 0; k < n->pieces[i].rects.Size(); ++k) {
+						const plan::NkPlanRect &r = n->pieces[i].rects[k];
+						const nk_int64 lp = vert ? (bordHaut ? r.x1 : r.x0) : (bordHaut ? r.y1 : r.y0);
+						if (lp != v.mur.pos)
+							continue;
+						const nk_int64 r0 = (vert ? r.y0 : r.x0) > de ? (vert ? r.y0 : r.x0) : de, r1 = (vert ? r.y1 : r.x1) < a ? (vert ? r.y1 : r.x1) : a;
+						if (r1 <= r0)
+							continue;
+						const float32 x0 = X(static_cast<double>(r0)), x1 = X(static_cast<double>(r1));
+						p.Trait(NkVec2{x0, v.ySol}, NkVec2{x0, v.ySol + 7.f}, doux, 1.f);
+						p.Trait(NkVec2{x1, v.ySol}, NkVec2{x1, v.ySol + 7.f}, doux, 1.f);
+						const plan::NkPlanPiece &q = n->pieces[i];
+						const NkString nom = q.nom.Empty() ? q.id : q.nom;
+						const float32 place = x1 > x0 ? x1 - x0 : x0 - x1;
+						if (p.Largeur(nom.CStr()) + 6.f < place)
+							p.Texte((x0 + x1) * 0.5f, v.ySol + 10.f, nom, doux, 1);
+					}
+			}
+
+			// LES PORTES ET FENÊTRES DU DOCUMENT sur ce mur (posées au plan, tracées sur le volume ou ici) : leur contour et leurs mesures
+			auto ouverture = [&](bool estPorte, nk_int64 centre, nk_int64 largeur, nk_int64 z0, nk_int64 z1) {
+				const nk_int64 u0 = centre - largeur / 2, u1 = centre + largeur / 2;
+				float32 xa = X(static_cast<double>(u0)), xb = X(static_cast<double>(u1));
+				if (xa > xb) {
+					const float32 w = xa;
+					xa = xb;
+					xb = w;
+				}
+				const NkVec2 q4[4] = {NkVec2{xa, Y(static_cast<double>(z0))}, NkVec2{xb, Y(static_cast<double>(z0))}, NkVec2{xb, Y(static_cast<double>(z1))},
+									  NkVec2{xa, Y(static_cast<double>(z1))}};
+				p.Contour(q4, 4, encre, 1.5f);
+				const NkString s = NkPlanAppMetres(largeur) + " × " + NkPlanAppMetres(z1 - z0);
+				if (p.Largeur(s.CStr()) + 6.f < xb - xa)
+					p.Texte((xa + xb) * 0.5f, Y(static_cast<double>(z1)) + 3.f, s, encre, 1);
+				if (v.ouvertures < NK_PLAN_APP_ELEV_OUVERTURES_MAX) {
+					NkPlanAppOuvertureElev &d = v.dessinees[static_cast<nk_size>(v.ouvertures)];
+					d.porte = estPorte;
+					d.u0 = u0, d.u1 = u1, d.z0 = z0, d.z1 = z1;
+				}
+				++v.ouvertures;
+			};
+			for (nk_size i = 0; i < n->portes.Size(); ++i) {
+				const plan::NkPlanPorte &q = n->portes[i];
+				if (q.sens == v.mur.sens && q.pos == v.mur.pos && q.centre >= de && q.centre <= a)
+					ouverture(true, q.centre, q.largeur, 0, plan::NK_PLAN_PORTE_HAUTEUR);
+			}
+			for (nk_size i = 0; i < n->fenetres.Size(); ++i) {
+				const plan::NkPlanFenetre &q = n->fenetres[i];
+				if (q.sens == v.mur.sens && q.pos == v.mur.pos && q.centre >= de && q.centre <= a)
+					ouverture(false, q.centre, q.largeur, q.allege, q.allege + q.hauteur);
+			}
+
+			// LE REPÈRE DE LA COLONNE (lot 9) : l'axe de chaque fenêtre des niveaux voisins sur cette ligne, en pointillé violet sur
+			// toute la hauteur dessinée, « axe : <niveau> » en haut ; celui sur lequel le tracé se cale, plus épais (ses tirets comptés)
+			{
+				nk_int32 dessous = -1, dessus = -1;
+				NkPlanAppNiveauxVoisins(e, dessous, dessus);
+				const plan::NkPlanBatiment &bat = e.doc.batiments[static_cast<nk_size>(e.batiment)];
+				const nk_int32 voisins[2] = {dessous, dessus};
+				// le bas des étiquettes des axes : au-dessus du dessin ET de « hauteur du niveau » (avant l'essai 10a :
+				// Y(zMax) + lh + 2, dans le dessin, sur la hauteur du niveau)
+				const float32 yDessin = Y(static_cast<double>(v.zMax)), yTextePlafond = yPlafond - lh - 6.f;
+				const float32 yHaut = (yTextePlafond < yDessin ? yTextePlafond : yDessin) - 1.f;
+				for (nk_int32 w = 0; w < 2; ++w) {
+					if (voisins[w] < 0)
+						continue;
+					const plan::NkPlanNiveau &nv = bat.niveaux[static_cast<nk_size>(voisins[w])];
+					for (nk_size i = 0; i < nv.fenetres.Size(); ++i) {
+						const plan::NkPlanFenetre &f = nv.fenetres[i];
+						const nk_int64 dl = f.pos > v.mur.pos ? f.pos - v.mur.pos : v.mur.pos - f.pos;
+						if (f.sens != v.mur.sens || dl > NK_PLAN_APP_COLONNE_LIGNE || f.centre < de || f.centre > a)
+							continue;
+						const bool calee = v.trace && v.colonne.trouve && v.colonne.niveau == voisins[w] && v.colonne.fenetre == i;
+						const float32 x = X(static_cast<double>(f.centre));
+						nk_int32 tirets = 0;
+						for (float32 y = yHaut; y < v.ySol; y += 12.f) {
+							p.Trait(NkVec2{x, y}, NkVec2{x, (y + 6.f < v.ySol ? y + 6.f : v.ySol)}, violet, calee ? 2.5f : 1.2f);
+							++tirets;
+						}
+						if (calee)
+							v.pointilles += tirets;
+						const NkString ea = NkString(calee ? "calée sur l'axe : " : "axe : ") + nv.court;
+						const float32 ya = yHaut - lh * 0.5f - 1.f;
+						etiquette(x, ya, ea, violet);
+						if (nEvites < 12) {
+							const float32 la = p.Largeur(ea.CStr());
+							evites[nEvites++] = NkRect{x - la * 0.5f - 3.f, ya - lh * 0.5f - 1.f, la + 6.f, lh + 2.f};
+						}
+						++v.reperes;
+					}
+				}
+			}
+
+			// la hauteur du niveau, écrite au plafond : au bout droit, sinon au bout gauche, sinon sous le plafond ; jamais sous
+			// l'étiquette d'un axe
+			{
+				const float32 ls = p.Largeur(sPlafond.CStr());
+				const NkRect essais[3] = {NkRect{xD - ls - 2.f, yPlafond - lh - 3.f, ls + 4.f, lh + 2.f}, NkRect{xG - 2.f, yPlafond - lh - 3.f, ls + 4.f, lh + 2.f},
+										  NkRect{xD - ls - 2.f, yPlafond + 2.f, ls + 4.f, lh + 2.f}};
+				nk_int32 choix = 0;
+				for (nk_int32 ci = 0; ci < 3; ++ci) {
+					bool libre = true;
+					for (nk_int32 k = 0; k < nEvites && libre; ++k) {
+						const NkRect &re = evites[k];
+						libre = !(essais[ci].x < re.x + re.w && essais[ci].x + essais[ci].w > re.x && essais[ci].y < re.y + re.h && essais[ci].y + essais[ci].h > re.y);
+					}
+					if (libre) {
+						choix = ci;
+						break;
+					}
+				}
+				// sur le fond du papier : les pointillés des axes passent dessous (banc 10, elevation_volume.bmp : « ha|uteur »)
+				p.Rect(essais[choix], papier);
+				p.Texte(essais[choix].x + 2.f, essais[choix].y + 1.f, sPlafond, doux);
+				if (nEvites < 12)
+					evites[nEvites++] = essais[choix];
+			}
+
+			// LE RECTANGLE TENU : vert s'il serait posé, rouge sinon (le refus écrit), et ses cotes en direct : jusqu'aux deux bouts du
+			// mur et la largeur (une chaîne 0,30 m au-dessus), l'allège et la hauteur (0,30 m à droite à l'écran)
+			if (v.trace) {
+				const nk_int64 u0 = tCentre - tLargeur / 2, u1 = tCentre + tLargeur / 2, z0 = tAllege, z1 = tAllege + tHauteur;
+				const NkColor cr = v.admis ? NkColor{34, 139, 84, 255} : NkColor{196, 64, 52, 255};
+				const NkVec2 q4[4] = {NkVec2{X(static_cast<double>(u0)), Y(static_cast<double>(z0))}, NkVec2{X(static_cast<double>(u1)), Y(static_cast<double>(z0))},
+									  NkVec2{X(static_cast<double>(u1)), Y(static_cast<double>(z1))}, NkVec2{X(static_cast<double>(u0)), Y(static_cast<double>(z1))}};
+				p.Poly(q4, 4, NkColor{cr.r, cr.g, cr.b, 70});
+				p.Contour(q4, 4, cr, 2.5f);
+				if (!NkPlanAppCotesElevationAbsentes()) {
+					auto cote = [&](float32 ax, float32 ay, float32 bx, float32 by, nk_int64 valeur, nk_int32 rangCote) {
+						if (valeur <= 0)
+							return;
+						const float32 lx = bx - ax, ly = by - ay, ll = math::NkSqrt(lx * lx + ly * ly);
+						if (ll < 1.f)
+							return;
+						const float32 nx = -ly / ll * 4.f, ny = lx / ll * 4.f;
+						p.Trait(NkVec2{ax, ay}, NkVec2{bx, by}, teinteCote, 1.5f);
+						p.Trait(NkVec2{ax - nx, ay - ny}, NkVec2{ax + nx, ay + ny}, teinteCote, 1.5f);
+						p.Trait(NkVec2{bx - nx, by - ny}, NkVec2{bx + nx, by + ny}, teinteCote, 1.5f);
+						etiquette((ax + bx) * 0.5f, (ay + by) * 0.5f, NkPlanAppMetres(valeur), teinteCote);
+						v.cotes[rangCote] = valeur;
+						++v.cotesNombre;
+					};
+					const float32 yc = Y(static_cast<double>(z1 + 3000));
+					cote(xDe, yc, X(static_cast<double>(u0)), yc, u0 - de, 0);
+					cote(X(static_cast<double>(u1)), yc, xA, yc, a - u1, 1);
+					const float32 xc = X(static_cast<double>(v.droite > 0 ? u1 + 3000 : u0 - 3000)); // à droite du rectangle, à l'écran
+					if (!porte)
+						cote(xc, v.ySol, xc, Y(static_cast<double>(z0)), z0, 2);
+					cote(X(static_cast<double>(u0)), yc, X(static_cast<double>(u1)), yc, tLargeur, 3);
+					cote(xc, Y(static_cast<double>(z0)), xc, Y(static_cast<double>(z1)), tHauteur, 4);
+				}
+				NkString s;
+				if (tPetit)
+					s = "Tracé trop petit : glisser sur le mur";
+				else if (!v.admis)
+					s = v.refus;
+				else if (porte)
+					s = NkString("Porte ") + NkPlanAppMetres(tLargeur) + " m × " + NkPlanAppMetres(tHauteur) + " m : relâcher pour la poser";
+				else
+					s = NkString("Fenêtre ") + NkPlanAppMetres(tLargeur) + " m × " + NkPlanAppMetres(tHauteur) + " m, allège " + NkPlanAppMetres(tAllege) +
+						" m : relâcher pour la poser";
+				const float32 lt = p.Largeur(s.CStr());
+				const float32 gx = q4[0].x < q4[1].x ? q4[0].x : q4[1].x;
+				const float32 tx = gx + lt + 14.f > zone.x + zone.w ? zone.x + zone.w - lt - 14.f : (gx < zone.x + 4.f ? zone.x + 4.f : gx);
+				const float32 ty0 = Y(static_cast<double>(z1 + 3000)) - lh - 16.f;
+				float32 ty = ty0 < zone.y + tete + 2.f ? zone.y + tete + 2.f : ty0;
+				// sur une étiquette (l'axe d'un étage voisin, la hauteur du niveau) : dans la bande sous l'en-tête, au-dessus de tout
+				// le dessin (margeH y garde sa bande)
+				for (nk_int32 k = 0; k < nEvites; ++k) {
+					const NkRect &re = evites[k];
+					if (tx < re.x + re.w && tx + lt + 10.f > re.x && ty < re.y + re.h && ty + lh + 6.f > re.y) {
+						ty = zone.y + tete + 2.f;
+						break;
+					}
+				}
+				const NkRect fondTexte{tx, ty, lt + 10.f, lh + 6.f};
+				p.Rect(fondTexte, NkColor{255, 255, 255, 235});
+				p.Texte(fondTexte.x + 5.f, fondTexte.y + 3.f, s, v.admis ? NkColor{30, 30, 30, 255} : cr);
+			} else if (v.vise) {
+				// sous la souris : une croix, et où elle est (depuis le bout gauche du mur à l'écran, au-dessus du sol)
+				const float32 cx = X(static_cast<double>(v.viseU)), cy = Y(static_cast<double>(v.viseZ));
+				p.Trait(NkVec2{cx - 7.f, cy}, NkVec2{cx + 7.f, cy}, t.accent, 2.f);
+				p.Trait(NkVec2{cx, cy - 7.f}, NkVec2{cx, cy + 7.f}, t.accent, 2.f);
+				const nk_int64 depuisGauche = v.droite > 0 ? v.viseU - de : a - v.viseU;
+				const NkString s = NkString(porte ? "Porte" : "Fenêtre") + " : appuyer puis glisser (à " + NkPlanAppMetres(depuisGauche) + " m du bout gauche, " +
+								   NkPlanAppMetres(v.viseZ) + " m du sol)";
+				const float32 lt = p.Largeur(s.CStr());
+				const float32 tx = cx + 12.f + lt + 10.f > zone.x + zone.w ? zone.x + zone.w - lt - 14.f : cx + 12.f;
+				const NkRect fondTexte{tx, cy - lh - 16.f, lt + 10.f, lh + 6.f};
+				p.Rect(fondTexte, NkColor{255, 255, 255, 235});
+				p.Texte(fondTexte.x + 5.f, fondTexte.y + 3.f, s, NkColor{30, 30, 30, 255});
+			}
+
+			// LE PIED : ce que font les outils ici, et un mètre à l'échelle
+			{
+				// (essai 10a, elevation_trace.png : l'aide longue passait sous le mètre) la forme courte quand la longue n'a pas la place
+				const float32 m1 = static_cast<float32>(10000.0 * v.s), xb = zone.x + zone.w - 16.f, yb = zone.y + zone.h - 10.f;
+				const float32 placeAide = xb - m1 - 14.f - (zone.x + 10.f);
+				NkString aide = outilOuvrant ? NkString("Glisser trace l'ouverture (pas de 5 cm) · Échap abandonne · Ctrl+Z annule")
+											 : NkString("Outils Porte ou Fenêtre : appuyer et glisser sur le mur pour tracer");
+				if (p.Largeur(aide.CStr()) > placeAide)
+					aide = outilOuvrant ? NkString("Glisser : tracer (5 cm) · Échap · Ctrl+Z") : NkString("Porte ou Fenêtre : glisser sur le mur");
+				if (p.Largeur(aide.CStr()) <= placeAide)
+					p.Texte(zone.x + 10.f, zone.y + zone.h - lh - 6.f, aide, doux);
+				p.Trait(NkVec2{xb - m1, yb}, NkVec2{xb, yb}, encre, 2.f);
+				p.Trait(NkVec2{xb - m1, yb - 4.f}, NkVec2{xb - m1, yb + 1.f}, encre, 1.5f);
+				p.Trait(NkVec2{xb, yb - 4.f}, NkVec2{xb, yb + 1.f}, encre, 1.5f);
+				p.Texte(xb - m1 * 0.5f, yb - lh - 4.f, NkString("1 m"), encre, 1);
+			}
+			p.dl.PopClipRect();
 		}
 
 	} // namespace planapp

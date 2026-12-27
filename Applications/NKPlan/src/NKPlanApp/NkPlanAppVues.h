@@ -97,6 +97,13 @@ namespace nkentseu {
 		/// de l'axe si aucune boîte n'est là). À l'écran, en pixels ; faux hors caméra.
 		bool NkPlanAppPointMurVolume(const NkPlanAppEtat &e, plan::NkPlanSens sens, nk_int64 pos, double u, double z, float32 &sx, float32 &sy);
 
+		/// (27/12, lot 10) Un point de l'ÉLÉVATION ouverte, pour la sonde (« @elevation.u<m>/z<m> ») : à « u » mètres le long du plan
+		/// (y pour un mur vertical, x sinon) et « z » mètres au-dessus du sol du niveau, à l'écran (cadrage de la dernière image).
+		/// Faux sans élévation dessinée.
+		bool NkPlanAppPointElevation(const NkPlanAppEtat &e, double u, double z, float32 &sx, float32 &sy);
+		/// (27/12, lot 10) L'empreinte du dernier dessin de l'élévation (la sonde la compare d'une image à l'autre).
+		const NkPlanAppEmpreinte &NkPlanAppEmpreinteElevation();
+
 		/// « 12,40 » : une longueur en unités de 0,1 mm, en mètres à deux décimales.
 		NkString NkPlanAppMetres(nk_int64 unites);
 

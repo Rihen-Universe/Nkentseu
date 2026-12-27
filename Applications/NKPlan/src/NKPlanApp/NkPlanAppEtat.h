@@ -131,6 +131,51 @@ namespace nkentseu {
 				nk_int64 centre = 0;   ///< l'axe (unités) : le centre calé
 		};
 
+		/// (27/12, lot 10) Une porte ou une fenêtre telle que l'élévation l'a dessinée (unités : u le long du mur, z au-dessus du
+		/// sol du niveau), pour la sonde.
+		struct NkPlanAppOuvertureElev {
+				bool porte = false;
+				nk_int64 u0 = 0, u1 = 0, z0 = 0, z1 = 0;
+		};
+		static constexpr nk_int32 NK_PLAN_APP_ELEV_OUVERTURES_MAX = 24;
+
+		/// (27/12, lot 10) L'ÉLÉVATION D'UN MUR : sa vue de face, à plat et à l'échelle (la longueur du mur, la hauteur du niveau,
+		/// le sol, les ouvertures), où l'on trace portes et fenêtres comme sur la face d'un mur du volume (lot 8). Quand elle est
+		/// ouverte, la zone du volume se partage : elle en haut, le volume en bas. Le cadrage est celui de la dernière image.
+		struct NkPlanAppElevation {
+				bool ouverte = false;
+				NkPlanAppMur mur;			 ///< le mur montré, sur le niveau montré (re-étendu à chaque image)
+				nk_int32 cote = 1;			 ///< d'où on le regarde : +1 du côté des grandes coordonnées (est, nord), -1 de l'autre
+				nk_int64 graine = 0;		 ///< un point du mur (unités le long de sa ligne) d'où il se retrouve quand le document change
+				nk_int32 batiment = 0, niveau = 0; ///< le niveau où il est montré (un autre niveau choisi : la même ligne y est cherchée)
+				NkString par;				 ///< d'où elle a été ouverte : « plan », « volume », « panneau » (pour la sonde)
+				// le cadrage posé par le dessin : X(u) = x0 + (u - de) * s si droite > 0, x0 + (a - u) * s sinon ; Y(z) = ySol - z * s
+				bool cadre = false;
+				float32 x0 = 0.f, ySol = 0.f;
+				double s = 0.0;				 ///< pixels par unité, le même en longueur et en hauteur (à l'échelle)
+				nk_int32 droite = 1;		 ///< +1 : u croît vers la droite de l'écran
+				float32 zx = 0.f, zy = 0.f, zw = 0.f, zh = 0.f; ///< la zone de l'élévation à l'écran
+				float32 vx = 0.f, vy = 0.f, vw = 0.f, vh = 0.f; ///< celle du volume, en dessous
+				float32 fermerX = 0.f, fermerY = 0.f, fermerW = 0.f, fermerH = 0.f; ///< le bouton « Fermer » de l'en-tête
+				bool fermerTenu = false;	 ///< l'appui a eu lieu sur ce bouton (le relâchement dessus ferme)
+				nk_int64 zMax = 0;			 ///< le haut de ce qui est dessiné au-dessus du sol (unités)
+				// la souris, et le rectangle tenu (outils Porte et Fenêtre), au pas de 5 cm
+				bool vise = false;
+				nk_int64 viseU = 0, viseZ = 0;
+				bool trace = false;
+				nk_int64 u0 = 0, z0 = 0, u1 = 0, z1 = 0; ///< le coin de l'appui, le coin sous la souris
+				bool admis = false;			 ///< le rectangle tenu serait posé (dessin de la dernière image)
+				NkString refus;				 ///< sinon, pourquoi
+				nk_int32 cotesNombre = 0;	 ///< les cotes du tracé dessinées à la dernière image
+				nk_int64 cotes[5] = {};		 ///< bout du côté « de », bout du côté « a », sol (allège), largeur, hauteur
+				NkPlanAppColonne colonne;	 ///< la fenêtre en colonne sur laquelle le tracé s'est calé
+				nk_int32 pointilles = 0;	 ///< les tirets de l'axe calé
+				nk_int32 reperes = 0;		 ///< les axes des fenêtres des niveaux voisins dessinés en repère
+				nk_int32 ouvertures = 0;	 ///< les portes et fenêtres de ce mur dessinées
+				NkPlanAppOuvertureElev dessinees[NK_PLAN_APP_ELEV_OUVERTURES_MAX];
+				bool traitPlan = false;		 ///< le plan a surligné ce mur à sa dernière image
+		};
+
 		struct NkPlanAppEtat {
 				plan::NkPlanDocument doc;
 				NkString chemin;		 ///< le fichier ouvert (vide : aucun)
@@ -271,6 +316,8 @@ namespace nkentseu {
 				// de leur repère pointillé dessinés à la dernière image (la sonde les compte)
 				NkPlanAppColonne colonneTrace, colonnePlan;
 				nk_int32 pointillesTrace = 0, pointillesPlan = 0;
+				// (27/12, lot 10) l'élévation d'un mur
+				NkPlanAppElevation elev;
 				/// pour la sonde : un point de chaque genre de face visible (recalculé quand la caméra change)
 				NkPlanAppPointFace pointsFaces[8]; ///< (lot 6 : un huitième genre, le haut d'un mur ; avant : 7)
 				float32 pointsCle[4] = {-1.f, -1.f, -1.f, -1.f};
@@ -424,6 +471,35 @@ namespace nkentseu {
 		bool NkPlanAppCalerColonne(const NkPlanAppEtat &e, plan::NkPlanSens sens, nk_int64 pos, nk_int64 &le, NkPlanAppColonne *ref);
 		/// (27/12, lot 9) Vrai sous « colonne_debranchee » : aucune fenêtre ne se cale (NkPlanAppCalerColonne rend faux).
 		bool NkPlanAppColonneDebranchee();
+		/// (27/12, lot 10) Les niveaux voisins du niveau montré dans son bâtiment : le plus haut sol sous le sien (« dessous ») et
+		/// le plus bas au-dessus (« dessus ») ; -1 : aucun. La fenêtre en colonne et les repères de l'élévation les lisent.
+		void NkPlanAppNiveauxVoisins(const NkPlanAppEtat &e, nk_int32 &dessous, nk_int32 &dessus);
+		/// (27/12, lot 10) LES MESURES D'UN RECTANGLE TRACÉ sur un mur, coins (u0, z0) et (u1, z1) dans n'importe quel ordre (u le
+		/// long du mur, z au-dessus du sol du niveau) : centre et largeur ; une fenêtre : allège et hauteur, et son centre calé en
+		/// colonne (NkPlanAppCalerColonne, « colonne » reçoit la fenêtre suivie) ; une porte : du sol à 2,10 m. Le volume (lot 8)
+		/// et l'élévation la lisent tous deux : un seul site pour ce calcul.
+		void NkPlanAppMesurerTrace(const NkPlanAppEtat &e, bool porte, plan::NkPlanSens sens, nk_int64 pos, nk_int64 u0, nk_int64 z0, nk_int64 u1, nk_int64 z1,
+								   nk_int64 &centre, nk_int64 &largeur, nk_int64 &allege, nk_int64 &hauteur, NkPlanAppColonne *colonne);
+		/// (27/12, lot 10) Un tracé de moins de 0,20 m (un clic sans glisser) ne pose rien.
+		bool NkPlanAppTracePetit(bool porte, nk_int64 largeur, nk_int64 hauteur);
+		/// (27/12, lot 10) Le côté DU DEHORS d'un mur du niveau : +1 si des pièces le bordent du seul côté des petites coordonnées
+		/// (on le regarde alors depuis les grandes : l'est, le nord), -1 dans l'autre cas, 0 si des pièces le bordent des deux côtés.
+		nk_int32 NkPlanAppCoteDehors(const plan::NkPlanNiveau &n, const NkPlanAppMur &m);
+		/// (27/12, lot 10) OUVRE L'ÉLÉVATION du mur « m » du niveau montré, regardé du dehors (un mur extérieur) ou du côté
+		/// « cotePrefere » (+1 ou -1 ; un mur intérieur). « par » : « plan », « volume » ou « panneau ». Faux sans niveau, hors d'un
+		/// mur, ou sous la contre-épreuve « elevation_debranchee ».
+		bool NkPlanAppOuvrirElevation(NkPlanAppEtat &e, const NkPlanAppMur &m, nk_int32 cotePrefere, const char *par);
+		/// (27/12, lot 10) Ferme l'élévation (le tracé en cours est abandonné).
+		void NkPlanAppFermerElevation(NkPlanAppEtat &e);
+		/// (27/12, lot 10) À chaque image : le mur de l'élévation suit le document (re-étendu depuis sa graine) et le niveau
+		/// montré (la même ligne sur l'autre niveau) ; sans mur là, ou en plan de masse, l'élévation se ferme et le dit. Vrai si
+		/// elle reste ouverte.
+		bool NkPlanAppSuivreElevation(NkPlanAppEtat &e);
+		/// (27/12, lot 10) Vrai sous « elevation_debranchee » (l'élévation ne s'ouvre jamais), « cotes_elevation_absentes » (aucune
+		/// cote du tracé en élévation), « elevation_miroir » (l'axe horizontal retourné : l'image en miroir de celle du volume).
+		bool NkPlanAppElevationDebranchee();
+		bool NkPlanAppCotesElevationAbsentes();
+		bool NkPlanAppElevationMiroir();
 		/// (24/12) Retire la porte ou la fenêtre visée du niveau montré.
 		bool NkPlanAppRetirerOuverture(NkPlanAppEtat &e, const NkPlanAppOuverture &o);
 		/// (25/12, lot 3) Ajoute au niveau montré une pièce d'un rectangle (unités, coins dans n'importe quel

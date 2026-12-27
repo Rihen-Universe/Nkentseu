@@ -42,6 +42,9 @@
 #      contre-épreuves trace_mur_debranche, cotes_trace_absentes.
 #   (27/12, lot 9) puis, sur l'Étage, une fenêtre tracée sur le volume et une posée au clic sur le plan se calent sur l'axe
 #      d'une fenêtre du rez-de-chaussée (la fenêtre en colonne) ; contre-épreuve colonne_debranchee.
+#   (27/12, lot 10) puis la vue de face d'un mur (ouverte du plan, du volume, du panneau) : fenêtres et porte tracées à plat,
+#      les mêmes refus, la colonne, pareil dans le plan et le volume ; contre-épreuves elevation_debranchee,
+#      cotes_elevation_absentes, elevation_miroir (et trace_mur_debranche, colonne_debranchee y rougissent aussi).
 # Sortie : une ligne par passe, puis « BANC VERT » ou « BANC ROUGE » (code 0 ou 1).
 # =============================================================================
 set -u
@@ -195,6 +198,31 @@ GESTES="$GESTES;812:m:@niveau.0.1;813:d:@niveau.0.1;815:u:@niveau.0.1"
 GESTES="$GESTES;820:m:@volume.mur.v.60000/u12.95/z0.9;826:d:@volume.mur.v.60000/u12.95/z0.9;828:m:@volume.mur.v.60000/u13.6/z1.5"
 GESTES="$GESTES;830:m:@volume.mur.v.60000/u14.25/z2.2;836:u:@volume.mur.v.60000/u14.25/z2.2"
 GESTES="$GESTES;844:m:@bur.centre/x-2.38/y-3.5;850:d:@bur.centre/x-2.38/y-3.5;852:u:@bur.centre/x-2.38/y-3.5"
+# (27/12, lot 10) L'ÉLÉVATION D'UN MUR. Sélection (864-867) ; double-clic sur le mur est de l'Étage dans le plan (870-872) : sa
+# vue de face s'ouvre au-dessus du volume. Fenêtre (878-881) ; sur l'élévation : la souris à u 12,80 z 0,90 (884), une fenêtre
+# tracée jusqu'à 14,20 ; 2,10 (890-900) ; une sur la fenêtre de la chambre 2 (refus, 906-916) ; une plus haute que le plafond
+# (refus, 922-932) ; une abandonnée par Échap (938-946) ; un clic sans glisser (952-956). Le Rez au panneau (962-965) : la vue
+# suit la ligne ; une fenêtre tracée de 12,95 à 14,25 se cale sur celle posée à l'Étage (972-984) ; Porte (990-993), une porte
+# tracée de 10,80 à 11,70 (996-1008) ; Ctrl+Z (1014). Sélection (1020-1023), double-clic sur la face ouest du séjour dans le
+# VOLUME (1026-1028) ; Fenêtre (1034-1037), un clic sur le PLAN, mur ouest du rangement (1040-1046). Le bouton Fermer de la vue
+# (1052-1055) ; Sélection (1060-1063), un clic sur le mur sud du séjour (1066-1070), le bouton « Vue de face » du panneau (1074-1077).
+GESTES="$GESTES;864:m:@outil.selection;865:d:@outil.selection;867:u:@outil.selection;870:m:@pal.est;872:2:@pal.est"
+GESTES="$GESTES;878:m:@outil.fenetre;879:d:@outil.fenetre;881:u:@outil.fenetre;884:m:@elevation.u12.8/z0.9"
+GESTES="$GESTES;890:d:@elevation.u12.8/z0.9;892:m:@elevation.u13.5/z1.5;894:m:@elevation.u14.2/z2.1;900:u:@elevation.u14.2/z2.1"
+GESTES="$GESTES;906:m:@elevation.u9.8/z1;908:d:@elevation.u9.8/z1;910:m:@elevation.u11/z2;916:u:@elevation.u11/z2"
+GESTES="$GESTES;922:m:@elevation.u8.3/z1.5;924:d:@elevation.u8.3/z1.5;926:m:@elevation.u9.2/z2.9;932:u:@elevation.u9.2/z2.9"
+GESTES="$GESTES;938:m:@elevation.u8.3/z1;940:d:@elevation.u8.3/z1;942:m:@elevation.u9.2/z2;944:k:esc;946:u:@elevation.u9.2/z2"
+GESTES="$GESTES;952:m:@elevation.u8.6/z1.2;954:d:@elevation.u8.6/z1.2;956:u:@elevation.u8.6/z1.2"
+GESTES="$GESTES;962:m:@niveau.0.0;963:d:@niveau.0.0;965:u:@niveau.0.0"
+GESTES="$GESTES;972:m:@elevation.u12.95/z0.9;974:d:@elevation.u12.95/z0.9;976:m:@elevation.u13.6/z1.5;978:m:@elevation.u14.25/z2.2;984:u:@elevation.u14.25/z2.2"
+GESTES="$GESTES;990:m:@outil.porte;991:d:@outil.porte;993:u:@outil.porte"
+GESTES="$GESTES;996:m:@elevation.u10.8/z0.3;998:d:@elevation.u10.8/z0.3;1000:m:@elevation.u11.2/z1;1002:m:@elevation.u11.7/z1.5;1008:u:@elevation.u11.7/z1.5"
+GESTES="$GESTES;1014:k:ctrl+z;1020:m:@outil.selection;1021:d:@outil.selection;1023:u:@outil.selection"
+GESTES="$GESTES;1026:m:@volume.mur.v.60000/u14/z2.6;1028:2:@volume.mur.v.60000/u14/z2.6"
+GESTES="$GESTES;1034:m:@outil.fenetre;1035:d:@outil.fenetre;1037:u:@outil.fenetre;1040:m:@rang.ouest;1044:d:@rang.ouest;1046:u:@rang.ouest"
+GESTES="$GESTES;1052:m:@elevation.fermer;1053:d:@elevation.fermer;1055:u:@elevation.fermer"
+GESTES="$GESTES;1060:m:@outil.selection;1061:d:@outil.selection;1063:u:@outil.selection"
+GESTES="$GESTES;1066:m:@sejour.centre/x+2/y-3.5;1068:d:@sejour.centre/x+2/y-3.5;1070:u:@sejour.centre/x+2/y-3.5;1074:m:@mur.elevation;1075:d:@mur.elevation;1077:u:@mur.elevation"
 # Ce que la pièce glissée et les outils doivent donner (unités de 0,1 mm).
 PIECE_AVANT="^PIECE_AVANT niveau=1.0 loc=350000,180000,390000,220000 porte_loc=v,350000,200000,9000 gar=280000,180000,340000,220000 cadrage=1"
 PIECE_APRES="^PIECE_APRES loc=345000,190000,385000,230000 porte_loc=v,345000,210000,9000 gar=280000,180000,340000,220000 modifie=1 plan=change volume=change"
@@ -400,10 +428,45 @@ verifier() {
 	grep -q "^COLONNE_PLAN fantome=1 mur=h,80000 le=75000 admis=1 colonne=1 ref=rdc pointilles=[1-9][0-9]*$" "$j" || r="$r colonne_plan"
 	grep -q "^FENETRE_PLAN fenetres=1 annulations=1 derniere=bur,h,80000,75000,12000 message=Fenêtre posée sur « Bureau ».$" "$j" || r="$r fenetre_plan"
 	grep -q "^RELU_COLONNE identique version=3 lignes=2 $" "$j" || r="$r relu_colonne"
-	# avant le 25/12 (lot 3) : la liste s'arrêtait à apres_gomme ; avant le lot 7 : à muret ; avant le lot 8 : à neuf ; avant le lot 9 : à trace_mur
+	# (27/12, lot 10) L'ÉLÉVATION D'UN MUR : ouverte du plan (mur est de l'Étage, vu de l'est, à l'échelle, la fenêtre de la
+	# chambre 2 et l'axe de celle du rez) ; le tracé à plat (pas de 5 cm, 5 cotes), la pose, PAREIL dans le plan et le volume ;
+	# les refus (mord, plafond, Échap, clic) ; la vue suit le rez, la fenêtre s'y cale en colonne ; la porte (4 cotes) ; Ctrl+Z ;
+	# ouverte du volume (mur ouest du séjour, vu de l'ouest, la fenêtre tracée sur le volume au lot 8 y est, le sens de l'écran
+	# celui du volume) ; la fenêtre posée au plan y apparaît ; Fermer ; le bouton du panneau ; relu, version 3.
+	grep -q "^ELEV_OUVERTE ouverte=1 par=plan mur=v,180000,80000,170000 cote=1 droite=1 vue=0.1 longueur=90000 hauteur=28000 ouvertures=1 liste=f:100000,12000,9000,13000 reperes=1 echelle=1 trait_plan=1 dans_vue=1$" "$j" ||
+		r="$r elev_ouverte"
+	grep -q "^ELEV_SURVOL vise=1 u=128000 z=9000 outil=2$" "$j" || r="$r elev_survol"
+	grep -q "^ELEV_TRACE tenu=1 admis=1 calee=0 ref=aucun centre=-1 pointilles=0 cotes=5 valeurs=48000,28000,9000,14000,12000 raison=$" "$j" || r="$r elev_trace"
+	grep -q "^ELEV_POSEE tenu=0 fenetres=1 annulations=1 derniere=pal,v,180000,135000,14000,9000,12000 message=Fenêtre de 1,40 m × 1,20 m posée sur « Palier » (allège 0,90 m).$" "$j" ||
+		r="$r elev_posee"
+	grep -q "^ELEV_PAREIL plan=1 volume=1 vitrage=128500,141500,9500,20500 plan_change=1 volume_change=1 elevation=2$" "$j" || r="$r elev_pareil"
+	grep -q "^ELEV_REFUS_PENDANT tenu=1 admis=0 calee=0 ref=aucun centre=-1 pointilles=0 cotes=5 valeurs=18000,60000,10000,12000,10000 raison=Refusé : la fenêtre mordrait sur une autre porte ou fenêtre de ce mur.$" "$j" &&
+		grep -q "^ELEV_REFUS tenu=0 portes=0 fenetres=0 annulations=0 message=Refusé : la fenêtre mordrait sur une autre porte ou fenêtre de ce mur.$" "$j" || r="$r elev_refus"
+	grep -q "^ELEV_HORS_PENDANT tenu=1 admis=0 calee=0 ref=aucun centre=-1 pointilles=0 cotes=5 valeurs=3000,78000,15000,9000,14000 raison=Refusé : la fenêtre sortirait du niveau (allège, hauteur).$" "$j" &&
+		grep -q "^ELEV_HORS tenu=0 portes=0 fenetres=0 annulations=0 message=Refusé : la fenêtre sortirait du niveau (allège, hauteur).$" "$j" || r="$r elev_hors"
+	grep -q "^ELEV_ECHAP tenu=0 portes=0 fenetres=0 annulations=0 message=Tracé abandonné.$" "$j" || r="$r elev_echap"
+	grep -q "^ELEV_PETIT tenu=0 portes=0 fenetres=0 annulations=0 message=Tracé trop petit : rien n'est posé" "$j" || r="$r elev_petit"
+	grep -q "^ELEV_SUIT ouverte=1 par=plan mur=v,180000,80000,170000 cote=1 droite=1 vue=0.0 longueur=90000 hauteur=30000 ouvertures=1 liste=f:100000,12000,9000,13000 reperes=2$" "$j" ||
+		r="$r elev_suit"
+	grep -q "^ELEV_COLONNE tenu=1 admis=1 calee=1 ref=r1 centre=135000 pointilles=[1-9][0-9]* cotes=5 valeurs=48500,28500,9000,13000,13000 raison=$" "$j" || r="$r elev_colonne"
+	grep -q "^ELEV_FENETRE_COLONNE tenu=0 fenetres=1 annulations=1 derniere=esc,v,180000,135000,13000,9000,13000 message=Fenêtre de 1,30 m × 1,30 m posée sur « Escalier » (allège 0,90 m).$" "$j" &&
+		grep -q "^ELEV_PAREIL_REZ plan=1 volume=1 vitrage=129000,141000,9500,21500 plan_change=1 volume_change=1 elevation=2$" "$j" || r="$r elev_fenetre_colonne"
+	grep -q "^ELEV_TRACE_PORTE tenu=1 admis=1 calee=0 ref=aucun centre=-1 pointilles=0 cotes=4 valeurs=28000,53000,0,9000,21000 raison=$" "$j" &&
+		grep -q "^ELEV_PORTE portes=1 annulations=1 derniere=ch,dehors,v,180000,112500,9000 message=Porte de 0,90 m posée entre « Chambre » et le dehors (hauteur 2,10 m).$" "$j" || r="$r elev_porte"
+	grep -q "^ELEV_ANNULE portes=4 fenetres=5 elevation=2$" "$j" || r="$r elev_annule"
+	grep -q "^ELEV_VOLUME ouverte=1 par=volume mur=v,60000,80000,170000 cote=-1 droite=-1 vue=0.0 longueur=90000 hauteur=30000 ouvertures=2 liste=f:115000,16000,9000,13000;f:135000,14000,9000,12000 reperes=2$" "$j" ||
+		r="$r elev_volume"
+	grep -q "^ELEV_SENS elevation=-1 volume=-1$" "$j" || r="$r elev_sens"
+	grep -q "^ELEV_INVERSE ouvertures=3 derniere=f:160000,12000,9000,13000 message=Fenêtre posée sur « Rangement ».$" "$j" || r="$r elev_inverse"
+	grep -q "^ELEV_FERMEE ouverte=0 volume_plein=1 message=Vue de face fermée.$" "$j" || r="$r elev_fermee"
+	grep -q "^ELEV_PANNEAU choisi=1 ouverte=1 par=panneau mur=h,80000,60000,180000 cote=-1 droite=1 vue=0.0 longueur=120000 hauteur=30000 ouvertures=2 liste=p:100000,10000,0,21000;f:75000,16000,9000,13000 reperes=2$" "$j" ||
+		r="$r elev_panneau"
+	grep -q "^RELU_ELEVATION identique version=3 lignes=3 $" "$j" || r="$r elev_relu"
+	# avant le 25/12 (lot 3) : la liste s'arrêtait à apres_gomme ; avant le lot 7 : à muret ; avant le lot 8 : à neuf ; avant le lot 9 : à trace_mur ;
+	# avant le lot 10 : à colonne_2d
 	for f in avant_niveau avant_masse apres_masse apres_niveau pendant_souris apres_souris pendant_piece apres_piece apres_outils gomme_survol apres_gomme \
 		pendant_refus gomme_piece_survol apres_retrait pendant_trace apres_ajout fantome_admis fantome_refuse poignee pousse accroche guides saisie doubler muret \
-		copie neuf survol_mur trace_mur colonne_3d colonne_2d; do
+		copie neuf survol_mur trace_mur colonne_3d colonne_2d elevation elevation_trace elevation_colonne elevation_volume elevation_inverse; do
 		[ -s "$d/$f.bmp" ] || r="$r $f.bmp"
 	done
 	grep -q "^FIN" "$j" || r="$r fin"
@@ -771,7 +834,8 @@ fi
 # (26/12, lot 8) l'ouverture tracée débranchée : le relâchement ne pose rien (ni la fenêtre, ni la porte)
 c=$(lancer "$SORTIE/trace_mur_debranche" "trace_mur_debranche" "")
 v=$(verifier "$SORTIE/trace_mur_debranche")
-if echo "$v" | grep -Eq " fenetre_tracee( |$)" && echo "$v" | grep -Eq " porte_tracee( |$)"; then
+# (avant le 27/12, lot 10 : sans elev_posee ; la pose de l'élévation passe par la même porte)
+if echo "$v" | grep -Eq " fenetre_tracee( |$)" && echo "$v" | grep -Eq " porte_tracee( |$)" && echo "$v" | grep -Eq " elev_posee( |$)"; then
 	echo "contre-epreuve trace_mur_debranche (code $c) : rien de pose, verification $v (attendu)"
 else
 	echo "contre-epreuve trace_mur_debranche (code $c) : NE ROUGIT PAS ($v)"
@@ -791,10 +855,43 @@ fi
 # (27/12, lot 9) la fenêtre en colonne débranchée : rien ne se cale (13,60 et 7,60 restent, aucun pointillé)
 c=$(lancer "$SORTIE/colonne_debranchee" "colonne_debranchee" "")
 v=$(verifier "$SORTIE/colonne_debranchee")
-if echo "$v" | grep -Eq " colonne_dessus( |$)" && echo "$v" | grep -Eq " colonne_trace( |$)" && echo "$v" | grep -Eq " colonne_plan( |$)"; then
+# (avant le 27/12, lot 10 : sans elev_colonne)
+if echo "$v" | grep -Eq " colonne_dessus( |$)" && echo "$v" | grep -Eq " colonne_trace( |$)" && echo "$v" | grep -Eq " colonne_plan( |$)" &&
+	echo "$v" | grep -Eq " elev_colonne( |$)"; then
 	echo "contre-epreuve colonne_debranchee (code $c) : rien ne se cale, verification $v (attendu)"
 else
 	echo "contre-epreuve colonne_debranchee (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (27/12, lot 10) l'élévation débranchée : aucune vue de face ne s'ouvre (ni du plan, ni du volume, ni du panneau)
+c=$(lancer "$SORTIE/elevation_debranchee" "elevation_debranchee" "")
+v=$(verifier "$SORTIE/elevation_debranchee")
+if echo "$v" | grep -Eq " elev_ouverte( |$)" && echo "$v" | grep -Eq " elev_posee( |$)" && echo "$v" | grep -Eq " elev_volume( |$)"; then
+	echo "contre-epreuve elevation_debranchee (code $c) : aucune vue de face, verification $v (attendu)"
+else
+	echo "contre-epreuve elevation_debranchee (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (27/12, lot 10) les cotes de l'élévation absentes : aucune cote dessinée pendant le tracé à plat
+c=$(lancer "$SORTIE/cotes_elevation_absentes" "cotes_elevation_absentes" "")
+v=$(verifier "$SORTIE/cotes_elevation_absentes")
+if echo "$v" | grep -Eq " elev_trace( |$)" && echo "$v" | grep -Eq " elev_colonne( |$)"; then
+	echo "contre-epreuve cotes_elevation_absentes (code $c) : aucune cote, verification $v (attendu)"
+else
+	echo "contre-epreuve cotes_elevation_absentes (code $c) : NE ROUGIT PAS ($v)"
+	vert=0
+fi
+
+# (27/12, lot 10) l'élévation en miroir : le mur vu à l'envers (gauche et droite échangées) ; le sens de l'écran n'est plus
+# celui du volume
+c=$(lancer "$SORTIE/elevation_miroir" "elevation_miroir" "")
+v=$(verifier "$SORTIE/elevation_miroir")
+if echo "$v" | grep -Eq " elev_sens( |$)" && echo "$v" | grep -Eq " elev_ouverte( |$)"; then
+	echo "contre-epreuve elevation_miroir (code $c) : mur vu a l'envers, verification $v (attendu)"
+else
+	echo "contre-epreuve elevation_miroir (code $c) : NE ROUGIT PAS ($v)"
 	vert=0
 fi
 

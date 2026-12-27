@@ -38,7 +38,17 @@ Une application NKEditorKit posée sur le cœur `Kernel/Runtime/NKPlan` (format 
   fenêtre sur un mur extérieur, rien qui sorte du mur ou morde sur une autre ouverture), plus les mesures : 0,40 m à 4 m
   de large, une fenêtre dans le niveau (allège positive, 0,30 m de haut au moins, 0,10 m sous le plafond). Un tracé de
   moins de 0,20 m ne pose rien ; Échap abandonne ; une annulation par ouverture. Le format ne change pas (les lignes
-  `porte` et `fenetre` de toujours). L'élévation 2D d'un mur n'existe pas encore : le tracé se fait sur le volume.
+  `porte` et `fenetre` de toujours). Le même tracé se fait à plat sur la vue de face du mur (ci-dessous).
+  <!-- avant le 27/12 (lot 10) : « L'élévation 2D d'un mur n'existe pas encore : le tracé se fait sur le volume. » -->
+- **Vue de face d'un mur (élévation 2D)** : un double-clic sur un mur du plan (outil Sélection), sur la face d'un mur du
+  volume, ou le bouton « Vue de face » du mur choisi, ouvre sa vue de face au-dessus du volume : à plat et à l'échelle, la
+  longueur du mur, la hauteur du niveau, le sol, les portes et fenêtres déjà posées, les noms des pièces derrière, et les
+  axes des fenêtres des étages voisins en pointillé. Le mur est regardé du dehors (du côté choisi pour un mur intérieur),
+  sa droite est celle du volume qui le regarderait de ce côté ; le plan le montre en violet avec une flèche. Avec les
+  outils Porte ou Fenêtre on y trace à plat comme sur le volume (appuyer, glisser, relâcher, pas de 5 cm, rectangle vert
+  ou rouge avec le refus écrit, les cinq cotes en direct, mêmes refus, une annulation par ouverture, Échap abandonne) ;
+  une fenêtre se cale en colonne sur l'axe d'une fenêtre voisine. Ce qui est posé là est dans le plan et le volume, et
+  l'inverse. Changer de niveau garde la même ligne de mur ; « Fermer » rend au volume toute sa zone. Le format ne change pas.
 - **Fenêtres en colonne d'un étage à l'autre** : une fenêtre tracée sur le volume, ou posée au clic sur le plan, se cale
   sur l'axe d'une fenêtre de l'étage voisin (le plus proche au-dessous et au-dessus par le sol, dans le même bâtiment) si
   son centre en est à moins de 0,20 m et sa ligne de mur à 0,30 m au plus (même sens) ; le plus petit écart l'emporte, la
@@ -82,8 +92,14 @@ Une copie vierge de l'exemple est ensuite rouverte (la caméra placée face au m
 porte sont tracées sur la face du mur, leurs mesures et les cotes dessinées vérifiées au pas de 5 cm près, puis les refus.
 Sur l'Étage, une fenêtre tracée sur le volume puis une posée au clic sur le plan se calent sur l'axe d'une fenêtre du
 rez-de-chaussée (centres, pointillés, cotes du rectangle calé et plan relu vérifiés).
-Trente-cinq contre-épreuves (`NK_PLAN_APP_MUTATION` = `reglage_debranche`, `pousser_debranche`, `saisie_ignoree`,
-`trace_mur_debranche`, `cotes_trace_absentes`, `colonne_debranchee`,
+Puis la vue de face : ouverte du plan sur le mur est de l'Étage, une fenêtre y est tracée (cotes, pose, la même dans le
+plan et le volume), les refus (mord, plafond, Échap, clic sans glisser) ; au rez la vue suit la ligne et une fenêtre s'y
+cale en colonne, une porte, Ctrl+Z ; ouverte du volume (le sens de l'écran comparé à la caméra du volume), une fenêtre
+posée au plan y apparaît ; Fermer ; le bouton du panneau ; le plan relu.
+<!-- avant le 27/12 (lot 10) : « Trente-cinq contre-épreuves », sans les trois de l'élévation -->
+Trente-huit contre-épreuves (`NK_PLAN_APP_MUTATION` = `reglage_debranche`, `pousser_debranche`, `saisie_ignoree`,
+`trace_mur_debranche`, `cotes_trace_absentes`, `colonne_debranchee`, `elevation_debranchee`, `cotes_elevation_absentes`,
+`elevation_miroir`,
 `accrochage_debranche`, `guides_debranches`, `saisie_trace_ignoree`, `maj_ignoree`, `doubler_debranche`, `double_clic_debranche`, `etiquette_sur_cote`, `hauteur_mur_debranchee`,
 `duplication_debranchee`, `niveaux_non_decales`, `copie_sans_hauteurs`, `translation_incomplete`,
 `souris_debranchee`, `enregistrer_debranche`, `annuler_debranche`, `hauteur_brute`, `piece_debranchee`,
