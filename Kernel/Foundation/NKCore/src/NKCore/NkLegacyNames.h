@@ -12,7 +12,7 @@
  * relèvent de l'outil de migration.
  *
  * Généré par Tools/EnglishNaming/nk_compat_header.py depuis les tables de renommage : ne pas modifier à la main.
- * 3227 noms ; écartés : 127 ambigus, 46 encore employés.
+ * 3228 noms ; écartés : 127 ambigus, 45 encore employés.
  */
 #pragma once
 
@@ -2049,6 +2049,7 @@
 #define NK_VP3D_UNLIT NK_VP3DShadingMode_Unlit
 #define NK_VP3D_WIREFRAME NK_VP3DShadingMode_Wireframe
 #define NK_VULKAN NK_GraphicsAPI_Vulkan
+#define NK_WARN NK_LogLevel_Warn
 #define NK_WASM NK_ArchitectureType_WASM
 #define NK_WATCHOS NK_PlatformType_watchOS
 #define NK_WATERCOLOR NK_MaterialType_Watercolor
@@ -5278,6 +5279,7 @@
 #pragma clang deprecated(NK_VP3D_UNLIT, "ancien nom : NK_VP3DShadingMode_Unlit")
 #pragma clang deprecated(NK_VP3D_WIREFRAME, "ancien nom : NK_VP3DShadingMode_Wireframe")
 #pragma clang deprecated(NK_VULKAN, "ancien nom : NK_GraphicsAPI_Vulkan")
+#pragma clang deprecated(NK_WARN, "ancien nom : NK_LogLevel_Warn")
 #pragma clang deprecated(NK_WASM, "ancien nom : NK_ArchitectureType_WASM")
 #pragma clang deprecated(NK_WATCHOS, "ancien nom : NK_PlatformType_watchOS")
 #pragma clang deprecated(NK_WATERCOLOR, "ancien nom : NK_MaterialType_Watercolor")
