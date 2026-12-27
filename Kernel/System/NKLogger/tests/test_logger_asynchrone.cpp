@@ -9,14 +9,30 @@
 #include "NKLogger/NkLogger.h"
 #include "NKLogger/Sinks/NkAsyncSink.h"
 #include "NKLogger/Sinks/NkConsoleSink.h"
+#include "NKThreading/NkConditionVariable.h"
 #include "NKThreading/NkMutex.h"
 #include "NKThreading/NkScopedLock.h"
 #include "NKThreading/NkThread.h"
-#include "NKTime/NkChrono.h"
+// (27/12/2026) NKTime n'est pas une dépendance de NKLogger_Tests, et ne peut pas l'être : NKTime dépend de NKLogger.
+// La cible ne construisait pas (« 'NKTime/NkChrono.h' file not found »). L'attente passe par NKThreading, déjà là.
+// Avant : #include "NKTime/NkChrono.h" et NkChrono::Sleep(static_cast<int64>(n)) aux cinq endroits.
 
 using namespace nkentseu;
 
 namespace {
+
+	// Endort le fil courant au moins `millisecondes` : une condition que personne ne réveille rend la main à l'échéance ;
+	// la boucle couvre les réveils intempestifs. Sous Windows, la résolution est celle de GetTickCount64 (environ 15 ms),
+	// comme NkChrono::Sleep sans BeginPreciseTiming.
+	void AttendreMs(nk_uint64 millisecondes) {
+		threading::NkMutex mutex;
+		threading::NkConditionVariable reveil;
+		threading::NkScopedLockMutex verrou(mutex);
+		const nk_uint64 echeance = threading::NkConditionVariable::GetMonotonicTimeMs() + millisecondes;
+		while (threading::NkConditionVariable::GetMonotonicTimeMs() < echeance) {
+			(void)reveil.WaitUntil(verrou, echeance);
+		}
+	}
 
 	class SinkAPorte : public NkISink {
 		public:
@@ -24,7 +40,7 @@ namespace {
 				mEntre.Store(true);
 				mFil = threading::NkThread::GetCurrentThreadId();
 				while (!mPorteOuverte.Load()) {
-					NkChrono::Sleep(static_cast<int64>(1));
+					AttendreMs(1);
 				}
 				threading::NkScopedLockMutex verrou(mMutex);
 				mMessages.PushBack(message.message);
@@ -65,7 +81,7 @@ namespace {
 
 	void AttendreEntree(const SinkAPorte &sink) {
 		for (int i = 0; i < 2000 && !sink.AEntre(); ++i) {
-			NkChrono::Sleep(static_cast<int64>(1));
+			AttendreMs(1);
 		}
 	}
 
@@ -79,7 +95,7 @@ TEST_CASE(NKLoggerAsync, AppelantNeBloquePasPendantQuUnSinkLentEcrit) {
 	// La porte s'ouvre toute seule dans 300 ms. Avant la correction, Info() écrivait dans le fil appelant, donc restait bloqué
 	// jusqu'à l'ouverture : la porte était déjà ouverte au retour des appels.
 	threading::NkThread ouvreur([&](void *) {
-		NkChrono::Sleep(static_cast<int64>(300));
+		AttendreMs(300);
 		sink->Ouvrir();
 	});
 	for (int i = 0; i < 20; ++i) {
@@ -145,7 +161,7 @@ TEST_CASE(NKLoggerAsync, BlockAttendUnePlaceEtNePerdRien) {
 		}
 		termine.Store(true);
 	});
-	NkChrono::Sleep(static_cast<int64>(150));
+	AttendreMs(150);
 	ASSERT_FALSE(termine.Load()); // bloqué : le sink ne libère aucune place
 	ASSERT_EQUAL(static_cast<usize>(0), journal.GetDroppedCount());
 	sink->Ouvrir();
