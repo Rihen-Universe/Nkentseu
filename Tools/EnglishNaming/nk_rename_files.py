@@ -95,12 +95,47 @@ def load_table(path, module_filter=None):
 
 def tracked_files(root):
     """
-    @brief Fichiers suivis par git dans l'arbre, chemins avec des `/`.
+    @brief Fichiers suivis par git dans l'arbre et dans ses sous-modules, chemins avec des `/`.
+
+    `git ls-files` à la racine ne donne d'un sous-module que son dossier : chaque dépôt
+    présent sous la racine est donc interrogé à son tour. `Labo/Prive` n'est jamais lu.
+
     @param root Racine de l'arbre.
-    @return Liste des chemins relatifs.
+    @return Liste des chemins relatifs à la racine.
     """
-    output = subprocess.run(["git", "-C", root, "ls-files", "-z"], capture_output=True, check=True).stdout
-    return [name for name in output.decode("utf-8", "surrogateescape").split("\0") if name]
+    output = subprocess.run(["git", "-C", root, "ls-files", "-s", "-z"], capture_output=True, check=True).stdout
+    names = []
+    seen = set()
+    for entry in output.decode("utf-8", "surrogateescape").split("\0"):
+        if not entry:
+            continue
+        info, name = entry.split("\t", 1)
+        if name in seen:  # conflit de fusion : une ligne par étage
+            continue
+        seen.add(name)
+        if not info.startswith("160000"):
+            names.append(name)
+            continue
+        inner = os.path.join(root, name)
+        if name.startswith("Labo/Prive") or not os.path.exists(os.path.join(inner, ".git")):
+            continue
+        names.extend(name + "/" + child for child in tracked_files(inner))
+    return names
+
+
+def repository_of(root, path):
+    """
+    @brief Dépôt (racine ou sous-module) qui possède un fichier, présent ou à créer.
+    @param root Racine de l'arbre.
+    @param path Chemin depuis la racine, avec des `/`.
+    @return Couple (dossier du dépôt depuis la racine, vide pour la racine ; chemin dans ce dépôt).
+    """
+    parts = path.split("/")
+    for k in range(len(parts) - 1, 0, -1):
+        prefix = "/".join(parts[:k])
+        if os.path.exists(os.path.join(root, prefix, ".git")):
+            return prefix, "/".join(parts[k:])
+    return "", path
 
 
 def suffixes(path):
@@ -251,6 +286,9 @@ def command_apply(options):
         if new_exists:
             print(f"ERREUR : {row.new_path} existe déjà")
             return 1
+        if repository_of(root, row.old_path)[0] != repository_of(root, row.new_path)[0]:
+            print(f"ERREUR : {row.old_path} et {row.new_path} ne sont pas dans le même dépôt")
+            return 1
         pending.append(row)
 
     replacements = build_replacements(rows, files)
@@ -260,7 +298,9 @@ def command_apply(options):
         if not options.dry_run:
             # (25/12/2026) Un dossier renommé (Noge : Monde -> World) : git mv ne crée pas le dossier d'arrivée.
             os.makedirs(os.path.dirname(os.path.join(root, row.new_path)) or root, exist_ok=True)
-            subprocess.run(["git", "-C", root, "mv", row.old_path, row.new_path], check=True)
+            repository, old_inner = repository_of(root, row.old_path)
+            new_inner = repository_of(root, row.new_path)[1]
+            subprocess.run(["git", "-C", os.path.join(root, repository), "mv", old_inner, new_inner], check=True)
 
     after = tracked_files(root) if not options.dry_run else files
     counts = rewrite_mentions(root, after, replacements, options.dry_run)
@@ -268,7 +308,8 @@ def command_apply(options):
     for row in pending:
         if row.alias and not options.dry_run:
             write_alias(root, row)
-            subprocess.run(["git", "-C", root, "add", "--", row.old_path], check=True)
+            repository, old_inner = repository_of(root, row.old_path)
+            subprocess.run(["git", "-C", os.path.join(root, repository), "add", "--", old_inner], check=True)
             print(f"alias gardé : {row.old_path}")
 
     for name in sorted(counts):
