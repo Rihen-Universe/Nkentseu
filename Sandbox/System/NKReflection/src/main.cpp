@@ -15,15 +15,15 @@ using namespace nkentseu::reflection;
 
 namespace {
 
-class DemoObject {
-    NKENTSEU_REFLECT_CLASS(DemoObject)
+class NkDemoObject {
+    NKENTSEU_REFLECT_CLASS(NkDemoObject)
 
     public:
         nk_int32 value;
         NKENTSEU_REFLECT_PROPERTY(value)
 };
 
-NKENTSEU_REGISTER_CLASS(DemoObject)
+NKENTSEU_REGISTER_CLASS(NkDemoObject)
 
 } // namespace
 
@@ -35,7 +35,7 @@ int main() {
     NkRegistry::Get().RegisterType(&tFloat);
 
     const NkType* intFound = NkRegistry::Get().FindType(tInt.GetName());
-    const NkClass* cls = NkRegistry::Get().FindClass("DemoObject");
+    const NkClass* cls = NkRegistry::Get().FindClass("NkDemoObject");
 
     std::printf(
         "[SandboxNKReflection] intSize=%zu floatSize=%zu intFound=%d classFound=%d\n",
