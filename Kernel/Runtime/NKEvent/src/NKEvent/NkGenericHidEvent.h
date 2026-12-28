@@ -11,7 +11,7 @@
 //   génériques ne relevant pas des catégories spécialisées (clavier, souris,
 //   manette, tactile) au sein du moteur NkEntseu.
 //
-// Catégorie : NK_CAT_GENERIC_HID
+// Catégorie : NK_EventCategory_Generic_HID
 //
 // Responsabilités :
 //   - Fournir un système d'événements pour les périphériques HID non standard.
@@ -69,20 +69,20 @@ namespace nkentseu {
 	//   - Interprétation sémantique des contrôles rapportés.
 	// -------------------------------------------------------------------------
 	enum class NkHidUsagePage : uint16 {
-		NK_HID_PAGE_UNDEFINED = 0x00,
-		NK_HID_PAGE_GENERIC = 0x01,
-		NK_HID_PAGE_SIMULATION = 0x02,
-		NK_HID_PAGE_VR = 0x03,
-		NK_HID_PAGE_SPORT = 0x04,
-		NK_HID_PAGE_GAME = 0x05,
-		NK_HID_PAGE_KEYBOARD = 0x07,
-		NK_HID_PAGE_LED = 0x08,
-		NK_HID_PAGE_BUTTON = 0x09,
-		NK_HID_PAGE_DIGITIZER = 0x0D,
-		NK_HID_PAGE_CONSUMER = 0x0C,
-		NK_HID_PAGE_SENSOR = 0x20,
-		NK_HID_PAGE_VENDOR_FIRST = 0xFF00,
-		NK_HID_PAGE_VENDOR_LAST = 0xFFFF
+		NK_HidUsagePage_Undefined = 0x00,
+		NK_HidUsagePage_Generic = 0x01,
+		NK_HidUsagePage_Simulation = 0x02,
+		NK_HidUsagePage_VR = 0x03,
+		NK_HidUsagePage_Sport = 0x04,
+		NK_HidUsagePage_Game = 0x05,
+		NK_HidUsagePage_Keyboard = 0x07,
+		NK_HidUsagePage_Led = 0x08,
+		NK_HidUsagePage_Button = 0x09,
+		NK_HidUsagePage_Digitizer = 0x0D,
+		NK_HidUsagePage_Consumer = 0x0C,
+		NK_HidUsagePage_Sensor = 0x20,
+		NK_HidUsagePage_Vendor_First = 0xFF00,
+		NK_HidUsagePage_Vendor_Last = 0xFFFF
 	};
 
 	// -------------------------------------------------------------------------
@@ -134,7 +134,7 @@ namespace nkentseu {
 	// Héritage :
 	//   - Public : NkEvent
 	// Catégorie :
-	//   - NK_CAT_GENERIC_HID (via macro NK_EVENT_CATEGORY_FLAGS)
+	//   - NK_EventCategory_Generic_HID (via macro NK_EVENT_CATEGORY_FLAGS)
 	// Fonctionnalités :
 	//   - Centralise l'identifiant du périphérique source pour tous les
 	//     événements dérivés.
@@ -144,7 +144,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	class NkGenericHidEvent : public NkEvent {
 		public:
-			NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_CAT_GENERIC_HID)
+			NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_EventCategory_Generic_HID)
 
 			uint64 GetDeviceId() const noexcept {
 				return mDeviceId;
@@ -175,7 +175,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	class NkHidConnectEvent final : public NkGenericHidEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_GENERIC_CONNECT)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Generic_Connect)
 
 			explicit NkHidConnectEvent(const NkHidDeviceInfo &info, uint64 windowId = 0) noexcept
 				: NkGenericHidEvent(info.deviceId, windowId), mInfo(info) {
@@ -213,7 +213,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	class NkHidDisconnectEvent final : public NkGenericHidEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_GENERIC_DISCONNECT)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Generic_Disconnect)
 
 			NkHidDisconnectEvent(uint64 deviceId, uint64 windowId = 0) noexcept
 				: NkGenericHidEvent(deviceId, windowId) {
@@ -236,7 +236,7 @@ namespace nkentseu {
 	//   Factorise les données communes aux événements press/release.
 	// Données transportées :
 	//   - buttonIndex : Index logique du bouton dans le périphérique (0-based).
-	//   - state       : État du bouton (NK_PRESSED / NK_RELEASED).
+	//   - state       : État du bouton (NK_ButtonState_Pressed / NK_ButtonState_Released).
 	//   - usagePage/usageId : Identifiants HID standards pour interprétation.
 	// Notes :
 	//   - Classe protégée : ne pas instancier directement.
@@ -268,7 +268,7 @@ namespace nkentseu {
 			}
 
 			uint32 mButtonIndex = 0;
-			NkButtonState mState = NkButtonState::NK_RELEASED;
+			NkButtonState mState = NkButtonState::NK_ButtonState_Released;
 			uint16 mUsagePage = 0;
 			uint16 mUsageId = 0;
 	};
@@ -282,18 +282,18 @@ namespace nkentseu {
 	//   - Appui physique sur un bouton du périphérique.
 	//   - Activation logicielle simulée (pour tests ou macros).
 	// Données transportées :
-	//   - Index du bouton, identifiants HID, état NK_PRESSED.
+	//   - Index du bouton, identifiants HID, état NK_ButtonState_Pressed.
 	// Utilisation typique :
 	//   - Déclenchement d'actions de jeu ou d'interface.
 	//   - Début d'une séquence de contrôle (ex: freinage, tir...).
 	// -------------------------------------------------------------------------
 	class NkHidButtonPressEvent final : public NkHidButtonEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_GENERIC_BUTTON_PRESSED)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Generic_Button_Pressed)
 
 			NkHidButtonPressEvent(uint64 deviceId, uint32 buttonIndex, uint16 usagePage = 0, uint16 usageId = 0,
 								  uint64 windowId = 0) noexcept
-				: NkHidButtonEvent(deviceId, buttonIndex, NkButtonState::NK_PRESSED, usagePage, usageId, windowId) {
+				: NkHidButtonEvent(deviceId, buttonIndex, NkButtonState::NK_ButtonState_Pressed, usagePage, usageId, windowId) {
 			}
 
 			NkEvent *Clone() const override {
@@ -314,18 +314,18 @@ namespace nkentseu {
 	//   - Relâchement physique d'un bouton du périphérique.
 	//   - Désactivation logicielle simulée.
 	// Données transportées :
-	//   - Index du bouton, identifiants HID, état NK_RELEASED.
+	//   - Index du bouton, identifiants HID, état NK_ButtonState_Released.
 	// Utilisation typique :
 	//   - Fin d'une action continue (ex: accélération, visée...).
 	//   - Détection de combos ou de séquences temporelles.
 	// -------------------------------------------------------------------------
 	class NkHidButtonReleaseEvent final : public NkHidButtonEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_GENERIC_BUTTON_RELEASED)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Generic_Button_Released)
 
 			NkHidButtonReleaseEvent(uint64 deviceId, uint32 buttonIndex, uint16 usagePage = 0, uint16 usageId = 0,
 									uint64 windowId = 0) noexcept
-				: NkHidButtonEvent(deviceId, buttonIndex, NkButtonState::NK_RELEASED, usagePage, usageId, windowId) {
+				: NkHidButtonEvent(deviceId, buttonIndex, NkButtonState::NK_ButtonState_Released, usagePage, usageId, windowId) {
 			}
 
 			NkEvent *Clone() const override {
@@ -358,7 +358,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	class NkHidAxisEvent final : public NkGenericHidEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_GENERIC_AXIS_MOTION)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Generic_Axis_Motion)
 
 			NkHidAxisEvent(uint64 deviceId, uint32 axisIndex, float32 value, float32 prevValue, int32 rawValue = 0,
 						   uint16 usagePage = 0, uint16 usageId = 0, uint64 windowId = 0) noexcept
@@ -434,7 +434,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	class NkHidRawInputEvent final : public NkGenericHidEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_GENERIC_BUTTON_PRESSED)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Generic_Button_Pressed)
 
 			NkHidRawInputEvent(uint64 deviceId, uint8 reportId, NkVector<uint8> data, uint64 windowId = 0)
 				: NkGenericHidEvent(deviceId, windowId), mReportId(reportId), mData(traits::NkMove(data)) {
@@ -529,7 +529,7 @@ void OnHidButtonPressed(const NkHidButtonPressEvent& event) {
 	const auto usageId = event.GetUsageId();
 
 	// Interprétation selon la page d'usage HID
-	if (usagePage == static_cast<uint16>(NkHidUsagePage::NK_HID_PAGE_SIMULATION)) {
+	if (usagePage == static_cast<uint16>(NkHidUsagePage::NK_HidUsagePage_Simulation)) {
 		// Bouton de simulation (volant, avion...)
 		switch (usageId) {
 			case 0xC5: // Brake
@@ -623,7 +623,7 @@ void OnHidRawInputReceived(const NkHidRawInputEvent& event) {
 	// if (deviceInfo->vendorId == 0x046D && deviceInfo->productId == 0xC262) {
 	//     // Exemple : Tablette graphique Wacom spécifique
 	//     ParseWacomReport(data, size, reportId);
-	// } else if (deviceInfo->usagePage == static_cast<uint16>(NkHidUsagePage::NK_HID_PAGE_SENSOR)) {
+	// } else if (deviceInfo->usagePage == static_cast<uint16>(NkHidUsagePage::NK_HidUsagePage_Sensor)) {
 	//     // Périphérique avec capteurs (accéléromètre, gyro...)
 	//     ParseSensorReport(data, size, reportId);
 	// } else {
@@ -641,7 +641,7 @@ void OnHidRawInputReceived(const NkHidRawInputEvent& event) {
 // -----------------------------------------------------------------------------
 bool IsSimulationDevice(const NkHidDeviceInfo& info) {
 	// Vérification de la page d'usage principale
-	if (info.usagePage == static_cast<uint16>(NkHidUsagePage::NK_HID_PAGE_SIMULATION)) {
+	if (info.usagePage == static_cast<uint16>(NkHidUsagePage::NK_HidUsagePage_Simulation)) {
 		return true;
 	}
 
@@ -708,7 +708,7 @@ void DispatchTestHidEvents(NkEventManager& eventManager) {
 	wheelInfo.deviceId = 1001;
 	wheelInfo.vendorId = 0x046D;
 	wheelInfo.productId = 0xC24F;
-	wheelInfo.usagePage = static_cast<uint16>(NkHidUsagePage::NK_HID_PAGE_SIMULATION);
+	wheelInfo.usagePage = static_cast<uint16>(NkHidUsagePage::NK_HidUsagePage_Simulation);
 	wheelInfo.numAxes = 3;
 	wheelInfo.numButtons = 14;
 	wheelInfo.numHats = 1;

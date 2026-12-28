@@ -40,7 +40,7 @@ namespace nkentseu {
 
 		/// (23/12/2026) La contre-epreuve du quad de largeur entiere (Build, branche oversampleH > 1) :
 		/// NK_FONT_MUTATION=quad-demi remet le quad d'avant (bw / oversampleH pixels, son dernier demi-pixel jete par
-		/// la regle des GPU). Banc : NKCanvas_Tests, test_glyphes_logiciel.cpp. Lue une seule fois.
+		/// la regle des GPU). Banc : NKCanvas_Tests, test_software_glyphs.cpp. Lue une seule fois.
 		bool NkFontMutationQuadHalf() {
 			static int read = -1;
 			if (read < 0) {
@@ -840,7 +840,7 @@ namespace nkentseu {
 				// logiciel, sans MSAA, le jetait : la hampe du « d » d'Inter y vit, et dans TAIM `--backend=software`
 				// chaque « d » se dessinait en « c ». Le quad s'allonge donc jusqu'au pixel entier suivant, dans la marge
 				// transparente de l'atlas (texGlyphPadding >= 1 : au plus 0,5 pixel, soit un texel), la correspondance
-				// texel / pixel inchangee. Banc : NKCanvas_Tests, test_glyphes_logiciel.cpp.
+				// texel / pixel inchangee. Banc : NKCanvas_Tests, test_software_glyphs.cpp.
 				const nkft_float32 width = g.x1 - g.x0;
 				const nkft_float32 whole = math::NkCeil(width - 1e-4f);
 				if (texGlyphPadding >= 1 && width > 0.f && whole > width + 1e-4f && !NkFontMutationQuadHalf()) {

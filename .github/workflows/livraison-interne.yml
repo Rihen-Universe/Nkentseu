@@ -1,0 +1,410 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# =============================================================================
+# livraison-interne (28/12/2026) : NKAgency et TAIM, construits et lancés sur macOS (arm64 et Intel) et sur Linux,
+# pour un usage INTERNE à l'entreprise.
+#
+# Ce dépôt est PUBLIC : ses journaux et ses artefacts sont lus par tout le monde. Donc :
+#   - rien d'un dépôt privé ne sort dans un journal (journal-public.sh pour une erreur, sinon un code et un bilan) ;
+#   - l'archive ne sort que CHIFFRÉE (AES-256, mot de passe du secret LIVRAISON_INTERNE_PASSE) ; sans ce secret,
+#     le flux construit et lance les bancs, et ne dépose AUCUN artefact ;
+#   - aucune version n'est publiée.
+#
+# Les secrets (Settings > Secrets and variables > Actions), des clés de déploiement en LECTURE, une par dépôt :
+#   NKEDITORKIT_DEPLOY_KEY, NKCODE_DEPLOY_KEY, NKAI_DEPLOY_KEY, NKAGENCYAPP_DEPLOY_KEY ; et LIVRAISON_INTERNE_PASSE.
+#
+# Déchiffrer l'archive téléchargée :
+#   openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -md sha256 -in X.tar.gz.chiffre -out X.tar.gz -pass file:<mot de passe>
+#
+# Ce que ce flux prouve : « construit par la CI » et « lancé sur une machine de GitHub » (bancs sans fenêtre visible).
+# Il ne prouve PAS « essayé sur un vrai Mac » : cela reste à faire à la main.
+# =============================================================================
+name: livraison-interne
+
+on:
+  workflow_dispatch:
+    inputs:
+      jenga_ref:
+        description: "Ref de Jenga a la place du tag v<JENGA_VERSION> (vide = .github/JENGA_REF, sinon le tag)"
+        required: false
+        type: string
+        default: ""
+      systeme:
+        description: "macos (arm), macos-intel, linux, ou tous"
+        required: false
+        type: string
+        default: "tous"
+  push:
+    branches:
+      - livraison-28-12
+
+permissions:
+  contents: read
+
+concurrency:
+  group: livraison-interne-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  choix:
+    name: Choix des systemes
+    runs-on: ubuntu-22.04
+    outputs:
+      matrice: ${{ steps.m.outputs.matrice }}
+    steps:
+      - id: m
+        env:
+          DEMANDE: ${{ inputs.systeme }}
+        run: |
+          S="$DEMANDE"; [ -n "$S" ] || S=tous
+          T='[{"systeme":"macos","machine":"macos-latest"},{"systeme":"macos-intel","machine":"macos-15-intel"},{"systeme":"linux","machine":"ubuntu-22.04"}]'
+          if [ "$S" = tous ]; then M="$T"; else M=$(printf '%s' "$T" | SYS="$S" python3 -c "import json,os,sys;print(json.dumps([e for e in json.load(sys.stdin) if e['systeme']==os.environ['SYS']]))"); fi
+          [ "$M" != "[]" ] || { echo "::error::systeme inconnu"; exit 1; }
+          echo "matrice=$M" >> "$GITHUB_OUTPUT"
+
+  livraison:
+    name: Livraison interne (${{ matrix.systeme }})
+    needs: choix
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.choix.outputs.matrice) }}
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 120
+    env:
+      NK_ENABLE_VULKAN: "0"
+      NK_SANS_NAVIGATEUR: "1"
+      NK_FENETRE_CACHEE: "1"
+      PYTHONPATH: ${{ github.workspace }}/jenga-src
+      JENGA_REF_FORCEE: ${{ inputs.jenga_ref }}
+      MACOSX_DEPLOYMENT_TARGET: "12.0"
+      SYSTEME: ${{ matrix.systeme }}
+    steps:
+      - name: Depot Nkentseu (les sous-modules publics)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      # Chaque clé ouvre UN dépôt, en lecture ; elles sont effacées à la fin de l'étape, réussie ou non. On n'écrit que le
+      # début du numéro de commit : le titre d'un commit privé n'a rien à faire dans un journal public.
+      - name: Les depots prives (cles de deploiement, lecture)
+        env:
+          CLE_NKEDITORKIT: ${{ secrets.NKEDITORKIT_DEPLOY_KEY }}
+          CLE_NKCODE: ${{ secrets.NKCODE_DEPLOY_KEY }}
+          CLE_NKAI: ${{ secrets.NKAI_DEPLOY_KEY }}
+          CLE_NKAGENCYAPP: ${{ secrets.NKAGENCYAPP_DEPLOY_KEY }}
+        run: |
+          set -eu
+          manque=""
+          for c in NKEDITORKIT NKCODE NKAI NKAGENCYAPP; do
+            v="CLE_$c"; [ -n "${!v}" ] || manque="$manque ${c}_DEPLOY_KEY"
+          done
+          [ -z "$manque" ] || { echo "::error::secrets absents :$manque"; exit 1; }
+          CLES=$(mktemp -d); chmod 700 "$CLES"; trap 'rm -rf "$CLES"' EXIT
+          ssh-keyscan -t ed25519 github.com > "$CLES/connus" 2>/dev/null
+          # L'empreinte publiée par GitHub (docs.github.com, « GitHub's SSH key fingerprints ») : sinon, on s'arrête.
+          ssh-keygen -lf "$CLES/connus" | grep -q 'SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU' || { echo "::error::cle de github.com inattendue"; exit 1; }
+          ouvrir() { # ouvrir <chemin> <depot> <variable de la cle>
+            printf '%s\n' "${!3}" > "$CLES/cle"; chmod 600 "$CLES/cle"
+            git submodule init -- "$1" > /dev/null
+            git config "submodule.$1.url" "git@github.com:Rihen-Universe/$2.git"
+            GIT_SSH_COMMAND="ssh -i $CLES/cle -o IdentitiesOnly=yes -o UserKnownHostsFile=$CLES/connus" \
+              git submodule update --init --checkout -- "$1" > /dev/null 2>&1 || { echo "::error::$2 : illisible avec sa cle"; exit 1; }
+            rm -f "$CLES/cle"
+            echo "$2 : $(git -C "$1" rev-parse --short HEAD)"
+          }
+          ouvrir Engine/NKEditorKit NKEditorKit CLE_NKEDITORKIT
+          ouvrir Applications/NKCode NKCode CLE_NKCODE
+          ouvrir Kernel/AI NKAI CLE_NKAI
+          ouvrir Applications/NKAgency NKAgencyApp CLE_NKAGENCYAPP
+
+      - name: Version de Jenga exigee
+        id: jenga-version
+        run: |
+          V=$(grep -v '^#' config/JENGA_VERSION | tr -d '[:space:]')
+          test -n "$V" || { echo "::error::JENGA_VERSION vide ou introuvable"; exit 1; }
+          bash .github/scripts/ref-jenga.sh "$V" "${JENGA_REF_FORCEE:-}"
+
+      - name: Depot Jenga (public)
+        uses: actions/checkout@v4
+        with:
+          repository: Rihen-Universe/Jenga
+          ref: ${{ steps.jenga-version.outputs.ref }}
+          path: jenga-src
+
+      - name: Dependances systeme (Linux)
+        if: matrix.systeme == 'linux'
+        run: |
+          sudo apt-get update > /dev/null
+          sudo apt-get install -y clang libx11-dev libxrandr-dev libxext-dev libgl1-mesa-dev libasound2-dev xvfb > /dev/null
+
+      - name: La machine
+        run: |
+          set +e
+          mkdir -p prives sortie
+          if [ "$(uname -s)" = Darwin ]; then sw_vers -productVersion; uname -m; sysctl -n machdep.cpu.brand_string
+          else . /etc/os-release; echo "$PRETTY_NAME"; uname -m; nproc; fi
+          python3 --version
+
+      # Le journal entier de chaque construction reste dans prives/ (la machine est détruite à la fin) ; seuls sortent
+      # le code, la durée, le compte des avertissements et, en cas d'échec, les erreurs filtrées par journal-public.sh.
+      - name: Construction (Release)
+        run: |
+          set +e
+          echec=0
+          for cible in NKMissionCommande TAIM TAIMBanc NKAgency NKAgencyBanc; do
+            t0=$(date +%s)
+            python3 -m Jenga build --target "$cible" --config Release --no-daemon > "prives/$cible.log" 2>&1
+            rc=$?; grep -q -E 'BUILD FAILED|\] Build failed\.' "prives/$cible.log" && rc=1
+            echo "$cible : code $rc en $(( $(date +%s) - t0 )) s, avertissements $(grep -a -c ' warning: ' "prives/$cible.log")"
+            if [ "$rc" -ne 0 ]; then bash .github/scripts/journal-public.sh "prives/$cible.log" 40; echec=1; break; fi
+          done
+          exit $echec
+
+      # Les bancs, sans fenêtre visible (Xvfb sur Linux). Ne sortent que le code et la ligne de bilan : les lignes de
+      # détail des bancs nomment des fichiers et des fonctions des dépôts privés, elles restent dans prives/.
+      - name: Selftest de TAIM (TAIMBanc, etapes 8 et 12)
+        id: taim
+        run: |
+          set +e
+          if [ "$SYSTEME" = linux ]; then PREF="xvfb-run -a"; else PREF=""; fi
+          BANC=$(find Build/Bin -type f -name TAIMBanc -path '*Release*' | head -1)
+          [ -n "$BANC" ] || { echo "::error::TAIMBanc introuvable"; exit 1; }
+          rouge=0
+          for e in 8 12; do
+            $PREF "$BANC" "--etape=$e" "--dossier=$RUNNER_TEMP/taim_e$e" > "prives/taimbanc_$e.log" 2>&1
+            rc=$?
+            echo "TAIMBanc etape $e : code $rc ; $(grep -a -E '^BILAN (VERT|ROUGE) : [0-9]+ bons, [0-9]+ faux$' "prives/taimbanc_$e.log" | tail -1)"
+            [ "$rc" -eq 0 ] || rouge=1
+          done
+          # Contre-épreuve : sous une mutation voulue, l'étape 12 DOIT rougir (sinon le banc ne prouve rien ici).
+          TAIM_MUTATION=interface-accueil-inerte $PREF "$BANC" --etape=12 "--dossier=$RUNNER_TEMP/taim_e12_mutation" > prives/taimbanc_12_mutation.log 2>&1
+          rc=$?
+          echo "TAIMBanc etape 12 sous mutation : code $rc (attendu : different de 0)"
+          [ "$rc" -ne 0 ] || rouge=1
+          echo "rouge=$rouge" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Selftest de NKAgency (NKAgencyBanc)
+        id: agency
+        run: |
+          set +e
+          if [ "$SYSTEME" = linux ]; then PREF="xvfb-run -a"; else PREF=""; fi
+          BANC=$(find Build/Bin -type f -name NKAgencyBanc -path '*Release*' | head -1)
+          APP=$(find Build/Bin -type f -name NKAgency -path '*Release*' | head -1)
+          CMD=$(find Build/Bin -type f -name nkmission -path '*Release*' | head -1)
+          [ -n "$BANC" ] && [ -n "$APP" ] && [ -n "$CMD" ] || { echo "::error::NKAgencyBanc, NKAgency ou nkmission introuvable"; exit 1; }
+          $PREF "$BANC" --app "$APP" --commande "$CMD" --dossier "$RUNNER_TEMP/agency" > prives/agencybanc.log 2>&1
+          rc=$?
+          echo "NKAgencyBanc : code $rc ; verts $(grep -a -c -E '^\[OK\]' prives/agencybanc.log), rouges $(grep -a -c -E '^\[ECHEC\]' prives/agencybanc.log)"
+          rouge=0; [ "$rc" -eq 0 ] || rouge=1
+          echo "rouge=$rouge" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      # L'archive interne, puis son chiffrement. Le clair et les journaux privés (joints DANS l'archive chiffrée, pour
+      # lire un banc rouge sans rien publier) ne quittent jamais la machine. Sans le secret : aucun artefact.
+      - name: Archive interne chiffree
+        id: archive
+        env:
+          PASSE: ${{ secrets.LIVRAISON_INTERNE_PASSE }}
+        run: |
+          set -eu
+          if [ -z "$PASSE" ]; then echo "::notice::LIVRAISON_INTERNE_PASSE absent : aucun artefact"; echo "pret=non" >> "$GITHUB_OUTPUT"; exit 0; fi
+          CLAIR=$(mktemp -d)
+          bash .github/scripts/paquet-interne.sh "$PWD" "$SYSTEME" "$CLAIR" > /dev/null
+          tar -czf "$CLAIR/journaux-$SYSTEME.tar.gz" prives
+          for f in "NKAgency-TAIM-$SYSTEME.tar.gz" "journaux-$SYSTEME.tar.gz"; do
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -md sha256 -salt -in "$CLAIR/$f" -out "sortie/$f.chiffre" -pass env:PASSE
+          done
+          rm -rf "$CLAIR"
+          # Garde : sortie/ ne contient QUE des fichiers chiffrés (en-tête « Salted__ » d'openssl), sinon rien ne part.
+          for f in sortie/*; do
+            case "$f" in *.chiffre) ;; *) echo "::error::fichier en clair dans la sortie"; exit 1 ;; esac
+            [ "$(head -c 8 "$f")" = "Salted__" ] || { echo "::error::fichier non chiffre dans la sortie"; exit 1; }
+          done
+          ls -l sortie | awk 'NR>1 {print $5, $9}'
+          echo "pret=oui" >> "$GITHUB_OUTPUT"
+
+      - name: Artefact (chiffre seulement)
+        if: steps.archive.outputs.pret == 'oui'
+        uses: actions/upload-artifact@v4
+        with:
+          name: livraison-interne-${{ matrix.systeme }}
+          path: sortie/*.chiffre
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Verdict des bancs
+        if: always()
+        env:
+          ROUGE_TAIM: ${{ steps.taim.outputs.rouge }}
+          ROUGE_AGENCY: ${{ steps.agency.outputs.rouge }}
+        run: |
+          echo "TAIM : ${ROUGE_TAIM:-non lance} ; NKAgency : ${ROUGE_AGENCY:-non lance} (0 = vert, 1 = rouge)"
+          [ "${ROUGE_TAIM:-1}" = 0 ] && [ "${ROUGE_AGENCY:-1}" = 0 ]
+
+  # ---------------------------------------------------------------------------------------------------------------
+  # NKCode, pour l'usage interne : la version en cours, AVANT sa publication. Même règle : l'archive ne sort que
+  # chiffrée. La construction et le paquet suivent build-remote.yml (Python embarqué de python-build-standalone,
+  # wheel de Jenga embarqué), sans le dmg ni les bancs d'installation, qui restent à build-remote.yml.
+  # ---------------------------------------------------------------------------------------------------------------
+  nkcode:
+    name: NKCode interne (${{ matrix.systeme }})
+    needs: choix
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.choix.outputs.matrice) }}
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 90
+    env:
+      NK_ENABLE_VULKAN: "0"
+      NK_SANS_NAVIGATEUR: "1"
+      NK_FENETRE_CACHEE: "1"
+      PYTHONPATH: ${{ github.workspace }}/jenga-src
+      NKCODE_JENGA_SRC: ${{ github.workspace }}/jenga-src
+      JENGA_REF_FORCEE: ${{ inputs.jenga_ref }}
+      MACOSX_DEPLOYMENT_TARGET: "12.0"
+      SYSTEME: ${{ matrix.systeme }}
+    steps:
+      - name: Depot Nkentseu (les sous-modules publics)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Les depots prives (cles de deploiement, lecture)
+        env:
+          CLE_NKEDITORKIT: ${{ secrets.NKEDITORKIT_DEPLOY_KEY }}
+          CLE_NKCODE: ${{ secrets.NKCODE_DEPLOY_KEY }}
+        run: |
+          set -eu
+          manque=""
+          for c in NKEDITORKIT NKCODE; do
+            v="CLE_$c"; [ -n "${!v}" ] || manque="$manque ${c}_DEPLOY_KEY"
+          done
+          [ -z "$manque" ] || { echo "::error::secrets absents :$manque"; exit 1; }
+          CLES=$(mktemp -d); chmod 700 "$CLES"; trap 'rm -rf "$CLES"' EXIT
+          ssh-keyscan -t ed25519 github.com > "$CLES/connus" 2>/dev/null
+          ssh-keygen -lf "$CLES/connus" | grep -q 'SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU' || { echo "::error::cle de github.com inattendue"; exit 1; }
+          ouvrir() { # ouvrir <chemin> <depot> <variable de la cle>
+            printf '%s\n' "${!3}" > "$CLES/cle"; chmod 600 "$CLES/cle"
+            git submodule init -- "$1" > /dev/null
+            git config "submodule.$1.url" "git@github.com:Rihen-Universe/$2.git"
+            GIT_SSH_COMMAND="ssh -i $CLES/cle -o IdentitiesOnly=yes -o UserKnownHostsFile=$CLES/connus" \
+              git submodule update --init --checkout -- "$1" > /dev/null 2>&1 || { echo "::error::$2 : illisible avec sa cle"; exit 1; }
+            rm -f "$CLES/cle"
+            echo "$2 : $(git -C "$1" rev-parse --short HEAD)"
+          }
+          ouvrir Engine/NKEditorKit NKEditorKit CLE_NKEDITORKIT
+          ouvrir Applications/NKCode NKCode CLE_NKCODE
+
+      - name: Version de Jenga exigee
+        id: jenga-version
+        run: |
+          V=$(grep -v '^#' config/JENGA_VERSION | tr -d '[:space:]')
+          test -n "$V" || { echo "::error::JENGA_VERSION vide ou introuvable"; exit 1; }
+          bash .github/scripts/ref-jenga.sh "$V" "${JENGA_REF_FORCEE:-}"
+
+      - name: Depot Jenga (public)
+        uses: actions/checkout@v4
+        with:
+          repository: Rihen-Universe/Jenga
+          ref: ${{ steps.jenga-version.outputs.ref }}
+          path: jenga-src
+
+      - name: Dependances systeme (Linux)
+        if: matrix.systeme == 'linux'
+        run: |
+          sudo apt-get update > /dev/null
+          sudo apt-get install -y clang libx11-dev libxrandr-dev libxext-dev libgl1-mesa-dev libasound2-dev xvfb > /dev/null
+
+      # Le même runtime, à la même version, que build-remote.yml.
+      - name: Python embarque (python-build-standalone)
+        run: |
+          set -eu
+          REL=20260807
+          VER=3.12.13
+          case "$SYSTEME" in
+            macos) TRIPLE=aarch64-apple-darwin; DEST=Externals/Libs/PythonEmbed/macos ;;
+            macos-intel) TRIPLE=x86_64-apple-darwin; DEST=Externals/Libs/PythonEmbed/macos ;;
+            *) TRIPLE=x86_64-unknown-linux-gnu; DEST=Externals/Libs/PythonEmbed/linux ;;
+          esac
+          curl -fsSL -o "$RUNNER_TEMP/pbs.tar.gz" "https://github.com/astral-sh/python-build-standalone/releases/download/$REL/cpython-$VER%2B$REL-$TRIPLE-install_only.tar.gz"
+          tar -xzf "$RUNNER_TEMP/pbs.tar.gz"
+          mv python "$DEST"
+          test -f "$DEST/include/python3.12/Python.h"
+
+      - name: Wheel de Jenga (NKCode l'embarque pour Construire et Executer)
+        run: |
+          set -e
+          python3 -m venv "$RUNNER_TEMP/venv-build"
+          "$RUNNER_TEMP/venv-build/bin/python" -m pip install -q --upgrade pip build
+          "$RUNNER_TEMP/venv-build/bin/python" -m build --wheel --outdir jenga-src/dist ./jenga-src > /dev/null
+          test -n "$(ls jenga-src/dist/jenga-*.whl 2>/dev/null)" || { echo "::error::aucun wheel de Jenga : le paquet serait sans Jenga embarque"; exit 1; }
+
+      - name: Construction de NKCode (Release)
+        run: |
+          set +e
+          mkdir -p prives sortie
+          t0=$(date +%s)
+          python3 -m Jenga build --target NKCode --config Release --no-daemon > prives/NKCode.log 2>&1
+          rc=$?; grep -q -E 'BUILD FAILED|\] Build failed\.' prives/NKCode.log && rc=1
+          echo "NKCode : code $rc en $(( $(date +%s) - t0 )) s, avertissements $(grep -a -c ' warning: ' prives/NKCode.log)"
+          [ "$rc" -eq 0 ] || { bash .github/scripts/journal-public.sh prives/NKCode.log 40; exit 1; }
+
+      # Le paquet est fait AVANT le banc, et le banc tourne sur le paquet extrait dans un dossier neuf : c'est ce que
+      # l'utilisateur lancera. Ne sortent que le code et le compte des lignes ; le détail reste dans prives/.
+      - name: Paquet, puis selftest sur le paquet extrait
+        id: banc
+        run: |
+          set +e
+          CLAIR="$RUNNER_TEMP/clair"; mkdir -p "$CLAIR"
+          bash .github/scripts/paquet-nkcode-interne.sh "$PWD" "$SYSTEME" "$CLAIR" | tail -1
+          [ -f "$CLAIR/NKCode-$SYSTEME.tar.gz" ] || { echo "::error::paquet de NKCode non produit"; exit 1; }
+          NEUF="$RUNNER_TEMP/neuf"; mkdir -p "$NEUF"
+          tar -C "$NEUF" -xzf "$CLAIR/NKCode-$SYSTEME.tar.gz"
+          if [ "$SYSTEME" = linux ]; then PREF="xvfb-run -a"; else PREF=""; fi
+          ( cd "$NEUF" && HOME="$RUNNER_TEMP/maison" $PREF "NKCode-$SYSTEME/nkcode.sh" --selftest ) > prives/nkcode_selftest.log 2>&1
+          rc=$?
+          echo "NKCode --selftest (paquet extrait) : code $rc ; $(wc -l < prives/nkcode_selftest.log | tr -d ' ') lignes"
+          rouge=0; [ "$rc" -eq 0 ] || rouge=1
+          echo "rouge=$rouge" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Archive interne chiffree
+        id: archive
+        env:
+          PASSE: ${{ secrets.LIVRAISON_INTERNE_PASSE }}
+        run: |
+          set -eu
+          if [ -z "$PASSE" ]; then echo "::notice::LIVRAISON_INTERNE_PASSE absent : aucun artefact"; echo "pret=non" >> "$GITHUB_OUTPUT"; exit 0; fi
+          CLAIR="$RUNNER_TEMP/clair"
+          tar -czf "$CLAIR/journaux-nkcode-$SYSTEME.tar.gz" prives
+          for f in "NKCode-$SYSTEME.tar.gz" "journaux-nkcode-$SYSTEME.tar.gz"; do
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -md sha256 -salt -in "$CLAIR/$f" -out "sortie/$f.chiffre" -pass env:PASSE
+          done
+          rm -rf "$CLAIR"
+          for f in sortie/*; do
+            case "$f" in *.chiffre) ;; *) echo "::error::fichier en clair dans la sortie"; exit 1 ;; esac
+            [ "$(head -c 8 "$f")" = "Salted__" ] || { echo "::error::fichier non chiffre dans la sortie"; exit 1; }
+          done
+          ls -l sortie | awk 'NR>1 {print $5, $9}'
+          echo "pret=oui" >> "$GITHUB_OUTPUT"
+
+      - name: Artefact (chiffre seulement)
+        if: steps.archive.outputs.pret == 'oui'
+        uses: actions/upload-artifact@v4
+        with:
+          name: livraison-interne-nkcode-${{ matrix.systeme }}
+          path: sortie/*.chiffre
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Verdict du banc
+        if: always()
+        env:
+          ROUGE: ${{ steps.banc.outputs.rouge }}
+        run: |
+          echo "NKCode : ${ROUGE:-non lance} (0 = vert, 1 = rouge)"
+          [ "${ROUGE:-1}" = 0 ]

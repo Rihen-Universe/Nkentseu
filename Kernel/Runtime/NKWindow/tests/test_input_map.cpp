@@ -106,8 +106,8 @@ namespace {
 				sys.PollGamepads();
 			}
 			void Stick(uint32 i, float x, float y) {
-				bench->state[i].axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_LX)] = x;
-				bench->state[i].axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_LY)] = y;
+				bench->state[i].axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_LX)] = x;
+				bench->state[i].axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_LY)] = y;
 				sys.PollGamepads();
 			}
 	};
@@ -134,24 +134,24 @@ namespace {
 
 TEST_CASE(NKEventInputMap, M1_Types) {
 	NkInputMap m;
-	const NkInputActionId skip = m.DeclareAction("Sauter", NkInputValueType::NK_INPUT_BUTTON);
-	const NkInputActionId forward = m.DeclareAction("Avancer", NkInputValueType::NK_INPUT_AXIS1D);
-	const NkInputActionId move = m.DeclareAction("Bouger", NkInputValueType::NK_INPUT_AXIS2D);
+	const NkInputActionId skip = m.DeclareAction("Sauter", NkInputValueType::NK_InputValueType_Button);
+	const NkInputActionId forward = m.DeclareAction("Avancer", NkInputValueType::NK_InputValueType_Axis_1D);
+	const NkInputActionId move = m.DeclareAction("Bouger", NkInputValueType::NK_InputValueType_Axis_2D);
 	const int32 game = m.AddContext("Jeu");
-	m.Context(game)->Add(NkInputBinding::Key(skip, NkKey::NK_SPACE));
-	m.Context(game)->Add(NkInputBinding::Composite1D(forward, K(NkKey::NK_D), K(NkKey::NK_A)));
-	m.Context(game)->Add(NkInputBinding::Composite2D(move, K(NkKey::NK_RIGHT), K(NkKey::NK_LEFT), K(NkKey::NK_UP),
-													K(NkKey::NK_DOWN)));
-	Key(m, NkKey::NK_SPACE, true);
-	Key(m, NkKey::NK_A, true);
-	Key(m, NkKey::NK_RIGHT, true);
-	Key(m, NkKey::NK_UP, true);
+	m.Context(game)->Add(NkInputBinding::Key(skip, NkKey::NK_Key_Space));
+	m.Context(game)->Add(NkInputBinding::Composite1D(forward, K(NkKey::NK_Key_D), K(NkKey::NK_Key_A)));
+	m.Context(game)->Add(NkInputBinding::Composite2D(move, K(NkKey::NK_Key_Right), K(NkKey::NK_Key_Left), K(NkKey::NK_Key_Up),
+													K(NkKey::NK_Key_Down)));
+	Key(m, NkKey::NK_Key_Space, true);
+	Key(m, NkKey::NK_Key_A, true);
+	Key(m, NkKey::NK_Key_Right, true);
+	Key(m, NkKey::NK_Key_Up, true);
 	m.Update(kDt, nullptr);
 	ASSERT_TRUE(m.WasPressed(skip));
 	ASSERT_NEAR(1.f, m.Value(skip), 1e-6f);
 	ASSERT_NEAR(-1.f, m.Value(forward), 1e-6f);
 	ASSERT_NEAR(1.f, Length(m.Value2D(move)), 1e-5f);
-	Key(m, NkKey::NK_D, true);
+	Key(m, NkKey::NK_Key_D, true);
 	m.Update(kDt, nullptr);
 	ASSERT_NEAR(0.f, m.Value(forward), 1e-6f);
 	ASSERT_FALSE(m.WasPressed(skip));
@@ -162,11 +162,11 @@ TEST_CASE(NKEventInputMap, M2_StickRadialDeadZone) {
 	NkGamepads pads;
 	pads.Attach(0);
 	NkInputMap m;
-	const NkInputActionId move = m.DeclareAction("Bouger", NkInputValueType::NK_INPUT_AXIS2D);
-	const NkInputActionId axial = m.DeclareAction("Axial", NkInputValueType::NK_INPUT_AXIS2D);
+	const NkInputActionId move = m.DeclareAction("Bouger", NkInputValueType::NK_InputValueType_Axis_2D);
+	const NkInputActionId axial = m.DeclareAction("Axial", NkInputValueType::NK_InputValueType_Axis_2D);
 	const int32 game = m.AddContext("Jeu", 0, false); // traverse : les deux liaisons lisent le meme stick
-	m.Context(game)->Add(NkInputBinding::Stick(move).WithDeadZone(NkInputDeadZone::NK_INPUT_DEADZONE_RADIAL, 0.2f));
-	m.Context(game)->Add(NkInputBinding::Stick(axial).WithDeadZone(NkInputDeadZone::NK_INPUT_DEADZONE_AXIAL, 0.2f));
+	m.Context(game)->Add(NkInputBinding::Stick(move).WithDeadZone(NkInputDeadZone::NK_InputDeadZone_Radial, 0.2f));
+	m.Context(game)->Add(NkInputBinding::Stick(axial).WithDeadZone(NkInputDeadZone::NK_InputDeadZone_Axial, 0.2f));
 	pads.Stick(0, 0.1f, 0.1f);
 	m.Update(kDt, &pads.sys);
 	ASSERT_NEAR(0.f, Length(m.Value2D(move)), 1e-6f);
@@ -183,18 +183,18 @@ TEST_CASE(NKEventInputMap, M3_Modifiers) {
 	NkGamepads pads;
 	pads.Attach(0);
 	NkInputMap m;
-	const NkInputActionId a = m.DeclareAction("A", NkInputValueType::NK_INPUT_AXIS1D);
-	const NkInputActionId inv = m.DeclareAction("Inv", NkInputValueType::NK_INPUT_AXIS1D);
-	const NkInputActionId move = m.DeclareAction("Bouger", NkInputValueType::NK_INPUT_AXIS2D);
-	const NkInputActionId curve = m.DeclareAction("Courbe", NkInputValueType::NK_INPUT_AXIS1D);
-	const NkInputActionId smooth = m.DeclareAction("Lisse", NkInputValueType::NK_INPUT_AXIS1D);
+	const NkInputActionId a = m.DeclareAction("A", NkInputValueType::NK_InputValueType_Axis_1D);
+	const NkInputActionId inv = m.DeclareAction("Inv", NkInputValueType::NK_InputValueType_Axis_1D);
+	const NkInputActionId move = m.DeclareAction("Bouger", NkInputValueType::NK_InputValueType_Axis_2D);
+	const NkInputActionId curve = m.DeclareAction("Courbe", NkInputValueType::NK_InputValueType_Axis_1D);
+	const NkInputActionId smooth = m.DeclareAction("Lisse", NkInputValueType::NK_InputValueType_Axis_1D);
 	const int32 c = m.AddContext("Jeu", 0, false);
-	m.Context(c)->Add(NkInputBinding::Key(a, NkKey::NK_E).WithScale(2.f));
-	m.Context(c)->Add(NkInputBinding::Key(inv, NkKey::NK_E).Inverted(true));
-	m.Context(c)->Add(NkInputBinding::Key(move, NkKey::NK_E).SwappedXY());
-	m.Context(c)->Add(NkInputBinding::GamepadAxis(curve, NkGamepadAxis::NK_GP_AXIS_LX).WithCurve(2.f));
-	m.Context(c)->Add(NkInputBinding::Key(smooth, NkKey::NK_E).WithSmoothing(0.1f));
-	Key(m, NkKey::NK_E, true);
+	m.Context(c)->Add(NkInputBinding::Key(a, NkKey::NK_Key_E).WithScale(2.f));
+	m.Context(c)->Add(NkInputBinding::Key(inv, NkKey::NK_Key_E).Inverted(true));
+	m.Context(c)->Add(NkInputBinding::Key(move, NkKey::NK_Key_E).SwappedXY());
+	m.Context(c)->Add(NkInputBinding::GamepadAxis(curve, NkGamepadAxis::NK_GamepadAxis_LX).WithCurve(2.f));
+	m.Context(c)->Add(NkInputBinding::Key(smooth, NkKey::NK_Key_E).WithSmoothing(0.1f));
+	Key(m, NkKey::NK_Key_E, true);
 	pads.Stick(0, 0.5f, 0.f);
 	m.Update(0.1f, &pads.sys);
 	ASSERT_NEAR(1.f, m.Value(a), 1e-6f); // 2 borne a 1
@@ -207,26 +207,26 @@ TEST_CASE(NKEventInputMap, M3_Modifiers) {
 
 TEST_CASE(NKEventInputMap, M4_Triggers) {
 	NkInputMap m;
-	const NkInputActionId clip = m.DeclareAction("Presse", NkInputValueType::NK_INPUT_BUTTON);
-	const NkInputActionId release = m.DeclareAction("Relache", NkInputValueType::NK_INPUT_BUTTON);
-	const NkInputActionId held = m.DeclareAction("Tenu", NkInputValueType::NK_INPUT_BUTTON);
-	const NkInputActionId typed = m.DeclareAction("Tape", NkInputValueType::NK_INPUT_BUTTON);
-	const NkInputActionId dbl = m.DeclareAction("Double", NkInputValueType::NK_INPUT_BUTTON);
+	const NkInputActionId clip = m.DeclareAction("Presse", NkInputValueType::NK_InputValueType_Button);
+	const NkInputActionId release = m.DeclareAction("Relache", NkInputValueType::NK_InputValueType_Button);
+	const NkInputActionId held = m.DeclareAction("Tenu", NkInputValueType::NK_InputValueType_Button);
+	const NkInputActionId typed = m.DeclareAction("Tape", NkInputValueType::NK_InputValueType_Button);
+	const NkInputActionId dbl = m.DeclareAction("Double", NkInputValueType::NK_InputValueType_Button);
 	const int32 c = m.AddContext("Jeu", 0, false);
-	m.Context(c)->Add(NkInputBinding::Key(clip, NkKey::NK_E).WithTrigger(NkInputTriggerKind::NK_INPUT_TRIGGER_PRESSED));
-	m.Context(c)->Add(NkInputBinding::Key(release, NkKey::NK_E).WithTrigger(NkInputTriggerKind::NK_INPUT_TRIGGER_RELEASED));
-	m.Context(c)->Add(NkInputBinding::Key(held, NkKey::NK_E).WithTrigger(NkInputTriggerKind::NK_INPUT_TRIGGER_HOLD, 0.5f));
-	m.Context(c)->Add(NkInputBinding::Key(typed, NkKey::NK_E).WithTrigger(NkInputTriggerKind::NK_INPUT_TRIGGER_TAP, 0.25f));
-	m.Context(c)->Add(NkInputBinding::Key(dbl, NkKey::NK_E).WithTrigger(NkInputTriggerKind::NK_INPUT_TRIGGER_DOUBLE_TAP, 0.3f));
+	m.Context(c)->Add(NkInputBinding::Key(clip, NkKey::NK_Key_E).WithTrigger(NkInputTriggerKind::NK_InputTriggerKind_Pressed));
+	m.Context(c)->Add(NkInputBinding::Key(release, NkKey::NK_Key_E).WithTrigger(NkInputTriggerKind::NK_InputTriggerKind_Released));
+	m.Context(c)->Add(NkInputBinding::Key(held, NkKey::NK_Key_E).WithTrigger(NkInputTriggerKind::NK_InputTriggerKind_Hold, 0.5f));
+	m.Context(c)->Add(NkInputBinding::Key(typed, NkKey::NK_Key_E).WithTrigger(NkInputTriggerKind::NK_InputTriggerKind_Tap, 0.25f));
+	m.Context(c)->Add(NkInputBinding::Key(dbl, NkKey::NK_Key_E).WithTrigger(NkInputTriggerKind::NK_InputTriggerKind_Double_Tap, 0.3f));
 
 	// Appui court (0,1 s) : presse une image, tape au lacher, pas de maintenu.
-	Key(m, NkKey::NK_E, true);
+	Key(m, NkKey::NK_Key_E, true);
 	m.Update(0.05f, nullptr);
 	ASSERT_TRUE(m.IsDown(clip));
 	m.Update(0.05f, nullptr);
 	ASSERT_FALSE(m.IsDown(clip));
 	m.Update(0.05f, nullptr);
-	Key(m, NkKey::NK_E, false);
+	Key(m, NkKey::NK_Key_E, false);
 	m.Update(0.05f, nullptr);
 	ASSERT_TRUE(m.WasPressed(release));
 	ASSERT_TRUE(m.WasPressed(typed));
@@ -234,7 +234,7 @@ TEST_CASE(NKEventInputMap, M4_Triggers) {
 	m.Update(0.05f, nullptr);
 	ASSERT_FALSE(m.IsDown(release));
 	// Second appui 0,1 s apres le premier : double tape.
-	Key(m, NkKey::NK_E, true);
+	Key(m, NkKey::NK_Key_E, true);
 	m.Update(0.05f, nullptr);
 	ASSERT_TRUE(m.WasPressed(dbl));
 	// Tenu : rien a 0,4 s, oui a 0,5 s ; et pas de tape au lacher (trop long).
@@ -245,26 +245,26 @@ TEST_CASE(NKEventInputMap, M4_Triggers) {
 	m.Update(0.05f, nullptr);
 	m.Update(0.05f, nullptr);
 	ASSERT_TRUE(m.IsDown(held)); // 0,50 s
-	Key(m, NkKey::NK_E, false);
+	Key(m, NkKey::NK_Key_E, false);
 	m.Update(0.05f, nullptr);
 	ASSERT_FALSE(m.WasPressed(typed));
 }
 
 TEST_CASE(NKEventInputMap, M5_Agreement) {
 	NkInputMap m;
-	const NkInputActionId save = m.DeclareAction("Enregistrer", NkInputValueType::NK_INPUT_BUTTON);
-	const NkInputActionId back = m.DeclareAction("Reculer", NkInputValueType::NK_INPUT_BUTTON);
+	const NkInputActionId save = m.DeclareAction("Enregistrer", NkInputValueType::NK_InputValueType_Button);
+	const NkInputActionId back = m.DeclareAction("Reculer", NkInputValueType::NK_InputValueType_Button);
 	const int32 c = m.AddContext("Jeu");
-	m.Context(c)->Add(NkInputBinding::Key(save, NkKey::NK_S).WithChord(K(NkKey::NK_LCTRL)));
-	m.Context(c)->Add(NkInputBinding::Key(back, NkKey::NK_S));
-	Key(m, NkKey::NK_S, true);
+	m.Context(c)->Add(NkInputBinding::Key(save, NkKey::NK_Key_S).WithChord(K(NkKey::NK_Key_Left_Ctrl)));
+	m.Context(c)->Add(NkInputBinding::Key(back, NkKey::NK_Key_S));
+	Key(m, NkKey::NK_Key_S, true);
 	m.Update(kDt, nullptr);
 	ASSERT_TRUE(m.IsDown(back));
 	ASSERT_FALSE(m.IsDown(save));
-	Key(m, NkKey::NK_S, false);
+	Key(m, NkKey::NK_Key_S, false);
 	m.Update(kDt, nullptr);
-	Key(m, NkKey::NK_LCTRL, true);
-	Key(m, NkKey::NK_S, true);
+	Key(m, NkKey::NK_Key_Left_Ctrl, true);
+	Key(m, NkKey::NK_Key_S, true);
 	m.Update(kDt, nullptr);
 	ASSERT_TRUE(m.IsDown(save));
 	ASSERT_FALSE(m.IsDown(back));
@@ -272,13 +272,13 @@ TEST_CASE(NKEventInputMap, M5_Agreement) {
 
 TEST_CASE(NKEventInputMap, M6_Contexts) {
 	NkInputMap m;
-	const NkInputActionId forward = m.DeclareAction("Avancer", NkInputValueType::NK_INPUT_BUTTON);
-	const NkInputActionId raise = m.DeclareAction("MenuHaut", NkInputValueType::NK_INPUT_BUTTON);
+	const NkInputActionId forward = m.DeclareAction("Avancer", NkInputValueType::NK_InputValueType_Button);
+	const NkInputActionId raise = m.DeclareAction("MenuHaut", NkInputValueType::NK_InputValueType_Button);
 	const int32 game = m.AddContext("Jeu", 0);
 	const int32 menu = m.AddContext("Menu", 10, true);
-	m.Context(game)->Add(NkInputBinding::Key(forward, NkKey::NK_UP));
-	m.Context(menu)->Add(NkInputBinding::Key(raise, NkKey::NK_UP));
-	Key(m, NkKey::NK_UP, true);
+	m.Context(game)->Add(NkInputBinding::Key(forward, NkKey::NK_Key_Up));
+	m.Context(menu)->Add(NkInputBinding::Key(raise, NkKey::NK_Key_Up));
+	Key(m, NkKey::NK_Key_Up, true);
 	m.Update(kDt, nullptr);
 	ASSERT_TRUE(m.IsDown(raise));
 	ASSERT_FALSE(m.IsDown(forward));
@@ -304,22 +304,22 @@ TEST_CASE(NKEventInputMap, M7_Players) {
 	NkInputMap *maps[2] = {&j1, &j2};
 	NkInputActionId skip[2];
 	for (int i = 0; i < 2; ++i) {
-		skip[i] = maps[i]->DeclareAction("Sauter", NkInputValueType::NK_INPUT_BUTTON);
+		skip[i] = maps[i]->DeclareAction("Sauter", NkInputValueType::NK_InputValueType_Button);
 		const int32 c = maps[i]->AddContext("Jeu");
-		maps[i]->Context(c)->Add(NkInputBinding::GamepadButton(skip[i], NkGamepadButton::NK_GP_SOUTH));
-		maps[i]->Context(c)->Add(NkInputBinding::Key(skip[i], NkKey::NK_SPACE));
+		maps[i]->Context(c)->Add(NkInputBinding::GamepadButton(skip[i], NkGamepadButton::NK_GamepadButton_South));
+		maps[i]->Context(c)->Add(NkInputBinding::Key(skip[i], NkKey::NK_Key_Space));
 	}
 	j1.SetGamepad(0);
 	j2.SetGamepad(1);
 	j2.SetAcceptKeyboardMouse(false);
-	pads.Button(1, NkGamepadButton::NK_GP_SOUTH, true);
+	pads.Button(1, NkGamepadButton::NK_GamepadButton_South, true);
 	j1.Update(kDt, &pads.sys);
 	j2.Update(kDt, &pads.sys);
 	ASSERT_FALSE(j1.IsDown(skip[0]));
 	ASSERT_TRUE(j2.IsDown(skip[1]));
-	pads.Button(1, NkGamepadButton::NK_GP_SOUTH, false);
-	Key(j1, NkKey::NK_SPACE, true);
-	Key(j2, NkKey::NK_SPACE, true);
+	pads.Button(1, NkGamepadButton::NK_GamepadButton_South, false);
+	Key(j1, NkKey::NK_Key_Space, true);
+	Key(j2, NkKey::NK_Key_Space, true);
 	j1.Update(kDt, &pads.sys);
 	j2.Update(kDt, &pads.sys);
 	ASSERT_TRUE(j1.IsDown(skip[0]));
@@ -333,9 +333,9 @@ TEST_CASE(NKEventInputMap, M7_Players) {
 	NkInputPlayers players;
 	players.Add(k1);
 	players.Add(k2);
-	ASSERT_EQUAL(-1, players.Update(&pads.sys, NkGamepadButton::NK_GP_START));
-	pads.Button(2, NkGamepadButton::NK_GP_START, true);
-	ASSERT_EQUAL(1, players.Update(&pads.sys, NkGamepadButton::NK_GP_START));
+	ASSERT_EQUAL(-1, players.Update(&pads.sys, NkGamepadButton::NK_GamepadButton_Start));
+	pads.Button(2, NkGamepadButton::NK_GamepadButton_Start, true);
+	ASSERT_EQUAL(1, players.Update(&pads.sys, NkGamepadButton::NK_GamepadButton_Start));
 	ASSERT_EQUAL(2, k2.GetGamepad());
 	ASSERT_EQUAL(1, players.PlayerForGamepad(2));
 	// Sans systeme de manettes, personne ne perd la sienne.
@@ -347,66 +347,66 @@ TEST_CASE(NKEventInputMap, M8_Capture) {
 	NkGamepads pads;
 	pads.Attach(0);
 	NkInputMap m;
-	const NkInputActionId skip = m.DeclareAction("Sauter", NkInputValueType::NK_INPUT_BUTTON);
-	const NkInputActionId move = m.DeclareAction("Bouger", NkInputValueType::NK_INPUT_AXIS2D);
+	const NkInputActionId skip = m.DeclareAction("Sauter", NkInputValueType::NK_InputValueType_Button);
+	const NkInputActionId move = m.DeclareAction("Bouger", NkInputValueType::NK_InputValueType_Axis_2D);
 	const int32 c = m.AddContext("Jeu");
-	const int32 b0 = m.Context(c)->Add(NkInputBinding::Key(skip, NkKey::NK_SPACE));
-	const int32 b1 = m.Context(c)->Add(NkInputBinding::Composite2D(move, K(NkKey::NK_D), K(NkKey::NK_A),
-																	K(NkKey::NK_W), K(NkKey::NK_S)));
+	const int32 b0 = m.Context(c)->Add(NkInputBinding::Key(skip, NkKey::NK_Key_Space));
+	const int32 b1 = m.Context(c)->Add(NkInputBinding::Composite2D(move, K(NkKey::NK_Key_D), K(NkKey::NK_Key_A),
+																	K(NkKey::NK_Key_W), K(NkKey::NK_Key_S)));
 	ASSERT_TRUE(m.BeginRebind(c, b0));
-	Key(m, NkKey::NK_K, true); // capturee : ne presse rien
-	Key(m, NkKey::NK_K, false);
+	Key(m, NkKey::NK_Key_K, true); // capturee : ne presse rien
+	Key(m, NkKey::NK_Key_K, false);
 	ASSERT_TRUE(m.LastRebindSucceeded());
-	Key(m, NkKey::NK_K, true);
+	Key(m, NkKey::NK_Key_K, true);
 	m.Update(kDt, &pads.sys);
 	ASSERT_TRUE(m.IsDown(skip));
-	Key(m, NkKey::NK_K, false);
+	Key(m, NkKey::NK_Key_K, false);
 	// Echap annule, la liaison ne change pas.
 	ASSERT_TRUE(m.BeginRebind(c, b0));
-	Key(m, NkKey::NK_ESCAPE, true);
+	Key(m, NkKey::NK_Key_Escape, true);
 	ASSERT_FALSE(m.IsRebinding());
 	ASSERT_FALSE(m.LastRebindSucceeded());
-	ASSERT_TRUE(m.Context(c)->bindings[static_cast<uint32>(b0)].source.code == K(NkKey::NK_K));
+	ASSERT_TRUE(m.Context(c)->bindings[static_cast<uint32>(b0)].source.code == K(NkKey::NK_Key_K));
 	// Une partie de composite : « haut » devient Z.
 	ASSERT_TRUE(m.BeginRebind(c, b1, 2));
-	Key(m, NkKey::NK_Z, true);
-	ASSERT_TRUE(m.Context(c)->bindings[static_cast<uint32>(b1)].source.parts[2] == K(NkKey::NK_Z));
+	Key(m, NkKey::NK_Key_Z, true);
+	ASSERT_TRUE(m.Context(c)->bindings[static_cast<uint32>(b1)].source.parts[2] == K(NkKey::NK_Key_Z));
 	// Un bouton de manette tenu AVANT la capture n'est pas pris ; un neuf, si.
-	pads.Button(0, NkGamepadButton::NK_GP_NORTH, true);
+	pads.Button(0, NkGamepadButton::NK_GamepadButton_North, true);
 	m.Update(kDt, &pads.sys);
 	ASSERT_TRUE(m.BeginRebind(c, b0));
 	m.Update(kDt, &pads.sys);
 	ASSERT_TRUE(m.IsRebinding());
-	pads.Button(0, NkGamepadButton::NK_GP_EAST, true);
+	pads.Button(0, NkGamepadButton::NK_GamepadButton_East, true);
 	m.Update(kDt, &pads.sys);
 	ASSERT_FALSE(m.IsRebinding());
-	ASSERT_TRUE(m.LastRebindCode() == NkInputCode::Gamepad(NkGamepadButton::NK_GP_EAST));
+	ASSERT_TRUE(m.LastRebindCode() == NkInputCode::Gamepad(NkGamepadButton::NK_GamepadButton_East));
 	// Une liaison sans code (souris) ne se capture pas.
-	const NkInputActionId look = m.DeclareAction("Regard", NkInputValueType::NK_INPUT_AXIS2D);
+	const NkInputActionId look = m.DeclareAction("Regard", NkInputValueType::NK_InputValueType_Axis_2D);
 	const int32 b2 = m.Context(c)->Add(NkInputBinding::MouseDelta(look));
 	ASSERT_FALSE(m.BeginRebind(c, b2));
 }
 
 TEST_CASE(NKEventInputMap, M9_Text) {
 	NkInputMap a;
-	const NkInputActionId skip = a.DeclareAction("Sauter", NkInputValueType::NK_INPUT_BUTTON);
-	const NkInputActionId move = a.DeclareAction("Bouger", NkInputValueType::NK_INPUT_AXIS2D);
-	const NkInputActionId zoom = a.DeclareAction("Zoom", NkInputValueType::NK_INPUT_AXIS1D, 0.2f);
+	const NkInputActionId skip = a.DeclareAction("Sauter", NkInputValueType::NK_InputValueType_Button);
+	const NkInputActionId move = a.DeclareAction("Bouger", NkInputValueType::NK_InputValueType_Axis_2D);
+	const NkInputActionId zoom = a.DeclareAction("Zoom", NkInputValueType::NK_InputValueType_Axis_1D, 0.2f);
 	const int32 game = a.AddContext("Jeu", 0, true);
 	const int32 menu = a.AddContext("Menu", 10, false);
 	a.SetContextEnabled(menu, false);
-	a.Context(game)->Add(NkInputBinding::Key(skip, NkKey::NK_SPACE));
-	a.Context(game)->Add(NkInputBinding::GamepadButton(skip, NkGamepadButton::NK_GP_SOUTH)
-							.WithTrigger(NkInputTriggerKind::NK_INPUT_TRIGGER_HOLD, 0.35f)
-							.WithChord(NkInputCode::Gamepad(NkGamepadButton::NK_GP_LB)));
-	a.Context(game)->Add(NkInputBinding::Composite2D(move, K(NkKey::NK_D), K(NkKey::NK_A), K(NkKey::NK_W),
-													 K(NkKey::NK_S)));
+	a.Context(game)->Add(NkInputBinding::Key(skip, NkKey::NK_Key_Space));
+	a.Context(game)->Add(NkInputBinding::GamepadButton(skip, NkGamepadButton::NK_GamepadButton_South)
+							.WithTrigger(NkInputTriggerKind::NK_InputTriggerKind_Hold, 0.35f)
+							.WithChord(NkInputCode::Gamepad(NkGamepadButton::NK_GamepadButton_LB)));
+	a.Context(game)->Add(NkInputBinding::Composite2D(move, K(NkKey::NK_Key_D), K(NkKey::NK_Key_A), K(NkKey::NK_Key_W),
+													 K(NkKey::NK_Key_S)));
 	a.Context(game)->Add(NkInputBinding::Stick(move)
-							.WithDeadZone(NkInputDeadZone::NK_INPUT_DEADZONE_RADIAL, 0.2f, 0.9f)
+							.WithDeadZone(NkInputDeadZone::NK_InputDeadZone_Radial, 0.2f, 0.9f)
 							.WithCurve(1.5f)
 							.WithScale(1.f, -1.f));
 	a.Context(game)->Add(NkInputBinding::MouseDelta(move).WithScale(0.1f, 0.1f).Inverted(false, true).WithSmoothing(0.05f));
-	a.Context(game)->Add(NkInputBinding::Gesture(zoom, NkInputGesture::NK_INPUT_GESTURE_PINCH));
+	a.Context(game)->Add(NkInputBinding::Gesture(zoom, NkInputGesture::NK_InputGesture_Pinch));
 	a.Context(game)->Add(NkInputBinding::Code(zoom, NkInputCode::Wheel(false)).WithScale(0.5f));
 	a.Context(menu)->Add(NkInputBinding::ScreenButton(skip, 0.7f, 0.55f, 0.3f, 0.45f));
 	a.Context(menu)->Add(NkInputBinding::ScreenStick(move, 0.f, 0.35f, 0.45f, 0.65f, 0.08f).SwappedXY());
@@ -419,8 +419,8 @@ TEST_CASE(NKEventInputMap, M9_Text) {
 	ASSERT_EQUAL(2, b.ContextCount());
 	ASSERT_TRUE(b.Save() == text);
 	ASSERT_FALSE(b.Context(b.FindContext("Menu"))->enabled);
-	Key(a, NkKey::NK_A, true);
-	Key(b, NkKey::NK_A, true);
+	Key(a, NkKey::NK_Key_A, true);
+	Key(b, NkKey::NK_Key_A, true);
 	a.Update(kDt, nullptr);
 	b.Update(kDt, nullptr);
 	ASSERT_NEAR(a.Value2D(move).x, b.Value2D(b.FindAction("Bouger")).x, 1e-6f);
@@ -446,33 +446,33 @@ TEST_CASE(NKEventInputMap, M9_Text) {
 
 TEST_CASE(NKEventInputMap, M10_Callbacks) {
 	NkInputMap m;
-	const NkInputActionId pull = m.DeclareAction("Tirer", NkInputValueType::NK_INPUT_BUTTON);
+	const NkInputActionId pull = m.DeclareAction("Tirer", NkInputValueType::NK_InputValueType_Button);
 	const int32 c = m.AddContext("Jeu");
-	m.Context(c)->Add(NkInputBinding::Key(pull, NkKey::NK_F));
+	m.Context(c)->Add(NkInputBinding::Key(pull, NkKey::NK_Key_F));
 	int start = 0;
 	int progress = 0;
 	int end = 0;
-	m.OnAction(pull, NkInputPhase::NK_INPUT_STARTED, [&](NkInputActionId, NkInputPhase, const NkInputActionState &) { ++start; });
+	m.OnAction(pull, NkInputPhase::NK_InputPhase_Started, [&](NkInputActionId, NkInputPhase, const NkInputActionState &) { ++start; });
 	const uint32 token =
-		m.OnAction(pull, NkInputPhase::NK_INPUT_ONGOING, [&](NkInputActionId, NkInputPhase, const NkInputActionState &) { ++progress; });
-	m.OnAction(pull, NkInputPhase::NK_INPUT_COMPLETED, [&](NkInputActionId, NkInputPhase, const NkInputActionState &) { ++end; });
-	Key(m, NkKey::NK_F, true);
+		m.OnAction(pull, NkInputPhase::NK_InputPhase_Ongoing, [&](NkInputActionId, NkInputPhase, const NkInputActionState &) { ++progress; });
+	m.OnAction(pull, NkInputPhase::NK_InputPhase_Completed, [&](NkInputActionId, NkInputPhase, const NkInputActionState &) { ++end; });
+	Key(m, NkKey::NK_Key_F, true);
 	m.Update(kDt, nullptr);
 	m.Update(kDt, nullptr);
 	m.Update(kDt, nullptr);
-	Key(m, NkKey::NK_F, false);
+	Key(m, NkKey::NK_Key_F, false);
 	m.Update(kDt, nullptr);
 	ASSERT_EQUAL(1, start);
 	ASSERT_EQUAL(3, progress);
 	ASSERT_EQUAL(1, end);
 	// ReleaseAll : la fin arrive TOUT DE SUITE.
 	m.RemoveCallback(token);
-	Key(m, NkKey::NK_F, true);
+	Key(m, NkKey::NK_Key_F, true);
 	m.Update(kDt, nullptr);
 	m.ReleaseAll();
 	ASSERT_EQUAL(2, end);
 	ASSERT_TRUE(m.WasReleased(pull));
-	ASSERT_FALSE(m.IsKeyHeld(NkKey::NK_F));
+	ASSERT_FALSE(m.IsKeyHeld(NkKey::NK_Key_F));
 	m.Update(kDt, nullptr);
 	ASSERT_FALSE(m.IsDown(pull));
 	ASSERT_EQUAL(3, progress);
@@ -480,8 +480,8 @@ TEST_CASE(NKEventInputMap, M10_Callbacks) {
 
 TEST_CASE(NKEventInputMap, M11_Mouse) {
 	NkInputMap m;
-	const NkInputActionId look = m.DeclareAction("Regard", NkInputValueType::NK_INPUT_AXIS2D, 0.01f);
-	const NkInputActionId zoom = m.DeclareAction("Zoom", NkInputValueType::NK_INPUT_AXIS1D);
+	const NkInputActionId look = m.DeclareAction("Regard", NkInputValueType::NK_InputValueType_Axis_2D, 0.01f);
+	const NkInputActionId zoom = m.DeclareAction("Zoom", NkInputValueType::NK_InputValueType_Axis_1D);
 	const int32 c = m.AddContext("Jeu");
 	m.Context(c)->Add(NkInputBinding::MouseDelta(look).WithScale(0.01f, 0.01f));
 	m.Context(c)->Add(NkInputBinding::Code(zoom, NkInputCode::Wheel(false)));
@@ -502,8 +502,8 @@ TEST_CASE(NKEventInputMap, M11_Mouse) {
 
 TEST_CASE(NKEventInputMap, M12_Finger) {
 	NkInputMap m;
-	const NkInputActionId skip = m.DeclareAction("Sauter", NkInputValueType::NK_INPUT_BUTTON);
-	const NkInputActionId move = m.DeclareAction("Bouger", NkInputValueType::NK_INPUT_AXIS2D);
+	const NkInputActionId skip = m.DeclareAction("Sauter", NkInputValueType::NK_InputValueType_Button);
+	const NkInputActionId move = m.DeclareAction("Bouger", NkInputValueType::NK_InputValueType_Axis_2D);
 	const int32 c = m.AddContext("Jeu");
 	m.SetScreenSurface(0.f, 0.f, 800.f, 600.f);
 	m.Context(c)->Add(NkInputBinding::ScreenButton(skip, 0.75f, 0.5f, 0.25f, 0.5f));
@@ -540,12 +540,12 @@ TEST_CASE(NKEventInputMap, M12_Finger) {
 
 TEST_CASE(NKEventInputMap, M13_Gestures) {
 	NkInputMap m;
-	const NkInputActionId page = m.DeclareAction("PageSuivante", NkInputValueType::NK_INPUT_BUTTON);
-	const NkInputActionId zoom = m.DeclareAction("Zoom", NkInputValueType::NK_INPUT_AXIS1D, 0.01f);
+	const NkInputActionId page = m.DeclareAction("PageSuivante", NkInputValueType::NK_InputValueType_Button);
+	const NkInputActionId zoom = m.DeclareAction("Zoom", NkInputValueType::NK_InputValueType_Axis_1D, 0.01f);
 	const int32 c = m.AddContext("Jeu");
-	m.Context(c)->Add(NkInputBinding::Gesture(page, NkInputGesture::NK_INPUT_GESTURE_SWIPE_RIGHT));
-	m.Context(c)->Add(NkInputBinding::Gesture(zoom, NkInputGesture::NK_INPUT_GESTURE_PINCH));
-	NkGestureSwipeEvent sw(NkSwipeDirection::NK_SWIPE_RIGHT, 900.f);
+	m.Context(c)->Add(NkInputBinding::Gesture(page, NkInputGesture::NK_InputGesture_Swipe_Right));
+	m.Context(c)->Add(NkInputBinding::Gesture(zoom, NkInputGesture::NK_InputGesture_Pinch));
+	NkGestureSwipeEvent sw(NkSwipeDirection::NK_SwipeDirection_Right, 900.f);
 	ASSERT_TRUE(m.Read(sw));
 	NkGesturePinchEvent z1(1.1f, 0.1f);
 	NkGesturePinchEvent z2(1.25f, 0.15f);
@@ -556,16 +556,16 @@ TEST_CASE(NKEventInputMap, M13_Gestures) {
 	ASSERT_NEAR(0.25f, m.Value(zoom), 1e-5f);
 	m.Update(kDt, nullptr);
 	ASSERT_FALSE(m.IsDown(page));
-	NkGestureSwipeEvent left(NkSwipeDirection::NK_SWIPE_LEFT, 900.f);
+	NkGestureSwipeEvent left(NkSwipeDirection::NK_SwipeDirection_Left, 900.f);
 	ASSERT_FALSE(m.Read(left)); // aucune liaison : pas pris
 }
 
 TEST_CASE(NKEventInputMap, M14_ValueByProgram) {
 	NkInputMap m;
-	const NkInputActionId free = m.DeclareAction("Libre", NkInputValueType::NK_INPUT_BUTTON);
-	const NkInputActionId linked = m.DeclareAction("Liee", NkInputValueType::NK_INPUT_BUTTON);
+	const NkInputActionId free = m.DeclareAction("Libre", NkInputValueType::NK_InputValueType_Button);
+	const NkInputActionId linked = m.DeclareAction("Liee", NkInputValueType::NK_InputValueType_Button);
 	const int32 c = m.AddContext("Jeu");
-	m.Context(c)->Add(NkInputBinding::Key(linked, NkKey::NK_E));
+	m.Context(c)->Add(NkInputBinding::Key(linked, NkKey::NK_Key_E));
 	m.SetValue(free, 1.f);
 	m.SetValue(linked, 1.f);
 	m.Update(kDt, nullptr);
@@ -577,7 +577,7 @@ TEST_CASE(NKEventInputMap, M14_ValueByProgram) {
 	ASSERT_TRUE(t.FindContext("Mini_jeu") >= 0);
 	// ... et le redeclarer sous le meme nom rend LE MEME contexte (idem action).
 	ASSERT_EQUAL(mini, t.AddContext("Mini jeu"));
-	const NkInputActionId skip = t.DeclareAction("Grand saut", NkInputValueType::NK_INPUT_BUTTON);
-	ASSERT_EQUAL(skip, t.DeclareAction("Grand saut", NkInputValueType::NK_INPUT_BUTTON));
+	const NkInputActionId skip = t.DeclareAction("Grand saut", NkInputValueType::NK_InputValueType_Button);
+	ASSERT_EQUAL(skip, t.DeclareAction("Grand saut", NkInputValueType::NK_InputValueType_Button));
 	ASSERT_EQUAL(skip, t.FindAction("Grand_saut"));
 }

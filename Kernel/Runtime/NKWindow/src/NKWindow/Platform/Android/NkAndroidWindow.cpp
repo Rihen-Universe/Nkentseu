@@ -28,7 +28,7 @@
 #include <android_native_app_glue.h>
 #include <jni.h>
 
-#include "NKWindow/Core/NkReducedSurface.h" // (16/12/2026, nkora-vitesse-10)
+#include "NKWindow/Core/NkReducedSurface.h" // (16/12/2026)
 
 namespace nkentseu {
 	using namespace math;
@@ -543,13 +543,13 @@ namespace nkentseu {
 			env->ExceptionClear();
 			return false;
 		}
-		jclass insetsClass = env->GetObjectClass(insets);
-		bool ok = insetsClass != nullptr;
+		jclass valuesClass = env->GetObjectClass(insets);
+		bool ok = valuesClass != nullptr;
 		if (ok) {
-			const jfieldID top = env->GetFieldID(insetsClass, "top", "I");
-			const jfieldID bottom = env->GetFieldID(insetsClass, "bottom", "I");
-			const jfieldID left = env->GetFieldID(insetsClass, "left", "I");
-			const jfieldID right = env->GetFieldID(insetsClass, "right", "I");
+			const jfieldID top = env->GetFieldID(valuesClass, "top", "I");
+			const jfieldID bottom = env->GetFieldID(valuesClass, "bottom", "I");
+			const jfieldID left = env->GetFieldID(valuesClass, "left", "I");
+			const jfieldID right = env->GetFieldID(valuesClass, "right", "I");
 			ok = top && bottom && left && right && !env->ExceptionCheck();
 			if (ok) {
 				bars.top = static_cast<float>(env->GetIntField(insets, top));
@@ -558,7 +558,7 @@ namespace nkentseu {
 				bars.right = static_cast<float>(env->GetIntField(insets, right));
 			}
 			env->ExceptionClear();
-			env->DeleteLocalRef(insetsClass);
+			env->DeleteLocalRef(valuesClass);
 		}
 		env->DeleteLocalRef(insets);
 		return ok;
@@ -775,7 +775,7 @@ namespace nkentseu {
 				env->DeleteLocalRef(cutout);
 			}
 		} while (false);
-		if (const float32 e = NkSurfaceScale(); e < 1.f) { // (16/12/2026, nkora-vitesse-10) en pixels de la surface
+		if (const float32 e = NkSurfaceScale(); e < 1.f) { // (16/12/2026) en pixels de la surface
 			NkSafeAreaInsets &r = window.mData.mSafeArea;
 			r.top *= e;
 			r.bottom *= e;
@@ -838,9 +838,9 @@ namespace nkentseu {
 				// (06/12/2026, mobile-suite-2) NkWindowConfig::orientationBothSides : les deux sens (6 SENSOR_LANDSCAPE,
 				// 7 SENSOR_PORTRAIT) ; faux par defaut : un seul sens, comme avant.
 				const bool bothDirections = window.ConfigData().orientationBothSides;
-				if (orientation == NkScreenOrientation::NK_SCREEN_ORIENTATION_PORTRAIT) {
+				if (orientation == NkScreenOrientation::NK_ScreenOrientation_Portrait) {
 					requested = bothDirections ? 7 : 1; // SCREEN_ORIENTATION_SENSOR_PORTRAIT : SCREEN_ORIENTATION_PORTRAIT
-				} else if (orientation == NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE) {
+				} else if (orientation == NkScreenOrientation::NK_ScreenOrientation_Landscape) {
 					requested = bothDirections ? 6 : 0; // SCREEN_ORIENTATION_SENSOR_LANDSCAPE : SCREEN_ORIENTATION_LANDSCAPE
 				}
 
@@ -1182,24 +1182,24 @@ namespace nkentseu {
 	static NkScreenOrientation NkAndroidReadView(const NkWindow &window, int32 screenWidth = 0, int32 screenHeight = 0) {
 		// (or1, 15:43) La taille de l'ecran lue avec l'angle d'abord : elle est fraiche, la configuration non.
 		if (screenWidth > 0 && screenHeight > 0) {
-			return screenWidth >= screenHeight ? NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE
-												: NkScreenOrientation::NK_SCREEN_ORIENTATION_PORTRAIT;
+			return screenWidth >= screenHeight ? NkScreenOrientation::NK_ScreenOrientation_Landscape
+												: NkScreenOrientation::NK_ScreenOrientation_Portrait;
 		}
 		android_app *app = window.mData.mAndroidApp;
 		if (app && app->config) {
 			const int32_t o = AConfiguration_getOrientation(app->config);
 			if (o == ACONFIGURATION_ORIENTATION_PORT) {
-				return NkScreenOrientation::NK_SCREEN_ORIENTATION_PORTRAIT;
+				return NkScreenOrientation::NK_ScreenOrientation_Portrait;
 			}
 			if (o == ACONFIGURATION_ORIENTATION_LAND) {
-				return NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE;
+				return NkScreenOrientation::NK_ScreenOrientation_Landscape;
 			}
 		}
 		if (window.mData.mWidth == 0u || window.mData.mHeight == 0u) {
-			return NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO;
+			return NkScreenOrientation::NK_ScreenOrientation_Auto;
 		}
-		return window.mData.mWidth >= window.mData.mHeight ? NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE
-														   : NkScreenOrientation::NK_SCREEN_ORIENTATION_PORTRAIT;
+		return window.mData.mWidth >= window.mData.mHeight ? NkScreenOrientation::NK_ScreenOrientation_Landscape
+														   : NkScreenOrientation::NK_ScreenOrientation_Portrait;
 	}
 
 	void NkAndroidOnDisplayChanged(NkWindow &window) {
@@ -1219,7 +1219,7 @@ namespace nkentseu {
 				NkWindowOrientationChangedEvent evt(view, deg, window.GetId());
 				NkWESystem::Events().Enqueue_Public(evt, window.GetId());
 				logger.Info("[NKWindow] l'ecran a tourne : {0} degres, {1}", deg,
-							view == NkScreenOrientation::NK_SCREEN_ORIENTATION_PORTRAIT ? "portrait" : "paysage");
+							view == NkScreenOrientation::NK_ScreenOrientation_Portrait ? "portrait" : "paysage");
 			}
 		}
 		// La zone sure : la decoupe change de bord quand l'ecran tourne (avant : lue a la creation seulement).
@@ -1379,9 +1379,9 @@ namespace nkentseu {
 
 		ANativeWindow_acquire(mData.mNativeWindow);
 		// ANativeWindow_setBuffersGeometry(mData.mNativeWindow, 0, 0, WINDOW_FORMAT_RGBA_8888); (avant la surface reduite)
-		NkAndroidSetBuffers(mData.mNativeWindow, 0, 0); // (16/12/2026, nkora-vitesse-10)
+		NkAndroidSetBuffers(mData.mNativeWindow, 0, 0); // (16/12/2026)
 
-		int32 width = 0, height = 0; // (16/12/2026, nkora-vitesse-10) avant : ANativeWindow_getWidth, getHeight
+		int32 width = 0, height = 0; // (16/12/2026) avant : ANativeWindow_getWidth, getHeight
 		NkAndroidWindowSize(mData.mNativeWindow, width, height);
 		mData.mWidth = static_cast<uint32>(width);
 		mData.mHeight = static_cast<uint32>(height);
@@ -1523,10 +1523,10 @@ namespace nkentseu {
 
 	NkVec2u NkWindow::GetSize() const {
 		if (mData.mNativeWindow) {
-			int32 width = 0, height = 0; // (16/12/2026, nkora-vitesse-10) avant : ANativeWindow_getWidth, getHeight
-			NkAndroidWindowSize(mData.mNativeWindow, width, height);
-			const uint32 width = static_cast<uint32>(width);
-			const uint32 height = static_cast<uint32>(height);
+			int32 rawWidth = 0, rawHeight = 0; // (16/12/2026) avant : ANativeWindow_getWidth, getHeight
+			NkAndroidWindowSize(mData.mNativeWindow, rawWidth, rawHeight);
+			const uint32 width = static_cast<uint32>(rawWidth);
+			const uint32 height = static_cast<uint32>(rawHeight);
 
 			// Synchroniser mData et mConfig
 			const_cast<NkWindow *>(this)->mData.mWidth = width;
@@ -1560,7 +1560,7 @@ namespace nkentseu {
 		if (density <= 0) {
 			return 1.0f;
 		}
-		return static_cast<float>(density) / 160.0f * NkSurfaceScale(); // (16/12/2026, nkora-vitesse-10) en pixels de la surface
+		return static_cast<float>(density) / 160.0f * NkSurfaceScale(); // (16/12/2026) en pixels de la surface
 	}
 
 	NkVec2u NkWindow::GetDisplaySize() const {
@@ -1773,18 +1773,18 @@ namespace nkentseu {
 
 	void NkWindow::SetAutoRotateEnabled(bool enabled) {
 		if (enabled) {
-			SetScreenOrientation(NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO);
+			SetScreenOrientation(NkScreenOrientation::NK_ScreenOrientation_Auto);
 			return;
 		}
 
 		NkVec2u size = GetSize();
 		const bool isLandscape = size.x >= size.y;
-		SetScreenOrientation(isLandscape ? NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE
-										 : NkScreenOrientation::NK_SCREEN_ORIENTATION_PORTRAIT);
+		SetScreenOrientation(isLandscape ? NkScreenOrientation::NK_ScreenOrientation_Landscape
+										 : NkScreenOrientation::NK_ScreenOrientation_Portrait);
 	}
 
 	bool NkWindow::IsAutoRotateEnabled() const {
-		return mData.mOrientation == NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO;
+		return mData.mOrientation == NkScreenOrientation::NK_ScreenOrientation_Auto;
 	}
 
 	void NkWindow::SetHideSystemUI(bool hide) {
@@ -1800,9 +1800,9 @@ namespace nkentseu {
 
 	void NkWindow::SetLockOrientation(bool lock) {
 		mConfig.lockOrientation = lock;
-		if (lock && mData.mOrientation == NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO) {
+		if (lock && mData.mOrientation == NkScreenOrientation::NK_ScreenOrientation_Auto) {
 			// Forcer le paysage si verrouillé et en AUTO
-			SetScreenOrientation(NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE);
+			SetScreenOrientation(NkScreenOrientation::NK_ScreenOrientation_Landscape);
 		}
 	}
 
@@ -2094,7 +2094,7 @@ namespace nkentseu {
 	}
 
 	// (14/12/2026, nkora-clavier-2) voir NkAndroidWindow.h
-	// (16/12/2026, nkora-vitesse-10) LA SURFACE REDUITE (NkReducedSurface.h) : voir NkAndroidWindow.h.
+	// (16/12/2026) LA SURFACE REDUITE (NkReducedSurface.h) : voir NkAndroidWindow.h.
 	static int32 sNkRealL = 0; // la taille reelle de la fenetre, en pixels de l'ecran
 	static int32 sNkRealH = 0;
 	static int32 sNkBufferL = 0; // la taille des tampons quand ils sont reduits

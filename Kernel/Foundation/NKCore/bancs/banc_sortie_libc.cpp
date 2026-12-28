@@ -36,7 +36,7 @@ using namespace nkentseu;
 
 namespace {
 
-	const char *kTexte = "le texte de la sortie standard, avec des accents : \xC3\xA9 \xC3\xA8 \xC3\xA0 \xC3\xA7";
+	const char *kText = "le texte de la sortie standard, avec des accents : \xC3\xA9 \xC3\xA8 \xC3\xA0 \xC3\xA7";
 
 	long long Maintenant() {
 		LARGE_INTEGER t;
@@ -44,12 +44,12 @@ namespace {
 		return t.QuadPart;
 	}
 
-	void EcrireMesure(const char *chemin, const char *texte) {
-		HANDLE h = CreateFileA(chemin, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+	void WriteMeasure(const char *path, const char *text) {
+		HANDLE h = CreateFileA(path, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
 		if (h == INVALID_HANDLE_VALUE)
 			return;
-		DWORD ecrit = 0;
-		WriteFile(h, texte, (DWORD)std::strlen(texte), &ecrit, nullptr);
+		DWORD written = 0;
+		WriteFile(h, text, (DWORD)std::strlen(text), &written, nullptr);
 		CloseHandle(h);
 	}
 
@@ -97,10 +97,10 @@ int main(int argc, char **argv) {
 		DWORD nlu = 0;
 		COORD c = {0, 0};
 		ReadConsoleOutputCharacterW(h, lu1, 17, c, &nlu);
-		const wchar_t attendu1[] = L"accents : é è à ç";
+		const wchar_t expected1[] = L"accents : é è à ç";
 		bool juste1 = nlu == 17;
 		for (int i = 0; i < 17 && juste1; ++i)
-			juste1 = lu1[i] == attendu1[i];
+			juste1 = lu1[i] == expected1[i];
 		static wchar_t lu2[2100];
 		c.Y = 1;
 		ReadConsoleOutputCharacterW(h, lu2, 2048, c, &nlu);
@@ -110,30 +110,30 @@ int main(int argc, char **argv) {
 		char mesure[200];
 		NkSnprintf(mesure, sizeof(mesure), "console %s : accents %s, limite de bloc %s (largeur %d, lu U+%04X)\n", mode,
 				   juste1 ? "JUSTES" : "FAUX", juste2 ? "JUSTE" : "FAUX", (int)info.dwSize.X, (unsigned)lu1[10]);
-		EcrireMesure(argv[4], mesure);
+		WriteMeasure(argv[4], mesure);
 		return (juste1 && juste2) ? 0 : 3;
 	}
 
-	char ligne[160];
+	char line[160];
 	const long long t0 = Maintenant();
 	for (long i = 0; i < n; ++i) {
 		if (std::strcmp(op, "fputs") == 0) {
-			NkSnprintf(ligne, sizeof(ligne), "ligne %ld : %s\n", i, kTexte);
+			NkSnprintf(line, sizeof(line), "ligne %ld : %s\n", i, kText);
 			if (nk)
-				NkFputs(ligne, NkStdStream::NK_StdStream_Output);
+				NkFputs(line, NkStdStream::NK_StdStream_Output);
 			else
-				std::fputs(ligne, stdout);
+				std::fputs(line, stdout);
 		} else if (std::strcmp(op, "puts") == 0) {
-			NkSnprintf(ligne, sizeof(ligne), "ligne %ld : %s", i, kTexte);
+			NkSnprintf(line, sizeof(line), "ligne %ld : %s", i, kText);
 			if (nk)
-				NkPuts(ligne);
+				NkPuts(line);
 			else
-				std::puts(ligne);
+				std::puts(line);
 		} else if (std::strcmp(op, "printf") == 0) {
 			if (nk)
-				NkPrintfOutput("ligne %ld : %s\n", i, kTexte);
+				NkPrintfOutput("ligne %ld : %s\n", i, kText);
 			else
-				std::printf("ligne %ld : %s\n", i, kTexte);
+				std::printf("ligne %ld : %s\n", i, kText);
 		} else if (std::strcmp(op, "fputc") == 0) {
 			const int c = (i % 64 == 63) ? '\n' : ('a' + (int)(i % 26));
 			if (nk)
@@ -141,11 +141,11 @@ int main(int argc, char **argv) {
 			else
 				std::fputc(c, stdout);
 		} else if (std::strcmp(op, "fwrite") == 0) {
-			const int l = NkSnprintf(ligne, sizeof(ligne), "ligne %ld : %s\n", i, kTexte);
+			const int l = NkSnprintf(line, sizeof(line), "ligne %ld : %s\n", i, kText);
 			if (nk)
-				NkFwrite(ligne, (usize)l, NkStdStream::NK_StdStream_Output);
+				NkFwrite(line, (usize)l, NkStdStream::NK_StdStream_Output);
 			else
-				std::fwrite(ligne, 1, (size_t)l, stdout);
+				std::fwrite(line, 1, (size_t)l, stdout);
 		}
 	}
 	if (nk)
@@ -159,6 +159,6 @@ int main(int argc, char **argv) {
 	char mesure[160];
 	NkSnprintf(mesure, sizeof(mesure), "%lld %llu\n", (t1 - t0) * 1000000LL / f.QuadPart,
 			   (unsigned long long)NkOutputSystemCallCount(NkStdStream::NK_StdStream_Output));
-	EcrireMesure(argv[4], mesure);
+	WriteMeasure(argv[4], mesure);
 	return 0;
 }

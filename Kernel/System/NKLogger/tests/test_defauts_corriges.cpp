@@ -13,7 +13,7 @@ using namespace nkentseu;
 
 // Initialize() prenait le verrou du registre puis appelait CreateDefaultLogger(), qui appelait Register(), qui reprenait le
 // même verrou (non récursif) : le fil appelant s'interbloquait. Avant la correction cet essai ne rend jamais la main.
-TEST_CASE(NKLoggerRegistry, InitializeRendLaMain) {
+TEST_CASE(NKLoggerRegistry, InitializeReturns) {
 	NkRegistry::Initialize();
 	ASSERT_TRUE(NkRegistry::Instance().GetDefaultLogger().IsValid());
 }
@@ -21,22 +21,22 @@ TEST_CASE(NKLoggerRegistry, InitializeRendLaMain) {
 // NkLogger a des fonctions virtuelles : son destructeur doit l'être aussi, sinon détruire un dérivé par un NkLogger* perd
 // le destructeur du dérivé (comportement indéfini). Avant la correction le drapeau restait faux.
 static bool gDeriveDetruit = false;
-class JournalDeriveEssai : public NkLogger {
+class DerivedLoggerProbe : public NkLogger {
 	public:
-		JournalDeriveEssai() : NkLogger("essai") {}
-		~JournalDeriveEssai() { gDeriveDetruit = true; }
+		DerivedLoggerProbe() : NkLogger("essai") {}
+		~DerivedLoggerProbe() { gDeriveDetruit = true; }
 };
 
-TEST_CASE(NKLoggerLogger, DestructeurVirtuel) {
+TEST_CASE(NKLoggerLogger, VirtualDestructor) {
 	gDeriveDetruit = false;
-	NkLogger *journal = new JournalDeriveEssai();
+	NkLogger *journal = new DerivedLoggerProbe();
 	delete journal;
 	ASSERT_TRUE(gDeriveDetruit);
 }
 
 // Les motifs NK_JSON_PATTERN et NK_DETAILED_PATTERN écrivaient la fonction avec %f, qui est la fraction de microsecondes
 // (la fonction est %F) : le champ "function" contenait un nombre. Avant la correction la fonction était absente de la ligne.
-TEST_CASE(NKLoggerFormatter, MotifJsonEcritLaFonction) {
+TEST_CASE(NKLoggerFormatter, JsonPatternWritesFunction) {
 	NkLogMessage message(NkLogLevel::NK_LogLevel_Info, "x", "serveur.cpp", 42, "TraiterRequete", "essai");
 	message.timestamp = 1705329045123000000ULL;
 	NkLoggerFormatter json(NkLoggerFormatter::NK_JSON_PATTERN);
@@ -47,7 +47,7 @@ TEST_CASE(NKLoggerFormatter, MotifJsonEcritLaFonction) {
 
 // NkDistributingSink : SetPattern() ne touchait que les sinks déjà ajoutés, et AddSink() acceptait le même sink deux fois
 // (chaque message partait en double). Avant la correction : le motif restait celui par défaut et le compte valait 2.
-TEST_CASE(NKLoggerDistributingSink, MotifRetenuEtPasDeDoublon) {
+TEST_CASE(NKLoggerDistributingSink, PatternKeptWithoutDuplicate) {
 	NkDistributingSink distributeur;
 	distributeur.SetPattern("D: %v");
 	auto console = memory::NkMakeShared<NkConsoleSink>();
@@ -59,7 +59,7 @@ TEST_CASE(NKLoggerDistributingSink, MotifRetenuEtPasDeDoublon) {
 
 // Le « Z » des motifs JSON et ISO 8601 annonce de l'UTC : l'heure doit être convertie en UTC (elle restait locale).
 // 1705329045 s = 2024-01-15 14:30:45 UTC. Sans le Z, l'heure reste locale.
-TEST_CASE(NKLoggerFormatter, ZAnnonceDeLUtc) {
+TEST_CASE(NKLoggerFormatter, ZAnnouncesUtc) {
 	NkLogMessage message(NkLogLevel::NK_LogLevel_Info, "x", "serveur.cpp", 42, "F", "essai");
 	message.timestamp = 1705329045123000000ULL;
 	NkLoggerFormatter iso(NkLoggerFormatter::NK_ISO8601_PATTERN);
@@ -70,7 +70,7 @@ TEST_CASE(NKLoggerFormatter, ZAnnonceDeLUtc) {
 
 // LogInternal recopiait le motif du logger dans le formateur de chaque sink avant chaque message : un SetPattern fait sur
 // un sink était écrasé. Maintenant un sink qui a son propre motif le garde ; un sink sans motif propre suit le logger.
-TEST_CASE(NKLoggerLogger, MotifPropreDuSinkRespecte) {
+TEST_CASE(NKLoggerLogger, SinkOwnPatternHonored) {
 	NkLogger journal("essai7");
 	journal.SetPattern("LOGGER: %v");
 	auto propre = memory::NkMakeShared<NkConsoleSink>();

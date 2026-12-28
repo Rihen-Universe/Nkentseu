@@ -67,50 +67,50 @@ namespace nkentseu {
 	 */
 	class NkEnumText {
 		public:
-			static constexpr nk_size CAPACITE = 127;
+			static constexpr nk_size CAPACITY = 127;
 
 			NkEnumText() noexcept {
-				mTexte[0] = '\0';
+				mText[0] = '\0';
 			}
-			NkEnumText(const char *texte) noexcept {
-				mTexte[0] = '\0';
-				Set(texte);
+			NkEnumText(const char *text) noexcept {
+				mText[0] = '\0';
+				Set(text);
 			}
 
 			/** @brief Remplace le contenu. */
-			void Set(const char *texte) noexcept {
-				mLongueur = 0;
-				mTexte[0] = '\0';
-				Append(texte);
+			void Set(const char *text) noexcept {
+				mLength = 0;
+				mText[0] = '\0';
+				Append(text);
 			}
 			/** @brief Ajoute à la fin (tronqué à la capacité). */
-			void Append(const char *texte) noexcept {
-				if (texte == nullptr) {
+			void Append(const char *text) noexcept {
+				if (text == nullptr) {
 					return;
 				}
-				while (*texte != '\0' && mLongueur < CAPACITE) {
-					mTexte[mLongueur++] = *texte++;
+				while (*text != '\0' && mLength < CAPACITY) {
+					mText[mLength++] = *text++;
 				}
-				mTexte[mLongueur] = '\0';
+				mText[mLength] = '\0';
 			}
 			[[nodiscard]] const char *CStr() const noexcept {
-				return mTexte;
+				return mText;
 			}
 			[[nodiscard]] nk_size Length() const noexcept {
-				return mLongueur;
+				return mLength;
 			}
 			[[nodiscard]] bool Empty() const noexcept {
-				return mLongueur == 0;
+				return mLength == 0;
 			}
-			[[nodiscard]] bool operator==(const char *autre) const noexcept {
-				return Egal(mTexte, autre);
+			[[nodiscard]] bool operator==(const char *other) const noexcept {
+				return Equals(mText, other);
 			}
-			[[nodiscard]] bool operator!=(const char *autre) const noexcept {
-				return !Egal(mTexte, autre);
+			[[nodiscard]] bool operator!=(const char *other) const noexcept {
+				return !Equals(mText, other);
 			}
 
 			/** @brief Égalité de deux textes C (nullptr = texte vide). */
-			static bool Egal(const char *a, const char *b) noexcept {
+			static bool Equals(const char *a, const char *b) noexcept {
 				if (a == nullptr) {
 					a = "";
 				}
@@ -124,13 +124,13 @@ namespace nkentseu {
 				return *a == *b;
 			}
 			/** @brief Vrai si `texte` contient `motif` (motif vide : vrai). */
-			static bool Contient(const char *texte, const char *motif) noexcept {
-				if (texte == nullptr || motif == nullptr) {
+			static bool Contains(const char *text, const char *pattern) noexcept {
+				if (text == nullptr || pattern == nullptr) {
 					return false;
 				}
-				for (; *texte != '\0'; ++texte) {
-					const char *t = texte;
-					const char *m = motif;
+				for (; *text != '\0'; ++text) {
+					const char *t = text;
+					const char *m = pattern;
 					while (*m != '\0' && *t == *m) {
 						++t;
 						++m;
@@ -139,12 +139,12 @@ namespace nkentseu {
 						return true;
 					}
 				}
-				return *motif == '\0';
+				return *pattern == '\0';
 			}
 
 		private:
-			char mTexte[CAPACITE + 1];
-			nk_size mLongueur = 0;
+			char mText[CAPACITY + 1];
+			nk_size mLength = 0;
 	};
 
 	// ====================================================================
@@ -575,7 +575,7 @@ namespace nkentseu {
  * @deprecated Préférer NK_STRING_TO_ENUM_SET_CONTENT pour matching exact
  */
 #define NK_STRING_TO_ENUM_ADD_CONTENT(value_e)                                                                         \
-	if (::nkentseu::NkEnumText::Contient(str, #value_e)) {                                                             \
+	if (::nkentseu::NkEnumText::Contains(str, #value_e)) {                                                             \
 		e.value |= static_cast<BASE_TYPE>(value_e);                                                                    \
 	}
 
@@ -587,7 +587,7 @@ namespace nkentseu {
  * @note Utilise l'opérateur == pour comparaison exacte (recommandé)
  */
 #define NK_STRING_TO_ENUM_SET_CONTENT(value_e)                                                                         \
-	if (::nkentseu::NkEnumText::Egal(str, #value_e)) {                                                                 \
+	if (::nkentseu::NkEnumText::Equals(str, #value_e)) {                                                                 \
 		e.value = static_cast<BASE_TYPE>(value_e);                                                                     \
 	}
 

@@ -34,6 +34,7 @@
 #include "NKCore/NkTraits.h"
 #include "NKPlatform/NkCPUFeatures.h"
 #include "NKThreading/NkConditionVariable.h"
+#include "NKThreading/NkCrochetAttente.h" // (25/12/2026) le geste pendant l'attente de Join (chargement Android)
 #include "NKThreading/NkThread.h"
 #include "NKContainers/Sequential/NkVector.h"
 
@@ -277,6 +278,26 @@ namespace nkentseu {
 						mQueue.Pop();
 					}
 					RunInline(task);
+				}
+			}
+
+			// (25/12/2026) Un crochet d'attente posé (NkCrochetAttente.h : le chargement d'une application Android) :
+			// on attend par tranches de 25 ms et on l'appelle entre deux tranches, verrou rendu. Sans crochet : l'attente
+			// d'avant, telle quelle.
+			const NkCrochetAttente crochet = NkGetWaitHook();
+			if (crochet != nullptr) {
+				for (;;) {
+					{
+						NkScopedLockMutex lock(mMutex);
+						if (mQueue.Empty() && mActiveWorkers == 0u) {
+							return;
+						}
+						(void)mIdle.WaitFor(lock, 25u);
+						if (mQueue.Empty() && mActiveWorkers == 0u) {
+							return;
+						}
+					}
+					crochet();
 				}
 			}
 

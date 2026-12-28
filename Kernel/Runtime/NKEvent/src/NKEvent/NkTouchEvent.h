@@ -2,7 +2,7 @@
 // NKEvent/NkTouchEvent.h
 // Hiérarchie complète des événements tactiles et gestes multi-touch.
 //
-// Catégorie : NK_CAT_TOUCH
+// Catégorie : NK_EventCategory_Touch
 //
 // Architecture :
 //   - NkTouchPhase         : phase d'un contact individuel (began, moved, ended...)
@@ -66,12 +66,12 @@ namespace nkentseu {
 	/// @brief Représente la phase actuelle d'un contact tactile individuel
 	/// @note Utilisé par NkTouchPoint pour décrire l'état de chaque doigt
 	enum class NkTouchPhase : uint32 {
-		NK_TOUCH_PHASE_BEGAN = 0,  ///< Contact initial : doigt posé sur l'écran
-		NK_TOUCH_PHASE_MOVED,	   ///< Contact en mouvement : doigt glisse sur l'écran
-		NK_TOUCH_PHASE_STATIONARY, ///< Contact stable : doigt posé mais immobile
-		NK_TOUCH_PHASE_ENDED,	   ///< Contact terminé : doigt retiré de l'écran
-		NK_TOUCH_PHASE_CANCELLED,  ///< Contact annulé : système a interrompu le suivi
-		NK_TOUCH_PHASE_MAX		   ///< Sentinelle : nombre de valeurs valides (pour validation)
+		NK_TouchPhase_Began = 0,  ///< Contact initial : doigt posé sur l'écran
+		NK_TouchPhase_Moved,	   ///< Contact en mouvement : doigt glisse sur l'écran
+		NK_TouchPhase_Stationary, ///< Contact stable : doigt posé mais immobile
+		NK_TouchPhase_Ended,	   ///< Contact terminé : doigt retiré de l'écran
+		NK_TouchPhase_Cancelled,  ///< Contact annulé : système a interrompu le suivi
+		NK_TouchPhase_Max		   ///< Sentinelle : nombre de valeurs valides (pour validation)
 	};
 
 	// =====================================================================
@@ -81,11 +81,11 @@ namespace nkentseu {
 	/// @brief Représente la direction détectée pour un geste de balayage (swipe)
 	/// @note Utilisé par NkGestureSwipeEvent pour indiquer le sens du geste
 	enum class NkSwipeDirection : uint32 {
-		NK_SWIPE_NONE = 0, ///< Aucune direction détectée (valeur par défaut)
-		NK_SWIPE_LEFT,	   ///< Balayage vers la gauche (→ à ←)
-		NK_SWIPE_RIGHT,	   ///< Balayage vers la droite (← à →)
-		NK_SWIPE_UP,	   ///< Balayage vers le haut (↓ à ↑)
-		NK_SWIPE_DOWN	   ///< Balayage vers le bas (↑ à ↓)
+		NK_SwipeDirection_None = 0, ///< Aucune direction détectée (valeur par défaut)
+		NK_SwipeDirection_Left,	   ///< Balayage vers la gauche (→ à ←)
+		NK_SwipeDirection_Right,	   ///< Balayage vers la droite (← à →)
+		NK_SwipeDirection_Up,	   ///< Balayage vers le haut (↓ à ↑)
+		NK_SwipeDirection_Down	   ///< Balayage vers le bas (↑ à ↓)
 	};
 
 	/// @brief Convertit une valeur NkSwipeDirection en chaîne lisible pour le débogage
@@ -94,15 +94,15 @@ namespace nkentseu {
 	/// @note Fonction noexcept pour usage dans les contextes critiques
 	inline const char *NkSwipeDirectionToString(NkSwipeDirection d) noexcept {
 		switch (d) {
-			case NkSwipeDirection::NK_SWIPE_LEFT:
+			case NkSwipeDirection::NK_SwipeDirection_Left:
 				return "LEFT";
-			case NkSwipeDirection::NK_SWIPE_RIGHT:
+			case NkSwipeDirection::NK_SwipeDirection_Right:
 				return "RIGHT";
-			case NkSwipeDirection::NK_SWIPE_UP:
+			case NkSwipeDirection::NK_SwipeDirection_Up:
 				return "UP";
-			case NkSwipeDirection::NK_SWIPE_DOWN:
+			case NkSwipeDirection::NK_SwipeDirection_Down:
 				return "DOWN";
-			case NkSwipeDirection::NK_SWIPE_NONE:
+			case NkSwipeDirection::NK_SwipeDirection_None:
 			default:
 				return "NONE";
 		}
@@ -143,7 +143,7 @@ namespace nkentseu {
 	 */
 	struct NKENTSEU_EVENT_CLASS_EXPORT NkTouchPoint {
 			uint64 id = 0; ///< Identifiant unique du contact (stable pendant la durée du touch)
-			NkTouchPhase phase = NkTouchPhase::NK_TOUCH_PHASE_BEGAN; ///< Phase actuelle du contact
+			NkTouchPhase phase = NkTouchPhase::NK_TouchPhase_Began; ///< Phase actuelle du contact
 
 			// Coordonnées dans l'espace client de la fenêtre (pixels physiques)
 			float clientX = 0.f; ///< Position horizontale relative à la zone client
@@ -177,8 +177,8 @@ namespace nkentseu {
 			/// @return true pour les phases BEGAN, MOVED, ou STATIONARY
 			/// @note false pour ENDED ou CANCELLED (contact terminé)
 			NKENTSEU_EVENT_API_INLINE bool IsActive() const {
-				return (phase == NkTouchPhase::NK_TOUCH_PHASE_BEGAN) || (phase == NkTouchPhase::NK_TOUCH_PHASE_MOVED) ||
-					   (phase == NkTouchPhase::NK_TOUCH_PHASE_STATIONARY);
+				return (phase == NkTouchPhase::NK_TouchPhase_Began) || (phase == NkTouchPhase::NK_TouchPhase_Moved) ||
+					   (phase == NkTouchPhase::NK_TouchPhase_Stationary);
 			}
 	};
 
@@ -189,7 +189,7 @@ namespace nkentseu {
 	/**
 	 * @brief Classe de base polymorphe pour tous les événements tactiles
 	 *
-	 * Catégorie associée : NK_CAT_TOUCH
+	 * Catégorie associée : NK_EventCategory_Touch
 	 *
 	 * Cette classe gère le support multi-touch en agrégeant jusqu'à
 	 * NK_MAX_TOUCH_POINTS contacts simultanés et en calculant des
@@ -206,7 +206,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkTouchEvent : public NkEvent {
 		public:
 			/// @brief Implémente le filtrage par catégorie TOUCH pour tous les dérivés
-			NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_CAT_TOUCH)
+			NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_EventCategory_Touch)
 
 			/// @brief Retourne le nombre de points de contact dans cet événement
 			/// @return uint32 représentant le count de touches (0 à NK_MAX_TOUCH_POINTS)
@@ -280,7 +280,7 @@ namespace nkentseu {
 	 * Cet événement marque le début d'une interaction tactile :
 	 *   - Un doigt ou stylet touche l'écran pour la première fois
 	 *   - Plusieurs doigts peuvent être posés simultanément (multi-touch)
-	 *   - La phase de chaque contact est NK_TOUCH_PHASE_BEGAN
+	 *   - La phase de chaque contact est NK_TouchPhase_Began
 	 *
 	 * @note Les handlers peuvent utiliser cet événement pour :
 	 *       - Initialiser un geste (début de drag, start de pinch...)
@@ -293,7 +293,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkTouchBeginEvent final : public NkTouchEvent {
 		public:
 			/// @brief Associe le type d'événement NK_TOUCH_BEGIN à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_TOUCH_BEGIN)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Touch_Begin)
 
 			/**
 			 * @brief Constructeur avec tableau de points de contact
@@ -329,7 +329,7 @@ namespace nkentseu {
 	 * Cet événement transporte les nouvelles positions et les deltas de mouvement :
 	 *   - clientX/clientY : positions absolues actuelles dans la zone client
 	 *   - deltaX/deltaY : déplacement relatif depuis l'événement précédent
-	 *   - phase : NK_TOUCH_PHASE_MOVED pour tous les contacts dans cet événement
+	 *   - phase : NK_TouchPhase_Moved pour tous les contacts dans cet événement
 	 *
 	 * @note Les handlers peuvent utiliser cet événement pour :
 	 *       - Implémenter le drag-and-drop (suivi de position)
@@ -343,7 +343,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkTouchMoveEvent final : public NkTouchEvent {
 		public:
 			/// @brief Associe le type d'événement NK_TOUCH_MOVE à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_TOUCH_MOVE)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Touch_Move)
 
 			/**
 			 * @brief Constructeur avec tableau de points de contact mis à jour
@@ -377,7 +377,7 @@ namespace nkentseu {
 	 *
 	 * Cet événement marque la fin d'une interaction tactile :
 	 *   - Un doigt ou stylet quitte la surface de l'écran
-	 *   - La phase de chaque contact est NK_TOUCH_PHASE_ENDED
+	 *   - La phase de chaque contact est NK_TouchPhase_Ended
 	 *   - Les positions rapportées sont les dernières avant le retrait
 	 *
 	 * @note Les handlers peuvent utiliser cet événement pour :
@@ -391,7 +391,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkTouchEndEvent final : public NkTouchEvent {
 		public:
 			/// @brief Associe le type d'événement NK_TOUCH_END à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_TOUCH_END)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Touch_End)
 
 			/**
 			 * @brief Constructeur avec tableau de points de contact terminés
@@ -432,13 +432,13 @@ namespace nkentseu {
 	 *       que l'interaction n'a pas pu se terminer proprement. Les handlers
 	 *       doivent nettoyer l'état sans considérer le geste comme complété.
 	 *
-	 * @note La phase de chaque contact est NK_TOUCH_PHASE_CANCELLED.
+	 * @note La phase de chaque contact est NK_TouchPhase_Cancelled.
 	 *       Les positions rapportées sont les dernières connues avant l'annulation.
 	 */
 	class NKENTSEU_EVENT_CLASS_EXPORT NkTouchCancelEvent final : public NkTouchEvent {
 		public:
 			/// @brief Associe le type d'événement NK_TOUCH_CANCEL à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_TOUCH_CANCEL)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Touch_Cancel)
 
 			/**
 			 * @brief Constructeur avec tableau de points de contact annulés
@@ -488,7 +488,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkGesturePinchEvent final : public NkEvent {
 		public:
 			/// @brief Associe le type d'événement NK_GESTURE_PINCH à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_GESTURE_PINCH)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Gesture_Pinch)
 
 			/**
 			 * @brief Constructeur avec paramètres de zoom
@@ -582,7 +582,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkGestureRotateEvent final : public NkEvent {
 		public:
 			/// @brief Associe le type d'événement NK_GESTURE_ROTATE à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_GESTURE_ROTATE)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Gesture_Rotate)
 
 			/**
 			 * @brief Constructeur avec paramètres de rotation
@@ -655,7 +655,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkGesturePanEvent final : public NkEvent {
 		public:
 			/// @brief Associe le type d'événement NK_GESTURE_PAN à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_GESTURE_PAN)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Gesture_Pan)
 
 			/**
 			 * @brief Constructeur avec paramètres de déplacement
@@ -747,7 +747,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkGestureSwipeEvent final : public NkEvent {
 		public:
 			/// @brief Associe le type d'événement NK_GESTURE_SWIPE à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_GESTURE_SWIPE)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Gesture_Swipe)
 
 			/**
 			 * @brief Constructeur avec paramètres de swipe
@@ -792,27 +792,27 @@ namespace nkentseu {
 			}
 
 			/// @brief Indique si le swipe est vers la gauche
-			/// @return true si GetDirection() == NK_SWIPE_LEFT
+			/// @return true si GetDirection() == NK_SwipeDirection_Left
 			NKENTSEU_EVENT_API_INLINE bool IsLeft() const noexcept {
-				return mDirection == NkSwipeDirection::NK_SWIPE_LEFT;
+				return mDirection == NkSwipeDirection::NK_SwipeDirection_Left;
 			}
 
 			/// @brief Indique si le swipe est vers la droite
-			/// @return true si GetDirection() == NK_SWIPE_RIGHT
+			/// @return true si GetDirection() == NK_SwipeDirection_Right
 			NKENTSEU_EVENT_API_INLINE bool IsRight() const noexcept {
-				return mDirection == NkSwipeDirection::NK_SWIPE_RIGHT;
+				return mDirection == NkSwipeDirection::NK_SwipeDirection_Right;
 			}
 
 			/// @brief Indique si le swipe est vers le haut
-			/// @return true si GetDirection() == NK_SWIPE_UP
+			/// @return true si GetDirection() == NK_SwipeDirection_Up
 			NKENTSEU_EVENT_API_INLINE bool IsUp() const noexcept {
-				return mDirection == NkSwipeDirection::NK_SWIPE_UP;
+				return mDirection == NkSwipeDirection::NK_SwipeDirection_Up;
 			}
 
 			/// @brief Indique si le swipe est vers le bas
-			/// @return true si GetDirection() == NK_SWIPE_DOWN
+			/// @return true si GetDirection() == NK_SwipeDirection_Down
 			NKENTSEU_EVENT_API_INLINE bool IsDown() const noexcept {
-				return mDirection == NkSwipeDirection::NK_SWIPE_DOWN;
+				return mDirection == NkSwipeDirection::NK_SwipeDirection_Down;
 			}
 
 		private:
@@ -846,7 +846,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkGestureTapEvent final : public NkEvent {
 		public:
 			/// @brief Associe le type d'événement NK_GESTURE_TAP à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_GESTURE_TAP)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Gesture_Tap)
 
 			/**
 			 * @brief Constructeur avec paramètres de tap
@@ -935,7 +935,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkGestureLongPressEvent final : public NkEvent {
 		public:
 			/// @brief Associe le type d'événement NK_GESTURE_LONG_PRESS à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_GESTURE_LONG_PRESS)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Gesture_Long_Press)
 
 			/**
 			 * @brief Constructeur avec paramètres d'appui long

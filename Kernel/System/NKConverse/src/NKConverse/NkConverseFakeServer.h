@@ -418,10 +418,10 @@ namespace nkentseu::converse {
 				return false;
 			}
 			/// (24/12/2026) Vrai si la conversation de `nom` doit etre refusee en 429 ; en consomme une.
-			bool LimitReached(const NkString &nom) {
+			bool LimitReached(const NkString &name) {
 				threading::NkLockGuard g(mLock);
 				for (nkentseu::usize i = 0; i < models.Size(); ++i)
-					if (models[i].name == nom && models[i].limit != 0u) {
+					if (models[i].name == name && models[i].limit != 0u) {
 						if (models[i].limit != 0xFFFFFFFFu)
 							--models[i].limit;
 						return true;

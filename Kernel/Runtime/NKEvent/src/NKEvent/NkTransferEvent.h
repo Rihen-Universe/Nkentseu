@@ -2,7 +2,7 @@
 // NKEvent/NkTransferEvent.h
 // Hiérarchie des événements de transfert de données et de fichiers.
 //
-// Catégorie : NK_CAT_TRANSFER
+// Catégorie : NK_EventCategory_Transfer
 //
 // Architecture :
 //   - NkTransferDirection  : sens du transfert (envoi vs réception)
@@ -67,8 +67,8 @@ namespace nkentseu {
 	/// @brief Représente la direction d'un transfert de données
 	/// @note Utilisé pour distinguer upload (envoi) et download (réception)
 	enum class NkTransferDirection : uint32 {
-		NK_TRANSFER_SEND = 0,	///< Envoi de données (upload, write, export)
-		NK_TRANSFER_RECEIVE = 1 ///< Réception de données (download, read, import)
+		NK_TransferDirection_Send = 0,	///< Envoi de données (upload, write, export)
+		NK_TransferDirection_Receive = 1 ///< Réception de données (download, read, import)
 	};
 
 	// =====================================================================
@@ -78,15 +78,15 @@ namespace nkentseu {
 	/// @brief Représente le protocole ou canal utilisé pour un transfert
 	/// @note Permet d'adapter le comportement selon le type de connexion
 	enum class NkTransferProtocol : uint32 {
-		NK_TRANSFER_PROTO_UNKNOWN = 0, ///< Protocole non identifié ou non supporté
-		NK_TRANSFER_PROTO_FILE,		   ///< Fichier local (copie, déplacement, I/O direct)
-		NK_TRANSFER_PROTO_HTTP,		   ///< HTTP/HTTPS (web, API REST, téléchargement)
-		NK_TRANSFER_PROTO_FTP,		   ///< FTP/FTPS (transfert de fichiers legacy)
-		NK_TRANSFER_PROTO_BLUETOOTH,   ///< Bluetooth (pairing, transfert sans fil courte portée)
-		NK_TRANSFER_PROTO_USB,		   ///< USB (mass storage, MTP, ADB, connexion filaire)
-		NK_TRANSFER_PROTO_IPC,		   ///< IPC (pipe, socket locale, communication inter-processus)
-		NK_TRANSFER_PROTO_CUSTOM,	   ///< Canal défini par l'application (extension personnalisée)
-		NK_TRANSFER_PROTO_MAX		   ///< Sentinelle : nombre de valeurs valides (pour validation)
+		NK_TransferProtocol_Unknown = 0, ///< Protocole non identifié ou non supporté
+		NK_TransferProtocol_File,		   ///< Fichier local (copie, déplacement, I/O direct)
+		NK_TransferProtocol_HTTP,		   ///< HTTP/HTTPS (web, API REST, téléchargement)
+		NK_TransferProtocol_Ftp,		   ///< FTP/FTPS (transfert de fichiers legacy)
+		NK_TransferProtocol_Bluetooth,   ///< Bluetooth (pairing, transfert sans fil courte portée)
+		NK_TransferProtocol_USB,		   ///< USB (mass storage, MTP, ADB, connexion filaire)
+		NK_TransferProtocol_Ipc,		   ///< IPC (pipe, socket locale, communication inter-processus)
+		NK_TransferProtocol_Custom,	   ///< Canal défini par l'application (extension personnalisée)
+		NK_TransferProtocol_Max		   ///< Sentinelle : nombre de valeurs valides (pour validation)
 	};
 
 	/// @brief Convertit une valeur NkTransferProtocol en chaîne lisible pour le débogage
@@ -95,21 +95,21 @@ namespace nkentseu {
 	/// @note Fonction noexcept pour usage dans les contextes critiques
 	inline const char *NkTransferProtocolToString(NkTransferProtocol p) noexcept {
 		switch (p) {
-			case NkTransferProtocol::NK_TRANSFER_PROTO_FILE:
+			case NkTransferProtocol::NK_TransferProtocol_File:
 				return "FILE";
-			case NkTransferProtocol::NK_TRANSFER_PROTO_HTTP:
+			case NkTransferProtocol::NK_TransferProtocol_HTTP:
 				return "HTTP";
-			case NkTransferProtocol::NK_TRANSFER_PROTO_FTP:
+			case NkTransferProtocol::NK_TransferProtocol_Ftp:
 				return "FTP";
-			case NkTransferProtocol::NK_TRANSFER_PROTO_BLUETOOTH:
+			case NkTransferProtocol::NK_TransferProtocol_Bluetooth:
 				return "BT";
-			case NkTransferProtocol::NK_TRANSFER_PROTO_USB:
+			case NkTransferProtocol::NK_TransferProtocol_USB:
 				return "USB";
-			case NkTransferProtocol::NK_TRANSFER_PROTO_IPC:
+			case NkTransferProtocol::NK_TransferProtocol_Ipc:
 				return "IPC";
-			case NkTransferProtocol::NK_TRANSFER_PROTO_CUSTOM:
+			case NkTransferProtocol::NK_TransferProtocol_Custom:
 				return "CUSTOM";
-			case NkTransferProtocol::NK_TRANSFER_PROTO_UNKNOWN:
+			case NkTransferProtocol::NK_TransferProtocol_Unknown:
 			default:
 				return "UNKNOWN";
 		}
@@ -122,13 +122,13 @@ namespace nkentseu {
 	/// @brief Représente le résultat final d'un transfert de données
 	/// @note Utilisé par NkTransferErrorEvent pour catégoriser les échecs
 	enum class NkTransferStatus : uint32 {
-		NK_TRANSFER_STATUS_SUCCESS = 0, ///< Transfert terminé avec succès
-		NK_TRANSFER_STATUS_ERROR,		///< Erreur générique (réseau, I/O, système)
-		NK_TRANSFER_STATUS_TIMEOUT,		///< Délai d'attente dépassé (timeout)
-		NK_TRANSFER_STATUS_DENIED,		///< Accès refusé (permissions, authentification)
-		NK_TRANSFER_STATUS_CORRUPTED,	///< Données corrompues (checksum/CRC invalide)
-		NK_TRANSFER_STATUS_CANCELLED,	///< Annulation volontaire par l'utilisateur ou l'application
-		NK_TRANSFER_STATUS_MAX			///< Sentinelle : nombre de valeurs valides (pour validation)
+		NK_TransferStatus_Success = 0, ///< Transfert terminé avec succès
+		NK_TransferStatus_Error,		///< Erreur générique (réseau, I/O, système)
+		NK_TransferStatus_Timeout,		///< Délai d'attente dépassé (timeout)
+		NK_TransferStatus_Denied,		///< Accès refusé (permissions, authentification)
+		NK_TransferStatus_Corrupted,	///< Données corrompues (checksum/CRC invalide)
+		NK_TransferStatus_Cancelled,	///< Annulation volontaire par l'utilisateur ou l'application
+		NK_TransferStatus_Max			///< Sentinelle : nombre de valeurs valides (pour validation)
 	};
 
 	/// @brief Convertit une valeur NkTransferStatus en chaîne lisible pour le débogage
@@ -137,19 +137,19 @@ namespace nkentseu {
 	/// @note Fonction noexcept pour usage dans les contextes critiques
 	inline const char *NkTransferStatusToString(NkTransferStatus s) noexcept {
 		switch (s) {
-			case NkTransferStatus::NK_TRANSFER_STATUS_SUCCESS:
+			case NkTransferStatus::NK_TransferStatus_Success:
 				return "SUCCESS";
-			case NkTransferStatus::NK_TRANSFER_STATUS_ERROR:
+			case NkTransferStatus::NK_TransferStatus_Error:
 				return "ERROR";
-			case NkTransferStatus::NK_TRANSFER_STATUS_TIMEOUT:
+			case NkTransferStatus::NK_TransferStatus_Timeout:
 				return "TIMEOUT";
-			case NkTransferStatus::NK_TRANSFER_STATUS_DENIED:
+			case NkTransferStatus::NK_TransferStatus_Denied:
 				return "DENIED";
-			case NkTransferStatus::NK_TRANSFER_STATUS_CORRUPTED:
+			case NkTransferStatus::NK_TransferStatus_Corrupted:
 				return "CORRUPTED";
-			case NkTransferStatus::NK_TRANSFER_STATUS_CANCELLED:
+			case NkTransferStatus::NK_TransferStatus_Cancelled:
 				return "CANCELLED";
-			case NkTransferStatus::NK_TRANSFER_STATUS_MAX:
+			case NkTransferStatus::NK_TransferStatus_Max:
 			default:
 				return "UNKNOWN";
 		}
@@ -162,7 +162,7 @@ namespace nkentseu {
 	/**
 	 * @brief Classe de base polymorphe pour tous les événements de transfert de données
 	 *
-	 * Catégorie associée : NK_CAT_TRANSFER
+	 * Catégorie associée : NK_EventCategory_Transfer
 	 *
 	 * Cette classe sert de point d'ancrage commun pour tous les événements
 	 * liés au cycle de vie d'un transfert : début, progression, complétion, erreur.
@@ -177,7 +177,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkTransferEvent : public NkEvent {
 		public:
 			/// @brief Implémente le filtrage par catégorie TRANSFER pour tous les dérivés
-			NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_CAT_TRANSFER)
+			NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_EventCategory_Transfer)
 
 			/// @brief Retourne l'identifiant unique du transfert associé
 			/// @return uint64 représentant l'ID du transfert (généré par TransferManager)
@@ -220,7 +220,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkTransferBeginEvent final : public NkTransferEvent {
 		public:
 			/// @brief Associe le type d'événement NK_TRANSFER à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_TRANSFER)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Transfer)
 
 			/**
 			 * @brief Constructeur avec métadonnées complètes du transfert
@@ -233,8 +233,8 @@ namespace nkentseu {
 			 */
 			NKENTSEU_EVENT_API
 			NkTransferBeginEvent(uint64 transferId, NkString name, uint64 totalBytes = 0,
-								 NkTransferDirection direction = NkTransferDirection::NK_TRANSFER_RECEIVE,
-								 NkTransferProtocol protocol = NkTransferProtocol::NK_TRANSFER_PROTO_UNKNOWN,
+								 NkTransferDirection direction = NkTransferDirection::NK_TransferDirection_Receive,
+								 NkTransferProtocol protocol = NkTransferProtocol::NK_TransferProtocol_Unknown,
 								 uint64 windowId = 0)
 				: NkTransferEvent(transferId, windowId), mName(traits::NkMove(name)), mTotalBytes(totalBytes),
 				  mDirection(direction), mProtocol(protocol) {
@@ -279,15 +279,15 @@ namespace nkentseu {
 			}
 
 			/// @brief Indique si le transfert est un envoi (upload)
-			/// @return true si GetDirection() == NK_TRANSFER_SEND
+			/// @return true si GetDirection() == NK_TransferDirection_Send
 			NKENTSEU_EVENT_API_INLINE bool IsSend() const noexcept {
-				return mDirection == NkTransferDirection::NK_TRANSFER_SEND;
+				return mDirection == NkTransferDirection::NK_TransferDirection_Send;
 			}
 
 			/// @brief Indique si le transfert est une réception (download)
-			/// @return true si GetDirection() == NK_TRANSFER_RECEIVE
+			/// @return true si GetDirection() == NK_TransferDirection_Receive
 			NKENTSEU_EVENT_API_INLINE bool IsReceive() const noexcept {
-				return mDirection == NkTransferDirection::NK_TRANSFER_RECEIVE;
+				return mDirection == NkTransferDirection::NK_TransferDirection_Receive;
 			}
 
 			/// @brief Indique si la taille totale du transfert est connue
@@ -327,7 +327,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkTransferProgressEvent final : public NkTransferEvent {
 		public:
 			/// @brief Associe le type d'événement NK_TRANSFER à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_TRANSFER)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Transfer)
 
 			/**
 			 * @brief Constructeur avec données de progression
@@ -421,7 +421,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkTransferCompleteEvent final : public NkTransferEvent {
 		public:
 			/// @brief Associe le type d'événement NK_TRANSFER à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_TRANSFER)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Transfer)
 
 			/**
 			 * @brief Constructeur avec métriques de complétion
@@ -509,7 +509,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkTransferErrorEvent final : public NkTransferEvent {
 		public:
 			/// @brief Associe le type d'événement NK_TRANSFER à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_TRANSFER)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Transfer)
 
 			/**
 			 * @brief Constructeur avec informations d'erreur
@@ -587,7 +587,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkTransferCancelledEvent final : public NkTransferEvent {
 		public:
 			/// @brief Associe le type d'événement NK_TRANSFER à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_TRANSFER)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Transfer)
 
 			/**
 			 * @brief Constructeur avec progrès au moment de l'annulation
@@ -651,7 +651,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkTransferDataEvent final : public NkTransferEvent {
 		public:
 			/// @brief Associe le type d'événement NK_TRANSFER à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_TRANSFER)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Transfer)
 
 			/**
 			 * @brief Constructeur avec paquet de données et métadonnées
@@ -805,8 +805,8 @@ namespace nkentseu {
 
 			// Stratégie de reprise selon le type d'erreur
 			switch (event.GetStatus()) {
-				case NkTransferStatus::NK_TRANSFER_STATUS_TIMEOUT:
-				case NkTransferStatus::NK_TRANSFER_STATUS_ERROR:
+				case NkTransferStatus::NK_TransferStatus_Timeout:
+				case NkTransferStatus::NK_TransferStatus_Error:
 					// Erreurs transitoires : tentative de reprise
 					if (mRetryCount < MAX_RETRIES) {
 						mRetryCount++;
@@ -819,14 +819,14 @@ namespace nkentseu {
 					}
 					break;
 
-				case NkTransferStatus::NK_TRANSFER_STATUS_DENIED:
+				case NkTransferStatus::NK_TransferStatus_Denied:
 					// Erreur d'authentification : demander à l'utilisateur
 					ShowAuthDialog([this, &event]() {
 						RetryTransfer(event.GetTransferId(), 0);  // Reprendre depuis le début
 					});
 					break;
 
-				case NkTransferStatus::NK_TRANSFER_STATUS_CORRUPTED:
+				case NkTransferStatus::NK_TransferStatus_Corrupted:
 					// Données corrompues : impossible de reprendre, échec définitif
 					ShowError("Data corruption detected. Transfer aborted.");
 					CleanupPartialData(event.GetTransferId());
@@ -1051,7 +1051,7 @@ namespace nkentseu {
 			Analytics::Log(logEntry);
 
 			// Alerting si erreur critique
-			if (event.GetStatus() == NkTransferStatus::NK_TRANSFER_STATUS_CORRUPTED) {
+			if (event.GetStatus() == NkTransferStatus::NK_TransferStatus_Corrupted) {
 				Monitoring::Alert("Data corruption in transfer {}", event.GetTransferId());
 			}
 		}
@@ -1094,7 +1094,7 @@ namespace nkentseu {
 
 	6. EXTENSIBILITÉ :
 	   - Pour ajouter un nouvel événement de transfert :
-		 a) Dériver de NkTransferEvent (hérite automatiquement de NK_CAT_TRANSFER)
+		 a) Dériver de NkTransferEvent (hérite automatiquement de NK_EventCategory_Transfer)
 		 b) Utiliser NK_EVENT_TYPE_FLAGS avec un nouveau type dans NkEventType
 		 c) Implémenter Clone() et ToString() pour cohérence avec l'infrastructure
 		 d) Documenter le cas d'usage et l'ordre d'émission attendu dans le cycle de vie

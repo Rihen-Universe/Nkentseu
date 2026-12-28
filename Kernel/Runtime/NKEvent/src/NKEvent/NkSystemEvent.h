@@ -2,7 +2,7 @@
 // NKEvent/NkSystemEvent.h
 // Hiérarchie des événements système de bas niveau.
 //
-// Catégorie : NK_CAT_SYSTEM
+// Catégorie : NK_EventCategory_System
 //
 // Architecture :
 //   - NkPowerState         : état du système d'alimentation (batterie, veille...)
@@ -55,16 +55,16 @@ namespace nkentseu {
 	/// @brief Représente les différents états possibles du système d'alimentation
 	/// @note Utilisé par NkSystemPowerEvent pour notifier les transitions d'énergie
 	enum class NkPowerState : uint32 {
-		NK_POWER_NORMAL = 0,	   ///< Fonctionnement normal sur secteur ou batterie suffisante
-		NK_POWER_LOW_BATTERY,	   ///< Batterie faible : avertissement utilisateur recommandé
-		NK_POWER_CRITICAL_BATTERY, ///< Batterie critique (< 5%) : sauvegarde urgente requise
-		NK_POWER_PLUGGED_IN,	   ///< Alimentation secteur connectée : mode performance possible
-		NK_POWER_UNPLUGGED,		   ///< Passage sur batterie : activer les économies d'énergie
-		NK_POWER_SUSPEND,		   ///< Mise en veille imminente : sauvegarder l'état volatile
-		NK_POWER_RESUME,		   ///< Réveil de veille : restaurer l'état et les ressources
-		NK_POWER_HIBERNATE,		   ///< Hibernation imminente : persister l'état sur disque
-		NK_POWER_SHUTDOWN,		   ///< Arrêt système imminent : fermeture gracieuse obligatoire
-		NK_POWER_MAX			   ///< Sentinelle : nombre de valeurs valides (pour validation)
+		NK_PowerState_Normal = 0,	   ///< Fonctionnement normal sur secteur ou batterie suffisante
+		NK_PowerState_Low_Battery,	   ///< Batterie faible : avertissement utilisateur recommandé
+		NK_PowerState_Critical_Battery, ///< Batterie critique (< 5%) : sauvegarde urgente requise
+		NK_PowerState_Plugged_In,	   ///< Alimentation secteur connectée : mode performance possible
+		NK_PowerState_Unplugged,		   ///< Passage sur batterie : activer les économies d'énergie
+		NK_PowerState_Suspend,		   ///< Mise en veille imminente : sauvegarder l'état volatile
+		NK_PowerState_Resume,		   ///< Réveil de veille : restaurer l'état et les ressources
+		NK_PowerState_Hibernate,		   ///< Hibernation imminente : persister l'état sur disque
+		NK_PowerState_Shutdown,		   ///< Arrêt système imminent : fermeture gracieuse obligatoire
+		NK_PowerState_Max			   ///< Sentinelle : nombre de valeurs valides (pour validation)
 	};
 
 	/// @brief Convertit une valeur NkPowerState en chaîne lisible pour le débogage
@@ -73,23 +73,23 @@ namespace nkentseu {
 	/// @note Fonction noexcept pour usage dans les contextes critiques
 	inline const char *NkPowerStateToString(NkPowerState s) noexcept {
 		switch (s) {
-			case NkPowerState::NK_POWER_NORMAL:
+			case NkPowerState::NK_PowerState_Normal:
 				return "NORMAL";
-			case NkPowerState::NK_POWER_LOW_BATTERY:
+			case NkPowerState::NK_PowerState_Low_Battery:
 				return "LOW_BATTERY";
-			case NkPowerState::NK_POWER_CRITICAL_BATTERY:
+			case NkPowerState::NK_PowerState_Critical_Battery:
 				return "CRITICAL_BATTERY";
-			case NkPowerState::NK_POWER_PLUGGED_IN:
+			case NkPowerState::NK_PowerState_Plugged_In:
 				return "PLUGGED_IN";
-			case NkPowerState::NK_POWER_UNPLUGGED:
+			case NkPowerState::NK_PowerState_Unplugged:
 				return "UNPLUGGED";
-			case NkPowerState::NK_POWER_SUSPEND:
+			case NkPowerState::NK_PowerState_Suspend:
 				return "SUSPEND";
-			case NkPowerState::NK_POWER_RESUME:
+			case NkPowerState::NK_PowerState_Resume:
 				return "RESUME";
-			case NkPowerState::NK_POWER_HIBERNATE:
+			case NkPowerState::NK_PowerState_Hibernate:
 				return "HIBERNATE";
-			case NkPowerState::NK_POWER_SHUTDOWN:
+			case NkPowerState::NK_PowerState_Shutdown:
 				return "SHUTDOWN";
 			default:
 				return "UNKNOWN";
@@ -103,13 +103,13 @@ namespace nkentseu {
 	/// @brief Représente les différents types de modifications de configuration d'affichage
 	/// @note Utilisé par NkSystemDisplayEvent pour identifier la nature du changement
 	enum class NkDisplayChange : uint32 {
-		NK_DISPLAY_ADDED = 0,			///< Nouveau moniteur connecté (hotplug)
-		NK_DISPLAY_REMOVED,				///< Moniteur déconnecté (hot-unplug)
-		NK_DISPLAY_RESOLUTION_CHANGED,	///< Résolution ou fréquence de rafraîchissement modifiée
-		NK_DISPLAY_ORIENTATION_CHANGED, ///< Orientation changée (portrait ↔ paysage)
-		NK_DISPLAY_DPI_CHANGED,			///< Facteur d'échelle DPI modifié (multi-écran)
-		NK_DISPLAY_PRIMARY_CHANGED,		///< Moniteur principal changé (taskbar, menu démarrer...)
-		NK_DISPLAY_MAX					///< Sentinelle : nombre de valeurs valides (pour validation)
+		NK_DisplayChange_Added = 0,			///< Nouveau moniteur connecté (hotplug)
+		NK_DisplayChange_Removed,				///< Moniteur déconnecté (hot-unplug)
+		NK_DisplayChange_Resolution_Changed,	///< Résolution ou fréquence de rafraîchissement modifiée
+		NK_DisplayChange_Orientation_Changed, ///< Orientation changée (portrait ↔ paysage)
+		NK_DisplayChange_DPI_Changed,			///< Facteur d'échelle DPI modifié (multi-écran)
+		NK_DisplayChange_Primary_Changed,		///< Moniteur principal changé (taskbar, menu démarrer...)
+		NK_DisplayChange_Max					///< Sentinelle : nombre de valeurs valides (pour validation)
 	};
 
 	// =====================================================================
@@ -119,10 +119,10 @@ namespace nkentseu {
 	/// @brief Représente les niveaux de pression sur la mémoire système
 	/// @note Critique pour les applications mobiles et embarquées (iOS, Android)
 	enum class NkMemoryPressure : uint32 {
-		NK_MEM_NORMAL = 0, ///< RAM suffisante : aucun ajustement requis
-		NK_MEM_MODERATE,   ///< Pression modérée : libérer les caches non critiques
-		NK_MEM_CRITICAL,   ///< Pression critique : libérer tout le non-essentiel immédiatement
-		NK_MEM_MAX		   ///< Sentinelle : nombre de valeurs valides (pour validation)
+		NK_MemoryPressure_Normal = 0, ///< RAM suffisante : aucun ajustement requis
+		NK_MemoryPressure_Moderate,   ///< Pression modérée : libérer les caches non critiques
+		NK_MemoryPressure_Critical,   ///< Pression critique : libérer tout le non-essentiel immédiatement
+		NK_MemoryPressure_Max		   ///< Sentinelle : nombre de valeurs valides (pour validation)
 	};
 
 	/// @brief Convertit une valeur NkMemoryPressure en chaîne lisible pour le débogage
@@ -131,11 +131,11 @@ namespace nkentseu {
 	/// @note Fonction noexcept pour usage dans les contextes critiques
 	inline const char *NkMemoryPressureToString(NkMemoryPressure p) noexcept {
 		switch (p) {
-			case NkMemoryPressure::NK_MEM_NORMAL:
+			case NkMemoryPressure::NK_MemoryPressure_Normal:
 				return "NORMAL";
-			case NkMemoryPressure::NK_MEM_MODERATE:
+			case NkMemoryPressure::NK_MemoryPressure_Moderate:
 				return "MODERATE";
-			case NkMemoryPressure::NK_MEM_CRITICAL:
+			case NkMemoryPressure::NK_MemoryPressure_Critical:
 				return "CRITICAL";
 			default:
 				return "UNKNOWN";
@@ -183,7 +183,7 @@ namespace nkentseu {
 	/**
 	 * @brief Classe de base polymorphe pour tous les événements de bas niveau système
 	 *
-	 * Catégorie associée : NK_CAT_SYSTEM
+	 * Catégorie associée : NK_EventCategory_System
 	 *
 	 * Cette classe sert de point d'ancrage commun pour tous les événements
 	 * liés au système d'exploitation : alimentation, affichage, mémoire, locale...
@@ -194,7 +194,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkSystemEvent : public NkEvent {
 		public:
 			/// @brief Implémente le filtrage par catégorie SYSTEM pour tous les dérivés
-			NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_CAT_SYSTEM)
+			NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_EventCategory_System)
 
 		protected:
 			/// @brief Constructeur protégé — réservé aux classes dérivées
@@ -215,7 +215,7 @@ namespace nkentseu {
 	 *   - Niveaux de batterie faibles ou critiques
 	 *   - Mise en veille, hibernation ou arrêt imminent
 	 *
-	 * @warning Pour NK_POWER_SUSPEND et NK_POWER_HIBERNATE, l'application
+	 * @warning Pour NK_PowerState_Suspend et NK_PowerState_Hibernate, l'application
 	 *          DOIT sauvegarder son état avant que le handler retourne,
 	 *          car l'OS peut suspendre l'exécution immédiatement après.
 	 *
@@ -224,11 +224,11 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkSystemPowerEvent final : public NkSystemEvent {
 		public:
 			/// @brief Associe le type d'événement NK_SYSTEM_POWER à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_SYSTEM_POWER)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_System_Power)
 
 			/**
 			 * @brief Constructeur avec paramètres complets d'état d'alimentation
-			 * @param state        Nouvel état d'alimentation (ex: NK_POWER_LOW_BATTERY)
+			 * @param state        Nouvel état d'alimentation (ex: NK_PowerState_Low_Battery)
 			 * @param batteryLevel Niveau de batterie normalisé [0.0, 1.0] ou -1.0 si inconnu/secteur
 			 * @param pluggedIn    true si l'appareil est connecté à l'alimentation secteur
 			 * @param windowId     Identifiant de la fenêtre source (0 = événement global OS)
@@ -274,14 +274,14 @@ namespace nkentseu {
 			/// @brief Indique si le système est en transition vers un état de suspension
 			/// @return true pour SUSPEND, HIBERNATE ou SHUTDOWN
 			NKENTSEU_INLINE bool IsSuspending() const noexcept {
-				return mState == NkPowerState::NK_POWER_SUSPEND || mState == NkPowerState::NK_POWER_HIBERNATE ||
-					   mState == NkPowerState::NK_POWER_SHUTDOWN;
+				return mState == NkPowerState::NK_PowerState_Suspend || mState == NkPowerState::NK_PowerState_Hibernate ||
+					   mState == NkPowerState::NK_PowerState_Shutdown;
 			}
 
 			/// @brief Indique si le système vient de reprendre après une veille
-			/// @return true pour l'état NK_POWER_RESUME
+			/// @return true pour l'état NK_PowerState_Resume
 			NKENTSEU_INLINE bool IsResuming() const noexcept {
-				return mState == NkPowerState::NK_POWER_RESUME;
+				return mState == NkPowerState::NK_PowerState_Resume;
 			}
 
 		private:
@@ -308,7 +308,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkSystemLocaleEvent final : public NkSystemEvent {
 		public:
 			/// @brief Associe le type d'événement NK_SYSTEM_LOCALE à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_SYSTEM_LOCALE)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_System_Locale)
 
 			/**
 			 * @brief Constructeur avec les informations de changement de locale
@@ -371,7 +371,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkSystemDisplayEvent final : public NkSystemEvent {
 		public:
 			/// @brief Associe le type d'événement NK_SYSTEM_DISPLAY à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_SYSTEM_DISPLAY)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_System_Display)
 
 			/**
 			 * @brief Constructeur avec les détails du changement d'affichage
@@ -411,27 +411,27 @@ namespace nkentseu {
 			}
 
 			/// @brief Indique si un moniteur a été ajouté (hotplug)
-			/// @return true si le changement est de type NK_DISPLAY_ADDED
+			/// @return true si le changement est de type NK_DisplayChange_Added
 			NKENTSEU_INLINE bool IsAdded() const noexcept {
-				return mChange == NkDisplayChange::NK_DISPLAY_ADDED;
+				return mChange == NkDisplayChange::NK_DisplayChange_Added;
 			}
 
 			/// @brief Indique si un moniteur a été retiré (hot-unplug)
-			/// @return true si le changement est de type NK_DISPLAY_REMOVED
+			/// @return true si le changement est de type NK_DisplayChange_Removed
 			NKENTSEU_INLINE bool IsRemoved() const noexcept {
-				return mChange == NkDisplayChange::NK_DISPLAY_REMOVED;
+				return mChange == NkDisplayChange::NK_DisplayChange_Removed;
 			}
 
 			/// @brief Indique si la résolution ou la fréquence a changé
-			/// @return true si le changement est de type NK_DISPLAY_RESOLUTION_CHANGED
+			/// @return true si le changement est de type NK_DisplayChange_Resolution_Changed
 			NKENTSEU_INLINE bool IsResolutionChange() const noexcept {
-				return mChange == NkDisplayChange::NK_DISPLAY_RESOLUTION_CHANGED;
+				return mChange == NkDisplayChange::NK_DisplayChange_Resolution_Changed;
 			}
 
 			/// @brief Indique si le facteur d'échelle DPI a changé
-			/// @return true si le changement est de type NK_DISPLAY_DPI_CHANGED
+			/// @return true si le changement est de type NK_DisplayChange_DPI_Changed
 			NKENTSEU_INLINE bool IsDpiChange() const noexcept {
-				return mChange == NkDisplayChange::NK_DISPLAY_DPI_CHANGED;
+				return mChange == NkDisplayChange::NK_DisplayChange_DPI_Changed;
 			}
 
 		private:
@@ -452,8 +452,8 @@ namespace nkentseu {
 	 *   - Systèmes embarqués : ressources mémoire limitées et partagées
 	 *
 	 * Actions recommandées en réponse :
-	 *   - NK_MEM_MODERATE : libérer les caches d'assets non visibles, LODs élevés
-	 *   - NK_MEM_CRITICAL : libérer TOUT le non-essentiel, réduire la qualité graphique
+	 *   - NK_MemoryPressure_Moderate : libérer les caches d'assets non visibles, LODs élevés
+	 *   - NK_MemoryPressure_Critical : libérer TOUT le non-essentiel, réduire la qualité graphique
 	 *
 	 * @note L'application DOIT répondre rapidement à cet événement sous peine
 	 *       d'être terminée par le système d'exploitation en cas de pénurie.
@@ -461,7 +461,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkSystemMemoryEvent final : public NkSystemEvent {
 		public:
 			/// @brief Associe le type d'événement NK_SYSTEM_MEMORY à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_SYSTEM_MEMORY)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_System_Memory)
 
 			/**
 			 * @brief Constructeur avec les informations de pression mémoire
@@ -509,9 +509,9 @@ namespace nkentseu {
 			}
 
 			/// @brief Indique si la pression mémoire est au niveau critique
-			/// @return true si GetPressure() == NK_MEM_CRITICAL
+			/// @return true si GetPressure() == NK_MemoryPressure_Critical
 			NKENTSEU_INLINE bool IsCritical() const noexcept {
-				return mPressure == NkMemoryPressure::NK_MEM_CRITICAL;
+				return mPressure == NkMemoryPressure::NK_MemoryPressure_Critical;
 			}
 
 			/// @brief Retourne la mémoire disponible convertie en mégaoctets
@@ -551,7 +551,7 @@ namespace nkentseu {
 		public:
 			/// @brief Associe le type d'événement (proxy via NK_SYSTEM_LOCALE)
 			/// @note Pas de type NK_SYSTEM_TIMEZONE dédié dans NkEventType
-			NK_EVENT_TYPE_FLAGS(NK_SYSTEM_LOCALE)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_System_Locale)
 
 			/**
 			 * @brief Constructeur avec les informations de changement de fuseau
@@ -630,13 +630,13 @@ namespace nkentseu {
 		public:
 			/// @brief Associe le type d'événement (proxy via NK_SYSTEM_DISPLAY)
 			/// @note Pas de type NK_SYSTEM_THEME dédié dans NkEventType
-			NK_EVENT_TYPE_FLAGS(NK_SYSTEM_DISPLAY)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_System_Display)
 
 			/// @brief Énumération des thèmes d'interface système supportés
 			enum class Theme : uint32 {
-				Light = 0,	 ///< Thème clair (fond blanc, texte sombre)
-				Dark,		 ///< Thème sombre (fond noir, texte clair)
-				HighContrast ///< Thème contraste élevé (accessibilité)
+				NK_Theme_Light = 0,	 ///< Thème clair (fond blanc, texte sombre)
+				NK_Theme_Dark,		 ///< Thème sombre (fond noir, texte clair)
+				NK_Theme_High_Contrast ///< Thème contraste élevé (accessibilité)
 			};
 
 			/**
@@ -648,7 +648,7 @@ namespace nkentseu {
 			 * @param accentB   Composante bleue de la couleur d'accentuation OS [0-255]
 			 * @param windowId  Identifiant de la fenêtre source (0 = événement global OS)
 			 */
-			NkSystemThemeEvent(Theme theme, Theme prevTheme = Theme::Light, uint8 accentR = 0, uint8 accentG = 120,
+			NkSystemThemeEvent(Theme theme, Theme prevTheme = Theme::NK_Theme_Light, uint8 accentR = 0, uint8 accentG = 120,
 							   uint8 accentB = 215, uint64 windowId = 0) noexcept
 				: NkSystemEvent(windowId), mTheme(theme), mPrevTheme(prevTheme), mAccentR(accentR), mAccentG(accentG),
 				  mAccentB(accentB) {
@@ -699,21 +699,21 @@ namespace nkentseu {
 			}
 
 			/// @brief Indique si le thème sombre est actuellement actif
-			/// @return true si GetTheme() == Theme::Dark
+			/// @return true si GetTheme() == Theme::NK_Theme_Dark
 			NKENTSEU_INLINE bool IsDark() const noexcept {
-				return mTheme == Theme::Dark;
+				return mTheme == Theme::NK_Theme_Dark;
 			}
 
 			/// @brief Indique si le thème clair est actuellement actif
-			/// @return true si GetTheme() == Theme::Light
+			/// @return true si GetTheme() == Theme::NK_Theme_Light
 			NKENTSEU_INLINE bool IsLight() const noexcept {
-				return mTheme == Theme::Light;
+				return mTheme == Theme::NK_Theme_Light;
 			}
 
 			/// @brief Indique si le mode contraste élevé est actif
-			/// @return true si GetTheme() == Theme::HighContrast
+			/// @return true si GetTheme() == Theme::NK_Theme_High_Contrast
 			NKENTSEU_INLINE bool IsHighContrast() const noexcept {
-				return mTheme == Theme::HighContrast;
+				return mTheme == Theme::NK_Theme_High_Contrast;
 			}
 
 		private:
@@ -753,7 +753,7 @@ namespace nkentseu {
 		public:
 			/// @brief Associe le type d'événement (proxy via NK_SYSTEM_DISPLAY)
 			/// @note Pas de type NK_SYSTEM_ACCESSIBILITY dédié dans NkEventType
-			NK_EVENT_TYPE_FLAGS(NK_SYSTEM_DISPLAY)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_System_Display)
 
 			/**
 			 * @brief Constructeur avec les paramètres d'accessibilité
@@ -858,7 +858,7 @@ namespace nkentseu {
 				Renderer::GetInstance().FlushAndReleaseVRAM();
 				event.MarkHandled();
 			}
-			else if (powerEvt->GetState() == NkPowerState::NK_POWER_LOW_BATTERY) {
+			else if (powerEvt->GetState() == NkPowerState::NK_PowerState_Low_Battery) {
 				// Avertissement utilisateur et activation mode économie
 				UIManager::ShowBatteryWarning();
 				Settings::EnablePowerSavingMode(true);
@@ -918,13 +918,13 @@ namespace nkentseu {
 			using namespace nkentseu;
 
 			switch (evt.GetPressure()) {
-				case NkMemoryPressure::NK_MEM_MODERATE:
+				case NkMemoryPressure::NK_MemoryPressure_Moderate:
 					// Libérer les caches non critiques
 					TextureCache::EvictUnused();
 					Audio::UnloadBackgroundTracks();
 					break;
 
-				case NkMemoryPressure::NK_MEM_CRITICAL:
+				case NkMemoryPressure::NK_MemoryPressure_Critical:
 					// Libération agressive : survie de l'application en jeu
 					TextureCache::ClearAll();
 					MeshPool::ReleaseIdle();
@@ -932,7 +932,7 @@ namespace nkentseu {
 					Renderer::ReduceQuality(RenderQuality::Low);
 					break;
 
-				case NkMemoryPressure::NK_MEM_NORMAL:
+				case NkMemoryPressure::NK_MemoryPressure_Normal:
 				default:
 					// Aucune action requise
 					break;
@@ -1031,7 +1031,7 @@ namespace nkentseu {
 		// Handler pour tous les événements système (filtrage par catégorie)
 		mgr.Subscribe(
 			[](NkEvent& evt) {
-				if (evt.HasCategory(NkEventCategory::NK_CAT_SYSTEM)) {
+				if (evt.HasCategory(NkEventCategory::NK_EventCategory_System)) {
 					NK_FOUNDATION_LOG_DEBUG("System event: {}", evt.ToString());
 				}
 			}

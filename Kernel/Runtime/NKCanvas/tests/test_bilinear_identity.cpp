@@ -1,9 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// test_bilineaire_identite.cpp — la VOIE RAPIDE du bilineaire du dorsal LOGICIEL (NkSoftwareRenderer2D, SSE2,
-// 25/12/2026) rend-elle les MEMES OCTETS que la reference scalaire d'un agent ?
+// test_bilinear_identity.cpp — la VOIE RAPIDE du bilineaire du dorsal LOGICIEL (NkSoftwareRenderer2D, SSE2,
+// 25/12/2026) rend-elle les MEMES OCTETS que la reference scalaire du 23/12 ?
 //
-// ORIGINE. Le bilineaire d'un agent (23/12 : le « d » ne se dessine plus en « c ») coutait cher en logiciel :
+// ORIGINE. Le bilineaire scalaire (23/12 : le « d » ne se dessine plus en « c ») coutait cher en logiciel :
 // NKAgencyBanc salle_envois, 255 a 271 images en 24 s contre 322 a 330 au texel le plus proche. La voie
 // rapide fait les memes operations flottantes, voie par voie en SSE2, et saute ce qui est exactement nul (la ligne
 // calculee une fois par span quand v ne varie pas, la 2e ligne quand ty == 0). Ce banc le juge AU BIT.
@@ -72,7 +72,7 @@ namespace {
 	static uint8 gFast[WIDTH * HEIGHT * 4];
 	static uint8 gImage[IMG_L * IMG_H * 4];
 
-	/// La fenetre invisible et sa cible logicielle (comme test_glyphes_logiciel.cpp).
+	/// La fenetre invisible et sa cible logicielle (comme test_software_glyphs.cpp).
 	struct Bench {
 			NkWindow window;
 			renderer::NkRenderWindow *target = nullptr;
@@ -353,7 +353,7 @@ TEST_CASE(NKCanvasBilinearIdentity, I1_I4_SameBytes) {
 	// (i1) le texte, 19 tailles
 	int32 wrongText = 0, textSizes = 0, worstText = 0, invalid = 0;
 	for (float32 px = 11.f; px <= 20.01f; px += 0.5f) {
-		NkGuiFont font; // une police neuve par taille, comme test_glyphes_logiciel.cpp
+		NkGuiFont font; // une police neuve par taille, comme test_software_glyphs.cpp
 		gFont = &font;
 		ASSERT_TRUE(font.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Inter, px));
 		ASSERT_TRUE(b.backend.UploadFontGray8(font.TexId(), font.pixels, font.atlasW, font.atlasH));

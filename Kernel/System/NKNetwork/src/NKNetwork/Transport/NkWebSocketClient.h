@@ -230,7 +230,7 @@ namespace nkentseu {
 				void Append(NkWebSocketOpcode code, const void *octets, usize size);
 				void Drain();
 				void Delays();
-				void Finir(uint16 code, const NkString &reason, const NkString &received = NkString());
+				void Finish(uint16 code, const NkString &reason, const NkString &received = NkString());
 				void Cut();
 				void Push(NkWebSocketEvent &&event);
 				/// (nkora-enligne-16) wss:// : la poignée de main TLS (faux : fini, l'événement Closed dit pourquoi), et
@@ -258,7 +258,7 @@ namespace nkentseu {
 
 				/// Des masques tirés d'avance : un appel au système pour 64 trames, pas pour chacune.
 				uint8 mMasks[256] = {};
-				usize mMasquesPris = sizeof(mMasks);
+				usize mMasksTaken = sizeof(mMasks);
 
 				NkChrono mClock;
 				uint64 mMaintenant = 0u;

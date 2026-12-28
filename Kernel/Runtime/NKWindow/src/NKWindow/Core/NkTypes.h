@@ -54,7 +54,7 @@ namespace nkentseu {
 		NK_PixelFormat_YUV420,	///< YUV 4:2:0 planar (Android Camera2)
 		NK_PixelFormat_NV12,		///< NV12 semi-planar (Media Foundation)
 		NK_PixelFormat_Yuyv,		///< YUYV packed (V4L2)
-		NK_PixelFormat_Mjpeg,		///< JPEG par frame
+		NK_PixelFormat_MJPEG,		///< JPEG par frame
 		NK_PixelFormat_Max
 	};
 

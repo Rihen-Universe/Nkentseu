@@ -50,7 +50,7 @@ namespace nkentseu {
 				return "NV12";
 			case NkPixelFormat::NK_PixelFormat_Yuyv:
 				return "YUYV";
-			case NkPixelFormat::NK_PixelFormat_Mjpeg:
+			case NkPixelFormat::NK_PixelFormat_MJPEG:
 				return "MJPEG";
 			default:
 				return "UNKNOWN";

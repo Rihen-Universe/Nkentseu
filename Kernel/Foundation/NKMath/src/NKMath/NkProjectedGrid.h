@@ -300,7 +300,7 @@ namespace nkentseu {
 				// Vrai = l'étendue a été rognée pour rester SOUS l'horizon de la caméra
 				// de portée. Au-delà, un sommet n'a pas d'intersection avec le plan : il
 				// ne serait pas « imprécis », il n'existerait pas.
-				bool rogneHorizon = false;
+				bool clipHorizon = false;
 				// L'altitude d'où la caméra de portée a lancé ses rayons (m).
 				float32 rangeY = 0.f;
 				// Vrai = l'étendue projective n'était pas bornée (un point retenu était
@@ -803,7 +803,7 @@ namespace nkentseu {
 							hi = mid;
 					}
 					mxy = lo;
-					g.rogneHorizon = true;
+					g.clipHorizon = true;
 				}
 			} else {
 				// La marge de Johanson, puis le rognage à l'écran élargi : au-delà, on

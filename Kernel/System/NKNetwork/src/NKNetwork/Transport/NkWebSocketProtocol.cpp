@@ -50,11 +50,11 @@ namespace nkentseu {
 			}
 		} // namespace
 
-		void NkWebSocketAppendFrame(NkVector<uint8> &output, NkWebSocketOpcode code, const void *data, usize size, const uint8 *masque) {
+		void NkWebSocketAppendFrame(NkVector<uint8> &output, NkWebSocketOpcode code, const void *data, usize size, const uint8 *mask) {
 			uint8 header[14];
 			usize n = 0u;
 			header[n++] = static_cast<uint8>(0x80u | static_cast<uint8>(code));
-			const uint8 bitMask = masque != nullptr ? 0x80u : 0x00u;
+			const uint8 bitMask = mask != nullptr ? 0x80u : 0x00u;
 			if (size < 126u) {
 				header[n++] = static_cast<uint8>(bitMask | size);
 			} else if (size <= 0xFFFFu) {
@@ -67,8 +67,8 @@ namespace nkentseu {
 					header[n++] = static_cast<uint8>((static_cast<uint64>(size) >> (i * 8)) & 0xFFu);
 				}
 			}
-			for (usize i = 0u; masque != nullptr && i < 4u; ++i) {
-				header[n++] = masque[i];
+			for (usize i = 0u; mask != nullptr && i < 4u; ++i) {
+				header[n++] = mask[i];
 			}
 			const usize start = output.Size();
 			const usize total = start + n + size;
@@ -84,13 +84,13 @@ namespace nkentseu {
 				return;
 			}
 			ou += n;
-			const uint8 *octets = static_cast<const uint8 *>(data);
-			if (masque == nullptr) {
-				memory::NkCopy(ou, octets, size);
+			const uint8 *bytes = static_cast<const uint8 *>(data);
+			if (mask == nullptr) {
+				memory::NkCopy(ou, bytes, size);
 				return;
 			}
 			for (usize i = 0u; i < size; ++i) {
-				ou[i] = static_cast<uint8>(octets[i] ^ masque[i & 3u]);
+				ou[i] = static_cast<uint8>(bytes[i] ^ mask[i & 3u]);
 			}
 		}
 
@@ -315,7 +315,7 @@ namespace nkentseu {
 			return ReadResult::NK_WebSocketReadResult_Message;
 		}
 
-		usize NkWebSocketReader::Read(const uint8 *octets, usize size, NkWebSocketReadResult &result) {
+		usize NkWebSocketReader::Read(const uint8 *bytes, usize size, NkWebSocketReadResult &result) {
 			result = ReadResult::NK_WebSocketReadResult_Need_More;
 			usize i = 0u;
 			while (i < size && result == ReadResult::NK_WebSocketReadResult_Need_More) {
@@ -324,7 +324,7 @@ namespace nkentseu {
 					return size;
 				}
 				if (!mInPayload) {
-					mHeader[mHeaderSize++] = octets[i++];
+					mHeader[mHeaderSize++] = bytes[i++];
 					if (mHeaderSize < mHeaderNeeded) {
 						continue;
 					}
@@ -340,7 +340,7 @@ namespace nkentseu {
 				usize n = size - i < sizeof(clear) ? size - i : sizeof(clear);
 				n = static_cast<uint64>(n) < rest ? n : static_cast<usize>(rest);
 				for (usize k = 0u; k < n; ++k) {
-					clear[k] = mMasked ? static_cast<uint8>(octets[i + k] ^ mMask[(mPayloadRead + k) & 3u]) : octets[i + k];
+					clear[k] = mMasked ? static_cast<uint8>(bytes[i + k] ^ mMask[(mPayloadRead + k) & 3u]) : bytes[i + k];
 				}
 				if (IsControl(mCode)) {
 					memory::NkCopy(mControl + mControlSize, clear, n);

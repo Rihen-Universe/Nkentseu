@@ -216,16 +216,16 @@ namespace nkentseu {
 			 * @fn MakeOpenGL
 			 * @brief Une description OpenGL de bureau, cœur et compatibilité ascendante (NkOpenGLDesc::Desktop46), à la
 			 *        version donnée.
-			 * @param maj La version majeure.
+			 * @param major La version majeure.
 			 * @param min La version mineure.
 			 * @param dbg Vrai pour le drapeau et le rappel de débogage.
 			 * @return La description OpenGL.
 			 */
-			static NkContextDesc MakeOpenGL(int maj = 4, int min = 6, bool dbg = false) {
+			static NkContextDesc MakeOpenGL(int major = 4, int min = 6, bool dbg = false) {
 				NkContextDesc d;
 				d.api = NkGraphicsApi::NK_GFX_API_OPENGL;
 				d.opengl = NkOpenGLDesc::Desktop46(dbg);
-				d.opengl.majorVersion = maj;
+				d.opengl.majorVersion = major;
 				d.opengl.minorVersion = min;
 				return d;
 			}
@@ -233,15 +233,15 @@ namespace nkentseu {
 			/**
 			 * @fn MakeOpenGLES
 			 * @brief Une description OpenGL ES (NkOpenGLDesc::ES32), à la version donnée.
-			 * @param maj La version majeure.
+			 * @param major La version majeure.
 			 * @param min La version mineure.
 			 * @return La description OpenGL ES.
 			 */
-			static NkContextDesc MakeOpenGLES(int maj = 3, int min = 2) {
+			static NkContextDesc MakeOpenGLES(int major = 3, int min = 2) {
 				NkContextDesc d;
 				d.api = NkGraphicsApi::NK_GFX_API_OPENGLES;
 				d.opengl = NkOpenGLDesc::ES32();
-				d.opengl.majorVersion = maj;
+				d.opengl.majorVersion = major;
 				d.opengl.minorVersion = min;
 				return d;
 			}

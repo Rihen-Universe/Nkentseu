@@ -86,8 +86,8 @@ namespace nkentseu {
 		};
 
 		const bool veut41 = gl.majorVersion >= 4;
-		struct Essai { bool accel, msaa, profil41; const char *name; };
-		const Essai essais[] = {
+		struct Attempt { bool accel, msaa, profil41; const char *name; };
+		const Attempt essais[] = {
 			{true, true, veut41, "demande complete"},
 			{true, false, veut41, "sans MSAA"},
 			{false, false, veut41, "sans acceleration exigee"},
@@ -95,7 +95,7 @@ namespace nkentseu {
 		};
 		NkVector<NSOpenGLPixelFormatAttribute> attribs;
 		NSOpenGLPixelFormat *pf = nil;
-		for (const Essai &e : essais) {
+		for (const Attempt &e : essais) {
 			construire(e.accel, e.msaa, e.profil41, attribs);
 			pf = [[NSOpenGLPixelFormat alloc] initWithAttributes:attribs.Data()];
 			if (pf) {

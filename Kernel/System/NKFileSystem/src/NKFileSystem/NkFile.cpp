@@ -844,11 +844,11 @@ namespace nkentseu {
 			fseek(file, 0, SEEK_CUR);
 			return false;
 		}
-		const bool fin = (feof(file) != 0);
-		if (!fin) {
+		const bool atEnd = (feof(file) != 0);
+		if (!atEnd) {
 			clearerr(file); // mode sans lecture (ecriture seule) : fgetc a echoue, ce n'est pas la fin du fichier
 		}
-		return fin;
+		return atEnd;
 	}
 
 	// =============================================================================

@@ -57,7 +57,7 @@ namespace nkentseu {
 		NK_ContextProfile_Any = 0,
 		NK_ContextProfile_Core,
 		NK_ContextProfile_Compatibility,
-		NK_ContextProfile_Es, // OpenGL ES (Android, HarmonyOS, iOS, Web)
+		NK_ContextProfile_ES, // OpenGL ES (Android, HarmonyOS, iOS, Web)
 	};
 
 	// ── Hints de configuration ────────────────────────────────────────────────

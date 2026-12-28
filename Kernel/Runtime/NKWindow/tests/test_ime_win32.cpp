@@ -135,9 +135,9 @@ TEST_CASE(NKWindowIme, I3_PhasesInQueue) {
 	NkSurvey r;
 	Pump(r);
 	ASSERT_EQUAL(3u, r.nComp);
-	ASSERT_TRUE(r.phases[0] == NkCompositionPhase::NK_COMPOSITION_BEGIN);
-	ASSERT_TRUE(r.phases[1] == NkCompositionPhase::NK_COMPOSITION_UPDATE);
-	ASSERT_TRUE(r.phases[2] == NkCompositionPhase::NK_COMPOSITION_END);
+	ASSERT_TRUE(r.phases[0] == NkCompositionPhase::NK_CompositionPhase_Begin);
+	ASSERT_TRUE(r.phases[1] == NkCompositionPhase::NK_CompositionPhase_Update);
+	ASSERT_TRUE(r.phases[2] == NkCompositionPhase::NK_CompositionPhase_End);
 	ASSERT_EQUAL(f.window.GetId(), r.windows[1]);
 }
 

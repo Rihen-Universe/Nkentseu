@@ -190,15 +190,32 @@ namespace nkentseu {
 		ComPtr<ID3D11Device> dev;
 		ComPtr<ID3D11DeviceContext> ctx;
 
+		// (23/12/2026) LE LEVIER NK_DX11_WARP, meme regle que NKRHI (NkDirectX11Device.cpp).
+		// Avec NK_DX11_WARP=1 (exactement), le peripherique est cree DIRECTEMENT en WARP (le
+		// rasteriseur logiciel de Windows, sur le processeur) : aucun adaptateur materiel n'est enumere ni ouvert. Sert
+		// a peindre une fenetre NKCanvas quand la carte est prise (Ilyana). Sans la variable (ou toute autre valeur) :
+		// le chemin d'avant, inchange (WARP n'y reste qu'un repli). Le nom de l'adaptateur est journalise plus bas.
+		// GetEnvironmentVariableA rend 1 pour « 1 » ; pour une valeur plus longue que le tampon, la taille demandee (> 1).
+		char warpBuffer[4] = {};
+		const DWORD warpLength = GetEnvironmentVariableA("NK_DX11_WARP", warpBuffer, sizeof(warpBuffer));
+		const bool forceWarp = (warpLength == 1 && warpBuffer[0] == '1');
+
 		ComPtr<IDXGIFactory6> pickFactory;
-		CreateDXGIFactory2(dx11.debugDevice ? DXGI_CREATE_FACTORY_DEBUG : 0, IID_PPV_ARGS(&pickFactory));
 		ComPtr<IDXGIAdapter1> selectedAdapter;
 		DXGI_ADAPTER_DESC1 selectedDesc{};
 		uint32 selectedIndex = UINT32_MAX;
-		PickDx11Adapter(pickFactory.Get(), d, dx11, selectedAdapter, selectedDesc, selectedIndex);
+		// Avant le levier, sans condition (sous le levier, ni fabrique d'enumeration ni choix d'adaptateur) :
+		// CreateDXGIFactory2(dx11.debugDevice ? DXGI_CREATE_FACTORY_DEBUG : 0, IID_PPV_ARGS(&pickFactory));
+		// PickDx11Adapter(pickFactory.Get(), d, dx11, selectedAdapter, selectedDesc, selectedIndex);
+		if (!forceWarp) {
+			CreateDXGIFactory2(dx11.debugDevice ? DXGI_CREATE_FACTORY_DEBUG : 0, IID_PPV_ARGS(&pickFactory));
+			PickDx11Adapter(pickFactory.Get(), d, dx11, selectedAdapter, selectedDesc, selectedIndex);
+		}
 
-		// Type driver : si on a un adapter explicite -> UNKNOWN, sinon HARDWARE.
-		const D3D_DRIVER_TYPE drvType = selectedAdapter ? D3D_DRIVER_TYPE_UNKNOWN : D3D_DRIVER_TYPE_HARDWARE;
+		// Type driver : sous le levier -> WARP ; si on a un adapter explicite -> UNKNOWN, sinon HARDWARE.
+		// Avant le levier : selectedAdapter ? D3D_DRIVER_TYPE_UNKNOWN : D3D_DRIVER_TYPE_HARDWARE;
+		const D3D_DRIVER_TYPE drvType =
+			forceWarp ? D3D_DRIVER_TYPE_WARP : (selectedAdapter ? D3D_DRIVER_TYPE_UNKNOWN : D3D_DRIVER_TYPE_HARDWARE);
 
 		HRESULT hr = E_FAIL;
 		for (uint32 i = 0; i < ARRAYSIZE(attempts); ++i) {
@@ -238,6 +255,18 @@ namespace nkentseu {
 		DXGI_ADAPTER_DESC adpDesc = {};
 		dxgiAdp->GetDesc(&adpDesc);
 		mData.vramMB = (uint32)(adpDesc.DedicatedVideoMemory / (1024 * 1024));
+		// Le nom de l'adaptateur REELLEMENT retenu par le peripherique (« Microsoft Basic Render
+		// Driver », VendorId 0x1414, sous WARP) : la preuve du levier NK_DX11_WARP au journal, dans les deux cas, au
+		// meme format que NKRHI. Lecture seule, aucun effet sur le rendu.
+		{
+			char adapterName[128] = {};
+			for (uint32 c = 0; c + 1 < sizeof(adapterName) && adpDesc.Description[c] != 0; ++c) {
+				const WCHAR w = adpDesc.Description[c];
+				adapterName[c] = (w >= 0x20 && w < 0x7F) ? static_cast<char>(w) : '?';
+			}
+			NK_DX11_LOG("Adaptateur : %s (VendorId 0x%04X ; levier NK_DX11_WARP %s)\n", adapterName,
+						(unsigned)adpDesc.VendorId, forceWarp ? "1" : "absent");
+		}
 		if (selectedAdapter) {
 			// (27/11/2026) Le NOM de la carte retenue, en clair : une mesure de budget doit dire sur quelle carte
 			// elle tourne (l'integree ou la dediee) ; vendor 0x8086 = Intel, 0x10DE = NVIDIA, 0x1002 = AMD.

@@ -348,7 +348,7 @@ namespace nkentseu::converse {
 	//  (06/12/2026, connexion-ia-2) LE COFFRE DE L'OS, BRANCHE PAR L'APPLICATION
 	// ═══════════════════════════════════════════════════════════════════════
 	// La cle allait EN CLAIR dans <dossier>/cles/<id>.cle. NKConverse (Kernel) ne connait aucun coffre :
-	// l'application pose ici le sien (NKEditorKit/Services/NkCoffreIa.h : Gestionnaire d'identification Windows,
+	// l'application pose ici le sien (NKEditorKit/Services/NkAiVault.h : Gestionnaire d'identification Windows,
 	// Trousseau, libsecret), puis migre au demarrage (NkAIMigrateKeysToVault). Rien de pose : l'ancien fichier.
 	/**
 	 * @struct NkAIVault

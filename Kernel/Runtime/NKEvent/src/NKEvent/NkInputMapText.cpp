@@ -115,24 +115,24 @@ namespace nkentseu {
 
 		const char *NameType(NkInputValueType t) noexcept {
 			switch (t) {
-				case NkInputValueType::NK_INPUT_BUTTON: return "bouton";
-				case NkInputValueType::NK_INPUT_AXIS1D: return "axe1";
-				case NkInputValueType::NK_INPUT_AXIS2D: return "axe2";
+				case NkInputValueType::NK_InputValueType_Button: return "bouton";
+				case NkInputValueType::NK_InputValueType_Axis_1D: return "axe1";
+				case NkInputValueType::NK_InputValueType_Axis_2D: return "axe2";
 			}
 			return "bouton";
 		}
 
 		bool ReadType(const char *word, NkInputValueType &t) noexcept {
 			if (NkInputNameEquals(word, "bouton") || NkInputNameEquals(word, "button")) {
-				t = NkInputValueType::NK_INPUT_BUTTON;
+				t = NkInputValueType::NK_InputValueType_Button;
 				return true;
 			}
 			if (NkInputNameEquals(word, "axe1") || NkInputNameEquals(word, "axis1d")) {
-				t = NkInputValueType::NK_INPUT_AXIS1D;
+				t = NkInputValueType::NK_InputValueType_Axis_1D;
 				return true;
 			}
 			if (NkInputNameEquals(word, "axe2") || NkInputNameEquals(word, "axis2d")) {
-				t = NkInputValueType::NK_INPUT_AXIS2D;
+				t = NkInputValueType::NK_InputValueType_Axis_2D;
 				return true;
 			}
 			return false;
@@ -141,9 +141,9 @@ namespace nkentseu {
 		/// La source d'une liaison en texte.
 		NkString WriteSource(const NkInputSource &s) {
 			switch (s.kind) {
-				case NkInputSourceKind::NK_INPUT_SRC_CODE:
+				case NkInputSourceKind::NK_InputSourceKind_Code:
 					return s.code.ToString();
-				case NkInputSourceKind::NK_INPUT_SRC_COMPOSITE: {
+				case NkInputSourceKind::NK_InputSourceKind_Composite: {
 					NkString t = "Composite:";
 					for (uint32 p = 0; p < s.partCount; ++p) {
 						if (p > 0) {
@@ -153,19 +153,19 @@ namespace nkentseu {
 					}
 					return t;
 				}
-				case NkInputSourceKind::NK_INPUT_SRC_STICK:
+				case NkInputSourceKind::NK_InputSourceKind_Stick:
 					return NkString(s.rightStick ? "Stick:RIGHT" : "Stick:LEFT");
-				case NkInputSourceKind::NK_INPUT_SRC_MOUSE_DELTA:
+				case NkInputSourceKind::NK_InputSourceKind_Mouse_Delta:
 					return NkString("MouseDelta");
-				case NkInputSourceKind::NK_INPUT_SRC_GESTURE:
+				case NkInputSourceKind::NK_InputSourceKind_Gesture:
 					return NkString("Gesture:") + kGestures[static_cast<uint32>(s.gesture)];
-				case NkInputSourceKind::NK_INPUT_SRC_SCREEN_BUTTON:
+				case NkInputSourceKind::NK_InputSourceKind_Screen_Button:
 					return "Zone:" + Number(s.zoneX) + "," + Number(s.zoneY) + "," + Number(s.zoneW) + "," +
 						   Number(s.zoneH);
-				case NkInputSourceKind::NK_INPUT_SRC_SCREEN_STICK:
+				case NkInputSourceKind::NK_InputSourceKind_Screen_Stick:
 					return "Joystick:" + Number(s.zoneX) + "," + Number(s.zoneY) + "," + Number(s.zoneW) + "," +
 						   Number(s.zoneH) + "," + Number(s.radius);
-				case NkInputSourceKind::NK_INPUT_SRC_NONE:
+				case NkInputSourceKind::NK_InputSourceKind_None:
 					break;
 			}
 			return NkString("?");
@@ -190,7 +190,7 @@ namespace nkentseu {
 						return false;
 					}
 				}
-				s.kind = NkInputSourceKind::NK_INPUT_SRC_COMPOSITE;
+				s.kind = NkInputSourceKind::NK_InputSourceKind_Composite;
 				s.partCount = static_cast<uint8>(n);
 				return true;
 			}
@@ -203,17 +203,17 @@ namespace nkentseu {
 					error = NkString::Fmt("stick inconnu « {0} » (LEFT ou RIGHT)", NkString(rest));
 					return false;
 				}
-				s.kind = NkInputSourceKind::NK_INPUT_SRC_STICK;
+				s.kind = NkInputSourceKind::NK_InputSourceKind_Stick;
 				return true;
 			}
 			if (NkInputNameEquals(m, "MouseDelta")) {
-				s.kind = NkInputSourceKind::NK_INPUT_SRC_MOUSE_DELTA;
+				s.kind = NkInputSourceKind::NK_InputSourceKind_Mouse_Delta;
 				return true;
 			}
 			if (Prefix(m, "Gesture:", rest)) {
-				for (uint32 g = 0; g < static_cast<uint32>(NkInputGesture::NK_INPUT_GESTURE_COUNT); ++g) {
+				for (uint32 g = 0; g < static_cast<uint32>(NkInputGesture::NK_InputGesture_Count); ++g) {
 					if (NkInputNameEquals(rest, kGestures[g])) {
-						s.kind = NkInputSourceKind::NK_INPUT_SRC_GESTURE;
+						s.kind = NkInputSourceKind::NK_InputSourceKind_Gesture;
 						s.gesture = static_cast<NkInputGesture>(g);
 						return true;
 					}
@@ -238,7 +238,7 @@ namespace nkentseu {
 						return false;
 					}
 				}
-				s.kind = zone ? NkInputSourceKind::NK_INPUT_SRC_SCREEN_BUTTON : NkInputSourceKind::NK_INPUT_SRC_SCREEN_STICK;
+				s.kind = zone ? NkInputSourceKind::NK_InputSourceKind_Screen_Button : NkInputSourceKind::NK_InputSourceKind_Screen_Stick;
 				s.zoneX = f[0];
 				s.zoneY = f[1];
 				s.zoneW = f[2];
@@ -252,7 +252,7 @@ namespace nkentseu {
 				error = NkString::Fmt("entree inconnue « {0} »", word);
 				return false;
 			}
-			s.kind = NkInputSourceKind::NK_INPUT_SRC_CODE;
+			s.kind = NkInputSourceKind::NK_InputSourceKind_Code;
 			return true;
 		}
 
@@ -279,7 +279,7 @@ namespace nkentseu {
 					error = NkString::Fmt("zone morte illisible « {0} »", word);
 					return false;
 				}
-				b = b.WithDeadZone(radial ? NkInputDeadZone::NK_INPUT_DEADZONE_RADIAL : NkInputDeadZone::NK_INPUT_DEADZONE_AXIAL,
+				b = b.WithDeadZone(radial ? NkInputDeadZone::NK_InputDeadZone_Radial : NkInputDeadZone::NK_InputDeadZone_Axial,
 								   lo, hi);
 				return true;
 			}
@@ -336,26 +336,26 @@ namespace nkentseu {
 					return false;
 				}
 				const char *k = q[0].CStr();
-				NkInputTriggerKind kind = NkInputTriggerKind::NK_INPUT_TRIGGER_DOWN;
+				NkInputTriggerKind kind = NkInputTriggerKind::NK_InputTriggerKind_Down;
 				if (NkInputNameEquals(k, "enfonce")) {
-					kind = NkInputTriggerKind::NK_INPUT_TRIGGER_DOWN;
+					kind = NkInputTriggerKind::NK_InputTriggerKind_Down;
 				} else if (NkInputNameEquals(k, "presse")) {
-					kind = NkInputTriggerKind::NK_INPUT_TRIGGER_PRESSED;
+					kind = NkInputTriggerKind::NK_InputTriggerKind_Pressed;
 				} else if (NkInputNameEquals(k, "relache")) {
-					kind = NkInputTriggerKind::NK_INPUT_TRIGGER_RELEASED;
+					kind = NkInputTriggerKind::NK_InputTriggerKind_Released;
 				} else if (NkInputNameEquals(k, "maintenu")) {
-					kind = NkInputTriggerKind::NK_INPUT_TRIGGER_HOLD;
+					kind = NkInputTriggerKind::NK_InputTriggerKind_Hold;
 				} else if (NkInputNameEquals(k, "tape")) {
-					kind = NkInputTriggerKind::NK_INPUT_TRIGGER_TAP;
+					kind = NkInputTriggerKind::NK_InputTriggerKind_Tap;
 				} else if (NkInputNameEquals(k, "double")) {
-					kind = NkInputTriggerKind::NK_INPUT_TRIGGER_DOUBLE_TAP;
+					kind = NkInputTriggerKind::NK_InputTriggerKind_Double_Tap;
 				} else {
 					error = NkString::Fmt("declencheur inconnu « {0} »", word);
 					return false;
 				}
-				const bool requestedDuration = kind == NkInputTriggerKind::NK_INPUT_TRIGGER_HOLD ||
-										  kind == NkInputTriggerKind::NK_INPUT_TRIGGER_TAP ||
-										  kind == NkInputTriggerKind::NK_INPUT_TRIGGER_DOUBLE_TAP;
+				const bool requestedDuration = kind == NkInputTriggerKind::NK_InputTriggerKind_Hold ||
+										  kind == NkInputTriggerKind::NK_InputTriggerKind_Tap ||
+										  kind == NkInputTriggerKind::NK_InputTriggerKind_Double_Tap;
 				if (requestedDuration && n != 2) {
 					error = NkString::Fmt("« {0} » demande une duree (ex. maintenu:0.5)", word);
 					return false;
@@ -388,8 +388,8 @@ namespace nkentseu {
 		NkString WriteOptions(const NkInputBinding &b) {
 			NkString t;
 			const NkInputModifiers &m = b.modifiers;
-			if (m.deadZone != NkInputDeadZone::NK_INPUT_DEADZONE_NONE) {
-				t += m.deadZone == NkInputDeadZone::NK_INPUT_DEADZONE_RADIAL ? " zmr=" : " zm=";
+			if (m.deadZone != NkInputDeadZone::NK_InputDeadZone_None) {
+				t += m.deadZone == NkInputDeadZone::NK_InputDeadZone_Radial ? " zmr=" : " zm=";
 				t += Number(m.deadZoneMin);
 				if (m.deadZoneMax != 1.f) {
 					t += ":" + Number(m.deadZoneMax);
@@ -414,12 +414,12 @@ namespace nkentseu {
 				t += " lissage=" + Number(m.smoothing);
 			}
 			switch (b.trigger.kind) {
-				case NkInputTriggerKind::NK_INPUT_TRIGGER_DOWN:       break;
-				case NkInputTriggerKind::NK_INPUT_TRIGGER_PRESSED:    t += " quand=presse"; break;
-				case NkInputTriggerKind::NK_INPUT_TRIGGER_RELEASED:   t += " quand=relache"; break;
-				case NkInputTriggerKind::NK_INPUT_TRIGGER_HOLD:       t += " quand=maintenu:" + Number(b.trigger.time); break;
-				case NkInputTriggerKind::NK_INPUT_TRIGGER_TAP:        t += " quand=tape:" + Number(b.trigger.time); break;
-				case NkInputTriggerKind::NK_INPUT_TRIGGER_DOUBLE_TAP: t += " quand=double:" + Number(b.trigger.time); break;
+				case NkInputTriggerKind::NK_InputTriggerKind_Down:       break;
+				case NkInputTriggerKind::NK_InputTriggerKind_Pressed:    t += " quand=presse"; break;
+				case NkInputTriggerKind::NK_InputTriggerKind_Released:   t += " quand=relache"; break;
+				case NkInputTriggerKind::NK_InputTriggerKind_Hold:       t += " quand=maintenu:" + Number(b.trigger.time); break;
+				case NkInputTriggerKind::NK_InputTriggerKind_Tap:        t += " quand=tape:" + Number(b.trigger.time); break;
+				case NkInputTriggerKind::NK_InputTriggerKind_Double_Tap: t += " quand=double:" + Number(b.trigger.time); break;
 			}
 			if (b.chordCount > 0) {
 				t += " accord=";
@@ -500,7 +500,7 @@ namespace nkentseu {
 			const char *verb = words[0].CStr();
 
 			if (NkInputNameEquals(verb, "action")) {
-				NkInputValueType type = NkInputValueType::NK_INPUT_BUTTON;
+				NkInputValueType type = NkInputValueType::NK_InputValueType_Button;
 				if (n < 3 || !ReadType(words[2].CStr(), type)) {
 					report.errors.PushBack(
 						NkString::Fmt("ligne {0} : attendu « action <nom> <bouton|axe1|axe2> »", number));

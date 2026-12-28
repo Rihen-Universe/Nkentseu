@@ -40,7 +40,7 @@ namespace {
 } // namespace
 
 // 1. Une ligne de 10 000 octets : ReadLine la rend entière (avant : coupée à 4095), puis la ligne suivante.
-TEST_CASE(NKFileSystemCorrections, ReadLineLongue) {
+TEST_CASE(NKFileSystemCorrections, ReadLineLong) {
 	NkDirectory::CreateRecursive(NkTcRoot().CStr());
 	const NkString path = NkTcRoot() + "/ligne_longue.txt";
 	NkString longue;
@@ -59,7 +59,7 @@ TEST_CASE(NKFileSystemCorrections, ReadLineLongue) {
 }
 
 // 2. Un fichier contenant des octets nuls : ReadAll rend la taille entière (avant : jusqu'au premier zéro).
-TEST_CASE(NKFileSystemCorrections, ReadAllOctetsNuls) {
+TEST_CASE(NKFileSystemCorrections, ReadAllNullBytes) {
 	NkDirectory::CreateRecursive(NkTcRoot().CStr());
 	const NkString path = NkTcRoot() + "/octets_nuls.bin";
 	const char brut[] = {'a', 'b', '\0', 'c', 'd'};
@@ -91,7 +91,7 @@ TEST_CASE(NKFileSystemCorrections, GetRelativePath) {
 #if defined(_WIN32)
 // 4. Windows : un attribut que NkFileAttributes ne connaît pas (« non indexé ») survit à SetReadOnly
 //    (avant : SetFileAttributes REMPLAÇAIT tous les attributs par les quatre gérés).
-TEST_CASE(NKFileSystemCorrections, SetFileAttributesGardeLesAutres) {
+TEST_CASE(NKFileSystemCorrections, SetFileAttributesKeepsOthers) {
 	NkDirectory::CreateRecursive(NkTcRoot().CStr());
 	const NkString path = NkTcRoot() + "/attributs.txt";
 	ASSERT_TRUE(NkFile::WriteAllText(path.CStr(), "x"));
@@ -155,7 +155,7 @@ TEST_CASE(NKFileSystemCorrections, WatcherOldPath) {
 #endif
 
 // GetDriveInfo : la correspondance nom -> type ne dépend d'aucun disque de la machine.
-TEST_CASE(NKFileSystemCorrections, TypeDepuisLeNom) {
+TEST_CASE(NKFileSystemCorrections, TypeFromName) {
 	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("NTFS") == NkFileSystemType::NK_NTFS);
 	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("fat32") == NkFileSystemType::NK_FAT32);
 	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("exFAT") == NkFileSystemType::NK_EXFAT);
@@ -194,7 +194,7 @@ namespace {
 
 // 6. Partout : renommer un fichier surveillé donne, sur le NOUVEAU nom, un NK_RENAMED dont OldPath est l'ancien chemin
 // (Windows : cas 5 ; Linux : inotify, même cookie sur IN_MOVED_FROM et IN_MOVED_TO).
-TEST_CASE(NKFileSystemCorrections, WatcherOldPathPartout) {
+TEST_CASE(NKFileSystemCorrections, WatcherOldPathEverywhere) {
 	const NkString dir = NkTcRoot() + "/surveille_l";
 	NkDirectory::CreateRecursive(dir.CStr());
 	const NkString ancien = dir + "/avant.txt";
@@ -225,7 +225,7 @@ TEST_CASE(NKFileSystemCorrections, WatcherOldPathPartout) {
 }
 
 // 7. Un watcher récursif voit aussi les sous-dossiers (déjà là au démarrage, et créés après le démarrage).
-TEST_CASE(NKFileSystemCorrections, WatcherRecursif) {
+TEST_CASE(NKFileSystemCorrections, WatcherRecursive) {
 	const NkString dir = NkTcRoot() + "/surveille_r";
 	const NkString sous = dir + "/sous";
 	const NkString neuf = dir + "/neuf";
@@ -259,7 +259,7 @@ TEST_CASE(NKFileSystemCorrections, WatcherRecursif) {
 }
 
 // 8. Linux et Windows : Start() rend false quand le dossier à surveiller n'existe pas (avant : true, puis le fil mourait en silence).
-TEST_CASE(NKFileSystemCorrections, WatcherStartEchoue) {
+TEST_CASE(NKFileSystemCorrections, WatcherStartFails) {
 	NkTcRecorderL rec;
 	NkFileWatcher watcher((NkTcRoot() + "/dossier_qui_n_existe_pas").CStr(), &rec, false);
 	ASSERT_FALSE(watcher.Start());
@@ -267,7 +267,7 @@ TEST_CASE(NKFileSystemCorrections, WatcherStartEchoue) {
 }
 
 // 9. IsEOF dit vrai dès que la dernière ligne est lue (avant : faux jusqu'à une lecture de plus) ; ReadLines garde ses lignes.
-TEST_CASE(NKFileSystemCorrections, IsEOFApresLaDerniereLigne) {
+TEST_CASE(NKFileSystemCorrections, IsEOFAfterLastLine) {
 	NkDirectory::CreateRecursive(NkTcRoot().CStr());
 	const NkString path = NkTcRoot() + "/lignes.txt";
 	ASSERT_TRUE(NkFile::WriteAllText(path.CStr(), "a\n\nb\n"));

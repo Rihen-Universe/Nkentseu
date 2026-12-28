@@ -242,9 +242,9 @@ TEST_CASE(NKCanvasGuiSubmit, E1_OneSubmitPerChangeNotPerCommand) {
 	ASSERT_EQUAL(6, r.submits);
 	ASSERT_EQUAL(6, static_cast<int32>(r.GetStats().flushes));
 
-	const NkVector<Triangle> voulu = Request(dl, IMAGE, 1u, 400, 300);
-	ASSERT_EQUAL(336, static_cast<int32>(voulu.Size()));
-	ASSERT_EQUAL(0, Gaps(voulu, r.triangles));
+	const NkVector<Triangle> wanted = Request(dl, IMAGE, 1u, 400, 300);
+	ASSERT_EQUAL(336, static_cast<int32>(wanted.Size()));
+	ASSERT_EQUAL(0, Gaps(wanted, r.triangles));
 }
 
 TEST_CASE(NKCanvasGuiSubmit, E2_ProbeSeesAWrongClip) {
@@ -252,20 +252,20 @@ TEST_CASE(NKCanvasGuiSubmit, E2_ProbeSeesAWrongClip) {
 	NkGuiDrawList dl;
 	Room(dl);
 	const NkVector<Triangle> bon = Request(dl, IMAGE, 1u, 400, 300);
-	NkVector<Triangle> faux = bon;
-	faux[320].x += 1;
-	ASSERT_EQUAL(1, Gaps(bon, faux));
-	faux = bon;
-	faux[5].texture = 0u;
-	ASSERT_TRUE(Gaps(bon, faux) == (bon[5].texture == 0u ? 0 : 1));
-	faux = bon;
-	faux[2].s[1].g = static_cast<uint8>(faux[2].s[1].g + 1u);
-	ASSERT_EQUAL(1, Gaps(bon, faux));
-	faux = bon;
-	const Triangle garde = faux[0];
-	faux[0] = faux[2];
-	faux[2] = garde;
-	ASSERT_EQUAL(2, Gaps(bon, faux));
+	NkVector<Triangle> wrong = bon;
+	wrong[320].x += 1;
+	ASSERT_EQUAL(1, Gaps(bon, wrong));
+	wrong = bon;
+	wrong[5].texture = 0u;
+	ASSERT_TRUE(Gaps(bon, wrong) == (bon[5].texture == 0u ? 0 : 1));
+	wrong = bon;
+	wrong[2].s[1].g = static_cast<uint8>(wrong[2].s[1].g + 1u);
+	ASSERT_EQUAL(1, Gaps(bon, wrong));
+	wrong = bon;
+	const Triangle guard = wrong[0];
+	wrong[0] = wrong[2];
+	wrong[2] = guard;
+	ASSERT_EQUAL(2, Gaps(bon, wrong));
 }
 
 TEST_CASE(NKCanvasGuiSubmit, E3_NothingLeftPendingOrSet) {

@@ -214,16 +214,16 @@ TEST_CASE(NKCanvasSoftwareCoverage, C5_TranslucentRingWithoutCrack) {
 	gCanvas.Clear();
 	Render(dl, 0, static_cast<uint32>(dl.idx.Size() / 3u), gCanvas);
 	float32 mini = 1000.f, maxi = -1.f;
-	int32 vus = 0;
+	int32 seen = 0;
 	for (int32 y = 0; y < L; ++y)
 		for (int32 x = 0; x < L; ++x)
 			if (fabsf(Distance(x, y, cx, cy) - r) < ep * 0.5f - 1.f) {
 				const float32 v = gCanvas.v[y * L + x];
 				mini = v < mini ? v : mini;
 				maxi = v > maxi ? v : maxi;
-				++vus;
+				++seen;
 			}
-	ASSERT_TRUE(vus > 500);
+	ASSERT_TRUE(seen > 500);
 	ASSERT_TRUE(maxi - mini <= 1.f);
 }
 

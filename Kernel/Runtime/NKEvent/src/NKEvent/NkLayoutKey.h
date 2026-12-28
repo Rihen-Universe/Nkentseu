@@ -55,7 +55,7 @@ namespace nkentseu {
 			c -= static_cast<uint32>('a' - 'A');
 		if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))
 			return NkKeycodeMap::NkKeyFromX11KeySym(c);
-		return NkKey::NK_UNKNOWN;
+		return NkKey::NK_Key_Unknown;
 	}
 
 	/// (18/12/2026, unkeny-ci-2) La lettre que la disposition donne, lue dans le code natif
@@ -68,7 +68,7 @@ namespace nkentseu {
 		return NkKeyFromCharacter(native);
 #else
 		(void)native;
-		return NkKey::NK_UNKNOWN;
+		return NkKey::NK_Key_Unknown;
 #endif
 	}
 
@@ -87,13 +87,13 @@ namespace nkentseu {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 		if (e.GetNativeKey() != 0 && !NkKeyboardMutation("position")) {
 			const NkKey k = NkKeycodeMap::NkKeyFromWin32VK(e.GetNativeKey(), e.IsExtended());
-			if (k != NkKey::NK_UNKNOWN)
+			if (k != NkKey::NK_Key_Unknown)
 				return k;
 		}
 #else
 		if (e.GetNativeKey() != 0 && !NkKeyboardMutation("position")) {
 			const NkKey k = NkLayoutKeyNonWindows(e.GetNativeKey());
-			if (k != NkKey::NK_UNKNOWN)
+			if (k != NkKey::NK_Key_Unknown)
 				return k;
 		}
 #endif

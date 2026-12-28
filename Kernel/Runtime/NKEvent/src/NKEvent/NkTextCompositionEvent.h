@@ -43,16 +43,16 @@
 namespace nkentseu {
 
 	enum class NkCompositionPhase : uint8 {
-		NK_COMPOSITION_BEGIN = 0, ///< l'IME ouvre une composition (texte vide)
-		NK_COMPOSITION_UPDATE,	  ///< le texte en cours a change
-		NK_COMPOSITION_END		  ///< composition terminee (validee ou abandonnee)
+		NK_CompositionPhase_Begin = 0, ///< l'IME ouvre une composition (texte vide)
+		NK_CompositionPhase_Update,	  ///< le texte en cours a change
+		NK_CompositionPhase_End		  ///< composition terminee (validee ou abandonnee)
 	};
 
 	inline const char *NkCompositionPhaseToString(NkCompositionPhase p) noexcept {
 		switch (p) {
-			case NkCompositionPhase::NK_COMPOSITION_BEGIN:  return "BEGIN";
-			case NkCompositionPhase::NK_COMPOSITION_UPDATE: return "UPDATE";
-			case NkCompositionPhase::NK_COMPOSITION_END:    return "END";
+			case NkCompositionPhase::NK_CompositionPhase_Begin:  return "BEGIN";
+			case NkCompositionPhase::NK_CompositionPhase_Update: return "UPDATE";
+			case NkCompositionPhase::NK_CompositionPhase_End:    return "END";
 			default:                                        return "?";
 		}
 	}
@@ -61,11 +61,11 @@ namespace nkentseu {
 		public:
 			static constexpr uint32 TEXT_CAPACITY = 256;
 
-			NK_EVENT_TYPE_FLAGS(NK_TEXT_COMPOSITION)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Text_Composition)
 
 			NKENTSEU_EVENT_API uint32 GetCategoryFlags() const override {
-				return static_cast<uint32>(NkEventCategory::NK_CAT_KEYBOARD) |
-					   static_cast<uint32>(NkEventCategory::NK_CAT_INPUT);
+				return static_cast<uint32>(NkEventCategory::NK_EventCategory_Keyboard) |
+					   static_cast<uint32>(NkEventCategory::NK_EventCategory_Input);
 			}
 
 			/// @param phase   debut, mise a jour ou fin
@@ -111,7 +111,7 @@ namespace nkentseu {
 			}
 
 		private:
-			NkCompositionPhase mPhase = NkCompositionPhase::NK_COMPOSITION_UPDATE;
+			NkCompositionPhase mPhase = NkCompositionPhase::NK_CompositionPhase_Update;
 			int32 mCursor = 0;
 			uint32 mLength = 0;
 			char mText[TEXT_CAPACITY] = {};

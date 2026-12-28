@@ -47,14 +47,14 @@ namespace {
 
 	/// Ce que le reconnaisseur a emis, en clair.
 	struct Gesture {
-			NkEventType::Value type = NkEventType::NK_NONE;
+			NkEventType::Value type = NkEventType::NK_EventType_None;
 			float x = 0.f;
 			float y = 0.f;
 			float value = 0.f;	 ///< echelle, angle, vitesse, duree selon le geste
 			float delta = 0.f;	 ///< delta d'echelle / d'angle
 			uint32 count = 0;	 ///< tapCount
 			uint32 fingers = 0;
-			NkSwipeDirection dir = NkSwipeDirection::NK_SWIPE_NONE;
+			NkSwipeDirection dir = NkSwipeDirection::NK_SwipeDirection_None;
 			bool clockwise = false;
 	};
 
@@ -159,12 +159,12 @@ namespace {
 			}
 	};
 
-	constexpr NkEventType::Value TAP = NkEventType::NK_GESTURE_TAP;
-	constexpr NkEventType::Value LONG = NkEventType::NK_GESTURE_LONG_PRESS;
-	constexpr NkEventType::Value PAN = NkEventType::NK_GESTURE_PAN;
-	constexpr NkEventType::Value SWIPE = NkEventType::NK_GESTURE_SWIPE;
-	constexpr NkEventType::Value PINCH = NkEventType::NK_GESTURE_PINCH;
-	constexpr NkEventType::Value ROTATE = NkEventType::NK_GESTURE_ROTATE;
+	constexpr NkEventType::Value TAP = NkEventType::NK_EventType_Gesture_Tap;
+	constexpr NkEventType::Value LONG = NkEventType::NK_EventType_Gesture_Long_Press;
+	constexpr NkEventType::Value PAN = NkEventType::NK_EventType_Gesture_Pan;
+	constexpr NkEventType::Value SWIPE = NkEventType::NK_EventType_Gesture_Swipe;
+	constexpr NkEventType::Value PINCH = NkEventType::NK_EventType_Gesture_Pinch;
+	constexpr NkEventType::Value ROTATE = NkEventType::NK_EventType_Gesture_Rotate;
 
 } // namespace
 
@@ -265,7 +265,7 @@ TEST_CASE(NKEventGestures, G5_Swipe) {
 	b.Lift(1, 250.f, 105.f, 110.0);
 	ASSERT_EQUAL(1u, b.Count(SWIPE));
 	const Gesture *s = b.Last(SWIPE);
-	ASSERT_TRUE(s->dir == NkSwipeDirection::NK_SWIPE_RIGHT);
+	ASSERT_TRUE(s->dir == NkSwipeDirection::NK_SwipeDirection_Right);
 	const float expected = std::sqrt(150.f * 150.f + 5.f * 5.f) * 1000.f / 110.f;
 	ASSERT_NEAR(expected, s->value, 1.f);
 	ASSERT_EQUAL(0u, b.Count(TAP));
@@ -275,7 +275,7 @@ TEST_CASE(NKEventGestures, G5_Swipe) {
 	h.Place(1, 100.f, 300.f, 0.0);
 	h.Move(1, 102.f, 150.f, 80.0);
 	h.Lift(1, 102.f, 150.f, 90.0);
-	ASSERT_TRUE(h.Last(SWIPE) != nullptr && h.Last(SWIPE)->dir == NkSwipeDirection::NK_SWIPE_UP);
+	ASSERT_TRUE(h.Last(SWIPE) != nullptr && h.Last(SWIPE)->dir == NkSwipeDirection::NK_SwipeDirection_Up);
 
 	// (g5n) le meme trajet, lentement : un pan, pas un balayage
 	Bench c;
@@ -376,7 +376,7 @@ TEST_CASE(NKEventGestures, G11_NoReentry) {
 	NkGestureRecognizer r;
 	uint32 taps = 0;
 	r.SetSink([&](NkEvent &e) {
-		if (e.GetType() != NkEventType::NK_GESTURE_TAP) {
+		if (e.GetType() != NkEventType::NK_EventType_Gesture_Tap) {
 			return;
 		}
 		++taps;

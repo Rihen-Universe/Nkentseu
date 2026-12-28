@@ -79,9 +79,9 @@ namespace nkentseu {
 					NkGamepadSnapshot &n = mSnapshots[slot];
 					n.Clear();
 					n.info.index = static_cast<uint32>(slot);
-					n.info.type = NkGamepadType::NK_GP_TYPE_GENERIC;
-					n.info.numButtons = static_cast<uint32>(NkGamepadButton::NK_GAMEPAD_BUTTON_MAX);
-					n.info.numAxes = static_cast<uint32>(NkGamepadAxis::NK_GAMEPAD_AXIS_MAX);
+					n.info.type = NkGamepadType::NK_GamepadType_Generic;
+					n.info.numButtons = static_cast<uint32>(NkGamepadButton::NK_GamepadButton_Max);
+					n.info.numAxes = static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_Max);
 					const char *name = c.vendorName != nil ? [c.vendorName UTF8String] : "GameController";
 					std::snprintf(n.info.name, sizeof(n.info.name), "%s", name != nullptr ? name : "GameController");
 					std::snprintf(n.info.id, sizeof(n.info.id), "GC_%d", slot);
@@ -98,44 +98,44 @@ namespace nkentseu {
 						s.buttons[static_cast<uint32>(b)] = entry.isPressed ? true : false;
 					}
 				};
-				button(NkGamepadButton::NK_GP_SOUTH, g.buttonA);
-				button(NkGamepadButton::NK_GP_EAST, g.buttonB);
-				button(NkGamepadButton::NK_GP_WEST, g.buttonX);
-				button(NkGamepadButton::NK_GP_NORTH, g.buttonY);
-				button(NkGamepadButton::NK_GP_LB, g.leftShoulder);
-				button(NkGamepadButton::NK_GP_RB, g.rightShoulder);
-				button(NkGamepadButton::NK_GP_DPAD_UP, g.dpad.up);
-				button(NkGamepadButton::NK_GP_DPAD_DOWN, g.dpad.down);
-				button(NkGamepadButton::NK_GP_DPAD_LEFT, g.dpad.left);
-				button(NkGamepadButton::NK_GP_DPAD_RIGHT, g.dpad.right);
+				button(NkGamepadButton::NK_GamepadButton_South, g.buttonA);
+				button(NkGamepadButton::NK_GamepadButton_East, g.buttonB);
+				button(NkGamepadButton::NK_GamepadButton_West, g.buttonX);
+				button(NkGamepadButton::NK_GamepadButton_North, g.buttonY);
+				button(NkGamepadButton::NK_GamepadButton_LB, g.leftShoulder);
+				button(NkGamepadButton::NK_GamepadButton_RB, g.rightShoulder);
+				button(NkGamepadButton::NK_GamepadButton_DPad_Up, g.dpad.up);
+				button(NkGamepadButton::NK_GamepadButton_DPad_Down, g.dpad.down);
+				button(NkGamepadButton::NK_GamepadButton_DPad_Left, g.dpad.left);
+				button(NkGamepadButton::NK_GamepadButton_DPad_Right, g.dpad.right);
 				if (@available(macOS 10.14.1, iOS 12.1, *)) {
-					button(NkGamepadButton::NK_GP_LSTICK, g.leftThumbstickButton);
-					button(NkGamepadButton::NK_GP_RSTICK, g.rightThumbstickButton);
+					button(NkGamepadButton::NK_GamepadButton_Left_Stick, g.leftThumbstickButton);
+					button(NkGamepadButton::NK_GamepadButton_Right_Stick, g.rightThumbstickButton);
 				}
 				if (@available(macOS 10.15, iOS 13.0, *)) {
-					button(NkGamepadButton::NK_GP_START, g.buttonMenu);
-					button(NkGamepadButton::NK_GP_BACK, g.buttonOptions);
+					button(NkGamepadButton::NK_GamepadButton_Start, g.buttonMenu);
+					button(NkGamepadButton::NK_GamepadButton_Back, g.buttonOptions);
 				}
 				if (@available(macOS 11.0, iOS 14.0, *)) {
-					button(NkGamepadButton::NK_GP_GUIDE, g.buttonHome);
+					button(NkGamepadButton::NK_GamepadButton_Guide, g.buttonHome);
 				}
 
 				const float32 lt = g.leftTrigger.value;
 				const float32 rt = g.rightTrigger.value;
-				s.axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_LX)] = g.leftThumbstick.xAxis.value;
-				s.axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_LY)] = g.leftThumbstick.yAxis.value;
-				s.axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_RX)] = g.rightThumbstick.xAxis.value;
-				s.axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_RY)] = g.rightThumbstick.yAxis.value;
-				s.axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_LT)] = lt;
-				s.axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_RT)] = rt;
-				s.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_LT_DIGITAL)] = lt > 0.5f;
-				s.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_RT_DIGITAL)] = rt > 0.5f;
-				const bool right = s.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_DPAD_RIGHT)];
-				const bool left = s.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_DPAD_LEFT)];
-				const bool top = s.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_DPAD_UP)];
-				const bool bottom = s.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_DPAD_DOWN)];
-				s.axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_DPAD_X)] = right ? 1.f : (left ? -1.f : 0.f);
-				s.axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_DPAD_Y)] = top ? 1.f : (bottom ? -1.f : 0.f);
+				s.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_LX)] = g.leftThumbstick.xAxis.value;
+				s.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_LY)] = g.leftThumbstick.yAxis.value;
+				s.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_RX)] = g.rightThumbstick.xAxis.value;
+				s.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_RY)] = g.rightThumbstick.yAxis.value;
+				s.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_LT)] = lt;
+				s.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_RT)] = rt;
+				s.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_LT_Digital)] = lt > 0.5f;
+				s.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_RT_Digital)] = rt > 0.5f;
+				const bool right = s.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Right)];
+				const bool left = s.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Left)];
+				const bool top = s.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Up)];
+				const bool bottom = s.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Down)];
+				s.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_DPad_X)] = right ? 1.f : (left ? -1.f : 0.f);
+				s.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_DPad_Y)] = top ? 1.f : (bottom ? -1.f : 0.f);
 			}
 			for (uint32 i = 0; i < NK_MAX_GAMEPADS; ++i) {
 				if (!vu[i] && mGamepads[i] != nullptr) {

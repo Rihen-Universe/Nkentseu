@@ -40,16 +40,16 @@ TEST_CASE(NKWindowWinRTGamepad, W1_Table) {
 	NkGamepadSnapshot s;
 	s.Clear();
 	NkWinRTFill(r, s);
-	ASSERT_TRUE(s.IsButtonDown(NkGamepadButton::NK_GP_SOUTH));
-	ASSERT_TRUE(s.IsButtonDown(NkGamepadButton::NK_GP_DPAD_UP));
-	ASSERT_TRUE(s.IsButtonDown(NkGamepadButton::NK_GP_RB));
-	ASSERT_TRUE(s.IsButtonDown(NkGamepadButton::NK_GP_LT_DIGITAL));
-	ASSERT_FALSE(s.IsButtonDown(NkGamepadButton::NK_GP_EAST));
-	ASSERT_FALSE(s.IsButtonDown(NkGamepadButton::NK_GP_RT_DIGITAL));
-	ASSERT_NEAR(-0.5f, s.GetAxis(NkGamepadAxis::NK_GP_AXIS_LX), 1e-6f);
-	ASSERT_NEAR(0.25f, s.GetAxis(NkGamepadAxis::NK_GP_AXIS_LY), 1e-6f);
-	ASSERT_NEAR(0.7f, s.GetAxis(NkGamepadAxis::NK_GP_AXIS_LT), 1e-6f);
-	ASSERT_NEAR(1.f, s.GetAxis(NkGamepadAxis::NK_GP_AXIS_DPAD_Y), 1e-6f);
+	ASSERT_TRUE(s.IsButtonDown(NkGamepadButton::NK_GamepadButton_South));
+	ASSERT_TRUE(s.IsButtonDown(NkGamepadButton::NK_GamepadButton_DPad_Up));
+	ASSERT_TRUE(s.IsButtonDown(NkGamepadButton::NK_GamepadButton_RB));
+	ASSERT_TRUE(s.IsButtonDown(NkGamepadButton::NK_GamepadButton_LT_Digital));
+	ASSERT_FALSE(s.IsButtonDown(NkGamepadButton::NK_GamepadButton_East));
+	ASSERT_FALSE(s.IsButtonDown(NkGamepadButton::NK_GamepadButton_RT_Digital));
+	ASSERT_NEAR(-0.5f, s.GetAxis(NkGamepadAxis::NK_GamepadAxis_LX), 1e-6f);
+	ASSERT_NEAR(0.25f, s.GetAxis(NkGamepadAxis::NK_GamepadAxis_LY), 1e-6f);
+	ASSERT_NEAR(0.7f, s.GetAxis(NkGamepadAxis::NK_GamepadAxis_LT), 1e-6f);
+	ASSERT_NEAR(1.f, s.GetAxis(NkGamepadAxis::NK_GamepadAxis_DPad_Y), 1e-6f);
 }
 
 TEST_CASE(NKWindowWinRTGamepad, W2_RealApi) {

@@ -25,11 +25,11 @@
 using nkentseu::threading::NkRecursiveMutex;
 
 namespace {
-	NkRecursiveMutex gVerrou;
-	volatile int gReprisFait = 0; // (m1) le fil a repris le verrou qu'il tenait
-	volatile int gEssaiMemeFil = 0;
-	volatile int gEssaiAutre = -1; // (m3) TryLock d'un autre fil pendant la double prise : 1 pris, 0 refusé
-	volatile int gEssaiApres = -1; // (m4) TryLock de l'autre fil après les Unlock
+	NkRecursiveMutex gMutex;
+	volatile int gResumeDone = 0; // (m1) le fil a repris le verrou qu'il tenait
+	volatile int gTrySameThread = 0;
+	volatile int gTryOther = -1; // (m3) TryLock d'un autre fil pendant la double prise : 1 pris, 0 refusé
+	volatile int gTryAfter = -1; // (m4) TryLock de l'autre fil après les Unlock
 	volatile int gEtape = 0;	   // 1 : le premier fil tient le verrou deux fois ; 2 : il a tout rendu
 
 	void Dormir(int ms) {
@@ -40,52 +40,52 @@ namespace {
 	}
 
 	void *Premier(void *) {
-		gVerrou.Lock();
-		gVerrou.Lock(); // le geste de NKFont : Build tient le verrou et le rastériseur le reprend
-		gReprisFait = 1;
-		gEssaiMemeFil = gVerrou.TryLock() ? 1 : 0;
+		gMutex.Lock();
+		gMutex.Lock(); // le geste de NKFont : Build tient le verrou et le rastériseur le reprend
+		gResumeDone = 1;
+		gTrySameThread = gMutex.TryLock() ? 1 : 0;
 		gEtape = 1;
-		while (gEssaiAutre < 0)
+		while (gTryOther < 0)
 			Dormir(5);
-		if (gEssaiMemeFil)
-			gVerrou.Unlock();
-		gVerrou.Unlock();
-		gVerrou.Unlock();
+		if (gTrySameThread)
+			gMutex.Unlock();
+		gMutex.Unlock();
+		gMutex.Unlock();
 		gEtape = 2;
 		return nullptr;
 	}
 
-	void *Autre(void *) {
+	void *OtherThread(void *) {
 		while (gEtape < 1)
 			Dormir(5);
-		const bool pris = gVerrou.TryLock();
+		const bool pris = gMutex.TryLock();
 		if (pris)
-			gVerrou.Unlock();
-		gEssaiAutre = pris ? 1 : 0;
+			gMutex.Unlock();
+		gTryOther = pris ? 1 : 0;
 		while (gEtape < 2)
 			Dormir(5);
-		const bool apres = gVerrou.TryLock();
-		if (apres)
-			gVerrou.Unlock();
-		gEssaiApres = apres ? 1 : 0;
+		const bool after = gMutex.TryLock();
+		if (after)
+			gMutex.Unlock();
+		gTryAfter = after ? 1 : 0;
 		return nullptr;
 	}
 
-	int gRouge = 0;
-	void Dire(bool ok, const char *texte) {
-		printf("[banc-mutex] %-100s %s\n", texte, ok ? "OK" : "ECHEC");
+	int gFailed = 0;
+	void Dire(bool ok, const char *text) {
+		printf("[banc-mutex] %-100s %s\n", text, ok ? "OK" : "ECHEC");
 		if (!ok)
-			gRouge = 1;
+			gFailed = 1;
 	}
 } // namespace
 
 int main() {
 	pthread_t a, b;
 	pthread_create(&a, nullptr, Premier, nullptr);
-	for (int i = 0; i < 400 && !gReprisFait; ++i)
+	for (int i = 0; i < 400 && !gResumeDone; ++i)
 		Dormir(5);
-	Dire(gReprisFait == 1, "(m1) un fil reprend le verrou qu'il tient (Lock puis Lock) sans se figer (2 s au plus)");
-	if (!gReprisFait) {
+	Dire(gResumeDone == 1, "(m1) un fil reprend le verrou qu'il tient (Lock puis Lock) sans se figer (2 s au plus)");
+	if (!gResumeDone) {
 		// Le fil est fige pour toujours : le dire et sortir sans l'attendre.
 		Dire(false, "(m2) le meme fil reussit TryLock sur le verrou qu'il tient (non mesure : fil fige)");
 		Dire(false, "(m3) un autre fil echoue a TryLock pendant la double prise (non mesure : fil fige)");
@@ -94,12 +94,12 @@ int main() {
 		fflush(stdout);
 		_exit(1);
 	}
-	pthread_create(&b, nullptr, Autre, nullptr);
+	pthread_create(&b, nullptr, OtherThread, nullptr);
 	pthread_join(a, nullptr);
 	pthread_join(b, nullptr);
-	Dire(gEssaiMemeFil == 1, "(m2) le meme fil reussit TryLock sur le verrou qu'il tient");
-	Dire(gEssaiAutre == 0, "(m3) l'exclusion tient : un AUTRE fil echoue a TryLock pendant la double prise");
-	Dire(gEssaiApres == 1, "(m4) apres autant d'Unlock que de prises, l'autre fil le prend");
-	printf("[banc-mutex] VERDICT : %s\n", gRouge ? "ROUGE" : "VERT");
-	return gRouge;
+	Dire(gTrySameThread == 1, "(m2) le meme fil reussit TryLock sur le verrou qu'il tient");
+	Dire(gTryOther == 0, "(m3) l'exclusion tient : un AUTRE fil echoue a TryLock pendant la double prise");
+	Dire(gTryAfter == 1, "(m4) apres autant d'Unlock que de prises, l'autre fil le prend");
+	printf("[banc-mutex] VERDICT : %s\n", gFailed ? "ROUGE" : "VERT");
+	return gFailed;
 }

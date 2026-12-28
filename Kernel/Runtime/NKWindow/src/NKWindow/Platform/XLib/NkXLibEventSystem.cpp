@@ -155,7 +155,7 @@ namespace nkentseu {
 				if (anyWin) {
 					info = anyWin->GetCurrentMonitor();
 				}
-				NkSystemDisplayEvent e(NkDisplayChange::NK_DISPLAY_RESOLUTION_CHANGED, info, 0);
+				NkSystemDisplayEvent e(NkDisplayChange::NK_DisplayChange_Resolution_Changed, info, 0);
 				Enqueue(e, NK_INVALID_WINDOW_ID);
 				continue;
 			}
@@ -175,7 +175,7 @@ namespace nkentseu {
 				case KeyRelease: {
 					NkScancode sc = NkScancodeFromXKeycode(static_cast<uint32>(xev.xkey.keycode));
 					NkKey key = NkScancodeToKey(sc);
-					if (key == NkKey::NK_UNKNOWN) {
+					if (key == NkKey::NK_Key_Unknown) {
 						KeySym ks = XLookupKeysym(&xev.xkey, 0);
 						key = XLibKeysymToNkKey(ks);
 					}
@@ -188,7 +188,7 @@ namespace nkentseu {
 					// ne dit pas la disposition, et qu'aucun lecteur n'employait hors du journal de mise au point).
 					uint32 nativeKey = static_cast<uint32>(XLookupKeysym(&xev.xkey, 0));
 
-					if (key != NkKey::NK_UNKNOWN) {
+					if (key != NkKey::NK_Key_Unknown) {
 						if (xev.type == KeyPress) {
 							NkKeyPressEvent e(key, sc, mods, nativeKey);
 							Enqueue(e, winId);
@@ -233,28 +233,28 @@ namespace nkentseu {
 					switch (xev.xbutton.button) {
 						case Button1:
 							if (pressed) {
-								NkMouseButtonPressEvent e(NkMouseButton::NK_MB_LEFT, x, y, sx, sy, 1, mods);
+								NkMouseButtonPressEvent e(NkMouseButton::NK_MouseButton_Left, x, y, sx, sy, 1, mods);
 								Enqueue(e, winId);
 							} else {
-								NkMouseButtonReleaseEvent e(NkMouseButton::NK_MB_LEFT, x, y, sx, sy, 1, mods);
+								NkMouseButtonReleaseEvent e(NkMouseButton::NK_MouseButton_Left, x, y, sx, sy, 1, mods);
 								Enqueue(e, winId);
 							}
 							break;
 						case Button2:
 							if (pressed) {
-								NkMouseButtonPressEvent e(NkMouseButton::NK_MB_MIDDLE, x, y, sx, sy, 1, mods);
+								NkMouseButtonPressEvent e(NkMouseButton::NK_MouseButton_Middle, x, y, sx, sy, 1, mods);
 								Enqueue(e, winId);
 							} else {
-								NkMouseButtonReleaseEvent e(NkMouseButton::NK_MB_MIDDLE, x, y, sx, sy, 1, mods);
+								NkMouseButtonReleaseEvent e(NkMouseButton::NK_MouseButton_Middle, x, y, sx, sy, 1, mods);
 								Enqueue(e, winId);
 							}
 							break;
 						case Button3:
 							if (pressed) {
-								NkMouseButtonPressEvent e(NkMouseButton::NK_MB_RIGHT, x, y, sx, sy, 1, mods);
+								NkMouseButtonPressEvent e(NkMouseButton::NK_MouseButton_Right, x, y, sx, sy, 1, mods);
 								Enqueue(e, winId);
 							} else {
-								NkMouseButtonReleaseEvent e(NkMouseButton::NK_MB_RIGHT, x, y, sx, sy, 1, mods);
+								NkMouseButtonReleaseEvent e(NkMouseButton::NK_MouseButton_Right, x, y, sx, sy, 1, mods);
 								Enqueue(e, winId);
 							}
 							break;

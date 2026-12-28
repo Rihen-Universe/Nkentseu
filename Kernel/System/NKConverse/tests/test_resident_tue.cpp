@@ -41,7 +41,7 @@ namespace {
 	}
 } // namespace
 
-TEST_CASE(NKConverseResidentTue, ErreurNommeeSansAttente) {
+TEST_CASE(NKConverseResidentTue, NamedErrorWithoutWaiting) {
 #if defined(_WIN32)
 	const NkString r = Join(NkDirectory::GetTempDirectory().ToString(), "nkconverse_resident_tue");
 	if (NkDirectory::Exists(r.CStr()))

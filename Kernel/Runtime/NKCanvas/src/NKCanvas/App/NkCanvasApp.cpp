@@ -118,13 +118,13 @@ namespace nkentseu {
 					p.pressure = 1.f;
 					if (set) {
 						t.pose = true;
-						p.phase = NkTouchPhase::NK_TOUCH_PHASE_BEGAN;
+						p.phase = NkTouchPhase::NK_TouchPhase_Began;
 						NkTouchBeginEvent e(&p, 1u);
 						NkEvents().Enqueue_Public(e, window.GetId());
 						logger.Info("[nkcanvasapp] --toucher : pose en ({0}, {1}) a {2} s", p.clientX, p.clientY, time);
 					} else {
 						t.lifted = true;
-						p.phase = NkTouchPhase::NK_TOUCH_PHASE_ENDED;
+						p.phase = NkTouchPhase::NK_TouchPhase_Ended;
 						NkTouchEndEvent e(&p, 1u);
 						NkEvents().Enqueue_Public(e, window.GetId());
 					}
@@ -1045,7 +1045,7 @@ namespace nkentseu {
 
 		bool NkCanvasApp::KeepScreenOn(bool active) {
 #if defined(NKENTSEU_PLATFORM_ANDROID) || defined(__ANDROID__)
-			return NkAndroidGarderEcranAllume(nk_android_global_app, active);
+			return NkAndroidKeepScreenOn(nk_android_global_app, active);
 #else
 			// Pas un silence : un refus qui se voit. Le jour ou quelqu'un
 			// cherchera pourquoi son ecran s'eteint sur cette cible, la ligne
@@ -1059,7 +1059,7 @@ namespace nkentseu {
 
 		bool NkCanvasApp::PinScreen(bool active) {
 #if defined(NKENTSEU_PLATFORM_ANDROID) || defined(__ANDROID__)
-			return NkAndroidEpinglerEcran(nk_android_global_app, active);
+			return NkAndroidPinScreen(nk_android_global_app, active);
 #else
 			logger.Warnf("[nkcanvasapp] epinglage d'ecran : non implemente ici (demande : %s)\n",
 						 active ? "oui" : "non");
@@ -1073,7 +1073,7 @@ namespace nkentseu {
 		void NkCanvasApp::MeasurePauseReason() {
 #if defined(NKENTSEU_PLATFORM_ANDROID) || defined(__ANDROID__)
 			bool horsService = true;
-			const bool allume = NkAndroidEcranAllume(nk_android_global_app, &horsService);
+			const bool allume = NkAndroidScreenOn(nk_android_global_app, &horsService);
 			// ⚠️ « je n'ai pas pu demander » n'est pas « l'ecran est allume ».
 			// Les confondre ferait passer un echec de mesure pour un fait.
 			mPauseReason = horsService ? Reason::NK_Reason_Unknown

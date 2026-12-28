@@ -2,7 +2,7 @@
 // NKEvent/NkWindowEvent.h
 // Hiérarchie complète des événements liés à la gestion des fenêtres.
 //
-// Catégorie : NK_CAT_WINDOW
+// Catégorie : NK_EventCategory_Window
 //
 // Architecture :
 //   - NkWindowTheme          : énumération des thèmes d'interface système
@@ -62,10 +62,10 @@ namespace nkentseu {
 	/// @brief Représente les thèmes d'interface disponibles au niveau du système d'exploitation
 	/// @note Utilisé par NkWindowThemeEvent pour notifier les changements de préférence utilisateur
 	enum class NkWindowTheme : uint32 {
-		NK_THEME_UNKNOWN = 0,  ///< Thème non détecté ou non supporté par la plateforme
-		NK_THEME_LIGHT,		   ///< Thème clair : fond blanc/gris, texte sombre (par défaut)
-		NK_THEME_DARK,		   ///< Thème sombre : fond noir/gris foncé, texte clair (Dark Mode)
-		NK_THEME_HIGH_CONTRAST ///< Mode contraste élevé : pour accessibilité visuelle
+		NK_WindowTheme_Unknown = 0,  ///< Thème non détecté ou non supporté par la plateforme
+		NK_WindowTheme_Light,		   ///< Thème clair : fond blanc/gris, texte sombre (par défaut)
+		NK_WindowTheme_Dark,		   ///< Thème sombre : fond noir/gris foncé, texte clair (Dark Mode)
+		NK_WindowTheme_High_Contrast ///< Mode contraste élevé : pour accessibilité visuelle
 	};
 
 	/// @brief Convertit une valeur NkWindowTheme en chaîne lisible pour le débogage
@@ -74,13 +74,13 @@ namespace nkentseu {
 	/// @note Fonction noexcept pour usage dans les contextes critiques
 	inline const char *NkWindowThemeToString(NkWindowTheme t) noexcept {
 		switch (t) {
-			case NkWindowTheme::NK_THEME_LIGHT:
+			case NkWindowTheme::NK_WindowTheme_Light:
 				return "LIGHT";
-			case NkWindowTheme::NK_THEME_DARK:
+			case NkWindowTheme::NK_WindowTheme_Dark:
 				return "DARK";
-			case NkWindowTheme::NK_THEME_HIGH_CONTRAST:
+			case NkWindowTheme::NK_WindowTheme_High_Contrast:
 				return "HIGH_CONTRAST";
-			case NkWindowTheme::NK_THEME_UNKNOWN:
+			case NkWindowTheme::NK_WindowTheme_Unknown:
 			default:
 				return "UNKNOWN";
 		}
@@ -100,19 +100,19 @@ namespace nkentseu {
 	inline const char *NkWindowStateToString(uint32 code) noexcept {
 		switch (code) {
 			case 0:
-				return "UNDEFINED"; // NK_WINDOW_UNDEFINED : état initial/non défini
+				return "UNDEFINED"; // NK_WindowState_Undefined : état initial/non défini
 			case 1:
-				return "CREATED"; // NK_WINDOW_CREATED : fenêtre créée et prête
+				return "CREATED"; // NK_WindowState_Created : fenêtre créée et prête
 			case 2:
-				return "MINIMIZED"; // NK_WINDOW_MINIMIZED : réduite dans la taskbar/dock
+				return "MINIMIZED"; // NK_WindowState_Minimized : réduite dans la taskbar/dock
 			case 3:
-				return "MAXIMIZED"; // NK_WINDOW_MAXIMIZED : agrandie à l'écran de travail
+				return "MAXIMIZED"; // NK_WindowState_Maximized : agrandie à l'écran de travail
 			case 4:
 				return "FULLSCREEN"; // NK_WINDOW_FULLSCREEN : mode plein écran exclusif
 			case 5:
 				return "HIDDEN"; // NK_WINDOW_HIDDEN : masquée mais toujours en mémoire
 			case 6:
-				return "CLOSED"; // NK_WINDOW_CLOSED : fenêtre fermée et détruite
+				return "CLOSED"; // NK_WindowState_Closed : fenêtre fermée et détruite
 			default:
 				return "UNKNOWN"; // Code d'état non reconnu
 		}
@@ -125,13 +125,13 @@ namespace nkentseu {
 	/**
 	 * @brief Classe de base polymorphe pour tous les événements liés aux fenêtres
 	 *
-	 * Catégorie associée : NK_CAT_WINDOW
+	 * Catégorie associée : NK_EventCategory_Window
 	 *
 	 * Cette classe sert de point d'ancrage commun pour tous les événements
 	 * de gestion de fenêtre : création, redimensionnement, focus, thème, etc.
 	 *
 	 * @note Toutes les classes dérivées héritent automatiquement de la catégorie
-	 *       NK_CAT_WINDOW via la surcharge de GetCategoryFlags().
+	 *       NK_EventCategory_Window via la surcharge de GetCategoryFlags().
 	 *
 	 * @note L'identifiant de fenêtre (windowId) est transmis au constructeur
 	 *       de NkEvent et accessible via GetWindowId() pour le routage.
@@ -139,10 +139,10 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowEvent : public NkEvent {
 		public:
 			/// @brief Retourne la catégorie WINDOW pour le filtrage par type
-			/// @return Flags de catégorie NK_CAT_WINDOW en format uint32
+			/// @return Flags de catégorie NK_EventCategory_Window en format uint32
 			/// @note Surcharge virtuelle permettant le filtrage efficace des handlers
 			uint32 GetCategoryFlags() const override {
-				return static_cast<uint32>(NkEventCategory::NK_CAT_WINDOW);
+				return static_cast<uint32>(NkEventCategory::NK_EventCategory_Window);
 			}
 
 		protected:
@@ -172,7 +172,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowCreateEvent final : public NkWindowEvent {
 		public:
 			/// @brief Associe le type d'événement NK_WINDOW_CREATE à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_WINDOW_CREATE)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Window_Create)
 
 			/**
 			 * @brief Constructeur avec dimensions initiales et identifiant
@@ -251,7 +251,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowCloseEvent final : public NkWindowEvent {
 		public:
 			/// @brief Associe le type d'événement NK_WINDOW_CLOSE à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_WINDOW_CLOSE)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Window_Close)
 
 			/**
 			 * @brief Constructeur avec indicateur de fermeture forcée
@@ -307,7 +307,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowDestroyEvent final : public NkWindowEvent {
 		public:
 			/// @brief Associe le type d'événement NK_WINDOW_DESTROY à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_WINDOW_DESTROY)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Window_Destroy)
 
 			/**
 			 * @brief Constructeur avec identifiant de fenêtre
@@ -355,7 +355,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowPaintEvent final : public NkWindowEvent {
 		public:
 			/// @brief Associe le type d'événement NK_WINDOW_PAINT à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_WINDOW_PAINT)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Window_Paint)
 
 			/**
 			 * @brief Constructeur pour repaint complet de la fenêtre
@@ -453,14 +453,14 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowResizeEvent final : public NkWindowEvent {
 		public:
 			/// @brief Associe le type d'événement NK_WINDOW_RESIZE à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_WINDOW_RESIZE)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Window_Resize)
 
 			/// @brief États possibles du redimensionnement pour analyse sémantique
 			enum ResizeState : uint32 {
-				NK_NOT_DEFINE = 0, ///< État non défini ou inconnu
-				NK_EXPANDED,	   ///< Fenêtre agrandie dans au moins une dimension
-				NK_REDUCED,		   ///< Fenêtre rétrécie dans au moins une dimension
-				NK_NOT_CHANGE	   ///< Dimensions inchangées (événement de confirmation)
+				NK_ResizeState_Not_Define = 0, ///< État non défini ou inconnu
+				NK_ResizeState_Expanded,	   ///< Fenêtre agrandie dans au moins une dimension
+				NK_ResizeState_Reduced,		   ///< Fenêtre rétrécie dans au moins une dimension
+				NK_ResizeState_Not_Change	   ///< Dimensions inchangées (événement de confirmation)
 			};
 
 			/**
@@ -473,7 +473,7 @@ namespace nkentseu {
 			 * @param resizeState État sémantique du redimensionnement (optionnel)
 			 */
 			NkWindowResizeEvent(uint32 w = 0, uint32 h = 0, uint32 prevW = 0, uint32 prevH = 0, uint64 windowId = 0,
-								ResizeState resizeState = NK_NOT_DEFINE) noexcept
+								ResizeState resizeState = NK_ResizeState_Not_Define) noexcept
 				: NkWindowEvent(windowId), mWidth(w), mHeight(h), mPrevWidth(prevW), mPrevHeight(prevH),
 				  mResizeState(resizeState) {
 			}
@@ -560,7 +560,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowResizeBeginEvent final : public NkWindowEvent {
 		public:
 			/// @brief Associe le type d'événement NK_WINDOW_RESIZE_BEGIN à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_WINDOW_RESIZE_BEGIN)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Window_Resize_Begin)
 
 			/**
 			 * @brief Constructeur avec identifiant de fenêtre
@@ -596,7 +596,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowResizeEndEvent final : public NkWindowEvent {
 		public:
 			/// @brief Associe le type d'événement NK_WINDOW_RESIZE_END à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_WINDOW_RESIZE_END)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Window_Resize_End)
 
 			/**
 			 * @brief Constructeur avec identifiant de fenêtre
@@ -642,7 +642,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowMoveEvent final : public NkWindowEvent {
 		public:
 			/// @brief Associe le type d'événement NK_WINDOW_MOVE à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_WINDOW_MOVE)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Window_Move)
 
 			/**
 			 * @brief Constructeur avec positions avant/après
@@ -719,7 +719,7 @@ namespace nkentseu {
 	/// @brief Émis au début d'un déplacement interactif de fenêtre (drag de la barre de titre)
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowMoveBeginEvent final : public NkWindowEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_WINDOW_MOVE_BEGIN)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Window_Move_Begin)
 
 			NkWindowMoveBeginEvent(uint64 windowId = 0) noexcept : NkWindowEvent(windowId) {
 			}
@@ -736,7 +736,7 @@ namespace nkentseu {
 	/// @brief Émis à la fin d'un déplacement interactif de fenêtre
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowMoveEndEvent final : public NkWindowEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_WINDOW_MOVE_END)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Window_Move_End)
 
 			NkWindowMoveEndEvent(uint64 windowId = 0) noexcept : NkWindowEvent(windowId) {
 			}
@@ -769,7 +769,7 @@ namespace nkentseu {
 	 */
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowFocusGainedEvent final : public NkWindowEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_WINDOW_FOCUS_GAINED)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Window_Focus_Gained)
 
 			NkWindowFocusGainedEvent(uint64 windowId = 0) noexcept : NkWindowEvent(windowId) {
 			}
@@ -798,7 +798,7 @@ namespace nkentseu {
 	 */
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowFocusLostEvent final : public NkWindowEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_WINDOW_FOCUS_LOST)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Window_Focus_Lost)
 
 			NkWindowFocusLostEvent(uint64 windowId = 0) noexcept : NkWindowEvent(windowId) {
 			}
@@ -820,7 +820,7 @@ namespace nkentseu {
 	/// @brief Émis lorsqu'une fenêtre est minimisée (réduite dans la taskbar/dock)
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowMinimizeEvent final : public NkWindowEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_WINDOW_MINIMIZE)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Window_Minimize)
 
 			NkWindowMinimizeEvent(uint64 windowId = 0) noexcept : NkWindowEvent(windowId) {
 			}
@@ -837,7 +837,7 @@ namespace nkentseu {
 	/// @brief Émis lorsqu'une fenêtre est maximisée (plein écran de travail)
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowMaximizeEvent final : public NkWindowEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_WINDOW_MAXIMIZE)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Window_Maximize)
 
 			NkWindowMaximizeEvent(uint64 windowId = 0) noexcept : NkWindowEvent(windowId) {
 			}
@@ -854,7 +854,7 @@ namespace nkentseu {
 	/// @brief Émis lorsqu'une fenêtre est restaurée à sa taille normale (ni minimisée ni maximisée)
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowRestoreEvent final : public NkWindowEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_WINDOW_RESTORE)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Window_Restore)
 
 			NkWindowRestoreEvent(uint64 windowId = 0) noexcept : NkWindowEvent(windowId) {
 			}
@@ -887,7 +887,7 @@ namespace nkentseu {
 	 */
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowFullscreenEvent final : public NkWindowEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_WINDOW_FULLSCREEN)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Window_Fullscreen)
 
 			NkWindowFullscreenEvent(uint64 windowId = 0) noexcept : NkWindowEvent(windowId) {
 			}
@@ -914,7 +914,7 @@ namespace nkentseu {
 	 */
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowWindowedEvent final : public NkWindowEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_WINDOW_WINDOWED)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Window_Windowed)
 
 			NkWindowWindowedEvent(uint64 windowId = 0) noexcept : NkWindowEvent(windowId) {
 			}
@@ -952,7 +952,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowDpiEvent final : public NkWindowEvent {
 		public:
 			/// @brief Associe le type d'événement NK_WINDOW_DPI_CHANGE à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_WINDOW_DPI_CHANGE)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Window_DPI_Change)
 
 			/**
 			 * @brief Constructeur avec facteurs d'échelle avant/après et valeur DPI
@@ -1034,14 +1034,14 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowThemeEvent final : public NkWindowEvent {
 		public:
 			/// @brief Associe le type d'événement NK_WINDOW_THEME_CHANGE à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_WINDOW_THEME_CHANGE)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Window_Theme_Change)
 
 			/**
 			 * @brief Constructeur avec nouveau thème et identifiant de fenêtre
 			 * @param theme Nouveau thème système actif
 			 * @param windowId Identifiant de la fenêtre concernée
 			 */
-			NkWindowThemeEvent(NkWindowTheme theme = NkWindowTheme::NK_THEME_UNKNOWN, uint64 windowId = 0) noexcept
+			NkWindowThemeEvent(NkWindowTheme theme = NkWindowTheme::NK_WindowTheme_Unknown, uint64 windowId = 0) noexcept
 				: NkWindowEvent(windowId), mTheme(theme) {
 			}
 
@@ -1064,15 +1064,15 @@ namespace nkentseu {
 			}
 
 			/// @brief Indique si le thème sombre est actuellement actif
-			/// @return true si GetTheme() == NK_THEME_DARK
+			/// @return true si GetTheme() == NK_WindowTheme_Dark
 			NKENTSEU_EVENT_API_INLINE bool IsDark() const noexcept {
-				return mTheme == NkWindowTheme::NK_THEME_DARK;
+				return mTheme == NkWindowTheme::NK_WindowTheme_Dark;
 			}
 
 			/// @brief Indique si le thème clair est actuellement actif
-			/// @return true si GetTheme() == NK_THEME_LIGHT
+			/// @return true si GetTheme() == NK_WindowTheme_Light
 			NKENTSEU_EVENT_API_INLINE bool IsLight() const noexcept {
-				return mTheme == NkWindowTheme::NK_THEME_LIGHT;
+				return mTheme == NkWindowTheme::NK_WindowTheme_Light;
 			}
 
 		private:
@@ -1095,7 +1095,7 @@ namespace nkentseu {
 	 */
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowShownEvent final : public NkWindowEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_WINDOW_SHOWN)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Window_Shown)
 
 			NkWindowShownEvent(uint64 windowId = 0) noexcept : NkWindowEvent(windowId) {
 			}
@@ -1123,7 +1123,7 @@ namespace nkentseu {
 	 */
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowHiddenEvent final : public NkWindowEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_WINDOW_HIDDEN)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Window_Hidden)
 
 			NkWindowHiddenEvent(uint64 windowId = 0) noexcept : NkWindowEvent(windowId) {
 			}
@@ -1155,7 +1155,7 @@ namespace nkentseu {
 	 */
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowSurfaceCreatedEvent final : public NkWindowEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_WINDOW_SURFACE_CREATED)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Window_Surface_Created)
 
 			/**
 			 * @brief Constructeur avec dimensions initiales de la surface
@@ -1204,7 +1204,7 @@ namespace nkentseu {
 	 */
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowSurfaceDestroyedEvent final : public NkWindowEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_WINDOW_SURFACE_DESTROYED)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Window_Surface_Destroyed)
 
 			NkWindowSurfaceDestroyedEvent(uint64 windowId = 0) noexcept : NkWindowEvent(windowId) {
 			}
@@ -1241,7 +1241,7 @@ namespace nkentseu {
 	 */
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowOrientationChangedEvent final : public NkWindowEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_WINDOW_ORIENTATION_CHANGED)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Window_Orientation_Changed)
 
 			/**
 			 * @param orientation  Orientation sémantique (portrait / landscape / auto)
@@ -1249,7 +1249,7 @@ namespace nkentseu {
 			 * @param windowId     Identifiant de la fenêtre
 			 */
 			NkWindowOrientationChangedEvent(
-				NkScreenOrientation orientation = NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO,
+				NkScreenOrientation orientation = NkScreenOrientation::NK_ScreenOrientation_Auto,
 				int32 rotationDeg = 0, uint64 windowId = 0) noexcept
 				: NkWindowEvent(windowId), mOrientation(orientation), mRotationDeg(rotationDeg) {
 			}
@@ -1274,13 +1274,13 @@ namespace nkentseu {
 
 			/// @brief true si orientation portrait (0° ou 180°)
 			NKENTSEU_EVENT_API_INLINE bool IsPortrait() const noexcept {
-				return mOrientation == NkScreenOrientation::NK_SCREEN_ORIENTATION_PORTRAIT || mRotationDeg == 0 ||
+				return mOrientation == NkScreenOrientation::NK_ScreenOrientation_Portrait || mRotationDeg == 0 ||
 					   mRotationDeg == 180;
 			}
 
 			/// @brief true si orientation landscape (90° ou 270°)
 			NKENTSEU_EVENT_API_INLINE bool IsLandscape() const noexcept {
-				return mOrientation == NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE || mRotationDeg == 90 ||
+				return mOrientation == NkScreenOrientation::NK_ScreenOrientation_Landscape || mRotationDeg == 90 ||
 					   mRotationDeg == 270;
 			}
 
@@ -1319,7 +1319,7 @@ namespace nkentseu {
 	 */
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowSafeAreaChangedEvent final : public NkWindowEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_WINDOW_SAFE_AREA_CHANGED)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Window_Safe_Area_Changed)
 
 			/**
 			 * @param insets    Insets de zone sûre (top/right/bottom/left en pixels)
@@ -1410,7 +1410,7 @@ namespace nkentseu {
 	 */
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowVirtualKeyboardChangedEvent final : public NkWindowEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_WINDOW_VIRTUAL_KEYBOARD_CHANGED)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Window_Virtual_Keyboard_Changed)
 
 			/**
 			 * @param visible   true si le clavier est visible, false s'il est caché
@@ -1540,11 +1540,11 @@ namespace nkentseu {
 
 		// Query rapide de l'état actuel du thème
 		bool IsDarkModeActive() const {
-			return mCurrentTheme == nkentseu::NkWindowTheme::NK_THEME_DARK;
+			return mCurrentTheme == nkentseu::NkWindowTheme::NK_WindowTheme_Dark;
 		}
 
 	private:
-		nkentseu::NkWindowTheme mCurrentTheme = nkentseu::NkWindowTheme::NK_THEME_LIGHT;
+		nkentseu::NkWindowTheme mCurrentTheme = nkentseu::NkWindowTheme::NK_WindowTheme_Light;
 	};
 */
 
@@ -1707,7 +1707,7 @@ namespace nkentseu {
 
 	6. EXTENSIBILITÉ :
 	   - Pour ajouter un nouvel événement fenêtre :
-		 a) Dériver de NkWindowEvent (hérite automatiquement de NK_CAT_WINDOW)
+		 a) Dériver de NkWindowEvent (hérite automatiquement de NK_EventCategory_Window)
 		 b) Utiliser NK_EVENT_TYPE_FLAGS avec un nouveau type dans NkEventType
 		 c) Implémenter Clone() et ToString() pour cohérence avec l'infrastructure
 		 d) Documenter les cas d'usage et l'ordre d'émission attendu
@@ -1722,11 +1722,11 @@ namespace nkentseu {
 //    #include "NKWindow/Core/NkWindowConfig.h"    // NkScreenOrientation
 //
 // 2. Ajouter ces valeurs dans l'enum NkEventType (NkEvent.h) :
-//    NK_WINDOW_SURFACE_CREATED,
-//    NK_WINDOW_SURFACE_DESTROYED,
-//    NK_WINDOW_ORIENTATION_CHANGED,
-//    NK_WINDOW_SAFE_AREA_CHANGED,
-//    NK_WINDOW_VIRTUAL_KEYBOARD_CHANGED,
+//    NK_EventType_Window_Surface_Created,
+//    NK_EventType_Window_Surface_Destroyed,
+//    NK_EventType_Window_Orientation_Changed,
+//    NK_EventType_Window_Safe_Area_Changed,
+//    NK_EventType_Window_Virtual_Keyboard_Changed,
 //
 // 3. Remplacer dans NkWindowEvent.h les 5 structs incomplets par les classes ci-dessus.
 //

@@ -62,11 +62,11 @@ TEST_CASE(NKEventBindings, SimpleLoading) {
 	ASSERT_EQUAL(2, static_cast<int>(bac.axes.GetCommandCount()));
 
 	// La commande chargee declenche vraiment l'action.
-	bac.actions.TriggerAction(NkInputCode::Key(NkKey::NK_SPACE), true);
+	bac.actions.TriggerAction(NkInputCode::Key(NkKey::NK_Key_Space), true);
 	ASSERT_EQUAL(1, bac.skips);
 
 	// Et celle de la manette aussi : une action ne nomme pas l'appareil.
-	bac.actions.TriggerAction(NkInputCode::Gamepad(NkGamepadButton::NK_GP_SOUTH), true);
+	bac.actions.TriggerAction(NkInputCode::Gamepad(NkGamepadButton::NK_GamepadButton_South), true);
 	ASSERT_EQUAL(2, bac.skips);
 }
 
@@ -137,14 +137,14 @@ TEST_CASE(NKEventBindings, AxisReturnsSingleValue) {
 	// relachee ecraserait le +1 de la droite enfoncee.
 	bac.horizontal = 42.f; // temoin : doit etre remplace, pas cumule
 	bac.axes.UpdateAxes([](NkInputDevice d, uint32 c) -> float {
-		return (d == NkInputDevice::NK_KEYBOARD && static_cast<NkKey>(c) == NkKey::NK_RIGHT) ? 1.f
+		return (d == NkInputDevice::NK_InputDevice_Keyboard && static_cast<NkKey>(c) == NkKey::NK_Key_Right) ? 1.f
 																							 : 0.f;
 	});
 	ASSERT_TRUE(bac.horizontal > 0.9f && bac.horizontal < 1.1f);
 
 	// Fleche gauche seule : -1.
 	bac.axes.UpdateAxes([](NkInputDevice d, uint32 c) -> float {
-		return (d == NkInputDevice::NK_KEYBOARD && static_cast<NkKey>(c) == NkKey::NK_LEFT) ? 1.f
+		return (d == NkInputDevice::NK_InputDevice_Keyboard && static_cast<NkKey>(c) == NkKey::NK_Key_Left) ? 1.f
 																							: 0.f;
 	});
 	ASSERT_TRUE(bac.horizontal < -0.9f && bac.horizontal > -1.1f);

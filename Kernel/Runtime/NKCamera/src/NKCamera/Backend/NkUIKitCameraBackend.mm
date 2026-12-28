@@ -301,7 +301,7 @@ namespace nkentseu {
 			mPhotoPending.frame.data.Clear();
 			mPhotoPending.frame.data.Resize(static_cast<usize>(len));
 			memcpy(mPhotoPending.frame.data.Data(), data, len);
-			mPhotoPending.frame.format = NkPixelFormat::NK_PixelFormat_Mjpeg;
+			mPhotoPending.frame.format = NkPixelFormat::NK_PixelFormat_MJPEG;
 		} else {
 			mPhotoPending.success = false;
 			if (err)

@@ -3,7 +3,7 @@
 // =============================================================================
 // NkConverseOAuth.h — L'ECHANGE D'UN CODE OAUTH (PKCE) CONTRE UNE CLE (06/12/2026, connexion-ia-1).
 //
-// Le composant « Connexion IA » (NKEditorKit/NkAiConnexion.h) ne touche pas au reseau : il rend `echanger` avec
+// Le composant « Connexion IA » (NKEditorKit/NkAiConnection.h) ne touche pas au reseau : il rend `echanger` avec
 // l'adresse du jeton, le code colle par l'utilisateur et le verificateur PKCE. L'hote (NKCode, UnkenyEditor) appelle
 // ceci, puis rend le verdict au composant, qui range la cle au coffre.
 // Protocole (OpenRouter, verifie le 06/12 : https://openrouter.ai/docs/use-cases/oauth-pkce) :

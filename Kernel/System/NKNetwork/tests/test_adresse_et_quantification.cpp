@@ -88,7 +88,7 @@ namespace {
 		return static_cast<uint32>(((p.maxV - p.minV) / p.prec) + 0.5f);
 	}
 
-	float32 AllerRetour(float32 v, const Range &p) {
+	float32 RoundTrip(float32 v, const Range &p) {
 		uint8 buffer[16] = {};
 		NkBitWriter w(buffer, sizeof(buffer));
 		w.WriteF32Q(v, p.minV, p.maxV, p.prec);
@@ -108,8 +108,8 @@ TEST_CASE(NKNetworkReturns, N1_AddressIPv4AsText) {
 
 TEST_CASE(NKNetworkReturns, Q1_ExactMinimumAndMaximum) {
 	for (const Range &p : kRanges) {
-		const float32 lmin = AllerRetour(p.minV, p);
-		const float32 lmax = AllerRetour(p.maxV, p);
+		const float32 lmin = RoundTrip(p.minV, p);
+		const float32 lmax = RoundTrip(p.maxV, p);
 		ASSERT_TRUE_MSG(lmin == p.minV, NkFormat("min {} relu {}", p.minV, lmin).CStr());
 		ASSERT_TRUE_MSG(lmax == p.maxV, NkFormat("max {} relu {}", p.maxV, lmax).CStr());
 	}
@@ -125,7 +125,7 @@ TEST_CASE(NKNetworkReturns, Q2_ErrorAtMostHalfStep) {
 		float32 pireV = 0.f;
 		for (uint32 i = 0; i <= 4000u; ++i) {
 			const float32 v = p.minV + range * (static_cast<float32>(i) / 4000.f);
-			const float32 e = Abs(AllerRetour(v, p) - v);
+			const float32 e = Abs(RoundTrip(v, p) - v);
 			if (e > pire) {
 				pire = e;
 				pireV = v;
@@ -136,7 +136,7 @@ TEST_CASE(NKNetworkReturns, Q2_ErrorAtMostHalfStep) {
 			if (v < p.minV) {
 				break; // peu de marches (0..1 au pas de 0,3) : on sortirait de la plage, ecretee
 			}
-			const float32 e = Abs(AllerRetour(v, p) - v);
+			const float32 e = Abs(RoundTrip(v, p) - v);
 			if (e > pire) {
 				pire = e;
 				pireV = v;
@@ -175,8 +175,8 @@ TEST_CASE(NKNetworkReturns, Q3_WireFormatUnchanged) {
 
 TEST_CASE(NKNetworkReturns, Q4_OutOfRangeClamped) {
 	const Range p = {-500.f, 500.f, 0.01f};
-	ASSERT_TRUE(AllerRetour(600.f, p) == 500.f);
-	ASSERT_TRUE(AllerRetour(-600.f, p) == -500.f);
+	ASSERT_TRUE(RoundTrip(600.f, p) == 500.f);
+	ASSERT_TRUE(RoundTrip(-600.f, p) == -500.f);
 }
 
 TEST_CASE(NKNetworkReturns, Q5_CorruptCodeBoundedToMaximum) {
@@ -273,8 +273,8 @@ TEST_CASE(NKNetworkReturns, S1_SendSomeReportsWhatWasSent) {
 
 TEST_CASE(NKNetworkReturns, Q7_RangeSmallerThanHalfStep) {
 	const Range p = {0.f, 0.1f, 1.f}; // (0,1 / 1) arrondi = 0 marche
-	const float32 lmin = AllerRetour(0.f, p);
-	const float32 lmax = AllerRetour(0.1f, p);
+	const float32 lmin = RoundTrip(0.f, p);
+	const float32 lmax = RoundTrip(0.1f, p);
 	ASSERT_TRUE_MSG(lmin == 0.f, NkFormat("min relu {}", lmin).CStr());
 	ASSERT_TRUE_MSG(lmax == 0.1f, NkFormat("max relu {}", lmax).CStr());
 }

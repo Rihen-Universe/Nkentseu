@@ -48,8 +48,8 @@ namespace nkentseu {
 		value = SanitizeAxisValue(value);
 
 		// Les gÃ¢chettes restent dans [0,1], les autres axes dans [-1,1].
-		if (logicalAxisIndex == static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_LT) ||
-			logicalAxisIndex == static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_RT)) {
+		if (logicalAxisIndex == static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_LT) ||
+			logicalAxisIndex == static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_RT)) {
 			return math::NkClamp(value, 0.f, 1.f);
 		}
 		return math::NkClamp(value, -1.f, 1.f);
@@ -131,12 +131,12 @@ namespace nkentseu {
 		}
 
 		// CohÃ©rence dpad boutons <-> axes si non fournis explicitement.
-		const uint32 dpadX = static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_DPAD_X);
-		const uint32 dpadY = static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_DPAD_Y);
-		const uint32 left = static_cast<uint32>(NkGamepadButton::NK_GP_DPAD_LEFT);
-		const uint32 right = static_cast<uint32>(NkGamepadButton::NK_GP_DPAD_RIGHT);
-		const uint32 up = static_cast<uint32>(NkGamepadButton::NK_GP_DPAD_UP);
-		const uint32 down = static_cast<uint32>(NkGamepadButton::NK_GP_DPAD_DOWN);
+		const uint32 dpadX = static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_DPad_X);
+		const uint32 dpadY = static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_DPad_Y);
+		const uint32 left = static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Left);
+		const uint32 right = static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Right);
+		const uint32 up = static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Up);
+		const uint32 down = static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Down);
 
 		float32 dpadXValue = SanitizeAxisValue(out.axes[dpadX]);
 		float32 dpadYValue = SanitizeAxisValue(out.axes[dpadY]);
@@ -160,10 +160,10 @@ namespace nkentseu {
 			out.buttons[down] = true;
 
 		// CohÃ©rence triggers analogiques -> boutons digitaux si absents.
-		const uint32 ltA = static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_LT);
-		const uint32 rtA = static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_RT);
-		const uint32 ltB = static_cast<uint32>(NkGamepadButton::NK_GP_LT_DIGITAL);
-		const uint32 rtB = static_cast<uint32>(NkGamepadButton::NK_GP_RT_DIGITAL);
+		const uint32 ltA = static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_LT);
+		const uint32 rtA = static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_RT);
+		const uint32 ltB = static_cast<uint32>(NkGamepadButton::NK_GamepadButton_LT_Digital);
+		const uint32 rtB = static_cast<uint32>(NkGamepadButton::NK_GamepadButton_RT_Digital);
 		const float32 ltValue = SanitizeAxisValue(out.axes[ltA]);
 		const float32 rtValue = SanitizeAxisValue(out.axes[rtA]);
 		out.axes[ltA] = ltValue;
@@ -263,7 +263,7 @@ namespace nkentseu {
 
 		NkRemapProfile &profile = mMappings[idx];
 		uint32 logicalIndex = static_cast<uint32>(logicalButton);
-		if (logicalButton == NkGamepadButton::NK_GP_UNKNOWN) {
+		if (logicalButton == NkGamepadButton::NK_GamepadButton_Unknown) {
 			logicalIndex = NK_GAMEPAD_UNMAPPED;
 		}
 		profile.buttonMap[physicalButtonIndex] = (logicalIndex < BUTTON_COUNT) ? logicalIndex : NK_GAMEPAD_UNMAPPED;
@@ -342,7 +342,7 @@ namespace nkentseu {
 			for (uint32 b = 0; b < EVENT_BUTTON_COUNT; ++b) {
 				if (cur.buttons[b] != prev.buttons[b]) {
 					FireButton(i, static_cast<NkGamepadButton>(b),
-							   cur.buttons[b] ? NkButtonState::NK_PRESSED : NkButtonState::NK_RELEASED);
+							   cur.buttons[b] ? NkButtonState::NK_ButtonState_Pressed : NkButtonState::NK_ButtonState_Released);
 				}
 			}
 
@@ -586,10 +586,10 @@ namespace nkentseu {
 				mButtonCb(idx, btn, st);
 			return;
 		}
-		if (btn == NkGamepadButton::NK_GP_UNKNOWN)
+		if (btn == NkGamepadButton::NK_GamepadButton_Unknown)
 			return;
 
-		if (st == NkButtonState::NK_PRESSED) {
+		if (st == NkButtonState::NK_ButtonState_Pressed) {
 			NkGamepadButtonPressEvent ev(idx, btn);
 			mEventSystem->DispatchEvent(ev);
 		} else {
@@ -600,7 +600,7 @@ namespace nkentseu {
 		// Mettre Ã  jour NkEventState.gamepads
 		auto *slot = mEventSystem->GetInputState().GetGamepads().GetSlot(idx);
 		if (slot) {
-			if (st == NkButtonState::NK_PRESSED)
+			if (st == NkButtonState::NK_ButtonState_Pressed)
 				slot->OnButtonPress(btn);
 			else
 				slot->OnButtonRelease(btn);

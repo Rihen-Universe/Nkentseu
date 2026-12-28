@@ -9,7 +9,7 @@
 
 using namespace nkentseu::threading;
 
-TEST_CASE(NKThreadingThreadLocal, DeuxInstancesDeuxFils) {
+TEST_CASE(NKThreadingThreadLocal, TwoInstancesTwoThreads) {
 	NkThreadLocal<int> a(5);
 	NkThreadLocal<int> b(7);
 	a.Set(1);
@@ -37,7 +37,7 @@ TEST_CASE(NKThreadingThreadLocal, DeuxInstancesDeuxFils) {
 	ASSERT_EQUAL(7, b.Get());
 }
 
-TEST_CASE(NKThreadingThreadLocal, CopieAvecSaPropreIdentite) {
+TEST_CASE(NKThreadingThreadLocal, CopyHasItsOwnIdentity) {
 	NkThreadLocal<int> a(5);
 	a.Set(1);
 	NkThreadLocal<int> copie(a); // copie la valeur initiale, pas les valeurs des fils

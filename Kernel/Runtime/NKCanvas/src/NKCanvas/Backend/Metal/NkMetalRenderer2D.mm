@@ -240,8 +240,8 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 																						   mipmapped:NO];
 				td.usage = MTLTextureUsageShaderRead;
 				id<MTLTexture> blanche = [gMtl2D.device newTextureWithDescriptor:td];
-				const uint32 blanc = 0xFFFFFFFFu;
-				Mtl2DEcrire(blanche, 0, 0, 1, 1, (const uint8 *)&blanc);
+				const uint32 white = 0xFFFFFFFFu;
+				Mtl2DEcrire(blanche, 0, 0, 1, 1, (const uint8 *)&white);
 				mTextureBlanche = blanche ? (void *)CFBridgingRetain(blanche) : nullptr;
 				id<MTLSamplerState> s = Mtl2DSampler(NkTextureFilter::NK_TextureFilter_Linear, NkTextureWrap::NK_TextureWrap_Clamp);
 				mSamplerBlanc = s ? (void *)CFBridgingRetain(s) : nullptr;

@@ -11,7 +11,7 @@
 //   Permet la gestion des opérations de glisser-déposer de fichiers, texte
 //   et images depuis des sources externes vers l'application.
 //
-// Catégorie : NK_CAT_DROP
+// Catégorie : NK_EventCategory_Drop
 //
 // Responsabilités :
 //   - Fournir des événements typés pour chaque phase du drag & drop.
@@ -64,24 +64,24 @@ namespace nkentseu {
 	//   Classification du type de contenu transporté lors d'une opération
 	//   de drag & drop pour un routage approprié des événements.
 	// Valeurs :
-	//   - NK_DROP_TYPE_UNKNOWN  : Type non identifié ou non supporté
-	//   - NK_DROP_TYPE_FILE     : Un ou plusieurs chemins de fichiers système
-	//   - NK_DROP_TYPE_TEXT     : Chaîne de texte encodée en UTF-8
-	//   - NK_DROP_TYPE_IMAGE    : Image sous forme de données brutes ou URI
-	//   - NK_DROP_TYPE_URL      : URL web ou URI de ressource distante
-	//   - NK_DROP_TYPE_MAX      : Valeur sentinelle pour itérations
+	//   - NK_DropType_Unknown  : Type non identifié ou non supporté
+	//   - NK_DropType_File     : Un ou plusieurs chemins de fichiers système
+	//   - NK_DropType_Text     : Chaîne de texte encodée en UTF-8
+	//   - NK_DropType_Image    : Image sous forme de données brutes ou URI
+	//   - NK_DropType_URL      : URL web ou URI de ressource distante
+	//   - NK_DropType_Max      : Valeur sentinelle pour itérations
 	// Utilisation :
 	//   - Filtrage des événements selon le type de contenu attendu.
 	//   - Adaptation de l'interface selon le type de drop accepté.
 	//   - Validation des opérations de drop avant traitement.
 	// -------------------------------------------------------------------------
 	enum class NkDropType : uint32 {
-		NK_DROP_TYPE_UNKNOWN = 0,
-		NK_DROP_TYPE_FILE,
-		NK_DROP_TYPE_TEXT,
-		NK_DROP_TYPE_IMAGE,
-		NK_DROP_TYPE_URL,
-		NK_DROP_TYPE_MAX
+		NK_DropType_Unknown = 0,
+		NK_DropType_File,
+		NK_DropType_Text,
+		NK_DropType_Image,
+		NK_DropType_URL,
+		NK_DropType_Max
 	};
 
 	// =========================================================================
@@ -147,7 +147,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	class NkDropEnterEvent final : public NkEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_DROP_ENTER)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Drop_Enter)
 
 			NkDropEnterData data;
 
@@ -210,7 +210,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	class NkDropOverEvent final : public NkEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_DROP_OVER)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Drop_Over)
 
 			NkDropOverData data;
 
@@ -263,7 +263,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	class NkDropLeaveEvent final : public NkEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_DROP_LEAVE)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Drop_Leave)
 
 			explicit NkDropLeaveEvent(uint64 windowId = 0) noexcept : NkEvent(windowId) {
 			}
@@ -375,7 +375,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	class NkDropFileEvent final : public NkEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_DROP_FILE)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Drop_File)
 
 			NkDropFileData data;
 
@@ -445,7 +445,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	class NkDropTextEvent final : public NkEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_DROP_TEXT)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Drop_Text)
 
 			NkDropTextData data;
 
@@ -526,7 +526,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	class NkDropImageEvent final : public NkEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_DROP_IMAGE)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Drop_Image)
 
 			NkDropImageData data;
 

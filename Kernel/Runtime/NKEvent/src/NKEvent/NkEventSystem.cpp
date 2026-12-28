@@ -37,13 +37,13 @@ namespace nkentseu {
 		// DÃ©fensif: certains toolchains peuvent laisser bucket_count() Ã  0
 		// sur map vide, ce qui peut provoquer un modulo par zÃ©ro au 1er operator[].
 		mWindowCallbacks.Rehash(32);
-		mTypedCallbacks.Rehash(static_cast<nk_size>(NkEventType::NK_EVENT_COUNT));
-		mTypedCallbacksWithToken.Rehash(static_cast<nk_size>(NkEventType::NK_EVENT_COUNT));
+		mTypedCallbacks.Rehash(static_cast<nk_size>(NkEventType::NK_EventType_Event_Count));
+		mTypedCallbacksWithToken.Rehash(static_cast<nk_size>(NkEventType::NK_EventType_Event_Count));
 
 		// PrÃ©-crÃ©e les buckets pour tous les types d'Ã©vÃ©nements afin d'Ã©viter
 		// des insertions ultÃ©rieures qui peuvent copier/dÃ©placer des callables
 		// enregistrÃ©s (chemin instable observÃ© sur Android x86).
-		for (uint32 i = 0; i < static_cast<uint32>(NkEventType::NK_EVENT_COUNT); ++i) {
+		for (uint32 i = 0; i < static_cast<uint32>(NkEventType::NK_EventType_Event_Count); ++i) {
 			const auto type = static_cast<NkEventType::Value>(i);
 			mTypedCallbacks.Insert(type, NkVector<NkEventCallback>{});
 			mTypedCallbacksWithToken.Insert(type, NkVector<TokenizedCallback>{});
@@ -124,7 +124,7 @@ namespace nkentseu {
 
 		if (mTypedCallbacks.BucketCount() == 0) {
 			NK_EVENTSYS_ANDROID_TRACE("[AddEventCallbackRaw] bucket_count=0 -> rehash");
-			mTypedCallbacks.Rehash(static_cast<nk_size>(NkEventType::NK_EVENT_COUNT));
+			mTypedCallbacks.Rehash(static_cast<nk_size>(NkEventType::NK_EventType_Event_Count));
 			NK_EVENTSYS_ANDROID_TRACE("[AddEventCallbackRaw] rehash done buckets=%llu",
 									  static_cast<unsigned long long>(mTypedCallbacks.BucketCount()));
 		}
@@ -156,7 +156,7 @@ namespace nkentseu {
 
 	uint64 NkEventSystem::AddEventCallbackTokenRaw(NkEventType::Value type, NkEventCallback callback) {
 		if (mTypedCallbacksWithToken.BucketCount() == 0) {
-			mTypedCallbacksWithToken.Rehash(static_cast<nk_size>(NkEventType::NK_EVENT_COUNT));
+			mTypedCallbacksWithToken.Rehash(static_cast<nk_size>(NkEventType::NK_EventType_Event_Count));
 		}
 		const uint64 token = ++mCallbackTokenCounter;
 		auto &vec = mTypedCallbacksWithToken[type];
@@ -266,8 +266,8 @@ namespace nkentseu {
 			return;
 		}
 		const NkEventType::Value type = evt.GetType();
-		if (type != NkEventType::NK_TOUCH_BEGIN && type != NkEventType::NK_TOUCH_MOVE &&
-			type != NkEventType::NK_TOUCH_END && type != NkEventType::NK_TOUCH_CANCEL) {
+		if (type != NkEventType::NK_EventType_Touch_Begin && type != NkEventType::NK_EventType_Touch_Move &&
+			type != NkEventType::NK_EventType_Touch_End && type != NkEventType::NK_EventType_Touch_Cancel) {
 			return;
 		}
 		// L'horodatage de l'EVENEMENT, pas l'heure de livraison : un contact
@@ -563,15 +563,15 @@ namespace nkentseu {
 
 		mAxisManager.UpdateAxes([&](NkInputDevice device, uint32 code) -> float {
 			switch (device) {
-				case NkInputDevice::NK_KEYBOARD:
+				case NkInputDevice::NK_InputDevice_Keyboard:
 					return keyboard.IsKeyPressed(static_cast<NkKey>(code)) ? 1.f : 0.f;
-				case NkInputDevice::NK_MOUSE:
+				case NkInputDevice::NK_InputDevice_Mouse:
 					return mouse.IsButtonPressed(static_cast<NkMouseButton>(code)) ? 1.f : 0.f;
-				case NkInputDevice::NK_GAMEPAD_AXIS:
+				case NkInputDevice::NK_InputDevice_Gamepad_Axis:
 					return (gamepads != nullptr)
 							   ? gamepads->GetAxis(0, static_cast<NkGamepadAxis>(code))
 							   : 0.f;
-				case NkInputDevice::NK_GAMEPAD:
+				case NkInputDevice::NK_InputDevice_Gamepad:
 					return (gamepads != nullptr &&
 							gamepads->IsButtonDown(0, static_cast<NkGamepadButton>(code)))
 							   ? 1.f

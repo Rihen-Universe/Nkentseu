@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// test_glyphes_logiciel.cpp — chaque glyphe rendu par le VRAI dorsal LOGICIEL de NKCanvas (NkSoftwareContext +
+// test_software_glyphs.cpp — chaque glyphe rendu par le VRAI dorsal LOGICIEL de NKCanvas (NkSoftwareContext +
 // NkSoftwareRenderer2D derriere une NkRenderWindow, la chaine NkGuiCanvasBackend::Submit des applications), compare
 // a une reference qui ne passe PAS par ce code : l'atlas de la police (le contour rasterise par NKFont), lu au
 // centre de chaque pixel par quelques lignes ecrites ici.
@@ -70,8 +70,8 @@ using namespace nkentseu::nkgui;
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 namespace {
 
-	static constexpr int32 LARGEUR = 1200; ///< la fenetre (et le tampon logiciel)
-	static constexpr int32 HAUTEUR = 220;
+	static constexpr int32 WIDTH = 1200; ///< la fenetre (et le tampon logiciel)
+	static constexpr int32 HEIGHT = 220;
 	static constexpr int32 CASE_L = 32;		 ///< une case par glyphe
 	static constexpr int32 PER_ROW = 36;
 	// static constexpr float32 ENCRE_ADMISE = 0.06f; // (g1) d'avant 11 h 40, glyphe par glyphe : voir l'en-tete
@@ -180,37 +180,37 @@ namespace {
 	}
 
 	/// La fenetre invisible et sa cible logicielle, une fois pour tout le banc.
-	struct Banc {
+	struct Bench {
 			NkWindow fenetre;
-			renderer::NkRenderWindow *cible = nullptr;
+			renderer::NkRenderWindow *target = nullptr;
 			renderer::NkGuiCanvasBackend dorsal;
 			bool ok = false;
 
-			Banc() {
+			Bench() {
 				NkWESystem::Instance().Initialise();
 				NkWindowConfig cfg;
 				cfg.title = "NKCanvas_Tests glyphes logiciel";
-				cfg.width = LARGEUR;
-				cfg.height = HAUTEUR;
+				cfg.width = WIDTH;
+				cfg.height = HEIGHT;
 				cfg.visible = false; // jamais montree, jamais activee
 				cfg.noActivate = true;
 				if (!fenetre.Create(cfg))
 					return;
 				NkContextDesc desc;
 				desc.api = NkGraphicsApi::NK_GFX_API_SOFTWARE;
-				cible = memory::NkGetDefaultAllocator().New<renderer::NkRenderWindow>(fenetre, desc);
-				ok = cible && cible->IsValid() && dorsal.Init(cible->GetRenderer());
+				target = memory::NkGetDefaultAllocator().New<renderer::NkRenderWindow>(fenetre, desc);
+				ok = target && target->IsValid() && dorsal.Init(target->GetRenderer());
 			}
-			~Banc() {
-				if (cible)
-					memory::NkGetDefaultAllocator().Delete(cible);
+			~Bench() {
+				if (target)
+					memory::NkGetDefaultAllocator().Delete(target);
 				fenetre.Close();
 			}
 	};
 
 	/// Mesure une taille : pose chaque glyphe seul dans sa case, rend une image par le dorsal logiciel, compare.
 	/// Rend le nombre de glyphes faux ; `dFaux` : le « d » est faux.
-	int32 MeasureSize(Banc &b, float32 px, int32 &nMeasures, bool &dWrong, float32 &worstInk, float32 &worstStroke,
+	int32 MeasureSize(Bench &b, float32 px, int32 &nMeasures, bool &dWrong, float32 &worstInk, float32 &worstStroke,
 						 float32 &maxBias) {
 		NkGuiFont f;
 		if (!f.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Inter, px))
@@ -252,10 +252,10 @@ namespace {
 			}
 		}
 
-		b.cible->Clear(renderer::NkColor2D::Black);
-		b.dorsal.Submit(dl, static_cast<uint32>(LARGEUR), static_cast<uint32>(HAUTEUR));
-		b.cible->Display();
-		NkSoftwareContext *sw = dynamic_cast<NkSoftwareContext *>(b.cible->GetContext());
+		b.target->Clear(renderer::NkColor2D::Black);
+		b.dorsal.Submit(dl, static_cast<uint32>(WIDTH), static_cast<uint32>(HEIGHT));
+		b.target->Display();
+		NkSoftwareContext *sw = dynamic_cast<NkSoftwareContext *>(b.target->GetContext());
 		if (!sw)
 			return -1;
 		const NkSoftwareFramebuffer &fb = sw->GetFrontBuffer();
@@ -353,7 +353,7 @@ namespace {
 } // namespace
 
 TEST_CASE(NKCanvasSoftwareGlyphs, G1_G2_G3_EachGlyph) {
-	Banc b;
+	Bench b;
 	ASSERT_TRUE(b.ok);
 	int32 wrongTotal = 0, measures = 0, dWrongCount = 0, sizes = 0;
 	float32 worstInk = 0.f, worstStroke = 0.f, maxBias = 0.f;

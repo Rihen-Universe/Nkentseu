@@ -18,7 +18,7 @@
 //   - Cmd+Q, Cmd+H, Cmd+M appartiennent a la barre des menus du systeme (NkCocoaMain.mm) : AppKit les a deja
 //     executees, elles ne sont PAS traduites (sinon Cmd+H masquerait l'application ET ouvrirait « Remplacer ») ;
 //   - le terminal : Ctrl+C interrompt, Cmd+C copie ; Ctrl+lettre envoie un code de controle au shell, Cmd+lettre
-//     jamais. Le terminal du kit (NkTerminalVue.cpp) demande donc a cet en-tete si c'est Cmd qui est enfonce.
+//     jamais. Le terminal du kit (NkTerminalView.cpp) demande donc a cet en-tete si c'est Cmd qui est enfonce.
 // NK_MAC_CMD=brut : l'ancien comportement (Cmd n'est pas traduit) ; c'est la contre-epreuve de la CI.
 //
 // ⚠️ macOS SEULEMENT. Tout le contenu est sous garde : sous Windows et Linux, inclure cet en-tete ne produit RIEN, et

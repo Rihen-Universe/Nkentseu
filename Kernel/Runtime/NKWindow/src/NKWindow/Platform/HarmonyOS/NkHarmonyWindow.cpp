@@ -478,8 +478,8 @@ namespace nkentseu {
 
 			win->mData.mRotationDeg = deg;
 
-			NkScreenOrientation o = (deg == 0 || deg == 180) ? NkScreenOrientation::NK_SCREEN_ORIENTATION_PORTRAIT
-															 : NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE;
+			NkScreenOrientation o = (deg == 0 || deg == 180) ? NkScreenOrientation::NK_ScreenOrientation_Portrait
+															 : NkScreenOrientation::NK_ScreenOrientation_Landscape;
 
 			win->mData.mOrientation = o;
 

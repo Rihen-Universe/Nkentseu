@@ -97,36 +97,36 @@ namespace nkentseu {
 
 				snapshot.connected = true;
 				info.index = slot;
-				info.type = NkGamepadType::NK_GP_TYPE_MOBILE;
-				info.numButtons = static_cast<uint32>(NkGamepadButton::NK_GAMEPAD_BUTTON_MAX);
-				info.numAxes = static_cast<uint32>(NkGamepadAxis::NK_GAMEPAD_AXIS_MAX);
+				info.type = NkGamepadType::NK_GamepadType_Mobile;
+				info.numButtons = static_cast<uint32>(NkGamepadButton::NK_GamepadButton_Max);
+				info.numAxes = static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_Max);
 				::snprintf(info.id, sizeof(info.id), "android-device-%d", AInputEvent_getDeviceId(ev));
 				::snprintf(info.name, sizeof(info.name), "Android Gamepad %u", slot);
 				snapshot.info = info;
 
 				if (AInputEvent_getType(ev) == AINPUT_EVENT_TYPE_MOTION) {
-					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_LX)] =
+					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_LX)] =
 						AMotionEvent_getAxisValue(ev, AMOTION_EVENT_AXIS_X, 0);
-					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_LY)] =
+					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_LY)] =
 						AMotionEvent_getAxisValue(ev, AMOTION_EVENT_AXIS_Y, 0);
-					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_RX)] =
+					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_RX)] =
 						AMotionEvent_getAxisValue(ev, AMOTION_EVENT_AXIS_Z, 0);
-					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_RY)] =
+					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_RY)] =
 						AMotionEvent_getAxisValue(ev, AMOTION_EVENT_AXIS_RZ, 0);
-					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_LT)] =
+					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_LT)] =
 						AMotionEvent_getAxisValue(ev, AMOTION_EVENT_AXIS_LTRIGGER, 0);
-					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_RT)] =
+					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_RT)] =
 						AMotionEvent_getAxisValue(ev, AMOTION_EVENT_AXIS_RTRIGGER, 0);
 
 					const float hatX = AMotionEvent_getAxisValue(ev, AMOTION_EVENT_AXIS_HAT_X, 0);
 					const float hatY = AMotionEvent_getAxisValue(ev, AMOTION_EVENT_AXIS_HAT_Y, 0);
-					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_DPAD_X)] = hatX;
-					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_DPAD_Y)] = hatY;
+					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_DPad_X)] = hatX;
+					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_DPad_Y)] = hatY;
 
-					snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_DPAD_LEFT)] = hatX < -0.5f;
-					snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_DPAD_RIGHT)] = hatX > 0.5f;
-					snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_DPAD_UP)] = hatY < -0.5f;
-					snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_DPAD_DOWN)] = hatY > 0.5f;
+					snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Left)] = hatX < -0.5f;
+					snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Right)] = hatX > 0.5f;
+					snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Up)] = hatY < -0.5f;
+					snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Down)] = hatY > 0.5f;
 					return;
 				}
 
@@ -134,55 +134,55 @@ namespace nkentseu {
 					const bool pressed = AKeyEvent_getAction(ev) == AKEY_EVENT_ACTION_DOWN;
 					switch (AKeyEvent_getKeyCode(ev)) {
 						case AKEYCODE_BUTTON_A:
-							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_SOUTH)] = pressed;
+							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_South)] = pressed;
 							break;
 						case AKEYCODE_BUTTON_B:
-							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_EAST)] = pressed;
+							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_East)] = pressed;
 							break;
 						case AKEYCODE_BUTTON_X:
-							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_WEST)] = pressed;
+							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_West)] = pressed;
 							break;
 						case AKEYCODE_BUTTON_Y:
-							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_NORTH)] = pressed;
+							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_North)] = pressed;
 							break;
 						case AKEYCODE_BUTTON_L1:
-							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_LB)] = pressed;
+							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_LB)] = pressed;
 							break;
 						case AKEYCODE_BUTTON_R1:
-							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_RB)] = pressed;
+							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_RB)] = pressed;
 							break;
 						case AKEYCODE_BUTTON_L2:
-							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_LT_DIGITAL)] = pressed;
+							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_LT_Digital)] = pressed;
 							break;
 						case AKEYCODE_BUTTON_R2:
-							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_RT_DIGITAL)] = pressed;
+							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_RT_Digital)] = pressed;
 							break;
 						case AKEYCODE_BUTTON_THUMBL:
-							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_LSTICK)] = pressed;
+							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_Left_Stick)] = pressed;
 							break;
 						case AKEYCODE_BUTTON_THUMBR:
-							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_RSTICK)] = pressed;
+							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_Right_Stick)] = pressed;
 							break;
 						case AKEYCODE_BUTTON_START:
-							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_START)] = pressed;
+							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_Start)] = pressed;
 							break;
 						case AKEYCODE_BUTTON_SELECT:
-							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_BACK)] = pressed;
+							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_Back)] = pressed;
 							break;
 						case AKEYCODE_BUTTON_MODE:
-							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_GUIDE)] = pressed;
+							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_Guide)] = pressed;
 							break;
 						case AKEYCODE_DPAD_UP:
-							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_DPAD_UP)] = pressed;
+							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Up)] = pressed;
 							break;
 						case AKEYCODE_DPAD_DOWN:
-							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_DPAD_DOWN)] = pressed;
+							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Down)] = pressed;
 							break;
 						case AKEYCODE_DPAD_LEFT:
-							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_DPAD_LEFT)] = pressed;
+							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Left)] = pressed;
 							break;
 						case AKEYCODE_DPAD_RIGHT:
-							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_DPAD_RIGHT)] = pressed;
+							snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Right)] = pressed;
 							break;
 						default:
 							break;

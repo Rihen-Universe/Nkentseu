@@ -53,8 +53,8 @@ namespace {
 			explicit NkTvPanne(const char *name) {
 #if defined(_WIN32)
 				mPath = NkTvRoot() + "/" + name;
-				NkVector<nk_uint8> vide;
-				NkFile::WriteAllBytes(mPath.CStr(), vide);
+				NkVector<nk_uint8> empty;
+				NkFile::WriteAllBytes(mPath.CStr(), empty);
 				mHandle = CreateFileA(mPath.CStr(), GENERIC_READ | GENERIC_WRITE,
 									  FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
 									  FILE_ATTRIBUTE_NORMAL, nullptr);
@@ -112,7 +112,7 @@ namespace {
 } // namespace
 
 // 1. Flush : Write accepte les octets dans le tampon, le système refuse le vidage : Flush le dit.
-TEST_CASE(NKFileSystemVidageDisque, FlushRendLEchec) {
+TEST_CASE(NKFileSystemVidageDisque, FlushReportsFailure) {
 	NkTvPanne panne("flush.bin");
 	ASSERT_TRUE(panne.Ready());
 	NkFile f(panne.Path().CStr(), NkFileMode::NK_WRITE_BINARY);
@@ -124,7 +124,7 @@ TEST_CASE(NKFileSystemVidageDisque, FlushRendLEchec) {
 }
 
 // 2. Sync : même panne, même verdict.
-TEST_CASE(NKFileSystemVidageDisque, SyncRendLEchec) {
+TEST_CASE(NKFileSystemVidageDisque, SyncReportsFailure) {
 	NkTvPanne panne("sync.bin");
 	ASSERT_TRUE(panne.Ready());
 	NkFile f(panne.Path().CStr(), NkFileMode::NK_WRITE_BINARY);
@@ -136,7 +136,7 @@ TEST_CASE(NKFileSystemVidageDisque, SyncRendLEchec) {
 }
 
 // 3. Témoin : sans panne, Sync réussit et une autre lecture voit les octets AVANT la fermeture de l'écrivain.
-TEST_CASE(NKFileSystemVidageDisque, SyncTemoin) {
+TEST_CASE(NKFileSystemVidageDisque, SyncControl) {
 	const NkString path = NkTvRoot() + "/temoin.bin";
 	const NkVector<nk_uint8> data = NkTvData();
 	NkFile f(path.CStr(), NkFileMode::NK_WRITE_BINARY);
@@ -155,7 +155,7 @@ TEST_CASE(NKFileSystemVidageDisque, SyncTemoin) {
 }
 
 // 4. Fichier fermé : ni Flush ni Sync ne prétendent avoir vidé quoi que ce soit.
-TEST_CASE(NKFileSystemVidageDisque, FichierFerme) {
+TEST_CASE(NKFileSystemVidageDisque, ClosedFile) {
 	NkFile f;
 	ASSERT_FALSE(f.IsOpen());
 	ASSERT_FALSE(f.Flush());

@@ -373,12 +373,12 @@ namespace nkentseu {
 						unsigned short macKC = [ev keyCode];
 						NkScancode sc = NkScancodeFromMac(macKC);
 						NkKey key = NkScancodeToKey(sc);
-						if (key == NkKey::NK_UNKNOWN)
+						if (key == NkKey::NK_Key_Unknown)
 							key = NkKeycodeMap::NkKeyFromMacKeyCode(macKC);
 
 						// (14/12/2026) Cmd fait Ctrl (CocoaModsShortcut), sauf combinaison du menu du systeme.
 						sCocoaCmdLastKey = ([ev modifierFlags] & NSEventModifierFlagCommand) != 0;
-						if (key != NkKey::NK_UNKNOWN) {
+						if (key != NkKey::NK_Key_Unknown) {
 							NkModifierState mods = CocoaModsShortcut(ev, true);
 							CocoaProbeCmdReport(ev, mods);
 							// (18/12/2026, unkeny-ci-2) Le code natif est le CARACTERE que la disposition donne a la
@@ -436,9 +436,9 @@ namespace nkentseu {
 						const unsigned short macKC = [ev keyCode];
 						const NkScancode sc = NkScancodeFromMac(macKC);
 						NkKey key = NkScancodeToKey(sc);
-						if (key == NkKey::NK_UNKNOWN)
+						if (key == NkKey::NK_Key_Unknown)
 							key = NkKeycodeMap::NkKeyFromMacKeyCode(macKC);
-						if (key == NkKey::NK_UNKNOWN)
+						if (key == NkKey::NK_Key_Unknown)
 							break;
 						// (14/12/2026) Cmd seul enfonce : `ctrl` aussi (survol « Ctrl enfonce » des applications).
 						sCocoaCmdLastKey = ([ev modifierFlags] & NSEventModifierFlagCommand) != 0;
@@ -473,11 +473,11 @@ namespace nkentseu {
 						NkMouseButtons btns;
 						NSUInteger pb = [NSEvent pressedMouseButtons];
 						if (pb & (1u << 0))
-							btns.Set(NkMouseButton::NK_MB_LEFT);
+							btns.Set(NkMouseButton::NK_MouseButton_Left);
 						if (pb & (1u << 1))
-							btns.Set(NkMouseButton::NK_MB_RIGHT);
+							btns.Set(NkMouseButton::NK_MouseButton_Right);
 						if (pb & (1u << 2))
-							btns.Set(NkMouseButton::NK_MB_MIDDLE);
+							btns.Set(NkMouseButton::NK_MouseButton_Middle);
 						NkMouseMoveEvent e((int32)p.x, (int32)p.y, (int32)screen.x, (int32)screen.y,
 										   (int32)([ev deltaX] * scale), (int32)([ev deltaY] * scale), btns,
 										   CocoaModsShortcut(ev, false)); // (14/12/2026) Cmd fait Ctrl
@@ -494,22 +494,22 @@ namespace nkentseu {
 					case NSEventTypeRightMouseUp:
 					case NSEventTypeOtherMouseDown:
 					case NSEventTypeOtherMouseUp: {
-						NkMouseButton btn = NkMouseButton::NK_MB_UNKNOWN;
+						NkMouseButton btn = NkMouseButton::NK_MouseButton_Unknown;
 						NSEventType t = [ev type];
 						if (t == NSEventTypeLeftMouseDown || t == NSEventTypeLeftMouseUp)
-							btn = NkMouseButton::NK_MB_LEFT;
+							btn = NkMouseButton::NK_MouseButton_Left;
 						else if (t == NSEventTypeRightMouseDown || t == NSEventTypeRightMouseUp)
-							btn = NkMouseButton::NK_MB_RIGHT;
+							btn = NkMouseButton::NK_MouseButton_Right;
 						else {
 							NSInteger n = [ev buttonNumber];
 							if (n == 2)
-								btn = NkMouseButton::NK_MB_MIDDLE;
+								btn = NkMouseButton::NK_MouseButton_Middle;
 							else if (n == 3)
-								btn = NkMouseButton::NK_MB_BACK;
+								btn = NkMouseButton::NK_MouseButton_Back;
 							else if (n == 4)
-								btn = NkMouseButton::NK_MB_FORWARD;
+								btn = NkMouseButton::NK_MouseButton_Forward;
 						}
-						if (btn != NkMouseButton::NK_MB_UNKNOWN) {
+						if (btn != NkMouseButton::NK_MouseButton_Unknown) {
 							const NSPoint p = CocoaClientPx(ev);
 							const NSPoint screen = CocoaScreenPx();
 							// (14/12/2026) Cmd+clic fait Ctrl+clic (aller a la definition, ajouter a la selection) ;

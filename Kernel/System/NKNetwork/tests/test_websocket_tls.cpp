@@ -130,7 +130,7 @@ namespace {
 	/// Un hôte clair au port du relais, un client vers le port TLS : un texte, sa réponse, l'adieu. 10 s au plus.
 	/// (nkora-enligne-18) `port` : 0 = le port TLS du relais, sinon un autre (le mandataire à retard) ; `unSeulTenant` :
 	/// la poignée de main d'avant le 23/12 (contre-épreuve). Chaque Poll du client est chronométré jusqu'à l'ouverture.
-	Issue Exchange(const BenchTls &b, const NkVector<uint8> &pin, bool tls, uint16 port = 0u, bool unSeulTenant = false) {
+	Issue Exchange(const BenchTls &b, const NkVector<uint8> &pin, bool tls, uint16 port = 0u, bool singleBlock = false) {
 		Issue r;
 		NkWebSocketHost host;
 		if (!host.Start(NkAddress("127.0.0.1", b.clearPort))) {
@@ -142,7 +142,7 @@ namespace {
 		options.tls = tls;
 		options.host = "localhost";
 		options.tlsPinnedDer = pin;
-		options.tlsMutationOneShot = unSeulTenant;
+		options.tlsMutationOneShot = singleBlock;
 		if (!client.Connect(NkAddress("127.0.0.1", port != 0u ? port : b.portTls), options)) {
 			r.reason = client.LastError();
 			host.Stop();

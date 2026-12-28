@@ -113,28 +113,28 @@ namespace nkentseu {
 						snapshot.axes[static_cast<uint32>(axis)] = ev.axis[idx];
 					};
 
-					mapButton(NkGamepadButton::NK_GP_SOUTH, 0);
-					mapButton(NkGamepadButton::NK_GP_EAST, 1);
-					mapButton(NkGamepadButton::NK_GP_WEST, 2);
-					mapButton(NkGamepadButton::NK_GP_NORTH, 3);
-					mapButton(NkGamepadButton::NK_GP_LB, 4);
-					mapButton(NkGamepadButton::NK_GP_RB, 5);
-					mapButton(NkGamepadButton::NK_GP_LT_DIGITAL, 6);
-					mapButton(NkGamepadButton::NK_GP_RT_DIGITAL, 7);
-					mapButton(NkGamepadButton::NK_GP_BACK, 8);
-					mapButton(NkGamepadButton::NK_GP_START, 9);
-					mapButton(NkGamepadButton::NK_GP_LSTICK, 10);
-					mapButton(NkGamepadButton::NK_GP_RSTICK, 11);
-					mapButton(NkGamepadButton::NK_GP_DPAD_UP, 12);
-					mapButton(NkGamepadButton::NK_GP_DPAD_DOWN, 13);
-					mapButton(NkGamepadButton::NK_GP_DPAD_LEFT, 14);
-					mapButton(NkGamepadButton::NK_GP_DPAD_RIGHT, 15);
-					mapButton(NkGamepadButton::NK_GP_GUIDE, 16);
+					mapButton(NkGamepadButton::NK_GamepadButton_South, 0);
+					mapButton(NkGamepadButton::NK_GamepadButton_East, 1);
+					mapButton(NkGamepadButton::NK_GamepadButton_West, 2);
+					mapButton(NkGamepadButton::NK_GamepadButton_North, 3);
+					mapButton(NkGamepadButton::NK_GamepadButton_LB, 4);
+					mapButton(NkGamepadButton::NK_GamepadButton_RB, 5);
+					mapButton(NkGamepadButton::NK_GamepadButton_LT_Digital, 6);
+					mapButton(NkGamepadButton::NK_GamepadButton_RT_Digital, 7);
+					mapButton(NkGamepadButton::NK_GamepadButton_Back, 8);
+					mapButton(NkGamepadButton::NK_GamepadButton_Start, 9);
+					mapButton(NkGamepadButton::NK_GamepadButton_Left_Stick, 10);
+					mapButton(NkGamepadButton::NK_GamepadButton_Right_Stick, 11);
+					mapButton(NkGamepadButton::NK_GamepadButton_DPad_Up, 12);
+					mapButton(NkGamepadButton::NK_GamepadButton_DPad_Down, 13);
+					mapButton(NkGamepadButton::NK_GamepadButton_DPad_Left, 14);
+					mapButton(NkGamepadButton::NK_GamepadButton_DPad_Right, 15);
+					mapButton(NkGamepadButton::NK_GamepadButton_Guide, 16);
 
-					mapAxis(NkGamepadAxis::NK_GP_AXIS_LX, 0);
-					mapAxis(NkGamepadAxis::NK_GP_AXIS_LY, 1);
-					mapAxis(NkGamepadAxis::NK_GP_AXIS_RX, 2);
-					mapAxis(NkGamepadAxis::NK_GP_AXIS_RY, 3);
+					mapAxis(NkGamepadAxis::NK_GamepadAxis_LX, 0);
+					mapAxis(NkGamepadAxis::NK_GamepadAxis_LY, 1);
+					mapAxis(NkGamepadAxis::NK_GamepadAxis_RX, 2);
+					mapAxis(NkGamepadAxis::NK_GamepadAxis_RY, 3);
 					auto clamp01 = [](double v) -> float32 {
 						if (v < 0.0)
 							return 0.f;
@@ -154,23 +154,23 @@ namespace nkentseu {
 					} else if (ev.numAxes > 5) {
 						rt = clamp01((ev.axis[5] + 1.0) * 0.5);
 					}
-					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_LT)] = lt;
-					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_RT)] = rt;
-					snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_LT_DIGITAL)] =
-						snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_LT_DIGITAL)] || (lt > 0.5f);
-					snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_RT_DIGITAL)] =
-						snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_RT_DIGITAL)] || (rt > 0.5f);
+					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_LT)] = lt;
+					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_RT)] = rt;
+					snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_LT_Digital)] =
+						snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_LT_Digital)] || (lt > 0.5f);
+					snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_RT_Digital)] =
+						snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_RT_Digital)] || (rt > 0.5f);
 
-					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_DPAD_X)] =
-						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_DPAD_RIGHT)] ? 1.0f : 0.0f) -
-						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_DPAD_LEFT)] ? 1.0f : 0.0f);
-					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_DPAD_Y)] =
-						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_DPAD_DOWN)] ? 1.0f : 0.0f) -
-						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_DPAD_UP)] ? 1.0f : 0.0f);
+					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_DPad_X)] =
+						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Right)] ? 1.0f : 0.0f) -
+						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Left)] ? 1.0f : 0.0f);
+					snapshot.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_DPad_Y)] =
+						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Down)] ? 1.0f : 0.0f) -
+						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Up)] ? 1.0f : 0.0f);
 
 					info = {};
 					info.index = static_cast<uint32>(i);
-					info.type = NkGamepadType::NK_GP_TYPE_GENERIC;
+					info.type = NkGamepadType::NK_GamepadType_Generic;
 					info.numButtons = static_cast<uint32>(ev.numButtons);
 					info.numAxes = static_cast<uint32>(ev.numAxes);
 					const char *id = (ev.id[0] != '\0') ? ev.id : "Web Gamepad";
@@ -221,7 +221,7 @@ namespace nkentseu {
 				}
 				self->mSnapshots[idx].connected = true;
 				self->mInfos[idx].index = idx;
-				self->mInfos[idx].type = NkGamepadType::NK_GP_TYPE_GENERIC;
+				self->mInfos[idx].type = NkGamepadType::NK_GamepadType_Generic;
 				self->mInfos[idx].numButtons = static_cast<uint32>(ev->numButtons);
 				self->mInfos[idx].numAxes = static_cast<uint32>(ev->numAxes);
 				const char *id = (ev->id[0] != '\0') ? ev->id : "Web Gamepad";

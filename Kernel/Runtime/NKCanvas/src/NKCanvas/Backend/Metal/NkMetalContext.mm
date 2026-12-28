@@ -221,7 +221,7 @@ namespace nkentseu {
 		@autoreleasepool {
 		CAMetalLayer *layer = (__bridge CAMetalLayer *)mData.layer;
 
-		id<MTLTexture> cible = nil;
+		id<MTLTexture> target = nil;
 		if (mKeepLast) {
 			// Mode capture : texture hors ecran, au format et a la taille de la surface.
 			id<MTLTexture> he = (__bridge id<MTLTexture>)mHorsEcran;
@@ -238,8 +238,8 @@ namespace nkentseu {
 				he = [device newTextureWithDescriptor:td];
 				mHorsEcran = he ? (void *)CFBridgingRetain(he) : nullptr;
 			}
-			cible = he;
-			if (!cible) {
+			target = he;
+			if (!target) {
 				NK_MTL_ERR("texture hors ecran %ux%u impossible\n", mData.width, mData.height);
 				return false;
 			}
@@ -250,7 +250,7 @@ namespace nkentseu {
 				return false;
 			}
 			mData.currentDrawable = (void *)CFBridgingRetain(drawable);
-			cible = drawable.texture;
+			target = drawable.texture;
 		}
 
 		id<MTLCommandQueue> queue = (__bridge id<MTLCommandQueue>)mData.commandQueue;
@@ -259,7 +259,7 @@ namespace nkentseu {
 
 		// Render pass descriptor
 		MTLRenderPassDescriptor *rpd = [MTLRenderPassDescriptor renderPassDescriptor];
-		rpd.colorAttachments[0].texture = cible;
+		rpd.colorAttachments[0].texture = target;
 		rpd.colorAttachments[0].loadAction = MTLLoadActionClear;
 		rpd.colorAttachments[0].storeAction = MTLStoreActionStore;
 		rpd.colorAttachments[0].clearColor = MTLClearColorMake(mClear[0], mClear[1], mClear[2], mClear[3]);

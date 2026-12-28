@@ -224,7 +224,7 @@ namespace nkentseu {
 				case NkContextProfile::NK_ContextProfile_Compatibility:
 					profileMask = kWglContextCompatibilityBit;
 					break;
-				case NkContextProfile::NK_ContextProfile_Es:
+				case NkContextProfile::NK_ContextProfile_ES:
 					profileMask = kWglContextEs2ProfileBit;
 					break;
 				default:
@@ -378,7 +378,7 @@ namespace nkentseu {
 				case NkContextProfile::NK_ContextProfile_Compatibility:
 					profileMask = kGlxContextCompatibilityBit;
 					break;
-				case NkContextProfile::NK_ContextProfile_Es:
+				case NkContextProfile::NK_ContextProfile_ES:
 					profileMask = kGlxContextEs2ProfileBit;
 					break;
 				default:
@@ -771,7 +771,7 @@ namespace nkentseu {
 				NkSetContextError(context, 1153, "eglInitialize failed (Wayland).");
 				return false;
 			}
-			const bool isES = (context.config.profile == NkContextProfile::NK_ContextProfile_Es);
+			const bool isES = (context.config.profile == NkContextProfile::NK_ContextProfile_ES);
 			if (eglBindAPI(isES ? EGL_OPENGL_ES_API : EGL_OPENGL_API) != EGL_TRUE) {
 				if (!externalDisplay)
 					eglTerminate(eglDisplay);
@@ -1155,7 +1155,7 @@ namespace nkentseu {
 				break;
 			case NkContextHint::NK_ContextHint_Profile:
 				if (value >= static_cast<int32>(NkContextProfile::NK_ContextProfile_Any) &&
-					value <= static_cast<int32>(NkContextProfile::NK_ContextProfile_Es))
+					value <= static_cast<int32>(NkContextProfile::NK_ContextProfile_ES))
 					gHints.profile = static_cast<NkContextProfile>(value);
 				break;
 			case NkContextHint::NK_ContextHint_Debug:

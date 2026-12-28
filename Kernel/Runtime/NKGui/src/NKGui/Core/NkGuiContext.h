@@ -543,7 +543,7 @@ namespace nkentseu {
 				//  ⚠️ Un panneau qui ne se declare pas ne prend jamais le focus, et un clic
 				//     chez lui le RETIRE aux autres : l'oubli echoue FERME (le clavier ne va
 				//     a personne), jamais ouvert (le clavier n'arrive pas au mauvais).
-				//  Temoin : Applications/NKGuiInteractTest (CasFocusPanneau.h), une mutation
+				//  Temoin : Applications/NKGuiInteractTest (CasePanelFocus.h), une mutation
 				//  par regle : NK_FOCUS_MUTATION=collant|garde|popup|surcouche|frappe|proprietaire.
 				NkGuiId panelFocus = NKGUI_ID_NONE; ///< le panneau qui a le clavier (persistant ; NONE = aucun)
 				static constexpr int32 PanelStackMax = 8;

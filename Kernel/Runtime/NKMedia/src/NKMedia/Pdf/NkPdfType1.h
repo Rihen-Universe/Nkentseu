@@ -47,11 +47,11 @@ namespace nkentseu {
 					 * @brief Lit le programme (le flux /FontFile décodé) ; oublie d'abord la police précédente.
 					 * @param prog Les octets du programme.
 					 * @param n Leur nombre.
-					 * @param longueur1 Le /Length1 du flux (fin de la partie en clair) ; 0 si inconnu.
+					 * @param length1 Le /Length1 du flux (fin de la partie en clair) ; 0 si inconnu.
 					 * @return Faux si prog est nul, fait moins de 16 octets, n'a pas de « eexec », si la partie chiffrée
 					 *         ou le dictionnaire privé est illisible, ou si aucun glyphe n'est trouvé ; vrai sinon.
 					 */
-					bool Load(const uint8 *prog, usize n, usize longueur1);
+					bool Load(const uint8 *prog, usize n, usize length1);
 					/**
 					 * @fn Valid
 					 * @brief Dit si la police est chargée.
@@ -78,11 +78,11 @@ namespace nkentseu {
 					/**
 					 * @fn GlyphIndex
 					 * @brief L'indice d'un glyphe d'après son nom.
-					 * @param nom Le nom, sans barre oblique ; pas forcément terminé par un zéro.
+					 * @param name Le nom, sans barre oblique ; pas forcément terminé par un zéro.
 					 * @param len La longueur du nom.
 					 * @return L'indice ; -1 si nom est nul, len nul ou négatif, ou le glyphe absent.
 					 */
-					int32 GlyphIndex(const char *nom, int32 len) const;
+					int32 GlyphIndex(const char *name, int32 len) const;
 					/**
 					 * @fn GlyphCount
 					 * @brief Le nombre de glyphes du programme (/CharStrings).
@@ -102,10 +102,10 @@ namespace nkentseu {
 					 * @brief Dessine le contour d'un glyphe, en unités du programme.
 					 * @param index L'indice du glyphe.
 					 * @param ops Reçoit les éléments du contour, ajoutés à la suite.
-					 * @param largeur Si non nul, reçoit l'avance du glyphe (hsbw ou sbw).
+					 * @param width Si non nul, reçoit l'avance du glyphe (hsbw ou sbw).
 					 * @return Faux si le charstring est illisible ; vrai sinon.
 					 */
-					bool Outline(int32 index, NkVector<NkPdfT1Op> &ops, double *largeur = nullptr) const;
+					bool Outline(int32 index, NkVector<NkPdfT1Op> &ops, double *width = nullptr) const;
 
 					/**
 					 * @fn StandardName
@@ -129,7 +129,7 @@ namespace nkentseu {
 					NkVector<usize> mSubrStart, mSubrLength;
 					int32 mLenIV = 4;
 
-					bool Execute(int32 index, NkVector<NkPdfT1Op> &ops, double dx, double dy, double *largeur, int32 profondeurSeac) const;
+					bool Execute(int32 index, NkVector<NkPdfT1Op> &ops, double dx, double dy, double *width, int32 seacDepth) const;
 			};
 
 		} // namespace pdf

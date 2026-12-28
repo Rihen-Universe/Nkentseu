@@ -47,11 +47,11 @@ namespace nkentseu {
 		} // namespace
 #endif
 
-		bool NkNetRandomBytes(uint8 *octets, usize size) noexcept {
+		bool NkNetRandomBytes(uint8 *bytes, usize size) noexcept {
 			if (size == 0u) {
 				return true;
 			}
-			if (octets == nullptr) {
+			if (bytes == nullptr) {
 				return false;
 			}
 #if defined(NK_NET_ALEA_WIN32)
@@ -63,7 +63,7 @@ namespace nkentseu {
 				// La taille de Windows fait 32 bits.
 				const usize rest = size - done;
 				const usize chunk = rest < 0x10000000u ? rest : 0x10000000u;
-				if (draw(octets + done, static_cast<ULONG>(chunk)) == 0) {
+				if (draw(bytes + done, static_cast<ULONG>(chunk)) == 0) {
 					return false;
 				}
 				done += chunk;
@@ -80,7 +80,7 @@ namespace nkentseu {
 			}
 			usize done = 0u;
 			while (done < size) {
-				const ssize_t lu = ::read(source, octets + done, static_cast<size_t>(size - done));
+				const ssize_t lu = ::read(source, bytes + done, static_cast<size_t>(size - done));
 				if (lu < 0 && errno == EINTR) {
 					continue;
 				}

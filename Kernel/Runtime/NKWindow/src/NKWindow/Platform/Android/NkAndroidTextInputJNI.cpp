@@ -95,8 +95,8 @@ JNIEXPORT void JNICALL Java_com_nkentseu_window_NkNativeActivity_nkCommitText(JN
 			}
 		}
 		if (cp == '\n' || cp == '\r') {
-			EmitKey(nkentseu::NkKey::NK_ENTER, nkentseu::NkScancode::NK_SC_ENTER, AKEY_EVENT_ACTION_DOWN, win);
-			EmitKey(nkentseu::NkKey::NK_ENTER, nkentseu::NkScancode::NK_SC_ENTER, AKEY_EVENT_ACTION_UP, win);
+			EmitKey(nkentseu::NkKey::NK_Key_Enter, nkentseu::NkScancode::NK_Scancode_Enter, AKEY_EVENT_ACTION_DOWN, win);
+			EmitKey(nkentseu::NkKey::NK_Key_Enter, nkentseu::NkScancode::NK_Scancode_Enter, AKEY_EVENT_ACTION_UP, win);
 			continue;
 		}
 		if (cp < 0x20 || cp == 0x7F) {
@@ -119,37 +119,37 @@ JNIEXPORT void JNICALL Java_com_nkentseu_window_NkNativeActivity_nkKeyEvent(JNIE
 		__android_log_print(ANDROID_LOG_INFO, "NkSonde", "ime : touche remontee action=%d code=%d",
 							static_cast<int>(action), static_cast<int>(keyCode));
 	}
-	nkentseu::NkKey key = nkentseu::NkKey::NK_UNKNOWN;
-	nkentseu::NkScancode sc = nkentseu::NkScancode::NK_SC_UNKNOWN;
+	nkentseu::NkKey key = nkentseu::NkKey::NK_Key_Unknown;
+	nkentseu::NkScancode sc = nkentseu::NkScancode::NK_Scancode_Unknown;
 	switch (keyCode) {
 		case AKEYCODE_DEL:
-			key = nkentseu::NkKey::NK_BACK;
-			sc = nkentseu::NkScancode::NK_SC_BACKSPACE;
+			key = nkentseu::NkKey::NK_Key_Back;
+			sc = nkentseu::NkScancode::NK_Scancode_Backspace;
 			break;
 		case AKEYCODE_FORWARD_DEL:
-			key = nkentseu::NkKey::NK_DELETE;
-			sc = nkentseu::NkScancode::NK_SC_DELETE;
+			key = nkentseu::NkKey::NK_Key_Delete;
+			sc = nkentseu::NkScancode::NK_Scancode_Delete;
 			break;
 		case AKEYCODE_ENTER:
 		case AKEYCODE_NUMPAD_ENTER:
-			key = nkentseu::NkKey::NK_ENTER;
-			sc = nkentseu::NkScancode::NK_SC_ENTER;
+			key = nkentseu::NkKey::NK_Key_Enter;
+			sc = nkentseu::NkScancode::NK_Scancode_Enter;
 			break;
 		case AKEYCODE_TAB:
-			key = nkentseu::NkKey::NK_TAB;
-			sc = nkentseu::NkScancode::NK_SC_TAB;
+			key = nkentseu::NkKey::NK_Key_Tab;
+			sc = nkentseu::NkScancode::NK_Scancode_Tab;
 			break;
 		case AKEYCODE_DPAD_LEFT:
-			key = nkentseu::NkKey::NK_LEFT;
+			key = nkentseu::NkKey::NK_Key_Left;
 			break;
 		case AKEYCODE_DPAD_RIGHT:
-			key = nkentseu::NkKey::NK_RIGHT;
+			key = nkentseu::NkKey::NK_Key_Right;
 			break;
 		case AKEYCODE_DPAD_UP:
-			key = nkentseu::NkKey::NK_UP;
+			key = nkentseu::NkKey::NK_Key_Up;
 			break;
 		case AKEYCODE_DPAD_DOWN:
-			key = nkentseu::NkKey::NK_DOWN;
+			key = nkentseu::NkKey::NK_Key_Down;
 			break;
 		default:
 			return;

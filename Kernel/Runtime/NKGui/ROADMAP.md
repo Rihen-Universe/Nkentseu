@@ -630,13 +630,13 @@ Dans `Core/NkGuiContext.h` (bloc « LE FOCUS DE PANNEAU ») :
 - un panneau qui oublie de se déclarer ne reçoit jamais le focus, et un clic chez
   lui le retire aux autres : l'oubli **échoue fermé**.
 
-**Témoin** : `Applications/NKGuiInteractTest`, cas `CasFocusPanneau.h` (b24),
+**Témoin** : `Applications/NKGuiInteractTest`, cas `CasePanelFocus.h` (b24),
 non visuel, **28 critères**, banc entier **539/539**. Une mutation par règle,
 `NK_FOCUS_MUTATION=collant|garde|popup|surcouche|frappe|proprietaire`, armée dans le
 même processus **et** posée de l'extérieur : chacune fait rougir exactement les
 critères de sa règle (536, 538, 536, 532, 536, 537 sur 539).
 
-**Premier client** : le tableau blanc de NKCode (`NkVisioTableau.h`). Son bloc
+**Premier client** : le tableau blanc de NKCode (`NkVisioTable.h`). Son bloc
 clavier (Suppr, Retour arrière, J I D O, Ctrl+Z, Ctrl+Y) se garde par
 `KeyboardPanel` et `!E.saisie` ; la garde au survol reste en commentaire.
 Banc : `tools/banc_tableau.sh`, témoins tb15 à tb18 (l'autre panneau est
@@ -667,7 +667,7 @@ qui l'a dit.
 
 | vue | touches | garde | état |
 |---|---|---|---|
-| `NkVisioTableau.h` | Suppr, Retour arrière, J I D O, Ctrl+Z, Ctrl+Y | `u.Survol(R)` | **adoptée** (focus + frappe) |
+| `NkVisioTable.h` | Suppr, Retour arrière, J I D O, Ctrl+Z, Ctrl+Y | `u.Survol(R)` | **adoptée** (focus + frappe) |
 | `NkVisioPdf.h` (« clavier : pages ») | Gauche, Droite | `surDoc` = `u.Survol(doc)` hors carte et zoom | **non adoptée** : elle changerait une conduite (aujourd'hui Gauche/Droite tournent la page dès que la souris est sur le document, sans clic), et aucun banc ne pilote ses pages. Même remède, une dizaine de lignes : à décider |
 
 **Sans garde de survol, mais « l'onglet actif suffit »** — elles prennent les

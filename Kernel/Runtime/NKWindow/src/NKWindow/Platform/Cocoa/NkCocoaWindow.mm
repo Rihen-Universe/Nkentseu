@@ -835,7 +835,7 @@ namespace nkentseu {
 							  // ici : on rapporte un changement de résolution sur le moniteur
 							  // courant (l'app peut ré-énumérer via EnumerateMonitors()).
 							  NkDisplayInfo info = self->GetCurrentMonitor();
-							  NkSystemDisplayEvent evt(NkDisplayChange::NK_DISPLAY_RESOLUTION_CHANGED, info,
+							  NkSystemDisplayEvent evt(NkDisplayChange::NK_DisplayChange_Resolution_Changed, info,
 													   self->GetId());
 							  NkWESystem::Events().Enqueue_Public(evt, self->GetId());
 							}];
@@ -1428,7 +1428,7 @@ namespace nkentseu {
 	}
 
 	NkScreenOrientation NkWindow::GetScreenOrientation() const {
-		return NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE;
+		return NkScreenOrientation::NK_ScreenOrientation_Landscape;
 	}
 
 	void NkWindow::SetAutoRotateEnabled(bool) {

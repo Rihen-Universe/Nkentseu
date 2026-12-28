@@ -198,7 +198,7 @@ namespace nkentseu {
 			bool modal = false;
 			bool vsync = true;
 			bool dropEnabled = false;
-			NkScreenOrientation screenOrientation = NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO;
+			NkScreenOrientation screenOrientation = NkScreenOrientation::NK_ScreenOrientation_Auto;
 
 			// --- Apparence ---
 			bool frame = true;
@@ -267,13 +267,13 @@ namespace nkentseu {
 			// --- Android specifics ---
 			bool hideSystemUI = false;	  // Masquer status bar + navigation bar
 			bool lockOrientation = false; // Empêcher la rotation
-			/// @brief (02/12/2026, unkeny-suite-11) L'IMAGE SOUS LA DÉCOUPE (l'encoche, le trou de la caméra) : vrai, la
+			/// @brief (02/12/2026) L'IMAGE SOUS LA DÉCOUPE (l'encoche, le trou de la caméra) : vrai, la
 			///        fenêtre s'étend sous la découpe des bords COURTS, en portrait comme en paysage (Android 9, API 28+ :
 			///        LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES). La zone sûre (GetSafeAreaInsets) dit alors où est la
 			///        découpe, pour que l'interface l'évite. Faux (le défaut) : rien ne change, le système laisse une bande
 			///        noire en paysage (le mode DEFAULT). Ignoré hors d'Android.
 			bool cutoutShortEdges = false;
-			/// @brief (02/12/2026, unkeny-suite-11) « LIBRE » : vrai, NK_SCREEN_ORIENTATION_AUTO suit le capteur EN
+			/// @brief (02/12/2026) « LIBRE » : vrai, NK_ScreenOrientation_Auto suit le capteur EN
 			///        RESPECTANT le verrou de rotation que l'utilisateur a mis sur son téléphone (Android :
 			///        SCREEN_ORIENTATION_FULL_USER, 13). Faux (le défaut) : AUTO suit le capteur même verrou mis
 			///        (SCREEN_ORIENTATION_FULL_SENSOR, 10), comme avant. Lu à chaque SetScreenOrientation : changer ce champ
@@ -281,7 +281,7 @@ namespace nkentseu {
 			///        de jeu. Ignoré hors d'Android.
 			bool autoRotateRespectsUserLock = false;
 			/// @brief (06/12/2026, mobile-suite-2) PAYSAGE ET PORTRAIT DANS LES DEUX SENS (Android). Vrai : une demande
-			///        NK_SCREEN_ORIENTATION_LANDSCAPE pose SCREEN_ORIENTATION_SENSOR_LANDSCAPE (6 : le paysage, d'un cote
+			///        NK_ScreenOrientation_Landscape pose SCREEN_ORIENTATION_SENSOR_LANDSCAPE (6 : le paysage, d'un cote
 			///        ou de l'autre selon le capteur) et PORTRAIT pose SENSOR_PORTRAIT (7 : le portrait, a l'endroit ou
 			///        a l'envers). Faux (le defaut : rien ne change pour les autres applications) : LANDSCAPE (0) et
 			///        PORTRAIT (1), un seul sens. Lu a chaque SetScreenOrientation. Ignore hors d'Android.

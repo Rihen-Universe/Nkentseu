@@ -64,11 +64,11 @@ def de_bits32(u):
     return struct.unpack("<f", struct.pack("<I", u & 0xFFFFFFFF))[0]
 
 
-def vers_double(d):
+def to_double(d):
     return float(d)  # str(Decimal) puis float() : arrondi correct
 
 
-def vers_float(d):
+def to_float(d):
     # Le float le plus proche de d, directement (pas d'arrondi double puis float).
     f = struct.unpack("<f", struct.pack("<f", float(d)))[0]
     if f != f or f in (float("inf"), float("-inf")):
@@ -160,11 +160,11 @@ def f32(x):
 def main():
     out = open(sys.argv[1], "w")
 
-    def ecrire64(nom, x, d):
-        out.write("%s %016X %016X\n" % (nom, bits64(x), bits64(vers_double(d))))
+    def write64(name, x, d):
+        out.write("%s %016X %016X\n" % (name, bits64(x), bits64(to_double(d))))
 
-    def ecrire32(nom, x, d):
-        out.write("%s %08X %08X\n" % (nom, bits32(x), bits32(vers_float(d))))
+    def write32(name, x, d):
+        out.write("%s %08X %08X\n" % (name, bits32(x), bits32(to_float(d))))
 
     # ── sin, cos, tan ─────────────────────────────────────────────────────
     points = []
@@ -180,31 +180,31 @@ def main():
     points.append(6381956970095103.0 * 2.0 ** 797)
     for x in points:
         s, c = sin_cos(x)
-        ecrire64("sin", x, s)
-        ecrire64("cos", x, c)
+        write64("sin", x, s)
+        write64("cos", x, c)
         with localcontext() as ctx:
             ctx.prec = PREC + 10
-            ecrire64("tan", x, s / c)
+            write64("tan", x, s / c)
 
     # ── exp, log, sqrt ────────────────────────────────────────────────────
     for x in [unif(-745.0, 709.0) for _ in range(20000)] + [unif(-1.0, 1.0) for _ in range(20000)]:
-        ecrire64("exp", x, exp_d(x))
+        write64("exp", x, exp_d(x))
     for x in ([log_unif(1e-307, 1e308, 0) for _ in range(20000)] + [unif(0.5, 2.0) for _ in range(20000)] +
               [1.0 + unif(-1e-3, 1e-3) for _ in range(5000)]):
-        ecrire64("log", x, ln_d(x))
+        write64("log", x, ln_d(x))
     for x in [log_unif(1e-300, 1e300, 0) for _ in range(20000)]:
-        ecrire64("sqrt", x, sqrt_d(x))
+        write64("sqrt", x, sqrt_d(x))
 
     # ── versions float ────────────────────────────────────────────────────
     for x in [f32(unif(-100.0, 100.0)) for _ in range(20000)]:
         s, c = sin_cos(x)
-        ecrire32("sinf", x, s)
-        ecrire32("cosf", x, c)
+        write32("sinf", x, s)
+        write32("cosf", x, c)
     for x in [f32(unif(-87.0, 88.0)) for _ in range(20000)]:
-        ecrire32("expf", x, exp_d(x))
+        write32("expf", x, exp_d(x))
     for x in ([f32(log_unif(1e-37, 1e38, 0)) for _ in range(20000)] + [f32(unif(0.9, 1.1)) for _ in range(20000)]):
-        ecrire32("logf", x, ln_d(x))
-        ecrire32("sqrtf", x, sqrt_d(x))
+        write32("logf", x, ln_d(x))
+        write32("sqrtf", x, sqrt_d(x))
     out.close()
 
 

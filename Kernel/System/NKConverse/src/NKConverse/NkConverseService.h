@@ -765,29 +765,29 @@ namespace nkentseu::converse {
 			/// Une demande au moteur résident `ligne` (lancé s'il ne vit pas, relancé si la commande a changé). Le moteur
 			/// peut s'être arrêté de lui-même (--inactif : il rend la carte) juste avant la demande : s'il meurt sans rien
 			/// répondre, il est relancé UNE fois et la demande lui est redonnée.
-			bool GenerateResident(const NkString &ligne, const NkAIServiceRequest &d, const NkAIOnChunk &sur, NkString &erreur) {
+			bool GenerateResident(const NkString &line, const NkAIServiceRequest &d, const NkAIOnChunk &onChunk, NkString &error) {
 				using namespace servicedetail;
 				if (IsMutated("resident-relance")) // contre-épreuve : un lancement par demande, comme avant
 					mResident.Stop();
-				const NkString demande = NkString("@") + FormatInteger(d.tokens > 0 ? d.tokens : 256) + " " + Questions(d);
+				const NkString request = NkString("@") + FormatInteger(d.tokens > 0 ? d.tokens : 256) + " " + Questions(d);
 				const int32 essais = IsMutated("resident-sans-reprise") ? 1 : 2; // contre-épreuve : aucune reprise
 				// (25/12/2026, ilyana-outils-1) LE MOTEUR TUÉ ENTRE DEUX DEMANDES. Arrêté seul avec un code NON NUL (tué,
 				// planté), il n'est plus relancé en silence : CETTE demande reçoit une erreur nommée, tout de suite, et la
 				// suivante le relance. Le code 0 (--inactif : il a rendu la carte) garde la relance silencieuse d'avant.
 				// Contre-épreuve : resident-tue-relance (la relance silencieuse, aussi pour un moteur tué).
 				uint32 code = 0u;
-				if (ligne == mResident.Line() && mResident.ExitedOnItsOwn(code) && code != 0u && !IsMutated("resident-tue-relance")) {
+				if (line == mResident.Line() && mResident.ExitedOnItsOwn(code) && code != 0u && !IsMutated("resident-tue-relance")) {
 					mResident.Stop();
-					erreur = NkString("le moteur résident « ") + engine + " » s'est arrêté (code " + FormatInteger(static_cast<int64>(code)) +
+					error = NkString("le moteur résident « ") + engine + " » s'est arrêté (code " + FormatInteger(static_cast<int64>(code)) +
 							 ") depuis la demande précédente : tué ou planté ; il sera relancé à la prochaine demande";
 					return false;
 				}
-				for (int32 essai = 0; essai < essais; ++essai) {
-					if ((!mResident.IsAlive() || mResident.Line() != ligne) && !mResident.Start(ligne, erreur))
+				for (int32 attempt = 0; attempt < essais; ++attempt) {
+					if ((!mResident.IsAlive() || mResident.Line() != line) && !mResident.Start(line, error))
 						return false;
 					NkString l;
-					const bool ecrit = mResident.Write(demande);
-					while (ecrit && mResident.ReadLine(l)) {
+					const bool written = mResident.Write(request);
+					while (written && mResident.ReadLine(l)) {
 						// Cherchées DANS la ligne : le journal du moteur passe par un autre tampon et peut laisser un début
 						// de ligne devant (vu le 19/12 : « [INF] [defréponse : ... »).
 						NkString::SizeType r = l.Find("NKR "), e = l.Find("NKE ");
@@ -796,16 +796,16 @@ namespace nkentseu::converse {
 							e = l.StartsWith("NKE ") ? 0 : NkString::npos;
 						}
 						if (r != NkString::npos) {
-							const NkString texte = ReadQuestions(l.SubStr(r + 4));
-							if (texte.Empty()) {
-								erreur = NkString("le moteur « ") + engine + " » a rendu une réponse vide";
+							const NkString text = ReadQuestions(l.SubStr(r + 4));
+							if (text.Empty()) {
+								error = NkString("le moteur « ") + engine + " » a rendu une réponse vide";
 								return false;
 							}
-							(void)sur(texte);
+							(void)onChunk(text);
 							return true;
 						}
 						if (e != NkString::npos) {
-							erreur = NkString("le moteur résident « ") + engine + " » : " + l.SubStr(e + 4);
+							error = NkString("le moteur résident « ") + engine + " » : " + l.SubStr(e + 4);
 							if (!mResident.IsAlive())
 								mResident.Stop();
 							return false;
@@ -816,16 +816,16 @@ namespace nkentseu::converse {
 					// finissait encore) meurt ici, sans répondre : avec un code non nul, c'est la même erreur nommée qu'en
 					// tête ; la relance silencieuse reste pour le code 0 (--inactif). Mesuré au banc réel du 25/12 05:02 :
 					// tué 1 s avant la question, il avait été relancé en silence.
-					uint32 fin = 0u;
-					if (mResident.ExitedOnItsOwn(fin, 3000u) && fin != 0u && !IsMutated("resident-tue-relance")) {
+					uint32 exitCode = 0u;
+					if (mResident.ExitedOnItsOwn(exitCode, 3000u) && exitCode != 0u && !IsMutated("resident-tue-relance")) {
 						mResident.Stop();
-						erreur = NkString("le moteur résident « ") + engine + " » s'est arrêté (code " + FormatInteger(static_cast<int64>(fin)) +
+						error = NkString("le moteur résident « ") + engine + " » s'est arrêté (code " + FormatInteger(static_cast<int64>(exitCode)) +
 								 ") pendant la demande : tué ou planté ; il sera relancé à la prochaine demande";
 						return false;
 					}
 					mResident.Stop(); // mort sans répondre : relancé au tour suivant
 				}
-				erreur = NkString("le moteur résident « ") + engine + " » s'est arrêté avant de répondre : " + ligne;
+				error = NkString("le moteur résident « ") + engine + " » s'est arrêté avant de répondre : " + line;
 				return false;
 			}
 	};

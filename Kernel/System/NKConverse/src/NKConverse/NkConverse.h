@@ -239,7 +239,7 @@ namespace nkentseu::converse {
 
 	// -- BACKEND PAR PROCESSUS EXTERNE ---------------------------------------
 	// ATTENTION : C'EST LA MEME FORME QUE LE PONT 3D DU MODELEUR, ET C'EST VOULU.
-	//    `NKCraft/Genia/NkGenerateur.h` ne connait ni TripoSR ni PyTorch :
+	//    `NKCraft/Genia/NkGenerator.h` ne connait ni TripoSR ni PyTorch :
 	//    il connait un GABARIT de ligne de commande a deux trous, `{image}` et
 	//    `{out}`, et une regle -- « code 0 et le fichier existe, ou un refus
 	//    nomme ». Le jour ou un modele entraine chez Rihen remplace TripoSR,

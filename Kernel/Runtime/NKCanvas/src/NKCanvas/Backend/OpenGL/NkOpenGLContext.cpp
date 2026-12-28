@@ -83,7 +83,7 @@
 // -Wdeprecated-declarations dans CE fichier (run 50311404068 : glGetString l. 347-349, glGetIntegerv 566, glDisable 583,
 // glEnable 589, glPixelStorei 613, glReadPixels 614 lus ; les 2 restants non imprimes, sans doute glReadPixels 1764 et
 // 1798). Le dorsal OpenGL du Mac est VOULU (--backend=opengl, Metal reste le defaut) : GL_SILENCE_DEPRECATION, le
-// moyen qu'Apple donne, tait les seuls avertissements d'OpenGL (comme NKRHI/Opengl/NkOpenglContexteApple.mm).
+// moyen qu'Apple donne, tait les seuls avertissements d'OpenGL (comme NKRHI/Opengl/NkOpenglAppleContext.mm).
 #ifndef GL_SILENCE_DEPRECATION
 #define GL_SILENCE_DEPRECATION 1
 #endif
@@ -455,15 +455,15 @@ namespace nkentseu {
 #if !defined(NKENTSEU_WINDOWING_WAYLAND) && !defined(NKENTSEU_PLATFORM_ANDROID) &&                                     \
 	!defined(NKENTSEU_PLATFORM_HARMONYOS) && !defined(NKENTSEU_PLATFORM_EMSCRIPTEN) && !defined(NKENTSEU_PLATFORM_IOS)
 		if (gl.runtime.validateVersion) {
-			int maj = 0, min = 0;
-			glGetIntegerv(GL_MAJOR_VERSION, &maj);
+			int major = 0, min = 0;
+			glGetIntegerv(GL_MAJOR_VERSION, &major);
 			glGetIntegerv(GL_MINOR_VERSION, &min);
-			if (maj < gl.majorVersion || (maj == gl.majorVersion && min < gl.minorVersion)) {
+			if (major < gl.majorVersion || (major == gl.majorVersion && min < gl.minorVersion)) {
 				// Non fatal : le rendu 2D NKCanvas ne requiert pas la version demandee
 				// (souvent 4.6 par defaut). Beaucoup de pilotes plafonnent plus bas
 				// (ex. WSLg/llvmpipe = 4.2) -> on avertit et on continue avec ce qu'on a.
 				NK_GL_LOG("GL %d.%d demande, %d.%d obtenu - on continue (suffisant pour la 2D)\n", gl.majorVersion,
-						  gl.minorVersion, maj, min);
+						  gl.minorVersion, major, min);
 			}
 		}
 #endif
@@ -1333,13 +1333,13 @@ namespace nkentseu {
 		// (« GL x demande, y obtenu - on continue »).
 		if (fn && !runningInWsl) {
 			static bool sErreurGlx = false;
-			struct Garde {
+			struct Guard {
 				static int Handler(Display *, XErrorEvent *) {
 					sErreurGlx = true;
 					return 0;
 				}
 			};
-			int (*ancien)(Display *, XErrorEvent *) = XSetErrorHandler(&Garde::Handler);
+			int (*ancien)(Display *, XErrorEvent *) = XSetErrorHandler(&Guard::Handler);
 			const int essais[][2] = {{gl.majorVersion, gl.minorVersion}, {4, 5}, {4, 3}, {3, 3}};
 			for (const auto &v : essais) {
 				const bool plusBas = (v[0] < gl.majorVersion) || (v[0] == gl.majorVersion && v[1] < gl.minorVersion);
@@ -1463,13 +1463,13 @@ namespace nkentseu {
 			return false;
 		}
 
-		EGLint maj, min;
+		EGLint major, min;
 		logger.Warn("[NkOpenGL][DBG] InitEGL before eglInitialize");
-		if (!eglInitialize(mData.eglDisplay, &maj, &min)) {
+		if (!eglInitialize(mData.eglDisplay, &major, &min)) {
 			NK_GL_ERR("eglInitialize failed\n");
 			return false;
 		}
-		logger.Warnf("[NkOpenGL][DBG] InitEGL eglInitialize OK %d.%d", (int)maj, (int)min);
+		logger.Warnf("[NkOpenGL][DBG] InitEGL eglInitialize OK %d.%d", (int)major, (int)min);
 #ifndef NK_NO_GLAD2
 		// Recharge glad EGL avec le display : charge les fonctions dependantes du display.
 		gladLoaderLoadEGL(mData.eglDisplay);

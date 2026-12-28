@@ -86,11 +86,11 @@ namespace nkentseu {
 
 static UIInterfaceOrientationMask NkUIKitOrientationMask(nkentseu::NkScreenOrientation o) {
 	switch (o) {
-		case nkentseu::NkScreenOrientation::NK_SCREEN_ORIENTATION_PORTRAIT:
+		case nkentseu::NkScreenOrientation::NK_ScreenOrientation_Portrait:
 			return UIInterfaceOrientationMaskPortrait;
-		case nkentseu::NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE:
+		case nkentseu::NkScreenOrientation::NK_ScreenOrientation_Landscape:
 			return UIInterfaceOrientationMaskLandscape;
-		case nkentseu::NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO:
+		case nkentseu::NkScreenOrientation::NK_ScreenOrientation_Auto:
 		default:
 			// Tous sauf la tête en bas, la règle d'Apple pour un iPhone (l'iPad les prend tous).
 			return [UIDevice currentDevice].userInterfaceIdiom == UIUserInterfaceIdiomPad
@@ -166,22 +166,22 @@ static UIInterfaceOrientationMask NkUIKitOrientationMask(nkentseu::NkScreenOrien
 	}
 
 	switch (phase) {
-		case nkentseu::NkTouchPhase::NK_TOUCH_PHASE_BEGAN: {
+		case nkentseu::NkTouchPhase::NK_TouchPhase_Began: {
 			nkentseu::NkTouchBeginEvent event(points, count);
 			nkentseu::NkWESystem::Events().Enqueue_Public(event, mOwner->GetId());
 			break;
 		}
-		case nkentseu::NkTouchPhase::NK_TOUCH_PHASE_MOVED: {
+		case nkentseu::NkTouchPhase::NK_TouchPhase_Moved: {
 			nkentseu::NkTouchMoveEvent event(points, count);
 			nkentseu::NkWESystem::Events().Enqueue_Public(event, mOwner->GetId());
 			break;
 		}
-		case nkentseu::NkTouchPhase::NK_TOUCH_PHASE_ENDED: {
+		case nkentseu::NkTouchPhase::NK_TouchPhase_Ended: {
 			nkentseu::NkTouchEndEvent event(points, count);
 			nkentseu::NkWESystem::Events().Enqueue_Public(event, mOwner->GetId());
 			break;
 		}
-		case nkentseu::NkTouchPhase::NK_TOUCH_PHASE_CANCELLED: {
+		case nkentseu::NkTouchPhase::NK_TouchPhase_Cancelled: {
 			nkentseu::NkTouchCancelEvent event(points, count);
 			nkentseu::NkWESystem::Events().Enqueue_Public(event, mOwner->GetId());
 			break;
@@ -193,22 +193,22 @@ static UIInterfaceOrientationMask NkUIKitOrientationMask(nkentseu::NkScreenOrien
 
 - (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
 	(void)event;
-	[self nk_dispatchTouches:touches phase:nkentseu::NkTouchPhase::NK_TOUCH_PHASE_BEGAN];
+	[self nk_dispatchTouches:touches phase:nkentseu::NkTouchPhase::NK_TouchPhase_Began];
 }
 
 - (void)touchesMoved:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
 	(void)event;
-	[self nk_dispatchTouches:touches phase:nkentseu::NkTouchPhase::NK_TOUCH_PHASE_MOVED];
+	[self nk_dispatchTouches:touches phase:nkentseu::NkTouchPhase::NK_TouchPhase_Moved];
 }
 
 - (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
 	(void)event;
-	[self nk_dispatchTouches:touches phase:nkentseu::NkTouchPhase::NK_TOUCH_PHASE_ENDED];
+	[self nk_dispatchTouches:touches phase:nkentseu::NkTouchPhase::NK_TouchPhase_Ended];
 }
 
 - (void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
 	(void)event;
-	[self nk_dispatchTouches:touches phase:nkentseu::NkTouchPhase::NK_TOUCH_PHASE_CANCELLED];
+	[self nk_dispatchTouches:touches phase:nkentseu::NkTouchPhase::NK_TouchPhase_Cancelled];
 }
 
 // -------------------------------------------------------------------------
@@ -248,19 +248,19 @@ static UIInterfaceOrientationMask NkUIKitOrientationMask(nkentseu::NkScreenOrien
 		const uint32_t cp = cps[i];
 
 		if (cp == '\n' || cp == '\r') {
-			nkentseu::NkKeyPressEvent press(nkentseu::NkKey::NK_ENTER, nkentseu::NkScancode::NK_SC_ENTER, {}, 0, false,
+			nkentseu::NkKeyPressEvent press(nkentseu::NkKey::NK_Key_Enter, nkentseu::NkScancode::NK_Scancode_Enter, {}, 0, false,
 											winId);
 			nkentseu::NkWESystem::Events().Enqueue_Public(press, winId);
-			nkentseu::NkKeyReleaseEvent release(nkentseu::NkKey::NK_ENTER, nkentseu::NkScancode::NK_SC_ENTER, {}, 0,
+			nkentseu::NkKeyReleaseEvent release(nkentseu::NkKey::NK_Key_Enter, nkentseu::NkScancode::NK_Scancode_Enter, {}, 0,
 												false, winId);
 			nkentseu::NkWESystem::Events().Enqueue_Public(release, winId);
 			continue;
 		}
 		if (cp == '\t') {
-			nkentseu::NkKeyPressEvent press(nkentseu::NkKey::NK_TAB, nkentseu::NkScancode::NK_SC_TAB, {}, 0, false,
+			nkentseu::NkKeyPressEvent press(nkentseu::NkKey::NK_Key_Tab, nkentseu::NkScancode::NK_Scancode_Tab, {}, 0, false,
 											winId);
 			nkentseu::NkWESystem::Events().Enqueue_Public(press, winId);
-			nkentseu::NkKeyReleaseEvent release(nkentseu::NkKey::NK_TAB, nkentseu::NkScancode::NK_SC_TAB, {}, 0, false,
+			nkentseu::NkKeyReleaseEvent release(nkentseu::NkKey::NK_Key_Tab, nkentseu::NkScancode::NK_Scancode_Tab, {}, 0, false,
 												winId);
 			nkentseu::NkWESystem::Events().Enqueue_Public(release, winId);
 			continue;
@@ -291,10 +291,10 @@ static UIInterfaceOrientationMask NkUIKitOrientationMask(nkentseu::NkScreenOrien
 		return;
 	}
 	const nkentseu::uint64 winId = mOwner->GetId();
-	nkentseu::NkKeyPressEvent press(nkentseu::NkKey::NK_BACK, nkentseu::NkScancode::NK_SC_BACKSPACE, {}, 0, false,
+	nkentseu::NkKeyPressEvent press(nkentseu::NkKey::NK_Key_Back, nkentseu::NkScancode::NK_Scancode_Backspace, {}, 0, false,
 									winId);
 	nkentseu::NkWESystem::Events().Enqueue_Public(press, winId);
-	nkentseu::NkKeyReleaseEvent release(nkentseu::NkKey::NK_BACK, nkentseu::NkScancode::NK_SC_BACKSPACE, {}, 0, false,
+	nkentseu::NkKeyReleaseEvent release(nkentseu::NkKey::NK_Key_Back, nkentseu::NkScancode::NK_Scancode_Backspace, {}, 0, false,
 										winId);
 	nkentseu::NkWESystem::Events().Enqueue_Public(release, winId);
 }
@@ -550,7 +550,7 @@ namespace nkentseu {
 							  }
 							  UIScreen *connected = [note object];
 							  NkDisplayInfo info = UIKitFillDisplayInfo(connected, 0);
-							  NkSystemDisplayEvent evt(NkDisplayChange::NK_DISPLAY_ADDED, info, self->GetId());
+							  NkSystemDisplayEvent evt(NkDisplayChange::NK_DisplayChange_Added, info, self->GetId());
 							  NkWESystem::Events().Enqueue_Public(evt, self->GetId());
 							}];
 
@@ -564,7 +564,7 @@ namespace nkentseu {
 							  }
 							  UIScreen *removed = [note object];
 							  NkDisplayInfo info = UIKitFillDisplayInfo(removed, 0);
-							  NkSystemDisplayEvent evt(NkDisplayChange::NK_DISPLAY_REMOVED, info, self->GetId());
+							  NkSystemDisplayEvent evt(NkDisplayChange::NK_DisplayChange_Removed, info, self->GetId());
 							  NkWESystem::Events().Enqueue_Public(evt, self->GetId());
 							}];
 			}
@@ -979,12 +979,12 @@ namespace nkentseu {
 
 	void NkWindow::SetAutoRotateEnabled(bool enabled) {
 		if (enabled) {
-			mConfig.screenOrientation = NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO;
+			mConfig.screenOrientation = NkScreenOrientation::NK_ScreenOrientation_Auto;
 		}
 	}
 
 	bool NkWindow::IsAutoRotateEnabled() const {
-		return mConfig.screenOrientation == NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO;
+		return mConfig.screenOrientation == NkScreenOrientation::NK_ScreenOrientation_Auto;
 	}
 
 	// COORDONNEES CLIENT : NON IMPLEMENTE sur iOS. On le DIT et on rend

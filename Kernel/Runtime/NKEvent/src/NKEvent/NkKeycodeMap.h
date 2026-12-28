@@ -81,7 +81,7 @@ namespace nkentseu {
 	 *   NkKey key = NkKeycodeMap::NkKeyFromWin32VK(vkCode, isExtended);
 	 *
 	 *   // Normalisation pour comparaison indépendante de la main
-	 *   if (NkKeycodeMap::SameKey(pressedKey, NkKey::NK_LCTRL)) {
+	 *   if (NkKeycodeMap::SameKey(pressedKey, NkKey::NK_Key_Left_Ctrl)) {
 	 *       // Ctrl pressé (gauche ou droite)
 	 *   }
 	 * @endcode
@@ -103,7 +103,7 @@ namespace nkentseu {
 			/**
 			 * @brief Convertit un NkKey vers son scancode USB HID équivalent
 			 * @param key Le NkKey à convertir
-			 * @return NkScancode correspondant, ou NK_SC_UNKNOWN si non mappé
+			 * @return NkScancode correspondant, ou NK_Scancode_Unknown si non mappé
 			 * @note Actuellement non utilisé pour la réception d'événements
 			 *       (seulement pour l'émission synthétique si nécessaire)
 			 */
@@ -239,14 +239,14 @@ namespace nkentseu {
 			 */
 			static NkKey Normalize(NkKey key) {
 				switch (key) {
-					case NkKey::NK_RSHIFT:
-						return NkKey::NK_LSHIFT;
-					case NkKey::NK_RCTRL:
-						return NkKey::NK_LCTRL;
-					case NkKey::NK_RALT:
-						return NkKey::NK_LALT;
-					case NkKey::NK_RSUPER:
-						return NkKey::NK_LSUPER;
+					case NkKey::NK_Key_Right_Shift:
+						return NkKey::NK_Key_Left_Shift;
+					case NkKey::NK_Key_Right_Ctrl:
+						return NkKey::NK_Key_Left_Ctrl;
+					case NkKey::NK_Key_Right_Alt:
+						return NkKey::NK_Key_Left_Alt;
+					case NkKey::NK_Key_Right_Super:
+						return NkKey::NK_Key_Left_Super;
 					default:
 						return key;
 				}
@@ -277,7 +277,7 @@ namespace nkentseu {
 	/// @brief Implémentation de NkKeyToScancode : retourne UNKNOWN (non utilisé en réception)
 	/// @note Pourrait être étendu pour l'émission d'événements synthétiques si besoin
 	inline NkScancode NkKeycodeMap::NkKeyToScancode(NkKey /*key*/) {
-		return NkScancode::NK_SC_UNKNOWN;
+		return NkScancode::NK_Scancode_Unknown;
 	}
 
 	// =====================================================================
@@ -293,345 +293,345 @@ namespace nkentseu {
 			// Codes de contrôle et navigation
 			// -------------------------------------------------------------
 			case 0x08:
-				return NkKey::NK_BACK;
+				return NkKey::NK_Key_Back;
 			case 0x09:
-				return NkKey::NK_TAB;
+				return NkKey::NK_Key_Tab;
 			case 0x0C:
-				return NkKey::NK_CLEAR;
+				return NkKey::NK_Key_Clear;
 			case 0x0D:
-				return extended ? NkKey::NK_NUMPAD_ENTER : NkKey::NK_ENTER;
+				return extended ? NkKey::NK_Key_Numpad_Enter : NkKey::NK_Key_Enter;
 			case 0x13:
-				return NkKey::NK_PAUSE_BREAK;
+				return NkKey::NK_Key_Pause_Break;
 			case 0x14:
-				return NkKey::NK_CAPSLOCK;
+				return NkKey::NK_Key_Caps_Lock;
 			case 0x1B:
-				return NkKey::NK_ESCAPE;
+				return NkKey::NK_Key_Escape;
 			case 0x20:
-				return NkKey::NK_SPACE;
+				return NkKey::NK_Key_Space;
 
 			// -------------------------------------------------------------
 			// Modificateurs (distinction gauche/droite via 'extended')
 			// -------------------------------------------------------------
 			case 0x10:
-				return NkKey::NK_LSHIFT;
+				return NkKey::NK_Key_Left_Shift;
 			case 0x11:
-				return extended ? NkKey::NK_RCTRL : NkKey::NK_LCTRL;
+				return extended ? NkKey::NK_Key_Right_Ctrl : NkKey::NK_Key_Left_Ctrl;
 			case 0x12:
-				return extended ? NkKey::NK_RALT : NkKey::NK_LALT;
+				return extended ? NkKey::NK_Key_Right_Alt : NkKey::NK_Key_Left_Alt;
 
 			// -------------------------------------------------------------
 			// IME et conversion de caractères (Asie)
 			// -------------------------------------------------------------
 			case 0x15:
-				return NkKey::NK_KANA;
+				return NkKey::NK_Key_Kana;
 			case 0x17:
-				return NkKey::NK_KANJI;
+				return NkKey::NK_Key_Kanji;
 			case 0x1C:
-				return NkKey::NK_CONVERT;
+				return NkKey::NK_Key_Convert;
 			case 0x1D:
-				return NkKey::NK_NONCONVERT;
+				return NkKey::NK_Key_Nonconvert;
 
 			// -------------------------------------------------------------
 			// Navigation et édition
 			// -------------------------------------------------------------
 			case 0x21:
-				return NkKey::NK_PAGE_UP;
+				return NkKey::NK_Key_Page_Up;
 			case 0x22:
-				return NkKey::NK_PAGE_DOWN;
+				return NkKey::NK_Key_Page_Down;
 			case 0x23:
-				return NkKey::NK_END;
+				return NkKey::NK_Key_End;
 			case 0x24:
-				return NkKey::NK_HOME;
+				return NkKey::NK_Key_Home;
 			case 0x25:
-				return NkKey::NK_LEFT;
+				return NkKey::NK_Key_Left;
 			case 0x26:
-				return NkKey::NK_UP;
+				return NkKey::NK_Key_Up;
 			case 0x27:
-				return NkKey::NK_RIGHT;
+				return NkKey::NK_Key_Right;
 			case 0x28:
-				return NkKey::NK_DOWN;
+				return NkKey::NK_Key_Down;
 			case 0x2C:
-				return NkKey::NK_PRINT_SCREEN;
+				return NkKey::NK_Key_Print_Screen;
 			case 0x2D:
-				return extended ? NkKey::NK_INSERT : NkKey::NK_NUMPAD_0;
+				return extended ? NkKey::NK_Key_Insert : NkKey::NK_Key_Numpad_0;
 			case 0x2E:
-				return extended ? NkKey::NK_DELETE : NkKey::NK_NUMPAD_DOT;
+				return extended ? NkKey::NK_Key_Delete : NkKey::NK_Key_Numpad_Dot;
 
 			// -------------------------------------------------------------
 			// Chiffres (rangée supérieure du clavier)
 			// -------------------------------------------------------------
 			case 0x30:
-				return NkKey::NK_NUM0;
+				return NkKey::NK_Key_Num_0;
 			case 0x31:
-				return NkKey::NK_NUM1;
+				return NkKey::NK_Key_Num_1;
 			case 0x32:
-				return NkKey::NK_NUM2;
+				return NkKey::NK_Key_Num_2;
 			case 0x33:
-				return NkKey::NK_NUM3;
+				return NkKey::NK_Key_Num_3;
 			case 0x34:
-				return NkKey::NK_NUM4;
+				return NkKey::NK_Key_Num_4;
 			case 0x35:
-				return NkKey::NK_NUM5;
+				return NkKey::NK_Key_Num_5;
 			case 0x36:
-				return NkKey::NK_NUM6;
+				return NkKey::NK_Key_Num_6;
 			case 0x37:
-				return NkKey::NK_NUM7;
+				return NkKey::NK_Key_Num_7;
 			case 0x38:
-				return NkKey::NK_NUM8;
+				return NkKey::NK_Key_Num_8;
 			case 0x39:
-				return NkKey::NK_NUM9;
+				return NkKey::NK_Key_Num_9;
 
 			// -------------------------------------------------------------
 			// Lettres (A-Z) — mapping direct depuis les codes ASCII VK
 			// -------------------------------------------------------------
 			case 0x41:
-				return NkKey::NK_A;
+				return NkKey::NK_Key_A;
 			case 0x42:
-				return NkKey::NK_B;
+				return NkKey::NK_Key_B;
 			case 0x43:
-				return NkKey::NK_C;
+				return NkKey::NK_Key_C;
 			case 0x44:
-				return NkKey::NK_D;
+				return NkKey::NK_Key_D;
 			case 0x45:
-				return NkKey::NK_E;
+				return NkKey::NK_Key_E;
 			case 0x46:
-				return NkKey::NK_F;
+				return NkKey::NK_Key_F;
 			case 0x47:
-				return NkKey::NK_G;
+				return NkKey::NK_Key_G;
 			case 0x48:
-				return NkKey::NK_H;
+				return NkKey::NK_Key_H;
 			case 0x49:
-				return NkKey::NK_I;
+				return NkKey::NK_Key_I;
 			case 0x4A:
-				return NkKey::NK_J;
+				return NkKey::NK_Key_J;
 			case 0x4B:
-				return NkKey::NK_K;
+				return NkKey::NK_Key_K;
 			case 0x4C:
-				return NkKey::NK_L;
+				return NkKey::NK_Key_L;
 			case 0x4D:
-				return NkKey::NK_M;
+				return NkKey::NK_Key_M;
 			case 0x4E:
-				return NkKey::NK_N;
+				return NkKey::NK_Key_N;
 			case 0x4F:
-				return NkKey::NK_O;
+				return NkKey::NK_Key_O;
 			case 0x50:
-				return NkKey::NK_P;
+				return NkKey::NK_Key_P;
 			case 0x51:
-				return NkKey::NK_Q;
+				return NkKey::NK_Key_Q;
 			case 0x52:
-				return NkKey::NK_R;
+				return NkKey::NK_Key_R;
 			case 0x53:
-				return NkKey::NK_S;
+				return NkKey::NK_Key_S;
 			case 0x54:
-				return NkKey::NK_T;
+				return NkKey::NK_Key_T;
 			case 0x55:
-				return NkKey::NK_U;
+				return NkKey::NK_Key_U;
 			case 0x56:
-				return NkKey::NK_V;
+				return NkKey::NK_Key_V;
 			case 0x57:
-				return NkKey::NK_W;
+				return NkKey::NK_Key_W;
 			case 0x58:
-				return NkKey::NK_X;
+				return NkKey::NK_Key_X;
 			case 0x59:
-				return NkKey::NK_Y;
+				return NkKey::NK_Key_Y;
 			case 0x5A:
-				return NkKey::NK_Z;
+				return NkKey::NK_Key_Z;
 
 			// -------------------------------------------------------------
 			// Touches Windows / Super
 			// -------------------------------------------------------------
 			case 0x5B:
-				return NkKey::NK_LSUPER;
+				return NkKey::NK_Key_Left_Super;
 			case 0x5C:
-				return NkKey::NK_RSUPER;
+				return NkKey::NK_Key_Right_Super;
 			case 0x5D:
-				return NkKey::NK_MENU;
+				return NkKey::NK_Key_Menu;
 			case 0x5F:
-				return NkKey::NK_SLEEP;
+				return NkKey::NK_Key_Sleep;
 
 			// -------------------------------------------------------------
 			// Pavé numérique (0x60-0x6F)
 			// -------------------------------------------------------------
 			case 0x60:
-				return NkKey::NK_NUMPAD_0;
+				return NkKey::NK_Key_Numpad_0;
 			case 0x61:
-				return NkKey::NK_NUMPAD_1;
+				return NkKey::NK_Key_Numpad_1;
 			case 0x62:
-				return NkKey::NK_NUMPAD_2;
+				return NkKey::NK_Key_Numpad_2;
 			case 0x63:
-				return NkKey::NK_NUMPAD_3;
+				return NkKey::NK_Key_Numpad_3;
 			case 0x64:
-				return NkKey::NK_NUMPAD_4;
+				return NkKey::NK_Key_Numpad_4;
 			case 0x65:
-				return NkKey::NK_NUMPAD_5;
+				return NkKey::NK_Key_Numpad_5;
 			case 0x66:
-				return NkKey::NK_NUMPAD_6;
+				return NkKey::NK_Key_Numpad_6;
 			case 0x67:
-				return NkKey::NK_NUMPAD_7;
+				return NkKey::NK_Key_Numpad_7;
 			case 0x68:
-				return NkKey::NK_NUMPAD_8;
+				return NkKey::NK_Key_Numpad_8;
 			case 0x69:
-				return NkKey::NK_NUMPAD_9;
+				return NkKey::NK_Key_Numpad_9;
 			case 0x6A:
-				return NkKey::NK_NUMPAD_MUL;
+				return NkKey::NK_Key_Numpad_Mul;
 			case 0x6B:
-				return NkKey::NK_NUMPAD_ADD;
+				return NkKey::NK_Key_Numpad_Add;
 			case 0x6C:
-				return NkKey::NK_SEPARATOR;
+				return NkKey::NK_Key_Separator;
 			case 0x6D:
-				return NkKey::NK_NUMPAD_SUB;
+				return NkKey::NK_Key_Numpad_Sub;
 			case 0x6E:
-				return NkKey::NK_NUMPAD_DOT;
+				return NkKey::NK_Key_Numpad_Dot;
 			case 0x6F:
-				return NkKey::NK_NUMPAD_DIV;
+				return NkKey::NK_Key_Numpad_Div;
 
 			// -------------------------------------------------------------
 			// Touches de fonction F1-F24 (0x70-0x87)
 			// -------------------------------------------------------------
 			case 0x70:
-				return NkKey::NK_F1;
+				return NkKey::NK_Key_F1;
 			case 0x71:
-				return NkKey::NK_F2;
+				return NkKey::NK_Key_F2;
 			case 0x72:
-				return NkKey::NK_F3;
+				return NkKey::NK_Key_F3;
 			case 0x73:
-				return NkKey::NK_F4;
+				return NkKey::NK_Key_F4;
 			case 0x74:
-				return NkKey::NK_F5;
+				return NkKey::NK_Key_F5;
 			case 0x75:
-				return NkKey::NK_F6;
+				return NkKey::NK_Key_F6;
 			case 0x76:
-				return NkKey::NK_F7;
+				return NkKey::NK_Key_F7;
 			case 0x77:
-				return NkKey::NK_F8;
+				return NkKey::NK_Key_F8;
 			case 0x78:
-				return NkKey::NK_F9;
+				return NkKey::NK_Key_F9;
 			case 0x79:
-				return NkKey::NK_F10;
+				return NkKey::NK_Key_F10;
 			case 0x7A:
-				return NkKey::NK_F11;
+				return NkKey::NK_Key_F11;
 			case 0x7B:
-				return NkKey::NK_F12;
+				return NkKey::NK_Key_F12;
 			case 0x7C:
-				return NkKey::NK_F13;
+				return NkKey::NK_Key_F13;
 			case 0x7D:
-				return NkKey::NK_F14;
+				return NkKey::NK_Key_F14;
 			case 0x7E:
-				return NkKey::NK_F15;
+				return NkKey::NK_Key_F15;
 			case 0x7F:
-				return NkKey::NK_F16;
+				return NkKey::NK_Key_F16;
 			case 0x80:
-				return NkKey::NK_F17;
+				return NkKey::NK_Key_F17;
 			case 0x81:
-				return NkKey::NK_F18;
+				return NkKey::NK_Key_F18;
 			case 0x82:
-				return NkKey::NK_F19;
+				return NkKey::NK_Key_F19;
 			case 0x83:
-				return NkKey::NK_F20;
+				return NkKey::NK_Key_F20;
 			case 0x84:
-				return NkKey::NK_F21;
+				return NkKey::NK_Key_F21;
 			case 0x85:
-				return NkKey::NK_F22;
+				return NkKey::NK_Key_F22;
 			case 0x86:
-				return NkKey::NK_F23;
+				return NkKey::NK_Key_F23;
 			case 0x87:
-				return NkKey::NK_F24;
+				return NkKey::NK_Key_F24;
 
 			// -------------------------------------------------------------
 			// Verrous et états (0x90-0x91)
 			// -------------------------------------------------------------
 			case 0x90:
-				return NkKey::NK_NUM_LOCK;
+				return NkKey::NK_Key_Num_Lock;
 			case 0x91:
-				return NkKey::NK_SCROLL_LOCK;
+				return NkKey::NK_Key_Scroll_Lock;
 
 			// -------------------------------------------------------------
 			// Modificateurs explicites (0xA0-0xA5)
 			// -------------------------------------------------------------
 			case 0xA0:
-				return NkKey::NK_LSHIFT;
+				return NkKey::NK_Key_Left_Shift;
 			case 0xA1:
-				return NkKey::NK_RSHIFT;
+				return NkKey::NK_Key_Right_Shift;
 			case 0xA2:
-				return NkKey::NK_LCTRL;
+				return NkKey::NK_Key_Left_Ctrl;
 			case 0xA3:
-				return NkKey::NK_RCTRL;
+				return NkKey::NK_Key_Right_Ctrl;
 			case 0xA4:
-				return NkKey::NK_LALT;
+				return NkKey::NK_Key_Left_Alt;
 			case 0xA5:
-				return NkKey::NK_RALT;
+				return NkKey::NK_Key_Right_Alt;
 
 			// -------------------------------------------------------------
 			// Touches navigateur et média (0xA6-0xB3)
 			// -------------------------------------------------------------
 			case 0xA6:
-				return NkKey::NK_BROWSER_BACK;
+				return NkKey::NK_Key_Browser_Back;
 			case 0xA7:
-				return NkKey::NK_BROWSER_FORWARD;
+				return NkKey::NK_Key_Browser_Forward;
 			case 0xA8:
-				return NkKey::NK_BROWSER_REFRESH;
+				return NkKey::NK_Key_Browser_Refresh;
 			case 0xAA:
-				return NkKey::NK_BROWSER_SEARCH;
+				return NkKey::NK_Key_Browser_Search;
 			case 0xAB:
-				return NkKey::NK_BROWSER_FAVORITES;
+				return NkKey::NK_Key_Browser_Favorites;
 			case 0xAC:
-				return NkKey::NK_BROWSER_HOME;
+				return NkKey::NK_Key_Browser_Home;
 			case 0xAD:
-				return NkKey::NK_MEDIA_MUTE;
+				return NkKey::NK_Key_Media_Mute;
 			case 0xAE:
-				return NkKey::NK_MEDIA_VOLUME_DOWN;
+				return NkKey::NK_Key_Media_Volume_Down;
 			case 0xAF:
-				return NkKey::NK_MEDIA_VOLUME_UP;
+				return NkKey::NK_Key_Media_Volume_Up;
 			case 0xB0:
-				return NkKey::NK_MEDIA_NEXT;
+				return NkKey::NK_Key_Media_Next;
 			case 0xB1:
-				return NkKey::NK_MEDIA_PREV;
+				return NkKey::NK_Key_Media_Prev;
 			case 0xB2:
-				return NkKey::NK_MEDIA_STOP;
+				return NkKey::NK_Key_Media_Stop;
 			case 0xB3:
-				return NkKey::NK_MEDIA_PLAY_PAUSE;
+				return NkKey::NK_Key_Media_Play_Pause;
 
 			// -------------------------------------------------------------
 			// Ponctuation et symboles (0xBA-0xDE)
 			// -------------------------------------------------------------
 			case 0xBA:
-				return NkKey::NK_SEMICOLON;
+				return NkKey::NK_Key_Semicolon;
 			case 0xBB:
-				return NkKey::NK_EQUALS;
+				return NkKey::NK_Key_Equals;
 			case 0xBC:
-				return NkKey::NK_COMMA;
+				return NkKey::NK_Key_Comma;
 			case 0xBD:
-				return NkKey::NK_MINUS;
+				return NkKey::NK_Key_Minus;
 			case 0xBE:
-				return NkKey::NK_PERIOD;
+				return NkKey::NK_Key_Period;
 			case 0xBF:
-				return NkKey::NK_SLASH;
+				return NkKey::NK_Key_Slash;
 			case 0xC0:
-				return NkKey::NK_GRAVE;
+				return NkKey::NK_Key_Grave;
 			case 0xDB:
-				return NkKey::NK_LBRACKET;
+				return NkKey::NK_Key_Left_Bracket;
 			case 0xDC:
-				return NkKey::NK_BACKSLASH;
+				return NkKey::NK_Key_Backslash;
 			case 0xDD:
-				return NkKey::NK_RBRACKET;
+				return NkKey::NK_Key_Right_Bracket;
 			case 0xDE:
-				return NkKey::NK_APOSTROPHE;
+				return NkKey::NK_Key_Apostrophe;
 
 			// -------------------------------------------------------------
 			// Codes legacy / IME asiatiques
 			// -------------------------------------------------------------
 			case 0x19:
-				return NkKey::NK_KANJI;
+				return NkKey::NK_Key_Kanji;
 			case 0xF2:
-				return NkKey::NK_HANGUL;
+				return NkKey::NK_Key_Hangul;
 			case 0xF1:
-				return NkKey::NK_HANJA;
+				return NkKey::NK_Key_Hanja;
 
 			// -------------------------------------------------------------
 			// Fallback : code non reconnu
 			// -------------------------------------------------------------
 			default:
-				return NkKey::NK_UNKNOWN;
+				return NkKey::NK_Key_Unknown;
 		}
 	}
 
@@ -673,255 +673,255 @@ namespace nkentseu {
 		// -------------------------------------------------------------
 		switch (ks) {
 			case 0x30:
-				return NkKey::NK_NUM0;
+				return NkKey::NK_Key_Num_0;
 			case 0x31:
-				return NkKey::NK_NUM1;
+				return NkKey::NK_Key_Num_1;
 			case 0x32:
-				return NkKey::NK_NUM2;
+				return NkKey::NK_Key_Num_2;
 			case 0x33:
-				return NkKey::NK_NUM3;
+				return NkKey::NK_Key_Num_3;
 			case 0x34:
-				return NkKey::NK_NUM4;
+				return NkKey::NK_Key_Num_4;
 			case 0x35:
-				return NkKey::NK_NUM5;
+				return NkKey::NK_Key_Num_5;
 			case 0x36:
-				return NkKey::NK_NUM6;
+				return NkKey::NK_Key_Num_6;
 			case 0x37:
-				return NkKey::NK_NUM7;
+				return NkKey::NK_Key_Num_7;
 			case 0x38:
-				return NkKey::NK_NUM8;
+				return NkKey::NK_Key_Num_8;
 			case 0x39:
-				return NkKey::NK_NUM9;
+				return NkKey::NK_Key_Num_9;
 
 			// -------------------------------------------------------------
 			// Contrôle et navigation
 			// -------------------------------------------------------------
 			case 0xFF08:
-				return NkKey::NK_BACK;
+				return NkKey::NK_Key_Back;
 			case 0xFF09:
-				return NkKey::NK_TAB;
+				return NkKey::NK_Key_Tab;
 			case 0xFF0D:
-				return NkKey::NK_ENTER;
+				return NkKey::NK_Key_Enter;
 			case 0xFF1B:
-				return NkKey::NK_ESCAPE;
+				return NkKey::NK_Key_Escape;
 			case 0x0020:
-				return NkKey::NK_SPACE;
+				return NkKey::NK_Key_Space;
 			case 0xFF13:
-				return NkKey::NK_PAUSE_BREAK;
+				return NkKey::NK_Key_Pause_Break;
 			case 0xFF14:
-				return NkKey::NK_SCROLL_LOCK;
+				return NkKey::NK_Key_Scroll_Lock;
 			case 0xFF15:
-				return NkKey::NK_PRINT_SCREEN;
+				return NkKey::NK_Key_Print_Screen;
 			case 0xFF61:
-				return NkKey::NK_PRINT_SCREEN;
+				return NkKey::NK_Key_Print_Screen;
 
 			// -------------------------------------------------------------
 			// Navigation curseur
 			// -------------------------------------------------------------
 			case 0xFF50:
-				return NkKey::NK_HOME;
+				return NkKey::NK_Key_Home;
 			case 0xFF51:
-				return NkKey::NK_LEFT;
+				return NkKey::NK_Key_Left;
 			case 0xFF52:
-				return NkKey::NK_UP;
+				return NkKey::NK_Key_Up;
 			case 0xFF53:
-				return NkKey::NK_RIGHT;
+				return NkKey::NK_Key_Right;
 			case 0xFF54:
-				return NkKey::NK_DOWN;
+				return NkKey::NK_Key_Down;
 			case 0xFF55:
-				return NkKey::NK_PAGE_UP;
+				return NkKey::NK_Key_Page_Up;
 			case 0xFF56:
-				return NkKey::NK_PAGE_DOWN;
+				return NkKey::NK_Key_Page_Down;
 			case 0xFF57:
-				return NkKey::NK_END;
+				return NkKey::NK_Key_End;
 			case 0xFF63:
-				return NkKey::NK_INSERT;
+				return NkKey::NK_Key_Insert;
 			case 0xFFFF:
-				return NkKey::NK_DELETE;
+				return NkKey::NK_Key_Delete;
 
 			// -------------------------------------------------------------
 			// Menu et contexte
 			// -------------------------------------------------------------
 			case 0xFF60:
-				return NkKey::NK_MENU;
+				return NkKey::NK_Key_Menu;
 
 			// -------------------------------------------------------------
 			// Touches de fonction F1-F24
 			// -------------------------------------------------------------
 			case 0xFFBE:
-				return NkKey::NK_F1;
+				return NkKey::NK_Key_F1;
 			case 0xFFBF:
-				return NkKey::NK_F2;
+				return NkKey::NK_Key_F2;
 			case 0xFFC0:
-				return NkKey::NK_F3;
+				return NkKey::NK_Key_F3;
 			case 0xFFC1:
-				return NkKey::NK_F4;
+				return NkKey::NK_Key_F4;
 			case 0xFFC2:
-				return NkKey::NK_F5;
+				return NkKey::NK_Key_F5;
 			case 0xFFC3:
-				return NkKey::NK_F6;
+				return NkKey::NK_Key_F6;
 			case 0xFFC4:
-				return NkKey::NK_F7;
+				return NkKey::NK_Key_F7;
 			case 0xFFC5:
-				return NkKey::NK_F8;
+				return NkKey::NK_Key_F8;
 			case 0xFFC6:
-				return NkKey::NK_F9;
+				return NkKey::NK_Key_F9;
 			case 0xFFC7:
-				return NkKey::NK_F10;
+				return NkKey::NK_Key_F10;
 			case 0xFFC8:
-				return NkKey::NK_F11;
+				return NkKey::NK_Key_F11;
 			case 0xFFC9:
-				return NkKey::NK_F12;
+				return NkKey::NK_Key_F12;
 			case 0xFFCA:
-				return NkKey::NK_F13;
+				return NkKey::NK_Key_F13;
 			case 0xFFCB:
-				return NkKey::NK_F14;
+				return NkKey::NK_Key_F14;
 			case 0xFFCC:
-				return NkKey::NK_F15;
+				return NkKey::NK_Key_F15;
 			case 0xFFCD:
-				return NkKey::NK_F16;
+				return NkKey::NK_Key_F16;
 			case 0xFFCE:
-				return NkKey::NK_F17;
+				return NkKey::NK_Key_F17;
 			case 0xFFCF:
-				return NkKey::NK_F18;
+				return NkKey::NK_Key_F18;
 			case 0xFFD0:
-				return NkKey::NK_F19;
+				return NkKey::NK_Key_F19;
 			case 0xFFD1:
-				return NkKey::NK_F20;
+				return NkKey::NK_Key_F20;
 			case 0xFFD2:
-				return NkKey::NK_F21;
+				return NkKey::NK_Key_F21;
 			case 0xFFD3:
-				return NkKey::NK_F22;
+				return NkKey::NK_Key_F22;
 			case 0xFFD4:
-				return NkKey::NK_F23;
+				return NkKey::NK_Key_F23;
 			case 0xFFD5:
-				return NkKey::NK_F24;
+				return NkKey::NK_Key_F24;
 
 			// -------------------------------------------------------------
 			// Verrous
 			// -------------------------------------------------------------
 			case 0xFF7F:
-				return NkKey::NK_NUM_LOCK;
+				return NkKey::NK_Key_Num_Lock;
 			case 0xFFE5:
-				return NkKey::NK_CAPSLOCK;
+				return NkKey::NK_Key_Caps_Lock;
 
 			// -------------------------------------------------------------
 			// Pavé numérique : opérateurs
 			// -------------------------------------------------------------
 			case 0xFFAA:
-				return NkKey::NK_NUMPAD_MUL;
+				return NkKey::NK_Key_Numpad_Mul;
 			case 0xFFAB:
-				return NkKey::NK_NUMPAD_ADD;
+				return NkKey::NK_Key_Numpad_Add;
 			case 0xFFAC:
-				return NkKey::NK_SEPARATOR;
+				return NkKey::NK_Key_Separator;
 			case 0xFFAD:
-				return NkKey::NK_NUMPAD_SUB;
+				return NkKey::NK_Key_Numpad_Sub;
 			case 0xFFAE:
-				return NkKey::NK_NUMPAD_DOT;
+				return NkKey::NK_Key_Numpad_Dot;
 			case 0xFFAF:
-				return NkKey::NK_NUMPAD_DIV;
+				return NkKey::NK_Key_Numpad_Div;
 			case 0xFF8D:
-				return NkKey::NK_NUMPAD_ENTER;
+				return NkKey::NK_Key_Numpad_Enter;
 			case 0xFFBD:
-				return NkKey::NK_NUMPAD_EQUALS;
+				return NkKey::NK_Key_Numpad_Equals;
 
 			// -------------------------------------------------------------
 			// Pavé numérique : chiffres
 			// -------------------------------------------------------------
 			case 0xFFB0:
-				return NkKey::NK_NUMPAD_0;
+				return NkKey::NK_Key_Numpad_0;
 			case 0xFFB1:
-				return NkKey::NK_NUMPAD_1;
+				return NkKey::NK_Key_Numpad_1;
 			case 0xFFB2:
-				return NkKey::NK_NUMPAD_2;
+				return NkKey::NK_Key_Numpad_2;
 			case 0xFFB3:
-				return NkKey::NK_NUMPAD_3;
+				return NkKey::NK_Key_Numpad_3;
 			case 0xFFB4:
-				return NkKey::NK_NUMPAD_4;
+				return NkKey::NK_Key_Numpad_4;
 			case 0xFFB5:
-				return NkKey::NK_NUMPAD_5;
+				return NkKey::NK_Key_Numpad_5;
 			case 0xFFB6:
-				return NkKey::NK_NUMPAD_6;
+				return NkKey::NK_Key_Numpad_6;
 			case 0xFFB7:
-				return NkKey::NK_NUMPAD_7;
+				return NkKey::NK_Key_Numpad_7;
 			case 0xFFB8:
-				return NkKey::NK_NUMPAD_8;
+				return NkKey::NK_Key_Numpad_8;
 			case 0xFFB9:
-				return NkKey::NK_NUMPAD_9;
+				return NkKey::NK_Key_Numpad_9;
 
 			// -------------------------------------------------------------
 			// Modificateurs
 			// -------------------------------------------------------------
 			case 0xFFE1:
-				return NkKey::NK_LSHIFT;
+				return NkKey::NK_Key_Left_Shift;
 			case 0xFFE2:
-				return NkKey::NK_RSHIFT;
+				return NkKey::NK_Key_Right_Shift;
 			case 0xFFE3:
-				return NkKey::NK_LCTRL;
+				return NkKey::NK_Key_Left_Ctrl;
 			case 0xFFE4:
-				return NkKey::NK_RCTRL;
+				return NkKey::NK_Key_Right_Ctrl;
 			case 0xFFE9:
-				return NkKey::NK_LALT;
+				return NkKey::NK_Key_Left_Alt;
 			case 0xFFEA:
-				return NkKey::NK_RALT;
+				return NkKey::NK_Key_Right_Alt;
 			case 0xFFEB:
-				return NkKey::NK_LSUPER;
+				return NkKey::NK_Key_Left_Super;
 			case 0xFFEC:
-				return NkKey::NK_RSUPER;
+				return NkKey::NK_Key_Right_Super;
 			case 0xFFED:
-				return NkKey::NK_LSUPER;
+				return NkKey::NK_Key_Left_Super;
 			case 0xFFEE:
-				return NkKey::NK_RSUPER;
+				return NkKey::NK_Key_Right_Super;
 
 			// -------------------------------------------------------------
 			// Ponctuation ASCII
 			// -------------------------------------------------------------
 			case 0x0060:
-				return NkKey::NK_GRAVE;
+				return NkKey::NK_Key_Grave;
 			case 0x002D:
-				return NkKey::NK_MINUS;
+				return NkKey::NK_Key_Minus;
 			case 0x003D:
-				return NkKey::NK_EQUALS;
+				return NkKey::NK_Key_Equals;
 			case 0x005B:
-				return NkKey::NK_LBRACKET;
+				return NkKey::NK_Key_Left_Bracket;
 			case 0x005D:
-				return NkKey::NK_RBRACKET;
+				return NkKey::NK_Key_Right_Bracket;
 			case 0x005C:
-				return NkKey::NK_BACKSLASH;
+				return NkKey::NK_Key_Backslash;
 			case 0x003B:
-				return NkKey::NK_SEMICOLON;
+				return NkKey::NK_Key_Semicolon;
 			case 0x0027:
-				return NkKey::NK_APOSTROPHE;
+				return NkKey::NK_Key_Apostrophe;
 			case 0x002C:
-				return NkKey::NK_COMMA;
+				return NkKey::NK_Key_Comma;
 			case 0x002E:
-				return NkKey::NK_PERIOD;
+				return NkKey::NK_Key_Period;
 			case 0x002F:
-				return NkKey::NK_SLASH;
+				return NkKey::NK_Key_Slash;
 
 			// -------------------------------------------------------------
 			// Touches média X11 (extensions XF86)
 			// -------------------------------------------------------------
 			case 0x1008FF14:
-				return NkKey::NK_MEDIA_PLAY_PAUSE;
+				return NkKey::NK_Key_Media_Play_Pause;
 			case 0x1008FF15:
-				return NkKey::NK_MEDIA_STOP;
+				return NkKey::NK_Key_Media_Stop;
 			case 0x1008FF16:
-				return NkKey::NK_MEDIA_PREV;
+				return NkKey::NK_Key_Media_Prev;
 			case 0x1008FF17:
-				return NkKey::NK_MEDIA_NEXT;
+				return NkKey::NK_Key_Media_Next;
 			case 0x1008FF12:
-				return NkKey::NK_MEDIA_MUTE;
+				return NkKey::NK_Key_Media_Mute;
 			case 0x1008FF13:
-				return NkKey::NK_MEDIA_VOLUME_UP;
+				return NkKey::NK_Key_Media_Volume_Up;
 			case 0x1008FF11:
-				return NkKey::NK_MEDIA_VOLUME_DOWN;
+				return NkKey::NK_Key_Media_Volume_Down;
 
 			// -------------------------------------------------------------
 			// Fallback
 			// -------------------------------------------------------------
 			default:
-				return NkKey::NK_UNKNOWN;
+				return NkKey::NK_Key_Unknown;
 		}
 	}
 
@@ -944,257 +944,257 @@ namespace nkentseu {
 			// Lettres (layout QWERTY US de référence)
 			// -------------------------------------------------------------
 			case 0x00:
-				return NkKey::NK_A;
+				return NkKey::NK_Key_A;
 			case 0x01:
-				return NkKey::NK_S;
+				return NkKey::NK_Key_S;
 			case 0x02:
-				return NkKey::NK_D;
+				return NkKey::NK_Key_D;
 			case 0x03:
-				return NkKey::NK_F;
+				return NkKey::NK_Key_F;
 			case 0x04:
-				return NkKey::NK_H;
+				return NkKey::NK_Key_H;
 			case 0x05:
-				return NkKey::NK_G;
+				return NkKey::NK_Key_G;
 			case 0x06:
-				return NkKey::NK_Z;
+				return NkKey::NK_Key_Z;
 			case 0x07:
-				return NkKey::NK_X;
+				return NkKey::NK_Key_X;
 			case 0x08:
-				return NkKey::NK_C;
+				return NkKey::NK_Key_C;
 			case 0x09:
-				return NkKey::NK_V;
+				return NkKey::NK_Key_V;
 			case 0x0B:
-				return NkKey::NK_B;
+				return NkKey::NK_Key_B;
 			case 0x0C:
-				return NkKey::NK_Q;
+				return NkKey::NK_Key_Q;
 			case 0x0D:
-				return NkKey::NK_W;
+				return NkKey::NK_Key_W;
 			case 0x0E:
-				return NkKey::NK_E;
+				return NkKey::NK_Key_E;
 			case 0x0F:
-				return NkKey::NK_R;
+				return NkKey::NK_Key_R;
 			case 0x10:
-				return NkKey::NK_Y;
+				return NkKey::NK_Key_Y;
 			case 0x11:
-				return NkKey::NK_T;
+				return NkKey::NK_Key_T;
 			case 0x1F:
-				return NkKey::NK_O;
+				return NkKey::NK_Key_O;
 			case 0x20:
-				return NkKey::NK_U;
+				return NkKey::NK_Key_U;
 			case 0x21:
-				return NkKey::NK_LBRACKET;
+				return NkKey::NK_Key_Left_Bracket;
 			case 0x22:
-				return NkKey::NK_I;
+				return NkKey::NK_Key_I;
 			case 0x23:
-				return NkKey::NK_P;
+				return NkKey::NK_Key_P;
 			case 0x25:
-				return NkKey::NK_L;
+				return NkKey::NK_Key_L;
 			case 0x26:
-				return NkKey::NK_J;
+				return NkKey::NK_Key_J;
 			case 0x27:
-				return NkKey::NK_APOSTROPHE;
+				return NkKey::NK_Key_Apostrophe;
 			case 0x28:
-				return NkKey::NK_K;
+				return NkKey::NK_Key_K;
 			case 0x29:
-				return NkKey::NK_SEMICOLON;
+				return NkKey::NK_Key_Semicolon;
 			case 0x2A:
-				return NkKey::NK_BACKSLASH;
+				return NkKey::NK_Key_Backslash;
 			case 0x2B:
-				return NkKey::NK_COMMA;
+				return NkKey::NK_Key_Comma;
 			case 0x2C:
-				return NkKey::NK_SLASH;
+				return NkKey::NK_Key_Slash;
 			case 0x2D:
-				return NkKey::NK_N;
+				return NkKey::NK_Key_N;
 			case 0x2E:
-				return NkKey::NK_M;
+				return NkKey::NK_Key_M;
 			case 0x2F:
-				return NkKey::NK_PERIOD;
+				return NkKey::NK_Key_Period;
 
 			// -------------------------------------------------------------
 			// Chiffres et symboles (rangée supérieure)
 			// -------------------------------------------------------------
 			case 0x12:
-				return NkKey::NK_NUM1;
+				return NkKey::NK_Key_Num_1;
 			case 0x13:
-				return NkKey::NK_NUM2;
+				return NkKey::NK_Key_Num_2;
 			case 0x14:
-				return NkKey::NK_NUM3;
+				return NkKey::NK_Key_Num_3;
 			case 0x15:
-				return NkKey::NK_NUM4;
+				return NkKey::NK_Key_Num_4;
 			case 0x16:
-				return NkKey::NK_NUM6;
+				return NkKey::NK_Key_Num_6;
 			case 0x17:
-				return NkKey::NK_NUM5;
+				return NkKey::NK_Key_Num_5;
 			case 0x18:
-				return NkKey::NK_EQUALS;
+				return NkKey::NK_Key_Equals;
 			case 0x19:
-				return NkKey::NK_NUM9;
+				return NkKey::NK_Key_Num_9;
 			case 0x1A:
-				return NkKey::NK_NUM7;
+				return NkKey::NK_Key_Num_7;
 			case 0x1B:
-				return NkKey::NK_MINUS;
+				return NkKey::NK_Key_Minus;
 			case 0x1C:
-				return NkKey::NK_NUM8;
+				return NkKey::NK_Key_Num_8;
 			case 0x1D:
-				return NkKey::NK_NUM0;
+				return NkKey::NK_Key_Num_0;
 			case 0x1E:
-				return NkKey::NK_RBRACKET;
+				return NkKey::NK_Key_Right_Bracket;
 			case 0x32:
-				return NkKey::NK_GRAVE;
+				return NkKey::NK_Key_Grave;
 
 			// -------------------------------------------------------------
 			// Contrôle et navigation
 			// -------------------------------------------------------------
 			case 0x24:
-				return NkKey::NK_ENTER;
+				return NkKey::NK_Key_Enter;
 			case 0x30:
-				return NkKey::NK_TAB;
+				return NkKey::NK_Key_Tab;
 			case 0x31:
-				return NkKey::NK_SPACE;
+				return NkKey::NK_Key_Space;
 			case 0x33:
-				return NkKey::NK_BACK;
+				return NkKey::NK_Key_Back;
 			case 0x35:
-				return NkKey::NK_ESCAPE;
+				return NkKey::NK_Key_Escape;
 			case 0x39:
-				return NkKey::NK_CAPSLOCK;
+				return NkKey::NK_Key_Caps_Lock;
 
 			// -------------------------------------------------------------
 			// Modificateurs
 			// -------------------------------------------------------------
 			case 0x37:
-				return NkKey::NK_LSUPER;
+				return NkKey::NK_Key_Left_Super;
 			case 0x38:
-				return NkKey::NK_LSHIFT;
+				return NkKey::NK_Key_Left_Shift;
 			case 0x3A:
-				return NkKey::NK_LALT;
+				return NkKey::NK_Key_Left_Alt;
 			case 0x3B:
-				return NkKey::NK_LCTRL;
+				return NkKey::NK_Key_Left_Ctrl;
 			case 0x3C:
-				return NkKey::NK_RSHIFT;
+				return NkKey::NK_Key_Right_Shift;
 			case 0x3D:
-				return NkKey::NK_RALT;
+				return NkKey::NK_Key_Right_Alt;
 			case 0x3E:
-				return NkKey::NK_RCTRL;
+				return NkKey::NK_Key_Right_Ctrl;
 			case 0x3F:
-				return NkKey::NK_LSUPER;
+				return NkKey::NK_Key_Left_Super;
 
 			// -------------------------------------------------------------
 			// Touches de fonction
 			// -------------------------------------------------------------
 			case 0x7A:
-				return NkKey::NK_F1;
+				return NkKey::NK_Key_F1;
 			case 0x78:
-				return NkKey::NK_F2;
+				return NkKey::NK_Key_F2;
 			case 0x63:
-				return NkKey::NK_F3;
+				return NkKey::NK_Key_F3;
 			case 0x76:
-				return NkKey::NK_F4;
+				return NkKey::NK_Key_F4;
 			case 0x60:
-				return NkKey::NK_F5;
+				return NkKey::NK_Key_F5;
 			case 0x61:
-				return NkKey::NK_F6;
+				return NkKey::NK_Key_F6;
 			case 0x62:
-				return NkKey::NK_F7;
+				return NkKey::NK_Key_F7;
 			case 0x64:
-				return NkKey::NK_F8;
+				return NkKey::NK_Key_F8;
 			case 0x65:
-				return NkKey::NK_F9;
+				return NkKey::NK_Key_F9;
 			case 0x6D:
-				return NkKey::NK_F10;
+				return NkKey::NK_Key_F10;
 			case 0x67:
-				return NkKey::NK_F11;
+				return NkKey::NK_Key_F11;
 			case 0x6F:
-				return NkKey::NK_F12;
+				return NkKey::NK_Key_F12;
 			case 0x69:
-				return NkKey::NK_F13;
+				return NkKey::NK_Key_F13;
 			case 0x6B:
-				return NkKey::NK_F14;
+				return NkKey::NK_Key_F14;
 			case 0x71:
-				return NkKey::NK_F15;
+				return NkKey::NK_Key_F15;
 			case 0x6A:
-				return NkKey::NK_F16;
+				return NkKey::NK_Key_F16;
 			case 0x40:
-				return NkKey::NK_F17;
+				return NkKey::NK_Key_F17;
 			case 0x4F:
-				return NkKey::NK_F18;
+				return NkKey::NK_Key_F18;
 			case 0x50:
-				return NkKey::NK_F19;
+				return NkKey::NK_Key_F19;
 			case 0x5A:
-				return NkKey::NK_F20;
+				return NkKey::NK_Key_F20;
 
 			// -------------------------------------------------------------
 			// Pavé numérique
 			// -------------------------------------------------------------
 			case 0x47:
-				return NkKey::NK_NUM_LOCK;
+				return NkKey::NK_Key_Num_Lock;
 			case 0x52:
-				return NkKey::NK_NUMPAD_0;
+				return NkKey::NK_Key_Numpad_0;
 			case 0x53:
-				return NkKey::NK_NUMPAD_1;
+				return NkKey::NK_Key_Numpad_1;
 			case 0x54:
-				return NkKey::NK_NUMPAD_2;
+				return NkKey::NK_Key_Numpad_2;
 			case 0x55:
-				return NkKey::NK_NUMPAD_3;
+				return NkKey::NK_Key_Numpad_3;
 			case 0x56:
-				return NkKey::NK_NUMPAD_4;
+				return NkKey::NK_Key_Numpad_4;
 			case 0x57:
-				return NkKey::NK_NUMPAD_5;
+				return NkKey::NK_Key_Numpad_5;
 			case 0x58:
-				return NkKey::NK_NUMPAD_6;
+				return NkKey::NK_Key_Numpad_6;
 			case 0x59:
-				return NkKey::NK_NUMPAD_7;
+				return NkKey::NK_Key_Numpad_7;
 			case 0x5B:
-				return NkKey::NK_NUMPAD_8;
+				return NkKey::NK_Key_Numpad_8;
 			case 0x5C:
-				return NkKey::NK_NUMPAD_9;
+				return NkKey::NK_Key_Numpad_9;
 			case 0x41:
-				return NkKey::NK_NUMPAD_DOT;
+				return NkKey::NK_Key_Numpad_Dot;
 			case 0x43:
-				return NkKey::NK_NUMPAD_MUL;
+				return NkKey::NK_Key_Numpad_Mul;
 			case 0x45:
-				return NkKey::NK_NUMPAD_ADD;
+				return NkKey::NK_Key_Numpad_Add;
 			case 0x4B:
-				return NkKey::NK_NUMPAD_DIV;
+				return NkKey::NK_Key_Numpad_Div;
 			case 0x4C:
-				return NkKey::NK_NUMPAD_ENTER;
+				return NkKey::NK_Key_Numpad_Enter;
 			case 0x4E:
-				return NkKey::NK_NUMPAD_SUB;
+				return NkKey::NK_Key_Numpad_Sub;
 			case 0x51:
-				return NkKey::NK_NUMPAD_EQUALS;
+				return NkKey::NK_Key_Numpad_Equals;
 
 			// -------------------------------------------------------------
 			// Navigation
 			// -------------------------------------------------------------
 			case 0x73:
-				return NkKey::NK_HOME;
+				return NkKey::NK_Key_Home;
 			case 0x77:
-				return NkKey::NK_END;
+				return NkKey::NK_Key_End;
 			case 0x74:
-				return NkKey::NK_PAGE_UP;
+				return NkKey::NK_Key_Page_Up;
 			case 0x79:
-				return NkKey::NK_PAGE_DOWN;
+				return NkKey::NK_Key_Page_Down;
 			case 0x72:
-				return NkKey::NK_INSERT;
+				return NkKey::NK_Key_Insert;
 			case 0x75:
-				return NkKey::NK_DELETE;
+				return NkKey::NK_Key_Delete;
 
 			// -------------------------------------------------------------
 			// Flèches directionnelles
 			// -------------------------------------------------------------
 			case 0x7B:
-				return NkKey::NK_LEFT;
+				return NkKey::NK_Key_Left;
 			case 0x7C:
-				return NkKey::NK_RIGHT;
+				return NkKey::NK_Key_Right;
 			case 0x7D:
-				return NkKey::NK_DOWN;
+				return NkKey::NK_Key_Down;
 			case 0x7E:
-				return NkKey::NK_UP;
+				return NkKey::NK_Key_Up;
 
 			// -------------------------------------------------------------
 			// Fallback
 			// -------------------------------------------------------------
 			default:
-				return NkKey::NK_UNKNOWN;
+				return NkKey::NK_Key_Unknown;
 		}
 	}
 
@@ -1210,7 +1210,7 @@ namespace nkentseu {
 		// Validation d'entrée : nullptr → UNKNOWN
 		// -------------------------------------------------------------
 		if (!code) {
-			return NkKey::NK_UNKNOWN;
+			return NkKey::NK_Key_Unknown;
 		}
 
 		// -------------------------------------------------------------
@@ -1222,145 +1222,145 @@ namespace nkentseu {
 		};
 
 		static const MappingEntry table[] = {// Ponctuation et symboles
-											 {"Backquote", NkKey::NK_GRAVE},
-											 {"Digit1", NkKey::NK_NUM1},
-											 {"Digit2", NkKey::NK_NUM2},
-											 {"Digit3", NkKey::NK_NUM3},
-											 {"Digit4", NkKey::NK_NUM4},
-											 {"Digit5", NkKey::NK_NUM5},
-											 {"Digit6", NkKey::NK_NUM6},
-											 {"Digit7", NkKey::NK_NUM7},
-											 {"Digit8", NkKey::NK_NUM8},
-											 {"Digit9", NkKey::NK_NUM9},
-											 {"Digit0", NkKey::NK_NUM0},
-											 {"Minus", NkKey::NK_MINUS},
-											 {"Equal", NkKey::NK_EQUALS},
+											 {"Backquote", NkKey::NK_Key_Grave},
+											 {"Digit1", NkKey::NK_Key_Num_1},
+											 {"Digit2", NkKey::NK_Key_Num_2},
+											 {"Digit3", NkKey::NK_Key_Num_3},
+											 {"Digit4", NkKey::NK_Key_Num_4},
+											 {"Digit5", NkKey::NK_Key_Num_5},
+											 {"Digit6", NkKey::NK_Key_Num_6},
+											 {"Digit7", NkKey::NK_Key_Num_7},
+											 {"Digit8", NkKey::NK_Key_Num_8},
+											 {"Digit9", NkKey::NK_Key_Num_9},
+											 {"Digit0", NkKey::NK_Key_Num_0},
+											 {"Minus", NkKey::NK_Key_Minus},
+											 {"Equal", NkKey::NK_Key_Equals},
 
 											 // Contrôle
-											 {"Backspace", NkKey::NK_BACK},
-											 {"Tab", NkKey::NK_TAB},
-											 {"CapsLock", NkKey::NK_CAPSLOCK},
-											 {"Enter", NkKey::NK_ENTER},
-											 {"Escape", NkKey::NK_ESCAPE},
-											 {"Space", NkKey::NK_SPACE},
+											 {"Backspace", NkKey::NK_Key_Back},
+											 {"Tab", NkKey::NK_Key_Tab},
+											 {"CapsLock", NkKey::NK_Key_Caps_Lock},
+											 {"Enter", NkKey::NK_Key_Enter},
+											 {"Escape", NkKey::NK_Key_Escape},
+											 {"Space", NkKey::NK_Key_Space},
 
 											 // Lettres (QWERTY layout de référence)
-											 {"KeyQ", NkKey::NK_Q},
-											 {"KeyW", NkKey::NK_W},
-											 {"KeyE", NkKey::NK_E},
-											 {"KeyR", NkKey::NK_R},
-											 {"KeyT", NkKey::NK_T},
-											 {"KeyY", NkKey::NK_Y},
-											 {"KeyU", NkKey::NK_U},
-											 {"KeyI", NkKey::NK_I},
-											 {"KeyO", NkKey::NK_O},
-											 {"KeyP", NkKey::NK_P},
-											 {"KeyA", NkKey::NK_A},
-											 {"KeyS", NkKey::NK_S},
-											 {"KeyD", NkKey::NK_D},
-											 {"KeyF", NkKey::NK_F},
-											 {"KeyG", NkKey::NK_G},
-											 {"KeyH", NkKey::NK_H},
-											 {"KeyJ", NkKey::NK_J},
-											 {"KeyK", NkKey::NK_K},
-											 {"KeyL", NkKey::NK_L},
-											 {"KeyZ", NkKey::NK_Z},
-											 {"KeyX", NkKey::NK_X},
-											 {"KeyC", NkKey::NK_C},
-											 {"KeyV", NkKey::NK_V},
-											 {"KeyB", NkKey::NK_B},
-											 {"KeyN", NkKey::NK_N},
-											 {"KeyM", NkKey::NK_M},
+											 {"KeyQ", NkKey::NK_Key_Q},
+											 {"KeyW", NkKey::NK_Key_W},
+											 {"KeyE", NkKey::NK_Key_E},
+											 {"KeyR", NkKey::NK_Key_R},
+											 {"KeyT", NkKey::NK_Key_T},
+											 {"KeyY", NkKey::NK_Key_Y},
+											 {"KeyU", NkKey::NK_Key_U},
+											 {"KeyI", NkKey::NK_Key_I},
+											 {"KeyO", NkKey::NK_Key_O},
+											 {"KeyP", NkKey::NK_Key_P},
+											 {"KeyA", NkKey::NK_Key_A},
+											 {"KeyS", NkKey::NK_Key_S},
+											 {"KeyD", NkKey::NK_Key_D},
+											 {"KeyF", NkKey::NK_Key_F},
+											 {"KeyG", NkKey::NK_Key_G},
+											 {"KeyH", NkKey::NK_Key_H},
+											 {"KeyJ", NkKey::NK_Key_J},
+											 {"KeyK", NkKey::NK_Key_K},
+											 {"KeyL", NkKey::NK_Key_L},
+											 {"KeyZ", NkKey::NK_Key_Z},
+											 {"KeyX", NkKey::NK_Key_X},
+											 {"KeyC", NkKey::NK_Key_C},
+											 {"KeyV", NkKey::NK_Key_V},
+											 {"KeyB", NkKey::NK_Key_B},
+											 {"KeyN", NkKey::NK_Key_N},
+											 {"KeyM", NkKey::NK_Key_M},
 
 											 // Ponctuation
-											 {"BracketLeft", NkKey::NK_LBRACKET},
-											 {"BracketRight", NkKey::NK_RBRACKET},
-											 {"Backslash", NkKey::NK_BACKSLASH},
-											 {"Semicolon", NkKey::NK_SEMICOLON},
-											 {"Quote", NkKey::NK_APOSTROPHE},
-											 {"Comma", NkKey::NK_COMMA},
-											 {"Period", NkKey::NK_PERIOD},
-											 {"Slash", NkKey::NK_SLASH},
+											 {"BracketLeft", NkKey::NK_Key_Left_Bracket},
+											 {"BracketRight", NkKey::NK_Key_Right_Bracket},
+											 {"Backslash", NkKey::NK_Key_Backslash},
+											 {"Semicolon", NkKey::NK_Key_Semicolon},
+											 {"Quote", NkKey::NK_Key_Apostrophe},
+											 {"Comma", NkKey::NK_Key_Comma},
+											 {"Period", NkKey::NK_Key_Period},
+											 {"Slash", NkKey::NK_Key_Slash},
 
 											 // Modificateurs
-											 {"ShiftLeft", NkKey::NK_LSHIFT},
-											 {"ShiftRight", NkKey::NK_RSHIFT},
-											 {"ControlLeft", NkKey::NK_LCTRL},
-											 {"ControlRight", NkKey::NK_RCTRL},
-											 {"AltLeft", NkKey::NK_LALT},
-											 {"AltRight", NkKey::NK_RALT},
-											 {"MetaLeft", NkKey::NK_LSUPER},
-											 {"MetaRight", NkKey::NK_RSUPER},
-											 {"ContextMenu", NkKey::NK_MENU},
+											 {"ShiftLeft", NkKey::NK_Key_Left_Shift},
+											 {"ShiftRight", NkKey::NK_Key_Right_Shift},
+											 {"ControlLeft", NkKey::NK_Key_Left_Ctrl},
+											 {"ControlRight", NkKey::NK_Key_Right_Ctrl},
+											 {"AltLeft", NkKey::NK_Key_Left_Alt},
+											 {"AltRight", NkKey::NK_Key_Right_Alt},
+											 {"MetaLeft", NkKey::NK_Key_Left_Super},
+											 {"MetaRight", NkKey::NK_Key_Right_Super},
+											 {"ContextMenu", NkKey::NK_Key_Menu},
 
 											 // Navigation
-											 {"PrintScreen", NkKey::NK_PRINT_SCREEN},
-											 {"ScrollLock", NkKey::NK_SCROLL_LOCK},
-											 {"Pause", NkKey::NK_PAUSE_BREAK},
-											 {"Insert", NkKey::NK_INSERT},
-											 {"Home", NkKey::NK_HOME},
-											 {"PageUp", NkKey::NK_PAGE_UP},
-											 {"Delete", NkKey::NK_DELETE},
-											 {"End", NkKey::NK_END},
-											 {"PageDown", NkKey::NK_PAGE_DOWN},
-											 {"ArrowRight", NkKey::NK_RIGHT},
-											 {"ArrowLeft", NkKey::NK_LEFT},
-											 {"ArrowDown", NkKey::NK_DOWN},
-											 {"ArrowUp", NkKey::NK_UP},
+											 {"PrintScreen", NkKey::NK_Key_Print_Screen},
+											 {"ScrollLock", NkKey::NK_Key_Scroll_Lock},
+											 {"Pause", NkKey::NK_Key_Pause_Break},
+											 {"Insert", NkKey::NK_Key_Insert},
+											 {"Home", NkKey::NK_Key_Home},
+											 {"PageUp", NkKey::NK_Key_Page_Up},
+											 {"Delete", NkKey::NK_Key_Delete},
+											 {"End", NkKey::NK_Key_End},
+											 {"PageDown", NkKey::NK_Key_Page_Down},
+											 {"ArrowRight", NkKey::NK_Key_Right},
+											 {"ArrowLeft", NkKey::NK_Key_Left},
+											 {"ArrowDown", NkKey::NK_Key_Down},
+											 {"ArrowUp", NkKey::NK_Key_Up},
 
 											 // Touches de fonction
-											 {"F1", NkKey::NK_F1},
-											 {"F2", NkKey::NK_F2},
-											 {"F3", NkKey::NK_F3},
-											 {"F4", NkKey::NK_F4},
-											 {"F5", NkKey::NK_F5},
-											 {"F6", NkKey::NK_F6},
-											 {"F7", NkKey::NK_F7},
-											 {"F8", NkKey::NK_F8},
-											 {"F9", NkKey::NK_F9},
-											 {"F10", NkKey::NK_F10},
-											 {"F11", NkKey::NK_F11},
-											 {"F12", NkKey::NK_F12},
+											 {"F1", NkKey::NK_Key_F1},
+											 {"F2", NkKey::NK_Key_F2},
+											 {"F3", NkKey::NK_Key_F3},
+											 {"F4", NkKey::NK_Key_F4},
+											 {"F5", NkKey::NK_Key_F5},
+											 {"F6", NkKey::NK_Key_F6},
+											 {"F7", NkKey::NK_Key_F7},
+											 {"F8", NkKey::NK_Key_F8},
+											 {"F9", NkKey::NK_Key_F9},
+											 {"F10", NkKey::NK_Key_F10},
+											 {"F11", NkKey::NK_Key_F11},
+											 {"F12", NkKey::NK_Key_F12},
 
 											 // Pavé numérique
-											 {"NumLock", NkKey::NK_NUM_LOCK},
-											 {"NumpadDivide", NkKey::NK_NUMPAD_DIV},
-											 {"NumpadMultiply", NkKey::NK_NUMPAD_MUL},
-											 {"NumpadSubtract", NkKey::NK_NUMPAD_SUB},
-											 {"NumpadAdd", NkKey::NK_NUMPAD_ADD},
-											 {"NumpadEnter", NkKey::NK_NUMPAD_ENTER},
-											 {"NumpadDecimal", NkKey::NK_NUMPAD_DOT},
-											 {"Numpad0", NkKey::NK_NUMPAD_0},
-											 {"Numpad1", NkKey::NK_NUMPAD_1},
-											 {"Numpad2", NkKey::NK_NUMPAD_2},
-											 {"Numpad3", NkKey::NK_NUMPAD_3},
-											 {"Numpad4", NkKey::NK_NUMPAD_4},
-											 {"Numpad5", NkKey::NK_NUMPAD_5},
-											 {"Numpad6", NkKey::NK_NUMPAD_6},
-											 {"Numpad7", NkKey::NK_NUMPAD_7},
-											 {"Numpad8", NkKey::NK_NUMPAD_8},
-											 {"Numpad9", NkKey::NK_NUMPAD_9},
-											 {"NumpadEqual", NkKey::NK_NUMPAD_EQUALS},
+											 {"NumLock", NkKey::NK_Key_Num_Lock},
+											 {"NumpadDivide", NkKey::NK_Key_Numpad_Div},
+											 {"NumpadMultiply", NkKey::NK_Key_Numpad_Mul},
+											 {"NumpadSubtract", NkKey::NK_Key_Numpad_Sub},
+											 {"NumpadAdd", NkKey::NK_Key_Numpad_Add},
+											 {"NumpadEnter", NkKey::NK_Key_Numpad_Enter},
+											 {"NumpadDecimal", NkKey::NK_Key_Numpad_Dot},
+											 {"Numpad0", NkKey::NK_Key_Numpad_0},
+											 {"Numpad1", NkKey::NK_Key_Numpad_1},
+											 {"Numpad2", NkKey::NK_Key_Numpad_2},
+											 {"Numpad3", NkKey::NK_Key_Numpad_3},
+											 {"Numpad4", NkKey::NK_Key_Numpad_4},
+											 {"Numpad5", NkKey::NK_Key_Numpad_5},
+											 {"Numpad6", NkKey::NK_Key_Numpad_6},
+											 {"Numpad7", NkKey::NK_Key_Numpad_7},
+											 {"Numpad8", NkKey::NK_Key_Numpad_8},
+											 {"Numpad9", NkKey::NK_Key_Numpad_9},
+											 {"NumpadEqual", NkKey::NK_Key_Numpad_Equals},
 
 											 // Touches média
-											 {"MediaPlayPause", NkKey::NK_MEDIA_PLAY_PAUSE},
-											 {"MediaStop", NkKey::NK_MEDIA_STOP},
-											 {"MediaTrackNext", NkKey::NK_MEDIA_NEXT},
-											 {"MediaTrackPrevious", NkKey::NK_MEDIA_PREV},
-											 {"AudioVolumeMute", NkKey::NK_MEDIA_MUTE},
-											 {"AudioVolumeUp", NkKey::NK_MEDIA_VOLUME_UP},
-											 {"AudioVolumeDown", NkKey::NK_MEDIA_VOLUME_DOWN},
+											 {"MediaPlayPause", NkKey::NK_Key_Media_Play_Pause},
+											 {"MediaStop", NkKey::NK_Key_Media_Stop},
+											 {"MediaTrackNext", NkKey::NK_Key_Media_Next},
+											 {"MediaTrackPrevious", NkKey::NK_Key_Media_Prev},
+											 {"AudioVolumeMute", NkKey::NK_Key_Media_Mute},
+											 {"AudioVolumeUp", NkKey::NK_Key_Media_Volume_Up},
+											 {"AudioVolumeDown", NkKey::NK_Key_Media_Volume_Down},
 
 											 // Navigateur
-											 {"BrowserBack", NkKey::NK_BROWSER_BACK},
-											 {"BrowserForward", NkKey::NK_BROWSER_FORWARD},
-											 {"BrowserRefresh", NkKey::NK_BROWSER_REFRESH},
-											 {"BrowserHome", NkKey::NK_BROWSER_HOME},
-											 {"BrowserSearch", NkKey::NK_BROWSER_SEARCH},
-											 {"BrowserFavorites", NkKey::NK_BROWSER_FAVORITES},
+											 {"BrowserBack", NkKey::NK_Key_Browser_Back},
+											 {"BrowserForward", NkKey::NK_Key_Browser_Forward},
+											 {"BrowserRefresh", NkKey::NK_Key_Browser_Refresh},
+											 {"BrowserHome", NkKey::NK_Key_Browser_Home},
+											 {"BrowserSearch", NkKey::NK_Key_Browser_Search},
+											 {"BrowserFavorites", NkKey::NK_Key_Browser_Favorites},
 
 											 // Sentinelles de fin de table
-											 {nullptr, NkKey::NK_UNKNOWN}};
+											 {nullptr, NkKey::NK_Key_Unknown}};
 
 		// -------------------------------------------------------------
 		// Recherche linéaire dans la table (O(n), n ~ 150 entrées)
@@ -1374,7 +1374,7 @@ namespace nkentseu {
 		// -------------------------------------------------------------
 		// Fallback : code DOM non reconnu
 		// -------------------------------------------------------------
-		return NkKey::NK_UNKNOWN;
+		return NkKey::NK_Key_Unknown;
 	}
 
 	// =====================================================================
@@ -1395,270 +1395,270 @@ namespace nkentseu {
 			// application ne pouvait pas distinguer « l'utilisateur veut
 			// sortir » de « l'utilisateur efface un caractere ».
 			case 4:
-				return NkKey::NK_APP_BACK;
+				return NkKey::NK_Key_App_Back;
 			case 23:
-				return NkKey::NK_ENTER;
+				return NkKey::NK_Key_Enter;
 			case 66:
-				return NkKey::NK_ENTER;
+				return NkKey::NK_Key_Enter;
 			case 67:
-				return NkKey::NK_BACK;
+				return NkKey::NK_Key_Back;
 			case 111:
-				return NkKey::NK_ESCAPE;
+				return NkKey::NK_Key_Escape;
 			case 112:
-				return NkKey::NK_DELETE;
+				return NkKey::NK_Key_Delete;
 
 			// -------------------------------------------------------------
 			// Navigation directionnelle
 			// -------------------------------------------------------------
 			case 19:
-				return NkKey::NK_UP;
+				return NkKey::NK_Key_Up;
 			case 20:
-				return NkKey::NK_DOWN;
+				return NkKey::NK_Key_Down;
 			case 21:
-				return NkKey::NK_LEFT;
+				return NkKey::NK_Key_Left;
 			case 22:
-				return NkKey::NK_RIGHT;
+				return NkKey::NK_Key_Right;
 			case 92:
-				return NkKey::NK_PAGE_UP;
+				return NkKey::NK_Key_Page_Up;
 			case 93:
-				return NkKey::NK_PAGE_DOWN;
+				return NkKey::NK_Key_Page_Down;
 			case 122:
-				return NkKey::NK_HOME;
+				return NkKey::NK_Key_Home;
 			case 123:
-				return NkKey::NK_END;
+				return NkKey::NK_Key_End;
 			case 124:
-				return NkKey::NK_INSERT;
+				return NkKey::NK_Key_Insert;
 
 			// -------------------------------------------------------------
 			// Chiffres (0-9)
 			// -------------------------------------------------------------
 			case 7:
-				return NkKey::NK_NUM0;
+				return NkKey::NK_Key_Num_0;
 			case 8:
-				return NkKey::NK_NUM1;
+				return NkKey::NK_Key_Num_1;
 			case 9:
-				return NkKey::NK_NUM2;
+				return NkKey::NK_Key_Num_2;
 			case 10:
-				return NkKey::NK_NUM3;
+				return NkKey::NK_Key_Num_3;
 			case 11:
-				return NkKey::NK_NUM4;
+				return NkKey::NK_Key_Num_4;
 			case 12:
-				return NkKey::NK_NUM5;
+				return NkKey::NK_Key_Num_5;
 			case 13:
-				return NkKey::NK_NUM6;
+				return NkKey::NK_Key_Num_6;
 			case 14:
-				return NkKey::NK_NUM7;
+				return NkKey::NK_Key_Num_7;
 			case 15:
-				return NkKey::NK_NUM8;
+				return NkKey::NK_Key_Num_8;
 			case 16:
-				return NkKey::NK_NUM9;
+				return NkKey::NK_Key_Num_9;
 
 			// -------------------------------------------------------------
 			// Lettres (A-Z)
 			// -------------------------------------------------------------
 			case 29:
-				return NkKey::NK_A;
+				return NkKey::NK_Key_A;
 			case 30:
-				return NkKey::NK_B;
+				return NkKey::NK_Key_B;
 			case 31:
-				return NkKey::NK_C;
+				return NkKey::NK_Key_C;
 			case 32:
-				return NkKey::NK_D;
+				return NkKey::NK_Key_D;
 			case 33:
-				return NkKey::NK_E;
+				return NkKey::NK_Key_E;
 			case 34:
-				return NkKey::NK_F;
+				return NkKey::NK_Key_F;
 			case 35:
-				return NkKey::NK_G;
+				return NkKey::NK_Key_G;
 			case 36:
-				return NkKey::NK_H;
+				return NkKey::NK_Key_H;
 			case 37:
-				return NkKey::NK_I;
+				return NkKey::NK_Key_I;
 			case 38:
-				return NkKey::NK_J;
+				return NkKey::NK_Key_J;
 			case 39:
-				return NkKey::NK_K;
+				return NkKey::NK_Key_K;
 			case 40:
-				return NkKey::NK_L;
+				return NkKey::NK_Key_L;
 			case 41:
-				return NkKey::NK_M;
+				return NkKey::NK_Key_M;
 			case 42:
-				return NkKey::NK_N;
+				return NkKey::NK_Key_N;
 			case 43:
-				return NkKey::NK_O;
+				return NkKey::NK_Key_O;
 			case 44:
-				return NkKey::NK_P;
+				return NkKey::NK_Key_P;
 			case 45:
-				return NkKey::NK_Q;
+				return NkKey::NK_Key_Q;
 			case 46:
-				return NkKey::NK_R;
+				return NkKey::NK_Key_R;
 			case 47:
-				return NkKey::NK_S;
+				return NkKey::NK_Key_S;
 			case 48:
-				return NkKey::NK_T;
+				return NkKey::NK_Key_T;
 			case 49:
-				return NkKey::NK_U;
+				return NkKey::NK_Key_U;
 			case 50:
-				return NkKey::NK_V;
+				return NkKey::NK_Key_V;
 			case 51:
-				return NkKey::NK_W;
+				return NkKey::NK_Key_W;
 			case 52:
-				return NkKey::NK_X;
+				return NkKey::NK_Key_X;
 			case 53:
-				return NkKey::NK_Y;
+				return NkKey::NK_Key_Y;
 			case 54:
-				return NkKey::NK_Z;
+				return NkKey::NK_Key_Z;
 
 			// -------------------------------------------------------------
 			// Ponctuation et symboles
 			// -------------------------------------------------------------
 			case 55:
-				return NkKey::NK_COMMA;
+				return NkKey::NK_Key_Comma;
 			case 56:
-				return NkKey::NK_PERIOD;
+				return NkKey::NK_Key_Period;
 			case 68:
-				return NkKey::NK_GRAVE;
+				return NkKey::NK_Key_Grave;
 			case 69:
-				return NkKey::NK_MINUS;
+				return NkKey::NK_Key_Minus;
 			case 70:
-				return NkKey::NK_EQUALS;
+				return NkKey::NK_Key_Equals;
 			case 71:
-				return NkKey::NK_LBRACKET;
+				return NkKey::NK_Key_Left_Bracket;
 			case 72:
-				return NkKey::NK_RBRACKET;
+				return NkKey::NK_Key_Right_Bracket;
 			case 73:
-				return NkKey::NK_BACKSLASH;
+				return NkKey::NK_Key_Backslash;
 			case 74:
-				return NkKey::NK_SEMICOLON;
+				return NkKey::NK_Key_Semicolon;
 			case 75:
-				return NkKey::NK_APOSTROPHE;
+				return NkKey::NK_Key_Apostrophe;
 			case 76:
-				return NkKey::NK_SLASH;
+				return NkKey::NK_Key_Slash;
 
 			// -------------------------------------------------------------
 			// Contrôle et modificateurs
 			// -------------------------------------------------------------
 			case 61:
-				return NkKey::NK_TAB;
+				return NkKey::NK_Key_Tab;
 			case 62:
-				return NkKey::NK_SPACE;
+				return NkKey::NK_Key_Space;
 			case 57:
-				return NkKey::NK_LALT;
+				return NkKey::NK_Key_Left_Alt;
 			case 58:
-				return NkKey::NK_RALT;
+				return NkKey::NK_Key_Right_Alt;
 			case 59:
-				return NkKey::NK_LSHIFT;
+				return NkKey::NK_Key_Left_Shift;
 			case 60:
-				return NkKey::NK_RSHIFT;
+				return NkKey::NK_Key_Right_Shift;
 			case 113:
-				return NkKey::NK_LCTRL;
+				return NkKey::NK_Key_Left_Ctrl;
 			case 114:
-				return NkKey::NK_RCTRL;
+				return NkKey::NK_Key_Right_Ctrl;
 			case 82:
-				return NkKey::NK_MENU;
+				return NkKey::NK_Key_Menu;
 			case 115:
-				return NkKey::NK_CAPSLOCK;
+				return NkKey::NK_Key_Caps_Lock;
 			case 116:
-				return NkKey::NK_SCROLL_LOCK;
+				return NkKey::NK_Key_Scroll_Lock;
 			case 117:
-				return NkKey::NK_LSUPER;
+				return NkKey::NK_Key_Left_Super;
 			case 118:
-				return NkKey::NK_RSUPER;
+				return NkKey::NK_Key_Right_Super;
 			case 120:
-				return NkKey::NK_PRINT_SCREEN;
+				return NkKey::NK_Key_Print_Screen;
 			case 121:
-				return NkKey::NK_PAUSE_BREAK;
+				return NkKey::NK_Key_Pause_Break;
 
 			// -------------------------------------------------------------
 			// Touches de fonction F1-F12
 			// -------------------------------------------------------------
 			case 131:
-				return NkKey::NK_F1;
+				return NkKey::NK_Key_F1;
 			case 132:
-				return NkKey::NK_F2;
+				return NkKey::NK_Key_F2;
 			case 133:
-				return NkKey::NK_F3;
+				return NkKey::NK_Key_F3;
 			case 134:
-				return NkKey::NK_F4;
+				return NkKey::NK_Key_F4;
 			case 135:
-				return NkKey::NK_F5;
+				return NkKey::NK_Key_F5;
 			case 136:
-				return NkKey::NK_F6;
+				return NkKey::NK_Key_F6;
 			case 137:
-				return NkKey::NK_F7;
+				return NkKey::NK_Key_F7;
 			case 138:
-				return NkKey::NK_F8;
+				return NkKey::NK_Key_F8;
 			case 139:
-				return NkKey::NK_F9;
+				return NkKey::NK_Key_F9;
 			case 140:
-				return NkKey::NK_F10;
+				return NkKey::NK_Key_F10;
 			case 141:
-				return NkKey::NK_F11;
+				return NkKey::NK_Key_F11;
 			case 142:
-				return NkKey::NK_F12;
+				return NkKey::NK_Key_F12;
 
 			// -------------------------------------------------------------
 			// Verrous
 			// -------------------------------------------------------------
 			case 143:
-				return NkKey::NK_NUM_LOCK;
+				return NkKey::NK_Key_Num_Lock;
 
 			// -------------------------------------------------------------
 			// Pavé numérique
 			// -------------------------------------------------------------
 			case 144:
-				return NkKey::NK_NUMPAD_0;
+				return NkKey::NK_Key_Numpad_0;
 			case 145:
-				return NkKey::NK_NUMPAD_1;
+				return NkKey::NK_Key_Numpad_1;
 			case 146:
-				return NkKey::NK_NUMPAD_2;
+				return NkKey::NK_Key_Numpad_2;
 			case 147:
-				return NkKey::NK_NUMPAD_3;
+				return NkKey::NK_Key_Numpad_3;
 			case 148:
-				return NkKey::NK_NUMPAD_4;
+				return NkKey::NK_Key_Numpad_4;
 			case 149:
-				return NkKey::NK_NUMPAD_5;
+				return NkKey::NK_Key_Numpad_5;
 			case 150:
-				return NkKey::NK_NUMPAD_6;
+				return NkKey::NK_Key_Numpad_6;
 			case 151:
-				return NkKey::NK_NUMPAD_7;
+				return NkKey::NK_Key_Numpad_7;
 			case 152:
-				return NkKey::NK_NUMPAD_8;
+				return NkKey::NK_Key_Numpad_8;
 			case 153:
-				return NkKey::NK_NUMPAD_9;
+				return NkKey::NK_Key_Numpad_9;
 			case 17:
-				return NkKey::NK_NUMPAD_MUL;
+				return NkKey::NK_Key_Numpad_Mul;
 			case 154:
-				return NkKey::NK_NUMPAD_DIV;
+				return NkKey::NK_Key_Numpad_Div;
 			case 156:
-				return NkKey::NK_NUMPAD_SUB;
+				return NkKey::NK_Key_Numpad_Sub;
 			case 157:
-				return NkKey::NK_NUMPAD_ADD;
+				return NkKey::NK_Key_Numpad_Add;
 			case 158:
-				return NkKey::NK_NUMPAD_DOT;
+				return NkKey::NK_Key_Numpad_Dot;
 			case 160:
-				return NkKey::NK_NUMPAD_ENTER;
+				return NkKey::NK_Key_Numpad_Enter;
 
 			// -------------------------------------------------------------
 			// Touches média
 			// -------------------------------------------------------------
 			case 85:
-				return NkKey::NK_MEDIA_PLAY_PAUSE;
+				return NkKey::NK_Key_Media_Play_Pause;
 			case 86:
-				return NkKey::NK_MEDIA_STOP;
+				return NkKey::NK_Key_Media_Stop;
 			case 87:
-				return NkKey::NK_MEDIA_NEXT;
+				return NkKey::NK_Key_Media_Next;
 			case 88:
-				return NkKey::NK_MEDIA_PREV;
+				return NkKey::NK_Key_Media_Prev;
 			case 91:
-				return NkKey::NK_MEDIA_MUTE;
+				return NkKey::NK_Key_Media_Mute;
 			// ⚠️ QUATRIEME CODE FAUX, trouve en dressant l'inventaire des
 			// boutons -- pas en cherchant un defaut. 220 est
 			// AKEYCODE_BRIGHTNESS_DOWN : la luminosite, prise pour la coupure
 			// du son. Un ecran qui s'assombrit au lieu d'un son qui se coupe :
 			// deux gestes sans rapport, et rien ne l'aurait signale.
 			case 220:
-				return NkKey::NK_BRIGHTNESS_DOWN;
+				return NkKey::NK_Key_Brightness_Down;
 			// ⚠️ CES TROIS-LA ETAIENT FAUX, et c'est mesure sur
 			// `android/keycodes.h` du NDK 27 (jamais de memoire) :
 			//   la table disait 164 -> VOLUME_UP et 165 -> VOLUME_DOWN ;
@@ -1667,11 +1667,11 @@ namespace nkentseu {
 			// Le defaut a survecu parce que cette table est morte pour Android
 			// (le backend avait la sienne) : rien ne pouvait le contredire.
 			case 24:
-				return NkKey::NK_MEDIA_VOLUME_UP;
+				return NkKey::NK_Key_Media_Volume_Up;
 			case 25:
-				return NkKey::NK_MEDIA_VOLUME_DOWN;
+				return NkKey::NK_Key_Media_Volume_Down;
 			case 164:
-				return NkKey::NK_MEDIA_MUTE; // VOLUME_MUTE : coupe le SON
+				return NkKey::NK_Key_Media_Mute; // VOLUME_MUTE : coupe le SON
 			// 165 (INFO) n'a pas d'equivalent : on ne l'invente pas.
 
 			// -------------------------------------------------------------
@@ -1696,56 +1696,56 @@ namespace nkentseu {
 			// est deja juste. Une correspondance qui existe ne promet rien ;
 			// c'est le tableau ci-dessus qui dit ce qui arrive.
 			case 3:
-				return NkKey::NK_HOME_BUTTON;
+				return NkKey::NK_Key_Home_Button;
 			case 5:
-				return NkKey::NK_CALL;
+				return NkKey::NK_Key_Call;
 			case 6:
-				return NkKey::NK_ENDCALL;
+				return NkKey::NK_Key_Endcall;
 			case 26:
-				return NkKey::NK_POWER;
+				return NkKey::NK_Key_Power;
 			case 27:
-				return NkKey::NK_CAMERA;
+				return NkKey::NK_Key_Camera;
 			case 79:
-				return NkKey::NK_HEADSET_HOOK;
+				return NkKey::NK_Key_Headset_Hook;
 			case 80:
-				return NkKey::NK_FOCUS;
+				return NkKey::NK_Key_Focus;
 			case 84:
-				return NkKey::NK_SEARCH;
+				return NkKey::NK_Key_Search;
 			case 187:
-				return NkKey::NK_APP_SWITCH;
+				return NkKey::NK_Key_App_Switch;
 			case 219:
-				return NkKey::NK_ASSIST;
+				return NkKey::NK_Key_Assist;
 			case 231:
-				return NkKey::NK_VOICE_ASSIST;
+				return NkKey::NK_Key_Voice_Assist;
 			case 221:
-				return NkKey::NK_BRIGHTNESS_UP;
+				return NkKey::NK_Key_Brightness_Up;
 			case 223:
-				return NkKey::NK_SLEEP;
+				return NkKey::NK_Key_Sleep;
 			case 224:
-				return NkKey::NK_WAKEUP;
+				return NkKey::NK_Key_Wakeup;
 			case 83:
-				return NkKey::NK_NOTIFICATION;
+				return NkKey::NK_Key_Notification;
 			case 176:
-				return NkKey::NK_SETTINGS;
+				return NkKey::NK_Key_Settings;
 			case 126:
-				return NkKey::NK_MEDIA_PLAY;
+				return NkKey::NK_Key_Media_Play;
 			case 127:
-				return NkKey::NK_MEDIA_PAUSE;
+				return NkKey::NK_Key_Media_Pause;
 			// Montres Wear OS : des « tiges » au lieu d'une tranche.
 			case 264:
-				return NkKey::NK_STEM_PRIMARY;
+				return NkKey::NK_Key_Stem_Primary;
 			case 265:
-				return NkKey::NK_STEM_1;
+				return NkKey::NK_Key_Stem_1;
 			case 266:
-				return NkKey::NK_STEM_2;
+				return NkKey::NK_Key_Stem_2;
 			case 267:
-				return NkKey::NK_STEM_3;
+				return NkKey::NK_Key_Stem_3;
 
 			// -------------------------------------------------------------
 			// Fallback
 			// -------------------------------------------------------------
 			default:
-				return NkKey::NK_UNKNOWN;
+				return NkKey::NK_Key_Unknown;
 		}
 	}
 
@@ -1779,7 +1779,7 @@ namespace nkentseu {
 			// Construction de l'événement clavier
 			NkKeyEvent keyEvent(
 				key,
-				NkButtonState::NK_PRESSED,
+				NkButtonState::NK_ButtonState_Pressed,
 				GetCurrentModifierState()  // Helper pour lire GetAsyncKeyState()
 			);
 
@@ -1787,7 +1787,7 @@ namespace nkentseu {
 			EventManager::GetInstance().Dispatch(keyEvent);
 
 			// Gestion spéciale : empêcher le beep sur Alt+F4 par exemple
-			if (key == NkKey::NK_F4 && keyEvent.GetModifiers().IsAlt()) {
+			if (key == NkKey::NK_Key_F4 && keyEvent.GetModifiers().IsAlt()) {
 				return 0;  // Consommé
 			}
 		}
@@ -1810,7 +1810,7 @@ namespace nkentseu {
 			// Le raccourci est défini avec LCTRL, mais doit fonctionner
 			// aussi si l'utilisateur utilise RCTRL
 			mShortcuts[ShortcutId::Save] = {
-				.key = NkKey::NK_S,
+				.key = NkKey::NK_Key_S,
 				.modifiers = NkModifierState::Ctrl  // Normalisé
 			};
 		}
@@ -1840,7 +1840,7 @@ namespace nkentseu {
 
 		// Handler d'événement clavier
 		void OnKeyEvent(const NkKeyEvent& event) {
-			if (event.GetState() == NkButtonState::NK_PRESSED) {
+			if (event.GetState() == NkButtonState::NK_ButtonState_Pressed) {
 				if (MatchesShortcut(event, ShortcutId::Save)) {
 					Document::SaveCurrent();
 					event.MarkHandled();
@@ -1869,7 +1869,7 @@ namespace nkentseu {
 		// Conversion du DOM code (layout-independent) vers NkKey
 		NkKey nkKey = NkKeycodeMap::NkKeyFromDomCode(code);
 
-		if (nkKey == NkKey::NK_UNKNOWN) {
+		if (nkKey == NkKey::NK_Key_Unknown) {
 			// Fallback : tenter de mapper via le caractère (layout-dependent)
 			// Note : moins fiable car dépend du layout clavier de l'utilisateur
 			nkKey = FallbackKeyFromCharacter(key);
@@ -1878,7 +1878,7 @@ namespace nkentseu {
 		// Construction de l'événement
 		NkKeyEvent event(
 			nkKey,
-			NkButtonState::NK_PRESSED,
+			NkButtonState::NK_ButtonState_Pressed,
 			ParseWebModifiers()  // Parse CtrlKey, ShiftKey, AltKey, MetaKey
 		);
 		event.SetRepeat(repeat);
@@ -1889,21 +1889,21 @@ namespace nkentseu {
 
 	// Fallback optionnel : mapping caractère → NkKey (layout-dependent)
 	static NkKey FallbackKeyFromCharacter(const char* keyStr) {
-		if (!keyStr || !*keyStr) return NkKey::NK_UNKNOWN;
+		if (!keyStr || !*keyStr) return NkKey::NK_Key_Unknown;
 
 		// Exemple très simplifié : uniquement pour les lettres ASCII
 		char c = keyStr[0];
 		if (c >= 'a' && c <= 'z') {
 			return static_cast<NkKey>(
-				static_cast<uint32>(NkKey::NK_A) + (c - 'a')
+				static_cast<uint32>(NkKey::NK_Key_A) + (c - 'a')
 			);
 		}
 		if (c >= 'A' && c <= 'Z') {
 			return static_cast<NkKey>(
-				static_cast<uint32>(NkKey::NK_A) + (c - 'A')
+				static_cast<uint32>(NkKey::NK_Key_A) + (c - 'A')
 			);
 		}
-		return NkKey::NK_UNKNOWN;
+		return NkKey::NK_Key_Unknown;
 	}
 */
 
@@ -1919,30 +1919,30 @@ namespace nkentseu {
 		void OnMediaKey(NkKey key, NkButtonState state) {
 			using namespace nkentseu;
 
-			if (state != NkButtonState::NK_PRESSED) {
+			if (state != NkButtonState::NK_ButtonState_Pressed) {
 				return;  // Ignorer les releases pour les touches média
 			}
 
 			switch (key) {
-				case NkKey::NK_MEDIA_PLAY_PAUSE:
+				case NkKey::NK_Key_Media_Play_Pause:
 					AudioManager::TogglePlayPause();
 					break;
-				case NkKey::NK_MEDIA_NEXT:
+				case NkKey::NK_Key_Media_Next:
 					Playlist::NextTrack();
 					break;
-				case NkKey::NK_MEDIA_PREV:
+				case NkKey::NK_Key_Media_Prev:
 					Playlist::PrevTrack();
 					break;
-				case NkKey::NK_MEDIA_STOP:
+				case NkKey::NK_Key_Media_Stop:
 					AudioManager::Stop();
 					break;
-				case NkKey::NK_MEDIA_VOLUME_UP:
+				case NkKey::NK_Key_Media_Volume_Up:
 					AudioManager::AdjustVolume(+0.1f);
 					break;
-				case NkKey::NK_MEDIA_VOLUME_DOWN:
+				case NkKey::NK_Key_Media_Volume_Down:
 					AudioManager::AdjustVolume(-0.1f);
 					break;
-				case NkKey::NK_MEDIA_MUTE:
+				case NkKey::NK_Key_Media_Mute:
 					AudioManager::ToggleMute();
 					break;
 				default:
@@ -1958,8 +1958,8 @@ namespace nkentseu {
 			EventManager::GetInstance().Subscribe<NkKeyEvent>(
 				[this](NkKeyEvent& event) {
 					NkKey key = event.GetKey();
-					if (key >= NkKey::NK_MEDIA_PLAY_PAUSE &&
-						key <= NkKey::NK_MEDIA_MUTE) {
+					if (key >= NkKey::NK_Key_Media_Play_Pause &&
+						key <= NkKey::NK_Key_Media_Mute) {
 						OnMediaKey(key, event.GetState());
 						event.MarkHandled();
 					}
@@ -1986,13 +1986,13 @@ namespace nkentseu {
 				platform,
 				NkKeyToString(event.GetKey()),
 				static_cast<uint32>(event.GetKey()),
-				(event.GetState() == NkButtonState::NK_PRESSED ? "PRESSED" : "RELEASED"),
+				(event.GetState() == NkButtonState::NK_ButtonState_Pressed ? "PRESSED" : "RELEASED"),
 				event.GetModifiers().ToString(),
 				event.IsRepeat() ? "yes" : "no"
 			);
 
 			// Si le key est UNKNOWN, tenter de diagnostiquer la source
-			if (event.GetKey() == NkKey::NK_UNKNOWN) {
+			if (event.GetKey() == NkKey::NK_Key_Unknown) {
 				NK_FOUNDATION_LOG_WARNING(
 					"[{0}] Unknown key detected — verify platform mapping",
 					platform
@@ -2014,14 +2014,14 @@ namespace nkentseu {
 			};
 
 			static const TestCase tests[] = {
-				{ 0x0D, false, NkKey::NK_ENTER, "Enter" },
-				{ 0x0D, true,  NkKey::NK_NUMPAD_ENTER, "Numpad Enter" },
-				{ 0x41, false, NkKey::NK_A, "Letter A" },
-				{ 0x70, false, NkKey::NK_F1, "F1" },
-				{ 0x25, false, NkKey::NK_LEFT, "Arrow Left" },
-				{ 0x11, false, NkKey::NK_LCTRL, "Left Ctrl" },
-				{ 0x11, true,  NkKey::NK_RCTRL, "Right Ctrl" },
-				{ 0xFFFFFFFF, false, NkKey::NK_UNKNOWN, "Invalid code" }
+				{ 0x0D, false, NkKey::NK_Key_Enter, "Enter" },
+				{ 0x0D, true,  NkKey::NK_Key_Numpad_Enter, "Numpad Enter" },
+				{ 0x41, false, NkKey::NK_Key_A, "Letter A" },
+				{ 0x70, false, NkKey::NK_Key_F1, "F1" },
+				{ 0x25, false, NkKey::NK_Key_Left, "Arrow Left" },
+				{ 0x11, false, NkKey::NK_Key_Left_Ctrl, "Left Ctrl" },
+				{ 0x11, true,  NkKey::NK_Key_Right_Ctrl, "Right Ctrl" },
+				{ 0xFFFFFFFF, false, NkKey::NK_Key_Unknown, "Invalid code" }
 			};
 
 			NK_FOUNDATION_LOG_INFO("Testing {0} keycode mapping...", platformName);
@@ -2058,7 +2058,7 @@ namespace nkentseu {
 	   d) Mettre à jour la documentation Doxygen de la classe NkKeycodeMap
 
 	2. GESTION DES CODES INCONNUS :
-	   - Toujours retourner NkKey::NK_UNKNOWN pour les codes non mappés
+	   - Toujours retourner NkKey::NK_Key_Unknown pour les codes non mappés
 	   - Logger en DEBUG (pas ERROR) pour éviter le spam en production
 	   - Fournir un mécanisme de fallback optionnel si pertinent
 

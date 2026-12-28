@@ -113,10 +113,10 @@ namespace nkentseu {
 						// Ignore les ÃƒÆ’Ã‚Â©vÃƒÆ’Ã‚Â©nements d'initialisation (JS_EVENT_INIT flag)
 						uint8 type = evt.type & ~JS_EVENT_INIT;
 						if (type == JS_EVENT_BUTTON) {
-							if (evt.number < static_cast<uint32>(NkGamepadButton::NK_GAMEPAD_BUTTON_MAX)) {
+							if (evt.number < static_cast<uint32>(NkGamepadButton::NK_GamepadButton_Max)) {
 								// Mapping gÃƒÆ’Ã‚Â©nÃƒÆ’Ã‚Â©rique : bouton js ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ NkGamepadButton
 								NkGamepadButton btn = JsButtonToNk(evt.number);
-								if (btn != NkGamepadButton::NK_GP_UNKNOWN)
+								if (btn != NkGamepadButton::NK_GamepadButton_Unknown)
 									mSnapshots[i].buttons[static_cast<uint32>(btn)] = (evt.value != 0);
 							}
 						} else if (type == JS_EVENT_AXIS) {
@@ -131,7 +131,7 @@ namespace nkentseu {
 							if (math::NkFabs(v) < NK_JS_DEADZONE)
 								v = 0.f;
 							NkGamepadAxis ax = JsAxisToNk(evt.number);
-							if (ax != NkGamepadAxis::NK_GAMEPAD_AXIS_MAX)
+							if (ax != NkGamepadAxis::NK_GamepadAxis_Max)
 								mSnapshots[i].axes[static_cast<uint32>(ax)] = v;
 						}
 					}
@@ -249,7 +249,7 @@ namespace nkentseu {
 				// Remplis les infos
 				NkGamepadInfo &info = mInfos[slot];
 				info.index = slot;
-				info.type = NkGamepadType::NK_GP_TYPE_GENERIC;
+				info.type = NkGamepadType::NK_GamepadType_Generic;
 
 				char name[128] = "Unknown Joystick";
 				ioctl(fd, JSIOCGNAME(sizeof(name)), name);
@@ -362,37 +362,37 @@ namespace nkentseu {
 				// Standard linux mapping (Xbox-like)
 				switch (n) {
 					case 0:
-						return B::NK_GP_SOUTH;
+						return B::NK_GamepadButton_South;
 					case 1:
-						return B::NK_GP_EAST;
+						return B::NK_GamepadButton_East;
 					case 2:
-						return B::NK_GP_WEST;
+						return B::NK_GamepadButton_West;
 					case 3:
-						return B::NK_GP_NORTH;
+						return B::NK_GamepadButton_North;
 					case 4:
-						return B::NK_GP_LB;
+						return B::NK_GamepadButton_LB;
 					case 5:
-						return B::NK_GP_RB;
+						return B::NK_GamepadButton_RB;
 					case 6:
-						return B::NK_GP_BACK;
+						return B::NK_GamepadButton_Back;
 					case 7:
-						return B::NK_GP_START;
+						return B::NK_GamepadButton_Start;
 					case 8:
-						return B::NK_GP_GUIDE;
+						return B::NK_GamepadButton_Guide;
 					case 9:
-						return B::NK_GP_LSTICK;
+						return B::NK_GamepadButton_Left_Stick;
 					case 10:
-						return B::NK_GP_RSTICK;
+						return B::NK_GamepadButton_Right_Stick;
 					case 11:
-						return B::NK_GP_DPAD_UP;
+						return B::NK_GamepadButton_DPad_Up;
 					case 12:
-						return B::NK_GP_DPAD_DOWN;
+						return B::NK_GamepadButton_DPad_Down;
 					case 13:
-						return B::NK_GP_DPAD_LEFT;
+						return B::NK_GamepadButton_DPad_Left;
 					case 14:
-						return B::NK_GP_DPAD_RIGHT;
+						return B::NK_GamepadButton_DPad_Right;
 					default:
-						return B::NK_GP_UNKNOWN;
+						return B::NK_GamepadButton_Unknown;
 				}
 			}
 
@@ -400,23 +400,23 @@ namespace nkentseu {
 				using A = NkGamepadAxis;
 				switch (n) {
 					case 0:
-						return A::NK_GP_AXIS_LX;
+						return A::NK_GamepadAxis_LX;
 					case 1:
-						return A::NK_GP_AXIS_LY;
+						return A::NK_GamepadAxis_LY;
 					case 2:
-						return A::NK_GP_AXIS_LT;
+						return A::NK_GamepadAxis_LT;
 					case 3:
-						return A::NK_GP_AXIS_RX;
+						return A::NK_GamepadAxis_RX;
 					case 4:
-						return A::NK_GP_AXIS_RY;
+						return A::NK_GamepadAxis_RY;
 					case 5:
-						return A::NK_GP_AXIS_RT;
+						return A::NK_GamepadAxis_RT;
 					case 6:
-						return A::NK_GP_AXIS_DPAD_X;
+						return A::NK_GamepadAxis_DPad_X;
 					case 7:
-						return A::NK_GP_AXIS_DPAD_Y;
+						return A::NK_GamepadAxis_DPad_Y;
 					default:
-						return A::NK_GAMEPAD_AXIS_MAX; // invalide
+						return A::NK_GamepadAxis_Max; // invalide
 				}
 			}
 	};

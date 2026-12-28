@@ -86,7 +86,7 @@ namespace {
 					NkChrono::SleepMilliseconds(1);
 				}
 			}
-			uint32 Combien(Kind genre, uint32 client = 0u) const {
+			uint32 CountOf(Kind genre, uint32 client = 0u) const {
 				uint32 n = 0u;
 				for (usize i = 0u; i < received.Size(); ++i) {
 					n += received[i].kind == genre && (client == 0u || received[i].client == client) ? 1u : 0u;
@@ -94,7 +94,7 @@ namespace {
 				return n;
 			}
 			uint32 Messages() const {
-				return Combien(Kind::NK_WebSocketEventKind_Message);
+				return CountOf(Kind::NK_WebSocketEventKind_Message);
 			}
 			const NkWebSocketEvent *Last(Kind genre) const {
 				for (usize i = received.Size(); i > 0u; --i) {
@@ -107,17 +107,17 @@ namespace {
 	};
 
 	/// Une trame fabriquée ici. `forme` : 0 la plus courte ; 126 ou 127 force une longueur écrite trop long.
-	void Frame(NkVector<uint8> &v, uint8 b0, const NkString &charge, bool masked = true, uint32 forme = 0u) {
+	void Frame(NkVector<uint8> &v, uint8 b0, const NkString &charge, bool masked = true, uint32 shape = 0u) {
 		const usize n = charge.Length();
 		const uint8 bit = masked ? 0x80u : 0u;
-		const uint8 masque[4] = {0x37u, 0xFAu, 0x21u, 0x3Du};
+		const uint8 mask[4] = {0x37u, 0xFAu, 0x21u, 0x3Du};
 		v.PushBack(b0);
-		if (forme == 127u || (forme == 0u && n > 0xFFFFu)) {
+		if (shape == 127u || (shape == 0u && n > 0xFFFFu)) {
 			v.PushBack(static_cast<uint8>(bit | 127u));
 			for (int32 i = 7; i >= 0; --i) {
 				v.PushBack(static_cast<uint8>(static_cast<uint64>(n) >> (8 * i)));
 			}
-		} else if (forme == 126u || n > 125u) {
+		} else if (shape == 126u || n > 125u) {
 			v.PushBack(static_cast<uint8>(bit | 126u));
 			v.PushBack(static_cast<uint8>(n >> 8));
 			v.PushBack(static_cast<uint8>(n));
@@ -125,10 +125,10 @@ namespace {
 			v.PushBack(static_cast<uint8>(bit | n));
 		}
 		for (usize i = 0u; masked && i < 4u; ++i) {
-			v.PushBack(masque[i]);
+			v.PushBack(mask[i]);
 		}
 		for (usize i = 0u; i < n; ++i) {
-			v.PushBack(static_cast<uint8>(static_cast<uint8>(charge[i]) ^ (masked ? masque[i % 4u] : 0u)));
+			v.PushBack(static_cast<uint8>(static_cast<uint8>(charge[i]) ^ (masked ? mask[i % 4u] : 0u)));
 		}
 	}
 
@@ -153,12 +153,12 @@ namespace {
 				return banc.Until([&]() { return socket.ConnectionSettled(r); }) && r == NkNetResult::NK_NetResult_OK;
 			}
 			/// Envoie tout ; le serveur tourne si le tampon est plein.
-			bool Write(Bench &banc, const void *octets, usize size) {
+			bool Write(Bench &banc, const void *bytes, usize size) {
 				usize parts = 0u;
 				return banc.Until([&]() {
 					uint32 n = 0u;
 					while (parts < size &&
-						   socket.SendSome(static_cast<const uint8 *>(octets) + parts, static_cast<uint32>(size - parts), n) == NkNetResult::NK_NetResult_OK && n > 0u) {
+						   socket.SendSome(static_cast<const uint8 *>(bytes) + parts, static_cast<uint32>(size - parts), n) == NkNetResult::NK_NetResult_OK && n > 0u) {
 						parts += n;
 					}
 					return parts >= size;
@@ -278,7 +278,7 @@ namespace {
 				}
 				return nullptr;
 			}
-			uint32 Combien(const NkString &text) const {
+			uint32 CountOf(const NkString &text) const {
 				uint32 n = 0u;
 				for (usize i = 0u; i < received.Size(); ++i) {
 					n += received[i].kind == Kind::NK_WebSocketEventKind_Message && received[i].data == text ? 1u : 0u;
@@ -397,8 +397,8 @@ TEST_CASE(NKNetworkWebSocketHost, H2_SixtyFourClientsAnd65thRefused) {
 	ASSERT_TRUE(tous);
 	uint32 correct = 0u;
 	for (usize i = 0u; i < clients.Size(); ++i) {
-		const bool good = clients[i]->Messages() == 2u && clients[i]->Combien(NkString::Format("je suis %u", static_cast<unsigned>(i))) == 1u &&
-						 clients[i]->Combien("à tous") == 1u;
+		const bool good = clients[i]->Messages() == 2u && clients[i]->CountOf(NkString::Format("je suis %u", static_cast<unsigned>(i))) == 1u &&
+						 clients[i]->CountOf("à tous") == 1u;
 		correct += good ? 1u : 0u;
 	}
 	ASSERT_TRUE(correct == 64u);
@@ -673,7 +673,7 @@ TEST_CASE(NKNetworkWebSocketHost, H10_CutInTheMiddleOfAFrame) {
 		banc.Laisser(3);
 		cut.socket.Close();
 	}
-	ASSERT_TRUE(banc.Until([&]() { return banc.Combien(Kind::NK_WebSocketEventKind_Closed) == 1u; }));
+	ASSERT_TRUE(banc.Until([&]() { return banc.CountOf(Kind::NK_WebSocketEventKind_Closed) == 1u; }));
 	const NkWebSocketEvent *end = banc.Last(Kind::NK_WebSocketEventKind_Closed);
 	ASSERT_TRUE(end != nullptr && end->code == 1006u && end->client == 2u);
 	ASSERT_TRUE(banc.Messages() == 0u);
@@ -830,7 +830,7 @@ TEST_CASE(NKNetworkWebSocketHost, H15_CleanCloses) {
 	a.client.Close(1000u, "au revoir");
 	ASSERT_TRUE(banc.Until([&]() {
 		a.Turn(banc.hour);
-		return banc.Combien(Kind::NK_WebSocketEventKind_Closed) == 1u && a.client.State() == NkWebSocketClientState::NK_WebSocketClientState_Closed;
+		return banc.CountOf(Kind::NK_WebSocketEventKind_Closed) == 1u && a.client.State() == NkWebSocketClientState::NK_WebSocketClientState_Closed;
 	}));
 	ASSERT_TRUE(banc.Last(Kind::NK_WebSocketEventKind_Closed)->code == 1000u);
 	ASSERT_TRUE(banc.Last(Kind::NK_WebSocketEventKind_Closed)->data == "au revoir");

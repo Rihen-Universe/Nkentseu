@@ -43,8 +43,8 @@
 //   NkGamepads().PollGamepads();
 //
 //   // Polling direct (ne gÃ©nÃ¨re pas d'Ã©vÃ©nements) :
-//   if (NkGamepads().IsButtonDown(0, NkGamepadButton::NK_GP_SOUTH)) Fire();
-//   float lx = NkGamepads().GetAxis(0, NkGamepadAxis::NK_GP_AXIS_LX);
+//   if (NkGamepads().IsButtonDown(0, NkGamepadButton::NK_GamepadButton_South)) Fire();
+//   float lx = NkGamepads().GetAxis(0, NkGamepadAxis::NK_GamepadAxis_LX);
 //
 //   // Vibration :
 //   NkGamepads().Rumble(0, 0.5f, 0.3f, 0.f, 0.f, 200);
@@ -263,8 +263,8 @@ namespace nkentseu {
 		public:
 			static constexpr uint32 BUTTON_COUNT = NK_GAMEPAD_BUTTON_MAPPING_CAPACITY;
 			static constexpr uint32 AXIS_COUNT = NK_GAMEPAD_AXIS_MAPPING_CAPACITY;
-			static constexpr uint32 EVENT_BUTTON_COUNT = static_cast<uint32>(NkGamepadButton::NK_GAMEPAD_BUTTON_MAX);
-			static constexpr uint32 EVENT_AXIS_COUNT = static_cast<uint32>(NkGamepadAxis::NK_GAMEPAD_AXIS_MAX);
+			static constexpr uint32 EVENT_BUTTON_COUNT = static_cast<uint32>(NkGamepadButton::NK_GamepadButton_Max);
+			static constexpr uint32 EVENT_AXIS_COUNT = static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_Max);
 
 			struct NkAxisRemap {
 					uint32 logicalAxis = NK_GAMEPAD_UNMAPPED;
@@ -489,7 +489,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Mappe un bouton physique (index backend) vers un bouton logique.
-			 *        logicalButton = NK_GP_UNKNOWN dÃ©sactive ce bouton physique.
+			 *        logicalButton = NK_GamepadButton_Unknown dÃ©sactive ce bouton physique.
 			 */
 			void SetButtonMapByIndex(uint32 idx, uint32 physicalButtonIndex, NkGamepadButton logicalButton) noexcept;
 

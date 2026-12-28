@@ -44,12 +44,12 @@ namespace nkentseu {
 
 			NkSafeAreaInsets mSafeArea{};
 			/// La DEMANDE (ce que SetScreenOrientation a pris), pas la forme de l'écran : voir mView.
-			NkScreenOrientation mOrientation = NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO;
+			NkScreenOrientation mOrientation = NkScreenOrientation::NK_ScreenOrientation_Auto;
 			/// (02/12/2026, unkeny-suite-11) CE QUE L'ÉCRAN MONTRE : l'angle (0, 90, 180, 270, dans le sens de
 			/// NkWindowOrientationChangedEvent ; -1 avant la première lecture) et la forme (portrait ou paysage), relus
 			/// à chaque changement de configuration. NkWindowOrientationChangedEvent n'est émis que s'ils changent.
 			int32 mRotationDeg = -1;
-			NkScreenOrientation mView = NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO;
+			NkScreenOrientation mView = NkScreenOrientation::NK_ScreenOrientation_Auto;
 	};
 
 	class NkWindow;
