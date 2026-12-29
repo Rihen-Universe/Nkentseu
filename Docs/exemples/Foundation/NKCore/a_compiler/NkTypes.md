@@ -16,8 +16,8 @@ valait plus, et ce que l'exemple compilé fait à la place :
 
 `send`/`recv`/`memcpy`/`<cstring>`, `sqrt` et `GenerateUniqueId` des fragments ne sont pas disponibles : l'exemple n'utilise pas la bibliothèque standard.
 `NkReal`, `NkRadians` et `NkDegrees` sont dans `nkentseu::math` (et non `nkentseu::core`), alors que `NkHandle`, `NkID64` et `INVALID_HANDLE` sont dans `nkentseu::core`.
-`NkToBigEndianXX` échange les octets sur une machine little-endian ; `NkToLittleEndianXX` est alors le MÊME échange (et ne fait rien en big-endian) : le nom induit en erreur pour relire un paquet réseau, mieux vaut relire avec `NkToBigEndianXX`.
-`Byte` tronque sans avertir : `Byte::from(1000L)` vaut 232, et `0x8F << 2` donne 60 (0x3C).
+`NkToBigEndianXX` échange les octets sur une machine little-endian ; `NkFromBigEndianXX` (ancien `NkToLittleEndianXX`, renommé le 29/12/2026 parce que ce nom mentait) est alors le MÊME échange (et ne fait rien en big-endian).
+`NkByte` (ancien `Byte`) tronque sans avertir : `NkByte::From(1000L)` vaut 232, et `0x8F << 2` donne 60 (0x3C).
 
 ```cpp fragment
 #include "NKCore/NkTypes.h"
@@ -138,9 +138,9 @@ bool ReceiveHeader(int socket, NetworkHeader& outHeader) {
 	}
 
 	// Conversion depuis big-endian vers host order
-	outHeader.magic = NkToLittleEndian16(outHeader.magic);
-	outHeader.payloadSize = NkToLittleEndian32(outHeader.payloadSize);
-	outHeader.timestamp = NkToLittleEndian64(outHeader.timestamp);
+	outHeader.magic = NkFromBigEndian16(outHeader.magic);
+	outHeader.payloadSize = NkFromBigEndian32(outHeader.payloadSize);
+	outHeader.timestamp = NkFromBigEndian64(outHeader.timestamp);
 
 	return true;
 }
@@ -230,7 +230,7 @@ NKENTSEU_CORE_API nkentseu::uint64 ComputeChecksum(
 		for (usize i = 0; i + 8 <= size; i += 8) {
 			uint64 block;
 			memcpy(&block, data + i, sizeof(block));
-			hash ^= NkToLittleEndian64(block);
+			hash ^= NkFromBigEndian64(block);
 			hash = (hash << 5) | (hash >> 59);  // Rotation
 		}
 	#else

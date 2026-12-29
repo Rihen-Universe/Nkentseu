@@ -138,12 +138,12 @@ namespace nkentseu {
 
 #if defined(NKENTSEU_COMPILER_MSVC)
 	// MSVC : types spécifiques avec préfixe __
-	using int16 = __int16;
-	using uint16 = unsigned __int16;
-	using int32 = __int32;
-	using uint32 = unsigned __int32;
-	using int64 = __int64;
-	using uint64 = unsigned __int64;
+	using int16 = __int16;			 ///< Entier signé 16 bits.
+	using uint16 = unsigned __int16; ///< Entier non signé 16 bits.
+	using int32 = __int32;			 ///< Entier signé 32 bits.
+	using uint32 = unsigned __int32; ///< Entier non signé 32 bits.
+	using int64 = __int64;			 ///< Entier signé 64 bits.
+	using uint64 = unsigned __int64; ///< Entier non signé 64 bits.
 #else
 	// GCC/Clang et compatibles : types standards C++
 	using int16 = short;			   ///< Entier signé 16 bits.
@@ -186,22 +186,22 @@ namespace nkentseu {
 			 * @ingroup PrimitiveTypes
 			 */
 			enum Value : uint8 {
-				NK_Byte_0 = 0x0,
-				NK_Byte_1 = 0x1,
-				NK_Byte_2 = 0x2,
-				NK_Byte_3 = 0x3,
-				NK_Byte_4 = 0x4,
-				NK_Byte_5 = 0x5,
-				NK_Byte_6 = 0x6,
-				NK_Byte_7 = 0x7,
-				NK_Byte_8 = 0x8,
-				NK_Byte_9 = 0x9,
-				NK_Byte_A = 0xA,
-				NK_Byte_B = 0xB,
-				NK_Byte_C = 0xC,
-				NK_Byte_D = 0xD,
-				NK_Byte_E = 0xE,
-				NK_Byte_F = 0xF
+				NK_Byte_0 = 0x0, ///< Valeur 0.
+				NK_Byte_1 = 0x1, ///< Valeur 1.
+				NK_Byte_2 = 0x2, ///< Valeur 2.
+				NK_Byte_3 = 0x3, ///< Valeur 3.
+				NK_Byte_4 = 0x4, ///< Valeur 4.
+				NK_Byte_5 = 0x5, ///< Valeur 5.
+				NK_Byte_6 = 0x6, ///< Valeur 6.
+				NK_Byte_7 = 0x7, ///< Valeur 7.
+				NK_Byte_8 = 0x8, ///< Valeur 8.
+				NK_Byte_9 = 0x9, ///< Valeur 9.
+				NK_Byte_A = 0xA, ///< Valeur 10.
+				NK_Byte_B = 0xB, ///< Valeur 11.
+				NK_Byte_C = 0xC, ///< Valeur 12.
+				NK_Byte_D = 0xD, ///< Valeur 13.
+				NK_Byte_E = 0xE, ///< Valeur 14.
+				NK_Byte_F = 0xF	 ///< Valeur 15.
 			};
 
 			/** @brief Valeur brute stockée */
@@ -436,7 +436,7 @@ namespace nkentseu {
 #if defined(_WIN32) || defined(_WIN64)
 	using wchar = wchar_t;
 #else
-	using wchar = char32;
+	using wchar = char32; ///< Caractère large hors Windows : UTF-32.
 #endif
 
 // ====================================================================
@@ -526,7 +526,7 @@ namespace nkentseu {
 #ifdef NKENTSEU_ARCH_64BIT
 	using ptrdiff = int64;
 #else
-	using ptrdiff = int32;
+	using ptrdiff = int32; ///< Différence de pointeurs en 32 bits.
 #endif
 #endif
 
@@ -569,7 +569,7 @@ namespace nkentseu {
 #ifdef NKENTSEU_ARCH_64BIT
 	using usize_cpu = NKENTSEU_ALIGN(8) uint64;
 #else
-	using usize_cpu = NKENTSEU_ALIGN(4) uint32;
+	using usize_cpu = NKENTSEU_ALIGN(4) uint32; ///< Taille CPU en 32 bits, alignée sur 4 octets.
 #endif
 
 	/**
@@ -589,7 +589,7 @@ namespace nkentseu {
 	using intptr = int64;
 	using uintptr = uint64; ///< Entier non signé capable de contenir un pointeur.
 #else
-	using intptr = int32;
+	using intptr = int32; ///< Entier signé capable de contenir un pointeur (32 bits).
 	using uintptr = uint32; ///< Entier non signé capable de contenir un pointeur.
 #endif
 
@@ -715,46 +715,46 @@ namespace nkentseu {
 // -------------------------------------------------------------------------
 // Limites int8 / uint8
 // -------------------------------------------------------------------------
-#define NKENTSEU_INT8_MIN static_cast<nk_int8>(-128)
-#define NKENTSEU_INT8_MAX static_cast<nk_int8>(127)
-#define NKENTSEU_UINT8_MAX static_cast<nk_uint8>(255U)
+#define NKENTSEU_INT8_MIN static_cast<nk_int8>(-128)	///< Plus petite valeur d'un nk_int8.
+#define NKENTSEU_INT8_MAX static_cast<nk_int8>(127)		///< Plus grande valeur d'un nk_int8.
+#define NKENTSEU_UINT8_MAX static_cast<nk_uint8>(255U)	///< Plus grande valeur d'un nk_uint8.
 
 // -------------------------------------------------------------------------
 // Limites int16 / uint16
 // -------------------------------------------------------------------------
-#define NKENTSEU_INT16_MIN static_cast<nk_int16>(-32768)
-#define NKENTSEU_INT16_MAX static_cast<nk_int16>(32767)
-#define NKENTSEU_UINT16_MAX static_cast<nk_uint16>(65535U)
+#define NKENTSEU_INT16_MIN static_cast<nk_int16>(-32768)   ///< Plus petite valeur d'un nk_int16.
+#define NKENTSEU_INT16_MAX static_cast<nk_int16>(32767)	   ///< Plus grande valeur d'un nk_int16.
+#define NKENTSEU_UINT16_MAX static_cast<nk_uint16>(65535U) ///< Plus grande valeur d'un nk_uint16.
 
 // -------------------------------------------------------------------------
 // Limites int32 / uint32
 // -------------------------------------------------------------------------
-#define NKENTSEU_INT32_MIN static_cast<nk_int32>(-2147483647 - 1)
-#define NKENTSEU_INT32_MAX static_cast<nk_int32>(2147483647)
-#define NKENTSEU_UINT32_MAX static_cast<nk_uint32>(4294967295U)
+#define NKENTSEU_INT32_MIN static_cast<nk_int32>(-2147483647 - 1) ///< Plus petite valeur d'un nk_int32.
+#define NKENTSEU_INT32_MAX static_cast<nk_int32>(2147483647)	  ///< Plus grande valeur d'un nk_int32.
+#define NKENTSEU_UINT32_MAX static_cast<nk_uint32>(4294967295U)	  ///< Plus grande valeur d'un nk_uint32.
 
 // -------------------------------------------------------------------------
 // Limites int64 / uint64
 // -------------------------------------------------------------------------
-#define NKENTSEU_INT64_MIN static_cast<nk_int64>(-9223372036854775807LL - 1)
-#define NKENTSEU_INT64_MAX static_cast<nk_int64>(9223372036854775807LL)
-#define NKENTSEU_UINT64_MAX static_cast<nk_uint64>(18446744073709551615ULL)
+#define NKENTSEU_INT64_MIN static_cast<nk_int64>(-9223372036854775807LL - 1) ///< Plus petite valeur d'un nk_int64.
+#define NKENTSEU_INT64_MAX static_cast<nk_int64>(9223372036854775807LL)		 ///< Plus grande valeur d'un nk_int64.
+#define NKENTSEU_UINT64_MAX static_cast<nk_uint64>(18446744073709551615ULL)	 ///< Plus grande valeur d'un nk_uint64.
 
 // -------------------------------------------------------------------------
 // Limites flottantes (valeurs approximatives IEEE 754)
 // -------------------------------------------------------------------------
-#define NKENTSEU_FLOAT32_MIN 1.175494351e-38f
-#define NKENTSEU_FLOAT32_MAX 3.402823466e+38f
-#define NKENTSEU_FLOAT64_MIN 2.2250738585072014e-308
-#define NKENTSEU_FLOAT64_MAX 1.7976931348623158e+308
+#define NKENTSEU_FLOAT32_MIN 1.175494351e-38f		 ///< Plus petit float32 positif normalisé.
+#define NKENTSEU_FLOAT32_MAX 3.402823466e+38f		 ///< Plus grand float32 fini.
+#define NKENTSEU_FLOAT64_MIN 2.2250738585072014e-308 ///< Plus petit float64 positif normalisé.
+#define NKENTSEU_FLOAT64_MAX 1.7976931348623158e+308 ///< Plus grand float64 fini.
 
 // -------------------------------------------------------------------------
 // Limite size_t (dépend de l'architecture)
 // -------------------------------------------------------------------------
 #if defined(NKENTSEU_ARCH_64BIT)
-#define NKENTSEU_SIZE_MAX NKENTSEU_UINT64_MAX
+#define NKENTSEU_SIZE_MAX NKENTSEU_UINT64_MAX ///< Plus grande taille représentable (64 bits).
 #else
-#define NKENTSEU_SIZE_MAX NKENTSEU_UINT32_MAX
+#define NKENTSEU_SIZE_MAX NKENTSEU_UINT32_MAX ///< Plus grande taille représentable (32 bits).
 #endif
 
 	// -------------------------------------------------------------------------
@@ -763,18 +763,18 @@ namespace nkentseu {
 	// Ces macros sont fournies pour la compatibilité avec l'ancien code.
 	// Préférer les versions NKENTSEU_*_MIN/MAX ci-dessus.
 
-#define NKENTSEU_MAX_UINT8 0xFFU
-#define NKENTSEU_MAX_INT8 0x7F
-#define NKENTSEU_MIN_INT8 (-0x7F - 1)
-#define NKENTSEU_MAX_UINT16 0xFFFFU
-#define NKENTSEU_MAX_INT16 0x7FFF
-#define NKENTSEU_MIN_INT16 (-0x7FFF - 1)
-#define NKENTSEU_MAX_UINT32 0xFFFFFFFFU
-#define NKENTSEU_MAX_INT32 0x7FFFFFFF
-#define NKENTSEU_MIN_INT32 (-0x7FFFFFFF - 1)
-#define NKENTSEU_MAX_UINT64 0xFFFFFFFFFFFFFFFFULL
-#define NKENTSEU_MAX_INT64 0x7FFFFFFFFFFFFFFFLL
-#define NKENTSEU_MIN_INT64 (-0x7FFFFFFFFFFFFFFFLL - 1)
+#define NKENTSEU_MAX_UINT8 0xFFU						///< Ancien nom de NKENTSEU_UINT8_MAX.
+#define NKENTSEU_MAX_INT8 0x7F							///< Ancien nom de NKENTSEU_INT8_MAX.
+#define NKENTSEU_MIN_INT8 (-0x7F - 1)					///< Ancien nom de NKENTSEU_INT8_MIN.
+#define NKENTSEU_MAX_UINT16 0xFFFFU						///< Ancien nom de NKENTSEU_UINT16_MAX.
+#define NKENTSEU_MAX_INT16 0x7FFF						///< Ancien nom de NKENTSEU_INT16_MAX.
+#define NKENTSEU_MIN_INT16 (-0x7FFF - 1)				///< Ancien nom de NKENTSEU_INT16_MIN.
+#define NKENTSEU_MAX_UINT32 0xFFFFFFFFU					///< Ancien nom de NKENTSEU_UINT32_MAX.
+#define NKENTSEU_MAX_INT32 0x7FFFFFFF					///< Ancien nom de NKENTSEU_INT32_MAX.
+#define NKENTSEU_MIN_INT32 (-0x7FFFFFFF - 1)			///< Ancien nom de NKENTSEU_INT32_MIN.
+#define NKENTSEU_MAX_UINT64 0xFFFFFFFFFFFFFFFFULL		///< Ancien nom de NKENTSEU_UINT64_MAX.
+#define NKENTSEU_MAX_INT64 0x7FFFFFFFFFFFFFFFLL			///< Ancien nom de NKENTSEU_INT64_MAX.
+#define NKENTSEU_MIN_INT64 (-0x7FFFFFFFFFFFFFFFLL - 1)	///< Ancien nom de NKENTSEU_INT64_MIN.
 
 // -------------------------------------------------------------------------
 // Limites flottantes : les macros prédéfinies du compilateur, sans <cfloat> (29/12/2026, jamais la
@@ -782,19 +782,19 @@ namespace nkentseu {
 // écrites (chez msvc, long double est un double).
 // -------------------------------------------------------------------------
 #if defined(__FLT_MAX__)
-#define NKENTSEU_MAX_FLOAT32 __FLT_MAX__
-#define NKENTSEU_MIN_FLOAT32 __FLT_MIN__
-#define NKENTSEU_MAX_FLOAT64 __DBL_MAX__
-#define NKENTSEU_MIN_FLOAT64 __DBL_MIN__
-#define NKENTSEU_MAX_FLOAT80 __LDBL_MAX__
-#define NKENTSEU_MIN_FLOAT80 __LDBL_MIN__
+#define NKENTSEU_MAX_FLOAT32 __FLT_MAX__  ///< Plus grand float32 fini.
+#define NKENTSEU_MIN_FLOAT32 __FLT_MIN__  ///< Plus petit float32 positif normalisé.
+#define NKENTSEU_MAX_FLOAT64 __DBL_MAX__  ///< Plus grand float64 fini.
+#define NKENTSEU_MIN_FLOAT64 __DBL_MIN__  ///< Plus petit float64 positif normalisé.
+#define NKENTSEU_MAX_FLOAT80 __LDBL_MAX__ ///< Plus grand long double fini.
+#define NKENTSEU_MIN_FLOAT80 __LDBL_MIN__ ///< Plus petit long double positif normalisé.
 #else
-#define NKENTSEU_MAX_FLOAT32 3.402823466e+38F
-#define NKENTSEU_MIN_FLOAT32 1.175494351e-38F
-#define NKENTSEU_MAX_FLOAT64 1.7976931348623158e+308
-#define NKENTSEU_MIN_FLOAT64 2.2250738585072014e-308
-#define NKENTSEU_MAX_FLOAT80 1.7976931348623158e+308L
-#define NKENTSEU_MIN_FLOAT80 2.2250738585072014e-308L
+#define NKENTSEU_MAX_FLOAT32 3.402823466e+38F		  ///< Plus grand float32 fini.
+#define NKENTSEU_MIN_FLOAT32 1.175494351e-38F		  ///< Plus petit float32 positif normalisé.
+#define NKENTSEU_MAX_FLOAT64 1.7976931348623158e+308  ///< Plus grand float64 fini.
+#define NKENTSEU_MIN_FLOAT64 2.2250738585072014e-308  ///< Plus petit float64 positif normalisé.
+#define NKENTSEU_MAX_FLOAT80 1.7976931348623158e+308L ///< Plus grand long double (égal au double chez msvc).
+#define NKENTSEU_MIN_FLOAT80 2.2250738585072014e-308L ///< Plus petit long double positif normalisé.
 #endif
 
 // ====================================================================
@@ -938,7 +938,7 @@ namespace nkentseu {
 
 /**
  * @brief Convertir uint16 depuis big-endian vers host order
- * @def NkToLittleEndian16
+ * @def NkFromBigEndian16
  * @param x Valeur uint16 en big-endian
  * @return Valeur en host order
  * @ingroup EndianConversion
@@ -946,35 +946,35 @@ namespace nkentseu {
  * @note Opération symétrique : from-big = to-big sur little-endian.
  */
 #ifdef NKENTSEU_ARCH_LITTLE_ENDIAN
-#define NkToLittleEndian16(x) NkToBigEndian16(x)
+#define NkFromBigEndian16(x) NkToBigEndian16(x)
 #else
-#define NkToLittleEndian16(x) (x)
+#define NkFromBigEndian16(x) (x)
 #endif
 
 /**
  * @brief Convertir uint32 depuis big-endian vers host order
- * @def NkToLittleEndian32
+ * @def NkFromBigEndian32
  * @param x Valeur uint32 en big-endian
  * @return Valeur en host order
  * @ingroup EndianConversion
  */
 #ifdef NKENTSEU_ARCH_LITTLE_ENDIAN
-#define NkToLittleEndian32(x) NkToBigEndian32(x)
+#define NkFromBigEndian32(x) NkToBigEndian32(x)
 #else
-#define NkToLittleEndian32(x) (x)
+#define NkFromBigEndian32(x) (x)
 #endif
 
 /**
  * @brief Convertir uint64 depuis big-endian vers host order
- * @def NkToLittleEndian64
+ * @def NkFromBigEndian64
  * @param x Valeur uint64 en big-endian
  * @return Valeur en host order
  * @ingroup EndianConversion
  */
 #ifdef NKENTSEU_ARCH_LITTLE_ENDIAN
-#define NkToLittleEndian64(x) NkToBigEndian64(x)
+#define NkFromBigEndian64(x) NkToBigEndian64(x)
 #else
-#define NkToLittleEndian64(x) (x)
+#define NkFromBigEndian64(x) (x)
 #endif
 
 } // namespace nkentseu
@@ -1004,7 +1004,7 @@ namespace nkentseu {
 #if defined(NKENTSEU_ARCH_64BIT)
 		using NkHashValue = uint64;
 #else
-		using NkHashValue = uint32;
+		using NkHashValue = uint32; ///< Valeur de hachage en 32 bits.
 #endif
 
 		/**

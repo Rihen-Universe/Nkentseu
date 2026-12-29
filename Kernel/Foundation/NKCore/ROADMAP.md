@@ -42,7 +42,7 @@ Légende : ✅ Livré · 🔶 Partiel · ⏳ En cours · ❌ TODO · 🚫 Abando
   `SafeConstCast`, `NkSafeCast`
 - Wrapper `Byte` constexpr type-safe (opérateurs bitwise, conversions `from`)
 - Constantes `NKENTSEU_*_MIN/MAX`, `NK_NULL`, `NKENTSEU_INVALID_SIZE/INDEX/ID*`
-- Macros endianness `NkToBigEndian{16,32,64}` / `NkToLittleEndian{16,32,64}`
+- Macros endianness `NkToBigEndian{16,32,64}` / `NkFromBigEndian{16,32,64}` (ex-`NkToLittleEndian`, nom faux, 29/12/2026)
 - Sous-namespaces `nkentseu::core` (`NkHashValue`, `NkHandle`, `NkID32/64`,
   `INVALID_HANDLE`) et `nkentseu::math` (`NkReal`, `NkRadians`, `NkDegrees`
   avec switch `NKENTSEU_MATH_USE_DOUBLE`)

@@ -18,3 +18,9 @@ NKCore	field	nkentseu::debug::ProfileScope::m_startTime	mStartTime		membre mPasc
 NKCore	field	nkentseu::debug::InstrumentFunction::m_functionName	mFunctionName		membre mPascalCase
 NKCore	field	nkentseu::debug::InstrumentFunction::m_startTime	mStartTime		membre mPascalCase
 NKCore	struct	nkentseu::NkNullOpt_t	NkNullOptType		PUBLIC : PascalCase sans souligné (§ 5)
+# 29/12/2026, arbitrage du coordinateur : NkToLittleEndian16/32/64 -> NkFromBigEndian16/32/64 (macros de NkTypes.h), fait à la main.
+# Lignes en commentaire EXPRÈS : pas d alias de l ancien nom, son sens était faux (il convertit du big-endian vers
+# l ordre de l hôte, il ne produit pas du little-endian) ; nk_compat_header.py ne doit pas en faire une macro de renvoi.
+#NKCore	macro	NkToLittleEndian16	NkFromBigEndian16		nom faux : big-endian vers hôte, sans alias
+#NKCore	macro	NkToLittleEndian32	NkFromBigEndian32		nom faux : big-endian vers hôte, sans alias
+#NKCore	macro	NkToLittleEndian64	NkFromBigEndian64		nom faux : big-endian vers hôte, sans alias

@@ -70,8 +70,8 @@ class GestionnaireRessources {
 
 // [extrait:endianness]
 // Exemple 4 : conversion d'endianness. NkToBigEndianXX échange les octets sur une machine little-endian (la nôtre)
-// et ne fait rien sur une big-endian. ATTENTION : le fragment relisait avec NkToLittleEndianXX, qui est ici le même
-// échange (symétrique) : cela fonctionne, mais le nom est trompeur ; on relit donc avec NkToBigEndianXX aussi.
+// et ne fait rien sur une big-endian. Le fragment relisait avec NkFromBigEndianXX (ancien NkToLittleEndianXX, renommé
+// le 29/12/2026 parce que ce nom mentait), qui est ici le même échange (symétrique) ; on relit donc avec NkToBigEndianXX.
 struct EnteteReseau {
 	uint16 magique;
 	uint32 tailleCharge;

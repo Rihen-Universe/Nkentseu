@@ -120,3 +120,28 @@ TEST_CASE(NKCoreSmoke, ByteWrapperOperators) {
 
 	ASSERT_EQUAL(0xFFu, static_cast<unsigned int>(static_cast<uint8>(c)));
 }
+
+// Ancien nom retiré sans alias (29/12/2026) : NkToLittleEndianXX convertissait en fait depuis le big-endian.
+#if defined(NkToLittleEndian16) || defined(NkToLittleEndian32) || defined(NkToLittleEndian64)
+#error "NkToLittleEndianXX ne doit plus exister : son nom mentait (renommé NkFromBigEndianXX)"
+#endif
+
+TEST_CASE(NKCoreSmoke, FromBigEndianRestoresHostOrder) {
+	// Des octets reçus dans l'ordre big-endian (le plus fort en premier) se relisent en valeur de l'hôte.
+	uint16 raw16 = 0u;
+	uint32 raw32 = 0u;
+	unsigned char *bytes16 = reinterpret_cast<unsigned char *>(&raw16);
+	unsigned char *bytes32 = reinterpret_cast<unsigned char *>(&raw32);
+	bytes16[0] = 0x12u;
+	bytes16[1] = 0x34u;
+	bytes32[0] = 0x12u;
+	bytes32[1] = 0x34u;
+	bytes32[2] = 0x56u;
+	bytes32[3] = 0x78u;
+	ASSERT_EQUAL(0x1234u, static_cast<unsigned int>(static_cast<uint16>(NkFromBigEndian16(raw16))));
+	ASSERT_EQUAL(0x12345678u, static_cast<unsigned int>(NkFromBigEndian32(raw32)));
+
+	// Aller-retour : ce que NkToBigEndianXX écrit, NkFromBigEndianXX le relit.
+	const uint64 value64 = 0x0123456789ABCDEFull;
+	ASSERT_TRUE(value64 == static_cast<uint64>(NkFromBigEndian64(NkToBigEndian64(value64))));
+}
