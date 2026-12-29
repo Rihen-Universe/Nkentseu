@@ -177,25 +177,19 @@ heure de diagnostic vaut d'être écrit.
 
 ## 4. En-tête de fichier
 
-Gabarit des modules `System`, à reprendre tel quel :
+Un seul bloc, en tête du fichier, lisible par Doxygen (décision de Rodolf, 29/12/2026 : « pourquoi pas
+/** @file … @author … @brief … */ en y ajoutant le copyright a la place de » l'ancien gabarit, et « je vois ainsi
+dans certain fichier les doublon ») :
 
 ```cpp
-//
-// NkMutex.h
-// =============================================================================
-// Description :
-//   Ce que fait le fichier, en une ou deux phrases.
-//
-// Caractéristiques :
-//   - Points saillants de l'implémentation
-//
-// Algorithmes implémentés :
-//   - Ceux qui méritent d'être nommés
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkMutex.h
+ * @brief Ce que fait le fichier, en une ou deux phrases.
+ * @details Points saillants de l'implémentation, algorithmes qui méritent d'être nommés, choix de conception.
+ *          (Facultatif : seulement s'il y a quelque chose à dire.)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -205,16 +199,18 @@ Gabarit des modules `System`, à reprendre tel quel :
 
 Le `#pragma once` **et** la garde nommée : les deux, pas l'un ou l'autre.
 
-Un fichier neuf commence par la ligne `// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech`, puis ce
-gabarit (décision du 29/12/2026 : on garde les deux). Le nom s'écrit toujours en entier, le nom de famille
-d'abord : « TEUGUIA TADJUIDJE Rodolf Séderis ».
+Ce bloc est le seul en-tête du fichier : il remplace la ligne `// AUTEUR : …` et l'ancien gabarit en `//`
+(« Description », « Auteur », « Copyright »). Un fichier qui porte plusieurs blocs d'en-tête (doublons) les fond
+dans celui-ci : la description va dans `@brief`, le reste utile (conception, caractéristiques) dans `@details` ; les
+lignes « Date », « License : Proprietary… » disparaissent, `@copyright` les couvre. Le nom s'écrit toujours en
+entier, le nom de famille d'abord : « TEUGUIA TADJUIDJE Rodolf Séderis ».
 
 Le copyright porte toujours ce nom (décision de Rodolf, 29/12/2026 : « le copyright normal c'est mon nom donc ne
 met jamais rihen seule c'est ma proprieter » ; « je garde tout les droit » ; « pas de tiret long et au lieux de dire
 rihen universe met juste rihen tech ») :
 
-- jamais « Rihen » seul : `Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.` suivi de
-  `Tous droits réservés.` ; pas de tiret long, et « Rihen Tech », pas « Rihen Universe » ;
+- jamais « Rihen » seul : `@copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits
+  réservés.` ; pas de tiret long, et « Rihen Tech », pas « Rihen Universe » ;
 - aucune phrase n'accorde un droit (ni « utilisation autorisée », ni « modification autorisée ») : tous les droits
   sont gardés, LICENSE fait foi ;
 - les variantes anciennes (« (c) 2024-2026 Rihen », « All rights reserved », « Licence Propriétaire - … ») se
@@ -230,7 +226,8 @@ rihen universe met juste rihen tech ») :
 | Classe, structure, énumération | `PascalCase` préfixé `Nk` | `NkPdfCanvas` |
 | Méthode publique | `PascalCase` | `FillPath()` |
 | Méthode privée | `PascalCase` | `Rasterize()` |
-| Membre | `mPascalCase` | `mClipStack` |
+| Membre privé ou protégé | `mPascalCase` | `mClipStack` |
+| Membre public | sans `m` (forme en attente de Rodolf, voir § 5 ci-dessous) | |
 | Variable locale | `camelCase` | `edgeCount` |
 | Constante, macro | `UPPER_SNAKE_CASE` | `NK_PDF_STREAM` |
 | Valeur d'énumération | `NK_<Type sans Nk>_<Mots_De_La_Valeur>` | `NkKeyType::NK_KeyType_Left_Shift` |
@@ -336,6 +333,19 @@ template <typename T> // @tparam T : sur un patron
   `V2`), un nom vague (`Common`, `Misc`, `Utils`, `Stuff`, `Helpers` sans objet) et un nom de banc (`Probe`,
   `Test`) hors des dossiers de bancs.
 - Un fichier mal nommé se renomme avec tous ses `#include` et sa ligne dans le `.jenga`, comme un nom public.
+
+---
+
+### 5.7 Le préfixe `m` dit la visibilité — décision de Rodolf, 29/12/2026
+
+« toute variable public doit juste etre sans m c'est priver qui est avec m que lon soit ou pas dans struc class
+enum ou autre. »
+
+- Un membre **privé ou protégé** porte le préfixe `m` (`mClipStack`), dans une `class` comme dans une `struct`.
+- Un membre **public** ne le porte jamais, dans une `struct` comme dans une `class`.
+- Ce n'est donc plus le mot-clé `struct` ou `class` qui décide, mais la visibilité.
+- La casse d'un membre public sans `m` (garder `x`, `width` ou écrire `X`, `Width`) attend la réponse de Rodolf ;
+  en attendant, on ne renomme pas la casse des membres publics, on retire seulement le `m` qu'ils porteraient.
 
 ---
 
