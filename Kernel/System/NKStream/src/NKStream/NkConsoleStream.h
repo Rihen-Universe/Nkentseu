@@ -2,11 +2,16 @@
 // NKStream/NkConsoleStream.h
 // Flux console : entrée, sortie et erreur standard, avec choix de l'encodage.
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
 #pragma once
+
+#ifndef __NKENTSEU_NKSTREAM_NKCONSOLESTREAM_H__
+#define __NKENTSEU_NKSTREAM_NKCONSOLESTREAM_H__
 
 /**
  * @file NkConsoleStream.h
@@ -229,3 +234,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKSTREAM_NKCONSOLESTREAM_H__

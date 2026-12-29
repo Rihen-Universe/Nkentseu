@@ -1,4 +1,9 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 #pragma once
+
+#ifndef __NKENTSEU_NKSTREAM_NKFILESTREAM_H__
+#define __NKENTSEU_NKSTREAM_NKFILESTREAM_H__
+
 // =============================================================================
 // NkFileStream.h
 // -----------------------------------------------------------------------------
@@ -11,7 +16,9 @@
 //   - Une seule source de verite pour les operations fichier.
 //
 // L'API publique reste inchangee (NkStream::Open / Read / Write / Seek / ...).
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
@@ -235,3 +242,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKSTREAM_NKFILESTREAM_H__

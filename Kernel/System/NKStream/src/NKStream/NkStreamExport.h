@@ -1,5 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkStreamExport.h
+// =============================================================================
+// Description :
+//   Macro d'export et d'import de NKStream.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 #pragma once
+
+#ifndef __NKENTSEU_NKSTREAM_NKSTREAMEXPORT_H__
+#define __NKENTSEU_NKSTREAM_NKSTREAMEXPORT_H__
 
 /**
  * @file NkStreamExport.h
@@ -35,3 +49,5 @@
 #else
 #define NKSTREAM_API
 #endif
+
+#endif // __NKENTSEU_NKSTREAM_NKSTREAMEXPORT_H__

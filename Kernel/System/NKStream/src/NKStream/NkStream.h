@@ -6,11 +6,16 @@
 // module (NkFileStream, NkBinaryStream, NkConsoleStream) suivent tous ce contrat,
 // si bien qu'un sérialiseur écrit pareil dans un fichier ou dans un tampon.
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
 #pragma once
+
+#ifndef __NKENTSEU_NKSTREAM_NKSTREAM_H__
+#define __NKENTSEU_NKSTREAM_NKSTREAM_H__
 
 /**
  * @defgroup NKStream NKStream
@@ -45,7 +50,7 @@ namespace nkentseu {
 	 * @fn NkStreamVersion
 	 * @brief Nom et version du module, sous forme de texte (défini dans NkStream.cpp).
 	 *
-	 * (18/12/2026, unkeny-ci-3) C'est le seul symbole global du module, sans lequel la bibliothèque statique n'a pas
+	 * (18/12/2026) C'est le seul symbole global du module, sans lequel la bibliothèque statique n'a pas
 	 * de table des matières (le ranlib du Mac l'annonce).
 	 *
 	 * @return Chaîne statique, à ne pas libérer.
@@ -58,9 +63,9 @@ namespace nkentseu {
 	 */
 	enum class Encoding {
 		NK_SYSTEM_DEFAULT = 0, ///< Encodage du système (celui du terminal pour la console).
-		NK_UTF8,               ///< UTF-8.
-		NK_UTF16_LE,           ///< UTF-16, petit-boutiste.
-		NK_UTF16_BE,           ///< UTF-16, gros-boutiste.
+		NK_UTF8,			   ///< UTF-8.
+		NK_UTF16_LE,		   ///< UTF-16, petit-boutiste.
+		NK_UTF16_BE,		   ///< UTF-16, gros-boutiste.
 	};
 
 	// =========================================================================
@@ -211,3 +216,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKSTREAM_NKSTREAM_H__

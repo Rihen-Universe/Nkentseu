@@ -2,11 +2,16 @@
 // NKStream/NkBinaryStream.h
 // Flux en mémoire : un tampon d'octets qui grandit à l'écriture.
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
 #pragma once
+
+#ifndef __NKENTSEU_NKSTREAM_NKBINARYSTREAM_H__
+#define __NKENTSEU_NKSTREAM_NKBINARYSTREAM_H__
 
 /**
  * @file NkBinaryStream.h
@@ -188,7 +193,8 @@ namespace nkentseu {
 
 		private:
 			/**
-			 * @brief Garantit au moins `required` octets de capacité (doublement, ou exactement `required` si plus grand).
+			 * @brief Garantit au moins `required` octets de capacité (doublement, ou exactement `required` si plus
+			 * grand).
 			 * @param required Capacité voulue, en octets ; sans effet si la capacité suffit déjà.
 			 */
 			void EnsureCapacity(usize required) {
@@ -220,11 +226,13 @@ namespace nkentseu {
 				mOwned = true;
 			}
 
-			uint8 *mBuffer;   ///< Tampon (emprunté ou possédé, voir mOwned).
-			usize mCapacity;  ///< Capacité du tampon, en octets.
-			usize mSize;      ///< Taille du contenu, en octets.
-			usize mPosition;  ///< Position courante, en octets.
-			bool mOwned;      ///< Vrai si le flux doit libérer mBuffer.
+			uint8 *mBuffer;	 ///< Tampon (emprunté ou possédé, voir mOwned).
+			usize mCapacity; ///< Capacité du tampon, en octets.
+			usize mSize;	 ///< Taille du contenu, en octets.
+			usize mPosition; ///< Position courante, en octets.
+			bool mOwned;	 ///< Vrai si le flux doit libérer mBuffer.
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKSTREAM_NKBINARYSTREAM_H__

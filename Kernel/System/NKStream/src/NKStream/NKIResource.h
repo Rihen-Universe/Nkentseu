@@ -1,5 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NKIResource.h
+// =============================================================================
+// Description :
+//   Contrat de chargement et de sauvegarde des ressources média décodées en mémoire centrale.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 #pragma once
+
+#ifndef __NKENTSEU_NKSTREAM_NKIRESOURCE_H__
+#define __NKENTSEU_NKSTREAM_NKIRESOURCE_H__
 
 /**
  * @file NKIResource.h
@@ -137,3 +151,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKSTREAM_NKIRESOURCE_H__
