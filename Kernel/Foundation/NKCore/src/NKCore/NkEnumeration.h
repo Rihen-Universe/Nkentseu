@@ -70,12 +70,18 @@ namespace nkentseu {
 	 */
 	class NkEnumText {
 		public:
+			/** @brief Nombre de caractères au plus, zéro final non compris. */
 			static constexpr nk_size CAPACITY = 127;
 
+			/** @brief Texte vide. */
 			NkEnumText() noexcept {
 				mText[0] = '\0';
 			}
 
+			/**
+			 * @brief Copie un texte C (tronqué à la capacité).
+			 * @param text Le texte ; nullptr donne un texte vide.
+			 */
 			NkEnumText(const char *text) noexcept {
 				mText[0] = '\0';
 				Set(text);
@@ -99,22 +105,44 @@ namespace nkentseu {
 				mText[mLength] = '\0';
 			}
 
+			/**
+			 * @brief Le texte terminé par un zéro.
+			 * @return Un pointeur dans l'objet, valide tant qu'il vit et n'est pas modifié.
+			 */
 			[[nodiscard]] const char *CStr() const noexcept {
 				return mText;
 			}
 
+			/**
+			 * @brief La longueur du texte.
+			 * @return Le nombre de caractères, zéro final non compris.
+			 */
 			[[nodiscard]] nk_size Length() const noexcept {
 				return mLength;
 			}
 
+			/**
+			 * @brief Dit si le texte est vide.
+			 * @return true si la longueur est nulle.
+			 */
 			[[nodiscard]] bool Empty() const noexcept {
 				return mLength == 0;
 			}
 
+			/**
+			 * @brief Compare le contenu (et non l'adresse) à un texte C.
+			 * @param other Le texte comparé ; nullptr vaut un texte vide.
+			 * @return true si les deux textes sont identiques.
+			 */
 			[[nodiscard]] bool operator==(const char *other) const noexcept {
 				return Equals(mText, other);
 			}
 
+			/**
+			 * @brief Contraire de operator==.
+			 * @param other Le texte comparé.
+			 * @return true si les deux textes diffèrent.
+			 */
 			[[nodiscard]] bool operator!=(const char *other) const noexcept {
 				return !Equals(mText, other);
 			}
@@ -543,7 +571,7 @@ namespace nkentseu {
  * via fichiers texte ou arguments en ligne de commande.
  *
  * @warning
- *   - L'implémentation actuelle utilise NkEnumText::Contient() (recherche de sous-chaîne) qui peut
+ *   - NK_STRING_TO_ENUM_ADD_CONTENT utilise NkEnumText::Contains() (recherche de sous-chaîne) qui peut
  *     matcher des sous-chaînes partielles (ex: "Read" matche "ReadOnly")
  *   - Préférer une comparaison exacte (str == "Value") pour plus de sécurité
  *   - Cette fonctionnalité est expérimentale et peut évoluer
@@ -582,7 +610,7 @@ namespace nkentseu {
  * @def NK_STRING_TO_ENUM_ADD_CONTENT(value_e)
  * @param value_e Nom de la valeur à matcher
  * @ingroup EnumFromStringMacros
- * @note Utilise NkEnumText::Contient() : peut matcher partiellement
+ * @note Utilise NkEnumText::Contains() : peut matcher partiellement
  * @deprecated Préférer NK_STRING_TO_ENUM_SET_CONTENT pour matching exact
  */
 #define NK_STRING_TO_ENUM_ADD_CONTENT(value_e)                                                                         \
@@ -595,7 +623,7 @@ namespace nkentseu {
  * @def NK_STRING_TO_ENUM_SET_CONTENT(value_e)
  * @param value_e Nom de la valeur à matcher exactement
  * @ingroup EnumFromStringMacros
- * @note Utilise l'opérateur == pour comparaison exacte (recommandé)
+ * @note Utilise NkEnumText::Equals() pour une comparaison exacte (recommandé)
  */
 #define NK_STRING_TO_ENUM_SET_CONTENT(value_e)                                                                         \
 	if (::nkentseu::NkEnumText::Equals(str, #value_e)) {                                                               \
@@ -628,13 +656,12 @@ namespace nkentseu {
  * @brief Macro générant enum class et wrapper NkEnumeration en une ligne
  * @ingroup EnumerationUtilities
  *
- * Cette macro simplifie la définition d'énumérations avec support
- * immédiat des conversions, comparaisons et ToString() optionnel.
+ * Cette macro simplifie la définition d'une énumération et de son enveloppe.
  *
  * @note
  *   - Génère : enum class Enum<name> + class <name> wrapper
- *   - Inclut : constructeurs, opérateurs de comparaison, conversions
- *   - Optionnel : ToString() via paramètre 'tostring', méthodes custom via 'methods'
+ *   - Inclut : trois constructeurs et HasFlag(), rien d'autre (ni comparaisons ni conversions)
+ *   - Les paramètres 'tostring' et 'methods' sont acceptés mais IGNORÉS : aucun ToString() n'est généré
  *   - NKENTSEU_API : n'est PAS défini : la macro NkEnumeration() ne l'utilise plus
  *
  * @warning
@@ -645,7 +672,7 @@ namespace nkentseu {
  *
  * @example
  * @code
- * // Définition concise d'une enum de status avec ToString()
+ * // Définition concise d'une enum de status (le bloc ToString() passé ici est ignoré)
  * NkEnumeration(
  *     Status,                    // Nom de la classe wrapper
  *     uint8_t,                   // Type de base pour le stockage
@@ -659,8 +686,8 @@ namespace nkentseu {
  * );
  *
  * // Usage :
- * Status s(Status::Ok);
- * NkPrintln("{}", s.ToString().CStr());  // Affiche "Ok"
+ * Status s(EnumStatus::Ok);
+ * bool enErreur = s.HasFlag(EnumStatus::Error);
  * @endcode
  */
 /** @{ */
@@ -669,18 +696,18 @@ namespace nkentseu {
  * @brief Macro de définition complète d'une énumération avec wrapper
  * @param enum_name Nom de la classe wrapper à générer
  * @param default_type Type entier sous-jacent pour le stockage
- * @param tostring Code pour la méthode ToString() (ou vide)
- * @param methods Méthodes supplémentaires à injecter dans la classe (ou vide)
+ * @param tostring Ignoré par la macro (passer du vide)
+ * @param methods Ignoré par la macro (passer du vide)
  * @param ... Liste des valeurs de l'enum class (syntaxe enum standard)
  * @ingroup EnumDefinitionMacro
  *
  * @note
  *   Cette macro génère deux entités :
  *   1. enum class Enum<enum_name> : l'énumération C++ type-safe
- *   2. class <enum_name> : le wrapper avec opérateurs et helpers
+ *   2. class <enum_name> : le wrapper (trois constructeurs et HasFlag())
  *
- *   L'alias 'using Enum = Enum##enum_name' dans le wrapper permet
- *   d'utiliser les macros NK_ENUM_TO_STRING_*2 avec préfixe automatique.
+ *   Le wrapper déclare l'alias 'using Enum = Enum##enum_name'. L'énumération elle-même s'appelle
+ *   Enum<enum_name> dans l'espace de noms englobant.
  */
 #define NkEnumeration(enum_name, default_type, tostring, methods, ...)                                                 \
 	enum class Enum##enum_name : default_type{__VA_ARGS__};                                                            \

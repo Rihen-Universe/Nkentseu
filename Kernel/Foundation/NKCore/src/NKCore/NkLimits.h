@@ -130,11 +130,11 @@ namespace nkentseu {
 	 */
 	template <> struct NkNumericLimits<nk_int8> {
 			/** @brief Ce type est spécialisé */
-			static constexpr nk_bool is_specialized = true;
+			static constexpr nk_bool is_specialized = true; ///< Les limites de ce type sont définies.
 			/** @brief Type signé */
-			static constexpr nk_bool is_signed = true;
+			static constexpr nk_bool is_signed = true; ///< Le type porte un signe.
 			/** @brief Type entier (non flottant) */
-			static constexpr nk_bool is_integer = true;
+			static constexpr nk_bool is_integer = true; ///< Le type est un entier.
 
 			/**
 			 * @brief Valeur minimale représentable
@@ -177,11 +177,11 @@ namespace nkentseu {
 	 */
 	template <> struct NkNumericLimits<nk_uint8> {
 			/** @brief Ce type est spécialisé */
-			static constexpr nk_bool is_specialized = true;
+			static constexpr nk_bool is_specialized = true; ///< Les limites de ce type sont définies.
 			/** @brief Type non-signé */
-			static constexpr nk_bool is_signed = false;
+			static constexpr nk_bool is_signed = false; ///< Le type est non signé.
 			/** @brief Type entier (non flottant) */
-			static constexpr nk_bool is_integer = true;
+			static constexpr nk_bool is_integer = true; ///< Le type est un entier.
 
 			/**
 			 * @brief Valeur minimale représentable
@@ -227,9 +227,9 @@ namespace nkentseu {
 	 *   - digits = 15, digits10 = 4
 	 */
 	template <> struct NkNumericLimits<nk_int16> {
-			static constexpr nk_bool is_specialized = true;
-			static constexpr nk_bool is_signed = true;
-			static constexpr nk_bool is_integer = true;
+			static constexpr nk_bool is_specialized = true; ///< Les limites de ce type sont définies.
+			static constexpr nk_bool is_signed = true; ///< Le type porte un signe.
+			static constexpr nk_bool is_integer = true; ///< Le type est un entier.
 
 			/**
 			 * @brief Valeur minimale représentable : -32 768.
@@ -255,8 +255,8 @@ namespace nkentseu {
 				return min();
 			}
 
-			static constexpr nk_int32 digits = 15;
-			static constexpr nk_int32 digits10 = 4;
+			static constexpr nk_int32 digits = 15; ///< Bits de valeur, signe exclu.
+			static constexpr nk_int32 digits10 = 4; ///< Chiffres décimaux conservés sans perte.
 	};
 
 	/**
@@ -268,9 +268,9 @@ namespace nkentseu {
 	 *   - digits = 16, digits10 = 4
 	 */
 	template <> struct NkNumericLimits<nk_uint16> {
-			static constexpr nk_bool is_specialized = true;
-			static constexpr nk_bool is_signed = false;
-			static constexpr nk_bool is_integer = true;
+			static constexpr nk_bool is_specialized = true; ///< Les limites de ce type sont définies.
+			static constexpr nk_bool is_signed = false; ///< Le type est non signé.
+			static constexpr nk_bool is_integer = true; ///< Le type est un entier.
 
 			/**
 			 * @brief Valeur minimale représentable : 0.
@@ -296,8 +296,8 @@ namespace nkentseu {
 				return min();
 			}
 
-			static constexpr nk_int32 digits = 16;
-			static constexpr nk_int32 digits10 = 4;
+			static constexpr nk_int32 digits = 16; ///< Bits de valeur.
+			static constexpr nk_int32 digits10 = 4; ///< Chiffres décimaux conservés sans perte.
 	};
 
 	// ====================================================================
@@ -314,9 +314,9 @@ namespace nkentseu {
 	 *   - digits = 31, digits10 = 9
 	 */
 	template <> struct NkNumericLimits<nk_int32> {
-			static constexpr nk_bool is_specialized = true;
-			static constexpr nk_bool is_signed = true;
-			static constexpr nk_bool is_integer = true;
+			static constexpr nk_bool is_specialized = true; ///< Les limites de ce type sont définies.
+			static constexpr nk_bool is_signed = true; ///< Le type porte un signe.
+			static constexpr nk_bool is_integer = true; ///< Le type est un entier.
 
 			/**
 			 * @brief Valeur minimale représentable : -2 147 483 648.
@@ -342,8 +342,8 @@ namespace nkentseu {
 				return min();
 			}
 
-			static constexpr nk_int32 digits = 31;
-			static constexpr nk_int32 digits10 = 9;
+			static constexpr nk_int32 digits = 31; ///< Bits de valeur, signe exclu.
+			static constexpr nk_int32 digits10 = 9; ///< Chiffres décimaux conservés sans perte.
 	};
 
 	/**
@@ -355,9 +355,9 @@ namespace nkentseu {
 	 *   - digits = 32, digits10 = 9
 	 */
 	template <> struct NkNumericLimits<nk_uint32> {
-			static constexpr nk_bool is_specialized = true;
-			static constexpr nk_bool is_signed = false;
-			static constexpr nk_bool is_integer = true;
+			static constexpr nk_bool is_specialized = true; ///< Les limites de ce type sont définies.
+			static constexpr nk_bool is_signed = false; ///< Le type est non signé.
+			static constexpr nk_bool is_integer = true; ///< Le type est un entier.
 
 			/**
 			 * @brief Valeur minimale représentable : 0.
@@ -383,8 +383,8 @@ namespace nkentseu {
 				return min();
 			}
 
-			static constexpr nk_int32 digits = 32;
-			static constexpr nk_int32 digits10 = 9;
+			static constexpr nk_int32 digits = 32; ///< Bits de valeur.
+			static constexpr nk_int32 digits10 = 9; ///< Chiffres décimaux conservés sans perte.
 	};
 
 	// ====================================================================
@@ -401,9 +401,9 @@ namespace nkentseu {
 	 *   - digits = 63, digits10 = 18
 	 */
 	template <> struct NkNumericLimits<nk_int64> {
-			static constexpr nk_bool is_specialized = true;
-			static constexpr nk_bool is_signed = true;
-			static constexpr nk_bool is_integer = true;
+			static constexpr nk_bool is_specialized = true; ///< Les limites de ce type sont définies.
+			static constexpr nk_bool is_signed = true; ///< Le type porte un signe.
+			static constexpr nk_bool is_integer = true; ///< Le type est un entier.
 
 			/**
 			 * @brief Valeur minimale représentable : -2^63.
@@ -429,8 +429,8 @@ namespace nkentseu {
 				return min();
 			}
 
-			static constexpr nk_int32 digits = 63;
-			static constexpr nk_int32 digits10 = 18;
+			static constexpr nk_int32 digits = 63; ///< Bits de valeur, signe exclu.
+			static constexpr nk_int32 digits10 = 18; ///< Chiffres décimaux conservés sans perte.
 	};
 
 	/**
@@ -442,9 +442,9 @@ namespace nkentseu {
 	 *   - digits = 64, digits10 = 19
 	 */
 	template <> struct NkNumericLimits<nk_uint64> {
-			static constexpr nk_bool is_specialized = true;
-			static constexpr nk_bool is_signed = false;
-			static constexpr nk_bool is_integer = true;
+			static constexpr nk_bool is_specialized = true; ///< Les limites de ce type sont définies.
+			static constexpr nk_bool is_signed = false; ///< Le type est non signé.
+			static constexpr nk_bool is_integer = true; ///< Le type est un entier.
 
 			/**
 			 * @brief Valeur minimale représentable : 0.
@@ -470,8 +470,8 @@ namespace nkentseu {
 				return min();
 			}
 
-			static constexpr nk_int32 digits = 64;
-			static constexpr nk_int32 digits10 = 19;
+			static constexpr nk_int32 digits = 64; ///< Bits de valeur.
+			static constexpr nk_int32 digits10 = 19; ///< Chiffres décimaux conservés sans perte.
 	};
 
 	// ====================================================================
@@ -512,9 +512,9 @@ namespace nkentseu {
 	 * @endcode
 	 */
 	template <> struct NkNumericLimits<nk_float32> {
-			static constexpr nk_bool is_specialized = true;
-			static constexpr nk_bool is_signed = true;
-			static constexpr nk_bool is_integer = false;
+			static constexpr nk_bool is_specialized = true; ///< Les limites de ce type sont définies.
+			static constexpr nk_bool is_signed = true; ///< Le type porte un signe.
+			static constexpr nk_bool is_integer = false; ///< Le type n'est pas un entier.
 			static constexpr nk_bool is_exact =
 				false; ///< Les flottants ne représentent pas toutes les valeurs exactement
 
@@ -591,10 +591,10 @@ namespace nkentseu {
 	 *   Mêmes limitations constexpr que nk_float32 pour infinity()/quiet_NaN().
 	 */
 	template <> struct NkNumericLimits<nk_float64> {
-			static constexpr nk_bool is_specialized = true;
-			static constexpr nk_bool is_signed = true;
-			static constexpr nk_bool is_integer = false;
-			static constexpr nk_bool is_exact = false;
+			static constexpr nk_bool is_specialized = true; ///< Les limites de ce type sont définies.
+			static constexpr nk_bool is_signed = true; ///< Le type porte un signe.
+			static constexpr nk_bool is_integer = false; ///< Le type n'est pas un entier.
+			static constexpr nk_bool is_exact = false; ///< Toutes les valeurs ne sont pas représentables exactement.
 
 			/**
 			 * @brief Plus petite valeur normalisée positive : ~2,225074e-308 (2^-1022). Ce n'est PAS la plus négative.
@@ -640,15 +640,15 @@ namespace nkentseu {
 			 */
 			static nk_float64 quiet_NaN() noexcept;
 
-			static constexpr nk_int32 digits = 53;
-			static constexpr nk_int32 digits10 = 15;
-			static constexpr nk_int32 max_digits10 = 17;
+			static constexpr nk_int32 digits = 53; ///< Bits de mantisse, le bit implicite compris.
+			static constexpr nk_int32 digits10 = 15; ///< Chiffres décimaux conservés sans perte.
+			static constexpr nk_int32 max_digits10 = 17; ///< Chiffres à écrire pour relire la même valeur.
 
-			static constexpr nk_int32 radix = 2;
-			static constexpr nk_int32 min_exponent = -1021;
-			static constexpr nk_int32 max_exponent = 1024;
-			static constexpr nk_int32 min_exponent10 = -307;
-			static constexpr nk_int32 max_exponent10 = 308;
+			static constexpr nk_int32 radix = 2;			 ///< Base de représentation (binaire).
+			static constexpr nk_int32 min_exponent = -1021;	 ///< Plus petit exposant binaire d'un nombre normalisé.
+			static constexpr nk_int32 max_exponent = 1024;	 ///< Plus grand exposant binaire d'un nombre fini.
+			static constexpr nk_int32 min_exponent10 = -307; ///< Plus petit exposant décimal normalisé.
+			static constexpr nk_int32 max_exponent10 = 308;	 ///< Plus grand exposant décimal fini.
 	};
 
 	/** @} */ // End of NumericLimitsTemplates

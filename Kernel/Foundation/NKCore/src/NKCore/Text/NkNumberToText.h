@@ -341,10 +341,11 @@ namespace nkentseu {
 		 * décimaux ; aucune allocation.
 		 */
 		struct NkBigUInt {
-				static constexpr uint32 kMaxLimbs = 40u; // 1280 bits > 1024 + 53 + 4
-				uint32 limb[kMaxLimbs];
-				uint32 n; // membres utilises ; n == 0 <=> zero ; limb[n-1] != 0
+				static constexpr uint32 kMaxLimbs = 40u; ///< Nombre de membres : 1280 bits > 1024 + 53 + 4.
+				uint32 limb[kMaxLimbs];					 ///< Les membres en base 2^32, poids faible d'abord.
+				uint32 n; ///< Membres utilisés ; n == 0 équivaut à zéro ; limb[n-1] != 0.
 
+				/** @brief Construit la valeur zéro. */
 				NkBigUInt() : n(0u) {
 					for (uint32 i = 0u; i < kMaxLimbs; ++i)
 						limb[i] = 0u;
@@ -581,10 +582,10 @@ namespace nkentseu {
 		 *        ceux de la partie fractionnaire, produits un par un à la demande.
 		 */
 		struct NkDecimalExpansion {
-				char intDigits[kMaxIntDigits + 8u];
+				char intDigits[kMaxIntDigits + 8u]; ///< Chiffres ASCII de la partie entière, poids fort d'abord.
 				uint32 intCount = 0u; ///< 0 <=> partie entiere nulle
 				NkBigUInt frac;		  ///< partie fractionnaire = frac / 2^k
-				unsigned k = 0u;
+				unsigned k = 0u;	  ///< Exposant du dénominateur 2^k de la partie fractionnaire.
 
 				/**
 				 * @brief Prépare le développement de la valeur mant * 2^exp2 (voir NkDecompose).

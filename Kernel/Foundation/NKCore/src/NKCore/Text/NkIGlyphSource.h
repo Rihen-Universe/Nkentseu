@@ -74,6 +74,7 @@ namespace nkentseu {
 	 */
 	class NkIGlyphSink {
 		public:
+			/** @brief Destructeur virtuel : un récepteur peut être détruit par son interface. */
 			virtual ~NkIGlyphSink() = default;
 
 			/**
@@ -130,6 +131,7 @@ namespace nkentseu {
 	 */
 	class NkIGlyphSource {
 		public:
+			/** @brief Destructeur virtuel : une source peut être détruite par son interface. */
 			virtual ~NkIGlyphSource() = default;
 
 			/**

@@ -16,7 +16,7 @@ namespace nkentseu {
 
 	namespace traits {
 
-		// Header-only traits. This translation unit is kept for project consistency.
+		// Tous les traits sont en en-tête : cette unité est gardée pour que le module ait la même forme que les autres.
 
 	} // namespace traits
 

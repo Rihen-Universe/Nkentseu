@@ -186,7 +186,9 @@ namespace nkentseu {
 			constexpr explicit NkAtomic(T value) NKENTSEU_NOEXCEPT : mValue(value) {
 			}
 
-			// Suppression des opérations de copie pour éviter les copies non-atomiques
+			/**
+			 * @brief Interdit : construire un atomique par copie ne serait pas une opération atomique.
+			 */
 			NkAtomic(const NkAtomic &) = delete;
 
 			/**
@@ -1017,7 +1019,9 @@ namespace nkentseu {
 				mLock.Unlock();
 			}
 
-			// Suppression des opérations de copie et déplacement
+			/**
+			 * @brief Interdit : un garde copié rendrait le même verrou deux fois ; il ne se déplace pas non plus.
+			 */
 			NkScopedSpinLock(const NkScopedSpinLock &) = delete;
 
 			/**

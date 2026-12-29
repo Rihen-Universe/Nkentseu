@@ -177,12 +177,12 @@ namespace nkentseu {
 
 		// Cas de base : index 0 → premier type
 		template <typename T, typename... Rest> struct NkTypeAt<0u, T, Rest...> {
-				using type = T;
+				using type = T; ///< Le type d'indice 0 : la tête du pack.
 		};
 
 		// Récursion : décrémenter l'index et avancer dans le pack
 		template <nk_size Index, typename T, typename... Rest> struct NkTypeAt<Index, T, Rest...> {
-				using type = typename NkTypeAt<Index - 1u, Rest...>::type;
+				using type = typename NkTypeAt<Index - 1u, Rest...>::type; ///< Le type trouvé plus loin dans le pack.
 		};
 
 		/**
@@ -274,9 +274,9 @@ namespace nkentseu {
 	 * @endcode
 	 */
 	/**
-	 * @brief @{
+	 * @brief Union typée : contient au plus une valeur, d'un des types Ts, dans son propre stockage.
+	 * @tparam Ts Les types admis (au moins un).
 	 */
-
 	template <typename... Ts> class NkVariant {
 			// Vérification compile-time : au moins un type requis
 			static_assert(sizeof...(Ts) > 0u, "NkVariant requires at least one type");

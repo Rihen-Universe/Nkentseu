@@ -247,7 +247,7 @@ namespace nkentseu {
 		 * @ingroup ConditionalTraits
 		 */
 		template <typename T> struct NkEnableIf<true, T> {
-				using type = T;
+				using type = T; ///< Le type activé ; absent quand la condition est fausse, ce qui écarte la surcharge.
 		};
 
 		/**
@@ -283,7 +283,7 @@ namespace nkentseu {
 		 * @ingroup ConditionalTraits
 		 */
 		template <typename T, typename F> struct NkConditional<false, T, F> {
-				using type = F;
+				using type = F; ///< La branche retenue quand la condition est fausse.
 		};
 
 		/**
@@ -363,7 +363,7 @@ namespace nkentseu {
 		 * @ingroup ModificationTraits
 		 */
 		template <typename T> struct NkRemoveConst<const T> {
-				using type = T;
+				using type = T; ///< Le type sans son const.
 		};
 
 		/**
@@ -391,7 +391,7 @@ namespace nkentseu {
 		 * @ingroup ModificationTraits
 		 */
 		template <typename T> struct NkRemoveVolatile<volatile T> {
-				using type = T;
+				using type = T; ///< Le type sans son volatile.
 		};
 
 		/**
@@ -439,7 +439,7 @@ namespace nkentseu {
 		 * @ingroup ModificationTraits
 		 */
 		template <typename T> struct NkRemoveReference<T &> {
-				using type = T;
+				using type = T; ///< Le type référencé par la référence lvalue.
 		};
 
 		/**
@@ -447,7 +447,7 @@ namespace nkentseu {
 		 * @ingroup ModificationTraits
 		 */
 		template <typename T> struct NkRemoveReference<T &&> {
-				using type = T;
+				using type = T; ///< Le type référencé par la référence rvalue.
 		};
 
 		/**
@@ -472,19 +472,19 @@ namespace nkentseu {
 
 		// Spécialisations pour void (ne peuvent pas avoir de référence)
 		template <> struct NkAddLValueReference<void> {
-				using type = void;
+				using type = void; ///< void, inchangé.
 		};
 
 		template <> struct NkAddLValueReference<const void> {
-				using type = const void;
+				using type = const void; ///< const void, inchangé.
 		};
 
 		template <> struct NkAddLValueReference<volatile void> {
-				using type = volatile void;
+				using type = volatile void; ///< volatile void, inchangé.
 		};
 
 		template <> struct NkAddLValueReference<const volatile void> {
-				using type = const volatile void;
+				using type = const volatile void; ///< const volatile void, inchangé.
 		};
 
 		/**
@@ -509,19 +509,19 @@ namespace nkentseu {
 
 		// Spécialisations pour void
 		template <> struct NkAddRValueReference<void> {
-				using type = void;
+				using type = void; ///< void, inchangé.
 		};
 
 		template <> struct NkAddRValueReference<const void> {
-				using type = const void;
+				using type = const void; ///< const void, inchangé.
 		};
 
 		template <> struct NkAddRValueReference<volatile void> {
-				using type = volatile void;
+				using type = volatile void; ///< volatile void, inchangé.
 		};
 
 		template <> struct NkAddRValueReference<const volatile void> {
-				using type = const volatile void;
+				using type = const volatile void; ///< const volatile void, inchangé.
 		};
 
 		/**
@@ -546,19 +546,19 @@ namespace nkentseu {
 
 		// Spécialisations pour différents types de pointeurs
 		template <typename T> struct NkRemovePointer<T *> {
-				using type = T;
+				using type = T; ///< Le type pointé.
 		};
 
 		template <typename T> struct NkRemovePointer<T *const> {
-				using type = T;
+				using type = T; ///< Le type pointé (le pointeur était const).
 		};
 
 		template <typename T> struct NkRemovePointer<T *volatile> {
-				using type = T;
+				using type = T; ///< Le type pointé (le pointeur était volatile).
 		};
 
 		template <typename T> struct NkRemovePointer<T *const volatile> {
-				using type = T;
+				using type = T; ///< Le type pointé (le pointeur était const volatile).
 		};
 
 		/**
@@ -582,11 +582,11 @@ namespace nkentseu {
 		};
 
 		template <typename T> struct NkRemoveExtent<T[]> {
-				using type = T;
+				using type = T; ///< Le type d'un élément (tableau sans taille).
 		};
 
 		template <typename T, nk_size N> struct NkRemoveExtent<T[N]> {
-				using type = T;
+				using type = T; ///< Le type d'un élément (tableau de taille N).
 		};
 
 		/**
@@ -998,22 +998,31 @@ namespace nkentseu {
 		 * @tparam T Type à vérifier
 		 * @ingroup CompositionTraits
 		 *
-		 * Utilise std::is_function_v comme fallback fiable.
+		 * Détection par spécialisations partielles, sans bibliothèque standard.
+		 *
+		 * @note Seules les signatures sans qualificateur sont reconnues : une signature const, volatile, & ou noexcept
+		 * répond faux.
 		 */
 		template <typename T> struct NkIsFunction : NkFalseType {};
 
+		/** @brief Spécialisation pour une fonction à nombre fixe de paramètres. */
 		template <typename Ret, typename... Args> struct NkIsFunction<Ret(Args...)> : NkTrueType {};
 
+		/** @brief Spécialisation pour une fonction variadique à la C. */
 		template <typename Ret, typename... Args> struct NkIsFunction<Ret(Args..., ...)> : NkTrueType {};
 #else
 		// Dernier recours, pré-C++11 : faux pour tout le monde. Conservé tel quel
 		// pour ne pas prétendre corriger un cas qu'on ne peut pas éprouver.
+		/** @brief Repli sans intrinsèque : faux pour tout type. */
 		template <typename T> struct NkIsEnum : NkFalseType {};
 
+		/** @brief Repli sans intrinsèque : faux pour tout type. */
 		template <typename T> struct NkIsClass : NkFalseType {};
 
+		/** @brief Repli sans intrinsèque : faux pour tout type. */
 		template <typename T> struct NkIsUnion : NkFalseType {};
 
+		/** @brief Repli sans intrinsèque : faux pour tout type. */
 		template <typename T> struct NkIsFunction : NkFalseType {};
 #endif
 
@@ -1200,7 +1209,7 @@ namespace nkentseu {
 		/**
 		 * @brief Le type de NkDeclval<T>() (T&&, ou T& pour une référence lvalue) : raccourci pour decltype.
 		 */
-		template <typename T> using NkDeclVal = decltype(NkDeclval<T>()); // ou bien garder l'ancienne fonction ?
+		template <typename T> using NkDeclVal = decltype(NkDeclval<T>()); // Type de NkDeclval<T>().
 
 /**
  * @brief Macro pour decltype
@@ -1215,8 +1224,10 @@ namespace nkentseu {
 /** @brief Alias de compatibilité (déprécié) — préférer NK_DECL_TYPE */
 #define NkDeclType(...) NK_DECL_TYPE(__VA_ARGS__)
 
+		/** @brief Vrai si T possède une méthode Size() appelable sans argument. */
 		template <typename T, typename = void> struct NkHasSize : NkFalseType {};
 
+		/** @brief Spécialisation retenue quand l'appel T().Size() est bien formé (SFINAE). */
 		template <typename T> struct NkHasSize<T, NkVoidT<NK_DECL_TYPE(NkDeclval<T>().Size())>> : NkTrueType {};
 
 // ============================================================
@@ -1439,7 +1450,7 @@ namespace nkentseu {
 #if NK_HAS_INTRINSIC(__is_base_of)
 		template <typename Base, typename Derived> struct NkIsBaseOf : NkBoolConstant<__is_base_of(Base, Derived)> {};
 #else
-		// Faux pour tout : à défaut de savoir, on ne prétend pas.
+		/** @brief Repli sans intrinsèque : faux pour tout, à défaut de savoir on ne prétend pas. */
 		template <typename Base, typename Derived> struct NkIsBaseOf : NkFalseType {};
 #endif
 
@@ -1530,27 +1541,35 @@ namespace nkentseu {
 		 * distingue.
 		 */
 		namespace detail {
+			/** @brief Description d'un type vis-à-vis des pointeurs de membre (cas général : ce n'en est pas un). */
 			template <typename T> struct NkMemberPointerDesc {
-					static constexpr bool isMember = false;
-					static constexpr bool isFunction = false;
+					static constexpr bool isMember = false;   ///< Vrai si T est un pointeur de membre.
+					static constexpr bool isFunction = false; ///< Vrai si le membre pointé est une fonction.
 			};
 
+			/** @brief Spécialisation pour un pointeur de membre `M C::*`. */
 			template <typename M, typename C> struct NkMemberPointerDesc<M C::*> {
-					static constexpr bool isMember = true;
+					static constexpr bool isMember = true; ///< T est un pointeur de membre.
+					/// @brief Vrai si M est un type de fonction : lui seul reste inchangé quand on lui ajoute const ou
+					/// volatile.
 					static constexpr bool isFunction = NkIsSame<const M, M>::value && NkIsSame<volatile M, M>::value;
 			};
 		} // namespace detail
 
+		/** @brief Vrai si T est un pointeur de fonction membre. */
 		template <typename T>
 		struct NkIsMemberFunctionPointer : NkBoolConstant<detail::NkMemberPointerDesc<NkRemoveCV_t<T>>::isMember &&
 														  detail::NkMemberPointerDesc<NkRemoveCV_t<T>>::isFunction> {};
 
+		/** @brief Valeur constexpr de NkIsMemberFunctionPointer. */
 		template <typename T> inline constexpr bool NkIsMemberFunctionPointer_v = NkIsMemberFunctionPointer<T>::value;
 
+		/** @brief Vrai si T est un pointeur de donnée membre. */
 		template <typename T>
 		struct NkIsMemberObjectPointer : NkBoolConstant<detail::NkMemberPointerDesc<NkRemoveCV_t<T>>::isMember &&
 														!detail::NkMemberPointerDesc<NkRemoveCV_t<T>>::isFunction> {};
 
+		/** @brief Valeur constexpr de NkIsMemberObjectPointer. */
 		template <typename T> inline constexpr bool NkIsMemberObjectPointer_v = NkIsMemberObjectPointer<T>::value;
 
 		/**
@@ -1565,7 +1584,7 @@ namespace nkentseu {
 #if NK_HAS_INTRINSIC(__is_trivially_copyable)
 		template <typename T> struct NkIsTriviallyCopyable : NkBoolConstant<__is_trivially_copyable(T)> {};
 #else
-		// Approximation : une structure simple serait déclarée non copiable trivialement.
+		/** @brief Repli approché : une structure simple serait déclarée non copiable trivialement. */
 		template <typename T> struct NkIsTriviallyCopyable : NkBoolConstant<NkIsArithmetic_v<T> || NkIsPointer_v<T>> {};
 #endif
 
@@ -1583,7 +1602,7 @@ namespace nkentseu {
 		 * @tparam T Type à vérifier
 		 * @ingroup ConstructibilityTraits
 		 *
-		 * Retourne true si T peut être construit par copie (arithmétique ou pointeur).
+		 * Retourne true si T se construit depuis un const T& (intrinsèque __is_constructible).
 		 */
 		template <typename T> struct NkIsCopyConstructible : NkBoolConstant<__is_constructible(T, const T &)> {};
 
@@ -1594,6 +1613,7 @@ namespace nkentseu {
 		 */
 		template <typename T, typename = void> struct NkIsCopyConstructibleImpl : NkFalseType {};
 
+		/** @brief Spécialisation retenue quand la copie de T est bien formée. */
 		template <typename T>
 		struct NkIsCopyConstructibleImpl<T, NkVoidT<decltype(T(NkDeclval<const T &>()))>> : NkTrueType {};
 
@@ -1617,6 +1637,7 @@ namespace nkentseu {
 #if NK_HAS_INTRINSIC(__is_constructible)
 		template <typename T> struct NkIsMoveConstructible : NkBoolConstant<__is_constructible(T, T &&)> {};
 #else
+		/** @brief Repli approché sur la constructibilité par copie. */
 		template <typename T> struct NkIsMoveConstructible : NkIsCopyConstructible<T> {};
 #endif
 
@@ -1658,13 +1679,13 @@ namespace nkentseu {
 #if NK_HAS_INTRINSIC(__is_trivially_destructible)
 		template <typename T> inline constexpr bool NkIsTriviallyDestructible = __is_trivially_destructible(T);
 #elif defined(__GNUC__)
-		// g++ avant la 13 n'a pas `__is_trivially_destructible` : sa primitive
-		// `__has_trivial_destructor` répond juste pour les classes et les scalaires.
+		/// @brief Repli pour g++ avant la 13, qui n'a pas `__is_trivially_destructible` : sa primitive
+		/// `__has_trivial_destructor` répond juste pour les classes et les scalaires.
 		template <typename T> inline constexpr bool NkIsTriviallyDestructible = __has_trivial_destructor(T);
 #else
-		// **Faux, et dangereux.** Répondre « oui » pour tout type fait sauter les
-		// destructeurs à qui s'y fie. Conservé faute de mieux pour un compilateur
-		// sans aucune primitive ; aucune de nos chaînes n'arrive ici.
+		/// @brief Repli sans primitive : répond toujours vrai.
+		/// @note **Faux, et dangereux.** Répondre « oui » pour tout type fait sauter les destructeurs à qui s'y fie.
+		/// Conservé faute de mieux pour un compilateur sans aucune primitive ; aucune de nos chaînes n'arrive ici.
 		template <typename T> inline constexpr bool NkIsTriviallyDestructible = true;
 #endif
 
@@ -1679,6 +1700,7 @@ namespace nkentseu {
 #if NK_HAS_INTRINSIC(__is_trivially_constructible)
 		template <typename T> inline constexpr bool NkIsTriviallyConstructible_v = __is_trivially_constructible(T);
 #else
+		/** @brief Repli sans intrinsèque : répond toujours vrai, à ne pas croire. */
 		template <typename T> inline constexpr bool NkIsTriviallyConstructible_v = true;
 #endif
 
@@ -1698,9 +1720,9 @@ namespace nkentseu {
 #if NK_HAS_INTRINSIC(__is_constructible)
 		template <typename T> struct NkIsDefaultConstructible : NkBoolConstant<__is_constructible(T)> {};
 #else
-		// Approximation : « trivialement constructible » implique « constructible »,
-		// mais l'inverse est faux — un type avec constructeur par défaut écrit à la
-		// main serait déclaré non constructible.
+		/// @brief Repli approché sur la constructibilité triviale.
+		/// @note « Trivialement constructible » implique « constructible », mais l'inverse est faux : un type avec
+		/// constructeur par défaut écrit à la main serait déclaré non constructible.
 		template <typename T> struct NkIsDefaultConstructible : NkIsTriviallyConstructible<T> {};
 #endif
 
@@ -1724,8 +1746,8 @@ namespace nkentseu {
 #if NK_HAS_INTRINSIC(__is_assignable)
 		template <typename T, typename U> struct NkIsAssignable : NkBoolConstant<__is_assignable(T, U)> {};
 #else
-		// Approximation : arithmétiques et pointeurs seulement. Toute classe
-		// assignable serait déclarée non assignable.
+		/// @brief Repli approché : arithmétiques et pointeurs seulement.
+		/// @note Toute classe assignable serait déclarée non assignable.
 		template <typename T, typename U>
 		struct NkIsAssignable
 			: NkBoolConstant<(NkIsArithmetic_v<T> && NkIsArithmetic_v<U>) || (NkIsPointer_v<T> && NkIsPointer_v<U>)> {};
@@ -1771,8 +1793,7 @@ namespace nkentseu {
 #if NK_HAS_INTRINSIC(__is_standard_layout)
 		template <typename T> struct NkIsStandardLayout : NkBoolConstant<__is_standard_layout(T)> {};
 #else
-		// Approximation : une structure de disposition standard serait déclarée
-		// non standard.
+		/// @brief Repli approché : une structure de disposition standard serait déclarée non standard.
 		template <typename T>
 		struct NkIsStandardLayout : NkBoolConstant<NkIsArithmetic_v<T> || NkIsPointer_v<T> || NkIsEnum_v<T>> {};
 #endif
@@ -1809,7 +1830,7 @@ namespace nkentseu {
 		 * @tparam T Type à mesurer
 		 * @ingroup ExtendedTraits
 		 *
-		 * Retourne la taille en bits (sizeof * 8) pour les types arithmétiques.
+		 * Retourne la taille en bits (sizeof * 8) de tout type complet, remplissage compris.
 		 */
 		template <typename T> struct NkBitSize : NkIntegralConstant<size_t, sizeof(T) * 8> {};
 
@@ -1832,8 +1853,9 @@ namespace nkentseu {
 #if NK_HAS_INTRINSIC(__is_empty)
 		template <typename T> struct NkIsEmpty : NkBoolConstant<__is_empty(T)> {};
 #else
-		// **Faux** : `struct { char c; }` mesure un octet sans être vide. Conservé
-		// faute de mieux, mais c'est un piège et il est écrit.
+		/// @brief Repli sur la taille : vrai si T mesure un octet.
+		/// @note **Faux** : `struct { char c; }` mesure un octet sans être vide. Conservé faute de mieux, mais c'est un
+		/// piège et il est écrit.
 		template <typename T> struct NkIsEmpty : NkBoolConstant<sizeof(T) == 1> {};
 #endif
 
@@ -1856,6 +1878,7 @@ namespace nkentseu {
 #if NK_HAS_INTRINSIC(__is_polymorphic)
 		template <typename T> struct NkIsPolymorphic : NkBoolConstant<__is_polymorphic(T)> {};
 #else
+		/** @brief Repli sans intrinsèque : faux pour tout type. */
 		template <typename T> struct NkIsPolymorphic : NkFalseType {};
 #endif
 

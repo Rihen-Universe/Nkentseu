@@ -353,16 +353,19 @@ static nkentseu::nk_uint32 NK_CLZ64(nkentseu::nk_uint64 x) {
 #define NK_BYTESWAP64(x) __builtin_bswap64(static_cast<nkentseu::nk_uint64>(x))
 #else
 // Implémentations manuelles fallback (portables mais moins optimales)
+/** @brief Repli portable : inverse les 2 octets de x. */
 NKENTSEU_FORCE_INLINE
 static nkentseu::nk_uint16 NK_BYTESWAP16(nkentseu::nk_uint16 x) {
 	return static_cast<nkentseu::nk_uint16>((x << 8) | (x >> 8));
 }
 
+/** @brief Repli portable : inverse les 4 octets de x. */
 NKENTSEU_FORCE_INLINE
 static nkentseu::nk_uint32 NK_BYTESWAP32(nkentseu::nk_uint32 x) {
 	return ((x << 24) | ((x << 8) & 0x00FF0000u) | ((x >> 8) & 0x0000FF00u) | (x >> 24));
 }
 
+/** @brief Repli portable : inverse les 8 octets de x (mots de 32, puis de 16, puis de 8 bits). */
 NKENTSEU_FORCE_INLINE
 static nkentseu::nk_uint64 NK_BYTESWAP64(nkentseu::nk_uint64 x) {
 	x = ((x << 32) | (x >> 32));

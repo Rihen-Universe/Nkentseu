@@ -47,7 +47,7 @@
 /** @brief Convertit un booléen en chaîne "True"/"False". */
 #define NK_STR_BOOL(b) ((b) ? "True" : "False")
 
-// NK_CLAMP is provided by NkMacros.h
+// NK_CLAMP est fourni par NkMacros.h.
 
 /** @brief Nombre d'éléments d'un tableau statique. @warning Tableaux statiques uniquement. */
 #define NK_ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))
@@ -99,8 +99,11 @@
 
 namespace nkentseu {
 
+	/** @brief Les huit bits d'un octet, tous à 1. */
 	constexpr nk_uint8 NKENTSEU_BIT_MASK_8 = 0xFF;
+	/** @brief Les 32 bits d'un mot, tous à 1. */
 	constexpr nk_uint32 NKENTSEU_BIT_MASK_32 = 0xFFFFFFFFu;
+	/** @brief Décalage qui convertit des octets en bits et inversement (2 puissance 3 = 8). */
 	constexpr nk_uint8 NKENTSEU_BIT_SHIFT = 3;
 
 } // namespace nkentseu
@@ -110,13 +113,24 @@ namespace nkentseu {
 // @{
 // ============================================================
 
+/**
+ * @brief x ramené dans la plage d'un entier non signé de 8 bits (le résultat garde le type de l'expression).
+ * @warning Les NK_SAFE_CAST_TO_* évaluent x plusieurs fois : pas d'effet de bord dans l'argument.
+ */
 #define NK_SAFE_CAST_TO_U8(x) NK_CLAMP((x), 0, NKENTSEU_MAX_UINT8)
+/** @brief x ramené dans la plage d'un entier non signé de 16 bits. */
 #define NK_SAFE_CAST_TO_U16(x) NK_CLAMP((x), 0, NKENTSEU_MAX_UINT16)
+/** @brief x ramené dans la plage d'un entier non signé de 32 bits. */
 #define NK_SAFE_CAST_TO_U32(x) NK_CLAMP((x), 0, NKENTSEU_MAX_UINT32)
+/** @brief x ramené dans la plage d'un entier non signé de 64 bits. */
 #define NK_SAFE_CAST_TO_U64(x) NK_CLAMP((x), 0, NKENTSEU_MAX_UINT64)
+/** @brief x ramené dans la plage d'un entier signé de 8 bits. */
 #define NK_SAFE_CAST_TO_I8(x) NK_CLAMP((x), NKENTSEU_MIN_INT8, NKENTSEU_MAX_INT8)
+/** @brief x ramené dans la plage d'un entier signé de 16 bits. */
 #define NK_SAFE_CAST_TO_I16(x) NK_CLAMP((x), NKENTSEU_MIN_INT16, NKENTSEU_MAX_INT16)
+/** @brief x ramené dans la plage d'un entier signé de 32 bits. */
 #define NK_SAFE_CAST_TO_I32(x) NK_CLAMP((x), NKENTSEU_MIN_INT32, NKENTSEU_MAX_INT32)
+/** @brief x ramené dans la plage d'un entier signé de 64 bits. */
 #define NK_SAFE_CAST_TO_I64(x) NK_CLAMP((x), NKENTSEU_MIN_INT64, NKENTSEU_MAX_INT64)
 
 /** @} */
@@ -126,7 +140,11 @@ namespace nkentseu {
 // @{
 // ============================================================
 
-/** @brief Sélectionne le préfixe de littéral selon le type CharT. */
+/**
+ * @brief Sélectionne le préfixe de littéral selon le type CharT.
+ * @warning Inutilisable en l'état : les branches du « ?: » sont de types différents, donc tout appel de NK_LITERAL ou
+ *          des NK_CONST_* échoue à la compilation.
+ */
 #define NK_LITERAL(CharT, str)                                                                                         \
 	(nkentseu::traits::NkIsSame<CharT, nkentseu::nk_char>::value	 ? str                                             \
 	 : nkentseu::traits::NkIsSame<CharT, nkentseu::nk_char8>::value	 ? u8##str                                         \
@@ -135,11 +153,17 @@ namespace nkentseu {
 	 : nkentseu::traits::NkIsSame<CharT, nkentseu::nk_wchar>::value	 ? L##str                                          \
 																	 : str)
 
+/** @brief NK_LITERAL pour le type donné. */
 #define NK_CONST_CHAR(type, str) NK_LITERAL(type, str)
+/** @brief NK_LITERAL pour nk_char8 (préfixe u8). */
 #define NK_CONST_CHAR8(str) NK_LITERAL(nkentseu::nk_char8, str)
+/** @brief NK_LITERAL pour nk_char16 (préfixe u). */
 #define NK_CONST_CHAR16(str) NK_LITERAL(nkentseu::nk_char16, str)
+/** @brief NK_LITERAL pour nk_char32 (préfixe U). */
 #define NK_CONST_CHAR32(str) NK_LITERAL(nkentseu::nk_char32, str)
+/** @brief NK_LITERAL pour nk_wchar (préfixe L). */
 #define NK_CONST_WCHAR(str) NK_LITERAL(nkentseu::nk_wchar, str)
+/** @brief NK_LITERAL pour nk_char (sans préfixe). */
 #define NK_CONST_NK_CHAR(str) NK_LITERAL(nkentseu::nk_char, str)
 
 /** @} */
@@ -421,6 +445,10 @@ namespace nkentseu {
 
 namespace nkentseu {
 
+/**
+ * @brief Assertion de compilation nommée : le message affiché commence par `name`.
+ * @note N'est définie que si NKENTSEU_HAS_STATIC_ASSERT l'est.
+ */
 #if defined(__cplusplus) && __cplusplus >= 201103L
 #define NK_STATIC_ASSERT(name, cond, msg) static_assert((cond), #name ": " msg)
 #else
