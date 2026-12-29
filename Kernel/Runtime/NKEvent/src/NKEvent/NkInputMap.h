@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkInputMap.h
 // =============================================================================
@@ -51,8 +52,9 @@
 //     // chaque evenement : carte.Read(ev) ; chaque image : carte.Update(dt, &manettes)
 //     if (carte.WasPressed(sauter)) { ... }
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -81,8 +83,8 @@ namespace nkentseu {
 
 	enum class NkInputValueType : uint8 {
 		NK_InputValueType_Button = 0, ///< 0..1 : sauter, tirer
-		NK_InputValueType_Axis_1D,	 ///< -1..1 : avancer, tourner
-		NK_InputValueType_Axis_2D		 ///< vecteur de longueur <= 1 : se deplacer, viser
+		NK_InputValueType_Axis_1D,	  ///< -1..1 : avancer, tourner
+		NK_InputValueType_Axis_2D	  ///< vecteur de longueur <= 1 : se deplacer, viser
 	};
 
 	using NkInputActionId = int32;
@@ -95,26 +97,26 @@ namespace nkentseu {
 
 	enum class NkInputSourceKind : uint8 {
 		NK_InputSourceKind_None = 0,
-		NK_InputSourceKind_Code,			///< un NkInputCode (touche, souris, molette, bouton ou axe de manette)
-		NK_InputSourceKind_Composite,		///< 2 codes (+, -) -> 1D ; 4 codes (droite, gauche, haut, bas) -> 2D
-		NK_InputSourceKind_Stick,			///< un stick entier de la manette -> 2D (haut = +)
-		NK_InputSourceKind_Mouse_Delta,	///< deplacement de la souris cette image, en pixels (bas = +)
+		NK_InputSourceKind_Code,		  ///< un NkInputCode (touche, souris, molette, bouton ou axe de manette)
+		NK_InputSourceKind_Composite,	  ///< 2 codes (+, -) -> 1D ; 4 codes (droite, gauche, haut, bas) -> 2D
+		NK_InputSourceKind_Stick,		  ///< un stick entier de la manette -> 2D (haut = +)
+		NK_InputSourceKind_Mouse_Delta,	  ///< deplacement de la souris cette image, en pixels (bas = +)
 		NK_InputSourceKind_Screen_Button, ///< un doigt dans la zone -> 1
-		NK_InputSourceKind_Screen_Stick,	///< joystick virtuel flottant -> 2D (haut = +)
-		NK_InputSourceKind_Gesture		///< un geste de NkGestureRecognizer
+		NK_InputSourceKind_Screen_Stick,  ///< joystick virtuel flottant -> 2D (haut = +)
+		NK_InputSourceKind_Gesture		  ///< un geste de NkGestureRecognizer
 	};
 
 	enum class NkInputGesture : uint8 {
-		NK_InputGesture_Tap = 0,	 ///< une impulsion par tape simple
+		NK_InputGesture_Tap = 0,	///< une impulsion par tape simple
 		NK_InputGesture_Double_Tap, ///< une impulsion par double tape
 		NK_InputGesture_Long_Press,
 		NK_InputGesture_Swipe_Left,
 		NK_InputGesture_Swipe_Right,
 		NK_InputGesture_Swipe_Up,
 		NK_InputGesture_Swipe_Down,
-		NK_InputGesture_Pinch,	 ///< 1D : somme des variations d'echelle de l'image (>0 = ecarter)
+		NK_InputGesture_Pinch,	///< 1D : somme des variations d'echelle de l'image (>0 = ecarter)
 		NK_InputGesture_Rotate, ///< 1D : somme des variations d'angle de l'image, en degres
-		NK_InputGesture_Pan,	 ///< 2D : deplacement du centroide de l'image, en pixels
+		NK_InputGesture_Pan,	///< 2D : deplacement du centroide de l'image, en pixels
 		NK_InputGesture_Count
 	};
 
@@ -125,18 +127,18 @@ namespace nkentseu {
 	};
 
 	enum class NkInputTriggerKind : uint8 {
-		NK_InputTriggerKind_Down = 0,	 ///< la valeur passe tant qu'elle existe (defaut)
-		NK_InputTriggerKind_Pressed,	 ///< une image, a l'enfoncement
-		NK_InputTriggerKind_Released,	 ///< une image, au relachement
-		NK_InputTriggerKind_Hold,		 ///< passe une fois tenu `time` secondes
-		NK_InputTriggerKind_Tap,		 ///< une image, au relachement, si tenu moins de `time` s
-		NK_InputTriggerKind_Double_Tap	 ///< une image, au second enfoncement en moins de `time` s
+		NK_InputTriggerKind_Down = 0,  ///< la valeur passe tant qu'elle existe (defaut)
+		NK_InputTriggerKind_Pressed,   ///< une image, a l'enfoncement
+		NK_InputTriggerKind_Released,  ///< une image, au relachement
+		NK_InputTriggerKind_Hold,	   ///< passe une fois tenu `time` secondes
+		NK_InputTriggerKind_Tap,	   ///< une image, au relachement, si tenu moins de `time` s
+		NK_InputTriggerKind_Double_Tap ///< une image, au second enfoncement en moins de `time` s
 	};
 
 	enum class NkInputPhase : uint8 {
 		NK_InputPhase_Started = 0, ///< l'action vient de passer son seuil
-		NK_InputPhase_Ongoing,	  ///< elle le tient (chaque image)
-		NK_InputPhase_Completed	  ///< elle vient de le perdre
+		NK_InputPhase_Ongoing,	   ///< elle le tient (chaque image)
+		NK_InputPhase_Completed	   ///< elle vient de le perdre
 	};
 
 	/// Ce qu'une liaison fait a la valeur brute, dans cet ordre : zone morte,
@@ -149,8 +151,8 @@ namespace nkentseu {
 			float32 scaleY = 1.f;
 			bool invertX = false;
 			bool invertY = false;
-			bool swapXY = false;   ///< un axe 1D vers le Y d'une action 2D, ou l'inverse
-			float32 curve = 1.f;   ///< exposant de la reponse : 2 = doux au centre
+			bool swapXY = false;	 ///< un axe 1D vers le Y d'une action 2D, ou l'inverse
+			float32 curve = 1.f;	 ///< exposant de la reponse : 2 = doux au centre
 			float32 smoothing = 0.f; ///< constante de temps en secondes, 0 = instantane
 	};
 
@@ -227,6 +229,7 @@ namespace nkentseu {
 			/// Rend l'indice de la liaison.
 			int32 Add(const NkInputBinding &binding);
 			bool Remove(int32 index) noexcept;
+
 			int32 Count() const noexcept {
 				return static_cast<int32>(bindings.Size());
 			}
@@ -293,17 +296,23 @@ namespace nkentseu {
 
 			// --- Peripheriques de CE joueur -----------------------------------------
 			void SetGamepad(int32 index) noexcept; ///< 0..7, NK_INPUT_NO_GAMEPAD, NK_INPUT_ANY_GAMEPAD
+
 			int32 GetGamepad() const noexcept {
 				return mGamepad;
 			}
+
 			void SetAcceptKeyboardMouse(bool accept) noexcept;
+
 			bool AcceptsKeyboardMouse() const noexcept {
 				return mAcceptKeyboardMouse;
 			}
+
 			void SetAcceptTouch(bool accept) noexcept;
+
 			bool AcceptsTouch() const noexcept {
 				return mAcceptTouch;
 			}
+
 			/// La surface des zones d'ecran, en PIXELS CLIENT. Sans surface, zones
 			/// et joysticks sont inertes.
 			void SetScreenSurface(float32 x, float32 y, float32 w, float32 h) noexcept;
@@ -348,14 +357,18 @@ namespace nkentseu {
 			/// liaison (ou la PARTIE `part` d'un composite). Echap annule si
 			/// `escapeCancels`. false si la liaison n'a pas de code a remplacer.
 			bool BeginRebind(int32 context, int32 binding, int32 part = -1, bool escapeCancels = true) noexcept;
+
 			bool IsRebinding() const noexcept {
 				return mRebind.active;
 			}
+
 			void CancelRebind() noexcept;
+
 			/// Vrai si la derniere capture a abouti (et pas annulee).
 			bool LastRebindSucceeded() const noexcept {
 				return mRebind.succeeded;
 			}
+
 			const NkInputCode &LastRebindCode() const noexcept {
 				return mRebind.result;
 			}
@@ -377,6 +390,7 @@ namespace nkentseu {
 					char name[32] = {};
 					NkInputValueType type = NkInputValueType::NK_InputValueType_Button;
 			};
+
 			struct NkBindingState {
 					bool wasActive = false;
 					float32 heldTime = 0.f;
@@ -386,6 +400,7 @@ namespace nkentseu {
 					float32 lastX = 0.f;
 					float32 lastY = 0.f;
 			};
+
 			struct NkFinger {
 					uint64 id = 0;
 					bool active = false;
@@ -396,12 +411,14 @@ namespace nkentseu {
 					int32 stickContext = -1; ///< joystick qui l'a capture (contexte, liaison)
 					int32 stickBinding = -1;
 			};
+
 			struct NkCallbackEntry {
 					uint32 token = 0;
 					NkInputActionId action = NK_INPUT_ACTION_INVALID;
 					NkInputPhase phase = NkInputPhase::NK_InputPhase_Started;
 					NkInputCallback callback;
 			};
+
 			struct NkRebindState {
 					bool active = false;
 					bool succeeded = false;
@@ -411,6 +428,7 @@ namespace nkentseu {
 					int32 part = -1;
 					NkInputCode result;
 			};
+
 			/// Une entree reservee par un contexte qui consomme (cle interne).
 			struct NkReservedKey {
 					uint8 kind = 0;
@@ -424,7 +442,7 @@ namespace nkentseu {
 			bool PadButton(NkGamepadButton button, const NkGamepadSystem *pads) const noexcept;
 			bool ChordHeld(const NkInputBinding &b, const NkGamepadSystem *pads) const noexcept;
 			static math::NkVec2f ApplyModifiers(const NkInputModifiers &m, math::NkVec2f v, bool radialPair,
-												 NkBindingState &state, float32 dt) noexcept;
+												NkBindingState &state, float32 dt) noexcept;
 			bool IsReserved(const NkInputBinding &b) const noexcept;
 			void Reserve(const NkInputBinding &b) noexcept;
 			void ReserveKey(uint8 kind, uint32 code) noexcept;
@@ -444,7 +462,7 @@ namespace nkentseu {
 			NkVector<NkActionDef> mDefs;
 			NkVector<NkInputActionState> mStates;
 			NkVector<math::NkVec2f> mSums;
-			NkVector<uint8> mBound; ///< l'action a-t-elle une liaison allumee cette image ?
+			NkVector<uint8> mBound;	 ///< l'action a-t-elle une liaison allumee cette image ?
 			NkVector<uint8> mManual; ///< valeur posee par SetValue, gardee tant qu'aucune liaison ne s'allume
 			NkVector<NkInputContext> mContexts;
 			NkVector<NkVector<NkBindingState>> mBindingStates;
@@ -492,9 +510,11 @@ namespace nkentseu {
 
 			/// Rend l'indice du joueur, ou -1 si plein.
 			int32 Add(NkInputMap &map) noexcept;
+
 			int32 Count() const noexcept {
 				return mCount;
 			}
+
 			NkInputMap *Player(int32 index) noexcept;
 			/// Le joueur qui tient cette manette, ou -1.
 			int32 PlayerForGamepad(int32 pad) const noexcept;

@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #ifndef NKENTSEU_EVENT_NKGENERICHIDMAPPER_H
 #define NKENTSEU_EVENT_NKGENERICHIDMAPPER_H
 
@@ -26,7 +29,7 @@
 //   - Non thread-safe par défaut. Synchronisation externe requise si accès
 //     concurrent depuis plusieurs threads.
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Version : 1.0.0
 // Date : 2026
 // =============================================================================

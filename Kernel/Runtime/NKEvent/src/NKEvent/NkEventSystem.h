@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKEVENT_NKEVENTSYSTEM_H__
+#define __NKENTSEU_NKEVENT_NKEVENTSYSTEM_H__
 
 // =============================================================================
 // NkEventSystem.h
@@ -28,7 +33,7 @@
 #include "NkSystemEvent.h"
 #include "NkCustomEvent.h"
 #include "NkTransferEvent.h"
-#include "NkEventDispatcher.h" // NkActionManager, NkAxisManager, NkInputCode
+#include "NkEventDispatcher.h"	 // NkActionManager, NkAxisManager, NkInputCode
 #include "NkGestureRecognizer.h" // les gestes, reconnus ici pour toutes les plateformes
 #include "NkGenericHidEvent.h"
 #include "NkGenericHidMapper.h"
@@ -382,7 +387,10 @@ namespace nkentseu {
 				uint64 token = AddEventCallbackTokenRaw(type, traits::NkMove(wrapper));
 
 				// Le guard appelle RemoveCallbackToken à sa destruction
-				auto remover = [this, type, token]() { RemoveCallbackToken(type, token); };
+				auto remover = [this, type, token]() {
+					// Retire le rappel posé ci-dessus.
+					RemoveCallbackToken(type, token);
+				};
 				return NkCallbackGuard(traits::NkMove(remover));
 			}
 
@@ -705,3 +713,5 @@ namespace nkentseu {
 	// La définition inline est dans NkSystem.h pour éviter la dépendance circulaire.
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKEVENT_NKEVENTSYSTEM_H__

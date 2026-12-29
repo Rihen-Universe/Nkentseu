@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkPointerEvent.h — LECTURE UNIFIEE souris + doigt
 //
@@ -42,6 +44,9 @@
 // =============================================================================
 #pragma once
 
+#ifndef __NKENTSEU_NKEVENT_NKPOINTEREVENT_H__
+#define __NKENTSEU_NKEVENT_NKPOINTEREVENT_H__
+
 #include "NKCore/NkTypes.h"
 #include "NKEvent/NkEvent.h"
 #include "NKEvent/NkMouseEvent.h"
@@ -52,10 +57,10 @@ namespace nkentseu {
 	/// Etat d'un pointeur au moment ou l'evenement a ete emis.
 	enum class NkPointerPhase : uint8 {
 		NK_PointerPhase_None = 0, ///< L'evenement lu ne concerne pas le pointeur
-		NK_PointerPhase_Down,	 ///< Appui : clic gauche enfonce, ou doigt pose
-		NK_PointerPhase_Move,	 ///< Deplacement (bouton enfonce ou non, cf. `pressed`)
-		NK_PointerPhase_Up,		 ///< Relache : clic gauche relache, ou doigt leve
-		NK_PointerPhase_Cancel	 ///< Le systeme a repris la main (appel entrant, geste OS)
+		NK_PointerPhase_Down,	  ///< Appui : clic gauche enfonce, ou doigt pose
+		NK_PointerPhase_Move,	  ///< Deplacement (bouton enfonce ou non, cf. `pressed`)
+		NK_PointerPhase_Up,		  ///< Relache : clic gauche relache, ou doigt leve
+		NK_PointerPhase_Cancel	  ///< Le systeme a repris la main (appel entrant, geste OS)
 	};
 
 	/// Un geste, quelle que soit sa provenance.
@@ -88,7 +93,6 @@ namespace nkentseu {
 	/// selectionner en voulant ouvrir un menu. Une application qui veut le
 	/// bouton droit lit NkMouseButtonPressEvent directement — il est toujours la.
 	inline bool NkReadPointer(const NkEvent &event, NkPointer &outPtr) noexcept {
-
 		// --- Souris -------------------------------------------------------
 		if (const auto *press = event.As<NkMouseButtonPressEvent>()) {
 			if (press->GetButton() != NkMouseButton::NK_MouseButton_Left) {
@@ -190,3 +194,5 @@ namespace nkentseu {
 	}
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKEVENT_NKPOINTEREVENT_H__

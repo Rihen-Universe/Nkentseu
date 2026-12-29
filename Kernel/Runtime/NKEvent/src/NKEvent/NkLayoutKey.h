@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKEVENT_NKLAYOUTKEY_H__
+#define __NKENTSEU_NKEVENT_NKLAYOUTKEY_H__
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKEvent/src/NKEvent/NkLayoutKey.h
 // @Brief   LA TOUCHE QUE LA DISPOSITION NOMME (keycode), a cote de sa POSITION
@@ -106,8 +111,7 @@ namespace nkentseu {
 	/// ⚠️ LIMITE CONNUE : sur une disposition sans AltGr (US), Ctrl gauche + Alt droit
 	///    tenus a la main se lisent aussi AltGr. Windows lui-meme les confond ; les
 	///    raccourcis Ctrl+Alt de la famille passent par Alt GAUCHE.
-	inline void NkSplitAltGr(NkModifierState &m, bool ctrlLeft, bool ctrlRight, bool altLeft,
-							  bool altRight) noexcept {
+	inline void NkSplitAltGr(NkModifierState &m, bool ctrlLeft, bool ctrlRight, bool altLeft, bool altRight) noexcept {
 		if (ctrlLeft && altRight && !NkKeyboardMutation("altgr-ctrl")) {
 			m.altGr = true;
 			m.ctrl = ctrlRight;
@@ -120,3 +124,5 @@ namespace nkentseu {
 	}
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKEVENT_NKLAYOUTKEY_H__

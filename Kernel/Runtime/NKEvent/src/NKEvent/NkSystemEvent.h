@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKEvent/NkSystemEvent.h
 // Hiérarchie des événements système de bas niveau.
@@ -24,7 +27,7 @@
 //       if (powerEvt->IsSuspending()) { SaveGameState(); }
 //   }
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -55,16 +58,16 @@ namespace nkentseu {
 	/// @brief Représente les différents états possibles du système d'alimentation
 	/// @note Utilisé par NkSystemPowerEvent pour notifier les transitions d'énergie
 	enum class NkPowerState : uint32 {
-		NK_PowerState_Normal = 0,	   ///< Fonctionnement normal sur secteur ou batterie suffisante
-		NK_PowerState_Low_Battery,	   ///< Batterie faible : avertissement utilisateur recommandé
+		NK_PowerState_Normal = 0,		///< Fonctionnement normal sur secteur ou batterie suffisante
+		NK_PowerState_Low_Battery,		///< Batterie faible : avertissement utilisateur recommandé
 		NK_PowerState_Critical_Battery, ///< Batterie critique (< 5%) : sauvegarde urgente requise
-		NK_PowerState_Plugged_In,	   ///< Alimentation secteur connectée : mode performance possible
-		NK_PowerState_Unplugged,		   ///< Passage sur batterie : activer les économies d'énergie
-		NK_PowerState_Suspend,		   ///< Mise en veille imminente : sauvegarder l'état volatile
-		NK_PowerState_Resume,		   ///< Réveil de veille : restaurer l'état et les ressources
-		NK_PowerState_Hibernate,		   ///< Hibernation imminente : persister l'état sur disque
-		NK_PowerState_Shutdown,		   ///< Arrêt système imminent : fermeture gracieuse obligatoire
-		NK_PowerState_Max			   ///< Sentinelle : nombre de valeurs valides (pour validation)
+		NK_PowerState_Plugged_In,		///< Alimentation secteur connectée : mode performance possible
+		NK_PowerState_Unplugged,		///< Passage sur batterie : activer les économies d'énergie
+		NK_PowerState_Suspend,			///< Mise en veille imminente : sauvegarder l'état volatile
+		NK_PowerState_Resume,			///< Réveil de veille : restaurer l'état et les ressources
+		NK_PowerState_Hibernate,		///< Hibernation imminente : persister l'état sur disque
+		NK_PowerState_Shutdown,			///< Arrêt système imminent : fermeture gracieuse obligatoire
+		NK_PowerState_Max				///< Sentinelle : nombre de valeurs valides (pour validation)
 	};
 
 	/// @brief Convertit une valeur NkPowerState en chaîne lisible pour le débogage
@@ -103,13 +106,13 @@ namespace nkentseu {
 	/// @brief Représente les différents types de modifications de configuration d'affichage
 	/// @note Utilisé par NkSystemDisplayEvent pour identifier la nature du changement
 	enum class NkDisplayChange : uint32 {
-		NK_DisplayChange_Added = 0,			///< Nouveau moniteur connecté (hotplug)
-		NK_DisplayChange_Removed,				///< Moniteur déconnecté (hot-unplug)
-		NK_DisplayChange_Resolution_Changed,	///< Résolution ou fréquence de rafraîchissement modifiée
+		NK_DisplayChange_Added = 0,			  ///< Nouveau moniteur connecté (hotplug)
+		NK_DisplayChange_Removed,			  ///< Moniteur déconnecté (hot-unplug)
+		NK_DisplayChange_Resolution_Changed,  ///< Résolution ou fréquence de rafraîchissement modifiée
 		NK_DisplayChange_Orientation_Changed, ///< Orientation changée (portrait ↔ paysage)
-		NK_DisplayChange_DPI_Changed,			///< Facteur d'échelle DPI modifié (multi-écran)
-		NK_DisplayChange_Primary_Changed,		///< Moniteur principal changé (taskbar, menu démarrer...)
-		NK_DisplayChange_Max					///< Sentinelle : nombre de valeurs valides (pour validation)
+		NK_DisplayChange_DPI_Changed,		  ///< Facteur d'échelle DPI modifié (multi-écran)
+		NK_DisplayChange_Primary_Changed,	  ///< Moniteur principal changé (taskbar, menu démarrer...)
+		NK_DisplayChange_Max				  ///< Sentinelle : nombre de valeurs valides (pour validation)
 	};
 
 	// =====================================================================
@@ -120,9 +123,9 @@ namespace nkentseu {
 	/// @note Critique pour les applications mobiles et embarquées (iOS, Android)
 	enum class NkMemoryPressure : uint32 {
 		NK_MemoryPressure_Normal = 0, ///< RAM suffisante : aucun ajustement requis
-		NK_MemoryPressure_Moderate,   ///< Pression modérée : libérer les caches non critiques
-		NK_MemoryPressure_Critical,   ///< Pression critique : libérer tout le non-essentiel immédiatement
-		NK_MemoryPressure_Max		   ///< Sentinelle : nombre de valeurs valides (pour validation)
+		NK_MemoryPressure_Moderate,	  ///< Pression modérée : libérer les caches non critiques
+		NK_MemoryPressure_Critical,	  ///< Pression critique : libérer tout le non-essentiel immédiatement
+		NK_MemoryPressure_Max		  ///< Sentinelle : nombre de valeurs valides (pour validation)
 	};
 
 	/// @brief Convertit une valeur NkMemoryPressure en chaîne lisible pour le débogage
@@ -274,7 +277,8 @@ namespace nkentseu {
 			/// @brief Indique si le système est en transition vers un état de suspension
 			/// @return true pour SUSPEND, HIBERNATE ou SHUTDOWN
 			NKENTSEU_INLINE bool IsSuspending() const noexcept {
-				return mState == NkPowerState::NK_PowerState_Suspend || mState == NkPowerState::NK_PowerState_Hibernate ||
+				return mState == NkPowerState::NK_PowerState_Suspend ||
+					   mState == NkPowerState::NK_PowerState_Hibernate ||
 					   mState == NkPowerState::NK_PowerState_Shutdown;
 			}
 
@@ -634,8 +638,8 @@ namespace nkentseu {
 
 			/// @brief Énumération des thèmes d'interface système supportés
 			enum class Theme : uint32 {
-				NK_Theme_Light = 0,	 ///< Thème clair (fond blanc, texte sombre)
-				NK_Theme_Dark,		 ///< Thème sombre (fond noir, texte clair)
+				NK_Theme_Light = 0,	   ///< Thème clair (fond blanc, texte sombre)
+				NK_Theme_Dark,		   ///< Thème sombre (fond noir, texte clair)
 				NK_Theme_High_Contrast ///< Thème contraste élevé (accessibilité)
 			};
 
@@ -648,8 +652,8 @@ namespace nkentseu {
 			 * @param accentB   Composante bleue de la couleur d'accentuation OS [0-255]
 			 * @param windowId  Identifiant de la fenêtre source (0 = événement global OS)
 			 */
-			NkSystemThemeEvent(Theme theme, Theme prevTheme = Theme::NK_Theme_Light, uint8 accentR = 0, uint8 accentG = 120,
-							   uint8 accentB = 215, uint64 windowId = 0) noexcept
+			NkSystemThemeEvent(Theme theme, Theme prevTheme = Theme::NK_Theme_Light, uint8 accentR = 0,
+							   uint8 accentG = 120, uint8 accentB = 215, uint64 windowId = 0) noexcept
 				: NkSystemEvent(windowId), mTheme(theme), mPrevTheme(prevTheme), mAccentR(accentR), mAccentG(accentG),
 				  mAccentB(accentB) {
 			}
@@ -1094,6 +1098,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKEvent/NkKeycodeMap.h
 // Conversion bidirectionnelle entre codes natifs de chaque plateforme
@@ -35,7 +38,7 @@
 //   - Une maintenance isolée des mappings plateforme-spécifiques
 //   - Une extensibilité facile pour ajouter de nouveaux backends
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -203,7 +206,7 @@ namespace nkentseu {
 			// depot : zero `pressesBegan`, zero `GCKeyboard`, zero
 			// `outputVolume` -- et cote systeme, Apple ne publie aucune API
 			// pour les intercepter.
-            //
+			//
 			//   volume + / -    : JAMAIS livres. On peut seulement OBSERVER le
 			//                     volume de sortie (`AVAudioSession.outputVolume`,
 			//                     en lecture) -- ce qui dit qu'il a change, pas
@@ -2089,6 +2092,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

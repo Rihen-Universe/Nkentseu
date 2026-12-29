@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #ifndef NKENTSEU_EVENT_NKGAMEPADMAPPINGPERSISTENCE_H
 #define NKENTSEU_EVENT_NKGAMEPADMAPPINGPERSISTENCE_H
 
@@ -32,7 +35,7 @@
 //   - NkIGamepadMappingPersistence    : Interface abstraite pour persistance
 //   - NkTextGamepadMappingPersistence : Implémentation texte par défaut
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Version : 1.0.0
 // Date : 2026
 // =============================================================================

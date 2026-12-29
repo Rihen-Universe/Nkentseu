@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKEVENT_NKGAMEPADSYSTEM_H__
+#define __NKENTSEU_NKEVENT_NKGAMEPADSYSTEM_H__
 
 // =============================================================================
 // NkGamepadSystem.h
@@ -624,3 +629,5 @@ namespace nkentseu {
 	// Inclure NkSystem.h (ou NkWindow.h) pour l'utiliser.
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKEVENT_NKGAMEPADSYSTEM_H__

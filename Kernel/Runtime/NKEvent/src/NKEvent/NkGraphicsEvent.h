@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
 
 // =============================================================================
@@ -29,7 +32,7 @@
 //   - NkGraphicsGpuMemoryEvent      : Alerte pression mémoire GPU
 //   - NkGraphicsVSyncEvent          : Signal de synchronisation verticale
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Version : 1.0.0
 // Date : 2026
 // =============================================================================
@@ -107,7 +110,12 @@ namespace nkentseu {
 	//   - NK_GpuMemoryLevel_Critical : Urgence, libérer toutes ressources temporaires.
 	//   - NK_GpuMemoryLevel_Max      : Valeur sentinelle pour les itérations.
 	// -------------------------------------------------------------------------
-	enum class NkGpuMemoryLevel : uint32 { NK_GpuMemoryLevel_Normal = 0, NK_GpuMemoryLevel_Low, NK_GpuMemoryLevel_Critical, NK_GpuMemoryLevel_Max };
+	enum class NkGpuMemoryLevel : uint32 {
+		NK_GpuMemoryLevel_Normal = 0,
+		NK_GpuMemoryLevel_Low,
+		NK_GpuMemoryLevel_Critical,
+		NK_GpuMemoryLevel_Max
+	};
 
 	// =========================================================================
 	// Section : Hiérarchie des classes d'événements graphiques

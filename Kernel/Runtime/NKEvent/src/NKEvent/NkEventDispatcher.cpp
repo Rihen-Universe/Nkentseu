@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #include "pch.h"
 // =============================================================================
 // NkEventDispatcher.cpp
@@ -259,7 +261,10 @@ namespace nkentseu {
 
 	uint64 NkActionManager::GetCommandCount() const noexcept {
 		uint64 n = 0;
-		mCommands.ForEach([&](const NkString &, const NkVector<NkActionCommand> &cmds) { n += cmds.Size(); });
+		mCommands.ForEach([&](const NkString &, const NkVector<NkActionCommand> &cmds) {
+			// Compte les commandes de cette action.
+			n += cmds.Size();
+		});
 		return n;
 	}
 
@@ -463,7 +468,10 @@ namespace nkentseu {
 
 	uint64 NkAxisManager::GetCommandCount() const noexcept {
 		uint64 n = 0;
-		mCommands.ForEach([&](const NkString &, const NkVector<NkAxisCommand> &cmds) { n += cmds.Size(); });
+		mCommands.ForEach([&](const NkString &, const NkVector<NkAxisCommand> &cmds) {
+			// Compte les commandes de cet axe.
+			n += cmds.Size();
+		});
 		return n;
 	}
 

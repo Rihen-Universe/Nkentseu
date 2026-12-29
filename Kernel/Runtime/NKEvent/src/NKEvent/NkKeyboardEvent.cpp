@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #include "pch.h"
 // =============================================================================
 // NKEvent/NkKeyboardEvent.cpp
@@ -14,7 +17,7 @@
 //   - Fonctions noexcept pour usage dans les hot paths de l'input
 //   - Documentation des sources de mapping (specs USB HID, Win32, evdev...)
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -863,7 +866,7 @@ namespace nkentseu {
 			case NkScancode::NK_Scancode_Backslash:
 				return NkKey::NK_Key_Backslash;
 			case NkScancode::NK_Scancode_Nonus_Backslash: // claviers ISO (touche pres d'Entree / a gauche du Z) :
-				return NkKey::NK_Key_Backslash;			// meme role que l'antislash ANSI pour les raccourcis
+				return NkKey::NK_Key_Backslash;			  // meme role que l'antislash ANSI pour les raccourcis
 			case NkScancode::NK_Scancode_Semicolon:
 				return NkKey::NK_Key_Semicolon;
 			case NkScancode::NK_Scancode_Apostrophe:
@@ -1069,106 +1072,106 @@ namespace nkentseu {
 		// -------------------------------------------------------------
 		static const NkScancode kNormalTable[0x80] = {
 			// 0x00–0x0F : Inconnu, Escape, Chiffres 1–9, 0, -, =, Backspace, Tab
-			NkScancode::NK_Scancode_Unknown,	 // 0x00
-			NkScancode::NK_Scancode_Escape,	 // 0x01
-			NkScancode::NK_Scancode_1,		 // 0x02
-			NkScancode::NK_Scancode_2,		 // 0x03
-			NkScancode::NK_Scancode_3,		 // 0x04
-			NkScancode::NK_Scancode_4,		 // 0x05
-			NkScancode::NK_Scancode_5,		 // 0x06
-			NkScancode::NK_Scancode_6,		 // 0x07
-			NkScancode::NK_Scancode_7,		 // 0x08
-			NkScancode::NK_Scancode_8,		 // 0x09
-			NkScancode::NK_Scancode_9,		 // 0x0A
-			NkScancode::NK_Scancode_0,		 // 0x0B
-			NkScancode::NK_Scancode_Minus,	 // 0x0C
-			NkScancode::NK_Scancode_Equals,	 // 0x0D
+			NkScancode::NK_Scancode_Unknown,   // 0x00
+			NkScancode::NK_Scancode_Escape,	   // 0x01
+			NkScancode::NK_Scancode_1,		   // 0x02
+			NkScancode::NK_Scancode_2,		   // 0x03
+			NkScancode::NK_Scancode_3,		   // 0x04
+			NkScancode::NK_Scancode_4,		   // 0x05
+			NkScancode::NK_Scancode_5,		   // 0x06
+			NkScancode::NK_Scancode_6,		   // 0x07
+			NkScancode::NK_Scancode_7,		   // 0x08
+			NkScancode::NK_Scancode_8,		   // 0x09
+			NkScancode::NK_Scancode_9,		   // 0x0A
+			NkScancode::NK_Scancode_0,		   // 0x0B
+			NkScancode::NK_Scancode_Minus,	   // 0x0C
+			NkScancode::NK_Scancode_Equals,	   // 0x0D
 			NkScancode::NK_Scancode_Backspace, // 0x0E
-			NkScancode::NK_Scancode_Tab,		 // 0x0F
+			NkScancode::NK_Scancode_Tab,	   // 0x0F
 
 			// 0x10–0x1F : Q–P, [, ], Enter, LCtrl, A–L
-			NkScancode::NK_Scancode_Q,		// 0x10
-			NkScancode::NK_Scancode_W,		// 0x11
-			NkScancode::NK_Scancode_E,		// 0x12
-			NkScancode::NK_Scancode_R,		// 0x13
-			NkScancode::NK_Scancode_T,		// 0x14
-			NkScancode::NK_Scancode_Y,		// 0x15
-			NkScancode::NK_Scancode_U,		// 0x16
-			NkScancode::NK_Scancode_I,		// 0x17
-			NkScancode::NK_Scancode_O,		// 0x18
-			NkScancode::NK_Scancode_P,		// 0x19
-			NkScancode::NK_Scancode_Left_Bracket, // 0x1A
+			NkScancode::NK_Scancode_Q,			   // 0x10
+			NkScancode::NK_Scancode_W,			   // 0x11
+			NkScancode::NK_Scancode_E,			   // 0x12
+			NkScancode::NK_Scancode_R,			   // 0x13
+			NkScancode::NK_Scancode_T,			   // 0x14
+			NkScancode::NK_Scancode_Y,			   // 0x15
+			NkScancode::NK_Scancode_U,			   // 0x16
+			NkScancode::NK_Scancode_I,			   // 0x17
+			NkScancode::NK_Scancode_O,			   // 0x18
+			NkScancode::NK_Scancode_P,			   // 0x19
+			NkScancode::NK_Scancode_Left_Bracket,  // 0x1A
 			NkScancode::NK_Scancode_Right_Bracket, // 0x1B
-			NkScancode::NK_Scancode_Enter,	// 0x1C
-			NkScancode::NK_Scancode_Left_Ctrl,	// 0x1D
-			NkScancode::NK_Scancode_A,		// 0x1E
-			NkScancode::NK_Scancode_S,		// 0x1F
+			NkScancode::NK_Scancode_Enter,		   // 0x1C
+			NkScancode::NK_Scancode_Left_Ctrl,	   // 0x1D
+			NkScancode::NK_Scancode_A,			   // 0x1E
+			NkScancode::NK_Scancode_S,			   // 0x1F
 
 			// 0x20–0x2F : D–K, ;, ', `, LShift, \, Z–M
-			NkScancode::NK_Scancode_D,		  // 0x20
-			NkScancode::NK_Scancode_F,		  // 0x21
-			NkScancode::NK_Scancode_G,		  // 0x22
-			NkScancode::NK_Scancode_H,		  // 0x23
-			NkScancode::NK_Scancode_J,		  // 0x24
-			NkScancode::NK_Scancode_K,		  // 0x25
-			NkScancode::NK_Scancode_L,		  // 0x26
-			NkScancode::NK_Scancode_Semicolon,  // 0x27
+			NkScancode::NK_Scancode_D,			// 0x20
+			NkScancode::NK_Scancode_F,			// 0x21
+			NkScancode::NK_Scancode_G,			// 0x22
+			NkScancode::NK_Scancode_H,			// 0x23
+			NkScancode::NK_Scancode_J,			// 0x24
+			NkScancode::NK_Scancode_K,			// 0x25
+			NkScancode::NK_Scancode_L,			// 0x26
+			NkScancode::NK_Scancode_Semicolon,	// 0x27
 			NkScancode::NK_Scancode_Apostrophe, // 0x28
-			NkScancode::NK_Scancode_Grave,	  // 0x29
-			NkScancode::NK_Scancode_Left_Shift,	  // 0x2A
-			NkScancode::NK_Scancode_Backslash,  // 0x2B
-			NkScancode::NK_Scancode_Z,		  // 0x2C
-			NkScancode::NK_Scancode_X,		  // 0x2D
-			NkScancode::NK_Scancode_C,		  // 0x2E
-			NkScancode::NK_Scancode_V,		  // 0x2F
+			NkScancode::NK_Scancode_Grave,		// 0x29
+			NkScancode::NK_Scancode_Left_Shift, // 0x2A
+			NkScancode::NK_Scancode_Backslash,	// 0x2B
+			NkScancode::NK_Scancode_Z,			// 0x2C
+			NkScancode::NK_Scancode_X,			// 0x2D
+			NkScancode::NK_Scancode_C,			// 0x2E
+			NkScancode::NK_Scancode_V,			// 0x2F
 
 			// 0x30–0x3F : B–/, RShift, Numpad *, LAlt, Space, CapsLock, F1–F6
-			NkScancode::NK_Scancode_B,		  // 0x30
-			NkScancode::NK_Scancode_N,		  // 0x31
-			NkScancode::NK_Scancode_M,		  // 0x32
-			NkScancode::NK_Scancode_Comma,	  // 0x33
-			NkScancode::NK_Scancode_Period,	  // 0x34
-			NkScancode::NK_Scancode_Slash,	  // 0x35
-			NkScancode::NK_Scancode_Right_Shift,	  // 0x36
-			NkScancode::NK_Scancode_Numpad_Mul, // 0x37
-			NkScancode::NK_Scancode_Left_Alt,		  // 0x38
-			NkScancode::NK_Scancode_Space,	  // 0x39
-			NkScancode::NK_Scancode_Caps_Lock,  // 0x3A
-			NkScancode::NK_Scancode_F1,		  // 0x3B
-			NkScancode::NK_Scancode_F2,		  // 0x3C
-			NkScancode::NK_Scancode_F3,		  // 0x3D
-			NkScancode::NK_Scancode_F4,		  // 0x3E
-			NkScancode::NK_Scancode_F5,		  // 0x3F
+			NkScancode::NK_Scancode_B,			 // 0x30
+			NkScancode::NK_Scancode_N,			 // 0x31
+			NkScancode::NK_Scancode_M,			 // 0x32
+			NkScancode::NK_Scancode_Comma,		 // 0x33
+			NkScancode::NK_Scancode_Period,		 // 0x34
+			NkScancode::NK_Scancode_Slash,		 // 0x35
+			NkScancode::NK_Scancode_Right_Shift, // 0x36
+			NkScancode::NK_Scancode_Numpad_Mul,	 // 0x37
+			NkScancode::NK_Scancode_Left_Alt,	 // 0x38
+			NkScancode::NK_Scancode_Space,		 // 0x39
+			NkScancode::NK_Scancode_Caps_Lock,	 // 0x3A
+			NkScancode::NK_Scancode_F1,			 // 0x3B
+			NkScancode::NK_Scancode_F2,			 // 0x3C
+			NkScancode::NK_Scancode_F3,			 // 0x3D
+			NkScancode::NK_Scancode_F4,			 // 0x3E
+			NkScancode::NK_Scancode_F5,			 // 0x3F
 
 			// 0x40–0x4F : F6–F10, NumLock, ScrollLock, Numpad 7–3, Numpad -
-			NkScancode::NK_Scancode_F6,		   // 0x40
-			NkScancode::NK_Scancode_F7,		   // 0x41
-			NkScancode::NK_Scancode_F8,		   // 0x42
-			NkScancode::NK_Scancode_F9,		   // 0x43
-			NkScancode::NK_Scancode_F10,		   // 0x44
-			NkScancode::NK_Scancode_Num_Lock,	   // 0x45
+			NkScancode::NK_Scancode_F6,			 // 0x40
+			NkScancode::NK_Scancode_F7,			 // 0x41
+			NkScancode::NK_Scancode_F8,			 // 0x42
+			NkScancode::NK_Scancode_F9,			 // 0x43
+			NkScancode::NK_Scancode_F10,		 // 0x44
+			NkScancode::NK_Scancode_Num_Lock,	 // 0x45
 			NkScancode::NK_Scancode_Scroll_Lock, // 0x46
-			NkScancode::NK_Scancode_Numpad_7,	   // 0x47
-			NkScancode::NK_Scancode_Numpad_8,	   // 0x48
-			NkScancode::NK_Scancode_Numpad_9,	   // 0x49
-			NkScancode::NK_Scancode_Numpad_Sub,  // 0x4A
-			NkScancode::NK_Scancode_Numpad_4,	   // 0x4B
-			NkScancode::NK_Scancode_Numpad_5,	   // 0x4C
-			NkScancode::NK_Scancode_Numpad_6,	   // 0x4D
-			NkScancode::NK_Scancode_Numpad_Add,  // 0x4E
-			NkScancode::NK_Scancode_Numpad_1,	   // 0x4F
+			NkScancode::NK_Scancode_Numpad_7,	 // 0x47
+			NkScancode::NK_Scancode_Numpad_8,	 // 0x48
+			NkScancode::NK_Scancode_Numpad_9,	 // 0x49
+			NkScancode::NK_Scancode_Numpad_Sub,	 // 0x4A
+			NkScancode::NK_Scancode_Numpad_4,	 // 0x4B
+			NkScancode::NK_Scancode_Numpad_5,	 // 0x4C
+			NkScancode::NK_Scancode_Numpad_6,	 // 0x4D
+			NkScancode::NK_Scancode_Numpad_Add,	 // 0x4E
+			NkScancode::NK_Scancode_Numpad_1,	 // 0x4F
 
 			// 0x50–0x5F : Numpad 2–0, ., (SysRq), (Inconnu), ISO \, F11, F12
-			NkScancode::NK_Scancode_Numpad_2,		   // 0x50
-			NkScancode::NK_Scancode_Numpad_3,		   // 0x51
-			NkScancode::NK_Scancode_Numpad_0,		   // 0x52
-			NkScancode::NK_Scancode_Numpad_Dot,	   // 0x53
-			NkScancode::NK_Scancode_Unknown,		   // 0x54 — SysRq (non mappé)
-			NkScancode::NK_Scancode_Unknown,		   // 0x55
+			NkScancode::NK_Scancode_Numpad_2,		 // 0x50
+			NkScancode::NK_Scancode_Numpad_3,		 // 0x51
+			NkScancode::NK_Scancode_Numpad_0,		 // 0x52
+			NkScancode::NK_Scancode_Numpad_Dot,		 // 0x53
+			NkScancode::NK_Scancode_Unknown,		 // 0x54 — SysRq (non mappé)
+			NkScancode::NK_Scancode_Unknown,		 // 0x55
 			NkScancode::NK_Scancode_Nonus_Backslash, // 0x56 — ISO backslash
-			NkScancode::NK_Scancode_F11,			   // 0x57
-			NkScancode::NK_Scancode_F12,			   // 0x58
-											   // 0x59–0x7F : Non définis → NK_Scancode_Unknown (remplissage automatique)
+			NkScancode::NK_Scancode_F11,			 // 0x57
+			NkScancode::NK_Scancode_F12,			 // 0x58
+			// 0x59–0x7F : Non définis → NK_Scancode_Unknown (remplissage automatique)
 		};
 
 		// -------------------------------------------------------------
@@ -1967,7 +1970,7 @@ namespace nkentseu {
 											  {"AltRight", NkScancode::NK_Scancode_Right_Alt},
 											  {"MetaLeft", NkScancode::NK_Scancode_Left_Super},
 											  {"MetaRight", NkScancode::NK_Scancode_Right_Super},
-											  {"OSLeft", NkScancode::NK_Scancode_Left_Super},	 // Alias DOM pour Meta
+											  {"OSLeft", NkScancode::NK_Scancode_Left_Super},	// Alias DOM pour Meta
 											  {"OSRight", NkScancode::NK_Scancode_Right_Super}, // Alias DOM pour Meta
 											  {"ContextMenu", NkScancode::NK_Scancode_Application},
 
@@ -2268,6 +2271,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

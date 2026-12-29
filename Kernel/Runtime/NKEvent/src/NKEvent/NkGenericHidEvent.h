@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #ifndef NKENTSEU_EVENT_NKGENERICHIDEVENT_H
 #define NKENTSEU_EVENT_NKGENERICHIDEVENT_H
 
@@ -40,7 +43,7 @@
 //   - NkHidAxisEvent           : Modification d'un axe analogique HID
 //   - NkHidRawInputEvent       : Rapport HID brut pour traitement personnalisé
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Version : 1.0.0
 // Date : 2026
 // =============================================================================
@@ -293,7 +296,8 @@ namespace nkentseu {
 
 			NkHidButtonPressEvent(uint64 deviceId, uint32 buttonIndex, uint16 usagePage = 0, uint16 usageId = 0,
 								  uint64 windowId = 0) noexcept
-				: NkHidButtonEvent(deviceId, buttonIndex, NkButtonState::NK_ButtonState_Pressed, usagePage, usageId, windowId) {
+				: NkHidButtonEvent(deviceId, buttonIndex, NkButtonState::NK_ButtonState_Pressed, usagePage, usageId,
+								   windowId) {
 			}
 
 			NkEvent *Clone() const override {
@@ -325,7 +329,8 @@ namespace nkentseu {
 
 			NkHidButtonReleaseEvent(uint64 deviceId, uint32 buttonIndex, uint16 usagePage = 0, uint16 usageId = 0,
 									uint64 windowId = 0) noexcept
-				: NkHidButtonEvent(deviceId, buttonIndex, NkButtonState::NK_ButtonState_Released, usagePage, usageId, windowId) {
+				: NkHidButtonEvent(deviceId, buttonIndex, NkButtonState::NK_ButtonState_Released, usagePage, usageId,
+								   windowId) {
 			}
 
 			NkEvent *Clone() const override {

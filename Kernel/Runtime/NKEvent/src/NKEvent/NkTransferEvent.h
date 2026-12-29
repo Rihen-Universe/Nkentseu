@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKEvent/NkTransferEvent.h
 // Hiérarchie des événements de transfert de données et de fichiers.
@@ -37,7 +40,7 @@
 //       }
 //   );
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -67,7 +70,7 @@ namespace nkentseu {
 	/// @brief Représente la direction d'un transfert de données
 	/// @note Utilisé pour distinguer upload (envoi) et download (réception)
 	enum class NkTransferDirection : uint32 {
-		NK_TransferDirection_Send = 0,	///< Envoi de données (upload, write, export)
+		NK_TransferDirection_Send = 0,	 ///< Envoi de données (upload, write, export)
 		NK_TransferDirection_Receive = 1 ///< Réception de données (download, read, import)
 	};
 
@@ -79,14 +82,14 @@ namespace nkentseu {
 	/// @note Permet d'adapter le comportement selon le type de connexion
 	enum class NkTransferProtocol : uint32 {
 		NK_TransferProtocol_Unknown = 0, ///< Protocole non identifié ou non supporté
-		NK_TransferProtocol_File,		   ///< Fichier local (copie, déplacement, I/O direct)
-		NK_TransferProtocol_HTTP,		   ///< HTTP/HTTPS (web, API REST, téléchargement)
-		NK_TransferProtocol_Ftp,		   ///< FTP/FTPS (transfert de fichiers legacy)
-		NK_TransferProtocol_Bluetooth,   ///< Bluetooth (pairing, transfert sans fil courte portée)
-		NK_TransferProtocol_USB,		   ///< USB (mass storage, MTP, ADB, connexion filaire)
-		NK_TransferProtocol_Ipc,		   ///< IPC (pipe, socket locale, communication inter-processus)
-		NK_TransferProtocol_Custom,	   ///< Canal défini par l'application (extension personnalisée)
-		NK_TransferProtocol_Max		   ///< Sentinelle : nombre de valeurs valides (pour validation)
+		NK_TransferProtocol_File,		 ///< Fichier local (copie, déplacement, I/O direct)
+		NK_TransferProtocol_HTTP,		 ///< HTTP/HTTPS (web, API REST, téléchargement)
+		NK_TransferProtocol_Ftp,		 ///< FTP/FTPS (transfert de fichiers legacy)
+		NK_TransferProtocol_Bluetooth,	 ///< Bluetooth (pairing, transfert sans fil courte portée)
+		NK_TransferProtocol_USB,		 ///< USB (mass storage, MTP, ADB, connexion filaire)
+		NK_TransferProtocol_Ipc,		 ///< IPC (pipe, socket locale, communication inter-processus)
+		NK_TransferProtocol_Custom,		 ///< Canal défini par l'application (extension personnalisée)
+		NK_TransferProtocol_Max			 ///< Sentinelle : nombre de valeurs valides (pour validation)
 	};
 
 	/// @brief Convertit une valeur NkTransferProtocol en chaîne lisible pour le débogage
@@ -123,12 +126,12 @@ namespace nkentseu {
 	/// @note Utilisé par NkTransferErrorEvent pour catégoriser les échecs
 	enum class NkTransferStatus : uint32 {
 		NK_TransferStatus_Success = 0, ///< Transfert terminé avec succès
-		NK_TransferStatus_Error,		///< Erreur générique (réseau, I/O, système)
-		NK_TransferStatus_Timeout,		///< Délai d'attente dépassé (timeout)
-		NK_TransferStatus_Denied,		///< Accès refusé (permissions, authentification)
-		NK_TransferStatus_Corrupted,	///< Données corrompues (checksum/CRC invalide)
-		NK_TransferStatus_Cancelled,	///< Annulation volontaire par l'utilisateur ou l'application
-		NK_TransferStatus_Max			///< Sentinelle : nombre de valeurs valides (pour validation)
+		NK_TransferStatus_Error,	   ///< Erreur générique (réseau, I/O, système)
+		NK_TransferStatus_Timeout,	   ///< Délai d'attente dépassé (timeout)
+		NK_TransferStatus_Denied,	   ///< Accès refusé (permissions, authentification)
+		NK_TransferStatus_Corrupted,   ///< Données corrompues (checksum/CRC invalide)
+		NK_TransferStatus_Cancelled,   ///< Annulation volontaire par l'utilisateur ou l'application
+		NK_TransferStatus_Max		   ///< Sentinelle : nombre de valeurs valides (pour validation)
 	};
 
 	/// @brief Convertit une valeur NkTransferStatus en chaîne lisible pour le débogage
@@ -1101,6 +1104,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

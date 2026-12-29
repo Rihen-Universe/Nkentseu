@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 #include "pch.h"
 //
 // NkGestureRecognizer.cpp
@@ -6,8 +7,9 @@
 //   Les contacts bruts deviennent des gestes. Voir NkGestureRecognizer.h pour
 //   la definition de chaque geste et le choix des seuils.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "NKEvent/NkGestureRecognizer.h"
@@ -23,9 +25,11 @@ namespace nkentseu {
 		/// Leve le drapeau le temps d'un appel, et le baisse a TOUTES les sorties.
 		struct NkCallGuard {
 				bool &flag;
+
 				explicit NkCallGuard(bool &d) noexcept : flag(d) {
 					flag = true;
 				}
+
 				~NkCallGuard() {
 					flag = false;
 				}
@@ -377,10 +381,12 @@ namespace nkentseu {
 				if (speed >= mConfig.swipeMinSpeed) {
 					NkSwipeDirection dir = NkSwipeDirection::NK_SwipeDirection_None;
 					if (math::NkFabs(mTravelX) >= math::NkFabs(mTravelY)) {
-						dir = mTravelX > 0.f ? NkSwipeDirection::NK_SwipeDirection_Right : NkSwipeDirection::NK_SwipeDirection_Left;
+						dir = mTravelX > 0.f ? NkSwipeDirection::NK_SwipeDirection_Right
+											 : NkSwipeDirection::NK_SwipeDirection_Left;
 					} else {
 						// y vers le BAS : un doigt qui monte a un trajet negatif.
-						dir = mTravelY > 0.f ? NkSwipeDirection::NK_SwipeDirection_Down : NkSwipeDirection::NK_SwipeDirection_Up;
+						dir = mTravelY > 0.f ? NkSwipeDirection::NK_SwipeDirection_Down
+											 : NkSwipeDirection::NK_SwipeDirection_Up;
 					}
 					NkGestureSwipeEvent e(dir, speed, mMaxFingers, mWindowId);
 					Emit(e);

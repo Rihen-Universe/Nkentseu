@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKEvent/NkMouseEvent.h
 // Hiérarchie complète des événements souris.
@@ -33,7 +36,7 @@
 //       }
 //   }
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -63,16 +66,16 @@ namespace nkentseu {
 	/// @brief Représente les boutons physiques d'une souris ou d'un périphérique de pointage
 	/// @note Utilisé par les événements de bouton pour identifier quelle action déclencher
 	enum class NkMouseButton : uint32 {
-		NK_MouseButton_Unknown = 0,	///< Bouton non identifié ou événement générique
-		NK_MouseButton_Left,			///< Bouton gauche : action principale (clic, sélection)
+		NK_MouseButton_Unknown = 0, ///< Bouton non identifié ou événement générique
+		NK_MouseButton_Left,		///< Bouton gauche : action principale (clic, sélection)
 		NK_MouseButton_Right,		///< Bouton droit : action contextuelle (menu, options)
 		NK_MouseButton_Middle,		///< Bouton central : molette cliquable (pan, ouverture lien)
-		NK_MouseButton_Back,			///< Bouton latéral arrière : navigation historique (précédent)
+		NK_MouseButton_Back,		///< Bouton latéral arrière : navigation historique (précédent)
 		NK_MouseButton_Forward,		///< Bouton latéral avant : navigation historique (suivant)
 		NK_MouseButton_6,			///< Bouton supplémentaire 6 : défini par l'application
 		NK_MouseButton_7,			///< Bouton supplémentaire 7 : défini par l'application
 		NK_MouseButton_8,			///< Bouton supplémentaire 8 : défini par l'application
-		NK_MouseButton_Max ///< Sentinelle : nombre de valeurs valides (pour validation)
+		NK_MouseButton_Max			///< Sentinelle : nombre de valeurs valides (pour validation)
 	};
 
 	/// @brief Convertit une valeur NkMouseButton en chaîne lisible pour le débogage
@@ -580,8 +583,8 @@ namespace nkentseu {
 			NKENTSEU_EVENT_API NkMouseButtonPressEvent(NkMouseButton button, int32 x, int32 y, int32 screenX = 0,
 													   int32 screenY = 0, uint32 clickCount = 1,
 													   const NkModifierState &mods = {}, uint64 windowId = 0) noexcept
-				: NkMouseButtonEvent(button, NkButtonState::NK_ButtonState_Pressed, x, y, screenX, screenY, clickCount, mods,
-									 windowId) {
+				: NkMouseButtonEvent(button, NkButtonState::NK_ButtonState_Pressed, x, y, screenX, screenY, clickCount,
+									 mods, windowId) {
 			}
 
 			/// @brief Crée une copie polymorphe de cet événement sur le heap
@@ -635,8 +638,8 @@ namespace nkentseu {
 			NKENTSEU_EVENT_API NkMouseButtonReleaseEvent(NkMouseButton button, int32 x, int32 y, int32 screenX = 0,
 														 int32 screenY = 0, uint32 clickCount = 1,
 														 const NkModifierState &mods = {}, uint64 windowId = 0) noexcept
-				: NkMouseButtonEvent(button, NkButtonState::NK_ButtonState_Released, x, y, screenX, screenY, clickCount, mods,
-									 windowId) {
+				: NkMouseButtonEvent(button, NkButtonState::NK_ButtonState_Released, x, y, screenX, screenY, clickCount,
+									 mods, windowId) {
 			}
 
 			/// @brief Crée une copie polymorphe de cet événement sur le heap
@@ -1749,6 +1752,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

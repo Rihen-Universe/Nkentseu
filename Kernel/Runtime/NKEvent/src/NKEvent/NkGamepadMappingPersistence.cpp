@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #include "pch.h"
 // =============================================================================
 // Fichier : NkGamepadMappingPersistence.cpp
@@ -24,7 +27,7 @@
 //   - Création récursive des répertoires sur Windows et POSIX.
 //   - Utilisation de fonctions C standard pour compatibilité maximale.
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Version : 1.0.0
 // Date : 2026
 // =============================================================================

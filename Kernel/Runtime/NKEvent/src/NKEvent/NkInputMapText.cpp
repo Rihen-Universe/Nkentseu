@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 #include "pch.h"
 //
 // NkInputMapText.cpp
@@ -31,8 +32,9 @@
 //   Les codes sont ceux de NkInputCode::ToString / FromString : le vocabulaire
 //   des touches est celui de NkLoadBindings, il n'y en a pas un second.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "NKEvent/NkInputMap.h"
@@ -110,14 +112,17 @@ namespace nkentseu {
 			return n;
 		}
 
-		const char *kGestures[] = {"TAP", "DOUBLE_TAP", "LONG_PRESS", "SWIPE_LEFT", "SWIPE_RIGHT",
-								 "SWIPE_UP", "SWIPE_DOWN", "PINCH", "ROTATE", "PAN"};
+		const char *kGestures[] = {"TAP",	   "DOUBLE_TAP", "LONG_PRESS", "SWIPE_LEFT", "SWIPE_RIGHT",
+								   "SWIPE_UP", "SWIPE_DOWN", "PINCH",	   "ROTATE",	 "PAN"};
 
 		const char *NameType(NkInputValueType t) noexcept {
 			switch (t) {
-				case NkInputValueType::NK_InputValueType_Button: return "bouton";
-				case NkInputValueType::NK_InputValueType_Axis_1D: return "axe1";
-				case NkInputValueType::NK_InputValueType_Axis_2D: return "axe2";
+				case NkInputValueType::NK_InputValueType_Button:
+					return "bouton";
+				case NkInputValueType::NK_InputValueType_Axis_1D:
+					return "axe1";
+				case NkInputValueType::NK_InputValueType_Axis_2D:
+					return "axe2";
 			}
 			return "bouton";
 		}
@@ -238,7 +243,8 @@ namespace nkentseu {
 						return false;
 					}
 				}
-				s.kind = zone ? NkInputSourceKind::NK_InputSourceKind_Screen_Button : NkInputSourceKind::NK_InputSourceKind_Screen_Stick;
+				s.kind = zone ? NkInputSourceKind::NK_InputSourceKind_Screen_Button
+							  : NkInputSourceKind::NK_InputSourceKind_Screen_Stick;
 				s.zoneX = f[0];
 				s.zoneY = f[1];
 				s.zoneW = f[2];
@@ -279,7 +285,8 @@ namespace nkentseu {
 					error = NkString::Fmt("zone morte illisible « {0} »", word);
 					return false;
 				}
-				b = b.WithDeadZone(radial ? NkInputDeadZone::NK_InputDeadZone_Radial : NkInputDeadZone::NK_InputDeadZone_Axial,
+				b = b.WithDeadZone(radial ? NkInputDeadZone::NK_InputDeadZone_Radial
+										  : NkInputDeadZone::NK_InputDeadZone_Axial,
 								   lo, hi);
 				return true;
 			}
@@ -354,8 +361,8 @@ namespace nkentseu {
 					return false;
 				}
 				const bool requestedDuration = kind == NkInputTriggerKind::NK_InputTriggerKind_Hold ||
-										  kind == NkInputTriggerKind::NK_InputTriggerKind_Tap ||
-										  kind == NkInputTriggerKind::NK_InputTriggerKind_Double_Tap;
+											   kind == NkInputTriggerKind::NK_InputTriggerKind_Tap ||
+											   kind == NkInputTriggerKind::NK_InputTriggerKind_Double_Tap;
 				if (requestedDuration && n != 2) {
 					error = NkString::Fmt("« {0} » demande une duree (ex. maintenu:0.5)", word);
 					return false;
@@ -414,12 +421,23 @@ namespace nkentseu {
 				t += " lissage=" + Number(m.smoothing);
 			}
 			switch (b.trigger.kind) {
-				case NkInputTriggerKind::NK_InputTriggerKind_Down:       break;
-				case NkInputTriggerKind::NK_InputTriggerKind_Pressed:    t += " quand=presse"; break;
-				case NkInputTriggerKind::NK_InputTriggerKind_Released:   t += " quand=relache"; break;
-				case NkInputTriggerKind::NK_InputTriggerKind_Hold:       t += " quand=maintenu:" + Number(b.trigger.time); break;
-				case NkInputTriggerKind::NK_InputTriggerKind_Tap:        t += " quand=tape:" + Number(b.trigger.time); break;
-				case NkInputTriggerKind::NK_InputTriggerKind_Double_Tap: t += " quand=double:" + Number(b.trigger.time); break;
+				case NkInputTriggerKind::NK_InputTriggerKind_Down:
+					break;
+				case NkInputTriggerKind::NK_InputTriggerKind_Pressed:
+					t += " quand=presse";
+					break;
+				case NkInputTriggerKind::NK_InputTriggerKind_Released:
+					t += " quand=relache";
+					break;
+				case NkInputTriggerKind::NK_InputTriggerKind_Hold:
+					t += " quand=maintenu:" + Number(b.trigger.time);
+					break;
+				case NkInputTriggerKind::NK_InputTriggerKind_Tap:
+					t += " quand=tape:" + Number(b.trigger.time);
+					break;
+				case NkInputTriggerKind::NK_InputTriggerKind_Double_Tap:
+					t += " quand=double:" + Number(b.trigger.time);
+					break;
 			}
 			if (b.chordCount > 0) {
 				t += " accord=";
@@ -508,14 +526,16 @@ namespace nkentseu {
 				}
 				float32 threshold = 0.5f;
 				const char *r = nullptr;
-				if (n >= 4 && (!Prefix(words[3].CStr(), "seuil=", r) || !detail::NkReadNumber(NkString(r), threshold))) {
-					report.errors.PushBack(NkString::Fmt("ligne {0} : option d'action illisible « {1} »", number, words[3]));
+				if (n >= 4 &&
+					(!Prefix(words[3].CStr(), "seuil=", r) || !detail::NkReadNumber(NkString(r), threshold))) {
+					report.errors.PushBack(
+						NkString::Fmt("ligne {0} : option d'action illisible « {1} »", number, words[3]));
 					continue;
 				}
 				const NkInputActionId existing = FindAction(words[1].CStr());
 				if (existing != NK_INPUT_ACTION_INVALID && ActionType(existing) != type) {
-					report.errors.PushBack(NkString::Fmt(
-						"ligne {0} : l'action « {1} » existe deja avec un autre type", number, words[1]));
+					report.errors.PushBack(
+						NkString::Fmt("ligne {0} : l'action « {1} » existe deja avec un autre type", number, words[1]));
 					continue;
 				}
 				const NkInputActionId id = DeclareAction(words[1].CStr(), type, threshold);
@@ -601,8 +621,8 @@ namespace nkentseu {
 				continue;
 			}
 
-			report.errors.PushBack(NkString::Fmt(
-				"ligne {0} : attendu « action », « contexte » ou « lier », lu « {1} »", number, words[0]));
+			report.errors.PushBack(NkString::Fmt("ligne {0} : attendu « action », « contexte » ou « lier », lu « {1} »",
+												 number, words[0]));
 		}
 		ResetBindingStates();
 		return report;

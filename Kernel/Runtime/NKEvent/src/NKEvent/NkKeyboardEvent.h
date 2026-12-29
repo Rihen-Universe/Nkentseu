@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKEvent/NkKeyboardEvent.h
 // Hiérarchie complète des événements clavier.
@@ -32,7 +35,7 @@
 //       inputBuffer += event.GetUtf8();  // Caractère Unicode correctement encodé
 //   }
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -48,7 +51,7 @@
 // Inclusion des dépendances internes au projet et des en-têtes standards.
 // Toutes les dépendances utilisent les modules NK* du framework.
 
-#include "NKEvent/NkEvent.h"				   // Classe de base NkEvent + macros
+#include "NKEvent/NkEvent.h" // Classe de base NkEvent + macros
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKEvent/NkEventApi.h"				   // Macros d'export NKENTSEU_EVENT_API
 #include "NKContainers/String/NkStringUtils.h" // Conversion types → NkString
@@ -121,16 +124,16 @@ namespace nkentseu {
 		// Groupe : Ligne supérieure (chiffres et symboles)
 		// -----------------------------------------------------------------
 		NK_Key_Grave,  ///< Touche `~ (accent grave / tilde)
-		NK_Key_Num_1,   ///< Touche 1!
-		NK_Key_Num_2,   ///< Touche 2@
-		NK_Key_Num_3,   ///< Touche 3#
-		NK_Key_Num_4,   ///< Touche 4$
-		NK_Key_Num_5,   ///< Touche 5%
-		NK_Key_Num_6,   ///< Touche 6^
-		NK_Key_Num_7,   ///< Touche 7&
-		NK_Key_Num_8,   ///< Touche 8*
-		NK_Key_Num_9,   ///< Touche 9(
-		NK_Key_Num_0,   ///< Touche 0)
+		NK_Key_Num_1,  ///< Touche 1!
+		NK_Key_Num_2,  ///< Touche 2@
+		NK_Key_Num_3,  ///< Touche 3#
+		NK_Key_Num_4,  ///< Touche 4$
+		NK_Key_Num_5,  ///< Touche 5%
+		NK_Key_Num_6,  ///< Touche 6^
+		NK_Key_Num_7,  ///< Touche 7&
+		NK_Key_Num_8,  ///< Touche 8*
+		NK_Key_Num_9,  ///< Touche 9(
+		NK_Key_Num_0,  ///< Touche 0)
 		NK_Key_Minus,  ///< Touche -_ (moins / underscore)
 		NK_Key_Equals, ///< Touche =+ (égal / plus)
 		NK_Key_Back,   ///< Touche Retour arrière (Backspace)
@@ -138,25 +141,25 @@ namespace nkentseu {
 		// -----------------------------------------------------------------
 		// Groupe : Rangée QWERTY (première rangée alphabétique)
 		// -----------------------------------------------------------------
-		NK_Key_Tab,		  ///< Touche Tabulation
-		NK_Key_Q,		  ///< Touche Q (position QWERTY)
-		NK_Key_W,		  ///< Touche W (position QWERTY)
-		NK_Key_E,		  ///< Touche E (position QWERTY)
-		NK_Key_R,		  ///< Touche R (position QWERTY)
-		NK_Key_T,		  ///< Touche T (position QWERTY)
-		NK_Key_Y,		  ///< Touche Y (position QWERTY)
-		NK_Key_U,		  ///< Touche U (position QWERTY)
-		NK_Key_I,		  ///< Touche I (position QWERTY)
-		NK_Key_O,		  ///< Touche O (position QWERTY)
-		NK_Key_P,		  ///< Touche P (position QWERTY)
+		NK_Key_Tab,			  ///< Touche Tabulation
+		NK_Key_Q,			  ///< Touche Q (position QWERTY)
+		NK_Key_W,			  ///< Touche W (position QWERTY)
+		NK_Key_E,			  ///< Touche E (position QWERTY)
+		NK_Key_R,			  ///< Touche R (position QWERTY)
+		NK_Key_T,			  ///< Touche T (position QWERTY)
+		NK_Key_Y,			  ///< Touche Y (position QWERTY)
+		NK_Key_U,			  ///< Touche U (position QWERTY)
+		NK_Key_I,			  ///< Touche I (position QWERTY)
+		NK_Key_O,			  ///< Touche O (position QWERTY)
+		NK_Key_P,			  ///< Touche P (position QWERTY)
 		NK_Key_Left_Bracket,  ///< Touche [{ (crochet ouvrant / accolade)
-		NK_Key_Right_Bracket,  ///< Touche ]} (crochet fermant / accolade)
-		NK_Key_Backslash, ///< Touche \| (backslash / pipe)
+		NK_Key_Right_Bracket, ///< Touche ]} (crochet fermant / accolade)
+		NK_Key_Backslash,	  ///< Touche \| (backslash / pipe)
 
 		// -----------------------------------------------------------------
 		// Groupe : Rangée ASDF (deuxième rangée alphabétique)
 		// -----------------------------------------------------------------
-		NK_Key_Caps_Lock,   ///< Touche Verrouillage majuscules (Caps Lock)
+		NK_Key_Caps_Lock,  ///< Touche Verrouillage majuscules (Caps Lock)
 		NK_Key_A,		   ///< Touche A (position QWERTY)
 		NK_Key_S,		   ///< Touche S (position QWERTY)
 		NK_Key_D,		   ///< Touche D (position QWERTY)
@@ -173,30 +176,30 @@ namespace nkentseu {
 		// -----------------------------------------------------------------
 		// Groupe : Rangée ZXCV (troisième rangée alphabétique)
 		// -----------------------------------------------------------------
-		NK_Key_Left_Shift, ///< Touche Majuscule gauche (Shift)
-		NK_Key_Z,	   ///< Touche Z (position QWERTY)
-		NK_Key_X,	   ///< Touche X (position QWERTY)
-		NK_Key_C,	   ///< Touche C (position QWERTY)
-		NK_Key_V,	   ///< Touche V (position QWERTY)
-		NK_Key_B,	   ///< Touche B (position QWERTY)
-		NK_Key_N,	   ///< Touche N (position QWERTY)
-		NK_Key_M,	   ///< Touche M (position QWERTY)
-		NK_Key_Comma,  ///< Touche ,< (virgule / inférieur)
-		NK_Key_Period, ///< Touche .> (point / supérieur)
-		NK_Key_Slash,  ///< Touche /? (slash / point d'interrogation)
+		NK_Key_Left_Shift,	///< Touche Majuscule gauche (Shift)
+		NK_Key_Z,			///< Touche Z (position QWERTY)
+		NK_Key_X,			///< Touche X (position QWERTY)
+		NK_Key_C,			///< Touche C (position QWERTY)
+		NK_Key_V,			///< Touche V (position QWERTY)
+		NK_Key_B,			///< Touche B (position QWERTY)
+		NK_Key_N,			///< Touche N (position QWERTY)
+		NK_Key_M,			///< Touche M (position QWERTY)
+		NK_Key_Comma,		///< Touche ,< (virgule / inférieur)
+		NK_Key_Period,		///< Touche .> (point / supérieur)
+		NK_Key_Slash,		///< Touche /? (slash / point d'interrogation)
 		NK_Key_Right_Shift, ///< Touche Majuscule droite (Shift)
 
 		// -----------------------------------------------------------------
 		// Groupe : Rangée inférieure (modificateurs et espace)
 		// -----------------------------------------------------------------
-		NK_Key_Left_Ctrl,  ///< Touche Control gauche
-		NK_Key_Left_Super, ///< Touche Super gauche (Win / Cmd / Meta)
-		NK_Key_Left_Alt,   ///< Touche Alt gauche
-		NK_Key_Space,  ///< Touche Espace
-		NK_Key_Right_Alt,   ///< Touche Alt droite (AltGr sur claviers internationaux)
+		NK_Key_Left_Ctrl,	///< Touche Control gauche
+		NK_Key_Left_Super,	///< Touche Super gauche (Win / Cmd / Meta)
+		NK_Key_Left_Alt,	///< Touche Alt gauche
+		NK_Key_Space,		///< Touche Espace
+		NK_Key_Right_Alt,	///< Touche Alt droite (AltGr sur claviers internationaux)
 		NK_Key_Right_Super, ///< Touche Super droite (Win / Cmd / Meta)
-		NK_Key_Menu,   ///< Touche Menu contextuel (Application)
-		NK_Key_Right_Ctrl,  ///< Touche Control droite
+		NK_Key_Menu,		///< Touche Menu contextuel (Application)
+		NK_Key_Right_Ctrl,	///< Touche Control droite
 
 		// -----------------------------------------------------------------
 		// Groupe : Bloc de navigation et édition
@@ -267,19 +270,19 @@ namespace nkentseu {
 		// l'endroit ou la reponse est VRAIE, pas ici ou elle serait un voeu.
 		// Regle du depot : une capacite se teste par ce que la cible sait
 		// faire, jamais par le nom qu'on lui donne.
-		NK_Key_App_Back,	 ///< Bouton/geste RETOUR (Android) -- voir la note ci-dessous
-		NK_Key_Home_Button,	 ///< Bouton ACCUEIL du boitier -- jamais livre ; distinct de NK_HOME (clavier)
-		NK_Key_App_Switch,	 ///< Bouton « applications recentes » -- jamais livre par le systeme
-		NK_Key_Power,		 ///< Bouton d'alimentation -- jamais livre a une application
-		NK_Key_Camera,		 ///< Declencheur photo materiel (appareils qui en ont un)
-		NK_Key_Focus,		 ///< Mi-course du declencheur photo (mise au point)
-		NK_Key_Search,		 ///< Touche Recherche materielle (Android ancien)
-		NK_Key_Headset_Hook, ///< Bouton du casque filaire (decrocher / lecture)
-		NK_Key_Call,		 ///< Touche Appeler (telephone)
-		NK_Key_Endcall,		 ///< Touche Raccrocher (telephone)
-		NK_Key_Assist,		 ///< Bouton assistant (touche laterale Samsung, ex-Bixby)
-		NK_Key_Voice_Assist, ///< Assistant vocal (appui long sur la touche laterale)
-		NK_Key_Brightness_Up,   ///< Luminosite + (claviers de tablette)
+		NK_Key_App_Back,		///< Bouton/geste RETOUR (Android) -- voir la note ci-dessous
+		NK_Key_Home_Button,		///< Bouton ACCUEIL du boitier -- jamais livre ; distinct de NK_HOME (clavier)
+		NK_Key_App_Switch,		///< Bouton « applications recentes » -- jamais livre par le systeme
+		NK_Key_Power,			///< Bouton d'alimentation -- jamais livre a une application
+		NK_Key_Camera,			///< Declencheur photo materiel (appareils qui en ont un)
+		NK_Key_Focus,			///< Mi-course du declencheur photo (mise au point)
+		NK_Key_Search,			///< Touche Recherche materielle (Android ancien)
+		NK_Key_Headset_Hook,	///< Bouton du casque filaire (decrocher / lecture)
+		NK_Key_Call,			///< Touche Appeler (telephone)
+		NK_Key_Endcall,			///< Touche Raccrocher (telephone)
+		NK_Key_Assist,			///< Bouton assistant (touche laterale Samsung, ex-Bixby)
+		NK_Key_Voice_Assist,	///< Assistant vocal (appui long sur la touche laterale)
+		NK_Key_Brightness_Up,	///< Luminosite + (claviers de tablette)
 		NK_Key_Brightness_Down, ///< Luminosite -
 		// NK_SLEEP existe DEJA plus bas (groupe systeme) : on ne le redeclare
 		// pas. Ajoute puis retire le 2026-09-03 -- j'ai ecrit avant de
@@ -448,29 +451,29 @@ namespace nkentseu {
 		// Lettres (ordre HID, pas alphabétique — basé sur position physique)
 		// -----------------------------------------------------------------
 		NK_Scancode_A = 0x04, ///< Scancode USB HID pour la touche A (position QWERTY)
-		NK_Scancode_B,		///< Scancode USB HID pour la touche B
-		NK_Scancode_C,		///< Scancode USB HID pour la touche C
-		NK_Scancode_D,		///< Scancode USB HID pour la touche D
-		NK_Scancode_E,		///< Scancode USB HID pour la touche E
-		NK_Scancode_F,		///< Scancode USB HID pour la touche F
-		NK_Scancode_G,		///< Scancode USB HID pour la touche G
-		NK_Scancode_H,		///< Scancode USB HID pour la touche H
-		NK_Scancode_I,		///< Scancode USB HID pour la touche I
-		NK_Scancode_J,		///< Scancode USB HID pour la touche J
-		NK_Scancode_K,		///< Scancode USB HID pour la touche K
-		NK_Scancode_L,		///< Scancode USB HID pour la touche L
-		NK_Scancode_M,		///< Scancode USB HID pour la touche M
-		NK_Scancode_N,		///< Scancode USB HID pour la touche N
-		NK_Scancode_O,		///< Scancode USB HID pour la touche O
-		NK_Scancode_P,		///< Scancode USB HID pour la touche P
-		NK_Scancode_Q,		///< Scancode USB HID pour la touche Q
-		NK_Scancode_R,		///< Scancode USB HID pour la touche R
-		NK_Scancode_S,		///< Scancode USB HID pour la touche S
-		NK_Scancode_T,		///< Scancode USB HID pour la touche T
-		NK_Scancode_U,		///< Scancode USB HID pour la touche U
-		NK_Scancode_V,		///< Scancode USB HID pour la touche V
-		NK_Scancode_W,		///< Scancode USB HID pour la touche W
-		NK_Scancode_X,		///< Scancode USB HID pour la touche X
+		NK_Scancode_B,		  ///< Scancode USB HID pour la touche B
+		NK_Scancode_C,		  ///< Scancode USB HID pour la touche C
+		NK_Scancode_D,		  ///< Scancode USB HID pour la touche D
+		NK_Scancode_E,		  ///< Scancode USB HID pour la touche E
+		NK_Scancode_F,		  ///< Scancode USB HID pour la touche F
+		NK_Scancode_G,		  ///< Scancode USB HID pour la touche G
+		NK_Scancode_H,		  ///< Scancode USB HID pour la touche H
+		NK_Scancode_I,		  ///< Scancode USB HID pour la touche I
+		NK_Scancode_J,		  ///< Scancode USB HID pour la touche J
+		NK_Scancode_K,		  ///< Scancode USB HID pour la touche K
+		NK_Scancode_L,		  ///< Scancode USB HID pour la touche L
+		NK_Scancode_M,		  ///< Scancode USB HID pour la touche M
+		NK_Scancode_N,		  ///< Scancode USB HID pour la touche N
+		NK_Scancode_O,		  ///< Scancode USB HID pour la touche O
+		NK_Scancode_P,		  ///< Scancode USB HID pour la touche P
+		NK_Scancode_Q,		  ///< Scancode USB HID pour la touche Q
+		NK_Scancode_R,		  ///< Scancode USB HID pour la touche R
+		NK_Scancode_S,		  ///< Scancode USB HID pour la touche S
+		NK_Scancode_T,		  ///< Scancode USB HID pour la touche T
+		NK_Scancode_U,		  ///< Scancode USB HID pour la touche U
+		NK_Scancode_V,		  ///< Scancode USB HID pour la touche V
+		NK_Scancode_W,		  ///< Scancode USB HID pour la touche W
+		NK_Scancode_X,		  ///< Scancode USB HID pour la touche X
 		NK_Scancode_Y = 0x1C, ///< Scancode USB HID pour la touche Y
 		NK_Scancode_Z = 0x1D, ///< Scancode USB HID pour la touche Z
 
@@ -478,91 +481,91 @@ namespace nkentseu {
 		// Chiffres de la ligne supérieure (1–0)
 		// -----------------------------------------------------------------
 		NK_Scancode_1 = 0x1E, ///< Scancode USB HID pour la touche 1
-		NK_Scancode_2,		///< Scancode USB HID pour la touche 2
-		NK_Scancode_3,		///< Scancode USB HID pour la touche 3
-		NK_Scancode_4,		///< Scancode USB HID pour la touche 4
-		NK_Scancode_5,		///< Scancode USB HID pour la touche 5
-		NK_Scancode_6,		///< Scancode USB HID pour la touche 6
-		NK_Scancode_7,		///< Scancode USB HID pour la touche 7
-		NK_Scancode_8,		///< Scancode USB HID pour la touche 8
-		NK_Scancode_9,		///< Scancode USB HID pour la touche 9
+		NK_Scancode_2,		  ///< Scancode USB HID pour la touche 2
+		NK_Scancode_3,		  ///< Scancode USB HID pour la touche 3
+		NK_Scancode_4,		  ///< Scancode USB HID pour la touche 4
+		NK_Scancode_5,		  ///< Scancode USB HID pour la touche 5
+		NK_Scancode_6,		  ///< Scancode USB HID pour la touche 6
+		NK_Scancode_7,		  ///< Scancode USB HID pour la touche 7
+		NK_Scancode_8,		  ///< Scancode USB HID pour la touche 8
+		NK_Scancode_9,		  ///< Scancode USB HID pour la touche 9
 		NK_Scancode_0 = 0x27, ///< Scancode USB HID pour la touche 0
 
 		// -----------------------------------------------------------------
 		// Touches de contrôle principales et ponctuation
 		// -----------------------------------------------------------------
-		NK_Scancode_Enter = 0x28,		 ///< Enter principal (distinct de NK_Scancode_Numpad_Enter)
-		NK_Scancode_Escape = 0x29,	 ///< Échap (Esc)
-		NK_Scancode_Backspace = 0x2A,	 ///< Retour arrière (Backspace)
-		NK_Scancode_Tab = 0x2B,		 ///< Tabulation
-		NK_Scancode_Space = 0x2C,		 ///< Espace
-		NK_Scancode_Minus = 0x2D,		 ///< Moins / underscore (-_)
-		NK_Scancode_Equals = 0x2E,	 ///< Égal / plus (=+)
-		NK_Scancode_Left_Bracket = 0x2F,	 ///< Crochet ouvrant / accolade ([{)
-		NK_Scancode_Right_Bracket = 0x30,	 ///< Crochet fermant / accolade (]})
-		NK_Scancode_Backslash = 0x31,	 ///< Backslash / pipe (\|)
-		NK_Scancode_Nonus_Hash = 0x32, ///< Hash / tilde (#~) — ISO non-US (entre Enter et LShift)
-		NK_Scancode_Semicolon = 0x33,	 ///< Point-virgule / deux-points (;:)
-		NK_Scancode_Apostrophe = 0x34, ///< Apostrophe / guillemet ('")
-		NK_Scancode_Grave = 0x35,		 ///< Accent grave / tilde (`~)
-		NK_Scancode_Comma = 0x36,		 ///< Virgule / inférieur (,<)
-		NK_Scancode_Period = 0x37,	 ///< Point / supérieur (.>)
-		NK_Scancode_Slash = 0x38,		 ///< Slash / point d'interrogation (/?)
+		NK_Scancode_Enter = 0x28,		  ///< Enter principal (distinct de NK_Scancode_Numpad_Enter)
+		NK_Scancode_Escape = 0x29,		  ///< Échap (Esc)
+		NK_Scancode_Backspace = 0x2A,	  ///< Retour arrière (Backspace)
+		NK_Scancode_Tab = 0x2B,			  ///< Tabulation
+		NK_Scancode_Space = 0x2C,		  ///< Espace
+		NK_Scancode_Minus = 0x2D,		  ///< Moins / underscore (-_)
+		NK_Scancode_Equals = 0x2E,		  ///< Égal / plus (=+)
+		NK_Scancode_Left_Bracket = 0x2F,  ///< Crochet ouvrant / accolade ([{)
+		NK_Scancode_Right_Bracket = 0x30, ///< Crochet fermant / accolade (]})
+		NK_Scancode_Backslash = 0x31,	  ///< Backslash / pipe (\|)
+		NK_Scancode_Nonus_Hash = 0x32,	  ///< Hash / tilde (#~) — ISO non-US (entre Enter et LShift)
+		NK_Scancode_Semicolon = 0x33,	  ///< Point-virgule / deux-points (;:)
+		NK_Scancode_Apostrophe = 0x34,	  ///< Apostrophe / guillemet ('")
+		NK_Scancode_Grave = 0x35,		  ///< Accent grave / tilde (`~)
+		NK_Scancode_Comma = 0x36,		  ///< Virgule / inférieur (,<)
+		NK_Scancode_Period = 0x37,		  ///< Point / supérieur (.>)
+		NK_Scancode_Slash = 0x38,		  ///< Slash / point d'interrogation (/?)
 
 		// -----------------------------------------------------------------
 		// Touches de fonction F1–F12
 		// -----------------------------------------------------------------
 		NK_Scancode_Caps_Lock = 0x39, ///< Verrouillage majuscules (Caps Lock)
-		NK_Scancode_F1 = 0x3A,		///< Touche de fonction F1
-		NK_Scancode_F2,				///< Touche de fonction F2
-		NK_Scancode_F3,				///< Touche de fonction F3
-		NK_Scancode_F4,				///< Touche de fonction F4
-		NK_Scancode_F5,				///< Touche de fonction F5
-		NK_Scancode_F6,				///< Touche de fonction F6
-		NK_Scancode_F7,				///< Touche de fonction F7
-		NK_Scancode_F8,				///< Touche de fonction F8
-		NK_Scancode_F9,				///< Touche de fonction F9
-		NK_Scancode_F10,				///< Touche de fonction F10
-		NK_Scancode_F11,				///< Touche de fonction F11
-		NK_Scancode_F12,				///< Touche de fonction F12
+		NK_Scancode_F1 = 0x3A,		  ///< Touche de fonction F1
+		NK_Scancode_F2,				  ///< Touche de fonction F2
+		NK_Scancode_F3,				  ///< Touche de fonction F3
+		NK_Scancode_F4,				  ///< Touche de fonction F4
+		NK_Scancode_F5,				  ///< Touche de fonction F5
+		NK_Scancode_F6,				  ///< Touche de fonction F6
+		NK_Scancode_F7,				  ///< Touche de fonction F7
+		NK_Scancode_F8,				  ///< Touche de fonction F8
+		NK_Scancode_F9,				  ///< Touche de fonction F9
+		NK_Scancode_F10,			  ///< Touche de fonction F10
+		NK_Scancode_F11,			  ///< Touche de fonction F11
+		NK_Scancode_F12,			  ///< Touche de fonction F12
 
 		// -----------------------------------------------------------------
 		// Bloc de contrôle et navigation
 		// -----------------------------------------------------------------
 		NK_Scancode_Print_Screen = 0x46, ///< Impression écran (Print Screen)
-		NK_Scancode_Scroll_Lock = 0x47,  ///< Arrêt défilement (Scroll Lock)
-		NK_Scancode_Pause = 0x48,		   ///< Pause / Interruption
-		NK_Scancode_Insert = 0x49,	   ///< Insertion (Ins)
-		NK_Scancode_Home = 0x4A,		   ///< Début (Home)
-		NK_Scancode_Page_Up = 0x4B,	   ///< Page précédente (PgUp)
-		NK_Scancode_Delete = 0x4C,	   ///< Suppression (Del)
-		NK_Scancode_End = 0x4D,		   ///< Fin (End)
-		NK_Scancode_Page_Down = 0x4E,	   ///< Page suivante (PgDn)
-		NK_Scancode_Right = 0x4F,		   ///< Flèche droite
-		NK_Scancode_Left = 0x50,		   ///< Flèche gauche
-		NK_Scancode_Down = 0x51,		   ///< Flèche bas
-		NK_Scancode_Up = 0x52,		   ///< Flèche haut
+		NK_Scancode_Scroll_Lock = 0x47,	 ///< Arrêt défilement (Scroll Lock)
+		NK_Scancode_Pause = 0x48,		 ///< Pause / Interruption
+		NK_Scancode_Insert = 0x49,		 ///< Insertion (Ins)
+		NK_Scancode_Home = 0x4A,		 ///< Début (Home)
+		NK_Scancode_Page_Up = 0x4B,		 ///< Page précédente (PgUp)
+		NK_Scancode_Delete = 0x4C,		 ///< Suppression (Del)
+		NK_Scancode_End = 0x4D,			 ///< Fin (End)
+		NK_Scancode_Page_Down = 0x4E,	 ///< Page suivante (PgDn)
+		NK_Scancode_Right = 0x4F,		 ///< Flèche droite
+		NK_Scancode_Left = 0x50,		 ///< Flèche gauche
+		NK_Scancode_Down = 0x51,		 ///< Flèche bas
+		NK_Scancode_Up = 0x52,			 ///< Flèche haut
 
 		// -----------------------------------------------------------------
 		// Pavé numérique (Numpad)
 		// -----------------------------------------------------------------
-		NK_Scancode_Num_Lock = 0x53,	   ///< Verrouillage numérique (Num Lock)
-		NK_Scancode_Numpad_Div = 0x54,   ///< Division du pavé numérique (/)
-		NK_Scancode_Numpad_Mul = 0x55,   ///< Multiplication du pavé numérique (*)
-		NK_Scancode_Numpad_Sub = 0x56,   ///< Soustraction du pavé numérique (-)
-		NK_Scancode_Numpad_Add = 0x57,   ///< Addition du pavé numérique (+)
+		NK_Scancode_Num_Lock = 0x53,	 ///< Verrouillage numérique (Num Lock)
+		NK_Scancode_Numpad_Div = 0x54,	 ///< Division du pavé numérique (/)
+		NK_Scancode_Numpad_Mul = 0x55,	 ///< Multiplication du pavé numérique (*)
+		NK_Scancode_Numpad_Sub = 0x56,	 ///< Soustraction du pavé numérique (-)
+		NK_Scancode_Numpad_Add = 0x57,	 ///< Addition du pavé numérique (+)
 		NK_Scancode_Numpad_Enter = 0x58, ///< Enter du pavé numérique (distinct de NK_Scancode_Enter)
-		NK_Scancode_Numpad_1 = 0x59,	   ///< Touche 1 du pavé numérique
-		NK_Scancode_Numpad_2,			   ///< Touche 2 du pavé numérique
-		NK_Scancode_Numpad_3,			   ///< Touche 3 du pavé numérique
-		NK_Scancode_Numpad_4,			   ///< Touche 4 du pavé numérique
-		NK_Scancode_Numpad_5,			   ///< Touche 5 du pavé numérique
-		NK_Scancode_Numpad_6,			   ///< Touche 6 du pavé numérique
-		NK_Scancode_Numpad_7,			   ///< Touche 7 du pavé numérique
-		NK_Scancode_Numpad_8,			   ///< Touche 8 du pavé numérique
-		NK_Scancode_Numpad_9,			   ///< Touche 9 du pavé numérique
-		NK_Scancode_Numpad_0 = 0x62,	   ///< Touche 0 du pavé numérique
-		NK_Scancode_Numpad_Dot = 0x63,   ///< Point décimal du pavé numérique (.)
+		NK_Scancode_Numpad_1 = 0x59,	 ///< Touche 1 du pavé numérique
+		NK_Scancode_Numpad_2,			 ///< Touche 2 du pavé numérique
+		NK_Scancode_Numpad_3,			 ///< Touche 3 du pavé numérique
+		NK_Scancode_Numpad_4,			 ///< Touche 4 du pavé numérique
+		NK_Scancode_Numpad_5,			 ///< Touche 5 du pavé numérique
+		NK_Scancode_Numpad_6,			 ///< Touche 6 du pavé numérique
+		NK_Scancode_Numpad_7,			 ///< Touche 7 du pavé numérique
+		NK_Scancode_Numpad_8,			 ///< Touche 8 du pavé numérique
+		NK_Scancode_Numpad_9,			 ///< Touche 9 du pavé numérique
+		NK_Scancode_Numpad_0 = 0x62,	 ///< Touche 0 du pavé numérique
+		NK_Scancode_Numpad_Dot = 0x63,	 ///< Point décimal du pavé numérique (.)
 
 		// -----------------------------------------------------------------
 		// Aliases courts pour les opérations du pavé numérique
@@ -584,62 +587,62 @@ namespace nkentseu {
 		// Touches ISO et additionnelles
 		// -----------------------------------------------------------------
 		NK_Scancode_Nonus_Backslash = 0x64, ///< Backslash ISO (entre LShift et Z — claviers européens)
-		NK_Scancode_Application = 0x65,	  ///< Touche Menu / Application (clic droit clavier)
-		NK_Scancode_Power = 0x66,			  ///< Touche Power / Mise en veille
-		NK_Scancode_Numpad_Equals = 0x67,	  ///< Égal du pavé numérique (=) — macOS / claviers étendus
+		NK_Scancode_Application = 0x65,		///< Touche Menu / Application (clic droit clavier)
+		NK_Scancode_Power = 0x66,			///< Touche Power / Mise en veille
+		NK_Scancode_Numpad_Equals = 0x67,	///< Égal du pavé numérique (=) — macOS / claviers étendus
 
 		// -----------------------------------------------------------------
 		// Touches de fonction étendues F13–F24
 		// -----------------------------------------------------------------
 		NK_Scancode_F13 = 0x68, ///< Touche de fonction F13
-		NK_Scancode_F14,		  ///< Touche de fonction F14
-		NK_Scancode_F15,		  ///< Touche de fonction F15
-		NK_Scancode_F16,		  ///< Touche de fonction F16
-		NK_Scancode_F17,		  ///< Touche de fonction F17
-		NK_Scancode_F18,		  ///< Touche de fonction F18
-		NK_Scancode_F19,		  ///< Touche de fonction F19
-		NK_Scancode_F20,		  ///< Touche de fonction F20
-		NK_Scancode_F21,		  ///< Touche de fonction F21
-		NK_Scancode_F22,		  ///< Touche de fonction F22
-		NK_Scancode_F23,		  ///< Touche de fonction F23
-		NK_Scancode_F24,		  ///< Touche de fonction F24
+		NK_Scancode_F14,		///< Touche de fonction F14
+		NK_Scancode_F15,		///< Touche de fonction F15
+		NK_Scancode_F16,		///< Touche de fonction F16
+		NK_Scancode_F17,		///< Touche de fonction F17
+		NK_Scancode_F18,		///< Touche de fonction F18
+		NK_Scancode_F19,		///< Touche de fonction F19
+		NK_Scancode_F20,		///< Touche de fonction F20
+		NK_Scancode_F21,		///< Touche de fonction F21
+		NK_Scancode_F22,		///< Touche de fonction F22
+		NK_Scancode_F23,		///< Touche de fonction F23
+		NK_Scancode_F24,		///< Touche de fonction F24
 
 		// -----------------------------------------------------------------
 		// Touches multimédia (Consumer Usage Page — IDs étendus)
 		// -----------------------------------------------------------------
 		NK_Scancode_Media_Play_Pause = 0xE0CD, ///< Lecture/Pause multimédia
-		NK_Scancode_Media_Stop = 0xE0B7,		 ///< Arrêt multimédia
-		NK_Scancode_Media_Next = 0xE0B5,		 ///< Piste suivante
-		NK_Scancode_Media_Prev = 0xE0B6,		 ///< Piste précédente
+		NK_Scancode_Media_Stop = 0xE0B7,	   ///< Arrêt multimédia
+		NK_Scancode_Media_Next = 0xE0B5,	   ///< Piste suivante
+		NK_Scancode_Media_Prev = 0xE0B6,	   ///< Piste précédente
 
 		// -----------------------------------------------------------------
 		// Touches de contrôle supplémentaires (0x74–0x81)
 		// -----------------------------------------------------------------
-		NK_Scancode_Execute = 0x74,	  ///< Touche Exécuter
-		NK_Scancode_Help = 0x75,		  ///< Touche Aide (Help)
-		NK_Scancode_Menu = 0x76,		  ///< Touche Menu (distinct de Application)
-		NK_Scancode_Select = 0x77,	  ///< Touche Sélection
-		NK_Scancode_Stop = 0x78,		  ///< Touche Stop
-		NK_Scancode_Again = 0x79,		  ///< Touche Recommencer (Again)
-		NK_Scancode_Undo = 0x7A,		  ///< Touche Annuler (Undo)
-		NK_Scancode_Cut = 0x7B,		  ///< Touche Couper (Cut)
-		NK_Scancode_Copy = 0x7C,		  ///< Touche Copier (Copy)
-		NK_Scancode_Paste = 0x7D,		  ///< Touche Coller (Paste)
-		NK_Scancode_Find = 0x7E,		  ///< Touche Rechercher (Find)
-		NK_Scancode_Mute = 0x7F,		  ///< Touche Mute (couper le son)
-		NK_Scancode_Volume_Up = 0x80,	  ///< Augmenter le volume
+		NK_Scancode_Execute = 0x74,		///< Touche Exécuter
+		NK_Scancode_Help = 0x75,		///< Touche Aide (Help)
+		NK_Scancode_Menu = 0x76,		///< Touche Menu (distinct de Application)
+		NK_Scancode_Select = 0x77,		///< Touche Sélection
+		NK_Scancode_Stop = 0x78,		///< Touche Stop
+		NK_Scancode_Again = 0x79,		///< Touche Recommencer (Again)
+		NK_Scancode_Undo = 0x7A,		///< Touche Annuler (Undo)
+		NK_Scancode_Cut = 0x7B,			///< Touche Couper (Cut)
+		NK_Scancode_Copy = 0x7C,		///< Touche Copier (Copy)
+		NK_Scancode_Paste = 0x7D,		///< Touche Coller (Paste)
+		NK_Scancode_Find = 0x7E,		///< Touche Rechercher (Find)
+		NK_Scancode_Mute = 0x7F,		///< Touche Mute (couper le son)
+		NK_Scancode_Volume_Up = 0x80,	///< Augmenter le volume
 		NK_Scancode_Volume_Down = 0x81, ///< Diminuer le volume
 
 		// -----------------------------------------------------------------
 		// Modificateurs (plage 0xE0–0xE7 — Usage IDs réservés HID)
 		// -----------------------------------------------------------------
-		NK_Scancode_Left_Ctrl = 0xE0,	 ///< Control gauche
-		NK_Scancode_Left_Shift = 0xE1, ///< Shift gauche
-		NK_Scancode_Left_Alt = 0xE2,	 ///< Alt gauche
-		NK_Scancode_Left_Super = 0xE3, ///< Super gauche (Win / Cmd / Meta)
-		NK_Scancode_Right_Ctrl = 0xE4,	 ///< Control droit
+		NK_Scancode_Left_Ctrl = 0xE0,	///< Control gauche
+		NK_Scancode_Left_Shift = 0xE1,	///< Shift gauche
+		NK_Scancode_Left_Alt = 0xE2,	///< Alt gauche
+		NK_Scancode_Left_Super = 0xE3,	///< Super gauche (Win / Cmd / Meta)
+		NK_Scancode_Right_Ctrl = 0xE4,	///< Control droit
 		NK_Scancode_Right_Shift = 0xE5, ///< Shift droit
-		NK_Scancode_Right_Alt = 0xE6,	 ///< Alt droit (AltGr sur claviers internationaux)
+		NK_Scancode_Right_Alt = 0xE6,	///< Alt droit (AltGr sur claviers internationaux)
 		NK_Scancode_Right_Super = 0xE7, ///< Super droit (Win / Cmd / Meta)
 
 		NK_Scancode_Max = 0x100 ///< Sentinelle : limite supérieure valide des scancodes
@@ -1671,6 +1674,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

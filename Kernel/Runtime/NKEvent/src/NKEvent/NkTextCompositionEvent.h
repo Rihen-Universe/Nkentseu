@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkTextCompositionEvent.h
 // =============================================================================
@@ -28,8 +29,9 @@
 //   compositionupdate / compositionend sur le Web, InputConnection sur
 //   Android, zwp_text_input_v3 sous Wayland, XIM sous X11).
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -44,16 +46,20 @@ namespace nkentseu {
 
 	enum class NkCompositionPhase : uint8 {
 		NK_CompositionPhase_Begin = 0, ///< l'IME ouvre une composition (texte vide)
-		NK_CompositionPhase_Update,	  ///< le texte en cours a change
-		NK_CompositionPhase_End		  ///< composition terminee (validee ou abandonnee)
+		NK_CompositionPhase_Update,	   ///< le texte en cours a change
+		NK_CompositionPhase_End		   ///< composition terminee (validee ou abandonnee)
 	};
 
 	inline const char *NkCompositionPhaseToString(NkCompositionPhase p) noexcept {
 		switch (p) {
-			case NkCompositionPhase::NK_CompositionPhase_Begin:  return "BEGIN";
-			case NkCompositionPhase::NK_CompositionPhase_Update: return "UPDATE";
-			case NkCompositionPhase::NK_CompositionPhase_End:    return "END";
-			default:                                        return "?";
+			case NkCompositionPhase::NK_CompositionPhase_Begin:
+				return "BEGIN";
+			case NkCompositionPhase::NK_CompositionPhase_Update:
+				return "UPDATE";
+			case NkCompositionPhase::NK_CompositionPhase_End:
+				return "END";
+			default:
+				return "?";
 		}
 	}
 

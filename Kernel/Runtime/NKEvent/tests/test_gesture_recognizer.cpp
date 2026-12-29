@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_gesture_recognizer.cpp
 //
@@ -50,9 +52,9 @@ namespace {
 			NkEventType::Value type = NkEventType::NK_EventType_None;
 			float x = 0.f;
 			float y = 0.f;
-			float value = 0.f;	 ///< echelle, angle, vitesse, duree selon le geste
-			float delta = 0.f;	 ///< delta d'echelle / d'angle
-			uint32 count = 0;	 ///< tapCount
+			float value = 0.f; ///< echelle, angle, vitesse, duree selon le geste
+			float delta = 0.f; ///< delta d'echelle / d'angle
+			uint32 count = 0;  ///< tapCount
 			uint32 fingers = 0;
 			NkSwipeDirection dir = NkSwipeDirection::NK_SwipeDirection_None;
 			bool clockwise = false;

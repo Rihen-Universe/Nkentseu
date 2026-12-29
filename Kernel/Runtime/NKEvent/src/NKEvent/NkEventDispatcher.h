@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #ifndef NKENTSEU_EVENT_NKEVENTDISPATCHER_H
 #define NKENTSEU_EVENT_NKEVENTDISPATCHER_H
 
@@ -39,7 +42,7 @@
 //   ActionManager                 → NkActionManager
 //   AxisManager                   → NkAxisManager
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Version : 1.0.0
 // Date : 2026
 // =============================================================================
@@ -518,16 +521,13 @@ namespace nkentseu {
 			NkString ToString() const {
 				switch (device) {
 					case NkInputDevice::NK_InputDevice_Mouse:
-						return NkString("Mouse:") +
-							   NkMouseButtonToString(static_cast<NkMouseButton>(code));
+						return NkString("Mouse:") + NkMouseButtonToString(static_cast<NkMouseButton>(code));
 					case NkInputDevice::NK_InputDevice_Mousewheel:
 						return NkString(code == 1u ? "Wheel:H" : "Wheel:V");
 					case NkInputDevice::NK_InputDevice_Gamepad:
-						return NkString("Gamepad:") +
-							   NkGamepadButtonCanonicalName(static_cast<NkGamepadButton>(code));
+						return NkString("Gamepad:") + NkGamepadButtonCanonicalName(static_cast<NkGamepadButton>(code));
 					case NkInputDevice::NK_InputDevice_Gamepad_Axis:
-						return NkString("GamepadAxis:") +
-							   NkGamepadAxisCanonicalName(static_cast<NkGamepadAxis>(code));
+						return NkString("GamepadAxis:") + NkGamepadAxisCanonicalName(static_cast<NkGamepadAxis>(code));
 					case NkInputDevice::NK_InputDevice_Keyboard:
 					default:
 						return NkString("Key:") + NkKeyToString(static_cast<NkKey>(code));
@@ -574,8 +574,7 @@ namespace nkentseu {
 					return Mouse(b);
 				}
 				if (NkInputNameEquals(device, "Wheel")) {
-					const bool horizontal = NkInputNameEquals(input, "H") ||
-											NkInputNameEquals(input, "Horizontal");
+					const bool horizontal = NkInputNameEquals(input, "H") || NkInputNameEquals(input, "Horizontal");
 					if (valid != nullptr)
 						*valid = true;
 					return Wheel(horizontal);
@@ -1193,40 +1192,40 @@ namespace nkentseu {
 #define NK_AXIS_SUBSCRIBER(method_)                                                                                    \
 	[this](const NkString &n_, const NkInputCode &c_, float v_) { this->method_(n_, c_, v_); }
 
-// =========================================================================
-// Section : commandes en TEXTE
-// =========================================================================
-//
-// POURQUOI DU TEXTE ET PAS UN FICHIER
-//   NKEvent ne lit aucun fichier, et ne doit pas commencer. Il recoit un
-//   contenu deja en memoire, comme le font les bibliotheques qui savent
-//   charger « depuis la memoire ». L'application reste alors libre : elle lit
-//   un fichier avec NKFileSystem, ou elle recoit le texte du reseau, ou elle
-//   convertit son propre format vers celui-ci. Aucune dependance ajoutee, et
-//   aucun format impose au dela de ces quelques lignes.
-//
-// LE FORMAT, une association par ligne
-//
-//     # les lignes vides et celles qui commencent par # sont ignorees
-//     action Sauter   Key:SPACE     once
-//     action Sauter   Gamepad:SOUTH once
-//     action Tirer    Mouse:LEFT
-//     axis   Horizontal Key:RIGHT    1
-//     axis   Horizontal Key:LEFT    -1
-//     axis   Horizontal GamepadAxis:LEFT_X 1
-//
-//   `action <nom> <code> [once|repeat]`  : `repeat` par defaut, comme l'API.
-//   `axis   <nom> <code> <echelle>`      : l'echelle est un nombre signe.
-//
-//   Le nom d'une action ou d'un axe doit avoir ete cree AVANT le chargement,
-//   par CreateAction ou CreateAxis : c'est le code du jeu qui decide ce qui
-//   existe, le fichier ne decide que des touches. Une ligne qui nomme une
-//   action inconnue est signalee, pas inventee.
+	// =========================================================================
+	// Section : commandes en TEXTE
+	// =========================================================================
+	//
+	// POURQUOI DU TEXTE ET PAS UN FICHIER
+	//   NKEvent ne lit aucun fichier, et ne doit pas commencer. Il recoit un
+	//   contenu deja en memoire, comme le font les bibliotheques qui savent
+	//   charger « depuis la memoire ». L'application reste alors libre : elle lit
+	//   un fichier avec NKFileSystem, ou elle recoit le texte du reseau, ou elle
+	//   convertit son propre format vers celui-ci. Aucune dependance ajoutee, et
+	//   aucun format impose au dela de ces quelques lignes.
+	//
+	// LE FORMAT, une association par ligne
+	//
+	//     # les lignes vides et celles qui commencent par # sont ignorees
+	//     action Sauter   Key:SPACE     once
+	//     action Sauter   Gamepad:SOUTH once
+	//     action Tirer    Mouse:LEFT
+	//     axis   Horizontal Key:RIGHT    1
+	//     axis   Horizontal Key:LEFT    -1
+	//     axis   Horizontal GamepadAxis:LEFT_X 1
+	//
+	//   `action <nom> <code> [once|repeat]`  : `repeat` par defaut, comme l'API.
+	//   `axis   <nom> <code> <echelle>`      : l'echelle est un nombre signe.
+	//
+	//   Le nom d'une action ou d'un axe doit avoir ete cree AVANT le chargement,
+	//   par CreateAction ou CreateAxis : c'est le code du jeu qui decide ce qui
+	//   existe, le fichier ne decide que des touches. Une ligne qui nomme une
+	//   action inconnue est signalee, pas inventee.
 
 	/// @brief Ce qu'un chargement a fait, et ce qu'il a refuse.
 	struct NkBindingsReport {
-			uint32 applied = 0;			///< associations posees
-			NkVector<NkString> errors;		///< une par ligne refusee, avec son numero
+			uint32 applied = 0;		   ///< associations posees
+			NkVector<NkString> errors; ///< une par ligne refusee, avec son numero
 
 			bool Ok() const noexcept {
 				return errors.Empty();
@@ -1239,7 +1238,6 @@ namespace nkentseu {
 	/// @param axes Gestionnaire d'axes, dont les noms existent deja.
 	/// @return Le compte des associations posees et la liste des refus.
 	/// @note Rien n'est efface : appelez Clear() avant si vous rechargez tout.
-
 
 	/// @brief Ecrit les commandes actuelles dans le format ci-dessus.
 	/// @note L'aller-retour avec NkLoadBindings ne perd rien.
@@ -1306,8 +1304,7 @@ namespace nkentseu {
 
 	} // namespace detail
 
-	inline NkBindingsReport NkLoadBindings(const NkString &text, NkActionManager &actions,
-									NkAxisManager &axes) {
+	inline NkBindingsReport NkLoadBindings(const NkString &text, NkActionManager &actions, NkAxisManager &axes) {
 		NkBindingsReport report;
 
 		const char *p = text.Data();
@@ -1332,16 +1329,14 @@ namespace nkentseu {
 				continue; // commentaire
 
 			if (count < 3) {
-				report.errors.PushBack(
-					NkString::Fmt("ligne {0} : il faut au moins « type nom code »", number));
+				report.errors.PushBack(NkString::Fmt("ligne {0} : il faut au moins « type nom code »", number));
 				continue;
 			}
 
 			bool validCode = false;
 			const NkInputCode code = NkInputCode::FromString(words[2], &validCode);
 			if (!validCode) {
-				report.errors.PushBack(
-					NkString::Fmt("ligne {0} : entree inconnue « {1} »", number, words[2]));
+				report.errors.PushBack(NkString::Fmt("ligne {0} : entree inconnue « {1} »", number, words[2]));
 				continue;
 			}
 
@@ -1351,8 +1346,8 @@ namespace nkentseu {
 					if (NkInputNameEquals(words[3].Data(), "once"))
 						repeatable = false;
 					else if (!NkInputNameEquals(words[3].Data(), "repeat")) {
-						report.errors.PushBack(NkString::Fmt(
-							"ligne {0} : attendu « once » ou « repeat », lu « {1} »", number, words[3]));
+						report.errors.PushBack(
+							NkString::Fmt("ligne {0} : attendu « once » ou « repeat », lu « {1} »", number, words[3]));
 						continue;
 					}
 				}
@@ -1360,35 +1355,31 @@ namespace nkentseu {
 				actions.AddCommand(NkActionCommand(words[1], code, repeatable));
 				if (actions.GetCommandCount(words[1]) == before) {
 					report.errors.PushBack(NkString::Fmt(
-						"ligne {0} : action « {1} » inconnue, creez-la avant de charger", number,
-						words[1]));
+						"ligne {0} : action « {1} » inconnue, creez-la avant de charger", number, words[1]));
 					continue;
 				}
 				++report.applied;
 			} else if (NkInputNameEquals(words[0].Data(), "axis")) {
 				if (count < 4) {
-					report.errors.PushBack(
-						NkString::Fmt("ligne {0} : un axe demande une echelle", number));
+					report.errors.PushBack(NkString::Fmt("ligne {0} : un axe demande une echelle", number));
 					continue;
 				}
 				float scale = 0.f;
 				if (!detail::NkReadNumber(words[3], scale)) {
-					report.errors.PushBack(
-						NkString::Fmt("ligne {0} : echelle illisible « {1} »", number, words[3]));
+					report.errors.PushBack(NkString::Fmt("ligne {0} : echelle illisible « {1} »", number, words[3]));
 					continue;
 				}
 				const uint64 before = axes.GetCommandCount(words[1]);
 				axes.AddCommand(NkAxisCommand(words[1], code, scale));
 				if (axes.GetCommandCount(words[1]) == before) {
-					report.errors.PushBack(NkString::Fmt(
-						"ligne {0} : axe « {1} » inconnu, creez-le avant de charger", number,
-						words[1]));
+					report.errors.PushBack(
+						NkString::Fmt("ligne {0} : axe « {1} » inconnu, creez-le avant de charger", number, words[1]));
 					continue;
 				}
 				++report.applied;
 			} else {
-				report.errors.PushBack(NkString::Fmt(
-					"ligne {0} : attendu « action » ou « axis », lu « {1} »", number, words[0]));
+				report.errors.PushBack(
+					NkString::Fmt("ligne {0} : attendu « action » ou « axis », lu « {1} »", number, words[0]));
 			}
 		}
 
@@ -1405,12 +1396,10 @@ namespace nkentseu {
 									cmd.IsRepeatable() ? "repeat" : "once");
 		});
 		axes.ForEachCommand([&](const NkString &name, const NkAxisCommand &cmd) {
-			output += NkString::Fmt("axis {0} {1} {2}\n", name, cmd.GetCode().ToString(),
-									cmd.GetScale());
+			output += NkString::Fmt("axis {0} {1} {2}\n", name, cmd.GetCode().ToString(), cmd.GetScale());
 		});
 		return output;
 	}
-
 
 } // namespace nkentseu
 

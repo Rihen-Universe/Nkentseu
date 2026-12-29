@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #include "pch.h"
 // =============================================================================
 // NkEventSystem.cpp â€” mÃ©thodes cross-plateforme
@@ -52,7 +54,10 @@ namespace nkentseu {
 		// Un geste reconnu repart par le MEME chemin qu'un evenement du dorsal :
 		// callbacks, etat, file. Il suit donc dans la file le contact qui l'a
 		// fait naitre, et PollEvent le rend au meme tour.
-		mGestures.SetSink([this](NkEvent &gesture) { DeliverOnPumpThread(gesture, gesture.GetWindowId()); });
+		mGestures.SetSink([this](NkEvent &gesture) {
+			// Un geste reconnu est livré sur le fil de la pompe.
+			DeliverOnPumpThread(gesture, gesture.GetWindowId());
+		});
 	}
 
 	NkEventSystem::~NkEventSystem() {
@@ -72,7 +77,7 @@ namespace nkentseu {
 	  !defined(NKENTSEU_FORCE_WINDOWING_NOOP_ONLY)) &&                                                                 \
 	!(defined(NKENTSEU_PLATFORM_LINUX) && defined(NKENTSEU_WINDOWING_XLIB) &&                                          \
 	  !defined(NKENTSEU_FORCE_WINDOWING_NOOP_ONLY)) &&                                                                 \
-	!defined(NKENTSEU_PLATFORM_ANDROID) && !defined(NKENTSEU_PLATFORM_MACOS) && !defined(NKENTSEU_PLATFORM_IOS) &&    \
+	!defined(NKENTSEU_PLATFORM_ANDROID) && !defined(NKENTSEU_PLATFORM_MACOS) && !defined(NKENTSEU_PLATFORM_IOS) &&     \
 	!defined(NKENTSEU_PLATFORM_HARMONYOS)
 	// HarmonyOS : Shutdown() est fourni par NkHarmonyEventSystem.cpp (libère
 	// aussi mData, alloué par son Init()) — éviter le doublon au link.
@@ -233,7 +238,6 @@ namespace nkentseu {
 	// =============================================================================
 
 	void NkEventSystem::DeliverOnPumpThread(NkEvent &evt, NkWindowId winId) {
-
 		// Dispatch immÃ©diat des callbacks (pas besoin de stocker pour Ã§a)
 		DispatchToCallbacks(&evt, winId);
 
@@ -420,7 +424,7 @@ namespace nkentseu {
 		DrainForeignEvents();
 
 		PumpOS();
-		RefreshAxes(); // un axe se relit une fois par tour, il ne s'attend pas
+		RefreshAxes();	// un axe se relit une fois par tour, il ne s'attend pas
 		TickGestures(); // un doigt immobile n'emet rien : l'appui long, c'est le temps
 
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN) && defined(__EMSCRIPTEN__)
@@ -568,14 +572,10 @@ namespace nkentseu {
 				case NkInputDevice::NK_InputDevice_Mouse:
 					return mouse.IsButtonPressed(static_cast<NkMouseButton>(code)) ? 1.f : 0.f;
 				case NkInputDevice::NK_InputDevice_Gamepad_Axis:
-					return (gamepads != nullptr)
-							   ? gamepads->GetAxis(0, static_cast<NkGamepadAxis>(code))
-							   : 0.f;
+					return (gamepads != nullptr) ? gamepads->GetAxis(0, static_cast<NkGamepadAxis>(code)) : 0.f;
 				case NkInputDevice::NK_InputDevice_Gamepad:
-					return (gamepads != nullptr &&
-							gamepads->IsButtonDown(0, static_cast<NkGamepadButton>(code)))
-							   ? 1.f
-							   : 0.f;
+					return (gamepads != nullptr && gamepads->IsButtonDown(0, static_cast<NkGamepadButton>(code))) ? 1.f
+																												  : 0.f;
 				default:
 					return 0.f;
 			}

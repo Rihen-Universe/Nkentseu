@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 #include "pch.h"
 //
 // NkInputMap.cpp
@@ -6,8 +7,9 @@
 //   Le calcul des actions : sources, modificateurs, declencheurs, contextes,
 //   reservations, rappels, capture. Le texte est dans NkInputMapText.cpp.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "NKEvent/NkInputMap.h"
@@ -44,11 +46,16 @@ namespace nkentseu {
 		NkGamepadAxis Twin(NkGamepadAxis a, bool &isStick) noexcept {
 			isStick = true;
 			switch (a) {
-				case NkGamepadAxis::NK_GamepadAxis_LX: return NkGamepadAxis::NK_GamepadAxis_LY;
-				case NkGamepadAxis::NK_GamepadAxis_LY: return NkGamepadAxis::NK_GamepadAxis_LX;
-				case NkGamepadAxis::NK_GamepadAxis_RX: return NkGamepadAxis::NK_GamepadAxis_RY;
-				case NkGamepadAxis::NK_GamepadAxis_RY: return NkGamepadAxis::NK_GamepadAxis_RX;
-				default:                           break;
+				case NkGamepadAxis::NK_GamepadAxis_LX:
+					return NkGamepadAxis::NK_GamepadAxis_LY;
+				case NkGamepadAxis::NK_GamepadAxis_LY:
+					return NkGamepadAxis::NK_GamepadAxis_LX;
+				case NkGamepadAxis::NK_GamepadAxis_RX:
+					return NkGamepadAxis::NK_GamepadAxis_RY;
+				case NkGamepadAxis::NK_GamepadAxis_RY:
+					return NkGamepadAxis::NK_GamepadAxis_RX;
+				default:
+					break;
 			}
 			isStick = false;
 			return a;
@@ -861,8 +868,10 @@ namespace nkentseu {
 				return NkVec2f(CodeValue(s.parts[0], pads) - CodeValue(s.parts[1], pads), 0.f);
 			}
 			case NkInputSourceKind::NK_InputSourceKind_Stick: {
-				const NkGamepadAxis ax = s.rightStick ? NkGamepadAxis::NK_GamepadAxis_RX : NkGamepadAxis::NK_GamepadAxis_LX;
-				const NkGamepadAxis ay = s.rightStick ? NkGamepadAxis::NK_GamepadAxis_RY : NkGamepadAxis::NK_GamepadAxis_LY;
+				const NkGamepadAxis ax =
+					s.rightStick ? NkGamepadAxis::NK_GamepadAxis_RX : NkGamepadAxis::NK_GamepadAxis_LX;
+				const NkGamepadAxis ay =
+					s.rightStick ? NkGamepadAxis::NK_GamepadAxis_RY : NkGamepadAxis::NK_GamepadAxis_LY;
 				return NkVec2f(PadAxis(ax, pads), PadAxis(ay, pads));
 			}
 			case NkInputSourceKind::NK_InputSourceKind_Mouse_Delta:
@@ -1003,8 +1012,10 @@ namespace nkentseu {
 				}
 				break;
 			case NkInputSourceKind::NK_InputSourceKind_Stick: {
-				const NkGamepadAxis ax = s.rightStick ? NkGamepadAxis::NK_GamepadAxis_RX : NkGamepadAxis::NK_GamepadAxis_LX;
-				const NkGamepadAxis ay = s.rightStick ? NkGamepadAxis::NK_GamepadAxis_RY : NkGamepadAxis::NK_GamepadAxis_LY;
+				const NkGamepadAxis ax =
+					s.rightStick ? NkGamepadAxis::NK_GamepadAxis_RX : NkGamepadAxis::NK_GamepadAxis_LX;
+				const NkGamepadAxis ay =
+					s.rightStick ? NkGamepadAxis::NK_GamepadAxis_RY : NkGamepadAxis::NK_GamepadAxis_LY;
 				ReserveKey(kResCode, CodeKey(NkInputCode::GamepadAxis(ax)));
 				ReserveKey(kResCode, CodeKey(NkInputCode::GamepadAxis(ay)));
 				break;
@@ -1019,7 +1030,8 @@ namespace nkentseu {
 			case NkInputSourceKind::NK_InputSourceKind_Screen_Stick:
 				// Le doigt est reserve par ZONE : deux contextes peuvent poser
 				// des boutons a des endroits differents sans se gener.
-				ReserveKey(kResTouch, static_cast<uint32>(s.zoneX * 1000.f) * 1000u + static_cast<uint32>(s.zoneY * 1000.f));
+				ReserveKey(kResTouch,
+						   static_cast<uint32>(s.zoneX * 1000.f) * 1000u + static_cast<uint32>(s.zoneY * 1000.f));
 				break;
 			case NkInputSourceKind::NK_InputSourceKind_None:
 				break;
@@ -1039,7 +1051,8 @@ namespace nkentseu {
 				}
 				return false;
 			case NkInputSourceKind::NK_InputSourceKind_Stick: {
-				const NkGamepadAxis ax = s.rightStick ? NkGamepadAxis::NK_GamepadAxis_RX : NkGamepadAxis::NK_GamepadAxis_LX;
+				const NkGamepadAxis ax =
+					s.rightStick ? NkGamepadAxis::NK_GamepadAxis_RX : NkGamepadAxis::NK_GamepadAxis_LX;
 				return KeyReserved(kResCode, CodeKey(NkInputCode::GamepadAxis(ax)));
 			}
 			case NkInputSourceKind::NK_InputSourceKind_Mouse_Delta:
@@ -1048,8 +1061,8 @@ namespace nkentseu {
 				return KeyReserved(kResGesture, static_cast<uint32>(s.gesture));
 			case NkInputSourceKind::NK_InputSourceKind_Screen_Button:
 			case NkInputSourceKind::NK_InputSourceKind_Screen_Stick:
-				return KeyReserved(kResTouch,
-								   static_cast<uint32>(s.zoneX * 1000.f) * 1000u + static_cast<uint32>(s.zoneY * 1000.f));
+				return KeyReserved(kResTouch, static_cast<uint32>(s.zoneX * 1000.f) * 1000u +
+												  static_cast<uint32>(s.zoneY * 1000.f));
 			case NkInputSourceKind::NK_InputSourceKind_None:
 				break;
 		}
@@ -1068,7 +1081,8 @@ namespace nkentseu {
 		for (int32 i = 1; i < count; ++i) {
 			const int32 v = order[i];
 			int32 j = i - 1;
-			while (j >= 0 && mContexts[static_cast<uint32>(order[j])].priority < mContexts[static_cast<uint32>(v)].priority) {
+			while (j >= 0 &&
+				   mContexts[static_cast<uint32>(order[j])].priority < mContexts[static_cast<uint32>(v)].priority) {
 				order[j + 1] = order[j];
 				--j;
 			}
@@ -1114,8 +1128,9 @@ namespace nkentseu {
 			// ── Les ACCORDS tenus bloquent leur touche seule (Ctrl+S n'est pas S) ──
 			for (uint32 i = 0; i < ctx.bindings.Size(); ++i) {
 				const NkInputBinding &b = ctx.bindings[i];
-				if (b.chordCount > 0 && b.source.kind == NkInputSourceKind::NK_InputSourceKind_Code && ChordHeld(b, pads) &&
-					math::NkFabs(CodeValue(b.source.code, pads)) >= 0.5f && mChordBlockedCount < 32) {
+				if (b.chordCount > 0 && b.source.kind == NkInputSourceKind::NK_InputSourceKind_Code &&
+					ChordHeld(b, pads) && math::NkFabs(CodeValue(b.source.code, pads)) >= 0.5f &&
+					mChordBlockedCount < 32) {
 					mChordBlocked[mChordBlockedCount] = b.source.code;
 					++mChordBlockedCount;
 				}
@@ -1174,7 +1189,7 @@ namespace nkentseu {
 					}
 					case NkInputTriggerKind::NK_InputTriggerKind_Tap:
 						out = (edgeUp && st.heldTime <= b.trigger.time + kEpsTime) ? NkVec2f(st.lastX, st.lastY)
-																		  : NkVec2f(0.f, 0.f);
+																				   : NkVec2f(0.f, 0.f);
 						break;
 					case NkInputTriggerKind::NK_InputTriggerKind_Double_Tap:
 						if (edgeDown && st.sincePress <= b.trigger.time + kEpsTime) {
@@ -1284,9 +1299,15 @@ namespace nkentseu {
 			const NkInputActionState &s = mStates[static_cast<uint32>(c.action)];
 			bool fire = false;
 			switch (c.phase) {
-				case NkInputPhase::NK_InputPhase_Started:   fire = s.pressed;  break;
-				case NkInputPhase::NK_InputPhase_Ongoing:   fire = s.down;     break;
-				case NkInputPhase::NK_InputPhase_Completed: fire = s.released; break;
+				case NkInputPhase::NK_InputPhase_Started:
+					fire = s.pressed;
+					break;
+				case NkInputPhase::NK_InputPhase_Ongoing:
+					fire = s.down;
+					break;
+				case NkInputPhase::NK_InputPhase_Completed:
+					fire = s.released;
+					break;
 			}
 			if (fire) {
 				c.callback(c.action, c.phase, s);
@@ -1330,7 +1351,8 @@ namespace nkentseu {
 		}
 		for (uint32 i = 0; i < mCallbacks.Size(); ++i) {
 			NkCallbackEntry &c = mCallbacks[i];
-			if (c.phase != NkInputPhase::NK_InputPhase_Completed || c.action < 0 || c.action >= ActionCount() || !c.callback) {
+			if (c.phase != NkInputPhase::NK_InputPhase_Completed || c.action < 0 || c.action >= ActionCount() ||
+				!c.callback) {
 				continue;
 			}
 			const NkInputActionState &s = mStates[static_cast<uint32>(c.action)];
@@ -1530,7 +1552,8 @@ namespace nkentseu {
 			const bool connected = pads != nullptr && pads->IsConnected(p);
 			for (uint32 b = 1; b < kNbPadButtons; ++b) {
 				const bool down = connected && pads->IsButtonDown(p, static_cast<NkGamepadButton>(b));
-				const bool wanted = joinButton == NkGamepadButton::NK_GamepadButton_Unknown || static_cast<uint32>(joinButton) == b;
+				const bool wanted =
+					joinButton == NkGamepadButton::NK_GamepadButton_Unknown || static_cast<uint32>(joinButton) == b;
 				if (joined < 0 && down && !mBefore[p][b] && wanted && PlayerForGamepad(static_cast<int32>(p)) < 0) {
 					for (int32 i = 0; i < mCount; ++i) {
 						const int32 g = mMaps[i]->GetGamepad();

@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #ifndef NKENTSEU_EVENT_NKDROPEVENT_H
 #define NKENTSEU_EVENT_NKDROPEVENT_H
 
@@ -39,7 +42,7 @@
 // Énumérations :
 //   - NkDropType : Classification du type de contenu déposé
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Version : 1.0.0
 // Date : 2026
 // =============================================================================
@@ -335,8 +338,8 @@ namespace nkentseu {
 			int32 x = 0;
 			int32 y = 0;
 			NkVector<NkString> paths;
-			/// (05/11) vrai : la CIBLE a repondu « deplacer » au systeme (Maj, ou une source qui le demande) : c'est a elle de
-			/// DEPLACER les fichiers, la source n'y touche pas. Faux : copie.
+			/// (05/11) vrai : la CIBLE a repondu « deplacer » au systeme (Maj, ou une source qui le demande) : c'est a
+			/// elle de DEPLACER les fichiers, la source n'y touche pas. Faux : copie.
 			bool move = false;
 
 			NkDropFileData() = default;

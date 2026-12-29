@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #ifndef NKENTSEU_EVENT_NKGAMEPADEVENT_H
 #define NKENTSEU_EVENT_NKGAMEPADEVENT_H
 
@@ -36,7 +39,7 @@
 //   - NkGamepadRumbleEvent        : Commande de vibration haptique (sortant)
 //   - NkGamepadBatteryEvent       : Changement du niveau de batterie
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Version : 1.0.0
 // Date : 2026
 // =============================================================================
@@ -287,31 +290,56 @@ namespace nkentseu {
 	/// @brief Nom stable d'un bouton de manette, destine aux fichiers.
 	inline const char *NkGamepadButtonCanonicalName(NkGamepadButton b) noexcept {
 		switch (b) {
-			case NkGamepadButton::NK_GamepadButton_South: return "SOUTH";
-			case NkGamepadButton::NK_GamepadButton_East: return "EAST";
-			case NkGamepadButton::NK_GamepadButton_West: return "WEST";
-			case NkGamepadButton::NK_GamepadButton_North: return "NORTH";
-			case NkGamepadButton::NK_GamepadButton_LB: return "LB";
-			case NkGamepadButton::NK_GamepadButton_RB: return "RB";
-			case NkGamepadButton::NK_GamepadButton_LT_Digital: return "LT";
-			case NkGamepadButton::NK_GamepadButton_RT_Digital: return "RT";
-			case NkGamepadButton::NK_GamepadButton_Left_Stick: return "LSTICK";
-			case NkGamepadButton::NK_GamepadButton_Right_Stick: return "RSTICK";
-			case NkGamepadButton::NK_GamepadButton_DPad_Up: return "DPAD_UP";
-			case NkGamepadButton::NK_GamepadButton_DPad_Down: return "DPAD_DOWN";
-			case NkGamepadButton::NK_GamepadButton_DPad_Left: return "DPAD_LEFT";
-			case NkGamepadButton::NK_GamepadButton_DPad_Right: return "DPAD_RIGHT";
-			case NkGamepadButton::NK_GamepadButton_Start: return "START";
-			case NkGamepadButton::NK_GamepadButton_Back: return "BACK";
-			case NkGamepadButton::NK_GamepadButton_Guide: return "GUIDE";
-			case NkGamepadButton::NK_GamepadButton_Touchpad: return "TOUCHPAD";
-			case NkGamepadButton::NK_GamepadButton_Capture: return "CAPTURE";
-			case NkGamepadButton::NK_GamepadButton_Mic: return "MIC";
-			case NkGamepadButton::NK_GamepadButton_Paddle_1: return "PADDLE_1";
-			case NkGamepadButton::NK_GamepadButton_Paddle_2: return "PADDLE_2";
-			case NkGamepadButton::NK_GamepadButton_Paddle_3: return "PADDLE_3";
-			case NkGamepadButton::NK_GamepadButton_Paddle_4: return "PADDLE_4";
-			default: return "UNKNOWN";
+			case NkGamepadButton::NK_GamepadButton_South:
+				return "SOUTH";
+			case NkGamepadButton::NK_GamepadButton_East:
+				return "EAST";
+			case NkGamepadButton::NK_GamepadButton_West:
+				return "WEST";
+			case NkGamepadButton::NK_GamepadButton_North:
+				return "NORTH";
+			case NkGamepadButton::NK_GamepadButton_LB:
+				return "LB";
+			case NkGamepadButton::NK_GamepadButton_RB:
+				return "RB";
+			case NkGamepadButton::NK_GamepadButton_LT_Digital:
+				return "LT";
+			case NkGamepadButton::NK_GamepadButton_RT_Digital:
+				return "RT";
+			case NkGamepadButton::NK_GamepadButton_Left_Stick:
+				return "LSTICK";
+			case NkGamepadButton::NK_GamepadButton_Right_Stick:
+				return "RSTICK";
+			case NkGamepadButton::NK_GamepadButton_DPad_Up:
+				return "DPAD_UP";
+			case NkGamepadButton::NK_GamepadButton_DPad_Down:
+				return "DPAD_DOWN";
+			case NkGamepadButton::NK_GamepadButton_DPad_Left:
+				return "DPAD_LEFT";
+			case NkGamepadButton::NK_GamepadButton_DPad_Right:
+				return "DPAD_RIGHT";
+			case NkGamepadButton::NK_GamepadButton_Start:
+				return "START";
+			case NkGamepadButton::NK_GamepadButton_Back:
+				return "BACK";
+			case NkGamepadButton::NK_GamepadButton_Guide:
+				return "GUIDE";
+			case NkGamepadButton::NK_GamepadButton_Touchpad:
+				return "TOUCHPAD";
+			case NkGamepadButton::NK_GamepadButton_Capture:
+				return "CAPTURE";
+			case NkGamepadButton::NK_GamepadButton_Mic:
+				return "MIC";
+			case NkGamepadButton::NK_GamepadButton_Paddle_1:
+				return "PADDLE_1";
+			case NkGamepadButton::NK_GamepadButton_Paddle_2:
+				return "PADDLE_2";
+			case NkGamepadButton::NK_GamepadButton_Paddle_3:
+				return "PADDLE_3";
+			case NkGamepadButton::NK_GamepadButton_Paddle_4:
+				return "PADDLE_4";
+			default:
+				return "UNKNOWN";
 		}
 	}
 
@@ -331,15 +359,24 @@ namespace nkentseu {
 	/// @brief Nom stable d'un axe de manette, destine aux fichiers.
 	inline const char *NkGamepadAxisCanonicalName(NkGamepadAxis a) noexcept {
 		switch (a) {
-			case NkGamepadAxis::NK_GamepadAxis_LX: return "LEFT_X";
-			case NkGamepadAxis::NK_GamepadAxis_LY: return "LEFT_Y";
-			case NkGamepadAxis::NK_GamepadAxis_RX: return "RIGHT_X";
-			case NkGamepadAxis::NK_GamepadAxis_RY: return "RIGHT_Y";
-			case NkGamepadAxis::NK_GamepadAxis_LT: return "TRIGGER_LEFT";
-			case NkGamepadAxis::NK_GamepadAxis_RT: return "TRIGGER_RIGHT";
-			case NkGamepadAxis::NK_GamepadAxis_DPad_X: return "DPAD_X";
-			case NkGamepadAxis::NK_GamepadAxis_DPad_Y: return "DPAD_Y";
-			default: return "UNKNOWN";
+			case NkGamepadAxis::NK_GamepadAxis_LX:
+				return "LEFT_X";
+			case NkGamepadAxis::NK_GamepadAxis_LY:
+				return "LEFT_Y";
+			case NkGamepadAxis::NK_GamepadAxis_RX:
+				return "RIGHT_X";
+			case NkGamepadAxis::NK_GamepadAxis_RY:
+				return "RIGHT_Y";
+			case NkGamepadAxis::NK_GamepadAxis_LT:
+				return "TRIGGER_LEFT";
+			case NkGamepadAxis::NK_GamepadAxis_RT:
+				return "TRIGGER_RIGHT";
+			case NkGamepadAxis::NK_GamepadAxis_DPad_X:
+				return "DPAD_X";
+			case NkGamepadAxis::NK_GamepadAxis_DPad_Y:
+				return "DPAD_Y";
+			default:
+				return "UNKNOWN";
 		}
 	}
 

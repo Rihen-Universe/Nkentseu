@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #ifndef NKENTSEU_EVENT_NKEVENTSTATE_H
 #define NKENTSEU_EVENT_NKEVENTSTATE_H
 
@@ -48,7 +51,7 @@
 //   - Lecture seule recommandée depuis le code applicatif.
 //   - Écriture réservée à EventSystem ou aux backends d'entrée.
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Version : 1.0.0
 // Date : 2026
 // =============================================================================
@@ -134,7 +137,12 @@ namespace nkentseu {
 	struct NkRegionState {
 			using Code = uint32;
 
-			enum Value : Code { NK_RegionState_Undefined = 0, NK_RegionState_Entered, NK_RegionState_Inside, NK_RegionState_Exited };
+			enum Value : Code {
+				NK_RegionState_Undefined = 0,
+				NK_RegionState_Entered,
+				NK_RegionState_Inside,
+				NK_RegionState_Exited
+			};
 
 			static const char *ToString(Code v) noexcept {
 				switch (v) {
@@ -168,7 +176,11 @@ namespace nkentseu {
 	struct NkConnectionState {
 			using Code = uint32;
 
-			enum Value : Code { NK_ConnectionState_Undefined = 0, NK_ConnectionState_Established, NK_ConnectionState_Terminated };
+			enum Value : Code {
+				NK_ConnectionState_Undefined = 0,
+				NK_ConnectionState_Established,
+				NK_ConnectionState_Terminated
+			};
 
 			static const char *ToString(Code v) noexcept {
 				switch (v) {
@@ -201,7 +213,12 @@ namespace nkentseu {
 	struct NkResizeState {
 			using Code = uint32;
 
-			enum Value : Code { NK_ResizeState_Undefined = 0, NK_ResizeState_Expanded, NK_ResizeState_Reduced, NK_ResizeState_No_Change };
+			enum Value : Code {
+				NK_ResizeState_Undefined = 0,
+				NK_ResizeState_Expanded,
+				NK_ResizeState_Reduced,
+				NK_ResizeState_No_Change
+			};
 
 			static const char *ToString(Code v) noexcept {
 				switch (v) {
@@ -238,7 +255,12 @@ namespace nkentseu {
 	struct NkAxisState {
 			using Code = uint32;
 
-			enum Value : Code { NK_AxisState_Undefined = 0, NK_AxisState_Neutral, NK_AxisState_Positive, NK_AxisState_Negative };
+			enum Value : Code {
+				NK_AxisState_Undefined = 0,
+				NK_AxisState_Neutral,
+				NK_AxisState_Positive,
+				NK_AxisState_Negative
+			};
 
 			static const char *ToString(Code v) noexcept {
 				switch (v) {
@@ -379,7 +401,12 @@ namespace nkentseu {
 	struct NkDraggedState {
 			using Code = uint32;
 
-			enum Value : Code { NK_DraggedState_Undefined = 0, NK_DraggedState_Active, NK_DraggedState_Dropped, NK_DraggedState_Cancelled };
+			enum Value : Code {
+				NK_DraggedState_Undefined = 0,
+				NK_DraggedState_Active,
+				NK_DraggedState_Dropped,
+				NK_DraggedState_Cancelled
+			};
 
 			static const char *ToString(Code v) noexcept {
 				switch (v) {

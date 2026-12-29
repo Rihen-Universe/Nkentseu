@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKEvent/NkWindowEvent.h
 // Hiérarchie complète des événements liés à la gestion des fenêtres.
@@ -29,7 +32,7 @@
 //       if (resizeEvt->GotLarger()) { Renderer::ExpandViewport(); }
 //   }
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -62,9 +65,9 @@ namespace nkentseu {
 	/// @brief Représente les thèmes d'interface disponibles au niveau du système d'exploitation
 	/// @note Utilisé par NkWindowThemeEvent pour notifier les changements de préférence utilisateur
 	enum class NkWindowTheme : uint32 {
-		NK_WindowTheme_Unknown = 0,  ///< Thème non détecté ou non supporté par la plateforme
-		NK_WindowTheme_Light,		   ///< Thème clair : fond blanc/gris, texte sombre (par défaut)
-		NK_WindowTheme_Dark,		   ///< Thème sombre : fond noir/gris foncé, texte clair (Dark Mode)
+		NK_WindowTheme_Unknown = 0,	 ///< Thème non détecté ou non supporté par la plateforme
+		NK_WindowTheme_Light,		 ///< Thème clair : fond blanc/gris, texte sombre (par défaut)
+		NK_WindowTheme_Dark,		 ///< Thème sombre : fond noir/gris foncé, texte clair (Dark Mode)
 		NK_WindowTheme_High_Contrast ///< Mode contraste élevé : pour accessibilité visuelle
 	};
 
@@ -1041,7 +1044,8 @@ namespace nkentseu {
 			 * @param theme Nouveau thème système actif
 			 * @param windowId Identifiant de la fenêtre concernée
 			 */
-			NkWindowThemeEvent(NkWindowTheme theme = NkWindowTheme::NK_WindowTheme_Unknown, uint64 windowId = 0) noexcept
+			NkWindowThemeEvent(NkWindowTheme theme = NkWindowTheme::NK_WindowTheme_Unknown,
+							   uint64 windowId = 0) noexcept
 				: NkWindowEvent(windowId), mTheme(theme) {
 			}
 
@@ -1249,8 +1253,8 @@ namespace nkentseu {
 			 * @param windowId     Identifiant de la fenêtre
 			 */
 			NkWindowOrientationChangedEvent(
-				NkScreenOrientation orientation = NkScreenOrientation::NK_ScreenOrientation_Auto,
-				int32 rotationDeg = 0, uint64 windowId = 0) noexcept
+				NkScreenOrientation orientation = NkScreenOrientation::NK_ScreenOrientation_Auto, int32 rotationDeg = 0,
+				uint64 windowId = 0) noexcept
 				: NkWindowEvent(windowId), mOrientation(orientation), mRotationDeg(rotationDeg) {
 			}
 
@@ -1750,6 +1754,6 @@ namespace nkentseu {
 //    });
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

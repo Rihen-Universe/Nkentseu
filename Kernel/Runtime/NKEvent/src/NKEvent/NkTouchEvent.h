@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKEvent/NkTouchEvent.h
 // Hiérarchie complète des événements tactiles et gestes multi-touch.
@@ -36,7 +39,7 @@
 //       }
 //   }
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -67,11 +70,11 @@ namespace nkentseu {
 	/// @note Utilisé par NkTouchPoint pour décrire l'état de chaque doigt
 	enum class NkTouchPhase : uint32 {
 		NK_TouchPhase_Began = 0,  ///< Contact initial : doigt posé sur l'écran
-		NK_TouchPhase_Moved,	   ///< Contact en mouvement : doigt glisse sur l'écran
+		NK_TouchPhase_Moved,	  ///< Contact en mouvement : doigt glisse sur l'écran
 		NK_TouchPhase_Stationary, ///< Contact stable : doigt posé mais immobile
-		NK_TouchPhase_Ended,	   ///< Contact terminé : doigt retiré de l'écran
+		NK_TouchPhase_Ended,	  ///< Contact terminé : doigt retiré de l'écran
 		NK_TouchPhase_Cancelled,  ///< Contact annulé : système a interrompu le suivi
-		NK_TouchPhase_Max		   ///< Sentinelle : nombre de valeurs valides (pour validation)
+		NK_TouchPhase_Max		  ///< Sentinelle : nombre de valeurs valides (pour validation)
 	};
 
 	// =====================================================================
@@ -82,10 +85,10 @@ namespace nkentseu {
 	/// @note Utilisé par NkGestureSwipeEvent pour indiquer le sens du geste
 	enum class NkSwipeDirection : uint32 {
 		NK_SwipeDirection_None = 0, ///< Aucune direction détectée (valeur par défaut)
-		NK_SwipeDirection_Left,	   ///< Balayage vers la gauche (→ à ←)
-		NK_SwipeDirection_Right,	   ///< Balayage vers la droite (← à →)
-		NK_SwipeDirection_Up,	   ///< Balayage vers le haut (↓ à ↑)
-		NK_SwipeDirection_Down	   ///< Balayage vers le bas (↑ à ↓)
+		NK_SwipeDirection_Left,		///< Balayage vers la gauche (→ à ←)
+		NK_SwipeDirection_Right,	///< Balayage vers la droite (← à →)
+		NK_SwipeDirection_Up,		///< Balayage vers le haut (↓ à ↑)
+		NK_SwipeDirection_Down		///< Balayage vers le bas (↑ à ↓)
 	};
 
 	/// @brief Convertit une valeur NkSwipeDirection en chaîne lisible pour le débogage
@@ -1313,6 +1316,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================
