@@ -1,5 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkCameraSystem.cpp : la façade de la capture caméra (cycle, flux, file, photo, enregistrement, conversions) et NkMultiCamera.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkCameraSystem.cpp
+// =============================================================================
+// Description :
+//   La façade de la capture caméra (cycle, flux, file, photo, enregistrement, conversions) et
+//   NkMultiCamera.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 #include "NkCameraSystem.h"
 #include "NKCamera/NkCamera2D.h"
@@ -28,7 +38,10 @@ namespace nkentseu {
 			return false;
 		}
 		// Câbler le callback interne (thread de capture → OnFrame)
-		mBackend.SetFrameCallback([this](const NkCameraFrame &f) { OnFrame(f); });
+		mBackend.SetFrameCallback([this](const NkCameraFrame &f) {
+			// Chaque image du dorsal passe par la façade.
+			OnFrame(f);
+		});
 		mReady = true;
 		return true;
 	}
@@ -77,7 +90,10 @@ namespace nkentseu {
 		// 2026-08-15 — déclaré, réglable, et ignoré par tout le monde.
 		mFlipHorizontal = cfg.flipHorizontal;
 		// Recâbler le callback (peut avoir été écrasé lors d'un StopStreaming)
-		mBackend.SetFrameCallback([this](const NkCameraFrame &f) { OnFrame(f); });
+		mBackend.SetFrameCallback([this](const NkCameraFrame &f) {
+			// Chaque image du dorsal passe par la façade.
+			OnFrame(f);
+		});
 		return mBackend.StartStreaming(cfg);
 	}
 
@@ -460,14 +476,13 @@ namespace nkentseu {
 
 		// Un avertissement par format, pas un par image : un journal qui se
 		// répète soixante fois par seconde n'est plus lu, donc ne protège plus.
-		static bool warned[8] = { false, false, false, false, false, false, false, false };
+		static bool warned[8] = {false, false, false, false, false, false, false, false};
 		const uint32 slot = (uint32)frame.format & 7u;
 		if (!warned[slot]) {
 			warned[slot] = true;
 			logger.Warnf("[NkCamera] Plage de couleur NON DECLAREE pour %s : repli historique = %s. "
-			             "Le producteur doit renseigner NkCameraFrame::range (cf. NkColorRange).",
-			             NkCameraPixelFormatToString(frame.format),
-			             legacyVideoRange ? "REDUITE" : "PLEINE");
+						 "Le producteur doit renseigner NkCameraFrame::range (cf. NkColorRange).",
+						 NkCameraPixelFormatToString(frame.format), legacyVideoRange ? "REDUITE" : "PLEINE");
 		}
 		return legacyVideoRange;
 	}
@@ -484,7 +499,7 @@ namespace nkentseu {
 	// contente d'exister.
 	static void NkMirrorRGBA8(NkCameraFrame &frame) {
 		NkImage view = NkImage::Wrap(frame.data.Data(), (int32)frame.width, (int32)frame.height,
-									NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
+									 NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 		if (!view.IsValid())
 			return;
 		view.FlipHorizontal();
@@ -535,7 +550,10 @@ namespace nkentseu {
 				float cb = (float)frame.data[i * 4 + 1] - 128.f;
 				float y1 = (float)frame.data[i * 4 + 2];
 				float cr = (float)frame.data[i * 4 + 3] - 128.f;
-				auto cl = [](float v) -> uint8 { return (uint8)(v < 0 ? 0 : v > 255 ? 255 : v); };
+				auto cl = [](float v) -> uint8 {
+					// Borne une composante à [0, 255].
+					return (uint8)(v < 0 ? 0 : v > 255 ? 255 : v);
+				};
 				if (videoRange) {
 					y0 -= 16.f;
 					y1 -= 16.f;
@@ -775,7 +793,10 @@ namespace nkentseu {
 	NkMultiCamera::Stream::Stream(uint32 idx) : mDeviceIndex(idx) {
 		mBackendReady = mBackend.Init();
 		if (mBackendReady)
-			mBackend.SetFrameCallback([this](const NkCameraFrame &f) { OnFrame(f); });
+			mBackend.SetFrameCallback([this](const NkCameraFrame &f) {
+				// Chaque image du dorsal passe par la façade.
+				OnFrame(f);
+			});
 	}
 
 	// Arrête le flux et libère son dorsal.
@@ -792,7 +813,10 @@ namespace nkentseu {
 		NkCameraConfig cfg = cfgIn;
 		cfg.deviceIndex = mDeviceIndex;
 		cfg.Resolve();
-		mBackend.SetFrameCallback([this](const NkCameraFrame &f) { OnFrame(f); });
+		mBackend.SetFrameCallback([this](const NkCameraFrame &f) {
+			// Chaque image du dorsal passe par la façade.
+			OnFrame(f);
+		});
 		return mBackend.StartStreaming(cfg);
 	}
 

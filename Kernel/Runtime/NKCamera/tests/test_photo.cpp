@@ -1,6 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// test_photo.cpp : le banc de « choisir une image » et de « l'appareil photo », sans fenêtre, sans vraie caméra, sans
-// image personnelle : tout est fabriqué ici (images) ou simulé (NkSyntheticCameraBackend, fournisseur de choix du banc).
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// test_photo.cpp
+// =============================================================================
+// Description :
+//   Le banc de « choisir une image » et de « l'appareil photo », sans fenêtre, sans vraie caméra, sans
+//   image personnelle : tout est fabriqué ici (images) ou simulé (NkSyntheticCameraBackend, fournisseur de choix du
+//   banc).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 #include <Unitest/TestMacro.h>
 #include <Unitest/Unitest.h>
@@ -52,11 +62,11 @@ namespace {
 			return -1;
 		const int32 w = im.Width();
 		const int32 h = im.Height();
-		return Shade(im, w / 8, h / 8) * 1000 + Shade(im, w - 1 - w / 8, h / 8) * 100 + Shade(im, w / 8, h - 1 - h / 8) * 10 +
-			   Shade(im, w - 1 - w / 8, h - 1 - h / 8);
+		return Shade(im, w / 8, h / 8) * 1000 + Shade(im, w - 1 - w / 8, h / 8) * 100 +
+			   Shade(im, w / 8, h - 1 - h / 8) * 10 + Shade(im, w - 1 - w / 8, h - 1 - h / 8);
 	}
 
-	const int32 kUpright = 123;	// rouge vert / bleu jaune
+	const int32 kUpright = 123;	  // rouge vert / bleu jaune
 	const int32 kMirrored = 1032; // vert rouge / jaune bleu
 
 	NkImage Quadrants(int32 w, int32 h) {
@@ -91,20 +101,45 @@ namespace {
 		const int32 w = upright.Width();
 		const int32 h = upright.Height();
 		const bool sideways = orientation >= 5;
-		NkImage range = NkImage::Alloc(sideways ? h : w, sideways ? w : h, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
+		NkImage range =
+			NkImage::Alloc(sideways ? h : w, sideways ? w : h, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 		for (int32 l = 0; l < range.Height(); ++l) {
 			for (int32 c = 0; c < range.Width(); ++c) {
 				int32 x = 0;
 				int32 y = 0;
 				switch (orientation) {
-					case 1: x = c; y = l; break;				 // haut, gauche
-					case 2: x = w - 1 - c; y = l; break;		 // haut, droite
-					case 3: x = w - 1 - c; y = h - 1 - l; break; // bas, droite
-					case 4: x = c; y = h - 1 - l; break;		 // bas, gauche
-					case 5: x = l; y = c; break;				 // gauche, haut
-					case 6: x = w - 1 - l; y = c; break;		 // droite, haut
-					case 7: x = w - 1 - l; y = h - 1 - c; break; // droite, bas
-					default: x = l; y = h - 1 - c; break;		 // gauche, bas
+					case 1:
+						x = c;
+						y = l;
+						break; // haut, gauche
+					case 2:
+						x = w - 1 - c;
+						y = l;
+						break; // haut, droite
+					case 3:
+						x = w - 1 - c;
+						y = h - 1 - l;
+						break; // bas, droite
+					case 4:
+						x = c;
+						y = h - 1 - l;
+						break; // bas, gauche
+					case 5:
+						x = l;
+						y = c;
+						break; // gauche, haut
+					case 6:
+						x = w - 1 - l;
+						y = c;
+						break; // droite, haut
+					case 7:
+						x = w - 1 - l;
+						y = h - 1 - c;
+						break; // droite, bas
+					default:
+						x = l;
+						y = h - 1 - c;
+						break; // gauche, bas
 				}
 				memory::NkCopy(range.RowPtr(l) + usize(c) * 4, upright.RowPtr(y) + usize(x) * 4, 4);
 			}
@@ -115,12 +150,64 @@ namespace {
 		if (!range.EncodeJPEG(o, n, 95) || !o)
 			return v;
 		// Une étiquette GPS factice suit l'orientation : elle ne doit pas se retrouver dans l'image réécrite.
-		const uint8 app1[] = {0xFF, 0xE1, 0x00, 0x38, 'E', 'x', 'i', 'f', 0, 0, 'I', 'I', 0x2A, 0, 8, 0, 0, 0,
-							  2, 0,
-							  0x12, 0x01, 3, 0, 1, 0, 0, 0, uint8(orientation), 0, 0, 0,
-							  0x0F, 0x01, 2, 0, 10, 0, 0, 0, 38, 0, 0, 0,
-							  0, 0, 0, 0,
-							  'G', 'P', 'S', '-', 'T', 'E', 'M', 'O', 'I', 'N'};
+		const uint8 app1[] = {0xFF,
+							  0xE1,
+							  0x00,
+							  0x38,
+							  'E',
+							  'x',
+							  'i',
+							  'f',
+							  0,
+							  0,
+							  'I',
+							  'I',
+							  0x2A,
+							  0,
+							  8,
+							  0,
+							  0,
+							  0,
+							  2,
+							  0,
+							  0x12,
+							  0x01,
+							  3,
+							  0,
+							  1,
+							  0,
+							  0,
+							  0,
+							  uint8(orientation),
+							  0,
+							  0,
+							  0,
+							  0x0F,
+							  0x01,
+							  2,
+							  0,
+							  10,
+							  0,
+							  0,
+							  0,
+							  38,
+							  0,
+							  0,
+							  0,
+							  0,
+							  0,
+							  0,
+							  0,
+							  'G',
+							  'P',
+							  'S',
+							  '-',
+							  'T',
+							  'E',
+							  'M',
+							  'O',
+							  'I',
+							  'N'};
 		v.Resize(n + sizeof(app1));
 		memory::NkCopy(v.Data(), o, 2);
 		memory::NkCopy(v.Data() + 2, app1, sizeof(app1));
@@ -291,12 +378,19 @@ TEST_CASE(NKPhotoImport, NamedRefusals) {
 
 	// La bombe : 60 000 x 60 000 annoncés dans un fichier de quelques octets.
 	NkVector<uint8> bomb = png;
-	bomb[16] = 0; bomb[17] = 0; bomb[18] = 0xEA; bomb[19] = 0x60;
-	bomb[20] = 0; bomb[21] = 0; bomb[22] = 0xEA; bomb[23] = 0x60;
+	bomb[16] = 0;
+	bomb[17] = 0;
+	bomb[18] = 0xEA;
+	bomb[19] = 0x60;
+	bomb[20] = 0;
+	bomb[21] = 0;
+	bomb[22] = 0xEA;
+	bomb[23] = 0x60;
 	ASSERT_EQUAL(int32(NkPhotoError::NK_PhotoError_Too_Large), Refusal(bomb));
 
 	NkVector<uint8> heic;
-	const char header[] = "\0\0\0\x18" "ftypheic\0\0\0\0mif1heic";
+	const char header[] = "\0\0\0\x18"
+						  "ftypheic\0\0\0\0mif1heic";
 	for (usize i = 0; i + 1 < sizeof(header); ++i)
 		heic.PushBack(uint8(header[i]));
 	ASSERT_EQUAL(int32(NkPhotoError::NK_PhotoError_Unsupported), Refusal(heic));
@@ -431,8 +525,8 @@ TEST_CASE(NKPhotoOptions, DamagedPhoto) {
 		ASSERT_TRUE(yes.rowsRead >= 64 && yes.rowsRead < 320);
 		ASSERT_EQUAL(400, yes.image.Width());
 		ASSERT_EQUAL(320, yes.image.Height());
-		// Les lignes dites lues sont celles de la photo entière, au pixel (les deux dernières mêlent leur couleur au vide
-		// d'en dessous). Corrompue, la lecture ne perd le fil qu'un peu APRÈS l'endroit touché : seules les lignes
+		// Les lignes dites lues sont celles de la photo entière, au pixel (les deux dernières mêlent leur couleur au
+		// vide d'en dessous). Corrompue, la lecture ne perd le fil qu'un peu APRÈS l'endroit touché : seules les lignes
 		// d'avant sont sûres. Tout en bas, rien n'a été inventé.
 		ASSERT_TRUE(SameRows(yes.image, whole.image, i == 0 ? int32(yes.rowsRead) - 2 : int32(yes.rowsRead) / 2));
 		ASSERT_EQUAL(4, Shade(yes.image, 200, 319));
@@ -572,7 +666,8 @@ TEST_CASE(NKPhotoOptions, RequestReachesThePicker) {
 		q.keepOriginal = true;
 		q.applyOrientation = false;
 		ASSERT_TRUE(p.Open(q));
-		// Voie du téléphone : l'application meurt ici ; la neuve ne connaît pas la demande, elle la relit sur le disque.
+		// Voie du téléphone : l'application meurt ici ; la neuve ne connaît pas la demande, elle la relit sur le
+		// disque.
 		NkPhotoPicker fresh;
 		fresh.SetFolder(d);
 		if (path == 1)
@@ -590,7 +685,7 @@ TEST_CASE(NKPhotoOptions, RequestReachesThePicker) {
 		ASSERT_TRUE(Same(truncated, NkFile::ReadAllBytes(r.originals[0].CStr())));
 		NkPhotoImportResult reread;
 		ASSERT_TRUE(NkPhotoImportFile(r.files[0], {}, reread));
-		ASSERT_EQUAL(4, Shade(reread.image, 200, 319)); // ni redressée, ni remplie
+		ASSERT_EQUAL(4, Shade(reread.image, 200, 319));					   // ni redressée, ni remplie
 		ASSERT_TRUE(Same(truncated, NkFile::ReadAllBytes(source.CStr()))); // l'image du joueur est intacte
 	}
 }
@@ -609,6 +704,7 @@ TEST_CASE(NKPhotoOptions, SystemDoesNotTellEverything) {
 			break;
 		}
 	}
+
 	// Ce que fait chaque cas : la source, la demande, la largeur attendue (0 : refusée ; 8 : l'image du système).
 	struct Case {
 			NkVector<uint8> bytes;
@@ -618,9 +714,10 @@ TEST_CASE(NKPhotoOptions, SystemDoesNotTellEverything) {
 			int32 width;
 			bool damaged;
 	};
+
 	const Case cases[8] = {
 		{intact, false, false, true, 8, false},					   // bonne : la sienne reste
-		{Corrupt(intact), false, false, true, 0, true},		   // abîmée en silence : refusée, et dite
+		{Corrupt(intact), false, false, true, 0, true},			   // abîmée en silence : refusée, et dite
 		{Corrupt(intact), true, false, true, 200, true},		   // gardée : la nôtre, et dite
 		{ToPNG(Quadrants(40, 30)), false, false, true, 8, false},  // pas un JPEG : la sienne reste
 		{giant, false, false, true, 8, false},					   // au-delà de notre limite : la sienne reste
@@ -649,8 +746,7 @@ TEST_CASE(NKPhotoOptions, SystemDoesNotTellEverything) {
 			ASSERT_TRUE(p.GetRefusedInfo().damaged);
 			ASSERT_TRUE(p.GetRefusedInfo().rowsTotal > 0);
 			p.Reset();
-		}
-		else {
+		} else {
 			NkPhotoPickResult r;
 			ASSERT_TRUE(p.TakeResult(r));
 			ASSERT_EQUAL(1, int32(r.files.Size()));
@@ -788,7 +884,8 @@ TEST_CASE(NKPhotoPicker, AppKilledDuringTheChoice) {
 
 TEST_CASE(NKPhotoCamera, UprightInEveryGrip) {
 	const NkCameraFacing sides[2] = {NkCameraFacing::NK_CameraFacing_Back, NkCameraFacing::NK_CameraFacing_Front};
-	const NkPixelFormat formats[3] = {NkPixelFormat::NK_PixelFormat_YUV420, NkPixelFormat::NK_PixelFormat_NV12, NkPixelFormat::NK_PixelFormat_RGBA8};
+	const NkPixelFormat formats[3] = {NkPixelFormat::NK_PixelFormat_YUV420, NkPixelFormat::NK_PixelFormat_NV12,
+									  NkPixelFormat::NK_PixelFormat_RGBA8};
 	for (int32 f = 0; f < 3; ++f) {
 		for (int32 c = 0; c < 2; ++c) {
 			for (int32 rotation = 0; rotation < 360; rotation += 90) {
@@ -829,10 +926,12 @@ TEST_CASE(NKPhotoCamera, PermissionsAndRefusals) {
 			NkCameraPermission answer;
 			NkPhotoCameraError expected;
 	};
+
 	const Case cases[3] = {
 		{NkCameraPermission::NK_CameraPermission_Granted, NkPhotoCameraError::NK_PhotoCameraError_None},
 		{NkCameraPermission::NK_CameraPermission_Denied, NkPhotoCameraError::NK_PhotoCameraError_Denied},
-		{NkCameraPermission::NK_CameraPermission_Denied_Forever, NkPhotoCameraError::NK_PhotoCameraError_Denied_Forever},
+		{NkCameraPermission::NK_CameraPermission_Denied_Forever,
+		 NkPhotoCameraError::NK_PhotoCameraError_Denied_Forever},
 	};
 	for (const Case &k : cases) {
 		NkSyntheticCameraBackend cam;
@@ -850,7 +949,8 @@ TEST_CASE(NKPhotoCamera, PermissionsAndRefusals) {
 		ASSERT_EQUAL(int32(k.expected), int32(photo.GetError()));
 		ASSERT_EQUAL(k.expected == NkPhotoCameraError::NK_PhotoCameraError_None ? 1 : 0, int32(cam.openCount));
 	}
-	const NkCameraErrorCode codes[2] = {NkCameraErrorCode::NK_CameraErrorCode_Busy, NkCameraErrorCode::NK_CameraErrorCode_Disabled};
+	const NkCameraErrorCode codes[2] = {NkCameraErrorCode::NK_CameraErrorCode_Busy,
+										NkCameraErrorCode::NK_CameraErrorCode_Disabled};
 	const NkPhotoCameraError messages[2] = {NkPhotoCameraError::NK_PhotoCameraError_Busy,
 											NkPhotoCameraError::NK_PhotoCameraError_Disabled};
 	for (int32 i = 0; i < 2; ++i) {

@@ -1,5 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkPhotoCamera.h : l'appareil photo d'un jeu (ouvrir, voir, changer de caméra, photographier, fermer).
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkPhotoCamera.h
+// =============================================================================
+// Description :
+//   L'appareil photo d'un jeu (ouvrir, voir, changer de caméra, photographier, fermer).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 /**
  * @file NkPhotoCamera.h
@@ -22,6 +31,9 @@
 
 #pragma once
 
+#ifndef __NKENTSEU_NKCAMERA_NKPHOTOCAMERA_H__
+#define __NKENTSEU_NKCAMERA_NKPHOTOCAMERA_H__
+
 #include "NKCamera/NKICameraBackend.h"
 #include "NKImage/Core/NkImage.h"
 #include "NKMemory/NkUniquePtr.h"
@@ -35,11 +47,11 @@ namespace nkentseu {
 	 */
 	enum class NkPhotoCameraState : uint32 {
 		NK_PhotoCameraState_Closed = 0, ///< fermée
-		NK_PhotoCameraState_Asking,	   ///< la question de permission est à l'écran
-		NK_PhotoCameraState_Opening,   ///< ouverte, première image attendue
-		NK_PhotoCameraState_Live,	   ///< la vue en direct avance
-		NK_PhotoCameraState_Suspended, ///< application en arrière-plan : la caméra est RÉELLEMENT fermée
-		NK_PhotoCameraState_Failed,	   ///< voir GetError()
+		NK_PhotoCameraState_Asking,		///< la question de permission est à l'écran
+		NK_PhotoCameraState_Opening,	///< ouverte, première image attendue
+		NK_PhotoCameraState_Live,		///< la vue en direct avance
+		NK_PhotoCameraState_Suspended,	///< application en arrière-plan : la caméra est RÉELLEMENT fermée
+		NK_PhotoCameraState_Failed,		///< voir GetError()
 	};
 
 	/**
@@ -48,38 +60,41 @@ namespace nkentseu {
 	 * @ingroup PhotoCamera
 	 */
 	enum class NkPhotoCameraError : uint32 {
-		NK_PhotoCameraError_None = 0, ///< aucune erreur
-		NK_PhotoCameraError_Denied,		  ///< « Autorise l'appareil photo pour te prendre en photo. »
+		NK_PhotoCameraError_None = 0,		///< aucune erreur
+		NK_PhotoCameraError_Denied,			///< « Autorise l'appareil photo pour te prendre en photo. »
 		NK_PhotoCameraError_Denied_Forever, ///< « Ouvre les réglages du téléphone pour l'autoriser. »
-		NK_PhotoCameraError_No_Camera,	  ///< « Cet appareil n'a pas de caméra. »
-		NK_PhotoCameraError_Busy,			  ///< « Une autre application se sert de la caméra. »
-		NK_PhotoCameraError_Disabled,		  ///< « La caméra est coupée sur cet appareil. »
-		NK_PhotoCameraError_Interrupted,	  ///< « La caméra s'est arrêtée. »
-		NK_PhotoCameraError_No_Image,		  ///< ouverte, mais aucune image dans le délai
-		NK_PhotoCameraError_Internal, ///< tout le reste ; le détail par NkPhotoCamera::GetErrorDetail()
+		NK_PhotoCameraError_No_Camera,		///< « Cet appareil n'a pas de caméra. »
+		NK_PhotoCameraError_Busy,			///< « Une autre application se sert de la caméra. »
+		NK_PhotoCameraError_Disabled,		///< « La caméra est coupée sur cet appareil. »
+		NK_PhotoCameraError_Interrupted,	///< « La caméra s'est arrêtée. »
+		NK_PhotoCameraError_No_Image,		///< ouverte, mais aucune image dans le délai
+		NK_PhotoCameraError_Internal,		///< tout le reste ; le détail par NkPhotoCamera::GetErrorDetail()
 	};
 
 	/**
 	 * @fn NkPhotoCameraErrorToken
 	 * @brief Le jeton court d'une erreur, pour choisir un message ou l'écrire dans un journal.
 	 * @param error l'erreur
-	 * @return « aucune », « refusee », « refusee_definitivement », « sans_camera », « occupee », « coupee », « interrompue », « sans_image » ou « interne »
+	 * @return « aucune », « refusee », « refusee_definitivement », « sans_camera », « occupee », « coupee », «
+	 * interrompue », « sans_image » ou « interne »
 	 * @ingroup PhotoCamera
 	 */
 	const char *NkPhotoCameraErrorToken(NkPhotoCameraError error) noexcept;
 
 	/**
 	 * @struct NkPhotoCameraConfig
-	 * @brief Le réglage d'ouverture de l'appareil photo : côté, taille, cadence, miroir de la vue et délai de la première image.
+	 * @brief Le réglage d'ouverture de l'appareil photo : côté, taille, cadence, miroir de la vue et délai de la
+	 * première image.
 	 * @ingroup PhotoCamera
 	 */
 	struct NkPhotoCameraConfig {
-			NkCameraFacing facing = NkCameraFacing::NK_CameraFacing_Front; ///< le côté voulu ; sans caméra de ce côté, la première listée
-			uint32 width = 1280; ///< largeur voulue, en pixels
-			uint32 height = 720; ///< hauteur voulue, en pixels
-			uint32 fps = 30; ///< cadence voulue
-			bool mirrorFront = true;			  ///< la VUE seulement ; la photo n'est jamais en miroir
-			float32 firstImageTimeout = 6.f;	  ///< secondes avant NO_IMAGE
+			NkCameraFacing facing =
+				NkCameraFacing::NK_CameraFacing_Front; ///< le côté voulu ; sans caméra de ce côté, la première listée
+			uint32 width = 1280;					   ///< largeur voulue, en pixels
+			uint32 height = 720;					   ///< hauteur voulue, en pixels
+			uint32 fps = 30;						   ///< cadence voulue
+			bool mirrorFront = true;				   ///< la VUE seulement ; la photo n'est jamais en miroir
+			float32 firstImageTimeout = 6.f;		   ///< secondes avant NO_IMAGE
 	};
 
 	/**
@@ -96,15 +111,16 @@ namespace nkentseu {
 
 	/**
 	 * @class NkPhotoCamera
-	 * @brief L'appareil photo d'un jeu : permission, ouverture, vue droite, changement de caméra, photo, pause et reprise, sur le dorsal de la plateforme ou sur un dorsal fourni.
+	 * @brief L'appareil photo d'un jeu : permission, ouverture, vue droite, changement de caméra, photo, pause et
+	 * reprise, sur le dorsal de la plateforme ou sur un dorsal fourni.
 	 * @ingroup PhotoCamera
 	 */
 	class NkPhotoCamera {
 		public:
 			/**
 			 * @brief Prépare l'appareil photo, sans rien ouvrir.
-			 * @param backend nul : la caméra de l'appareil (le dorsal de la plateforme, créé par Open) ; sinon un dorsal
-			 *        fourni (caméra synthétique), non possédé
+			 * @param backend nul : la caméra de l'appareil (le dorsal de la plateforme, créé par Open) ; sinon un
+			 * dorsal fourni (caméra synthétique), non possédé
 			 */
 			explicit NkPhotoCamera(NKICameraBackend *backend = nullptr);
 			/**
@@ -117,14 +133,16 @@ namespace nkentseu {
 
 			/**
 			 * @fn Open
-			 * @brief Demande la permission s'il le faut, puis ouvre. Vrai si la demande est partie ; la suite par Update().
+			 * @brief Demande la permission s'il le faut, puis ouvre. Vrai si la demande est partie ; la suite par
+			 * Update().
 			 * @param config le réglage d'ouverture
 			 * @return vrai si la caméra s'ouvre ou si la question est posée ; faux en échec (GetError())
 			 */
 			bool Open(const NkPhotoCameraConfig &config = {});
 			/**
 			 * @fn Close
-			 * @brief Ferme la caméra et oublie les caméras listées ; l'état revient à NK_PhotoCameraState_Closed, sans erreur.
+			 * @brief Ferme la caméra et oublie les caméras listées ; l'état revient à NK_PhotoCameraState_Closed, sans
+			 * erreur.
 			 */
 			void Close();
 
@@ -136,12 +154,14 @@ namespace nkentseu {
 
 			/**
 			 * @fn OnPause
-			 * @brief Arrière-plan : la caméra est fermée (une autre application peut la prendre) ; au retour elle se rouvre.
+			 * @brief Arrière-plan : la caméra est fermée (une autre application peut la prendre) ; au retour elle se
+			 * rouvre.
 			 */
 			void OnPause();
 			/**
 			 * @fn OnResume
-			 * @brief Retour au premier plan : rouvre une caméra suspendue, ou échoue en NK_PhotoCameraError_Denied si la permission a été retirée entre-temps.
+			 * @brief Retour au premier plan : rouvre une caméra suspendue, ou échoue en NK_PhotoCameraError_Denied si
+			 * la permission a été retirée entre-temps.
 			 */
 			void OnResume();
 
@@ -154,7 +174,8 @@ namespace nkentseu {
 			/**
 			 * @fn Switch
 			 * @brief Passe de l'avant à l'arrière, ou à la caméra suivante.
-			 * @return vrai si l'autre caméra s'ouvre ; faux s'il n'y en a qu'une, ou si la vue n'est ni en ouverture ni en direct
+			 * @return vrai si l'autre caméra s'ouvre ; faux s'il n'y en a qu'une, ou si la vue n'est ni en ouverture ni
+			 * en direct
 			 */
 			bool Switch();
 
@@ -200,8 +221,9 @@ namespace nkentseu {
 
 			/**
 			 * @fn GetPreview
-			 * @brief Vue en direct : RGBA8, droite, en miroir si NkPhotoCameraConfig::mirrorFront et si la caméra n'est pas
-			 * celle du dos. La version change à chaque image neuve : on ne renvoie à la carte graphique que ce qui a bougé.
+			 * @brief Vue en direct : RGBA8, droite, en miroir si NkPhotoCameraConfig::mirrorFront et si la caméra n'est
+			 * pas celle du dos. La version change à chaque image neuve : on ne renvoie à la carte graphique que ce qui
+			 * a bougé.
 			 * @return l'image de la vue ; vide avant la première image
 			 */
 			const NkImage &GetPreview() const {
@@ -246,3 +268,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCAMERA_NKPHOTOCAMERA_H__

@@ -1,5 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkCameraSystem.h : la façade de la capture caméra (une caméra à la fois) et NkMultiCamera (plusieurs à la fois).
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkCameraSystem.h
+// =============================================================================
+// Description :
+//   La façade de la capture caméra (une caméra à la fois) et NkMultiCamera (plusieurs à la fois).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 /**
  * @file NkCameraSystem.h
@@ -17,6 +26,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKCAMERA_NKCAMERASYSTEM_H__
+#define __NKENTSEU_NKCAMERA_NKCAMERASYSTEM_H__
 
 #include "NKICameraBackend.h"
 #include "NKPlatform/NkPlatformDetect.h"
@@ -49,7 +61,8 @@ namespace nkentseu {
 #if defined(NKENTSEU_PLATFORM_WINDOWS) && !defined(NKENTSEU_PLATFORM_UWP) && !defined(NKENTSEU_PLATFORM_XBOX)
 	/**
 	 * @typedef NkCameraBackend
-	 * @brief Le dorsal de la plateforme compilée : NkWin32CameraBackend sous Windows, sinon celui de macOS, iOS, Android, HarmonyOS, Linux ou Emscripten, sinon NkNoopCameraBackend.
+	 * @brief Le dorsal de la plateforme compilée : NkWin32CameraBackend sous Windows, sinon celui de macOS, iOS,
+	 * Android, HarmonyOS, Linux ou Emscripten, sinon NkNoopCameraBackend.
 	 * @ingroup CameraSystem
 	 */
 	using NkCameraBackend = NkWin32CameraBackend;
@@ -78,7 +91,8 @@ namespace nkentseu {
 
 	/**
 	 * @class NkCameraSystem
-	 * @brief La façade unique de la capture caméra : un dorsal de plateforme, une caméra ouverte à la fois, la dernière image, une file d'images, la photo, l'enregistrement et la caméra virtuelle.
+	 * @brief La façade unique de la capture caméra : un dorsal de plateforme, une caméra ouverte à la fois, la dernière
+	 * image, une file d'images, la photo, l'enregistrement et la caméra virtuelle.
 	 * @ingroup CameraSystem
 	 */
 	class NkCameraSystem {
@@ -110,7 +124,8 @@ namespace nkentseu {
 			bool Init();
 			/**
 			 * @fn Shutdown
-			 * @brief Arrête l'enregistrement et le flux, libère le dorsal et oublie la caméra virtuelle ; sans effet si le système n'est pas prêt.
+			 * @brief Arrête l'enregistrement et le flux, libère le dorsal et oublie la caméra virtuelle ; sans effet si
+			 * le système n'est pas prêt.
 			 */
 			void Shutdown();
 
@@ -137,7 +152,8 @@ namespace nkentseu {
 			NkVector<NkCameraDevice> EnumerateDevices();
 			/**
 			 * @fn SetHotPlugCallback
-			 * @brief Pose la fonction appelée quand une caméra est branchée ou débranchée (ignoré si le système n'est pas prêt).
+			 * @brief Pose la fonction appelée quand une caméra est branchée ou débranchée (ignoré si le système n'est
+			 * pas prêt).
 			 * @param cb la fonction, qui reçoit la nouvelle liste
 			 */
 			void SetHotPlugCallback(NkCameraHotPlugCallback cb);
@@ -149,9 +165,11 @@ namespace nkentseu {
 			// -----------------------------------------------------------------------
 			/**
 			 * @fn StartStreaming
-			 * @brief Ouvre la caméra `config.deviceIndex` et démarre le flux ; le réglage est complété par NkCameraConfig::Resolve, et sa demande de miroir est reportée sur chaque image.
+			 * @brief Ouvre la caméra `config.deviceIndex` et démarre le flux ; le réglage est complété par
+			 * NkCameraConfig::Resolve, et sa demande de miroir est reportée sur chaque image.
 			 * @param config le réglage d'ouverture
-			 * @return vrai si le flux a démarré ; faux si le système n'est pas prêt ou si le dorsal refuse (cause : GetLastError())
+			 * @return vrai si le flux a démarré ; faux si le système n'est pas prêt ou si le dorsal refuse (cause :
+			 * GetLastError())
 			 */
 			bool StartStreaming(const NkCameraConfig &config = {});
 			/**
@@ -174,7 +192,8 @@ namespace nkentseu {
 
 			/**
 			 * @fn SetFrameCallback
-			 * @brief Pose la fonction appelée pour chaque image reçue, sur le fil qui la livre, avec la demande de miroir du flux.
+			 * @brief Pose la fonction appelée pour chaque image reçue, sur le fil qui la livre, avec la demande de
+			 * miroir du flux.
 			 * @param cb la fonction ; vide pour n'en plus appeler
 			 */
 			void SetFrameCallback(NkFrameCallback cb);
@@ -228,7 +247,8 @@ namespace nkentseu {
 			// -----------------------------------------------------------------------
 			/**
 			 * @fn StartVideoRecord
-			 * @brief Démarre un enregistrement : suite d'images écrite par le système (NK_Mode_Image_Sequence_Only), vidéo native du dorsal (NK_Mode_Video_Only), ou vidéo native puis repli en suite d'images (NK_Mode_Auto).
+			 * @brief Démarre un enregistrement : suite d'images écrite par le système (NK_Mode_Image_Sequence_Only),
+			 * vidéo native du dorsal (NK_Mode_Video_Only), ou vidéo native puis repli en suite d'images (NK_Mode_Auto).
 			 * @param config le réglage ; un chemin vide devient GenerateAutoPath("video", container)
 			 * @return vrai si l'enregistrement a démarré
 			 */
@@ -389,7 +409,8 @@ namespace nkentseu {
 			/**
 			 * @fn SetVirtualCameraMapping
 			 * @brief Active / désactive le mapping physique → virtuel
-			 * @param enable vrai pour activer ; une nouvelle orientation de référence est prise au prochain UpdateVirtualCamera
+			 * @param enable vrai pour activer ; une nouvelle orientation de référence est prise au prochain
+			 * UpdateVirtualCamera
 			 */
 			void SetVirtualCameraMapping(bool enable);
 
@@ -411,10 +432,10 @@ namespace nkentseu {
 					float yawSensitivity = 1.0f;   ///< Sensibilité rotation gauche/droite
 					float pitchSensitivity = 1.0f; ///< Sensibilité rotation haut/bas
 					float translationScale = 0.f;  ///< Translation (0 = rotation seulement)
-					bool invertX = false; ///< inverse le lacet
-					bool invertY = false; ///< inverse le tangage
-					bool smoothing = true; ///< lisse par interpolation, au pas smoothFactor
-					float smoothFactor = 0.15f; ///< Lerp de lissage (0.05 très lisse, 1.0 instantané)
+					bool invertX = false;		   ///< inverse le lacet
+					bool invertY = false;		   ///< inverse le tangage
+					bool smoothing = true;		   ///< lisse par interpolation, au pas smoothFactor
+					float smoothFactor = 0.15f;	   ///< Lerp de lissage (0.05 très lisse, 1.0 instantané)
 			};
 
 			/**
@@ -457,7 +478,8 @@ namespace nkentseu {
 
 			/**
 			 * @fn ConvertToRGBA8
-			 * @brief Convertit sur place une image en RGBA8 (depuis BGRA8, RGB8, YUYV, MJPEG, NV12 ou YUV420), puis applique une fois le miroir demandé.
+			 * @brief Convertit sur place une image en RGBA8 (depuis BGRA8, RGB8, YUYV, MJPEG, NV12 ou YUV420), puis
+			 * applique une fois le miroir demandé.
 			 * @param frame l'image, convertie sur place (octets, format, pas de ligne ; et taille pour le MJPEG)
 			 * @return vrai si l'image est en RGBA8 ; faux pour un autre format ou un MJPEG illisible
 			 * @note Pour BGRA8, RGB8, YUYV et NV12, les lignes sont supposées serrées : `stride` n'est pas lu.
@@ -470,7 +492,8 @@ namespace nkentseu {
 			 * @param frame l'image ; elle n'est pas modifiée
 			 * @param path le fichier ; son extension choisit le format (png, jpg, bmp, tga, qoi, gif, ppm, webp)
 			 * @param quality la qualité, pour les formats avec perte
-			 * @return vrai si le fichier est écrit ; faux pour une image vide, un chemin vide, ou un échec de conversion ou d'écriture
+			 * @return vrai si le fichier est écrit ; faux pour une image vide, un chemin vide, ou un échec de
+			 * conversion ou d'écriture
 			 */
 			static bool SaveFrameToFile(const NkCameraFrame &frame, const NkString &path, int quality = 90);
 
@@ -479,7 +502,8 @@ namespace nkentseu {
 			 * @brief Génère un chemin automatique pour sauvegarder une photo
 			 * @param prefix le début du nom
 			 * @param ext l'extension, sans point
-			 * @return « <prefix>_<horodatage compact>.<ext> », ou « <prefix>_00000000_000000.<ext> » si l'heure est illisible
+			 * @return « <prefix>_<horodatage compact>.<ext> », ou « <prefix>_00000000_000000.<ext> » si l'heure est
+			 * illisible
 			 */
 			static NkString GenerateAutoPath(const NkString &prefix, const NkString &ext);
 
@@ -631,7 +655,8 @@ namespace nkentseu {
 					/**
 					 * @fn GetLastError
 					 * @brief La cause du dernier échec, en clair.
-					 * @return le message du dorsal ; « camera backend init failed » si le dorsal n'a pas pu être préparé
+					 * @return le message du dorsal ; « camera backend init failed » si le dorsal n'a pas pu être
+					 * préparé
 					 */
 					NkString GetLastError() const;
 
@@ -702,3 +727,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCAMERA_NKCAMERASYSTEM_H__

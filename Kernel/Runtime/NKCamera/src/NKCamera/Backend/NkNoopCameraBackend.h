@@ -1,10 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkNoopCameraBackend.h : le dorsal vide, pour les serveurs, les bancs et les plateformes sans caméra.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkNoopCameraBackend.h
+// =============================================================================
+// Description :
+//   Le dorsal vide, pour les serveurs, les bancs et les plateformes sans caméra.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 /**
  * @file NkNoopCameraBackend.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief NkNoopCameraBackend : aucune caméra listée, un flux « ouvert » qui ne livre aucune image ; photo et enregistrement échouent.
+ * @brief NkNoopCameraBackend : aucune caméra listée, un flux « ouvert » qui ne livre aucune image ; photo et
+ * enregistrement échouent.
  * @defgroup CameraBackends Dorsaux de plateforme
  * @ingroup NKCamera
  *
@@ -13,12 +23,16 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKCAMERA_NKNOOPCAMERABACKEND_H__
+#define __NKENTSEU_NKCAMERA_NKNOOPCAMERABACKEND_H__
 #include "NKCamera/NKICameraBackend.h"
 
 namespace nkentseu {
 	/**
 	 * @class NkNoopCameraBackend
-	 * @brief Le dorsal vide : Init réussit, la liste des caméras est vide, StartStreaming réussit sans jamais livrer d'image, photo et enregistrement échouent.
+	 * @brief Le dorsal vide : Init réussit, la liste des caméras est vide, StartStreaming réussit sans jamais livrer
+	 * d'image, photo et enregistrement échouent.
 	 * @ingroup CameraBackends
 	 */
 	class NkNoopCameraBackend : public NKICameraBackend {
@@ -111,3 +125,5 @@ namespace nkentseu {
 			NkString mLastError;
 	};
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCAMERA_NKNOOPCAMERABACKEND_H__

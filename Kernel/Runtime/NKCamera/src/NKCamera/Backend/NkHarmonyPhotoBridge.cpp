@@ -1,5 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkHarmonyPhotoBridge.cpp : HarmonyOS, le pont NAPI de la photo (voir l'en-tête).
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkHarmonyPhotoBridge.cpp
+// =============================================================================
+// Description :
+//   HarmonyOS, le pont NAPI de la photo (voir l'en-tête).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 // NkHarmonyOS.h (NKWindow) appelle NkHarmonyOnNapiInitPhoto au chargement de la bibliothèque, par un symbole FAIBLE :
 // une application qui n'utilise pas NKCamera ne lie rien de ceci.
@@ -69,7 +78,8 @@ namespace nkentseu {
 			napi_call_function(env, undefinedValue, function, 0, nullptr, nullptr);
 		}
 
-		napi_threadsafe_function BindFunction(napi_env env, napi_value function, napi_threadsafe_function_call_js callJs) {
+		napi_threadsafe_function BindFunction(napi_env env, napi_value function,
+											  napi_threadsafe_function_call_js callJs) {
 			napi_valuetype type = napi_undefined;
 			napi_typeof(env, function, &type);
 			if (type != napi_function)

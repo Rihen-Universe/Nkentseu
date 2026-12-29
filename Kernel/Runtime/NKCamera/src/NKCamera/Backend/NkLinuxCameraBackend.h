@@ -1,5 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkLinuxCameraBackend.h : le dorsal Linux de la capture caméra (V4L2).
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkLinuxCameraBackend.h
+// =============================================================================
+// Description :
+//   Le dorsal Linux de la capture caméra (V4L2).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 /**
  * @file NkLinuxCameraBackend.h
@@ -12,6 +21,9 @@
  * Vidéo : par un tube vers ffmpeg (MP4/H.264), ou écriture brute si ffmpeg est absent.
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKCAMERA_NKLINUXCAMERABACKEND_H__
+#define __NKENTSEU_NKCAMERA_NKLINUXCAMERABACKEND_H__
 
 #include "NKCamera/NKICameraBackend.h"
 #include "NKCore/NkTraits.h"
@@ -38,19 +50,16 @@
 #include <sys/select.h>
 #include <dirent.h>
 #include <errno.h>
-#include <signal.h>	  // sigaction : l'interface POSIX du système, pas la bibliothèque standard
+#include <signal.h> // sigaction : l'interface POSIX du système, pas la bibliothèque standard
 #include <sys/types.h>
 #include <sys/wait.h> // waitpid : attendre ffmpeg
 #include <string.h>	  // strerror seulement : pas d'équivalent maison pour l'instant
+
 // (25/12, corr-nkcamera) La bibliothèque standard retirée : snprintf -> NkSnprintf, tolower -> NkToLowerInPlace,
-// strstr -> NkString::Contains, strncmp -> NkString::StartsWith, fopen/fwrite -> NkFile::WriteAllBytes, memcpy -> memory::NkCopy, size_t -> usize,
-// popen/fgets/system/signal -> le petit lanceur POSIX de ffmpeg plus bas (tube, fork, execl, waitpid). Anciens en-têtes :
-// #include <cstring>
-// #include <cstdio>
-// #include <cmath>
-// #include <csignal>
-// #include <cctype>
-// #include <cstdlib>
+// strstr -> NkString::Contains, strncmp -> NkString::StartsWith, fopen/fwrite -> NkFile::WriteAllBytes, memcpy ->
+// memory::NkCopy, size_t -> usize, popen/fgets/system/signal -> le petit lanceur POSIX de ffmpeg plus bas (tube, fork,
+// execl, waitpid). Anciens en-têtes : #include <cstring> #include <cstdio> #include <cmath> #include <csignal> #include
+// <cctype> #include <cstdlib>
 
 namespace nkentseu {
 
@@ -257,7 +266,10 @@ namespace nkentseu {
 
 				mRunning = true;
 				mState = NkCameraState::NK_CameraState_Streaming;
-				mCaptureThread = threading::NkThread([this](void *) { CaptureLoop(); });
+				mCaptureThread = threading::NkThread([this](void *) {
+					// Fil de capture.
+					CaptureLoop();
+				});
 				return true;
 			}
 
@@ -322,7 +334,10 @@ namespace nkentseu {
 					for (uint32 i = 0; i < w * h / 2; ++i) {
 						float y0 = (float)f.data[i * 4] - 16.f, cb = (float)f.data[i * 4 + 1] - 128.f;
 						float y1 = (float)f.data[i * 4 + 2] - 16.f, cr = (float)f.data[i * 4 + 3] - 128.f;
-						auto cl = [](float v) -> uint8 { return (uint8)(v < 0 ? 0 : v > 255 ? 255 : v); };
+						auto cl = [](float v) -> uint8 {
+							// Borne une composante à [0, 255].
+							return (uint8)(v < 0 ? 0 : v > 255 ? 255 : v);
+						};
 						rgb[i * 6] = cl(y0 * 1.164f + cr * 1.596f);
 						rgb[i * 6 + 1] = cl(y0 * 1.164f - cb * 0.391f - cr * 0.813f);
 						rgb[i * 6 + 2] = cl(y0 * 1.164f + cb * 2.018f);
@@ -368,9 +383,10 @@ namespace nkentseu {
 				}
 
 				const NkString requestedCodec = ToLowerCopy(config.videoCodec);
-				const bool forceImageSequence = (config.mode == NkVideoRecordConfig::Mode::NK_Mode_Image_Sequence_Only) ||
-												(requestedCodec == "images" || requestedCodec == "image-sequence" ||
-												 requestedCodec == "sequence" || requestedCodec == "frames");
+				const bool forceImageSequence =
+					(config.mode == NkVideoRecordConfig::Mode::NK_Mode_Image_Sequence_Only) ||
+					(requestedCodec == "images" || requestedCodec == "image-sequence" || requestedCodec == "sequence" ||
+					 requestedCodec == "frames");
 				const bool allowImageFallback = (config.mode == NkVideoRecordConfig::Mode::NK_Mode_Auto);
 
 				// Empêche l'arrêt brutal du process si ffmpeg ferme le pipe (SIGPIPE).
@@ -396,15 +412,15 @@ namespace nkentseu {
 							char cmd[640];
 							if (mFormat == NkPixelFormat::NK_PixelFormat_Yuyv) {
 								NkSnprintf(cmd, sizeof(cmd), // std::snprintf avant corr-nkcamera
-											  "ffmpeg -y -f rawvideo -pix_fmt yuyv422 -s %ux%u -r %u -i - "
-											  "-c:v %s \"%s\" 2>/dev/null",
-											  mWidth, mHeight, mFPS, encoder.CStr(), config.outputPath.CStr());
+										   "ffmpeg -y -f rawvideo -pix_fmt yuyv422 -s %ux%u -r %u -i - "
+										   "-c:v %s \"%s\" 2>/dev/null",
+										   mWidth, mHeight, mFPS, encoder.CStr(), config.outputPath.CStr());
 							} else {
 								// Les frames V4L2 arrivent déjà compressées en MJPEG.
 								NkSnprintf(cmd, sizeof(cmd), // std::snprintf avant corr-nkcamera
-											  "ffmpeg -y -f mjpeg -r %u -i - "
-											  "-c:v %s \"%s\" 2>/dev/null",
-											  mFPS, encoder.CStr(), config.outputPath.CStr());
+										   "ffmpeg -y -f mjpeg -r %u -i - "
+										   "-c:v %s \"%s\" 2>/dev/null",
+										   mFPS, encoder.CStr(), config.outputPath.CStr());
 							}
 
 							// mFfmpegPipe = popen(cmd, "w");   (avant corr-nkcamera)
@@ -547,8 +563,8 @@ namespace nkentseu {
 			};
 
 			static NkString ToLowerCopy(NkString value) {
-				// for (NkString::SizeType i = 0; i < value.Size(); ++i)   (avant corr-nkcamera : std::tolower, locale C)
-				// 	value[i] = static_cast<char>(std::tolower(static_cast<unsigned char>(value[i])));
+				// for (NkString::SizeType i = 0; i < value.Size(); ++i)   (avant corr-nkcamera : std::tolower, locale
+				// C) 	value[i] = static_cast<char>(std::tolower(static_cast<unsigned char>(value[i])));
 				string::NkToLowerInPlace(value); // ASCII, comme tolower dans la locale C
 				return value;
 			}
@@ -617,7 +633,8 @@ namespace nkentseu {
 				return status;
 			}
 
-			/// @brief Écrit tout le tampon dans le tube (écritures partielles et EINTR repris) ; false au premier échec.
+			/// @brief Écrit tout le tampon dans le tube (écritures partielles et EINTR repris) ; false au premier
+			/// échec.
 			static bool WriteAll(int fd, const uint8 *data, usize size) {
 				usize done = 0;
 				while (done < size) {
@@ -776,7 +793,8 @@ namespace nkentseu {
 				NkVector<uint8> rgb;
 				rgb.Resize(static_cast<uint32>(w) * static_cast<uint32>(h) * 3u);
 				if (frame.format == NkPixelFormat::NK_PixelFormat_Yuyv) {
-					const usize expected = static_cast<usize>(w) * static_cast<usize>(h) * 2u; // std::size_t avant corr-nkcamera
+					const usize expected =
+						static_cast<usize>(w) * static_cast<usize>(h) * 2u; // std::size_t avant corr-nkcamera
 					if (frame.data.Size() < expected)
 						return false;
 					for (uint32 i = 0; i < (w * h / 2u); ++i) {
@@ -796,7 +814,8 @@ namespace nkentseu {
 					}
 				} else if (frame.format == NkPixelFormat::NK_PixelFormat_RGBA8 ||
 						   frame.format == NkPixelFormat::NK_PixelFormat_BGRA8) {
-					const usize expected = static_cast<usize>(w) * static_cast<usize>(h) * 4u; // std::size_t avant corr-nkcamera
+					const usize expected =
+						static_cast<usize>(w) * static_cast<usize>(h) * 4u; // std::size_t avant corr-nkcamera
 					if (frame.data.Size() < expected)
 						return false;
 					for (usize i = 0, o = 0; i < expected; i += 4u, o += 3u) {
@@ -973,3 +992,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCAMERA_NKLINUXCAMERABACKEND_H__

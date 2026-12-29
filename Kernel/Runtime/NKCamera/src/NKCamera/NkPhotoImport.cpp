@@ -1,5 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkPhotoImport.cpp : examiner, décoder, redresser, réduire et réécrire une image venue du dehors.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkPhotoImport.cpp
+// =============================================================================
+// Description :
+//   Examiner, décoder, redresser, réduire et réécrire une image venue du dehors.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 #include "NKCamera/NkPhotoImport.h"
 
@@ -203,7 +212,7 @@ namespace nkentseu {
 		// Recopie une image encodée en y glissant le bloc EXIF : APP1 derrière le début d'un JPEG, « eXIf » derrière
 		// l'en-tête d'un PNG. Un bloc trop gros pour un APP1 (64 Ko) n'est pas écrit : l'image passe avant.
 		void InsertExif(const uint8 *bytes, usize size, const NkVector<nk_uint8> &exif, bool jpeg,
-						 NkVector<nk_uint8> &buffer) noexcept {
+						NkVector<nk_uint8> &buffer) noexcept {
 			const usize head = jpeg ? 2 : 33; // FFD8 ; signature (8) et IHDR (25)
 			const usize frameSize = jpeg ? 10 : 12;
 			const bool inserts = exif.Size() > 0 && size > head && (!jpeg || exif.Size() + 8 <= 0xFFFF);
@@ -216,7 +225,8 @@ namespace nkentseu {
 			memory::NkCopy(o + head + added, bytes + head, size - head);
 			uint8 *s = o + head;
 			if (jpeg) {
-				const uint8 start[10] = {0xFF, 0xE1, uint8((exif.Size() + 8) >> 8), uint8(exif.Size() + 8), 'E', 'x', 'i', 'f', 0, 0};
+				const uint8 start[10] = {
+					0xFF, 0xE1, uint8((exif.Size() + 8) >> 8), uint8(exif.Size() + 8), 'E', 'x', 'i', 'f', 0, 0};
 				memory::NkCopy(s, start, 10);
 				memory::NkCopy(s + 10, exif.Data(), exif.Size());
 				return;
@@ -246,7 +256,8 @@ namespace nkentseu {
 			const uint64 compression = n >= 34 ? ReadLE32(d + 30) : 0;
 			const uint64 row = ((r.width * bits + 31) / 32) * 4;
 			// Compressé (RLE) : la taille n'est pas calculable d'avance, on se fie à la taille écrite dans l'en-tête.
-			const uint64 expected = (compression == 1 || compression == 2) ? uint64(ReadLE32(d + 2)) : start + row * r.height;
+			const uint64 expected =
+				(compression == 1 || compression == 2) ? uint64(ReadLE32(d + 2)) : start + row * r.height;
 			r.complete = expected <= uint64(n);
 		}
 
@@ -257,13 +268,11 @@ namespace nkentseu {
 			if (Equal(d + 12, "VP8X", 4)) {
 				r.width = uint64(ReadLE24(d + 24)) + 1;
 				r.height = uint64(ReadLE24(d + 27)) + 1;
-			}
-			else if (Equal(d + 12, "VP8L", 4)) {
+			} else if (Equal(d + 12, "VP8L", 4)) {
 				const uint32 bits = ReadLE32(d + 21);
 				r.width = uint64(bits & 0x3FFFu) + 1;
 				r.height = uint64((bits >> 14) & 0x3FFFu) + 1;
-			}
-			else if (Equal(d + 12, "VP8 ", 4)) {
+			} else if (Equal(d + 12, "VP8 ", 4)) {
 				r.width = ReadLE16(d + 26) & 0x3FFFu;
 				r.height = ReadLE16(d + 28) & 0x3FFFu;
 			}
@@ -306,12 +315,10 @@ namespace nkentseu {
 		if (png) {
 			r.format = NkPhotoFormat::NK_PhotoFormat_PNG;
 			ProbePNG(data, size, r);
-		}
-		else if (data[0] == 0xFF && data[1] == 0xD8 && data[2] == 0xFF) {
+		} else if (data[0] == 0xFF && data[1] == 0xD8 && data[2] == 0xFF) {
 			r.format = NkPhotoFormat::NK_PhotoFormat_JPEG;
 			ProbeJPEG(data, size, r);
-		}
-		else if (Equal(data, "GIF87a", 6) || Equal(data, "GIF89a", 6)) {
+		} else if (Equal(data, "GIF87a", 6) || Equal(data, "GIF89a", 6)) {
 			r.format = NkPhotoFormat::NK_PhotoFormat_GIF;
 			r.width = ReadLE16(data + 6);
 			r.height = ReadLE16(data + 8);
@@ -319,21 +326,18 @@ namespace nkentseu {
 			while (end > 0 && data[end - 1] == 0)
 				--end;
 			r.complete = end > 13 && data[end - 1] == 0x3B;
-		}
-		else if (Equal(data, "RIFF", 4) && Equal(data + 8, "WEBP", 4)) {
+		} else if (Equal(data, "RIFF", 4) && Equal(data + 8, "WEBP", 4)) {
 			r.format = NkPhotoFormat::NK_PhotoFormat_WebP;
 			ProbeWEBP(data, size, r);
-		}
-		else if (Equal(data, "BM", 2)) {
+		} else if (Equal(data, "BM", 2)) {
 			r.format = NkPhotoFormat::NK_PhotoFormat_BMP;
 			ProbeBMP(data, size, r);
-		}
-		else if (Equal(data + 4, "ftyp", 4) && (Equal(data + 8, "hei", 3) || Equal(data + 8, "hev", 3) || Equal(data + 8, "mif1", 4) ||
-											   Equal(data + 8, "msf1", 4) || Equal(data + 8, "avi", 3))) {
+		} else if (Equal(data + 4, "ftyp", 4) &&
+				   (Equal(data + 8, "hei", 3) || Equal(data + 8, "hev", 3) || Equal(data + 8, "mif1", 4) ||
+					Equal(data + 8, "msf1", 4) || Equal(data + 8, "avi", 3))) {
 			r.format = NkPhotoFormat::NK_PhotoFormat_HEIF;
 			r.complete = true;
-		}
-		else if (Equal(data, "II*\0", 4) || Equal(data, "MM\0*", 4)) {
+		} else if (Equal(data, "II*\0", 4) || Equal(data, "MM\0*", 4)) {
 			r.format = NkPhotoFormat::NK_PhotoFormat_TIFF;
 			r.complete = true;
 		}
@@ -399,15 +403,15 @@ namespace nkentseu {
 			out.orientation = ratio.orientation;
 			const bool refuse = ratio.damaged && options.damaged == NkPhotoDamaged::NK_PhotoDamaged_Refuse;
 			if (refuse || !image.IsValid() || ratio.rowsRead == 0) {
-				out.error = ratio.tooLarge ? NkPhotoError::NK_PhotoError_Too_Large
+				out.error = ratio.tooLarge	 ? NkPhotoError::NK_PhotoError_Too_Large
 							: probe.complete ? NkPhotoError::NK_PhotoError_Corrupt
 											 : NkPhotoError::NK_PhotoError_Truncated;
 				return false;
 			}
 			if (!options.stripMetadata)
 				TakeExif(data, size, out.exif);
-		}
-		else if (!image.LoadFromMemory(data, size, 4) || !image.IsValid() || image.Width() <= 0 || image.Height() <= 0) {
+		} else if (!image.LoadFromMemory(data, size, 4) || !image.IsValid() || image.Width() <= 0 ||
+				   image.Height() <= 0) {
 			out.damaged = true;
 			out.error = NkPhotoError::NK_PhotoError_Corrupt;
 			return false;
@@ -436,9 +440,9 @@ namespace nkentseu {
 			}
 			image = traits::NkMove(reduced);
 		}
-		// Rien à redresser ici : NkJPEGCodec applique les huit orientations EXIF (15/12/2026). Le bloc d'origine redressait
-		// 5 à 8 si les dimensions n'étaient pas échangées ; sur une image CARRÉE elles ne le sont jamais, et la photo
-		// aurait tourné deux fois. Gardé pour mémoire :
+		// Rien à redresser ici : NkJPEGCodec applique les huit orientations EXIF (15/12/2026). Le bloc d'origine
+		// redressait 5 à 8 si les dimensions n'étaient pas échangées ; sur une image CARRÉE elles ne le sont jamais, et
+		// la photo aurait tourné deux fois. Gardé pour mémoire :
 		//   if (sonde.orientation >= 5 && sourceWidth == sonde.width && sourceHeight == sonde.height)
 		//       image = NkPhotoOrient(image, sonde.orientation <= 6 ? 90 : 270, sonde.orientation == 5 || == 7);
 		out.image = traits::NkMove(image);
@@ -447,7 +451,8 @@ namespace nkentseu {
 	}
 
 	// Juge le poids avant la lecture, puis importe depuis la mémoire.
-	bool NkPhotoImportFile(const NkString &path, const NkPhotoImportOptions &options, NkPhotoImportResult &out) noexcept {
+	bool NkPhotoImportFile(const NkString &path, const NkPhotoImportOptions &options,
+						   NkPhotoImportResult &out) noexcept {
 		out = NkPhotoImportResult{};
 		out.error = NkPhotoError::NK_PhotoError_Unreadable;
 		if (path.Empty() || NkDirectory::Exists(path.CStr()) || !NkFile::Exists(path.CStr()))
@@ -478,7 +483,8 @@ namespace nkentseu {
 			const bool code = options.jpeg ? current.EncodeJPEG(bytes, size, quality) : current.EncodePNG(bytes, size);
 			if (!code || !bytes || size == 0)
 				return NkPhotoError::NK_PhotoError_Write_Failed;
-			if (options.maxBytes == 0 || uint64(size) + (options.exif.Empty() ? 0 : options.exif.Size() + 12) <= options.maxBytes) {
+			if (options.maxBytes == 0 ||
+				uint64(size) + (options.exif.Empty() ? 0 : options.exif.Size() + 12) <= options.maxBytes) {
 				NkVector<nk_uint8> buffer;
 				InsertExif(bytes, size, options.exif, options.jpeg, buffer);
 				memory::NkFree(bytes);
@@ -533,12 +539,10 @@ namespace nkentseu {
 				if (angle == 90) {
 					sx = y;
 					sy = h - 1 - ox;
-				}
-				else if (angle == 180) {
+				} else if (angle == 180) {
 					sx = w - 1 - ox;
 					sy = h - 1 - y;
-				}
-				else if (angle == 270) {
+				} else if (angle == 270) {
 					sx = w - 1 - y;
 					sy = ox;
 				}
@@ -554,8 +558,10 @@ namespace nkentseu {
 	}
 
 	// Borne le rectangle, recadre, ramène à la taille voulue, puis découpe le disque si demandé.
-	NkImage NkPhotoCrop(const NkImage &source, const NkPhotoCropRect &rect, uint32 outW, uint32 outH, bool round) noexcept {
-		if (!source.IsValid() || source.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 || outW == 0 || outH == 0)
+	NkImage NkPhotoCrop(const NkImage &source, const NkPhotoCropRect &rect, uint32 outW, uint32 outH,
+						bool round) noexcept {
+		if (!source.IsValid() || source.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 || outW == 0 ||
+			outH == 0)
 			return NkImage();
 		const int32 w = source.Width();
 		const int32 h = source.Height();
@@ -573,7 +579,9 @@ namespace nkentseu {
 			return cropped;
 		if (cropped.Width() != int32(outW) || cropped.Height() != int32(outH)) {
 			const bool reduced = uint32(cropped.Width()) > outW;
-			NkImage sized = cropped.Resize(int32(outW), int32(outH), reduced ? NkResizeFilter::NK_ResizeFilter_Area : NkResizeFilter::NK_ResizeFilter_Bilinear);
+			NkImage sized = cropped.Resize(int32(outW), int32(outH),
+										   reduced ? NkResizeFilter::NK_ResizeFilter_Area
+												   : NkResizeFilter::NK_ResizeFilter_Bilinear);
 			if (!sized.IsValid())
 				return sized;
 			cropped = traits::NkMove(sized);

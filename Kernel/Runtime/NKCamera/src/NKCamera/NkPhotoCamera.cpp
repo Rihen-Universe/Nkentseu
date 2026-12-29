@@ -1,5 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkPhotoCamera.cpp : l'appareil photo d'un jeu (permission, ouverture, redressement, pause et reprise).
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkPhotoCamera.cpp
+// =============================================================================
+// Description :
+//   L'appareil photo d'un jeu (permission, ouverture, redressement, pause et reprise).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 #include "NKCamera/NkPhotoCamera.h"
 
@@ -199,7 +208,8 @@ namespace nkentseu {
 	void NkPhotoCamera::OnPause() {
 		mAutoSuspended = false;
 		// La question de permission met elle-même l'application en pause : elle ne doit pas s'annuler toute seule.
-		if (mState == NkPhotoCameraState::NK_PhotoCameraState_Opening || mState == NkPhotoCameraState::NK_PhotoCameraState_Live) {
+		if (mState == NkPhotoCameraState::NK_PhotoCameraState_Opening ||
+			mState == NkPhotoCameraState::NK_PhotoCameraState_Live) {
 			Stop();
 			mState = NkPhotoCameraState::NK_PhotoCameraState_Suspended;
 		}
@@ -219,7 +229,8 @@ namespace nkentseu {
 
 	// Passe à la caméra de l'autre côté, sinon à la suivante.
 	bool NkPhotoCamera::Switch() {
-		if (!CanSwitch() || (mState != NkPhotoCameraState::NK_PhotoCameraState_Opening && mState != NkPhotoCameraState::NK_PhotoCameraState_Live))
+		if (!CanSwitch() || (mState != NkPhotoCameraState::NK_PhotoCameraState_Opening &&
+							 mState != NkPhotoCameraState::NK_PhotoCameraState_Live))
 			return false;
 		const NkCameraFacing other = mDevices[mDevice].facing == NkCameraFacing::NK_CameraFacing_Front
 										 ? NkCameraFacing::NK_CameraFacing_Back
@@ -248,9 +259,10 @@ namespace nkentseu {
 		if (copy.data.Size() < stride * (copy.height - 1) + usize(copy.width) * 4)
 			return false;
 		const NkImage view = NkImage::Wrap(copy.data.Data(), int32(copy.width), int32(copy.height),
-										  NkImagePixelFormat::NK_ImagePixelFormat_RGBA32, int32(stride));
+										   NkImagePixelFormat::NK_ImagePixelFormat_RGBA32, int32(stride));
 		const NkCameraDevice &device = mDevices[mDevice];
-		const int32 angle = NkPhotoUprightAngle(device.sensorOrientation, mBackend->GetDisplayRotation(), device.facing);
+		const int32 angle =
+			NkPhotoUprightAngle(device.sensorOrientation, mBackend->GetDisplayRotation(), device.facing);
 		out = NkPhotoOrient(view, angle, mirror);
 		return out.IsValid();
 	}
@@ -260,11 +272,11 @@ namespace nkentseu {
 		// Le filet : un jeu qui oublie OnPause ne garde pas la caméra ouverte derrière une autre application. Seule une
 		// pause posée ICI se lève ici ; celle que le jeu a demandée attend son OnResume.
 		const bool behind = mBackend && mBackend->IsAppInBackground();
-		if (behind && (mState == NkPhotoCameraState::NK_PhotoCameraState_Opening || mState == NkPhotoCameraState::NK_PhotoCameraState_Live)) {
+		if (behind && (mState == NkPhotoCameraState::NK_PhotoCameraState_Opening ||
+					   mState == NkPhotoCameraState::NK_PhotoCameraState_Live)) {
 			OnPause();
 			mAutoSuspended = true;
-		}
-		else if (!behind && mAutoSuspended) {
+		} else if (!behind && mAutoSuspended) {
 			mAutoSuspended = false;
 			OnResume();
 		}
@@ -286,13 +298,15 @@ namespace nkentseu {
 			}
 			return;
 		}
-		if (mState != NkPhotoCameraState::NK_PhotoCameraState_Opening && mState != NkPhotoCameraState::NK_PhotoCameraState_Live)
+		if (mState != NkPhotoCameraState::NK_PhotoCameraState_Opening &&
+			mState != NkPhotoCameraState::NK_PhotoCameraState_Live)
 			return;
 		if (mBackend->GetState() != NkCameraState::NK_CameraState_Streaming) {
 			const NkCameraErrorCode code = mBackend->GetErrorCode();
-			Fail(code == NkCameraErrorCode::NK_CameraErrorCode_Busy		? NkPhotoCameraError::NK_PhotoCameraError_Busy
-				 : code == NkCameraErrorCode::NK_CameraErrorCode_Disabled ? NkPhotoCameraError::NK_PhotoCameraError_Disabled
-																		: NkPhotoCameraError::NK_PhotoCameraError_Interrupted);
+			Fail(code == NkCameraErrorCode::NK_CameraErrorCode_Busy ? NkPhotoCameraError::NK_PhotoCameraError_Busy
+				 : code == NkCameraErrorCode::NK_CameraErrorCode_Disabled
+					 ? NkPhotoCameraError::NK_PhotoCameraError_Disabled
+					 : NkPhotoCameraError::NK_PhotoCameraError_Interrupted);
 			return;
 		}
 		if (!mBackend->GetLastFrame(mFrame) || !mFrame.IsValid()) {

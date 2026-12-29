@@ -1,5 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkCocoaCameraBackend.h : le dorsal macOS de la capture caméra (AVFoundation).
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkCocoaCameraBackend.h
+// =============================================================================
+// Description :
+//   Le dorsal macOS de la capture caméra (AVFoundation).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 /**
  * @file NkCocoaCameraBackend.h
@@ -10,6 +19,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKCAMERA_NKCOCOACAMERABACKEND_H__
+#define __NKENTSEU_NKCAMERA_NKCOCOACAMERABACKEND_H__
 
 #include "NKCamera/NKICameraBackend.h"
 #include "NKCore/NkTraits.h"
@@ -137,3 +149,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCAMERA_NKCOCOACAMERABACKEND_H__

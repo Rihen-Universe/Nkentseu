@@ -1,5 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkUIKitCameraBackend.h : le dorsal iOS de la capture caméra (AVFoundation, et CMMotionManager pour l'orientation).
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkUIKitCameraBackend.h
+// =============================================================================
+// Description :
+//   Le dorsal iOS de la capture caméra (AVFoundation, et CMMotionManager pour l'orientation).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 /**
  * @file NkUIKitCameraBackend.h
@@ -10,6 +19,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKCAMERA_NKUIKITCAMERABACKEND_H__
+#define __NKENTSEU_NKCAMERA_NKUIKITCAMERABACKEND_H__
 #include "NKCamera/NKICameraBackend.h"
 #include "NKCore/NkTraits.h"
 #include "NKThreading/NkMutex.h"
@@ -137,3 +149,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCAMERA_NKUIKITCAMERABACKEND_H__

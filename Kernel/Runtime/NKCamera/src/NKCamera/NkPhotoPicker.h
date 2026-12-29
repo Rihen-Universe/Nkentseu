@@ -1,5 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkPhotoPicker.h : « Choisir une image » par le sélecteur du SYSTÈME, sur toutes les plateformes.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkPhotoPicker.h
+// =============================================================================
+// Description :
+//   « Choisir une image » par le sélecteur du SYSTÈME, sur toutes les plateformes.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 /**
  * @file NkPhotoPicker.h
@@ -26,6 +35,9 @@
 
 #pragma once
 
+#ifndef __NKENTSEU_NKCAMERA_NKPHOTOPICKER_H__
+#define __NKENTSEU_NKCAMERA_NKPHOTOPICKER_H__
+
 #include "NKCamera/NkPhotoImport.h"
 #include "NKMemory/NkUniquePtr.h"
 
@@ -37,7 +49,7 @@ namespace nkentseu {
 	 * @ingroup PhotoPicker
 	 */
 	enum class NkPhotoPickState : uint32 {
-		NK_PhotoPickState_Idle = 0, ///< rien en cours
+		NK_PhotoPickState_Idle = 0,	 ///< rien en cours
 		NK_PhotoPickState_Waiting,	 ///< le sélecteur est à l'écran
 		NK_PhotoPickState_Chosen,	 ///< images prêtes : TakeResult()
 		NK_PhotoPickState_Cancelled, ///< le joueur a refermé sans choisir : ce n'est PAS une erreur
@@ -46,14 +58,15 @@ namespace nkentseu {
 
 	/**
 	 * @struct NkPhotoPickRequest
-	 * @brief La demande d'un choix : son nom, la taille gardée, le nombre d'images, le titre et les corrections à appliquer.
+	 * @brief La demande d'un choix : son nom, la taille gardée, le nombre d'images, le titre et les corrections à
+	 * appliquer.
 	 * @ingroup PhotoPicker
 	 */
 	struct NkPhotoPickRequest {
 			/** Nom du choix, aussi nom de fichier : lettres, chiffres, tiret et souligné seulement. */
 			NkString slot = "photo";
-			uint32 maxSide = 1024; ///< grand côté des images gardées (NkPhotoImportOptions::maxSide)
-			uint32 maxCount = 1; ///< ordinateur : toujours une à la fois
+			uint32 maxSide = 1024;				  ///< grand côté des images gardées (NkPhotoImportOptions::maxSide)
+			uint32 maxCount = 1;				  ///< ordinateur : toujours une à la fois
 			NkString title = "Choisir une image"; ///< titre du sélecteur, là où la plateforme l'affiche
 			/**
 			 * Les corrections, au choix du créateur : voir NkPhotoImportOptions. Par défaut : droite, réduite, sans
@@ -67,16 +80,17 @@ namespace nkentseu {
 
 	/**
 	 * @struct NkPhotoPickResult
-	 * @brief Le résultat d'un choix : les images neuves, les copies d'origine si demandées, et l'état d'une image abîmée.
+	 * @brief Le résultat d'un choix : les images neuves, les copies d'origine si demandées, et l'état d'une image
+	 * abîmée.
 	 * @ingroup PhotoPicker
 	 */
 	struct NkPhotoPickResult {
-			NkString slot; ///< le nom du choix
+			NkString slot;				  ///< le nom du choix
 			NkVector<NkString> files;	  ///< images neuves du dossier privé, corrigées selon la demande
 			NkVector<NkString> originals; ///< copies exactes des fichiers choisis, si la demande les voulait
 			bool damaged = false;		  ///< au moins une image est incomplète : rowsRead lignes lues sur rowsTotal
-			uint32 rowsRead = 0; ///< lignes lues de l'image abîmée
-			uint32 rowsTotal = 0; ///< lignes annoncées de l'image abîmée
+			uint32 rowsRead = 0;		  ///< lignes lues de l'image abîmée
+			uint32 rowsTotal = 0;		  ///< lignes annoncées de l'image abîmée
 	};
 
 	/**
@@ -89,7 +103,8 @@ namespace nkentseu {
 			virtual ~NkIPhotoPickProvider() = default;
 			/**
 			 * @fn Launch
-			 * @brief Ouvre le sélecteur ; la réponse sera écrite dans le dossier (NkPhotoPicker::ResultPath), jamais rendue ici.
+			 * @brief Ouvre le sélecteur ; la réponse sera écrite dans le dossier (NkPhotoPicker::ResultPath), jamais
+			 * rendue ici.
 			 * @param request la demande
 			 * @param folder le dossier privé où écrire la réponse
 			 * @return vrai si le sélecteur est ouvert
@@ -119,7 +134,8 @@ namespace nkentseu {
 
 			/**
 			 * @fn SetFolder
-			 * @brief Dossier privé où vivent les images. Obligatoire sur ordinateur ; sur téléphone, vide = celui du système.
+			 * @brief Dossier privé où vivent les images. Obligatoire sur ordinateur ; sur téléphone, vide = celui du
+			 * système.
 			 * @param folder le dossier ; vide pour celui du système (téléphone)
 			 */
 			void SetFolder(const NkString &folder);
@@ -127,7 +143,8 @@ namespace nkentseu {
 			/**
 			 * @fn GetFolder
 			 * @brief Le dossier où vivent les images.
-			 * @return le dossier posé par SetFolder ; sinon <dossier privé>/nk_photo sur Android et HarmonyOS ; sinon une chaîne vide
+			 * @return le dossier posé par SetFolder ; sinon <dossier privé>/nk_photo sur Android et HarmonyOS ; sinon
+			 * une chaîne vide
 			 */
 			NkString GetFolder() const;
 
@@ -135,24 +152,28 @@ namespace nkentseu {
 			 * @fn Open
 			 * @brief Ouvre le sélecteur, après avoir effacé l'ancienne réponse de ce nom et écrit la demande à côté.
 			 * @param request la demande
-			 * @return vrai si le sélecteur est ouvert ; faux et GetError() : NK_PhotoError_Busy (choix en cours), NK_PhotoError_Write_Failed (nom invalide, dossier absent ou illisible) ou NK_PhotoError_No_Picker
+			 * @return vrai si le sélecteur est ouvert ; faux et GetError() : NK_PhotoError_Busy (choix en cours),
+			 * NK_PhotoError_Write_Failed (nom invalide, dossier absent ou illisible) ou NK_PhotoError_No_Picker
 			 */
 			bool Open(const NkPhotoPickRequest &request);
 
 			/**
 			 * @fn Recover
-			 * @brief Au démarrage du jeu : reprend un choix fait pendant que l'application était morte. Vrai s'il est déjà là.
-			 * Sinon Update() le guette : le système rend la réponse APRÈS le démarrage, une fois l'image décodée, et
-			 * même plus tard si le sélecteur est encore devant. L'état passe alors de IDLE à CHOSEN (ou REFUSED,
-			 * CANCELLED) sans que le jeu ait rouvert le sélecteur ; le bouton du jeu reste utilisable entre-temps.
+			 * @brief Au démarrage du jeu : reprend un choix fait pendant que l'application était morte. Vrai s'il est
+			 * déjà là. Sinon Update() le guette : le système rend la réponse APRÈS le démarrage, une fois l'image
+			 * décodée, et même plus tard si le sélecteur est encore devant. L'état passe alors de IDLE à CHOSEN (ou
+			 * REFUSED, CANCELLED) sans que le jeu ait rouvert le sélecteur ; le bouton du jeu reste utilisable
+			 * entre-temps.
 			 * @param slot le nom du choix (NkPhotoPickRequest::slot)
-			 * @return vrai si une réponse est déjà là ; faux si l'état n'est pas IDLE, sans dossier, pour un nom invalide, ou si la réponse n'est pas encore écrite
+			 * @return vrai si une réponse est déjà là ; faux si l'état n'est pas IDLE, sans dossier, pour un nom
+			 * invalide, ou si la réponse n'est pas encore écrite
 			 */
 			bool Recover(const NkString &slot);
 
 			/**
 			 * @fn Update
-			 * @brief Guette la réponse pendant un choix (dix fois par seconde), ou après un Recover sans réponse (deux fois par seconde).
+			 * @brief Guette la réponse pendant un choix (dix fois par seconde), ou après un Recover sans réponse (deux
+			 * fois par seconde).
 			 */
 			void Update();
 
@@ -176,8 +197,8 @@ namespace nkentseu {
 
 			/**
 			 * @fn GetRefusedInfo
-			 * @brief Après un refus : l'image était-elle abîmée, et combien de lignes se lisaient (« 120 lignes sur 800 ») ?
-			 * Permet de prévenir le joueur, ou de lui proposer de la garder quand même.
+			 * @brief Après un refus : l'image était-elle abîmée, et combien de lignes se lisaient (« 120 lignes sur 800
+			 * ») ? Permet de prévenir le joueur, ou de lui proposer de la garder quand même.
 			 * @return le résultat du choix refusé (damaged, rowsRead, rowsTotal)
 			 */
 			const NkPhotoPickResult &GetRefusedInfo() const {
@@ -194,23 +215,25 @@ namespace nkentseu {
 
 			/**
 			 * @fn Reset
-			 * @brief Revient à IDLE après un choix, une annulation ou un refus ; sans effet pendant que le sélecteur est ouvert.
+			 * @brief Revient à IDLE après un choix, une annulation ou un refus ; sans effet pendant que le sélecteur
+			 * est ouvert.
 			 */
 			void Reset();
 
 			/**
 			 * @fn IsAvailable
 			 * @brief Vrai si cette plateforme a un sélecteur.
-			 * @return vrai sur Windows, Linux et macOS ; sur Android et HarmonyOS, si l'application porte le pont ; faux sur iOS et le Web
+			 * @return vrai sur Windows, Linux et macOS ; sur Android et HarmonyOS, si l'application porte le pont ;
+			 * faux sur iOS et le Web
 			 */
 			static bool IsAvailable();
 
 			// ── Le fichier de résultat, partagé avec Java et ArkTS ───────────────
 			/**
 			 * @fn ResultPath
-			 * @brief Lignes d'une réponse : etat=choisie|annulee|refusee, raison=<jeton>, image=<chemin> (une par image),
-			 * abimee=<lues>/<total>, origine=<chemin>, et brute=<chemin> : un fichier d'origine que le système du
-			 * téléphone a seulement recopié ; Update() lui applique alors la demande (RequestPath).
+			 * @brief Lignes d'une réponse : etat=choisie|annulee|refusee, raison=<jeton>, image=<chemin> (une par
+			 * image), abimee=<lues>/<total>, origine=<chemin>, et brute=<chemin> : un fichier d'origine que le système
+			 * du téléphone a seulement recopié ; Update() lui applique alors la demande (RequestPath).
 			 * @param folder le dossier
 			 * @param slot le nom du choix
 			 * @return « <folder>/<slot>.choix »
@@ -218,8 +241,8 @@ namespace nkentseu {
 			static NkString ResultPath(const NkString &folder, const NkString &slot);
 			/**
 			 * @fn RequestPath
-			 * @brief La demande, écrite à côté par Open() : le pont du téléphone y voit qu'il doit recopier l'original, et elle
-			 * survit à la mort de l'application pendant le choix.
+			 * @brief La demande, écrite à côté par Open() : le pont du téléphone y voit qu'il doit recopier l'original,
+			 * et elle survit à la mort de l'application pendant le choix.
 			 * @param folder le dossier
 			 * @param slot le nom du choix
 			 * @return « <folder>/<slot>.demande »
@@ -276,3 +299,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCAMERA_NKPHOTOPICKER_H__

@@ -1,5 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkCocoaCameraBackend.mm : le corps du dorsal macOS de la capture caméra (AVFoundation).
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkCocoaCameraBackend.mm
+// =============================================================================
+// Description :
+//   Le corps du dorsal macOS de la capture caméra (AVFoundation).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 #import <AVFoundation/AVFoundation.h>
 #import <CoreVideo/CoreVideo.h>
@@ -28,7 +37,7 @@
 @end
 
 // ---------------------------------------------------------------------------
-// (18/12/2026, unkeny-ci-3) Les caméras vidéo de la machine, UNE liste pour l'énumération ET pour l'ouverture (l'index
+// (18/12/2026) Les caméras vidéo de la machine, UNE liste pour l'énumération ET pour l'ouverture (l'index
 // de l'une est celui de l'autre). Avant : « [AVCaptureDevice devicesWithMediaType:AVMediaTypeVideo] », dépréciée depuis
 // macOS 10.15 (deux avertissements, run de CI 50337035261). Sa remplaçante : AVCaptureDeviceDiscoverySession, qui
 // demande les GENRES de caméra. Pour garder ce que rendait l'ancienne (toutes les caméras vidéo) : la caméra intégrée,
@@ -37,7 +46,8 @@
 // nom n'est employé que là où il n'est pas déprécié, selon la cible minimale et le SDK.
 // ---------------------------------------------------------------------------
 static NSArray<AVCaptureDevice *> *NkCamerasVideoMac() {
-	NSMutableArray<AVCaptureDeviceType> *genres = [NSMutableArray arrayWithObject:AVCaptureDeviceTypeBuiltInWideAngleCamera];
+	NSMutableArray<AVCaptureDeviceType> *genres =
+		[NSMutableArray arrayWithObject:AVCaptureDeviceTypeBuiltInWideAngleCamera];
 #if defined(__MAC_14_0) && __MAC_OS_X_VERSION_MIN_REQUIRED >= __MAC_14_0
 	// Cible minimale macOS 14 ou plus : les noms neufs existent toujours.
 	[genres addObject:AVCaptureDeviceTypeExternal];
@@ -86,7 +96,7 @@ namespace nkentseu {
 
 	NkVector<NkCameraDevice> NkCocoaCameraBackend::EnumerateDevices() {
 		NkVector<NkCameraDevice> result;
-		// (18/12/2026, unkeny-ci-3) Avant : [AVCaptureDevice devicesWithMediaType:AVMediaTypeVideo] (dépréciée).
+		// (18/12/2026) Avant : [AVCaptureDevice devicesWithMediaType:AVMediaTypeVideo] (dépréciée).
 		NSArray<AVCaptureDevice *> *devs = NkCamerasVideoMac();
 		uint32 idx = 0;
 		for (AVCaptureDevice *d in devs) {
@@ -121,7 +131,7 @@ namespace nkentseu {
 
 	bool NkCocoaCameraBackend::StartStreaming(const NkCameraConfig &config) {
 		// Sélectionner le device (la même liste qu'EnumerateDevices : l'index se correspond)
-		// (18/12/2026, unkeny-ci-3) Avant : [AVCaptureDevice devicesWithMediaType:AVMediaTypeVideo] (dépréciée).
+		// (18/12/2026) Avant : [AVCaptureDevice devicesWithMediaType:AVMediaTypeVideo] (dépréciée).
 		NSArray<AVCaptureDevice *> *devs = NkCamerasVideoMac();
 		if (config.deviceIndex >= (uint32)devs.count) {
 			mLastError = "Device index out of range";

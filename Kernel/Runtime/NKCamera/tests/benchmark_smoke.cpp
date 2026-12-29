@@ -1,5 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// benchmark_smoke.cpp : la mesure de durée de NkCameraPixelFormatToString, un million d'appels.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// benchmark_smoke.cpp
+// =============================================================================
+// Description :
+//   La mesure de durée de NkCameraPixelFormatToString, un million d'appels.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

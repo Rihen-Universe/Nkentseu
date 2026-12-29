@@ -1,9 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// test_linux_backend.cpp : le banc du dorsal Linux de NKCamera (25/12, corr-nkcamera).
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Deux volets :
-//  - partout : le dorsal Linux n'emploie pas la bibliothèque standard (lecture de sa source, depuis la racine) ;
-//  - sous Linux seulement : la photo écrite sur disque dit vrai quand l'écriture échoue en route.
+// test_linux_backend.cpp
+// =============================================================================
+// Description :
+//   Le banc du dorsal Linux de NKCamera (25/12, corr-nkcamera).
+//
+//   Deux volets :
+//    - partout : le dorsal Linux n'emploie pas la bibliothèque standard (lecture de sa source, depuis la racine) ;
+//    - sous Linux seulement : la photo écrite sur disque dit vrai quand l'écriture échoue en route.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
@@ -65,8 +74,8 @@ namespace {
 	int CountStd(const NkString &code) {
 		int count = 0;
 		for (usize i = 0; i + 5 <= code.Size(); ++i) {
-			if (code[i] == 's' && code[i + 1] == 't' && code[i + 2] == 'd' && code[i + 3] == ':' && code[i + 4] == ':' &&
-				(i == 0 || !IsIdentChar(code[i - 1])))
+			if (code[i] == 's' && code[i + 1] == 't' && code[i + 2] == 'd' && code[i + 3] == ':' &&
+				code[i + 4] == ':' && (i == 0 || !IsIdentChar(code[i - 1])))
 				++count;
 		}
 		return count;
@@ -110,8 +119,8 @@ TEST_CASE(NKCameraLinuxBackend, WithoutStandardLibrary) {
 	const NkString code = CodeOnly(NkFile::ReadAllText(kLinuxBackendSource));
 	ASSERT_TRUE(code.Size() > 1000u);
 	ASSERT_EQUAL(0, CountStd(code));
-	const char *const libc[] = {"popen",  "pclose", "fopen",   "fclose",  "fwrite",	 "fread",  "fprintf",
-								"printf", "fgets",	"ferror",  "memcpy",  "memset",	 "strncmp", "strcmp",
+	const char *const libc[] = {"popen",  "pclose",	  "fopen",	 "fclose", "fwrite", "fread",	"fprintf",
+								"printf", "fgets",	  "ferror",	 "memcpy", "memset", "strncmp", "strcmp",
 								"strstr", "snprintf", "tolower", "system", "signal"};
 	for (const char *name : libc) {
 		const int calls = CountCalls(code, name);
@@ -155,24 +164,31 @@ namespace nkentseu {
 
 			// Les aides privées du dorsal (lanceur de processus, PPM, minuscules), appelées telles quelles.
 			using Shell = NkLinuxCameraBackend::ShellProcess;
+
 			static int RunShellReadAll(const char *command, NkString &output) {
 				return NkLinuxCameraBackend::RunShellReadAll(command, output);
 			}
+
 			static bool StartShell(const char *command, bool writeToChild, Shell &out) {
 				return NkLinuxCameraBackend::StartShell(command, writeToChild, out);
 			}
+
 			static int FinishShell(Shell &p) {
 				return NkLinuxCameraBackend::FinishShell(p);
 			}
+
 			static bool WriteAll(int fd, const uint8 *data, usize size) {
 				return NkLinuxCameraBackend::WriteAll(fd, data, size);
 			}
+
 			static bool WritePpmFile(const char *path, uint32 w, uint32 h, const NkVector<uint8> &rgb) {
 				return NkLinuxCameraBackend::WritePpmFile(path, w, h, rgb);
 			}
+
 			static NkString ToLowerCopy(const NkString &value) {
 				return NkLinuxCameraBackend::ToLowerCopy(value);
 			}
+
 			static bool FfmpegExists() {
 				return NkLinuxCameraBackend::FfmpegExists();
 			}

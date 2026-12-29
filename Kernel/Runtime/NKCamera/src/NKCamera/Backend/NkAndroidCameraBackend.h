@@ -1,5 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkAndroidCameraBackend.h : le dorsal Android de la capture caméra (Camera2 du NDK).
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkAndroidCameraBackend.h
+// =============================================================================
+// Description :
+//   Le dorsal Android de la capture caméra (Camera2 du NDK).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 /**
  * @file NkAndroidCameraBackend.h
@@ -20,6 +29,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKCAMERA_NKANDROIDCAMERABACKEND_H__
+#define __NKENTSEU_NKCAMERA_NKANDROIDCAMERABACKEND_H__
 
 #include "NKCamera/NKICameraBackend.h"
 #include "NKContainers/String/NkStringUtils.h"
@@ -138,8 +150,7 @@ namespace nkentseu {
 					// et c'est la seule source fiable : la deviner marche sur un
 					// appareil et échoue sur le suivant.
 					ACameraMetadata_const_entry sensorOrient{};
-					if (ACameraMetadata_getConstEntry(meta, ACAMERA_SENSOR_ORIENTATION, &sensorOrient) ==
-							ACAMERA_OK &&
+					if (ACameraMetadata_getConstEntry(meta, ACAMERA_SENSOR_ORIENTATION, &sensorOrient) == ACAMERA_OK &&
 						sensorOrient.count > 0) {
 						dev.sensorOrientation = int32(sensorOrient.data.i32[0]);
 					}
@@ -391,7 +402,8 @@ namespace nkentseu {
 					mCameraDevice = nullptr;
 				}
 				if (mImageReader) {
-					mStopping.Store(true); // voir ReadImage : aucune image ne se lit plus, puis la lecture en cours finit
+					mStopping.Store(
+						true); // voir ReadImage : aucune image ne se lit plus, puis la lecture en cours finit
 					AImageReader_setImageListener(mImageReader, nullptr);
 					{
 						threading::NkScopedLock<threading::NkMutex> reading(mReadMutex);
@@ -560,7 +572,7 @@ namespace nkentseu {
 			}
 
 			// -----------------------------------------------------------------------
-			// Permission, code d'erreur, rotation d'écran (15/12/2026, unkeny-photo-2)
+			// Permission, code d'erreur, rotation d'écran (15/12/2026)
 			// -----------------------------------------------------------------------
 			// L'état exact vient de NkNativeActivity (NkPermissionCamera.java). Une application qui garde
 			// l'activité d'Android ne reçoit pas la réponse : on la lit alors au retour de la fenêtre devant.
@@ -568,7 +580,7 @@ namespace nkentseu {
 				jint state = 0;
 				if (CallActivity("nkCameraEtat", "()I", false, state))
 					return state >= 0 && state <= 4 ? NkCameraPermission(uint32(state))
-												  : NkCameraPermission::NK_CameraPermission_Denied;
+													: NkCameraPermission::NK_CameraPermission_Denied;
 				if (HasCameraPermission())
 					return NkCameraPermission::NK_CameraPermission_Granted;
 				if (!mRequestedPermissionPrompt)
@@ -577,14 +589,15 @@ namespace nkentseu {
 				CallActivity("hasWindowFocus", "()Z", true, foreground);
 				const bool waiting = foreground == 0 || NkChrono::Now().seconds - mAskedAt < 1.0;
 				return waiting ? NkCameraPermission::NK_CameraPermission_Pending
-							  : NkCameraPermission::NK_CameraPermission_Denied;
+							   : NkCameraPermission::NK_CameraPermission_Denied;
 			}
 
 			bool RequestPermission() override {
 				jint asked = 0;
 				if (CallActivity("nkCameraDemander", "()Z", true, asked))
 					return asked != 0;
-				mRequestedPermissionPrompt = false; // l'appelant redemande exprès : la garde « une seule fois » ne vaut pas
+				mRequestedPermissionPrompt =
+					false; // l'appelant redemande exprès : la garde « une seule fois » ne vaut pas
 				RequestCameraPermissionOnce();
 				mAskedAt = NkChrono::Now().seconds;
 				return true;
@@ -603,7 +616,9 @@ namespace nkentseu {
 				jint quarters = 0;
 				jobject activity = nk_android_global_app->activity->clazz;
 				jobject windowManager = CallObject(env, activity, "getWindowManager", "()Landroid/view/WindowManager;");
-				jobject display = windowManager ? CallObject(env, windowManager, "getDefaultDisplay", "()Landroid/view/Display;") : nullptr;
+				jobject display = windowManager
+									  ? CallObject(env, windowManager, "getDefaultDisplay", "()Landroid/view/Display;")
+									  : nullptr;
 				if (display) {
 					jclass javaClass = env->GetObjectClass(display);
 					jmethodID method = env->GetMethodID(javaClass, "getRotation", "()I");
@@ -675,7 +690,8 @@ namespace nkentseu {
 				jclass javaClass = env->GetObjectClass(activity);
 				jmethodID method = env->GetMethodID(javaClass, name, signature);
 				if (method)
-					result = isBoolean ? jint(env->CallBooleanMethod(activity, method)) : env->CallIntMethod(activity, method);
+					result = isBoolean ? jint(env->CallBooleanMethod(activity, method))
+									   : env->CallIntMethod(activity, method);
 				bool done = method != nullptr;
 				if (env->ExceptionCheck()) {
 					env->ExceptionClear();
@@ -827,10 +843,11 @@ namespace nkentseu {
 					self->mFrameCb(frame);
 			}
 
-			// Copie l'image la plus récente. (15/12/2026) Tenue par mReadMutex : AImageReader_delete attend la fin de ce
-			// thread en tenant son propre verrou, que AImage_delete demande aussi. Fermer la caméra pendant la lecture
-			// d'une image figeait donc le jeu pour toujours (vu sur l'émulateur en quittant l'application, deux piles qui
-			// s'attendent). StopStreaming lève mStopping, attend ce verrou, puis détruit : plus aucune image n'est lue.
+			// Copie l'image la plus récente. (15/12/2026) Tenue par mReadMutex : AImageReader_delete attend la fin de
+			// ce thread en tenant son propre verrou, que AImage_delete demande aussi. Fermer la caméra pendant la
+			// lecture d'une image figeait donc le jeu pour toujours (vu sur l'émulateur en quittant l'application, deux
+			// piles qui s'attendent). StopStreaming lève mStopping, attend ce verrou, puis détruit : plus aucune image
+			// n'est lue.
 			bool ReadImage(AImageReader *reader, NkCameraFrame &frame) {
 				threading::NkScopedLock<threading::NkMutex> reading(mReadMutex);
 				if (mStopping.Load())
@@ -907,8 +924,7 @@ namespace nkentseu {
 						uint8 *dst = dstY + static_cast<usize>(row) * w;
 						if (yPixStride == 1) {
 							memcpy(dst, src, static_cast<usize>(w));
-						}
-						else {
+						} else {
 							for (int32_t col = 0; col < w; ++col) {
 								dst[col] = src[col * yPixStride];
 							}
@@ -941,9 +957,9 @@ namespace nkentseu {
 			static void OnDeviceError(void *ctx, ACameraDevice *dev, int error) {
 				auto *self = static_cast<NkAndroidCameraBackend *>(ctx);
 				self->SetError(error == ERROR_CAMERA_IN_USE || error == ERROR_MAX_CAMERAS_IN_USE
-									  ? NkCameraErrorCode::NK_CameraErrorCode_Busy
-								  : error == ERROR_CAMERA_DISABLED ? NkCameraErrorCode::NK_CameraErrorCode_Disabled
-																   : NkCameraErrorCode::NK_CameraErrorCode_Internal);
+								   ? NkCameraErrorCode::NK_CameraErrorCode_Busy
+							   : error == ERROR_CAMERA_DISABLED ? NkCameraErrorCode::NK_CameraErrorCode_Disabled
+																: NkCameraErrorCode::NK_CameraErrorCode_Internal);
 				self->mLastError = "Camera device error: " + NkString::Fmtf("%d", error);
 				self->mState = NkCameraState::NK_CameraState_Error;
 				NKCAM_LOGE("Device error: %d", error);
@@ -951,8 +967,8 @@ namespace nkentseu {
 
 			static void OnDeviceDisconnected(void *ctx, ACameraDevice *dev) {
 				auto *self = static_cast<NkAndroidCameraBackend *>(ctx);
-				// (15/12/2026) ERROR et non CLOSED : une autre application a pris la caméra. Le flux ne s'est pas fermé de
-				// lui-même, et l'appelant doit pouvoir le dire au joueur.
+				// (15/12/2026) ERROR et non CLOSED : une autre application a pris la caméra. Le flux ne s'est pas fermé
+				// de lui-même, et l'appelant doit pouvoir le dire au joueur.
 				self->SetError(NkCameraErrorCode::NK_CameraErrorCode_Interrupted);
 				self->mState = NkCameraState::NK_CameraState_Error;
 				NKCAM_LOGI("Device disconnected");
@@ -1007,7 +1023,10 @@ namespace nkentseu {
 					ASensorEventQueue_enableSensor(mGyroQueue, mGyro);
 					ASensorEventQueue_setEventRate(mGyroQueue, mGyro, 16667);
 				}
-				mSensorThread = threading::NkThread([this](void *) { SensorLoop(); });
+				mSensorThread = threading::NkThread([this](void *) {
+					// Fil des capteurs.
+					SensorLoop();
+				});
 			}
 
 			void ShutdownSensors() {
@@ -1059,8 +1078,8 @@ namespace nkentseu {
 			NkString mVideoRecordPath;
 			NkElapsedTime mRecordStart;
 			bool mRequestedPermissionPrompt = false;
-			float64 mAskedAt = 0.0;		   // instant de la dernière demande (sans NkNativeActivity)
-			NkAtomicInt32 mErrorCode{0};   // NkCameraErrorCode ; écrit aussi par les threads du pilote
+			float64 mAskedAt = 0.0;		 // instant de la dernière demande (sans NkNativeActivity)
+			NkAtomicInt32 mErrorCode{0}; // NkCameraErrorCode ; écrit aussi par les threads du pilote
 
 			static JNIEnv *sEnv;
 			static jobject sActivity;
@@ -1121,3 +1140,5 @@ namespace nkentseu {
 	inline jobject NkAndroidCameraBackend::sActivity = nullptr;
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCAMERA_NKANDROIDCAMERABACKEND_H__

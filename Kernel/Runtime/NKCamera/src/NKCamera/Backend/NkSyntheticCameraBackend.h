@@ -1,5 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkSyntheticCameraBackend.h : une caméra SANS caméra, pour les bancs, l'aperçu de l'éditeur et les émulateurs.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkSyntheticCameraBackend.h
+// =============================================================================
+// Description :
+//   Une caméra SANS caméra, pour les bancs, l'aperçu de l'éditeur et les émulateurs.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 /**
  * @file NkSyntheticCameraBackend.h
@@ -18,13 +27,17 @@
 
 #pragma once
 
+#ifndef __NKENTSEU_NKCAMERA_NKSYNTHETICCAMERABACKEND_H__
+#define __NKENTSEU_NKCAMERA_NKSYNTHETICCAMERABACKEND_H__
+
 #include "NKCamera/NKICameraBackend.h"
 
 namespace nkentseu {
 
 	/**
 	 * @class NkSyntheticCameraBackend
-	 * @brief Une caméra simulée : scène connue, capteur simulé par la géométrie, permission et pannes réglables, compteurs lus par les bancs.
+	 * @brief Une caméra simulée : scène connue, capteur simulé par la géométrie, permission et pannes réglables,
+	 * compteurs lus par les bancs.
 	 * @ingroup CameraBackends
 	 */
 	class NkSyntheticCameraBackend : public NKICameraBackend {
@@ -35,27 +48,29 @@ namespace nkentseu {
 			 * @ingroup CameraBackends
 			 */
 			struct Settings {
-					bool hasBack = true; ///< l'appareil a une caméra au dos
-					bool hasFront = true; ///< l'appareil a une caméra côté écran
-					int32 backSensor = 90;	 ///< capteur arrière d'un téléphone courant
-					int32 frontSensor = 270; ///< capteur avant d'un téléphone courant
+					bool hasBack = true;	   ///< l'appareil a une caméra au dos
+					bool hasFront = true;	   ///< l'appareil a une caméra côté écran
+					int32 backSensor = 90;	   ///< capteur arrière d'un téléphone courant
+					int32 frontSensor = 270;   ///< capteur avant d'un téléphone courant
 					int32 displayRotation = 0; ///< rotation de l'écran rendue par GetDisplayRotation
 					NkPixelFormat format = NkPixelFormat::NK_PixelFormat_YUV420; ///< format des images livrées
-					NkCameraPermission permission = NkCameraPermission::NK_CameraPermission_Granted; ///< état de la permission
+					NkCameraPermission permission =
+						NkCameraPermission::NK_CameraPermission_Granted; ///< état de la permission
 					/** Réponse du joueur simulé, donnée après `answerDelay` lectures de la permission. */
 					NkCameraPermission answer = NkCameraPermission::NK_CameraPermission_Granted;
 					uint32 answerDelay = 2; ///< lectures de la permission avant la réponse
-					NkCameraErrorCode openError = NkCameraErrorCode::NK_CameraErrorCode_None; ///< l'échec à simuler à l'ouverture
-					bool silent = false; ///< s'ouvre, mais ne livre jamais d'image
-					bool background = false; ///< l'application est passée derrière une autre
+					NkCameraErrorCode openError =
+						NkCameraErrorCode::NK_CameraErrorCode_None; ///< l'échec à simuler à l'ouverture
+					bool silent = false;							///< s'ouvre, mais ne livre jamais d'image
+					bool background = false;						///< l'application est passée derrière une autre
 			};
 
 			Settings settings; ///< le réglage en cours
 
 			// ── Compteurs lus par les bancs ─────────────────────────────────────
-			uint32 openCount = 0; ///< ouvertures du flux
+			uint32 openCount = 0;  ///< ouvertures du flux
 			uint32 closeCount = 0; ///< fermetures du flux
-			uint32 askCount = 0; ///< questions de permission posées
+			uint32 askCount = 0;   ///< questions de permission posées
 
 			/**
 			 * @fn IsOpen
@@ -186,7 +201,8 @@ namespace nkentseu {
 			}
 
 			NkString GetLastError() const override {
-				return mError == NkCameraErrorCode::NK_CameraErrorCode_None ? "" : "Refus simule par la camera synthetique";
+				return mError == NkCameraErrorCode::NK_CameraErrorCode_None ? ""
+																			: "Refus simule par la camera synthetique";
 			}
 
 			NkCameraPermission GetPermission() override {
@@ -220,7 +236,8 @@ namespace nkentseu {
 
 			/**
 			 * @fn SceneColor
-			 * @brief Couleur de la scène. X vers la droite, Y vers le HAUT, pour qui regarde dans le même sens que la caméra.
+			 * @brief Couleur de la scène. X vers la droite, Y vers le HAUT, pour qui regarde dans le même sens que la
+			 * caméra.
 			 * @param x l'abscisse dans la scène, le centre en 0 (le disque noir a pour rayon 0,3)
 			 * @param y l'ordonnée dans la scène, vers le haut
 			 * @param r reçoit le rouge
@@ -317,8 +334,7 @@ namespace nkentseu {
 						if (nv12) {
 							d[pixels + c * 2] = u;
 							d[pixels + c * 2 + 1] = v;
-						}
-						else {
+						} else {
 							d[pixels + c] = u;
 							d[pixels + chroma + c] = v;
 						}
@@ -338,3 +354,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCAMERA_NKSYNTHETICCAMERABACKEND_H__

@@ -1,5 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkHarmonyCameraBackend.h : le dorsal HarmonyOS de la capture caméra (ohcamera et récepteur d'images natif).
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkHarmonyCameraBackend.h
+// =============================================================================
+// Description :
+//   Le dorsal HarmonyOS de la capture caméra (ohcamera et récepteur d'images natif).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 /**
  * @file NkHarmonyCameraBackend.h
@@ -9,7 +18,8 @@
  * @ingroup CameraBackends
  *
  * Chaîne : OH_CameraManager -> entrée (la caméra) + sortie de vue (la surface du récepteur OH_ImageReceiverNative) dans
- * une OH_CaptureSession. Chaque image arrive sur un thread du système ; elle est copiée en NV12 serré et rendue aussitôt.
+ * une OH_CaptureSession. Chaque image arrive sur un thread du système ; elle est copiée en NV12 serré et rendue
+ * aussitôt.
  *
  * Rien n'est deviné :
  *   - l'ordre des couleurs (NV12 ou NV21) et le pas des lignes se lisent sur le tampon (OH_NativeBuffer_GetConfig) ;
@@ -23,6 +33,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKCAMERA_NKHARMONYCAMERABACKEND_H__
+#define __NKENTSEU_NKCAMERA_NKHARMONYCAMERABACKEND_H__
 
 #include "NKCamera/NKICameraBackend.h"
 #include "NKCamera/Backend/NkHarmonyPhotoBridge.h"
@@ -53,7 +66,8 @@ namespace nkentseu {
 
 	/**
 	 * @class NkHarmonyCameraBackend
-	 * @brief Le dorsal HarmonyOS : ohcamera pour la session, le récepteur d'images natif pour les images, une seule caméra ouverte à la fois.
+	 * @brief Le dorsal HarmonyOS : ohcamera pour la session, le récepteur d'images natif pour les images, une seule
+	 * caméra ouverte à la fois.
 	 * @ingroup CameraBackends
 	 */
 	class NkHarmonyCameraBackend : public NKICameraBackend {
@@ -95,9 +109,10 @@ namespace nkentseu {
 					d.index = i;
 					d.id = cameras[i].cameraId ? cameras[i].cameraId : "";
 					d.name = NkString("Camera ") + d.id;
-					d.facing = cameras[i].cameraPosition == CAMERA_POSITION_FRONT  ? NkCameraFacing::NK_CameraFacing_Front
-							   : cameras[i].cameraPosition == CAMERA_POSITION_BACK ? NkCameraFacing::NK_CameraFacing_Back
-																				   : NkCameraFacing::NK_CameraFacing_External;
+					d.facing =
+						cameras[i].cameraPosition == CAMERA_POSITION_FRONT	? NkCameraFacing::NK_CameraFacing_Front
+						: cameras[i].cameraPosition == CAMERA_POSITION_BACK ? NkCameraFacing::NK_CameraFacing_Back
+																			: NkCameraFacing::NK_CameraFacing_External;
 					uint32_t angle = 0;
 					if (OH_CameraDevice_GetCameraOrientation(&cameras[i], &angle) == CAMERA_OK)
 						d.sensorOrientation = int32(angle);
@@ -139,8 +154,7 @@ namespace nkentseu {
 				if (e != CAMERA_OK || !cameras || config.deviceIndex >= n) {
 					mError.Store(nk_int32(NkCameraErrorCode::NK_CameraErrorCode_No_Device));
 					mLastError = "aucune camera a ce rang";
-				}
-				else
+				} else
 					done = OpenCamera(cameras[config.deviceIndex], config);
 				if (cameras)
 					OH_CameraManager_DeleteSupportedCameras(mManager, cameras, n);
@@ -159,7 +173,8 @@ namespace nkentseu {
 
 			void StopStreaming() override {
 				{
-					// Plus aucun rappel ne nous trouve, et celui qui lit une image a fini : ensuite seulement on détruit.
+					// Plus aucun rappel ne nous trouve, et celui qui lit une image a fini : ensuite seulement on
+					// détruit.
 					threading::NkScopedLock<threading::NkMutex> lk(sLock);
 					if (sActive == this)
 						sActive = nullptr;
@@ -281,10 +296,10 @@ namespace nkentseu {
 			}
 
 			void SetError(Camera_ErrorCode e) {
-				mError.Store(nk_int32(e == CAMERA_CONFLICT_CAMERA		? NkCameraErrorCode::NK_CameraErrorCode_Busy
-									   : e == CAMERA_DEVICE_DISABLED	? NkCameraErrorCode::NK_CameraErrorCode_Disabled
-									   : e == CAMERA_DEVICE_PREEMPTED ? NkCameraErrorCode::NK_CameraErrorCode_Interrupted
-																		: NkCameraErrorCode::NK_CameraErrorCode_Internal));
+				mError.Store(nk_int32(e == CAMERA_CONFLICT_CAMERA	 ? NkCameraErrorCode::NK_CameraErrorCode_Busy
+									  : e == CAMERA_DEVICE_DISABLED	 ? NkCameraErrorCode::NK_CameraErrorCode_Disabled
+									  : e == CAMERA_DEVICE_PREEMPTED ? NkCameraErrorCode::NK_CameraErrorCode_Interrupted
+																	 : NkCameraErrorCode::NK_CameraErrorCode_Internal));
 			}
 
 			// Parcourt les profils de vue en YUV 4:2:0 ; `f` rend vrai pour s'arrêter.
@@ -292,7 +307,8 @@ namespace nkentseu {
 				Camera_OutputCapability *c = nullptr;
 				const Camera_ErrorCode e =
 					OH_CameraManager_GetSupportedCameraOutputCapabilityWithSceneMode
-						? OH_CameraManager_GetSupportedCameraOutputCapabilityWithSceneMode(mManager, &camera, NORMAL_PHOTO, &c)
+						? OH_CameraManager_GetSupportedCameraOutputCapabilityWithSceneMode(mManager, &camera,
+																						   NORMAL_PHOTO, &c)
 						: OH_CameraManager_GetSupportedCameraOutputCapability(mManager, &camera, &c);
 				if (e != CAMERA_OK || !c)
 					return;
@@ -355,7 +371,8 @@ namespace nkentseu {
 				OH_ImageReceiverNative_On(mReceiver, OnImage);
 
 				const NkString identifier = NkFormat("{0}", surface);
-				Camera_ErrorCode e = OH_CameraManager_CreatePreviewOutput(mManager, &profile, identifier.CStr(), &mOutput);
+				Camera_ErrorCode e =
+					OH_CameraManager_CreatePreviewOutput(mManager, &profile, identifier.CStr(), &mOutput);
 				if (!Check("CreatePreviewOutput", e, mOutput))
 					return false;
 				e = OH_CameraManager_CreateCameraInput(mManager, &camera, &mInput);
@@ -419,7 +436,8 @@ namespace nkentseu {
 
 			bool CopyImage(OH_ImageNative *source, NkCameraFrame &image) {
 				size_t count = 0;
-				if (OH_ImageNative_GetComponentTypes(source, nullptr, &count) != IMAGE_SUCCESS || count == 0 || count > 8)
+				if (OH_ImageNative_GetComponentTypes(source, nullptr, &count) != IMAGE_SUCCESS || count == 0 ||
+					count > 8)
 					return false;
 				uint32_t values[8] = {};
 				uint32_t *types = values;
@@ -437,12 +455,13 @@ namespace nkentseu {
 				const usize w = mWidth;
 				const usize h = mHeight;
 				const usize stride = c.stride > 0 && usize(c.stride) >= w ? usize(c.stride) : w;
-				// La couleur commence après les lignes de lumière du TAMPON, parfois plus nombreuses que celles de l'image.
+				// La couleur commence après les lignes de lumière du TAMPON, parfois plus nombreuses que celles de
+				// l'image.
 				const usize rows = c.height > 0 && usize(c.height) >= h ? usize(c.height) : h;
 				if ((!nv12 && !nv21) || bytes < stride * rows + stride * (h / 2 - 1) + w) {
 					if (mIndex == 0)
-						logger.Errorf("[NkHarmonyCamera] tampon non gere : format %d, pas %d, %u octets", int(c.format), int(c.stride),
-									  unsigned(bytes));
+						logger.Errorf("[NkHarmonyCamera] tampon non gere : format %d, pas %d, %u octets", int(c.format),
+									  int(c.stride), unsigned(bytes));
 					return false;
 				}
 				void *address = nullptr;
@@ -496,3 +515,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCAMERA_NKHARMONYCAMERABACKEND_H__

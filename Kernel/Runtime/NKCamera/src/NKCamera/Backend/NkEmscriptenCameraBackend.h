@@ -1,5 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkEmscriptenCameraBackend.h : le dorsal Web de la capture caméra (getUserMedia).
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkEmscriptenCameraBackend.h
+// =============================================================================
+// Description :
+//   Le dorsal Web de la capture caméra (getUserMedia).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 /**
  * @file NkEmscriptenCameraBackend.h
@@ -23,6 +32,9 @@
 
 #pragma once
 
+#ifndef __NKENTSEU_NKCAMERA_NKEMSCRIPTENCAMERABACKEND_H__
+#define __NKENTSEU_NKCAMERA_NKEMSCRIPTENCAMERABACKEND_H__
+
 #include "NKCamera/NKICameraBackend.h"
 #include "NKCore/NkTraits.h"
 #include "NKThreading/NkMutex.h"
@@ -32,7 +44,6 @@
 #include <emscripten/emscripten.h>
 #include <emscripten/html5.h>
 #endif
-
 
 namespace nkentseu {
 
@@ -217,7 +228,8 @@ namespace nkentseu {
 			// -- Pump interne appelé par JS (export C) ---------------------------------
 			/**
 			 * @fn EmOnFrame
-			 * @brief Livre l'image que JavaScript vient de copier dans le tampon : la copie dans la dernière image, puis appelle la fonction des images.
+			 * @brief Livre l'image que JavaScript vient de copier dans le tampon : la copie dans la dernière image,
+			 * puis appelle la fonction des images.
 			 * @param w la largeur, en pixels
 			 * @param h la hauteur, en pixels
 			 * @param tsUs l'horodatage, en microsecondes
@@ -235,8 +247,9 @@ namespace nkentseu {
 					if (mFrameBuffer.Size() < need)
 						return;
 					f.data.Resize((uint32)need);
-					// À FAIRE (Emscripten) : std::memcpy -> memory::NkCopy (NKMemory/NkFunction.h), sans en-tête <cstring> ici,
-					// l'analyse échoue ; à corriger et éprouver sous emcc (25/12, corr-nkcamera, non éprouvable sous Windows).
+					// À FAIRE (Emscripten) : std::memcpy -> memory::NkCopy (NKMemory/NkFunction.h), sans en-tête
+					// <cstring> ici, l'analyse échoue ; à corriger et éprouver sous emcc (25/12, corr-nkcamera, non
+					// éprouvable sous Windows).
 					std::memcpy(f.data.Data(), mFrameBuffer.Data(), need);
 					f.frameIndex = ++mFrameCounter;
 					mLastFrame = f;
@@ -281,6 +294,8 @@ namespace nkentseu {
 	// Pont JS (EM_JS) + export C (EMSCRIPTEN_KEEPALIVE)
 	// ===========================================================================
 
+	// Le corps des EM_JS est du JavaScript : clang-format y casserait « => » et « === ».
+	// clang-format off
 	EM_JS(int, nkentseu_emcam_supported, (),
 		  { return (navigator && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? 1 : 0; });
 
@@ -388,6 +403,7 @@ namespace nkentseu {
 		}
 		nk.video.srcObject = null;
 	});
+	// clang-format on
 
 	// Définitions des trampolines C++ → JS appelables depuis l'objet
 	inline int32 NkEmscriptenCameraBackend::EmJsCheckSupport() {
@@ -428,3 +444,5 @@ namespace nkentseu {
 #endif // __EMSCRIPTEN__
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCAMERA_NKEMSCRIPTENCAMERABACKEND_H__

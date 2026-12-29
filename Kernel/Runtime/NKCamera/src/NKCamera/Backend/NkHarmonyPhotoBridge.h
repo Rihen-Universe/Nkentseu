@@ -1,5 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkHarmonyPhotoBridge.h : HarmonyOS, ce que seul ArkTS sait faire pour la photo (sélecteur, permission, écran).
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkHarmonyPhotoBridge.h
+// =============================================================================
+// Description :
+//   HarmonyOS, ce que seul ArkTS sait faire pour la photo (sélecteur, permission, écran).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 /**
  * @file NkHarmonyPhotoBridge.h
@@ -16,11 +25,14 @@
  *     nkPhotoRotation.
  * Sans le pont ArkTS (application qui ne l'embarque pas), tout répond non, et le jeu le sait.
  *
- * Pas de bibliothèque native pour la permission ni pour l'écran (libability_access_control, libnative_display_manager) :
- * l'émulateur de la version 12 ne les a pas, et une seule bibliothèque absente empêche TOUTE l'application de partir.
+ * Pas de bibliothèque native pour la permission ni pour l'écran (libability_access_control, libnative_display_manager)
+ * : l'émulateur de la version 12 ne les a pas, et une seule bibliothèque absente empêche TOUTE l'application de partir.
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKCAMERA_NKHARMONYPHOTOBRIDGE_H__
+#define __NKENTSEU_NKCAMERA_NKHARMONYPHOTOBRIDGE_H__
 
 #include "NKCamera/NkCameraTypes.h"
 #include "NKContainers/String/NkString.h"
@@ -57,14 +69,16 @@ namespace nkentseu {
 
 	/**
 	 * @fn NkHarmonyCameraPermission
-	 * @brief État de ohos.permission.CAMERA, relu par ArkTS au démarrage et à chaque retour devant (réglages du téléphone).
+	 * @brief État de ohos.permission.CAMERA, relu par ArkTS au démarrage et à chaque retour devant (réglages du
+	 * téléphone).
 	 * @return l'état de la permission
 	 * @ingroup CameraBackends
 	 */
 	NkCameraPermission NkHarmonyCameraPermission();
 	/**
 	 * @fn NkHarmonyAskCamera
-	 * @brief Pose la question de permission par ArkTS ; la permission passe à NK_CameraPermission_Pending jusqu'à la réponse.
+	 * @brief Pose la question de permission par ArkTS ; la permission passe à NK_CameraPermission_Pending jusqu'à la
+	 * réponse.
 	 * @return vrai si la question est partie ; faux sans le pont
 	 * @ingroup CameraBackends
 	 */
@@ -87,3 +101,5 @@ namespace nkentseu {
 	bool NkHarmonyInBackground();
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCAMERA_NKHARMONYPHOTOBRIDGE_H__

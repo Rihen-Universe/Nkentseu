@@ -1,5 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkCameraTypes.h : les types communs de la capture caméra (appareils, réglages, images, états, erreurs).
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkCameraTypes.h
+// =============================================================================
+// Description :
+//   Les types communs de la capture caméra (appareils, réglages, images, états, erreurs).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 /**
  * @file NkCameraTypes.h
@@ -18,6 +27,9 @@
 
 #pragma once
 
+#ifndef __NKENTSEU_NKCAMERA_NKCAMERATYPES_H__
+#define __NKENTSEU_NKCAMERA_NKCAMERATYPES_H__
+
 #include "NKWindow/Core/NkTypes.h"
 #include "NKContainers/String/NkStringUtils.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -33,7 +45,8 @@ namespace nkentseu {
 	 * @fn NkCameraPixelFormatToString
 	 * @brief Le nom court d'un format de pixels, pour un journal.
 	 * @param f le format
-	 * @return « RGBA8 », « BGRA8 », « RGB8 », « YUV420 », « NV12 », « YUYV », « MJPEG », ou « UNKNOWN » pour tout autre format
+	 * @return « RGBA8 », « BGRA8 », « RGB8 », « YUV420 », « NV12 », « YUYV », « MJPEG », ou « UNKNOWN » pour tout autre
+	 * format
 	 * @ingroup CameraTypes
 	 */
 	inline const char *NkCameraPixelFormatToString(NkPixelFormat f) {
@@ -74,13 +87,14 @@ namespace nkentseu {
 	// Une valeur par défaut qui a l'air d'une mesure est pire que pas de valeur.
 	/**
 	 * @enum NkColorRange
-	 * @brief L'étendue réelle des composantes d'une image YUV, déclarée par le producteur de l'image (trois états, dont « inconnue »).
+	 * @brief L'étendue réelle des composantes d'une image YUV, déclarée par le producteur de l'image (trois états, dont
+	 * « inconnue »).
 	 * @ingroup CameraTypes
 	 */
 	enum class NkColorRange : uint32 {
 		NK_ColorRange_Unknown = 0, ///< Non déclarée. Signalée, jamais supposée.
-		NK_ColorRange_Full,        ///< 0-255 (dite « JPEG »). Y compris Android YUV_420_888.
-		NK_ColorRange_Video,       ///< 16-235 luma, 16-240 chroma (dite « TV »).
+		NK_ColorRange_Full,		   ///< 0-255 (dite « JPEG »). Y compris Android YUV_420_888.
+		NK_ColorRange_Video,	   ///< 16-235 luma, 16-240 chroma (dite « TV »).
 	};
 
 	/**
@@ -110,9 +124,9 @@ namespace nkentseu {
 	 * @ingroup CameraTypes
 	 */
 	enum class NkCameraFacing : uint32 {
-		NK_CameraFacing_Any = 0, ///< n'importe laquelle, ou côté inconnu
-		NK_CameraFacing_Front, ///< côté écran
-		NK_CameraFacing_Back, ///< dos de l'appareil
+		NK_CameraFacing_Any = 0,  ///< n'importe laquelle, ou côté inconnu
+		NK_CameraFacing_Front,	  ///< côté écran
+		NK_CameraFacing_Back,	  ///< dos de l'appareil
 		NK_CameraFacing_External, ///< caméra branchée (webcam)
 	};
 
@@ -126,11 +140,11 @@ namespace nkentseu {
 	 */
 	enum class NkCameraResolution : uint32 {
 		NK_CameraResolution_Custom = 0, ///< taille libre : NkCameraConfig::width et height
-		NK_CameraResolution_QVGA, ///<  320×240
-		NK_CameraResolution_VGA,	 ///<  640×480
-		NK_CameraResolution_HD,	 ///<  1280×720
-		NK_CameraResolution_FHD,	 ///<  1920×1080
-		NK_CameraResolution_4_K,	 ///<  3840×2160
+		NK_CameraResolution_QVGA,		///<  320×240
+		NK_CameraResolution_VGA,		///<  640×480
+		NK_CameraResolution_HD,			///<  1280×720
+		NK_CameraResolution_FHD,		///<  1920×1080
+		NK_CameraResolution_4_K,		///<  3840×2160
 	};
 
 	/**
@@ -175,13 +189,14 @@ namespace nkentseu {
 	// ---------------------------------------------------------------------------
 	/**
 	 * @struct NkCameraDevice
-	 * @brief Une caméra trouvée par l'énumération : son rang, son identifiant système, son nom, son côté, l'inclinaison de son capteur et ses modes.
+	 * @brief Une caméra trouvée par l'énumération : son rang, son identifiant système, son nom, son côté, l'inclinaison
+	 * de son capteur et ses modes.
 	 * @ingroup CameraTypes
 	 */
 	struct NkCameraDevice {
 			uint32 index = 0; ///< rang dans la liste énumérée, celui que prend NkCameraConfig::deviceIndex
-			NkString id;   ///< Identifiant OS unique (path Linux, GUID Win32, uniqueID iOS/macOS)
-			NkString name; ///< Nom lisible
+			NkString id;	  ///< Identifiant OS unique (path Linux, GUID Win32, uniqueID iOS/macOS)
+			NkString name;	  ///< Nom lisible
 			NkCameraFacing facing = NkCameraFacing::NK_CameraFacing_Any; ///< le côté de l'appareil
 
 			/**
@@ -204,10 +219,11 @@ namespace nkentseu {
 			 * @ingroup CameraTypes
 			 */
 			struct Mode {
-					uint32 width = 0; ///< largeur, en pixels
+					uint32 width = 0;  ///< largeur, en pixels
 					uint32 height = 0; ///< hauteur, en pixels
-					uint32 fps = 30; ///< images par seconde
-					NkPixelFormat format = NkPixelFormat::NK_PixelFormat_RGBA8; ///< format des pixels livrés dans ce mode
+					uint32 fps = 30;   ///< images par seconde
+					NkPixelFormat format =
+						NkPixelFormat::NK_PixelFormat_RGBA8; ///< format des pixels livrés dans ce mode
 			};
 
 			NkVector<Mode> modes; ///< les modes annoncés par la caméra
@@ -237,15 +253,18 @@ namespace nkentseu {
 	// ---------------------------------------------------------------------------
 	/**
 	 * @struct NkCameraConfig
-	 * @brief Le réglage d'ouverture d'une caméra : l'appareil, la taille (nommée ou libre), la cadence, le côté, le miroir et la mise au point.
+	 * @brief Le réglage d'ouverture d'une caméra : l'appareil, la taille (nommée ou libre), la cadence, le côté, le
+	 * miroir et la mise au point.
 	 * @ingroup CameraTypes
 	 */
 	struct NkCameraConfig {
 			uint32 deviceIndex = 0; ///< rang de la caméra dans la liste énumérée (NkCameraDevice::index)
-			NkCameraResolution preset = NkCameraResolution::NK_CameraResolution_HD; ///< taille nommée ; NK_CameraResolution_Custom pour width et height
-			uint32 width = 0; ///< largeur voulue, lue si preset vaut NK_CameraResolution_Custom ; 0 donne 640
+			NkCameraResolution preset =
+				NkCameraResolution::NK_CameraResolution_HD; ///< taille nommée ; NK_CameraResolution_Custom pour width
+															///< et height
+			uint32 width = 0;  ///< largeur voulue, lue si preset vaut NK_CameraResolution_Custom ; 0 donne 640
 			uint32 height = 0; ///< hauteur voulue, lue si preset vaut NK_CameraResolution_Custom ; 0 donne 480
-			uint32 fps = 30; ///< cadence voulue ; 0 donne 30
+			uint32 fps = 30;   ///< cadence voulue ; 0 donne 30
 			// ⚠️ TROIS CHAMPS RETIRÉS LE 2026-08-15 — ne pas les réintroduire
 			// sans les câbler d'abord :
 			//
@@ -272,7 +291,8 @@ namespace nkentseu {
 
 			/**
 			 * @fn Resolve
-			 * @brief Complète le réglage avant l'ouverture : une taille nommée remplace largeur et hauteur ; un zéro devient 640, 480 ou 30 images par seconde.
+			 * @brief Complète le réglage avant l'ouverture : une taille nommée remplace largeur et hauteur ; un zéro
+			 * devient 640, 480 ou 30 images par seconde.
 			 */
 			void Resolve() {
 				if (preset != NkCameraResolution::NK_CameraResolution_Custom)
@@ -291,21 +311,23 @@ namespace nkentseu {
 	// ---------------------------------------------------------------------------
 	/**
 	 * @struct NkCameraFrame
-	 * @brief Une image livrée par la caméra : taille, format imposé par la plateforme, horodatage, rang, pas de ligne, étendue des couleurs, miroir demandé et octets.
+	 * @brief Une image livrée par la caméra : taille, format imposé par la plateforme, horodatage, rang, pas de ligne,
+	 * étendue des couleurs, miroir demandé et octets.
 	 * @ingroup CameraTypes
 	 */
 	struct NkCameraFrame {
-			uint32 width = 0; ///< largeur, en pixels
-			uint32 height = 0; ///< hauteur, en pixels
+			uint32 width = 0;											///< largeur, en pixels
+			uint32 height = 0;											///< hauteur, en pixels
 			NkPixelFormat format = NkPixelFormat::NK_PixelFormat_RGBA8; ///< format livré, imposé par la plateforme
-			uint64 timestampUs = 0; ///< horodatage de l'image, en microsecondes
+			uint64 timestampUs = 0;										///< horodatage de l'image, en microsecondes
 			uint32 frameIndex = 0; ///< rang de l'image dans le flux, compté par le dorsal
-			uint32 stride = 0; ///< octets d'une ligne de pixels
+			uint32 stride = 0;	   ///< octets d'une ligne de pixels
 			// Étendue des composantes, DÉCLARÉE PAR LE PRODUCTEUR. Non renseignée
 			// = INCONNUE, et c'est voulu : le défaut ne prétend rien. Cf.
 			// NkColorRange, et NkCameraSystem::ConvertToRGBA8 qui choisit la
 			// formule par la PLAGE, jamais par le format.
-			NkColorRange range = NkColorRange::NK_ColorRange_Unknown; ///< étendue des composantes, déclarée par le producteur
+			NkColorRange range =
+				NkColorRange::NK_ColorRange_Unknown; ///< étendue des composantes, déclarée par le producteur
 			// Miroir horizontal DEMANDÉ par la configuration, reporté ici par le
 			// système pour que la conversion puisse l'appliquer. Faux par défaut :
 			// l'image brute d'un capteur est géométriquement VRAIE, et c'est la
@@ -313,7 +335,7 @@ namespace nkentseu {
 			// On ne miroite que pour un affichage de SOI, où l'habitude prime sur
 			// la géométrie — et cela reste une demande explicite.
 			bool flipHorizontal = false; ///< miroir horizontal à appliquer à la conversion
-			NkVector<uint8> data; ///< les octets de l'image, `stride` par ligne
+			NkVector<uint8> data;		 ///< les octets de l'image, `stride` par ligne
 
 			/**
 			 * @fn IsValid
@@ -343,7 +365,8 @@ namespace nkentseu {
 			 * @brief Le pas de ligne par défaut d'une largeur et d'un format.
 			 * @param w la largeur, en pixels
 			 * @param fmt le format
-			 * @return 4 octets par pixel en RGBA8 et BGRA8, 3 en RGB8, et 4 pour tout autre format (valeur de repli, pas une mesure)
+			 * @return 4 octets par pixel en RGBA8 et BGRA8, 3 en RGB8, et 4 pour tout autre format (valeur de repli,
+			 * pas une mesure)
 			 */
 			static uint32 DefaultStride(uint32 w, NkPixelFormat fmt) {
 				switch (fmt) {
@@ -368,9 +391,9 @@ namespace nkentseu {
 	 */
 	struct NkPhotoCaptureResult {
 			bool success = false; ///< vrai si la photo est prise
-			NkString errorMsg; ///< la cause de l'échec, en clair
-			NkCameraFrame frame; ///< l'image prise
-			NkString savedPath; ///< le fichier écrit, vide si rien n'a été écrit
+			NkString errorMsg;	  ///< la cause de l'échec, en clair
+			NkCameraFrame frame;  ///< l'image prise
+			NkString savedPath;	  ///< le fichier écrit, vide si rien n'a été écrit
 
 			/**
 			 * @brief Le résultat se teste comme un booléen.
@@ -386,7 +409,8 @@ namespace nkentseu {
 	// ---------------------------------------------------------------------------
 	/**
 	 * @struct NkVideoRecordConfig
-	 * @brief Le réglage d'un enregistrement vidéo : fichier de sortie, débits, codecs, conteneur et voie d'enregistrement.
+	 * @brief Le réglage d'un enregistrement vidéo : fichier de sortie, débits, codecs, conteneur et voie
+	 * d'enregistrement.
 	 * @ingroup CameraTypes
 	 */
 	struct NkVideoRecordConfig {
@@ -401,13 +425,13 @@ namespace nkentseu {
 				NK_Mode_Image_Sequence_Only, ///< Force un enregistrement image par image
 			};
 
-			NkString outputPath; ///< le fichier de sortie
-			uint32 bitrateBps = 4000000; ///< débit vidéo, en bits par seconde
+			NkString outputPath;			///< le fichier de sortie
+			uint32 bitrateBps = 4000000;	///< débit vidéo, en bits par seconde
 			uint32 audioSampleRate = 44100; ///< fréquence d'échantillonnage du son, en hertz
-			bool captureAudio = false; ///< enregistrer aussi le son
-			NkString videoCodec = "h264"; ///< codec vidéo
-			NkString audioCodec = "aac"; ///< codec audio
-			NkString container = "mp4"; ///< conteneur
+			bool captureAudio = false;		///< enregistrer aussi le son
+			NkString videoCodec = "h264";	///< codec vidéo
+			NkString audioCodec = "aac";	///< codec audio
+			NkString container = "mp4";		///< conteneur
 			Mode mode = Mode::NK_Mode_Auto; ///< voie d'enregistrement
 	};
 
@@ -421,11 +445,11 @@ namespace nkentseu {
 	 */
 	enum class NkCameraState : uint32 {
 		NK_CameraState_Closed = 0, ///< fermée
-		NK_CameraState_Opening, ///< ouverture en cours
-		NK_CameraState_Streaming, ///< flux d'images en cours
-		NK_CameraState_Recording, ///< enregistrement en cours
-		NK_CameraState_Paused, ///< en pause
-		NK_CameraState_Error, ///< en erreur
+		NK_CameraState_Opening,	   ///< ouverture en cours
+		NK_CameraState_Streaming,  ///< flux d'images en cours
+		NK_CameraState_Recording,  ///< enregistrement en cours
+		NK_CameraState_Paused,	   ///< en pause
+		NK_CameraState_Error,	   ///< en erreur
 	};
 
 	// ---------------------------------------------------------------------------
@@ -439,10 +463,10 @@ namespace nkentseu {
 	 * @ingroup CameraTypes
 	 */
 	enum class NkCameraPermission : uint32 {
-		NK_CameraPermission_Granted = 0,	 ///< accordée, ou sans objet sur cette plateforme
-		NK_CameraPermission_Not_Asked,		 ///< jamais demandée
-		NK_CameraPermission_Pending,		 ///< la question est à l'écran
-		NK_CameraPermission_Denied,		 ///< refusée : on peut redemander
+		NK_CameraPermission_Granted = 0,	///< accordée, ou sans objet sur cette plateforme
+		NK_CameraPermission_Not_Asked,		///< jamais demandée
+		NK_CameraPermission_Pending,		///< la question est à l'écran
+		NK_CameraPermission_Denied,			///< refusée : on peut redemander
 		NK_CameraPermission_Denied_Forever, ///< refusée pour de bon : seuls les réglages du téléphone la rendent
 	};
 
@@ -452,13 +476,13 @@ namespace nkentseu {
 	 * @ingroup CameraTypes
 	 */
 	enum class NkCameraErrorCode : uint32 {
-		NK_CameraErrorCode_None = 0, ///< aucune erreur
-		NK_CameraErrorCode_Permission,	 ///< permission absente
-		NK_CameraErrorCode_No_Device,	 ///< aucune caméra
-		NK_CameraErrorCode_Busy,		 ///< prise par une autre application
-		NK_CameraErrorCode_Disabled,	 ///< coupée par le système (administrateur, interrupteur de vie privée)
+		NK_CameraErrorCode_None = 0,	///< aucune erreur
+		NK_CameraErrorCode_Permission,	///< permission absente
+		NK_CameraErrorCode_No_Device,	///< aucune caméra
+		NK_CameraErrorCode_Busy,		///< prise par une autre application
+		NK_CameraErrorCode_Disabled,	///< coupée par le système (administrateur, interrupteur de vie privée)
 		NK_CameraErrorCode_Interrupted, ///< reprise ou débranchée pendant l'usage
-		NK_CameraErrorCode_Internal,	 ///< tout le reste ; le détail est dans GetLastError()
+		NK_CameraErrorCode_Internal,	///< tout le reste ; le détail est dans GetLastError()
 	};
 
 	/**
@@ -522,7 +546,8 @@ namespace nkentseu {
 	// ---------------------------------------------------------------------------
 	/**
 	 * @struct NkCameraOrientation
-	 * @brief L'orientation de l'appareil (lacet, tangage, roulis) et son accélération, pour mouvoir une caméra virtuelle.
+	 * @brief L'orientation de l'appareil (lacet, tangage, roulis) et son accélération, pour mouvoir une caméra
+	 * virtuelle.
 	 * @ingroup CameraTypes
 	 */
 	struct NkCameraOrientation {
@@ -533,3 +558,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCAMERA_NKCAMERATYPES_H__

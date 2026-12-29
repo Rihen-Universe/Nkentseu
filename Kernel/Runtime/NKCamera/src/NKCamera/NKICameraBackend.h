@@ -1,5 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NKICameraBackend.h : le contrat qu'un dorsal de plateforme remplit pour la capture caméra.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NKICameraBackend.h
+// =============================================================================
+// Description :
+//   Le contrat qu'un dorsal de plateforme remplit pour la capture caméra.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 /**
  * @file NKICameraBackend.h
@@ -16,6 +25,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKCAMERA_NKICAMERABACKEND_H__
+#define __NKENTSEU_NKCAMERA_NKICAMERABACKEND_H__
 
 #include "NkCameraTypes.h"
 
@@ -261,7 +273,7 @@ namespace nkentseu {
 			virtual NkString GetLastError() const = 0;
 
 			// -----------------------------------------------------------------------
-			// Permission, code d'erreur et rotation (15/12/2026, unkeny-photo-1) : facultatifs, les valeurs par
+			// Permission, code d'erreur et rotation (15/12/2026) : facultatifs, les valeurs par
 			// défaut sont celles d'un ordinateur sans permission ni rotation d'écran.
 			// -----------------------------------------------------------------------
 			/**
@@ -275,8 +287,8 @@ namespace nkentseu {
 
 			/**
 			 * @fn RequestPermission
-			 * @brief Pose la question au joueur, AU MOMENT de s'en servir. Rend tout de suite : la réponse se lit ensuite
-			 * par GetPermission().
+			 * @brief Pose la question au joueur, AU MOMENT de s'en servir. Rend tout de suite : la réponse se lit
+			 * ensuite par GetPermission().
 			 * @return vrai si la question est posée ; faux par défaut
 			 */
 			virtual bool RequestPermission() {
@@ -286,17 +298,19 @@ namespace nkentseu {
 			/**
 			 * @fn GetErrorCode
 			 * @brief La cause du dernier échec, en code.
-			 * @return par défaut : NK_CameraErrorCode_Internal si l'état est NK_CameraState_Error, sinon NK_CameraErrorCode_None
+			 * @return par défaut : NK_CameraErrorCode_Internal si l'état est NK_CameraState_Error, sinon
+			 * NK_CameraErrorCode_None
 			 */
 			virtual NkCameraErrorCode GetErrorCode() const {
-				return GetState() == NkCameraState::NK_CameraState_Error ? NkCameraErrorCode::NK_CameraErrorCode_Internal
-																	   : NkCameraErrorCode::NK_CameraErrorCode_None;
+				return GetState() == NkCameraState::NK_CameraState_Error
+						   ? NkCameraErrorCode::NK_CameraErrorCode_Internal
+						   : NkCameraErrorCode::NK_CameraErrorCode_None;
 			}
 
 			/**
 			 * @fn GetDisplayRotation
-			 * @brief Rotation du DESSIN à l'écran par rapport à la position naturelle de l'appareil (0, 90, 180, 270), au
-			 * sens de Display.getRotation d'Android : l'opposé de la rotation physique.
+			 * @brief Rotation du DESSIN à l'écran par rapport à la position naturelle de l'appareil (0, 90, 180, 270),
+			 * au sens de Display.getRotation d'Android : l'opposé de la rotation physique.
 			 * @return la rotation, en degrés ; 0 par défaut
 			 */
 			virtual int32 GetDisplayRotation() {
@@ -329,3 +343,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCAMERA_NKICAMERABACKEND_H__

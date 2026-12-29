@@ -1,5 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkCamera2D.h : la caméra 2D minimale que NkCameraSystem pilote par l'orientation de l'appareil.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkCamera2D.h
+// =============================================================================
+// Description :
+//   La caméra 2D minimale que NkCameraSystem pilote par l'orientation de l'appareil.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 /**
  * @file NkCamera2D.h
@@ -12,11 +21,15 @@
 
 #pragma once
 
+#ifndef __NKENTSEU_NKCAMERA_NKCAMERA2D_H__
+#define __NKENTSEU_NKCAMERA_NKCAMERA2D_H__
+
 namespace nkentseu {
 
 	/**
 	 * @class NkCamera2D
-	 * @brief Une caméra 2D réduite à une position et une rotation, que NkCameraSystem::UpdateVirtualCamera déplace ou tourne.
+	 * @brief Une caméra 2D réduite à une position et une rotation, que NkCameraSystem::UpdateVirtualCamera déplace ou
+	 * tourne.
 	 * @ingroup CameraVirtual
 	 */
 	class NkCamera2D {
@@ -69,9 +82,11 @@ namespace nkentseu {
 			}
 
 		private:
-			float mX = 0.f; ///< abscisse
-			float mY = 0.f; ///< ordonnée
+			float mX = 0.f;			  ///< abscisse
+			float mY = 0.f;			  ///< ordonnée
 			float mRotationDeg = 0.f; ///< rotation, en degrés
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCAMERA_NKCAMERA2D_H__

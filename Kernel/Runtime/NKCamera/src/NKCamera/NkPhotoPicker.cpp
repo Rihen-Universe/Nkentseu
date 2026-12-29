@@ -1,5 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkPhotoPicker.cpp : « Choisir une image » par le sélecteur du système ; la réponse passe par un fichier.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkPhotoPicker.cpp
+// =============================================================================
+// Description :
+//   « Choisir une image » par le sélecteur du système ; la réponse passe par un fichier.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 #include "NKCamera/NkPhotoPicker.h"
 
@@ -37,7 +46,8 @@ namespace nkentseu {
 				return false;
 			for (usize i = 0; i < slot.Size(); ++i) {
 				const char c = slot[i];
-				const bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
+				const bool ok =
+					(c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
 				if (!ok)
 					return false;
 			}
@@ -81,10 +91,10 @@ namespace nkentseu {
 		bool WriteRequest(const NkString &path, const NkPhotoPickRequest &q) noexcept {
 			if (NkFile::Exists(path.CStr()))
 				NkFile::Delete(path.CStr());
-			const NkString text = NkFormat("{0}\ngrand_cote={1}\nredresser={2}\ngarder_abimee={3}\neffacer_exif={4}\norigine={5}\n",
-											kHeader, q.maxSide, q.applyOrientation ? 1 : 0,
-											q.damaged == NkPhotoDamaged::NK_PhotoDamaged_Keep ? 1 : 0, q.stripMetadata ? 1 : 0,
-											q.keepOriginal ? 1 : 0);
+			const NkString text = NkFormat(
+				"{0}\ngrand_cote={1}\nredresser={2}\ngarder_abimee={3}\neffacer_exif={4}\norigine={5}\n", kHeader,
+				q.maxSide, q.applyOrientation ? 1 : 0, q.damaged == NkPhotoDamaged::NK_PhotoDamaged_Keep ? 1 : 0,
+				q.stripMetadata ? 1 : 0, q.keepOriginal ? 1 : 0);
 			return NkFile::WriteAllText(path.CStr(), text.CStr());
 		}
 
@@ -107,7 +117,7 @@ namespace nkentseu {
 			q.maxSide = side >= 0 ? uint32(side) : q.maxSide;
 			q.applyOrientation = value("redresser", 1) != 0;
 			q.damaged = value("garder_abimee", 0) != 0 ? NkPhotoDamaged::NK_PhotoDamaged_Keep
-														  : NkPhotoDamaged::NK_PhotoDamaged_Refuse;
+													   : NkPhotoDamaged::NK_PhotoDamaged_Refuse;
 			q.stripMetadata = value("effacer_exif", 1) != 0;
 			q.keepOriginal = value("origine", 0) != 0;
 			return q;
@@ -127,7 +137,7 @@ namespace nkentseu {
 		// Importe UN fichier selon la demande et l'ajoute à `out`. L'état « abîmée » y est noté même après un refus. Le
 		// fichier source n'est que lu.
 		NkPhotoError ImportOne(const NkString &folder, const NkPhotoPickRequest &request, const NkString &source,
-							  NkPhotoPickResult &out) noexcept {
+							   NkPhotoPickResult &out) noexcept {
 			NkPhotoImportOptions options;
 			options.maxSide = request.maxSide;
 			options.applyOrientation = request.applyOrientation;
@@ -192,7 +202,8 @@ namespace nkentseu {
 					}
 					bool launched = false;
 					jclass javaClass = env->GetObjectClass(activity->clazz);
-					jmethodID method = env->GetMethodID(javaClass, "nkChoisirImage", "(Ljava/lang/String;Ljava/lang/String;II)Z");
+					jmethodID method =
+						env->GetMethodID(javaClass, "nkChoisirImage", "(Ljava/lang/String;Ljava/lang/String;II)Z");
 					if (env->ExceptionCheck()) {
 						// L'application n'utilise pas NkNativeActivity : pas de sélecteur, et on le dit.
 						env->ExceptionClear();
@@ -200,12 +211,11 @@ namespace nkentseu {
 					}
 					if (method && !request) {
 						launched = true;
-					}
-					else if (method) {
+					} else if (method) {
 						jstring jFolder = env->NewStringUTF(folder->CStr());
 						jstring jName = env->NewStringUTF(request->slot.CStr());
-						launched = env->CallBooleanMethod(activity->clazz, method, jFolder, jName, jint(request->maxSide),
-														  jint(request->maxCount)) == JNI_TRUE;
+						launched = env->CallBooleanMethod(activity->clazz, method, jFolder, jName,
+														  jint(request->maxSide), jint(request->maxCount)) == JNI_TRUE;
 						if (env->ExceptionCheck()) {
 							env->ExceptionClear();
 							launched = false;
@@ -301,7 +311,8 @@ namespace nkentseu {
 		if (!mFolder.Empty())
 			return mFolder;
 #if defined(NKENTSEU_PLATFORM_ANDROID)
-		if (nk_android_global_app && nk_android_global_app->activity && nk_android_global_app->activity->internalDataPath)
+		if (nk_android_global_app && nk_android_global_app->activity &&
+			nk_android_global_app->activity->internalDataPath)
 			return NkString(nk_android_global_app->activity->internalDataPath) + "/nk_photo";
 #elif defined(NKENTSEU_PLATFORM_HARMONYOS)
 		const NkString prive = NkHarmonyPhotoFilesDir();
@@ -339,8 +350,8 @@ namespace nkentseu {
 		NkPhotoPickResult one;
 		const NkPhotoError error = ImportOne(folder, request, source, one);
 		NkString body = error == NkPhotoError::NK_PhotoError_None
-							 ? NkString("etat=choisie\n")
-							 : NkString("etat=refusee\nraison=") + NkPhotoErrorToken(error) + "\n";
+							? NkString("etat=choisie\n")
+							: NkString("etat=refusee\nraison=") + NkPhotoErrorToken(error) + "\n";
 		for (const NkString &f : one.files)
 			body += NkString("image=") + f + "\n";
 		for (const NkString &f : one.originals)
@@ -464,8 +475,7 @@ namespace nkentseu {
 					mResult.originals.PushBack(f);
 				else
 					raws.PushBack(f);
-			}
-			else if (row.StartsWith("abimee=")) {
+			} else if (row.StartsWith("abimee=")) {
 				const usize slash = row.Find('/');
 				int32 rowsRead = 0;
 				int32 total = 0;
@@ -498,7 +508,8 @@ namespace nkentseu {
 				NkPhotoError error = NkPhotoError::NK_PhotoError_None;
 				if (!systemOne) {
 					error = ImportOne(folder, request, raw, mResult);
-					// Trop grande pour notre lecture entière, mais le système a su la réduire en lisant : on garde la sienne.
+					// Trop grande pour notre lecture entière, mais le système a su la réduire en lisant : on garde la
+					// sienne.
 					systemOne = returned && error == NkPhotoError::NK_PhotoError_Too_Large;
 				}
 				if (systemOne) {
