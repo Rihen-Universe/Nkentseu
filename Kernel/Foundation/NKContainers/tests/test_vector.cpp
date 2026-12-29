@@ -1,4 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// test_vector.cpp
+// =============================================================================
+// Description :
+//   Les essais et les mesures de NkVector.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 
@@ -168,6 +179,7 @@ namespace {
 					SizeType size;
 					Block *next;
 			};
+
 			Block *mReturned = nullptr;
 			int mReturnedCount = 0;
 	};
@@ -175,13 +187,17 @@ namespace {
 	/// Type NON trivial : NkVector le deplace element par element (pas de memcpy).
 	struct Token {
 			int value;
+
 			explicit Token(int v) noexcept : value(v) {
 			}
+
 			Token(const Token &o) noexcept : value(o.value) {
 			}
+
 			Token(Token &&o) noexcept : value(o.value) {
 				o.value = -1;
 			}
+
 			~Token() {
 			}
 	};
@@ -202,7 +218,10 @@ namespace {
 TEST_CASE(NKContainersVectorAlias, PushBackOwnElementReallocating) {
 	NkPoisoningAllocator heap;
 	NkVector<float> v(&heap);
-	FillToCapacity(v, [](int i) { return 1.5f + static_cast<float>(i); });
+	FillToCapacity(v, [](int i) {
+		// Valeur de l'élément d'indice i.
+		return 1.5f + static_cast<float>(i);
+	});
 	const float expected = v[0];
 	const int returned = heap.ReturnedCount();
 
@@ -216,7 +235,10 @@ TEST_CASE(NKContainersVectorAlias, PushBackOwnElementReallocating) {
 TEST_CASE(NKContainersVectorAlias, PushBackOwnElementNonTrivialType) {
 	NkPoisoningAllocator heap;
 	NkVector<Token> v(&heap);
-	FillToCapacity(v, [](int i) { return Token(100 + i); });
+	FillToCapacity(v, [](int i) {
+		// Valeur de l'élément d'indice i.
+		return Token(100 + i);
+	});
 	const int expected = v.Back().value;
 	const int returned = heap.ReturnedCount();
 
@@ -230,7 +252,10 @@ TEST_CASE(NKContainersVectorAlias, PushBackOwnElementNonTrivialType) {
 TEST_CASE(NKContainersVectorAlias, PushBackMovingOwnElement) {
 	NkPoisoningAllocator heap;
 	NkVector<Token> v(&heap);
-	FillToCapacity(v, [](int i) { return Token(200 + i); });
+	FillToCapacity(v, [](int i) {
+		// Valeur de l'élément d'indice i.
+		return Token(200 + i);
+	});
 	const int expected = v[1].value;
 	const int returned = heap.ReturnedCount();
 
@@ -243,7 +268,10 @@ TEST_CASE(NKContainersVectorAlias, PushBackMovingOwnElement) {
 TEST_CASE(NKContainersVectorAlias, EmplaceBackFromOwnElement) {
 	NkPoisoningAllocator heap;
 	NkVector<Token> v(&heap);
-	FillToCapacity(v, [](int i) { return Token(300 + i); });
+	FillToCapacity(v, [](int i) {
+		// Valeur de l'élément d'indice i.
+		return Token(300 + i);
+	});
 	const int expected = v[0].value;
 	const int returned = heap.ReturnedCount();
 
@@ -258,7 +286,10 @@ TEST_CASE(NKContainersVectorAlias, InsertOwnElement) {
 	{
 		NkPoisoningAllocator heap;
 		NkVector<int> v(&heap);
-		FillToCapacity(v, [](int i) { return 10 * (i + 1); });
+		FillToCapacity(v, [](int i) {
+			// Valeur de l'élément d'indice i.
+			return 10 * (i + 1);
+		});
 		const int expected = v.Back();
 		const int before1 = v[1];
 		const int returned = heap.ReturnedCount();
@@ -292,7 +323,10 @@ TEST_CASE(NKContainersVectorAlias, InsertOwnElement) {
 TEST_CASE(NKContainersVectorAlias, ResizeWithOwnElement) {
 	NkPoisoningAllocator heap;
 	NkVector<float> v(&heap);
-	FillToCapacity(v, [](int i) { return 0.25f * static_cast<float>(i + 1); });
+	FillToCapacity(v, [](int i) {
+		// Valeur de l'élément d'indice i.
+		return 0.25f * static_cast<float>(i + 1);
+	});
 	const float expected = v[0];
 	const NkVector<float>::SizeType size = v.Size();
 	const int returned = heap.ReturnedCount();
@@ -309,7 +343,10 @@ TEST_CASE(NKContainersVectorAlias, ResizeWithOwnElement) {
 TEST_CASE(NKContainersVectorAlias, AssignWithOwnElement) {
 	NkPoisoningAllocator heap;
 	NkVector<int> v(&heap);
-	FillToCapacity(v, [](int i) { return 7 * (i + 1); });
+	FillToCapacity(v, [](int i) {
+		// Valeur de l'élément d'indice i.
+		return 7 * (i + 1);
+	});
 	const int expected = v[1];
 	const NkVector<int>::SizeType n = v.Capacity() + 3;
 	const int returned = heap.ReturnedCount();

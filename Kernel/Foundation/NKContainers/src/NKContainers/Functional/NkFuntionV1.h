@@ -1,7 +1,18 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkFuntionV1.h
+// =============================================================================
+// Description :
+//   Les foncteurs utilitaires de Nkentseu.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 // -----------------------------------------------------------------------------
 // FICHIER: NKCore\Functional\NkFunctional.h
 // DESCRIPTION: Foncteurs utilitaires pour le framework Nkentseu (équivalents STL::functional)
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2025-06-10
 // VERSION: 1.0.0
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
@@ -731,8 +742,8 @@ namespace nkentseu {
  */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 //
 // Création : 2025-06-10 par TEUGUIA TADJUIDJE Rodolf
 // Dernière modification : 2026-04-26 (restructuration et documentation complète)

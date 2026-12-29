@@ -1,7 +1,18 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkUTF16.h
+// =============================================================================
+// Description :
+//   Les déclarations de l'encodage UTF-16, paires de substitution comprises.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 // -----------------------------------------------------------------------------
 // FICHIER: Core\NKCore\src\NKCore\String\Encoding\NkUTF16.h
 // DESCRIPTION: Déclarations pour l'encodage/décodage UTF-16 avec gestion des surrogates
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-02-07
 // VERSION: 1.0.0
 // -----------------------------------------------------------------------------

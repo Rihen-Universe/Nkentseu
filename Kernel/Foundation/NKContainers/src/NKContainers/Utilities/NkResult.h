@@ -1,3 +1,15 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkResult.h
+// =============================================================================
+// Description :
+//   NkResult dans les conteneurs, repris de l'implémentation de NKCore.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 // =============================================================================
 // NKContainers/Utilities/NkResult.h
 // Type Result (Succès/Erreur) - compatible Rust Result / std::expected
@@ -9,7 +21,7 @@
 //  - Fallback standalone si NKCore non disponible (mode header-only isolé)
 //  - Compatibilité multiplateforme via NKPlatform
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -160,8 +172,8 @@ namespace nkentseu {
 			// TYPE ALIASES
 			// ========================================
 
-			using ValueType = T; ///< Type de la valeur en cas de succès
-			using ErrorType = E; ///< Type de l'erreur en cas d'échec
+			using ValueType = T;			 ///< Type de la valeur en cas de succès
+			using ErrorType = E;			 ///< Type de l'erreur en cas d'échec
 			using ThisType = NkResult<T, E>; ///< Ce type-ci
 
 			// ========================================
@@ -1023,6 +1035,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

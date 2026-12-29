@@ -1,8 +1,11 @@
-// =============================================================================
-// NKContainers/Sequential/NkDoubleList.h
-// Liste doublement chaînée — conteneur séquentiel 100% indépendant de la STL.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkDoubleList.h
+// =============================================================================
+// Description :
+//   Liste doublement chaînée : conteneur séquentiel 100 % indépendant de la STL.
+//
+// Caractéristiques :
 //  - Réutilisation DIRECTE des macros NKCore/NKPlatform (ZÉRO duplication)
 //  - Gestion mémoire via NKMemory::NkAllocator pour flexibilité d'allocation
 //  - Itérateurs Bidirectional pour parcours avant/arrière O(1)
@@ -12,16 +15,16 @@
 //  - Une instruction par ligne pour lisibilité et maintenance
 //  - Compatibilité multiplateforme via NKPlatform
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Propriétaire - All Rights Reserved (see LICENSE)
-//
 // Historique des versions :
 //   v1.0.0 (2026-02-09) :
 //     - Implémentation initiale de NkDoubleList avec itérateurs Bidirectional
 //     - Support C++11 move semantics pour PushFront/PushBack/EmplaceFront/EmplaceBack
 //     - Méthodes Insert/Erase à position arbitraire en O(1)
 //     - Reverse() pour inversion in-place de la liste
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -2399,6 +2402,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

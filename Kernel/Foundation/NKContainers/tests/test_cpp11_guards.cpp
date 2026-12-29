@@ -1,4 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// test_cpp11_guards.cpp
+// =============================================================================
+// Description :
+//   Les témoins d'instanciation du code placé derrière les gardes NK_CPP11.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 // =============================================================================
 // test_cpp11_guards.cpp — TÉMOINS D'INSTANCIATION des gardes NK_CPP11.
 // -----------------------------------------------------------------------------
@@ -50,13 +61,17 @@ namespace {
 			bool alive = false;
 
 			NkMoveOnly() = default;
+
 			explicit NkMoveOnly(int32 v) : value(v), alive(true) {
 			}
+
 			NkMoveOnly(const NkMoveOnly &) = delete;
 			NkMoveOnly &operator=(const NkMoveOnly &) = delete;
+
 			NkMoveOnly(NkMoveOnly &&other) noexcept : value(other.value), alive(other.alive) {
 				other.alive = false; // la source est vidée : c'est OBSERVABLE
 			}
+
 			NkMoveOnly &operator=(NkMoveOnly &&other) noexcept {
 				value = other.value;
 				alive = other.alive;
@@ -70,8 +85,10 @@ namespace {
 	struct NkTracer {
 			int32 value = 0;
 			NkTracer() = default;
+
 			explicit NkTracer(int32 v) : value(v) {
 			}
+
 			bool operator==(const NkTracer &o) const {
 				return value == o.value;
 			}
@@ -159,6 +176,7 @@ TEST_CASE(NKCpp11Guards, PriorityQueueMovePush) {
 				return a.value < b.value;
 			}
 	};
+
 	NkPriorityQueue<NkMoveOnly, memory::NkAllocator, Cmp> pq;
 	pq.Push(NkMoveOnly(2));
 	pq.Emplace(8);

@@ -1,7 +1,18 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkBase64.cpp
+// =============================================================================
+// Description :
+//   L'encodage et le décodage en base 64 (RFC 4648).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 // -----------------------------------------------------------------------------
 // FICHIER: NKContainers/String/Encoding/NkBase64.cpp
 // DESCRIPTION: Base64 (RFC 4648) — implementation.
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 //
 // Le header declarait ces quatre fonctions depuis fevrier 2026 SANS aucune
 // implementation : personne ne les avait encore appelees, et une declaration
@@ -58,8 +69,8 @@ namespace nkentseu {
 					out.Reserve(((length + 2) / 3) * 4);
 					usize i = 0;
 					for (; i + 2 < length; i += 3) {
-						const uint32 v = (static_cast<uint32>(data[i]) << 16) | (static_cast<uint32>(data[i + 1]) << 8) |
-										 static_cast<uint32>(data[i + 2]);
+						const uint32 v = (static_cast<uint32>(data[i]) << 16) |
+										 (static_cast<uint32>(data[i + 1]) << 8) | static_cast<uint32>(data[i + 2]);
 						out += alphabet[(v >> 18) & 0x3F];
 						out += alphabet[(v >> 12) & 0x3F];
 						out += alphabet[(v >> 6) & 0x3F];

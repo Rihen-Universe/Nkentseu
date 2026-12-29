@@ -1,4 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkFunction.h
+// =============================================================================
+// Description :
+//   Le conteneur polymorphe d'objets appelables.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 /**
  * @file NkFunction.h
  * @description Conteneur polymorphe pour objets appelables — sans STL.
@@ -135,14 +146,16 @@ namespace nkentseu {
 					 * @fn Clone
 					 * @brief Clonage dans un allocateur donné
 					 * @param allocator L'allocateur où placer la copie.
-					 * @return Une copie de l'appelable, allouée dans allocator ; l'appelant la possède (à rendre par Destroy()).
+					 * @return Une copie de l'appelable, allouée dans allocator ; l'appelant la possède (à rendre par
+					 * Destroy()).
 					 */
 					virtual CallableBase *Clone(memory::NkAllocator *allocator) const = 0;
 
 					/**
 					 * @fn Destroy
 					 * @brief Destruction + désallocation
-					 * @param allocator L'allocateur qui a alloué cet appelable (celui passé à Clone() ou à la création).
+					 * @param allocator L'allocateur qui a alloué cet appelable (celui passé à Clone() ou à la
+					 * création).
 					 */
 					virtual void Destroy(memory::NkAllocator *allocator) = 0;
 			};
@@ -281,7 +294,8 @@ namespace nkentseu {
 			template <typename T> struct MultiMethodCallableImpl : CallableBase {
 					/**
 					 * @struct MethodEntry
-					 * @brief Une méthode rangée à son index : non const (method) ou const (const_method), selon is_const
+					 * @brief Une méthode rangée à son index : non const (method) ou const (const_method), selon
+					 * is_const
 					 */
 					struct MethodEntry {
 							R (T::*method)(Args...);
@@ -300,7 +314,8 @@ namespace nkentseu {
 
 					/**
 					 * @fn AddMethod
-					 * @brief Range la méthode non const @p meth à @p index ; le tableau grandit au besoin, une méthode nulle est ignorée
+					 * @brief Range la méthode non const @p meth à @p index ; le tableau grandit au besoin, une méthode
+					 * nulle est ignorée
 					 * @param meth Méthode membre non const
 					 * @param index Position dans le tableau
 					 */
@@ -314,7 +329,8 @@ namespace nkentseu {
 
 					/**
 					 * @fn AddConstMethod
-					 * @brief Range la méthode const @p meth à @p index ; le tableau grandit au besoin, une méthode nulle est ignorée
+					 * @brief Range la méthode const @p meth à @p index ; le tableau grandit au besoin, une méthode
+					 * nulle est ignorée
 					 * @param meth Méthode membre const
 					 * @param index Position dans le tableau
 					 */
@@ -328,7 +344,8 @@ namespace nkentseu {
 
 					/**
 					 * @fn ResizeMethods
-					 * @brief Agrandit le tableau à @p newSize entrées (nouvelles entrées vides) ; ne réduit jamais, et ne change rien si l'allocation échoue
+					 * @brief Agrandit le tableau à @p newSize entrées (nouvelles entrées vides) ; ne réduit jamais, et
+					 * ne change rien si l'allocation échoue
 					 * @param newSize Nombre d'entrées voulu
 					 */
 					void ResizeMethods(usize newSize) {

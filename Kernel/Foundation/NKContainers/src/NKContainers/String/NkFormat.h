@@ -1,3 +1,15 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkFormat.h
+// =============================================================================
+// Description :
+//   Le moteur de formatage des chaînes.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 // -----------------------------------------------------------------------------
 // FICHIER: Containers/NKString/NkFormat.h
 // DESCRIPTION: Moteur de formatage de chaînes unifié
@@ -13,7 +25,6 @@
 //              <cstring> ni <cmath> ici. Les sorties console (NkPrint...) sont
 //              dans NkPrint.h. Les facades C (NkSnprintf / NkVsnprintf) sont
 //              dans NKCore/Text/NkSnprintf.h.
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026
 // VERSION: 4.1.0
 // -----------------------------------------------------------------------------
@@ -99,7 +110,8 @@ namespace nkentseu {
 			 * @brief Applique largeur et alignement à une chaîne déjà formatée.
 			 * @param content Chaîne à ajuster
 			 * @param numeric Vrai si la valeur est numérique (gère le zéro-padding)
-			 * @return content complété jusqu'à la largeur demandée, selon l'alignement et le caractère de remplissage ; content tel quel sans largeur.
+			 * @return content complété jusqu'à la largeur demandée, selon l'alignement et le caractère de remplissage ;
+			 * content tel quel sans largeur.
 			 */
 			NkString ApplyWidth(const NkStringView &content, bool numeric = false) const;
 	};
@@ -113,7 +125,8 @@ namespace nkentseu {
 	/**
 	 * @fn NkFormat
 	 * @brief Formatage avec accolades {i:props}
-	 * @param fmt Le modèle : {} prend l'argument suivant, {i} l'argument d'indice i, et :props ajoute un format ({:props}, {i:props}) ; mélanger {} et {i} est refusé.
+	 * @param fmt Le modèle : {} prend l'argument suivant, {i} l'argument d'indice i, et :props ajoute un format
+	 * ({:props}, {i:props}) ; mélanger {} et {i} est refusé.
 	 * @param args Les valeurs à insérer ; chaque type doit avoir son NkFormatter.
 	 * @return Le texte formaté.
 	 */
@@ -159,13 +172,13 @@ namespace nkentseu {
 	 * @brief Formate dans un TABLEAU, et rend ce tableau. La capacite est DEDUITE du
 	 * type : impossible de se tromper de taille, la terminaison est garantie.
 	 * Remplace `snprintf(buf, sizeof(buf), fmt, ...)`.
-	 * @param buf Le tableau de N caractères qui reçoit le texte, tronqué à N - 1 caractères et toujours terminé par '\0'.
+	 * @param buf Le tableau de N caractères qui reçoit le texte, tronqué à N - 1 caractères et toujours terminé par
+	 * '\0'.
 	 * @param fmt Le modèle à la manière de printf, comme pour NkPrintf().
 	 * @param args Les valeurs à insérer.
 	 * @return buf lui-même.
 	 */
-	template <usize N, typename... Args>
-	const char *NkSPrintf(char (&buf)[N], NkStringView fmt, const Args &...args) {
+	template <usize N, typename... Args> const char *NkSPrintf(char (&buf)[N], NkStringView fmt, const Args &...args) {
 		const NkString out = NkPrintf(fmt, args...);
 		usize n = out.Size();
 		if (n > N - 1u)
@@ -186,8 +199,7 @@ namespace nkentseu {
 	 * @param args Les valeurs à insérer.
 	 * @return buf lui-même.
 	 */
-	template <typename... Args>
-	const char *NkSPrintfN(char *buf, usize cap, NkStringView fmt, const Args &...args) {
+	template <typename... Args> const char *NkSPrintfN(char *buf, usize cap, NkStringView fmt, const Args &...args) {
 		if (!buf || cap == 0u)
 			return buf;
 		const NkString out = NkPrintf(fmt, args...);
@@ -476,7 +488,10 @@ namespace nkentseu {
 			const char *s = spec.Data();
 			const char *end = s + spec.Size();
 
-			auto IsAlign = [](char c) { return c == '<' || c == '>' || c == '^' || c == '='; };
+			auto IsAlign = [](char c) {
+				// Vrai si le caractère est un signe d'alignement.
+				return c == '<' || c == '>' || c == '^' || c == '=';
+			};
 
 			// [[fill]align]
 			if (s + 1 < end && IsAlign(s[1])) {
@@ -612,7 +627,8 @@ namespace nkentseu {
 		//   template <typename T, typename = void> struct NkHasFormatter : std::false_type {};
 		//   template <typename T>
 		//   struct NkHasFormatter<T, std::void_t<decltype(NkFormatter<T>::Convert(std::declval<const T &>(),
-		//                                                                         std::declval<const NkFormatProps &>()))>>
+		//                                                                         std::declval<const NkFormatProps
+		//                                                                         &>()))>>
 		//       : std::true_type {};
 		template <typename T, typename = void> struct NkHasFormatter : traits::NkFalseType {};
 
@@ -639,7 +655,8 @@ namespace nkentseu {
 
 				template <typename T> static NkAnyArg Make(const T &val) {
 					NkAnyArg a;
-					a.ptr = static_cast<const void *>(__builtin_addressof(val)); // pas <memory> : zero-STL, et clang/gcc/MSVC le connaissent
+					a.ptr = static_cast<const void *>(
+						__builtin_addressof(val)); // pas <memory> : zero-STL, et clang/gcc/MSVC le connaissent
 					a.fn = [](const void *p, const NkFormatProps &props) -> NkString {
 						return NkFmtDispatch(*static_cast<const T *>(p), props);
 					};
@@ -687,8 +704,8 @@ namespace nkentseu {
 
 			const char *s = fmt.Data();
 			const char *end = s + fmt.Size();
-			int nextAuto = 0;		 // index du prochain « {} »
-			bool sawAuto = false;		 // un « {} » a deja ete lu
+			int nextAuto = 0;		  // index du prochain « {} »
+			bool sawAuto = false;	  // un « {} » a deja ete lu
 			bool sawExplicit = false; // un « {N} » a deja ete lu
 
 			while (s < end) {
@@ -1102,5 +1119,6 @@ namespace nkentseu {
 #endif // NK_FORMAT_NKFORMAT_H_INCLUDED
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

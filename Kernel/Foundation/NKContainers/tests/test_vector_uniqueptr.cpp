@@ -1,4 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// test_vector_uniqueptr.cpp
+// =============================================================================
+// Description :
+//   Les essais d'un NkVector de NkUniquePtr recevant un type dérivé.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 // =============================================================================
 // test_vector_uniqueptr.cpp
 //
@@ -26,6 +37,7 @@ namespace {
 			virtual ~Base() = default;
 			int value = 9;
 	};
+
 	struct Derived : Base {
 			~Derived() override {
 				++gDestroyed;

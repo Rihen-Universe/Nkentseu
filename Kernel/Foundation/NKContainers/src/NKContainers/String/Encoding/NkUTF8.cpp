@@ -1,10 +1,16 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Core\NKCore\src\NKCore\String\Encoding\NkUTF8.cpp
-// DESCRIPTION: Implémentation des fonctions d'encodage/décodage UTF-8
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-02-07
-// VERSION: 1.0.0
-// -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkUTF8.cpp
+// =============================================================================
+// Description :
+//   Implémentation des fonctions d'encodage/décodage UTF-8.
+//
+// Date     : 2026-02-07
+// Version  : 1.0.0
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 // -------------------------------------------------------------------------
 // Inclusions locales
@@ -349,7 +355,8 @@ namespace nkentseu {
 				}
 
 				// Détermination du statut final
-				return (bytesRead < srcLen) ? NkConversionResult::NK_ConversionResult_Source_Exhausted : NkConversionResult::NK_ConversionResult_Success;
+				return (bytesRead < srcLen) ? NkConversionResult::NK_ConversionResult_Source_Exhausted
+											: NkConversionResult::NK_ConversionResult_Success;
 			}
 
 			NkConversionResult NkToUTF32(const char *src, usize srcLen, uint32 *dst, usize dstLen, usize &bytesRead,
@@ -380,7 +387,8 @@ namespace nkentseu {
 				}
 
 				// Statut final
-				return (bytesRead < srcLen) ? NkConversionResult::NK_ConversionResult_Source_Exhausted : NkConversionResult::NK_ConversionResult_Success;
+				return (bytesRead < srcLen) ? NkConversionResult::NK_ConversionResult_Source_Exhausted
+											: NkConversionResult::NK_ConversionResult_Success;
 			}
 
 			// =====================================================================
@@ -431,7 +439,8 @@ namespace nkentseu {
 				}
 
 				// Statut final
-				return (charsRead < srcLen) ? NkConversionResult::NK_ConversionResult_Source_Exhausted : NkConversionResult::NK_ConversionResult_Success;
+				return (charsRead < srcLen) ? NkConversionResult::NK_ConversionResult_Source_Exhausted
+											: NkConversionResult::NK_ConversionResult_Success;
 			}
 
 			NkConversionResult NkFromUTF32(const uint32 *src, usize srcLen, char *dst, usize dstLen, usize &charsRead,
@@ -469,7 +478,8 @@ namespace nkentseu {
 				}
 
 				// Statut final
-				return (charsRead < srcLen) ? NkConversionResult::NK_ConversionResult_Source_Exhausted : NkConversionResult::NK_ConversionResult_Success;
+				return (charsRead < srcLen) ? NkConversionResult::NK_ConversionResult_Source_Exhausted
+											: NkConversionResult::NK_ConversionResult_Success;
 			}
 
 		} // namespace utf8

@@ -1,10 +1,17 @@
-// -----------------------------------------------------------------------------
-// FICHIER: NKContainers\Containers\Associative\NkHashMap.h
-// DESCRIPTION: Table de hachage - Conteneur associatif non-ordonné
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-02-09
-// VERSION: 1.0.0
-// -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkHashMap.h
+// =============================================================================
+// Description :
+//   Table de hachage : conteneur associatif non ordonné.
+//
+// Date : 2026-02-09
+// Version : 1.0.0
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 /**
  * @file NkHashMap.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -1286,8 +1293,7 @@ namespace nkentseu {
 					node = node->Next;
 				}
 				Node *newNode = static_cast<Node *>(mAllocator->Allocate(sizeof(Node)));
-				new (newNode)
-					Node(hash, key, mBuckets[idx], NkPiecewiseTag{}, traits::NkForward<Args>(args)...);
+				new (newNode) Node(hash, key, mBuckets[idx], NkPiecewiseTag{}, traits::NkForward<Args>(args)...);
 				mBuckets[idx] = newNode;
 				++mSize;
 				CheckLoadFactor();
@@ -1817,8 +1823,8 @@ namespace nkentseu {
  */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 //
 // Généré par Rihen le 2026-02-05 22:26:13
 // Dernière modification : 2026-04-26 (restructuration et documentation)

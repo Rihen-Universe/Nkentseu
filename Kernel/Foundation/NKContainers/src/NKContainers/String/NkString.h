@@ -1,10 +1,17 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Core\NKCore\src\NKCore\String\NkString.h
-// DESCRIPTION: Classe de chaîne dynamique avec Small String Optimization (SSO)
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-02-07
-// VERSION: 1.0.0
-// -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkString.h
+// =============================================================================
+// Description :
+//   Classe de chaîne dynamique avec optimisation des petites chaînes (SSO).
+//
+// Date : 2026-02-07
+// Version : 1.0.0
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 #pragma once
 

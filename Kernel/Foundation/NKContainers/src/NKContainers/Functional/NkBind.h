@@ -1,8 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkBind.h
+// =============================================================================
+// Description :
+//   L'application partielle (NkBind) : un appelable dont les premiers arguments sont liés d'avance.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 /**
  * @file NkBind.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Application partielle (NkBind) : un callable dont les premiers arguments sont liés d'avance, et NkIndexSequence.
+ * @brief Application partielle (NkBind) : un callable dont les premiers arguments sont liés d'avance, et
+ * NkIndexSequence.
  */
 #pragma once
 
@@ -310,7 +322,10 @@ namespace nkentseu {
 	 */
 	template <typename T, typename R, typename... MethodArgs, typename... BoundArgs>
 	auto NkBind(T *obj, R (T::*method)(MethodArgs...), BoundArgs &&...boundArgs) {
-		auto wrapper = [obj, method](MethodArgs... args) -> R { return (obj->*method)(args...); };
+		auto wrapper = [obj, method](MethodArgs... args) -> R {
+			// Appelle la méthode sur l'objet lié.
+			return (obj->*method)(args...);
+		};
 		using WrapperT = decltype(wrapper);
 		using BoundTuple = NkTuple<traits::NkDecay_t<BoundArgs>...>;
 		return NkBoundCallable<WrapperT, BoundTuple>(traits::NkMove(wrapper),
@@ -344,7 +359,10 @@ namespace nkentseu {
 	 */
 	template <typename T, typename R, typename... MethodArgs, typename... BoundArgs>
 	auto NkBind(T *obj, R (T::*method)(MethodArgs...) const, BoundArgs &&...boundArgs) {
-		auto wrapper = [obj, method](MethodArgs... args) -> R { return (obj->*method)(args...); };
+		auto wrapper = [obj, method](MethodArgs... args) -> R {
+			// Appelle la méthode sur l'objet lié.
+			return (obj->*method)(args...);
+		};
 		using WrapperT = decltype(wrapper);
 		using BoundTuple = NkTuple<traits::NkDecay_t<BoundArgs>...>;
 		return NkBoundCallable<WrapperT, BoundTuple>(traits::NkMove(wrapper),
@@ -376,8 +394,10 @@ namespace nkentseu {
 	 *   fn(42);  // → 42
 	 */
 	template <typename T, typename R, typename... MethodArgs> auto NkBind0(T *obj, R (T::*method)(MethodArgs...)) {
-		return
-			[obj, method](MethodArgs... args) -> R { return (obj->*method)(traits::NkForward<MethodArgs>(args)...); };
+		return [obj, method](MethodArgs... args) -> R {
+			// Transmet les arguments à la méthode.
+			return (obj->*method)(traits::NkForward<MethodArgs>(args)...);
+		};
 	}
 
 	/**
@@ -390,8 +410,10 @@ namespace nkentseu {
 	 */
 	template <typename T, typename R, typename... MethodArgs>
 	auto NkBind0(T *obj, R (T::*method)(MethodArgs...) const) {
-		return
-			[obj, method](MethodArgs... args) -> R { return (obj->*method)(traits::NkForward<MethodArgs>(args)...); };
+		return [obj, method](MethodArgs... args) -> R {
+			// Transmet les arguments à la méthode.
+			return (obj->*method)(traits::NkForward<MethodArgs>(args)...);
+		};
 	}
 
 	// =====================================================================
@@ -495,7 +517,10 @@ namespace nkentseu {
 	 */
 	template <typename T> NkFunction<void(void *)> NkBindThreadFuncNoArg(T *obj, void (T::*method)()) {
 		// Lambda capturant obj et method — ignore le void* du thread
-		return NkFunction<void(void *)>([obj, method](void * /*userData*/) { (obj->*method)(); });
+		return NkFunction<void(void *)>([obj, method](void * /*userData*/) {
+			// Les données d'utilisateur sont ignorées.
+			(obj->*method)();
+		});
 	}
 
 	/**
@@ -508,7 +533,10 @@ namespace nkentseu {
 	 * @return       NkFunction<void(void*)> ignorant le void* à l'appel
 	 */
 	template <typename T> NkFunction<void(void *)> NkBindThreadFuncNoArg(T *obj, void (T::*method)() const) {
-		return NkFunction<void(void *)>([obj, method](void * /*userData*/) { (obj->*method)(); });
+		return NkFunction<void(void *)>([obj, method](void * /*userData*/) {
+			// Les données d'utilisateur sont ignorées.
+			(obj->*method)();
+		});
 	}
 
 	// Ancienne version, gardée pour mémoire (déplacée au-dessus de la doc le 24/12, pour que la doc
@@ -535,7 +563,10 @@ namespace nkentseu {
 	inline NkFunction<void(void *)> NkBindThreadFunc(void (*func)(void *)) {
 		// Wrap explicite en lambda : évite le constructeur NkFunction(T* obj)
 		// qui pourrait matcher void(*)(void*) comme T = void(void*)
-		return NkFunction<void(void *)>([func](void *userData) { func(userData); });
+		return NkFunction<void(void *)>([func](void *userData) {
+			// Transmet les données d'utilisateur à la fonction.
+			func(userData);
+		});
 	}
 
 	// =====================================================================

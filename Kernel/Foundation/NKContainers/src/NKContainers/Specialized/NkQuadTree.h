@@ -1,7 +1,18 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkQuadTree.h
+// =============================================================================
+// Description :
+//   Le quadtree, pour le découpage de l'espace en 2D.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 // -----------------------------------------------------------------------------
 // FICHIER: NKContainers\Containers\Specialized\NkQuadTree.h
 // DESCRIPTION: QuadTree pour le partitionnement spatial 2D
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-02-09
 // VERSION: 1.0.0
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
@@ -921,8 +932,8 @@ namespace nkentseu {
  */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 //
 // Généré par Rihen le 2026-02-05 22:26:13
 // Dernière modification : 2026-04-26 (restructuration et documentation complète)

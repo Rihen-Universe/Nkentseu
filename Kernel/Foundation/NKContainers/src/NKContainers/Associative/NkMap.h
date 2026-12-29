@@ -1,10 +1,17 @@
-// -----------------------------------------------------------------------------
-// FICHIER: NKContainers\Containers\Associative\NkMap.h
-// DESCRIPTION: Map ordonné - Paires clé-valeur via arbre Rouge-Noir
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-02-09
-// VERSION: 1.0.0
-// -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkMap.h
+// =============================================================================
+// Description :
+//   Map ordonné - Paires clé-valeur via arbre Rouge-Noir.
+//
+// Date     : 2026-02-09
+// Version  : 1.0.0
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 /**
  * @file NkMap.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -204,8 +211,8 @@ namespace nkentseu {
 					 */
 					template <typename... Args>
 					Node(const Key &key, Node *parent, NkPiecewiseTag, Args &&...args)
-						: Data(NkPiecewiseTag{}, key, traits::NkForward<Args>(args)...), Left(nullptr),
-						  Right(nullptr), Parent(parent), NodeColor(NK_Color_Red) {
+						: Data(NkPiecewiseTag{}, key, traits::NkForward<Args>(args)...), Left(nullptr), Right(nullptr),
+						  Parent(parent), NodeColor(NK_Color_Red) {
 					}
 			};
 
@@ -1584,8 +1591,8 @@ namespace nkentseu {
  */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 //
 // Généré par Rihen le 2026-02-05 22:26:13
 // Dernière modification : 2026-04-26 (restructuration et documentation)

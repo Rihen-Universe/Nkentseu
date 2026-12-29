@@ -1,8 +1,11 @@
-// =============================================================================
-// NKContainers/NkIterator.h
-// Itérateurs génériques pour le framework NKContainers - sans dépendance STL.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkIterator.h
+// =============================================================================
+// Description :
+//   Itérateurs génériques pour le framework NKContainers - sans dépendance STL.
+//
+// Caractéristiques :
 //  - Réutilisation DIRECTE des macros NKPlatform/NKCore (ZÉRO duplication)
 //  - Tags d'itérateurs hiérarchiques (Input → Output → Forward → Bidirectional → RandomAccess)
 //  - Templates NkIterator/NkConstIterator avec SFINAE pour opérations conditionnelles
@@ -11,9 +14,9 @@
 //  - Fonctions utilitaires : GetBegin/End, NkForeach, NkAdvance, NkDistance, etc.
 //  - Compatibilité multiplateforme via NKPlatform
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -117,10 +120,10 @@ namespace nkentseu {
 	 * @endcode
 	 */
 	template <typename Iterator> struct NKENTSEU_CONTAINERS_CLASS_EXPORT NkIteratorTraits {
-			using ValueType = typename Iterator::ValueType; ///< Type des éléments parcourus
-			using Pointer = typename Iterator::Pointer; ///< Pointeur vers un élément
-			using Reference = typename Iterator::Reference; ///< Référence vers un élément
-			using DifferenceType = typename Iterator::DifferenceType; ///< Type de la distance entre deux itérateurs
+			using ValueType = typename Iterator::ValueType;				  ///< Type des éléments parcourus
+			using Pointer = typename Iterator::Pointer;					  ///< Pointeur vers un élément
+			using Reference = typename Iterator::Reference;				  ///< Référence vers un élément
+			using DifferenceType = typename Iterator::DifferenceType;	  ///< Type de la distance entre deux itérateurs
 			using IteratorCategory = typename Iterator::IteratorCategory; ///< Étiquette de catégorie de l'itérateur
 	};
 
@@ -171,11 +174,11 @@ namespace nkentseu {
 	class NKENTSEU_CONTAINERS_CLASS_EXPORT NkIterator {
 		public:
 			// Types associés
-			using ValueType = T; ///< Type des éléments parcourus
-			using Pointer = T *; ///< Pointeur vers un élément
-			using Reference = T &; ///< Référence vers un élément
+			using ValueType = T;					  ///< Type des éléments parcourus
+			using Pointer = T *;					  ///< Pointeur vers un élément
+			using Reference = T &;					  ///< Référence vers un élément
 			using DifferenceType = nkentseu::ptrdiff; ///< Type de la distance entre deux itérateurs
-			using IteratorCategory = Category; ///< Étiquette de catégorie de l'itérateur
+			using IteratorCategory = Category;		  ///< Étiquette de catégorie de l'itérateur
 
 			// -----------------------------------------------------------------
 			// Constructeurs
@@ -446,11 +449,11 @@ namespace nkentseu {
 	template <typename T, typename Category = NkRandomAccessIteratorTag>
 	class NKENTSEU_CONTAINERS_CLASS_EXPORT NkConstIterator {
 		public:
-			using ValueType = T; ///< Type des éléments parcourus
-			using Pointer = const T *; ///< Pointeur vers un élément
-			using Reference = const T &; ///< Référence vers un élément
+			using ValueType = T;					  ///< Type des éléments parcourus
+			using Pointer = const T *;				  ///< Pointeur vers un élément
+			using Reference = const T &;			  ///< Référence vers un élément
 			using DifferenceType = nkentseu::ptrdiff; ///< Type de la distance entre deux itérateurs
-			using IteratorCategory = Category; ///< Étiquette de catégorie de l'itérateur
+			using IteratorCategory = Category;		  ///< Étiquette de catégorie de l'itérateur
 
 			// Constructeurs
 			NKENTSEU_CONTAINERS_API_FORCE_INLINE
@@ -715,7 +718,8 @@ namespace nkentseu {
 
 			/**
 			 * @fn operator!=
-			 * @brief Vrai si les deux itérateurs désignent des positions différentes (comparaison avec un NkIterator mutable)
+			 * @brief Vrai si les deux itérateurs désignent des positions différentes (comparaison avec un NkIterator
+			 * mutable)
 			 * @param other Itérateur mutable comparé
 			 * @return Vrai si les deux itérateurs désignent des positions différentes.
 			 */
@@ -769,11 +773,11 @@ namespace nkentseu {
 	 */
 	template <typename Iterator> class NKENTSEU_CONTAINERS_CLASS_EXPORT NkReverseIterator {
 		public:
-			using Traits = NkIteratorTraits<Iterator>; ///< Traits de l'itérateur sous-jacent
-			using ValueType = typename Traits::ValueType; ///< Type des éléments parcourus
-			using Pointer = typename Traits::Pointer; ///< Pointeur vers un élément
-			using Reference = typename Traits::Reference; ///< Référence vers un élément
-			using DifferenceType = typename Traits::DifferenceType; ///< Type de la distance entre deux itérateurs
+			using Traits = NkIteratorTraits<Iterator>;					///< Traits de l'itérateur sous-jacent
+			using ValueType = typename Traits::ValueType;				///< Type des éléments parcourus
+			using Pointer = typename Traits::Pointer;					///< Pointeur vers un élément
+			using Reference = typename Traits::Reference;				///< Référence vers un élément
+			using DifferenceType = typename Traits::DifferenceType;		///< Type de la distance entre deux itérateurs
 			using IteratorCategory = typename Traits::IteratorCategory; ///< Étiquette de catégorie de l'itérateur
 
 			NKENTSEU_CONTAINERS_API_FORCE_INLINE
@@ -1515,6 +1519,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

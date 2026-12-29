@@ -1,11 +1,17 @@
-// -----------------------------------------------------------------------------
-// FICHIER: NKContainers/String/NkStringHash.cpp
-// DESCRIPTION: Implémentation des fonctions de hachage pour les chaînes de caractères
-//              Ce module fournit les définitions des algorithmes déclarés dans NkStringHash.h
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-02-07
-// VERSION: 1.0.0
-// -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkStringHash.cpp
+// =============================================================================
+// Description :
+//   Implémentation des fonctions de hachage pour les chaînes de caractères.
+//   Ce module fournit les définitions des algorithmes déclarés dans NkStringHash.h.
+//
+// Date     : 2026-02-07
+// Version  : 1.0.0
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 #include "NkStringHash.h"
 #include "NKCore/Text/NkSnprintf.h"
@@ -1411,7 +1417,7 @@ namespace nkentseu {
 		NkString NkHashToHex128(const uint64 hash[2]) NKENTSEU_NOEXCEPT {
 			char buffer[33];
 			nkentseu::NkSnprintf(buffer, sizeof(buffer), "%016llX%016llX", static_cast<unsigned long long>(hash[0]),
-					 static_cast<unsigned long long>(hash[1]));
+								 static_cast<unsigned long long>(hash[1]));
 			return NkString(buffer);
 		}
 
@@ -1572,8 +1578,8 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. Tous droits réservés.
-// Licence Propriétaire - Utilisation et modification autorisées
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 //
 // Généré par Rihen le 2026-02-05 22:26:13
 // Date de création : 2026-02-05 22:26:13

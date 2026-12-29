@@ -1,10 +1,16 @@
-// -----------------------------------------------------------------------------
-// FICHIER: NKContainers\Containers\Associative\NkUnorderedMap.h
-// DESCRIPTION: Table de hachage non-ordonnée - Paires clé-valeur via chaînage
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-02-09
-// VERSION: 1.0.0
-// -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkUnorderedMap.h
+// =============================================================================
+// Description :
+//   Table de hachage non-ordonnée - Paires clé-valeur via chaînage.
+//
+// Date     : 2026-02-09
+// Version  : 1.0.0
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 #pragma once
 
@@ -99,8 +105,7 @@ namespace nkentseu {
 			 * que font NkString et les conteneurs contigus, et l'on hache alors
 			 * Size() elements de Data().
 			 */
-			template <typename K>
-			static auto HashOf(const K &key, int) -> decltype(key.Data(), key.Size(), usize()) {
+			template <typename K> static auto HashOf(const K &key, int) -> decltype(key.Data(), key.Size(), usize()) {
 				const auto *elements = key.Data();
 				if (elements == nullptr)
 					return static_cast<usize>(1469598103934665603ull);
@@ -781,8 +786,7 @@ namespace nkentseu {
 					node = node->Next;
 				}
 				Node *newNode = static_cast<Node *>(mAllocator->Allocate(sizeof(Node), alignof(Node)));
-				new (newNode)
-					Node(hash, key, mBuckets[idx], NkPiecewiseTag{}, traits::NkForward<Args>(args)...);
+				new (newNode) Node(hash, key, mBuckets[idx], NkPiecewiseTag{}, traits::NkForward<Args>(args)...);
 				mBuckets[idx] = newNode;
 				++mSize;
 				CheckLoadFactor();
@@ -1584,8 +1588,8 @@ namespace nkentseu {
  */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 //
 // Généré par Rihen le 2026-02-05 22:26:13
 // Dernière modification : 2026-04-26 (restructuration et documentation)

@@ -1,8 +1,11 @@
-// =============================================================================
-// NKContainers/Sequential/NkDeque.h
-// File d'attente double (double-ended queue) — implémentation par chunks.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkDeque.h
+// =============================================================================
+// Description :
+//   File d'attente double (double-ended queue), implémentée par blocs.
+//
+// Caractéristiques :
 //  - Réutilisation DIRECTE des macros NKCore/NKPlatform (ZÉRO duplication)
 //  - Gestion mémoire via NKMemory::NkAllocator pour flexibilité d'allocation
 //  - Implémentation par chunks : tableau de pointeurs vers blocs de données
@@ -12,16 +15,16 @@
 //  - Une instruction par ligne pour lisibilité et maintenance
 //  - Compatibilité multiplateforme via NKPlatform
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Propriétaire - All Rights Reserved (see LICENSE)
-//
 // Historique des versions :
 //   v1.0.0 (2026-02-09) :
 //     - Implémentation initiale de NkDeque avec chunks de taille fixe
 //     - Support C++11 move semantics pour constructeur/opérateur d'affectation
 //     - Itérateurs RandomAccess complets avec arithmétique complète
 //     - Gestion mémoire chunk-based avec allocation dynamique du tableau de chunks
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -2120,6 +2123,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

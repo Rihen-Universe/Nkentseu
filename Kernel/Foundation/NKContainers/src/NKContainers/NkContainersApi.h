@@ -1,3 +1,15 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkContainersApi.h
+// =============================================================================
+// Description :
+//   Les macros du mode de compilation de NKContainers.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 // =============================================================================
 // NKContainers/NkContainersApi.h
 // Gestion de la visibilité des symboles et de l'API publique du module NKContainers.
@@ -10,7 +22,7 @@
 //  - Compatibilité multiplateforme et multi-compilateur via NKPlatform
 //  - Aucune redéfinition de deprecated, alignement, pragma, etc.
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -374,7 +386,8 @@ namespace nkentseu {
 
 		/**
 		 * @struct NkContainerCategory
-		 * @brief Catégorie d'un conteneur : NkSequentialContainerTag, NkAssociativeContainerTag, ou void si T n'en est pas un
+		 * @brief Catégorie d'un conteneur : NkSequentialContainerTag, NkAssociativeContainerTag, ou void si T n'en est
+		 * pas un
 		 */
 		template <typename T, typename = void> struct NkContainerCategory {
 				using type = void; ///< Pas un conteneur reconnu
@@ -724,6 +737,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

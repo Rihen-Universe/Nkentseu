@@ -1,17 +1,20 @@
-// =============================================================================
-// NKContainers/NkCompat.h
-// Couche de compatibilité et macros utilitaires pour le module NKContainers.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkCompat.h
+// =============================================================================
+// Description :
+//   Couche de compatibilité et macros utilitaires pour le module NKContainers.
+//
+// Caractéristiques :
 //  - Réutilisation DIRECTE des macros de NKPlatform (ZÉRO duplication)
 //  - Détection automatique des standards C++ via NKPlatform
 //  - Macros de compatibilité uniquement si NON définies par NKPlatform
 //  - Préfixe cohérent NKENTSEU_CONTAINERS_* pour les ajouts spécifiques
 //  - Undef proactif des macros génériques potentiellement conflictuelles
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -409,10 +412,10 @@
 	Ancien code (déprécié)          | Nouveau code (recommandé)
 	--------------------------------|----------------------------------
 	NK_CPP11                        | (VIVANTE, ne pas migrer — définie depuis
-	                                |  le 2026-08-17, dérivée de
-	                                |  NKENTSEU_HAS_CPP11, NkCompilerDetect.h.
-	                                |  L'ancienne cible NKENTSEU_CXX11_OR_LATER
-	                                |  n'a JAMAIS existé nulle part.)
+									|  le 2026-08-17, dérivée de
+									|  NKENTSEU_HAS_CPP11, NkCompilerDetect.h.
+									|  L'ancienne cible NKENTSEU_CXX11_OR_LATER
+									|  n'a JAMAIS existé nulle part.)
 	NK_CONSTEXPR                    | NKENTSEU_CONTAINERS_CONSTEXPR
 	NK_NOEXCEPT                     | NKENTSEU_CONTAINERS_NOEXCEPT
 	NK_ASSERT(expr)                 | NKENTSEU_CONTAINERS_ASSERT(expr)
@@ -426,6 +429,6 @@
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

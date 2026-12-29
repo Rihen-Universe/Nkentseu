@@ -1,7 +1,18 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkUTF16.cpp
+// =============================================================================
+// Description :
+//   L'encodage et le décodage UTF-16.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 // -----------------------------------------------------------------------------
 // FICHIER: Core\NKCore\src\NKCore\String\Encoding\NkUTF16.cpp
 // DESCRIPTION: Implémentation des fonctions d'encodage/décodage UTF-16
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-02-07
 // VERSION: 1.0.0
 // -----------------------------------------------------------------------------
@@ -305,7 +316,8 @@ namespace nkentseu {
 				}
 
 				// Statut final
-				return (charsRead < srcLen) ? NkConversionResult::NK_ConversionResult_Source_Exhausted : NkConversionResult::NK_ConversionResult_Success;
+				return (charsRead < srcLen) ? NkConversionResult::NK_ConversionResult_Source_Exhausted
+											: NkConversionResult::NK_ConversionResult_Success;
 			}
 
 			NkConversionResult NkToUTF32(const uint16 *src, usize srcLen, uint32 *dst, usize dstLen, usize &charsRead,
@@ -336,7 +348,8 @@ namespace nkentseu {
 				}
 
 				// Statut final
-				return (charsRead < srcLen) ? NkConversionResult::NK_ConversionResult_Source_Exhausted : NkConversionResult::NK_ConversionResult_Success;
+				return (charsRead < srcLen) ? NkConversionResult::NK_ConversionResult_Source_Exhausted
+											: NkConversionResult::NK_ConversionResult_Success;
 			}
 
 		} // namespace utf16

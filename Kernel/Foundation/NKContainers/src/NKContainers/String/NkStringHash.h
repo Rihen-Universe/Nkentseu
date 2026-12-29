@@ -1,10 +1,21 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkStringHash.h
+// =============================================================================
+// Description :
+//   Les fonctions de hachage des chaînes de caractères.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 // -----------------------------------------------------------------------------
 // FICHIER: NKContainers/String/NkStringHash.h
 // DESCRIPTION: Déclaration des fonctions de hachage pour les chaînes de caractères
 //              Ce module fournit une collection d'algorithmes de hachage optimisés
 //              pour différents cas d'usage : tables de hachage, empreintes rapides,
 //              hachage sensible à la casse, et hachage à la compilation.
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-02-07
 // VERSION: 1.0.0
 // -----------------------------------------------------------------------------
@@ -1088,8 +1099,8 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. Tous droits réservés.
-// Licence Propriétaire - Utilisation et modification autorisées
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 //
 // Généré par Rihen le 2026-02-05 22:26:13
 // Date de création : 2026-02-05 22:26:13

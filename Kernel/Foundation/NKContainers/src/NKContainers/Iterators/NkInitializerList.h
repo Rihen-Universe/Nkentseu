@@ -1,3 +1,15 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkInitializerList.h
+// =============================================================================
+// Description :
+//   La vue en lecture seule d'une suite contiguë d'éléments.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 // =============================================================================
 // NKContainers/NkInitializerList.h
 // Liste d'initialisation légère, compatible STL, sans dépendance à std::initializer_list
@@ -11,7 +23,7 @@
 //  - Interopérabilité STL : constructeur/assignation depuis std::initializer_list<T>
 //  - constexpr-friendly : toutes les méthodes sont constexpr pour évaluation compile-time
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -329,7 +341,8 @@ namespace nkentseu {
 			 * @fn operator!=
 			 * @brief Non-égalité : inverse de operator==
 			 * @param other La liste à comparer.
-			 * @return Vrai si les tailles diffèrent ou si un élément diffère (inverse de operator==, qui compare élément par élément).
+			 * @return Vrai si les tailles diffèrent ou si un élément diffère (inverse de operator==, qui compare
+			 * élément par élément).
 			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE constexpr bool
 			operator!=(const NkInitializerList &other) const noexcept {
@@ -607,6 +620,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

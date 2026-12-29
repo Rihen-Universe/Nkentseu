@@ -1,3 +1,15 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// test_format_libc.cpp
+// =============================================================================
+// Description :
+//   Le banc différentiel de NkSnprintf contre la référence, octet pour octet.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 // =============================================================================
 // NKContainers/tests/test_format_libc.cpp
 // BANC DIFFERENTIEL : NkSnprintf (sans libc) contre snprintf (libc), octet
@@ -24,7 +36,6 @@
 //    1,5 -> 2, 2,5 -> 2.
 // Zero difference = vert ; toute difference est imprimee avec la valeur en hex.
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE : 2026-09-04
 // LICENCE : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -51,7 +62,10 @@ namespace {
 	// ── Generateur deterministe (splitmix64, Steele/Lea/Flood 2014) ──────────
 	struct Rng {
 			uint64 state;
-			explicit Rng(uint64 seed) : state(seed) {}
+
+			explicit Rng(uint64 seed) : state(seed) {
+			}
+
 			uint64 Next() {
 				uint64 z = (state += 0x9E3779B97F4A7C15ull);
 				z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
@@ -68,6 +82,7 @@ namespace {
 			dst[i] = src[i];
 		return d;
 	}
+
 	uint64 ToBits(double d) {
 		uint64 u;
 		unsigned char *dst = reinterpret_cast<unsigned char *>(&u);
@@ -295,9 +310,26 @@ TEST_CASE(NkFormatLibc, IntegersAgainstLibc) {
 	}
 
 	// 3) vingt sentinelles x la matrice entiere
-	const long long sentinels[] = {0, 1, -1, 7, -7, 255, -255, 256, 65535, -65536, 2147483647LL, -2147483647LL - 1,
-								   4294967295LL, 9223372036854775807LL, (-9223372036854775807LL - 1), 1000000000000000000LL,
-								   123456789LL, -987654321LL, 4096LL, 1LL << 40};
+	const long long sentinels[] = {0,
+								   1,
+								   -1,
+								   7,
+								   -7,
+								   255,
+								   -255,
+								   256,
+								   65535,
+								   -65536,
+								   2147483647LL,
+								   -2147483647LL - 1,
+								   4294967295LL,
+								   9223372036854775807LL,
+								   (-9223372036854775807LL - 1),
+								   1000000000000000000LL,
+								   123456789LL,
+								   -987654321LL,
+								   4096LL,
+								   1LL << 40};
 	for (unsigned s = 0u; s < 20u; ++s)
 		for (unsigned i = 0u; i < kIntSpecCount; ++i) {
 			IntSpecAt(i, spec);
@@ -308,12 +340,12 @@ TEST_CASE(NkFormatLibc, IntegersAgainstLibc) {
 	{
 		char ref[kBuf], got[kBuf];
 		int rr, gr;
-		rr = std::snprintf(ref, sizeof(ref), "%hhd %hd %d %ld %lld %zu %td %jd %hhu %hu %u %lu %llu", 300, 70000, -5, -6L,
-						   -7LL, static_cast<usize>(42), static_cast<isize>(-3), static_cast<long long>(9), 300u, 70000u, 5u,
-						   6ul, 7ull);
-		gr = NkSnprintf(got, sizeof(got), "%hhd %hd %d %ld %lld %zu %td %jd %hhu %hu %u %lu %llu", 300, 70000, -5, -6L, -7LL,
-						static_cast<usize>(42), static_cast<isize>(-3), static_cast<long long>(9), 300u, 70000u, 5u, 6ul,
-						7ull);
+		rr = std::snprintf(ref, sizeof(ref), "%hhd %hd %d %ld %lld %zu %td %jd %hhu %hu %u %lu %llu", 300, 70000, -5,
+						   -6L, -7LL, static_cast<usize>(42), static_cast<isize>(-3), static_cast<long long>(9), 300u,
+						   70000u, 5u, 6ul, 7ull);
+		gr = NkSnprintf(got, sizeof(got), "%hhd %hd %d %ld %lld %zu %td %jd %hhu %hu %u %lu %llu", 300, 70000, -5, -6L,
+						-7LL, static_cast<usize>(42), static_cast<isize>(-3), static_cast<long long>(9), 300u, 70000u,
+						5u, 6ul, 7ull);
 		++d.compared;
 		if (rr != gr || !SameBytes(ref, got))
 			d.Report("(longueurs)", 0u, ref, got, rr, gr);
@@ -430,7 +462,8 @@ TEST_CASE(NkFormatLibc, SnprintfSemantics) {
 	ASSERT_TRUE(got[0] == '\0');
 
 	// chaines, caracteres, pourcentage, largeur/precision par etoile
-	NkSnprintf(got, sizeof(got), "[%5s|%-5s|%.2s|%c|%%|%*d|%-*d|%.*f]", "ab", "ab", "hello", 'x', 6, 42, 4, 7, 2, 3.14159);
+	NkSnprintf(got, sizeof(got), "[%5s|%-5s|%.2s|%c|%%|%*d|%-*d|%.*f]", "ab", "ab", "hello", 'x', 6, 42, 4, 7, 2,
+			   3.14159);
 	ASSERT_TRUE(SameBytes(got, "[   ab|ab   |he|x|%|    42|7   |3.14]"));
 	NkSnprintf(got, sizeof(got), "%s", static_cast<const char *>(nullptr));
 	ASSERT_TRUE(SameBytes(got, "(null)"));
@@ -460,13 +493,15 @@ TEST_CASE(NkFormatLibc, RoundHalfEvenWitnesses) {
 	NkSnprintf(got, sizeof(got), "%.2f", 0.125);
 	ASSERT_TRUE_MSG(SameBytes(got, "0.12"), "0,125 est une egalite exacte : vers le pair -> 0.12");
 	NkSnprintf(got, sizeof(got), "%.2f", 0.375);
-	ASSERT_TRUE_MSG(SameBytes(got, "0.38"), "0,375 est une egalite exacte : vers le pair -> 0.38 (la troncature donne 0.37)");
+	ASSERT_TRUE_MSG(SameBytes(got, "0.38"),
+					"0,375 est une egalite exacte : vers le pair -> 0.38 (la troncature donne 0.37)");
 	NkSnprintf(got, sizeof(got), "%.0f %.0f %.0f", 0.5, 1.5, 2.5);
 	ASSERT_TRUE(SameBytes(got, "0 2 2"));
 	NkSnprintf(got, sizeof(got), "%.2f", 2.0 / 3.0);
 	ASSERT_TRUE_MSG(SameBytes(got, "0.67"), "2/3 -> 0.67 (la troncature donne 0.66)");
 	NkSnprintf(got, sizeof(got), "%.1f %.1f", 0.05, 0.15);
-	ASSERT_TRUE_MSG(SameBytes(got, "0.1 0.1"), "0,05 binaire est au-dessus de 1/20 ; 0,15 binaire est en dessous de 3/20");
+	ASSERT_TRUE_MSG(SameBytes(got, "0.1 0.1"),
+					"0,05 binaire est au-dessus de 1/20 ; 0,15 binaire est en dessous de 3/20");
 	NkSnprintf(got, sizeof(got), "%.1e %.1e", 9.95, 9.96);
 	ASSERT_TRUE(SameBytes(got, "9.9e+00 1.0e+01"));
 	NkSnprintf(got, sizeof(got), "%e %g %g", 5e-324, 1e-5, 1000000.0);

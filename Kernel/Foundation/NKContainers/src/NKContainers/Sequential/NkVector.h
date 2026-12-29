@@ -1,8 +1,11 @@
-// =============================================================================
-// NKContainers/Sequential/NkVector.h
-// Tableau dynamique — conteneur séquentiel principal 100% indépendant de la STL.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkVector.h
+// =============================================================================
+// Description :
+//   Tableau dynamique : conteneur séquentiel principal, 100 % indépendant de la STL.
+//
+// Caractéristiques :
 //  - Réutilisation DIRECTE des macros NKCore/NKPlatform (ZÉRO duplication)
 //  - Gestion mémoire via NKMemory::NkAllocator pour flexibilité d'allocation
 //  - Itérateurs PascalCase (Begin/End) + aliases minuscules pour compatibilité STL
@@ -11,15 +14,15 @@
 //  - Une instruction par ligne pour lisibilité et maintenance
 //  - Compatibilité multiplateforme via NKPlatform
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-//
 // Historique des versions :
 //   v1.1.0 (2026-02-09) :
 //     - Ajout méthodes PascalCase Begin()/End()/CBegin()/CEnd() et variantes inverses
 //     - Ajout IsEmpty() alias de Empty() pour cohérence de nommage
 //     - Compatibilité Erase(ConstIterator) avec Begin()+i via conversion implicite
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -2874,6 +2877,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

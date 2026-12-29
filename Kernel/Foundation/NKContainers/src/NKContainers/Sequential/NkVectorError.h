@@ -1,3 +1,15 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkVectorError.h
+// =============================================================================
+// Description :
+//   Les erreurs des conteneurs séquentiels : codes et classes d'exception.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 // =============================================================================
 // NKContainers/Errors/NkVectorError.h
 // Gestion des erreurs et exceptions pour les conteneurs séquentiels NKContainers.
@@ -10,7 +22,7 @@
 //  - Une instruction par ligne pour lisibilité et maintenance
 //  - Compatibilité multiplateforme via NKPlatform
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -262,7 +274,8 @@ namespace nkentseu {
 				 *       réessayer l'allocation.
 				 */
 				explicit NkVectorBadAllocException(nk_size requestedSize) NKENTSEU_NOEXCEPT
-					: NkVectorException(NkVectorError::NK_VectorError_Bad_Alloc, "memory allocation failed", requestedSize) {
+					: NkVectorException(NkVectorError::NK_VectorError_Bad_Alloc, "memory allocation failed",
+										requestedSize) {
 				}
 		};
 
@@ -809,6 +822,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

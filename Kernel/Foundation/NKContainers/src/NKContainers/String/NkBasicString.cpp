@@ -1,8 +1,19 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkBasicString.cpp
+// =============================================================================
+// Description :
+//   Les conversions d'encodage de NkBasicString.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 // -----------------------------------------------------------------------------
 // FICHIER: NKContainers/String/NkBasicString.cpp
 // DESCRIPTION: Implémentation des conversions d'encodage pour NkBasicString
 //              Supporte UTF-8 ↔ UTF-16 ↔ UTF-32 ↔ wide (plateforme-dépendant)
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-02-08
 // VERSION: 1.0.0
 // -----------------------------------------------------------------------------
@@ -36,9 +47,9 @@ namespace nkentseu {
 	 *          Envisager un allocateur personnalisé pour les environnements contraints.
 	 *
 	 * @par Gestion des erreurs :
-	 *        Les codes NK_ConversionResult_Success et NK_ConversionResult_Source_Exhausted sont considérés comme valides.
-	 *        NK_ConversionResult_Source_Exhausted indique que toute la source a été consommée,
-	 *        même si le buffer de destination n'était pas entièrement rempli.
+	 *        Les codes NK_ConversionResult_Success et NK_ConversionResult_Source_Exhausted sont considérés comme
+	 * valides. NK_ConversionResult_Source_Exhausted indique que toute la source a été consommée, même si le buffer de
+	 * destination n'était pas entièrement rempli.
 	 */
 	NkString16 NkToUTF16(const NkString8 &utf8Str) {
 		// -----------------------------------------------------------------
@@ -710,8 +721,8 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. Tous droits réservés.
-// Licence Propriétaire - Utilisation et modification autorisées
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 //
 // Généré par Rihen le 2026-02-08
 // Date de création : 2026-02-08

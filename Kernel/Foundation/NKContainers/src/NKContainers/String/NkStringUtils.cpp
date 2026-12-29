@@ -1,10 +1,17 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Core\NKContainers\src\NKContainers\String\NkStringUtils.cpp
-// DESCRIPTION: Implémentation des utilitaires de manipulation de chaînes
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-02-07
-// VERSION: 1.0.0
-// -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkStringUtils.cpp
+// =============================================================================
+// Description :
+//   Implémentation des utilitaires de manipulation de chaînes.
+//
+// Date : 2026-02-07
+// Version : 1.0.0
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 // -------------------------------------------------------------------------
 // Inclusion de l'en-tête correspondant
@@ -508,7 +515,7 @@ namespace nkentseu {
 		NkString NkToHex(int64 value, bool prefix) {
 			char buffer[32];
 			int len = nkentseu::NkSnprintf(buffer, sizeof(buffer), prefix ? "0x%016llX" : "%016llX",
-									static_cast<unsigned long long>(value));
+										   static_cast<unsigned long long>(value));
 			return NkString(buffer, static_cast<usize>(len));
 		}
 
@@ -521,7 +528,7 @@ namespace nkentseu {
 		NkString NkToHex(uint64 value, bool prefix) {
 			char buffer[32];
 			int len = nkentseu::NkSnprintf(buffer, sizeof(buffer), prefix ? "0x%016llX" : "%016llX",
-									static_cast<unsigned long long>(value));
+										   static_cast<unsigned long long>(value));
 			return NkString(buffer, static_cast<usize>(len));
 		}
 
@@ -2102,7 +2109,7 @@ namespace nkentseu {
 			uint32 part4 = NkRandomNextU32();
 			char buffer[37];
 			nkentseu::NkSnprintf(buffer, sizeof(buffer), "%08X-%04X-%04X-%04X-%08X%04X", part1, (part2 >> 16) & 0xFFFF,
-						  part2 & 0xFFFF, (part3 >> 16) & 0xFFFF, part3 & 0xFFFF, part4);
+								 part2 & 0xFFFF, (part3 >> 16) & 0xFFFF, part3 & 0xFFFF, part4);
 			return NkString(buffer);
 		}
 

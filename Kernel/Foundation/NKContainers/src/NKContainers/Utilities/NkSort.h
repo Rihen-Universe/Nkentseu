@@ -1,3 +1,15 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkSort.h
+// =============================================================================
+// Description :
+//   Le tri d'une plage d'éléments, sans la bibliothèque standard.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 /**
  * @file NkSort.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -31,8 +43,9 @@
 // employé là où l'on attendait la stabilité produit un défaut qui ne se voit
 // qu'avec des doublons — donc tard, et rarement.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #ifndef __NKENTSEU_NKSORT_H__
@@ -58,8 +71,7 @@ namespace nkentseu {
 		 *        dizaines d'éléments, et la brique sur laquelle le quicksort se replie
 		 * @param precedes Vrai si son premier argument doit précéder le second
 		 */
-		template <typename T, typename Compare>
-		inline void NkInsertionSort(T *begin, T *end, Compare precedes) {
+		template <typename T, typename Compare> inline void NkInsertionSort(T *begin, T *end, Compare precedes) {
 			for (T *i = begin + 1; i < end; ++i) {
 				T value = traits::NkMove(*i);
 				T *j = i;
@@ -76,8 +88,7 @@ namespace nkentseu {
 		 *        sur une séquence déjà ordonnée
 		 * @return Le pivot, rangé en `*begin`
 		 */
-		template <typename T, typename Compare>
-		inline T &NkPivotMedian(T *begin, T *end, Compare precedes) {
+		template <typename T, typename Compare> inline T &NkPivotMedian(T *begin, T *end, Compare precedes) {
 			T *middle = begin + (end - begin) / 2;
 			T *last = end - 1;
 			if (precedes(*middle, *begin))
@@ -142,7 +153,10 @@ namespace nkentseu {
 	 * @param end Pointeur juste après le dernier élément de la plage.
 	 */
 	template <typename T> inline void NkSort(T *begin, T *end) {
-		NkSort(begin, end, [](const T &a, const T &b) { return a < b; });
+		NkSort(begin, end, [](const T &a, const T &b) {
+			// Ordre croissant par défaut.
+			return a < b;
+		});
 	}
 
 	// -------------------------------------------------------------------------
@@ -170,19 +184,20 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	namespace detail {
 
-		/** @brief Fusionne [begin, middle) et [middle, end), déjà triées, à l'aide de `buffer` (middle - begin places) */
+		/** @brief Fusionne [begin, middle) et [middle, end), déjà triées, à l'aide de `buffer` (middle - begin places)
+		 */
 		template <typename T, typename Compare>
 		inline void NkStableMerge(T *begin, T *middle, T *end, T *buffer, Compare precedes) {
 			const isize n = middle - begin;
 			for (isize k = 0; k < n; ++k) {
 				new (buffer + k) T(traits::NkMove(begin[k]));
 			}
-			T *g = buffer;			// tête de la moitié gauche (dans le tampon)
+			T *g = buffer; // tête de la moitié gauche (dans le tampon)
 			T *leftEnd = buffer + n;
-			T *d = middle;			// tête de la moitié droite (en place)
+			T *d = middle; // tête de la moitié droite (en place)
 			T *out = begin;
 			while (g < leftEnd && d < end) {
-				if (precedes(*d, *g)) {	// droite STRICTEMENT avant gauche seulement
+				if (precedes(*d, *g)) { // droite STRICTEMENT avant gauche seulement
 					*out++ = traits::NkMove(*d++);
 				} else {
 					*out++ = traits::NkMove(*g++);
@@ -234,8 +249,9 @@ namespace nkentseu {
 			return;
 		}
 		memory::NkAllocator &alloc = memory::NkGetDefaultAllocator();
-		T *buffer = static_cast<T *>(alloc.Allocate(static_cast<memory::NkAllocator::SizeType>((n / 2 + 1) * static_cast<isize>(sizeof(T))),
-													 static_cast<memory::NkAllocator::AlignType>(alignof(T))));
+		T *buffer = static_cast<T *>(
+			alloc.Allocate(static_cast<memory::NkAllocator::SizeType>((n / 2 + 1) * static_cast<isize>(sizeof(T))),
+						   static_cast<memory::NkAllocator::AlignType>(alignof(T))));
 		detail::NkMergeSortRec(begin, end, buffer, precedes);
 		alloc.Deallocate(buffer);
 	}
@@ -247,7 +263,10 @@ namespace nkentseu {
 	 * @param end Pointeur juste après le dernier élément de la plage.
 	 */
 	template <typename T> inline void NkStableSort(T *begin, T *end) {
-		NkStableSort(begin, end, [](const T &a, const T &b) { return a < b; });
+		NkStableSort(begin, end, [](const T &a, const T &b) {
+			// Ordre croissant par défaut.
+			return a < b;
+		});
 	}
 
 } // namespace nkentseu

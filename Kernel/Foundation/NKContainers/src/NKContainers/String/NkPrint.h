@@ -1,3 +1,15 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkPrint.h
+// =============================================================================
+// Description :
+//   Les sorties pratiques sur la console (NkPrint, NkPrintln et les variantes d'erreur).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 // -----------------------------------------------------------------------------
 // FICHIER: Containers/NKString/NkPrint.h
 // DESCRIPTION: Sorties console pratiques (NkPrint, NkPrintln, NkEPrint,
@@ -7,7 +19,6 @@
 //              plus <cstdio> ; ce fichier est le seul de la famille a le faire.
 //              Aucun consommateur mesure a cette date (grep sur Kernel, Engine,
 //              Applications) : API conservee a l'identique.
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026
 // -----------------------------------------------------------------------------
 
@@ -67,5 +78,6 @@ namespace nkentseu {
 #endif // NK_FORMAT_NKPRINT_H_INCLUDED
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

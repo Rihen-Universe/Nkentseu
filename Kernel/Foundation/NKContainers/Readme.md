@@ -218,25 +218,9 @@ Avant d'ouvrir une issue, veuillez :
 
 ## 📜 Licence
 
-**NKContainers** est distribué sous licence propriétaire avec usage libre pour modification et intégration.
-
-```
-Copyright © 2024-2026 Rihen. Tous droits réservés.
-
-Autorisé gratuitement à toute personne obtenant une copie de ce logiciel
-et des fichiers de documentation associés (le "Logiciel"), d'utiliser,
-copier, modifier, fusionner, publier, distribuer, sous-licencier et/ou
-vendre des copies du Logiciel, et de permettre aux personnes à qui le
-Logiciel est fourni de le faire, sous réserve des conditions suivantes :
-
-- Le présent avis de copyright et cet avis d'autorisation doivent être
-  inclus dans toutes les copies ou portions substantielles du Logiciel.
-
-- Le Logiciel est fourni "TEL QUEL", sans garantie d'aucune sorte,
-  expresse ou implicite.
+Copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés. Logiciel propriétaire : l'usage est régi par le fichier LICENSE à la racine du dépôt.
 
 Pour un usage commercial ou enterprise, contacter : license@nkentseu.com
-```
 
 ---
 
