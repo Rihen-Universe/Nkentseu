@@ -1,12 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NKNetwork.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le point d'entrée unique du module réseau : il inclut toutes les couches (Core, Transport, Protocol, HTTP, RPC, Lobby, Replication).
+ * @brief Le point d'entrée unique du module réseau : il inclut toutes les couches (Core, Transport, Protocol, HTTP,
+ * RPC, Lobby, Replication).
  * @ingroup NKNetwork
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKNETWORK_NKNETWORK_H__
+#define __NKENTSEU_NKNETWORK_NKNETWORK_H__
 // =============================================================================
 // NKNetwork/NKNetwork.h — Point d'entrée unique du module réseau
 // =============================================================================
@@ -280,3 +286,5 @@ namespace nkentseu {
 	 */
 	using NkLeaderboard = net::NkLeaderboard;
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKNETWORK_NKNETWORK_H__

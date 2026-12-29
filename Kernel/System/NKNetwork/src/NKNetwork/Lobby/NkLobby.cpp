@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKNetwork/Lobby/NkLobby.cpp
 // =============================================================================
@@ -16,7 +19,7 @@
 //   • NkConnection.h : Gestion des connexions réseau peer-to-peer
 //   • NkNetDefines.h : Types fondamentaux et constantes réseau
 //
-// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE     : 2026-02-10
 // VERSION  : 1.0.0
 // LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
@@ -57,15 +60,15 @@ namespace {
 	// Types de messages lobby pour communication peer-to-peer
 	// =====================================================================
 	enum class NkLobbyMessageType : uint8 {
-		NK_LobbyMessageType_Join_Request = 0,	/// Client → Host : demande de rejoindre
-		NK_LobbyMessageType_Join_Response,		/// Host → Client : acceptation/refus
-		NK_LobbyMessageType_Player_Info,		/// Broadcast : métadonnées d'un joueur
-		NK_LobbyMessageType_Ready_Update,		/// Client → Host : changement état ready
-		NK_LobbyMessageType_Config_Update,		/// Host → Clients : changement config session
-		NK_LobbyMessageType_Start_Request,		/// Host → Clients : démarrage de partie
-		NK_LobbyMessageType_Chat_Message,		/// Broadcast : message de chat
+		NK_LobbyMessageType_Join_Request = 0,  /// Client → Host : demande de rejoindre
+		NK_LobbyMessageType_Join_Response,	   /// Host → Client : acceptation/refus
+		NK_LobbyMessageType_Player_Info,	   /// Broadcast : métadonnées d'un joueur
+		NK_LobbyMessageType_Ready_Update,	   /// Client → Host : changement état ready
+		NK_LobbyMessageType_Config_Update,	   /// Host → Clients : changement config session
+		NK_LobbyMessageType_Start_Request,	   /// Host → Clients : démarrage de partie
+		NK_LobbyMessageType_Chat_Message,	   /// Broadcast : message de chat
 		NK_LobbyMessageType_Kick_Notification, /// Host → Client : notification d'expulsion
-		NK_LobbyMessageType_End_Notification	/// Host → Clients : fin de session
+		NK_LobbyMessageType_End_Notification   /// Host → Clients : fin de session
 	};
 
 	// =====================================================================
@@ -236,7 +239,10 @@ namespace nkentseu {
 			}
 
 			// Configuration des callbacks de connexion
-			mConnMgr.onPeerConnected = [this](NkPeerId peer) { OnPeerConnected(peer); };
+			mConnMgr.onPeerConnected = [this](NkPeerId peer) {
+				// Relayer l'arrivée d'un pair au salon.
+				OnPeerConnected(peer);
+			};
 			mConnMgr.onPeerDisconnected = [this](NkPeerId peer, const char *reason) {
 				OnPeerDisconnected(peer, reason);
 			};
@@ -353,7 +359,8 @@ namespace nkentseu {
 			mState = NkSessionState::NK_SessionState_Loading;
 
 			// Broadcast du message de démarrage à tous les clients
-			BroadcastLobbyMessage(static_cast<uint8>(NkLobbyMessageType::NK_LobbyMessageType_Start_Request), nullptr, 0);
+			BroadcastLobbyMessage(static_cast<uint8>(NkLobbyMessageType::NK_LobbyMessageType_Start_Request), nullptr,
+								  0);
 
 			NK_NET_LOG_INFO("Session démarrée : {} joueurs, map {}", mPlayerCount, mConfig.mapName);
 
@@ -369,7 +376,8 @@ namespace nkentseu {
 
 		void NkSession::End() noexcept {
 			// Vérification de l'état
-			if (mState != NkSessionState::NK_SessionState_In_Progress && mState != NkSessionState::NK_SessionState_Loading) {
+			if (mState != NkSessionState::NK_SessionState_In_Progress &&
+				mState != NkSessionState::NK_SessionState_Loading) {
 				NK_NET_LOG_WARN("End() appelé en état {} — ignoré", NkSessionStateStr(mState));
 				return;
 			}
@@ -378,7 +386,8 @@ namespace nkentseu {
 			mState = NkSessionState::NK_SessionState_Ended;
 
 			// Notification de fin de session à tous les clients
-			BroadcastLobbyMessage(static_cast<uint8>(NkLobbyMessageType::NK_LobbyMessageType_End_Notification), nullptr, 0);
+			BroadcastLobbyMessage(static_cast<uint8>(NkLobbyMessageType::NK_LobbyMessageType_End_Notification), nullptr,
+								  0);
 
 			// Calcul des résultats si session classée
 			if (mConfig.isRanked) {
@@ -578,7 +587,8 @@ namespace nkentseu {
 
 			// Broadcast à tous les pairs connectés
 			const uint32 totalSize = NkLobbyMessageHeader::kSize + payloadSize;
-			if (mConnMgr.Broadcast(buffer, totalSize, NkNetChannel::NK_NetChannel_Reliable_Ordered) != NkNetResult::NK_NetResult_OK) {
+			if (mConnMgr.Broadcast(buffer, totalSize, NkNetChannel::NK_NetChannel_Reliable_Ordered) !=
+				NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_WARN("Session : la diffusion n'a pas atteint tous les pairs");
 			}
 		}
@@ -699,7 +709,8 @@ namespace nkentseu {
 			nkentseu::memory::NkCopy(buffer + NkLobbyMessageHeader::kSize, payload, writer.BytesWritten());
 
 			if (mSession.GetConnMgr()->Broadcast(buffer, NkLobbyMessageHeader::kSize + writer.BytesWritten(),
-												 NkNetChannel::NK_NetChannel_Reliable_Ordered) != NkNetResult::NK_NetResult_OK) {
+												 NkNetChannel::NK_NetChannel_Reliable_Ordered) !=
+				NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_WARN("Chat : le message n'a pas atteint tous les pairs");
 			}
 
@@ -772,7 +783,8 @@ namespace nkentseu {
 			nkentseu::memory::NkCopy(buffer + NkLobbyMessageHeader::kSize, payload, writer.BytesWritten());
 
 			if (mSession.GetConnMgr()->Broadcast(buffer, NkLobbyMessageHeader::kSize + writer.BytesWritten(),
-												 NkNetChannel::NK_NetChannel_Reliable_Ordered) != NkNetResult::NK_NetResult_OK) {
+												 NkNetChannel::NK_NetChannel_Reliable_Ordered) !=
+				NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_WARN("Chat : le message n'a pas atteint tous les pairs");
 			}
 		}
@@ -968,7 +980,8 @@ namespace nkentseu {
 		NkNetResult NkDiscovery::Listen(uint32 timeoutMs, NkVector<ServerInfo> &out, uint16 broadcastPort) noexcept {
 			// Création d'un socket temporaire pour l'écoute
 			NkSocket socket;
-			if (socket.Create(NkAddress::Any(broadcastPort), NkSocket::Type::NK_Socket_UDP) != NkNetResult::NK_NetResult_OK) {
+			if (socket.Create(NkAddress::Any(broadcastPort), NkSocket::Type::NK_Socket_UDP) !=
+				NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_ERROR("Listen : échec de création du socket sur port {}", broadcastPort);
 				return NkNetResult::NK_NetResult_Socket_Error;
 			}
@@ -1112,6 +1125,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. Tous droits réservés.
-// Licence Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

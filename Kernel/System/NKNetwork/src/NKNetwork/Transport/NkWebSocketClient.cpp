@@ -1,15 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkWebSocketClient.cpp
 // =============================================================================
 // Description :
 //   Le client WebSocket natif (voir l'en-tête).
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "pch.h"
@@ -62,15 +60,17 @@ namespace nkentseu {
 						const char *code;
 						const char *phrase;
 				} known[] = {{"401", "le serveur refuse : jeton absent ou faux"},
-							  {"403", "le serveur refuse cette origine"},
-							  {"408", "le serveur refuse : ouverture trop lente"},
-							  {"503", "le serveur est complet"}};
+							 {"403", "le serveur refuse cette origine"},
+							 {"408", "le serveur refuse : ouverture trop lente"},
+							 {"503", "le serveur est complet"}};
+
 				for (const auto &known : known) {
 					if (code == known.code) {
 						return NkString(known.phrase);
 					}
 				}
-				return code.Empty() ? NkString("ce serveur ne parle pas WebSocket") : NkString("le serveur refuse l'ouverture (HTTP ") + code + ")";
+				return code.Empty() ? NkString("ce serveur ne parle pas WebSocket")
+									: NkString("le serveur refuse l'ouverture (HTTP ") + code + ")";
 			}
 		} // namespace
 
@@ -94,9 +94,11 @@ namespace nkentseu {
 				mError = "adresse du serveur mal écrite";
 				return false;
 			}
-			const bool oneLine = FitsOnOneLine(options.path) && FitsOnOneLine(options.host) && FitsOnOneLine(options.protocol) &&
-								  FitsOnOneLine(options.headerName) && FitsOnOneLine(options.headerValue);
-			if (!oneLine || !options.path.StartsWith('/') || options.path.Contains(" ") || options.headerName.Contains(":")) {
+			const bool oneLine = FitsOnOneLine(options.path) && FitsOnOneLine(options.host) &&
+								 FitsOnOneLine(options.protocol) && FitsOnOneLine(options.headerName) &&
+								 FitsOnOneLine(options.headerValue);
+			if (!oneLine || !options.path.StartsWith('/') || options.path.Contains(" ") ||
+				options.headerName.Contains(":")) {
 				mError = "option mal écrite : chemin, nom, sous-protocole ou en-tête";
 				return false;
 			}
@@ -128,7 +130,8 @@ namespace nkentseu {
 		}
 
 		void NkWebSocketClient::RequestOpening() {
-			NkString d = NkString("GET ") + mOptions.path + " HTTP/1.1\r\nHost: " + (mOptions.host.Empty() ? mServeur.ToString() : mOptions.host);
+			NkString d = NkString("GET ") + mOptions.path +
+						 " HTTP/1.1\r\nHost: " + (mOptions.host.Empty() ? mServeur.ToString() : mOptions.host);
 			d += "\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: ";
 			d += mKey + "\r\n";
 			if (!mOptions.protocol.Empty()) {
@@ -164,7 +167,9 @@ namespace nkentseu {
 				if (!mTlsEnCours && mSocket.ConnectionSettled(r)) {
 					if (r != NkNetResult::NK_NetResult_OK) {
 						Finish(static_cast<uint16>(Code::NK_WebSocketCloseCode_Abnormal),
-							  r == NkNetResult::NK_NetResult_Connection_Refused ? "aucun serveur n'écoute à cette adresse" : "le serveur est injoignable");
+							   r == NkNetResult::NK_NetResult_Connection_Refused
+								   ? "aucun serveur n'écoute à cette adresse"
+								   : "le serveur est injoignable");
 						return;
 					}
 					if (mOptions.tls) {
@@ -193,11 +198,13 @@ namespace nkentseu {
 		// ── wss:// (23/12/2026) ──
 
 		bool NkWebSocketClient::OpenTls() {
-			// La prise BLOQUANTE (Schannel et le moteur mbed-TLS l'attendent ainsi) ; elle n'est lue que prête (Select à 0 ms).
-			// Un pas par Poll : faux = fini (l'événement Closed dit pourquoi) ; vrai = continuer, et mTlsEnCours
-			// devient faux quand la poignée de main est faite. Le temps total est borné par openingMs (Delais).
+			// La prise BLOQUANTE (Schannel et le moteur mbed-TLS l'attendent ainsi) ; elle n'est lue que prête (Select
+			// à 0 ms). Un pas par Poll : faux = fini (l'événement Closed dit pourquoi) ; vrai = continuer, et
+			// mTlsEnCours devient faux quand la poignée de main est faite. Le temps total est borné par openingMs
+			// (Delais).
 			if (!mTls.IsOpen() && mSocket.SetNonBlocking(false) != NkNetResult::NK_NetResult_OK) {
-				Finish(static_cast<uint16>(Code::NK_WebSocketCloseCode_Abnormal), "TLS : la prise ne passe pas en mode bloquant");
+				Finish(static_cast<uint16>(Code::NK_WebSocketCloseCode_Abnormal),
+					   "TLS : la prise ne passe pas en mode bloquant");
 				return false;
 			}
 			const NkString name = mOptions.host.Empty() ? mServeur.HostString() : mOptions.host;
@@ -205,8 +212,9 @@ namespace nkentseu {
 			bool finished = false;
 			NkNetResult r = NkNetResult::NK_NetResult_OK;
 			if (mOptions.tlsMutationOneShot) {
-				// La conduite d'avant le 23/12 (contre-épreuve des bancs) : d'un seul tenant, dans le temps qui reste à l'ouverture.
-				// Contre un relais local : quelques millisecondes ; par Internet : quelques allers-retours, l'image du jeu arrêtée.
+				// La conduite d'avant le 23/12 (contre-épreuve des bancs) : d'un seul tenant, dans le temps qui reste à
+				// l'ouverture. Contre un relais local : quelques millisecondes ; par Internet : quelques
+				// allers-retours, l'image du jeu arrêtée.
 				const uint64 passe = mMaintenant - mSince;
 				const uint32 rest = passe >= mOptions.openingMs ? 1u : static_cast<uint32>(mOptions.openingMs - passe);
 				r = mTls.Handshake(mSocket, name.CStr(), pin.Empty() ? nullptr : pin.Data(), pin.Size(), rest);
@@ -236,7 +244,8 @@ namespace nkentseu {
 			if (!mTls.Pending()) {
 				NkSocket *sockets[1] = {&mSocket};
 				NkVector<uint32> ready;
-				if (NkSocket::Select(NkSpan<NkSocket *>(sockets, 1), 0u, ready) != NkNetResult::NK_NetResult_OK || ready.Empty()) {
+				if (NkSocket::Select(NkSpan<NkSocket *>(sockets, 1), 0u, ready) != NkNetResult::NK_NetResult_OK ||
+					ready.Empty()) {
 					return NkNetResult::NK_NetResult_OK;
 				}
 			}
@@ -245,7 +254,10 @@ namespace nkentseu {
 
 		void NkWebSocketClient::Read() {
 			uint32 rest = kReadsPerTurn;
-			const auto readable = [this]() { return mState != State::NK_WebSocketClientState_Closed && mState != State::NK_WebSocketClientState_Connecting; };
+			const auto readable = [this]() {
+				return mState != State::NK_WebSocketClientState_Closed &&
+					   mState != State::NK_WebSocketClientState_Connecting;
+			};
 			while (rest > 0u && readable() && mEvents.Size() - mPremier < kEventsMax) {
 				uint32 read = 0u;
 				// avant : mSocket.Recv(...) ; Recevoir passe par le TLS en wss://, sinon c'est le même appel.
@@ -253,7 +265,7 @@ namespace nkentseu {
 				if (r != NkNetResult::NK_NetResult_OK) {
 					const bool opening = mState == State::NK_WebSocketClientState_Opening;
 					Finish(static_cast<uint16>(Code::NK_WebSocketCloseCode_Abnormal),
-						  opening ? "le serveur a raccroché pendant l'ouverture" : "connexion perdue");
+						   opening ? "le serveur a raccroché pendant l'ouverture" : "connexion perdue");
 					return;
 				}
 				if (read == 0u) {
@@ -290,17 +302,20 @@ namespace nkentseu {
 			const NkString response(mResponse.CStr(), end);
 			mResponse = NkString();
 			const NkString code = CodeHTTP(response);
-			const bool correct = code == "101" && NkHttpListContains(NkHttpHeaderValue(response, "Upgrade"), "websocket") &&
-							   NkHttpListContains(NkHttpHeaderValue(response, "Connection"), "upgrade");
+			const bool correct = code == "101" &&
+								 NkHttpListContains(NkHttpHeaderValue(response, "Upgrade"), "websocket") &&
+								 NkHttpListContains(NkHttpHeaderValue(response, "Connection"), "upgrade");
 			// Le serveur a lu NOTRE clé : sans cette preuve, un serveur quelconque ou un cache répondrait 101.
 			const bool proved = NkHttpHeaderValue(response, "Sec-WebSocket-Accept") == NkWebSocketAcceptKey(mKey);
 			const NkString protocole = NkHttpHeaderValue(response, "Sec-WebSocket-Protocol");
 			if (!correct) {
-				Finish(static_cast<uint16>(Code::NK_WebSocketCloseCode_Abnormal), HTTPRefusal(code == "101" ? NkString() : code));
+				Finish(static_cast<uint16>(Code::NK_WebSocketCloseCode_Abnormal),
+					   HTTPRefusal(code == "101" ? NkString() : code));
 				return size;
 			}
 			if (!proved || (!protocole.Empty() && !(protocole == mOptions.protocol))) {
-				Finish(static_cast<uint16>(Code::NK_WebSocketCloseCode_Abnormal), "la réponse du serveur ne correspond pas à la demande");
+				Finish(static_cast<uint16>(Code::NK_WebSocketCloseCode_Abnormal),
+					   "la réponse du serveur ne correspond pas à la demande");
 				return size;
 			}
 			mProtocol = protocole;
@@ -330,7 +345,8 @@ namespace nkentseu {
 						break;
 					case ReadResult::NK_WebSocketReadResult_Ping:
 						if (opened) {
-							(void)Send(NkWebSocketOpcode::NK_WebSocketOpcode_Pong, mReader.Control(), mReader.ControlSize());
+							(void)Send(NkWebSocketOpcode::NK_WebSocketOpcode_Pong, mReader.Control(),
+									   mReader.ControlSize());
 						}
 						break;
 					case ReadResult::NK_WebSocketReadResult_Close: {
@@ -346,7 +362,8 @@ namespace nkentseu {
 					case ReadResult::NK_WebSocketReadResult_Refused:
 						if (opened) {
 							Close(mReader.RefusalCode(), mReader.RefusalText());
-							Finish(mReader.RefusalCode(), NkString("le serveur envoie une trame refusée : ") + mReader.RefusalText());
+							Finish(mReader.RefusalCode(),
+								   NkString("le serveur envoie une trame refusée : ") + mReader.RefusalText());
 						}
 						return;
 					default:
@@ -390,7 +407,8 @@ namespace nkentseu {
 			if (mMasksTaken + 4u > sizeof(mMasks)) {
 				if (!NkNetRandomBytes(mMasks, sizeof(mMasks))) {
 					// Sans aléa, pas de masque juste : mieux vaut se taire que d'envoyer un masque prévisible.
-					Finish(static_cast<uint16>(Code::NK_WebSocketCloseCode_Abnormal), "le système ne donne plus d'aléa");
+					Finish(static_cast<uint16>(Code::NK_WebSocketCloseCode_Abnormal),
+						   "le système ne donne plus d'aléa");
 					return;
 				}
 				mMasksTaken = 0u;
@@ -436,15 +454,18 @@ namespace nkentseu {
 				mSent = 0u;
 				return;
 			}
-			while (mState != State::NK_WebSocketClientState_Closed && mState != State::NK_WebSocketClientState_Connecting && mSent < mOutput.Size()) {
+			while (mState != State::NK_WebSocketClientState_Closed &&
+				   mState != State::NK_WebSocketClientState_Connecting && mSent < mOutput.Size()) {
 				const usize rest = mOutput.Size() - mSent;
 				uint32 gone = 0u;
-				const NkNetResult r = mSocket.SendSome(mOutput.Data() + mSent, static_cast<uint32>(rest < 65536u ? rest : 65536u), gone);
+				const NkNetResult r =
+					mSocket.SendSome(mOutput.Data() + mSent, static_cast<uint32>(rest < 65536u ? rest : 65536u), gone);
 				if (r == NkNetResult::NK_NetResult_Buffer_Full || (r == NkNetResult::NK_NetResult_OK && gone == 0u)) {
 					break;
 				}
 				if (r != NkNetResult::NK_NetResult_OK) {
-					// Le serveur est parti ; ce qu'il a dit avant de partir est peut-être encore à lire : Lire() conclura.
+					// Le serveur est parti ; ce qu'il a dit avant de partir est peut-être encore à lire : Lire()
+					// conclura.
 					mOutput.Clear();
 					mSent = 0u;
 					return;
@@ -465,7 +486,8 @@ namespace nkentseu {
 		// ── Fermer ──
 
 		void NkWebSocketClient::Close(uint16 code, const NkString &phrase) {
-			if (mState == State::NK_WebSocketClientState_Connecting || mState == State::NK_WebSocketClientState_Opening) {
+			if (mState == State::NK_WebSocketClientState_Connecting ||
+				mState == State::NK_WebSocketClientState_Opening) {
 				Finish(code, "fermé par ce client");
 				return;
 			}
@@ -507,7 +529,8 @@ namespace nkentseu {
 				Push(traits::NkMove(e));
 			}
 			// Un adieu en route attend que le serveur raccroche (Delais) ; toute autre fin coupe ici.
-			if (mState != State::NK_WebSocketClientState_Closing || code == static_cast<uint16>(Code::NK_WebSocketCloseCode_Abnormal)) {
+			if (mState != State::NK_WebSocketClientState_Closing ||
+				code == static_cast<uint16>(Code::NK_WebSocketCloseCode_Abnormal)) {
 				Cut();
 			}
 		}
@@ -515,7 +538,8 @@ namespace nkentseu {
 		void NkWebSocketClient::Cut() {
 			mTls.Close(); // wss:// : le close_notify d'abord, la prise ensuite ; sans TLS, rien
 			// Une poignée de main coupée en route (délai, Close) ne doit pas survivre : sinon la connexion
-			// suivante sauterait l'attente de la connexion TCP et commencerait le TLS sur une prise pas encore connectée.
+			// suivante sauterait l'attente de la connexion TCP et commencerait le TLS sur une prise pas encore
+			// connectée.
 			mTlsEnCours = false;
 			mSocket.Close();
 			mOutput.Clear();

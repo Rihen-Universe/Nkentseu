@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKNetwork/Transport/NkReliableUDP.cpp
 // =============================================================================
@@ -16,7 +19,7 @@
 //   • NkNetDefines.h : Constantes et types fondamentaux réseau
 //   • NkSocket.h : Abstraction socket pour transport bas-niveau
 //
-// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE     : 2026-02-10
 // VERSION  : 1.0.0
 // LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
@@ -813,9 +816,10 @@ namespace nkentseu {
 				NkRUDPHeader header;
 				header.channel = static_cast<uint8>(ch);
 				header.flags =
-					NK_RUDPFlags_Fragment | ((ch == NkNetChannel::NK_NetChannel_Reliable_Ordered)
-										 ? (NK_RUDPFlags_Reliable | NK_RUDPFlags_Ordered)
-										 : (ch == NkNetChannel::NK_NetChannel_Reliable_Unordered ? NK_RUDPFlags_Reliable : 0));
+					NK_RUDPFlags_Fragment |
+					((ch == NkNetChannel::NK_NetChannel_Reliable_Ordered)
+						 ? (NK_RUDPFlags_Reliable | NK_RUDPFlags_Ordered)
+						 : (ch == NkNetChannel::NK_NetChannel_Reliable_Unordered ? NK_RUDPFlags_Reliable : 0));
 				header.fragIdx = fragIdx;
 				header.fragCount = fragCount;
 				header.dataSize = fragSize;
@@ -962,6 +966,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. Tous droits réservés.
-// Licence Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

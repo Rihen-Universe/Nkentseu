@@ -1,15 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkNetInterfaces.cpp
 // =============================================================================
 // Description :
 //   Les adresses de cet appareil sur ses réseaux locaux (voir l'en-tête).
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "NKNetwork/Core/NkNetInterfaces.h"
@@ -79,8 +77,9 @@ namespace nkentseu {
 				return 1;
 			}
 			// Le réseau mobile, les VPN, les cartes virtuelles : un voisin ne peut pas les joindre.
-			static const char *const kDiscarded[] = {"rmnet", "r_rmnet", "v4-", "ccmni", "pdp", "wwan", "clat", "tun", "tap", "ppp", "ipsec",
-													"utun", "wg", "dummy", "docker", "veth", "br-", "virbr", "vmnet", "awdl", "llw", "lo"};
+			static const char *const kDiscarded[] = {
+				"rmnet", "r_rmnet", "v4-",	 "ccmni",  "pdp",  "wwan", "clat",	"tun",	 "tap",	 "ppp", "ipsec",
+				"utun",	 "wg",		"dummy", "docker", "veth", "br-",  "virbr", "vmnet", "awdl", "llw", "lo"};
 			for (const char *d : kDiscarded) {
 				if (Commence(name, d)) {
 					return -1;
@@ -111,11 +110,13 @@ namespace nkentseu {
 			}
 			INTERFACE_INFO cards[32] = {};
 			DWORD bytes = 0u;
-			if (::WSAIoctl(s, SIO_GET_INTERFACE_LIST, nullptr, 0u, cards, static_cast<DWORD>(sizeof(cards)), &bytes, nullptr, nullptr) != 0) {
+			if (::WSAIoctl(s, SIO_GET_INTERFACE_LIST, nullptr, 0u, cards, static_cast<DWORD>(sizeof(cards)), &bytes,
+						   nullptr, nullptr) != 0) {
 				(void)::closesocket(s);
 				return false;
 			}
-			// La carte de la route par défaut. Relier une prise UDP n'envoie rien ; 192.0.2.1 n'est à personne (RFC 5737).
+			// La carte de la route par défaut. Relier une prise UDP n'envoie rien ; 192.0.2.1 n'est à personne (RFC
+			// 5737).
 			uint8 isDefault[4] = {};
 			sockaddr_in remote = {};
 			remote.sin_family = AF_INET;
@@ -134,7 +135,8 @@ namespace nkentseu {
 			const uint32 n = static_cast<uint32>(bytes / sizeof(INTERFACE_INFO));
 			for (uint32 i = 0u; i < n && i < 32u; ++i) {
 				const INTERFACE_INFO &c = cards[i];
-				if ((c.iiFlags & IFF_UP) == 0 || (c.iiFlags & IFF_LOOPBACK) != 0 || c.iiAddress.Address.sa_family != AF_INET) {
+				if ((c.iiFlags & IFF_UP) == 0 || (c.iiFlags & IFF_LOOPBACK) != 0 ||
+					c.iiAddress.Address.sa_family != AF_INET) {
 					continue;
 				}
 				NkNetInterface one;
@@ -154,9 +156,9 @@ namespace nkentseu {
 
 #elif defined(NK_NET_CARTES_ANDROID)
 
-		// (21/12/2026) La bibliothèque C d'Android n'a getifaddrs qu'à partir du niveau 24, et nos APK se compilent pour le 21 :
-		// plus aucun APK ne se construisait. Les demandes SIOCGIF* existent partout et sont permises à toute application ; SIOCGIFCONF ne rend
-		// que les cartes qui ont une adresse IPv4.
+		// (21/12/2026) La bibliothèque C d'Android n'a getifaddrs qu'à partir du niveau 24, et nos APK se compilent
+		// pour le 21 : plus aucun APK ne se construisait. Les demandes SIOCGIF* existent partout et sont permises à
+		// toute application ; SIOCGIFCONF ne rend que les cartes qui ont une adresse IPv4.
 		bool NkNetLocalInterfaces(NkVector<NkNetInterface> &out) noexcept {
 			out.Clear();
 			const int s = ::socket(AF_INET, SOCK_DGRAM | SOCK_CLOEXEC, 0);
@@ -178,7 +180,8 @@ namespace nkentseu {
 					continue;
 				}
 				ifreq drapeaux = c;
-				if (::ioctl(s, SIOCGIFFLAGS, &drapeaux) != 0 || (drapeaux.ifr_flags & IFF_UP) == 0 || (drapeaux.ifr_flags & IFF_LOOPBACK) != 0) {
+				if (::ioctl(s, SIOCGIFFLAGS, &drapeaux) != 0 || (drapeaux.ifr_flags & IFF_UP) == 0 ||
+					(drapeaux.ifr_flags & IFF_LOOPBACK) != 0) {
 					continue;
 				}
 				NkNetInterface one;
@@ -187,13 +190,15 @@ namespace nkentseu {
 				if (one.rank < 0) {
 					continue;
 				}
-				const uint8 *adresse = reinterpret_cast<const uint8 *>(&reinterpret_cast<const sockaddr_in *>(&c.ifr_addr)->sin_addr);
+				const uint8 *adresse =
+					reinterpret_cast<const uint8 *>(&reinterpret_cast<const sockaddr_in *>(&c.ifr_addr)->sin_addr);
 				for (uint32 k = 0u; k < 4u; ++k) {
 					one.address[k] = adresse[k];
 				}
 				ifreq mask = c;
 				if (::ioctl(s, SIOCGIFNETMASK, &mask) == 0) {
-					Broadcast(one, reinterpret_cast<const uint8 *>(&reinterpret_cast<const sockaddr_in *>(&mask.ifr_netmask)->sin_addr));
+					Broadcast(one, reinterpret_cast<const uint8 *>(
+									   &reinterpret_cast<const sockaddr_in *>(&mask.ifr_netmask)->sin_addr));
 				}
 				Ranger(out, one);
 			}
@@ -210,7 +215,8 @@ namespace nkentseu {
 				return false;
 			}
 			for (const ifaddrs *c = liste; c != nullptr; c = c->ifa_next) {
-				if (c->ifa_addr == nullptr || c->ifa_addr->sa_family != AF_INET || (c->ifa_flags & IFF_UP) == 0u || (c->ifa_flags & IFF_LOOPBACK) != 0u) {
+				if (c->ifa_addr == nullptr || c->ifa_addr->sa_family != AF_INET || (c->ifa_flags & IFF_UP) == 0u ||
+					(c->ifa_flags & IFF_LOOPBACK) != 0u) {
 					continue;
 				}
 				NkNetInterface one;
@@ -219,12 +225,14 @@ namespace nkentseu {
 				if (one.rank < 0) {
 					continue;
 				}
-				const uint8 *adresse = reinterpret_cast<const uint8 *>(&reinterpret_cast<const sockaddr_in *>(c->ifa_addr)->sin_addr);
+				const uint8 *adresse =
+					reinterpret_cast<const uint8 *>(&reinterpret_cast<const sockaddr_in *>(c->ifa_addr)->sin_addr);
 				for (uint32 k = 0u; k < 4u; ++k) {
 					one.address[k] = adresse[k];
 				}
 				if (c->ifa_netmask != nullptr) {
-					Broadcast(one, reinterpret_cast<const uint8 *>(&reinterpret_cast<const sockaddr_in *>(c->ifa_netmask)->sin_addr));
+					Broadcast(one, reinterpret_cast<const uint8 *>(
+									   &reinterpret_cast<const sockaddr_in *>(c->ifa_netmask)->sin_addr));
 				}
 				Ranger(out, one);
 			}

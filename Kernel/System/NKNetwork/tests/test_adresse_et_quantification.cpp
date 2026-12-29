@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_adresse_et_quantification.cpp
 //
@@ -75,12 +77,8 @@ namespace {
 	};
 
 	const Range kRanges[] = {
-		{-500.f, 500.f, 0.01f},
-		{0.f, 360.f, 0.1f},
-		{0.f, 360.f, 0.5f},
-		{-0.7072f, 0.7072f, 0.0001f},
-		{-1000.f, 1000.f, 0.01f},
-		{0.f, 1.f, 0.3f},
+		{-500.f, 500.f, 0.01f},		  {0.f, 360.f, 0.1f},		{0.f, 360.f, 0.5f},
+		{-0.7072f, 0.7072f, 0.0001f}, {-1000.f, 1000.f, 0.01f}, {0.f, 1.f, 0.3f},
 	};
 
 	// Meme calcul que l'ecriture : le nombre de marches, arrondi.
@@ -203,13 +201,14 @@ TEST_CASE(NKNetworkReturns, Q6_InvalidParametersStayAligned) {
 }
 
 // (s1) SendSome (21/10/2026) : sur un socket NON BLOQUANT dont le pair ne lit pas, les envois finissent par
-// rendre NK_NetResult_Buffer_Full sans bloquer ; chaque NK_NetResult_OK dit combien d'octets sont partis ; le pair, quand
-// il lit, recoit EXACTEMENT ces octets, dans l'ordre (aucun perdu, aucun en trop). Tout sur 127.0.0.1.
+// rendre NK_NetResult_Buffer_Full sans bloquer ; chaque NK_NetResult_OK dit combien d'octets sont partis ; le pair,
+// quand il lit, recoit EXACTEMENT ces octets, dans l'ordre (aucun perdu, aucun en trop). Tout sur 127.0.0.1.
 TEST_CASE(NKNetworkReturns, S1_SendSomeReportsWhatWasSent) {
 	(void)NkSocket::PlatformInit();
 	const uint16 port = 47911;
 	NkSocket listen, client, serveur;
-	ASSERT_TRUE(listen.Create(NkAddress(127, 0, 0, 1, port), NkSocket::Type::NK_Socket_TCP) == NkNetResult::NK_NetResult_OK);
+	ASSERT_TRUE(listen.Create(NkAddress(127, 0, 0, 1, port), NkSocket::Type::NK_Socket_TCP) ==
+				NkNetResult::NK_NetResult_OK);
 	ASSERT_TRUE(listen.Listen(1) == NkNetResult::NK_NetResult_OK);
 	ASSERT_TRUE(client.Create(NkAddress::Any(0), NkSocket::Type::NK_Socket_TCP) == NkNetResult::NK_NetResult_OK);
 	ASSERT_TRUE(client.Connect(NkAddress(127, 0, 0, 1, port)) == NkNetResult::NK_NetResult_OK);
@@ -253,7 +252,8 @@ TEST_CASE(NKNetworkReturns, S1_SendSomeReportsWhatWasSent) {
 		if (n == 0u) {
 			NkSocket *tab[1] = {&serveur};
 			NkVector<uint32> ready;
-			if (NkSocket::Select(NkSpan<NkSocket *>(tab, 1), 500u, ready) != NkNetResult::NK_NetResult_OK || ready.Empty())
+			if (NkSocket::Select(NkSpan<NkSocket *>(tab, 1), 500u, ready) != NkNetResult::NK_NetResult_OK ||
+				ready.Empty())
 				break; // plus rien ne vient
 			continue;
 		}

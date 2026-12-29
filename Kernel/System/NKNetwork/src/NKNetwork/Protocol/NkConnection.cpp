@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKNetwork/Protocol/NkConnection.cpp
 // =============================================================================
@@ -16,7 +19,7 @@
 //   • NkReliableUDP.h : Couche RUDP pour fiabilité du transport
 //   • NkNetDefines.h : Types fondamentaux et constantes réseau
 //
-// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE     : 2026-02-10
 // VERSION  : 1.0.0
 // LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
@@ -56,11 +59,11 @@ namespace {
 	enum class NkSystemPacketType : nkentseu::uint8 {
 		NK_SystemPacketType_Syn = 0, /// Handshake : demande de connexion (client → serveur)
 		NK_SystemPacketType_Syn_Ack, /// Handshake : réponse serveur (serveur → client)
-		NK_SystemPacketType_Ack,		/// Handshake : confirmation finale (client → serveur)
-		NK_SystemPacketType_Ping,	/// Heartbeat : mesure de RTT et keep-alive
-		NK_SystemPacketType_Pong,	/// Heartbeat : réponse au ping
-		NK_SystemPacketType_End,		/// Déconnexion gracieuse : demande de fermeture
-		NK_SystemPacketType_Data		/// Paquet de données applicatives (après handshake)
+		NK_SystemPacketType_Ack,	 /// Handshake : confirmation finale (client → serveur)
+		NK_SystemPacketType_Ping,	 /// Heartbeat : mesure de RTT et keep-alive
+		NK_SystemPacketType_Pong,	 /// Heartbeat : réponse au ping
+		NK_SystemPacketType_End,	 /// Déconnexion gracieuse : demande de fermeture
+		NK_SystemPacketType_Data	 /// Paquet de données applicatives (après handshake)
 	};
 
 	// =====================================================================
@@ -618,8 +621,7 @@ namespace nkentseu {
 			syn.Serialize(buffer);
 
 			// Envoi via socket avec canal fiable pour le handshake
-			const auto result =
-				mRUDP.Send(buffer, NkSystemHeader::kSize, NkNetChannel::NK_NetChannel_Reliable_Ordered);
+			const auto result = mRUDP.Send(buffer, NkSystemHeader::kSize, NkNetChannel::NK_NetChannel_Reliable_Ordered);
 
 			if (result == NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_DEBUG("SYN envoyé : challenge={}", mLocalChallenge);
@@ -640,8 +642,7 @@ namespace nkentseu {
 			synAck.Serialize(buffer);
 
 			// Envoi via socket
-			const auto result =
-				mRUDP.Send(buffer, NkSystemHeader::kSize, NkNetChannel::NK_NetChannel_Reliable_Ordered);
+			const auto result = mRUDP.Send(buffer, NkSystemHeader::kSize, NkNetChannel::NK_NetChannel_Reliable_Ordered);
 
 			if (result == NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_DEBUG("SYN-ACK envoyé : response={}", synAck.response);
@@ -662,8 +663,7 @@ namespace nkentseu {
 			ack.Serialize(buffer);
 
 			// Envoi via socket
-			const auto result =
-				mRUDP.Send(buffer, NkSystemHeader::kSize, NkNetChannel::NK_NetChannel_Reliable_Ordered);
+			const auto result = mRUDP.Send(buffer, NkSystemHeader::kSize, NkNetChannel::NK_NetChannel_Reliable_Ordered);
 
 			if (result == NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_DEBUG("ACK envoyé : handshake complété");
@@ -681,7 +681,8 @@ namespace nkentseu {
 
 			// Désérialisation de l'en-tête
 			NkSystemHeader header;
-			if (!header.Deserialize(data, size) || header.type != static_cast<uint8>(NkSystemPacketType::NK_SystemPacketType_Syn)) {
+			if (!header.Deserialize(data, size) ||
+				header.type != static_cast<uint8>(NkSystemPacketType::NK_SystemPacketType_Syn)) {
 				NK_NET_LOG_WARN("SYN invalide reçu");
 				return;
 			}
@@ -774,7 +775,8 @@ namespace nkentseu {
 
 			// Desserialisation de l'en-tete et verification du type.
 			NkSystemHeader header;
-			if (!header.Deserialize(data, size) || header.type != static_cast<uint8>(NkSystemPacketType::NK_SystemPacketType_Ack)) {
+			if (!header.Deserialize(data, size) ||
+				header.type != static_cast<uint8>(NkSystemPacketType::NK_SystemPacketType_Ack)) {
 				NK_NET_LOG_WARN("ACK invalide reçu");
 				return;
 			}
@@ -824,7 +826,8 @@ namespace nkentseu {
 		void NkConnection::ProcessPing(const uint8 *data, uint32 size) noexcept {
 			// Désérialisation de l'en-tête
 			NkSystemHeader header;
-			if (!header.Deserialize(data, size) || header.type != static_cast<uint8>(NkSystemPacketType::NK_SystemPacketType_Ping)) {
+			if (!header.Deserialize(data, size) ||
+				header.type != static_cast<uint8>(NkSystemPacketType::NK_SystemPacketType_Ping)) {
 				return;
 			}
 
@@ -844,7 +847,8 @@ namespace nkentseu {
 		void NkConnection::ProcessPong(const uint8 *data, uint32 size) noexcept {
 			// Désérialisation de l'en-tête
 			NkSystemHeader header;
-			if (!header.Deserialize(data, size) || header.type != static_cast<uint8>(NkSystemPacketType::NK_SystemPacketType_Pong)) {
+			if (!header.Deserialize(data, size) ||
+				header.type != static_cast<uint8>(NkSystemPacketType::NK_SystemPacketType_Pong)) {
 				return;
 			}
 
@@ -932,7 +936,10 @@ namespace nkentseu {
 
 			// Démarrage du thread réseau
 			mRunning.Store(true);
-			mNetThread = threading::NkThread([this](void *) { NetThreadLoop(); });
+			mNetThread = threading::NkThread([this](void *) {
+				// Le fil réseau tourne sur la boucle de la connexion.
+				NetThreadLoop();
+			});
 
 			NK_NET_LOG_INFO("Serveur démarré sur port {} (max {} clients)", port, maxConnections);
 			return NkNetResult::NK_NetResult_OK;
@@ -1021,7 +1028,10 @@ namespace nkentseu {
 
 			// Démarrage du thread réseau
 			mRunning.Store(true);
-			mNetThread = threading::NkThread([this](void *) { NetThreadLoop(); });
+			mNetThread = threading::NkThread([this](void *) {
+				// Le fil réseau tourne sur la boucle de la connexion.
+				NetThreadLoop();
+			});
 
 			NK_NET_LOG_INFO("Connexion initiée vers {}", serverAddr.ToString().CStr());
 			return NkNetResult::NK_NetResult_OK;
@@ -1493,6 +1503,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. Tous droits réservés.
-// Licence Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_websocket_entete_exige.cpp
 //
@@ -94,6 +96,7 @@ namespace {
 	bool Accepted(const Response &r) {
 		return Contains(r.text, "101 Switching Protocols");
 	}
+
 	bool Refuse(const Response &r) {
 		return Contains(r.text, "401 Unauthorized");
 	}
@@ -188,7 +191,8 @@ TEST_CASE(NKNetworkWebSocketHeader, W6_McpSubprotocolReturned) {
 	c.Close();
 	// dans une liste
 	NkSocket c2;
-	const NkString liste = NkString("X-Claude-Code-Ide-Authorization: ") + kToken + "\r\nSec-WebSocket-Protocol: chat, mcp";
+	const NkString liste =
+		NkString("X-Claude-Code-Ide-Authorization: ") + kToken + "\r\nSec-WebSocket-Protocol: chat, mcp";
 	const Response r2 = Open(srv, c2, liste.CStr());
 	ASSERT_TRUE_MSG(Contains(r2.text, "Sec-WebSocket-Protocol: mcp\r\n"), r2.text.CStr());
 	c2.Close();

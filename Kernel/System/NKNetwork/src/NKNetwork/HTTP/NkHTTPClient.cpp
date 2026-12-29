@@ -1,7 +1,9 @@
 // =============================================================================
 // NKNetwork/HTTP/NkHTTPClient.cpp
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 //
 // DESCRIPTION :
 //   Implémentation du client HTTP/HTTPS pour communications avec APIs REST.
@@ -22,7 +24,7 @@
 //   • Windows/Linux/macOS : mbedTLS ou OpenSSL via compilation conditionnelle
 //   • WebAssembly : Délégation à emscripten_fetch (géré séparément)
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE     : 2026-02-10
 // VERSION  : 1.0.0
 // LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
@@ -285,7 +287,7 @@ namespace {
 			(nkentseu::net::NkSocket::PlatformInit() == nkentseu::net::NkNetResult::NK_NetResult_OK);
 		if (!stackStarted)
 			return kInvalidSocket; // le message du dessus dira lequel des deux
-		
+
 		// Résolution DNS
 		addrinfo hints = {};
 		hints.ai_family = AF_UNSPEC;
@@ -409,7 +411,7 @@ namespace {
 	/// Cherche `motif` (deja en minuscules) dans `[0, fin)` de `texte`, sans
 	/// tenir compte de la casse. Rend l'indice, ou `npos`.
 	NkString::SizeType NkFindCaseInsensitive(const NkString &text, NkString::SizeType end,
-										 const char *pattern) noexcept {
+											 const char *pattern) noexcept {
 		NkString::SizeType n = 0;
 		while (pattern[n] != '\0')
 			++n;
@@ -428,8 +430,7 @@ namespace {
 	/// Lit le CADRAGE annonce par les en-tetes : `Content-Length`, ou
 	/// `Transfer-Encoding: chunked`. Rend `true` si l'un des deux est annonce --
 	/// c'est-a-dire si l'on sait dire quand le corps est fini.
-	bool ReadFraming(const NkString &raw, NkString::SizeType headersEnd, uint32 &expected,
-					 bool &chunked) noexcept {
+	bool ReadFraming(const NkString &raw, NkString::SizeType headersEnd, uint32 &expected, bool &chunked) noexcept {
 		expected = 0u;
 		chunked = false;
 		NkString::SizeType p = NkFindCaseInsensitive(raw, headersEnd, "transfer-encoding:");
@@ -462,8 +463,8 @@ namespace {
 	/// Le corps est-il ENTIER ? ⚠️ Sans cadrage annonce, la reponse est `false` :
 	/// seule la fermeture du pair dira la fin. *Repondre « oui » par defaut est
 	/// exactement la faute qu'on repare ici.*
-	bool BodyComplete(const NkString &raw, NkString::SizeType headersEnd, uint32 expected,
-					  bool chunked, bool knownLength) noexcept {
+	bool BodyComplete(const NkString &raw, NkString::SizeType headersEnd, uint32 expected, bool chunked,
+					  bool knownLength) noexcept {
 		if (!knownLength)
 			return false;
 		if (!chunked)
@@ -494,7 +495,7 @@ namespace {
 			if (!unChiffre)
 				return false;
 			if (size == 0u)
-				return true; // morceau terminal atteint : le corps est entier
+				return true;		// morceau terminal atteint : le corps est entier
 			i = j + 2u + size + 2u; // donnees, puis le CRLF qui les suit
 			if (i > raw.Length())
 				return false;
@@ -546,22 +547,26 @@ namespace {
 			bool Active() const noexcept {
 				return cb != nullptr && *cb != nullptr;
 			}
+
 			/// Le code de la ligne d'etat « HTTP/1.1 200 OK ».
 			static uint32 ReadStatus(const NkString &raw) noexcept {
 				const NkString::SizeType sp = raw.Find(' ');
 				uint32 v = 0u;
 				if (sp == NkString::npos)
 					return 0u;
-				for (NkString::SizeType i = sp + 1; i < raw.Length() && raw.Data()[i] >= '0' && raw.Data()[i] <= '9'; ++i)
+				for (NkString::SizeType i = sp + 1; i < raw.Length() && raw.Data()[i] >= '0' && raw.Data()[i] <= '9';
+					 ++i)
 					v = v * 10u + static_cast<uint32>(raw.Data()[i] - '0');
 				return v;
 			}
+
 			void Begin(const NkString &raw, NkString::SizeType headersEnd, bool chunks) noexcept {
 				status = ReadStatus(raw);
 				pos = headersEnd;
 				chunked = chunks;
 				ready = true;
 			}
+
 			bool Rendre(const char *d, uint32 n) noexcept {
 				if (n == 0u)
 					return true;
@@ -571,6 +576,7 @@ namespace {
 				}
 				return true;
 			}
+
 			/// Rend false si l'appelant a demande l'arret.
 			bool Advance(const NkString &raw) noexcept {
 				if (!ready || !Active() || finished || stopped)
@@ -590,7 +596,8 @@ namespace {
 						const NkString::SizeType available = n - pos;
 						if (available == 0u)
 							return true;
-						const uint32 take = available < chunkRemaining ? static_cast<uint32>(available) : chunkRemaining;
+						const uint32 take =
+							available < chunkRemaining ? static_cast<uint32>(available) : chunkRemaining;
 						const NkString::SizeType start = pos;
 						pos += take;
 						chunkRemaining -= take;
@@ -640,7 +647,7 @@ namespace {
 		//    (voir NkHTTPRequest::onBody). Sans flux, rien ne la touche.
 		NkTimestampMs deadline = NkNetNowMs() + timeoutMs;
 		NkString::SizeType headersEnd = NkString::npos;
-		uint32 expected = 0u;   // octets de corps annonces par Content-Length
+		uint32 expected = 0u; // octets de corps annonces par Content-Length
 		bool chunked = false;
 		bool knownLength = false;
 		const bool streaming = stream != nullptr && stream->Active();
@@ -670,8 +677,7 @@ namespace {
 				}
 				if (streaming && headersEnd != NkString::npos && !stream->Advance(out))
 					return false; // l'appelant a coupe le flux
-				if (headersEnd != NkString::npos && BodyComplete(out, headersEnd, expected,
-															   chunked, knownLength))
+				if (headersEnd != NkString::npos && BodyComplete(out, headersEnd, expected, chunked, knownLength))
 					return true;
 			} else if (result == 0) {
 				// Connexion fermee proprement : c'est LA fin du corps quand aucun
@@ -679,8 +685,7 @@ namespace {
 				// satisfait, le corps est incomplet -- et on le dit.
 				if (headersEnd == NkString::npos)
 					return false;
-				return BodyComplete(out, headersEnd, expected, chunked, knownLength)
-					   || !knownLength;
+				return BodyComplete(out, headersEnd, expected, chunked, knownLength) || !knownLength;
 			} else if (!NkWouldBlock(NkGetLastError())) {
 				return false; // Erreur réseau
 			}
@@ -937,7 +942,10 @@ namespace nkentseu {
 			}
 
 			// Lancement dans un thread dédié (lambda accepte void* requis par ThreadFunc)
-			threading::NkThread worker([this, asyncReq](void *) { AsyncWorker(asyncReq); });
+			threading::NkThread worker([this, asyncReq](void *) {
+				// La requête asynchrone s'exécute sur son propre fil.
+				AsyncWorker(asyncReq);
+			});
 			worker.Detach(); // Gestion de durée de vie via flags atomiques
 
 			return reqId;
@@ -1476,8 +1484,8 @@ namespace nkentseu {
 			auto fail = [&](const char *what, int code) {
 				char errBuf[128] = {};
 				mbedtls_strerror(code, errBuf, sizeof(errBuf));
-				response.error = NkString::Format("%s (mbedtls -0x%04X %s)", what,
-												  static_cast<unsigned int>(-code), errBuf);
+				response.error =
+					NkString::Format("%s (mbedtls -0x%04X %s)", what, static_cast<unsigned int>(-code), errBuf);
 				cleanup();
 				return response;
 			};
@@ -1933,6 +1941,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. Tous droits réservés.
-// Licence Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

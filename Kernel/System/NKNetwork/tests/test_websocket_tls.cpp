@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_websocket_tls.cpp
 //
@@ -54,7 +56,7 @@ namespace {
 			uint16 portTls = 0;
 			uint16 clearPort = 0;
 			NkVector<uint8> pin;
-			uint16 slowPort = 0;  ///< le mandataire à retard devant le relais (NK_BANC_TLS_LENT)
+			uint16 slowPort = 0; ///< le mandataire à retard devant le relais (NK_BANC_TLS_LENT)
 			uint32 delayMs = 0u; ///< son retard, dans chaque sens
 	};
 
@@ -112,17 +114,17 @@ namespace {
 	}
 
 	struct Issue {
-			bool opened = false;	  ///< le client a vu son ouverture WebSocket
+			bool opened = false;	 ///< le client a vu son ouverture WebSocket
 			bool hostOpened = false; ///< l'hôte, derrière le relais, a vu une ouverture
 			bool closed = false;
 			uint16 code = 0u;
 			NkString reason;
 			NkString hostReceived;
 			NkString clientReceived;
-			bool certRefuse = false;  ///< client.TlsCertificateRejected() à la fin
-			float64 pollMaxMs = 0.0;  ///< le plus long Poll du client AVANT l'ouverture
+			bool certRefuse = false; ///< client.TlsCertificateRejected() à la fin
+			float64 pollMaxMs = 0.0; ///< le plus long Poll du client AVANT l'ouverture
 			float64 openingMs = 0.0; ///< de Connect à l'événement Opened
-			int32 openingPolls = 0;  ///< nombre de Poll avant l'ouverture
+			int32 openingPolls = 0;	 ///< nombre de Poll avant l'ouverture
 	};
 
 	const char *const kText = "bonjour par wss, é à ç";
@@ -130,7 +132,8 @@ namespace {
 	/// Un hôte clair au port du relais, un client vers le port TLS : un texte, sa réponse, l'adieu. 10 s au plus.
 	/// `port` : 0 = le port TLS du relais, sinon un autre (le mandataire à retard) ; `unSeulTenant` :
 	/// la poignée de main d'avant le 23/12 (contre-épreuve). Chaque Poll du client est chronométré jusqu'à l'ouverture.
-	Issue Exchange(const BenchTls &b, const NkVector<uint8> &pin, bool tls, uint16 port = 0u, bool singleBlock = false) {
+	Issue Exchange(const BenchTls &b, const NkVector<uint8> &pin, bool tls, uint16 port = 0u,
+				   bool singleBlock = false) {
 		Issue r;
 		NkWebSocketHost host;
 		if (!host.Start(NkAddress("127.0.0.1", b.clearPort))) {
@@ -209,12 +212,14 @@ namespace {
 	}
 
 	void Dire(const char *witness, const Issue &r) {
-		NkPrintfOutput("[tls] %s VU : ouvert=%d hote_ouvert=%d code=%u raison=« %s » recu_hote=« %s » recu_client=« %s »\n", witness,
-					   r.opened ? 1 : 0, r.hostOpened ? 1 : 0, static_cast<unsigned>(r.code), r.reason.CStr(), r.hostReceived.CStr(),
-					   r.clientReceived.CStr());
+		NkPrintfOutput(
+			"[tls] %s VU : ouvert=%d hote_ouvert=%d code=%u raison=« %s » recu_hote=« %s » recu_client=« %s »\n",
+			witness, r.opened ? 1 : 0, r.hostOpened ? 1 : 0, static_cast<unsigned>(r.code), r.reason.CStr(),
+			r.hostReceived.CStr(), r.clientReceived.CStr());
 		// le refus du certificat, et le temps de l'ouverture (millisecondes entières)
-		NkPrintfOutput("[tls] %s MESURE : cert_refuse=%d poll_max_ms=%u ouverture_ms=%u polls=%d\n", witness, r.certRefuse ? 1 : 0,
-					   static_cast<unsigned>(r.pollMaxMs), static_cast<unsigned>(r.openingMs), static_cast<int>(r.openingPolls));
+		NkPrintfOutput("[tls] %s MESURE : cert_refuse=%d poll_max_ms=%u ouverture_ms=%u polls=%d\n", witness,
+					   r.certRefuse ? 1 : 0, static_cast<unsigned>(r.pollMaxMs), static_cast<unsigned>(r.openingMs),
+					   static_cast<int>(r.openingPolls));
 	}
 
 } // namespace
@@ -288,26 +293,28 @@ TEST_CASE(NKNetworkWebSocketTls, T5_HandshakeWithoutFreeze) {
 	const Issue r = Exchange(b, b.pin, true, b.slowPort, unSeulTenant);
 	Dire("T5", r);
 	NkPrintfOutput("[tls] T5 BORNE : retard=%u ms ; il faut ouverture_ms >= %u et poll_max_ms < %u%s\n",
-				   static_cast<unsigned>(b.delayMs), static_cast<unsigned>(2u * b.delayMs), static_cast<unsigned>(b.delayMs / 3u),
-				   unSeulTenant ? " (MUTATION un-seul-tenant)" : "");
+				   static_cast<unsigned>(b.delayMs), static_cast<unsigned>(2u * b.delayMs),
+				   static_cast<unsigned>(b.delayMs / 3u), unSeulTenant ? " (MUTATION un-seul-tenant)" : "");
 	ASSERT_TRUE_MSG(r.opened, r.reason.CStr());
 	ASSERT_TRUE(r.clientReceived == NkString("réponse de l'hôte : ") + kText);
 	ASSERT_FALSE(r.certRefuse);
 	ASSERT_TRUE(r.openingMs >= static_cast<float64>(2u * b.delayMs)); // le retard était sur le chemin
-	ASSERT_TRUE(r.pollMaxMs < static_cast<float64>(b.delayMs / 3u));	  // aucun Poll ne l'a attendu
+	ASSERT_TRUE(r.pollMaxMs < static_cast<float64>(b.delayMs / 3u));  // aucun Poll ne l'a attendu
 }
 
 // (23/12/2026) LES AUTORITÉS D'ANDROID 14 ET PLUS, sans réseau ni téléphone (aucun relais : T6 court
 // toujours). Écrit AVANT la mesure :
 //   (T6a) l'ordre que NkTlsClient (mbed-TLS) lit : l'APEX de Conscrypt D'ABORD, /system ensuite ;
-//   (T6b) mbed-TLS (là où il est compilé : Linux, Android) lit un dossier AU FORMAT D'ANDROID fait ici (« 5ed36f99.0 » : le
-//         texte d'openssl puis le PEM du premier certificat de /etc/ssl/certs/ca-certificates.crt) : UNE autorité ; le même
-//         fichier sans son PEM : ZÉRO ; un dossier absent : ZÉRO. Sous Windows (Schannel) : « T6b sauté ».
+//   (T6b) mbed-TLS (là où il est compilé : Linux, Android) lit un dossier AU FORMAT D'ANDROID fait ici (« 5ed36f99.0 »
+//   : le
+//         texte d'openssl puis le PEM du premier certificat de /etc/ssl/certs/ca-certificates.crt) : UNE autorité ; le
+//         même fichier sans son PEM : ZÉRO ; un dossier absent : ZÉRO. Sous Windows (Schannel) : « T6b sauté ».
 // Contre-épreuve : NK_WS_MUTATION=tls-sans-apex (l'ordre d'avant, /system seul) : T6a ROUGIT.
 TEST_CASE(NKNetworkWebSocketTls, T6_AndroidAuthoritiesApexFirst) {
 	usize n = 0u;
 	const char *const *d = NkTlsAndroidAuthorityFolders(n);
-	NkPrintfOutput("[tls] T6 VU : %u dossier(s) ; le premier : %s\n", static_cast<unsigned>(n), n > 0u ? d[0] : "(aucun)");
+	NkPrintfOutput("[tls] T6 VU : %u dossier(s) ; le premier : %s\n", static_cast<unsigned>(n),
+				   n > 0u ? d[0] : "(aucun)");
 	// Une seule condition : un ASSERT raté ne sort pas du test, et d[1] n'existe pas quand n vaut 1 (vu à 12:23 : la
 	// contre-épreuve lisait hors du tableau).
 	const bool order = n == 2u && NkString(d[0]) == NkString("/apex/com.android.conscrypt/cacerts") &&
@@ -324,7 +331,8 @@ TEST_CASE(NKNetworkWebSocketTls, T6_AndroidAuthoritiesApexFirst) {
 	const usize end = start != NkString::npos ? magasin.Find(kEnd, start) : NkString::npos;
 	ASSERT_TRUE_MSG(end != NkString::npos, "T6b : aucun certificat dans /etc/ssl/certs/ca-certificates.crt");
 	const NkString pem = magasin.SubStr(start, end + NkStringView(kEnd).Size() - start);
-	const NkString text("Certificate:\n    Data:\n        Version: 3 (0x2)\n        Signature Algorithm: sha256WithRSAEncryption\n");
+	const NkString text(
+		"Certificate:\n    Data:\n        Version: 3 (0x2)\n        Signature Algorithm: sha256WithRSAEncryption\n");
 	const NkString base("/tmp/nk_tls_t6/");
 	(void)NkDirectory::Delete(base.CStr(), true);
 	(void)NkDirectory::CreateRecursive((base + "android").CStr());
@@ -333,8 +341,8 @@ TEST_CASE(NKNetworkWebSocketTls, T6_AndroidAuthoritiesApexFirst) {
 	(void)NkFile::WriteAllText((base + "texte/5ed36f99.0").CStr(), text.CStr());
 	const int32 read = NkTlsAuthoritiesInFolder((base + "android").CStr());
 	const int32 withoutPem = NkTlsAuthoritiesInFolder((base + "texte").CStr());
-	NkPrintfOutput("[tls] T6b VU : format Android %d autorite(s), sans PEM %d, dossier absent %d\n", static_cast<int>(read),
-				   static_cast<int>(withoutPem), static_cast<int>(absent));
+	NkPrintfOutput("[tls] T6b VU : format Android %d autorite(s), sans PEM %d, dossier absent %d\n",
+				   static_cast<int>(read), static_cast<int>(withoutPem), static_cast<int>(absent));
 	(void)NkDirectory::Delete(base.CStr(), true);
 	ASSERT_TRUE(read == 1);
 	ASSERT_TRUE(withoutPem == 0);

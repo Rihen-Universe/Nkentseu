@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkNetWorld.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -52,7 +55,7 @@
 //   • NkBitStream.h   : sérialisation bit-précise des messages
 //   • NkNetDefines.h  : NkNetId, NkPeerId, NkTimestampMs, canaux
 //
-// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE     : 2026-07-12
 // VERSION  : 1.0.0
 // LICENCE  : usage régi par le fichier LICENSE à la racine du dépôt
@@ -614,11 +617,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 				// Types de messages du protocole de réplication
 				// -------------------------------------------------------------
-				enum class MsgType : uint8 {
-					NK_MsgType_Snapshot = 1,
-					NK_MsgType_Despawn = 2,
-					NK_MsgType_Input = 3
-				};
+				enum class MsgType : uint8 { NK_MsgType_Snapshot = 1, NK_MsgType_Despawn = 2, NK_MsgType_Input = 3 };
 
 				/// File d'inputs par pair (serveur).
 				struct PeerInputQueue {
@@ -700,6 +699,6 @@ namespace nkentseu {
 #endif // NKENTSEU_NETWORK_NKNETWORLD_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. Tous droits réservés.
-// Licence Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

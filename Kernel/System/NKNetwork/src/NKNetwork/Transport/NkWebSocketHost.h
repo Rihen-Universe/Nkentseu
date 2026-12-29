@@ -1,4 +1,4 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkWebSocketHost.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -45,11 +45,9 @@
 // À côté : NkWebSocketServer, plus ancien, ne tient qu'UN client ; c'est le pont
 // de NKCode avec les outils de cette machine. Le client : NkWebSocketClient.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -74,19 +72,21 @@ namespace nkentseu {
 		struct NkWebSocketLimits {
 				/// Les clients connectés au plus. Le suivant reçoit « 503 » et s'en va.
 				uint32 maxClients = 64u;
-				/// Les connexions dont l'ouverture n'est pas finie, au plus ; les autres attendent leur tour dans le système.
+				/// Les connexions dont l'ouverture n'est pas finie, au plus ; les autres attendent leur tour dans le
+				/// système.
 				uint32 maxOpening = 32u;
 				/// Le temps donné pour finir l'ouverture, en millisecondes.
 				uint32 openingMs = 5000u;
 				/// Le plus long message admis, tous ses morceaux réunis. Au-delà : coupé dès l'annonce de la longueur.
 				uint32 maxMessageBytes = 65536u;
-				/// Les messages (et les pings) qu'un client peut envoyer par seconde. Au-delà, ils sont refusés ; s'il insiste,
-				/// il est coupé.
+				/// Les messages (et les pings) qu'un client peut envoyer par seconde. Au-delà, ils sont refusés ; s'il
+				/// insiste, il est coupé.
 				uint32 messagesPerSecond = 60u;
-				/// Les octets qu'un client peut envoyer par seconde. Au-delà, le serveur ne les LIT pas encore : rien n'est perdu,
-				/// c'est l'envoi du client qui ralentit.
+				/// Les octets qu'un client peut envoyer par seconde. Au-delà, le serveur ne les LIT pas encore : rien
+				/// n'est perdu, c'est l'envoi du client qui ralentit.
 				uint32 bytesPerSecond = 65536u;
-				/// Ce qui attend d'être envoyé à un client, au plus. Un client trop lent est coupé : il ne remplit pas la mémoire.
+				/// Ce qui attend d'être envoyé à un client, au plus. Un client trop lent est coupé : il ne remplit pas
+				/// la mémoire.
 				uint32 maxSendQueueBytes = 1048576u;
 				/// Sans aucune nouvelle d'un client pendant ce temps, le serveur lui envoie un ping...
 				uint32 pingAfterMs = 15000u;
@@ -101,18 +101,18 @@ namespace nkentseu {
 		 * @brief Pourquoi le serveur a refusé quelque chose.
 		 */
 		enum class NkWebSocketRefusal : uint8 {
-			NK_WebSocketRefusal_Bad_Opening = 0,  ///< ce n'est pas une ouverture WebSocket
-			NK_WebSocketRefusal_Slow_Opening,	  ///< l'ouverture n'a pas fini à temps
-			NK_WebSocketRefusal_Header,			  ///< l'en-tête exigé (RequireHeader) manque ou est faux
-			NK_WebSocketRefusal_Origin,			  ///< une page web que personne n'a admise (AllowOrigin)
-			NK_WebSocketRefusal_Full,			  ///< le serveur est complet
-			NK_WebSocketRefusal_Bad_Frame,		  ///< trame non masquée ou mal formée
-			NK_WebSocketRefusal_Message_Too_Long, ///< message plus long que maxMessageBytes
-			NK_WebSocketRefusal_Invalid_Text,	  ///< texte qui n'est pas de l'UTF-8
+			NK_WebSocketRefusal_Bad_Opening = 0,   ///< ce n'est pas une ouverture WebSocket
+			NK_WebSocketRefusal_Slow_Opening,	   ///< l'ouverture n'a pas fini à temps
+			NK_WebSocketRefusal_Header,			   ///< l'en-tête exigé (RequireHeader) manque ou est faux
+			NK_WebSocketRefusal_Origin,			   ///< une page web que personne n'a admise (AllowOrigin)
+			NK_WebSocketRefusal_Full,			   ///< le serveur est complet
+			NK_WebSocketRefusal_Bad_Frame,		   ///< trame non masquée ou mal formée
+			NK_WebSocketRefusal_Message_Too_Long,  ///< message plus long que maxMessageBytes
+			NK_WebSocketRefusal_Invalid_Text,	   ///< texte qui n'est pas de l'UTF-8
 			NK_WebSocketRefusal_Too_Many_Messages, ///< message au-delà de messagesPerSecond (le client reste)
-			NK_WebSocketRefusal_Flood,			  ///< client coupé : il envoyait beaucoup trop de messages
-			NK_WebSocketRefusal_Slow_Client,	  ///< client coupé : il ne lit pas ce qu'on lui envoie
-			NK_WebSocketRefusal_Silent_Client,	  ///< client coupé : muet, même au ping
+			NK_WebSocketRefusal_Flood,			   ///< client coupé : il envoyait beaucoup trop de messages
+			NK_WebSocketRefusal_Slow_Client,	   ///< client coupé : il ne lit pas ce qu'on lui envoie
+			NK_WebSocketRefusal_Silent_Client,	   ///< client coupé : muet, même au ping
 			NK_WebSocketRefusal_Count
 		};
 
@@ -137,14 +137,16 @@ namespace nkentseu {
 				void AcceptProtocol(const char *name);
 				/**
 				 * @fn RequireHeader
-				 * @brief Exige cet en-tête, à cette valeur exacte, dans l'ouverture (un jeton). Sinon « 401 ». Un nom vide retire l'exigence.
+				 * @brief Exige cet en-tête, à cette valeur exacte, dans l'ouverture (un jeton). Sinon « 401 ». Un nom
+				 * vide retire l'exigence.
 				 * @param name le nom de l'en-tete, du protocole ou de l'interface
 				 * @param value la valeur exigee
 				 */
 				void RequireHeader(const char *name, const NkString &value);
 				/**
 				 * @fn AllowOrigin
-				 * @brief Admet les pages web de cette origine (« https://exemple.com »). « * » : toutes, un choix à peser.
+				 * @brief Admet les pages web de cette origine (« https://exemple.com »). « * » : toutes, un choix à
+				 * peser.
 				 * @param origin l'origine acceptee
 				 */
 				void AllowOrigin(const char *origin);
@@ -161,8 +163,10 @@ namespace nkentseu {
 				bool Start(uint16 port, const NkWebSocketLimits &bornes = NkWebSocketLimits());
 				/**
 				 * @fn Start
-				 * @brief Écoute `adresse`. 0.0.0.0 ouvre le serveur à tout le réseau, sans chiffrement : le journal prévient.
-				 * @return false : LastError() dit pourquoi (port déjà pris, adresse absente de cette machine, borne à zéro).
+				 * @brief Écoute `adresse`. 0.0.0.0 ouvre le serveur à tout le réseau, sans chiffrement : le journal
+				 * prévient.
+				 * @return false : LastError() dit pourquoi (port déjà pris, adresse absente de cette machine, borne à
+				 * zéro).
 				 * @param adresse l'adresse d'ecoute
 				 * @param bornes les limites de la connexion
 				 */
@@ -183,6 +187,7 @@ namespace nkentseu {
 				bool IsRunning() const noexcept {
 					return mEnMarche;
 				}
+
 				/**
 				 * @fn Address
 				 * @brief L'adresse réellement écoutée, port attribué compris.
@@ -191,6 +196,7 @@ namespace nkentseu {
 				const NkAddress &Address() const noexcept {
 					return mAddress;
 				}
+
 				/**
 				 * @fn Port
 				 * @brief Rend le port d'ecoute reel.
@@ -199,6 +205,7 @@ namespace nkentseu {
 				uint16 Port() const noexcept {
 					return mEnMarche ? mAddress.Port() : static_cast<uint16>(0u);
 				}
+
 				/**
 				 * @fn LastError
 				 * @brief Rend le texte de la derniere erreur, vide s'il n'y en a pas.
@@ -217,8 +224,8 @@ namespace nkentseu {
 				void Poll();
 				/**
 				 * @fn PollAt
-				 * @brief La même chose, avec l'heure de l'appelant, en millisecondes : elle ne recule jamais. Pour un banc, ou un programme
-				 * qui a son horloge. Ne pas mélanger les deux.
+				 * @brief La même chose, avec l'heure de l'appelant, en millisecondes : elle ne recule jamais. Pour un
+				 * banc, ou un programme qui a son horloge. Ne pas mélanger les deux.
 				 * @param maintenantMs l'heure courante, en millisecondes
 				 */
 				void PollAt(uint64 maintenantMs);
@@ -234,7 +241,8 @@ namespace nkentseu {
 
 				/**
 				 * @fn SendText
-				 * @brief @return false : ce client n'est plus là, le texte n'est pas de l'UTF-8, ou le client, trop lent, vient d'être coupé.
+				 * @brief @return false : ce client n'est plus là, le texte n'est pas de l'UTF-8, ou le client, trop
+				 * lent, vient d'être coupé.
 				 * @param client l'identifiant du client
 				 * @param text le texte du message
 				 */
@@ -256,7 +264,8 @@ namespace nkentseu {
 				uint32 BroadcastText(const NkString &text, uint32 sauf = 0u);
 				/**
 				 * @fn Disconnect
-				 * @brief Ferme proprement. Plus aucun message de ce client ; son événement Closed vient au prochain NextEvent.
+				 * @brief Ferme proprement. Plus aucun message de ce client ; son événement Closed vient au prochain
+				 * NextEvent.
 				 * @param client l'identifiant du client
 				 * @param code le code (RFC 6455)
 				 * @param phrase la phrase de fermeture
@@ -273,6 +282,7 @@ namespace nkentseu {
 				uint32 ClientCount() const noexcept {
 					return mOpen;
 				}
+
 				/**
 				 * @fn IsConnected
 				 * @brief Dit si le client donne est connecte.
@@ -294,6 +304,7 @@ namespace nkentseu {
 				 * @return le nombre d'octets en attente
 				 */
 				usize SendQueueBytes(uint32 client) const noexcept;
+
 				/**
 				 * @fn Limits
 				 * @brief Rend les bornes en vigueur.
@@ -302,6 +313,7 @@ namespace nkentseu {
 				const NkWebSocketLimits &Limits() const noexcept {
 					return mBounds;
 				}
+
 				/**
 				 * @fn Refusals
 				 * @brief Les refus depuis Start, par raison.
@@ -348,6 +360,7 @@ namespace nkentseu {
 				NkLink *Find(uint32 client) const noexcept;
 				NkLink *FindOpen(uint32 client) const noexcept;
 				void Push(NkWebSocketEvent &&event);
+
 				usize EnAttente() const noexcept {
 					return mEvents.Size() - mPremier;
 				}
@@ -371,7 +384,7 @@ namespace nkentseu {
 				NkVector<NkLink *> mLinks;
 				uint32 mLastNumber = 0u;
 				uint32 mOpenings = 0u; ///< ouvertures pas finies
-				uint32 mSlots = 0u;	 ///< clients ouverts, et ceux dont la fermeture n'est pas finie
+				uint32 mSlots = 0u;	   ///< clients ouverts, et ceux dont la fermeture n'est pas finie
 				uint32 mOpen = 0u;
 
 				NkVector<uint8> mBuffer;

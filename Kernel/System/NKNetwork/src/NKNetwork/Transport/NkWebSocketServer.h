@@ -1,9 +1,15 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKNETWORK_NKWEBSOCKETSERVER_H__
+#define __NKENTSEU_NKNETWORK_NKWEBSOCKETSERVER_H__
 // -----------------------------------------------------------------------------
 // @File    NkWebSocketServer.h
 // @Brief   Serveur WebSocket (RFC 6455) minimal et sans dependance externe.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @License Proprietary - Free to use and modify
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // NKNetwork savait deja faire du TCP serveur (NkSocket : Listen/Accept) et
 // mentionnait WebSocket dans sa feuille de route, sans l'implementer — hors
@@ -179,8 +185,8 @@ namespace nkentseu {
 
 			private:
 				bool AcceptPending() noexcept;
-				bool TryHandshake() noexcept;	  // consomme mRxRaw jusqu'a la fin des en-tetes
-				void DecodeFrames() noexcept;	  // consomme mRxRaw -> mMessages
+				bool TryHandshake() noexcept; // consomme mRxRaw jusqu'a la fin des en-tetes
+				void DecodeFrames() noexcept; // consomme mRxRaw -> mMessages
 				bool SendFrame(uint8 opcode, const uint8 *data, usize len) noexcept;
 
 				NkSocket mListen;
@@ -190,11 +196,11 @@ namespace nkentseu {
 				bool mHandshakeDone = false;
 				uint16 mPort = 0;
 
-				NkVector<uint8> mRxRaw;			 // octets bruts recus, pas encore interpretes
-				NkVector<uint8> mFragment;		 // message en cours (trames fragmentees)
-				NkVector<NkString> mMessages;	 // messages complets, prets a etre depiles
-				NkString mHandshakeRequest;		 // requete HTTP d'ouverture (pour RequestHeader)
-				NkString mRequiredHeader;			 // (22/10) vide : aucune exigence (le comportement d'avant)
+				NkVector<uint8> mRxRaw;		  // octets bruts recus, pas encore interpretes
+				NkVector<uint8> mFragment;	  // message en cours (trames fragmentees)
+				NkVector<NkString> mMessages; // messages complets, prets a etre depiles
+				NkString mHandshakeRequest;	  // requete HTTP d'ouverture (pour RequestHeader)
+				NkString mRequiredHeader;	  // (22/10) vide : aucune exigence (le comportement d'avant)
 				NkString mRequiredValue;
 				uint32 mAuthRefusal = 0;
 				NkString mProtocolAccepted; // (22/10) vide : aucun sous-protocole renvoye (le comportement d'avant)
@@ -203,3 +209,5 @@ namespace nkentseu {
 
 	} // namespace net
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKNETWORK_NKWEBSOCKETSERVER_H__

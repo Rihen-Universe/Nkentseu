@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKNETWORK_NKTLSCLIENT_H__
+#define __NKENTSEU_NKNETWORK_NKTLSCLIENT_H__
 // =============================================================================
 // NkTlsClient.h — LE TLS D'UN CLIENT, SUR UNE SOCKET TCP DEJA CONNECTEE (23/10/2026).
 //
@@ -7,7 +12,7 @@
 // Decision de Rodolf (23/10) : « oui » a Schannel, le TLS de WINDOWS -- aucune bibliotheque ajoutee, mbed-TLS
 // (Externals/Libs/NKMbedTLS, l'option de NkHTTPClient) n'est pas touche. Hors Windows, IsSupported() est faux et
 // Handshake() le dit (NK_NetResult_Platform_Unsupported) : rien n'est promis.
-// (23/12/2026, nkora-enligne-16) SECOND MOTEUR, mbed-TLS, HORS Windows (Linux, Android ; le wss de NKORA) : quand
+// (23/12/2026) SECOND MOTEUR, mbed-TLS, HORS Windows (Linux, Android ; le wss de NKORA) : quand
 // NKNetwork est construit avec NK_ENABLE_TLS=1 (il lie alors NKMbedTLS, licence Apache-2.0 retenue). Memes promesses
 // que Schannel : certificat verifie (autorites du systeme et nom d'hote), ou l'epingle ; TLS 1.2 et 1.3. Sans
 // NK_ENABLE_TLS, hors Windows, rien ne change (IsSupported() faux). Windows garde Schannel et sa disposition a l'octet.
@@ -24,7 +29,7 @@
 // jamais toucher au magasin de confiance de la machine.
 // TLS 1.2 (Facebook, YouTube et Twitch le servent ; TLS 1.3 viendra avec SCH_CREDENTIALS).
 // =============================================================================
-#include "NKPlatform/NkPlatformDetect.h" // (nkora-enligne-16) NKENTSEU_PLATFORM_WINDOWS : le membre du moteur mbed-TLS
+#include "NKPlatform/NkPlatformDetect.h" // NKENTSEU_PLATFORM_WINDOWS : le membre du moteur mbed-TLS
 #include "NKNetwork/NkNetworkApi.h"
 #include "NKNetwork/Core/NkNetDefines.h"
 #include "NKNetwork/Transport/NkSocket.h"
@@ -55,8 +60,8 @@ namespace nkentseu {
 
 				/**
 				 * @fn Handshake
-				 * @brief La poignee de main TLS sur `socket` (TCP, connectee, bloquante). `host` : le nom attendu dans le
-				 * certificat (et envoye en SNI). `pinnedDer` / `pinnedSize` : l'epingle (voir l'en-tete), ou nul.
+				 * @brief La poignee de main TLS sur `socket` (TCP, connectee, bloquante). `host` : le nom attendu dans
+				 * le certificat (et envoye en SNI). `pinnedDer` / `pinnedSize` : l'epingle (voir l'en-tete), ou nul.
 				 * @param socket le socket connecte, non possede
 				 * @param host le nom du serveur, pour la verification du certificat
 				 * @param pinnedDer le certificat attendu (DER), ou nullptr
@@ -70,12 +75,13 @@ namespace nkentseu {
 
 				/**
 				 * @fn HandshakeStep
-				 * @brief (nkora-enligne-17, 23/12/2026) LA MEME POIGNEE DE MAIN, PAR ETAPES (le jeu : son image ne s'arrete pas
-				 * pendant la connexion). Chaque appel avance avec les octets DEJA arrives (Select a 0 ms) et rend la main :
-				 * NK_NetResult_OK et `done` faux : rappeler plus tard (le meme socket, les memes host et epingle) ; NK_NetResult_OK et
-				 * `done` vrai : ouverte ; autre chose : refus (LastError, CertificateRejected). Le premier appel commence ;
-				 * le temps total est borne par l'appelant (NkWebSocketClient : openingMs). Seuls les calculs du TLS et
-				 * l'envoi de ses petits messages (socket bloquante, quelques centaines d'octets) prennent du temps.
+				 * @brief (23/12/2026) LA MEME POIGNEE DE MAIN, PAR ETAPES (le jeu : son image ne
+				 * s'arrete pas pendant la connexion). Chaque appel avance avec les octets DEJA arrives (Select a 0 ms)
+				 * et rend la main : NK_NetResult_OK et `done` faux : rappeler plus tard (le meme socket, les memes host
+				 * et epingle) ; NK_NetResult_OK et `done` vrai : ouverte ; autre chose : refus (LastError,
+				 * CertificateRejected). Le premier appel commence ; le temps total est borne par l'appelant
+				 * (NkWebSocketClient : openingMs). Seuls les calculs du TLS et l'envoi de ses petits messages (socket
+				 * bloquante, quelques centaines d'octets) prennent du temps.
 				 * @param socket le socket connecte, non possede
 				 * @param host le nom du serveur, pour la verification du certificat
 				 * @param pinnedDer le certificat attendu (DER), ou nullptr
@@ -97,20 +103,22 @@ namespace nkentseu {
 
 				/**
 				 * @fn Recv
-				 * @brief Des octets dechiffres : d'abord ceux deja en attente ; sinon UNE lecture de la socket (bloquante :
-				 * l'appeler quand elle est prete, ou quand Pending() est vrai). `outSize` = 0 et NK_NetResult_OK : un
-				 * enregistrement TLS n'est pas encore entier, rappeler. NK_NetResult_Not_Connected : le serveur a ferme.
+				 * @brief Des octets dechiffres : d'abord ceux deja en attente ; sinon UNE lecture de la socket
+				 * (bloquante : l'appeler quand elle est prete, ou quand Pending() est vrai). `outSize` = 0 et
+				 * NK_NetResult_OK : un enregistrement TLS n'est pas encore entier, rappeler. NK_NetResult_Not_Connected
+				 * : le serveur a ferme.
 				 * @param buffer la zone qui recoit
 				 * @param capacity la taille de la zone
 				 * @param outSize recoit le nombre d'octets lus
-				 * @return NK_NetResult_OK (`outSize` peut valoir 0), NK_NetResult_Not_Connected si le serveur a ferme, sinon la cause
+				 * @return NK_NetResult_OK (`outSize` peut valoir 0), NK_NetResult_Not_Connected si le serveur a ferme,
+				 * sinon la cause
 				 */
 				[[nodiscard]] NkNetResult Recv(void *buffer, uint32 capacity, uint32 &outSize) noexcept;
 
 				/**
 				 * @fn Pending
-				 * @brief Des octets deja dechiffres (ou des octets chiffres deja recus) attendent : Recv rendra sans attendre
-				 * la socket.
+				 * @brief Des octets deja dechiffres (ou des octets chiffres deja recus) attendent : Recv rendra sans
+				 * attendre la socket.
 				 * @return vrai si des octets dechiffres attendent d'etre lus
 				 */
 				bool Pending() const noexcept;
@@ -168,13 +176,13 @@ namespace nkentseu {
 				bool mCredOk = false, mCtxOk = false;
 				uint32 mHeader = 0, mTrailer = 0, mMaxMessage = 0;
 #if !defined(NKENTSEU_PLATFORM_WINDOWS)
-				// (nkora-enligne-16, 23/12/2026) L'etat du moteur mbed-TLS (contexte, configuration, alea, autorites),
+				// (23/12/2026) L'etat du moteur mbed-TLS (contexte, configuration, alea, autorites),
 				// opaque ici, decrit dans le .cpp ; nul hors poignee de main. Hors Windows SEULEMENT : sous Windows la
 				// disposition de la classe ne change pas.
 				void *mMbed = nullptr;
 #endif
 				bool Fail(const char *what, int32 status, bool cert) noexcept;
-				// (nkora-enligne-17) Les deux moities de la poignee de main, partagees par Handshake (d'un seul tenant,
+				// Les deux moities de la poignee de main, partagees par Handshake (d'un seul tenant,
 				// attente `waitMs` a chaque lecture) et HandshakeStep (par etapes, aucune attente) : un seul code.
 				NkNetResult Begin(NkSocket &socket, const char *host, bool pin) noexcept;
 				NkNetResult Advance(NkSocket &socket, const char *host, const uint8 *pinnedDer, usize pinnedSize,
@@ -183,3 +191,5 @@ namespace nkentseu {
 
 	} // namespace net
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKNETWORK_NKTLSCLIENT_H__

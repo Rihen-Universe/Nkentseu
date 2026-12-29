@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKNetwork/Transport/NkSocket.h
 // =============================================================================
@@ -19,7 +22,7 @@
 //   - Utiliser SetNonBlocking(true) pour les applications interactives
 //   - Vérifier les codes de retour NkNetResult pour chaque opération
 //
-// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE     : 2026-02-10
 // VERSION  : 1.0.0
 // LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
@@ -435,11 +438,11 @@ namespace nkentseu {
 						uint8 ipv6[16];		///< Octets pour adresse IPv6 (128 bits)
 				} mIP;
 
-				// (16/12/2026) Les valeurs de départ : « NkAddress a; » laissait ces trois champs au hasard, et IsValid()
-				// rendait parfois vrai là où la documentation du constructeur promet faux.
-				uint16 mPort = 0;				   ///< Numéro de port en host byte order
+				// (16/12/2026) Les valeurs de départ : « NkAddress a; » laissait ces trois champs au hasard, et
+				// IsValid() rendait parfois vrai là où la documentation du constructeur promet faux.
+				uint16 mPort = 0;					   ///< Numéro de port en host byte order
 				Family mFamily = Family::NK_Family_V4; ///< Famille d'adresse (IPv4 ou IPv6)
-				bool mValid = false;			   ///< Indicateur de validité après construction
+				bool mValid = false;				   ///< Indicateur de validité après construction
 		};
 
 		// =================================================================
@@ -556,7 +559,7 @@ namespace nkentseu {
 				 */
 				enum class Type : uint8 {
 					NK_Socket_UDP = 0, ///< Datagrammes non-connectés — latence minimale, perte possible
-					NK_Socket_TCP		///< Flux connectés — livraison garantie, ordre préservé
+					NK_Socket_TCP	   ///< Flux connectés — livraison garantie, ordre préservé
 				};
 
 				// -------------------------------------------------------------
@@ -781,7 +784,8 @@ namespace nkentseu {
 
 				/**
 				 * @fn OpenListener
-				 * @brief Ouvre une ÉCOUTE TCP d'un seul geste : adresse prise, file d'attente, mode non bloquant (16/12/2026).
+				 * @brief Ouvre une ÉCOUTE TCP d'un seul geste : adresse prise, file d'attente, mode non bloquant
+				 * (16/12/2026).
 				 * @param localAddr Adresse écoutée, IPv4 ou IPv6. Port 0 : le système en choisit un libre.
 				 * @param backlog Connexions que le système garde en attente avant Accept().
 				 * @return NK_NetResult_OK ; GetLocalAddr() rend alors l'adresse RÉELLE, port attribué compris.
@@ -805,8 +809,8 @@ namespace nkentseu {
 				/**
 				 * @fn ConnectionSettled
 				 * @brief La connexion commencée par OpenConnection() est-elle finie ?
-				 * @param outResult [OUT] Quand c'est fini : NK_NetResult_OK (connecté), NK_NetResult_Connection_Refused, ou
-				 *        NK_NetResult_Socket_Error.
+				 * @param outResult [OUT] Quand c'est fini : NK_NetResult_OK (connecté),
+				 * NK_NetResult_Connection_Refused, ou NK_NetResult_Socket_Error.
 				 * @return false tant que le système attend encore la réponse du serveur.
 				 */
 				[[nodiscard]] bool ConnectionSettled(NkNetResult &outResult) noexcept;
@@ -1318,6 +1322,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. Tous droits réservés.
-// Licence Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

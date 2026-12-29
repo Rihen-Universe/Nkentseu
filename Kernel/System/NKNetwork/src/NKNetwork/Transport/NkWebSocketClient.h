@@ -1,4 +1,4 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkWebSocketClient.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -39,11 +39,9 @@
 //   - Dans un navigateur (WebAssembly), c'est le navigateur qui ouvre les
 //     WebSocket : ce client-ci n'y sert pas.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -82,7 +80,8 @@ namespace nkentseu {
 				uint32 maxMessageBytes = 1048576u;
 				/// Ce qui attend d'être envoyé, au plus. Au-delà, SendText rend false et rien n'est ajouté.
 				uint32 maxSendQueueBytes = 1048576u;
-				/// Sans nouvelle du serveur pendant ce temps : un ping ; sans réponse ensuite dans `pongWaitMs` : fermé.
+				/// Sans nouvelle du serveur pendant ce temps : un ping ; sans réponse ensuite dans `pongWaitMs` :
+				/// fermé.
 				uint32 pingAfterMs = 20000u;
 				uint32 pongWaitMs = 15000u;
 				uint32 closingMs = 2000u;
@@ -127,7 +126,8 @@ namespace nkentseu {
 				 * @return false : rien n'est parti (adresse ou option mal écrite) ; LastError() dit pourquoi.
 				 * @param options les reglages de la connexion
 				 */
-				bool Connect(const NkAddress &serveur, const NkWebSocketClientOptions &options = NkWebSocketClientOptions());
+				bool Connect(const NkAddress &serveur,
+							 const NkWebSocketClientOptions &options = NkWebSocketClientOptions());
 
 				/**
 				 * @fn Poll
@@ -150,7 +150,8 @@ namespace nkentseu {
 
 				/**
 				 * @fn SendText
-				 * @brief @return false : pas connecté, texte qui n'est pas de l'UTF-8, ou file d'envoi pleine (à renvoyer plus tard).
+				 * @brief @return false : pas connecté, texte qui n'est pas de l'UTF-8, ou file d'envoi pleine (à
+				 * renvoyer plus tard).
 				 * @param text le texte du message
 				 */
 				bool SendText(const NkString &text);
@@ -179,6 +180,7 @@ namespace nkentseu {
 				NkWebSocketClientState State() const noexcept {
 					return mState;
 				}
+
 				/**
 				 * @fn IsOpen
 				 * @brief Dit si le lien est etabli et utilisable.
@@ -187,6 +189,7 @@ namespace nkentseu {
 				bool IsOpen() const noexcept {
 					return mState == NkWebSocketClientState::NK_WebSocketClientState_Open;
 				}
+
 				/**
 				 * @fn Protocol
 				 * @brief Le sous-protocole retenu par le serveur ; vide : aucun.
@@ -195,6 +198,7 @@ namespace nkentseu {
 				const NkString &Protocol() const noexcept {
 					return mProtocol;
 				}
+
 				/**
 				 * @fn SendQueueBytes
 				 * @brief Rend le nombre d'octets en file d'envoi, pas encore partis.
@@ -203,6 +207,7 @@ namespace nkentseu {
 				usize SendQueueBytes() const noexcept {
 					return mOutput.Size() - mSent;
 				}
+
 				/**
 				 * @fn LastError
 				 * @brief Rend le texte de la derniere erreur, vide s'il n'y en a pas.
@@ -211,10 +216,12 @@ namespace nkentseu {
 				const NkString &LastError() const noexcept {
 					return mError;
 				}
+
 				/**
 				 * @fn TlsCertificateRejected
 				 * @brief wss:// : la dernière connexion a fini parce que le CERTIFICAT du serveur est refusé
-				 * (autorité inconnue, autre nom, épingle) ; revenir à la charge n'y changerait rien. Remis à faux par Connect.
+				 * (autorité inconnue, autre nom, épingle) ; revenir à la charge n'y changerait rien. Remis à faux par
+				 * Connect.
 				 * @return vrai si le certificat du serveur a ete refuse
 				 */
 				bool TlsCertificateRejected() const noexcept {
@@ -239,8 +246,8 @@ namespace nkentseu {
 				NkNetResult Receive(uint8 *octets, uint32 size, uint32 &read);
 
 				NkSocket mSocket;
-				NkTlsClient mTls; ///< wss:// seulement
-				bool mTlsEnCours = false;		  ///< la poignée de main TLS avance, un pas par Poll
+				NkTlsClient mTls;				   ///< wss:// seulement
+				bool mTlsEnCours = false;		   ///< la poignée de main TLS avance, un pas par Poll
 				bool mTlsCertificatRefuse = false; ///< voir TlsCertificateRejected
 				NkAddress mServeur;
 				NkWebSocketClientOptions mOptions;

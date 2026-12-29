@@ -1,4 +1,4 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkWebSocketProtocol.h
 // =============================================================================
@@ -13,11 +13,9 @@
 //     n'importe quelle taille, une trame trop longue est refusée dès son en-tête,
 //     avant que sa charge n'entre en mémoire.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -55,8 +53,8 @@ namespace nkentseu {
 				uint32 client = 0u;
 				/// Message : vrai si l'autre bout l'a envoyé en binaire. Faux : du texte, UTF-8 vérifié.
 				bool binary = false;
-				/// Message : les octets reçus. Closed : la phrase que l'autre bout a jointe à sa fermeture, souvent vide.
-				/// Dans les deux cas, du contenu REÇU : à ne pas croire, à ne pas recopier dans un journal.
+				/// Message : les octets reçus. Closed : la phrase que l'autre bout a jointe à sa fermeture, souvent
+				/// vide. Dans les deux cas, du contenu REÇU : à ne pas croire, à ne pas recopier dans un journal.
 				NkString data;
 				/// Closed : le code de la RFC 6455 (1000 normal, 1001 le serveur s'arrête, 1006 coupé sans adieu...).
 				uint16 code = 0u;
@@ -97,18 +95,20 @@ namespace nkentseu {
 		/**
 		 * @fn NkWebSocketAppendFrame
 		 * @brief Ajoute une trame entière à `sortie`.
-		 * @param masque Quatre octets tirés au hasard (un client doit masquer), ou nullptr (un serveur ne masque jamais).
+		 * @param masque Quatre octets tirés au hasard (un client doit masquer), ou nullptr (un serveur ne masque
+		 * jamais).
 		 * @param output recoit les octets ajoutes
 		 * @param code le code (RFC 6455)
 		 * @param data les octets a envoyer
 		 * @param size le nombre d'octets
 		 */
-		NKENTSEU_NETWORK_API void NkWebSocketAppendFrame(NkVector<uint8> &output, NkWebSocketOpcode code, const void *data, usize size,
-														 const uint8 *masque);
+		NKENTSEU_NETWORK_API void NkWebSocketAppendFrame(NkVector<uint8> &output, NkWebSocketOpcode code,
+														 const void *data, usize size, const uint8 *masque);
 
 		/**
 		 * @fn NkWebSocketClosePayload
-		 * @brief La charge d'une trame de fermeture : le code, puis la phrase, coupée à 123 octets sans trancher un caractère.
+		 * @brief La charge d'une trame de fermeture : le code, puis la phrase, coupée à 123 octets sans trancher un
+		 * caractère.
 		 * @param code le code (RFC 6455)
 		 * @param phrase la phrase de fermeture
 		 * @param output recoit les octets ajoutes
@@ -117,7 +117,8 @@ namespace nkentseu {
 
 		/**
 		 * @fn NkWebSocketTextIsValid
-		 * @brief Vrai si ce texte est de l'UTF-8 juste (ni suite tronquée, ni forme trop longue, ni demi-caractère UTF-16).
+		 * @brief Vrai si ce texte est de l'UTF-8 juste (ni suite tronquée, ni forme trop longue, ni demi-caractère
+		 * UTF-16).
 		 * @param text le texte du message
 		 * @return vrai si le texte est de l'UTF-8 valide
 		 */
@@ -139,7 +140,8 @@ namespace nkentseu {
 		 * @param name le nom de l'en-tete, du protocole ou de l'interface
 		 * @return la valeur de l'en-tete, vide s'il est absent
 		 */
-		NKENTSEU_NETWORK_API NkString NkHttpHeaderValue(const NkString &request, const char *name, uint32 *howMany = nullptr);
+		NKENTSEU_NETWORK_API NkString NkHttpHeaderValue(const NkString &request, const char *name,
+														uint32 *howMany = nullptr);
 
 		/**
 		 * @fn NkHttpListContains
@@ -159,7 +161,7 @@ namespace nkentseu {
 			NK_WebSocketReadResult_Message,		  ///< un message entier : Message(), Binary()
 			NK_WebSocketReadResult_Ping,		  ///< Control() est à renvoyer dans un pong
 			NK_WebSocketReadResult_Pong,
-			NK_WebSocketReadResult_Close, ///< CloseCode(), CloseText()
+			NK_WebSocketReadResult_Close,  ///< CloseCode(), CloseText()
 			NK_WebSocketReadResult_Refused ///< faute de l'autre bout : RefusalCode(), RefusalText(). Ne plus rien lire.
 		};
 
@@ -193,6 +195,7 @@ namespace nkentseu {
 				bool Binary() const noexcept {
 					return mMessageCode == static_cast<uint8>(NkWebSocketOpcode::NK_WebSocketOpcode_Binary);
 				}
+
 				/**
 				 * @fn Message
 				 * @brief Le message lu. L'appelant peut le prendre (NkMove) : la lecture suivante en commence un neuf.
@@ -201,6 +204,7 @@ namespace nkentseu {
 				NkString &Message() noexcept {
 					return mMessage;
 				}
+
 				/**
 				 * @fn Control
 				 * @brief Rend les octets de la derniere trame de controle.
@@ -209,6 +213,7 @@ namespace nkentseu {
 				const uint8 *Control() const noexcept {
 					return mControl;
 				}
+
 				/**
 				 * @fn ControlSize
 				 * @brief Rend la taille de la derniere trame de controle.
@@ -217,6 +222,7 @@ namespace nkentseu {
 				uint32 ControlSize() const noexcept {
 					return mControlSize;
 				}
+
 				/**
 				 * @fn CloseCode
 				 * @brief Rend le code de fermeture recu.
@@ -225,6 +231,7 @@ namespace nkentseu {
 				uint16 CloseCode() const noexcept {
 					return mCloseCode;
 				}
+
 				/**
 				 * @fn CloseText
 				 * @brief Rend la phrase de fermeture recue.
@@ -233,6 +240,7 @@ namespace nkentseu {
 				const NkString &CloseText() const noexcept {
 					return mCloseText;
 				}
+
 				/**
 				 * @fn RefusalCode
 				 * @brief Rend le code de refus a repondre au pair.
@@ -241,6 +249,7 @@ namespace nkentseu {
 				uint16 RefusalCode() const noexcept {
 					return mRefusalCode;
 				}
+
 				/**
 				 * @fn RefusalText
 				 * @brief Rend la phrase du refus.

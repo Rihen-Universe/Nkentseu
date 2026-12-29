@@ -5,9 +5,11 @@
 // (hooks par défaut) et NkNetWorld (registre + snapshots delta/keyframe +
 // inputs). Voir NkNetWorld.h pour l'architecture et le protocole filaire.
 //
-// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE     : 2026-07-12
 // LICENCE  : usage régi par le fichier LICENSE à la racine du dépôt
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "pch.h"
@@ -27,8 +29,7 @@ namespace nkentseu {
 			mCapacity = (capacity < 2u) ? 2u : capacity;
 		}
 
-		void NkNetInterpolator::Push(uint32 tick, NkTimestampMs receivedAt, const uint8 *state,
-									 uint32 size) noexcept {
+		void NkNetInterpolator::Push(uint32 tick, NkTimestampMs receivedAt, const uint8 *state, uint32 size) noexcept {
 			if (state == nullptr || size == 0) {
 				return;
 			}
@@ -51,8 +52,8 @@ namespace nkentseu {
 			}
 		}
 
-		bool NkNetInterpolator::Sample(NkTimestampMs renderTime, const NkNetSnapshot **outA,
-									   const NkNetSnapshot **outB, float32 &outAlpha) const noexcept {
+		bool NkNetInterpolator::Sample(NkTimestampMs renderTime, const NkNetSnapshot **outA, const NkNetSnapshot **outB,
+									   float32 &outAlpha) const noexcept {
 			if (outA == nullptr || outB == nullptr) {
 				return false;
 			}
@@ -629,6 +630,6 @@ namespace nkentseu {
 } // namespace nkentseu
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. Tous droits réservés.
-// Licence Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

@@ -1,10 +1,12 @@
 // =============================================================================
 // FICHIER  : Modules/System/NKNetwork/src/NKNetwork/NkNetDefines.h
 // MODULE   : NKNetwork
-// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE     : 2026-02-10
 // VERSION  : 1.0.0
 // LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // DESCRIPTION :
 //   Types fondamentaux, macros et détection de plateforme pour NKNetwork.
@@ -295,20 +297,20 @@ namespace nkentseu {
 		 * @see NkNetResultStr()
 		 */
 		enum class NkNetResult : uint8 {
-			NK_NetResult_OK = 0,				 ///< Opération réussie.
-			NK_NetResult_Invalid_Arg,			 ///< Argument invalide ou null.
-			NK_NetResult_Not_Connected,		 ///< Opération requiert une connexion active.
-			NK_NetResult_Already_Connected,	 ///< Tentative de connexion redondante.
-			NK_NetResult_Connection_Refused,	 ///< Serveur a rejeté la connexion.
-			NK_NetResult_Timeout,				 ///< Délai d'attente dépassé.
-			NK_NetResult_Packet_Too_Large,	 ///< Paquet dépasse kNkMaxPacketSize.
-			NK_NetResult_Socket_Error,		 ///< Erreur système au niveau socket.
-			NK_NetResult_Buffer_Full,			 ///< Buffer d'envoi/réception saturé.
-			NK_NetResult_Not_Initialized,		 ///< Module réseau non initialisé.
+			NK_NetResult_OK = 0,			   ///< Opération réussie.
+			NK_NetResult_Invalid_Arg,		   ///< Argument invalide ou null.
+			NK_NetResult_Not_Connected,		   ///< Opération requiert une connexion active.
+			NK_NetResult_Already_Connected,	   ///< Tentative de connexion redondante.
+			NK_NetResult_Connection_Refused,   ///< Serveur a rejeté la connexion.
+			NK_NetResult_Timeout,			   ///< Délai d'attente dépassé.
+			NK_NetResult_Packet_Too_Large,	   ///< Paquet dépasse kNkMaxPacketSize.
+			NK_NetResult_Socket_Error,		   ///< Erreur système au niveau socket.
+			NK_NetResult_Buffer_Full,		   ///< Buffer d'envoi/réception saturé.
+			NK_NetResult_Not_Initialized,	   ///< Module réseau non initialisé.
 			NK_NetResult_Platform_Unsupported, ///< Fonctionnalité non supportée sur plateforme.
-			NK_NetResult_Auth_Failed,			 ///< Échec d'authentification.
-			NK_NetResult_Banned,				 ///< Pair banni par le serveur.
-			NK_NetResult_Unknown				 ///< Erreur non catégorisée.
+			NK_NetResult_Auth_Failed,		   ///< Échec d'authentification.
+			NK_NetResult_Banned,			   ///< Pair banni par le serveur.
+			NK_NetResult_Unknown			   ///< Erreur non catégorisée.
 		};
 
 		/**
@@ -884,6 +886,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. Tous droits réservés.
-// Licence Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

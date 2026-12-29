@@ -1,11 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // NkWebSocketServer.cpp — RFC 6455, cote serveur, perimetre « IDE local ».
 // -----------------------------------------------------------------------------
 #include "NKNetwork/Transport/NkWebSocketServer.h"
-#include "NKContainers/String/NkStringHash.h"			  // NkHashSHA1
-#include "NKContainers/String/Encoding/NkBase64.h"		  // NkBase64::NkEncode
-#include "NKPlatform/NkEnv.h"							  // (15/11) la contre-epreuve du client mort
+#include "NKContainers/String/NkStringHash.h"	   // NkHashSHA1
+#include "NKContainers/String/Encoding/NkBase64.h" // NkBase64::NkEncode
+#include "NKPlatform/NkEnv.h"					   // (15/11) la contre-epreuve du client mort
 
 namespace nkentseu {
 	namespace net {
@@ -82,7 +84,8 @@ namespace nkentseu {
 				const NkAddress addr(127, 0, 0, 1, p);
 				if (mListen.Create(addr, NkSocket::Type::NK_Socket_TCP) != NkNetResult::NK_NetResult_OK)
 					continue; // port occupe : on essaie le suivant
-				if (mListen.SetNonBlocking(true) != NkNetResult::NK_NetResult_OK || mListen.Listen(4) != NkNetResult::NK_NetResult_OK) {
+				if (mListen.SetNonBlocking(true) != NkNetResult::NK_NetResult_OK ||
+					mListen.Listen(4) != NkNetResult::NK_NetResult_OK) {
 					mListen.Close();
 					continue;
 				}
@@ -156,7 +159,8 @@ namespace nkentseu {
 			}
 			// (22/10) L'EN-TETE EXIGE (RequireHeader) : absent ou faux -> 401, fermeture, et la place reste libre.
 			if (!mRequiredHeader.Empty() && !(RequestHeader(mRequiredHeader.CStr()) == mRequiredValue)) {
-				static const char kRefusal[] = "HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
+				static const char kRefusal[] =
+					"HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
 				(void)mClient.Send(kRefusal, static_cast<uint32>(sizeof(kRefusal) - 1));
 				mClient.Close();
 				mHasClient = false;
@@ -189,7 +193,8 @@ namespace nkentseu {
 					NkString token;
 					while (*p && *p != ',')
 						token += *p++;
-					while (!token.Empty() && (token.CStr()[token.Length() - 1] == ' ' || token.CStr()[token.Length() - 1] == '\t'))
+					while (!token.Empty() &&
+						   (token.CStr()[token.Length() - 1] == ' ' || token.CStr()[token.Length() - 1] == '\t'))
 						token = token.SubStr(0, token.Length() - 1);
 					if (token == mProtocolAccepted)
 						mProtocolKept = token;

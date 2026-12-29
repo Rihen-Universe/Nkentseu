@@ -1,15 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkWebSocketProtocol.cpp
 // =============================================================================
 // Description :
 //   La RFC 6455, commune au serveur et au client (voir l'en-tête).
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "pch.h"
@@ -37,12 +35,14 @@ namespace nkentseu {
 
 			bool KnownCode(uint8 code) {
 				return code <= static_cast<uint8>(Code::NK_WebSocketOpcode_Binary) ||
-					   (code >= static_cast<uint8>(Code::NK_WebSocketOpcode_Close) && code <= static_cast<uint8>(Code::NK_WebSocketOpcode_Pong));
+					   (code >= static_cast<uint8>(Code::NK_WebSocketOpcode_Close) &&
+						code <= static_cast<uint8>(Code::NK_WebSocketOpcode_Pong));
 			}
 
 			/// Les codes qu'un pair a le droit d'écrire dans une trame (1005, 1006 et 1015 ne circulent jamais).
 			bool IsCloseCodeAllowed(uint16 code) {
-				return (code >= 1000u && code <= 1003u) || (code >= 1007u && code <= 1011u) || (code >= 3000u && code <= 4999u);
+				return (code >= 1000u && code <= 1003u) || (code >= 1007u && code <= 1011u) ||
+					   (code >= 3000u && code <= 4999u);
 			}
 
 			bool IsSpace(char c) {
@@ -50,7 +50,8 @@ namespace nkentseu {
 			}
 		} // namespace
 
-		void NkWebSocketAppendFrame(NkVector<uint8> &output, NkWebSocketOpcode code, const void *data, usize size, const uint8 *mask) {
+		void NkWebSocketAppendFrame(NkVector<uint8> &output, NkWebSocketOpcode code, const void *data, usize size,
+									const uint8 *mask) {
 			uint8 header[14];
 			usize n = 0u;
 			header[n++] = static_cast<uint8>(0x80u | static_cast<uint8>(code));
@@ -112,8 +113,8 @@ namespace nkentseu {
 		}
 
 		bool NkWebSocketTextIsValid(const NkString &text) {
-			// NkIsValid lit jusqu'à trois octets après le dernier caractère : le zéro final de NkString l'arrête avant. Ne pas
-			// lui donner un tampon qui n'en a pas.
+			// NkIsValid lit jusqu'à trois octets après le dernier caractère : le zéro final de NkString l'arrête avant.
+			// Ne pas lui donner un tampon qui n'en a pas.
 			return encoding::utf8::NkIsValid(text.CStr(), text.Length());
 		}
 
@@ -139,7 +140,8 @@ namespace nkentseu {
 					--bout;
 				}
 				const usize after = start + search.Length();
-				if (after < bout && request[after] == ':' && NkStringView(request.CStr() + start, search.Length()).EqualsIgnoreCase(search)) {
+				if (after < bout && request[after] == ':' &&
+					NkStringView(request.CStr() + start, search.Length()).EqualsIgnoreCase(search)) {
 					++found;
 					if (found == 1u) {
 						usize i = after + 1u;
@@ -220,14 +222,17 @@ namespace nkentseu {
 					return Refuse(End::NK_WebSocketCloseCode_Protocol_Error, "trame mal formée : code inconnu");
 				}
 				if (masked != mMasked) {
-					return Refuse(End::NK_WebSocketCloseCode_Protocol_Error, mMasked ? "trame non masquée" : "trame masquée par un serveur");
+					return Refuse(End::NK_WebSocketCloseCode_Protocol_Error,
+								  mMasked ? "trame non masquée" : "trame masquée par un serveur");
 				}
 				if (IsControl(mCode) && (!mFinal || court > kControlMax)) {
-					return Refuse(End::NK_WebSocketCloseCode_Protocol_Error, "trame de contrôle coupée en morceaux ou trop longue");
+					return Refuse(End::NK_WebSocketCloseCode_Protocol_Error,
+								  "trame de contrôle coupée en morceaux ou trop longue");
 				}
 				if (!IsControl(mCode) && (mCode == 0u) != mMessageOpen) {
 					return Refuse(End::NK_WebSocketCloseCode_Protocol_Error,
-								  mMessageOpen ? "nouveau message avant la fin du précédent" : "suite de message sans début");
+								  mMessageOpen ? "nouveau message avant la fin du précédent"
+											   : "suite de message sans début");
 				}
 				const uint32 length = court == 126u ? 2u : (court == 127u ? 8u : 0u);
 				mHeaderNeeded = 2u + length + (masked ? 4u : 0u);
@@ -244,7 +249,8 @@ namespace nkentseu {
 				}
 				// RFC 6455 § 5.2 : la forme la plus courte est obligatoire.
 				if (size < (court == 126u ? 126u : 0x10000u)) {
-					return Refuse(End::NK_WebSocketCloseCode_Protocol_Error, "trame mal formée : longueur écrite trop long");
+					return Refuse(End::NK_WebSocketCloseCode_Protocol_Error,
+								  "trame mal formée : longueur écrite trop long");
 				}
 			}
 			if (mMasked) {
@@ -340,7 +346,8 @@ namespace nkentseu {
 				usize n = size - i < sizeof(clear) ? size - i : sizeof(clear);
 				n = static_cast<uint64>(n) < rest ? n : static_cast<usize>(rest);
 				for (usize k = 0u; k < n; ++k) {
-					clear[k] = mMasked ? static_cast<uint8>(bytes[i + k] ^ mMask[(mPayloadRead + k) & 3u]) : bytes[i + k];
+					clear[k] =
+						mMasked ? static_cast<uint8>(bytes[i + k] ^ mMask[(mPayloadRead + k) & 3u]) : bytes[i + k];
 				}
 				if (IsControl(mCode)) {
 					memory::NkCopy(mControl + mControlSize, clear, n);

@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKNetwork/Transport/NkSocket.cpp
 // =============================================================================
@@ -15,7 +18,7 @@
 //   - NkSocket.h : Déclarations des classes implémentées
 //   - NkNetDefines.h : Constantes et types fondamentaux réseau
 //
-// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE     : 2026-02-10
 // VERSION  : 1.0.0
 // LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
@@ -85,9 +88,9 @@ static bool NkIsWouldBlockError(int) noexcept {
 // -------------------------------------------------------------------------
 // Implémentation des méthodes dans le namespace nkentseu::net.
 
-// (16/12/2026) Sous Linux et Android, écrire à un pair qui vient de fermer lève SIGPIPE, et SIGPIPE TUE le programme : un
-// seul client coupé arrêtait le serveur. MSG_NOSIGNAL le change en erreur ordinaire. Windows n'a pas ce signal ; Apple
-// n'a pas cette option et pose SO_NOSIGPIPE à la création (voir Create et Accept).
+// (16/12/2026) Sous Linux et Android, écrire à un pair qui vient de fermer lève SIGPIPE, et SIGPIPE TUE le programme :
+// un seul client coupé arrêtait le serveur. MSG_NOSIGNAL le change en erreur ordinaire. Windows n'a pas ce signal ;
+// Apple n'a pas cette option et pose SO_NOSIGPIPE à la création (voir Create et Accept).
 #if defined(MSG_NOSIGNAL)
 static constexpr int kNkSendFlags = MSG_NOSIGNAL;
 #else
@@ -176,7 +179,8 @@ namespace nkentseu {
 				return;
 			}
 
-			// Cas 4 : les deux adresses IPv6 utiles à une écoute (16/12/2026) : cette machine (« ::1 »), toutes (« :: »).
+			// Cas 4 : les deux adresses IPv6 utiles à une écoute (16/12/2026) : cette machine (« ::1 »), toutes (« ::
+			// »).
 			if (hostView == "::1" || hostView == "::") {
 				memory::NkZero(mIP.ipv6, 16);
 				mIP.ipv6[15] = hostView == "::1" ? 1 : 0;
@@ -959,7 +963,8 @@ namespace nkentseu {
 				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 
-			const int sentBytes = ::send(mHandle, reinterpret_cast<const char *>(data), static_cast<int>(size), kNkSendFlags);
+			const int sentBytes =
+				::send(mHandle, reinterpret_cast<const char *>(data), static_cast<int>(size), kNkSendFlags);
 
 			if (sentBytes == NK_NET_SOCKET_ERROR_CODE) {
 				const int errorCode = NkGetLastSocketError();
@@ -982,7 +987,8 @@ namespace nkentseu {
 				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 
-			const int sentBytes = ::send(mHandle, reinterpret_cast<const char *>(data), static_cast<int>(size), kNkSendFlags);
+			const int sentBytes =
+				::send(mHandle, reinterpret_cast<const char *>(data), static_cast<int>(size), kNkSendFlags);
 
 			if (sentBytes == NK_NET_SOCKET_ERROR_CODE) {
 				const int errorCode = NkGetLastSocketError();
@@ -1032,7 +1038,8 @@ namespace nkentseu {
 			return NkNetResult::NK_NetResult_OK;
 		}
 
-		// (16/12/2026) L'écoute et la connexion d'un seul geste, pour NkWebSocketHost et NkWebSocketClient : voir NkSocket.h.
+		// (16/12/2026) L'écoute et la connexion d'un seul geste, pour NkWebSocketHost et NkWebSocketClient : voir
+		// NkSocket.h.
 #if defined(NKENTSEU_PLATFORM_WINDOWS) || defined(NKENTSEU_PLATFORM_POSIX)
 
 		namespace {
@@ -1390,6 +1397,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. Tous droits réservés.
-// Licence Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================
