@@ -169,7 +169,7 @@ namespace nkentseu {
 
 				// ── Lire le fichier source ────────────────────────────────────────────
 				NkFile file;
-				if (!file.Open(sourcePath, NkFileMode::NK_READ)) {
+				if (!file.Open(sourcePath, NkFileMode::NK_FileMode_Read)) {
 					result.error = NkString::Fmtf("Cannot open source: %s", sourcePath);
 					return result;
 				}

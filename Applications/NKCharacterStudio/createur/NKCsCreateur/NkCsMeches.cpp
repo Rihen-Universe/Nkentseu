@@ -227,7 +227,7 @@ namespace nkentseu {
 			};
 
 			bool Ecrire(const char *chemin, const NkVector<char> &o) {
-				NkFile f(chemin, NkFileMode::NK_WRITE_BINARY);
+				NkFile f(chemin, NkFileMode::NK_FileMode_Write_Binary);
 				if (!f.IsOpen())
 					return false;
 				const usize n = o.Size();
@@ -265,7 +265,7 @@ namespace nkentseu {
 
 		// =============================================================================================================
 		bool NkCsLireCoiffure(const char *chemin, NkCsCoiffure &c) {
-			NkFile fe(chemin, NkFileMode::NK_READ_BINARY);
+			NkFile fe(chemin, NkFileMode::NK_FileMode_Read_Binary);
 			if (!fe.IsOpen()) {
 				NkPrintfOutput("[meches] ECHEC : %s illisible\n", chemin);
 				return false;
@@ -809,7 +809,7 @@ namespace nkentseu {
 
 		// (25/12) Deplace tel quel de NkCsApercu.cpp (LireMeches, espace anonyme) : l'apercu et les cartes lisent par ici.
 		bool NkCsLireMeches(const char *chemin, NkCsMechesLues &m) {
-			NkFile f(chemin, NkFileMode::NK_READ_BINARY);
+			NkFile f(chemin, NkFileMode::NK_FileMode_Read_Binary);
 			if (!f.IsOpen())
 				return false;
 			// ReadAll s'arrete au premier octet nul : un binaire se lit par sa taille

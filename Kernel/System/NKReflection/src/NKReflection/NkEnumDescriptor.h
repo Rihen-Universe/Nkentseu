@@ -39,9 +39,9 @@
 #include "NKCore/NkTypes.h"
 #include "NKReflection/NkType.h"
 #include "NKContainers/Sequential/NkVector.h"
+#include "NKContainers/String/NkStringView.h"
 
-#include <cstring>
-#include <typeinfo>
+#include <typeinfo> // typeid : fourni par le compilateur (comme <new>)
 
 namespace nkentseu {
 
@@ -173,7 +173,7 @@ namespace nkentseu {
 						return false;
 					}
 					for (nk_usize i = 0; i < mEntries.Size(); ++i) {
-						if (mEntries[i].name && ::strcmp(mEntries[i].name, name) == 0) {
+						if (mEntries[i].name && NkStringView(mEntries[i].name).Equals(name)) {
 							outValue = mEntries[i].value;
 							return true;
 						}
@@ -236,7 +236,7 @@ namespace nkentseu {
 						return nullptr;
 					}
 					for (nk_usize i = 0; i < mCount; ++i) {
-						if (mDescs[i] && mDescs[i]->GetName() && ::strcmp(mDescs[i]->GetName(), typeName) == 0) {
+						if (mDescs[i] && mDescs[i]->GetName() && NkStringView(mDescs[i]->GetName()).Equals(typeName)) {
 							return mDescs[i];
 						}
 					}
@@ -262,7 +262,7 @@ namespace nkentseu {
 					}
 					for (nk_usize i = 0; i < mCount; ++i) {
 						const nk_char *n = mDescs[i] ? mDescs[i]->GetDisplayName() : nullptr;
-						if (n && ::strcmp(n, displayName) == 0) {
+						if (n && NkStringView(n).Equals(displayName)) {
 							return mDescs[i];
 						}
 					}

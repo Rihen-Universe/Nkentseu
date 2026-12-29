@@ -583,7 +583,7 @@ public:                                                                         
 			/* offsetof y est « conditionnellement pris en charge » (C++17). Nos compilateurs l'acceptent et le     */ \
 			/* calculent exactement pour une classe sans base virtuelle, et la réflexion en dépend : on tait        */ \
 			/* -Winvalid-offsetof autour de ce SEUL offsetof (même pragma pour Clang et GCC ; MSVC ne le donne      */ \
-			/* pas). Banc : tests/test_offsetof_heritage.cpp (décalages contre pointeurs de membres réels).         */ \
+			/* pas). Banc : tests/test_offsetof_inheritance.cpp (décalages contre pointeurs de membres réels).         */ \
 			NKENTSEU_DISABLE_WARNING_PUSH NKENTSEU_DISABLE_WARNING_CLANG("-Winvalid-offsetof")                         \
 				offsetof(SelfType, PropertyName) NKENTSEU_DISABLE_WARNING_POP);                                        \
 		return property;                                                                                               \

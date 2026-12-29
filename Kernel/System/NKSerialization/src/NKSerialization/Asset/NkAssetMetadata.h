@@ -854,7 +854,7 @@ namespace nkentseu {
 
 				// Écriture sur disque
 				NkFile file;
-				if (!file.Open(filePath, NkFileMode::NK_WRITE_BINARY)) {
+				if (!file.Open(filePath, NkFileMode::NK_FileMode_Write_Binary)) {
 					if (err)
 						*err = NkString("Cannot create asset file");
 					return false;
@@ -891,7 +891,7 @@ namespace nkentseu {
 				}
 
 				NkFile file;
-				if (!file.Open(filePath, NkFileMode::NK_READ_BINARY)) {
+				if (!file.Open(filePath, NkFileMode::NK_FileMode_Read_Binary)) {
 					if (err)
 						*err = NkString("Cannot open asset file");
 					return false;
@@ -964,7 +964,7 @@ namespace nkentseu {
 				}
 
 				NkFile file;
-				if (!file.Open(filePath, NkFileMode::NK_READ_BINARY)) {
+				if (!file.Open(filePath, NkFileMode::NK_FileMode_Read_Binary)) {
 					if (err)
 						*err = NkString("Cannot open asset file");
 					return false;
@@ -991,7 +991,7 @@ namespace nkentseu {
 					return true; // pas de payload
 				}
 
-				file.Seek(static_cast<nk_int64>(header.payloadOffset), NkSeekOrigin::NK_BEGIN);
+				file.Seek(static_cast<nk_int64>(header.payloadOffset), NkSeekOrigin::NK_SeekOrigin_Begin);
 				out.Resize(static_cast<nk_size>(header.payloadSize));
 				if (file.Read(out.Data(), out.Size()) != out.Size()) {
 					file.Close();
@@ -1261,7 +1261,7 @@ namespace nkentseu {
 				}
 
 				NkFile file;
-				if (file.Open(path, NkFileMode::NK_WRITE_BINARY)) {
+				if (file.Open(path, NkFileMode::NK_FileMode_Write_Binary)) {
 					if (!file.Write(binary.Data(), binary.Size())) {
 						file.Close();
 						if (err)
@@ -1286,7 +1286,7 @@ namespace nkentseu {
 			 */
 			[[nodiscard]] nk_bool LoadRegistry(const char *path, NkString *err = nullptr) noexcept {
 				NkFile file;
-				if (!file.Open(path, NkFileMode::NK_READ_BINARY)) {
+				if (!file.Open(path, NkFileMode::NK_FileMode_Read_Binary)) {
 					if (err)
 						*err = NkString("Cannot open registry file");
 					return false;

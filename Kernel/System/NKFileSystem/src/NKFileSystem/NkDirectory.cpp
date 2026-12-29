@@ -265,7 +265,7 @@ namespace nkentseu {
 			}
 			// LE PREMIER SUFFIT : on ferme et on rend. C'est la raison d'etre de cette
 			// fonction -- ne pas payer l'enumeration complete pour une reponse binaire.
-			result = NkDirProbe::NK_DirProbe_NotEmpty;
+			result = NkDirProbe::NK_DirProbe_Not_Empty;
 			break;
 		} while (FindNextFileW(hFind, &findData));
 
@@ -305,7 +305,7 @@ namespace nkentseu {
 					continue;
 				}
 			}
-			result = NkDirProbe::NK_DirProbe_NotEmpty;
+			result = NkDirProbe::NK_DirProbe_Not_Empty;
 			break;
 		}
 
@@ -379,7 +379,7 @@ namespace nkentseu {
 		// Pour chaque sous-répertoire
 		for (usize i = 0; i < dirs.Size(); ++i) {
 			// Collecte des fichiers au niveau courant (non-récursif)
-			NkVector<NkString> files = GetFiles(dirs[i].CStr(), pattern, NkSearchOption::NK_TOP_DIRECTORY_ONLY);
+			NkVector<NkString> files = GetFiles(dirs[i].CStr(), pattern, NkSearchOption::NK_SearchOption_Top_Directory_Only);
 
 			// Ajout des fichiers trouvés au vecteur de résultats
 			for (usize j = 0; j < files.Size(); ++j) {
@@ -398,7 +398,7 @@ namespace nkentseu {
 		// Pour chaque sous-répertoire
 		for (usize i = 0; i < dirs.Size(); ++i) {
 			// Collecte des sous-sous-répertoires au niveau courant
-			NkVector<NkString> subdirs = GetDirectories(dirs[i].CStr(), pattern, NkSearchOption::NK_TOP_DIRECTORY_ONLY);
+			NkVector<NkString> subdirs = GetDirectories(dirs[i].CStr(), pattern, NkSearchOption::NK_SearchOption_Top_Directory_Only);
 
 			// Ajout des répertoires trouvés au vecteur de résultats
 			for (usize j = 0; j < subdirs.Size(); ++j) {
@@ -418,7 +418,7 @@ namespace nkentseu {
 		for (usize i = 0; i < dirs.Size(); ++i) {
 			// Collecte des entrées au niveau courant
 			NkVector<NkDirectoryEntry> entries =
-				GetEntries(dirs[i].CStr(), pattern, NkSearchOption::NK_TOP_DIRECTORY_ONLY);
+				GetEntries(dirs[i].CStr(), pattern, NkSearchOption::NK_SearchOption_Top_Directory_Only);
 
 			// Ajout des entrées trouvées au vecteur de résultats
 			for (usize j = 0; j < entries.Size(); ++j) {
@@ -519,7 +519,7 @@ namespace nkentseu {
 #endif
 
 		// Gestion de l'option récursive : collecte supplémentaire si demandée
-		if (option == NkSearchOption::NK_ALL_DIRECTORIES) {
+		if (option == NkSearchOption::NK_SearchOption_All_Directories) {
 			GetFilesRecursive(path, pattern, results);
 		}
 
@@ -603,7 +603,7 @@ namespace nkentseu {
 #endif
 
 		// Gestion de l'option récursive
-		if (option == NkSearchOption::NK_ALL_DIRECTORIES) {
+		if (option == NkSearchOption::NK_SearchOption_All_Directories) {
 			GetDirectoriesRecursive(path, pattern, results);
 		}
 
@@ -719,7 +719,7 @@ namespace nkentseu {
 #endif
 
 		// Gestion de l'option récursive
-		if (option == NkSearchOption::NK_ALL_DIRECTORIES) {
+		if (option == NkSearchOption::NK_SearchOption_All_Directories) {
 			GetEntriesRecursive(path, pattern, results);
 		}
 
@@ -947,19 +947,19 @@ namespace nkentseu {
 #ifdef _WIN32
 		int csidl = -1;
 		switch (which) {
-			case NkUserFolder::Desktop:
+			case NkUserFolder::NK_UserFolder_Desktop:
 				csidl = CSIDL_DESKTOPDIRECTORY;
 				break;
-			case NkUserFolder::Documents:
+			case NkUserFolder::NK_UserFolder_Documents:
 				csidl = CSIDL_PERSONAL;
 				break;
-			case NkUserFolder::Pictures:
+			case NkUserFolder::NK_UserFolder_Pictures:
 				csidl = CSIDL_MYPICTURES;
 				break;
-			case NkUserFolder::Music:
+			case NkUserFolder::NK_UserFolder_Music:
 				csidl = CSIDL_MYMUSIC;
 				break;
-			case NkUserFolder::Videos:
+			case NkUserFolder::NK_UserFolder_Videos:
 				csidl = CSIDL_MYVIDEO;
 				break;
 			default:
@@ -968,7 +968,7 @@ namespace nkentseu {
 		char path[MAX_PATH * 3];
 		if (csidl >= 0 && NkSpecialFolderUtf8(csidl, path, static_cast<int>(sizeof(path))) && Exists(path))
 			return NkPath(path);
-		if (which == NkUserFolder::Downloads) {
+		if (which == NkUserFolder::NK_UserFolder_Downloads) {
 			// ⚠️ Windows n'a pas de CSIDL pour « Telechargements » (il n'existe que sous
 			//    la forme d'un KNOWNFOLDERID, qui demanderait ole32 pour liberer le
 			//    resultat). On le cherche sous le profil : un dossier DEPLACE ne sera
@@ -983,9 +983,9 @@ namespace nkentseu {
 #else
 		static const char *kXdg[] = {"XDG_DESKTOP_DIR",	 "XDG_DOCUMENTS_DIR", "XDG_DOWNLOAD_DIR",
 									 "XDG_PICTURES_DIR", "XDG_MUSIC_DIR",	  "XDG_VIDEOS_DIR"};
-		static const char *kNoms[] = {"Desktop", "Documents", "Downloads", "Pictures", "Music", "Videos"};
+		static const char *kFolderNames[] = {"Desktop", "Documents", "Downloads", "Pictures", "Music", "Videos"};
 		const int i = (int)which;
-		if (i < 0 || i >= (int)NkUserFolder::Count)
+		if (i < 0 || i >= (int)NkUserFolder::NK_UserFolder_Count)
 			return NkPath();
 		const NkPath home = GetHomeDirectory();
 		// La specification XDG : `~/.config/user-dirs.dirs`, lignes
@@ -994,11 +994,11 @@ namespace nkentseu {
 		if (NkFile::Exists(conf)) {
 			const NkString txt = NkFile::ReadAllText(conf);
 			const char *d = txt.CStr();
-			const char *cle = kXdg[i];
+			const char *key = kXdg[i];
 			for (const char *p = d; p && *p;) {
-				const char *fin = strchr(p, '\n');
-				const size_t n = fin ? (size_t)(fin - p) : strlen(p);
-				if (n > strlen(cle) && strncmp(p, cle, strlen(cle)) == 0) {
+				const char *lineEnd = strchr(p, '\n');
+				const size_t n = lineEnd ? (size_t)(lineEnd - p) : strlen(p);
+				if (n > strlen(key) && strncmp(p, key, strlen(key)) == 0) {
 					const char *g = (const char *)memchr(p, '"', n);
 					const char *dr = g ? (const char *)memchr(g + 1, '"', n - (size_t)(g + 1 - p)) : nullptr;
 					if (g && dr) {
@@ -1009,10 +1009,10 @@ namespace nkentseu {
 							return NkPath(v);
 					}
 				}
-				p = fin ? fin + 1 : nullptr;
+				p = lineEnd ? lineEnd + 1 : nullptr;
 			}
 		}
-		const NkPath p = home / kNoms[i];
+		const NkPath p = home / kFolderNames[i];
 		return Exists(p) ? p : NkPath();
 #endif
 	}

@@ -135,7 +135,7 @@ namespace nkentseu {
 		int32 NkVideoConverter::MjpegAviToVideo(const char *aviPath, const char *outPath, int32 quality) {
 			// Charge tout l'AVI en mémoire puis parcourt les chunks RIFF.
 			NkFile in;
-			if (!in.Open(aviPath, NkFileMode::NK_READ_BINARY))
+			if (!in.Open(aviPath, NkFileMode::NK_FileMode_Read_Binary))
 				return 0;
 			const usize sz = (usize)in.Size();
 			if (sz < 64) {

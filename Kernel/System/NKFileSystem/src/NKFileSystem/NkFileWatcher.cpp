@@ -82,7 +82,7 @@ namespace nkentseu {
 	// =============================================================================
 	// Constructeurs de la structure d'événement.
 
-	NkFileChangeEvent::NkFileChangeEvent() : Type(NkFileChangeType::NK_MODIFIED), Path(), OldPath(), Timestamp(0) {
+	NkFileChangeEvent::NkFileChangeEvent() : Type(NkFileChangeType::NK_FileChangeType_Modified), Path(), OldPath(), Timestamp(0) {
 		// Initialisation par défaut : événement de type MODIFIED avec valeurs neutres
 		// Timestamp à 0 signifie "non initialisé" pour le consommateur
 	}
@@ -214,25 +214,25 @@ namespace nkentseu {
 						// Mapping des actions Windows vers NkFileChangeType
 						switch (info->Action) {
 							case FILE_ACTION_ADDED:
-								event.Type = NkFileChangeType::NK_CREATED;
+								event.Type = NkFileChangeType::NK_FileChangeType_Created;
 								break;
 							case FILE_ACTION_REMOVED:
-								event.Type = NkFileChangeType::NK_DELETED;
+								event.Type = NkFileChangeType::NK_FileChangeType_Deleted;
 								break;
 							case FILE_ACTION_MODIFIED:
-								event.Type = NkFileChangeType::NK_MODIFIED;
+								event.Type = NkFileChangeType::NK_FileChangeType_Modified;
 								break;
 							case FILE_ACTION_RENAMED_OLD_NAME:
-								event.Type = NkFileChangeType::NK_RENAMED;
+								event.Type = NkFileChangeType::NK_FileChangeType_Renamed;
 								pendingOldPath = event.Path;
 								break;
 							case FILE_ACTION_RENAMED_NEW_NAME:
-								event.Type = NkFileChangeType::NK_RENAMED;
+								event.Type = NkFileChangeType::NK_FileChangeType_Renamed;
 								event.OldPath = pendingOldPath;
 								pendingOldPath = NkString();
 								break;
 							default:
-								event.Type = NkFileChangeType::NK_MODIFIED;
+								event.Type = NkFileChangeType::NK_FileChangeType_Modified;
 								break;
 						}
 
@@ -343,14 +343,14 @@ namespace nkentseu {
 			for (auto &kv : cur) {
 				auto it = prev.find(kv.first);
 				if (it == prev.end()) {
-					emit(NkString(kv.first.c_str()), NkFileChangeType::NK_CREATED);
+					emit(NkString(kv.first.c_str()), NkFileChangeType::NK_FileChangeType_Created);
 				} else if (it->second != kv.second) {
-					emit(NkString(kv.first.c_str()), NkFileChangeType::NK_MODIFIED);
+					emit(NkString(kv.first.c_str()), NkFileChangeType::NK_FileChangeType_Modified);
 				}
 			}
 			for (auto &kv : prev) {
 				if (cur.find(kv.first) == cur.end()) {
-					emit(NkString(kv.first.c_str()), NkFileChangeType::NK_DELETED);
+					emit(NkString(kv.first.c_str()), NkFileChangeType::NK_FileChangeType_Deleted);
 				}
 			}
 			prev.swap(cur);
@@ -430,7 +430,7 @@ namespace nkentseu {
 
 	void NkFileWatcher::WatchThread() {
 		const uint32_t mask = IN_CREATE | IN_DELETE | IN_MODIFY | IN_MOVED_FROM | IN_MOVED_TO | IN_ATTRIB;
-		void *const ouvert = reinterpret_cast<void *>(static_cast<size_t>(1));
+		void *const opened = reinterpret_cast<void *>(static_cast<size_t>(1));
 		void *const refuse = reinterpret_cast<void *>(static_cast<size_t>(2));
 
 		int fd = inotify_init();
@@ -446,7 +446,7 @@ namespace nkentseu {
 			__atomic_store_n(&mHandle, refuse, __ATOMIC_RELEASE);
 			return;
 		}
-		__atomic_store_n(&mHandle, ouvert, __ATOMIC_RELEASE);
+		__atomic_store_n(&mHandle, opened, __ATOMIC_RELEASE);
 
 		const size_t eventSize = sizeof(struct inotify_event);
 		const size_t bufferLen = 1024 * (eventSize + 16);
@@ -492,13 +492,13 @@ namespace nkentseu {
 					changeEvent.Timestamp = static_cast<nk_int64>(time(nullptr));
 
 					if (event->mask & IN_CREATE) {
-						changeEvent.Type = NkFileChangeType::NK_CREATED;
+						changeEvent.Type = NkFileChangeType::NK_FileChangeType_Created;
 					} else if (event->mask & IN_DELETE) {
-						changeEvent.Type = NkFileChangeType::NK_DELETED;
+						changeEvent.Type = NkFileChangeType::NK_FileChangeType_Deleted;
 					} else if (event->mask & IN_MODIFY) {
-						changeEvent.Type = NkFileChangeType::NK_MODIFIED;
+						changeEvent.Type = NkFileChangeType::NK_FileChangeType_Modified;
 					} else if (event->mask & (IN_MOVED_FROM | IN_MOVED_TO)) {
-						changeEvent.Type = NkFileChangeType::NK_RENAMED;
+						changeEvent.Type = NkFileChangeType::NK_FileChangeType_Renamed;
 						if (event->mask & IN_MOVED_FROM) {
 							pendingMoveCookie = event->cookie;
 							pendingMoveFrom = changeEvent.Path;
@@ -508,9 +508,9 @@ namespace nkentseu {
 							pendingMoveFrom = NkString();
 						}
 					} else if (event->mask & IN_ATTRIB) {
-						changeEvent.Type = NkFileChangeType::NK_ATTRIBUTE_CHANGED;
+						changeEvent.Type = NkFileChangeType::NK_FileChangeType_Attribute_Changed;
 					} else {
-						changeEvent.Type = NkFileChangeType::NK_MODIFIED;
+						changeEvent.Type = NkFileChangeType::NK_FileChangeType_Modified;
 					}
 
 					// Recursif : un sous-dossier apparu (cree ou deplace ici) est surveille a son tour
@@ -620,13 +620,13 @@ namespace nkentseu {
 
 					// Mapping des masks inotify vers NkFileChangeType
 					if (event->mask & IN_CREATE) {
-						changeEvent.Type = NkFileChangeType::NK_CREATED;
+						changeEvent.Type = NkFileChangeType::NK_FileChangeType_Created;
 					} else if (event->mask & IN_DELETE) {
-						changeEvent.Type = NkFileChangeType::NK_DELETED;
+						changeEvent.Type = NkFileChangeType::NK_FileChangeType_Deleted;
 					} else if (event->mask & IN_MODIFY) {
-						changeEvent.Type = NkFileChangeType::NK_MODIFIED;
+						changeEvent.Type = NkFileChangeType::NK_FileChangeType_Modified;
 					} else if (event->mask & (IN_MOVED_FROM | IN_MOVED_TO)) {
-						changeEvent.Type = NkFileChangeType::NK_RENAMED;
+						changeEvent.Type = NkFileChangeType::NK_FileChangeType_Renamed;
 						// Voie Linux/inotify de OldPath : non eprouvee ici, a faire avec un banc WSL (retiree du code actif).
 						// // CORRIGÉ 25/12/2026 : OldPath renseigné. inotify donne le même `cookie` à IN_MOVED_FROM
 						// // (ancien nom) et IN_MOVED_TO (nouveau) : on retient l'ancien, et le nouveau le porte.
@@ -640,10 +640,10 @@ namespace nkentseu {
 						// pendingMoveFrom = NkString();
 						// }
 					} else if (event->mask & IN_ATTRIB) {
-						changeEvent.Type = NkFileChangeType::NK_ATTRIBUTE_CHANGED;
+						changeEvent.Type = NkFileChangeType::NK_FileChangeType_Attribute_Changed;
 					} else {
 						// Fallback pour événements non catégorisés
-						changeEvent.Type = NkFileChangeType::NK_MODIFIED;
+						changeEvent.Type = NkFileChangeType::NK_FileChangeType_Modified;
 					}
 
 					// Notification du callback utilisateur
@@ -715,15 +715,15 @@ namespace nkentseu {
 #if defined(__linux__)
 			// CORRIGE 25/12/2026 : Start() attend le verdict du fil (le dossier a-t-il pu etre ouvert ?).
 			// Avant : true meme quand le dossier n'existait pas, puis le fil se terminait en silence.
-			void *etat = nullptr;
+			void *state = nullptr;
 			for (int i = 0; i < 2000; ++i) {
-				etat = __atomic_load_n(&mHandle, __ATOMIC_ACQUIRE);
-				if (etat) {
+				state = __atomic_load_n(&mHandle, __ATOMIC_ACQUIRE);
+				if (state) {
 					break;
 				}
 				usleep(1000);
 			}
-			if (etat != reinterpret_cast<void *>(static_cast<size_t>(1))) {
+			if (state != reinterpret_cast<void *>(static_cast<size_t>(1))) {
 				mIsWatching = false;
 				pthread_join(*thread, NULL);
 				delete thread;

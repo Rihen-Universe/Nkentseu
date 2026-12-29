@@ -64,60 +64,60 @@ namespace nkentseu {
 	 *        Se combine avec `|` et se teste avec NkHasFlag().
 	 */
 	enum class NkFileMode : uint32 {
-		NK_NONE = 0, ///< Aucun mode (valeur par défaut)
+		NK_FileMode_None = 0, ///< Aucun mode (valeur par défaut)
 
 		// -------------------------------------------------------------
 		// Flags d'accès
 		// -------------------------------------------------------------
-		NK_READ = 1 << 0,  ///< Mode lecture seule : "r"
-		NK_WRITE = 1 << 1, ///< Mode écriture seule : "w"
+		NK_FileMode_Read = 1 << 0,  ///< Mode lecture seule : "r"
+		NK_FileMode_Write = 1 << 1, ///< Mode écriture seule : "w"
 
 		// -------------------------------------------------------------
 		// Flags de comportement
 		// -------------------------------------------------------------
-		NK_APPEND = 1 << 2,	  ///< Mode ajout en fin de fichier : "a"
-		NK_TRUNCATE = 1 << 3, ///< Tronquer le fichier à l'ouverture
+		NK_FileMode_Append = 1 << 2,	  ///< Mode ajout en fin de fichier : "a"
+		NK_FileMode_Truncate = 1 << 3, ///< Tronquer le fichier à l'ouverture
 
 		// -------------------------------------------------------------
 		// Flags de format
 		// -------------------------------------------------------------
-		NK_BINARY = 1 << 4, ///< Mode binaire (pas de conversion newline) : "b"
+		NK_FileMode_Binary = 1 << 4, ///< Mode binaire (pas de conversion newline) : "b"
 
 		// -------------------------------------------------------------
 		// Combinaisons prédéfinies — Lecture seule
 		// -------------------------------------------------------------
-		NK_READ_BINARY = NK_READ | NK_BINARY, ///< Lecture binaire : "rb"
+		NK_FileMode_Read_Binary = NK_FileMode_Read | NK_FileMode_Binary, ///< Lecture binaire : "rb"
 
 		// -------------------------------------------------------------
 		// Combinaisons prédéfinies — Écriture (overwrite)
 		// -------------------------------------------------------------
-		NK_WRITE_BINARY = NK_WRITE | NK_BINARY, ///< Écriture binaire (truncate) : "wb"
+		NK_FileMode_Write_Binary = NK_FileMode_Write | NK_FileMode_Binary, ///< Écriture binaire (truncate) : "wb"
 
 		// -------------------------------------------------------------
 		// Combinaisons prédéfinies — Ajout (append)
 		// -------------------------------------------------------------
-		NK_APPEND_BINARY = NK_APPEND | NK_BINARY, ///< Ajout binaire : "ab"
+		NK_FileMode_Append_Binary = NK_FileMode_Append | NK_FileMode_Binary, ///< Ajout binaire : "ab"
 
 		// -------------------------------------------------------------
 		// Combinaisons prédéfinies — Lecture + Écriture
 		// -------------------------------------------------------------
-		NK_READ_WRITE = NK_READ | NK_WRITE,				  ///< Lecture/écriture sans truncate : "r+"
-		NK_READ_WRITE_BINARY = NK_READ_WRITE | NK_BINARY, ///< Lecture/écriture binaire : "rb+"
+		NK_FileMode_Read_Write = NK_FileMode_Read | NK_FileMode_Write,				  ///< Lecture/écriture sans truncate : "r+"
+		NK_FileMode_Read_Write_Binary = NK_FileMode_Read_Write | NK_FileMode_Binary, ///< Lecture/écriture binaire : "rb+"
 
 		// -------------------------------------------------------------
 		// Combinaisons prédéfinies — Écriture + Lecture (truncate)
 		// -------------------------------------------------------------
-		NK_WRITE_READ =
-			NK_WRITE |
-			NK_READ, ///< Même valeur que NK_READ_WRITE : "r+", SANS troncature (ajouter NK_TRUNCATE pour obtenir "w+")
-		NK_WRITE_READ_BINARY = NK_WRITE_READ | NK_BINARY, ///< Même valeur que NK_READ_WRITE_BINARY : "rb+", SANS
-														  ///< troncature (ajouter NK_TRUNCATE pour "wb+")
+		NK_FileMode_Write_Read =
+			NK_FileMode_Write |
+			NK_FileMode_Read, ///< Même valeur que NK_FileMode_Read_Write : "r+", SANS troncature (ajouter NK_FileMode_Truncate pour obtenir "w+")
+		NK_FileMode_Write_Read_Binary = NK_FileMode_Write_Read | NK_FileMode_Binary, ///< Même valeur que NK_FileMode_Read_Write_Binary : "rb+", SANS
+														  ///< troncature (ajouter NK_FileMode_Truncate pour "wb+")
 
 		// -------------------------------------------------------------
 		// Combinaisons prédéfinies — Lecture + Ajout
 		// -------------------------------------------------------------
-		NK_READ_APPEND = NK_READ | NK_APPEND,					///< Lecture avec ajout en fin : "a+"
-		NK_READ_APPEND_BINARY = NK_READ | NK_APPEND | NK_BINARY ///< Lecture/ajout binaire : "ab+"
+		NK_FileMode_Read_Append = NK_FileMode_Read | NK_FileMode_Append,					///< Lecture avec ajout en fin : "a+"
+		NK_FileMode_Read_Append_Binary = NK_FileMode_Read | NK_FileMode_Append | NK_FileMode_Binary ///< Lecture/ajout binaire : "ab+"
 	};
 
 	/**
@@ -156,7 +156,7 @@ namespace nkentseu {
 	 * @return true si le flag est présent, false sinon
 	 */
 	inline bool NkHasFlag(NkFileModeFlags value, NkFileModeFlags flag) {
-		return (value & flag) != NkFileModeFlags::NK_NONE;
+		return (value & flag) != NkFileModeFlags::NK_FileMode_None;
 	}
 
 	// =====================================================================
@@ -167,9 +167,9 @@ namespace nkentseu {
 	 * @brief Point de référence d'un déplacement de la position de lecture/écriture (Seek()).
 	 */
 	enum class NkSeekOrigin {
-		NK_BEGIN,	///< Début du fichier (équivalent à SEEK_SET)
-		NK_CURRENT, ///< Position courante (équivalent à SEEK_CUR)
-		NK_END		///< Fin du fichier (équivalent à SEEK_END)
+		NK_SeekOrigin_Begin,	///< Début du fichier (équivalent à SEEK_SET)
+		NK_SeekOrigin_Current, ///< Position courante (équivalent à SEEK_CUR)
+		NK_SeekOrigin_End		///< Fin du fichier (équivalent à SEEK_END)
 	};
 
 	// =====================================================================
@@ -223,18 +223,18 @@ namespace nkentseu {
 			/**
 			 * @brief Constructeur avec ouverture immédiate depuis C-string.
 			 * @param path Chemin du fichier en format C-string
-			 * @param mode Mode d'ouverture (défaut : NK_READ)
+			 * @param mode Mode d'ouverture (défaut : NK_FileMode_Read)
 			 * @note Appelle Open() en interne : vérifiez IsOpen() après construction
 			 */
-			explicit NkFile(const char *path, NkFileMode mode = NkFileMode::NK_READ);
+			explicit NkFile(const char *path, NkFileMode mode = NkFileMode::NK_FileMode_Read);
 
 			/**
 			 * @brief Constructeur avec ouverture immédiate depuis NkPath.
 			 * @param path Chemin du fichier en format NkPath
-			 * @param mode Mode d'ouverture (défaut : NK_READ)
+			 * @param mode Mode d'ouverture (défaut : NK_FileMode_Read)
 			 * @note Appelle Open() en interne : vérifiez IsOpen() après construction
 			 */
-			explicit NkFile(const NkPath &path, NkFileMode mode = NkFileMode::NK_READ);
+			explicit NkFile(const NkPath &path, NkFileMode mode = NkFileMode::NK_FileMode_Read);
 
 			/**
 			 * @brief Destructeur : ferme automatiquement le fichier si ouvert (RAII).
@@ -275,20 +275,20 @@ namespace nkentseu {
 			 * @fn Open
 			 * @brief Ouvre un fichier depuis une C-string.
 			 * @param path Chemin du fichier en format C-string
-			 * @param mode Mode d'ouverture (défaut : NK_READ)
+			 * @param mode Mode d'ouverture (défaut : NK_FileMode_Read)
 			 * @return true si l'ouverture a réussi, false sinon
 			 * @note Ferme automatiquement le fichier précédent si déjà ouvert
 			 */
-			bool Open(const char *path, NkFileMode mode = NkFileMode::NK_READ);
+			bool Open(const char *path, NkFileMode mode = NkFileMode::NK_FileMode_Read);
 
 			/**
 			 * @fn Open
 			 * @brief Ouvre un fichier depuis un NkPath.
 			 * @param path Chemin du fichier en format NkPath
-			 * @param mode Mode d'ouverture (défaut : NK_READ)
+			 * @param mode Mode d'ouverture (défaut : NK_FileMode_Read)
 			 * @return true si l'ouverture a réussi, false sinon
 			 */
-			bool Open(const NkPath &path, NkFileMode mode = NkFileMode::NK_READ);
+			bool Open(const NkPath &path, NkFileMode mode = NkFileMode::NK_FileMode_Read);
 
 			/**
 			 * @fn Close
@@ -398,10 +398,10 @@ namespace nkentseu {
 			 * @fn Seek
 			 * @brief Déplace le curseur de lecture/écriture.
 			 * @param offset Décalage en octets (signé)
-			 * @param origin Point de référence (défaut : NK_BEGIN)
+			 * @param origin Point de référence (défaut : NK_SeekOrigin_Begin)
 			 * @return true si le déplacement a réussi, false sinon
 			 */
-			bool Seek(nk_int64 offset, NkSeekOrigin origin = NkSeekOrigin::NK_BEGIN);
+			bool Seek(nk_int64 offset, NkSeekOrigin origin = NkSeekOrigin::NK_SeekOrigin_Begin);
 
 			/**
 			 * @fn SeekToBegin
@@ -675,8 +675,8 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			//  Rodolf : « implémente cet ajout dans nkfile ».
 			//
-			//  🔴 LE MODE EXISTAIT, PAS LA PORTE. `NkFileMode::NK_APPEND` et
-			//     `NK_APPEND_BINARY` sont déclarés en tête de ce fichier depuis
+			//  🔴 LE MODE EXISTAIT, PAS LA PORTE. `NkFileMode::NK_FileMode_Append` et
+			//     `NK_FileMode_Append_Binary` sont déclarés en tête de ce fichier depuis
 			//     toujours, et `Open()` les honore — mais aucun raccourci ne les
 			//     employait. Conséquence mesurée le 28/09 : un site de NKUIDesign
 			//     qui voulait tracer une ligne rouvrait un `fopen(…, "ab")` à la
@@ -852,7 +852,7 @@ namespace nkentseu {
 		using namespace nkentseu;
 
 		// Ouverture en mode écriture (truncate par défaut)
-		NkFile logFile("application.log", NkFileMode::NK_WRITE);
+		NkFile logFile("application.log", NkFileMode::NK_FileMode_Write);
 
 		if (!logFile.IsOpen()) {
 			NK_LOG_ERROR("Failed to open log file");
@@ -978,7 +978,7 @@ namespace nkentseu {
 		using namespace nkentseu;
 
 		// Ouverture en lecture seule
-		NkFile file(path, NkFileMode::NK_READ);
+		NkFile file(path, NkFileMode::NK_FileMode_Read);
 
 		if (!file.IsOpen()) {
 			NK_LOG_ERROR("Cannot open file: {}", path.ToString().CStr());
@@ -1024,7 +1024,7 @@ namespace nkentseu {
 	bool ReadCustomFormat(const nkentseu::NkPath& path) {
 		using namespace nkentseu;
 
-		NkFile file(path, NkFileMode::NK_READ_BINARY);
+		NkFile file(path, NkFileMode::NK_FileMode_Read_Binary);
 		if (!file.IsOpen()) {
 			return false;
 		}
@@ -1072,7 +1072,7 @@ namespace nkentseu {
 
 		// Écriture dans un fichier temporaire d'abord
 		{
-			NkFile temp(tempPath, NkFileMode::NK_WRITE_BINARY);
+			NkFile temp(tempPath, NkFileMode::NK_FileMode_Write_Binary);
 			NKENTSEU_ASSERT(temp.IsOpen() && "Failed to create temp file");
 
 			// ... écriture des données ...

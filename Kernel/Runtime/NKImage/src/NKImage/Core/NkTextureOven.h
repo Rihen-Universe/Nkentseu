@@ -531,7 +531,7 @@ namespace nkentseu {
 				// std::FILE *f = std::fopen(sourcePath, "rb"); // avant le 25/12/2026
 				// if (!f)
 				// 	return 0u;
-				NkFile f(sourcePath, NkFileMode::NK_READ_BINARY);
+				NkFile f(sourcePath, NkFileMode::NK_FileMode_Read_Binary);
 				if (!f.IsOpen())
 					return 0u;
 				const nk_int64 expected = f.GetSize();

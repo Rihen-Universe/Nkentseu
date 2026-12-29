@@ -31,7 +31,7 @@ namespace {
 		return v != nullptr && v[0] == '1';
 	}
 
-	bool Egales(const nk_char *x, const nk_char *y) {
+	bool SameText(const nk_char *x, const nk_char *y) {
 		if (x == nullptr || y == nullptr) {
 			return x == y;
 		}
@@ -63,9 +63,9 @@ TEST_CASE(NKReflectionGeneratedReflection, ReflectionWithoutMacro) {
 	ASSERT_EQUAL(static_cast<nk_usize>(2), health->GetMethodCount());
 
 	// Les champs, dans l'ordre de la déclaration, chacun à son décalage.
-	ASSERT_TRUE(Egales("points", health->GetPropertyAt(0)->GetName()));
-	ASSERT_TRUE(Egales("maximum", health->GetPropertyAt(1)->GetName()));
-	ASSERT_TRUE(Egales("regenParS", health->GetPropertyAt(2)->GetName()));
+	ASSERT_TRUE(SameText("points", health->GetPropertyAt(0)->GetName()));
+	ASSERT_TRUE(SameText("maximum", health->GetPropertyAt(1)->GetName()));
+	ASSERT_TRUE(SameText("regenParS", health->GetPropertyAt(2)->GetName()));
 	const NkProperty *regen = health->GetProperty("regenParS");
 	ASSERT_NOT_NULL(regen);
 	if (regen == nullptr) {
@@ -75,7 +75,7 @@ TEST_CASE(NKReflectionGeneratedReflection, ReflectionWithoutMacro) {
 	ASSERT_EQUAL(expectedRegen, regen->GetOffset());
 	ASSERT_EQUAL(offsetof(monjeu::Vie, points), health->GetProperty("points")->GetOffset());
 	ASSERT_TRUE(&regen->GetType() == &NkTypeOf<nk_float32>());
-	ASSERT_TRUE(Egales("regagne 5 points par seconde", regen->GetTooltip()));
+	ASSERT_TRUE(SameText("regagne 5 points par seconde", regen->GetTooltip()));
 
 	// Lire et écrire par la réflexion, sur un vrai objet.
 	monjeu::Vie v;
@@ -91,7 +91,7 @@ TEST_CASE(NKReflectionGeneratedReflection, ReflectionWithoutMacro) {
 		return;
 	}
 	ASSERT_TRUE(heal->IsClassBound());
-	ASSERT_TRUE(Egales("quantite", heal->GetParameterName(0)));
+	ASSERT_TRUE(SameText("quantite", heal->GetParameterName(0)));
 	NkReflectVariant arg[1] = {NkReflectVariant::From<nk_float32>(100.f)};
 	heal->InvokeVariant(&v, arg, 1);
 	ASSERT_NEAR(100.f, v.points, 1e-6f); // plafonné au maximum

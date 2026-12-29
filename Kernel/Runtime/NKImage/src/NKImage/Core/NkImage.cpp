@@ -1776,7 +1776,7 @@ namespace nkentseu {
 		if (!path)
 			return false;
 
-		NkFile file(path, NkFileMode::NK_READ_BINARY);
+		NkFile file(path, NkFileMode::NK_FileMode_Read_Binary);
 		if (!file.IsOpen())
 			return false;
 

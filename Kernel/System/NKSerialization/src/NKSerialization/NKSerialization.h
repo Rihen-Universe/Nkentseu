@@ -259,7 +259,7 @@ namespace nkentseu {
 
 			// Ecriture manuelle si besoin de controle fin sur le fichier
 			nkentseu::NkFile file;
-			if (file.Open("saves/quick.nk", nkentseu::NkFileMode::NK_WRITE_BINARY)) {
+			if (file.Open("saves/quick.nk", nkentseu::NkFileMode::NK_FileMode_Write_Binary)) {
 				file.Write(binaryData.Data(), binaryData.Size());
 				file.Close();
 			}

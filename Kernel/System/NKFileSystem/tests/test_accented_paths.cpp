@@ -87,7 +87,7 @@ TEST_CASE(NKFileSystemAccents, CreateWriteListDelete) {
 		NkTcaContains(NkDirectory::GetDirectories(NkTcaRoot().CStr(), "*"), NkPath(folder.CStr()).GetFileName()));
 	{
 		const NkVector<NkDirectoryEntry> es =
-			NkDirectory::GetEntries(folder.CStr(), "*", NkSearchOption::NK_TOP_DIRECTORY_ONLY);
+			NkDirectory::GetEntries(folder.CStr(), "*", NkSearchOption::NK_SearchOption_Top_Directory_Only);
 		bool seen = false;
 		for (usize i = 0; i < es.Size(); ++i)
 			if (es[i].Name == fileName && es[i].IsFile)

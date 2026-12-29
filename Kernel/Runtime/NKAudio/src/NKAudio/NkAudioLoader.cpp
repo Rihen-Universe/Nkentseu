@@ -99,7 +99,7 @@ namespace {
 				// NkFile gere automatiquement le fallback AAssetManager Android :
 				// un .wav dans assets/ de l'APK est ouvert via AAsset si fopen echoue.
 				nkentseu::NkFile f;
-				if (!f.Open(path, nkentseu::NkFileMode::NK_READ_BINARY))
+				if (!f.Open(path, nkentseu::NkFileMode::NK_FileMode_Read_Binary))
 					return false;
 
 				nkentseu::nk_int64 len = f.GetSize();
@@ -446,7 +446,7 @@ namespace nkentseu {
 			// NkFile gere cross-platform + Android (l'ecriture sur Android
 			// utilise le filesystem normal, pas AAsset qui est lecture seule).
 			NkFile f;
-			if (!f.Open(path, NkFileMode::NK_WRITE_BINARY))
+			if (!f.Open(path, NkFileMode::NK_FileMode_Write_Binary))
 				return false;
 
 			usize sampleCount = sample.GetSampleCount();

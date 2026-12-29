@@ -70,7 +70,7 @@ namespace nkentseu {
 	// Initialisation sécurisée avec valeurs par défaut neutres.
 
 	NkDriveInfo::NkDriveInfo()
-		: Name(), Label(), Type(NkFileSystemType::NK_UNKNOW), TotalSize(0), FreeSpace(0), AvailableSpace(0),
+		: Name(), Label(), Type(NkFileSystemType::NK_FileSystemType_Unknown), TotalSize(0), FreeSpace(0), AvailableSpace(0),
 		  IsReady(false) {
 		// Constructeur par défaut : tous les champs à l'état neutre
 		// IsReady = false signifie que les champs de taille ne sont pas fiables
@@ -126,11 +126,11 @@ namespace nkentseu {
 						// CORRIGE 25/12/2026 : la correspondance est maintenant GetFileSystemTypeFromName (eprouvee
 						// sans disque) ; elle reconnait aussi les valeurs d'enumeration qui n'etaient jamais produites.
 						// Ancien code, garde :
-						//   if (strcmp(fileSystemName, "NTFS") == 0) { info.Type = NkFileSystemType::NK_NTFS; }
-						//   else if (strcmp(fileSystemName, "FAT32") == 0) { info.Type = NkFileSystemType::NK_FAT32; }
-						//   else if (strcmp(fileSystemName, "exFAT") == 0) { info.Type = NkFileSystemType::NK_EXFAT; }
+						//   if (strcmp(fileSystemName, "NTFS") == 0) { info.Type = NkFileSystemType::NK_FileSystemType_NTFS; }
+						//   else if (strcmp(fileSystemName, "FAT32") == 0) { info.Type = NkFileSystemType::NK_FileSystemType_FAT32; }
+						//   else if (strcmp(fileSystemName, "exFAT") == 0) { info.Type = NkFileSystemType::NK_FileSystemType_ExFAT; }
 						info.Type = GetFileSystemTypeFromName(fileSystemName);
-						// Autres types : restent NK_UNKNOW par défaut
+						// Autres types : restent NK_FileSystemType_Unknown par défaut
 					}
 
 					// Récupération des capacités de stockage
@@ -735,7 +735,7 @@ namespace nkentseu {
 
 	NkFileSystemType NkFileSystem::GetFileSystemTypeFromName(const char *name) {
 		if (!name)
-			return NkFileSystemType::NK_UNKNOW;
+			return NkFileSystemType::NK_FileSystemType_Unknown;
 		// Comparaison sans casse, sans dépendre d'une fonction propre à une plateforme
 		auto same = [](const char *a, const char *b) {
 			while (*a && *b) {
@@ -749,22 +749,22 @@ namespace nkentseu {
 			return *a == *b;
 		};
 		if (same(name, "NTFS"))
-			return NkFileSystemType::NK_NTFS;
+			return NkFileSystemType::NK_FileSystemType_NTFS;
 		if (same(name, "FAT32"))
-			return NkFileSystemType::NK_FAT32;
+			return NkFileSystemType::NK_FileSystemType_FAT32;
 		if (same(name, "exFAT"))
-			return NkFileSystemType::NK_EXFAT;
+			return NkFileSystemType::NK_FileSystemType_ExFAT;
 		if (same(name, "ext4"))
-			return NkFileSystemType::NK_EXT4;
+			return NkFileSystemType::NK_FileSystemType_Ext4;
 		if (same(name, "ext3"))
-			return NkFileSystemType::NK_EXT3;
+			return NkFileSystemType::NK_FileSystemType_Ext3;
 		if (same(name, "HFS") || same(name, "HFS+"))
-			return NkFileSystemType::NK_HFS;
+			return NkFileSystemType::NK_FileSystemType_HFS;
 		if (same(name, "APFS"))
-			return NkFileSystemType::NK_APFS;
+			return NkFileSystemType::NK_FileSystemType_APFS;
 		if (same(name, "NFS") || same(name, "SMB") || same(name, "CIFS"))
-			return NkFileSystemType::NK_NETWORK;
-		return NkFileSystemType::NK_UNKNOW;
+			return NkFileSystemType::NK_FileSystemType_Network;
+		return NkFileSystemType::NK_FileSystemType_Unknown;
 	}
 
 	NkFileSystemType NkFileSystem::GetFileSystemType(const char *path) {

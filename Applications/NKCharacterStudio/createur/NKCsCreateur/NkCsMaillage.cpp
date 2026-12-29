@@ -33,7 +33,7 @@ namespace nkentseu {
 		} // namespace
 
 		bool NkCsMaillage::Charger(const char *chemin) {
-			NkFile fe(chemin, NkFileMode::NK_READ_BINARY);
+			NkFile fe(chemin, NkFileMode::NK_FileMode_Read_Binary);
 			if (!fe.IsOpen()) {
 				NkPrintfOutput("[maillage] ECHEC : %s illisible\n", chemin);
 				return false;

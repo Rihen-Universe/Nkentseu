@@ -97,7 +97,7 @@ namespace nkentseu {
 			if (!NkDirectory::Exists(Root()))
 				return 0u;
 			NkVector<NkString> fichiers =
-				NkDirectory::GetFiles(Root(), "*.nktex", NkSearchOption::NK_TOP_DIRECTORY_ONLY);
+				NkDirectory::GetFiles(Root(), "*.nktex", NkSearchOption::NK_SearchOption_Top_Directory_Only);
 			nk_uint32 n = 0u;
 			for (nk_size i = 0; i < fichiers.Size(); ++i) {
 				if (NkFile::Delete(fichiers[i].CStr()))

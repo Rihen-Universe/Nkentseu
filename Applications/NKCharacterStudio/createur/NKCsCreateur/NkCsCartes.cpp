@@ -308,7 +308,7 @@ namespace nkentseu {
 			}
 
 			bool EcrireImage(const char *chemin, const char *entete, const uint8 *d, usize taille) {
-				NkFile f(chemin, NkFileMode::NK_WRITE_BINARY);
+				NkFile f(chemin, NkFileMode::NK_FileMode_Write_Binary);
 				if (!f.IsOpen())
 					return false;
 				usize ne = 0u;
@@ -686,7 +686,7 @@ namespace nkentseu {
 			}
 			bool ok = false;
 			{
-				NkFile f(sortie, NkFileMode::NK_WRITE_BINARY);
+				NkFile f(sortie, NkFileMode::NK_FileMode_Write_Binary);
 				if (f.IsOpen()) {
 					ok = f.Write(obj.Data(), obj.Size()) == obj.Size();
 					f.Close();

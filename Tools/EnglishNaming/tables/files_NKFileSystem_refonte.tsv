@@ -1,0 +1,3 @@
+module	old_path	new_path	alias	scope	note
+NKFileSystem	Kernel/System/NKFileSystem/tests/test_fermeture_ratee.cpp	Kernel/System/NKFileSystem/tests/test_failed_close.cpp		Kernel/System/NKFileSystem	fermeture_ratee=failed_close
+NKFileSystem	Kernel/System/NKFileSystem/tests/test_vidage_disque.cpp	Kernel/System/NKFileSystem/tests/test_disk_flush.cpp		Kernel/System/NKFileSystem	vidage_disque=disk_flush

@@ -62,12 +62,12 @@ namespace nkentseu {
 	 * @brief Nature d'un changement détecté par NkFileWatcher.
 	 */
 	enum class NkFileChangeType {
-		NK_CREATED,			 ///< Fichier ou répertoire nouvellement créé.
-		NK_DELETED,			 ///< Fichier ou répertoire supprimé.
-		NK_MODIFIED,		 ///< Contenu du fichier modifié.
-		NK_RENAMED,			 ///< Fichier ou répertoire renommé ou déplacé.
-		NK_ATTRIBUTE_CHANGED ///< Métadonnées modifiées (permissions, date, etc.) ; rendu par Linux seulement, Windows
-							 ///< rend NK_MODIFIED.
+		NK_FileChangeType_Created,			 ///< Fichier ou répertoire nouvellement créé.
+		NK_FileChangeType_Deleted,			 ///< Fichier ou répertoire supprimé.
+		NK_FileChangeType_Modified,		 ///< Contenu du fichier modifié.
+		NK_FileChangeType_Renamed,			 ///< Fichier ou répertoire renommé ou déplacé.
+		NK_FileChangeType_Attribute_Changed ///< Métadonnées modifiées (permissions, date, etc.) ; rendu par Linux seulement, Windows
+							 ///< rend NK_FileChangeType_Modified.
 	};
 
 	// =====================================================================
@@ -84,7 +84,7 @@ namespace nkentseu {
 			NkFileChangeType Type; ///< Type de l'événement survenu.
 			NkString Path;		   ///< Chemin complet de l'élément concerné.
 			NkString
-				OldPath; ///< Ancien chemin : renseigné sur le NK_RENAMED du nouveau nom (Windows et Linux ; vide sous
+				OldPath; ///< Ancien chemin : renseigné sur le NK_FileChangeType_Renamed du nouveau nom (Windows et Linux ; vide sous
 						 ///< macOS). Un renommage arrive toujours en deux événements, l'ancien nom puis le nouveau.
 			nk_int64 Timestamp; ///< Horodatage de l'événement (epoch Unix).
 
@@ -498,29 +498,29 @@ namespace nkentseu {
 
 				switch (event.Type)
 				{
-					case NkFileChangeType::NK_CREATED:
+					case NkFileChangeType::NK_FileChangeType_Created:
 						NK_LOG_INFO("Fichier créé : {}", event.Path.CStr());
 						// Logique de chargement de nouvelle ressource
 						break;
 
-					case NkFileChangeType::NK_DELETED:
+					case NkFileChangeType::NK_FileChangeType_Deleted:
 						NK_LOG_INFO("Fichier supprimé : {}", event.Path.CStr());
 						// Nettoyage des références internes
 						break;
 
-					case NkFileChangeType::NK_MODIFIED:
+					case NkFileChangeType::NK_FileChangeType_Modified:
 						NK_LOG_INFO("Fichier modifié : {}", event.Path.CStr());
 						// Rechargement à chaud de la ressource
 						ReloadResource(event.Path.CStr());
 						break;
 
-					case NkFileChangeType::NK_RENAMED:
+					case NkFileChangeType::NK_FileChangeType_Renamed:
 						NK_LOG_INFO("Fichier renommé : {} -> {}",
 							event.OldPath.CStr(), event.Path.CStr());
 						// Mise à jour des mappings de chemins
 						break;
 
-					case NkFileChangeType::NK_ATTRIBUTE_CHANGED:
+					case NkFileChangeType::NK_FileChangeType_Attribute_Changed:
 						NK_LOG_INFO("Attributs modifiés : {}", event.Path.CStr());
 						// Vérification des permissions si nécessaire
 						break;
@@ -572,7 +572,7 @@ namespace nkentseu {
 		// Assignation d'un lambda comme callback
 		watcher.OnChanged = [](const NkFileChangeEvent& event)
 		{
-			if (event.Type == NkFileChangeType::NK_MODIFIED)
+			if (event.Type == NkFileChangeType::NK_FileChangeType_Modified)
 			{
 				// Recharger la configuration automatiquement
 				if (event.Path.EndsWith(".json"))
@@ -758,17 +758,17 @@ namespace nkentseu {
 
 				switch (event.Type)
 				{
-					case NkFileChangeType::NK_MODIFIED:
+					case NkFileChangeType::NK_FileChangeType_Modified:
 						NK_LOG_INFO("Hot-reload : {}", event.Path.CStr());
 						ReloadAsset(event.Path.CStr());
 						break;
 
-					case NkFileChangeType::NK_DELETED:
+					case NkFileChangeType::NK_FileChangeType_Deleted:
 						NK_LOG_INFO("Ressource supprimée : {}", event.Path.CStr());
 						UnloadAsset(event.Path.CStr());
 						break;
 
-					case NkFileChangeType::NK_CREATED:
+					case NkFileChangeType::NK_FileChangeType_Created:
 						NK_LOG_INFO("Nouvelle ressource : {}", event.Path.CStr());
 						LoadNewAsset(event.Path.CStr());
 						break;

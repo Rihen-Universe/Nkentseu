@@ -1,0 +1,30 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKFileSystem : refonte, phase 1 (les noms), 29/12/2026. Table privée, appliquée par nk_rename.py --table.
+NKFileSystem	class	(anonymous)::NkTfPanne	NkTfFault	Kernel/System/NKFileSystem/tests/test_fermeture_ratee.cpp	
+NKFileSystem	class	(anonymous)::NkTvPanne	NkTvFault	Kernel/System/NKFileSystem/tests/test_vidage_disque.cpp	
+NKFileSystem	local	NKFileSystemCorrectionsIsEOFAfterLastLineTestCase::Run()::lignes	readLines	Kernel/System/NKFileSystem/tests/test_corrections.cpp	
+NKFileSystem	local	NKFileSystemCorrectionsReadAllNullBytesTestCase::Run()::brut	raw	Kernel/System/NKFileSystem/tests/test_corrections.cpp	
+NKFileSystem	local	NKFileSystemCorrectionsReadAllNullBytesTestCase::Run()::tout	allText	Kernel/System/NKFileSystem/tests/test_corrections.cpp	
+NKFileSystem	local	NKFileSystemCorrectionsReadLineLongTestCase::Run()::longue	longText	Kernel/System/NKFileSystem/tests/test_corrections.cpp	
+NKFileSystem	local	NKFileSystemCorrectionsSetFileAttributesKeepsOthersTestCase::Run()::apres	attributesAfter	Kernel/System/NKFileSystem/tests/test_corrections.cpp	
+NKFileSystem	local	NKFileSystemCorrectionsWatcherOldPathEverywhereTestCase::Run()::ancien	oldPath	Kernel/System/NKFileSystem/tests/test_corrections.cpp	
+NKFileSystem	local	NKFileSystemCorrectionsWatcherOldPathEverywhereTestCase::Run()::nouveau	newPath	Kernel/System/NKFileSystem/tests/test_corrections.cpp	
+NKFileSystem	local	NKFileSystemCorrectionsWatcherOldPathEverywhereTestCase::Run()::trouve	found	Kernel/System/NKFileSystem/tests/test_corrections.cpp	
+NKFileSystem	local	NKFileSystemCorrectionsWatcherOldPathTestCase::Run()::ancien	oldPath	Kernel/System/NKFileSystem/tests/test_corrections.cpp	
+NKFileSystem	local	NKFileSystemCorrectionsWatcherOldPathTestCase::Run()::nouveau	newPath	Kernel/System/NKFileSystem/tests/test_corrections.cpp	
+NKFileSystem	local	NKFileSystemCorrectionsWatcherOldPathTestCase::Run()::trouve	found	Kernel/System/NKFileSystem/tests/test_corrections.cpp	
+NKFileSystem	local	NKFileSystemCorrectionsWatcherRecursiveTestCase::Run()::dansNeuf	inNewDir	Kernel/System/NKFileSystem/tests/test_corrections.cpp	
+NKFileSystem	local	NKFileSystemCorrectionsWatcherRecursiveTestCase::Run()::dansSous	inSubDir	Kernel/System/NKFileSystem/tests/test_corrections.cpp	
+NKFileSystem	local	NKFileSystemCorrectionsWatcherRecursiveTestCase::Run()::neuf	newDir	Kernel/System/NKFileSystem/tests/test_corrections.cpp	
+NKFileSystem	local	NKFileSystemCorrectionsWatcherRecursiveTestCase::Run()::sous	subDir	Kernel/System/NKFileSystem/tests/test_corrections.cpp	
+NKFileSystem	local	NKFileSystemFermetureRateeAppendAllTestCase::Run()::panne	fault	Kernel/System/NKFileSystem/tests/test_fermeture_ratee.cpp	
+NKFileSystem	local	NKFileSystemFermetureRateeCloseReturnsFlushStatusTestCase::Run()::panne	fault	Kernel/System/NKFileSystem/tests/test_fermeture_ratee.cpp	
+NKFileSystem	local	NKFileSystemFermetureRateeControlWithoutFaultTestCase::Run()::differents	mismatchCount	Kernel/System/NKFileSystem/tests/test_fermeture_ratee.cpp	
+NKFileSystem	local	NKFileSystemFermetureRateeControlWithoutFaultTestCase::Run()::relu	reread	Kernel/System/NKFileSystem/tests/test_fermeture_ratee.cpp	
+NKFileSystem	local	NKFileSystemFermetureRateeWriteAllBytesTestCase::Run()::panne	fault	Kernel/System/NKFileSystem/tests/test_fermeture_ratee.cpp	
+NKFileSystem	local	NKFileSystemFermetureRateeWriteAllTextTestCase::Run()::panne	fault	Kernel/System/NKFileSystem/tests/test_fermeture_ratee.cpp	
+NKFileSystem	local	NKFileSystemVidageDisqueFlushReportsFailureTestCase::Run()::panne	fault	Kernel/System/NKFileSystem/tests/test_vidage_disque.cpp	
+NKFileSystem	local	NKFileSystemVidageDisqueSyncControlTestCase::Run()::differents	mismatchCount	Kernel/System/NKFileSystem/tests/test_vidage_disque.cpp	
+NKFileSystem	local	NKFileSystemVidageDisqueSyncControlTestCase::Run()::relu	reread	Kernel/System/NKFileSystem/tests/test_vidage_disque.cpp	
+NKFileSystem	local	NKFileSystemVidageDisqueSyncReportsFailureTestCase::Run()::panne	fault	Kernel/System/NKFileSystem/tests/test_vidage_disque.cpp	

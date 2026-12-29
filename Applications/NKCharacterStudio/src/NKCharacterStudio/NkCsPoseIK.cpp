@@ -112,7 +112,7 @@ namespace nkentseu {
 			}
 
 			bool Read(const char *path, NkString &t) {
-				NkFile f(path, NkFileMode::NK_READ_BINARY);
+				NkFile f(path, NkFileMode::NK_FileMode_Read_Binary);
 				if (!f.IsOpen())
 					return false;
 				t = f.ReadAll();
@@ -255,7 +255,7 @@ namespace nkentseu {
 				t.Append(line);
 			}
 			t.Append(report);
-			NkFile fs(output, NkFileMode::NK_WRITE_BINARY);
+			NkFile fs(output, NkFileMode::NK_FileMode_Write_Binary);
 			if (!fs.IsOpen()) {
 				NkPrintfOutput("[poser-ik] ECHEC : sortie %s\n", output);
 				return 2;

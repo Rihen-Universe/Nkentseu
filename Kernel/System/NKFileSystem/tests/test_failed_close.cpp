@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// test_fermeture_ratee.cpp
+// test_failed_close.cpp
 // =============================================================================
 // Description :
 //   Une écriture dont la fermeture échoue n'est pas une écriture réussie (25/12/2026).
@@ -35,7 +35,7 @@ namespace {
 	 * @return Son chemin.
 	 */
 	NkString NkTfRoot() {
-		const NkString root = NkPath::GetTempDirectory().ToString() + "/nk_fs_fermeture_ratee";
+		const NkString root = NkPath::GetTempDirectory().ToString() + "/nk_fs_failed_close";
 		NkDirectory::CreateRecursive(root.CStr());
 		return root;
 	}
@@ -52,16 +52,16 @@ namespace {
 	}
 
 	/**
-	 * @class NkTfPanne
+	 * @class NkTfFault
 	 * @brief Prépare une cible dont le vidage échouera, et la rend à la fin (RAII).
 	 */
-	class NkTfPanne {
+	class NkTfFault {
 		public:
 			/**
 			 * @brief Crée la cible vide puis la verrouille (Windows), ou désigne /dev/full (Linux).
 			 * @param name Le nom du fichier dans le dossier du banc.
 			 */
-			explicit NkTfPanne(const char *name) {
+			explicit NkTfFault(const char *name) {
 #if defined(_WIN32)
 				mPath = NkTfRoot() + "/" + name;
 				NkVector<nk_uint8> empty;
@@ -83,7 +83,7 @@ namespace {
 #endif
 			}
 
-			~NkTfPanne() {
+			~NkTfFault() {
 #if defined(_WIN32)
 				if (mHandle != INVALID_HANDLE_VALUE) {
 					if (mLocked) {
@@ -123,46 +123,46 @@ namespace {
 } // namespace
 
 // Témoin : sans panne, WriteAllBytes réussit et le fichier se relit à l'octet près.
-TEST_CASE(NKFileSystemFermetureRatee, ControlWithoutFault) {
+TEST_CASE(NKFileSystemFailedClose, ControlWithoutFault) {
 	const NkString path = NkTfRoot() + "/temoin.bin";
 	const NkVector<nk_uint8> data = NkTfData();
 	ASSERT_TRUE(NkFile::WriteAllBytes(path.CStr(), data));
-	const NkVector<nk_uint8> relu = NkFile::ReadAllBytes(path.CStr());
-	ASSERT_EQUAL((nk_uint64)data.Size(), (nk_uint64)relu.Size());
-	nk_size differents = 0;
-	for (nk_size i = 0; i < data.Size() && i < relu.Size(); ++i)
-		differents += (data[i] != relu[i]) ? 1u : 0u;
-	ASSERT_EQUAL((nk_uint64)0, (nk_uint64)differents);
+	const NkVector<nk_uint8> reread = NkFile::ReadAllBytes(path.CStr());
+	ASSERT_EQUAL((nk_uint64)data.Size(), (nk_uint64)reread.Size());
+	nk_size mismatchCount = 0;
+	for (nk_size i = 0; i < data.Size() && i < reread.Size(); ++i)
+		mismatchCount += (data[i] != reread[i]) ? 1u : 0u;
+	ASSERT_EQUAL((nk_uint64)0, (nk_uint64)mismatchCount);
 	NkFile::Delete(path.CStr());
 }
 
 // 1. WriteAllBytes : le vidage échoue, l'écriture doit être annoncée ratée.
-TEST_CASE(NKFileSystemFermetureRatee, WriteAllBytes) {
-	NkTfPanne panne("write_all_bytes.bin");
-	ASSERT_TRUE(panne.Ready());
-	ASSERT_FALSE(NkFile::WriteAllBytes(panne.Path().CStr(), NkTfData()));
+TEST_CASE(NKFileSystemFailedClose, WriteAllBytes) {
+	NkTfFault fault("write_all_bytes.bin");
+	ASSERT_TRUE(fault.Ready());
+	ASSERT_FALSE(NkFile::WriteAllBytes(fault.Path().CStr(), NkTfData()));
 }
 
 // 2. WriteAllText : même panne, même verdict.
-TEST_CASE(NKFileSystemFermetureRatee, WriteAllText) {
-	NkTfPanne panne("write_all_text.txt");
-	ASSERT_TRUE(panne.Ready());
-	ASSERT_FALSE(NkFile::WriteAllText(panne.Path().CStr(), "cent octets ne passeront pas le verrou"));
+TEST_CASE(NKFileSystemFailedClose, WriteAllText) {
+	NkTfFault fault("write_all_text.txt");
+	ASSERT_TRUE(fault.Ready());
+	ASSERT_FALSE(NkFile::WriteAllText(fault.Path().CStr(), "cent octets ne passeront pas le verrou"));
 }
 
 // 3. AppendAllBytes et AppendAllText : l'ajout en fin de fichier passe aussi par le tampon.
-TEST_CASE(NKFileSystemFermetureRatee, AppendAll) {
-	NkTfPanne panne("append_all.bin");
-	ASSERT_TRUE(panne.Ready());
-	ASSERT_FALSE(NkFile::AppendAllBytes(panne.Path().CStr(), NkTfData()));
-	ASSERT_FALSE(NkFile::AppendAllText(panne.Path().CStr(), "ajout refusé au vidage"));
+TEST_CASE(NKFileSystemFailedClose, AppendAll) {
+	NkTfFault fault("append_all.bin");
+	ASSERT_TRUE(fault.Ready());
+	ASSERT_FALSE(NkFile::AppendAllBytes(fault.Path().CStr(), NkTfData()));
+	ASSERT_FALSE(NkFile::AppendAllText(fault.Path().CStr(), "ajout refusé au vidage"));
 }
 
 // 4. Close rend l'échec du vidage à qui écrit lui-même (Write accepte, Close refuse), et reste idempotent.
-TEST_CASE(NKFileSystemFermetureRatee, CloseReturnsFlushStatus) {
-	NkTfPanne panne("close.bin");
-	ASSERT_TRUE(panne.Ready());
-	NkFile f(panne.Path().CStr(), NkFileMode::NK_WRITE_BINARY);
+TEST_CASE(NKFileSystemFailedClose, CloseReturnsFlushStatus) {
+	NkTfFault fault("close.bin");
+	ASSERT_TRUE(fault.Ready());
+	NkFile f(fault.Path().CStr(), NkFileMode::NK_FileMode_Write_Binary);
 	ASSERT_TRUE(f.IsOpen());
 	const NkVector<nk_uint8> data = NkTfData();
 	ASSERT_EQUAL((nk_uint64)data.Size(), (nk_uint64)f.Write(data.Data(), data.Size()));

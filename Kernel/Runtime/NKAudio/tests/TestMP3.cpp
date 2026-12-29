@@ -20,7 +20,7 @@ static void TestOne(const char *path, const char *outWav) {
 
 	// Lecture via NkFile (gere Android AAssetManager automatiquement)
 	NkFile f;
-	if (!f.Open(path, NkFileMode::NK_READ_BINARY)) {
+	if (!f.Open(path, NkFileMode::NK_FileMode_Read_Binary)) {
 		std::printf("  FAIL : ouverture impossible\n");
 		return;
 	}

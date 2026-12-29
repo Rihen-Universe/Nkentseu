@@ -46,7 +46,7 @@ namespace nkentseu {
 				return false;
 
 			NkFile f;
-			if (!f.Open(path, NkFileMode::NK_READ_BINARY)) {
+			if (!f.Open(path, NkFileMode::NK_FileMode_Read_Binary)) {
 				logger.Error("[NkHrtfDataset] Impossible d'ouvrir : {0}", path);
 				return false;
 			}

@@ -529,7 +529,7 @@ namespace nkentseu {
 					text("\n");
 				}
 			}
-			NkFile f(path, NkFileMode::NK_WRITE_BINARY);
+			NkFile f(path, NkFileMode::NK_FileMode_Write_Binary);
 			if (!f.IsOpen())
 				return false;
 			const bool ok = f.Write(o.Data(), o.Size()) == o.Size();

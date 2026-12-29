@@ -27,7 +27,7 @@ namespace nkentseu {
 			constexpr float32 kRampe = 0.012f;
 
 			bool LireTexte(const char *chemin, NkString &out) {
-				NkFile f(chemin, NkFileMode::NK_READ_BINARY);
+				NkFile f(chemin, NkFileMode::NK_FileMode_Read_Binary);
 				if (!f.IsOpen())
 					return false;
 				out = f.ReadAll();
@@ -36,7 +36,7 @@ namespace nkentseu {
 			}
 
 			bool EcrireTexte(const char *chemin, const NkString &t) {
-				NkFile f(chemin, NkFileMode::NK_WRITE_BINARY);
+				NkFile f(chemin, NkFileMode::NK_FileMode_Write_Binary);
 				if (!f.IsOpen())
 					return false;
 				f.Write(t.Data(), t.Length());

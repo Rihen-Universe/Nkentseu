@@ -61,8 +61,8 @@ int main() {
 	const char contenu[] = "premier";
 	NkCreateExclusiveResult premier = NkFileCreateExclusive((dossier / "verrou.txt").CStr(), contenu, 7);
 	NkCreateExclusiveResult second = NkFileCreateExclusive((dossier / "verrou.txt").CStr(), contenu, 7);
-	NkPrintln("premier appel : créé = {}", premier == NkCreateExclusiveResult::NK_CREATED);
-	NkPrintln("second appel : existait déjà = {}", second == NkCreateExclusiveResult::NK_ALREADY_EXISTS);
+	NkPrintln("premier appel : créé = {}", premier == NkCreateExclusiveResult::NK_CreateExclusiveResult_Created);
+	NkPrintln("second appel : existait déjà = {}", second == NkCreateExclusiveResult::NK_CreateExclusiveResult_Already_Exists);
 	NkPrintln("le contenu n'a pas changé : {}", NkFile::ReadAllText(dossier / "verrou.txt").CStr());
 	// [/extrait]
 

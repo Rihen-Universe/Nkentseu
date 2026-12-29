@@ -22,7 +22,7 @@ namespace nkentseu {
 		namespace {
 
 			bool LireTexte(const char *chemin, NkString &out) {
-				NkFile f(chemin, NkFileMode::NK_READ_BINARY);
+				NkFile f(chemin, NkFileMode::NK_FileMode_Read_Binary);
 				if (!f.IsOpen())
 					return false;
 				out = f.ReadAll();
@@ -31,7 +31,7 @@ namespace nkentseu {
 			}
 
 			bool Existe(const char *chemin) {
-				NkFile f(chemin, NkFileMode::NK_READ_BINARY);
+				NkFile f(chemin, NkFileMode::NK_FileMode_Read_Binary);
 				const bool ok = f.IsOpen();
 				if (ok)
 					f.Close();
@@ -1396,7 +1396,7 @@ namespace nkentseu {
 			}
 
 			bool EcrireCorps(const NkAvMhDonnees &d, const NkVector<math::NkVec3f> &corps, const char *chemin) {
-				NkFile f(chemin, NkFileMode::NK_WRITE_BINARY);
+				NkFile f(chemin, NkFileMode::NK_FileMode_Write_Binary);
 				if (!f.IsOpen())
 					return false;
 				char l[200];
@@ -1432,7 +1432,7 @@ namespace nkentseu {
 			}
 
 			bool EcrireYeux(const NkAvMhProxy &p, const NkVector<math::NkVec3f> &pts, float64 dy, const char *chemin) {
-				NkFile f(chemin, NkFileMode::NK_WRITE_BINARY);
+				NkFile f(chemin, NkFileMode::NK_FileMode_Write_Binary);
 				if (!f.IsOpen())
 					return false;
 				char l[200];
@@ -1622,7 +1622,7 @@ namespace nkentseu {
 				}
 				NkString chPoids(sortie);
 				chPoids.Append(".poids.txt");
-				NkFile fp(chPoids.CStr(), NkFileMode::NK_WRITE_BINARY);
+				NkFile fp(chPoids.CStr(), NkFileMode::NK_FileMode_Write_Binary);
 				NkVector<float64> somme;
 				somme.Resize(nb, 0.0);
 				NkVector<float64> acc;

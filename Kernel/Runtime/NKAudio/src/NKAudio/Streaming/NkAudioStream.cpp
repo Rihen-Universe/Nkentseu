@@ -45,7 +45,7 @@ namespace nkentseu {
 		bool NkWavStream::Open(const char *path) noexcept {
 			if (!path)
 				return false;
-			if (!mFile.Open(path, NkFileMode::NK_READ_BINARY)) {
+			if (!mFile.Open(path, NkFileMode::NK_FileMode_Read_Binary)) {
 				logger.Error("[WavStream] Impossible d'ouvrir : {0}", path);
 				return false;
 			}
@@ -83,7 +83,7 @@ namespace nkentseu {
 					if (bytesPerFrame <= 0)
 						goto fail;
 					mFrameCount = mDataSize / bytesPerFrame;
-					mFile.Seek(mDataStart, NkSeekOrigin::NK_BEGIN);
+					mFile.Seek(mDataStart, NkSeekOrigin::NK_SeekOrigin_Begin);
 					mCurFrame = 0;
 					mEOF = false;
 					logger.Info("[WavStream] Ouvert : {0} frames, {1} Hz, {2} ch, {3} bps", mFrameCount, mSampleRate,
@@ -91,7 +91,7 @@ namespace nkentseu {
 					return true;
 				} else {
 					// Skip chunk (alignement 2 octets)
-					mFile.Seek(nk_int64((chunkSize + 1) & ~1u), NkSeekOrigin::NK_CURRENT);
+					mFile.Seek(nk_int64((chunkSize + 1) & ~1u), NkSeekOrigin::NK_SeekOrigin_Current);
 				}
 			}
 
@@ -190,7 +190,7 @@ namespace nkentseu {
 			if (frameIdx > mFrameCount)
 				frameIdx = mFrameCount;
 			const int32 bytesPerFrame = (mBitsPerSamp / 8) * mChannels;
-			mFile.Seek(mDataStart + frameIdx * bytesPerFrame, NkSeekOrigin::NK_BEGIN);
+			mFile.Seek(mDataStart + frameIdx * bytesPerFrame, NkSeekOrigin::NK_SeekOrigin_Begin);
 			mCurFrame = frameIdx;
 			mEOF = (frameIdx >= mFrameCount);
 			return true;
@@ -244,7 +244,7 @@ namespace nkentseu {
 		bool NkAiffStream::Open(const char *path) noexcept {
 			if (!path)
 				return false;
-			if (!mFile.Open(path, NkFileMode::NK_READ_BINARY)) {
+			if (!mFile.Open(path, NkFileMode::NK_FileMode_Read_Binary)) {
 				logger.Error("[AiffStream] Impossible d'ouvrir : {0}", path);
 				return false;
 			}
@@ -275,28 +275,28 @@ namespace nkentseu {
 					mBitsPerSamp = int32(RD_U16BE(comm + 6));
 					mSampleRate = int32(ReadExtended80BE(comm + 8) + 0.5);
 					if (chunkSize > 18) // reste (extension AIFC éventuelle) : ignoré
-						mFile.Seek(nk_int64((chunkSize - 18 + 1) & ~1u), NkSeekOrigin::NK_CURRENT);
+						mFile.Seek(nk_int64((chunkSize - 18 + 1) & ~1u), NkSeekOrigin::NK_SeekOrigin_Current);
 				} else if (chunkHdr[0] == 'S' && chunkHdr[1] == 'S' && chunkHdr[2] == 'N' && chunkHdr[3] == 'D') {
 					uint8 ssndHdr[8]; // offset(4) + blockSize(4)
 					if (mFile.Read(ssndHdr, 8) != 8)
 						goto fail;
 					const uint32 offset = RD_U32BE(ssndHdr);
 					if (offset > 0)
-						mFile.Seek(nk_int64(offset), NkSeekOrigin::NK_CURRENT);
+						mFile.Seek(nk_int64(offset), NkSeekOrigin::NK_SeekOrigin_Current);
 					mDataStart = mFile.Tell();
 					mDataSize = nk_int64(chunkSize) - 8 - nk_int64(offset);
 					const int32 bytesPerFrame = (mChannels * mBitsPerSamp) / 8;
 					if (bytesPerFrame <= 0 || mChannels <= 0 || mSampleRate <= 0)
 						goto fail;
 					mFrameCount = mDataSize / bytesPerFrame;
-					mFile.Seek(mDataStart, NkSeekOrigin::NK_BEGIN);
+					mFile.Seek(mDataStart, NkSeekOrigin::NK_SeekOrigin_Begin);
 					mCurFrame = 0;
 					mEOF = false;
 					logger.Info("[AiffStream] Ouvert : {0} frames, {1} Hz, {2} ch, {3} bps", mFrameCount, mSampleRate,
 								mChannels, mBitsPerSamp);
 					return true;
 				} else {
-					mFile.Seek(nk_int64((chunkSize + 1) & ~1u), NkSeekOrigin::NK_CURRENT);
+					mFile.Seek(nk_int64((chunkSize + 1) & ~1u), NkSeekOrigin::NK_SeekOrigin_Current);
 				}
 			}
 
@@ -391,7 +391,7 @@ namespace nkentseu {
 			if (frameIdx > mFrameCount)
 				frameIdx = mFrameCount;
 			const int32 bytesPerFrame = (mBitsPerSamp / 8) * mChannels;
-			mFile.Seek(mDataStart + frameIdx * bytesPerFrame, NkSeekOrigin::NK_BEGIN);
+			mFile.Seek(mDataStart + frameIdx * bytesPerFrame, NkSeekOrigin::NK_SeekOrigin_Begin);
 			mCurFrame = frameIdx;
 			mEOF = (frameIdx >= mFrameCount);
 			return true;
@@ -556,7 +556,7 @@ namespace nkentseu {
 			// Utilise NkFile qui gere automatiquement AAssetManager Android :
 			// un .flac dans androidassets() de l'APK est ouvert via AAsset.
 			NkFile f;
-			if (!f.Open(path, NkFileMode::NK_READ_BINARY)) {
+			if (!f.Open(path, NkFileMode::NK_FileMode_Read_Binary)) {
 				logger.Error("[OpenAudioStream] Impossible d'ouvrir : {0}", path);
 				return nullptr;
 			}

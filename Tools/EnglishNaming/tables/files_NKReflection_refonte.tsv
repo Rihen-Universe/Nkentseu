@@ -1,0 +1,2 @@
+module	old_path	new_path	alias	scope	note
+NKReflection	Kernel/System/NKReflection/tests/test_offsetof_heritage.cpp	Kernel/System/NKReflection/tests/test_offsetof_inheritance.cpp		Kernel/System/NKReflection	heritage=inheritance

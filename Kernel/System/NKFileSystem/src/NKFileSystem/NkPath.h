@@ -37,7 +37,7 @@
 #include "NKCore/NkTypes.h"
 #include "NKContainers/String/NkString.h"
 #include "NKContainers/Sequential/NkVector.h"
-#include <initializer_list> // NkPath::LocateResource({ ... })
+#include "NKContainers/Iterators/NkInitializerList.h" // NkPath::LocateResource({ ... })
 
 // -------------------------------------------------------------------------
 // SECTION 2 : NAMESPACE PRINCIPAL ET DÉCLARATION DE LA CLASSE
@@ -460,7 +460,7 @@ namespace nkentseu {
 			 * facultative
 			 * @return Le chemin ABSOLU trouvé, ou une chaîne VIDE
 			 */
-			static NkString LocateResource(std::initializer_list<const char *> variants, bool warnIfMissing = true);
+			static NkString LocateResource(NkInitializerList<const char *> variants, bool warnIfMissing = true);
 
 			/**
 			 * @fn GetTempDirectory

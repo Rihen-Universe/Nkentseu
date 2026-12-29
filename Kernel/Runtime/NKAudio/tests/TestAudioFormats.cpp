@@ -20,7 +20,7 @@ static void TestFile(const char *path, const char *codec, const char *outWav) {
 	std::printf("\n=== %s : %s ===\n", codec, path);
 
 	NkFile f;
-	if (!f.Open(path, NkFileMode::NK_READ_BINARY)) {
+	if (!f.Open(path, NkFileMode::NK_FileMode_Read_Binary)) {
 		std::printf("  FAIL : ouverture impossible\n");
 		return;
 	}

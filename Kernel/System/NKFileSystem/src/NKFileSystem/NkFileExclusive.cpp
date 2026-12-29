@@ -40,13 +40,13 @@ namespace nkentseu {
 		/// peut voir le nom libre lui aussi : deux « gagnants ». C'est l'erreur que la vraie fonction évite.
 		NkCreateExclusiveResult NkFeNonAtomic(const char *path, const void *data, usize size) {
 			if (NkFile::Exists(path))
-				return NkCreateExclusiveResult::NK_ALREADY_EXISTS;
-			NkFile f(path, NkFileMode::NK_WRITE_BINARY);
+				return NkCreateExclusiveResult::NK_CreateExclusiveResult_Already_Exists;
+			NkFile f(path, NkFileMode::NK_FileMode_Write_Binary);
 			if (!f.IsOpen())
-				return NkCreateExclusiveResult::NK_FAILED;
+				return NkCreateExclusiveResult::NK_CreateExclusiveResult_Failed;
 			if (size > 0 && f.Write(data, size) != size)
-				return NkCreateExclusiveResult::NK_FAILED;
-			return NkCreateExclusiveResult::NK_CREATED;
+				return NkCreateExclusiveResult::NK_CreateExclusiveResult_Failed;
+			return NkCreateExclusiveResult::NK_CreateExclusiveResult_Created;
 		}
 	} // namespace
 
@@ -61,7 +61,7 @@ namespace nkentseu {
 	NkCreateExclusiveResult NkFileCreateExclusive(const char *path, const void *data, usize size) {
 		// Arguments invalides : échec immédiat, rien n'est créé.
 		if (!path || !*path || (size > 0 && !data))
-			return NkCreateExclusiveResult::NK_FAILED;
+			return NkCreateExclusiveResult::NK_CreateExclusiveResult_Failed;
 
 		// Banc de contre-épreuve : la variante non atomique prend la place de la vraie.
 		if (NkFileExclusiveMutation())
@@ -74,7 +74,7 @@ namespace nkentseu {
 #if defined(_WIN32)
 		NkFsLarge large(path);
 		if (!large.ok)
-			return NkCreateExclusiveResult::NK_FAILED;
+			return NkCreateExclusiveResult::NK_CreateExclusiveResult_Failed;
 
 		// CREATE_NEW : le système crée le fichier SEULEMENT si le nom est libre, en une opération.
 		HANDLE h =
@@ -82,12 +82,12 @@ namespace nkentseu {
 		if (h == INVALID_HANDLE_VALUE) {
 			const DWORD e = GetLastError();
 			if (e == ERROR_FILE_EXISTS || e == ERROR_ALREADY_EXISTS)
-				return NkCreateExclusiveResult::NK_ALREADY_EXISTS;
+				return NkCreateExclusiveResult::NK_CreateExclusiveResult_Already_Exists;
 			// ERROR_ACCESS_DENIED vient aussi d'un DOSSIER de ce nom, ou d'un fichier en attente de suppression :
 			// le nom est pris.
 			if (e == ERROR_ACCESS_DENIED && GetFileAttributesW(large.w) != INVALID_FILE_ATTRIBUTES)
-				return NkCreateExclusiveResult::NK_ALREADY_EXISTS;
-			return NkCreateExclusiveResult::NK_FAILED;
+				return NkCreateExclusiveResult::NK_CreateExclusiveResult_Already_Exists;
+			return NkCreateExclusiveResult::NK_CreateExclusiveResult_Failed;
 		}
 
 		// Écriture par morceaux d'au plus 1 Gio (limite d'un appel WriteFile).
@@ -109,14 +109,14 @@ namespace nkentseu {
 			// Le fichier que CET appel vient de créer ne contient que des octets partiels de cet appel : on le retire,
 			// pour que le nom redevienne libre (aucune donnée d'autrui n'est touchée).
 			DeleteFileW(large.w);
-			return NkCreateExclusiveResult::NK_FAILED;
+			return NkCreateExclusiveResult::NK_CreateExclusiveResult_Failed;
 		}
-		return NkCreateExclusiveResult::NK_CREATED;
+		return NkCreateExclusiveResult::NK_CreateExclusiveResult_Created;
 #else
 		// O_CREAT | O_EXCL : le système crée le fichier SEULEMENT si le nom est libre, en une opération.
 		const int fd = open(path, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0644);
 		if (fd < 0)
-			return errno == EEXIST ? NkCreateExclusiveResult::NK_ALREADY_EXISTS : NkCreateExclusiveResult::NK_FAILED;
+			return errno == EEXIST ? NkCreateExclusiveResult::NK_CreateExclusiveResult_Already_Exists : NkCreateExclusiveResult::NK_CreateExclusiveResult_Failed;
 
 		// Écriture jusqu'au dernier octet ; un appel interrompu (EINTR) est repris.
 		while (remaining > 0) {
@@ -137,9 +137,9 @@ namespace nkentseu {
 		if (!written) {
 			// Même règle que sous Windows : seul le fichier partiel de CET appel est retiré.
 			unlink(path);
-			return NkCreateExclusiveResult::NK_FAILED;
+			return NkCreateExclusiveResult::NK_CreateExclusiveResult_Failed;
 		}
-		return NkCreateExclusiveResult::NK_CREATED;
+		return NkCreateExclusiveResult::NK_CreateExclusiveResult_Created;
 #endif
 	}
 

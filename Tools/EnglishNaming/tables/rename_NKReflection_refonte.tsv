@@ -1,0 +1,30 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKReflection : refonte, phase 1 (les noms), 29/12/2026. Table privée, appliquée par nk_rename.py --table.
+NKReflection	parameter	(anonymous)::ActualOffset()::membre	memberPtr	Kernel/System/NKReflection/tests/test_offsetof_heritage.cpp	
+NKReflection	parameter	(anonymous)::ActualOffset()::objet	object	Kernel/System/NKReflection/tests/test_offsetof_heritage.cpp	
+NKReflection	function	(anonymous)::Capturee	CaptureMutationOn	Kernel/System/NKReflection/tests/test_class_method.cpp	
+NKReflection	function	(anonymous)::Categorie	CategoryOf	Kernel/System/NKReflection/tests/test_integer_categories.cpp	
+NKReflection	function	(anonymous)::Egales	SameText	Kernel/System/NKReflection/tests/test_generated_reflection.cpp	
+NKReflection	function	(anonymous)::FaireManque	MakeMissingMethod	Kernel/System/NKReflection/tests/test_class_method.cpp	
+NKReflection	parameter	(anonymous)::FaireManque()::premier	first	Kernel/System/NKReflection/tests/test_class_method.cpp	
+NKReflection	function	(anonymous)::FaireSoigner	MakeHealMethod	Kernel/System/NKReflection/tests/test_class_method.cpp	
+NKReflection	parameter	(anonymous)::FaireSoigner()::premier	first	Kernel/System/NKReflection/tests/test_class_method.cpp	
+NKReflection	struct	(anonymous)::HealthBench	NkHealthBench	Kernel/System/NKReflection/tests/test_class_method.cpp	
+NKReflection	class	Monster	NkMonster	Kernel/System/NKReflection/tests/test_smoke.cpp	
+NKReflection	local	NKReflectionClassMethodInvokeTargetsPassedObjectTestCase::Run()::quantite	amount	Kernel/System/NKReflection/tests/test_class_method.cpp	
+NKReflection	local	NKReflectionClassMethodInvokeTargetsPassedObjectTestCase::Run()::soigner	heal	Kernel/System/NKReflection/tests/test_class_method.cpp	
+NKReflection	local	NKReflectionClassMethodInvokeVariantTargetsPassedObjectTestCase::Run()::manque	missing	Kernel/System/NKReflection/tests/test_class_method.cpp	
+NKReflection	local	NKReflectionClassMethodInvokeVariantTargetsPassedObjectTestCase::Run()::soigner	heal	Kernel/System/NKReflection/tests/test_class_method.cpp	
+NKReflection	local	NKReflectionDecalageHeritageOffsetsMatchActualMembersTestCase::Run()::bVie	bHealth	Kernel/System/NKReflection/tests/test_offsetof_heritage.cpp	
+NKReflection	local	NKReflectionDecalageHeritageOffsetsMatchActualMembersTestCase::Run()::bVitesse	bSpeed	Kernel/System/NKReflection/tests/test_offsetof_heritage.cpp	
+NKReflection	local	NKReflectionDecalageHeritageOffsetsMatchActualMembersTestCase::Run()::eForce	eStrength	Kernel/System/NKReflection/tests/test_offsetof_heritage.cpp	
+NKReflection	local	NKReflectionDecalageHeritageOffsetsMatchActualMembersTestCase::Run()::eNiveau	eLevel	Kernel/System/NKReflection/tests/test_offsetof_heritage.cpp	
+NKReflection	local	NKReflectionDecalageHeritageOffsetsMatchActualMembersTestCase::Run()::eVie	eHealth	Kernel/System/NKReflection/tests/test_offsetof_heritage.cpp	
+NKReflection	local	NKReflectionDecalageHeritageOffsetsMatchActualMembersTestCase::Run()::eVitesse	eSpeed	Kernel/System/NKReflection/tests/test_offsetof_heritage.cpp	
+NKReflection	class	bancdecalage::Base	NkOffsetBase	Kernel/System/NKReflection/tests/test_offsetof_heritage.cpp	
+NKReflection	field	bancdecalage::Base::vie	health	Kernel/System/NKReflection/tests/test_offsetof_heritage.cpp	
+NKReflection	field	bancdecalage::Base::vitesse	speed	Kernel/System/NKReflection/tests/test_offsetof_heritage.cpp	
+NKReflection	class	bancdecalage::Derived	NkOffsetDerived	Kernel/System/NKReflection/tests/test_offsetof_heritage.cpp	
+NKReflection	field	bancdecalage::Derived::force	strength	Kernel/System/NKReflection/tests/test_offsetof_heritage.cpp	
+NKReflection	field	bancdecalage::Derived::niveau	level	Kernel/System/NKReflection/tests/test_offsetof_heritage.cpp	

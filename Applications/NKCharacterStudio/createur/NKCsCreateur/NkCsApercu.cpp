@@ -344,7 +344,7 @@ namespace nkentseu {
 
 			/// Lit une image PNM binaire carree (P6 : 3 canaux, P5 : 1) de valeur maximale 255.
 			bool LirePnm(const char *chemin, char magie, uint32 canaux, uint32 &cote, NkVector<uint8> &d) {
-				NkFile f(chemin, NkFileMode::NK_READ_BINARY);
+				NkFile f(chemin, NkFileMode::NK_FileMode_Read_Binary);
 				if (!f.IsOpen())
 					return false;
 				const nk_int64 taille = f.GetSize();
@@ -376,7 +376,7 @@ namespace nkentseu {
 			bool LireCartes(const char *chemin, Cartes &c) {
 				if (!c.geo.Charger(chemin))
 					return false;
-				NkFile fe(chemin, NkFileMode::NK_READ_BINARY);
+				NkFile fe(chemin, NkFileMode::NK_FileMode_Read_Binary);
 				if (!fe.IsOpen())
 					return false;
 				NkString t = fe.ReadAll();
@@ -526,7 +526,7 @@ namespace nkentseu {
 			}
 
 			bool LireForme(const char *chemin, FormeLue &f) {
-				NkFile fe(chemin, NkFileMode::NK_READ_BINARY);
+				NkFile fe(chemin, NkFileMode::NK_FileMode_Read_Binary);
 				if (!fe.IsOpen())
 					return false;
 				NkString t = fe.ReadAll();
@@ -1545,7 +1545,7 @@ namespace nkentseu {
 				o[(usize)i] = (uint8)entete[i];
 			for (usize i = 0u; i < (usize)finale.l * finale.h * 3u; ++i)
 				o[(usize)ne + i] = VersSrgb(finale.rgb[i]);
-			NkFile f(sortie, NkFileMode::NK_WRITE_BINARY);
+			NkFile f(sortie, NkFileMode::NK_FileMode_Write_Binary);
 			if (!f.IsOpen() || f.Write(o.Data(), o.Size()) != o.Size()) {
 				NkPrintfOutput("[apercu] ECHEC : %s non ecrit\n", sortie);
 				return 2;

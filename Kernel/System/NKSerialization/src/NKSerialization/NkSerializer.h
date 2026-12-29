@@ -675,7 +675,7 @@ namespace nkentseu {
 	 * @note Si format == NK_AUTO_DETECT, DetectFormatFromExtension() est appele
 	 *       ; si l'extension n'est pas reconnue, NK_NATIVE est utilise par defaut
 	 * @note Les formats binaires sont ecrits en mode binaire, les formats texte
-	 *       en mode texte (mais avec NkFileMode::NK_WRITE_BINARY pour coherence)
+	 *       en mode texte (mais avec NkFileMode::NK_FileMode_Write_Binary pour coherence)
 	 * @note En cas d'erreur d'ouverture, d'ecriture ou de serialisation,
 	 *       outError contient un message descriptif si fourni
 	 *
@@ -734,7 +734,7 @@ namespace nkentseu {
 
 			NkFile file;
 
-			if (!file.Open(path, NkFileMode::NK_WRITE_BINARY)) {
+			if (!file.Open(path, NkFileMode::NK_FileMode_Write_Binary)) {
 				if (outError) {
 					*outError = NkString("Cannot open file for writing");
 				}
@@ -761,7 +761,7 @@ namespace nkentseu {
 
 			NkFile file;
 
-			if (!file.Open(path, NkFileMode::NK_WRITE_BINARY)) {
+			if (!file.Open(path, NkFileMode::NK_FileMode_Write_Binary)) {
 				if (outError) {
 					*outError = NkString("Cannot open file for writing");
 				}
@@ -828,7 +828,7 @@ namespace nkentseu {
 
 		NkFile file;
 
-		if (!file.Open(path, NkFileMode::NK_READ)) {
+		if (!file.Open(path, NkFileMode::NK_FileMode_Read)) {
 			if (outError) {
 				*outError = NkString("Cannot open file for reading");
 			}
@@ -1053,7 +1053,7 @@ namespace nkentseu {
 
 			// Ecriture manuelle si besoin de controle fin
 			nkentseu::NkFile file;
-			if (file.Open("saves/quick.nk", nkentseu::NkFileMode::NK_WRITE_BINARY)) {
+			if (file.Open("saves/quick.nk", nkentseu::NkFileMode::NK_FileMode_Write_Binary)) {
 				file.Write(binaryData.Data(), binaryData.Size());
 				file.Close();
 			}

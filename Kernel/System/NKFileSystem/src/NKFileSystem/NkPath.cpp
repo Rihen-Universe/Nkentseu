@@ -623,10 +623,12 @@ namespace nkentseu {
 	} // namespace
 
 	NkString NkPath::LocateResource(const char *relative, bool warnIfMissing) {
-		return LocateResource({relative}, warnIfMissing);
+		// Une liste explicite d'un seul élément : avec NkInitializerList, « {relative} » choisirait cette même
+		// surcharge (const char *) et la fonction s'appellerait elle-même sans fin.
+		return LocateResource(NkInitializerList<const char *>(&relative, 1), warnIfMissing);
 	}
 
-	NkString NkPath::LocateResource(std::initializer_list<const char *> variants, bool warnIfMissing) {
+	NkString NkPath::LocateResource(NkInitializerList<const char *> variants, bool warnIfMissing) {
 		const NkString cwd = NormalizeFolder(GetCurrentDirectory().ToString());
 		const NkString exe = NormalizeFolder(GetExecutableDirectory().ToString());
 

@@ -171,7 +171,7 @@ namespace nkentseu {
 		R.moyP = nP ? sP / nP : 0.0;
 		R.moyTout = images ? s / images : 0.0;
 		NkFile f;
-		if (f.Open(chemin, NkFileMode::NK_READ_BINARY)) {
+		if (f.Open(chemin, NkFileMode::NK_FileMode_Read_Binary)) {
 			R.octets = (int64)f.GetSize();
 			f.Close();
 		}
@@ -218,7 +218,7 @@ namespace nkentseu {
 			"change en entier (defilement 3x2 px, disque, scintillement, bruit +-3) ; scene en %.0f ms\n",
 			images, qp, NkChrono::Now().milliseconds - t0);
 		NkFile src;
-		const bool ecrireSource = sorties && src.Open((dossier + "/source.rgba").CStr(), NkFileMode::NK_WRITE_BINARY);
+		const bool ecrireSource = sorties && src.Open((dossier + "/source.rgba").CStr(), NkFileMode::NK_FileMode_Write_Binary);
 		const NkString recon = dossier + "/rapide_recon.yuv";
 		// 1) le direct : la recherche rapide (ou, en contre-epreuve, celle d'avant)
 		const NkMesureResultat rapide = NkMesureUnePasse(

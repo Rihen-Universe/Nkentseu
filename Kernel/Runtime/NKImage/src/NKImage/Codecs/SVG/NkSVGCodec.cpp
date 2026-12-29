@@ -5691,7 +5691,7 @@ namespace nkentseu {
 		if (!path)
 			return nullptr;
 		NkFile f;
-		if (!f.Open(path, NkFileMode::NK_READ))
+		if (!f.Open(path, NkFileMode::NK_FileMode_Read))
 			return nullptr;
 		const usize sz = (usize)f.Size();
 		if (sz == 0) {

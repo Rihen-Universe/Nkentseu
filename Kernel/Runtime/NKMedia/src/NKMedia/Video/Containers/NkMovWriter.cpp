@@ -56,7 +56,7 @@ namespace nkentseu {
 			if (width <= 0 || height <= 0 || fpsDen <= 0 || fpsNum <= 0)
 				return false;
 			const uint32 mode =
-				(uint32)NkFileMode::NK_WRITE | (uint32)NkFileMode::NK_BINARY | (uint32)NkFileMode::NK_TRUNCATE;
+				(uint32)NkFileMode::NK_FileMode_Write | (uint32)NkFileMode::NK_FileMode_Binary | (uint32)NkFileMode::NK_FileMode_Truncate;
 			if (!mFile.Open(path, (NkFileMode)mode))
 				return false;
 			mWidth = width;
@@ -138,10 +138,10 @@ namespace nkentseu {
 
 			// Rapièce la taille de mdat.
 			const uint32 mdatSize = (uint32)(mdatEnd - mMdatSizePos);
-			mFile.Seek(mMdatSizePos, NkSeekOrigin::NK_BEGIN);
+			mFile.Seek(mMdatSizePos, NkSeekOrigin::NK_SeekOrigin_Begin);
 			uint8 sz[4] = {(uint8)(mdatSize >> 24), (uint8)(mdatSize >> 16), (uint8)(mdatSize >> 8), (uint8)mdatSize};
 			mFile.Write(sz, 4);
-			mFile.Seek(mdatEnd, NkSeekOrigin::NK_BEGIN);
+			mFile.Seek(mdatEnd, NkSeekOrigin::NK_SeekOrigin_Begin);
 
 			// Échelle de temps = fpsNum ; durée d'un échantillon = fpsDen ; durée totale = nSamples*fpsDen.
 			const uint32 timescale = (uint32)mFpsNum;

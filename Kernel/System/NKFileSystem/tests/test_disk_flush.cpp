@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// test_vidage_disque.cpp
+// test_disk_flush.cpp
 // =============================================================================
 // Description :
 //   NkFile::Flush rend le résultat de fflush, NkFile::Sync pousse jusqu'au disque
@@ -31,7 +31,7 @@ namespace {
 	 * @return Son chemin.
 	 */
 	NkString NkTvRoot() {
-		const NkString root = NkPath::GetTempDirectory().ToString() + "/nk_fs_vidage_disque";
+		const NkString root = NkPath::GetTempDirectory().ToString() + "/nk_fs_disk_flush";
 		NkDirectory::CreateRecursive(root.CStr());
 		return root;
 	}
@@ -48,16 +48,16 @@ namespace {
 	}
 
 	/**
-	 * @class NkTvPanne
+	 * @class NkTvFault
 	 * @brief Une cible dont le vidage échouera (verrou de plage sous Windows, /dev/full sous Linux), rendue à la fin.
 	 */
-	class NkTvPanne {
+	class NkTvFault {
 		public:
 			/**
 			 * @brief Prépare la cible.
 			 * @param name Le nom du fichier dans le dossier du banc (Windows).
 			 */
-			explicit NkTvPanne(const char *name) {
+			explicit NkTvFault(const char *name) {
 #if defined(_WIN32)
 				mPath = NkTvRoot() + "/" + name;
 				NkVector<nk_uint8> empty;
@@ -79,7 +79,7 @@ namespace {
 #endif
 			}
 
-			~NkTvPanne() {
+			~NkTvFault() {
 #if defined(_WIN32)
 				if (mHandle != INVALID_HANDLE_VALUE) {
 					if (mReady) {
@@ -119,10 +119,10 @@ namespace {
 } // namespace
 
 // 1. Flush : Write accepte les octets dans le tampon, le système refuse le vidage : Flush le dit.
-TEST_CASE(NKFileSystemVidageDisque, FlushReportsFailure) {
-	NkTvPanne panne("flush.bin");
-	ASSERT_TRUE(panne.Ready());
-	NkFile f(panne.Path().CStr(), NkFileMode::NK_WRITE_BINARY);
+TEST_CASE(NKFileSystemDiskFlush, FlushReportsFailure) {
+	NkTvFault fault("flush.bin");
+	ASSERT_TRUE(fault.Ready());
+	NkFile f(fault.Path().CStr(), NkFileMode::NK_FileMode_Write_Binary);
 	ASSERT_TRUE(f.IsOpen());
 	const NkVector<nk_uint8> data = NkTvData();
 	ASSERT_EQUAL((nk_uint64)data.Size(), (nk_uint64)f.Write(data.Data(), data.Size()));
@@ -131,10 +131,10 @@ TEST_CASE(NKFileSystemVidageDisque, FlushReportsFailure) {
 }
 
 // 2. Sync : même panne, même verdict.
-TEST_CASE(NKFileSystemVidageDisque, SyncReportsFailure) {
-	NkTvPanne panne("sync.bin");
-	ASSERT_TRUE(panne.Ready());
-	NkFile f(panne.Path().CStr(), NkFileMode::NK_WRITE_BINARY);
+TEST_CASE(NKFileSystemDiskFlush, SyncReportsFailure) {
+	NkTvFault fault("sync.bin");
+	ASSERT_TRUE(fault.Ready());
+	NkFile f(fault.Path().CStr(), NkFileMode::NK_FileMode_Write_Binary);
 	ASSERT_TRUE(f.IsOpen());
 	const NkVector<nk_uint8> data = NkTvData();
 	ASSERT_EQUAL((nk_uint64)data.Size(), (nk_uint64)f.Write(data.Data(), data.Size()));
@@ -143,26 +143,26 @@ TEST_CASE(NKFileSystemVidageDisque, SyncReportsFailure) {
 }
 
 // 3. Témoin : sans panne, Sync réussit et une autre lecture voit les octets AVANT la fermeture de l'écrivain.
-TEST_CASE(NKFileSystemVidageDisque, SyncControl) {
+TEST_CASE(NKFileSystemDiskFlush, SyncControl) {
 	const NkString path = NkTvRoot() + "/temoin.bin";
 	const NkVector<nk_uint8> data = NkTvData();
-	NkFile f(path.CStr(), NkFileMode::NK_WRITE_BINARY);
+	NkFile f(path.CStr(), NkFileMode::NK_FileMode_Write_Binary);
 	ASSERT_TRUE(f.IsOpen());
 	ASSERT_EQUAL((nk_uint64)data.Size(), (nk_uint64)f.Write(data.Data(), data.Size()));
 	ASSERT_TRUE(f.Sync());
-	const NkVector<nk_uint8> relu = NkFile::ReadAllBytes(path.CStr());
-	ASSERT_EQUAL((nk_uint64)data.Size(), (nk_uint64)relu.Size());
-	nk_size differents = 0;
-	for (nk_size i = 0; i < data.Size() && i < relu.Size(); ++i)
-		differents += (data[i] != relu[i]) ? 1u : 0u;
-	ASSERT_EQUAL((nk_uint64)0, (nk_uint64)differents);
+	const NkVector<nk_uint8> reread = NkFile::ReadAllBytes(path.CStr());
+	ASSERT_EQUAL((nk_uint64)data.Size(), (nk_uint64)reread.Size());
+	nk_size mismatchCount = 0;
+	for (nk_size i = 0; i < data.Size() && i < reread.Size(); ++i)
+		mismatchCount += (data[i] != reread[i]) ? 1u : 0u;
+	ASSERT_EQUAL((nk_uint64)0, (nk_uint64)mismatchCount);
 	ASSERT_TRUE(f.Flush());
 	ASSERT_TRUE(f.Close());
 	NkFile::Delete(path.CStr());
 }
 
 // 4. Fichier fermé : ni Flush ni Sync ne prétendent avoir vidé quoi que ce soit.
-TEST_CASE(NKFileSystemVidageDisque, ClosedFile) {
+TEST_CASE(NKFileSystemDiskFlush, ClosedFile) {
 	NkFile f;
 	ASSERT_FALSE(f.IsOpen());
 	ASSERT_FALSE(f.Flush());

@@ -1,0 +1,46 @@
+module	kind	old_name	new_name	scope	note
+NKFileSystem	enumerator	nkentseu::NkDirectory::NkDirProbe::NK_DirProbe_NotEmpty	NK_DirProbe_Not_Empty		
+NKFileSystem	enumerator	nkentseu::NkDirectory::NkUserFolder::Desktop	NK_UserFolder_Desktop		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKFileSystem	enumerator	nkentseu::NkDirectory::NkUserFolder::Documents	NK_UserFolder_Documents		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKFileSystem	enumerator	nkentseu::NkDirectory::NkUserFolder::Downloads	NK_UserFolder_Downloads		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKFileSystem	enumerator	nkentseu::NkDirectory::NkUserFolder::Pictures	NK_UserFolder_Pictures		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKFileSystem	enumerator	nkentseu::NkDirectory::NkUserFolder::Music	NK_UserFolder_Music		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKFileSystem	enumerator	nkentseu::NkDirectory::NkUserFolder::Videos	NK_UserFolder_Videos		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKFileSystem	enumerator	nkentseu::NkDirectory::NkUserFolder::Count	NK_UserFolder_Count		
+NKFileSystem	enumerator	nkentseu::NkSearchOption::NK_TOP_DIRECTORY_ONLY	NK_SearchOption_Top_Directory_Only		
+NKFileSystem	enumerator	nkentseu::NkSearchOption::NK_ALL_DIRECTORIES	NK_SearchOption_All_Directories		
+NKFileSystem	enumerator	nkentseu::NkFileMode::NK_NONE	NK_FileMode_None		
+NKFileSystem	enumerator	nkentseu::NkFileMode::NK_READ	NK_FileMode_Read		
+NKFileSystem	enumerator	nkentseu::NkFileMode::NK_WRITE	NK_FileMode_Write		
+NKFileSystem	enumerator	nkentseu::NkFileMode::NK_APPEND	NK_FileMode_Append		
+NKFileSystem	enumerator	nkentseu::NkFileMode::NK_TRUNCATE	NK_FileMode_Truncate		
+NKFileSystem	enumerator	nkentseu::NkFileMode::NK_BINARY	NK_FileMode_Binary		
+NKFileSystem	enumerator	nkentseu::NkFileMode::NK_READ_BINARY	NK_FileMode_Read_Binary		
+NKFileSystem	enumerator	nkentseu::NkFileMode::NK_WRITE_BINARY	NK_FileMode_Write_Binary		
+NKFileSystem	enumerator	nkentseu::NkFileMode::NK_APPEND_BINARY	NK_FileMode_Append_Binary		
+NKFileSystem	enumerator	nkentseu::NkFileMode::NK_READ_WRITE	NK_FileMode_Read_Write		
+NKFileSystem	enumerator	nkentseu::NkFileMode::NK_READ_WRITE_BINARY	NK_FileMode_Read_Write_Binary		
+NKFileSystem	enumerator	nkentseu::NkFileMode::NK_WRITE_READ	NK_FileMode_Write_Read		
+NKFileSystem	enumerator	nkentseu::NkFileMode::NK_WRITE_READ_BINARY	NK_FileMode_Write_Read_Binary		
+NKFileSystem	enumerator	nkentseu::NkFileMode::NK_READ_APPEND	NK_FileMode_Read_Append		
+NKFileSystem	enumerator	nkentseu::NkFileMode::NK_READ_APPEND_BINARY	NK_FileMode_Read_Append_Binary		
+NKFileSystem	enumerator	nkentseu::NkSeekOrigin::NK_BEGIN	NK_SeekOrigin_Begin		
+NKFileSystem	enumerator	nkentseu::NkSeekOrigin::NK_CURRENT	NK_SeekOrigin_Current		
+NKFileSystem	enumerator	nkentseu::NkSeekOrigin::NK_END	NK_SeekOrigin_End		
+NKFileSystem	enumerator	nkentseu::NkCreateExclusiveResult::NK_CREATED	NK_CreateExclusiveResult_Created		
+NKFileSystem	enumerator	nkentseu::NkCreateExclusiveResult::NK_ALREADY_EXISTS	NK_CreateExclusiveResult_Already_Exists		
+NKFileSystem	enumerator	nkentseu::NkCreateExclusiveResult::NK_FAILED	NK_CreateExclusiveResult_Failed		
+NKFileSystem	enumerator	nkentseu::NkFileSystemType::NK_UNKNOW	NK_FileSystemType_Unknown		
+NKFileSystem	enumerator	nkentseu::NkFileSystemType::NK_NTFS	NK_FileSystemType_NTFS		
+NKFileSystem	enumerator	nkentseu::NkFileSystemType::NK_FAT32	NK_FileSystemType_FAT32		
+NKFileSystem	enumerator	nkentseu::NkFileSystemType::NK_EXFAT	NK_FileSystemType_ExFAT		
+NKFileSystem	enumerator	nkentseu::NkFileSystemType::NK_EXT4	NK_FileSystemType_Ext4		
+NKFileSystem	enumerator	nkentseu::NkFileSystemType::NK_EXT3	NK_FileSystemType_Ext3		
+NKFileSystem	enumerator	nkentseu::NkFileSystemType::NK_HFS	NK_FileSystemType_HFS		
+NKFileSystem	enumerator	nkentseu::NkFileSystemType::NK_APFS	NK_FileSystemType_APFS		
+NKFileSystem	enumerator	nkentseu::NkFileSystemType::NK_NETWORK	NK_FileSystemType_Network		
+NKFileSystem	enumerator	nkentseu::NkFileChangeType::NK_CREATED	NK_FileChangeType_Created		
+NKFileSystem	enumerator	nkentseu::NkFileChangeType::NK_DELETED	NK_FileChangeType_Deleted		
+NKFileSystem	enumerator	nkentseu::NkFileChangeType::NK_MODIFIED	NK_FileChangeType_Modified		
+NKFileSystem	enumerator	nkentseu::NkFileChangeType::NK_RENAMED	NK_FileChangeType_Renamed		
+NKFileSystem	enumerator	nkentseu::NkFileChangeType::NK_ATTRIBUTE_CHANGED	NK_FileChangeType_Attribute_Changed		

@@ -23,7 +23,7 @@ namespace nkentseu {
 		namespace {
 
 			bool Lire(const char *chemin, NkString &out) {
-				NkFile f(chemin, NkFileMode::NK_READ_BINARY);
+				NkFile f(chemin, NkFileMode::NK_FileMode_Read_Binary);
 				if (!f.IsOpen())
 					return false;
 				out = f.ReadAll();
@@ -32,7 +32,7 @@ namespace nkentseu {
 			}
 
 			bool Ecrire(const char *chemin, const NkString &t) {
-				NkFile f(chemin, NkFileMode::NK_WRITE_BINARY);
+				NkFile f(chemin, NkFileMode::NK_FileMode_Write_Binary);
 				if (!f.IsOpen())
 					return false;
 				f.Write(t.Data(), t.Length());
@@ -69,7 +69,7 @@ namespace nkentseu {
 					return 2;
 				NkString yeux(sortie);
 				yeux.Append(".yeux.obj");
-				NkFile f(yeux.CStr(), NkFileMode::NK_READ_BINARY);
+				NkFile f(yeux.CStr(), NkFileMode::NK_FileMode_Read_Binary);
 				if (!f.IsOpen())
 					return 0;
 				f.Close();

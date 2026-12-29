@@ -228,7 +228,7 @@ namespace nkentseu {
 				return false;
 
 			const uint32 mode =
-				(uint32)NkFileMode::NK_WRITE | (uint32)NkFileMode::NK_BINARY | (uint32)NkFileMode::NK_TRUNCATE;
+				(uint32)NkFileMode::NK_FileMode_Write | (uint32)NkFileMode::NK_FileMode_Binary | (uint32)NkFileMode::NK_FileMode_Truncate;
 			if (!mFile.Open(path, (NkFileMode)mode))
 				return false;
 
@@ -380,7 +380,7 @@ namespace nkentseu {
 				uint8 fb[8];
 				for (int32 i = 7; i >= 0; --i)
 					fb[7 - i] = (uint8)(cv.uu >> (8 * (uint32)i));
-				mFile.Seek(mDurationPos, NkSeekOrigin::NK_BEGIN);
+				mFile.Seek(mDurationPos, NkSeekOrigin::NK_SeekOrigin_Begin);
 				mFile.Write(fb, 8);
 			}
 
@@ -389,11 +389,11 @@ namespace nkentseu {
 				const uint64 segLen = (uint64)(fileEnd - mSegmentDataStart);
 				Ebml sz;
 				sz.VintFixed(segLen, 8);
-				mFile.Seek(mSegmentSizePos, NkSeekOrigin::NK_BEGIN);
+				mFile.Seek(mSegmentSizePos, NkSeekOrigin::NK_SeekOrigin_Begin);
 				mFile.Write(sz.d.Data(), sz.Size());
 			}
 
-			mFile.Seek(fileEnd, NkSeekOrigin::NK_BEGIN);
+			mFile.Seek(fileEnd, NkSeekOrigin::NK_SeekOrigin_Begin);
 			mFile.Close();
 			return true;
 		}

@@ -482,7 +482,7 @@ namespace nkentseu {
 
 			NkFile file;
 
-			if (!file.Open(path, NkFileMode::NK_WRITE_BINARY)) {
+			if (!file.Open(path, NkFileMode::NK_FileMode_Write_Binary)) {
 				return false;
 			}
 

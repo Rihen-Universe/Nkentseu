@@ -29,7 +29,7 @@ namespace nkentseu {
 			}
 
 			bool LireTexte(const char *chemin, NkString &out) {
-				NkFile f(chemin, NkFileMode::NK_READ_BINARY);
+				NkFile f(chemin, NkFileMode::NK_FileMode_Read_Binary);
 				if (!f.IsOpen())
 					return false;
 				out = f.ReadAll();
@@ -132,7 +132,7 @@ namespace nkentseu {
 			}
 			NkString t;
 			geometry::NkGeoWriteNkchar(p, t);
-			NkFile f(fichier, NkFileMode::NK_WRITE_BINARY);
+			NkFile f(fichier, NkFileMode::NK_FileMode_Write_Binary);
 			if (!f.IsOpen() || f.Write(t.Data(), t.Length()) != t.Length()) {
 				NkSnprintf(pq, cap, "%s non ecrit", fichier);
 				return false;
@@ -247,7 +247,7 @@ namespace nkentseu {
 		}
 
 		bool NkCsfPersonnage::EcrireObj(const char *fichier) const {
-			NkFile f(fichier, NkFileMode::NK_WRITE_BINARY);
+			NkFile f(fichier, NkFileMode::NK_FileMode_Write_Binary);
 			if (!f.IsOpen())
 				return false;
 			char l[160];

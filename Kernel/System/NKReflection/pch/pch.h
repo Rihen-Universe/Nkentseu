@@ -13,11 +13,6 @@
 #ifndef __NKENTSEU_NKREFLECTION_PCH_H__
 #define __NKENTSEU_NKREFLECTION_PCH_H__
 
-#include <cstddef>
-#include <cstdint>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <ctime>
+#include "NKCore/NkTypes.h"
 
 #endif // __NKENTSEU_NKREFLECTION_PCH_H__

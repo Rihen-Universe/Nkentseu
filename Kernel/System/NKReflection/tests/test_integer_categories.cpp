@@ -44,7 +44,7 @@ namespace {
 		return static_cast<nk_usize>(reinterpret_cast<const char *>(&field) - reinterpret_cast<const char *>(&o));
 	}
 
-	int Categorie(NkTypeCategory c) noexcept {
+	int CategoryOf(NkTypeCategory c) noexcept {
 		return static_cast<int>(c);
 	}
 
@@ -63,18 +63,18 @@ TEST_CASE(NKReflectionIntegerCategories, ce1_Categories) {
 	const NkTypeCategory ul = NkTypeOf<unsigned long>().GetCategory();
 	NkPrintln("  [ce1] char {0} (attendu {1}) ; long {2} (attendu {3}) ; unsigned long {4} (attendu {5}) ; "
 			  "sizeof(long) {6}",
-			  Categorie(c), Categorie(expectedChar), Categorie(l), Categorie(expectedLong), Categorie(ul),
-			  Categorie(expectedULong), static_cast<int>(sizeof(long)));
-	ASSERT_EQUAL(Categorie(expectedChar), Categorie(c));
-	ASSERT_EQUAL(Categorie(expectedLong), Categorie(l));
-	ASSERT_EQUAL(Categorie(expectedULong), Categorie(ul));
+			  CategoryOf(c), CategoryOf(expectedChar), CategoryOf(l), CategoryOf(expectedLong), CategoryOf(ul),
+			  CategoryOf(expectedULong), static_cast<int>(sizeof(long)));
+	ASSERT_EQUAL(CategoryOf(expectedChar), CategoryOf(c));
+	ASSERT_EQUAL(CategoryOf(expectedLong), CategoryOf(l));
+	ASSERT_EQUAL(CategoryOf(expectedULong), CategoryOf(ul));
 	// Les alias, inchangés.
-	ASSERT_EQUAL(Categorie(NkTypeCategory::NK_TypeCategory_Int_8), Categorie(NkTypeOf<nk_int8>().GetCategory()));
-	ASSERT_EQUAL(Categorie(NkTypeCategory::NK_TypeCategory_Uint_8), Categorie(NkTypeOf<nk_uint8>().GetCategory()));
-	ASSERT_EQUAL(Categorie(NkTypeCategory::NK_TypeCategory_Int_32), Categorie(NkTypeOf<nk_int32>().GetCategory()));
-	ASSERT_EQUAL(Categorie(NkTypeCategory::NK_TypeCategory_Int_64), Categorie(NkTypeOf<nk_int64>().GetCategory()));
-	ASSERT_EQUAL(Categorie(NkTypeCategory::NK_TypeCategory_Uint_64), Categorie(NkTypeOf<nk_uint64>().GetCategory()));
-	ASSERT_EQUAL(Categorie(NkTypeCategory::NK_TypeCategory_Class), Categorie(NkTypeOf<NkIntegerProbe>().GetCategory()));
+	ASSERT_EQUAL(CategoryOf(NkTypeCategory::NK_TypeCategory_Int_8), CategoryOf(NkTypeOf<nk_int8>().GetCategory()));
+	ASSERT_EQUAL(CategoryOf(NkTypeCategory::NK_TypeCategory_Uint_8), CategoryOf(NkTypeOf<nk_uint8>().GetCategory()));
+	ASSERT_EQUAL(CategoryOf(NkTypeCategory::NK_TypeCategory_Int_32), CategoryOf(NkTypeOf<nk_int32>().GetCategory()));
+	ASSERT_EQUAL(CategoryOf(NkTypeCategory::NK_TypeCategory_Int_64), CategoryOf(NkTypeOf<nk_int64>().GetCategory()));
+	ASSERT_EQUAL(CategoryOf(NkTypeCategory::NK_TypeCategory_Uint_64), CategoryOf(NkTypeOf<nk_uint64>().GetCategory()));
+	ASSERT_EQUAL(CategoryOf(NkTypeCategory::NK_TypeCategory_Class), CategoryOf(NkTypeOf<NkIntegerProbe>().GetCategory()));
 }
 
 // (ce2) Écrits puis relus par la voie générique.

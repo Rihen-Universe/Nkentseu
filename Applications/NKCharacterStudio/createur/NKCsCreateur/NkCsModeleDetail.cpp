@@ -156,7 +156,7 @@ namespace nkentseu {
 		} // namespace
 
 		bool NkCsLireLignesNattes(const char *chemin, NkCsLignesNattes &ln) {
-			NkFile fe(chemin, NkFileMode::NK_READ_BINARY);
+			NkFile fe(chemin, NkFileMode::NK_FileMode_Read_Binary);
 			if (!fe.IsOpen())
 				return false;
 			NkString t = fe.ReadAll();

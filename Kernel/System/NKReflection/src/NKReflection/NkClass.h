@@ -52,11 +52,11 @@
 // -------------------------------------------------------------------------
 // SECTION 2 : EN-TETES STANDARD MINIMAUX
 // -------------------------------------------------------------------------
-// Inclusion minimale de cstring pour les comparaisons de noms via strcmp.
-// Aucune autre dependance STL n'est utilisee pour respecter la contrainte
-// d'independance des conteneurs runtime du module.
+// Les noms se comparent par NkStringView (noyau) : aucune bibliotheque
+// standard n'est utilisee, pour respecter la contrainte d'independance des
+// conteneurs runtime du module.
 
-#include <cstring>
+#include "NKContainers/String/NkStringView.h"
 
 // -------------------------------------------------------------------------
 // SECTION 3 : ESPACE DE NOMS PRINCIPAL
@@ -255,7 +255,7 @@ namespace nkentseu {
 					if (property->GetName()) {
 						for (nk_usize i = 0; i < mProperties.Size(); ++i) {
 							if (mProperties[i] && mProperties[i]->GetName() &&
-								std::strcmp(mProperties[i]->GetName(), property->GetName()) == 0) {
+								NkStringView(mProperties[i]->GetName()).Equals(property->GetName())) {
 								return;
 							}
 						}
@@ -270,7 +270,7 @@ namespace nkentseu {
 				 *
 				 * @note La recherche commence dans la classe courante puis remonte
 				 *       recursivement dans la chaine d'heritage via GetBaseClass()
-				 * @note La comparaison des noms utilise strcmp pour une egalite exacte
+				 * @note La comparaison des noms utilise NkStringView::Equals pour une egalite exacte
 				 *
 				 * @example
 				 * @code
@@ -285,7 +285,7 @@ namespace nkentseu {
 						return nullptr;
 					}
 					for (nk_usize i = 0; i < mProperties.Size(); ++i) {
-						if (std::strcmp(mProperties[i]->GetName(), name) == 0) {
+						if (NkStringView(mProperties[i]->GetName()).Equals(name)) {
 							return mProperties[i];
 						}
 					}
@@ -347,7 +347,7 @@ namespace nkentseu {
 					if (method->GetName()) {
 						for (nk_usize i = 0; i < mMethods.Size(); ++i) {
 							if (mMethods[i] && mMethods[i]->GetName() &&
-								std::strcmp(mMethods[i]->GetName(), method->GetName()) == 0) {
+								NkStringView(mMethods[i]->GetName()).Equals(method->GetName())) {
 								return;
 							}
 						}
@@ -378,7 +378,7 @@ namespace nkentseu {
 						return nullptr;
 					}
 					for (nk_usize i = 0; i < mMethods.Size(); ++i) {
-						if (std::strcmp(mMethods[i]->GetName(), name) == 0) {
+						if (NkStringView(mMethods[i]->GetName()).Equals(name)) {
 							return mMethods[i];
 						}
 					}

@@ -34,7 +34,7 @@ int main() {
 
 	// [extrait:ligne_par_ligne]
 	// Pour lire ligne par ligne, ouvre le fichier. Le destructeur le ferme tout seul.
-	NkFile lecture(fichier, NkFileMode::NK_READ);
+	NkFile lecture(fichier, NkFileMode::NK_FileMode_Read);
 	NkPrintln("ouvert : {}", lecture.IsOpen());
 	NkVector<NkString> lignes = lecture.ReadLines();
 	NkPrintln("{} lignes", lignes.Size());
@@ -46,7 +46,7 @@ int main() {
 
 	// [extrait:ecrire]
 	// Pour écrire par morceaux, ouvre en écriture. WriteLine ajoute la fin de ligne.
-	NkFile ecriture(dossier / "journal.txt", NkFileMode::NK_WRITE);
+	NkFile ecriture(dossier / "journal.txt", NkFileMode::NK_FileMode_Write);
 	ecriture.WriteLine("alpha");
 	ecriture.WriteLine("beta");
 	ecriture.Flush();
@@ -68,8 +68,8 @@ int main() {
 
 	// [extrait:position]
 	// Seek déplace la position de lecture, Read lit des octets bruts. Ici : on saute 1 octet, puis on en lit 2.
-	NkFile binaire(dossier / "donnees.bin", NkFileMode::NK_READ_BINARY);
-	binaire.Seek(1, NkSeekOrigin::NK_BEGIN);
+	NkFile binaire(dossier / "donnees.bin", NkFileMode::NK_FileMode_Read_Binary);
+	binaire.Seek(1, NkSeekOrigin::NK_SeekOrigin_Begin);
 	nk_uint8 lus[2] = {0, 0};
 	usize nombre = binaire.Read(lus, 2);
 	NkPrintln("{} octets lus : {} {}", nombre, static_cast<int>(lus[0]), static_cast<int>(lus[1]));

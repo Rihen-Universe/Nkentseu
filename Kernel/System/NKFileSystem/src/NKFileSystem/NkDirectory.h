@@ -95,8 +95,8 @@ namespace nkentseu {
 	 * @brief Profondeur de parcours d'une énumération de répertoire.
 	 */
 	enum class NkSearchOption {
-		NK_TOP_DIRECTORY_ONLY, ///< Ne parcourir que le répertoire spécifié
-		NK_ALL_DIRECTORIES	   ///< Parcours récursif de tous les sous-répertoires
+		NK_SearchOption_Top_Directory_Only, ///< Ne parcourir que le répertoire spécifié
+		NK_SearchOption_All_Directories	   ///< Parcours récursif de tous les sous-répertoires
 	};
 
 	// =====================================================================
@@ -233,12 +233,12 @@ namespace nkentseu {
 			 * @brief Liste les fichiers correspondant à un pattern dans un répertoire.
 			 * @param path Répertoire à parcourir en format C-string
 			 * @param pattern Pattern de filtrage (glob-style : "*", "*.txt", "file?.log")
-			 * @param option Option de recherche (défaut : NK_TOP_DIRECTORY_ONLY)
+			 * @param option Option de recherche (défaut : NK_SearchOption_Top_Directory_Only)
 			 * @return NkVector<NkString> contenant les chemins complets des fichiers trouvés
 			 * @note Les chemins retournés sont normalisés avec '/' comme séparateur
 			 */
 			static NkVector<NkString> GetFiles(const char *path, const char *pattern = "*",
-											   NkSearchOption option = NkSearchOption::NK_TOP_DIRECTORY_ONLY);
+											   NkSearchOption option = NkSearchOption::NK_SearchOption_Top_Directory_Only);
 
 			/**
 			 * @fn GetFiles
@@ -249,18 +249,18 @@ namespace nkentseu {
 			 * @return NkVector<NkString> contenant les chemins complets des fichiers trouvés
 			 */
 			static NkVector<NkString> GetFiles(const NkPath &path, const char *pattern = "*",
-											   NkSearchOption option = NkSearchOption::NK_TOP_DIRECTORY_ONLY);
+											   NkSearchOption option = NkSearchOption::NK_SearchOption_Top_Directory_Only);
 
 			/**
 			 * @fn GetDirectories
 			 * @brief Liste les sous-répertoires correspondant à un pattern.
 			 * @param path Répertoire parent à parcourir en format C-string
 			 * @param pattern Pattern de filtrage (glob-style)
-			 * @param option Option de recherche (défaut : NK_TOP_DIRECTORY_ONLY)
+			 * @param option Option de recherche (défaut : NK_SearchOption_Top_Directory_Only)
 			 * @return NkVector<NkString> contenant les chemins des sous-répertoires trouvés
 			 */
 			static NkVector<NkString> GetDirectories(const char *path, const char *pattern = "*",
-													 NkSearchOption option = NkSearchOption::NK_TOP_DIRECTORY_ONLY);
+													 NkSearchOption option = NkSearchOption::NK_SearchOption_Top_Directory_Only);
 
 			/**
 			 * @fn GetDirectories
@@ -271,19 +271,19 @@ namespace nkentseu {
 			 * @return NkVector<NkString> contenant les chemins des sous-répertoires trouvés
 			 */
 			static NkVector<NkString> GetDirectories(const NkPath &path, const char *pattern = "*",
-													 NkSearchOption option = NkSearchOption::NK_TOP_DIRECTORY_ONLY);
+													 NkSearchOption option = NkSearchOption::NK_SearchOption_Top_Directory_Only);
 
 			/**
 			 * @fn GetEntries
 			 * @brief Liste toutes les entrées (fichiers + répertoires) avec métadonnées.
 			 * @param path Répertoire à parcourir en format C-string
 			 * @param pattern Pattern de filtrage (glob-style)
-			 * @param option Option de recherche (défaut : NK_TOP_DIRECTORY_ONLY)
+			 * @param option Option de recherche (défaut : NK_SearchOption_Top_Directory_Only)
 			 * @return NkVector<NkDirectoryEntry> contenant les entrées trouvées
 			 * @note Les métadonnées (Size, ModificationTime) peuvent être 0 selon la plateforme
 			 */
 			static NkVector<NkDirectoryEntry> GetEntries(const char *path, const char *pattern = "*",
-														 NkSearchOption option = NkSearchOption::NK_TOP_DIRECTORY_ONLY);
+														 NkSearchOption option = NkSearchOption::NK_SearchOption_Top_Directory_Only);
 
 			/**
 			 * @fn GetEntries
@@ -294,7 +294,7 @@ namespace nkentseu {
 			 * @return NkVector<NkDirectoryEntry> contenant les entrées trouvées
 			 */
 			static NkVector<NkDirectoryEntry> GetEntries(const NkPath &path, const char *pattern = "*",
-														 NkSearchOption option = NkSearchOption::NK_TOP_DIRECTORY_ONLY);
+														 NkSearchOption option = NkSearchOption::NK_SearchOption_Top_Directory_Only);
 
 			// -------------------------------------------------------------
 			// SOUS-SECTION 2.3.3 : Copie et déplacement de répertoires
@@ -416,13 +416,13 @@ namespace nkentseu {
 			 *        `Count` n'est pas un dossier : c'est le nombre de dossiers de la liste.
 			 */
 			enum class NkUserFolder : nkentseu::uint8 {
-				Desktop = 0,
-				Documents,
-				Downloads,
-				Pictures,
-				Music,
-				Videos,
-				Count
+				NK_UserFolder_Desktop = 0,
+				NK_UserFolder_Documents,
+				NK_UserFolder_Downloads,
+				NK_UserFolder_Pictures,
+				NK_UserFolder_Music,
+				NK_UserFolder_Videos,
+				NK_UserFolder_Count
 			};
 
 			/**
@@ -468,7 +468,7 @@ namespace nkentseu {
 			enum class NkDirProbe : nkentseu::uint8 {
 				NK_DirProbe_Unreadable = 0, ///< le dossier n'existe pas, ou son ouverture est refusee
 				NK_DirProbe_Empty,			///< ouvert, parcouru, rien qui compte
-				NK_DirProbe_NotEmpty		///< au moins un element qui compte -- on s'est arrete la
+				NK_DirProbe_Not_Empty		///< au moins un element qui compte -- on s'est arrete la
 			};
 
 			/**
@@ -481,7 +481,7 @@ namespace nkentseu {
 			 *        divergeraient au premier changement de regle.
 			 * @param skipHidden Ignorer les entrees cachees / systeme et celles dont le nom
 			 *        commence par un point -- c'est ce que le selecteur affiche.
-			 * @return `NK_DirProbe_Unreadable`, `NK_DirProbe_Empty` ou `NK_DirProbe_NotEmpty`.
+			 * @return `NK_DirProbe_Unreadable`, `NK_DirProbe_Empty` ou `NK_DirProbe_Not_Empty`.
 			 */
 			static NkDirProbe Probe(const char *path, bool directoriesOnly, bool skipHidden = true);
 
@@ -612,7 +612,7 @@ namespace nkentseu {
 		NkVector<NkString> pngFiles = NkDirectory::GetFiles(
 			"assets",
 			"*.png",
-			NkSearchOption::NK_TOP_DIRECTORY_ONLY
+			NkSearchOption::NK_SearchOption_Top_Directory_Only
 		);
 
 		NK_LOG_INFO("Found {} PNG files in assets/", pngFiles.Size());
@@ -624,7 +624,7 @@ namespace nkentseu {
 		NkVector<NkString> allLogs = NkDirectory::GetFiles(
 			"logs",
 			"*.log",
-			NkSearchOption::NK_ALL_DIRECTORIES
+			NkSearchOption::NK_SearchOption_All_Directories
 		);
 
 		NK_LOG_INFO("Found {} log files recursively", allLogs.Size());
@@ -633,7 +633,7 @@ namespace nkentseu {
 		NkVector<NkString> tempDirs = NkDirectory::GetDirectories(
 			"cache",
 			"temp*",
-			NkSearchOption::NK_TOP_DIRECTORY_ONLY
+			NkSearchOption::NK_SearchOption_Top_Directory_Only
 		);
 
 		// Liste toutes les entrées avec métadonnées
@@ -749,7 +749,7 @@ namespace nkentseu {
 		auto sources = NkDirectory::GetFiles(
 			"src",
 			"*.cpp",
-			NkSearchOption::NK_ALL_DIRECTORIES
+			NkSearchOption::NK_SearchOption_All_Directories
 		);
 	}
 */
@@ -895,7 +895,7 @@ namespace nkentseu {
 		auto sources = NkDirectory::GetFiles(
 			projectRoot / "src",
 			"*.cpp",
-			NkSearchOption::NK_ALL_DIRECTORIES
+			NkSearchOption::NK_SearchOption_All_Directories
 		);
 
 		NK_LOG_INFO("Project validation: {} source files found", sources.Size());

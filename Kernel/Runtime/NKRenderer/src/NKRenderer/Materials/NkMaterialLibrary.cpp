@@ -58,7 +58,7 @@ namespace nkentseu {
 			mScanRoot = root;
 
 			NkVector<NkString> files;
-			files = NkDirectory::GetFiles(root.CStr(), "*.nkasset", NkSearchOption::NK_ALL_DIRECTORIES);
+			files = NkDirectory::GetFiles(root.CStr(), "*.nkasset", NkSearchOption::NK_SearchOption_All_Directories);
 
 			uint32 added = 0;
 			for (nk_size i = 0; i < files.Size(); ++i) {
@@ -209,7 +209,7 @@ namespace nkentseu {
 				void OnFileChanged(const NkFileChangeEvent &ev) override {
 					if (!library)
 						return;
-					if (ev.Type != NkFileChangeType::NK_MODIFIED && ev.Type != NkFileChangeType::NK_CREATED)
+					if (ev.Type != NkFileChangeType::NK_FileChangeType_Modified && ev.Type != NkFileChangeType::NK_FileChangeType_Created)
 						return;
 					// Filtre extension .nkasset
 					if (ev.Path.Size() < 8)

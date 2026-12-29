@@ -33,10 +33,10 @@ int main() {
 	// GetFiles rend les noms de fichiers. Le motif * et ? filtre. Par défaut, on ne regarde que ce dossier.
 	NkVector<NkString> fichiers = NkDirectory::GetFiles(racine / "images", "*.png");
 	NkPrintln("{} fichiers png dans images", fichiers.Size());
-	// Avec NK_ALL_DIRECTORIES, on descend dans les sous-dossiers.
-	NkVector<NkString> tous = NkDirectory::GetFiles(racine, "*", NkSearchOption::NK_ALL_DIRECTORIES);
+	// Avec NK_SearchOption_All_Directories, on descend dans les sous-dossiers.
+	NkVector<NkString> tous = NkDirectory::GetFiles(racine, "*", NkSearchOption::NK_SearchOption_All_Directories);
 	NkPrintln("{} fichiers en tout", tous.Size());
-	NkVector<NkString> dossiers = NkDirectory::GetDirectories(racine, "*", NkSearchOption::NK_ALL_DIRECTORIES);
+	NkVector<NkString> dossiers = NkDirectory::GetDirectories(racine, "*", NkSearchOption::NK_SearchOption_All_Directories);
 	NkPrintln("{} dossiers en tout", dossiers.Size());
 	// [/extrait]
 
@@ -56,7 +56,7 @@ int main() {
 	NkDirectory::NkDirProbe plein = NkDirectory::Probe(racine.CStr(), false);
 	NkDirectory::NkDirProbe vide = NkDirectory::Probe((racine / "images" / "petites").CStr(), true);
 	NkDirectory::NkDirProbe absent = NkDirectory::Probe((racine / "inconnu").CStr(), false);
-	NkPrintln("racine : plein = {}", plein == NkDirectory::NkDirProbe::NK_DirProbe_NotEmpty);
+	NkPrintln("racine : plein = {}", plein == NkDirectory::NkDirProbe::NK_DirProbe_Not_Empty);
 	NkPrintln("petites, sans sous-dossier : vide = {}", vide == NkDirectory::NkDirProbe::NK_DirProbe_Empty);
 	NkPrintln("inconnu : illisible = {}", absent == NkDirectory::NkDirProbe::NK_DirProbe_Unreadable);
 	// [/extrait]

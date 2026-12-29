@@ -291,9 +291,9 @@ namespace nkentseu {
 	NkFont *NkFontAtlas::AddFontFromFile(const char *path, nkft_float32 sp, const NkFontConfig *cfg) {
 		if (!path || !path[0])
 			return nullptr;
-		// Binaire : NK_READ seul ouvre en « r », qui sous Windows traduit les CRLF et s'arrete au 0x1A d'un TTF.
+		// Binaire : NK_FileMode_Read seul ouvre en « r », qui sous Windows traduit les CRLF et s'arrete au 0x1A d'un TTF.
 		NkFile file;
-		if (!file.Open(path, NkFileMode::NK_READ_BINARY) || !file.IsOpen()) {
+		if (!file.Open(path, NkFileMode::NK_FileMode_Read_Binary) || !file.IsOpen()) {
 			logger.Info("[NkFontAtlas] Fichier introuvable:{0}\n", path);
 			return nullptr;
 		}

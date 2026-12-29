@@ -364,7 +364,7 @@ namespace nkentseu {
 					for (usize q = 0u; q < rgb.Size(); ++q)
 						pa.PushBack((char)rgb[q]);
 				}
-				NkFile fa(chemin, NkFileMode::NK_WRITE_BINARY);
+				NkFile fa(chemin, NkFileMode::NK_FileMode_Write_Binary);
 				if (!fa.IsOpen())
 					return false;
 				const bool ok = pa.Size() == 0u || fa.Write(pa.Data(), pa.Size()) == pa.Size();
@@ -456,7 +456,7 @@ namespace nkentseu {
 					NkSnprintf(l, sizeof(l), "f %u/%u/%u %u/%u/%u %u/%u/%u\n", a, a, a, b, b, b, c, c, c);
 					Texte(o, l);
 				}
-				NkFile fo(chemin, NkFileMode::NK_WRITE_BINARY);
+				NkFile fo(chemin, NkFileMode::NK_FileMode_Write_Binary);
 				if (!fo.IsOpen())
 					return false;
 				const bool ok = o.Size() == 0u || fo.Write(o.Data(), o.Size()) == o.Size();
@@ -766,7 +766,7 @@ namespace nkentseu {
 					for (usize q = 0u; q < a.Size(); ++q)
 						pa.PushBack((char)a[q]);
 				}
-				NkFile fa(chemin, NkFileMode::NK_WRITE_BINARY);
+				NkFile fa(chemin, NkFileMode::NK_FileMode_Write_Binary);
 				if (!fa.IsOpen())
 					return false;
 				const bool ok = pa.Size() == 0u || fa.Write(pa.Data(), pa.Size()) == pa.Size();
@@ -1305,7 +1305,7 @@ namespace nkentseu {
 			}
 			bool ok = false;
 			{
-				NkFile fo(sortie, NkFileMode::NK_WRITE_BINARY);
+				NkFile fo(sortie, NkFileMode::NK_FileMode_Write_Binary);
 				if (fo.IsOpen()) {
 					ok = fo.Write(o.Data(), o.Size()) == o.Size();
 					fo.Close();

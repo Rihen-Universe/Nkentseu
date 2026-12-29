@@ -310,7 +310,7 @@ namespace nkentseu {
 				}
 				char package[200] = {};
 				NkFile f;
-				if (f.Open("/proc/self/cmdline", NkFileMode::NK_READ_BINARY)) {
+				if (f.Open("/proc/self/cmdline", NkFileMode::NK_FileMode_Read_Binary)) {
 					const usize readCount = f.Read(package, sizeof(package) - 1u);
 					f.Close();
 					package[readCount < sizeof(package) ? readCount : sizeof(package) - 1u] = '\0';

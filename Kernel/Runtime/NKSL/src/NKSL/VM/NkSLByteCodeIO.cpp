@@ -252,14 +252,14 @@ namespace nkentseu {
 		NkVector<uint8> blob;
 		if (!NkSLByteCodeSerialize(prog, blob))
 			return false;
-		NkFile f(path, NkFileMode::NK_WRITE_BINARY);
+		NkFile f(path, NkFileMode::NK_FileMode_Write_Binary);
 		if (!f.IsOpen())
 			return false;
 		return f.Write(blob.Data(), blob.Size()) == blob.Size();
 	}
 
 	bool NkSLByteCodeLoadFile(const char *path, NkSLByteProgram &prog) {
-		NkFile f(path, NkFileMode::NK_READ_BINARY);
+		NkFile f(path, NkFileMode::NK_FileMode_Read_Binary);
 		if (!f.IsOpen())
 			return false;
 		nk_int64 sz = f.GetSize();

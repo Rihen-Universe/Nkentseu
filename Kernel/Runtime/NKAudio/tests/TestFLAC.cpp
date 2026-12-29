@@ -20,7 +20,7 @@ int main(int argc, char **argv) {
 	std::printf("[TestFLAC] Chargement %s ...\n", path);
 
 	NkFile f;
-	if (!f.Open(path, NkFileMode::NK_READ_BINARY)) {
+	if (!f.Open(path, NkFileMode::NK_FileMode_Read_Binary)) {
 		std::printf("[TestFLAC] FAIL : impossible d'ouvrir le fichier\n");
 		return 1;
 	}

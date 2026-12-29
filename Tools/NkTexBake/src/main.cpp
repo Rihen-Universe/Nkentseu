@@ -391,7 +391,7 @@ int main(int argc, char **argv) {
 			std::printf("[NkTexBake] dossier introuvable : %s\n", dossier);
 			return 1;
 		}
-		fichiers = NkDirectory::GetFiles(dossier, "*", NkSearchOption::NK_ALL_DIRECTORIES);
+		fichiers = NkDirectory::GetFiles(dossier, "*", NkSearchOption::NK_SearchOption_All_Directories);
 
 		int written = 0, already = 0, refuses = 0;
 		for (nk_size i = 0; i < fichiers.Size(); ++i) {

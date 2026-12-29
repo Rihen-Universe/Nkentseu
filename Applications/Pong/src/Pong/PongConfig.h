@@ -47,7 +47,7 @@ namespace nkentseu {
 				static PongConfig LoadOrCreateDefault(const char *pongConfigPath = "pong.config") {
 					PongConfig cfg{};
 					NkFile f;
-					if (!f.Open(pongConfigPath, NkFileMode::NK_READ_BINARY)) {
+					if (!f.Open(pongConfigPath, NkFileMode::NK_FileMode_Read_Binary)) {
 						// Pas de config existante : on en cree une par defaut.
 						Save(cfg, pongConfigPath);
 						return cfg;
@@ -120,7 +120,7 @@ namespace nkentseu {
 					if (n <= 0)
 						return;
 					NkFile f;
-					if (!f.Open(path, NkFileMode::NK_WRITE_BINARY))
+					if (!f.Open(path, NkFileMode::NK_FileMode_Write_Binary))
 						return;
 					f.Write(buf, static_cast<usize>(n));
 					f.Close();

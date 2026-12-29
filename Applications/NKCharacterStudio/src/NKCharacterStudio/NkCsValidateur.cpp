@@ -1533,7 +1533,7 @@ namespace nkentseu {
 					NkSnprintf(l, sizeof(l), "f %u %u %u\n", m.t[3u * i] + 1u, m.t[3u * i + 1u] + 1u, m.t[3u * i + 2u] + 1u);
 					t.Append(l);
 				}
-				NkFile fs(chemin, NkFileMode::NK_WRITE_BINARY);
+				NkFile fs(chemin, NkFileMode::NK_FileMode_Write_Binary);
 				if (fs.IsOpen()) {
 					fs.Write(t.Data(), t.Length());
 					fs.Close();
@@ -2801,7 +2801,7 @@ namespace nkentseu {
 						NkSnprintf(l, sizeof(l), "v %.6f %.6f %.6f\n", 10.0 * p.x, 10.0 * p.y, 10.0 * p.z);
 						t.Append(l);
 					}
-					NkFile fs(ecrire, NkFileMode::NK_WRITE_BINARY);
+					NkFile fs(ecrire, NkFileMode::NK_FileMode_Write_Binary);
 					if (fs.IsOpen()) {
 						fs.Write(t.Data(), t.Length());
 						fs.Close();
@@ -2864,7 +2864,7 @@ namespace nkentseu {
 								t.Append(l);
 							}
 						}
-						NkFile fs(pe, NkFileMode::NK_WRITE_BINARY);
+						NkFile fs(pe, NkFileMode::NK_FileMode_Write_Binary);
 						if (fs.IsOpen()) {
 							fs.Write(t.Data(), t.Length());
 							fs.Close();
@@ -3173,7 +3173,7 @@ namespace nkentseu {
 							t.Append(l);
 						}
 					}
-					NkFile fs(chemin, NkFileMode::NK_WRITE_BINARY);
+					NkFile fs(chemin, NkFileMode::NK_FileMode_Write_Binary);
 					if (fs.IsOpen()) {
 						fs.Write(t.Data(), t.Length());
 						fs.Close();
@@ -5490,7 +5490,7 @@ namespace nkentseu {
 							}
 							tc.Append("\n");
 						}
-						NkFile fc(cheminC, NkFileMode::NK_WRITE_BINARY);
+						NkFile fc(cheminC, NkFileMode::NK_FileMode_Write_Binary);
 						if (fc.IsOpen()) {
 							fc.Write(tc.Data(), tc.Length());
 							fc.Close();
@@ -5512,7 +5512,7 @@ namespace nkentseu {
 									   m.r[8], m.t[0], m.t[1], m.t[2]);
 							t.Append(l);
 						}
-						NkFile fs(chemin, NkFileMode::NK_WRITE_BINARY);
+						NkFile fs(chemin, NkFileMode::NK_FileMode_Write_Binary);
 						if (fs.IsOpen()) {
 							fs.Write(t.Data(), t.Length());
 							fs.Close();
@@ -5615,7 +5615,7 @@ namespace nkentseu {
 							NkSnprintf(l, sizeof(l), "%u\n", rougesLoc[k]);
 							t.Append(l);
 						}
-						NkFile fs(chemin, NkFileMode::NK_WRITE_BINARY);
+						NkFile fs(chemin, NkFileMode::NK_FileMode_Write_Binary);
 						if (fs.IsOpen()) {
 							fs.Write(t.Data(), t.Length());
 							fs.Close();

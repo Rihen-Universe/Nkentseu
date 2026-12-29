@@ -36,7 +36,7 @@ namespace nkentseu {
 		} // namespace
 
 		int32 NkCsSubdiviser(const char *cage, const char *sortie, uint32 niveaux) {
-			NkFile fe(cage, NkFileMode::NK_READ_BINARY);
+			NkFile fe(cage, NkFileMode::NK_FileMode_Read_Binary);
 			if (!fe.IsOpen()) {
 				NkPrintfOutput("[subdiviser] ECHEC : %s illisible\n", cage);
 				return 2;
@@ -165,7 +165,7 @@ namespace nkentseu {
 				}
 				out.Append("\n");
 			}
-			NkFile fs(sortie, NkFileMode::NK_WRITE_BINARY);
+			NkFile fs(sortie, NkFileMode::NK_FileMode_Write_Binary);
 			if (!fs.IsOpen()) {
 				NkPrintfOutput("[subdiviser] ECHEC : %s non ecrit\n", sortie);
 				return 2;

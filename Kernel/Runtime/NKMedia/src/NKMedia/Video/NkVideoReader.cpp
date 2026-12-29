@@ -2182,7 +2182,7 @@ namespace nkentseu {
 				// --- Parse une SÉQUENCE d'images (dossier) : chemins triés + dims de la 1re ---
 				bool ParseSequence(const char *dir) {
 					NkVector<NkString> files =
-						NkDirectory::GetFiles(dir, "*", NkSearchOption::NK_TOP_DIRECTORY_ONLY);
+						NkDirectory::GetFiles(dir, "*", NkSearchOption::NK_SearchOption_Top_Directory_Only);
 					for (uint64 i = 0; i < files.Size(); ++i)
 						if (HasImageExt(files[i].CStr()))
 							seqPaths.PushBack(files[i]);

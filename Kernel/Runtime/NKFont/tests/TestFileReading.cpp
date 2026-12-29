@@ -90,7 +90,7 @@ void NkTestsFileReading(void (*check)(bool, const char *), const nkft_uint8 *byt
 	bool written = false;
 	{
 		NkFile f;
-		if (f.Open(path, NkFileMode::NK_WRITE_BINARY) && f.IsOpen()) {
+		if (f.Open(path, NkFileMode::NK_FileMode_Write_Binary) && f.IsOpen()) {
 			written = f.Write(bytes, static_cast<usize>(size)) == static_cast<usize>(size);
 			f.Close();
 		}

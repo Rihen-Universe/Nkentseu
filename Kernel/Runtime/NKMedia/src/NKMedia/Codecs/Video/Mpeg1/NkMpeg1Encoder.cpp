@@ -119,7 +119,7 @@ namespace nkentseu {
 				return false;
 
 			const uint32 mode =
-				(uint32)NkFileMode::NK_WRITE | (uint32)NkFileMode::NK_BINARY | (uint32)NkFileMode::NK_TRUNCATE;
+				(uint32)NkFileMode::NK_FileMode_Write | (uint32)NkFileMode::NK_FileMode_Binary | (uint32)NkFileMode::NK_FileMode_Truncate;
 			if (!mFile.Open(path, (NkFileMode)mode))
 				return false;
 			mOpen = true;

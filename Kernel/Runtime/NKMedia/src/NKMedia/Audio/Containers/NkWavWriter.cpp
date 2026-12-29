@@ -28,9 +28,9 @@ namespace nkentseu {
 
 		void NkWavWriter::PatchU32(nk_int64 pos, uint32 v) {
 			const nk_int64 cur = mFile.Tell();
-			mFile.Seek(pos, NkSeekOrigin::NK_BEGIN);
+			mFile.Seek(pos, NkSeekOrigin::NK_SeekOrigin_Begin);
 			PutU32(v);
-			mFile.Seek(cur, NkSeekOrigin::NK_BEGIN);
+			mFile.Seek(cur, NkSeekOrigin::NK_SeekOrigin_Begin);
 		}
 
 		bool NkWavWriter::Open(const char *path, int32 sampleRate, int32 channels, int32 bitsPerSample,
@@ -38,7 +38,7 @@ namespace nkentseu {
 			if (sampleRate <= 0 || channels <= 0 || bitsPerSample <= 0 || (bitsPerSample % 8) != 0)
 				return false;
 			const uint32 mode =
-				(uint32)NkFileMode::NK_WRITE | (uint32)NkFileMode::NK_BINARY | (uint32)NkFileMode::NK_TRUNCATE;
+				(uint32)NkFileMode::NK_FileMode_Write | (uint32)NkFileMode::NK_FileMode_Binary | (uint32)NkFileMode::NK_FileMode_Truncate;
 			if (!mFile.Open(path, (NkFileMode)mode))
 				return false;
 

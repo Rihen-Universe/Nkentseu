@@ -132,7 +132,7 @@ namespace nkentseu {
 
 			NkFile f;
 			const uint32 mode =
-				(uint32)NkFileMode::NK_WRITE | (uint32)NkFileMode::NK_BINARY | (uint32)NkFileMode::NK_TRUNCATE;
+				(uint32)NkFileMode::NK_FileMode_Write | (uint32)NkFileMode::NK_FileMode_Binary | (uint32)NkFileMode::NK_FileMode_Truncate;
 			bool okWrite = false;
 			if (f.Open(path, (NkFileMode)mode)) {
 				okWrite = (f.Write(out, outSize) == outSize);

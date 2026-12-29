@@ -228,7 +228,7 @@ namespace nkentseu::converse {
 	inline bool NkSha256File(const char *path, NkString &hex, int64 &size) {
 		hex = NkString();
 		size = 0;
-		NkFile f(path, NkFileMode::NK_READ_BINARY);
+		NkFile f(path, NkFileMode::NK_FileMode_Read_Binary);
 		if (!f.IsOpen())
 			return false;
 		const usize chunk = static_cast<usize>(1u << 20);

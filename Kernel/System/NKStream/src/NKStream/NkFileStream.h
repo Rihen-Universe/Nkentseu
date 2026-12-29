@@ -63,9 +63,9 @@ namespace nkentseu {
 			}
 
 			// ── Mapping NkStream mode -> NkFileMode ──────────────────────────
-			// NK_READ_MODE   (0x01) -> NK_READ
-			// NK_WRITE_MODE  (0x02) -> NK_WRITE  (+ NK_TRUNCATE par defaut sauf append)
-			// NK_APPEND_MODE        -> NK_APPEND
+			// NK_READ_MODE   (0x01) -> NK_FileMode_Read
+			// NK_WRITE_MODE  (0x02) -> NK_WRITE  (+ NK_FileMode_Truncate par defaut sauf append)
+			// NK_APPEND_MODE        -> NK_FileMode_Append
 			// On force NK_BINARY pour usage stream (pas de conversion newline).
 			// ─────────────────────────────────────────────────────────────────
 			/**
@@ -78,18 +78,18 @@ namespace nkentseu {
 			bool Open(const char *path, uint32 mode) override {
 				mOpenMode = mode;
 
-				NkFileMode fmode = NkFileMode::NK_BINARY;
+				NkFileMode fmode = NkFileMode::NK_FileMode_Binary;
 				const bool wantRead = (mode & NK_READ_MODE) != 0;
 				const bool wantWrite = (mode & NK_WRITE_MODE) != 0;
 				const bool wantAppend = (mode & NK_APPEND_MODE) != 0;
 
 				if (wantRead && wantWrite) {
-					fmode = wantAppend ? (NkFileMode::NK_READ | NkFileMode::NK_APPEND | NkFileMode::NK_BINARY)
-									   : NkFileMode::NK_READ_WRITE_BINARY;
+					fmode = wantAppend ? (NkFileMode::NK_FileMode_Read | NkFileMode::NK_FileMode_Append | NkFileMode::NK_FileMode_Binary)
+									   : NkFileMode::NK_FileMode_Read_Write_Binary;
 				} else if (wantRead) {
-					fmode = NkFileMode::NK_READ_BINARY;
+					fmode = NkFileMode::NK_FileMode_Read_Binary;
 				} else if (wantWrite) {
-					fmode = wantAppend ? NkFileMode::NK_APPEND_BINARY : NkFileMode::NK_WRITE_BINARY;
+					fmode = wantAppend ? NkFileMode::NK_FileMode_Append_Binary : NkFileMode::NK_FileMode_Write_Binary;
 				}
 
 				return mFile.Open(path, fmode);
@@ -130,7 +130,7 @@ namespace nkentseu {
 			 * @return true si réussi.
 			 */
 			bool Seek(usize position) override {
-				return mFile.Seek(static_cast<nk_int64>(position), NkSeekOrigin::NK_BEGIN);
+				return mFile.Seek(static_cast<nk_int64>(position), NkSeekOrigin::NK_SeekOrigin_Begin);
 			}
 
 			/** @brief Position courante, en octets depuis le début du fichier. */

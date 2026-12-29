@@ -224,11 +224,11 @@ namespace nkentseu {
 
 	const char *NkFile::GetModeString() const {
 		// Extraction des flags individuels depuis le mode combiné
-		const bool read = NkHasFlag(mMode, NkFileMode::NK_READ);
-		const bool write = NkHasFlag(mMode, NkFileMode::NK_WRITE);
-		const bool append = NkHasFlag(mMode, NkFileMode::NK_APPEND);
-		const bool truncate = NkHasFlag(mMode, NkFileMode::NK_TRUNCATE);
-		const bool binary = NkHasFlag(mMode, NkFileMode::NK_BINARY);
+		const bool read = NkHasFlag(mMode, NkFileMode::NK_FileMode_Read);
+		const bool write = NkHasFlag(mMode, NkFileMode::NK_FileMode_Write);
+		const bool append = NkHasFlag(mMode, NkFileMode::NK_FileMode_Append);
+		const bool truncate = NkHasFlag(mMode, NkFileMode::NK_FileMode_Truncate);
+		const bool binary = NkHasFlag(mMode, NkFileMode::NK_FileMode_Binary);
 
 		// ---------------------------------------------------------------------
 		// Validation stricte des combinaisons
@@ -281,7 +281,7 @@ namespace nkentseu {
 	// =============================================================================
 	// Gestion du cycle de vie avec politique RAII : fermeture automatique.
 
-	NkFile::NkFile() : mHandle(nullptr), mPath(), mMode(NkFileMode::NK_READ), mIsOpen(false), mIsAsset(false) {
+	NkFile::NkFile() : mHandle(nullptr), mPath(), mMode(NkFileMode::NK_FileMode_Read), mIsOpen(false), mIsAsset(false) {
 		// Constructeur par défaut : état initial "fermé"
 	}
 
@@ -417,8 +417,8 @@ namespace nkentseu {
 #if defined(NKENTSEU_PLATFORM_ANDROID)
 		// Fallback Android : si fopen echoue ET qu'on est en lecture seule
 		// (les assets de l'APK sont read-only), tenter via AAssetManager.
-		const bool isWriteMode = NkHasFlag(mode, NkFileMode::NK_WRITE) || NkHasFlag(mode, NkFileMode::NK_APPEND) ||
-								 NkHasFlag(mode, NkFileMode::NK_TRUNCATE);
+		const bool isWriteMode = NkHasFlag(mode, NkFileMode::NK_FileMode_Write) || NkHasFlag(mode, NkFileMode::NK_FileMode_Append) ||
+								 NkHasFlag(mode, NkFileMode::NK_FileMode_Truncate);
 		if (!isWriteMode) {
 			AAsset *asset = TryOpenAndroidAsset(path);
 			if (asset) {
@@ -431,8 +431,8 @@ namespace nkentseu {
 #elif defined(NKENTSEU_PLATFORM_HARMONYOS)
 		// Fallback HarmonyOS : si fopen echoue ET qu'on est en lecture seule
 		// (les rawfiles du HAP sont read-only), tenter via le rawfile manager.
-		const bool isWriteMode = NkHasFlag(mode, NkFileMode::NK_WRITE) || NkHasFlag(mode, NkFileMode::NK_APPEND) ||
-								 NkHasFlag(mode, NkFileMode::NK_TRUNCATE);
+		const bool isWriteMode = NkHasFlag(mode, NkFileMode::NK_FileMode_Write) || NkHasFlag(mode, NkFileMode::NK_FileMode_Append) ||
+								 NkHasFlag(mode, NkFileMode::NK_FileMode_Truncate);
 		if (!isWriteMode) {
 			RawFile64 *raw = TryOpenHarmonyRawFile(path);
 			if (raw) {
@@ -454,7 +454,7 @@ namespace nkentseu {
 	// (25/12/2026) Close rend le résultat de fclose : c'est fclose qui vide le tampon d'écriture sur le disque, et
 	// un échec à ce moment (disque plein, plage verrouillée par une autre poignée, erreur d'entrée-sortie) était
 	// perdu. Ancienne signature : void NkFile::Close() ; les anciens appels « fclose(...) ; » sont gardés en
-	// commentaire à côté de leur remplaçant. Banc : tests/test_fermeture_ratee.cpp.
+	// commentaire à côté de leur remplaçant. Banc : tests/test_failed_close.cpp.
 	bool NkFile::Close() {
 		bool ok = true;
 		if (mIsOpen && mHandle) {
@@ -709,13 +709,13 @@ namespace nkentseu {
 
 		int whence = SEEK_SET;
 		switch (origin) {
-			case NkSeekOrigin::NK_BEGIN:
+			case NkSeekOrigin::NK_SeekOrigin_Begin:
 				whence = SEEK_SET;
 				break;
-			case NkSeekOrigin::NK_CURRENT:
+			case NkSeekOrigin::NK_SeekOrigin_Current:
 				whence = SEEK_CUR;
 				break;
-			case NkSeekOrigin::NK_END:
+			case NkSeekOrigin::NK_SeekOrigin_End:
 				whence = SEEK_END;
 				break;
 			default:
@@ -739,12 +739,12 @@ namespace nkentseu {
 
 	bool NkFile::SeekToBegin() {
 		// Délégation à Seek avec paramètres prédéfinis
-		return Seek(0, NkSeekOrigin::NK_BEGIN);
+		return Seek(0, NkSeekOrigin::NK_SeekOrigin_Begin);
 	}
 
 	bool NkFile::SeekToEnd() {
 		// Délégation à Seek avec paramètres prédéfinis
-		return Seek(0, NkSeekOrigin::NK_END);
+		return Seek(0, NkSeekOrigin::NK_SeekOrigin_End);
 	}
 
 	nk_int64 NkFile::GetSize() const {
@@ -968,13 +968,13 @@ namespace nkentseu {
 		}
 
 		// Ouverture du fichier source en lecture binaire
-		NkFile src(source, NkFileMode::NK_READ_BINARY);
+		NkFile src(source, NkFileMode::NK_FileMode_Read_Binary);
 		if (!src.IsOpen()) {
 			return false;
 		}
 
 		// Ouverture du fichier destination en écriture binaire (truncate implicite)
-		NkFile dst(dest, NkFileMode::NK_WRITE_BINARY);
+		NkFile dst(dest, NkFileMode::NK_FileMode_Write_Binary);
 		if (!dst.IsOpen()) {
 			return false;
 		}
@@ -1034,7 +1034,7 @@ namespace nkentseu {
 
 	nk_int64 NkFile::GetFileSize(const char *path) {
 		// Ouverture temporaire en lecture binaire pour obtenir la taille
-		NkFile file(path, NkFileMode::NK_READ_BINARY);
+		NkFile file(path, NkFileMode::NK_FileMode_Read_Binary);
 		if (!file.IsOpen()) {
 			return -1; // Échec d'ouverture
 		}
@@ -1049,7 +1049,7 @@ namespace nkentseu {
 
 	NkString NkFile::ReadAllText(const char *path) {
 		// Ouverture temporaire en mode texte
-		NkFile file(path, NkFileMode::NK_READ);
+		NkFile file(path, NkFileMode::NK_FileMode_Read);
 		if (!file.IsOpen()) {
 			return NkString(); // Échec : retour chaîne vide
 		}
@@ -1064,7 +1064,7 @@ namespace nkentseu {
 
 	NkVector<nk_uint8> NkFile::ReadAllBytes(const char *path) {
 		// Ouverture temporaire en mode binaire
-		NkFile file(path, NkFileMode::NK_READ_BINARY);
+		NkFile file(path, NkFileMode::NK_FileMode_Read_Binary);
 		if (!file.IsOpen()) {
 			return NkVector<nk_uint8>(); // Échec : retour vecteur vide
 		}
@@ -1095,7 +1095,7 @@ namespace nkentseu {
 		}
 
 		// Ouverture en mode écriture (truncate implicite)
-		NkFile file(path, NkFileMode::NK_WRITE);
+		NkFile file(path, NkFileMode::NK_FileMode_Write);
 		if (!file.IsOpen()) {
 			return false;
 		}
@@ -1121,7 +1121,7 @@ namespace nkentseu {
 		}
 
 		// Ouverture en mode écriture binaire (truncate implicite)
-		NkFile file(path, NkFileMode::NK_WRITE_BINARY);
+		NkFile file(path, NkFileMode::NK_FileMode_Write_Binary);
 		if (!file.IsOpen()) {
 			return false;
 		}
@@ -1143,7 +1143,7 @@ namespace nkentseu {
 	//  AJOUT EN FIN DE FICHIER (2026-09-28) — cf. la note du .h
 	// =========================================================================
 	//  ⚠️ LE MODE FAIT TOUT LE TRAVAIL, ET C'EST POURQUOI CES FONCTIONS SONT SI
-	//     COURTES : `NK_APPEND` se traduit par « a », qui CRÉE le fichier s'il
+	//     COURTES : `NK_FileMode_Append` se traduit par « a », qui CRÉE le fichier s'il
 	//     manque et place chaque écriture à la fin telle qu'elle est à cet
 	//     instant. Aucun `Seek` n'est nécessaire — en ajouter un serait même
 	//     FAUX : entre le `Seek` et le `Write`, un autre écrivain pourrait avoir
@@ -1152,7 +1152,7 @@ namespace nkentseu {
 		if (!path || !text) {
 			return false;
 		}
-		NkFile file(path, NkFileMode::NK_APPEND);
+		NkFile file(path, NkFileMode::NK_FileMode_Append);
 		if (!file.IsOpen()) {
 			return false;
 		}
@@ -1177,7 +1177,7 @@ namespace nkentseu {
 		if (!path) {
 			return false;
 		}
-		NkFile file(path, NkFileMode::NK_APPEND_BINARY);
+		NkFile file(path, NkFileMode::NK_FileMode_Append_Binary);
 		if (!file.IsOpen()) {
 			return false;
 		}

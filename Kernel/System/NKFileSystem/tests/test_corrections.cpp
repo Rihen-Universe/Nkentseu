@@ -9,7 +9,7 @@
 //   2. NkFile::ReadAll garde les octets nuls (le contenu complet, pas jusqu'au premier zéro) ;
 //   3. NkFileSystem::GetRelativePath calcule un vrai chemin relatif ;
 //   4. NkFileSystem::SetFileAttributes (Windows) ne perd pas les attributs qu'il ne gère pas ;
-//   5. NkFileWatcher renseigne OldPath sur l'événement NK_RENAMED du nouveau nom (Windows).
+//   5. NkFileWatcher renseigne OldPath sur l'événement NK_FileChangeType_Renamed du nouveau nom (Windows).
 //
 // Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
@@ -50,16 +50,16 @@ namespace {
 TEST_CASE(NKFileSystemCorrections, ReadLineLong) {
 	NkDirectory::CreateRecursive(NkTcRoot().CStr());
 	const NkString path = NkTcRoot() + "/ligne_longue.txt";
-	NkString longue;
+	NkString longText;
 	for (int i = 0; i < 10000; ++i) {
-		longue += static_cast<char>('a' + (i % 26));
+		longText += static_cast<char>('a' + (i % 26));
 	}
-	ASSERT_TRUE(NkFile::WriteAllText(path.CStr(), (longue + "\nfin\n").CStr()));
-	NkFile f(path.CStr(), NkFileMode::NK_READ_BINARY);
+	ASSERT_TRUE(NkFile::WriteAllText(path.CStr(), (longText + "\nfin\n").CStr()));
+	NkFile f(path.CStr(), NkFileMode::NK_FileMode_Read_Binary);
 	ASSERT_TRUE(f.IsOpen());
 	const NkString l1 = f.ReadLine();
 	ASSERT_EQUAL(static_cast<int>(l1.Length()), 10000);
-	ASSERT_TRUE(l1 == longue);
+	ASSERT_TRUE(l1 == longText);
 	ASSERT_TRUE(f.ReadLine() == "fin");
 	f.Close();
 	NkFile::Delete(path.CStr());
@@ -69,17 +69,17 @@ TEST_CASE(NKFileSystemCorrections, ReadLineLong) {
 TEST_CASE(NKFileSystemCorrections, ReadAllNullBytes) {
 	NkDirectory::CreateRecursive(NkTcRoot().CStr());
 	const NkString path = NkTcRoot() + "/octets_nuls.bin";
-	const char brut[] = {'a', 'b', '\0', 'c', 'd'};
+	const char raw[] = {'a', 'b', '\0', 'c', 'd'};
 	{
-		NkFile w(path.CStr(), NkFileMode::NK_WRITE_BINARY);
+		NkFile w(path.CStr(), NkFileMode::NK_FileMode_Write_Binary);
 		ASSERT_TRUE(w.IsOpen());
-		ASSERT_EQUAL(static_cast<int>(w.Write(brut, 5)), 5);
+		ASSERT_EQUAL(static_cast<int>(w.Write(raw, 5)), 5);
 	}
-	NkFile r(path.CStr(), NkFileMode::NK_READ_BINARY);
+	NkFile r(path.CStr(), NkFileMode::NK_FileMode_Read_Binary);
 	ASSERT_TRUE(r.IsOpen());
-	const NkString tout = r.ReadAll();
-	ASSERT_EQUAL(static_cast<int>(tout.Length()), 5);
-	ASSERT_TRUE(tout.CStr()[3] == 'c');
+	const NkString allText = r.ReadAll();
+	ASSERT_EQUAL(static_cast<int>(allText.Length()), 5);
+	ASSERT_TRUE(allText.CStr()[3] == 'c');
 	r.Close();
 	NkFile::Delete(path.CStr());
 }
@@ -104,13 +104,13 @@ TEST_CASE(NKFileSystemCorrections, SetFileAttributesKeepsOthers) {
 	ASSERT_TRUE(NkFile::WriteAllText(path.CStr(), "x"));
 	ASSERT_TRUE(SetFileAttributesA(path.CStr(), FILE_ATTRIBUTE_NORMAL | FILE_ATTRIBUTE_NOT_CONTENT_INDEXED) != 0);
 	ASSERT_TRUE(NkFileSystem::SetReadOnly(path.CStr(), true));
-	DWORD apres = GetFileAttributesA(path.CStr());
-	ASSERT_TRUE((apres & FILE_ATTRIBUTE_READONLY) != 0);
-	ASSERT_TRUE((apres & FILE_ATTRIBUTE_NOT_CONTENT_INDEXED) != 0);
+	DWORD attributesAfter = GetFileAttributesA(path.CStr());
+	ASSERT_TRUE((attributesAfter & FILE_ATTRIBUTE_READONLY) != 0);
+	ASSERT_TRUE((attributesAfter & FILE_ATTRIBUTE_NOT_CONTENT_INDEXED) != 0);
 	ASSERT_TRUE(NkFileSystem::SetReadOnly(path.CStr(), false));
-	apres = GetFileAttributesA(path.CStr());
-	ASSERT_TRUE((apres & FILE_ATTRIBUTE_READONLY) == 0);
-	ASSERT_TRUE((apres & FILE_ATTRIBUTE_NOT_CONTENT_INDEXED) != 0);
+	attributesAfter = GetFileAttributesA(path.CStr());
+	ASSERT_TRUE((attributesAfter & FILE_ATTRIBUTE_READONLY) == 0);
+	ASSERT_TRUE((attributesAfter & FILE_ATTRIBUTE_NOT_CONTENT_INDEXED) != 0);
 	NkFile::Delete(path.CStr());
 }
 
@@ -130,50 +130,50 @@ namespace {
 	};
 } // namespace
 
-// 5. Windows : renommer un fichier surveillé donne, sur le NOUVEAU nom, un NK_RENAMED dont OldPath est l'ancien chemin.
+// 5. Windows : renommer un fichier surveillé donne, sur le NOUVEAU nom, un NK_FileChangeType_Renamed dont OldPath est l'ancien chemin.
 TEST_CASE(NKFileSystemCorrections, WatcherOldPath) {
 	const NkString dir = NkTcRoot() + "/surveille";
 	NkDirectory::CreateRecursive(dir.CStr());
-	const NkString ancien = dir + "/avant.txt";
-	const NkString nouveau = dir + "/apres.txt";
-	NkFile::Delete(ancien.CStr());
-	NkFile::Delete(nouveau.CStr());
-	ASSERT_TRUE(NkFile::WriteAllText(ancien.CStr(), "x"));
+	const NkString oldPath = dir + "/avant.txt";
+	const NkString newPath = dir + "/apres.txt";
+	NkFile::Delete(oldPath.CStr());
+	NkFile::Delete(newPath.CStr());
+	ASSERT_TRUE(NkFile::WriteAllText(oldPath.CStr(), "x"));
 
 	NkTcRecorder rec;
 	NkFileWatcher watcher(dir.CStr(), &rec, false);
 	ASSERT_TRUE(watcher.Start());
 	NkTcSleepMs(300);
-	ASSERT_TRUE(NkFile::Move(ancien.CStr(), nouveau.CStr()));
+	ASSERT_TRUE(NkFile::Move(oldPath.CStr(), newPath.CStr()));
 	for (int i = 0; i < 40 && rec.count < 2; ++i) {
 		NkTcSleepMs(100);
 	}
 	watcher.Stop();
 
-	bool trouve = false;
+	bool found = false;
 	for (int i = 0; i < rec.count; ++i) {
 		const NkFileChangeEvent &e = rec.events[i];
-		if (e.Type == NkFileChangeType::NK_RENAMED && e.Path == nouveau) {
-			trouve = (e.OldPath == ancien);
+		if (e.Type == NkFileChangeType::NK_FileChangeType_Renamed && e.Path == newPath) {
+			found = (e.OldPath == oldPath);
 		}
 	}
-	ASSERT_TRUE(trouve);
-	NkFile::Delete(nouveau.CStr());
+	ASSERT_TRUE(found);
+	NkFile::Delete(newPath.CStr());
 }
 #endif
 
 // GetDriveInfo : la correspondance nom -> type ne dépend d'aucun disque de la machine.
 TEST_CASE(NKFileSystemCorrections, TypeFromName) {
-	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("NTFS") == NkFileSystemType::NK_NTFS);
-	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("fat32") == NkFileSystemType::NK_FAT32);
-	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("exFAT") == NkFileSystemType::NK_EXFAT);
-	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("ext4") == NkFileSystemType::NK_EXT4);
-	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("ext3") == NkFileSystemType::NK_EXT3);
-	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("HFS+") == NkFileSystemType::NK_HFS);
-	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("APFS") == NkFileSystemType::NK_APFS);
-	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("CIFS") == NkFileSystemType::NK_NETWORK);
-	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("ReFS") == NkFileSystemType::NK_UNKNOW);
-	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName(nullptr) == NkFileSystemType::NK_UNKNOW);
+	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("NTFS") == NkFileSystemType::NK_FileSystemType_NTFS);
+	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("fat32") == NkFileSystemType::NK_FileSystemType_FAT32);
+	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("exFAT") == NkFileSystemType::NK_FileSystemType_ExFAT);
+	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("ext4") == NkFileSystemType::NK_FileSystemType_Ext4);
+	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("ext3") == NkFileSystemType::NK_FileSystemType_Ext3);
+	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("HFS+") == NkFileSystemType::NK_FileSystemType_HFS);
+	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("APFS") == NkFileSystemType::NK_FileSystemType_APFS);
+	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("CIFS") == NkFileSystemType::NK_FileSystemType_Network);
+	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName("ReFS") == NkFileSystemType::NK_FileSystemType_Unknown);
+	ASSERT_TRUE(NkFileSystem::GetFileSystemTypeFromName(nullptr) == NkFileSystemType::NK_FileSystemType_Unknown);
 }
 
 // =============================================================================
@@ -203,70 +203,70 @@ namespace {
 	};
 } // namespace
 
-// 6. Partout : renommer un fichier surveillé donne, sur le NOUVEAU nom, un NK_RENAMED dont OldPath est l'ancien chemin
+// 6. Partout : renommer un fichier surveillé donne, sur le NOUVEAU nom, un NK_FileChangeType_Renamed dont OldPath est l'ancien chemin
 // (Windows : cas 5 ; Linux : inotify, même cookie sur IN_MOVED_FROM et IN_MOVED_TO).
 TEST_CASE(NKFileSystemCorrections, WatcherOldPathEverywhere) {
 	const NkString dir = NkTcRoot() + "/surveille_l";
 	NkDirectory::CreateRecursive(dir.CStr());
-	const NkString ancien = dir + "/avant.txt";
-	const NkString nouveau = dir + "/apres.txt";
-	NkFile::Delete(ancien.CStr());
-	NkFile::Delete(nouveau.CStr());
-	ASSERT_TRUE(NkFile::WriteAllText(ancien.CStr(), "x"));
+	const NkString oldPath = dir + "/avant.txt";
+	const NkString newPath = dir + "/apres.txt";
+	NkFile::Delete(oldPath.CStr());
+	NkFile::Delete(newPath.CStr());
+	ASSERT_TRUE(NkFile::WriteAllText(oldPath.CStr(), "x"));
 
 	NkTcRecorderL rec;
 	NkFileWatcher watcher(dir.CStr(), &rec, false);
 	ASSERT_TRUE(watcher.Start());
 	NkTcSleepMs(300);
-	ASSERT_TRUE(NkFile::Move(ancien.CStr(), nouveau.CStr()));
+	ASSERT_TRUE(NkFile::Move(oldPath.CStr(), newPath.CStr()));
 	for (int i = 0; i < 40 && rec.count < 2; ++i) {
 		NkTcSleepMs(100);
 	}
 	watcher.Stop();
 
-	bool trouve = false;
+	bool found = false;
 	for (int i = 0; i < rec.count; ++i) {
 		const NkFileChangeEvent &e = rec.events[i];
-		if (e.Type == NkFileChangeType::NK_RENAMED && e.Path == nouveau) {
-			trouve = (e.OldPath == ancien);
+		if (e.Type == NkFileChangeType::NK_FileChangeType_Renamed && e.Path == newPath) {
+			found = (e.OldPath == oldPath);
 		}
 	}
-	ASSERT_TRUE(trouve);
-	NkFile::Delete(nouveau.CStr());
+	ASSERT_TRUE(found);
+	NkFile::Delete(newPath.CStr());
 }
 
 // 7. Un watcher récursif voit aussi les sous-dossiers (déjà là au démarrage, et créés après le démarrage).
 TEST_CASE(NKFileSystemCorrections, WatcherRecursive) {
 	const NkString dir = NkTcRoot() + "/surveille_r";
-	const NkString sous = dir + "/sous";
-	const NkString neuf = dir + "/neuf";
-	NkDirectory::CreateRecursive(sous.CStr());
-	NkFile::Delete((sous + "/a.txt").CStr());
-	NkFile::Delete((neuf + "/b.txt").CStr());
+	const NkString subDir = dir + "/sous";
+	const NkString newDir = dir + "/neuf";
+	NkDirectory::CreateRecursive(subDir.CStr());
+	NkFile::Delete((subDir + "/a.txt").CStr());
+	NkFile::Delete((newDir + "/b.txt").CStr());
 
 	NkTcRecorderL rec;
 	NkFileWatcher watcher(dir.CStr(), &rec, true);
 	ASSERT_TRUE(watcher.Start());
 	NkTcSleepMs(300);
-	ASSERT_TRUE(NkFile::WriteAllText((sous + "/a.txt").CStr(), "x"));
-	for (int i = 0; i < 40 && !rec.Has(sous + "/a.txt"); ++i) {
+	ASSERT_TRUE(NkFile::WriteAllText((subDir + "/a.txt").CStr(), "x"));
+	for (int i = 0; i < 40 && !rec.Has(subDir + "/a.txt"); ++i) {
 		NkTcSleepMs(100);
 	}
-	const bool dansSous = rec.Has(sous + "/a.txt");
+	const bool inSubDir = rec.Has(subDir + "/a.txt");
 
-	NkDirectory::CreateRecursive(neuf.CStr());
+	NkDirectory::CreateRecursive(newDir.CStr());
 	NkTcSleepMs(400);
-	ASSERT_TRUE(NkFile::WriteAllText((neuf + "/b.txt").CStr(), "y"));
-	for (int i = 0; i < 40 && !rec.Has(neuf + "/b.txt"); ++i) {
+	ASSERT_TRUE(NkFile::WriteAllText((newDir + "/b.txt").CStr(), "y"));
+	for (int i = 0; i < 40 && !rec.Has(newDir + "/b.txt"); ++i) {
 		NkTcSleepMs(100);
 	}
-	const bool dansNeuf = rec.Has(neuf + "/b.txt");
+	const bool inNewDir = rec.Has(newDir + "/b.txt");
 	watcher.Stop();
 
-	ASSERT_TRUE(dansSous);
-	ASSERT_TRUE(dansNeuf);
-	NkFile::Delete((sous + "/a.txt").CStr());
-	NkFile::Delete((neuf + "/b.txt").CStr());
+	ASSERT_TRUE(inSubDir);
+	ASSERT_TRUE(inNewDir);
+	NkFile::Delete((subDir + "/a.txt").CStr());
+	NkFile::Delete((newDir + "/b.txt").CStr());
 }
 
 // 8. Linux et Windows : Start() rend false quand le dossier à surveiller n'existe pas (avant : true, puis le fil
@@ -285,7 +285,7 @@ TEST_CASE(NKFileSystemCorrections, IsEOFAfterLastLine) {
 	const NkString path = NkTcRoot() + "/lignes.txt";
 	ASSERT_TRUE(NkFile::WriteAllText(path.CStr(), "a\n\nb\n"));
 	NkFile f;
-	ASSERT_TRUE(f.Open(path.CStr(), NkFileMode::NK_READ));
+	ASSERT_TRUE(f.Open(path.CStr(), NkFileMode::NK_FileMode_Read));
 	ASSERT_TRUE(f.ReadLine() == "a");
 	ASSERT_FALSE(f.IsEOF());
 	ASSERT_TRUE(f.ReadLine() == "");
@@ -294,12 +294,12 @@ TEST_CASE(NKFileSystemCorrections, IsEOFAfterLastLine) {
 	ASSERT_TRUE(f.IsEOF());
 	f.Close();
 
-	ASSERT_TRUE(f.Open(path.CStr(), NkFileMode::NK_READ));
-	NkVector<NkString> lignes = f.ReadLines();
-	ASSERT_EQUAL(3, static_cast<int>(lignes.Size()));
-	ASSERT_TRUE(lignes[0] == "a");
-	ASSERT_TRUE(lignes[1] == "");
-	ASSERT_TRUE(lignes[2] == "b");
+	ASSERT_TRUE(f.Open(path.CStr(), NkFileMode::NK_FileMode_Read));
+	NkVector<NkString> readLines = f.ReadLines();
+	ASSERT_EQUAL(3, static_cast<int>(readLines.Size()));
+	ASSERT_TRUE(readLines[0] == "a");
+	ASSERT_TRUE(readLines[1] == "");
+	ASSERT_TRUE(readLines[2] == "b");
 	f.Close();
 	NkFile::Delete(path.CStr());
 }

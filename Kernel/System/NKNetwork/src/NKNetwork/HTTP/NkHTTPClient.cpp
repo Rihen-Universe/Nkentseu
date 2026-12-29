@@ -1033,7 +1033,7 @@ namespace nkentseu {
 					// Écriture atomique : temp file + rename pour intégrité (via NKFileSystem)
 					NkString tmpPath = NkString(destPath) + ".tmp";
 					NkFile f;
-					if (f.Open(tmpPath.CStr(), NkFileMode::NK_WRITE_BINARY)) {
+					if (f.Open(tmpPath.CStr(), NkFileMode::NK_FileMode_Write_Binary)) {
 						const usize written = f.Write(resp.body.CStr(), static_cast<usize>(resp.body.Length()));
 						f.Close();
 						if (written == static_cast<usize>(resp.body.Length())) {

@@ -378,7 +378,7 @@ namespace nkentseu {
 		// pas une estimation.
 		static nk_uint64 FileSizeBytes(const NkString &path) noexcept {
 			NkFile f;
-			if (!f.Open(path.CStr(), NkFileMode::NK_READ_BINARY))
+			if (!f.Open(path.CStr(), NkFileMode::NK_FileMode_Read_Binary))
 				return 0u;
 			const nk_uint64 n = nk_uint64(f.Size());
 			f.Close();
