@@ -1,32 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkHarmonyPhotoBridge.h
-// =============================================================================
-// Description :
-//   HarmonyOS, ce que seul ArkTS sait faire pour la photo (sélecteur, permission, écran).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkHarmonyPhotoBridge.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les fonctions du pont ArkTS de HarmonyOS : sélecteur de photos, permission de la caméra, rotation de l'écran
  *        et passage à l'arrière-plan.
+ * @details HarmonyOS, ce que seul ArkTS sait faire pour la photo (sélecteur, permission, écran).
  * @ingroup CameraBackends
  *
- * Le sélecteur de photos et la question de permission n'existent que côté ArkTS. NkHarmonyBridge.ts (NKWindow) donne au
- * natif deux fonctions au démarrage (nkPhotoInstaller) ; le jeu les appelle depuis son thread, elles s'exécutent sur
- * celui de l'interface. Les réponses reviennent :
- *   - l'image : par le fichier <dossier>/<nom>.choix, comme sous Android (voir NkPhotoPicker) ;
- *   - la permission, l'arrière-plan et la rotation de l'écran : par nkPhotoPermission, nkPhotoArrierePlan et
- *     nkPhotoRotation.
- * Sans le pont ArkTS (application qui ne l'embarque pas), tout répond non, et le jeu le sait.
+ *          Le sélecteur de photos et la question de permission n'existent que côté ArkTS. NkHarmonyBridge.ts (NKWindow) donne au
+ *          natif deux fonctions au démarrage (nkPhotoInstaller) ; le jeu les appelle depuis son thread, elles s'exécutent sur
+ *          celui de l'interface. Les réponses reviennent :
+ *            - l'image : par le fichier <dossier>/<nom>.choix, comme sous Android (voir NkPhotoPicker) ;
+ *            - la permission, l'arrière-plan et la rotation de l'écran : par nkPhotoPermission, nkPhotoArrierePlan et
+ *              nkPhotoRotation.
+ *          Sans le pont ArkTS (application qui ne l'embarque pas), tout répond non, et le jeu le sait.
  *
- * Pas de bibliothèque native pour la permission ni pour l'écran (libability_access_control, libnative_display_manager)
- * : l'émulateur de la version 12 ne les a pas, et une seule bibliothèque absente empêche TOUTE l'application de partir.
+ *          Pas de bibliothèque native pour la permission ni pour l'écran (libability_access_control, libnative_display_manager)
+ *          : l'émulateur de la version 12 ne les a pas, et une seule bibliothèque absente empêche TOUTE l'application de partir.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

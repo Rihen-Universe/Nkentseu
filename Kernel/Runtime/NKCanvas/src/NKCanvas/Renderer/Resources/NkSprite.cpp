@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkSprite.cpp + NkText.cpp — Drawable implementations
-// =============================================================================
+/**
+ * @file NkSprite.cpp
+ * @brief NkSprite.cpp + NkText.cpp — Drawable implementations
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkSprite.h"
 #include "NKCanvas/Renderer/Core/NkIRenderer2D.h"
 #include "NKCanvas/Renderer/Targets/NkRenderTarget.h" // pour Draw(NkRenderTarget&, …)

@@ -1,24 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkEventSystem.h
+ * @brief Système d'événements cross-plateforme.
+ *        Possédé et instancié par NkSystem — plus de singleton autoproclamé.
+ * @details Corrections appliquées :
+ *          CORRECTION 1 : NkGamepadSystem n'est plus un singleton — possédé par NkSystem
+ *          CORRECTION 2 : PollEvent() lifetime documenté + PollEventCopy() ajouté
+ *          CORRECTION 3 : ring buffer dual-priorité (HIGH no-drop / NORMAL drop-oldest)
+ *          CORRECTION 4 : AddEventCallbackGuard<T>() retourne un NkCallbackGuard RAII
+ *          CORRECTION 5 : assertions thread ID sur PollEvent() / PollEvents()
+ *          CORRECTION 6 : AddEventCallback<T>(cb, windowId) filtre par fenêtre
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKEVENT_NKEVENTSYSTEM_H__
 #define __NKENTSEU_NKEVENT_NKEVENTSYSTEM_H__
-
-// =============================================================================
-// NkEventSystem.h
-// Système d'événements cross-plateforme.
-// Possédé et instancié par NkSystem — plus de singleton autoproclamé.
-//
-// Corrections appliquées :
-//   CORRECTION 1 : NkGamepadSystem n'est plus un singleton — possédé par NkSystem
-//   CORRECTION 2 : PollEvent() lifetime documenté + PollEventCopy() ajouté
-//   CORRECTION 3 : ring buffer dual-priorité (HIGH no-drop / NORMAL drop-oldest)
-//   CORRECTION 4 : AddEventCallbackGuard<T>() retourne un NkCallbackGuard RAII
-//   CORRECTION 5 : assertions thread ID sur PollEvent() / PollEvents()
-//   CORRECTION 6 : AddEventCallback<T>(cb, windowId) filtre par fenêtre
-// =============================================================================
 
 #include "NkEvent.h"
 #include "NkEventState.h"

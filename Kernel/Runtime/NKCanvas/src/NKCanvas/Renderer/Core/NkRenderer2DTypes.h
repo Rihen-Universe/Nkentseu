@@ -1,20 +1,17 @@
+/**
+ * @file NkRenderer2DTypes.h
+ * @brief Les types du rendu 2D : couleur, vecteurs, rectangles, vue, sommet, modes de mélange, de redimensionnement et
+ *        de primitive, compteurs.
+ * @details Shared types for the NKRenderer 2D system
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKRENDERER2DTYPES_H__
 #define __NKENTSEU_NKCANVAS_NKRENDERER2DTYPES_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-/**
- * @file NkRenderer2DTypes.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les types du rendu 2D : couleur, vecteurs, rectangles, vue, sommet, modes de mélange, de redimensionnement et
- *        de primitive, compteurs.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkRenderer2DTypes.h — Shared types for the NKRenderer 2D system
-// =============================================================================
 #include "NKCore/NkTypes.h"
 #include "NKMath/NKMath.h"
 

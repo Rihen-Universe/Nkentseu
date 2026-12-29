@@ -1,47 +1,44 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkRenderWindow.h
+ * @brief La cible de rendu d'une fenêtre (NkWindow).
+ * @details NkRenderTarget concret : rendu dans une NkWindow
+ *
+ *          Equivalent de sf::RenderWindow. Wrappe :
+ *            - une NkWindow& (la fenetre cible)
+ *            - un NkIGraphicsContext* cree via NkContextFactory (le contexte GPU lie a
+ *              la fenetre, choisit l'API : OpenGL / Vulkan / DX11 / DX12 / Software)
+ *            - un NkIRenderer2D* cree via NkRenderer2DFactory (le moteur de rendu 2D
+ *              du backend correspondant)
+ *
+ *          LIFECYCLE
+ *            Constructor : cree contexte + renderer. Detruits en sequence inverse au
+ *            destructor (renderer d'abord, puis contexte). Auto-resize : le swapchain
+ *            doit etre recree quand la fenetre change de taille (callee externe via
+ *            NkWindowResizeEvent / NkWindowDpiEvent — voir aussi project_session_20260529_d_harmony).
+ *
+ *          CHOIX D'API
+ *            Par defaut, on prend le NkGraphicsApi de NkContextDesc fourni. Si tu veux
+ *            un fallback automatique (essaie Vulkan puis OpenGL puis Software), utilise
+ *            NkContextFactory::CreateWithFallback (ctor surcharge a venir).
+ *
+ *          USAGE
+ *            NkContextDesc desc;
+ *            desc.api = NkGraphicsApi::NK_OPENGL;
+ *            NkRenderWindow target(window, desc);
+ *            while (open) {
+ *                target.Clear({30, 30, 30, 255});
+ *                target.Draw(sprite);
+ *                target.Display();
+ *            }
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKRENDERWINDOW_H__
 #define __NKENTSEU_NKCANVAS_NKRENDERWINDOW_H__
-/**
- * @file NkRenderWindow.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La cible de rendu d'une fenêtre (NkWindow).
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkRenderWindow.h — NkRenderTarget concret : rendu dans une NkWindow
-//
-// Equivalent de sf::RenderWindow. Wrappe :
-//   - une NkWindow& (la fenetre cible)
-//   - un NkIGraphicsContext* cree via NkContextFactory (le contexte GPU lie a
-//     la fenetre, choisit l'API : OpenGL / Vulkan / DX11 / DX12 / Software)
-//   - un NkIRenderer2D* cree via NkRenderer2DFactory (le moteur de rendu 2D
-//     du backend correspondant)
-//
-// LIFECYCLE
-//   Constructor : cree contexte + renderer. Detruits en sequence inverse au
-//   destructor (renderer d'abord, puis contexte). Auto-resize : le swapchain
-//   doit etre recree quand la fenetre change de taille (callee externe via
-//   NkWindowResizeEvent / NkWindowDpiEvent — voir aussi project_session_20260529_d_harmony).
-//
-// CHOIX D'API
-//   Par defaut, on prend le NkGraphicsApi de NkContextDesc fourni. Si tu veux
-//   un fallback automatique (essaie Vulkan puis OpenGL puis Software), utilise
-//   NkContextFactory::CreateWithFallback (ctor surcharge a venir).
-//
-// USAGE
-//   NkContextDesc desc;
-//   desc.api = NkGraphicsApi::NK_OPENGL;
-//   NkRenderWindow target(window, desc);
-//   while (open) {
-//       target.Clear({30, 30, 30, 255});
-//       target.Draw(sprite);
-//       target.Display();
-//   }
-// =============================================================================
 
 #include "NKCanvas/Renderer/Targets/NkRenderTarget.h"
 #include "NKCanvas/Renderer/Core/NkRenderer2D.h" // facade en valeur

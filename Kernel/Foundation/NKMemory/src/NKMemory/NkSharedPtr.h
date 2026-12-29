@@ -1,31 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkSharedPtr.h
-// =============================================================================
-// Description :
-//   Smart pointer à référence comptée thread-safe avec support d'allocateur.
-//
-// Caractéristiques :
-//  - Header-only : implémentations inline requises pour templates
-//  - Réutilisation de NKCore/NkAtomic.h pour le comptage atomique (ZÉRO duplication)
-//  - Bloc de contrôle séparé : permet NkWeakPtr sans surcoût pour NkSharedPtr
-//  - Support explicite d'allocateur pour l'objet ET le bloc de contrôle
-//  - API compatible std::shared_ptr avec extensions NKMemory
-//  - Thread-safe : opérations atomiques sur les compteurs de référence
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-#pragma once
-
 /**
  * @file NkSharedPtr.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Pointeur partagé à compteur de références atomique (NkSharedPtr) et pointeur faible (NkWeakPtr), avec
  *        allocateur.
+ * @details Smart pointer à référence comptée thread-safe avec support d'allocateur.
+ *
+ *          Caractéristiques :
+ *           - Header-only : implémentations inline requises pour templates
+ *           - Réutilisation de NKCore/NkAtomic.h pour le comptage atomique (ZÉRO duplication)
+ *           - Bloc de contrôle séparé : permet NkWeakPtr sans surcoût pour NkSharedPtr
+ *           - Support explicite d'allocateur pour l'objet ET le bloc de contrôle
+ *           - API compatible std::shared_ptr avec extensions NKMemory
+ *           - Thread-safe : opérations atomiques sur les compteurs de référence
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 #ifndef NKENTSEU_MEMORY_NKSHAREDPTR_H
 #define NKENTSEU_MEMORY_NKSHAREDPTR_H
@@ -998,8 +988,3 @@ namespace nkentseu {
 	auto resource = nkentseu::memory::NkMakeShared<ThreadSafeResource>();
 	// resource peut être partagé entre threads : l'accès à mData est protégé par le mutex interne
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

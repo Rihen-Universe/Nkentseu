@@ -1,25 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkVulkanShaderCompiler.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La compilation des nuanceurs GLSL en SPIR-V pendant l'exécution, quand un compilateur est branché.
+ * @details Runtime GLSL → SPIR-V via glslang C++ API
+ *
+ *          Inclure ce header dans NkVulkanRenderer2D.cpp AVANT NkRenderer2DVkSpv.inl.
+ *          Il fournit NkCompileGLSLToSPIRV() qui retourne un NkVector<uint32>.
+ *
+ *          Link flags (à ajouter dans NKCanvas.jenga pour Vulkan) :
+ *            Windows/Linux : -lglslang -lSPIRV -lglslang-default-resource-limits
+ *            OU:  utiliser shaderc (recommandé) : -lshaderc_combined
+ *
+ *          Si ni glslang ni shaderc ne sont disponibles, la fonction retourne {} et
+ *          CreatePipelines() logge une erreur claire.
  * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkVulkanShaderCompiler.h — Runtime GLSL → SPIR-V via glslang C++ API
-//
-// Inclure ce header dans NkVulkanRenderer2D.cpp AVANT NkRenderer2DVkSpv.inl.
-// Il fournit NkCompileGLSLToSPIRV() qui retourne un NkVector<uint32>.
-//
-// Link flags (à ajouter dans NKCanvas.jenga pour Vulkan) :
-//   Windows/Linux : -lglslang -lSPIRV -lglslang-default-resource-limits
-//   OU:  utiliser shaderc (recommandé) : -lshaderc_combined
-//
-// Si ni glslang ni shaderc ne sont disponibles, la fonction retourne {} et
-// CreatePipelines() logge une erreur claire.
-// =============================================================================
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKVULKANSHADERCOMPILER_H__

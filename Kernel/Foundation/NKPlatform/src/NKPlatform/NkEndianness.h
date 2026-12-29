@@ -1,23 +1,17 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkEndianness.h
-// =============================================================================
-// Description :
-//   Détection d'endianness et conversion d'ordre des octets.
-//
-// Caractéristiques :
-//  - Détection compile-time et runtime de l'endianness du système
-//  - Fonctions de byte-swap optimisées (intrinsèques compilateur ou fallback)
-//  - Conversions host/network byte order (big-endian réseau)
-//  - Conversions little-endian / big-endian génériques via templates
-//  - Accès mémoire non-aligné sécurisé via memcpy
-//  - Fonctions combinées lecture/écriture + conversion d'endianness
-//  - C++17 au minimum (if constexpr dans ByteSwap), avec constexpr pour l'évaluation à la compilation
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+﻿/**
+ * @file NkEndianness.h
+ * @brief Détection d'endianness et conversion d'ordre des octets.
+ * @details Caractéristiques :
+ *          - Détection compile-time et runtime de l'endianness du système
+ *          - Fonctions de byte-swap optimisées (intrinsèques compilateur ou fallback)
+ *          - Conversions host/network byte order (big-endian réseau)
+ *          - Conversions little-endian / big-endian génériques via templates
+ *          - Accès mémoire non-aligné sécurisé via memcpy
+ *          - Fonctions combinées lecture/écriture + conversion d'endianness
+ *          - C++17 au minimum (if constexpr dans ByteSwap), avec constexpr pour l'évaluation à la compilation
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -1055,8 +1049,3 @@ namespace nkentseu {
 // =============================================================================
 // Exemples : les exemples COMPILÉS et exécutés sont dans Docs/exemples/Foundation/NKPlatform/. Ceux qui étaient
 // ici en commentaire sont gardés tels quels dans Docs/archives/NKPlatform/exemples_des_entetes.md (à convertir).
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

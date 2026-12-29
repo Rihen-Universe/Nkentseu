@@ -1,21 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
- * @File    NkGIFCodec.cpp
- * @Brief   Codec GIF production-ready — GIF87a/GIF89a complet.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- *
- * @Correctness
- *  Décodage  : LZW variable (2-12 bits), GCT + LCT, interlacement,
- *              transparence (Graphic Control Extension), multi-frame,
- *              disposal methods 0-3, frame blending correct.
- *  Encodage  : LZW GIF87a/89a, quantification médiane coupure 256 couleurs,
- *              transparence, animation (delays + disposal), GCT optimale.
- *  Robustesse: sous-blocks mal formés, LZW codes invalides, reset mid-stream,
- *              frames avec LCT, frames partielles out-of-bounds — tout géré.
+ * @file NkGIFCodec.cpp
+ * @brief Codec GIF production-ready — GIF87a/GIF89a complet.
+ * @correctness Décodage  : LZW variable (2-12 bits), GCT + LCT, interlacement,
+ *                          transparence (Graphic Control Extension), multi-frame,
+ *                          disposal methods 0-3, frame blending correct.
+ *              Encodage  : LZW GIF87a/89a, quantification médiane coupure 256 couleurs,
+ *                          transparence, animation (delays + disposal), GCT optimale.
+ *              Robustesse: sous-blocks mal formés, LZW codes invalides, reset mid-stream,
+ *                          frames avec LCT, frames partielles out-of-bounds — tout géré.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #include "NKImage/Codecs/GIF/NkGIFCodec.h"
 #include <cstdio>
 #include <cstdlib>

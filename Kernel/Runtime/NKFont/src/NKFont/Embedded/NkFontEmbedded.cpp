@@ -1,18 +1,19 @@
-// -----------------------------------------------------------------------------
-// FICHIER: NKFont/Embedded/NkFontEmbedded.cpp
-// DESCRIPTION: Gestion des polices embarquées — décompression et chargement.
-//
-// Algorithme de décompression :
-//   On utilise une implémentation deflate minimale (tinfl) extraite de
-//   miniz (Rich Geldreich, public domain). Elle est <500 lignes et ne
-//   nécessite aucune dépendance externe.
-//
-// Pour ajouter une police :
-//   1. Placez votre TTF dans Resources/Fonts/
-//   2. Exécutez : python3 Tools/EmbedFont.py Resources/Fonts/MaPolice.ttf
-//   3. Copiez le fichier _data.h généré dans NKFont/Embedded/
-//   4. Incluez-le ci-dessous et ajoutez l'entrée dans sRegistry[]
-// -----------------------------------------------------------------------------
+/**
+ * @file NkFontEmbedded.cpp
+ * @brief Gestion des polices embarquées — décompression et chargement.
+ * @details Algorithme de décompression :
+ *            On utilise une implémentation deflate minimale (tinfl) extraite de
+ *            miniz (Rich Geldreich, public domain). Elle est <500 lignes et ne
+ *            nécessite aucune dépendance externe.
+ *
+ *          Pour ajouter une police :
+ *            1. Placez votre TTF dans Resources/Fonts/
+ *            2. Exécutez : python3 Tools/EmbedFont.py Resources/Fonts/MaPolice.ttf
+ *            3. Copiez le fichier _data.h généré dans NKFont/Embedded/
+ *            4. Incluez-le ci-dessous et ajoutez l'entrée dans sRegistry[]
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // ============================================================
 // INCLUDES
@@ -20559,7 +20560,3 @@ namespace nkentseu {
     }
 
 } // namespace nkentseu
-
-// ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// ============================================================

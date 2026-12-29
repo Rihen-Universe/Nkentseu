@@ -1,14 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkRenderTarget.cpp — Implementations non-virtuelles (dispatch helpers).
-//
-// Pour les methodes Draw() qui ne sont pas pures virtuelles : elles delegent
-// soit au submit raw vertices (Draw(NkVertexArray)) soit au renderer interne
-// (Draw(NkIDrawable2D)). Les vraies virtuelles sont implementees dans les
-// classes derivees (NkRenderWindow, NkRenderTexture).
-// =============================================================================
+/**
+ * @file NkRenderTarget.cpp
+ * @brief Implementations non-virtuelles (dispatch helpers).
+ * @details Pour les methodes Draw() qui ne sont pas pures virtuelles : elles delegent
+ *          soit au submit raw vertices (Draw(NkVertexArray)) soit au renderer interne
+ *          (Draw(NkIDrawable2D)). Les vraies virtuelles sont implementees dans les
+ *          classes derivees (NkRenderWindow, NkRenderTexture).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCanvas/Renderer/Targets/NkRenderTarget.h"
 #include "NKCanvas/Renderer/Core/NkVertexArray.h"

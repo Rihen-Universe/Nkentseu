@@ -1,20 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkAudioGenerator.cpp
-// =============================================================================
-// Description :
-//   Synthèse audio procédurale (oscillateurs, drums, enveloppes)
-//   Moteur de synthèse pour DAW, beatmakers, SFX temps réel
-//   DATE: 2026
-//   VERSION: 2.0.0
-//   NOTES: Zéro STL. Implémentation AAA-grade des générateurs de sons.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkAudioGenerator.cpp
+ * @brief Synthèse audio procédurale (oscillateurs, drums, enveloppes)
+ *        Moteur de synthèse pour DAW, beatmakers, SFX temps réel
+ *        VERSION: 2.0.0
+ *        NOTES: Zéro STL. Implémentation AAA-grade des générateurs de sons.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // ============================================================
 // INCLUDES
@@ -562,8 +554,3 @@ namespace nkentseu {
 
 	} // namespace audio
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-// Tous droits réservés.
-// ============================================================

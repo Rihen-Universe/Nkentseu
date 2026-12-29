@@ -1,32 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKEvent/NkEvent.h
-// Classe de base pour tous les événements du système Nkentseu.
-//
-// Architecture :
-//   - NkEventCategory  : flags de catégories (bitfield) pour filtrage efficace
-//   - NkEventType      : énumération exhaustive et unique des types d'événements
-//   - NkEvent          : classe de base polymorphe avec RTTI léger et casting type-safe
-//
-// Design :
-//   - Pattern CRTP léger via macros pour éviter la duplication de code boilerplate
-//   - Casting polymorphe type-safe sans RTTI lourd (Is<T>(), As<T>())
-//   - Support multi-fenêtre via windowId pour applications multi-vues
-//   - Timestamp haute résolution pour profilage et replay d'événements
-//   - Compatibilité avec NkFunction pour callbacks flexibles et performants
-//
-// Exemple d'utilisation :
-//   if (event.Is<NkKeyPressEvent>()) { ... }
-//   if (auto* kp = event.As<NkKeyPressEvent>()) { ... }
-//   event.MarkHandled();
-//   logger.Info(event.ToString());
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkEvent.h
+ * @brief Classe de base pour tous les événements du système Nkentseu.
+ * @details Architecture :
+ *            - NkEventCategory  : flags de catégories (bitfield) pour filtrage efficace
+ *            - NkEventType      : énumération exhaustive et unique des types d'événements
+ *            - NkEvent          : classe de base polymorphe avec RTTI léger et casting type-safe
+ *
+ *          Design :
+ *            - Pattern CRTP léger via macros pour éviter la duplication de code boilerplate
+ *            - Casting polymorphe type-safe sans RTTI lourd (Is<T>(), As<T>())
+ *            - Support multi-fenêtre via windowId pour applications multi-vues
+ *            - Timestamp haute résolution pour profilage et replay d'événements
+ *            - Compatibilité avec NkFunction pour callbacks flexibles et performants
+ *
+ *          Exemple d'utilisation :
+ *            if (event.Is<NkKeyPressEvent>()) { ... }
+ *            if (auto* kp = event.As<NkKeyPressEvent>()) { ... }
+ *            event.MarkHandled();
+ *            logger.Info(event.ToString());
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -989,8 +983,3 @@ namespace nkentseu {
 	   - Utiliser NKENTSEU_EVENT_DEBUG pour activer les traces de dispatch en dev
 	   - Le timestamp permet de profiler la latence entre génération et traitement
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,17 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkSignalInterface.h
-// =============================================================================
-// Description :
-//   LE SIGNAL ENTRE FILS : « j'ai du neuf a montrer ». Un fil qui ecrit ce que
-//   l'interface lit pendant son dessin (la sortie d'un terminal, une ligne de
-//   construction, la fin d'un tour d'IA) le dit ici ; la coquille de l'interface,
-//   endormie, se reveille et rend une image.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkSignalInterface.h
+ * @brief LE SIGNAL ENTRE FILS : « j'ai du neuf a montrer ». Un fil qui ecrit ce que
+ *        l'interface lit pendant son dessin (la sortie d'un terminal, une ligne de
+ *        construction, la fin d'un tour d'IA) le dit ici ; la coquille de l'interface,
+ *        endormie, se reveille et rend une image.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 

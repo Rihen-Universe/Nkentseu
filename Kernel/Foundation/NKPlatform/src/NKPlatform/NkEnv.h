@@ -1,22 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkEnv.h
-// =============================================================================
-// Description :
-//   Gestion portable des variables d'environnement.
-//
-// Caractéristiques :
-//  - Abstraction multiplateforme : Windows (SetEnvironmentVariable, GetEnvironmentVariable)
-//    et POSIX (setenv, getenv, unsetenv).
-//  - Gestion des erreurs via codes de retour (bool / chaîne vide).
-//  - Support des chemins : séparateur système, ajout de répertoire au PATH.
-//  - Aucune dépendance STL, types génériques pour paires et conteneurs.
-//  - Export/import de symboles via NKENTSEU_PLATFORM_API pour DLL/statique.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkEnv.h
+ * @brief Gestion portable des variables d'environnement.
+ * @details Caractéristiques :
+ *          - Abstraction multiplateforme : Windows (SetEnvironmentVariable, GetEnvironmentVariable)
+ *            et POSIX (setenv, getenv, unsetenv).
+ *          - Gestion des erreurs via codes de retour (bool / chaîne vide).
+ *          - Support des chemins : séparateur système, ajout de répertoire au PATH.
+ *          - Aucune dépendance STL, types génériques pour paires et conteneurs.
+ *          - Export/import de symboles via NKENTSEU_PLATFORM_API pour DLL/statique.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -1351,8 +1345,3 @@ namespace nkentseu {
 // =============================================================================
 // Exemples : les exemples COMPILÉS et exécutés sont dans Docs/exemples/Foundation/NKPlatform/. Ceux qui étaient
 // ici en commentaire sont gardés tels quels dans Docs/archives/NKPlatform/exemples_des_entetes.md (à convertir).
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

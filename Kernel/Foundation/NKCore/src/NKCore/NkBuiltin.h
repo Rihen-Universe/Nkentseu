@@ -1,37 +1,27 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkBuiltin.h
-// =============================================================================
-// Description :
-//   Macros pour fonctionnalités intégrées du compilateur et utilitaires de débogage.
-//
-// Caractéristiques :
-//  - Accès portable aux builtins du compilateur (__FILE__, __LINE__, __func__, etc.)
-//  - Macros de débogage avec localisation automatique (TODO, FIXME, NOTE)
-//  - Assertions améliorées avec contexte de compilation
-//  - Profiling et instrumentation scope-based via RAII
-//  - Logging centralisé avec injection automatique de fichier/ligne/fonction
-//  - Macros utilitaires pour tests unitaires et gestion d'erreurs
-//  - Compatibilité multi-compilateurs (MSVC, GCC, Clang, standards C/C++)
-//
-// Intégration :
-//  - Utilise NKCore/NkTypes.h pour les types fondamentaux si nécessaire
-//  - Compatible avec NKPlatform/NkCompilerDetect.h pour détection de compilateur
-//  - Peut être inclus dans tout fichier .c/.cpp sans dépendances circulaires
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkBuiltin.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Ce que le compilateur sait de l'endroit compilé (fichier, ligne, fonction, date), et des macros de
  *        débogage bâties dessus (concaténation, messages, vérifications, journal).
+ * @details Macros pour fonctionnalités intégrées du compilateur et utilitaires de débogage.
+ *
+ *          Caractéristiques :
+ *           - Accès portable aux builtins du compilateur (__FILE__, __LINE__, __func__, etc.)
+ *           - Macros de débogage avec localisation automatique (TODO, FIXME, NOTE)
+ *           - Assertions améliorées avec contexte de compilation
+ *           - Profiling et instrumentation scope-based via RAII
+ *           - Logging centralisé avec injection automatique de fichier/ligne/fonction
+ *           - Macros utilitaires pour tests unitaires et gestion d'erreurs
+ *           - Compatibilité multi-compilateurs (MSVC, GCC, Clang, standards C/C++)
+ *
+ *          Intégration :
+ *           - Utilise NKCore/NkTypes.h pour les types fondamentaux si nécessaire
+ *           - Compatible avec NKPlatform/NkCompilerDetect.h pour détection de compilateur
+ *           - Peut être inclus dans tout fichier .c/.cpp sans dépendances circulaires
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/outils_noyau.cpp (les fragments de a_compiler/NkBuiltin.md)
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkBuiltin.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -1022,8 +1012,3 @@ namespace nkentseu {
 /** @} */ // End of CompatibilityMacros
 
 #endif // NKENTSEU_CORE_NKBUILTIN_H_INCLUDED
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

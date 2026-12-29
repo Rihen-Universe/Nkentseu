@@ -1,34 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// NKECS/NKECS.h
-// =============================================================================
-// Point d'entrée unique pour le moteur ECS (Entity-Component-System) de Nkentseu.
-// Ce fichier inclut tous les composants, systèmes et utilitaires de base de l'ECS.
-// Les projets utilisant l'ECS peuvent simplement inclure ce fichier pour accéder à l'ensemble des fonctionnalités de
-// l'ECS.
-// =============================================================================
-// Note : pour les projets qui souhaitent une compilation plus rapide, il est possible d'inclure uniquement les
-// sous-modules nécessaires
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-#pragma once
-
 /**
  * @file NKECS.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @defgroup ECSModule Module NKECS
  * @brief Le moteur entités-composants-systèmes : entités, composants rangés par archétypes, requêtes, systèmes
  *        ordonnancés, événements, hiérarchie et sérialisation.
+ * @details Point d'entrée unique pour le moteur ECS (Entity-Component-System) de Nkentseu.
+ *          Ce fichier inclut tous les composants, systèmes et utilitaires de base de l'ECS.
+ *          Les projets utilisant l'ECS peuvent simplement inclure ce fichier pour accéder à l'ensemble des fonctionnalités de
+ *          l'ECS.
+ *
+ *          Note : pour les projets qui souhaitent une compilation plus rapide, il est possible d'inclure uniquement les
+ *          sous-modules nécessaires
  * @ingroup FrameworkModules
  * @note Cet en-tête inclut tout le module ; chaque sous-dossier peut aussi s'inclure seul. Référence longue :
  *       Docs/reference/fr/NKECS/. Exemples compilés : Docs/exemples/Runtime/NKECS/ (monde, systemes,
  *       evenements) ; exemples non compilés : Docs/exemples/Runtime/NKECS/a_compiler/NKECS.md
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 /**
  * @defgroup ECSCore Cœur

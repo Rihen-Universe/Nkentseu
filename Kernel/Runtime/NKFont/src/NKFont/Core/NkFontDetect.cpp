@@ -1,16 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFontDetect.cpp
-// =============================================================================
-// Description :
-//   Implémentation de la détection automatique du type de fonte.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkFontDetect.cpp
+ * @brief Implémentation de la détection automatique du type de fonte.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // ============================================================
 // INCLUDES
@@ -257,8 +250,3 @@ namespace nkentseu {
 	}
 
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-// Tous droits réservés.
-// ============================================================

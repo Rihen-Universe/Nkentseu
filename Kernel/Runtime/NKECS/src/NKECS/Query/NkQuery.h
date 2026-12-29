@@ -1,39 +1,29 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkQuery.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les requêtes typées : parcourir les entités qui portent (ou non) une combinaison de composants.
+ * @details Système de requêtes typées pour interroger efficacement les entités de l'ECS.
+ *
+ *          Une requête (`NkQueryResult<Ts...>`) permet de parcourir toutes les entités
+ *          possédant un ensemble donné de composants. Elle s'appuie sur le graphe
+ *          d'archétypes pour ne visiter que les groupes d'entités pertinents.
+ *
+ *          Caractéristiques principales :
+ *            - Zéro allocation dynamique pendant l'itération.
+ *            - Zéro appel virtuel : tout est résolu à la compilation via des templates.
+ *            - Accès direct aux tableaux contigus (SoA) pour une excellente localité
+ *              spatiale et des optimisations SIMD.
+ *            - Filtres additionnels `.With<T>()` et `.Without<T>()` pour affiner la
+ *              sélection sans modifier la signature de base.
+ *            - Deux modes d'itération :
+ *                 * `ForEach` : itère entité par entité (pratique pour la logique métier).
+ *                 * `ForEachBatch` : itère archétype par archétype avec accès aux
+ *                   tableaux bruts (idéal pour le traitement vectorisé/SIMD).
  * @ingroup ECSQuery
  * @note Exemple compilé : Docs/exemples/Runtime/NKECS/monde.cpp (extrait « requete »). Exemples non compilés :
  *       Docs/exemples/Runtime/NKECS/a_compiler/NkQuery.md
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// Query/NkQuery.h
-// =============================================================================
-// Système de requêtes typées pour interroger efficacement les entités de l'ECS.
-//
-// Une requête (`NkQueryResult<Ts...>`) permet de parcourir toutes les entités
-// possédant un ensemble donné de composants. Elle s'appuie sur le graphe
-// d'archétypes pour ne visiter que les groupes d'entités pertinents.
-//
-// Caractéristiques principales :
-//   - Zéro allocation dynamique pendant l'itération.
-//   - Zéro appel virtuel : tout est résolu à la compilation via des templates.
-//   - Accès direct aux tableaux contigus (SoA) pour une excellente localité
-//     spatiale et des optimisations SIMD.
-//   - Filtres additionnels `.With<T>()` et `.Without<T>()` pour affiner la
-//     sélection sans modifier la signature de base.
-//   - Deux modes d'itération :
-//        * `ForEach` : itère entité par entité (pratique pour la logique métier).
-//        * `ForEachBatch` : itère archétype par archétype avec accès aux
-//          tableaux bruts (idéal pour le traitement vectorisé/SIMD).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
 
 #pragma once
 

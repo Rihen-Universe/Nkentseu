@@ -1,14 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// benchmark_allocators.cpp
-// =============================================================================
-// Description :
-//   Banc de vitesse des allocateurs de NKMemory.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file benchmark_allocators.cpp
+ * @brief Banc de vitesse des allocateurs de NKMemory.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

@@ -1,13 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
- * AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
- * @File    NkXMLParser.cpp
- * @Brief   Parser XML complet — tokenizer récursif + DOM.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
+ * @file NkXMLParser.cpp
+ * @brief Parser XML complet — tokenizer récursif + DOM.
+ * @details AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #include "NKImage/Codecs/SVG/NkXMLParser.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include <cstring>

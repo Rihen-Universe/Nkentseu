@@ -1,22 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkHDRCodec.h
+ * @brief Codec Radiance HDR (.hdr/.rgbe) production-ready.
+ * @support Lecture  : Header complet (EXPOSURE, FORMAT), nouveau RLE 4-canaux,
+ *                      ancien RLE, raw, orientations ±X ±Y.
+ *          Écriture : Nouveau RLE compressé, header Radiance standard.
+ *          Pixels   : float32 RGB96F (3 × float32 par pixel).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKIMAGE_NKHDRCODEC_H__
 #define __NKENTSEU_NKIMAGE_NKHDRCODEC_H__
-/**
- * @File    NkHDRCodec.h
- * @Brief   Codec Radiance HDR (.hdr/.rgbe) production-ready.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- *
- * @Support
- *  Lecture  : Header complet (EXPOSURE, FORMAT), nouveau RLE 4-canaux,
- *              ancien RLE, raw, orientations ±X ±Y.
- *  Écriture : Nouveau RLE compressé, header Radiance standard.
- *  Pixels   : float32 RGB96F (3 × float32 par pixel).
- */
 #include "NKImage/Core/NkImage.h"
 
 namespace nkentseu {

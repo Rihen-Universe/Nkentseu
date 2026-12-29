@@ -1,18 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkOpenGLDesc.h
+ * @brief Les réglages d'un contexte OpenGL à créer : version, profil, drapeaux de création, intervalle de présentation,
+ *        tampons, indications GLX et EGL, format de pixel WGL de repli.
+ * @details Descripteur complet contexte OpenGL
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKOPENGLDESC_H__
 #define __NKENTSEU_NKCANVAS_NKOPENGLDESC_H__
-/**
- * @file NkOpenGLDesc.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les réglages d'un contexte OpenGL à créer : version, profil, drapeaux de création, intervalle de présentation,
- *        tampons, indications GLX et EGL, format de pixel WGL de repli.
- * @ingroup CanvasModule
- */
-// NkOpenGLDesc.h — Descripteur complet contexte OpenGL
 #include "NKCore/NkTypes.h"
 #include "NkWGLPixelFormat.h"
 

@@ -1,34 +1,33 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_sprite_sheet.cpp — banc de NkSpriteSheet (grille, detection, noms).
-//
-// PRE-ENREGISTREMENT :
-//   (s1) grille 4 x 2 sur 400 x 200, marges 10, ecart 0, zone utile pleine :
-//        8 rectangles ; le 6e (colonne 1, ligne 1) est (10 + 95, 10 + 90, 95, 90) ; le 3e et le 5e
-//        distinguent colonne et ligne
-//   (s2) zone utile {x 0.5, y 0, l 0.5, h 0.5} : le rectangle est la moitie
-//        haut-droite de la case
-//   (s3) noms : Find("Burger") rend le rectangle de l'indice 0, un nom inconnu rend
-//        nullptr, un nom absent s'appelle case_<n>
-//   (s4) detection sur image synthetique : 3 carres noirs sur fond blanc, deux
-//        sur la premiere ligne et un sur la seconde : 3 rectangles exacts, ordre de lecture
-//   (s5) PLANCHES REELLES (lues depuis le dossier de Rodolf par les variables
-//        NK_PLANCHE_1 et NK_PLANCHE_2 ; jamais copiees, ignorees si absentes) :
-//        planche 1 en grille 4 x 4 : 16 rectangles, aucun ne touche la case a
-//        cocher (x < 0.30 de la case) ni l'etiquette (y > 0.80) ;
-//        planche 2 en detection : 72 rectangles (6 x 12)
-//   (s6) EXTRACT (07/11) : image 40 x 40 blanche, un carre rouge 10 x 10 en (10, 10) dont le centre est BLANC (un blanc
-//   interieur : il ne doit pas
-//        devenir transparent), une case unique = toute l'image : la sous-image fait 12 x 12 (le carre + 1 pixel de
-//        marge), le pixel de marge est transparent (alpha 0), le coin du carre opaque, le blanc interieur OPAQUE ; un
-//        indice hors planche rend faux
-// Contre-epreuve : dans Extract retirer le recadrage (out = sub) -> (s6) rouge ; dans BuildGrid inverser `+ c * (l +
-// g.ecartX)` en `+ r * ...`
-// -> (s1) rouge ; dans BuildAuto ignorer la bande (zoneBande = image entiere) ->
-// (s4) rouge.
-// =============================================================================
+/**
+ * @file test_sprite_sheet.cpp
+ * @brief banc de NkSpriteSheet (grille, detection, noms).
+ * @details PRE-ENREGISTREMENT :
+ *            (s1) grille 4 x 2 sur 400 x 200, marges 10, ecart 0, zone utile pleine :
+ *                 8 rectangles ; le 6e (colonne 1, ligne 1) est (10 + 95, 10 + 90, 95, 90) ; le 3e et le 5e
+ *                 distinguent colonne et ligne
+ *            (s2) zone utile {x 0.5, y 0, l 0.5, h 0.5} : le rectangle est la moitie
+ *                 haut-droite de la case
+ *            (s3) noms : Find("Burger") rend le rectangle de l'indice 0, un nom inconnu rend
+ *                 nullptr, un nom absent s'appelle case_<n>
+ *            (s4) detection sur image synthetique : 3 carres noirs sur fond blanc, deux
+ *                 sur la premiere ligne et un sur la seconde : 3 rectangles exacts, ordre de lecture
+ *            (s5) PLANCHES REELLES (lues depuis le dossier de Rodolf par les variables
+ *                 NK_PLANCHE_1 et NK_PLANCHE_2 ; jamais copiees, ignorees si absentes) :
+ *                 planche 1 en grille 4 x 4 : 16 rectangles, aucun ne touche la case a
+ *                 cocher (x < 0.30 de la case) ni l'etiquette (y > 0.80) ;
+ *                 planche 2 en detection : 72 rectangles (6 x 12)
+ *            (s6) EXTRACT (07/11) : image 40 x 40 blanche, un carre rouge 10 x 10 en (10, 10) dont le centre est BLANC (un blanc
+ *            interieur : il ne doit pas
+ *                 devenir transparent), une case unique = toute l'image : la sous-image fait 12 x 12 (le carre + 1 pixel de
+ *                 marge), le pixel de marge est transparent (alpha 0), le coin du carre opaque, le blanc interieur OPAQUE ; un
+ *                 indice hors planche rend faux
+ *          Contre-epreuve : dans Extract retirer le recadrage (out = sub) -> (s6) rouge ; dans BuildGrid inverser `+ c * (l +
+ *          g.ecartX)` en `+ r * ...`
+ *          -> (s1) rouge ; dans BuildAuto ignorer la bande (zoneBande = image entiere) ->
+ *          (s4) rouge.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

@@ -1,20 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkX11Clean.h
-// =============================================================================
-// Description :
-//   Retire les macros X11 qui collisionnent avec du C++ ordinaire.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-//
-// X11 définit des macros aux noms courants (None, Bool, Status, Success...) qui remplacent le texte des
-// énumérations qui suivent. Inclure ce fichier APRÈS X11, dans les fichiers mêlés au code moteur ; les
-// constantes d'événements (KeyPress, Expose...) restent. Le pourquoi complet : manuel de NKPlatform, et
-// Docs/archives/NKPlatform/exemples_des_entetes.md (section NkX11Clean.h).
-//
+/**
+ * @file NkX11Clean.h
+ * @brief Retire les macros X11 qui collisionnent avec du C++ ordinaire.
+ * @details X11 définit des macros aux noms courants (None, Bool, Status, Success...) qui remplacent le texte des
+ *          énumérations qui suivent. Inclure ce fichier APRÈS X11, dans les fichiers mêlés au code moteur ; les
+ *          constantes d'événements (KeyPress, Expose...) restent. Le pourquoi complet : manuel de NKPlatform, et
+ *          Docs/archives/NKPlatform/exemples_des_entetes.md (section NkX11Clean.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_PLATFORM_NKX11CLEAN_H__

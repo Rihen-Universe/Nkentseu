@@ -1,16 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkMetalContext.h
+ * @brief Le contexte graphique Metal (macOS et iOS) et ses objets natifs.
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKMETALCONTEXT_H__
 #define __NKENTSEU_NKCANVAS_NKMETALCONTEXT_H__
-/**
- * @file NkMetalContext.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le contexte graphique Metal (macOS et iOS) et ses objets natifs.
- * @ingroup CanvasModule
- */
 // =============================================================================
 // NkMetalContext.h + NkMetalContext.mm
 // Metal (macOS/iOS) — production ready

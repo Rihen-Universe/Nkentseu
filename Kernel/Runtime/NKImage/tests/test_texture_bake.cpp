@@ -1,23 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_texture_bake.cpp — banc du FORMAT D'ACTIF texture (.nktex)
-//
-// Deux choses dans ce fichier, et dans cet ordre :
-//
-//   ETAPE 0 — LA MESURE. Ce que coute AUJOURD'HUI le decodage PNG/JPEG au
-//   chargement d'un jeu de textures reel du depot. C'est ce chiffre — et lui
-//   seul — qui justifie ou non le format d'actif.
-//
-//   ETAPE 1 — LES TEMOINS DU FORMAT. Aller-retour au bit pres, mipmaps
-//   verifiees comme des reductions 2x, additivite (un champ inconnu se relit et
-//   se reemet intact), refus dit sur un en-tete tronque, et le GAIN chiffre.
-//
-// Regle du depot : un instrument neuf se calibre par un CONTROLE POSITIF avant
-// qu'on croie son chiffre. Le chronometre est donc verifie contre une duree
-// connue (sommeil) ET contre une duree nulle, avant toute mesure de decodage.
-// =============================================================================
+/**
+ * @file test_texture_bake.cpp
+ * @brief banc du FORMAT D'ACTIF texture (.nktex)
+ * @details Deux choses dans ce fichier, et dans cet ordre :
+ *
+ *            ETAPE 0 — LA MESURE. Ce que coute AUJOURD'HUI le decodage PNG/JPEG au
+ *            chargement d'un jeu de textures reel du depot. C'est ce chiffre — et lui
+ *            seul — qui justifie ou non le format d'actif.
+ *
+ *            ETAPE 1 — LES TEMOINS DU FORMAT. Aller-retour au bit pres, mipmaps
+ *            verifiees comme des reductions 2x, additivite (un champ inconnu se relit et
+ *            se reemet intact), refus dit sur un en-tete tronque, et le GAIN chiffre.
+ *
+ *          Regle du depot : un instrument neuf se calibre par un CONTROLE POSITIF avant
+ *          qu'on croie son chiffre. Le chronometre est donc verifie contre une duree
+ *          connue (sommeil) ET contre une duree nulle, avant toute mesure de decodage.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKImage/NKImage.h"
 #include "NKImage/Core/NkTextureOven.h"
 #include "NKSerialization/Asset/NkTextureAssetFormat.h"

@@ -1,24 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
- * @File    NkICOCodec.cpp
- * @Brief   Codec ICO/CUR — lecture seule, sélectionne la plus grande image.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- *
- * @Fixes vs version précédente
- *  1. Le fake BMP header calculait pixelOffset = 14+40 (supposant toujours
- *     un BITMAPINFOHEADER de 40 octets). Mais le DIB embed dans un ICO commence
- *     par un uint32 dibSize qu'on lit dynamiquement maintenant.
- *  2. Dans un ICO DIB, la hauteur est doublée (image + masque AND) : la moitié
- *     supérieure est le masque XOR (pixels) et la moitié inférieure le masque AND
- *     (transparence). On force height/2 dans le fake header pour ne lire que
- *     les pixels utiles.
- *  3. Les pixels ICO DIB ont leur canal alpha dans le masque AND. Si tous les
- *     alpha sont 0 après décodage BMP on applique le masque AND 1bpp.
- *  4. Sanité : vérification que bestOffset + bestSize ne dépasse pas `size`.
+ * @file NkICOCodec.cpp
+ * @brief Codec ICO/CUR — lecture seule, sélectionne la plus grande image.
+ * @fixes vs version précédente
+ *        1. Le fake BMP header calculait pixelOffset = 14+40 (supposant toujours
+ *           un BITMAPINFOHEADER de 40 octets). Mais le DIB embed dans un ICO commence
+ *           par un uint32 dibSize qu'on lit dynamiquement maintenant.
+ *        2. Dans un ICO DIB, la hauteur est doublée (image + masque AND) : la moitié
+ *           supérieure est le masque XOR (pixels) et la moitié inférieure le masque AND
+ *           (transparence). On force height/2 dans le fake header pour ne lire que
+ *           les pixels utiles.
+ *        3. Les pixels ICO DIB ont leur canal alpha dans le masque AND. Si tous les
+ *           alpha sont 0 après décodage BMP on applique le masque AND 1bpp.
+ *        4. Sanité : vérification que bestOffset + bestSize ne dépasse pas `size`.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #include "NKImage/Codecs/ICO/NkICOCodec.h"
 #include "NKImage/Codecs/BMP/NkBMPCodec.h"
 #include "NKImage/Codecs/PNG/NkPNGCodec.h"

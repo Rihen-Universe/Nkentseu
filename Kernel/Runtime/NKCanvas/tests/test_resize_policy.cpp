@@ -1,26 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_resize_policy.cpp
-//
-// Que devient l'image quand la fenetre change de taille ? Avant le 2026-09-05,
-// NKCanvas repondait DEUX choses selon un critere que personne ne pouvait
-// deviner : la vue par defaut suivait la fenetre, donc on voyait plus de monde ;
-// une vue posee par SetView restait intacte, donc la meme scene se retrouvait
-// etiree. Aucun des deux comportements n'etait annonce, et rien ne posait de
-// bandes noires.
-//
-// Pire, « suis-je sur la vue par defaut ? » se decidait en comparant les champs
-// en EGALITE FLOTTANTE EXACTE. Deux pieges silencieux en decoulaient :
-//   - SetView(GetDefaultView()), geste parfaitement raisonnable, n'etait pas vu
-//     comme une vue custom ;
-//   - une camera valant par hasard la vue par defaut, ce qui arrive tout le
-//     temps au demarrage, se faisait confisquer au premier redimensionnement.
-//
-// Ces tests fixent le contrat des six politiques, et celui du drapeau.
-// Ils sont purement geometriques : aucun contexte graphique n'est necessaire.
-// =============================================================================
+/**
+ * @file test_resize_policy.cpp
+ * @brief Que devient l'image quand la fenetre change de taille ? Avant le 2026-09-05,
+ *        NKCanvas repondait DEUX choses selon un critere que personne ne pouvait
+ *        deviner : la vue par defaut suivait la fenetre, donc on voyait plus de monde ;
+ *        une vue posee par SetView restait intacte, donc la meme scene se retrouvait
+ *        etiree. Aucun des deux comportements n'etait annonce, et rien ne posait de
+ *        bandes noires.
+ * @details Pire, « suis-je sur la vue par defaut ? » se decidait en comparant les champs
+ *          en EGALITE FLOTTANTE EXACTE. Deux pieges silencieux en decoulaient :
+ *            - SetView(GetDefaultView()), geste parfaitement raisonnable, n'etait pas vu
+ *              comme une vue custom ;
+ *            - une camera valant par hasard la vue par defaut, ce qui arrive tout le
+ *              temps au demarrage, se faisait confisquer au premier redimensionnement.
+ *
+ *          Ces tests fixent le contrat des six politiques, et celui du drapeau.
+ *          Ils sont purement geometriques : aucun contexte graphique n'est necessaire.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

@@ -1,23 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_uniqueptr_conversion.cpp
-// =============================================================================
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
-// Description :
-// NkUniquePtr<Derivee> se convertit en NkUniquePtr<Base> par deplacement
-// (construction et affectation), comme std::unique_ptr. Cause : l'erreur de
-// compilation du 02/11 (un conteneur de NkUniquePtr<Base> recevant un Derivee).
-//
-// PRE-ENREGISTREMENT :
-//   (c1) construction : la source devient vide, la destruction a lieu UNE fois
-//   (c2) affectation : l'ancien contenu de la cible est detruit, la source vide
-//   (c3) la conversion n'existe que si Base est une base de Derivee
-// Contre-epreuve : retirer les deux gabarits de conversion de NkUniquePtr ->
-// ce fichier ne compile plus ; mettre un double Delete -> (c1) donne 2.
-// =============================================================================
+/**
+ * @file test_uniqueptr_conversion.cpp
+ * @brief NkUniquePtr<Derivee> se convertit en NkUniquePtr<Base> par deplacement
+ *        (construction et affectation), comme std::unique_ptr. Cause : l'erreur de
+ *        compilation du 02/11 (un conteneur de NkUniquePtr<Base> recevant un Derivee).
+ * @details PRE-ENREGISTREMENT :
+ *            (c1) construction : la source devient vide, la destruction a lieu UNE fois
+ *            (c2) affectation : l'ancien contenu de la cible est detruit, la source vide
+ *            (c3) la conversion n'existe que si Base est une base de Derivee
+ *          Contre-epreuve : retirer les deux gabarits de conversion de NkUniquePtr ->
+ *          ce fichier ne compile plus ; mettre un double Delete -> (c1) donne 2.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

@@ -1,79 +1,76 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkMaterial.h
+ * @brief Un matériau 2D : nuanceur, mode de mélange, texture principale et valeurs d'uniformes.
+ * @details Materiau 2D : shader + parametres preconfigures (style Godot)
+ *
+ *          Pourquoi ?
+ *            NkShader expose une API GPU brute (compile + set uniformes). Un material
+ *            encapsule un usage concret : « ce shader avec ces parametres pour ce
+ *            genre d'effet ». Permet de cree des bibliotheques d'effets reutilisables :
+ *
+ *              - **Toon 2D** : sprite avec quantization de couleur (3-5 niveaux),
+ *                outline detection par sobel, ramp via texture LUT.
+ *              - **Lumiere 2D** : circular lighting / spot avec attenuation distance.
+ *              - **Feu** : noise UV + gradient + glow additif (blend NK_BlendMode_Add).
+ *              - **Eau** : ripple/wave UV (sin(uv.x + t) sur amplitude reglable).
+ *              - **Distortion** : heat-haze, refraction sample-back.
+ *              - **Color grading** : LUT 1D/3D pour cinematique.
+ *              - **Particles glow** : additive blend + radial gradient.
+ *
+ *            L'app instancie le material une fois (chargement + compile + uniforms
+ *            defauts), puis l'attache aux draws via target.Draw(drawable, material.States()).
+ *
+ *          MODELE
+ *            - 1 NkShader (compile a partir de sources que l'app fournit ou que la
+ *              bibliotheque NkMaterial::* fournit en preset).
+ *            - N uniformes (nom string + valeur). Ecriture differee : on les stocke
+ *              dans un side-buffer, l'app appelle Apply() pour les uploader sur le
+ *              shader avant un draw. Ou on appelle Apply() implicite quand le material
+ *              est utilise via target.Draw(drawable, mat.States()).
+ *            - Etats par defaut : blendMode, texture courante.
+ *
+ *          USAGE
+ *            // ── Setup (au chargement de la scene) ──
+ *            NkShader fireShader;
+ *            fireShader.SetSourceGLSL(kFire_VS, kFire_FS);   // fournis par le preset
+ *            fireShader.Compile(*target.GetRenderer());
+ *
+ *            NkMaterial fireMat;
+ *            fireMat.SetShader(&fireShader);
+ *            fireMat.SetBlendMode(NkBlendMode::NK_BlendMode_Add);
+ *            fireMat.SetTexture("uNoise", &noiseTex);
+ *            fireMat.SetVec3("uColorHot",  1.0f, 0.7f, 0.2f);
+ *            fireMat.SetVec3("uColorCool", 1.0f, 0.0f, 0.0f);
+ *
+ *            // ── Frame loop ──
+ *            fireMat.SetFloat("uTime", time);
+ *            target.Draw(flameSprite, fireMat.States());
+ *
+ *          PHILOSOPHIE
+ *            NkMaterial est un *value object* qui *contient* les valeurs d'uniformes
+ *            et *reference* un shader externe. La duree de vie du shader doit etre >=
+ *            celle du material. Plusieurs materials peuvent partager un meme shader
+ *            (variants : feu rouge vs bleu — meme shader, params differents).
+ *
+ *          LIMITES (premiere passe)
+ *            - Pas de hot-reload : si tu modifies le source shader, tu dois recompiler
+ *              manuellement (NkShader::Compile a nouveau).
+ *            - Pas de uniform buffer : chaque uniform est setke par appel GL/DX
+ *              individuel via NkShader. Sur un nombre eleve d'uniformes / draws,
+ *              considerer un Uniform Buffer Object explicite (future v2).
+ *            - L'application des uniforms est faite lazyement quand States() est
+ *              appele (cf Apply()). Si plusieurs materials avec le meme shader sont
+ *              utilises sur la meme frame, le dernier Apply gagne (les uniforms sont
+ *              des etats GPU globaux par programme).
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKMATERIAL_H__
 #define __NKENTSEU_NKCANVAS_NKMATERIAL_H__
-/**
- * @file NkMaterial.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Un matériau 2D : nuanceur, mode de mélange, texture principale et valeurs d'uniformes.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkMaterial.h — Materiau 2D : shader + parametres preconfigures (style Godot)
-//
-// Pourquoi ?
-//   NkShader expose une API GPU brute (compile + set uniformes). Un material
-//   encapsule un usage concret : « ce shader avec ces parametres pour ce
-//   genre d'effet ». Permet de cree des bibliotheques d'effets reutilisables :
-//
-//     - **Toon 2D** : sprite avec quantization de couleur (3-5 niveaux),
-//       outline detection par sobel, ramp via texture LUT.
-//     - **Lumiere 2D** : circular lighting / spot avec attenuation distance.
-//     - **Feu** : noise UV + gradient + glow additif (blend NK_BlendMode_Add).
-//     - **Eau** : ripple/wave UV (sin(uv.x + t) sur amplitude reglable).
-//     - **Distortion** : heat-haze, refraction sample-back.
-//     - **Color grading** : LUT 1D/3D pour cinematique.
-//     - **Particles glow** : additive blend + radial gradient.
-//
-//   L'app instancie le material une fois (chargement + compile + uniforms
-//   defauts), puis l'attache aux draws via target.Draw(drawable, material.States()).
-//
-// MODELE
-//   - 1 NkShader (compile a partir de sources que l'app fournit ou que la
-//     bibliotheque NkMaterial::* fournit en preset).
-//   - N uniformes (nom string + valeur). Ecriture differee : on les stocke
-//     dans un side-buffer, l'app appelle Apply() pour les uploader sur le
-//     shader avant un draw. Ou on appelle Apply() implicite quand le material
-//     est utilise via target.Draw(drawable, mat.States()).
-//   - Etats par defaut : blendMode, texture courante.
-//
-// USAGE
-//   // ── Setup (au chargement de la scene) ──
-//   NkShader fireShader;
-//   fireShader.SetSourceGLSL(kFire_VS, kFire_FS);   // fournis par le preset
-//   fireShader.Compile(*target.GetRenderer());
-//
-//   NkMaterial fireMat;
-//   fireMat.SetShader(&fireShader);
-//   fireMat.SetBlendMode(NkBlendMode::NK_BlendMode_Add);
-//   fireMat.SetTexture("uNoise", &noiseTex);
-//   fireMat.SetVec3("uColorHot",  1.0f, 0.7f, 0.2f);
-//   fireMat.SetVec3("uColorCool", 1.0f, 0.0f, 0.0f);
-//
-//   // ── Frame loop ──
-//   fireMat.SetFloat("uTime", time);
-//   target.Draw(flameSprite, fireMat.States());
-//
-// PHILOSOPHIE
-//   NkMaterial est un *value object* qui *contient* les valeurs d'uniformes
-//   et *reference* un shader externe. La duree de vie du shader doit etre >=
-//   celle du material. Plusieurs materials peuvent partager un meme shader
-//   (variants : feu rouge vs bleu — meme shader, params differents).
-//
-// LIMITES (premiere passe)
-//   - Pas de hot-reload : si tu modifies le source shader, tu dois recompiler
-//     manuellement (NkShader::Compile a nouveau).
-//   - Pas de uniform buffer : chaque uniform est setke par appel GL/DX
-//     individuel via NkShader. Sur un nombre eleve d'uniformes / draws,
-//     considerer un Uniform Buffer Object explicite (future v2).
-//   - L'application des uniforms est faite lazyement quand States() est
-//     appele (cf Apply()). Si plusieurs materials avec le meme shader sont
-//     utilises sur la meme frame, le dernier Apply gagne (les uniforms sont
-//     des etats GPU globaux par programme).
-// =============================================================================
 
 #include "NKCanvas/Renderer/Core/NkRenderStates.h"
 #include "NKCanvas/Renderer/Resources/NkShader.h"

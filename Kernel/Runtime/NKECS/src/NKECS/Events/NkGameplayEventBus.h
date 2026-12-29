@@ -1,34 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkGameplayEventBus.h
-// =============================================================================
-// Description :
-//   NkGameplayEventBus : le système d'événements gameplay de l'ECS.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-#pragma once
-// =============================================================================
-// Events/NkGameplayEventBus.h — v2 (STL-free public surface)
-// =============================================================================
 /**
  * @file NkGameplayEventBus.h
  * @brief Définition de NkGameplayEventBus : système d'événements gameplay pour l'ECS.
  *
- * Un canal typé par type d'événement (NkEventChannel<T>) ; émission tout de suite (Emit) ou en file (Queue,
- * vidée par Drain) ; abonnés typés (Subscribe<T>) ou sans gabarit (SubscribeRaw, pour les scripts). Le bus
- * rend son verrou avant d'appeler les abonnés ; un abonné typé est appelé sous le verrou de SON canal.
+ *        Un canal typé par type d'événement (NkEventChannel<T>) ; émission tout de suite (Emit) ou en file (Queue,
+ *        vidée par Drain) ; abonnés typés (Subscribe<T>) ou sans gabarit (SubscribeRaw, pour les scripts). Le bus
+ *        rend son verrou avant d'appeler les abonnés ; un abonné typé est appelé sous le verrou de SON canal.
+ * @details v2 (STL-free public surface)
  * @ingroup ECSWorld
  * @note Exemple compilé : Docs/exemples/Runtime/NKECS/evenements.cpp. Exemples et ancien texte non compilés :
  *       Docs/exemples/Runtime/NKECS/a_compiler/NkGameplayEventBus.md
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @version 2.0
- * @date 2026
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 #include "NKECS/NkECSDefines.h"
 #include "NKECS/Core/NkTypeRegistry.h"

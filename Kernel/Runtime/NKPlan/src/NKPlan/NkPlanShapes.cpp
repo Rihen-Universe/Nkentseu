@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKPlan/NkPlanShapes.cpp — la géométrie des formes (version 3) et la volée des escaliers droits (voir l'en-tête).
-// =============================================================================
+/**
+ * @file NkPlanShapes.cpp
+ * @brief la géométrie des formes (version 3) et la volée des escaliers droits (voir l'en-tête).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlan/NkPlanShapes.h"
 #include "NKMath/NkFunctions.h"
 

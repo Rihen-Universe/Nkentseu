@@ -1,60 +1,55 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkEventState.h
+ * @brief État global consolidé du système d'événements et des entrées au sein du
+ * @details moteur NkEntseu. Ce fichier centralise deux catégories de fonctionnalités :
+ *
+ *            1. ÉTATS SÉMANTIQUES (classes légères) :
+ *               Petites structures décrivant l'état qualitatif d'un composant particulier :
+ *                 - NkWindowState    : Cycle de vie d'une fenêtre
+ *                 - NkRegionState    : Survol curseur / contact dans une zone
+ *                 - NkConnectionState : Connexion d'un périphérique
+ *                 - NkResizeState    : Nature d'un redimensionnement
+ *                 - NkAxisState      : État qualitatif d'un axe analogique
+ *                 - NkAxisDirection  : Direction sémantique d'un contrôle multi-axe
+ *                 - NkStatusState    : Disponibilité générique d'une ressource
+ *                 - NkDraggedState   : Phase d'une opération de drag & drop
+ *                 - NkFocusState     : État du focus clavier d'une fenêtre
+ *
+ *            2. SNAPSHOTS D'ENTRÉE (structs de polling) :
+ *               Structures de snapshot mis à jour en temps réel par EventSystem :
+ *                 - NkKeyboardInputState : Touches pressées, modificateurs, dernière touche
+ *                 - NkMouseInputState    : Position, boutons, capture, survol
+ *                 - NkTouchInputState    : Contacts tactiles actifs, centroïde
+ *                 - NkGamepadInputState  : État d'une manette individuelle (boutons/axes)
+ *                 - NkGamepadSetState    : Ensemble des slots de manettes (0..N-1)
+ *                 - NkEventState         : Agrégat global de tous les snapshots ci-dessus
+ *
+ *               Ces snapshots sont mis à jour par EventSystem en réponse aux événements
+ *               et peuvent être lus à tout moment par le code applicatif sans créer de
+ *               couplage avec la boucle d'événements (pattern "polling sans callback").
+ *
+ *          Dépendances :
+ *            - NkKeyboardEvent.h : NkKey, NkScancode, NkModifierState
+ *            - NkMouseEvent.h    : NkMouseButton, NkButtonState, NkMouseButtons
+ *            - NkTouchEvent.h    : NkTouchPoint, NK_MAX_TOUCH_POINTS
+ *            - NkGamepadEvent.h  : NkGamepadButton, NkGamepadAxis, NkGamepadInfo
+ *            - NKMemory/NkUtils.h : memory::NkMemSet pour les réinitialisations
+ *
+ *          Thread-safety :
+ *            - Non thread-safe par défaut. Synchronisation externe requise si accès
+ *              concurrent depuis plusieurs threads.
+ *            - Lecture seule recommandée depuis le code applicatif.
+ *            - Écriture réservée à EventSystem ou aux backends d'entrée.
+ *
+ *          Version : 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #ifndef NKENTSEU_EVENT_NKEVENTSTATE_H
 #define NKENTSEU_EVENT_NKEVENTSTATE_H
 
 #pragma once
-
-// =============================================================================
-// Fichier : NkEventState.h
-// =============================================================================
-// Description :
-//   État global consolidé du système d'événements et des entrées au sein du
-//   moteur NkEntseu. Ce fichier centralise deux catégories de fonctionnalités :
-//
-//   1. ÉTATS SÉMANTIQUES (classes légères) :
-//      Petites structures décrivant l'état qualitatif d'un composant particulier :
-//        - NkWindowState    : Cycle de vie d'une fenêtre
-//        - NkRegionState    : Survol curseur / contact dans une zone
-//        - NkConnectionState : Connexion d'un périphérique
-//        - NkResizeState    : Nature d'un redimensionnement
-//        - NkAxisState      : État qualitatif d'un axe analogique
-//        - NkAxisDirection  : Direction sémantique d'un contrôle multi-axe
-//        - NkStatusState    : Disponibilité générique d'une ressource
-//        - NkDraggedState   : Phase d'une opération de drag & drop
-//        - NkFocusState     : État du focus clavier d'une fenêtre
-//
-//   2. SNAPSHOTS D'ENTRÉE (structs de polling) :
-//      Structures de snapshot mis à jour en temps réel par EventSystem :
-//        - NkKeyboardInputState : Touches pressées, modificateurs, dernière touche
-//        - NkMouseInputState    : Position, boutons, capture, survol
-//        - NkTouchInputState    : Contacts tactiles actifs, centroïde
-//        - NkGamepadInputState  : État d'une manette individuelle (boutons/axes)
-//        - NkGamepadSetState    : Ensemble des slots de manettes (0..N-1)
-//        - NkEventState         : Agrégat global de tous les snapshots ci-dessus
-//
-//      Ces snapshots sont mis à jour par EventSystem en réponse aux événements
-//      et peuvent être lus à tout moment par le code applicatif sans créer de
-//      couplage avec la boucle d'événements (pattern "polling sans callback").
-//
-// Dépendances :
-//   - NkKeyboardEvent.h : NkKey, NkScancode, NkModifierState
-//   - NkMouseEvent.h    : NkMouseButton, NkButtonState, NkMouseButtons
-//   - NkTouchEvent.h    : NkTouchPoint, NK_MAX_TOUCH_POINTS
-//   - NkGamepadEvent.h  : NkGamepadButton, NkGamepadAxis, NkGamepadInfo
-//   - NKMemory/NkUtils.h : memory::NkMemSet pour les réinitialisations
-//
-// Thread-safety :
-//   - Non thread-safe par défaut. Synchronisation externe requise si accès
-//     concurrent depuis plusieurs threads.
-//   - Lecture seule recommandée depuis le code applicatif.
-//   - Écriture réservée à EventSystem ou aux backends d'entrée.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Version : 1.0.0
-// Date : 2026
-// =============================================================================
 
 #include "NkKeyboardEvent.h"
 #include "NkMouseEvent.h"

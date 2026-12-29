@@ -1,9 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkShader.cpp — Implementation user-facing (delegue au dispatch backend).
-// =============================================================================
+/**
+ * @file NkShader.cpp
+ * @brief Implementation user-facing (delegue au dispatch backend).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkShader.h"
 #include "NkShaderBackend.h"

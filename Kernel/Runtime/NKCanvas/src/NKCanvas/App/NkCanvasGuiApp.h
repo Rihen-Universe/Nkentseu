@@ -1,61 +1,56 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkCanvasGuiApp.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La coquille NkCanvasApp avec l'interface NKGui, en en-tête seul (pour ne pas imposer NKGui aux dépendants de
  *        NKCanvas).
+ * @details A QUOI SERT CE FICHIER
+ *            NkCanvasApp donne la fenetre, la boucle et le cycle de vie. Il ne donne
+ *            AUCUN moyen de dessiner un rectangle arrondi ou une ligne de texte. Ce
+ *            fichier ajoute cet etage : contexte NKGui, backend, trois polices, et la
+ *            liste d'affichage prete a l'emploi a chaque trame.
+ *
+ *          ⚠️ POURQUOI IL N'A PAS DE .cpp — CE N'EST PAS UN OUBLI
+ *            Un `.cpp` dans NKCanvas force TOUS ses dependants a compiler et lier ce
+ *            qu'il inclut. Si cet etage avait un `.cpp`, les quatorze dependants de
+ *            NKCanvas lieraient NKGui, y compris ceux qui n'en veulent pas.
+ *            C'est EXACTEMENT le mecanisme qui a fait que NKCanvas liait NKUI — module
+ *            deprecie — pendant des mois : `NkUICanvasBackend.cpp` existait, et sa seule
+ *            existence suffisait. `NkGuiCanvasBackend.h`, lui, n'a jamais eu de `.cpp`,
+ *            et c'est la seule raison pour laquelle NKGui n'a jamais ete impose.
+ *            NE PAS AJOUTER DE .cpp ICI.
+ *
+ *          CE QU'IL REGLE ET QU'ON OUBLIE TOUJOURS
+ *            1. UN texId DISTINCT PAR POLICE. Toute NkGuiFont porte le meme identifiant
+ *               par defaut : deux polices qui le gardent partagent le meme atlas cote
+ *               backend et s'ecrasent. Piege paye dans Mou, puis dans Gemcrush. Ici il
+ *               est impossible de l'oublier.
+ *            2. LA TAILLE DE POLICE SUIT L'ECRAN, et se RECHARGE a la rotation : un
+ *               atlas construit pour 14 px reste flou affiche a 28 px.
+ *            3. LES AIDES DE TEXTE — la vraie dette. `NkGuiDrawList::AddText` ne sait
+ *               ecrire qu'a la LIGNE DE BASE : ni centrer, ni caler a droite, ni
+ *               mesurer une hauteur de ligne. C'est ce manque qui force chaque
+ *               application a reecrire les memes quinze lignes.
+ *               Mesure : TROIS copies dans le depot avant ce fichier —
+ *                 Labo/Mou/src/Mou/UI/MouDraw.h
+ *                 Labo/Nkoung/...
+ *                 Applications/Gemcrush/src/Gemcrush/Ui/NkGemHud.cpp  (dette datee du
+ *                   2026-08-27, qui nommait deja NKGui comme destination)
+ *               Trois jeux de plus en auraient fait six. Elles vivent ici desormais.
+ *
+ *            📌 LEUR PLACE DEFINITIVE RESTE NKGUI, pas NKCanvas : une application qui
+ *            utilise NKGui SANS NKCanvas (NKCode, NKCraft) ne les voit toujours pas.
+ *            Le jour ou quelqu'un ouvre NKGui pour autre chose, elles descendent d'un
+ *            etage sous le nom NkGuiDrawText.h et cet en-tete les re-exporte. Tant que
+ *            ce n'est pas fait, ce fichier evite au moins que le compte monte.
+ *
+ *          OU AJOUTER LA PROCHAINE CHOSE
+ *            - une aide de dessin utile a TOUTE application  -> ici
+ *            - une aide propre a un jeu                      -> chez le jeu
+ *            - une primitive qui manque a NkGuiDrawList      -> dans NKGui, pas ici
  * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkCanvasGuiApp.h — coquille NKCanvas + interface NKGui, EN-TETE SEUL
-//
-// A QUOI SERT CE FICHIER
-//   NkCanvasApp donne la fenetre, la boucle et le cycle de vie. Il ne donne
-//   AUCUN moyen de dessiner un rectangle arrondi ou une ligne de texte. Ce
-//   fichier ajoute cet etage : contexte NKGui, backend, trois polices, et la
-//   liste d'affichage prete a l'emploi a chaque trame.
-//
-// ⚠️ POURQUOI IL N'A PAS DE .cpp — CE N'EST PAS UN OUBLI
-//   Un `.cpp` dans NKCanvas force TOUS ses dependants a compiler et lier ce
-//   qu'il inclut. Si cet etage avait un `.cpp`, les quatorze dependants de
-//   NKCanvas lieraient NKGui, y compris ceux qui n'en veulent pas.
-//   C'est EXACTEMENT le mecanisme qui a fait que NKCanvas liait NKUI — module
-//   deprecie — pendant des mois : `NkUICanvasBackend.cpp` existait, et sa seule
-//   existence suffisait. `NkGuiCanvasBackend.h`, lui, n'a jamais eu de `.cpp`,
-//   et c'est la seule raison pour laquelle NKGui n'a jamais ete impose.
-//   NE PAS AJOUTER DE .cpp ICI.
-//
-// CE QU'IL REGLE ET QU'ON OUBLIE TOUJOURS
-//   1. UN texId DISTINCT PAR POLICE. Toute NkGuiFont porte le meme identifiant
-//      par defaut : deux polices qui le gardent partagent le meme atlas cote
-//      backend et s'ecrasent. Piege paye dans Mou, puis dans Gemcrush. Ici il
-//      est impossible de l'oublier.
-//   2. LA TAILLE DE POLICE SUIT L'ECRAN, et se RECHARGE a la rotation : un
-//      atlas construit pour 14 px reste flou affiche a 28 px.
-//   3. LES AIDES DE TEXTE — la vraie dette. `NkGuiDrawList::AddText` ne sait
-//      ecrire qu'a la LIGNE DE BASE : ni centrer, ni caler a droite, ni
-//      mesurer une hauteur de ligne. C'est ce manque qui force chaque
-//      application a reecrire les memes quinze lignes.
-//      Mesure : TROIS copies dans le depot avant ce fichier —
-//        Labo/Mou/src/Mou/UI/MouDraw.h
-//        Labo/Nkoung/...
-//        Applications/Gemcrush/src/Gemcrush/Ui/NkGemHud.cpp  (dette datee du
-//          2026-08-27, qui nommait deja NKGui comme destination)
-//      Trois jeux de plus en auraient fait six. Elles vivent ici desormais.
-//
-//   📌 LEUR PLACE DEFINITIVE RESTE NKGUI, pas NKCanvas : une application qui
-//   utilise NKGui SANS NKCanvas (NKCode, NKCraft) ne les voit toujours pas.
-//   Le jour ou quelqu'un ouvre NKGui pour autre chose, elles descendent d'un
-//   etage sous le nom NkGuiDrawText.h et cet en-tete les re-exporte. Tant que
-//   ce n'est pas fait, ce fichier evite au moins que le compte monte.
-//
-// OU AJOUTER LA PROCHAINE CHOSE
-//   - une aide de dessin utile a TOUTE application  -> ici
-//   - une aide propre a un jeu                      -> chez le jeu
-//   - une primitive qui manque a NkGuiDrawList      -> dans NKGui, pas ici
-// =============================================================================
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKCANVASGUIAPP_H__

@@ -1,38 +1,28 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkBits.h
-// =============================================================================
-// Description :
-//   Manipulation de bits avancée avec optimisations plateforme-spécifiques.
-//
-// Caractéristiques :
-//  - Macros NK_POPCOUNT32/64, NK_CTZ32/64, NK_CLZ32/64 avec intrinsics compiler
-//  - Macros NK_BYTESWAP16/32/64 pour changement d'endianness optimisé
-//  - Classe NkBits avec méthodes templates pour opérations bitwise génériques
-//  - Fallback software portable quand les intrinsics ne sont pas disponibles
-//  - Fonctions NextPowerOfTwo() implémentées dans NkBits.cpp
-//  - Intégration avec NkTypes.h pour types portables nk_uint32, etc.
-//  - Assertions NKENTSEU_ASSERT_MSG pour validation des paramètres critiques
-//
-// Intégration :
-//  - Utilise NKPlatform/NkCompilerDetect.h pour détection du compilateur
-//  - Utilise NKCore/NkTypes.h pour les types fondamentaux portables
-//  - Utilise NKCore/Assert/NkAssert.h pour assertions de débogage
-//  - Compatible avec <intrin.h> sur MSVC, built-ins sur GCC/Clang
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkBits.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La manipulation de bits : macros de bit, comptages, rotations et changement d'ordre des octets.
+ * @details Manipulation de bits avancée avec optimisations plateforme-spécifiques.
+ *
+ *          Caractéristiques :
+ *           - Macros NK_POPCOUNT32/64, NK_CTZ32/64, NK_CLZ32/64 avec intrinsics compiler
+ *           - Macros NK_BYTESWAP16/32/64 pour changement d'endianness optimisé
+ *           - Classe NkBits avec méthodes templates pour opérations bitwise génériques
+ *           - Fallback software portable quand les intrinsics ne sont pas disponibles
+ *           - Fonctions NextPowerOfTwo() implémentées dans NkBits.cpp
+ *           - Intégration avec NkTypes.h pour types portables nk_uint32, etc.
+ *           - Assertions NKENTSEU_ASSERT_MSG pour validation des paramètres critiques
+ *
+ *          Intégration :
+ *           - Utilise NKPlatform/NkCompilerDetect.h pour détection du compilateur
+ *           - Utilise NKCore/NkTypes.h pour les types fondamentaux portables
+ *           - Utilise NKCore/Assert/NkAssert.h pour assertions de débogage
+ *           - Compatible avec <intrin.h> sur MSVC, built-ins sur GCC/Clang
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/bits.cpp
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/bits_complet.cpp (les fragments de a_compiler/NkBits.md)
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkBits.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -907,8 +897,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_CORE_NKBITS_H_INCLUDED
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

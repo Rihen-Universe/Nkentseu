@@ -1,10 +1,11 @@
-﻿// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkOpenGLContext.cpp â€” Production Ready
-// Loader OpenGL externe possible (NK_NO_GLAD2 recommandé pour NKCanvas).
-// =============================================================================
+﻿/**
+ * @file NkOpenGLContext.cpp
+ * @brief Production Ready
+ *        Loader OpenGL externe possible (NK_NO_GLAD2 recommandé pour NKCanvas).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkOpenGLContext.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKWindow/Core/NkWindow.h" // Adaptez selon votre include NkWindow

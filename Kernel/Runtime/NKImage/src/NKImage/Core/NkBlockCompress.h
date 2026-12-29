@@ -1,20 +1,18 @@
-#pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
- * @file    NkBlockCompress.h
- * @author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief   Compression par blocs BC1, maison : encodage, décodage fidèle au matériel, mesure de la perte.
+ * @file NkBlockCompress.h
+ * @brief Compression par blocs BC1, maison : encodage, décodage fidèle au matériel, mesure de la perte.
  * @ingroup NKImage
  *
- *  BC1 code 16 pixels dans 8 octets (8 fois moins qu'un RGBA8) : c'est ce qui rend l'actif texture plus rapide à
- *  charger qu'un PNG. Encodeur simple (boîte englobante avec retrait), pas de qualité de production ; BC1 est avec
- *  perte et sans alpha. (Une phrase ancienne disait que le four ne l'appliquait jamais tout seul : depuis le mode AUTO
- *  du 05/09/2026, il l'applique quand l'image s'y prête.)
- *
+ *          BC1 code 16 pixels dans 8 octets (8 fois moins qu'un RGBA8) : c'est ce qui rend l'actif texture plus rapide à
+ *          charger qu'un PNG. Encodeur simple (boîte englobante avec retrait), pas de qualité de production ; BC1 est avec
+ *          perte et sans alpha. (Une phrase ancienne disait que le four ne l'appliquait jamais tout seul : depuis le mode AUTO
+ *          du 05/09/2026, il l'applique quand l'image s'y prête.)
  * @note Mesures, ce que vaut cet encodeur, disposition d'un bloc : Docs/reference/fr/NKImage/NkBlockCompress.md
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 #ifndef NKENTSEU_IMAGE_CORE_NKBLOCKCOMPRESS_H
 #define NKENTSEU_IMAGE_CORE_NKBLOCKCOMPRESS_H

@@ -1,9 +1,10 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkDX12ComputeContext.cpp â€” DX12 Compute
-// =============================================================================
+﻿/**
+ * @file NkDX12ComputeContext.cpp
+ * @brief DX12 Compute
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKLogger/NkLog.h"
 

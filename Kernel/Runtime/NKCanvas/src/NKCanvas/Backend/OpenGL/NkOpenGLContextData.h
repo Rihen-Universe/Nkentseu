@@ -1,19 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkOpenGLContextData.h
+ * @brief Les objets natifs d'un contexte OpenGL, par plateforme.
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKOPENGLCONTEXTDATA_H__
 #define __NKENTSEU_NKCANVAS_NKOPENGLCONTEXTDATA_H__
-/**
- * @file NkOpenGLContextData.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les objets natifs d'un contexte OpenGL, par plateforme.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkOpenGLContextData.h — Données internes contexte OpenGL (par plateforme)
-// =============================================================================
 #include "NKCore/NkTypes.h"
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)

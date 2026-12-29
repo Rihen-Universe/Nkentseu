@@ -1,48 +1,45 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkTransformable.h
+ * @brief La base des objets 2D qu'on place, tourne et met à l'échelle (comme sf::Transformable).
+ * @details Base class fournissant position/rotation/scale/origin
+ *
+ *          Equivalent fonctionnel de sf::Transformable (SFML) avec nomenclature
+ *          Nkentseu. Toute classe drawable qui veut etre positionnable/anime herite de
+ *          NkTransformable et appelle GetTransform() pour obtenir une NkTransform a
+ *          composer avec son geometry.
+ *
+ *          MODELE
+ *            - position : translation finale dans le monde
+ *            - rotation : angle (radians) autour de `origin` (pivot)
+ *            - scale    : facteurs d'echelle autour de `origin`
+ *            - origin   : pivot local (en coords du drawable, ex. son centre pour une
+ *                         rotation autour du centre)
+ *
+ *          COMPOSITION : T = Translate(position) * Rotate(rotation) * Scale(scale) * Translate(-origin)
+ *            Applique a un point local p :
+ *              world = position + Rotate(scale * (p - origin))
+ *
+ *          CACHE
+ *            La NkTransform est recalculee uniquement quand un setter/mutator marque
+ *            l'etat sale (mDirty/mInverseDirty). Acces GetTransform() ulterieurs en
+ *            O(1) sans recalcul. Les fields sont `mutable` pour permettre const-correctness.
+ *
+ *          USAGE
+ *            class NkSprite : public NkTransformable, public NkDrawable {
+ *                void Draw(NkRenderTarget& target, NkRenderStates states) const override {
+ *                    states.transform *= GetTransform();
+ *                    target.Draw(mVertices, states);
+ *                }
+ *            };
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKTRANSFORMABLE_H__
 #define __NKENTSEU_NKCANVAS_NKTRANSFORMABLE_H__
-/**
- * @file NkTransformable.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La base des objets 2D qu'on place, tourne et met à l'échelle (comme sf::Transformable).
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkTransformable.h — Base class fournissant position/rotation/scale/origin
-//
-// Equivalent fonctionnel de sf::Transformable (SFML) avec nomenclature
-// Nkentseu. Toute classe drawable qui veut etre positionnable/anime herite de
-// NkTransformable et appelle GetTransform() pour obtenir une NkTransform a
-// composer avec son geometry.
-//
-// MODELE
-//   - position : translation finale dans le monde
-//   - rotation : angle (radians) autour de `origin` (pivot)
-//   - scale    : facteurs d'echelle autour de `origin`
-//   - origin   : pivot local (en coords du drawable, ex. son centre pour une
-//                rotation autour du centre)
-//
-// COMPOSITION : T = Translate(position) * Rotate(rotation) * Scale(scale) * Translate(-origin)
-//   Applique a un point local p :
-//     world = position + Rotate(scale * (p - origin))
-//
-// CACHE
-//   La NkTransform est recalculee uniquement quand un setter/mutator marque
-//   l'etat sale (mDirty/mInverseDirty). Acces GetTransform() ulterieurs en
-//   O(1) sans recalcul. Les fields sont `mutable` pour permettre const-correctness.
-//
-// USAGE
-//   class NkSprite : public NkTransformable, public NkDrawable {
-//       void Draw(NkRenderTarget& target, NkRenderStates states) const override {
-//           states.transform *= GetTransform();
-//           target.Draw(mVertices, states);
-//       }
-//   };
-// =============================================================================
 
 #include "NKCanvas/Renderer/Core/NkTransform.h"
 #include "NKCanvas/Renderer/Core/NkRenderer2DTypes.h" // NkVec2f

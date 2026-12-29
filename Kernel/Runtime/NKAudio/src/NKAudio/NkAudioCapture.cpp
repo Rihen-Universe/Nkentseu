@@ -1,17 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkAudioCapture.cpp
-// =============================================================================
-// Description :
-//   Implémentation (voir NkAudioCapture.h).
-//   Ring buffer SPSC lock-free (NkAtomic) + backend WASAPI capture (Windows) + Null.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkAudioCapture.cpp
+ * @brief Implémentation (voir NkAudioCapture.h).
+ *        Ring buffer SPSC lock-free (NkAtomic) + backend WASAPI capture (Windows) + Null.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAudio/NkAudioCapture.h"
 #include "NKCore/NkAtomic.h"
 #include "NKMemory/NKMemory.h"

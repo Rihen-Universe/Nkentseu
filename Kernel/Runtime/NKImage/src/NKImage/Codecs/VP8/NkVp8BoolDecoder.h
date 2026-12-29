@@ -1,39 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKImage/Codecs/VP8/NkVp8BoolDecoder.h
-// -----------------------------------------------------------------------------
-// (12/12/2026) Descendu de NKMedia/Codecs/Video/VP8 vers NKImage/Codecs/VP8 : une image
-// WebP avec pertes EST une image clé VP8, et NKMedia dépend de NKImage, pas l'inverse.
-// Les vidéos s'en servent toujours, par les en-têtes de renvoi restés dans NKMedia.
-//
-// Décodeur booléen (arithmétique binaire) VP8 — RFC 6386 §7.3 "Boolean Entropy
-// Decoder". C'est l'épine dorsale de TOUT le bitstream VP8 (en-têtes ET résidus) :
-// contrairement à la CABAC H.264 (machine à états + tables de transition par
-// contexte), le décodeur booléen VP8 est un simple codeur arithmétique binaire à
-// probabilité EXPLICITE (0..255) fournie par l'appelant à chaque appel — pas de
-// table d'état à transcrire, donc bien moins de surface pour un bug de table
-// (leçon des ×5 bugs de table du décodeur H.264, voir ROADMAP).
-//
-// Utilisé pour : tous les indicateurs d'en-tête (key_frame, dimensions,
-// segmentation, filtre de boucle, quantification…), les modes de prédiction
-// (arbres de probabilités, §8.2 GetTree), les vecteurs de mouvement, et les
-// coefficients résiduels (tokens DCT, contexte par catégorie).
-//
-// Header-only, zero-STL, namespace nkentseu::media.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
 /**
  * @file NkVp8BoolDecoder.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Décodeur booléen VP8 (RFC 6386 § 7.3), sur lequel repose toute la lecture d'un
  *        flux VP8 : en-têtes, modes, vecteurs de mouvement et coefficients.
+ * @details (12/12/2026) Descendu de NKMedia/Codecs/Video/VP8 vers NKImage/Codecs/VP8 : une image
+ *          WebP avec pertes EST une image clé VP8, et NKMedia dépend de NKImage, pas l'inverse.
+ *          Les vidéos s'en servent toujours, par les en-têtes de renvoi restés dans NKMedia.
+ *
+ *          Décodeur booléen (arithmétique binaire) VP8 — RFC 6386 §7.3 "Boolean Entropy
+ *          Decoder". C'est l'épine dorsale de TOUT le bitstream VP8 (en-têtes ET résidus) :
+ *          contrairement à la CABAC H.264 (machine à états + tables de transition par
+ *          contexte), le décodeur booléen VP8 est un simple codeur arithmétique binaire à
+ *          probabilité EXPLICITE (0..255) fournie par l'appelant à chaque appel — pas de
+ *          table d'état à transcrire, donc bien moins de surface pour un bug de table
+ *          (leçon des ×5 bugs de table du décodeur H.264, voir ROADMAP).
+ *
+ *          Utilisé pour : tous les indicateurs d'en-tête (key_frame, dimensions,
+ *          segmentation, filtre de boucle, quantification…), les modes de prédiction
+ *          (arbres de probabilités, §8.2 GetTree), les vecteurs de mouvement, et les
+ *          coefficients résiduels (tokens DCT, contexte par catégorie).
+ *
+ *          Header-only, zero-STL, namespace nkentseu::media.
  * @ingroup NKImage
  * @note Entièrement dans l'en-tête, sans bibliothèque standard.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKIMAGE_NKVP8BOOLDECODER_H__

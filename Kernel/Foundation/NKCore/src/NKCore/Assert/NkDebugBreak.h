@@ -1,36 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkDebugBreak.h
-// =============================================================================
-// Description :
-//   Macro portable pour point d'arrêt débogueur multi-plateforme.
-//
-// Caractéristiques :
-//  - Macro NKENTSEU_DEBUGBREAK() pour interruption contrôlée du débogueur
-//  - Détection automatique du compilateur (MSVC, GCC, Clang) et architecture
-//  - Implémentations spécifiques : __debugbreak(), int $0x03, __builtin_trap(), SIGTRAP
-//  - Macro conditionnelle NKENTSEU_DEBUGBREAK_IF() active uniquement en mode debug
-//  - Alias NKENTSEU_DEBUG_BREAK() pour compatibilité avec l'ancienne nomenclature
-//  - Zéro overhead en production : macros expansées en ((void)0) quand NDEBUG défini
-//
-// Intégration :
-//  - Utilise NKPlatform/NkPlatformDetect.h pour détection de l'OS cible
-//  - Utilise NKPlatform/NkCompilerDetect.h pour détection du compilateur
-//  - Utilise NKPlatform/NkArchDetect.h (indirectement) pour détection CPU
-//  - Header-only : aucune implémentation .cpp requise
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkDebugBreak.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Un point d'arrêt pour le débogueur, le même sur toutes les plateformes.
+ * @details Macro portable pour point d'arrêt débogueur multi-plateforme.
+ *
+ *          Caractéristiques :
+ *           - Macro NKENTSEU_DEBUGBREAK() pour interruption contrôlée du débogueur
+ *           - Détection automatique du compilateur (MSVC, GCC, Clang) et architecture
+ *           - Implémentations spécifiques : __debugbreak(), int $0x03, __builtin_trap(), SIGTRAP
+ *           - Macro conditionnelle NKENTSEU_DEBUGBREAK_IF() active uniquement en mode debug
+ *           - Alias NKENTSEU_DEBUG_BREAK() pour compatibilité avec l'ancienne nomenclature
+ *           - Zéro overhead en production : macros expansées en ((void)0) quand NDEBUG défini
+ *
+ *          Intégration :
+ *           - Utilise NKPlatform/NkPlatformDetect.h pour détection de l'OS cible
+ *           - Utilise NKPlatform/NkCompilerDetect.h pour détection du compilateur
+ *           - Utilise NKPlatform/NkArchDetect.h (indirectement) pour détection CPU
+ *           - Header-only : aucune implémentation .cpp requise
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/point_arret.cpp (les fragments de a_compiler/NkDebugBreak.md)
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkDebugBreak.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -270,8 +260,3 @@
 /** @} */ // End of ConditionalDebugBreakMacros
 
 #endif // NKENTSEU_CORE_NKDEBUGBREAK_H_INCLUDED
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

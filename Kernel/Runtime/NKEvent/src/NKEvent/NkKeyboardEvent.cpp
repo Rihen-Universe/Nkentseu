@@ -1,26 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkKeyboardEvent.cpp
+ * @brief Implémentation des utilitaires clavier cross-platform.
+ * @details Contenu :
+ *            - NkKeyToString, NkKeyIsModifier, NkKeyIsNumpad, NkKeyIsFunctionKey
+ *            - NkScancodeToString, NkScancodeToKey
+ *            - Conversions plateforme → USB HID : Win32, Linux, X11, macOS, Web DOM
+ *
+ *          Design :
+ *            - Tables de mapping statiques pour performance et maintenance centralisée
+ *            - Switch exhaustifs optimisés par le compilateur (table de saut)
+ *            - Fonctions noexcept pour usage dans les hot paths de l'input
+ *            - Documentation des sources de mapping (specs USB HID, Win32, evdev...)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "pch.h"
-// =============================================================================
-// NKEvent/NkKeyboardEvent.cpp
-// Implémentation des utilitaires clavier cross-platform.
-//
-// Contenu :
-//   - NkKeyToString, NkKeyIsModifier, NkKeyIsNumpad, NkKeyIsFunctionKey
-//   - NkScancodeToString, NkScancodeToKey
-//   - Conversions plateforme → USB HID : Win32, Linux, X11, macOS, Web DOM
-//
-// Design :
-//   - Tables de mapping statiques pour performance et maintenance centralisée
-//   - Switch exhaustifs optimisés par le compilateur (table de saut)
-//   - Fonctions noexcept pour usage dans les hot paths de l'input
-//   - Documentation des sources de mapping (specs USB HID, Win32, evdev...)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
 
 #include "NKEvent/NkKeyboardEvent.h"
 #include <cstring> // Pour std::strcmp dans les recherches de table
@@ -2269,8 +2264,3 @@ namespace nkentseu {
 	   - Fournir un outil CLI pour tester interactivement : nk-keymap-test <platform> <code>
 	   - Inclure les tables de mapping dans les builds de debug pour inspection via debugger
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

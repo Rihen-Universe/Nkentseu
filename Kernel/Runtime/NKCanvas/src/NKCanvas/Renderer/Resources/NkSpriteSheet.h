@@ -1,51 +1,48 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkSpriteSheet.h
+ * @brief Une planche de sprites : des cases nommées dans une même image.
+ * @details les rectangles d'une PLANCHE de dessins, nommés.
+ *
+ *          Une planche (« sprite sheet ») est une image qui contient plusieurs dessins.
+ *          NkSprite sait déjà n'afficher qu'une partie d'une texture (SetTextureRect) :
+ *          ce fichier ne refait pas cela. Il ne fait que CALCULER les rectangles et les
+ *          NOMMER, pour qu'on écrive
+ *              sprite.SetTextureRect(*planche.Find("Burger"));
+ *          Deux façons d'obtenir les rectangles :
+ *
+ *          1. GRILLE RÉGULIÈRE (BuildGrid). L'image est découpée en `colonnes x lignes`
+ *             cases égales, après retrait des marges de bord et des écarts entre cases.
+ *             Pour la case (c, l), l'origine est
+ *                 x = marginLeft + c * (largeurCase + ecartX),
+ *                 y = marginTop   + l * (hauteurCase + ecartY),
+ *             avec largeurCase = (imageWidth - marginLeft - marginRight
+ *                                 - (colonnes - 1) * ecartX) / colonnes (division entière).
+ *             Une planche réelle porte souvent, dans chaque case, autre chose que le
+ *             dessin : une case à cocher, une étiquette. La « zone utile » (fractions de
+ *             la case, entre 0 et 1) restreint le rectangle rendu au dessin seul :
+ *                 rect = case.x + u.x * w, case.y + u.y * h, u.w * w, u.h * h.
+ *
+ *          2. DÉTECTION AUTOMATIQUE (BuildAuto), pour une planche sur FOND UNI sans
+ *             grille régulière. On projette l'image sur l'axe vertical : une ligne est
+ *             « occupée » si elle contient un pixel différent du fond (voir
+ *             NkImagePalette::Spans). Les lignes occupées consécutives forment des
+ *             BANDES ; dans chaque bande on recommence sur l'axe horizontal pour
+ *             séparer les dessins côte à côte, puis on resserre le rectangle sur la
+ *             hauteur réellement occupée. Les rectangles sont rendus ligne par ligne,
+ *             de gauche à droite (ordre de lecture). Limite : deux dessins qui se
+ *             chevauchent dans les deux projections ne se séparent pas.
+ *
+ *          Les noms sont attribués dans l'ordre de lecture (SetNames), ou un par un
+ *          (Rename). Un nom absent s'appelle « case_<indice> ».
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKSPRITESHEET_H__
 #define __NKENTSEU_NKCANVAS_NKSPRITESHEET_H__
-/**
- * @file NkSpriteSheet.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Une planche de sprites : des cases nommées dans une même image.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkSpriteSheet.h — les rectangles d'une PLANCHE de dessins, nommés.
-//
-// Une planche (« sprite sheet ») est une image qui contient plusieurs dessins.
-// NkSprite sait déjà n'afficher qu'une partie d'une texture (SetTextureRect) :
-// ce fichier ne refait pas cela. Il ne fait que CALCULER les rectangles et les
-// NOMMER, pour qu'on écrive
-//     sprite.SetTextureRect(*planche.Find("Burger"));
-// Deux façons d'obtenir les rectangles :
-//
-// 1. GRILLE RÉGULIÈRE (BuildGrid). L'image est découpée en `colonnes x lignes`
-//    cases égales, après retrait des marges de bord et des écarts entre cases.
-//    Pour la case (c, l), l'origine est
-//        x = marginLeft + c * (largeurCase + ecartX),
-//        y = marginTop   + l * (hauteurCase + ecartY),
-//    avec largeurCase = (imageWidth - marginLeft - marginRight
-//                        - (colonnes - 1) * ecartX) / colonnes (division entière).
-//    Une planche réelle porte souvent, dans chaque case, autre chose que le
-//    dessin : une case à cocher, une étiquette. La « zone utile » (fractions de
-//    la case, entre 0 et 1) restreint le rectangle rendu au dessin seul :
-//        rect = case.x + u.x * w, case.y + u.y * h, u.w * w, u.h * h.
-//
-// 2. DÉTECTION AUTOMATIQUE (BuildAuto), pour une planche sur FOND UNI sans
-//    grille régulière. On projette l'image sur l'axe vertical : une ligne est
-//    « occupée » si elle contient un pixel différent du fond (voir
-//    NkImagePalette::Spans). Les lignes occupées consécutives forment des
-//    BANDES ; dans chaque bande on recommence sur l'axe horizontal pour
-//    séparer les dessins côte à côte, puis on resserre le rectangle sur la
-//    hauteur réellement occupée. Les rectangles sont rendus ligne par ligne,
-//    de gauche à droite (ordre de lecture). Limite : deux dessins qui se
-//    chevauchent dans les deux projections ne se séparent pas.
-//
-// Les noms sont attribués dans l'ordre de lecture (SetNames), ou un par un
-// (Rename). Un nom absent s'appelle « case_<indice> ».
-// =============================================================================
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"

@@ -1,16 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+/**
+ * @file NkInputMap.cpp
+ * @brief Le calcul des actions : sources, modificateurs, declencheurs, contextes,
+ *        reservations, rappels, capture. Le texte est dans NkInputMapText.cpp.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "pch.h"
-//
-// NkInputMap.cpp
-// =============================================================================
-// Description :
-//   Le calcul des actions : sources, modificateurs, declencheurs, contextes,
-//   reservations, rappels, capture. Le texte est dans NkInputMapText.cpp.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #include "NKEvent/NkInputMap.h"
 

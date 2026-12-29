@@ -1,47 +1,35 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkAudioStream.h
-// =============================================================================
-// Description :
-//   Streaming audio long (musique de fond, ambient) sans charger tout en RAM.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkAudioStream.h
+ * @brief Streaming audio long (musique de fond, ambient) sans charger tout en RAM.
+ * @architecture NkIAudioStream est une interface "pull" : le caller demande N frames, le stream
+ *                les fournit. Implementations :
+ *                 - NkWavStream     : streaming chunked depuis un fichier WAV (faible RAM).
+ *                 - FlacStream    : decode complet en RAM via NkFLACCodec puis lecture chunked.
+ *                                   (refacto vers streaming reel possible plus tard si besoin)
+ *                 - NkMemoryStream  : wrapper d'un NkAudioSample existant (utile pour SFX en
+ *                                   boucle long).
+ *
+ *                En production, on utilise un NkAudioStreamPlayer qui :
+ *                 - Lance un thread worker qui lit le stream et remplit un ring buffer.
+ *                 - Le mixer/backend consomme depuis le ring buffer (thread audio, lock-free
+ *                   en lecture).
+ *                 - Crossfade automatique a la fin du stream pour transition douce, et
+ *                   support du loop (re-seek a frame 0 et continue).
+ *
+ *               @Usage_minimal
+ *                 NkIAudioStream* s = OpenAudioStream("music.flac");
+ *                 if (s) {
+ *                     NkAudioStreamPlayer player;
+ *                     player.Init();
+ *                     player.Play(s, /\*loop=*\/true);
+ *                     // ... player.ReadFrames(...) appele depuis le thread audio
+ *                     player.Shutdown();
+ *                 }
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
-/**
- * @File    NkAudioStream.h
- *
- * @Architecture
- *  NkIAudioStream est une interface "pull" : le caller demande N frames, le stream
- *  les fournit. Implementations :
- *   - NkWavStream     : streaming chunked depuis un fichier WAV (faible RAM).
- *   - FlacStream    : decode complet en RAM via NkFLACCodec puis lecture chunked.
- *                     (refacto vers streaming reel possible plus tard si besoin)
- *   - NkMemoryStream  : wrapper d'un NkAudioSample existant (utile pour SFX en
- *                     boucle long).
- *
- *  En production, on utilise un NkAudioStreamPlayer qui :
- *   - Lance un thread worker qui lit le stream et remplit un ring buffer.
- *   - Le mixer/backend consomme depuis le ring buffer (thread audio, lock-free
- *     en lecture).
- *   - Crossfade automatique a la fin du stream pour transition douce, et
- *     support du loop (re-seek a frame 0 et continue).
- *
- * @Usage_minimal
- *   NkIAudioStream* s = OpenAudioStream("music.flac");
- *   if (s) {
- *       NkAudioStreamPlayer player;
- *       player.Init();
- *       player.Play(s, /\*loop=*\/true);
- *       // ... player.ReadFrames(...) appele depuis le thread audio
- *       player.Shutdown();
- *   }
- */
 #include "NKAudio/NkAudio.h"
 #include "NKFileSystem/NkFile.h"
 

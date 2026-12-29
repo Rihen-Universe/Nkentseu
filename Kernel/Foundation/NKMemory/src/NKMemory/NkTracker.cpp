@@ -1,20 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkTracker.cpp
-// =============================================================================
-// Description :
-//   Implémentation du tracker de fuites mémoire O(1) via table de hachage.
-//
-// Caractéristiques :
-//  - Inclusion systématique de "pch.h" en premier pour la précompilation
-//  - Réutilisation des primitives NKCore (ZÉRO duplication de logique)
-//  - Thread-safety via NkSpinLock avec acquisition/release explicites
-//  - Overhead minimal : allocation directe via ::malloc pour les entrées
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkTracker.cpp
+ * @brief Implémentation du tracker de fuites mémoire O(1) via table de hachage.
+ * @details Caractéristiques :
+ *          - Inclusion systématique de "pch.h" en premier pour la précompilation
+ *          - Réutilisation des primitives NKCore (ZÉRO duplication de logique)
+ *          - Thread-safety via NkSpinLock avec acquisition/release explicites
+ *          - Overhead minimal : allocation directe via ::malloc pour les entrées
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // PRÉ-COMPILED HEADER - TOUJOURS EN PREMIER
@@ -458,8 +452,3 @@ namespace nkentseu {
 	- Si mLiveAllocations != nombre réel d'entrées : bug dans Register/Unregister pair
 	- Utiliser DumpLeaks() en fin de test unitaire pour valider l'absence de fuites
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

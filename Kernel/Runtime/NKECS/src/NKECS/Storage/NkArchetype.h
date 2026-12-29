@@ -1,35 +1,27 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkArchetype.h
-// =============================================================================
-// Description :
-//   L'archétype : les entités d'une même signature de composants.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-// Un archétype représente une signature unique de composants.
-// Il stocke toutes les entités partageant exactement le même ensemble de types.
-//
-// Structure interne :
-//   - NkComponentMask     : bitset indiquant quels composants sont présents.
-//   - NkComponentPool[]   : un pool par type de composant (layout SoA).
-//   - entityIds[]         : tableau associant chaque ligne (row) à son NkEntityId.
-//
-// Cycle de vie des entités et migration :
-//   1. Ajout ou retrait d'un composant → calcul du nouvel archétype cible.
-//   2. Migration : déplacement des données depuis l'archétype source vers la cible.
-//   3. Suppression dans la source par swap‑remove (O(1)).
-//   4. Mise à jour du NkEntityIndex (archetypeId + row).
-//
-// Itération efficace :
-//   for each archetype matching query mask :
-//       for each row in archetype :
-//           process(entityId, components...)
-// =============================================================================
+/**
+ * @file NkArchetype.h
+ * @brief L'archétype : les entités d'une même signature de composants.
+ * @details Un archétype représente une signature unique de composants.
+ *          Il stocke toutes les entités partageant exactement le même ensemble de types.
+ *
+ *          Structure interne :
+ *            - NkComponentMask     : bitset indiquant quels composants sont présents.
+ *            - NkComponentPool[]   : un pool par type de composant (layout SoA).
+ *            - entityIds[]         : tableau associant chaque ligne (row) à son NkEntityId.
+ *
+ *          Cycle de vie des entités et migration :
+ *            1. Ajout ou retrait d'un composant → calcul du nouvel archétype cible.
+ *            2. Migration : déplacement des données depuis l'archétype source vers la cible.
+ *            3. Suppression dans la source par swap‑remove (O(1)).
+ *            4. Mise à jour du NkEntityIndex (archetypeId + row).
+ *
+ *          Itération efficace :
+ *            for each archetype matching query mask :
+ *                for each row in archetype :
+ *                    process(entityId, components...)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 

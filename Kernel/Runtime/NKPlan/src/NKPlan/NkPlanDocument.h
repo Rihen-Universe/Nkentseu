@@ -1,13 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkPlanDocument.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le format texte des plans (.nkplan) : le document en mémoire, son lecteur strict et son écrivain, qui se
- * relisent à l'identique. Un plan se décrit en données ; le dessin, les surfaces, les règles et la maquette en sortent.
+ *        relisent à l'identique. Un plan se décrit en données ; le dessin, les surfaces, les règles et la maquette en sortent.
  * @note Le format ligne à ligne, avec un exemple complet : Docs/reference/fr/NKPlan/NkPlanDocument.md
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKPLAN_NKPLANDOCUMENT_H__

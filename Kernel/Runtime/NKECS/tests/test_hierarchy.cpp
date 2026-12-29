@@ -1,27 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_hierarchy.cpp
-// =============================================================================
-// Description :
-//   La topologie parent / enfant de NKECS (NKECS/Hierarchy/NkHierarchy.h).
-//
-// Caracteristiques :
-//   - PRE-ENREGISTREMENT (ecrit avant le premier chiffre) :
-//     (h1) un lien pose se relit ; detacher rend la racine
-//     (h2) les boucles sont refusees : soi-meme, et un parent descendant de
-//          l'enfant ; le lien d'avant est garde tel quel
-//     (h3) enfants directs et descendants (parents AVANT enfants)
-//     (h4) une entite morte n'est le parent de personne : l'enfant se lit racine
-//     (h5) la destruction recursive emporte toute la descendance, et elle seule
-//     (h6) aucun plafond : 300 enfants sous un meme parent (Noge : 64)
-//   - Standalone, sans framework externe (comme les deux autres suites).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file test_hierarchy.cpp
+ * @brief La topologie parent / enfant de NKECS (NKECS/Hierarchy/NkHierarchy.h).
+ * @details Caracteristiques :
+ *          - PRE-ENREGISTREMENT (ecrit avant le premier chiffre) :
+ *            (h1) un lien pose se relit ; detacher rend la racine
+ *            (h2) les boucles sont refusees : soi-meme, et un parent descendant de
+ *                 l'enfant ; le lien d'avant est garde tel quel
+ *            (h3) enfants directs et descendants (parents AVANT enfants)
+ *            (h4) une entite morte n'est le parent de personne : l'enfant se lit racine
+ *            (h5) la destruction recursive emporte toute la descendance, et elle seule
+ *            (h6) aucun plafond : 300 enfants sous un meme parent (Noge : 64)
+ *          - Standalone, sans framework externe (comme les deux autres suites).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <cstdio>
 

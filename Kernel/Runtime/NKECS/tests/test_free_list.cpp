@@ -1,42 +1,37 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// test_free_list — la liste des indices libres de NkEntityIndex (25/11/2026).
-//
-// Le défaut (trouvé par l'étape 8 du monde ouvert, NkCellulesSystem) : la liste des
-// indices libres (Storage/NkArchetype.h, NkEntityIndex::FreeList) est un tableau fixe de
-// 256 places ; au-delà, un indice libéré est PERDU. Deux conséquences :
-//   • EntityCount() = indices servis - taille de la liste : les indices perdus comptent
-//     comme vivants ;
-//   • un indice perdu ne revient jamais : un monde qui crée et détruit sans cesse (un
-//     monde ouvert qui charge et décharge ses cellules) atteint kMaxEntities (2^20) et
-//     CreateEntity rend Invalid.
-//
-// Critères annoncés AVANT la mesure (25/11) :
-//   f1  1 000 entités créées puis détruites : EntityCount() == 0, et aucune n'est vivante ;
-//   f2  2 000 tours de 1 000 créations puis 1 000 destructions (2 000 000 créations, plus
-//       que 2^20) : aucune création ne rend Invalid, et le plus grand indice servi reste
-//       sous 1 000 (les indices reviennent) ;
-//   f3  sous 256 libérations en attente, la suite (indice, génération) d'un scénario fixe
-//       garde son empreinte : celle relevée sur le binaire d'AVANT la correction.
-// Ce banc tourne d'abord sur le code d'avant : f1 et f2 doivent y être ROUGES (le défaut
-// reproduit), f3 y donne l'empreinte de référence.
-//
-// MESURE SUR LE BINAIRE D'AVANT (25/11, 15 h 50) : f1 ROUGE (EntityCount 744), f2 ROUGE
-// (439 680 créations Invalid à partir du tour 1 409, plus grand indice 1 048 575), f3 :
-// empreinte 0x95A6617B. Le défaut est reproduit ; 0x95A6617B devient la référence de f3.
-// APRÈS la correction, la contre-épreuve dans le même binaire :
-//   ce  NkWorld::SetLegacyFreeListCap(256), l'ancienne liste : f1 et f2 doivent rougir, et
-//       f3 garder la même empreinte (sous 256, les deux listes sont la même pile).
-//
-// Le style suit les autres bancs de NKECS (printf de <cstdio>, un cas par fonction, le
-// monde sur le tas : un NkWorld pèse lourd).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file test_free_list.cpp
+ * @brief test_free_list — la liste des indices libres de NkEntityIndex (25/11/2026).
+ * @details Le défaut (trouvé par l'étape 8 du monde ouvert, NkCellulesSystem) : la liste des
+ *          indices libres (Storage/NkArchetype.h, NkEntityIndex::FreeList) est un tableau fixe de
+ *          256 places ; au-delà, un indice libéré est PERDU. Deux conséquences :
+ *            • EntityCount() = indices servis - taille de la liste : les indices perdus comptent
+ *              comme vivants ;
+ *            • un indice perdu ne revient jamais : un monde qui crée et détruit sans cesse (un
+ *              monde ouvert qui charge et décharge ses cellules) atteint kMaxEntities (2^20) et
+ *              CreateEntity rend Invalid.
+ *
+ *          Critères annoncés AVANT la mesure (25/11) :
+ *            f1  1 000 entités créées puis détruites : EntityCount() == 0, et aucune n'est vivante ;
+ *            f2  2 000 tours de 1 000 créations puis 1 000 destructions (2 000 000 créations, plus
+ *                que 2^20) : aucune création ne rend Invalid, et le plus grand indice servi reste
+ *                sous 1 000 (les indices reviennent) ;
+ *            f3  sous 256 libérations en attente, la suite (indice, génération) d'un scénario fixe
+ *                garde son empreinte : celle relevée sur le binaire d'AVANT la correction.
+ *          Ce banc tourne d'abord sur le code d'avant : f1 et f2 doivent y être ROUGES (le défaut
+ *          reproduit), f3 y donne l'empreinte de référence.
+ *
+ *          MESURE SUR LE BINAIRE D'AVANT (25/11, 15 h 50) : f1 ROUGE (EntityCount 744), f2 ROUGE
+ *          (439 680 créations Invalid à partir du tour 1 409, plus grand indice 1 048 575), f3 :
+ *          empreinte 0x95A6617B. Le défaut est reproduit ; 0x95A6617B devient la référence de f3.
+ *          APRÈS la correction, la contre-épreuve dans le même binaire :
+ *            ce  NkWorld::SetLegacyFreeListCap(256), l'ancienne liste : f1 et f2 doivent rougir, et
+ *                f3 garder la même empreinte (sous 256, les deux listes sont la même pile).
+ *
+ *          Le style suit les autres bancs de NKECS (printf de <cstdio>, un cas par fonction, le
+ *          monde sur le tas : un NkWorld pèse lourd).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <cstdio>
 

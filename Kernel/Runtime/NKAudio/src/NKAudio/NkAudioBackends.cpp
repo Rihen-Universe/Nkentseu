@@ -1,22 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkAudioBackends.cpp
-// =============================================================================
-// Description :
-//   Implémentation du NullBackend + stubs des backends natifs
-//   + enregistrement automatique dans la factory.
-//
-// DATE: 2026
-// VERSION: 2.0.0
-// NOTES: Le NullBackend est entièrement fonctionnel (thread de tick simulé).
-//        Les autres backends ont leurs corps vides prêts à être connectés.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkAudioBackends.cpp
+ * @brief Implémentation du NullBackend + stubs des backends natifs
+ *        + enregistrement automatique dans la factory.
+ * @details VERSION: 2.0.0
+ *          NOTES: Le NullBackend est entièrement fonctionnel (thread de tick simulé).
+ *                 Les autres backends ont leurs corps vides prêts à être connectés.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkAudioBackends.h"
 #include "NKCore/NkPlatform.h"
@@ -1600,8 +1591,3 @@ namespace nkentseu {
 
 	} // namespace audio
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

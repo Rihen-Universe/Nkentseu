@@ -1,39 +1,33 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGIFCodec.h
+ * @brief Codec GIF production-ready — GIF87a/GIF89a complet.
+ * @support Lecture  : GIF87a + GIF89a, LZW variable, GCT + LCT, interlacement,
+ *                      transparence (Graphic Control Extension), MULTI-FRAME avec
+ *                      delays + disposal methods 0-3 + loop count NETSCAPE2.0.
+ *          Écriture : GIF89a, LZW variable (2-12 bits), quantification médiane coupure,
+ *                      palette 256 couleurs, transparence alpha, Graphic Control Extension.
+ * @animation Pour decoder TOUTES les frames d'un GIF anime :
+ *                NkGIFAnimation* anim = NkGIFCodec::DecodeAnimation(data, size);
+ *                if (anim) {
+ *                    for (uint32 i = 0; i < anim->frameCount; ++i) {
+ *                        const NkImage& frame = anim->frames[i].image;   // RGBA32 composite
+ *                        uint32 delayMs = anim->frames[i].delayMs;       // duree avant la suivante
+ *                        ...
+ *                    }
+ *                    NkGIFCodec::FreeAnimation(anim);
+ *                }
+ *
+ *            L'image d'une frame est une NkImage PAR VALEUR possedee par la frame : elle
+ *            vit aussi longtemps que l'animation et disparait avec FreeAnimation. Pour la
+ *            garder au-dela, la DEPLACER (traits::NkMove) ou la cloner (frame.image.Copy()).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKIMAGE_NKGIFCODEC_H__
 #define __NKENTSEU_NKIMAGE_NKGIFCODEC_H__
-/**
- * @File    NkGIFCodec.h
- * @Brief   Codec GIF production-ready — GIF87a/GIF89a complet.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- *
- * @Support
- *  Lecture  : GIF87a + GIF89a, LZW variable, GCT + LCT, interlacement,
- *              transparence (Graphic Control Extension), MULTI-FRAME avec
- *              delays + disposal methods 0-3 + loop count NETSCAPE2.0.
- *  Écriture : GIF89a, LZW variable (2-12 bits), quantification médiane coupure,
- *              palette 256 couleurs, transparence alpha, Graphic Control Extension.
- *
- * @Animation
- *  Pour decoder TOUTES les frames d'un GIF anime :
- *      NkGIFAnimation* anim = NkGIFCodec::DecodeAnimation(data, size);
- *      if (anim) {
- *          for (uint32 i = 0; i < anim->frameCount; ++i) {
- *              const NkImage& frame = anim->frames[i].image;   // RGBA32 composite
- *              uint32 delayMs = anim->frames[i].delayMs;       // duree avant la suivante
- *              ...
- *          }
- *          NkGIFCodec::FreeAnimation(anim);
- *      }
- *
- *  L'image d'une frame est une NkImage PAR VALEUR possedee par la frame : elle
- *  vit aussi longtemps que l'animation et disparait avec FreeAnimation. Pour la
- *  garder au-dela, la DEPLACER (traits::NkMove) ou la cloner (frame.image.Copy()).
- */
 #include "NKImage/Core/NkImage.h"
 #include <cstdio>
 #include <cstddef>

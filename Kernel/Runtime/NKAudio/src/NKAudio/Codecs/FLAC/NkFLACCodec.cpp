@@ -1,34 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFLACCodec.cpp
-// =============================================================================
-// Description :
-//   Decodeur FLAC complet, from scratch.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-
 /**
- * @File    NkFLACCodec.cpp
+ * @file NkFLACCodec.cpp
+ * @brief Decodeur FLAC complet, from scratch.
+ * @reference Spec : https://xiph.org/flac/format.html
+ *             Tout le code est ici, sans dependance externe (pas de dr_flac, libFLAC, etc.)
  *
- * @Reference
- *  Spec : https://xiph.org/flac/format.html
- *  Tout le code est ici, sans dependance externe (pas de dr_flac, libFLAC, etc.)
- *
- * @Constraints_supported
- *  - Bits per sample : 4..32 (testes typiquement 16 et 24)
- *  - Channels        : 1..8 (testes principalement 1 et 2)
- *  - Subframes       : CONSTANT, VERBATIM, FIXED (order 0..4), LPC (order 1..32)
- *  - Residual coding : PARTITIONED_RICE (method 0), PARTITIONED_RICE2 (method 1)
- *  - Channel modes   : INDEPENDENT, LEFT/SIDE (8), SIDE/RIGHT (9), MID/SIDE (10)
- *  - CRC-8 (header) et CRC-16 (frame) verifies si l'option est activee
- *
- * @Output
- *  NkAudioSample float32 normalise dans [-1.0, 1.0] (interleaved par frame).
+ *            @Constraints_supported
+ *             - Bits per sample : 4..32 (testes typiquement 16 et 24)
+ *             - Channels        : 1..8 (testes principalement 1 et 2)
+ *             - Subframes       : CONSTANT, VERBATIM, FIXED (order 0..4), LPC (order 1..32)
+ *             - Residual coding : PARTITIONED_RICE (method 0), PARTITIONED_RICE2 (method 1)
+ *             - Channel modes   : INDEPENDENT, LEFT/SIDE (8), SIDE/RIGHT (9), MID/SIDE (10)
+ *             - CRC-8 (header) et CRC-16 (frame) verifies si l'option est activee
+ * @output NkAudioSample float32 normalise dans [-1.0, 1.0] (interleaved par frame).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #include "NKAudio/Codecs/FLAC/NkFLACCodec.h"

@@ -1,11 +1,12 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkSoftwareContext.cpp â€” Production Ready
-// Patch OnResize : mCachedSurface stocke la NkSurfaceDesc pour rÃ©initialiser
-// le presenter natif aprÃ¨s resize.
-// =============================================================================
+﻿/**
+ * @file NkSoftwareContext.cpp
+ * @brief Production Ready
+ *        Patch OnResize : mCachedSurface stocke la NkSurfaceDesc pour rÃ©initialiser
+ *        le presenter natif aprÃ¨s resize.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkSoftwareContext.h"
 #include <cstdio>
 #include <cstdlib>

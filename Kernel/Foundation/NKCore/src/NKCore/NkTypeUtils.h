@@ -1,16 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkTypeUtils.h
-// =============================================================================
-// Description :
-//   Utilitaires de types (macros, littéraux, validation compile-time).
-//
-// Date     : 2026-02-07
-// Version  : 1.0.0
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkTypeUtils.h
+ * @brief Utilitaires de types (macros, littéraux, validation compile-time).
+ * @details Version  : 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -495,8 +489,3 @@ namespace nkentseu {
 /** @} */
 
 #endif // NKENTSEU_CORE_NKTYPEUTILS_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

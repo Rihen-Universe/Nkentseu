@@ -1,11 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkDX12Renderer2D.cpp — DirectX 12 2D renderer
-// Root signature: root constants (16 floats = projection), descriptor table
-// (SRV t0), static sampler (s0). No CBV heap needed.
-// =============================================================================
+/**
+ * @file NkDX12Renderer2D.cpp
+ * @brief DirectX 12 2D renderer
+ *        Root signature: root constants (16 floats = projection), descriptor table
+ *        (SRV t0), static sampler (s0). No CBV heap needed.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkDX12Renderer2D.h"
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)

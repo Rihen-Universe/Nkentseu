@@ -1,11 +1,12 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkDX11Context.cpp â€” Production Ready
-// Patches : device lost (DXGI_ERROR_DEVICE_REMOVED), OnResize 0x0,
-//           destructor auto-shutdown, compute via ID3D11ComputeShader
-// =============================================================================
+﻿/**
+ * @file NkDX11Context.cpp
+ * @brief Production Ready
+ *        Patches : device lost (DXGI_ERROR_DEVICE_REMOVED), OnResize 0x0,
+ *        destructor auto-shutdown, compute via ID3D11ComputeShader
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKLogger/NkLog.h"
 #include "NKWindow/Core/NkWindow.h"

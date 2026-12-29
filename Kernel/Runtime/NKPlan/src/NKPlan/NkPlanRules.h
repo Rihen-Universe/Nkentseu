@@ -1,15 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkPlanRules.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les règles d'un plan vérifiées comme un banc : un plan qui viole une règle est rouge, avec la raison et
- * l'endroit (recouvrements, trous, surfaces minimales, largeur des circulations).
+ *        l'endroit (recouvrements, trous, surfaces minimales, largeur des circulations).
  * @note Le trou se mesure dans la boîte de CHAQUE BLOC de pièces qui se touchent : deux bâtisses séparées d'un même
- * niveau ne font pas un trou (24/12/2026).
+ *       niveau ne font pas un trou (24/12/2026).
  * @note Les règles une à une, et leur origine : Docs/reference/fr/NKPlan/NkPlanRules.md
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKPLAN_NKPLANRULES_H__

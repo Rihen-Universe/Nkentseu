@@ -1,39 +1,29 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkInvoke.h
-// =============================================================================
-// Description :
-//   Implémentation portable de std::invoke avec détection compile-time.
-//
-// Caractéristiques :
-//  - Fonction NkInvoke() inspirée de std::invoke (C++17) pour appel uniforme
-//  - Support des fonctions libres, pointeurs de fonction, lambdas, functors
-//  - Support des pointeurs de membre (fonctions et données) avec résolution d'objet
-//  - Helper detail::NkInvokeObject() pour normalisation référence/pointeur
-//  - Alias NkInvokeResult_t pour déduction du type de retour
-//  - Trait NkIsInvocable<F, Args...> pour vérification compile-time
-//  - Variable template NkIsInvocable_v pour syntaxe concise C++17+
-//  - Intégration avec NkTraits.h pour NkEnableIf_t, NkForward, etc.
-//
-// Intégration :
-//  - Utilise NKCore/NkTraits.h pour les utilitaires de métaprogrammation
-//  - Utilise <type_traits> pour std::is_member_function_pointer_v, etc.
-//  - Compatible C++14+ avec support constexpr et noexcept propagation
-//  - Header-only : aucune implémentation .cpp requise
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkInvoke.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkInvoke : appeler n'importe quel appelable (fonction, membre, foncteur) de la même façon, comme
  *        std::invoke, sans la bibliothèque standard.
+ * @details Implémentation portable de std::invoke avec détection compile-time.
+ *
+ *          Caractéristiques :
+ *           - Fonction NkInvoke() inspirée de std::invoke (C++17) pour appel uniforme
+ *           - Support des fonctions libres, pointeurs de fonction, lambdas, functors
+ *           - Support des pointeurs de membre (fonctions et données) avec résolution d'objet
+ *           - Helper detail::NkInvokeObject() pour normalisation référence/pointeur
+ *           - Alias NkInvokeResult_t pour déduction du type de retour
+ *           - Trait NkIsInvocable<F, Args...> pour vérification compile-time
+ *           - Variable template NkIsInvocable_v pour syntaxe concise C++17+
+ *           - Intégration avec NkTraits.h pour NkEnableIf_t, NkForward, etc.
+ *
+ *          Intégration :
+ *           - Utilise NKCore/NkTraits.h pour les utilitaires de métaprogrammation
+ *           - Utilise <type_traits> pour std::is_member_function_pointer_v, etc.
+ *           - Compatible C++14+ avec support constexpr et noexcept propagation
+ *           - Header-only : aucune implémentation .cpp requise
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/invoquer.cpp (les fragments de a_compiler/NkInvoke.md)
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkInvoke.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -366,8 +356,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_CORE_NKINVOKE_H_INCLUDED
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

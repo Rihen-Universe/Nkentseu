@@ -1,22 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkTGACodec.h
+ * @brief Codec TGA (Truevision TARGA) — lecture + écriture.
+ * @details Types supportés en lecture :
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKIMAGE_NKTGACODEC_H__
 #define __NKENTSEU_NKIMAGE_NKTGACODEC_H__
-/**
- * @File    NkTGACodec.h
- * @Brief   Codec TGA (Truevision TARGA) — lecture + écriture.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- *
- * Types supportés en lecture :
- *   Type 1  (color-mapped)       + Type 9  (color-mapped RLE)
- *   Type 2  (true-color)         + Type 10 (true-color RLE)
- *   Type 3  (grayscale)          + Type 11 (grayscale RLE)
- *   15/16 bpp RGB555 → RGB24
- */
 #include "NKImage/Core/NkImage.h"
 
 namespace nkentseu {

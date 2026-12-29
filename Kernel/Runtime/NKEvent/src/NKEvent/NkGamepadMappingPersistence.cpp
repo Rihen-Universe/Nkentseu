@@ -1,36 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGamepadMappingPersistence.cpp
+ * @brief Implémentation du backend texte pour la persistance des profils de
+ *        mapping gamepad, utilisant un format lisible et sans dépendances externes.
+ * @details Format de fichier texte (.nkmap) :
+ *            - Ligne 1 : "nkmap <version>" (en-tête de version)
+ *            - Ligne 2 : "backend <nom>" (identification du backend)
+ *            - Blocs slot : délimités par "slot <index> <active>" et "end_slot"
+ *            - Entrées bouton : "button <physique> <logique>"
+ *            - Entrées axe : "axis <physique> <logique> <scale> <invert>"
+ *            - Commentaires : lignes ignorées (préfixées par '#' en futur)
+ *
+ *          Gestion des erreurs :
+ *            - Retour booléen avec message d'erreur optionnel via pointeur NkString*.
+ *            - Fermeture propre des fichiers même en cas d'échec partiel.
+ *            - Validation des tokens avant conversion numérique.
+ *
+ *          Portabilité :
+ *            - Gestion des séparateurs de chemin (\ vs /) normalisés en '/'.
+ *            - Création récursive des répertoires sur Windows et POSIX.
+ *            - Utilisation de fonctions C standard pour compatibilité maximale.
+ *
+ *          Version : 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "pch.h"
-// =============================================================================
-// Fichier : NkGamepadMappingPersistence.cpp
-// =============================================================================
-// Description :
-//   Implémentation du backend texte pour la persistance des profils de
-//   mapping gamepad, utilisant un format lisible et sans dépendances externes.
-//
-// Format de fichier texte (.nkmap) :
-//   - Ligne 1 : "nkmap <version>" (en-tête de version)
-//   - Ligne 2 : "backend <nom>" (identification du backend)
-//   - Blocs slot : délimités par "slot <index> <active>" et "end_slot"
-//   - Entrées bouton : "button <physique> <logique>"
-//   - Entrées axe : "axis <physique> <logique> <scale> <invert>"
-//   - Commentaires : lignes ignorées (préfixées par '#' en futur)
-//
-// Gestion des erreurs :
-//   - Retour booléen avec message d'erreur optionnel via pointeur NkString*.
-//   - Fermeture propre des fichiers même en cas d'échec partiel.
-//   - Validation des tokens avant conversion numérique.
-//
-// Portabilité :
-//   - Gestion des séparateurs de chemin (\ vs /) normalisés en '/'.
-//   - Création récursive des répertoires sur Windows et POSIX.
-//   - Utilisation de fonctions C standard pour compatibilité maximale.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Version : 1.0.0
-// Date : 2026
-// =============================================================================
 
 #include "NkGamepadMappingPersistence.h"
 

@@ -1,21 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkOpenGLRenderer2D.h
+ * @brief Le moteur de rendu 2D du backend OpenGL (OpenGL 3.3 core ou OpenGL ES 3.0).
+ * @details OpenGL 2D renderer backend
+ *          Extends NkBatchRenderer2D; implements SubmitBatches + UploadProjection.
+ *          Requires OpenGL 3.3 core or GLES 3.0.
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKOPENGLRENDERER2D_H__
 #define __NKENTSEU_NKCANVAS_NKOPENGLRENDERER2D_H__
-/**
- * @file NkOpenGLRenderer2D.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le moteur de rendu 2D du backend OpenGL (OpenGL 3.3 core ou OpenGL ES 3.0).
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkOpenGLRenderer2D.h — OpenGL 2D renderer backend
-// Extends NkBatchRenderer2D; implements SubmitBatches + UploadProjection.
-// Requires OpenGL 3.3 core or GLES 3.0.
-// =============================================================================
 #include "NKCanvas/Renderer/Batch/NkBatchRenderer2D.h"
 #include "NKCanvas/Renderer/Resources/NkTexture.h"
 

@@ -1,28 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkSyntheticCameraBackend.h
-// =============================================================================
-// Description :
-//   Une caméra SANS caméra, pour les bancs, l'aperçu de l'éditeur et les émulateurs.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkSyntheticCameraBackend.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkSyntheticCameraBackend : un dorsal qui filme une scène connue, avec un capteur simulé par la géométrie et
  *        une permission, des refus et des pannes réglables.
+ * @details Une caméra SANS caméra, pour les bancs, l'aperçu de l'éditeur et les émulateurs.
  * @ingroup CameraBackends
  *
- * Pour les bancs (jamais la vraie caméra d'une machine), l'aperçu de l'éditeur et les émulateurs sans caméra.
- * Elle filme une scène connue : quatre quartiers de couleur (haut gauche rouge, haut droite vert, bas gauche bleu,
- * bas droite jaune) et un disque noir au centre. Une image retournée, couchée ou étirée se voit tout de suite.
+ *          Pour les bancs (jamais la vraie caméra d'une machine), l'aperçu de l'éditeur et les émulateurs sans caméra.
+ *          Elle filme une scène connue : quatre quartiers de couleur (haut gauche rouge, haut droite vert, bas gauche bleu,
+ *          bas droite jaune) et un disque noir au centre. Une image retournée, couchée ou étirée se voit tout de suite.
  *
- * Le capteur est simulé par la GÉOMÉTRIE (des axes qu'on tourne avec l'appareil), pas par la formule qui redresse
- * l'image dans NkPhotoCamera : sinon la même erreur des deux côtés se compenserait et le banc serait vert pour rien.
+ *          Le capteur est simulé par la GÉOMÉTRIE (des axes qu'on tourne avec l'appareil), pas par la formule qui redresse
+ *          l'image dans NkPhotoCamera : sinon la même erreur des deux côtés se compenserait et le banc serait vert pour rien.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

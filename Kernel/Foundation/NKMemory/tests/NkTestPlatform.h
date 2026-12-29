@@ -1,15 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkTestPlatform.h
-// =============================================================================
-// Description :
-//   Horloge monotone et fils du système pour les bancs de NKMemory, sans la
-//   bibliothèque standard (remplace <chrono> et <thread>, 29/12/2026).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkTestPlatform.h
+ * @brief Horloge monotone et fils du système pour les bancs de NKMemory, sans la
+ *        bibliothèque standard (remplace <chrono> et <thread>, 29/12/2026).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 

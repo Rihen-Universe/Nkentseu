@@ -1,34 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkAssertion.h
-// =============================================================================
-// Description :
-//   Structure de données pour informations d'assertion échouée et actions associées.
-//
-// Caractéristiques :
-//  - Struct NkAssertionInfo : encapsulation des métadonnées d'une assertion échouée
-//  - Enum NkAssertAction : politique de gestion des échecs d'assertion
-//  - Types nk_char et nk_int32 pour portabilité cross-platform
-//  - Header-only : définitions légères sans dépendances lourdes
-//  - Compatible avec systèmes de logging et handlers d'assertion personnalisés
-//
-// Intégration :
-//  - Utilise NKCore/NkTypes.h pour les types fondamentaux portables
-//  - Peut être inclus par NkDebugBreak.h, NkBuiltin.h, ou systèmes de logging
-//  - Conçu pour être utilisé dans des macros d'assertion type NK_ASSERT()
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkAssertion.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Ce que l'on sait d'une assertion échouée (fichier, ligne, message) et l'action à prendre ensuite.
+ * @details Structure de données pour informations d'assertion échouée et actions associées.
+ *
+ *          Caractéristiques :
+ *           - Struct NkAssertionInfo : encapsulation des métadonnées d'une assertion échouée
+ *           - Enum NkAssertAction : politique de gestion des échecs d'assertion
+ *           - Types nk_char et nk_int32 pour portabilité cross-platform
+ *           - Header-only : définitions légères sans dépendances lourdes
+ *           - Compatible avec systèmes de logging et handlers d'assertion personnalisés
+ *
+ *          Intégration :
+ *           - Utilise NKCore/NkTypes.h pour les types fondamentaux portables
+ *           - Peut être inclus par NkDebugBreak.h, NkBuiltin.h, ou systèmes de logging
+ *           - Conçu pour être utilisé dans des macros d'assertion type NK_ASSERT()
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/assertions.cpp (les fragments de a_compiler/NkAssertion.md)
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkAssertion.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -249,8 +239,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_CORE_NKASSERTION_H_INCLUDED
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

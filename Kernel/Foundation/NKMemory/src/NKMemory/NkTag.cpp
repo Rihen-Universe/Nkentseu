@@ -1,20 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkTag.cpp
-// =============================================================================
-// Description :
-//   Implémentation du système de tagging et budgétisation mémoire.
-//
-// Caractéristiques :
-//  - Inclusion systématique de "pch.h" en premier pour la précompilation
-//  - Thread-safety via NkAtomicInt64 de NKCore (ZÉRO duplication de logique atomique)
-//  - Overhead minimal : atomiques lock-free quand supportés par la plateforme
-//  - Debug-only extensions conditionnelles via NKENTSEU_MEMORY_TAGGING_VERBOSE
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkTag.cpp
+ * @brief Implémentation du système de tagging et budgétisation mémoire.
+ * @details Caractéristiques :
+ *          - Inclusion systématique de "pch.h" en premier pour la précompilation
+ *          - Thread-safety via NkAtomicInt64 de NKCore (ZÉRO duplication de logique atomique)
+ *          - Overhead minimal : atomiques lock-free quand supportés par la plateforme
+ *          - Debug-only extensions conditionnelles via NKENTSEU_MEMORY_TAGGING_VERBOSE
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // PRÉ-COMPILED HEADER - TOUJOURS EN PREMIER
@@ -532,8 +526,3 @@ namespace nkentseu {
 	- Si peak >> current : potentielles fuites temporaires ou pics d'activité normaux
 	- Utiliser DumpStats() en fin de level/load pour valider le cleanup mémoire
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

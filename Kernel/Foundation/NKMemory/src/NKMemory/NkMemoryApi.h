@@ -1,22 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkMemoryApi.h
-// =============================================================================
-// Description :
-//   Gestion de la visibilité des symboles et de l'API publique du module NKMemory.
-//
-// Caractéristiques :
-//  - Réutilisation DIRECTE des macros de NKPlatform (ZÉRO duplication)
-//  - Macros spécifiques NKMemory uniquement pour la configuration de build NKMemory
-//  - Indépendance totale des modes de build : NKMemory et NKPlatform peuvent
-//    avoir des configurations différentes (static vs shared)
-//  - Compatibilité multiplateforme et multi-compilateur via NKPlatform
-//  - Aucune redéfinition de deprecated, alignement, pragma, etc.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkMemoryApi.h
+ * @brief Gestion de la visibilité des symboles et de l'API publique du module NKMemory.
+ * @details Caractéristiques :
+ *          - Réutilisation DIRECTE des macros de NKPlatform (ZÉRO duplication)
+ *          - Macros spécifiques NKMemory uniquement pour la configuration de build NKMemory
+ *          - Indépendance totale des modes de build : NKMemory et NKPlatform peuvent
+ *            avoir des configurations différentes (static vs shared)
+ *          - Compatibilité multiplateforme et multi-compilateur via NKPlatform
+ *          - Aucune redéfinition de deprecated, alignement, pragma, etc.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -600,8 +594,3 @@
 		#endif
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

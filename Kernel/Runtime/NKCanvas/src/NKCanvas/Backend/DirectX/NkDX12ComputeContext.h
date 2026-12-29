@@ -1,19 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkDX12ComputeContext.h
+ * @brief Le calcul (compute shaders) sur Direct3D 12.
+ * @details Compute DX12 via compute command queue
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKDX12COMPUTECONTEXT_H__
 #define __NKENTSEU_NKCANVAS_NKDX12COMPUTECONTEXT_H__
-/**
- * @file NkDX12ComputeContext.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le calcul (compute shaders) sur Direct3D 12.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkDX12ComputeContext.h — Compute DX12 via compute command queue
-// =============================================================================
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 #include "NKCanvas/Compute/NkIComputeContext.h"
 #include "NKCanvas/Core/NkIGraphicsContext.h"

@@ -1,47 +1,35 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFontEmbedded.h
-// =============================================================================
-// Description :
-//   Polices intégrées dans le binaire (pas de fichier externe requis).
-//
-// Architecture :
-//   - Les données TTF sont compressées avec deflate (zlib) et encodées en C array.
-//   - Elles sont décompressées à la demande lors du premier accès.
-//   - NkFontAtlas::AddFontEmbedded() décompresse et charge la fonte.
-//
-// Pour ajouter une nouvelle police :
-//   1. Lancez le script Tools/EmbedFont.py sur votre TTF.
-//   2. Copiez le fichier _data.h généré dans ce dossier.
-//   3. Déclarez la fonte dans NkEmbeddedFontId.
-//   4. Ajoutez l'entrée dans sEmbeddedFontRegistry[].
-//
-// Polices incluses :
-//   - ProggyClean    : bitmap monospace 13px (MIT License)
-//   - DroidSans      : vectorielle sans-serif (Apache 2)
-//   - Cousine        : vectorielle monospace (Apache 2)
-//   - Karla          : vectorielle sans-serif compact (OFL)
-//
-// Note : Pour inclure les vraies données, copiez vos TTF dans Tools/
-//        et exécutez : python Tools/EmbedFont.py Resources/Fonts/MyFont.ttf
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-
 /**
  * @file NkFontEmbedded.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les dix polices compressées dans le binaire (NkFontEmbedded), et l'outil qui en écrit une (NkFontEmbedder).
+ * @details Polices intégrées dans le binaire (pas de fichier externe requis).
+ *
+ *          Architecture :
+ *            - Les données TTF sont compressées avec deflate (zlib) et encodées en C array.
+ *            - Elles sont décompressées à la demande lors du premier accès.
+ *            - NkFontAtlas::AddFontEmbedded() décompresse et charge la fonte.
+ *
+ *          Pour ajouter une nouvelle police :
+ *            1. Lancez le script Tools/EmbedFont.py sur votre TTF.
+ *            2. Copiez le fichier _data.h généré dans ce dossier.
+ *            3. Déclarez la fonte dans NkEmbeddedFontId.
+ *            4. Ajoutez l'entrée dans sEmbeddedFontRegistry[].
+ *
+ *          Polices incluses :
+ *            - ProggyClean    : bitmap monospace 13px (MIT License)
+ *            - DroidSans      : vectorielle sans-serif (Apache 2)
+ *            - Cousine        : vectorielle monospace (Apache 2)
+ *            - Karla          : vectorielle sans-serif compact (OFL)
+ *
+ *          Note : Pour inclure les vraies données, copiez vos TTF dans Tools/
+ *                 et exécutez : python Tools/EmbedFont.py Resources/Fonts/MyFont.ttf
  * @note À jour le 24/12/2026 : les dix polices de NkEmbeddedFontId ont leurs données (les huit premières dans
  *       NkFontEmbedded.cpp, DejaVuSansMono et Inter dans leurs fichiers _data.h) ; la fonction qui charge est
  *       NkFontEmbedded::AddToAtlas (pas NkFontAtlas::AddFontEmbedded) ; le registre s'appelle sRegistry ; le script
  *       s'appelle EmbedFont.py et vit à la racine du dépôt (son usage et les _data.h disent encore Tools/).
  * @note Exemple compilé : Docs/exemples/Runtime/NKFont/premier_atlas.cpp
  * @ingroup NKFont
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -274,8 +262,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NK_NKFONT_EMBEDDED_NKFONTEMBEDDED_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-// Tous droits réservés.
-// ============================================================

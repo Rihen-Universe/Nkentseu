@@ -1,9 +1,9 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkDX11ComputeContext.cpp â€” Compute DX11 (CS_5_0, Structured Buffers, UAV)
-// =============================================================================
+﻿/**
+ * @file NkDX11ComputeContext.cpp
+ * @brief Compute DX11 (CS_5_0, Structured Buffers, UAV)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKLogger/NkLog.h"

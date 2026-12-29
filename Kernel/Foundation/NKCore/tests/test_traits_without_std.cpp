@@ -1,17 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_traits_without_std.cpp
-// =============================================================================
-// Description :
-//   Banc des traits de type de NKCore sans la bibliothèque standard.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Pourquoi (29/12/2026) : NkTraits.h n'inclut plus <type_traits> ; ses traits reposent sur les intrinsèques du
-// compilateur. Ce banc vérifie, à la compilation, chaque trait dont le repli standard a été retiré, dans les deux
-// sens (un vrai et un faux), et que <type_traits> n'entre pas par NKCore.
+/**
+ * @file test_traits_without_std.cpp
+ * @brief Banc des traits de type de NKCore sans la bibliothèque standard.
+ * @details Pourquoi (29/12/2026) : NkTraits.h n'inclut plus <type_traits> ; ses traits reposent sur les intrinsèques du
+ *          compilateur. Ce banc vérifie, à la compilation, chaque trait dont le repli standard a été retiré, dans les deux
+ *          sens (un vrai et un faux), et que <type_traits> n'entre pas par NKCore.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // Les en-têtes du noyau d'abord, SEULS : le contrôle ci-dessous ne doit voir que ce qu'ils apportent.
 #include "NKCore/NKCore.h"

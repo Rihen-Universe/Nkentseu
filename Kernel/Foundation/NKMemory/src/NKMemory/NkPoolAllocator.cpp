@@ -1,20 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkPoolAllocator.cpp
-// =============================================================================
-// Description :
-//   Implémentations des allocateurs pool NkFixedPoolAllocator et NkVariablePoolAllocator.
-//
-// Caractéristiques :
-//  - Inclusion systématique de "pch.h" en premier pour la précompilation
-//  - Réutilisation maximale : NkUtils pour alignement, NkAllocator pour fallback
-//  - Thread-safety via NkSpinLock avec guard RAII local (pas de dépendance externe)
-//  - Zero duplication : logique partagée extraite en helpers anonymes si nécessaire
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkPoolAllocator.cpp
+ * @brief Implémentations des allocateurs pool NkFixedPoolAllocator et NkVariablePoolAllocator.
+ * @details Caractéristiques :
+ *          - Inclusion systématique de "pch.h" en premier pour la précompilation
+ *          - Réutilisation maximale : NkUtils pour alignement, NkAllocator pour fallback
+ *          - Thread-safety via NkSpinLock avec guard RAII local (pas de dépendance externe)
+ *          - Zero duplication : logique partagée extraite en helpers anonymes si nécessaire
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // PRÉ-COMPILED HEADER - TOUJOURS EN PREMIER
@@ -470,8 +464,3 @@ namespace nkentseu {
 	4. En production : définir NKENTSEU_DISABLE_POOL_DEBUG pour réduire l'overhead des checks de sécurité
 	5. Pour objets C++ : utiliser placement new/delete manuellement, le pool ne gère que la mémoire brute
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,13 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkFont.cpp — Wrapper GPU du module externe NKFont.
-//
-// Refactoring 2026-05-28 : NKCanvas ne réimplémente plus FreeType. Cette classe
-// délègue la rasterisation au module NKFont (NkFontAtlas + NkFont), et gère côté
-// GPU une "page" (atlas RGBA32 -> NkTexture) par taille de caractère demandée.
-// =============================================================================
+/**
+ * @file NkFont.cpp
+ * @brief Wrapper GPU du module externe NKFont.
+ * @details Refactoring 2026-05-28 : NKCanvas ne réimplémente plus FreeType. Cette classe
+ *          délègue la rasterisation au module NKFont (NkFontAtlas + NkFont), et gère côté
+ *          GPU une "page" (atlas RGBA32 -> NkTexture) par taille de caractère demandée.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkFont.h"
 #include "NKCanvas/Renderer/Core/NkIRenderer2D.h"
 

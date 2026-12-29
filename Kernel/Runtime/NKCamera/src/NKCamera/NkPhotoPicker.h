@@ -1,36 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkPhotoPicker.h
-// =============================================================================
-// Description :
-//   « Choisir une image » par le sélecteur du SYSTÈME, sur toutes les plateformes.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkPhotoPicker.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkPhotoPicker : ouvrir le sélecteur d'images du système, retrouver le choix même si l'application a été
  *        tuée entre-temps, et rendre des images neuves importées par NkPhotoImport.
+ * @details « Choisir une image » par le sélecteur du SYSTÈME, sur toutes les plateformes.
  * @defgroup PhotoPicker Sélecteur d'images
  * @ingroup NKCamera
  *
- * Le sélecteur du système ne demande AUCUNE permission : le joueur montre une image, l'application ne voit qu'elle.
- *   Android    : ACTION_PICK_IMAGES, repli ACTION_GET_CONTENT (NkNativeActivity.java)
- *   HarmonyOS  : photoAccessHelper.PhotoViewPicker (NkHarmonyBridge.ts)
- *   Windows, Linux, macOS : NkDialogs, filtré aux images
+ *          Le sélecteur du système ne demande AUCUNE permission : le joueur montre une image, l'application ne voit qu'elle.
+ *            Android    : ACTION_PICK_IMAGES, repli ACTION_GET_CONTENT (NkNativeActivity.java)
+ *            HarmonyOS  : photoAccessHelper.PhotoViewPicker (NkHarmonyBridge.ts)
+ *            Windows, Linux, macOS : NkDialogs, filtré aux images
  *
- * LE RÉSULTAT PASSE PAR UN FICHIER du dossier privé (<nom>.choix), jamais par un rappel : pendant le choix, Android
- * peut tuer l'application pour libérer la mémoire. Le résultat est alors écrit par l'activité neuve et retrouvé par
- * Recover() ; un rappel vers un processus mort, lui, serait perdu.
+ *          LE RÉSULTAT PASSE PAR UN FICHIER du dossier privé (<nom>.choix), jamais par un rappel : pendant le choix, Android
+ *          peut tuer l'application pour libérer la mémoire. Le résultat est alors écrit par l'activité neuve et retrouvé par
+ *          Recover() ; un rappel vers un processus mort, lui, serait perdu.
  *
- * Rien n'attend : Open() rend tout de suite, Update() s'appelle une fois par image du jeu.
- *
+ *          Rien n'attend : Open() rend tout de suite, Update() s'appelle une fois par image du jeu.
  * @note Le détail (fichiers .choix et .demande, reprise après la mort de l'application) :
  *       Docs/reference/fr/NKCamera/NkPhotoImportResult.md.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

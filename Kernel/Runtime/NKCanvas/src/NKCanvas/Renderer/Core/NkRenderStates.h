@@ -1,43 +1,40 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkRenderStates.h
+ * @brief L'état d'un dessin : transformation, mode de mélange, texture, nuanceur (comme sf::RenderStates).
+ * @details Etat de rendu compose passe au draw (style SFML)
+ *
+ *          Equivalent de sf::RenderStates : conteneur POD-ish des 4 etats qui pilotent
+ *          un draw call dans NKCanvas :
+ *            - transform : matrice 2D affine appliquee aux vertices avant projection.
+ *                          Permet la composition parent->enfant (parent_state.transform
+ *                          multipliee par self.GetTransform()).
+ *            - blendMode : mode de blending (alpha, additive, multiply, none).
+ *            - texture   : texture courante (nullptr = couleur vertex uniquement).
+ *            - shader    : shader courant (nullptr = pipeline 2D par defaut du backend).
+ *
+ *          USAGE
+ *            NkRenderStates states;
+ *            states.transform = parentTransform;
+ *            states.texture   = &mTexture;
+ *            target.Draw(va, states);
+ *
+ *            Par defaut, NkRenderStates() construit l'etat « pas de transform, alpha
+ *            blend, pas de texture, pas de shader ». Recuperable via
+ *            NkRenderStates::Default().
+ *
+ *          FUTURS AJOUTS
+ *            - NkShader (systeme pas encore livre dans NKCanvas) : pour l'instant
+ *              forward-declare ; quand le module sera la, il suffira d'inclure son
+ *              header dans le .cpp consommateur.
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKRENDERSTATES_H__
 #define __NKENTSEU_NKCANVAS_NKRENDERSTATES_H__
-/**
- * @file NkRenderStates.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief L'état d'un dessin : transformation, mode de mélange, texture, nuanceur (comme sf::RenderStates).
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkRenderStates.h — Etat de rendu compose passe au draw (style SFML)
-//
-// Equivalent de sf::RenderStates : conteneur POD-ish des 4 etats qui pilotent
-// un draw call dans NKCanvas :
-//   - transform : matrice 2D affine appliquee aux vertices avant projection.
-//                 Permet la composition parent->enfant (parent_state.transform
-//                 multipliee par self.GetTransform()).
-//   - blendMode : mode de blending (alpha, additive, multiply, none).
-//   - texture   : texture courante (nullptr = couleur vertex uniquement).
-//   - shader    : shader courant (nullptr = pipeline 2D par defaut du backend).
-//
-// USAGE
-//   NkRenderStates states;
-//   states.transform = parentTransform;
-//   states.texture   = &mTexture;
-//   target.Draw(va, states);
-//
-//   Par defaut, NkRenderStates() construit l'etat « pas de transform, alpha
-//   blend, pas de texture, pas de shader ». Recuperable via
-//   NkRenderStates::Default().
-//
-// FUTURS AJOUTS
-//   - NkShader (systeme pas encore livre dans NKCanvas) : pour l'instant
-//     forward-declare ; quand le module sera la, il suffira d'inclure son
-//     header dans le .cpp consommateur.
-// =============================================================================
 
 #include "NkTransform.h"
 #include "NkRenderer2DTypes.h" // NkBlendMode

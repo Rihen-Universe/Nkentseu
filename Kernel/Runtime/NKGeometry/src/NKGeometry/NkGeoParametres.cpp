@@ -1,12 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @File    Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoParametres.cpp
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// Description :
-// Les parametres versionnes (voir NkGeoParametres.h).
-// -----------------------------------------------------------------------------
+/**
+ * @file NkGeoParametres.cpp
+ * @brief Les parametres versionnes (voir NkGeoParametres.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKGeometry/NkGeoParametres.h"
 #include "NKGeometry/NkGeoTexte.h"
 

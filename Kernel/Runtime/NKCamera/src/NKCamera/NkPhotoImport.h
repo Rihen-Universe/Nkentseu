@@ -1,31 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkPhotoImport.h
-// =============================================================================
-// Description :
-//   Une image venue du DEHORS devient une image sûre (examinée, décodée, redressée, réduite, réécrite).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkPhotoImport.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'import d'une photo choisie par le joueur : examen de l'en-tête sans décoder, décodage borné, redressement
  *        EXIF, réduction, puis écriture d'une image NEUVE ; et les outils de cadrage (orienter, recadrer, couvrir).
+ * @details Une image venue du DEHORS devient une image sûre (examinée, décodée, redressée, réduite, réécrite).
  * @defgroup PhotoImport Import et écriture d'une photo
  * @ingroup NKCamera
  *
- * Une photo choisie par le joueur n'est pas une ressource du jeu : elle peut être tronquée, mentir sur son
- * extension, peser un milliard de pixels, être couchée par son étiquette EXIF et porter l'adresse de la maison.
- * Ici elle est examinée AVANT d'être décodée, décodée, redressée, réduite, puis réécrite NEUVE : le fichier écrit
- * ne contient que des pixels (ni GPS, ni date, ni marque du téléphone).
+ *          Une photo choisie par le joueur n'est pas une ressource du jeu : elle peut être tronquée, mentir sur son
+ *          extension, peser un milliard de pixels, être couchée par son étiquette EXIF et porter l'adresse de la maison.
+ *          Ici elle est examinée AVANT d'être décodée, décodée, redressée, réduite, puis réécrite NEUVE : le fichier écrit
+ *          ne contient que des pixels (ni GPS, ni date, ni marque du téléphone).
  *
- * Un refus porte toujours un nom (NkPhotoError). Aucune de ces fonctions ne plante ni ne rend une demi-image.
- *
+ *          Un refus porte toujours un nom (NkPhotoError). Aucune de ces fonctions ne plante ni ne rend une demi-image.
  * @note Le détail (ordre des contrôles, limites, fichiers abîmés) : Docs/reference/fr/NKCamera/NkPhotoImportResult.md.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

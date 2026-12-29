@@ -1,34 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// TestFileReading.cpp
-// =============================================================================
-// Description :
-//   AddFontFromFile LIT LE FICHIER ENTIER, EN BINAIRE, PAR NkFile.
-//
-// =============================================================================
-//  POURQUOI CE FICHIER EXISTE (27/11/2026)
-// =============================================================================
-//  Sur Android, les polices de NKORA (Lilita One, Nunito) sont rangees dans
-//  l'APK (assets/Fonts/). AddFontFromFile les ouvrait par std::ifstream puis
-//  fopen, qui ne lisent pas un asset : le jeu se rabattait sur Inter embarquee.
-//  AddFontFromFile lit maintenant par NkFile, qui essaie le disque puis
-//  l'AAssetManager. Sur le bureau, ce banc prouve que le fichier est lu ENTIER
-//  et EN BINAIRE : la police ecrite sur le disque, relue par AddFontFromFile,
-//  doit donner un atlas IDENTIQUE, a l'octet pres, a la meme police donnee en
-//  memoire. La lecture des assets, elle, se prouve sur l'emulateur (journal de
-//  NKORA : « TTF lu: Fonts/... »).
-//
-//  ⚠️ LE BANC SAIT ROUGIR : la police contient des octets 0x0D 0x0A et 0x1A
-//     (temoin dedie). Une ouverture en mode texte (« r » au lieu de « rb »)
-//     traduirait les CRLF et s'arreterait au 0x1A sous Windows : la lecture
-//     rendrait moins d'octets, et l'egalite tomberait.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file TestFileReading.cpp
+ * @brief AddFontFromFile LIT LE FICHIER ENTIER, EN BINAIRE, PAR NkFile.
+ * @details POURQUOI CE FICHIER EXISTE (27/11/2026)
+ *
+ *          Sur Android, les polices de NKORA (Lilita One, Nunito) sont rangees dans
+ *          l'APK (assets/Fonts/). AddFontFromFile les ouvrait par std::ifstream puis
+ *          fopen, qui ne lisent pas un asset : le jeu se rabattait sur Inter embarquee.
+ *          AddFontFromFile lit maintenant par NkFile, qui essaie le disque puis
+ *          l'AAssetManager. Sur le bureau, ce banc prouve que le fichier est lu ENTIER
+ *          et EN BINAIRE : la police ecrite sur le disque, relue par AddFontFromFile,
+ *          doit donner un atlas IDENTIQUE, a l'octet pres, a la meme police donnee en
+ *          memoire. La lecture des assets, elle, se prouve sur l'emulateur (journal de
+ *          NKORA : « TTF lu: Fonts/... »).
+ *
+ *          ⚠️ LE BANC SAIT ROUGIR : la police contient des octets 0x0D 0x0A et 0x1A
+ *             (temoin dedie). Une ouverture en mode texte (« r » au lieu de « rb »)
+ *             traduirait les CRLF et s'arreterait au 0x1A sous Windows : la lecture
+ *             rendrait moins d'octets, et l'egalite tomberait.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKFont/NkFont.h"
 #include "NKFileSystem/NkFile.h"

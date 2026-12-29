@@ -1,13 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkPlanElevations.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les façades et les coupes d'un bâtiment : deux feuilles A3 tirées de la maquette 3D, donc du plan (une
- * façade ne suppose jamais une hauteur d'étage).
+ *        façade ne suppose jamais une hauteur d'étage).
  * @note Ce que montre chaque feuille, et les attributs relus par le banc : Docs/reference/fr/NKPlan/NkPlanElevations.md
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKPLAN_NKPLANELEVATIONS_H__

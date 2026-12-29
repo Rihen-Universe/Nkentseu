@@ -1,30 +1,27 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkRectangleShape.h
+ * @brief Un rectangle (comme sf::RectangleShape).
+ * @details Rectangle 2D (style SFML)
+ *
+ *          4 sommets (top-left, top-right, bottom-right, bottom-left) en coords locales,
+ *          dimensionne par SetSize(NkVec2f). Combine avec NkTransformable : la position
+ *          finale = position du transform + origin (typiquement (0,0) ou centre).
+ *
+ *            NkRectangleShape r({100, 50});
+ *            r.SetPosition({200, 200});
+ *            r.SetFillColor({255, 128, 0, 255});
+ *            r.SetOutlineColor(NkColor2D::White);
+ *            r.SetOutlineThickness(2.f);
+ *            target.Draw(r);
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKRECTANGLESHAPE_H__
 #define __NKENTSEU_NKCANVAS_NKRECTANGLESHAPE_H__
-/**
- * @file NkRectangleShape.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Un rectangle (comme sf::RectangleShape).
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkRectangleShape.h — Rectangle 2D (style SFML)
-//
-// 4 sommets (top-left, top-right, bottom-right, bottom-left) en coords locales,
-// dimensionne par SetSize(NkVec2f). Combine avec NkTransformable : la position
-// finale = position du transform + origin (typiquement (0,0) ou centre).
-//
-//   NkRectangleShape r({100, 50});
-//   r.SetPosition({200, 200});
-//   r.SetFillColor({255, 128, 0, 255});
-//   r.SetOutlineColor(NkColor2D::White);
-//   r.SetOutlineThickness(2.f);
-//   target.Draw(r);
-// =============================================================================
 
 #include "NkShape.h"
 

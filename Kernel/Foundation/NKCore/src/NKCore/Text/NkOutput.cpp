@@ -1,16 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkOutput.cpp
-// =============================================================================
-// Description :
-//   Voir NkOutput.h : tampon par flux, politique de vidage de la libc, un appel
-//   système par paquet, UTF-8 vers UTF-16 pour la console Windows.
-//
-// Date     : 2026-10-22
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkOutput.cpp
+ * @brief Voir NkOutput.h : tampon par flux, politique de vidage de la libc, un appel
+ *        système par paquet, UTF-8 vers UTF-16 pour la console Windows.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "pch.h"
 #include "NKCore/Text/NkOutput.h"

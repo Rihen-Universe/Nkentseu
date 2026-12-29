@@ -1,50 +1,39 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkJsonSerialization.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La sérialisation d'un composant seul dans une archive, par sa réflexion (typée ou par ComponentMeta).
+ * @details MODULE : NKECS (Runtime)
+ *
+ *          DESCRIPTION (reparation Phase 4 du chantier NKReflection) :
+ *            Sérialisation des COMPOSANTS NKECS via le pont de réflexion générique
+ *            (NKReflection -> NKSerialization), sans dépendre de la couche Engine (Noge).
+ *
+ *            AVANT (cassé) : ce fichier incluait `../Prefab/NkPrefab.h` et
+ *            `../VisualScript/NkBlueprint.h` — qui n'existent PAS dans NKECS (Kernel) :
+ *            ils appartiennent à Noge (Engine). Cela violait l'ordre des couches
+ *            (Kernel -> Engine interdit) et le fichier ne compilait pas en standalone.
+ *            Il dépendait en plus de `nlohmann/json` et de `<fstream>` (STL), contraires
+ *            à la règle zero-STL du projet.
+ *
+ *            APRÈS (réparé) :
+ *              - Les includes Noge (Prefab/Blueprint) sont RETIRÉS.
+ *              - La logique Prefab/Blueprint (to_json/from_json de NkPrefab,
+ *                NkBlueprintGraph, NkValue, Save/LoadBlueprintToFile) est de la logique
+ *                d'éditeur de jeu : elle DOIT vivre côté Noge (Engine), réécrite sur
+ *                l'archive maison (NkArchive) + NkReflectSerializer. Elle a donc été
+ *                retirée d'ici (cf. note "DÉPLACÉ VERS NOGE" en bas).
+ *              - À la place, on expose la sérialisation de COMPOSANTS via le pont P4 :
+ *                chaque composant réfléchi (NkRegisterComponentReflection<T>()) porte
+ *                dans son ComponentMeta des hooks serialize/deserialize branchés sur
+ *                NkReflectSerializer. On les appelle ici de façon générique (par type
+ *                OU par ComponentMeta type-erased).
+ *
+ *            Zero-STL : NkArchive / NkString / NKMemory uniquement. La conversion
+ *            archive <-> JSON texte se fait via NKSerialization/JSON (NkJSONWriter /
+ *            NkJSONReader) côté appelant.
  * @ingroup ECSReflection
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// FICHIER: NKECS/Serialization/NkJsonSerialization.h
-// MODULE : NKECS (Runtime)
-// =============================================================================
-// DESCRIPTION (reparation Phase 4 du chantier NKReflection) :
-//   Sérialisation des COMPOSANTS NKECS via le pont de réflexion générique
-//   (NKReflection -> NKSerialization), sans dépendre de la couche Engine (Noge).
-//
-//   AVANT (cassé) : ce fichier incluait `../Prefab/NkPrefab.h` et
-//   `../VisualScript/NkBlueprint.h` — qui n'existent PAS dans NKECS (Kernel) :
-//   ils appartiennent à Noge (Engine). Cela violait l'ordre des couches
-//   (Kernel -> Engine interdit) et le fichier ne compilait pas en standalone.
-//   Il dépendait en plus de `nlohmann/json` et de `<fstream>` (STL), contraires
-//   à la règle zero-STL du projet.
-//
-//   APRÈS (réparé) :
-//     - Les includes Noge (Prefab/Blueprint) sont RETIRÉS.
-//     - La logique Prefab/Blueprint (to_json/from_json de NkPrefab,
-//       NkBlueprintGraph, NkValue, Save/LoadBlueprintToFile) est de la logique
-//       d'éditeur de jeu : elle DOIT vivre côté Noge (Engine), réécrite sur
-//       l'archive maison (NkArchive) + NkReflectSerializer. Elle a donc été
-//       retirée d'ici (cf. note "DÉPLACÉ VERS NOGE" en bas).
-//     - À la place, on expose la sérialisation de COMPOSANTS via le pont P4 :
-//       chaque composant réfléchi (NkRegisterComponentReflection<T>()) porte
-//       dans son ComponentMeta des hooks serialize/deserialize branchés sur
-//       NkReflectSerializer. On les appelle ici de façon générique (par type
-//       OU par ComponentMeta type-erased).
-//
-//   Zero-STL : NkArchive / NkString / NKMemory uniquement. La conversion
-//   archive <-> JSON texte se fait via NKSerialization/JSON (NkJSONWriter /
-//   NkJSONReader) côté appelant.
-//
-//   Date : 2026-06-24
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
 
 #pragma once
 
@@ -197,7 +186,3 @@ namespace nkentseu {
 //   - ComponentHasReflection(id)
 //   Ce fichier compile désormais en standalone sans dépendre de Noge.
 //
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-// Tous droits réservés.
-// ============================================================

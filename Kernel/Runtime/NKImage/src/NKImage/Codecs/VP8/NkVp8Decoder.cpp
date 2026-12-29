@@ -1,23 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKImage/Codecs/VP8/NkVp8Decoder.cpp
-// -----------------------------------------------------------------------------
-// (12/12/2026) Descendu de NKMedia/Codecs/Video/VP8 vers NKImage/Codecs/VP8 : une image
-// WebP avec pertes EST une image clé VP8, et NKMedia dépend de NKImage, pas l'inverse.
-// Les vidéos s'en servent toujours, par les en-têtes de renvoi restés dans NKMedia.
-//
-// Brique 3 : en-tête compressé complet (RFC 6386 §9.2-9.11). Ordre des champs et
-// logique VÉRIFIÉS contre le décodeur de référence libvpx (vp8/decoder/decodeframe.c
-// `vp8_decode_frame` + vp8/decoder/decodemv.c `mb_mode_mv_init`), pas seulement la
-// prose du RFC — la prose seule laisse trop de place à l'erreur d'ordre (ex. le
-// nombre de partitions §9.5 est lu APRÈS les deltas de filtre de boucle et AVANT la
-// quantification, ce qui n'est pas évident à la simple lecture du RFC).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
+/**
+ * @file NkVp8Decoder.cpp
+ * @brief (12/12/2026) Descendu de NKMedia/Codecs/Video/VP8 vers NKImage/Codecs/VP8 : une image
+ *        WebP avec pertes EST une image clé VP8, et NKMedia dépend de NKImage, pas l'inverse.
+ *        Les vidéos s'en servent toujours, par les en-têtes de renvoi restés dans NKMedia.
+ * @details Brique 3 : en-tête compressé complet (RFC 6386 §9.2-9.11). Ordre des champs et
+ *          logique VÉRIFIÉS contre le décodeur de référence libvpx (vp8/decoder/decodeframe.c
+ *          `vp8_decode_frame` + vp8/decoder/decodemv.c `mb_mode_mv_init`), pas seulement la
+ *          prose du RFC — la prose seule laisse trop de place à l'erreur d'ordre (ex. le
+ *          nombre de partitions §9.5 est lu APRÈS les deltas de filtre de boucle et AVANT la
+ *          quantification, ce qui n'est pas évident à la simple lecture du RFC).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKImage/Codecs/VP8/NkVp8Decoder.h"
 #include "NKImage/Codecs/VP8/NkVp8Tables.inc"
 #include "NKMemory/NkFunction.h"

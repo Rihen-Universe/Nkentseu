@@ -1,30 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFontParser.cpp
-// =============================================================================
-// Description :
-//   Parser TTF/OTF + rastériseur scanline.
-//
-// CORRECTIONS V2.1 :
-//  #R1 — Rastériseur : règle even-odd winding correcte (clamp abs à [0,1]).
-//        L'ancienne accumulation pouvait dépasser 1.0 sur des glyphes larges,
-//        créant des bandes horizontales alternées (lignes parasites).
-//  #R2 — Rastériseur : initialisation du pool active[] corrigée pour
-//        les tableaux statiques (réinitialisation explicite à chaque appel).
-//  #A1 — Atlas Build() : l'advanceX était calculé sans tenir compte de
-//        l'oversampleH. Le quad bitmap fait bw pixels, mais la largeur
-//        réelle du glyphe est bw/oversampleH. Corrigé dans NkFontAtlas.cpp.
-//  #SDF — Nouveau : génération de texture SDF (Signed Distance Field)
-//         pour rendu net à toute taille avec un seul atlas.
-//  #WOFF — Nouveau : décompression WOFF (zlib) avant parsing TTF.
-//  #CFF  — Nouveau : interpréteur Type 2 charstrings pour OTF/CFF.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkFontParser.cpp
+ * @brief Parser TTF/OTF + rastériseur scanline.
+ * @details CORRECTIONS V2.1 :
+ *          #R1 — Rastériseur : règle even-odd winding correcte (clamp abs à [0,1]).
+ *                L'ancienne accumulation pouvait dépasser 1.0 sur des glyphes larges,
+ *                créant des bandes horizontales alternées (lignes parasites).
+ *          #R2 — Rastériseur : initialisation du pool active[] corrigée pour
+ *                les tableaux statiques (réinitialisation explicite à chaque appel).
+ *          #A1 — Atlas Build() : l'advanceX était calculé sans tenir compte de
+ *                l'oversampleH. Le quad bitmap fait bw pixels, mais la largeur
+ *                réelle du glyphe est bw/oversampleH. Corrigé dans NkFontAtlas.cpp.
+ *          #SDF — Nouveau : génération de texture SDF (Signed Distance Field)
+ *                 pour rendu net à toute taille avec un seul atlas.
+ *          #WOFF — Nouveau : décompression WOFF (zlib) avant parsing TTF.
+ *          #CFF  — Nouveau : interpréteur Type 2 charstrings pour OTF/CFF.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkFontParser.h"
 #include "NkFontCff.h" // (06/10) CFF complet : OTTO et CFF nu des PDF
@@ -1658,8 +1650,3 @@ namespace nkentseu {
 
 	} // namespace nkfont
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-// Tous droits réservés.
-// ============================================================

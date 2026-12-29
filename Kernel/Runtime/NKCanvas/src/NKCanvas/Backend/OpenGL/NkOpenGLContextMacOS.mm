@@ -1,12 +1,13 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkOpenGLContext_macOS.mm â€” ImplÃ©mentation macOS (Objective-C++)
-// Compiler avec : -x objective-c++
-// CMake : set_source_files_properties(NkOpenGLContext_macOS.mm
-//             PROPERTIES COMPILE_FLAGS "-x objective-c++")
-// =============================================================================
+﻿/**
+ * @file NkOpenGLContextMacOS.mm
+ * @brief NkOpenGLContext_macOS.mm â€” ImplÃ©mentation macOS (Objective-C++)
+ *        Compiler avec : -x objective-c++
+ *        CMake : set_source_files_properties(NkOpenGLContext_macOS.mm
+ *        PROPERTIES COMPILE_FLAGS "-x objective-c++")
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKLogger/NkLog.h"
 

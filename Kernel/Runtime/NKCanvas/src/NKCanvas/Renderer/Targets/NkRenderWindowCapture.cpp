@@ -1,17 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkRenderWindowCapture.cpp
-// Capture d'ecran NKCanvas : readback du backbuffer presente -> fichier image.
-//
-// Implemente NkRenderWindow::Capture() de facon SPECIFIQUE AU BACKEND. La
-// sauvegarde (PNG/JPEG/BMP/...) est deleguee a NkImage (deduction par extension).
-// Backends : DX11 (Windows) en premier ; les autres retournent false en attendant.
-//
-// Isole dans son propre .cpp pour confiner les en-tetes natifs (d3d11.h, etc.)
-// hors du NkRenderWindow.cpp principal.
-// =============================================================================
+/**
+ * @file NkRenderWindowCapture.cpp
+ * @brief Capture d'ecran NKCanvas : readback du backbuffer presente -> fichier image.
+ * @details Implemente NkRenderWindow::Capture() de facon SPECIFIQUE AU BACKEND. La
+ *          sauvegarde (PNG/JPEG/BMP/...) est deleguee a NkImage (deduction par extension).
+ *          Backends : DX11 (Windows) en premier ; les autres retournent false en attendant.
+ *
+ *          Isole dans son propre .cpp pour confiner les en-tetes natifs (d3d11.h, etc.)
+ *          hors du NkRenderWindow.cpp principal.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKCanvas/Renderer/Targets/NkRenderWindow.h"
 #include "NKCanvas/Core/NkNativeContextAccess.h" // NkNativeContext + en-tetes natifs
 #include "NKCanvas/Core/NkIGraphicsContext.h"	 // NkIGraphicsContext::GetApi

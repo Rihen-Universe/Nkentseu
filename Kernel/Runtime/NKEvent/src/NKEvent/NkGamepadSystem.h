@@ -1,59 +1,57 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGamepadSystem.h
+ * @brief SystÃ¨me gamepad / joystick cross-platform.
+ * @details Architecture :
+ *            NkGamepadSystem  â€” possÃ©dÃ© par NkSystem (plus de singleton autoproclamÃ©)
+ *            NkIGamepad       â€” interface PIMPL par plateforme
+ *
+ *          CORRECTION 1 : NkGamepadSystem n'est plus un singleton.
+ *            Avant : NkGamepadSystem::Instance().Init()   (Meyer singleton cachÃ©)
+ *            AprÃ¨s : NkWESystem::Instance().GetGamepadSystem()  (propriÃ©tÃ© explicite)
+ *            Le raccourci NkGamepads() dÃ©lÃ¨gue Ã  NkSystem::Gamepads() (dÃ©fini dans NkSystem.h).
+ *
+ *          Backends disponibles (implÃ©mentations concrÃ¨tes) :
+ *            NkWin32Gamepad    â€” XInput (Xbox) + DirectInput HID (Win32)
+ *            NkCocoaGamepad    â€” IOKit HID / GCController (macOS)
+ *            NkUIKitGamepad    â€” GCController (iOS / tvOS)
+ *            NkAndroidGamepad  â€” android/input.h AInputEvent (Android)
+ *            NkLinuxGamepad    â€” evdev /dev/input/event* (Linux)
+ *            NkEmscriptenGamepad     â€” Gamepad Web API (WASM / navigateur)
+ *            NkNoopGamepad     â€” stub sans opÃ©ration (headless / fallback)
+ *
+ *          IntÃ©gration avec EventSystem :
+ *            PollGamepads() dÃ©tecte les deltas de boutons et d'axes par rapport Ã
+ *            l'Ã©tat prÃ©cÃ©dent et Ã©met les Ã©vÃ©nements NkGamepad* correspondants via
+ *            EventSystem::DispatchEvent().
+ *            EventSystem::PollEvents() appelle PollGamepads() automatiquement si
+ *            SetAutoGamepadPoll(true) (activÃ© par dÃ©faut).
+ *
+ *          Usage minimal :
+ *            // Init (appelÃ© automatiquement par NkSystem::Initialise) :
+ *            NkWESystem::Instance().Initialise();
+ *
+ *            // Callbacks :
+ *            NkGamepads().SetConnectCallback([](const NkGamepadInfo& info, bool connected) {
+ *                Log("Gamepad", info.name, connected ? "connectÃ©e" : "dÃ©connectÃ©e");
+ *            });
+ *
+ *            // Boucle principale :
+ *            NkGamepads().PollGamepads();
+ *
+ *            // Polling direct (ne gÃ©nÃ¨re pas d'Ã©vÃ©nements) :
+ *            if (NkGamepads().IsButtonDown(0, NkGamepadButton::NK_GamepadButton_South)) Fire();
+ *            float lx = NkGamepads().GetAxis(0, NkGamepadAxis::NK_GamepadAxis_LX);
+ *
+ *            // Vibration :
+ *            NkGamepads().Rumble(0, 0.5f, 0.3f, 0.f, 0.f, 200);
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKEVENT_NKGAMEPADSYSTEM_H__
 #define __NKENTSEU_NKEVENT_NKGAMEPADSYSTEM_H__
-
-// =============================================================================
-// NkGamepadSystem.h
-// SystÃ¨me gamepad / joystick cross-platform.
-//
-// Architecture :
-//   NkGamepadSystem  â€” possÃ©dÃ© par NkSystem (plus de singleton autoproclamÃ©)
-//   NkIGamepad       â€” interface PIMPL par plateforme
-//
-// CORRECTION 1 : NkGamepadSystem n'est plus un singleton.
-//   Avant : NkGamepadSystem::Instance().Init()   (Meyer singleton cachÃ©)
-//   AprÃ¨s : NkWESystem::Instance().GetGamepadSystem()  (propriÃ©tÃ© explicite)
-//   Le raccourci NkGamepads() dÃ©lÃ¨gue Ã  NkSystem::Gamepads() (dÃ©fini dans NkSystem.h).
-//
-// Backends disponibles (implÃ©mentations concrÃ¨tes) :
-//   NkWin32Gamepad    â€” XInput (Xbox) + DirectInput HID (Win32)
-//   NkCocoaGamepad    â€” IOKit HID / GCController (macOS)
-//   NkUIKitGamepad    â€” GCController (iOS / tvOS)
-//   NkAndroidGamepad  â€” android/input.h AInputEvent (Android)
-//   NkLinuxGamepad    â€” evdev /dev/input/event* (Linux)
-//   NkEmscriptenGamepad     â€” Gamepad Web API (WASM / navigateur)
-//   NkNoopGamepad     â€” stub sans opÃ©ration (headless / fallback)
-//
-// IntÃ©gration avec EventSystem :
-//   PollGamepads() dÃ©tecte les deltas de boutons et d'axes par rapport Ã 
-//   l'Ã©tat prÃ©cÃ©dent et Ã©met les Ã©vÃ©nements NkGamepad* correspondants via
-//   EventSystem::DispatchEvent().
-//   EventSystem::PollEvents() appelle PollGamepads() automatiquement si
-//   SetAutoGamepadPoll(true) (activÃ© par dÃ©faut).
-//
-// Usage minimal :
-//   // Init (appelÃ© automatiquement par NkSystem::Initialise) :
-//   NkWESystem::Instance().Initialise();
-//
-//   // Callbacks :
-//   NkGamepads().SetConnectCallback([](const NkGamepadInfo& info, bool connected) {
-//       Log("Gamepad", info.name, connected ? "connectÃ©e" : "dÃ©connectÃ©e");
-//   });
-//
-//   // Boucle principale :
-//   NkGamepads().PollGamepads();
-//
-//   // Polling direct (ne gÃ©nÃ¨re pas d'Ã©vÃ©nements) :
-//   if (NkGamepads().IsButtonDown(0, NkGamepadButton::NK_GamepadButton_South)) Fire();
-//   float lx = NkGamepads().GetAxis(0, NkGamepadAxis::NK_GamepadAxis_LX);
-//
-//   // Vibration :
-//   NkGamepads().Rumble(0, 0.5f, 0.3f, 0.f, 0.f, 200);
-// =============================================================================
 
 #include "NkGamepadEvent.h"
 #include "NkEventState.h"

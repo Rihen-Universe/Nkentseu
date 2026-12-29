@@ -1,28 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkUtils.h
-// =============================================================================
-// Description :
-//   Utilitaires mémoire génériques : opérations mémoire optimisées.
-//
-// Caractéristiques :
-//  - NK_ALIGN_UP / NK_ALIGN_DOWN : fournis par NKCore/NkTypeUtils.h (zero duplication)
-//  - Implémentations optimisées spécifiques à NKMemory uniquement si nécessaire
-//  - Macros NKENTSEU_MEMORY_API pour la visibilité des symboles
-//  - Compatibilité multiplateforme via NKPlatform/NkArchDetect.h
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-#pragma once
-
 /**
  * @file NkUtils.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Opérations mémoire de base : remplir, copier, déplacer, comparer, mettre à zéro, tester un alignement.
+ * @details Utilitaires mémoire génériques : opérations mémoire optimisées.
+ *
+ *          Caractéristiques :
+ *           - NK_ALIGN_UP / NK_ALIGN_DOWN : fournis par NKCore/NkTypeUtils.h (zero duplication)
+ *           - Implémentations optimisées spécifiques à NKMemory uniquement si nécessaire
+ *           - Macros NKENTSEU_MEMORY_API pour la visibilité des symboles
+ *           - Compatibilité multiplateforme via NKPlatform/NkArchDetect.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 #ifndef NKENTSEU_MEMORY_NKUTILS_H
 #define NKENTSEU_MEMORY_NKUTILS_H
@@ -203,8 +193,3 @@ namespace nkentseu {
 	Les fallbacks standards (memset/memcpy/memmove) sont toujours disponibles
 	et utilisés automatiquement si les optimisations ne sont pas applicables.
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,13 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGamepadSystem.cpp
+ * @brief implÃ©mentation faÃ§ade + sÃ©lection backend
+ * @details CORRECTION : NkEventSystem::Instance() n'existe plus.
+ *          Tout dispatch passe par NkWESystem::Events() (NkEventSystem possÃ©dÃ© par NkSystem).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "pch.h"
-// =============================================================================
-// NkGamepadSystem.cpp â€” implÃ©mentation faÃ§ade + sÃ©lection backend
-//
-// CORRECTION : NkEventSystem::Instance() n'existe plus.
-// Tout dispatch passe par NkWESystem::Events() (NkEventSystem possÃ©dÃ© par NkSystem).
-// =============================================================================
 
 #include "NkGamepadSystem.h"
 #include "NkGamepadEvent.h"

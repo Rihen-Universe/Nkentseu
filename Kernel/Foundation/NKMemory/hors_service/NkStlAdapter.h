@@ -1,22 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// NKMemory/NkStlAdapter.h
-// Adaptateurs templates pour intégration transparente des allocateurs NKMemory
-// avec les conteneurs STL standards (std::vector, std::list, std::unordered_map, etc.).
-//
-// Design :
-//  - Header-only : toutes les implémentations sont inline (requis pour templates)
-//  - Compatible std::allocator_traits : substitution transparente dans le code STL
-//  - Support de tous les NkAllocator dérivés : NkMallocAllocator, NkPoolAllocator, etc.
-//  - Type-safe et noexcept où approprié : garanties de sécurité et performance
-//  - Exemples inclus pour les conteneurs les plus courants
-//
-// Date : 2024-2026
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkStlAdapter.h
+ * @brief Adaptateurs templates pour intégration transparente des allocateurs NKMemory
+ *        avec les conteneurs STL standards (std::vector, std::list, std::unordered_map, etc.).
+ * @details Design :
+ *          - Header-only : toutes les implémentations sont inline (requis pour templates)
+ *          - Compatible std::allocator_traits : substitution transparente dans le code STL
+ *          - Support de tous les NkAllocator dérivés : NkMallocAllocator, NkPoolAllocator, etc.
+ *          - Type-safe et noexcept où approprié : garanties de sécurité et performance
+ *          - Exemples inclus pour les conteneurs les plus courants
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -592,8 +586,3 @@ namespace nkentseu {
 		// Les données sont échangées sans réallocation (move semantics)
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

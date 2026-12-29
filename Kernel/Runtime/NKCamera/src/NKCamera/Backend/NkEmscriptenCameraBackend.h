@@ -1,33 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkEmscriptenCameraBackend.h
-// =============================================================================
-// Description :
-//   Le dorsal Web de la capture caméra (getUserMedia).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkEmscriptenCameraBackend.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkEmscriptenCameraBackend : le flux du navigateur dessiné sur un canevas, copié dans la mémoire WASM et livré
  *        en RGBA8.
+ * @details Le dorsal Web de la capture caméra (getUserMedia).
  * @ingroup CameraBackends
  *
- * Pipeline :
- *   navigator.mediaDevices.getUserMedia({ video: { ... } })
- *     -> <video> caché srcObject = stream
- *     -> drawImage(video) sur <canvas> à fps cible
- *     -> ctx.getImageData(...).data (Uint8ClampedArray RGBA)
- *     -> Module.HEAPU8.set(...) vers buffer WASM
- *     -> appel C export _nkcam_em_on_frame(w, h, ts)
+ *          Pipeline :
+ *            navigator.mediaDevices.getUserMedia({ video: { ... } })
+ *              -> <video> caché srcObject = stream
+ *              -> drawImage(video) sur <canvas> à fps cible
+ *              -> ctx.getImageData(...).data (Uint8ClampedArray RGBA)
+ *              -> Module.HEAPU8.set(...) vers buffer WASM
+ *              -> appel C export _nkcam_em_on_frame(w, h, ts)
  *
- * Limitations : pas de thread (single main loop), pas d'IMU, pas
- * d'enregistrement vidéo natif (utiliser NK_Mode_Image_Sequence_Only si besoin).
- * HTTPS requis pour getUserMedia (sauf localhost).
+ *          Limitations : pas de thread (single main loop), pas d'IMU, pas
+ *          d'enregistrement vidéo natif (utiliser NK_Mode_Image_Sequence_Only si besoin).
+ *          HTTPS requis pour getUserMedia (sauf localhost).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

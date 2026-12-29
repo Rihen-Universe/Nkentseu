@@ -1,11 +1,12 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkVulkanComputeContext.cpp â€” Compute Vulkan
-// Shaders : SPIR-V (.spv) chargÃ©s depuis fichier OU compilÃ©s via glslang
-// Buffers : VkBuffer avec VK_BUFFER_USAGE_STORAGE_BUFFER_BIT
-// =============================================================================
+﻿/**
+ * @file NkVulkanComputeContext.cpp
+ * @brief Compute Vulkan
+ *        Shaders : SPIR-V (.spv) chargÃ©s depuis fichier OU compilÃ©s via glslang
+ *        Buffers : VkBuffer avec VK_BUFFER_USAGE_STORAGE_BUFFER_BIT
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkVulkanComputeContext.h"
 #include "NkVulkanContextData.h"
 

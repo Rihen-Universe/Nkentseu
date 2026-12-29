@@ -1,24 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkCanvasApp.cpp — la boucle, et rien d'autre
-//
-// PROVENANCE : ce fichier n'invente rien. Il est le code eprouve de
-// Applications/Gemcrush/src/main.cpp (lignes ~1000 a ~1130), qui tourne sur les
-// sept plateformes, ecrit UNE fois au lieu de quatorze. Le patron du cycle de
-// vie mobile vient lui-meme de Mou, qui l'avait paye avant.
-//
-// CE QUI EST DELICAT ICI, ET QUI NE SE DEVINE PAS EN LISANT
-//   1. En arriere-plan on continue de VIDER la file d'evenements — c'est elle
-//      qui apportera NkWindowShownEvent. Cesser de depiler, c'est ne jamais
-//      apprendre qu'on est revenu.
-//   2. On recree la surface AVANT de reprendre le rendu. Une trame de plus dans
-//      l'ancienne surface part dans le vide, sans la moindre erreur GL.
-//   3. Au retour, on force le recalcul de la mise en page : la taille a pu
-//      changer pendant l'absence (rotation en arriere-plan) et AUCUN evenement
-//      de redimensionnement ne viendra le dire.
-// =============================================================================
+/**
+ * @file NkCanvasApp.cpp
+ * @brief la boucle, et rien d'autre
+ * @details PROVENANCE : ce fichier n'invente rien. Il est le code eprouve de
+ *          Applications/Gemcrush/src/main.cpp (lignes ~1000 a ~1130), qui tourne sur les
+ *          sept plateformes, ecrit UNE fois au lieu de quatorze. Le patron du cycle de
+ *          vie mobile vient lui-meme de Mou, qui l'avait paye avant.
+ *
+ *          CE QUI EST DELICAT ICI, ET QUI NE SE DEVINE PAS EN LISANT
+ *            1. En arriere-plan on continue de VIDER la file d'evenements — c'est elle
+ *               qui apportera NkWindowShownEvent. Cesser de depiler, c'est ne jamais
+ *               apprendre qu'on est revenu.
+ *            2. On recree la surface AVANT de reprendre le rendu. Une trame de plus dans
+ *               l'ancienne surface part dans le vide, sans la moindre erreur GL.
+ *            3. Au retour, on force le recalcul de la mise en page : la taille a pu
+ *               changer pendant l'absence (rotation en arriere-plan) et AUCUN evenement
+ *               de redimensionnement ne viendra le dire.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKCanvas/App/NkCanvasApp.h"
 #include "NKCanvas/Core/NkIGraphicsContext.h" // IsValid du contexte : la perte du peripherique
 

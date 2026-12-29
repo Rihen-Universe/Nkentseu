@@ -1,36 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkTypeRegistry.h
-// =============================================================================
-// Description :
-//   Le registre des types de composants (ComponentMeta, NkTypeRegistry), le
-//   masque NkComponentMask et la macro NK_COMPONENT.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
 /**
  * @file NkTypeRegistry.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le registre des types de composants (ComponentMeta, NkTypeRegistry), le masque NkComponentMask et la
  *        macro NK_COMPONENT.
+ * @details Registre central de tous les types de components.
+ *
+ *          Design :
+ *           - Chaque type T reçoit un NkComponentId unique via NkComponentTraits<T>::Id()
+ *             lors du premier appel (lazy init, thread-safe via atomic).
+ *           - NkTypeRegistry stocke les métadonnées : taille, alignement, ctor/dtor/move.
+ *           - Zéro macro obligatoire — l'enregistrement est automatique via template.
+ *           - NK_COMPONENT(T) est optionnel : il enrichit les métadonnées (nom, champs).
  * @ingroup ECSCore
  * @note Exemples non compilés : Docs/exemples/Runtime/NKECS/a_compiler/NkTypeRegistry.md
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// Core/NkTypeRegistry.h
-// Registre central de tous les types de components.
-//
-// Design :
-//  - Chaque type T reçoit un NkComponentId unique via NkComponentTraits<T>::Id()
-//    lors du premier appel (lazy init, thread-safe via atomic).
-//  - NkTypeRegistry stocke les métadonnées : taille, alignement, ctor/dtor/move.
-//  - Zéro macro obligatoire — l'enregistrement est automatique via template.
-//  - NK_COMPONENT(T) est optionnel : il enrichit les métadonnées (nom, champs).
-// =============================================================================
 
 #pragma once
 
@@ -787,8 +771,3 @@ namespace nkentseu {
 
 	} // namespace ecs
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,15 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkPlanSheet.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief En-tête INTERNE du module : la feuille A3 à la charte Rihen (repère, textes, cotes, usages, cadre et
- * cartouche), partagée par le dessin des niveaux et par les façades et les coupes. Les autres modules ne l'incluent
- * pas : leur porte est NkPlanDrawing.h.
+ *        cartouche), partagée par le dessin des niveaux et par les façades et les coupes. Les autres modules ne l'incluent
+ *        pas : leur porte est NkPlanDrawing.h.
  * @note Tout est en entiers : les longueurs réelles en dix-millièmes de mètre, la feuille en centièmes de millimètre.
  *       Son histoire : Docs/reference/fr/NKPlan/NkPlanSheet.md
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKPLAN_NKPLANSHEET_H__

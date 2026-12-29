@@ -1,17 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkWGLPixelFormat.h
+ * @brief Le format de pixel demandé à WGL (Windows) pour créer un contexte OpenGL.
+ * @details PIXELFORMATDESCRIPTOR bootstrap configurable (Windows)
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKWGLPIXELFORMAT_H__
 #define __NKENTSEU_NKCANVAS_NKWGLPIXELFORMAT_H__
-/**
- * @file NkWGLPixelFormat.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le format de pixel demandé à WGL (Windows) pour créer un contexte OpenGL.
- * @ingroup CanvasModule
- */
-// NkWGLPixelFormat.h — PIXELFORMATDESCRIPTOR bootstrap configurable (Windows)
 #include "NKCore/NkTypes.h"
 
 namespace nkentseu {

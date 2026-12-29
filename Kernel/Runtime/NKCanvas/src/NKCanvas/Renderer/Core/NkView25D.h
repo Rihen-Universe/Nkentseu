@@ -1,66 +1,65 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkView25D.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La vue 2.5D : une vue 2D avec l'inclinaison de la caméra.
+ * @details la vue 2.5D : une NkView2D (centre, taille, rotation) à laquelle on ajoute l'inclinaison de la caméra,
+ *          la lumière et la HAUTEUR z. Créé le 05/11/2026 (Rodolf : « on ne peut pas créer une NkView héritée de NkView2D
+ *          qui a cet effet ? »). Remplace la structure Camera du jeu.
+ *
+ *          CE FICHIER NE DÉPEND D'AUCUN JEU : il n'inclut que NKMath et l'en-tête des types 2D de NKCanvas. Il est écrit pour
+ *          monter tel quel dans NKCanvas ; MONTÉ le 07/11/2026 (1.5.8) : nkentseu::renderer::NkView25D, le code est celui du
+ *          jeu, seul l'espace de noms change (le jeu garde `nk25d::NkView25D` par un alias, voir FoodHunt/src/NkView25D.h).
+ *
+ *          POURQUOI UNE VUE LOCALE ET NON NkView2D SEULE : une vue 2D n'a que deux axes, elle ne connaît ni la HAUTEUR z (cubes,
+ *          fourmis qui portent un bloc), ni la profondeur de tri, ni l'ombre portée oblique. Ces trois choses sont l'essence du
+ *          2.5D ; elles s'ajoutent ici, et seulement elles.
+ *
+ *          ===== LE MODÈLE (académique) =====
+ *          Le monde a trois axes : x vers la droite, y vers l'avant (vers le bas de l'écran, donc vers le joueur) et z vers le
+ *          haut. On regarde la scène d'en haut, la caméra étant inclinée d'un angle phi au-dessus du plan du sol (phi = 90
+ *          degrés : vue de dessus pure ; phi = 0 : vue de côté).
+ *
+ *          1. PROJECTION ORTHOGRAPHIQUE sur le « plan de projection ». Soit u = (0, cos phi, sin phi) le vecteur unitaire qui
+ *             pointe vers la caméra et w = (0, sin phi, -cos phi) l'axe vertical de l'écran (vers le bas). Un point P = (x, y,
+ *             z) a
+ *                 plan_x = x ,   plan_y = P . w = y sin phi - z cos phi .
+ *             On divise plan_y par cos phi (simple changement d'unité, pour garder une hauteur z « vraie » en pixels) :
+ *                 plan_y = y * tilt - z ,   avec  tilt = tan phi .
+ *             L'inclinaison `tilt` écrase le sol verticalement (tilt < 1 : un pas en y avance moins vite à l'écran qu'un pas en
+ *             x) et la hauteur z remonte l'objet d'autant. Pourquoi ORTHOGRAPHIQUE et pas en perspective : tous les blocs
+ *             gardent la même taille quelle que soit leur distance, ce qui convient à un plateau qu'on lit comme une grille ;
+ *             une perspective demanderait une division par la profondeur et déformerait la grille.
+ *
+ *          2. LA VUE (hérité de NkView2D). `center` est le point du PLAN DE PROJECTION vu au milieu de la fenêtre et `size` la
+ *          taille
+ *             de la zone du plan qui est visible ; `window` est la taille de la fenêtre en pixels. Un point du plan p devient le
+ *             pixel
+ *                 pixel = (p - (center - size / 2)) * (window / size) .
+ *             Project rend donc des PIXELS DE FENÊTRE : il n'y a pas de second calcul d'échelle à côté. VUE NEUTRE : window ==
+ *             size et center == size / 2 ; alors pixel == plan (échelle 1, aucun décalage) : c'est exactement l'ancienne formule
+ *             (x, y * tilt - z) de la structure Camera, avec origine nulle. `rotation` (héritée) reste à 0 : une vue qui tourne
+ *             n'a pas de sens avec une projection oblique dont l'axe vertical est l'axe de la hauteur.
+ *
+ *          3. PROFONDEUR (algorithme du peintre). La proximité à la caméra d'un point est son produit scalaire avec u :
+ *                 P . u = y cos phi + z sin phi ;  divisé par cos phi :  y + z tan phi = y + z * tilt .
+ *             C'est Depth. Plus la valeur est grande, plus le point est proche (plus bas à l'écran, ou plus haut dans l'air).
+ *             Les commandes de dessin sont triées par cette valeur croissante, puis dessinées dans cet ordre.
+ *
+ *          4. OMBRE PORTÉE. Une lumière de direction (lightDir.x, lightDir.y) par unité de hauteur : un point à la hauteur z
+ *          projette
+ *             son ombre sur le sol en (x + lightDir.x * z, y + lightDir.y * z), puis on projette ce point du sol avec z = 0.
+ *             C'est une projection oblique parallèle (la lumière est supposée infiniment lointaine).
+ *
+ *          ADAPTATION À L'ÉCRAN. NkResizePolicy (même en-tête que NkView2D) nomme cinq réponses à « que devient l'image quand la
+ *          fenêtre change de forme » ; aucune ne convient telle quelle ici : les bandes noires de
+ *          NK_ResizePolicy_Fit_Letterbox seraient laides. `Adapt` fait NK_ResizePolicy_Fit_Letterbox (rapport conservé, tout le
+ *          monde de référence visible) mais REMPLIT les bandes en montrant plus de monde (herbe) au lieu de noir : l'échelle est
+ *          min(W / refW, H / refH) et la zone visible s'étend sur
+ *          l'autre axe. Le jeu n'a ainsi qu'une seule échelle, celle de la vue.
  * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// NkView25D.h : la vue 2.5D : une NkView2D (centre, taille, rotation) à laquelle on ajoute l'inclinaison de la caméra,
-// la lumière et la HAUTEUR z. Créé le 05/11/2026 (Rodolf : « on ne peut pas créer une NkView héritée de NkView2D
-// qui a cet effet ? »). Remplace la structure Camera du jeu.
-//
-// CE FICHIER NE DÉPEND D'AUCUN JEU : il n'inclut que NKMath et l'en-tête des types 2D de NKCanvas. Il est écrit pour
-// monter tel quel dans NKCanvas ; MONTÉ le 07/11/2026 (1.5.8) : nkentseu::renderer::NkView25D, le code est celui du
-// jeu, seul l'espace de noms change (le jeu garde `nk25d::NkView25D` par un alias, voir FoodHunt/src/NkView25D.h).
-//
-// POURQUOI UNE VUE LOCALE ET NON NkView2D SEULE : une vue 2D n'a que deux axes, elle ne connaît ni la HAUTEUR z (cubes,
-// fourmis qui portent un bloc), ni la profondeur de tri, ni l'ombre portée oblique. Ces trois choses sont l'essence du
-// 2.5D ; elles s'ajoutent ici, et seulement elles.
-//
-// ===== LE MODÈLE (académique) =====
-// Le monde a trois axes : x vers la droite, y vers l'avant (vers le bas de l'écran, donc vers le joueur) et z vers le
-// haut. On regarde la scène d'en haut, la caméra étant inclinée d'un angle phi au-dessus du plan du sol (phi = 90
-// degrés : vue de dessus pure ; phi = 0 : vue de côté).
-//
-// 1. PROJECTION ORTHOGRAPHIQUE sur le « plan de projection ». Soit u = (0, cos phi, sin phi) le vecteur unitaire qui
-//    pointe vers la caméra et w = (0, sin phi, -cos phi) l'axe vertical de l'écran (vers le bas). Un point P = (x, y,
-//    z) a
-//        plan_x = x ,   plan_y = P . w = y sin phi - z cos phi .
-//    On divise plan_y par cos phi (simple changement d'unité, pour garder une hauteur z « vraie » en pixels) :
-//        plan_y = y * tilt - z ,   avec  tilt = tan phi .
-//    L'inclinaison `tilt` écrase le sol verticalement (tilt < 1 : un pas en y avance moins vite à l'écran qu'un pas en
-//    x) et la hauteur z remonte l'objet d'autant. Pourquoi ORTHOGRAPHIQUE et pas en perspective : tous les blocs
-//    gardent la même taille quelle que soit leur distance, ce qui convient à un plateau qu'on lit comme une grille ;
-//    une perspective demanderait une division par la profondeur et déformerait la grille.
-//
-// 2. LA VUE (hérité de NkView2D). `center` est le point du PLAN DE PROJECTION vu au milieu de la fenêtre et `size` la
-// taille
-//    de la zone du plan qui est visible ; `window` est la taille de la fenêtre en pixels. Un point du plan p devient le
-//    pixel
-//        pixel = (p - (center - size / 2)) * (window / size) .
-//    Project rend donc des PIXELS DE FENÊTRE : il n'y a pas de second calcul d'échelle à côté. VUE NEUTRE : window ==
-//    size et center == size / 2 ; alors pixel == plan (échelle 1, aucun décalage) : c'est exactement l'ancienne formule
-//    (x, y * tilt - z) de la structure Camera, avec origine nulle. `rotation` (héritée) reste à 0 : une vue qui tourne
-//    n'a pas de sens avec une projection oblique dont l'axe vertical est l'axe de la hauteur.
-//
-// 3. PROFONDEUR (algorithme du peintre). La proximité à la caméra d'un point est son produit scalaire avec u :
-//        P . u = y cos phi + z sin phi ;  divisé par cos phi :  y + z tan phi = y + z * tilt .
-//    C'est Depth. Plus la valeur est grande, plus le point est proche (plus bas à l'écran, ou plus haut dans l'air).
-//    Les commandes de dessin sont triées par cette valeur croissante, puis dessinées dans cet ordre.
-//
-// 4. OMBRE PORTÉE. Une lumière de direction (lightDir.x, lightDir.y) par unité de hauteur : un point à la hauteur z
-// projette
-//    son ombre sur le sol en (x + lightDir.x * z, y + lightDir.y * z), puis on projette ce point du sol avec z = 0.
-//    C'est une projection oblique parallèle (la lumière est supposée infiniment lointaine).
-//
-// ADAPTATION À L'ÉCRAN. NkResizePolicy (même en-tête que NkView2D) nomme cinq réponses à « que devient l'image quand la
-// fenêtre change de forme » ; aucune ne convient telle quelle ici : les bandes noires de
-// NK_ResizePolicy_Fit_Letterbox seraient laides. `Adapt` fait NK_ResizePolicy_Fit_Letterbox (rapport conservé, tout le
-// monde de référence visible) mais REMPLIT les bandes en montrant plus de monde (herbe) au lieu de noir : l'échelle est
-// min(W / refW, H / refH) et la zone visible s'étend sur
-// l'autre axe. Le jeu n'a ainsi qu'une seule échelle, celle de la vue.
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKVIEW25D_H__

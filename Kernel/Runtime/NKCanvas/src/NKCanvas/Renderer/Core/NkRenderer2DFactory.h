@@ -1,32 +1,29 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkRenderer2DFactory.h
+ * @brief La fabrique des moteurs de rendu 2D, sur un contexte graphique existant.
+ * @details Creates a 2D renderer from an existing graphics context
+ *
+ *          Usage:
+ *            NkIGraphicsContext* gfx = NkContextFactory::Create(window, desc);
+ *            NkIRenderer2D* r2d = NkRenderer2DFactory::Create(gfx);
+ *            if (!r2d) { ... } (API non prise en charge)
+ *
+ *            // Each frame:
+ *            r2d->Clear(NkColor2D::Black);
+ *            r2d->Begin();
+ *              r2d->DrawFilledRect({100,100,200,50}, NkColor2D::Red);
+ *              r2d->DrawSprite(sprite);
+ *              r2d->DrawText(label);
+ *            r2d->End();
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKRENDERER2DFACTORY_H__
 #define __NKENTSEU_NKCANVAS_NKRENDERER2DFACTORY_H__
-/**
- * @file NkRenderer2DFactory.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La fabrique des moteurs de rendu 2D, sur un contexte graphique existant.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkRenderer2DFactory.h — Creates a 2D renderer from an existing graphics context
-//
-// Usage:
-//   NkIGraphicsContext* gfx = NkContextFactory::Create(window, desc);
-//   NkIRenderer2D* r2d = NkRenderer2DFactory::Create(gfx);
-//   if (!r2d) { /* unsupported API */ }
-//
-//   // Each frame:
-//   r2d->Clear(NkColor2D::Black);
-//   r2d->Begin();
-//     r2d->DrawFilledRect({100,100,200,50}, NkColor2D::Red);
-//     r2d->DrawSprite(sprite);
-//     r2d->DrawText(label);
-//   r2d->End();
-// =============================================================================
 #include "NKCanvas/Renderer/Core/NkIRenderer2D.h"
 #include "NKPlatform/NkCGXDetect.h"
 

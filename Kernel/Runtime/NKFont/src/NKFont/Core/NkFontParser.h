@@ -1,35 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFontParser.h
-// =============================================================================
-// Description :
-//   Parser TTF/OTF/WOFF + rastériseur scanline + SDF.
-//
-// Formats supportés :
-//   ✅ TTF SimpleGlyph + CompositeGlyph
-//   ✅ TTC (TrueType Collection) via faceIndex
-//   ✅ OTF avec table glyf (contours TrueType)
-//   ✅ OTF/CFF (Type 2 charstrings — interpréteur intégré)
-//   ✅ WOFF (décompresseur zlib intégré)
-//   ⚠  WOFF2 (Brotli — non supporté, dépendance externe requise)
-//   ✅ cmap format 4 (BMP) et format 12 (full Unicode)
-//   ✅ kern table format 0
-//   ✅ SDF generation (Signed Distance Field)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-
 /**
  * @file NkFontParser.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Lecture des polices TTF, OTF, CFF et WOFF (tables, glyphes, mesures), rasteriseur de glyphes, calage, SDF.
+ * @details Parser TTF/OTF/WOFF + rastériseur scanline + SDF.
+ *
+ *          Formats supportés :
+ *            ✅ TTF SimpleGlyph + CompositeGlyph
+ *            ✅ TTC (TrueType Collection) via faceIndex
+ *            ✅ OTF avec table glyf (contours TrueType)
+ *            ✅ OTF/CFF (Type 2 charstrings — interpréteur intégré)
+ *            ✅ WOFF (décompresseur zlib intégré)
+ *            ⚠  WOFF2 (Brotli — non supporté, dépendance externe requise)
+ *            ✅ cmap format 4 (BMP) et format 12 (full Unicode)
+ *            ✅ kern table format 0
+ *            ✅ SDF generation (Signed Distance Field)
  * @note Unités : les fonctions sans facteur d'échelle parlent en unités de dessin de la police (unitsPerEm par
  *       cadratin, y vers le haut) ; les fonctions de bitmap parlent en texels (y vers le bas).
  * @ingroup NKFont
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -718,8 +706,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NK_NKFONT_CORE_NKFONTPARSER_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-// Tous droits réservés.
-// ============================================================

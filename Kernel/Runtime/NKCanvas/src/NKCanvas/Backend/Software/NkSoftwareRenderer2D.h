@@ -1,19 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkSoftwareRenderer2D.h
+ * @brief Le moteur de rendu 2D du backend logiciel, qui dessine sur le processeur.
+ * @details CPU software renderer backend (SIMD optimisé)
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKSOFTWARERENDERER2D_H__
 #define __NKENTSEU_NKCANVAS_NKSOFTWARERENDERER2D_H__
-/**
- * @file NkSoftwareRenderer2D.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le moteur de rendu 2D du backend logiciel, qui dessine sur le processeur.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkSoftwareRenderer2D.h — CPU software renderer backend (SIMD optimisé)
-// =============================================================================
 #include "NKCanvas/Renderer/Batch/NkBatchRenderer2D.h"
 #include "NkSoftwareContext.h"
 

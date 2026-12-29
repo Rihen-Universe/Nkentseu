@@ -1,21 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkTracker.h
-// =============================================================================
-// Description :
-//   Détection de fuites mémoire O(1) via table de hachage.
-//
-// Caractéristiques :
-//  - Séparation claire déclarations (.h) / implémentations (.cpp)
-//  - Réutilisation des primitives NKCore (ZÉRO duplication)
-//  - Thread-safe via NkSpinLock de NKCore
-//  - Intégration avec NkTag.h pour le tagging des allocations
-//  - Overhead minimal en release via macros conditionnelles
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkTracker.h
+ * @brief Détection de fuites mémoire O(1) via table de hachage.
+ * @details Caractéristiques :
+ *          - Séparation claire déclarations (.h) / implémentations (.cpp)
+ *          - Réutilisation des primitives NKCore (ZÉRO duplication)
+ *          - Thread-safe via NkSpinLock de NKCore
+ *          - Intégration avec NkTag.h pour le tagging des allocations
+ *          - Overhead minimal en release via macros conditionnelles
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -655,8 +649,3 @@ namespace nkentseu {
 		lastFrameBytes = stats.liveBytes;
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

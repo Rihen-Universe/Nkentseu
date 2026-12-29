@@ -1,38 +1,28 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkAssert.h
-// =============================================================================
-// Description :
-//   Macros d'assertions runtime et compile-time pour débogage et validation.
-//
-// Caractéristiques :
-//  - Macro NKENTSEU_ASSERT() pour assertions conditionnelles en debug
-//  - Macro NKENTSEU_ASSERT_MSG() avec message personnalisé pour contexte
-//  - Macro NKENTSEU_VERIFY() pour validations toujours exécutées (même en release)
-//  - Macro NKENTSEU_STATIC_ASSERT() portable pour assertions compile-time
-//  - Intégration avec NkAssertHandler pour gestion centralisée des échecs
-//  - Support multi-compilateur : C++11 static_assert, C11 _Static_assert, fallback C99
-//  - Zéro overhead en production : assertions désactivées via NKENTSEU_ENABLE_ASSERTS
-//
-// Intégration :
-//  - Utilise NKCore/Assert/NkAssertion.h pour NkAssertionInfo et NkAssertAction
-//  - Utilise NKCore/Assert/NkAssertHandler.h pour gestion centralisée
-//  - Utilise NKCore/Assert/NkDebugBreak.h pour points d'arrêt debugger
-//  - Utilise NKCore/NkConfig.h pour NKENTSEU_ENABLE_ASSERTS et autres flags
-//  - Utilise NKCore/NkPlatform.h pour NKENTSEU_FILE_NAME, NKENTSEU_LINE_NUMBER, etc.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-/**
+﻿/**
  * @file NkAssert.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les macros d'assertion : NKENTSEU_ASSERT et ses variantes à l'exécution, et les assertions à la compilation.
+ * @details Macros d'assertions runtime et compile-time pour débogage et validation.
+ *
+ *          Caractéristiques :
+ *           - Macro NKENTSEU_ASSERT() pour assertions conditionnelles en debug
+ *           - Macro NKENTSEU_ASSERT_MSG() avec message personnalisé pour contexte
+ *           - Macro NKENTSEU_VERIFY() pour validations toujours exécutées (même en release)
+ *           - Macro NKENTSEU_STATIC_ASSERT() portable pour assertions compile-time
+ *           - Intégration avec NkAssertHandler pour gestion centralisée des échecs
+ *           - Support multi-compilateur : C++11 static_assert, C11 _Static_assert, fallback C99
+ *           - Zéro overhead en production : assertions désactivées via NKENTSEU_ENABLE_ASSERTS
+ *
+ *          Intégration :
+ *           - Utilise NKCore/Assert/NkAssertion.h pour NkAssertionInfo et NkAssertAction
+ *           - Utilise NKCore/Assert/NkAssertHandler.h pour gestion centralisée
+ *           - Utilise NKCore/Assert/NkDebugBreak.h pour points d'arrêt debugger
+ *           - Utilise NKCore/NkConfig.h pour NKENTSEU_ENABLE_ASSERTS et autres flags
+ *           - Utilise NKCore/NkPlatform.h pour NKENTSEU_FILE_NAME, NKENTSEU_LINE_NUMBER, etc.
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/assertions.cpp (les fragments de a_compiler/NkAssert.md)
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkAssert.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -329,8 +319,3 @@
 /** @} */ // End of StaticAssertMacros
 
 #endif // NKENTSEU_CORE_NKASSERT_H_INCLUDED
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

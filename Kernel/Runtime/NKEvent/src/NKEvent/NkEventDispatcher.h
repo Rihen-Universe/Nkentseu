@@ -1,51 +1,45 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkEventDispatcher.h
+ * @brief Trois outils complémentaires pour la gestion des événements et des entrées
+ *        au sein du moteur NkEntseu, offrant à la fois un modèle push (événements)
+ *        et pull (polling) pour une flexibilité maximale.
+ * @details Composants :
+ *
+ *            1. NkEventDispatcher — Routeur d'événements typés (modèle push)
+ *               - Analogue à EventBroker::Route<T> de l'ancien système.
+ *               - Permet de router un NkEvent* vers des handlers fortement typés.
+ *               - Macro NK_DISPATCH pour simplifier l'enregistrement des callbacks.
+ *
+ *            2. NkInputQuery — Interface de polling direct des entrées (modèle pull)
+ *               - Analogue à InputManager::IsKeyDown / MouseAxis de l'ancien système.
+ *               - Délègue exactement aux membres de NkEventState (NkEventState.h).
+ *               - Instance globale stateless : NkInput (accès direct sans injection).
+ *
+ *            3. NkActionManager / NkAxisManager — Système d'actions et axes nommés
+ *               - Inspirés d'ActionManager / AxisManager de l'ancien système.
+ *               - Adaptés au nouveau système d'événements avec NkInputCode générique.
+ *               - Support des modificateurs, répétition, et résolution dynamique.
+ *
+ *          Correspondance avec l'ancien système :
+ *            EventBroker::Route<T>(fn)     → NkEventDispatcher::Dispatch<T>(fn)
+ *            REGISTER_CLIENT_EVENT(m)      → NK_DISPATCH(d, T, m)
+ *            InputManager::IsKeyDown()     → NkInput.IsKeyDown()
+ *            InputManager::IsMouseDown()   → NkInput.IsMouseDown()
+ *            InputManager::MousePosition   → NkInput.MouseX() / MouseY()
+ *            InputManager::MouseDelta      → NkInput.MouseDeltaX() / MouseY()
+ *            InputManager::GamepadAxis()   → NkInput.GamepadAxis()
+ *            ActionManager                 → NkActionManager
+ *            AxisManager                   → NkAxisManager
+ *
+ *          Version : 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #ifndef NKENTSEU_EVENT_NKEVENTDISPATCHER_H
 #define NKENTSEU_EVENT_NKEVENTDISPATCHER_H
 
 #pragma once
-
-// =============================================================================
-// Fichier : NkEventDispatcher.h
-// =============================================================================
-// Description :
-//   Trois outils complémentaires pour la gestion des événements et des entrées
-//   au sein du moteur NkEntseu, offrant à la fois un modèle push (événements)
-//   et pull (polling) pour une flexibilité maximale.
-//
-// Composants :
-//
-//   1. NkEventDispatcher — Routeur d'événements typés (modèle push)
-//      - Analogue à EventBroker::Route<T> de l'ancien système.
-//      - Permet de router un NkEvent* vers des handlers fortement typés.
-//      - Macro NK_DISPATCH pour simplifier l'enregistrement des callbacks.
-//
-//   2. NkInputQuery — Interface de polling direct des entrées (modèle pull)
-//      - Analogue à InputManager::IsKeyDown / MouseAxis de l'ancien système.
-//      - Délègue exactement aux membres de NkEventState (NkEventState.h).
-//      - Instance globale stateless : NkInput (accès direct sans injection).
-//
-//   3. NkActionManager / NkAxisManager — Système d'actions et axes nommés
-//      - Inspirés d'ActionManager / AxisManager de l'ancien système.
-//      - Adaptés au nouveau système d'événements avec NkInputCode générique.
-//      - Support des modificateurs, répétition, et résolution dynamique.
-//
-// Correspondance avec l'ancien système :
-//   EventBroker::Route<T>(fn)     → NkEventDispatcher::Dispatch<T>(fn)
-//   REGISTER_CLIENT_EVENT(m)      → NK_DISPATCH(d, T, m)
-//   InputManager::IsKeyDown()     → NkInput.IsKeyDown()
-//   InputManager::IsMouseDown()   → NkInput.IsMouseDown()
-//   InputManager::MousePosition   → NkInput.MouseX() / MouseY()
-//   InputManager::MouseDelta      → NkInput.MouseDeltaX() / MouseY()
-//   InputManager::GamepadAxis()   → NkInput.GamepadAxis()
-//   ActionManager                 → NkActionManager
-//   AxisManager                   → NkAxisManager
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Version : 1.0.0
-// Date : 2026
-// =============================================================================
 
 #include "NkEvent.h"
 #include "NkEventState.h"

@@ -1,37 +1,34 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkLineShape.h
+ * @brief Un segment épais dessiné comme un quadrilatère.
+ * @details Segment de droite epais represente comme un quad (style SFML)
+ *
+ *          Equivalent fonctionnel d'un sprite ligne « thickline » : segment AB d'une
+ *          certaine epaisseur, transforme en rectangle dont l'axe long suit AB.
+ *
+ *          USAGE
+ *            NkLineShape ln({100, 100}, {300, 200}, 4.f);
+ *            ln.SetFillColor(NkColor2D::Yellow);
+ *            target.Draw(ln);
+ *
+ *          IMPLEMENTATION
+ *            GetPointCount() = 4. Les 4 coins du quad sont calcules a partir du vecteur
+ *            normal a AB (perpendiculaire) etire de thickness/2. La rotation/scale du
+ *            transform de NkTransformable s'applique en plus comme d'habitude (utile
+ *            pour animer le segment apres sa creation).
+ *
+ *          REMARQUE
+ *            Pour un trait fin sans epaisseur (1 pixel), utiliser NkRenderer2D::DrawLine
+ *            directement — plus efficient (1 segment LINE vs 4 vertices TRIANGLE_FAN).
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKLINESHAPE_H__
 #define __NKENTSEU_NKCANVAS_NKLINESHAPE_H__
-/**
- * @file NkLineShape.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Un segment épais dessiné comme un quadrilatère.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkLineShape.h — Segment de droite epais represente comme un quad (style SFML)
-//
-// Equivalent fonctionnel d'un sprite ligne « thickline » : segment AB d'une
-// certaine epaisseur, transforme en rectangle dont l'axe long suit AB.
-//
-// USAGE
-//   NkLineShape ln({100, 100}, {300, 200}, 4.f);
-//   ln.SetFillColor(NkColor2D::Yellow);
-//   target.Draw(ln);
-//
-// IMPLEMENTATION
-//   GetPointCount() = 4. Les 4 coins du quad sont calcules a partir du vecteur
-//   normal a AB (perpendiculaire) etire de thickness/2. La rotation/scale du
-//   transform de NkTransformable s'applique en plus comme d'habitude (utile
-//   pour animer le segment apres sa creation).
-//
-// REMARQUE
-//   Pour un trait fin sans epaisseur (1 pixel), utiliser NkRenderer2D::DrawLine
-//   directement — plus efficient (1 segment LINE vs 4 vertices TRIANGLE_FAN).
-// =============================================================================
 
 #include "NkShape.h"
 #include "NKMath/NKMath.h"

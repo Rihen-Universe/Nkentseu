@@ -1,21 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkUniquePtr.h
-// =============================================================================
-// Description :
-//   Smart pointer unique ownership avec support d'allocateur personnalisé.
-//
-// Caractéristiques :
-//  - Header-only : toutes les implémentations sont inline (requis pour templates)
-//  - Réutilisation des allocateurs NKMemory (ZÉRO duplication de logique)
-//  - API compatible std::unique_ptr avec extensions NKMemory
-//  - Support explicite pour tableaux (T[]) avec DeleteArray
-//  - noexcept sur toutes les opérations de destruction/transfert
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkUniquePtr.h
+ * @brief Smart pointer unique ownership avec support d'allocateur personnalisé.
+ * @details Caractéristiques :
+ *          - Header-only : toutes les implémentations sont inline (requis pour templates)
+ *          - Réutilisation des allocateurs NKMemory (ZÉRO duplication de logique)
+ *          - API compatible std::unique_ptr avec extensions NKMemory
+ *          - Support explicite pour tableaux (T[]) avec DeleteArray
+ *          - noexcept sur toutes les opérations de destruction/transfert
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -700,8 +694,3 @@ namespace nkentseu {
 	3. Pour les allocateurs : utiliser NkMakeUniqueWithAllocator au lieu de custom deleter manuel
 	4. Vérifier que les types utilisés sont compatibles avec NKCore types (nk_size, etc.)
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,10 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// NKWindow/pch/pch.h — Precompiled header
-// Stable STL headers used throughout the windowing / rendering subsystem.
-// -----------------------------------------------------------------------------
+/**
+ * @file pch.h
+ * @brief Precompiled header
+ *        Stable STL headers used throughout the windowing / rendering subsystem.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 

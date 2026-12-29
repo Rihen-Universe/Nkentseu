@@ -1,21 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkTag.h
-// =============================================================================
-// Description :
-//   Système de tagging et budgétisation mémoire pour le profiling et le debugging.
-//
-// Caractéristiques :
-//  - Réutilisation des types NKCore (ZÉRO duplication)
-//  - API thread-safe pour le tracking mémoire en temps réel
-//  - Macros NKENTSEU_MEMORY_API pour la visibilité des symboles
-//  - Extensible : nouveaux tags ajoutés sans breaking change
-//  - Debug-only en release : overhead minimal en production
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkTag.h
+ * @brief Système de tagging et budgétisation mémoire pour le profiling et le debugging.
+ * @details Caractéristiques :
+ *          - Réutilisation des types NKCore (ZÉRO duplication)
+ *          - API thread-safe pour le tracking mémoire en temps réel
+ *          - Macros NKENTSEU_MEMORY_API pour la visibilité des symboles
+ *          - Extensible : nouveaux tags ajoutés sans breaking change
+ *          - Debug-only en release : overhead minimal en production
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -651,8 +645,3 @@ namespace nkentseu {
 							  stats.averageSize);
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

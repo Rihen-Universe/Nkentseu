@@ -1,22 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkHash.h
-// =============================================================================
-// Description :
-//   Conteneurs de hachage performants : HashSet et HashMap à clés pointeurs.
-//
-// Caractéristiques :
-//  - Séparation claire déclarations (.h) / implémentations (.cpp)
-//  - Réutilisation des allocateurs NKMemory (ZÉRO duplication de logique d'alloc)
-//  - Hashing optimisé (MurmurHash3 finalizer) pour distribution uniforme
-//  - Open addressing avec linear probing + tombstones pour suppression O(1)
-//  - Capacité toujours puissance de 2 : masking au lieu de modulo pour performance
-//  - Non thread-safe par défaut : responsabilité de l'appelant pour synchronisation
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkHash.h
+ * @brief Conteneurs de hachage performants : HashSet et HashMap à clés pointeurs.
+ * @details Caractéristiques :
+ *          - Séparation claire déclarations (.h) / implémentations (.cpp)
+ *          - Réutilisation des allocateurs NKMemory (ZÉRO duplication de logique d'alloc)
+ *          - Hashing optimisé (MurmurHash3 finalizer) pour distribution uniforme
+ *          - Open addressing avec linear probing + tombstones pour suppression O(1)
+ *          - Capacité toujours puissance de 2 : masking au lieu de modulo pour performance
+ *          - Non thread-safe par défaut : responsabilité de l'appelant pour synchronisation
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -790,8 +784,3 @@ namespace nkentseu {
 		set.Shutdown();
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

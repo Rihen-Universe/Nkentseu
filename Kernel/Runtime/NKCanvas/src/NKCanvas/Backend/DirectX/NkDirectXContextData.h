@@ -1,19 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkDirectXContextData.h
+ * @brief Les objets natifs des contextes Direct3D 11 et Direct3D 12.
+ * @details Données internes DX11 et DX12
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKDIRECTXCONTEXTDATA_H__
 #define __NKENTSEU_NKCANVAS_NKDIRECTXCONTEXTDATA_H__
-/**
- * @file NkDirectXContextData.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les objets natifs des contextes Direct3D 11 et Direct3D 12.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkDirectXContextData.h — Données internes DX11 et DX12
-// =============================================================================
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 
 #ifndef WIN32_LEAN_AND_MEAN

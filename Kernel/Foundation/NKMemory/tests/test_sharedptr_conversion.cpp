@@ -1,34 +1,28 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_sharedptr_conversion.cpp
-// =============================================================================
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
-// Description :
-// NkSharedPtr<Derivee> se convertit en NkSharedPtr<Base>, comme
-// std::shared_ptr : copie (compteur partage) et deplacement (source videe).
-//
-// POURQUOI (21/10/2026) : les exemples de NKLogger (NkLogger.h l. 107, 181,
-// 186, signales par des apprenants) passent NkMakeShared<NkConsoleSink>() a
-// NkLogger::AddSink(NkSharedPtr<NkISink>). Sans conversion vers la base, cet
-// usage ne compilait pas : le code du depot contournait par
-// « NkSharedPtr<NkISink> s(new NkConsoleSink()) ».
-//
-// PRE-ENREGISTREMENT :
-//   (c1) copie Derivee -> Base : meme objet, UseCount 2 des deux cotes
-//   (c2) deplacement Derivee -> Base : source vide, UseCount 1, meme objet
-//   (c3) destruction UNE fois, par le type REEL, meme sans destructeur virtuel
-//        dans la base (le bloc de controle garde NkSharedControlBlock<Derivee>)
-//   (c4) Derivee -> const Base, et pointeur nul converti reste nul
-//   (c5) la conversion n'existe QUE si Derivee* -> Base* existe : deux
-//        surcharges Pick(NkSharedPtr<A>) et Pick(NkSharedPtr<B>), un
-//        NkSharedPtr<NkTestDerivedFromA> choisit A sans ambiguite (une conversion non
-//        contrainte rendrait l'appel ambigu : erreur de compilation)
-// Contre-epreuve : retirer les deux constructeurs de conversion -> ce fichier
-// ne compile plus ; retirer la contrainte -> (c5) ne compile plus (ambigu).
-// =============================================================================
+/**
+ * @file test_sharedptr_conversion.cpp
+ * @brief NkSharedPtr<Derivee> se convertit en NkSharedPtr<Base>, comme
+ *        std::shared_ptr : copie (compteur partage) et deplacement (source videe).
+ * @details POURQUOI (21/10/2026) : les exemples de NKLogger (NkLogger.h l. 107, 181,
+ *          186, signales par des apprenants) passent NkMakeShared<NkConsoleSink>() a
+ *          NkLogger::AddSink(NkSharedPtr<NkISink>). Sans conversion vers la base, cet
+ *          usage ne compilait pas : le code du depot contournait par
+ *          « NkSharedPtr<NkISink> s(new NkConsoleSink()) ».
+ *
+ *          PRE-ENREGISTREMENT :
+ *            (c1) copie Derivee -> Base : meme objet, UseCount 2 des deux cotes
+ *            (c2) deplacement Derivee -> Base : source vide, UseCount 1, meme objet
+ *            (c3) destruction UNE fois, par le type REEL, meme sans destructeur virtuel
+ *                 dans la base (le bloc de controle garde NkSharedControlBlock<Derivee>)
+ *            (c4) Derivee -> const Base, et pointeur nul converti reste nul
+ *            (c5) la conversion n'existe QUE si Derivee* -> Base* existe : deux
+ *                 surcharges Pick(NkSharedPtr<A>) et Pick(NkSharedPtr<B>), un
+ *                 NkSharedPtr<NkTestDerivedFromA> choisit A sans ambiguite (une conversion non
+ *                 contrainte rendrait l'appel ambigu : erreur de compilation)
+ *          Contre-epreuve : retirer les deux constructeurs de conversion -> ce fichier
+ *          ne compile plus ; retirer la contrainte -> (c5) ne compile plus (ambigu).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

@@ -1,59 +1,56 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkRenderer2D.h
+ * @brief La façade de dessin 2D d'une cible de rendu, qui transmet chaque appel à son moteur (NkIRenderer2D).
+ * @details Facade concrete user-facing pour le moteur 2D de NKCanvas
+ *
+ *          ROLE
+ *            NkIRenderer2D est l'interface abstraite implementee par les 5 backends
+ *            (Software, OpenGL, Vulkan, DX11, DX12). C'est un detail d'implementation.
+ *            NkRenderer2D (cette classe) est la facade publique, concrete, que les
+ *            utilisateurs manipulent — c'est ce nom-la qui apparait dans le code
+ *            client (« preferer NkRenderer2D a NkIRenderer2D », decision archi 2026-05-29).
+ *
+ *          HIERARCHIE
+ *            NkRenderer2D (concrete, facade)
+ *                 │ wraps
+ *                 ▼
+ *            NkIRenderer2D* (interface backend, non-owning)
+ *                 │ implemente par
+ *                 ▼
+ *            NkSoftwareRenderer2D / NkOpenGLRenderer2D / NkVulkanRenderer2D / NkDX11Renderer2D / NkDX12Renderer2D
+ *
+ *          USAGE
+ *            NkRenderWindow target(window, desc);
+ *            NkRenderer2D& r = target.GetRenderer2D();    // facade exposee par le target
+ *
+ *            r.Clear(NkColor2D::Black);
+ *            r.DrawLine({10, 10}, {200, 50}, NkColor2D::Red, 2.f);
+ *            r.DrawFilledRect({50, 50, 100, 100}, NkColor2D::Blue);
+ *            r.Draw(sprite);                              // NkDrawable nouveau style
+ *            r.Draw(spriteOld);                           // NkIDrawable2D compat
+ *
+ *          PROPRIETE
+ *            NkRenderer2D ne POSSEDE pas son backend NkIRenderer2D* — le NkRenderTarget
+ *            qui le contient est proprietaire (typiquement via memory::NkUniquePtr).
+ *            Le NkRenderer2D est juste une projection. La duree de vie suit celle du
+ *            NkRenderTarget englobant.
+ *
+ *          EVOLUTION
+ *            La facade ajoute par-dessus NkIRenderer2D :
+ *              - Draw(NkDrawable&, NkRenderStates) — nouveau pattern target.Draw
+ *              - Acces a NkRenderTarget* pour les drawables qui ont besoin d'y
+ *                repasser (ex. composition parent-enfant)
+ *            Aucun cout de virtualisation supplementaire : tous les appels sont
+ *            forwardes inline a mBackend.
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKRENDERER2D_H__
 #define __NKENTSEU_NKCANVAS_NKRENDERER2D_H__
-/**
- * @file NkRenderer2D.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La façade de dessin 2D d'une cible de rendu, qui transmet chaque appel à son moteur (NkIRenderer2D).
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkRenderer2D.h — Facade concrete user-facing pour le moteur 2D de NKCanvas
-//
-// ROLE
-//   NkIRenderer2D est l'interface abstraite implementee par les 5 backends
-//   (Software, OpenGL, Vulkan, DX11, DX12). C'est un detail d'implementation.
-//   NkRenderer2D (cette classe) est la facade publique, concrete, que les
-//   utilisateurs manipulent — c'est ce nom-la qui apparait dans le code
-//   client (« preferer NkRenderer2D a NkIRenderer2D », decision archi 2026-05-29).
-//
-// HIERARCHIE
-//   NkRenderer2D (concrete, facade)
-//        │ wraps
-//        ▼
-//   NkIRenderer2D* (interface backend, non-owning)
-//        │ implemente par
-//        ▼
-//   NkSoftwareRenderer2D / NkOpenGLRenderer2D / NkVulkanRenderer2D / NkDX11Renderer2D / NkDX12Renderer2D
-//
-// USAGE
-//   NkRenderWindow target(window, desc);
-//   NkRenderer2D& r = target.GetRenderer2D();    // facade exposee par le target
-//
-//   r.Clear(NkColor2D::Black);
-//   r.DrawLine({10, 10}, {200, 50}, NkColor2D::Red, 2.f);
-//   r.DrawFilledRect({50, 50, 100, 100}, NkColor2D::Blue);
-//   r.Draw(sprite);                              // NkDrawable nouveau style
-//   r.Draw(spriteOld);                           // NkIDrawable2D compat
-//
-// PROPRIETE
-//   NkRenderer2D ne POSSEDE pas son backend NkIRenderer2D* — le NkRenderTarget
-//   qui le contient est proprietaire (typiquement via memory::NkUniquePtr).
-//   Le NkRenderer2D est juste une projection. La duree de vie suit celle du
-//   NkRenderTarget englobant.
-//
-// EVOLUTION
-//   La facade ajoute par-dessus NkIRenderer2D :
-//     - Draw(NkDrawable&, NkRenderStates) — nouveau pattern target.Draw
-//     - Acces a NkRenderTarget* pour les drawables qui ont besoin d'y
-//       repasser (ex. composition parent-enfant)
-//   Aucun cout de virtualisation supplementaire : tous les appels sont
-//   forwardes inline a mBackend.
-// =============================================================================
 
 #include "NKCanvas/Renderer/Core/NkRenderer2DTypes.h"
 #include "NKCanvas/Renderer/Core/NkIRenderer2D.h" // delegation : on a besoin du type complet

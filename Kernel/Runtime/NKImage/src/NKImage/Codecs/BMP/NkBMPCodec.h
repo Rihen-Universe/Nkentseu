@@ -1,16 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkBMPCodec.h
+ * @brief Codec BMP — DIB complet (lecture + écriture).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKIMAGE_NKBMPCODEC_H__
 #define __NKENTSEU_NKIMAGE_NKBMPCODEC_H__
-/**
- * @File    NkBMPCodec.h
- * @Brief   Codec BMP — DIB complet (lecture + écriture).
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- */
 #include "NKImage/Core/NkImage.h"
 
 namespace nkentseu {

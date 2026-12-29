@@ -1,38 +1,30 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkRihenLogo.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le logo complet de Rihen, embarqué en texte SVG.
+ * @details ⚠️ CE FICHIER EST ENGENDRE. Il ne se modifie pas a la main : il recopie
+ *             `Resources/Pong/Textures/logo.svg` tel quel. Pour le regenerer, relancer
+ *             `engendrer_logo.py`.
+ *
+ *          POURQUOI IL EXISTE
+ *            `NkRihenBrand.h` n'embarque que le SYMBOLE — le disque bicolore, 390x390,
+ *            rasterise a 256 px — et l'ecran d'ouverture ecrivait le mot « RIHEN » avec
+ *            une police. A cote de Pong, qui affiche le logo reel, le resultat paraissait
+ *            degrade : un symbole de 256 px agrandi sur un ecran dense, et un mot dessine
+ *            par une fonte au lieu de la marque.
+ *
+ *            Rodolf l'a releve le 13 septembre 2026. `NkCanvasSplash.h` avait prevu le
+ *            cas et le nommait POINT D'EXTENSION : « soit l'embarquer comme le symbole,
+ *            en acceptant 27,7 Ko dans chaque binaire, soit ouvrir la chaine d'assets ».
+ *            On prend la premiere voie : elle conserve la propriete qui compte, AUCUN
+ *            fichier a livrer, donc une ouverture identique sur les sept plateformes.
+ *
+ *          ⚠️ LE LOGO EST LE VRAI. Ce n'est pas une marque redessinee : c'est le fichier
+ *             officiel, celui que Pong charge depuis le disque, octet pour octet.
  * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkRihenLogo.h — le LOGO COMPLET de Rihen, embarque
-//
-// ⚠️ CE FICHIER EST ENGENDRE. Il ne se modifie pas a la main : il recopie
-//    `Resources/Pong/Textures/logo.svg` tel quel. Pour le regenerer, relancer
-//    `engendrer_logo.py`.
-//
-// POURQUOI IL EXISTE
-//   `NkRihenBrand.h` n'embarque que le SYMBOLE — le disque bicolore, 390x390,
-//   rasterise a 256 px — et l'ecran d'ouverture ecrivait le mot « RIHEN » avec
-//   une police. A cote de Pong, qui affiche le logo reel, le resultat paraissait
-//   degrade : un symbole de 256 px agrandi sur un ecran dense, et un mot dessine
-//   par une fonte au lieu de la marque.
-//
-//   Rodolf l'a releve le 13 septembre 2026. `NkCanvasSplash.h` avait prevu le
-//   cas et le nommait POINT D'EXTENSION : « soit l'embarquer comme le symbole,
-//   en acceptant 27,7 Ko dans chaque binaire, soit ouvrir la chaine d'assets ».
-//   On prend la premiere voie : elle conserve la propriete qui compte, AUCUN
-//   fichier a livrer, donc une ouverture identique sur les sept plateformes.
-//
-// ⚠️ LE LOGO EST LE VRAI. Ce n'est pas une marque redessinee : c'est le fichier
-//    officiel, celui que Pong charge depuis le disque, octet pour octet.
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKRIHENLOGO_H__

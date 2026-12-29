@@ -1,22 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkCamera2D.h
-// =============================================================================
-// Description :
-//   La caméra 2D minimale que NkCameraSystem pilote par l'orientation de l'appareil.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkCamera2D.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkCamera2D : une position et une rotation, sans dorsal graphique, écrites par
  *        NkCameraSystem::UpdateVirtualCamera.
+ * @details La caméra 2D minimale que NkCameraSystem pilote par l'orientation de l'appareil.
  * @defgroup CameraVirtual Caméra virtuelle
  * @ingroup NKCamera
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

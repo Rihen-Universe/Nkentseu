@@ -1,42 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkOGGVorbisCodec.h
-// =============================================================================
-// Description :
-//   Decodeur OGG Vorbis from-scratch (port stb_vorbis adapte Nkentseu).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkOGGVorbisCodec.h
+ * @brief Decodeur OGG Vorbis from-scratch (port stb_vorbis adapte Nkentseu).
+ * @reference Algorithme adapte de stb_vorbis.c v1.22 par Sean Barrett (Public Domain).
+ *            Source originale : https://github.com/nothings/stb/blob/master/stb_vorbis.c
+ *            Port en style Nkentseu : types int32/float32/uint8, allocator memory::NkAlloc,
+ *            logger NkLog, lecture fichier via NkFile (heritage AAssetManager Android).
+ * @format Ogg container (pages + packets) + Vorbis codec (codebooks dynamiques +
+ *         floor curves + residue + MDCT). Spec : https://www.xiph.org/vorbis/doc/
+ * @support - Mono, stereo, multi-canal (jusqu'a 8)
+ *          - Sample rates 8 kHz a 192 kHz
+ *          - Bitrates VBR (Variable Bit Rate) tous niveaux
+ *          - Floor type 1 (le plus courant, type 0 deprecate)
+ *          - Residue types 0, 1, 2
+ *          - Headers Vorbis : identification, comment, setup
+ * @output NkAudioSample float32 normalise dans [-1.0, 1.0] (interleaved par frame).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
-/**
- * @File    NkOGGVorbisCodec.h
- *
- * @Reference
- *  Algorithme adapte de stb_vorbis.c v1.22 par Sean Barrett (Public Domain).
- *  Source originale : https://github.com/nothings/stb/blob/master/stb_vorbis.c
- *  Port en style Nkentseu : types int32/float32/uint8, allocator memory::NkAlloc,
- *  logger NkLog, lecture fichier via NkFile (heritage AAssetManager Android).
- *
- * @Format
- *  Ogg container (pages + packets) + Vorbis codec (codebooks dynamiques +
- *  floor curves + residue + MDCT). Spec : https://www.xiph.org/vorbis/doc/
- *
- * @Support
- *  - Mono, stereo, multi-canal (jusqu'a 8)
- *  - Sample rates 8 kHz a 192 kHz
- *  - Bitrates VBR (Variable Bit Rate) tous niveaux
- *  - Floor type 1 (le plus courant, type 0 deprecate)
- *  - Residue types 0, 1, 2
- *  - Headers Vorbis : identification, comment, setup
- *
- * @Output
- *  NkAudioSample float32 normalise dans [-1.0, 1.0] (interleaved par frame).
- */
 
 #include "NKAudio/NkAudio.h"
 

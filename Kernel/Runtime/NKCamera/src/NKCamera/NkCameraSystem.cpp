@@ -1,15 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkCameraSystem.cpp
-// =============================================================================
-// Description :
-//   La façade de la capture caméra (cycle, flux, file, photo, enregistrement, conversions) et
-//   NkMultiCamera.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkCameraSystem.cpp
+ * @brief La façade de la capture caméra (cycle, flux, file, photo, enregistrement, conversions) et
+ *        NkMultiCamera.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkCameraSystem.h"
 #include "NKCamera/NkCamera2D.h"

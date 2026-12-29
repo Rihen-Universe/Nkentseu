@@ -1,43 +1,40 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkShaderBackend.h
+ * @brief La table de rappels par laquelle NkShader agit sur le backend actif.
+ * @details Dispatch table GPU pour NkShader (cross-API)
+ *
+ *          Pattern identique a NkTextureBackend : chaque backend renderer (Software,
+ *          OpenGL, Vulkan, DX11, DX12, Metal) implemente les callbacks et appelle
+ *          NkShaderSetBackend() en fin d'Initialize(). NkShader.cpp utilise la table
+ *          active sans dependre du backend.
+ *
+ *          SOURCES PASSEES A `Create`
+ *            On passe **toutes les variantes** au backend ; le backend choisit celle
+ *            qui correspond a son API et ignore les autres. Si la variante requise
+ *            n'est pas fournie, le backend retourne 0.
+ *
+ *          CALLBACKS
+ *            - Create : compile + linke. Retourne un identifiant > 0 si OK, 0 sinon.
+ *            - Destroy : libere les ressources GPU.
+ *            - Use : active le shader pour les draws suivants. NkRenderTarget l'appelle
+ *              juste avant un submit batch quand states.shader != nullptr.
+ *            - SetUniform* : modifie un uniforme nomme du shader actif. Le backend
+ *              resout le nom en location/binding et cache.
+ *
+ *          NO-COUPLAGE NKRHI
+ *            Aucun include NKRHI ici. Les backends NKCanvas peuvent appeler shaderc/
+ *            spirv-cross internement si necessaire, mais ce n'est pas exige par cette
+ *            interface. OpenGL/DX/Metal peuvent compiler le source directement via
+ *            leur API (glCompileShader, D3DCompile, MTLLibrary newLibraryWithSource).
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKSHADERBACKEND_H__
 #define __NKENTSEU_NKCANVAS_NKSHADERBACKEND_H__
-/**
- * @file NkShaderBackend.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La table de rappels par laquelle NkShader agit sur le backend actif.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkShaderBackend.h — Dispatch table GPU pour NkShader (cross-API)
-//
-// Pattern identique a NkTextureBackend : chaque backend renderer (Software,
-// OpenGL, Vulkan, DX11, DX12, Metal) implemente les callbacks et appelle
-// NkShaderSetBackend() en fin d'Initialize(). NkShader.cpp utilise la table
-// active sans dependre du backend.
-//
-// SOURCES PASSEES A `Create`
-//   On passe **toutes les variantes** au backend ; le backend choisit celle
-//   qui correspond a son API et ignore les autres. Si la variante requise
-//   n'est pas fournie, le backend retourne 0.
-//
-// CALLBACKS
-//   - Create : compile + linke. Retourne un identifiant > 0 si OK, 0 sinon.
-//   - Destroy : libere les ressources GPU.
-//   - Use : active le shader pour les draws suivants. NkRenderTarget l'appelle
-//     juste avant un submit batch quand states.shader != nullptr.
-//   - SetUniform* : modifie un uniforme nomme du shader actif. Le backend
-//     resout le nom en location/binding et cache.
-//
-// NO-COUPLAGE NKRHI
-//   Aucun include NKRHI ici. Les backends NKCanvas peuvent appeler shaderc/
-//   spirv-cross internement si necessaire, mais ce n'est pas exige par cette
-//   interface. OpenGL/DX/Metal peuvent compiler le source directement via
-//   leur API (glCompileShader, D3DCompile, MTLLibrary newLibraryWithSource).
-// =============================================================================
 
 #include "NKCore/NkTypes.h"
 

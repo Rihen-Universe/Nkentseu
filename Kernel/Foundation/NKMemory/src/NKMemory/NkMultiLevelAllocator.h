@@ -1,22 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkMultiLevelAllocator.h
-// =============================================================================
-// Description :
-//   Allocateur multi-niveaux inspiré d'Unreal Engine 5 : dispatch intelligent par taille.
-//
-// Caractéristiques :
-//  - Séparation claire déclarations (.h) / implémentations (.cpp)
-//  - Réutilisation maximale des pools NKMemory (ZÉRO duplication de logique)
-//  - Thread-safe via NkSpinLock avec guard RAII local
-//  - Dispatch automatique : Tiny/Small/Medium/Large selon taille demandée
-//  - Header de dispatch unifié pour tracking et deallocation correcte
-//  - API NkAllocator-compatible pour substitution transparente
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkMultiLevelAllocator.h
+ * @brief Allocateur multi-niveaux inspiré d'Unreal Engine 5 : dispatch intelligent par taille.
+ * @details Caractéristiques :
+ *          - Séparation claire déclarations (.h) / implémentations (.cpp)
+ *          - Réutilisation maximale des pools NKMemory (ZÉRO duplication de logique)
+ *          - Thread-safe via NkSpinLock avec guard RAII local
+ *          - Dispatch automatique : Tiny/Small/Medium/Large selon taille demandée
+ *          - Header de dispatch unifié pour tracking et deallocation correcte
+ *          - API NkAllocator-compatible pour substitution transparente
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -579,8 +573,3 @@ namespace nkentseu {
 		// → Dispatch automatique : si totalSize+header <= 1024 → SMALL pool avec alignement garanti
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,29 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkCGXDetect.h
-// =============================================================================
-// Description :
-//   Détection GPU, APIs graphiques et calcul (CUDA/OpenCL/Vulkan/Metal/etc.)
-//
-// Caractéristiques :
-//  - Détection automatique des APIs graphiques par plateforme (Windows/Linux/macOS/etc.)
-//  - Énumérations typées pour NkGraphicsApi, NkGPUVendor, NkGPUType
-//  - Macros conditionnelles pour compilation sélective (_ONLY / _NOT_)
-//  - Détection des APIs de calcul GPU : CUDA, OpenCL, SYCL
-//  - Détection des systèmes d'affichage : X11, XCB, Wayland
-//  - Constantes Vendor ID PCI pour identification matérielle
-//  - Configuration automatique de l'API graphique active avec fallback software
-//  - Intégration avec NkPlatformDetect.h et NkArchDetect.h
-//
-// Intégration :
-//  - Utilise NKPlatform/NkPlatformDetect.h pour détection OS
-//  - Utilise NKPlatform/NkArchDetect.h pour détection architecture CPU
-//  - Compatible avec NKCore/NkTypes.h pour les types fondamentaux
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkCGXDetect.h
+ * @brief Détection GPU, APIs graphiques et calcul (CUDA/OpenCL/Vulkan/Metal/etc.)
+ * @details Caractéristiques :
+ *           - Détection automatique des APIs graphiques par plateforme (Windows/Linux/macOS/etc.)
+ *           - Énumérations typées pour NkGraphicsApi, NkGPUVendor, NkGPUType
+ *           - Macros conditionnelles pour compilation sélective (_ONLY / _NOT_)
+ *           - Détection des APIs de calcul GPU : CUDA, OpenCL, SYCL
+ *           - Détection des systèmes d'affichage : X11, XCB, Wayland
+ *           - Constantes Vendor ID PCI pour identification matérielle
+ *           - Configuration automatique de l'API graphique active avec fallback software
+ *           - Intégration avec NkPlatformDetect.h et NkArchDetect.h
+ *
+ *          Intégration :
+ *           - Utilise NKPlatform/NkPlatformDetect.h pour détection OS
+ *           - Utilise NKPlatform/NkArchDetect.h pour détection architecture CPU
+ *           - Compatible avec NKCore/NkTypes.h pour les types fondamentaux
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -1080,8 +1074,3 @@ NKENTSEU_LINUX_ONLY(
 // ici en commentaire sont gardés tels quels dans Docs/archives/NKPlatform/exemples_des_entetes.md (à convertir).
 
 #endif // NKENTSEU_PLATFORM_NKCGXDETECT_H_INCLUDED
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

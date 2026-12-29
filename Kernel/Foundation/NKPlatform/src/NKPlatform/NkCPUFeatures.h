@@ -1,23 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkCPUFeatures.h
-// =============================================================================
-// Description :
-//   Détection avancée des fonctionnalités CPU (SIMD, cache, topologie, performance).
-//
-// Caractéristiques :
-//  - Détection runtime des extensions SIMD (SSE, AVX, NEON, SVE, etc.)
-//  - Informations sur la topologie CPU (cœurs physiques/logiques, HT/SMT)
-//  - Informations sur les caches (L1/L2/L3, taille de ligne)
-//  - Fonctionnalités étendues (AES, SHA, RDRAND, virtualisation, etc.)
-//  - Singleton thread-safe avec initialisation paresseuse
-//  - API ergonomique avec macros de convenance pour les checks courants
-//  - Compatible x86/x64, ARM/ARM64, avec fallback portable
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkCPUFeatures.h
+ * @brief Détection avancée des fonctionnalités CPU (SIMD, cache, topologie, performance).
+ * @details Caractéristiques :
+ *          - Détection runtime des extensions SIMD (SSE, AVX, NEON, SVE, etc.)
+ *          - Informations sur la topologie CPU (cœurs physiques/logiques, HT/SMT)
+ *          - Informations sur les caches (L1/L2/L3, taille de ligne)
+ *          - Fonctionnalités étendues (AES, SHA, RDRAND, virtualisation, etc.)
+ *          - Singleton thread-safe avec initialisation paresseuse
+ *          - API ergonomique avec macros de convenance pour les checks courants
+ *          - Compatible x86/x64, ARM/ARM64, avec fallback portable
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -762,8 +756,3 @@ namespace nkentseu {
 // =============================================================================
 // Exemples : les exemples COMPILÉS et exécutés sont dans Docs/exemples/Foundation/NKPlatform/. Ceux qui étaient
 // ici en commentaire sont gardés tels quels dans Docs/archives/NKPlatform/exemples_des_entetes.md (à convertir).
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,21 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkProfiler.h
-// =============================================================================
-// Description :
-//   Hooks de profiling mémoire runtime pour monitoring et analyse en temps réel.
-//
-// Caractéristiques :
-//  - Séparation claire déclarations (.h) / implémentations (.cpp)
-//  - Réutilisation des primitives NKCore (ZÉRO duplication)
-//  - Callbacks thread-safe via NkSpinLock de NKCore
-//  - API minimale : installation de hooks + notification + stats globales
-//  - Overhead configurable : callbacks optionnels, désactivables en release
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkProfiler.h
+ * @brief Hooks de profiling mémoire runtime pour monitoring et analyse en temps réel.
+ * @details Caractéristiques :
+ *          - Séparation claire déclarations (.h) / implémentations (.cpp)
+ *          - Réutilisation des primitives NKCore (ZÉRO duplication)
+ *          - Callbacks thread-safe via NkSpinLock de NKCore
+ *          - API minimale : installation de hooks + notification + stats globales
+ *          - Overhead configurable : callbacks optionnels, désactivables en release
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -524,8 +518,3 @@ namespace nkentseu {
 	- En debug : activer les deux pour debugging complet + monitoring
 	- En release : désactiver NkMemoryTracker, garder NkMemoryProfiler avec sampling
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

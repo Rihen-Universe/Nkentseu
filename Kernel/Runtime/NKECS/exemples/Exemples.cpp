@@ -1,44 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// Exemples.cpp
-// =============================================================================
-// Description :
-//   Guide d'utilisation du système de scènes (documentation, ancien nom
-//   Documentation/NkScene_Examples.h).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
 /**
- * @file NkScene_Examples.h
+ * @file Exemples.cpp
  * @brief Guide complet d'utilisation du système de scènes NKRenderer.
  *
- * 🔹 OBJECTIF DE CE FICHIER :
- *    • Servir de référence documentaire pour les développeurs
- *    • Illustrer les patterns d'usage recommandés avec NkSceneGraph/Script/Manager
- *    • Fournir des exemples copiables-collables pour démarrer rapidement
- *    • Documenter les pièges courants et comment les éviter
+ *        🔹 OBJECTIF DE CE FICHIER :
+ *           • Servir de référence documentaire pour les développeurs
+ *           • Illustrer les patterns d'usage recommandés avec NkSceneGraph/Script/Manager
+ *           • Fournir des exemples copiables-collables pour démarrer rapidement
+ *           • Documenter les pièges courants et comment les éviter
  *
- * 🔹 AVERTISSEMENT IMPORTANT :
- *    • Ce fichier est DOCUMENTAIRE UNIQUEMENT — ne pas l'inclure dans le build
- *    • Les exemples sont conçus pour être lus, pas compilés tels quels
- *    • Adaptez les snippets à votre architecture spécifique
+ *        🔹 AVERTISSEMENT IMPORTANT :
+ *           • Ce fichier est DOCUMENTAIRE UNIQUEMENT — ne pas l'inclure dans le build
+ *           • Les exemples sont conçus pour être lus, pas compilés tels quels
+ *           • Adaptez les snippets à votre architecture spécifique
  *
- * 🔹 STRUCTURE DU GUIDE :
- *    1. Définition des scripts de scène (NkSceneScript)
- *    2. Enregistrement des scènes dans NkSceneManager
- *    3. Configuration du scheduler avec NkSceneLifecycleSystem
- *    4. Chargement et transitions entre scènes
- *    5. Accès et manipulation des scripts depuis le code métier
- *    6. Intégration dans un éditeur (EditorLayer pattern)
- *    7. Bonnes pratiques et anti-patterns à éviter
- *
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ *        🔹 STRUCTURE DU GUIDE :
+ *           1. Définition des scripts de scène (NkSceneScript)
+ *           2. Enregistrement des scènes dans NkSceneManager
+ *           3. Configuration du scheduler avec NkSceneLifecycleSystem
+ *           4. Chargement et transitions entre scènes
+ *           5. Accès et manipulation des scripts depuis le code métier
+ *           6. Intégration dans un éditeur (EditorLayer pattern)
+ *           7. Bonnes pratiques et anti-patterns à éviter
+ * @details Guide d'utilisation du système de scènes (documentation, ancien nom
+ *          Documentation/NkScene_Examples.h).
  * @version 1.0
- * @date 2026
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 // =============================================================================

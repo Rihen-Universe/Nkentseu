@@ -1,32 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkMP3Codec.cpp
-// =============================================================================
-// Description :
-//   Decodeur MP3 (MPEG-1/2 Layer 3) en style Nkentseu.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-
 /**
- * @File    NkMP3Codec.cpp
- *
- * @Acknowledgments
- *  Structure algorithmique et tables empruntees de minimp3 (CC0 public
- *  domain) par Lieven Moors, Martin J. Fiedler et Lion (github.com/lieff).
- *  https://github.com/lieff/minimp3
- *  Reecriture en style Nkentseu : types int32/float32, allocator memory::NkAlloc,
- *  logger NkLog, namespace nkentseu::audio::mp3, sans dependance externe et
- *  sans inclure de fichier minimp3 dans le projet. Branches SIMD retirees au
- *  profit du chemin scalaire portable (multi-platform).
- *
- * @MultiPlatform
- *  100% C++17 standard. Pas de header OS, pas d'#ifdef plateforme.
- *  Compile identique sur Windows / Linux / macOS / iOS / Android / Web.
+ * @file NkMP3Codec.cpp
+ * @brief Decodeur MP3 (MPEG-1/2 Layer 3) en style Nkentseu.
+ * @acknowledgments Structure algorithmique et tables empruntees de minimp3 (CC0 public
+ *                  domain) par Lieven Moors, Martin J. Fiedler et Lion (github.com/lieff).
+ *                  https://github.com/lieff/minimp3
+ *                  Reecriture en style Nkentseu : types int32/float32, allocator memory::NkAlloc,
+ *                  logger NkLog, namespace nkentseu::audio::mp3, sans dependance externe et
+ *                  sans inclure de fichier minimp3 dans le projet. Branches SIMD retirees au
+ *                  profit du chemin scalaire portable (multi-platform).
+ * @multiplatform 100% C++17 standard. Pas de header OS, pas d'#ifdef plateforme.
+ *                Compile identique sur Windows / Linux / macOS / iOS / Android / Web.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #include "NKAudio/Codecs/MP3/NkMP3Codec.h"

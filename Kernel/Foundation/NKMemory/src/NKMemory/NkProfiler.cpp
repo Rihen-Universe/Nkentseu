@@ -1,20 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkProfiler.cpp
-// =============================================================================
-// Description :
-//   Implémentation du système de profiling mémoire runtime.
-//
-// Caractéristiques :
-//  - Inclusion systématique de "pch.h" en premier pour la précompilation
-//  - Réutilisation des primitives NKCore (ZÉRO duplication de logique)
-//  - Thread-safety via NkSpinLock avec guard RAII local (pas de dépendance externe)
-//  - Callbacks optionnels : overhead minimal si nullptr
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkProfiler.cpp
+ * @brief Implémentation du système de profiling mémoire runtime.
+ * @details Caractéristiques :
+ *          - Inclusion systématique de "pch.h" en premier pour la précompilation
+ *          - Réutilisation des primitives NKCore (ZÉRO duplication de logique)
+ *          - Thread-safety via NkSpinLock avec guard RAII local (pas de dépendance externe)
+ *          - Callbacks optionnels : overhead minimal si nullptr
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // PRÉ-COMPILED HEADER - TOUJOURS EN PREMIER
@@ -346,8 +340,3 @@ namespace nkentseu {
 	   - Le paramètre `tag` est un pointeur non-possédé : doit pointer vers une string valide
 	   - Préférer les string literals ou les constantes globales, pas les temporaires locaux
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

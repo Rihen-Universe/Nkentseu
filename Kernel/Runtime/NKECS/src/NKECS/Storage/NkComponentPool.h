@@ -1,33 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkComponentPool.h
-// =============================================================================
-// Description :
-//   Le pool des composants d'un type au sein d'un archétype.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-// Pool de composants pour un type spécifique au sein d'un archétype.
-//
-// Cette classe gère un tableau contigu d'instances d'un même type de composant.
-// Elle est conçue pour être utilisée en interne par `NkArchetype` et n'est
-// normalement pas manipulée directement par l'utilisateur final.
-//
-// Caractéristiques :
-//   - Layout mémoire SoA (Structure of Arrays) : toutes les instances du même
-//     type sont stockées de manière contiguë pour une excellente localité
-//     spatiale et la possibilité d'optimisations SIMD.
-//   - Gestion automatique du cycle de vie : construction, destruction,
-//     déplacement, copie via les pointeurs de fonction fournis par
-//     `ComponentMeta`.
-//   - Pas d'allocation individuelle par élément : un seul bloc mémoire aligné.
-//   - Aucune fonction virtuelle (ABI stable et performances maximales).
-//   - Croissance dynamique avec stratégie 1.5x.
-// =============================================================================
+/**
+ * @file NkComponentPool.h
+ * @brief Le pool des composants d'un type au sein d'un archétype.
+ * @details Pool de composants pour un type spécifique au sein d'un archétype.
+ *
+ *          Cette classe gère un tableau contigu d'instances d'un même type de composant.
+ *          Elle est conçue pour être utilisée en interne par `NkArchetype` et n'est
+ *          normalement pas manipulée directement par l'utilisateur final.
+ *
+ *          Caractéristiques :
+ *            - Layout mémoire SoA (Structure of Arrays) : toutes les instances du même
+ *              type sont stockées de manière contiguë pour une excellente localité
+ *              spatiale et la possibilité d'optimisations SIMD.
+ *            - Gestion automatique du cycle de vie : construction, destruction,
+ *              déplacement, copie via les pointeurs de fonction fournis par
+ *              `ComponentMeta`.
+ *            - Pas d'allocation individuelle par élément : un seul bloc mémoire aligné.
+ *            - Aucune fonction virtuelle (ABI stable et performances maximales).
+ *            - Croissance dynamique avec stratégie 1.5x.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 

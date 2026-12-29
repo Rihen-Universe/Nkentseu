@@ -1,25 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NKPlatform.h
-// =============================================================================
-// Description :
-//   Point d'entrée principal du module NKPlatform.
-//
-// Caractéristiques :
-//  - Fichier "umbrella header" regroupant tous les exports publics du module
-//  - Inclut les headers de détection, types, et utilitaires système
-//  - Fournit une interface unifiée pour l'interrogation de la plateforme
-//  - Conçu pour être le seul fichier à inclure pour utiliser NKPlatform
-//
-// Intégration :
-//  - Inclut tous les headers publics de NKPlatform dans l'ordre de dépendance
-//  - Compatible avec NKCore/NkTypes.h pour les types fondamentaux
-//  - Peut être inclus avant ou après NKCore.h selon les besoins
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NKPlatform.h
+ * @brief Point d'entrée principal du module NKPlatform.
+ * @details Caractéristiques :
+ *           - Fichier "umbrella header" regroupant tous les exports publics du module
+ *           - Inclut les headers de détection, types, et utilitaires système
+ *           - Fournit une interface unifiée pour l'interrogation de la plateforme
+ *           - Conçu pour être le seul fichier à inclure pour utiliser NKPlatform
+ *
+ *          Intégration :
+ *           - Inclut tous les headers publics de NKPlatform dans l'ordre de dépendance
+ *           - Compatible avec NKCore/NkTypes.h pour les types fondamentaux
+ *           - Peut être inclus avant ou après NKCore.h selon les besoins
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -60,8 +54,3 @@
 // =============================================================================
 // Exemples : les exemples COMPILÉS et exécutés sont dans Docs/exemples/Foundation/NKPlatform/. Ceux qui étaient
 // ici en commentaire sont gardés tels quels dans Docs/archives/NKPlatform/exemples_des_entetes.md (à convertir).
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

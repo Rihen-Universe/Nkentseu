@@ -1,23 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkBits.cpp
-// =============================================================================
-// Description :
-//   Implémentation des fonctions non-template de manipulation de bits.
-//
-// Caractéristiques :
-//  - Implémentation de NextPowerOfTwo() pour nk_uint32 et nk_uint64
-//  - Algorithmes bit-twiddling optimisés sans boucles
-//  - Aucune dépendance à des librairies externes
-//
-// Intégration :
-//  - Utilise NKCore/NkBits.h pour déclaration des méthodes
-//  - Utilise NKCore/NkTypes.h pour types portables nk_uint32, nk_uint64
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkBits.cpp
+ * @brief Implémentation des fonctions non-template de manipulation de bits.
+ * @details Caractéristiques :
+ *           - Implémentation de NextPowerOfTwo() pour nk_uint32 et nk_uint64
+ *           - Algorithmes bit-twiddling optimisés sans boucles
+ *           - Aucune dépendance à des librairies externes
+ *
+ *          Intégration :
+ *           - Utilise NKCore/NkBits.h pour déclaration des méthodes
+ *           - Utilise NKCore/NkTypes.h pour types portables nk_uint32, nk_uint64
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // PRECOMPILED HEADER (requis pour tous les fichiers .cpp du projet)
@@ -152,8 +146,3 @@ namespace nkentseu {
 // @endcode
 //
 // =============================================================================
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

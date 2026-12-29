@@ -1,28 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkCircleShape.h
+ * @brief Un cercle dessiné comme un polygone régulier (comme sf::CircleShape).
+ * @details Cercle 2D approxime par polygone regulier (style SFML)
+ *
+ *          Genere `segments` sommets sur un cercle de rayon `radius` centre en (0, 0).
+ *          Plus le nombre de segments est eleve, plus le cercle parait lisse (defaut 32).
+ *
+ *            NkCircleShape c(50.f);
+ *            c.SetPointCount(64);          // plus lisse
+ *            c.SetPosition({400, 300});
+ *            c.SetFillColor(NkColor2D::Cyan);
+ *            target.Draw(c);
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKCIRCLESHAPE_H__
 #define __NKENTSEU_NKCANVAS_NKCIRCLESHAPE_H__
-/**
- * @file NkCircleShape.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Un cercle dessiné comme un polygone régulier (comme sf::CircleShape).
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkCircleShape.h — Cercle 2D approxime par polygone regulier (style SFML)
-//
-// Genere `segments` sommets sur un cercle de rayon `radius` centre en (0, 0).
-// Plus le nombre de segments est eleve, plus le cercle parait lisse (defaut 32).
-//
-//   NkCircleShape c(50.f);
-//   c.SetPointCount(64);          // plus lisse
-//   c.SetPosition({400, 300});
-//   c.SetFillColor(NkColor2D::Cyan);
-//   target.Draw(c);
-// =============================================================================
 
 #include "NkShape.h"
 #include "NKMath/NKMath.h"

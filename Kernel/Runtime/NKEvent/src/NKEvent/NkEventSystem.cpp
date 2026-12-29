@@ -1,16 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkEventSystem.cpp
+ * @brief mÃ©thodes cross-plateforme
+ * @details Corrections appliquÃ©es :
+ *          CORRECTION 1 : NkGamepadSystem::Instance() â†’ NkSystem::Gamepads()
+ *          CORRECTION 2 : PollEvent() pointer lifetime documentÃ© + PollEventCopy() ajoutÃ©
+ *          CORRECTION 3 : ring buffer dual-prioritÃ© (HIGH no-drop / NORMAL drop-oldest)
+ *          CORRECTION 5 : assertions thread ID sur PollEvent() et PollEvents()
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "pch.h"
-// =============================================================================
-// NkEventSystem.cpp â€” mÃ©thodes cross-plateforme
-//
-// Corrections appliquÃ©es :
-//   CORRECTION 1 : NkGamepadSystem::Instance() â†’ NkSystem::Gamepads()
-//   CORRECTION 2 : PollEvent() pointer lifetime documentÃ© + PollEventCopy() ajoutÃ©
-//   CORRECTION 3 : ring buffer dual-prioritÃ© (HIGH no-drop / NORMAL drop-oldest)
-//   CORRECTION 5 : assertions thread ID sur PollEvent() et PollEvents()
-// =============================================================================
 
 #include "NkEventSystem.h"
 #include "NkGamepadSystem.h"

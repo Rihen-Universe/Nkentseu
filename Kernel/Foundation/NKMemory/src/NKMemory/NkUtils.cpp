@@ -1,20 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkUtils.cpp
-// =============================================================================
-// Description :
-//   Implémentations des utilitaires mémoire optimisés.
-//
-// Caractéristiques :
-//  - Inclusion systématique de "pch.h" en premier pour la précompilation
-//  - Implémentations séparées uniquement pour les fonctions non-inline
-//  - Optimisations AVX2 isolées dans des fonctions internes anonymes
-//  - Fallbacks portables garantis pour toutes les plateformes
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkUtils.cpp
+ * @brief Implémentations des utilitaires mémoire optimisés.
+ * @details Caractéristiques :
+ *          - Inclusion systématique de "pch.h" en premier pour la précompilation
+ *          - Implémentations séparées uniquement pour les fonctions non-inline
+ *          - Optimisations AVX2 isolées dans des fonctions internes anonymes
+ *          - Fallbacks portables garantis pour toutes les plateformes
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // PRÉ-COMPILED HEADER - TOUJOURS EN PREMIER
@@ -269,8 +263,3 @@ namespace nkentseu {
 	- Pour ARM NEON : ajouter bloc #if defined(NKENTSEU_CPU_HAS_NEON) && NKENTSEU_ARCH_ARM64
 	- Pour RISC-V V-extension : même approche avec intrinsèques RISC-V Vector
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,20 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkPlatformInline.h
-// =============================================================================
-// Description :
-//   Gestion des spécificateurs d'inline et d'optimisation.
-//
-// Caractéristiques :
-//  - Définit NKENTSEU_INLINE pour l'inlining multi-compilateurs.
-//  - Fournit NKENTSEU_FORCE_INLINE pour forcer l'inlining agressif.
-//  - Fournit NKENTSEU_NO_INLINE pour empêcher l'inlining quand nécessaire.
-//  - Compatible C99/C++ et tous les compilateurs majeurs.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkPlatformInline.h
+ * @brief Gestion des spécificateurs d'inline et d'optimisation.
+ * @details Caractéristiques :
+ *          - Définit NKENTSEU_INLINE pour l'inlining multi-compilateurs.
+ *          - Fournit NKENTSEU_FORCE_INLINE pour forcer l'inlining agressif.
+ *          - Fournit NKENTSEU_NO_INLINE pour empêcher l'inlining quand nécessaire.
+ *          - Compatible C99/C++ et tous les compilateurs majeurs.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -395,8 +389,3 @@
 // =============================================================================
 // Exemples : les exemples COMPILÉS et exécutés sont dans Docs/exemples/Foundation/NKPlatform/. Ceux qui étaient
 // ici en commentaire sont gardés tels quels dans Docs/archives/NKPlatform/exemples_des_entetes.md (à convertir).
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

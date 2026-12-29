@@ -1,26 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkNativeContextAccess.h
+ * @brief L'accès typé aux objets natifs d'un contexte graphique, vérifié selon son API.
+ * @details Accès typé et sécurisé aux données natives de chaque contexte.
+ *          Remplace les casts void* manuels partout dans le code.
+ *
+ *          Usage :
+ *            auto* glData = NkNativeContext::OpenGL(ctx);
+ *            HGLRC hglrc  = NkNativeContext::GetWGLContext(ctx);
+ *            VkDevice dev = NkNativeContext::GetVkDevice(ctx);
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKNATIVECONTEXTACCESS_H__
 #define __NKENTSEU_NKCANVAS_NKNATIVECONTEXTACCESS_H__
-/**
- * @file NkNativeContextAccess.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief L'accès typé aux objets natifs d'un contexte graphique, vérifié selon son API.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkNativeContextAccess.h
-// Accès typé et sécurisé aux données natives de chaque contexte.
-// Remplace les casts void* manuels partout dans le code.
-//
-// Usage :
-//   auto* glData = NkNativeContext::OpenGL(ctx);
-//   HGLRC hglrc  = NkNativeContext::GetWGLContext(ctx);
-//   VkDevice dev = NkNativeContext::GetVkDevice(ctx);
-// =============================================================================
 #include "NkIGraphicsContext.h"
 #include "NKCanvas/Backend/OpenGL/NkOpenGLContextData.h"
 #include "NKCanvas/Backend/Vulkan/NkVulkanContextData.h"

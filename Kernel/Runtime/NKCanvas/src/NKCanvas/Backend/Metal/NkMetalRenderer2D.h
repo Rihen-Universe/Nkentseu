@@ -1,36 +1,33 @@
+/**
+ * @file NkMetalRenderer2D.h
+ * @brief Le moteur de rendu 2D du backend Metal, construit sur NkBatchRenderer2D.
+ * @details rendu 2D de NKCanvas sur Metal (macOS / iOS)
+ *
+ *          POURQUOI (2026-09-30) : NKCanvas avait un contexte Metal (NkMetalContext)
+ *          mais aucun rendu 2D pour lui (« Metal 2D renderer not yet implemented ») :
+ *          --backend=metal ouvrait la fenetre et s'arretait. Sur Mac, OpenGL est
+ *          deprecie ; Metal est l'API native.
+ *
+ *          Meme architecture que les autres dorsaux : NkBatchRenderer2D accumule les
+ *          sommets, celui-ci ne fait que les envoyer. Modele : DX11 (meme NDC, meme
+ *          viewport et scissor en haut-gauche) pour les etats, Vulkan pour l'anneau de
+ *          tampons (plusieurs images en vol).
+ *
+ *          TOUT EST EN PIXELS de la surface (drawableSize de la CAMetalLayer, que
+ *          NkCocoaWindow tient a backingScaleFactor) : sur un ecran Retina, une vue de
+ *          1440x900 points est une surface de 2880x1800 pixels. NkCanvasApp fournit la
+ *          taille en pixels a OnResize, y compris quand la fenetre change d'ecran.
+ *
+ *          En-tete C++ PUR (void*) : NkRenderer2DFactory.cpp n'est pas de l'Objective-C.
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKMETALRENDERER2D_H__
 #define __NKENTSEU_NKCANVAS_NKMETALRENDERER2D_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-/**
- * @file NkMetalRenderer2D.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le moteur de rendu 2D du backend Metal, construit sur NkBatchRenderer2D.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkMetalRenderer2D.h — rendu 2D de NKCanvas sur Metal (macOS / iOS)
-//
-// POURQUOI (2026-09-30) : NKCanvas avait un contexte Metal (NkMetalContext)
-// mais aucun rendu 2D pour lui (« Metal 2D renderer not yet implemented ») :
-// --backend=metal ouvrait la fenetre et s'arretait. Sur Mac, OpenGL est
-// deprecie ; Metal est l'API native.
-//
-// Meme architecture que les autres dorsaux : NkBatchRenderer2D accumule les
-// sommets, celui-ci ne fait que les envoyer. Modele : DX11 (meme NDC, meme
-// viewport et scissor en haut-gauche) pour les etats, Vulkan pour l'anneau de
-// tampons (plusieurs images en vol).
-//
-// TOUT EST EN PIXELS de la surface (drawableSize de la CAMetalLayer, que
-// NkCocoaWindow tient a backingScaleFactor) : sur un ecran Retina, une vue de
-// 1440x900 points est une surface de 2880x1800 pixels. NkCanvasApp fournit la
-// taille en pixels a OnResize, y compris quand la fenetre change d'ecran.
-//
-// En-tete C++ PUR (void*) : NkRenderer2DFactory.cpp n'est pas de l'Objective-C.
-// =============================================================================
 #include "NKCanvas/Renderer/Batch/NkBatchRenderer2D.h"
 #include "NKCanvas/Renderer/Resources/NkTexture.h"
 

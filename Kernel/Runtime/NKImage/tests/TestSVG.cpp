@@ -1,27 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// @File    TestSVG.cpp
-// @Brief   Le banc du codec SVG maison (NkSVGCodec) : un SVG par palier, ECRIT
-//          PAR LE TEST, decode, puis compare EN PIXELS a des valeurs attendues.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// =============================================================================
-//  POURQUOI LE TEST ECRIT SES PROPRES FICHIERS
-// =============================================================================
-//  Un banc qui lit un .svg versionne prouve deux choses a la fois (le fichier
-//  et le decodeur) et ment le jour ou le fichier bouge. Ici chaque cas ECRIT le
-//  SVG qu'il decode : le contenu attendu est SOUS LES YEUX, a cote des pixels
-//  qu'on exige. Le seul fichier venu d'ailleurs est le temoin croise (l'export
-//  de NkUIDesign), et c'est precisement son role.
-//
-//  CHAQUE CAS EXIGE DES PIXELS, jamais « ca a decode » : au moins quatre points
-//  par element, choisis pour que la panne se voie (un coin qui doit etre VIDE
-//  vaut mieux qu'un centre qui doit etre plein — le centre est plein meme quand
-//  le rayon est ignore).
-// =============================================================================
+/**
+ * @file TestSVG.cpp
+ * @brief Le banc du codec SVG maison (NkSVGCodec) : un SVG par palier, ECRIT
+ *        PAR LE TEST, decode, puis compare EN PIXELS a des valeurs attendues.
+ * @details POURQUOI LE TEST ECRIT SES PROPRES FICHIERS
+ *
+ *          Un banc qui lit un .svg versionne prouve deux choses a la fois (le fichier
+ *          et le decodeur) et ment le jour ou le fichier bouge. Ici chaque cas ECRIT le
+ *          SVG qu'il decode : le contenu attendu est SOUS LES YEUX, a cote des pixels
+ *          qu'on exige. Le seul fichier venu d'ailleurs est le temoin croise (l'export
+ *          de NkUIDesign), et c'est precisement son role.
+ *
+ *          CHAQUE CAS EXIGE DES PIXELS, jamais « ca a decode » : au moins quatre points
+ *          par element, choisis pour que la panne se voie (un coin qui doit etre VIDE
+ *          vaut mieux qu'un centre qui doit etre plein — le centre est plein meme quand
+ *          le rayon est ignore).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKImage/Codecs/SVG/NkSVGCodec.h"
 #include "NKImage/Core/NkImage.h"

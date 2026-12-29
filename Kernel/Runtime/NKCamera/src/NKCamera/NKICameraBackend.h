@@ -1,27 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NKICameraBackend.h
-// =============================================================================
-// Description :
-//   Le contrat qu'un dorsal de plateforme remplit pour la capture caméra.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NKICameraBackend.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'interface NKICameraBackend : énumérer, ouvrir un flux, livrer des images, prendre une photo, enregistrer,
  *        et, en option, les réglages, la permission et l'orientation.
+ * @details Le contrat qu'un dorsal de plateforme remplit pour la capture caméra.
  * @defgroup CameraBackend Contrat d'un dorsal de caméra
  * @ingroup NKCamera
  *
- * Convention : préfixe `NKI` pour les interfaces moteur (NK + I). Un dorsal par plateforme
- * (src/NKCamera/Backend/), choisi par NkCameraSystem.
- *
+ *          Convention : préfixe `NKI` pour les interfaces moteur (NK + I). Un dorsal par plateforme
+ *          (src/NKCamera/Backend/), choisi par NkCameraSystem.
  * @note Le détail : Docs/reference/fr/NKCamera/NkCameraSystem.md.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

@@ -1,35 +1,32 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkSWPixel.h
+ * @brief L'ordre des octets d'un pixel du rendu logiciel (BGRA sous Windows, RGBA ailleurs) et les écritures de pixels
+ *        et de lignes (SSE2 ou NEON).
+ * @details Layout de pixel natif plateforme + helpers SIMD
+ *
+ *          PROBLÈME RÉSOLU : La conversion RGBA→BGRA était faite en post-traitement
+ *          sur tout le framebuffer (1280×720 × 4 bytes = 3.6 MB par frame).
+ *          Solution : écrire directement dans l'ordre attendu par la plateforme
+ *          au moment du SetPixel, donc zéro copie supplémentaire.
+ *
+ *          Sur Windows (GDI DIBSection) :
+ *            mémoire → [B][G][R][A]   (BGRA little-endian)
+ *            NkVertex2D.r/g/b/a → on stocke r→[2], g→[1], b→[0], a→[3]
+ *
+ *          Sur toutes les autres plateformes :
+ *            mémoire → [R][G][B][A]   (RGBA)
+ *            NkVertex2D.r/g/b/a → r→[0], g→[1], b→[2], a→[3]
+ *
+ *          SIMD : SSE2 (disponible sur tout x86_64), NEON sur ARM/Android.
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKSWPIXEL_H__
 #define __NKENTSEU_NKCANVAS_NKSWPIXEL_H__
-/**
- * @file NkSWPixel.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief L'ordre des octets d'un pixel du rendu logiciel (BGRA sous Windows, RGBA ailleurs) et les écritures de pixels
- *        et de lignes (SSE2 ou NEON).
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkSWPixel.h — Layout de pixel natif plateforme + helpers SIMD
-//
-// PROBLÈME RÉSOLU : La conversion RGBA→BGRA était faite en post-traitement
-// sur tout le framebuffer (1280×720 × 4 bytes = 3.6 MB par frame).
-// Solution : écrire directement dans l'ordre attendu par la plateforme
-// au moment du SetPixel, donc zéro copie supplémentaire.
-//
-// Sur Windows (GDI DIBSection) :
-//   mémoire → [B][G][R][A]   (BGRA little-endian)
-//   NkVertex2D.r/g/b/a → on stocke r→[2], g→[1], b→[0], a→[3]
-//
-// Sur toutes les autres plateformes :
-//   mémoire → [R][G][B][A]   (RGBA)
-//   NkVertex2D.r/g/b/a → r→[0], g→[1], b→[2], a→[3]
-//
-// SIMD : SSE2 (disponible sur tout x86_64), NEON sur ARM/Android.
-// =============================================================================
 
 #include "NKCore/NkTypes.h"
 #include "NKPlatform/NkPlatformDetect.h"

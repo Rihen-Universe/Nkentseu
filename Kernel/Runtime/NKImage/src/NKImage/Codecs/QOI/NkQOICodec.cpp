@@ -1,19 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
- * @File    NkQOICodec.cpp
- * @Brief   Codec QOI (Quite OK Image Format) — spec v1.0 exacte.
- *          https://qoiformat.org/qoi-specification.pdf
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- *
- * @Spec
- *  Header : "qoif" + uint32 width + uint32 height + uint8 channels + uint8 colorspace
- *  Chunks : QOI_OP_RGB(0xFE), QOI_OP_RGBA(0xFF), QOI_OP_INDEX(00xxxxxx),
- *           QOI_OP_DIFF(01xxxxxx), QOI_OP_LUMA(10xxxxxx), QOI_OP_RUN(11xxxxxx)
- *  End    : 7 bytes 0x00 + 1 byte 0x01
+ * @file NkQOICodec.cpp
+ * @brief Codec QOI (Quite OK Image Format) — spec v1.0 exacte.
+ *        https://qoiformat.org/qoi-specification.pdf
+ * @spec Header : "qoif" + uint32 width + uint32 height + uint8 channels + uint8 colorspace
+ *       Chunks : QOI_OP_RGB(0xFE), QOI_OP_RGBA(0xFF), QOI_OP_INDEX(00xxxxxx),
+ *                QOI_OP_DIFF(01xxxxxx), QOI_OP_LUMA(10xxxxxx), QOI_OP_RUN(11xxxxxx)
+ *       End    : 7 bytes 0x00 + 1 byte 0x01
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #include "NKImage/Codecs/QOI/NkQOICodec.h"
 #include "NKMemory/NkAllocator.h"
 #include "NKMemory/NkFunction.h"

@@ -1,29 +1,27 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkEventDispatcher.cpp
+ * @brief Implémentation de :
+ *        NkInputQuery    — polling direct via NkEventState (membres exacts)
+ *        NkActionManager — actions nommées (portage d'ActionManager)
+ *        NkAxisManager   — axes nommés (portage d'AxisManager)
+ * @details Membres NkEventState utilisés :
+ *          state.keyboard.IsKeyPressed(key)    — NkKeyboardInputState
+ *          state.keyboard.IsKeyRepeated(key)
+ *          state.keyboard.IsCtrlDown() etc.
+ *          state.keyboard.lastKey / lastScancode
+ *          state.mouse.x / y / deltaX / deltaY / rawDeltaX / rawDeltaY
+ *          state.mouse.IsButtonPressed(btn)
+ *          state.mouse.IsLeftDown() / IsRightDown() / IsMiddleDown()
+ *          state.mouse.IsAnyButtonPressed()
+ *          state.mouse.insideWindow
+ *          state.gamepads.IsButtonDown(idx, btn)  — NkGamepadSetState
+ *          state.gamepads.GetAxis(idx, ax)
+ *          state.gamepads.slots[idx].connected
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "pch.h"
-// =============================================================================
-// NkEventDispatcher.cpp
-//
-// Implémentation de :
-//   NkInputQuery    — polling direct via NkEventState (membres exacts)
-//   NkActionManager — actions nommées (portage d'ActionManager)
-//   NkAxisManager   — axes nommés (portage d'AxisManager)
-//
-// Membres NkEventState utilisés :
-//   state.keyboard.IsKeyPressed(key)    — NkKeyboardInputState
-//   state.keyboard.IsKeyRepeated(key)
-//   state.keyboard.IsCtrlDown() etc.
-//   state.keyboard.lastKey / lastScancode
-//   state.mouse.x / y / deltaX / deltaY / rawDeltaX / rawDeltaY
-//   state.mouse.IsButtonPressed(btn)
-//   state.mouse.IsLeftDown() / IsRightDown() / IsMiddleDown()
-//   state.mouse.IsAnyButtonPressed()
-//   state.mouse.insideWindow
-//   state.gamepads.IsButtonDown(idx, btn)  — NkGamepadSetState
-//   state.gamepads.GetAxis(idx, ax)
-//   state.gamepads.slots[idx].connected
-// =============================================================================
 
 #include "NkEventDispatcher.h"
 #include "NkEventSystem.h"

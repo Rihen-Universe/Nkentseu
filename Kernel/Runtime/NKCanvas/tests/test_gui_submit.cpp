@@ -1,21 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_gui_submit.cpp
-//
-// (21/12/2026) COMBIEN DE FOIS NkGuiCanvasBackend::Submit VIDE LE LOT, ET CE QU'IL PEINT.
-//
-// Avant ce jour, chaque commande posait sa découpe puis la retirait, et chaque
-// retrait vide le lot : la salle de NKAgency (40 postes) faisait 519 envois par
-// image pour 33 vrais changements de découpe. La découpe reste maintenant posée
-// tant que la commande suivante garde la même.
-//
-// Ces bancs tiennent les deux bouts : le NOMBRE d'envois (un par changement de
-// découpe ou de mélange, jamais un par commande) et l'IMAGE (chaque triangle, dans
-// l'ordre, avec sa découpe, sa texture, son mélange et ses trois sommets, comparé
-// à ce que la liste de dessin demande). Aucun contexte graphique : un dorsal témoin.
-// =============================================================================
+/**
+ * @file test_gui_submit.cpp
+ * @brief (21/12/2026) COMBIEN DE FOIS NkGuiCanvasBackend::Submit VIDE LE LOT, ET CE QU'IL PEINT.
+ * @details Avant ce jour, chaque commande posait sa découpe puis la retirait, et chaque
+ *          retrait vide le lot : la salle de NKAgency (40 postes) faisait 519 envois par
+ *          image pour 33 vrais changements de découpe. La découpe reste maintenant posée
+ *          tant que la commande suivante garde la même.
+ *
+ *          Ces bancs tiennent les deux bouts : le NOMBRE d'envois (un par changement de
+ *          découpe ou de mélange, jamais un par commande) et l'IMAGE (chaque triangle, dans
+ *          l'ordre, avec sa découpe, sa texture, son mélange et ses trois sommets, comparé
+ *          à ce que la liste de dessin demande). Aucun contexte graphique : un dorsal témoin.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

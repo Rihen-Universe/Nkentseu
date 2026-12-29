@@ -1,11 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkRenderer2DTypes.cpp — Matrix math for 2D renderer
-// Orthographic projection (Y-down, maps to NDC [-1,+1])
-// Column-major storage compatible with GLSL, HLSL (transposed at upload), MSL
-// =============================================================================
+/**
+ * @file NkRenderer2DTypes.cpp
+ * @brief Matrix math for 2D renderer
+ *        Orthographic projection (Y-down, maps to NDC [-1,+1])
+ *        Column-major storage compatible with GLSL, HLSL (transposed at upload), MSL
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkRenderer2DTypes.h"
 #include <cmath>
 

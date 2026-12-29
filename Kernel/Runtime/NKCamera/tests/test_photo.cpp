@@ -1,16 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_photo.cpp
-// =============================================================================
-// Description :
-//   Le banc de « choisir une image » et de « l'appareil photo », sans fenêtre, sans vraie caméra, sans
-//   image personnelle : tout est fabriqué ici (images) ou simulé (NkSyntheticCameraBackend, fournisseur de choix du
-//   banc).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file test_photo.cpp
+ * @brief Le banc de « choisir une image » et de « l'appareil photo », sans fenêtre, sans vraie caméra, sans
+ *        image personnelle : tout est fabriqué ici (images) ou simulé (NkSyntheticCameraBackend, fournisseur de choix du
+ *        banc).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/TestMacro.h>
 #include <Unitest/Unitest.h>

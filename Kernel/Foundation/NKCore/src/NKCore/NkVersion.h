@@ -1,22 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkVersion.h
-// =============================================================================
-// Description :
-//   Gestion du versioning du framework NKCore.
-//
-// Caractéristiques :
-//  - Définition des macros de version (major/minor/patch) avec encodage 32-bit
-//  - Séparation version framework vs version API publique
-//  - Macros de compatibilité pour les checks conditionnels à la compilation
-//  - Intégration avec NKPlatform pour les attributs deprecated/hidden
-//  - Informations de build automatisées via __DATE__/__TIME__
-//  - Header-only, aucune dépendance runtime
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkVersion.h
+ * @brief Gestion du versioning du framework NKCore.
+ * @details Caractéristiques :
+ *          - Définition des macros de version (major/minor/patch) avec encodage 32-bit
+ *          - Séparation version framework vs version API publique
+ *          - Macros de compatibilité pour les checks conditionnels à la compilation
+ *          - Intégration avec NKPlatform pour les attributs deprecated/hidden
+ *          - Informations de build automatisées via __DATE__/__TIME__
+ *          - Header-only, aucune dépendance runtime
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -430,8 +424,3 @@
 	(NKENTSEU_VERSION_CORE == NKENTSEU_VERSION_ENCODE(major, minor, patch))
 
 #endif // NKENTSEU_CORE_NKVERSION_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

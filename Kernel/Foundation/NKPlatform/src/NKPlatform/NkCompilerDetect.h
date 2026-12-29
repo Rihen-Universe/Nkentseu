@@ -1,23 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkCompilerDetect.h
-// =============================================================================
-// Description :
-//   Détection du compilateur et des fonctionnalités du standard C++.
-//
-// Caractéristiques :
-//  - Identification du compilateur (MSVC, GCC, Clang, Intel, etc.) et version
-//  - Détection du standard C++ utilisé (C++11 à C++23)
-//  - Macros de convenance pour les fonctionnalités C++ (constexpr, noexcept, etc.)
-//  - Attributs spécifiques au compilateur (packed, restrict, thread_local, etc.)
-//  - Gestion portable des pragmas et warnings
-//  - Aucune dépendance externe : en-tête seul, en C++ uniquement (un compilateur C s'arrête sur la
-//    détection du standard, faute de __cplusplus)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkCompilerDetect.h
+ * @brief Détection du compilateur et des fonctionnalités du standard C++.
+ * @details Caractéristiques :
+ *          - Identification du compilateur (MSVC, GCC, Clang, Intel, etc.) et version
+ *          - Détection du standard C++ utilisé (C++11 à C++23)
+ *          - Macros de convenance pour les fonctionnalités C++ (constexpr, noexcept, etc.)
+ *          - Attributs spécifiques au compilateur (packed, restrict, thread_local, etc.)
+ *          - Gestion portable des pragmas et warnings
+ *          - Aucune dépendance externe : en-tête seul, en C++ uniquement (un compilateur C s'arrête sur la
+ *            détection du standard, faute de __cplusplus)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -1367,8 +1361,3 @@ typedef unsigned __int128 NKENTSEU_uint128;
 // =============================================================================
 // Exemples : les exemples COMPILÉS et exécutés sont dans Docs/exemples/Foundation/NKPlatform/. Ceux qui étaient
 // ici en commentaire sont gardés tels quels dans Docs/archives/NKPlatform/exemples_des_entetes.md (à convertir).
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

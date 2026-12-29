@@ -1,30 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFontDetect.h
-// =============================================================================
-// Description :
-//   Détection automatique du type de fonte (bitmap vs vectorielle)
-//   et configuration optimale automatique.
-//
-// Permet de déterminer sans intervention manuelle :
-//   - Si une police est bitmap (ProggyClean, Terminus…) ou vectorielle (Roboto…)
-//   - Le oversampleH optimal
-//   - Le filtre de sampler GPU optimal (NEAREST vs LINEAR)
-//   - La taille native recommandée
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-
 /**
  * @file NkFontDetect.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkFontDetector : reconnaître une police à pixels ou vectorielle, et en tirer les réglages de l'atlas.
+ * @details Détection automatique du type de fonte (bitmap vs vectorielle)
+ *            et configuration optimale automatique.
+ *
+ *          Permet de déterminer sans intervention manuelle :
+ *            - Si une police est bitmap (ProggyClean, Terminus…) ou vectorielle (Roboto…)
+ *            - Le oversampleH optimal
+ *            - Le filtre de sampler GPU optimal (NEAREST vs LINEAR)
+ *            - La taille native recommandée
  * @note Exemple compilé : Docs/exemples/Runtime/NKFont/premier_atlas.cpp
  * @ingroup NKFont
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -214,8 +202,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NK_NKFONT_CORE_NKFONTDETECT_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

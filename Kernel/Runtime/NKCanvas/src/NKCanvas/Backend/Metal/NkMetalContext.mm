@@ -1,9 +1,10 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkMetalContext.mm â€” Objective-C++ â€” compiler avec -x objective-c++
-// =============================================================================
+﻿/**
+ * @file NkMetalContext.mm
+ * @brief Objective-C++ â€” compiler avec -x objective-c++
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKLogger/NkLog.h"
 

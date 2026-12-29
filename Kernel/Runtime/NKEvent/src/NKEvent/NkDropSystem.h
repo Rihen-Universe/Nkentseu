@@ -1,43 +1,37 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkDropSystem.h
+ * @brief Interface publique du système Drag & Drop cross-platform pour le moteur
+ *        NkEntseu. Fournit les points d'entrée pour activer/désactiver le support
+ *        de drop sur les fenêtres natives de chaque plateforme.
+ * @details Architecture :
+ *            - Abstraction backend via IDropTargetBackend pour isolation plateforme.
+ *            - Singleton DropSystem pour gestion centralisée des cibles de drop.
+ *            - Implémentations spécifiques par plateforme (Win32, Cocoa, X11, etc.).
+ *
+ *          Plateformes supportées :
+ *            - Windows (Win32)    : OLE IDropTarget + DragAcceptFiles fallback
+ *            - Windows (UWP)      : Windows.ApplicationModel.DataTransfer
+ *            - macOS (Cocoa)      : NSView registerForDraggedTypes
+ *            - iOS (UIKit)        : UIDropInteraction + delegate
+ *            - Linux (XCB/XLib)   : XDND protocol (Freedesktop DND)
+ *            - Android            : IntentFilter + ContentResolver
+ *            - Emscripten (WASM)  : HTML5 Drag & Drop API
+ *            - Xbox               : Runtime-specific wiring (SDK dépendant)
+ *            - Fallback Noop      : Pour plateformes sans support ou mode headless
+ *
+ *          Intégration :
+ *            - Appel automatique via IEventImpl::Initialize si DropEnabled=true.
+ *            - Appel manuel possible via NkEnableDropTarget/NkDisableDropTarget.
+ *
+ *          Version : 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #ifndef NKENTSEU_INPUT_NKDROPSYSTEM_H
 #define NKENTSEU_INPUT_NKDROPSYSTEM_H
 
 #pragma once
-
-// =============================================================================
-// Fichier : NkDropSystem.h
-// =============================================================================
-// Description :
-//   Interface publique du système Drag & Drop cross-platform pour le moteur
-//   NkEntseu. Fournit les points d'entrée pour activer/désactiver le support
-//   de drop sur les fenêtres natives de chaque plateforme.
-//
-// Architecture :
-//   - Abstraction backend via IDropTargetBackend pour isolation plateforme.
-//   - Singleton DropSystem pour gestion centralisée des cibles de drop.
-//   - Implémentations spécifiques par plateforme (Win32, Cocoa, X11, etc.).
-//
-// Plateformes supportées :
-//   - Windows (Win32)    : OLE IDropTarget + DragAcceptFiles fallback
-//   - Windows (UWP)      : Windows.ApplicationModel.DataTransfer
-//   - macOS (Cocoa)      : NSView registerForDraggedTypes
-//   - iOS (UIKit)        : UIDropInteraction + delegate
-//   - Linux (XCB/XLib)   : XDND protocol (Freedesktop DND)
-//   - Android            : IntentFilter + ContentResolver
-//   - Emscripten (WASM)  : HTML5 Drag & Drop API
-//   - Xbox               : Runtime-specific wiring (SDK dépendant)
-//   - Fallback Noop      : Pour plateformes sans support ou mode headless
-//
-// Intégration :
-//   - Appel automatique via IEventImpl::Initialize si DropEnabled=true.
-//   - Appel manuel possible via NkEnableDropTarget/NkDisableDropTarget.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Version : 1.0.0
-// Date : 2026
-// =============================================================================
 
 #include "NkDropEvent.h"
 

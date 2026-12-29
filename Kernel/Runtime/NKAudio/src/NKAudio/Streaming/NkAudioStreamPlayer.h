@@ -1,44 +1,30 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkAudioStreamPlayer.h
-// =============================================================================
-// Description :
-//   Player audio streame : decoder thread + ring buffer + crossfade + loop.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkAudioStreamPlayer.h
+ * @brief Player audio streame : decoder thread + ring buffer + crossfade + loop.
+ * @architecture Le NkAudioStreamPlayer maintient :
+ *                - Un NkIAudioStream actif (la source audio).
+ *                - Un ring buffer SPSC (Single Producer Single Consumer) float32.
+ *                - Un thread worker qui appelle stream->ReadFrames() et ecrit dans le buffer.
+ *                - Une methode ReadFrames() appelable depuis le thread audio (lock-free en
+ *                  lecture) qui pompe le buffer.
+ *
+ *               Le buffer fait typiquement 1-2 secondes audio (~88200 frames * 2 ch * 4 bytes
+ *               = ~700 Ko pour stereo 44.1 kHz). Suffisant pour absorber les jitters du
+ *               thread worker (decode CPU peut prendre plusieurs ms par chunk).
+ * @usage NkAudioStreamPlayer player;
+ *        player.Init(48000, 2, 88200); // sampleRate, channels, ring buffer frames
+ *        NkIAudioStream* s = OpenAudioStream("music.flac");
+ *        player.Play(s, true); // loop = true
+ *        // ... dans le thread audio :
+ *        player.ReadFrames(outBuf, nFrames);
+ *        // ... a la fin :
+ *        player.Stop();
+ *        player.Shutdown();
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
-/**
- * @File    NkAudioStreamPlayer.h
- *
- * @Architecture
- *  Le NkAudioStreamPlayer maintient :
- *   - Un NkIAudioStream actif (la source audio).
- *   - Un ring buffer SPSC (Single Producer Single Consumer) float32.
- *   - Un thread worker qui appelle stream->ReadFrames() et ecrit dans le buffer.
- *   - Une methode ReadFrames() appelable depuis le thread audio (lock-free en
- *     lecture) qui pompe le buffer.
- *
- *  Le buffer fait typiquement 1-2 secondes audio (~88200 frames * 2 ch * 4 bytes
- *  = ~700 Ko pour stereo 44.1 kHz). Suffisant pour absorber les jitters du
- *  thread worker (decode CPU peut prendre plusieurs ms par chunk).
- *
- * @Usage
- *   NkAudioStreamPlayer player;
- *   player.Init(48000, 2, 88200); // sampleRate, channels, ring buffer frames
- *   NkIAudioStream* s = OpenAudioStream("music.flac");
- *   player.Play(s, true); // loop = true
- *   // ... dans le thread audio :
- *   player.ReadFrames(outBuf, nFrames);
- *   // ... a la fin :
- *   player.Stop();
- *   player.Shutdown();
- */
 
 #include "NKAudio/Streaming/NkAudioStream.h"
 #include <atomic>

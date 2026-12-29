@@ -1,16 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkSprite.h
+ * @brief Les objets dessinables de haut niveau : le sprite (NkSprite) et le texte (NkText).
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKSPRITE_H__
 #define __NKENTSEU_NKCANVAS_NKSPRITE_H__
-/**
- * @file NkSprite.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les objets dessinables de haut niveau : le sprite (NkSprite) et le texte (NkText).
- * @ingroup CanvasModule
- */
 // =============================================================================
 // NkSprite.h + NkText.h — High-level 2D drawables (similar to SFML)
 //

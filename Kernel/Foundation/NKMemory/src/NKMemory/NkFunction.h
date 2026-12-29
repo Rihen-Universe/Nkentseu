@@ -1,21 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFunction.h
-// =============================================================================
-// Description :
-//   Fonctions utilitaires mémoire : copie, comparaison, recherche, transformation.
-//
-// Caractéristiques :
-//  - Séparation claire déclarations (.h) / implémentations (.cpp)
-//  - Réutilisation maximale de NKMemory/NkUtils.h (ZÉRO duplication)
-//  - API cohérente avec surcharges pour slices et offsets
-//  - Templates type-safe pour swap/construct/destroy
-//  - Compatibilité multiplateforme via NKPlatform
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkFunction.h
+ * @brief Fonctions utilitaires mémoire : copie, comparaison, recherche, transformation.
+ * @details Caractéristiques :
+ *          - Séparation claire déclarations (.h) / implémentations (.cpp)
+ *          - Réutilisation maximale de NKMemory/NkUtils.h (ZÉRO duplication)
+ *          - API cohérente avec surcharges pour slices et offsets
+ *          - Templates type-safe pour swap/construct/destroy
+ *          - Compatibilité multiplateforme via NKPlatform
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -786,8 +780,3 @@ namespace nkentseu {
 	✓ Performance critique avec compiler bien optimisé (les builtins sont excellents)
 	✓ Simplicité maximale pour opérations triviales
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

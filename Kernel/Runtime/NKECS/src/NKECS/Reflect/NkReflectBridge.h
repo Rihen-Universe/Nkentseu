@@ -1,63 +1,45 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkReflectBridge.h
-// =============================================================================
-// Description :
-//   Le pont entre les composants de l'ECS et NKReflection / NKSerialization :
-//   enregistrer la réflexion d'un composant et ses crochets d'archive.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
 /**
  * @file NkReflectBridge.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le pont entre les composants de l'ECS et NKReflection / NKSerialization : enregistrer la réflexion d'un
  *        composant et ses crochets d'archive.
+ * @details MODULE : NKECS (Runtime) -> NKReflection / NKSerialization (System)
+ *
+ *          DESCRIPTION (Phase 4 du chantier NKReflection) :
+ *            Pont (adaptateur) entre le systeme de reflexion PROPRE a NKECS
+ *            (NKECS/Reflect/NkReflect.h : NkFieldInfo / NkTypeInfo / NkReflectRegistry,
+ *            declares via NK_REFLECT_BEGIN / NK_FIELD_* / NK_REFLECT_END) et la SOURCE
+ *            DE VERITE UNIQUE de la reflexion : NKReflection (NkClass / NkProperty /
+ *            NkType, couche System).
+ *
+ *            Decision actee : NKReflection est la verite ; NKECS/Reflect devient un
+ *            FOURNISSEUR de champs. Ce pont GENERE, pour un composant T deja decrit par
+ *            ses NkFieldInfo, une NkClass NKReflection equivalente (1 NkFieldInfo ->
+ *            1 NkProperty : offset, NkType de categorie, nom, + metaflags/range/tooltip/
+ *            categorie). Le NkClass genere est ensuite stocke dans
+ *            ComponentMeta.reflectClass et les hooks serialize/deserialize sont branches
+ *            sur NkReflectSerializer (pont generique Phase 2).
+ *
+ *            Usage :
+ *                struct Transform { nk_float32 px, py, pz; nk_float32 scale; };
+ *                NK_COMPONENT(Transform)
+ *                NK_REFLECT_BEGIN(Transform)
+ *                    NK_FIELD_EX(px, NkFieldType::Float32)
+ *                    ...
+ *                NK_REFLECT_END()
+ *                // au demarrage :
+ *                nkentseu::ecs::reflect::NkRegisterComponentReflection<Transform>();
+ *
+ *            Apres l'enregistrement :
+ *                const ComponentMeta* m = NkMetaOf<Transform>();
+ *                m->serialize(&t, archive);    // -> NkReflectSerializer::SerializeReflected
+ *                m->deserialize(&t2, archive);
+ *
+ *            Zero-STL : aucune dependance std:: ; allocations via les conteneurs maison
+ *            et les registres a stockage statique de NKReflection.
  * @ingroup ECSReflection
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// FICHIER: NKECS/Reflect/NkReflectBridge.h
-// MODULE : NKECS (Runtime) -> NKReflection / NKSerialization (System)
-// =============================================================================
-// DESCRIPTION (Phase 4 du chantier NKReflection) :
-//   Pont (adaptateur) entre le systeme de reflexion PROPRE a NKECS
-//   (NKECS/Reflect/NkReflect.h : NkFieldInfo / NkTypeInfo / NkReflectRegistry,
-//   declares via NK_REFLECT_BEGIN / NK_FIELD_* / NK_REFLECT_END) et la SOURCE
-//   DE VERITE UNIQUE de la reflexion : NKReflection (NkClass / NkProperty /
-//   NkType, couche System).
-//
-//   Decision actee : NKReflection est la verite ; NKECS/Reflect devient un
-//   FOURNISSEUR de champs. Ce pont GENERE, pour un composant T deja decrit par
-//   ses NkFieldInfo, une NkClass NKReflection equivalente (1 NkFieldInfo ->
-//   1 NkProperty : offset, NkType de categorie, nom, + metaflags/range/tooltip/
-//   categorie). Le NkClass genere est ensuite stocke dans
-//   ComponentMeta.reflectClass et les hooks serialize/deserialize sont branches
-//   sur NkReflectSerializer (pont generique Phase 2).
-//
-//   Usage :
-//       struct Transform { nk_float32 px, py, pz; nk_float32 scale; };
-//       NK_COMPONENT(Transform)
-//       NK_REFLECT_BEGIN(Transform)
-//           NK_FIELD_EX(px, NkFieldType::Float32)
-//           ...
-//       NK_REFLECT_END()
-//       // au demarrage :
-//       nkentseu::ecs::reflect::NkRegisterComponentReflection<Transform>();
-//
-//   Apres l'enregistrement :
-//       const ComponentMeta* m = NkMetaOf<Transform>();
-//       m->serialize(&t, archive);    // -> NkReflectSerializer::SerializeReflected
-//       m->deserialize(&t2, archive);
-//
-//   Zero-STL : aucune dependance std:: ; allocations via les conteneurs maison
-//   et les registres a stockage statique de NKReflection.
-//
-//   Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — 2026-06-24 — Proprietary, free to use and modify.
-// =============================================================================
 
 #pragma once
 
@@ -392,8 +374,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKECS_REFLECT_NKREFLECTBRIDGE_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

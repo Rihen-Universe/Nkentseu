@@ -1,21 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
- * @File    NkWebPCodec.cpp
- * @Brief   Codec WebP : la lecture (avec et sans pertes) et l'écriture sans perte.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- *
- * (12/12/2026) La LECTURE vit dans NkWebPDecoder.cpp. L'ancienne lisait un dialecte à
- * elle (le cache de couleurs après les codes, un alphabet vert de 256 au lieu de 280) :
- * elle ne relisait que nos propres fichiers, refusait ceux du monde, et refusait tout
- * WebP avec pertes. Elle est gardée à côté, hors construction :
- * Archives/NkWebPCodec_avant_12-12.txt.
- *
- * L'ÉCRITURE est restée la même, avec trois corrections qui la rendent lisible par tous :
- * voir « (12/12/2026) » plus bas.
+ * @file NkWebPCodec.cpp
+ * @brief Codec WebP : la lecture (avec et sans pertes) et l'écriture sans perte.
+ * @details (12/12/2026) La LECTURE vit dans NkWebPDecoder.cpp. L'ancienne lisait un dialecte à
+ *          elle (le cache de couleurs après les codes, un alphabet vert de 256 au lieu de 280) :
+ *          elle ne relisait que nos propres fichiers, refusait ceux du monde, et refusait tout
+ *          WebP avec pertes. Elle est gardée à côté, hors construction :
+ *          Archives/NkWebPCodec_avant_12-12.txt.
+ *          L'ÉCRITURE est restée la même, avec trois corrections qui la rendent lisible par tous :
+ *          voir « (12/12/2026) » plus bas.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #include "NKImage/Codecs/WEBP/NkWebPCodec.h"
 #include "NKImage/Codecs/WEBP/NkWebPDecoder.h"
 #include "NKMemory/NkAllocator.h"

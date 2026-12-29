@@ -1,19 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkVulkanContext.h
+ * @brief Le contexte graphique Vulkan.
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKVULKANCONTEXT_H__
 #define __NKENTSEU_NKCANVAS_NKVULKANCONTEXT_H__
-/**
- * @file NkVulkanContext.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le contexte graphique Vulkan.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkVulkanContext.h
-// =============================================================================
 #include "NKCanvas/Core/NkIGraphicsContext.h"
 #include "NKCanvas/Core/NkSurfaceDesc.h"
 #include "NkVulkanContextData.h"

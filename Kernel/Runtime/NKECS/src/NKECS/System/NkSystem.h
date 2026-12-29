@@ -1,41 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkSystem.h
-// =============================================================================
-// Description :
-//   La classe de base des systèmes (NkSystem), leur description (NkSystemDesc)
-//   et leurs phases (NkSystemGroup).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
 /**
  * @file NkSystem.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La classe de base des systèmes (NkSystem), leur description (NkSystemDesc) et leurs phases
  *        (NkSystemGroup).
+ * @details Définition de la classe de base pour les systèmes ECS et de leur descripteur.
+ *
+ *          Un système est une unité de logique qui s'exécute à chaque frame (ou à
+ *          intervalle fixe). Il déclare explicitement quels composants il lit et écrit,
+ *          ce qui permet au `NkScheduler` de :
+ *            - Détecter les conflits d'accès concurrents (race conditions).
+ *            - Construire un graphe de dépendances (DAG) pour l'exécution.
+ *            - Paralléliser les systèmes indépendants (job system).
+ *
+ *          Chaque système appartient à un groupe d'exécution (NK_SystemGroup_Pre_Update, NK_SystemGroup_Update, etc.)
+ *          et peut déclarer des dépendances explicites envers d'autres systèmes.
  * @ingroup ECSSystems
  * @note Exemple compilé : Docs/exemples/Runtime/NKECS/systemes.cpp. Exemples non compilés :
  *       Docs/exemples/Runtime/NKECS/a_compiler/NkSystem.md
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// System/NkSystem.h
-// =============================================================================
-// Définition de la classe de base pour les systèmes ECS et de leur descripteur.
-//
-// Un système est une unité de logique qui s'exécute à chaque frame (ou à
-// intervalle fixe). Il déclare explicitement quels composants il lit et écrit,
-// ce qui permet au `NkScheduler` de :
-//   - Détecter les conflits d'accès concurrents (race conditions).
-//   - Construire un graphe de dépendances (DAG) pour l'exécution.
-//   - Paralléliser les systèmes indépendants (job system).
-//
-// Chaque système appartient à un groupe d'exécution (NK_SystemGroup_Pre_Update, NK_SystemGroup_Update, etc.)
-// et peut déclarer des dépendances explicites envers d'autres systèmes.
-// =============================================================================
 
 #pragma once
 

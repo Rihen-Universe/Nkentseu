@@ -1,35 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// Events/NkGameplayEventBus.cpp — Implémentations non-template
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
 /**
  * @file NkGameplayEventBus.cpp
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Implémentation des méthodes non-template de NkGameplayEventBus.
  *
- * Ce fichier contient :
- * - Le destructeur virtuel de IEventQueue (définition pour vtable)
- * - Les méthodes publiques non-template de NkGameplayEventBus (Drain, Clear, HasPending)
+ *        Ce fichier contient :
+ *        - Le destructeur virtuel de IEventQueue (définition pour vtable)
+ *        - Les méthodes publiques non-template de NkGameplayEventBus (Drain, Clear, HasPending)
  *
- * 🔹 Pourquoi si peu de code dans le .cpp ?
- *    • La majorité de la logique est dans les templates (inline dans le .h)
- *    • C'est une contrainte du C++ : les templates doivent être visibles
- *      au site d'instantiation pour la compilation.
+ *        🔹 Pourquoi si peu de code dans le .cpp ?
+ *           • La majorité de la logique est dans les templates (inline dans le .h)
+ *           • C'est une contrainte du C++ : les templates doivent être visibles
+ *             au site d'instantiation pour la compilation.
  *
- * 🔹 Avantages de cette séparation malgré tout :
- *    • IEventQueue::~IEventQueue() définie ici → vtable émise une seule fois
- *    • Réduction du code généré pour les unités de compilation n'utilisant
- *      pas tous les types d'événements
- *    • Meilleure organisation pour la maintenance et le profilage
- *
+ *        🔹 Avantages de cette séparation malgré tout :
+ *           • IEventQueue::~IEventQueue() définie ici → vtable émise une seule fois
+ *           • Réduction du code généré pour les unités de compilation n'utilisant
+ *             pas tous les types d'événements
+ *           • Meilleure organisation pour la maintenance et le profilage
+ * @details Implémentations non-template
  * @note Si vous ajoutez des méthodes non-template à NkGameplayEventBus
  *       (ex: métriques globales, sérialisation), les implémenter ici.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #include "NkGameplayEventBus.h"

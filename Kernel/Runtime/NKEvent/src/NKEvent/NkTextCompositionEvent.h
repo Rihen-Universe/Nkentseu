@@ -1,38 +1,33 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkTextCompositionEvent.h
-// =============================================================================
-// Description :
-//   La composition d'un editeur de methode de saisie (IME) : le texte que
-//   l'utilisateur est EN TRAIN d'ecrire en japonais, en chinois, en coreen...
-//   avant de le valider. « にほん » souligne sous le curseur, pendant qu'une
-//   liste de candidats propose « 日本 ».
-//
-// Caracteristiques :
-//   - Trois phases : DEBUT, MISE A JOUR (chaque touche), FIN (validee ou
-//     abandonnee). Le texte porte la composition ENTIERE a chaque mise a jour,
-//     pas un delta : un champ qui l'affiche n'a rien a reconstituer.
-//   - Le texte VALIDE n'est PAS dans cet evenement. Il arrive, comme avant,
-//     par NkTextInputEvent, un code point a la fois. Un champ qui ignore la
-//     composition continue donc de recevoir exactement ce qu'il recevait.
-//   - Tampon fixe de 256 octets UTF-8 : une composition depasse rarement une
-//     phrase, et un evenement sans allocation se clone et se met en file sans
-//     cout. Au-dela, le texte est TRONQUE sur une frontiere de caractere.
-//
-// ⚠️ UN NOUVEAU TYPE, PAS UN DETOURNEMENT : NK_TEXT_INPUT et NK_CHAR_ENTERED
-//    gardent leur sens. NK_TEXT_COMPOSITION est ajoute APRES NK_CUSTOM pour
-//    qu'aucune valeur existante de NkEventType ne bouge.
-//
-// Emetteurs : Win32 (IMM32, NkWin32EventSystem.cpp). Les autres dorsaux n'en
-//   emettent pas encore -- voir le rapport du 29/09 pour ce qu'il faudrait
-//   (NSTextInputClient sur macOS, UITextInput sur iOS, compositionstart /
-//   compositionupdate / compositionend sur le Web, InputConnection sur
-//   Android, zwp_text_input_v3 sous Wayland, XIM sous X11).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkTextCompositionEvent.h
+ * @brief La composition d'un editeur de methode de saisie (IME) : le texte que
+ *        l'utilisateur est EN TRAIN d'ecrire en japonais, en chinois, en coreen...
+ * @details avant de le valider. « にほん » souligne sous le curseur, pendant qu'une
+ *            liste de candidats propose « 日本 ».
+ *
+ *          Caracteristiques :
+ *            - Trois phases : DEBUT, MISE A JOUR (chaque touche), FIN (validee ou
+ *              abandonnee). Le texte porte la composition ENTIERE a chaque mise a jour,
+ *              pas un delta : un champ qui l'affiche n'a rien a reconstituer.
+ *            - Le texte VALIDE n'est PAS dans cet evenement. Il arrive, comme avant,
+ *              par NkTextInputEvent, un code point a la fois. Un champ qui ignore la
+ *              composition continue donc de recevoir exactement ce qu'il recevait.
+ *            - Tampon fixe de 256 octets UTF-8 : une composition depasse rarement une
+ *              phrase, et un evenement sans allocation se clone et se met en file sans
+ *              cout. Au-dela, le texte est TRONQUE sur une frontiere de caractere.
+ *
+ *          ⚠️ UN NOUVEAU TYPE, PAS UN DETOURNEMENT : NK_TEXT_INPUT et NK_CHAR_ENTERED
+ *             gardent leur sens. NK_TEXT_COMPOSITION est ajoute APRES NK_CUSTOM pour
+ *             qu'aucune valeur existante de NkEventType ne bouge.
+ *
+ *          Emetteurs : Win32 (IMM32, NkWin32EventSystem.cpp). Les autres dorsaux n'en
+ *            emettent pas encore -- voir le rapport du 29/09 pour ce qu'il faudrait
+ *            (NSTextInputClient sur macOS, UITextInput sur iOS, compositionstart /
+ *            compositionupdate / compositionend sur le Web, InputConnection sur
+ *            Android, zwp_text_input_v3 sous Wayland, XIM sous X11).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 

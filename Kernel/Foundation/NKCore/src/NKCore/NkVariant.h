@@ -1,41 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkVariant.h
-// =============================================================================
-// Description :
-//   Implémentation type-safe de variant (union discriminée) pour types multiples.
-//
-// Caractéristiques :
-//  - Classe template NkVariant<Ts...> inspirée de std::variant (C++17)
-//  - Stockage aligné et dimensionné automatiquement via NkMaxSizeOf/NkMaxAlignOf
-//  - Construction, copie, déplacement et assignment avec gestion d'état
-//  - Accès type-safe : Get<T>(), GetChecked<T>(), GetIf<T>(), HoldsAlternative<T>()
-//  - Pattern visiteur via Visit() intégré avec NkInvoke pour dispatch générique
-//  - Emplace<T>() pour construction in-place avec forwarding parfait
-//  - Reset() pour destruction explicite et retour à l'état vide
-//  - Intégration avec NkAssert pour vérifications debug dans GetChecked()
-//  - Compatibilité C++14+ avec if constexpr et détection de types compile-time
-//
-// Intégration :
-//  - Utilise NKCore/NkInvoke.h pour NkInvoke() dans le pattern visiteur
-//  - Utilise NKCore/Assert/NkAssert.h pour NK_ASSERT() dans les accès vérifiés
-//  - Utilise NKCore/NkTraits.h (via NkInvoke) pour NkEnableIf_t, NkForward, etc.
-//  - Header-only : aucune implémentation .cpp requise
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkVariant.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkVariant : une valeur qui est, à un instant donné, l'un de plusieurs types (union discriminée).
+ * @details Implémentation type-safe de variant (union discriminée) pour types multiples.
+ *
+ *          Caractéristiques :
+ *           - Classe template NkVariant<Ts...> inspirée de std::variant (C++17)
+ *           - Stockage aligné et dimensionné automatiquement via NkMaxSizeOf/NkMaxAlignOf
+ *           - Construction, copie, déplacement et assignment avec gestion d'état
+ *           - Accès type-safe : Get<T>(), GetChecked<T>(), GetIf<T>(), HoldsAlternative<T>()
+ *           - Pattern visiteur via Visit() intégré avec NkInvoke pour dispatch générique
+ *           - Emplace<T>() pour construction in-place avec forwarding parfait
+ *           - Reset() pour destruction explicite et retour à l'état vide
+ *           - Intégration avec NkAssert pour vérifications debug dans GetChecked()
+ *           - Compatibilité C++14+ avec if constexpr et détection de types compile-time
+ *
+ *          Intégration :
+ *           - Utilise NKCore/NkInvoke.h pour NkInvoke() dans le pattern visiteur
+ *           - Utilise NKCore/Assert/NkAssert.h pour NK_ASSERT() dans les accès vérifiés
+ *           - Utilise NKCore/NkTraits.h (via NkInvoke) pour NkEnableIf_t, NkForward, etc.
+ *           - Header-only : aucune implémentation .cpp requise
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/variant.cpp
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/variant_complet.cpp (les fragments de
- * a_compiler/NkVariant.md)
+ *       a_compiler/NkVariant.md)
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkVariant.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -904,8 +894,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_CORE_NKVARIANT_H_INCLUDED
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,26 +1,22 @@
+/**
+ * @file NkImage.h
+ * @brief NkImage — chargement/sauvegarde/manipulation d'images, sans dépendance externe.
+ *        Algorithmes inflate/deflate adaptés de stb_image v2.16 (public domain, Sean Barrett).
+ * @ingroup NKImage
+ *
+ *          `NkImage` est un TYPE VALEUR : les fabriques rendent l'image par valeur (INVALIDE en cas d'échec, jamais
+ *          nullptr), les méthodes d'instance rendent bool. Les pixels se libèrent seuls ; les tampons ENCODÉS (EncodePNG...)
+ *          se rendent avec nkentseu::memory::NkFree, jamais free ni delete[].
+ * @note Philosophie de l'API, règle de mémoire, disposition des pixels, fils : Docs/reference/fr/NKImage/NkImage.md
+ * @note Exemple compilé : Docs/exemples/Runtime/NKImage/premiere_image.cpp
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKIMAGE_NKIMAGE_H__
 #define __NKENTSEU_NKIMAGE_NKIMAGE_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-/**
- * @file    NkImage.h
- * @brief   NkImage — chargement/sauvegarde/manipulation d'images, sans dépendance externe.
- *          Algorithmes inflate/deflate adaptés de stb_image v2.16 (public domain, Sean Barrett).
- * @ingroup NKImage
- *
- *  `NkImage` est un TYPE VALEUR : les fabriques rendent l'image par valeur (INVALIDE en cas d'échec, jamais
- *  nullptr), les méthodes d'instance rendent bool. Les pixels se libèrent seuls ; les tampons ENCODÉS (EncodePNG...)
- *  se rendent avec nkentseu::memory::NkFree, jamais free ni delete[].
- *
- * @note Philosophie de l'API, règle de mémoire, disposition des pixels, fils : Docs/reference/fr/NKImage/NkImage.md
- * @note Exemple compilé : Docs/exemples/Runtime/NKImage/premiere_image.cpp
- *
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- */
 
 #include "NkImageExport.h"
 #include "NKMath/NKMath.h"		  // math::NkColor, math::NkIntRect

@@ -1,41 +1,41 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_text_outline_subpixel.cpp — banc du TEXTE au pixel, sans fenetre : la position sous le pixel des glyphes
-// (NkFontConfig::subpixelH) et le contour par distance (NkFontConfig::contourPx), rendus par le balayage du dorsal
-// LOGICIEL (NkSWScan.h) avec son echantillonnage de texture (le texel le plus proche, comme
-// NkSoftwareRenderer2D), a partir d'une NkGuiDrawList et d'une NkGuiFont (Inter embarquee).
-// (23/12/2026) « comme NkSoftwareRenderer2D » n'est plus vrai pour une texture LINEAIRE : le dorsal
-// la lit desormais en bilineaire (le « d » perdait sa hampe, test_software_glyphs.cpp). Ce banc garde sa copie au
-// texel le plus proche : ses criteres ont ete mesures avec elle ; elle reste la loi d'une police « texte coupe ».
-//
-// ORIGINE (19/11/2026, Rodolf sur les captures du Ludo NKORA) : (1) au zoom, le contour fonce des libelles (« Jouer »)
-// avait des bords en marches alors que le texte plein etait lisse : seize copies du glyphe, calees au pixel ; (2) a
-// 12 px, l'ecart entre deux lettres variait de 0 a 2 px (« Diffic ile a rrivent ») : glyphes cales au pixel entier.
-//
-// PRE-ENREGISTREMENT (criteres ecrits avant la mesure) :
-//   (s1) position : chaque glyphe de « Moyen et Difficile arrivent bientôt. » (12 px), pose seul a sa position
-//        EXACTE (avances cumulees), a son centre d'encre ou il doit etre : e = centre - position - reference (la
-//        reference du glyphe : centre - position, moyenne sur des phases regulieres) ; tous les e restent a
-//        <= 1 / (2 N) + 0,03 px de leur moyenne pour une face a N positions (N = 3 et 4). La face par defaut (calee
-//        au pixel), mesuree dans ce binaire, depasse 0,35 px : le critere sait rougir ;
-//   (s2) l'encre d'un glyphe ne depend pas de sa position : ecart <= 4 % a sa moyenne sur les phases ;
-//   (k1) contour de 7,5 px autour d'un « O » de 66 px (le libelle Bouton du Ludo en 3x) : le bord exterieur, estime
-//        au sous-pixel ligne par ligne (gauche et droite) et colonne par colonne (haut et bas), n'a pas de marche :
-//        sa derivee seconde la plus forte depasse d'au plus 0,1 px celle du « O » PLEIN (le texte lisse, la reference
-//        de Rodolf). L'ancien contour (seize copies de la face par defaut, decalees en cercle et calees au pixel),
-//        mesure dans ce binaire par le MEME critere, le depasse : le critere sait rougir. CRITERE REVU APRES LA
-//        PREMIERE MESURE (19/11, 19 h 20) : il etait « <= 0,25 px » en absolu, mais le « O » plein lui-meme mesurait
-//        0,30 px (bruit de l'estimateur sur un bord courbe : une rampe d'un pixel echantillonnee au pixel) ; un seuil
-//        que la reference lisse ne passe pas ne jugeait rien. Mesures d'alors : plein 0,298, contour par distance
-//        0,322, ancien contour 0,674 (et le « O » plein de la face par defaut 0,604 : en logiciel, sans filtre, ses
-//        texels de demi-pixel pris au plus proche font deja un bord moins regulier) ;
-//        (s1) etait « <= 0,2 px » avec douze phases de reference : le biais de la reference (4 phases par texel)
-//        ajoutait 0,04 px (0,217) ; soixante phases et la borne theorique 1 / (2 N) + 0,03 le remplacent ;
-//   (k2) epaisseur : a mi-hauteur, le bord exterieur du contour est a 7,5 px +- 0,3 du bord du « O » plein ;
-//   (k3) un quad par glyphe : le contour d'un mot de n lettres visibles est fait de 2 n triangles.
-// =============================================================================
+/**
+ * @file test_text_outline_subpixel.cpp
+ * @brief banc du TEXTE au pixel, sans fenetre : la position sous le pixel des glyphes
+ *        (NkFontConfig::subpixelH) et le contour par distance (NkFontConfig::contourPx), rendus par le balayage du dorsal
+ *        LOGICIEL (NkSWScan.h) avec son echantillonnage de texture (le texel le plus proche, comme
+ *        NkSoftwareRenderer2D), a partir d'une NkGuiDrawList et d'une NkGuiFont (Inter embarquee).
+ * @details (23/12/2026) « comme NkSoftwareRenderer2D » n'est plus vrai pour une texture LINEAIRE : le dorsal
+ *          la lit desormais en bilineaire (le « d » perdait sa hampe, test_software_glyphs.cpp). Ce banc garde sa copie au
+ *          texel le plus proche : ses criteres ont ete mesures avec elle ; elle reste la loi d'une police « texte coupe ».
+ *
+ *          ORIGINE (19/11/2026, Rodolf sur les captures du Ludo NKORA) : (1) au zoom, le contour fonce des libelles (« Jouer »)
+ *          avait des bords en marches alors que le texte plein etait lisse : seize copies du glyphe, calees au pixel ; (2) a
+ *          12 px, l'ecart entre deux lettres variait de 0 a 2 px (« Diffic ile a rrivent ») : glyphes cales au pixel entier.
+ *
+ *          PRE-ENREGISTREMENT (criteres ecrits avant la mesure) :
+ *            (s1) position : chaque glyphe de « Moyen et Difficile arrivent bientôt. » (12 px), pose seul a sa position
+ *                 EXACTE (avances cumulees), a son centre d'encre ou il doit etre : e = centre - position - reference (la
+ *                 reference du glyphe : centre - position, moyenne sur des phases regulieres) ; tous les e restent a
+ *                 <= 1 / (2 N) + 0,03 px de leur moyenne pour une face a N positions (N = 3 et 4). La face par defaut (calee
+ *                 au pixel), mesuree dans ce binaire, depasse 0,35 px : le critere sait rougir ;
+ *            (s2) l'encre d'un glyphe ne depend pas de sa position : ecart <= 4 % a sa moyenne sur les phases ;
+ *            (k1) contour de 7,5 px autour d'un « O » de 66 px (le libelle Bouton du Ludo en 3x) : le bord exterieur, estime
+ *                 au sous-pixel ligne par ligne (gauche et droite) et colonne par colonne (haut et bas), n'a pas de marche :
+ *                 sa derivee seconde la plus forte depasse d'au plus 0,1 px celle du « O » PLEIN (le texte lisse, la reference
+ *                 de Rodolf). L'ancien contour (seize copies de la face par defaut, decalees en cercle et calees au pixel),
+ *                 mesure dans ce binaire par le MEME critere, le depasse : le critere sait rougir. CRITERE REVU APRES LA
+ *                 PREMIERE MESURE (19/11, 19 h 20) : il etait « <= 0,25 px » en absolu, mais le « O » plein lui-meme mesurait
+ *                 0,30 px (bruit de l'estimateur sur un bord courbe : une rampe d'un pixel echantillonnee au pixel) ; un seuil
+ *                 que la reference lisse ne passe pas ne jugeait rien. Mesures d'alors : plein 0,298, contour par distance
+ *                 0,322, ancien contour 0,674 (et le « O » plein de la face par defaut 0,604 : en logiciel, sans filtre, ses
+ *                 texels de demi-pixel pris au plus proche font deja un bord moins regulier) ;
+ *                 (s1) etait « <= 0,2 px » avec douze phases de reference : le biais de la reference (4 phases par texel)
+ *                 ajoutait 0,04 px (0,217) ; soixante phases et la borne theorique 1 / (2 N) + 0,03 le remplacent ;
+ *            (k2) epaisseur : a mi-hauteur, le bord exterieur du contour est a 7,5 px +- 0,3 du bord du « O » plein ;
+ *            (k3) un quad par glyphe : le contour d'un mot de n lettres visibles est fait de 2 n triangles.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

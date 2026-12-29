@@ -1,25 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkGlobalOperators.cpp
-// =============================================================================
-// Description :
-//   Surcharge des opérateurs new/delete globaux avec support de sized deallocation.
-//
-// Caractéristiques :
-//   - Routage via malloc/free bruts pour éviter SIOF (Static Initialization
-//     Order Fiasco) : ces opérateurs peuvent être appelés avant l'initialisation
-//     de tout objet global dans le projet.
-//   - Sized operator delete (C++14) appelle free_sized (C23) quand disponible,
-//     informant le runtime de la taille exacte du bloc pour lookup O(1) en free-list.
-//   - Compiler ce fichier dans tout exécutable souhaitant le support sized delete.
-//     NE PAS compiler dans des bibliothèques statiques (provoque des violations ODR).
-//
-// PLATEFORMES : Toutes (Win32, Linux, WASM, Android)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkGlobalOperators.cpp
+ * @brief Surcharge des opérateurs new/delete globaux avec support de sized deallocation.
+ * @details Caractéristiques :
+ *            - Routage via malloc/free bruts pour éviter SIOF (Static Initialization
+ *              Order Fiasco) : ces opérateurs peuvent être appelés avant l'initialisation
+ *              de tout objet global dans le projet.
+ *            - Sized operator delete (C++14) appelle free_sized (C23) quand disponible,
+ *              informant le runtime de la taille exacte du bloc pour lookup O(1) en free-list.
+ *            - Compiler ce fichier dans tout exécutable souhaitant le support sized delete.
+ *              NE PAS compiler dans des bibliothèques statiques (provoque des violations ODR).
+ *
+ *          PLATEFORMES : Toutes (Win32, Linux, WASM, Android)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // PRÉ-COMPILED HEADER - OPTIONNEL (ce fichier peut être compilé sans pch)
@@ -532,8 +526,3 @@ void operator delete[](void *ptr, std::size_t size, std::align_val_t) noexcept {
 	pas les allocateurs NKMemory. C'est intentionnel pour éviter SIOF et garantir
 	la disponibilité dès le démarrage de l'application.
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,29 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkTexture.h
+ * @brief La texture du rendu 2D, indépendante du backend.
+ * @details GPU texture resource (backend-agnostic handle)
+ *          Similar to sf::Texture — wraps a GPU texture object.
+ *          Create from NkImage or from file (loads → NkImage → uploads to GPU), from memory
+ *          (LoadFromMemory), from RGBA pixels (LoadFromRGBA), empty (Create, Reserver).
+ *
+ *          Usage:
+ *            NkTexture tex;
+ *            tex.LoadFromFile(renderer, "assets/tileset.png");
+ *            tex.SetFilter(NkTextureFilter::NK_TextureFilter_Linear);
+ *            tex.SetWrap(NkTextureWrap::NK_TextureWrap_Repeat);
+ *            NkSprite sprite(tex);
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKTEXTURE_H__
 #define __NKENTSEU_NKCANVAS_NKTEXTURE_H__
-/**
- * @file NkTexture.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La texture du rendu 2D, indépendante du backend.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkTexture.h — GPU texture resource (backend-agnostic handle)
-// Similar to sf::Texture — wraps a GPU texture object.
-// Create from NkImage or from file (loads → NkImage → uploads to GPU), from memory
-// (LoadFromMemory), from RGBA pixels (LoadFromRGBA), empty (Create, Reserver).
-//
-// Usage:
-//   NkTexture tex;
-//   tex.LoadFromFile(renderer, "assets/tileset.png");
-//   tex.SetFilter(NkTextureFilter::NK_TextureFilter_Linear);
-//   tex.SetWrap(NkTextureWrap::NK_TextureWrap_Repeat);
-//   NkSprite sprite(tex);
-// =============================================================================
 #include "NKImage/NKImage.h"
 #include "NKCanvas/Renderer/Core/NkRenderer2DTypes.h"
 #include "NKCanvas/Renderer/Resources/NkMipmaps.h"

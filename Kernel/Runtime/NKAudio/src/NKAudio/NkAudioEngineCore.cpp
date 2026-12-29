@@ -1,21 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkAudioEngineCore.cpp
-// =============================================================================
-// Description :
-//   Implémentation du moteur audio AAA — pool de voix, mixage,
-//   audio 3D, gestion des effets, backend abstraction
-//   DATE: 2026
-//   VERSION: 2.0.0
-//   NOTES: Architecture lock-free pour le thread audio (temps réel).
-//          Zéro STL. Utilise NkVector et NkAtomic de la fondation.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkAudioEngineCore.cpp
+ * @brief Implémentation du moteur audio AAA — pool de voix, mixage,
+ *        audio 3D, gestion des effets, backend abstraction
+ *        VERSION: 2.0.0
+ *        NOTES: Architecture lock-free pour le thread audio (temps réel).
+ * @details Zéro STL. Utilise NkVector et NkAtomic de la fondation.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkAudio.h"
 #include "NkAudioBackends.h"
@@ -1577,8 +1569,3 @@ namespace nkentseu {
 
 	} // namespace audio
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-// Tous droits réservés.
-// ============================================================

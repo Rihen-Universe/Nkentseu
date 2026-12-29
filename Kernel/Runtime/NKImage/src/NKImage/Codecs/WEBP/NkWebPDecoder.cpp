@@ -1,14 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKImage/Codecs/WEBP/NkWebPDecoder.cpp
-// -----------------------------------------------------------------------------
-// Voir NkWebPDecoder.h. Trois parties, dans l'ordre du fichier :
-//   1. le flux « sans perte » (codes préfixes, renvois, cache, transformations) ;
-//   2. la transparence d'une image avec pertes ;
-//   3. l'image avec pertes : du YUV à demi-couleur vers le RVB.
-// =============================================================================
+/**
+ * @file NkWebPDecoder.cpp
+ * @brief Voir NkWebPDecoder.h. Trois parties, dans l'ordre du fichier :
+ *        1. le flux « sans perte » (codes préfixes, renvois, cache, transformations) ;
+ *        2. la transparence d'une image avec pertes ;
+ *        3. l'image avec pertes : du YUV à demi-couleur vers le RVB.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKImage/Codecs/WEBP/NkWebPDecoder.h"
 #include "NKImage/Codecs/VP8/NkVp8Decoder.h"
 #include "NKContainers/Sequential/NkVector.h"

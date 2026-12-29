@@ -1,49 +1,44 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkRenderTarget.h
+ * @brief La cible de rendu 2D abstraite (comme sf::RenderTarget).
+ * @details Equivalent de sf::RenderTarget. Surface generique sur laquelle on peut
+ *          rendre des NkDrawable. Deux implementations concretes :
+ *            - NkRenderWindow  : rend dans la surface d'une NkWindow (back buffer)
+ *            - NkRenderTexture : rend dans une texture offscreen (post-process, mini-map, …)
+ *
+ *          HIERARCHIE
+ *            NkRenderTarget (abstract)
+ *              ├── NkRenderWindow   (concrete : wrappe NkWindow + NkIGraphicsContext + NkIRenderer2D)
+ *              └── NkRenderTexture  (concrete : framebuffer offscreen ; non prise en charge en Metal seulement)
+ *
+ *          USAGE
+ *            NkRenderWindow target(window);
+ *            target.Clear({30, 30, 30, 255});
+ *              NkSprite sprite(myTexture);
+ *              sprite.SetPosition({100, 100});
+ *              target.Draw(sprite);
+ *
+ *              NkVertexArray va(NkPrimitiveType::NK_PrimitiveType_Triangles, 3);
+ *              va[0] = NkVertex{ 0,  0, 0, 0, 255,0,0,255};
+ *              va[1] = NkVertex{50,  0, 0, 0, 0,255,0,255};
+ *              va[2] = NkVertex{25, 50, 0, 0, 0,0,255,255};
+ *              target.Draw(va);
+ *            target.Display();
+ *
+ *          DUAL-INTERFACE DRAWABLE
+ *            En attendant la migration NkSprite/NkText (etape A.8), NkRenderTarget
+ *            expose des overloads pour les deux interfaces :
+ *              - Draw(const NkDrawable&, NkRenderStates) — nouveau pattern
+ *              - Draw(const NkIDrawable2D&)              — ancien pattern (delegue au renderer interne)
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKRENDERTARGET_H__
 #define __NKENTSEU_NKCANVAS_NKRENDERTARGET_H__
-/**
- * @file NkRenderTarget.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La cible de rendu 2D abstraite (comme sf::RenderTarget).
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkRenderTarget.h — Cible de rendu 2D abstraite (style SFML)
-//
-// Equivalent de sf::RenderTarget. Surface generique sur laquelle on peut
-// rendre des NkDrawable. Deux implementations concretes :
-//   - NkRenderWindow  : rend dans la surface d'une NkWindow (back buffer)
-//   - NkRenderTexture : rend dans une texture offscreen (post-process, mini-map, …)
-//
-// HIERARCHIE
-//   NkRenderTarget (abstract)
-//     ├── NkRenderWindow   (concrete : wrappe NkWindow + NkIGraphicsContext + NkIRenderer2D)
-//     └── NkRenderTexture  (concrete : framebuffer offscreen ; non prise en charge en Metal seulement)
-//
-// USAGE
-//   NkRenderWindow target(window);
-//   target.Clear({30, 30, 30, 255});
-//     NkSprite sprite(myTexture);
-//     sprite.SetPosition({100, 100});
-//     target.Draw(sprite);
-//
-//     NkVertexArray va(NkPrimitiveType::NK_PrimitiveType_Triangles, 3);
-//     va[0] = NkVertex{ 0,  0, 0, 0, 255,0,0,255};
-//     va[1] = NkVertex{50,  0, 0, 0, 0,255,0,255};
-//     va[2] = NkVertex{25, 50, 0, 0, 0,0,255,255};
-//     target.Draw(va);
-//   target.Display();
-//
-// DUAL-INTERFACE DRAWABLE
-//   En attendant la migration NkSprite/NkText (etape A.8), NkRenderTarget
-//   expose des overloads pour les deux interfaces :
-//     - Draw(const NkDrawable&, NkRenderStates) — nouveau pattern
-//     - Draw(const NkIDrawable2D&)              — ancien pattern (delegue au renderer interne)
-// =============================================================================
 
 #include "NKCanvas/Renderer/Core/NkRenderer2DTypes.h"
 #include "NKCanvas/Renderer/Core/NkRenderStates.h"

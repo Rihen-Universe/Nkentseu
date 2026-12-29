@@ -1,52 +1,44 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// witness_additive_names.cpp
-// =============================================================================
-// Description :
-//   Témoin des noms de macros additifs de la détection de plateforme.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// =========================================================================
-// TEMOIN — les noms de macros ADDITIFS repondent vrai, sans que l'ancien
-//          nom ait disparu.
-// =========================================================================
-//
-// Arbitrage de Rodolf (2026-08-17) :
-//     « WEB et EMSCRIPT sont permis. ARM32, ARM64 et ARM aussi. »
-//
-// Ce ne sont pas des renommages. Les deux ecritures doivent etre correctes
-// SIMULTANEMENT sur la meme cible. Un temoin qui ne verifierait que le nom
-// ajoute ne dirait rien du nom historique, donc ne prouverait pas
-// l'additivite : il passerait aussi bien sur un renommage, qui casse tout le
-// code employant l'ancien nom.
-//
-// CE QUE CE TEMOIN VERIFIE
-//   1. sur cible ARM 32 bits  : NKENTSEU_ARCH_ARM   ET NKENTSEU_ARCH_ARM32
-//   2. sur cible Emscripten   : ..._PLATFORM_EMSCRIPTEN ET ..._PLATFORM_WEB
-//   3. hors ARM 32 bits       : NKENTSEU_ARCH_ARM32 ne doit PAS apparaitre
-//   4. hors Emscripten        : NKENTSEU_PLATFORM_WEB ne doit PAS apparaitre
-//
-//   Les points 3 et 4 sont ce qui distingue « definir aussi » de « definir
-//   partout » : une addition mal placee elargirait la portee de la garde au
-//   lieu de la nommer autrement.
-//
-// CE QUE CE TEMOIN NE VERIFIE PAS
-//   - il ne s'execute pas : c'est une verification de PREPROCESSEUR, prise a
-//     la compilation croisee. Aucun materiel ARM 32 bits n'a ete sollicite.
-//   - il reprend, pour decider ce qu'il attend, les macros predefinies du
-//     compilateur (__arm__, __EMSCRIPTEN__) — les memes que celles sur
-//     lesquelles l'en-tete declenche. Si le declencheur lui-meme etait faux,
-//     ce temoin serait aveugle. Il ne juge que l'additivite, pas la detection.
-//
-// Rejeu obligatoire sur l'etat d'AVANT : sur l'etat d'avant le correctif, les
-// points 1 et 2 doivent ECHOUER a la compilation. Un temoin qui passe des deux
-// cotes du correctif ne discrimine rien.
-//
-// Lancement : bash Kernel/Foundation/NKPlatform/tests/run_witness_additive_names.sh
-// =========================================================================
+/**
+ * @file witness_additive_names.cpp
+ * @brief Témoin des noms de macros additifs de la détection de plateforme.
+ * @details TEMOIN — les noms de macros ADDITIFS repondent vrai, sans que l'ancien
+ *                   nom ait disparu.
+ *
+ *          Arbitrage de Rodolf (2026-08-17) :
+ *              « WEB et EMSCRIPT sont permis. ARM32, ARM64 et ARM aussi. »
+ *
+ *          Ce ne sont pas des renommages. Les deux ecritures doivent etre correctes
+ *          SIMULTANEMENT sur la meme cible. Un temoin qui ne verifierait que le nom
+ *          ajoute ne dirait rien du nom historique, donc ne prouverait pas
+ *          l'additivite : il passerait aussi bien sur un renommage, qui casse tout le
+ *          code employant l'ancien nom.
+ *
+ *          CE QUE CE TEMOIN VERIFIE
+ *            1. sur cible ARM 32 bits  : NKENTSEU_ARCH_ARM   ET NKENTSEU_ARCH_ARM32
+ *            2. sur cible Emscripten   : ..._PLATFORM_EMSCRIPTEN ET ..._PLATFORM_WEB
+ *            3. hors ARM 32 bits       : NKENTSEU_ARCH_ARM32 ne doit PAS apparaitre
+ *            4. hors Emscripten        : NKENTSEU_PLATFORM_WEB ne doit PAS apparaitre
+ *
+ *            Les points 3 et 4 sont ce qui distingue « definir aussi » de « definir
+ *            partout » : une addition mal placee elargirait la portee de la garde au
+ *            lieu de la nommer autrement.
+ *
+ *          CE QUE CE TEMOIN NE VERIFIE PAS
+ *            - il ne s'execute pas : c'est une verification de PREPROCESSEUR, prise a
+ *              la compilation croisee. Aucun materiel ARM 32 bits n'a ete sollicite.
+ *            - il reprend, pour decider ce qu'il attend, les macros predefinies du
+ *              compilateur (__arm__, __EMSCRIPTEN__) — les memes que celles sur
+ *              lesquelles l'en-tete declenche. Si le declencheur lui-meme etait faux,
+ *              ce temoin serait aveugle. Il ne juge que l'additivite, pas la detection.
+ *
+ *          Rejeu obligatoire sur l'etat d'AVANT : sur l'etat d'avant le correctif, les
+ *          points 1 et 2 doivent ECHOUER a la compilation. Un temoin qui passe des deux
+ *          cotes du correctif ne discrimine rien.
+ *
+ *          Lancement : bash Kernel/Foundation/NKPlatform/tests/run_witness_additive_names.sh
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkArchDetect.h"
 #include "NKPlatform/NkPlatformDetect.h"

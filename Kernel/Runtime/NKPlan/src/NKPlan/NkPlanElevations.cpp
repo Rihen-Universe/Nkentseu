@@ -1,16 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKPlan/NkPlanElevations.cpp — les façades et les coupes (voir l'en-tête). Tout est en entiers : la maquette en
-// demi-unités (0,05 mm), la feuille en centièmes de millimètre. Une vue est une projection orthogonale : U, la
-// position le long de la vue (de gauche à droite pour qui regarde), Z, la hauteur, et la profondeur, qui ordonne
-// les boîtes de la plus lointaine à la plus proche (l'algorithme du peintre, exact ici : deux boîtes disjointes et
-// alignées sur les axes qui se recouvrent en projection sont l'une devant l'autre).
-// La charte reprend le prototype Python des coupes et façades (coupes_facades.py, 27/11/2026) : le sol #EFE6D6, la
-// ligne du sol #5A4A32, l'enduit #F4F1EA, les vitrages #BFD9EE, la porte d'entrée #8A6A4A, les dalles #BDB6A6, les
-// pièces coupées teintées par usage à 0,55, les cotes de niveau à gauche.
-// =============================================================================
+/**
+ * @file NkPlanElevations.cpp
+ * @brief les façades et les coupes (voir l'en-tête). Tout est en entiers : la maquette en
+ *        demi-unités (0,05 mm), la feuille en centièmes de millimètre. Une vue est une projection orthogonale : U, la
+ *        position le long de la vue (de gauche à droite pour qui regarde), Z, la hauteur, et la profondeur, qui ordonne
+ *        les boîtes de la plus lointaine à la plus proche (l'algorithme du peintre, exact ici : deux boîtes disjointes et
+ *        alignées sur les axes qui se recouvrent en projection sont l'une devant l'autre).
+ * @details La charte reprend le prototype Python des coupes et façades (coupes_facades.py, 27/11/2026) : le sol #EFE6D6, la
+ *          ligne du sol #5A4A32, l'enduit #F4F1EA, les vitrages #BFD9EE, la porte d'entrée #8A6A4A, les dalles #BDB6A6, les
+ *          pièces coupées teintées par usage à 0,55, les cotes de niveau à gauche.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlan/NkPlanElevations.h"
 #include "NKPlan/NkPlanSurfaces.h"
 #include "NKPlan/NkPlanSheet.h"

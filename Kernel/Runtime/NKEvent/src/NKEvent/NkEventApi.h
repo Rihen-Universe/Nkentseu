@@ -1,22 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKEvent/NkEventApi.h
-// Gestion de la visibilité des symboles et de l'API publique du module NKEvent.
-//
-// Design :
-//  - Réutilisation DIRECTE des macros de NKPlatform (ZÉRO duplication)
-//  - Macros spécifiques NKEvent uniquement pour la configuration de build NKEvent
-//  - Indépendance totale des modes de build : NKEvent et NKPlatform peuvent
-//    avoir des configurations différentes (static vs shared)
-//  - Compatibilité multiplateforme et multi-compilateur via NKPlatform
-//  - Aucune redéfinition de deprecated, alignement, pragma, etc.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkEventApi.h
+ * @brief Gestion de la visibilité des symboles et de l'API publique du module NKEvent.
+ * @details Design :
+ *          - Réutilisation DIRECTE des macros de NKPlatform (ZÉRO duplication)
+ *          - Macros spécifiques NKEvent uniquement pour la configuration de build NKEvent
+ *          - Indépendance totale des modes de build : NKEvent et NKPlatform peuvent
+ *            avoir des configurations différentes (static vs shared)
+ *          - Compatibilité multiplateforme et multi-compilateur via NKPlatform
+ *          - Aucune redéfinition de deprecated, alignement, pragma, etc.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -663,8 +657,3 @@
 	   - Utiliser NKENTSEU_ALIGN_* pour les structures critiques en performance
 	   - Éviter les exports inutiles sur les méthodes privées/protégées
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

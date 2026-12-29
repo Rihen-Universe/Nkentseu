@@ -1,28 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFontContour.cpp
-// =============================================================================
-// Description :
-//   Le contour d'un glyphe PAR DISTANCE (NkFontConfig::contourPx).
-//
-// ORIGINE (19/11/2026, Rodolf sur les captures du Ludo NKORA, au zoom) : le contour fonce des libelles (« Jouer »,
-// « Reprendre ») avait des bords en marches alors que le texte plein etait lisse. Il etait fait de seize copies du
-// glyphe decalees en cercle, chacune calee au pixel et composee « par-dessus » : la couverture de copies voisines
-// se cumulait (1 - (1 - a)^k) et le bord anticrenele devenait un bord dur, a marches.
-//
-// ICI : le glyphe DILATE de r pixels ecran, calcule une fois dans l'atlas. Pour chaque texel,
-//   alpha = max(couverture du glyphe, clamp(r + 0,5 - d, 0, 1)),
-// d = distance (pixels ecran) du centre du texel au trace VECTORIEL du glyphe (courbes aplaties a 0,05 px pres). La
-// rampe d'un pixel est la couverture d'un bord droit par un pixel : le bord du contour est anticrenele et rond, a
-// toute epaisseur, en UN quad par glyphe. Les segments horizontaux comptent (le rasteriseur, lui, les ignore : ils
-// ne changent pas le remplissage, mais ils portent la distance au-dessus d'une barre de « T »).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkFontContour.cpp
+ * @brief Le contour d'un glyphe PAR DISTANCE (NkFontConfig::contourPx).
+ * @details ORIGINE (19/11/2026, Rodolf sur les captures du Ludo NKORA, au zoom) : le contour fonce des libelles (« Jouer »,
+ *          « Reprendre ») avait des bords en marches alors que le texte plein etait lisse. Il etait fait de seize copies du
+ *          glyphe decalees en cercle, chacune calee au pixel et composee « par-dessus » : la couverture de copies voisines
+ *          se cumulait (1 - (1 - a)^k) et le bord anticrenele devenait un bord dur, a marches.
+ *
+ *          ICI : le glyphe DILATE de r pixels ecran, calcule une fois dans l'atlas. Pour chaque texel,
+ *            alpha = max(couverture du glyphe, clamp(r + 0,5 - d, 0, 1)),
+ *          d = distance (pixels ecran) du centre du texel au trace VECTORIEL du glyphe (courbes aplaties a 0,05 px pres). La
+ *          rampe d'un pixel est la couverture d'un bord droit par un pixel : le bord du contour est anticrenele et rond, a
+ *          toute epaisseur, en UN quad par glyphe. Les segments horizontaux comptent (le rasteriseur, lui, les ignore : ils
+ *          ne changent pas le remplissage, mais ils portent la distance au-dessus d'une barre de « T »).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkFontParser.h"
 #include "NKMath/NkFunctions.h"
 #include "NKMemory/NkAllocator.h"

@@ -1,61 +1,45 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkIGlyphSource.h
-// =============================================================================
-// Description :
-//   Le contrat qui donne les contours d'un glyphe sans savoir quelle bibliothèque
-//   de polices le fournit.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkIGlyphSource.h
+ * @brief Le contrat qui donne les contours d'un glyphe sans savoir quelle bibliothèque de polices le fournit
+ *        (NkIGlyphSource, NkIGlyphSink).
+ * @details POURQUOI CETTE INTERFACE EXISTE, ET POURQUOI ELLE EST DANS NKCore
+ *
+ *          Le codec SVG de NKImage doit peindre <text>. Les contours de glyphes vivent
+ *          dans NKFont. Faire dependre NKImage de NKFont reglait le probleme d'un trait
+ *          -- et faisait payer les polices embarquees a TOUT consommateur de NKImage,
+ *          y compris celui qui ne veut que decoder un PNG. Nkentseu vise `Bare` (une
+ *          console sans OS) et le Web : ce poids n'y est pas negociable.
+ *
+ *          Arbitrage du 2026-09-05, sortie 2 de la porte des cycles (`f7dbcf0`) :
+ *          LE BAS DEFINIT, LE HAUT IMPLEMENTE ET INJECTE.
+ *            - NKCore (que NKImage et NKFont voient deja tous les deux) declare CE
+ *              CONTRAT et rien d'autre ;
+ *            - NKFont l'implemente (`NkFontGlyphSource`) ;
+ *            - NKImage le CONSOMME sans connaitre NKFont ;
+ *            - l'application choisit : elle injecte, ou elle n'injecte pas et le texte
+ *              est SAUTE ET DIT -- jamais rendu vide en silence.
+ *          Aucune arete NKImage <-> NKFont n'existe dans les .jenga : c'est verifiable
+ *          par un grep, et le banc le verifie.
+ *
+ *          POURQUOI UN RECEPTEUR (`NkIGlyphSink`) ET PAS UN TABLEAU DE POINTS. Rendre
+ *          un conteneur obligerait cette interface a connaitre NkVector, donc NKCore a
+ *          dependre de NKContainers ; et cela imposerait une allocation par glyphe.
+ *          Un recepteur ne coute rien, n'alloue rien, et laisse l'appelant aplatir les
+ *          courbes avec SA tolerance -- celle du rasteriseur qui va les remplir.
+ *
+ *          CONVENTION D'ORIENTATION, et elle est l'inverse de celle des polices : ici
+ *          Y VA VERS LE BAS (repere d'image), l'origine est le point de depart du
+ *          glyphe SUR LA LIGNE DE BASE. C'est l'implementation qui retourne l'axe, une
+ *          fois, au bon endroit -- pas chaque appelant.
+ * @ingroup CoreModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
 #ifndef __NKENTSEU_CORE_NKIGLYPHSOURCE_H__
 #define __NKENTSEU_CORE_NKIGLYPHSOURCE_H__
-/**
- * @file NkIGlyphSource.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le contrat qui donne les contours d'un glyphe sans savoir quelle bibliothèque de polices le fournit
- *        (NkIGlyphSource, NkIGlyphSink).
- * @ingroup CoreModule
- */
-// =============================================================================
-// NkIGlyphSource.h — DE QUOI DESSINER UN GLYPHE, SANS SAVOIR QUI LE FOURNIT
-// -----------------------------------------------------------------------------
-// =============================================================================
-//  POURQUOI CETTE INTERFACE EXISTE, ET POURQUOI ELLE EST DANS NKCore
-// =============================================================================
-//  Le codec SVG de NKImage doit peindre <text>. Les contours de glyphes vivent
-//  dans NKFont. Faire dependre NKImage de NKFont reglait le probleme d'un trait
-//  -- et faisait payer les polices embarquees a TOUT consommateur de NKImage,
-//  y compris celui qui ne veut que decoder un PNG. Nkentseu vise `Bare` (une
-//  console sans OS) et le Web : ce poids n'y est pas negociable.
-//
-//  Arbitrage du 2026-09-05, sortie 2 de la porte des cycles (`f7dbcf0`) :
-//  LE BAS DEFINIT, LE HAUT IMPLEMENTE ET INJECTE.
-//    - NKCore (que NKImage et NKFont voient deja tous les deux) declare CE
-//      CONTRAT et rien d'autre ;
-//    - NKFont l'implemente (`NkFontGlyphSource`) ;
-//    - NKImage le CONSOMME sans connaitre NKFont ;
-//    - l'application choisit : elle injecte, ou elle n'injecte pas et le texte
-//      est SAUTE ET DIT -- jamais rendu vide en silence.
-//  Aucune arete NKImage <-> NKFont n'existe dans les .jenga : c'est verifiable
-//  par un grep, et le banc le verifie.
-//
-//  POURQUOI UN RECEPTEUR (`NkIGlyphSink`) ET PAS UN TABLEAU DE POINTS. Rendre
-//  un conteneur obligerait cette interface a connaitre NkVector, donc NKCore a
-//  dependre de NKContainers ; et cela imposerait une allocation par glyphe.
-//  Un recepteur ne coute rien, n'alloue rien, et laisse l'appelant aplatir les
-//  courbes avec SA tolerance -- celle du rasteriseur qui va les remplir.
-//
-//  CONVENTION D'ORIENTATION, et elle est l'inverse de celle des polices : ici
-//  Y VA VERS LE BAS (repere d'image), l'origine est le point de depart du
-//  glyphe SUR LA LIGNE DE BASE. C'est l'implementation qui retourne l'axe, une
-//  fois, au bon endroit -- pas chaque appelant.
-// =============================================================================
 
 #include "NKCore/NkTypes.h"
 

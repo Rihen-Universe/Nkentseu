@@ -1,15 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkTestPlatform.cpp
-// =============================================================================
-// Description :
-//   Horloge monotone et fils du système pour les bancs de NKMemory : appels
-//   directs au système (Windows, POSIX), sans la bibliothèque standard.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkTestPlatform.cpp
+ * @brief Horloge monotone et fils du système pour les bancs de NKMemory : appels
+ *        directs au système (Windows, POSIX), sans la bibliothèque standard.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkTestPlatform.h"
 #include "NKPlatform/NkPlatformDetect.h"

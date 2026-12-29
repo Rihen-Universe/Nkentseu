@@ -1,44 +1,38 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGamepadMappingPersistence.h
+ * @brief Interface et implémentation de persistance pour les profils de mapping
+ *        de manettes de jeu au sein du moteur NkEntseu.
+ * @details Objectifs :
+ *            - Permettre un stockage des configurations utilisateur (per-user).
+ *            - Supporter plusieurs formats de sérialisation (texte, JSON, YAML, binaire).
+ *            - Fournir une interface abstraite pour extension par l'application cliente.
+ *            - Offrir un backend texte simple par défaut, lisible et sans dépendances.
+ *
+ *          Responsabilités :
+ *            - Sérialisation/désérialisation des mappings boutons et axes.
+ *            - Gestion des répertoires de stockage par plateforme (Windows/Linux/macOS).
+ *            - Sanitisation des identifiants utilisateur pour la sécurité des chemins.
+ *            - Gestion robuste des erreurs d'E/S avec messages explicites.
+ *
+ *          Structures définies :
+ *            - NkGamepadButtonMapEntry : Association bouton physique → logique
+ *            - NkGamepadAxisMapEntry   : Association axe physique → logique avec transformations
+ *            - NkGamepadMappingSlotData  : Données de mapping pour un slot joueur
+ *            - NkGamepadMappingProfileData : Profil complet avec version et backend
+ *
+ *          Classes définies :
+ *            - NkIGamepadMappingPersistence    : Interface abstraite pour persistance
+ *            - NkTextGamepadMappingPersistence : Implémentation texte par défaut
+ *
+ *          Version : 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #ifndef NKENTSEU_EVENT_NKGAMEPADMAPPINGPERSISTENCE_H
 #define NKENTSEU_EVENT_NKGAMEPADMAPPINGPERSISTENCE_H
 
 #pragma once
-
-// =============================================================================
-// Fichier : NkGamepadMappingPersistence.h
-// =============================================================================
-// Description :
-//   Interface et implémentation de persistance pour les profils de mapping
-//   de manettes de jeu au sein du moteur NkEntseu.
-//
-// Objectifs :
-//   - Permettre un stockage des configurations utilisateur (per-user).
-//   - Supporter plusieurs formats de sérialisation (texte, JSON, YAML, binaire).
-//   - Fournir une interface abstraite pour extension par l'application cliente.
-//   - Offrir un backend texte simple par défaut, lisible et sans dépendances.
-//
-// Responsabilités :
-//   - Sérialisation/désérialisation des mappings boutons et axes.
-//   - Gestion des répertoires de stockage par plateforme (Windows/Linux/macOS).
-//   - Sanitisation des identifiants utilisateur pour la sécurité des chemins.
-//   - Gestion robuste des erreurs d'E/S avec messages explicites.
-//
-// Structures définies :
-//   - NkGamepadButtonMapEntry : Association bouton physique → logique
-//   - NkGamepadAxisMapEntry   : Association axe physique → logique avec transformations
-//   - NkGamepadMappingSlotData  : Données de mapping pour un slot joueur
-//   - NkGamepadMappingProfileData : Profil complet avec version et backend
-//
-// Classes définies :
-//   - NkIGamepadMappingPersistence    : Interface abstraite pour persistance
-//   - NkTextGamepadMappingPersistence : Implémentation texte par défaut
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Version : 1.0.0
-// Date : 2026
-// =============================================================================
 
 #include "NkGamepadEvent.h"
 #include "NKContainers/String/NkString.h"

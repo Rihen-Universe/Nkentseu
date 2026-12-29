@@ -1,15 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// @File    TestEXR.cpp
-// @Brief   Banc du codec EXR : charge un fichier EXR reel et imprime ses stats.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// Le `main` a demenage dans TestMain.cpp le 2026-09-05 : la suite en accueille
-// desormais un second banc (SVG), et Jenga refuse deux `main` sous testownmain().
-// =============================================================================
+/**
+ * @file TestEXR.cpp
+ * @brief Banc du codec EXR : charge un fichier EXR reel et imprime ses stats.
+ * @details Le `main` a demenage dans TestMain.cpp le 2026-09-05 : la suite en accueille
+ *          desormais un second banc (SVG), et Jenga refuse deux `main` sous testownmain().
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKImage/NKImage.h"
 #include "NKImage/Codecs/HDR/NkHDRCodec.h"
 #include <cstdio>

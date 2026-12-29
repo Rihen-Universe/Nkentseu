@@ -1,21 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkUIKitCameraBackend.h
-// =============================================================================
-// Description :
-//   Le dorsal iOS de la capture caméra (AVFoundation, et CMMotionManager pour l'orientation).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkUIKitCameraBackend.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkUIKitCameraBackend : AVFoundation pour le flux et la photo, CMMotionManager pour l'orientation. Le corps
  *        est dans NkUIKitCameraBackend.mm.
+ * @details Le dorsal iOS de la capture caméra (AVFoundation, et CMMotionManager pour l'orientation).
  * @ingroup CameraBackends
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

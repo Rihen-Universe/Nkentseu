@@ -1,19 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkVulkanComputeContext.h
+ * @brief Le calcul (compute shaders) sur Vulkan.
+ * @details Vulkan compute queue wrapper
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKVULKANCOMPUTECONTEXT_H__
 #define __NKENTSEU_NKCANVAS_NKVULKANCOMPUTECONTEXT_H__
-/**
- * @file NkVulkanComputeContext.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le calcul (compute shaders) sur Vulkan.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkVulkanComputeContext.h - Vulkan compute queue wrapper
-// =============================================================================
 #include "NKCanvas/Compute/NkIComputeContext.h"
 #include "NKCanvas/Core/NkIGraphicsContext.h"
 #include "NkVulkanContextData.h"

@@ -1,41 +1,40 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_bilinear_identity.cpp — la VOIE RAPIDE du bilineaire du dorsal LOGICIEL (NkSoftwareRenderer2D, SSE2,
-// 25/12/2026) rend-elle les MEMES OCTETS que la reference scalaire du 23/12 ?
-//
-// ORIGINE. Le bilineaire scalaire (23/12 : le « d » ne se dessine plus en « c ») coutait cher en logiciel :
-// NKAgencyBanc salle_envois, 255 a 271 images en 24 s contre 322 a 330 au texel le plus proche. La voie
-// rapide fait les memes operations flottantes, voie par voie en SSE2, et saute ce qui est exactement nul (la ligne
-// calculee une fois par span quand v ne varie pas, la 2e ligne quand ty == 0). Ce banc le juge AU BIT.
-//
-// LA METHODE. La VRAIE chaine (fenetre INVISIBLE noActivate, NkRenderWindow api SOFTWARE, NkSoftwareContext +
-// NkSoftwareRenderer2D, NkGuiCanvasBackend::Submit pour le texte et les images, NkRenderWindow::Draw pour une
-// render-texture), dans le MEME binaire : chaque scene est rendue avec NK_SW_BILINEAIRE=reference (le code scalaire de
-// garde tel quel), puis par la voie rapide, puis encore par la reference (le rendu est-il
-// deterministe ?), et les tampons sont compares octet par octet.
-//
-// PRE-ENREGISTREMENT (criteres ecrits avant toute mesure, 25/12) :
-//   (i1) TEXTE : l'atlas d'Inter (suréchantillonne en largeur), 19 tailles de 11 a 20 px, a-z A-Z 0-9 et des lettres
-//        accentuees, a des origines entieres ET fractionnaires en x et en y : 0 octet different ;
-//   (i2) IMAGES : une image RGBA lineaire (61 x 47, alpha varie) a l'echelle 0,5 a 2,7, decalages fractionnaires,
-//        sous-rectangle, teinte et alpha, mode multiplier, quad tourne (v varie le long du span), maillage aux
-//        couleurs de sommet (la couleur varie le long du span) : 0 octet different ;
-//   (i3) RENDER-TEXTURE (BGRA sous Windows) echantillonnee a l'echelle 1,9, tournee, en alpha et en addition :
-//        0 octet different ;
-//   (i4) chaque scene est deterministe (reference == reference) et NON VIDE (assez de pixels peints).
-// CONTRE-EPREUVE dans le meme binaire : NK_SW_MUTATION=ligne-forcee (la voie rapide saute la 2e ligne meme quand
-// ty != 0) : (i1) a (i3) doivent ROUGIR. Elle prouve aussi que la voie rapide est bien prise (une voie jamais prise
-// laisserait ce banc vert sous la mutation).
-// MESURE DE LA CONTRE-EPREUVE (25/12, 21 h 10), et ce qu'elle a montre : (i2) 313 364 octets differents (pire 232),
-// (i3) 36 746 (pire 197), ROUGE ; mais (i1) 0 : la prediction etait FAUSSE pour le texte. Ses quads sont poses au pixel
-// entier en y (ty == 0 partout), la 2e ligne n'y sert jamais. Elle ne prouvait donc rien pour le texte. AJOUTEE APRES
-// cette mesure, et dite ici : NK_SW_MUTATION=colonne-forcee (la voie rapide saute la 2e colonne, tx ignore ; l'atlas a
-// 2 texels par pixel en largeur, c'est la perte d'avant le 23/12) : (i1) doit ROUGIR.
-// Une MESURE (imprimee, elle ne juge pas) : le temps d'une image, reference, voie rapide et texel le plus proche (la
-// loi d'avant le 23/12, NK_SW_MUTATION=texel-proche, relue par le dorsal a chaque SubmitBatches), en alternance.
-// =============================================================================
+/**
+ * @file test_bilinear_identity.cpp
+ * @brief la VOIE RAPIDE du bilineaire du dorsal LOGICIEL (NkSoftwareRenderer2D, SSE2,
+ *        25/12/2026) rend-elle les MEMES OCTETS que la reference scalaire du 23/12 ?
+ * @details ORIGINE. Le bilineaire scalaire (23/12 : le « d » ne se dessine plus en « c ») coutait cher en logiciel :
+ *          NKAgencyBanc salle_envois, 255 a 271 images en 24 s contre 322 a 330 au texel le plus proche. La voie
+ *          rapide fait les memes operations flottantes, voie par voie en SSE2, et saute ce qui est exactement nul (la ligne
+ *          calculee une fois par span quand v ne varie pas, la 2e ligne quand ty == 0). Ce banc le juge AU BIT.
+ *
+ *          LA METHODE. La VRAIE chaine (fenetre INVISIBLE noActivate, NkRenderWindow api SOFTWARE, NkSoftwareContext +
+ *          NkSoftwareRenderer2D, NkGuiCanvasBackend::Submit pour le texte et les images, NkRenderWindow::Draw pour une
+ *          render-texture), dans le MEME binaire : chaque scene est rendue avec NK_SW_BILINEAIRE=reference (le code scalaire de
+ *          garde tel quel), puis par la voie rapide, puis encore par la reference (le rendu est-il
+ *          deterministe ?), et les tampons sont compares octet par octet.
+ *
+ *          PRE-ENREGISTREMENT (criteres ecrits avant toute mesure, 25/12) :
+ *            (i1) TEXTE : l'atlas d'Inter (suréchantillonne en largeur), 19 tailles de 11 a 20 px, a-z A-Z 0-9 et des lettres
+ *                 accentuees, a des origines entieres ET fractionnaires en x et en y : 0 octet different ;
+ *            (i2) IMAGES : une image RGBA lineaire (61 x 47, alpha varie) a l'echelle 0,5 a 2,7, decalages fractionnaires,
+ *                 sous-rectangle, teinte et alpha, mode multiplier, quad tourne (v varie le long du span), maillage aux
+ *                 couleurs de sommet (la couleur varie le long du span) : 0 octet different ;
+ *            (i3) RENDER-TEXTURE (BGRA sous Windows) echantillonnee a l'echelle 1,9, tournee, en alpha et en addition :
+ *                 0 octet different ;
+ *            (i4) chaque scene est deterministe (reference == reference) et NON VIDE (assez de pixels peints).
+ *          CONTRE-EPREUVE dans le meme binaire : NK_SW_MUTATION=ligne-forcee (la voie rapide saute la 2e ligne meme quand
+ *          ty != 0) : (i1) a (i3) doivent ROUGIR. Elle prouve aussi que la voie rapide est bien prise (une voie jamais prise
+ *          laisserait ce banc vert sous la mutation).
+ *          MESURE DE LA CONTRE-EPREUVE (25/12, 21 h 10), et ce qu'elle a montre : (i2) 313 364 octets differents (pire 232),
+ *          (i3) 36 746 (pire 197), ROUGE ; mais (i1) 0 : la prediction etait FAUSSE pour le texte. Ses quads sont poses au pixel
+ *          entier en y (ty == 0 partout), la 2e ligne n'y sert jamais. Elle ne prouvait donc rien pour le texte. AJOUTEE APRES
+ *          cette mesure, et dite ici : NK_SW_MUTATION=colonne-forcee (la voie rapide saute la 2e colonne, tx ignore ; l'atlas a
+ *          2 texels par pixel en largeur, c'est la perte d'avant le 23/12) : (i1) doit ROUGIR.
+ *          Une MESURE (imprimee, elle ne juge pas) : le temps d'une image, reference, voie rapide et texel le plus proche (la
+ *          loi d'avant le 23/12, NK_SW_MUTATION=texel-proche, relue par le dorsal a chaque SubmitBatches), en alternance.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

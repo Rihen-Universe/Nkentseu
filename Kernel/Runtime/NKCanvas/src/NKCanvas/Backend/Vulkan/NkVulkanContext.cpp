@@ -1,14 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkVulkanContext.cpp — Production Ready
-// Patches inclus :
-//   - OnResize : guard extent 0x0 (fenêtre minimisée)
-//   - RecreateSwapchain : WaitIdle complet avant destruction
-//   - Device lost : détection DEVICE_LOST / OUT_OF_DATE
-//   - Compute queue dédiée si disponible
-// =============================================================================
+/**
+ * @file NkVulkanContext.cpp
+ * @brief Production Ready
+ * @details Patches inclus :
+ *          - OnResize : guard extent 0x0 (fenêtre minimisée)
+ *          - RecreateSwapchain : WaitIdle complet avant destruction
+ *          - Device lost : détection DEVICE_LOST / OUT_OF_DATE
+ *          - Compute queue dédiée si disponible
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkVulkanContext.h"
 
 #include "NKPlatform/NkPlatformDetect.h"

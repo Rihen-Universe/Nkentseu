@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKPlan/NkPlanRules.cpp — le contrôle « pieces » (voir l'en-tête).
-// =============================================================================
+/**
+ * @file NkPlanRules.cpp
+ * @brief le contrôle « pieces » (voir l'en-tête).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlan/NkPlanRules.h"
 #include "NKPlan/NkPlanSurfaces.h"
 

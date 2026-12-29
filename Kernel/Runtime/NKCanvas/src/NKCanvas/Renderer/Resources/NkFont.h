@@ -1,27 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkFont.h
+ * @brief Les polices de caractères du rendu 2D et leurs pages d'atlas de glyphes.
+ * @details TrueType / OpenType font rasterization via FreeType 2
+ *          Similar to sf::Font — loads a font, rasterizes glyphs, packs into a texture atlas.
+ *
+ *          Usage:
+ *            NkFont font;
+ *            font.LoadFromFile(renderer, "assets/Roboto-Regular.ttf");
+ *            NkText label(font, "Hello World!", 24);
+ *            label.SetPosition({100, 200});
+ *            renderer.Draw(label);
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKFONT_H__
 #define __NKENTSEU_NKCANVAS_NKFONT_H__
-/**
- * @file NkFont.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les polices de caractères du rendu 2D et leurs pages d'atlas de glyphes.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkFont.h — TrueType / OpenType font rasterization via FreeType 2
-// Similar to sf::Font — loads a font, rasterizes glyphs, packs into a texture atlas.
-//
-// Usage:
-//   NkFont font;
-//   font.LoadFromFile(renderer, "assets/Roboto-Regular.ttf");
-//   NkText label(font, "Hello World!", 24);
-//   label.SetPosition({100, 200});
-//   renderer.Draw(label);
-// =============================================================================
 #include "NkTexture.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include <cstddef>

@@ -1,19 +1,16 @@
+/**
+ * @file NkDX11Renderer2D.h
+ * @brief Le moteur de rendu 2D du backend Direct3D 11.
+ * @details DirectX 11 2D renderer backend
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKDX11RENDERER2D_H__
 #define __NKENTSEU_NKCANVAS_NKDX11RENDERER2D_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-/**
- * @file NkDX11Renderer2D.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le moteur de rendu 2D du backend Direct3D 11.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkDX11Renderer2D.h — DirectX 11 2D renderer backend
-// =============================================================================
 #include "NKCanvas/Renderer/Batch/NkBatchRenderer2D.h"
 #include "NKCanvas/Renderer/Resources/NkTexture.h"
 

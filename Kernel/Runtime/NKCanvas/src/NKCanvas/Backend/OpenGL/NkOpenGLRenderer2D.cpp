@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkOpenGLRenderer2D.cpp — OpenGL 4.3 / GLES 3.0 implementation
-// =============================================================================
+/**
+ * @file NkOpenGLRenderer2D.cpp
+ * @brief OpenGL 4.3 / GLES 3.0 implementation
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkOpenGLRenderer2D.h"
 #include "NKCanvas/Renderer/Resources/NkTexture.h"
 #include "NKCanvas/Renderer/Resources/NkTextureBackend.h"

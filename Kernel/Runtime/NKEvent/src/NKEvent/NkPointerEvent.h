@@ -1,47 +1,47 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkPointerEvent.h — LECTURE UNIFIEE souris + doigt
-//
-// A QUOI SERT CE FICHIER
-//   Une application 2D ne veut presque jamais savoir si l'utilisateur a une
-//   souris ou un doigt : elle veut un GESTE — ca appuie ici, ca glisse la, ca
-//   relache. Ce fichier fournit cette lecture, et rien d'autre.
-//
-// CE N'EST PAS UN REMPLACANT DE NKEVENT
-//   NkMouseButtonPressEvent, NkTouchBeginEvent et les autres continuent
-//   d'exister, d'etre emis et d'etre recevables exactement comme avant. Ici on
-//   AJOUTE une lecture derivee ; on ne retire ni ne detourne rien. Une
-//   application qui veut le brut le garde.
-//
-// POURQUOI IL EXISTE — mesure du 2026-09-01, pas une impression
-//   NEUF applications du depot traduisaient elles-memes souris+doigt vers un
-//   geste unique : Gemcrush, Mou, Nkoung, NKCraft, NKPA, RihenDefi,
-//   NkVideoPlayer, NkAudioPlayer, Songoo. Neuf copies d'une fonction de
-//   quarante lignes, qui divergent des qu'une seule est corrigee.
-//   Le Kernel n'en portait rien : `grep NkPointer Kernel/` ne rendait que les
-//   pointeurs intelligents de NKMemory.
-//
-// POURQUOI IL VIT DANS NKEVENT ET PAS DANS UNE COQUILLE D'APPLICATION
-//   Parce qu'une application qui garde la maniere classique (sa propre boucle,
-//   son propre nkmain) doit en beneficier aussi. Une brique posee dans la
-//   coquille n'aurait servi que ceux qui adoptent la coquille — c'est-a-dire
-//   pas les neuf.
-//
-// ⚠️ AUCUN .cpp, ET C'EST DELIBERE
-//   Un `.cpp` dans un module cree une dependance dure pour TOUS ses dependants ;
-//   un en-tete seul se compile chez le consommateur. C'est exactement ce qui
-//   a fait que NKCanvas liait NKUI (module deprecie) sans que personne le
-//   demande : `NkUICanvasBackend.cpp` existait. Ne pas en ajouter un ici.
-//
-// OU AJOUTER LA PROCHAINE CHOSE
-//   - une phase de plus (survol, annulation systeme) : NkPointerPhase, puis le
-//     `if` correspondant dans NkReadPointer ;
-//   - un second doigt (pincement, rotation) : NE PAS l'ajouter ici. NKEvent
-//     porte deja NkGesturePinchEvent / NkGestureRotateEvent, qui sont faits
-//     pour ca. Ce fichier traite UN pointeur, c'est sa definition.
-// =============================================================================
+/**
+ * @file NkPointerEvent.h
+ * @brief LECTURE UNIFIEE souris + doigt
+ * @details A QUOI SERT CE FICHIER
+ *            Une application 2D ne veut presque jamais savoir si l'utilisateur a une
+ *            souris ou un doigt : elle veut un GESTE — ca appuie ici, ca glisse la, ca
+ *            relache. Ce fichier fournit cette lecture, et rien d'autre.
+ *
+ *          CE N'EST PAS UN REMPLACANT DE NKEVENT
+ *            NkMouseButtonPressEvent, NkTouchBeginEvent et les autres continuent
+ *            d'exister, d'etre emis et d'etre recevables exactement comme avant. Ici on
+ *            AJOUTE une lecture derivee ; on ne retire ni ne detourne rien. Une
+ *            application qui veut le brut le garde.
+ *
+ *          POURQUOI IL EXISTE — mesure du 2026-09-01, pas une impression
+ *            NEUF applications du depot traduisaient elles-memes souris+doigt vers un
+ *            geste unique : Gemcrush, Mou, Nkoung, NKCraft, NKPA, RihenDefi,
+ *            NkVideoPlayer, NkAudioPlayer, Songoo. Neuf copies d'une fonction de
+ *            quarante lignes, qui divergent des qu'une seule est corrigee.
+ *            Le Kernel n'en portait rien : `grep NkPointer Kernel/` ne rendait que les
+ *            pointeurs intelligents de NKMemory.
+ *
+ *          POURQUOI IL VIT DANS NKEVENT ET PAS DANS UNE COQUILLE D'APPLICATION
+ *            Parce qu'une application qui garde la maniere classique (sa propre boucle,
+ *            son propre nkmain) doit en beneficier aussi. Une brique posee dans la
+ *            coquille n'aurait servi que ceux qui adoptent la coquille — c'est-a-dire
+ *            pas les neuf.
+ *
+ *          ⚠️ AUCUN .cpp, ET C'EST DELIBERE
+ *            Un `.cpp` dans un module cree une dependance dure pour TOUS ses dependants ;
+ *            un en-tete seul se compile chez le consommateur. C'est exactement ce qui
+ *            a fait que NKCanvas liait NKUI (module deprecie) sans que personne le
+ *            demande : `NkUICanvasBackend.cpp` existait. Ne pas en ajouter un ici.
+ *
+ *          OU AJOUTER LA PROCHAINE CHOSE
+ *            - une phase de plus (survol, annulation systeme) : NkPointerPhase, puis le
+ *              `if` correspondant dans NkReadPointer ;
+ *            - un second doigt (pincement, rotation) : NE PAS l'ajouter ici. NKEvent
+ *              porte deja NkGesturePinchEvent / NkGestureRotateEvent, qui sont faits
+ *              pour ca. Ce fichier traite UN pointeur, c'est sa definition.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKEVENT_NKPOINTEREVENT_H__

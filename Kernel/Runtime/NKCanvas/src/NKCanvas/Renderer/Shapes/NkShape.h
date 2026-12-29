@@ -1,44 +1,41 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkShape.h
+ * @brief La base des formes 2D : remplissage, contour, texture (comme sf::Shape).
+ * @details Base abstraite pour les formes geometriques 2D (style SFML)
+ *
+ *          Equivalent de sf::Shape. Toute forme (rectangle, cercle, polygone convexe,
+ *          segment epais) herite de NkShape et expose juste GetPointCount/GetPoint.
+ *          NkShape s'occupe :
+ *            - de l'heritage NkTransformable (position/rotation/scale/origin)
+ *            - de l'heritage NkDrawable (signature Draw(NkRenderTarget&, NkRenderStates))
+ *            - du remplissage : triangulation en fan (convex only) avec fillColor
+ *            - du contour (outline) en lignes paire-a-paire avec outlineColor
+ *            - de la texture optionnelle + textureRect (UV mapping)
+ *
+ *          CONTRAT POUR LES SOUS-CLASSES
+ *            - GetPointCount() retourne le nombre de sommets du contour (>= 3 pour avoir
+ *              une aire, 2 pour un segment).
+ *            - GetPoint(i) retourne la position du i-eme sommet en coords LOCALES (avant
+ *              le transform). L'origine et la rotation sont appliquees via le transform
+ *              herite de NkTransformable.
+ *
+ *          LIMITES (premiere passe)
+ *            - Triangulation en fan : valide UNIQUEMENT pour polygones convexes. Les
+ *              formes concaves doivent etre pre-triangulees par l'appelant ou decoupees
+ *              en plusieurs NkConvexShape.
+ *            - Outline : un ruban de triangles (NK_PrimitiveType_Triangles) d'epaisseur reelle, joint
+ *              en onglet a chaque coin (depuis le 2026-09-05, NkShape.cpp). Pas de
+ *              joints arrondis ni biseautes.
+ *            - Pas encore d'antialiasing dedie ; depend du MSAA du contexte.
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKSHAPE_H__
 #define __NKENTSEU_NKCANVAS_NKSHAPE_H__
-/**
- * @file NkShape.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La base des formes 2D : remplissage, contour, texture (comme sf::Shape).
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkShape.h — Base abstraite pour les formes geometriques 2D (style SFML)
-//
-// Equivalent de sf::Shape. Toute forme (rectangle, cercle, polygone convexe,
-// segment epais) herite de NkShape et expose juste GetPointCount/GetPoint.
-// NkShape s'occupe :
-//   - de l'heritage NkTransformable (position/rotation/scale/origin)
-//   - de l'heritage NkDrawable (signature Draw(NkRenderTarget&, NkRenderStates))
-//   - du remplissage : triangulation en fan (convex only) avec fillColor
-//   - du contour (outline) en lignes paire-a-paire avec outlineColor
-//   - de la texture optionnelle + textureRect (UV mapping)
-//
-// CONTRAT POUR LES SOUS-CLASSES
-//   - GetPointCount() retourne le nombre de sommets du contour (>= 3 pour avoir
-//     une aire, 2 pour un segment).
-//   - GetPoint(i) retourne la position du i-eme sommet en coords LOCALES (avant
-//     le transform). L'origine et la rotation sont appliquees via le transform
-//     herite de NkTransformable.
-//
-// LIMITES (premiere passe)
-//   - Triangulation en fan : valide UNIQUEMENT pour polygones convexes. Les
-//     formes concaves doivent etre pre-triangulees par l'appelant ou decoupees
-//     en plusieurs NkConvexShape.
-//   - Outline : un ruban de triangles (NK_PrimitiveType_Triangles) d'epaisseur reelle, joint
-//     en onglet a chaque coin (depuis le 2026-09-05, NkShape.cpp). Pas de
-//     joints arrondis ni biseautes.
-//   - Pas encore d'antialiasing dedie ; depend du MSAA du contexte.
-// =============================================================================
 
 #include "NKCanvas/Renderer/Core/NkDrawable.h"
 #include "NKCanvas/Renderer/Core/NkTransformable.h"

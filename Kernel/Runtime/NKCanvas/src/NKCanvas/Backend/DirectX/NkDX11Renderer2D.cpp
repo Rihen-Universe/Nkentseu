@@ -1,11 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkDX11Renderer2D.cpp — DirectX 11 2D renderer
-// Uses a single VS/PS pair with one CB for the projection matrix.
-// Dynamic VB/IB — re-mapped with D3D11_MAP_WRITE_DISCARD each frame.
-// =============================================================================
+/**
+ * @file NkDX11Renderer2D.cpp
+ * @brief DirectX 11 2D renderer
+ *        Uses a single VS/PS pair with one CB for the projection matrix.
+ *        Dynamic VB/IB — re-mapped with D3D11_MAP_WRITE_DISCARD each frame.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkDX11Renderer2D.h"
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 

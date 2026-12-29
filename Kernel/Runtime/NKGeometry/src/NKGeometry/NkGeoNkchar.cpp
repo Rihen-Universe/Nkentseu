@@ -1,12 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @File    Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoNkchar.cpp
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// Description :
-// Le format .nkchar (voir NkGeoNkchar.h).
-// -----------------------------------------------------------------------------
+/**
+ * @file NkGeoNkchar.cpp
+ * @brief Le format .nkchar (voir NkGeoNkchar.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKGeometry/NkGeoNkchar.h"
 #include "NKGeometry/NkGeoTexte.h"
 

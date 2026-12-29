@@ -1,34 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// TestUtf8Decoding.cpp
-// =============================================================================
-// Description :
-//   LE DECODAGE UTF-8 S'ARRETE AU TERMINATEUR ET A LA BORNE.
-//
-// =============================================================================
-//  POURQUOI CE FICHIER EXISTE (07/11/2026)
-// =============================================================================
-//  Rodolf : « le text dans quel image choisir clignote ». NKCode coupait un texte octet par octet et mesurait chaque
-//  morceau ; un morceau qui finit au milieu de « é » (« R\xC3 » puis le zero) faisait lire a NkFontDecodeUTF8 le ZERO
-//  comme suite du caractere, puis avancer APRES le terminateur, dans le tas : une lecture hors limites, une largeur
-//  au hasard, une coupure qui change d'une image a l'autre. Il avalait aussi l'octet qui suit un debut orphelin.
-//
-//  CE QUE LE BANC MESURE, sur le vrai NkFontDecodeUTF8 :
-//    - des chaines accentuees (2, 3 et 4 octets) se decodent caractere par caractere, avec et sans borne ;
-//    - une suite coupee par le terminateur rend U+FFFD et le curseur S'ARRETE sur le zero ; ce qui suit le zero
-//      (des octets de suite laisses en memoire) ne change rien au resultat ;
-//    - une suite coupee par la borne (le dernier octet du tableau) rend U+FFFD et le curseur s'arrete sur la borne ;
-//    - la chaine vide et la plage vide rendent 0 sans bouger ;
-//    - un debut orphelin ne mange pas le caractere suivant ; formes trop longues et demi-codets rendent U+FFFD.
-//  Le NEGATIF est dans le meme binaire : la copie exacte de l'ancien decodage passe par les memes mesures, et le
-//  banc doit le voir lire apres le zero et avaler l'octet qui suit un debut orphelin.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file TestUtf8Decoding.cpp
+ * @brief LE DECODAGE UTF-8 S'ARRETE AU TERMINATEUR ET A LA BORNE.
+ * @details POURQUOI CE FICHIER EXISTE (07/11/2026)
+ *
+ *          Rodolf : « le text dans quel image choisir clignote ». NKCode coupait un texte octet par octet et mesurait chaque
+ *          morceau ; un morceau qui finit au milieu de « é » (« R\xC3 » puis le zero) faisait lire a NkFontDecodeUTF8 le ZERO
+ *          comme suite du caractere, puis avancer APRES le terminateur, dans le tas : une lecture hors limites, une largeur
+ *          au hasard, une coupure qui change d'une image a l'autre. Il avalait aussi l'octet qui suit un debut orphelin.
+ *
+ *          CE QUE LE BANC MESURE, sur le vrai NkFontDecodeUTF8 :
+ *            - des chaines accentuees (2, 3 et 4 octets) se decodent caractere par caractere, avec et sans borne ;
+ *            - une suite coupee par le terminateur rend U+FFFD et le curseur S'ARRETE sur le zero ; ce qui suit le zero
+ *              (des octets de suite laisses en memoire) ne change rien au resultat ;
+ *            - une suite coupee par la borne (le dernier octet du tableau) rend U+FFFD et le curseur s'arrete sur la borne ;
+ *            - la chaine vide et la plage vide rendent 0 sans bouger ;
+ *            - un debut orphelin ne mange pas le caractere suivant ; formes trop longues et demi-codets rendent U+FFFD.
+ *          Le NEGATIF est dans le meme binaire : la copie exacte de l'ancien decodage passe par les memes mesures, et le
+ *          banc doit le voir lire apres le zero et avaler l'octet qui suit un debut orphelin.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKFont/NkFont.h"
 

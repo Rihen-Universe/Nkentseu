@@ -1,12 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKPlan/NkPlanDrawing.cpp — le dessin 2D (voir l'en-tête). Tout est en entiers : les longueurs réelles en
-// dix-millièmes de mètre, la feuille en centièmes de millimètre ; le SVG écrit des millimètres à deux décimales.
-// La feuille reprend la charte du prototype Python des maisons (feuille.py, 22/12/2026) : A3 paysage, cadre,
-// titre bleu pétrole, cartouche « RIHEN », nord, échelle graphique.
-// =============================================================================
+/**
+ * @file NkPlanDrawing.cpp
+ * @brief le dessin 2D (voir l'en-tête). Tout est en entiers : les longueurs réelles en
+ *        dix-millièmes de mètre, la feuille en centièmes de millimètre ; le SVG écrit des millimètres à deux décimales.
+ * @details La feuille reprend la charte du prototype Python des maisons (feuille.py, 22/12/2026) : A3 paysage, cadre,
+ *          titre bleu pétrole, cartouche « RIHEN », nord, échelle graphique.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlan/NkPlanDrawing.h"
 #include "NKPlan/NkPlanSurfaces.h"
 #include "NKPlan/NkPlanSheet.h"

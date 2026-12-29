@@ -1,30 +1,29 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkImagePalette.h
+ * @brief Palette, fond et bandes occupées d'une image 8 bits.
+ * @ingroup NKImage
+ *
+ *          Quatre outils, tous sur le même modèle : l'image est lue pixel par pixel,
+ *          sans aucune dépendance en dehors de NkImage.
+ *
+ *            Quantize         réduit l'image à k couleurs (k-means) : l'allure « pixel art »
+ *                             d'un aliment photographié.
+ *            EstimateBg       devine la couleur de fond : médiane des pixels du bord.
+ *            RemoveBackground rend transparent le fond relié au bord de l'image.
+ *            Spans            bandes occupées : sur quelles lignes (ou colonnes) l'image
+ *                             contient autre chose que le fond ; sert à découper une planche
+ *                             de dessins en cases (voir NkSpriteSheet).
+ *
+ *          Les pixels sont lus en RGB (3 premiers canaux) et, s'il existe, en alpha
+ *          (dernier canal) : Gray8 est traité comme R = G = B.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKIMAGE_NKIMAGEPALETTE_H__
 #define __NKENTSEU_NKIMAGE_NKIMAGEPALETTE_H__
-/**
- * @file    NkImagePalette.h
- * @author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief   Palette, fond et bandes occupées d'une image 8 bits.
- * @ingroup NKImage
- *
- * Quatre outils, tous sur le même modèle : l'image est lue pixel par pixel,
- * sans aucune dépendance en dehors de NkImage.
- *
- *   Quantize         réduit l'image à k couleurs (k-means) : l'allure « pixel art »
- *                    d'un aliment photographié.
- *   EstimateBg       devine la couleur de fond : médiane des pixels du bord.
- *   RemoveBackground rend transparent le fond relié au bord de l'image.
- *   Spans            bandes occupées : sur quelles lignes (ou colonnes) l'image
- *                    contient autre chose que le fond ; sert à découper une planche
- *                    de dessins en cases (voir NkSpriteSheet).
- *
- * Les pixels sont lus en RGB (3 premiers canaux) et, s'il existe, en alpha
- * (dernier canal) : Gray8 est traité comme R = G = B.
- */
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"

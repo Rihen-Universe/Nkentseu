@@ -1,38 +1,28 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkEnumeration.h
-// =============================================================================
-// Description :
-//   Wrapper type-safe pour énumérations avec conversion string et opérations bitwise.
-//
-// Caractéristiques :
-//  - Classe template NkEnumeration<EnumType, BaseType> pour encapsulation type-safe
-//  - Opérateurs bitwise (|, &, |=, &=) pour enums de type flags
-//  - Conversions implicites vers BaseType et EnumType sous-jacents
-//  - Méthode ToString() personnalisable via macros pour débogage
-//  - Méthode HasFlag() pour test de présence de flag dans enum combiné
-//  - Macros utilitaires : NK_ENUM_TO_STRING_* pour génération de ToString()
-//  - Macro NkEnumeration() pour définition concise d'enum avec helpers
-//  - NKENTSEU_API n'étant défini nulle part, la macro NkEnumeration() ne l'emploie pas
-//
-// Intégration :
-//  - Aucune bibliothèque standard : le texte rendu est un NkEnumText (tampon fixe), les types viennent de NkTypes.h
-//  - Compatible C++11+ avec support constexpr partiel
-//  - Peut être étendu avec NkTraits.h pour SFINAE/enable_if avancés
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkEnumeration.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkEnumeration : une énumération typée, avec ses comparaisons, ses drapeaux et sa conversion en texte.
+ * @details Wrapper type-safe pour énumérations avec conversion string et opérations bitwise.
+ *
+ *          Caractéristiques :
+ *           - Classe template NkEnumeration<EnumType, BaseType> pour encapsulation type-safe
+ *           - Opérateurs bitwise (|, &, |=, &=) pour enums de type flags
+ *           - Conversions implicites vers BaseType et EnumType sous-jacents
+ *           - Méthode ToString() personnalisable via macros pour débogage
+ *           - Méthode HasFlag() pour test de présence de flag dans enum combiné
+ *           - Macros utilitaires : NK_ENUM_TO_STRING_* pour génération de ToString()
+ *           - Macro NkEnumeration() pour définition concise d'enum avec helpers
+ *           - NKENTSEU_API n'étant défini nulle part, la macro NkEnumeration() ne l'emploie pas
+ *
+ *          Intégration :
+ *           - Aucune bibliothèque standard : le texte rendu est un NkEnumText (tampon fixe), les types viennent de NkTypes.h
+ *           - Compatible C++11+ avec support constexpr partiel
+ *           - Peut être étendu avec NkTraits.h pour SFINAE/enable_if avancés
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/enumeration.cpp (les fragments de
- * a_compiler/NkEnumeration.md)
+ *       a_compiler/NkEnumeration.md)
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkEnumeration.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -817,8 +807,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_CORE_NKENUMERATION_H_INCLUDED
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

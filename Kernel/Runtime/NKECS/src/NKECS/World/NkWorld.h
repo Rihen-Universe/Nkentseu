@@ -1,64 +1,48 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkWorld.h
-// =============================================================================
-// Description :
-//   Le monde de l'ECS : les entités, leurs composants et les accès.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-#pragma once
-// =============================================================================
-// World/NkWorld.h — Interface publique du système ECS NkWorld (v3 Clean)
-// =============================================================================
 /**
  * @file NkWorld.h
  * @brief Définition de la classe NkWorld : façade principale du moteur ECS.
  *
- * Ce fichier expose l'API publique pour :
- * - Créer et gérer des entités et leurs composants
- * - Exécuter des requêtes (queries) sur les entités
- * - Émettre et gérer des événements gameplay
- * - Gérer les opérations différées (sécurité pendant l'itération)
+ *        Ce fichier expose l'API publique pour :
+ *        - Créer et gérer des entités et leurs composants
+ *        - Exécuter des requêtes (queries) sur les entités
+ *        - Émettre et gérer des événements gameplay
+ *        - Gérer les opérations différées (sécurité pendant l'itération)
  *
- * 🔹 COUCHE DE RESPONSABILITÉ :
- *    NkWorld est un système ECS AUTONOME et GÉNÉRIQUE.
- *    Il ne connaît PAS les concepts de haut niveau tels que :
- *    - NkGameObject  → défini dans Nkentseu (couche moteur)
- *    - NkPrefab      → défini dans Nkentseu (couche moteur)
- *    - NkBehaviourHost → défini dans Nkentseu (couche moteur)
+ *        🔹 COUCHE DE RESPONSABILITÉ :
+ *           NkWorld est un système ECS AUTONOME et GÉNÉRIQUE.
+ *           Il ne connaît PAS les concepts de haut niveau tels que :
+ *           - NkGameObject  → défini dans Nkentseu (couche moteur)
+ *           - NkPrefab      → défini dans Nkentseu (couche moteur)
+ *           - NkBehaviourHost → défini dans Nkentseu (couche moteur)
  *
- *    Ces abstractions haut-niveau sont construites AU-DESSUS de NkWorld
- *    par les couches applicatives (Nkentseu). NkWorld ne les inclut pas,
- *    ne les forward-declare pas, et ne les fabrique pas.
+ *           Ces abstractions haut-niveau sont construites AU-DESSUS de NkWorld
+ *           par les couches applicatives (Nkentseu). NkWorld ne les inclut pas,
+ *           ne les forward-declare pas, et ne les fabrique pas.
  *
- * 🔹 Ce que NkWorld fournit :
- *    - CreateEntity() / Destroy() / DestroyDeferred()
- *    - Add<T> / Remove<T> / Get<T> / Has<T> / Set<T>
- *    - Query<Ts...> — itération cache-friendly sur les archétypes
- *    - Subscribe<T> / Emit<T> / QueueEvent<T> — bus d'événements
- *    - FlushDeferred() / DrainEvents() — gestion sécurisée
+ *        🔹 Ce que NkWorld fournit :
+ *           - CreateEntity() / Destroy() / DestroyDeferred()
+ *           - Add<T> / Remove<T> / Get<T> / Has<T> / Set<T>
+ *           - Query<Ts...> — itération cache-friendly sur les archétypes
+ *           - Subscribe<T> / Emit<T> / QueueEvent<T> — bus d'événements
+ *           - FlushDeferred() / DrainEvents() — gestion sécurisée
  *
- * 🔹 Modifications par rapport à la version précédente (v2) :
- *    • SUPPRESSION de CreateGameObject<T>() — appartient à Nkentseu
- *    • SUPPRESSION de CreatePrefabInstance<T>() — appartient à Nkentseu
- *    • SUPPRESSION de CreateBatch() — simplifié via NkEntityBuilder::BuildBatch()
- *    • Ajout de CreateBatch() propre sans dépendance à NkGameObject
- *    • std::vector → NkVector (conteneur maison, pas d'allocation dynamique)
- *    • std::function → NkFunction (wrapper léger sans heap)
- *    • typeid().name() → NkTypeRegistry::TypeName<T>() (noms lisibles)
+ *        🔹 Modifications par rapport à la version précédente (v2) :
+ *           • SUPPRESSION de CreateGameObject<T>() — appartient à Nkentseu
+ *           • SUPPRESSION de CreatePrefabInstance<T>() — appartient à Nkentseu
+ *           • SUPPRESSION de CreateBatch() — simplifié via NkEntityBuilder::BuildBatch()
+ *           • Ajout de CreateBatch() propre sans dépendance à NkGameObject
+ *           • std::vector → NkVector (conteneur maison, pas d'allocation dynamique)
+ *           • std::function → NkFunction (wrapper léger sans heap)
+ *           • typeid().name() → NkTypeRegistry::TypeName<T>() (noms lisibles)
  *
- * ⚠️ Les fichiers internes (NkArchetype, NkComponentPool, etc.) peuvent encore
- *    utiliser la STL temporairement — ils ne font pas partie de l'API publique.
- *
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ *        ⚠️ Les fichiers internes (NkArchetype, NkComponentPool, etc.) peuvent encore
+ *           utiliser la STL temporairement — ils ne font pas partie de l'API publique.
  * @version 3.0
- * @date 2026
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 #include "NKECS/NkECSDefines.h"
 #include "NKECS/Core/NkTypeRegistry.h"

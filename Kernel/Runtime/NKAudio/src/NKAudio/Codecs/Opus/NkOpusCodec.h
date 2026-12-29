@@ -1,34 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkOpusCodec.h
-// =============================================================================
-// Description :
-//   Decodeur Opus (.opus / Ogg-Opus, RFC 6716 + 7845) pour NKAudio.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkOpusCodec.h
+ * @brief Decodeur Opus (.opus / Ogg-Opus, RFC 6716 + 7845) pour NKAudio.
+ * @architecture Fine couche d'adaptation au-dessus du decodeur Opus from-scratch de
+ *               NKMedia (media::NkOpusFile) : demux Ogg + OpusHead (pre-skip, gain) +
+ *               decodage SILK/CELT paquet-par-paquet -> PCM int16 48 kHz, converti ici
+ *               en NkAudioSample float32 normalise (pipeline NKAudio standard).
+ * @limites (V1, heritees du decodeur NKMedia)
+ *          - Mono uniquement (un fichier stereo est refuse proprement).
+ *          - Mode hybride SILK+CELT (configs TOC 12-15) refuse proprement.
+ * @output NkAudioSample interleaved float32 normalise, 48 kHz.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
-/**
- * @File    NkOpusCodec.h
- *
- * @Architecture
- *  Fine couche d'adaptation au-dessus du decodeur Opus from-scratch de
- *  NKMedia (media::NkOpusFile) : demux Ogg + OpusHead (pre-skip, gain) +
- *  decodage SILK/CELT paquet-par-paquet -> PCM int16 48 kHz, converti ici
- *  en NkAudioSample float32 normalise (pipeline NKAudio standard).
- *
- * @Limites (V1, heritees du decodeur NKMedia)
- *  - Mono uniquement (un fichier stereo est refuse proprement).
- *  - Mode hybride SILK+CELT (configs TOC 12-15) refuse proprement.
- *
- * @Output
- *  NkAudioSample interleaved float32 normalise, 48 kHz.
- */
 
 #include "NKAudio/NkAudio.h"
 

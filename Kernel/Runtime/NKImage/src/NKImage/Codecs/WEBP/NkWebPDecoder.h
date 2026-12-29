@@ -1,33 +1,28 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKImage/Codecs/WEBP/NkWebPDecoder.h
-// -----------------------------------------------------------------------------
-// Lecture d'un fichier WebP, telle que la norme la décrit (RFC 9649), sans
-// bibliothèque externe :
-//   - « VP8L » : sans perte, avec ses quatre transformations, son cache de
-//     couleurs et ses groupes de codes ;
-//   - « VP8  » : avec pertes, une image clé VP8 (le décodeur est celui de
-//     NKImage/Codecs/VP8, le même que celui des vidéos) ;
-//   - « ALPH » : la transparence d'une image avec pertes, brute ou sans perte,
-//     avec ses quatre filtres.
-//
-// Les pixels rendus sont ceux de la bibliothèque de référence, au bit près, y
-// compris l'agrandissement adouci de la couleur (la couleur d'un VP8 est rangée
-// à la moitié de la résolution).
-//
-// ANIMATIONS : seule la première image est rendue (la vidéo est l'affaire de
-// NKMedia).
-// =============================================================================
 /**
  * @file NkWebPDecoder.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Lecture d'un fichier WebP (RFC 9649) sans bibliothèque externe : sans perte
  *        (VP8L), avec pertes (VP8) et transparence (ALPH).
+ * @details Lecture d'un fichier WebP, telle que la norme la décrit (RFC 9649), sans
+ *          bibliothèque externe :
+ *            - « VP8L » : sans perte, avec ses quatre transformations, son cache de
+ *              couleurs et ses groupes de codes ;
+ *            - « VP8  » : avec pertes, une image clé VP8 (le décodeur est celui de
+ *              NKImage/Codecs/VP8, le même que celui des vidéos) ;
+ *            - « ALPH » : la transparence d'une image avec pertes, brute ou sans perte,
+ *              avec ses quatre filtres.
+ *
+ *          Les pixels rendus sont ceux de la bibliothèque de référence, au bit près, y
+ *          compris l'agrandissement adouci de la couleur (la couleur d'un VP8 est rangée
+ *          à la moitié de la résolution).
+ *
+ *          ANIMATIONS : seule la première image est rendue (la vidéo est l'affaire de
+ *          NKMedia).
  * @ingroup NKImage
  * @note Animations : seule la première image est rendue.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKIMAGE_NKWEBPDECODER_H__

@@ -1,30 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NKMemory.h
-// =============================================================================
-// Description :
-//   Point d'entrée unifié du module NKMemory : allocation, tracking, GC, profiling.
-//
-// Caractéristiques :
-//  - Séparation claire déclarations (.h) / implémentations (.cpp)
-//  - Singleton thread-safe via Meyer's pattern (C++11+)
-//  - Réutilisation maximale des sous-modules NKMemory (ZÉRO duplication)
-//  - API macro-friendly pour intégration transparente dans le code legacy
-//  - Debug metadata : file/line/function/tag pour chaque allocation
-//  - Gestion centralisée des garbage collectors multiples
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-#pragma once
-
 /**
  * @file NKMemory.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Point d'entrée unique du module NKMemory : allocateurs, suivi des fuites, ramasse-miettes, profilage.
+ * @details Point d'entrée unifié du module NKMemory : allocation, tracking, GC, profiling.
+ *
+ *          Caractéristiques :
+ *           - Séparation claire déclarations (.h) / implémentations (.cpp)
+ *           - Singleton thread-safe via Meyer's pattern (C++11+)
+ *           - Réutilisation maximale des sous-modules NKMemory (ZÉRO duplication)
+ *           - API macro-friendly pour intégration transparente dans le code legacy
+ *           - Debug metadata : file/line/function/tag pour chaque allocation
+ *           - Gestion centralisée des garbage collectors multiples
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 #ifndef NKENTSEU_MEMORY_NKMEMORY_H
 #define NKENTSEU_MEMORY_NKMEMORY_H
@@ -1065,8 +1055,3 @@ namespace nkentseu {
 	// Étape 4 : En release, définir NKENTSEU_DISABLE_MEMORY_TRACKING pour performance
 	// Étape 5 : Optionnellement, remplacer les macros par appels directs pour plus de contrôle
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

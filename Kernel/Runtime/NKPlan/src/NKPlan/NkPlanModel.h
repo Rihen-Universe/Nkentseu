@@ -1,14 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkPlanModel.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La maquette 3D d'un plan : murs déduits extrudés, ouvertures percées, dalles, toits, escaliers et formes,
- * faits de boîtes disjointes et de solides convexes fermés ; export OBJ et MTL, vues axonométriques.
+ *        faits de boîtes disjointes et de solides convexes fermés ; export OBJ et MTL, vues axonométriques.
  * @note Les unités (la demi-unité, 0,05 mm), le repère de l'OBJ et les choix de construction :
  *       Docs/reference/fr/NKPlan/NkPlanModel.md
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKPLAN_NKPLANMODEL_H__

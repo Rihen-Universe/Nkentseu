@@ -1,38 +1,33 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkMipmaps.h
+ * @brief Les niveaux réduits (mipmaps) d'une texture RGBA8, calculés sur le processeur.
+ * @details POURQUOI
+ *            Un sprite dessine bien plus petit que sa texture (550 px par metre, 90 a l'ecran) crenelle et scintille des
+ *            que la camera ou le personnage bouge : le filtre bilineaire ne lit que quatre texels, tous les autres sont
+ *            ignores. Des niveaux reduits, choisis par le rapport d'echelle, resolvent cela pour TOUS les dorsaux.
+ *
+ *          UNE SEULE FONCTION POUR TOUS LES DORSAUX
+ *            NkBuildMipChain calcule les niveaux UNE fois, au chargement, sur le processeur : DirectX 11, DirectX 12, Vulkan,
+ *            OpenGL, Metal et le dorsal logiciel recoivent les MEMES octets (aucun glGenerateMipmap ni GenerateMips, dont le
+ *            resultat depend du pilote).
+ *
+ *          LA MOYENNE
+ *            - alpha PREMULTIPLIE : un pixel presque transparent pese moins que son voisin opaque (sinon liseré sombre ou
+ *              clair autour des silhouettes detourees) ; le niveau est ensuite DE-premultiplie pour rester en RGBA droit,
+ *              comme le niveau 0 que les shaders attendent ;
+ *            - dans l'espace des octets, SANS conversion gamma : NKCanvas melange en UNORM (jamais de format sRGB), la
+ *              moyenne est donc celle de ce que l'ecran additionne ;
+ *            - taille quelconque (non puissance de deux) : niveau suivant = max(1, d / 2), chaque pixel couvre la zone
+ *              exacte de la source qu'il recouvre (poids de recouvrement), sans pixel perdu sur une taille impaire.
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKMIPMAPS_H__
 #define __NKENTSEU_NKCANVAS_NKMIPMAPS_H__
-/**
- * @file NkMipmaps.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les niveaux réduits (mipmaps) d'une texture RGBA8, calculés sur le processeur.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkMipmaps.h — niveaux reduits (mipmaps) d'une texture RGBA8, calcules sur le processeur
-//
-// POURQUOI
-//   Un sprite dessine bien plus petit que sa texture (550 px par metre, 90 a l'ecran) crenelle et scintille des
-//   que la camera ou le personnage bouge : le filtre bilineaire ne lit que quatre texels, tous les autres sont
-//   ignores. Des niveaux reduits, choisis par le rapport d'echelle, resolvent cela pour TOUS les dorsaux.
-//
-// UNE SEULE FONCTION POUR TOUS LES DORSAUX
-//   NkBuildMipChain calcule les niveaux UNE fois, au chargement, sur le processeur : DirectX 11, DirectX 12, Vulkan,
-//   OpenGL, Metal et le dorsal logiciel recoivent les MEMES octets (aucun glGenerateMipmap ni GenerateMips, dont le
-//   resultat depend du pilote).
-//
-// LA MOYENNE
-//   - alpha PREMULTIPLIE : un pixel presque transparent pese moins que son voisin opaque (sinon liseré sombre ou
-//     clair autour des silhouettes detourees) ; le niveau est ensuite DE-premultiplie pour rester en RGBA droit,
-//     comme le niveau 0 que les shaders attendent ;
-//   - dans l'espace des octets, SANS conversion gamma : NKCanvas melange en UNORM (jamais de format sRGB), la
-//     moyenne est donc celle de ce que l'ecran additionne ;
-//   - taille quelconque (non puissance de deux) : niveau suivant = max(1, d / 2), chaque pixel couvre la zone
-//     exacte de la source qu'il recouvre (poids de recouvrement), sans pixel perdu sur une taille impaire.
-// =============================================================================
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"

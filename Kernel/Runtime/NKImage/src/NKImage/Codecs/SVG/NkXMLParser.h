@@ -1,45 +1,41 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkXMLParser.h
+ * @brief Parser XML complet — tokenizer, DOM tree, namespaces, entités.
+ * @design Ce module produit un arbre DOM minimal conforme aux besoins du SVG :
+ *
+ *         Fonctionnalités XML supportées :
+ *           - Éléments, attributs, texte, CDATA, commentaires, PI
+ *           - Namespaces (xmlns, xmlns:prefix)
+ *           - Entités prédéfinies : &amp; &lt; &gt; &apos; &quot;
+ *           - Entités numériques : &#NNN; &#xHH;
+ *           - Balises auto-fermantes (<br/>)
+ *           - DOCTYPE minimal (ignoré, pas de validation)
+ *           - Encodage : UTF-8 uniquement (suffisant pour SVG)
+ *
+ *         Structure DOM :
+ *           NkXMLDocument  — racine
+ *           NkXMLNode      — nœud générique (élément, texte, commentaire, CDATA, PI)
+ *           NkXMLAttr      — attribut d'un élément
+ *           NkXMLNodeList  — liste de nœuds (vecteur simple)
+ *
+ *         API de recherche :
+ *           getElementById(id)           — recherche récursive par attribut id
+ *           getElementsByTagName(tag)    — tous les descendants avec ce tag
+ *           getElementsByLocalName(name) — sans préfixe de namespace
+ *           querySelector(selector)      — sélecteur CSS minimal (#id, .class, tag)
+ *
+ *         Gestion mémoire :
+ *           Tous les nœuds sont alloués dans une NkMemArena fournie à l'init.
+ *           Les chaînes sont internées (dupliquées dans l'arena).
+ *           Pas de malloc/free individuel — tout libéré d'un coup avec l'arena.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKIMAGE_NKXMLPARSER_H__
 #define __NKENTSEU_NKIMAGE_NKXMLPARSER_H__
-/**
- * @File    NkXMLParser.h
- * @Brief   Parser XML complet — tokenizer, DOM tree, namespaces, entités.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- *
- * @Design
- *  Ce module produit un arbre DOM minimal conforme aux besoins du SVG :
- *
- *  Fonctionnalités XML supportées :
- *    - Éléments, attributs, texte, CDATA, commentaires, PI
- *    - Namespaces (xmlns, xmlns:prefix)
- *    - Entités prédéfinies : &amp; &lt; &gt; &apos; &quot;
- *    - Entités numériques : &#NNN; &#xHH;
- *    - Balises auto-fermantes (<br/>)
- *    - DOCTYPE minimal (ignoré, pas de validation)
- *    - Encodage : UTF-8 uniquement (suffisant pour SVG)
- *
- *  Structure DOM :
- *    NkXMLDocument  — racine
- *    NkXMLNode      — nœud générique (élément, texte, commentaire, CDATA, PI)
- *    NkXMLAttr      — attribut d'un élément
- *    NkXMLNodeList  — liste de nœuds (vecteur simple)
- *
- *  API de recherche :
- *    getElementById(id)           — recherche récursive par attribut id
- *    getElementsByTagName(tag)    — tous les descendants avec ce tag
- *    getElementsByLocalName(name) — sans préfixe de namespace
- *    querySelector(selector)      — sélecteur CSS minimal (#id, .class, tag)
- *
- *  Gestion mémoire :
- *    Tous les nœuds sont alloués dans une NkMemArena fournie à l'init.
- *    Les chaînes sont internées (dupliquées dans l'arena).
- *    Pas de malloc/free individuel — tout libéré d'un coup avec l'arena.
- */
 
 #include "NKImage/Core/NkImageExport.h"
 #include <cstdio>

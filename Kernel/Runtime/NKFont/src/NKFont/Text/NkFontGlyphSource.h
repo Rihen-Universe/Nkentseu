@@ -1,49 +1,34 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFontGlyphSource.h
-// =============================================================================
-// Description :
-//   NKFont REPOND au contrat NkIGlyphSource de NKCore.
-//
-// =============================================================================
-//  CE QUE CE FICHIER EST, ET CE QU'IL EVITE
-// =============================================================================
-//  Un ADAPTATEUR, rien de plus : il branche les contours de NKFont
-//  (`NkGetGlyphShape`) sur l'interface que NKCore declare et que NKImage
-//  consomme. C'est la piece qui permet a NKImage de peindre du <text> SANS
-//  dependre de NKFont -- donc sans imposer les polices embarquees a qui ne veut
-//  que decoder un PNG (Bare, le Web).
-//
-//  QUI L'UTILISE : l'application. Une ligne au demarrage --
-//      static NkFontGlyphSource glyphes;
-//      NkSVGCodec::SetDefaultGlyphSource(&glyphes);
-//  -- et tous les <text> des SVG decodes ensuite sont peints. Sans cette ligne,
-//  le codec SAUTE le texte ET LE DIT (SkippedAt : « texte : aucune source de
-//  glyphes »). Le choix est explicite des deux cotes.
-//
-//  ⚠️ `font-size` EST LE CADRATIN (em). NkFontAtlas, lui, echelonne par
-//  (ascender - descender) : c'est la convention de son atlas, pas celle de CSS.
-//  Ici on suit CSS et SVG -- `NkScaleForEmToPixels`. Un meme `font-size` rend
-//  donc plus grand qu'un `sizePixels` d'atlas (rapport mesure : 1,25 pour
-//  Inter), et c'est la NORME qui a raison pour un fichier destine a etre lu
-//  ailleurs.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-
-#pragma once
-
 /**
  * @file NkFontGlyphSource.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkFontGlyphSource : les contours des polices de NKFont, servis au contrat NkIGlyphSource de NKCore (texte des
- * SVG).
+ *        SVG).
+ * @details CE QUE CE FICHIER EST, ET CE QU'IL EVITE
+ *
+ *          Un ADAPTATEUR, rien de plus : il branche les contours de NKFont
+ *          (`NkGetGlyphShape`) sur l'interface que NKCore declare et que NKImage
+ *          consomme. C'est la piece qui permet a NKImage de peindre du <text> SANS
+ *          dependre de NKFont -- donc sans imposer les polices embarquees a qui ne veut
+ *          que decoder un PNG (Bare, le Web).
+ *
+ *          QUI L'UTILISE : l'application. Une ligne au demarrage --
+ *              static NkFontGlyphSource glyphes;
+ *              NkSVGCodec::SetDefaultGlyphSource(&glyphes);
+ *          -- et tous les <text> des SVG decodes ensuite sont peints. Sans cette ligne,
+ *          le codec SAUTE le texte ET LE DIT (SkippedAt : « texte : aucune source de
+ *          glyphes »). Le choix est explicite des deux cotes.
+ *
+ *          ⚠️ `font-size` EST LE CADRATIN (em). NkFontAtlas, lui, echelonne par
+ *          (ascender - descender) : c'est la convention de son atlas, pas celle de CSS.
+ *          Ici on suit CSS et SVG -- `NkScaleForEmToPixels`. Un meme `font-size` rend
+ *          donc plus grand qu'un `sizePixels` d'atlas (rapport mesure : 1,25 pour
+ *          Inter), et c'est la NORME qui a raison pour un fichier destine a etre lu
+ *          ailleurs.
  * @ingroup NKFont
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 #include "NKCore/Text/NkIGlyphSource.h"
 #include "NKFont/Core/NkFontParser.h"

@@ -1,27 +1,24 @@
+/**
+ * @file NkGuiCanvasBackend.h
+ * @brief Le pont qui dessine les listes de commandes de NKGui par NKCanvas.
+ * @details rend un nkgui::NkGuiDrawList via NKCanvas (NkIRenderer2D).
+ *          Backend RÉUTILISABLE (lib) : le cœur NKGui reste render-agnostique ; ce pont
+ *          traduit ses draw-lists en appels NkIRenderer2D. Gère l'atlas de police
+ *          (gray8 -> RGBA blanc+alpha) et les images RGBA pour les commandes texturées.
+ *
+ *          HEADER-ONLY : NKCanvas ne le compile pas (pas de .cpp) ; seuls les consommateurs
+ *          (qui dépendent déjà de NKGui ET NKCanvas) l'incluent. Modelé sur NkUICanvasBackend.
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKGUICANVASBACKEND_H__
 #define __NKENTSEU_NKCANVAS_NKGUICANVASBACKEND_H__
-/**
- * @file NkGuiCanvasBackend.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le pont qui dessine les listes de commandes de NKGui par NKCanvas.
- * @ingroup CanvasModule
- */
 #include <cstdio>
 #include <cstdlib>
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkGuiCanvasBackend.h — rend un nkgui::NkGuiDrawList via NKCanvas (NkIRenderer2D).
-// Backend RÉUTILISABLE (lib) : le cœur NKGui reste render-agnostique ; ce pont
-// traduit ses draw-lists en appels NkIRenderer2D. Gère l'atlas de police
-// (gray8 -> RGBA blanc+alpha) et les images RGBA pour les commandes texturées.
-//
-// HEADER-ONLY : NKCanvas ne le compile pas (pas de .cpp) ; seuls les consommateurs
-// (qui dépendent déjà de NKGui ET NKCanvas) l'incluent. Modelé sur NkUICanvasBackend.
-// =============================================================================
 #include "NKCanvas/Renderer/Core/NkIRenderer2D.h"
 #include "NKCanvas/Renderer/Core/NkRenderer2DTypes.h" // NkVertex2D
 #include "NKCanvas/Renderer/Resources/NkTexture.h"	  // NkTexture / NkTextureFilter

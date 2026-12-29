@@ -1,15 +1,66 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKIMAGE_NKSVGCODEC_H__
-#define __NKENTSEU_NKIMAGE_NKSVGCODEC_H__
 /**
  * @file NkSVGCodec.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Lecture et rastérisation logicielle de SVG vers une NkImage RGBA32, et accès aux
  *        formes vectorielles (contours, triangulation).
+ * @details API publique simple :
+ *            - NkSVGCodec::Decode(data, size, outW, outH)      : XML buffer -> NkImage
+ *            - NkSVGCodec::DecodeFromFile(path, outW, outH)    : .svg disque -> NkImage
+ *            - NkSVGCodec::Encode(img, out, outSize)           : NkImage -> SVG enrobe
+ *            - NkSVGCodec::EncodeToFile(img, path)             : NkImage -> .svg disque
+ *
+ *          Implementation : single-file dans NkSVGCodec.cpp, inspiree de NanoSVG
+ *          (Mikko Mononen), reecrite from scratch 2026-05-19 pour gerer correctement :
+ *            - Cascade <g> transform + style (push/pop sur fermeture </g>)
+ *            - Path data de taille arbitraire (>24 KB pour text-to-path)
+ *            - Rasterizer scanline AA (supersample 2x) avec fill-rule nonzero/evenodd
+ *            - Beziers cubiques/quadratiques avec subdivision adaptative
+ *            - Arc elliptique converti en Beziers
+ *
+ *          Elements supportes : <svg> <g> <path> <rect> (rx/ry) <circle> <ellipse> <line>
+ *                               <polyline> <polygon> <linearGradient> <radialGradient> <stop>
+ *          Attributs styles  : fill, stroke, stroke-width, opacity, fill-opacity,
+ *                              stroke-opacity, fill-rule, transform,
+ *                              stroke-dasharray + stroke-dashoffset,
+ *                              stroke-linecap (butt/round/square),
+ *                              stroke-linejoin (miter/round/bevel), stroke-miterlimit
+ *          Gradients         : linear + radial, stops (offset/stop-color/stop-opacity),
+ *                              gradientUnits (objectBoundingBox + userSpaceOnUse),
+ *                              gradientTransform DANS LES DEUX modes d'unites,
+ *                              spreadMethod (pad/reflect/repeat), fx/fy (le FOYER d'un
+ *                              radial), fill/stroke="url(#id)", href (arrets ET
+ *                              geometrie, unites, matrice, etalement herites)
+ *          Couleurs          : #RGB, #RRGGBB, #RRGGBBAA, rgb(), rgba(), nom CSS (148 noms)
+ *
+ *          <image>           : href RELATIF au fichier .svg (cf. LoadFromMemory(baseDir))
+ *                              ou « data:image/...;base64,... » (tout format connu de
+ *                              NKImage) ; preserveAspectRatio meet / slice / none ;
+ *                              opacity ; transform du groupe parent, rotation comprise
+ *
+ *          <text>/<tspan>    : SI une source de glyphes est injectee (voir
+ *                              NkSVGCodec::SetDefaultGlyphSource) -- sinon saute et DIT.
+ *                              x, y (LIGNE DE BASE), font-family (repli DIT),
+ *                              font-size (= le CADRATIN em, comme la norme), font-weight
+ *                              (>= 600 : graisse SIMULEE par un trait, dit), fill,
+ *                              fill-opacity, text-anchor start/middle/end, xml:space.
+ *                              Rendu par les CONTOURS de NKFont, jamais par un atlas :
+ *                              un SVG se re-rasterise a toute taille et porte des
+ *                              matrices qui tournent.
+ *
+ *          <filter>          : <feDropShadow> (dx, dy, stdDeviation, flood-color,
+ *                              flood-opacity) sur un <g filter="url(#id)"> -- le groupe
+ *                              est rendu dans un calque, son ALPHA floute (gaussienne
+ *                              separable), decale, teinte, puis pose DESSOUS. Les autres
+ *                              primitives fe* sont NOMMEES et sautees.
+ *          Opacite / fusion  : opacity, fill-opacity et stroke-opacity COMPOSEES ;
+ *                              mix-blend-mode multiply et screen peints, les autres
+ *                              nommes et rendus en normal.
+ *
+ *          Pas supporte : <use>, <symbol>, <defs><style> (classes CSS), patterns,
+ *                         masks, clipPath, les primitives de filtre autres que
+ *                         feDropShadow. TOUT CE QUI EST SAUTE SE DIT une fois
+ *                         (journal + SkippedCount() / SkippedAt()).
+ *
+ *          Reecriture 2026-05-19, inspiree de NanoSVG par Mikko Mononen.
  * @ingroup NKImage
  * @note Deux points du bandeau ci-dessous sont dépassés. Encode et EncodeToFile sont écrits
  *       depuis le 25/12/2026 (avant : des bouchons). La liste « Pas supporté » date du
@@ -17,73 +68,14 @@
  *       clipPath, mask et pattern ; pour un fichier donné, la vérité est ce que disent
  *       SkippedCount() et SkippedAt(). Explications et cycle de vie :
  *       Docs/reference/fr/NKImage/NkSVGCodec.md
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkSVGCodec.h
-// -----------------------------------------------------------------------------
-// Rasterisation logicielle de SVG vers NkImage RGBA32.
-//
-// API publique simple :
-//   - NkSVGCodec::Decode(data, size, outW, outH)      : XML buffer -> NkImage
-//   - NkSVGCodec::DecodeFromFile(path, outW, outH)    : .svg disque -> NkImage
-//   - NkSVGCodec::Encode(img, out, outSize)           : NkImage -> SVG enrobe
-//   - NkSVGCodec::EncodeToFile(img, path)             : NkImage -> .svg disque
-//
-// Implementation : single-file dans NkSVGCodec.cpp, inspiree de NanoSVG
-// (Mikko Mononen), reecrite from scratch 2026-05-19 pour gerer correctement :
-//   - Cascade <g> transform + style (push/pop sur fermeture </g>)
-//   - Path data de taille arbitraire (>24 KB pour text-to-path)
-//   - Rasterizer scanline AA (supersample 2x) avec fill-rule nonzero/evenodd
-//   - Beziers cubiques/quadratiques avec subdivision adaptative
-//   - Arc elliptique converti en Beziers
-//
-// Elements supportes : <svg> <g> <path> <rect> (rx/ry) <circle> <ellipse> <line>
-//                      <polyline> <polygon> <linearGradient> <radialGradient> <stop>
-// Attributs styles  : fill, stroke, stroke-width, opacity, fill-opacity,
-//                     stroke-opacity, fill-rule, transform,
-//                     stroke-dasharray + stroke-dashoffset,
-//                     stroke-linecap (butt/round/square),
-//                     stroke-linejoin (miter/round/bevel), stroke-miterlimit
-// Gradients         : linear + radial, stops (offset/stop-color/stop-opacity),
-//                     gradientUnits (objectBoundingBox + userSpaceOnUse),
-//                     gradientTransform DANS LES DEUX modes d'unites,
-//                     spreadMethod (pad/reflect/repeat), fx/fy (le FOYER d'un
-//                     radial), fill/stroke="url(#id)", href (arrets ET
-//                     geometrie, unites, matrice, etalement herites)
-// Couleurs          : #RGB, #RRGGBB, #RRGGBBAA, rgb(), rgba(), nom CSS (148 noms)
-//
-// <image>           : href RELATIF au fichier .svg (cf. LoadFromMemory(baseDir))
-//                     ou « data:image/...;base64,... » (tout format connu de
-//                     NKImage) ; preserveAspectRatio meet / slice / none ;
-//                     opacity ; transform du groupe parent, rotation comprise
-//
-// <text>/<tspan>    : SI une source de glyphes est injectee (voir
-//                     NkSVGCodec::SetDefaultGlyphSource) -- sinon saute et DIT.
-//                     x, y (LIGNE DE BASE), font-family (repli DIT),
-//                     font-size (= le CADRATIN em, comme la norme), font-weight
-//                     (>= 600 : graisse SIMULEE par un trait, dit), fill,
-//                     fill-opacity, text-anchor start/middle/end, xml:space.
-//                     Rendu par les CONTOURS de NKFont, jamais par un atlas :
-//                     un SVG se re-rasterise a toute taille et porte des
-//                     matrices qui tournent.
-//
-// <filter>          : <feDropShadow> (dx, dy, stdDeviation, flood-color,
-//                     flood-opacity) sur un <g filter="url(#id)"> -- le groupe
-//                     est rendu dans un calque, son ALPHA floute (gaussienne
-//                     separable), decale, teinte, puis pose DESSOUS. Les autres
-//                     primitives fe* sont NOMMEES et sautees.
-// Opacite / fusion  : opacity, fill-opacity et stroke-opacity COMPOSEES ;
-//                     mix-blend-mode multiply et screen peints, les autres
-//                     nommes et rendus en normal.
-//
-// Pas supporte : <use>, <symbol>, <defs><style> (classes CSS), patterns,
-//                masks, clipPath, les primitives de filtre autres que
-//                feDropShadow. TOUT CE QUI EST SAUTE SE DIT une fois
-//                (journal + SkippedCount() / SkippedAt()).
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Reecriture 2026-05-19, inspiree de NanoSVG par Mikko Mononen.
-// =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKIMAGE_NKSVGCODEC_H__
+#define __NKENTSEU_NKIMAGE_NKSVGCODEC_H__
 
 #include "NKImage/Core/NkImage.h"
 #include "NKContainers/Sequential/NkVector.h"

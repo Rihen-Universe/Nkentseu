@@ -1,54 +1,45 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// TestAtlasWithoutConfig.cpp
-// =============================================================================
-// Description :
-//   UNE POLICE AJOUTEE SANS CONFIGURATION DOIT SE DESSINER.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-//  POURQUOI CE FICHIER EXISTE (13/10/2026) — L'ATLAS ENTIEREMENT TRANSPARENT
-// =============================================================================
-//  Un etudiant ecrit ce que l'en-tete lui propose :
-//
-//      atlas.AddFontFromFile(chemin, 18.f);   // le troisieme argument vaut nullptr
-//      atlas.Build();
-//
-//  et obtient une texture dont TOUS les octets valent zero, sans une erreur.
-//  La cause tenait en une ligne du constructeur : `memset(configs, 0, ...)`
-//  effacait les valeurs par defaut que `NkFontConfig` declare, et l'ajout sans
-//  configuration ne les reposait pas. Trois champs en mouraient :
-//
-//    - `rasterizerMultiply` = 0 au lieu de 1 : chaque glyphe, une fois dessine,
-//      etait multiplie par zero ;
-//    - `glyphMaxAdvanceX`   = 0 au lieu de 1e9 : chaque lettre avancait de zero,
-//      tout le texte se serait empile sur lui-meme ;
-//    - `glyphFallback`      = 0 au lieu de '?'.
-//
-//  Les polices embarquees (`NkFontEmbedded::AddToAtlas`) n'en souffraient pas :
-//  elles construisent leur propre `NkFontConfig` et la passent. C'est pourquoi
-//  NKGui, NKCode et les demos n'ont jamais rien montre.
-//
-// =============================================================================
-//  CE QUE CE BANC MESURE
-// =============================================================================
-//  L'encre : la somme de tous les octets de l'atlas, et le nombre d'octets non
-//  nuls -- comptes sur TOUT l'atlas, pas sur un echantillon.
-//
-//  ⚠️ LE NEGATIF EST DANS LE MEME BINAIRE : un multiplicateur nul demande EXPRES
-//     doit donner zero octet non nul. Sans lui, « l'atlas porte de l'encre »
-//     pourrait etre vrai pour une raison etrangere aux glyphes, et le banc ne
-//     saurait pas rougir.
-//
-//  ⚠️ LE CRITERE FORT EST UNE EGALITE, PAS UN SEUIL : sans configuration, l'atlas
-//     doit etre IDENTIQUE, a l'octet pres, a celui que donne `NkFontConfig()`.
-//     Un seuil (« plus de mille octets non nuls ») laisserait passer un atlas a
-//     moitie eteint.
-// =============================================================================
+/**
+ * @file TestAtlasWithoutConfig.cpp
+ * @brief UNE POLICE AJOUTEE SANS CONFIGURATION DOIT SE DESSINER.
+ * @details POURQUOI CE FICHIER EXISTE (13/10/2026) — L'ATLAS ENTIEREMENT TRANSPARENT
+ *
+ *          Un etudiant ecrit ce que l'en-tete lui propose :
+ *
+ *              atlas.AddFontFromFile(chemin, 18.f);   // le troisieme argument vaut nullptr
+ *              atlas.Build();
+ *
+ *          et obtient une texture dont TOUS les octets valent zero, sans une erreur.
+ *          La cause tenait en une ligne du constructeur : `memset(configs, 0, ...)`
+ *          effacait les valeurs par defaut que `NkFontConfig` declare, et l'ajout sans
+ *          configuration ne les reposait pas. Trois champs en mouraient :
+ *
+ *            - `rasterizerMultiply` = 0 au lieu de 1 : chaque glyphe, une fois dessine,
+ *              etait multiplie par zero ;
+ *            - `glyphMaxAdvanceX`   = 0 au lieu de 1e9 : chaque lettre avancait de zero,
+ *              tout le texte se serait empile sur lui-meme ;
+ *            - `glyphFallback`      = 0 au lieu de '?'.
+ *
+ *          Les polices embarquees (`NkFontEmbedded::AddToAtlas`) n'en souffraient pas :
+ *          elles construisent leur propre `NkFontConfig` et la passent. C'est pourquoi
+ *          NKGui, NKCode et les demos n'ont jamais rien montre.
+ *
+ *          CE QUE CE BANC MESURE
+ *
+ *          L'encre : la somme de tous les octets de l'atlas, et le nombre d'octets non
+ *          nuls -- comptes sur TOUT l'atlas, pas sur un echantillon.
+ *
+ *          ⚠️ LE NEGATIF EST DANS LE MEME BINAIRE : un multiplicateur nul demande EXPRES
+ *             doit donner zero octet non nul. Sans lui, « l'atlas porte de l'encre »
+ *             pourrait etre vrai pour une raison etrangere aux glyphes, et le banc ne
+ *             saurait pas rougir.
+ *
+ *          ⚠️ LE CRITERE FORT EST UNE EGALITE, PAS UN SEUIL : sans configuration, l'atlas
+ *             doit etre IDENTIQUE, a l'octet pres, a celui que donne `NkFontConfig()`.
+ *             Un seuil (« plus de mille octets non nuls ») laisserait passer un atlas a
+ *             moitie eteint.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKFont/Embedded/NkFontEmbedded.h"
 #include "NKFont/NkFont.h"

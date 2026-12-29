@@ -1,22 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkRenderWindow.cpp — Implementation NkRenderTarget pour une NkWindow.
-//
-// Cree NkIGraphicsContext + NkIRenderer2D via les factories existantes et
-// delegue les operations virtuelles au renderer interne. Le submit raw
-// vertices (Draw(NkVertex*, count, primitive, states)) applique le transform
-// states.transform cote CPU avant DrawVertices car NkIRenderer2D ne dispose
-// pas encore d'uniform `uModel` (a ajouter dans une passe ulterieure).
-//
-// SUPPORT PRIMITIVES (premiere passe)
-//   - NK_PrimitiveType_Triangles         : pris en charge (identity indices).
-//   - NK_PrimitiveType_Lines / NK_PrimitiveType_Points : delegues a DrawLine / DrawPoint en boucle.
-//   - NK_PrimitiveType_Triangle_Strip / NK_PrimitiveType_Triangle_Fan / NK_PrimitiveType_Line_Strip : TODO — l'appel
-//     est ignore et un warning est emis (a implementer si refonte Pong en a
-//     besoin, sinon dans A.6 quand on aura NkRenderer2D facade).
-// =============================================================================
+/**
+ * @file NkRenderWindow.cpp
+ * @brief Implementation NkRenderTarget pour une NkWindow.
+ * @details Cree NkIGraphicsContext + NkIRenderer2D via les factories existantes et
+ *          delegue les operations virtuelles au renderer interne. Le submit raw
+ *          vertices (Draw(NkVertex*, count, primitive, states)) applique le transform
+ *          states.transform cote CPU avant DrawVertices car NkIRenderer2D ne dispose
+ *          pas encore d'uniform `uModel` (a ajouter dans une passe ulterieure).
+ *
+ *          SUPPORT PRIMITIVES (premiere passe)
+ *            - NK_PrimitiveType_Triangles         : pris en charge (identity indices).
+ *            - NK_PrimitiveType_Lines / NK_PrimitiveType_Points : delegues a DrawLine / DrawPoint en boucle.
+ *            - NK_PrimitiveType_Triangle_Strip / NK_PrimitiveType_Triangle_Fan / NK_PrimitiveType_Line_Strip : TODO — l'appel
+ *              est ignore et un warning est emis (a implementer si refonte Pong en a
+ *              besoin, sinon dans A.6 quand on aura NkRenderer2D facade).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCanvas/Renderer/Targets/NkRenderWindow.h"
 #include "NKCanvas/Renderer/Core/NkIRenderer2D.h"

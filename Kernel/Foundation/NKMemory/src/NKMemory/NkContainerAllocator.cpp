@@ -1,21 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkContainerAllocator.cpp
-// =============================================================================
-// Description :
-//   Implémentation de l'allocateur conteneur haute performance avec size classes et TLS cache.
-//
-// Caractéristiques :
-//  - Inclusion systématique de "pch.h" en premier pour la précompilation
-//  - Réutilisation maximale : NkUtils pour alignement, NkMemCopy/Zero pour opérations
-//  - Thread-safety via NkSpinLock avec guard RAII local (pas de dépendance externe)
-//  - Generation counter pour invalidation safe des caches TLS lors de Reset()
-//  - Registry global pour détection des allocateurs détruits dans les caches TLS
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkContainerAllocator.cpp
+ * @brief Implémentation de l'allocateur conteneur haute performance avec size classes et TLS cache.
+ * @details Caractéristiques :
+ *          - Inclusion systématique de "pch.h" en premier pour la précompilation
+ *          - Réutilisation maximale : NkUtils pour alignement, NkMemCopy/Zero pour opérations
+ *          - Thread-safety via NkSpinLock avec guard RAII local (pas de dépendance externe)
+ *          - Generation counter pour invalidation safe des caches TLS lors de Reset()
+ *          - Registry global pour détection des allocateurs détruits dans les caches TLS
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // PRÉ-COMPILED HEADER - TOUJOURS EN PREMIER
@@ -861,8 +855,3 @@ namespace nkentseu {
 	4. En production : définir NKENTSEU_DISABLE_CONTAINER_DEBUG pour réduire l'overhead des checks de sécurité
 	5. Monitorer GetStats() périodiquement pour détecter saturation ou usage anormal des size classes
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

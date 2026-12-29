@@ -1,41 +1,38 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkVertexArray.h
+ * @brief Un tableau de sommets et son type de primitive (comme sf::VertexArray).
+ * @details Conteneur de NkVertex + NkPrimitiveType (style SFML)
+ *
+ *          Equivalent de sf::VertexArray : un tableau dynamique de NkVertex (POD
+ *          position+texCoords+color) accompagne d'un NkPrimitiveType qui dicte la
+ *          facon dont les vertices sont assembles par le backend (POINTS, LINES,
+ *          LINE_STRIP, TRIANGLES, TRIANGLE_STRIP, TRIANGLE_FAN).
+ *
+ *          USAGE
+ *            NkVertexArray va(NkPrimitiveType::NK_PrimitiveType_Triangles, 6);
+ *            va[0] = NkVertex{ 0.f, 0.f,  0.f, 0.f,  255, 0, 0, 255};
+ *            va[1] = NkVertex{50.f, 0.f,  1.f, 0.f,  0, 255, 0, 255};
+ *            ... // 4 vertices restants
+ *            target.Draw(va, states);    // NkRenderTarget::Draw(const NkVertexArray &, const NkRenderStates &)
+ *
+ *          ARCHITECTURE
+ *            Composition (NOT private inheritance) sur NkVector<NkVertex> : on garde
+ *            le control sur l'API exposee (Append, GetVertexCount, …) sans heriter
+ *            d'une API conteneur generique parasite.
+ *
+ *            Pas NkDrawable : NkDrawable et sa signature Draw(NkRenderTarget&, NkRenderStates)
+ *            existent (etape A.3 faite), mais NkVertexArray n'en herite pas ; c'est
+ *            la surcharge NkRenderTarget::Draw(const NkVertexArray &, const NkRenderStates &)
+ *            qui le dessine.
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKVERTEXARRAY_H__
 #define __NKENTSEU_NKCANVAS_NKVERTEXARRAY_H__
-/**
- * @file NkVertexArray.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Un tableau de sommets et son type de primitive (comme sf::VertexArray).
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkVertexArray.h — Conteneur de NkVertex + NkPrimitiveType (style SFML)
-//
-// Equivalent de sf::VertexArray : un tableau dynamique de NkVertex (POD
-// position+texCoords+color) accompagne d'un NkPrimitiveType qui dicte la
-// facon dont les vertices sont assembles par le backend (POINTS, LINES,
-// LINE_STRIP, TRIANGLES, TRIANGLE_STRIP, TRIANGLE_FAN).
-//
-// USAGE
-//   NkVertexArray va(NkPrimitiveType::NK_PrimitiveType_Triangles, 6);
-//   va[0] = NkVertex{ 0.f, 0.f,  0.f, 0.f,  255, 0, 0, 255};
-//   va[1] = NkVertex{50.f, 0.f,  1.f, 0.f,  0, 255, 0, 255};
-//   ... // 4 vertices restants
-//   target.Draw(va, states);    // NkRenderTarget::Draw(const NkVertexArray &, const NkRenderStates &)
-//
-// ARCHITECTURE
-//   Composition (NOT private inheritance) sur NkVector<NkVertex> : on garde
-//   le control sur l'API exposee (Append, GetVertexCount, …) sans heriter
-//   d'une API conteneur generique parasite.
-//
-//   Pas NkDrawable : NkDrawable et sa signature Draw(NkRenderTarget&, NkRenderStates)
-//   existent (etape A.3 faite), mais NkVertexArray n'en herite pas ; c'est
-//   la surcharge NkRenderTarget::Draw(const NkVertexArray &, const NkRenderStates &)
-//   qui le dessine.
-// =============================================================================
 
 #include "NkRenderer2DTypes.h" // NkVertex, NkPrimitiveType, NkRect2f
 #include "NKContainers/Sequential/NkVector.h"

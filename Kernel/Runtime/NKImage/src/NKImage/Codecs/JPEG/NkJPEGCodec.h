@@ -1,16 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkJPEGCodec.h
+ * @brief Codec JPEG — décodage et encodage JFIF/Exif baseline DCT.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKIMAGE_NKJPEGCODEC_H__
 #define __NKENTSEU_NKIMAGE_NKJPEGCODEC_H__
-/**
- * @File    NkJPEGCodec.h
- * @Brief   Codec JPEG — décodage et encodage JFIF/Exif baseline DCT.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- */
 #include "NKImage/Core/NkImage.h"
 
 namespace nkentseu {

@@ -1,41 +1,38 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkIComputeContext.h
+ * @brief L'interface des contextes de calcul (compute shaders), commune aux backends.
+ * @details Interface abstraite Compute (GPGPU)
+ *
+ *          Deux modes d'utilisation :
+ *            A) Via le contexte graphique existant (partagé device/queue) :
+ *                  auto compute = NkComputeFromGraphics(graphicsCtx);
+ *               → Vulkan  : compute queue dédiée si dispo, sinon graphics queue
+ *               → DX11    : même device, ID3D11ComputeShader
+ *               → DX12    : même device, D3D12_COMMAND_LIST_TYPE_COMPUTE
+ *               → OpenGL  : même contexte, glDispatchCompute (GL 4.3+)
+ *               → Metal   : même device, MTLComputeCommandEncoder
+ *
+ *            B) Standalone (sans rendu) :
+ *                  auto compute = NkContextFactory::CreateCompute(desc);
+ *               → Utile pour GPGPU pur : ML inference, simulation, physique, etc.
+ *               → Pas de swapchain/surface nécessaire
+ *
+ *          Backends :
+ *            Vulkan  ✓ queue COMPUTE_BIT dédiée
+ *            DX11    ✓ CS_5_0 compute shaders
+ *            DX12    ✓ CommandQueue COMPUTE
+ *            OpenGL  ✓ glDispatchCompute (GL 4.3+)
+ *            Metal   ✓ MTLComputeCommandEncoder
+ *            Software ✓ fallback CPU (pipeline sans GPU, activable par backend software)
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKICOMPUTECONTEXT_H__
 #define __NKENTSEU_NKCANVAS_NKICOMPUTECONTEXT_H__
-/**
- * @file NkIComputeContext.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief L'interface des contextes de calcul (compute shaders), commune aux backends.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkIComputeContext.h — Interface abstraite Compute (GPGPU)
-//
-// Deux modes d'utilisation :
-//   A) Via le contexte graphique existant (partagé device/queue) :
-//         auto compute = NkComputeFromGraphics(graphicsCtx);
-//      → Vulkan  : compute queue dédiée si dispo, sinon graphics queue
-//      → DX11    : même device, ID3D11ComputeShader
-//      → DX12    : même device, D3D12_COMMAND_LIST_TYPE_COMPUTE
-//      → OpenGL  : même contexte, glDispatchCompute (GL 4.3+)
-//      → Metal   : même device, MTLComputeCommandEncoder
-//
-//   B) Standalone (sans rendu) :
-//         auto compute = NkContextFactory::CreateCompute(desc);
-//      → Utile pour GPGPU pur : ML inference, simulation, physique, etc.
-//      → Pas de swapchain/surface nécessaire
-//
-// Backends :
-//   Vulkan  ✓ queue COMPUTE_BIT dédiée
-//   DX11    ✓ CS_5_0 compute shaders
-//   DX12    ✓ CommandQueue COMPUTE
-//   OpenGL  ✓ glDispatchCompute (GL 4.3+)
-//   Metal   ✓ MTLComputeCommandEncoder
-//   Software ✓ fallback CPU (pipeline sans GPU, activable par backend software)
-// =============================================================================
 #include "NKCanvas/Core/NkGraphicsApi.h"
 #include "NKMemory/NkUniquePtr.h"
 

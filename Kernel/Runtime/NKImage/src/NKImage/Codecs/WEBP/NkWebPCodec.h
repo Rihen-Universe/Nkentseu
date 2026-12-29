@@ -1,25 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkWebPCodec.h
+ * @brief Codec WebP — lecture et écriture, from scratch.
+ * @design WebP est un format Google basé sur VP8 (lossy) et VP8L (lossless).
+ *         Structure d'un fichier WebP :
+ *           RIFF header (12 octets) → chunks VP8 / VP8L / VP8X / ANIM / ALPH
+ *
+ *         Implémentation :
+ *           Lecture  : VP8L, VP8 avec pertes et sa transparence (NkWebPDecoder.h).
+ *           Écriture : VP8L (sans perte), codes littéraux et soustraction du vert.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKIMAGE_NKWEBPCODEC_H__
 #define __NKENTSEU_NKIMAGE_NKWEBPCODEC_H__
-/**
- * @File    NkWebPCodec.h
- * @Brief   Codec WebP — lecture et écriture, from scratch.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- *
- * @Design
- *  WebP est un format Google basé sur VP8 (lossy) et VP8L (lossless).
- *  Structure d'un fichier WebP :
- *    RIFF header (12 octets) → chunks VP8 / VP8L / VP8X / ANIM / ALPH
- *
- *  Implémentation :
- *    Lecture  : VP8L, VP8 avec pertes et sa transparence (NkWebPDecoder.h).
- *    Écriture : VP8L (sans perte), codes littéraux et soustraction du vert.
- */
 
 #include "NKImage/Core/NkImage.h"
 

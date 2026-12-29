@@ -1,20 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkMemory.cpp
-// =============================================================================
-// Description :
-//   Implémentation du système mémoire unifié NKMemory.
-//
-// Caractéristiques :
-//  - Inclusion systématique de "pch.h" en premier pour la précompilation
-//  - Réutilisation maximale : délégation aux sous-modules NKMemory (ZÉRO duplication)
-//  - Thread-safety via NkSpinLock avec guard RAII local (pas de dépendance externe)
-//  - Gestion centralisée des metadata d'allocation pour debugging et profiling
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkMemory.cpp
+ * @brief Implémentation du système mémoire unifié NKMemory.
+ * @details Caractéristiques :
+ *          - Inclusion systématique de "pch.h" en premier pour la précompilation
+ *          - Réutilisation maximale : délégation aux sous-modules NKMemory (ZÉRO duplication)
+ *          - Thread-safety via NkSpinLock avec guard RAII local (pas de dépendance externe)
+ *          - Gestion centralisée des metadata d'allocation pour debugging et profiling
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // PRÉ-COMPILED HEADER - TOUJOURS EN PREMIER
@@ -713,8 +707,3 @@ namespace nkentseu {
 	4. Pour les allocations très fréquentes, envisager un pool allocator dédié pour réduire l'overhead
 	5. En production, définir NKENTSEU_DISABLE_MEMORY_TRACKING pour performance maximale
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

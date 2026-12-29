@@ -1,35 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkHarmonyCameraBackend.h
-// =============================================================================
-// Description :
-//   Le dorsal HarmonyOS de la capture caméra (ohcamera et récepteur d'images natif).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkHarmonyCameraBackend.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkHarmonyCameraBackend : la caméra de HarmonyOS par ohcamera, les images par le récepteur natif, copiées en
  *        NV12 serré.
  * @ingroup CameraBackends
  *
- * Chaîne : OH_CameraManager -> entrée (la caméra) + sortie de vue (la surface du récepteur OH_ImageReceiverNative) dans
- * une OH_CaptureSession. Chaque image arrive sur un thread du système ; elle est copiée en NV12 serré et rendue
- * aussitôt.
+ *          Chaîne : OH_CameraManager -> entrée (la caméra) + sortie de vue (la surface du récepteur OH_ImageReceiverNative) dans
+ *          une OH_CaptureSession. Chaque image arrive sur un thread du système ; elle est copiée en NV12 serré et rendue
+ *          aussitôt.
  *
- * Rien n'est deviné :
- *   - l'ordre des couleurs (NV12 ou NV21) et le pas des lignes se lisent sur le tampon (OH_NativeBuffer_GetConfig) ;
- *   - l'inclinaison du capteur vient de OH_CameraDevice_GetCameraOrientation.
- * Version 12 de l'API seulement : le rappel « avec donnée » du récepteur (OnImageArrive) est plus récent, et un symbole
- * absent empêcherait TOUTE l'application de se charger. Le rappel d'origine ne dit pas à qui il parle : l'instance
- * ouverte est donc gardée dans sActive (une seule caméra ouverte à la fois, comme sur tout téléphone).
+ *          Rien n'est deviné :
+ *            - l'ordre des couleurs (NV12 ou NV21) et le pas des lignes se lisent sur le tampon (OH_NativeBuffer_GetConfig) ;
+ *            - l'inclinaison du capteur vient de OH_CameraDevice_GetCameraOrientation.
+ *          Version 12 de l'API seulement : le rappel « avec donnée » du récepteur (OnImageArrive) est plus récent, et un symbole
+ *          absent empêcherait TOUTE l'application de se charger. Le rappel d'origine ne dit pas à qui il parle : l'instance
+ *          ouverte est donc gardée dans sActive (une seule caméra ouverte à la fois, comme sur tout téléphone).
  *
- * Bibliothèques : ohcamera, ohimage, image_receiver, native_buffer, ace_napi.z.
- * Permission (ohos.permission.CAMERA) et rotation de l'écran : par ArkTS (NkHarmonyPhotoBridge). Pas de vidéo.
+ *          Bibliothèques : ohcamera, ohimage, image_receiver, native_buffer, ace_napi.z.
+ *          Permission (ohos.permission.CAMERA) et rotation de l'écran : par ArkTS (NkHarmonyPhotoBridge). Pas de vidéo.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

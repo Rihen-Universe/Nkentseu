@@ -1,14 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkShape.cpp — Implementation du Draw partage : fan-triangulation + outline.
-//
-// Pattern : on compose states.transform avec notre GetTransform() (transformable
-// herite), on triangule la liste de points en fan (convex only), puis on
-// submit en NK_PrimitiveType_Triangles via target.Draw(raw vertices). Outline en ruban de
-// NK_PrimitiveType_Triangles (plus bas).
-// =============================================================================
+/**
+ * @file NkShape.cpp
+ * @brief Implementation du Draw partage : fan-triangulation + outline.
+ * @details Pattern : on compose states.transform avec notre GetTransform() (transformable
+ *          herite), on triangule la liste de points en fan (convex only), puis on
+ *          submit en NK_PrimitiveType_Triangles via target.Draw(raw vertices). Outline en ruban de
+ *          NK_PrimitiveType_Triangles (plus bas).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCanvas/Renderer/Shapes/NkShape.h"
 #include "NKCanvas/Renderer/Targets/NkRenderTarget.h"

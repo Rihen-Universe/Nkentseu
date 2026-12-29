@@ -1,13 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkPlanSurfaces.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les murs déduits des pièces et les surfaces nettes, tout en entiers : coordonnées doublées (la
- * demi-épaisseur tombe juste), aires en quarts (1 quart = 0,25 unité², soit 0,25e-8 m²).
+ *        demi-épaisseur tombe juste), aires en quarts (1 quart = 0,25 unité², soit 0,25e-8 m²).
  * @note La loi de déduction des murs, pas à pas : Docs/reference/fr/NKPlan/NkPlanSurfaces.md
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKPLAN_NKPLANSURFACES_H__

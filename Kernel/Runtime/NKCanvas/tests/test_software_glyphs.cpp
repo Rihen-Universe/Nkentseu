@@ -1,54 +1,53 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_software_glyphs.cpp — chaque glyphe rendu par le VRAI dorsal LOGICIEL de NKCanvas (NkSoftwareContext +
-// NkSoftwareRenderer2D derriere une NkRenderWindow, la chaine NkGuiCanvasBackend::Submit des applications), compare
-// a une reference qui ne passe PAS par ce code : l'atlas de la police (le contour rasterise par NKFont), lu au
-// centre de chaque pixel par quelques lignes ecrites ici.
-//
-// ORIGINE (23/12/2026, sur les captures de TAIM `--backend=software`) : « le d se dessine comme un c »
-// (« coublons », « cois-je »). La meme vue au DX11 materiel dessine le « d » juste : l'atlas est le meme, la faute
-// est entre le lot et le pixel du dorsal logiciel.
-//
-// LA REFERENCE. La couverture de chaque pixel par le glyphe : la moyenne des texels de l'atlas sous toute l'empreinte
-// du pixel (coupee par le quad), chaque texel pese par la surface qu'il y occupe ; blanc sur noir.
-//
-// PREMIERE VERSION (11 h 20), ABANDONNEE : la reference etait le texel sous le centre du pixel, et le critere
-// « |rendu - reference| <= 2 niveaux, encre perdue <= 1 % » a 12, 13, 14 et 16 px. Mesure : 62 glyphes faux, le « d »
-// JAMAIS : c'est la loi du dorsal elle-meme (elle perd la hampe des deux cotes) ; et des ecarts de 150 niveaux sans
-// encre perdue, ou un centre tombe pile entre deux texels (l'arrondi choisit l'un ou l'autre). Elle ne jugeait rien.
-//
-// PRE-ENREGISTREMENT (criteres ecrits avant la mesure, 23/12 vers 11 h 30) :
-//   (g1) pour chaque glyphe de a-z, A-Z, 0-9 et des 36 lettres accentuees du francais (a e i o u y c, oe, ae, en
-//        minuscule et en capitale), de 11 a 20 px par demi-pixel (19 tailles), sur toute sa case : l'encre rendue est
-//        a 6 % au plus de celle de la reference ;
-//   (g2) AUCUN TRAIT PERDU : le plus grand manque d'une colonne (somme sur la colonne de max(0, reference - rendu))
-//        vaut au plus 0,40 fois la colonne la plus encree de la reference ; de meme par ligne. Une hampe perdue (le
-//        « d » de TAIM) manque toute sa colonne ;
-//   (g3) le banc NOMME chaque glyphe faux (caractere, U+, taille, ecart d'encre, colonne et ligne perdues), et dessine
-//        le « d » en caracteres (reference | rendu) a chaque taille.
-//
-// (g1) REVU APRES LA MESURE (23/12, 11 h 40), et dit ici. Les deux correctifs poses (lecture bilineaire, quad de
-// largeur entiere), (g2) passe partout (pire trait perdu 0,27 contre 1,00 avant) et le « d » est juste a toutes les
-// tailles ; mais 261 glyphes sortaient de (g1), de -18 % a +18 %, et tous les glyphes etroits (i, l, I, 1, r). Ce n'est
-// pas un defaut du dorsal : un echantillonnage AU POINT (bilineaire, celui du GPU) d'un atlas a 1,85 texel par pixel
-// fait varier l'encre d'un trait fin selon sa phase (deux echantillons sur un fut de deux texels, ou un seul), la
-// reference a boite l'etale. Aucun dorsal a echantillonnage au point ne tient 6 % glyphe par glyphe. (g1) devient :
-//   (g1) le BIAIS d'une taille : la moyenne, sur ses 98 glyphes, de l'ecart d'encre signe (rendu - reference) /
-//        reference reste dans +-3 %. Une perte systematique (une demi-colonne jetee a chaque glyphe) le fait sortir ;
-//        la phase, elle, se compense d'un glyphe a l'autre. L'ecart d'encre glyphe par glyphe reste IMPRIME (le pire de
-//        chaque taille), il ne juge plus. Le critere qui voit le « d », c'est (g2), inchange.
-// (g1) REVU UNE SECONDE FOIS (23/12, 11 h 50) : IL NE JUGE PLUS, IL EST IMPRIME. Mesure : biais de +0,8 % a +4,0 %
-// selon la taille, TOUJOURS positif, plus fort aux petites tailles (+4,0 % a 11 px). Cause : la derniere colonne du
-// quad (le demi-pixel rendu au correctif) est lue au centre du dernier texel, a sa valeur pleine, la ou la boite n'en
-// prend que la moitie ; le DX11 fait la meme chose (capture TAIM : colonne 376 = 110, la valeur du dernier texel).
-// Une borne posee apres deux mesures ne refuterait plus rien. Le verdict du banc est (g2), pre-enregistre, inchange :
-// pire trait perdu 1,00 avant (le « d » a 13 tailles), 0,27 apres ; ses contre-epreuves : NK_SW_MUTATION=texel-proche
-// (0,52, 15 glyphes) et NK_FONT_MUTATION=quad-demi (le quad d'avant).
-// La fenetre est INVISIBLE et ne s'active pas (visible = false, noActivate, comme NKWindow/tests/test_ime_win32.cpp) ;
-// le dorsal est le LOGICIEL : aucune carte graphique.
-// =============================================================================
+/**
+ * @file test_software_glyphs.cpp
+ * @brief chaque glyphe rendu par le VRAI dorsal LOGICIEL de NKCanvas (NkSoftwareContext +
+ *        NkSoftwareRenderer2D derriere une NkRenderWindow, la chaine NkGuiCanvasBackend::Submit des applications), compare
+ *        a une reference qui ne passe PAS par ce code : l'atlas de la police (le contour rasterise par NKFont), lu au
+ *        centre de chaque pixel par quelques lignes ecrites ici.
+ * @details ORIGINE (23/12/2026, sur les captures de TAIM `--backend=software`) : « le d se dessine comme un c »
+ *          (« coublons », « cois-je »). La meme vue au DX11 materiel dessine le « d » juste : l'atlas est le meme, la faute
+ *          est entre le lot et le pixel du dorsal logiciel.
+ *
+ *          LA REFERENCE. La couverture de chaque pixel par le glyphe : la moyenne des texels de l'atlas sous toute l'empreinte
+ *          du pixel (coupee par le quad), chaque texel pese par la surface qu'il y occupe ; blanc sur noir.
+ *
+ *          PREMIERE VERSION (11 h 20), ABANDONNEE : la reference etait le texel sous le centre du pixel, et le critere
+ *          « |rendu - reference| <= 2 niveaux, encre perdue <= 1 % » a 12, 13, 14 et 16 px. Mesure : 62 glyphes faux, le « d »
+ *          JAMAIS : c'est la loi du dorsal elle-meme (elle perd la hampe des deux cotes) ; et des ecarts de 150 niveaux sans
+ *          encre perdue, ou un centre tombe pile entre deux texels (l'arrondi choisit l'un ou l'autre). Elle ne jugeait rien.
+ *
+ *          PRE-ENREGISTREMENT (criteres ecrits avant la mesure, 23/12 vers 11 h 30) :
+ *            (g1) pour chaque glyphe de a-z, A-Z, 0-9 et des 36 lettres accentuees du francais (a e i o u y c, oe, ae, en
+ *                 minuscule et en capitale), de 11 a 20 px par demi-pixel (19 tailles), sur toute sa case : l'encre rendue est
+ *                 a 6 % au plus de celle de la reference ;
+ *            (g2) AUCUN TRAIT PERDU : le plus grand manque d'une colonne (somme sur la colonne de max(0, reference - rendu))
+ *                 vaut au plus 0,40 fois la colonne la plus encree de la reference ; de meme par ligne. Une hampe perdue (le
+ *                 « d » de TAIM) manque toute sa colonne ;
+ *            (g3) le banc NOMME chaque glyphe faux (caractere, U+, taille, ecart d'encre, colonne et ligne perdues), et dessine
+ *                 le « d » en caracteres (reference | rendu) a chaque taille.
+ *
+ *          (g1) REVU APRES LA MESURE (23/12, 11 h 40), et dit ici. Les deux correctifs poses (lecture bilineaire, quad de
+ *          largeur entiere), (g2) passe partout (pire trait perdu 0,27 contre 1,00 avant) et le « d » est juste a toutes les
+ *          tailles ; mais 261 glyphes sortaient de (g1), de -18 % a +18 %, et tous les glyphes etroits (i, l, I, 1, r). Ce n'est
+ *          pas un defaut du dorsal : un echantillonnage AU POINT (bilineaire, celui du GPU) d'un atlas a 1,85 texel par pixel
+ *          fait varier l'encre d'un trait fin selon sa phase (deux echantillons sur un fut de deux texels, ou un seul), la
+ *          reference a boite l'etale. Aucun dorsal a echantillonnage au point ne tient 6 % glyphe par glyphe. (g1) devient :
+ *            (g1) le BIAIS d'une taille : la moyenne, sur ses 98 glyphes, de l'ecart d'encre signe (rendu - reference) /
+ *                 reference reste dans +-3 %. Une perte systematique (une demi-colonne jetee a chaque glyphe) le fait sortir ;
+ *                 la phase, elle, se compense d'un glyphe a l'autre. L'ecart d'encre glyphe par glyphe reste IMPRIME (le pire de
+ *                 chaque taille), il ne juge plus. Le critere qui voit le « d », c'est (g2), inchange.
+ *          (g1) REVU UNE SECONDE FOIS (23/12, 11 h 50) : IL NE JUGE PLUS, IL EST IMPRIME. Mesure : biais de +0,8 % a +4,0 %
+ *          selon la taille, TOUJOURS positif, plus fort aux petites tailles (+4,0 % a 11 px). Cause : la derniere colonne du
+ *          quad (le demi-pixel rendu au correctif) est lue au centre du dernier texel, a sa valeur pleine, la ou la boite n'en
+ *          prend que la moitie ; le DX11 fait la meme chose (capture TAIM : colonne 376 = 110, la valeur du dernier texel).
+ *          Une borne posee apres deux mesures ne refuterait plus rien. Le verdict du banc est (g2), pre-enregistre, inchange :
+ *          pire trait perdu 1,00 avant (le « d » a 13 tailles), 0,27 apres ; ses contre-epreuves : NK_SW_MUTATION=texel-proche
+ *          (0,52, 15 glyphes) et NK_FONT_MUTATION=quad-demi (le quad d'avant).
+ *          La fenetre est INVISIBLE et ne s'active pas (visible = false, noActivate, comme NKWindow/tests/test_ime_win32.cpp) ;
+ *          le dorsal est le LOGICIEL : aucune carte graphique.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

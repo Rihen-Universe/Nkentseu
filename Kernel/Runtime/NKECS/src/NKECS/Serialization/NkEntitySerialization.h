@@ -1,67 +1,49 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkEntitySerialization.h
-// =============================================================================
-// Description :
-//   La sérialisation des entités et du monde dans une archive, références
-//   d'entités comprises.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
 /**
  * @file NkEntitySerialization.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La sérialisation des entités et du monde dans une archive, références d'entités comprises (écrites en
  *        identifiants locaux au fichier, recousues au chargement).
+ * @details MODULE : NKECS (Runtime)
+ *
+ *          DESCRIPTION (finition Phase 4/5 du chantier NKReflection) :
+ *            Sérialisation au NIVEAU ENTITÉ et NIVEAU MONDE. Au-dessus de la
+ *            sérialisation par composant (NkJsonSerialization.h + pont P4), ce fichier
+ *            sait :
+ *              - SerializeEntity   : parcourir le masque de composants d'une entité,
+ *                                    écrire chaque composant réfléchi dans un sous-archive
+ *                                    nommé par le nom du composant.
+ *              - DeserializeEntity : recréer les composants d'une entité depuis un archive
+ *                                    (retrouve le ComponentId par nom, ajoute le composant
+ *                                    type-erased, appelle le hook deserialize).
+ *              - SerializeWorld / DeserializeWorld : toutes les entités vivantes,
+ *                                    base d'une sauvegarde de scène (.nkscene).
+ *
+ *            PRINCIPE DE PARCOURS DU MASQUE
+ *
+ *            Une entité réside dans un archétype (signature = NkComponentMask). On obtient
+ *            son NkEntityRecord (archetypeId, row) via NkWorld::EntityIndex().GetRecord,
+ *            l'archétype via NkWorld::Graph().Get(archetypeId), puis on itère les bits
+ *            actifs du masque de l'archétype via NkComponentMask::ForEach(fn). Pour chaque
+ *            ComponentId présent : on récupère le ComponentMeta (NkTypeRegistry), le
+ *            pointeur brut du composant (archetype->GetPool(cid)->At(row)) et son hook
+ *            serialize (branché par NkRegisterComponentReflection<T>()).
+ *
+ *            AJOUT TYPE-ERASED D'UN COMPOSANT (désérialisation)
+ *
+ *            NkWorld::Add<T> est template. Pour ajouter un composant connu seulement par
+ *            son ComponentId (lu dans l'archive), on réplique la mécanique d'archétype
+ *            sans T : transition d'archétype (Graph().AddComponent), migration des pools
+ *            existantes (NkArchetype::MigrateFrom) et construction par défaut du nouveau
+ *            composant (NkComponentPool::PushDefault via MigrateFrom). C'est exactement ce
+ *            que fait AddImpl, mais piloté par cid. Le ComponentMeta du type DOIT déjà
+ *            exister (le type a été enregistré au moins une fois — garanti par l'appel à
+ *            NkRegisterComponentReflection<T>() côté contenu, et indispensable pour
+ *            construire l'archétype). On documente cette précondition.
+ *
+ *            Zero-STL : NkArchive / NkString / NKMemory uniquement.
  * @ingroup ECSReflection
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// FICHIER: NKECS/Serialization/NkEntitySerialization.h
-// MODULE : NKECS (Runtime)
-// =============================================================================
-// DESCRIPTION (finition Phase 4/5 du chantier NKReflection) :
-//   Sérialisation au NIVEAU ENTITÉ et NIVEAU MONDE. Au-dessus de la
-//   sérialisation par composant (NkJsonSerialization.h + pont P4), ce fichier
-//   sait :
-//     - SerializeEntity   : parcourir le masque de composants d'une entité,
-//                           écrire chaque composant réfléchi dans un sous-archive
-//                           nommé par le nom du composant.
-//     - DeserializeEntity : recréer les composants d'une entité depuis un archive
-//                           (retrouve le ComponentId par nom, ajoute le composant
-//                           type-erased, appelle le hook deserialize).
-//     - SerializeWorld / DeserializeWorld : toutes les entités vivantes,
-//                           base d'une sauvegarde de scène (.nkscene).
-//
-//   PRINCIPE DE PARCOURS DU MASQUE
-//   ------------------------------
-//   Une entité réside dans un archétype (signature = NkComponentMask). On obtient
-//   son NkEntityRecord (archetypeId, row) via NkWorld::EntityIndex().GetRecord,
-//   l'archétype via NkWorld::Graph().Get(archetypeId), puis on itère les bits
-//   actifs du masque de l'archétype via NkComponentMask::ForEach(fn). Pour chaque
-//   ComponentId présent : on récupère le ComponentMeta (NkTypeRegistry), le
-//   pointeur brut du composant (archetype->GetPool(cid)->At(row)) et son hook
-//   serialize (branché par NkRegisterComponentReflection<T>()).
-//
-//   AJOUT TYPE-ERASED D'UN COMPOSANT (désérialisation)
-//   --------------------------------------------------
-//   NkWorld::Add<T> est template. Pour ajouter un composant connu seulement par
-//   son ComponentId (lu dans l'archive), on réplique la mécanique d'archétype
-//   sans T : transition d'archétype (Graph().AddComponent), migration des pools
-//   existantes (NkArchetype::MigrateFrom) et construction par défaut du nouveau
-//   composant (NkComponentPool::PushDefault via MigrateFrom). C'est exactement ce
-//   que fait AddImpl, mais piloté par cid. Le ComponentMeta du type DOIT déjà
-//   exister (le type a été enregistré au moins une fois — garanti par l'appel à
-//   NkRegisterComponentReflection<T>() côté contenu, et indispensable pour
-//   construire l'archétype). On documente cette précondition.
-//
-//   Zero-STL : NkArchive / NkString / NKMemory uniquement.
-//
-//   Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — 2026-06-25 — Proprietary, free to use and modify.
-// =============================================================================
 
 #pragma once
 
@@ -971,8 +953,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKECS_SERIALIZATION_NKENTITYSERIALIZATION_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

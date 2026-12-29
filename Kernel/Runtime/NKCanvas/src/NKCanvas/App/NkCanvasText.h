@@ -1,51 +1,46 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkCanvasText.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Écrire du texte NKGui par le haut de la ligne et non par sa ligne de base : largeur, hauteur de ligne, texte
  *        posé, centré, à droite ou dans une boîte.
+ * @details A QUOI SERT CE FICHIER
+ *            `NkGuiDrawList::AddText` ne sait ecrire qu'a la LIGNE DE BASE : ni centrer,
+ *            ni caler a droite, ni tronquer proprement, ni mesurer une hauteur de ligne.
+ *            C'est ce manque — et lui seul — qui fait que chaque application reecrit les
+ *            memes quinze lignes.
+ *
+ *          ⚠️ POURQUOI DES FONCTIONS LIBRES, ET PAS DES METHODES
+ *            Elles ont d'abord ete ecrites en METHODES PROTEGEES de NkCanvasGuiApp. Le
+ *            resultat s'est mesure tout seul : les trois jeux de plateau dessinent depuis
+ *            des fonctions libres (leur fichier d'ecran ne connait pas la classe de
+ *            l'application), donc aucun des trois n'a pu s'en servir — et les trois les
+ *            ont RE-ECRITES. Une aide rangee dans une classe n'est disponible que pour
+ *            ce qui herite de cette classe ; c'est une portee, pas un detail de style.
+ *
+ *            Compte au 2026-09-01 : SIX copies dans le depot (MouDraw.h, Nkoung,
+ *            NkGemHud.cpp, puis NkDames, NkEchecs, NkLudo). Les trois dernieres sont de
+ *            moi, et elles datent du jour ou j'ai range les aides au mauvais endroit.
+ *
+ *          ⚠️ AUCUN .cpp — VOIR NkCanvasGuiApp.h
+ *            Un `.cpp` dans un module cree une dependance dure pour TOUS ses dependants.
+ *            Ce fichier n'en a pas, et ne doit pas en avoir.
+ *
+ *          📌 SA PLACE DEFINITIVE RESTE NKGUI, pas NKCanvas : une application qui utilise
+ *            NKGui SANS NKCanvas (NKCode, NKCraft) ne les voit toujours pas. Le jour
+ *            ou quelqu'un ouvre NKGui pour autre chose, ce fichier y descend sous le nom
+ *            NkGuiDrawText.h et celui-ci le re-exporte. Tant que ce n'est pas fait, il
+ *            evite au moins que le compte monte.
+ *
+ *          LA CONVENTION QUI COMPTE
+ *            `topY` est le HAUT du texte, pas sa ligne de base. C'est la difference qui
+ *            oblige a ajouter Ascent(), et c'est exactement ce que les six copies
+ *            corrigeaient chacune de leur cote.
+ *            Toutes ces fonctions tolerent une police nulle : une application sans police
+ *            doit rester dessinable, pas planter.
  * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkCanvasText.h — ecrire du texte AILLEURS QU'A LA LIGNE DE BASE
-//
-// A QUOI SERT CE FICHIER
-//   `NkGuiDrawList::AddText` ne sait ecrire qu'a la LIGNE DE BASE : ni centrer,
-//   ni caler a droite, ni tronquer proprement, ni mesurer une hauteur de ligne.
-//   C'est ce manque — et lui seul — qui fait que chaque application reecrit les
-//   memes quinze lignes.
-//
-// ⚠️ POURQUOI DES FONCTIONS LIBRES, ET PAS DES METHODES
-//   Elles ont d'abord ete ecrites en METHODES PROTEGEES de NkCanvasGuiApp. Le
-//   resultat s'est mesure tout seul : les trois jeux de plateau dessinent depuis
-//   des fonctions libres (leur fichier d'ecran ne connait pas la classe de
-//   l'application), donc aucun des trois n'a pu s'en servir — et les trois les
-//   ont RE-ECRITES. Une aide rangee dans une classe n'est disponible que pour
-//   ce qui herite de cette classe ; c'est une portee, pas un detail de style.
-//
-//   Compte au 2026-09-01 : SIX copies dans le depot (MouDraw.h, Nkoung,
-//   NkGemHud.cpp, puis NkDames, NkEchecs, NkLudo). Les trois dernieres sont de
-//   moi, et elles datent du jour ou j'ai range les aides au mauvais endroit.
-//
-// ⚠️ AUCUN .cpp — VOIR NkCanvasGuiApp.h
-//   Un `.cpp` dans un module cree une dependance dure pour TOUS ses dependants.
-//   Ce fichier n'en a pas, et ne doit pas en avoir.
-//
-// 📌 SA PLACE DEFINITIVE RESTE NKGUI, pas NKCanvas : une application qui utilise
-//   NKGui SANS NKCanvas (NKCode, NKCraft) ne les voit toujours pas. Le jour
-//   ou quelqu'un ouvre NKGui pour autre chose, ce fichier y descend sous le nom
-//   NkGuiDrawText.h et celui-ci le re-exporte. Tant que ce n'est pas fait, il
-//   evite au moins que le compte monte.
-//
-// LA CONVENTION QUI COMPTE
-//   `topY` est le HAUT du texte, pas sa ligne de base. C'est la difference qui
-//   oblige a ajouter Ascent(), et c'est exactement ce que les six copies
-//   corrigeaient chacune de leur cote.
-//   Toutes ces fonctions tolerent une police nulle : une application sans police
-//   doit rester dessinable, pas planter.
-// =============================================================================
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKCANVASTEXT_H__

@@ -1,62 +1,53 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFontRasterizer.cpp
-// =============================================================================
-// Description :
-//   Rastériseur scanline pour contours de glyphes.
-//   Implémente un algorithme de remplissage par scanline avec deux
-//   buffers flottants (contribution locale et déversement "fill").
-//   Aucune dépendance externe — utilise les types nkft_.
-//
-// ─────────────────────────────────────────────────────────────────────────────
-// ALGORITHME DE RASTÉRISATION PAR SCANLINE — VERSION À DEUX BUFFERS
-// ─────────────────────────────────────────────────────────────────────────────
-//
-// Le rastériseur utilise DEUX buffers flottants par scanline :
-//
-//   scanline[W]   : contribution "locale" de l'arête dans chaque pixel
-//                   (aire du trapèze dans ce pixel, signée)
-//
-//   scanline2[W+1]: contribution "fill" = déversement vers la droite
-//                   (hauteur de l'arête au-dessus de ce pixel)
-//
-// Intégration finale :
-//   float sum = 0;
-//   for (i = 0; i < W; ++i) {
-//       sum += scanline2[i];          // accumule le déversement "fill"
-//       k = scanline[i] + sum;        // local + tout ce qui est à gauche
-//       k = fabs(k) * 255 + 0.5f;
-//       m = (int) k;
-//       if (m > 255) m = 255;
-//       result[i] = (unsigned char) m;
-//   }
-//
-// L'arête active stocke :
-//   fx  = position X au DÉBUT (top) de la scanline courante (à y+0.0)
-//   fdx = delta X par scanline complète
-//   fdy = 1/fdx si fdx != 0, sinon 0
-//   sy  = y0 de l'arête (start)
-//   ey  = y1 de l'arête (end)
-//
-// Avance en fin de scanline :
-//   z->fx += z->fdx;   (fx passe de y → y+1, prêt pour la prochaine scanline)
-//
-// Contribution d'une arête à une scanline :
-//   La fonction NkFillActiveEdgesNew() calcule exactement quels pixels
-//   sont touchés par le trapèze formé par l'arête entre y_top et y_bottom.
-//   Elle écrit dans scanline[x] la contribution "locale" et dans
-//   scanline2[x+1] le déversement "fill" (tout ce qui est à droite).
-//
-// PROPRIÉTÉ CLÉ :
-//   sum(scanline[0..W-1] + scanline_fill déversement) = 0 pour un contour fermé.
-//   Cela garantit que l'accumulateur revient à 0 → aucun artefact dans les zones vides.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkFontRasterizer.cpp
+ * @brief Rastériseur scanline pour contours de glyphes.
+ * @details Implémente un algorithme de remplissage par scanline avec deux
+ *            buffers flottants (contribution locale et déversement "fill").
+ *            Aucune dépendance externe — utilise les types nkft_.
+ *
+ *          ALGORITHME DE RASTÉRISATION PAR SCANLINE — VERSION À DEUX BUFFERS
+ *
+ *          Le rastériseur utilise DEUX buffers flottants par scanline :
+ *
+ *            scanline[W]   : contribution "locale" de l'arête dans chaque pixel
+ *                            (aire du trapèze dans ce pixel, signée)
+ *
+ *            scanline2[W+1]: contribution "fill" = déversement vers la droite
+ *                            (hauteur de l'arête au-dessus de ce pixel)
+ *
+ *          Intégration finale :
+ *            float sum = 0;
+ *            for (i = 0; i < W; ++i) {
+ *                sum += scanline2[i];          // accumule le déversement "fill"
+ *                k = scanline[i] + sum;        // local + tout ce qui est à gauche
+ *                k = fabs(k) * 255 + 0.5f;
+ *                m = (int) k;
+ *                if (m > 255) m = 255;
+ *                result[i] = (unsigned char) m;
+ *            }
+ *
+ *          L'arête active stocke :
+ *            fx  = position X au DÉBUT (top) de la scanline courante (à y+0.0)
+ *            fdx = delta X par scanline complète
+ *            fdy = 1/fdx si fdx != 0, sinon 0
+ *            sy  = y0 de l'arête (start)
+ *            ey  = y1 de l'arête (end)
+ *
+ *          Avance en fin de scanline :
+ *            z->fx += z->fdx;   (fx passe de y → y+1, prêt pour la prochaine scanline)
+ *
+ *          Contribution d'une arête à une scanline :
+ *            La fonction NkFillActiveEdgesNew() calcule exactement quels pixels
+ *            sont touchés par le trapèze formé par l'arête entre y_top et y_bottom.
+ *            Elle écrit dans scanline[x] la contribution "locale" et dans
+ *            scanline2[x+1] le déversement "fill" (tout ce qui est à droite).
+ *
+ *          PROPRIÉTÉ CLÉ :
+ *            sum(scanline[0..W-1] + scanline_fill déversement) = 0 pour un contour fermé.
+ *            Cela garantit que l'accumulateur revient à 0 → aucun artefact dans les zones vides.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkFontParser.h"
 #include "NkFontLock.h"

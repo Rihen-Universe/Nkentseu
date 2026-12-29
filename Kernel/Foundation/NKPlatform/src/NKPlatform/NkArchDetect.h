@@ -1,21 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkArchDetect.h
-// =============================================================================
-// Description :
-//   Détection d'architecture CPU et définition des macros associées.
-//
-// Caractéristiques :
-//  - Détection automatique de l'architecture CPU (x86, ARM, RISC-V, etc.)
-//  - Définition des macros de bitness (32/64-bit), d'endianness et d'alignement
-//  - Détection des extensions CPU (SIMD : SSE, AVX, NEON, Altivec, etc.)
-//  - Fournit des macros conditionnelles pour l'exécution sélective de code
-//  - Aucune dépendance externe — se base uniquement sur les macros du préprocesseur
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkArchDetect.h
+ * @brief Détection d'architecture CPU et définition des macros associées.
+ * @details Caractéristiques :
+ *          - Détection automatique de l'architecture CPU (x86, ARM, RISC-V, etc.)
+ *          - Définition des macros de bitness (32/64-bit), d'endianness et d'alignement
+ *          - Détection des extensions CPU (SIMD : SSE, AVX, NEON, Altivec, etc.)
+ *          - Fournit des macros conditionnelles pour l'exécution sélective de code
+ *          - Aucune dépendance externe — se base uniquement sur les macros du préprocesseur
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -1533,8 +1527,3 @@
 // =============================================================================
 // Exemples : les exemples COMPILÉS et exécutés sont dans Docs/exemples/Foundation/NKPlatform/. Ceux qui étaient
 // ici en commentaire sont gardés tels quels dans Docs/archives/NKPlatform/exemples_des_entetes.md (à convertir).
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

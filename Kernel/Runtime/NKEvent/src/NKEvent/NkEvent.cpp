@@ -1,27 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkEvent.cpp
+ * @brief Implémentation des classes et utilitaires du système d'événements Nkentseu.
+ * @details Contenu :
+ *            - NkEventCategory::ToString / FromString : sérialisation des catégories
+ *            - NkEventType::ToString / FromString : sérialisation des types d'événements
+ *            - NkEvent : implémentation des méthodes de base (constructeurs, RTTI, ToString)
+ *
+ *          Design :
+ *            - Séparation claire entre logique de sérialisation et logique métier
+ *            - Utilisation de NkFormat et NkChrono pour cohérence avec le reste du projet
+ *            - Fonctions ToString optimisées pour le débogage sans allocation excessive
+ *            - Implémentations virtuelles par défaut pour NkEvent (pattern Template Method)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "pch.h"
 #include "NKCore/Text/NkSnprintf.h"
-// =============================================================================
-// NKEvent/NkEvent.cpp
-// Implémentation des classes et utilitaires du système d'événements Nkentseu.
-//
-// Contenu :
-//   - NkEventCategory::ToString / FromString : sérialisation des catégories
-//   - NkEventType::ToString / FromString : sérialisation des types d'événements
-//   - NkEvent : implémentation des méthodes de base (constructeurs, RTTI, ToString)
-//
-// Design :
-//   - Séparation claire entre logique de sérialisation et logique métier
-//   - Utilisation de NkFormat et NkChrono pour cohérence avec le reste du projet
-//   - Fonctions ToString optimisées pour le débogage sans allocation excessive
-//   - Implémentations virtuelles par défaut pour NkEvent (pattern Template Method)
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
 
 #include "NKEvent/NkEvent.h"
 #include "NKEvent/NkEventApi.h"
@@ -915,8 +910,3 @@ namespace nkentseu {
 	   - Pour du logging haute fréquence, envisager un buffer pré-alloué ou logging asynchrone
 	   - Clone() retourne un pointeur brut : toujours envelopper dans std::unique_ptr en appelant
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

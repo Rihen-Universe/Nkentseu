@@ -1,17 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGpuPolicy.h
+ * @brief Le choix de la carte graphique, partagé par les backends.
+ * @details Cross-platform GPU selection policy utilities
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKGPUPOLICY_H__
 #define __NKENTSEU_NKCANVAS_NKGPUPOLICY_H__
-/**
- * @file NkGpuPolicy.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le choix de la carte graphique, partagé par les backends.
- * @ingroup CanvasModule
- */
-// NkGpuPolicy.h - Cross-platform GPU selection policy utilities
 #include "NkContextDesc.h"
 
 namespace nkentseu {

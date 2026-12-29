@@ -1,23 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKEvent/NkWindowId.h
-// Identifiant unique de fenêtre — définition centralisée pour éviter la duplication.
-//
-// Design :
-//   - Alias de type NkWindowId basé sur uint64 pour identification unique
-//   - Constante NK_INVALID_WINDOW_ID pour représenter l'absence de fenêtre valide
-//   - Inclusion minimale : dépend uniquement de NKMath/NKMath.h pour les types de base
-//
-// Usage :
-//   NkWindowId id = window.GetId();
-//   if (id != NK_INVALID_WINDOW_ID) { /* fenêtre valide */ }
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkWindowId.h
+ * @brief Identifiant unique de fenêtre — définition centralisée pour éviter la duplication.
+ * @details Design :
+ *            - Alias de type NkWindowId basé sur uint64 pour identification unique
+ *            - Constante NK_INVALID_WINDOW_ID pour représenter l'absence de fenêtre valide
+ *            - Inclusion minimale : dépend uniquement de NKMath/NKMath.h pour les types de base
+ *
+ *          Usage :
+ *            NkWindowId id = window.GetId();
+ *            if (id != NK_INVALID_WINDOW_ID) { ... } (fenêtre valide)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -189,8 +183,3 @@ namespace nkentseu {
 	   - uint64 est portable et sérialisable directement (big-endian/little-endian à gérer si nécessaire)
 	   - Pour la transmission réseau, convertir en big-endian si le protocole l'exige
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,27 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkAudioApi.h
-// =============================================================================
-// Description :
-//   Gestion de la visibilité des symboles et de l'API publique du module NKAudio.
-//
-// Design :
-//  - Réutilisation DIRECTE des macros de NKPlatform (ZÉRO duplication)
-//  - Macros spécifiques NKAudio uniquement pour la configuration de build NKAudio
-//  - Indépendance totale des modes de build : NKAudio et NKPlatform peuvent
-//    avoir des configurations différentes (static vs shared)
-//  - Compatibilité multiplateforme et multi-compilateur via NKPlatform
-//    (Windows / Linux / macOS / iOS / Android / Web / UWP / Xbox)
-//  - Aucune redéfinition de deprecated, alignement, pragma, etc.
-//
-// Date : 2024-2026
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkAudioApi.h
+ * @brief Gestion de la visibilité des symboles et de l'API publique du module NKAudio.
+ * @details Design :
+ *          - Réutilisation DIRECTE des macros de NKPlatform (ZÉRO duplication)
+ *          - Macros spécifiques NKAudio uniquement pour la configuration de build NKAudio
+ *          - Indépendance totale des modes de build : NKAudio et NKPlatform peuvent
+ *            avoir des configurations différentes (static vs shared)
+ *          - Compatibilité multiplateforme et multi-compilateur via NKPlatform
+ *            (Windows / Linux / macOS / iOS / Android / Web / UWP / Xbox)
+ *          - Aucune redéfinition de deprecated, alignement, pragma, etc.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -186,8 +176,3 @@
 #endif
 
 #endif // NKENTSEU_AUDIO_NKAUDIOAPI_H
-
-// =============================================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-// Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-// =============================================================================

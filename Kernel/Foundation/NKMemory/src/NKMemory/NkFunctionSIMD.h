@@ -1,21 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFunctionSIMD.h
-// =============================================================================
-// Description :
-//   Opérations mémoire ultra-optimisées via instructions SIMD.
-//
-// Caractéristiques :
-//  - Séparation déclarations (.h) / implémentations (.cpp)
-//  - Détection automatique du meilleur backend SIMD via NKPlatform/NkArchDetect.h
-//  - Fallback portable garanti si SIMD non disponible
-//  - API compatible avec NkFunction.h pour substitution transparente
-//  - Overhead nul en release si non utilisé via macros conditionnelles
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkFunctionSIMD.h
+ * @brief Opérations mémoire ultra-optimisées via instructions SIMD.
+ * @details Caractéristiques :
+ *          - Séparation déclarations (.h) / implémentations (.cpp)
+ *          - Détection automatique du meilleur backend SIMD via NKPlatform/NkArchDetect.h
+ *          - Fallback portable garanti si SIMD non disponible
+ *          - API compatible avec NkFunction.h pour substitution transparente
+ *          - Overhead nul en release si non utilisé via macros conditionnelles
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -334,8 +328,3 @@ namespace nkentseu {
 	✗ Code size critique : préférer versions scalaires en release
 	✗ Portabilité maximale : tester fallback scalar en CI
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

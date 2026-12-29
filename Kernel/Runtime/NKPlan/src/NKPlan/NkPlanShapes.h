@@ -1,13 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkPlanShapes.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La géométrie des formes (salles rondes et polygonales, murs en arc, colonnes, coupoles, toits en pente,
- * escaliers tournants) et la volée des escaliers droits : une forme a un seul contour, partout.
+ *        escaliers tournants) et la volée des escaliers droits : une forme a un seul contour, partout.
  * @note Les unités, l'arrondi des contours courbes et le découpage des arcs : Docs/reference/fr/NKPlan/NkPlanShapes.md
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKPLAN_NKPLANSHAPES_H__

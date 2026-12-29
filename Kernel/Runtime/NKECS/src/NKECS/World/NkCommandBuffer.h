@@ -1,28 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// NKECS/World/NkCommandBuffer.h (27/11/2026, ecs-std-6) : le tampon de commandes PROTÉGÉ ENTRE FILS.
-//
-// Des systèmes PARALLÈLES (NkSystemDesc::runInParallel, le défaut) créent, détruisent, ajoutent ou retirent des
-// composants : ils ne peuvent pas toucher le monde pendant la vague (les archétypes bougeraient sous les autres
-// fils). Comme l'EntityCommandBuffer.ParallelWriter d'Unity, chaque commande porte une CLÉ DE TRI (la clé du
-// travail qui l'écrit : l'index de l'entité traitée, d'un lot) ; chaque fil écrit dans SON tampon (aucun verrou
-// à l'écriture, sauf la première fois par fil et par époque) ; Playback, sur le fil principal, fusionne les
-// tampons dans l'ordre (clé, rang d'écriture) : le résultat ne dépend pas du fil qui a écrit, ni de l'ordre
-// dans lequel les fils ont tourné. Il est celui de l'exécution EN SÉRIE des travaux par clé croissante.
-// CONTRAT (celui d'Unity) : une clé appartient à UN travail à la fois (deux fils qui écrivent la même clé
-// donnent un ordre qui dépend des fils) ; Playback ne tourne pas pendant qu'un fil écrit.
-// CreateEntity rend une entité PROVISOIRE (génération 0xFFFFFFFF) : les commandes suivantes du même tampon la
-// désignent ; Playback crée la vraie entité dans l'ordre fusionné (des index DÉTERMINISTES) et la recoud dans les
-// commandes, ET dans les champs NkEntityId des composants ajoutés (par la réflexion, ForEachEntityRef).
-// NkWorld en possède un (ParallelCommands()), joué au début de FlushDeferred.
-// Banc : Engine/Noge/tests/test_tampon_commandes.cpp (tc3, tc4).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkCommandBuffer.h
+ * @brief NKECS/World/NkCommandBuffer.h (27/11/2026, ecs-std-6) : le tampon de commandes PROTÉGÉ ENTRE FILS.
+ * @details Des systèmes PARALLÈLES (NkSystemDesc::runInParallel, le défaut) créent, détruisent, ajoutent ou retirent des
+ *          composants : ils ne peuvent pas toucher le monde pendant la vague (les archétypes bougeraient sous les autres
+ *          fils). Comme l'EntityCommandBuffer.ParallelWriter d'Unity, chaque commande porte une CLÉ DE TRI (la clé du
+ *          travail qui l'écrit : l'index de l'entité traitée, d'un lot) ; chaque fil écrit dans SON tampon (aucun verrou
+ *          à l'écriture, sauf la première fois par fil et par époque) ; Playback, sur le fil principal, fusionne les
+ *          tampons dans l'ordre (clé, rang d'écriture) : le résultat ne dépend pas du fil qui a écrit, ni de l'ordre
+ *          dans lequel les fils ont tourné. Il est celui de l'exécution EN SÉRIE des travaux par clé croissante.
+ *          CONTRAT (celui d'Unity) : une clé appartient à UN travail à la fois (deux fils qui écrivent la même clé
+ *          donnent un ordre qui dépend des fils) ; Playback ne tourne pas pendant qu'un fil écrit.
+ *          CreateEntity rend une entité PROVISOIRE (génération 0xFFFFFFFF) : les commandes suivantes du même tampon la
+ *          désignent ; Playback crée la vraie entité dans l'ordre fusionné (des index DÉTERMINISTES) et la recoud dans les
+ *          commandes, ET dans les champs NkEntityId des composants ajoutés (par la réflexion, ForEachEntityRef).
+ *          NkWorld en possède un (ParallelCommands()), joué au début de FlushDeferred.
+ *          Banc : Engine/Noge/tests/test_tampon_commandes.cpp (tc3, tc4).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #include "NKECS/NkECSDefines.h"

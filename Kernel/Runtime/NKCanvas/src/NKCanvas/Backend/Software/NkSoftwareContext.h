@@ -1,19 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkSoftwareContext.h
+ * @brief Le contexte graphique logiciel et son image en mémoire centrale (NkSoftwareFramebuffer).
+ * @details Rendu logiciel CPU production-ready
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKSOFTWARECONTEXT_H__
 #define __NKENTSEU_NKCANVAS_NKSOFTWARECONTEXT_H__
-/**
- * @file NkSoftwareContext.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le contexte graphique logiciel et son image en mémoire centrale (NkSoftwareFramebuffer).
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkSoftwareContext.h — Rendu logiciel CPU production-ready
-// =============================================================================
 #include "NKCanvas/Core/NkIGraphicsContext.h"
 #include "NKCanvas/Core/NkSurfaceDesc.h"
 #include "NKContainers/NKContainers.h"

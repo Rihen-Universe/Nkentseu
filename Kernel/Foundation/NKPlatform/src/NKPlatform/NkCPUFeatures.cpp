@@ -1,21 +1,15 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkCPUFeatures.cpp
-// =============================================================================
-// Description :
-//   Implémentation de la détection des fonctionnalités CPU.
-//
-// Caractéristiques :
-//  - Implémentation multi-plateforme de la détection CPU
-//  - Utilisation de CPUID sur x86/x64, /proc/cpuinfo sur Linux/Android
-//  - APIs système (sysctl, GetSystemInfo) sur macOS/iOS/Windows
-//  - Fallback vers des valeurs par défaut conservatrices
-//  - Thread-safe grâce au singleton avec initialisation statique locale
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+﻿/**
+ * @file NkCPUFeatures.cpp
+ * @brief Implémentation de la détection des fonctionnalités CPU.
+ * @details Caractéristiques :
+ *          - Implémentation multi-plateforme de la détection CPU
+ *          - Utilisation de CPUID sur x86/x64, /proc/cpuinfo sur Linux/Android
+ *          - APIs système (sysctl, GetSystemInfo) sur macOS/iOS/Windows
+ *          - Fallback vers des valeurs par défaut conservatrices
+ *          - Thread-safe grâce au singleton avec initialisation statique locale
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkCPUFeatures.h"
 
@@ -837,8 +831,3 @@ namespace nkentseu {
 	} // namespace platform
 
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,39 +1,27 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFontCff.h
-// =============================================================================
-// Description :
-//   CFF COMPLET : la table « CFF » d'un OpenType (OTTO) et le CFF NU
-//   d'un PDF (/FontFile3 : Type1C, CIDFontType0C).
-//
-// POURQUOI (06/10). Rodolf, en cours : « les pdf ne sont pas correctement lus,
-// elles sont vides ». Ses chapitres (XeLaTeX) n'embarquent que du CFF et du
-// TrueType sans cmap Unicode ; NkInitFontFace refusait l'un et l'autre, et
-// l'ancien decodeur CFF n'executait ni les subroutines, ni le DICT prive, ni
-// les polices CID, et lisait 29/30 (callgsubr, vhcurveto) comme des nombres.
-// Resultat mesure : les formes de la page, AUCUN caractere.
-//
-// Ce module suit Adobe TN #5176 (CFF) et TN #5177 (Type 2 charstrings) :
-// INDEX, DICT, DICT prive, subroutines locales/globales (biais), polices CID
-// (FDArray, FDSelect 0 et 3), charset (0/1/2 et ISOAdobe), encodage (0/1,
-// supplements, Standard), et tous les operateurs de trace, de flex, de hint
-// et d'arithmetique, plus « seac » par endchar.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-
-#pragma once
-
 /**
  * @file NkFontCff.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Lecture complète du format CFF : la table « CFF » d'un OpenType et le CFF nu des PDF (Type1C, CIDFontType0C).
+ * @details CFF COMPLET : la table « CFF » d'un OpenType (OTTO) et le CFF NU
+ *            d'un PDF (/FontFile3 : Type1C, CIDFontType0C).
+ *
+ *          POURQUOI (06/10). Rodolf, en cours : « les pdf ne sont pas correctement lus,
+ *          elles sont vides ». Ses chapitres (XeLaTeX) n'embarquent que du CFF et du
+ *          TrueType sans cmap Unicode ; NkInitFontFace refusait l'un et l'autre, et
+ *          l'ancien decodeur CFF n'executait ni les subroutines, ni le DICT prive, ni
+ *          les polices CID, et lisait 29/30 (callgsubr, vhcurveto) comme des nombres.
+ *          Resultat mesure : les formes de la page, AUCUN caractere.
+ *
+ *          Ce module suit Adobe TN #5176 (CFF) et TN #5177 (Type 2 charstrings) :
+ *          INDEX, DICT, DICT prive, subroutines locales/globales (biais), polices CID
+ *          (FDArray, FDSelect 0 et 3), charset (0/1/2 et ISOAdobe), encodage (0/1,
+ *          supplements, Standard), et tous les operateurs de trace, de flex, de hint
+ *          et d'arithmetique, plus « seac » par endchar.
  * @ingroup NKFont
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 #include "NkFontParser.h"
 

@@ -1,39 +1,25 @@
-#pragma once
-
 /**
  * @file NkWebAudioJs.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le JavaScript du dorsal audio Web (Emscripten) : l'AudioContext, le ScriptProcessor et la relance du
  *        contexte au premier geste de l'utilisateur.
+ * @details LE DEFAUT (08/11, « il se pourrait que le web ait des problemes avec l'audio ») : le contexte etait cree au demarrage
+ *          du programme, donc SANS geste de l'utilisateur. La regle de lecture automatique des navigateurs (Chrome, Edge,
+ *          Firefox, Safari, l'apercu WebView2 de NKCode) le laisse alors en etat « suspended » ; `resume()` appele hors d'un
+ *          geste ne debloque rien, et le code ne rappelait `resume()` qu'a Init et Start -- jamais au premier clic ou a la
+ *          premiere touche. Resultat : une page Web silencieuse, sans la moindre erreur. Mesure : tools/banc_webaudio.sh.
+ *
+ *          LE GESTE : tant que le contexte n'est pas « running », chaque geste (clic, touche, toucher) rappelle `resume()` ; le
+ *          dernier ecouteur disparait quand le contexte tourne.
+ *          Contre-epreuve du banc : -DNK_WEBAUDIO_MUTATION_NO_UNLOCK retire l'ecoute des gestes (l'ancien comportement).
+ *
+ *          Inclus UNE fois par NkAudioBackends.cpp (et par le banc tools/webaudio/test_webaudio.cpp).
  * @ingroup AudioBackends
  * @note Inclus une seule fois, par NkAudioBackends.cpp (et par le banc tools/webaudio/test_webaudio.cpp).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// NkWebAudioJs.h
-// -----------------------------------------------------------------------------
-// Le JavaScript du dorsal audio Web (Emscripten) : l'AudioContext, le ScriptProcessor, et SURTOUT le deblocage
-// par un geste de l'utilisateur.
-//
-// LE DEFAUT (08/11, « il se pourrait que le web ait des problemes avec l'audio ») : le contexte etait cree au demarrage
-// du programme, donc SANS geste de l'utilisateur. La regle de lecture automatique des navigateurs (Chrome, Edge,
-// Firefox, Safari, l'apercu WebView2 de NKCode) le laisse alors en etat « suspended » ; `resume()` appele hors d'un
-// geste ne debloque rien, et le code ne rappelait `resume()` qu'a Init et Start -- jamais au premier clic ou a la
-// premiere touche. Resultat : une page Web silencieuse, sans la moindre erreur. Mesure : tools/banc_webaudio.sh.
-//
-// LE GESTE : tant que le contexte n'est pas « running », chaque geste (clic, touche, toucher) rappelle `resume()` ; le
-// dernier ecouteur disparait quand le contexte tourne.
-// Contre-epreuve du banc : -DNK_WEBAUDIO_MUTATION_NO_UNLOCK retire l'ecoute des gestes (l'ancien comportement).
-//
-// Inclus UNE fois par NkAudioBackends.cpp (et par le banc tools/webaudio/test_webaudio.cpp).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+#pragma once
 
 #include <emscripten/emscripten.h>
 #include <emscripten/em_js.h>

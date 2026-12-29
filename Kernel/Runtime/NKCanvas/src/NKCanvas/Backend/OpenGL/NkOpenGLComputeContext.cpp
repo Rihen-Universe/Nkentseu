@@ -1,10 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkOpenGLComputeContext.cpp
-// Compute via OpenGL compute shaders (GL 4.3+).
-// =============================================================================
+/**
+ * @file NkOpenGLComputeContext.cpp
+ * @brief Compute via OpenGL compute shaders (GL 4.3+).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkOpenGLComputeContext.h"
 #include "NKCanvas/Core/NkNativeContextAccess.h"
 #include "NKPlatform/NkPlatformDetect.h"

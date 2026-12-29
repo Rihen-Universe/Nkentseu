@@ -1,15 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkMetalRenderer2D.mm — rendu 2D de NKCanvas sur Metal (Objective-C++, ARC)
-//
-// Un seul couple de nuanceurs MSL (compile au lancement : pas de .metallib a
-// livrer), huit etats de pipeline (un par NkBlendMode), une texture blanche
-// 1x1 pour la geometrie sans texture, et un anneau de tampons protege par un
-// semaphore : l'image N+3 attend que le GPU ait fini l'image N avant de
-// reecrire son tampon.
-// =============================================================================
+/**
+ * @file NkMetalRenderer2D.mm
+ * @brief rendu 2D de NKCanvas sur Metal (Objective-C++, ARC)
+ * @details Un seul couple de nuanceurs MSL (compile au lancement : pas de .metallib a
+ *          livrer), huit etats de pipeline (un par NkBlendMode), une texture blanche
+ *          1x1 pour la geometrie sans texture, et un anneau de tampons protege par un
+ *          semaphore : l'image N+3 attend que le GPU ait fini l'image N avant de
+ *          reecrire son tampon.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkMetalRenderer2D.h"
 #if defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_IOS)
 

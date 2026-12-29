@@ -1,26 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// test_pool_copie_interne : NkComponentPool::PushCopy(src) quand `src` pointe DANS la réserve elle-même.
-//
-// Le défaut (trouvé en compilant la page NkComponentPool) : PushCopy appelle Reserve(mSize + 1) AVANT de lire
-// `src`. Quand la réserve est pleine, Reserve déplace les valeurs, détruit les anciennes et libère l'ancien
-// tampon : `src` désigne alors de la mémoire détruite puis libérée. Exemple de la page :
-//     Health *h1 = pool.AtTyped<Health>(idx1);  ...  pool.PushCopy(h1);
-//
-// Critères annoncés AVANT la mesure :
-//   c1  réserve pleine, PushCopy(valeur de la ligne 0) : la nouvelle ligne vaut la ligne 0 ;
-//   c2  réserve non pleine (aucune réallocation), même appel : même résultat (le cas qui marchait déjà) ;
-//   c3  source extérieure à la réserve : même résultat (la correction ne doit pas la gêner) ;
-//   c4  PushMove depuis une ligne de la réserve pleine : même garde.
-// Le composant de l'essai pose -1 dans sa valeur quand on le détruit : une lecture après destruction se voit.
-// Ce banc doit être ROUGE (c1) sur le code d'avant, VERT après la correction.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file test_pool_copie_interne.cpp
+ * @brief test_pool_copie_interne : NkComponentPool::PushCopy(src) quand `src` pointe DANS la réserve elle-même.
+ * @details Le défaut (trouvé en compilant la page NkComponentPool) : PushCopy appelle Reserve(mSize + 1) AVANT de lire
+ *          `src`. Quand la réserve est pleine, Reserve déplace les valeurs, détruit les anciennes et libère l'ancien
+ *          tampon : `src` désigne alors de la mémoire détruite puis libérée. Exemple de la page :
+ *              Health *h1 = pool.AtTyped<Health>(idx1);  ...  pool.PushCopy(h1);
+ *
+ *          Critères annoncés AVANT la mesure :
+ *            c1  réserve pleine, PushCopy(valeur de la ligne 0) : la nouvelle ligne vaut la ligne 0 ;
+ *            c2  réserve non pleine (aucune réallocation), même appel : même résultat (le cas qui marchait déjà) ;
+ *            c3  source extérieure à la réserve : même résultat (la correction ne doit pas la gêner) ;
+ *            c4  PushMove depuis une ligne de la réserve pleine : même garde.
+ *          Le composant de l'essai pose -1 dans sa valeur quand on le détruit : une lecture après destruction se voit.
+ *          Ce banc doit être ROUGE (c1) sur le code d'avant, VERT après la correction.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKECS/Storage/NkComponentPool.h"
 #include "NKECS/Core/NkTypeRegistry.h"

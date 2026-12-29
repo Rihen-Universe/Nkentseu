@@ -1,26 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
- * @File    NkPPMCodec.cpp
- * @Brief   Codec PPM/PGM/PBM (P1-P6) production-ready.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- *
- * @Fixes vs version précédente
- *  1. PBM binaire (P4) : le décodage bit par bit était incorrect.
- *     L'index de bit dans l'octet source doit être relatif à l'octet courant
- *     de la LIGNE (pas de l'image entière). Chaque ligne commence sur un
- *     nouvel octet dans P4. L'ancienne version mélangeait index pixel et
- *     index bit globaux.
- *  2. PBM ASCII (P1) : la valeur 0 = blanc, 1 = noir (spec NetPBM).
- *     L'ancienne version inversait : 0→0 (noir) et 1→255 (blanc). Corrigé.
- *  3. readUint : renvoie maintenant 0 pour une valeur absente (EOF),
- *     sans provoquer d'accès hors-buffer.
- *  4. Encode : utilise src->Width()*src->Channels() octets exacts par ligne
- *     (et non src->Stride() qui peut inclure du padding).
- *  5. maxVal 16-bit : supporté en décodage (max > 255 → chaque sample 2 octets BE).
+ * @file NkPPMCodec.cpp
+ * @brief Codec PPM/PGM/PBM (P1-P6) production-ready.
+ * @fixes vs version précédente
+ *        1. PBM binaire (P4) : le décodage bit par bit était incorrect.
+ *           L'index de bit dans l'octet source doit être relatif à l'octet courant
+ *           de la LIGNE (pas de l'image entière). Chaque ligne commence sur un
+ *           nouvel octet dans P4. L'ancienne version mélangeait index pixel et
+ *           index bit globaux.
+ *        2. PBM ASCII (P1) : la valeur 0 = blanc, 1 = noir (spec NetPBM).
+ *           L'ancienne version inversait : 0→0 (noir) et 1→255 (blanc). Corrigé.
+ *        3. readUint : renvoie maintenant 0 pour une valeur absente (EOF),
+ *           sans provoquer d'accès hors-buffer.
+ *        4. Encode : utilise src->Width()*src->Channels() octets exacts par ligne
+ *           (et non src->Stride() qui peut inclure du padding).
+ *        5. maxVal 16-bit : supporté en décodage (max > 255 → chaque sample 2 octets BE).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #include "NKImage/Codecs/PPM/NkPPMCodec.h"
 #include "NKMemory/NkAllocator.h"
 #include "NKMemory/NkFunction.h"

@@ -1,38 +1,28 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkPlatform.h
-// =============================================================================
-// Description :
-//   Informations plateforme runtime et utilitaires système multi-plateforme.
-//
-// Caractéristiques :
-//  - Énumérations typées pour plateforme, architecture, affichage, graphiques
-//  - Structure NkPlatformInfo : agrégat complet des capacités système détectées
-//  - Classe NkSourceLocation : capture automatique fichier/fonction/ligne/colonne
-//  - API C pour interopérabilité (NkGetPlatformInfo(), NkHasSIMDFeature(), etc.)
-//  - Fonctions inline compile-time pour détection rapide (NkIsDesktop(), etc.)
-//  - Namespace arch : utilitaires d'alignement et métadonnées CPU
-//  - Namespace memory : allocation mémoire alignée avec fallback portable
-//  - Intégration avec NkPlatformDetect.h, NkArchDetect.h, NkCompilerDetect.h
-//
-// Intégration :
-//  - Utilise NKCore/NkTypes.h pour types portables nk_uint32, nk_ptr, etc.
-//  - Utilise NKCore/NkExport.h et NkCoreExport.h pour visibilité des symboles
-//  - Utilise NKPlatform/NkEndianness.h pour détection endianness
-//  - Compatible avec NKCore/Assert/NkAssert.h pour validations debug
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-/**
+﻿/**
  * @file NkPlatform.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Ce que l'on sait de la machine à l'exécution (NkPlatformInfo) et des utilitaires système portables.
+ * @details Informations plateforme runtime et utilitaires système multi-plateforme.
+ *
+ *          Caractéristiques :
+ *           - Énumérations typées pour plateforme, architecture, affichage, graphiques
+ *           - Structure NkPlatformInfo : agrégat complet des capacités système détectées
+ *           - Classe NkSourceLocation : capture automatique fichier/fonction/ligne/colonne
+ *           - API C pour interopérabilité (NkGetPlatformInfo(), NkHasSIMDFeature(), etc.)
+ *           - Fonctions inline compile-time pour détection rapide (NkIsDesktop(), etc.)
+ *           - Namespace arch : utilitaires d'alignement et métadonnées CPU
+ *           - Namespace memory : allocation mémoire alignée avec fallback portable
+ *           - Intégration avec NkPlatformDetect.h, NkArchDetect.h, NkCompilerDetect.h
+ *
+ *          Intégration :
+ *           - Utilise NKCore/NkTypes.h pour types portables nk_uint32, nk_ptr, etc.
+ *           - Utilise NKCore/NkExport.h et NkCoreExport.h pour visibilité des symboles
+ *           - Utilise NKPlatform/NkEndianness.h pour détection endianness
+ *           - Compatible avec NKCore/Assert/NkAssert.h pour validations debug
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/plateforme.cpp (les fragments de a_compiler/NkPlatform.md)
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkPlatform.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -1444,8 +1434,3 @@ namespace nkentseu {
 /** @} */ // End of PlatformConvenienceMacros
 
 #endif // NKENTSEU_CORE_NKPLATFORM_H_INCLUDED
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

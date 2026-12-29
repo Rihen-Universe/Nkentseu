@@ -1,51 +1,46 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkSVGCodec.cpp
-// -----------------------------------------------------------------------------
-// Reecriture complete from scratch 2026-05-19, inspiree de NanoSVG par
-// Mikko Mononen (sans inclure la lib). Single-file rasterizer SVG -> NkImage RGBA.
-//
-// Architecture :
-//   1. Parser XML stream-based avec stack pour <g> (push/pop style + transform).
-//   2. Chaque shape produit une Shape interne (path polyligne apres flatten,
-//      style cumule, CTM cumule deja applique aux points).
-//   3. Rasterizer scanline avec supersample 2x AA, fill-rule nonzero/evenodd,
-//      alpha blending sur l'image RGBA32 destination.
-//
-// Features supportees :
-//   - <svg> avec viewBox + width/height
-//   - <g> avec transform cascade correcte (BUG fixe vs ancienne version)
-//   - <path> M L H V C S Q T A Z (absolu/relatif) avec text-to-path 24+ KB OK
-//   - <rect> <circle> <ellipse> <line> <polyline> <polygon>
-//   - Cubic + quadratic Bezier flatten adaptatif
-//   - Arc elliptique conversion W3C SVG 1.1 Appendix F.6
-//   - fill, opacity, fill-opacity, fill-rule
-//   - STROKE RASTERISE : stroke, stroke-width, stroke-opacity, stroke-linecap
-//     (butt/round/square), stroke-linejoin (miter/round/bevel), stroke-miterlimit.
-//     Le trait est converti en contour plein (BuildStrokeShape) puis rempli.
-//   - Gradients lineaires et radiaux (objectBoundingBox / userSpaceOnUse)
-//   - transform: translate, scale, rotate, matrix
-//   - Couleurs : #RGB #RRGGBB rgb() rgba() + 148 noms CSS
-//   - Attribut style="..." CSS inline
-//
-// Non implemente :
-//   - <text> <tspan> (necessite font system)
-//   - <defs><style> avec class CSS
-//   - stroke-dasharray (le trait est toujours continu)
-//   - patterns, masks, clip-path, filters
-//   - <use> <symbol> <image>
-//
-// ATTENTION : cette liste a menti pendant un temps. Elle annoncait « Stroke
-// (uniquement fill rendu pour Phase 1) » et « Gradients » comme absents, alors
-// que les deux etaient implementes -- au point de faire dessiner des icones
-// entieres en contours evides pour contourner une limite qui n'existait plus
-// (13 aout 2026). Une capacite qu'on ajoute se declare ICI dans le meme
-// changement, sans quoi personne ne s'en sert.
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
+/**
+ * @file NkSVGCodec.cpp
+ * @brief Reecriture complete from scratch 2026-05-19, inspiree de NanoSVG par
+ *        Mikko Mononen (sans inclure la lib). Single-file rasterizer SVG -> NkImage RGBA.
+ * @details Architecture :
+ *            1. Parser XML stream-based avec stack pour <g> (push/pop style + transform).
+ *            2. Chaque shape produit une Shape interne (path polyligne apres flatten,
+ *               style cumule, CTM cumule deja applique aux points).
+ *            3. Rasterizer scanline avec supersample 2x AA, fill-rule nonzero/evenodd,
+ *               alpha blending sur l'image RGBA32 destination.
+ *
+ *          Features supportees :
+ *            - <svg> avec viewBox + width/height
+ *            - <g> avec transform cascade correcte (BUG fixe vs ancienne version)
+ *            - <path> M L H V C S Q T A Z (absolu/relatif) avec text-to-path 24+ KB OK
+ *            - <rect> <circle> <ellipse> <line> <polyline> <polygon>
+ *            - Cubic + quadratic Bezier flatten adaptatif
+ *            - Arc elliptique conversion W3C SVG 1.1 Appendix F.6
+ *            - fill, opacity, fill-opacity, fill-rule
+ *            - STROKE RASTERISE : stroke, stroke-width, stroke-opacity, stroke-linecap
+ *              (butt/round/square), stroke-linejoin (miter/round/bevel), stroke-miterlimit.
+ *              Le trait est converti en contour plein (BuildStrokeShape) puis rempli.
+ *            - Gradients lineaires et radiaux (objectBoundingBox / userSpaceOnUse)
+ *            - transform: translate, scale, rotate, matrix
+ *            - Couleurs : #RGB #RRGGBB rgb() rgba() + 148 noms CSS
+ *            - Attribut style="..." CSS inline
+ *
+ *          Non implemente :
+ *            - <text> <tspan> (necessite font system)
+ *            - <defs><style> avec class CSS
+ *            - stroke-dasharray (le trait est toujours continu)
+ *            - patterns, masks, clip-path, filters
+ *            - <use> <symbol> <image>
+ *
+ *          ATTENTION : cette liste a menti pendant un temps. Elle annoncait « Stroke
+ *          (uniquement fill rendu pour Phase 1) » et « Gradients » comme absents, alors
+ *          que les deux etaient implementes -- au point de faire dessiner des icones
+ *          entieres en contours evides pour contourner une limite qui n'existait plus
+ *          (13 aout 2026). Une capacite qu'on ajoute se declare ICI dans le meme
+ *          changement, sans quoi personne ne s'en sert.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKImage/Codecs/SVG/NkSVGCodec.h"
 #include "NKImage/Core/NkImage.h"

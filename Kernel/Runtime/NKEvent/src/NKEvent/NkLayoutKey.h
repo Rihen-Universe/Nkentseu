@@ -1,38 +1,36 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkLayoutKey.h
+ * @brief LA TOUCHE QUE LA DISPOSITION NOMME (keycode), a cote de sa POSITION
+ *        (NkKey, NkScancode) ; et AltGr separe de Ctrl+Alt.
+ * @details POURQUOI (14/10) : un utilisateur de NKCode sur AZERTY, rapporte par Rodolf :
+ *          « Ctrl+Q selectionne tout quand Ctrl+A ne fait rien ; de plus il n'arrive pas
+ *          a ecrire le symbole @ ». Deux causes :
+ *            1) NkKey suit la POSITION (les rangees US-QWERTY, voir NkScancodeToKey) : la
+ *               touche marquee Q sur AZERTY est a la place du A americain. C'est JUSTE
+ *               pour un jeu (ZQSD tombe sur WASD, les doigts ne bougent pas) et FAUX pour
+ *               un raccourci, qui se lit sur la lettre.
+ *            2) Windows envoie AltGr comme Ctrl gauche (simule) + Alt droit : AltGr+0
+ *               (« @ » en AZERTY) arrivait comme Ctrl+Alt+0. L'editeur de code jetait la
+ *               frappe parce que Ctrl etait tenu, et Ctrl+0 remettait le zoom a zero.
+ *          Rodolf (14/10) : « on doit gerer les scancodes et les keycodes ». L'evenement
+ *          garde les deux : GetKey() et GetScancode() pour la position (les jeux, le vol
+ *          d'une camera), NkLayoutKey() pour la lettre (les raccourcis).
+ *
+ *          MUTATIONS DE BANC, NK_CLAVIER_MUTATION :
+ *            position    la disposition n'est pas lue : la position sert aux raccourcis
+ *                        (l'etat d'avant le 14/10) ;
+ *            altgr-ctrl  AltGr reste Ctrl+Alt (l'etat d'avant le 14/10) ;
+ *            minuscules  (18/12/2026) NkKeyFromCharacter ne lit plus 'a'..'z' (le
+ *                        keysym d'une lettre sans Maj sous Linux) : (c5) du banc clavier ROUGE.
+ *          Banc : Applications/NKCode/tools/banc_clavier.sh ; `UnkenyEditor --banc-clavier`.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKEVENT_NKLAYOUTKEY_H__
 #define __NKENTSEU_NKEVENT_NKLAYOUTKEY_H__
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKEvent/src/NKEvent/NkLayoutKey.h
-// @Brief   LA TOUCHE QUE LA DISPOSITION NOMME (keycode), a cote de sa POSITION
-//          (NkKey, NkScancode) ; et AltGr separe de Ctrl+Alt.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// POURQUOI (14/10) : un utilisateur de NKCode sur AZERTY, rapporte par Rodolf :
-// « Ctrl+Q selectionne tout quand Ctrl+A ne fait rien ; de plus il n'arrive pas
-// a ecrire le symbole @ ». Deux causes :
-//   1) NkKey suit la POSITION (les rangees US-QWERTY, voir NkScancodeToKey) : la
-//      touche marquee Q sur AZERTY est a la place du A americain. C'est JUSTE
-//      pour un jeu (ZQSD tombe sur WASD, les doigts ne bougent pas) et FAUX pour
-//      un raccourci, qui se lit sur la lettre.
-//   2) Windows envoie AltGr comme Ctrl gauche (simule) + Alt droit : AltGr+0
-//      (« @ » en AZERTY) arrivait comme Ctrl+Alt+0. L'editeur de code jetait la
-//      frappe parce que Ctrl etait tenu, et Ctrl+0 remettait le zoom a zero.
-// Rodolf (14/10) : « on doit gerer les scancodes et les keycodes ». L'evenement
-// garde les deux : GetKey() et GetScancode() pour la position (les jeux, le vol
-// d'une camera), NkLayoutKey() pour la lettre (les raccourcis).
-//
-// MUTATIONS DE BANC, NK_CLAVIER_MUTATION :
-//   position    la disposition n'est pas lue : la position sert aux raccourcis
-//               (l'etat d'avant le 14/10) ;
-//   altgr-ctrl  AltGr reste Ctrl+Alt (l'etat d'avant le 14/10) ;
-//   minuscules  (18/12/2026) NkKeyFromCharacter ne lit plus 'a'..'z' (le
-//               keysym d'une lettre sans Maj sous Linux) : (c5) du banc clavier ROUGE.
-// Banc : Applications/NKCode/tools/banc_clavier.sh ; `UnkenyEditor --banc-clavier`.
-// -----------------------------------------------------------------------------
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKEvent/NkKeyboardEvent.h"

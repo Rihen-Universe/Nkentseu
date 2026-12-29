@@ -1,21 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkIntrusivePtr.h
-// =============================================================================
-// Description :
-//   Smart pointer à référence comptée intrusive : l'objet gère son propre compteur.
-//
-// Caractéristiques :
-//  - Header-only : toutes les implémentations sont inline (requis pour templates)
-//  - Réutilisation de NKCore/NkAtomic.h pour le comptage thread-safe (ZÉRO duplication)
-//  - Plus léger que NkSharedPtr : pas de bloc de contrôle séparé, -1 allocation
-//  - Idéal pour les objets qui DOIVENT être référencés (Entity, Component, Resource)
-//  - API compatible avec les patterns de référence counting classiques
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkIntrusivePtr.h
+ * @brief Smart pointer à référence comptée intrusive : l'objet gère son propre compteur.
+ * @details Caractéristiques :
+ *          - Header-only : toutes les implémentations sont inline (requis pour templates)
+ *          - Réutilisation de NKCore/NkAtomic.h pour le comptage thread-safe (ZÉRO duplication)
+ *          - Plus léger que NkSharedPtr : pas de bloc de contrôle séparé, -1 allocation
+ *          - Idéal pour les objets qui DOIVENT être référencés (Entity, Component, Resource)
+ *          - API compatible avec les patterns de référence counting classiques
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -824,8 +818,3 @@ void Example6() {
 			}
 		#endif
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

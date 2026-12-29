@@ -1,38 +1,32 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGenericHidMapper.h
+ * @brief Mapper léger et générique pour relier des indices HID physiques
+ *        (boutons, axes) à des indices logiques applicatifs.
+ * @details Objectifs :
+ *            - Permettre à l'utilisateur de définir un mapping personnalisé par deviceId.
+ *            - Rester indépendant du backend graphique ou de la plateforme.
+ *            - Être utilisable directement depuis les callbacks d'événements HID.
+ *            - Fournir des transformations d'axes (scale, offset, deadzone, invert).
+ *
+ *          Fonctionnalités :
+ *            - Mapping bouton physique → bouton logique (ou désactivation).
+ *            - Mapping axe physique → axe logique avec transformations paramétrables.
+ *            - Résolution à la volée depuis les événements NkHidButtonEvent/NkHidAxisEvent.
+ *            - Gestion multi-périphériques via un conteneur interne par deviceId.
+ *
+ *          Thread-safety :
+ *            - Non thread-safe par défaut. Synchronisation externe requise si accès
+ *              concurrent depuis plusieurs threads.
+ *
+ *          Version : 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #ifndef NKENTSEU_EVENT_NKGENERICHIDMAPPER_H
 #define NKENTSEU_EVENT_NKGENERICHIDMAPPER_H
 
 #pragma once
-
-// =============================================================================
-// Fichier : NkGenericHidMapper.h
-// =============================================================================
-// Description :
-//   Mapper léger et générique pour relier des indices HID physiques
-//   (boutons, axes) à des indices logiques applicatifs.
-//
-// Objectifs :
-//   - Permettre à l'utilisateur de définir un mapping personnalisé par deviceId.
-//   - Rester indépendant du backend graphique ou de la plateforme.
-//   - Être utilisable directement depuis les callbacks d'événements HID.
-//   - Fournir des transformations d'axes (scale, offset, deadzone, invert).
-//
-// Fonctionnalités :
-//   - Mapping bouton physique → bouton logique (ou désactivation).
-//   - Mapping axe physique → axe logique avec transformations paramétrables.
-//   - Résolution à la volée depuis les événements NkHidButtonEvent/NkHidAxisEvent.
-//   - Gestion multi-périphériques via un conteneur interne par deviceId.
-//
-// Thread-safety :
-//   - Non thread-safe par défaut. Synchronisation externe requise si accès
-//     concurrent depuis plusieurs threads.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Version : 1.0.0
-// Date : 2026
-// =============================================================================
 
 #include "NkGenericHidEvent.h"
 #include "NKMath/NkFunctions.h"

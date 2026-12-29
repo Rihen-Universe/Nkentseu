@@ -1,19 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkSoftwareComputeContext.h
+ * @brief Le calcul exécuté sur le processeur, de repli quand aucune carte n'est disponible.
+ * @details Compute fallback CPU (software backend)
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKSOFTWARECOMPUTECONTEXT_H__
 #define __NKENTSEU_NKCANVAS_NKSOFTWARECOMPUTECONTEXT_H__
-/**
- * @file NkSoftwareComputeContext.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le calcul exécuté sur le processeur, de repli quand aucune carte n'est disponible.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkSoftwareComputeContext.h — Compute fallback CPU (software backend)
-// =============================================================================
 #include "NKCanvas/Compute/NkIComputeContext.h"
 #include "NKCanvas/Core/NkIGraphicsContext.h"
 

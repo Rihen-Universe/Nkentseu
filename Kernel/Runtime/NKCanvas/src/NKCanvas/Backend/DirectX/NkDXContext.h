@@ -1,19 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkDXContext.h
+ * @brief Les contextes graphiques Direct3D 11 et Direct3D 12 (Windows seulement).
+ * @details Déclarations DX11 et DX12
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKDXCONTEXT_H__
 #define __NKENTSEU_NKCANVAS_NKDXCONTEXT_H__
-/**
- * @file NkDXContext.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les contextes graphiques Direct3D 11 et Direct3D 12 (Windows seulement).
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkDXContext.h — Déclarations DX11 et DX12
-// =============================================================================
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 
 #include "NKCanvas/Core/NkIGraphicsContext.h"

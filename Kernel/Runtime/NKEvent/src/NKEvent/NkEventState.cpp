@@ -1,14 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkEventState.cpp
+ * @brief Implémentation de l'état global du système d'événements.
+ * @details Cette implémentation est minimale car la plupart des méthodes
+ *          de NkEventState sont inline dans NkEventState.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "pch.h"
-// =============================================================================
-// NkEventState.cpp
-// Implémentation de l'état global du système d'événements.
-//
-// Cette implémentation est minimale car la plupart des méthodes
-// de NkEventState sont inline dans NkEventState.h
-// =============================================================================
 
 #include "NkEventState.h"
 

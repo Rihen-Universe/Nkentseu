@@ -1,22 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFontAtlas.cpp
-// =============================================================================
-// Description :
-//   NkFontAtlas + NkFont — Pipeline de construction de l'atlas.
-//
-// CORRECTIONS V2.1 :
-//  #A1 CRITIQUE — advanceX et les UV étaient calculés sans corriger l'oversample.
-//  #A2 — Les UV u0/u1 pointaient vers un glyphe 2× trop large dans l'atlas.
-//  #SDF — Mode SDF optionnel.
-//  #OUTLINE — Exposition des contours vectoriels via GetGlyphOutline.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkFontAtlas.cpp
+ * @brief NkFontAtlas + NkFont — Pipeline de construction de l'atlas.
+ * @details CORRECTIONS V2.1 :
+ *          #A1 CRITIQUE — advanceX et les UV étaient calculés sans corriger l'oversample.
+ *          #A2 — Les UV u0/u1 pointaient vers un glyphe 2× trop large dans l'atlas.
+ *          #SDF — Mode SDF optionnel.
+ *          #OUTLINE — Exposition des contours vectoriels via GetGlyphOutline.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKFont/NkFont.h"
 #include "NKFont/Core/NkFontParser.h"
@@ -1354,8 +1346,3 @@ namespace nkentseu {
 	}
 
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-// Tous droits réservés.
-// ============================================================

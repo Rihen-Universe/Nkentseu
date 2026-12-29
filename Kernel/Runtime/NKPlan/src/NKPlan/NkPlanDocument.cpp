@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKPlan/NkPlanDocument.cpp — le lecteur et l'écrivain du format .nkplan (voir l'en-tête), sans std.
-// =============================================================================
+/**
+ * @file NkPlanDocument.cpp
+ * @brief le lecteur et l'écrivain du format .nkplan (voir l'en-tête), sans std.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlan/NkPlanDocument.h"
 #include "NKPlan/NkPlanShapes.h" // (FORMES-2) les côtés d'une salle polygonale, pour vérifier ses ouvertures
 #include "NKPlan/NkPlanModel.h"	 // (FORMES-2) la hauteur des portes, pour une salle sphérique

@@ -1,43 +1,40 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkUICanvasBackend.h
+ * @brief DÉPRÉCIÉ : le pont qui dessinait NKUI par NKCanvas ; utiliser NkGuiCanvasBackend.h.
+ * @details Backend NKUI -> NkRenderer2D (NKCanvas)
+ *
+ *          ⚠️ DÉPRÉCIÉ (Rihen, 2026-08-11) : NKUI est remplacé par NKGui. Pour toute
+ *          NOUVELLE interface sur NKCanvas, utiliser NkGuiCanvasBackend.h (header-only,
+ *          à côté de ce fichier). Ce pont reste compilable (NK_CANVAS_WITH_NKUI=1)
+ *          uniquement pour le code existant. Cf. Kernel/Runtime/NKUI/ROADMAP.md.
+ *
+ *          Rend les draw-lists immediate-mode de NKUI (NkUIContext) via le renderer 2D
+ *          de NKCanvas (NkIRenderer2D). Equivalent de NkUINKRHIBackend mais sans la
+ *          plomberie GPU bas-niveau : NkRenderer2D absorbe pipeline/buffers/clip/textures.
+ *
+ *          Optionnel : compile uniquement si NK_CANVAS_WITH_NKUI=1 (cf. NKCanvas.jenga,
+ *          flag env NK_CANVAS_NKUI). Les utilisateurs de NKCanvas restent libres de ne
+ *          pas lier NKUI.
+ *
+ *          Usage (immediate-mode, par frame) :
+ *            NkUICanvasBackend ui;
+ *            ui.Init(&renderer);                 // une fois
+ *            ui.UploadTextureGray8(fontTexId, atlas, w, h);   // atlas police NKUI
+ *            ...
+ *            target->Begin();
+ *            ui.Submit(uiContext, fbW, fbH);     // entre Begin()/End()
+ *            target->End();
+ *          Le header n'inclut PAS NKUI (forward-declare NkUIContext) : toujours utilisable
+ *          par les consommateurs. Seul le .cpp depend de NKUI (compile si NK_CANVAS_WITH_NKUI=1).
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKUICANVASBACKEND_H__
 #define __NKENTSEU_NKCANVAS_NKUICANVASBACKEND_H__
-/**
- * @file NkUICanvasBackend.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief DÉPRÉCIÉ : le pont qui dessinait NKUI par NKCanvas ; utiliser NkGuiCanvasBackend.h.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkUICanvasBackend.h — Backend NKUI -> NkRenderer2D (NKCanvas)
-// -----------------------------------------------------------------------------
-// ⚠️ DÉPRÉCIÉ (Rihen, 2026-08-11) : NKUI est remplacé par NKGui. Pour toute
-// NOUVELLE interface sur NKCanvas, utiliser NkGuiCanvasBackend.h (header-only,
-// à côté de ce fichier). Ce pont reste compilable (NK_CANVAS_WITH_NKUI=1)
-// uniquement pour le code existant. Cf. Kernel/Runtime/NKUI/ROADMAP.md.
-// -----------------------------------------------------------------------------
-// Rend les draw-lists immediate-mode de NKUI (NkUIContext) via le renderer 2D
-// de NKCanvas (NkIRenderer2D). Equivalent de NkUINKRHIBackend mais sans la
-// plomberie GPU bas-niveau : NkRenderer2D absorbe pipeline/buffers/clip/textures.
-//
-// Optionnel : compile uniquement si NK_CANVAS_WITH_NKUI=1 (cf. NKCanvas.jenga,
-// flag env NK_CANVAS_NKUI). Les utilisateurs de NKCanvas restent libres de ne
-// pas lier NKUI.
-//
-// Usage (immediate-mode, par frame) :
-//   NkUICanvasBackend ui;
-//   ui.Init(&renderer);                 // une fois
-//   ui.UploadTextureGray8(fontTexId, atlas, w, h);   // atlas police NKUI
-//   ...
-//   target->Begin();
-//   ui.Submit(uiContext, fbW, fbH);     // entre Begin()/End()
-//   target->End();
-// Le header n'inclut PAS NKUI (forward-declare NkUIContext) : toujours utilisable
-// par les consommateurs. Seul le .cpp depend de NKUI (compile si NK_CANVAS_WITH_NKUI=1).
-// =============================================================================
 
 #include "NKCanvas/Renderer/Core/NkRenderer2DTypes.h" // NkVertex2D
 #include "NKCanvas/Renderer/Resources/NkTexture.h"	  // NkTexture

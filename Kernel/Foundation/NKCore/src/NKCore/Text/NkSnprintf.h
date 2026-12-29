@@ -1,36 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkSnprintf.h
-// =============================================================================
-// Description :
-//   Facades NkSnprintf / NkVsnprintf : la semantique EXACTE de snprintf, sans libc.
-//
-//  - Retour : la longueur qui AURAIT ete ecrite (hors '\0'), meme tronquee.
-//  - Troncature : au plus cap-1 caracteres, toujours termines par '\0'.
-//  - buf == nullptr ou cap == 0 : rien n'est ecrit, la longueur est calculee
-//    (le motif « mesurer puis allouer » de NkString::VFormat).
-//
-// Conversions : d i u x X o (b B en extension) c s p f F e E g G a A n %%.
-// Longueurs : hh h l ll j z t L. Largeur et precision par '*'.
-// Nomme, pas fait : positions « %1$d », %ls / %lc (caracteres larges),
-// long double a 80 bits (converti en double), drapeau « ' » (ignore, comme la
-// CRT de reference).
-//
-// Le coeur nombre -> texte est NkNumberToText.h ; le banc differentiel contre la
-// libc est NKContainers/tests/test_format_libc.cpp.
-//
-// Date     : 2026-09-04
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkSnprintf.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkSnprintf et NkVsnprintf : le comportement exact de snprintf, sans la bibliothèque C.
+ * @details Facades NkSnprintf / NkVsnprintf : la semantique EXACTE de snprintf, sans libc.
+ *
+ *           - Retour : la longueur qui AURAIT ete ecrite (hors '\0'), meme tronquee.
+ *           - Troncature : au plus cap-1 caracteres, toujours termines par '\0'.
+ *           - buf == nullptr ou cap == 0 : rien n'est ecrit, la longueur est calculee
+ *             (le motif « mesurer puis allouer » de NkString::VFormat).
+ *
+ *          Conversions : d i u x X o (b B en extension) c s p f F e E g G a A n %%.
+ *          Longueurs : hh h l ll j z t L. Largeur et precision par '*'.
+ *          Nomme, pas fait : positions « %1$d », %ls / %lc (caracteres larges),
+ *          long double a 80 bits (converti en double), drapeau « ' » (ignore, comme la
+ *          CRT de reference).
+ *
+ *          Le coeur nombre -> texte est NkNumberToText.h ; le banc differentiel contre la
+ *          libc est NKContainers/tests/test_format_libc.cpp.
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/texte_formate.cpp
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

@@ -1,15 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_defauts_corriges.cpp
-// =============================================================================
-// Description :
-//   Défauts du code de NKCore corrigés, chacun avec son essai (rouge avant la correction, vert après).
-//   NkDebugBreak.h est inclus EN PREMIER : c'est son ordre d'inclusion qui était fautif.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file test_fixed_defects.cpp
+ * @brief test_defauts_corriges.cpp
+ * @details Défauts du code de NKCore corrigés, chacun avec son essai (rouge avant la correction, vert après).
+ *          NkDebugBreak.h est inclus EN PREMIER : c'est son ordre d'inclusion qui était fautif.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCore/Assert/NkDebugBreak.h"
 #include "NKCore/NkInvoke.h"

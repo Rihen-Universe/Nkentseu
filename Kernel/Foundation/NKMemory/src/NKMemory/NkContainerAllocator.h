@@ -1,24 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkContainerAllocator.h
-// =============================================================================
-// Description :
-//   Allocateur haute performance optimisé pour les conteneurs STL et structures fréquentes.
-//
-// Caractéristiques :
-//  - Séparation claire déclarations (.h) / implémentations (.cpp)
-//  - Réutilisation des primitives NKCore/NKMemory (ZÉRO duplication)
-//  - Size classes pour petites allocations : 13 classes de 16 à 2048 bytes
-//  - Cache thread-local pour allocation/désallocation ultra-rapide (sans lock)
-//  - Pages pré-allouées pour éviter la fragmentation interne
-//  - Allocation directe via backing allocator pour les gros objets (>2KB)
-//  - Thread-safe : locks fins par size class + génération pour invalidation TLS
-//  - API NkAllocator-compatible pour substitution transparente
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkContainerAllocator.h
+ * @brief Allocateur haute performance optimisé pour les conteneurs STL et structures fréquentes.
+ * @details Caractéristiques :
+ *          - Séparation claire déclarations (.h) / implémentations (.cpp)
+ *          - Réutilisation des primitives NKCore/NKMemory (ZÉRO duplication)
+ *          - Size classes pour petites allocations : 13 classes de 16 à 2048 bytes
+ *          - Cache thread-local pour allocation/désallocation ultra-rapide (sans lock)
+ *          - Pages pré-allouées pour éviter la fragmentation interne
+ *          - Allocation directe via backing allocator pour les gros objets (>2KB)
+ *          - Thread-safe : locks fins par size class + génération pour invalidation TLS
+ *          - API NkAllocator-compatible pour substitution transparente
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -716,8 +710,3 @@ namespace nkentseu {
 		// En debug, on pourrait ajouter une méthode interne pour validation
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,63 +1,45 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkNumberToText.h
-// =============================================================================
-// Description :
-//   Conversion de nombres en texte sans la bibliothèque C.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 /**
  * @file NkNumberToText.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le cœur nombre vers texte sans la bibliothèque C : entiers en bases 2, 8, 10 et 16, et flottants
  *        exacts (f, e, g, a), avec la sémantique de printf.
+ * @details Conversion nombre -> texte SANS libc : entiers (bases 2/8/10/16) et flottants
+ *          (%f, %e, %g, %a) avec la semantique exacte de printf (drapeaux, largeur,
+ *          precision, arrondi au plus proche / egalite vers le pair).
+ *
+ *          Pourquoi ce fichier existe :
+ *           - NkFormat.h (NKContainers) offrait une facade « remplace snprintf » dont le
+ *             coeur deleguait a snprintf de la libc. La plateforme Bare (console maison,
+ *             sans OS) n'aura pas de libc : le coeur doit etre a nous.
+ *           - Il est pose dans NKCore, pas a cote de NkFormat.h, parce que 7 des 81 sites
+ *             qui appellent snprintf vivent sous NKContainers (NKCore, NKMemory,
+ *             NKPlatform) : le coeur ne depend que de NkTypes.h et doit etre visible
+ *             depuis la couche la plus basse possible (NKPlatform reste en dessous).
+ *
+ *          Algorithme flottant : CONVERSION EXACTE PAR GRANDS ENTIERS.
+ *           Un double fini vaut exactement m * 2^e (m < 2^53, e dans [-1074, 971]).
+ *            - e >= 0 : la valeur est l'entier m << e (au plus 1024 bits), converti en
+ *              decimal par divisions repetees par 10^9 (Steele & White 1990, « Dragon4 »
+ *              dans sa forme la plus simple, sans recherche du plus court chiffre).
+ *            - e <  0 : partie entiere = m >> k, partie fractionnaire = (m mod 2^k) / 2^k
+ *              avec k = -e ; chaque chiffre decimal s'obtient par F = F*10, chiffre =
+ *              bits de F au-dessus de 2^k, F = F mod 2^k. Le reste se compare EXACTEMENT
+ *              a 1/2 (bit k-1 puis bits inferieurs) : l'arrondi au plus proche avec
+ *              egalite vers le pair est donc exact, quelle que soit la precision.
+ *           Choisi plutot que Ryu (tables de ~10 Ko, et sa variante a precision fixe
+ *           est un second algorithme) ou Grisu (peut echouer sur ~0,5 % des valeurs et
+ *           exige un repli exact — c'est-a-dire ceci). La simplicite prouvable prime
+ *           sur la vitesse : le banc differentiel contre la libc (NKContainers/tests/
+ *           test_format_libc.cpp) est le temoin.
+ *
+ *          Zero STL, zero libc : seul NkTypes.h est inclus. Les bits d'un double sont
+ *          lus par copie d'octets (aliasing par unsigned char, defini par le standard).
+ *
+ *          Non couvert (nomme, pas fait) : long double 80 bits (converti en double),
+ *          positions d'argument « %1$d », caracteres larges.
  * @ingroup CoreModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NKCore/Text/NkNumberToText.h
-// Conversion nombre -> texte SANS libc : entiers (bases 2/8/10/16) et flottants
-// (%f, %e, %g, %a) avec la semantique exacte de printf (drapeaux, largeur,
-// precision, arrondi au plus proche / egalite vers le pair).
-//
-// Pourquoi ce fichier existe :
-//  - NkFormat.h (NKContainers) offrait une facade « remplace snprintf » dont le
-//    coeur deleguait a snprintf de la libc. La plateforme Bare (console maison,
-//    sans OS) n'aura pas de libc : le coeur doit etre a nous.
-//  - Il est pose dans NKCore, pas a cote de NkFormat.h, parce que 7 des 81 sites
-//    qui appellent snprintf vivent sous NKContainers (NKCore, NKMemory,
-//    NKPlatform) : le coeur ne depend que de NkTypes.h et doit etre visible
-//    depuis la couche la plus basse possible (NKPlatform reste en dessous).
-//
-// Algorithme flottant : CONVERSION EXACTE PAR GRANDS ENTIERS.
-//  Un double fini vaut exactement m * 2^e (m < 2^53, e dans [-1074, 971]).
-//   - e >= 0 : la valeur est l'entier m << e (au plus 1024 bits), converti en
-//     decimal par divisions repetees par 10^9 (Steele & White 1990, « Dragon4 »
-//     dans sa forme la plus simple, sans recherche du plus court chiffre).
-//   - e <  0 : partie entiere = m >> k, partie fractionnaire = (m mod 2^k) / 2^k
-//     avec k = -e ; chaque chiffre decimal s'obtient par F = F*10, chiffre =
-//     bits de F au-dessus de 2^k, F = F mod 2^k. Le reste se compare EXACTEMENT
-//     a 1/2 (bit k-1 puis bits inferieurs) : l'arrondi au plus proche avec
-//     egalite vers le pair est donc exact, quelle que soit la precision.
-//  Choisi plutot que Ryu (tables de ~10 Ko, et sa variante a precision fixe
-//  est un second algorithme) ou Grisu (peut echouer sur ~0,5 % des valeurs et
-//  exige un repli exact — c'est-a-dire ceci). La simplicite prouvable prime
-//  sur la vitesse : le banc differentiel contre la libc (NKContainers/tests/
-//  test_format_libc.cpp) est le temoin.
-//
-// Zero STL, zero libc : seul NkTypes.h est inclus. Les bits d'un double sont
-// lus par copie d'octets (aliasing par unsigned char, defini par le standard).
-//
-// Non couvert (nomme, pas fait) : long double 80 bits (converti en double),
-// positions d'argument « %1$d », caracteres larges.
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE : 2026-09-04
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #pragma once
 

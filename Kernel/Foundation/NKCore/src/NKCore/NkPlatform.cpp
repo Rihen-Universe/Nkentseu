@@ -1,27 +1,21 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkPlatform.cpp
-// =============================================================================
-// Description :
-//   Implémentation des fonctions de détection plateforme runtime.
-//
-// Caractéristiques :
-//  - Initialisation lazy thread-safe via NkAtomic guard
-//  - Détection platform-specific : Windows (Win32 API), Linux/Android (POSIX), macOS/iOS (sysctl)
-//  - Détection CPUID pour features SIMD sur x86/x64
-//  - Fallbacks portables pour les plateformes non-supportées
-//  - API C wrapper autour des fonctions C++ pour interopérabilité
-//
-// Intégration :
-//  - Utilise NKCore/NkPlatform.h pour déclarations
-//  - Utilise NKCore/NkAtomic.h pour initialisation thread-safe
-//  - Utilise NKPlatform/NkFoundationLog.h pour logging interne
-//  - Headers platform-specific inclus conditionnellement
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+﻿/**
+ * @file NkPlatform.cpp
+ * @brief Implémentation des fonctions de détection plateforme runtime.
+ * @details Caractéristiques :
+ *           - Initialisation lazy thread-safe via NkAtomic guard
+ *           - Détection platform-specific : Windows (Win32 API), Linux/Android (POSIX), macOS/iOS (sysctl)
+ *           - Détection CPUID pour features SIMD sur x86/x64
+ *           - Fallbacks portables pour les plateformes non-supportées
+ *           - API C wrapper autour des fonctions C++ pour interopérabilité
+ *
+ *          Intégration :
+ *           - Utilise NKCore/NkPlatform.h pour déclarations
+ *           - Utilise NKCore/NkAtomic.h pour initialisation thread-safe
+ *           - Utilise NKPlatform/NkFoundationLog.h pour logging interne
+ *           - Headers platform-specific inclus conditionnellement
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // PRECOMPILED HEADER (requis pour tous les fichiers .cpp du projet)
@@ -1152,8 +1146,3 @@ namespace nkentseu {
 //   - Tester NkAllocateAligned/NkFreeAligned avec divers alignements et tailles
 //
 // =============================================================================
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

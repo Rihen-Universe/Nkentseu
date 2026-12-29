@@ -1,53 +1,50 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkTransform.h
+ * @brief Une transformation affine 2D (comme sf::Transform).
+ * @details Transformation affine 2D wrappant math::NkMat4f
+ *
+ *          Equivalent fonctionnel de sf::Transform (SFML) avec nomenclature Nkentseu.
+ *
+ *          STOCKAGE
+ *            Wrappe `math::NkMat4f` (16 float32 column-major, union avec data[16] /
+ *            mat[4][4] / m{col}{row} / col[4]). On profite ainsi des conventions et de
+ *            l'interop avec le reste du moteur (NKRenderer 3D, NKCamera, …) ; un
+ *            `NkTransform` 2D peut etre passe a une routine 3D sans conversion via
+ *            GetMatrix4().
+ *
+ *            Layout effectif (les composantes 2D affines sur les axes col0/col1/col3) :
+ *
+ *                                       ┌                          ┐
+ *                                       │ data[0]  data[4]  0  data[12] │
+ *                                       │ data[1]  data[5]  0  data[13] │
+ *                                       │   0        0      1     0     │
+ *                                       │   0        0      0     1     │
+ *                                       └                          ┘
+ *
+ *          PERFORMANCE
+ *            Operations 2D specialisees : Combine fait 12 mul / 8 add (vs 64 mul / 48
+ *            add pour une multiplication 4x4 generale via `mMatrix * other.mMatrix`).
+ *            On accede aux floats via mMatrix.data[i] pour rester optimal.
+ *
+ *          USAGE
+ *            NkTransform t;
+ *            t.Translate({100, 50}).Rotate(0.5f).Scale({2, 2});
+ *            NkVec2f world = t.TransformPoint({10, 0});
+ *            const float32* gpu = t.GetMatrix();    // 16 floats column-major → uniform
+ *            const math::NkMat4f& m4 = t.GetMatrix4();  // pour interop avec NKRenderer
+ *
+ *          COMPOSITION
+ *            T = A * B applique B PUIS A (convention math : v' = T*v = A*(B*v)).
+ *            Pour un parent qui contient un enfant : world = parent * local.
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKTRANSFORM_H__
 #define __NKENTSEU_NKCANVAS_NKTRANSFORM_H__
-/**
- * @file NkTransform.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Une transformation affine 2D (comme sf::Transform).
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkTransform.h — Transformation affine 2D wrappant math::NkMat4f
-//
-// Equivalent fonctionnel de sf::Transform (SFML) avec nomenclature Nkentseu.
-//
-// STOCKAGE
-//   Wrappe `math::NkMat4f` (16 float32 column-major, union avec data[16] /
-//   mat[4][4] / m{col}{row} / col[4]). On profite ainsi des conventions et de
-//   l'interop avec le reste du moteur (NKRenderer 3D, NKCamera, …) ; un
-//   `NkTransform` 2D peut etre passe a une routine 3D sans conversion via
-//   GetMatrix4().
-//
-//   Layout effectif (les composantes 2D affines sur les axes col0/col1/col3) :
-//
-//                              ┌                          ┐
-//                              │ data[0]  data[4]  0  data[12] │
-//                              │ data[1]  data[5]  0  data[13] │
-//                              │   0        0      1     0     │
-//                              │   0        0      0     1     │
-//                              └                          ┘
-//
-// PERFORMANCE
-//   Operations 2D specialisees : Combine fait 12 mul / 8 add (vs 64 mul / 48
-//   add pour une multiplication 4x4 generale via `mMatrix * other.mMatrix`).
-//   On accede aux floats via mMatrix.data[i] pour rester optimal.
-//
-// USAGE
-//   NkTransform t;
-//   t.Translate({100, 50}).Rotate(0.5f).Scale({2, 2});
-//   NkVec2f world = t.TransformPoint({10, 0});
-//   const float32* gpu = t.GetMatrix();    // 16 floats column-major → uniform
-//   const math::NkMat4f& m4 = t.GetMatrix4();  // pour interop avec NKRenderer
-//
-// COMPOSITION
-//   T = A * B applique B PUIS A (convention math : v' = T*v = A*(B*v)).
-//   Pour un parent qui contient un enfant : world = parent * local.
-// =============================================================================
 
 #include "NKCore/NkTypes.h"
 #include "NKMath/NKMath.h"	   // math::NkMat4f, math::NkCos / NkSin

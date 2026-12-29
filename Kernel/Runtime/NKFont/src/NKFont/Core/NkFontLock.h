@@ -1,32 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFontLock.h
-// =============================================================================
-// Description :
-//   UN SEUL FIL A LA FOIS DANS LE RASTERISEUR (09/12/2026).
-//
-// Le rasteriseur et NkFontAtlas::Build gardent leurs tampons de travail dans des
-// statiques (aretes, pool, scanlines, tables de faces). Deux fils qui rasterisent
-// en meme temps se les ecraseraient. NKCode calcule maintenant ses atlas de
-// polices sur un fil de fond (le premier .md gelait l'image de 0,5 a 1,4 s) :
-// tout point d'entree qui touche ces statiques prend ce verrou. Recursif : Build
-// appelle le rasteriseur. Un fil seul ne paie qu'un verrou non dispute.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-
-#pragma once
-
 /**
  * @file NkFontLock.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le verrou unique du rasteriseur de NKFont : un seul fil à la fois dans ses tampons statiques.
+ * @details Le rasteriseur et NkFontAtlas::Build gardent leurs tampons de travail dans des
+ *          statiques (aretes, pool, scanlines, tables de faces). Deux fils qui rasterisent
+ *          en meme temps se les ecraseraient. NKCode calcule maintenant ses atlas de
+ *          polices sur un fil de fond (le premier .md gelait l'image de 0,5 a 1,4 s) :
+ *          tout point d'entree qui touche ces statiques prend ce verrou. Recursif : Build
+ *          appelle le rasteriseur. Un fil seul ne paie qu'un verrou non dispute.
  * @ingroup NKFont
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 #include "NKThreading/NkMutex.h"
 #include "NKThreading/NkScopedLock.h"

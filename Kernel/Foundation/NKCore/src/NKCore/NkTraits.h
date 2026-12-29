@@ -1,30 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkTraits.h
-// =============================================================================
-// Description :
-//   Implémentation portable des traits de type C++ pour le framework NKCore.
-//
-// Caractéristiques :
-//  - Réimplémentation complète des std::type_traits sans dépendance STL
-//  - Support C++11+ avec fallbacks pour les compilateurs anciens
-//  - Traits supplémentaires pour les types NKCore (NkIsCharacterType, etc.)
-//  - Optimisations via intrinsèques du compilateur (__is_trivially_constructible, etc.)
-//  - Compatibilité avec les types NKCore (nk_int8, nk_uint32, etc.)
-//  - Namespace nkentseu::traits avec alias nkentseu::traits_alias
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkTraits.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les traits de type (NkIsSame, NkRemoveReference, NkForward, NkMove...), sans <type_traits>.
+ * @details Implémentation portable des traits de type C++ pour le framework NKCore.
+ *
+ *          Caractéristiques :
+ *           - Réimplémentation complète des std::type_traits sans dépendance STL
+ *           - Support C++11+ avec fallbacks pour les compilateurs anciens
+ *           - Traits supplémentaires pour les types NKCore (NkIsCharacterType, etc.)
+ *           - Optimisations via intrinsèques du compilateur (__is_trivially_constructible, etc.)
+ *           - Compatibilité avec les types NKCore (nk_int8, nk_uint32, etc.)
+ *           - Namespace nkentseu::traits avec alias nkentseu::traits_alias
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/traits.cpp (les fragments de a_compiler/NkTraits.md)
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkTraits.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -1915,8 +1905,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_CORE_NKTRAITS_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

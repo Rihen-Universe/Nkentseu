@@ -1,23 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
- * @File    NkPNGCodec.cpp
- * @Brief   Codec PNG — adaptation exacte de stb_image v2.16 (public domain, Sean Barrett).
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- *
- * @stb_correspondance
- *  Décodage : stbi__parse_png_file + stbi__create_png_image_raw
- *  - Tous color types : 0(gray), 2(RGB), 3(palette), 4(gray+A), 6(RGBA)
- *  - Bit depths : 1, 2, 4, 8, 16
- *  - Filtres : None(0), Sub(1), Up(2), Average(3), Paeth(4) — identiques stb
- *  - stbi__depth_scale_table : kDepthScale[9] = {0,0xFF,0x55,0,0x11,0,0,0,0x01}
- *  - Décompression : NkDeflate::Decompress (inflate identique stb)
- *
- *  L'inflate dans NkDeflate résout le bug précédent :
- *  FDICT lu sur in[1] (FLG) au lieu de in[0] (CMF) — corrigé dans NkImage.cpp.
+ * @file NkPNGCodec.cpp
+ * @brief Codec PNG — adaptation exacte de stb_image v2.16 (public domain, Sean Barrett).
+ * @details @stb_correspondance
+ *          Décodage : stbi__parse_png_file + stbi__create_png_image_raw
+ *          - Tous color types : 0(gray), 2(RGB), 3(palette), 4(gray+A), 6(RGBA)
+ *          - Bit depths : 1, 2, 4, 8, 16
+ *          - Filtres : None(0), Sub(1), Up(2), Average(3), Paeth(4) — identiques stb
+ *          - stbi__depth_scale_table : kDepthScale[9] = {0,0xFF,0x55,0,0x11,0,0,0,0x01}
+ *          - Décompression : NkDeflate::Decompress (inflate identique stb)
+ *          L'inflate dans NkDeflate résout le bug précédent :
+ *          FDICT lu sur in[1] (FLG) au lieu de in[0] (CMF) — corrigé dans NkImage.cpp.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #include "NKImage/Codecs/PNG/NkPNGCodec.h"
 #include "NKMemory/NkAllocator.h"
 #include "NKMemory/NkFunction.h"

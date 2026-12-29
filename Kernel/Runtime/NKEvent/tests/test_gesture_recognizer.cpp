@@ -1,39 +1,36 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_gesture_recognizer.cpp
-//
-// Le reconnaisseur de gestes, nourri de suites de points SYNTHETIQUES, avec
-// des instants choisis : aucun doigt, aucune horloge, aucune plateforme. Le
-// meme banc tient donc partout ou NKEvent compile.
-//
-// PRE-ENREGISTREMENT (ecrit avant le premier chiffre) :
-//   (g1)  tape : appui 100 ms sans bouger -> UNE tape, compte 1, un doigt, au
-//         point d'appui ; ni pan, ni balayage, ni appui long
-//   (g2)  double tape : la seconde commence 150 ms apres la premiere -> compte
-//         2 ; (g2n) 400 ms apres, ou a 100 px : compte 1
-//   (g3)  appui long : rien a 499 ms, UN appui long a 500 ms (duree 500), et
-//         pas de tape au relachement ; (g3n) un doigt qui glisse de 20 px a
-//         200 ms n'en donne pas
-//   (g4)  pan : rien sous la tolerance (5 px) ; au-dela, le premier pan porte
-//         tout le trajet (20 px) ; la somme des deltas = deplacement total ;
-//         lent : ni tape ni balayage au relachement
-//   (g5)  balayage : 150 px en 110 ms -> DROITE, vitesse ~1364 px/s ; vers le
-//         haut, y diminue -> HAUT ; (g5n) les memes 150 px en 600 ms : aucun
-//   (g6)  pincer : 100 -> 120 px d'ecart = echelle 1,2 au centre (160, 100),
-//         puis 150 px = 1,5 (delta 0,3) ; (g6n) 100 -> 102 px : aucun
-//   (g7)  rotation : la paire tourne de 10 deg (sens horaire a l'ecran) ->
-//         angle 10, sens horaire, et PAS de pincement (distance gardee)
-//   (g8)  annulation : un glisser annule ne donne ni balayage ni tape, et le
-//         reconnaisseur revient a zero contact
-//   (g9)  32 doigts poses et leves ensemble : une tape a 32 doigts ; un 33e
-//         doigt est ignore sans rien casser
-//   (g10) un doigt qui reste pose pendant qu'un second tape ne fait PAS de
-//         tape (la session dure tant qu'un doigt reste)
-//   (g11) ajoute apres coup, a la relecture : un destinataire qui pose un
-//         contact pendant la livraison d'une tape ne corrompt rien
-// =============================================================================
+/**
+ * @file test_gesture_recognizer.cpp
+ * @brief Le reconnaisseur de gestes, nourri de suites de points SYNTHETIQUES, avec
+ *        des instants choisis : aucun doigt, aucune horloge, aucune plateforme. Le
+ *        meme banc tient donc partout ou NKEvent compile.
+ * @details PRE-ENREGISTREMENT (ecrit avant le premier chiffre) :
+ *          (g1)  tape : appui 100 ms sans bouger -> UNE tape, compte 1, un doigt, au
+ *                point d'appui ; ni pan, ni balayage, ni appui long
+ *          (g2)  double tape : la seconde commence 150 ms apres la premiere -> compte
+ *                2 ; (g2n) 400 ms apres, ou a 100 px : compte 1
+ *          (g3)  appui long : rien a 499 ms, UN appui long a 500 ms (duree 500), et
+ *                pas de tape au relachement ; (g3n) un doigt qui glisse de 20 px a
+ *                200 ms n'en donne pas
+ *          (g4)  pan : rien sous la tolerance (5 px) ; au-dela, le premier pan porte
+ *                tout le trajet (20 px) ; la somme des deltas = deplacement total ;
+ *                lent : ni tape ni balayage au relachement
+ *          (g5)  balayage : 150 px en 110 ms -> DROITE, vitesse ~1364 px/s ; vers le
+ *                haut, y diminue -> HAUT ; (g5n) les memes 150 px en 600 ms : aucun
+ *          (g6)  pincer : 100 -> 120 px d'ecart = echelle 1,2 au centre (160, 100),
+ *                puis 150 px = 1,5 (delta 0,3) ; (g6n) 100 -> 102 px : aucun
+ *          (g7)  rotation : la paire tourne de 10 deg (sens horaire a l'ecran) ->
+ *                angle 10, sens horaire, et PAS de pincement (distance gardee)
+ *          (g8)  annulation : un glisser annule ne donne ni balayage ni tape, et le
+ *                reconnaisseur revient a zero contact
+ *          (g9)  32 doigts poses et leves ensemble : une tape a 32 doigts ; un 33e
+ *                doigt est ignore sans rien casser
+ *          (g10) un doigt qui reste pose pendant qu'un second tape ne fait PAS de
+ *                tape (la session dure tant qu'un doigt reste)
+ *          (g11) ajoute apres coup, a la relecture : un destinataire qui pose un
+ *                contact pendant la livraison d'une tape ne corrompt rien
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

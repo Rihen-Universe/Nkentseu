@@ -1,21 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkDenoiser.h
-// =============================================================================
-// Description :
-// DÉBRUITAGE + NORMALISATION hors-ligne (from-scratch, zero-STL). Chaîne :
-//   passe-haut (DC/rumble) → SOUSTRACTION SPECTRALE (STFT + FFT maison, profil de
-//   bruit estimé sur le début) → noise gate (résidu dans les silences) →
-//   NORMALISATION crête (auto-gain vers un niveau cible : corrige « volume trop bas »).
-// Conçu pour nettoyer un enregistrement micro (NkAudioCapture → WAV). Traite chaque
-// canal indépendamment. Pas de temps réel (buffer complet) — usage outil/offline.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkDenoiser.h
+ * @brief DÉBRUITAGE + NORMALISATION hors-ligne (from-scratch, zero-STL). Chaîne :
+ *        passe-haut (DC/rumble) → SOUSTRACTION SPECTRALE (STFT + FFT maison, profil de
+ *        bruit estimé sur le début) → noise gate (résidu dans les silences) →
+ *        NORMALISATION crête (auto-gain vers un niveau cible : corrige « volume trop bas »).
+ * @details Conçu pour nettoyer un enregistrement micro (NkAudioCapture → WAV). Traite chaque
+ *          canal indépendamment. Pas de temps réel (buffer complet) — usage outil/offline.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"

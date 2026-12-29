@@ -1,18 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkIGraphicsContext.h
+ * @brief L'interface des contextes graphiques, commune aux backends : image, présentation, redimensionnement,
+ *        synchronisation verticale, informations.
+ * @details Interface abstraite contexte graphique + compute
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKIGRAPHICSCONTEXT_H__
 #define __NKENTSEU_NKCANVAS_NKIGRAPHICSCONTEXT_H__
-/**
- * @file NkIGraphicsContext.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief L'interface des contextes graphiques, commune aux backends : image, présentation, redimensionnement,
- *        synchronisation verticale, informations.
- * @ingroup CanvasModule
- */
-// NkIGraphicsContext.h — Interface abstraite contexte graphique + compute
 #include "NkContextDesc.h"
 #include "NkContextInfo.h"
 #include "NKMemory/NkUniquePtr.h"

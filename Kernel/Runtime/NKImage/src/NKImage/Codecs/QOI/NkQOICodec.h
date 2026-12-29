@@ -1,16 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkQOICodec.h
+ * @brief Codec QOI (« Quite OK Image ») : format sans perte, simple et rapide, en lecture et en écriture.
+ * @ingroup NKImage
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKIMAGE_NKQOICODEC_H__
 #define __NKENTSEU_NKIMAGE_NKQOICODEC_H__
-/**
- * @file    NkQOICodec.h
- * @author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief   Codec QOI (« Quite OK Image ») : format sans perte, simple et rapide, en lecture et en écriture.
- * @ingroup NKImage
- */
 #include "NKImage/Core/NkImage.h"
 
 namespace nkentseu {

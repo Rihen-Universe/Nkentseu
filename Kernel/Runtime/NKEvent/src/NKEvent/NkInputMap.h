@@ -1,61 +1,55 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkInputMap.h
-// =============================================================================
-// Description :
-//   LE systeme d'entree configurable du noyau : un jeu ou une application
-//   declare des ACTIONS typees (bouton, axe 1D, axe 2D), les relie a des
-//   ENTREES dans des CONTEXTES empilables, et lit ensuite des actions --
-//   jamais des touches. Unkeny et Noge le partagent ; il ne connait ni l'un
-//   ni l'autre.
-//
-// Caracteristiques :
-//   - Actions typees : NK_InputValueType_Button (0..1), NK_InputValueType_Axis_1D (-1..1),
-//     NK_InputValueType_Axis_2D (vecteur, longueur bornee a 1 : la diagonale au clavier
-//     n'est pas 41 % plus rapide).
-//   - Sources : un NkInputCode de NKEvent (touche, bouton de souris, molette,
-//     bouton et axe de manette -- MEME texte que NkLoadBindings), un composite
-//     (ZQSD/WASD -> axe 2D, deux touches -> axe 1D), un stick entier, le
-//     deplacement de la souris, une zone d'ecran, un joystick virtuel
-//     flottant, un geste de NkGestureRecognizer.
-//   - Modificateurs par liaison : zone morte axiale ou radiale (avec butee),
-//     echelle, inversion, permutation X/Y, courbe de reponse, lissage.
-//   - Declencheurs par liaison : enfonce (defaut), presse, relache, maintenu
-//     N s, tape, double tape ; ACCORD de touches (Ctrl+S), et l'accord bloque
-//     la touche seule du meme contexte (Ctrl+S n'est pas aussi « S »).
-//   - Contextes avec PRIORITE, allumes ou eteints ; un contexte qui CONSOMME
-//     reserve ses entrees : le menu (priorite 10) prend Echap et les fleches,
-//     le jeu (priorite 0) ne les voit plus tant que le menu est allume.
-//   - Un NkInputMap = UN joueur : ses peripheriques lui sont ATTRIBUES
-//     (clavier + souris, doigt, une manette, ou toutes). NkInputPlayers fait
-//     rejoindre une manette au premier joueur qui n'en a pas.
-//   - Capture « appuyez sur une touche » (BeginRebind) pour reconfigurer.
-//   - Texte lisible, ligne par ligne, ligne fautive refusee AVEC son numero
-//     (voir NkInputMapText.cpp pour le format).
-//   - Lecture par INTERROGATION (IsDown, WasPressed, Value, Value2D) ET par
-//     RAPPELS (OnAction : debut, en cours, fin).
-//   - Aucune allocation par image : les tableaux vivent a la declaration.
-//
-// ⚠️ CE N'EST PAS NkActionManager / NkAxisManager, ET ILS RESTENT. Les deux
-//    gestionnaires de NkEventDispatcher.h (par noms, par rappels, alimentes
-//    automatiquement par NkWESystem) gardent leur API et leur conduite. Ce
-//    systeme-ci est plus complet ; le texte de NkLoadBindings y reste lisible
-//    pour les codes (« Key:SPACE »), pas pour les lignes (« action/axis »).
-//
-// Usage :
-//     NkInputMap carte;
-//     const NkInputActionId sauter = carte.DeclareAction("Sauter", NkInputValueType::NK_InputValueType_Button);
-//     const NkInputActionId bouger = carte.DeclareAction("Bouger", NkInputValueType::NK_InputValueType_Axis_2D);
-//     const int32 jeu = carte.AddContext("Jeu", 0);
-//     carte.Context(jeu)->Add(NkInputBinding::Key(sauter, NkKey::NK_Key_Space));
-//     carte.Context(jeu)->Add(NkInputBinding::Composite2D(bouger, NkInputCode::Key(NkKey::NK_Key_D), ...));
-//     // chaque evenement : carte.Read(ev) ; chaque image : carte.Update(dt, &manettes)
-//     if (carte.WasPressed(sauter)) { ... }
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkInputMap.h
+ * @brief LE systeme d'entree configurable du noyau : un jeu ou une application
+ *        declare des ACTIONS typees (bouton, axe 1D, axe 2D), les relie a des
+ *        ENTREES dans des CONTEXTES empilables, et lit ensuite des actions --
+ *        jamais des touches. Unkeny et Noge le partagent ; il ne connait ni l'un
+ *        ni l'autre.
+ * @details Caracteristiques :
+ *            - Actions typees : NK_InputValueType_Button (0..1), NK_InputValueType_Axis_1D (-1..1),
+ *              NK_InputValueType_Axis_2D (vecteur, longueur bornee a 1 : la diagonale au clavier
+ *              n'est pas 41 % plus rapide).
+ *            - Sources : un NkInputCode de NKEvent (touche, bouton de souris, molette,
+ *              bouton et axe de manette -- MEME texte que NkLoadBindings), un composite
+ *              (ZQSD/WASD -> axe 2D, deux touches -> axe 1D), un stick entier, le
+ *              deplacement de la souris, une zone d'ecran, un joystick virtuel
+ *              flottant, un geste de NkGestureRecognizer.
+ *            - Modificateurs par liaison : zone morte axiale ou radiale (avec butee),
+ *              echelle, inversion, permutation X/Y, courbe de reponse, lissage.
+ *            - Declencheurs par liaison : enfonce (defaut), presse, relache, maintenu
+ *              N s, tape, double tape ; ACCORD de touches (Ctrl+S), et l'accord bloque
+ *              la touche seule du meme contexte (Ctrl+S n'est pas aussi « S »).
+ *            - Contextes avec PRIORITE, allumes ou eteints ; un contexte qui CONSOMME
+ *              reserve ses entrees : le menu (priorite 10) prend Echap et les fleches,
+ *              le jeu (priorite 0) ne les voit plus tant que le menu est allume.
+ *            - Un NkInputMap = UN joueur : ses peripheriques lui sont ATTRIBUES
+ *              (clavier + souris, doigt, une manette, ou toutes). NkInputPlayers fait
+ *              rejoindre une manette au premier joueur qui n'en a pas.
+ *            - Capture « appuyez sur une touche » (BeginRebind) pour reconfigurer.
+ *            - Texte lisible, ligne par ligne, ligne fautive refusee AVEC son numero
+ *              (voir NkInputMapText.cpp pour le format).
+ *            - Lecture par INTERROGATION (IsDown, WasPressed, Value, Value2D) ET par
+ *              RAPPELS (OnAction : debut, en cours, fin).
+ *            - Aucune allocation par image : les tableaux vivent a la declaration.
+ *
+ *          ⚠️ CE N'EST PAS NkActionManager / NkAxisManager, ET ILS RESTENT. Les deux
+ *             gestionnaires de NkEventDispatcher.h (par noms, par rappels, alimentes
+ *             automatiquement par NkWESystem) gardent leur API et leur conduite. Ce
+ *             systeme-ci est plus complet ; le texte de NkLoadBindings y reste lisible
+ *             pour les codes (« Key:SPACE »), pas pour les lignes (« action/axis »).
+ *
+ *          Usage :
+ *              NkInputMap carte;
+ *              const NkInputActionId sauter = carte.DeclareAction("Sauter", NkInputValueType::NK_InputValueType_Button);
+ *              const NkInputActionId bouger = carte.DeclareAction("Bouger", NkInputValueType::NK_InputValueType_Axis_2D);
+ *              const int32 jeu = carte.AddContext("Jeu", 0);
+ *              carte.Context(jeu)->Add(NkInputBinding::Key(sauter, NkKey::NK_Key_Space));
+ *              carte.Context(jeu)->Add(NkInputBinding::Composite2D(bouger, NkInputCode::Key(NkKey::NK_Key_D), ...));
+ *              // chaque evenement : carte.Read(ev) ; chaque image : carte.Update(dt, &manettes)
+ *              if (carte.WasPressed(sauter)) { ... }
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 

@@ -1,53 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
- * @File    NkJPEGCodec.cpp
- * @Brief   Codec JPEG baseline DCT — portage production-ready de stb_image v2.16.
- *          Encodeur JFIF complet (SOF0, DQT, DHT, SOS, scan entropique).
- *          (public domain original : Sean Barrett). Aucun header stb inclus.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- *
- * ─── CORRECTIONS CRITIQUES APPLIQUEES ────────────────────────────────────────
- *
- *  BUG A — Grow() injectait 0xFF dans le buffer lors d'un marker valide
- *    stb: marker trouvé → marker=c; noMore=true; return;  (rien dans buf)
- *    CORRIGE: retour immédiat sans toucher buf/cnt
- *
- *  BUG B — Grow() ne faisait pas avancer pos correctement
- *    CORRIGE: get8() = pos<size ? data[pos++] : 0u  (lit ET avance)
- *
- *  BUG C — Dequantification AC: coeff[zig] *= qt[zig] et NON qt[k]
- *    kDeZig donne la position naturelle depuis l'indice zigzag.
- *    qt[] est indexé en position naturelle.
- *    CORRIGE: zig=kDeZig[k]; coeff[zig]=ext*qt[zig]
- *
- *  BUG D — ExtendReceive: sgn doit être int32 (signed) pour >> 31 correct
- *    CORRIGE: int32 sgn = int32(buf) >> 31;
- *
- *  BUG E — Upsampling 1:1: jCp ne remplissait que cbW octets, pas w
- *    CORRIGE: copie min(cbW,w) puis répète le dernier pixel si cbW < w
- *
- *  BUG F — Encodeur SOS mal formé pour YCbCr 4:2:0 (longueur segment)
- *    CORRIGE: longueur SOS = 2 + 1 + ns*2 + 3
- *
- *  BUG G — Encodeur: YCbCr 4:2:0 Cb/Cr subsampled calculés incorrectement
- *    CORRIGE: moyenne 2x2 avant FDCT, blocs Y encodés avant Cb/Cr
- *
- *  BUG H — RST markers ignorés silencieusement → désync du bitstream
- *    CORRIGE: RST markers réinitialisent les predicteurs DC
- *
- *  BUG I — DQT: qtab stocké en position zigzag, IDCT attend naturel
- *    CORRIGE: dequantification appliquée AVANT dézigzag
- *             (ou qtab stocké en naturel via kDeZig lors du parsing)
- *
- *  BUG J — SOF0: composantes dont hSamp/vSamp == 0 → division par zéro
- *    CORRIGE: validation hSamp/vSamp >= 1
- *
- *  BUG K — EXIF: lecture IFD sans vérification de l'endianness du type
- *    CORRIGE: lecture SHORT (type 3) ou LONG (type 4) selon le champ type
- * ─────────────────────────────────────────────────────────────────────────────
+ * @file NkJPEGCodec.cpp
+ * @brief Codec JPEG baseline DCT — portage production-ready de stb_image v2.16.
+ *        Encodeur JFIF complet (SOF0, DQT, DHT, SOS, scan entropique).
+ *        (public domain original : Sean Barrett). Aucun header stb inclus.
+ * @details ─── CORRECTIONS CRITIQUES APPLIQUEES ────────────────────────────────────────
+ *           BUG A — Grow() injectait 0xFF dans le buffer lors d'un marker valide
+ *           BUG B — Grow() ne faisait pas avancer pos correctement
+ *           BUG C — Dequantification AC: coeff[zig] *= qt[zig] et NON qt[k]
+ *           BUG D — ExtendReceive: sgn doit être int32 (signed) pour >> 31 correct
+ *           BUG E — Upsampling 1:1: jCp ne remplissait que cbW octets, pas w
+ *           BUG F — Encodeur SOS mal formé pour YCbCr 4:2:0 (longueur segment)
+ *           BUG G — Encodeur: YCbCr 4:2:0 Cb/Cr subsampled calculés incorrectement
+ *           BUG H — RST markers ignorés silencieusement → désync du bitstream
+ *           BUG I — DQT: qtab stocké en position zigzag, IDCT attend naturel
+ *           BUG J — SOF0: composantes dont hSamp/vSamp == 0 → division par zéro
+ *           BUG K — EXIF: lecture IFD sans vérification de l'endianness du type
+ *          ─────────────────────────────────────────────────────────────────────────────
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #include "NKImage/Codecs/JPEG/NkJPEGCodec.h"

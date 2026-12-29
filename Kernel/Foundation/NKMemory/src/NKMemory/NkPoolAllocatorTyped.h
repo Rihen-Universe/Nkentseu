@@ -1,21 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkPoolAllocatorTyped.h
-// =============================================================================
-// Description :
-//   Wrapper type-safe pour NkFixedPoolAllocator avec gestion automatique du cycle de vie C++.
-//
-// Caractéristiques :
-//  - Header-only : toutes les implémentations sont inline (requis pour templates)
-//  - Réutilisation de NkFixedPoolAllocator (ZÉRO duplication de logique pool)
-//  - Placement new/delete automatique pour construction/destruction type-safe
-//  - API familière : New<T>(), Delete<T>() similaire à NkAllocator
-//  - Thread-safe : délègue la synchronisation au pool sous-jacent
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkPoolAllocatorTyped.h
+ * @brief Wrapper type-safe pour NkFixedPoolAllocator avec gestion automatique du cycle de vie C++.
+ * @details Caractéristiques :
+ *          - Header-only : toutes les implémentations sont inline (requis pour templates)
+ *          - Réutilisation de NkFixedPoolAllocator (ZÉRO duplication de logique pool)
+ *          - Placement new/delete automatique pour construction/destruction type-safe
+ *          - API familière : New<T>(), Delete<T>() similaire à NkAllocator
+ *          - Thread-safe : délègue la synchronisation au pool sous-jacent
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -391,8 +385,3 @@ namespace nkentseu {
 	- Si performance degrade : profiler New/Delete appelés trop fréquemment, envisager batch allocation
 	- Dump debug : itérer sur les objets actifs et logger GetUsage() périodiquement
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

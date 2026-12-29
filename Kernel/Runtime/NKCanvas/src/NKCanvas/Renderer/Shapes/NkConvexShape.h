@@ -1,39 +1,36 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkConvexShape.h
+ * @brief Un polygone convexe dont l'appelant donne les sommets (comme sf::ConvexShape).
+ * @details Polygone convexe arbitraire (style SFML)
+ *
+ *          Permet de definir un polygone convexe avec un nombre quelconque de sommets
+ *          fournis par l'utilisateur (3+). Pour les polygones concaves, il faut
+ *          pre-trianguler cote utilisateur ou utiliser plusieurs NkConvexShape.
+ *
+ *            NkConvexShape pentagon;
+ *            pentagon.SetPointCount(5);
+ *            pentagon.SetPoint(0, { 50.f,   0.f});
+ *            pentagon.SetPoint(1, {100.f,  35.f});
+ *            pentagon.SetPoint(2, { 80.f,  90.f});
+ *            pentagon.SetPoint(3, { 20.f,  90.f});
+ *            pentagon.SetPoint(4, {  0.f,  35.f});
+ *            pentagon.SetFillColor(NkColor2D::Magenta);
+ *            target.Draw(pentagon);
+ *
+ *          LIMITES
+ *            - NkShape::Draw triangule en TRIANGLE_FAN, valable UNIQUEMENT pour convexes.
+ *              Polygone concave -> rendu incorrect (auto-intersection visuelle des
+ *              triangles). Pour le concave, utiliser une vraie triangulation
+ *              (ear-clipping / Delaunay) cote app et passer le resultat via NkVertexArray.
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKCONVEXSHAPE_H__
 #define __NKENTSEU_NKCANVAS_NKCONVEXSHAPE_H__
-/**
- * @file NkConvexShape.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Un polygone convexe dont l'appelant donne les sommets (comme sf::ConvexShape).
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkConvexShape.h — Polygone convexe arbitraire (style SFML)
-//
-// Permet de definir un polygone convexe avec un nombre quelconque de sommets
-// fournis par l'utilisateur (3+). Pour les polygones concaves, il faut
-// pre-trianguler cote utilisateur ou utiliser plusieurs NkConvexShape.
-//
-//   NkConvexShape pentagon;
-//   pentagon.SetPointCount(5);
-//   pentagon.SetPoint(0, { 50.f,   0.f});
-//   pentagon.SetPoint(1, {100.f,  35.f});
-//   pentagon.SetPoint(2, { 80.f,  90.f});
-//   pentagon.SetPoint(3, { 20.f,  90.f});
-//   pentagon.SetPoint(4, {  0.f,  35.f});
-//   pentagon.SetFillColor(NkColor2D::Magenta);
-//   target.Draw(pentagon);
-//
-// LIMITES
-//   - NkShape::Draw triangule en TRIANGLE_FAN, valable UNIQUEMENT pour convexes.
-//     Polygone concave -> rendu incorrect (auto-intersection visuelle des
-//     triangles). Pour le concave, utiliser une vraie triangulation
-//     (ear-clipping / Delaunay) cote app et passer le resultat via NkVertexArray.
-// =============================================================================
 
 #include "NkShape.h"
 #include "NKContainers/Sequential/NkVector.h"

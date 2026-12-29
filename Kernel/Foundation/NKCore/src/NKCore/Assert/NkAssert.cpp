@@ -1,27 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkAssert.cpp
-// =============================================================================
-// Description :
-//   Implémentation du gestionnaire d'assertions et callbacks par défaut.
-//
-// Caractéristiques :
-//  - Définition de la variable statique sAssertCallback pour stockage du handler
-//  - Implémentation des méthodes statiques de NkAssertHandler
-//  - Callback par défaut avec logging stderr et comportement debug/release adaptatif
-//  - Thread-safety : accès au callback protégé (à compléter selon besoins)
-//  - Intégration avec NkDebugBreak.h pour breakpoints debugger
-//
-// Intégration :
-//  - Utilise NKCore/Assert/NkAssertHandler.h pour déclaration de la classe
-//  - Utilise NKCore/Assert/NkDebugBreak.h pour NKENTSEU_DEBUG_BREAK()
-//  - Utilise <cstdio> pour fprintf vers stderr
-//  - Utilise <cstdlib> pour ::abort()
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkAssert.cpp
+ * @brief Implémentation du gestionnaire d'assertions et callbacks par défaut.
+ * @details Caractéristiques :
+ *           - Définition de la variable statique sAssertCallback pour stockage du handler
+ *           - Implémentation des méthodes statiques de NkAssertHandler
+ *           - Callback par défaut avec logging stderr et comportement debug/release adaptatif
+ *           - Thread-safety : accès au callback protégé (à compléter selon besoins)
+ *           - Intégration avec NkDebugBreak.h pour breakpoints debugger
+ *
+ *          Intégration :
+ *           - Utilise NKCore/Assert/NkAssertHandler.h pour déclaration de la classe
+ *           - Utilise NKCore/Assert/NkDebugBreak.h pour NKENTSEU_DEBUG_BREAK()
+ *           - Utilise <cstdio> pour fprintf vers stderr
+ *           - Utilise <cstdlib> pour ::abort()
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // PRECOMPILED HEADER (requis pour tous les fichiers .cpp du projet)
@@ -204,8 +198,3 @@ namespace nkentseu {
 //   @endcode
 //
 // =============================================================================
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

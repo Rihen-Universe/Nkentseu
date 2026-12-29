@@ -1,21 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkCocoaCameraBackend.h
-// =============================================================================
-// Description :
-//   Le dorsal macOS de la capture caméra (AVFoundation).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkCocoaCameraBackend.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkCocoaCameraBackend : AVCaptureSession et AVCaptureVideoDataOutput pour le flux, AVAssetWriter pour
  *        l'enregistrement vidéo H.264 en temps réel. Le corps est dans NkCocoaCameraBackend.mm.
+ * @details Le dorsal macOS de la capture caméra (AVFoundation).
  * @ingroup CameraBackends
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

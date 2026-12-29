@@ -1,34 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkIRenderer2D.h
+ * @brief L'interface des moteurs de rendu 2D, et celle des objets de l'ancienne voie (NkIDrawable2D).
+ * @details Abstract 2D renderer interface (SFML-like)
+ *
+ *          Usage pattern:
+ *            auto* renderer = NkRenderer2DFactory::Create(graphicsCtx);
+ *            renderer->Begin();
+ *                renderer->Draw(sprite);
+ *                renderer->Draw(text);
+ *                renderer->DrawRect(...);
+ *            renderer->End();
+ *
+ *          All backends share this interface. Implementations live in:
+ *            Backends/Software/NkSoftwareRenderer2D
+ *            Backends/OpenGL/NkOpenGLRenderer2D
+ *            Backends/Vulkan/NkVulkanRenderer2D
+ *            Backends/DirectX/NkDX11Renderer2D
+ *            Backends/DirectX/NkDX12Renderer2D
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKIRENDERER2D_H__
 #define __NKENTSEU_NKCANVAS_NKIRENDERER2D_H__
-/**
- * @file NkIRenderer2D.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief L'interface des moteurs de rendu 2D, et celle des objets de l'ancienne voie (NkIDrawable2D).
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkIRenderer2D.h — Abstract 2D renderer interface (SFML-like)
-//
-// Usage pattern:
-//   auto* renderer = NkRenderer2DFactory::Create(graphicsCtx);
-//   renderer->Begin();
-//       renderer->Draw(sprite);
-//       renderer->Draw(text);
-//       renderer->DrawRect(...);
-//   renderer->End();
-//
-// All backends share this interface. Implementations live in:
-//   Backends/Software/NkSoftwareRenderer2D
-//   Backends/OpenGL/NkOpenGLRenderer2D
-//   Backends/Vulkan/NkVulkanRenderer2D
-//   Backends/DirectX/NkDX11Renderer2D
-//   Backends/DirectX/NkDX12Renderer2D
-// =============================================================================
 #include "NkRenderer2DTypes.h"
 #include "NKMemory/NkUniquePtr.h"
 

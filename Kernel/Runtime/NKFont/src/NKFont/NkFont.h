@@ -1,35 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFont.h
-// =============================================================================
-// Description :
-//   API publique NKFont V2.1
-//
-// Nouveautés V2.1 :
-//   - sdfMode / sdfSpread : mode SDF pour rendu net à toute taille
-//   - Support WOFF / OTF-CFF via NkFontParser
-//   - kNkFontFragSDF : shader GLSL pour rendu SDF
-//   - GetGlyphOutlinePoints : extraction des contours vectoriels pour mesh 3D
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkFont.h
+ * @brief L'atlas de polices (NkFontAtlas), la police à une taille (NkFont), leur configuration, l'UTF-8 et les
+ *        shaders de rendu.
+ * @details API publique NKFont V2.1
+ *
+ *          Nouveautés V2.1 :
+ *            - sdfMode / sdfSpread : mode SDF pour rendu net à toute taille
+ *            - Support WOFF / OTF-CFF via NkFontParser
+ *            - kNkFontFragSDF : shader GLSL pour rendu SDF
+ *            - GetGlyphOutlinePoints : extraction des contours vectoriels pour mesh 3D
+ * @ingroup NKFont
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 /**
  * @defgroup NKFont NKFont
  * @brief Polices de caractères : lire un TTF, OTF ou WOFF, rasteriser ses glyphes dans un atlas (alpha ou SDF),
  *        mesurer un texte, extruder des glyphes en 3D.
- */
-
-/**
- * @file NkFont.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief L'atlas de polices (NkFontAtlas), la police à une taille (NkFont), leur configuration, l'UTF-8 et les
- *        shaders de rendu.
- * @ingroup NKFont
  */
 
 #pragma once
@@ -785,8 +773,3 @@ void main() {
 } // namespace nkentseu
 
 #endif // NK_NKFONT_NKFONT_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-// Tous droits réservés.
-// ============================================================

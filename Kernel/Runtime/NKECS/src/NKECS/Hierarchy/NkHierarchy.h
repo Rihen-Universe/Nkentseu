@@ -1,52 +1,41 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkHierarchy.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La hiérarchie des entités : le composant NkParent et les fonctions qui posent un parent, parcourent les
  *        enfants et descendants, et détruisent un sous-arbre.
+ * @details La hierarchie parent / enfant d'un NkWorld, reduite a sa TOPOLOGIE : qui est
+ *            l'enfant de qui. Aucune transformation ici — un moteur 2D et un moteur 3D ne
+ *            composent pas leurs repères de la meme facon, et chacun le fait chez lui
+ *            (Unkeny : NkUnkenyHierarchie ; Noge : NkSceneGraph).
+ *
+ *          Caracteristiques :
+ *            - UNE seule verite : le lien `NkParent` porte par l'ENFANT. Les enfants d'une
+ *              entite se DEDUISENT (requete), ils ne sont stockes nulle part. Une liste
+ *              d'enfants tenue a cote du lien parent est une seconde copie de la meme
+ *              relation, et deux copies divergent au premier Destroy qui oublie l'une.
+ *            - Aucun plafond : ni nombre d'enfants, ni profondeur (la garde anti-boucle
+ *              s'arrete a kMaxHierarchyDepth pour qu'un lien corrompu ne fige pas le jeu).
+ *            - Copiable bit a bit : NkParent passe dans une photo d'etat sans code.
+ *            - Un lien vers une entite MORTE se lit comme « racine » (IsAlive, generation) :
+ *              detruire un parent par NkWorld::Destroy ne fait planter personne.
+ *
+ *          ⚠️ D'OU VIENT NkParent — la regle « chercher qui porte deja »
+ *            Noge avait deja ce composant, a l'identique (`ecs::NkParent { entity }`,
+ *            Noge/ECS/Components/Core/NkTransform.h). Il DESCEND ici pour que tout moteur
+ *            sur NKECS partage le meme lien ; Noge l'inclut desormais depuis ce fichier,
+ *            sans changement de nom, de champ ni de disposition.
+ *            Son `NkChildren` (64 enfants au plus) reste chez Noge : c'est SON cache,
+ *            entretenu par NkSceneGraph::SetParent. Les fonctions ci-dessous ne le
+ *            connaissent pas — un monde Noge passe par NkSceneGraph, pas par elles.
+ *
+ *          Algorithmes implementes :
+ *            - Garde anti-cycle par remontee de la chaine des parents (O(profondeur))
+ *            - Enfants et descendants par requete sur NkParent (O(n) par appel : le prix
+ *              de la verite unique, assume ; un moteur qui en a besoin a chaque trame
+ *              trie une fois par profondeur, cf. Unkeny)
  * @ingroup ECSHierarchy
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-//
-// NkHierarchy.h
-// =============================================================================
-// Description :
-//   La hierarchie parent / enfant d'un NkWorld, reduite a sa TOPOLOGIE : qui est
-//   l'enfant de qui. Aucune transformation ici — un moteur 2D et un moteur 3D ne
-//   composent pas leurs repères de la meme facon, et chacun le fait chez lui
-//   (Unkeny : NkUnkenyHierarchie ; Noge : NkSceneGraph).
-//
-// Caracteristiques :
-//   - UNE seule verite : le lien `NkParent` porte par l'ENFANT. Les enfants d'une
-//     entite se DEDUISENT (requete), ils ne sont stockes nulle part. Une liste
-//     d'enfants tenue a cote du lien parent est une seconde copie de la meme
-//     relation, et deux copies divergent au premier Destroy qui oublie l'une.
-//   - Aucun plafond : ni nombre d'enfants, ni profondeur (la garde anti-boucle
-//     s'arrete a kMaxHierarchyDepth pour qu'un lien corrompu ne fige pas le jeu).
-//   - Copiable bit a bit : NkParent passe dans une photo d'etat sans code.
-//   - Un lien vers une entite MORTE se lit comme « racine » (IsAlive, generation) :
-//     detruire un parent par NkWorld::Destroy ne fait planter personne.
-//
-// ⚠️ D'OU VIENT NkParent — la regle « chercher qui porte deja »
-//   Noge avait deja ce composant, a l'identique (`ecs::NkParent { entity }`,
-//   Noge/ECS/Components/Core/NkTransform.h). Il DESCEND ici pour que tout moteur
-//   sur NKECS partage le meme lien ; Noge l'inclut desormais depuis ce fichier,
-//   sans changement de nom, de champ ni de disposition.
-//   Son `NkChildren` (64 enfants au plus) reste chez Noge : c'est SON cache,
-//   entretenu par NkSceneGraph::SetParent. Les fonctions ci-dessous ne le
-//   connaissent pas — un monde Noge passe par NkSceneGraph, pas par elles.
-//
-// Algorithmes implementes :
-//   - Garde anti-cycle par remontee de la chaine des parents (O(profondeur))
-//   - Enfants et descendants par requete sur NkParent (O(n) par appel : le prix
-//     de la verite unique, assume ; un moteur qui en a besoin a chaque trame
-//     trie une fois par profondeur, cf. Unkeny)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
 
 #pragma once
 

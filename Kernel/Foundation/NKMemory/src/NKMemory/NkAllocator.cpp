@@ -1,20 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkAllocator.cpp
-// =============================================================================
-// Description :
-//   Implémentations des allocateurs mémoire concrets.
-//
-// Caractéristiques :
-//  - Inclusion systématique de "pch.h" en premier pour la précompilation
-//  - Réutilisation maximale des utilitaires NKMemory/NKCore (ZÉRO duplication)
-//  - Implémentations plateforme-aware avec fallbacks portables
-//  - Gestion thread-safe des singletons via Meyer's pattern
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkAllocator.cpp
+ * @brief Implémentations des allocateurs mémoire concrets.
+ * @details Caractéristiques :
+ *          - Inclusion systématique de "pch.h" en premier pour la précompilation
+ *          - Réutilisation maximale des utilitaires NKMemory/NKCore (ZÉRO duplication)
+ *          - Implémentations plateforme-aware avec fallbacks portables
+ *          - Gestion thread-safe des singletons via Meyer's pattern
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // PRÉ-COMPILED HEADER - TOUJOURS EN PREMIER
@@ -1322,8 +1316,3 @@ namespace nkentseu {
 	- Pour usage multi-thread : protéger avec mutex externe ou utiliser un allocateur par thread
 	- Les singletons globaux sont thread-safe à l'initialisation (C++11+)
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

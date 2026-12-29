@@ -1,22 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_input_from_string.cpp
-//
-// Relire une commande depuis du texte. Sans ces conversions, une association
-// touche-action ne pouvait pas venir d'un fichier : on savait ecrire
-// "NK_SPACE", pas le relire. Un menu de configuration des commandes etait donc
-// impossible, et les associations restaient figees dans le code.
-//
-// Ces tests fixent trois choses :
-//   1. l'aller-retour NkInputCode -> texte -> NkInputCode ne perd rien,
-//   2. un joueur peut ecrire "SPACE" ou "space" sans prefixe ni majuscules,
-//   3. un texte qui ne designe rien est REFUSE, et le dit.
-//
-// Le troisieme point est le plus important : une configuration illisible qui
-// passe en silence donne un jeu ou une touche ne repond pas, sans message.
-// =============================================================================
+/**
+ * @file test_input_from_string.cpp
+ * @brief Relire une commande depuis du texte. Sans ces conversions, une association
+ *        touche-action ne pouvait pas venir d'un fichier : on savait ecrire
+ *        "NK_SPACE", pas le relire. Un menu de configuration des commandes etait donc
+ *        impossible, et les associations restaient figees dans le code.
+ * @details Ces tests fixent trois choses :
+ *            1. l'aller-retour NkInputCode -> texte -> NkInputCode ne perd rien,
+ *            2. un joueur peut ecrire "SPACE" ou "space" sans prefixe ni majuscules,
+ *            3. un texte qui ne designe rien est REFUSE, et le dit.
+ *
+ *          Le troisieme point est le plus important : une configuration illisible qui
+ *          passe en silence donne un jeu ou une touche ne repond pas, sans message.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

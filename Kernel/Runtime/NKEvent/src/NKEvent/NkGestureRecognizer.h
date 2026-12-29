@@ -1,54 +1,48 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkGestureRecognizer.h
-// =============================================================================
-// Description :
-//   Reconnaisseur de gestes INDEPENDANT DE LA PLATEFORME. Il lit les contacts
-//   bruts (NkTouchBeginEvent / Move / End / Cancel, jusqu'a 32 points) et
-//   EMET les gestes deja declares dans NkTouchEvent.h : tape (simple, double,
-//   multiple), appui long, glisser (pan), pincer (zoom), rotation, balayage.
-//
-// Caracteristiques :
-//   - Aucune plateforme n'emettait ces gestes (grep du 29/09 : zero emetteur,
-//     zero consommateur). Les ecrire UNE fois ici, au-dessus des contacts, les
-//     donne a toutes : Android, iOS, Web, HarmonyOS, et tout ce qui viendra.
-//   - Le temps est FOURNI par l'appelant (millisecondes), jamais lu ici : c'est
-//     ce qui rend le banc deterministe. NkEventSystem passe l'horodatage de
-//     l'evenement tactile, et l'horloge de NKTime pour l'appui long.
-//   - Les contacts sont suivis PAR IDENTIFIANT : Android ne met dans
-//     Begin/End que le doigt qui change, le Web aussi, mais un Move Android
-//     porte tous les doigts. Suivre par position dans le tableau aurait
-//     confondu les deux conventions.
-//   - Aucune allocation : 32 contacts en tableau fixe.
-//
-// Algorithmes implementes :
-//   - tape      : tous les doigts leves sans avoir quitte la tolerance, en
-//                 moins de `tapMaxMs` ; `tapCount` croit si la tape suivante
-//                 commence moins de `doubleTapMaxMs` apres la precedente, pres
-//                 d'elle, avec le meme nombre de doigts ;
-//   - appui long: immobile au-dela de `longPressMs` (emis UNE fois, par
-//                 OnTouchEvent ou Update) ; la tape du relachement est alors
-//                 supprimee ;
-//   - pan       : le centroide des doigts, des qu'un doigt sort de la
-//                 tolerance. Le premier pan porte tout le trajet depuis
-//                 l'appui : la somme des deltas vaut le deplacement total ;
-//   - balayage  : au relachement, trajet >= `swipeMinPx`, en moins de
-//                 `swipeMaxMs`, a une vitesse moyenne >= `swipeMinSpeed` ;
-//                 direction = axe dominant (y vers le BAS, comme l'ecran) ;
-//   - pincer    : distance entre les deux premiers doigts, rapport cumule ;
-//                 demarre au-dela de `pinchStartRatio` ;
-//   - rotation  : angle de la meme paire, en degres, >0 = horaire a l'ecran ;
-//                 demarre au-dela de `rotateStartDeg`.
-//
-// ⚠️ LES EVENEMENTS DE GESTE N'ONT PAS DE PHASE, et ce fichier n'en ajoute
-//    pas : ils sont declares ainsi dans NkTouchEvent.h, et la regle est de les
-//    reutiliser, pas de les redefinir. Qui veut savoir si un pincement est EN
-//    COURS lit IsPinching() / IsPanning() ici.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkGestureRecognizer.h
+ * @brief Reconnaisseur de gestes INDEPENDANT DE LA PLATEFORME. Il lit les contacts
+ *        bruts (NkTouchBeginEvent / Move / End / Cancel, jusqu'a 32 points) et
+ *        EMET les gestes deja declares dans NkTouchEvent.h : tape (simple, double,
+ *        multiple), appui long, glisser (pan), pincer (zoom), rotation, balayage.
+ * @details Caracteristiques :
+ *            - Aucune plateforme n'emettait ces gestes (grep du 29/09 : zero emetteur,
+ *              zero consommateur). Les ecrire UNE fois ici, au-dessus des contacts, les
+ *              donne a toutes : Android, iOS, Web, HarmonyOS, et tout ce qui viendra.
+ *            - Le temps est FOURNI par l'appelant (millisecondes), jamais lu ici : c'est
+ *              ce qui rend le banc deterministe. NkEventSystem passe l'horodatage de
+ *              l'evenement tactile, et l'horloge de NKTime pour l'appui long.
+ *            - Les contacts sont suivis PAR IDENTIFIANT : Android ne met dans
+ *              Begin/End que le doigt qui change, le Web aussi, mais un Move Android
+ *              porte tous les doigts. Suivre par position dans le tableau aurait
+ *              confondu les deux conventions.
+ *            - Aucune allocation : 32 contacts en tableau fixe.
+ *
+ *          Algorithmes implementes :
+ *            - tape      : tous les doigts leves sans avoir quitte la tolerance, en
+ *                          moins de `tapMaxMs` ; `tapCount` croit si la tape suivante
+ *                          commence moins de `doubleTapMaxMs` apres la precedente, pres
+ *                          d'elle, avec le meme nombre de doigts ;
+ *            - appui long: immobile au-dela de `longPressMs` (emis UNE fois, par
+ *                          OnTouchEvent ou Update) ; la tape du relachement est alors
+ *                          supprimee ;
+ *            - pan       : le centroide des doigts, des qu'un doigt sort de la
+ *                          tolerance. Le premier pan porte tout le trajet depuis
+ *                          l'appui : la somme des deltas vaut le deplacement total ;
+ *            - balayage  : au relachement, trajet >= `swipeMinPx`, en moins de
+ *                          `swipeMaxMs`, a une vitesse moyenne >= `swipeMinSpeed` ;
+ *                          direction = axe dominant (y vers le BAS, comme l'ecran) ;
+ *            - pincer    : distance entre les deux premiers doigts, rapport cumule ;
+ *                          demarre au-dela de `pinchStartRatio` ;
+ *            - rotation  : angle de la meme paire, en degres, >0 = horaire a l'ecran ;
+ *                          demarre au-dela de `rotateStartDeg`.
+ *
+ *          ⚠️ LES EVENEMENTS DE GESTE N'ONT PAS DE PHASE, et ce fichier n'en ajoute
+ *             pas : ils sont declares ainsi dans NkTouchEvent.h, et la regle est de les
+ *             reutiliser, pas de les redefinir. Qui veut savoir si un pincement est EN
+ *             COURS lit IsPinching() / IsPanning() ici.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 

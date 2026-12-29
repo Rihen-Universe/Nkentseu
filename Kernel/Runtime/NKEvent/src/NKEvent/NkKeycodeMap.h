@@ -1,47 +1,40 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKEvent/NkKeycodeMap.h
-// Conversion bidirectionnelle entre codes natifs de chaque plateforme
-// et le NkKey cross-platform du framework.
-//
-// THÉORIE : Scancode vs Keycode vs NkKey
-// =======================================
-//
-// SCANCODE (Position physique)
-//   - Identifie une POSITION physique sur le clavier
-//   - Indépendant de la disposition (layout QWERTY/AZERTY...)
-//   - Basé sur le standard USB HID Usage Table (p. 53)
-//   - Exemple : la touche "A" US et "Q" AZERTY ont le MÊME scancode
-//
-// NkKey (Code sémantique cross-platform)
-//   - Code logique du framework, basé sur la position US-QWERTY de référence
-//   - Equivalent conceptuel au scancode USB HID pour la portabilité
-//   - Utilisé dans toute l'API événementielle du framework
-//
-// KEYCODE (Virtuel / Caractère)
-//   - Identifie un CARACTÈRE ou une fonction logique
-//   - Dépend du layout clavier et des modificateurs (Shift, AltGr...)
-//   - Exemple : VK_A sur Windows retourne 'a' ou 'A' selon Shift
-//
-// POURQUOI CETTE COUCHE DE MAPPING ?
-//   - Chaque OS utilise son propre système de codes clavier
-//   - Win32 : Virtual Keys (VK_*) + scancodes PS/2 étendus
-//   - X11 : KeySym (Xlib) + keycodes evdev
-//   - macOS : Carbon keyCodes (legacy) + CGEvent codes
-//   - Web : DOM KeyboardEvent.code (string) + keyCode (deprecated)
-//   - Android : AKEYCODE_* constants
-//
-// Cette classe centralise toutes les conversions vers NkKey, garantissant :
-//   - Une API événementielle cohérente sur toutes les plateformes
-//   - Une maintenance isolée des mappings plateforme-spécifiques
-//   - Une extensibilité facile pour ajouter de nouveaux backends
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkKeycodeMap.h
+ * @brief Conversion bidirectionnelle entre codes natifs de chaque plateforme
+ *        et le NkKey cross-platform du framework.
+ * @details THÉORIE : Scancode vs Keycode vs NkKey
+ *
+ *          SCANCODE (Position physique)
+ *            - Identifie une POSITION physique sur le clavier
+ *            - Indépendant de la disposition (layout QWERTY/AZERTY...)
+ *            - Basé sur le standard USB HID Usage Table (p. 53)
+ *            - Exemple : la touche "A" US et "Q" AZERTY ont le MÊME scancode
+ *
+ *          NkKey (Code sémantique cross-platform)
+ *            - Code logique du framework, basé sur la position US-QWERTY de référence
+ *            - Equivalent conceptuel au scancode USB HID pour la portabilité
+ *            - Utilisé dans toute l'API événementielle du framework
+ *
+ *          KEYCODE (Virtuel / Caractère)
+ *            - Identifie un CARACTÈRE ou une fonction logique
+ *            - Dépend du layout clavier et des modificateurs (Shift, AltGr...)
+ *            - Exemple : VK_A sur Windows retourne 'a' ou 'A' selon Shift
+ *
+ *          POURQUOI CETTE COUCHE DE MAPPING ?
+ *            - Chaque OS utilise son propre système de codes clavier
+ *            - Win32 : Virtual Keys (VK_*) + scancodes PS/2 étendus
+ *            - X11 : KeySym (Xlib) + keycodes evdev
+ *            - macOS : Carbon keyCodes (legacy) + CGEvent codes
+ *            - Web : DOM KeyboardEvent.code (string) + keyCode (deprecated)
+ *            - Android : AKEYCODE_* constants
+ *
+ *          Cette classe centralise toutes les conversions vers NkKey, garantissant :
+ *            - Une API événementielle cohérente sur toutes les plateformes
+ *            - Une maintenance isolée des mappings plateforme-spécifiques
+ *            - Une extensibilité facile pour ajouter de nouveaux backends
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -2090,8 +2083,3 @@ namespace nkentseu {
 	   - Fournir un outil CLI pour tester les conversions interactivement
 	   - Inclure les tables de mapping dans les builds de debug pour inspection
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

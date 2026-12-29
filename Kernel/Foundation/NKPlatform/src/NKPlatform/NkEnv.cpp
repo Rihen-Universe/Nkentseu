@@ -1,20 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkEnv.cpp
-// =============================================================================
-// Description :
-//   Implémentations non-template de la gestion des variables d'environnement.
-//
-// Caractéristiques :
-//  - Implémentation portable Windows/POSIX pour les APIs système
-//  - Gestion robuste des erreurs et des cas limites
-//  - Utilisation sécurisée de malloc/free pour NkEnvString
-//  - Déclarations explicites pour les APIs Windows manquantes
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkEnv.cpp
+ * @brief Implémentations non-template de la gestion des variables d'environnement.
+ * @details Caractéristiques :
+ *          - Implémentation portable Windows/POSIX pour les APIs système
+ *          - Gestion robuste des erreurs et des cas limites
+ *          - Utilisation sécurisée de malloc/free pour NkEnvString
+ *          - Déclarations explicites pour les APIs Windows manquantes
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPlatform/NkEnv.h"
 
@@ -528,8 +522,3 @@ namespace nkentseu {
 	} // namespace env
 
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

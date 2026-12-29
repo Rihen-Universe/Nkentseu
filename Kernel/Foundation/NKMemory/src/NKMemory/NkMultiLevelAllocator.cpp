@@ -1,21 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkMultiLevelAllocator.cpp
-// =============================================================================
-// Description :
-//   Implémentation de l'allocateur multi-niveaux avec dispatch intelligent.
-//
-// Caractéristiques :
-//  - Inclusion systématique de "pch.h" en premier pour la précompilation
-//  - Réutilisation maximale : délégation aux pools NKMemory (ZÉRO duplication)
-//  - Thread-safety via NkSpinLock avec guard RAII local (pas de dépendance externe)
-//  - Header de dispatch unifié pour tracking et deallocation correcte
-//  - Rétro-compatibilité avec anciennes allocations LARGE via legacy header
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkMultiLevelAllocator.cpp
+ * @brief Implémentation de l'allocateur multi-niveaux avec dispatch intelligent.
+ * @details Caractéristiques :
+ *          - Inclusion systématique de "pch.h" en premier pour la précompilation
+ *          - Réutilisation maximale : délégation aux pools NKMemory (ZÉRO duplication)
+ *          - Thread-safety via NkSpinLock avec guard RAII local (pas de dépendance externe)
+ *          - Header de dispatch unifié pour tracking et deallocation correcte
+ *          - Rétro-compatibilité avec anciennes allocations LARGE via legacy header
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // PRÉ-COMPILED HEADER - TOUJOURS EN PREMIER
@@ -474,8 +468,3 @@ namespace nkentseu {
 	4. En production : définir NKENTSEU_DISABLE_MULTI_LEVEL_DEBUG pour réduire l'overhead des checks de sécurité
 	5. Pour objets C++ : utiliser placement new/delete manuellement, l'allocateur ne gère que la mémoire brute
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

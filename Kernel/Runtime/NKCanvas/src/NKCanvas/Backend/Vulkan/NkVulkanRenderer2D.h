@@ -1,23 +1,20 @@
+/**
+ * @file NkVulkanRenderer2D.h
+ * @brief Le moteur de rendu 2D du backend Vulkan, construit sur NkBatchRenderer2D.
+ * @details Vulkan 2D renderer backend
+ *          Uses push constants for the projection matrix (no UBO needed for 2D).
+ *          One descriptor set layout: binding 0 = combined image sampler.
+ *          One pipeline per blend mode (4 pipelines max).
+ *          Dynamic VBO/IBO via host-visible buffer (re-mapped each frame).
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKVULKANRENDERER2D_H__
 #define __NKENTSEU_NKCANVAS_NKVULKANRENDERER2D_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-/**
- * @file NkVulkanRenderer2D.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le moteur de rendu 2D du backend Vulkan, construit sur NkBatchRenderer2D.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkVulkanRenderer2D.h — Vulkan 2D renderer backend
-// Uses push constants for the projection matrix (no UBO needed for 2D).
-// One descriptor set layout: binding 0 = combined image sampler.
-// One pipeline per blend mode (4 pipelines max).
-// Dynamic VBO/IBO via host-visible buffer (re-mapped each frame).
-// =============================================================================
 #include "NKCanvas/Renderer/Batch/NkBatchRenderer2D.h"
 #include "NKCanvas/Renderer/Resources/NkTexture.h" // NkTextureFilter / NkTextureWrap enums
 #include "NkVulkanContextData.h"

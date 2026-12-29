@@ -1,25 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NKCore.h
-// =============================================================================
-// Description :
-//   Point d'entrée principal du module NKCore.
-//
-// Caractéristiques :
-//  - Fichier "umbrella header" regroupant tous les exports publics du module
-//  - Inclut les types fondamentaux, utilitaires, conteneurs et algorithmes
-//  - Fournit une interface unifiée pour les composants de base du framework
-//  - Conçu pour être le seul fichier à inclure pour utiliser NKCore
-//
-// Intégration :
-//  - Inclut tous les headers publics de NKCore dans l'ordre de dépendance
-//  - Inclut automatiquement NKPlatform/NKPlatform.h pour les dépendances système
-//  - Peut être inclus seul si NKPlatform n'est pas requis
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NKCore.h
+ * @brief Point d'entrée principal du module NKCore.
+ * @details Caractéristiques :
+ *           - Fichier "umbrella header" regroupant tous les exports publics du module
+ *           - Inclut les types fondamentaux, utilitaires, conteneurs et algorithmes
+ *           - Fournit une interface unifiée pour les composants de base du framework
+ *           - Conçu pour être le seul fichier à inclure pour utiliser NKCore
+ *
+ *          Intégration :
+ *           - Inclut tous les headers publics de NKCore dans l'ordre de dépendance
+ *           - Inclut automatiquement NKPlatform/NKPlatform.h pour les dépendances système
+ *           - Peut être inclus seul si NKPlatform n'est pas requis
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -184,8 +178,3 @@
 /** @} */ // End of CoreModule
 
 #endif // NKENTSEU_CORE_H_INCLUDED
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

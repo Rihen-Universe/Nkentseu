@@ -1,12 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkTexture.cpp — GPU texture lifecycle (backend dispatch)
-// The renderer backend sets the GPU ID / handle after creation.
-// NkTexture only manages the CPU-side metadata; the actual GPU object
-// is owned by the backend that created it.
-// =============================================================================
+/**
+ * @file NkTexture.cpp
+ * @brief GPU texture lifecycle (backend dispatch)
+ *        The renderer backend sets the GPU ID / handle after creation.
+ * @details NkTexture only manages the CPU-side metadata; the actual GPU object
+ *          is owned by the backend that created it.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkTexture.h"
 #include "NkTextureBackend.h"
 #include "NKCanvas/Renderer/Core/NkIRenderer2D.h"

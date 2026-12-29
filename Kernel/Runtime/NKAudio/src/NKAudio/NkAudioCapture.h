@@ -1,20 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkAudioCapture.h
-// =============================================================================
-// Description :
-// ENREGISTREMENT / CAPTURE audio (entrée microphone) — miroir de la sortie.
-// Format normalisé : Float32 interleaved (comme tout NKAudio). Deux modes de
-// consommation : PULL (`Read` depuis un ring buffer) ou PUSH (callback appelé
-// depuis le thread de capture). Backends : WASAPI capture (Windows), Null
-// (autres plateformes / fallback ; ALSA/CoreAudio/AAudio à venir).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkAudioCapture.h
+ * @brief ENREGISTREMENT / CAPTURE audio (entrée microphone) — miroir de la sortie.
+ * @details Format normalisé : Float32 interleaved (comme tout NKAudio). Deux modes de
+ *          consommation : PULL (`Read` depuis un ring buffer) ou PUSH (callback appelé
+ *          depuis le thread de capture). Backends : WASAPI capture (Windows), Null
+ *          (autres plateformes / fallback ; ALSA/CoreAudio/AAudio à venir).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"

@@ -1,28 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// banc_output_libc.cpp
-// =============================================================================
-// Description :
-//   Le banc de NkSortie CONTRE la libc : même travail, même destination, on
-//   compare le temps et les octets écrits.
-//
-//   banc_sortie_libc <mode> <operation> <n> <fichier-de-mesure>
-//     mode      : nk | libc | nk0 (NkSortie SANS tampon : la contre-épreuve)
-//     operation : fputs | puts | printf | fputc | fwrite
-//     n         : nombre de lignes
-//   La sortie standard est redirigée par banc_sortie.sh (fichier, NUL, tube).
-//   La mesure (durée en microsecondes, appels système) va dans le fichier de
-//   mesure, écrit par l'API Windows : elle ne passe ni par NkSortie ni par la
-//   libc mesurées.
-//
-// Ce banc emploie la bibliothèque standard, et c'est voulu : elle est l'objet
-// de la comparaison (comme NKContainers/tests/test_format_libc.cpp).
-//
-// Date     : 2026-10-22
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file banc_output_libc.cpp
+ * @brief Le banc de NkSortie CONTRE la libc : même travail, même destination, on
+ *        compare le temps et les octets écrits.
+ * @details banc_sortie_libc <mode> <operation> <n> <fichier-de-mesure>
+ *              mode      : nk | libc | nk0 (NkSortie SANS tampon : la contre-épreuve)
+ *              operation : fputs | puts | printf | fputc | fwrite
+ *              n         : nombre de lignes
+ *            La sortie standard est redirigée par banc_sortie.sh (fichier, NUL, tube).
+ *            La mesure (durée en microsecondes, appels système) va dans le fichier de
+ *            mesure, écrit par l'API Windows : elle ne passe ni par NkSortie ni par la
+ *            libc mesurées.
+ *
+ *          Ce banc emploie la bibliothèque standard, et c'est voulu : elle est l'objet
+ *          de la comparaison (comme NKContainers/tests/test_format_libc.cpp).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKCore/Text/NkOutput.h"
 #include "NKCore/Text/NkSnprintf.h"
 

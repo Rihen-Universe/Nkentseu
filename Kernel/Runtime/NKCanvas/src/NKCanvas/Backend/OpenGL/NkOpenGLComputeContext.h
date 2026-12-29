@@ -1,19 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkOpenGLComputeContext.h
+ * @brief Le calcul (compute shaders) sur OpenGL.
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKOPENGLCOMPUTECONTEXT_H__
 #define __NKENTSEU_NKCANVAS_NKOPENGLCOMPUTECONTEXT_H__
-/**
- * @file NkOpenGLComputeContext.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le calcul (compute shaders) sur OpenGL.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkOpenGLComputeContext.h — Compute via OpenGL Compute Shaders (GL 4.3+)
-// =============================================================================
 #include "NKCanvas/Compute/NkIComputeContext.h"
 #include "NKCanvas/Core/NkIGraphicsContext.h"
 

@@ -1,13 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkPlanDrawing.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le dessin 2D d'un plan : une feuille A3 SVG par niveau (pièces colorées par usage, murs, ouvertures, cotes,
- * surfaces nettes, cartouche), le plan de masse, et le dossier HTML qui les assemble pour l'impression.
+ *        surfaces nettes, cartouche), le plan de masse, et le dossier HTML qui les assemble pour l'impression.
  * @note Ce que montre chaque feuille, et les attributs relus par le banc : Docs/reference/fr/NKPlan/NkPlanDrawing.md
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKPLAN_NKPLANDRAWING_H__

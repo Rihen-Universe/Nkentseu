@@ -1,41 +1,35 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
- * @File    NkEXRCodec.cpp
- * @Brief   Codec OpenEXR (.exr) decoder from scratch.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
+ * @file NkEXRCodec.cpp
+ * @brief Codec OpenEXR (.exr) decoder from scratch.
+ * @references - ILM/ASWF OpenEXR file specification (public domain documentation)
+ *               https://openexr.com/en/latest/OpenEXRFileLayout.html
+ *             - Compressors source : OpenEXR/IlmImf (BSD licence) consultes pour
+ *               valider l'algorithme de prediction ZIP + wavelet PIZ.
+ * @architecture Le decodeur procede en 5 etapes :
+ *                  1. Validation magic + version + flags (single-part scanline only).
+ *                  2. Parsing de la table d'attributs jusqu'a l'octet null final :
+ *                     chaque attribut = name (cstr) + type (cstr) + size (i32LE) + data.
+ *                     On extrait : channels, compression, dataWindow, lineOrder.
+ *                  3. Lecture de la table d'offsets scanline : pour ceil(H / linesPerBlock)
+ *                     entrees de int64LE, chacune pointant vers un bloc dans le fichier.
+ *                     linesPerBlock depend de la compression (1 pour NONE/RLE/ZIPS,
+ *                     16 pour ZIP, 32 pour PIZ).
+ *                  4. Pour chaque bloc : lire (yStart i32 + size i32 + data), decompresser
+ *                     selon le scheme. Le buffer decompresse est en layout EXR scanline
+ *                     (channels sorted alphabetiquement, chaque ligne = concatenation des
+ *                     lignes par canal : [B-row][G-row][R-row][A-row]).
+ *                  5. Conversion en NkImage RGB96F/RGBA128F en remappant les canaux dans
+ *                     l'ordre R,G,B,A et en convertissant HALF -> float32 si necessaire.
  *
- * @References
- *  - ILM/ASWF OpenEXR file specification (public domain documentation)
- *    https://openexr.com/en/latest/OpenEXRFileLayout.html
- *  - Compressors source : OpenEXR/IlmImf (BSD licence) consultes pour
- *    valider l'algorithme de prediction ZIP + wavelet PIZ.
- *
- * @Architecture
- *  Le decodeur procede en 5 etapes :
- *    1. Validation magic + version + flags (single-part scanline only).
- *    2. Parsing de la table d'attributs jusqu'a l'octet null final :
- *       chaque attribut = name (cstr) + type (cstr) + size (i32LE) + data.
- *       On extrait : channels, compression, dataWindow, lineOrder.
- *    3. Lecture de la table d'offsets scanline : pour ceil(H / linesPerBlock)
- *       entrees de int64LE, chacune pointant vers un bloc dans le fichier.
- *       linesPerBlock depend de la compression (1 pour NONE/RLE/ZIPS,
- *       16 pour ZIP, 32 pour PIZ).
- *    4. Pour chaque bloc : lire (yStart i32 + size i32 + data), decompresser
- *       selon le scheme. Le buffer decompresse est en layout EXR scanline
- *       (channels sorted alphabetiquement, chaque ligne = concatenation des
- *       lignes par canal : [B-row][G-row][R-row][A-row]).
- *    5. Conversion en NkImage RGB96F/RGBA128F en remappant les canaux dans
- *       l'ordre R,G,B,A et en convertissant HALF -> float32 si necessaire.
- *
- * @PIZ_v0_status
- *  v0 ne supporte PAS PIZ. Le decodeur retourne nullptr avec un log clair
- *  invitant a re-encoder via "oiiotool --compression zip". L'ajout de PIZ
- *  est prevu en v0.5 (wavelet 2D Haar inverse + Huffman canonique 58-bit).
- *  Couverture actuelle : NONE + RLE + ZIPS + ZIP ~80% des EXR.
+ *               @PIZ_v0_status
+ *                v0 ne supporte PAS PIZ. Le decodeur retourne nullptr avec un log clair
+ *                invitant a re-encoder via "oiiotool --compression zip". L'ajout de PIZ
+ *                est prevu en v0.5 (wavelet 2D Haar inverse + Huffman canonique 58-bit).
+ *                Couverture actuelle : NONE + RLE + ZIPS + ZIP ~80% des EXR.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #include "NKImage/Codecs/EXR/NkEXRCodec.h"
 #include "NKMemory/NkAllocator.h"
 #include "NKContainers/Sequential/NkVector.h"

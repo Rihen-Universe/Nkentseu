@@ -1,22 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkGc.h
-// =============================================================================
-// Description :
-//   Garbage Collector mark-and-sweep avec tracking d'objets et racines externes.
-//
-// Caractéristiques :
-//  - Séparation claire déclarations (.h) / implémentations (.cpp)
-//  - Réutilisation des allocateurs NKMemory (ZÉRO duplication de logique d'alloc)
-//  - Thread-safe via NkSpinLock de NKCore avec guard RAII local
-//  - Index hash table O(1) pour lookup/insert/erase d'objets
-//  - API type-safe via templates New<T>/Delete<T> avec vérification d'héritage
-//  - Support de racines externes (NkGcRoot) pour références depuis code non-GC
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkGc.h
+ * @brief Garbage Collector mark-and-sweep avec tracking d'objets et racines externes.
+ * @details Caractéristiques :
+ *          - Séparation claire déclarations (.h) / implémentations (.cpp)
+ *          - Réutilisation des allocateurs NKMemory (ZÉRO duplication de logique d'alloc)
+ *          - Thread-safe via NkSpinLock de NKCore avec guard RAII local
+ *          - Index hash table O(1) pour lookup/insert/erase d'objets
+ *          - API type-safe via templates New<T>/Delete<T> avec vérification d'héritage
+ *          - Support de racines externes (NkGcRoot) pour références depuis code non-GC
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -952,8 +946,3 @@ namespace nkentseu {
 	✗ Partage temporaire entre composants : préférer NkSharedPtr avec weak si cycles possibles
 	✗ Code legacy ou interop avec bibliothèques externes : manual delete peut être plus simple
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,35 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkTypes.h
-// =============================================================================
-// Description :
-//   Définition des types fondamentaux et alias pour le framework NKCore.
-//
-// Caractéristiques :
-//  - Types entiers fixes portables (int8, uint32, int64, etc.)
-//  - Types flottants avec précision explicite (float32, float64, float80)
-//  - Types caractères avec support Unicode (char8, char16, char32, wchar)
-//  - Wrapper NkByte constexpr pour opérations bitwise sécurisées
-//  - Support optionnel des entiers 128 bits
-//  - Alias hiérarchiques : court (u32), préfixé (nk_uint32), sans préfixe (uint32)
-//  - Constantes de limites et valeurs spéciales (NK_NULL, INVALID_ID, etc.)
-//  - Macros de conversion d'endianness portables
-//  - Types avancés : Hash, Handle, ID pour les systèmes internes
-//  - Intégration avec NKPlatform pour détection d'architecture et exports
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkTypes.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les types fondamentaux portables (entiers de taille fixe, flottants, caractères, NkByte) et leurs alias.
+ * @details Définition des types fondamentaux et alias pour le framework NKCore.
+ *
+ *          Caractéristiques :
+ *           - Types entiers fixes portables (int8, uint32, int64, etc.)
+ *           - Types flottants avec précision explicite (float32, float64, float80)
+ *           - Types caractères avec support Unicode (char8, char16, char32, wchar)
+ *           - Wrapper NkByte constexpr pour opérations bitwise sécurisées
+ *           - Support optionnel des entiers 128 bits
+ *           - Alias hiérarchiques : court (u32), préfixé (nk_uint32), sans préfixe (uint32)
+ *           - Constantes de limites et valeurs spéciales (NK_NULL, INVALID_ID, etc.)
+ *           - Macros de conversion d'endianness portables
+ *           - Types avancés : Hash, Handle, ID pour les systèmes internes
+ *           - Intégration avec NKPlatform pour détection d'architecture et exports
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/types_et_limites.cpp
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/types.cpp (les fragments de a_compiler/NkTypes.md)
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkTypes.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -1150,8 +1140,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_CORE_NKTYPES_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

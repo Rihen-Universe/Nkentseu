@@ -1,22 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// test_atomique_constexpr : les compteurs d'identifiants de composants (NkTypeRegistry.h)
-// sont des NkAtomic. Si leur constructeur n'est pas constexpr, leur initialisation peut
-// devenir dynamique : un enregistrement fait pendant l'initialisation statique d'une autre
-// unité pourrait incrémenter le compteur, que l'init dynamique remettrait ensuite à sa
-// valeur de départ (identifiants en double).
-//
-// Preuve par la compilation : `constinit` (C++20) n'accepte qu'une initialisation
-// constante. Contre-épreuve : sans `constexpr` sur les constructeurs de NkAtomic et
-// NkAtomicFlag (NKCore/NkAtomic.h), ce fichier NE COMPILE PLUS.
-// Le banc tourne en C++20 ; le module NKECS reste en C++17 (constinit y est inutilisable).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file test_atomique_constexpr.cpp
+ * @brief test_atomique_constexpr : les compteurs d'identifiants de composants (NkTypeRegistry.h)
+ *        sont des NkAtomic. Si leur constructeur n'est pas constexpr, leur initialisation peut
+ *        devenir dynamique : un enregistrement fait pendant l'initialisation statique d'une autre
+ *        unité pourrait incrémenter le compteur, que l'init dynamique remettrait ensuite à sa
+ *        valeur de départ (identifiants en double).
+ * @details Preuve par la compilation : `constinit` (C++20) n'accepte qu'une initialisation
+ *          constante. Contre-épreuve : sans `constexpr` sur les constructeurs de NkAtomic et
+ *          NkAtomicFlag (NKCore/NkAtomic.h), ce fichier NE COMPILE PLUS.
+ *          Le banc tourne en C++20 ; le module NKECS reste en C++17 (constinit y est inutilisable).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCore/NkAtomic.h"
 #include "NKECS/Core/NkTypeRegistry.h"

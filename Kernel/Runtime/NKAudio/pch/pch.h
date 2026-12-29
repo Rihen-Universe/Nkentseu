@@ -1,20 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// pch.h
-// =============================================================================
-// Description :
-//   En-tête précompilé du module NKAudio
-//   DATE: 2026
-//   VERSION: 2.0.0
-//   NOTES: Inclure UNIQUEMENT les headers stables qui ne changent pas souvent.
-//          Zéro STL dans les headers exposés. cmath/cstring OK en interne.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file pch.h
+ * @brief En-tête précompilé du module NKAudio
+ *        VERSION: 2.0.0
+ *        NOTES: Inclure UNIQUEMENT les headers stables qui ne changent pas souvent.
+ * @details Zéro STL dans les headers exposés. cmath/cstring OK en interne.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 

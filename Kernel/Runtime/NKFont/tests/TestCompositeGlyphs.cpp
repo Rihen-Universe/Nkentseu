@@ -1,31 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// TestCompositeGlyphs.cpp
-// =============================================================================
-// Description :
-//   LES COURBES D'UN GLYPHE COMPOSE SE TRANSLATENT AVEC LEUR COMPOSANT.
-//
-// =============================================================================
-//  POURQUOI CE FICHIER EXISTE (05/11/2026)
-// =============================================================================
-//  Rodolf : « dans l'application, quand tu mets "...", le troisieme point est toujours mal affiche ». La cause
-//  n'etait ni la mesure, ni la decoupe : DecodeCompositeGlyph (NkFontParser.cpp) appliquait la matrice du composant
-//  au point de controle des courbes SANS y ajouter le decalage (dx, dy), alors qu'il l'ajoutait au sommet. L'ellipse
-//  « … » d'Inter est composee de trois points decales ; le premier (decalage nul) etait juste, les deux autres
-//  gardaient leur point de controle a l'origine : un point rond devenu une trainee. Les accents (é, ü...) etaient
-//  deformes de la meme facon.
-//
-//  CE QUE LE BANC MESURE : pour chaque courbe de chaque contour, le point de controle reste dans la boite du contour
-//  (agrandie de 60 % de sa taille : une courbe quadratique deborde un peu des sommets, jamais d'un point entier).
-//  Le NEGATIF est dans le meme binaire : le defaut est REPRODUIT sur une copie du glyphe (le point de controle du
-//  dernier contour ramene a l'origine), et la mesure doit le voir.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file TestCompositeGlyphs.cpp
+ * @brief LES COURBES D'UN GLYPHE COMPOSE SE TRANSLATENT AVEC LEUR COMPOSANT.
+ * @details POURQUOI CE FICHIER EXISTE (05/11/2026)
+ *
+ *          Rodolf : « dans l'application, quand tu mets "...", le troisieme point est toujours mal affiche ». La cause
+ *          n'etait ni la mesure, ni la decoupe : DecodeCompositeGlyph (NkFontParser.cpp) appliquait la matrice du composant
+ *          au point de controle des courbes SANS y ajouter le decalage (dx, dy), alors qu'il l'ajoutait au sommet. L'ellipse
+ *          « … » d'Inter est composee de trois points decales ; le premier (decalage nul) etait juste, les deux autres
+ *          gardaient leur point de controle a l'origine : un point rond devenu une trainee. Les accents (é, ü...) etaient
+ *          deformes de la meme facon.
+ *
+ *          CE QUE LE BANC MESURE : pour chaque courbe de chaque contour, le point de controle reste dans la boite du contour
+ *          (agrandie de 60 % de sa taille : une courbe quadratique deborde un peu des sommets, jamais d'un point entier).
+ *          Le NEGATIF est dans le meme binaire : le defaut est REPRODUIT sur une copie du glyphe (le point de controle du
+ *          dernier contour ramene a l'origine), et la mesure doit le voir.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKFont/Core/NkFontParser.h"
 #include "NKFont/Embedded/NkFontEmbedded.h"

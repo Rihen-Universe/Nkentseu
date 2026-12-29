@@ -1,24 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_jpeg.cpp — banc du décodeur JPEG (images synthétiques de 61 x 43, fabriquées ; aucune photo).
-//
-// tests/temoins/jpeg/<nom>.jpg est lu par NkImage et comparé à <nom>.png, la lecture du même fichier par libjpeg.
-//   (j1) ordinaire et progressif, couleur pleine et gris, avec et sans marques de reprise : écart de 2 niveaux au plus
-//        (les arrondis de deux transformées inverses) ;
-//   (j2) couleur réduite de moitié (4:2:0) : l'agrandissement de la couleur diffère de celui de libjpeg ; écart MOYEN
-//        sous 3 niveaux ;
-//   (j3) les huit orientations EXIF, ordinaire et progressif, couleur et gris : au pixel près, d'après la norme ;
-//        l'image n'est pas carrée, une orientation oubliée change donc aussi ses dimensions ;
-//   (j4) un second APP1 (XMP) après l'Exif ne remet pas l'orientation à 1 ;
-//   (j5) une table de Huffman impossible : refus, jamais un plantage ;
-//   (j6) DecodeEx : une image saine est dite saine, et le redressement EXIF est un choix ;
-//   (j7) coupée n'importe où, elle rend les lignes lues, justes au pixel, et le dit ;
-//   (j8) fichiers fabriqués pour nuire : refusés ou dits abîmés, jamais une lecture hors de la mémoire ;
-//   (j9) couleur réduite au quart (4:1:1) : chaque couleur à sa place.
-// Contre-épreuve (15/12/2026) : le codec du 14/12 rougit (j1, marques de reprise), (j3) et (j4).
-// =============================================================================
+/**
+ * @file test_jpeg.cpp
+ * @brief banc du décodeur JPEG (images synthétiques de 61 x 43, fabriquées ; aucune photo).
+ * @details tests/temoins/jpeg/<nom>.jpg est lu par NkImage et comparé à <nom>.png, la lecture du même fichier par libjpeg.
+ *            (j1) ordinaire et progressif, couleur pleine et gris, avec et sans marques de reprise : écart de 2 niveaux au plus
+ *                 (les arrondis de deux transformées inverses) ;
+ *            (j2) couleur réduite de moitié (4:2:0) : l'agrandissement de la couleur diffère de celui de libjpeg ; écart MOYEN
+ *                 sous 3 niveaux ;
+ *            (j3) les huit orientations EXIF, ordinaire et progressif, couleur et gris : au pixel près, d'après la norme ;
+ *                 l'image n'est pas carrée, une orientation oubliée change donc aussi ses dimensions ;
+ *            (j4) un second APP1 (XMP) après l'Exif ne remet pas l'orientation à 1 ;
+ *            (j5) une table de Huffman impossible : refus, jamais un plantage ;
+ *            (j6) DecodeEx : une image saine est dite saine, et le redressement EXIF est un choix ;
+ *            (j7) coupée n'importe où, elle rend les lignes lues, justes au pixel, et le dit ;
+ *            (j8) fichiers fabriqués pour nuire : refusés ou dits abîmés, jamais une lecture hors de la mémoire ;
+ *            (j9) couleur réduite au quart (4:1:1) : chaque couleur à sa place.
+ *          Contre-épreuve (15/12/2026) : le codec du 14/12 rougit (j1, marques de reprise), (j3) et (j4).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

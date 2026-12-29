@@ -1,18 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_linux_backend.cpp
-// =============================================================================
-// Description :
-//   Le banc du dorsal Linux de NKCamera (25/12, corr-nkcamera).
-//
-//   Deux volets :
-//    - partout : le dorsal Linux n'emploie pas la bibliothèque standard (lecture de sa source, depuis la racine) ;
-//    - sous Linux seulement : la photo écrite sur disque dit vrai quand l'écriture échoue en route.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file test_linux_backend.cpp
+ * @brief Le banc du dorsal Linux de NKCamera (25/12, corr-nkcamera).
+ * @details Deux volets :
+ *          - partout : le dorsal Linux n'emploie pas la bibliothèque standard (lecture de sa source, depuis la racine) ;
+ *          - sous Linux seulement : la photo écrite sur disque dit vrai quand l'écriture échoue en route.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

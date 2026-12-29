@@ -1,73 +1,68 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkCanvasSplash.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'écran d'ouverture, identique d'un jeu à l'autre : le volet du moteur, et le nom du jeu dessous.
+ * @details ⚠️ LA REGLE QUI COMMANDE CE FICHIER (Rodolf, 2026-09-01)
+ *            « Je veux que les splash screen soient identiques d'un jeu a l'autre, et que
+ *              la seule chose qui differe soit celle liee au jeu en question. »
+ *
+ *            Donc : DEUX volets, toujours les memes, toujours dans le meme ordre, avec la
+ *            meme charte, les memes durees et la meme mise en page. Le nom du jeu est la
+ *            SEULE variable — il n'y a pas d'autre reglage, et c'est deliberé : offrir
+ *            des couleurs ou des durees par jeu, c'est garantir qu'ils divergeront.
+ *
+ *          LE MODELE EST CELUI DE GEMCRUSH, ET IL N'EST PAS INVENTE ICI
+ *            `Applications/Gemcrush/src/Gemcrush/Ui/NkGemSplash.cpp`, lui-meme calque sur
+ *            `Applications/Pong/src/Pong/UI/Scenes/NogeIntroScene.cpp`. On en reprend la
+ *            structure exacte :
+ *              volet 1  fond petrole degrade, mot RIHEN, filet orange qui SE TRACE
+ *                       pendant le fondu, « RIHEN UNIVERSE » dessous ;
+ *              volet 2  fond sombre degrade, mot NKENTSEU, les modules employes, la
+ *                       signature du moteur — et le nom du jeu.
+ *
+ *            La charte vient du `CLAUDE.md` de Rihen : petrole #0A555F, orange #F79A28.
+ *
+ *            ⚠️ ET LE LOGO EST LE VRAI. Il n'est pas dessine a la main : c'est le SVG
+ *            officiel `rihen-mark.svg`, EMBARQUE dans `NkRihenBrand.h` (514 octets) et
+ *            rasterise au demarrage. On ne fabrique pas une marque, on affiche la sienne
+ *            — en fabriquer une serait une invention.
+ *
+ *          ⚠️ POURQUOI IL VIT ICI ET NON DANS CHAQUE JEU
+ *            Il en existait DEJA DEUX, ecrits separement (Pong, GemCrush). Trois jeux de
+ *            plus en auraient fait CINQ, et la correction faite sur l'un ne serait jamais
+ *            parvenue aux autres. Quand la couche du dessous ne porte pas la chose, on la
+ *            fait grossir LA. Toute application batie sur NkCanvasApp en herite.
+ *
+ *          ⚠️ EN-TETE SEUL, ET C'EST DELIBERE
+ *            Un `.cpp` dans un module du noyau cree une dependance DURE pour tous ses
+ *            dependants — c'est le mecanisme qui a fait lier NKUI, module deprecie, a des
+ *            applications qui ne l'utilisaient pas. Ce fichier ne fait que dessiner.
+ *
+ *          ⚠️ AUCUN FICHIER A LIVRER — et c'est different de « aucune texture »
+ *            Le symbole EST une texture : le SVG embarque est rasterise en RGBA au
+ *            demarrage, puis televerse par `NkCanvasGuiApp` comme le sont les atlas de
+ *            police. Mais il n'y a AUCUN fichier a copier : pas de `dependfiles`, pas
+ *            d'`androidassets`, pas de preload Web, pas de bundle iOS. L'ouverture est
+ *            donc identique sur les sept plateformes sans chaine d'assets — la propriete
+ *            que GemCrush a explicitement voulue, conservee.
+ *
+ *            Le reste — fonds, filet, jetons, trait de progression — est en primitives.
+ *
+ *          ⚠️ IL EST TOUJOURS SAUTABLE
+ *            Un ecran d'ouverture qu'on ne peut pas passer est une taxe payee a chaque
+ *            lancement, y compris par celui qui teste le jeu vingt fois par heure.
+ *
+ *          POINT D'EXTENSION
+ *            Le logo COMPLET (le mot RIHEN dessine, pas seulement le symbole) vit a
+ *            `Resources/Pong/Textures/logo.svg` — 27,7 Ko, 1920x562. Pour l'employer :
+ *            soit l'embarquer comme le symbole, en acceptant 27,7 Ko dans chaque binaire,
+ *            soit ouvrir la chaine d'assets et le charger. Le second choix se paie sur
+ *            sept plateformes, pas sur une. Le changement se fait ICI, et les cinq
+ *            applications le recoivent le meme jour.
  * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkCanvasSplash.h — l'ecran d'ouverture, IDENTIQUE d'un jeu a l'autre
-//
-// ⚠️ LA REGLE QUI COMMANDE CE FICHIER (Rodolf, 2026-09-01)
-//   « Je veux que les splash screen soient identiques d'un jeu a l'autre, et que
-//     la seule chose qui differe soit celle liee au jeu en question. »
-//
-//   Donc : DEUX volets, toujours les memes, toujours dans le meme ordre, avec la
-//   meme charte, les memes durees et la meme mise en page. Le nom du jeu est la
-//   SEULE variable — il n'y a pas d'autre reglage, et c'est deliberé : offrir
-//   des couleurs ou des durees par jeu, c'est garantir qu'ils divergeront.
-//
-// LE MODELE EST CELUI DE GEMCRUSH, ET IL N'EST PAS INVENTE ICI
-//   `Applications/Gemcrush/src/Gemcrush/Ui/NkGemSplash.cpp`, lui-meme calque sur
-//   `Applications/Pong/src/Pong/UI/Scenes/NogeIntroScene.cpp`. On en reprend la
-//   structure exacte :
-//     volet 1  fond petrole degrade, mot RIHEN, filet orange qui SE TRACE
-//              pendant le fondu, « RIHEN UNIVERSE » dessous ;
-//     volet 2  fond sombre degrade, mot NKENTSEU, les modules employes, la
-//              signature du moteur — et le nom du jeu.
-//
-//   La charte vient du `CLAUDE.md` de Rihen : petrole #0A555F, orange #F79A28.
-//
-//   ⚠️ ET LE LOGO EST LE VRAI. Il n'est pas dessine a la main : c'est le SVG
-//   officiel `rihen-mark.svg`, EMBARQUE dans `NkRihenBrand.h` (514 octets) et
-//   rasterise au demarrage. On ne fabrique pas une marque, on affiche la sienne
-//   — en fabriquer une serait une invention.
-//
-// ⚠️ POURQUOI IL VIT ICI ET NON DANS CHAQUE JEU
-//   Il en existait DEJA DEUX, ecrits separement (Pong, GemCrush). Trois jeux de
-//   plus en auraient fait CINQ, et la correction faite sur l'un ne serait jamais
-//   parvenue aux autres. Quand la couche du dessous ne porte pas la chose, on la
-//   fait grossir LA. Toute application batie sur NkCanvasApp en herite.
-//
-// ⚠️ EN-TETE SEUL, ET C'EST DELIBERE
-//   Un `.cpp` dans un module du noyau cree une dependance DURE pour tous ses
-//   dependants — c'est le mecanisme qui a fait lier NKUI, module deprecie, a des
-//   applications qui ne l'utilisaient pas. Ce fichier ne fait que dessiner.
-//
-// ⚠️ AUCUN FICHIER A LIVRER — et c'est different de « aucune texture »
-//   Le symbole EST une texture : le SVG embarque est rasterise en RGBA au
-//   demarrage, puis televerse par `NkCanvasGuiApp` comme le sont les atlas de
-//   police. Mais il n'y a AUCUN fichier a copier : pas de `dependfiles`, pas
-//   d'`androidassets`, pas de preload Web, pas de bundle iOS. L'ouverture est
-//   donc identique sur les sept plateformes sans chaine d'assets — la propriete
-//   que GemCrush a explicitement voulue, conservee.
-//
-//   Le reste — fonds, filet, jetons, trait de progression — est en primitives.
-//
-// ⚠️ IL EST TOUJOURS SAUTABLE
-//   Un ecran d'ouverture qu'on ne peut pas passer est une taxe payee a chaque
-//   lancement, y compris par celui qui teste le jeu vingt fois par heure.
-//
-// POINT D'EXTENSION
-//   Le logo COMPLET (le mot RIHEN dessine, pas seulement le symbole) vit a
-//   `Resources/Pong/Textures/logo.svg` — 27,7 Ko, 1920x562. Pour l'employer :
-//   soit l'embarquer comme le symbole, en acceptant 27,7 Ko dans chaque binaire,
-//   soit ouvrir la chaine d'assets et le charger. Le second choix se paie sur
-//   sept plateformes, pas sur une. Le changement se fait ICI, et les cinq
-//   applications le recoivent le meme jour.
-// =============================================================================
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKCANVASSPLASH_H__

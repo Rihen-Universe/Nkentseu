@@ -1,19 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkVulkanContextData.h
+ * @brief Les objets natifs d'un contexte Vulkan.
+ * @details Données internes contexte Vulkan
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKVULKANCONTEXTDATA_H__
 #define __NKENTSEU_NKCANVAS_NKVULKANCONTEXTDATA_H__
-/**
- * @file NkVulkanContextData.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les objets natifs d'un contexte Vulkan.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkVulkanContextData.h — Données internes contexte Vulkan
-// =============================================================================
 #include "NKCore/NkTypes.h"
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)

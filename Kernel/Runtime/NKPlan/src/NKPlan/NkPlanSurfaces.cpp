@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKPlan/NkPlanSurfaces.cpp — les murs déduits et les surfaces nettes (voir l'en-tête pour la loi).
-// =============================================================================
+/**
+ * @file NkPlanSurfaces.cpp
+ * @brief les murs déduits et les surfaces nettes (voir l'en-tête pour la loi).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlan/NkPlanSurfaces.h"
 
 namespace nkentseu {

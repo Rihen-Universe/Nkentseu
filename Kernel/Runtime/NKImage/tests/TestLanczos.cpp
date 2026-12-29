@@ -1,24 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// @File    TestLanczos.cpp
-// @Brief   (27/11/2026) Le banc du VRAI Lanczos-3 de NkImage::Resize
-//          (NK_ResizeFilter_Lanczos_3 tombait sur le bilineaire). Zero std::.
-// =============================================================================
-//  Les temoins :
-//   1. une image unie reste unie, a l'octet pres (les poids sont normalises) ;
-//   2. un damier de 1 pixel reduit de 128 a 60 devient un gris uniforme (le
-//      noyau s'elargit en reduction) ; le bilineaire du meme banc, lui, crenele
-//      (le negatif dans le meme binaire : le banc sait voir le defaut) ;
-//   3. un bord transparent ROUGE ne deteint pas sur le bord opaque BLEU (la
-//      couleur filtree premultipliee) ;
-//   4. une image de 16 x 8 aux alphas varies, reduite a 7 x 5, egale la
-//      reference de Pillow (Image.LANCZOS, la reference du banc d'exactitude
-//      de NKORA), a 3 niveaux pres sur la couleur (alpha >= 64) et 2 sur l'alpha.
-//  Contre-epreuves : un noyau qui ne s'elargit pas rougit le temoin 2 ; une
-//  couleur non premultipliee rougit le temoin 3.
-// =============================================================================
+/**
+ * @file TestLanczos.cpp
+ * @brief (27/11/2026) Le banc du VRAI Lanczos-3 de NkImage::Resize
+ *        (NK_ResizeFilter_Lanczos_3 tombait sur le bilineaire). Zero std::.
+ * @details Les temoins :
+ *           1. une image unie reste unie, a l'octet pres (les poids sont normalises) ;
+ *           2. un damier de 1 pixel reduit de 128 a 60 devient un gris uniforme (le
+ *              noyau s'elargit en reduction) ; le bilineaire du meme banc, lui, crenele
+ *              (le negatif dans le meme binaire : le banc sait voir le defaut) ;
+ *           3. un bord transparent ROUGE ne deteint pas sur le bord opaque BLEU (la
+ *              couleur filtree premultipliee) ;
+ *           4. une image de 16 x 8 aux alphas varies, reduite a 7 x 5, egale la
+ *              reference de Pillow (Image.LANCZOS, la reference du banc d'exactitude
+ *              de NKORA), a 3 niveaux pres sur la couleur (alpha >= 64) et 2 sur l'alpha.
+ *          Contre-epreuves : un noyau qui ne s'elargit pas rougit le temoin 2 ; une
+ *          couleur non premultipliee rougit le temoin 3.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKImage/Core/NkImage.h"
 #include "NKContainers/String/NkPrint.h"

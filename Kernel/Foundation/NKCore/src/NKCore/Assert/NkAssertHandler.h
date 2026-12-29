@@ -1,37 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkAssertHandler.h
-// =============================================================================
-// Description :
-//   Gestionnaire global d'assertions avec callback personnalisable.
-//
-// Caractéristiques :
-//  - Classe statique NkAssertHandler pour gestion centralisée des assertions
-//  - Callback configurables via NkAssertCallback (fonction pointeur)
-//  - Callback par défaut avec comportement debug/release adaptatif
-//  - Méthode HandleAssertion() pour invocation uniforme depuis les macros
-//  - Export NKENTSEU_CORE_API pour compatibilité DLL/shared libraries
-//  - Thread-safe : accès au callback protégé (à implémenter dans le .cpp)
-//
-// Intégration :
-//  - Utilise NKCore/Assert/NkAssertion.h pour NkAssertionInfo et NkAssertAction
-//  - Utilise NKCore/NkCoreExport.h pour macro d'export NKENTSEU_CORE_API
-//  - Utilise NKCore/NkTypes.h pour types fondamentaux portables
-//  - Conçu pour être appelé par les macros NK_ASSERT() du framework
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkAssertHandler.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le gestionnaire global des assertions échouées, avec un rappel que l'application peut remplacer.
+ * @details Caractéristiques :
+ *           - Classe statique NkAssertHandler pour gestion centralisée des assertions
+ *           - Callback configurables via NkAssertCallback (fonction pointeur)
+ *           - Callback par défaut avec comportement debug/release adaptatif
+ *           - Méthode HandleAssertion() pour invocation uniforme depuis les macros
+ *           - Export NKENTSEU_CORE_API pour compatibilité DLL/shared libraries
+ *           - Thread-safe : accès au callback protégé (à implémenter dans le .cpp)
+ *
+ *          Intégration :
+ *           - Utilise NKCore/Assert/NkAssertion.h pour NkAssertionInfo et NkAssertAction
+ *           - Utilise NKCore/NkCoreExport.h pour macro d'export NKENTSEU_CORE_API
+ *           - Utilise NKCore/NkTypes.h pour types fondamentaux portables
+ *           - Conçu pour être appelé par les macros NK_ASSERT() du framework
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/assertions.cpp (les fragments de
- * a_compiler/NkAssertHandler.md)
+ *       a_compiler/NkAssertHandler.md)
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkAssertHandler.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -322,8 +310,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_CORE_NKASSERTHANDLER_H_INCLUDED
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,28 +1,27 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_software_coverage.cpp — banc du balayage du dorsal LOGICIEL (NkSWScan.h, le code meme de
-// NkSoftwareRenderer2D::RasterizeTriangle) et du polygone lisse de NKGui, mesure au PIXEL, sans fenetre.
-//
-// ORIGINE (19/11/2026, Rodolf sur les captures du Ludo NKORA) : « des anneaux avec des fissures », « des effets de
-// lumiere pas progressifs mais tres massifs ». Mesure : un disque translucide montrait une ligne claire le long de
-// chaque arete interieure de son eventail (arete partagee peinte deux fois), un degrade lent devenait un aplat par
-// ligne (span juge « uni » sur son pas par pixel), un cercle lisse etait tronque a 64 points.
-//
-// PRE-ENREGISTREMENT (criteres ecrits avant la mesure) :
-//   (c1) recouvrement : l'eventail interieur d'un disque (48 et 200 points) ne couvre AUCUN pixel deux fois ;
-//   (c2) fissure : tout pixel dont le centre est a moins de r - 1 du centre est couvert (0 pixel de fond) ;
-//   (c3) disque translucide (alpha 128) sur du noir : a l'interieur (d < r - 1), tous les pixels a +-1 niveau ;
-//   (c4) bord : |alpha mesure - couverture vraie clamp(r - d + 0.5)| <= 0,25 partout (aucune marche) ; la meme
-//        mesure SANS lissage (smoothLines = false, dans ce binaire) depasse 0,4 : le critere sait rougir ;
-//   (c5) anneau translucide (AddCircle, epaisseur 6) : dans son coeur, tous les pixels a +-1 niveau ;
-//   (c6) un span est « uni » seulement si le canal varie de moins d'un demi-niveau sur TOUTE sa longueur : un halo
-//        qui perd 60 niveaux d'alpha sur 150 px n'est pas uni ;
-//   (c7) AddConvexPolySmooth accepte plus de 64 points : 200 points -> 400 sommets, et le bord suit le cercle.
-// Contre-epreuves (mutations, a remettre) : NkSWCoveredPixels `dernier = floor(xD + 0.5)` -> (c1)(c3)(c5) rouges ;
-// NkSWUniformChannel sur le pas par pixel -> (c6) rouge ; plafond de 64 points remis -> (c7) rouge.
-// =============================================================================
+/**
+ * @file test_software_coverage.cpp
+ * @brief banc du balayage du dorsal LOGICIEL (NkSWScan.h, le code meme de
+ *        NkSoftwareRenderer2D::RasterizeTriangle) et du polygone lisse de NKGui, mesure au PIXEL, sans fenetre.
+ * @details ORIGINE (19/11/2026, Rodolf sur les captures du Ludo NKORA) : « des anneaux avec des fissures », « des effets de
+ *          lumiere pas progressifs mais tres massifs ». Mesure : un disque translucide montrait une ligne claire le long de
+ *          chaque arete interieure de son eventail (arete partagee peinte deux fois), un degrade lent devenait un aplat par
+ *          ligne (span juge « uni » sur son pas par pixel), un cercle lisse etait tronque a 64 points.
+ *
+ *          PRE-ENREGISTREMENT (criteres ecrits avant la mesure) :
+ *            (c1) recouvrement : l'eventail interieur d'un disque (48 et 200 points) ne couvre AUCUN pixel deux fois ;
+ *            (c2) fissure : tout pixel dont le centre est a moins de r - 1 du centre est couvert (0 pixel de fond) ;
+ *            (c3) disque translucide (alpha 128) sur du noir : a l'interieur (d < r - 1), tous les pixels a +-1 niveau ;
+ *            (c4) bord : |alpha mesure - couverture vraie clamp(r - d + 0.5)| <= 0,25 partout (aucune marche) ; la meme
+ *                 mesure SANS lissage (smoothLines = false, dans ce binaire) depasse 0,4 : le critere sait rougir ;
+ *            (c5) anneau translucide (AddCircle, epaisseur 6) : dans son coeur, tous les pixels a +-1 niveau ;
+ *            (c6) un span est « uni » seulement si le canal varie de moins d'un demi-niveau sur TOUTE sa longueur : un halo
+ *                 qui perd 60 niveaux d'alpha sur 150 px n'est pas uni ;
+ *            (c7) AddConvexPolySmooth accepte plus de 64 points : 200 points -> 400 sommets, et le bord suit le cercle.
+ *          Contre-epreuves (mutations, a remettre) : NkSWCoveredPixels `dernier = floor(xD + 0.5)` -> (c1)(c3)(c5) rouges ;
+ *          NkSWUniformChannel sur le pas par pixel -> (c6) rouge ; plafond de 64 points remis -> (c7) rouge.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

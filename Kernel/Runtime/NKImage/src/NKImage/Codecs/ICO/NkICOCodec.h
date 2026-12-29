@@ -1,18 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkICOCodec.h
+ * @brief Codec ICO/CUR — lecture seule, sélectionne la plus grande image.
+ * @details Supporte les embeds PNG et BMP DIB dans les fichiers ICO/CUR.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKIMAGE_NKICOCODEC_H__
 #define __NKENTSEU_NKIMAGE_NKICOCODEC_H__
-/**
- * @File    NkICOCodec.h
- * @Brief   Codec ICO/CUR — lecture seule, sélectionne la plus grande image.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- *
- * Supporte les embeds PNG et BMP DIB dans les fichiers ICO/CUR.
- */
 #include "NKImage/Core/NkImage.h"
 
 namespace nkentseu {

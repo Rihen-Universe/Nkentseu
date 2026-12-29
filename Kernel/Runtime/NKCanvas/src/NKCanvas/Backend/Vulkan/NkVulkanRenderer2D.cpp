@@ -1,29 +1,29 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkVulkanRenderer2D.cpp — Vulkan 2D renderer
-//
-// Shaders: compiled from GLSL at build time via glslangValidator / shaderc,
-// or use the inline SPIR-V below (generated from the canonical GLSL source).
-// The SPIR-V is embedded as uint32 arrays to avoid runtime compilation.
-//
-// Vertex shader GLSL (for reference):
-//   layout(push_constant) uniform PC { mat4 proj; } u_PC;
-//   layout(location=0) in vec2 a_Pos;
-//   layout(location=1) in vec2 a_UV;
-//   layout(location=2) in vec4 a_Color;
-//   layout(location=0) out vec2 v_UV;
-//   layout(location=1) out vec4 v_Color;
-//   void main() { v_UV=a_UV; v_Color=a_Color; gl_Position=u_PC.proj*vec4(a_Pos,0,1); }
-//
-// Fragment shader GLSL:
-//   layout(set=0,binding=0) uniform sampler2D u_Tex;
-//   layout(location=0) in vec2 v_UV;
-//   layout(location=1) in vec4 v_Color;
-//   layout(location=0) out vec4 out_Color;
-//   void main() { out_Color = texture(u_Tex, v_UV) * v_Color; }
-// =============================================================================
+/**
+ * @file NkVulkanRenderer2D.cpp
+ * @brief Vulkan 2D renderer
+ * @details Shaders: compiled from GLSL at build time via glslangValidator / shaderc,
+ *          or use the inline SPIR-V below (generated from the canonical GLSL source).
+ *          The SPIR-V is embedded as uint32 arrays to avoid runtime compilation.
+ *
+ *          Vertex shader GLSL (for reference):
+ *            layout(push_constant) uniform PC { mat4 proj; } u_PC;
+ *            layout(location=0) in vec2 a_Pos;
+ *            layout(location=1) in vec2 a_UV;
+ *            layout(location=2) in vec4 a_Color;
+ *            layout(location=0) out vec2 v_UV;
+ *            layout(location=1) out vec4 v_Color;
+ *            void main() { v_UV=a_UV; v_Color=a_Color; gl_Position=u_PC.proj*vec4(a_Pos,0,1); }
+ *
+ *          Fragment shader GLSL:
+ *            layout(set=0,binding=0) uniform sampler2D u_Tex;
+ *            layout(location=0) in vec2 v_UV;
+ *            layout(location=1) in vec4 v_Color;
+ *            layout(location=0) out vec4 out_Color;
+ *            void main() { out_Color = texture(u_Tex, v_UV) * v_Color; }
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkVulkanRenderer2D.h"
 
 #if NKENTSEU_HAS_VULKAN_HEADERS

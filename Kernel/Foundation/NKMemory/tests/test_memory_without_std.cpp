@@ -1,17 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_memory_without_std.cpp
-// =============================================================================
-// Description :
-//   Banc du retrait de la bibliothèque standard dans NKMemory (29/12/2026) :
-//   l'alignement par défaut vient de NkMaxAlignType (plus de std::max_align_t),
-//   les bancs chronomètrent et lancent leurs fils par NkTestPlatform (plus de
-//   <chrono> ni de <thread>).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file test_memory_without_std.cpp
+ * @brief Banc du retrait de la bibliothèque standard dans NKMemory (29/12/2026) :
+ *        l'alignement par défaut vient de NkMaxAlignType (plus de std::max_align_t),
+ *        les bancs chronomètrent et lancent leurs fils par NkTestPlatform (plus de
+ *        <chrono> ni de <thread>).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // Les en-têtes de NKMemory d'abord : la garde ci-dessous juge ce qu'ils incluent, avant Unitest.
 #include "NKMemory/NKMemory.h"

@@ -1,27 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
- * @File    NkBMPCodec.cpp
- * @Brief   Codec BMP production-ready — DIB complet.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- *
- * @Fixes vs version précédente
- *  1. RLE4 absolute run : lecture corrigée — chaque octet source contient 2 index
- *     (nibbles haut et bas). L'ancienne version lisait un octet par index (faux).
- *  2. RLE4 padding : le padding de fin de run absolu est sur l'arrondi au mot
- *     (2 octets) du nombre d'octets lus, pas sur le nombre de pixels.
- *  3. Décodeur RLE8/RLE4 : dstY dans les runs encodés utilisait height-1-y
- *     (bottom-up), mais quand topDown=true il faut utiliser y directement.
- *     Maintenant les deux variantes sont gérées proprement.
- *  4. BMP 32bpp sans masque alpha : si tous les alpha sont 0 on force 255
- *     (comportement stb_image conforme).
- *  5. Encode : padding de ligne corrigé — on écrivait des 0 un par un après
- *     la ligne, maintenant calculé correctement depuis bmpStride.
- *  6. Encode RGBA : le BITMAPV4HEADER écrit maintenant tous les champs
- *     correctement (68 octets d'extension après les 40 de base).
+ * @file NkBMPCodec.cpp
+ * @brief Codec BMP production-ready — DIB complet.
+ * @fixes vs version précédente
+ *        1. RLE4 absolute run : lecture corrigée — chaque octet source contient 2 index
+ *           (nibbles haut et bas). L'ancienne version lisait un octet par index (faux).
+ *        2. RLE4 padding : le padding de fin de run absolu est sur l'arrondi au mot
+ *           (2 octets) du nombre d'octets lus, pas sur le nombre de pixels.
+ *        3. Décodeur RLE8/RLE4 : dstY dans les runs encodés utilisait height-1-y
+ *           (bottom-up), mais quand topDown=true il faut utiliser y directement.
+ *           Maintenant les deux variantes sont gérées proprement.
+ *        4. BMP 32bpp sans masque alpha : si tous les alpha sont 0 on force 255
+ *           (comportement stb_image conforme).
+ *        5. Encode : padding de ligne corrigé — on écrivait des 0 un par un après
+ *           la ligne, maintenant calculé correctement depuis bmpStride.
+ *        6. Encode RGBA : le BITMAPV4HEADER écrit maintenant tous les champs
+ *           correctement (68 octets d'extension après les 40 de base).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #include "NKImage/Codecs/BMP/NkBMPCodec.h"
 #include "NKMemory/NkAllocator.h"
 #include "NKMemory/NkFunction.h"

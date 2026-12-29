@@ -1,39 +1,34 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
- * @File    NkImage.cpp
- * @Brief   NkImage — Implémentation complète du conteneur d'image CPU.
- *          Couvre :
- *            - NkImageStream  : buffer de lecture/écriture binaire pour les codecs
- *            - NkDeflate      : inflate RFC 1951/1950 (adapté stb_image v2.16,
- *                               public domain, Sean Barrett) + deflate stored-blocks
- *            - NkImage        : cycle de vie, fabriques, codecs, manipulation
+ * @file NkImage.cpp
+ * @brief NkImage — Implémentation complète du conteneur d'image CPU.
+ *        Couvre :
+ *          - NkImageStream  : buffer de lecture/écriture binaire pour les codecs
+ *          - NkDeflate      : inflate RFC 1951/1950 (adapté stb_image v2.16,
+ *                             public domain, Sean Barrett) + deflate stored-blocks
+ *          - NkImage        : cycle de vie, fabriques, codecs, manipulation
+ * @note RÈGLE MÉMOIRE CRITIQUE
+ *                Tout buffer alloué via les fabriques statiques (Alloc, Create, Copy, etc.)
+ *                se detruit tout seul (type valeur : plus de Free()).
+ *                Les buffers encodés (EncodePNG, EncodeJPEG, …) DOIVENT être libérés avec
+ *                nkentseu::memory::NkFree(ptr).
+ *                Ne JAMAIS utiliser std::free / delete[] : l'allocateur NKMemory n'est pas
+ *                compatible avec le heap CRT standard (crash c0000374 sur Windows).
  *
- * @note    RÈGLE MÉMOIRE CRITIQUE
- *          Tout buffer alloué via les fabriques statiques (Alloc, Create, Copy, etc.)
- *          se detruit tout seul (type valeur : plus de Free()).
- *          Les buffers encodés (EncodePNG, EncodeJPEG, …) DOIVENT être libérés avec
- *          nkentseu::memory::NkFree(ptr).
- *          Ne JAMAIS utiliser std::free / delete[] : l'allocateur NKMemory n'est pas
- *          compatible avec le heap CRT standard (crash c0000374 sur Windows).
+ *       @inflate_correctness
+ *        stb_image utilise inflate LSB-first (DEFLATE RFC 1951) :
+ *        - fill_bits  : bits |= byte << nbits   (accumule le LSB en premier)
+ *        - zreceive   : v = bits & mask; bits >>= n  (consomme depuis le LSB)
+ *        - fast table : index = bits & FAST_MASK  (direct, pas bit-reversed)
+ *        - slow path  : k = bitrev16(bits) pour comparer avec maxcode[] pré-shifté
+ *        - zBuildH    : remplit la fast table avec l'index bit-reversed du code
  *
- * @inflate_correctness
- *  stb_image utilise inflate LSB-first (DEFLATE RFC 1951) :
- *  - fill_bits  : bits |= byte << nbits   (accumule le LSB en premier)
- *  - zreceive   : v = bits & mask; bits >>= n  (consomme depuis le LSB)
- *  - fast table : index = bits & FAST_MASK  (direct, pas bit-reversed)
- *  - slow path  : k = bitrev16(bits) pour comparer avec maxcode[] pré-shifté
- *  - zBuildH    : remplit la fast table avec l'index bit-reversed du code
- *
- *  FIX zlib header (critique PNG) :
- *  - FDICT = bit 5 de FLG (in[1]), PAS de CMF (in[0])
- *  - CMF=0x78 a toujours bit5=1 (CINFO=7) → ancienne version if(in[0]&0x20)
- *    rejetait TOUS les PNG standard (0x78 0x9C, 0x78 0xDA, 0x78 0x5E, etc.)
- *  - Corrigé : if(flg & 0x20) return false  où flg = in[1]
- *
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
+ *        FIX zlib header (critique PNG) :
+ *        - FDICT = bit 5 de FLG (in[1]), PAS de CMF (in[0])
+ *        - CMF=0x78 a toujours bit5=1 (CINFO=7) → ancienne version if(in[0]&0x20)
+ *          rejetait TOUS les PNG standard (0x78 0x9C, 0x78 0xDA, 0x78 0x5E, etc.)
+ *        - Corrigé : if(flg & 0x20) return false  où flg = in[1]
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 // ─────────────────────────────────────────────────────────────────────────────

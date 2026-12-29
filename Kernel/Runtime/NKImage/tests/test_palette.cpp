@@ -1,26 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_palette.cpp — banc de NK_ResizeFilter_Area et de NkImagePalette (images synthetiques).
-//
-// PRE-ENREGISTREMENT :
-//   (a1) 4x2 : moitie gauche rouge opaque, moitie droite blanc TRANSPARENT ; reduite
-//        en 1x1 par NK_ResizeFilter_Area : le rouge reste rouge (g = 0, pas de halo blanc) et
-//        l'alpha vaut ~128
-//   (a2) une image unie reduite par NK_ResizeFilter_Area garde sa couleur
-//   (p1) EstimateBg : fond blanc, un bloc sombre touche un coin : la mediane rend blanc
-//   (p2) Quantize k = 3 sur trois plages de couleurs : 3 centres, chaque pixel de
-//        sortie est l'un d'eux, et deux appels de meme graine rendent la meme palette
-//   (p3) RemoveBackground : un anneau noir sur fond blanc ; l'exterieur devient
-//        transparent, l'interieur de l'anneau (blanc aussi) reste OPAQUE
-//   (p4) Spans : deux blocs separes par 6 lignes vides : 2 bandes aux positions
-//        exactes ; avec gapMin = 7 elles fusionnent (le 3e bloc, a 7 lignes, non) ;
-//        sizeMin = 5 ecarte une bande de 2 lignes
-// Contre-epreuve : (a1) sans ponderation par l'alpha -> g != 0, rouge ; (p3) en
-// remplissant sans exiger la liaison au bord -> l'interieur est efface, rouge ;
-// (p4) en inversant `>=` en `>` dans le test d'ecart -> la fusion change, rouge.
-// =============================================================================
+/**
+ * @file test_palette.cpp
+ * @brief banc de NK_ResizeFilter_Area et de NkImagePalette (images synthetiques).
+ * @details PRE-ENREGISTREMENT :
+ *            (a1) 4x2 : moitie gauche rouge opaque, moitie droite blanc TRANSPARENT ; reduite
+ *                 en 1x1 par NK_ResizeFilter_Area : le rouge reste rouge (g = 0, pas de halo blanc) et
+ *                 l'alpha vaut ~128
+ *            (a2) une image unie reduite par NK_ResizeFilter_Area garde sa couleur
+ *            (p1) EstimateBg : fond blanc, un bloc sombre touche un coin : la mediane rend blanc
+ *            (p2) Quantize k = 3 sur trois plages de couleurs : 3 centres, chaque pixel de
+ *                 sortie est l'un d'eux, et deux appels de meme graine rendent la meme palette
+ *            (p3) RemoveBackground : un anneau noir sur fond blanc ; l'exterieur devient
+ *                 transparent, l'interieur de l'anneau (blanc aussi) reste OPAQUE
+ *            (p4) Spans : deux blocs separes par 6 lignes vides : 2 bandes aux positions
+ *                 exactes ; avec gapMin = 7 elles fusionnent (le 3e bloc, a 7 lignes, non) ;
+ *                 sizeMin = 5 ecarte une bande de 2 lignes
+ *          Contre-epreuve : (a1) sans ponderation par l'alpha -> g != 0, rouge ; (p3) en
+ *          remplissant sans exiger la liaison au bord -> l'interieur est efface, rouge ;
+ *          (p4) en inversant `>=` en `>` dans le test d'ecart -> la fusion change, rouge.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

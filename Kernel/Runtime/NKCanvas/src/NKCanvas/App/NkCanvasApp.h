@@ -1,78 +1,73 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkCanvasApp.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La coquille d'application 2D sur NKCanvas : on en hérite et on remplit ses méthodes ; la fenêtre, la boucle et
  *        le cycle de vie mobile sont déjà faits.
+ * @details A QUOI SERT CE FICHIER
+ *            Il y a DEUX manieres d'ecrire une application NKCanvas, et les deux
+ *            restent legitimes :
+ *
+ *              CLASSIQUE  on ecrit son nkmain, sa fenetre, sa boucle. Maitrise totale.
+ *                         C'est ce que font Pong, Gemcrush, Songoo aujourd'hui.
+ *              MODERNE    on herite de NkCanvasApp et on remplit des methodes. La
+ *                         fenetre, la boucle et le cycle de vie mobile sont deja faits.
+ *
+ *            Ce fichier apporte la seconde. Il ne retire pas la premiere, et il ne se
+ *            substitue a rien : c'est du code que l'on peut ne pas inclure.
+ *
+ *          CE QU'ELLE PREND EN CHARGE, ET POURQUOI CE SONT CELLES-LA
+ *            Mesure du 2026-09-01 sur les 14 applications a fenetre du depot :
+ *              - 14 creent leur NkRenderWindow a la main
+ *              - 11 ecrivent leur propre boucle
+ *              -  7 gerent le cycle de vie mobile — et SEPT SUR QUATORZE seulement,
+ *                 c'est-a-dire que la moitie des applications reviennent d'arriere-plan
+ *                 sur un ECRAN NOIR sans que rien ne le signale.
+ *            Ce dernier chiffre est la vraie raison d'etre du fichier. Le reste est du
+ *            confort ; ca, c'est un defaut que l'on ne peut pas voir depuis sa machine
+ *            de developpement.
+ *
+ *          CE QU'ELLE NE PREND PAS EN CHARGE, ET C'EST DELIBERE
+ *            - LE MULTI-FENETRE. Mesure : ZERO application de production du depot ouvre
+ *              deux fenetres (seuls quatre fichiers de demo de Sandbox le font). Et le
+ *              mobile n'a pas de multi-fenetre du tout : tout ce que la coquille prend
+ *              en charge — pause, reprise, surface detruite, zone sure — est par nature
+ *              mono-fenetre. Concevoir maintenant pour un cas que personne n'a, ce
+ *              serait figer une forme sans le moindre retour.
+ *              LA PORTE A UN NOM : le jour ou il en faut deux, on n'alourdit pas cette
+ *              classe — on ajoute une NkCanvasView (fenetre + cible + ses virtuelles)
+ *              dont l'application tient une liste. NKEvent route DEJA par NkWindowId
+ *              (AddEventCallback(cb, windowId)), donc le routage est acquis.
+ *              En attendant, une application multi-fenetre garde la maniere classique.
+ *            - NKGUI. Voir NkCanvasGuiApp.h, en-tete SEUL. Poser NKGui ici forcerait
+ *              tout dependant de NKCanvas a le compiler — exactement le defaut qui a
+ *              fait que NKCanvas liait NKUI (module deprecie) pendant des mois.
+ *
+ *          LES EVENEMENTS — trois entrees, UN SEUL CHEMIN
+ *            niveau 0  NKEvent inchange. AddEventCallback continue de fonctionner sans
+ *                      que la coquille intervienne : mesure faite, DispatchToCallbacks
+ *                      est appele depuis DeliverOnPumpThread, donc A L'EMPILEMENT, et
+ *                      ne passe jamais par PollEvent. La coquille peut vider la file
+ *                      sans jamais affamer un callback.
+ *            niveau 1  OnEvent(const NkEvent&) -> bool. Le brut. true = consomme.
+ *            niveau 2  OnPointer / OnKey / OnResize. DERIVES du niveau 1, jamais d'un
+ *                      second abonnement : deux abonnements paralleles qui doivent
+ *                      s'accorder sans que l'un soit la reference de l'autre, c'est le
+ *                      defaut que ce depot paie en boucle.
+ *
+ *            ⚠️ LE CONTRAT QUI VA AVEC : avec la coquille, l'application n'appelle PLUS
+ *            PollEvent elle-meme. La coquille depile ; un second depileur ne verrait
+ *            rien. Les callbacks, eux, restent entierement libres.
+ *
+ *          OU AJOUTER LA PROCHAINE CHOSE
+ *            - un reglage de demarrage      -> NkCanvasAppConfig
+ *            - un evenement typé de plus    -> une virtuelle On*, PLUS son aiguillage
+ *                                              dans NkCanvasApp::DispatchTyped (.cpp).
+ *                                              Ne jamais l'abonner separement.
+ *            - un besoin propre a une appli -> chez l'application, pas ici.
  * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkCanvasApp.h — COQUILLE D'APPLICATION 2D sur NKCanvas
-//
-// A QUOI SERT CE FICHIER
-//   Il y a DEUX manieres d'ecrire une application NKCanvas, et les deux
-//   restent legitimes :
-//
-//     CLASSIQUE  on ecrit son nkmain, sa fenetre, sa boucle. Maitrise totale.
-//                C'est ce que font Pong, Gemcrush, Songoo aujourd'hui.
-//     MODERNE    on herite de NkCanvasApp et on remplit des methodes. La
-//                fenetre, la boucle et le cycle de vie mobile sont deja faits.
-//
-//   Ce fichier apporte la seconde. Il ne retire pas la premiere, et il ne se
-//   substitue a rien : c'est du code que l'on peut ne pas inclure.
-//
-// CE QU'ELLE PREND EN CHARGE, ET POURQUOI CE SONT CELLES-LA
-//   Mesure du 2026-09-01 sur les 14 applications a fenetre du depot :
-//     - 14 creent leur NkRenderWindow a la main
-//     - 11 ecrivent leur propre boucle
-//     -  7 gerent le cycle de vie mobile — et SEPT SUR QUATORZE seulement,
-//        c'est-a-dire que la moitie des applications reviennent d'arriere-plan
-//        sur un ECRAN NOIR sans que rien ne le signale.
-//   Ce dernier chiffre est la vraie raison d'etre du fichier. Le reste est du
-//   confort ; ca, c'est un defaut que l'on ne peut pas voir depuis sa machine
-//   de developpement.
-//
-// CE QU'ELLE NE PREND PAS EN CHARGE, ET C'EST DELIBERE
-//   - LE MULTI-FENETRE. Mesure : ZERO application de production du depot ouvre
-//     deux fenetres (seuls quatre fichiers de demo de Sandbox le font). Et le
-//     mobile n'a pas de multi-fenetre du tout : tout ce que la coquille prend
-//     en charge — pause, reprise, surface detruite, zone sure — est par nature
-//     mono-fenetre. Concevoir maintenant pour un cas que personne n'a, ce
-//     serait figer une forme sans le moindre retour.
-//     LA PORTE A UN NOM : le jour ou il en faut deux, on n'alourdit pas cette
-//     classe — on ajoute une NkCanvasView (fenetre + cible + ses virtuelles)
-//     dont l'application tient une liste. NKEvent route DEJA par NkWindowId
-//     (AddEventCallback(cb, windowId)), donc le routage est acquis.
-//     En attendant, une application multi-fenetre garde la maniere classique.
-//   - NKGUI. Voir NkCanvasGuiApp.h, en-tete SEUL. Poser NKGui ici forcerait
-//     tout dependant de NKCanvas a le compiler — exactement le defaut qui a
-//     fait que NKCanvas liait NKUI (module deprecie) pendant des mois.
-//
-// LES EVENEMENTS — trois entrees, UN SEUL CHEMIN
-//   niveau 0  NKEvent inchange. AddEventCallback continue de fonctionner sans
-//             que la coquille intervienne : mesure faite, DispatchToCallbacks
-//             est appele depuis DeliverOnPumpThread, donc A L'EMPILEMENT, et
-//             ne passe jamais par PollEvent. La coquille peut vider la file
-//             sans jamais affamer un callback.
-//   niveau 1  OnEvent(const NkEvent&) -> bool. Le brut. true = consomme.
-//   niveau 2  OnPointer / OnKey / OnResize. DERIVES du niveau 1, jamais d'un
-//             second abonnement : deux abonnements paralleles qui doivent
-//             s'accorder sans que l'un soit la reference de l'autre, c'est le
-//             defaut que ce depot paie en boucle.
-//
-//   ⚠️ LE CONTRAT QUI VA AVEC : avec la coquille, l'application n'appelle PLUS
-//   PollEvent elle-meme. La coquille depile ; un second depileur ne verrait
-//   rien. Les callbacks, eux, restent entierement libres.
-//
-// OU AJOUTER LA PROCHAINE CHOSE
-//   - un reglage de demarrage      -> NkCanvasAppConfig
-//   - un evenement typé de plus    -> une virtuelle On*, PLUS son aiguillage
-//                                     dans NkCanvasApp::DispatchTyped (.cpp).
-//                                     Ne jamais l'abonner separement.
-//   - un besoin propre a une appli -> chez l'application, pas ici.
-// =============================================================================
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKCANVASAPP_H__

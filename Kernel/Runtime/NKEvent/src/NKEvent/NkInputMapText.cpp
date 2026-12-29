@@ -1,41 +1,36 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+/**
+ * @file NkInputMapText.cpp
+ * @brief NkInputMap en TEXTE : ce qu'un joueur, un outil ou un fichier de projet
+ *        lit et ecrit. Une ligne par chose, et toute ligne fautive est REFUSEE avec
+ *        son numero -- une configuration illisible qui passe en silence donne un
+ *        jeu ou une touche ne repond pas, sans message.
+ * @details Le format :
+ *            # commentaire
+ *            action   <nom> <bouton|axe1|axe2> [seuil=0.5]
+ *            contexte <nom> [priorite=<n>] [consomme|traverse] [eteint]
+ *            lier     <action> <source> [options...]      (dans le dernier contexte)
+ *
+ *          Sources :
+ *            Key:SPACE  Mouse:LEFT  Wheel:V  Gamepad:SOUTH  GamepadAxis:LEFT_X   (NkInputCode)
+ *            Composite:<plus>,<moins>                     -> axe 1D
+ *            Composite:<droite>,<gauche>,<haut>,<bas>     -> axe 2D (ZQSD, WASD, fleches)
+ *            Stick:LEFT | Stick:RIGHT                     MouseDelta
+ *            Gesture:TAP|DOUBLE_TAP|LONG_PRESS|SWIPE_LEFT|SWIPE_RIGHT|SWIPE_UP|SWIPE_DOWN|PINCH|ROTATE|PAN
+ *            Zone:<x>,<y>,<l>,<h>                         Joystick:<x>,<y>,<l>,<h>[,<rayon>]
+ *
+ *          Options :
+ *            zm=<min>[:<max>]  (axiale)   zmr=<min>[:<max>]  (radiale)
+ *            echelle=<x>[,<y>]   inverser=x|y|xy   permuter   courbe=<e>   lissage=<s>
+ *            quand=enfonce|presse|relache|maintenu:<s>|tape:<s>|double:<s>
+ *            accord=<code>[+<code>...]
+ *
+ *          Les codes sont ceux de NkInputCode::ToString / FromString : le vocabulaire
+ *          des touches est celui de NkLoadBindings, il n'y en a pas un second.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "pch.h"
-//
-// NkInputMapText.cpp
-// =============================================================================
-// Description :
-//   NkInputMap en TEXTE : ce qu'un joueur, un outil ou un fichier de projet
-//   lit et ecrit. Une ligne par chose, et toute ligne fautive est REFUSEE avec
-//   son numero -- une configuration illisible qui passe en silence donne un
-//   jeu ou une touche ne repond pas, sans message.
-//
-// Le format :
-//     # commentaire
-//     action   <nom> <bouton|axe1|axe2> [seuil=0.5]
-//     contexte <nom> [priorite=<n>] [consomme|traverse] [eteint]
-//     lier     <action> <source> [options...]      (dans le dernier contexte)
-//
-//   Sources :
-//     Key:SPACE  Mouse:LEFT  Wheel:V  Gamepad:SOUTH  GamepadAxis:LEFT_X   (NkInputCode)
-//     Composite:<plus>,<moins>                     -> axe 1D
-//     Composite:<droite>,<gauche>,<haut>,<bas>     -> axe 2D (ZQSD, WASD, fleches)
-//     Stick:LEFT | Stick:RIGHT                     MouseDelta
-//     Gesture:TAP|DOUBLE_TAP|LONG_PRESS|SWIPE_LEFT|SWIPE_RIGHT|SWIPE_UP|SWIPE_DOWN|PINCH|ROTATE|PAN
-//     Zone:<x>,<y>,<l>,<h>                         Joystick:<x>,<y>,<l>,<h>[,<rayon>]
-//
-//   Options :
-//     zm=<min>[:<max>]  (axiale)   zmr=<min>[:<max>]  (radiale)
-//     echelle=<x>[,<y>]   inverser=x|y|xy   permuter   courbe=<e>   lissage=<s>
-//     quand=enfonce|presse|relache|maintenu:<s>|tape:<s>|double:<s>
-//     accord=<code>[+<code>...]
-//
-//   Les codes sont ceux de NkInputCode::ToString / FromString : le vocabulaire
-//   des touches est celui de NkLoadBindings, il n'y en a pas un second.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #include "NKEvent/NkInputMap.h"
 

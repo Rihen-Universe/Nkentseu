@@ -1,14 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkRenderTexture.cpp — Render texture offscreen cross-API via dispatch.
-//
-// Toutes les operations passent par NkRenderTextureBackend (dispatch table)
-// publie par le renderer principal a son Initialize. Le rendu offscreen
-// reutilise le NkIRenderer2D du target principal : on bind le framebuffer
-// offscreen avant Begin/Draw, on unbind apres Display.
-// =============================================================================
+/**
+ * @file NkRenderTexture.cpp
+ * @brief Render texture offscreen cross-API via dispatch.
+ * @details Toutes les operations passent par NkRenderTextureBackend (dispatch table)
+ *          publie par le renderer principal a son Initialize. Le rendu offscreen
+ *          reutilise le NkIRenderer2D du target principal : on bind le framebuffer
+ *          offscreen avant Begin/Draw, on unbind apres Display.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCanvas/Renderer/Targets/NkRenderTexture.h"
 #include "NKCanvas/Renderer/Batch/NkBatchRenderer2D.h" // SetViewInternal : poser la vue sans la marquer custom

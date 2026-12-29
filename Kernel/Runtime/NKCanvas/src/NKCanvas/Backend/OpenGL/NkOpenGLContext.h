@@ -1,21 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkOpenGLContext.h
+ * @brief Le contexte graphique OpenGL, sur WGL, GLX, EGL, NSOpenGL ou WebGL selon la plateforme.
+ * @details Contexte OpenGL cross-plateforme.
+ *          Aucun loader OpenGL n'est imposé; le runtime peut utiliser un loader externe.
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKOPENGLCONTEXT_H__
 #define __NKENTSEU_NKCANVAS_NKOPENGLCONTEXT_H__
-/**
- * @file NkOpenGLContext.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le contexte graphique OpenGL, sur WGL, GLX, EGL, NSOpenGL ou WebGL selon la plateforme.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkOpenGLContext.h
-// Contexte OpenGL cross-plateforme.
-// Aucun loader OpenGL n'est imposé; le runtime peut utiliser un loader externe.
-// =============================================================================
 #include "NKCanvas/Core/NkIGraphicsContext.h"
 #include "NKCanvas/Core/NkSurfaceDesc.h"
 #include "NkOpenGLContextData.h"

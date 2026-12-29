@@ -1,17 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkContextInfo.h
+ * @brief Ce qu'un contexte graphique dit de lui-même une fois créé (GetInfo).
+ * @details Infos runtime sur un contexte
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKCONTEXTINFO_H__
 #define __NKENTSEU_NKCANVAS_NKCONTEXTINFO_H__
-/**
- * @file NkContextInfo.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Ce qu'un contexte graphique dit de lui-même une fois créé (GetInfo).
- * @ingroup CanvasModule
- */
-// NkContextInfo.h — Infos runtime sur un contexte
 #include "NkGraphicsApi.h"
 
 namespace nkentseu {

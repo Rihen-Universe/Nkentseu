@@ -1,12 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKPlan/NkPlanModel.cpp — la maquette 3D (voir l'en-tête). Par niveau : une grille faite de tous les bords des
-// murs et des ouvertures ; chaque case est un mur plein, un muret ou rien ; une case de mur prise dans une ouverture
-// garde seulement ce qui est sous (allège) et au-dessus (linteau). Les cases voisines de même nature sont fusionnées
-// en rangées. Aucun flottant.
-// =============================================================================
+/**
+ * @file NkPlanModel.cpp
+ * @brief la maquette 3D (voir l'en-tête). Par niveau : une grille faite de tous les bords des
+ *        murs et des ouvertures ; chaque case est un mur plein, un muret ou rien ; une case de mur prise dans une ouverture
+ *        garde seulement ce qui est sous (allège) et au-dessus (linteau). Les cases voisines de même nature sont fusionnées
+ *        en rangées. Aucun flottant.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlan/NkPlanModel.h"
 #include "NKPlan/NkPlanSurfaces.h"
 #include "NKPlan/NkPlanShapes.h"

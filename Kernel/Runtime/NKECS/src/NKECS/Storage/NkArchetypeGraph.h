@@ -1,30 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkArchetypeGraph.h
-// =============================================================================
-// Description :
-//   Création, recherche et cache des archétypes.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-// Gère la création, la recherche et la mise en cache des archétypes.
-//
-// Lorsqu'un composant est ajouté ou retiré d'une entité via `world.Add<T>()`,
-// le graphe détermine l'archétype cible correspondant à la nouvelle signature.
-// Pour éviter de recalculer ou de recréer des archétypes identiques, un cache
-// à deux niveaux est utilisé :
-//   1. Cache Mask → ArchetypeId : associe directement une signature à son archétype.
-//   2. Cache Edge (srcId + ComponentId + opération) → dstId : transitions fréquentes.
-//
-// Implémentation :
-//   - Tables de hachage internes par adressage ouvert avec sondage linéaire.
-//   - Fonction de hachage FNV‑1a (cohérente avec le reste du module).
-//   - Aucune dépendance à la STL (évite std::unordered_map).
-// =============================================================================
+/**
+ * @file NkArchetypeGraph.h
+ * @brief Création, recherche et cache des archétypes.
+ * @details Gère la création, la recherche et la mise en cache des archétypes.
+ *
+ *          Lorsqu'un composant est ajouté ou retiré d'une entité via `world.Add<T>()`,
+ *          le graphe détermine l'archétype cible correspondant à la nouvelle signature.
+ *          Pour éviter de recalculer ou de recréer des archétypes identiques, un cache
+ *          à deux niveaux est utilisé :
+ *            1. Cache Mask → ArchetypeId : associe directement une signature à son archétype.
+ *            2. Cache Edge (srcId + ComponentId + opération) → dstId : transitions fréquentes.
+ *
+ *          Implémentation :
+ *            - Tables de hachage internes par adressage ouvert avec sondage linéaire.
+ *            - Fonction de hachage FNV‑1a (cohérente avec le reste du module).
+ *            - Aucune dépendance à la STL (évite std::unordered_map).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 

@@ -1,38 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkAudioBus.h
-// =============================================================================
-// Description :
-//   Audio Bus hierarchique (Master -> SFX/Music/Voice/UI -> voix).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-
 /**
- * @File    NkAudioBus.h
- *
- * @Description
- *  Architecture style FMOD/Wwise : les voix sont routees vers des buses
- *  hierarchiques permettant :
- *   - Volume independant par groupe (musique, SFX, voix, UI)
- *   - Effets DSP par bus (reverb sur SFX, EQ sur musique, etc.)
- *   - Sidechain/ducking (musique baissee pendant dialogue)
- *   - Mute/solo par bus
- *
- * @Hierarchie
- *  NkAudioEngine
- *    └── BusMaster              (root, volume final, master effects)
- *          ├── BusMusic         (musique de fond)
- *          ├── BusSFX           (effets sonores - default pour voices)
- *          ├── BusVoice         (dialogues / voix-off)
- *          └── BusUI            (interface)
- *
- * @MultiPlatform
- *  100% C++17 standard. Aucune dependance OS.
+ * @file NkAudioBus.h
+ * @brief Audio Bus hierarchique (Master -> SFX/Music/Voice/UI -> voix).
+ * @description Architecture style FMOD/Wwise : les voix sont routees vers des buses
+ *              hierarchiques permettant :
+ *               - Volume independant par groupe (musique, SFX, voix, UI)
+ *               - Effets DSP par bus (reverb sur SFX, EQ sur musique, etc.)
+ *               - Sidechain/ducking (musique baissee pendant dialogue)
+ *               - Mute/solo par bus
+ * @hierarchie NkAudioEngine
+ *             └── BusMaster              (root, volume final, master effects)
+ *                   ├── BusMusic         (musique de fond)
+ *                   ├── BusSFX           (effets sonores - default pour voices)
+ *                   ├── BusVoice         (dialogues / voix-off)
+ *                   └── BusUI            (interface)
+ * @multiplatform 100% C++17 standard. Aucune dependance OS.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

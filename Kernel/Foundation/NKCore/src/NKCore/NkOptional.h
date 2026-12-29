@@ -1,23 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkOptional.h
-// =============================================================================
-// Description :
-//   Implémentation portable d'un type optionnel sans dépendance STL.
-//
-// Caractéristiques :
-//  - Réimplémentation de std::optional sans dépendre de <optional>
-//  - Support C++11+ avec évaluation constexpr là où possible
-//  - Gestion mémoire sécurisée via placement new et destruction explicite
-//  - Sémantique de copie/déplacement complète (copy/move semantics)
-//  - Interface ergonomique avec opérateurs de déréférencement et accesseurs
-//  - Intégration avec NKCore::traits pour NkMove, NkForward, etc.
-//  - Compatible header-only pour une utilisation flexible
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkOptional.h
+ * @brief Implémentation portable d'un type optionnel sans dépendance STL.
+ * @details Caractéristiques :
+ *          - Réimplémentation de std::optional sans dépendre de <optional>
+ *          - Support C++11+ avec évaluation constexpr là où possible
+ *          - Gestion mémoire sécurisée via placement new et destruction explicite
+ *          - Sémantique de copie/déplacement complète (copy/move semantics)
+ *          - Interface ergonomique avec opérateurs de déréférencement et accesseurs
+ *          - Intégration avec NKCore::traits pour NkMove, NkForward, etc.
+ *          - Compatible header-only pour une utilisation flexible
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -696,8 +690,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_CORE_NKOPTIONAL_H_INCLUDED
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

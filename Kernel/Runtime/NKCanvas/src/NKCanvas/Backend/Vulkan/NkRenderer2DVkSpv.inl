@@ -1,19 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-#pragma once
 /**
  * @file NkRenderer2DVkSpv.inl
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les nuanceurs de NkVulkanRenderer2D, en source GLSL et en SPIR-V compilé.
+ * @details SPIR-V REGENERE depuis le GLSL canonique via glslangValidator (Vulkan SDK)
+ *          et valide par spirv-val. NE PAS editer les tableaux a la main (l'ancien
+ *          assemblage manuel produisait un SPIR-V invalide -> crash driver dans
+ *          vkCreateGraphicsPipelines). cf BugReports/NKCanvas/vulkan-spirv-2d-invalide.md
  * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkRenderer2DVkSpv.inl - SPIR-V shaders for NkVulkanRenderer2D
-//
-// SPIR-V REGENERE depuis le GLSL canonique via glslangValidator (Vulkan SDK)
-// et valide par spirv-val. NE PAS editer les tableaux a la main (l'ancien
-// assemblage manuel produisait un SPIR-V invalide -> crash driver dans
-// vkCreateGraphicsPipelines). cf BugReports/NKCanvas/vulkan-spirv-2d-invalide.md
-// =============================================================================
+
+#pragma once
 
 #include "NKCore/NkTypes.h"
 

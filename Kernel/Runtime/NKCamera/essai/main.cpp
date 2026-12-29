@@ -1,26 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// main.cpp
-// =============================================================================
-// Description :
-//   NkPhotoEssai, l'application d'essai de « choisir une image » et de « l'appareil photo » sur un vrai
-//   système.
-//
-//   Rien à l'écran : elle obéit à un fichier. Le banc (adb, hdc) pose <dossier privé>/nk_photo/essai.cmd, une commande
-//   par ligne ; elle l'exécute, l'efface, et écrit ce qui arrive dans <dossier privé>/nk_photo/essai.txt et dans le
-//   journal du système. Commandes :
-//     choisir <nom> <grand côté> <combien>      synthetique | reelle     (quelle caméra)
-//     ouvrir avant|arriere [largeur hauteur]    fermer | changer         photo <nom> | vue <nom>
-//     pause | reprendre | etat | cameras | cycles <n> | quitter
-//   « choisir » accepte aussi, à la suite : telle (ne pas redresser), garder (une photo abîmée), exif, origine.
-//   Au démarrage, elle reprend un choix laissé par un lancement précédent (application tuée pendant le choix).
-//
-//   Construite seulement si NK_PHOTO_ESSAI=1 (voir NKCamera.jenga) : elle n'entre dans aucune construction ordinaire.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkPhotoEssai, l'application d'essai de « choisir une image » et de « l'appareil photo » sur un vrai
+ *        système.
+ * @details Rien à l'écran : elle obéit à un fichier. Le banc (adb, hdc) pose <dossier privé>/nk_photo/essai.cmd, une commande
+ *          par ligne ; elle l'exécute, l'efface, et écrit ce qui arrive dans <dossier privé>/nk_photo/essai.txt et dans le
+ *          journal du système. Commandes :
+ *            choisir <nom> <grand côté> <combien>      synthetique | reelle     (quelle caméra)
+ *            ouvrir avant|arriere [largeur hauteur]    fermer | changer         photo <nom> | vue <nom>
+ *            pause | reprendre | etat | cameras | cycles <n> | quitter
+ *          « choisir » accepte aussi, à la suite : telle (ne pas redresser), garder (une photo abîmée), exif, origine.
+ *          Au démarrage, elle reprend un choix laissé par un lancement précédent (application tuée pendant le choix).
+ *
+ *          Construite seulement si NK_PHOTO_ESSAI=1 (voir NKCamera.jenga) : elle n'entre dans aucune construction ordinaire.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/NKWindow.h"
 #include "NKWindow/NKMain.h"

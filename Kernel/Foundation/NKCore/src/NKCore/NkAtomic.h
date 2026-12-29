@@ -1,41 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkAtomic.h
-// =============================================================================
-// Description :
-//   Opérations atomiques multi-plateforme avec support mémoire ordering.
-//
-// Caractéristiques :
-//  - Classe template NkAtomic<T> pour opérations atomiques génériques
-//  - Support des ordres mémoire C++11 : Relaxed, Acquire, Release, SeqCst
-//  - Implémentation via intrinsics MSVC ou built-ins GCC/Clang
-//  - Fallback générique pour plateformes non supportées (non-atomique)
-//  - Typedefs prédéfinis : NkAtomicInt32, NkAtomicBool, NkAtomicPtr, etc.
-//  - NkAtomicFlag léger pour synchronisation basique (spinlock minimal)
-//  - Barrières mémoire explicites : ThreadFence, AcquireFence, ReleaseFence
-//  - NkSpinLock avec backoff exponentiel pour sections critiques courtes
-//  - NkScopedSpinLock pour gestion RAII des verrous
-//  - Fonctions utilitaires globales : NkAtomicIncrement, NkAtomicAdd, etc.
-//
-// Intégration :
-//  - Utilise NKCore/NkTypes.h pour les types fondamentaux (nk_int32, etc.)
-//  - Utilise NKPlatform/NkCompilerDetect.h pour la détection de compilateur
-//  - Respecte NKENTSEU_FORCE_INLINE et NKENTSEU_NOEXCEPT pour compatibilité
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkAtomic.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les opérations atomiques (NkAtomic, ordres mémoire, verrou tournant) sur toutes les plateformes.
+ * @details Opérations atomiques multi-plateforme avec support mémoire ordering.
+ *
+ *          Caractéristiques :
+ *           - Classe template NkAtomic<T> pour opérations atomiques génériques
+ *           - Support des ordres mémoire C++11 : Relaxed, Acquire, Release, SeqCst
+ *           - Implémentation via intrinsics MSVC ou built-ins GCC/Clang
+ *           - Fallback générique pour plateformes non supportées (non-atomique)
+ *           - Typedefs prédéfinis : NkAtomicInt32, NkAtomicBool, NkAtomicPtr, etc.
+ *           - NkAtomicFlag léger pour synchronisation basique (spinlock minimal)
+ *           - Barrières mémoire explicites : ThreadFence, AcquireFence, ReleaseFence
+ *           - NkSpinLock avec backoff exponentiel pour sections critiques courtes
+ *           - NkScopedSpinLock pour gestion RAII des verrous
+ *           - Fonctions utilitaires globales : NkAtomicIncrement, NkAtomicAdd, etc.
+ *
+ *          Intégration :
+ *           - Utilise NKCore/NkTypes.h pour les types fondamentaux (nk_int32, etc.)
+ *           - Utilise NKPlatform/NkCompilerDetect.h pour la détection de compilateur
+ *           - Respecte NKENTSEU_FORCE_INLINE et NKENTSEU_NOEXCEPT pour compatibilité
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/atomiques.cpp
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/atomiques_complet.cpp (les fragments de
- * a_compiler/NkAtomic.md)
+ *       a_compiler/NkAtomic.md)
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkAtomic.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -1046,8 +1036,3 @@ namespace nkentseu {
 #endif
 
 #endif // NKENTSEU_NKCORE_NKATOMIC_H_INCLUDED
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

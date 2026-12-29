@@ -1,16 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+/**
+ * @file NkGestureRecognizer.cpp
+ * @brief Les contacts bruts deviennent des gestes. Voir NkGestureRecognizer.h pour
+ *        la definition de chaque geste et le choix des seuils.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "pch.h"
-//
-// NkGestureRecognizer.cpp
-// =============================================================================
-// Description :
-//   Les contacts bruts deviennent des gestes. Voir NkGestureRecognizer.h pour
-//   la definition de chaque geste et le choix des seuils.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #include "NKEvent/NkGestureRecognizer.h"
 

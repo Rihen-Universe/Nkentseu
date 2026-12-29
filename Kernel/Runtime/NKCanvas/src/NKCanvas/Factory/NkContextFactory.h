@@ -1,37 +1,33 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkContextFactory.h
+ * @brief La fabrique des contextes graphiques et de calcul.
+ * @details Crée et gère les contextes graphiques et compute.
+ *
+ *          Multi-contexte :
+ *            - Plusieurs contextes par application : entièrement supporté.
+ *              Chaque appel à Create() retourne un contexte indépendant.
+ *              Usage : un contexte de rendu principal + un contexte de chargement
+ *                      + un contexte de preview dans un panneau secondaire.
+ *
+ *            - Plusieurs contextes par fenêtre :
+ *              OpenGL : possible via wglCreateContextAttribsARB avec hShareContext
+ *                       → partage textures/buffers entre contextes (NkOpenGLContext::CreateSharedContext)
+ *              Vulkan : une surface par fenêtre, plusieurs command buffers OK
+ *              DX11/12: un swap chain par HWND, plusieurs device contexts OK
+ *              Metal  : un CAMetalLayer par NSView/UIView, plusieurs command queues OK
+ *              Cas d'usage : rendu principal + compute async + UI overlay (ImGui séparé)
+ *
+ *            - Compute standalone : CreateCompute(api) retourne un NkIComputeContext*
+ *              sans surface/swapchain (utile pour GPGPU pur).
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKCONTEXTFACTORY_H__
 #define __NKENTSEU_NKCANVAS_NKCONTEXTFACTORY_H__
-/**
- * @file NkContextFactory.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La fabrique des contextes graphiques et de calcul.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkContextFactory.h
-// Crée et gère les contextes graphiques et compute.
-//
-// Multi-contexte :
-//   - Plusieurs contextes par application : entièrement supporté.
-//     Chaque appel à Create() retourne un contexte indépendant.
-//     Usage : un contexte de rendu principal + un contexte de chargement
-//             + un contexte de preview dans un panneau secondaire.
-//
-//   - Plusieurs contextes par fenêtre :
-//     OpenGL : possible via wglCreateContextAttribsARB avec hShareContext
-//              → partage textures/buffers entre contextes (NkOpenGLContext::CreateSharedContext)
-//     Vulkan : une surface par fenêtre, plusieurs command buffers OK
-//     DX11/12: un swap chain par HWND, plusieurs device contexts OK
-//     Metal  : un CAMetalLayer par NSView/UIView, plusieurs command queues OK
-//     Cas d'usage : rendu principal + compute async + UI overlay (ImGui séparé)
-//
-//   - Compute standalone : CreateCompute(api) retourne un NkIComputeContext*
-//     sans surface/swapchain (utile pour GPGPU pur).
-// =============================================================================
 #include "NKCanvas/Core/NkIGraphicsContext.h"
 #include "NKCanvas/Compute/NkIComputeContext.h"
 

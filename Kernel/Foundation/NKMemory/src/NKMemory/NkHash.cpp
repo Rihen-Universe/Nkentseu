@@ -1,20 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkHash.cpp
-// =============================================================================
-// Description :
-//   Implémentation des conteneurs de hachage NkPointerHashSet et NkPointerHashMap.
-//
-// Caractéristiques :
-//  - Inclusion systématique de "pch.h" en premier pour la précompilation
-//  - Réutilisation maximale : fonctions de hachage communes extraites en namespace detail
-//  - Zéro duplication : HashSet et HashMap partagent la logique de probing/rehash
-//  - Performance : masking au lieu de modulo, linear probing cache-friendly
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkHash.cpp
+ * @brief Implémentation des conteneurs de hachage NkPointerHashSet et NkPointerHashMap.
+ * @details Caractéristiques :
+ *          - Inclusion systématique de "pch.h" en premier pour la précompilation
+ *          - Réutilisation maximale : fonctions de hachage communes extraites en namespace detail
+ *          - Zéro duplication : HashSet et HashMap partagent la logique de probing/rehash
+ *          - Performance : masking au lieu de modulo, linear probing cache-friendly
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // PRÉ-COMPILED HEADER - TOUJOURS EN PREMIER
@@ -680,8 +674,3 @@ namespace nkentseu {
 	  → Vérifier que Capacity() est bien une puissance de 2 (bug dans NextPow2)
 	  → Vérifier que le masking utilise (capacity - 1) et non capacity
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

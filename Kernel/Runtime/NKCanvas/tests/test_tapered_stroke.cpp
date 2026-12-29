@@ -1,19 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_tapered_stroke.cpp — banc de NkGuiDrawList::AddTaperedLine et de
-// NkTextCenteredSize (sans contexte graphique : on lit la liste de sommets).
-//
-// PRE-ENREGISTREMENT :
-//   (t1) un trait horizontal de (0,10) a (100,10), largeurs 8 -> 2 : 4 sommets, 6
-//        indices ; le bord au point A mesure 8 de haut, au point B 2 de haut
-//   (t2) un trait de longueur nulle n'emet rien
-//   (t3) largeurs egales (6, 6) : les 4 sommets forment un rectangle de 6 de haut
-//        (meme resultat qu'un trait epais ordinaire)
-//   (t4) NkTextCenteredSize sans police : ne dessine rien et ne plante pas
-// Contre-epreuve : dans AddTaperedLine remplacer `hb` par `ha` -> (t1) rouge.
-// =============================================================================
+/**
+ * @file test_tapered_stroke.cpp
+ * @brief banc de NkGuiDrawList::AddTaperedLine et de
+ *        NkTextCenteredSize (sans contexte graphique : on lit la liste de sommets).
+ * @details PRE-ENREGISTREMENT :
+ *            (t1) un trait horizontal de (0,10) a (100,10), largeurs 8 -> 2 : 4 sommets, 6
+ *                 indices ; le bord au point A mesure 8 de haut, au point B 2 de haut
+ *            (t2) un trait de longueur nulle n'emet rien
+ *            (t3) largeurs egales (6, 6) : les 4 sommets forment un rectangle de 6 de haut
+ *                 (meme resultat qu'un trait epais ordinaire)
+ *            (t4) NkTextCenteredSize sans police : ne dessine rien et ne plante pas
+ *          Contre-epreuve : dans AddTaperedLine remplacer `hb` par `ha` -> (t1) rouge.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

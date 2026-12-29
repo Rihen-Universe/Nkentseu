@@ -1,20 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkGc.cpp
-// =============================================================================
-// Description :
-//   Implémentation du garbage collector mark-and-sweep.
-//
-// Caractéristiques :
-//  - Inclusion systématique de "pch.h" en premier pour la précompilation
-//  - Réutilisation maximale : fonctions de hachage extraites, guards locaux pour locks
-//  - Thread-safety via NkSpinLock avec guard RAII local (pas de dépendance externe)
-//  - Zero duplication : logique hash table partagée entre méthodes
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkGc.cpp
+ * @brief Implémentation du garbage collector mark-and-sweep.
+ * @details Caractéristiques :
+ *          - Inclusion systématique de "pch.h" en premier pour la précompilation
+ *          - Réutilisation maximale : fonctions de hachage extraites, guards locaux pour locks
+ *          - Thread-safety via NkSpinLock avec guard RAII local (pas de dépendance externe)
+ *          - Zero duplication : logique hash table partagée entre méthodes
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // PRÉ-COMPILED HEADER - TOUJOURS EN PREMIER
@@ -715,8 +709,3 @@ namespace nkentseu {
 	✗ Ne pas modifier les pointeurs d'un objet depuis un autre thread pendant Collect() : risque de corruption du graphe
 	✗ Ne pas delete manuellement un objet enregistré : utiliser UnregisterObject + Delete ou laisser le GC gérer
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

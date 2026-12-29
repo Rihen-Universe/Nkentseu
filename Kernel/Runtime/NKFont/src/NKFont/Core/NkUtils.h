@@ -1,29 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkUtils.h
-// =============================================================================
-// Description :
-//   Outils de forme vectorielle : un glyphe en segments (NkShape), sa
-//   couverture, son champ de distance, une dilatation.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-
-#pragma once
-
 /**
  * @file NkUtils.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Outils de forme vectorielle : un glyphe en segments (NkShape), sa couverture, son champ de distance, une
- * dilatation.
+ *        dilatation.
  * @note Au 24/12/2026, aucun code de NKFont ne les appelle (NkFontAtlas.cpp inclut l'en-tête sans s'en servir), et
  *       NkShape garde ses segments dans un std::vector, contraire à la règle du projet : à passer en NkVector.
  * @ingroup NKFont
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 #ifndef NK_NKFONT_UTILS_H
 #define NK_NKFONT_UTILS_H

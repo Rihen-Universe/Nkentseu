@@ -1,32 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkPhotoCamera.h
-// =============================================================================
-// Description :
-//   L'appareil photo d'un jeu (ouvrir, voir, changer de caméra, photographier, fermer).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkPhotoCamera.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkPhotoCamera : une vue droite quelle que soit la tenue du téléphone, une photo jamais en miroir, la
  *        permission demandée au moment de s'en servir, un code par refus, et une caméra fermée dès que
  *        l'application passe derrière une autre.
+ * @details L'appareil photo d'un jeu (ouvrir, voir, changer de caméra, photographier, fermer).
  * @defgroup PhotoCamera Appareil photo d'un jeu
  * @ingroup NKCamera
  *
- * NkCameraSystem donne les images BRUTES d'un capteur. Un jeu veut autre chose : une image DROITE quelle que soit la
- * tenue du téléphone, une vue avant en miroir (on se voit comme dans une glace) mais une photo à l'endroit, la
- * permission demandée au moment de s'en servir, un message juste pour chaque refus, et une caméra qui se ferme dès
- * que le joueur quitte l'application. Tout cela est ici, une fois, pour toutes les plateformes.
+ *          NkCameraSystem donne les images BRUTES d'un capteur. Un jeu veut autre chose : une image DROITE quelle que soit la
+ *          tenue du téléphone, une vue avant en miroir (on se voit comme dans une glace) mais une photo à l'endroit, la
+ *          permission demandée au moment de s'en servir, un message juste pour chaque refus, et une caméra qui se ferme dès
+ *          que le joueur quitte l'application. Tout cela est ici, une fois, pour toutes les plateformes.
  *
- * Rien n'attend : Update() s'appelle une fois par image du jeu et fait avancer l'état. Un seul fil l'utilise.
- *
+ *          Rien n'attend : Update() s'appelle une fois par image du jeu et fait avancer l'état. Un seul fil l'utilise.
  * @note Le détail (états, permission, redressement) : Docs/reference/fr/NKCamera/NkPhotoCamera.md.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

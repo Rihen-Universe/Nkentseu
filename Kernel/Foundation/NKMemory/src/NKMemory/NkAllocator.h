@@ -1,21 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkAllocator.h
-// =============================================================================
-// Description :
-//   Interface et implémentations d'allocateurs mémoire pluggables.
-//
-// Caractéristiques :
-//  - Réutilisation des utilitaires NKMemory/NKCore (ZÉRO duplication)
-//  - Hiérarchie de classes avec polymorphisme contrôlé pour l'API publique
-//  - Templates type-safe pour new/delete avec placement new
-//  - Support multi-stratégie : malloc, new, virtual, pool, arena, stack, etc.
-//  - Macros NKENTSEU_MEMORY_API pour la visibilité des symboles
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkAllocator.h
+ * @brief Interface et implémentations d'allocateurs mémoire pluggables.
+ * @details Caractéristiques :
+ *          - Réutilisation des utilitaires NKMemory/NKCore (ZÉRO duplication)
+ *          - Hiérarchie de classes avec polymorphisme contrôlé pour l'API publique
+ *          - Templates type-safe pour new/delete avec placement new
+ *          - Support multi-stratégie : malloc, new, virtual, pool, arena, stack, etc.
+ *          - Macros NKENTSEU_MEMORY_API pour la visibilité des symboles
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -1133,8 +1127,3 @@ namespace nkentseu {
 	- NkFreeListAllocator : ~500ns
 	- NkNewAllocator      : ~250ns
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

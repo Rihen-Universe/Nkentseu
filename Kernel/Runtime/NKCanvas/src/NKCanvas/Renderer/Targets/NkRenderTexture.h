@@ -1,44 +1,41 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkRenderTexture.h
+ * @brief Une cible de rendu hors écran, qui dessine dans une texture.
+ * @details NkRenderTarget concret : rendu offscreen vers une texture
+ *
+ *          Equivalent de sf::RenderTexture. Cree un framebuffer offscreen + une color
+ *          texture attachment via NkRenderTextureBackend (dispatch cross-API). Apres
+ *          Display(), la texture est disponible via GetTexture() / GetGPUId() pour
+ *          sampler en post-process / mini-map / blit UI / etc.
+ *
+ *          CYCLE DE VIE
+ *            NkRenderTexture rt;
+ *            if (rt.Create(target.GetRenderer2D(), 512, 512)) {
+ *                rt.Clear({0, 0, 0, 255});
+ *                rt.Draw(scene);                          // dessin offscreen
+ *                rt.Display();                            // flush + unbind
+ *                uint32 texId = rt.GetColorTextureGPUId();// utilisable en NkTexture
+ *            }
+ *
+ *          SUPPORT BACKEND (2026-05-30)
+ *            - OpenGL : FBO + color texture attachment GL_RGBA8 ✓ (livre)
+ *            - Software / Vulkan / DX11 / DX12 : livres depuis (chaque moteur installe sa
+ *              table par NkRenderTextureSetBackend dans son Initialize).
+ *            - Metal : table « non prise en charge » (NkRenderTextureInstallUnsupportedBackend) :
+ *              Create renvoie false (sans message).
+ *
+ *          API NkRenderTarget complete supportee : Clear/Display/SetView/Draw(...)
+ *          (delegue au NkIRenderer2D du target principal, mais avec le framebuffer
+ *          offscreen actif via Bind/Unbind dispatch).
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKRENDERTEXTURE_H__
 #define __NKENTSEU_NKCANVAS_NKRENDERTEXTURE_H__
-/**
- * @file NkRenderTexture.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Une cible de rendu hors écran, qui dessine dans une texture.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkRenderTexture.h — NkRenderTarget concret : rendu offscreen vers une texture
-//
-// Equivalent de sf::RenderTexture. Cree un framebuffer offscreen + une color
-// texture attachment via NkRenderTextureBackend (dispatch cross-API). Apres
-// Display(), la texture est disponible via GetTexture() / GetGPUId() pour
-// sampler en post-process / mini-map / blit UI / etc.
-//
-// CYCLE DE VIE
-//   NkRenderTexture rt;
-//   if (rt.Create(target.GetRenderer2D(), 512, 512)) {
-//       rt.Clear({0, 0, 0, 255});
-//       rt.Draw(scene);                          // dessin offscreen
-//       rt.Display();                            // flush + unbind
-//       uint32 texId = rt.GetColorTextureGPUId();// utilisable en NkTexture
-//   }
-//
-// SUPPORT BACKEND (2026-05-30)
-//   - OpenGL : FBO + color texture attachment GL_RGBA8 ✓ (livre)
-//   - Software / Vulkan / DX11 / DX12 : livres depuis (chaque moteur installe sa
-//     table par NkRenderTextureSetBackend dans son Initialize).
-//   - Metal : table « non prise en charge » (NkRenderTextureInstallUnsupportedBackend) :
-//     Create renvoie false (sans message).
-//
-// API NkRenderTarget complete supportee : Clear/Display/SetView/Draw(...)
-// (delegue au NkIRenderer2D du target principal, mais avec le framebuffer
-// offscreen actif via Bind/Unbind dispatch).
-// =============================================================================
 
 #include "NKCanvas/Renderer/Targets/NkRenderTarget.h"
 #include "NKCanvas/Renderer/Targets/NkRenderTextureBackend.h"

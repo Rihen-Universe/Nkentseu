@@ -1,34 +1,29 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @File    Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoParametres.h
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// Description :
-//
-// =============================================================================
-//  LES PARAMETRES VERSIONNES (NKGeometry, 25/11/2026, NKCharacter Studio : le visage)
-// =============================================================================
-//  Rodolf (25/11) : « faire n'importe quel type de tete et de visage, realiste comme stylise ». Un PARAMETRE est un
-//  curseur interpretable (nez_largeur, machoire_angle...) ; il ne deplace rien lui-meme : il pilote des CIBLES dans une
-//  SOURCE (A : nos zones ; B : les formes de MakeHuman ; C : FLAME...). La meme valeur pilote donc la meme intention
-//  dans chaque source, et le test des sources compare des methodes, pas des curseurs.
-//
-//  POURQUOI UN TYPE NEUF (regle du coordinateur : NKGeometry ne double rien). Les pilotes de NKAnima (NkShapeKeys) sont
-//  des rampes depuis la rotation d'un os ; NkAvatarDetails (NKCraft) lit les curseurs de MakeHuman et ne sait rien
-//  d'une autre source ; rien n'existait pour un parametre a plage, defaut, categorie et plusieurs sources, ecrit dans
-//  un fichier versionne et independant de l'editeur (cahier des charges § 5.5).
-//
-//  LE FICHIER (.nkparams, texte) :
-//    nkparams 1
-//    param <id> <categorie> <min> <max> <defaut> [symetrie]
-//      pilote <source> <cible> <k1>[,<k2>,<k3>] [neg <k1>[,<k2>,<k3>]]
-//  `pilote` s'attache au dernier `param`. Pour une valeur v, chaque sortie vaut (v - defaut) * k (k de `neg` si
-//  v < defaut et si `neg` est donne) : le defaut est le NEUTRE, il ne pilote rien ; la source ajoute son propre neutre
-//  (une macro d'age de MakeHuman repart de 25 ans). Deux parametres qui pilotent la meme cible de la meme source
-//  s'ADDITIONNENT (une seule commande, dans l'ordre de premiere apparition : le resultat ne depend pas de l'ordre des
-//  curseurs). `#` commente. Fonctions PURES, sans la bibliotheque standard, sans fichier : l'appelant lit le texte.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkGeoParametres.h
+ * @brief LES PARAMETRES VERSIONNES (NKGeometry, 25/11/2026, NKCharacter Studio : le visage)
+ * @details Rodolf (25/11) : « faire n'importe quel type de tete et de visage, realiste comme stylise ». Un PARAMETRE est un
+ *          curseur interpretable (nez_largeur, machoire_angle...) ; il ne deplace rien lui-meme : il pilote des CIBLES dans une
+ *          SOURCE (A : nos zones ; B : les formes de MakeHuman ; C : FLAME...). La meme valeur pilote donc la meme intention
+ *          dans chaque source, et le test des sources compare des methodes, pas des curseurs.
+ *
+ *          POURQUOI UN TYPE NEUF (regle du coordinateur : NKGeometry ne double rien). Les pilotes de NKAnima (NkShapeKeys) sont
+ *          des rampes depuis la rotation d'un os ; NkAvatarDetails (NKCraft) lit les curseurs de MakeHuman et ne sait rien
+ *          d'une autre source ; rien n'existait pour un parametre a plage, defaut, categorie et plusieurs sources, ecrit dans
+ *          un fichier versionne et independant de l'editeur (cahier des charges § 5.5).
+ *
+ *          LE FICHIER (.nkparams, texte) :
+ *            nkparams 1
+ *            param <id> <categorie> <min> <max> <defaut> [symetrie]
+ *              pilote <source> <cible> <k1>[,<k2>,<k3>] [neg <k1>[,<k2>,<k3>]]
+ *          `pilote` s'attache au dernier `param`. Pour une valeur v, chaque sortie vaut (v - defaut) * k (k de `neg` si
+ *          v < defaut et si `neg` est donne) : le defaut est le NEUTRE, il ne pilote rien ; la source ajoute son propre neutre
+ *          (une macro d'age de MakeHuman repart de 25 ans). Deux parametres qui pilotent la meme cible de la meme source
+ *          s'ADDITIONNENT (une seule commande, dans l'ordre de premiere apparition : le resultat ne depend pas de l'ordre des
+ *          curseurs). `#` commente. Fonctions PURES, sans la bibliotheque standard, sans fichier : l'appelant lit le texte.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #include "NKContainers/Sequential/NkVector.h"

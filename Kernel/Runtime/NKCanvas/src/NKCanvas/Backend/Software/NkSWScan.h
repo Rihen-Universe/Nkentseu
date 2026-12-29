@@ -1,36 +1,30 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkSWScan.h
+ * @brief Le balayage d'un triangle du rendu logiciel (quelles lignes, quels pixels), tenu à part pour qu'une arête
+ *        partagée ne soit peinte qu'une fois.
+ * @details Le balayage d'un triangle du dorsal LOGICIEL : quelles lignes, quels pixels, quelles valeurs au
+ *                   premier pixel. La couleur, la texture et le melange restent a NkSoftwareRenderer2D.
+ *
+ *          POURQUOI UN EN-TETE A PART (19/11/2026). Les captures logicielles montraient des FISSURES dans les formes
+ *          translucides : un disque rempli en eventail laissait voir, a travers lui, une ligne plus claire le long de chaque
+ *          arete interieure. Cause : le balayage couvrait un pixel de trop a droite (`floor(xR + 0.5)`) et ses lignes
+ *          allaient de `ceil(yHaut)` a `floor(yBas)` en echantillonnant a `y + 0.5` ; une arete PARTAGEE par deux triangles
+ *          etait donc peinte deux fois, et deux couches d'alpha font une ligne. Le balayage vit ici pour que le banc
+ *          (NKCanvas_Tests, test_software_coverage.cpp) mesure LE MEME code que le rendu, sans fenetre.
+ *
+ *          LA REGLE, celle des GPU (Direct3D, OpenGL, Vulkan) : un pixel est couvert quand son CENTRE (x + 0.5, y + 0.5)
+ *          est dans le triangle ; un centre pose exactement sur une arete gauche ou haute est couvert, sur une arete droite
+ *          ou basse il ne l'est pas. Deux triangles qui partagent une arete couvrent donc chaque pixel UNE fois : ni
+ *          recouvrement (ligne claire), ni trou (fissure).
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKSWSCAN_H__
 #define __NKENTSEU_NKCANVAS_NKSWSCAN_H__
-/**
- * @file NkSWScan.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le balayage d'un triangle du rendu logiciel (quelles lignes, quels pixels), tenu à part pour qu'une arête
- *        partagée ne soit peinte qu'une fois.
- * @ingroup CanvasModule
- */
-// -----------------------------------------------------------------------------
-// @File    NkSWScan.h
-// @Brief   Le balayage d'un triangle du dorsal LOGICIEL : quelles lignes, quels pixels, quelles valeurs au
-//          premier pixel. La couleur, la texture et le melange restent a NkSoftwareRenderer2D.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// POURQUOI UN EN-TETE A PART (19/11/2026). Les captures logicielles montraient des FISSURES dans les formes
-// translucides : un disque rempli en eventail laissait voir, a travers lui, une ligne plus claire le long de chaque
-// arete interieure. Cause : le balayage couvrait un pixel de trop a droite (`floor(xR + 0.5)`) et ses lignes
-// allaient de `ceil(yHaut)` a `floor(yBas)` en echantillonnant a `y + 0.5` ; une arete PARTAGEE par deux triangles
-// etait donc peinte deux fois, et deux couches d'alpha font une ligne. Le balayage vit ici pour que le banc
-// (NKCanvas_Tests, test_software_coverage.cpp) mesure LE MEME code que le rendu, sans fenetre.
-//
-// LA REGLE, celle des GPU (Direct3D, OpenGL, Vulkan) : un pixel est couvert quand son CENTRE (x + 0.5, y + 0.5)
-// est dans le triangle ; un centre pose exactement sur une arete gauche ou haute est couvert, sur une arete droite
-// ou basse il ne l'est pas. Deux triangles qui partagent une arete couvrent donc chaque pixel UNE fois : ni
-// recouvrement (ligne claire), ni trou (fissure).
-// -----------------------------------------------------------------------------
 
 #include "NKCore/NkTypes.h"
 #include <cmath>

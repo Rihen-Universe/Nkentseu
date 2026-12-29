@@ -1,22 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFoundationLog.h
-// =============================================================================
-// Description :
-//   Système de logging ultra-léger pour la couche Foundation.
-//
-// Caractéristiques :
-//  - Logging minimaliste sans dépendance à NKLogger (couche basse niveau)
-//  - Support multi-plateforme : stderr, Android logcat
-//  - Niveaux de log configurables à la compilation (ERROR/WARN/INFO/DEBUG/TRACE)
-//  - Sink utilisateur optionnel pour rediriger les logs vers un backend personnalisé
-//  - Formatage de valeurs extensible via ADL (Argument-Dependent Lookup)
-//  - Macros ergonomiques pour un usage simplifié dans le code client
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkFoundationLog.h
+ * @brief Système de logging ultra-léger pour la couche Foundation.
+ * @details Caractéristiques :
+ *          - Logging minimaliste sans dépendance à NKLogger (couche basse niveau)
+ *          - Support multi-plateforme : stderr, Android logcat
+ *          - Niveaux de log configurables à la compilation (ERROR/WARN/INFO/DEBUG/TRACE)
+ *          - Sink utilisateur optionnel pour rediriger les logs vers un backend personnalisé
+ *          - Formatage de valeurs extensible via ADL (Argument-Dependent Lookup)
+ *          - Macros ergonomiques pour un usage simplifié dans le code client
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -900,8 +894,3 @@ namespace nkentseu {
 // =============================================================================
 // Exemples : les exemples COMPILÉS et exécutés sont dans Docs/exemples/Foundation/NKPlatform/. Ceux qui étaient
 // ici en commentaire sont gardés tels quels dans Docs/archives/NKPlatform/exemples_des_entetes.md (à convertir).
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,19 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkDX11ComputeContext.h
+ * @brief Le calcul (compute shaders) sur Direct3D 11.
+ * @details Compute DX11 via ID3D11ComputeShader (CS_5_0)
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKDX11COMPUTECONTEXT_H__
 #define __NKENTSEU_NKCANVAS_NKDX11COMPUTECONTEXT_H__
-/**
- * @file NkDX11ComputeContext.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le calcul (compute shaders) sur Direct3D 11.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkDX11ComputeContext.h — Compute DX11 via ID3D11ComputeShader (CS_5_0)
-// =============================================================================
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 #include "NKCanvas/Compute/NkIComputeContext.h"
 #include "NKCanvas/Core/NkIGraphicsContext.h"

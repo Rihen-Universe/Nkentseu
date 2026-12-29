@@ -1,29 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// test_ordonnanceur_after : After<X> explicite contre l'arête implicite des conflits d'accès, et le vrai cycle.
-//
-// Le défaut (trouvé en compilant la page NkSystem) : NkScheduler::RebuildDAG ajoute une arête implicite pour deux
-// systèmes qui se disputent un composant dans le même groupe (le premier enregistré passe d'abord). Quand l'un d'eux
-// déclare After<l'autre> et qu'il a été enregistré le premier, les deux arêtes se contredisent : RunGroup voit un
-// cycle et abandonne le groupe SANS RIEN DIRE ; aucun système ne tourne.
-//
-// Décision de Rodolf (26/12/2026) : l'arête explicite l'emporte ; un vrai cycle (A après B et B après A) écrit une
-// erreur au journal au lieu de se taire.
-//
-// Usage : test_ordonnanceur_after <cas> (un cas par processus), cas = 1 à 4 :
-//   1  Movement (qui lit Velocity, After<Input>) enregistré AVANT Input (qui écrit Velocity) : ordre Input, Movement ;
-//   2  enregistrés dans l'ordre naturel (Input d'abord) : même ordre (le cas qui marchait déjà) ;
-//   3  vrai cycle (A après B, B après A) : aucun des deux ne tourne ET une erreur est journalisée ;
-//   4  contre-épreuve : deux systèmes sans lien tournent tous les deux, et aucune erreur n'est journalisée.
-// Critères annoncés AVANT la mesure : cas 1 ROUGE (rien ne tourne) et cas 3 ROUGE (rien n'est journalisé) sur le code
-// d'avant ; cas 2 et 4 verts des deux côtés ; tout vert après la correction.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file test_ordonnanceur_after.cpp
+ * @brief test_ordonnanceur_after : After<X> explicite contre l'arête implicite des conflits d'accès, et le vrai cycle.
+ * @details Le défaut (trouvé en compilant la page NkSystem) : NkScheduler::RebuildDAG ajoute une arête implicite pour deux
+ *          systèmes qui se disputent un composant dans le même groupe (le premier enregistré passe d'abord). Quand l'un d'eux
+ *          déclare After<l'autre> et qu'il a été enregistré le premier, les deux arêtes se contredisent : RunGroup voit un
+ *          cycle et abandonne le groupe SANS RIEN DIRE ; aucun système ne tourne.
+ *
+ *          Décision de Rodolf (26/12/2026) : l'arête explicite l'emporte ; un vrai cycle (A après B et B après A) écrit une
+ *          erreur au journal au lieu de se taire.
+ *
+ *          Usage : test_ordonnanceur_after <cas> (un cas par processus), cas = 1 à 4 :
+ *            1  Movement (qui lit Velocity, After<Input>) enregistré AVANT Input (qui écrit Velocity) : ordre Input, Movement ;
+ *            2  enregistrés dans l'ordre naturel (Input d'abord) : même ordre (le cas qui marchait déjà) ;
+ *            3  vrai cycle (A après B, B après A) : aucun des deux ne tourne ET une erreur est journalisée ;
+ *            4  contre-épreuve : deux systèmes sans lien tournent tous les deux, et aucune erreur n'est journalisée.
+ *          Critères annoncés AVANT la mesure : cas 1 ROUGE (rien ne tourne) et cas 3 ROUGE (rien n'est journalisé) sur le code
+ *          d'avant ; cas 2 et 4 verts des deux côtés ; tout vert après la correction.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKLogger/NkRegistry.h" // avant tout en-tête qui tire NkLog.h : la macro logger renomme tout mot « logger » qui suit
 #include "NKLogger/NkLog.h"

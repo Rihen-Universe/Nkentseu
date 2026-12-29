@@ -1,28 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// tests/test_reflect_bridge.cpp
-// =============================================================================
-// Test round-trip de la Phase 4 : reflexion des COMPOSANTS NKECS branchee sur
-// NKReflection + NKSerialization (pont NkReflectBridge).
-//
-// Definit un composant Transform avec des champs reflechis (NK_REFLECT_*),
-// l'enregistre via NkRegisterComponentReflection<Transform>(), serialise une
-// instance vers une NkArchive -> JSON (string) -> archive reparsee, deserialise
-// dans une instance vierge et verifie l'egalite des valeurs (round-trip).
-//
-// Verifie aussi :
-//   - ComponentMeta.reflectClass / serialize / deserialize sont branches.
-//   - L'API type-erased (SerializeComponentMeta) fonctionne.
-//   - Le mapping NkFieldType -> NkTypeCategory.
-//
-// Standalone (sans framework de test externe). Zero-STL cote moteur.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file test_reflect_bridge.cpp
+ * @brief Test round-trip de la Phase 4 : reflexion des COMPOSANTS NKECS branchee sur
+ *        NKReflection + NKSerialization (pont NkReflectBridge).
+ * @details Definit un composant Transform avec des champs reflechis (NK_REFLECT_*),
+ *          l'enregistre via NkRegisterComponentReflection<Transform>(), serialise une
+ *          instance vers une NkArchive -> JSON (string) -> archive reparsee, deserialise
+ *          dans une instance vierge et verifie l'egalite des valeurs (round-trip).
+ *
+ *          Verifie aussi :
+ *            - ComponentMeta.reflectClass / serialize / deserialize sont branches.
+ *            - L'API type-erased (SerializeComponentMeta) fonctionne.
+ *            - Le mapping NkFieldType -> NkTypeCategory.
+ *
+ *          Standalone (sans framework de test externe). Zero-STL cote moteur.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <cstdio>
 #include <cstring>

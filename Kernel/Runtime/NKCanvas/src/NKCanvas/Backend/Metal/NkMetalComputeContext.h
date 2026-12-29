@@ -1,19 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkMetalComputeContext.h
+ * @brief Le calcul (compute shaders) sur Metal.
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKMETALCOMPUTECONTEXT_H__
 #define __NKENTSEU_NKCANVAS_NKMETALCOMPUTECONTEXT_H__
-/**
- * @file NkMetalComputeContext.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le calcul (compute shaders) sur Metal.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkMetalComputeContext.h — Compute Metal via MTLComputeCommandEncoder
-// =============================================================================
 #if defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_IOS)
 #include "NKCanvas/Compute/NkIComputeContext.h"
 #include "NKCanvas/Core/NkIGraphicsContext.h"

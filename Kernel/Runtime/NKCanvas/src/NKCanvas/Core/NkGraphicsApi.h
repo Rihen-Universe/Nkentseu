@@ -1,17 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGraphicsApi.h
+ * @brief Le nom lisible d'une API graphique (NkGraphicsApiName) et sa disponibilité sur la plateforme de construction
+ *        (NkGraphicsApiIsAvailable).
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKGRAPHICSAPI_H__
 #define __NKENTSEU_NKCANVAS_NKGRAPHICSAPI_H__
-/**
- * @file NkGraphicsApi.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le nom lisible d'une API graphique (NkGraphicsApiName) et sa disponibilité sur la plateforme de construction
- *        (NkGraphicsApiIsAvailable).
- * @ingroup CanvasModule
- */
 /**
  * @defgroup CanvasModule Module NKCanvas
  * @brief Rendu 2D à la manière de SFML sur OpenGL (et OpenGL ES, WebGL), Vulkan, Direct3D 11, Direct3D 12, Metal et
@@ -20,7 +19,6 @@
  * @ingroup FrameworkModules
  * @note Le guide d'utilisation est USAGE.md, à la racine du module.
  */
-// NkGraphicsApi.h
 #include "NKEvent/NkGraphicsEvent.h"
 
 #if !defined(NKENTSEU_ENABLE_VULKAN_BACKEND)

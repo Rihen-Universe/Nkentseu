@@ -1,24 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkMacros.h
-// =============================================================================
-// Description :
-//   Macros utilitaires générales.
-//   Toutes les macros suivent la convention NKENTSEU_UPPER_SNAKE_CASE.
-//
-// Date     : 2026
-// Version  : 1.1.0
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkMacros.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les macros utilitaires générales (taille d'un tableau, minimum, maximum, alignement, bits...).
+ * @details Macros utilitaires générales.
+ *            Toutes les macros suivent la convention NKENTSEU_UPPER_SNAKE_CASE.
+ *
+ *          Version  : 1.1.0
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/macros_utiles.cpp
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -384,8 +374,3 @@
 #endif
 
 #endif // NKENTSEU_CORE_NKCORE_SRC_NKCORE_NKMACROS_H_INCLUDED
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

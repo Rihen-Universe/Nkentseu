@@ -1,41 +1,29 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkScheduler.h
-// =============================================================================
-// Description :
-//   L'ordonnanceur des systèmes de l'ECS et son groupe de fils de travail.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-#pragma once
 /**
  * @file NkScheduler.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'ordonnanceur des systèmes : ordre par groupes et dépendances, exécution en parallèle quand les accès
  *        aux composants le permettent.
+ * @details L'ordonnanceur des systèmes de l'ECS et son groupe de fils de travail.
+ *
+ *          Ordonnancement des systèmes ECS avec parallélisme basé sur un DAG.
+ *
+ *          Algorithme :
+ *            1. Collecte les NkSystemDesc de tous les systèmes
+ *            2. Construit un DAG : arête A→B si A doit s'exécuter avant B
+ *               (dépendances explicites After<> + conflits d'écriture implicites)
+ *            3. Tri topologique → ordre d'exécution
+ *            4. Groupes parallèles : systèmes sans dépendances mutuelles dans le même
+ *               groupe s'exécutent en parallèle via le job system
+ *
+ *          Modèle de concurrence :
+ *            - Thread pool simple (NkThread de NKThreading ; std::thread jusqu'au 26/11/2026)
+ *            - Un system peut lire en parallèle d'un autre system s'il n'y a pas de write
+ *            - Les structural changes (Add/Remove) sont toujours différés
  * @ingroup ECSSystems
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// System/NkScheduler.h
-// Ordonnancement des systèmes ECS avec parallélisme basé sur un DAG.
-//
-// Algorithme :
-//   1. Collecte les NkSystemDesc de tous les systèmes
-//   2. Construit un DAG : arête A→B si A doit s'exécuter avant B
-//      (dépendances explicites After<> + conflits d'écriture implicites)
-//   3. Tri topologique → ordre d'exécution
-//   4. Groupes parallèles : systèmes sans dépendances mutuelles dans le même
-//      groupe s'exécutent en parallèle via le job system
-//
-// Modèle de concurrence :
-//   - Thread pool simple (NkThread de NKThreading ; std::thread jusqu'au 26/11/2026)
-//   - Un system peut lire en parallèle d'un autre system s'il n'y a pas de write
-//   - Les structural changes (Add/Remove) sont toujours différés
-// =============================================================================
+
+#pragma once
 
 #include "NKECS/NkECSDefines.h"
 #include "NkSystem.h"

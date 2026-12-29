@@ -1,16 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKPlanBanc — le banc du cœur de NKPlan (étape 1 : le format, les surfaces nettes, le contrôle « pieces »).
-//
-//   NKPlanBanc                      les bancs sur une maison INVENTÉE (jamais un plan réel) ; code 0 si tout passe
-//   NKPlanBanc --fichier <f.nkplan> [--ecrire <sortie.nkplan>]
-//                                   relit un plan, prouve son aller-retour, écrit ses surfaces nettes pièce par pièce
-//                                   et les écarts aux règles (pour comparer un plan à son dossier d'origine)
-// Les contre-épreuves : NK_PLAN_MUTATION=<nom> (voir NkPlanMutation) doit rendre ce banc ROUGE
-// (banc/contre_epreuves.sh).
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NKPlanBanc — le banc du cœur de NKPlan (étape 1 : le format, les surfaces nettes, le contrôle « pieces »).
+ * @details NKPlanBanc                      les bancs sur une maison INVENTÉE (jamais un plan réel) ; code 0 si tout passe
+ *            NKPlanBanc --fichier <f.nkplan> [--ecrire <sortie.nkplan>]
+ *                                            relit un plan, prouve son aller-retour, écrit ses surfaces nettes pièce par pièce
+ *                                            et les écarts aux règles (pour comparer un plan à son dossier d'origine)
+ *          Les contre-épreuves : NK_PLAN_MUTATION=<nom> (voir NkPlanMutation) doit rendre ce banc ROUGE
+ *          (banc/contre_epreuves.sh).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlan/NkPlanDocument.h"
 #include "NKPlan/NkPlanSurfaces.h"
 #include "NKPlan/NkPlanRules.h"

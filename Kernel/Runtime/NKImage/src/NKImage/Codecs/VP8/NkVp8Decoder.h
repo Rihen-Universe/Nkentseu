@@ -1,31 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKImage/Codecs/VP8/NkVp8Decoder.h
-// -----------------------------------------------------------------------------
-// (12/12/2026) Descendu de NKMedia/Codecs/Video/VP8 vers NKImage/Codecs/VP8 : une image
-// WebP avec pertes EST une image clé VP8, et NKMedia dépend de NKImage, pas l'inverse.
-// Les vidéos s'en servent toujours, par les en-têtes de renvoi restés dans NKMedia.
-//
-// Décodeur vidéo VP8 (RFC 6386) — from-scratch, zero-STL, namespace nkentseu::media.
-// ⚠️ CHANTIER EN COURS (démarré 2026-07-21) : construit brique par brique, comme le
-// décodeur H.264 (voir Codecs/Video/H264/). État actuel : brique 1 (décodeur booléen,
-// NkVp8BoolDecoder.h) + brique 2 (cette brique : en-tête non compressé — "frame tag" —
-// et démarrage du décodeur booléen sur la 1ère partition). Reste : en-tête compressé
-// complet (segmentation, filtre de boucle, quantification, probabilités de token/mv —
-// §9), prédiction intra (16x16/4x4/chroma), prédiction inter (vecteurs de mouvement +
-// interpolation sous-pel 6-tap), transformée (WHT DC + IDCT 4x4), filtre de boucle.
-// Ne PAS prétendre décoder d'images tant que ces briques ne sont pas livrées.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
 /**
  * @file NkVp8Decoder.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Décodeur VP8 (RFC 6386) : en-têtes d'image, modes des macroblocs, coefficients,
  *        reconstruction et filtre de boucle, sans bibliothèque standard.
+ * @details (12/12/2026) Descendu de NKMedia/Codecs/Video/VP8 vers NKImage/Codecs/VP8 : une image
+ *          WebP avec pertes EST une image clé VP8, et NKMedia dépend de NKImage, pas l'inverse.
+ *          Les vidéos s'en servent toujours, par les en-têtes de renvoi restés dans NKMedia.
+ *
+ *          Décodeur vidéo VP8 (RFC 6386) — from-scratch, zero-STL, namespace nkentseu::media.
+ *          ⚠️ CHANTIER EN COURS (démarré 2026-07-21) : construit brique par brique, comme le
+ *          décodeur H.264 (voir Codecs/Video/H264/). État actuel : brique 1 (décodeur booléen,
+ *          NkVp8BoolDecoder.h) + brique 2 (cette brique : en-tête non compressé — "frame tag" —
+ *          et démarrage du décodeur booléen sur la 1ère partition). Reste : en-tête compressé
+ *          complet (segmentation, filtre de boucle, quantification, probabilités de token/mv —
+ *          §9), prédiction intra (16x16/4x4/chroma), prédiction inter (vecteurs de mouvement +
+ *          interpolation sous-pel 6-tap), transformée (WHT DC + IDCT 4x4), filtre de boucle.
+ *          Ne PAS prétendre décoder d'images tant que ces briques ne sont pas livrées.
  * @ingroup NKImage
  * @note Une image WebP avec pertes est une image clé VP8 : NkWebPDecoder s'appuie sur ce
  *       fichier. Les fonctions suivent l'ordre du flux : NkVp8ParseFrameTag, puis
@@ -33,7 +22,10 @@
  *       Le bandeau « CHANTIER EN COURS » ci-dessus date de juillet 2026 et est dépassé :
  *       NkVp8DecodeStillImage et NkVp8DecodeFrame rendent aujourd'hui des pixels (limites
  *       de NkVp8DecodeFrame dans son propre bloc).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKIMAGE_NKVP8DECODER_H__

@@ -1,20 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkAudioEffects.h
-// =============================================================================
-// Description :
-//   Effets DSP AAA — Delay, Reverb, Compressor, Filters, EQ, etc.
-//   Implémentations concrètes de NkIAudioEffect, STL-free.
-//
-// DATE: 2026
-// VERSION: 2.0.0
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkAudioEffects.h
+ * @brief Effets DSP AAA — Delay, Reverb, Compressor, Filters, EQ, etc.
+ *        Implémentations concrètes de NkIAudioEffect, STL-free.
+ * @details VERSION: 2.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -598,8 +589,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_NKAUDIO_SRC_NKAUDIO_NKAUDIOEFFECTS_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,21 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkPlatformDetect.h
-// =============================================================================
-// Description :
-//   Détection complète de plateforme et définition des macros.
-//
-// Caractéristiques :
-//  - Détection automatique du système d'exploitation, de l'architecture,
-//    des consoles, des systèmes embarqués et des backends de fenêtrage.
-//  - Fournit des macros de catégorie (DESKTOP, MOBILE, CONSOLE, ...).
-//  - Fournit des macros conditionnelles d'exécution (NKENTSEU_WINDOWS_ONLY, etc.)
-//  - Aucune dépendance externe — se base uniquement sur les macros du préprocesseur.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkPlatformDetect.h
+ * @brief Détection complète de plateforme et définition des macros.
+ * @details Caractéristiques :
+ *          - Détection automatique du système d'exploitation, de l'architecture,
+ *            des consoles, des systèmes embarqués et des backends de fenêtrage.
+ *          - Fournit des macros de catégorie (DESKTOP, MOBILE, CONSOLE, ...).
+ *          - Fournit des macros conditionnelles d'exécution (NKENTSEU_WINDOWS_ONLY, etc.)
+ *          - Aucune dépendance externe — se base uniquement sur les macros du préprocesseur.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -1537,8 +1531,3 @@
 // =============================================================================
 // Exemples : les exemples COMPILÉS et exécutés sont dans Docs/exemples/Foundation/NKPlatform/. Ceux qui étaient
 // ici en commentaire sont gardés tels quels dans Docs/archives/NKPlatform/exemples_des_entetes.md (à convertir).
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

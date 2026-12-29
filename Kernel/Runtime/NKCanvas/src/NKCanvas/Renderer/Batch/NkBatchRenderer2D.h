@@ -1,28 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkBatchRenderer2D.h
+ * @brief Le regroupement des dessins 2D en lots, commun aux backends.
+ * @details Shared vertex batching system for all 2D backends
+ *
+ *          Architecture:
+ *            • Accumulates NkVertex2D + indices in CPU-side arrays.
+ *            • Groups draws by (texture, blendMode) to minimize GPU state changes.
+ *            • When the batch is full or a state change is forced, calls FlushBatch()
+ *              which is implemented by each backend via a virtual method.
+ *
+ *          Each backend (OpenGL, Vulkan, DX11, DX12, Software) extends this class and
+ *          implements UploadBatch() + SubmitBatch() + BeginBatch() + EndBatch().
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKBATCHRENDERER2D_H__
 #define __NKENTSEU_NKCANVAS_NKBATCHRENDERER2D_H__
-/**
- * @file NkBatchRenderer2D.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le regroupement des dessins 2D en lots, commun aux backends.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkBatchRenderer2D.h — Shared vertex batching system for all 2D backends
-//
-// Architecture:
-//   • Accumulates NkVertex2D + indices in CPU-side arrays.
-//   • Groups draws by (texture, blendMode) to minimize GPU state changes.
-//   • When the batch is full or a state change is forced, calls FlushBatch()
-//     which is implemented by each backend via a virtual method.
-//
-// Each backend (OpenGL, Vulkan, DX11, DX12, Software) extends this class and
-// implements UploadBatch() + SubmitBatch() + BeginBatch() + EndBatch().
-// =============================================================================
 #include "NKCanvas/Renderer/Core/NkIRenderer2D.h"
 #include "NKContainers/Sequential/NkVector.h"
 

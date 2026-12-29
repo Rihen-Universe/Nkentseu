@@ -1,20 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFunction.cpp
-// =============================================================================
-// Description :
-//   Implémentations des fonctions utilitaires mémoire.
-//
-// Caractéristiques :
-//  - Inclusion systématique de "pch.h" en premier pour la précompilation
-//  - Réutilisation maximale de NKMemory/NkUtils.h (ZÉRO duplication)
-//  - Bounds checking explicite pour les variantes avec offsets
-//  - Fallbacks portables avec guards pour optimisations futures
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkFunction.cpp
+ * @brief Implémentations des fonctions utilitaires mémoire.
+ * @details Caractéristiques :
+ *          - Inclusion systématique de "pch.h" en premier pour la précompilation
+ *          - Réutilisation maximale de NKMemory/NkUtils.h (ZÉRO duplication)
+ *          - Bounds checking explicite pour les variantes avec offsets
+ *          - Fallbacks portables avec guards pour optimisations futures
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // PRÉ-COMPILED HEADER - TOUJOURS EN PREMIER
@@ -557,8 +551,3 @@ namespace nkentseu {
 	- Si NkOverlaps retourne faux pour des régions qui se chevauchent : vérifier que count est correct
 	- Si NkSecureZero semble inefficace : compiler avec -fno-builtin-memset ou vérifier l'optimisation
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

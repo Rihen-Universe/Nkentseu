@@ -1,31 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Fichier : NkDropSystem.cpp
-// =============================================================================
-// Description :
-//   Implémentation du système Drag & Drop cross-platform avec architecture
-//   backend pluggable pour isolation des spécificités de chaque plateforme.
-//
-// Architecture :
-//   - Interface abstraite IDropTargetBackend pour contrat commun.
-//   - Implémentations concrètes par plateforme via sélection compile-time.
-//   - Singleton DropSystem pour gestion centralisée et lazy initialization.
-//
-// Gestion des backends :
-//   - Sélection via macros de détection de plateforme (NKENTSEU_PLATFORM_*).
-//   - Fallback vers NkNoopDropTargetBackend si aucune plateforme reconnue.
-//   - Possibilité d'override via NKENTSEU_FORCE_WINDOWING_NOOP_ONLY.
-//
-// Thread-safety :
-//   - Singleton avec static local : thread-safe depuis C++11.
-//   - Backends responsables de leur propre synchronisation si nécessaire.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Version : 1.0.0
-// Date : 2026
-// =============================================================================
+/**
+ * @file NkDropSystem.cpp
+ * @brief Implémentation du système Drag & Drop cross-platform avec architecture
+ *        backend pluggable pour isolation des spécificités de chaque plateforme.
+ * @details Architecture :
+ *            - Interface abstraite IDropTargetBackend pour contrat commun.
+ *            - Implémentations concrètes par plateforme via sélection compile-time.
+ *            - Singleton DropSystem pour gestion centralisée et lazy initialization.
+ *
+ *          Gestion des backends :
+ *            - Sélection via macros de détection de plateforme (NKENTSEU_PLATFORM_*).
+ *            - Fallback vers NkNoopDropTargetBackend si aucune plateforme reconnue.
+ *            - Possibilité d'override via NKENTSEU_FORCE_WINDOWING_NOOP_ONLY.
+ *
+ *          Thread-safety :
+ *            - Singleton avec static local : thread-safe depuis C++11.
+ *            - Backends responsables de leur propre synchronisation si nécessaire.
+ *
+ *          Version : 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "pch.h"
 #include "NkDropSystem.h"
 #include "NkEvent.h"

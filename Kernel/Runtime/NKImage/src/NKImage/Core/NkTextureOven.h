@@ -1,19 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
- * @file    NkTextureOven.h
- * @author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief   Le four : une image décodée devient la charge utile d'un actif `.nktex` (pixels au format du GPU,
- *          mipmaps précalculées, compression BC1 si elle convient) ; et le nommage du cache des actifs cuits.
+ * @file NkTextureOven.h
+ * @brief Le four : une image décodée devient la charge utile d'un actif `.nktex` (pixels au format du GPU,
+ *        mipmaps précalculées, compression BC1 si elle convient) ; et le nommage du cache des actifs cuits.
  * @ingroup NKImage
  *
- *  En-tête seul, PONT entre NKImage (décoder, réduire) et NKSerialization (écrire un actif) : rien n'est compilé
- *  dans NKImage.lib, c'est celui qui inclut ce fichier qui met les deux modules sur son chemin d'inclusion.
- *
+ *          En-tête seul, PONT entre NKImage (décoder, réduire) et NKSerialization (écrire un actif) : rien n'est compilé
+ *          dans NKImage.lib, c'est celui qui inclut ce fichier qui met les deux modules sur son chemin d'inclusion.
  * @note Pourquoi un en-tête seul, ce que le four change, la compression AUTO :
- * Docs/reference/fr/NKImage/NkTextureOven.md
+ *       Docs/reference/fr/NKImage/NkTextureOven.md
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef NKENTSEU_IMAGE_CORE_NKTEXTUREOVEN_H

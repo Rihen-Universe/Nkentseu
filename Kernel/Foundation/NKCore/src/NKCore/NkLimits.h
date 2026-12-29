@@ -1,37 +1,27 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkLimits.h
-// =============================================================================
-// Description :
-//   Limites numériques portables sans dépendance à <limits>.
-//
-// Caractéristiques :
-//  - Template NkNumericLimits<T> inspiré de std::numeric_limits
-//  - Spécialisations pour types entiers signés/non-signés (8/16/32/64 bits)
-//  - Spécialisations pour flottants (float32/float64) avec valeurs IEEE 754
-//  - Constantes constexpr pour évaluation compile-time
-//  - Accès aux valeurs spéciales : min, max, epsilon, infinity, NaN
-//  - Métadonnées : digits, radix, exponent ranges pour calculs génériques
-//  - Intégration avec NkTypes.h pour les alias de types nk_*
-//
-// Intégration :
-//  - Utilise NKCore/NkTypes.h pour les définitions de types fondamentaux
-//  - Utilise NKCore/NkExport.h pour les macros d'export si nécessaire
-//  - Compatible C++11+ avec support constexpr complet
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkLimits.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkNumericLimits : les bornes de chaque type numérique, sans <limits>.
+ * @details Limites numériques portables sans dépendance à <limits>.
+ *
+ *          Caractéristiques :
+ *           - Template NkNumericLimits<T> inspiré de std::numeric_limits
+ *           - Spécialisations pour types entiers signés/non-signés (8/16/32/64 bits)
+ *           - Spécialisations pour flottants (float32/float64) avec valeurs IEEE 754
+ *           - Constantes constexpr pour évaluation compile-time
+ *           - Accès aux valeurs spéciales : min, max, epsilon, infinity, NaN
+ *           - Métadonnées : digits, radix, exponent ranges pour calculs génériques
+ *           - Intégration avec NkTypes.h pour les alias de types nk_*
+ *
+ *          Intégration :
+ *           - Utilise NKCore/NkTypes.h pour les définitions de types fondamentaux
+ *           - Utilise NKCore/NkExport.h pour les macros d'export si nécessaire
+ *           - Compatible C++11+ avec support constexpr complet
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/types_et_limites.cpp
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/limites.cpp (les fragments de a_compiler/NkLimits.md)
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkLimits.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -656,8 +646,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_CORE_NKLIMITS_H_INCLUDED
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

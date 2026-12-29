@@ -1,21 +1,18 @@
+/**
+ * @file NkDX12Renderer2D.h
+ * @brief Le moteur de rendu 2D du backend Direct3D 12.
+ * @details DirectX 12 2D renderer backend
+ *          Uses root constants for projection (no CBV heap needed for a 64-byte matrix).
+ *          Dynamic ring buffer for VB/IB (double-buffered to avoid GPU/CPU stalls).
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKDX12RENDERER2D_H__
 #define __NKENTSEU_NKCANVAS_NKDX12RENDERER2D_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-/**
- * @file NkDX12Renderer2D.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le moteur de rendu 2D du backend Direct3D 12.
- * @ingroup CanvasModule
- */
-// =============================================================================
-// NkDX12Renderer2D.h — DirectX 12 2D renderer backend
-// Uses root constants for projection (no CBV heap needed for a 64-byte matrix).
-// Dynamic ring buffer for VB/IB (double-buffered to avoid GPU/CPU stalls).
-// =============================================================================
 #include "NKCanvas/Renderer/Batch/NkBatchRenderer2D.h"
 #include "NKCanvas/Renderer/Resources/NkTexture.h"
 #include "NKCanvas/Renderer/Resources/NkTextureBackend.h"

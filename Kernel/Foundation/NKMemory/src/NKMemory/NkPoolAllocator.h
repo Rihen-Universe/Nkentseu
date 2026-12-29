@@ -1,22 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkPoolAllocator.h
-// =============================================================================
-// Description :
-//   Allocateurs pool haute performance : allocation/désallocation O(1), zéro fragmentation.
-//
-// Caractéristiques :
-//  - Séparation claire déclarations (.h) / implémentations (.cpp)
-//  - Réutilisation des primitives NKCore/NKMemory (ZÉRO duplication)
-//  - Thread-safe via NkSpinLock avec guard RAII local
-//  - Templates pour pools à taille fixe, classe pour pools à tailles variables
-//  - API compatible NkAllocator pour substitution transparente
-//  - Déterminisme garanti : pas d'appels système après initialisation
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkPoolAllocator.h
+ * @brief Allocateurs pool haute performance : allocation/désallocation O(1), zéro fragmentation.
+ * @details Caractéristiques :
+ *          - Séparation claire déclarations (.h) / implémentations (.cpp)
+ *          - Réutilisation des primitives NKCore/NKMemory (ZÉRO duplication)
+ *          - Thread-safe via NkSpinLock avec guard RAII local
+ *          - Templates pour pools à taille fixe, classe pour pools à tailles variables
+ *          - API compatible NkAllocator pour substitution transparente
+ *          - Déterminisme garanti : pas d'appels système après initialisation
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -651,8 +645,3 @@ namespace nkentseu {
 		gFrameAlloc.EndFrame();  // temp1 et temp2 libérés d'un coup
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

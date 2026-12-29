@@ -1,43 +1,33 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// TestAtlasSdf.cpp
-// =============================================================================
-// Description :
-//   L'ATLAS SDF : CHAQUE GLYPHE PORTE LE SDF DE SA PROPRE IMAGE.
-//
-// =============================================================================
-//  POURQUOI CE FICHIER EXISTE (14/10/2026) — L'ATLAS SDF CORROMPU
-// =============================================================================
-//  Signale par un apprenant (exercice « Le SDF, mesure », sprint 5), transmis par
-//  la session du site : avec `atlas.sdfMode = true`, l'atlas sort corrompu.
-//  La cause : `NkFontAtlas::Build` appelait
-//
-//      NkMakeSDFFromBitmap(dst, drawW, drawH, sdfDst, sdfSpread);
-//
-//  avec `dst` et `sdfDst` DANS l'atlas (pas de ligne = la largeur de l'ATLAS),
-//  alors que la fonction lit `alpha[py * w + px]` et ecrit `sdfOut[py * w + px]`
-//  avec w = la largeur du GLYPHE. Des que le glyphe est moins large que l'atlas
-//  -- toujours --, elle lit et ecrit au mauvais endroit.
-//
-// =============================================================================
-//  CE QUE CE BANC MESURE
-// =============================================================================
-//  (s1) la fonction a pas (`NkMakeSDFFromBitmapStride`) sur une image posee dans
-//       un tampon plus large : le meme SDF que sur une copie contigue, et rien
-//       d'ecrit hors du rectangle ;
-//  (s2) l'atlas SDF, glyphe par glyphe : sa region est EXACTEMENT le SDF calcule
-//       sur l'image de ce glyphe tiree d'un atlas ordinaire (meme police, meme
-//       taille, meme reglage) -- une egalite a l'octet, pas un seuil ;
-//  (s3) LE NEGATIF DANS LE MEME BINAIRE : l'appel d'avant (sans le pas) donne un
-//       autre resultat sur au moins un glyphe. Sans lui, (s2) pourrait etre vert
-//       parce que la mesure ne sait pas voir le defaut.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file TestAtlasSdf.cpp
+ * @brief L'ATLAS SDF : CHAQUE GLYPHE PORTE LE SDF DE SA PROPRE IMAGE.
+ * @details POURQUOI CE FICHIER EXISTE (14/10/2026) — L'ATLAS SDF CORROMPU
+ *
+ *          Signale par un apprenant (exercice « Le SDF, mesure », sprint 5), transmis par
+ *          la session du site : avec `atlas.sdfMode = true`, l'atlas sort corrompu.
+ *          La cause : `NkFontAtlas::Build` appelait
+ *
+ *              NkMakeSDFFromBitmap(dst, drawW, drawH, sdfDst, sdfSpread);
+ *
+ *          avec `dst` et `sdfDst` DANS l'atlas (pas de ligne = la largeur de l'ATLAS),
+ *          alors que la fonction lit `alpha[py * w + px]` et ecrit `sdfOut[py * w + px]`
+ *          avec w = la largeur du GLYPHE. Des que le glyphe est moins large que l'atlas
+ *          -- toujours --, elle lit et ecrit au mauvais endroit.
+ *
+ *          CE QUE CE BANC MESURE
+ *
+ *          (s1) la fonction a pas (`NkMakeSDFFromBitmapStride`) sur une image posee dans
+ *               un tampon plus large : le meme SDF que sur une copie contigue, et rien
+ *               d'ecrit hors du rectangle ;
+ *          (s2) l'atlas SDF, glyphe par glyphe : sa region est EXACTEMENT le SDF calcule
+ *               sur l'image de ce glyphe tiree d'un atlas ordinaire (meme police, meme
+ *               taille, meme reglage) -- une egalite a l'octet, pas un seuil ;
+ *          (s3) LE NEGATIF DANS LE MEME BINAIRE : l'appel d'avant (sans le pas) donne un
+ *               autre resultat sur au moins un glyphe. Sans lui, (s2) pourrait etre vert
+ *               parce que la mesure ne sait pas voir le defaut.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKFont/Core/NkFontParser.h"
 #include "NKFont/Embedded/NkFontEmbedded.h"

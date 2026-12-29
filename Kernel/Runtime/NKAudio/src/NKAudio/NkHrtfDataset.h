@@ -1,40 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkHrtfDataset.h
-// =============================================================================
-// Description :
-//   HRTF dataset : conteneur des HRIR (Head-Related Impulse Responses)
-//   pour spatialisation 3D AAA via convolution.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-
 /**
- * @File    NkHrtfDataset.h
+ * @file NkHrtfDataset.h
+ * @brief HRTF dataset : conteneur des HRIR (Head-Related Impulse Responses)
+ *        pour spatialisation 3D AAA via convolution.
+ * @description HRTF (Head-Related Transfer Function) : la signature acoustique de la tete
+ *              + oreilles + buste qui filtre le son selon sa direction d'arrivee. Permet
+ *              une perception 3D precise au casque (impossible avec le simple panning).
  *
- * @Description
- *  HRTF (Head-Related Transfer Function) : la signature acoustique de la tete
- *  + oreilles + buste qui filtre le son selon sa direction d'arrivee. Permet
- *  une perception 3D precise au casque (impossible avec le simple panning).
+ *              HRIR (Head-Related Impulse Response) = reponse impulsionnelle de la tete
+ *              pour une direction donnee. Un fichier court (~128-256 samples) par
+ *              couple azimut/elevation.
  *
- *  HRIR (Head-Related Impulse Response) = reponse impulsionnelle de la tete
- *  pour une direction donnee. Un fichier court (~128-256 samples) par
- *  couple azimut/elevation.
+ *              Datasets standard :
+ *               - MIT KEMAR (public domain, ~710 positions, le plus utilise)
+ *               - CIPIC (45 sujets humains)
+ *               - SADIE (University of York)
  *
- *  Datasets standard :
- *   - MIT KEMAR (public domain, ~710 positions, le plus utilise)
- *   - CIPIC (45 sujets humains)
- *   - SADIE (University of York)
- *
- *  Format Nkentseu compact : un seul fichier .nkhrtf (binaire) contenant
- *  tous les HRIR. Voir specs format en bas du fichier.
- *
- * @MultiPlatform
- *  100% C++17 standard. Aucune dependance OS.
+ *              Format Nkentseu compact : un seul fichier .nkhrtf (binaire) contenant
+ *              tous les HRIR. Voir specs format en bas du fichier.
+ * @multiplatform 100% C++17 standard. Aucune dependance OS.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

@@ -1,19 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Auto-généré par Tools/EmbedFont.py — NE PAS ÉDITER
-// Source  : Inter_18pt-Regular.ttf
-// Taille  : 342,680 octets (original), 165,756 (zlib)
-// Compression : 51.6%
-//
-// Intégration dans NkFontEmbedded.cpp :
-//   #include "Inter_data.h"
-//   { "Inter", sInterCompressedData, sInterCompressedSize,
-//     sInterOriginalSize, NkFontKind::NK_FontKind_Vector, 0.f, "License" },
-
 /**
  * @file Inter_data.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les octets compressés (deflate) de la police Inter (interface proportionnelle, licence OFL), lus par NkFontEmbedded.cpp seul.
+ * @details Auto-généré par Tools/EmbedFont.py — NE PAS ÉDITER
+ *          Source  : Inter_18pt-Regular.ttf
+ *          Taille  : 342,680 octets (original), 165,756 (zlib)
+ *          Compression : 51.6%
+ *
+ *          Intégration dans NkFontEmbedded.cpp :
+ *            #include "Inter_data.h"
+ *            { "Inter", sInterCompressedData, sInterCompressedSize,
+ *              sInterOriginalSize, NkFontKind::NK_FontKind_Vector, 0.f, "License" },
  * @ingroup NKFont
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -10392,8 +10391,3 @@ static const nkft_uint8  sInterCompressedData[165756] = {
 };
 
 #endif // NK_NKFONT_EMBEDDED_INTER_DATA_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

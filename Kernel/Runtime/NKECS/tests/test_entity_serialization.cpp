@@ -1,22 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// tests/test_entity_serialization.cpp
-// =============================================================================
-// Finition : SERIALISATION NIVEAU ENTITE / MONDE (NKECS).
-//   - SerializeEntity / DeserializeEntity : une entite porteuse de plusieurs
-//     composants reflechis -> archive (sous-objet par composant) -> JSON ->
-//     archive -> entite vierge, verifie les valeurs.
-//   - SerializeWorld / DeserializeWorld : plusieurs entites -> archive -> monde
-//     reconstruit.
-//
-// Standalone (sans framework de test externe). Zero-STL cote moteur.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file test_entity_serialization.cpp
+ * @brief Finition : SERIALISATION NIVEAU ENTITE / MONDE (NKECS).
+ * @details - SerializeEntity / DeserializeEntity : une entite porteuse de plusieurs
+ *              composants reflechis -> archive (sous-objet par composant) -> JSON ->
+ *              archive -> entite vierge, verifie les valeurs.
+ *            - SerializeWorld / DeserializeWorld : plusieurs entites -> archive -> monde
+ *              reconstruit.
+ *
+ *          Standalone (sans framework de test externe). Zero-STL cote moteur.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <cstdio>
 

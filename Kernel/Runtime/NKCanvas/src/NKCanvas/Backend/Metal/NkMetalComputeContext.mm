@@ -1,11 +1,12 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkMetalComputeContext.mm â€” Compute Metal via MTLComputeCommandEncoder
-// Compiler avec -x objective-c++
-// Lier : -framework Metal
-// =============================================================================
+﻿/**
+ * @file NkMetalComputeContext.mm
+ * @brief Compute Metal via MTLComputeCommandEncoder
+ *        Compiler avec -x objective-c++
+ *        Lier : -framework Metal
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKLogger/NkLog.h"
 

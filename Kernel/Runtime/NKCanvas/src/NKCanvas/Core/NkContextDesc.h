@@ -1,17 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkContextDesc.h
+ * @brief La description d'un contexte graphique à créer : API, réglages par API, carte préférée.
+ * @details Descripteur unifié création de contexte
+ * @ingroup CanvasModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCANVAS_NKCONTEXTDESC_H__
 #define __NKENTSEU_NKCANVAS_NKCONTEXTDESC_H__
-/**
- * @file NkContextDesc.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La description d'un contexte graphique à créer : API, réglages par API, carte préférée.
- * @ingroup CanvasModule
- */
-// NkContextDesc.h — Descripteur unifié création de contexte
 #include "NkGraphicsApi.h"
 #include "NkOpenGLDesc.h"
 #include "NKPlatform/NkCGXDetect.h"

@@ -1,27 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
- * @File    NkTGACodec.cpp
- * @Brief   Codec TGA (Truevision TARGA) — algorithme adapté de stb_image (public domain).
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- *
- * @Fixes vs version précédente
- *  1. RLE : la variable needRead n'était pas réinitialisée correctement dans
- *     le cas non-RLE. En mode non-RLE needRead doit TOUJOURS être true au
- *     début de chaque pixel. Corrigé.
- *  2. Palette : le nombre d'octets à sauter avant la palette (cmapStart)
- *     était calculé sur la taille en bits et non en octets. Corrigé.
- *  3. Palette 32bpp : l'ordre BGRA→RGBA n'était pas appliqué (seul le swap
- *     R/B était fait mais pas indépendamment). Corrigé.
- *  4. Channels de sortie pour palette : PalBppToChannels(8) retournait 1
- *     (grayscale). Une palette 8bpp peut très bien contenir des couleurs —
- *     on retourne toujours au moins 3 canaux pour les images indexées couleur.
- *     Seul un grayscale explicite (imageType==3/11) retourne 1 canal.
- *  5. isGray : était évalué sur imageType sans tenir compte de isRLE
- *     (types 3 et 11). Corrigé.
+ * @file NkTGACodec.cpp
+ * @brief Codec TGA (Truevision TARGA) — algorithme adapté de stb_image (public domain).
+ * @fixes vs version précédente
+ *        1. RLE : la variable needRead n'était pas réinitialisée correctement dans
+ *           le cas non-RLE. En mode non-RLE needRead doit TOUJOURS être true au
+ *           début de chaque pixel. Corrigé.
+ *        2. Palette : le nombre d'octets à sauter avant la palette (cmapStart)
+ *           était calculé sur la taille en bits et non en octets. Corrigé.
+ *        3. Palette 32bpp : l'ordre BGRA→RGBA n'était pas appliqué (seul le swap
+ *           R/B était fait mais pas indépendamment). Corrigé.
+ *        4. Channels de sortie pour palette : PalBppToChannels(8) retournait 1
+ *           (grayscale). Une palette 8bpp peut très bien contenir des couleurs —
+ *           on retourne toujours au moins 3 canaux pour les images indexées couleur.
+ *           Seul un grayscale explicite (imageType==3/11) retourne 1 canal.
+ *        5. isGray : était évalué sur imageType sans tenir compte de isRLE
+ *           (types 3 et 11). Corrigé.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #include "NKImage/Codecs/TGA/NkTGACodec.h"
 #include "NKMemory/NkAllocator.h"
 #include "NKMemory/NkFunction.h"

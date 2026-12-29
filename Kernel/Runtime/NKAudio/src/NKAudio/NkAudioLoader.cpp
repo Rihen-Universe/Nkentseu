@@ -1,19 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkAudioLoader.cpp
-// =============================================================================
-// Description :
-//   Implémentation du chargeur audio (WAV natif, stubs MP3/OGG/FLAC)
-//   DATE: 2026
-//   VERSION: 2.0.0
-//   NOTES: Zéro STL. Décodeurs intégrés inline (pas de dépendances externes).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkAudioLoader.cpp
+ * @brief Implémentation du chargeur audio (WAV natif, stubs MP3/OGG/FLAC)
+ *        VERSION: 2.0.0
+ *        NOTES: Zéro STL. Décodeurs intégrés inline (pas de dépendances externes).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // ============================================================
 // INCLUDES
@@ -655,8 +647,3 @@ namespace nkentseu {
 
 	} // namespace audio
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-// Tous droits réservés.
-// ============================================================

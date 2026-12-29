@@ -1,19 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Auto-généré par Tools/EmbedFont.py — NE PAS ÉDITER
-// Source  : DejaVuSansMono.ttf
-// Taille  : 335,068 octets (original), 197,962 (zlib)
-// Compression : 40.9%
-//
-// Intégration dans NkFontEmbedded.cpp :
-//   #include "DejaVuSansMono_data.h"
-//   { "DejaVuSansMono", sDejaVuSansMonoCompressedData, sDejaVuSansMonoCompressedSize,
-//     sDejaVuSansMonoOriginalSize, NkFontKind::NK_FontKind_Vector, 0.f, "License" },
-
 /**
  * @file DejaVuSansMono_data.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les octets compressés (deflate) de la police DejaVuSansMono (monospace à large couverture Unicode, licence Bitstream Vera), lus par NkFontEmbedded.cpp seul.
+ * @details Auto-généré par Tools/EmbedFont.py — NE PAS ÉDITER
+ *          Source  : DejaVuSansMono.ttf
+ *          Taille  : 335,068 octets (original), 197,962 (zlib)
+ *          Compression : 40.9%
+ *
+ *          Intégration dans NkFontEmbedded.cpp :
+ *            #include "DejaVuSansMono_data.h"
+ *            { "DejaVuSansMono", sDejaVuSansMonoCompressedData, sDejaVuSansMonoCompressedSize,
+ *              sDejaVuSansMonoOriginalSize, NkFontKind::NK_FontKind_Vector, 0.f, "License" },
  * @ingroup NKFont
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -12409,8 +12408,3 @@ static const nkft_uint8  sDejaVuSansMonoCompressedData[197962] = {
 // ... (3867 lignes total)
 
 #endif // NK_NKFONT_EMBEDDED_DEJAVUSANSMONO_DATA_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

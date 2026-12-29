@@ -1,37 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkConfig.h
-// =============================================================================
-// Description :
-//   Configuration globale du framework NKCore.
-//
-// Caractéristiques :
-//  - Définition centralisée des modes de build (Debug/Release/Distribution)
-//  - Configuration conditionnelle des fonctionnalités (assertions, logging, profiling)
-//  - Constantes pour allocateurs, conteneurs, mathématiques, strings
-//  - Macros utilitaires pour code conditionnel debug/release
-//  - Validation compile-time des conflits de configuration
-//  - Intégration avec NkPlatform.h, NkCompilerDetect.h, NkVersion.h
-//
-// Intégration :
-//  - Utilise NKCore/NkPlatform.h pour détection plateforme
-//  - Utilise NKPlatform/NkCompilerDetect.h pour détection compilateur
-//  - Utilise NKCore/NkVersion.h pour versionnement du framework
-//  - Utilise NKCore/NkCGXDetect.h pour configuration graphique
-//  - Utilise NKCore/NkMacros.h pour utilitaires de préprocesseur
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkConfig.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La configuration globale de NKCore : options activées ou non, valeurs par défaut, mode de construction.
+ * @details Caractéristiques :
+ *           - Définition centralisée des modes de build (Debug/Release/Distribution)
+ *           - Configuration conditionnelle des fonctionnalités (assertions, logging, profiling)
+ *           - Constantes pour allocateurs, conteneurs, mathématiques, strings
+ *           - Macros utilitaires pour code conditionnel debug/release
+ *           - Validation compile-time des conflits de configuration
+ *           - Intégration avec NkPlatform.h, NkCompilerDetect.h, NkVersion.h
+ *
+ *          Intégration :
+ *           - Utilise NKCore/NkPlatform.h pour détection plateforme
+ *           - Utilise NKPlatform/NkCompilerDetect.h pour détection compilateur
+ *           - Utilise NKCore/NkVersion.h pour versionnement du framework
+ *           - Utilise NKCore/NkCGXDetect.h pour configuration graphique
+ *           - Utilise NKCore/NkMacros.h pour utilitaires de préprocesseur
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/configuration.cpp (les fragments de a_compiler/NkConfig.md)
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkConfig.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -1198,8 +1186,3 @@
 #endif
 
 #endif // NKENTSEU_CORE_NKCONFIG_H_INCLUDED
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

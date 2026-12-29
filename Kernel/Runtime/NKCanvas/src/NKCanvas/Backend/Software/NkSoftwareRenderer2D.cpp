@@ -1,19 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkSoftwareRenderer2D.cpp — Rasteriseur CPU SIMD
-//
-// OPTIMISATIONS :
-//   • Écriture directe BGRA (Windows) / RGBA (autres) → zéro conversion
-//   • FillSpanOpaque SIMD : 4 pixels/cycle (SSE2), 4 pixels/cycle (NEON)
-//   • BlendSpanAlpha SIMD : 2 pixels/cycle (SSE2)
-//   • Scan-line rasterizer : parcourt uniquement les pixels dans le triangle
-//   • Clip précoce des triangles hors viewport
-//   • Pas d'allocation mémoire dans la boucle de rendu (tout sur la pile)
-//   • Correction des artefacts : initialisation correcte de l'interpolation
-//     et gestion des cas dégénérés (triangles très minces)
-// =============================================================================
+/**
+ * @file NkSoftwareRenderer2D.cpp
+ * @brief Rasteriseur CPU SIMD
+ * @details OPTIMISATIONS :
+ *          • Écriture directe BGRA (Windows) / RGBA (autres) → zéro conversion
+ *          • FillSpanOpaque SIMD : 4 pixels/cycle (SSE2), 4 pixels/cycle (NEON)
+ *          • BlendSpanAlpha SIMD : 2 pixels/cycle (SSE2)
+ *          • Scan-line rasterizer : parcourt uniquement les pixels dans le triangle
+ *          • Clip précoce des triangles hors viewport
+ *          • Pas d'allocation mémoire dans la boucle de rendu (tout sur la pile)
+ *          • Correction des artefacts : initialisation correcte de l'interpolation
+ *            et gestion des cas dégénérés (triangles très minces)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkSoftwareRenderer2D.h"
 #include "NkSWPixel.h"
 #include "NkSWScan.h"

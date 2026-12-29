@@ -1,21 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFunctionSIMD.cpp
-// =============================================================================
-// Description :
-//   Implémentations SIMD des opérations mémoire.
-//
-// Caractéristiques :
-//  - Inclusion systématique de "pch.h" en premier
-//  - Détection automatique du backend via NKPlatform/NkArchDetect.h
-//  - Fallback scalar garanti si SIMD non disponible
-//  - Tables statiques initialisées lazy (thread-safe)
-//  - Zéro duplication : délégation à NkUtils.h pour fallback
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkFunctionSIMD.cpp
+ * @brief Implémentations SIMD des opérations mémoire.
+ * @details Caractéristiques :
+ *          - Inclusion systématique de "pch.h" en premier
+ *          - Détection automatique du backend via NKPlatform/NkArchDetect.h
+ *          - Fallback scalar garanti si SIMD non disponible
+ *          - Tables statiques initialisées lazy (thread-safe)
+ *          - Zéro duplication : délégation à NkUtils.h pour fallback
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // PRÉ-COMPILED HEADER - TOUJOURS EN PREMIER
@@ -722,8 +716,3 @@ namespace nkentseu {
 	- Si résultats différents entre backends : vérifier l'endianness et le padding
 	- Utiliser NK_FOUNDATION_LOG_DEBUG pour logger le backend sélectionné au runtime
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

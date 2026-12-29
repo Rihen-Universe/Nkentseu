@@ -1,28 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkCameraSystem.h
-// =============================================================================
-// Description :
-//   La façade de la capture caméra (une caméra à la fois) et NkMultiCamera (plusieurs à la fois).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkCameraSystem.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkCameraSystem, la façade unique de la capture caméra : énumérer, ouvrir une caméra, lire ses images,
  *        photographier, enregistrer, régler, convertir en RGBA8 ; NkMultiCamera pour plusieurs caméras à la fois.
  * @defgroup CameraSystem Système de caméra
  * @ingroup NKCamera
  *
- * Chaque dorsal ouvre UNE caméra à la fois, choisie par NkCameraConfig::deviceIndex ; NkMultiCamera donne un dorsal
- * indépendant à chaque caméra. Le dorsal est choisi à la compilation (NkCameraBackend).
- *
+ *          Chaque dorsal ouvre UNE caméra à la fois, choisie par NkCameraConfig::deviceIndex ; NkMultiCamera donne un dorsal
+ *          indépendant à chaque caméra. Le dorsal est choisi à la compilation (NkCameraBackend).
  * @note Le détail (cycle, images, file, enregistrement, caméra virtuelle) et un exemple :
  *       Docs/reference/fr/NKCamera/NkCameraSystem.md.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

@@ -1,19 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkSnprintf.cpp
-// =============================================================================
-// Description :
-//   Moteur printf pilote par va_list : analyse du format, extraction des
-//   arguments selon la longueur (hh h l ll j z t L), emission par NkNumberToText.
-//
-// Aucune fonction de la libc n'est appelee ici : ni snprintf, ni strlen, ni
-// memcpy. Seul <cstdarg> (compilateur) est requis.
-//
-// Date     : 2026-09-04
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkSnprintf.cpp
+ * @brief Moteur printf pilote par va_list : analyse du format, extraction des
+ *        arguments selon la longueur (hh h l ll j z t L), emission par NkNumberToText.
+ * @details Aucune fonction de la libc n'est appelee ici : ni snprintf, ni strlen, ni
+ *          memcpy. Seul <cstdarg> (compilateur) est requis.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "pch.h"
 
