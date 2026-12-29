@@ -1,6 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
 // test_future_standalone.cpp
+// =============================================================================
+// Description :
+//   Preuve que NkFuture.h compile seul, et essais de NkFuture / NkPromise sur un seul fil.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 //
 // NkFuture.h doit compiler SEUL : cette unite de traduction n'inclut que lui
 // (et le cadre de test). Retour de deux apprenants (kit Canvas du 13/10/2026) :

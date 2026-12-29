@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkPromise.h
 // =============================================================================
@@ -21,15 +22,18 @@
 //   nkentseu::NkFuture<T>  → nkentseu::threading::NkFuture<T>
 //
 // Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
  * @file NkPromise.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Alias de compatibilité : NkPromise et NkFuture accessibles depuis nkentseu, à remplacer par nkentseu::threading.
+ * @brief Alias de compatibilité : NkPromise et NkFuture accessibles depuis nkentseu, à remplacer par
+ * nkentseu::threading.
  * @ingroup LegacyCompatibility
- * @note Exemple compilé : Docs/exemples/System/NKThreading/promesse_alias.cpp (les fragments de a_compiler/NkPromise.md)
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/promesse_alias.cpp (les fragments de
+ * a_compiler/NkPromise.md)
  * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkPromise.md (trace des fragments)
  */
 
@@ -82,6 +86,6 @@ namespace nkentseu {
 #endif
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

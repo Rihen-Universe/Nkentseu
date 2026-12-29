@@ -1,7 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// ============================================================
-// FILE: NkLatch.cpp
-// DESCRIPTION: Latch — compte à rebours à usage unique.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkLatch.cpp
+// =============================================================================
+// Description :
+//   Latch — compte à rebours à usage unique.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 //
 // Écrit le 2026-09-04 : la classe était déclarée et exportée depuis des
 // mois, ce fichier disait « implementation is header-only » et ne

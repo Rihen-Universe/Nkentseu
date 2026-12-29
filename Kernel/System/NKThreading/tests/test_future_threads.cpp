@@ -1,6 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
 // test_future_threads.cpp
+// =============================================================================
+// Description :
+//   Essais de NkFuture / NkPromise entre deux fils.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 //
 // NkFuture / NkPromise entre deux fils (complement de test_future_standalone.cpp, qui
 // prouve que l'en-tete compile seul). Ici : le consommateur bloque dans Get()
@@ -28,7 +38,10 @@ TEST_CASE(NKThreadingFutureThreads, T1_GetWaitsForOtherThread) {
 	NkPromise<int> promise;
 	NkFuture<int> future = promise.GetFuture();
 	int received = 0;
-	NkThread consumer([&](void *) { received = future.Get(); });
+	NkThread consumer([&](void *) {
+		// Bloque dans Get() jusqu'au SetValue du fil principal.
+		received = future.Get();
+	});
 	promise.SetValue(99);
 	consumer.Join();
 	ASSERT_EQUAL(99, received);

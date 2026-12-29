@@ -1,7 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// ============================================================
-// FILE: NkEvent.cpp
-// DESCRIPTION: Événement manuel / automatique, sans réveil perdu.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkEvent.cpp
+// =============================================================================
+// Description :
+//   Événement manuel / automatique, sans réveil perdu.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 //
 // Écrit le 2026-09-04 : déclaré et exporté depuis des mois, jamais défini
 // (0 symbole dans NKThreading.lib). Déclarer n'est pas livrer.

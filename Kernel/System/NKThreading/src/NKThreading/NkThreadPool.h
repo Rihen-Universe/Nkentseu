@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkThreadPool.h
 // =============================================================================
@@ -23,7 +24,8 @@
 //   NkThreadPool      : pool de workers avec API d'enqueue/query/control
 //
 // Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -32,7 +34,8 @@
  * @brief Le groupe de fils de travail, avec vol de tâches entre les files.
  * @ingroup ThreadPoolTypes
  * @note Exemple compilé : Docs/exemples/System/NKThreading/pool.cpp
- * @note Exemple compilé : Docs/exemples/System/NKThreading/groupe_fils.cpp (les fragments de a_compiler/NkThreadPool.md)
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/groupe_fils.cpp (les fragments de
+ * a_compiler/NkThreadPool.md)
  * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkThreadPool.md (trace des fragments)
  */
 
@@ -246,8 +249,9 @@ namespace nkentseu {
 
 				/**
 				 * @fn SetWorkerPriority
-				 * @brief (19/11/2026, temps-reel-realiste-9) La priorite de scheduling de TOUS les workers (la meme echelle
-				 *        que NkThread::SetPriority : -2 a +2). Un groupe de fond (cuisson, ciel) passe sous le fil de l'image.
+				 * @brief (19/11/2026) La priorite de scheduling de TOUS les workers (la meme
+				 * echelle que NkThread::SetPriority : -2 a +2). Un groupe de fond (cuisson, ciel) passe sous le fil de
+				 * l'image.
 				 * @param priority La priorité, de -2 (la plus basse) à +2 (la plus haute).
 				 */
 				void SetWorkerPriority(nk_int32 priority) noexcept;
@@ -354,6 +358,6 @@ namespace nkentseu {
 } // namespace nkentseu
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

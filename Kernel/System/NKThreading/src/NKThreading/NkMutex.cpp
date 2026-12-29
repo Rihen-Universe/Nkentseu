@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkMutex.cpp
 // =============================================================================
@@ -15,7 +16,8 @@
 //   - L'inlining permet au compilateur d'optimiser l'acquisition/libération
 //
 // Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 // =====================================================================
@@ -201,12 +203,13 @@ namespace nkentseu {
 			//     #if defined(PTHREAD_MUTEX_RECURSIVE)  -> PTHREAD_MUTEX_RECURSIVE
 			//     #elif defined(PTHREAD_MUTEX_RECURSIVE_NP) -> PTHREAD_MUTEX_RECURSIVE_NP
 			//     #else -> PTHREAD_MUTEX_NORMAL
-			// glibc et bionic declarent ces noms dans un ENUM, pas en macro : les deux `defined` etaient faux et le mutex
-			// « recursif » etait NORMAL sous Linux et Android (seuls macOS et musl en font des macros). Latent tant que
-			// personne ne reprenait un NkRecursiveMutex sur le meme fil ; le 09/12, NkFontLock (NkFontAtlas::Build puis
-			// le rasteriseur) a fige NKCode 1.7.3 sous Linux a « Fenetre et rendu… » : le fil principal attendait un
-			// verrou qu'il tenait (lu dans le processus fige : __owner = lui, __kind = NORMAL). PTHREAD_MUTEX_RECURSIVE est
-			// POSIX (XSI, toutes nos cibles hors Windows) : on le nomme directement. Banc : bancs/banc_mutex_recursif.sh.
+			// glibc et bionic declarent ces noms dans un ENUM, pas en macro : les deux `defined` etaient faux et le
+			// mutex « recursif » etait NORMAL sous Linux et Android (seuls macOS et musl en font des macros). Latent
+			// tant que personne ne reprenait un NkRecursiveMutex sur le meme fil ; le 09/12, NkFontLock
+			// (NkFontAtlas::Build puis le rasteriseur) a fige NKCode 1.7.3 sous Linux a « Fenetre et rendu… » : le fil
+			// principal attendait un verrou qu'il tenait (lu dans le processus fige : __owner = lui, __kind = NORMAL).
+			// PTHREAD_MUTEX_RECURSIVE est POSIX (XSI, toutes nos cibles hors Windows) : on le nomme directement. Banc :
+			// bancs/banc_mutex_recursif.sh.
 			constexpr int recursiveType = PTHREAD_MUTEX_RECURSIVE;
 
 			if (pthread_mutexattr_settype(&attr, recursiveType) != 0) {

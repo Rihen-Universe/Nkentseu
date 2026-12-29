@@ -1,6 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
 // test_umbrella_header.cpp
+// =============================================================================
+// Description :
+//   Preuve que l'en-tête unique NKThreading/NKThreading.h compile seul et s'emploie.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 //
 // NKThreading/NKThreading.h, l'en-tete « un seul include pour tout le module » (sa propre documentation),
 // compile SEUL et s'emploie. Cette unite de traduction n'inclut QUE lui (et le cadre de test).

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkRecursiveMutex.h
 // =============================================================================
@@ -20,7 +21,8 @@
 //   nkentseu::NkRecursiveMutex → nkentseu::threading::NkRecursiveMutex
 //
 // Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -29,7 +31,8 @@
  * @brief Alias de compatibilité : NkRecursiveMutex accessible depuis nkentseu, à remplacer par nkentseu::threading.
  * @ingroup LegacyCompatibility
  * @note Exemple compilé : Docs/exemples/System/NKThreading/verrous.cpp
- * @note Exemple compilé : Docs/exemples/System/NKThreading/mutex_recursif.cpp (les fragments de a_compiler/NkRecursiveMutex.md)
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/mutex_recursif.cpp (les fragments de
+ * a_compiler/NkRecursiveMutex.md)
  * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkRecursiveMutex.md (trace des fragments)
  */
 
@@ -69,6 +72,6 @@ namespace nkentseu {
 #endif
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

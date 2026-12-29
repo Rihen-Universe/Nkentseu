@@ -1,4 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NKThreading_Bench.cpp
+// =============================================================================
+// Description :
+//   Mesures de temps de NKThreading : verrou NkMutex et distribution de tâches par NkThreadPool.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
+
 #include "NKThreading/NkMutex.h"
 #include "NKThreading/NkThreadPool.h"
 #include "NKCore/NkAtomic.h"
@@ -54,7 +67,10 @@ namespace {
 
 		const nk_uint64 t0 = NkNowNs();
 		for (nk_uint32 i = 0u; i < kTasks; ++i) {
-			pool.Enqueue([&done]() { done.FetchAdd(1u, NkMemoryOrder::NK_MemoryOrder_Relaxed); });
+			pool.Enqueue([&done]() {
+				// La tâche ne fait que se compter : on mesure la distribution, pas le travail.
+				done.FetchAdd(1u, NkMemoryOrder::NK_MemoryOrder_Relaxed);
+			});
 		}
 		pool.Join();
 		const nk_uint64 t1 = NkNowNs();

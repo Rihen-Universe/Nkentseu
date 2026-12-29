@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkFuture.h
 // =============================================================================
@@ -25,7 +26,8 @@
 //   NkFuture<void>   : spécialisation pour opérations sans valeur de retour
 //
 // Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -213,11 +215,11 @@ namespace nkentseu {
 						// MEMBRES DONNÉES (protégés par mMutex)
 						// ---------------------------------------------------------
 
-						mutable NkMutex mMutex;			   ///< Mutex pour protéger l'accès concurrent
-						mutable NkConditionVariable mCond; ///< Condition pour l'attente efficace
-						T mValue;						   ///< Valeur stockée (si T != void)
+						mutable NkMutex mMutex;					///< Mutex pour protéger l'accès concurrent
+						mutable NkConditionVariable mCond;		///< Condition pour l'attente efficace
+						T mValue;								///< Valeur stockée (si T != void)
 						NkExceptionHandle mException = nullptr; ///< Handle d'exception (nullptr si succès)
-						nk_bool mReady = false;				   ///< Flag de complétion : true si satisfait
+						nk_bool mReady = false;					///< Flag de complétion : true si satisfait
 
 					private:
 						// Amis pour accès direct à l'état interne
@@ -521,7 +523,10 @@ namespace nkentseu {
 				return;
 			}
 			NkScopedLockMutex lock(mState->mMutex);
-			mState->mCond.WaitUntil(lock, [this]() { return mState->mReady; });
+			mState->mCond.WaitUntil(lock, [this]() {
+				// Prédicat d'attente : vrai dès que le résultat est posé.
+				return mState->mReady;
+			});
 		}
 
 		// ---------------------------------------------------------------------
@@ -536,7 +541,10 @@ namespace nkentseu {
 			}
 			const nk_uint64 deadline = NkConditionVariable::GetMonotonicTimeMs() + static_cast<nk_uint64>(milliseconds);
 			NkScopedLockMutex lock(mState->mMutex);
-			return mState->mCond.WaitUntil(lock, deadline, [this]() { return mState->mReady; });
+			return mState->mCond.WaitUntil(lock, deadline, [this]() {
+				// Prédicat d'attente : vrai dès que le résultat est posé.
+				return mState->mReady;
+			});
 		}
 
 		// =====================================================================
@@ -648,7 +656,10 @@ namespace nkentseu {
 				return;
 			}
 			NkScopedLockMutex lock(mState->mMutex);
-			mState->mCond.WaitUntil(lock, [this]() { return mState->mReady; });
+			mState->mCond.WaitUntil(lock, [this]() {
+				// Prédicat d'attente : vrai dès que le résultat est posé.
+				return mState->mReady;
+			});
 		}
 
 		// ---------------------------------------------------------------------
@@ -660,7 +671,10 @@ namespace nkentseu {
 			}
 			const nk_uint64 deadline = NkConditionVariable::GetMonotonicTimeMs() + static_cast<nk_uint64>(milliseconds);
 			NkScopedLockMutex lock(mState->mMutex);
-			return mState->mCond.WaitUntil(lock, deadline, [this]() { return mState->mReady; });
+			return mState->mCond.WaitUntil(lock, deadline, [this]() {
+				// Prédicat d'attente : vrai dès que le résultat est posé.
+				return mState->mReady;
+			});
 		}
 
 		// =====================================================================
@@ -705,8 +719,8 @@ namespace nkentseu {
 } // namespace nkentseu
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================
 
 #endif // __NKENTSEU_THREADING_FUTURE_H__

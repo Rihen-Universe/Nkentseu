@@ -1,10 +1,17 @@
-// ============================================================
-// FILE: NkSpinLock.cpp
-// DESCRIPTION: Implementation (mostly inline in header)
-// AUTHOR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-03-05
-// VERSION: 2.0.0
-// ============================================================
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkSpinLock.cpp
+// =============================================================================
+// Description :
+//   Implémentation du verrou à attente active (l'essentiel est en ligne dans l'en-tête).
+//   Créé le 2026-03-05, version 2.0.0.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 
 #include "NKThreading/NkSpinLock.h"
 

@@ -1,7 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// ============================================================
-// FILE: NkBarrier.cpp
-// DESCRIPTION: Barrière réutilisable à générations (phases).
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkBarrier.cpp
+// =============================================================================
+// Description :
+//   Barrière réutilisable à générations (phases).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 //
 // Écrit le 2026-09-04 : déclarée et exportée depuis des mois, jamais
 // définie (0 symbole dans NKThreading.lib). Déclarer n'est pas livrer.

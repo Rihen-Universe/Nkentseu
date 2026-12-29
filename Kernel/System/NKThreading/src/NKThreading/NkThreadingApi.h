@@ -1,8 +1,11 @@
-// =============================================================================
-// NKThreading/NKThreadingApi.h
-// Gestion de la visibilité des symboles et de l'API publique du module NKThreading.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkThreadingApi.h
+// =============================================================================
+// Description :
+//   Gestion de la visibilité des symboles et de l'API publique du module NKThreading.
+//
+// Caractéristiques :
 //  - Réutilisation DIRECTE des macros de NKPlatform (ZÉRO duplication)
 //  - Macros spécifiques NKThreading uniquement pour la configuration de build
 //  - Indépendance totale des modes de build : NKThreading et NKPlatform peuvent
@@ -10,9 +13,11 @@
 //  - Compatibilité multiplateforme et multi-compilateur via NKPlatform
 //  - Aucune redéfinition de deprecated, alignement, pragma, etc.
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 
 /**
@@ -20,7 +25,8 @@
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les macros d'export et de mode de construction de NKThreading, posées sur celles de NKPlatform.
  * @ingroup ThreadingBuildConfig
- * @note Exemple compilé : Docs/exemples/System/NKThreading/api_threading.cpp (les fragments de a_compiler/NkThreadingApi.md)
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/api_threading.cpp (les fragments de
+ * a_compiler/NkThreadingApi.md)
  * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkThreadingApi.md (trace des fragments)
  */
 
@@ -224,7 +230,8 @@
 // SECTION 7 : MESSAGES DE DEBUG OPTIONNELS
 // -------------------------------------------------------------------------
 #ifdef NKENTSEU_THREADING_DEBUG
-// NKENTSEU_STRINGIZE n'existe nulle part (corrigé le 25/12/2026) : mise en chaîne locale, avec développement de la macro.
+// NKENTSEU_STRINGIZE n'existe nulle part (corrigé le 25/12/2026) : mise en chaîne locale, avec développement de la
+// macro.
 #define NKENTSEU_THREADING_STRINGIZE_IMPL(x) #x
 #define NKENTSEU_THREADING_STRINGIZE(x) NKENTSEU_THREADING_STRINGIZE_IMPL(x)
 #pragma message("NKThreading Export Config:")
@@ -243,6 +250,6 @@
 #endif // NKENTSEU_THREADING_NKTHREADINGAPI_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

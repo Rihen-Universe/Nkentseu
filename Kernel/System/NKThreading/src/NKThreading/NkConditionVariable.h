@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkConditionVariable.h
 // =============================================================================
@@ -22,7 +23,8 @@
 //   NkConditionVariable : primitive de condition multiplateforme
 //
 // Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -31,8 +33,10 @@
  * @brief La variable de condition : un fil attend, sous un mutex, qu'un autre le réveille.
  * @ingroup ThreadingPrimitives
  * @note Exemple compilé : Docs/exemples/System/NKThreading/attendre.cpp
- * @note Exemple compilé : Docs/exemples/System/NKThreading/variable_condition.cpp (les fragments de a_compiler/NkConditionVariable.md)
- * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkConditionVariable.md (trace des fragments)
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/variable_condition.cpp (les fragments de
+ * a_compiler/NkConditionVariable.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkConditionVariable.md (trace des
+ * fragments)
  */
 
 #pragma once
@@ -317,6 +321,6 @@ namespace nkentseu {
 } // namespace nkentseu
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

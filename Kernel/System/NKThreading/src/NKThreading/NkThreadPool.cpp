@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkThreadPool.cpp
 // =============================================================================
@@ -18,7 +19,8 @@
 //   algorithme de vol de tâches entre workers idle.
 //
 // Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 // =====================================================================
@@ -151,7 +153,10 @@ namespace nkentseu {
 			for (nk_uint32 i = 0u; i < mNumWorkers; ++i) {
 				// NkThread worker([this]() { WorkerLoop(); });
 				// mWorkers.PushBack(traits::NkMove(worker));
-				mWorkers.EmplaceBack([this, i](void *userData) { WorkerLoop(userData); });
+				mWorkers.EmplaceBack([this, i](void *userData) {
+					// Chaque fil exécute la boucle de travail du pool.
+					WorkerLoop(userData);
+				});
 			}
 
 			// Comptage des workers REELLEMENT demarres.
@@ -282,8 +287,8 @@ namespace nkentseu {
 			}
 
 			// (25/12/2026) Un crochet d'attente posé (NkCrochetAttente.h : le chargement d'une application Android) :
-			// on attend par tranches de 25 ms et on l'appelle entre deux tranches, verrou rendu. Sans crochet : l'attente
-			// d'avant, telle quelle.
+			// on attend par tranches de 25 ms et on l'appelle entre deux tranches, verrou rendu. Sans crochet :
+			// l'attente d'avant, telle quelle.
 			const NkCrochetAttente crochet = NkGetWaitHook();
 			if (crochet != nullptr) {
 				for (;;) {

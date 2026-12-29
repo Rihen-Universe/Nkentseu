@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NKThreading.h
 // =============================================================================
@@ -26,15 +27,18 @@
 //   🔹 Utilitaires             : Guards RAII, helpers de synchronisation
 //
 // Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
  * @file NKThreading.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief L'en-tête principal de NKThreading : inclut toutes les primitives du module et les fonctions utilitaires (Pause, GetHardwareConcurrency).
+ * @brief L'en-tête principal de NKThreading : inclut toutes les primitives du module et les fonctions utilitaires
+ * (Pause, GetHardwareConcurrency).
  * @ingroup ThreadingUtilities
- * @note Exemple compilé : Docs/exemples/System/NKThreading/module_threading.cpp (les fragments de a_compiler/NKThreading.md)
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/module_threading.cpp (les fragments de
+ * a_compiler/NKThreading.md)
  * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NKThreading.md (trace des fragments)
  */
 
@@ -134,7 +138,7 @@
 // Banc : NKThreading/tests/test_umbrella_header.cpp (n'inclut que cet en-tete et s'en sert).
 #include "NKPlatform/NkCPUFeatures.h"
 #if defined(Yield)
-	#undef Yield
+#undef Yield
 #endif
 
 // -------------------------------------------------------------------------
@@ -531,6 +535,6 @@ namespace nkentseu {
 #endif // __NKENTSEU_THREADING_H__
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

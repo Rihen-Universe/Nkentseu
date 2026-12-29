@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkThreadLocal.h
 // =============================================================================
@@ -21,7 +22,8 @@
 //   NkThreadLocal<T> : wrapper thread-local générique pour type T
 //
 // Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -30,7 +32,8 @@
  * @brief Une valeur propre à chaque fil, avec une valeur initiale facultative.
  * @ingroup ThreadingUtilities
  * @note Exemple compilé : Docs/exemples/System/NKThreading/futurs.cpp
- * @note Exemple compilé : Docs/exemples/System/NKThreading/local_au_fil.cpp (les fragments de a_compiler/NkThreadLocal.md)
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/local_au_fil.cpp (les fragments de
+ * a_compiler/NkThreadLocal.md)
  * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkThreadLocal.md (trace des fragments)
  */
 
@@ -63,7 +66,7 @@ namespace nkentseu {
 				static NkAtomic<nk_uint64> compteur(0);
 				return compteur.FetchAdd(1) + 1;
 			}
-		}
+		} // namespace detail
 
 		/**
 		 * @class NkThreadLocal
@@ -109,8 +112,11 @@ namespace nkentseu {
 				 */
 				NkThreadLocal() = default;
 
-				/** @brief Copie : reprend la valeur initiale, mais reçoit sa propre identité (valeurs par fil indépendantes). */
-				NkThreadLocal(const NkThreadLocal &other) : mInitialValue(other.mInitialValue), mHasInitialValue(other.mHasInitialValue) {}
+				/** @brief Copie : reprend la valeur initiale, mais reçoit sa propre identité (valeurs par fil
+				 * indépendantes). */
+				NkThreadLocal(const NkThreadLocal &other)
+					: mInitialValue(other.mInitialValue), mHasInitialValue(other.mHasInitialValue) {
+				}
 
 				/** @brief Affectation : reprend la valeur initiale ; l'identité de l'instance ne change pas. */
 				NkThreadLocal &operator=(const NkThreadLocal &other) {
@@ -230,21 +236,22 @@ namespace nkentseu {
 
 				/** @brief Maillon d'une valeur d'un fil pour une instance. */
 				struct Maillon {
-					nk_uint64 id;
-					T value;
-					Maillon *next;
+						nk_uint64 id;
+						T value;
+						Maillon *next;
 				};
 
 				/** @brief Valeurs d'un fil, pour toutes les instances de ce T ; libérées à la fin du fil. */
 				struct Registre {
-					Maillon *head = nullptr;
-					~Registre() {
-						while (head) {
-							Maillon *next = head->next;
-							delete head;
-							head = next;
+						Maillon *head = nullptr;
+
+						~Registre() {
+							while (head) {
+								Maillon *next = head->next;
+								delete head;
+								head = next;
+							}
 						}
-					}
 				};
 		};
 
@@ -342,7 +349,8 @@ namespace nkentseu {
 					return m->value;
 				}
 			}
-			Maillon *neuf = mHasInitialValue ? new Maillon{mId, mInitialValue, registre.head} : new Maillon{mId, T{}, registre.head};
+			Maillon *neuf = mHasInitialValue ? new Maillon{mId, mInitialValue, registre.head}
+											 : new Maillon{mId, T{}, registre.head};
 			registre.head = neuf;
 			return neuf->value;
 		}
@@ -409,6 +417,6 @@ namespace nkentseu {
 } // namespace nkentseu
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

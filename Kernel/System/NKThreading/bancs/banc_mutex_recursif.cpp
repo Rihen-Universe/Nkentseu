@@ -1,6 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// banc_mutex_recursif.cpp
 // =============================================================================
-// banc_mutex_recursif.cpp — NkRecursiveMutex est-il VRAIMENT récursif hors de Windows ? (09/12/2026, nkcode-173-diag)
+// Description :
+//   NkRecursiveMutex est-il VRAIMENT récursif hors de Windows ? (09/12/2026)
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 //
 // Le défaut : NkMutex.cpp choisissait le type par `#if defined(PTHREAD_MUTEX_RECURSIVE)`. glibc (et bionic) déclarent
 // PTHREAD_MUTEX_RECURSIVE dans un enum, pas en macro : le test était faux et le mutex « récursif » retombait sur
@@ -30,7 +40,7 @@ namespace {
 	volatile int gTrySameThread = 0;
 	volatile int gTryOther = -1; // (m3) TryLock d'un autre fil pendant la double prise : 1 pris, 0 refusé
 	volatile int gTryAfter = -1; // (m4) TryLock de l'autre fil après les Unlock
-	volatile int gEtape = 0;	   // 1 : le premier fil tient le verrou deux fois ; 2 : il a tout rendu
+	volatile int gEtape = 0;	 // 1 : le premier fil tient le verrou deux fois ; 2 : il a tout rendu
 
 	void Dormir(int ms) {
 		timespec t;
@@ -72,6 +82,7 @@ namespace {
 	}
 
 	int gFailed = 0;
+
 	void Dire(bool ok, const char *text) {
 		printf("[banc-mutex] %-100s %s\n", text, ok ? "OK" : "ECHEC");
 		if (!ok)

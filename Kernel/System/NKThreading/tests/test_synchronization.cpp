@@ -1,4 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// test_synchronization.cpp
+// =============================================================================
+// Description :
+//   Essais des primitives de synchronisation : barrière, latch, événement, verrou lecteurs/écrivain.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
+
 #include <Unitest/TestMacro.h>
 #include <Unitest/Unitest.h>
 
@@ -60,8 +73,14 @@ TEST_CASE(NKThreadingSync, BarrierPhasesAndLeader) {
 TEST_CASE(NKThreadingSync, LatchCountDownAndTimeout) {
 	NkLatch latch(2u);
 
-	NkThread t1([&](void *) { latch.CountDown(); });
-	NkThread t2([&](void *) { latch.CountDown(); });
+	NkThread t1([&](void *) {
+		// Premier des deux décomptes attendus.
+		latch.CountDown();
+	});
+	NkThread t2([&](void *) {
+		// Second décompte : le latch arrive à zéro.
+		latch.CountDown();
+	});
 
 	ASSERT_TRUE(latch.Wait(300));
 	ASSERT_TRUE(latch.IsReady());
@@ -152,7 +171,7 @@ TEST_CASE(NKThreadingSync, EventSetBeforeWaitIsNotLost) {
 	autoEvent.Set();
 	ASSERT_TRUE(autoEvent.Wait(50));
 	ASSERT_FALSE(autoEvent.IsSignaled()); // consomme
-	ASSERT_FALSE(autoEvent.Wait(20));     // plus rien a consommer
+	ASSERT_FALSE(autoEvent.Wait(20));	  // plus rien a consommer
 
 	NkEvent manualEvent(true, false);
 	manualEvent.Set();

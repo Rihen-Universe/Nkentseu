@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkThread.cpp
 // =============================================================================
@@ -14,7 +15,8 @@
 //   Toutes les autres méthodes sont implémentées ici pour isolation.
 //
 // Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 // =====================================================================
@@ -548,8 +550,8 @@ namespace nkentseu {
 			pthread_attr_t attributs;
 			const bool initOk = pthread_attr_init(&attributs) == 0;
 			const bool attributsOk = initOk && pthread_attr_setstacksize(&attributs, 8u * 1024u * 1024u) == 0;
-			const int result = pthread_create(&mThread, attributsOk ? &attributs : nullptr, &NkThread::ThreadEntry,
-											  startData);
+			const int result =
+				pthread_create(&mThread, attributsOk ? &attributs : nullptr, &NkThread::ThreadEntry, startData);
 			if (initOk)
 				pthread_attr_destroy(&attributs);
 
