@@ -1,8 +1,11 @@
-// =============================================================================
-// NKLogger/NkAsyncSink.h
-// Logger asynchrone avec file d'attente pour performances élevées.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkAsyncSink.h
+// =============================================================================
+// Description :
+//   Logger asynchrone avec file d'attente pour performances élevées.
+//
+// Caractéristiques :
 //  - Héritage de NkLogger : réutilisation complète de l'infrastructure de logging
 //  - File d'attente lock-free ou mutex-protected pour découplage producteur/consommateur
 //  - Thread worker dédié : traitement des logs en arrière-plan sans bloquer l'appelant
@@ -12,9 +15,10 @@
 //  - Aucune macro d'export sur les méthodes (héritée de la classe)
 //  - Namespace unique : nkentseu (pas de sous-namespace logger)
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Propriétaire - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -23,7 +27,8 @@
  * @brief Une destination asynchrone : les lignes passent par une file d'attente et un fil les écrit plus tard.
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/asynchrone.cpp
- * @note Exemple compilé : Docs/exemples/System/NKLogger/journal_asynchrone.cpp (les fragments de a_compiler/NkAsyncSink.md)
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/journal_asynchrone.cpp (les fragments de
+ * a_compiler/NkAsyncSink.md)
  * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkAsyncSink.md (trace des fragments)
  */
 
@@ -436,7 +441,8 @@ namespace nkentseu {
 			/**
 			 * @fn SetOverflowPolicy
 			 * @brief Définit la politique de gestion de débordement de la file
-			 * @param policy Nouvelle politique à appliquer (NK_AsyncOverflowPolicy_Drop_Oldest, NK_AsyncOverflowPolicy_Drop_Newest, NK_AsyncOverflowPolicy_Block)
+			 * @param policy Nouvelle politique à appliquer (NK_AsyncOverflowPolicy_Drop_Oldest,
+			 * NK_AsyncOverflowPolicy_Drop_Newest, NK_AsyncOverflowPolicy_Block)
 			 * @ingroup AsyncLoggerQueueConfig
 			 *
 			 * @note Thread-safe : synchronisé via m_QueueMutex
@@ -475,7 +481,8 @@ namespace nkentseu {
 			NkAsyncOverflowPolicy GetOverflowPolicy() const;
 
 			/**
-			 * @brief Nombre de messages perdus à cause d'un débordement de la file (politiques Drop_Oldest et Drop_Newest)
+			 * @brief Nombre de messages perdus à cause d'un débordement de la file (politiques Drop_Oldest et
+			 * Drop_Newest)
 			 * @note Thread-safe : lecture protégée via m_QueueMutex ; la politique Block ne perd jamais de message
 			 */
 			usize GetDroppedCount() const;
@@ -526,8 +533,8 @@ namespace nkentseu {
 
 			/**
 			 * @brief Redéfinition du point d'extension de NkLogger : met le message en file au lieu de l'écrire
-			 * @note Si le worker ne tourne pas (Start() non appelé ou Stop() fait), retombe sur l'émission synchrone : aucun
-			 *       message n'est perdu faute de worker
+			 * @note Si le worker ne tourne pas (Start() non appelé ou Stop() fait), retombe sur l'émission synchrone :
+			 * aucun message n'est perdu faute de worker
 			 */
 			void EmitMessage(const NkLogMessage &message) override;
 
@@ -547,7 +554,8 @@ namespace nkentseu {
 			/**
 			 * @brief Ajoute un message à la file d'attente avec gestion de débordement
 			 * @param message Message de log à enqueue
-			 * @return true si message ajouté avec succès, false si échec (file pleine + policy NK_AsyncOverflowPolicy_Drop_Newest)
+			 * @return true si message ajouté avec succès, false si échec (file pleine + policy
+			 * NK_AsyncOverflowPolicy_Drop_Newest)
 			 * @ingroup AsyncLoggerPrivate
 			 *
 			 * @note Thread-safe : synchronisé via m_QueueMutex pour accès concurrent à la file
@@ -562,7 +570,8 @@ namespace nkentseu {
 			 *  - Cas NK_AsyncOverflowPolicy_Block : potentiellement bloquant si worker lent ou file saturée
 			 *  - Cas NK_DROP_* : O(1) avec décision immédiate
 			 *
-			 * @warning En situation de pic prolongé avec NK_AsyncOverflowPolicy_Drop_Oldest : perte potentielle de logs anciens
+			 * @warning En situation de pic prolongé avec NK_AsyncOverflowPolicy_Drop_Oldest : perte potentielle de logs
+			 * anciens
 			 */
 			bool Enqueue(const NkLogMessage &message);
 
@@ -703,6 +712,6 @@ namespace nkentseu {
 #endif // NKENTSEU_NKASYNCLOGGER_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

@@ -1,16 +1,20 @@
-// =============================================================================
-// NKLogger/NkLogLevel.cpp
-// Implémentation des fonctions utilitaires pour NkLogLevel.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkLogLevel.cpp
+// =============================================================================
+// Description :
+//   Implémentation des fonctions utilitaires pour NkLogLevel.
+//
+// Caractéristiques :
 //  - Implémentations déterministes sans allocation dynamique
 //  - Comparaisons case-insensitive optimisées pour le parsing config
 //  - Tables de conversion statiques pour performance et simplicité
 //  - Respect strict des spécifications de l'header public
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 #include "pch.h"
 #include "NKLogger/NkLogLevel.h"
@@ -323,6 +327,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

@@ -1,9 +1,15 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Core/NkLogger/src/NkLogger/NkRegistry.cpp
-// DESCRIPTION: Implémentation du registre global des loggers.
-// Auteur: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026
-// -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkRegistry.cpp
+// =============================================================================
+// Description :
+//   Implémentation du registre global des loggers.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 #include "NKLogger/NkRegistry.h"
 #include "NKLogger/Sinks/NkConsoleSink.h"
@@ -63,7 +69,8 @@ namespace nkentseu {
 		auto &instance = Instance();
 
 		// Le verrou n'est pas tenu pendant CreateDefaultLogger() : il appelle Register(), qui prend le même verrou (non
-		// récursif) et interbloquait le fil. On réserve l'initialisation sous verrou, puis on crée le logger hors verrou.
+		// récursif) et interbloquait le fil. On réserve l'initialisation sous verrou, puis on crée le logger hors
+		// verrou.
 		{
 			threading::NkScopedLockMutex lock(instance.m_Mutex);
 			if (instance.m_Initialized) {

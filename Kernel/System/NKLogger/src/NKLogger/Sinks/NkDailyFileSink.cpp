@@ -1,9 +1,11 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NKLogger/Sinks/NkDailyFileSink.cpp
-// Implémentation du sink avec rotation automatique quotidienne.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkDailyFileSink.cpp
+// =============================================================================
+// Description :
+//   Implémentation du sink avec rotation automatique quotidienne.
+//
+// Caractéristiques :
 //  - Inclusion de pch.h en premier pour compilation précompilée
 //  - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
 //  - Fonctions utilitaires dans namespace anonyme pour encapsulation
@@ -11,9 +13,10 @@
 //  - Gestion robuste des erreurs rename()/remove() sans propagation d'exceptions
 //  - Namespace unique : nkentseu (pas de sous-namespace logger)
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "pch.h"
@@ -612,9 +615,9 @@ namespace nkentseu {
 
 		// Formatage sûr de la date en suffixe décimal
 		const int written = nkentseu::NkSnprintf(suffixBuffer, sizeof(suffixBuffer), ".%04d%02d%02d",
-									   date.tm_year + 1900, // tm_year est offset depuis 1900
-									   date.tm_mon + 1,		// tm_mon est 0-based (0 = janvier)
-									   date.tm_mday);
+												 date.tm_year + 1900, // tm_year est offset depuis 1900
+												 date.tm_mon + 1,	  // tm_mon est 0-based (0 = janvier)
+												 date.tm_mday);
 
 		// Récupération du chemin de base via méthode unlocked (mutex déjà acquis)
 		NkString result = GetFilenameUnlocked();
@@ -782,6 +785,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

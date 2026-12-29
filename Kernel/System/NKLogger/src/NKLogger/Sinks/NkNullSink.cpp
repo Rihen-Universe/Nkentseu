@@ -1,17 +1,21 @@
-// =============================================================================
-// NKLogger/Sinks/NkNullSink.cpp
-// Implémentation du sink nul (no-op) pour désactivation ou testing.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkNullSink.cpp
+// =============================================================================
+// Description :
+//   Implémentation du sink nul (no-op) pour désactivation ou testing.
+//
+// Caractéristiques :
 //  - Inclusion de pch.h en premier pour compilation précompilée
 //  - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
 //  - Toutes les méthodes sont des no-op : aucun traitement, aucune allocation
 //  - Thread-safe par conception : aucun état mutable, aucune synchronisation
 //  - Namespace unique : nkentseu (pas de sous-namespace logger)
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "pch.h"
@@ -163,6 +167,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

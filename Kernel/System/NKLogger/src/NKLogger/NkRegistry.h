@@ -1,9 +1,15 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Core/NkLogger/src/NkLogger/NkRegistry.h
-// DESCRIPTION: Registre global des loggers (similaire à spdlog).
-// Auteur: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026
-// -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkRegistry.h
+// =============================================================================
+// Description :
+//   Registre global des loggers (similaire à spdlog).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 /**
  * @file NkRegistry.h
@@ -16,6 +22,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKLOGGER_NKREGISTRY_H__
+#define __NKENTSEU_NKLOGGER_NKREGISTRY_H__
 
 #include "NKLogger/NkLoggerApi.h"
 #include "NKLogger/NkLogger.h"
@@ -38,7 +47,8 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	/**
 	 * @class NkRegistry
-	 * @brief Registre global (singleton) des loggers : création, recherche par nom, logger par défaut, niveau et motif globaux
+	 * @brief Registre global (singleton) des loggers : création, recherche par nom, logger par défaut, niveau et motif
+	 * globaux
 	 */
 	class NKENTSEU_LOGGER_API NkRegistry {
 		public:
@@ -277,3 +287,5 @@ namespace nkentseu {
 	NKENTSEU_LOGGER_API void Drop(const NkString &name);
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKLOGGER_NKREGISTRY_H__

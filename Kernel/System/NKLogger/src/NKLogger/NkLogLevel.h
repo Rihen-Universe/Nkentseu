@@ -1,18 +1,21 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NKLogger/NkLogLevel.h
-// Définition des niveaux de log et fonctions utilitaires de conversion.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkLogLevel.h
+// =============================================================================
+// Description :
+//   Définition des niveaux de log et fonctions utilitaires de conversion.
+//
+// Caractéristiques :
 //  - Énumération fortement typée pour la sécurité des niveaux de log
 //  - Fonctions de conversion bidirectionnelles (enum ↔ string)
 //  - Support multiplateforme : couleurs ANSI et Windows Console
 //  - Intégration avec les macros d'export NKENTSEU_LOGGER_API
 //  - Zéro dépendance externe hors NKCore/NkTypes.h
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -272,6 +275,6 @@ namespace nkentseu {
 #endif // NKENTSEU_LOGGER_NKLOGLEVEL_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

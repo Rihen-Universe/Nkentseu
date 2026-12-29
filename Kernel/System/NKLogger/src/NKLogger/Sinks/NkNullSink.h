@@ -1,8 +1,11 @@
-// =============================================================================
-// NKLogger/Sinks/NkNullSink.h
-// Sink nul qui ignore tous les messages de log (no-op).
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkNullSink.h
+// =============================================================================
+// Description :
+//   Sink nul qui ignore tous les messages de log (no-op).
+//
+// Caractéristiques :
 //  - Implémentation minimale de NkISink : toutes les méthodes sont des no-op
 //  - Zéro allocation, zéro I/O, zéro overhead : optimal pour désactivation
 //  - Thread-safe par conception : aucun état mutable, aucune synchronisation requise
@@ -11,9 +14,10 @@
 //  - Aucune macro d'export sur les méthodes (héritée de la classe)
 //  - Namespace unique : nkentseu (pas de sous-namespace logger)
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -286,6 +290,6 @@ namespace nkentseu {
 #endif // NKENTSEU_NKNULLSINK_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

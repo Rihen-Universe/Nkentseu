@@ -1,8 +1,11 @@
-// =============================================================================
-// NKLogger/Sinks/NkRotatingFileSink.h
-// Sink pour l'écriture dans un fichier avec rotation automatique basée sur la taille.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkRotatingFileSink.h
+// =============================================================================
+// Description :
+//   Sink pour l'écriture dans un fichier avec rotation automatique basée sur la taille.
+//
+// Caractéristiques :
 //  - Héritage de NkFileSink : réutilisation de toute l'infrastructure fichier
 //  - Rotation automatique : basculement vers backup quand taille max atteinte
 //  - Gestion de l'historique : conservation d'un nombre configurable de fichiers
@@ -12,9 +15,10 @@
 //  - Aucune macro d'export sur les méthodes (héritée de la classe)
 //  - Namespace unique : nkentseu (pas de sous-namespace logger)
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -23,7 +27,8 @@
  * @brief Une destination fichier qui passe au fichier suivant quand le courant atteint une taille donnée.
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/fichiers.cpp
- * @note Exemple compilé : Docs/exemples/System/NKLogger/fichier_tournant.cpp (les fragments de a_compiler/NkRotatingFileSink.md)
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/fichier_tournant.cpp (les fragments de
+ * a_compiler/NkRotatingFileSink.md)
  * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkRotatingFileSink.md (trace des fragments)
  */
 
@@ -403,6 +408,6 @@ namespace nkentseu {
 #endif // NKENTSEU_NKROTATINGFILESINK_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

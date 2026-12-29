@@ -1,9 +1,11 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NKLogger/NkLoggerFormatter.cpp
-// Implémentation du formateur de messages de log basé sur des patterns.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkLoggerFormatter.cpp
+// =============================================================================
+// Description :
+//   Implémentation du formateur de messages de log basé sur des patterns.
+//
+// Caractéristiques :
 //  - Inclusion de pch.h en premier pour compilation précompilée
 //  - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
 //  - Fonctions internes dans namespace anonyme pour encapsulation
@@ -11,9 +13,10 @@
 //  - Implémentations déterministes sans allocation dynamique imprévue
 //  - Namespace unique : nkentseu (pas de sous-namespace logger)
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "pch.h"
@@ -310,8 +313,8 @@ namespace nkentseu {
 		for (usize i = 1; i < m_Tokens.Size(); ++i) {
 			const NkPatternToken::Type before = m_Tokens[i - 1].type;
 			const bool afterTime = before == NkPatternToken::Type::NK_PatternToken_Second ||
-									before == NkPatternToken::Type::NK_PatternToken_Millis ||
-									before == NkPatternToken::Type::NK_PatternToken_Micros;
+								   before == NkPatternToken::Type::NK_PatternToken_Millis ||
+								   before == NkPatternToken::Type::NK_PatternToken_Micros;
 			if (afterTime && m_Tokens[i].type == NkPatternToken::Type::NK_PatternToken_Literal &&
 				m_Tokens[i].value.Size() > 0 && m_Tokens[i].value[0] == 'Z') {
 				m_Utc = true;
@@ -580,6 +583,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

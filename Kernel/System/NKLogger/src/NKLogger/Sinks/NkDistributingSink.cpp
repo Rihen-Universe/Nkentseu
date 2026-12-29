@@ -1,8 +1,11 @@
-// =============================================================================
-// NKLogger/Sinks/NkDistributingSink.cpp
-// Implémentation du sink composite pour distribution broadcast aux sous-sinks.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkDistributingSink.cpp
+// =============================================================================
+// Description :
+//   Implémentation du sink composite pour distribution broadcast aux sous-sinks.
+//
+// Caractéristiques :
 //  - Inclusion de pch.h en premier pour compilation précompilée
 //  - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
 //  - Fonctions utilitaires dans namespace anonyme si nécessaires
@@ -10,9 +13,10 @@
 //  - Clonage de formatter via pattern pour indépendance des sous-sinks
 //  - Namespace unique : nkentseu (pas de sous-namespace logger)
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "pch.h"
@@ -345,6 +349,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

@@ -1,8 +1,11 @@
-// =============================================================================
-// NKLogger/Sinks/NkConsoleSink.h
-// Sink pour la sortie console (stdout/stderr) avec support des couleurs.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkConsoleSink.h
+// =============================================================================
+// Description :
+//   Sink pour la sortie console (stdout/stderr) avec support des couleurs.
+//
+// Caractéristiques :
 //  - Implémentation concrète de NkISink pour sortie vers terminal/console
 //  - Support multiplateforme : ANSI sur Unix/Linux/macOS, Win32 API sur Windows
 //  - Routage Android vers logcat via __android_log_print
@@ -12,9 +15,10 @@
 //  - Aucune macro d'export sur les méthodes (héritée de la classe)
 //  - Namespace unique : nkentseu (pas de sous-namespace logger)
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Propriétaire - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -658,6 +662,6 @@ namespace nkentseu {
 #endif // NKENTSEU_NKCONSOLESINK_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

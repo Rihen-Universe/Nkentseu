@@ -1,8 +1,11 @@
-// =============================================================================
-// NKLogger/Sinks/NkDailyFileSink.h
-// Sink pour l'écriture dans un fichier avec rotation automatique quotidienne.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkDailyFileSink.h
+// =============================================================================
+// Description :
+//   Sink pour l'écriture dans un fichier avec rotation automatique quotidienne.
+//
+// Caractéristiques :
 //  - Héritage de NkFileSink : réutilisation de toute l'infrastructure fichier
 //  - Rotation par date : basculement vers backup quand la date change
 //  - Heure de rotation configurable : déclenchement à H:M spécifié (défaut: 00:00)
@@ -13,9 +16,10 @@
 //  - Aucune macro d'export sur les méthodes (héritée de la classe)
 //  - Namespace unique : nkentseu (pas de sous-namespace logger)
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -23,7 +27,8 @@
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Une destination fichier qui change de fichier chaque jour.
  * @ingroup LoggerComponents
- * @note Exemple compilé : Docs/exemples/System/NKLogger/fichier_quotidien.cpp (les fragments de a_compiler/NkDailyFileSink.md)
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/fichier_quotidien.cpp (les fragments de
+ * a_compiler/NkDailyFileSink.md)
  * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkDailyFileSink.md (trace des fragments)
  */
 
@@ -506,6 +511,6 @@ namespace nkentseu {
 #endif // NKENTSEU_NKDAILYFILESINK_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

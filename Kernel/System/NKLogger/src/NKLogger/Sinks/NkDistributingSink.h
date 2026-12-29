@@ -1,8 +1,11 @@
-// =============================================================================
-// NKLogger/Sinks/NkDistributingSink.h
-// Sink qui distribue les messages de log à plusieurs sous-sinks.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkDistributingSink.h
+// =============================================================================
+// Description :
+//   Sink qui distribue les messages de log à plusieurs sous-sinks.
+//
+// Caractéristiques :
 //  - Pattern Composite : agrège plusieurs NkISink pour diffusion broadcast
 //  - Thread-safe : synchronisation via mutex interne pour modifications concurrentes
 //  - Propagation de configuration : SetPattern/SetFormatter appliqués à tous les sous-sinks
@@ -12,9 +15,10 @@
 //  - Aucune macro d'export sur les méthodes (héritée de la classe)
 //  - Namespace unique : nkentseu (pas de sous-namespace logger)
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -23,7 +27,8 @@
  * @brief Une destination qui renvoie chaque ligne à plusieurs sous-destinations.
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/asynchrone.cpp
- * @note Exemple compilé : Docs/exemples/System/NKLogger/sink_distributeur.cpp (les fragments de a_compiler/NkDistributingSink.md)
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/sink_distributeur.cpp (les fragments de
+ * a_compiler/NkDistributingSink.md)
  * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkDistributingSink.md (trace des fragments)
  */
 
@@ -527,6 +532,6 @@ namespace nkentseu {
 #endif // NKENTSEU_NKDISTRIBUTINGSINK_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

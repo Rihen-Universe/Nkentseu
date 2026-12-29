@@ -1,8 +1,11 @@
-// =============================================================================
-// NKLogger/Sinks/NkFileSink.h
-// Sink pour l'écriture des messages de log dans un fichier.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkFileSink.h
+// =============================================================================
+// Description :
+//   Sink pour l'écriture des messages de log dans un fichier.
+//
+// Caractéristiques :
 //  - Implémentation concrète de NkISink pour persistance fichier
 //  - Gestion thread-safe via NKThreading/NkMutex pour écritures concurrentes
 //  - Création automatique des répertoires parents si inexistants
@@ -12,9 +15,10 @@
 //  - Aucune macro d'export sur les méthodes (héritée de la classe)
 //  - Namespace unique : nkentseu (pas de sous-namespace logger)
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -671,6 +675,6 @@ namespace nkentseu {
 #endif // NKENTSEU_NKFILESINK_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

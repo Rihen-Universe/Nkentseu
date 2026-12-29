@@ -1,8 +1,11 @@
-// =============================================================================
-// NKLogger/NkLogger.cpp
-// Implémentation de la classe NkLogger principale.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkLogger.cpp
+// =============================================================================
+// Description :
+//   Implémentation de la classe NkLogger principale.
+//
+// Caractéristiques :
 //  - Inclusion de pch.h en premier pour compilation précompilée
 //  - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
 //  - Utilisation de NkFormatf de NKCore/NkFormat.h pour tout le formatage printf-style
@@ -10,9 +13,10 @@
 //  - Synchronisation thread-safe via NKThreading/NkMutex
 //  - Namespace unique : nkentseu (pas de sous-namespace logger)
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "pch.h"
@@ -486,8 +490,9 @@ namespace nkentseu {
 
 		for (auto &sink : m_Sinks) {
 			if (sink) {
-				// Propagation du pattern du logger vers le sink, SAUF si le sink a son propre motif (SetPattern/SetFormatter
-				// appelés sur lui) : son réglage l'emporte. Le motif n'est réécrit que s'il diffère (pas de réanalyse inutile).
+				// Propagation du pattern du logger vers le sink, SAUF si le sink a son propre motif
+				// (SetPattern/SetFormatter appelés sur lui) : son réglage l'emporte. Le motif n'est réécrit que s'il
+				// diffère (pas de réanalyse inutile).
 				if (!sink->HasOwnPattern()) {
 					NkLoggerFormatter *sinkFormatter = sink->GetFormatter();
 					if (sinkFormatter && m_Formatter && sinkFormatter->GetPattern() != m_Formatter->GetPattern()) {
@@ -737,6 +742,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

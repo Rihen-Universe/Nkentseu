@@ -1,9 +1,15 @@
-// -----------------------------------------------------------------------------
-// FICHIER: Core/NkLogger/src/NkLogger/Sinks/AsyncSink.cpp
-// DESCRIPTION: Implémentation du logger asynchrone avec file d'attente.
-// Auteur: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026
-// -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkAsyncSink.cpp
+// =============================================================================
+// Description :
+//   Implémentation du logger asynchrone avec file d'attente.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 #include "NKLogger/Sinks/NkAsyncSink.h"
 #include "NKContainers/String/NkString.h"
@@ -42,8 +48,8 @@ namespace nkentseu {
 	 */
 	void NkAsyncLogger::Flush() {
 		if (m_Running.Load()) {
-			// Le worker tourne : on attend qu'il ait tout écrit (file vide ET aucun message en cours), au lieu de vider la
-			// file ici, ce qui ferait écrire deux fils en même temps et mélangerait l'ordre des messages.
+			// Le worker tourne : on attend qu'il ait tout écrit (file vide ET aucun message en cours), au lieu de vider
+			// la file ici, ce qui ferait écrire deux fils en même temps et mélangerait l'ordre des messages.
 			threading::NkScopedLockMutex lock(m_QueueMutex);
 			while ((!m_MessageQueue.Empty() || m_InFlight) && m_Running.Load()) {
 				(void)m_SpaceOrIdle.WaitFor(lock, 10);
@@ -67,7 +73,9 @@ namespace nkentseu {
 		// WorkerThreadEntry est une fonction libre/statique : void(*)(void*)
 		// NkFunction<void(void*)> accepte directement un pointeur de fonction
 		// Le fil de travail reçoit this : l'ancienne liaison n'en passait aucun et le worker ne faisait rien
-		threading::NkThread worker([this](void *) { WorkerThread(); });
+		threading::NkThread worker([this](void *) { // le corps du fil de travail
+			WorkerThread();
+		});
 		m_WorkerThread = traits::NkMove(worker);
 
 		// Start est void — on teste le succès via Joinable()
@@ -201,7 +209,8 @@ namespace nkentseu {
 					++m_Dropped;
 					break;
 				case NkAsyncOverflowPolicy::NK_AsyncOverflowPolicy_Block:
-					// Attend qu'une place se libère. Si le worker s'arrête, on ne bloque plus : l'appelant écrit lui-même.
+					// Attend qu'une place se libère. Si le worker s'arrête, on ne bloque plus : l'appelant écrit
+					// lui-même.
 					if (m_StopRequested.Load() || !m_Running.Load()) {
 						return false;
 					}
@@ -220,7 +229,8 @@ namespace nkentseu {
 			return;
 		}
 		if (!Enqueue(message)) {
-			// Perdu par la politique (Drop_Newest) : rien à faire. Perdu faute de worker pendant l'attente (Block) : on écrit.
+			// Perdu par la politique (Drop_Newest) : rien à faire. Perdu faute de worker pendant l'attente (Block) : on
+			// écrit.
 			if (m_OverflowPolicy == NkAsyncOverflowPolicy::NK_AsyncOverflowPolicy_Block) {
 				NkLogger::EmitMessage(message);
 			}
@@ -247,8 +257,8 @@ namespace nkentseu {
 	 * @brief Traite un message de la file
 	 */
 	void NkAsyncLogger::ProcessMessage(const NkLogMessage &message) {
-		// Copie de la liste des sinks sous verrou, écriture HORS verrou : un sink lent ne doit pas tenir le verrou du logger,
-		// sinon les appelants (qui le prennent brièvement dans LogInternal) resteraient bloqués derrière lui.
+		// Copie de la liste des sinks sous verrou, écriture HORS verrou : un sink lent ne doit pas tenir le verrou du
+		// logger, sinon les appelants (qui le prennent brièvement dans LogInternal) resteraient bloqués derrière lui.
 		NkVector<memory::NkSharedPtr<NkISink>> sinks;
 		NkString loggerPattern;
 		bool hasPattern = false;

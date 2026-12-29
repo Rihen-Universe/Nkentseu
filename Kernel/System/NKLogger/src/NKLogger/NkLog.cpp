@@ -1,9 +1,11 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NKLogger/NkLog.cpp
-// Implémentation du logger singleton par défaut avec API fluide.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkLog.cpp
+// =============================================================================
+// Description :
+//   Implémentation du logger singleton par défaut avec API fluide.
+//
+// Caractéristiques :
 //  - Inclusion de pch.h en premier pour compilation précompilée
 //  - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
 //  - Initialisation lazy avec defaults raisonnables si Initialize() non appelée
@@ -11,9 +13,10 @@
 //  - Synchronisation thread-safe via NKThreading/NkMutex (hérité de NkLogger)
 //  - Namespace unique : nkentseu (pas de sous-namespace logger)
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "pch.h"
@@ -76,11 +79,11 @@ namespace nkentseu {
 	namespace {
 
 		/// @brief Dossier des journaux, relatif au repertoire courant.
-		// (16/12/2026, nkora-ios-2) Sauf sur iOS : le repertoire courant d'une application y est « / », ou rien ne s'ecrit, et
-		// une construction Release n'ecrivait donc NULLE PART (le premier essai sur iPhone : ouverte, jouee, aucun journal).
-		// Le dossier devient <bac a sable>/Library/Caches/logs : le seul endroit ou une application peut ecrire ce qu'elle
-		// peut perdre. NK_LOG_DOSSIER le remplace partout (les bancs ; un jeu qui veut ses journaux ailleurs).
-		// Avant : constexpr const char *kRunLogDirectory = "logs";
+		// (16/12/2026) Sauf sur iOS : le repertoire courant d'une application y est « / », ou rien ne
+		// s'ecrit, et une construction Release n'ecrivait donc NULLE PART (le premier essai sur iPhone : ouverte,
+		// jouee, aucun journal). Le dossier devient <bac a sable>/Library/Caches/logs : le seul endroit ou une
+		// application peut ecrire ce qu'elle peut perdre. NK_LOG_DOSSIER le remplace partout (les bancs ; un jeu qui
+		// veut ses journaux ailleurs). Avant : constexpr const char *kRunLogDirectory = "logs";
 		constexpr const char *kRunLogDirectoryDefault = "logs";
 
 		// ---------------------------------------------------------------------
@@ -100,7 +103,8 @@ namespace nkentseu {
 #if defined(NKENTSEU_PLATFORM_IOS)
 			const char *bac = ::getenv("HOME");
 			if (bac != nullptr && bac[0] != '\0' && ::strlen(bac) < sizeof(directory) - 64u) {
-				nkentseu::NkSnprintf(directory, sizeof(directory), "%s/Library/Caches/%s", bac, kRunLogDirectoryDefault);
+				nkentseu::NkSnprintf(directory, sizeof(directory), "%s/Library/Caches/%s", bac,
+									 kRunLogDirectoryDefault);
 				return directory;
 			}
 #endif
@@ -114,8 +118,9 @@ namespace nkentseu {
 		/// @brief Extension des journaux.
 		constexpr const char *kRunLogSuffix = ".log";
 
-		/// @brief Journal de la course COURANTE : chemin historique, inchange (« logs/app.log », dans le dossier ci-dessus).
-		// Avant (16/12/2026, nkora-ios-2) : constexpr const char *kCurrentRunLogPath = "logs/app.log";
+		/// @brief Journal de la course COURANTE : chemin historique, inchange (« logs/app.log », dans le dossier
+		/// ci-dessus).
+		// Avant (16/12/2026) : constexpr const char *kCurrentRunLogPath = "logs/app.log";
 		const char *NkCurrentLogPath() {
 			static char path[1088] = {0};
 			if (path[0] == '\0') {
@@ -189,11 +194,11 @@ namespace nkentseu {
 			::localtime_r(&now, &local);
 #endif
 
-			char buffer[1024 + kRunLogNameCapacity] = {0}; // (nkora-ios-2) le bac a sable d'iOS fait deja 200 signes ; avant : 256
-			nkentseu::NkSnprintf(buffer, sizeof(buffer), "%s/%s%04d-%02d-%02d_%02d%02d%02d_%lu%s",
-					   NkLogsDirectory(), kRunLogPrefix, local.tm_year + 1900, local.tm_mon + 1,
-					   local.tm_mday, local.tm_hour, local.tm_min, local.tm_sec,
-					   NkCurrentProcessId(), kRunLogSuffix);
+			char buffer[1024 + kRunLogNameCapacity] = {
+				0}; // le bac a sable d'iOS fait deja 200 signes ; avant : 256
+			nkentseu::NkSnprintf(buffer, sizeof(buffer), "%s/%s%04d-%02d-%02d_%02d%02d%02d_%lu%s", NkLogsDirectory(),
+								 kRunLogPrefix, local.tm_year + 1900, local.tm_mon + 1, local.tm_mday, local.tm_hour,
+								 local.tm_min, local.tm_sec, NkCurrentProcessId(), kRunLogSuffix);
 
 			return NkString(buffer);
 		}
@@ -244,9 +249,9 @@ namespace nkentseu {
 
 #if defined(_WIN32)
 			// Windows : parcours via FindFirstFile/FindNextFile
-			char pattern[1024 + kRunLogNameCapacity] = {0}; // (nkora-ios-2) avant : 256
+			char pattern[1024 + kRunLogNameCapacity] = {0}; // avant : 256
 			nkentseu::NkSnprintf(pattern, sizeof(pattern), "%s\\%s*%s", NkLogsDirectory(), kRunLogPrefix,
-					   kRunLogSuffix);
+								 kRunLogSuffix);
 
 			WIN32_FIND_DATAA findData{};
 			HANDLE handle = ::FindFirstFileA(pattern, &findData);
@@ -343,7 +348,7 @@ namespace nkentseu {
 					break;
 				}
 
-				char fullPath[1024 + kRunLogNameCapacity] = {0}; // (nkora-ios-2) avant : 512
+				char fullPath[1024 + kRunLogNameCapacity] = {0}; // avant : 512
 				nkentseu::NkSnprintf(fullPath, sizeof(fullPath), "%s/%s", NkLogsDirectory(), oldest);
 
 				// Echec (fichier verrouille par un autre processus, permissions)
@@ -356,7 +361,6 @@ namespace nkentseu {
 				remaining = NkScanRunLogs(oldest, sizeof(oldest));
 			}
 		}
-
 
 		// ---------------------------------------------------------------------
 		// SECTION 1ter : CE QUE L'UTILISATEUR PEUT REGLER SANS RECOMPILER
@@ -443,12 +447,11 @@ namespace nkentseu {
 			if (text == nullptr || text[0] == '\0') {
 				return false;
 			}
-			static const char *kNames[] = {"trace", "debug", "info",	   "warn",
-										  "error", "critical", "fatal", "off"};
-			static const NkLogLevel kLevels[] = {
-				NkLogLevel::NK_LogLevel_Trace, NkLogLevel::NK_LogLevel_Debug,	   NkLogLevel::NK_LogLevel_Info,
-				NkLogLevel::NK_LogLevel_Warn,  NkLogLevel::NK_LogLevel_Error,	   NkLogLevel::NK_LogLevel_Critical,
-				NkLogLevel::NK_LogLevel_Fatal, NkLogLevel::NK_LogLevel_Off};
+			static const char *kNames[] = {"trace", "debug", "info", "warn", "error", "critical", "fatal", "off"};
+			static const NkLogLevel kLevels[] = {NkLogLevel::NK_LogLevel_Trace, NkLogLevel::NK_LogLevel_Debug,
+												 NkLogLevel::NK_LogLevel_Info,	NkLogLevel::NK_LogLevel_Warn,
+												 NkLogLevel::NK_LogLevel_Error, NkLogLevel::NK_LogLevel_Critical,
+												 NkLogLevel::NK_LogLevel_Fatal, NkLogLevel::NK_LogLevel_Off};
 			for (int i = 0; i < 8; ++i) {
 				if (NkTextEqualsIgnoreCase(text, kNames[i])) {
 					out = kLevels[i];
@@ -505,7 +508,7 @@ namespace nkentseu {
 #endif
 		}
 
-	} // namespace anonyme
+	} // namespace
 
 	// -------------------------------------------------------------------------
 	// VARIABLE STATIQUE : s_Initialized
@@ -572,8 +575,9 @@ namespace nkentseu {
 
 		// --- 2. Le puits console ---------------------------------------------
 		// Niveau par defaut du puits, selon la configuration de compilation.
-		// (16/12/2026, nkora-ios-2) iOS comme Android, et pour la meme raison : sur un telephone il n'y a pas de console a
-		// polluer. La sortie standard y est celle de Xcode, ou le fichier de « simctl launch --stdout= » : vide jusqu'ici.
+		// (16/12/2026) iOS comme Android, et pour la meme raison : sur un telephone il n'y a pas de
+		// console a polluer. La sortie standard y est celle de Xcode, ou le fichier de « simctl launch --stdout= » :
+		// vide jusqu'ici.
 #if defined(NKENTSEU_PLATFORM_ANDROID) || defined(__ANDROID__) || defined(NKENTSEU_PLATFORM_IOS)
 		NkLogLevel consoleLevel = NkLogLevel::NK_LogLevel_Debug;
 #elif defined(NDEBUG)
@@ -828,6 +832,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

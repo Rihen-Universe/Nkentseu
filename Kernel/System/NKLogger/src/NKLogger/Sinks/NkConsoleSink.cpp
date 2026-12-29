@@ -1,8 +1,11 @@
-// =============================================================================
-// NKLogger/Sinks/NkConsoleSink.cpp
-// Implémentation du sink pour sortie console avec support couleur multiplateforme.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkConsoleSink.cpp
+// =============================================================================
+// Description :
+//   Implémentation du sink pour sortie console avec support couleur multiplateforme.
+//
+// Caractéristiques :
 //  - Inclusion de pch.h en premier pour compilation précompilée
 //  - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
 //  - Fonctions utilitaires dans namespace anonyme pour encapsulation
@@ -11,9 +14,10 @@
 //  - Synchronisation thread-safe via NKThreading/NkMutex
 //  - Namespace unique : nkentseu (pas de sous-namespace logger)
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Propriétaire - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "pch.h"
@@ -191,13 +195,25 @@ namespace nkentseu {
 			LogLevel niveauHi = LOG_INFO;
 			switch (message.level) {
 				case nkentseu::NkLogLevel::NK_LogLevel_Trace:
-				case nkentseu::NkLogLevel::NK_LogLevel_Debug: niveauHi = LOG_DEBUG; break;
-				case nkentseu::NkLogLevel::NK_LogLevel_Info: niveauHi = LOG_INFO; break;
-				case nkentseu::NkLogLevel::NK_LogLevel_Warn: niveauHi = LOG_WARN; break;
-				case nkentseu::NkLogLevel::NK_LogLevel_Error: niveauHi = LOG_ERROR; break;
+				case nkentseu::NkLogLevel::NK_LogLevel_Debug:
+					niveauHi = LOG_DEBUG;
+					break;
+				case nkentseu::NkLogLevel::NK_LogLevel_Info:
+					niveauHi = LOG_INFO;
+					break;
+				case nkentseu::NkLogLevel::NK_LogLevel_Warn:
+					niveauHi = LOG_WARN;
+					break;
+				case nkentseu::NkLogLevel::NK_LogLevel_Error:
+					niveauHi = LOG_ERROR;
+					break;
 				case nkentseu::NkLogLevel::NK_LogLevel_Critical:
-				case nkentseu::NkLogLevel::NK_LogLevel_Fatal: niveauHi = LOG_FATAL; break;
-				default: niveauHi = LOG_INFO; break;
+				case nkentseu::NkLogLevel::NK_LogLevel_Fatal:
+					niveauHi = LOG_FATAL;
+					break;
+				default:
+					niveauHi = LOG_INFO;
+					break;
 			}
 			// Le domaine tient sur 16 BITS (0x0000-0xFFFF). Au-dela, hilog rejette
 			// la ligne SANS le moindre diagnostic : c'est precisement ce qui rendait
@@ -429,7 +445,8 @@ namespace nkentseu {
 	FILE *NkConsoleSink::GetStreamForLevel(NkLogLevel level) {
 		// Routage des erreurs vers stderr si configuré
 		if (m_UseStderrForErrors) {
-			if (level == NkLogLevel::NK_LogLevel_Error || level == NkLogLevel::NK_LogLevel_Critical || level == NkLogLevel::NK_LogLevel_Fatal) {
+			if (level == NkLogLevel::NK_LogLevel_Error || level == NkLogLevel::NK_LogLevel_Critical ||
+				level == NkLogLevel::NK_LogLevel_Fatal) {
 				return stderr;
 			}
 		}
@@ -598,6 +615,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

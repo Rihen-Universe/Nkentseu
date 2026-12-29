@@ -1,5 +1,9 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// benchmark_smoke.cpp
 // =============================================================================
-// benchmark_smoke.cpp — Ce qu'une ligne de journal COÛTE, en nanosecondes.
+// Description :
+//   Ce qu'une ligne de journal COÛTE, en nanosecondes.
 //
 // POURQUOI CE FICHIER A ÉTÉ RÉÉCRIT LE 2026-08-15 :
 //   Il existait, la ROADMAP l'annonçait comme « micro-bench du chemin Info() »…
@@ -24,8 +28,9 @@
 // dessous ; le coût d'une ligne s'y noie. On mesure donc là où la dépense se
 // produit, pas là où elle se dilue.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 // ⚠️ PAS DE `#include <Unitest/...>` ICI, ET C'EST DÉLIBÉRÉ.

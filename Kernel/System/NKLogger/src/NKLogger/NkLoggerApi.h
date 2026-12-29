@@ -1,8 +1,11 @@
-// =============================================================================
-// NKLogger/NkLoggerApi.h
-// Gestion de la visibilité des symboles et de l'API publique du module NKLogger.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkLoggerApi.h
+// =============================================================================
+// Description :
+//   Gestion de la visibilité des symboles et de l'API publique du module NKLogger.
+//
+// Caractéristiques :
 //  - Réutilisation DIRECTE des macros de NKPlatform (ZÉRO duplication)
 //  - Dépendance optionnelle vers NKCore pour l'intégration logging avancée
 //  - Macros spécifiques NKLogger uniquement pour la configuration de build
@@ -10,9 +13,10 @@
 //  - Compatibilité multiplateforme et multi-compilateur via NKPlatform
 //  - Aucune redéfinition de deprecated, alignement, pragma, etc.
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -268,6 +272,6 @@
 #endif // NKENTSEU_LOGGER_NKLOGGERAPI_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

@@ -1,8 +1,11 @@
-// =============================================================================
-// NKLogger/NkLog.h
-// Logger par défaut avec API fluide et instance singleton pour usage simplifié.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkLog.h
+// =============================================================================
+// Description :
+//   Logger par défaut avec API fluide et instance singleton pour usage simplifié.
+//
+// Caractéristiques :
 //  - Singleton thread-safe via Meyer's singleton (static local)
 //  - API fluide chaînable : logger.Named("app").Level(DEBUG).Info("msg {0}", arg)
 //  - Héritage de NkLogger : réutilisation de toute l'infrastructure de logging
@@ -13,9 +16,10 @@
 //  - Templates sans macros d'export (incompatibles avec l'export DLL)
 //  - Namespace unique : nkentseu (pas de sous-namespace logger)
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -33,97 +37,90 @@
 #ifndef NKENTSEU_NKLOG_H
 #define NKENTSEU_NKLOG_H
 
+// -------------------------------------------------------------------------
+// SECTION 1 : EN-TÊTES ET DÉPENDANCES
+// -------------------------------------------------------------------------
+// Inclusions standards pour les types de base et le formatage.
+// Dépendances projet pour le logger de base et le formatage positionnel.
 
-	// -------------------------------------------------------------------------
-	// SECTION 1 : EN-TÊTES ET DÉPENDANCES
-	// -------------------------------------------------------------------------
-	// Inclusions standards pour les types de base et le formatage.
-	// Dépendances projet pour le logger de base et le formatage positionnel.
+#include "NKCore/NkTypes.h"
+#include "NKCore/NkTraits.h"
+#include "NKContainers/String/NkFormat.h"
+#include "NKContainers/String/NkString.h"
+#include "NKContainers/String/NkStringView.h"
+#include "NKLogger/NkLogger.h"
+#include "NKLogger/NkLogLevel.h"
+#include "NKLogger/NkLoggerFormatter.h"
+#include "NKLogger/NkLoggerApi.h"
 
-	#include "NKCore/NkTypes.h"
-	#include "NKCore/NkTraits.h"
-	#include "NKContainers/String/NkFormat.h"
-	#include "NKContainers/String/NkString.h"
-	#include "NKContainers/String/NkStringView.h"
-	#include "NKLogger/NkLogger.h"
-	#include "NKLogger/NkLogLevel.h"
-	#include "NKLogger/NkLoggerFormatter.h"
-	#include "NKLogger/NkLoggerApi.h"
+// -------------------------------------------------------------------------
+// SECTION 2 : DÉCLARATION DU NAMESPACE PRINCIPAL
+// -------------------------------------------------------------------------
+// Tous les symboles du module logger sont dans le namespace nkentseu.
+// Pas de sous-namespace pour simplifier l'usage et l'intégration.
 
+namespace nkentseu {
 
-	// -------------------------------------------------------------------------
-	// SECTION 2 : DÉCLARATION DU NAMESPACE PRINCIPAL
-	// -------------------------------------------------------------------------
-	// Tous les symboles du module logger sont dans le namespace nkentseu.
-	// Pas de sous-namespace pour simplifier l'usage et l'intégration.
-
-	namespace nkentseu {
-
-
-		// ---------------------------------------------------------------------
-		// CLASSE : NkLog
-		// DESCRIPTION : Singleton de logger avec API fluide chaînable
-		// ---------------------------------------------------------------------
-		/**
-		 * @class NkLog
-		 * @brief Logger par défaut singleton avec API fluide pour usage simplifié
-		 * @ingroup LoggerComponents
-		 *
-		 * NkLog fournit un point d'accès global au système de logging avec :
-		 *  - Singleton thread-safe : instance unique accessible partout
-		 *  - API fluide : chaînage de configuration avant chaque log
-		 *  - Formatage positionnel : "msg {0:hex}", value via NkFormat
-		 *  - Macro de convenance : `logger.Info("msg {0}", arg)` avec source auto
-		 *
-		 * Architecture :
-		 *  - Hérite de NkLogger : réutilisation complète de l'infrastructure
-		 *  - Singleton Meyer : static local dans Instance(), thread-safe en C++11+
-		 *  - Configuration lazy : Initialize() optionnelle, defaults raisonnables
-		 *
-		 * Thread-safety :
-		 *  - Instance() : thread-safe via static local (C++11 magic statics)
-		 *  - Toutes les méthodes : thread-safe via NkLogger::m_Mutex
-		 *  - API fluide : chaque appel retourne *this pour chaînage safe
-		 *
-		 * @note Cette classe est conçue pour être utilisée via la macro `logger`
-		 *       ou via NkLog::Instance() pour un contrôle explicite.
-		 *
-		 * @example Usage basique via macro
-		 * @code
-		 * #include <NKLogger/NkLog.h>
-		 *
-		 * // Initialisation optionnelle au startup
-		 * nkentseu::NkLog::Initialize("MyApp", "[%L] %v", nkentseu::NkLogLevel::NK_LogLevel_Debug);
-		 *
-		 * // Logging simplifié avec métadonnées de source automatiques
-		 * logger.Info("Application started");
-		 * logger.Debug("Config loaded: {0} modules", moduleCount);
-		 * logger.Error("Connection failed: code={0}", errorCode);
-		 *
-		 * // Nettoyage optionnel au shutdown
-		 * nkentseu::NkLog::Shutdown();
-		 * @endcode
-		 *
-		 * @example API fluide avec chaînage de configuration
-		 * @code
-		 * // Configuration temporaire pour un bloc de logs
-		 * logger.Named("NetworkModule")
-		 *       .Level(nkentseu::NkLogLevel::NK_LogLevel_Trace)
-		 *       .Info("Packet received: {0} bytes from {1}", size, sourceIp);
-		 *
-		 * // Retour à la configuration globale pour le log suivant
-		 * logger.Info("Back to global config");
-		 * @endcode
-		 */
-		class NKENTSEU_LOGGER_CLASS_EXPORT NkLog : public NkLogger {
-
-
+	// ---------------------------------------------------------------------
+	// CLASSE : NkLog
+	// DESCRIPTION : Singleton de logger avec API fluide chaînable
+	// ---------------------------------------------------------------------
+	/**
+	 * @class NkLog
+	 * @brief Logger par défaut singleton avec API fluide pour usage simplifié
+	 * @ingroup LoggerComponents
+	 *
+	 * NkLog fournit un point d'accès global au système de logging avec :
+	 *  - Singleton thread-safe : instance unique accessible partout
+	 *  - API fluide : chaînage de configuration avant chaque log
+	 *  - Formatage positionnel : "msg {0:hex}", value via NkFormat
+	 *  - Macro de convenance : `logger.Info("msg {0}", arg)` avec source auto
+	 *
+	 * Architecture :
+	 *  - Hérite de NkLogger : réutilisation complète de l'infrastructure
+	 *  - Singleton Meyer : static local dans Instance(), thread-safe en C++11+
+	 *  - Configuration lazy : Initialize() optionnelle, defaults raisonnables
+	 *
+	 * Thread-safety :
+	 *  - Instance() : thread-safe via static local (C++11 magic statics)
+	 *  - Toutes les méthodes : thread-safe via NkLogger::m_Mutex
+	 *  - API fluide : chaque appel retourne *this pour chaînage safe
+	 *
+	 * @note Cette classe est conçue pour être utilisée via la macro `logger`
+	 *       ou via NkLog::Instance() pour un contrôle explicite.
+	 *
+	 * @example Usage basique via macro
+	 * @code
+	 * #include <NKLogger/NkLog.h>
+	 *
+	 * // Initialisation optionnelle au startup
+	 * nkentseu::NkLog::Initialize("MyApp", "[%L] %v", nkentseu::NkLogLevel::NK_LogLevel_Debug);
+	 *
+	 * // Logging simplifié avec métadonnées de source automatiques
+	 * logger.Info("Application started");
+	 * logger.Debug("Config loaded: {0} modules", moduleCount);
+	 * logger.Error("Connection failed: code={0}", errorCode);
+	 *
+	 * // Nettoyage optionnel au shutdown
+	 * nkentseu::NkLog::Shutdown();
+	 * @endcode
+	 *
+	 * @example API fluide avec chaînage de configuration
+	 * @code
+	 * // Configuration temporaire pour un bloc de logs
+	 * logger.Named("NetworkModule")
+	 *       .Level(nkentseu::NkLogLevel::NK_LogLevel_Trace)
+	 *       .Info("Packet received: {0} bytes from {1}", size, sourceIp);
+	 *
+	 * // Retour à la configuration globale pour le log suivant
+	 * logger.Info("Back to global config");
+	 * @endcode
+	 */
+	class NKENTSEU_LOGGER_CLASS_EXPORT NkLog : public NkLogger {
 			// -----------------------------------------------------------------
 			// SECTION 3 : MEMBRES PUBLICS
 			// -----------------------------------------------------------------
 		public:
-
-
 			// -----------------------------------------------------------------
 			// MÉTHODES STATIQUES (GESTION DU SINGLETON)
 			// -----------------------------------------------------------------
@@ -151,7 +148,7 @@
 			 * logger.Info("Macro-based access");
 			 * @endcode
 			 */
-			static NkLog& Instance();
+			static NkLog &Instance();
 
 			/**
 			 * @fn Initialize
@@ -175,11 +172,9 @@
 			 * );
 			 * @endcode
 			 */
-			static void Initialize(
-				const NkString& name = "default",
-				const NkString& pattern = NkLoggerFormatter::NK_DETAILED_PATTERN,
-				NkLogLevel level = NkLogLevel::NK_LogLevel_Info
-			);
+			static void Initialize(const NkString &name = "default",
+								   const NkString &pattern = NkLoggerFormatter::NK_DETAILED_PATTERN,
+								   NkLogLevel level = NkLogLevel::NK_LogLevel_Info);
 
 			/**
 			 * @fn Shutdown
@@ -201,7 +196,6 @@
 			 * @endcode
 			 */
 			static void Shutdown();
-
 
 			// -----------------------------------------------------------------
 			// API FLUIDE (MÉTHODES CHAÎNABLES)
@@ -242,7 +236,7 @@
 			 * logger.Info("This log also shows 'Database' as logger name");
 			 * @endcode
 			 */
-			NkLog& Named(const NkString& name);
+			NkLog &Named(const NkString &name);
 
 			/**
 			 * @fn Level
@@ -265,7 +259,7 @@
 			 * logger.Info("Back to normal verbosity");
 			 * @endcode
 			 */
-			NkLog& Level(NkLogLevel level);
+			NkLog &Level(NkLogLevel level);
 
 			/**
 			 * @fn Pattern
@@ -289,7 +283,7 @@
 			 *       .Error("Critical failure with full context");
 			 * @endcode
 			 */
-			NkLog& Pattern(const NkString& pattern);
+			NkLog &Pattern(const NkString &pattern);
 
 			/**
 			 * @brief Configure les métadonnées de source et retourne *this pour chaînage
@@ -311,8 +305,8 @@
 			 *       .Info("Manual source metadata attachment");
 			 * @endcode
 			 */
-			NkLog& Source(const char* sourceFile = nullptr, uint32 sourceLine = 0, const char* functionName = nullptr) override;
-
+			NkLog &Source(const char *sourceFile = nullptr, uint32 sourceLine = 0,
+						  const char *functionName = nullptr) override;
 
 			// -----------------------------------------------------------------
 			// MÉTHODES DE LOGGING : FORMATAGE POSITIONNEL (HÉRITÉES + TEMPLATES)
@@ -354,13 +348,10 @@
 			 * Voir NkLogger.h pour la documentation complète de ces méthodes.
 			 */
 
-
 			// -----------------------------------------------------------------
 			// SECTION 4 : MEMBRES PRIVÉS (IMPLÉMENTATION DU SINGLETON)
 			// -----------------------------------------------------------------
 		private:
-
-
 			// -----------------------------------------------------------------
 			// CONSTRUCTEURS ET DESTRUCTEUR (PRIVÉS POUR SINGLETON)
 			// -----------------------------------------------------------------
@@ -378,7 +369,7 @@
 			 * @post Niveau NK_LogLevel_Info, pattern NK_NKENTSEU_PATTERN configurés
 			 * @note Appelable uniquement par Instance() via static local
 			 */
-			explicit NkLog(const NkString& name = "default");
+			explicit NkLog(const NkString &name = "default");
 
 			/**
 			 * @brief Destructeur privé : flush et cleanup automatique
@@ -388,7 +379,6 @@
 			 * @note Garantit qu'aucun log n'est perdu à la destruction du singleton
 			 */
 			~NkLog();
-
 
 			// -----------------------------------------------------------------
 			// RÈGLES DE COPIE (SUPPRIMÉES POUR SINGLETON)
@@ -402,14 +392,13 @@
 			 * @brief Constructeur de copie supprimé : singleton non-copiable
 			 * @ingroup LogRules
 			 */
-			NkLog(const NkLog&) = delete;
+			NkLog(const NkLog &) = delete;
 
 			/**
 			 * @brief Opérateur d'affectation supprimé : singleton non-affectable
 			 * @ingroup LogRules
 			 */
-			NkLog& operator=(const NkLog&) = delete;
-
+			NkLog &operator=(const NkLog &) = delete;
 
 			// -----------------------------------------------------------------
 			// VARIABLES MEMBRES STATIQUES PRIVÉES
@@ -426,68 +415,63 @@
 			 */
 			static bool s_Initialized;
 
+	}; // class NkLog
 
-		}; // class NkLog
+} // namespace nkentseu
 
+// -------------------------------------------------------------------------
+// MACRO DE CONVENANCE POUR ACCÈS RAPIDE AU LOGGER GLOBAL
+// -------------------------------------------------------------------------
+/**
+ * @def logger
+ * @brief Macro d'accès rapide au singleton NkLog avec métadonnées de source automatiques
+ * @ingroup LoggerMacros
+ *
+ * Cette macro simplifie l'usage du logger global en :
+ *  - Accédant à l'instance singleton via NkLog::Instance()
+ *  - Attachant automatiquement __FILE__, __LINE__, __FUNCTION__ via Source()
+ *  - Retournant une référence pour chaînage fluide immédiat
+ *
+ * @note Thread-safe : Instance() utilise static local (C++11 magic statics)
+ * @note Usage typique : logger.Info("msg {0}", arg) → métadonnées incluses automatiquement
+ *
+ * @example
+ * @code
+ * // Usage basique avec métadonnées de source automatiques
+ * logger.Info("User {0} logged in", username);
+ * // → Log message avec __FILE__, __LINE__, __func__ attachés
+ *
+ * // Chaînage fluide après la macro
+ * logger.Named("NetworkModule").Debug("Packet size: {0} bytes", size);
+ *
+ * // Échappement pour usage dans des expressions complexes
+ * (void)logger;  // Pour éviter les warnings "unused variable" si nécessaire
+ * @endcode
+ *
+ * @warning La macro s'expand en une expression : éviter dans des contextes nécessitant un statement
+ * @warning Les métadonnées de source sont consommées au prochain appel Log* : ne pas chaîner plusieurs Source()
+ */
+#define logger ::nkentseu::NkLog::Instance().Source(__FILE__, __LINE__, __func__)
 
-	} // namespace nkentseu
-
-
-	// -------------------------------------------------------------------------
-	// MACRO DE CONVENANCE POUR ACCÈS RAPIDE AU LOGGER GLOBAL
-	// -------------------------------------------------------------------------
-	/**
-	 * @def logger
-	 * @brief Macro d'accès rapide au singleton NkLog avec métadonnées de source automatiques
-	 * @ingroup LoggerMacros
-	 *
-	 * Cette macro simplifie l'usage du logger global en :
-	 *  - Accédant à l'instance singleton via NkLog::Instance()
-	 *  - Attachant automatiquement __FILE__, __LINE__, __FUNCTION__ via Source()
-	 *  - Retournant une référence pour chaînage fluide immédiat
-	 *
-	 * @note Thread-safe : Instance() utilise static local (C++11 magic statics)
-	 * @note Usage typique : logger.Info("msg {0}", arg) → métadonnées incluses automatiquement
-	 *
-	 * @example
-	 * @code
-	 * // Usage basique avec métadonnées de source automatiques
-	 * logger.Info("User {0} logged in", username);
-	 * // → Log message avec __FILE__, __LINE__, __func__ attachés
-	 *
-	 * // Chaînage fluide après la macro
-	 * logger.Named("NetworkModule").Debug("Packet size: {0} bytes", size);
-	 *
-	 * // Échappement pour usage dans des expressions complexes
-	 * (void)logger;  // Pour éviter les warnings "unused variable" si nécessaire
-	 * @endcode
-	 *
-	 * @warning La macro s'expand en une expression : éviter dans des contextes nécessitant un statement
-	 * @warning Les métadonnées de source sont consommées au prochain appel Log* : ne pas chaîner plusieurs Source()
-	 */
-	#define logger ::nkentseu::NkLog::Instance().Source(__FILE__, __LINE__, __func__)
-
-
-	/**
-	 * @def logger_src
-	 * @brief Alias de la macro logger pour explicitation (optionnel)
-	 * @ingroup LoggerMacros
-	 *
-	 * @note Strictement équivalent à `logger` : fourni pour lisibilité dans du code explicite
-	 * @note Usage : logger_src.Info("msg") → identique à logger.Info("msg")
-	 *
-	 * @example
-	 * @code
-	 * // Pour clarifier l'intention dans du code très explicite
-	 * logger_src.Error("Explicit source-attached error message");
-	 * @endcode
-	 */
-	#define logger_src logger
-
+/**
+ * @def logger_src
+ * @brief Alias de la macro logger pour explicitation (optionnel)
+ * @ingroup LoggerMacros
+ *
+ * @note Strictement équivalent à `logger` : fourni pour lisibilité dans du code explicite
+ * @note Usage : logger_src.Info("msg") → identique à logger.Info("msg")
+ *
+ * @example
+ * @code
+ * // Pour clarifier l'intention dans du code très explicite
+ * logger_src.Error("Explicit source-attached error message");
+ * @endcode
+ */
+#define logger_src logger
 
 #endif // NKENTSEU_NKLOG_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

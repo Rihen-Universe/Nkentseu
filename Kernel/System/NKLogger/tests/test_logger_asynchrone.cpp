@@ -1,7 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkAsyncLogger : l'appelant ne bloque pas pendant qu'un sink lent écrit, chaque politique de débordement fait ce qu'elle
-// dit, l'ordre des messages est conservé, y compris avec plusieurs fils producteurs.
-// Un sink « à porte » reste bloqué dans Log() tant que la porte est fermée : aucune mesure de durée, l'essai est déterministe.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// test_logger_asynchrone.cpp
+// =============================================================================
+// Description :
+//   NkAsyncLogger : l'appelant ne bloque pas pendant qu'un sink lent écrit, chaque politique de débordement fait ce
+//   qu'elle dit, l'ordre des messages est conservé, y compris avec plusieurs fils producteurs. Un sink « à porte »
+//   reste bloqué dans Log() tant que la porte est fermée : aucune mesure de durée, l'essai est déterministe.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 #include <Unitest/TestMacro.h>
 #include <Unitest/Unitest.h>
 
@@ -21,9 +31,9 @@ using namespace nkentseu;
 
 namespace {
 
-	// Endort le fil courant au moins `millisecondes` : une condition que personne ne réveille rend la main à l'échéance ;
-	// la boucle couvre les réveils intempestifs. Sous Windows, la résolution est celle de GetTickCount64 (environ 15 ms),
-	// comme NkChrono::Sleep sans BeginPreciseTiming.
+	// Endort le fil courant au moins `millisecondes` : une condition que personne ne réveille rend la main à l'échéance
+	// ; la boucle couvre les réveils intempestifs. Sous Windows, la résolution est celle de GetTickCount64 (environ 15
+	// ms), comme NkChrono::Sleep sans BeginPreciseTiming.
 	void AttendreMs(nk_uint64 millisecondes) {
 		threading::NkMutex mutex;
 		threading::NkConditionVariable reveil;
@@ -45,24 +55,49 @@ namespace {
 				threading::NkScopedLockMutex lock(mMutex);
 				mMessages.PushBack(message.message);
 			}
-			void Flush() override {}
-			void SetFormatter(memory::NkUniquePtr<NkLoggerFormatter>) override {}
-			void SetPattern(const NkString &) override {}
-			NkLoggerFormatter *GetFormatter() const override { return nullptr; }
-			NkString GetPattern() const override { return NkString(); }
 
-			void Open() { mGateOpen.Store(true); }
-			bool GateOpen() const { return mGateOpen.Load(); }
-			bool AEntre() const { return mEntre.Load(); }
+			void Flush() override {
+			}
+
+			void SetFormatter(memory::NkUniquePtr<NkLoggerFormatter>) override {
+			}
+
+			void SetPattern(const NkString &) override {
+			}
+
+			NkLoggerFormatter *GetFormatter() const override {
+				return nullptr;
+			}
+
+			NkString GetPattern() const override {
+				return NkString();
+			}
+
+			void Open() {
+				mGateOpen.Store(true);
+			}
+
+			bool GateOpen() const {
+				return mGateOpen.Load();
+			}
+
+			bool AEntre() const {
+				return mEntre.Load();
+			}
+
 			usize MessageCount() const {
 				threading::NkScopedLockMutex lock(mMutex);
 				return mMessages.Size();
 			}
+
 			NkString Message(usize i) const {
 				threading::NkScopedLockMutex lock(mMutex);
 				return mMessages[i];
 			}
-			nk_uint64 Fil() const { return static_cast<nk_uint64>(mFil); }
+
+			nk_uint64 Fil() const {
+				return static_cast<nk_uint64>(mFil);
+			}
 
 		private:
 			NkAtomicBool mGateOpen;
@@ -92,8 +127,8 @@ TEST_CASE(NKLoggerAsync, CallerNotBlockedWhileSlowSinkWrites) {
 	auto sink = memory::NkMakeShared<SinkAPorte>();
 	journal.AddSink(sink);
 	journal.Start();
-	// La porte s'ouvre toute seule dans 300 ms. Avant la correction, Info() écrivait dans le fil appelant, donc restait bloqué
-	// jusqu'à l'ouverture : la porte était déjà ouverte au retour des appels.
+	// La porte s'ouvre toute seule dans 300 ms. Avant la correction, Info() écrivait dans le fil appelant, donc restait
+	// bloqué jusqu'à l'ouverture : la porte était déjà ouverte au retour des appels.
 	threading::NkThread ouvreur([&](void *) {
 		AttendreMs(300);
 		sink->Open();
@@ -110,7 +145,8 @@ TEST_CASE(NKLoggerAsync, CallerNotBlockedWhileSlowSinkWrites) {
 	for (int i = 0; i < 20; ++i) {
 		ASSERT_TRUE(sink->Message(static_cast<usize>(i)) == MessageName('m', i));
 	}
-	ASSERT_TRUE(sink->Fil() != static_cast<nk_uint64>(threading::NkThread::GetCurrentThreadId())); // écrit par le fil de travail
+	ASSERT_TRUE(sink->Fil() !=
+				static_cast<nk_uint64>(threading::NkThread::GetCurrentThreadId())); // écrit par le fil de travail
 	ASSERT_EQUAL(static_cast<usize>(0), journal.GetDroppedCount());
 }
 

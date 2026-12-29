@@ -1,8 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// test_documentation_examples.cpp
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Les exemples des commentaires de NkLogger.h (lignes 107, 181, 186) COMPILENT.
+// test_documentation_examples.cpp
+// =============================================================================
+// Description :
+//   Les exemples des commentaires de NkLogger.h (lignes 107, 181, 186) COMPILENT.
 //
 // POURQUOI (21/10/2026, retour d'apprenants transmis par RihenPlatform) : ces
 // exemples appelaient une fonction de memory:: qui n'existe pas (MakeShared sans
@@ -17,6 +18,10 @@
 // execute. Un commentaire qui ment redevient une erreur de compilation ici.
 // Contre-epreuve : remettre l'ancien nom dans un exemple ci-dessous, ou retirer
 // la conversion de NkSharedPtr : ce fichier ne compile plus.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include <Unitest/Unitest.h>

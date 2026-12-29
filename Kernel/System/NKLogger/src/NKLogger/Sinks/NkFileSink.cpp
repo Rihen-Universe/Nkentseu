@@ -1,8 +1,11 @@
-// =============================================================================
-// NKLogger/Sinks/NkFileSink.cpp
-// Implémentation du sink pour écriture des logs dans un fichier.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkFileSink.cpp
+// =============================================================================
+// Description :
+//   Implémentation du sink pour écriture des logs dans un fichier.
+//
+// Caractéristiques :
 //  - Inclusion de pch.h en premier pour compilation précompilée
 //  - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
 //  - Fonctions utilitaires dans namespace anonyme pour encapsulation
@@ -10,9 +13,10 @@
 //  - Synchronisation thread-safe via NKThreading/NkMutex
 //  - Namespace unique : nkentseu (pas de sous-namespace logger)
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "pch.h"
@@ -92,9 +96,8 @@ namespace {
 		}
 
 		// La taille Win32 arrive en deux moities de 32 bits.
-		const unsigned long long size =
-			(static_cast<unsigned long long>(info.nFileSizeHigh) << 32) |
-			static_cast<unsigned long long>(info.nFileSizeLow);
+		const unsigned long long size = (static_cast<unsigned long long>(info.nFileSizeHigh) << 32) |
+										static_cast<unsigned long long>(info.nFileSizeLow);
 
 		return static_cast<nkentseu::usize>(size);
 #else
@@ -496,7 +499,8 @@ namespace nkentseu {
 		// (09/11/2026) LE JOURNAL NE SE TRANSMET PAS AUX PROGRAMMES LANCES. fopen ouvre une poignee HERITABLE : chaque
 		// programme lance avec heritage (adb, hdc, git, un shell...) en recevait une copie, et un serveur qui survit a
 		// l'application (le serveur adb) gardait logs/app.log ouvert. Mesure chez Rodolf (Restart Manager) : adb.exe
-		// tenait le journal de NKCode et bloquait sa mise a jour. Contre-epreuve : NK_JOURNAL_HERITABLE=1 (l'ancien geste).
+		// tenait le journal de NKCode et bloquait sa mise a jour. Contre-epreuve : NK_JOURNAL_HERITABLE=1 (l'ancien
+		// geste).
 		{
 			const char *previous = ::nkentseu::env::GetEnvVar("NK_JOURNAL_HERITABLE");
 			if (!(previous && previous[0] == '1')) {
@@ -593,7 +597,7 @@ namespace nkentseu {
 	   - fopen/fwrite/fclose : standards C, portables partout
 	   - mkdir/_mkdir : abstraction via NkCreateDirectory()
 	   - existence/taille : API Win32 sous Windows (GetFileAttributes[Ex]A),
-	     stat() ailleurs — voir la note du bloc d'inclusions
+		 stat() ailleurs — voir la note du bloc d'inclusions
 
 	7. PERFORMANCE :
 	   - Filtrage précoce dans Log() évite formatage si message ignoré
@@ -602,6 +606,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

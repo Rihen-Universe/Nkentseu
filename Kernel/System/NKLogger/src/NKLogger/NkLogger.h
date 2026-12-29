@@ -1,8 +1,11 @@
-// =============================================================================
-// NKLogger/NkLogger.h
-// Classe principale du système de logging, similaire à spdlog.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkLogger.h
+// =============================================================================
+// Description :
+//   Classe principale du système de logging, similaire à spdlog.
+//
+// Caractéristiques :
 //  - API unifiée avec support multi-sink et formatage configurable
 //  - Intégration du système NkFormat/NkFormatf pour tout le formatage
 //  - Méthodes de logging typées : Log(level, "msg {0}", args...) via NkFormat
@@ -14,9 +17,10 @@
 //  - Templates sans macros d'export (incompatibles avec l'export DLL)
 //  - Namespace unique : nkentseu (pas de sous-namespace logger)
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -34,103 +38,96 @@
 #ifndef NKENTSEU_NKLOGGER_H
 #define NKENTSEU_NKLOGGER_H
 
+// -------------------------------------------------------------------------
+// SECTION 1 : EN-TÊTES ET DÉPENDANCES
+// -------------------------------------------------------------------------
+// Inclusions standards pour le formatage variadique et les types de base.
+// Dépendances projet pour le logging, le formatage et la synchronisation.
 
-	// -------------------------------------------------------------------------
-	// SECTION 1 : EN-TÊTES ET DÉPENDANCES
-	// -------------------------------------------------------------------------
-	// Inclusions standards pour le formatage variadique et les types de base.
-	// Dépendances projet pour le logging, le formatage et la synchronisation.
+#include <cstdarg>
 
-	#include <cstdarg>
+#include "NKCore/NkTypes.h"
+#include "NKCore/NkTraits.h"
+#include "NKContainers/String/NkFormat.h"
+#include "NKContainers/String/NkString.h"
+#include "NKContainers/String/NkStringView.h"
+#include "NKContainers/Sequential/NkVector.h"
+#include "NKMemory/NkSharedPtr.h"
+#include "NKMemory/NkUniquePtr.h"
+#include "NKThreading/NkMutex.h"
+#include "NKLogger/NkLoggerApi.h"
+#include "NKLogger/NkLogLevel.h"
+#include "NKLogger/NkSink.h"
+#include "NKLogger/NkLoggerFormatter.h"
+#include "NKLogger/NkLogMessage.h"
 
-	#include "NKCore/NkTypes.h"
-	#include "NKCore/NkTraits.h"
-	#include "NKContainers/String/NkFormat.h"
-	#include "NKContainers/String/NkString.h"
-	#include "NKContainers/String/NkStringView.h"
-	#include "NKContainers/Sequential/NkVector.h"
-	#include "NKMemory/NkSharedPtr.h"
-	#include "NKMemory/NkUniquePtr.h"
-	#include "NKThreading/NkMutex.h"
-	#include "NKLogger/NkLoggerApi.h"
-	#include "NKLogger/NkLogLevel.h"
-	#include "NKLogger/NkSink.h"
-	#include "NKLogger/NkLoggerFormatter.h"
-	#include "NKLogger/NkLogMessage.h"
+// -------------------------------------------------------------------------
+// SECTION 2 : DÉCLARATION DU NAMESPACE PRINCIPAL
+// -------------------------------------------------------------------------
+// Tous les symboles du module logger sont dans le namespace nkentseu.
+// Pas de sous-namespace pour simplifier l'usage et l'intégration.
 
+namespace nkentseu {
 
-	// -------------------------------------------------------------------------
-	// SECTION 2 : DÉCLARATION DU NAMESPACE PRINCIPAL
-	// -------------------------------------------------------------------------
-	// Tous les symboles du module logger sont dans le namespace nkentseu.
-	// Pas de sous-namespace pour simplifier l'usage et l'intégration.
-
-	namespace nkentseu {
-
-
-		// ---------------------------------------------------------------------
-		// CLASSE : NkLogger
-		// DESCRIPTION : Classe principale de logging avec support multi-sink
-		// ---------------------------------------------------------------------
-		/**
-		 * @class NkLogger
-		 * @brief Classe principale du système de logging avec support multi-sink
-		 * @ingroup LoggerComponents
-		 *
-		 * NkLogger est le point d'entrée central pour émettre des messages de log
-		 * vers une ou plusieurs destinations (sinks) configurables.
-		 *
-		 * Fonctionnalités principales :
-		 *  - Multi-sink : envoi simultané vers console, fichier, réseau, etc.
-		 *  - Formatage flexible : patterns style spdlog ou formatage positionnel NkFormat
-		 *  - Filtrage par niveau : contrôle granulaire de la verbosité
-		 *  - Thread-safe : synchronisation interne pour usage concurrent
-		 *  - Source tracking : capture automatique de fichier/ligne/fonction
-		 *  - Sanitization : nettoyage UTF-8 pour sécurité des outputs
-		 *
-		 * Styles de logging supportés :
-		 *  @b Formatage positionnel (recommandé) :
-		 *  @code logger.Info("User {0} logged in from {1}", username, ip); @endcode
-		 *
-		 *  @b Style printf (compatibilité legacy) :
-		 *  @code logger.Infof("User %s logged in from %s", username.CStr(), ip.CStr()); @endcode
-		 *
-		 *  @b Stream-style (messages littéraux) :
-		 *  @code logger.Info("Simple message without formatting"); @endcode
-		 *
-		 * Architecture :
-		 *  - Pattern Composite : agrège plusieurs NkISink pour diffusion
-		 *  - Pattern Strategy : chaque sink définit son comportement d'écriture
-		 *  - RAII : gestion automatique des ressources via smart pointers
-		 *
-		 * Thread-safety :
-		 *  - Toutes les méthodes publiques sont thread-safe
-		 *  - Synchronisation via nkentseu::threading::NkMutex interne
-		 *  - Les sinks partagés doivent être thread-safe individuellement
-		 *
-		 * @note Cette classe est conçue pour être utilisée via des instances nommées
-		 *       ou via le logger global (si fourni par le module).
-		 *
-		 * @example Usage basique
-		 * @code
-		 * nkentseu::NkLogger appLogger("MyApp");
-		 * appLogger.AddSink(nkentseu::memory::NkMakeShared<nkentseu::NkConsoleSink>());
-		 * appLogger.SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Info);
-		 *
-		 * appLogger.Info("Application started");
-		 * appLogger.Debug("Config loaded: {0} modules", moduleCount);
-		 * appLogger.Error("Connection failed: code={0}", errorCode);
-		 * @endcode
-		 */
-		class NKENTSEU_LOGGER_CLASS_EXPORT NkLogger {
-
-
+	// ---------------------------------------------------------------------
+	// CLASSE : NkLogger
+	// DESCRIPTION : Classe principale de logging avec support multi-sink
+	// ---------------------------------------------------------------------
+	/**
+	 * @class NkLogger
+	 * @brief Classe principale du système de logging avec support multi-sink
+	 * @ingroup LoggerComponents
+	 *
+	 * NkLogger est le point d'entrée central pour émettre des messages de log
+	 * vers une ou plusieurs destinations (sinks) configurables.
+	 *
+	 * Fonctionnalités principales :
+	 *  - Multi-sink : envoi simultané vers console, fichier, réseau, etc.
+	 *  - Formatage flexible : patterns style spdlog ou formatage positionnel NkFormat
+	 *  - Filtrage par niveau : contrôle granulaire de la verbosité
+	 *  - Thread-safe : synchronisation interne pour usage concurrent
+	 *  - Source tracking : capture automatique de fichier/ligne/fonction
+	 *  - Sanitization : nettoyage UTF-8 pour sécurité des outputs
+	 *
+	 * Styles de logging supportés :
+	 *  @b Formatage positionnel (recommandé) :
+	 *  @code logger.Info("User {0} logged in from {1}", username, ip); @endcode
+	 *
+	 *  @b Style printf (compatibilité legacy) :
+	 *  @code logger.Infof("User %s logged in from %s", username.CStr(), ip.CStr()); @endcode
+	 *
+	 *  @b Stream-style (messages littéraux) :
+	 *  @code logger.Info("Simple message without formatting"); @endcode
+	 *
+	 * Architecture :
+	 *  - Pattern Composite : agrège plusieurs NkISink pour diffusion
+	 *  - Pattern Strategy : chaque sink définit son comportement d'écriture
+	 *  - RAII : gestion automatique des ressources via smart pointers
+	 *
+	 * Thread-safety :
+	 *  - Toutes les méthodes publiques sont thread-safe
+	 *  - Synchronisation via nkentseu::threading::NkMutex interne
+	 *  - Les sinks partagés doivent être thread-safe individuellement
+	 *
+	 * @note Cette classe est conçue pour être utilisée via des instances nommées
+	 *       ou via le logger global (si fourni par le module).
+	 *
+	 * @example Usage basique
+	 * @code
+	 * nkentseu::NkLogger appLogger("MyApp");
+	 * appLogger.AddSink(nkentseu::memory::NkMakeShared<nkentseu::NkConsoleSink>());
+	 * appLogger.SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Info);
+	 *
+	 * appLogger.Info("Application started");
+	 * appLogger.Debug("Config loaded: {0} modules", moduleCount);
+	 * appLogger.Error("Connection failed: code={0}", errorCode);
+	 * @endcode
+	 */
+	class NKENTSEU_LOGGER_CLASS_EXPORT NkLogger {
 			// -----------------------------------------------------------------
 			// SECTION 3 : MEMBRES PUBLICS
 			// -----------------------------------------------------------------
 		public:
-
-
 			// -----------------------------------------------------------------
 			// CONSTRUCTEURS ET DESTRUCTEUR
 			// -----------------------------------------------------------------
@@ -155,7 +152,7 @@
 			 * networkLogger.SetPattern("[%n] %v");  // Affiche le nom dans les logs
 			 * @endcode
 			 */
-			explicit NkLogger(const NkString& name);
+			explicit NkLogger(const NkString &name);
 
 			/**
 			 * @brief Destructeur : flush et cleanup des ressources
@@ -166,7 +163,6 @@
 			 * @note Garantit qu'aucun log en buffer n'est perdu à la destruction
 			 */
 			virtual ~NkLogger();
-
 
 			// -----------------------------------------------------------------
 			// GESTION DES SINKS (DESTINATIONS DE LOG)
@@ -238,7 +234,6 @@
 			 */
 			usize GetSinkCount() const;
 
-
 			// -----------------------------------------------------------------
 			// CONFIGURATION DU FORMATAGE
 			// -----------------------------------------------------------------
@@ -290,8 +285,7 @@
 			 * logger.SetPattern("[%^%L%$] %v");
 			 * @endcode
 			 */
-			void SetPattern(const NkString& pattern);
-
+			void SetPattern(const NkString &pattern);
 
 			// -----------------------------------------------------------------
 			// CONFIGURATION DU NIVEAU DE LOG
@@ -362,7 +356,6 @@
 			 */
 			bool ShouldLog(NkLogLevel level) const;
 
-
 			// -----------------------------------------------------------------
 			// MÉTHODES DE LOGGING : FORMATAGE POSITIONNEL (API PRINCIPALE)
 			// -----------------------------------------------------------------
@@ -409,8 +402,7 @@
 			 * logger.Info("JSON: {{\"id\": {0}}}", objectId);
 			 * @endcode
 			 */
-			template<typename... Args>
-			void Log(NkLogLevel level, NkStringView format, Args&&... args);
+			template <typename... Args> void Log(NkLogLevel level, NkStringView format, Args &&...args);
 
 			/**
 			 * @fn Trace
@@ -429,8 +421,7 @@
 			 * logger.Trace("Buffer dump: {0:bin}", byteValue);
 			 * @endcode
 			 */
-			template<typename... Args>
-			void Trace(NkStringView format, Args&&... args);
+			template <typename... Args> void Trace(NkStringView format, Args &&...args);
 
 			/**
 			 * @fn Debug
@@ -449,8 +440,7 @@
 			 * logger.Debug("Request headers: {0}", headersJson);
 			 * @endcode
 			 */
-			template<typename... Args>
-			void Debug(NkStringView format, Args&&... args);
+			template <typename... Args> void Debug(NkStringView format, Args &&...args);
 
 			/**
 			 * @fn Info
@@ -469,8 +459,7 @@
 			 * logger.Info("Loaded {0} plugins from {1}", pluginCount, pluginPath);
 			 * @endcode
 			 */
-			template<typename... Args>
-			void Info(NkStringView format, Args&&... args);
+			template <typename... Args> void Info(NkStringView format, Args &&...args);
 
 			/**
 			 * @fn Warn
@@ -489,8 +478,7 @@
 			 * logger.Warn("Memory usage at {0:.1}%", memoryUsagePercent);
 			 * @endcode
 			 */
-			template<typename... Args>
-			void Warn(NkStringView format, Args&&... args);
+			template <typename... Args> void Warn(NkStringView format, Args &&...args);
 
 			/**
 			 * @fn Error
@@ -509,8 +497,7 @@
 			 * logger.Error("Invalid config value for {0}: {1}", key, value);
 			 * @endcode
 			 */
-			template<typename... Args>
-			void Error(NkStringView format, Args&&... args);
+			template <typename... Args> void Error(NkStringView format, Args &&...args);
 
 			/**
 			 * @fn Critical
@@ -529,8 +516,7 @@
 			 * logger.Critical("Authentication service unreachable: {0}", serviceUrl);
 			 * @endcode
 			 */
-			template<typename... Args>
-			void Critical(NkStringView format, Args&&... args);
+			template <typename... Args> void Critical(NkStringView format, Args &&...args);
 
 			/**
 			 * @fn Fatal
@@ -550,9 +536,7 @@
 			 * logger.Fatal("Assertion failed: {0} at {1}:{2}", condition, file, line);
 			 * @endcode
 			 */
-			template<typename... Args>
-			void Fatal(NkStringView format, Args&&... args);
-
+			template <typename... Args> void Fatal(NkStringView format, Args &&...args);
 
 			// -----------------------------------------------------------------
 			// MÉTHODES DE LOGGING : STYLE PRINTF (COMPATIBILITÉ LEGACY)
@@ -588,16 +572,16 @@
 			 * logger.Logf(nkentseu::NkLogLevel::NK_LogLevel_Debug, "Address: 0x%08X, Count: %5d", ptr, count);
 			 * @endcode
 			 */
-			template<typename... Args>
-			void Logf(NkLogLevel level, const char* format, Args&&... args) {
-				if (!ShouldLog(level)) return;
-				
+			template <typename... Args> void Logf(NkLogLevel level, const char *format, Args &&...args) {
+				if (!ShouldLog(level))
+					return;
+
 				// (25/12/2026) std::forward<Args>(args) remplacé ici et dans les huit autres méthodes par
 				// traits::NkForward<Args>(args) : pas de bibliothèque standard ; l'en-tête recevait std::forward de
 				// NkFormat.h sans l'inclure.
 				// Utilisation directe de NkPrintf de NkFormat.h
 				NkString formattedMessage = NkPrintf(NkStringView(format), traits::NkForward<Args>(args)...);
-				
+
 				LogInternal(level, formattedMessage, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
@@ -627,9 +611,11 @@
 			 * }
 			 * @endcode
 			 */
-			template<typename... Args>
-			void Logf(NkLogLevel level, const char* file, int line, const char* func, const char* format, Args&&... args) {
-				if (!ShouldLog(level)) return;
+			template <typename... Args>
+			void Logf(NkLogLevel level, const char *file, int line, const char *func, const char *format,
+					  Args &&...args) {
+				if (!ShouldLog(level))
+					return;
 
 				NkString formattedMessage;
 
@@ -639,25 +625,26 @@
 				} else {
 					formattedMessage = NkPrintf(NkStringView(format), traits::NkForward<Args>(args)...);
 				}
-				
+
 				LogInternal(level, formattedMessage, file, line, func);
 			}
 
-            // -------------------------------------------------------------------------
-            // MÉTHODE : Méthodes *f (Tracef, Debugf, etc.)
-            // DESCRIPTION : Wrappers typés vers Logf pour convenance d'usage
-            // -------------------------------------------------------------------------
+			// -------------------------------------------------------------------------
+			// MÉTHODE : Méthodes *f (Tracef, Debugf, etc.)
+			// DESCRIPTION : Wrappers typés vers Logf pour convenance d'usage
+			// -------------------------------------------------------------------------
 			/**
 			 * @fn Tracef
 			 * @brief Journalise au niveau TRACE un message formaté à la printf (NkPrintf)
 			 * @param format Chaîne de format
 			 * @param args Arguments du format
 			 */
-			template<typename... Args>
-			void Tracef(const char* format, Args&&... args) {
-				if (!ShouldLog(NkLogLevel::NK_LogLevel_Trace)) return;
+			template <typename... Args> void Tracef(const char *format, Args &&...args) {
+				if (!ShouldLog(NkLogLevel::NK_LogLevel_Trace))
+					return;
 				NkString message = NkPrintf(NkStringView(format), traits::NkForward<Args>(args)...);
-				LogInternal(NkLogLevel::NK_LogLevel_Trace, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+				LogInternal(NkLogLevel::NK_LogLevel_Trace, message, m_SourceFile.CStr(), m_SourceLine,
+							m_FunctionName.CStr());
 			}
 
 			/**
@@ -666,11 +653,12 @@
 			 * @param format Chaîne de format
 			 * @param args Arguments du format
 			 */
-			template<typename... Args>
-			void Debugf(const char* format, Args&&... args) {
-				if (!ShouldLog(NkLogLevel::NK_LogLevel_Debug)) return;
+			template <typename... Args> void Debugf(const char *format, Args &&...args) {
+				if (!ShouldLog(NkLogLevel::NK_LogLevel_Debug))
+					return;
 				NkString message = NkPrintf(NkStringView(format), traits::NkForward<Args>(args)...);
-				LogInternal(NkLogLevel::NK_LogLevel_Debug, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+				LogInternal(NkLogLevel::NK_LogLevel_Debug, message, m_SourceFile.CStr(), m_SourceLine,
+							m_FunctionName.CStr());
 			}
 
 			/**
@@ -679,11 +667,12 @@
 			 * @param format Chaîne de format
 			 * @param args Arguments du format
 			 */
-			template<typename... Args>
-			void Infof(const char* format, Args&&... args) {
-				if (!ShouldLog(NkLogLevel::NK_LogLevel_Info)) return;
+			template <typename... Args> void Infof(const char *format, Args &&...args) {
+				if (!ShouldLog(NkLogLevel::NK_LogLevel_Info))
+					return;
 				NkString message = NkPrintf(NkStringView(format), traits::NkForward<Args>(args)...);
-				LogInternal(NkLogLevel::NK_LogLevel_Info, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+				LogInternal(NkLogLevel::NK_LogLevel_Info, message, m_SourceFile.CStr(), m_SourceLine,
+							m_FunctionName.CStr());
 			}
 
 			/**
@@ -692,11 +681,12 @@
 			 * @param format Chaîne de format
 			 * @param args Arguments du format
 			 */
-			template<typename... Args>
-			void Warnf(const char* format, Args&&... args) {
-				if (!ShouldLog(NkLogLevel::NK_LogLevel_Warn)) return;
+			template <typename... Args> void Warnf(const char *format, Args &&...args) {
+				if (!ShouldLog(NkLogLevel::NK_LogLevel_Warn))
+					return;
 				NkString message = NkPrintf(NkStringView(format), traits::NkForward<Args>(args)...);
-				LogInternal(NkLogLevel::NK_LogLevel_Warn, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+				LogInternal(NkLogLevel::NK_LogLevel_Warn, message, m_SourceFile.CStr(), m_SourceLine,
+							m_FunctionName.CStr());
 			}
 
 			/**
@@ -705,11 +695,12 @@
 			 * @param format Chaîne de format
 			 * @param args Arguments du format
 			 */
-			template<typename... Args>
-			void Errorf(const char* format, Args&&... args) {
-				if (!ShouldLog(NkLogLevel::NK_LogLevel_Error)) return;
+			template <typename... Args> void Errorf(const char *format, Args &&...args) {
+				if (!ShouldLog(NkLogLevel::NK_LogLevel_Error))
+					return;
 				NkString message = NkPrintf(NkStringView(format), traits::NkForward<Args>(args)...);
-				LogInternal(NkLogLevel::NK_LogLevel_Error, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+				LogInternal(NkLogLevel::NK_LogLevel_Error, message, m_SourceFile.CStr(), m_SourceLine,
+							m_FunctionName.CStr());
 			}
 
 			/**
@@ -718,11 +709,12 @@
 			 * @param format Chaîne de format
 			 * @param args Arguments du format
 			 */
-			template<typename... Args>
-			void Criticalf(const char* format, Args&&... args) {
-				if (!ShouldLog(NkLogLevel::NK_LogLevel_Critical)) return;
+			template <typename... Args> void Criticalf(const char *format, Args &&...args) {
+				if (!ShouldLog(NkLogLevel::NK_LogLevel_Critical))
+					return;
 				NkString message = NkPrintf(NkStringView(format), traits::NkForward<Args>(args)...);
-				LogInternal(NkLogLevel::NK_LogLevel_Critical, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+				LogInternal(NkLogLevel::NK_LogLevel_Critical, message, m_SourceFile.CStr(), m_SourceLine,
+							m_FunctionName.CStr());
 			}
 
 			/**
@@ -731,11 +723,12 @@
 			 * @param format Chaîne de format
 			 * @param args Arguments du format
 			 */
-			template<typename... Args>
-			void Fatalf(const char* format, Args&&... args) {
-				if (!ShouldLog(NkLogLevel::NK_LogLevel_Fatal)) return;
+			template <typename... Args> void Fatalf(const char *format, Args &&...args) {
+				if (!ShouldLog(NkLogLevel::NK_LogLevel_Fatal))
+					return;
 				NkString message = NkPrintf(NkStringView(format), traits::NkForward<Args>(args)...);
-				LogInternal(NkLogLevel::NK_LogLevel_Fatal, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+				LogInternal(NkLogLevel::NK_LogLevel_Fatal, message, m_SourceFile.CStr(), m_SourceLine,
+							m_FunctionName.CStr());
 			}
 
 			// -----------------------------------------------------------------
@@ -885,7 +878,6 @@
 			 */
 			void Fatalf();
 
-
 			// -----------------------------------------------------------------
 			// MÉTHODES DE LOGGING : CAPTURE DE SOURCE CODE
 			// -----------------------------------------------------------------
@@ -923,8 +915,8 @@
 			 * // Les métadonnées __FILE__, __LINE__, __func__ sont attachées au message
 			 * @endcode
 			 */
-			virtual NkLogger& Source(const char* sourceFile = nullptr, uint32 sourceLine = 0, const char* functionName = nullptr);
-
+			virtual NkLogger &Source(const char *sourceFile = nullptr, uint32 sourceLine = 0,
+									 const char *functionName = nullptr);
 
 			// -----------------------------------------------------------------
 			// UTILITAIRES ET MÉTHODES DE CONTRÔLE
@@ -976,7 +968,7 @@
 			 * }
 			 * @endcode
 			 */
-			const NkString& GetName() const;
+			const NkString &GetName() const;
 
 			/**
 			 * @fn IsEnabled
@@ -1025,13 +1017,10 @@
 			 */
 			void SetEnabled(bool enabled);
 
-
 			// -----------------------------------------------------------------
 			// SECTION 4 : MEMBRES PROTÉGÉS (POUR HÉRITAGE)
 			// -----------------------------------------------------------------
 		protected:
-
-
 			// -----------------------------------------------------------------
 			// MÉTHODES PROTÉGÉES POUR EXTENSION
 			// -----------------------------------------------------------------
@@ -1059,8 +1048,7 @@
 			 * };
 			 * @endcode
 			 */
-			void SetName(const NkString& name);
-
+			void SetName(const NkString &name);
 
 			// -----------------------------------------------------------------
 			// VARIABLES MEMBRES PROTÉGÉES (ÉTAT PARTAGÉ AVEC LES DÉRIVÉES)
@@ -1096,13 +1084,10 @@
 			 */
 			memory::NkUniquePtr<NkLoggerFormatter> m_Formatter;
 
-
 			// -----------------------------------------------------------------
 			// SECTION 5 : MEMBRES PRIVÉS (IMPLÉMENTATION INTERNE)
 			// -----------------------------------------------------------------
 		private:
-
-
 			// -----------------------------------------------------------------
 			// MÉTHODES PRIVÉES D'IMPLÉMENTATION
 			// -----------------------------------------------------------------
@@ -1127,18 +1112,20 @@
 			 *
 			 * @warning Ne pas appeler directement : passer par les méthodes Log* publiques
 			 */
-			void LogInternal(NkLogLevel level, const NkString& message, const char* sourceFile = nullptr, uint32 sourceLine = 0, const char* functionName = nullptr);
-        
-        protected:
+			void LogInternal(NkLogLevel level, const NkString &message, const char *sourceFile = nullptr,
+							 uint32 sourceLine = 0, const char *functionName = nullptr);
+
+		protected:
 			/**
 			 * @brief Point d'extension : émet un message déjà construit et filtré vers les sinks
 			 * @param message Message complet (niveau, texte, source, thread, horodatage)
 			 *
 			 * L'implémentation par défaut écrit dans chaque sink, sous le verrou du logger, dans le fil appelant.
 			 * NkAsyncLogger la redéfinit pour mettre le message en file et laisser un fil de travail l'écrire.
-			 * @note Appelée SANS tenir le verrou du logger : une redéfinition peut bloquer (file pleine) sans geler les autres.
+			 * @note Appelée SANS tenir le verrou du logger : une redéfinition peut bloquer (file pleine) sans geler les
+			 * autres.
 			 */
-			virtual void EmitMessage(const NkLogMessage& message);
+			virtual void EmitMessage(const NkLogMessage &message);
 
 			/**
 			 * @brief Formatage variadique style printf via NkFormatf
@@ -1160,9 +1147,9 @@
 			 * // msg contient le résultat formaté
 			 * @endcode
 			 */
-			NkString FormatString(const char* format, va_list args);
+			NkString FormatString(const char *format, va_list args);
 
-        private:
+		private:
 			// -----------------------------------------------------------------
 			// VARIABLES MEMBRES PRIVÉES (ÉTAT INTERNE)
 			// -----------------------------------------------------------------
@@ -1211,214 +1198,204 @@
 			 */
 			uint32 m_SourceLine;
 
+	}; // class NkLogger
 
-		}; // class NkLogger
+	// =============================================================================
+	// IMPLÉMENTATIONS INLINE DES MÉTHODES TEMPLATES
+	// =============================================================================
+	// Ces définitions doivent être dans le header car ce sont des templates.
+	// Elles utilisent NkFormatIndexed de NKCore/NkFormat.h pour le formatage positionnel.
 
-        // =============================================================================
-        // IMPLÉMENTATIONS INLINE DES MÉTHODES TEMPLATES
-        // =============================================================================
-        // Ces définitions doivent être dans le header car ce sont des templates.
-        // Elles utilisent NkFormatIndexed de NKCore/NkFormat.h pour le formatage positionnel.
+	// -------------------------------------------------------------------------
+	// MÉTHODE : Log (template principal avec formatage positionnel)
+	// -------------------------------------------------------------------------
+	template <typename... Args> inline void NkLogger::Log(NkLogLevel level, NkStringView format, Args &&...args) {
+		// Filtrage précoce : éviter tout formatage si le message sera ignoré
+		if (!ShouldLog(level)) {
+			return;
+		}
 
-        // -------------------------------------------------------------------------
-        // MÉTHODE : Log (template principal avec formatage positionnel)
-        // -------------------------------------------------------------------------
-        template<typename... Args>
-        inline void NkLogger::Log(NkLogLevel level, NkStringView format, Args&&... args) {
-            // Filtrage précoce : éviter tout formatage si le message sera ignoré
-            if (!ShouldLog(level)) {
-                return;
-            }
-        
-			NkString formattedMessage;
-			if constexpr (sizeof...(Args) == 0) {
-				// Pas d'arguments : utiliser directement la chaîne
-				formattedMessage = NkString(format);
-			} else {
-				formattedMessage = NkFormat(format, traits::NkForward<Args>(args)...);
-			}
+		NkString formattedMessage;
+		if constexpr (sizeof...(Args) == 0) {
+			// Pas d'arguments : utiliser directement la chaîne
+			formattedMessage = NkString(format);
+		} else {
+			formattedMessage = NkFormat(format, traits::NkForward<Args>(args)...);
+		}
 
-            // Émission via LogInternal avec métadonnées de source courantes
-            LogInternal(level, formattedMessage, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
-        }
+		// Émission via LogInternal avec métadonnées de source courantes
+		LogInternal(level, formattedMessage, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+	}
 
-        // -------------------------------------------------------------------------
-        // MÉTHODE : Trace (template wrapper vers Log)
-        // -------------------------------------------------------------------------
-        template<typename... Args>
-        inline void NkLogger::Trace(NkStringView format, Args&&... args) {
-            Log(NkLogLevel::NK_LogLevel_Trace, format, traits::NkForward<Args>(args)...);
-        }
+	// -------------------------------------------------------------------------
+	// MÉTHODE : Trace (template wrapper vers Log)
+	// -------------------------------------------------------------------------
+	template <typename... Args> inline void NkLogger::Trace(NkStringView format, Args &&...args) {
+		Log(NkLogLevel::NK_LogLevel_Trace, format, traits::NkForward<Args>(args)...);
+	}
 
-        // -------------------------------------------------------------------------
-        // MÉTHODE : Debug (template wrapper vers Log)
-        // -------------------------------------------------------------------------
-        template<typename... Args>
-        inline void NkLogger::Debug(NkStringView format, Args&&... args) {
-            Log(NkLogLevel::NK_LogLevel_Debug, format, traits::NkForward<Args>(args)...);
-        }
+	// -------------------------------------------------------------------------
+	// MÉTHODE : Debug (template wrapper vers Log)
+	// -------------------------------------------------------------------------
+	template <typename... Args> inline void NkLogger::Debug(NkStringView format, Args &&...args) {
+		Log(NkLogLevel::NK_LogLevel_Debug, format, traits::NkForward<Args>(args)...);
+	}
 
-        // -------------------------------------------------------------------------
-        // MÉTHODE : Info (template wrapper vers Log)
-        // -------------------------------------------------------------------------
-        template<typename... Args>
-        inline void NkLogger::Info(NkStringView format, Args&&... args) {
-            Log(NkLogLevel::NK_LogLevel_Info, format, traits::NkForward<Args>(args)...);
-        }
+	// -------------------------------------------------------------------------
+	// MÉTHODE : Info (template wrapper vers Log)
+	// -------------------------------------------------------------------------
+	template <typename... Args> inline void NkLogger::Info(NkStringView format, Args &&...args) {
+		Log(NkLogLevel::NK_LogLevel_Info, format, traits::NkForward<Args>(args)...);
+	}
 
-        // -------------------------------------------------------------------------
-        // MÉTHODE : Warn (template wrapper vers Log)
-        // -------------------------------------------------------------------------
-        template<typename... Args>
-        inline void NkLogger::Warn(NkStringView format, Args&&... args) {
-            Log(NkLogLevel::NK_LogLevel_Warn, format, traits::NkForward<Args>(args)...);
-        }
+	// -------------------------------------------------------------------------
+	// MÉTHODE : Warn (template wrapper vers Log)
+	// -------------------------------------------------------------------------
+	template <typename... Args> inline void NkLogger::Warn(NkStringView format, Args &&...args) {
+		Log(NkLogLevel::NK_LogLevel_Warn, format, traits::NkForward<Args>(args)...);
+	}
 
-        // -------------------------------------------------------------------------
-        // MÉTHODE : Error (template wrapper vers Log)
-        // -------------------------------------------------------------------------
-        template<typename... Args>
-        inline void NkLogger::Error(NkStringView format, Args&&... args) {
-            Log(NkLogLevel::NK_LogLevel_Error, format, traits::NkForward<Args>(args)...);
-        }
+	// -------------------------------------------------------------------------
+	// MÉTHODE : Error (template wrapper vers Log)
+	// -------------------------------------------------------------------------
+	template <typename... Args> inline void NkLogger::Error(NkStringView format, Args &&...args) {
+		Log(NkLogLevel::NK_LogLevel_Error, format, traits::NkForward<Args>(args)...);
+	}
 
-        // -------------------------------------------------------------------------
-        // MÉTHODE : Critical (template wrapper vers Log)
-        // -------------------------------------------------------------------------
-        template<typename... Args>
-        inline void NkLogger::Critical(NkStringView format, Args&&... args) {
-            Log(NkLogLevel::NK_LogLevel_Critical, format, traits::NkForward<Args>(args)...);
-        }
+	// -------------------------------------------------------------------------
+	// MÉTHODE : Critical (template wrapper vers Log)
+	// -------------------------------------------------------------------------
+	template <typename... Args> inline void NkLogger::Critical(NkStringView format, Args &&...args) {
+		Log(NkLogLevel::NK_LogLevel_Critical, format, traits::NkForward<Args>(args)...);
+	}
 
-        // -------------------------------------------------------------------------
-        // MÉTHODE : Fatal (template wrapper vers Log)
-        // -------------------------------------------------------------------------
-        template<typename... Args>
-        inline void NkLogger::Fatal(NkStringView format, Args&&... args) {
-            Log(NkLogLevel::NK_LogLevel_Fatal, format, traits::NkForward<Args>(args)...);
-        }
+	// -------------------------------------------------------------------------
+	// MÉTHODE : Fatal (template wrapper vers Log)
+	// -------------------------------------------------------------------------
+	template <typename... Args> inline void NkLogger::Fatal(NkStringView format, Args &&...args) {
+		Log(NkLogLevel::NK_LogLevel_Fatal, format, traits::NkForward<Args>(args)...);
+	}
 
-		// ---------------------------------------------------------------------
-		// MACROS DE LOGGING PRATIQUES (OPTIONNELLES)
-		// ---------------------------------------------------------------------
-		/**
-		 * @defgroup LoggerMacros Macros de Logging
-		 * @brief Macros de convenance pour logging avec métadonnées de source automatiques
-		 *
-		 * Ces macros simplifient l'usage de NkLogger en capturant automatiquement
-		 * __FILE__, __LINE__ et __FUNCTION__ pour chaque appel.
-		 *
-		 * Style recommandé : utiliser les méthodes templated Log(level, format, args...)
-		 * directement si possible, pour un meilleur debugging et type-safety.
-		 *
-		 * Les macros sont fournies pour :
-		 *  - Compatibilité avec du code existant
-		 *  - Préférence personnelle pour le style printf
-		 *  - Cas où la verbosité des templates est indésirable
-		 */
+// ---------------------------------------------------------------------
+// MACROS DE LOGGING PRATIQUES (OPTIONNELLES)
+// ---------------------------------------------------------------------
+/**
+ * @defgroup LoggerMacros Macros de Logging
+ * @brief Macros de convenance pour logging avec métadonnées de source automatiques
+ *
+ * Ces macros simplifient l'usage de NkLogger en capturant automatiquement
+ * __FILE__, __LINE__ et __FUNCTION__ pour chaque appel.
+ *
+ * Style recommandé : utiliser les méthodes templated Log(level, format, args...)
+ * directement si possible, pour un meilleur debugging et type-safety.
+ *
+ * Les macros sont fournies pour :
+ *  - Compatibilité avec du code existant
+ *  - Préférence personnelle pour le style printf
+ *  - Cas où la verbosité des templates est indésirable
+ */
 
-		/**
-		 * @brief Macro pour log trace avec métadonnées de source automatiques
-		 * @param logger Pointeur ou référence vers le logger cible
-		 * @param ... Arguments pour NkFormatf (format string + args)
-		 * @ingroup LoggerMacros
-		 *
-		 * @note Filtrage précoce via ShouldLog() pour éviter l'overhead de formatage
-		 * @note Capture automatique de __FILE__, __LINE__, __FUNCTION__
-		 * @note Utilise Logf() style printf : préférer Log() positionnel pour le nouveau code
-		 *
-		 * @example
-		 * @code
-		 * NK_LOG_TRACE(&logger, "Function entry with param={0}", paramValue);
-		 * // Équivalent à :
-		 * if (logger.ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Trace))
-		 *     logger.Logf(nkentseu::NkLogLevel::NK_LogLevel_Trace, __FILE__, __LINE__, __func__, "Function entry with param={0}", paramValue);
-		 * @endcode
-		 */
-		#define NK_LOG_TRACE(logger, ...) \
-			if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Trace)) \
-				(logger)->Logf(nkentseu::NkLogLevel::NK_LogLevel_Trace, __FILE__, __LINE__, __func__, __VA_ARGS__)
+/**
+ * @brief Macro pour log trace avec métadonnées de source automatiques
+ * @param logger Pointeur ou référence vers le logger cible
+ * @param ... Arguments pour NkFormatf (format string + args)
+ * @ingroup LoggerMacros
+ *
+ * @note Filtrage précoce via ShouldLog() pour éviter l'overhead de formatage
+ * @note Capture automatique de __FILE__, __LINE__, __FUNCTION__
+ * @note Utilise Logf() style printf : préférer Log() positionnel pour le nouveau code
+ *
+ * @example
+ * @code
+ * NK_LOG_TRACE(&logger, "Function entry with param={0}", paramValue);
+ * // Équivalent à :
+ * if (logger.ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Trace))
+ *     logger.Logf(nkentseu::NkLogLevel::NK_LogLevel_Trace, __FILE__, __LINE__, __func__, "Function entry with
+ * param={0}", paramValue);
+ * @endcode
+ */
+#define NK_LOG_TRACE(logger, ...)                                                                                      \
+	if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Trace))                                                  \
+	(logger)->Logf(nkentseu::NkLogLevel::NK_LogLevel_Trace, __FILE__, __LINE__, __func__, __VA_ARGS__)
 
-		/**
-		 * @brief Macro pour log debug avec métadonnées de source automatiques
-		 * @param logger Pointeur ou référence vers le logger cible
-		 * @param ... Arguments pour NkFormatf
-		 * @ingroup LoggerMacros
-		 *
-		 * @note Filtrage précoce via ShouldLog()
-		 * @note Capture automatique des métadonnées de source
-		 */
-		#define NK_LOG_DEBUG(logger, ...) \
-			if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Debug)) \
-				(logger)->Logf(nkentseu::NkLogLevel::NK_LogLevel_Debug, __FILE__, __LINE__, __func__, __VA_ARGS__)
+/**
+ * @brief Macro pour log debug avec métadonnées de source automatiques
+ * @param logger Pointeur ou référence vers le logger cible
+ * @param ... Arguments pour NkFormatf
+ * @ingroup LoggerMacros
+ *
+ * @note Filtrage précoce via ShouldLog()
+ * @note Capture automatique des métadonnées de source
+ */
+#define NK_LOG_DEBUG(logger, ...)                                                                                      \
+	if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Debug))                                                  \
+	(logger)->Logf(nkentseu::NkLogLevel::NK_LogLevel_Debug, __FILE__, __LINE__, __func__, __VA_ARGS__)
 
-		/**
-		 * @brief Macro pour log info avec métadonnées de source automatiques
-		 * @param logger Pointeur ou référence vers le logger cible
-		 * @param ... Arguments pour NkFormatf
-		 * @ingroup LoggerMacros
-		 */
-		#define NK_LOG_INFO(logger, ...) \
-			if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Info)) \
-				(logger)->Logf(nkentseu::NkLogLevel::NK_LogLevel_Info, __FILE__, __LINE__, __func__, __VA_ARGS__)
+/**
+ * @brief Macro pour log info avec métadonnées de source automatiques
+ * @param logger Pointeur ou référence vers le logger cible
+ * @param ... Arguments pour NkFormatf
+ * @ingroup LoggerMacros
+ */
+#define NK_LOG_INFO(logger, ...)                                                                                       \
+	if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Info))                                                   \
+	(logger)->Logf(nkentseu::NkLogLevel::NK_LogLevel_Info, __FILE__, __LINE__, __func__, __VA_ARGS__)
 
-		/**
-		 * @brief Macro pour log warning avec métadonnées de source automatiques
-		 * @param logger Pointeur ou référence vers le logger cible
-		 * @param ... Arguments pour NkFormatf
-		 * @ingroup LoggerMacros
-		 */
-		#define NK_LOG_WARN(logger, ...) \
-			if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Warn)) \
-				(logger)->Logf(nkentseu::NkLogLevel::NK_LogLevel_Warn, __FILE__, __LINE__, __func__, __VA_ARGS__)
+/**
+ * @brief Macro pour log warning avec métadonnées de source automatiques
+ * @param logger Pointeur ou référence vers le logger cible
+ * @param ... Arguments pour NkFormatf
+ * @ingroup LoggerMacros
+ */
+#define NK_LOG_WARN(logger, ...)                                                                                       \
+	if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Warn))                                                   \
+	(logger)->Logf(nkentseu::NkLogLevel::NK_LogLevel_Warn, __FILE__, __LINE__, __func__, __VA_ARGS__)
 
-		/**
-		 * @brief Macro pour log error avec métadonnées de source automatiques
-		 * @param logger Pointeur ou référence vers le logger cible
-		 * @param ... Arguments pour NkFormatf
-		 * @ingroup LoggerMacros
-		 */
-		#define NK_LOG_ERROR(logger, ...) \
-			if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Error)) \
-				(logger)->Logf(nkentseu::NkLogLevel::NK_LogLevel_Error, __FILE__, __LINE__, __func__, __VA_ARGS__)
+/**
+ * @brief Macro pour log error avec métadonnées de source automatiques
+ * @param logger Pointeur ou référence vers le logger cible
+ * @param ... Arguments pour NkFormatf
+ * @ingroup LoggerMacros
+ */
+#define NK_LOG_ERROR(logger, ...)                                                                                      \
+	if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Error))                                                  \
+	(logger)->Logf(nkentseu::NkLogLevel::NK_LogLevel_Error, __FILE__, __LINE__, __func__, __VA_ARGS__)
 
-		/**
-		 * @brief Macro pour log critical avec métadonnées de source automatiques
-		 * @param logger Pointeur ou référence vers le logger cible
-		 * @param ... Arguments pour NkFormatf
-		 * @ingroup LoggerMacros
-		 */
-		#define NK_LOG_CRITICAL(logger, ...) \
-			if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Critical)) \
-				(logger)->Logf(nkentseu::NkLogLevel::NK_LogLevel_Critical, __FILE__, __LINE__, __func__, __VA_ARGS__)
+/**
+ * @brief Macro pour log critical avec métadonnées de source automatiques
+ * @param logger Pointeur ou référence vers le logger cible
+ * @param ... Arguments pour NkFormatf
+ * @ingroup LoggerMacros
+ */
+#define NK_LOG_CRITICAL(logger, ...)                                                                                   \
+	if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Critical))                                               \
+	(logger)->Logf(nkentseu::NkLogLevel::NK_LogLevel_Critical, __FILE__, __LINE__, __func__, __VA_ARGS__)
 
-		/**
-		 * @brief Macro pour log fatal avec métadonnées de source automatiques
-		 * @param logger Pointeur ou référence vers le logger cible
-		 * @param ... Arguments pour NkFormatf
-		 * @ingroup LoggerMacros
-		 */
-		#define NK_LOG_FATAL(logger, ...) \
-			if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Fatal)) \
-				(logger)->Logf(nkentseu::NkLogLevel::NK_LogLevel_Fatal, __FILE__, __LINE__, __func__, __VA_ARGS__)
+/**
+ * @brief Macro pour log fatal avec métadonnées de source automatiques
+ * @param logger Pointeur ou référence vers le logger cible
+ * @param ... Arguments pour NkFormatf
+ * @ingroup LoggerMacros
+ */
+#define NK_LOG_FATAL(logger, ...)                                                                                      \
+	if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Fatal))                                                  \
+	(logger)->Logf(nkentseu::NkLogLevel::NK_LogLevel_Fatal, __FILE__, __LINE__, __func__, __VA_ARGS__)
 
-		/**
-		 * @brief Macro pour flush explicite des buffers de log
-		 * @param logger Pointeur ou référence vers le logger cible
-		 * @ingroup LoggerMacros
-		 *
-		 * @note Utile avant des opérations critiques ou après des logs importants
-		 * @note Appelée automatiquement dans le destructeur ~NkLogger()
-		 */
-		#define NK_LOG_FLUSH(logger) (logger)->Flush()
+/**
+ * @brief Macro pour flush explicite des buffers de log
+ * @param logger Pointeur ou référence vers le logger cible
+ * @ingroup LoggerMacros
+ *
+ * @note Utile avant des opérations critiques ou après des logs importants
+ * @note Appelée automatiquement dans le destructeur ~NkLogger()
+ */
+#define NK_LOG_FLUSH(logger) (logger)->Flush()
 
-
-	} // namespace nkentseu
-
+} // namespace nkentseu
 
 #endif // NKENTSEU_NKLOGGER_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

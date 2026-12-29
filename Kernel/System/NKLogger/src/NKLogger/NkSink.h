@@ -1,8 +1,11 @@
-// =============================================================================
-// NKLogger/NkSink.h
-// Interface de base pour tous les sinks (destinations) de logging.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkSink.h
+// =============================================================================
+// Description :
+//   Interface de base pour tous les sinks (destinations) de logging.
+//
+// Caractéristiques :
 //  - Interface abstraite NkISink pour polymorphisme des destinations de log
 //  - Méthodes pures virtuelles pour l'implémentation obligatoire (Log, Flush)
 //  - Méthodes virtuelles avec implémentation par défaut pour configuration
@@ -12,9 +15,10 @@
 //  - Aucune macro d'export sur les méthodes (héritée de la classe)
 //  - Namespace unique : nkentseu (pas de sous-namespace logger)
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -484,7 +488,8 @@ namespace nkentseu {
 			// SECTION 4 : MEMBRES PROTÉGÉS (POUR HÉRITAGE)
 			// -----------------------------------------------------------------
 			/**
-			 * @brief Vrai si le motif ou le formateur de ce sink a été fixé directement sur lui (SetPattern/SetFormatter)
+			 * @brief Vrai si le motif ou le formateur de ce sink a été fixé directement sur lui
+			 * (SetPattern/SetFormatter)
 			 * @note Un logger ne propage alors plus SON motif vers ce sink : le réglage propre du sink l'emporte
 			 */
 			[[nodiscard]] bool HasOwnPattern() const noexcept {
@@ -604,6 +609,6 @@ namespace nkentseu {
 #endif // NKENTSEU_NKSINK_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

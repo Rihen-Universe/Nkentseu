@@ -1,8 +1,11 @@
-// =============================================================================
-// NKLogger/NkLogMessage.h
-// Structure contenant toutes les informations d'un message de log.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkLogMessage.h
+// =============================================================================
+// Description :
+//   Structure contenant toutes les informations d'un message de log.
+//
+// Caractéristiques :
 //  - Structure POD-like avec constructeurs flexibles pour usage optimisé
 //  - Méthodes utilitaires pour conversion temporelle et validation
 //  - Intégration avec NkString pour gestion mémoire cohérente
@@ -10,9 +13,10 @@
 //  - Aucune macro d'export sur les méthodes (héritée de la classe)
 //  - Compatible header-only via NKENTSEU_LOGGER_API_INLINE si nécessaire
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -21,7 +25,8 @@
  * @brief NkLogMessage : tout ce que porte une ligne de journal (niveau, texte, instant, fil, source, nom du journal).
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/motifs.cpp
- * @note Exemple compilé : Docs/exemples/System/NKLogger/message_journal.cpp (les fragments de a_compiler/NkLogMessage.md)
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/message_journal.cpp (les fragments de
+ * a_compiler/NkLogMessage.md)
  * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkLogMessage.md (trace des fragments)
  */
 
@@ -416,6 +421,6 @@ namespace nkentseu {
 #endif // NKENTSEU_LOGGER_NKLOGMESSAGE_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================
