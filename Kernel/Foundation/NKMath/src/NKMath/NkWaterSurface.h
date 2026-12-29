@@ -305,24 +305,24 @@ namespace nkentseu {
 				const float32 omega = k * c;
 				// Q normalisé : à steepness = 1, la crête est juste au bord du repli.
 				const float32 denom = k * w.amplitude * (float32)(p.waveCount ? p.waveCount : 1u);
-				const float32 Q = denom > 1e-9f ? w.steepness / denom : 0.f;
+				const float32 qFactor = denom > 1e-9f ? w.steepness / denom : 0.f;
 				const float32 dx = w.direction.x, dz = w.direction.y;
 				const float32 theta = k * (dx * x + dz * z) - omega * t + w.phase;
-				const float32 S = NkSin(theta), C = NkCos(theta);
-				const float32 A = w.amplitude, QAk = Q * A * k, Ak = A * k;
-				o.position.x += Q * A * dx * C;
-				o.position.z += Q * A * dz * C;
-				o.position.y += A * S;
+				const float32 sinPhase = NkSin(theta), cosPhase = NkCos(theta);
+				const float32 amp = w.amplitude, qAmpK = qFactor * amp * k, ampK = amp * k;
+				o.position.x += qFactor * amp * dx * cosPhase;
+				o.position.z += qFactor * amp * dz * cosPhase;
+				o.position.y += amp * sinPhase;
 				// d/dx : theta derive de k dx ; d/dz : de k dz
-				dPdx.x -= QAk * dx * dx * S;
-				dPdx.y += Ak * dx * C;
-				dPdx.z -= QAk * dz * dx * S;
-				dPdz.x -= QAk * dx * dz * S;
-				dPdz.y += Ak * dz * C;
-				dPdz.z -= QAk * dz * dz * S;
-				fx -= dx * Ak * C;
-				fz -= dz * Ak * C;
-				fy -= Q * Ak * S;
+				dPdx.x -= qAmpK * dx * dx * sinPhase;
+				dPdx.y += ampK * dx * cosPhase;
+				dPdx.z -= qAmpK * dz * dx * sinPhase;
+				dPdz.x -= qAmpK * dx * dz * sinPhase;
+				dPdz.y += ampK * dz * cosPhase;
+				dPdz.z -= qAmpK * dz * dz * sinPhase;
+				fx -= dx * ampK * cosPhase;
+				fz -= dz * ampK * cosPhase;
+				fy -= qFactor * ampK * sinPhase;
 			}
 			// ── LA PERTURBATION (2026-09-14) ────────────────────────────────────
 			// Ajoutée APRÈS la somme de Gerstner et AVANT la normale : elle change
@@ -499,10 +499,10 @@ namespace nkentseu {
 		 */
 		NK_FORCE_INLINE NkVec3f NkWaterShade(const NkWaterOptics &o, const NkVec3f &bottomColor,
 											 float32 depth) noexcept {
-			const NkVec3f T = NkBeerLambert(o.absorption, depth);
-			return NkVec3f{bottomColor.x * T.x + o.deepColor.x * (1.f - T.x),
-						   bottomColor.y * T.y + o.deepColor.y * (1.f - T.y),
-						   bottomColor.z * T.z + o.deepColor.z * (1.f - T.z)};
+			const NkVec3f transmittance = NkBeerLambert(o.absorption, depth);
+			return NkVec3f{bottomColor.x * transmittance.x + o.deepColor.x * (1.f - transmittance.x),
+						   bottomColor.y * transmittance.y + o.deepColor.y * (1.f - transmittance.y),
+						   bottomColor.z * transmittance.z + o.deepColor.z * (1.f - transmittance.z)};
 		}
 
 		/**

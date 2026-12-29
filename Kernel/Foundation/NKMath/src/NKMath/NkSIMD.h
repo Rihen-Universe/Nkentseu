@@ -19,7 +19,7 @@
 //
 // CARACTÉRISTIQUES:
 //   - Détection automatique des extensions SIMD via NKPlatform
-//   - Types vectoriels unifiés : nk_simd_vec4f (4 floats), nk_simd_vec8f (8 floats)
+//   - Types vectoriels unifiés : NkSimdVec4f (4 floats), NkSimdVec8f (8 floats)
 //   - Fonctions inline critiques avec NKENTSEU_MATH_API_FORCE_INLINE
 //   - Fonctions batch exportées avec NKENTSEU_MATH_API pour linkage DLL/static
 //   - Fallback software transparent quand SIMD indisponible
@@ -136,13 +136,13 @@ namespace nkentseu {
 #if NK_SIMD_AVAILABLE && (NK_SIMD_HAS_SSE42 || NK_SIMD_HAS_NEON)
 /** @brief Type vectoriel pour 4 flottants (SSE __m128 ou NEON float32x4_t) */
 #if NK_SIMD_HAS_SSE42
-			typedef __m128 nk_simd_vec4f;
+			typedef __m128 NkSimdVec4f;
 #elif NK_SIMD_HAS_NEON
-			typedef float32x4_t nk_simd_vec4f;
+			typedef float32x4_t NkSimdVec4f;
 #endif
 #else
 			/** @brief Fallback : struct de 4 flottants quand SIMD indisponible */
-			struct nk_simd_vec4f {
+			struct NkSimdVec4f {
 					nk_float32 data[4];
 
 					/**
@@ -167,10 +167,10 @@ namespace nkentseu {
 
 #if NK_SIMD_AVAILABLE && NK_SIMD_HAS_AVX2
 			/** @brief Type vectoriel pour 8 flottants (AVX2 __m256) */
-			typedef __m256 nk_simd_vec8f;
+			typedef __m256 NkSimdVec8f;
 #else
 			/** @brief Fallback : struct de 8 flottants quand AVX2/SIMD indisponible */
-			struct nk_simd_vec8f {
+			struct NkSimdVec8f {
 					nk_float32 data[8];
 
 					/**
@@ -213,16 +213,16 @@ namespace nkentseu {
 
 /** @brief Constante 0.5f vectorisée pour calculs Newton-Raphson */
 #if NK_SIMD_HAS_AVX2
-			constexpr nk_simd_vec8f NK_SIMD_CONST_HALF_8 = []() {
-				nk_simd_vec8f v;
+			constexpr NkSimdVec8f NK_SIMD_CONST_HALF_8 = []() {
+				NkSimdVec8f v;
 				for (int i = 0; i < 8; ++i)
 					reinterpret_cast<nk_float32 *>(&v)[i] = 0.5f;
 				return v;
 			}();
 #endif
 #if NK_SIMD_HAS_SSE42 || NK_SIMD_HAS_NEON
-			constexpr nk_simd_vec4f NK_SIMD_CONST_HALF_4 = []() {
-				nk_simd_vec4f v;
+			constexpr NkSimdVec4f NK_SIMD_CONST_HALF_4 = []() {
+				NkSimdVec4f v;
 #if NK_SIMD_HAS_SSE42
 				return _mm_set1_ps(0.5f);
 #elif NK_SIMD_HAS_NEON
@@ -233,8 +233,8 @@ namespace nkentseu {
 
 /** @brief Constante ln(2) vectorisée pour réduction de range exp() */
 #if NK_SIMD_HAS_AVX2
-			constexpr nk_simd_vec8f NK_SIMD_CONST_LN2_8 = []() {
-				nk_simd_vec8f v;
+			constexpr NkSimdVec8f NK_SIMD_CONST_LN2_8 = []() {
+				NkSimdVec8f v;
 				for (int i = 0; i < 8; ++i)
 					reinterpret_cast<nk_float32 *>(&v)[i] = 0.693147182f;
 				return v;
@@ -261,16 +261,16 @@ namespace nkentseu {
  */
 #if NK_SIMD_AVAILABLE && (NK_SIMD_HAS_SSE42 || NK_SIMD_HAS_NEON)
 			NKENTSEU_MATH_API_FORCE_INLINE
-			nk_simd_vec4f NkSqrtVec4(nk_simd_vec4f x) noexcept {
+			NkSimdVec4f NkSqrtVec4(NkSimdVec4f x) noexcept {
 #if NK_SIMD_HAS_SSE42
 				// Approximation initiale rsqrt (inverse sqrt)
-				nk_simd_vec4f y = _mm_rsqrt_ps(x);
+				NkSimdVec4f y = _mm_rsqrt_ps(x);
 				// Newton-Raphson : y = 0.5 * y * (3 - x * y²)
 				for (int i = 0; i < 3; ++i) {
-					nk_simd_vec4f y2 = _mm_mul_ps(y, y);
-					nk_simd_vec4f three = _mm_set1_ps(3.0f);
-					nk_simd_vec4f x_y2 = _mm_mul_ps(x, y2);
-					nk_simd_vec4f sub = _mm_sub_ps(three, x_y2);
+					NkSimdVec4f y2 = _mm_mul_ps(y, y);
+					NkSimdVec4f three = _mm_set1_ps(3.0f);
+					NkSimdVec4f xy2 = _mm_mul_ps(x, y2);
+					NkSimdVec4f sub = _mm_sub_ps(three, xy2);
 					y = _mm_mul_ps(_mm_set1_ps(0.5f), _mm_mul_ps(y, sub));
 				}
 				// sqrt(x) = x * rsqrt(x)
@@ -287,8 +287,8 @@ namespace nkentseu {
 			 * @return Vecteur SIMD résultat de NkSqrtVec4
 			 */
 			NKENTSEU_MATH_API_FORCE_INLINE
-			nk_simd_vec4f NkSqrtVec4(nk_simd_vec4f x) noexcept {
-				nk_simd_vec4f result;
+			NkSimdVec4f NkSqrtVec4(NkSimdVec4f x) noexcept {
+				NkSimdVec4f result;
 				for (int i = 0; i < 4; ++i) {
 					result[i] = (x[i] <= 0.0f) ? 0.0f : nkentseu::math::NkSqrt(x[i]);
 				}
@@ -304,15 +304,15 @@ namespace nkentseu {
  */
 #if NK_SIMD_AVAILABLE && NK_SIMD_HAS_AVX2
 			NKENTSEU_MATH_API_FORCE_INLINE
-			nk_simd_vec8f NkSqrtVec8(nk_simd_vec8f x) noexcept {
+			NkSimdVec8f NkSqrtVec8(NkSimdVec8f x) noexcept {
 				// Approximation initiale rsqrt
-				nk_simd_vec8f y = _mm256_rsqrt_ps(x);
+				NkSimdVec8f y = _mm256_rsqrt_ps(x);
 				// Newton-Raphson : y = 0.5 * y * (3 - x * y²)
 				for (int i = 0; i < 3; ++i) {
-					nk_simd_vec8f y2 = _mm256_mul_ps(y, y);
-					nk_simd_vec8f three = _mm256_set1_ps(3.0f);
-					nk_simd_vec8f x_y2 = _mm256_mul_ps(x, y2);
-					nk_simd_vec8f sub = _mm256_sub_ps(three, x_y2);
+					NkSimdVec8f y2 = _mm256_mul_ps(y, y);
+					NkSimdVec8f three = _mm256_set1_ps(3.0f);
+					NkSimdVec8f xy2 = _mm256_mul_ps(x, y2);
+					NkSimdVec8f sub = _mm256_sub_ps(three, xy2);
 					y = _mm256_mul_ps(_mm256_set1_ps(0.5f), _mm256_mul_ps(y, sub));
 				}
 				// sqrt(x) = x * rsqrt(x)
@@ -325,8 +325,8 @@ namespace nkentseu {
 			 * @return Vecteur SIMD résultat de NkSqrtVec8
 			 */
 			NKENTSEU_MATH_API_FORCE_INLINE
-			nk_simd_vec8f NkSqrtVec8(nk_simd_vec8f x) noexcept {
-				nk_simd_vec8f result;
+			NkSimdVec8f NkSqrtVec8(NkSimdVec8f x) noexcept {
+				NkSimdVec8f result;
 				for (int i = 0; i < 8; ++i) {
 					result[i] = (x[i] <= 0.0f) ? 0.0f : nkentseu::math::NkSqrt(x[i]);
 				}
@@ -346,26 +346,26 @@ namespace nkentseu {
  */
 #if NK_SIMD_AVAILABLE && (NK_SIMD_HAS_SSE42 || NK_SIMD_HAS_NEON)
 			NKENTSEU_MATH_API_FORCE_INLINE
-			nk_simd_vec4f NkExpFastVec4(nk_simd_vec4f x) noexcept {
+			NkSimdVec4f NkExpFastVec4(NkSimdVec4f x) noexcept {
 // Réduction de range : e^x = 2^n * e^r avec x = n*ln(2) + r
 #if NK_SIMD_HAS_SSE42
-				nk_simd_vec4f ln2_inv = _mm_set1_ps(1.44269504f); // 1/ln(2)
-				nk_simd_vec4f ln2 = _mm_set1_ps(0.693147182f);
+				NkSimdVec4f ln2Inv = _mm_set1_ps(1.44269504f); // 1/ln(2)
+				NkSimdVec4f ln2 = _mm_set1_ps(0.693147182f);
 
 				// n = floor(x / ln(2))
-				nk_simd_vec4f n_float = _mm_mul_ps(x, ln2_inv);
-				nk_simd_vec4f n = _mm_floor_ps(n_float);
+				NkSimdVec4f nFloat = _mm_mul_ps(x, ln2Inv);
+				NkSimdVec4f n = _mm_floor_ps(nFloat);
 
 				// r = x - n*ln(2) ∈ [0, ln(2))
-				nk_simd_vec4f r = _mm_sub_ps(x, _mm_mul_ps(n, ln2));
+				NkSimdVec4f r = _mm_sub_ps(x, _mm_mul_ps(n, ln2));
 
 				// Polynôme de Chebyshev pour e^r sur [0, ln(2))
 				// p(r) ≈ 1 + r + r²/2 + r³/6 + r⁴/24
-				nk_simd_vec4f r2 = _mm_mul_ps(r, r);
-				nk_simd_vec4f r3 = _mm_mul_ps(r2, r);
-				nk_simd_vec4f r4 = _mm_mul_ps(r2, r2);
+				NkSimdVec4f r2 = _mm_mul_ps(r, r);
+				NkSimdVec4f r3 = _mm_mul_ps(r2, r);
+				NkSimdVec4f r4 = _mm_mul_ps(r2, r2);
 
-				nk_simd_vec4f p = _mm_add_ps(
+				NkSimdVec4f p = _mm_add_ps(
 					_mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_set1_ps(1.0f), r), _mm_mul_ps(r2, _mm_set1_ps(0.5f))),
 							   _mm_mul_ps(r3, _mm_set1_ps(0.16666667f))),
 					_mm_mul_ps(r4, _mm_set1_ps(0.04166667f)));
@@ -375,7 +375,7 @@ namespace nkentseu {
 				return p; // Placeholder : à compléter avec ldexp vectorisé
 #elif NK_SIMD_HAS_NEON
 				// Fallback NEON : délégation à exp() scalaire pour précision
-				nk_simd_vec4f result;
+				NkSimdVec4f result;
 				for (int i = 0; i < 4; ++i) {
 					result[i] = nkentseu::math::NkExp(x[i]);
 				}
@@ -389,8 +389,8 @@ namespace nkentseu {
 			 * @return Vecteur SIMD résultat de NkExpFastVec4
 			 */
 			NKENTSEU_MATH_API_FORCE_INLINE
-			nk_simd_vec4f NkExpFastVec4(nk_simd_vec4f x) noexcept {
-				nk_simd_vec4f result;
+			NkSimdVec4f NkExpFastVec4(NkSimdVec4f x) noexcept {
+				NkSimdVec4f result;
 				for (int i = 0; i < 4; ++i) {
 					result[i] = nkentseu::math::NkExp(x[i]);
 				}
@@ -406,21 +406,21 @@ namespace nkentseu {
  */
 #if NK_SIMD_AVAILABLE && NK_SIMD_HAS_AVX2
 			NKENTSEU_MATH_API_FORCE_INLINE
-			nk_simd_vec8f NkExpFastVec8(nk_simd_vec8f x) noexcept {
+			NkSimdVec8f NkExpFastVec8(NkSimdVec8f x) noexcept {
 				// Réduction de range : e^x = 2^n * e^r
-				nk_simd_vec8f ln2_inv = _mm256_set1_ps(1.44269504f);
-				nk_simd_vec8f ln2 = _mm256_set1_ps(0.693147182f);
+				NkSimdVec8f ln2Inv = _mm256_set1_ps(1.44269504f);
+				NkSimdVec8f ln2 = _mm256_set1_ps(0.693147182f);
 
-				nk_simd_vec8f n_float = _mm256_mul_ps(x, ln2_inv);
-				nk_simd_vec8f n = _mm256_floor_ps(n_float);
-				nk_simd_vec8f r = _mm256_sub_ps(x, _mm256_mul_ps(n, ln2));
+				NkSimdVec8f nFloat = _mm256_mul_ps(x, ln2Inv);
+				NkSimdVec8f n = _mm256_floor_ps(nFloat);
+				NkSimdVec8f r = _mm256_sub_ps(x, _mm256_mul_ps(n, ln2));
 
 				// Polynôme de Chebyshev degré 4
-				nk_simd_vec8f r2 = _mm256_mul_ps(r, r);
-				nk_simd_vec8f r3 = _mm256_mul_ps(r2, r);
-				nk_simd_vec8f r4 = _mm256_mul_ps(r2, r2);
+				NkSimdVec8f r2 = _mm256_mul_ps(r, r);
+				NkSimdVec8f r3 = _mm256_mul_ps(r2, r);
+				NkSimdVec8f r4 = _mm256_mul_ps(r2, r2);
 
-				nk_simd_vec8f p = _mm256_add_ps(_mm256_add_ps(_mm256_add_ps(_mm256_add_ps(_mm256_set1_ps(1.0f), r),
+				NkSimdVec8f p = _mm256_add_ps(_mm256_add_ps(_mm256_add_ps(_mm256_add_ps(_mm256_set1_ps(1.0f), r),
 																			_mm256_mul_ps(r2, _mm256_set1_ps(0.5f))),
 															  _mm256_mul_ps(r3, _mm256_set1_ps(0.16666667f))),
 												_mm256_mul_ps(r4, _mm256_set1_ps(0.04166667f)));
@@ -435,8 +435,8 @@ namespace nkentseu {
 			 * @return Vecteur SIMD résultat de NkExpFastVec8
 			 */
 			NKENTSEU_MATH_API_FORCE_INLINE
-			nk_simd_vec8f NkExpFastVec8(nk_simd_vec8f x) noexcept {
-				nk_simd_vec8f result;
+			NkSimdVec8f NkExpFastVec8(NkSimdVec8f x) noexcept {
+				NkSimdVec8f result;
 				for (int i = 0; i < 8; ++i) {
 					result[i] = nkentseu::math::NkExp(x[i]);
 				}
@@ -456,31 +456,31 @@ namespace nkentseu {
  */
 #if NK_SIMD_AVAILABLE && (NK_SIMD_HAS_SSE42 || NK_SIMD_HAS_NEON)
 			NKENTSEU_MATH_API_FORCE_INLINE
-			nk_simd_vec4f NkSinFastVec4(nk_simd_vec4f x) noexcept {
+			NkSimdVec4f NkSinFastVec4(NkSimdVec4f x) noexcept {
 // Réduction à [0, 2π)
 #if NK_SIMD_HAS_SSE42
-				nk_simd_vec4f inv_2pi = _mm_set1_ps(0.159154943f); // 1/(2π)
-				nk_simd_vec4f two_pi = _mm_set1_ps(6.283185307f);
+				NkSimdVec4f invTwoPi = _mm_set1_ps(0.159154943f); // 1/(2π)
+				NkSimdVec4f twoPi = _mm_set1_ps(6.283185307f);
 
 				// Normalisation : t = frac(x / 2π) ∈ [0, 1)
-				nk_simd_vec4f normalized = _mm_mul_ps(x, inv_2pi);
-				nk_simd_vec4f k = _mm_floor_ps(normalized);
-				nk_simd_vec4f t = _mm_sub_ps(normalized, k);
+				NkSimdVec4f normalized = _mm_mul_ps(x, invTwoPi);
+				NkSimdVec4f k = _mm_floor_ps(normalized);
+				NkSimdVec4f t = _mm_sub_ps(normalized, k);
 
 				// Conversion t ∈ [0,1) → index LUT [0, 4096)
-				nk_simd_vec4f lut_scale = _mm_set1_ps(4096.0f);
+				NkSimdVec4f lutScale = _mm_set1_ps(4096.0f);
 				// Placeholder : chargement LUT et interpolation à implémenter
 				// Pour l'instant : fallback à Chebyshev sur t*2π
 
-				nk_simd_vec4f angle = _mm_mul_ps(t, two_pi);
+				NkSimdVec4f angle = _mm_mul_ps(t, twoPi);
 
 				// Approximation Chebyshev degré 7 pour sin(angle)
-				nk_simd_vec4f a2 = _mm_mul_ps(angle, angle);
-				nk_simd_vec4f a3 = _mm_mul_ps(a2, angle);
-				nk_simd_vec4f a5 = _mm_mul_ps(a3, a2);
-				nk_simd_vec4f a7 = _mm_mul_ps(a5, a2);
+				NkSimdVec4f a2 = _mm_mul_ps(angle, angle);
+				NkSimdVec4f a3 = _mm_mul_ps(a2, angle);
+				NkSimdVec4f a5 = _mm_mul_ps(a3, a2);
+				NkSimdVec4f a7 = _mm_mul_ps(a5, a2);
 
-				nk_simd_vec4f result =
+				NkSimdVec4f result =
 					_mm_sub_ps(_mm_add_ps(_mm_sub_ps(_mm_add_ps(angle, _mm_mul_ps(a3, _mm_set1_ps(-0.16666667f))),
 													 _mm_mul_ps(a5, _mm_set1_ps(0.00833333f))),
 										  _mm_mul_ps(a7, _mm_set1_ps(-0.00019841f))),
@@ -489,7 +489,7 @@ namespace nkentseu {
 				return result;
 #elif NK_SIMD_HAS_NEON
 				// Fallback NEON : délégation à sin() scalaire
-				nk_simd_vec4f result;
+				NkSimdVec4f result;
 				for (int i = 0; i < 4; ++i) {
 					result[i] = nkentseu::math::NkSin(x[i]);
 				}
@@ -503,8 +503,8 @@ namespace nkentseu {
 			 * @return Vecteur SIMD résultat de NkSinFastVec4
 			 */
 			NKENTSEU_MATH_API_FORCE_INLINE
-			nk_simd_vec4f NkSinFastVec4(nk_simd_vec4f x) noexcept {
-				nk_simd_vec4f result;
+			NkSimdVec4f NkSinFastVec4(NkSimdVec4f x) noexcept {
+				NkSimdVec4f result;
 				for (int i = 0; i < 4; ++i) {
 					result[i] = nkentseu::math::NkSin(x[i]);
 				}
@@ -522,13 +522,13 @@ namespace nkentseu {
  */
 #if NK_SIMD_AVAILABLE && (NK_SIMD_HAS_SSE42 || NK_SIMD_HAS_NEON)
 			NKENTSEU_MATH_API_FORCE_INLINE
-			nk_simd_vec4f NkCosFastVec4(nk_simd_vec4f x) noexcept {
+			NkSimdVec4f NkCosFastVec4(NkSimdVec4f x) noexcept {
 #if NK_SIMD_HAS_SSE42
-				nk_simd_vec4f pi_2 = _mm_set1_ps(1.570796327f);
-				return NkSinFastVec4(_mm_add_ps(x, pi_2));
+				NkSimdVec4f halfPi = _mm_set1_ps(1.570796327f);
+				return NkSinFastVec4(_mm_add_ps(x, halfPi));
 #elif NK_SIMD_HAS_NEON
-				nk_simd_vec4f pi_2 = vdupq_n_f32(1.570796327f);
-				return NkSinFastVec4(vaddq_f32(x, pi_2));
+				NkSimdVec4f halfPi = vdupq_n_f32(1.570796327f);
+				return NkSinFastVec4(vaddq_f32(x, halfPi));
 #endif
 			}
 #else
@@ -538,8 +538,8 @@ namespace nkentseu {
 			 * @return Vecteur SIMD résultat de NkCosFastVec4
 			 */
 			NKENTSEU_MATH_API_FORCE_INLINE
-			nk_simd_vec4f NkCosFastVec4(nk_simd_vec4f x) noexcept {
-				nk_simd_vec4f result;
+			NkSimdVec4f NkCosFastVec4(NkSimdVec4f x) noexcept {
+				NkSimdVec4f result;
 				for (int i = 0; i < 4; ++i) {
 					result[i] = nkentseu::math::NkCos(x[i]);
 				}
@@ -555,25 +555,25 @@ namespace nkentseu {
  */
 #if NK_SIMD_AVAILABLE && NK_SIMD_HAS_AVX2
 			NKENTSEU_MATH_API_FORCE_INLINE
-			nk_simd_vec8f NkSinFastVec8(nk_simd_vec8f x) noexcept {
+			NkSimdVec8f NkSinFastVec8(NkSimdVec8f x) noexcept {
 				// Réduction à [0, 2π)
-				nk_simd_vec8f inv_2pi = _mm256_set1_ps(0.159154943f);
-				nk_simd_vec8f two_pi = _mm256_set1_ps(6.283185307f);
+				NkSimdVec8f invTwoPi = _mm256_set1_ps(0.159154943f);
+				NkSimdVec8f twoPi = _mm256_set1_ps(6.283185307f);
 
-				nk_simd_vec8f normalized = _mm256_mul_ps(x, inv_2pi);
-				nk_simd_vec8f k = _mm256_floor_ps(normalized);
-				nk_simd_vec8f t = _mm256_sub_ps(normalized, k);
+				NkSimdVec8f normalized = _mm256_mul_ps(x, invTwoPi);
+				NkSimdVec8f k = _mm256_floor_ps(normalized);
+				NkSimdVec8f t = _mm256_sub_ps(normalized, k);
 
 				// Placeholder : interpolation LUT + Chebyshev (à compléter)
-				nk_simd_vec8f angle = _mm256_mul_ps(t, two_pi);
+				NkSimdVec8f angle = _mm256_mul_ps(t, twoPi);
 
 				// Approximation Chebyshev degré 7
-				nk_simd_vec8f a2 = _mm256_mul_ps(angle, angle);
-				nk_simd_vec8f a3 = _mm256_mul_ps(a2, angle);
-				nk_simd_vec8f a5 = _mm256_mul_ps(a3, a2);
-				nk_simd_vec8f a7 = _mm256_mul_ps(a5, a2);
+				NkSimdVec8f a2 = _mm256_mul_ps(angle, angle);
+				NkSimdVec8f a3 = _mm256_mul_ps(a2, angle);
+				NkSimdVec8f a5 = _mm256_mul_ps(a3, a2);
+				NkSimdVec8f a7 = _mm256_mul_ps(a5, a2);
 
-				nk_simd_vec8f result = _mm256_sub_ps(
+				NkSimdVec8f result = _mm256_sub_ps(
 					_mm256_add_ps(_mm256_sub_ps(_mm256_add_ps(angle, _mm256_mul_ps(a3, _mm256_set1_ps(-0.16666667f))),
 												_mm256_mul_ps(a5, _mm256_set1_ps(0.00833333f))),
 								  _mm256_mul_ps(a7, _mm256_set1_ps(-0.00019841f))),
@@ -588,8 +588,8 @@ namespace nkentseu {
 			 * @return Vecteur SIMD résultat de NkSinFastVec8
 			 */
 			NKENTSEU_MATH_API_FORCE_INLINE
-			nk_simd_vec8f NkSinFastVec8(nk_simd_vec8f x) noexcept {
-				nk_simd_vec8f result;
+			NkSimdVec8f NkSinFastVec8(NkSimdVec8f x) noexcept {
+				NkSimdVec8f result;
 				for (int i = 0; i < 8; ++i) {
 					result[i] = nkentseu::math::NkSin(x[i]);
 				}
@@ -604,9 +604,9 @@ namespace nkentseu {
  */
 #if NK_SIMD_AVAILABLE && NK_SIMD_HAS_AVX2
 			NKENTSEU_MATH_API_FORCE_INLINE
-			nk_simd_vec8f NkCosFastVec8(nk_simd_vec8f x) noexcept {
-				nk_simd_vec8f pi_2 = _mm256_set1_ps(1.570796327f);
-				return NkSinFastVec8(_mm256_add_ps(x, pi_2));
+			NkSimdVec8f NkCosFastVec8(NkSimdVec8f x) noexcept {
+				NkSimdVec8f halfPi = _mm256_set1_ps(1.570796327f);
+				return NkSinFastVec8(_mm256_add_ps(x, halfPi));
 			}
 #else
 			/**
@@ -615,8 +615,8 @@ namespace nkentseu {
 			 * @return Vecteur SIMD résultat de NkCosFastVec8
 			 */
 			NKENTSEU_MATH_API_FORCE_INLINE
-			nk_simd_vec8f NkCosFastVec8(nk_simd_vec8f x) noexcept {
-				nk_simd_vec8f result;
+			NkSimdVec8f NkCosFastVec8(NkSimdVec8f x) noexcept {
+				NkSimdVec8f result;
 				for (int i = 0; i < 8; ++i) {
 					result[i] = nkentseu::math::NkCos(x[i]);
 				}
@@ -909,30 +909,30 @@ namespace nkentseu {
  *     for (nk_uint32 i = 0; i + 3 < count; i += 4) {
  *         // Charger les vélocités dans un vecteur SIMD (SoA layout requis)
  *         #if NK_SIMD_HAS_SSE42
- *             nk_simd_vec4f vx = _mm_set_ps(particles[i+3].vx, particles[i+2].vx,
+ *             NkSimdVec4f vx = _mm_set_ps(particles[i+3].vx, particles[i+2].vx,
  *                                           particles[i+1].vx, particles[i].vx);
- *             nk_simd_vec4f vy = _mm_set_ps(particles[i+3].vy, particles[i+2].vy,
+ *             NkSimdVec4f vy = _mm_set_ps(particles[i+3].vy, particles[i+2].vy,
  *                                           particles[i+1].vy, particles[i].vy);
- *             nk_simd_vec4f vz = _mm_set_ps(particles[i+3].vz, particles[i+2].vz,
+ *             NkSimdVec4f vz = _mm_set_ps(particles[i+3].vz, particles[i+2].vz,
  *                                           particles[i+1].vz, particles[i].vz);
  *
  *             // Calcul de la vitesse scalaire : sqrt(vx² + vy² + vz²)
- *             nk_simd_vec4f v2 = _mm_add_ps(
+ *             NkSimdVec4f v2 = _mm_add_ps(
  *                 _mm_add_ps(_mm_mul_ps(vx, vx), _mm_mul_ps(vy, vy)),
  *                 _mm_mul_ps(vz, vz)
  *             );
- *             nk_simd_vec4f speed = NkSqrtVec4(v2);
+ *             NkSimdVec4f speed = NkSqrtVec4(v2);
  *
  *             // Application de la traînée (exemple) : v *= (1 - drag * dt)
- *             nk_simd_vec4f drag = _mm_set1_ps(0.01f);
- *             nk_simd_vec4f factor = _mm_sub_ps(_mm_set1_ps(1.0f),
+ *             NkSimdVec4f drag = _mm_set1_ps(0.01f);
+ *             NkSimdVec4f factor = _mm_sub_ps(_mm_set1_ps(1.0f),
  *                                              _mm_mul_ps(drag, _mm_set1_ps(dt)));
  *             vx = _mm_mul_ps(vx, factor);
  *             vy = _mm_mul_ps(vy, factor);
  *             vz = _mm_mul_ps(vz, factor);
  *
  *             // Mise à jour des positions : pos += v * dt
- *             nk_simd_vec4f dt_vec = _mm_set1_ps(dt);
+ *             NkSimdVec4f dtVec = _mm_set1_ps(dt);
  *             // ... extraire et stocker les résultats ...
  *
  *         #elif NK_SIMD_HAS_NEON

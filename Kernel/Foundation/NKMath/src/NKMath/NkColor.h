@@ -816,13 +816,13 @@ namespace nkentseu {
 				NKENTSEU_MATH_API
 				/**
 				 * @brief Construit une couleur depuis CIE L*a*b* (D65)
-				 * @param L Clarté L* de CIE L*a*b*, dans [0, 100]
+				 * @param lightness Clarté L* de CIE L*a*b*, dans [0, 100]
 				 * @param a Composante a* (axe vert-rouge)
 				 * @param b Composante b* (axe bleu-jaune)
 				 * @param alpha Opacité alpha, dans [0, 1] (défaut : 1.0f)
 				 * @return Couleur NkColorF construite à partir de L*a*b* (D65)
 				 */
-				static NkColorF FromLAB(float32 L, float32 a, float32 b, float32 alpha = 1.0f) noexcept;
+				static NkColorF FromLAB(float32 lightness, float32 a, float32 b, float32 alpha = 1.0f) noexcept;
 
 				NKENTSEU_MATH_API
 				/**
@@ -834,13 +834,13 @@ namespace nkentseu {
 				NKENTSEU_MATH_API
 				/**
 				 * @brief Construit une couleur depuis L*C*h° (LAB en coordonnées cylindriques)
-				 * @param L Clarté L* de CIE L*a*b*, dans [0, 100]
-				 * @param C Chroma (distance à l'axe de clarté)
-				 * @param H Teinte, en degrés
+				 * @param lightness Clarté L* de CIE L*a*b*, dans [0, 100]
+				 * @param chroma Chroma (distance à l'axe de clarté)
+				 * @param hue Teinte, en degrés
 				 * @param a Opacité alpha, dans [0, 1] (défaut : 1.0f)
 				 * @return Couleur NkColorF construite à partir de L*C*h°
 				 */
-				static NkColorF FromLCH(float32 L, float32 C, float32 H, float32 a = 1.0f) noexcept;
+				static NkColorF FromLCH(float32 lightness, float32 chroma, float32 hue, float32 a = 1.0f) noexcept;
 
 				NKENTSEU_MATH_API
 				/**
@@ -854,13 +854,13 @@ namespace nkentseu {
 				NKENTSEU_MATH_API
 				/**
 				 * @brief Construit une couleur depuis OKLab
-				 * @param L Clarté L de OKLab
+				 * @param lightness Clarté L de OKLab
 				 * @param a Composante a de OKLab (axe vert-rouge)
 				 * @param b Composante b de OKLab (axe bleu-jaune)
 				 * @param alpha Opacité alpha, dans [0, 1] (défaut : 1.0f)
 				 * @return La couleur obtenue, par l'opération : construit une couleur depuis OKLab
 				 */
-				static NkColorF FromOKLab(float32 L, float32 a, float32 b, float32 alpha = 1.0f) noexcept;
+				static NkColorF FromOKLab(float32 lightness, float32 a, float32 b, float32 alpha = 1.0f) noexcept;
 
 				NKENTSEU_MATH_API
 				/**
@@ -872,14 +872,14 @@ namespace nkentseu {
 				NKENTSEU_MATH_API
 				/**
 				 * @brief Construit une couleur depuis OKLCh (OKLab en coordonnées cylindriques)
-				 * @param L Clarté L de OKLab
-				 * @param C Chroma (distance à l'axe de clarté)
-				 * @param H Teinte, en degrés
+				 * @param lightness Clarté L de OKLab
+				 * @param chroma Chroma (distance à l'axe de clarté)
+				 * @param hue Teinte, en degrés
 				 * @param a Opacité alpha, dans [0, 1] (défaut : 1.0f)
 				 * @return La couleur obtenue, par l'opération : construit une couleur depuis OKLCh (OKLab en
 				 * coordonnées cylindriques)
 				 */
-				static NkColorF FromOKLch(float32 L, float32 C, float32 H, float32 a = 1.0f) noexcept;
+				static NkColorF FromOKLch(float32 lightness, float32 chroma, float32 hue, float32 a = 1.0f) noexcept;
 
 				NKENTSEU_MATH_API
 				/**

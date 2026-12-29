@@ -136,20 +136,20 @@ namespace nkentseu {
 		 * @return La valeur calculée : l'amplitude au CENTRE d'une source, à l'instant `time`
 		 */
 		NK_FORCE_INLINE float32 NkWaterSourceAmplitude(const NkWaterSource &s, float32 time) noexcept {
-			float32 R = s.radius;
+			float32 radius = s.radius;
 			float32 decay = 1.f;
 			if (!s.persistent) {
 				const float32 age = time - s.birth;
 				if (age < 0.f)
 					return 0.f; // pas encore née : rien, et surtout pas « un peu »
 				if (s.spread != 0.f)
-					R = s.radius + s.spread * age;
+					radius = s.radius + s.spread * age;
 				if (s.damping != 0.f)
 					decay = NkExp(-s.damping * age);
 			}
-			if (R <= 1e-6f)
+			if (radius <= 1e-6f)
 				return 0.f;
-			return -3.f * s.volume * decay / (3.1415926535f * R * R);
+			return -3.f * s.volume * decay / (3.1415926535f * radius * radius);
 		}
 
 		/**
@@ -180,11 +180,11 @@ namespace nkentseu {
 		NK_FORCE_INLINE NkWaterDisturbanceSample NkWaterSourceSample(const NkWaterSource &s, float32 x, float32 z,
 																	 float32 time) noexcept {
 			NkWaterDisturbanceSample o;
-			const float32 R = NkWaterSourceRadius(s, time);
-			if (R <= 1e-6f)
+			const float32 radius = NkWaterSourceRadius(s, time);
+			if (radius <= 1e-6f)
 				return o;
 			const float32 dx = x - s.center.x, dz = z - s.center.y;
-			const float32 invR2 = 1.f / (R * R);
+			const float32 invR2 = 1.f / (radius * radius);
 			const float32 ss = (dx * dx + dz * dz) * invR2;
 			if (ss >= 1.f)
 				return o; // SUPPORT COMPACT : zéro EXACT, et c'est le coeur du négatif capital

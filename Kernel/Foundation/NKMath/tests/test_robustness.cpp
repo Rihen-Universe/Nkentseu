@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// test_robustesse.cpp
+// test_robustness.cpp
 // =============================================================================
 // Description :
 //   Les cas de robustesse de NKMath : chacun a d'abord échoué sur le code d'avant.
@@ -43,24 +43,24 @@ TEST_CASE(NKMathRobustness, A1_LengthInDouble) {
 
 TEST_CASE(NKMathRobustness, A3_TowardsTheOpposite) {
 	// de (0,0,1) vers (sin e, 0, -cos e) : un quaternion UNITAIRE, qui amene bien l'un sur l'autre
-	const NkVec3f de(0.0f, 0.0f, 1.0f);
-	const float32 ecarts[8] = {0.0f, 1.0e-9f, 1.0e-7f, 1.0e-6f, 1.0e-5f, 1.0e-4f, 1.0e-3f, 1.0e-2f};
+	const NkVec3f from(0.0f, 0.0f, 1.0f);
+	const float32 offsets[8] = {0.0f, 1.0e-9f, 1.0e-7f, 1.0e-6f, 1.0e-5f, 1.0e-4f, 1.0e-3f, 1.0e-2f};
 	for (int i = 0; i < 8; ++i) {
-		const NkVec3f vers(NkSin(ecarts[i]), 0.0f, -NkCos(ecarts[i]));
-		const NkQuatf q(de, vers);
-		const float32 norme2 = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
-		ASSERT_NEAR(1.0f, norme2, 1.0e-4f);
-		const NkVec3f r = q * de;
-		ASSERT_NEAR(vers.x, r.x, 1.0e-3f);
-		ASSERT_NEAR(vers.y, r.y, 1.0e-3f);
-		ASSERT_NEAR(vers.z, r.z, 1.0e-3f);
+		const NkVec3f to(NkSin(offsets[i]), 0.0f, -NkCos(offsets[i]));
+		const NkQuatf q(from, to);
+		const float32 normSquared = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
+		ASSERT_NEAR(1.0f, normSquared, 1.0e-4f);
+		const NkVec3f r = q * from;
+		ASSERT_NEAR(to.x, r.x, 1.0e-3f);
+		ASSERT_NEAR(to.y, r.y, 1.0e-3f);
+		ASSERT_NEAR(to.z, r.z, 1.0e-3f);
 	}
 }
 
 TEST_CASE(NKMathRobustness, A4_InverseOfSmallScale) {
-	const float32 echelles[4] = {5.0e-5f, 1.0e-3f, 1.0f, 2.0e4f};
+	const float32 scales[4] = {5.0e-5f, 1.0e-3f, 1.0f, 2.0e4f};
 	for (int i = 0; i < 4; ++i) {
-		const float32 s = echelles[i];
+		const float32 s = scales[i];
 		const NkMat4f m = NkMat4f::Scaling(NkVec3f(s, s, s));
 		const NkMat4f p = m.Inverse() * m;
 		for (int c = 0; c < 4; ++c)
@@ -68,16 +68,16 @@ TEST_CASE(NKMathRobustness, A4_InverseOfSmallScale) {
 				ASSERT_NEAR(c == l ? 1.0f : 0.0f, p.mat[c][l], 1.0e-4f);
 	}
 	// une matrice VRAIMENT singuliere (une colonne nulle) rend toujours l'identite de secours
-	const NkMat4f plate = NkMat4f::Scaling(NkVec3f(1.0f, 0.0f, 1.0f));
-	const NkMat4f secours = plate.Inverse();
-	ASSERT_NEAR(1.0f, secours.mat[1][1], 1.0e-6f);
+	const NkMat4f flat = NkMat4f::Scaling(NkVec3f(1.0f, 0.0f, 1.0f));
+	const NkMat4f fallback = flat.Inverse();
+	ASSERT_NEAR(1.0f, fallback.mat[1][1], 1.0e-6f);
 }
 
 TEST_CASE(NKMathRobustness, A5_AbsoluteValueOfMinusZero) {
-	volatile float32 moinsZero = -0.0f; // volatile : le compilateur ne plie pas la division
-	const float32 inverse = 1.0f / NkFabs(moinsZero);
+	volatile float32 negativeZero = -0.0f; // volatile : le compilateur ne plie pas la division
+	const float32 inverse = 1.0f / NkFabs(negativeZero);
 	ASSERT_TRUE(inverse > 0.0f); // +infini, pas -infini
-	volatile float64 moinsZeroD = -0.0;
-	const float64 inverseD = 1.0 / NkFabs(moinsZeroD);
+	volatile float64 negativeZeroD = -0.0;
+	const float64 inverseD = 1.0 / NkFabs(negativeZeroD);
 	ASSERT_TRUE(inverseD > 0.0);
 }

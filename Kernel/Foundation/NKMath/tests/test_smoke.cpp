@@ -57,11 +57,11 @@ TEST_CASE(NKmathmoke, BitAndIntegerUtilities) {
 }
 
 TEST_CASE(NKmathmoke, DivisionAndInterpolationEdges) {
-	const DivResult64 normal = NkDivI64(10, 3);
+	const NkDivResult64 normal = NkDivI64(10, 3);
 	ASSERT_EQUAL(3, static_cast<int>(normal.quot));
 	ASSERT_EQUAL(1, static_cast<int>(normal.rem));
 
-	const DivResult64 divideByZero = NkDivI64(10, 0);
+	const NkDivResult64 divideByZero = NkDivI64(10, 0);
 	ASSERT_EQUAL(0, static_cast<int>(divideByZero.quot));
 	ASSERT_EQUAL(10, static_cast<int>(divideByZero.rem));
 

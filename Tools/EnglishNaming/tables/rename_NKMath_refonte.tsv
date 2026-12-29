@@ -1,0 +1,95 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKMath : refonte, phase 1 (les noms), 29/12/2026. Appliquée par nk_rename.py --table.
+NKMath	local	NKMathConvexHull2DH1_SquareWithPointsOnSidesTestCase::Run()::aire2	area2	Kernel/Foundation/NKMath	
+NKMath	local	NKMathRobustnessA3_TowardsTheOppositeTestCase::Run()::de	from	Kernel/Foundation/NKMath	
+NKMath	local	NKMathRobustnessA3_TowardsTheOppositeTestCase::Run()::ecarts	offsets	Kernel/Foundation/NKMath	
+NKMath	local	NKMathRobustnessA3_TowardsTheOppositeTestCase::Run()::norme2	normSquared	Kernel/Foundation/NKMath	
+NKMath	local	NKMathRobustnessA3_TowardsTheOppositeTestCase::Run()::vers	to	Kernel/Foundation/NKMath	
+NKMath	local	NKMathRobustnessA4_InverseOfSmallScaleTestCase::Run()::echelles	scales	Kernel/Foundation/NKMath	
+NKMath	local	NKMathRobustnessA4_InverseOfSmallScaleTestCase::Run()::plate	flat	Kernel/Foundation/NKMath	
+NKMath	local	NKMathRobustnessA4_InverseOfSmallScaleTestCase::Run()::secours	fallback	Kernel/Foundation/NKMath	
+NKMath	local	NKMathRobustnessA5_AbsoluteValueOfMinusZeroTestCase::Run()::moinsZero	negativeZero	Kernel/Foundation/NKMath	
+NKMath	local	NKMathRobustnessA5_AbsoluteValueOfMinusZeroTestCase::Run()::moinsZeroD	negativeZeroD	Kernel/Foundation/NKMath	
+NKMath	struct	NKMathSpecialErfcKnownValuesTestCase::Run()::Connu	NkKnownValue	Kernel/Foundation/NKMath	
+NKMath	local	NKMathSpecialErfcKnownValuesTestCase::Run()::connus	knownValues	Kernel/Foundation/NKMath	
+NKMath	local	NKMathSpecialErfcKnownValuesTestCase::Run()::juste	correct	Kernel/Foundation/NKMath	
+NKMath	local	NKMathSpecialErfcKnownValuesTestCase::Run()::justes	correctCount	Kernel/Foundation/NKMath	
+NKMath	local	NKMathSpecialErfcSpeedTestCase::Run()::puitsNk	sinkNk	Kernel/Foundation/NKMath	
+NKMath	local	NKMathSpecialErfcSpeedTestCase::Run()::puitsStd	sinkStd	Kernel/Foundation/NKMath	
+NKMath	parameter	nkentseu::NkEarcutInto()::nb	pointCount	Kernel/Foundation/NKMath	
+NKMath	parameter	nkentseu::detail::NkEarcutNode::NkEarcutNode<T>()::i_	index	Kernel/Foundation/NKMath	
+NKMath	parameter	nkentseu::detail::NkEarcutNode::NkEarcutNode<T>()::x_	px	Kernel/Foundation/NKMath	
+NKMath	parameter	nkentseu::detail::NkEarcutNode::NkEarcutNode<T>()::y_	py	Kernel/Foundation/NKMath	
+NKMath	parameter	nkentseu::math::(anonymous)::LABToXYZ()::A	labA	Kernel/Foundation/NKMath	
+NKMath	parameter	nkentseu::math::(anonymous)::LABToXYZ()::B	labB	Kernel/Foundation/NKMath	
+NKMath	parameter	nkentseu::math::(anonymous)::LABToXYZ()::L	lightness	Kernel/Foundation/NKMath	
+NKMath	parameter	nkentseu::math::(anonymous)::LinearRGBToOKLab()::A	labA	Kernel/Foundation/NKMath	
+NKMath	parameter	nkentseu::math::(anonymous)::LinearRGBToOKLab()::B	labB	Kernel/Foundation/NKMath	
+NKMath	parameter	nkentseu::math::(anonymous)::LinearRGBToOKLab()::L	lightness	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::(anonymous)::LinearRGBToOKLab()::l_	lCbrt	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::(anonymous)::LinearRGBToOKLab()::m_	mCbrt	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::(anonymous)::LinearRGBToOKLab()::s_	sCbrt	Kernel/Foundation/NKMath	
+NKMath	parameter	nkentseu::math::(anonymous)::OKLabToLinearRGB()::A	labA	Kernel/Foundation/NKMath	
+NKMath	parameter	nkentseu::math::(anonymous)::OKLabToLinearRGB()::B	labB	Kernel/Foundation/NKMath	
+NKMath	parameter	nkentseu::math::(anonymous)::OKLabToLinearRGB()::L	lightness	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::(anonymous)::OKLabToLinearRGB()::l_	lCbrt	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::(anonymous)::OKLabToLinearRGB()::m_	mCbrt	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::(anonymous)::OKLabToLinearRGB()::s_	sCbrt	Kernel/Foundation/NKMath	
+NKMath	struct	nkentseu::math::(anonymous)::Table	NkErfcTable	Kernel/Foundation/NKMath	
+NKMath	parameter	nkentseu::math::(anonymous)::XYZToLAB()::A	labA	Kernel/Foundation/NKMath	
+NKMath	parameter	nkentseu::math::(anonymous)::XYZToLAB()::B	labB	Kernel/Foundation/NKMath	
+NKMath	parameter	nkentseu::math::(anonymous)::XYZToLAB()::L	lightness	Kernel/Foundation/NKMath	
+NKMath	typedef	nkentseu::math::DivResult64	NkDivResult64	Kernel/Foundation/NKMath	
+NKMath	struct	nkentseu::math::Ldiv	NkLdiv	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkApplyWetness()::dif	diffuseScale	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkColorF::DeltaE2000()::L1	lightness1	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkColorF::DeltaE2000()::L2	lightness2	Kernel/Foundation/NKMath	
+NKMath	parameter	nkentseu::math::NkColorF::FromLAB()::L	lightness	Kernel/Foundation/NKMath	
+NKMath	parameter	nkentseu::math::NkColorF::FromLCH()::C	chroma	Kernel/Foundation/NKMath	
+NKMath	parameter	nkentseu::math::NkColorF::FromLCH()::H	hue	Kernel/Foundation/NKMath	
+NKMath	parameter	nkentseu::math::NkColorF::FromLCH()::L	lightness	Kernel/Foundation/NKMath	
+NKMath	parameter	nkentseu::math::NkColorF::FromOKLab()::L	lightness	Kernel/Foundation/NKMath	
+NKMath	parameter	nkentseu::math::NkColorF::FromOKLch()::C	chroma	Kernel/Foundation/NKMath	
+NKMath	parameter	nkentseu::math::NkColorF::FromOKLch()::H	hue	Kernel/Foundation/NKMath	
+NKMath	parameter	nkentseu::math::NkColorF::FromOKLch()::L	lightness	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkColorF::LerpLAB()::A	labA	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkColorF::LerpLAB()::B	labB	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkColorF::LerpLAB()::L	lightness	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkColorF::LerpOKLab()::A	labA	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkColorF::LerpOKLab()::B	labB	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkColorF::LerpOKLab()::L	lightness	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkColorF::ToLAB()::A	labA	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkColorF::ToLAB()::B	labB	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkColorF::ToLAB()::L	lightness	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkColorF::ToOKLab()::A	labA	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkColorF::ToOKLab()::B	labB	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkColorF::ToOKLab()::L	lightness	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkProjectedGridBuild()::marge	signedMargin	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkQuatT::NkQuatT<T>()::cosinus	cosine	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkQuatT::NkQuatT<T>()::sinus	sine	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkWaterEval()::A	amp	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkWaterEval()::Ak	ampK	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkWaterEval()::C	cosPhase	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkWaterEval()::Q	qFactor	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkWaterEval()::QAk	qAmpK	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkWaterEval()::S	sinPhase	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkWaterShade()::T	transmittance	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkWaterSourceAmplitude()::R	radius	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::NkWaterSourceSample()::R	radius	Kernel/Foundation/NKMath	
+NKMath	struct	nkentseu::math::libm::(anonymous)::LogfInput	NkLogfInput	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::libm::(anonymous)::TanKernel()::grand	isLarge	Kernel/Foundation/NKMath	
+NKMath	union	nkentseu::math::libm::(anonymous)::Word	NkWord	Kernel/Foundation/NKMath	
+NKMath	union	nkentseu::math::libm::(anonymous)::WordF	NkWordF	Kernel/Foundation/NKMath	
+NKMath	local	nkentseu::math::libm::Log()::R	series	Kernel/Foundation/NKMath	
+NKMath	union	nkentseu::math::libm::detail::Word	NkWord	Kernel/Foundation/NKMath	
+NKMath	struct	nkentseu::math::simd::nk_simd_vec4f	NkSimdVec4f	Kernel/Foundation/NKMath	
+NKMath	struct	nkentseu::math::simd::nk_simd_vec8f	NkSimdVec8f	Kernel/Foundation/NKMath	
+NKMath	token	ln2_inv	ln2Inv	Kernel/Foundation/NKMath/src/NKMath/NkSIMD.h	local snake_case d une branche SIMD non compilée ici
+NKMath	token	n_float	nFloat	Kernel/Foundation/NKMath/src/NKMath/NkSIMD.h	local snake_case d une branche SIMD non compilée ici
+NKMath	token	inv_2pi	invTwoPi	Kernel/Foundation/NKMath/src/NKMath/NkSIMD.h	local snake_case d une branche SIMD non compilée ici
+NKMath	token	lut_scale	lutScale	Kernel/Foundation/NKMath/src/NKMath/NkSIMD.h	local snake_case d une branche SIMD non compilée ici
+NKMath	token	pi_2	halfPi	Kernel/Foundation/NKMath/src/NKMath/NkSIMD.h	local snake_case d une branche SIMD non compilée ici
+NKMath	token	two_pi	twoPi	Kernel/Foundation/NKMath/src/NKMath/NkSIMD.h	local snake_case d une branche SIMD non compilée ici
+NKMath	token	x_y2	xy2	Kernel/Foundation/NKMath/src/NKMath/NkSIMD.h	local snake_case d une branche SIMD non compilée ici
+NKMath	token	dt_vec	dtVec	Kernel/Foundation/NKMath/src/NKMath/NkSIMD.h	local snake_case d une branche SIMD non compilée ici

@@ -689,7 +689,7 @@ namespace nkentseu {
 				return (116.0f * t - 16.0f) / kKappa;
 			}
 
-			void XYZToLAB(float32 x, float32 y, float32 z, float32 &L, float32 &A, float32 &B) noexcept {
+			void XYZToLAB(float32 x, float32 y, float32 z, float32 &lightness, float32 &labA, float32 &labB) noexcept {
 				constexpr float32 kXn = 0.95047f;
 				constexpr float32 kYn = 1.00000f;
 				constexpr float32 kZn = 1.08883f;
@@ -698,19 +698,19 @@ namespace nkentseu {
 				float32 fy = LabForwardF(y / kYn);
 				float32 fz = LabForwardF(z / kZn);
 
-				L = 116.0f * fy - 16.0f;
-				A = 500.0f * (fx - fy);
-				B = 200.0f * (fy - fz);
+				lightness = 116.0f * fy - 16.0f;
+				labA = 500.0f * (fx - fy);
+				labB = 200.0f * (fy - fz);
 			}
 
-			void LABToXYZ(float32 L, float32 A, float32 B, float32 &x, float32 &y, float32 &z) noexcept {
+			void LABToXYZ(float32 lightness, float32 labA, float32 labB, float32 &x, float32 &y, float32 &z) noexcept {
 				constexpr float32 kXn = 0.95047f;
 				constexpr float32 kYn = 1.00000f;
 				constexpr float32 kZn = 1.08883f;
 
-				float32 fy = (L + 16.0f) / 116.0f;
-				float32 fx = fy + A / 500.0f;
-				float32 fz = fy - B / 200.0f;
+				float32 fy = (lightness + 16.0f) / 116.0f;
+				float32 fx = fy + labA / 500.0f;
+				float32 fz = fy - labB / 200.0f;
 
 				x = kXn * LabInverseF(fx);
 				y = kYn * LabInverseF(fy);
@@ -719,28 +719,28 @@ namespace nkentseu {
 
 			// ---- sRGB linéaire <-> OKLab (Björn Ottosson) ----
 
-			void LinearRGBToOKLab(float32 r, float32 g, float32 b, float32 &L, float32 &A, float32 &B) noexcept {
+			void LinearRGBToOKLab(float32 r, float32 g, float32 b, float32 &lightness, float32 &labA, float32 &labB) noexcept {
 				float32 l = 0.4122214708f * r + 0.5363325363f * g + 0.0514459929f * b;
 				float32 m = 0.2119034982f * r + 0.6806995451f * g + 0.1073969566f * b;
 				float32 s = 0.0883024619f * r + 0.2817188376f * g + 0.6299787005f * b;
 
-				float32 l_ = NkCbrt(l);
-				float32 m_ = NkCbrt(m);
-				float32 s_ = NkCbrt(s);
+				float32 lCbrt = NkCbrt(l);
+				float32 mCbrt = NkCbrt(m);
+				float32 sCbrt = NkCbrt(s);
 
-				L = 0.2104542553f * l_ + 0.7936177850f * m_ - 0.0040720468f * s_;
-				A = 1.9779984951f * l_ - 2.4285922050f * m_ + 0.4505937099f * s_;
-				B = 0.0259040371f * l_ + 0.7827717662f * m_ - 0.8086757660f * s_;
+				lightness = 0.2104542553f * lCbrt + 0.7936177850f * mCbrt - 0.0040720468f * sCbrt;
+				labA = 1.9779984951f * lCbrt - 2.4285922050f * mCbrt + 0.4505937099f * sCbrt;
+				labB = 0.0259040371f * lCbrt + 0.7827717662f * mCbrt - 0.8086757660f * sCbrt;
 			}
 
-			void OKLabToLinearRGB(float32 L, float32 A, float32 B, float32 &r, float32 &g, float32 &b) noexcept {
-				float32 l_ = L + 0.3963377774f * A + 0.2158037573f * B;
-				float32 m_ = L - 0.1055613458f * A - 0.0638541728f * B;
-				float32 s_ = L - 0.0894841775f * A - 1.2914855480f * B;
+			void OKLabToLinearRGB(float32 lightness, float32 labA, float32 labB, float32 &r, float32 &g, float32 &b) noexcept {
+				float32 lCbrt = lightness + 0.3963377774f * labA + 0.2158037573f * labB;
+				float32 mCbrt = lightness - 0.1055613458f * labA - 0.0638541728f * labB;
+				float32 sCbrt = lightness - 0.0894841775f * labA - 1.2914855480f * labB;
 
-				float32 l = l_ * l_ * l_;
-				float32 m = m_ * m_ * m_;
-				float32 s = s_ * s_ * s_;
+				float32 l = lCbrt * lCbrt * lCbrt;
+				float32 m = mCbrt * mCbrt * mCbrt;
+				float32 s = sCbrt * sCbrt * sCbrt;
 
 				r = 4.0767416621f * l - 3.3077115913f * m + 0.2309699292f * s;
 				g = -1.2684380046f * l + 2.6097574011f * m - 0.3413193965f * s;
@@ -910,19 +910,19 @@ namespace nkentseu {
 		NkVector4f NkColorF::ToLAB() const noexcept {
 			NkVector4f xyz = ToXYZ();
 
-			float32 L = 0.0f;
-			float32 A = 0.0f;
-			float32 B = 0.0f;
-			XYZToLAB(xyz.r, xyz.g, xyz.b, L, A, B);
+			float32 lightness = 0.0f;
+			float32 labA = 0.0f;
+			float32 labB = 0.0f;
+			XYZToLAB(xyz.r, xyz.g, xyz.b, lightness, labA, labB);
 
-			return {L, A, B, a};
+			return {lightness, labA, labB, a};
 		}
 
-		NkColorF NkColorF::FromLAB(float32 L, float32 a, float32 b, float32 alpha) noexcept {
+		NkColorF NkColorF::FromLAB(float32 lightness, float32 a, float32 b, float32 alpha) noexcept {
 			float32 x = 0.0f;
 			float32 y = 0.0f;
 			float32 z = 0.0f;
-			LABToXYZ(L, a, b, x, y, z);
+			LABToXYZ(lightness, a, b, x, y, z);
 
 			return FromXYZ(x, y, z, alpha);
 		}
@@ -939,12 +939,12 @@ namespace nkentseu {
 			return {lab.r, c, h, a};
 		}
 
-		NkColorF NkColorF::FromLCH(float32 L, float32 C, float32 H, float32 a) noexcept {
-			float32 hr = NkRadiansFromDegrees(H);
-			float32 la = C * NkCos(hr);
-			float32 lb = C * NkSin(hr);
+		NkColorF NkColorF::FromLCH(float32 lightness, float32 chroma, float32 hue, float32 a) noexcept {
+			float32 hr = NkRadiansFromDegrees(hue);
+			float32 la = chroma * NkCos(hr);
+			float32 lb = chroma * NkSin(hr);
 
-			return FromLAB(L, la, lb, a);
+			return FromLAB(lightness, la, lb, a);
 		}
 
 		// ---- OKLab / OKLch ----
@@ -954,19 +954,19 @@ namespace nkentseu {
 			float32 lg = SRGBToLinearChannel(g);
 			float32 lb = SRGBToLinearChannel(b);
 
-			float32 L = 0.0f;
-			float32 A = 0.0f;
-			float32 B = 0.0f;
-			LinearRGBToOKLab(lr, lg, lb, L, A, B);
+			float32 lightness = 0.0f;
+			float32 labA = 0.0f;
+			float32 labB = 0.0f;
+			LinearRGBToOKLab(lr, lg, lb, lightness, labA, labB);
 
-			return {L, A, B, a};
+			return {lightness, labA, labB, a};
 		}
 
-		NkColorF NkColorF::FromOKLab(float32 L, float32 a, float32 b, float32 alpha) noexcept {
+		NkColorF NkColorF::FromOKLab(float32 lightness, float32 a, float32 b, float32 alpha) noexcept {
 			float32 lr = 0.0f;
 			float32 lg = 0.0f;
 			float32 lb = 0.0f;
-			OKLabToLinearRGB(L, a, b, lr, lg, lb);
+			OKLabToLinearRGB(lightness, a, b, lr, lg, lb);
 
 			return {LinearToSRGBChannel(lr), LinearToSRGBChannel(lg), LinearToSRGBChannel(lb), alpha};
 		}
@@ -983,12 +983,12 @@ namespace nkentseu {
 			return {lab.r, c, h, a};
 		}
 
-		NkColorF NkColorF::FromOKLch(float32 L, float32 C, float32 H, float32 a) noexcept {
-			float32 hr = NkRadiansFromDegrees(H);
-			float32 la = C * NkCos(hr);
-			float32 lb = C * NkSin(hr);
+		NkColorF NkColorF::FromOKLch(float32 lightness, float32 chroma, float32 hue, float32 a) noexcept {
+			float32 hr = NkRadiansFromDegrees(hue);
+			float32 la = chroma * NkCos(hr);
+			float32 lb = chroma * NkSin(hr);
 
-			return FromOKLab(L, la, lb, a);
+			return FromOKLab(lightness, la, lb, a);
 		}
 
 		// ---- CMYK (conversion naïve, sans profil ICC) ----
@@ -1139,10 +1139,10 @@ namespace nkentseu {
 			NkVector4f lab1 = ToLAB();
 			NkVector4f lab2 = other.ToLAB();
 
-			float32 L1 = lab1.r;
+			float32 lightness1 = lab1.r;
 			float32 a1 = lab1.g;
 			float32 b1 = lab1.b;
-			float32 L2 = lab2.r;
+			float32 lightness2 = lab2.r;
 			float32 a2 = lab2.g;
 			float32 b2 = lab2.b;
 
@@ -1169,7 +1169,7 @@ namespace nkentseu {
 				h2p += 360.0f;
 			}
 
-			float32 deltaLp = L2 - L1;
+			float32 deltaLp = lightness2 - lightness1;
 			float32 deltaCp = c2p - c1p;
 
 			float32 cp1cp2 = c1p * c2p;
@@ -1185,7 +1185,7 @@ namespace nkentseu {
 			}
 			float32 deltaHp = 2.0f * NkSqrt(cp1cp2) * NkSin(NkRadiansFromDegrees(deltahp) * 0.5f);
 
-			float32 avgLp = (L1 + L2) * 0.5f;
+			float32 avgLp = (lightness1 + lightness2) * 0.5f;
 			float32 avgCp = (c1p + c2p) * 0.5f;
 
 			float32 avghp = 0.0f;
@@ -1242,24 +1242,24 @@ namespace nkentseu {
 			NkVector4f lab0 = from.ToLAB();
 			NkVector4f lab1 = to.ToLAB();
 
-			float32 L = lab0.r + (lab1.r - lab0.r) * t;
-			float32 A = lab0.g + (lab1.g - lab0.g) * t;
-			float32 B = lab0.b + (lab1.b - lab0.b) * t;
+			float32 lightness = lab0.r + (lab1.r - lab0.r) * t;
+			float32 labA = lab0.g + (lab1.g - lab0.g) * t;
+			float32 labB = lab0.b + (lab1.b - lab0.b) * t;
 			float32 alpha = from.a + (to.a - from.a) * t;
 
-			return FromLAB(L, A, B, alpha);
+			return FromLAB(lightness, labA, labB, alpha);
 		}
 
 		NkColorF NkColorF::LerpOKLab(const NkColorF &from, const NkColorF &to, float32 t) noexcept {
 			NkVector4f lab0 = from.ToOKLab();
 			NkVector4f lab1 = to.ToOKLab();
 
-			float32 L = lab0.r + (lab1.r - lab0.r) * t;
-			float32 A = lab0.g + (lab1.g - lab0.g) * t;
-			float32 B = lab0.b + (lab1.b - lab0.b) * t;
+			float32 lightness = lab0.r + (lab1.r - lab0.r) * t;
+			float32 labA = lab0.g + (lab1.g - lab0.g) * t;
+			float32 labB = lab0.b + (lab1.b - lab0.b) * t;
 			float32 alpha = from.a + (to.a - from.a) * t;
 
-			return FromOKLab(L, A, B, alpha);
+			return FromOKLab(lightness, labA, labB, alpha);
 		}
 
 		// ---- Modes de fusion ----

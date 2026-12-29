@@ -721,7 +721,7 @@ namespace nkentseu {
 		 *   Le cas numerator = INT64_MIN, denominator = -1 peut overflow selon la plateforme.
 		 *   Le comportement est alors défini par l'implémentation C de la plateforme.
 		 */
-		DivResult64 NkDivI64(int64 numerator, int64 denominator) noexcept {
+		NkDivResult64 NkDivI64(int64 numerator, int64 denominator) noexcept {
 			if (denominator == 0) {
 				return {0, numerator};
 			}

@@ -82,7 +82,7 @@ namespace nkentseu {
 				NkEarcutNode *prev;
 				NkEarcutNode *next;
 
-				NkEarcutNode(T x_, T y_, std::size_t i_) : x(x_), y(y_), i(i_), prev(nullptr), next(nullptr) {
+				NkEarcutNode(T px, T py, std::size_t index) : x(px), y(py), i(index), prev(nullptr), next(nullptr) {
 				}
 
 				// ⚠️ AJOUT ADDITIF DU 2026-09-01 : sans constructeur par défaut, ce
@@ -323,7 +323,7 @@ namespace nkentseu {
 	 * @brief Triangule un contour SIMPLE (sans trou) SANS ALLOUER : l'appelant
 	 *        fournit ses tampons, le triangulateur n'a ni état ni tas.
 	 * @param points   le contour, `nb` points.
-	 * @param nb       le nombre de points (< 3 → aucun triangle).
+	 * @param pointCount       le nombre de points (< 3 → aucun triangle).
 	 * @param nodes     tampon de travail de l'appelant, au moins `nb` nœuds.
 	 * @param capN     sa capacité.
 	 * @param output   où écrire les indices, au moins `3 * (nb - 2)`.
@@ -336,12 +336,12 @@ namespace nkentseu {
 	 * @note Détail : Docs/reference/fr/NKMath/NkEarcut.md (section « NkEarcutInto »)
 	 */
 	template <typename T = float>
-	inline nkentseu::uint32 NkEarcutInto(const math::NkVec2T<T> *points, nkentseu::uint32 nb,
+	inline nkentseu::uint32 NkEarcutInto(const math::NkVec2T<T> *points, nkentseu::uint32 pointCount,
 										 detail::NkEarcutNode<T> *nodes, nkentseu::uint32 capN,
 										 nkentseu::uint32 *output, nkentseu::uint32 capS) {
-		if (!points || !nodes || !output || nb < 3u)
+		if (!points || !nodes || !output || pointCount < 3u)
 			return 0u;
-		if (capN < nb || capS < (nb - 2u) * 3u)
+		if (capN < pointCount || capS < (pointCount - 2u) * 3u)
 			return 0u; // refus franc — voir @return
 
 		// ── LE SENS, MESURÉ ────────────────────────────────────────────────
@@ -349,8 +349,8 @@ namespace nkentseu {
 		// d'oreilles ci-dessous teste la convexité par `NkEarcutArea(...) < 0`,
 		// donc il attend le sens que produit une aire signée POSITIVE ici.
 		T twiceArea = T(0);
-		for (nkentseu::uint32 i = 0; i < nb; ++i) {
-			const nkentseu::uint32 j = (i + 1u) % nb;
+		for (nkentseu::uint32 i = 0; i < pointCount; ++i) {
+			const nkentseu::uint32 j = (i + 1u) % pointCount;
 			twiceArea += points[i].x * points[j].y - points[j].x * points[i].y;
 		}
 		const bool reverseOrder = (twiceArea < T(0));
@@ -359,13 +359,13 @@ namespace nkentseu {
 		// ⚠️ Les indices écrits restent ceux du tableau `points` D'ORIGINE, même
 		//    quand on le parcourt à l'envers : l'appelant indexe ses propres
 		//    points, il n'a pas à savoir qu'on a retourné quoi que ce soit.
-		for (nkentseu::uint32 k = 0; k < nb; ++k) {
-			const nkentseu::uint32 src = reverseOrder ? (nb - 1u - k) : k;
+		for (nkentseu::uint32 k = 0; k < pointCount; ++k) {
+			const nkentseu::uint32 src = reverseOrder ? (pointCount - 1u - k) : k;
 			nodes[k].x = points[src].x;
 			nodes[k].y = points[src].y;
 			nodes[k].i = (std::size_t)src;
-			nodes[k].prev = &nodes[(k + nb - 1u) % nb];
-			nodes[k].next = &nodes[(k + 1u) % nb];
+			nodes[k].prev = &nodes[(k + pointCount - 1u) % pointCount];
+			nodes[k].next = &nodes[(k + 1u) % pointCount];
 		}
 
 		// ── LE DÉCOUPAGE — LE MÊME QUE L'AUTRE PORTE, MAIS SANS `Delete` ────
@@ -379,7 +379,7 @@ namespace nkentseu {
 		//    un contour qui se croise (deux arêtes qui se traversent) n'a pas de
 		//    triangulation, et la boucle tournerait sans fin. `nb * nb` la
 		//    laisse finir tout contour sain et arrête net les autres.
-		const nkentseu::uint32 maxIterations = nb * nb + 16u;
+		const nkentseu::uint32 maxIterations = pointCount * pointCount + 16u;
 
 		while (ear->prev != ear->next && iterations++ < maxIterations) {
 			if (detail::NkEarcutIsEar(ear)) {

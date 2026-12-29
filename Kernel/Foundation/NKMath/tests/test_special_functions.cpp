@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// test_fonctions_speciales.cpp
+// test_special_functions.cpp
 // =============================================================================
 // Description :
 //   Le banc de NkErf et NkErfc : valeurs connues, comparaison à une référence et vitesse, avec contre-épreuve.
@@ -90,27 +90,27 @@ namespace {
 } // namespace
 
 TEST_CASE(NKMathSpecial, ErfcKnownValues) {
-	struct Connu {
+	struct NkKnownValue {
 			double x, erfc;
 	};
 
 	// erfc(0) = 1 ; erfc(0,5) ; erfc(1) ; erfc(2) ; erfc(3) ; erfc(5) ; erfc(-1) = 2 - erfc(1).
-	const Connu connus[7] = {{0.0, 1.0},
+	const NkKnownValue knownValues[7] = {{0.0, 1.0},
 							 {0.5, 0.4795001221869534},
 							 {1.0, 0.15729920705028513},
 							 {2.0, 0.004677734981047266},
 							 {3.0, 2.209049699858544e-05},
 							 {5.0, 1.5374597944280349e-12},
 							 {-1.0, 1.8427007929497148}};
-	int justes = 0;
-	for (const Connu &c : connus) {
+	int correctCount = 0;
+	for (const NkKnownValue &c : knownValues) {
 		const double v = NkErfc((float64)c.x);
-		const bool juste = math::NkFabs(v - c.erfc) <= 1e-15 * (c.erfc > 1.0 ? c.erfc : 1.0) ||
+		const bool correct = math::NkFabs(v - c.erfc) <= 1e-15 * (c.erfc > 1.0 ? c.erfc : 1.0) ||
 						   math::NkFabs(v - c.erfc) <= 1e-13 * c.erfc;
-		justes += juste ? 1 : 0;
+		correctCount += correct ? 1 : 0;
 		Write("  erfc(%.1f) = %.17g (attendu %.17g)\n", c.x, v, c.erfc);
 	}
-	ASSERT_EQUAL(7, justes);
+	ASSERT_EQUAL(7, correctCount);
 	ASSERT_TRUE(math::NkFabs(NkErf((float64)1.0) - 0.8427007929497149) < 1e-15);
 	ASSERT_TRUE(NkErfc((float64)30.0) == 0.0);
 }
@@ -132,20 +132,20 @@ TEST_CASE(NKMathSpecial, ErfcAgainstStandardLibrary) {
 
 TEST_CASE(NKMathSpecial, ErfcSpeed) {
 	constexpr int kN = 2000000;
-	volatile double puitsNk = 0.0, puitsStd = 0.0;
+	volatile double sinkNk = 0.0, sinkStd = 0.0;
 	const double a0 = Seconds();
 	for (int i = 0; i < kN; ++i) {
-		puitsNk = puitsNk + NkErfc((float64)(-6.0 + 12.0 * (double)i / (double)kN));
+		sinkNk = sinkNk + NkErfc((float64)(-6.0 + 12.0 * (double)i / (double)kN));
 	}
 	const double a1 = Seconds();
 	for (int i = 0; i < kN; ++i) {
-		puitsStd = puitsStd + std::erfc(-6.0 + 12.0 * (double)i / (double)kN);
+		sinkStd = sinkStd + std::erfc(-6.0 + 12.0 * (double)i / (double)kN);
 	}
 	const double a2 = Seconds();
 	const double nsNk = (a1 - a0) * 1e9 / (double)kN;
 	const double nsStd = (a2 - a1) * 1e9 / (double)kN;
 	Write("  vitesse sur [-6 ; 6] : NkErfc %.1f ns par appel, std::erfc %.1f ns (rapport %.2f)\n", nsNk, nsStd,
 		  nsStd > 0.0 ? nsNk / nsStd : 0.0);
-	ASSERT_TRUE(math::NkFabs(puitsNk - puitsStd) < 1e-6 * (double)kN);
+	ASSERT_TRUE(math::NkFabs(sinkNk - sinkStd) < 1e-6 * (double)kN);
 	ASSERT_TRUE(nsNk > 0.0);
 }

@@ -61,19 +61,19 @@ namespace nkentseu {
 			// ── 1. Exactes, EN LIGNE ici : comme les fonctions intégrées du
 			// compilateur (fabs, sqrt), elles ne coûtent pas d'appel. ───────
 			namespace detail {
-				union Word {
+				union NkWord {
 						float64 f;
 						uint64 u;
 				};
 
 				inline uint64 Bits(float64 x) noexcept {
-					Word m;
+					NkWord m;
 					m.f = x;
 					return m.u;
 				}
 
 				inline float64 DeBits(uint64 u) noexcept {
-					Word m;
+					NkWord m;
 					m.u = u;
 					return m.f;
 				}

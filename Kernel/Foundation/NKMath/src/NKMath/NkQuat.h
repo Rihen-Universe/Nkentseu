@@ -893,11 +893,11 @@ namespace nkentseu {
 			// (moins de 2,6 degrés du demi-tour exact), le demi-vecteur perd ses chiffres ;
 			// on prend l'axe from × to RENDU perpendiculaire à from (l'arrondi du produit
 			// vectoriel l'inclinait), et l'angle exact par l'arc tangente.
-			// Banc : tests/test_robustesse.cpp (A3), rouge avant ce changement.
-			const T cosinus = normalizedFrom.Dot(normalizedTo);
-			if (cosinus < T(-1) + T(1.0e-3)) {
+			// Banc : tests/test_robustness.cpp (A3), rouge avant ce changement.
+			const T cosine = normalizedFrom.Dot(normalizedTo);
+			if (cosine < T(-1) + T(1.0e-3)) {
 				NkVec3T<T> crossProduct = normalizedFrom.Cross(normalizedTo);
-				const T sinus = crossProduct.Len(); // sin de l'angle : mesuré avant de redresser l'axe
+				const T sine = crossProduct.Len(); // sin de l'angle : mesuré avant de redresser l'axe
 				NkVec3T<T> axis = crossProduct - normalizedFrom * crossProduct.Dot(normalizedFrom);
 				if (axis.LenSq() < T(1.0e-12)) {
 					// opposés à l'arrondi près : aucun axe ne se mesure, tous conviennent —
@@ -917,7 +917,7 @@ namespace nkentseu {
 				}
 				axis.Normalize();
 				const T halfAngle =
-					static_cast<T>(NkAtan2(static_cast<float64>(sinus), static_cast<float64>(cosinus)) * 0.5);
+					static_cast<T>(NkAtan2(static_cast<float64>(sine), static_cast<float64>(cosine)) * 0.5);
 				vector = axis * static_cast<T>(NkSin(static_cast<float64>(halfAngle)));
 				scalar = static_cast<T>(NkCos(static_cast<float64>(halfAngle)));
 			} else {

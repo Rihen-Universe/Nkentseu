@@ -1288,13 +1288,13 @@ namespace nkentseu {
 		 * @ingroup MathTypes
 		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « Dénominateur »)
 		 */
-		struct Ldiv {
+		struct NkLdiv {
 				int64 quot; ///< Quotient
 				int64 rem;	///< Reste
 		};
 
-		/** @brief Alias pour clarté : DivResult64 = Ldiv */
-		using DivResult64 = Ldiv;
+		/** @brief Alias pour clarté : NkDivResult64 = Ldiv */
+		using NkDivResult64 = NkLdiv;
 
 		/**
 		 * @brief Division entière 64-bit avec quotient et reste
@@ -1305,7 +1305,7 @@ namespace nkentseu {
 		 *   - Comportement défini même pour INT64_MIN / -1 (overflow géré)
 		 *   - Plus sûr que l'opérateur / et % séparés pour éviter double calcul
 		 */
-		NKENTSEU_MATH_API DivResult64 NkDivI64(int64 numerator, int64 denominator) noexcept;
+		NKENTSEU_MATH_API NkDivResult64 NkDivI64(int64 numerator, int64 denominator) noexcept;
 
 		/**
 		 * @brief Alias sémantique pour NkDivI64 (plus clair pour usage modulo)
@@ -1315,7 +1315,7 @@ namespace nkentseu {
 		 * @note Préférer ce nom quand on s'intéresse surtout au reste (modulo)
 		 */
 		NK_FORCE_INLINE
-		DivResult64 NkDivMod64(int64 numerator, int64 denominator) noexcept {
+		NkDivResult64 NkDivMod64(int64 numerator, int64 denominator) noexcept {
 			return NkDivI64(numerator, denominator);
 		}
 

@@ -87,11 +87,11 @@ namespace nkentseu {
 				return NkExp(-z * z) / (kSqrtPi * f);
 			}
 
-			struct Table {
+			struct NkErfcTable {
 					float64 erfc[kLast + 1];
 					float64 gauss[kLast + 1]; ///< e^(-a²)
 
-					Table() noexcept {
+					NkErfcTable() noexcept {
 						for (int32 k = 0; k <= kLast; ++k) {
 							const float64 a = (float64)k / (float64)kPerUnit;
 							erfc[k] = k < kFirst ? 0.0 : (a < 1.0 ? 1.0 - ErfSeries(a) : ErfcFraction(a, 100000));
@@ -100,14 +100,14 @@ namespace nkentseu {
 					}
 			};
 
-			const Table &GetTable() noexcept {
-				static const Table t;
+			const NkErfcTable &GetTable() noexcept {
+				static const NkErfcTable t;
 				return t;
 			}
 
 			/// erfc(x) pour 0,5 <= x < 9 - 1/64, par Taylor autour du point de grille.
 			float64 ErfcGrid(float64 x) noexcept {
-				const Table &t = GetTable();
+				const NkErfcTable &t = GetTable();
 				const int32 k = (int32)(x * (float64)kPerUnit + 0.5);
 				const float64 a = (float64)k / (float64)kPerUnit;
 				const float64 h = x - a;

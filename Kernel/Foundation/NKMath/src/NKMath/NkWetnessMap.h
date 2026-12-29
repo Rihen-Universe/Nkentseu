@@ -183,10 +183,10 @@ namespace nkentseu {
 			const float32 porosity = NkClamp(mat.porosity, 0.f, 1.f);
 			// Lagarde 3b, mot pour mot
 			const float32 factor = 1.f + (0.2f - 1.f) * porosity; // lerp(1, 0.2, porosity)
-			const float32 dif = 1.f + (factor - 1.f) * w;		  // lerp(1, factor, WetLevel)
+			const float32 diffuseScale = 1.f + (factor - 1.f) * w;		  // lerp(1, factor, WetLevel)
 			const float32 t = 1.f + (factor - 1.f) * (0.5f * w);  // lerp(1, factor, 0.5 * WetLevel)
 			NkWetShading o;
-			o.albedo = albedoDry * dif;
+			o.albedo = albedoDry * diffuseScale;
 			o.roughness = NkClamp(roughnessDry * t, 0.f, 1.f);
 			// Pellicule d'eau (ajout assumé, hors Lagarde) : F0 de l'eau par Fresnel, n = 1,33.
 			const float32 nWater = 1.33f;

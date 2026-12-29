@@ -19,7 +19,7 @@
 //
 // Methode : pour |z| < 2, la serie entiere de erf (erf(z) = 2/√π Σ (-1)^n z^(2n+1) / (n! (2n+1))) ; au-dela,
 // la fraction continue erfc(z) = e^(-z²)/√π · 1/(z + (1/2)/(z + 1/(z + (3/2)/(z + ...)))), evaluee par la
-// methode de Lentz (arret a 1e-16 pres). Banc : tests/test_fonctions_speciales.cpp (valeurs connues,
+// methode de Lentz (arret a 1e-16 pres). Banc : tests/test_special_functions.cpp (valeurs connues,
 // comparaison a la bibliotheque standard dans le banc seulement, et vitesse).
 // =============================================================================
 

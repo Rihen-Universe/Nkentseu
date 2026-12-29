@@ -1,0 +1,5 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKMath : noms de fichiers français -> anglais (refonte, phase 1, 29/12/2026), par nk_rename_files.py --table.
+NKMath	Kernel/Foundation/NKMath/tests/test_robustesse.cpp	Kernel/Foundation/NKMath/tests/test_robustness.cpp		Kernel/Foundation/NKMath	
+NKMath	Kernel/Foundation/NKMath/tests/test_fonctions_speciales.cpp	Kernel/Foundation/NKMath/tests/test_special_functions.cpp		Kernel/Foundation/NKMath	

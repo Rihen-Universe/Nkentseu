@@ -700,9 +700,9 @@ namespace nkentseu {
 				// test a détruit la stabilité : rapport 419,79 pour 4,00 attendu, parce
 				// qu'un point changeait de camp d'une image à l'autre et que la boîte
 				// sautait avec lui. Ici la marge signée donne un poids continu.
-				const float32 marge = NkWaterViewMargin(viewProj, p.baseY, p.displacementMax, pts[i].x, pts[i].z);
+				const float32 signedMargin = NkWaterViewMargin(viewProj, p.baseY, p.displacementMax, pts[i].x, pts[i].z);
 				const float32 scale = NkMax(p.pullbackMargin, 1e-4f);
-				float32 t = p.pullbackStray ? (-marge / scale) : 0.f;
+				float32 t = p.pullbackStray ? (-signedMargin / scale) : 0.f;
 				t = NkClamp(t, 0.f, 1.f);
 				g.pullbackT[i] = t;
 				g.strayNdc[i] = (t > 0.5f);

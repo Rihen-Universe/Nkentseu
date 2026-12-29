@@ -37,7 +37,7 @@ namespace nkentseu {
 		//
 		// CORRIGE (A1) : un vecteur `double` passait sa longueur par `NkSqrt(float32)` -- sept
 		// chiffres. `NkVecSqrt` calcule dans le type du vecteur. (Tremblay, « Mathematics
-		// for Game Developers », ch. 19 ; ETUDE_LIVRES/SYNTHESE.md ; banc tests/test_robustesse.cpp.)
+		// for Game Developers », ch. 19 ; ETUDE_LIVRES/SYNTHESE.md ; banc tests/test_robustness.cpp.)
 		//
 		// CONNU, PROUVE, ET PAS ENCORE CORRIGE (A2) : le seuil ci-dessous est ABSOLU, 1e-12 sur
 		// le CARRE de la longueur, soit 1e-6. En dessous, Normalize() ne fait rien et Len() rend
@@ -51,7 +51,7 @@ namespace nkentseu {
 		// (une direction tiree de deux points confondus). CONDITION DE RETRAIT : que ces
 		// appelants portent LEUR seuil (celui de leur probleme) avant de normaliser ; alors ce
 		// seuil-ci devient le plus petit carre dont l'inverse de la racine est fini (1e-30 en
-		// float32, 1e-280 en float64), et le cas A2 rentre dans tests/test_robustesse.cpp.
+		// float32, 1e-280 en float64), et le cas A2 rentre dans tests/test_robustness.cpp.
 		// -------------------------------------------------------------------------
 		/**
 		 * @brief Racine carrée du carré d'une longueur, en float64.

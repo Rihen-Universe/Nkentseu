@@ -84,7 +84,7 @@ namespace nkentseu {
 		// pour une matrice parfaitement inversible -- en silence. On compare maintenant le
 		// determinant au produit des normes de ses colonnes (la borne de Hadamard : il ne
 		// peut pas le depasser). Une matrice de l'ordre de l'unite est jugee comme avant.
-		// Banc : tests/test_robustesse.cpp (A4), rouge avant ce changement.
+		// Banc : tests/test_robustness.cpp (A4), rouge avant ce changement.
 		// -------------------------------------------------------------------------
 		/**
 		 * @brief Vrai si une matrice n x n (`data` rangée par colonnes) est singulière : son déterminant, en valeur

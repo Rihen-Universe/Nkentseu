@@ -37,19 +37,19 @@ namespace nkentseu {
 
 			namespace {
 
-				union Word {
+				union NkWord {
 						float64 f;
 						uint64 u;
 				};
 
 				inline uint64 Bits(float64 x) noexcept {
-					Word m;
+					NkWord m;
 					m.f = x;
 					return m.u;
 				}
 
 				inline float64 DeBits(uint64 u) noexcept {
-					Word m;
+					NkWord m;
 					m.u = u;
 					return m.f;
 				}
@@ -149,9 +149,9 @@ namespace nkentseu {
 
 				float64 TanKernel(float64 x, float64 y, int32 odd) noexcept {
 					const uint32 hx = HighWord(x);
-					const bool grand = (hx & 0x7FFFFFFFu) >= 0x3FE59428u; // |x| >= 0,6744
+					const bool isLarge = (hx & 0x7FFFFFFFu) >= 0x3FE59428u; // |x| >= 0,6744
 					const bool negative = (hx >> 31) != 0;
-					if (grand) {
+					if (isLarge) {
 						if (negative) {
 							x = -x;
 							y = -y;
@@ -166,7 +166,7 @@ namespace nkentseu {
 					float64 s = z * x;
 					r = y + z * (s * (r + v) + y) + s * kT[0];
 					w = x + r;
-					if (grand) {
+					if (isLarge) {
 						s = 1.0 - 2.0 * (float64)odd;
 						v = s - 2.0 * (x + (r - w * w / (w + s)));
 						return negative ? -v : v;
@@ -205,9 +205,9 @@ namespace nkentseu {
 					const uint64 a0 = a & 0xFFFFFFFFull, a1 = a >> 32;
 					const uint64 b0 = b & 0xFFFFFFFFull, b1 = b >> 32;
 					const uint64 p00 = a0 * b0, p01 = a0 * b1, p10 = a1 * b0, p11 = a1 * b1;
-					const uint64 milieu = (p00 >> 32) + (p01 & 0xFFFFFFFFull) + (p10 & 0xFFFFFFFFull);
-					lo = (milieu << 32) | (p00 & 0xFFFFFFFFull);
-					hi = p11 + (p01 >> 32) + (p10 >> 32) + (milieu >> 32);
+					const uint64 middle = (p00 >> 32) + (p01 & 0xFFFFFFFFull) + (p10 & 0xFFFFFFFFull);
+					lo = (middle << 32) | (p00 & 0xFFFFFFFFull);
+					hi = p11 + (p01 >> 32) + (p10 >> 32) + (middle >> 32);
 #endif
 				}
 
@@ -463,19 +463,19 @@ namespace nkentseu {
 				const float64 kPio2f_1 = 1.57079631090164184570e+00;  // 25 premiers bits de pi/2
 				const float64 kPio2f_1t = 1.58932547735281966916e-08; // pi/2 - kPio2f_1
 
-				union WordF {
+				union NkWordF {
 						float32 f;
 						uint32 u;
 				};
 
 				inline uint32 BitsF(float32 x) noexcept {
-					WordF m;
+					NkWordF m;
 					m.f = x;
 					return m.u;
 				}
 
 				inline float32 DeBitsF(uint32 u) noexcept {
-					WordF m;
+					NkWordF m;
 					m.u = u;
 					return m.f;
 				}
@@ -649,9 +649,9 @@ namespace nkentseu {
 				const float64 w = z * z;
 				const float64 t1 = w * (kLg2 + w * (kLg4 + w * kLg6));
 				const float64 t2 = z * (kLg1 + w * (kLg3 + w * (kLg5 + w * kLg7)));
-				const float64 R = t2 + t1;
+				const float64 series = t2 + t1;
 				const float64 dk = (float64)k;
-				return s * (hfsq + R) + dk * kLn2Lo - hfsq + f + dk * kLn2Hi;
+				return s * (hfsq + series) + dk * kLn2Lo - hfsq + f + dk * kLn2Hi;
 			}
 
 			// ── expf et logf : par table, sans division ─────────────────────
@@ -672,11 +672,11 @@ namespace nkentseu {
 
 				// [1, 2) en 16 intervalles : invc = 1/c (c au milieu), logc = -ln(invc)
 				// calculé sur l'invc ARRONDI, si bien que ln(m) = logc + ln(m * invc).
-				struct LogfInput {
+				struct NkLogfInput {
 						float64 invc, logc;
 				};
 
-				const LogfInput kLogf[16] = {
+				const NkLogfInput kLogf[16] = {
 					{0.9696969696969697, 0.03077165866675366}, {0.9142857142857143, 0.08961215868968717},
 					{0.8648648648648649, 0.14518200984449783}, {0.8205128205128205, 0.19782574332991992},
 					{0.7804878048780488, 0.2478361639045812},  {0.7441860465116279, 0.2954642128938359},
@@ -735,7 +735,7 @@ namespace nkentseu {
 									 (1.0 + s2 * ((1.0 / 3.0) + s2 * (0.2 + s2 * ((1.0 / 7.0) + s2 * (1.0 / 9.0))))));
 				}
 				const int32 k = (int32)(u >> 23) - 127 + adjusted;
-				const LogfInput &e = kLogf[(u >> 19) & 15];
+				const NkLogfInput &e = kLogf[(u >> 19) & 15];
 				const float64 m = (float64)DeBitsF((u & 0x007FFFFFu) | 0x3F800000u); // [1, 2)
 				const float64 r = m * e.invc - 1.0;									 // |r| < 1/31
 				const float64 r2 = r * r;

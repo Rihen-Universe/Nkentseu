@@ -89,13 +89,13 @@ TEST_CASE(NKMathConvexHull2D, H1_SquareWithPointsOnSides) {
 	NkConvexHull2D(pts, h);
 	ASSERT_EQUAL(4, static_cast<int>(h.Size()));
 	// aire signee (formule du lacet) positive = anti-horaire, egale a 16
-	float32 aire2 = 0.0f;
+	float32 area2 = 0.0f;
 	for (usize i = 0; i < h.Size(); ++i) {
 		const NkVec2f &p = h[i];
 		const NkVec2f &q = h[(i + 1) % h.Size()];
-		aire2 += p.x * q.y - q.x * p.y;
+		area2 += p.x * q.y - q.x * p.y;
 	}
-	ASSERT_NEAR(32.0f, aire2, 0.001f);
+	ASSERT_NEAR(32.0f, area2, 0.001f);
 }
 
 TEST_CASE(NKMathConvexHull2D, H2_EdgeCases) {
