@@ -1,8 +1,12 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
 // -----------------------------------------------------------------------------
 // @File    NkGraphDocument.inl
 // @Brief   Aplatissement des sous-graphes et serialisation du document.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 
@@ -85,6 +89,7 @@ namespace nkentseu {
 						NkString typeName;
 						NkSocketDir dirOnInstance;
 				};
+
 				NkVector<Expected> expected;
 
 				// L'interface du groupe = les sockets de ses noeuds frontiere. On
@@ -143,8 +148,8 @@ namespace nkentseu {
 				for (uint32 s = 0; s < (uint32)inst.sockets.Size(); ++s) {
 					bool found = false;
 					for (uint32 i = 0; i < (uint32)expected.Size() && !found; ++i)
-						if (expected[i].dirOnInstance == inst.sockets[s].dir
-							&& GraphStrEqS(expected[i].name, inst.sockets[s].name))
+						if (expected[i].dirOnInstance == inst.sockets[s].dir &&
+							GraphStrEqS(expected[i].name, inst.sockets[s].name))
 							found = true;
 					if (!found) {
 						detail = NkString("socket en trop sur l'instance : ");

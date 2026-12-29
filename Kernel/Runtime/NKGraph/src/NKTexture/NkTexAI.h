@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKGRAPH_NKTEXAI_H__
+#define __NKENTSEU_NKGRAPH_NKTEXAI_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexAI.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -38,6 +43,7 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		enum class NkTexAIRole : uint8 { NK_TexAIRole_System = 0, NK_TexAIRole_User, NK_TexAIRole_Assistant };
+
 		/**
 		 * @struct NkTexAIMessage
 		 * @brief Un message envoye au modele de langage : son role et son texte.
@@ -84,9 +90,10 @@ namespace nkentseu {
 		bool NkTexAIKnownWord(const char *word, const char *sentence = nullptr);
 		/**
 		 * @fn NkTexAICompose
-		 * @brief Le modele dont un mot cle a plusieurs mots (« ciel_etoile ») se lit dans la phrase ; avec `word`, un mot cle qui
-		 * le contient. Sert quand aucun mot seul ne suffit : « ciel » et « nuit » sont d'abord des bleus.
-		 * @param sentence La demande, normalisee avant la recherche ; « ciel etoilee » et « ciels etoiles » se lisent aussi.
+		 * @brief Le modele dont un mot cle a plusieurs mots (« ciel_etoile ») se lit dans la phrase ; avec `word`, un
+		 * mot cle qui le contient. Sert quand aucun mot seul ne suffit : « ciel » et « nuit » sont d'abord des bleus.
+		 * @param sentence La demande, normalisee avant la recherche ; « ciel etoilee » et « ciels etoiles » se lisent
+		 * aussi.
 		 * @param word nullptr pour tout mot cle compose ; sinon, seuls comptent les mots cles dont une partie
 		 *        de plus de deux lettres est le debut de `word` (« etoile » pour « etoilee »).
 		 * @return Le premier modele de la bibliotheque qui convient, ou nullptr.
@@ -104,7 +111,8 @@ namespace nkentseu {
 		 * @param prose Recoit, a la suite de ce qu'elle contient deja, les phrases qui ne sont pas des commandes.
 		 * @return Le nombre de commandes dans `lines`.
 		 */
-		uint32 NkTexAIParseAnswer(const NkTexDocument &doc, const char *answer, NkVector<NkString> &lines, NkString &prose);
+		uint32 NkTexAIParseAnswer(const NkTexDocument &doc, const char *answer, NkVector<NkString> &lines,
+								  NkString &prose);
 
 		/**
 		 * @fn NkTexAIDescribe
@@ -120,7 +128,8 @@ namespace nkentseu {
 		 *        qu'au-dela de huit noeuds vivants.
 		 * @param count Vrai : les noeuds non detailles sont seulement comptes ; faux : ils sont nommes.
 		 */
-		void NkTexAIDescribe(const NkTexDocument &doc, NkString &out, const char *request = nullptr, bool count = false);
+		void NkTexAIDescribe(const NkTexDocument &doc, NkString &out, const char *request = nullptr,
+							 bool count = false);
 
 		/**
 		 * @fn NkTexAISuggestions
@@ -134,12 +143,14 @@ namespace nkentseu {
 		 *        et non dans le titre du document).
 		 * @param approach Si non nul, mis a vrai quand une couleur n'est connue qu'a moitie, faux sinon.
 		 */
-		void NkTexAISuggestions(const NkTexDocument &doc, const char *request, NkVector<NkString> &out, bool create = false, bool *approach = nullptr);
+		void NkTexAISuggestions(const NkTexDocument &doc, const char *request, NkVector<NkString> &out,
+								bool create = false, bool *approach = nullptr);
 
 		// ── LES MOTS (NkTexAIWords.cpp) ───────────────────────────────────────────
 		/**
 		 * @fn NkTexAIReadSentence
-		 * @brief La phrase normalisee, fautes d'une lettre corrigees, anglais traduit : « une moquete » -> « une moquette ».
+		 * @brief La phrase normalisee, fautes d'une lettre corrigees, anglais traduit : « une moquete » -> « une
+		 * moquette ».
 		 * @param sentence La phrase brute de l'utilisateur.
 		 * @return La phrase relue, prete pour les autres fonctions de lecture.
 		 */
@@ -148,7 +159,8 @@ namespace nkentseu {
 		 * @fn NkTexAIEmptyWord
 		 * @brief Un mot qui ne dit rien de l'image (« fais », « une », « truc »).
 		 * @param word Le mot normalise.
-		 * @return true si le mot a moins de trois lettres, est dans la liste des mots vides, ou n'est fait que de chiffres.
+		 * @return true si le mot a moins de trois lettres, est dans la liste des mots vides, ou n'est fait que de
+		 * chiffres.
 		 */
 		bool NkTexAIEmptyWord(const char *word);
 		/**
@@ -206,13 +218,17 @@ namespace nkentseu {
 
 				/**
 				 * @fn Begin
-				 * @brief Ouvre une session : copie le document, oublie la session d'avant, et prepare le premier message.
+				 * @brief Ouvre une session : copie le document, oublie la session d'avant, et prepare le premier
+				 * message.
 				 * @param doc Le document de l'utilisateur ; il est copie (son historique compris) et ne bouge pas.
 				 * @param request La demande de l'utilisateur, en texte libre (nullptr vaut une demande vide).
-				 * @param mode NK_TexAIMode_Create, NK_TexAIMode_Modify ou NK_TexAIMode_Auto : creer si la phrase le dit (« cree », « genere »...) ou si le
-				 *        document est vierge, modifier sinon. Creer sur un document non vierge le videra a Apply.
+				 * @param mode NK_TexAIMode_Create, NK_TexAIMode_Modify ou NK_TexAIMode_Auto : creer si la phrase le dit
+				 * (« cree », « genere »...) ou si le document est vierge, modifier sinon. Creer sur un document non
+				 * vierge le videra a Apply.
 				 */
-				void Begin(const NkTexDocument &doc, const char *request, NkTexAIMode mode = NkTexAIMode::NK_TexAIMode_Auto);
+				void Begin(const NkTexDocument &doc, const char *request,
+						   NkTexAIMode mode = NkTexAIMode::NK_TexAIMode_Auto);
+
 				/**
 				 * @fn Messages
 				 * @brief Ce qu'il faut envoyer au modele, dans l'ordre.
@@ -221,13 +237,14 @@ namespace nkentseu {
 				const NkVector<NkTexAIMessage> &Messages() const {
 					return mMessages;
 				}
+
 				/**
 				 * @fn Receive
 				 * @brief Lit une reponse du modele, joue ses commandes sur la copie, et prepare la relance si
 				 * des refus ou des defauts restent.
 				 * @param answer Le texte brut rendu par le modele (nullptr vaut une reponse vide).
-				 * @return NK_TexAIState_Still si un nouveau message attend dans Messages ; sinon NK_TexAIState_Finished si au moins une
-				 *         commande est acceptee, NK_TexAIState_Failure si aucune.
+				 * @return NK_TexAIState_Still si un nouveau message attend dans Messages ; sinon NK_TexAIState_Finished
+				 * si au moins une commande est acceptee, NK_TexAIState_Failure si aucune.
 				 */
 				NkTexAIState Receive(const char *answer);
 				/**
@@ -235,8 +252,8 @@ namespace nkentseu {
 				 * @brief Joue les commandes acceptees sur le document, en UN lot. `render` : ce qui a ete
 				 * fait, pour l'utilisateur. Faux : rien n'a ete pose.
 				 * @param doc Le document de l'utilisateur ; « annuler » et « retablir » de tete s'y jouent hors du lot.
-				 * @param render Recoit (apres avoir ete vide) une ligne par commande jouee, « REFUSE » devant les refus,
-				 *        puis ce qui reste a corriger.
+				 * @param render Recoit (apres avoir ete vide) une ligne par commande jouee, « REFUSE » devant les
+				 * refus, puis ce qui reste a corriger.
 				 * @return true si au moins une commande a ete acceptee par le document ; false si aucune.
 				 */
 				bool Apply(NkTexDocument &doc, NkString &render) const;
@@ -249,6 +266,7 @@ namespace nkentseu {
 				NkTexAIMode Mode() const {
 					return mMode;
 				}
+
 				/**
 				 * @fn Commands
 				 * @brief Les commandes acceptees sur la copie, dans l'ordre.
@@ -257,6 +275,7 @@ namespace nkentseu {
 				const NkVector<NkString> &Commands() const {
 					return mDone;
 				}
+
 				/**
 				 * @fn Issues
 				 * @brief Ce qui reste a corriger apres la derniere reponse.
@@ -265,6 +284,7 @@ namespace nkentseu {
 				const NkString &Issues() const {
 					return mIssues;
 				}
+
 				/**
 				 * @fn Prose
 				 * @brief Les phrases du modele qui ne sont pas des commandes.
@@ -273,6 +293,7 @@ namespace nkentseu {
 				const NkString &Prose() const {
 					return mProse;
 				}
+
 				/**
 				 * @fn AnswerCount
 				 * @brief Le nombre de reponses du modele recues depuis Begin.
@@ -281,13 +302,16 @@ namespace nkentseu {
 				uint32 AnswerCount() const {
 					return mAnswers;
 				}
+
 				/**
 				 * @fn Proposals
 				 * @brief Les propositions de la demande, telles qu'un modele pourrait les rendre (le modele de
 				 * la bibliotheque compris) : la REFERENCE « sans modele », et le recours quand il echoue.
-				 * @param out Recoit (apres avoir ete vide) une commande par ligne, « modele ... » en tete s'il y a lieu.
+				 * @param out Recoit (apres avoir ete vide) une commande par ligne, « modele ... » en tete s'il y a
+				 * lieu.
 				 */
 				void Proposals(NkString &out) const;
+
 				/**
 				 * @fn Message
 				 * @brief Ce qu'on dit a l'utilisateur, en francais : fait, pas fait, impossible, question.
@@ -296,6 +320,7 @@ namespace nkentseu {
 				const NkString &Message() const {
 					return mMessage;
 				}
+
 				/**
 				 * @fn Impossible
 				 * @brief Une part de la demande n'est pas une image (une odeur, un son...) : c'est dit dans Message.
@@ -304,6 +329,7 @@ namespace nkentseu {
 				bool Impossible() const {
 					return mImpossible;
 				}
+
 				/**
 				 * @fn AsksQuestion
 				 * @brief L'IA demande une precision (dans Message).
@@ -336,12 +362,12 @@ namespace nkentseu {
 				NkString mRequest, mIssues, mProse, mMessage;
 				const NkTexPreset *mBase = nullptr; ///< creer : le modele de la bibliotheque le plus proche
 				bool mImpossible = false, mQuery = false;
-				bool mApproach = false;	  ///< la couleur proposee n'est qu'approchee
-				bool mFallback = false;	  ///< le modele n'a rien donne d'utile : les propositions ont ete jouees
-				uint32 mAdded = 0;	  ///< propositions que le modele avait oubliees
-				NkTexDocument mStart;	  ///< la copie d'avant, pour rejouer dans l'ordre
-				NkString mSaid;			  ///< ce que l'IA dit d'elle-meme : impossible, ou sa question
-				NkString mSentence;		  ///< la demande, lue par NkTexAIReadSentence
+				bool mApproach = false; ///< la couleur proposee n'est qu'approchee
+				bool mFallback = false; ///< le modele n'a rien donne d'utile : les propositions ont ete jouees
+				uint32 mAdded = 0;		///< propositions que le modele avait oubliees
+				NkTexDocument mStart;	///< la copie d'avant, pour rejouer dans l'ordre
+				NkString mSaid;			///< ce que l'IA dit d'elle-meme : impossible, ou sa question
+				NkString mSentence;		///< la demande, lue par NkTexAIReadSentence
 				NkTexAIMode mMode = NkTexAIMode::NK_TexAIMode_Modify;
 				uint32 mAnswers = 0;
 				bool mErase = false; ///< creer par-dessus un document : le vider d'abord
@@ -363,3 +389,5 @@ namespace nkentseu {
 
 	} // namespace textures
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKGRAPH_NKTEXAI_H__

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexPresets.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -15,7 +17,8 @@ namespace nkentseu {
 
 		namespace {
 			const NkTexPreset kModels[] = {
-				{"bois", "Lames de bois", "parquet|planche|plancher|lame|chene|acajou|iroko|noyer|bardage|menuiserie|wood",
+				{"bois", "Lames de bois",
+				 "parquet|planche|plancher|lame|chene|acajou|iroko|noyer|bardage|menuiserie|wood",
 				 "titre \"Lames de bois\"\n"
 				 "tuile 1\n"
 				 "ajouter bruit veines echelle_x=9 echelle_y=2 octaves=3 graine=101\n"
@@ -24,7 +27,8 @@ namespace nkentseu {
 				 "ajouter bruit pores echelle_x=420 echelle_y=14 octaves=1 graine=103\n"
 				 "ajouter seuil pores_nets bas=0.62 haut=0.9\n"
 				 "ajouter melange fil opacite=0.6\n"
-				 "ajouter briques lames colonnes=5 rangees=1 sens=vertical decalage=0.37 decalage_alea=0.2 joint=0.0035 adouci=0.003 graine=89\n"
+				 "ajouter briques lames colonnes=5 rangees=1 sens=vertical decalage=0.37 decalage_alea=0.2 "
+				 "joint=0.0035 adouci=0.003 graine=89\n"
 				 "ajouter deformation fil_de_lame force=0.5 angle=63\n"
 				 "ajouter deformation pores_de_lame force=0.5 angle=63\n"
 				 "ajouter rampe couleur_bois arrets=\"0.1 #64401f; 0.4 #81552f; 0.7 #9a6c42; 1 #b0834f\"\n"
@@ -65,7 +69,8 @@ namespace nkentseu {
 				 "ajouter transformer en_livre repeter=12 repeter_y=1 miroir=livre\n"
 				 "ajouter bruit fibres echelle_x=600 echelle_y=6 octaves=2 graine=241\n"
 				 "ajouter melange fil opacite=0.35\n"
-				 "ajouter briques feuilles colonnes=6 rangees=1 sens=vertical decalage=0 joint=0 adouci=0.0005 graine=251\n"
+				 "ajouter briques feuilles colonnes=6 rangees=1 sens=vertical decalage=0 joint=0 adouci=0.0005 "
+				 "graine=251\n"
 				 "ajouter niveaux nuance sortie_bas=0.86\n"
 				 "ajouter rampe couleur_bois arrets=\"0 #5e3a22; 0.5 #8c6240; 1 #b58a60\"\n"
 				 "ajouter melange teinte mode=multiplier\n"
@@ -183,8 +188,10 @@ namespace nkentseu {
 				 "titre \"Feuillage\"\n"
 				 "tuile 1\n"
 				 "ajouter forme feuille genre=feuille taille=0.95 creux=0.55\n"
-				 "ajouter repartition dessous colonnes=11 rangees=11 taille=1.7 taille_alea=0.25 empiler=hasard graine=127\n"
-				 "ajouter repartition dessus colonnes=8 rangees=8 taille=1.9 taille_alea=0.25 presence=0.8 empiler=hasard graine=131\n"
+				 "ajouter repartition dessous colonnes=11 rangees=11 taille=1.7 taille_alea=0.25 empiler=hasard "
+				 "graine=127\n"
+				 "ajouter repartition dessus colonnes=8 rangees=8 taille=1.9 taille_alea=0.25 presence=0.8 "
+				 "empiler=hasard graine=131\n"
 				 "ajouter seuil la_ou_dessus bas=0.01 haut=0.05\n"
 				 "ajouter niveaux loin sortie_haut=0.45\n"
 				 "ajouter niveaux pres sortie_bas=0.45\n"
@@ -216,8 +223,10 @@ namespace nkentseu {
 				 "titre \"Herbe\"\n"
 				 "tuile 1\n"
 				 "ajouter forme brin genre=brin taille=1 creux=0.75\n"
-				 "ajouter repartition dessous colonnes=34 rangees=34 taille=3 taille_alea=0.4 rotation_alea=70 empiler=hasard graine=149\n"
-				 "ajouter repartition dessus colonnes=26 rangees=26 taille=3 taille_alea=0.4 rotation_alea=45 presence=0.7 empiler=hasard graine=151\n"
+				 "ajouter repartition dessous colonnes=34 rangees=34 taille=3 taille_alea=0.4 rotation_alea=70 "
+				 "empiler=hasard graine=149\n"
+				 "ajouter repartition dessus colonnes=26 rangees=26 taille=3 taille_alea=0.4 rotation_alea=45 "
+				 "presence=0.7 empiler=hasard graine=151\n"
 				 "ajouter seuil la_ou_dessus bas=0.02 haut=0.1\n"
 				 "ajouter niveaux loin sortie_haut=0.5\n"
 				 "ajouter niveaux pres sortie_bas=0.4\n"
@@ -368,7 +377,8 @@ namespace nkentseu {
 				 "relier lustre -> sortie.hauteur\n"
 				 "relier creux -> sortie.occlusion\n"
 				 "regler sortie rugosite=0.95 relief=0.5\n"},
-				{"indigo", "Indigo des collines (motif Rihen)", "motif_indigo|reserve|teinture|batik|motif_africain|motif_camerounais",
+				{"indigo", "Indigo des collines (motif Rihen)",
+				 "motif_indigo|reserve|teinture|batik|motif_africain|motif_camerounais",
 				 "titre \"Indigo des collines (motif Rihen)\"\n"
 				 "tuile 0.6\n"
 				 "ajouter onde pente_x repeter_x=2 profil=triangle\n"
@@ -377,7 +387,8 @@ namespace nkentseu {
 				 "ajouter onde etages repeter_x=0 ondulation=5 profil=triangle\n"
 				 "ajouter seuil traits bas=0.62 haut=0.7\n"
 				 "ajouter forme point genre=disque taille=0.82 douceur=0.5\n"
-				 "ajouter repartition points colonnes=60 rangees=60 taille=1 taille_alea=0.12 rotation_alea=0 desordre=0.12 graine=311\n"
+				 "ajouter repartition points colonnes=60 rangees=60 taille=1 taille_alea=0.12 rotation_alea=0 "
+				 "desordre=0.12 graine=311\n"
 				 "ajouter math traits_points operation=multiplier\n"
 				 "ajouter forme soleil_seul genre=etoile cotes=12 taille=0.5 creux=0.45 douceur=0.08\n"
 				 "ajouter transformer soleils repeter=2 decaler_x=0.5 decaler_y=0.5\n"
@@ -454,10 +465,12 @@ namespace nkentseu {
 				 "titre \"Perles de fête (motif Rihen)\"\n"
 				 "tuile 0.2\n"
 				 "ajouter forme perle genre=disque taille=0.98 douceur=0.25\n"
-				 "ajouter repartition rangs colonnes=48 rangees=48 taille=1 taille_alea=0.06 rotation_alea=0 desordre=0.05 graine=347\n"
+				 "ajouter repartition rangs colonnes=48 rangees=48 taille=1 taille_alea=0.06 rotation_alea=0 "
+				 "desordre=0.05 graine=347\n"
 				 "ajouter onde zigzag repeter_x=4 profil=triangle\n"
 				 "ajouter onde bandes repeter_x=0 repeter_y=2 ondulation=0.5 profil=scie\n"
-				 "ajouter rampe quatre_tons arrets=\"0 #16264f; 0.3 #b3261e; 0.48 #e0a526; 0.6 #b3261e; 0.7 #f0e9da; 0.78 #1d1712\" lissage=palier\n"
+				 "ajouter rampe quatre_tons arrets=\"0 #16264f; 0.3 #b3261e; 0.48 #e0a526; 0.6 #b3261e; 0.7 #f0e9da; "
+				 "0.78 #1d1712\" lissage=palier\n"
 				 "ajouter forme fleur_seule genre=etoile cotes=8 taille=0.5 creux=0.55 douceur=0.01\n"
 				 "ajouter transformer fleurs repeter=4 decaler_y=0.04\n"
 				 "ajouter melange dessin_couleur dessus=#f0e9da opacite=0\n"
@@ -564,7 +577,8 @@ namespace nkentseu {
 				 "relier calage_relief -> sortie.hauteur\n"
 				 "relier calage_ombre -> sortie.occlusion\n"
 				 "regler sortie rugosite=0.85 relief=45\n"},
-				{"craquele", "Terre craquelée", "desert|argile|boue|glaise|aride|secheresse|craquelure|craquelee|craquelees|cracked|clay|mud",
+				{"craquele", "Terre craquelée",
+				 "desert|argile|boue|glaise|aride|secheresse|craquelure|craquelee|craquelees|cracked|clay|mud",
 				 "titre \"Terre craquelée\"\n"
 				 "tuile 1.5\n"
 				 "ajouter cellules plaques echelle_x=5 echelle_y=5 desordre=0.95 graine=353\n"
@@ -703,7 +717,8 @@ namespace nkentseu {
 				 "ajouter niveaux rond noir=0.03 blanc=0.42 gamma=2\n"
 				 "ajouter seuil caillou bas=0.02 haut=0.09\n"
 				 "ajouter math nuance operation=moyenne\n"
-				 "ajouter rampe couleur_cailloux arrets=\"0.15 #6f6a63; 0.35 #968d80; 0.55 #b3a793; 0.7 #8c8f92; 0.9 #cbc3b4\"\n"
+				 "ajouter rampe couleur_cailloux arrets=\"0.15 #6f6a63; 0.35 #968d80; 0.55 #b3a793; 0.7 #8c8f92; 0.9 "
+				 "#cbc3b4\"\n"
 				 "ajouter melange avec_fond fond=#2f2a25\n"
 				 "ajouter melange ombree mode=multiplier\n"
 				 "ajouter niveaux ombre sortie_bas=0.35\n"
@@ -787,7 +802,8 @@ namespace nkentseu {
 				 "ajouter math petits operation=multiplier\n"
 				 "ajouter bruit ciment echelle_x=60 echelle_y=60 octaves=4 graine=503\n"
 				 "ajouter rampe couleur_fond arrets=\"0.2 #d9d3c8; 0.8 #ebe6dd\"\n"
-				 "ajouter rampe couleur_eclats arrets=\"0 #8f4f38; 0.55 #c9a27c; 0.68 #5c6a66; 0.82 #a79d90; 0.92 #343637\" lissage=palier\n"
+				 "ajouter rampe couleur_eclats arrets=\"0 #8f4f38; 0.55 #c9a27c; 0.68 #5c6a66; 0.82 #a79d90; 0.92 "
+				 "#343637\" lissage=palier\n"
 				 "ajouter melange avec_miettes\n"
 				 "ajouter melange avec_eclats\n"
 				 "ajouter rampe couleur_miettes arrets=\"0 #77695b; 0.75 #3f4443; 0.88 #b98a68\" lissage=palier\n"
@@ -1016,13 +1032,17 @@ namespace nkentseu {
 				 "relier couleur_eau -> sortie.couleur\n"
 				 "relier surface -> sortie.hauteur\n"
 				 "regler sortie rugosite=0.07 relief=30\n"},
-				{"ciel_etoile", "Ciel étoilé", "ciel_de_nuit|ciel_nocturne|ciel_etoile|voie_lactee|nuit_etoilee|galaxie|cosmos|constellation|starry|galaxy",
+				{"ciel_etoile", "Ciel étoilé",
+				 "ciel_de_nuit|ciel_nocturne|ciel_etoile|voie_lactee|nuit_etoilee|galaxie|cosmos|constellation|starry|"
+				 "galaxy",
 				 "titre \"Ciel étoilé\"\n"
 				 "tuile 2\n"
 				 "ajouter bruit voie echelle_x=3 echelle_y=3 octaves=6 graine=691\n"
 				 "ajouter forme etoile genre=disque taille=0.9 douceur=0.8\n"
-				 "ajouter repartition petites colonnes=40 rangees=40 taille=0.17 taille_alea=0.6 presence=0.4 desordre=1 graine=701\n"
-				 "ajouter repartition grandes colonnes=11 rangees=11 taille=0.1 taille_alea=0.5 presence=0.45 desordre=1 graine=709\n"
+				 "ajouter repartition petites colonnes=40 rangees=40 taille=0.17 taille_alea=0.6 presence=0.4 "
+				 "desordre=1 graine=701\n"
+				 "ajouter repartition grandes colonnes=11 rangees=11 taille=0.1 taille_alea=0.5 presence=0.45 "
+				 "desordre=1 graine=709\n"
 				 "ajouter niveaux loin sortie_haut=0.6\n"
 				 "ajouter math etoiles operation=maximum\n"
 				 "ajouter rampe couleur_ciel arrets=\"0.25 #060a18; 0.55 #0c1530; 0.85 #1d2a50\"\n"
@@ -1038,7 +1058,8 @@ namespace nkentseu {
 				 "relier avec_etoiles -> sortie.couleur\n"
 				 "relier voie -> sortie.hauteur\n"
 				 "regler sortie rugosite=0.9 relief=0\n"},
-				{"tole_ondulee", "Tôle ondulée", "tole|toles|ondule|ondulee|ondules|ondulees|bac_acier|corrugated|hangar",
+				{"tole_ondulee", "Tôle ondulée",
+				 "tole|toles|ondule|ondulee|ondules|ondulees|bac_acier|corrugated|hangar",
 				 "titre \"Tôle ondulée\"\n"
 				 "tuile 1\n"
 				 "ajouter onde ondes repeter_x=13\n"
@@ -1084,7 +1105,8 @@ namespace nkentseu {
 				 "titre \"Écailles\"\n"
 				 "tuile 0.2\n"
 				 "ajouter forme losange genre=losange taille=1 douceur=1\n"
-				 "ajouter repartition rang_a colonnes=13 rangees=20 taille=1 taille_alea=0 rotation_alea=0 desordre=0 graine=751\n"
+				 "ajouter repartition rang_a colonnes=13 rangees=20 taille=1 taille_alea=0 rotation_alea=0 desordre=0 "
+				 "graine=751\n"
 				 "ajouter transformer rang_b decaler_x=0.0384615 decaler_y=0.025\n"
 				 "ajouter transformer nuance_b decaler_x=0.0384615 decaler_y=0.025\n"
 				 "ajouter math ecaille operation=maximum\n"
@@ -1125,7 +1147,8 @@ namespace nkentseu {
 				 "relier rugosite -> sortie.rugosite\n"
 				 "relier bombe -> sortie.occlusion\n"
 				 "regler sortie relief=1.6\n"},
-				{"parchemin", "Parchemin", "papyrus|velin|parchment|grimoire|vieux_papier|papier_ancien|carte_au_tresor",
+				{"parchemin", "Parchemin",
+				 "papyrus|velin|parchment|grimoire|vieux_papier|papier_ancien|carte_au_tresor",
 				 "titre \"Parchemin\"\n"
 				 "tuile 0.4\n"
 				 "ajouter bruit peau echelle_x=11 echelle_y=13 octaves=6 graine=769\n"
@@ -1165,9 +1188,11 @@ namespace nkentseu {
 		uint32 NkTexPresetCount() {
 			return kCount;
 		}
+
 		const NkTexPreset &NkTexPresetAt(uint32 i) {
 			return kModels[i < kCount ? i : 0];
 		}
+
 		const NkTexPreset *NkTexFindPreset(const char *key) {
 			const NkString c = NkTexNormalize(key);
 			for (uint32 i = 0; i < kCount; ++i) {

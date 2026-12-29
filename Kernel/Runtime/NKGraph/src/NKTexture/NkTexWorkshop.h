@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKGRAPH_NKTEXWORKSHOP_H__
+#define __NKENTSEU_NKGRAPH_NKTEXWORKSHOP_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexWorkshop.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -72,10 +77,10 @@ namespace nkentseu {
 			public:
 				NkTexDocument doc;
 				graph::NkNodeGraph canvas; ///< CE QUE LE CANEVAS EDITE : une copie, jamais le document
-				bool open = false;	  ///< faux : l'accueil (choisir un modele ou ecrire une phrase)
-				NkString path;		  ///< le fichier de la matiere ; vide : jamais enregistree
-				NkString message;		  ///< la derniere chose a dire a l'utilisateur
-				bool refusal = false;		  ///< le message dit un refus
+				bool open = false;		   ///< faux : l'accueil (choisir un modele ou ecrire une phrase)
+				NkString path;			   ///< le fichier de la matiere ; vide : jamais enregistree
+				NkString message;		   ///< la derniere chose a dire a l'utilisateur
+				bool refusal = false;	   ///< le message dit un refus
 
 				// ── Commencer ────────────────────────────────────────────────────
 				/**
@@ -119,9 +124,11 @@ namespace nkentseu {
 				void Grab();
 				/**
 				 * @fn Release
-				 * @brief Fin du geste continu commence par Grab : le cran d'annulation se ferme. Sans geste en cours, rien.
+				 * @brief Fin du geste continu commence par Grab : le cran d'annulation se ferme. Sans geste en cours,
+				 * rien.
 				 */
 				void Release();
+
 				/**
 				 * @fn IsInGesture
 				 * @brief Un geste continu est-il en cours ?
@@ -130,6 +137,7 @@ namespace nkentseu {
 				bool IsInGesture() const {
 					return mGesture;
 				}
+
 				/**
 				 * @fn Adjust
 				 * @brief Change un reglage d'un noeud, par la commande « regler » ; une valeur qui contient une espace
@@ -171,7 +179,8 @@ namespace nkentseu {
 				// ── Les couleurs de la matiere (sous ses couches) ────────────────
 				/**
 				 * @fn Colors
-				 * @brief Les couleurs de la matiere, sous ses couches : celle du noeud uniforme, ou les arrets de la rampe.
+				 * @brief Les couleurs de la matiere, sous ses couches : celle du noeud uniforme, ou les arrets de la
+				 * rampe.
 				 * @param out Les couleurs, lineaires ; videe avant d'etre remplie.
 				 * @return Le nombre de couleurs ; 0 si la matiere n'a pas de noeud de couleur.
 				 */
@@ -208,6 +217,7 @@ namespace nkentseu {
 				 * @return true si l'export a reussi ; le message dit ce qui a ete ecrit, ou l'erreur.
 				 */
 				bool ExportToFolder(const char *folder, int32 size);
+
 				/**
 				 * @fn NeedsSave
 				 * @brief La matiere ouverte a-t-elle change depuis le fichier (ou depuis son ouverture) ?
@@ -225,6 +235,7 @@ namespace nkentseu {
 				 * @param sentence La demande de l'utilisateur ; a l'accueil la session cree, sinon elle choisit seule.
 				 */
 				void Ask(const char *sentence);
+
 				/**
 				 * @fn Session
 				 * @brief La session avec le modele de langage, pour l'hote.
@@ -233,6 +244,7 @@ namespace nkentseu {
 				const NkTexAISession &Session() const {
 					return mAI;
 				}
+
 				/**
 				 * @fn IsWaiting
 				 * @brief Une demande attend-elle encore une reponse ?
@@ -241,6 +253,7 @@ namespace nkentseu {
 				bool IsWaiting() const {
 					return mWait;
 				}
+
 				/**
 				 * @fn ReceiveAnswer
 				 * @brief Rend a la session la reponse du modele ; a la fin, la copie est posee sur la matiere.
@@ -251,10 +264,11 @@ namespace nkentseu {
 				/**
 				 * @fn SolveWithoutModel
 				 * @brief Ce que l'atelier sait faire seul de la phrase (couleurs, matieres, usure...).
-				 * @return true si les propositions de la phrase ont ete posees sans refus ; false si aucune demande n'attend,
-				 *         ou si rien n'a pu etre pose.
+				 * @return true si les propositions de la phrase ont ete posees sans refus ; false si aucune demande
+				 * n'attend, ou si rien n'a pu etre pose.
 				 */
 				bool SolveWithoutModel();
+
 				/**
 				 * @fn Abandon
 				 * @brief Abandonne la demande en cours, sans rien poser.
@@ -273,7 +287,6 @@ namespace nkentseu {
 				bool Say(bool ok, const NkString &text);
 
 			private:
-
 				NkTexAISession mAI;
 				NkString mSentence;
 				bool mWait = false, mGesture = false;
@@ -292,12 +305,14 @@ namespace nkentseu {
 
 		/**
 		 * @struct NkTexView
-		 * @brief Ce que l'apercu a plat montre : la matiere, une de ses cartes, ou l'image d'un noeud (l'oeil d'un element).
+		 * @brief Ce que l'apercu a plat montre : la matiere, une de ses cartes, ou l'image d'un noeud (l'oeil d'un
+		 * element).
 		 * @ingroup NKTexture
 		 */
 		struct NkTexView {
 				int32 map = -1; ///< un canal (NkTexChannel) ; -1 : la matiere
 				graph::NkNodeId node = graph::NK_NODE_INVALID;
+
 				/**
 				 * @fn operator==
 				 * @brief Deux vues sont egales quand elles montrent la meme carte du meme noeud.
@@ -311,8 +326,9 @@ namespace nkentseu {
 
 		/**
 		 * @fn NkTexKindExample
-		 * @brief UN TYPE DE NOEUD MONTRE PAR LUI-MEME (NkTexExamples.cpp) : le noeud, dans un petit graphe ou il fait ce qu'il sait
-		 * faire. Un type sans exemple ecrit en recoit un selon ses prises : un catalogue qui grandit n'a pas de case vide.
+		 * @brief UN TYPE DE NOEUD MONTRE PAR LUI-MEME (NkTexExamples.cpp) : le noeud, dans un petit graphe ou il fait
+		 * ce qu'il sait faire. Un type sans exemple ecrit en recoit un selon ses prises : un catalogue qui grandit n'a
+		 * pas de case vide.
 		 * @param n Le type de noeud a montrer.
 		 * @param d Le document ou l'exemple est construit ; il est vide d'abord.
 		 * @param node Recoit le noeud a regarder (« vue », ou la sortie pour le type « sortie »).
@@ -327,12 +343,12 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		struct NkTexRenderResult {
-				uint32 version = 0;	 ///< celle du document
+				uint32 version = 0; ///< celle du document
 				bool sketch = true; ///< le premier jet, petit ; le rendu fin suit
-				NkTexView view;		 ///< ce que `flat` et `repeat` montrent
+				NkTexView view;		///< ce que `flat` et `repeat` montrent
 				NkTexPixels flat, repeat, object;
 				NkVector<NkTexThumbnail> thumbnails; ///< avec l'esquisse seulement
-				NkTexPixels maps[NK_TEX_CHANNELS]; ///< avec l'esquisse : couleur, rugosite, metal, hauteur, occlusion
+				NkTexPixels maps[NK_TEX_CHANNELS];	 ///< avec l'esquisse : couleur, rugosite, metal, hauteur, occlusion
 				NkString error;
 				float32 ms = 0.f;
 		};
@@ -353,6 +369,7 @@ namespace nkentseu {
 				~NkTexRenderWorker() {
 					Stop();
 				}
+
 				/**
 				 * @fn Request
 				 * @brief La matiere a montrer ; la derniere demandee l'emporte. Rien si sa version est deja faite.
@@ -381,7 +398,8 @@ namespace nkentseu {
 				void LibraryThumbnails(int32 side);
 				/**
 				 * @fn ReceivePreset
-				 * @brief La vignette suivante de la bibliotheque, dans l'ordre des modeles ; la fabrique ne la garde pas.
+				 * @brief La vignette suivante de la bibliotheque, dans l'ordre des modeles ; la fabrique ne la garde
+				 * pas.
 				 * @param index Recoit le rang du modele.
 				 * @param out Recoit la vignette.
 				 * @return true si une vignette neuve etait prete ; false sinon.
@@ -389,18 +407,21 @@ namespace nkentseu {
 				bool ReceivePreset(uint32 &index, NkTexPixels &out);
 				/**
 				 * @fn CatalogThumbnails
-				 * @brief Une vignette par type de noeud du catalogue, dans son ordre (vide : il ne peut pas se montrer seul).
+				 * @brief Une vignette par type de noeud du catalogue, dans son ordre (vide : il ne peut pas se montrer
+				 * seul).
 				 * @param side Le cote des vignettes en pixels ; seul le premier appel compte.
 				 */
 				void CatalogThumbnails(int32 side);
 				/**
 				 * @fn ReceiveKind
-				 * @brief La vignette suivante du catalogue des types de noeud, dans son ordre ; la fabrique ne la garde pas.
+				 * @brief La vignette suivante du catalogue des types de noeud, dans son ordre ; la fabrique ne la garde
+				 * pas.
 				 * @param index Recoit le rang du type de noeud.
 				 * @param out Recoit la vignette (vide si le type ne peut pas se montrer seul).
 				 * @return true si une vignette neuve etait prete ; false sinon.
 				 */
 				bool ReceiveKind(uint32 &index, NkTexPixels &out);
+
 				/**
 				 * @fn Busy
 				 * @brief Le fil a-t-il une demande en cours ?
@@ -409,6 +430,7 @@ namespace nkentseu {
 				bool Busy() const {
 					return mBusy;
 				}
+
 				/**
 				 * @fn Stop
 				 * @brief Arrete le fil de calcul et l'attend ; le destructeur l'appelle. Sans fil lance, rien.
@@ -427,7 +449,7 @@ namespace nkentseu {
 
 				graph::NkNodeGraph mGraph; ///< sous le verrou
 				float32 mTile = 1.f;
-				uint32 mWanted = 0;			 ///< la version demandee
+				uint32 mWanted = 0; ///< la version demandee
 				NkTexView mView;
 				uint32 mTurn = 0, mTaken = 0; ///< une demande de plus, et la derniere commencee
 				NkVector<NkTexRenderResult> mReady;
@@ -451,3 +473,5 @@ namespace nkentseu {
 
 	} // namespace textures
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKGRAPH_NKTEXWORKSHOP_H__

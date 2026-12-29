@@ -1,9 +1,13 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
 // -----------------------------------------------------------------------------
 // @File    NkNodeGraph.inl
 // @Brief   Implantation du coeur de graphe. Incluse par NkNodeGraph.h — le module
 //          reste EN-TETE PUR tant qu'aucun consommateur ne le lie.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 
@@ -127,6 +131,7 @@ namespace nkentseu {
 				}
 				return h;
 			}
+
 			// ⚠️ « LES DEUX NE CORRESPONDENT PAS » NE SUFFIT PAS. Un refus qui ne
 			// dit pas QUOI force a ouvrir deux fichiers et a les comparer a la
 			// main -- et sur une enumeration de trente entrees, personne ne le
@@ -137,8 +142,8 @@ namespace nkentseu {
 			// On s'arrete au PREMIER ecart plutot que de tout lister : au-dela,
 			// les differences suivantes sont souvent des consequences du
 			// decalage, et une liste de vingt lignes se lit moins bien qu'une.
-			inline NkString DescribeDivergence(const NkVector<NkTypeMember> &a, NkTypeKind ka,
-											 const NkTypeMember *b, uint32 count, NkTypeKind kb) {
+			inline NkString DescribeDivergence(const NkVector<NkTypeMember> &a, NkTypeKind ka, const NkTypeMember *b,
+											   uint32 count, NkTypeKind kb) {
 				NkString q;
 				if (ka != kb) {
 					q.Append("le genre differe : ");
@@ -281,7 +286,7 @@ namespace nkentseu {
 				return rejected(NkString("type composite sans nom"));
 			if (kind == NkTypeKind::NK_TypeKind_Leaf)
 				return rejected(NkString("un type composite ne peut pas etre declare « feuille » : une feuille "
-									   "n'a pas de membres, et son nom EST sa definition"));
+										 "n'a pas de membres, et son nom EST sa definition"));
 
 			const uint64 emp = detail::FingerprintOfStructure(kind, members, count);
 			const NkTypeId existing = FindType(name);
@@ -842,8 +847,7 @@ namespace nkentseu {
 			return true;
 		}
 
-		inline const NkGraphValue *NkNodeGraph::SocketDefault(NkNodeId id, const char *socket,
-															  NkSocketDir dir) const {
+		inline const NkGraphValue *NkNodeGraph::SocketDefault(NkNodeId id, const char *socket, NkSocketDir dir) const {
 			const NkNode *n = Find(id);
 			if (!n)
 				return nullptr;
@@ -1007,7 +1011,8 @@ namespace nkentseu {
 				}
 				if (sa.family == NkSocketFamily::NK_SocketFamily_Exec) {
 					for (uint32 k = i + 1; k < (uint32)mLinks.Size(); ++k)
-						if (mLinks[k].alive && mLinks[k].fromNode == l.fromNode && mLinks[k].fromSocket == l.fromSocket) {
+						if (mLinks[k].alive && mLinks[k].fromNode == l.fromNode &&
+							mLinks[k].fromSocket == l.fromSocket) {
 							add(NkGraphIssue::NK_GraphIssue_Exec_Output_Duplicate, l.fromNode, mLinks[k].id, sa.name);
 							break;
 						}

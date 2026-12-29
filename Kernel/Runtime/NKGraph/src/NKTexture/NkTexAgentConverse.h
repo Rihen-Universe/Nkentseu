@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKGRAPH_NKTEXAGENTCONVERSE_H__
+#define __NKENTSEU_NKGRAPH_NKTEXAGENTCONVERSE_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexAgentConverse.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -20,7 +25,8 @@ namespace nkentseu {
 
 		/**
 		 * @fn NkTexSmallModel
-		 * @brief Dit si un modele est petit (moins de 5 milliards de parametres) : il se perd dans vingt outils, on lui en donne moins.
+		 * @brief Dit si un modele est petit (moins de 5 milliards de parametres) : il se perd dans vingt outils, on lui
+		 * en donne moins.
 		 * @param parameters La taille annoncee par le service, par exemple « 3.8B » ou « 500M ».
 		 * @return Vrai pour moins de 5 B, ou une taille en M ; faux si le service ne dit pas sa taille.
 		 * @ingroup NKTexture
@@ -43,9 +49,9 @@ namespace nkentseu {
 		 */
 		class NkTexAgentThread {
 			public:
-				NkTexAgent agent; ///< l'assistant lui-meme (la boucle de messages et d'outils)
+				NkTexAgent agent;					   ///< l'assistant lui-meme (la boucle de messages et d'outils)
 				converse::NkProviderSettings settings; ///< le fournisseur et le modele choisis
-				NkString key;		   ///< en memoire seulement
+				NkString key;						   ///< en memoire seulement
 				int32 toolsModel = -1; ///< ce que le service dit du modele : 1 il appelle des outils, 0 non, -1 inconnu
 				int32 windowMax = 16384; ///< la plus grande fenetre qu'on demande a Ollama : elle coute de la memoire
 
@@ -55,6 +61,7 @@ namespace nkentseu {
 				 */
 				explicit NkTexAgentThread(NkTexWorkshop &a) : agent(a) {
 				}
+
 				/**
 				 * @fn Busy
 				 * @brief Dit si une demande est en cours.
@@ -63,6 +70,7 @@ namespace nkentseu {
 				bool Busy() const {
 					return agent.State() != NkTexAgentState::NK_TexAgentState_Rest;
 				}
+
 				/**
 				 * @fn Ask
 				 * @brief Lance une demande ; une requete en cours est annulee.
@@ -75,6 +83,7 @@ namespace nkentseu {
 						mText = false;
 					agent.Ask(sentence);
 				}
+
 				/**
 				 * @fn Stop
 				 * @brief Arrete la demande en cours : la requete est coupee au paquet suivant, sans attendre.
@@ -83,6 +92,7 @@ namespace nkentseu {
 					mSend.Cancel(); // coupe la requete au paquet suivant, sans attendre
 					agent.Stop();
 				}
+
 				/**
 				 * @fn Advance
 				 * @brief Fait avancer la demande ; a appeler a chaque image, ne bloque jamais.
@@ -124,6 +134,7 @@ namespace nkentseu {
 					agent.Receive(r.text, calls);
 					return true;
 				}
+
 				/**
 				 * @fn TextInProgress
 				 * @brief Ce que le modele est en train d'ecrire, sans ses blocs d'outils.
@@ -132,6 +143,7 @@ namespace nkentseu {
 				NkString TextInProgress() {
 					return mSend.InProgress() ? converse::NkAITextWithoutTools(mSend.TextInProgress()) : NkString();
 				}
+
 				/**
 				 * @fn Native
 				 * @brief Dit comment partent les outils.
@@ -141,9 +153,10 @@ namespace nkentseu {
 					return mNative;
 				}
 
-				converse::NkAIDiagnosis diagnostic = converse::NkAIDiagnosis::NK_AIDiagnosis_OK; ///< pourquoi la derniere demande a echoue
-				uint64 tokensInput = 0, tokensOutput = 0; ///< les jetons comptes par le service, cumules
-				float64 seconds = 0.0; ///< passees a attendre le modele
+				converse::NkAIDiagnosis diagnostic =
+					converse::NkAIDiagnosis::NK_AIDiagnosis_OK; ///< pourquoi la derniere demande a echoue
+				uint64 tokensInput = 0, tokensOutput = 0;		///< les jetons comptes par le service, cumules
+				float64 seconds = 0.0;							///< passees a attendre le modele
 
 				/**
 				 * @fn Query
@@ -168,7 +181,12 @@ namespace nkentseu {
 					agent.Messages(m);
 					for (usize i = 0; i < m.Size(); ++i) {
 						converse::NkAIMessage c;
-						c.role = m[i].role == NkTexAgentRole::NK_TexAgentRole_System ? converse::NkAIRole::NK_AIRole_System : m[i].role == NkTexAgentRole::NK_TexAgentRole_Assistant ? converse::NkAIRole::NK_AIRole_Assistant : m[i].role == NkTexAgentRole::NK_TexAgentRole_Tool ? converse::NkAIRole::NK_AIRole_Tool : converse::NkAIRole::NK_AIRole_User;
+						c.role =
+							m[i].role == NkTexAgentRole::NK_TexAgentRole_System ? converse::NkAIRole::NK_AIRole_System
+							: m[i].role == NkTexAgentRole::NK_TexAgentRole_Assistant
+								? converse::NkAIRole::NK_AIRole_Assistant
+							: m[i].role == NkTexAgentRole::NK_TexAgentRole_Tool ? converse::NkAIRole::NK_AIRole_Tool
+																				: converse::NkAIRole::NK_AIRole_User;
 						c.text = m[i].text;
 						if (i == 0 && !mNative)
 							converse::NkAITextToolsInstruction(q.tools, c.text);
@@ -193,16 +211,19 @@ namespace nkentseu {
 					Query(q);
 					converse::NkProviderSettings r = settings;
 					if (r.kind == converse::NkProviderKind::NK_ProviderKind_Ollama && r.context > 0) {
-						// la fenetre suit l'invite : trop courte, Ollama jette le DEBUT, donc la consigne (mesure d'Unkeny, 06/12)
+						// la fenetre suit l'invite : trop courte, Ollama jette le DEBUT, donc la consigne (mesure
+						// d'Unkeny, 06/12)
 						usize n = 0;
 						for (usize i = 0; i < q.messages.Size(); ++i)
 							n += q.messages[i].text.Length() + 64u + q.messages[i].images.Size() * 3000u;
 						for (usize i = 0; mNative && i < q.tools.Size(); ++i)
-							n += q.tools[i].name.Length() + q.tools[i].description.Length() + q.tools[i].schema.Length();
+							n +=
+								q.tools[i].name.Length() + q.tools[i].description.Length() + q.tools[i].schema.Length();
 						const int32 need = (int32)(n / 3u) + 1536;
 						while (r.context < need && r.context < windowMax)
 							r.context += 4096;
-						r.maxOutput = r.maxOutput > 0 && r.maxOutput < 1536 ? r.maxOutput : 1536; // un modele qui boucle s'arrete la
+						r.maxOutput = r.maxOutput > 0 && r.maxOutput < 1536 ? r.maxOutput
+																			: 1536; // un modele qui boucle s'arrete la
 					}
 					NkString pq;
 					if (!mSend.Launch(r, key, q, pq))
@@ -217,3 +238,5 @@ namespace nkentseu {
 
 	} // namespace textures
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKGRAPH_NKTEXAGENTCONVERSE_H__

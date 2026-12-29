@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexReliefNodes.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -39,14 +41,16 @@ namespace nkentseu {
 					p[0] = q / (sum * sum);
 				});
 			}
-		} // namespace texcalcul
+		} // namespace texcompute
+
 		using namespace texcompute;
 
 		namespace {
 			using G = NkTexCategory;
 			constexpr float32 kTurn = 2.f * kPi;
 
-			/// De combien un point depasse ses voisins, a `r` et a la moitie de `r` : positif sur une arete, negatif dans un creux.
+			/// De combien un point depasse ses voisins, a `r` et a la moitie de `r` : positif sur une arete, negatif
+			/// dans un creux.
 			float32 Bosse(const View &e, float32 u, float32 v, float32 r) {
 				float32 s = 0.f;
 				for (int32 k = 0; k < 16; ++k) {
@@ -55,6 +59,7 @@ namespace nkentseu {
 				}
 				return e.ReadGray(0, u, v) - s / 16.f;
 			}
+
 			/// La pente en un point, par tuile parcourue (mesuree sur un 256e de tuile : la meme a toutes les tailles).
 			inline void Slope2(const View &e, float32 u, float32 v, float32 &gx, float32 &gy) {
 				constexpr float32 h = 1.f / 256.f;
@@ -78,11 +83,13 @@ namespace nkentseu {
 				ForEachPixelGray(e, o, [&](float32 u, float32 v, float32 *s) {
 					const float32 h = e.ReadGray(0, u, v);
 					float32 closed = 0.f;
-					for (int32 k = 0; k < 12; ++k) { // dans chaque direction, l'horizon le plus haut cache une part du ciel
+					for (int32 k = 0; k < 12;
+						 ++k) { // dans chaque direction, l'horizon le plus haut cache une part du ciel
 						const float32 t = kTurn * ((float32)k + 0.5f) / 12.f, c = math::NkCos(t), z = math::NkSin(t);
 						float32 pente = 0.f;
 						for (int32 i = 1; i <= 8; ++i) {
-							const float32 d = r * (float32)(i * i) / 64.f, q = (e.ReadGray(0, u + d * c, v + d * z) - h) * top / d;
+							const float32 d = r * (float32)(i * i) / 64.f,
+										  q = (e.ReadGray(0, u + d * c, v + d * z) - h) * top / d;
 							pente = q > pente ? q : pente;
 						}
 						closed += pente / math::NkSqrt(1.f + pente * pente) / 12.f;
@@ -98,7 +105,9 @@ namespace nkentseu {
 				const uint32 g = e.Seed(4);
 				ForEachPixelGray(e, o, [&](float32 u, float32 v, float32 *s) {
 					const float32 c = Clamp(5.f * Bosse(e, u, v, large), 0.f, 1.f);
-					const float32 b = Clamp(0.5f + 0.9f * (0.6f * GradientNoise(u, v, N, N, g) + 0.4f * GradientNoise(u, v, 3 * N, 3 * N, g + 101u)), 0.f, 1.f);
+					const float32 b = Clamp(0.5f + 0.9f * (0.6f * GradientNoise(u, v, N, N, g) +
+														   0.4f * GradientNoise(u, v, 3 * N, 3 * N, g + 101u)),
+											0.f, 1.f);
 					s[0] = SmoothStep(1.f - part - 0.12f, 1.f - part + 0.12f, c * Blend(1.f, 1.6f * b, rough));
 				});
 				return true;
@@ -110,14 +119,17 @@ namespace nkentseu {
 					float32 x, y;
 					Slope2(e, u, v, x, y);
 					s[0] = Clamp(f * math::NkSqrt(x * x + y * y), 0.f, 1.f);
-					s[1] = x == 0.f && y == 0.f ? 0.f : Frac(math::NkAtan2(-y, -x) / kTurn + 1.f); // vers ou l'eau coule : 0 a droite, 0.25 en bas
+					s[1] = x == 0.f && y == 0.f ? 0.f
+												: Frac(math::NkAtan2(-y, -x) / kTurn +
+													   1.f); // vers ou l'eau coule : 0 a droite, 0.25 en bas
 				});
 				return true;
 			}
 
 			bool Shading(const View &e, float32, NkTexImage *o, NkString &) {
 				const float32 a = e.r[0] * kPi / 180.f, z = e.r[1] * kPi / 180.f, top = e.r[2];
-				const float32 lx = math::NkCos(z) * math::NkCos(a), ly = -math::NkCos(z) * math::NkSin(a), lz = math::NkSin(z);
+				const float32 lx = math::NkCos(z) * math::NkCos(a), ly = -math::NkCos(z) * math::NkSin(a),
+							  lz = math::NkSin(z);
 				ForEachPixelGray(e, o, [&](float32 u, float32 v, float32 *s) {
 					float32 x, y;
 					Slope2(e, u, v, x, y);
@@ -135,7 +147,10 @@ namespace nkentseu {
 				Distances(e, 0, e.r[1], true, large, d);
 				ForEachPixel(o[0], e.size, 1, [&](int32 x, int32 y, float32, float32, float32 *p) {
 					const float32 t = Clamp(d.Gray(x, y) / large, 0.f, 1.f);
-					p[0] = profile == 1 ? math::NkSqrt(1.f - (1.f - t) * (1.f - t)) : profile == 2 ? t * t : profile == 3 ? SmoothStep(0.f, 1.f, t) : t;
+					p[0] = profile == 1	  ? math::NkSqrt(1.f - (1.f - t) * (1.f - t))
+						   : profile == 2 ? t * t
+						   : profile == 3 ? SmoothStep(0.f, 1.f, t)
+										  : t;
 				});
 				return true;
 			}
@@ -145,8 +160,10 @@ namespace nkentseu {
 				ForEachPixel(o[0], e.size, 3, [&](int32 x, int32 y, float32, float32, float32 *p) {
 					float32 s[2] = {0.f, 0.f};
 					for (uint32 k = 0; k < 2; ++k)
-						if (e.in[k]) { // une normale se lit comme une pente : deux reliefs l'un sur l'autre ajoutent leurs pentes
-							const float32 z = 2.f * e.Channel(k, x, y, 2) - 1.f, m = (k ? f : 1.f) / (z > 0.05f ? z : 0.05f);
+						if (e.in[k]) { // une normale se lit comme une pente : deux reliefs l'un sur l'autre ajoutent
+									   // leurs pentes
+							const float32 z = 2.f * e.Channel(k, x, y, 2) - 1.f,
+										  m = (k ? f : 1.f) / (z > 0.05f ? z : 0.05f);
 							s[0] += (2.f * e.Channel(k, x, y, 0) - 1.f) * m;
 							s[1] += (2.f * e.Channel(k, x, y, 1) - 1.f) * m;
 						}
@@ -172,7 +189,8 @@ namespace nkentseu {
 				const int32 T = e.size;
 				const float32 threshold = e.r[0], slope = e.r[1];
 				const float32 draw = 0.618034f * (float32)e.Seed(2);
-				NkVector<int32> leader; // chaque point connait un point de sa zone, plus petit que lui ; -1 : hors de toute zone
+				NkVector<int32>
+					leader; // chaque point connait un point de sa zone, plus petit que lui ; -1 : hors de toute zone
 				leader.Resize((usize)(T * T), -1);
 				auto Head = [&](int32 i) {
 					while (leader[(usize)i] != i) {
@@ -191,14 +209,17 @@ namespace nkentseu {
 				for (int32 i = 0; i < T * T; ++i)
 					leader[(usize)i] = e.Gray(0, i % T, i / T) >= threshold ? i : -1;
 				for (int32 y = 0; y < T; ++y)
-					for (int32 x = 0; x < T; ++x) { // la tuile suivante compte : une zone coupee par le bord n'en fait qu'une
+					for (int32 x = 0; x < T;
+						 ++x) { // la tuile suivante compte : une zone coupee par le bord n'en fait qu'une
 						Merge(y * T + x, y * T + (x + 1) % T);
 						Merge(y * T + x, ((y + 1) % T) * T + x);
 					}
+
 				struct Zone {
 						float64 cx = 0.0, sx = 0.0, cy = 0.0, sy = 0.0;
 						int32 n = 0;
 				};
+
 				NkVector<Zone> z;
 				z.Resize((usize)(T * T));
 				NkVector<float32> co, cond;
@@ -222,10 +243,14 @@ namespace nkentseu {
 					const int32 c = leader[(usize)((int32)(v * (float32)T) * T + (int32)(u * (float32)T))];
 					if (c < 0)
 						return;
-					// son gris vient de son CENTRE, sans a-coup : la meme zone garde (presque) le meme gris a toutes les tailles
+					// son gris vient de son CENTRE, sans a-coup : la meme zone garde (presque) le meme gris a toutes
+					// les tailles
 					const Zone &q = z[(usize)c];
-					const float32 mx = math::NkAtan2((float32)q.sx, (float32)q.cx) / kTurn, my = math::NkAtan2((float32)q.sy, (float32)q.cy) / kTurn;
-					auto Tire = [&](float32 a, float32 b, float32 d) { return 1.f - Absolute(2.f * Frac(a * mx + b * my + d + draw) - 1.f); };
+					const float32 mx = math::NkAtan2((float32)q.sx, (float32)q.cx) / kTurn,
+								  my = math::NkAtan2((float32)q.sy, (float32)q.cy) / kTurn;
+					auto Tire = [&](float32 a, float32 b, float32 d) {
+						return 1.f - Absolute(2.f * Frac(a * mx + b * my + d + draw) - 1.f);
+					};
 					const float32 side = math::NkSqrt((float32)q.n) / (float32)T, t = kTurn * Tire(5.f, 11.f, 0.3f);
 					const float32 dx = Frac(u - mx + 0.5f) - 0.5f, dy = Frac(v - my + 0.5f) - 0.5f;
 					s[0] = Tire(13.f, 17.f, 0.f);
@@ -239,34 +264,153 @@ namespace nkentseu {
 				const float32 f = e.r[1];
 				NkTexImage b;
 				BlurGray(e, 0, e.r[0], b);
-				ForEachPixel(o[0], e.size, 1, [&](int32 x, int32 y, float32, float32, float32 *p) { p[0] = Clamp(0.5f + f * (e.Gray(0, x, y) - b.Gray(x, y)), 0.f, 1.f); });
+				ForEachPixel(o[0], e.size, 1, [&](int32 x, int32 y, float32, float32, float32 *p) {
+					p[0] = Clamp(0.5f + f * (e.Gray(0, x, y) - b.Gray(x, y)), 0.f, 1.f);
+				});
 				return true;
 			}
 
 #define NK_SEED {"graine", G::NK_TexCategory_Integer, 0.f, 99999.f, 1.f, nullptr, "une autre graine, un autre tirage"}
 #define NK_HEIGHT {{"hauteur", false, 0.5f}}, 0
 			const NkTexKind kRelief[] = {
-				{"courbure", "Courbure", "Relief", "Sépare les arêtes des creux d'un relief : où ça s'use, où ça s'encrasse.", "curvature|aretes|creux|cavite|edge", NK_HEIGHT, {{"courbure"}, {"aretes"}, {"creux"}}, 0,
-				 {{"rayon", G::NK_TexCategory_Real, 0.001f, 0.2f, 0.02f, nullptr, "taille des arêtes cherchées, en fraction de la tuile"}, {"force", G::NK_TexCategory_Real, 0.f, 40.f, 6.f, nullptr, "plus de contraste"}}, 0, Curvature},
-				{"occlusion", "Ombre des creux", "Relief", "Assombrit ce que le relief cache au ciel : fentes, joints, dessous des pierres.", "ao|ambient_occlusion|ombre_des_creux|creux_sombres", NK_HEIGHT, {{"occlusion"}}, 0,
-				 {{"rayon", G::NK_TexCategory_Real, 0.005f, 0.5f, 0.1f, nullptr, "jusqu'où un voisin fait de l'ombre"}, {"relief", G::NK_TexCategory_Real, 0.f, 1.f, 0.1f, nullptr, "hauteur du relief, en fraction de la tuile"}, {"force", G::NK_TexCategory_Real, 0.f, 3.f, 1.f, nullptr, "ombre plus ou moins marquée"}}, 0, Occlusion},
-				{"usure_aretes", "Arêtes usées", "Relief", "Trouve les arêtes frottées d'un relief, irrégulières comme en vrai : peinture partie, métal nu.", "edge_wear|usure|eraflures|bords_uses|wear", NK_HEIGHT, {{"masque"}}, 0,
-				 {{"largeur", G::NK_TexCategory_Real, 0.001f, 0.2f, 0.03f, nullptr, "largeur de l'usure"}, {"quantite", G::NK_TexCategory_Real, 0.f, 1.f, 0.6f, nullptr, "0 neuf, 1 très usé"}, {"rudesse", G::NK_TexCategory_Real, 0.f, 1.f, 0.8f, nullptr, "0 un bord régulier, 1 des éclats"},
-				  {"echelle", G::NK_TexCategory_Integer, 1.f, 128.f, 16.f, nullptr, "grand = de petits éclats"}, NK_SEED}, 0, WearEdges},
-				{"pente", "Pente", "Relief", "Dit où le relief est raide, et vers où l'eau coulerait.", "slope|steepness|inclinaison|raideur|direction", NK_HEIGHT, {{"raideur"}, {"direction"}}, 0,
-				 {{"force", G::NK_TexCategory_Real, 0.f, 20.f, 2.f, nullptr, "plus grand : une petite pente compte déjà"}}, 0, SlopeN},
-				{"ombrage", "Éclairer le relief", "Relief", "Éclaire une hauteur de côté, en gris : donne du volume à un dessin plat.", "hillshade|light|eclairage|shading|relief_eclaire", NK_HEIGHT, {{"lumiere"}}, 0,
-				 {{"angle", G::NK_TexCategory_Real, -180.f, 180.f, 135.f, nullptr, "d'où vient la lumière : 0 à droite, 90 en haut"}, {"elevation", G::NK_TexCategory_Real, 0.f, 90.f, 45.f, nullptr, "0 rasante, 90 d'en haut"}, {"relief", G::NK_TexCategory_Real, 0.f, 1.f, 0.08f, nullptr, "hauteur du relief, en fraction de la tuile"}}, 0, Shading},
-				{"biseau", "Biseau", "Base", "Donne de l'épaisseur à une forme plate : le bord monte, le milieu reste à plat.", "bevel|chanfrein|arrondi|embosser|emboss", {{"entree", false, 0.f}}, 0, {{"hauteur"}}, 0,
-				 {{"largeur", G::NK_TexCategory_Real, 0.002f, 0.5f, 0.05f, nullptr, "largeur du bord, en fraction de la tuile"}, {"seuil", G::NK_TexCategory_Real, 0.01f, 1.f, 0.5f, nullptr, "à partir de quel gris on est dans la forme"}, {"profil", G::NK_TexCategory_Choice, 0.f, 1.f, 0.f, "droit|rond|creuse|doux", "la coupe du bord"}}, 0, Bevel},
-				{"normale_detail", "Ajouter un détail de relief", "Relief", "Pose un relief fin (tissu, grain) sur un grand relief, sans écraser ni l'un ni l'autre.", "normal_blend|combine_normals|detail_normal|normales", {{"normale", true, 0.5f}, {"detail", true, 0.5f}}, 0, {{"normale", true}}, 0,
-				 {{"force", G::NK_TexCategory_Real, 0.f, 4.f, 1.f, nullptr, "force du détail"}}, 0, NormalDetail},
-				{"terrasses", "Terrasses", "Relief", "Coupe une pente en marches : rizières, falaise, carton, écorce.", "terrace|marches|escalier|gradins|steps", NK_HEIGHT, {{"hauteur"}, {"identite"}}, 0,
-				 {{"marches", G::NK_TexCategory_Integer, 2.f, 64.f, 6.f, nullptr, "combien de marches"}, {"douceur", G::NK_TexCategory_Real, 0.f, 1.f, 0.3f, nullptr, "0 des marches nettes, 1 des pentes"}}, 0, Terraces},
-				{"remplir", "Remplir les zones", "Relief", "Donne à chaque tache blanche séparée son propre gris, sa taille et sa pente : pierres, îles, éclats.", "flood_fill|zones|iles|regions|segmenter", {{"entree", false, 0.f}}, 0, {{"identite"}, {"taille"}, {"pente"}}, 0,
-				 {{"seuil", G::NK_TexCategory_Real, 0.01f, 1.f, 0.5f, nullptr, "à partir de quel gris on est dans une zone"}, {"pencher", G::NK_TexCategory_Real, 0.f, 2.f, 0.6f, nullptr, "force de la pente de chaque zone"}, NK_SEED}, 0, Fill},
-				{"passe_haut", "Garder le détail", "Relief", "Retire les grandes ombres et garde les petits détails : une photo ou un relief devient régulier.", "high_pass|highpass|aplanir|egaliser|details", {{"entree", false, 0.5f}}, 0, {{"valeur"}}, 0,
-				 {{"rayon", G::NK_TexCategory_Real, 0.002f, 0.2f, 0.04f, nullptr, "tout ce qui est plus grand s'efface"}, {"force", G::NK_TexCategory_Real, 0.f, 8.f, 1.5f, nullptr, "contraste du détail gardé"}}, 0, PassTop},
+				{"courbure",
+				 "Courbure",
+				 "Relief",
+				 "Sépare les arêtes des creux d'un relief : où ça s'use, où ça s'encrasse.",
+				 "curvature|aretes|creux|cavite|edge",
+				 NK_HEIGHT,
+				 {{"courbure"}, {"aretes"}, {"creux"}},
+				 0,
+				 {{"rayon", G::NK_TexCategory_Real, 0.001f, 0.2f, 0.02f, nullptr,
+				   "taille des arêtes cherchées, en fraction de la tuile"},
+				  {"force", G::NK_TexCategory_Real, 0.f, 40.f, 6.f, nullptr, "plus de contraste"}},
+				 0,
+				 Curvature},
+				{"occlusion",
+				 "Ombre des creux",
+				 "Relief",
+				 "Assombrit ce que le relief cache au ciel : fentes, joints, dessous des pierres.",
+				 "ao|ambient_occlusion|ombre_des_creux|creux_sombres",
+				 NK_HEIGHT,
+				 {{"occlusion"}},
+				 0,
+				 {{"rayon", G::NK_TexCategory_Real, 0.005f, 0.5f, 0.1f, nullptr, "jusqu'où un voisin fait de l'ombre"},
+				  {"relief", G::NK_TexCategory_Real, 0.f, 1.f, 0.1f, nullptr,
+				   "hauteur du relief, en fraction de la tuile"},
+				  {"force", G::NK_TexCategory_Real, 0.f, 3.f, 1.f, nullptr, "ombre plus ou moins marquée"}},
+				 0,
+				 Occlusion},
+				{"usure_aretes",
+				 "Arêtes usées",
+				 "Relief",
+				 "Trouve les arêtes frottées d'un relief, irrégulières comme en vrai : peinture partie, métal nu.",
+				 "edge_wear|usure|eraflures|bords_uses|wear",
+				 NK_HEIGHT,
+				 {{"masque"}},
+				 0,
+				 {{"largeur", G::NK_TexCategory_Real, 0.001f, 0.2f, 0.03f, nullptr, "largeur de l'usure"},
+				  {"quantite", G::NK_TexCategory_Real, 0.f, 1.f, 0.6f, nullptr, "0 neuf, 1 très usé"},
+				  {"rudesse", G::NK_TexCategory_Real, 0.f, 1.f, 0.8f, nullptr, "0 un bord régulier, 1 des éclats"},
+				  {"echelle", G::NK_TexCategory_Integer, 1.f, 128.f, 16.f, nullptr, "grand = de petits éclats"},
+				  NK_SEED},
+				 0,
+				 WearEdges},
+				{"pente",
+				 "Pente",
+				 "Relief",
+				 "Dit où le relief est raide, et vers où l'eau coulerait.",
+				 "slope|steepness|inclinaison|raideur|direction",
+				 NK_HEIGHT,
+				 {{"raideur"}, {"direction"}},
+				 0,
+				 {{"force", G::NK_TexCategory_Real, 0.f, 20.f, 2.f, nullptr,
+				   "plus grand : une petite pente compte déjà"}},
+				 0,
+				 SlopeN},
+				{"ombrage",
+				 "Éclairer le relief",
+				 "Relief",
+				 "Éclaire une hauteur de côté, en gris : donne du volume à un dessin plat.",
+				 "hillshade|light|eclairage|shading|relief_eclaire",
+				 NK_HEIGHT,
+				 {{"lumiere"}},
+				 0,
+				 {{"angle", G::NK_TexCategory_Real, -180.f, 180.f, 135.f, nullptr,
+				   "d'où vient la lumière : 0 à droite, 90 en haut"},
+				  {"elevation", G::NK_TexCategory_Real, 0.f, 90.f, 45.f, nullptr, "0 rasante, 90 d'en haut"},
+				  {"relief", G::NK_TexCategory_Real, 0.f, 1.f, 0.08f, nullptr,
+				   "hauteur du relief, en fraction de la tuile"}},
+				 0,
+				 Shading},
+				{"biseau",
+				 "Biseau",
+				 "Base",
+				 "Donne de l'épaisseur à une forme plate : le bord monte, le milieu reste à plat.",
+				 "bevel|chanfrein|arrondi|embosser|emboss",
+				 {{"entree", false, 0.f}},
+				 0,
+				 {{"hauteur"}},
+				 0,
+				 {{"largeur", G::NK_TexCategory_Real, 0.002f, 0.5f, 0.05f, nullptr,
+				   "largeur du bord, en fraction de la tuile"},
+				  {"seuil", G::NK_TexCategory_Real, 0.01f, 1.f, 0.5f, nullptr,
+				   "à partir de quel gris on est dans la forme"},
+				  {"profil", G::NK_TexCategory_Choice, 0.f, 1.f, 0.f, "droit|rond|creuse|doux", "la coupe du bord"}},
+				 0,
+				 Bevel},
+				{"normale_detail",
+				 "Ajouter un détail de relief",
+				 "Relief",
+				 "Pose un relief fin (tissu, grain) sur un grand relief, sans écraser ni l'un ni l'autre.",
+				 "normal_blend|combine_normals|detail_normal|normales",
+				 {{"normale", true, 0.5f}, {"detail", true, 0.5f}},
+				 0,
+				 {{"normale", true}},
+				 0,
+				 {{"force", G::NK_TexCategory_Real, 0.f, 4.f, 1.f, nullptr, "force du détail"}},
+				 0,
+				 NormalDetail},
+				{"terrasses",
+				 "Terrasses",
+				 "Relief",
+				 "Coupe une pente en marches : rizières, falaise, carton, écorce.",
+				 "terrace|marches|escalier|gradins|steps",
+				 NK_HEIGHT,
+				 {{"hauteur"}, {"identite"}},
+				 0,
+				 {{"marches", G::NK_TexCategory_Integer, 2.f, 64.f, 6.f, nullptr, "combien de marches"},
+				  {"douceur", G::NK_TexCategory_Real, 0.f, 1.f, 0.3f, nullptr, "0 des marches nettes, 1 des pentes"}},
+				 0,
+				 Terraces},
+				{"remplir",
+				 "Remplir les zones",
+				 "Relief",
+				 "Donne à chaque tache blanche séparée son propre gris, sa taille et sa pente : pierres, îles, éclats.",
+				 "flood_fill|zones|iles|regions|segmenter",
+				 {{"entree", false, 0.f}},
+				 0,
+				 {{"identite"}, {"taille"}, {"pente"}},
+				 0,
+				 {{"seuil", G::NK_TexCategory_Real, 0.01f, 1.f, 0.5f, nullptr,
+				   "à partir de quel gris on est dans une zone"},
+				  {"pencher", G::NK_TexCategory_Real, 0.f, 2.f, 0.6f, nullptr, "force de la pente de chaque zone"},
+				  NK_SEED},
+				 0,
+				 Fill},
+				{"passe_haut",
+				 "Garder le détail",
+				 "Relief",
+				 "Retire les grandes ombres et garde les petits détails : une photo ou un relief devient régulier.",
+				 "high_pass|highpass|aplanir|egaliser|details",
+				 {{"entree", false, 0.5f}},
+				 0,
+				 {{"valeur"}},
+				 0,
+				 {{"rayon", G::NK_TexCategory_Real, 0.002f, 0.2f, 0.04f, nullptr,
+				   "tout ce qui est plus grand s'efface"},
+				  {"force", G::NK_TexCategory_Real, 0.f, 8.f, 1.5f, nullptr, "contraste du détail gardé"}},
+				 0,
+				 PassTop},
 			};
 #undef NK_SEED
 #undef NK_HEIGHT

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexAIWords.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -17,6 +19,7 @@ namespace nkentseu {
 			bool Equals(const NkString &a, const char *b) {
 				return a == NkString(b);
 			}
+
 			/// `word` est-il l'un des mots de « a|b|c » ?
 			bool In(const NkString &word, const char *list) {
 				const char *p = list;
@@ -36,37 +39,151 @@ namespace nkentseu {
 			}
 
 			/// Les mots qu'une faute d'une lettre doit retrouver, en plus des cles et mots cles des modeles.
-			const char *const kKnown = "brique|briques|joint|joints|planche|planches|lame|lames|rouille|rouillee|mousse|poussiere|salete|sale|sales|brillant|brillante|sombre|sombres|fonce|foncee|foncer|"
-										"clair|claire|clairs|claires|mate|verni|vernis|epais|epaisse|relief|usure|usee|abime|abimee|rayure|rayures|fissure|fissures|craquele|craquelee|veine|veines|"
-										"mouille|mouillee|humide|humidite|couleur|couleurs|texture|matiere|surface|annule|annuler|enleve|enlever|retire|retirer|supprime|ajoute|ajouter|"
-										"rouge|blanc|blanche|bleue|bleu|verte|violet|violette|orange|jaune|marron|beige|grise|noire|rose|brun|brune|turquoise|bordeaux|"
-										"gros|grosse|petit|petite|petits|petites|large|larges|terne|chaleureux|chaleureuse|froid|froide|comme|avant|plus|moins|deux|fois|avec|"
-										"rendre|fonds|fond|carreaux|motif|motifs|lichen|neige|coulures|taches|tache|vieux|vieille|ancien|ancienne|lisse|rugueux|rugueuse";
+			const char *const kKnown =
+				"brique|briques|joint|joints|planche|planches|lame|lames|rouille|rouillee|mousse|poussiere|salete|sale|"
+				"sales|brillant|brillante|sombre|sombres|fonce|foncee|foncer|"
+				"clair|claire|clairs|claires|mate|verni|vernis|epais|epaisse|relief|usure|usee|abime|abimee|rayure|"
+				"rayures|fissure|fissures|craquele|craquelee|veine|veines|"
+				"mouille|mouillee|humide|humidite|couleur|couleurs|texture|matiere|surface|annule|annuler|enleve|"
+				"enlever|retire|retirer|supprime|ajoute|ajouter|"
+				"rouge|blanc|blanche|bleue|bleu|verte|violet|violette|orange|jaune|marron|beige|grise|noire|rose|brun|"
+				"brune|turquoise|bordeaux|"
+				"gros|grosse|petit|petite|petits|petites|large|larges|terne|chaleureux|chaleureuse|froid|froide|comme|"
+				"avant|plus|moins|deux|fois|avec|"
+				"rendre|fonds|fond|carreaux|motif|motifs|lichen|neige|coulures|taches|tache|vieux|vieille|ancien|"
+				"ancienne|lisse|rugueux|rugueuse";
 
 			/// Des mots qui ne disent rien de l'image : ni a corriger, ni a signaler comme incompris.
-			const char *const kEmpty = "un|une|le|la|les|l|de|des|du|d|a|au|aux|en|et|ou|avec|sans|sur|sous|dans|par|pour|que|qui|quoi|ce|cet|cette|ces|c|est|sont|etait|etre|il|elle|ils|elles|on|je|j|tu|me|moi|te|toi|se|s|"
-									   "y|ne|n|pas|plus|moins|tres|trop|peu|bien|bon|bonne|assez|tout|toute|tous|toutes|meme|comme|mais|donc|alors|si|ca|cela|non|oui|stp|svp|merci|oups|"
-									   "mets|met|mettre|mettez|fais|fait|faire|faites|rends|rend|rendre|donne|donner|pose|poser|ajoute|ajouter|cree|creer|genere|generer|change|changer|garde|garder|passe|veux|veut|voudrais|jveux|aimerais|faut|"
-									   "truc|chose|quelque|genre|style|sorte|type|texture|matiere|surface|image|couleur|couleurs|motif|deux|trois|fois|mon|ma|mes|son|sa|ses|notre|nos|vieux|aspect|effet|petit|petits|grand|grande|mur|sol|plafond|dessus|dessous|"
-									   "maintenant|encore|juste|seulement|plutot|possible|peux|peut|peu|vraiment|joli|jolie|beau|belle|nouveau|nouvelle|ici|la|voila|pareil|aussi|puis|ensuite|apres|avant|entre|chez|vers|ses|leur|leurs";
+			const char *const kEmpty =
+				"un|une|le|la|les|l|de|des|du|d|a|au|aux|en|et|ou|avec|sans|sur|sous|dans|par|pour|que|qui|quoi|ce|cet|"
+				"cette|ces|c|est|sont|etait|etre|il|elle|ils|elles|on|je|j|tu|me|moi|te|toi|se|s|"
+				"y|ne|n|pas|plus|moins|tres|trop|peu|bien|bon|bonne|assez|tout|toute|tous|toutes|meme|comme|mais|donc|"
+				"alors|si|ca|cela|non|oui|stp|svp|merci|oups|"
+				"mets|met|mettre|mettez|fais|fait|faire|faites|rends|rend|rendre|donne|donner|pose|poser|ajoute|"
+				"ajouter|cree|creer|genere|generer|change|changer|garde|garder|passe|veux|veut|voudrais|jveux|aimerais|"
+				"faut|"
+				"truc|chose|quelque|genre|style|sorte|type|texture|matiere|surface|image|couleur|couleurs|motif|deux|"
+				"trois|fois|mon|ma|mes|son|sa|ses|notre|nos|vieux|aspect|effet|petit|petits|grand|grande|mur|sol|"
+				"plafond|dessus|dessous|"
+				"maintenant|encore|juste|seulement|plutot|possible|peux|peut|peu|vraiment|joli|jolie|beau|belle|"
+				"nouveau|nouvelle|ici|la|voila|pareil|aussi|puis|ensuite|apres|avant|entre|chez|vers|ses|leur|leurs";
 
 			/// L'anglais courant des matieres. Une phrase n'est traduite que si elle est en anglais (deux mots
 			/// anglais au moins) : « or », « mat », « sale » et « pale » sont aussi du francais.
-			const char *const kTools = "the|an|of|with|make|for|and|to|in|it|please|is|this|some|want|give|add|put|my|more|very|too|less|i|from|into|remove|that|but|not|create";
-			const char *const kEnglish[][2] = {
-				{"a", "un"}, {"an", "un"}, {"the", "le"}, {"of", "de"}, {"with", "avec"}, {"and", "et"}, {"on", "sur"}, {"in", "en"}, {"for", "pour"}, {"to", "a"}, {"from", "de"}, {"without", "sans"}, {"no", "sans"},
-				{"make", "fais"}, {"create", "cree"}, {"generate", "genere"}, {"give", "donne"}, {"add", "ajoute"}, {"put", "mets"}, {"remove", "enleve"}, {"delete", "enleve"}, {"undo", "annule"}, {"me", "moi"}, {"my", "mon"}, {"it", "le"}, {"this", "ce"},
-				{"more", "plus"}, {"less", "moins"}, {"too", "trop"}, {"very", "tres"}, {"bit", "peu"}, {"completely", "completement"},
-				{"dark", "fonce"}, {"darker", "fonce"}, {"light", "clair"}, {"lighter", "clair"}, {"bright", "clair"}, {"brighter", "clair"}, {"pale", "pale"},
-				{"shiny", "brillant"}, {"glossy", "brillant"}, {"shinier", "brillant"}, {"polished", "poli"}, {"varnished", "verni"}, {"wet", "mouille"}, {"matte", "mat"}, {"matt", "mat"}, {"dry", "sec"}, {"dull", "terne"}, {"vivid", "vif"},
-				{"old", "vieux"}, {"ancient", "ancien"}, {"aged", "vieux"}, {"worn", "use"}, {"dirty", "sale"}, {"dusty", "poussiereux"}, {"dust", "poussiere"}, {"rusty", "rouille"}, {"rusted", "rouille"}, {"rust", "rouille"}, {"mossy", "mousse"}, {"moss", "mousse"},
-				{"snowy", "neige"}, {"scratched", "raye"}, {"scratches", "rayures"}, {"cracked", "craquele"}, {"cracks", "fissures"}, {"veins", "veines"}, {"stains", "taches"}, {"spots", "taches"}, {"rough", "rugueux"}, {"smooth", "lisse"},
-				{"thick", "epais"}, {"thin", "fin"}, {"fine", "fin"}, {"coarse", "grossier"}, {"big", "gros"}, {"bigger", "gros"}, {"large", "gros"}, {"larger", "gros"}, {"small", "petit"}, {"smaller", "petit"}, {"warm", "chaud"}, {"warmer", "chaud"}, {"cold", "froid"}, {"colder", "froid"},
-				{"wall", "mur"}, {"floor", "sol"}, {"wooden", "bois"}, {"wood", "bois"}, {"stone", "pierre"}, {"leather", "cuir"}, {"grass", "herbe"}, {"brick", "brique"}, {"fabric", "tissu"}, {"roof", "toit"}, {"joints", "joints"}, {"grout", "joint"}, {"planks", "planches"}, {"boards", "planches"}, {"tiles", "carreaux"}, {"stones", "pierres"}, {"bricks", "briques"}, {"threads", "fils"}, {"leaves", "feuilles"}, {"plate", "plaque"}, {"sheet", "plaque"}};
+			const char *const kTools = "the|an|of|with|make|for|and|to|in|it|please|is|this|some|want|give|add|put|my|"
+									   "more|very|too|less|i|from|into|remove|that|but|not|create";
+			const char *const kEnglish[][2] = {{"a", "un"},
+											   {"an", "un"},
+											   {"the", "le"},
+											   {"of", "de"},
+											   {"with", "avec"},
+											   {"and", "et"},
+											   {"on", "sur"},
+											   {"in", "en"},
+											   {"for", "pour"},
+											   {"to", "a"},
+											   {"from", "de"},
+											   {"without", "sans"},
+											   {"no", "sans"},
+											   {"make", "fais"},
+											   {"create", "cree"},
+											   {"generate", "genere"},
+											   {"give", "donne"},
+											   {"add", "ajoute"},
+											   {"put", "mets"},
+											   {"remove", "enleve"},
+											   {"delete", "enleve"},
+											   {"undo", "annule"},
+											   {"me", "moi"},
+											   {"my", "mon"},
+											   {"it", "le"},
+											   {"this", "ce"},
+											   {"more", "plus"},
+											   {"less", "moins"},
+											   {"too", "trop"},
+											   {"very", "tres"},
+											   {"bit", "peu"},
+											   {"completely", "completement"},
+											   {"dark", "fonce"},
+											   {"darker", "fonce"},
+											   {"light", "clair"},
+											   {"lighter", "clair"},
+											   {"bright", "clair"},
+											   {"brighter", "clair"},
+											   {"pale", "pale"},
+											   {"shiny", "brillant"},
+											   {"glossy", "brillant"},
+											   {"shinier", "brillant"},
+											   {"polished", "poli"},
+											   {"varnished", "verni"},
+											   {"wet", "mouille"},
+											   {"matte", "mat"},
+											   {"matt", "mat"},
+											   {"dry", "sec"},
+											   {"dull", "terne"},
+											   {"vivid", "vif"},
+											   {"old", "vieux"},
+											   {"ancient", "ancien"},
+											   {"aged", "vieux"},
+											   {"worn", "use"},
+											   {"dirty", "sale"},
+											   {"dusty", "poussiereux"},
+											   {"dust", "poussiere"},
+											   {"rusty", "rouille"},
+											   {"rusted", "rouille"},
+											   {"rust", "rouille"},
+											   {"mossy", "mousse"},
+											   {"moss", "mousse"},
+											   {"snowy", "neige"},
+											   {"scratched", "raye"},
+											   {"scratches", "rayures"},
+											   {"cracked", "craquele"},
+											   {"cracks", "fissures"},
+											   {"veins", "veines"},
+											   {"stains", "taches"},
+											   {"spots", "taches"},
+											   {"rough", "rugueux"},
+											   {"smooth", "lisse"},
+											   {"thick", "epais"},
+											   {"thin", "fin"},
+											   {"fine", "fin"},
+											   {"coarse", "grossier"},
+											   {"big", "gros"},
+											   {"bigger", "gros"},
+											   {"large", "gros"},
+											   {"larger", "gros"},
+											   {"small", "petit"},
+											   {"smaller", "petit"},
+											   {"warm", "chaud"},
+											   {"warmer", "chaud"},
+											   {"cold", "froid"},
+											   {"colder", "froid"},
+											   {"wall", "mur"},
+											   {"floor", "sol"},
+											   {"wooden", "bois"},
+											   {"wood", "bois"},
+											   {"stone", "pierre"},
+											   {"leather", "cuir"},
+											   {"grass", "herbe"},
+											   {"brick", "brique"},
+											   {"fabric", "tissu"},
+											   {"roof", "toit"},
+											   {"joints", "joints"},
+											   {"grout", "joint"},
+											   {"planks", "planches"},
+											   {"boards", "planches"},
+											   {"tiles", "carreaux"},
+											   {"stones", "pierres"},
+											   {"bricks", "briques"},
+											   {"threads", "fils"},
+											   {"leaves", "feuilles"},
+											   {"plate", "plaque"},
+											   {"sheet", "plaque"}};
 
 			bool Letter(char c) {
 				return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
 			}
+
 			/// « moquette » et « moquete » : pareils une fois les lettres doubles serrees.
 			NkString Tight(const NkString &m) {
 				NkString o;
@@ -75,6 +192,7 @@ namespace nkentseu {
 						o.Append(m[i]);
 				return o;
 			}
+
 			/// La distance d'edition (une lettre oubliee, ajoutee, changee, ou deux echangees), bornee a 3.
 			uint32 Distance(const NkString &a, const NkString &b) {
 				const usize n = a.Length(), m = b.Length();
@@ -96,9 +214,11 @@ namespace nkentseu {
 					}
 				return d[n][m] > 3 ? 3 : d[n][m];
 			}
+
 			/// Le mot connu le plus proche de `m`, ou `m`.
 			NkString Fix(const NkString &m) {
-				if (m.Length() < 5 || In(m, kEmpty) || NkTexAIKnownWord(m.CStr())) // « chaud » n'est pas une faute pour « chaux »
+				if (m.Length() < 5 || In(m, kEmpty) ||
+					NkTexAIKnownWord(m.CStr())) // « chaud » n'est pas une faute pour « chaux »
 					return m;
 				const NkString tight = Tight(m);
 				const uint32 allowed = m.Length() >= 9 ? 2u : 1u;
@@ -113,7 +233,8 @@ namespace nkentseu {
 							continue;
 						}
 						if (un.Length() > 3 && un[0] == m[0]) {
-							if (un == m || un + NkString("s") == m || un + NkString("x") == m || un + NkString("e") == m || un + NkString("es") == m)
+							if (un == m || un + NkString("s") == m || un + NkString("x") == m ||
+								un + NkString("e") == m || un + NkString("es") == m)
 								known = true;
 							else if (Tight(un) == tight && d > 0) {
 								d = 0;
@@ -139,9 +260,11 @@ namespace nkentseu {
 				float32 c[3];
 				return known || NkTexReadColor(m.CStr(), c) ? m : better;
 			}
+
 			bool Shade(const NkString &m) {
 				return In(m, "fonce|clair|pale");
 			}
+
 			bool ModelOrMaterial(const NkString &m) {
 				return NkTexNearestPreset(m.CStr()) != nullptr;
 			}
@@ -189,7 +312,9 @@ namespace nkentseu {
 			for (usize i = 0; i < w.Size(); ++i) {
 				bool english = In(w[i], kTools);
 				for (usize k = 0; k < sizeof(kEnglish) / sizeof(kEnglish[0]) && !english; ++k)
-					english = Equals(w[i], kEnglish[k][0]) && !In(w[i], "a|an|on|me|pale|large|fine|joints|no|to|in|it"); // ceux-la sont aussi du francais
+					english =
+						Equals(w[i], kEnglish[k][0]) &&
+						!In(w[i], "a|an|on|me|pale|large|fine|joints|no|to|in|it"); // ceux-la sont aussi du francais
 				tools += english ? 1u : 0u;
 			}
 			if (tools >= 2) {
@@ -201,13 +326,19 @@ namespace nkentseu {
 						}
 				// l'adjectif vient avant en anglais : « fonce bleu bois » -> « bois bleu fonce »
 				float32 c[3];
-				auto Color = [&](const NkString &m) { return NkTexReadColor(m.CStr(), c); };
+				auto Color = [&](const NkString &m) {
+					// Le mot désigne-t-il une couleur ? Si oui, elle est lue dans c.
+					return NkTexReadColor(m.CStr(), c);
+				};
 				auto Swap = [&](usize i) {
 					const NkString t = w[i];
 					w[i] = w[i + 1];
 					w[i + 1] = t;
 				};
-				auto Paste = [&](usize i) { return between[i] == NkString(" "); };
+				auto Paste = [&](usize i) {
+					// Ce qui sépare les deux mots est-il une seule espace ?
+					return between[i] == NkString(" ");
+				};
 				for (usize i = 0; i + 1 < w.Size(); ++i)
 					if (Shade(w[i]) && Color(w[i + 1]) && Paste(i))
 						Swap(i);
@@ -215,7 +346,8 @@ namespace nkentseu {
 					if (Color(w[i]) && Paste(i)) {
 						if (ModelOrMaterial(w[i + 1]) && !Color(w[i + 1]))
 							Swap(i);
-						else if (i + 2 < w.Size() && Shade(w[i + 1]) && ModelOrMaterial(w[i + 2]) && !Color(w[i + 2]) && Paste(i + 1)) {
+						else if (i + 2 < w.Size() && Shade(w[i + 1]) && ModelOrMaterial(w[i + 2]) && !Color(w[i + 2]) &&
+								 Paste(i + 1)) {
 							Swap(i + 1);
 							Swap(i);
 						}
@@ -236,11 +368,15 @@ namespace nkentseu {
 		bool NkTexAIImpossible(const char *sentence, NkString &what) {
 			// Une texture se voit et se touche des yeux : ce qui releve des autres sens n'y est pas.
 			static const char *const k[][2] = {
-				{"sent|sente|sentir|odeur|odeurs|parfum|parfume|parfumee|senteur|pue|smell|smells|scent|scented", "Une texture est une image : elle ne peut pas avoir d'odeur."},
-				{"musique|sonore|chante|chanter|klaxonne|melodie|sound|music|entend|entendre", "Une texture est une image : elle ne peut pas faire de son."},
+				{"sent|sente|sentir|odeur|odeurs|parfum|parfume|parfumee|senteur|pue|smell|smells|scent|scented",
+				 "Une texture est une image : elle ne peut pas avoir d'odeur."},
+				{"musique|sonore|chante|chanter|klaxonne|melodie|sound|music|entend|entendre",
+				 "Une texture est une image : elle ne peut pas faire de son."},
 				{"saveur|taste|tastes|manger", "Une texture est une image : elle ne peut pas avoir de goût."},
 				// « boucle » n'y est pas : le tissu bouclé existe
-				{"bouge|bouger|bougent|bougez|anime|animer|animee|animation|mouvement|video|defile|defiler|defilent|clignote|clignoter|moving|animated|animate|blinking", "Une texture est une image fixe : elle ne peut pas bouger toute seule."}};
+				{"bouge|bouger|bougent|bougez|anime|animer|animee|animation|mouvement|video|defile|defiler|defilent|"
+				 "clignote|clignoter|moving|animated|animate|blinking",
+				 "Une texture est une image fixe : elle ne peut pas bouger toute seule."}};
 			const NkString p = NkTexNormalize(sentence);
 			NkString word;
 			for (const char *s = p.CStr();; ++s) {
@@ -307,7 +443,17 @@ namespace nkentseu {
 					static const struct {
 							const char *key, *plus, *moins;
 							float32 neutre;
-					} k[] = {{"lumiere", "éclaircie", "assombrie", 1.f}, {"brillant", "plus brillante", "", 0.f}, {"mat", "plus mate", "", 0.f}, {"relief", "relief plus fort", "relief plus doux", 1.f}, {"taille", "motif plus gros", "motif plus fin", 1.f}, {"nombre", "plus d'éléments", "moins d'éléments", 1.f}, {"saturation", "couleurs plus vives", "couleurs plus ternes", 1.f}, {"teinte", "teinte tournée", "teinte tournée", 0.f}, {"chaleur", "plus chaude", "plus froide", 0.f}, {"graine", "autre tirage", "", -1.f}};
+					} k[] = {{"lumiere", "éclaircie", "assombrie", 1.f},
+							 {"brillant", "plus brillante", "", 0.f},
+							 {"mat", "plus mate", "", 0.f},
+							 {"relief", "relief plus fort", "relief plus doux", 1.f},
+							 {"taille", "motif plus gros", "motif plus fin", 1.f},
+							 {"nombre", "plus d'éléments", "moins d'éléments", 1.f},
+							 {"saturation", "couleurs plus vives", "couleurs plus ternes", 1.f},
+							 {"teinte", "teinte tournée", "teinte tournée", 0.f},
+							 {"chaleur", "plus chaude", "plus froide", 0.f},
+							 {"graine", "autre tirage", "", -1.f}};
+
 					for (auto &e : k) {
 						const NkString x = Value(l, e.key);
 						float32 f = 0.f;
@@ -319,8 +465,7 @@ namespace nkentseu {
 					for (const char *q = n.StartsWith("avec_") ? n.CStr() + 5 : n.CStr(); *q; ++q)
 						readable.Append(*q == '_' ? ' ' : *q);
 					Say("réglage de « ", readable.CStr(), " »");
-				}
-				else
+				} else
 					++others;
 			}
 			if (others)

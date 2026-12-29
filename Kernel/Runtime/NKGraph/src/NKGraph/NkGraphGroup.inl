@@ -1,8 +1,12 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
 // -----------------------------------------------------------------------------
 // @File    NkGraphGroup.inl
 // @Brief   Implantation de REGROUPER / DEGROUPER.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 
@@ -84,13 +88,14 @@ namespace nkentseu {
 		 * @param graphIdx Index du graphe qui recoit l'instance.
 		 * @param nameOfUnderGraph Nom du graphe a instancier.
 		 * @param outInstance Recoit l'identifiant du noeud pose (NK_NODE_INVALID en cas de refus) ; peut etre nul.
-		 * @return NkGroupError::NK_GroupError_OK, ou NK_GroupError_Unknown_Graph, NK_GroupError_Unknown_Subgraph, NK_GroupError_Recursive (le document n'est alors pas touche).
+		 * @return NkGroupError::NK_GroupError_OK, ou NK_GroupError_Unknown_Graph, NK_GroupError_Unknown_Subgraph,
+		 * NK_GroupError_Recursive (le document n'est alors pas touche).
 		 * @note Les sockets de l'instance se deduisent des noeuds d'entree et de sortie du sous-graphe ; ses types
 		 *       et conversions sont recopies chez le parent avant la pose.
 		 * @ingroup NKGraph
 		 */
 		inline NkGroupError NkPlaceInstance(NkGraphDocument &doc, uint32 graphIdx, const char *nameOfUnderGraph,
-										   NkNodeId *outInstance = nullptr) {
+											NkNodeId *outInstance = nullptr) {
 			if (outInstance)
 				*outInstance = NK_NODE_INVALID;
 			if (graphIdx >= doc.GraphCount())
@@ -140,7 +145,8 @@ namespace nkentseu {
 					const NkTypeId t =
 						detail::GroupTranslateType(doc.GraphAt(childIdx), doc.GraphAt(graphIdx), sk.type);
 					doc.GraphAt(graphIdx).AddSocket(inst, sk.name.CStr(), t,
-													isIn ? NkSocketDir::NK_SocketDir_Input : NkSocketDir::NK_SocketDir_Output);
+													isIn ? NkSocketDir::NK_SocketDir_Input
+														 : NkSocketDir::NK_SocketDir_Output);
 				}
 			}
 
@@ -175,7 +181,8 @@ namespace nkentseu {
 		 * @param sel Les identifiants des noeuds selectionnes.
 		 * @param n Le nombre d'identifiants dans `sel`.
 		 * @param name Le nom du nouveau sous-graphe ; il doit etre libre et non vide.
-		 * @param outInstance Recoit l'identifiant de l'instance posee (NK_NODE_INVALID en cas de refus) ; peut etre nul.
+		 * @param outInstance Recoit l'identifiant de l'instance posee (NK_NODE_INVALID en cas de refus) ; peut etre
+		 * nul.
 		 * @return NkGroupError::NK_GroupError_OK, ou la raison du refus (rien n'est alors modifie).
 		 * @note Les entrees et sorties du groupe se DEDUISENT des fils qui traversent la frontiere ; deux fils
 		 *       partant de la meme prise exterieure ne font qu'une entree.
@@ -183,7 +190,7 @@ namespace nkentseu {
 		 * @ingroup NKGraph
 		 */
 		inline NkGroupError NkGroup(NkGraphDocument &doc, uint32 graphIdx, const NkNodeId *sel, uint32 n,
-									  const char *name, NkNodeId *outInstance = nullptr) {
+									const char *name, NkNodeId *outInstance = nullptr) {
 			if (outInstance)
 				*outInstance = NK_NODE_INVALID;
 			if (graphIdx >= doc.GraphCount())
@@ -339,8 +346,7 @@ namespace nkentseu {
 					const NkLink *l = g.LinkAt(i);
 					if (!l || !l->alive)
 						continue;
-					if (!detail::GroupInSelection(sel, n, l->fromNode) ||
-						!detail::GroupInSelection(sel, n, l->toNode))
+					if (!detail::GroupInSelection(sel, n, l->fromNode) || !detail::GroupInSelection(sel, n, l->toNode))
 						continue;
 					const char *a = detail::GroupSocketName(g.Find(l->fromNode), l->fromSocket);
 					const char *b = detail::GroupSocketName(g.Find(l->toNode), l->toSocket);
@@ -406,14 +412,16 @@ namespace nkentseu {
 			NkVector<NkString> nameSourceExt; ///< par entree
 			NkVector<NkNodeId> nodeSourceExt;
 			for (uint32 i = 0; i < (uint32)inputs.Size(); ++i) {
-				const char *a = detail::GroupSocketName(doc.GraphAt(graphIdx).Find(inputs[i].srcNode), inputs[i].srcSocket);
+				const char *a =
+					detail::GroupSocketName(doc.GraphAt(graphIdx).Find(inputs[i].srcNode), inputs[i].srcSocket);
 				nameSourceExt.PushBack(NkString(a ? a : ""));
 				nodeSourceExt.PushBack(inputs[i].srcNode);
 			}
 			NkVector<NkString> nameDestExt; ///< par croisement sortant
 			NkVector<NkNodeId> nodeDestExt;
 			for (uint32 i = 0; i < (uint32)outgoing.Size(); ++i) {
-				const char *b = detail::GroupSocketName(doc.GraphAt(graphIdx).Find(outgoing[i].to), outgoing[i].toSocket);
+				const char *b =
+					detail::GroupSocketName(doc.GraphAt(graphIdx).Find(outgoing[i].to), outgoing[i].toSocket);
 				nameDestExt.PushBack(NkString(b ? b : ""));
 				nodeDestExt.PushBack(outgoing[i].to);
 			}
@@ -429,15 +437,16 @@ namespace nkentseu {
 				p->y = sumY / (float32)n;
 			}
 			for (uint32 i = 0; i < (uint32)inputs.Size(); ++i)
-				doc.GraphAt(graphIdx).AddSocket(inst, inputs[i].name.CStr(), inputs[i].type, NkSocketDir::NK_SocketDir_Input);
+				doc.GraphAt(graphIdx).AddSocket(inst, inputs[i].name.CStr(), inputs[i].type,
+												NkSocketDir::NK_SocketDir_Input);
 			for (uint32 i = 0; i < (uint32)outputs.Size(); ++i)
-				doc.GraphAt(graphIdx).AddSocket(inst, outputs[i].name.CStr(), outputs[i].type, NkSocketDir::NK_SocketDir_Output);
+				doc.GraphAt(graphIdx).AddSocket(inst, outputs[i].name.CStr(), outputs[i].type,
+												NkSocketDir::NK_SocketDir_Output);
 
 			for (uint32 i = 0; i < (uint32)inputs.Size(); ++i) {
 				if (nameSourceExt[i].Size() == 0)
 					continue;
-				doc.GraphAt(graphIdx).Connect(nodeSourceExt[i], nameSourceExt[i].CStr(), inst,
-											  inputs[i].name.CStr());
+				doc.GraphAt(graphIdx).Connect(nodeSourceExt[i], nameSourceExt[i].CStr(), inst, inputs[i].name.CStr());
 			}
 			for (uint32 i = 0; i < (uint32)outgoing.Size(); ++i) {
 				if (outgoing[i].socket < 0 || nameDestExt[i].Size() == 0)
@@ -472,8 +481,8 @@ namespace nkentseu {
 		 * @param doc Le document qui contient le graphe et le sous-graphe.
 		 * @param graphIdx Index du graphe qui contient l'instance.
 		 * @param instance Identifiant du noeud d'instance.
-		 * @return NkGroupError::NK_GroupError_OK, ou NK_GroupError_Unknown_Graph, NK_GroupError_Unknown_Node, NK_GroupError_Not_An_Instance,
-		 *         NK_GroupError_Unknown_Subgraph.
+		 * @return NkGroupError::NK_GroupError_OK, ou NK_GroupError_Unknown_Graph, NK_GroupError_Unknown_Node,
+		 * NK_GroupError_Not_An_Instance, NK_GroupError_Unknown_Subgraph.
 		 * @note Ne supprime PAS la definition du sous-graphe : d'autres instances peuvent la designer, et la
 		 *       retirer decalerait les index de tous les graphes suivants.
 		 * @ingroup NKGraph
@@ -519,9 +528,9 @@ namespace nkentseu {
 			// et les destinataires exterieurs de chaque sortie — il peut y en
 			// avoir PLUSIEURS pour une seule prise, c'est tout l'interet de la
 			// deduplication faite au regroupement.
-			NkVector<NkString> destSocketNames;  ///< nom de la prise du groupe
-			NkVector<NkNodeId> destNode;  ///< noeud exterieur
-			NkVector<NkString> destSocket; ///< sa prise
+			NkVector<NkString> destSocketNames; ///< nom de la prise du groupe
+			NkVector<NkNodeId> destNode;		///< noeud exterieur
+			NkVector<NkString> destSocket;		///< sa prise
 			{
 				const NkNodeGraph &g = doc.GraphAt(graphIdx);
 				for (uint32 i = 0; i < g.LinkCount(); ++i) {

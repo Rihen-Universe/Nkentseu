@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKGRAPH_NKTEXGRAPH_H__
+#define __NKENTSEU_NKGRAPH_NKTEXGRAPH_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexGraph.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -52,12 +57,13 @@ namespace nkentseu {
 		 */
 		static const char *const NK_TP_GROUP = "groupe";
 		/**
-		 * @brief « entree=hauteur » : cette entree lit la carte TELLE QU'ELLE EST SOUS le calque du noeud. Quand la pile change
-		 * d'ordre, elle suit (un masque par les creux, un reglage pose sur ce qu'il y a dessous).
+		 * @brief « entree=hauteur » : cette entree lit la carte TELLE QU'ELLE EST SOUS le calque du noeud. Quand la
+		 * pile change d'ordre, elle suit (un masque par les creux, un reglage pose sur ce qu'il y a dessous).
 		 */
 		static const char *const NK_TP_BELOW = "dessous";
 		/**
-		 * @brief Les reglages qu'un fichier plus recent portait et que cette version ne connait pas : gardes, recrits tels quels.
+		 * @brief Les reglages qu'un fichier plus recent portait et que cette version ne connait pas : gardes, recrits
+		 * tels quels.
 		 */
 		static const char *const NK_TP_UNKNOWN = "inconnus";
 
@@ -67,21 +73,30 @@ namespace nkentseu {
 
 		/**
 		 * @enum NkTexCategory
-		 * @brief Le genre d'un reglage : un reel borne, un entier, un choix parmi des mots, une couleur, une rampe, un texte.
+		 * @brief Le genre d'un reglage : un reel borne, un entier, un choix parmi des mots, une couleur, une rampe, un
+		 * texte.
 		 * @ingroup NKTexture
 		 */
-		enum class NkTexCategory : uint8 { NK_TexCategory_Real = 0, NK_TexCategory_Integer, NK_TexCategory_Choice, NK_TexCategory_Color, NK_TexCategory_Ramp, NK_TexCategory_Text };
+		enum class NkTexCategory : uint8 {
+			NK_TexCategory_Real = 0,
+			NK_TexCategory_Integer,
+			NK_TexCategory_Choice,
+			NK_TexCategory_Color,
+			NK_TexCategory_Ramp,
+			NK_TexCategory_Text
+		};
 
 		/**
 		 * @struct NkTexSocket
-		 * @brief Une prise d'un type de noeud (entree ou sortie) : son nom, gris ou couleur, et sa constante quand rien n'y est branche.
+		 * @brief Une prise d'un type de noeud (entree ou sortie) : son nom, gris ou couleur, et sa constante quand rien
+		 * n'y est branche.
 		 * @ingroup NKTexture
 		 */
 		struct NkTexSocket {
 				const char *name = nullptr;
-				bool color = false;	///< le type de la prise (gris sinon)
-				float32 fallback = 0.f;	///< la constante d'une entree libre (0..1)
-				bool optional = false; ///< libre, elle est ABSENTE (pas une constante)
+				bool color = false;		///< le type de la prise (gris sinon)
+				float32 fallback = 0.f; ///< la constante d'une entree libre (0..1)
+				bool optional = false;	///< libre, elle est ABSENTE (pas une constante)
 		};
 
 		/**
@@ -100,16 +115,18 @@ namespace nkentseu {
 				const char *text = nullptr;
 				const char *help = nullptr;
 				/**
-				 * @brief Un reglage de CALQUE (l'oeil, le dossier, le rang) : la pile le tient ; il ne se montre ni dans les
-				 * reglages du noeud ni dans la documentation donnee a une IA.
+				 * @brief Un reglage de CALQUE (l'oeil, le dossier, le rang) : la pile le tient ; il ne se montre ni
+				 * dans les reglages du noeud ni dans la documentation donnee a une IA.
 				 */
 				bool layer = false;
 		};
 
 		struct NkTexImage;
+
 		namespace texcompute {
 			struct View;
 		}
+
 		/**
 		 * @typedef NkTexNodeComputeFn
 		 * @brief Le calcul d'un noeud : une image par sortie. false : `err` dit pourquoi.
@@ -123,10 +140,10 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		struct NkTexKind {
-				const char *key = nullptr;		 ///< le type, tel qu'il s'ecrit (« bruit »)
-				const char *title = nullptr;	 ///< le titre affiche
+				const char *key = nullptr;		///< le type, tel qu'il s'ecrit (« bruit »)
+				const char *title = nullptr;	///< le titre affiche
 				const char *category = nullptr; ///< Source, Motif, Filtre, Melange, Sortie
-				const char *help = nullptr;		 ///< une phrase, pour l'utilisateur et pour l'IA
+				const char *help = nullptr;		///< une phrase, pour l'utilisateur et pour l'IA
 				const char *synonyms = nullptr; ///< « noise|fbm » : ce qu'un petit modele ecrit
 				NkTexSocket inputs[NK_TEX_INPUTS_MAX];
 				uint32 nInputs = 0;
@@ -135,17 +152,19 @@ namespace nkentseu {
 				NkTexSetting settings[NK_TEX_SETTINGS_MAX];
 				uint32 nSettings = 0;
 				/**
-				 * @brief Son calcul (NkTex*Nodes.cpp) ; nul : un noeud du premier catalogue, calcule dans NkTexGraph.cpp.
+				 * @brief Son calcul (NkTex*Nodes.cpp) ; nul : un noeud du premier catalogue, calcule dans
+				 * NkTexGraph.cpp.
 				 */
 				NkTexNodeComputeFn calc = nullptr;
 				/**
-				 * @brief LE TEMPS (16/12/2026, PREVU, rien ne l'utilise) : vrai, son image depend de NkTexEvaluator::instant (lave, eau).
-				 * Lui seul, et ce qui le lit, se recalcule alors d'un instant a l'autre.
+				 * @brief LE TEMPS (16/12/2026, PREVU, rien ne l'utilise) : vrai, son image depend de
+				 * NkTexEvaluator::instant (lave, eau). Lui seul, et ce qui le lit, se recalcule alors d'un instant a
+				 * l'autre.
 				 */
 				bool time = false;
 				/**
-				 * @brief UN SEMEUR : une image branchee sur un nombre (reel) se lit au CENTRE de chaque element, jamais point par
-				 * point ; un element garde donc une seule taille, un seul angle (texcalcul::View::At).
+				 * @brief UN SEMEUR : une image branchee sur un nombre (reel) se lit au CENTRE de chaque element, jamais
+				 * point par point ; un element garde donc une seule taille, un seul angle (texcalcul::View::At).
 				 */
 				bool byElement = false;
 
@@ -219,6 +238,7 @@ namespace nkentseu {
 				bool Valid() const {
 					return w > 0 && h > 0 && channels > 0;
 				}
+
 				/**
 				 * @fn Create
 				 * @brief Donne a l'image sa taille et son nombre de canaux, et dimensionne ses pixels.
@@ -256,7 +276,8 @@ namespace nkentseu {
 		struct NkTexMaps {
 				NkTexImage color, normal, orm, height;
 				/**
-				 * @brief Ce qui est plein (1) ou troue (0) : une feuille decoupee. VIDE quand la matiere ne dit rien de son opacite.
+				 * @brief Ce qui est plein (1) ou troue (0) : une feuille decoupee. VIDE quand la matiere ne dit rien de
+				 * son opacite.
 				 */
 				NkTexImage opacity;
 		};
@@ -310,9 +331,11 @@ namespace nkentseu {
 				float32 t = 0.f;
 				float32 c[3] = {0.f, 0.f, 0.f};
 		};
+
 		/**
 		 * @fn NkTexReadRamp
-		 * @brief Lit une rampe « 0 #101010 ; 0.5 #804020 ; 1 #ffffff » : des positions de 0 a 1, croissantes, et leurs couleurs.
+		 * @brief Lit une rampe « 0 #101010 ; 0.5 #804020 ; 1 #ffffff » : des positions de 0 a 1, croissantes, et leurs
+		 * couleurs.
 		 * @param s Le texte de la rampe.
 		 * @param out Recoit les arrets ; videe avant d'etre remplie.
 		 * @param error Si non nul, recoit la raison d'un refus.
@@ -347,11 +370,11 @@ namespace nkentseu {
 				 * @param out Recoit les cartes de la matiere.
 				 * @param error Si non nul, recoit la raison d'un refus.
 				 * @param all Vrai : calcule aussi les noeuds que la sortie ne lit pas.
-				 * @return false si la taille est hors bornes, si le graphe a un cycle, un type inconnu, une entree sans image,
-				 *         ou s'il n'a pas de noeud sortie ; true sinon.
+				 * @return false si la taille est hors bornes, si le graphe a un cycle, un type inconnu, une entree sans
+				 * image, ou s'il n'a pas de noeud sortie ; true sinon.
 				 */
 				bool Compute(const graph::NkNodeGraph &g, int32 size, NkTexMaps &out, NkString *error = nullptr,
-							  bool all = false);
+							 bool all = false);
 				/**
 				 * @fn ImageOf
 				 * @brief L'image d'un noeud a la derniere evaluation (nullptr : pas calculee).
@@ -360,6 +383,7 @@ namespace nkentseu {
 				 * @return L'image gardee en memoire, ou nullptr.
 				 */
 				const NkTexImage *ImageOf(graph::NkNodeId n, uint32 output = 0) const;
+
 				/**
 				 * @fn LastComputed
 				 * @brief Le nombre de noeuds recalcules par le dernier Compute.
@@ -368,6 +392,7 @@ namespace nkentseu {
 				uint32 LastComputed() const {
 					return mComputed;
 				}
+
 				/**
 				 * @fn LastReused
 				 * @brief Le nombre de noeuds repris de la memoire (inchanges) par le dernier Compute.
@@ -376,6 +401,7 @@ namespace nkentseu {
 				uint32 LastReused() const {
 					return mReused;
 				}
+
 				/**
 				 * @fn Forget
 				 * @brief Vide la memoire par noeud : le prochain Compute refait tout.
@@ -391,6 +417,7 @@ namespace nkentseu {
 						bool seen = false;
 						NkTexImage img[NK_TEX_OUTPUTS_MAX];
 				};
+
 				NkVector<Cell> mCells;
 				uint32 mComputed = 0, mReused = 0;
 		};
@@ -419,7 +446,8 @@ namespace nkentseu {
 		bool NkTexSphere(const NkTexMaps &c, int32 size, float32 repeat, NkTexImage &out);
 		/**
 		 * @fn NkTexFlat
-		 * @brief La matiere posee a plat, `times` x `times` tuiles, sous la meme lumiere que la boule ; trouee, elle laisse voir un fond clair.
+		 * @brief La matiere posee a plat, `times` x `times` tuiles, sous la meme lumiere que la boule ; trouee, elle
+		 * laisse voir un fond clair.
 		 * @param c Les cartes de la matiere ; couleur, normale et orm doivent etre valides.
 		 * @param size Le cote de l'image, en pixels (16 a 4096).
 		 * @param times Le nombre de tuiles sur chaque cote.
@@ -447,3 +475,5 @@ namespace nkentseu {
 
 	} // namespace textures
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKGRAPH_NKTEXGRAPH_H__

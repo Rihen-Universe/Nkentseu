@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKGRAPH_NKTEXSTACK_H__
+#define __NKENTSEU_NKGRAPH_NKTEXSTACK_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexStack.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -17,13 +22,14 @@
 //
 //     pile                                             la liste, du haut vers le bas
 //     pile ajouter couleur|matiere|image|motif|reglage "Nom" [couleur=#.. matiere=.. fichier=.. motif=.. filtre=..]
-//                  [opacite= mode= canaux=couleur,relief masque=aretes quantite=0.3 echelle= sur="Autre" dossier="Usure"]
+//                  [opacite= mode= canaux=couleur,relief masque=aretes quantite=0.3 echelle= sur="Autre"
+//                  dossier="Usure"]
 //     pile regler "Nom" opacite=0.5 visible=non mode=multiplier mode.relief=ajouter opacite.metal=0.3 canal.metal=non
 //                  couleur=#a04020 rugosite=0.8 metal=0 occlusion=1
 //     pile masque "Nom" aretes|creux|relief|occlusion|taches...|aucun [quantite= echelle= inverse=oui]
 //     pile sur "Nom" "Autre" | pile sous "Nom" "Autre" | pile monter "Nom" | pile descendre "Nom"
-//     pile dossier "Nom" "Usure" | pile dossier "Nom" aucun      (un nom de dossier se règle et se range comme un calque)
-//     pile dupliquer "Nom" | pile renommer "Nom" "Nouveau" | pile retirer "Nom"
+//     pile dossier "Nom" "Usure" | pile dossier "Nom" aucun      (un nom de dossier se règle et se range comme un
+//     calque) pile dupliquer "Nom" | pile renommer "Nom" "Nouveau" | pile retirer "Nom"
 //
 // LA PEINTURE (plus tard) : des nœuds « image » au réglage role=peinture, un par carte, et un autre pour le masque.
 
@@ -32,7 +38,8 @@
 namespace nkentseu {
 	namespace textures {
 
-		/** @brief Le nombre de canaux d'une matiere : couleur, rugosite, metal, hauteur, occlusion (les entrees de la sortie). */
+		/** @brief Le nombre de canaux d'une matiere : couleur, rugosite, metal, hauteur, occlusion (les entrees de la
+		 * sortie). */
 		static constexpr uint32 NK_TEX_CHANNELS = 5;
 		/**
 		 * @fn NkTexChannel
@@ -56,7 +63,14 @@ namespace nkentseu {
 		 * @brief Le genre d'un calque : ce qu'il pose sur la matiere de dessous.
 		 * @ingroup NKTexture
 		 */
-		enum class NkTexLayerCategory : uint8 { NK_TexLayerCategory_Color = 0, NK_TexLayerCategory_Material, NK_TexLayerCategory_Image, NK_TexLayerCategory_Pattern, NK_TexLayerCategory_Setting, NK_TexLayerCategory_Paint };
+		enum class NkTexLayerCategory : uint8 {
+			NK_TexLayerCategory_Color = 0,
+			NK_TexLayerCategory_Material,
+			NK_TexLayerCategory_Image,
+			NK_TexLayerCategory_Pattern,
+			NK_TexLayerCategory_Setting,
+			NK_TexLayerCategory_Paint
+		};
 		/**
 		 * @fn NkTexLayerCategoryName
 		 * @brief Le nom d'un genre de calque, tel que le verbe « pile ajouter » le prend.
@@ -72,22 +86,25 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		struct NkTexLayerChannel {
-				graph::NkNodeId node = graph::NK_NODE_INVALID; ///< son « melange » sur cette carte ; invalide : elle n'est pas touchée
-				bool active = false; ///< vrai si le calque touche cette carte
-				int32 mode = 0; ///< le rang dans le choix « mode » du catalogue
-				float32 opacity = 1.f; ///< l'opacite propre a cette carte
+				graph::NkNodeId node =
+					graph::NK_NODE_INVALID; ///< son « melange » sur cette carte ; invalide : elle n'est pas touchée
+				bool active = false;		///< vrai si le calque touche cette carte
+				int32 mode = 0;				///< le rang dans le choix « mode » du catalogue
+				float32 opacity = 1.f;		///< l'opacite propre a cette carte
 		};
+
 		/**
 		 * @struct NkTexLayer
 		 * @brief Un calque, tel qu'on le LIT dans le graphe : un groupe de noeuds « melange » enfiles devant la sortie.
-		 * @note La pile n'est rangee nulle part : elle se lit dans le graphe (NkTexReadStack), et le verbe « pile » y ecrit.
+		 * @note La pile n'est rangee nulle part : elle se lit dans le graphe (NkTexReadStack), et le verbe « pile » y
+		 * ecrit.
 		 * @ingroup NKTexture
 		 */
 		struct NkTexLayer {
-				NkString name, folder; ///< son nom (celui du groupe), et son dossier (vide : aucun)
+				NkString name, folder;					   ///< son nom (celui du groupe), et son dossier (vide : aucun)
 				bool visible = true, folderVisible = true; ///< le calque, et son dossier, sont-ils montres
 				float32 opacity = 1.f, folderOpacity = 1.f; ///< l'opacite du calque, et celle de son dossier
-				int32 rank = 0; ///< sa place dans la pile, lue dans le graphe
+				int32 rank = 0;								///< sa place dans la pile, lue dans le graphe
 				NkTexLayerCategory category = NkTexLayerCategory::NK_TexLayerCategory_Pattern; ///< ce qu'il pose
 				NkTexLayerChannel channels[NK_TEX_CHANNELS]; ///< ce qu'il fait sur chaque carte
 				/** @brief Ce qu'il pose (l'image de ce noeud ; invalide : la couleur unie `plain`), et son masque. */
@@ -96,9 +113,9 @@ namespace nkentseu {
 				/** @brief Le masque tel qu'on l'a demande ; vide : il n'y en a pas, ou il est fait a la main. */
 				NkString pattern;
 				float32 quantity = 0.3f, scale = 0.f; ///< les reglages du masque demande
-				int32 seed = -1; ///< la graine du masque ; -1 : pas encore choisie
-				bool inverse = false; ///< le masque est-il inverse
-				uint32 nodes = 0; ///< le nombre de noeuds du groupe
+				int32 seed = -1;					  ///< la graine du masque ; -1 : pas encore choisie
+				bool inverse = false;				  ///< le masque est-il inverse
+				uint32 nodes = 0;					  ///< le nombre de noeuds du groupe
 		};
 
 		/**
@@ -137,10 +154,13 @@ namespace nkentseu {
 		/**
 		 * @fn NkTexMutationStack
 		 * @brief CONTRE-EPREUVES des bancs.
-		 * @param what 0 : normal ; 1 : ranger un calque oublie de refaire les fils ; 2 : un masque ne suit plus ce qu'il y a dessous.
+		 * @param what 0 : normal ; 1 : ranger un calque oublie de refaire les fils ; 2 : un masque ne suit plus ce
+		 * qu'il y a dessous.
 		 * @ingroup NKTexture
 		 */
 		void NkTexMutationStack(int32 what);
 
 	} // namespace textures
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKGRAPH_NKTEXSTACK_H__

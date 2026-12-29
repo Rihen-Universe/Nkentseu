@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexLook.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -21,19 +23,25 @@ namespace nkentseu {
 			struct Lab {
 					float32 l = 0.f, a = 0.f, b = 0.f;
 			};
+
 			Lab ToLab(const float32 c[3]) {
 				const float32 r = c[0] < 0.f ? 0.f : c[0], v = c[1] < 0.f ? 0.f : c[1], b = c[2] < 0.f ? 0.f : c[2];
 				const float32 x = (0.4124f * r + 0.3576f * v + 0.1805f * b) / 0.9505f;
 				const float32 y = 0.2126f * r + 0.7152f * v + 0.0722f * b;
 				const float32 z = (0.0193f * r + 0.1192f * v + 0.9505f * b) / 1.089f;
-				auto F = [](float32 t) { return t > 0.008856f ? math::NkCbrt(t) : 7.787f * t + 16.f / 116.f; };
+				auto F = [](float32 t) {
+					// La courbe de CIE Lab (racine cubique, linéaire près du noir).
+					return t > 0.008856f ? math::NkCbrt(t) : 7.787f * t + 16.f / 116.f;
+				};
 				const float32 fx = F(x), fy = F(y), fz = F(z);
 				return {116.f * fy - 16.f, 500.f * (fx - fy), 200.f * (fy - fz)};
 			}
+
 			float32 Diff(const Lab &p, const Lab &q) {
 				const float32 d = p.l - q.l, e = p.a - q.a, f = p.b - q.b;
 				return math::NkSqrt(d * d + e * e + f * f);
 			}
+
 			/// L'image ramenee a kCote x kCote, en moyennant : un canal (gris) ou trois.
 			void Reduce(const NkTexImage &im, NkVector<float32> &out, int32 channels) {
 				out.Resize((usize)(kSide * kSide * channels), 0.f);
@@ -52,6 +60,7 @@ namespace nkentseu {
 						}
 					}
 			}
+
 			/// L'autocorrelation le long d'un axe : le premier vrai sommet apres la descente donne le pas du motif ;
 			/// `grain` : le decalage ou l'image ne se ressemble plus qu'a moitie.
 			int32 Step(const NkVector<float32> &v, bool vertical, float32 &grain) {
@@ -70,7 +79,8 @@ namespace nkentseu {
 					for (int32 y = 0; y < kSide; ++y)
 						for (int32 x = 0; x < kSide; ++x) {
 							const int32 x2 = vertical ? x : (x + d) % kSide, y2 = vertical ? (y + d) % kSide : y;
-							s += ((float64)v[(usize)(y * kSide + x)] - avg) * ((float64)v[(usize)(y2 * kSide + x2)] - avg);
+							s += ((float64)v[(usize)(y * kSide + x)] - avg) *
+								 ((float64)v[(usize)(y2 * kSide + x2)] - avg);
 						}
 					r[d] = (float32)(s / var);
 				}
@@ -95,6 +105,7 @@ namespace nkentseu {
 						return (int32)((float32)kSide / (float32)d + 0.5f);
 				return 0;
 			}
+
 			void Sentence(NkString &o, const char *format, ...) {
 				char b[320];
 				va_list a;
@@ -103,12 +114,23 @@ namespace nkentseu {
 				va_end(a);
 				o.Append(b);
 			}
+
 			const char *Brightness(float32 l) {
-				return l < 14.f ? "très sombre" : l < 34.f ? "sombre" : l < 60.f ? "moyenne" : l < 80.f ? "claire" : "très claire";
+				return l < 14.f	  ? "très sombre"
+					   : l < 34.f ? "sombre"
+					   : l < 60.f ? "moyenne"
+					   : l < 80.f ? "claire"
+								  : "très claire";
 			}
+
 			const char *Surface(float32 r) {
-				return r < 0.2f ? "très brillante" : r < 0.4f ? "brillante" : r < 0.6f ? "satinée" : r < 0.8f ? "plutôt mate" : "mate";
+				return r < 0.2f	  ? "très brillante"
+					   : r < 0.4f ? "brillante"
+					   : r < 0.6f ? "satinée"
+					   : r < 0.8f ? "plutôt mate"
+								  : "mate";
 			}
+
 			const char *Relief(float32 p) {
 				return p < 0.015f ? "plat" : p < 0.07f ? "léger" : p < 0.2f ? "net" : "fort";
 			}
@@ -116,7 +138,39 @@ namespace nkentseu {
 
 		NkString NkTexColorName(const float32 lin[3]) {
 			// les valeurs sont celles des commandes (NkTexReadColor) : un mot dit ici se relit tel quel
-			static const char *const kNames[][2] = {{"noir", "noir"}, {"blanc", "blanc"}, {"gris", "gris"}, {"gris_clair", "gris clair"}, {"gris_fonce", "gris foncé"}, {"rouge", "rouge"}, {"rouge_fonce", "rouge foncé"}, {"bordeaux", "bordeaux"}, {"brique", "rouge brique"}, {"rose", "rose"}, {"orange", "orange"}, {"rouille", "rouille"}, {"jaune", "jaune"}, {"ocre", "ocre"}, {"beige", "beige"}, {"creme", "crème"}, {"brun", "brun"}, {"brun_fonce", "brun foncé"}, {"brun_clair", "brun clair"}, {"vert", "vert"}, {"vert_fonce", "vert foncé"}, {"vert_clair", "vert clair"}, {"olive", "vert olive"}, {"turquoise", "turquoise"}, {"bleu", "bleu"}, {"bleu_clair", "bleu clair"}, {"bleu_nuit", "bleu nuit"}, {"bleu_canard", "bleu canard"}, {"violet", "violet"}, {"mauve", "mauve"}, {"aubergine", "aubergine"}, {"taupe", "taupe"}, {"saumon", "saumon"}};
+			static const char *const kNames[][2] = {{"noir", "noir"},
+													{"blanc", "blanc"},
+													{"gris", "gris"},
+													{"gris_clair", "gris clair"},
+													{"gris_fonce", "gris foncé"},
+													{"rouge", "rouge"},
+													{"rouge_fonce", "rouge foncé"},
+													{"bordeaux", "bordeaux"},
+													{"brique", "rouge brique"},
+													{"rose", "rose"},
+													{"orange", "orange"},
+													{"rouille", "rouille"},
+													{"jaune", "jaune"},
+													{"ocre", "ocre"},
+													{"beige", "beige"},
+													{"creme", "crème"},
+													{"brun", "brun"},
+													{"brun_fonce", "brun foncé"},
+													{"brun_clair", "brun clair"},
+													{"vert", "vert"},
+													{"vert_fonce", "vert foncé"},
+													{"vert_clair", "vert clair"},
+													{"olive", "vert olive"},
+													{"turquoise", "turquoise"},
+													{"bleu", "bleu"},
+													{"bleu_clair", "bleu clair"},
+													{"bleu_nuit", "bleu nuit"},
+													{"bleu_canard", "bleu canard"},
+													{"violet", "violet"},
+													{"mauve", "mauve"},
+													{"aubergine", "aubergine"},
+													{"taupe", "taupe"},
+													{"saumon", "saumon"}};
 			const Lab p = ToLab(lin);
 			float32 better = 1e9f;
 			const char *name = "gris";
@@ -202,7 +256,8 @@ namespace nkentseu {
 				}
 				for (int32 k = 0; k < K; ++k)
 					if (count[k])
-						center[k] = {(float32)(sl[k][0] / count[k]), (float32)(sl[k][1] / count[k]), (float32)(sl[k][2] / count[k])};
+						center[k] = {(float32)(sl[k][0] / count[k]), (float32)(sl[k][1] / count[k]),
+									 (float32)(sl[k][2] / count[k])};
 			}
 			for (int32 k = 0; k < K; ++k) // deux groupes que l'oeil confond n'en font qu'un
 				for (int32 q = k + 1; q < K; ++q)
@@ -237,7 +292,8 @@ namespace nkentseu {
 				me += c.orm.px[(usize)(i * 3 + 2)];
 			}
 			for (int32 i = 0; i < c.normal.w * c.normal.h; ++i) {
-				const float32 nx = c.normal.px[(usize)(i * 3)] * 2.f - 1.f, ny = c.normal.px[(usize)(i * 3 + 1)] * 2.f - 1.f;
+				const float32 nx = c.normal.px[(usize)(i * 3)] * 2.f - 1.f,
+							  ny = c.normal.px[(usize)(i * 3 + 1)] * 2.f - 1.f;
 				pe += math::NkSqrt(nx * nx + ny * ny);
 			}
 			if (N > 0) {
@@ -270,19 +326,37 @@ namespace nkentseu {
 		void NkTexTellMeasures(const NkTexMeasures &m, NkString &o) {
 			o.Append("Couleurs : ");
 			for (usize i = 0; i < m.colors.Size(); ++i)
-				Sentence(o, "%s%s %s (%d %%)", i ? ", " : "", NkTexColorName(m.colors[i].lin).CStr(), NkTexWriteColor(m.colors[i].lin).CStr(), (int)(m.colors[i].part * 100.f + 0.5f));
-			Sentence(o, ". Clarté %s (%d sur 100), contraste %s.", Brightness(m.brightness), (int)(m.brightness + 0.5f), m.contrast < 1.5f ? "nul : une couleur unie" : m.contrast < 5.f ? "faible" : m.contrast < 14.f ? "moyen" : "fort");
+				Sentence(o, "%s%s %s (%d %%)", i ? ", " : "", NkTexColorName(m.colors[i].lin).CStr(),
+						 NkTexWriteColor(m.colors[i].lin).CStr(), (int)(m.colors[i].part * 100.f + 0.5f));
+			Sentence(o, ". Clarté %s (%d sur 100), contraste %s.", Brightness(m.brightness), (int)(m.brightness + 0.5f),
+					 m.contrast < 1.5f	 ? "nul : une couleur unie"
+					 : m.contrast < 5.f	 ? "faible"
+					 : m.contrast < 14.f ? "moyen"
+										 : "fort");
 			if (m.patternsX > 1 && m.patternsY > 1)
-				Sentence(o, " Motif : environ %d éléments sur la largeur, %d sur la hauteur.", (int)m.patternsX, (int)m.patternsY);
+				Sentence(o, " Motif : environ %d éléments sur la largeur, %d sur la hauteur.", (int)m.patternsX,
+						 (int)m.patternsY);
 			else if (m.patternsX > 1 || m.patternsY > 1)
-				Sentence(o, " Motif : des bandes, environ %d sur la %s.", (int)(m.patternsX > 1 ? m.patternsX : m.patternsY), m.patternsX > 1 ? "largeur" : "hauteur");
+				Sentence(o, " Motif : des bandes, environ %d sur la %s.",
+						 (int)(m.patternsX > 1 ? m.patternsX : m.patternsY), m.patternsX > 1 ? "largeur" : "hauteur");
 			else if (m.contrast >= 1.5f)
-				Sentence(o, " Motif : sans pas régulier, des taches %s (%d %% de la largeur).", m.grain < 0.04f ? "très fines" : m.grain < 0.1f ? "fines" : m.grain < 0.25f ? "moyennes" : "larges", (int)(m.grain * 100.f + 0.5f));
-			Sentence(o, " Surface %s (rugosité %.2f%s)%s.", Surface(m.roughness), (double)m.roughness, m.roughnessDiff > 0.12f ? ", très variable d'un endroit à l'autre" : "", m.metal > 0.6f ? ", en métal" : m.metal > 0.1f ? ", en partie métallique" : "");
-			Sentence(o, " Relief %s.%s", Relief(m.slope), m.seam < 2.f ? " Pas de couture." : " ATTENTION : une couture se voit au bord de la tuile.");
+				Sentence(o, " Motif : sans pas régulier, des taches %s (%d %% de la largeur).",
+						 m.grain < 0.04f   ? "très fines"
+						 : m.grain < 0.1f  ? "fines"
+						 : m.grain < 0.25f ? "moyennes"
+										   : "larges",
+						 (int)(m.grain * 100.f + 0.5f));
+			Sentence(o, " Surface %s (rugosité %.2f%s)%s.", Surface(m.roughness), (double)m.roughness,
+					 m.roughnessDiff > 0.12f ? ", très variable d'un endroit à l'autre" : "",
+					 m.metal > 0.6f	  ? ", en métal"
+					 : m.metal > 0.1f ? ", en partie métallique"
+									  : "");
+			Sentence(o, " Relief %s.%s", Relief(m.slope),
+					 m.seam < 2.f ? " Pas de couture." : " ATTENTION : une couture se voit au bord de la tuile.");
 		}
 
-		float32 NkTexTellChange(const NkTexMaps &before, const NkTexMeasures &ma, const NkTexMaps &after, const NkTexMeasures &mp, NkString &o) {
+		float32 NkTexTellChange(const NkTexMaps &before, const NkTexMeasures &ma, const NkTexMaps &after,
+								const NkTexMeasures &mp, NkString &o) {
 			NkVector<float32> a, b;
 			Reduce(before.color, a, 3);
 			Reduce(after.color, b, 3);
@@ -303,7 +377,8 @@ namespace nkentseu {
 			};
 			const float32 dl = db.l - da.l, dA = db.a - da.a, dB = db.b - da.b;
 			if (math::NkAbs(dl) > 2.f)
-				Said(dl > 0.f ? (dl > 12.f ? "bien plus claire" : "plus claire") : (dl < -12.f ? "bien plus sombre" : "plus sombre"));
+				Said(dl > 0.f ? (dl > 12.f ? "bien plus claire" : "plus claire")
+							  : (dl < -12.f ? "bien plus sombre" : "plus sombre"));
 			if (dA > 3.f)
 				Said("plus rouge");
 			if (dA < -3.f)
@@ -322,7 +397,8 @@ namespace nkentseu {
 				Said("plus de relief");
 			if (ma.slope > mp.slope * 1.15f + 0.004f)
 				Said("moins de relief");
-			const int32 xa = ma.patternsX > ma.patternsY ? ma.patternsX : ma.patternsY, xb = mp.patternsX > mp.patternsY ? mp.patternsX : mp.patternsY;
+			const int32 xa = ma.patternsX > ma.patternsY ? ma.patternsX : ma.patternsY,
+						xb = mp.patternsX > mp.patternsY ? mp.patternsX : mp.patternsY;
 			if (xa > 1 && xb > 1 && (xb * 4 > xa * 5 || xa * 4 > xb * 5))
 				Said(xb > xa ? "motif plus petit" : "motif plus gros");
 			if (part < 0.005f && named.Empty())
@@ -352,7 +428,10 @@ namespace nkentseu {
 					for (int32 x = 0; x < side * 2; ++x)
 						for (int32 k = 0; k < 3; ++k) {
 							const float32 v = x < side ? flat.Channel(x, y, k) : ball.Channel(x - side, y, k);
-							out.px[(usize)(((y + r * (side + 4)) * out.w + x + (x < side ? 0 : 4)) * 3 + k)] = NkTexToSRGB(v < 0.f ? 0.f : v > 1.f ? 1.f : v);
+							out.px[(usize)(((y + r * (side + 4)) * out.w + x + (x < side ? 0 : 4)) * 3 + k)] =
+								NkTexToSRGB(v < 0.f	  ? 0.f
+											: v > 1.f ? 1.f
+													  : v);
 						}
 			}
 			return true;

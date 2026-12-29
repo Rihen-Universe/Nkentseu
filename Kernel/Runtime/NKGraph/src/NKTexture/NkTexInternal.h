@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKGRAPH_NKTEXINTERNAL_H__
+#define __NKENTSEU_NKGRAPH_NKTEXINTERNAL_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexInternal.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -86,6 +91,7 @@ namespace nkentseu {
 				const int32 i = (int32)x;
 				return (x < (float32)i) ? i - 1 : i;
 			}
+
 			/**
 			 * @fn Frac
 			 * @brief La partie fractionnaire, toujours dans [0, 1) : replie une coordonnee sur la tuile.
@@ -95,6 +101,7 @@ namespace nkentseu {
 			inline float32 Frac(float32 x) {
 				return x - (float32)Floor(x);
 			}
+
 			/**
 			 * @fn PositiveMod
 			 * @brief Le reste positif de a par p, meme pour un `a` negatif.
@@ -106,9 +113,11 @@ namespace nkentseu {
 				const int32 r = a % p;
 				return r < 0 ? r + p : r;
 			}
+
 			/**
 			 * @fn Mod
-			 * @brief Replie une case de grille sur la tuile (PositiveMod) ; sous la contre-epreuve NkTexMutationNonPeriodic, ne replie pas.
+			 * @brief Replie une case de grille sur la tuile (PositiveMod) ; sous la contre-epreuve
+			 * NkTexMutationNonPeriodic, ne replie pas.
 			 * @param a La case.
 			 * @param p Le nombre de cases de la tuile.
 			 * @return La case repliee, ou `a` tel quel sous la contre-epreuve.
@@ -116,6 +125,7 @@ namespace nkentseu {
 			inline int32 Mod(int32 a, int32 p) {
 				return gNotPeriodic ? a : PositiveMod(a, p);
 			}
+
 			/**
 			 * @fn Clamp
 			 * @brief Borne une valeur entre deux limites.
@@ -127,6 +137,7 @@ namespace nkentseu {
 			inline float32 Clamp(float32 x, float32 a, float32 b) {
 				return x < a ? a : (x > b ? b : x);
 			}
+
 			/**
 			 * @fn Absolute
 			 * @brief La valeur absolue.
@@ -136,6 +147,7 @@ namespace nkentseu {
 			inline float32 Absolute(float32 x) {
 				return x < 0.f ? -x : x;
 			}
+
 			/**
 			 * @fn Smooth
 			 * @brief La courbe de lissage quintique 6t^5 - 15t^4 + 10t^3 (pentes et courbures nulles en 0 et 1).
@@ -145,6 +157,7 @@ namespace nkentseu {
 			inline float32 Smooth(float32 t) {
 				return t * t * t * (t * (t * 6.f - 15.f) + 10.f);
 			}
+
 			/**
 			 * @fn SmoothStep
 			 * @brief Une marche douce (smoothstep) de 0 en `a` a 1 en `b` ; si a == b, un seuil net.
@@ -159,6 +172,7 @@ namespace nkentseu {
 				const float32 t = Clamp((x - a) / (b - a), 0.f, 1.f);
 				return t * t * (3.f - 2.f * t);
 			}
+
 			/**
 			 * @fn Blend
 			 * @brief L'interpolation lineaire entre deux valeurs.
@@ -170,6 +184,7 @@ namespace nkentseu {
 			inline float32 Blend(float32 a, float32 b, float32 t) {
 				return a + (b - a) * t;
 			}
+
 			/**
 			 * @fn Hash
 			 * @brief Le hachage entier d'une case de grille : le hasard reproductible des bruits.
@@ -183,6 +198,7 @@ namespace nkentseu {
 				h = (h ^ (h >> 13)) * 1274126177u;
 				return h ^ (h >> 16);
 			}
+
 			/**
 			 * @fn Random
 			 * @brief Un hasard reproductible dans [0, 1) pour une case de grille (24 bits de Hash).
@@ -194,9 +210,11 @@ namespace nkentseu {
 			inline float32 Random(int32 x, int32 y, uint32 g) {
 				return (float32)(Hash(x, y, g) & 0xFFFFFFu) / 16777216.f;
 			}
+
 			/**
 			 * @fn ValueNoise
-			 * @brief Un bruit de valeurs, de 0 a 1 : un hasard par coin de grille, interpole par Smooth ; replie sur la tuile.
+			 * @brief Un bruit de valeurs, de 0 a 1 : un hasard par coin de grille, interpole par Smooth ; replie sur la
+			 * tuile.
 			 * @param u La position horizontale, en fraction de tuile.
 			 * @param v La position verticale, en fraction de tuile.
 			 * @param px Le nombre de cases sur la largeur.
@@ -209,11 +227,14 @@ namespace nkentseu {
 				const int32 x0 = Floor(x), y0 = Floor(y);
 				const float32 fx = Smooth(x - (float32)x0), fy = Smooth(y - (float32)y0);
 				const int32 a = Mod(x0, px), b = Mod(x0 + 1, px), c = Mod(y0, py), d = Mod(y0 + 1, py);
-				return Blend(Blend(Random(a, c, g), Random(b, c, g), fx), Blend(Random(a, d, g), Random(b, d, g), fx), fy);
+				return Blend(Blend(Random(a, c, g), Random(b, c, g), fx), Blend(Random(a, d, g), Random(b, d, g), fx),
+							 fy);
 			}
+
 			/**
 			 * @fn Fbm
-			 * @brief Des octaves de ValueNoise sommees (chacune deux fois plus fine et deux fois plus faible), ramenees a 0..1.
+			 * @brief Des octaves de ValueNoise sommees (chacune deux fois plus fine et deux fois plus faible), ramenees
+			 * a 0..1.
 			 * @param u La position horizontale, en fraction de tuile.
 			 * @param v La position verticale, en fraction de tuile.
 			 * @param px Le nombre de cases de la premiere octave, sur la largeur.
@@ -234,8 +255,8 @@ namespace nkentseu {
 
 			/**
 			 * @fn GradientNoise
-			 * @brief Un bruit de PENTES, de -1 a 1 : chaque coin de la grille tire une direction, pas une valeur. Ses bosses ne
-			 * s'alignent pas sur la grille (ValueNoise fait des carres des qu'on en suit les cretes).
+			 * @brief Un bruit de PENTES, de -1 a 1 : chaque coin de la grille tire une direction, pas une valeur. Ses
+			 * bosses ne s'alignent pas sur la grille (ValueNoise fait des carres des qu'on en suit les cretes).
 			 * @param u La position horizontale, en fraction de tuile.
 			 * @param v La position verticale, en fraction de tuile.
 			 * @param px Le nombre de cases sur la largeur.
@@ -252,7 +273,8 @@ namespace nkentseu {
 					return (fx - (float32)i) * math::NkCos(t) + (fy - (float32)j) * math::NkSin(t);
 				};
 				const float32 a = Smooth(fx), b = Smooth(fy);
-				return 1.41421356f * Blend(Blend(Corner(0, 0), Corner(1, 0), a), Blend(Corner(0, 1), Corner(1, 1), a), b);
+				return 1.41421356f *
+					   Blend(Blend(Corner(0, 0), Corner(1, 0), a), Blend(Corner(0, 1), Corner(1, 1), a), b);
 			}
 
 			/**
@@ -269,7 +291,10 @@ namespace nkentseu {
 						f(y);
 					return;
 				}
-				auto one = [&f](nk_size y) { f((int32)y); };
+				auto one = [&f](nk_size y) {
+					// Appelle f pour une ligne de l'image.
+					f((int32)y);
+				};
 				pool.ParallelFor((nk_size)h, one, 8);
 				pool.Join();
 			}
@@ -289,7 +314,8 @@ namespace nkentseu {
 					bool defColor[NK_TEX_INPUTS_MAX] = {};
 					float32 r[NK_TEX_SETTINGS_MAX] = {}; ///< nombre, ou rang du choix
 					const char *t[NK_TEX_SETTINGS_MAX] = {};
-					const NkTexImage *pim[NK_TEX_SETTINGS_MAX] = {}; ///< l'image branchee sur un reglage (semeurs seulement)
+					const NkTexImage *pim[NK_TEX_SETTINGS_MAX] =
+						{}; ///< l'image branchee sur un reglage (semeurs seulement)
 					float32 pblack[NK_TEX_SETTINGS_MAX] = {}, pwhite[NK_TEX_SETTINGS_MAX] = {};
 
 					/**
@@ -298,15 +324,20 @@ namespace nkentseu {
 					 * @param k Le rang du reglage.
 					 * @param u La position horizontale, en fraction de tuile.
 					 * @param v La position verticale.
-					 * @return Le nombre du reglage, ou, si une image y est branchee, le melange de ses bornes noir et blanc selon le gris lu, borne au reglage.
+					 * @return Le nombre du reglage, ou, si une image y est branchee, le melange de ses bornes noir et
+					 * blanc selon le gris lu, borne au reglage.
 					 */
 					float32 At(uint32 k, float32 u, float32 v) const {
 						if (!pim[k])
 							return r[k];
 						const NkTexImage &m = *pim[k];
-						const float32 g = Clamp(m.Gray(PositiveMod(Floor(u * (float32)m.w), m.w), PositiveMod(Floor(v * (float32)m.h), m.h)), 0.f, 1.f);
-						return Clamp(Blend(pblack[k], pwhite[k], g), nat->settings[k].minimum, nat->settings[k].maximum);
+						const float32 g = Clamp(m.Gray(PositiveMod(Floor(u * (float32)m.w), m.w),
+													   PositiveMod(Floor(v * (float32)m.h), m.h)),
+												0.f, 1.f);
+						return Clamp(Blend(pblack[k], pwhite[k], g), nat->settings[k].minimum,
+									 nat->settings[k].maximum);
 					}
+
 					/**
 					 * @fn MaxAt
 					 * @brief Le plus grand que ce reglage peut valoir.
@@ -314,7 +345,9 @@ namespace nkentseu {
 					 * @return Le nombre du reglage, ou la plus grande de ses deux bornes si une image y est branchee.
 					 */
 					float32 MaxAt(uint32 k) const {
-						return !pim[k] ? r[k] : Clamp(pblack[k] > pwhite[k] ? pblack[k] : pwhite[k], nat->settings[k].minimum, nat->settings[k].maximum);
+						return !pim[k] ? r[k]
+									   : Clamp(pblack[k] > pwhite[k] ? pblack[k] : pwhite[k], nat->settings[k].minimum,
+											   nat->settings[k].maximum);
 					}
 
 					/**
@@ -328,6 +361,7 @@ namespace nkentseu {
 					float32 Gray(uint32 k, int32 x, int32 y) const {
 						return in[k] ? in[k]->Gray(x, y) : def[k][0];
 					}
+
 					/**
 					 * @fn Channel
 					 * @brief Un canal de l'entree `k` au pixel (x, y), ou celui de sa constante.
@@ -340,6 +374,7 @@ namespace nkentseu {
 					float32 Channel(uint32 k, int32 x, int32 y, int32 c) const {
 						return in[k] ? in[k]->Channel(x, y, c) : def[k][defColor[k] ? c : 0];
 					}
+
 					/**
 					 * @fn Channels
 					 * @brief Le nombre de canaux de l'entree `k`.
@@ -349,6 +384,7 @@ namespace nkentseu {
 					int32 Channels(uint32 k) const {
 						return in[k] ? in[k]->channels : (defColor[k] ? 3 : 1);
 					}
+
 					/**
 					 * @fn Read
 					 * @brief Bilineaire et replie : (u, v) en fraction de tuile.
@@ -365,9 +401,12 @@ namespace nkentseu {
 						const float32 x = u * (float32)m.w - 0.5f, y = v * (float32)m.h - 0.5f;
 						const int32 x0 = Floor(x), y0 = Floor(y);
 						const float32 fx = x - (float32)x0, fy = y - (float32)y0;
-						const int32 xa = PositiveMod(x0, m.w), xb = PositiveMod(x0 + 1, m.w), ya = PositiveMod(y0, m.h), yb = PositiveMod(y0 + 1, m.h);
-						return Blend(Blend(m.Channel(xa, ya, c), m.Channel(xb, ya, c), fx), Blend(m.Channel(xa, yb, c), m.Channel(xb, yb, c), fx), fy);
+						const int32 xa = PositiveMod(x0, m.w), xb = PositiveMod(x0 + 1, m.w), ya = PositiveMod(y0, m.h),
+									yb = PositiveMod(y0 + 1, m.h);
+						return Blend(Blend(m.Channel(xa, ya, c), m.Channel(xb, ya, c), fx),
+									 Blend(m.Channel(xa, yb, c), m.Channel(xb, yb, c), fx), fy);
 					}
+
 					/**
 					 * @fn ReadGray
 					 * @brief Le gris au meme endroit (la luminance d'une couleur).
@@ -381,6 +420,7 @@ namespace nkentseu {
 							return Read(k, u, v, 0);
 						return 0.2126f * Read(k, u, v, 0) + 0.7152f * Read(k, u, v, 1) + 0.0722f * Read(k, u, v, 2);
 					}
+
 					/**
 					 * @fn Seed
 					 * @brief Le reglage `k` lu comme une graine.
@@ -390,6 +430,7 @@ namespace nkentseu {
 					uint32 Seed(uint32 k) const {
 						return (uint32)(r[k] < 0.f ? 0.f : r[k]);
 					}
+
 					/**
 					 * @fn Integer
 					 * @brief Le reglage `k` lu comme un entier (ou le rang d'un choix).
@@ -403,8 +444,9 @@ namespace nkentseu {
 
 			/**
 			 * @fn CurrentWeights
-			 * @brief UNE PARTIE DES PIXELS (16/12/2026) : quand une image pilote un reglage, le noeud se calcule une fois par
-			 * niveau, et seulement la ou ce niveau sert (poids non nul). Nul le reste du temps : rien ne change.
+			 * @brief UNE PARTIE DES PIXELS (16/12/2026) : quand une image pilote un reglage, le noeud se calcule une
+			 * fois par niveau, et seulement la ou ce niveau sert (poids non nul). Nul le reste du temps : rien ne
+			 * change.
 			 * @return Les poids poses sur ce fil (un par pixel), ou nullptr.
 			 */
 			const float32 *CurrentWeights();
@@ -414,6 +456,7 @@ namespace nkentseu {
 			 * @param p Un poids par pixel, ou nullptr pour tout calculer.
 			 */
 			void SetWeights(const float32 *p);
+
 			/**
 			 * @struct WithoutMask
 			 * @brief Une passe interieure (un flou en deux temps) a besoin de TOUS ses pixels.
@@ -422,12 +465,14 @@ namespace nkentseu {
 			struct WithoutMask {
 					/** @brief Les poids poses avant la passe, rendus a la fin. */
 					const float32 *before = CurrentWeights();
+
 					/**
 					 * @brief Ote les poids de ce fil : la passe calcule tous ses pixels.
 					 */
 					WithoutMask() {
 						SetWeights(nullptr);
 					}
+
 					/**
 					 * @brief Repose les poids d'avant la passe.
 					 */
@@ -439,8 +484,8 @@ namespace nkentseu {
 			/**
 			 * @fn ForEachPixel
 			 * @brief Remplit une image `size` x `size` : `f(x, y, u, v, p)` est appele au centre de chaque pixel
-			 * ((u, v) en fraction de tuile) et ecrit ses canaux dans `p`. Avec des poids poses, seuls les pixels de poids non nul
-			 * sont calcules. Les lignes se partagent entre les coeurs (ParallelRows).
+			 * ((u, v) en fraction de tuile) et ecrit ses canaux dans `p`. Avec des poids poses, seuls les pixels de
+			 * poids non nul sont calcules. Les lignes se partagent entre les coeurs (ParallelRows).
 			 * @param o L'image a remplir ; elle est creee a la taille voulue.
 			 * @param size Le cote, en pixels.
 			 * @param channels Le nombre de canaux (1 ou 3).
@@ -454,7 +499,8 @@ namespace nkentseu {
 						const float32 v = ((float32)y + 0.5f) / (float32)size;
 						for (int32 x = 0; x < size; ++x)
 							if (weight[(usize)(y * size + x)] > 0.f)
-								f(x, y, ((float32)x + 0.5f) / (float32)size, v, px + (usize)(y * size + x) * (usize)channels);
+								f(x, y, ((float32)x + 0.5f) / (float32)size, v,
+								  px + (usize)(y * size + x) * (usize)channels);
 					});
 					return;
 				}
@@ -464,6 +510,7 @@ namespace nkentseu {
 						f(x, y, ((float32)x + 0.5f) / (float32)size, v, px + (usize)(y * size + x) * (usize)channels);
 				});
 			}
+
 			/**
 			 * @fn ForEachPixelGray
 			 * @brief Deux ou trois gris d'un coup : `f(u, v, s)` remplit s[0], s[1], s[2], un par sortie du noeud.
@@ -496,15 +543,20 @@ namespace nkentseu {
 
 			/**
 			 * @fn ForEachPixelLike
-			 * @brief Autant de canaux que l'entree 0 : une image deplacee reste en gris, ou en couleur. `f(x, y, u, v, p, n)`.
+			 * @brief Autant de canaux que l'entree 0 : une image deplacee reste en gris, ou en couleur. `f(x, y, u, v,
+			 * p, n)`.
 			 * @param e Ce que voit le noeud.
 			 * @param o L'image a remplir.
 			 * @param f L'appel par pixel.
 			 */
 			template <typename F> void ForEachPixelLike(const View &e, NkTexImage &o, const F &f) {
 				const int32 n = e.Channels(0);
-				ForEachPixel(o, e.size, n, [&](int32 x, int32 y, float32 u, float32 v, float32 *p) { f(x, y, u, v, p, n); });
+				ForEachPixel(o, e.size, n, [&](int32 x, int32 y, float32 u, float32 v, float32 *p) {
+					// Passe à f le pixel et le nombre n.
+					f(x, y, u, v, p, n);
+				});
 			}
+
 			/**
 			 * @fn Distances
 			 * @brief La distance (en fraction de tuile, `scope` au plus) au plus proche point blanc de l'entree `k`
@@ -526,7 +578,9 @@ namespace nkentseu {
 			 * @param o Recoit l'image adoucie.
 			 */
 			void BlurGray(const View &e, uint32 k, float32 sigma, NkTexImage &o);
-		} // namespace texcalcul
+		} // namespace texcompute
 
 	} // namespace textures
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKGRAPH_NKTEXINTERNAL_H__

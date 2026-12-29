@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKGRAPH_NKTEXTOOLS_H__
+#define __NKENTSEU_NKGRAPH_NKTEXTOOLS_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexTools.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -40,13 +45,14 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		struct NkTexTool {
-				const char *name; ///< le nom que le modele appelle, ex. « poser_couche »
+				const char *name;		 ///< le nom que le modele appelle, ex. « poser_couche »
 				const char *description; ///< ce que l'outil fait, pour le modele
 				const char *schema;		 ///< ses parametres, en schema JSON
 				const char *example;	 ///< des arguments justes : rendus avec chaque refus de forme
 				const char *alias;		 ///< « voir|lire » : ce qu'un petit modele ecrit a la place
 				bool essential;			 ///< garde dans le jeu reduit (petits modeles)
 		};
+
 		/**
 		 * @fn NkTexToolCount
 		 * @brief Le nombre d'outils de la table.
@@ -77,18 +83,18 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		struct NkTexEffect {
-				bool ok = false; ///< l'appel a reussi
+				bool ok = false;	 ///< l'appel a reussi
 				bool change = false; ///< la matiere a change
 				NkString text;		 ///< rendu au modele : le resultat, ou le refus et ce qui est permis
 				NkString line;		 ///< pour l'utilisateur, une ligne : « Couche « mousse » posée »
 				NkString image;		 ///< un PNG en base64 a montrer au modele (vide : aucune)
-				NkString pattern;		 ///< pourquoi c'est refuse, sans plus : pour un geste de la main
+				NkString pattern;	 ///< pourquoi c'est refuse, sans plus : pour un geste de la main
 		};
 
 		/**
 		 * @struct NkTexToolsHost
-		 * @brief Ce que l'application permet d'ecrire sur le disque. Un modele ne choisit JAMAIS un chemin : l'application range
-		 * la matiere la ou elle l'entend, ou refuse en disant quel bouton le fait.
+		 * @brief Ce que l'application permet d'ecrire sur le disque. Un modele ne choisit JAMAIS un chemin :
+		 * l'application range la matiere la ou elle l'entend, ou refuse en disant quel bouton le fait.
 		 * @note Chaque rappel nul est un geste refuse.
 		 * @ingroup NKTexture
 		 */
@@ -104,7 +110,8 @@ namespace nkentseu {
 				 *       `answer` dit pourquoi. Les fichiers s'ecrivent alors sur un autre fil, et le geste qui suit les
 				 *       trouve faits. Absent : tout se fait d'un trait.
 				 */
-				bool (*Folder)(void *d, NkTexWorkshop &a, const char *object, NkString &folder, NkString &answer) = nullptr;
+				bool (*Folder)(void *d, NkTexWorkshop &a, const char *object, NkString &folder,
+							   NkString &answer) = nullptr;
 				/** @brief Les fichiers que l'application tire des PNG (sur n'importe quel fil). */
 				bool (*Bake)(const NkString &base, NkString &answer) = nullptr;
 		};
@@ -115,7 +122,8 @@ namespace nkentseu {
 		 * @class NkTexTooling
 		 * @brief La table des outils appliquee a un atelier : ce qu'un modele appelle, fait comme la main le ferait.
 		 * @note Ni reseau, ni fenetre, ni modele. Un outil qui calcule (regarder, comparer, les variantes) se fait en
-		 *       trois temps pour qu'aucune fenetre ne gele : Call, Compute (n'importe quel fil), Conclude. All fait les trois.
+		 *       trois temps pour qu'aucune fenetre ne gele : Call, Compute (n'importe quel fil), Conclude. All fait les
+		 * trois.
 		 * @ingroup NKTexture
 		 */
 		class NkTexTooling {
@@ -132,6 +140,7 @@ namespace nkentseu {
 				 */
 				explicit NkTexTooling(NkTexWorkshop &a) : mA(a) {
 				}
+
 				/**
 				 * @fn Begin
 				 * @brief Une demande commence : « avant » sera la matiere de maintenant.
@@ -158,6 +167,7 @@ namespace nkentseu {
 				 * @param e Recoit l'effet complet.
 				 */
 				void Conclude(NkTexEffect &e);
+
 				/**
 				 * @fn All
 				 * @brief Les trois temps d'un trait : Call, puis au besoin Compute et Conclude.
@@ -174,6 +184,7 @@ namespace nkentseu {
 
 			private:
 				enum class Category : uint8 { NK_Category_Look, NK_Category_Compare, NK_Category_Variants };
+
 				struct View {
 						graph::NkNodeGraph graph;
 						float32 tile = 1.f;
@@ -182,6 +193,7 @@ namespace nkentseu {
 						bool ok = false;
 						NkString error, title;
 				};
+
 				void Add(const graph::NkNodeGraph &g, float32 tile, const char *title = "");
 				bool Reject(NkTexEffect &e, const NkTexTool *o, const NkString &why);
 				/**
@@ -189,8 +201,8 @@ namespace nkentseu {
 				 */
 				bool Apply(const NkString &lines, const NkString &line, NkTexEffect &e);
 				/**
-				 * @brief Des commandes qu'un modele n'ecrit pas lui-meme : un fichier que l'utilisateur n'a pas donne, un geste
-				 * qui a son outil.
+				 * @brief Des commandes qu'un modele n'ecrit pas lui-meme : un fichier que l'utilisateur n'a pas donne,
+				 * un geste qui a son outil.
 				 */
 				bool Forbidden(const NkString &lines, NkString &why) const;
 				bool Look(const NkTexArguments &a, NkTexEffect &e);
@@ -198,7 +210,8 @@ namespace nkentseu {
 				bool Variants(const NkTexArguments &a, NkTexEffect &e);
 				void ViewGraph(const NkString &node, NkTexEffect &e);
 				void Problems(NkString &o);
-				bool Gesture(NkTexEffect &e); ///< poser, enregistrer, exporter : ce que l'application fait. Toujours complet
+				bool
+				Gesture(NkTexEffect &e); ///< poser, enregistrer, exporter : ce que l'application fait. Toujours complet
 
 				NkTexWorkshop &mA;
 				// un geste qui ecrit des images : elles se font dans Compute
@@ -213,7 +226,7 @@ namespace nkentseu {
 
 				Category mCategory = Category::NK_Category_Look;
 				NkVector<View> mViews; ///< ce que Compute calcule
-				NkString mNode;	 ///< regarder un seul noeud
+				NkString mNode;		   ///< regarder un seul noeud
 				NkTexMeasures mMeasuresNode;
 				bool mNodeSeen = false;
 				NkString mImage;
@@ -227,13 +240,14 @@ namespace nkentseu {
 
 		/**
 		 * @struct NkTexCall
-		 * @brief Ce qu'un modele a ECRIT au lieu d'appeler : blocs <outil nom="...">, <tool_call>, objets JSON nus ou dans un bloc
-		 * de code, « nom_outil({...}) », et des lignes de commande.
+		 * @brief Ce qu'un modele a ECRIT au lieu d'appeler : blocs <outil nom="...">, <tool_call>, objets JSON nus ou
+		 * dans un bloc de code, « nom_outil({...}) », et des lignes de commande.
 		 * @ingroup NKTexture
 		 */
 		struct NkTexCall {
 				NkString id, name, arguments; ///< l'identifiant de l'appel, le nom de l'outil, ses arguments JSON
 		};
+
 		/**
 		 * @fn NkTexCallsOfText
 		 * @brief Releve les appels d'outils qu'un modele a ECRITS dans son texte au lieu de les appeler.
@@ -245,7 +259,8 @@ namespace nkentseu {
 		void NkTexCallsOfText(const char *text, NkVector<NkTexCall> &out, NkString &prose);
 		/**
 		 * @fn NkTexRepairJson
-		 * @brief Un JSON presque juste, remis d'aplomb : virgule de trop, apostrophes pour guillemets, accolades oubliees.
+		 * @brief Un JSON presque juste, remis d'aplomb : virgule de trop, apostrophes pour guillemets, accolades
+		 * oubliees.
 		 * @param text Le JSON ecrit par le modele.
 		 * @return Le JSON repare.
 		 * @ingroup NKTexture
@@ -262,3 +277,5 @@ namespace nkentseu {
 
 	} // namespace textures
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKGRAPH_NKTEXTOOLS_H__

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexDocument.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -33,19 +35,23 @@ namespace nkentseu {
 				}
 				return *a == *b;
 			}
-			void Append(NkString &s, const char *a, const char *b = "", const char *c = "", const char *d = "", const char *e = "") {
+
+			void Append(NkString &s, const char *a, const char *b = "", const char *c = "", const char *d = "",
+						const char *e = "") {
 				s.Append(a);
 				s.Append(b);
 				s.Append(c);
 				s.Append(d);
 				s.Append(e);
 			}
+
 			int32 Length(const char *s) {
 				int32 n = 0;
 				while (s[n])
 					++n;
 				return n;
 			}
+
 			/// Distance d'edition, bornee a 23 lettres : pour « vouliez-vous dire ».
 			int32 Distance(const char *a, const char *b) {
 				const int32 n = Length(a), m = Length(b);
@@ -66,6 +72,7 @@ namespace nkentseu {
 				}
 				return l[m];
 			}
+
 			void Propose(NkString &rep, const char *wanted, const char *const *names, uint32 n) {
 				int32 better = 99;
 				uint32 q = 0;
@@ -83,6 +90,7 @@ namespace nkentseu {
 					Append(rep, i ? ", " : "", names[i]);
 				rep.Append(".");
 			}
+
 			/// Un nom de noeud : lettres, chiffres, soulignes.
 			NkString NameOwn(const char *s) {
 				const NkString n = NkTexNormalize(s);
@@ -91,6 +99,7 @@ namespace nkentseu {
 					o.Append(((*p >= 'a' && *p <= 'z') || (*p >= '0' && *p <= '9')) ? *p : '_');
 				return o;
 			}
+
 			NkString Quotes(const char *s) {
 				NkString o("\"");
 				for (; *s; ++s)
@@ -98,31 +107,46 @@ namespace nkentseu {
 				o.Append('"');
 				return o;
 			}
+
 			const NkTexKind *KindOf(const NkNode *n) {
 				return n ? NkTexFindKind(n->type.CStr()) : nullptr;
 			}
+
 			graph::NkTypeId Type(const NkNodeGraph &g, const char *name) {
 				return g.FindType(name);
 			}
+
 			void Pending(NkString &rep, const NkTexSetting &r) {
 				switch (r.category) {
 					case NkTexCategory::NK_TexCategory_Real:
 					case NkTexCategory::NK_TexCategory_Integer:
-						Append(rep, r.category == NkTexCategory::NK_TexCategory_Integer ? "un entier de " : "un nombre de ", NkTexWriteNumber(r.minimum).CStr(), " a ",
-							  NkTexWriteNumber(r.maximum).CStr());
+						Append(rep,
+							   r.category == NkTexCategory::NK_TexCategory_Integer ? "un entier de " : "un nombre de ",
+							   NkTexWriteNumber(r.minimum).CStr(), " a ", NkTexWriteNumber(r.maximum).CStr());
 						break;
-					case NkTexCategory::NK_TexCategory_Choice: Append(rep, "un mot parmi ", r.text); break;
-					case NkTexCategory::NK_TexCategory_Color: rep.Append("une couleur #rrggbb"); break;
-					case NkTexCategory::NK_TexCategory_Ramp: rep.Append("une rampe « 0 #101010; 1 #ffffff »"); break;
-					case NkTexCategory::NK_TexCategory_Text: rep.Append("un texte entre guillemets"); break;
+					case NkTexCategory::NK_TexCategory_Choice:
+						Append(rep, "un mot parmi ", r.text);
+						break;
+					case NkTexCategory::NK_TexCategory_Color:
+						rep.Append("une couleur #rrggbb");
+						break;
+					case NkTexCategory::NK_TexCategory_Ramp:
+						rep.Append("une rampe « 0 #101010; 1 #ffffff »");
+						break;
+					case NkTexCategory::NK_TexCategory_Text:
+						rep.Append("un texte entre guillemets");
+						break;
 				}
 			}
+
 			void Defaults(const NkTexSetting &r, NkString &o) {
-				if (r.category == NkTexCategory::NK_TexCategory_Real || r.category == NkTexCategory::NK_TexCategory_Integer) {
+				if (r.category == NkTexCategory::NK_TexCategory_Real ||
+					r.category == NkTexCategory::NK_TexCategory_Integer) {
 					o = NkTexWriteNumber(r.fallback);
 					return;
 				}
-				for (const char *p = r.text ? r.text : ""; *p && !(r.category == NkTexCategory::NK_TexCategory_Choice && *p == '|'); ++p)
+				for (const char *p = r.text ? r.text : "";
+					 *p && !(r.category == NkTexCategory::NK_TexCategory_Choice && *p == '|'); ++p)
 					o.Append(*p);
 			}
 		} // namespace
@@ -158,6 +182,7 @@ namespace nkentseu {
 			out = (float32)((neg ? -m : m) / div);
 			return true;
 		}
+
 		NkString NkTexWriteNumber(float32 v) {
 			char b[64];
 			for (int32 p = 0; p <= 9; ++p) { // le plus court qui se relit a l'identique
@@ -173,7 +198,7 @@ namespace nkentseu {
 		/// Les mots, guillemets respectes ; « a = b », « a=b » et « a=b, » se valent ; la
 		/// fleche (-> ou →) disparait.
 		struct NkTexDocument::Words {
-				NkVector<NkString> bare;			///< les mots sans « = », dans l'ordre
+				NkVector<NkString> bare;	   ///< les mots sans « = », dans l'ordre
 				NkVector<NkString> key, value; ///< les reglages
 
 				void Read(const char *p) {
@@ -202,7 +227,8 @@ namespace nkentseu {
 						}
 						if (m.Empty() && !q)
 							continue;
-						if (!q && (Equals(m.CStr(), "->") || Equals(m.CStr(), "=>") || Equals(m.CStr(), "\xE2\x86\x92") || Equals(m.CStr(), "vers")))
+						if (!q && (Equals(m.CStr(), "->") || Equals(m.CStr(), "=>") ||
+								   Equals(m.CStr(), "\xE2\x86\x92") || Equals(m.CStr(), "vers")))
 							continue;
 						t.PushBack(m);
 						cited.PushBack(q);
@@ -223,7 +249,8 @@ namespace nkentseu {
 								v = t[++i];
 							key.PushBack(k);
 							value.PushBack(v);
-						} else if (key.Size() && !cited[i] && (s[0] == '#' || s[0] == ';' || (s[0] >= '0' && s[0] <= '9'))) {
+						} else if (key.Size() && !cited[i] &&
+								   (s[0] == '#' || s[0] == ';' || (s[0] >= '0' && s[0] <= '9'))) {
 							// « arrets=0 #000; 1 #fff » sans guillemets : la suite de la valeur
 							value[value.Size() - 1].Append(" ");
 							value[value.Size() - 1].Append(t[i]);
@@ -231,6 +258,7 @@ namespace nkentseu {
 							bare.PushBack(t[i]);
 					}
 				}
+
 				const char *Bare(uint32 i) const {
 					return i < bare.Size() ? bare[i].CStr() : "";
 				}
@@ -241,6 +269,7 @@ namespace nkentseu {
 			New();
 			mPass.Clear();
 		}
+
 		void NkTexDocument::New() {
 			mE = State();
 			mE.title = NkString("Texture");
@@ -262,6 +291,7 @@ namespace nkentseu {
 			}
 			return graph::NK_NODE_INVALID;
 		}
+
 		NkNodeId NkTexDocument::Require(const char *name, NkString &rep) const {
 			const NkNodeId n = FindNode(name);
 			if (n != graph::NK_NODE_INVALID)
@@ -281,7 +311,8 @@ namespace nkentseu {
 				if (howmany == 1)
 					return one;
 				if (howmany > 1) {
-					Append(rep, "« ", name, " » est un type, et plusieurs noeuds le portent : en nommer un parmi ", list.CStr(), ".");
+					Append(rep, "« ", name, " » est un type, et plusieurs noeuds le portent : en nommer un parmi ",
+						   list.CStr(), ".");
 					return graph::NK_NODE_INVALID;
 				}
 			}
@@ -298,23 +329,28 @@ namespace nkentseu {
 		NkNodeId NkTexDocument::AddNode(const NkTexKind &nat, const char *name) {
 			const NkNodeId id = mE.g.AddNode(nat.key, name);
 			for (uint32 i = 0; i < nat.nInputs; ++i)
-				mE.g.AddSocket(id, nat.inputs[i].name, Type(mE.g, nat.inputs[i].color ? NK_TT_COLOR : NK_TT_GRAY), NkSocketDir::NK_SocketDir_Input);
+				mE.g.AddSocket(id, nat.inputs[i].name, Type(mE.g, nat.inputs[i].color ? NK_TT_COLOR : NK_TT_GRAY),
+							   NkSocketDir::NK_SocketDir_Input);
 			for (uint32 i = 0; i < nat.nOutputs; ++i)
-				mE.g.AddSocket(id, nat.outputs[i].name, Type(mE.g, nat.outputs[i].color ? NK_TT_COLOR : NK_TT_GRAY), NkSocketDir::NK_SocketDir_Output);
+				mE.g.AddSocket(id, nat.outputs[i].name, Type(mE.g, nat.outputs[i].color ? NK_TT_COLOR : NK_TT_GRAY),
+							   NkSocketDir::NK_SocketDir_Output);
 			return id;
 		}
 
 		void NkTexDocument::SetSockets(NkNodeId id, const char *sockets) {
 			const NkTexKind *nat = KindOf(mE.g.Find(id));
 			const usize base = (usize)(nat->nInputs + nat->nOutputs);
+
 			struct Thread {
 					NkNodeId of;
 					NkString output, input;
 			};
+
 			NkVector<Thread> child; // les fils tiennent au RANG d'une prise : on les pose a nouveau par leur nom
 			for (usize k = base; k < mE.g.Find(id)->sockets.Size(); ++k)
 				if (const graph::NkLink *l = mE.g.IncomingOf(id, (int32)k)) {
-					child.PushBack(Thread{l->fromNode, mE.g.Find(l->fromNode)->sockets[(usize)l->fromSocket].name, mE.g.Find(id)->sockets[k].name});
+					child.PushBack(Thread{l->fromNode, mE.g.Find(l->fromNode)->sockets[(usize)l->fromSocket].name,
+										  mE.g.Find(id)->sockets[k].name});
 					mE.g.Disconnect(l->id);
 				}
 			NkNode *n = mE.g.Find(id);
@@ -332,12 +368,14 @@ namespace nkentseu {
 				if (mE.g.Find(id)->FindSocket(f.input.CStr(), NkSocketDir::NK_SocketDir_Input) >= 0)
 					mE.g.Connect(f.of, f.output.CStr(), id, f.input.CStr());
 		}
+
 		bool NkTexDocument::OpenSocket(NkNodeId id, const char *setting, NkString &rep) {
 			const NkNode *n = mE.g.Find(id);
 			const NkTexKind *nat = KindOf(n);
 			const int32 k = nat->FindSetting(setting);
 			if (k < 0 || !NkTexIsNumber(nat->settings[k]) || Equals(nat->key, "sortie")) {
-				Append(rep, "« ", setting, " » de ", n->label.CStr(), " ne peut pas recevoir une image : seul un reglage qui est un nombre le peut.");
+				Append(rep, "« ", setting, " » de ", n->label.CStr(),
+					   " ne peut pas recevoir une image : seul un reglage qui est un nombre le peut.");
 				return false;
 			}
 			NkVector<NkTexSocketImage> p;
@@ -346,14 +384,17 @@ namespace nkentseu {
 				if (Equals(q.setting.CStr(), setting))
 					return true;
 			if (p.Size() >= 3u) {
-				Append(rep, n->label.CStr(), " lit deja une image sur trois reglages : c'est le plus. En fermer un d'abord (« prise ", n->label.CStr());
+				Append(rep, n->label.CStr(),
+					   " lit deja une image sur trois reglages : c'est le plus. En fermer un d'abord (« prise ",
+					   n->label.CStr());
 				Append(rep, " ", p[0].setting.CStr(), " non »).");
 				return false;
 			}
 			NkTexSocketImage q;
 			q.setting = NkString(setting);
 			const NkGraphValue *v = mE.g.FindProp(id, setting);
-			NkTexImageRange(nat->settings[k], v && v->numbers.Size() ? v->numbers[0] : nat->settings[k].fallback, q.black, q.white);
+			NkTexImageRange(nat->settings[k], v && v->numbers.Size() ? v->numbers[0] : nat->settings[k].fallback,
+							q.black, q.white);
 			p.PushBack(q);
 			SetSockets(id, NkTexWriteSockets(p).CStr());
 			return true;
@@ -366,7 +407,10 @@ namespace nkentseu {
 			if (Equals(name.CStr(), "seed"))
 				name = NkString("graine");
 			// « echelle » vaut pour les deux sens
-			static const char *const kPairs[][3] = {{"echelle", "echelle_x", "echelle_y"}, {"scale", "echelle_x", "echelle_y"}, {"fils", "fils_x", "fils_y"}, {"repeter", "repeter_x", "repeter_y"}};
+			static const char *const kPairs[][3] = {{"echelle", "echelle_x", "echelle_y"},
+													{"scale", "echelle_x", "echelle_y"},
+													{"fils", "fils_x", "fils_y"},
+													{"repeter", "repeter_x", "repeter_y"}};
 			for (auto &p : kPairs)
 				if (Equals(name.CStr(), p[0]) && nat->FindSetting(p[0]) < 0 && nat->FindSetting(p[1]) >= 0)
 					return SetSetting(id, p[1], value, rep) && SetSetting(id, p[2], value, rep);
@@ -380,9 +424,11 @@ namespace nkentseu {
 					Append(rep, " (recu « ", value, " »).");
 					return false;
 				};
-				if (r.category == NkTexCategory::NK_TexCategory_Real || r.category == NkTexCategory::NK_TexCategory_Integer) {
+				if (r.category == NkTexCategory::NK_TexCategory_Real ||
+					r.category == NkTexCategory::NK_TexCategory_Integer) {
 					float32 v = 0.f;
-					if (!NkTexReadNumber(value, v)) { // « regler mur joint=taches1 » : la valeur est un noeud, donc une image
+					if (!NkTexReadNumber(value,
+										 v)) { // « regler mur joint=taches1 » : la valeur est un noeud, donc une image
 						NkString head, thread;
 						for (const char *p = value; *p && *p != '.'; ++p)
 							head.Append(*p);
@@ -394,7 +440,8 @@ namespace nkentseu {
 							return ok;
 						}
 					}
-					if (!NkTexReadNumber(value, v) || v < r.minimum || v > r.maximum || (r.category == NkTexCategory::NK_TexCategory_Integer && v != math::NkFloor(v)))
+					if (!NkTexReadNumber(value, v) || v < r.minimum || v > r.maximum ||
+						(r.category == NkTexCategory::NK_TexCategory_Integer && v != math::NkFloor(v)))
 						return Refusal();
 					return mE.g.SetProp(id, r.name, graph::NkValueReal(Type(mE.g, NK_TT_REAL), v));
 				}
@@ -434,18 +481,23 @@ namespace nkentseu {
 				return mE.g.SetProp(id, r.name, graph::NkValueText(Type(mE.g, NK_TT_TEXT), v.CStr()));
 			}
 
-			if (Equals(nat->key, "rampe") && (Equals(name.CStr(), "couleur") || Equals(name.CStr(), "color") || Equals(name.CStr(), "teinte"))) {
+			if (Equals(nat->key, "rampe") &&
+				(Equals(name.CStr(), "couleur") || Equals(name.CStr(), "color") || Equals(name.CStr(), "teinte"))) {
 				// « regler couleur_bois couleur=#b36c5c » : toute la rampe passe a cette couleur, ses
 				// clairs et ses sombres gardes.
 				float32 c[3];
 				NkVector<NkTexRampStop> a;
 				const NkGraphValue *v = mE.g.FindProp(id, "arrets");
 				if (!NkTexReadColor(value, c)) {
-					Append(rep, "la couleur de ", n->label.CStr(), " attend #rrggbb ou un nom de couleur (recu « ", value, " »).");
+					Append(rep, "la couleur de ", n->label.CStr(), " attend #rrggbb ou un nom de couleur (recu « ",
+						   value, " »).");
 					return false;
 				}
 				NkTexReadRamp(v ? v->text.CStr() : nat->settings[0].text, a);
-				auto Luminance = [](const float32 *x) { return 0.2126f * x[0] + 0.7152f * x[1] + 0.0722f * x[2]; };
+				auto Luminance = [](const float32 *x) {
+					// La luminance perçue d'une couleur linéaire.
+					return 0.2126f * x[0] + 0.7152f * x[1] + 0.0722f * x[2];
+				};
 				float32 avg = 0.f;
 				for (usize i = 0; i < a.Size(); ++i)
 					avg += Luminance(a[i].c) / (float32)a.Size();
@@ -480,20 +532,26 @@ namespace nkentseu {
 					}
 				}
 				if (mE.g.IncomingOf(id, s)) {
-					Append(rep, "l'entree ", name.CStr(), " de ", n->label.CStr(), " est reliee : la delier d'abord (« delier ");
+					Append(rep, "l'entree ", name.CStr(), " de ", n->label.CStr(),
+						   " est reliee : la delier d'abord (« delier ");
 					Append(rep, n->label.CStr(), ".", name.CStr(), " »).");
 					return false;
 				}
 				float32 v = 0.f, c[3];
 				if (NkTexReadNumber(value, v) && v >= 0.f && v <= 1.f)
-					return mE.g.SetSocketDefault(id, name.CStr(), NkSocketDir::NK_SocketDir_Input, graph::NkValueReal(Type(mE.g, NK_TT_GRAY), v));
+					return mE.g.SetSocketDefault(id, name.CStr(), NkSocketDir::NK_SocketDir_Input,
+												 graph::NkValueReal(Type(mE.g, NK_TT_GRAY), v));
 				if (nat->inputs[in].color && NkTexReadColor(value, c))
-					return mE.g.SetSocketDefault(id, name.CStr(), NkSocketDir::NK_SocketDir_Input, graph::NkValueVec(Type(mE.g, NK_TT_COLOR), c, 3));
-				Append(rep, "l'entree ", name.CStr(), " de ", n->label.CStr(), nat->inputs[in].color ? " attend un nombre de 0 a 1, ou une couleur #rrggbb" : " attend un nombre de 0 a 1");
+					return mE.g.SetSocketDefault(id, name.CStr(), NkSocketDir::NK_SocketDir_Input,
+												 graph::NkValueVec(Type(mE.g, NK_TT_COLOR), c, 3));
+				Append(rep, "l'entree ", name.CStr(), " de ", n->label.CStr(),
+					   nat->inputs[in].color ? " attend un nombre de 0 a 1, ou une couleur #rrggbb"
+											 : " attend un nombre de 0 a 1");
 				Append(rep, " (recu « ", value, " »).");
 				return false;
 			}
-			if (mReload) { // un fichier ecrit par une version plus recente : on garde ce qu'on ne sait pas lire, et on le recrit tel quel
+			if (mReload) { // un fichier ecrit par une version plus recente : on garde ce qu'on ne sait pas lire, et on
+						   // le recrit tel quel
 				const NkGraphValue *const la = mE.g.FindProp(id, NK_TP_UNKNOWN);
 				NkString t = la ? la->text : NkString();
 				Append(t, t.Empty() ? "" : " ", name.CStr(), "=", Quotes(value).CStr());
@@ -534,7 +592,8 @@ namespace nkentseu {
 				return false;
 			const NkTexKind *A = KindOf(mE.g.Find(a)), *B = KindOf(mE.g.Find(b));
 			if (!A->nOutputs) {
-				Append(rep, na.CStr(), " n'a pas de sortie : le lien va d'un motif VERS la sortie (« relier autre -> ", na.CStr(), ".couleur »).");
+				Append(rep, na.CStr(), " n'a pas de sortie : le lien va d'un motif VERS la sortie (« relier autre -> ",
+					   na.CStr(), ".couleur »).");
 				return false;
 			}
 			// un fil vers un REGLAGE ouvre sa prise d'image
@@ -558,7 +617,8 @@ namespace nkentseu {
 			if (eb.Empty()) { // la premiere entree libre
 				eb = NkString(B->inputs[0].name);
 				for (uint32 i = B->nInputs; i-- > 0;)
-					if (!mE.g.IncomingOf(b, mE.g.Find(b)->FindSocket(B->inputs[i].name, NkSocketDir::NK_SocketDir_Input)))
+					if (!mE.g.IncomingOf(b,
+										 mE.g.Find(b)->FindSocket(B->inputs[i].name, NkSocketDir::NK_SocketDir_Input)))
 						eb = NkString(B->inputs[i].name);
 			}
 			if (B->FindInput(eb.CStr()) < 0 && reg < 0) {
@@ -571,8 +631,10 @@ namespace nkentseu {
 			}
 			const graph::NkLinkError e = mE.g.Connect(a, sa.CStr(), b, eb.CStr());
 			if (e != graph::NkLinkError::NK_LinkError_OK) {
-				if (e == graph::NkLinkError::NK_LinkError_Would_Cycle || e == graph::NkLinkError::NK_LinkError_Same_Node)
-					Append(rep, "lien refuse : ", count.CStr(), " nourrit deja ", na.CStr(), " ; un graphe de texture ne boucle pas.");
+				if (e == graph::NkLinkError::NK_LinkError_Would_Cycle ||
+					e == graph::NkLinkError::NK_LinkError_Same_Node)
+					Append(rep, "lien refuse : ", count.CStr(), " nourrit deja ", na.CStr(),
+						   " ; un graphe de texture ne boucle pas.");
 				else
 					Append(rep, "lien refuse : ", graph::NkLinkErrorName(e));
 				return false;
@@ -584,15 +646,23 @@ namespace nkentseu {
 
 		// ── LES VERBES ───────────────────────────────────────────────────────────
 		namespace {
-			const char *const kVerbs[] = {"ajouter", "retirer", "relier", "delier", "regler", "remplacer", "dupliquer", "grouper", "degrouper", "renommer",
-										   "placer", "ranger", "titre", "taille", "tuile", "annuler", "retablir", "lire", "noeuds", "decrire", "erreurs",
-										   "mesurer", "apercu", "modeles", "modele", "nouveau", "variante", "palette", "couche", "exporter", "appliquer", "pile", "dessous", "prise", "exposer", "refaire"};
+			const char *const kVerbs[] = {"ajouter",   "retirer", "relier",	   "delier",   "regler",   "remplacer",
+										  "dupliquer", "grouper", "degrouper", "renommer", "placer",   "ranger",
+										  "titre",	   "taille",  "tuile",	   "annuler",  "retablir", "lire",
+										  "noeuds",	   "decrire", "erreurs",   "mesurer",  "apercu",   "modeles",
+										  "modele",	   "nouveau", "variante",  "palette",  "couche",   "exporter",
+										  "appliquer", "pile",	  "dessous",   "prise",	   "exposer",  "refaire"};
 			constexpr uint32 kCountVerbs = (uint32)(sizeof(kVerbs) / sizeof(kVerbs[0]));
 			/// Ce qu'un modele (ou une habitude) ecrit a la place.
-			const char *const kAlias[][2] = {{"noeud", "ajouter"}, {"creer", "ajouter"}, {"add", "ajouter"}, {"supprimer", "retirer"}, {"effacer", "retirer"}, {"remove", "retirer"},
-											 {"lien", "relier"}, {"lier", "relier"}, {"connecter", "relier"}, {"connect", "relier"}, {"deconnecter", "delier"}, {"modifier", "regler"},
-											 {"changer", "regler"}, {"set", "regler"}, {"undo", "annuler"}, {"redo", "retablir"}, {"refaire", "retablir"}, {"copier", "dupliquer"}, {"calque", "couche"}, {"layer", "couche"}, {"enlever", "retirer"},
-											 {"oter", "retirer"}, {"delete", "retirer"}, {"ajuster", "variante"}, {"couleurs", "palette"}, {"template", "modele"}, {"replace", "remplacer"}, {"calques", "pile"}, {"layers", "pile"}};
+			const char *const kAlias[][2] = {
+				{"noeud", "ajouter"},	 {"creer", "ajouter"},	  {"add", "ajouter"},		 {"supprimer", "retirer"},
+				{"effacer", "retirer"},	 {"remove", "retirer"},	  {"lien", "relier"},		 {"lier", "relier"},
+				{"connecter", "relier"}, {"connect", "relier"},	  {"deconnecter", "delier"}, {"modifier", "regler"},
+				{"changer", "regler"},	 {"set", "regler"},		  {"undo", "annuler"},		 {"redo", "retablir"},
+				{"refaire", "retablir"}, {"copier", "dupliquer"}, {"calque", "couche"},		 {"layer", "couche"},
+				{"enlever", "retirer"},	 {"oter", "retirer"},	  {"delete", "retirer"},	 {"ajuster", "variante"},
+				{"couleurs", "palette"}, {"template", "modele"},  {"replace", "remplacer"},	 {"calques", "pile"},
+				{"layers", "pile"}};
 		} // namespace
 
 		const char *NkTexVerb(const char *word) {
@@ -661,6 +731,7 @@ namespace nkentseu {
 				mBatchChange = false;
 			}
 		}
+
 		void NkTexDocument::CloseBatch() {
 			if (!mBatch || --mBatch || !mBatchChange)
 				return;
@@ -675,22 +746,26 @@ namespace nkentseu {
 		void NkTexMutationJob(bool active) {
 			sJobScatter = active;
 		}
+
 		void NkTexDocument::Number() {
 			mE.number = ++mNumber;
 			mE.job = mActs ? mJob : 0;
 		}
+
 		void NkTexDocument::OpenJob() {
 			CloseJob();
 			mStart = mE;
 			mJob = ++mJobs;
 		}
+
 		void NkTexDocument::CloseJob() {
 			if (!mJob)
 				return;
 			const uint32 c = mJob;
 			mJob = 0;
 			mActs = false;
-			if (mE.job == c && !sJobScatter) { // refait à l'envers, étape par étape : rien n'a changé, l'historique non plus
+			if (mE.job == c &&
+				!sJobScatter) { // refait à l'envers, étape par étape : rien n'a changé, l'historique non plus
 				usize k = mPass.Size();
 				while (k > 0 && mPass[k - 1].job == c)
 					--k;
@@ -718,7 +793,8 @@ namespace nkentseu {
 				keep.PushBack(mPass[i]);
 			}
 			if (!sJobScatter) {
-				if (!start && mE.job == c) // il a défait plus loin que son début, puis a travaillé : le début reste un cran
+				if (!start &&
+					mE.job == c) // il a défait plus loin que son début, puis a travaillé : le début reste un cran
 					keep.PushBack(mStart);
 				mPass = keep;
 				for (usize i = mFuture.Size(); i > 0; --i) // ce qu'il a essayé puis rejeté ne se « rétablit » pas
@@ -729,6 +805,7 @@ namespace nkentseu {
 				mPass.Erase(mPass.Begin());
 			mStart = State();
 		}
+
 		bool NkTexDocument::Undo() {
 			if (mBatch) { // pendant un lot, annuler defait le lot
 				const bool ok = mBatchChange;
@@ -745,6 +822,7 @@ namespace nkentseu {
 			++mVersion;
 			return true;
 		}
+
 		bool NkTexDocument::Redo() {
 			if (mBatch || !mFuture.Size())
 				return false;
@@ -825,14 +903,23 @@ namespace nkentseu {
 					const NkGraphValue *v = mE.g.FindProp(n->id, r.name);
 					if (!v)
 						continue;
-					const bool count = r.category == NkTexCategory::NK_TexCategory_Real || r.category == NkTexCategory::NK_TexCategory_Integer;
-					const bool simple = count || r.category == NkTexCategory::NK_TexCategory_Choice || r.category == NkTexCategory::NK_TexCategory_Color;
-					Append(o, " ", r.name, "=", count ? NkTexWriteNumber(v->numbers[0]).CStr() : (simple ? v->text.CStr() : Quotes(v->text.CStr()).CStr()));
+					const bool count = r.category == NkTexCategory::NK_TexCategory_Real ||
+									   r.category == NkTexCategory::NK_TexCategory_Integer;
+					const bool simple = count || r.category == NkTexCategory::NK_TexCategory_Choice ||
+										r.category == NkTexCategory::NK_TexCategory_Color;
+					Append(o, " ", r.name, "=",
+						   count ? NkTexWriteNumber(v->numbers[0]).CStr()
+								 : (simple ? v->text.CStr() : Quotes(v->text.CStr()).CStr()));
 				}
 				for (uint32 k = 0; k < nat->nInputs; ++k) {
-					const NkGraphValue *v = mE.g.SocketDefault(n->id, nat->inputs[k].name, NkSocketDir::NK_SocketDir_Input);
-					if (v && v->IsSet() && !(v->numbers.Size() == 1 && v->numbers[0] == nat->inputs[k].fallback)) // le defaut du catalogue se tait
-						Append(o, " ", nat->inputs[k].name, "=", v->numbers.Size() >= 3 ? NkTexWriteColor(v->numbers.Data()).CStr() : NkTexWriteNumber(v->numbers[0]).CStr());
+					const NkGraphValue *v =
+						mE.g.SocketDefault(n->id, nat->inputs[k].name, NkSocketDir::NK_SocketDir_Input);
+					if (v && v->IsSet() &&
+						!(v->numbers.Size() == 1 &&
+						  v->numbers[0] == nat->inputs[k].fallback)) // le defaut du catalogue se tait
+						Append(o, " ", nat->inputs[k].name, "=",
+							   v->numbers.Size() >= 3 ? NkTexWriteColor(v->numbers.Data()).CStr()
+													  : NkTexWriteNumber(v->numbers[0]).CStr());
 				}
 				if (const NkGraphValue *const keep = mE.g.FindProp(n->id, NK_TP_UNKNOWN))
 					Append(o, " ", keep->text.CStr());
@@ -855,7 +942,8 @@ namespace nkentseu {
 				for (usize k = 0; k < n->sockets.Size(); ++k)
 					if (const graph::NkLink *l = mE.g.IncomingOf(n->id, (int32)k)) {
 						const NkNode *s = mE.g.Find(l->fromNode);
-						Append(o, "relier ", s->label.CStr(), ".", s->sockets[(usize)l->fromSocket].name.CStr(), " -> ");
+						Append(o, "relier ", s->label.CStr(), ".", s->sockets[(usize)l->fromSocket].name.CStr(),
+							   " -> ");
 						Append(o, n->label.CStr(), ".", n->sockets[k].name.CStr(), "\n");
 					}
 			}
@@ -870,7 +958,8 @@ namespace nkentseu {
 			NkVector<NkTexExpose> ex;
 			NkTexReadExposed(mE.g, ex);
 			for (const NkTexExpose &q : ex)
-				Append(o, "exposer ", mE.g.Find(q.node)->label.CStr(), " ", (q.setting + NkString(" ") + Quotes(q.name.CStr())).CStr(), "\n");
+				Append(o, "exposer ", mE.g.Find(q.node)->label.CStr(), " ",
+					   (q.setting + NkString(" ") + Quotes(q.name.CStr())).CStr(), "\n");
 		}
 
 		bool NkTexDocument::Verb(const NkString &verb, Words &m, NkString &rep, bool &change) {
@@ -915,7 +1004,8 @@ namespace nkentseu {
 				if (Equals(nat->key, "sortie"))
 					name = NkString("sortie");
 				if (!name.Empty() && FindNode(name.CStr()) != graph::NK_NODE_INVALID) {
-					Append(rep, "le nom « ", name.CStr(), " » est deja pris : en choisir un autre, ou « regler ", name.CStr(), " ... ».");
+					Append(rep, "le nom « ", name.CStr(), " » est deja pris : en choisir un autre, ou « regler ",
+						   name.CStr(), " ... ».");
 					return false;
 				}
 				for (uint32 i = 1; name.Empty(); ++i) {
@@ -932,7 +1022,8 @@ namespace nkentseu {
 			}
 			if (Equals(v, "retirer")) {
 				// « net=oui » : les fils du noeud meurent avec lui (la touche Suppr d'un canevas).
-				const bool net = m.key.Size() == 1 && Equals(m.key[0].CStr(), "net") && Equals(m.value[0].CStr(), "oui");
+				const bool net =
+					m.key.Size() == 1 && Equals(m.key[0].CStr(), "net") && Equals(m.value[0].CStr(), "oui");
 				if (!count || (m.key.Size() && !net))
 					return Missing("retirer nom [nom...] [net=oui]");
 				NkString done;
@@ -947,7 +1038,9 @@ namespace nkentseu {
 						targets.PushBack(lui);
 					for (uint32 k = 0; k < g.RawNodeCount() && lui == graph::NK_NODE_INVALID; ++k) {
 						const NkNode *q = g.RawNodeAt(k);
-						const NkGraphValue *t = q && q->alive && !Equals(q->type.CStr(), "sortie") ? g.FindProp(q->id, NK_TP_GROUP) : nullptr;
+						const NkGraphValue *t = q && q->alive && !Equals(q->type.CStr(), "sortie")
+													? g.FindProp(q->id, NK_TP_GROUP)
+													: nullptr;
 						if (t && NameOwn(t->text.CStr()) == wanted)
 							targets.PushBack(q->id);
 					}
@@ -1018,7 +1111,9 @@ namespace nkentseu {
 				// Ce que le noeud ne connait pas mais que « variante » sait faire s'applique a LUI SEUL :
 				// « regler fils taille=2 », « regler couleur_lin saturation=1.2 ».
 				{
-					static const char *const kV[][2] = {{"taille", ""}, {"nombre", ""}, {"echelle", "echelle_x"}, {"saturation", ""}, {"lumiere", ""}, {"luminosite", ""}, {"teinte", ""}};
+					static const char *const kV[][2] = {{"taille", ""},		{"nombre", ""},	 {"echelle", "echelle_x"},
+														{"saturation", ""}, {"lumiere", ""}, {"luminosite", ""},
+														{"teinte", ""}};
 					const NkTexKind *nat = KindOf(g.Find(n));
 					Words local;
 					for (usize i = 0; i < m.key.Size();) {
@@ -1027,7 +1122,8 @@ namespace nkentseu {
 						bool relative = false;
 						for (auto &q : kV)
 							relative = relative || (Equals(k.CStr(), q[0]) && (!q[1][0] || nat->FindSetting(q[1]) < 0));
-						if (!relative || nat->FindSetting(k.CStr()) >= 0 || nat->FindInput(k.CStr()) >= 0 || !NkTexReadNumber(m.value[i].CStr(), x)) {
+						if (!relative || nat->FindSetting(k.CStr()) >= 0 || nat->FindInput(k.CStr()) >= 0 ||
+							!NkTexReadNumber(m.value[i].CStr(), x)) {
 							++i;
 							continue;
 						}
@@ -1061,9 +1157,12 @@ namespace nkentseu {
 				return change = true;
 			}
 			if (Equals(v, "prise") || Equals(v, "exposer")) {
-				const bool socket = v[0] == 'p', negated = count == 3 && Equals(NkTexNormalize(m.Bare(2)).CStr(), "non");
-				if (count < 2 || m.key.Size() || (socket && count > 2 && count != 4 && !negated) || (!socket && count > 3))
-					return Missing(socket ? "prise nom reglage [noir blanc] ; « non » la ferme" : "exposer nom reglage [\"Nom affiche\"] ; « non » le retire");
+				const bool socket = v[0] == 'p',
+						   negated = count == 3 && Equals(NkTexNormalize(m.Bare(2)).CStr(), "non");
+				if (count < 2 || m.key.Size() || (socket && count > 2 && count != 4 && !negated) ||
+					(!socket && count > 3))
+					return Missing(socket ? "prise nom reglage [noir blanc] ; « non » la ferme"
+										  : "exposer nom reglage [\"Nom affiche\"] ; « non » le retire");
 				const NkNodeId n = Require(m.Bare(0), rep);
 				if (n == graph::NK_NODE_INVALID)
 					return false;
@@ -1093,8 +1192,11 @@ namespace nkentseu {
 							p.Erase(p.Begin() + i);
 						else if (count == 4) {
 							NkTexSocketImage &q = p[i];
-							if (!NkTexReadNumber(m.Bare(2), q.black) || !NkTexReadNumber(m.Bare(3), q.white) || q.black < r.minimum || q.black > r.maximum || q.white < r.minimum || q.white > r.maximum) {
-								Append(rep, "les valeurs du noir et du blanc de ", r.name, " vont de ", NkTexWriteNumber(r.minimum).CStr(), " a ");
+							if (!NkTexReadNumber(m.Bare(2), q.black) || !NkTexReadNumber(m.Bare(3), q.white) ||
+								q.black < r.minimum || q.black > r.maximum || q.white < r.minimum ||
+								q.white > r.maximum) {
+								Append(rep, "les valeurs du noir et du blanc de ", r.name, " vont de ",
+									   NkTexWriteNumber(r.minimum).CStr(), " a ");
 								Append(rep, NkTexWriteNumber(r.maximum).CStr(), ".");
 								return false;
 							}
@@ -1127,7 +1229,8 @@ namespace nkentseu {
 					g.RemoveProp(n, NK_TP_EXPOSED);
 				else
 					g.SetProp(n, NK_TP_EXPOSED, graph::NkValueText(Type(g, NK_TT_TEXT), t.CStr()));
-				Append(rep, negated ? "retire des reglages de la matiere : " : "dans les reglages de la matiere : ", own.Empty() || negated ? r.name : own.CStr());
+				Append(rep, negated ? "retire des reglages de la matiere : " : "dans les reglages de la matiere : ",
+					   own.Empty() || negated ? r.name : own.CStr());
 				return change = true;
 			}
 			if (Equals(v, "remplacer")) {
@@ -1150,7 +1253,8 @@ namespace nkentseu {
 					const NkGraphValue &pv = old.props[i].value;
 					NkString ignore;
 					if (k >= 0)
-						SetSetting(id, nat->settings[k].name, pv.numbers.Size() ? NkTexWriteNumber(pv.numbers[0]).CStr() : pv.text.CStr(), ignore);
+						SetSetting(id, nat->settings[k].name,
+								   pv.numbers.Size() ? NkTexWriteNumber(pv.numbers[0]).CStr() : pv.text.CStr(), ignore);
 				}
 				{ // ses prises d'image : celles dont le nouveau type a le reglage
 					NkVector<NkTexSocketImage> p, keep;
@@ -1165,18 +1269,21 @@ namespace nkentseu {
 					}
 					SetSockets(id, NkTexWriteSockets(keep).CStr());
 				}
+
 				// les liens : meme nom d'abord, sinon meme rang
 				struct Link {
 						NkNodeId of, to;
 						NkString a, b;
 				};
+
 				NkVector<Link> aMake;
 				for (uint32 i = 0; i < g.LinkCount(); ++i) {
 					const graph::NkLink *l = g.LinkAt(i);
 					if (!l || (l->fromNode != n && l->toNode != n))
 						continue;
 					const NkNode *a = g.Find(l->fromNode), *b = g.Find(l->toNode);
-					Link L{l->fromNode == n ? id : l->fromNode, l->toNode == n ? id : l->toNode, a->sockets[(usize)l->fromSocket].name, b->sockets[(usize)l->toSocket].name};
+					Link L{l->fromNode == n ? id : l->fromNode, l->toNode == n ? id : l->toNode,
+						   a->sockets[(usize)l->fromSocket].name, b->sockets[(usize)l->toSocket].name};
 					if (l->fromNode == n && nat->FindOutput(L.a.CStr()) < 0)
 						L.a = NkString(nat->nOutputs ? nat->outputs[0].name : "");
 					if (l->toNode == n && KindOf(b)->FindInput(L.b.CStr()) < 0) { // un reglage lu dans une image
@@ -1190,7 +1297,8 @@ namespace nkentseu {
 				uint32 kept = 0;
 				for (usize i = 0; i < aMake.Size(); ++i)
 					if (!aMake[i].a.Empty() && !aMake[i].b.Empty() &&
-						g.Connect(aMake[i].of, aMake[i].a.CStr(), aMake[i].to, aMake[i].b.CStr()) == graph::NkLinkError::NK_LinkError_OK)
+						g.Connect(aMake[i].of, aMake[i].a.CStr(), aMake[i].to, aMake[i].b.CStr()) ==
+							graph::NkLinkError::NK_LinkError_OK)
 						++kept;
 				if (!Settings(id))
 					return false;
@@ -1261,8 +1369,10 @@ namespace nkentseu {
 				const NkString nv = NameOwn(m.Bare(1));
 				if (n == graph::NK_NODE_INVALID)
 					return false;
-				if (Equals(g.Find(n)->type.CStr(), "sortie") || nv.Empty() || FindNode(nv.CStr()) != graph::NK_NODE_INVALID) {
-					Append(rep, "« ", nv.CStr(), " » ne convient pas : nom deja pris, vide, ou noeud sortie (qui garde son nom).");
+				if (Equals(g.Find(n)->type.CStr(), "sortie") || nv.Empty() ||
+					FindNode(nv.CStr()) != graph::NK_NODE_INVALID) {
+					Append(rep, "« ", nv.CStr(),
+						   " » ne convient pas : nom deja pris, vide, ou noeud sortie (qui garde son nom).");
 					return false;
 				}
 				g.Find(n)->label = nv;
@@ -1299,8 +1409,10 @@ namespace nkentseu {
 			if (Equals(v, "taille") || Equals(v, "tuile")) {
 				float32 x = 0.f;
 				const bool t = v[1] == 'a';
-				if (!NkTexReadNumber(m.Bare(0), x) || (t ? (x < 16.f || x > 4096.f || x != math::NkFloor(x)) : (x < 0.001f || x > 1000.f)))
-					return Missing(t ? "taille N, un entier de 16 a 4096 (pixels)" : "tuile M, de 0.001 a 1000 (metres)");
+				if (!NkTexReadNumber(m.Bare(0), x) ||
+					(t ? (x < 16.f || x > 4096.f || x != math::NkFloor(x)) : (x < 0.001f || x > 1000.f)))
+					return Missing(t ? "taille N, un entier de 16 a 4096 (pixels)"
+									 : "tuile M, de 0.001 a 1000 (metres)");
 				if (t)
 					mE.size = (int32)x;
 				else
@@ -1332,11 +1444,14 @@ namespace nkentseu {
 				const NkNode *s = g.Find(FindNode("sortie"));
 				bool withoutColor = false;
 				for (usize k = 0; s && k < 2 && k < s->sockets.Size(); ++k) { // couleur, rugosite
-					const NkGraphValue *c0 = g.SocketDefault(s->id, s->sockets[k].name.CStr(), NkSocketDir::NK_SocketDir_Input);
+					const NkGraphValue *c0 =
+						g.SocketDefault(s->id, s->sockets[k].name.CStr(), NkSocketDir::NK_SocketDir_Input);
 					if (g.IncomingOf(s->id, (int32)k) || (c0 && c0->IsSet()))
 						continue; // une valeur POSEE est un choix, pas un oubli
 					withoutColor = withoutColor || k == 0;
-					Append(rep, "sortie.", s->sockets[k].name.CStr(), k ? " n'est reliee a rien : une valeur unie.\n" : " n'est reliee a rien : la matiere est grise.\n");
+					Append(rep, "sortie.", s->sockets[k].name.CStr(),
+						   k ? " n'est reliee a rien : une valeur unie.\n"
+							 : " n'est reliee a rien : la matiere est grise.\n");
 				}
 				if (s) { // une hauteur existe, et la sortie ne la lit pas : le relief est perdu
 					const int32 h = s->FindSocket("hauteur", NkSocketDir::NK_SocketDir_Input);
@@ -1345,7 +1460,8 @@ namespace nkentseu {
 						const NkNode *n = g.RawNodeAt(i);
 						if (!n || !n->alive || n->FindSocket("hauteur", NkSocketDir::NK_SocketDir_Output) < 0)
 							continue;
-						Append(rep, "sortie.hauteur n'est reliee a rien : pas de relief. « relier ", n->label.CStr(), ".hauteur -> sortie.hauteur » ?\n");
+						Append(rep, "sortie.hauteur n'est reliee a rien : pas de relief. « relier ", n->label.CStr(),
+							   ".hauteur -> sortie.hauteur » ?\n");
 						break;
 					}
 				}
@@ -1367,7 +1483,9 @@ namespace nkentseu {
 				NkVector<graph::NkGraphDiag> diags; // les controles generiques du graphe (prises inconnues, cycles...)
 				g.Validate(diags);
 				for (usize i = 0; i < diags.Size(); ++i)
-					if (diags[i].issue != graph::NkGraphIssue::NK_GraphIssue_Default_Type_Mismatch) // un gris sur une entree de couleur est permis ici
+					if (diags[i].issue !=
+						graph::NkGraphIssue::NK_GraphIssue_Default_Type_Mismatch) // un gris sur une entree de couleur
+																				  // est permis ici
 						Append(rep, "graphe : ", graph::NkGraphIssueName(diags[i].issue), "\n");
 				if (rep.Empty())
 					rep = NkString("aucune erreur");
@@ -1425,7 +1543,8 @@ namespace nkentseu {
 				Append(rep, "modele ", q->key, " pose");
 				return change = true;
 			}
-			if (Equals(v, "refaire")) { // « comment c'est fait » : le meme motif a cote, avec les seuls elements de base
+			if (Equals(v,
+					   "refaire")) { // « comment c'est fait » : le meme motif a cote, avec les seuls elements de base
 				const NkNodeId n = count ? Require(m.Bare(0), rep) : graph::NK_NODE_INVALID;
 				if (n == graph::NK_NODE_INVALID)
 					return count ? false : Missing("refaire nom");
@@ -1455,13 +1574,15 @@ namespace nkentseu {
 				return change = Overlay(m, rep);
 			if (Equals(v, "pile"))
 				return Push(m.bare, m.key, m.value, rep, change);
-			if (Equals(v, "dessous")) { // « dessous rouille_flou entree=hauteur » : le fichier garde ce que la pile a note
+			if (Equals(v,
+					   "dessous")) { // « dessous rouille_flou entree=hauteur » : le fichier garde ce que la pile a note
 				const NkNodeId n = count ? Require(m.Bare(0), rep) : graph::NK_NODE_INVALID;
 				if (n == graph::NK_NODE_INVALID)
 					return count ? false : Missing("dessous nom entree=carte");
 				NkString t;
 				for (usize i = 0; i < m.key.Size(); ++i) {
-					if (KindOf(g.Find(n))->FindInput(m.key[i].CStr()) < 0 || KindOf(g.Find(FindNode("sortie")))->FindInput(m.value[i].CStr()) < 0)
+					if (KindOf(g.Find(n))->FindInput(m.key[i].CStr()) < 0 ||
+						KindOf(g.Find(FindNode("sortie")))->FindInput(m.value[i].CStr()) < 0)
 						return Missing("dessous nom entree=couleur|rugosite|metal|hauteur|occlusion");
 					Append(t, i ? " " : "", m.key[i].CStr(), "=", m.value[i].CStr());
 				}
@@ -1490,8 +1611,9 @@ namespace nkentseu {
 			return false;
 		}
 
-		// (16/12/2026) un noeud porte ses reglages : il est plus haut, et pas le meme d'un type a l'autre. Chaque colonne
-		// s'empile donc a la hauteur de SES noeuds (avant : un pas unique de 250, et 230 d'une colonne a l'autre).
+		// (16/12/2026) un noeud porte ses reglages : il est plus haut, et pas le meme d'un type a l'autre. Chaque
+		// colonne s'empile donc a la hauteur de SES noeuds (avant : un pas unique de 250, et 230 d'une colonne a
+		// l'autre).
 		static constexpr float32 kDiffRow = 36.f;
 		static constexpr float32 kStepColumn = NK_TEX_NODE_LARGE + 70.f;
 
@@ -1500,8 +1622,9 @@ namespace nkentseu {
 			return t ? NkTexNodeHeight(*t) : 200.f;
 		}
 
-		/// Un fichier d'avant les reglages sur les noeuds : ses rangees sont trop serrees. Elles s'ecartent toutes du meme
-		/// rapport, donc l'ordre et les alignements de son auteur restent. Rien d'autre ne change ; rien a annuler.
+		/// Un fichier d'avant les reglages sur les noeuds : ses rangees sont trop serrees. Elles s'ecartent toutes du
+		/// meme rapport, donc l'ordre et les alignements de son auteur restent. Rien d'autre ne change ; rien a
+		/// annuler.
 		bool NkTexDocument::SpreadOut() {
 			float32 times = 1.f, large = 1.f;
 			for (uint32 i = 0; i < mE.g.RawNodeCount(); ++i)
@@ -1512,7 +1635,8 @@ namespace nkentseu {
 					const float32 dx = b->x - a->x, dy = b->y - a->y, h = HeightOf(*a) + 16.f;
 					if (dx > -120.f && dx < 120.f && dy >= 120.f && dy < h)
 						times = math::NkMax(times, h / dy);
-					if (dy > -60.f && dy < 60.f && dx >= 150.f && dx < NK_TEX_NODE_LARGE + 40.f) // deux voisins d'une rangee
+					if (dy > -60.f && dy < 60.f && dx >= 150.f &&
+						dx < NK_TEX_NODE_LARGE + 40.f) // deux voisins d'une rangee
 						large = math::NkMax(large, (NK_TEX_NODE_LARGE + 40.f) / dx);
 				}
 			if (times <= 1.f && large <= 1.f)
@@ -1566,7 +1690,7 @@ namespace nkentseu {
 				else
 					bottom = math::NkMax(bottom, n->y + HeightOf(*n) + kDiffRow);
 			}
-			float32 high = 0.f; ///< le plus haut noeud de la ligne en cours
+			float32 high = 0.f;						   ///< le plus haut noeud de la ligne en cours
 			for (usize i = 0; i < fresh.Size(); ++i) { // le plus en amont a gauche, quatre par ligne
 				NkNode *n = mE.g.Find(fresh[i]);
 				if (i && !(i % 4)) {
@@ -1593,13 +1717,15 @@ namespace nkentseu {
 			NkGraphValue constant;
 			for (uint32 k = 0; k < nat->nInputs && of == graph::NK_NODE_INVALID; ++k)
 				if (!Guide(k))
-					if (const graph::NkLink *l = mE.g.IncomingOf(id, n->FindSocket(nat->inputs[k].name, NkSocketDir::NK_SocketDir_Input))) {
+					if (const graph::NkLink *l =
+							mE.g.IncomingOf(id, n->FindSocket(nat->inputs[k].name, NkSocketDir::NK_SocketDir_Input))) {
 						of = l->fromNode;
 						outputOf = mE.g.Find(of)->sockets[(usize)l->fromSocket].name;
 					}
 			for (uint32 k = 0; k < nat->nInputs && of == graph::NK_NODE_INVALID && !constant.IsSet(); ++k)
 				if (!Guide(k))
-					if (const NkGraphValue *v = mE.g.SocketDefault(id, nat->inputs[k].name, NkSocketDir::NK_SocketDir_Input))
+					if (const NkGraphValue *v =
+							mE.g.SocketDefault(id, nat->inputs[k].name, NkSocketDir::NK_SocketDir_Input))
 						constant = *v;
 			NkVector<NkNodeId> to;
 			NkVector<NkString> input;
@@ -1617,8 +1743,10 @@ namespace nkentseu {
 			for (usize i = 0; i < to.Size(); ++i) {
 				const NkNode *q = mE.g.Find(to[i]);
 				if (of != graph::NK_NODE_INVALID) {
-					if (mE.g.Connect(of, outputOf.CStr(), to[i], input[i].CStr()) == graph::NkLinkError::NK_LinkError_OK)
-						Append(rep, " ; ", mE.g.Find(of)->label.CStr(), " relie a ", q->label.CStr(), (NkString(".") + input[i]).CStr());
+					if (mE.g.Connect(of, outputOf.CStr(), to[i], input[i].CStr()) ==
+						graph::NkLinkError::NK_LinkError_OK)
+						Append(rep, " ; ", mE.g.Find(of)->label.CStr(), " relie a ", q->label.CStr(),
+							   (NkString(".") + input[i]).CStr());
 				} else if (constant.IsSet()) {
 					// la valeur du catalogue ne s'ecrit pas : le document d'avant la couche revient au bit
 					const NkTexKind *nq = KindOf(q);
@@ -1626,17 +1754,22 @@ namespace nkentseu {
 						continue; // un reglage : il garde son nombre
 					const float32 fallback = nq->inputs[nq->FindInput(input[i].CStr())].fallback;
 					const bool same = constant.numbers.Size() == 1 && constant.numbers[0] == fallback;
-					mE.g.SetSocketDefault(to[i], input[i].CStr(), NkSocketDir::NK_SocketDir_Input, same ? NkGraphValue() : constant);
+					mE.g.SetSocketDefault(to[i], input[i].CStr(), NkSocketDir::NK_SocketDir_Input,
+										  same ? NkGraphValue() : constant);
 				}
 			}
 		}
 
 		bool NkTexDocument::Overlay(Words &m, NkString &rep) {
 			NkTexOverlay c;
-			static const char *const kKeys[] = {"motif", "couleur", "quantite", "echelle", "opacite", "rugosite", "metal", "relief", "graine", "matiere"};
-			static const char *const kOthers[][2] = {{"color", "couleur"}, {"teinte", "couleur"}, {"densite", "quantite"}, {"presence", "quantite"}, {"quantity", "quantite"},
-													 {"scale", "echelle"}, {"echelle_x", "echelle"}, {"opacity", "opacite"}, {"roughness", "rugosite"}, {"hauteur", "relief"}, {"seed", "graine"}, {"type", "motif"}};
-			for (usize i = 0; i < m.bare.Size(); ++i) // « couche rouille taches », « couche rayures » : le motif sans sa cle
+			static const char *const kKeys[] = {"motif",	"couleur", "quantite", "echelle", "opacite",
+												"rugosite", "metal",   "relief",   "graine",  "matiere"};
+			static const char *const kOthers[][2] = {
+				{"color", "couleur"},	   {"teinte", "couleur"}, {"densite", "quantite"},	{"presence", "quantite"},
+				{"quantity", "quantite"},  {"scale", "echelle"},  {"echelle_x", "echelle"}, {"opacity", "opacite"},
+				{"roughness", "rugosite"}, {"hauteur", "relief"}, {"seed", "graine"},		{"type", "motif"}};
+			for (usize i = 0; i < m.bare.Size();
+				 ++i) // « couche rouille taches », « couche rayures » : le motif sans sa cle
 				if (const char *k = NkTexOverlayPattern(m.bare[i].CStr())) {
 					c.pattern = NkString(k);
 					if (m.bare.Size() > 1)
@@ -1677,11 +1810,15 @@ namespace nkentseu {
 				}
 				float32 x = 0.f;
 				const bool count = NkTexReadNumber(v, x);
+
 				struct {
 						const char *name;
 						float32 mini, maxi;
 						float32 *ou;
-				} T[] = {{"quantite", 0.01f, 1.f, &c.quantity}, {"echelle", 1.f, 256.f, &c.scale}, {"opacite", 0.f, 1.f, &c.opacity}, {"rugosite", 0.f, 1.f, &c.roughness}, {"metal", 0.f, 1.f, &c.metal}, {"relief", -1.f, 1.f, &c.relief}};
+				} T[] = {{"quantite", 0.01f, 1.f, &c.quantity}, {"echelle", 1.f, 256.f, &c.scale},
+						 {"opacite", 0.f, 1.f, &c.opacity},		{"rugosite", 0.f, 1.f, &c.roughness},
+						 {"metal", 0.f, 1.f, &c.metal},			{"relief", -1.f, 1.f, &c.relief}};
+
 				bool known = false, good = false;
 				for (auto &t : T)
 					if (Equals(k.CStr(), t.name)) {
@@ -1690,7 +1827,8 @@ namespace nkentseu {
 						if (good)
 							*t.ou = x;
 						else
-							Append(rep, "couche : ", t.name, " attend un nombre de ", NkTexWriteNumber(t.mini).CStr(), (NkString(" a ") + NkTexWriteNumber(t.maxi)).CStr());
+							Append(rep, "couche : ", t.name, " attend un nombre de ", NkTexWriteNumber(t.mini).CStr(),
+								   (NkString(" a ") + NkTexWriteNumber(t.maxi)).CStr());
 					}
 				c.aRelief = c.aRelief || (good && Equals(k.CStr(), "relief"));
 				if (Equals(k.CStr(), "graine")) {
@@ -1741,21 +1879,33 @@ namespace nkentseu {
 				return false;
 			}
 			ArrangeNew();
-			Append(rep, "couche ", c.name.Empty() ? c.pattern.CStr() : c.name.CStr(), redone ? " refaite (motif " : " posee (motif ", c.pattern.CStr(), ")");
+			Append(rep, "couche ", c.name.Empty() ? c.pattern.CStr() : c.name.CStr(),
+				   redone ? " refaite (motif " : " posee (motif ", c.pattern.CStr(), ")");
 			return true;
 		}
 
 		bool NkTexDocument::Variant(Words &m, NkString &rep, NkNodeId single) {
 			float32 seed = 0.f, hue = 0.f, ech = 1.f, sat = 1.f, light = 1.f, rough = 0.f, relief = 1.f;
-			float32 mat = 0.f, shiny = 0.f;	// l'adjectif dit le sens : un petit modele se trompe de signe sur « rugosite »
-			float32 heat = 0.f;				// -1 froid, 1 chaud : du rouge contre du bleu, a luminance egale
-			float32 size = 1.f, count = 1.f; // « taille=2 » : deux fois plus gros ; « nombre=2 » : deux fois plus d'elements
-			static const char *const kOthers[][2] = {{"luminosite", "lumiere"}, {"clarte", "lumiere"}, {"seed", "graine"}, {"scale", "echelle"}, {"couleur", "teinte"}, {"rugosity", "rugosite"}, {"grosseur", "taille"}, {"size", "taille"}, {"quantite", "nombre"}, {"brillance", "brillant"}, {"brillante", "brillant"}, {"mate", "mat"}, {"chaud", "chaleur"}, {"temperature", "chaleur"}};
+			float32 mat = 0.f,
+					shiny = 0.f; // l'adjectif dit le sens : un petit modele se trompe de signe sur « rugosite »
+			float32 heat = 0.f;	 // -1 froid, 1 chaud : du rouge contre du bleu, a luminance egale
+			float32 size = 1.f,
+					count = 1.f; // « taille=2 » : deux fois plus gros ; « nombre=2 » : deux fois plus d'elements
+			static const char *const kOthers[][2] = {
+				{"luminosite", "lumiere"}, {"clarte", "lumiere"},	  {"seed", "graine"},		 {"scale", "echelle"},
+				{"couleur", "teinte"},	   {"rugosity", "rugosite"},  {"grosseur", "taille"},	 {"size", "taille"},
+				{"quantite", "nombre"},	   {"brillance", "brillant"}, {"brillante", "brillant"}, {"mate", "mat"},
+				{"chaud", "chaleur"},	   {"temperature", "chaleur"}};
+
 			struct {
 					const char *name;
 					float32 *v;
 					float32 mini, maxi;
-			} T[] = {{"graine", &seed, 0.f, 999.f}, {"teinte", &hue, -180.f, 180.f}, {"echelle", &ech, 0.1f, 8.f}, {"saturation", &sat, 0.f, 4.f}, {"lumiere", &light, 0.f, 4.f}, {"rugosite", &rough, -1.f, 1.f}, {"relief", &relief, 0.f, 20.f}, {"taille", &size, 0.125f, 10.f}, {"nombre", &count, 0.1f, 8.f}, {"mat", &mat, 0.f, 1.f}, {"brillant", &shiny, 0.f, 1.f}, {"chaleur", &heat, -1.f, 1.f}};
+			} T[] = {{"graine", &seed, 0.f, 999.f},	 {"teinte", &hue, -180.f, 180.f}, {"echelle", &ech, 0.1f, 8.f},
+					 {"saturation", &sat, 0.f, 4.f}, {"lumiere", &light, 0.f, 4.f},	  {"rugosite", &rough, -1.f, 1.f},
+					 {"relief", &relief, 0.f, 20.f}, {"taille", &size, 0.125f, 10.f}, {"nombre", &count, 0.1f, 8.f},
+					 {"mat", &mat, 0.f, 1.f},		 {"brillant", &shiny, 0.f, 1.f},  {"chaleur", &heat, -1.f, 1.f}};
+
 			for (usize i = 0; i < m.key.Size(); ++i) {
 				bool seen = false;
 				for (auto &a : kOthers)
@@ -1765,12 +1915,17 @@ namespace nkentseu {
 					if (Equals(t.name, NkTexNormalize(m.key[i].CStr()).CStr()))
 						seen = NkTexReadNumber(m.value[i].CStr(), *t.v) && *t.v >= t.mini && *t.v <= t.maxi;
 				if (!seen) {
-					Append(rep, "variante : « ", m.key[i].CStr(), "=", m.value[i].CStr(), " » refuse. Permis : graine (0 a 999), teinte (-180 a 180), taille (0.125 a 10, 2 : plus gros), nombre (0.1 a 8, 2 : plus d'elements), saturation et lumiere (0 a 4), chaleur (-1 froid a 1 chaud), mat et brillant (0 a 1), rugosite (-1 brillant a 1 mat), relief (0 a 20, multiplie).");
+					Append(rep, "variante : « ", m.key[i].CStr(), "=", m.value[i].CStr(),
+						   " » refuse. Permis : graine (0 a 999), teinte (-180 a 180), taille (0.125 a 10, 2 : plus "
+						   "gros), nombre (0.1 a 8, 2 : plus d'elements), saturation et lumiere (0 a 4), chaleur (-1 "
+						   "froid a 1 chaud), mat et brillant (0 a 1), rugosite (-1 brillant a 1 mat), relief (0 a 20, "
+						   "multiplie).");
 					return false;
 				}
 			}
 			if (!m.key.Size()) {
-				rep = NkString("forme attendue : variante graine=3 teinte=20 echelle=2 saturation=1 lumiere=1 rugosite=0.2 relief=2");
+				rep = NkString("forme attendue : variante graine=3 teinte=20 echelle=2 saturation=1 lumiere=1 "
+							   "rugosite=0.2 relief=2");
 				return false;
 			}
 			ech *= count / size;
@@ -1788,7 +1943,8 @@ namespace nkentseu {
 						c[k] *= before / after;
 				}
 			};
-			static const char *const kScales[] = {"echelle_x", "echelle_y", "colonnes", "rangees", "repeter_x", "repeter_y", "fils_x", "fils_y"};
+			static const char *const kScales[] = {"echelle_x", "echelle_y", "colonnes", "rangees",
+												  "repeter_x", "repeter_y", "fils_x",	"fils_y"};
 			for (uint32 i = 0; i < mE.g.RawNodeCount(); ++i) {
 				const NkNode *n = mE.g.RawNodeAt(i);
 				const NkTexKind *nat = n && n->alive ? KindOf(n) : nullptr;
@@ -1803,9 +1959,13 @@ namespace nkentseu {
 							y = (float32)(((int32)x + (int32)seed * 1009) % 100000);
 						for (const char *e : kScales)
 							if (ech != 1.f && x > 0.f && Equals(r.name, e)) {
-								const float32 step = Equals(nat->key, "tissage") ? 4.f : (Equals(nat->key, "damier") || Equals(nat->key, "briques")) ? 2.f : 1.f;
+								const float32 step = Equals(nat->key, "tissage") ? 4.f
+													 : (Equals(nat->key, "damier") || Equals(nat->key, "briques"))
+														 ? 2.f
+														 : 1.f;
 								y = step * math::NkFloor(x * ech / step + 0.5f);
-								y = y < (step > r.minimum ? step : r.minimum) ? (step > r.minimum ? step : r.minimum) : (y > r.maximum ? r.maximum : y);
+								y = y < (step > r.minimum ? step : r.minimum) ? (step > r.minimum ? step : r.minimum)
+																			  : (y > r.maximum ? r.maximum : y);
 							}
 						if (y != x)
 							mE.g.SetProp(n->id, r.name, graph::NkValueReal(Type(mE.g, NK_TT_REAL), y));
@@ -1817,7 +1977,8 @@ namespace nkentseu {
 						if (r.category == NkTexCategory::NK_TexCategory_Ramp && NkTexReadRamp(s, a)) {
 							for (usize j = 0; j < a.Size(); ++j) {
 								Shift(a[j].c);
-								Append(t, j ? "; " : "", NkTexWriteNumber(a[j].t).CStr(), " ", NkTexWriteColor(a[j].c).CStr());
+								Append(t, j ? "; " : "", NkTexWriteNumber(a[j].t).CStr(), " ",
+									   NkTexWriteColor(a[j].c).CStr());
 							}
 						} else if (r.category == NkTexCategory::NK_TexCategory_Color && NkTexReadColor(s, c)) {
 							Shift(c);
@@ -1837,10 +1998,16 @@ namespace nkentseu {
 			if (rough != 0.f) {
 				const int32 s = mE.g.Find(so)->FindSocket("rugosite", NkSocketDir::NK_SocketDir_Input);
 				const graph::NkLink *l = mE.g.IncomingOf(so, s);
-				auto Clamp = [](float32 x) { return x < 0.f ? 0.f : (x > 1.f ? 1.f : x); };
+				auto Clamp = [](float32 x) {
+					// Ramène la valeur dans [0, 1].
+					return x < 0.f ? 0.f : (x > 1.f ? 1.f : x);
+				};
 				if (!l) {
 					const NkGraphValue *c = mE.g.SocketDefault(so, "rugosite", NkSocketDir::NK_SocketDir_Input);
-					mE.g.SetSocketDefault(so, "rugosite", NkSocketDir::NK_SocketDir_Input, graph::NkValueReal(Type(mE.g, NK_TT_GRAY), Clamp((c && c->numbers.Size() ? c->numbers[0] : 0.5f) + rough)));
+					mE.g.SetSocketDefault(
+						so, "rugosite", NkSocketDir::NK_SocketDir_Input,
+						graph::NkValueReal(Type(mE.g, NK_TT_GRAY),
+										   Clamp((c && c->numbers.Size() ? c->numbers[0] : 0.5f) + rough)));
 				} else {
 					// Un noeud de calcul a nous, entre la source et la sortie ; une seconde variante le regle.
 					NkNodeId a = FindNode("ajuste_rugosite");
@@ -1857,8 +2024,10 @@ namespace nkentseu {
 						const NkGraphValue *op = mE.g.FindProp(a, "operation");
 						d += op && Equals(op->text.CStr(), "soustraire") ? -b->numbers[0] : b->numbers[0];
 					}
-					mE.g.SetProp(a, "operation", graph::NkValueText(Type(mE.g, NK_TT_TEXT), d < 0.f ? "soustraire" : "ajouter"));
-					mE.g.SetSocketDefault(a, "b", NkSocketDir::NK_SocketDir_Input, graph::NkValueReal(Type(mE.g, NK_TT_GRAY), Clamp(d < 0.f ? -d : d)));
+					mE.g.SetProp(a, "operation",
+								 graph::NkValueText(Type(mE.g, NK_TT_TEXT), d < 0.f ? "soustraire" : "ajouter"));
+					mE.g.SetSocketDefault(a, "b", NkSocketDir::NK_SocketDir_Input,
+										  graph::NkValueReal(Type(mE.g, NK_TT_GRAY), Clamp(d < 0.f ? -d : d)));
 				}
 			}
 			rep = NkString("variante posee");
@@ -1877,14 +2046,19 @@ namespace nkentseu {
 				const NkNode *n = mE.g.Find(file[i]);
 				if (Equals(n->type.CStr(), "rampe") || (!ramp && Equals(n->type.CStr(), "uniforme")))
 					target = n->id;
-				// Sous une couche (rouille, mousse), la matiere est au FOND : la rampe de la couche n'est pas la sienne.
+				// Sous une couche (rouille, mousse), la matiere est au FOND : la rampe de la couche n'est pas la
+				// sienne.
 				const NkGraphValue *gr = mE.g.FindProp(n->id, NK_TP_GROUP);
-				bool overlay = gr && Equals(n->type.CStr(), "melange") && (FindNode((NameOwn(gr->text.CStr()) + NkString("_teinte")).CStr()) != graph::NK_NODE_INVALID || FindNode((NameOwn(gr->text.CStr()) + NkString("_motif")).CStr()) != graph::NK_NODE_INVALID);
+				bool overlay =
+					gr && Equals(n->type.CStr(), "melange") &&
+					(FindNode((NameOwn(gr->text.CStr()) + NkString("_teinte")).CStr()) != graph::NK_NODE_INVALID ||
+					 FindNode((NameOwn(gr->text.CStr()) + NkString("_motif")).CStr()) != graph::NK_NODE_INVALID);
 				for (usize k = 0; k < stack.Size(); ++k)
 					overlay = overlay || stack[k].channels[0].node == n->id;
 				const int32 background = overlay ? n->FindSocket("fond", NkSocketDir::NK_SocketDir_Input) : -1;
 				for (usize k = 0; k < n->sockets.Size() && file.Size() < 256; ++k)
-					if (const graph::NkLink *l = background < 0 || (int32)k == background ? mE.g.IncomingOf(n->id, (int32)k) : nullptr)
+					if (const graph::NkLink *l =
+							background < 0 || (int32)k == background ? mE.g.IncomingOf(n->id, (int32)k) : nullptr)
 						file.PushBack(l->fromNode);
 			}
 			return target;
@@ -1907,7 +2081,10 @@ namespace nkentseu {
 				else
 					photo = m.bare[i].CStr();
 			}
-			auto Luminance = [](const float32 *x) { return 0.2126f * x[0] + 0.7152f * x[1] + 0.0722f * x[2]; };
+			auto Luminance = [](const float32 *x) {
+				// La luminance perçue d'une couleur linéaire.
+				return 0.2126f * x[0] + 0.7152f * x[1] + 0.0722f * x[2];
+			};
 			if (photo) {
 				NkImage im;
 				if (!im.Load(photo, 4) || !im.IsValid()) {
@@ -1918,7 +2095,8 @@ namespace nkentseu {
 				NkVector<NkTexRampStop> pts;
 				for (int32 j = 0; j < 64; ++j)
 					for (int32 i = 0; i < 64; ++i) {
-						const uint8 *p = im.RowPtr((2 * j + 1) * im.Height() / 128) + (usize)((2 * i + 1) * im.Width() / 128) * (usize)im.BytesPP();
+						const uint8 *p = im.RowPtr((2 * j + 1) * im.Height() / 128) +
+										 (usize)((2 * i + 1) * im.Width() / 128) * (usize)im.BytesPP();
 						NkTexRampStop a;
 						for (int32 k = 0; k < 3; ++k)
 							a.c[k] = NkTexFromSRGB((float32)p[k] / 255.f);
@@ -1944,14 +2122,16 @@ namespace nkentseu {
 				}
 			}
 			if (c.Size() < 2 || c.Size() > 32) {
-				rep = NkString("forme attendue : palette [rampe] #sombre #moyen #clair (de 2 a 32 couleurs), ou palette photo.png");
+				rep = NkString("forme attendue : palette [rampe] #sombre #moyen #clair (de 2 a 32 couleurs), ou "
+							   "palette photo.png");
 				return false;
 			}
 			if (target == graph::NK_NODE_INVALID)
 				target = ColorNode(true);
 			const NkNode *r = mE.g.Find(target);
 			if (!r || !Equals(r->type.CStr(), "rampe")) {
-				rep = NkString("aucune rampe ne donne la couleur : « ajouter rampe », la relier a sortie.couleur, puis « palette ».");
+				rep = NkString("aucune rampe ne donne la couleur : « ajouter rampe », la relier a sortie.couleur, puis "
+							   "« palette ».");
 				return false;
 			}
 			for (usize i = 1; i < c.Size(); ++i) // du sombre au clair, comme une rampe de matiere
@@ -1963,7 +2143,8 @@ namespace nkentseu {
 			{ // une rampe qui allait du clair au sombre (le marbre et ses veines) garde son sens
 				const NkGraphValue *pv = mE.g.FindProp(target, "arrets");
 				NkVector<NkTexRampStop> a;
-				if (pv && NkTexReadRamp(pv->text.CStr(), a) && a.Size() > 1 && Luminance(a[0].c) > Luminance(a[a.Size() - 1].c) + 0.02f)
+				if (pv && NkTexReadRamp(pv->text.CStr(), a) && a.Size() > 1 &&
+					Luminance(a[0].c) > Luminance(a[a.Size() - 1].c) + 0.02f)
 					for (usize i = 0, j = c.Size() - 1; i < j; ++i, --j) {
 						const NkTexRampStop q = c[i];
 						c[i] = c[j];
@@ -1972,7 +2153,10 @@ namespace nkentseu {
 			}
 			NkString t;
 			for (usize i = 0; i < c.Size(); ++i)
-				Append(t, i ? "; " : "", NkTexWriteNumber(math::NkFloor((float32)i / (float32)(c.Size() - 1) * 100.f + 0.5f) / 100.f).CStr(), " ", NkTexWriteColor(c[i].c).CStr());
+				Append(
+					t, i ? "; " : "",
+					NkTexWriteNumber(math::NkFloor((float32)i / (float32)(c.Size() - 1) * 100.f + 0.5f) / 100.f).CStr(),
+					" ", NkTexWriteColor(c[i].c).CStr());
 			if (!SetSetting(target, "arrets", t.CStr(), rep))
 				return false;
 			Append(rep, "palette posee sur ", r->label.CStr(), " : ", t.CStr());
@@ -1999,17 +2183,24 @@ namespace nkentseu {
 					}
 					const float64 moy = s / n, va = s2 / n - moy * moy;
 					char b[200];
-					NkSnprintf(b, sizeof(b), "%s%s : moyenne %.3f, de %.3f a %.3f, ecart type %.3f, satures %.1f %%\n", name,
-							   im.channels == 1 ? "" : (k == 0 ? " rouge" : k == 1 ? " vert" : " bleu"), moy, (double)mn, (double)mx,
-							   math::NkSqrt(va > 0.0 ? va : 0.0), 100.0 * (double)sat / (double)n);
+					NkSnprintf(b, sizeof(b), "%s%s : moyenne %.3f, de %.3f a %.3f, ecart type %.3f, satures %.1f %%\n",
+							   name,
+							   im.channels == 1 ? ""
+												: (k == 0	? " rouge"
+												   : k == 1 ? " vert"
+															: " bleu"),
+							   moy, (double)mn, (double)mx, math::NkSqrt(va > 0.0 ? va : 0.0),
+							   100.0 * (double)sat / (double)n);
 					rep.Append(b);
 				}
 				char b[120];
 				const float32 q = NkTexSeam(im);
-				NkSnprintf(b, sizeof(b), "%s : raccord %.2f (%s)\n", name, (double)q, q < 2.f ? "sans couture" : "COUTURE VISIBLE");
+				NkSnprintf(b, sizeof(b), "%s : raccord %.2f (%s)\n", name, (double)q,
+						   q < 2.f ? "sans couture" : "COUTURE VISIBLE");
 				rep.Append(b);
 			};
-			if (what[0] && !Equals(what, "couleur") && !Equals(what, "hauteur") && !Equals(what, "normale") && !Equals(what, "orm")) {
+			if (what[0] && !Equals(what, "couleur") && !Equals(what, "hauteur") && !Equals(what, "normale") &&
+				!Equals(what, "orm")) {
 				const NkNodeId n = Require(what, rep);
 				const NkTexImage *im = n != graph::NK_NODE_INVALID ? evaluator.ImageOf(n) : nullptr;
 				if (!im)
@@ -2050,11 +2241,16 @@ namespace nkentseu {
 			NkTexMaps c;
 			if (!Compute(size, c, &rep))
 				return false;
+
 			const struct {
 					const char *suffixe;
 					const NkTexImage *im;
 					bool srgb;
-			} T[] = {{"_couleur.png", &c.color, true}, {"_normale.png", &c.normal, false}, {"_orm.png", &c.orm, false}, {"_hauteur.png", &c.height, false}};
+			} T[] = {{"_couleur.png", &c.color, true},
+					 {"_normale.png", &c.normal, false},
+					 {"_orm.png", &c.orm, false},
+					 {"_hauteur.png", &c.height, false}};
+
 			for (auto &t : T) {
 				NkString f = base;
 				f.Append(t.suffixe);
@@ -2122,6 +2318,7 @@ namespace nkentseu {
 				o.Append("\n");
 			}
 		}
+
 		bool NkTexKindSheet(const char *type, NkString &o) {
 			const NkTexKind *n = NkTexFindKind(type);
 			if (!n) {

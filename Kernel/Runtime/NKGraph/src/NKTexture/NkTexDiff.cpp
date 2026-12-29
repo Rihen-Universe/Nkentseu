@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexDiff.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -17,9 +19,11 @@ namespace nkentseu {
 					graph::NkNodeId id;
 					NkString name;
 			};
+
 			bool Equals(const NkString &a, const char *b) {
 				return a == NkString(b);
 			}
+
 			NkString Cited(const NkString &v) {
 				bool bare = !v.Empty();
 				for (usize i = 0; i < v.Length(); ++i)
@@ -32,16 +36,19 @@ namespace nkentseu {
 				o.Append('"');
 				return o;
 			}
+
 			/// Une valeur comme une commande l'ecrit : un nombre, une couleur, ou un texte cite.
 			NkString Value(const graph::NkGraphValue &v) {
 				if (v.numbers.Size() >= 3)
 					return NkTexWriteColor(v.numbers.Data());
 				return v.numbers.Size() ? NkTexWriteNumber(v.numbers[0]) : Cited(v.text);
 			}
+
 			bool Same(const graph::NkGraphValue *a, const graph::NkGraphValue *b) {
 				const bool pa = a && a->IsSet(), pb = b && b->IsSet();
 				return pa == pb && (!pa || Value(*a) == Value(*b));
 			}
+
 			/// « noeud.prise » dans la copie, avec les noms que le document connaitra.
 			NkString Socket(const graph::NkNodeGraph &g, const NkVector<Name> &names, graph::NkNodeId n, int32 socket) {
 				const graph::NkNode *q = g.Find(n);
@@ -100,7 +107,8 @@ namespace nkentseu {
 				NkString wanted, free; // lettres, chiffres, soulignes : ce qu'« ajouter » en ferait
 				const NkString said = NkTexNormalize(c->label.CStr());
 				for (usize k = 0; k < said.Length(); ++k)
-					wanted.Append(((said[k] >= 'a' && said[k] <= 'z') || (said[k] >= '0' && said[k] <= '9')) ? said[k] : '_');
+					wanted.Append(((said[k] >= 'a' && said[k] <= 'z') || (said[k] >= '0' && said[k] <= '9')) ? said[k]
+																											 : '_');
 				free = wanted.Empty() ? c->type : wanted;
 				for (int32 k = 2; Taken(free); ++k)
 					free = (wanted.Empty() ? c->type : wanted) + NkTexWriteNumber((float32)k);
@@ -116,17 +124,21 @@ namespace nkentseu {
 				const graph::NkNode *c = copy.Find(names[i].id), *d = Known(c);
 				const NkTexKind *nat = NkTexFindKind(c->type.CStr());
 				if (!d || d->x != c->x || d->y != c->y)
-					out.PushBack(NkString("placer ") + names[i].name + NkString(" ") + NkTexWriteNumber(c->x) + NkString(" ") + NkTexWriteNumber(c->y));
+					out.PushBack(NkString("placer ") + names[i].name + NkString(" ") + NkTexWriteNumber(c->x) +
+								 NkString(" ") + NkTexWriteNumber(c->y));
 				NkString rule;
 				for (uint32 k = 0; nat && k < nat->nSettings; ++k) {
-					const graph::NkGraphValue *a = d ? g.FindProp(d->id, nat->settings[k].name) : nullptr, *b = copy.FindProp(c->id, nat->settings[k].name);
+					const graph::NkGraphValue *a = d ? g.FindProp(d->id, nat->settings[k].name) : nullptr,
+											  *b = copy.FindProp(c->id, nat->settings[k].name);
 					if (!b || !b->IsSet() || Same(a, b))
 						continue;
 					rule = rule + NkString(" ") + NkString(nat->settings[k].name) + NkString("=") + Value(*b);
 				}
 				for (uint32 k = 0; nat && k < nat->nInputs; ++k) {
 					const char *e = nat->inputs[k].name;
-					const graph::NkGraphValue *a = d ? g.SocketDefault(d->id, e, graph::NkSocketDir::NK_SocketDir_Input) : nullptr, *b = copy.SocketDefault(c->id, e, graph::NkSocketDir::NK_SocketDir_Input);
+					const graph::NkGraphValue *a = d ? g.SocketDefault(d->id, e, graph::NkSocketDir::NK_SocketDir_Input)
+													 : nullptr,
+											  *b = copy.SocketDefault(c->id, e, graph::NkSocketDir::NK_SocketDir_Input);
 					if (!b || !b->IsSet() || Same(a, b))
 						continue;
 					rule = rule + NkString(" ") + NkString(e) + NkString("=") + Value(*b);
@@ -142,15 +154,20 @@ namespace nkentseu {
 					if (c->sockets[k].dir != graph::NkSocketDir::NK_SocketDir_Input)
 						continue;
 					const graph::NkLink *b = copy.IncomingOf(c->id, (int32)k);
-					const graph::NkLink *a = d ? g.IncomingOf(d->id, d->FindSocket(c->sockets[k].name.CStr(), graph::NkSocketDir::NK_SocketDir_Input)) : nullptr;
+					const graph::NkLink *a =
+						d ? g.IncomingOf(
+								d->id, d->FindSocket(c->sockets[k].name.CStr(), graph::NkSocketDir::NK_SocketDir_Input))
+						  : nullptr;
 					const NkString to = Socket(copy, names, c->id, (int32)k);
 					if (a && !b) {
 						// un fil dont la source est partie est deja coupe par « retirer »
 						const graph::NkNode *s = copy.Find(a->fromNode);
 						if (s && s->alive && !sWithoutCut)
 							out.PushBack(NkString("delier ") + to);
-					} else if (b && (!a || a->fromNode != b->fromNode || a->fromSocket != b->fromSocket || !Known(copy.Find(b->fromNode))))
-						out.PushBack(NkString("relier ") + Socket(copy, names, b->fromNode, b->fromSocket) + NkString(" -> ") + to);
+					} else if (b && (!a || a->fromNode != b->fromNode || a->fromSocket != b->fromSocket ||
+									 !Known(copy.Find(b->fromNode))))
+						out.PushBack(NkString("relier ") + Socket(copy, names, b->fromNode, b->fromSocket) +
+									 NkString(" -> ") + to);
 				}
 			}
 		}

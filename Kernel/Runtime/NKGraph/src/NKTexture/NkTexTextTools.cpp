@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexTextTools.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -19,19 +21,23 @@ namespace nkentseu {
 			bool Letter(char c) {
 				return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
 			}
+
 			bool StartsWith(const char *p, const char *word) {
 				while (*word)
 					if (*p++ != *word++)
 						return false;
 				return true;
 			}
+
 			const char *Search(const char *p, const char *word) {
 				for (; *p; ++p)
 					if (StartsWith(p, word))
 						return p;
 				return nullptr;
 			}
-			/// La fin d'un objet ou d'un tableau qui commence en `p` (apres sa derniere accolade) ; nullptr : il ne se ferme pas.
+
+			/// La fin d'un objet ou d'un tableau qui commence en `p` (apres sa derniere accolade) ; nullptr : il ne se
+			/// ferme pas.
 			const char *Closing(const char *p) {
 				int32 n = 0;
 				char chain = 0;
@@ -50,11 +56,13 @@ namespace nkentseu {
 				}
 				return nullptr;
 			}
+
 			NkString Between(const char *a, const char *b) {
 				NkString s(a, (usize)(b - a));
 				s.Trim();
 				return s;
 			}
+
 			void PushCall(NkVector<NkTexCall> &out, const NkString &name, const NkString &arguments) {
 				NkTexCall a;
 				char id[24];
@@ -64,7 +72,9 @@ namespace nkentseu {
 				a.arguments = arguments.Empty() ? NkString("{}") : arguments;
 				out.PushBack(a);
 			}
-			/// Un objet JSON est-il un appel ? `on` : le modele l'a annonce (une balise), un nom inconnu sera donc refuse en le disant.
+
+			/// Un objet JSON est-il un appel ? `on` : le modele l'a annonce (une balise), un nom inconnu sera donc
+			/// refuse en le disant.
 			bool CallOfJson(const converse::NkJsonDoc &j, int32 i, bool on, NkVector<NkTexCall> &out) {
 				if (j.IsArray(i)) {
 					bool one = false;
@@ -74,8 +84,10 @@ namespace nkentseu {
 				}
 				if (!j.IsObject(i))
 					return false;
-				static const char *const kNames[] = {"name", "nom", "outil", "tool", "tool_name", "function", "fonction", "action"};
-				static const char *const kArgs[] = {"arguments", "parameters", "parametres", "paramètres", "args", "input", "entree"};
+				static const char *const kNames[] = {"name",	  "nom",	  "outil",	  "tool",
+													 "tool_name", "function", "fonction", "action"};
+				static const char *const kArgs[] = {"arguments", "parameters", "parametres", "paramètres",
+													"args",		 "input",	   "entree"};
 				int32 args = -1;
 				NkString name, key;
 				for (const char *k : kNames) {
@@ -123,12 +135,14 @@ namespace nkentseu {
 				}
 				return false;
 			}
+
 			bool CallOfText(const NkString &t, bool on, NkVector<NkTexCall> &out) {
 				converse::NkJsonDoc j;
 				if (!j.Read(t) && !j.Read(NkTexRepairJson(t.CStr())))
 					return false;
 				return CallOfJson(j, j.Root(), on, out);
 			}
+
 			/// « regler(noeud="briques", joint=0.05) » -> {"noeud":"briques","joint":0.05}
 			NkString ArgumentsCited(const NkString &t) {
 				NkString o("{");
@@ -175,6 +189,7 @@ namespace nkentseu {
 				o.Append("}");
 				return o;
 			}
+
 			/// Une ligne de commande, et non une phrase : un verbe des commandes, puis un reglage ou un fil.
 			bool Command(const NkString &l) {
 				NkString word;
@@ -196,7 +211,8 @@ namespace nkentseu {
 			NkString o, stack; // les accolades ouvertes
 			const char *p = t ? t : "";
 			auto Remove = [&]() { // la virgule de trop
-				while (!o.Empty() && (o[o.Length() - 1] == ' ' || o[o.Length() - 1] == '\n' || o[o.Length() - 1] == '\r' || o[o.Length() - 1] == '\t'))
+				while (!o.Empty() && (o[o.Length() - 1] == ' ' || o[o.Length() - 1] == '\n' ||
+									  o[o.Length() - 1] == '\r' || o[o.Length() - 1] == '\t'))
 					o.PopBack();
 				if (!o.Empty() && o[o.Length() - 1] == ',')
 					o.PopBack();
@@ -268,7 +284,8 @@ namespace nkentseu {
 						converse::NkJsonString(word, o);
 					else if (word == NkString("True") || word == NkString("False") || word == NkString("None"))
 						o.Append(word[0] == 'T' ? "true" : word[0] == 'F' ? "false" : "null");
-					else if (word == NkString("true") || word == NkString("false") || word == NkString("null") || (!o.Empty() && o[o.Length() - 1] >= '0' && o[o.Length() - 1] <= '9'))
+					else if (word == NkString("true") || word == NkString("false") || word == NkString("null") ||
+							 (!o.Empty() && o[o.Length() - 1] >= '0' && o[o.Length() - 1] <= '9'))
 						o.Append(word); // « 1e-3 » reste un nombre
 					else
 						converse::NkJsonString(word, o);
@@ -318,10 +335,17 @@ namespace nkentseu {
 					if (function)
 						name = Between(p + 10, body);
 					body += *body ? 1 : 0;
-					const char *const closedCount[] = {tool ? "</outil>" : function ? "</function>" : "</tool_call>", tool ? "<outil" : function ? "<function=" : "<tool_call>"};
+					const char *const closedCount[] = {tool		  ? "</outil>"
+													   : function ? "</function>"
+																  : "</tool_call>",
+													   tool		  ? "<outil"
+													   : function ? "<function="
+																  : "<tool_call>"};
 					const char *end = Search(body, closedCount[0]), *next = Search(body, closedCount[1]);
 					const bool closed = end && (!next || end < next);
-					const char *after = closed ? end + NkString(closedCount[0]).Length() : next ? next : body + NkString(body).Length();
+					const char *after = closed ? end + NkString(closedCount[0]).Length()
+										: next ? next
+											   : body + NkString(body).Length();
 					const NkString inside = Between(body, closed ? end : after);
 					Drop();
 					if (!name.Empty())
@@ -343,7 +367,8 @@ namespace nkentseu {
 						Drop();
 						taken = CallOfText(inside, false, out);
 					}
-					for (const char *q = inside.CStr(); *q && !taken;) { // un bloc de commandes, en entier ou pas du tout
+					for (const char *q = inside.CStr();
+						 *q && !taken;) { // un bloc de commandes, en entier ou pas du tout
 						const char *l = q;
 						while (*q && *q != '\n')
 							++q;
@@ -383,7 +408,8 @@ namespace nkentseu {
 					while (*r == ' ' || *r == ':')
 						++r;
 					const NkTexTool *o = NkTexFindTool(word.CStr());
-					if (o && word == NkString(o->name) && (*r == '{' || *q == '(')) { // « regler {..} », « regler({..}) », « regler(a=1) »
+					if (o && word == NkString(o->name) &&
+						(*r == '{' || *q == '(')) { // « regler {..} », « regler({..}) », « regler(a=1) »
 						const char *d = *q == '(' ? q + 1 : r;
 						while (*d == ' ')
 							++d;

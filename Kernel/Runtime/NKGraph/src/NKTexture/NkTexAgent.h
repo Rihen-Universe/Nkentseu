@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKGRAPH_NKTEXAGENT_H__
+#define __NKENTSEU_NKGRAPH_NKTEXAGENT_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexAgent.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -37,7 +42,13 @@ namespace nkentseu {
 		 * @brief Qui parle dans la conversation : la consigne, l'utilisateur, le modele, ou le resultat d'un outil.
 		 * @ingroup NKTexture
 		 */
-		enum class NkTexAgentRole : uint8 { NK_TexAgentRole_System = 0, NK_TexAgentRole_User, NK_TexAgentRole_Assistant, NK_TexAgentRole_Tool };
+		enum class NkTexAgentRole : uint8 {
+			NK_TexAgentRole_System = 0,
+			NK_TexAgentRole_User,
+			NK_TexAgentRole_Assistant,
+			NK_TexAgentRole_Tool
+		};
+
 		/**
 		 * @struct NkTexAgentMessage
 		 * @brief Un message de la conversation envoyee au modele.
@@ -45,10 +56,10 @@ namespace nkentseu {
 		 */
 		struct NkTexAgentMessage {
 				NkTexAgentRole role = NkTexAgentRole::NK_TexAgentRole_User; ///< qui parle
-				NkString text; ///< ce qui est dit
-				NkVector<NkTexCall> calls; ///< assistant : ses appels natifs
-				NkString idCall, nameTool;	 ///< outil : l'appel auquel ce resultat repond
-				NkString image;				 ///< un PNG en base64, joint a un message d'utilisateur
+				NkString text;												///< ce qui est dit
+				NkVector<NkTexCall> calls;									///< assistant : ses appels natifs
+				NkString idCall, nameTool; ///< outil : l'appel auquel ce resultat repond
+				NkString image;			   ///< un PNG en base64, joint a un message d'utilisateur
 		};
 
 		/**
@@ -57,9 +68,9 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		struct NkTexStep {
-				NkString tool; ///< vide : une phrase du modele, dans `line`
-				NkString line; ///< « Couche « mousse » posée »
-				NkString arguments, result; ///< les arguments de l'appel, et ce qui est revenu au modele
+				NkString tool;						  ///< vide : une phrase du modele, dans `line`
+				NkString line;						  ///< « Couche « mousse » posée »
+				NkString arguments, result;			  ///< les arguments de l'appel, et ce qui est revenu au modele
 				bool refusal = false, change = false; ///< l'appel a ete refuse ; la matiere a change
 		};
 
@@ -68,13 +79,23 @@ namespace nkentseu {
 		 * @brief Ou en est l'assistant : au repos, en attente du modele, ou en train d'executer des outils.
 		 * @ingroup NKTexture
 		 */
-		enum class NkTexAgentState : uint8 { NK_TexAgentState_Rest = 0, NK_TexAgentState_Model, NK_TexAgentState_Tools };
+		enum class NkTexAgentState : uint8 {
+			NK_TexAgentState_Rest = 0,
+			NK_TexAgentState_Model,
+			NK_TexAgentState_Tools
+		};
 		/**
 		 * @enum NkTexAgentIssue
 		 * @brief Comment la derniere demande a fini : rien encore, finie, plafond de tours, arretee, echec du service.
 		 * @ingroup NKTexture
 		 */
-		enum class NkTexAgentIssue : uint8 { NK_TexAgentIssue_Nothing = 0, NK_TexAgentIssue_Finished, NK_TexAgentIssue_Cap, NK_TexAgentIssue_Stop, NK_TexAgentIssue_Failure };
+		enum class NkTexAgentIssue : uint8 {
+			NK_TexAgentIssue_Nothing = 0,
+			NK_TexAgentIssue_Finished,
+			NK_TexAgentIssue_Cap,
+			NK_TexAgentIssue_Stop,
+			NK_TexAgentIssue_Failure
+		};
 
 		/**
 		 * @class NkTexAgent
@@ -91,7 +112,7 @@ namespace nkentseu {
 				bool reduced = false;	///< les outils essentiels seulement, pour un petit modele
 				bool inPlace = false;	///< calcule sans autre fil (un banc, un serveur)
 				NkString context;		///< ce que l'application sait et que la matiere ne dit pas : l'objet choisi
-				NkTexTooling tools; ///< la table des outils appliquee a l'atelier
+				NkTexTooling tools;		///< la table des outils appliquee a l'atelier
 
 				/**
 				 * @brief Cree l'assistant d'un atelier.
@@ -99,12 +120,14 @@ namespace nkentseu {
 				 */
 				explicit NkTexAgent(NkTexWorkshop &a) : tools(a), mA(a) {
 				}
+
 				/**
 				 * @brief Attend la fin d'un calcul en cours sur l'autre fil.
 				 */
 				~NkTexAgent() {
 					Wait();
 				}
+
 				NkTexAgent(const NkTexAgent &) = delete;
 				NkTexAgent &operator=(const NkTexAgent &) = delete;
 
@@ -114,14 +137,17 @@ namespace nkentseu {
 				 * @param sentence La demande de l'utilisateur.
 				 */
 				void Ask(const char *sentence);
+
 				/**
 				 * @fn State
 				 * @brief Ou en est l'assistant.
-				 * @return NK_TexAgentState_Rest, NK_TexAgentState_Model (l'hote doit envoyer Messages puis appeler Receive) ou NK_TexAgentState_Tools.
+				 * @return NK_TexAgentState_Rest, NK_TexAgentState_Model (l'hote doit envoyer Messages puis appeler
+				 * Receive) ou NK_TexAgentState_Tools.
 				 */
 				NkTexAgentState State() const {
 					return mState;
 				}
+
 				/**
 				 * @fn Issue
 				 * @brief Comment la derniere demande a fini.
@@ -130,6 +156,7 @@ namespace nkentseu {
 				NkTexAgentIssue Issue() const { ///< comment la derniere demande a fini
 					return mIssue;
 				}
+
 				/**
 				 * @fn Messages
 				 * @brief La conversation a envoyer, dans l'ordre, la consigne d'abord.
@@ -181,14 +208,17 @@ namespace nkentseu {
 				const NkVector<NkTexStep> &Steps() const { ///< celles de la demande en cours, ou de la derniere
 					return mSteps;
 				}
+
 				/**
 				 * @fn Answer
 				 * @brief Ce que le modele a dit a la fin, ou pourquoi la demande s'est arretee.
 				 * @return Le texte de la reponse.
 				 */
-				const NkString &Answer() const { ///< ce que le modele a dit a la fin, ou pourquoi la demande s'est arretee
+				const NkString &
+				Answer() const { ///< ce que le modele a dit a la fin, ou pourquoi la demande s'est arretee
 					return mAnswer;
 				}
+
 				/**
 				 * @fn Sentence
 				 * @brief La phrase de la demande en cours, ou de la derniere.
@@ -197,6 +227,7 @@ namespace nkentseu {
 				const NkString &Sentence() const {
 					return mSentence;
 				}
+
 				/**
 				 * @fn Turns
 				 * @brief Le nombre de reponses du modele recues dans cette demande.
@@ -205,6 +236,7 @@ namespace nkentseu {
 				uint32 Turns() const { ///< les reponses recues dans cette demande
 					return mTurns;
 				}
+
 				/**
 				 * @fn Changes
 				 * @brief Le nombre d'etapes de la demande qui ont change la matiere.
@@ -217,6 +249,7 @@ namespace nkentseu {
 				 * @return Le nombre de refus.
 				 */
 				uint32 Refusal() const;
+
 				/**
 				 * @fn Requests
 				 * @brief Le nombre de demandes finies dans la conversation.
@@ -230,10 +263,12 @@ namespace nkentseu {
 				struct Turn {
 						NkString sentence, answer;
 				};
+
 				struct Done {
 						NkString key;
 						uint32 version = 0, times = 0;
 				};
+
 				void Wait();
 				void Execute(const NkTexCall &ap);
 				void Finish(const NkTexCall &ap, const NkTexEffect &e);
@@ -246,8 +281,8 @@ namespace nkentseu {
 				NkTexAgentState mState = NkTexAgentState::NK_TexAgentState_Rest;
 				NkTexAgentIssue mIssue = NkTexAgentIssue::NK_TexAgentIssue_Nothing;
 				NkString mSentence, mAnswer;
-				NkVector<Turn> mPasses;				 ///< les demandes finies
-				NkString mReport;					 ///< ce que les outils ont fait a la demande d'avant
+				NkVector<Turn> mPasses;				  ///< les demandes finies
+				NkString mReport;					  ///< ce que les outils ont fait a la demande d'avant
 				NkVector<NkTexAgentMessage> mCurrent; ///< la demande en cours, en entier
 				NkVector<NkTexStep> mSteps;
 				NkVector<NkTexCall> mFile;
@@ -284,3 +319,5 @@ namespace nkentseu {
 
 	} // namespace textures
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKGRAPH_NKTEXAGENT_H__

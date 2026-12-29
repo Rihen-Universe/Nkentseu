@@ -1,8 +1,14 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGRAPH_NKGRAPHGROUP_H__
+#define __NKENTSEU_NKGRAPH_NKGRAPHGROUP_H__
 // -----------------------------------------------------------------------------
 // @File    NkGraphGroup.h
 // @Brief   REGROUPER / DEGROUPER — l'operation qui fabrique un groupe.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // Le pourquoi (la demande de Rodolf du 2026-08-22, pourquoi dans le coeur, pourquoi
@@ -27,8 +33,8 @@ namespace nkentseu {
 		 */
 		enum class NkGroupError : uint8 {
 			NK_GroupError_OK = 0,
-			NK_GroupError_Empty_Selection, ///< rien a empaqueter
-			NK_GroupError_Unknown_Node,	///< un identifiant de la selection n'est pas dans ce graphe
+			NK_GroupError_Empty_Selection,	///< rien a empaqueter
+			NK_GroupError_Unknown_Node,		///< un identifiant de la selection n'est pas dans ce graphe
 			NK_GroupError_Unknown_Graph,	///< l'index de graphe n'existe pas dans le document
 			NK_GroupError_Name_Taken,		///< un graphe porte deja ce nom
 			NK_GroupError_Not_An_Instance,	///< Degrouper appele sur un noeud qui n'en est pas une
@@ -107,7 +113,7 @@ namespace nkentseu {
 					// prise de groupe.
 					NkNodeId srcNode = NK_NODE_INVALID;
 					int32 srcSocket = -1;
-					NkString name;	  ///< nom retenu, desambiguise
+					NkString name;					 ///< nom retenu, desambiguise
 					NkTypeId type = NK_TYPE_INVALID; ///< dans le registre du PARENT
 					GroupRank rank;
 			};
@@ -214,7 +220,7 @@ namespace nkentseu {
 			}
 
 			inline NkGraphValue GroupTranslateValue(const NkNodeGraph &src, const NkNodeGraph &dst,
-												   const NkGraphValue &v) {
+													const NkGraphValue &v) {
 				NkGraphValue o = v;
 				if (v.IsSet())
 					o.type = GroupTranslateType(src, dst, v.type);
@@ -268,3 +274,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #include "NKGraph/NkGraphGroup.inl"
+
+#endif // __NKENTSEU_NKGRAPH_NKGRAPHGROUP_H__

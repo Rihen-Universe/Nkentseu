@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKGRAPH_NKTEXSETTINGS_H__
+#define __NKENTSEU_NKGRAPH_NKTEXSETTINGS_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexSettings.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -18,7 +23,8 @@ namespace nkentseu {
 
 		/** @brief Propriete d'un noeud : ses prises d'image ouvertes, « joint 0 0.1; phase 0 1 ». */
 		static const char *const NK_TP_SOCKETS = "prises";
-		/** @brief Propriete d'un noeud : ses reglages montres dans ceux de la matiere, « colonnes Colonnes du mur; joint Joint ». */
+		/** @brief Propriete d'un noeud : ses reglages montres dans ceux de la matiere, « colonnes Colonnes du mur;
+		 * joint Joint ». */
 		static const char *const NK_TP_EXPOSED = "exposes";
 
 		/**
@@ -26,13 +32,18 @@ namespace nkentseu {
 		 * @brief Le groupe d'un reglage dans le panneau : forme, hasard, couleur, nombre.
 		 * @ingroup NKTexture
 		 */
-		enum class NkTexFamily : uint8 { NK_TexFamily_Shape = 0, NK_TexFamily_Random, NK_TexFamily_Color, NK_TexFamily_Number };
+		enum class NkTexFamily : uint8 {
+			NK_TexFamily_Shape = 0,
+			NK_TexFamily_Random,
+			NK_TexFamily_Color,
+			NK_TexFamily_Number
+		};
 		/**
 		 * @fn NkTexFamilyOf
 		 * @brief Le groupe d'un reglage, tire de son genre et de son nom.
 		 * @param r Le reglage du catalogue.
-		 * @return NK_TexFamily_Color (couleur, rampe, saturation...), NK_TexFamily_Random (graine, desordre, usure, « _alea »...),
-		 *         sinon NK_TexFamily_Shape.
+		 * @return NK_TexFamily_Color (couleur, rampe, saturation...), NK_TexFamily_Random (graine, desordre, usure, «
+		 * _alea »...), sinon NK_TexFamily_Shape.
 		 * @ingroup NKTexture
 		 */
 		NkTexFamily NkTexFamilyOf(const NkTexSetting &r);
@@ -106,8 +117,9 @@ namespace nkentseu {
 		float32 NkTexClamp(const NkTexSetting &r, float32 v, float32 step = 0.f);
 
 		// ── LA PLACE D'UN NOEUD SUR LA TOILE (unites du graphe) : l'ecran le dessine, le moteur le range ──
-		constexpr float32 NK_TEX_NODE_LARGE = 190.f;	///< la largeur d'un noeud qui porte ses reglages
-		constexpr float32 NK_TEX_NODE_HEADER = 28.f, NK_TEX_NODE_ROW = 22.f; ///< la hauteur de l'entete, et d'une rangee de prise
+		constexpr float32 NK_TEX_NODE_LARGE = 190.f; ///< la largeur d'un noeud qui porte ses reglages
+		constexpr float32 NK_TEX_NODE_HEADER = 28.f,
+						  NK_TEX_NODE_ROW = 22.f; ///< la hauteur de l'entete, et d'une rangee de prise
 		/**
 		 * @brief La vignette et ses marges : moyenne (au depart), petite, grande.
 		 * @note Rodolf (16/12/2026) : « les vignetes donnent de bonne information mais trop petit pour etre bien vue ».
@@ -128,8 +140,8 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		void NkTexPlaceImageNode(float32 side);
-		constexpr float32 NK_TEX_NODE_SETTING = 25.f;	///< un reglage sur le noeud
-		constexpr float32 NK_TEX_NODE_REST = 19.f;	///< « plus de reglages »
+		constexpr float32 NK_TEX_NODE_SETTING = 25.f; ///< un reglage sur le noeud
+		constexpr float32 NK_TEX_NODE_REST = 19.f;	  ///< « plus de reglages »
 		/**
 		 * @fn NkTexBlockHeight
 		 * @brief La hauteur du bloc d'un noeud : sa vignette, et ses reglages.
@@ -155,9 +167,10 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		struct NkTexSocketImage {
-				NkString setting; ///< la cle du reglage qui recoit l'image
+				NkString setting;				  ///< la cle du reglage qui recoit l'image
 				float32 black = 0.f, white = 1.f; ///< les valeurs du noir et du blanc de l'image
 		};
+
 		/**
 		 * @fn NkTexReadSockets
 		 * @brief Lit les prises d'image ouvertes d'un noeud (sa propriete NK_TP_SOCKETS).
@@ -193,8 +206,9 @@ namespace nkentseu {
 		 */
 		struct NkTexExpose {
 				graph::NkNodeId node = graph::NK_NODE_INVALID; ///< le noeud qui porte le reglage
-				NkString setting, name; ///< la cle du reglage, et le nom montre
+				NkString setting, name;						   ///< la cle du reglage, et le nom montre
 		};
+
 		/**
 		 * @fn NkTexReadExposed
 		 * @brief Les reglages de la matiere, dans l'ordre des noeuds.
@@ -221,3 +235,5 @@ namespace nkentseu {
 
 	} // namespace textures
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKGRAPH_NKTEXSETTINGS_H__

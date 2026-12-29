@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexWorkshop.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -43,7 +45,8 @@ namespace nkentseu {
 			path = NkString();
 			mVersionFile = doc.Version(); // une matiere de la bibliotheque, intacte : rien a perdre
 			SyncCanvas();
-			return Say(true, NkString("Matière « ") + NkString(m->title) + NkString(" » : change-la avec les boutons, une phrase ou ses nœuds."));
+			return Say(true, NkString("Matière « ") + NkString(m->title) +
+								 NkString(" » : change-la avec les boutons, une phrase ou ses nœuds."));
 		}
 
 		void NkTexWorkshop::NewBlank() {
@@ -106,7 +109,8 @@ namespace nkentseu {
 				bare = bare && v[i] != ' ' && v[i] != ';';
 			if (!bare)
 				v = NkString("\"") + v + NkString("\"");
-			return Apply((NkString("regler ") + q->label + NkString(" ") + NkString(setting) + NkString("=") + v).CStr());
+			return Apply(
+				(NkString("regler ") + q->label + NkString(" ") + NkString(setting) + NkString("=") + v).CStr());
 		}
 
 		bool NkTexWorkshop::Undo() {
@@ -139,7 +143,8 @@ namespace nkentseu {
 		uint32 NkTexWorkshop::Colors(NkVector<NkTexRampStop> &out) const {
 			out.Clear();
 			const graph::NkNode *n = doc.Graph().Find(doc.ColorNode());
-			const graph::NkGraphValue *v = n ? doc.Graph().FindProp(n->id, n->type == NkString("rampe") ? "arrets" : "couleur") : nullptr;
+			const graph::NkGraphValue *v =
+				n ? doc.Graph().FindProp(n->id, n->type == NkString("rampe") ? "arrets" : "couleur") : nullptr;
 			if (!v)
 				return 0;
 			if (n->type == NkString("rampe"))
@@ -226,7 +231,12 @@ namespace nkentseu {
 				open = true;
 				SyncCanvas();
 			}
-			Say(place || mAI.AsksQuestion(), mAI.Message().Empty() ? (place ? NkString("C'est fait.") : NkString("Je n'ai rien pu faire de cette phrase : dis-la autrement, ou choisis un modèle.")) : mAI.Message());
+			Say(place || mAI.AsksQuestion(),
+				mAI.Message().Empty()
+					? (place ? NkString("C'est fait.")
+							 : NkString(
+								   "Je n'ai rien pu faire de cette phrase : dis-la autrement, ou choisis un modèle."))
+					: mAI.Message());
 			return e;
 		}
 
@@ -249,7 +259,8 @@ namespace nkentseu {
 			for (int32 y = 0; y < ht; ++y)
 				for (int32 x = 0; x < l; ++x) {
 					// la moyenne des pixels couverts : une reduction par saut ferait scintiller un tissage
-					const int32 x0 = x * im.w / l, x1 = (x + 1) * im.w / l, y0 = y * im.h / ht, y1 = (y + 1) * im.h / ht;
+					const int32 x0 = x * im.w / l, x1 = (x + 1) * im.w / l, y0 = y * im.h / ht,
+								y1 = (y + 1) * im.h / ht;
 					uint8 *o = px.Data() + ((usize)y * (usize)l + (usize)x) * 4u;
 					for (int32 k = 0; k < 3; ++k) {
 						float32 s = 0.f;
@@ -271,7 +282,10 @@ namespace nkentseu {
 			if (mRun)
 				return;
 			mRun = true;
-			mThread.Start([this](void *) { RunLoop(); });
+			mThread.Start([this](void *) {
+				// Le fil de l'atelier tourne sur sa boucle.
+				RunLoop();
+			});
 		}
 
 		void NkTexRenderWorker::Stop() {
@@ -374,7 +388,8 @@ namespace nkentseu {
 				NkTexView view;
 				{
 					threading::NkScopedLockMutex l(mLock);
-					while (!mEnd && mTurn == mTaken && !(mSideModels && mModel < NkTexPresetCount()) && !(mSideKinds && mKind < NkTexKindCount())) {
+					while (!mEnd && mTurn == mTaken && !(mSideModels && mModel < NkTexPresetCount()) &&
+						   !(mSideKinds && mKind < NkTexKindCount())) {
 						mBusy = false;
 						mWake.Wait(l);
 					}
@@ -392,14 +407,16 @@ namespace nkentseu {
 					else
 						side = mSideModels;
 				}
-				if (kind) { // un type de noeud, montre par lui-meme : le catalogue de l'editeur passe avant la bibliotheque
+				if (kind) { // un type de noeud, montre par lui-meme : le catalogue de l'editeur passe avant la
+							// bibliotheque
 					NkTexDocument d;
 					NkTexMaps c;
 					NkTexPixels p;
 					graph::NkNodeId n = graph::NK_NODE_INVALID;
 					if (NkTexKindExample(NkTexKindAt(mKind), d, n) && d.Compute(kind, c, nullptr, true))
 						if (const NkTexImage *im = d.evaluator.ImageOf(n))
-							p.From(*im, im->channels >= 3 && !(NkString(NkTexKindAt(mKind).key) == NkString("normale")));
+							p.From(*im,
+								   im->channels >= 3 && !(NkString(NkTexKindAt(mKind).key) == NkString("normale")));
 					threading::NkScopedLockMutex l(mLock);
 					mKinds.PushBack(p);
 					++mKind;
@@ -411,7 +428,8 @@ namespace nkentseu {
 					NkTexMaps c;
 					NkTexImage b;
 					NkTexPixels p;
-					if (d.Execute((NkString("modele ") + NkString(NkTexPresetAt(mModel).key)).CStr(), r) && d.Compute(side * 2, c, &r) && NkTexSphere(c, side, 2.f, b))
+					if (d.Execute((NkString("modele ") + NkString(NkTexPresetAt(mModel).key)).CStr(), r) &&
+						d.Compute(side * 2, c, &r) && NkTexSphere(c, side, 2.f, b))
 						p.From(b, true);
 					threading::NkScopedLockMutex l(mLock);
 					mModels.PushBack(p);
@@ -438,12 +456,16 @@ namespace nkentseu {
 						for (uint32 q = 1; q < NK_TEX_CHANNELS; ++q) { // l'ORM rendue a ses trois cartes
 							if (pass && (int32)q != view.map)
 								continue; // la fine ne refait que celle qu'on regarde
-							static const int32 kOr[NK_TEX_CHANNELS] = {0, 1, 2, 0, 0}; // rugosite : vert ; metal : bleu ; occlusion : rouge
+							static const int32 kOr[NK_TEX_CHANNELS] = {
+								0, 1, 2, 0, 0}; // rugosite : vert ; metal : bleu ; occlusion : rouge
 							maps[q].Create(n, n, 1);
 							for (int32 i = 0; i < n * n; ++i)
-								maps[q].px[(usize)i] = q == 3 ? c.height.px[(usize)i] : c.orm.px[(usize)i * 3u + (usize)kOr[q]];
+								maps[q].px[(usize)i] =
+									q == 3 ? c.height.px[(usize)i] : c.orm.px[(usize)i * 3u + (usize)kOr[q]];
 						}
-						const NkTexImage *seen = view.map > 0 && view.map < (int32)NK_TEX_CHANNELS ? &maps[view.map] : view.node != graph::NK_NODE_INVALID ? k.ImageOf(view.node) : &c.color;
+						const NkTexImage *seen = view.map > 0 && view.map < (int32)NK_TEX_CHANNELS ? &maps[view.map]
+												 : view.node != graph::NK_NODE_INVALID ? k.ImageOf(view.node)
+																					   : &c.color;
 						seen = seen && seen->Valid() ? seen : &c.color; // le noeud vu vient d'etre retire
 						r.flat.From(*seen, seen->channels >= 3);
 						if (NkTexRepeat(*seen, pass ? 510 : 192, 3, im))
@@ -454,7 +476,9 @@ namespace nkentseu {
 							r.object.From(im, true);
 						for (uint32 i = 0; pass == 0 && i < g.RawNodeCount(); ++i) {
 							const graph::NkNode *q = g.RawNodeAt(i);
-							const NkTexImage *v = !q || !q->alive ? nullptr : q->type == NkString("sortie") ? &c.color : k.ImageOf(q->id);
+							const NkTexImage *v = !q || !q->alive				  ? nullptr
+												  : q->type == NkString("sortie") ? &c.color
+																				  : k.ImageOf(q->id);
 							if (!v || !v->Valid())
 								continue;
 							NkTexThumbnail vg;

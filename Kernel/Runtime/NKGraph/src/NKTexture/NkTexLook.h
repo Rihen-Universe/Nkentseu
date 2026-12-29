@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKGRAPH_NKTEXLOOK_H__
+#define __NKENTSEU_NKGRAPH_NKTEXLOOK_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexLook.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -22,7 +27,7 @@ namespace nkentseu {
 		 */
 		struct NkTexDominant {
 				float32 lin[3] = {0.f, 0.f, 0.f}; ///< la couleur, lineaire
-				float32 part = 0.f; ///< 0..1
+				float32 part = 0.f;				  ///< 0..1
 		};
 
 		/**
@@ -32,13 +37,16 @@ namespace nkentseu {
 		 */
 		struct NkTexMeasures {
 				NkVector<NkTexDominant> colors; ///< de la plus etendue a la moins etendue, quatre au plus
-				float32 brightness = 0.f;			   ///< 0 noir, 100 blanc (la clarte percue)
-				float32 contrast = 0.f;		   ///< l'ecart type de la clarte
-				float32 roughness = 0.f, roughnessDiff = 0.f, metal = 0.f; ///< moyenne et ecart de la rugosite, metal moyen
+				float32 brightness = 0.f;		///< 0 noir, 100 blanc (la clarte percue)
+				float32 contrast = 0.f;			///< l'ecart type de la clarte
+				float32 roughness = 0.f, roughnessDiff = 0.f,
+						metal = 0.f; ///< moyenne et ecart de la rugosite, metal moyen
 				float32 slope = 0.f; ///< l'inclinaison moyenne du relief (0 : plat)
-				int32 patternsX = 0, patternsY = 0; ///< les repetitions du motif dans la tuile ; 0 : pas de pas regulier
-				float32 grain = 0.f;			///< sinon, la taille des taches, en part de la tuile
-				float32 seam = 0.f; ///< l'ecart de raccord de la couleur (NkTexSeam) : au-dela de 2, une couture se voit
+				int32 patternsX = 0,
+					  patternsY = 0; ///< les repetitions du motif dans la tuile ; 0 : pas de pas regulier
+				float32 grain = 0.f; ///< sinon, la taille des taches, en part de la tuile
+				float32 seam =
+					0.f; ///< l'ecart de raccord de la couleur (NkTexSeam) : au-dela de 2, une couture se voit
 				float32 average[3] = {0.f, 0.f, 0.f}; ///< la couleur moyenne, lineaire
 		};
 
@@ -78,7 +86,8 @@ namespace nkentseu {
 		 * @return La part des pixels qui ont visiblement change (0..1).
 		 * @ingroup NKTexture
 		 */
-		float32 NkTexTellChange(const NkTexMaps &before, const NkTexMeasures &ma, const NkTexMaps &after, const NkTexMeasures &mp, NkString &out);
+		float32 NkTexTellChange(const NkTexMaps &before, const NkTexMeasures &ma, const NkTexMaps &after,
+								const NkTexMeasures &mp, NkString &out);
 
 		/**
 		 * @fn NkTexSheet
@@ -103,3 +112,5 @@ namespace nkentseu {
 
 	} // namespace textures
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKGRAPH_NKTEXLOOK_H__

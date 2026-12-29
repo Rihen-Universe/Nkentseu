@@ -1,8 +1,14 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGRAPH_NKGRAPHDOCUMENT_H__
+#define __NKENTSEU_NKGRAPH_NKGRAPHDOCUMENT_H__
 // -----------------------------------------------------------------------------
 // @File    NkGraphDocument.h
 // @Brief   Document multi-graphes : sous-graphes reutilisables et PLAN APLATI.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // Le pourquoi (un document plutot qu'un graphe qui en contient d'autres, les
@@ -46,9 +52,9 @@ namespace nkentseu {
 		 * @ingroup NKGraph
 		 */
 		struct NkEvalInput {
-				int32 dstSocket = -1; ///< index du socket d'entree, sur le noeud de l'etape
+				int32 dstSocket = -1;				///< index du socket d'entree, sur le noeud de l'etape
 				uint32 srcStep = NK_EVAL_NO_SOURCE; ///< index dans NkEvalPlan::steps
-				int32 srcSocket = -1; ///< index du socket de sortie, sur le noeud source
+				int32 srcSocket = -1;				///< index du socket de sortie, sur le noeud source
 		};
 
 		/**
@@ -57,11 +63,11 @@ namespace nkentseu {
 		 * @ingroup NKGraph
 		 */
 		struct NkEvalStep {
-				uint32 graph = 0; ///< index du graphe d'origine dans le document
+				uint32 graph = 0;				 ///< index du graphe d'origine dans le document
 				NkNodeId node = NK_NODE_INVALID; ///< identifiant du noeud dans ce graphe
-				uint32 depth = 0; ///< profondeur d'imbrication (0 = graphe racine)
-				NkString path;	  ///< chemin d'instanciation, pour les messages d'erreur
-				NkVector<NkEvalInput> inputs; ///< une entree par socket d'entree branche ou libre
+				uint32 depth = 0;				 ///< profondeur d'imbrication (0 = graphe racine)
+				NkString path;					 ///< chemin d'instanciation, pour les messages d'erreur
+				NkVector<NkEvalInput> inputs;	 ///< une entree par socket d'entree branche ou libre
 		};
 
 		/**
@@ -74,6 +80,7 @@ namespace nkentseu {
 				NkVector<NkEvalStep> steps; ///< les etapes, chaque source avant ceux qui la lisent
 				/** @brief Rempli en cas d'echec : QUEL socket, DANS QUEL groupe. */
 				NkString errorDetail;
+
 				/**
 				 * @fn Clear
 				 * @brief Vide les etapes et le message d'erreur.
@@ -82,6 +89,7 @@ namespace nkentseu {
 					steps.Clear();
 					errorDetail = NkString("");
 				}
+
 				/**
 				 * @fn Size
 				 * @brief Le nombre d'etapes du plan.
@@ -98,12 +106,12 @@ namespace nkentseu {
 		 * @ingroup NKGraph
 		 */
 		enum class NkPlanError : uint8 {
-			NK_PlanError_OK = 0,			   ///< le plan est construit
-			NK_PlanError_Empty_Document,	   ///< aucun graphe, ou racine hors du document
-			NK_PlanError_Unknown_Subgraph,   ///< un noeud d'instance nomme un graphe absent
+			NK_PlanError_OK = 0,			 ///< le plan est construit
+			NK_PlanError_Empty_Document,	 ///< aucun graphe, ou racine hors du document
+			NK_PlanError_Unknown_Subgraph,	 ///< un noeud d'instance nomme un graphe absent
 			NK_PlanError_Recursive_Subgraph, ///< un groupe s'instancie lui-meme, direct ou non
-			NK_PlanError_Cycle,			   ///< cycle a l'interieur d'un graphe
-			NK_PlanError_Too_Deep,		   ///< plus de 32 niveaux d'instances imbriquees
+			NK_PlanError_Cycle,				 ///< cycle a l'interieur d'un graphe
+			NK_PlanError_Too_Deep,			 ///< plus de 32 niveaux d'instances imbriquees
 			/** @brief Les sockets du noeud d'instance ne correspondent plus a l'interface du groupe
 			 *  (nom absent, en trop, ou type different). */
 			NK_PlanError_Interface_Mismatch,
@@ -141,6 +149,7 @@ namespace nkentseu {
 				 * @return Son index, ou -1 s'il n'existe pas.
 				 */
 				int32 FindGraph(const char *name) const;
+
 				/**
 				 * @fn GraphCount
 				 * @brief Le nombre de graphes du document.
@@ -149,6 +158,7 @@ namespace nkentseu {
 				uint32 GraphCount() const {
 					return (uint32)mGraphs.Size();
 				}
+
 				/**
 				 * @fn GraphAt
 				 * @brief Le graphe a cet index, modifiable.
@@ -158,6 +168,7 @@ namespace nkentseu {
 				NkNodeGraph &GraphAt(uint32 i) {
 					return mGraphs[i];
 				}
+
 				/**
 				 * @fn GraphAt
 				 * @brief Le graphe a cet index, en lecture.
@@ -167,6 +178,7 @@ namespace nkentseu {
 				const NkNodeGraph &GraphAt(uint32 i) const {
 					return mGraphs[i];
 				}
+
 				/**
 				 * @fn GraphName
 				 * @brief Le nom du graphe a cet index.
@@ -176,6 +188,7 @@ namespace nkentseu {
 				const NkString &GraphName(uint32 i) const {
 					return mNames[i];
 				}
+
 				/**
 				 * @fn SetRoot
 				 * @brief Choisit le graphe racine, celui que BuildPlan aplatit.
@@ -184,6 +197,7 @@ namespace nkentseu {
 				void SetRoot(uint32 i) {
 					mRoot = i;
 				}
+
 				/**
 				 * @fn Root
 				 * @brief L'index du graphe racine.
@@ -198,13 +212,15 @@ namespace nkentseu {
 				 * @brief Aplatit le document depuis la racine : instances et frontieres disparaissent.
 				 * @param out Le plan rendu ; vide en cas d'echec, avec `errorDetail` rempli.
 				 * @return NkPlanError::NK_PlanError_OK, ou la raison de l'echec.
-				 * @note Chaque entree pointe directement sur l'etape qui produit sa valeur, meme trois groupes plus loin.
+				 * @note Chaque entree pointe directement sur l'etape qui produit sa valeur, meme trois groupes plus
+				 * loin.
 				 */
 				NkPlanError BuildPlan(NkEvalPlan &out) const;
 
 				/**
 				 * @fn Serialize
-				 * @brief Ecrit le document en texte : `nkgraphdoc 1`, la racine, puis chaque graphe au format `.nkgraph`.
+				 * @brief Ecrit le document en texte : `nkgraphdoc 1`, la racine, puis chaque graphe au format
+				 * `.nkgraph`.
 				 * @param out Le texte rendu (remplace).
 				 */
 				void Serialize(NkString &out) const;
@@ -232,3 +248,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #include "NKGraph/NkGraphDocument.inl"
+
+#endif // __NKENTSEU_NKGRAPH_NKGRAPHDOCUMENT_H__

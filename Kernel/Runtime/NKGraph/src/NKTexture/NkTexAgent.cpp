@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexAgent.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -15,13 +17,15 @@ namespace nkentseu {
 		namespace {
 			bool sWithoutCap = false;
 
-			void Append(NkString &s, const char *a, const char *b = "", const char *c = "", const char *d = "", const char *e = "") {
+			void Append(NkString &s, const char *a, const char *b = "", const char *c = "", const char *d = "",
+						const char *e = "") {
 				s.Append(a);
 				s.Append(b);
 				s.Append(c);
 				s.Append(d);
 				s.Append(e);
 			}
+
 			/// Les `n` premiers octets, sans couper une lettre accentuee.
 			NkString Head(const NkString &t, usize n) {
 				if (t.Length() <= n)
@@ -30,6 +34,7 @@ namespace nkentseu {
 					--n;
 				return NkString(t.CStr(), n);
 			}
+
 			/// Certains modeles ecrivent leur reflexion dans leur reponse : elle ne regarde pas l'utilisateur.
 			NkString WithoutReflection(const NkString &t) {
 				NkString o;
@@ -38,7 +43,9 @@ namespace nkentseu {
 					const NkString::SizeType a = t.Find("<think>", p);
 					if (a == NkString::npos) {
 						const NkString rest(t.CStr() + p);
-						const NkString::SizeType f = p == 0 ? rest.Find("</think>", 0) : NkString::npos; // la balise d'ouverture est parfois dans le gabarit
+						const NkString::SizeType f =
+							p == 0 ? rest.Find("</think>", 0)
+								   : NkString::npos; // la balise d'ouverture est parfois dans le gabarit
 						o.Append(f == NkString::npos ? rest.CStr() : rest.CStr() + f + 8);
 						return o;
 					}
@@ -49,10 +56,13 @@ namespace nkentseu {
 					p = f + 8;
 				}
 			}
+
 			/// Le modele dit avoir fait quelque chose.
 			bool Claims(const NkString &t) {
 				const NkString n = NkTexNormalize(t.CStr());
-				static const char *const k[] = {"j'ai ", "j’ai ", "c'est fait", "c’est fait", "voila", "est maintenant", "a ete ajoute", "a ete appliqu", "a ete modifi", "i have ", "i've ", "done"};
+				static const char *const k[] = {"j'ai ",		"j’ai ",		  "c'est fait",	  "c’est fait",
+												"voila",		"est maintenant", "a ete ajoute", "a ete appliqu",
+												"a ete modifi", "i have ",		  "i've ",		  "done"};
 				for (const char *m : k)
 					if (n.Find(m, 0) != NkString::npos)
 						return true;
@@ -65,19 +75,30 @@ namespace nkentseu {
 		}
 
 		void NkTexAgentInstruction(NkString &o) {
-			o = NkString("Tu es l'assistant des textures de NKCraft. Tu aides une personne à fabriquer une matière : les images d'une surface (couleur, relief, brillance), "
-						 "faites par un graphe de nœuds. Elle t'écrit librement : une demande, une question, une hésitation, une correction.\n\n"
-						 "Comment travailler :\n"
-						 "- Une QUESTION ou un avis (« pourquoi c'est si brillant ? ») : regarde avec tes outils, puis réponds. Ne change rien.\n"
-						 "- Une DEMANDE : agis avec les outils, autant de fois qu'il faut, puis regarde le résultat et corrige s'il ne ressemble pas à ce qu'elle veut. Fais tout ce qu'elle demande, et seulement cela.\n"
-						 "- Une CORRECTION (« non, plutôt comme avant ») : annuler défait d'un coup ta demande d'avant ; refais ensuite autrement.\n"
-						 "- Une matière neuve : pars de la plus proche de la bibliothèque et change-la ; si rien ne ressemble, construis-la avec creer_noeud.\n"
-						 "- Si c'est trop vague pour choisir, pose UNE question courte, ou propose des variantes.\n"
-						 "- Un outil REFUSÉ n'a rien changé : lis pourquoi, corrige et rappelle-le. N'invente ni nœud ni réglage : voir_graphe et catalogue les donnent.\n"
-						 "- Un son, une odeur, un mouvement ne sont pas une image fixe : dis que ce n'est pas possible.\n"
-						 "Quand tu as fini, réponds SANS appeler d'outil : une à trois phrases en français simple, qui disent ce qui a vraiment changé et ce qui n'a pas pu se faire. Jamais « fait » pour un refus, jamais de commandes dans ta réponse.\n\n"
-						 "Le graphe : le nœud « sortie » reçoit couleur, rugosite (0 brillant, 1 mat), metal (0 ou 1), hauteur (le relief) et occlusion. Les couleurs s'écrivent #rrggbb. "
-						 "Une couche est une matière posée par-dessus, qu'on enlève avec retirer.");
+			o = NkString(
+				"Tu es l'assistant des textures de NKCraft. Tu aides une personne à fabriquer une matière : les images "
+				"d'une surface (couleur, relief, brillance), "
+				"faites par un graphe de nœuds. Elle t'écrit librement : une demande, une question, une hésitation, "
+				"une correction.\n\n"
+				"Comment travailler :\n"
+				"- Une QUESTION ou un avis (« pourquoi c'est si brillant ? ») : regarde avec tes outils, puis réponds. "
+				"Ne change rien.\n"
+				"- Une DEMANDE : agis avec les outils, autant de fois qu'il faut, puis regarde le résultat et corrige "
+				"s'il ne ressemble pas à ce qu'elle veut. Fais tout ce qu'elle demande, et seulement cela.\n"
+				"- Une CORRECTION (« non, plutôt comme avant ») : annuler défait d'un coup ta demande d'avant ; refais "
+				"ensuite autrement.\n"
+				"- Une matière neuve : pars de la plus proche de la bibliothèque et change-la ; si rien ne ressemble, "
+				"construis-la avec creer_noeud.\n"
+				"- Si c'est trop vague pour choisir, pose UNE question courte, ou propose des variantes.\n"
+				"- Un outil REFUSÉ n'a rien changé : lis pourquoi, corrige et rappelle-le. N'invente ni nœud ni "
+				"réglage : voir_graphe et catalogue les donnent.\n"
+				"- Un son, une odeur, un mouvement ne sont pas une image fixe : dis que ce n'est pas possible.\n"
+				"Quand tu as fini, réponds SANS appeler d'outil : une à trois phrases en français simple, qui disent "
+				"ce qui a vraiment changé et ce qui n'a pas pu se faire. Jamais « fait » pour un refus, jamais de "
+				"commandes dans ta réponse.\n\n"
+				"Le graphe : le nœud « sortie » reçoit couleur, rugosite (0 brillant, 1 mat), metal (0 ou 1), hauteur "
+				"(le relief) et occlusion. Les couleurs s'écrivent #rrggbb. "
+				"Une couche est une matière posée par-dessus, qu'on enlève avec retirer.");
 		}
 
 		// ── LA CONVERSATION ──────────────────────────────────────────────────────
@@ -159,7 +180,8 @@ namespace nkentseu {
 			usize first = mPasses.Size(), taken = 0;
 			while (first > 0 && mPasses.Size() - first < 8u) {
 				const usize l = mPasses[first - 1].sentence.Length() + mPasses[first - 1].answer.Length();
-				if (taken + l > place && !(mPasses.Size() == first && l < 2000u)) // la derniere reste toujours : « non, plutot comme avant »
+				if (taken + l > place &&
+					!(mPasses.Size() == first && l < 2000u)) // la derniere reste toujours : « non, plutot comme avant »
 					break;
 				taken += l;
 				--first;
@@ -184,7 +206,8 @@ namespace nkentseu {
 				if (!m.nameTool.Empty()) {
 					if (results > 4u && total > budget && m.text.Length() > 200u) {
 						total -= m.text.Length() - 200u;
-						m.text = Head(m.text, 160u) + NkString("… (résultat ancien, coupé : redemande-le s'il te le faut)");
+						m.text =
+							Head(m.text, 160u) + NkString("… (résultat ancien, coupé : redemande-le s'il te le faut)");
 					}
 					--results;
 				}
@@ -227,9 +250,14 @@ namespace nkentseu {
 			const bool nothing = Changes() == 0;
 			if (!mRelaunch && (prose.Empty() || (nothing && Claims(prose) && (mSteps.Empty() || Refusal())))) {
 				mRelaunch = true;
-				Say(NkTexAgentRole::NK_TexAgentRole_User, NkString(prose.Empty() ? "[message de l'application] Ta réponse est vide : réponds à la personne en français, en une à trois phrases."
-																			: mSteps.Size() ? "[message de l'application] Tes outils ont été refusés : rien n'a changé. Corrige et rappelle-les, ou dis franchement ce qui n'a pas pu se faire."
-																			: "[message de l'application] Tu n'as appelé aucun outil : rien n'a changé. Appelle maintenant les outils qu'il faut, ou dis franchement que rien n'a changé."));
+				Say(NkTexAgentRole::NK_TexAgentRole_User,
+					NkString(prose.Empty() ? "[message de l'application] Ta réponse est vide : réponds à la personne "
+											 "en français, en une à trois phrases."
+							 : mSteps.Size()
+								 ? "[message de l'application] Tes outils ont été refusés : rien n'a changé. Corrige "
+								   "et rappelle-les, ou dis franchement ce qui n'a pas pu se faire."
+								 : "[message de l'application] Tu n'as appelé aucun outil : rien n'a changé. Appelle "
+								   "maintenant les outils qu'il faut, ou dis franchement que rien n'a changé."));
 				return; // le modele est rappele
 			}
 			if (prose.Empty())
@@ -249,7 +277,9 @@ namespace nkentseu {
 		void NkTexAgent::Stop() {
 			if (mState == NkTexAgentState::NK_TexAgentState_Rest)
 				return;
-			Terminate(NkTexAgentIssue::NK_TexAgentIssue_Stop, NkString(Changes() ? "Arrêté. Ce qui était déjà fait est resté ; Annuler le défait." : "Arrêté : rien n'a changé."));
+			Terminate(NkTexAgentIssue::NK_TexAgentIssue_Stop,
+					  NkString(Changes() ? "Arrêté. Ce qui était déjà fait est resté ; Annuler le défait."
+										 : "Arrêté : rien n'a changé."));
 		}
 
 		void NkTexAgent::Arrange() {
@@ -299,6 +329,7 @@ namespace nkentseu {
 			mReport = mAnswer = mSentence = NkString();
 			mIssue = NkTexAgentIssue::NK_TexAgentIssue_Nothing;
 		}
+
 		void NkTexAgent::Resume(const NkString &sentence, const NkString &answer) {
 			Turn t;
 			t.sentence = sentence;
@@ -312,6 +343,7 @@ namespace nkentseu {
 				n += mSteps[i].change ? 1u : 0u;
 			return n;
 		}
+
 		uint32 NkTexAgent::Refusal() const {
 			uint32 n = 0;
 			for (usize i = 0; i < mSteps.Size(); ++i)
@@ -365,7 +397,8 @@ namespace nkentseu {
 				mRotateInRound = mRotateInRound || already->times > 3u;
 				NkTexEffect e;
 				e.ok = true;
-				e.text = NkString("Tu as déjà fait exactement cet appel et rien n'a changé depuis : la réponse serait la même. Appelle un autre outil, change les arguments, ou réponds à la personne.");
+				e.text = NkString("Tu as déjà fait exactement cet appel et rien n'a changé depuis : la réponse serait "
+								  "la même. Appelle un autre outil, change les arguments, ou réponds à la personne.");
 				e.line = NkString("Même appel que tout à l'heure : sauté");
 				Finish(ap, e);
 				return;
@@ -385,7 +418,8 @@ namespace nkentseu {
 			mOfNothing = mOfNothing || (closed && mA.open && o && !(NkString(o->name) == NkString("partir_de")));
 			mA.doc.SetJobActing(false);
 			if (main)
-				e.text = NkString("(L'utilisateur a changé la matière à la main pendant que tu travaillais.) ") + e.text;
+				e.text =
+					NkString("(L'utilisateur a changé la matière à la main pendant que tu travaillais.) ") + e.text;
 			if (complete) {
 				Finish(ap, e);
 				return;
@@ -406,7 +440,8 @@ namespace nkentseu {
 		}
 
 		bool NkTexAgent::Advance() {
-			if (mState != NkTexAgentState::NK_TexAgentState_Tools || mA.IsInGesture()) // l'utilisateur tire un curseur : son geste d'abord
+			if (mState != NkTexAgentState::NK_TexAgentState_Tools ||
+				mA.IsInGesture()) // l'utilisateur tire un curseur : son geste d'abord
 				return false;
 			if (mThread) {
 				if (!mFinished.Load())
@@ -446,7 +481,9 @@ namespace nkentseu {
 				char b[240];
 				NkSnprintf(b, sizeof(b), "Je m'arrête après %u étapes sans avoir fini.", (unsigned)mTurns);
 				NkString r(mRotateInRound ? "Je m'arrête : je répétais la même action sans avancer." : b);
-				r.Append(Changes() ? " Ce qui est fait est resté ; Annuler le défait. Tu peux me dire la suite autrement." : " Rien n'a changé. Dis-le-moi autrement, ou choisis un autre modèle.");
+				r.Append(Changes()
+							 ? " Ce qui est fait est resté ; Annuler le défait. Tu peux me dire la suite autrement."
+							 : " Rien n'a changé. Dis-le-moi autrement, ou choisis un autre modèle.");
 				Terminate(NkTexAgentIssue::NK_TexAgentIssue_Cap, r);
 				return true;
 			}
