@@ -1,9 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkGpuProbe — le compute GPU NKRHI tourne-t-il sur cette machine (headless) ?
-// Crée un device (DX11 puis DX12), fait une matmul via NkMLContext, et compare
-// au résultat attendu. C'est le test qui gouverne le backend GPU de NKTensor.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkGpuProbe — le compute GPU NKRHI tourne-t-il sur cette machine (headless) ?
+ *        Crée un device (DX11 puis DX12), fait une matmul via NkMLContext, et compare
+ *        au résultat attendu. C'est le test qui gouverne le backend GPU de NKTensor.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRHI/Core/NkDeviceFactory.h"
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKRHI/Core/NkGraphicsApi.h"
