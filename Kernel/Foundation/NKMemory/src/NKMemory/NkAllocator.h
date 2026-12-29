@@ -52,11 +52,12 @@ namespace nkentseu {
 #if defined(_MSC_VER)
 		using NkMaxAlignType = double;
 #elif defined(__APPLE__)
-		using NkMaxAlignType = long double;
+		using NkMaxAlignType = long double; ///< Chez Apple : long double.
 #else
+		/** @brief Ailleurs : la structure de gcc, alignée sur le plus exigeant de ses deux membres. */
 		struct NkMaxAlignType {
-				long long mLongLong __attribute__((__aligned__(__alignof__(long long))));
-				long double mLongDouble __attribute__((__aligned__(__alignof__(long double))));
+				long long mLongLong __attribute__((__aligned__(__alignof__(long long))));	   ///< Impose long long.
+				long double mLongDouble __attribute__((__aligned__(__alignof__(long double)))); ///< Impose long double.
 		};
 #endif
 
@@ -149,12 +150,13 @@ namespace nkentseu {
 				/** @brief Destructeur virtuel pour suppression polymorphe sûre */
 				virtual ~NkAllocatorBase() = default;
 
-				// Non-copyable, non-movable pour sécurité mémoire
+				/// @brief Interdit : ni copie ni déplacement, pour la sécurité mémoire.
 				NkAllocatorBase(const NkAllocatorBase &) = delete;
 
 				/// @brief Interdit : un allocateur possède ses blocs, il ne se copie pas.
 				NkAllocatorBase &operator=(const NkAllocatorBase &) = delete;
 
+				/// @brief Interdit : un allocateur ne se construit pas par déplacement.
 				NkAllocatorBase(NkAllocatorBase &&) = delete;
 
 				/// @brief Interdit : un allocateur ne se déplace pas (les conteneurs gardent son adresse,
@@ -205,7 +207,7 @@ namespace nkentseu {
 				/** @brief Destructeur virtuel */
 				~NkAllocator() override = default;
 
-				// Non-copyable pour sécurité
+				/// @brief Interdit : un allocateur ne se copie pas.
 				NkAllocator(const NkAllocator &) = delete;
 
 				/// @brief Interdit : un allocateur possède ses blocs, il ne se copie pas.
@@ -377,13 +379,19 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_MEMORY_CLASS_EXPORT NkNewAllocator final : public NkAllocator {
 			public:
+				/// @brief Construit l'allocateur.
 				NkNewAllocator() noexcept;
+				/// @brief Destructeur.
 				~NkNewAllocator() override = default;
 
+				/// @brief Version de NkAllocator::Allocate pour cet allocateur (voir la description de la classe).
 				Pointer Allocate(SizeType size, AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
+				/// @brief Rend un bloc, selon la politique de cet allocateur (voir la description de la classe).
 				void Deallocate(Pointer ptr) override;
+				/// @brief Version de NkAllocator::Reallocate pour cet allocateur.
 				Pointer Reallocate(Pointer ptr, SizeType oldSize, SizeType newSize,
 								   AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
+				/// @brief Version de NkAllocator::Calloc pour cet allocateur : un bloc mis à zéro.
 				Pointer Calloc(SizeType size, AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
 		};
 
@@ -398,14 +406,21 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_MEMORY_CLASS_EXPORT NkMallocAllocator final : public NkAllocator {
 			public:
+				/// @brief Construit l'allocateur.
 				NkMallocAllocator() noexcept;
+				/// @brief Destructeur.
 				~NkMallocAllocator() override = default;
 
+				/// @brief Version de NkAllocator::Allocate pour cet allocateur (voir la description de la classe).
 				Pointer Allocate(SizeType size, AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
+				/// @brief Rend un bloc, selon la politique de cet allocateur (voir la description de la classe).
 				void Deallocate(Pointer ptr) override;
+				/// @brief Rend un bloc dont la taille est connue.
 				void Deallocate(Pointer ptr, SizeType size) override;
+				/// @brief Version de NkAllocator::Reallocate pour cet allocateur.
 				Pointer Reallocate(Pointer ptr, SizeType oldSize, SizeType newSize,
 								   AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
+				/// @brief Version de NkAllocator::Calloc pour cet allocateur : un bloc mis à zéro.
 				Pointer Calloc(SizeType size, AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
 		};
 
@@ -419,13 +434,19 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_MEMORY_CLASS_EXPORT NkVirtualAllocator final : public NkAllocator {
 			public:
+				/// @brief Construit l'allocateur, sans bloc mappé.
 				NkVirtualAllocator() noexcept;
+				/// @brief Rend au système tous les blocs encore suivis.
 				~NkVirtualAllocator() override;
 
+				/// @brief Version de NkAllocator::Allocate pour cet allocateur (voir la description de la classe).
 				Pointer Allocate(SizeType size, AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
+				/// @brief Rend un bloc, selon la politique de cet allocateur (voir la description de la classe).
 				void Deallocate(Pointer ptr) override;
+				/// @brief Version de NkAllocator::Reallocate pour cet allocateur.
 				Pointer Reallocate(Pointer ptr, SizeType oldSize, SizeType newSize,
 								   AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
+				/// @brief Version de NkAllocator::Calloc pour cet allocateur : un bloc mis à zéro.
 				Pointer Calloc(SizeType size, AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
 
 				/**
@@ -487,15 +508,23 @@ namespace nkentseu {
 				 * @param backingAllocator Allocateur pour le buffer (nullptr = défaut)
 				 */
 				explicit NkLinearAllocator(SizeType capacityBytes, NkAllocator *backingAllocator = nullptr);
+				/// @brief Libère le tampon interne.
 				~NkLinearAllocator() override;
 
+				/// @brief Version de NkAllocator::Allocate pour cet allocateur (voir la description de la classe).
 				Pointer Allocate(SizeType size, AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
+				/// @brief Rend un bloc, selon la politique de cet allocateur (voir la description de la classe).
 				void Deallocate(Pointer ptr) override;
+				/// @brief Rend un bloc dont la taille est connue.
 				void Deallocate(Pointer ptr, SizeType size) override;
+				/// @brief Version de NkAllocator::Reallocate pour cet allocateur.
 				Pointer Reallocate(Pointer ptr, SizeType oldSize, SizeType newSize,
 								   AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
+				/// @brief Version de NkAllocator::Calloc pour cet allocateur : un bloc mis à zéro.
 				Pointer Calloc(SizeType size, AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
+				/// @brief Le nom de l'allocateur, pour les journaux ; ne pas libérer.
 				const nk_char *Name() const noexcept override;
+				/// @brief Remet l'allocateur à vide : les blocs rendus jusque-là ne sont plus utilisables.
 				void Reset() noexcept override;
 
 				/**
@@ -545,15 +574,25 @@ namespace nkentseu {
 			public:
 				using Marker = SizeType; ///< Type opaque pour les markers
 
+				/// @brief Réserve une arène.
+				/// @param capacityBytes Taille du tampon, en octets.
+				/// @param backingAllocator Allocateur qui fournit le tampon (nullptr : celui par défaut).
 				explicit NkArenaAllocator(SizeType capacityBytes, NkAllocator *backingAllocator = nullptr);
+				/// @brief Libère le tampon interne.
 				~NkArenaAllocator() override;
 
+				/// @brief Version de NkAllocator::Allocate pour cet allocateur (voir la description de la classe).
 				Pointer Allocate(SizeType size, AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
+				/// @brief Rend un bloc, selon la politique de cet allocateur (voir la description de la classe).
 				void Deallocate(Pointer ptr) override;
+				/// @brief Version de NkAllocator::Reallocate pour cet allocateur.
 				Pointer Reallocate(Pointer ptr, SizeType oldSize, SizeType newSize,
 								   AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
+				/// @brief Version de NkAllocator::Calloc pour cet allocateur : un bloc mis à zéro.
 				Pointer Calloc(SizeType size, AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
+				/// @brief Le nom de l'allocateur, pour les journaux ; ne pas libérer.
 				const nk_char *Name() const noexcept override;
+				/// @brief Remet l'allocateur à vide : les blocs rendus jusque-là ne sont plus utilisables.
 				void Reset() noexcept override;
 
 				/**
@@ -589,15 +628,25 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_MEMORY_CLASS_EXPORT NkStackAllocator final : public NkAllocator {
 			public:
+				/// @brief Réserve une pile.
+				/// @param capacityBytes Taille du tampon, en octets.
+				/// @param backingAllocator Allocateur qui fournit le tampon (nullptr : celui par défaut).
 				explicit NkStackAllocator(SizeType capacityBytes, NkAllocator *backingAllocator = nullptr);
+				/// @brief Libère le tampon interne.
 				~NkStackAllocator() override;
 
+				/// @brief Version de NkAllocator::Allocate pour cet allocateur (voir la description de la classe).
 				Pointer Allocate(SizeType size, AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
+				/// @brief Rend un bloc, selon la politique de cet allocateur (voir la description de la classe).
 				void Deallocate(Pointer ptr) override;
+				/// @brief Version de NkAllocator::Reallocate pour cet allocateur.
 				Pointer Reallocate(Pointer ptr, SizeType oldSize, SizeType newSize,
 								   AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
+				/// @brief Version de NkAllocator::Calloc pour cet allocateur : un bloc mis à zéro.
 				Pointer Calloc(SizeType size, AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
+				/// @brief Le nom de l'allocateur, pour les journaux ; ne pas libérer.
 				const nk_char *Name() const noexcept override;
+				/// @brief Remet l'allocateur à vide : les blocs rendus jusque-là ne sont plus utilisables.
 				void Reset() noexcept override;
 
 				/**
@@ -650,14 +699,21 @@ namespace nkentseu {
 				 * @param backingAllocator Allocateur pour le buffer du pool
 				 */
 				NkPoolAllocator(SizeType blockSize, SizeType blockCount, NkAllocator *backingAllocator = nullptr);
+				/// @brief Libère le tampon du pool.
 				~NkPoolAllocator() override;
 
+				/// @brief Version de NkAllocator::Allocate pour cet allocateur (voir la description de la classe).
 				Pointer Allocate(SizeType size, AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
+				/// @brief Rend un bloc, selon la politique de cet allocateur (voir la description de la classe).
 				void Deallocate(Pointer ptr) override;
+				/// @brief Version de NkAllocator::Reallocate pour cet allocateur.
 				Pointer Reallocate(Pointer ptr, SizeType oldSize, SizeType newSize,
 								   AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
+				/// @brief Version de NkAllocator::Calloc pour cet allocateur : un bloc mis à zéro.
 				Pointer Calloc(SizeType size, AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
+				/// @brief Le nom de l'allocateur, pour les journaux ; ne pas libérer.
 				const nk_char *Name() const noexcept override;
+				/// @brief Remet l'allocateur à vide : les blocs rendus jusque-là ne sont plus utilisables.
 				void Reset() noexcept override;
 
 				/**
@@ -703,15 +759,25 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_MEMORY_CLASS_EXPORT NkFreeListAllocator final : public NkAllocator {
 			public:
+				/// @brief Réserve le tampon géré par liste de blocs libres.
+				/// @param capacityBytes Taille du tampon, en octets.
+				/// @param backingAllocator Allocateur qui fournit le tampon (nullptr : celui par défaut).
 				explicit NkFreeListAllocator(SizeType capacityBytes, NkAllocator *backingAllocator = nullptr);
+				/// @brief Libère le tampon interne.
 				~NkFreeListAllocator() override;
 
+				/// @brief Version de NkAllocator::Allocate pour cet allocateur (voir la description de la classe).
 				Pointer Allocate(SizeType size, AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
+				/// @brief Rend un bloc, selon la politique de cet allocateur (voir la description de la classe).
 				void Deallocate(Pointer ptr) override;
+				/// @brief Version de NkAllocator::Reallocate pour cet allocateur.
 				Pointer Reallocate(Pointer ptr, SizeType oldSize, SizeType newSize,
 								   AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
+				/// @brief Version de NkAllocator::Calloc pour cet allocateur : un bloc mis à zéro.
 				Pointer Calloc(SizeType size, AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
+				/// @brief Le nom de l'allocateur, pour les journaux ; ne pas libérer.
 				const nk_char *Name() const noexcept override;
+				/// @brief Remet l'allocateur à vide : les blocs rendus jusque-là ne sont plus utilisables.
 				void Reset() noexcept override;
 
 				/**
@@ -770,14 +836,21 @@ namespace nkentseu {
 				 */
 				explicit NkBuddyAllocator(SizeType capacityBytes, SizeType minBlockSize = 32u,
 										  NkAllocator *backingAllocator = nullptr);
+				/// @brief Libère l'arène interne.
 				~NkBuddyAllocator() override;
 
+				/// @brief Version de NkAllocator::Allocate pour cet allocateur (voir la description de la classe).
 				Pointer Allocate(SizeType size, AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
+				/// @brief Rend un bloc, selon la politique de cet allocateur (voir la description de la classe).
 				void Deallocate(Pointer ptr) override;
+				/// @brief Version de NkAllocator::Reallocate pour cet allocateur.
 				Pointer Reallocate(Pointer ptr, SizeType oldSize, SizeType newSize,
 								   AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
+				/// @brief Version de NkAllocator::Calloc pour cet allocateur : un bloc mis à zéro.
 				Pointer Calloc(SizeType size, AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
+				/// @brief Le nom de l'allocateur, pour les journaux ; ne pas libérer.
 				const nk_char *Name() const noexcept override;
+				/// @brief Remet l'allocateur à vide : les blocs rendus jusque-là ne sont plus utilisables.
 				void Reset() noexcept override;
 
 			private:

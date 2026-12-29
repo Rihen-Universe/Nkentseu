@@ -252,6 +252,7 @@ namespace nkentseu {
 namespace nkentseu {
 	namespace memory {
 
+		/** @brief Définition en ligne de NkMemoryCopyTypeSIMD (voir sa déclaration plus haut). */
 		template <typename DstType, typename SrcType>
 		void NkMemoryCopyTypeSIMD(DstType *dst, const SrcType *src, nk_size count) noexcept {
 			if (!dst || !src || count == 0u) {

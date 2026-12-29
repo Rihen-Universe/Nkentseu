@@ -126,8 +126,9 @@ namespace nkentseu {
 				explicit NkTypedPool(const nk_char *name = "NkTypedPool") : mPool(name) {
 				}
 
-				// Non-copiable : sémantique de possession unique du buffer pool
+				/** @brief Interdit : le pool typé est seul propriétaire de son tampon. */
 				NkTypedPool(const NkTypedPool &) = delete;
+				/** @brief Interdit : pas d'affectation par copie. */
 				NkTypedPool &operator=(const NkTypedPool &) = delete;
 
 				// =================================================================

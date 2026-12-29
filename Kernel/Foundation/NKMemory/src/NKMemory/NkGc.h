@@ -395,10 +395,13 @@ namespace nkentseu {
 				 */
 				~NkGarbageCollector();
 
-				// Non-copiable, non-movable : sémantique de possession unique
+				/** @brief Interdit : le collecteur est seul propriétaire de ses objets, il ne se copie pas. */
 				NkGarbageCollector(const NkGarbageCollector &) = delete;
+				/** @brief Interdit : pas d'affectation par copie. */
 				NkGarbageCollector &operator=(const NkGarbageCollector &) = delete;
+				/** @brief Interdit : un collecteur ne se déplace pas. */
 				NkGarbageCollector(NkGarbageCollector &&) = delete;
+				/** @brief Interdit : pas d'affectation par déplacement. */
 				NkGarbageCollector &operator=(NkGarbageCollector &&) = delete;
 
 				// =================================================================

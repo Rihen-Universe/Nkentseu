@@ -133,11 +133,18 @@ namespace nkentseu {
 namespace nkentseu {
 	namespace memory {
 
+		/** @brief Vrai si value est une puissance de deux (zéro n'en est pas une).
+		 *  @param value La valeur à tester.
+		 *  @return true pour 1, 2, 4, 8... */
 		NKENTSEU_MEMORY_API_INLINE
 		nk_bool NkIsPowerOfTwo(nk_size value) noexcept {
 			return value != 0u && (value & (value - 1u)) == 0u;
 		}
 
+		/** @brief Vrai si l'adresse respecte l'alignement demandé.
+		 *  @param ptr L'adresse à tester.
+		 *  @param alignment Une puissance de deux ; 0 ou 1 acceptent toute adresse.
+		 *  @return true si ptr est aligné. */
 		NKENTSEU_MEMORY_API_INLINE
 		nk_bool NkIsAlignedPtr(const void *ptr, nk_size alignment) noexcept {
 			if (alignment <= 1u) {

@@ -168,8 +168,9 @@ namespace nkentseu {
 				 */
 				~NkFixedPoolAllocator() override;
 
-				// Non-copiable : sémantique de possession unique du buffer
+				/** @brief Interdit : le pool est seul propriétaire de son tampon. */
 				NkFixedPoolAllocator(const NkFixedPoolAllocator &) = delete;
+				/** @brief Interdit : pas d'affectation par copie. */
 				NkFixedPoolAllocator &operator=(const NkFixedPoolAllocator &) = delete;
 
 				// =================================================================
@@ -334,8 +335,9 @@ namespace nkentseu {
 				/** @brief Destructeur : appelle Reset() pour libérer toutes les allocations pendantes */
 				~NkVariablePoolAllocator() override = default;
 
-				// Non-copiable : sémantique de possession unique
+				/** @brief Interdit : l'allocateur est seul propriétaire de ses blocs. */
 				NkVariablePoolAllocator(const NkVariablePoolAllocator &) = delete;
+				/** @brief Interdit : pas d'affectation par copie. */
 				NkVariablePoolAllocator &operator=(const NkVariablePoolAllocator &) = delete;
 
 				// =================================================================

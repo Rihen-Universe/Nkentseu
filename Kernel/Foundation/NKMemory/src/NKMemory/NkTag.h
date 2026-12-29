@@ -105,13 +105,13 @@ namespace nkentseu {
 			NK_MemoryTag_Allocator = 2,
 
 			// Réservé pour extensions futures du core
-			NK_MemoryTag_Core_Reserved_3 = 3,
-			NK_MemoryTag_Core_Reserved_4 = 4,
-			NK_MemoryTag_Core_Reserved_5 = 5,
-			NK_MemoryTag_Core_Reserved_6 = 6,
-			NK_MemoryTag_Core_Reserved_7 = 7,
-			NK_MemoryTag_Core_Reserved_8 = 8,
-			NK_MemoryTag_Core_Reserved_9 = 9,
+			NK_MemoryTag_Core_Reserved_3 = 3, ///< Réservé au noyau.
+			NK_MemoryTag_Core_Reserved_4 = 4, ///< Réservé au noyau.
+			NK_MemoryTag_Core_Reserved_5 = 5, ///< Réservé au noyau.
+			NK_MemoryTag_Core_Reserved_6 = 6, ///< Réservé au noyau.
+			NK_MemoryTag_Core_Reserved_7 = 7, ///< Réservé au noyau.
+			NK_MemoryTag_Core_Reserved_8 = 8, ///< Réservé au noyau.
+			NK_MemoryTag_Core_Reserved_9 = 9, ///< Réservé au noyau.
 
 			// =================================================================
 			// Game Systems (10-19)
@@ -126,13 +126,13 @@ namespace nkentseu {
 			NK_MemoryTag_Script = 12,
 
 			// Réservé pour extensions futures des systèmes jeu
-			NK_MemoryTag_Game_Reserved_13 = 13,
-			NK_MemoryTag_Game_Reserved_14 = 14,
-			NK_MemoryTag_Game_Reserved_15 = 15,
-			NK_MemoryTag_Game_Reserved_16 = 16,
-			NK_MemoryTag_Game_Reserved_17 = 17,
-			NK_MemoryTag_Game_Reserved_18 = 18,
-			NK_MemoryTag_Game_Reserved_19 = 19,
+			NK_MemoryTag_Game_Reserved_13 = 13, ///< Réservé aux systèmes de jeu.
+			NK_MemoryTag_Game_Reserved_14 = 14, ///< Réservé aux systèmes de jeu.
+			NK_MemoryTag_Game_Reserved_15 = 15, ///< Réservé aux systèmes de jeu.
+			NK_MemoryTag_Game_Reserved_16 = 16, ///< Réservé aux systèmes de jeu.
+			NK_MemoryTag_Game_Reserved_17 = 17, ///< Réservé aux systèmes de jeu.
+			NK_MemoryTag_Game_Reserved_18 = 18, ///< Réservé aux systèmes de jeu.
+			NK_MemoryTag_Game_Reserved_19 = 19, ///< Réservé aux systèmes de jeu.
 
 			// =================================================================
 			// Rendering (20-29)
@@ -150,12 +150,12 @@ namespace nkentseu {
 			NK_MemoryTag_Shader = 23,
 
 			// Réservé pour extensions futures du rendu
-			NK_MemoryTag_Render_Reserved_24 = 24,
-			NK_MemoryTag_Render_Reserved_25 = 25,
-			NK_MemoryTag_Render_Reserved_26 = 26,
-			NK_MemoryTag_Render_Reserved_27 = 27,
-			NK_MemoryTag_Render_Reserved_28 = 28,
-			NK_MemoryTag_Render_Reserved_29 = 29,
+			NK_MemoryTag_Render_Reserved_24 = 24, ///< Réservé au rendu.
+			NK_MemoryTag_Render_Reserved_25 = 25, ///< Réservé au rendu.
+			NK_MemoryTag_Render_Reserved_26 = 26, ///< Réservé au rendu.
+			NK_MemoryTag_Render_Reserved_27 = 27, ///< Réservé au rendu.
+			NK_MemoryTag_Render_Reserved_28 = 28, ///< Réservé au rendu.
+			NK_MemoryTag_Render_Reserved_29 = 29, ///< Réservé au rendu.
 
 			// =================================================================
 			// Physics (30-39)
@@ -170,13 +170,13 @@ namespace nkentseu {
 			NK_MemoryTag_Rigid = 32,
 
 			// Réservé pour extensions futures de la physique
-			NK_MemoryTag_Physics_Reserved_33 = 33,
-			NK_MemoryTag_Physics_Reserved_34 = 34,
-			NK_MemoryTag_Physics_Reserved_35 = 35,
-			NK_MemoryTag_Physics_Reserved_36 = 36,
-			NK_MemoryTag_Physics_Reserved_37 = 37,
-			NK_MemoryTag_Physics_Reserved_38 = 38,
-			NK_MemoryTag_Physics_Reserved_39 = 39,
+			NK_MemoryTag_Physics_Reserved_33 = 33, ///< Réservé à la physique.
+			NK_MemoryTag_Physics_Reserved_34 = 34, ///< Réservé à la physique.
+			NK_MemoryTag_Physics_Reserved_35 = 35, ///< Réservé à la physique.
+			NK_MemoryTag_Physics_Reserved_36 = 36, ///< Réservé à la physique.
+			NK_MemoryTag_Physics_Reserved_37 = 37, ///< Réservé à la physique.
+			NK_MemoryTag_Physics_Reserved_38 = 38, ///< Réservé à la physique.
+			NK_MemoryTag_Physics_Reserved_39 = 39, ///< Réservé à la physique.
 
 			// =================================================================
 			// Audio (40-49)
@@ -188,14 +188,14 @@ namespace nkentseu {
 			NK_MemoryTag_Sound = 41,
 
 			// Réservé pour extensions futures de l'audio
-			NK_MemoryTag_Audio_Reserved_42 = 42,
-			NK_MemoryTag_Audio_Reserved_43 = 43,
-			NK_MemoryTag_Audio_Reserved_44 = 44,
-			NK_MemoryTag_Audio_Reserved_45 = 45,
-			NK_MemoryTag_Audio_Reserved_46 = 46,
-			NK_MemoryTag_Audio_Reserved_47 = 47,
-			NK_MemoryTag_Audio_Reserved_48 = 48,
-			NK_MemoryTag_Audio_Reserved_49 = 49,
+			NK_MemoryTag_Audio_Reserved_42 = 42, ///< Réservé à l'audio.
+			NK_MemoryTag_Audio_Reserved_43 = 43, ///< Réservé à l'audio.
+			NK_MemoryTag_Audio_Reserved_44 = 44, ///< Réservé à l'audio.
+			NK_MemoryTag_Audio_Reserved_45 = 45, ///< Réservé à l'audio.
+			NK_MemoryTag_Audio_Reserved_46 = 46, ///< Réservé à l'audio.
+			NK_MemoryTag_Audio_Reserved_47 = 47, ///< Réservé à l'audio.
+			NK_MemoryTag_Audio_Reserved_48 = 48, ///< Réservé à l'audio.
+			NK_MemoryTag_Audio_Reserved_49 = 49, ///< Réservé à l'audio.
 
 			// =================================================================
 			// Streaming & Network (50-59)
@@ -207,14 +207,14 @@ namespace nkentseu {
 			NK_MemoryTag_Network = 51,
 
 			// Réservé pour extensions futures
-			NK_MemoryTag_IO_Reserved_52 = 52,
-			NK_MemoryTag_IO_Reserved_53 = 53,
-			NK_MemoryTag_IO_Reserved_54 = 54,
-			NK_MemoryTag_IO_Reserved_55 = 55,
-			NK_MemoryTag_IO_Reserved_56 = 56,
-			NK_MemoryTag_IO_Reserved_57 = 57,
-			NK_MemoryTag_IO_Reserved_58 = 58,
-			NK_MemoryTag_IO_Reserved_59 = 59,
+			NK_MemoryTag_IO_Reserved_52 = 52, ///< Réservé au streaming et au réseau.
+			NK_MemoryTag_IO_Reserved_53 = 53, ///< Réservé au streaming et au réseau.
+			NK_MemoryTag_IO_Reserved_54 = 54, ///< Réservé au streaming et au réseau.
+			NK_MemoryTag_IO_Reserved_55 = 55, ///< Réservé au streaming et au réseau.
+			NK_MemoryTag_IO_Reserved_56 = 56, ///< Réservé au streaming et au réseau.
+			NK_MemoryTag_IO_Reserved_57 = 57, ///< Réservé au streaming et au réseau.
+			NK_MemoryTag_IO_Reserved_58 = 58, ///< Réservé au streaming et au réseau.
+			NK_MemoryTag_IO_Reserved_59 = 59, ///< Réservé au streaming et au réseau.
 
 			// =================================================================
 			// Debug & Profiling (250-255)

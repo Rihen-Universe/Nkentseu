@@ -70,8 +70,9 @@ namespace nkentseu {
 				/** @brief Destructeur virtuel pour destruction polymorphe sûre */
 				virtual ~NkSharedControlBlockBase() = default;
 
-				// Non-copyable : état partagé unique
+				/** @brief Interdit : l'état partagé est unique, il ne se copie pas. */
 				NkSharedControlBlockBase(const NkSharedControlBlockBase &) = delete;
+				/** @brief Interdit : pas d'affectation par copie. */
 				NkSharedControlBlockBase &operator=(const NkSharedControlBlockBase &) = delete;
 
 				// =================================================================
@@ -279,7 +280,7 @@ namespace nkentseu {
 				static long Probe(...) noexcept;
 
 			public:
-				static constexpr nk_bool value = sizeof(Probe(static_cast<U *>(nullptr))) == sizeof(char);
+				static constexpr nk_bool value = sizeof(Probe(static_cast<U *>(nullptr))) == sizeof(char); ///< U* → T*.
 		};
 
 		/**

@@ -662,6 +662,7 @@ namespace nkentseu {
 		// Implémentations Inline - Templates Type-Safe
 		// ====================================================================
 
+		/** @brief Échange deux valeurs (relais vers traits::NkSwap). */
 		template <typename T> void NkSwap(T &a, T &b) noexcept {
 			traits::NkSwap(a, b);
 		}
@@ -675,6 +676,7 @@ namespace nkentseu {
 			*b = traits::NkMove(temp);
 		}
 
+		/** @brief Échange deux valeurs trivialement copiables, octet par octet. */
 		template <typename T> void NkSwapTrivial(T &a, T &b) noexcept {
 			static_assert(nkentseu::traits::NkIsTriviallyCopyable_v<T>,
 						  "NkSwapTrivial requires trivially copyable types.");

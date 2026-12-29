@@ -202,8 +202,10 @@ namespace nkentseu {
 				 */
 				~NkMultiLevelAllocator() override;
 
-				// Non-copiable : sémantique de possession unique des pools internes
+				/** @brief Interdit : l'allocateur est seul propriétaire de ses pools internes, il ne se copie pas. */
 				NkMultiLevelAllocator(const NkMultiLevelAllocator &) = delete;
+
+				/** @brief Interdit, pour la même raison que la construction par copie. */
 				NkMultiLevelAllocator &operator=(const NkMultiLevelAllocator &) = delete;
 
 				// =================================================================

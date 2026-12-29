@@ -249,8 +249,9 @@ namespace nkentseu {
 				 */
 				~NkMemoryTracker();
 
-				// Non-copiable : singleton ou instance globale recommandée
+				/** @brief Interdit : préférer l'instance globale ; le suivi ne se copie pas. */
 				NkMemoryTracker(const NkMemoryTracker &) = delete;
+				/** @brief Interdit : pas d'affectation par copie. */
 				NkMemoryTracker &operator=(const NkMemoryTracker &) = delete;
 
 				// =================================================================

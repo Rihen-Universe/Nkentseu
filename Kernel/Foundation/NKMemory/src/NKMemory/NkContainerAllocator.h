@@ -194,8 +194,9 @@ namespace nkentseu {
 				 */
 				~NkContainerAllocator() override;
 
-				// Non-copiable : sémantique de possession unique des pages et registres
+				/** @brief Interdit : l'allocateur est seul propriétaire de ses pages et registres. */
 				NkContainerAllocator(const NkContainerAllocator &) = delete;
+				/** @brief Interdit : pas d'affectation par copie. */
 				NkContainerAllocator &operator=(const NkContainerAllocator &) = delete;
 
 				// =================================================================

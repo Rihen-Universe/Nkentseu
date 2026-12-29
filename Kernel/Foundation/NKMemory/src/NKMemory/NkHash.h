@@ -197,7 +197,7 @@ namespace nkentseu {
 				 */
 				~NkPointerHashSet();
 
-				// Non-copiable : sémantique de possession unique des buffers
+				/// @brief Interdit : l'ensemble est seul propriétaire de ses tampons.
 				NkPointerHashSet(const NkPointerHashSet &) = delete;
 
 				/// @brief Interdit : l'ensemble possède son tableau d'entrées, il ne se copie pas.
@@ -441,9 +441,13 @@ namespace nkentseu {
 				// @name Constructeur / Destructeur
 				// =================================================================
 
+				/// @brief Construit une carte vide.
+				/// @param allocator Allocateur du tableau d'entrées (nullptr : celui par défaut).
 				explicit NkPointerHashMap(NkAllocator *allocator = nullptr) noexcept;
+				/// @brief Libère le tableau d'entrées.
 				~NkPointerHashMap();
 
+				/// @brief Interdit : la carte est seule propriétaire de son tableau.
 				NkPointerHashMap(const NkPointerHashMap &) = delete;
 
 				/// @brief Interdit : la carte possède son tableau d'entrées, elle ne se copie pas.

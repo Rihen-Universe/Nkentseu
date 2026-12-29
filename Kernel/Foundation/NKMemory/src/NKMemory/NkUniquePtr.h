@@ -96,8 +96,10 @@ namespace nkentseu {
 		 * Gère automatiquement l'header interne stocké par NewArray.
 		 */
 		template <typename T> struct NkDefaultDelete<T[]> {
-				NkAllocator *allocator;
+				NkAllocator *allocator; ///< Allocateur qui a fourni le tableau (nullptr : voir operator()).
 
+				/** @brief Construit le deleter de tableau.
+				 *  @param alloc Allocateur qui a fourni le tableau. */
 				explicit NkDefaultDelete(NkAllocator *alloc = nullptr) noexcept : allocator(alloc) {
 				}
 
@@ -219,8 +221,9 @@ namespace nkentseu {
 					return *this;
 				}
 
-				// Suppression des copies : ownership exclusif
+				/** @brief Interdit : la possession est exclusive, le pointeur ne se copie pas. */
 				NkUniquePtr(const NkUniquePtr &) = delete;
+				/** @brief Interdit : pas d'affectation par copie. */
 				NkUniquePtr &operator=(const NkUniquePtr &) = delete;
 
 				// =================================================================
@@ -380,19 +383,30 @@ namespace nkentseu {
 				// =================================================================
 				// @name Constructeurs (identiques à la version non-tableau)
 				// =================================================================
+				/** @brief Construit un pointeur vide. */
 				constexpr NkUniquePtr() noexcept : mPtr(nullptr), mDeleter() {
 				}
 
+				/** @brief Prend possession d'un tableau.
+				 *  @param ptr Le premier élément du tableau. */
 				explicit NkUniquePtr(pointer ptr) noexcept : mPtr(ptr), mDeleter() {
 				}
 
+				/** @brief Prend possession d'un tableau, avec son deleter.
+				 *  @param ptr Le premier élément du tableau.
+				 *  @param deleter La façon de le libérer. */
 				NkUniquePtr(pointer ptr, const Deleter &deleter) noexcept : mPtr(ptr), mDeleter(deleter) {
 				}
 
+				/** @brief Déplacement : reprend le tableau et le deleter ; la source devient vide.
+				 *  @param other La source. */
 				NkUniquePtr(NkUniquePtr &&other) noexcept
 					: mPtr(other.Release()), mDeleter(static_cast<Deleter &&>(other.mDeleter)) {
 				}
 
+				/** @brief Affectation par déplacement : libère l'ancien tableau, puis reprend celui de la source.
+				 *  @param other La source.
+				 *  @return *this. */
 				NkUniquePtr &operator=(NkUniquePtr &&other) noexcept {
 					if (this != &other) {
 						Reset(other.Release());
@@ -401,20 +415,27 @@ namespace nkentseu {
 					return *this;
 				}
 
+				/** @brief Libère le tableau possédé. */
 				~NkUniquePtr() noexcept {
 					Reset();
 				}
 
+				/** @brief Interdit : la possession est exclusive. */
 				NkUniquePtr(const NkUniquePtr &) = delete;
+				/** @brief Interdit : pas d'affectation par copie. */
 				NkUniquePtr &operator=(const NkUniquePtr &) = delete;
 
 				// =================================================================
 				// @name Accès spécifiques aux tableaux
 				// =================================================================
+				/** @brief Le tableau possédé, ou nullptr.
+				 *  @return Le pointeur brut. */
 				[[nodiscard]] pointer Get() const noexcept {
 					return mPtr;
 				}
 
+				/** @brief Le deleter.
+				 *  @return Une référence modifiable. */
 				[[nodiscard]] Deleter &GetDeleter() noexcept {
 					return mDeleter;
 				}
@@ -424,10 +445,13 @@ namespace nkentseu {
 					return mDeleter;
 				}
 
+				/** @brief Vrai si un tableau est possédé.
+				 *  @return true si le pointeur n'est pas nul. */
 				[[nodiscard]] nk_bool IsValid() const noexcept {
 					return mPtr != nullptr;
 				}
 
+				/** @brief Même réponse que IsValid(), pour un test dans une condition. */
 				explicit operator nk_bool() const noexcept {
 					return mPtr != nullptr;
 				}
@@ -445,12 +469,16 @@ namespace nkentseu {
 				// =================================================================
 				// @name Gestion du cycle de vie (identique à la version non-tableau)
 				// =================================================================
+				/** @brief Abandonne la possession sans libérer : à l'appelant de le faire.
+				 *  @return Le tableau, ou nullptr. */
 				[[nodiscard]] pointer Release() noexcept {
 					pointer old = mPtr;
 					mPtr = nullptr;
 					return old;
 				}
 
+				/** @brief Libère le tableau possédé et en prend un autre.
+				 *  @param ptr Le nouveau tableau (nullptr : rester vide). */
 				void Reset(pointer ptr = nullptr) noexcept {
 					pointer old = mPtr;
 					mPtr = ptr;
@@ -459,6 +487,8 @@ namespace nkentseu {
 					}
 				}
 
+				/** @brief Échange le tableau et le deleter avec un autre pointeur.
+				 *  @param other L'autre pointeur. */
 				void Swap(NkUniquePtr &other) noexcept {
 					pointer tmpPtr = mPtr;
 					mPtr = other.mPtr;
