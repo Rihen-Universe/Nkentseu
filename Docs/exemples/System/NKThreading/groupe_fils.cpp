@@ -183,7 +183,7 @@ NkFuture<Resultat> SoumettreAsynchrone(NkThreadPool &pool, Tache tache) {
 class PoolDeTrace : public NkThreadPool {
 	public:
 		using NkThreadPool::NkThreadPool; // hérite des constructeurs
-		void Enqueue(Task tache) noexcept {
+		void Enqueue(NkTask tache) noexcept {
 			mAppels.FetchAdd(1);
 			NkThreadPool::Enqueue(traits::NkMove(tache));
 		}

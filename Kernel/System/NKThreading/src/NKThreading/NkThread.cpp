@@ -23,6 +23,7 @@
 // Inclusion de l'en-tête de déclaration
 // =====================================================================
 #include "NKThreading/NkThread.h"
+#include "NKMemory/NkFunction.h"
 
 // =====================================================================
 // Namespace : nkentseu::threading
@@ -207,7 +208,7 @@ namespace nkentseu {
 			}
 			ThreadId id = 0;
 			const nk_size copySize = (sizeof(pthread_t) < sizeof(ThreadId)) ? sizeof(pthread_t) : sizeof(ThreadId);
-			memcpy(&id, &mThread, static_cast<size_t>(copySize));
+			memory::NkCopy(&id, &mThread, static_cast<usize>(copySize));
 			return id;
 #endif
 		}
@@ -237,7 +238,7 @@ namespace nkentseu {
 			ThreadId id = 0;
 			pthread_t thread = pthread_self();
 			const nk_size copySize = (sizeof(pthread_t) < sizeof(ThreadId)) ? sizeof(pthread_t) : sizeof(ThreadId);
-			memcpy(&id, &thread, static_cast<size_t>(copySize));
+			memory::NkCopy(&id, &thread, static_cast<usize>(copySize));
 			return id;
 #endif
 		}
@@ -279,14 +280,14 @@ namespace nkentseu {
 				return;
 			}
 
-			using SetThreadDescriptionFn = HRESULT(WINAPI *)(HANDLE, PCWSTR);
+			using NkSetThreadDescriptionFn = HRESULT(WINAPI *)(HANDLE, PCWSTR);
 			HMODULE kernel32 = GetModuleHandleW(L"Kernel32.dll");
 			if (kernel32 == nullptr) {
 				return;
 			}
 
-			SetThreadDescriptionFn setThreadDescription =
-				reinterpret_cast<SetThreadDescriptionFn>(GetProcAddress(kernel32, "SetThreadDescription"));
+			NkSetThreadDescriptionFn setThreadDescription =
+				reinterpret_cast<NkSetThreadDescriptionFn>(GetProcAddress(kernel32, "SetThreadDescription"));
 			if (setThreadDescription == nullptr) {
 				return;
 			}
@@ -302,9 +303,11 @@ namespace nkentseu {
 				return;
 			}
 
+			// Linux borne le nom d'un thread à 15 caractères plus le zéro final : copie bornée, sans la libc.
 			char shortName[16] = {};
-			strncpy(shortName, name, sizeof(shortName) - 1);
-			shortName[sizeof(shortName) - 1] = '\0';
+			for (usize i = 0; i + 1 < sizeof(shortName) && name[i] != '\0'; ++i) {
+				shortName[i] = name[i];
+			}
 			(void)pthread_setname_np(mThread, shortName);
 
 #elif defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_IOS) || defined(NKENTSEU_PLATFORM_TVOS) ||         \
@@ -547,13 +550,13 @@ namespace nkentseu {
 			// sous macOS seulement -- un EXC_BAD_ACCESS « plante tout seul » dans un fil. 8 Mio, comme Linux et le fil
 			// principal ; la memoire n'est reservee que si elle sert. Si l'attribut est refuse, la creation se fait
 			// comme avant (attributs par defaut) : on ne perd jamais un fil pour une taille de pile.
-			pthread_attr_t attributs;
-			const bool initOk = pthread_attr_init(&attributs) == 0;
-			const bool attributsOk = initOk && pthread_attr_setstacksize(&attributs, 8u * 1024u * 1024u) == 0;
+			pthread_attr_t attributes;
+			const bool initOk = pthread_attr_init(&attributes) == 0;
+			const bool attributesOk = initOk && pthread_attr_setstacksize(&attributes, 8u * 1024u * 1024u) == 0;
 			const int result =
-				pthread_create(&mThread, attributsOk ? &attributs : nullptr, &NkThread::ThreadEntry, startData);
+				pthread_create(&mThread, attributesOk ? &attributes : nullptr, &NkThread::ThreadEntry, startData);
 			if (initOk)
-				pthread_attr_destroy(&attributs);
+				pthread_attr_destroy(&attributes);
 
 			if (result != 0) {
 				delete startData;

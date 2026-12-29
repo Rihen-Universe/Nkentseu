@@ -16,11 +16,7 @@
 #ifndef __NKENTSEU_THREADING_PCH_H__
 #define __NKENTSEU_THREADING_PCH_H__
 
-#include <stddef.h>
-#include <stdint.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <time.h>
+// Les types du noyau, comme les autres modules de Foundation : plus aucun en-tête de la bibliothèque C.
+#include "NKCore/NkTypes.h"
 
 #endif // __NKENTSEU_THREADING_PCH_H__

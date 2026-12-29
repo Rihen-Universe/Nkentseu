@@ -212,14 +212,14 @@ namespace nkentseu {
 						State() noexcept = default;
 
 						// ---------------------------------------------------------
-						// MEMBRES DONNÉES (protégés par mMutex)
+						// MEMBRES DONNÉES (protégés par Mutex)
 						// ---------------------------------------------------------
 
-						mutable NkMutex mMutex;					///< Mutex pour protéger l'accès concurrent
-						mutable NkConditionVariable mCond;		///< Condition pour l'attente efficace
-						T mValue;								///< Valeur stockée (si T != void)
-						NkExceptionHandle mException = nullptr; ///< Handle d'exception (nullptr si succès)
-						nk_bool mReady = false;					///< Flag de complétion : true si satisfait
+						mutable NkMutex Mutex;				   ///< Mutex pour protéger l'accès concurrent
+						mutable NkConditionVariable Cond;	   ///< Condition pour l'attente efficace
+						T Value;							   ///< Valeur stockée (si T != void)
+						NkExceptionHandle Exception = nullptr; ///< Handle d'exception (nullptr si succès)
+						nk_bool Ready = false;				   ///< Flag de complétion : true si satisfait
 
 					private:
 						// Amis pour accès direct à l'état interne
@@ -324,7 +324,7 @@ namespace nkentseu {
 				 * @fn SetValue
 				 * @brief Définit la valeur du résultat (copie).
 				 * @param value Valeur à stocker (copiée dans l'état partagé).
-				 * @note Notifie atomiquement tous les threads en attente via mCond.
+				 * @note Notifie atomiquement tous les threads en attente via Cond.
 				 * @warning Ne doit être appelé qu'une seule fois (UB si appelé plusieurs fois).
 				 */
 				void SetValue(const T &value) noexcept;
@@ -363,7 +363,7 @@ namespace nkentseu {
 		//
 		// Différences vs NkFuture<T> :
 		//   - Pas de méthode Get() (pas de valeur à récupérer)
-		//   - L'état interne ne contient pas de membre mValue
+		//   - L'état interne ne contient pas de membre Value
 		//   - IsReady/Wait/WaitFor fonctionnent identiquement
 		//
 		// Cas d'usage typiques :
@@ -408,10 +408,10 @@ namespace nkentseu {
 					public:
 						State() noexcept = default;
 
-						mutable NkMutex mMutex;
-						mutable NkConditionVariable mCond;
-						NkExceptionHandle mException = nullptr;
-						nk_bool mReady = false;
+						mutable NkMutex Mutex;
+						mutable NkConditionVariable Cond;
+						NkExceptionHandle Exception = nullptr;
+						nk_bool Ready = false;
 
 					private:
 						friend class NkFuture<void>;
@@ -491,41 +491,41 @@ namespace nkentseu {
 		//
 		// Postconditions :
 		//   - Retourne const T& valide jusqu'à destruction du futur
-		//   - Thread-safe : lecture concurrente OK après mReady == true
+		//   - Thread-safe : lecture concurrente OK après Ready == true
 		// ---------------------------------------------------------------------
 		template <typename T> inline const T &NkFuture<T>::Get() const noexcept {
 			Wait();
-			return mState->mValue;
+			return mState->Value;
 		}
 
 		// ---------------------------------------------------------------------
 		// Méthode : IsReady
 		// ---------------------------------------------------------------------
-		// Requiert le mutex pour lire mReady de manière thread-safe.
+		// Requiert le mutex pour lire Ready de manière thread-safe.
 		// Retourne immédiatement sans bloquer.
 		// ---------------------------------------------------------------------
 		template <typename T> inline nk_bool NkFuture<T>::IsReady() const noexcept {
 			if (!mState) {
 				return false;
 			}
-			NkScopedLockMutex lock(mState->mMutex);
-			return mState->mReady;
+			NkScopedLockMutex lock(mState->Mutex);
+			return mState->Ready;
 		}
 
 		// ---------------------------------------------------------------------
 		// Méthode : Wait
 		// ---------------------------------------------------------------------
-		// Bloque via NkConditionVariable jusqu'à ce que mReady == true.
+		// Bloque via NkConditionVariable jusqu'à ce que Ready == true.
 		// Utilise WaitUntil avec prédicat pour gérer les spurious wakeups.
 		// ---------------------------------------------------------------------
 		template <typename T> inline void NkFuture<T>::Wait() const noexcept {
 			if (!mState) {
 				return;
 			}
-			NkScopedLockMutex lock(mState->mMutex);
-			mState->mCond.WaitUntil(lock, [this]() {
+			NkScopedLockMutex lock(mState->Mutex);
+			mState->Cond.WaitUntil(lock, [this]() {
 				// Prédicat d'attente : vrai dès que le résultat est posé.
-				return mState->mReady;
+				return mState->Ready;
 			});
 		}
 
@@ -533,17 +533,17 @@ namespace nkentseu {
 		// Méthode : WaitFor
 		// ---------------------------------------------------------------------
 		// Combine deadline absolue et prédicat pour un timeout robuste.
-		// Retourne false si le délai expire avant que mReady ne devienne true.
+		// Retourne false si le délai expire avant que Ready ne devienne true.
 		// ---------------------------------------------------------------------
 		template <typename T> inline nk_bool NkFuture<T>::WaitFor(nk_uint32 milliseconds) const noexcept {
 			if (!mState) {
 				return false;
 			}
 			const nk_uint64 deadline = NkConditionVariable::GetMonotonicTimeMs() + static_cast<nk_uint64>(milliseconds);
-			NkScopedLockMutex lock(mState->mMutex);
-			return mState->mCond.WaitUntil(lock, deadline, [this]() {
+			NkScopedLockMutex lock(mState->Mutex);
+			return mState->Cond.WaitUntil(lock, deadline, [this]() {
 				// Prédicat d'attente : vrai dès que le résultat est posé.
-				return mState->mReady;
+				return mState->Ready;
 			});
 		}
 
@@ -559,8 +559,8 @@ namespace nkentseu {
 			// (21/10/2026) L'ancien appel (dans memory::, « MakeShared » suivi de
 			// « Ptr ») n'existe pas : seul memory::NkMakeShared existe
 			// (NKMemory/NkSharedPtr.h).
-			// Initialisation des membres de State : mReady = false et
-			// mException = nullptr (initialiseurs de membres), mValue construit
+			// Initialisation des membres de State : Ready = false et
+			// Exception = nullptr (initialiseurs de membres), Value construit
 			// par défaut.
 		}
 
@@ -586,13 +586,13 @@ namespace nkentseu {
 			if (!mState) {
 				return;
 			}
-			NkScopedLockMutex lock(mState->mMutex);
-			if (mState->mReady) {
+			NkScopedLockMutex lock(mState->Mutex);
+			if (mState->Ready) {
 				return; // Déjà satisfait : ignorer pour éviter UB
 			}
-			mState->mValue = value;
-			mState->mReady = true;
-			mState->mCond.NotifyAll();
+			mState->Value = value;
+			mState->Ready = true;
+			mState->Cond.NotifyAll();
 		}
 
 		// ---------------------------------------------------------------------
@@ -605,13 +605,13 @@ namespace nkentseu {
 			if (!mState) {
 				return;
 			}
-			NkScopedLockMutex lock(mState->mMutex);
-			if (mState->mReady) {
+			NkScopedLockMutex lock(mState->Mutex);
+			if (mState->Ready) {
 				return;
 			}
-			mState->mValue = static_cast<T &&>(value);
-			mState->mReady = true;
-			mState->mCond.NotifyAll();
+			mState->Value = static_cast<T &&>(value);
+			mState->Ready = true;
+			mState->Cond.NotifyAll();
 		}
 
 		// ---------------------------------------------------------------------
@@ -624,13 +624,13 @@ namespace nkentseu {
 			if (!mState) {
 				return;
 			}
-			NkScopedLockMutex lock(mState->mMutex);
-			if (mState->mReady) {
+			NkScopedLockMutex lock(mState->Mutex);
+			if (mState->Ready) {
 				return;
 			}
-			mState->mException = ex;
-			mState->mReady = true;
-			mState->mCond.NotifyAll();
+			mState->Exception = ex;
+			mState->Ready = true;
+			mState->Cond.NotifyAll();
 		}
 
 		// =====================================================================
@@ -644,8 +644,8 @@ namespace nkentseu {
 			if (!mState) {
 				return false;
 			}
-			NkScopedLockMutex lock(mState->mMutex);
-			return mState->mReady;
+			NkScopedLockMutex lock(mState->Mutex);
+			return mState->Ready;
 		}
 
 		// ---------------------------------------------------------------------
@@ -655,10 +655,10 @@ namespace nkentseu {
 			if (!mState) {
 				return;
 			}
-			NkScopedLockMutex lock(mState->mMutex);
-			mState->mCond.WaitUntil(lock, [this]() {
+			NkScopedLockMutex lock(mState->Mutex);
+			mState->Cond.WaitUntil(lock, [this]() {
 				// Prédicat d'attente : vrai dès que le résultat est posé.
-				return mState->mReady;
+				return mState->Ready;
 			});
 		}
 
@@ -670,10 +670,10 @@ namespace nkentseu {
 				return false;
 			}
 			const nk_uint64 deadline = NkConditionVariable::GetMonotonicTimeMs() + static_cast<nk_uint64>(milliseconds);
-			NkScopedLockMutex lock(mState->mMutex);
-			return mState->mCond.WaitUntil(lock, deadline, [this]() {
+			NkScopedLockMutex lock(mState->Mutex);
+			return mState->Cond.WaitUntil(lock, deadline, [this]() {
 				// Prédicat d'attente : vrai dès que le résultat est posé.
-				return mState->mReady;
+				return mState->Ready;
 			});
 		}
 
@@ -694,25 +694,25 @@ namespace nkentseu {
 			if (!mState) {
 				return;
 			}
-			NkScopedLockMutex lock(mState->mMutex);
-			if (mState->mReady) {
+			NkScopedLockMutex lock(mState->Mutex);
+			if (mState->Ready) {
 				return;
 			}
-			mState->mReady = true;
-			mState->mCond.NotifyAll();
+			mState->Ready = true;
+			mState->Cond.NotifyAll();
 		}
 
 		inline void NkPromise<void>::SetException(NkExceptionHandle ex) noexcept {
 			if (!mState) {
 				return;
 			}
-			NkScopedLockMutex lock(mState->mMutex);
-			if (mState->mReady) {
+			NkScopedLockMutex lock(mState->Mutex);
+			if (mState->Ready) {
 				return;
 			}
-			mState->mException = ex;
-			mState->mReady = true;
-			mState->mCond.NotifyAll();
+			mState->Exception = ex;
+			mState->Ready = true;
+			mState->Cond.NotifyAll();
 		}
 
 	} // namespace threading

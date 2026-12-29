@@ -74,7 +74,7 @@ namespace nkentseu {
 		 * @note Fonction sans arguments ni valeur de retour, encapsulée dans NkFunction.
 		 * @note Supporte lambdas, std::function, pointeurs de fonction, functors.
 		 */
-		using Task = NkFunction<void()>;
+		using NkTask = NkFunction<void()>;
 
 		// -------------------------------------------------------------------------
 		// FORWARD DECLARATION
@@ -170,7 +170,7 @@ namespace nkentseu {
 				 * @note Si le pool est en shutdown, la tâche est ignorée silencieusement.
 				 * @note Garantie noexcept : les erreurs de soumission sont gérées en interne.
 				 */
-				void Enqueue(Task task) noexcept;
+				void Enqueue(NkTask task) noexcept;
 
 				/**
 				 * @fn EnqueuePriority
@@ -181,7 +181,7 @@ namespace nkentseu {
 				 * @note Implémentation actuelle : la priorité est ignorée (stub pour extension future).
 				 * @note Pour un ordonnancement prioritaire réel, utiliser une queue hiérarchique.
 				 */
-				void EnqueuePriority(Task task, nk_int32 priority = 0) noexcept;
+				void EnqueuePriority(NkTask task, nk_int32 priority = 0) noexcept;
 
 				/**
 				 * @fn EnqueueAffinity
@@ -193,7 +193,7 @@ namespace nkentseu {
 				 * @note Implémentation actuelle : l'affinité est ignorée (stub pour extension future).
 				 * @note Utile pour la localité de cache et la réduction des migrations inter-cores.
 				 */
-				void EnqueueAffinity(Task task, nk_uint32 cpuCore) noexcept;
+				void EnqueueAffinity(NkTask task, nk_uint32 cpuCore) noexcept;
 
 				/**
 				 * @fn ParallelFor

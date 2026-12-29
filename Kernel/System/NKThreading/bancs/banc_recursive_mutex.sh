@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 # =============================================================================
-# banc_mutex_recursif.sh — NkRecursiveMutex est-il VRAIMENT récursif sous Linux ? (09/12/2026, nkcode-173-diag)
-# Compile avec g++ le VRAI NkMutex.cpp et banc_mutex_recursif.cpp (critères m1 à m4 : voir le .cpp), puis lance le banc
+# banc_recursive_mutex.sh — NkRecursiveMutex est-il VRAIMENT récursif sous Linux ? (09/12/2026, nkcode-173-diag)
+# Compile avec g++ le VRAI NkMutex.cpp et banc_recursive_mutex.cpp (critères m1 à m4 : voir le .cpp), puis lance le banc
 # (20 s au plus). Sous Windows (Git Bash), le banc se relance lui-même dans WSL : le défaut n'existe que sur pthread.
-#   bash Kernel/System/NKThreading/bancs/banc_mutex_recursif.sh                    le NkMutex.cpp du dépôt
+#   bash Kernel/System/NKThreading/bancs/banc_recursive_mutex.sh                    le NkMutex.cpp du dépôt
 #   ... --source=<NkMutex.cpp>                                                       un autre (ex. : git show HEAD:...)
 #   ... --contre-essai   le NkMutex.cpp du dépôt MUTÉ (PTHREAD_MUTEX_RECURSIVE -> PTHREAD_MUTEX_NORMAL) : le banc DOIT rougir
 # Codes : 0 vert (ou contre-essai réussi), 1 rouge, 2 instrument cassé.
@@ -20,7 +20,7 @@ case "$(uname -s)" in
 			case "$a" in --source=*) args+=("--source=$(versWsl "${a#--source=}")") ;; *) args+=("$a") ;; esac
 		done
 		# sans conversion de chemins par Git Bash (elle ferait de /mnt/d/... un C:/Program Files/Git/mnt/d/...)
-		MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' exec wsl.exe -e bash "$(versWsl "$ICI/banc_mutex_recursif.sh")" "${args[@]}"
+		MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' exec wsl.exe -e bash "$(versWsl "$ICI/banc_recursive_mutex.sh")" "${args[@]}"
 		;;
 esac
 THR="$(cd "$ICI/.." && pwd)"                  # Kernel/System/NKThreading
@@ -45,7 +45,7 @@ if [ "$CONTRE" = 1 ]; then
 fi
 if ! g++ -std=c++17 -O1 -pthread -Wall -Wextra \
 	-I "$THR/src" -I "$KER/Foundation/NKCore/src" -I "$KER/Foundation/NKPlatform/src" \
-	"$ICI/banc_mutex_recursif.cpp" "$T/NkMutex.cpp" -o "$T/banc" > "$T/compil.log" 2>&1; then
+	"$ICI/banc_recursive_mutex.cpp" "$T/NkMutex.cpp" -o "$T/banc" > "$T/compil.log" 2>&1; then
 	echo "[banc-mutex] ECHEC D'INSTRUMENT : la compilation echoue"; tail -15 "$T/compil.log"; exit 2
 fi
 AVERT=$(grep -c "warning:" "$T/compil.log")

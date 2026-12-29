@@ -16,8 +16,8 @@
 #include "NKThreading/NkThreadPool.h"
 #include "NKCore/NkAtomic.h"
 
-#include <cstdio>
 #include "NKPlatform/NkFoundationLog.h"
+// <ctime> reste : timespec_get est l'horloge du banc (NKTime vient après NKThreading).
 #include <ctime>
 
 using namespace nkentseu;

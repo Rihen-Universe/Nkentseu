@@ -478,7 +478,7 @@ namespace nkentseu {
 	 * @brief Alias global pour Task (compatibilité legacy).
 	 * @deprecated Utiliser nkentseu::threading::Task directement.
 	 */
-	using Task = threading::Task;
+	using NkTask = threading::NkTask;
 
 	/**
 	 * @typedef NkFuture

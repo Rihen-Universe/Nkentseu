@@ -235,19 +235,19 @@ namespace nkentseu {
 				nk_uint64 mId = detail::NkThreadLocalNextId();
 
 				/** @brief Maillon d'une valeur d'un fil pour une instance. */
-				struct Maillon {
+				struct Node {
 						nk_uint64 id;
 						T value;
-						Maillon *next;
+						Node *next;
 				};
 
 				/** @brief Valeurs d'un fil, pour toutes les instances de ce T ; libérées à la fin du fil. */
-				struct Registre {
-						Maillon *head = nullptr;
+				struct Registry {
+						Node *head = nullptr;
 
-						~Registre() {
+						~Registry() {
 							while (head) {
-								Maillon *next = head->next;
+								Node *next = head->next;
 								delete head;
 								head = next;
 							}
@@ -343,16 +343,16 @@ namespace nkentseu {
 			// Une valeur par instance ET par fil : le registre du fil (un par type T) range un maillon par instance.
 			// Avant le 25/12/2026, « thread_local T value » ici donnait UNE valeur par type, partagée par toutes les
 			// instances de NkThreadLocal<T>. Une instance détruite laisse son maillon jusqu'à la fin du fil.
-			thread_local Registre registre;
-			for (Maillon *m = registre.head; m != nullptr; m = m->next) {
+			thread_local Registry registry;
+			for (Node *m = registry.head; m != nullptr; m = m->next) {
 				if (m->id == mId) {
 					return m->value;
 				}
 			}
-			Maillon *neuf = mHasInitialValue ? new Maillon{mId, mInitialValue, registre.head}
-											 : new Maillon{mId, T{}, registre.head};
-			registre.head = neuf;
-			return neuf->value;
+			Node *created =
+				mHasInitialValue ? new Node{mId, mInitialValue, registry.head} : new Node{mId, T{}, registry.head};
+			registry.head = created;
+			return created->value;
 		}
 
 		// ---------------------------------------------------------------------

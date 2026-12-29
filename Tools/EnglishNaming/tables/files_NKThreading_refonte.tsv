@@ -1,0 +1,6 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKThreading : noms de fichiers (refonte, 29/12/2026), appliquée par nk_rename_files.py --table.
+NKThreading	Kernel/System/NKThreading/src/NKThreading/NkCrochetAttente.h	Kernel/System/NKThreading/src/NKThreading/NkWaitHook.h			le crochet appelé pendant une attente (NkWaitHook)
+NKThreading	Kernel/System/NKThreading/bancs/banc_mutex_recursif.cpp	Kernel/System/NKThreading/bancs/banc_recursive_mutex.cpp			nom français
+NKThreading	Kernel/System/NKThreading/bancs/banc_mutex_recursif.sh	Kernel/System/NKThreading/bancs/banc_recursive_mutex.sh			nom français, script du banc ci-dessus

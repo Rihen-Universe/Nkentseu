@@ -26,24 +26,24 @@ TEST_CASE(NKThreadingThreadLocal, TwoInstancesTwoThreads) {
 	NkThreadLocal<int> b(7);
 	a.Set(1);
 
-	int vuA = -1;
-	int vuB = -1;
-	int apresA = -1;
-	int apresB = -1;
-	NkThread fil([&](void *) {
-		vuA = a.Get(); // valeur initiale : le fil ne voit pas le 1 du fil principal
-		vuB = b.Get();
+	int seenA = -1;
+	int seenB = -1;
+	int afterA = -1;
+	int afterB = -1;
+	NkThread worker([&](void *) {
+		seenA = a.Get(); // valeur initiale : le fil ne voit pas le 1 du fil principal
+		seenB = b.Get();
 		a.Set(10);
 		b.Set(20);
-		apresA = a.Get();
-		apresB = b.Get();
+		afterA = a.Get();
+		afterB = b.Get();
 	});
-	fil.Join();
+	worker.Join();
 
-	ASSERT_EQUAL(5, vuA);
-	ASSERT_EQUAL(7, vuB);
-	ASSERT_EQUAL(10, apresA);
-	ASSERT_EQUAL(20, apresB);
+	ASSERT_EQUAL(5, seenA);
+	ASSERT_EQUAL(7, seenB);
+	ASSERT_EQUAL(10, afterA);
+	ASSERT_EQUAL(20, afterB);
 	// le fil principal n'a pas été touché par le fil secondaire, ni a par b
 	ASSERT_EQUAL(1, a.Get());
 	ASSERT_EQUAL(7, b.Get());
@@ -52,9 +52,9 @@ TEST_CASE(NKThreadingThreadLocal, TwoInstancesTwoThreads) {
 TEST_CASE(NKThreadingThreadLocal, CopyHasItsOwnIdentity) {
 	NkThreadLocal<int> a(5);
 	a.Set(1);
-	NkThreadLocal<int> copie(a); // copie la valeur initiale, pas les valeurs des fils
-	ASSERT_EQUAL(5, copie.Get());
-	copie.Set(99);
+	NkThreadLocal<int> copied(a); // copie la valeur initiale, pas les valeurs des fils
+	ASSERT_EQUAL(5, copied.Get());
+	copied.Set(99);
 	ASSERT_EQUAL(1, a.Get());
-	ASSERT_EQUAL(99, copie.Get());
+	ASSERT_EQUAL(99, copied.Get());
 }

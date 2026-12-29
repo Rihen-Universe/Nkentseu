@@ -59,10 +59,8 @@
 #endif
 #include <windows.h>
 #else
-#include <stdint.h>
 #include <pthread.h>
 #include <sched.h>
-#include <string.h>
 #if defined(NKENTSEU_PLATFORM_LINUX)
 #include <sys/syscall.h>
 #include <sys/types.h>

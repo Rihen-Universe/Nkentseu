@@ -1,0 +1,40 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKThreading : refonte, phase 1 (les noms), 29/12/2026. Table privée, appliquée par nk_rename.py --table.
+NKThreading	local	NKThreadingThreadLocalCopyHasItsOwnIdentityTestCase::Run()::copie	copied	Kernel/System/NKThreading/tests/test_thread_local.cpp	
+NKThreading	local	NKThreadingThreadLocalTwoInstancesTwoThreadsTestCase::Run()::apresA	afterA	Kernel/System/NKThreading/tests/test_thread_local.cpp	
+NKThreading	local	NKThreadingThreadLocalTwoInstancesTwoThreadsTestCase::Run()::apresB	afterB	Kernel/System/NKThreading/tests/test_thread_local.cpp	
+NKThreading	local	NKThreadingThreadLocalTwoInstancesTwoThreadsTestCase::Run()::fil	worker	Kernel/System/NKThreading/tests/test_thread_local.cpp	
+NKThreading	local	NKThreadingThreadLocalTwoInstancesTwoThreadsTestCase::Run()::vuA	seenA	Kernel/System/NKThreading/tests/test_thread_local.cpp	
+NKThreading	local	NKThreadingThreadLocalTwoInstancesTwoThreadsTestCase::Run()::vuB	seenB	Kernel/System/NKThreading/tests/test_thread_local.cpp	
+NKThreading	typedef	nkentseu::Task	NkTask		
+NKThreading	typedef	nkentseu::threading::NkCrochetAttente	NkWaitHook		
+NKThreading	parameter	nkentseu::threading::NkSetWaitHook()::crochet	hook	Kernel/System/NKThreading/src/NKThreading/NkCrochetAttente.h	
+NKThreading	typedef	nkentseu::threading::NkThread::SetName()::SetThreadDescriptionFn	NkSetThreadDescriptionFn		
+# GARDÉ (arbitrage § 11.16, champ public d’agrégat) : nkentseu::threading::NkThread::ThreadStartData::Function	threadFunction		
+NKThreading	local	nkentseu::threading::NkThreadLocal::Get()::neuf	created	Kernel/System/NKThreading/src/NKThreading/NkThreadLocal.h	
+NKThreading	local	nkentseu::threading::NkThreadLocal::Get()::registre	registry	Kernel/System/NKThreading/src/NKThreading/NkThreadLocal.h	
+NKThreading	struct	nkentseu::threading::NkThreadLocal::Maillon	Node		
+NKThreading	struct	nkentseu::threading::NkThreadLocal::Registre	Registry		
+NKThreading	local	nkentseu::threading::NkThreadPoolImpl::Join()::crochet	hook	Kernel/System/NKThreading/src/NKThreading/NkThreadPool.cpp	
+NKThreading	typedef	nkentseu::threading::Task	NkTask		
+# Hors base de compilation ou blocs POSIX (non vus par le compilateur de Windows) : jetons, portée = le fichier
+NKThreading	token	gEtape	gStep	Kernel/System/NKThreading/bancs/banc_mutex_recursif.cpp	
+NKThreading	token	Dormir	SleepMs	Kernel/System/NKThreading/bancs/banc_mutex_recursif.cpp	
+NKThreading	token	Premier	FirstThread	Kernel/System/NKThreading/bancs/banc_mutex_recursif.cpp	
+NKThreading	token	pris	taken	Kernel/System/NKThreading/bancs/banc_mutex_recursif.cpp	
+NKThreading	token	Dire	Report	Kernel/System/NKThreading/bancs/banc_mutex_recursif.cpp	
+NKThreading	token	attributs	attributes	Kernel/System/NKThreading/src/NKThreading/NkThread.cpp	
+NKThreading	token	attributsOk	attributesOk	Kernel/System/NKThreading/src/NKThreading/NkThread.cpp	
+# § 5.7 (29/12, visibilité -> préfixe m), ajouté depuis members_NKThreading_refonte.tsv
+NKThreading	field	nkentseu::threading::NkFuture::State::mMutex	Mutex		
+NKThreading	field	nkentseu::threading::NkFuture::State::mCond	Cond		
+NKThreading	field	nkentseu::threading::NkFuture::State::mValue	Value		
+NKThreading	field	nkentseu::threading::NkFuture::State::mException	Exception		
+NKThreading	field	nkentseu::threading::NkFuture::State::mReady	Ready		
+# § 5.7 : les usages mState->mX de NkFuture.h sont dépendants du gabarit (libclang ne les résout pas) : jetons limités au fichier
+NKThreading	token	mMutex	Mutex	Kernel/System/NKThreading/src/NKThreading/NkFuture.h	champ public de NkFuture::State (§ 5.7)
+NKThreading	token	mCond	Cond	Kernel/System/NKThreading/src/NKThreading/NkFuture.h	champ public de NkFuture::State (§ 5.7)
+NKThreading	token	mValue	Value	Kernel/System/NKThreading/src/NKThreading/NkFuture.h	champ public de NkFuture::State (§ 5.7)
+NKThreading	token	mException	Exception	Kernel/System/NKThreading/src/NKThreading/NkFuture.h	champ public de NkFuture::State (§ 5.7)
+NKThreading	token	mReady	Ready	Kernel/System/NKThreading/src/NKThreading/NkFuture.h	champ public de NkFuture::State (§ 5.7)

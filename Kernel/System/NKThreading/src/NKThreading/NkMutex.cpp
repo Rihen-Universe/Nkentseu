@@ -209,7 +209,7 @@ namespace nkentseu {
 			// (NkFontAtlas::Build puis le rasteriseur) a fige NKCode 1.7.3 sous Linux a « Fenetre et rendu… » : le fil
 			// principal attendait un verrou qu'il tenait (lu dans le processus fige : __owner = lui, __kind = NORMAL).
 			// PTHREAD_MUTEX_RECURSIVE est POSIX (XSI, toutes nos cibles hors Windows) : on le nomme directement. Banc :
-			// bancs/banc_mutex_recursif.sh.
+			// bancs/banc_recursive_mutex.sh.
 			constexpr int recursiveType = PTHREAD_MUTEX_RECURSIVE;
 
 			if (pthread_mutexattr_settype(&attr, recursiveType) != 0) {

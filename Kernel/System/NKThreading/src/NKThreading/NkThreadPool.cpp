@@ -36,7 +36,7 @@
 #include "NKCore/NkTraits.h"
 #include "NKPlatform/NkCPUFeatures.h"
 #include "NKThreading/NkConditionVariable.h"
-#include "NKThreading/NkCrochetAttente.h" // (25/12/2026) le geste pendant l'attente de Join (chargement Android)
+#include "NKThreading/NkWaitHook.h" // (25/12/2026) le geste pendant l'attente de Join (chargement Android)
 #include "NKThreading/NkThread.h"
 #include "NKContainers/Sequential/NkVector.h"
 
@@ -81,7 +81,7 @@ namespace nkentseu {
 				// API PUBLIQUE (appelée via forwarding depuis NkThreadPool)
 				// -------------------------------------------------------------
 
-				void Enqueue(Task task);
+				void Enqueue(NkTask task);
 				void Join();
 				void Shutdown();
 				[[nodiscard]] nk_uint32 GetNumWorkers() const;
@@ -101,7 +101,7 @@ namespace nkentseu {
 
 				/// @brief Execute une tache immediatement sur le thread appelant.
 				/// @note Mode degrade uniquement (aucun worker demarre).
-				void RunInline(Task &task);
+				void RunInline(NkTask &task);
 
 				// -------------------------------------------------------------
 				// MEMBRES PRIVÉS (état interne du pool)
@@ -110,7 +110,7 @@ namespace nkentseu {
 				nk_uint32 mNumWorkers;				///< Nombre de threads workers configurés
 				nk_uint32 mLiveWorkers;				///< Workers réellement démarrés (0 = mode inline)
 				NkVector<NkThread> mWorkers;		///< Collection des threads workers actifs
-				NkQueue<Task> mQueue;				///< Queue FIFO des tâches en attente
+				NkQueue<NkTask> mQueue;				///< Queue FIFO des tâches en attente
 				nk_bool mShutdown;					///< Flag d'arrêt gracieux
 				nk_uint64 mTasksCompleted;			///< Compteur cumulatif de tâches exécutées
 				nk_uint32 mActiveWorkers;			///< Nombre de workers actuellement occupés
@@ -181,7 +181,7 @@ namespace nkentseu {
 		// est executee HORS mutex : elle peut legitimement en soumettre
 		// d'autres, qui seront elles aussi executees inline.
 		// -----------------------------------------------------------------
-		void NkThreadPoolImpl::RunInline(Task &task) {
+		void NkThreadPoolImpl::RunInline(NkTask &task) {
 			if (task) {
 				task();
 			}
@@ -222,7 +222,7 @@ namespace nkentseu {
 		//   - Fast path : mutex acquis rapidement, push O(1) dans queue
 		//   - Slow path : si queue pleine (rare), allocation dynamique de la queue
 		// -----------------------------------------------------------------
-		void NkThreadPoolImpl::Enqueue(Task task) {
+		void NkThreadPoolImpl::Enqueue(NkTask task) {
 			if (!task) {
 				return;
 			}
@@ -273,7 +273,7 @@ namespace nkentseu {
 			// execute inline, cette boucle sort donc immediatement.
 			if (mLiveWorkers == 0u) {
 				for (;;) {
-					Task task;
+					NkTask task;
 					{
 						NkScopedLockMutex lock(mMutex);
 						if (mQueue.Empty()) {
@@ -286,11 +286,11 @@ namespace nkentseu {
 				}
 			}
 
-			// (25/12/2026) Un crochet d'attente posé (NkCrochetAttente.h : le chargement d'une application Android) :
+			// (25/12/2026) Un crochet d'attente posé (NkWaitHook.h : le chargement d'une application Android) :
 			// on attend par tranches de 25 ms et on l'appelle entre deux tranches, verrou rendu. Sans crochet :
 			// l'attente d'avant, telle quelle.
-			const NkCrochetAttente crochet = NkGetWaitHook();
-			if (crochet != nullptr) {
+			const NkWaitHook hook = NkGetWaitHook();
+			if (hook != nullptr) {
 				for (;;) {
 					{
 						NkScopedLockMutex lock(mMutex);
@@ -302,7 +302,7 @@ namespace nkentseu {
 							return;
 						}
 					}
-					crochet();
+					hook();
 				}
 			}
 
@@ -444,7 +444,7 @@ namespace nkentseu {
 		// -----------------------------------------------------------------
 		void NkThreadPoolImpl::WorkerLoop(void *) {
 			for (;;) {
-				Task task;
+				NkTask task;
 
 				// Section critique : accès protégé à la queue et aux flags
 				{
@@ -512,18 +512,18 @@ namespace nkentseu {
 		// -----------------------------------------------------------------
 		// Méthodes publiques : forwarding vers mImpl
 		// -----------------------------------------------------------------
-		void NkThreadPool::Enqueue(Task task) noexcept {
+		void NkThreadPool::Enqueue(NkTask task) noexcept {
 			mImpl->Enqueue(traits::NkMove(task));
 		}
 
-		void NkThreadPool::EnqueuePriority(Task task, nk_int32 priority) noexcept {
+		void NkThreadPool::EnqueuePriority(NkTask task, nk_int32 priority) noexcept {
 			// Stub pour extension future : actuellement ignore la priorité
 			// Pour un support réel, étendre NkThreadPoolImpl avec priority queue
 			Enqueue(traits::NkMove(task));
 			(void)priority; // Supprimer warning unused parameter
 		}
 
-		void NkThreadPool::EnqueueAffinity(Task task, nk_uint32 cpuCore) noexcept {
+		void NkThreadPool::EnqueueAffinity(NkTask task, nk_uint32 cpuCore) noexcept {
 			// Stub pour extension future : actuellement ignore l'affinité
 			// Pour un support réel, étendre NkThreadPoolImpl avec routing par core
 			Enqueue(traits::NkMove(task));

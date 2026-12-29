@@ -26,7 +26,7 @@
 //     SetValue(const void &), ce qui ne compile pas ; l'exemple de l'en-tete
 //     appelle pourtant promise.SetValue() ;
 //   - le « #endif » de la garde d'inclusion fermait AVANT les implementations ;
-//   - mReady et mException n'avaient pas de valeur initiale ecrite.
+//   - mReady et Exception n'avaient pas de valeur initiale ecrite.
 //
 // PRE-ENREGISTREMENT :
 //   (f1) futur vide : IsReady() faux, WaitFor(1) faux, sans bloquer

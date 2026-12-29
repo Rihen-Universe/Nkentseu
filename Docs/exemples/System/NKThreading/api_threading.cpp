@@ -59,7 +59,7 @@ namespace nkentseu {
 				}
 
 				// Soumission d'une tâche
-				void Submit(Task tache) {
+				void Submit(NkTask tache) {
 					mPool.Enqueue([this, tache]() mutable {
 						OnThreadStart();
 						tache();

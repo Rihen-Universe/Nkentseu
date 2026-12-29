@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// NkCrochetAttente.h
+// NkWaitHook.h
 // =============================================================================
 // Description :
 //   Crochet appelé par NkThreadPool::Join pendant que le fil appelant attend.
@@ -28,7 +28,7 @@
 namespace nkentseu {
 	namespace threading {
 		/// Le geste appelé pendant l'attente du pool (sur le fil qui attend).
-		using NkCrochetAttente = void (*)();
+		using NkWaitHook = void (*)();
 
 		/// L'état partagé : l'adresse du crochet, 0 sans crochet (une seule instance dans le binaire).
 		inline NkAtomic<nk_uintptr> &NkWaitHookState() noexcept {
@@ -37,12 +37,12 @@ namespace nkentseu {
 		}
 
 		/// Pose (ou retire, avec nullptr) le crochet ; lu par chaque Join.
-		inline void NkSetWaitHook(NkCrochetAttente crochet) noexcept {
-			NkWaitHookState().Store(reinterpret_cast<nk_uintptr>(crochet));
+		inline void NkSetWaitHook(NkWaitHook hook) noexcept {
+			NkWaitHookState().Store(reinterpret_cast<nk_uintptr>(hook));
 		}
 
-		inline NkCrochetAttente NkGetWaitHook() noexcept {
-			return reinterpret_cast<NkCrochetAttente>(NkWaitHookState().Load());
+		inline NkWaitHook NkGetWaitHook() noexcept {
+			return reinterpret_cast<NkWaitHook>(NkWaitHookState().Load());
 		}
 	} // namespace threading
 } // namespace nkentseu

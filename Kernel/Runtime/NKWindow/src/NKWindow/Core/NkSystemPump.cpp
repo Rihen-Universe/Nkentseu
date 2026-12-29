@@ -1,14 +1,16 @@
 // =============================================================================
 // NKWindow/Core/NkSystemPump.cpp
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // (25/12/2026) La pompe des événements pendant un long chargement et le rappel de l'image de chargement : voir
 // NkSystemPump.h. Android seulement ; ailleurs, les trois fonctions ne font rien.
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKWindow/Core/NkSystemPump.h"
 
 #if defined(NKENTSEU_PLATFORM_ANDROID)
-#include "NKThreading/NkCrochetAttente.h"
+#include "NKThreading/NkWaitHook.h"
 #include "NKTime/NkChrono.h"
 #include <android/log.h>
 #include <sys/system_properties.h>
@@ -51,12 +53,13 @@ namespace nkentseu {
 				uint64 livresDernierePompe = 0;
 				uint32 touchersRemis0 = 0; // les touchers remis à NKWindow (donc au jeu)
 				uint32 touchersRemisDernierePompe = 0;
-				uint32 trousNotes = 0; // les trous de plus d'une seconde écrits au journal (40 au plus)
+				uint32 trousNotes = 0;			  // les trous de plus d'une seconde écrits au journal (40 au plus)
 				float64 imageLaPlusLenteMs = 0.0; // (26/12/2026) pompe + rappel de l'image de chargement, le plus long
 				uint32 trous2s = 0;
 				uint32 trous4s = 0;
 				int32 mutation = -1; // -1 pas encore lue, 0 aucune, 1 sanspompe, 2 sansreprise, 3 pompedirecte
 		};
+
 		// Lu et écrit par le seul fil de la fenêtre (chaque entrée le vérifie d'abord).
 		NkPumpState &Etat() noexcept {
 			static NkPumpState etat;
@@ -221,11 +224,12 @@ namespace nkentseu {
 			e.pireAvant = e.pompes == 0 ? "debut du chargement" : Nom(e.dernierLieu);
 			e.pireApres = "fin du chargement";
 		}
-		__android_log_print(ANDROID_LOG_INFO, "NkChargement",
-							"fin du chargement : %.0f ms, %u pompes, %u images de chargement (la plus lente %.0f ms), plus "
-							"long trou %.0f ms (de '%s' a '%s'), trous de plus de 2 s : %u, de plus de 4 s : %u",
-							t - e.debutMs, (unsigned)e.pompes, (unsigned)e.images, e.imageLaPlusLenteMs, e.pireTrouMs,
-							Nom(e.pireAvant), Nom(e.pireApres), (unsigned)e.trous2s, (unsigned)e.trous4s);
+		__android_log_print(
+			ANDROID_LOG_INFO, "NkChargement",
+			"fin du chargement : %.0f ms, %u pompes, %u images de chargement (la plus lente %.0f ms), plus "
+			"long trou %.0f ms (de '%s' a '%s'), trous de plus de 2 s : %u, de plus de 4 s : %u",
+			t - e.debutMs, (unsigned)e.pompes, (unsigned)e.images, e.imageLaPlusLenteMs, e.pireTrouMs, Nom(e.pireAvant),
+			Nom(e.pireApres), (unsigned)e.trous2s, (unsigned)e.trous4s);
 		// ce que la pompe a gardé loin du jeu, et ce qui lui est arrivé quand même entre la première image et la
 		// dernière pompe du chargement (la boucle n'a pas encore tourné : tout événement compté là a touché le jeu en
 		// chantier)
@@ -234,14 +238,13 @@ namespace nkentseu {
 		NkAndroidBilanAttente(&touchers, &touches, &commandes, &livres, &touchersRemis);
 		// « touchers remis au jeu avant sa boucle » : la preuve qu'un toucher du chargement n'a pas agi avant la fin ;
 		// « autres evenements » : ce que d'autres codes mettent en file pendant le chargement (pas la pompe)
-		__android_log_print(ANDROID_LOG_INFO, "NkChargement",
-							"pendant le chargement : %u touchers consommes, %u touches rendues au systeme, %u commandes "
-							"notees ; touchers remis au jeu avant sa boucle : %u ; evenements remis au jeu avant la "
-							"boucle : %u",
-							(unsigned)(touchers - e.touchers0), (unsigned)(touches - e.touches0),
-							(unsigned)(commandes - e.commandes0),
-							(unsigned)(e.touchersRemisDernierePompe - e.touchersRemis0),
-							(unsigned)(e.livresDernierePompe - e.livres0));
+		__android_log_print(
+			ANDROID_LOG_INFO, "NkChargement",
+			"pendant le chargement : %u touchers consommes, %u touches rendues au systeme, %u commandes "
+			"notees ; touchers remis au jeu avant sa boucle : %u ; evenements remis au jeu avant la "
+			"boucle : %u",
+			(unsigned)(touchers - e.touchers0), (unsigned)(touches - e.touches0), (unsigned)(commandes - e.commandes0),
+			(unsigned)(e.touchersRemisDernierePompe - e.touchersRemis0), (unsigned)(e.livresDernierePompe - e.livres0));
 		e.callback = nullptr;
 		e.utilisateur = nullptr;
 	}
@@ -252,8 +255,10 @@ namespace nkentseu {
 #else
 	void NkPumpSystemEvents(const char * /*lieu*/) noexcept {
 	}
+
 	void NkSetLoadingFrameCallback(NkLoadingFrameCallback /*rappel*/, void * /*utilisateur*/) noexcept {
 	}
+
 	bool NkChargementEnCours() noexcept {
 		return false;
 	}
