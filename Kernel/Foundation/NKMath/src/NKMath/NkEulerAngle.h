@@ -1,29 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkEulerAngle.h
-// =============================================================================
-// Description :
-//   Définition de la structure NkEulerAngle représentant un triplet d'angles
-//   Euler (pitch/yaw/roll) pour les orientations 3D dans l'espace.
-//
-// Convention de rotation appliquée :
-//   1. Yaw   (axe Y) : rotation horizontale (lacet)
-//   2. Pitch (axe X) : rotation verticale (tangage)
-//   3. Roll  (axe Z) : rotation autour de l'axe de vision (roulis)
-//
-// Chaque composante angulaire utilise le type NkAngle qui gère automatiquement
-// le wrapping dans l'intervalle (-180°, 180°].
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkEulerAngle.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Angles d'Euler (lacet, tangage, roulis) et leurs opérations.
+ * @details Définition de la structure NkEulerAngle représentant un triplet d'angles
+ *            Euler (pitch/yaw/roll) pour les orientations 3D dans l'espace.
+ *
+ *          Convention de rotation appliquée :
+ *            1. Yaw   (axe Y) : rotation horizontale (lacet)
+ *            2. Pitch (axe X) : rotation verticale (tangage)
+ *            3. Roll  (axe Z) : rotation autour de l'axe de vision (roulis)
+ *
+ *          Chaque composante angulaire utilise le type NkAngle qui gère automatiquement
+ *          le wrapping dans l'intervalle (-180°, 180°].
  * @ingroup NKMath
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -76,15 +66,20 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Constructeurs
 				// -----------------------------------------------------------------
-				// Constructeur par défaut : initialise les angles à zéro (noexcept)
+				/** @brief Constructeur par défaut : les trois angles sont nuls. */
 				constexpr NkEulerAngle() noexcept = default;
 
-				// Constructeur paramétré : initialise avec des valeurs explicites
+				/**
+				 * @brief Construit depuis les trois angles.
+				 * @param pitch Tangage (axe X).
+				 * @param yaw Lacet (axe Y).
+				 * @param roll Roulis (axe Z).
+				 */
 				NkEulerAngle(const NkAngle &pitch, const NkAngle &yaw, const NkAngle &roll) noexcept
 					: pitch(pitch), yaw(yaw), roll(roll) {
 				}
 
-				// Constructeur de copie : généré par défaut (optimisé par le compilateur)
+				/** @brief Constructeur de copie (généré par le compilateur). */
 				NkEulerAngle(const NkEulerAngle &) noexcept = default;
 
 				/**

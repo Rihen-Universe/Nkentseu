@@ -1,87 +1,72 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkColor.h
-// =============================================================================
-// Description :
-//   Classes NkColor (RGBA 8 bits) et NkColorF (RGBA flottant) et leurs conversions.
-//
-// Date     : 2026-04-26
-// Version  : 2.2.0
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkColor.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Couleurs 8 bits (NkColor) et flottantes (NkColorF), structure HSV et conversions d'espaces colorimétriques.
+ * @details Classes NkColor (RGBA 8 bits) et NkColorF (RGBA flottant) et leurs conversions.
+ *
+ *          Version  : 2.2.0
+ *
+ *          Classes NkColor (RGBA 8-bit) et NkColorF (RGBA float [0,1])
+ *                       avec conversions bidirectionnelles, helpers HSV, et gestion
+ *                       colorimétrique étendue (HSL/HSV/LAB/LCH/XYZ/OKLab/OKLch/CMYK/Hex)
+ *
+ *          RÉSUMÉ:
+ *            Représentation de couleurs en deux formats :
+ *            - NkColor : RGBA compact sur 32 bits (uint8 par composante, [0,255])
+ *            - NkColorF : RGBA flottant sur 128 bits (float32 par composante, [0,1])
+ *            Conversions bidirectionnelles automatiques, interpolation, HSV, et bibliothèque
+ *            étendue de couleurs nommées prédéfinies.
+ *
+ *          [FUSION 2026-07-25] NkColorF absorbe désormais la gestion colorimétrique
+ *          complète qui existait en DOUBLON dans Engine/Noge/src/Noge/Color/
+ *          NkColorManager.h (une seconde classe `nkentseu::NkColor`, supprimée) :
+ *            - sRGB <-> Linéaire (FromSRGB/ToSRGB, FromLinearRGB/ToLinearRGB,
+ *              SRGBToLinear/LinearToSRGB -- transfert standard IEC 61966-2-1)
+ *            - HSL (FromHSL/ToHSL) et HSV en variante [0,1] (FromHSV/ToHSV, en plus de
+ *              FromHSVf/ToHSVf préexistants qui utilisent la structure NkHSV [0,360]/[0,100])
+ *            - CIE XYZ (FromXYZ/ToXYZ, D65) et CIE L*a*b* / L*C*h° (FromLAB/ToLAB,
+ *              FromLCH/ToLCH)
+ *            - OKLab / OKLCh, Björn Ottosson (FromOKLab/ToOKLab, FromOKLch/ToOKLch)
+ *            - CMYK naïf sans profil ICC (FromCMYK/ToCMYK) et hexadécimal (FromHex/
+ *              ToHexString) et 8-bit explicite (FromU8/ToU8)
+ *            - Ajustements : WithHue/WithSaturation/WithLightness/WithValue/Brighten/
+ *              Saturate/Desaturate/Complement/Invert (Darken/Lighten préexistants)
+ *            - Métriques perceptuelles : Luminance (WCAG), DeltaE (CIE76), DeltaE2000
+ *              (CIEDE2000), ContrastRatio/IsAccessible/BestContrast (WCAG 2.x)
+ *            - Interpolation : Lerp (statique, en plus de l'instance préexistante),
+ *              LerpLAB, LerpOKLab, Mix
+ *            - Modes de fusion : Multiply, Screen, Overlay, HardLight, SoftLight
+ *            Toutes ces méthodes sont RÉELLEMENT implémentées (contrairement à l'ancienne
+ *            classe Noge dont seuls FromSRGB/SRGBToLinear/LinearToSRGB avaient un corps).
+ *            Choisi sur NkColorF (flottant) plutôt que NkColor (8-bit) : NkColorF est déjà
+ *            le type "calcul" du binôme, et la classe Noge fusionnée stockait elle-même en
+ *            float -- voir le commentaire détaillé en tête de la section correspondante
+ *            dans `struct NkColorF` plus bas pour le raisonnement complet.
+ *
+ *          CARACTÉRISTIQUES:
+ *            - NkColor : stockage compact (4 bytes), idéal pour rendu, UI, stockage
+ *            - NkColorF : précision flottante, idéal pour calculs, shaders, interpolations,
+ *              ET point d'entrée unique pour la gestion colorimétrique avancée (design)
+ *            - Conversions implicites/explicites entre NkColor et NkColorF
+ *            - Opérations HSV disponibles sur les deux types (via conversion si besoin)
+ *            - Interpolation linéaire (Lerp) native sur les deux types
+ *            - Couleurs nommées : constantes statiques accessibles via NkColor::Red, etc.
+ *            - Lookup par nom : FromName() avec recherche linéaire optimisée
+ *            - Fonctions critiques inline avec NKENTSEU_MATH_API_FORCE_INLINE
+ *            - Fonctions non-inline exportées avec NKENTSEU_MATH_API
+ *
+ *          DÉPENDANCES:
+ *            - NKCore/NkTypes.h          : Types fondamentaux (uint8, uint32, float32)
+ *            - NKMath/NkMathApi.h        : Macros d'export NKENTSEU_MATH_API
+ *            - NKMath/NkFunctions.h      : Fonctions mathématiques NkClamp, NkMin, NkMax,
+ *                                          NkSqrt, NkCbrt, NkPow, NkSin, NkCos, NkAtan2,
+ *                                          NkExp, NkRadiansFromDegrees, NkDegreesFromRadians
+ *            - NKCore/NkString.h         : Chaîne de caractères pour ToString()/ToHexString()
+ *            - NKMath/NkVec.h            : Vecteurs NkVector3f/NkVector4f pour conversions
+ *            - NKCore/NkRandom.h         : Générateur aléatoire pour RandomRGB/RandomRGBA
  * @ingroup NKMath
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-
-// -----------------------------------------------------------------------------
-// FICHIER: NKMath\NkColor.h
-// DESCRIPTION: Classes NkColor (RGBA 8-bit) et NkColorF (RGBA float [0,1])
-//              avec conversions bidirectionnelles, helpers HSV, et gestion
-//              colorimétrique étendue (HSL/HSV/LAB/LCH/XYZ/OKLab/OKLch/CMYK/Hex)
-// -----------------------------------------------------------------------------
-//
-// RÉSUMÉ:
-//   Représentation de couleurs en deux formats :
-//   - NkColor : RGBA compact sur 32 bits (uint8 par composante, [0,255])
-//   - NkColorF : RGBA flottant sur 128 bits (float32 par composante, [0,1])
-//   Conversions bidirectionnelles automatiques, interpolation, HSV, et bibliothèque
-//   étendue de couleurs nommées prédéfinies.
-//
-// [FUSION 2026-07-25] NkColorF absorbe désormais la gestion colorimétrique
-// complète qui existait en DOUBLON dans Engine/Noge/src/Noge/Color/
-// NkColorManager.h (une seconde classe `nkentseu::NkColor`, supprimée) :
-//   - sRGB <-> Linéaire (FromSRGB/ToSRGB, FromLinearRGB/ToLinearRGB,
-//     SRGBToLinear/LinearToSRGB -- transfert standard IEC 61966-2-1)
-//   - HSL (FromHSL/ToHSL) et HSV en variante [0,1] (FromHSV/ToHSV, en plus de
-//     FromHSVf/ToHSVf préexistants qui utilisent la structure NkHSV [0,360]/[0,100])
-//   - CIE XYZ (FromXYZ/ToXYZ, D65) et CIE L*a*b* / L*C*h° (FromLAB/ToLAB,
-//     FromLCH/ToLCH)
-//   - OKLab / OKLCh, Björn Ottosson (FromOKLab/ToOKLab, FromOKLch/ToOKLch)
-//   - CMYK naïf sans profil ICC (FromCMYK/ToCMYK) et hexadécimal (FromHex/
-//     ToHexString) et 8-bit explicite (FromU8/ToU8)
-//   - Ajustements : WithHue/WithSaturation/WithLightness/WithValue/Brighten/
-//     Saturate/Desaturate/Complement/Invert (Darken/Lighten préexistants)
-//   - Métriques perceptuelles : Luminance (WCAG), DeltaE (CIE76), DeltaE2000
-//     (CIEDE2000), ContrastRatio/IsAccessible/BestContrast (WCAG 2.x)
-//   - Interpolation : Lerp (statique, en plus de l'instance préexistante),
-//     LerpLAB, LerpOKLab, Mix
-//   - Modes de fusion : Multiply, Screen, Overlay, HardLight, SoftLight
-//   Toutes ces méthodes sont RÉELLEMENT implémentées (contrairement à l'ancienne
-//   classe Noge dont seuls FromSRGB/SRGBToLinear/LinearToSRGB avaient un corps).
-//   Choisi sur NkColorF (flottant) plutôt que NkColor (8-bit) : NkColorF est déjà
-//   le type "calcul" du binôme, et la classe Noge fusionnée stockait elle-même en
-//   float -- voir le commentaire détaillé en tête de la section correspondante
-//   dans `struct NkColorF` plus bas pour le raisonnement complet.
-//
-// CARACTÉRISTIQUES:
-//   - NkColor : stockage compact (4 bytes), idéal pour rendu, UI, stockage
-//   - NkColorF : précision flottante, idéal pour calculs, shaders, interpolations,
-//     ET point d'entrée unique pour la gestion colorimétrique avancée (design)
-//   - Conversions implicites/explicites entre NkColor et NkColorF
-//   - Opérations HSV disponibles sur les deux types (via conversion si besoin)
-//   - Interpolation linéaire (Lerp) native sur les deux types
-//   - Couleurs nommées : constantes statiques accessibles via NkColor::Red, etc.
-//   - Lookup par nom : FromName() avec recherche linéaire optimisée
-//   - Fonctions critiques inline avec NKENTSEU_MATH_API_FORCE_INLINE
-//   - Fonctions non-inline exportées avec NKENTSEU_MATH_API
-//
-// DÉPENDANCES:
-//   - NKCore/NkTypes.h          : Types fondamentaux (uint8, uint32, float32)
-//   - NKMath/NkMathApi.h        : Macros d'export NKENTSEU_MATH_API
-//   - NKMath/NkFunctions.h      : Fonctions mathématiques NkClamp, NkMin, NkMax,
-//                                 NkSqrt, NkCbrt, NkPow, NkSin, NkCos, NkAtan2,
-//                                 NkExp, NkRadiansFromDegrees, NkDegreesFromRadians
-//   - NKCore/NkString.h         : Chaîne de caractères pour ToString()/ToHexString()
-//   - NKMath/NkVec.h            : Vecteurs NkVector3f/NkVector4f pour conversions
-//   - NKCore/NkRandom.h         : Générateur aléatoire pour RandomRGB/RandomRGBA
-//
-// -----------------------------------------------------------------------------
 
 #pragma once
 
@@ -2340,11 +2325,6 @@ namespace nkentseu {
  *    - Valider la précision des conversions HSV↔RGB sur les deux types
  *    - Profiler les conversions dans les chemins critiques pour optimisation
  */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
 // Création : 2026-04-26
 // Dernière modification : 2026-04-26 (v2.1 : ajout NkColorF + conversions bidirectionnelles)
 // ============================================================

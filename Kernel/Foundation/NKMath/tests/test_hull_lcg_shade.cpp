@@ -1,30 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_hull_lcg_shade.cpp
-// =============================================================================
-// Description :
-//   Le banc de NkColor::Shade, NkLcg32 et NkConvexHull2D.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// =============================================================================
-// test_hull_lcg_shade.cpp
-//
-// Banc de NkColor::Shade, NkLcg32 et NkConvexHull2D.
-//
-// PRE-ENREGISTREMENT :
-//   (s1) Shade(0.5) divise le RGB par 2 (arrondi), garde l'alpha ; Shade(2) borne a 255 ; Shade(0) = noir
-//   (l1) deux NkLcg32 de meme graine donnent la meme suite ; Seed() rejoue ; graines
-//        differentes divergent ; NextFloat32 reste dans [0, 1[ sur 10000 tirages
-//   (l2) valeur exacte : graine 1 -> premier tirage 1015568748 (1664525 * 1 + 1013904223)
-//   (h1) carre avec points interieurs ET points sur les cotes : 4 sommets, anti-horaire
-//   (h2) points tous alignes : 2 extremites ; 1 point : 1 ; doublons ignores
-// Contre-epreuve : dans NkConvexHull2D remplacer `<= 0.0f` par `< 0.0f` -> (h1)
-// rouge (les points sur les cotes restent) ; dans NkLcg32 changer 1664525u -> (l2) rouge.
-// =============================================================================
+/**
+ * @file test_hull_lcg_shade.cpp
+ * @brief Le banc de NkColor::Shade, NkLcg32 et NkConvexHull2D.
+ * @details Banc de NkColor::Shade, NkLcg32 et NkConvexHull2D.
+ *
+ *          PRE-ENREGISTREMENT :
+ *            (s1) Shade(0.5) divise le RGB par 2 (arrondi), garde l'alpha ; Shade(2) borne a 255 ; Shade(0) = noir
+ *            (l1) deux NkLcg32 de meme graine donnent la meme suite ; Seed() rejoue ; graines
+ *                 differentes divergent ; NextFloat32 reste dans [0, 1[ sur 10000 tirages
+ *            (l2) valeur exacte : graine 1 -> premier tirage 1015568748 (1664525 * 1 + 1013904223)
+ *            (h1) carre avec points interieurs ET points sur les cotes : 4 sommets, anti-horaire
+ *            (h2) points tous alignes : 2 extremites ; 1 point : 1 ; doublons ignores
+ *          Contre-epreuve : dans NkConvexHull2D remplacer `<= 0.0f` par `< 0.0f` -> (h1)
+ *          rouge (les points sur les cotes restent) ; dans NkLcg32 changer 1664525u -> (l2) rouge.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

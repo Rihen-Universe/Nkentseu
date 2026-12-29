@@ -1,41 +1,28 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkMathFormat.h
-// =============================================================================
-// Description :
-//   Spécialisations de NkFormatter<T> pour tous les types NkMath.
-//
-// UTILISATION :
-//   #include "NKMath/NkMathFormat.h"
-//   // Ensuite NkFormat("{0}", someVec3) fonctionne automatiquement.
-//
-// MODES D'AFFICHAGE pour NkVec4T (via le caractère de type dans la spec) :
-//   {0}   → (x, y, z, w)       affichage normal  (4 composantes)
-//   {0:v} → vec3(x, y, z)      mode vecteur/direction (ignore w)
-//   {0:p} → pos(x, y, z)       mode position (ignore w)
-//   {0:c} → rgba(r, g, b, a)   mode couleur/RGBA
-//   {0:n} → norm(x, y, z)      mode direction normalisée (ignore w)
-//
-// MODES D'AFFICHAGE pour NkAngleT :
-//   {0}   → valeur en degrés
-//   {0:d} → "valeur_deg"
-//   {0:r} → "valeur_rad"
-//
-// NOTE: Ce fichier utilise des spécialisations de NkFormatter<T> (point
-// d'extension principal) plutôt que NkToString pour éviter les problèmes
-// de recherche ADL en deux phases avec les types dans nkentseu::math.
-//
-// Date     : 2026
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkMathFormat.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Spécialisations de NkFormatter pour tous les types de NKMath.
+ * @details UTILISATION :
+ *            #include "NKMath/NkMathFormat.h"
+ *            // Ensuite NkFormat("{0}", someVec3) fonctionne automatiquement.
+ *
+ *          MODES D'AFFICHAGE pour NkVec4T (via le caractère de type dans la spec) :
+ *            {0}   → (x, y, z, w)       affichage normal  (4 composantes)
+ *            {0:v} → vec3(x, y, z)      mode vecteur/direction (ignore w)
+ *            {0:p} → pos(x, y, z)       mode position (ignore w)
+ *            {0:c} → rgba(r, g, b, a)   mode couleur/RGBA
+ *            {0:n} → norm(x, y, z)      mode direction normalisée (ignore w)
+ *
+ *          MODES D'AFFICHAGE pour NkAngleT :
+ *            {0}   → valeur en degrés
+ *            {0:d} → "valeur_deg"
+ *            {0:r} → "valeur_rad"
+ *
+ *          NOTE: Ce fichier utilise des spécialisations de NkFormatter<T> (point
+ *          d'extension principal) plutôt que NkToString pour éviter les problèmes
+ *          de recherche ADL en deux phases avec les types dans nkentseu::math.
  * @ingroup NKMath
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -59,6 +46,8 @@ namespace nkentseu {
 	// NkVec2T<T>  →  (x, y)
 	// =====================================================================
 	template <typename T> struct NkFormatter<math::NkVec2T<T>> {
+			/** @brief Met le vecteur en texte « (x, y) ». @param val Vecteur. @param props Options. @return Le texte.
+			 */
 			static NkString Convert(const math::NkVec2T<T> &val, const NkFormatProps &props) {
 				return props.ApplyWidth(NkStringView(NkFormat("({0}, {1})", val.x, val.y)), false);
 			}
@@ -68,6 +57,8 @@ namespace nkentseu {
 	// NkVec3T<T>  →  (x, y, z)
 	// =====================================================================
 	template <typename T> struct NkFormatter<math::NkVec3T<T>> {
+			/** @brief Met le vecteur en texte « (x, y, z) ». @param val Vecteur. @param props Options. @return Le
+			 * texte. */
 			static NkString Convert(const math::NkVec3T<T> &val, const NkFormatProps &props) {
 				return props.ApplyWidth(NkStringView(NkFormat("({0}, {1}, {2})", val.x, val.y, val.z)), false);
 			}
@@ -83,6 +74,12 @@ namespace nkentseu {
 	//   'n'            : norm(x, y, z)   — direction normalisée, ignore w
 	// =====================================================================
 	template <typename T> struct NkFormatter<math::NkVec4T<T>> {
+			/**
+			 * @brief Met le vecteur en texte, sous la forme choisie par `props.type` (v, p, c, n ou défaut).
+			 * @param val Vecteur.
+			 * @param props Options de mise en forme.
+			 * @return Le texte.
+			 */
 			static NkString Convert(const math::NkVec4T<T> &val, const NkFormatProps &props) {
 				NkString result;
 				switch (props.type) {
@@ -113,6 +110,7 @@ namespace nkentseu {
 	// NkFormat("{0}", *this) ce qui provoquerait une récursion infinie.
 	// =====================================================================
 	template <> struct NkFormatter<math::NkAngleT<float32>> {
+			/** @brief Met l'angle en texte : degrés (défaut, 'd') ou radians ('r'). @return Le texte. */
 			static NkString Convert(const math::NkAngleT<float32> &val, const NkFormatProps &props) {
 				NkString result;
 				if (props.type == 'd') {
@@ -130,6 +128,7 @@ namespace nkentseu {
 	// NkAngleT<float64>  (même logique que float32)
 	// =====================================================================
 	template <> struct NkFormatter<math::NkAngleT<float64>> {
+			/** @brief Met l'angle en texte : degrés (défaut, 'd') ou radians ('r'). @return Le texte. */
 			static NkString Convert(const math::NkAngleT<float64> &val, const NkFormatProps &props) {
 				NkString result;
 				if (props.type == 'd') {
@@ -147,6 +146,7 @@ namespace nkentseu {
 	// NkEulerAngle  →  euler(pitch, yaw, roll)  en degrés
 	// =====================================================================
 	template <> struct NkFormatter<math::NkEulerAngle> {
+			/** @brief Met les angles d'Euler en texte, par leur ToString(). @return Le texte. */
 			static NkString Convert(const math::NkEulerAngle &val, const NkFormatProps &props) {
 				return props.ApplyWidth(NkStringView(val.ToString()), false);
 			}
@@ -156,6 +156,7 @@ namespace nkentseu {
 	// NkRangeT<T>  →  [min, max]
 	// =====================================================================
 	template <typename T> struct NkFormatter<math::NkRangeT<T>> {
+			/** @brief Met l'intervalle en texte, par son ToString(). @return Le texte. */
 			static NkString Convert(const math::NkRangeT<T> &val, const NkFormatProps &props) {
 				return props.ApplyWidth(NkStringView(val.ToString()), false);
 			}
@@ -165,6 +166,7 @@ namespace nkentseu {
 	// NkMat2T<T>  →  multi-ligne column-major
 	// =====================================================================
 	template <typename T> struct NkFormatter<math::NkMat2T<T>> {
+			/** @brief Met la matrice 2x2 en texte, par son ToString(). @return Le texte. */
 			static NkString Convert(const math::NkMat2T<T> &val, const NkFormatProps &props) {
 				return props.ApplyWidth(NkStringView(val.ToString()), false);
 			}
@@ -174,6 +176,7 @@ namespace nkentseu {
 	// NkMat3T<T>  →  multi-ligne column-major
 	// =====================================================================
 	template <typename T> struct NkFormatter<math::NkMat3T<T>> {
+			/** @brief Met la matrice 3x3 en texte, par son ToString(). @return Le texte. */
 			static NkString Convert(const math::NkMat3T<T> &val, const NkFormatProps &props) {
 				return props.ApplyWidth(NkStringView(val.ToString()), false);
 			}
@@ -183,6 +186,7 @@ namespace nkentseu {
 	// NkMat4T<T>  →  multi-ligne column-major
 	// =====================================================================
 	template <typename T> struct NkFormatter<math::NkMat4T<T>> {
+			/** @brief Met la matrice 4x4 en texte, par son ToString(). @return Le texte. */
 			static NkString Convert(const math::NkMat4T<T> &val, const NkFormatProps &props) {
 				return props.ApplyWidth(NkStringView(val.ToString()), false);
 			}
@@ -192,6 +196,7 @@ namespace nkentseu {
 	// NkQuatT<T>  →  [x, y, z; w]
 	// =====================================================================
 	template <typename T> struct NkFormatter<math::NkQuatT<T>> {
+			/** @brief Met le quaternion en texte, par son ToString(). @return Le texte. */
 			static NkString Convert(const math::NkQuatT<T> &val, const NkFormatProps &props) {
 				return props.ApplyWidth(NkStringView(val.ToString()), false);
 			}
@@ -201,6 +206,7 @@ namespace nkentseu {
 	// NkRectangle  →  format défini dans NkRectangle.cpp
 	// =====================================================================
 	template <> struct NkFormatter<math::NkRectangle> {
+			/** @brief Met le rectangle en texte, par son ToString(). @return Le texte. */
 			static NkString Convert(const math::NkRectangle &val, const NkFormatProps &props) {
 				return props.ApplyWidth(NkStringView(val.ToString()), false);
 			}
@@ -210,6 +216,7 @@ namespace nkentseu {
 	// NkRectT<T>  →  NkRectT[pos(x, y); size(w, h)]
 	// =====================================================================
 	template <typename T> struct NkFormatter<math::NkRectT<T>> {
+			/** @brief Met le rectangle générique en texte, par son ToString(). @return Le texte. */
 			static NkString Convert(const math::NkRectT<T> &val, const NkFormatProps &props) {
 				return props.ApplyWidth(NkStringView(val.ToString()), false);
 			}
@@ -219,6 +226,7 @@ namespace nkentseu {
 	// NkSegment  →  format défini dans NkSegment.cpp
 	// =====================================================================
 	template <> struct NkFormatter<math::NkSegment> {
+			/** @brief Met le segment en texte, par son ToString(). @return Le texte. */
 			static NkString Convert(const math::NkSegment &val, const NkFormatProps &props) {
 				return props.ApplyWidth(NkStringView(val.ToString()), false);
 			}
@@ -232,6 +240,7 @@ namespace nkentseu {
 	//   'h'           : #RRGGBBAA  (hexadécimal)
 	// =====================================================================
 	template <> struct NkFormatter<math::NkColor> {
+			/** @brief Met la couleur 8 bits en texte : ToString(), ou #RRGGBBAA avec 'h'. @return Le texte. */
 			static NkString Convert(const math::NkColor &val, const NkFormatProps &props) {
 				if (props.type == 'h') {
 					NkString result = NkFormat("#{0:02X}{1:02X}{2:02X}{3:02X}", static_cast<unsigned>(val.r),
@@ -251,6 +260,7 @@ namespace nkentseu {
 	//   'h'           : #RRGGBBAA  (hexadécimal, conversion float→8bit)
 	// =====================================================================
 	template <> struct NkFormatter<math::NkColorF> {
+			/** @brief Met la couleur flottante en texte : ToString(), ou #RRGGBBAA avec 'h'. @return Le texte. */
 			static NkString Convert(const math::NkColorF &val, const NkFormatProps &props) {
 				if (props.type == 'h') {
 					auto clamp01 = [](float32 v) -> unsigned {

@@ -1,16 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkSegment.cpp
-// =============================================================================
-// Description :
-//   Implémentation des méthodes de la classe NkSegment.
-//   Contient les définitions des fonctions géométriques non-inline
-//   pour séparer l'interface (header) de l'implémentation (source).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkSegment.cpp
+ * @brief Implémentation des méthodes de la classe NkSegment.
+ *        Contient les définitions des fonctions géométriques non-inline
+ *        pour séparer l'interface (header) de l'implémentation (source).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // =====================================================================
 // Inclusion de l'en-tête précompilé (requis en premier)

@@ -1,14 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_special_functions.cpp
-// =============================================================================
-// Description :
-//   Le banc de NkErf et NkErfc : valeurs connues, comparaison à une référence et vitesse, avec contre-épreuve.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file test_special_functions.cpp
+ * @brief Le banc de NkErf et NkErfc : valeurs connues, comparaison à une référence et vitesse, avec contre-épreuve.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -----------------------------------------------------------------------------
 // (19/10/2026) Le banc de NkErf et NkErfc (NKMath/NkSpecialFunctions.h) : des valeurs connues, la

@@ -1,16 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkVec.cpp
-// =============================================================================
-// Description :
-//   Implémentation des fonctions non-template liées aux vecteurs.
-//   Ce fichier reste minimal car la majorité du code est template et inline
-//   dans le header pour permettre l'instanciation à la compilation.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkVec.cpp
+ * @brief Implémentation des fonctions non-template liées aux vecteurs.
+ *        Ce fichier reste minimal car la majorité du code est template et inline
+ *        dans le header pour permettre l'instanciation à la compilation.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKMath/NkVec.h"
 

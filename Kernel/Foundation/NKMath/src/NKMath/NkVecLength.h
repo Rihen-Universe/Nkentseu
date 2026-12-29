@@ -1,15 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkVecLength.h
-// =============================================================================
-// Description :
-//   La longueur dans le type du vecteur, le seuil de normalisation et les déclarations anticipées.
-//   Morceau de NkVec.h : inclure NkVec.h.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkVecLength.h
+ * @brief La longueur dans le type du vecteur, le seuil de normalisation et les déclarations anticipées.
+ *        Morceau de NkVec.h : inclure NkVec.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 

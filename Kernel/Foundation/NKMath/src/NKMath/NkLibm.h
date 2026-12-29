@@ -1,50 +1,32 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkLibm.h
-// =============================================================================
-// Description :
-//   Les fonctions mathématiques de base, écrites pour Nkentseu, sans la bibliothèque mathématique standard.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// =============================================================================
-// NKMath/NkLibm.h
-// Les fonctions mathématiques de base, écrites pour Nkentseu, sans <math.h>.
-//
-// Rodolf (22/10/2026) : « penses-tu que tu pourras aussi faire de même pour la
-// bibliothèque mathématique, avec sin, cos, etc. ? » (après NkSortie, qui
-// remplace fputs et printf).
-//
-// Trois familles, trois façons de faire aussi bien que la libm :
-//  1. EXACTES, par manipulation des bits ou par une instruction du processeur :
-//     Fabs, Copysign, Trunc, Floor, Ceil, Round, Sqrt. Résultat identique à la
-//     libm, au bit près.
-//  2. sin, cos, tan : réduction de l'angle modulo pi/2, puis un polynôme sur
-//     [-pi/4, pi/4]. Les noyaux et la réduction moyenne suivent fdlibm (Sun,
-//     1993) par musl ; leur avis de licence est recopié dans NkLibm.cpp. Pour
-//     les très grands angles (au-delà de 2^20 * pi/2), réduction EXACTE de
-//     Payne et Hanek, écrite ici avec des entiers de 128 bits, sur 1 472 bits de
-//     2/pi CALCULÉS en entiers exacts (formule de Machin), pas recopiés.
-//  3. exp et log : réduction par ln 2, puis l'approximation de fdlibm.
-//
-// Les versions float32 passent par le calcul float64 : précision au moins égale
-// à celle de sinf, expf... de la libm.
-//
-// Le banc contre la libm (écart en ULP, valeurs spéciales, temps) :
-// NKMath/bancs/banc_libm.cpp.
-//
-// DATE : 2026-10-22
-// LICENCE : Proprietary - All Rights Reserved (see LICENSE) ; les parties issues
-//           de fdlibm gardent leur avis (voir NkLibm.cpp)
-// =============================================================================
 /**
  * @file NkLibm.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Fonctions mathématiques de base (sin, cos, sqrt...) écrites pour Nkentseu, sans <math.h>.
+ * @details Rodolf (22/10/2026) : « penses-tu que tu pourras aussi faire de même pour la
+ *          bibliothèque mathématique, avec sin, cos, etc. ? » (après NkSortie, qui
+ *          remplace fputs et printf).
+ *
+ *          Trois familles, trois façons de faire aussi bien que la libm :
+ *           1. EXACTES, par manipulation des bits ou par une instruction du processeur :
+ *              Fabs, Copysign, Trunc, Floor, Ceil, Round, Sqrt. Résultat identique à la
+ *              libm, au bit près.
+ *           2. sin, cos, tan : réduction de l'angle modulo pi/2, puis un polynôme sur
+ *              [-pi/4, pi/4]. Les noyaux et la réduction moyenne suivent fdlibm (Sun,
+ *              1993) par musl ; leur avis de licence est recopié dans NkLibm.cpp. Pour
+ *              les très grands angles (au-delà de 2^20 * pi/2), réduction EXACTE de
+ *              Payne et Hanek, écrite ici avec des entiers de 128 bits, sur 1 472 bits de
+ *              2/pi CALCULÉS en entiers exacts (formule de Machin), pas recopiés.
+ *           3. exp et log : réduction par ln 2, puis l'approximation de fdlibm.
+ *
+ *          Les versions float32 passent par le calcul float64 : précision au moins égale
+ *          à celle de sinf, expf... de la libm.
+ *
+ *          Le banc contre la libm (écart en ULP, valeurs spéciales, temps) :
+ *          NKMath/bancs/banc_libm.cpp.
+ *
+ *                    de fdlibm gardent leur avis (voir NkLibm.cpp)
  * @ingroup NKMath
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -61,17 +43,28 @@ namespace nkentseu {
 			// ── 1. Exactes, EN LIGNE ici : comme les fonctions intégrées du
 			// compilateur (fabs, sqrt), elles ne coûtent pas d'appel. ───────
 			namespace detail {
+				/** @brief Les 64 bits d'un flottant double, lisibles comme un entier. */
 				union NkWord {
-						float64 f;
-						uint64 u;
+						float64 f; ///< La valeur flottante.
+						uint64 u;  ///< Ses bits.
 				};
 
+				/**
+				 * @brief Lit les bits d'un flottant double.
+				 * @param x Valeur.
+				 * @return Ses 64 bits.
+				 */
 				inline uint64 Bits(float64 x) noexcept {
 					NkWord m;
 					m.f = x;
 					return m.u;
 				}
 
+				/**
+				 * @brief Reconstruit un flottant double depuis ses bits.
+				 * @param u Les 64 bits.
+				 * @return La valeur flottante.
+				 */
 				inline float64 DeBits(uint64 u) noexcept {
 					NkWord m;
 					m.u = u;

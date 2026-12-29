@@ -1,32 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkRange.h
-// =============================================================================
-// Description :
-//   Définition de la structure template NkRangeT<T> représentant un intervalle
-//   fermé [min, max] pour des valeurs génériques sans allocation dynamique.
-//
-// Fonctionnalités principales :
-//   - Gestion automatique de l'ordre min/max lors de la construction
-//   - Opérations géométriques : intersection, union, découpage
-//   - Requêtes : containment, overlap, clamping, longueur, centre
-//   - Mutations : translation (Shift), expansion (Expand)
-//
-// Conception :
-//   - Zéro allocation heap : compatible temps-réel et systèmes embarqués
-//   - Méthodes inline pour performances optimales
-//   - Split() utilise des out-parameters pour éviter std::vector
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkRange.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Intervalle [min, max] générique : tests d'appartenance, bornage et opérations.
+ * @details Définition de la structure template NkRangeT<T> représentant un intervalle
+ *            fermé [min, max] pour des valeurs génériques sans allocation dynamique.
+ *
+ *          Fonctionnalités principales :
+ *            - Gestion automatique de l'ordre min/max lors de la construction
+ *            - Opérations géométriques : intersection, union, découpage
+ *            - Requêtes : containment, overlap, clamping, longueur, centre
+ *            - Mutations : translation (Shift), expansion (Expand)
+ *
+ *          Conception :
+ *            - Zéro allocation heap : compatible temps-réel et systèmes embarqués
+ *            - Méthodes inline pour performances optimales
+ *            - Split() utilise des out-parameters pour éviter std::vector
  * @ingroup NKMath
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -79,18 +69,21 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sous-section : Constructeurs
 				// -----------------------------------------------------------------
-				// Constructeur par défaut : initialise à l'intervalle nul [0, 0]
+				/** @brief Constructeur par défaut : l'intervalle nul [0, 0]. */
 				constexpr NkRangeT() noexcept : mMin(T(0)), mMax(T(0)) {
 				}
 
-				// Constructeur paramétré : crée [a, b] en triant automatiquement
-				// Garantit que mMin <= mMax quel que soit l'ordre des arguments
+				/**
+				 * @brief Construit l'intervalle entre deux bornes, données dans n'importe quel ordre.
+				 * @param lowerBound Une borne.
+				 * @param upperBound L'autre borne.
+				 */
 				constexpr NkRangeT(T lowerBound, T upperBound) noexcept
 					: mMin(lowerBound <= upperBound ? lowerBound : upperBound),
 					  mMax(lowerBound <= upperBound ? upperBound : lowerBound) {
 				}
 
-				// Constructeur de copie : généré par défaut (optimisation compilateur)
+				/** @brief Constructeur de copie (généré par le compilateur). */
 				NkRangeT(const NkRangeT &) noexcept = default;
 
 				/**

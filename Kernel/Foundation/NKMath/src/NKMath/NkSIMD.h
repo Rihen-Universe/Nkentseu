@@ -1,51 +1,39 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkSIMD.h
-// =============================================================================
-// Description :
-//   Fonctions mathématiques optimisées SIMD (SSE4.2/AVX2/NEON).
-//
-// Date     : 2026-03-05
-// Version  : 1.0.0
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-//
-// RÉSUMÉ:
-//   Implémentations vectorisées de fonctions mathématiques courantes pour
-//   l'accélération matérielle sur architectures x86_64 (SSE4.2/AVX2) et ARM
-//   (NEON). Permet un traitement parallèle de 4 ou 8 flottants simultanément.
-//
-// CARACTÉRISTIQUES:
-//   - Détection automatique des extensions SIMD via NKPlatform
-//   - Types vectoriels unifiés : NkSimdVec4f (4 floats), NkSimdVec8f (8 floats)
-//   - Fonctions inline critiques avec NKENTSEU_MATH_API_FORCE_INLINE
-//   - Fonctions batch exportées avec NKENTSEU_MATH_API pour linkage DLL/static
-//   - Fallback software transparent quand SIMD indisponible
-//   - Algorithmes optimisés : Newton-Raphson pour sqrt, Chebyshev pour exp/sin/cos
-//   - Documentation de précision (ULP) et de performance (cycles/élément)
-//
-// DÉPENDANCES:
-//   - NKCore/NkTypes.h          : Types fondamentaux (nk_float32, etc.)
-//   - NKPlatform/NkPlatform.h   : Détection plateforme et macros de build
-//   - NKMath/NkMathApi.h        : Macros d'export NKENTSEU_MATH_API
-//   - <smmintrin.h>/<immintrin.h> : Intrinsics SSE4.2/AVX2 (x86_64)
-//   - <arm_neon.h>              : Intrinsics NEON (ARMv7/ARMv8)
-//
-// CONFIGURATION:
-//   - NK_ENABLE_SSE42 : Activer le support SSE4.2 (x86_64)
-//   - NK_ENABLE_AVX2  : Activer le support AVX2 (x86_64, nécessite AVX2 CPU)
-//   - NK_ENABLE_NEON  : Activer le support NEON (ARM)
-//   - NK_SIMD_FALLBACK : Forcer le fallback software même si SIMD disponible (debug)
-//
-// -----------------------------------------------------------------------------
-
 /**
  * @file NkSIMD.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Vecteurs SIMD (SSE4.2, AVX2, NEON) et traitements par lots, avec repli scalaire.
+ * @details Fonctions mathématiques optimisées SIMD (SSE4.2/AVX2/NEON).
+ *
+ *          Version  : 1.0.0
+ *
+ *          RÉSUMÉ:
+ *            Implémentations vectorisées de fonctions mathématiques courantes pour
+ *            l'accélération matérielle sur architectures x86_64 (SSE4.2/AVX2) et ARM
+ *            (NEON). Permet un traitement parallèle de 4 ou 8 flottants simultanément.
+ *
+ *          CARACTÉRISTIQUES:
+ *            - Détection automatique des extensions SIMD via NKPlatform
+ *            - Types vectoriels unifiés : NkSimdVec4f (4 floats), NkSimdVec8f (8 floats)
+ *            - Fonctions inline critiques avec NKENTSEU_MATH_API_FORCE_INLINE
+ *            - Fonctions batch exportées avec NKENTSEU_MATH_API pour linkage DLL/static
+ *            - Fallback software transparent quand SIMD indisponible
+ *            - Algorithmes optimisés : Newton-Raphson pour sqrt, Chebyshev pour exp/sin/cos
+ *            - Documentation de précision (ULP) et de performance (cycles/élément)
+ *
+ *          DÉPENDANCES:
+ *            - NKCore/NkTypes.h          : Types fondamentaux (nk_float32, etc.)
+ *            - NKPlatform/NkPlatform.h   : Détection plateforme et macros de build
+ *            - NKMath/NkMathApi.h        : Macros d'export NKENTSEU_MATH_API
+ *            - <smmintrin.h>/<immintrin.h> : Intrinsics SSE4.2/AVX2 (x86_64)
+ *            - <arm_neon.h>              : Intrinsics NEON (ARMv7/ARMv8)
+ *
+ *          CONFIGURATION:
+ *            - NK_ENABLE_SSE42 : Activer le support SSE4.2 (x86_64)
+ *            - NK_ENABLE_AVX2  : Activer le support AVX2 (x86_64, nécessite AVX2 CPU)
+ *            - NK_ENABLE_NEON  : Activer le support NEON (ARM)
+ *            - NK_SIMD_FALLBACK : Forcer le fallback software même si SIMD disponible (debug)
  * @ingroup NKMath
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -143,7 +131,7 @@ namespace nkentseu {
 #else
 			/** @brief Fallback : struct de 4 flottants quand SIMD indisponible */
 			struct NkSimdVec4f {
-					nk_float32 data[4];
+					nk_float32 data[4]; ///< Les 4 composantes.
 
 					/**
 					 * @brief Accès à la composante d'indice `i`, sans contrôle de borne.
@@ -171,7 +159,7 @@ namespace nkentseu {
 #else
 			/** @brief Fallback : struct de 8 flottants quand AVX2/SIMD indisponible */
 			struct NkSimdVec8f {
-					nk_float32 data[8];
+					nk_float32 data[8]; ///< Les 8 composantes.
 
 					/**
 					 * @brief Accès à la composante d'indice `i`, sans contrôle de borne.
@@ -421,9 +409,9 @@ namespace nkentseu {
 				NkSimdVec8f r4 = _mm256_mul_ps(r2, r2);
 
 				NkSimdVec8f p = _mm256_add_ps(_mm256_add_ps(_mm256_add_ps(_mm256_add_ps(_mm256_set1_ps(1.0f), r),
-																			_mm256_mul_ps(r2, _mm256_set1_ps(0.5f))),
-															  _mm256_mul_ps(r3, _mm256_set1_ps(0.16666667f))),
-												_mm256_mul_ps(r4, _mm256_set1_ps(0.04166667f)));
+																		  _mm256_mul_ps(r2, _mm256_set1_ps(0.5f))),
+															_mm256_mul_ps(r3, _mm256_set1_ps(0.16666667f))),
+											  _mm256_mul_ps(r4, _mm256_set1_ps(0.04166667f)));
 
 				// Placeholder : application de 2^n via manipulation d'exposant
 				return p;
@@ -1062,11 +1050,6 @@ namespace nkentseu {
  *   - Supporter les opérations sur structures (SoA vs AoS) via templates ou macros
  *   - Ajouter des benchmarks automatisés dans la suite de tests du framework
  */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
 // Création : 2026-03-05
 // Dernière modification : 2026-04-26 (restructuration complète + macros NKENTSEU_MATH_API)
 // ============================================================

@@ -1,19 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkRectangle.cpp
-// =============================================================================
-// Description :
-//   Implémentation des méthodes de la classe NkRectangle.
-//   Contient les définitions des fonctions géométriques non-inline
-//   pour séparer l'interface (header) de l'implémentation (source).
-//
-// Note : La classe template NkRectT<T> reste entièrement dans le header
-//        car ses méthodes doivent être visibles pour l'instanciation.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkRectangle.cpp
+ * @brief Implémentation des méthodes de la classe NkRectangle.
+ *        Contient les définitions des fonctions géométriques non-inline
+ *        pour séparer l'interface (header) de l'implémentation (source).
+ * @details Note : La classe template NkRectT<T> reste entièrement dans le header
+ *          car ses méthodes doivent être visibles pour l'instanciation.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // =====================================================================
 // Inclusion de l'en-tête précompilé (requis en premier)

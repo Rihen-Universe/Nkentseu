@@ -1,15 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkVec2.h
-// =============================================================================
-// Description :
-//   Le vecteur 2D générique NkVec2T<T>.
-//   Morceau de NkVec.h : inclure NkVec.h.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkVec2.h
+ * @brief Le vecteur 2D générique NkVec2T<T>.
+ *        Morceau de NkVec.h : inclure NkVec.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -45,53 +40,63 @@ namespace nkentseu {
 						 * @brief Coordonnées cartésiennes (x, y).
 						 */
 						struct {
-								T x, y;
+								T x, y; ///< Abscisse et ordonnée.
 						}; // Coordonnées cartésiennes
 
 						/**
 						 * @brief Coordonnées de texture (u, v).
 						 */
 						struct {
-								T u, v;
+								T u, v; ///< Coordonnées de texture.
 						}; // Coordonnées de texture
 
 						/**
 						 * @brief Dimensions rectangulaires (width, height).
 						 */
 						struct {
-								T width, height;
+								T width, height; ///< Largeur et hauteur.
 						}; // Dimensions rectangulaires
 
 						/**
 						 * @brief Composantes de couleur (r, g).
 						 */
 						struct {
-								T r, g;
+								T r, g; ///< Rouge et vert.
 						}; // Composantes couleur (RG)
 
-						T data[2]; // Accès tableau brut
+						T data[2]; ///< Accès par tableau.
 				};
 
 				// -----------------------------------------------------------------
 				// Section : Constructeurs
 				// -----------------------------------------------------------------
-				// Constructeur par défaut : initialise à (0, 0)
+				/** @brief Constructeur par défaut : le vecteur (0, 0). */
 				constexpr NkVec2T() noexcept : x(T(0)), y(T(0)) {
 				}
 
-				// Constructeur scalaire : remplit les deux composantes avec la même valeur
+				/**
+				 * @brief Remplit les deux composantes avec la même valeur.
+				 * @param scalar Valeur.
+				 */
 				constexpr explicit NkVec2T(T scalar) noexcept : x(scalar), y(scalar) {
 				}
 
-				// Constructeur paramétré : initialise avec des valeurs explicites
+				/**
+				 * @brief Construit depuis les deux composantes.
+				 * @param x Abscisse.
+				 * @param y Ordonnée.
+				 */
 				constexpr NkVec2T(T x, T y) noexcept : x(x), y(y) {
 				}
 
-				// Constructeur depuis tableau : copie les deux premières valeurs
+				/**
+				 * @brief Copie les deux premières valeurs d'un tableau.
+				 * @param pointer Tableau d'au moins 2 éléments.
+				 */
 				constexpr explicit NkVec2T(const T *pointer) noexcept : x(pointer[0]), y(pointer[1]) {
 				}
 
-				// Constructeur de copie : généré par défaut (optimisation compilateur)
+				/** @brief Constructeur de copie (généré par le compilateur). */
 				NkVec2T(const NkVec2T &) noexcept = default;
 
 				/**

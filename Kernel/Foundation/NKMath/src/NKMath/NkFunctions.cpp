@@ -1,28 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFunctions.cpp
-// =============================================================================
-// Description :
-//   Implémentation des fonctions mathématiques scalaires de base.
-//
-// Caractéristiques :
-//  - Implémentation des fonctions déclarées avec NKENTSEU_MATH_API dans NkFunctions.h
-//  - Wrapper autour de <math.h> avec gestion sécurisée des cas limites
-//  - Optimisations platform-specific pour les opérations bitwise (CLZ, CTZ, POPCOUNT)
-//  - Algorithmes optimisés pour les puissances entières (exponentiation par carrés)
-//  - Fonctions noexcept pour compatibilité avec code sans exceptions
-//  - Aucune dépendance STL pour portabilité maximale
-//
-// Intégration :
-//  - Utilise NKMath/NkFunctions.h pour les déclarations et types
-//  - Utilise <math.h> pour les fonctions mathématiques C standard
-//  - Compatible avec GCC/Clang builtins (__builtin_clz, __builtin_popcount, etc.)
-//  - Fallback software portable pour les compilateurs sans builtins
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkFunctions.cpp
+ * @brief Implémentation des fonctions mathématiques scalaires de base.
+ * @details Caractéristiques :
+ *           - Implémentation des fonctions déclarées avec NKENTSEU_MATH_API dans NkFunctions.h
+ *           - Wrapper autour de <math.h> avec gestion sécurisée des cas limites
+ *           - Optimisations platform-specific pour les opérations bitwise (CLZ, CTZ, POPCOUNT)
+ *           - Algorithmes optimisés pour les puissances entières (exponentiation par carrés)
+ *           - Fonctions noexcept pour compatibilité avec code sans exceptions
+ *           - Aucune dépendance STL pour portabilité maximale
+ *
+ *          Intégration :
+ *           - Utilise NKMath/NkFunctions.h pour les déclarations et types
+ *           - Utilise <math.h> pour les fonctions mathématiques C standard
+ *           - Compatible avec GCC/Clang builtins (__builtin_clz, __builtin_popcount, etc.)
+ *           - Fallback software portable pour les compilateurs sans builtins
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // PRECOMPILED HEADER (requis pour tous les fichiers .cpp du projet)
@@ -1144,8 +1138,3 @@ namespace nkentseu {
 //     pour plus de performance (à activer via macro de configuration).
 //
 // =============================================================================
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

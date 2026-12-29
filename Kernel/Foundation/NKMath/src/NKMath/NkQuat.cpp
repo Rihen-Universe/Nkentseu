@@ -1,16 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkQuat.cpp
-// =============================================================================
-// Description :
-//   Implémentation des fonctions non-template liées aux quaternions.
-//   Ce fichier reste minimal car NkQuatT<T> est un template dont
-//   l'implémentation doit rester dans le header pour l'instanciation.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkQuat.cpp
+ * @brief Implémentation des fonctions non-template liées aux quaternions.
+ *        Ce fichier reste minimal car NkQuatT<T> est un template dont
+ *        l'implémentation doit rester dans le header pour l'instanciation.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // =====================================================================
 // Inclusion de l'en-tête précompilé (requis en premier)

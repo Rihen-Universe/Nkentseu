@@ -1,27 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkSpecialFunctions.h
-// =============================================================================
-// Description :
-//   Les fonctions spéciales de NKMath : la fonction d'erreur erf et sa complémentaire erfc, en double précision.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// =============================================================================
-// NKMath/NkSpecialFunctions.h
-// (19/10/2026) Les fonctions speciales qui manquaient a NKMath : la fonction d'erreur erf et sa
-// complementaire erfc, en double precision, SANS la bibliotheque standard (regle de Rodolf du 19/10 :
-// « si nos equivalences ont des limites, alors les rendre plus performantes » ; un equivalent qui manque
-// s'ecrit dans son module). Premier usage : la loi normale de Kernel/AI (NkDissimulation, NkLoiNormale).
-//
-// Methode : pour |z| < 2, la serie entiere de erf (erf(z) = 2/√π Σ (-1)^n z^(2n+1) / (n! (2n+1))) ; au-dela,
-// la fraction continue erfc(z) = e^(-z²)/√π · 1/(z + (1/2)/(z + 1/(z + (3/2)/(z + ...)))), evaluee par la
-// methode de Lentz (arret a 1e-16 pres). Banc : tests/test_special_functions.cpp (valeurs connues,
-// comparaison a la bibliotheque standard dans le banc seulement, et vitesse).
-// =============================================================================
+/**
+ * @file NkSpecialFunctions.h
+ * @brief Les fonctions spéciales de NKMath : la fonction d'erreur erf et sa complémentaire erfc, en double précision.
+ * @details (19/10/2026) Les fonctions speciales qui manquaient a NKMath : la fonction d'erreur erf et sa
+ *          complementaire erfc, en double precision, SANS la bibliotheque standard (regle de Rodolf du 19/10 :
+ *          « si nos equivalences ont des limites, alors les rendre plus performantes » ; un equivalent qui manque
+ *          s'ecrit dans son module). Premier usage : la loi normale de Kernel/AI (NkDissimulation, NkLoiNormale).
+ *
+ *          Methode : pour |z| < 2, la serie entiere de erf (erf(z) = 2/√π Σ (-1)^n z^(2n+1) / (n! (2n+1))) ; au-dela,
+ *          la fraction continue erfc(z) = e^(-z²)/√π · 1/(z + (1/2)/(z + 1/(z + (3/2)/(z + ...)))), evaluee par la
+ *          methode de Lentz (arret a 1e-16 pres). Banc : tests/test_special_functions.cpp (valeurs connues,
+ *          comparaison a la bibliotheque standard dans le banc seulement, et vitesse).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 

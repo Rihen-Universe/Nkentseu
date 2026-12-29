@@ -1,33 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// banc_libm.cpp
-// =============================================================================
-// Description :
-//   Le banc de NkLibm contre la libm : écart en ULP sur des valeurs tirées au hasard, valeurs spéciales au bit
-//   près et temps. Le code de sortie vaut 0 seulement si tous les critères tiennent.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file banc_libm.cpp
+ * @brief Le banc de NkLibm contre la libm : écart en ULP sur des valeurs tirées au hasard, valeurs spéciales au bit
+ *        près et temps. Le code de sortie vaut 0 seulement si tous les critères tiennent.
+ * @details Le banc de NkLibm CONTRE la libm : écart en ULP sur des millions de valeurs
+ *          tirées au hasard dans chaque plage, valeurs spéciales au bit près, et temps.
+ *
+ *          Critères (code de sortie 0 seulement si tous tiennent) :
+ *            - Fabs, Copysign, Trunc, Floor, Ceil, Round, Sqrt : 0 ULP (identiques) ;
+ *            - Sin, Cos, Exp, Log (float64) : au plus 1 ULP de la libm ;
+ *            - Tan (float64) : au plus 2 ULP (quotient de deux noyaux) ;
+ *            - versions float32 : au plus 1 ULP (en float) de sinf, cosf, expf, logf.
+ *          Contre-épreuves : compiler NkLibm.cpp avec -DNK_LIBM_CONTRE_EPREUVE=1 (un terme
+ *          du sinus en moins) ou =2 (un bit de 2/pi faux) : le banc doit échouer.
+ *
+ *          Ce banc emploie <math.h> et <stdio.h> : la libm est l'objet de la comparaison.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
-// =============================================================================
-// NKMath/bancs/banc_libm.cpp
-// Le banc de NkLibm CONTRE la libm : écart en ULP sur des millions de valeurs
-// tirées au hasard dans chaque plage, valeurs spéciales au bit près, et temps.
-//
-// Critères (code de sortie 0 seulement si tous tiennent) :
-//   - Fabs, Copysign, Trunc, Floor, Ceil, Round, Sqrt : 0 ULP (identiques) ;
-//   - Sin, Cos, Exp, Log (float64) : au plus 1 ULP de la libm ;
-//   - Tan (float64) : au plus 2 ULP (quotient de deux noyaux) ;
-//   - versions float32 : au plus 1 ULP (en float) de sinf, cosf, expf, logf.
-// Contre-épreuves : compiler NkLibm.cpp avec -DNK_LIBM_CONTRE_EPREUVE=1 (un terme
-// du sinus en moins) ou =2 (un bit de 2/pi faux) : le banc doit échouer.
-//
-// Ce banc emploie <math.h> et <stdio.h> : la libm est l'objet de la comparaison.
-//
-// DATE : 2026-10-22
-// =============================================================================
 #include "NKMath/NkLibm.h"
 
 #include <math.h>

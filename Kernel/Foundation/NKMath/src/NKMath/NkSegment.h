@@ -1,31 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkSegment.h
-// =============================================================================
-// Description :
-//   Définition de la classe NkSegment représentant un segment de droite 2D
-//   délimité par deux points d'extrémité A et B.
-//
-// Fonctionnalités principales :
-//   - Stockage optimisé via union (accès par vecteurs ou coordonnées scalaires)
-//   - Opérations géométriques : longueur, projection, équivalence
-//   - Comparaisons et sérialisation pour débogage
-//
-// Conception :
-//   - Structure POD-friendly pour performances et compatibilité SIMD
-//   - Méthodes non-inline définies dans NkSegment.cpp (règle projet)
-//   - Alias NkVector2f pour cohérence avec le module mathématique
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkSegment.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Segment de droite 2D défini par ses deux extrémités.
+ * @details Définition de la classe NkSegment représentant un segment de droite 2D
+ *            délimité par deux points d'extrémité A et B.
+ *
+ *          Fonctionnalités principales :
+ *            - Stockage optimisé via union (accès par vecteurs ou coordonnées scalaires)
+ *            - Opérations géométriques : longueur, projection, équivalence
+ *            - Comparaisons et sérialisation pour débogage
+ *
+ *          Conception :
+ *            - Structure POD-friendly pour performances et compatibilité SIMD
+ *            - Méthodes non-inline définies dans NkSegment.cpp (règle projet)
+ *            - Alias NkVector2f pour cohérence avec le module mathématique
  * @ingroup NKMath
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -87,7 +77,7 @@ namespace nkentseu {
 				 */
 				union {
 						// Vue par vecteurs : deux points NkVector2f
-						NkVector2f points[2];
+						NkVector2f points[2]; ///< Les deux extrémités, A puis B.
 
 						/**
 						 * @brief Vue scalaire : coordonnées individuelles nommées
@@ -100,28 +90,41 @@ namespace nkentseu {
 						};
 
 						// Vue tableau brut : pour accès indexé ou opérations SIMD
-						float32 ptr[4];
+						float32 ptr[4]; ///< Les quatre coordonnées : x1, y1, x2, y2.
 
 				}; // union
 
 				// -----------------------------------------------------------------
 				// Sous-section : Constructeurs
 				// -----------------------------------------------------------------
-				// Constructeur par défaut : segment nul à l'origine (0,0)-(0,0)
+				/** @brief Constructeur par défaut : segment nul à l'origine. */
 				NkSegment() noexcept : points{NkVector2f(0.0f, 0.0f), NkVector2f(0.0f, 0.0f)} {
 				}
 
-				// Constructeur par vecteurs : initialise avec deux points explicites
+				/**
+				 * @brief Construit depuis les deux extrémités.
+				 * @param startPoint Point A.
+				 * @param endPoint Point B.
+				 */
 				NkSegment(const NkVector2f &startPoint, const NkVector2f &endPoint) noexcept
 					: points{startPoint, endPoint} {
 				}
 
-				// Constructeur par coordonnées scalaires : initialise A(x1,y1) et B(x2,y2)
+				/**
+				 * @brief Construit depuis les quatre coordonnées.
+				 * @param startX Abscisse de A.
+				 * @param startY Ordonnée de A.
+				 * @param endX Abscisse de B.
+				 * @param endY Ordonnée de B.
+				 */
 				NkSegment(float32 startX, float32 startY, float32 endX, float32 endY) noexcept
 					: points{NkVector2f(startX, startY), NkVector2f(endX, endY)} {
 				}
 
-				// Constructeur de copie : duplique les points d'un segment existant
+				/**
+				 * @brief Constructeur de copie.
+				 * @param source Segment copié.
+				 */
 				NkSegment(const NkSegment &source) noexcept : points{source.points[0], source.points[1]} {
 				}
 

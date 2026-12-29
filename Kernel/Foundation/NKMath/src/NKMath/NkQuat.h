@@ -1,40 +1,30 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkQuat.h
-// =============================================================================
-// Description :
-//   Définition de la structure template NkQuatT<T> représentant un quaternion
-//   unitaire générique pour les rotations 3D sans gimbal lock.
-//
-// Représentation :
-//   q = (x, y, z, w) = (v, s) où :
-//   - v = partie vectorielle (x, y, z) : axe de rotation × sin(angle/2)
-//   - s = partie scalaire (w) : cos(angle/2)
-//   Convention : w est le scalaire (compatible XNA, Unity, GLM)
-//
-// Algorithmes implémentés :
-//   - Rotation de vecteur : formule de Rodrigues optimisée (15 multiplications)
-//     source: Vince (2011) "Quaternions for Computer Graphics"
-//   - Produit Hamilton : (this ⊗ r) — r appliqué APRÈS this (convention GLM)
-//   - SLerp : exponentiation q*(q⁻¹*r)^t (Shoemake 1985) avec chemin court
-//   - Exponentiation q^t : interpolation angulaire avec clamp [-1,1] pour acos
-//   - LookAt : deux rotations successives from-to (forward puis up)
-//   - Conversion Euler : extraction avec détection du pôle de Gimbal (±90° Yaw)
-//
-// Types disponibles :
-//   NkQuatf = NkQuatT<float32>  (recommandé pour la plupart des usages)
-//   NkQuatd = NkQuatT<float64>  (pour précision numérique élevée)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkQuat.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Quaternions : rotations, interpolations (Lerp, SLerp) et conversions.
+ * @details Définition de la structure template NkQuatT<T> représentant un quaternion
+ *            unitaire générique pour les rotations 3D sans gimbal lock.
+ *
+ *          Représentation :
+ *            q = (x, y, z, w) = (v, s) où :
+ *            - v = partie vectorielle (x, y, z) : axe de rotation × sin(angle/2)
+ *            - s = partie scalaire (w) : cos(angle/2)
+ *            Convention : w est le scalaire (convention répandue, compatible GLM)
+ *
+ *          Algorithmes implémentés :
+ *            - Rotation de vecteur : formule de Rodrigues optimisée (15 multiplications)
+ *              source: Vince (2011) "Quaternions for Computer Graphics"
+ *            - Produit Hamilton : (this ⊗ r) — r appliqué APRÈS this (convention GLM)
+ *            - SLerp : exponentiation q*(q⁻¹*r)^t (Shoemake 1985) avec chemin court
+ *            - Exponentiation q^t : interpolation angulaire avec clamp [-1,1] pour acos
+ *            - LookAt : deux rotations successives from-to (forward puis up)
+ *            - Conversion Euler : extraction avec détection du pôle de Gimbal (±90° Yaw)
+ *
+ *          Types disponibles :
+ *            NkQuatf = NkQuatT<float32>  (recommandé pour la plupart des usages)
+ *            NkQuatd = NkQuatT<float64>  (pour précision numérique élevée)
  * @ingroup NKMath
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -125,53 +115,75 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Constructeurs
 				// -----------------------------------------------------------------
-				// Constructeur par défaut : quaternion identité (pas de rotation)
-				// Représente la rotation nulle : w=1, xyz=0
+				/** @brief Constructeur par défaut : le quaternion identité, sans rotation (w = 1, xyz = 0). */
 				NkQuatT() noexcept : x(T(0)), y(T(0)), z(T(0)), w(T(1)) {
 				}
 
-				// Constructeur scalaire avec option identité
-				// Si identity=true : quaternion identité multiplié par val (w=val, xyz=0)
-				// Si identity=false : toutes composantes initialisées à val
+				/**
+				 * @brief Construit depuis un scalaire.
+				 * @param value Valeur à placer.
+				 * @param identity Vrai : w = value et xyz = 0 ; faux : les quatre composantes valent value.
+				 */
 				explicit NkQuatT(T value, bool identity = true) noexcept
 					: w(value), x(identity ? T(0) : value), y(identity ? T(0) : value), z(identity ? T(0) : value) {
 				}
 
-				// Constructeur composant par composant (ordre : x, y, z, w)
+				/**
+				 * @brief Construit composante par composante.
+				 * @param componentX Composante x.
+				 * @param componentY Composante y.
+				 * @param componentZ Composante z.
+				 * @param componentW Composante w (partie scalaire).
+				 */
 				NkQuatT(T componentX, T componentY, T componentZ, T componentW) noexcept
 					: x(componentX), y(componentY), z(componentZ), w(componentW) {
 				}
 
-				// Constructeur depuis angle-axe : crée quaternion représentant
-				// une rotation de 'angle' radians autour de l'axe 'axis'
-				// Formule : q = (axis_normalized * sin(angle/2), cos(angle/2))
+				/**
+				 * @brief Rotation d'un angle autour d'un axe : q = (axe unitaire x sin(angle / 2), cos(angle / 2)).
+				 * @param rotationAngle Angle de rotation.
+				 * @param rotationAxis Axe de rotation.
+				 */
 				NkQuatT(const NkAngle &rotationAngle, const NkVec3T<T> &rotationAxis) noexcept;
 
-				// Constructeur depuis angles d'Euler (convention YXZ : yaw→pitch→roll)
-				// Convertit les trois angles en quaternion équivalent
+				/**
+				 * @brief Construit depuis des angles d'Euler (convention YXZ : lacet, tangage, roulis).
+				 * @param eulerAngles Les trois angles.
+				 */
 				NkQuatT(const NkEulerAngle &eulerAngles) noexcept;
 
-				// Constructeur depuis partie vectorielle + scalaire explicites
+				/**
+				 * @brief Construit depuis la partie vectorielle et la partie scalaire.
+				 * @param vectorPart Partie (x, y, z).
+				 * @param scalarPart Partie w.
+				 */
 				NkQuatT(const NkVec3T<T> &vectorPart, T scalarPart) noexcept : vector(vectorPart), scalar(scalarPart) {
 				}
 
-				// Constructeur depuis matrice de rotation 4×4
-				// Extrait la rotation pure de la matrice (ignore translation/scale)
+				/**
+				 * @brief Extrait la rotation d'une matrice 4×4 (translation et échelle ignorées).
+				 * @param rotationMatrix Matrice source.
+				 */
 				explicit NkQuatT(const NkMat4T<T> &rotationMatrix) noexcept;
 
-				// Constructeur depuis vecteur 4D (x,y,z,w)
+				/**
+				 * @brief Construit depuis un vecteur 4D (x, y, z, w).
+				 * @param components Les quatre composantes.
+				 */
 				explicit NkQuatT(const NkVec4T<T> &components) noexcept : quat(components) {
 				}
 
-				// Constructeur de rotation minimale : crée le quaternion représentant
-				// la plus petite rotation amenant le vecteur 'from' vers 'to'
-				// Gère le cas dégénéré from == -to (rotation 180°)
+				/**
+				 * @brief La plus petite rotation qui amène un vecteur sur un autre (vecteurs opposés : 180°).
+				 * @param sourceVector Vecteur de départ.
+				 * @param targetVector Vecteur d'arrivée.
+				 */
 				NkQuatT(const NkVec3T<T> &sourceVector, const NkVec3T<T> &targetVector) noexcept;
 
-				// Constructeur de copie : généré par défaut (optimisation compilateur)
+				/** @brief Constructeur de copie (généré par le compilateur). */
 				NkQuatT(const NkQuatT &) noexcept = default;
 
-				// Constructeur de déplacement : généré par défaut
+				/** @brief Constructeur de déplacement (généré par le compilateur). */
 				NkQuatT(NkQuatT &&) noexcept = default;
 
 				/**
@@ -239,7 +251,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Produit de Hamilton : composition de rotations (this ⊗ other)
-				 * Convention : 'other' est appliqué APRÈS 'this' (ordre GLM/Unity)
+				 * Convention : 'other' est appliqué APRÈS 'this' (ordre GLM)
 				 * Formule : q⊗r = (r.w*q.v + q.w*r.v + q.v×r.v, q.w*r.w - q.v·r.v)
 				 * @param other Autre quaternion, opérande de l'opération
 				 * @return Le quaternion obtenu : produit de Hamilton

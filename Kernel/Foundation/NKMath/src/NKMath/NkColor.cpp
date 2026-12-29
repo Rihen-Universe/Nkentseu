@@ -1,16 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkColor.cpp
-// =============================================================================
-// Description :
-//   Implémentation des fonctions non-inline de NkColor et NkColorF.
-//
-// Date     : 2026-04-26
-// Version  : 2.1.0
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkColor.cpp
+ * @brief Implémentation des fonctions non-inline de NkColor et NkColorF.
+ * @details Version  : 2.1.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // PRECOMPILED HEADER (requis pour tous les fichiers .cpp du projet)
@@ -719,7 +713,8 @@ namespace nkentseu {
 
 			// ---- sRGB linéaire <-> OKLab (Björn Ottosson) ----
 
-			void LinearRGBToOKLab(float32 r, float32 g, float32 b, float32 &lightness, float32 &labA, float32 &labB) noexcept {
+			void LinearRGBToOKLab(float32 r, float32 g, float32 b, float32 &lightness, float32 &labA,
+								  float32 &labB) noexcept {
 				float32 l = 0.4122214708f * r + 0.5363325363f * g + 0.0514459929f * b;
 				float32 m = 0.2119034982f * r + 0.6806995451f * g + 0.1073969566f * b;
 				float32 s = 0.0883024619f * r + 0.2817188376f * g + 0.6299787005f * b;
@@ -733,7 +728,8 @@ namespace nkentseu {
 				labB = 0.0259040371f * lCbrt + 0.7827717662f * mCbrt - 0.8086757660f * sCbrt;
 			}
 
-			void OKLabToLinearRGB(float32 lightness, float32 labA, float32 labB, float32 &r, float32 &g, float32 &b) noexcept {
+			void OKLabToLinearRGB(float32 lightness, float32 labA, float32 labB, float32 &r, float32 &g,
+								  float32 &b) noexcept {
 				float32 lCbrt = lightness + 0.3963377774f * labA + 0.2158037573f * labB;
 				float32 mCbrt = lightness - 0.1055613458f * labA - 0.0638541728f * labB;
 				float32 sCbrt = lightness - 0.0894841775f * labA - 1.2914855480f * labB;
@@ -1322,8 +1318,3 @@ namespace nkentseu {
 	}
 
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

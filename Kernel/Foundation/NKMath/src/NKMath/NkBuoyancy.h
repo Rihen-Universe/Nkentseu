@@ -1,100 +1,87 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkBuoyancy.h
-// =============================================================================
-// Description :
-//   La flottabilité : poussée d'Archimède, centre de carène et amortissement d'un corps dans l'eau.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkBuoyancy.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Flottabilité : poussée d'Archimède, centre de carène et amortissement d'un corps dans l'eau.
+ * @details L'EAU AGIT SUR LE CORPS : Archimède, le centre de carène et
+ *          l'amortissement (2026-09-14). L'autre moitié du couplage ; la première est
+ *          `NkWaterDisturbance.h`.
+ *
+ *          Rodolf, deux fois : « les sphères ne réagissent pas à l'océan en mouvement ».
+ *          Mesuré avant d'écrire : `NkRigidBody.h` porte déjà `ApplyForce`,
+ *          `ApplyImpulse` et `ApplyForceAtPoint` — la PORTE existe et elle est propre.
+ *          Ce qui manquait, c'est qui l'appelle avec une poussée d'eau : `grep -inE
+ *          "archim|flott|buoy|immerg"` sur les 1005 lignes de `NKPhysics/tests/
+ *          test_water.cpp` ne rend qu'un commentaire sur l'arithmétique flottante.
+ *
+ *          ── POURQUOI ICI, DANS NKMATH, ET PAS DANS NKPHYSICS ────────────────────────
+ *          Exactement l'argument déjà écrit dans `NkIForceField.h` et `NkContactEvent.h` :
+ *          NKRenderer ne dépend pas de NKPhysics, NKPhysics ne dépend pas de NKRenderer,
+ *          et la seule couche que les deux consomment est la Foundation. Un volume
+ *          immergé est de la géométrie. Ce fichier ne connaît donc AUCUN `NkRigidBody` :
+ *          il prend un centre, un rayon, une masse et une vitesse, et rend une FORCE en
+ *          newtons. L'appelant fait `body.ApplyForce(r.force)` — six lignes chez l'hôte.
+ *
+ *          ── POURQUOI PAS `NkIForceField` ────────────────────────────────────────────
+ *          Son contrat est `Force(position, time)` sur une particule PONCTUELLE. La
+ *          poussée d'Archimède n'est pas ponctuelle : elle vaut rho g V où V est le
+ *          volume IMMERGÉ du corps, et elle s'applique au centre de CARÈNE, qui n'est pas
+ *          le centre de masse — c'est même ce qui fait le couple de redressement d'un
+ *          bateau. Un corps branché sur `NkIForceField` recevrait la même force à dix
+ *          mètres au-dessus de l'eau qu'à trois mètres dessous. On le NOMME au lieu de
+ *          plier le contrat existant.
+ *
+ *          ── LA LOI, ÉCRITE AVANT LE CODE ────────────────────────────────────────────
+ *          Archimède : la poussée vaut le POIDS DU FLUIDE DÉPLACÉ, vers le haut.
+ *                 F_poussee = rho_eau * g * V_immerge * (+Y)
+ *          Le +Y est exact et n'est PAS la normale de la surface : Archimède est
+ *          verticale par construction (elle intègre une pression hydrostatique, qui ne
+ *          dépend que de la profondeur). Incliner la poussée sur la normale de la vague
+ *          serait joli et faux ; ce qui fait vraiment cavaler un objet sur une vague,
+ *          c'est la pente de la surface de pression, et on ne la modélise pas ici. Dit.
+ *
+ *          ── LE VOLUME IMMERGÉ D'UNE SPHÈRE, DÉRIVÉ ET NON RECOPIÉ ───────────────────
+ *          Sphère de rayon r centrée en 0, plan d'eau à la cote c (relative au centre,
+ *          donc c = ys - cy), immergé = tout ce qui est SOUS le plan :
+ *                 V(c) = INT_{-r}^{c} pi (r^2 - y^2) dy = pi ( r^2 c - c^3/3 + 2 r^3/3 )
+ *          Contrôles immédiats : c = -r -> 0 ; c = +r -> 4 pi r^3 / 3. Les deux sont des
+ *          témoins du banc, pas des évidences.
+ *          Le MOMENT, pour le centre de carène :
+ *                 M(c) = INT_{-r}^{c} y pi (r^2 - y^2) dy = pi ( r^2 c^2/2 - c^4/4 - r^4/4 )
+ *                 y_carene = M / V   (relatif au centre de la sphère)
+ *          Contrôle : c = +r donne M = 0, donc la carène est au centre — ce qui est la
+ *          bonne réponse pour une sphère entièrement immergée.
+ *
+ *          ── L'AMORTISSEMENT, ET CE QU'IL EST VRAIMENT ───────────────────────────────
+ *          Un corps posé sur une eau parfaitement élastique OSCILLE POUR TOUJOURS :
+ *          masse + ressort hydrostatique, sans perte. Il faut une perte, et c'est
+ *          physique — un flotteur qui monte et descend RAYONNE des vagues, et cette
+ *          énergie part. On la modélise par une traînée LINÉAIRE, pondérée par la
+ *          fraction immergée :
+ *                 F_trainee = - lambda * (V_immerge / V_total) * v
+ *          ⚠️ `v` est la vitesse ABSOLUE, pas la vitesse relative à l'eau. C'est un choix,
+ *          et il est nommé : l'amortissement de rayonnement s'oppose au mouvement dans le
+ *          repère du fluide au repos au loin. Prendre la vitesse relative modéliserait la
+ *          traînée visqueuse, qui est une AUTRE physique et qui ferait suivre la vague
+ *          trop parfaitement — le banc ne mesurerait plus rien.
+ *
+ *          ── CE QUI N'EST PAS FAIT, ET QUI EST NOMMÉ ─────────────────────────────────
+ *            * Une seule forme : la SPHÈRE. Une boîte, une coque quelconque demandent
+ *              l'échantillonnage de coque du D2 de `NKSimulation/docs/ROADMAP.md` — non
+ *              fait, et la fonction ne prétend pas le contraire en prenant une `NkShape`.
+ *            * Aucun couple : pour une sphère, la carène est sur la verticale du centre,
+ *              donc le bras de levier est nul et le couple est EXACTEMENT zéro. Le centre
+ *              de carène est tout de même RENDU, parce que c'est lui qui portera le
+ *              couple le jour où une autre forme arrivera.
+ *            * Aucune masse ajoutée (l'eau entraînée avec le corps), aucune force de
+ *              Froude-Krylov, aucun amortissement angulaire.
  * @ingroup NKMath
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
 
 #ifndef __NKENTSEU_NKMATH_NKBUOYANCY_H__
 #define __NKENTSEU_NKMATH_NKBUOYANCY_H__
-// =============================================================================
-// NkBuoyancy.h — L'EAU AGIT SUR LE CORPS : Archimède, le centre de carène et
-// l'amortissement (2026-09-14). L'autre moitié du couplage ; la première est
-// `NkWaterDisturbance.h`.
-//
-// Rodolf, deux fois : « les sphères ne réagissent pas à l'océan en mouvement ».
-// Mesuré avant d'écrire : `NkRigidBody.h` porte déjà `ApplyForce`,
-// `ApplyImpulse` et `ApplyForceAtPoint` — la PORTE existe et elle est propre.
-// Ce qui manquait, c'est qui l'appelle avec une poussée d'eau : `grep -inE
-// "archim|flott|buoy|immerg"` sur les 1005 lignes de `NKPhysics/tests/
-// test_water.cpp` ne rend qu'un commentaire sur l'arithmétique flottante.
-//
-// ── POURQUOI ICI, DANS NKMATH, ET PAS DANS NKPHYSICS ────────────────────────
-// Exactement l'argument déjà écrit dans `NkIForceField.h` et `NkContactEvent.h` :
-// NKRenderer ne dépend pas de NKPhysics, NKPhysics ne dépend pas de NKRenderer,
-// et la seule couche que les deux consomment est la Foundation. Un volume
-// immergé est de la géométrie. Ce fichier ne connaît donc AUCUN `NkRigidBody` :
-// il prend un centre, un rayon, une masse et une vitesse, et rend une FORCE en
-// newtons. L'appelant fait `body.ApplyForce(r.force)` — six lignes chez l'hôte.
-//
-// ── POURQUOI PAS `NkIForceField` ────────────────────────────────────────────
-// Son contrat est `Force(position, time)` sur une particule PONCTUELLE. La
-// poussée d'Archimède n'est pas ponctuelle : elle vaut rho g V où V est le
-// volume IMMERGÉ du corps, et elle s'applique au centre de CARÈNE, qui n'est pas
-// le centre de masse — c'est même ce qui fait le couple de redressement d'un
-// bateau. Un corps branché sur `NkIForceField` recevrait la même force à dix
-// mètres au-dessus de l'eau qu'à trois mètres dessous. On le NOMME au lieu de
-// plier le contrat existant.
-//
-// ── LA LOI, ÉCRITE AVANT LE CODE ────────────────────────────────────────────
-// Archimède : la poussée vaut le POIDS DU FLUIDE DÉPLACÉ, vers le haut.
-//        F_poussee = rho_eau * g * V_immerge * (+Y)
-// Le +Y est exact et n'est PAS la normale de la surface : Archimède est
-// verticale par construction (elle intègre une pression hydrostatique, qui ne
-// dépend que de la profondeur). Incliner la poussée sur la normale de la vague
-// serait joli et faux ; ce qui fait vraiment cavaler un objet sur une vague,
-// c'est la pente de la surface de pression, et on ne la modélise pas ici. Dit.
-//
-// ── LE VOLUME IMMERGÉ D'UNE SPHÈRE, DÉRIVÉ ET NON RECOPIÉ ───────────────────
-// Sphère de rayon r centrée en 0, plan d'eau à la cote c (relative au centre,
-// donc c = ys - cy), immergé = tout ce qui est SOUS le plan :
-//        V(c) = INT_{-r}^{c} pi (r^2 - y^2) dy = pi ( r^2 c - c^3/3 + 2 r^3/3 )
-// Contrôles immédiats : c = -r -> 0 ; c = +r -> 4 pi r^3 / 3. Les deux sont des
-// témoins du banc, pas des évidences.
-// Le MOMENT, pour le centre de carène :
-//        M(c) = INT_{-r}^{c} y pi (r^2 - y^2) dy = pi ( r^2 c^2/2 - c^4/4 - r^4/4 )
-//        y_carene = M / V   (relatif au centre de la sphère)
-// Contrôle : c = +r donne M = 0, donc la carène est au centre — ce qui est la
-// bonne réponse pour une sphère entièrement immergée.
-//
-// ── L'AMORTISSEMENT, ET CE QU'IL EST VRAIMENT ───────────────────────────────
-// Un corps posé sur une eau parfaitement élastique OSCILLE POUR TOUJOURS :
-// masse + ressort hydrostatique, sans perte. Il faut une perte, et c'est
-// physique — un flotteur qui monte et descend RAYONNE des vagues, et cette
-// énergie part. On la modélise par une traînée LINÉAIRE, pondérée par la
-// fraction immergée :
-//        F_trainee = - lambda * (V_immerge / V_total) * v
-// ⚠️ `v` est la vitesse ABSOLUE, pas la vitesse relative à l'eau. C'est un choix,
-// et il est nommé : l'amortissement de rayonnement s'oppose au mouvement dans le
-// repère du fluide au repos au loin. Prendre la vitesse relative modéliserait la
-// traînée visqueuse, qui est une AUTRE physique et qui ferait suivre la vague
-// trop parfaitement — le banc ne mesurerait plus rien.
-//
-// ── CE QUI N'EST PAS FAIT, ET QUI EST NOMMÉ ─────────────────────────────────
-//   * Une seule forme : la SPHÈRE. Une boîte, une coque quelconque demandent
-//     l'échantillonnage de coque du D2 de `NKSimulation/docs/ROADMAP.md` — non
-//     fait, et la fonction ne prétend pas le contraire en prenant une `NkShape`.
-//   * Aucun couple : pour une sphère, la carène est sur la verticale du centre,
-//     donc le bras de levier est nul et le couple est EXACTEMENT zéro. Le centre
-//     de carène est tout de même RENDU, parce que c'est lui qui portera le
-//     couple le jour où une autre forme arrivera.
-//   * Aucune masse ajoutée (l'eau entraînée avec le corps), aucune force de
-//     Froude-Krylov, aucun amortissement angulaire.
-// =============================================================================
 #include "NKMath/NkFunctions.h"
 #include "NKMath/NkVec.h"
 #include "NKMath/NkWaterSurface.h"
@@ -107,12 +94,12 @@ namespace nkentseu {
 		 */
 		struct NkBuoyancyParams {
 				// kg/m^3. 1000 = eau douce à 4 degC. L'eau de mer est ~1025.
-				float32 waterDensity = 1000.f;
-				float32 gravity = NK_NORMAL_GRAVITY;
+				float32 waterDensity = 1000.f;		 ///< Masse volumique du liquide (kg/m^3).
+				float32 gravity = NK_NORMAL_GRAVITY; ///< Accélération de la pesanteur (m/s^2).
 				// N.s/m : l'amortissement de rayonnement, pondéré par la fraction
 				// immergée. 0 = un flotteur qui oscille sans fin (et c'est un contrôle
 				// négatif légitime, pas un bug).
-				float32 linearDamping = 0.f;
+				float32 linearDamping = 0.f; ///< Amortissement linéaire (N.s/m).
 		};
 
 		/**
@@ -120,15 +107,15 @@ namespace nkentseu {
 		 * de poussée et poussée (N).
 		 */
 		struct NkBuoyancyResult {
-				float32 surfaceY = 0.f;						// m, hauteur de l'eau à (x, z) du corps
-				float32 submergedDepth = 0.f;				// m, d = ys - (cy - r), borné à [0, 2r]
-				float32 immersedVolume = 0.f;				// m^3
-				float32 totalVolume = 0.f;					// m^3
-				NkVec3f centerOfBuoyancy = {0.f, 0.f, 0.f}; // monde
-				NkVec3f buoyancy = {0.f, 0.f, 0.f};			// N, poussée seule
-				NkVec3f drag = {0.f, 0.f, 0.f};				// N, traînée seule
-				NkVec3f force = {0.f, 0.f, 0.f};			// N, la somme (ce qu'on applique)
-				NkVec3f normal = {0.f, 1.f, 0.f};			// normale de la surface à (x, z)
+				float32 surfaceY = 0.f;		  ///< Hauteur de l'eau à (x, z) du corps (m).
+				float32 submergedDepth = 0.f; ///< Profondeur immergée d = ys - (cy - r), bornée à [0, 2r] (m).
+				float32 immersedVolume = 0.f; ///< Volume immergé (m^3).
+				float32 totalVolume = 0.f;	  ///< Volume total de la sphère (m^3).
+				NkVec3f centerOfBuoyancy = {0.f, 0.f, 0.f}; ///< Centre de poussée, en repère monde.
+				NkVec3f buoyancy = {0.f, 0.f, 0.f};			///< Poussée d'Archimède seule (N).
+				NkVec3f drag = {0.f, 0.f, 0.f};				///< Traînée seule (N).
+				NkVec3f force = {0.f, 0.f, 0.f};			///< Somme poussée + traînée, celle qu'on applique (N).
+				NkVec3f normal = {0.f, 1.f, 0.f};			///< Normale de la surface à (x, z).
 		};
 
 		/**

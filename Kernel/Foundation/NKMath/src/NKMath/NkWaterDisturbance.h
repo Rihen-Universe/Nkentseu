@@ -1,94 +1,81 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkWaterDisturbance.h
-// =============================================================================
-// Description :
-//   État des rides de l'eau : sources, carènes et sillages qui perturbent la surface.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkWaterDisturbance.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief État des rides de l'eau : sources, carènes et sillages qui perturbent la surface.
+ * @details L'ÉTAT QUI MANQUAIT À L'EAU (2026-09-14).
+ *
+ *          Rodolf, deux fois : « quand c'est calme on ne ressent pas l'impact du cube en
+ *          mouvement sur l'eau ». Ouvert `NkWaterSurface.h` : `NkWaterEval` est une
+ *          FONCTION PURE de (x, z, t). Un corps ne peut pas influencer une formule — il
+ *          n'y a rien à perturber. Ce fichier est ce « rien » : le SEUL état de la
+ *          surface d'eau, ajouté à côté de l'évaluateur analytique, jamais dedans.
+ *
+ *          ── CE QUE CE FICHIER EST, ET CE QU'IL N'EST PAS ────────────────────────────
+ *          🔴 CE N'EST PAS UNE SIMULATION DE FLUIDE. L'eau reste ANALYTIQUE : la houle de
+ *          Gerstner n'est ni remplacée ni recalculée. On AJOUTE un terme de hauteur, et
+ *          c'est tout. Le solveur de grille eulérien existe déjà (NkFluidGrid, pour le
+ *          feu et la fumée) et coûte ~170 ms par image : ce n'est pas lui qu'on veut ici,
+ *          et le dire évite qu'un lecteur pressé branche le mauvais.
+ *          🔴 CE N'EST PAS NON PLUS UN MODÈLE DE SILLAGE DE KELVIN. Un vrai sillage de
+ *          navire est un cône à 19°28' qui vient de la dispersion des ondes de gravité
+ *          (Kelvin 1887) ; ici les rides sont ISOTROPES. C'est nommé, pas caché.
+ *
+ *          ── LA FORME, ET POURQUOI ELLE EST À SUPPORT COMPACT ────────────────────────
+ *          Une source dépose sur la surface la cloche
+ *
+ *                 h(r) = a (1 - s)^2      avec  s = r^2 / R^2,  et  h = 0 dès que s >= 1
+ *
+ *          Le support COMPACT (nul EXACTEMENT au-delà de R, pas « négligeable ») n'est
+ *          pas un choix d'esthétique, c'est la condition du contrôle négatif capital :
+ *          **sans aucun corps, la surface doit valoir la valeur analytique AU BIT.** Une
+ *          gaussienne, qui ne s'annule jamais, ferait FUIR la perturbation sur toute la
+ *          mer — d'un ULP, donc invisible à l'œil et fatal à la mesure.
+ *
+ *          ── L'AMPLITUDE N'EST PAS UN RÉGLAGE : ELLE SORT DU VOLUME DÉPLACÉ ──────────
+ *          L'intégrale de la cloche sur le plan se calcule à la main (u = r/R) :
+ *
+ *                 INT h dA = a INT_0^R (1-r^2/R^2)^2 2 pi r dr = a pi R^2 / 3
+ *
+ *          On veut que le creux contienne EXACTEMENT le volume déplacé V. Donc
+ *
+ *                 a = -3 V / (pi R^2)                              (le signe : ça CREUSE)
+ *
+ *          C'est ce qui rend l'attendu de chaque témoin DÉRIVABLE des paramètres du banc
+ *          au lieu d'être recopié : le creux à 1 m d'un corps se calcule sur une feuille.
+ *
+ *          ── DEUX NATURES DE SOURCE, ET C'EST LA DIFFÉRENCE QUE RODOLF VOIT ──────────
+ *            * LA CARÈNE (`SetHull`) — le corps est LÀ, maintenant. Elle ne vieillit pas,
+ *              ne s'amortit pas, et son propriétaire la déplace ou la retire. C'est elle
+ *              qui fait qu'un corps POSÉ creuse l'eau autour de lui.
+ *            * LA RIDE (`Shed`) — le trou que le corps a VACANCÉ en avançant. Elle a un
+ *              âge, elle s'étale (rayon R(age) = R + spread*age) et elle s'amortit
+ *              (exp(-damping*age)). C'est elle qui fait la TRACE DERRIÈRE le corps —
+ *              et, comme rien n'est lâché DEVANT, l'amont et l'aval cessent d'être égaux.
+ *              L'étalement DILUE sans créer : à amortissement nul, l'intégrale de la ride
+ *              reste -V quel que soit son âge, puisque a decroît en 1/R(age)^2.
+ *
+ *          ── L'AMORTISSEMENT N'EST PAS FACULTATIF ────────────────────────────────────
+ *          Sans lui la mer se remplit de rides éternelles et le coût monte sans fin.
+ *          `Prune` retire les rides dont le facteur exp(-damping*age) est passé sous un
+ *          plancher DIT. Une ride à amortissement NUL n'est jamais retirée — c'est
+ *          délibéré, c'est le contrôle négatif de (p3), et la fonction le dit plutôt que
+ *          de « protéger » l'appelant en douce.
+ *
+ *          ── CE QUI N'EST PAS FAIT, ET QUI EST NOMMÉ ─────────────────────────────────
+ *            * Aucune propagation : une ride s'étale et s'éteint sur place, elle ne
+ *              porte pas d'onde qui voyage avec une célérité d'Airy. Le faire demanderait
+ *              un ÉTAT DE CHAMP (une grille), c'est-à-dire exactement ce qu'on refuse ici.
+ *            * Aucune réflexion sur les berges, aucune interaction entre rides.
+ *            * Aucune écume, aucune goutte : les gouttes sont dans `NkSplashLaw.h`, qui
+ *              consomme un `NkContactEvent` — un fichier voisin, pas un concurrent.
  * @ingroup NKMath
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
 
 #ifndef __NKENTSEU_NKMATH_NKWATERDISTURBANCE_H__
 #define __NKENTSEU_NKMATH_NKWATERDISTURBANCE_H__
-// =============================================================================
-// NkWaterDisturbance.h — L'ÉTAT QUI MANQUAIT À L'EAU (2026-09-14).
-//
-// Rodolf, deux fois : « quand c'est calme on ne ressent pas l'impact du cube en
-// mouvement sur l'eau ». Ouvert `NkWaterSurface.h` : `NkWaterEval` est une
-// FONCTION PURE de (x, z, t). Un corps ne peut pas influencer une formule — il
-// n'y a rien à perturber. Ce fichier est ce « rien » : le SEUL état de la
-// surface d'eau, ajouté à côté de l'évaluateur analytique, jamais dedans.
-//
-// ── CE QUE CE FICHIER EST, ET CE QU'IL N'EST PAS ────────────────────────────
-// 🔴 CE N'EST PAS UNE SIMULATION DE FLUIDE. L'eau reste ANALYTIQUE : la houle de
-// Gerstner n'est ni remplacée ni recalculée. On AJOUTE un terme de hauteur, et
-// c'est tout. Le solveur de grille eulérien existe déjà (NkFluidGrid, pour le
-// feu et la fumée) et coûte ~170 ms par image : ce n'est pas lui qu'on veut ici,
-// et le dire évite qu'un lecteur pressé branche le mauvais.
-// 🔴 CE N'EST PAS NON PLUS UN MODÈLE DE SILLAGE DE KELVIN. Un vrai sillage de
-// navire est un cône à 19°28' qui vient de la dispersion des ondes de gravité
-// (Kelvin 1887) ; ici les rides sont ISOTROPES. C'est nommé, pas caché.
-//
-// ── LA FORME, ET POURQUOI ELLE EST À SUPPORT COMPACT ────────────────────────
-// Une source dépose sur la surface la cloche
-//
-//        h(r) = a (1 - s)^2      avec  s = r^2 / R^2,  et  h = 0 dès que s >= 1
-//
-// Le support COMPACT (nul EXACTEMENT au-delà de R, pas « négligeable ») n'est
-// pas un choix d'esthétique, c'est la condition du contrôle négatif capital :
-// **sans aucun corps, la surface doit valoir la valeur analytique AU BIT.** Une
-// gaussienne, qui ne s'annule jamais, ferait FUIR la perturbation sur toute la
-// mer — d'un ULP, donc invisible à l'œil et fatal à la mesure.
-//
-// ── L'AMPLITUDE N'EST PAS UN RÉGLAGE : ELLE SORT DU VOLUME DÉPLACÉ ──────────
-// L'intégrale de la cloche sur le plan se calcule à la main (u = r/R) :
-//
-//        INT h dA = a INT_0^R (1-r^2/R^2)^2 2 pi r dr = a pi R^2 / 3
-//
-// On veut que le creux contienne EXACTEMENT le volume déplacé V. Donc
-//
-//        a = -3 V / (pi R^2)                              (le signe : ça CREUSE)
-//
-// C'est ce qui rend l'attendu de chaque témoin DÉRIVABLE des paramètres du banc
-// au lieu d'être recopié : le creux à 1 m d'un corps se calcule sur une feuille.
-//
-// ── DEUX NATURES DE SOURCE, ET C'EST LA DIFFÉRENCE QUE RODOLF VOIT ──────────
-//   * LA CARÈNE (`SetHull`) — le corps est LÀ, maintenant. Elle ne vieillit pas,
-//     ne s'amortit pas, et son propriétaire la déplace ou la retire. C'est elle
-//     qui fait qu'un corps POSÉ creuse l'eau autour de lui.
-//   * LA RIDE (`Shed`) — le trou que le corps a VACANCÉ en avançant. Elle a un
-//     âge, elle s'étale (rayon R(age) = R + spread*age) et elle s'amortit
-//     (exp(-damping*age)). C'est elle qui fait la TRACE DERRIÈRE le corps —
-//     et, comme rien n'est lâché DEVANT, l'amont et l'aval cessent d'être égaux.
-//     L'étalement DILUE sans créer : à amortissement nul, l'intégrale de la ride
-//     reste -V quel que soit son âge, puisque a decroît en 1/R(age)^2.
-//
-// ── L'AMORTISSEMENT N'EST PAS FACULTATIF ────────────────────────────────────
-// Sans lui la mer se remplit de rides éternelles et le coût monte sans fin.
-// `Prune` retire les rides dont le facteur exp(-damping*age) est passé sous un
-// plancher DIT. Une ride à amortissement NUL n'est jamais retirée — c'est
-// délibéré, c'est le contrôle négatif de (p3), et la fonction le dit plutôt que
-// de « protéger » l'appelant en douce.
-//
-// ── CE QUI N'EST PAS FAIT, ET QUI EST NOMMÉ ─────────────────────────────────
-//   * Aucune propagation : une ride s'étale et s'éteint sur place, elle ne
-//     porte pas d'onde qui voyage avec une célérité d'Airy. Le faire demanderait
-//     un ÉTAT DE CHAMP (une grille), c'est-à-dire exactement ce qu'on refuse ici.
-//   * Aucune réflexion sur les berges, aucune interaction entre rides.
-//   * Aucune écume, aucune goutte : les gouttes sont dans `NkSplashLaw.h`, qui
-//     consomme un `NkContactEvent` — un fichier voisin, pas un concurrent.
-// =============================================================================
 #include "NKMath/NkFunctions.h"
 #include "NKMath/NkVec.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -100,18 +87,18 @@ namespace nkentseu {
 		 * @brief Une source de perturbation. Deux natures, distinguées par `persistent`.
 		 */
 		struct NkWaterSource {
-				NkVec2f center = {0.f, 0.f}; // (x, z) en mètres
+				NkVec2f center = {0.f, 0.f}; ///< Centre (x, z) en mètres.
 				// Volume DÉPLACÉ, en m^3. > 0 creuse (c'est le cas d'un corps) ;
 				// < 0 bombe (une source qui pousse l'eau vers le haut).
-				float32 volume = 0.f;
-				float32 radius = 1.f;  // R en mètres. Au-delà : contribution NULLE, pas « petite ».
-				float32 birth = 0.f;   // s, instant du lâcher (ignoré si persistent)
-				float32 damping = 0.f; // 1/s. 0 = ne s'éteint JAMAIS (contrôle négatif de (p3))
-				float32 spread = 0.f;  // m/s d'étalement du rayon. 0 = la ride reste sur place.
+				float32 volume = 0.f;  ///< Volume déplacé (m^3) : positif creuse, négatif bombe.
+				float32 radius = 1.f;  ///< Rayon R (m) ; au-delà, la contribution est NULLE.
+				float32 birth = 0.f;   ///< Instant du lâcher (s), ignoré si persistent.
+				float32 damping = 0.f; ///< Amortissement (1/s) ; 0 = ne s'éteint jamais.
+				float32 spread = 0.f;  ///< Étalement du rayon (m/s) ; 0 = la ride reste sur place.
 				// Identifiant du propriétaire, pour `SetHull`/`RemoveHull`. 0 = aucun.
-				uint32 owner = 0u;
+				uint32 owner = 0u; ///< Identifiant du propriétaire (0 = aucun).
 				// true = CARÈNE (le corps est là) ; false = RIDE (elle vieillit).
-				bool persistent = false;
+				bool persistent = false; ///< Vrai : carène présente ; faux : ride qui vieillit.
 		};
 
 		/**
@@ -121,9 +108,9 @@ namespace nkentseu {
 		 * raison déjà écrite dans `NkWaterSurface.h` : une seconde version divergerait.
 		 */
 		struct NkWaterDisturbanceSample {
-				float32 height = 0.f; // m, à AJOUTER à la hauteur de Gerstner
-				float32 dydx = 0.f;	  // d(height)/dx
-				float32 dydz = 0.f;	  // d(height)/dz
+				float32 height = 0.f; ///< Hauteur à AJOUTER à celle de Gerstner (m).
+				float32 dydx = 0.f;	  ///< Pente d(height)/dx.
+				float32 dydz = 0.f;	  ///< Pente d(height)/dz.
 		};
 
 		/**
@@ -213,6 +200,7 @@ namespace nkentseu {
 		 */
 		class NkWaterDisturbance {
 			public:
+				/** @brief Construit un champ de rides vide. */
 				NkWaterDisturbance() = default;
 
 				/**
@@ -465,10 +453,10 @@ namespace nkentseu {
 				// Fraction du trou vacancé qu'une ride emporte, APRÈS normalisation par
 				// le recouvrement. 1 = tout. C'est un RÉGLAGE d'apparence, pas une loi,
 				// et c'est le SEUL de cette structure : dit comme tel.
-				float32 gain = 1.f;
-				float32 damping = 0.8f;		 // 1/s
-				float32 spread = 0.6f;		 // m/s d'étalement
-				float32 stepDistance = 0.5f; // m parcourus entre deux lâchers
+				float32 gain = 1.f;			 ///< Fraction du trou quitté qu'emporte une ride (1 = tout).
+				float32 damping = 0.8f;		 ///< Amortissement (1/s).
+				float32 spread = 0.6f;		 ///< Étalement (m/s).
+				float32 stepDistance = 0.5f; ///< Distance parcourue entre deux lâchers (m).
 		};
 
 		/**

@@ -1,183 +1,171 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkWaterSurface.h
-// =============================================================================
-// Description :
-//   L'étendue d'eau : houle de Gerstner, profondeur et ce que la profondeur pilote.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkWaterSurface.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Étendue d'eau : houle de Gerstner, profondeur et ce que la profondeur pilote.
+ * @details L'ÉTENDUE D'EAU : la houle de Gerstner, la profondeur, et
+ *          ce que la profondeur pilote (2026-09-06).
+ *          ROADMAP_PRODUITS.md §6.2 famille « hauteur d'eau » et §6.6 point 5.
+ *          Question de Rodolf le 05/09 : « l'océan peut être un plan qui s'anime, mais
+ *          comment gérer le splash, les fonds marins ? » — le splash est dans
+ *          NkSplashLaw.h ; les fonds marins sont ICI, et la réponse tient en une ligne :
+ *
+ *                 profondeur = hauteur_de_la_surface - hauteur_du_TERRAIN
+ *
+ *          Le fond n'est pas de l'eau. C'est du terrain, et cette seule soustraction
+ *          donne les trois choses qu'on voit : la COULEUR (Beer-Lambert, le rouge part le
+ *          premier), l'ÉCUME près du rivage, et le CAMBREMENT des vagues qui ralentissent
+ *          en arrivant sur la plage.
+ *
+ *          ⚠️ CE QUE CE FICHIER EST, ET CE QU'IL N'EST PAS. C'est le MODÈLE : des
+ *          fonctions de (x, z, t) vers une hauteur, une normale, une profondeur, une
+ *          couleur. Il n'y a ici ni maillage, ni tampon, ni nuanceur — donc rien à
+ *          « brancher » et rien à croire sur parole : chaque formule a un témoin qui la
+ *          compare à sa loi physique. Le maillage et le rendu sont NOMMÉS comme non faits
+ *          à la fin de cet en-tête.
+ *
+ *          ── 0. LE DÉFERLEMENT : CE QUI EST PROMIS, ET CE QUI EST IMPOSSIBLE ICI ─────
+ *          🔴 UN CHAMP DE HAUTEUR NE PEUT PAS REPRÉSENTER UNE VAGUE QUI SE RETOURNE.
+ *          Une surface qui se replie est MULTIVALUÉE — au-dessus d'un même (x, z) il y a
+ *          deux nappes d'eau, la lèvre et le creux sous elle — et un `y = f(x, z)` n'en
+ *          rend qu'une, par définition. Aucun réglage ne contourne ça : ce n'est pas une
+ *          limite d'implémentation, c'est le type de l'objet. Ce fichier ne le promet
+ *          donc pas, et rien ici ne doit laisser croire qu'il le fait.
+ *
+ *          CE QUI EST LIVRÉ À LA PLACE : le DÉPLACEMENT HORIZONTAL de Gerstner (les
+ *          « choppy waves » de Tessendorf). Il élargit les creux, aiguise les crêtes, et
+ *          pousse jusqu'à l'AUTO-INTERSECTION du maillage — c'est-à-dire l'APPARENCE du
+ *          déferlement, obtenue sans jamais quitter le champ de hauteur.
+ *
+ *          ET ÇA SE MESURE, sans regarder : le JACOBIEN HORIZONTAL du déplacement,
+ *                 J = det( d(P.x, P.z) / d(x, z) )
+ *          vaut 1 quand rien ne bouge, décroît quand la crête se resserre, et PASSE SOUS
+ *          ZÉRO exactement quand l'application se replie sur elle-même — donc quand la
+ *          vague a brisé. C'est un NOMBRE et non un jugement à l'œil, et c'est lui qui
+ *          pilote l'écume de déferlement (voir `NkWaterFoam`).
+ *
+ *          ── 1. LA HOULE : somme de vagues de Gerstner ───────────────────────────────
+ *          Une sinusoïde ordinaire fait des vagues symétriques : crêtes et creux ont la
+ *          même forme, et l'océan ne ressemble pas à ça. Gerstner déplace le point AUSSI
+ *          horizontalement, vers la crête : les crêtes se resserrent et pointent, les
+ *          creux s'aplatissent et s'élargissent. C'est une solution exacte des équations
+ *          d'Euler en profondeur infinie (Gerstner 1802 ; en informatique graphique :
+ *          Fournier & Reeves, « A simple model of ocean waves », SIGGRAPH 1986, et la
+ *          forme utilisée ici, Mark Finch, « Effective Water Simulation from Physical
+ *          Models », GPU Gems chapitre 1, 2004).
+ *                 P.x = x + SOMME( Q_i A_i D_i.x cos(w_i (D_i . (x,z)) + phi_i t) )
+ *                 P.z = z + SOMME( Q_i A_i D_i.z cos(...) )
+ *                 P.y =     SOMME( A_i sin(...) )
+ *            w_i = 2 pi / lambda_i (nombre d'onde), phi_i = w_i c_i (pulsation),
+ *            Q_i = cambrure dans [0, 1], divisée par (w_i A_i N) pour qu'à Q = 1 la crête
+ *            soit au bord du repli sur elle-même (une boucle est laide et non physique).
+ *
+ *          NORMALE ANALYTIQUE, pas par différences finies. DEUX formules, et la mesure a
+ *          tranché entre elles :
+ *            (a) celle de GPU Gems 1 (éq. 12), `NkWaterNormalFast` :
+ *                 N.x = - SOMME( D_i.x  WA_i  C_i )
+ *                 N.z = - SOMME( D_i.z  WA_i  C_i )
+ *                 N.y = 1 - SOMME( Q_i  WA_i  S_i )      avec WA_i = w_i A_i
+ *                Elle est EXACTE pour UN train, et seulement du premier ordre pour une
+ *                SOMME : elle laisse tomber les termes croisés entre trains.
+ *            (b) le JACOBIEN COMPLET, ce que rend `NkWaterEval` par défaut : les deux
+ *                tangentes dP/dx et dP/dz sont dérivées analytiquement, terme à terme,
+ *                puis croisées. Toujours analytique — aucune différence finie, aucun
+ *                échantillonnage voisin — mais exacte pour une somme quelconque.
+ *          ⚠️ CE QUI A DÉCIDÉ, ET C'EST UNE MESURE, PAS UN GOÛT (06/09, 8 trains, cambrure
+ *          0,7, 200 points) : (a) s'écarte des différences finies du VRAI champ de
+ *          4,275 degrés ; (b) reste sous 0,01 degré. Le témoin (o) compare (b), le témoin
+ *          (o2) mesure l'écart de (a) et le DIT — il n'est pas là pour la condamner : à un
+ *          seul train elle est juste, et c'est un produit vectoriel de moins par sommet.
+ *
+ *          ── 2. LA DISPERSION : ce qui relie la vitesse à la longueur d'onde ─────────
+ *          Théorie linéaire d'Airy, relation de dispersion pour une profondeur h :
+ *                 omega^2 = g k tanh(k h),  k = 2 pi / lambda,  c = omega / k
+ *          Ses deux limites sont les deux régimes qu'on voit :
+ *            * EAU PROFONDE (k h >> 1, tanh -> 1) :  c = sqrt(g / k) = sqrt(g lambda / 2 pi)
+ *              — les grandes vagues vont plus vite que les petites, c'est ce qui fait le
+ *              tri de la houle qui arrive d'une tempête lointaine.
+ *            * EAU PEU PROFONDE (k h << 1, tanh(x) -> x) : c = sqrt(g h)
+ *              — la vitesse ne dépend PLUS de la longueur d'onde, seulement du fond. Une
+ *              vague qui approche du rivage RALENTIT ; sa période étant conservée, sa
+ *              longueur d'onde raccourcit et son amplitude monte : elle se CAMBRE. C'est
+ *              exactement la question de Rodolf sur les fonds marins.
+ *          Les deux limites sont vérifiées par les témoins (j) et (r), et la vitesse de
+ *          phase y est MESURÉE en suivant une crête, pas recalculée depuis la formule.
+ *
+ *          ── 3. LA COULEUR : Beer-Lambert, et le rouge s'en va le premier ────────────
+ *                 T(d) = exp(-sigma d),  sigma en m^-1, d en mètres
+ *          Coefficients de l'eau PURE, avec leur source et sa condition :
+ *            * 0,34 m^-1 à 650 nm (rouge) et 0,0044 m^-1 à 418 nm (le MINIMUM du spectre,
+ *              dans le bleu) sont les deux valeurs que j'ai pu sourcer le 06/09 chez
+ *              Pope & Fry, « Absorption spectrum (380-700 nm) of pure water. II.
+ *              Integrating cavity measurements », Applied Optics 36(33), 1997.
+ *            * ⚠️ La valeur du VERT (~550 nm) et celle du bleu à 450 nm, je ne les ai PAS
+ *              sourcées : les 0,06 et 0,01 m^-1 ci-dessous sont des ordres de grandeur
+ *              interpolés à la main entre les deux points ci-dessus. Je le dis au lieu de
+ *              laisser croire que les trois chiffres ont le même statut.
+ *            * Et c'est de l'eau PURE : une mer réelle porte du plancton et des
+ *              sédiments, qui absorbent surtout dans le bleu et font le vert des côtes.
+ *              Le paramètre existe (`absorption`), la valeur par défaut est l'eau pure.
+ *          Le rapport 0,34 / 0,0044 = 77 est la raison pour laquelle tout devient bleu
+ *          en profondeur : à 3 m il reste 36 % du rouge et 98,7 % du bleu.
+ *
+ *          ── CE QUI N'EST PAS FAIT, ET QUI EST NOMMÉ ─────────────────────────────────
+ *            * LE MAILLAGE. Décision prise, non implémentée : GRILLE PROJETÉE (Claes
+ *              Johanson, « Real-time water rendering — introducing the projected grid
+ *              concept », mémoire, Lund 2004) plutôt qu'anneaux concentriques. Raison :
+ *              le nombre de sommets est CONSTANT et leur densité est uniforme À L'ÉCRAN,
+ *              donc le coût ne dépend ni de la distance de vue ni de la taille de
+ *              l'océan ; les anneaux concentriques, eux, dépensent des sommets au loin et
+ *              obligent à gérer les raccords de niveau de détail. Ce qu'elle coûte, dit :
+ *              la projection doit être bornée quand la caméra regarde l'horizon, et elle
+ *              ondule si on ne fige pas le plan de base.
+ *            * LE RENDU. Aucun nuanceur, aucun matériau branché. `NkWaterShade` rend la
+ *              couleur que le nuanceur devrait produire ; personne ne l'appelle encore.
+ *            * L'ÉCUME reste une VALEUR (0 à 1), pas une texture ni des particules — mais
+ *              elle est désormais un CHAMP : sa troisième source est le jacobien, donc
+ *              elle vaut zéro là où la surface ne se resserre pas. Une valeur par point
+ *              n'est pas une texture ; c'est ce qu'un nuanceur consomme pour en faire une.
+ *            * Le cambrement modifie la vitesse et l'amplitude. La vague NE SE RETOURNE
+ *              PAS ici, et ne le pourra jamais dans un champ de hauteur (§0) ; ce qui est
+ *              mesuré est le REPLI de l'application horizontale, par `jacobianXZ`.
+ *
+ *          ── ⚠️ AJOUT DU 2026-09-14 : LA PERTURBATION, ET SON SENS D'ERREUR ──────────
+ *          Rodolf, DEUX fois : « quand c'est calme on ne ressent pas l'impact du cube en
+ *          mouvement sur l'eau ». La cause est écrite plus haut sans qu'on l'ait lue
+ *          comme un défaut : ce fichier est une FONCTION de (x, z, t), et un corps ne
+ *          peut pas influencer une formule. L'état manquant est dans
+ *          `NkWaterDisturbance.h` ; il entre ICI, et NULLE PART AILLEURS.
+ *
+ *          POURQUOI ICI ET PAS DANS LE PRODUCTEUR DE MAILLAGE. `NkWaterBuildVertices` est
+ *          le SEUL site qui peigne l'eau (mesuré : `git grep NkWaterEval` rend le
+ *          producteur, la sonde de Demo3D et deux bancs). Si la perturbation s'ajoutait
+ *          là-bas, la physique interrogerait une surface et le GPU en dessinerait une
+ *          autre — un corps flotterait à côté de sa propre trace. Une seule source.
+ *
+ *          🔴 LE DÉFAUT EST `nullptr`, ET LE CONTRAT EST « AU BIT ». Sans perturbation,
+ *          pas une addition ne s'exécute : chaque contribution est testée `!= 0.f` avant
+ *          d'être ajoutée. Ce n'est pas de la superstition — `y + 0.0f` vaut `+0.0f`
+ *          quand `y` vaut `-0.0f`, donc « ajouter zéro » n'est PAS l'identité en
+ *          flottant. Les appelants d'avant ce jour (le producteur, `NkWaterSystem`, la
+ *          sonde océan, `test_ocean_grille.cpp`) rendent EXACTEMENT ce qu'ils rendaient.
+ *          C'est la précaution que `NkWaterFoam(..., jacobian = 1.f)` et
+ *          `NkWaterMeshParams::shade = false` ont déjà prise dans ces mêmes fichiers.
+ *
+ *          CE QUE LA PERTURBATION NE TOUCHE PAS, ET C'EST DÉLIBÉRÉ : elle n'ajoute qu'à
+ *          la HAUTEUR et aux deux pentes verticales. `jacobianXZ` ne lit que les
+ *          composantes x et z des tangentes — il est donc INCHANGÉ, et avec lui l'écume
+ *          de déferlement et la préimage `NkWaterInverseXZ`, qui n'ont aucune raison de
+ *          dépendre d'un objet posé sur l'eau. `normalFast` (la forme de GPU Gems, gardée
+ *          pour la comparaison du témoin (o2)) n'est PAS corrigée non plus : elle mesure
+ *          l'écart d'une approximation de la HOULE, et la polluer la rendrait muette.
  * @ingroup NKMath
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
 
 #ifndef __NKENTSEU_NKMATH_NKWATERSURFACE_H__
 #define __NKENTSEU_NKMATH_NKWATERSURFACE_H__
-// =============================================================================
-// NkWaterSurface.h — L'ÉTENDUE D'EAU : la houle de Gerstner, la profondeur, et
-// ce que la profondeur pilote (2026-09-06).
-// ROADMAP_PRODUITS.md §6.2 famille « hauteur d'eau » et §6.6 point 5.
-// Question de Rodolf le 05/09 : « l'océan peut être un plan qui s'anime, mais
-// comment gérer le splash, les fonds marins ? » — le splash est dans
-// NkSplashLaw.h ; les fonds marins sont ICI, et la réponse tient en une ligne :
-//
-//        profondeur = hauteur_de_la_surface - hauteur_du_TERRAIN
-//
-// Le fond n'est pas de l'eau. C'est du terrain, et cette seule soustraction
-// donne les trois choses qu'on voit : la COULEUR (Beer-Lambert, le rouge part le
-// premier), l'ÉCUME près du rivage, et le CAMBREMENT des vagues qui ralentissent
-// en arrivant sur la plage.
-//
-// ⚠️ CE QUE CE FICHIER EST, ET CE QU'IL N'EST PAS. C'est le MODÈLE : des
-// fonctions de (x, z, t) vers une hauteur, une normale, une profondeur, une
-// couleur. Il n'y a ici ni maillage, ni tampon, ni nuanceur — donc rien à
-// « brancher » et rien à croire sur parole : chaque formule a un témoin qui la
-// compare à sa loi physique. Le maillage et le rendu sont NOMMÉS comme non faits
-// à la fin de cet en-tête.
-//
-// ── 0. LE DÉFERLEMENT : CE QUI EST PROMIS, ET CE QUI EST IMPOSSIBLE ICI ─────
-// 🔴 UN CHAMP DE HAUTEUR NE PEUT PAS REPRÉSENTER UNE VAGUE QUI SE RETOURNE.
-// Une surface qui se replie est MULTIVALUÉE — au-dessus d'un même (x, z) il y a
-// deux nappes d'eau, la lèvre et le creux sous elle — et un `y = f(x, z)` n'en
-// rend qu'une, par définition. Aucun réglage ne contourne ça : ce n'est pas une
-// limite d'implémentation, c'est le type de l'objet. Ce fichier ne le promet
-// donc pas, et rien ici ne doit laisser croire qu'il le fait.
-//
-// CE QUI EST LIVRÉ À LA PLACE : le DÉPLACEMENT HORIZONTAL de Gerstner (les
-// « choppy waves » de Tessendorf). Il élargit les creux, aiguise les crêtes, et
-// pousse jusqu'à l'AUTO-INTERSECTION du maillage — c'est-à-dire l'APPARENCE du
-// déferlement, obtenue sans jamais quitter le champ de hauteur.
-//
-// ET ÇA SE MESURE, sans regarder : le JACOBIEN HORIZONTAL du déplacement,
-//        J = det( d(P.x, P.z) / d(x, z) )
-// vaut 1 quand rien ne bouge, décroît quand la crête se resserre, et PASSE SOUS
-// ZÉRO exactement quand l'application se replie sur elle-même — donc quand la
-// vague a brisé. C'est un NOMBRE et non un jugement à l'œil, et c'est lui qui
-// pilote l'écume de déferlement (voir `NkWaterFoam`).
-//
-// ── 1. LA HOULE : somme de vagues de Gerstner ───────────────────────────────
-// Une sinusoïde ordinaire fait des vagues symétriques : crêtes et creux ont la
-// même forme, et l'océan ne ressemble pas à ça. Gerstner déplace le point AUSSI
-// horizontalement, vers la crête : les crêtes se resserrent et pointent, les
-// creux s'aplatissent et s'élargissent. C'est une solution exacte des équations
-// d'Euler en profondeur infinie (Gerstner 1802 ; en informatique graphique :
-// Fournier & Reeves, « A simple model of ocean waves », SIGGRAPH 1986, et la
-// forme utilisée ici, Mark Finch, « Effective Water Simulation from Physical
-// Models », GPU Gems chapitre 1, 2004).
-//        P.x = x + SOMME( Q_i A_i D_i.x cos(w_i (D_i . (x,z)) + phi_i t) )
-//        P.z = z + SOMME( Q_i A_i D_i.z cos(...) )
-//        P.y =     SOMME( A_i sin(...) )
-//   w_i = 2 pi / lambda_i (nombre d'onde), phi_i = w_i c_i (pulsation),
-//   Q_i = cambrure dans [0, 1], divisée par (w_i A_i N) pour qu'à Q = 1 la crête
-//   soit au bord du repli sur elle-même (une boucle est laide et non physique).
-//
-// NORMALE ANALYTIQUE, pas par différences finies. DEUX formules, et la mesure a
-// tranché entre elles :
-//   (a) celle de GPU Gems 1 (éq. 12), `NkWaterNormalFast` :
-//        N.x = - SOMME( D_i.x  WA_i  C_i )
-//        N.z = - SOMME( D_i.z  WA_i  C_i )
-//        N.y = 1 - SOMME( Q_i  WA_i  S_i )      avec WA_i = w_i A_i
-//       Elle est EXACTE pour UN train, et seulement du premier ordre pour une
-//       SOMME : elle laisse tomber les termes croisés entre trains.
-//   (b) le JACOBIEN COMPLET, ce que rend `NkWaterEval` par défaut : les deux
-//       tangentes dP/dx et dP/dz sont dérivées analytiquement, terme à terme,
-//       puis croisées. Toujours analytique — aucune différence finie, aucun
-//       échantillonnage voisin — mais exacte pour une somme quelconque.
-// ⚠️ CE QUI A DÉCIDÉ, ET C'EST UNE MESURE, PAS UN GOÛT (06/09, 8 trains, cambrure
-// 0,7, 200 points) : (a) s'écarte des différences finies du VRAI champ de
-// 4,275 degrés ; (b) reste sous 0,01 degré. Le témoin (o) compare (b), le témoin
-// (o2) mesure l'écart de (a) et le DIT — il n'est pas là pour la condamner : à un
-// seul train elle est juste, et c'est un produit vectoriel de moins par sommet.
-//
-// ── 2. LA DISPERSION : ce qui relie la vitesse à la longueur d'onde ─────────
-// Théorie linéaire d'Airy, relation de dispersion pour une profondeur h :
-//        omega^2 = g k tanh(k h),  k = 2 pi / lambda,  c = omega / k
-// Ses deux limites sont les deux régimes qu'on voit :
-//   * EAU PROFONDE (k h >> 1, tanh -> 1) :  c = sqrt(g / k) = sqrt(g lambda / 2 pi)
-//     — les grandes vagues vont plus vite que les petites, c'est ce qui fait le
-//     tri de la houle qui arrive d'une tempête lointaine.
-//   * EAU PEU PROFONDE (k h << 1, tanh(x) -> x) : c = sqrt(g h)
-//     — la vitesse ne dépend PLUS de la longueur d'onde, seulement du fond. Une
-//     vague qui approche du rivage RALENTIT ; sa période étant conservée, sa
-//     longueur d'onde raccourcit et son amplitude monte : elle se CAMBRE. C'est
-//     exactement la question de Rodolf sur les fonds marins.
-// Les deux limites sont vérifiées par les témoins (j) et (r), et la vitesse de
-// phase y est MESURÉE en suivant une crête, pas recalculée depuis la formule.
-//
-// ── 3. LA COULEUR : Beer-Lambert, et le rouge s'en va le premier ────────────
-//        T(d) = exp(-sigma d),  sigma en m^-1, d en mètres
-// Coefficients de l'eau PURE, avec leur source et sa condition :
-//   * 0,34 m^-1 à 650 nm (rouge) et 0,0044 m^-1 à 418 nm (le MINIMUM du spectre,
-//     dans le bleu) sont les deux valeurs que j'ai pu sourcer le 06/09 chez
-//     Pope & Fry, « Absorption spectrum (380-700 nm) of pure water. II.
-//     Integrating cavity measurements », Applied Optics 36(33), 1997.
-//   * ⚠️ La valeur du VERT (~550 nm) et celle du bleu à 450 nm, je ne les ai PAS
-//     sourcées : les 0,06 et 0,01 m^-1 ci-dessous sont des ordres de grandeur
-//     interpolés à la main entre les deux points ci-dessus. Je le dis au lieu de
-//     laisser croire que les trois chiffres ont le même statut.
-//   * Et c'est de l'eau PURE : une mer réelle porte du plancton et des
-//     sédiments, qui absorbent surtout dans le bleu et font le vert des côtes.
-//     Le paramètre existe (`absorption`), la valeur par défaut est l'eau pure.
-// Le rapport 0,34 / 0,0044 = 77 est la raison pour laquelle tout devient bleu
-// en profondeur : à 3 m il reste 36 % du rouge et 98,7 % du bleu.
-//
-// ── CE QUI N'EST PAS FAIT, ET QUI EST NOMMÉ ─────────────────────────────────
-//   * LE MAILLAGE. Décision prise, non implémentée : GRILLE PROJETÉE (Claes
-//     Johanson, « Real-time water rendering — introducing the projected grid
-//     concept », mémoire, Lund 2004) plutôt qu'anneaux concentriques. Raison :
-//     le nombre de sommets est CONSTANT et leur densité est uniforme À L'ÉCRAN,
-//     donc le coût ne dépend ni de la distance de vue ni de la taille de
-//     l'océan ; les anneaux concentriques, eux, dépensent des sommets au loin et
-//     obligent à gérer les raccords de niveau de détail. Ce qu'elle coûte, dit :
-//     la projection doit être bornée quand la caméra regarde l'horizon, et elle
-//     ondule si on ne fige pas le plan de base.
-//   * LE RENDU. Aucun nuanceur, aucun matériau branché. `NkWaterShade` rend la
-//     couleur que le nuanceur devrait produire ; personne ne l'appelle encore.
-//   * L'ÉCUME reste une VALEUR (0 à 1), pas une texture ni des particules — mais
-//     elle est désormais un CHAMP : sa troisième source est le jacobien, donc
-//     elle vaut zéro là où la surface ne se resserre pas. Une valeur par point
-//     n'est pas une texture ; c'est ce qu'un nuanceur consomme pour en faire une.
-//   * Le cambrement modifie la vitesse et l'amplitude. La vague NE SE RETOURNE
-//     PAS ici, et ne le pourra jamais dans un champ de hauteur (§0) ; ce qui est
-//     mesuré est le REPLI de l'application horizontale, par `jacobianXZ`.
-// =============================================================================
-// ── ⚠️ AJOUT DU 2026-09-14 : LA PERTURBATION, ET SON SENS D'ERREUR ──────────
-// Rodolf, DEUX fois : « quand c'est calme on ne ressent pas l'impact du cube en
-// mouvement sur l'eau ». La cause est écrite plus haut sans qu'on l'ait lue
-// comme un défaut : ce fichier est une FONCTION de (x, z, t), et un corps ne
-// peut pas influencer une formule. L'état manquant est dans
-// `NkWaterDisturbance.h` ; il entre ICI, et NULLE PART AILLEURS.
-//
-// POURQUOI ICI ET PAS DANS LE PRODUCTEUR DE MAILLAGE. `NkWaterBuildVertices` est
-// le SEUL site qui peigne l'eau (mesuré : `git grep NkWaterEval` rend le
-// producteur, la sonde de Demo3D et deux bancs). Si la perturbation s'ajoutait
-// là-bas, la physique interrogerait une surface et le GPU en dessinerait une
-// autre — un corps flotterait à côté de sa propre trace. Une seule source.
-//
-// 🔴 LE DÉFAUT EST `nullptr`, ET LE CONTRAT EST « AU BIT ». Sans perturbation,
-// pas une addition ne s'exécute : chaque contribution est testée `!= 0.f` avant
-// d'être ajoutée. Ce n'est pas de la superstition — `y + 0.0f` vaut `+0.0f`
-// quand `y` vaut `-0.0f`, donc « ajouter zéro » n'est PAS l'identité en
-// flottant. Les appelants d'avant ce jour (le producteur, `NkWaterSystem`, la
-// sonde océan, `test_ocean_grille.cpp`) rendent EXACTEMENT ce qu'ils rendaient.
-// C'est la précaution que `NkWaterFoam(..., jacobian = 1.f)` et
-// `NkWaterMeshParams::shade = false` ont déjà prise dans ces mêmes fichiers.
-//
-// CE QUE LA PERTURBATION NE TOUCHE PAS, ET C'EST DÉLIBÉRÉ : elle n'ajoute qu'à
-// la HAUTEUR et aux deux pentes verticales. `jacobianXZ` ne lit que les
-// composantes x et z des tangentes — il est donc INCHANGÉ, et avec lui l'écume
-// de déferlement et la préimage `NkWaterInverseXZ`, qui n'ont aucune raison de
-// dépendre d'un objet posé sur l'eau. `normalFast` (la forme de GPU Gems, gardée
-// pour la comparaison du témoin (o2)) n'est PAS corrigée non plus : elle mesure
-// l'écart d'une approximation de la HOULE, et la polluer la rendrait muette.
 #include "NKMath/NkFunctions.h"
 #include "NKMath/NkVec.h"
 #include "NKMath/NkWaterDisturbance.h"
@@ -188,17 +176,17 @@ namespace nkentseu {
 		// ⚠️ PAS `NK_G` : ce nom est DEJA pris dans NKMath par la constante
 		// gravitationnelle universelle. Deux `NK_G` de types differents, et le
 		// compilateur l a dit tout de suite -- il aurait pu ne pas le dire.
-		constexpr float32 NK_NORMAL_GRAVITY = 9.80665f; // m/s^2 (valeur normale, CGPM 1901)
+		constexpr float32 NK_NORMAL_GRAVITY = 9.80665f; ///< Pesanteur normale (m/s^2, CGPM 1901).
 
 		/**
 		 * @brief Un train de vagues.
 		 */
 		struct NkGerstnerWave {
-				float32 amplitude = 0.3f;		// m (demi-hauteur crête-creux)
-				float32 wavelength = 10.f;		// m
-				NkVec2f direction = {1.f, 0.f}; // unitaire, dans le plan XZ
-				float32 steepness = 0.5f;		// Q dans [0, 1] : 0 = sinusoïde, 1 = crête au bord du repli
-				float32 phase = 0.f;			// rad, décalage à t = 0
+				float32 amplitude = 0.3f;		///< Demi-hauteur crête-creux (m).
+				float32 wavelength = 10.f;		///< Longueur d'onde (m).
+				NkVec2f direction = {1.f, 0.f}; ///< Direction unitaire dans le plan XZ.
+				float32 steepness = 0.5f;		///< Raideur Q dans [0, 1] : 0 = sinusoïde, 1 = bord du repli.
+				float32 phase = 0.f;			///< Décalage de phase à t = 0 (rad).
 		};
 
 		/**
@@ -206,12 +194,12 @@ namespace nkentseu {
 		 * dispersion et gravité.
 		 */
 		struct NkWaterParams {
-				NkGerstnerWave waves[8];
-				uint32 waveCount = 0;
+				NkGerstnerWave waves[8]; ///< Jusqu'à 8 trains de vagues.
+				uint32 waveCount = 0;	 ///< Nombre de trains utilisés.
 				// Profondeur d'eau de RÉFÉRENCE pour la dispersion (m). <= 0 = eau
 				// profonde (tanh -> 1). C'est cette valeur que le rivage fait varier.
-				float32 depth = 0.f;
-				float32 gravity = NK_NORMAL_GRAVITY;
+				float32 depth = 0.f;				 ///< Profondeur de référence (m) ; <= 0 = eau profonde.
+				float32 gravity = NK_NORMAL_GRAVITY; ///< Pesanteur (m/s^2).
 		};
 
 		/**
@@ -245,9 +233,9 @@ namespace nkentseu {
 		 * @brief Ce qu'un point de la surface rend.
 		 */
 		struct NkWaterPoint {
-				NkVec3f position = {0.f, 0.f, 0.f};	  // le point DÉPLACÉ (x et z bougent : c'est Gerstner)
-				NkVec3f normal = {0.f, 1.f, 0.f};	  // analytique EXACTE (jacobien complet), unitaire
-				NkVec3f normalFast = {0.f, 1.f, 0.f}; // la forme de GPU Gems, pour comparaison (temoin (o2))
+				NkVec3f position = {0.f, 0.f, 0.f};	  ///< Le point DÉPLACÉ (x et z bougent aussi : Gerstner).
+				NkVec3f normal = {0.f, 1.f, 0.f};	  ///< Normale analytique exacte (jacobien complet), unitaire.
+				NkVec3f normalFast = {0.f, 1.f, 0.f}; ///< Normale approchée de GPU Gems, pour comparaison.
 				// LE JACOBIEN HORIZONTAL, det( d(P.x, P.z) / d(x, z) ).
 				// 1 = rien ne bouge · < 1 = la crête se resserre · <= 0 = l'application
 				// se replie, la vague a BRISÉ.
@@ -262,16 +250,16 @@ namespace nkentseu {
 				//     | jxx  jxz |     | dP.x/dx   dP.x/dz |
 				//     | jzx  jzz |  =  | dP.z/dx   dP.z/dz |
 				// Au repos c'est l'identité, donc jxx = jzz = 1 et jxz = jzx = 0.
-				float32 jxx = 1.f, jxz = 0.f;
-				float32 jzx = 0.f, jzz = 1.f;
-				float32 jacobianXZ = 1.f;
+				float32 jxx = 1.f, jxz = 0.f; ///< Première ligne du jacobien horizontal.
+				float32 jzx = 0.f, jzz = 1.f; ///< Seconde ligne du jacobien horizontal.
+				float32 jacobianXZ = 1.f;	  ///< Déterminant : 1 au repos, <= 0 quand la vague a brisé.
 				// ── LA TANGENTE, dP/dx normalisée ───────────────────────────────────
 				// Exposée pour la même raison que le jacobien : elle est DÉJÀ dérivée
 				// analytiquement pour la normale, et un consommateur qui en a besoin
 				// (le format de sommet `Default3D` en réclame une) la refabriquerait
 				// sinon par un produit vectoriel approché — une seconde version, fausse
 				// d'une autre manière, et silencieuse. Au repos c'est (1, 0, 0).
-				NkVec3f tangent = {1.f, 0.f, 0.f};
+				NkVec3f tangent = {1.f, 0.f, 0.f}; ///< Tangente dP/dx unitaire.
 		};
 
 		/**
@@ -462,12 +450,12 @@ namespace nkentseu {
 		struct NkWaterOptics {
 				// Coefficients d'absorption (m^-1) par canal. Défaut : eau pure, avec
 				// l'avertissement de l'en-tête sur le statut de chaque chiffre.
-				NkVec3f absorption = {0.34f, 0.06f, 0.01f};
-				NkVec3f deepColor = {0.02f, 0.08f, 0.14f}; // ce qu'on voit quand tout est absorbé
+				NkVec3f absorption = {0.34f, 0.06f, 0.01f}; ///< Absorption par canal (m^-1).
+				NkVec3f deepColor = {0.02f, 0.08f, 0.14f};	///< Couleur vue quand tout est absorbé.
 				// Écume : au-dessus du fond quand la profondeur passe sous ce seuil (m)...
-				float32 shoreDepth = 0.6f;
+				float32 shoreDepth = 0.6f; ///< Profondeur sous laquelle il y a de l'écume (m).
 				// ...et sur les crêtes au-dessus de cette hauteur (m).
-				float32 crestHeight = 0.35f;
+				float32 crestHeight = 0.35f; ///< Hauteur de crête au-dessus de laquelle il y a de l'écume (m).
 				// ── L'ÉCUME DE DÉFERLEMENT ──────────────────────────────────────
 				// Seuil de JACOBIEN sous lequel l'eau est considérée comme en train de
 				// briser. J = 1 au repos, 0 au repli sur soi.
@@ -476,7 +464,7 @@ namespace nkentseu {
 				// vrais même sur une mer d'huile. Celui-ci porte sur la DÉFORMATION : il
 				// ne se déclenche que là où la surface se resserre réellement, et c'est
 				// ce qui fait de l'écume un CHAMP au lieu d'une valeur allumée partout.
-				float32 breakJacobian = 0.5f;
+				float32 breakJacobian = 0.5f; ///< Seuil de jacobien sous lequel l'eau brise.
 		};
 
 		/**

@@ -1,49 +1,37 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkAngle.h
-// =============================================================================
-// Description :
-//   Classe NkAngle - Représentation d'un angle avec wrapping automatique.
-//   Support float32/float64, sérialisation, fonctions avancées.
-//
-// Date     : 2026-04-26
-// Version  : 2.0.0
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-//
-// RÉSUMÉ:
-//   Classe template pour la manipulation d'angles avec normalisation automatique
-//   dans l'intervalle (-180°, 180°]. Supporte float32 (NkAngle) et float64 (NkAngleD).
-//   Inclut sérialisation binaire, fonctions avancées (Lerp, ShortestArc), et
-//   wrapping optimisé pour inputs extrêmes.
-//
-// CARACTÉRISTIQUES:
-//   - Template NkAngleT<Precision> pour support float32/float64 générique
-//   - Typedefs pratiques : NkAngle = NkAngleT<float32>, NkAngleD = NkAngleT<float64>
-//   - Wrapping optimisé : NkFmod pour inputs extrêmes, boucles fines près des limites
-//   - Fonctions avancées libres : LerpAngle(), ShortestArc(), DeltaAngle()
-//   - Sérialisation binaire : Save/Load pour persistance et réseau
-//   - Conversion radians ⇄ degrés à la demande, thread-safe, sans cache
-//   - Opérateurs arithmétiques complets avec tolérance epsilon pour comparaisons
-//   - Fonctions critiques inline avec NKENTSEU_MATH_API_FORCE_INLINE
-//   - Fonctions non-inline exportées avec NKENTSEU_MATH_API
-//
-// DÉPENDANCES:
-//   - NKCore/NkTypes.h          : Types fondamentaux (float32, float64, etc.)
-//   - NKMath/NkMathApi.h        : Macros d'export NKENTSEU_MATH_API
-//   - NKMath/NkFunctions.h      : Fonctions mathématiques NkFabs, NkFmod, NkEpsilon
-//   - NKCore/NkString.h         : Chaîne de caractères pour ToString()
-//   - NKCore/NkSerialization.h  : (optionnel) pour sérialisation avancée
-//
-// -----------------------------------------------------------------------------
-
 /**
  * @file NkAngle.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Angle avec normalisation automatique dans (-180°, 180°], en float32 et float64.
+ * @details Classe NkAngle - Représentation d'un angle avec wrapping automatique.
+ *            Support float32/float64, sérialisation, fonctions avancées.
+ *
+ *          Version  : 2.0.0
+ *
+ *          RÉSUMÉ:
+ *            Classe template pour la manipulation d'angles avec normalisation automatique
+ *            dans l'intervalle (-180°, 180°]. Supporte float32 (NkAngle) et float64 (NkAngleD).
+ *            Inclut sérialisation binaire, fonctions avancées (Lerp, ShortestArc), et
+ *            wrapping optimisé pour inputs extrêmes.
+ *
+ *          CARACTÉRISTIQUES:
+ *            - Template NkAngleT<Precision> pour support float32/float64 générique
+ *            - Typedefs pratiques : NkAngle = NkAngleT<float32>, NkAngleD = NkAngleT<float64>
+ *            - Wrapping optimisé : NkFmod pour inputs extrêmes, boucles fines près des limites
+ *            - Fonctions avancées libres : LerpAngle(), ShortestArc(), DeltaAngle()
+ *            - Sérialisation binaire : Save/Load pour persistance et réseau
+ *            - Conversion radians ⇄ degrés à la demande, thread-safe, sans cache
+ *            - Opérateurs arithmétiques complets avec tolérance epsilon pour comparaisons
+ *            - Fonctions critiques inline avec NKENTSEU_MATH_API_FORCE_INLINE
+ *            - Fonctions non-inline exportées avec NKENTSEU_MATH_API
+ *
+ *          DÉPENDANCES:
+ *            - NKCore/NkTypes.h          : Types fondamentaux (float32, float64, etc.)
+ *            - NKMath/NkMathApi.h        : Macros d'export NKENTSEU_MATH_API
+ *            - NKMath/NkFunctions.h      : Fonctions mathématiques NkFabs, NkFmod, NkEpsilon
+ *            - NKCore/NkString.h         : Chaîne de caractères pour ToString()
+ *            - NKCore/NkSerialization.h  : (optionnel) pour sérialisation avancée
  * @ingroup NKMath
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -794,14 +782,28 @@ namespace nkentseu {
 			return NkFormat("{0}", *this);
 		}
 
+		/**
+		 * @brief Rend le texte d'un angle en simple précision.
+		 * @param a Angle.
+		 * @return Sa représentation textuelle.
+		 */
 		inline NkString ToString(const NkAngleT<float32> &a) {
 			return a.ToString();
 		}
 
+		/**
+		 * @brief Représentation textuelle d'un angle en double précision.
+		 * @return La chaîne formatée.
+		 */
 		template <> inline NkString NkAngleT<float64>::ToString() const {
 			return NkFormat("{0}", *this);
 		}
 
+		/**
+		 * @brief Rend le texte d'un angle en double précision.
+		 * @param a Angle.
+		 * @return Sa représentation textuelle.
+		 */
 		inline NkString ToString(const NkAngleT<float64> &a) {
 			return a.ToString();
 		}
@@ -824,7 +826,6 @@ namespace nkentseu {
 	 * @param props Options de formatage du texte produit (type de format, largeur)
 	 * @return La chaîne obtenue : surcharge ADL de NkToString pour NkAngleT avec support de formatage
 	 */
-
 	inline NkString NkToString(const math::NkAngleT<float32> &a, const NkFormatProps &props) {
 		// doit afficher en degrer radian ou sans specification de formatage
 		if (props.type == 'd') {
@@ -1223,11 +1224,6 @@ namespace nkentseu {
  *   - NkAngleT<Precision, Unit> pour support radians comme unité interne (conversion différente)
  *   - Ces extensions nécessiteraient une refactorisation plus poussée de l'API
  */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
 // Création : 2026-04-26
 // Dernière modification : 2026-04-26 (v2.0 : template precision, sérialisation, fonctions avancées, wrapping optimisé)
 // ============================================================

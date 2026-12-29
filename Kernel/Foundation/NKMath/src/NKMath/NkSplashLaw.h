@@ -1,83 +1,70 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkSplashLaw.h
-// =============================================================================
-// Description :
-//   La loi d'éclaboussure : des contacts publiés aux gouttes qui en naissent.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkSplashLaw.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Loi d'éclaboussure : des contacts publiés aux gouttes qui en naissent.
+ * @details la LOI d'éclaboussure : d'un contact publié aux gouttes qui
+ *          en naissent (2026-09-06). ROADMAP_PRODUITS.md §6.6, palier 1.
+ *
+ *          Pourquoi ICI et pas dans NKRenderer : ce fichier ne fabrique pas de
+ *          particules, il fabrique des NOMBRES et des DIRECTIONS. L'adaptateur qui
+ *          transforme un NkSplashDrop en NkParticleBirth tient en six lignes et vit chez
+ *          le système d'effets (NKRenderer/Tools/VFX/NkSplashEmitter.h). Séparer les deux
+ *          met la loi -- la seule chose qui puisse être fausse -- dans le module dont les
+ *          tests sont les moins chers à construire, et la rend lisible par le tissu, la
+ *          mousse ou l'audio le jour où ils la voudront.
+ *
+ *          ⚠️ LES DEUX LOIS, ET C'EST L'UTILISATEUR QUI CHOISIT — arbitrage de Rodolf,
+ *          2026-09-06 : *« pourquoi pas laisser les deux et l'utilisateur choisira ce qui
+ *          lui convient ? »*. Le 06/09 au matin ce fichier ne livrait qu'une loi (la
+ *          linéaire) et laissait l'autre accessible par un flottant nu ; c'était un choix
+ *          d'auteur, il est retiré. Les deux sont maintenant NOMMÉES et sélectionnables,
+ *          et le témoin porte sur les deux, pas sur une.
+ *
+ *                 n(vn) = dropsPerRef * ( (vn - speedThreshold) / speedRef ) ^ q
+ *                 avec n = 0 tant que vn <= speedThreshold, et q donné par `law` :
+ *
+ *                 NkSplashLawKind::Lineaire  -> q = 1   « deux fois la vitesse, deux
+ *                                                        fois plus de gouttes »
+ *                 NkSplashLawKind::Energie   -> q = 2   n proportionnel à l'énergie
+ *                                                        cinétique de l'impact (v²)
+ *                 NkSplashLawKind::Puissance -> q = freeExponent  (échappatoire d'auteur)
+ *
+ *          **LE DÉFAUT EST NOMMÉ : `NkSplashLawKind::Lineaire`.** Il est nommé ici, dans
+ *          l'initialiseur du champ, et dans le rapport — pas déduit d'un `1.f` posé au
+ *          milieu d'une liste de flottants.
+ *
+ *          ⚠️ `freeExponent` N'EST LU QUE SOUS `Puissance`. C'est délibéré et c'est la
+ *          seule forme honnête d'un choix à trois branches — mais le corpus interdit
+ *          qu'un paramètre présent soit silencieusement ignoré. Donc : (1) le nom le dit
+ *          (`…Libre`), (2) `NkSplashExponent()` est la SEULE porte qui décide, et
+ *          (3) le témoin (b11) mesure explicitement que le bouger sous `Lineaire` ne
+ *          change RIEN, et que le bouger sous `Puissance` change tout. Le silence est
+ *          mesuré au lieu d'être subi.
+ *
+ *          ARRIÈRE-PLAN, cité avec sa condition : Ihmsen, Akinci, Akinci, Teschner,
+ *          « Unified spray, foam and air bubbles for particle-based fluids », The Visual
+ *          Computer 28(6-8), 2012, génère la matière diffuse à partir de POTENTIELS
+ *          normalisés-bornés, dont un potentiel d'énergie cinétique (donc quadratique en
+ *          vitesse) multiplié par un potentiel d'air piégé. ⚠️ Je n'ai PAS pu ouvrir le
+ *          PDF (le fichier rendu par cg.informatik.uni-freiburg.de n'était pas
+ *          décodable le 06/09) : je cite le principe, PAS des numéros d'équation ni des
+ *          constantes. Notre loi est plus simple et assumée comme telle : un seuil, une
+ *          puissance, un plafond.
+ *
+ *          ARRONDI STOCHASTIQUE. n est réel ; le nombre de gouttes est entier. Prendre
+ *          floor() écrase tout ce qui est sous 1 goutte (un contact à 0,6 goutte n'en
+ *          produirait jamais) et casse la proportionnalité près du seuil. Ici la partie
+ *          fractionnaire est tirée par un HACHAGE DÉTERMINISTE de l'événement : sur un
+ *          grand nombre de contacts la moyenne vaut n exactement, et deux exécutions du
+ *          même banc rendent le même total (témoin (b8)).
  * @ingroup NKMath
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
 
 #ifndef __NKENTSEU_NKMATH_NKSPLASHLAW_H__
 #define __NKENTSEU_NKMATH_NKSPLASHLAW_H__
-// =============================================================================
-// NkSplashLaw.h — la LOI d'éclaboussure : d'un contact publié aux gouttes qui
-// en naissent (2026-09-06). ROADMAP_PRODUITS.md §6.6, palier 1.
-//
-// Pourquoi ICI et pas dans NKRenderer : ce fichier ne fabrique pas de
-// particules, il fabrique des NOMBRES et des DIRECTIONS. L'adaptateur qui
-// transforme un NkSplashDrop en NkParticleBirth tient en six lignes et vit chez
-// le système d'effets (NKRenderer/Tools/VFX/NkSplashEmitter.h). Séparer les deux
-// met la loi -- la seule chose qui puisse être fausse -- dans le module dont les
-// tests sont les moins chers à construire, et la rend lisible par le tissu, la
-// mousse ou l'audio le jour où ils la voudront.
-//
-// ⚠️ LES DEUX LOIS, ET C'EST L'UTILISATEUR QUI CHOISIT — arbitrage de Rodolf,
-// 2026-09-06 : *« pourquoi pas laisser les deux et l'utilisateur choisira ce qui
-// lui convient ? »*. Le 06/09 au matin ce fichier ne livrait qu'une loi (la
-// linéaire) et laissait l'autre accessible par un flottant nu ; c'était un choix
-// d'auteur, il est retiré. Les deux sont maintenant NOMMÉES et sélectionnables,
-// et le témoin porte sur les deux, pas sur une.
-//
-//        n(vn) = dropsPerRef * ( (vn - speedThreshold) / speedRef ) ^ q
-//        avec n = 0 tant que vn <= speedThreshold, et q donné par `law` :
-//
-//        NkSplashLawKind::Lineaire  -> q = 1   « deux fois la vitesse, deux
-//                                               fois plus de gouttes »
-//        NkSplashLawKind::Energie   -> q = 2   n proportionnel à l'énergie
-//                                               cinétique de l'impact (v²)
-//        NkSplashLawKind::Puissance -> q = freeExponent  (échappatoire d'auteur)
-//
-// **LE DÉFAUT EST NOMMÉ : `NkSplashLawKind::Lineaire`.** Il est nommé ici, dans
-// l'initialiseur du champ, et dans le rapport — pas déduit d'un `1.f` posé au
-// milieu d'une liste de flottants.
-//
-// ⚠️ `freeExponent` N'EST LU QUE SOUS `Puissance`. C'est délibéré et c'est la
-// seule forme honnête d'un choix à trois branches — mais le corpus interdit
-// qu'un paramètre présent soit silencieusement ignoré. Donc : (1) le nom le dit
-// (`…Libre`), (2) `NkSplashExponent()` est la SEULE porte qui décide, et
-// (3) le témoin (b11) mesure explicitement que le bouger sous `Lineaire` ne
-// change RIEN, et que le bouger sous `Puissance` change tout. Le silence est
-// mesuré au lieu d'être subi.
-//
-// ARRIÈRE-PLAN, cité avec sa condition : Ihmsen, Akinci, Akinci, Teschner,
-// « Unified spray, foam and air bubbles for particle-based fluids », The Visual
-// Computer 28(6-8), 2012, génère la matière diffuse à partir de POTENTIELS
-// normalisés-bornés, dont un potentiel d'énergie cinétique (donc quadratique en
-// vitesse) multiplié par un potentiel d'air piégé. ⚠️ Je n'ai PAS pu ouvrir le
-// PDF (le fichier rendu par cg.informatik.uni-freiburg.de n'était pas
-// décodable le 06/09) : je cite le principe, PAS des numéros d'équation ni des
-// constantes. Notre loi est plus simple et assumée comme telle : un seuil, une
-// puissance, un plafond.
-//
-// ARRONDI STOCHASTIQUE. n est réel ; le nombre de gouttes est entier. Prendre
-// floor() écrase tout ce qui est sous 1 goutte (un contact à 0,6 goutte n'en
-// produirait jamais) et casse la proportionnalité près du seuil. Ici la partie
-// fractionnaire est tirée par un HACHAGE DÉTERMINISTE de l'événement : sur un
-// grand nombre de contacts la moyenne vaut n exactement, et deux exécutions du
-// même banc rendent le même total (témoin (b8)).
-// =============================================================================
 #include "NKMath/NkContactEvent.h"
 #include "NKMath/NkFunctions.h"
 
@@ -91,9 +78,9 @@ namespace nkentseu {
 		 * et dans une interface. Ici l'auteur écrit ce qu'il veut, pas un 2.
 		 */
 		enum class NkSplashLawKind : uint32 {
-			NK_SplashLawKind_Linear = 0u, // q = 1 — DÉFAUT
-			NK_SplashLawKind_Energy = 1u, // q = 2
-			NK_SplashLawKind_Power = 2u,  // q = freeExponent
+			NK_SplashLawKind_Linear = 0u, ///< q = 1 : nombre proportionnel à la vitesse. DÉFAUT.
+			NK_SplashLawKind_Energy = 1u, ///< q = 2 : proportionnel à l'énergie cinétique.
+			NK_SplashLawKind_Power = 2u,  ///< q = freeExponent, choisi par l'auteur.
 		};
 
 		/**
@@ -103,21 +90,21 @@ namespace nkentseu {
 		struct NkSplashParams {
 				// Sous ce seuil d'impact, AUCUNE goutte (m/s). Le fluide au repos sur le
 				// fond touche en permanence : sans seuil, il pleuvrait des gouttes.
-				float32 speedThreshold = 0.5f;
-				float32 speedRef = 1.f;	   // m/s : la vitesse qui vaut `dropsPerRef` gouttes
-				float32 dropsPerRef = 4.f; // gouttes à (vn - seuil) = speedRef
+				float32 speedThreshold = 0.5f; ///< Vitesse d'impact sous laquelle il n'y a aucune goutte (m/s).
+				float32 speedRef = 1.f;		   ///< Vitesse au-delà du seuil qui vaut `dropsPerRef` gouttes (m/s).
+				float32 dropsPerRef = 4.f;	   ///< Nombre de gouttes à (vn - seuil) = speedRef.
 				// LE DÉFAUT, NOMMÉ. Changer cette ligne change la loi de tout le dépôt :
 				// c'est le seul endroit où le défaut existe.
-				NkSplashLawKind law = NkSplashLawKind::NK_SplashLawKind_Linear;
+				NkSplashLawKind law = NkSplashLawKind::NK_SplashLawKind_Linear; ///< Loi employée.
 				// Lu UNIQUEMENT quand law == Puissance (cf. en-tête, témoin (b11)).
-				float32 freeExponent = 1.f;
-				uint32 maxDropsPerEvent = 32u; // plafond DIT : un impact ne peut pas noyer la file
-				float32 coneHalfAngle = 0.6f;  // rad (~34°) autour de la réflexion
-				float32 speedScale = 0.35f;	   // vitesse de la goutte = speedScale * |v| du contact
-				float32 speedJitter = 0.3f;	   // +/- fraction sur cette vitesse
-				float32 life = 1.2f;		   // s
-				float32 offset = 0.01f;		   // m : la goutte naît à cette distance de la surface
-				uint32 seed = 0x9E3779B9u;	   // graine du hachage (déterminisme)
+				float32 freeExponent = 1.f;	   ///< Exposant q, lu seulement avec la loi Power.
+				uint32 maxDropsPerEvent = 32u; ///< Plafond de gouttes par impact.
+				float32 coneHalfAngle = 0.6f;  ///< Demi-angle du cône autour de la réflexion (rad, environ 34°).
+				float32 speedScale = 0.35f;	   ///< Vitesse de la goutte = speedScale x |v| du contact.
+				float32 speedJitter = 0.3f;	   ///< Fraction aléatoire, en plus ou en moins, sur cette vitesse.
+				float32 life = 1.2f;		   ///< Durée de vie d'une goutte (s).
+				float32 offset = 0.01f;		   ///< Distance à la surface où naît la goutte (m).
+				uint32 seed = 0x9E3779B9u;	   ///< Graine du hachage (déterminisme).
 		};
 
 		/**
@@ -125,9 +112,9 @@ namespace nkentseu {
 		 * NkParticleBirth ; rien ici ne connaît les particules.
 		 */
 		struct NkSplashDrop {
-				NkVec3f position = {0.f, 0.f, 0.f};
-				NkVec3f velocity = {0.f, 0.f, 0.f};
-				float32 life = 1.f;
+				NkVec3f position = {0.f, 0.f, 0.f}; ///< Point de naissance (m).
+				NkVec3f velocity = {0.f, 0.f, 0.f}; ///< Vitesse initiale (m/s).
+				float32 life = 1.f;					///< Durée de vie (s).
 		};
 
 		/**

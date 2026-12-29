@@ -1,16 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkRandom.cpp
-// =============================================================================
-// Description :
-//   Implémentation des fonctions non-template de la classe NkRandom.
-//   Ce fichier est minimal car la plupart des méthodes sont inline
-//   dans le header pour des raisons de performance et de simplicité.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkRandom.cpp
+ * @brief Implémentation des fonctions non-template de la classe NkRandom.
+ *        Ce fichier est minimal car la plupart des méthodes sont inline
+ *        dans le header pour des raisons de performance et de simplicité.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // =====================================================================
 // Inclusion de l'en-tête précompilé (requis en premier)

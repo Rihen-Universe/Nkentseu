@@ -1,36 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkMat.h
-// =============================================================================
-// Description :
-//   Définition des structures de matrices génériques NkMat2T<T>, NkMat3T<T>,
-//   et NkMat4T<T> pour les transformations linéaires et projectives 2D/3D/4D.
-//
-// Convention de stockage :
-//   COLUMN-MAJOR (compatible OpenGL / Vulkan) :
-//   - Layout mémoire : mat[col][row] — colonne 0 stockée en premier
-//   - Pour DirectX/HLSL (row-major) : utiliser ToRowMajor() avant upload GPU
-//   - L'opération mathématique M*v reste valable pour les deux API
-//
-// Extraction TRS robuste (NkMat4T) :
-//   - Extract() utilise un quaternion intermédiaire (méthode Shoemake 1994)
-//   - Évite le gimbal lock inhérent à la conversion directe matrice→Euler
-//   - Détection de singularité via GimbalPole() pour stabilité numérique
-//
-// Types disponibles (suffixes) :
-//   f = float32, d = float64 (pas de variants entiers pour les matrices)
-//   Exemple : NkMat4f = NkMat4T<float32>
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkMat.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Matrices 2x2, 3x3 et 4x4 rangées par colonnes : produits, inverses, transformations et projections.
+ * @details Définition des structures de matrices génériques NkMat2T<T>, NkMat3T<T>,
+ *            et NkMat4T<T> pour les transformations linéaires et projectives 2D/3D/4D.
+ *
+ *          Convention de stockage :
+ *            COLUMN-MAJOR (compatible OpenGL / Vulkan) :
+ *            - Layout mémoire : mat[col][row] — colonne 0 stockée en premier
+ *            - Pour DirectX/HLSL (row-major) : utiliser ToRowMajor() avant upload GPU
+ *            - L'opération mathématique M*v reste valable pour les deux API
+ *
+ *          Extraction TRS robuste (NkMat4T) :
+ *            - Extract() utilise un quaternion intermédiaire (méthode Shoemake 1994)
+ *            - Évite le gimbal lock inhérent à la conversion directe matrice→Euler
+ *            - Détection de singularité via GimbalPole() pour stabilité numérique
+ *
+ *          Types disponibles (suffixes) :
+ *            f = float32, d = float64 (pas de variants entiers pour les matrices)
+ *            Exemple : NkMat4f = NkMat4T<float32>
  * @ingroup NKMath
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -121,7 +111,7 @@ namespace nkentseu {
 				 */
 				union {
 						// Accès linéaire column-major pour opérations bas-niveau
-						T data[4];
+						T data[4]; ///< Les 4 coefficients, colonne après colonne.
 
 						/**
 						 * @brief Accès nommé par éléments individuels
@@ -141,30 +131,43 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Constructeurs
 				// -----------------------------------------------------------------
-				// Constructeur par défaut : initialise à la matrice identité 2×2
+				/** @brief Constructeur par défaut : la matrice identité 2×2. */
 				NkMat2T() noexcept {
 					col[0] = {T(1), T(0)};
 					col[1] = {T(0), T(1)};
 				}
 
-				// Constructeur scalaire : matrice diagonale avec valeur uniforme
+				/**
+				 * @brief Construit une matrice diagonale.
+				 * @param diagonalValue Valeur placée sur toute la diagonale.
+				 */
 				explicit NkMat2T(T diagonalValue) noexcept {
 					col[0] = {diagonalValue, T(0)};
 					col[1] = {T(0), diagonalValue};
 				}
 
-				// Constructeur par colonnes : initialise avec deux vecteurs 2D
+				/**
+				 * @brief Construit depuis ses deux colonnes.
+				 * @param column0 Première colonne.
+				 * @param column1 Seconde colonne.
+				 */
 				NkMat2T(const NkVec2T<T> &column0, const NkVec2T<T> &column1) noexcept {
 					col[0] = column0;
 					col[1] = column1;
 				}
 
-				// Constructeur élément par élément (ordre column-major explicite)
+				/**
+				 * @brief Construit coefficient par coefficient, colonne après colonne.
+				 * @param element00 Colonne 0, ligne 0.
+				 * @param element01 Colonne 0, ligne 1.
+				 * @param element10 Colonne 1, ligne 0.
+				 * @param element11 Colonne 1, ligne 1.
+				 */
 				NkMat2T(T element00, T element01, T element10, T element11) noexcept
 					: m00(element00), m01(element01), m10(element10), m11(element11) {
 				}
 
-				// Constructeur de copie : généré par défaut (optimisation compilateur)
+				/** @brief Constructeur de copie (généré par le compilateur). */
 				NkMat2T(const NkMat2T &) noexcept = default;
 
 				/**
@@ -454,7 +457,7 @@ namespace nkentseu {
 				 */
 				union {
 						// Accès linéaire column-major pour opérations bas-niveau
-						T data[9];
+						T data[9]; ///< Les 9 coefficients, colonne après colonne.
 
 						/**
 						 * @brief Accès nommé par éléments individuels
@@ -473,33 +476,52 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Constructeurs
 				// -----------------------------------------------------------------
-				// Constructeur par défaut : matrice identité 3×3
+				/** @brief Constructeur par défaut : la matrice identité 3×3. */
 				NkMat3T() noexcept {
 					col[0] = {T(1), T(0), T(0)};
 					col[1] = {T(0), T(1), T(0)};
 					col[2] = {T(0), T(0), T(1)};
 				}
 
-				// Constructeur scalaire : matrice diagonale avec valeur uniforme
+				/**
+				 * @brief Construit une matrice diagonale.
+				 * @param diagonalValue Valeur placée sur toute la diagonale.
+				 */
 				explicit NkMat3T(T diagonalValue) noexcept {
 					col[0] = {diagonalValue, T(0), T(0)};
 					col[1] = {T(0), diagonalValue, T(0)};
 					col[2] = {T(0), T(0), diagonalValue};
 				}
 
-				// Constructeur par colonnes : initialise avec trois vecteurs 3D
+				/**
+				 * @brief Construit depuis ses trois colonnes.
+				 * @param column0 Colonne 0.
+				 * @param column1 Colonne 1.
+				 * @param column2 Colonne 2.
+				 */
 				NkMat3T(const NkVec3T<T> &column0, const NkVec3T<T> &column1, const NkVec3T<T> &column2) noexcept {
 					col[0] = column0;
 					col[1] = column1;
 					col[2] = column2;
 				}
 
-				// Constructeur élément par élément (ordre column-major explicite)
+				/**
+				 * @brief Construit coefficient par coefficient, colonne après colonne (eCL : colonne C, ligne L).
+				 * @param e00 Colonne 0, ligne 0.
+				 * @param e01 Colonne 0, ligne 1.
+				 * @param e02 Colonne 0, ligne 2.
+				 * @param e10 Colonne 1, ligne 0.
+				 * @param e11 Colonne 1, ligne 1.
+				 * @param e12 Colonne 1, ligne 2.
+				 * @param e20 Colonne 2, ligne 0.
+				 * @param e21 Colonne 2, ligne 1.
+				 * @param e22 Colonne 2, ligne 2.
+				 */
 				NkMat3T(T e00, T e01, T e02, T e10, T e11, T e12, T e20, T e21, T e22) noexcept
 					: m00(e00), m01(e01), m02(e02), m10(e10), m11(e11), m12(e12), m20(e20), m21(e21), m22(e22) {
 				}
 
-				// Constructeur de copie : généré par défaut
+				/** @brief Constructeur de copie (généré par le compilateur). */
 				NkMat3T(const NkMat3T &) noexcept = default;
 
 				/**
@@ -833,10 +855,10 @@ namespace nkentseu {
 				 */
 				union {
 						// Accès linéaire column-major pour opérations bas-niveau/SIMD
-						T data[16];
+						T data[16]; ///< Les 16 coefficients, colonne après colonne.
 
 						// Accès bidimensionnel mat[col][row] pour lisibilité
-						T mat[4][4];
+						T mat[4][4]; ///< Accès par colonne puis par ligne.
 
 						/**
 						 * @brief Accès nommé par éléments individuels (column-major)
@@ -866,16 +888,18 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Constructeurs
 				// -----------------------------------------------------------------
-				// Constructeur par défaut : matrice nulle (tous éléments à 0)
+				/** @brief Constructeur par défaut : la matrice NULLE (tous les coefficients à 0), pas l'identité. */
 				NkMat4T() noexcept {
 					for (int index = 0; index < 16; ++index) {
 						data[index] = T(0);
 					}
 				}
 
-				// Constructeur scalaire avec option identité
-				// Si identity=true : matrice diagonale avec 'value' sur la diagonale
-				// Si identity=false : tous les éléments initialisés à 'value'
+				/**
+				 * @brief Construit depuis un scalaire.
+				 * @param value Valeur à placer.
+				 * @param identity Vrai : sur la diagonale seulement ; faux : dans tous les coefficients.
+				 */
 				explicit NkMat4T(T value, bool identity = true) noexcept {
 					for (int index = 0; index < 16; ++index) {
 						data[index] = T(0);
@@ -900,7 +924,13 @@ namespace nkentseu {
 					return NkMat4T();
 				}
 
-				// Constructeur depuis 4 colonnes vectorielles
+				/**
+				 * @brief Construit depuis ses quatre colonnes.
+				 * @param column0 Colonne 0.
+				 * @param column1 Colonne 1.
+				 * @param column2 Colonne 2.
+				 * @param column3 Colonne 3.
+				 */
 				NkMat4T(const NkVec4T<T> &column0, const NkVec4T<T> &column1, const NkVec4T<T> &column2,
 						const NkVec4T<T> &column3) noexcept {
 					col[0] = column0;
@@ -909,8 +939,12 @@ namespace nkentseu {
 					col[3] = column3;
 				}
 
-				// Constructeur depuis 3 axes orthonormés (sans translation)
-				// Initialise la 4ème colonne à (0,0,0,1) pour transformation affine
+				/**
+				 * @brief Construit depuis trois axes orthonormés, sans translation (colonne 3 = (0, 0, 0, 1)).
+				 * @param rightAxis Axe X du repère.
+				 * @param upAxis Axe Y du repère.
+				 * @param forwardAxis Axe Z du repère.
+				 */
 				NkMat4T(const NkVec3T<T> &rightAxis, const NkVec3T<T> &upAxis, const NkVec3T<T> &forwardAxis) noexcept {
 					for (int index = 0; index < 16; ++index) {
 						data[index] = T(0);
@@ -921,7 +955,13 @@ namespace nkentseu {
 					position = NkVec4T<T>(T(0), T(0), T(0), T(1));
 				}
 
-				// Constructeur depuis 3 axes + translation explicite
+				/**
+				 * @brief Construit depuis trois axes et une translation.
+				 * @param rightAxis Axe X du repère.
+				 * @param upAxis Axe Y du repère.
+				 * @param forwardAxis Axe Z du repère.
+				 * @param translation Position de l'origine.
+				 */
 				NkMat4T(const NkVec3T<T> &rightAxis, const NkVec3T<T> &upAxis, const NkVec3T<T> &forwardAxis,
 						const NkVec3T<T> &translation) noexcept {
 					right = NkVec4T<T>(rightAxis, T(0));
@@ -930,22 +970,42 @@ namespace nkentseu {
 					position = NkVec4T<T>(translation, T(1));
 				}
 
-				// Constructeur élément par élément (ordre column-major explicite)
-				// Paramètres dans l'ordre : m00,m10,m20,m30, m01,m11,m21,m31, ...
+				/**
+				 * @brief Construit coefficient par coefficient, donnés LIGNE par ligne (eCL : colonne C, ligne L).
+				 * @param e00 Ligne 0, colonne 0.
+				 * @param e10 Ligne 0, colonne 1.
+				 * @param e20 Ligne 0, colonne 2.
+				 * @param e30 Ligne 0, colonne 3.
+				 * @param e01 Ligne 1, colonne 0.
+				 * @param e11 Ligne 1, colonne 1.
+				 * @param e21 Ligne 1, colonne 2.
+				 * @param e31 Ligne 1, colonne 3.
+				 * @param e02 Ligne 2, colonne 0.
+				 * @param e12 Ligne 2, colonne 1.
+				 * @param e22 Ligne 2, colonne 2.
+				 * @param e32 Ligne 2, colonne 3.
+				 * @param e03 Ligne 3, colonne 0.
+				 * @param e13 Ligne 3, colonne 1.
+				 * @param e23 Ligne 3, colonne 2.
+				 * @param e33 Ligne 3, colonne 3.
+				 */
 				NkMat4T(T e00, T e10, T e20, T e30, T e01, T e11, T e21, T e31, T e02, T e12, T e22, T e32, T e03,
 						T e13, T e23, T e33) noexcept
 					: m00(e00), m01(e01), m02(e02), m03(e03), m10(e10), m11(e11), m12(e12), m13(e13), m20(e20),
 					  m21(e21), m22(e22), m23(e23), m30(e30), m31(e31), m32(e32), m33(e33) {
 				}
 
-				// Constructeur depuis tableau brut de 16 valeurs column-major
+				/**
+				 * @brief Construit depuis 16 valeurs rangées colonne après colonne.
+				 * @param values Tableau d'au moins 16 éléments.
+				 */
 				explicit NkMat4T(const T *values) noexcept {
 					for (int index = 0; index < 16; ++index) {
 						data[index] = values[index];
 					}
 				}
 
-				// Constructeur de copie : généré par défaut
+				/** @brief Constructeur de copie (généré par le compilateur). */
 				NkMat4T(const NkMat4T &) noexcept = default;
 
 				/**

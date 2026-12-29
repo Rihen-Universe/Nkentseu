@@ -1,14 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkSpecialFunctions.cpp
-// =============================================================================
-// Description :
-//   Le calcul de la fonction d'erreur et de sa complémentaire, en double précision.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkSpecialFunctions.cpp
+ * @brief Le calcul de la fonction d'erreur et de sa complémentaire, en double précision.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // =============================================================================
 // NKMath/NkSpecialFunctions.cpp (voir NkSpecialFunctions.h)

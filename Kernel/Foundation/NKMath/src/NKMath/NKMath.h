@@ -1,36 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkMath.h
-// =============================================================================
-// Description :
-//   En-tête maître du module mathématique NkMath.
-//   Ce fichier unique permet d'accéder à tous les types et utilitaires
-//   mathématiques du projet via une inclusion centralisée.
-//
-// Architecture modulaire :
-//   - Noyau scalaires et constantes : NkFunctions.h
-//   - Types angulaires : NkAngle.h, NkEulerAngle.h
-//   - Vecteurs génériques : NkVec.h (Vec2/3/4 × float32/float64/int32/uint32)
-//   - Matrices génériques : NkMat.h (Mat2/3/4 × float32/float64)
-//   - Quaternions : NkQuat.h (rotations 3D sans gimbal lock)
-//   - Utilitaires géométriques : NkRange.h, NkRectangle.h, NkSegment.h
-//   - Couleurs : NkColor.h (RGB, RGBA, HSV)
-//   - Génération aléatoire : NkRandom.h
-//   - SIMD optionnel : NkSIMD.h (activé via NK_ENABLE_SSE42 / NK_ENABLE_NEON)
-//
-// Usage recommandé :
-//   #include "NKMath/NKMath.h"  // Inclure ce fichier uniquement
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NKMath.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief En-tête d'ensemble du module NKMath : inclut tous les types mathématiques.
+ * @details En-tête maître du module mathématique NkMath.
+ *            Ce fichier unique permet d'accéder à tous les types et utilitaires
+ *            mathématiques du projet via une inclusion centralisée.
+ *
+ *          Architecture modulaire :
+ *            - Noyau scalaires et constantes : NkFunctions.h
+ *            - Types angulaires : NkAngle.h, NkEulerAngle.h
+ *            - Vecteurs génériques : NkVec.h (Vec2/3/4 × float32/float64/int32/uint32)
+ *            - Matrices génériques : NkMat.h (Mat2/3/4 × float32/float64)
+ *            - Quaternions : NkQuat.h (rotations 3D sans gimbal lock)
+ *            - Utilitaires géométriques : NkRange.h, NkRectangle.h, NkSegment.h
+ *            - Couleurs : NkColor.h (RGB, RGBA, HSV)
+ *            - Génération aléatoire : NkRandom.h
+ *            - SIMD optionnel : NkSIMD.h (activé via NK_ENABLE_SSE42 / NK_ENABLE_NEON)
+ *
+ *          Usage recommandé :
+ *            #include "NKMath/NKMath.h"  // Inclure ce fichier uniquement
  * @ingroup NKMath
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

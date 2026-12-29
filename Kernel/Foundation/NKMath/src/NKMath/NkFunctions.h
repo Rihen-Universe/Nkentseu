@@ -1,37 +1,27 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFunctions.h
-// =============================================================================
-// Description :
-//   API mathématique scalaire de base pour le framework NKCore.
-//
-// Caractéristiques :
-//  - Macro NKENTSEU_MATH_API pour export des symboles non-inline/non-template
-//  - Fonctions mathématiques scalaires avec naming Nk* cohérent
-//  - Constantes mathématiques et physiques dans namespace dédié
-//  - Support float32/float64 avec surcharges explicites
-//  - Fonctions inline pour performance (NK_FORCE_INLINE)
-//  - Compatibilité avec code legacy via aliases constants/fonctions
-//  - Aucune dépendance STL (containers/algorithms) pour portabilité
-//  - Intégration avec NKCore/NKCore.h pour types fondamentaux
-//
-// Intégration :
-//  - Utilise NKCore/NkCoreExport.h pour macro d'export NKENTSEU_MATH_API
-//  - Utilise NKCore/NKCore.h pour types nk_int32, float32, nk_bool, etc.
-//  - Utilise NKPlatform/NkPlatformInline.h pour NKENTSEU_FORCE_INLINE
-//  - Compatible avec code C++11+ sans exceptions/RTTI requis
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkFunctions.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Fonctions mathématiques scalaires : puissances, trigonométrie, arrondis, interpolation et manipulation de
- * bits.
+ *        bits.
+ * @details API mathématique scalaire de base pour le framework NKCore.
+ *
+ *          Caractéristiques :
+ *           - Macro NKENTSEU_MATH_API pour export des symboles non-inline/non-template
+ *           - Fonctions mathématiques scalaires avec naming Nk* cohérent
+ *           - Constantes mathématiques et physiques dans namespace dédié
+ *           - Support float32/float64 avec surcharges explicites
+ *           - Fonctions inline pour performance (NK_FORCE_INLINE)
+ *           - Compatibilité avec code legacy via aliases constants/fonctions
+ *           - Aucune dépendance STL (containers/algorithms) pour portabilité
+ *           - Intégration avec NKCore/NKCore.h pour types fondamentaux
+ *
+ *          Intégration :
+ *           - Utilise NKCore/NkCoreExport.h pour macro d'export NKENTSEU_MATH_API
+ *           - Utilise NKCore/NKCore.h pour types nk_int32, float32, nk_bool, etc.
+ *           - Utilise NKPlatform/NkPlatformInline.h pour NKENTSEU_FORCE_INLINE
+ *           - Compatible avec code C++11+ sans exceptions/RTTI requis
  * @ingroup NKMath
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -260,99 +250,99 @@ namespace nkentseu {
 		// ALIASES MATHÉMATIQUES LEGACY
 		// ============================================================
 
-		/** @deprecated Utiliser constants::kPiF */
+		/** @brief Pi en simple précision. @deprecated Utiliser constants::kPiF */
 		constexpr float32 NK_PI_F = constants::kPiF;
 
-		/** @deprecated Utiliser constants::kPi */
+		/** @brief Pi en double précision. @deprecated Utiliser constants::kPi */
 		constexpr float64 NK_PI_D = constants::kPi;
 
-		/** @deprecated Utiliser constants::kHalfPiF */
+		/** @brief Pi / 2 en simple précision. @deprecated Utiliser constants::kHalfPiF */
 		constexpr float32 NK_PI_2_F = constants::kHalfPiF;
 
-		/** @deprecated Utiliser constants::kHalfPi */
+		/** @brief Pi / 2 en double précision. @deprecated Utiliser constants::kHalfPi */
 		constexpr float64 NK_PI_2_D = constants::kHalfPi;
 
-		/** @deprecated Utiliser constants::kQuarterPiF */
+		/** @brief Pi / 4 en simple précision. @deprecated Utiliser constants::kQuarterPiF */
 		constexpr float32 NK_PI_4_F = constants::kQuarterPiF;
 
-		/** @deprecated Utiliser constants::kQuarterPi */
+		/** @brief Pi / 4 en double précision. @deprecated Utiliser constants::kQuarterPi */
 		constexpr float64 NK_PI_4_D = constants::kQuarterPi;
 
-		/** @deprecated Utiliser constants::kTauF */
+		/** @brief 2 pi en simple précision. @deprecated Utiliser constants::kTauF */
 		constexpr float32 NK_2PI_F = constants::kTauF;
 
-		/** @deprecated Utiliser constants::kTau */
+		/** @brief 2 pi en double précision. @deprecated Utiliser constants::kTau */
 		constexpr float64 NK_2PI_D = constants::kTau;
 
-		/** @deprecated Utiliser constants::kInvPiF */
+		/** @brief 1 / pi en simple précision. @deprecated Utiliser constants::kInvPiF */
 		constexpr float32 NK_INV_PI_F = constants::kInvPiF;
 
-		/** @deprecated Utiliser constants::kInvPi */
+		/** @brief 1 / pi en double précision. @deprecated Utiliser constants::kInvPi */
 		constexpr float64 NK_INV_PI_D = constants::kInvPi;
 
-		/** @deprecated Utiliser constants::kEF */
+		/** @brief Le nombre e en simple précision. @deprecated Utiliser constants::kEF */
 		constexpr float32 NK_E_F = constants::kEF;
 
-		/** @deprecated Utiliser constants::kE */
+		/** @brief Le nombre e en double précision. @deprecated Utiliser constants::kE */
 		constexpr float64 NK_E_D = constants::kE;
 
-		/** @deprecated Utiliser constants::kLn2F */
+		/** @brief ln(2) en simple précision. @deprecated Utiliser constants::kLn2F */
 		constexpr float32 NK_LN2_F = constants::kLn2F;
 
-		/** @deprecated Utiliser constants::kLn2 */
+		/** @brief ln(2) en double précision. @deprecated Utiliser constants::kLn2 */
 		constexpr float64 NK_LN2_D = constants::kLn2;
 
-		/** @deprecated Utiliser constants::kLn10F */
+		/** @brief ln(10) en simple précision. @deprecated Utiliser constants::kLn10F */
 		constexpr float32 NK_LN10_F = constants::kLn10F;
 
-		/** @deprecated Utiliser constants::kLn10 */
+		/** @brief ln(10) en double précision. @deprecated Utiliser constants::kLn10 */
 		constexpr float64 NK_LN10_D = constants::kLn10;
 
-		/** @deprecated Utiliser constants::kCompareAbsEpsilonF */
+		/** @brief Tolérance absolue de comparaison (float32). @deprecated Utiliser constants::kCompareAbsEpsilonF */
 		constexpr float32 NK_COMPARE_ABS_EPSILON_F = constants::kCompareAbsEpsilonF;
 
-		/** @deprecated Utiliser constants::kCompareAbsEpsilonD */
+		/** @brief Tolérance absolue de comparaison (float64). @deprecated Utiliser constants::kCompareAbsEpsilonD */
 		constexpr float64 NK_COMPARE_ABS_EPSILON_D = constants::kCompareAbsEpsilonD;
 
-		/** @deprecated Utiliser constants::kCompareRelEpsilonF */
+		/** @brief Tolérance relative de comparaison (float32). @deprecated Utiliser constants::kCompareRelEpsilonF */
 		constexpr float32 NK_COMPARE_REL_EPSILON_F = constants::kCompareRelEpsilonF;
 
-		/** @deprecated Utiliser constants::kCompareRelEpsilonD */
+		/** @brief Tolérance relative de comparaison (float64). @deprecated Utiliser constants::kCompareRelEpsilonD */
 		constexpr float64 NK_COMPARE_REL_EPSILON_D = constants::kCompareRelEpsilonD;
 
 		// ============================================================
 		// ALIASES COURTS LEGACY (NOMS SANS PRÉFIXE)
 		// ============================================================
 
-		/** @deprecated Utiliser constants::kPiF ou constants::kPi */
+		/** @brief Pi en simple précision. @deprecated Utiliser constants::kPiF ou constants::kPi */
 		constexpr float32 PI_F = constants::kPiF;
 
-		/** @deprecated Utiliser constants::kPi */
+		/** @brief Pi en double précision. @deprecated Utiliser constants::kPi */
 		constexpr float64 PI = constants::kPi;
 
 		// ============================================================
 		// ALIASES CONSTANTES PHYSIQUES LEGACY
 		// ============================================================
 
-		/** @deprecated Utiliser constants::kLightSpeed */
+		/** @brief Vitesse de la lumière. @deprecated Utiliser constants::kLightSpeed */
 		constexpr float64 NK_C = constants::kLightSpeed;
 
-		/** @deprecated Utiliser constants::kGravConstant */
+		/** @brief Constante gravitationnelle. @deprecated Utiliser constants::kGravConstant */
 		constexpr float64 NK_G = constants::kGravConstant;
 
-		/** @deprecated Utiliser constants::kPlanck */
+		/** @brief Constante de Planck. @deprecated Utiliser constants::kPlanck */
 		constexpr float64 NK_H = constants::kPlanck;
 
-		/** @deprecated Utiliser constants::kBoltzmann */
+		/** @brief Constante de Boltzmann. @deprecated Utiliser constants::kBoltzmann */
 		constexpr float64 NK_K_B = constants::kBoltzmann;
 
-		/** @deprecated Utiliser constants::kAvogadro */
+		/** @brief Nombre d'Avogadro. @deprecated Utiliser constants::kAvogadro */
 		constexpr float64 NK_NA = constants::kAvogadro;
 
-		/** @deprecated Utiliser constants::kGasConstant */
+		/** @brief Constante des gaz parfaits. @deprecated Utiliser constants::kGasConstant */
 		constexpr float64 NK_R = constants::kGasConstant;
 
-		/** @deprecated Utiliser constants::kGravity */
+		/** @brief Accélération de la pesanteur. @deprecated Utiliser constants::kGravity */
 		constexpr float64 NK_G_ACCEL = constants::kGravity;
 
 		/** @} */ // End of LegacyMathConstants
@@ -494,7 +484,6 @@ namespace nkentseu {
 		 * @param t Valeur dont on prend la valeur absolue
 		 * @return Valeur absolue de `t`
 		 */
-
 		template <typename T> T NkAbs(const T &t) {
 			return t < (T)0 ? -t : t;
 		}
@@ -1557,40 +1546,40 @@ namespace nkentseu {
 		 */
 		/** @{ */
 
-		/** @deprecated Utiliser constants::kPi */
+		/** @brief Pi. @deprecated Utiliser constants::kPi */
 		constexpr float64 NkPi = constants::kPi;
 
-		/** @deprecated Utiliser constants::kHalfPi */
+		/** @brief Pi / 2. @deprecated Utiliser constants::kHalfPi */
 		constexpr float64 NkPis2 = constants::kHalfPi;
 
-		/** @deprecated Utiliser constants::kTau */
+		/** @brief 2 pi. @deprecated Utiliser constants::kTau */
 		constexpr float64 NkPi2 = constants::kTau;
 
-		/** @deprecated Utiliser constants::kSqrt2 */
+		/** @brief Racine carrée de 2. @deprecated Utiliser constants::kSqrt2 */
 		constexpr float64 NkSqrt2 = constants::kSqrt2;
 
-		/** @deprecated Utiliser constants::kSqrt3 */
+		/** @brief Racine carrée de 3. @deprecated Utiliser constants::kSqrt3 */
 		constexpr float64 NkSqrt3 = constants::kSqrt3;
 
-		/** @deprecated Utiliser DEG_TO_RAD */
+		/** @brief Facteur degrés vers radians. @deprecated Utiliser DEG_TO_RAD */
 		constexpr float64 NkDEG2RAD = constants::kPi / 180.0;
 
-		/** @deprecated Utiliser RAD_TO_DEG */
+		/** @brief Facteur radians vers degrés. @deprecated Utiliser RAD_TO_DEG */
 		constexpr float64 NkRAD2DEG = 180.0 / constants::kPi;
 
-		/** @deprecated Constante magique legacy (à documenter/remplacer) */
+		/** @brief Valeur 8192. @deprecated Constante magique ancienne (à documenter ou remplacer). */
 		constexpr float64 NkPowerApprox = 8192.0;
 
-		/** @deprecated Utiliser constants::kCompareAbsEpsilonD */
+		/** @brief Tolérance de comparaison. @deprecated Utiliser constants::kCompareAbsEpsilonD */
 		constexpr float64 NkEpsilon = constants::kCompareAbsEpsilonD;
 
-		/** @deprecated Utiliser constants::kCompareAbsEpsilonD */
+		/** @brief Tolérance pour les vecteurs. @deprecated Utiliser constants::kCompareAbsEpsilonD */
 		constexpr float64 NkVectorEpsilon = constants::kCompareAbsEpsilonD;
 
-		/** @deprecated Utiliser constants::kCompareAbsEpsilonD */
+		/** @brief Tolérance pour les matrices. @deprecated Utiliser constants::kCompareAbsEpsilonD */
 		constexpr float64 NkMatrixEpsilon = constants::kCompareAbsEpsilonD;
 
-		/** @deprecated Utiliser constants::kCompareAbsEpsilonD */
+		/** @brief Tolérance pour les quaternions. @deprecated Utiliser constants::kCompareAbsEpsilonD */
 		constexpr float64 NkQuatEpsilon = constants::kCompareAbsEpsilonD;
 
 		/** @} */ // End of LegacyMathConstantsExtra
@@ -1878,8 +1867,3 @@ namespace nkentseu {
 		// ... utilisation ...
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

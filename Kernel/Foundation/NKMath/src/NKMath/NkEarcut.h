@@ -1,20 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkEarcut.h
-// =============================================================================
-// Description :
-//   La triangulation de polygones par découpe d'oreilles, avec ou sans trous.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkEarcut.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Triangulation de polygones par ear-clipping, avec ou sans trous.
  * @ingroup NKMath
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -76,12 +65,22 @@ namespace nkentseu {
 		// NŒUDS POUR LA LISTE DOUBLEMENT CHAÎNÉE
 		// =====================================================================
 
+		/**
+		 * @brief Nœud d'une liste circulaire doublement chaînée : un sommet du polygone.
+		 * @tparam T Type des coordonnées.
+		 */
 		template <typename T> struct NkEarcutNode {
-				T x, y;
-				std::size_t i; // Index GLOBAL dans le tableau flat (outer+holes)
-				NkEarcutNode *prev;
-				NkEarcutNode *next;
+				T x, y;				///< Coordonnées du sommet.
+				std::size_t i;		///< Indice GLOBAL dans le tableau à plat (contour puis trous).
+				NkEarcutNode *prev; ///< Sommet précédent.
+				NkEarcutNode *next; ///< Sommet suivant.
 
+				/**
+				 * @brief Construit un sommet isolé.
+				 * @param px Abscisse.
+				 * @param py Ordonnée.
+				 * @param index Indice global du sommet.
+				 */
 				NkEarcutNode(T px, T py, std::size_t index) : x(px), y(py), i(index), prev(nullptr), next(nullptr) {
 				}
 
@@ -90,10 +89,20 @@ namespace nkentseu {
 				//    et c'est tout le motif de `NkEarcutInto`, la porte sans
 				//    allocation. Le constructeur à trois arguments reste, la porte
 				//    qui alloue s'en sert toujours.
+				/** @brief Construit un sommet vide, pour un tampon fourni par l'appelant. */
 				NkEarcutNode() : x(T(0)), y(T(0)), i(0), prev(nullptr), next(nullptr) {
 				}
 		};
 
+		/**
+		 * @brief Alloue un nœud et l'insère après `last` dans la liste circulaire.
+		 * @tparam T Type des coordonnées.
+		 * @param i Indice global du sommet.
+		 * @param x Abscisse.
+		 * @param y Ordonnée.
+		 * @param last Dernier nœud de la liste, ou nullptr pour en commencer une.
+		 * @return Le nœud inséré.
+		 */
 		template <typename T>
 		inline NkEarcutNode<T> *NkEarcutInsertNode(std::size_t i, T x, T y, NkEarcutNode<T> *last) {
 			NkEarcutNode<T> *p = nkentseu::memory::NkGetDefaultAllocator().New<NkEarcutNode<T>>(x, y, i);
@@ -109,11 +118,21 @@ namespace nkentseu {
 			return p;
 		}
 
+		/**
+		 * @brief Retire un nœud de sa liste, sans le libérer.
+		 * @tparam T Type des coordonnées.
+		 * @param p Nœud à retirer.
+		 */
 		template <typename T> inline void NkEarcutRemoveNode(NkEarcutNode<T> *p) {
 			p->next->prev = p->prev;
 			p->prev->next = p->next;
 		}
 
+		/**
+		 * @brief Libère tous les nœuds d'une liste circulaire.
+		 * @tparam T Type des coordonnées.
+		 * @param start Un nœud de la liste, ou nullptr.
+		 */
 		template <typename T> inline void NkEarcutDeleteList(NkEarcutNode<T> *start) {
 			if (!start)
 				return;
@@ -129,14 +148,33 @@ namespace nkentseu {
 		// GÉOMÉTRIE DE BASE
 		// =====================================================================
 
-		// Aire signée du triangle (p,q,r) pour Y-up :
-		//   < 0  →  CCW   (oreille valide pour un polygone CCW)
-		//   > 0  →  CW    (oreille invalide)
+		/**
+		 * @brief Aire signée (double) du triangle (p, q, r), axe Y vers le haut.
+		 * @details Négative : sens anti-horaire (oreille valide pour un polygone anti-horaire) ; positive : sens
+		 *          horaire (oreille invalide).
+		 * @tparam T Type des coordonnées.
+		 * @param p Premier sommet.
+		 * @param q Deuxième sommet.
+		 * @param r Troisième sommet.
+		 * @return L'aire signée.
+		 */
 		template <typename T> inline T NkEarcutArea(NkEarcutNode<T> *p, NkEarcutNode<T> *q, NkEarcutNode<T> *r) {
 			return (q->y - p->y) * (r->x - q->x) - (q->x - p->x) * (r->y - q->y);
 		}
 
-		// Test si P est dans le triangle ABC
+		/**
+		 * @brief Dit si le point P est dans le triangle ABC, bords compris.
+		 * @tparam T Type des coordonnées.
+		 * @param ax Abscisse de A.
+		 * @param ay Ordonnée de A.
+		 * @param bx Abscisse de B.
+		 * @param by Ordonnée de B.
+		 * @param cx Abscisse de C.
+		 * @param cy Ordonnée de C.
+		 * @param px Abscisse de P.
+		 * @param py Ordonnée de P.
+		 * @return Vrai si P est dans le triangle.
+		 */
 		template <typename T> inline bool NkEarcutPointInTriangle(T ax, T ay, T bx, T by, T cx, T cy, T px, T py) {
 			T s1 = (bx - ax) * (py - ay) - (by - ay) * (px - ax);
 			T s2 = (cx - bx) * (py - by) - (cy - by) * (px - bx);
@@ -144,7 +182,12 @@ namespace nkentseu {
 			return (s1 >= 0 && s2 >= 0 && s3 >= 0) || (s1 <= 0 && s2 <= 0 && s3 <= 0);
 		}
 
-		// Vérifie si le sommet `ear` est une oreille valide
+		/**
+		 * @brief Dit si le sommet `ear` est une oreille : convexe et sans autre sommet dans son triangle.
+		 * @tparam T Type des coordonnées.
+		 * @param ear Sommet à tester.
+		 * @return Vrai si on peut le découper.
+		 */
 		template <typename T> inline bool NkEarcutIsEar(NkEarcutNode<T> *ear) {
 			NkEarcutNode<T> *a = ear->prev;
 			NkEarcutNode<T> *b = ear;
@@ -168,6 +211,13 @@ namespace nkentseu {
 		// TRIANGULATION PRINCIPALE (ear-clipping sur liste chaînée)
 		// =====================================================================
 
+		/**
+		 * @brief Découpe les oreilles une à une et ajoute les indices des triangles (au plus 16 000 tours).
+		 * @tparam T Type des coordonnées.
+		 * @param ear Un nœud du contour, ou nullptr.
+		 * @param triangles Reçoit trois indices par triangle.
+		 * @note Ne libère aucun nœud : l'appelant libère tout à la fin.
+		 */
 		template <typename T> inline void NkEarcutLinked(NkEarcutNode<T> *ear, NkVector<std::size_t> &triangles) {
 			if (!ear)
 				return;
@@ -213,9 +263,16 @@ namespace nkentseu {
 		// CRÉATION DE LISTE AVEC OFFSET GLOBAL
 		// =====================================================================
 
-		// Construit une liste chaînée circulaire depuis un contour.
-		// Chaque nœud reçoit l'index GLOBAL offset+i (ou offset+(size-1-i) si inverse).
-		// `reverse` = true pour les trous (inverse l'ordre de traversée).
+		/**
+		 * @brief Construit une liste chaînée circulaire depuis un contour.
+		 * @details Chaque nœud reçoit l'indice GLOBAL offset + k de son point.
+		 * @tparam T Type des coordonnées.
+		 * @param points Points du contour.
+		 * @param reverse Vrai pour les trous : inverse le sens de parcours.
+		 * @param offset Indice global du premier point du contour.
+		 * @param allNodes Si non nul, reçoit chaque nœud créé (inventaire à libérer).
+		 * @return Le dernier nœud inséré, ou nullptr si le contour est vide.
+		 */
 		template <typename T>
 		inline NkEarcutNode<T> *NkEarcutCreateListWithOffset(const NkVector<math::NkVec2T<T>> &points, bool reverse,
 															 std::size_t offset,
@@ -245,7 +302,14 @@ namespace nkentseu {
 		// GESTION DES TROUS : PONT (BRIDGE)
 		// =====================================================================
 
-		// Trouve la paire de sommets (un sur outer, un sur hole) la plus proche.
+		/**
+		 * @brief Trouve la paire de sommets la plus proche, un sur le contour et un sur le trou.
+		 * @tparam T Type des coordonnées.
+		 * @param outer Un nœud du contour extérieur.
+		 * @param hole Un nœud du trou.
+		 * @param outOuter Reçoit le sommet du contour.
+		 * @param outHole Reçoit le sommet du trou.
+		 */
 		template <typename T>
 		inline void NkEarcutFindBridge(NkEarcutNode<T> *outer, NkEarcutNode<T> *hole, NkEarcutNode<T> *&outOuter,
 									   NkEarcutNode<T> *&outHole) {
@@ -282,6 +346,12 @@ namespace nkentseu {
 		//
 		// CORRECTION : utilise holeLast = holeBridge->prev (= W) pour le pont
 		// retour, et non holeBridge->next (= Y) comme c'était le cas avant.
+		/**
+		 * @brief Raccorde un trou au contour extérieur par un pont : une seule liste en sortie.
+		 * @tparam T Type des coordonnées.
+		 * @param outer Un nœud du contour extérieur.
+		 * @param hole Un nœud du trou.
+		 */
 		template <typename T> inline void NkEarcutConnectHole(NkEarcutNode<T> *outer, NkEarcutNode<T> *hole) {
 			NkEarcutNode<T> *outerBridge, *holeBridge;
 			NkEarcutFindBridge(outer, hole, outerBridge, holeBridge);
@@ -298,7 +368,13 @@ namespace nkentseu {
 			outerNext->prev = holeLast;
 		}
 
-		// Test point-dans-polygone (ray casting)
+		/**
+		 * @brief Dit si un point est dans un polygone, par lancer de rayon (parité des côtés traversés).
+		 * @tparam T Type des coordonnées.
+		 * @param poly Sommets du polygone.
+		 * @param point Point à tester.
+		 * @return Vrai si le point est à l'intérieur.
+		 */
 		template <typename T>
 		inline bool NkEarcutPointInPolygon(const NkVector<math::NkVec2T<T>> &poly, const math::NkVec2T<T> &point) {
 			bool inside = false;

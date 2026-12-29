@@ -1,87 +1,74 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkWetnessMap.h
-// =============================================================================
-// Description :
-//   La carte de mouillage d'une surface et l'effet du mouillage sur l'ombrage.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkWetnessMap.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Carte de mouillage d'une surface et effet du mouillage sur l'ombrage.
+ * @details la CARTE DE MOUILLAGE d'une surface, et ce que le mouillage
+ *          fait à la lumière (2026-09-06). ROADMAP_PRODUITS.md §6.6, paliers 2 et 3.
+ *          Demande explicite de Rodolf le 05/09 au soir : « n'oublie pas l'effet mouillé ».
+ *
+ *          ── ESPACE : UV DE L'OBJET, pas grille monde. Choix, et ses raisons ──────────
+ *          Les deux ont été pesés :
+ *            * grille monde (une texture au-dessus du terrain, en XZ) : simple à écrire
+ *              depuis des contacts, aucun dépliage nécessaire, mais elle NE SUIT PAS
+ *              l'objet. Une nappe mouillée qu'on soulève redeviendrait sèche, un mur ne
+ *              pourrait pas être mouillé du tout (deux points du mur ont le même XZ), et
+ *              le palier 3 (« le tissu mouillé est plus lourd ») serait impossible.
+ *            * UV de l'objet : la carte VOYAGE avec la surface. C'est le seul espace où
+ *              « ce tissu-là est mouillé » veut dire quelque chose quand il bouge, et
+ *              c'est déjà l'espace où le nuanceur PBR échantillonne ses textures : une
+ *              entrée matériau de plus, aucun repère nouveau.
+ *          Ce que le choix coûte, dit : il faut une paramétrisation. Pour un plan et pour
+ *          une nappe de tissu (une grille) elle est immédiate ; pour un maillage importé
+ *          c'est le dépliage UV, qui existe ailleurs dans le dépôt et n'est pas de ce lot.
+ *          Le pont entre le monde et l'UV est un PROJECTEUR (NkPlanarProjector ici) : les
+ *          contacts arrivent en mètres, la carte s'écrit en UV.
+ *
+ *          MÉMOIRE, mesurée et non estimée : la carte est un tableau de float32, donc
+ *          4 octets par texel -- 256 x 256 = 262 144 octets (256 Kio) par surface.
+ *          `Bytes()` le rend. Le float32 est un choix de BANC (les témoins comparent des
+ *          écarts de quelques millièmes) ; la texture envoyée au GPU est en R8, soit
+ *          65 536 octets pour la même carte -- un quart de bit de bruit sur un canal qui
+ *          pilote une rugosité, c'est invisible et c'est dit.
+ *
+ *          ── SÉCHAGE : décroissance exponentielle ────────────────────────────────────
+ *                 w(t + dt) = w(t) * exp(-dt / tau),  tau = NkWetMaterial::dryingTime (s)
+ *          tau est la constante de temps : après tau il reste 1/e ~ 37 % du mouillage,
+ *          après 3 tau il en reste 5 %. ⚠️ Les valeurs de tau par matière sont des
+ *          constantes de DIRECTION ARTISTIQUE, pas une mesure de séchage réel : je les
+ *          donne avec cet avertissement, et l'ORDRE est ce qui compte (le sable sèche
+ *          vite, le cuir lentement -- consigne de Rodolf). Le témoin ne vérifie pas
+ *          « 20 secondes », il vérifie que le sable est sec avant le cuir.
+ *
+ *          ── CE QUE LE MOUILLAGE FAIT À LA LUMIÈRE : NkApplyWetness ──────────────────
+ *          Formule retenue = celle de Sébastien Lagarde, « Water drop 3b - Physically
+ *          based wet surfaces » (seblagarde.wordpress.com, 14/04/2013), relue le 06/09,
+ *          dans ses termes exacts (glossiness, porosity dans [0, 1]) :
+ *                 factor  = lerp(1, 0.2, Porosity)
+ *                 Diffuse = Diffuse * lerp(1.0, factor, WetLevel)
+ *                 Gloss   = lerp(1.0, Gloss, lerp(1, factor, 0.5 * WetLevel))
+ *          Le 0,5 est de lui, et sa raison est écrite dans le billet : « to limit the
+ *          specular boost ». Notre matériau parle en RUGOSITÉ (rugosite = 1 - gloss), et
+ *          la conversion est algébrique, pas une seconde formule :
+ *                 gloss' = 1 - t * (1 - gloss)  avec t = 1 - 0.5 * wet * (1 - factor)
+ *            =>   rugosite' = t * rugosite = rugosite * (1 - 0.4 * porosite * wet)
+ *          Les trois effets demandés y sont : albédo assombri (jusqu'à x0,2 à porosité 1),
+ *          rugosité qui descend, et donc réflexion spéculaire resserrée et plus vive.
+ *
+ *          ⚠️ CE QUE LAGARDE NE FAIT PAS, et que j'ajoute EN LE DISANT : il écrit
+ *          explicitement que le changement d'indice de réfraction « is not visible enough
+ *          in game to be taken into account » et ne pose pas de F0 d'eau. Le brief
+ *          demande une « réflexion spéculaire renforcée » : `waterLayer` (0 par défaut,
+ *          donc Lagarde pur) fait glisser F0 vers celui de l'eau. Ce F0 n'est pas
+ *          mémorisé, il est CALCULÉ par Fresnel à incidence normale pour n = 1,33 :
+ *                 F0 = ((n - 1) / (n + 1))^2 = (0,33 / 2,33)^2 = 0,02006...
  * @ingroup NKMath
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
 
 #ifndef __NKENTSEU_NKMATH_NKWETNESSMAP_H__
 #define __NKENTSEU_NKMATH_NKWETNESSMAP_H__
-// =============================================================================
-// NkWetnessMap.h — la CARTE DE MOUILLAGE d'une surface, et ce que le mouillage
-// fait à la lumière (2026-09-06). ROADMAP_PRODUITS.md §6.6, paliers 2 et 3.
-// Demande explicite de Rodolf le 05/09 au soir : « n'oublie pas l'effet mouillé ».
-//
-// ── ESPACE : UV DE L'OBJET, pas grille monde. Choix, et ses raisons ──────────
-// Les deux ont été pesés :
-//   * grille monde (une texture au-dessus du terrain, en XZ) : simple à écrire
-//     depuis des contacts, aucun dépliage nécessaire, mais elle NE SUIT PAS
-//     l'objet. Une nappe mouillée qu'on soulève redeviendrait sèche, un mur ne
-//     pourrait pas être mouillé du tout (deux points du mur ont le même XZ), et
-//     le palier 3 (« le tissu mouillé est plus lourd ») serait impossible.
-//   * UV de l'objet : la carte VOYAGE avec la surface. C'est le seul espace où
-//     « ce tissu-là est mouillé » veut dire quelque chose quand il bouge, et
-//     c'est déjà l'espace où le nuanceur PBR échantillonne ses textures : une
-//     entrée matériau de plus, aucun repère nouveau.
-// Ce que le choix coûte, dit : il faut une paramétrisation. Pour un plan et pour
-// une nappe de tissu (une grille) elle est immédiate ; pour un maillage importé
-// c'est le dépliage UV, qui existe ailleurs dans le dépôt et n'est pas de ce lot.
-// Le pont entre le monde et l'UV est un PROJECTEUR (NkPlanarProjector ici) : les
-// contacts arrivent en mètres, la carte s'écrit en UV.
-//
-// MÉMOIRE, mesurée et non estimée : la carte est un tableau de float32, donc
-// 4 octets par texel -- 256 x 256 = 262 144 octets (256 Kio) par surface.
-// `Bytes()` le rend. Le float32 est un choix de BANC (les témoins comparent des
-// écarts de quelques millièmes) ; la texture envoyée au GPU est en R8, soit
-// 65 536 octets pour la même carte -- un quart de bit de bruit sur un canal qui
-// pilote une rugosité, c'est invisible et c'est dit.
-//
-// ── SÉCHAGE : décroissance exponentielle ────────────────────────────────────
-//        w(t + dt) = w(t) * exp(-dt / tau),  tau = NkWetMaterial::dryingTime (s)
-// tau est la constante de temps : après tau il reste 1/e ~ 37 % du mouillage,
-// après 3 tau il en reste 5 %. ⚠️ Les valeurs de tau par matière sont des
-// constantes de DIRECTION ARTISTIQUE, pas une mesure de séchage réel : je les
-// donne avec cet avertissement, et l'ORDRE est ce qui compte (le sable sèche
-// vite, le cuir lentement -- consigne de Rodolf). Le témoin ne vérifie pas
-// « 20 secondes », il vérifie que le sable est sec avant le cuir.
-//
-// ── CE QUE LE MOUILLAGE FAIT À LA LUMIÈRE : NkApplyWetness ──────────────────
-// Formule retenue = celle de Sébastien Lagarde, « Water drop 3b - Physically
-// based wet surfaces » (seblagarde.wordpress.com, 14/04/2013), relue le 06/09,
-// dans ses termes exacts (glossiness, porosity dans [0, 1]) :
-//        factor  = lerp(1, 0.2, Porosity)
-//        Diffuse = Diffuse * lerp(1.0, factor, WetLevel)
-//        Gloss   = lerp(1.0, Gloss, lerp(1, factor, 0.5 * WetLevel))
-// Le 0,5 est de lui, et sa raison est écrite dans le billet : « to limit the
-// specular boost ». Notre matériau parle en RUGOSITÉ (rugosite = 1 - gloss), et
-// la conversion est algébrique, pas une seconde formule :
-//        gloss' = 1 - t * (1 - gloss)  avec t = 1 - 0.5 * wet * (1 - factor)
-//   =>   rugosite' = t * rugosite = rugosite * (1 - 0.4 * porosite * wet)
-// Les trois effets demandés y sont : albédo assombri (jusqu'à x0,2 à porosité 1),
-// rugosité qui descend, et donc réflexion spéculaire resserrée et plus vive.
-//
-// ⚠️ CE QUE LAGARDE NE FAIT PAS, et que j'ajoute EN LE DISANT : il écrit
-// explicitement que le changement d'indice de réfraction « is not visible enough
-// in game to be taken into account » et ne pose pas de F0 d'eau. Le brief
-// demande une « réflexion spéculaire renforcée » : `waterLayer` (0 par défaut,
-// donc Lagarde pur) fait glisser F0 vers celui de l'eau. Ce F0 n'est pas
-// mémorisé, il est CALCULÉ par Fresnel à incidence normale pour n = 1,33 :
-//        F0 = ((n - 1) / (n + 1))^2 = (0,33 / 2,33)^2 = 0,02006...
-// =============================================================================
 #include "NKMath/NkFunctions.h"
 #include "NKMath/NkVec.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -95,20 +82,20 @@ namespace nkentseu {
 		struct NkWetMaterial {
 				// tau du séchage (s). ⚠️ Direction artistique, pas une mesure -- voir l'en-tête.
 				// Ordre voulu (Rodolf) : sable vite, cuir lentement.
-				float32 dryingTime = 20.f;
+				float32 dryingTime = 20.f; ///< Constante de temps du séchage (s), réglage artistique.
 				// Porosité [0, 1] : 0 = verre/métal poli (l'eau glisse, presque aucun
 				// assombrissement), 1 = sable/béton (l'eau entre, l'albédo tombe à x0,2).
-				float32 porosity = 1.f;
+				float32 porosity = 1.f; ///< Porosité [0, 1] : 0 = verre, 1 = sable.
 				// Combien un contact dépose, par unité de vitesse d'approche (1/(m/s)).
-				float32 absorption = 1.f;
+				float32 absorption = 1.f; ///< Dépôt d'un contact par unité de vitesse d'approche (1/(m/s)).
 				// Gain de masse à saturation, en fraction de la masse sèche (tissu).
 				// Ordre de grandeur usuel du textile ; c'est un paramètre, pas une constante.
-				float32 saturatedMassGain = 0.4f;
+				float32 saturatedMassGain = 0.4f; ///< Gain de masse à saturation, en fraction de la masse sèche.
 				// Facteur multiplicatif de la compliance XPBD à saturation : > 1 = le
 				// tissu MOUILLÉ CÈDE davantage (il tombe, il colle) ; < 1 = il raidit.
-				float32 saturatedComplianceGain = 3.f;
+				float32 saturatedComplianceGain = 3.f; ///< Facteur de la compliance XPBD à saturation.
 				// Mélange vers le F0 de l'eau (0 = Lagarde pur, 1 = pellicule d'eau franche).
-				float32 waterLayer = 0.f;
+				float32 waterLayer = 0.f; ///< Mélange vers le F0 de l'eau (0 à 1).
 		};
 
 		/**
@@ -162,9 +149,9 @@ namespace nkentseu {
 		 * cette fonction est la référence, le .nksl la recopie ligne pour ligne.
 		 */
 		struct NkWetShading {
-				NkVec3f albedo = {1.f, 1.f, 1.f};
-				float32 roughness = 1.f;
-				float32 f0 = 0.04f;
+				NkVec3f albedo = {1.f, 1.f, 1.f}; ///< Couleur de base.
+				float32 roughness = 1.f;		  ///< Rugosité.
+				float32 f0 = 0.04f;				  ///< Réflectance à incidence normale.
 		};
 
 		/**
@@ -182,9 +169,9 @@ namespace nkentseu {
 			const float32 w = NkClamp(wet, 0.f, 1.f);
 			const float32 porosity = NkClamp(mat.porosity, 0.f, 1.f);
 			// Lagarde 3b, mot pour mot
-			const float32 factor = 1.f + (0.2f - 1.f) * porosity; // lerp(1, 0.2, porosity)
-			const float32 diffuseScale = 1.f + (factor - 1.f) * w;		  // lerp(1, factor, WetLevel)
-			const float32 t = 1.f + (factor - 1.f) * (0.5f * w);  // lerp(1, factor, 0.5 * WetLevel)
+			const float32 factor = 1.f + (0.2f - 1.f) * porosity;  // lerp(1, 0.2, porosity)
+			const float32 diffuseScale = 1.f + (factor - 1.f) * w; // lerp(1, factor, WetLevel)
+			const float32 t = 1.f + (factor - 1.f) * (0.5f * w);   // lerp(1, factor, 0.5 * WetLevel)
 			NkWetShading o;
 			o.albedo = albedoDry * diffuseScale;
 			o.roughness = NkClamp(roughnessDry * t, 0.f, 1.f);
@@ -205,7 +192,7 @@ namespace nkentseu {
 		 */
 		class NkWetnessMap {
 			public:
-				NkWetMaterial material;
+				NkWetMaterial material; ///< Matériau de la surface mouillée.
 
 				/**
 				 * @brief Alloue la carte `width` x `height` (au moins 1 x 1) et la remet à zéro (sèche).
@@ -430,9 +417,9 @@ namespace nkentseu {
 		 */
 		class NkPlanarProjector {
 			public:
-				NkVec3f origin = {0.f, 0.f, 0.f}; // coin (u = 0, v = 0)
-				NkVec3f du = {1.f, 0.f, 0.f};	  // le vecteur qui va de u = 0 à u = 1
-				NkVec3f dv = {0.f, 0.f, 1.f};	  // idem pour v
+				NkVec3f origin = {0.f, 0.f, 0.f}; ///< Coin (u = 0, v = 0).
+				NkVec3f du = {1.f, 0.f, 0.f};	  ///< Vecteur qui va de u = 0 à u = 1.
+				NkVec3f dv = {0.f, 0.f, 1.f};	  ///< Vecteur qui va de v = 0 à v = 1.
 
 				/**
 				 * @brief Faux si le point tombe hors du carreau (le contact n'écrit rien).

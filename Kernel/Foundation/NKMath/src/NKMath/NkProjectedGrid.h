@@ -1,232 +1,219 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkProjectedGrid.h
-// =============================================================================
-// Description :
-//   Grille de maillage de l'océan projetée à l'écran sur le plan d'eau.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkProjectedGrid.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Grille de maillage de l'océan projetée à l'écran sur le plan d'eau.
+ * @details LE MAILLAGE DE L'OCÉAN : une grille uniforme à l'ÉCRAN,
+ *          posée sur le plan d'eau (2026-09-07, nuit). ROADMAP_PRODUITS.md §6.6.
+ *
+ *          Référence : Claes Johanson, « Real-time water rendering — Introducing the
+ *          projected grid concept », mémoire de master, université de Lund, 2004.
+ *          ⚠️ Ce que je cite est le CONCEPT et la construction de la caméra de portée
+ *          (§2.3 à §2.5) ; je ne cite aucun numéro d'équation, parce que je n'ai pas le
+ *          document sous les yeux cette nuit. Ce qui suit est écrit depuis le principe,
+ *          et chaque décision qui s'en écarte est nommée dans le texte.
+ *
+ *          ── LE PROBLÈME, ET POURQUOI UNE GRILLE MONDE NE LE RÉSOUT PAS ──────────────
+ *          Un océan est plat et immense. Une grille en espace MONDE dépense la même
+ *          densité de sommets à trois mètres de l'œil et à trois kilomètres : de près
+ *          elle est trop grossière, de loin elle est du gâchis, et il faut choisir ses
+ *          bornes à la main. Une grille en espace ÉCRAN dépense exactement un sommet par
+ *          bloc de pixels, quelle que soit la distance — la densité qu'on paie est celle
+ *          qu'on voit. C'est tout l'apport de Johanson, et c'est ce que le témoin (x3)
+ *          mesure : le rapport entre la plus grande et la plus petite maille à l'écran.
+ *
+ *          ── COMMENT ─────────────────────────────────────────────────────────────────
+ *          1. On déprojette les 8 coins du cube NDC : le tronc de vue en monde.
+ *          2. On coupe ses 12 arêtes par les DEUX plans y = base ± déplacement — la
+ *             tranche que la houle peut occuper. On garde aussi les coins du tronc qui
+ *             sont DANS la tranche.
+ *             ⚠️ Couper par le seul plan de repos ne suffit pas : une vague qui monte
+ *             entre dans le champ par le haut de l'écran, et la grille bâtie sur le plan
+ *             de repos ne la couvrirait pas. C'est le défaut classique de cette famille.
+ *          3. On dérive une CAMÉRA DE PORTÉE : la caméra de rendu, remontée au-dessus de
+ *             la tranche et contrainte à regarder le plan. Quand le rendu était déjà
+ *             au-dessus et regardait le plan, elle lui est IDENTIQUE.
+ *          4. On rabat les points sur le plan de repos et on cherche leur étendue dans
+ *             l'espace projectif de cette caméra DE PORTÉE — plus dans celui du rendu.
+ *          5. La grille [0,1]² est étalée sur cette étendue, puis chaque sommet est
+ *             redéprojeté vers le plan de repos DEPUIS LA CAMÉRA DE PORTÉE. La hauteur
+ *             vient ensuite de la houle.
+ *
+ *          ── LE DOMAINE EST TOMBÉ (2026-09-12), ET VOICI CE QU'IL A COÛTÉ ────────────
+ *          La version du 07/09 EXIGEAIT que l'œil soit au-dessus de la tranche
+ *          (`eye.y > baseY + displacementMax`) et REFUSAIT en dehors. Ce n'était pas une
+ *          précaution : œil à 1 m, crête à 2 m, sur 1 225 pixels où la surface déplacée
+ *          se voit, la grille en couvrait ZÉRO. Le prix en plans d'océan était écrit
+ *          franchement — pas de caméra au ras de l'eau, pas de caméra sous l'eau, pas de
+ *          vague au-dessus de l'objectif.
+ *
+ *          LA CAMÉRA DE PORTÉE EST ÉCRITE, et la raison de ne pas l'écrire ne tenait pas.
+ *          Elle était : « son placement est un compromis VISUEL que Johanson règle à
+ *          l'œil, et on ne règle pas à l'œil ce qu'on ne peut pas regarder. » Or un
+ *          compromis visuel n'est pas un compromis non mesurable. Trois nombres le
+ *          jugent sans jamais regarder, et ce sont eux qui ont conduit chaque décision
+ *          de ce fichier :
+ *            COUVERTURE — la fraction des pixels voyant de l'eau que la grille atteint.
+ *              La MÊME mesure qui disait « zéro sur 1 225 » dit aujourd'hui 1,00 sur la
+ *              même pose. Elle marche dans les deux sens, c'est ce qui la rend valable.
+ *            GÂCHIS — la fraction des sommets qui ne peuvent rien éclairer, à aucune des
+ *              hauteurs permises par la houle.
+ *            STABILITÉ — le *swimming*, mesuré comme une DÉRIVÉE : un déplacement continu
+ *              est proportionnel à l'angle. Quart de rotation, quart de glissement.
+ *              Mesuré : rapport 3,99 et 4,00 pour 4,00 attendu.
+ *
+ *          🔴 CE QUI N'EST PAS ACQUIS, ET LE CHIFFRE EST LÀ : LE GÂCHIS AUX VUES RASANTES.
+ *          Mesuré 0,17 depuis un pont (œil à 8 m) et 0,24 sous l'eau — mais 0,90 avec
+ *          l'œil à 1 m visant l'horizon, contre un seuil de 0,50 annoncé AVANT la mesure.
+ *          La couverture y est bien de 1,00, et c'est précisément le piège : elle est
+ *          obtenue en maillant beaucoup trop large. Le témoin (x9) reste ROUGE là-dessus,
+ *          volontairement — le seuil n'a pas bougé d'un centième.
+ *
+ *          DEUX PISTES ONT ÉTÉ ÉLIMINÉES PAR LA MESURE, ET LA SECONDE ÉTAIT LA MIENNE.
+ *          1. LE BORD LOINTAIN DE L'ÉTENDUE : innocent. Borner au point d'eau le plus
+ *             lointain que le tronc de vue atteint a divisé l'empreinte par 1,25 MILLION
+ *             (1,1·10¹³ → 8,9·10⁶ m²) sans presque rien changer au gâchis (0,92 → 0,90).
+ *          2. LE PLACEMENT DE LA CAMÉRA DE PORTÉE : innocent lui aussi, et j'avais écrit
+ *             le contraire ici même. La nappe (x12) balaie les DEUX degrés de liberté
+ *             (42 cellules) sur la pose rasante, et elle dit deux choses :
+ *               — la COUVERTURE vaut 1,00 dans les 42 cellules. Le compromis de Johanson
+ *                 (« trop basse, elle perd la couverture ») N'EXISTE PAS ici : l'étendue
+ *                 n'étant plus rognée sur l'écran de portée, tout point rabattu est déjà
+ *                 sous son horizon. Les deux axes ne sont pas en tension ;
+ *               — le GÂCHIS a un PLANCHER qui sature à 0,58, jamais 0,50.
+ *
+ *          3. LA FORME DE L'ÉTENDUE : innocente elle aussi — TROISIÈME élimination, et
+ *             c'est encore une explication écrite ICI qui tombe. J'avais nommé le rectangle
+ *             circonscrit au trapèze comme « le levier du prochain lot ». Pour le vérifier
+ *             avant de l'écrire, la grille garde désormais le nuage dont l'étendue est
+ *             tirée (`ndcX/ndcY`), ce qui permet de comparer la BOÎTE à la FORME réelle —
+ *             son enveloppe convexe. Deux mesures en sortent :
+ *               — le vide de la boîte PRÉDIT le gâchis quand l'œil est hors de la tranche :
+ *                 0,14 prédit contre 0,17 mesuré depuis un pont, 0,17 contre 0,24 sous
+ *                 l'eau. L'instrument est bon et le raisonnement tient ;
+ *               — il ne le prédit plus DU TOUT en vue rasante : 0,37 contre 0,90, écart
+ *                 0,52. La boîte n'y enferme que 37 % de vide, et non 90 %.
+ *             Et le nombre qui tranche, MESURÉ et non extrapolé — ce que laisserait un
+ *             pavage PARFAIT de la forme, compté sur les sommets qui y tombent déjà :
+ *                 pont 0,17 → 0,00      sous l'eau 0,24 → 0,03      rasante 0,90 → 0,83
+ *             Épouser la forme est donc spectaculaire partout SAUF là où l'objectif est
+ *             fixé. C'est un vrai gain, mais ce n'est PAS la réponse au gâchis rasant, et
+ *             il ne sera pas écrit sur la foi d'un espoir.
+ *
+ *          ET LE DÉFAUT (0,05 ; 0,50 m) RESTE, PAR MESURE ET NON PAR INERTIE. Le tableau
+ *          (x13) croise quatre réglages et trois poses : tout ce qui soulage la vue
+ *          rasante alourdit la vue de pont ET l'uniformité du pas écran. Descendre au
+ *          plancher de 0,58 ferait passer le pont de 0,17 à 0,49 et le pas écran de
+ *          ×1,00 à ×5,57 — c'est-à-dire détruire le 1,00 contre 251,00 qui justifie toute
+ *          la technique. On échangerait un témoin rouge contre un pire.
+ *
+ *          CE QUI RESTE, ET IL EST CERNÉ SANS ÊTRE RÉSOLU. Balayé sur sept hauteurs d'œil
+ *          (3,00 m à 0,50 m, même visée), le gâchis vaut :
+ *              3,00→0,20   2,50→0,22   2,10→0,35   1,90→0,49   1,50→0,82   1,00→0,90
+ *              0,50→0,82
+ *          Trois choses s'y lisent, et aucune n'était celle que j'avais supposée :
+ *           — la rampe COMMENCE AVANT la tranche (0,22 puis 0,35, l'œil étant encore
+ *             au-dessus) : le sommet de tranche ne déclenche donc pas le gâchis ;
+ *           — la courbe n'est pas monotone, elle PASSE PAR UN MAXIMUM à 1,00 m puis
+ *             redescend — ce qui a piégé un de mes propres témoins, qui comparait deux
+ *             hauteurs symétriques autour de ce sommet et lisait donc zéro ;
+ *           — mais ce sommet de tranche SÉPARE NETTEMENT le gain du pavage : épouser la
+ *             forme donne exactement 0,00 aux trois hauteurs au-dessus, et jamais moins de
+ *             0,15 en dessous.
+ *          🔴 ET LA CAUSE EST LE RABATTEMENT — QUATRIÈME PISTE, ET CELLE-LÀ TIENT.
+ *          On appelle ÉGARÉ un point retenu dont la position AU SOL, une fois rabattu,
+ *          n'est pas de l'eau que la caméra de rendu voit : il étire l'étendue vers un
+ *          endroit que personne ne regarde. Mesuré en vue rasante, 6 points sur 12 le
+ *          sont, et si on les retire de l'étendue :
+ *                 GÂCHIS 0,90 → 0,12
+ *          L'instrument qui le dit a d'abord été accordé sur l'ancien : sur l'étendue
+ *          réellement retenue, il retrouve 0,90 et 0,17 au centième près.
+ *
+ *          ⚠️ LE MÉCANISME EST L'INVERSE DE CELUI QU'ON ATTENDAIT. J'avais prédit les
+ *          points LOINTAINS — les intersections de la tranche avec le plan lointain, dont
+ *          l'empreinte part vers l'horizon. Mesure : distance moyenne des égarés 1 m,
+ *          contre 1 915 m pour les gardés. Ce sont les points PRÈS DE L'ŒIL, et quatre
+ *          d'entre eux sont des COINS DU TRONC DE VUE à 0,1 m — donc visibles PAR
+ *          DÉFINITION, et que l'écrasement fait sortir du visible en les posant au sol aux
+ *          pieds d'une caméra qui regarde devant elle. L'écrasement moyen ne les distingue
+ *          pas non plus (1,33 m contre 2,00 m) : ce n'est pas DE COMBIEN on aplatit qui
+ *          décide, c'est OÙ tombe le point une fois aplati.
+ *
+ *          ET LA MÊME SUPPRESSION RÉPARE UN SECOND CRITÈRE, ce qui vaut mieux qu'une
+ *          corrélation : le PAS D'ÉCRAN de la vue rasante passe de ×2,50 à ×1,02 en
+ *          retirant exactement les mêmes points. Deux mesures indépendantes réparées par
+ *          un seul retrait tiennent lieu de preuve bien plus solidement que le gâchis seul.
+ *
+ *          🔴 AU PASSAGE, UNE DETTE QUE PERSONNE N'AVAIT VUE : ce ×2,50 est l'état ACTUEL,
+ *          avant qu'on touche à quoi que ce soit. Le ×1,00 dont ce fichier se réclame est
+ *          celui de la pose nominale — (x3) ne mesurait que celle-là, et je l'ai rapporté
+ *          comme s'il valait pour la grille. En vue rasante la plus grande maille vaut deux
+ *          fois et demie la plus petite, et aucun témoin ne le disait. (x18) le dit
+ *          maintenant, et il est ROUGE.
+ *
+ *          ⚠️ CE QUI N'EST PAS ÉTABLI : le contrôle « pont 8 m » n'a pas pu être calculé —
+ *          deux points gardés seulement, boîte réduite dégénérée, l'instrument rend −1,00
+ *          plutôt que d'inventer. La contribution du rabattement n'est donc mesurée QUE sur
+ *          la vue rasante.
+ *
+ *          ── LE RETRAIT EST ÉCRIT, ET IL PAIE LE QUATRIÈME CRITÈRE ──────────────────
+ *          `pullbackStray` retire de l'étendue les points dont la position rabattue n'est
+ *          pas de l'eau que la caméra voit. Mesuré sur les trois poses :
+ *                 gâchis      0,17 / 0,90 / 0,24   →   0,17 / 0,20 / 0,24
+ *                 pas écran   ×1,00 / ×2,50 / ×1,39 →  ×1,00 / ×1,08 / ×1,39
+ *                 couverture  1,00 partout, AVANT comme APRÈS — elle ne bouge pas.
+ *          Trois critères sur quatre sont donc tenus, et la vue rasante passe sous les
+ *          seuils sur les deux qu'elle violait.
+ *
+ *          LA PREMIÈRE VERSION, BINAIRE, A DÉTRUIT LA STABILITÉ — et c'est écrit plutôt
+ *          qu'effacé, parce que c'est ce défaut qui a dicté la forme du correctif. Un
+ *          point changeait de camp quand la caméra tournait : glissement 14,99 mailles
+ *          pour 1° contre 0,0357 pour 0,25°, RAPPORT 419,79 pour 4,00 attendu. Ce n'était
+ *          pas une mauvaise constante, c'était une FONCTION DISCONTINUE là où la caméra
+ *          la traverse — un booléen ne peut produire que ça.
+ *
+ *          ── LE RABATTEMENT CONTINU, ET CE QU'IL RÈGLE ──────────────────────────────
+ *          Le point égaré n'est plus SUPPRIMÉ, il est RABATTU vers le barycentre des
+ *          points de confiance d'une fraction `t` qui vaut 0 au seuil et 1 bien au-delà.
+ *          Au franchissement, `t = 0` : le point contribue exactement sa position, et
+ *          rien ne saute. Mesuré, sans toucher au témoin :
+ *                 stabilité   419,79  →  4,00   (pont 3,99, sous l'eau 4,00)
+ *                 gâchis       0,20   →  0,20   — le gain est conservé
+ *                 pas écran   ×1,08   → ×1,08   — conservé aussi
+ *                 couverture   1,00 partout, structurellement : rien n'est jamais retiré.
+ *          Les trois poses sont mesurées sur 272 sommets comparés chacune.
+ *
+ *          ⚠️ PAS D'HYSTÉRÉSIS, et le refus est motivé : deux seuils auraient introduit un
+ *          état d'une image à la suivante, alors que toute la valeur de la grille projetée
+ *          est de se reconstruire depuis la seule caméra, SANS MÉMOIRE. On y perdrait le
+ *          déterminisme et la reproductibilité du banc, et le saut ne disparaîtrait pas —
+ *          il se déplacerait sur le second seuil.
+ *
+ *          ET LE REPLI A CESSÉ DE SERVIR : `pullbackDropped` ne se lève plus sur aucune
+ *          des trois poses. Les deux « stabilité 0,00 » d'avant n'étaient pas de la
+ *          stabilité mais une ABSENCE DE MESURE — zéro sommet comparable, la boîte
+ *          réduite ayant dégénéré. Le mélange ne l'effondre plus : 0 comparaison → 272.
+ *
+ *          ── LE CAS DÉGÉNÉRÉ, DIT PLUTÔT QUE MASQUÉ ──────────────────────────────────
+ *          Quand un point retenu est DERRIÈRE la caméra (w <= 0), son image projective
+ *          n'existe pas : l'étendue devient non bornée. On ne l'invente pas et on ne la
+ *          tronque pas en silence — on retombe sur l'étendue PLEINE de l'écran
+ *          ([-1,1] élargi de `edgeBias`), et `fullScreenFallback` le DIT à l'appelant.
+ *          C'est plus large que nécessaire, donc plus cher, et jamais faux : on se trompe
+ *          du côté qui laisse voir.
+ *
+ *          ⚠️ CE QUE CE FICHIER N'EST PAS. Il ne dessine rien, il ne connaît ni GPU ni
+ *          tampon de sommets : il rend des POSITIONS — et, depuis le 12/09, l'ORDRE dans
+ *          lequel les lire (`NkProjectedGridIndices`, de la combinatoire pure). Le rendu,
+ *          les tampons et la composition avec la houle restent au consommateur. C'est la même séparation que
+ * NkSplashLaw : la seule chose qui puisse être fausse ici est de la géométrie, et de la géométrie se mesure sans écran.
  * @ingroup NKMath
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
 
 #ifndef __NKENTSEU_NKMATH_NKPROJECTEDGRID_H__
 #define __NKENTSEU_NKMATH_NKPROJECTEDGRID_H__
-// =============================================================================
-// NkProjectedGrid.h — LE MAILLAGE DE L'OCÉAN : une grille uniforme à l'ÉCRAN,
-// posée sur le plan d'eau (2026-09-07, nuit). ROADMAP_PRODUITS.md §6.6.
-//
-// Référence : Claes Johanson, « Real-time water rendering — Introducing the
-// projected grid concept », mémoire de master, université de Lund, 2004.
-// ⚠️ Ce que je cite est le CONCEPT et la construction de la caméra de portée
-// (§2.3 à §2.5) ; je ne cite aucun numéro d'équation, parce que je n'ai pas le
-// document sous les yeux cette nuit. Ce qui suit est écrit depuis le principe,
-// et chaque décision qui s'en écarte est nommée dans le texte.
-//
-// ── LE PROBLÈME, ET POURQUOI UNE GRILLE MONDE NE LE RÉSOUT PAS ──────────────
-// Un océan est plat et immense. Une grille en espace MONDE dépense la même
-// densité de sommets à trois mètres de l'œil et à trois kilomètres : de près
-// elle est trop grossière, de loin elle est du gâchis, et il faut choisir ses
-// bornes à la main. Une grille en espace ÉCRAN dépense exactement un sommet par
-// bloc de pixels, quelle que soit la distance — la densité qu'on paie est celle
-// qu'on voit. C'est tout l'apport de Johanson, et c'est ce que le témoin (x3)
-// mesure : le rapport entre la plus grande et la plus petite maille à l'écran.
-//
-// ── COMMENT ─────────────────────────────────────────────────────────────────
-// 1. On déprojette les 8 coins du cube NDC : le tronc de vue en monde.
-// 2. On coupe ses 12 arêtes par les DEUX plans y = base ± déplacement — la
-//    tranche que la houle peut occuper. On garde aussi les coins du tronc qui
-//    sont DANS la tranche.
-//    ⚠️ Couper par le seul plan de repos ne suffit pas : une vague qui monte
-//    entre dans le champ par le haut de l'écran, et la grille bâtie sur le plan
-//    de repos ne la couvrirait pas. C'est le défaut classique de cette famille.
-// 3. On dérive une CAMÉRA DE PORTÉE : la caméra de rendu, remontée au-dessus de
-//    la tranche et contrainte à regarder le plan. Quand le rendu était déjà
-//    au-dessus et regardait le plan, elle lui est IDENTIQUE.
-// 4. On rabat les points sur le plan de repos et on cherche leur étendue dans
-//    l'espace projectif de cette caméra DE PORTÉE — plus dans celui du rendu.
-// 5. La grille [0,1]² est étalée sur cette étendue, puis chaque sommet est
-//    redéprojeté vers le plan de repos DEPUIS LA CAMÉRA DE PORTÉE. La hauteur
-//    vient ensuite de la houle.
-//
-// ── LE DOMAINE EST TOMBÉ (2026-09-12), ET VOICI CE QU'IL A COÛTÉ ────────────
-// La version du 07/09 EXIGEAIT que l'œil soit au-dessus de la tranche
-// (`eye.y > baseY + displacementMax`) et REFUSAIT en dehors. Ce n'était pas une
-// précaution : œil à 1 m, crête à 2 m, sur 1 225 pixels où la surface déplacée
-// se voit, la grille en couvrait ZÉRO. Le prix en plans d'océan était écrit
-// franchement — pas de caméra au ras de l'eau, pas de caméra sous l'eau, pas de
-// vague au-dessus de l'objectif.
-//
-// LA CAMÉRA DE PORTÉE EST ÉCRITE, et la raison de ne pas l'écrire ne tenait pas.
-// Elle était : « son placement est un compromis VISUEL que Johanson règle à
-// l'œil, et on ne règle pas à l'œil ce qu'on ne peut pas regarder. » Or un
-// compromis visuel n'est pas un compromis non mesurable. Trois nombres le
-// jugent sans jamais regarder, et ce sont eux qui ont conduit chaque décision
-// de ce fichier :
-//   COUVERTURE — la fraction des pixels voyant de l'eau que la grille atteint.
-//     La MÊME mesure qui disait « zéro sur 1 225 » dit aujourd'hui 1,00 sur la
-//     même pose. Elle marche dans les deux sens, c'est ce qui la rend valable.
-//   GÂCHIS — la fraction des sommets qui ne peuvent rien éclairer, à aucune des
-//     hauteurs permises par la houle.
-//   STABILITÉ — le *swimming*, mesuré comme une DÉRIVÉE : un déplacement continu
-//     est proportionnel à l'angle. Quart de rotation, quart de glissement.
-//     Mesuré : rapport 3,99 et 4,00 pour 4,00 attendu.
-//
-// 🔴 CE QUI N'EST PAS ACQUIS, ET LE CHIFFRE EST LÀ : LE GÂCHIS AUX VUES RASANTES.
-// Mesuré 0,17 depuis un pont (œil à 8 m) et 0,24 sous l'eau — mais 0,90 avec
-// l'œil à 1 m visant l'horizon, contre un seuil de 0,50 annoncé AVANT la mesure.
-// La couverture y est bien de 1,00, et c'est précisément le piège : elle est
-// obtenue en maillant beaucoup trop large. Le témoin (x9) reste ROUGE là-dessus,
-// volontairement — le seuil n'a pas bougé d'un centième.
-//
-// DEUX PISTES ONT ÉTÉ ÉLIMINÉES PAR LA MESURE, ET LA SECONDE ÉTAIT LA MIENNE.
-// 1. LE BORD LOINTAIN DE L'ÉTENDUE : innocent. Borner au point d'eau le plus
-//    lointain que le tronc de vue atteint a divisé l'empreinte par 1,25 MILLION
-//    (1,1·10¹³ → 8,9·10⁶ m²) sans presque rien changer au gâchis (0,92 → 0,90).
-// 2. LE PLACEMENT DE LA CAMÉRA DE PORTÉE : innocent lui aussi, et j'avais écrit
-//    le contraire ici même. La nappe (x12) balaie les DEUX degrés de liberté
-//    (42 cellules) sur la pose rasante, et elle dit deux choses :
-//      — la COUVERTURE vaut 1,00 dans les 42 cellules. Le compromis de Johanson
-//        (« trop basse, elle perd la couverture ») N'EXISTE PAS ici : l'étendue
-//        n'étant plus rognée sur l'écran de portée, tout point rabattu est déjà
-//        sous son horizon. Les deux axes ne sont pas en tension ;
-//      — le GÂCHIS a un PLANCHER qui sature à 0,58, jamais 0,50.
-//
-// 3. LA FORME DE L'ÉTENDUE : innocente elle aussi — TROISIÈME élimination, et
-//    c'est encore une explication écrite ICI qui tombe. J'avais nommé le rectangle
-//    circonscrit au trapèze comme « le levier du prochain lot ». Pour le vérifier
-//    avant de l'écrire, la grille garde désormais le nuage dont l'étendue est
-//    tirée (`ndcX/ndcY`), ce qui permet de comparer la BOÎTE à la FORME réelle —
-//    son enveloppe convexe. Deux mesures en sortent :
-//      — le vide de la boîte PRÉDIT le gâchis quand l'œil est hors de la tranche :
-//        0,14 prédit contre 0,17 mesuré depuis un pont, 0,17 contre 0,24 sous
-//        l'eau. L'instrument est bon et le raisonnement tient ;
-//      — il ne le prédit plus DU TOUT en vue rasante : 0,37 contre 0,90, écart
-//        0,52. La boîte n'y enferme que 37 % de vide, et non 90 %.
-//    Et le nombre qui tranche, MESURÉ et non extrapolé — ce que laisserait un
-//    pavage PARFAIT de la forme, compté sur les sommets qui y tombent déjà :
-//        pont 0,17 → 0,00      sous l'eau 0,24 → 0,03      rasante 0,90 → 0,83
-//    Épouser la forme est donc spectaculaire partout SAUF là où l'objectif est
-//    fixé. C'est un vrai gain, mais ce n'est PAS la réponse au gâchis rasant, et
-//    il ne sera pas écrit sur la foi d'un espoir.
-//
-// ET LE DÉFAUT (0,05 ; 0,50 m) RESTE, PAR MESURE ET NON PAR INERTIE. Le tableau
-// (x13) croise quatre réglages et trois poses : tout ce qui soulage la vue
-// rasante alourdit la vue de pont ET l'uniformité du pas écran. Descendre au
-// plancher de 0,58 ferait passer le pont de 0,17 à 0,49 et le pas écran de
-// ×1,00 à ×5,57 — c'est-à-dire détruire le 1,00 contre 251,00 qui justifie toute
-// la technique. On échangerait un témoin rouge contre un pire.
-//
-// CE QUI RESTE, ET IL EST CERNÉ SANS ÊTRE RÉSOLU. Balayé sur sept hauteurs d'œil
-// (3,00 m à 0,50 m, même visée), le gâchis vaut :
-//     3,00→0,20   2,50→0,22   2,10→0,35   1,90→0,49   1,50→0,82   1,00→0,90
-//     0,50→0,82
-// Trois choses s'y lisent, et aucune n'était celle que j'avais supposée :
-//  — la rampe COMMENCE AVANT la tranche (0,22 puis 0,35, l'œil étant encore
-//    au-dessus) : le sommet de tranche ne déclenche donc pas le gâchis ;
-//  — la courbe n'est pas monotone, elle PASSE PAR UN MAXIMUM à 1,00 m puis
-//    redescend — ce qui a piégé un de mes propres témoins, qui comparait deux
-//    hauteurs symétriques autour de ce sommet et lisait donc zéro ;
-//  — mais ce sommet de tranche SÉPARE NETTEMENT le gain du pavage : épouser la
-//    forme donne exactement 0,00 aux trois hauteurs au-dessus, et jamais moins de
-//    0,15 en dessous.
-// 🔴 ET LA CAUSE EST LE RABATTEMENT — QUATRIÈME PISTE, ET CELLE-LÀ TIENT.
-// On appelle ÉGARÉ un point retenu dont la position AU SOL, une fois rabattu,
-// n'est pas de l'eau que la caméra de rendu voit : il étire l'étendue vers un
-// endroit que personne ne regarde. Mesuré en vue rasante, 6 points sur 12 le
-// sont, et si on les retire de l'étendue :
-//        GÂCHIS 0,90 → 0,12
-// L'instrument qui le dit a d'abord été accordé sur l'ancien : sur l'étendue
-// réellement retenue, il retrouve 0,90 et 0,17 au centième près.
-//
-// ⚠️ LE MÉCANISME EST L'INVERSE DE CELUI QU'ON ATTENDAIT. J'avais prédit les
-// points LOINTAINS — les intersections de la tranche avec le plan lointain, dont
-// l'empreinte part vers l'horizon. Mesure : distance moyenne des égarés 1 m,
-// contre 1 915 m pour les gardés. Ce sont les points PRÈS DE L'ŒIL, et quatre
-// d'entre eux sont des COINS DU TRONC DE VUE à 0,1 m — donc visibles PAR
-// DÉFINITION, et que l'écrasement fait sortir du visible en les posant au sol aux
-// pieds d'une caméra qui regarde devant elle. L'écrasement moyen ne les distingue
-// pas non plus (1,33 m contre 2,00 m) : ce n'est pas DE COMBIEN on aplatit qui
-// décide, c'est OÙ tombe le point une fois aplati.
-//
-// ET LA MÊME SUPPRESSION RÉPARE UN SECOND CRITÈRE, ce qui vaut mieux qu'une
-// corrélation : le PAS D'ÉCRAN de la vue rasante passe de ×2,50 à ×1,02 en
-// retirant exactement les mêmes points. Deux mesures indépendantes réparées par
-// un seul retrait tiennent lieu de preuve bien plus solidement que le gâchis seul.
-//
-// 🔴 AU PASSAGE, UNE DETTE QUE PERSONNE N'AVAIT VUE : ce ×2,50 est l'état ACTUEL,
-// avant qu'on touche à quoi que ce soit. Le ×1,00 dont ce fichier se réclame est
-// celui de la pose nominale — (x3) ne mesurait que celle-là, et je l'ai rapporté
-// comme s'il valait pour la grille. En vue rasante la plus grande maille vaut deux
-// fois et demie la plus petite, et aucun témoin ne le disait. (x18) le dit
-// maintenant, et il est ROUGE.
-//
-// ⚠️ CE QUI N'EST PAS ÉTABLI : le contrôle « pont 8 m » n'a pas pu être calculé —
-// deux points gardés seulement, boîte réduite dégénérée, l'instrument rend −1,00
-// plutôt que d'inventer. La contribution du rabattement n'est donc mesurée QUE sur
-// la vue rasante.
-//
-// ── LE RETRAIT EST ÉCRIT, ET IL PAIE LE QUATRIÈME CRITÈRE ──────────────────
-// `pullbackStray` retire de l'étendue les points dont la position rabattue n'est
-// pas de l'eau que la caméra voit. Mesuré sur les trois poses :
-//        gâchis      0,17 / 0,90 / 0,24   →   0,17 / 0,20 / 0,24
-//        pas écran   ×1,00 / ×2,50 / ×1,39 →  ×1,00 / ×1,08 / ×1,39
-//        couverture  1,00 partout, AVANT comme APRÈS — elle ne bouge pas.
-// Trois critères sur quatre sont donc tenus, et la vue rasante passe sous les
-// seuils sur les deux qu'elle violait.
-//
-// LA PREMIÈRE VERSION, BINAIRE, A DÉTRUIT LA STABILITÉ — et c'est écrit plutôt
-// qu'effacé, parce que c'est ce défaut qui a dicté la forme du correctif. Un
-// point changeait de camp quand la caméra tournait : glissement 14,99 mailles
-// pour 1° contre 0,0357 pour 0,25°, RAPPORT 419,79 pour 4,00 attendu. Ce n'était
-// pas une mauvaise constante, c'était une FONCTION DISCONTINUE là où la caméra
-// la traverse — un booléen ne peut produire que ça.
-//
-// ── LE RABATTEMENT CONTINU, ET CE QU'IL RÈGLE ──────────────────────────────
-// Le point égaré n'est plus SUPPRIMÉ, il est RABATTU vers le barycentre des
-// points de confiance d'une fraction `t` qui vaut 0 au seuil et 1 bien au-delà.
-// Au franchissement, `t = 0` : le point contribue exactement sa position, et
-// rien ne saute. Mesuré, sans toucher au témoin :
-//        stabilité   419,79  →  4,00   (pont 3,99, sous l'eau 4,00)
-//        gâchis       0,20   →  0,20   — le gain est conservé
-//        pas écran   ×1,08   → ×1,08   — conservé aussi
-//        couverture   1,00 partout, structurellement : rien n'est jamais retiré.
-// Les trois poses sont mesurées sur 272 sommets comparés chacune.
-//
-// ⚠️ PAS D'HYSTÉRÉSIS, et le refus est motivé : deux seuils auraient introduit un
-// état d'une image à la suivante, alors que toute la valeur de la grille projetée
-// est de se reconstruire depuis la seule caméra, SANS MÉMOIRE. On y perdrait le
-// déterminisme et la reproductibilité du banc, et le saut ne disparaîtrait pas —
-// il se déplacerait sur le second seuil.
-//
-// ET LE REPLI A CESSÉ DE SERVIR : `pullbackDropped` ne se lève plus sur aucune
-// des trois poses. Les deux « stabilité 0,00 » d'avant n'étaient pas de la
-// stabilité mais une ABSENCE DE MESURE — zéro sommet comparable, la boîte
-// réduite ayant dégénéré. Le mélange ne l'effondre plus : 0 comparaison → 272.
-//
-// ── LE CAS DÉGÉNÉRÉ, DIT PLUTÔT QUE MASQUÉ ──────────────────────────────────
-// Quand un point retenu est DERRIÈRE la caméra (w <= 0), son image projective
-// n'existe pas : l'étendue devient non bornée. On ne l'invente pas et on ne la
-// tronque pas en silence — on retombe sur l'étendue PLEINE de l'écran
-// ([-1,1] élargi de `edgeBias`), et `fullScreenFallback` le DIT à l'appelant.
-// C'est plus large que nécessaire, donc plus cher, et jamais faux : on se trompe
-// du côté qui laisse voir.
-//
-// ⚠️ CE QUE CE FICHIER N'EST PAS. Il ne dessine rien, il ne connaît ni GPU ni
-// tampon de sommets : il rend des POSITIONS — et, depuis le 12/09, l'ORDRE dans
-// lequel les lire (`NkProjectedGridIndices`, de la combinatoire pure). Le rendu,
-// les tampons et la composition avec la houle restent au consommateur. C'est la même séparation que NkSplashLaw : la
-// seule chose qui puisse être fausse ici est de la géométrie, et de la géométrie se mesure sans écran.
-// =============================================================================
 #include "NKMath/NkFunctions.h"
 #include "NKMath/NkMat.h"
 #include "NKMath/NkVec.h"
@@ -241,21 +228,21 @@ namespace nkentseu {
 		struct NkProjectedGridParams {
 				// Résolution de la grille EN ÉCRAN. C'est un budget de sommets, pas une
 				// étendue en mètres : il n'y a pas d'étendue en mètres ici.
-				uint32 cols = 128u;
-				uint32 rows = 128u;
+				uint32 cols = 128u; ///< Colonnes de la grille.
+				uint32 rows = 128u; ///< Lignes de la grille.
 				// Altitude du plan de repos (m).
-				float32 baseY = 0.f;
+				float32 baseY = 0.f; ///< Altitude du plan d'eau au repos (m).
 				// Demi-épaisseur de la tranche que la houle peut occuper (m). Doit
 				// MAJORER l'amplitude crête-à-creux réelle, sinon une vague peut entrer
 				// par le bord de l'écran sans que la grille l'atteigne.
-				float32 displacementMax = 2.f;
+				float32 displacementMax = 2.f; ///< Demi-épaisseur de la tranche de houle (m).
 				// Marge en NDC. Johanson en met une : sans elle, un sommet exactement au
 				// bord se retrouve à l'extérieur après déplacement, et l'eau décolle du
 				// bord de l'écran d'un pixel — un défaut qu'on ne voit qu'en mouvement.
 				// ⚠️ Avec la caméra de portée cette marge est RELATIVE à l'étendue
 				// retenue, et non plus absolue en NDC : l'étendue n'est plus bornée par
 				// l'écran, donc « 0,05 de NDC » n'y désigne plus une fraction connue.
-				float32 edgeBias = 0.05f;
+				float32 edgeBias = 0.05f; ///< Marge autour de l'étendue en NDC.
 
 				// ── LA CAMÉRA DE PORTÉE (Johanson §2.4-2.5) ─────────────────────────
 				// Faux = chemin d'origine : les sommets sortent de la caméra de rendu,
@@ -265,16 +252,16 @@ namespace nkentseu {
 				// Gardé commutable pour que le défaut d'origine reste REPRODUCTIBLE :
 				// une correction dont on ne peut plus rejouer le défaut n'est plus
 				// prouvable six mois plus tard.
-				bool rangeCamera = true;
+				bool rangeCamera = true; ///< Vrai : les sommets sortent de la caméra de portée.
 				// De combien la caméra de portée est remontée AU-DESSUS du sommet de la
 				// tranche (m). C'est le seul « réglage » de Johanson ; il ne se règle pas
 				// à l'œil ici : son effet est mesuré (couverture, gâchis, stabilité).
-				float32 rangeElevation = 0.5f;
+				float32 rangeElevation = 0.5f; ///< Hauteur de la caméra de portée au-dessus de la tranche (m).
 				// Sinus de l'inclinaison MINIMALE de la visée sous l'horizontale. Sans
 				// ce plancher, une caméra qui vise l'horizon donne un point visé à
 				// l'infini — et une caméra de portée qui regarde l'infini ne regarde
 				// plus le plan.
-				float32 rangePitchMin = 0.05f;
+				float32 rangePitchMin = 0.05f; ///< Sinus de l'inclinaison minimale de la visée sous l'horizontale.
 
 				// ── LE RETRAIT DES POINTS ÉGARÉS ────────────────────────────────────
 				// Un point retenu dont la position RABATTUE n'est pas de l'eau que la
@@ -282,14 +269,14 @@ namespace nkentseu {
 				// regarde. Mesuré en vue rasante : 6 points sur 12, et les retirer fait
 				// passer le gâchis de 0,90 à 0,12 ET le pas d'écran de ×2,50 à ×1,02.
 				// Commutable pour que l'état d'avant reste REPRODUCTIBLE.
-				bool pullbackStray = true;
+				bool pullbackStray = true; ///< Vrai : on ramène les points égarés.
 				// Sur quelle épaisseur de NDC le retrait MONTE EN PUISSANCE. Un point
 				// exactement au seuil de visibilité n'est pas retiré du tout ; un point
 				// à `pullbackMargin` au-delà l'est entièrement. C'est ce qui rend le
 				// retrait CONTINU au franchissement — et donc le glissement à nouveau
 				// proportionnel à l'angle. À zéro, on retrouve le test binaire et son
 				// saut ; le paramètre a donc un effet mesurable des deux côtés.
-				float32 pullbackMargin = 0.25f;
+				float32 pullbackMargin = 0.25f; ///< Épaisseur en NDC sur laquelle le retrait monte en puissance.
 		};
 
 		/**
@@ -299,34 +286,34 @@ namespace nkentseu {
 		struct NkProjectedGrid {
 				// Faux = la tranche d'eau ne coupe pas le tronc de vue : il n'y a rien à
 				// mailler, et ça se DIT (au lieu de rendre une grille vide plausible).
-				bool visible = false;
+				bool visible = false; ///< Vrai : il y a de l'eau à mailler.
 				// Vrai = l'œil n'est PAS au-dessus de la tranche, ET la caméra de portée
 				// est désactivée : hors du domaine du chemin d'origine. `visible` reste
 				// faux. Avec `rangeCamera`, ce drapeau ne se lève JAMAIS — c'est
 				// exactement ce que la caméra de portée achète.
-				bool outOfDomain = false;
+				bool outOfDomain = false; ///< Vrai : l'œil n'est pas au-dessus de la tranche (sans caméra de portée).
 				// Vrai = la caméra de portée a réellement été posée pour cette image.
-				bool rangeApplied = false;
+				bool rangeApplied = false; ///< Vrai : la caméra de portée a été posée pour cette image.
 				// Vrai = elle a dû être REMONTÉE au-dessus de la tranche, c'est-à-dire
 				// que l'œil de rendu, lui, n'était pas dans l'ancien domaine.
-				bool rangeRaised = false;
+				bool rangeRaised = false; ///< Vrai : elle a dû être remontée au-dessus de la tranche.
 				// Vrai = l'étendue a été rognée pour rester SOUS l'horizon de la caméra
 				// de portée. Au-delà, un sommet n'a pas d'intersection avec le plan : il
 				// ne serait pas « imprécis », il n'existerait pas.
-				bool clipHorizon = false;
+				bool clipHorizon = false; ///< Vrai : l'étendue a été rognée sous l'horizon.
 				// L'altitude d'où la caméra de portée a lancé ses rayons (m).
-				float32 rangeY = 0.f;
+				float32 rangeY = 0.f; ///< Altitude de départ des rayons de la caméra de portée (m).
 				// Vrai = l'étendue projective n'était pas bornée (un point retenu était
 				// derrière la caméra) et on a pris l'écran entier. Voir l'en-tête.
-				bool fullScreenFallback = false;
+				bool fullScreenFallback = false; ///< Vrai : étendue non bornée, on a pris l'écran entier.
 				// L'étendue retenue, en NDC.
-				float32 ndcMinX = -1.f, ndcMaxX = 1.f;
-				float32 ndcMinY = -1.f, ndcMaxY = 1.f;
+				float32 ndcMinX = -1.f, ndcMaxX = 1.f; ///< Bornes horizontales de l'étendue (NDC).
+				float32 ndcMinY = -1.f, ndcMaxY = 1.f; ///< Bornes verticales de l'étendue (NDC).
 				// Combien de points ont servi à la construire (0 = invisible).
-				uint32 keptPoints = 0u;
+				uint32 keptPoints = 0u; ///< Nombre de points ayant servi à l'étendue (0 = invisible).
 				// L'inverse de la view-projection DONT LES SOMMETS SORTENT, gardée pour
 				// les déprojeter.
-				NkMat4f invViewProj;
+				NkMat4f invViewProj; ///< Inverse de la vue-projection d'où sortent les sommets.
 				// ── DANS QUEL ÉCRAN L'ÉTENDUE CI-DESSUS EST-ELLE ÉCRITE ? ───────────
 				// `ndcMinX..ndcMaxY` ne sont pas des nombres absolus : ce sont des
 				// coordonnées NDC, et un NDC n'existe que relativement à une caméra.
@@ -335,7 +322,7 @@ namespace nkentseu {
 				// exactement le genre de chose qui devient faux sans prévenir le jour
 				// où une deuxième caméra entre dans le calcul. On l'écrit donc :
 				// voici la view-projection dans laquelle l'étendue se lit.
-				NkMat4f rangeViewProj;
+				NkMat4f rangeViewProj; ///< Vue-projection dans laquelle l'étendue se lit.
 				// ── LE NUAGE DONT L'ÉTENDUE EST TIRÉE, en NDC de portée ─────────────
 				// L'étendue ci-dessus est une BOÎTE, donc un MAJORANT de la forme réelle
 				// de l'eau vue. Tant qu'on ne garde que la boîte, personne ne peut
@@ -345,32 +332,32 @@ namespace nkentseu {
 				// le pavage devra suivre le jour où il suivra autre chose qu'un
 				// rectangle. `ndcCount` vaut 0 quand l'étendue ne dérive d'aucun nuage
 				// (repli plein écran), et ce zéro est une information, pas un oubli.
-				float32 ndcX[40];
-				float32 ndcY[40];
+				float32 ndcX[40]; ///< Abscisses NDC des points rabattus.
+				float32 ndcY[40]; ///< Ordonnées NDC des points rabattus.
 				// La hauteur QU'AVAIT chaque point avant d'être rabattu sur le plan de
 				// repos. C'est la mesure directe de l'écrasement de l'étape 4 : l'écart
 				// à `baseY` est exactement ce que le rabattement a effacé. Sans elle, on
 				// ne peut pas distinguer un point qui était déjà au sol d'un point qu'on
 				// a aplati de deux mètres — et ce sont deux choses différentes.
-				float32 ptsY[40];
+				float32 ptsY[40]; ///< Hauteur de chaque point avant rabattement (m).
 				// Vrai = ce point est ÉGARÉ : rabattu, il désigne un sol que la caméra
 				// de rendu ne voit pas. Exposé pour qu'un instrument puisse refaire le
 				// classement de son côté et le comparer à celui-ci.
-				bool strayNdc[40];
+				bool strayNdc[40]; ///< Vrai : le point est égaré (sol non vu par la caméra de rendu).
 				// De combien ce point a été RABATTU vers la zone de confiance : 0 = pas
 				// du tout (il est visible, ou juste au seuil), 1 = entièrement. C'est la
 				// grandeur CONTINUE qui a remplacé le booléen, et l'exposer permet de
 				// vérifier qu'elle varie sans saut quand la caméra tourne.
-				float32 pullbackT[40];
-				uint32 ndcCount = 0u;
+				float32 pullbackT[40]; ///< Part du retrait appliquée à chaque point, de 0 à 1.
+				uint32 ndcCount = 0u;  ///< Nombre de points du nuage (0 = repli plein écran).
 				// Vrai = le retrait a effectivement rétréci l'étendue.
-				bool pullbackApplied = false;
+				bool pullbackApplied = false; ///< Vrai : le retrait a rétréci l'étendue.
 				// Vrai = le retrait ne laissait pas de quoi former une étendue, et on a
 				// gardé la COMPLÈTE. Ce n'est pas un échec silencieux : c'est un
 				// comportement, et il se lit.
-				bool pullbackDropped = false;
+				bool pullbackDropped = false; ///< Vrai : retrait abandonné, on garde l'étendue complète.
 				// Vrai = même l'étendue complète est plate : rien à mailler, et ça se dit.
-				bool degenerateExtent = false;
+				bool degenerateExtent = false; ///< Vrai : même l'étendue complète est plate.
 		};
 
 		/**
@@ -700,7 +687,8 @@ namespace nkentseu {
 				// test a détruit la stabilité : rapport 419,79 pour 4,00 attendu, parce
 				// qu'un point changeait de camp d'une image à l'autre et que la boîte
 				// sautait avec lui. Ici la marge signée donne un poids continu.
-				const float32 signedMargin = NkWaterViewMargin(viewProj, p.baseY, p.displacementMax, pts[i].x, pts[i].z);
+				const float32 signedMargin =
+					NkWaterViewMargin(viewProj, p.baseY, p.displacementMax, pts[i].x, pts[i].z);
 				const float32 scale = NkMax(p.pullbackMargin, 1e-4f);
 				float32 t = p.pullbackStray ? (-signedMargin / scale) : 0.f;
 				t = NkClamp(t, 0.f, 1.f);

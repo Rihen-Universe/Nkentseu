@@ -1,15 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkVec3.h
-// =============================================================================
-// Description :
-//   Le vecteur 3D générique NkVec3T<T>.
-//   Morceau de NkVec.h : inclure NkVec.h.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkVec3.h
+ * @brief Le vecteur 3D générique NkVec3T<T>.
+ *        Morceau de NkVec.h : inclure NkVec.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -45,54 +40,66 @@ namespace nkentseu {
 						 * @brief Coordonnées cartésiennes (x, y, z).
 						 */
 						struct {
-								T x, y, z;
+								T x, y, z; ///< Coordonnées cartésiennes.
 						}; // Coordonnées cartésiennes
 
 						/**
 						 * @brief Composantes de couleur (r, g, b).
 						 */
 						struct {
-								T r, g, b;
+								T r, g, b; ///< Rouge, vert, bleu.
 						}; // Composantes couleur RGB
 
 						/**
 						 * @brief Coordonnées paramétriques (u, v, w).
 						 */
 						struct {
-								T u, v, w;
+								T u, v, w; ///< Coordonnées paramétriques.
 						}; // Coordonnées paramétriques
 
 						/**
 						 * @brief Angles d'Euler (pitch, yaw, roll) : attention à l'ordre des axes.
 						 */
 						struct {
-								T pitch, yaw, roll;
+								T pitch, yaw, roll; ///< Tangage, lacet, roulis.
 						}; // Angles d'Euler (attention ordre)
 
-						T data[3]; // Accès tableau brut
+						T data[3]; ///< Accès par tableau.
 				};
 
 				// -----------------------------------------------------------------
 				// Section : Constructeurs
 				// -----------------------------------------------------------------
+				/** @brief Constructeur par défaut : le vecteur nul. */
 				constexpr NkVec3T() noexcept : x(T(0)), y(T(0)), z(T(0)) {
 				}
 
+				/** @brief Les trois composantes valent `scalar`. @param scalar Valeur. */
 				constexpr explicit NkVec3T(T scalar) noexcept : x(scalar), y(scalar), z(scalar) {
 				}
 
+				/**
+				 * @brief Construit depuis les trois composantes.
+				 * @param x Composante x.
+				 * @param y Composante y.
+				 * @param z Composante z.
+				 */
 				constexpr NkVec3T(T x, T y, T z) noexcept : x(x), y(y), z(z) {
 				}
 
+				/** @brief Construit (x, y, z) depuis un vecteur 2D et z. @param xy x et y. @param z z. */
 				constexpr NkVec3T(const NkVec2T<T> &xy, T z) noexcept : x(xy.x), y(xy.y), z(z) {
 				}
 
+				/** @brief Construit (x, y, z) depuis x et un vecteur 2D. @param x x. @param yz y et z. */
 				constexpr NkVec3T(T x, const NkVec2T<T> &yz) noexcept : x(x), y(yz.x), z(yz.y) {
 				}
 
+				/** @brief Copie les trois premières valeurs d'un tableau. @param pointer Au moins 3 éléments. */
 				constexpr explicit NkVec3T(const T *pointer) noexcept : x(pointer[0]), y(pointer[1]), z(pointer[2]) {
 				}
 
+				/** @brief Constructeur de copie (généré par le compilateur). */
 				NkVec3T(const NkVec3T &) noexcept = default;
 				/**
 				 * @brief Affectation par copie (comportement par défaut).

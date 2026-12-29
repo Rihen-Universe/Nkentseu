@@ -1,15 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkVec4.h
-// =============================================================================
-// Description :
-//   Le vecteur 4D générique NkVec4T<T>.
-//   Morceau de NkVec.h : inclure NkVec.h.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkVec4.h
+ * @brief Le vecteur 4D générique NkVec4T<T>.
+ *        Morceau de NkVec.h : inclure NkVec.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -40,41 +35,54 @@ namespace nkentseu {
 						 * @brief Coordonnées homogènes (x, y, z, w).
 						 */
 						struct {
-								T x, y, z, w;
+								T x, y, z, w; ///< Coordonnées homogènes.
 						};
 
 						/**
 						 * @brief Composantes de couleur (r, g, b, a).
 						 */
 						struct {
-								T r, g, b, a;
+								T r, g, b, a; ///< Rouge, vert, bleu, alpha.
 						};
 
-						T data[4];
+						T data[4]; ///< Accès par tableau.
 				};
 
 				// -----------------------------------------------------------------
 				// Constructeurs
 				// -----------------------------------------------------------------
+				/** @brief Constructeur par défaut : (0, 0, 0, 1), w valant 1. */
 				constexpr NkVec4T() noexcept : x(T(0)), y(T(0)), z(T(0)), w(T(1)) {
 				}
 
+				/** @brief x, y et z valent `scalar`, w vaut 1. @param scalar Valeur. */
 				constexpr explicit NkVec4T(T scalar) noexcept : x(scalar), y(scalar), z(scalar), w(T(1)) {
 				}
 
+				/**
+				 * @brief Construit depuis les quatre composantes.
+				 * @param x Composante x.
+				 * @param y Composante y.
+				 * @param z Composante z.
+				 * @param w Composante w.
+				 */
 				constexpr NkVec4T(T x, T y, T z, T w) noexcept : x(x), y(y), z(z), w(w) {
 				}
 
+				/** @brief Construit depuis un vecteur 3D et w. @param xyz x, y, z. @param w w. */
 				constexpr NkVec4T(const NkVec3T<T> &xyz, T w) noexcept : x(xyz.x), y(xyz.y), z(xyz.z), w(w) {
 				}
 
+				/** @brief Construit depuis x et un vecteur 3D. @param x x. @param yzw y, z, w. */
 				constexpr NkVec4T(T x, const NkVec3T<T> &yzw) noexcept : x(x), y(yzw.x), z(yzw.y), w(yzw.z) {
 				}
 
+				/** @brief Copie les quatre premières valeurs d'un tableau. @param pointer Au moins 4 éléments. */
 				constexpr explicit NkVec4T(const T *pointer) noexcept
 					: x(pointer[0]), y(pointer[1]), z(pointer[2]), w(pointer[3]) {
 				}
 
+				/** @brief Constructeur de copie (généré par le compilateur). */
 				NkVec4T(const NkVec4T &) noexcept = default;
 				/**
 				 * @brief Affectation par copie (comportement par défaut).

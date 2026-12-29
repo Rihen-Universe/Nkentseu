@@ -1,34 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkVec.h
-// =============================================================================
-// Description :
-//   Définition des structures de vecteurs génériques NkVec2T, NkVec3T, NkVec4T
-//   pour les calculs géométriques 2D, 3D et 4D.
-//
-// Types disponibles (suffixes de type) :
-//   f = float32, d = float64, i = int32, u = uint32
-//   Exemple : NkVector3f = NkVec3T<float32>
-//
-// Alias courts :
-//   NkVec2f, NkVec3f, NkVec4f (et variantes d/i/u)
-//
-// Notes d'implémentation :
-//   - Toutes les méthodes sont inline car ce sont des templates
-//   - Les algorithmes géométriques (SLerp, Cross, Reflect...) sont implémentés
-//     uniquement pour NkVec3T car ils ont un sens physique en 3D
-//   - NkVec2T expose les équivalents 2D lorsque cela a du sens
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkVec.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Vecteurs génériques 2D, 3D et 4D (NkVec2T, NkVec3T, NkVec4T) et leurs alias.
+ * @details Définition des structures de vecteurs génériques NkVec2T, NkVec3T, NkVec4T
+ *            pour les calculs géométriques 2D, 3D et 4D.
+ *
+ *          Types disponibles (suffixes de type) :
+ *            f = float32, d = float64, i = int32, u = uint32
+ *            Exemple : NkVector3f = NkVec3T<float32>
+ *
+ *          Alias courts :
+ *            NkVec2f, NkVec3f, NkVec4f (et variantes d/i/u)
+ *
+ *          Notes d'implémentation :
+ *            - Toutes les méthodes sont inline car ce sont des templates
+ *            - Les algorithmes géométriques (SLerp, Cross, Reflect...) sont implémentés
+ *              uniquement pour NkVec3T car ils ont un sens physique en 3D
+ *            - NkVec2T expose les équivalents 2D lorsque cela a du sens
  * @ingroup NKMath
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

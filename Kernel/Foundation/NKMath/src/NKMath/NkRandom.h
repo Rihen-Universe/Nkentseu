@@ -1,36 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkRandom.h
-// =============================================================================
-// Description :
-//   Singleton de génération de nombres pseudo-aléatoires pour le moteur.
-//   Fournit une API unifiée pour générer des valeurs aléatoires de types
-//   variés : entiers (signés/non-signés), flottants, vecteurs, matrices,
-//   couleurs, quaternions, etc.
-//
-// Backend :
-//   Utilise la fonction standard rand() du C, suffisante pour la plupart
-//   des usages jeux vidéo (non-cryptographiques).
-//
-// Thread-safety :
-//   Ce singleton n'est PAS thread-safe. Pour un usage multi-thread :
-//   - Créer un générateur thread-local par thread
-//   - Ou utiliser un mutex externe pour protéger les appels
-//
-// Usage recommandé :
-//   - Via le singleton : NkRandom::Instance().NextFloat32()
-//   - Via l'alias global : NkRand.NextFloat32() (plus concis)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkRandom.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Générateur de nombres pseudo-aléatoires et tirages de vecteurs, matrices et couleurs.
+ * @details Singleton de génération de nombres pseudo-aléatoires pour le moteur.
+ *            Fournit une API unifiée pour générer des valeurs aléatoires de types
+ *            variés : entiers (signés/non-signés), flottants, vecteurs, matrices,
+ *            couleurs, quaternions, etc.
+ *
+ *          Backend :
+ *            Utilise la fonction standard rand() du C, suffisante pour la plupart
+ *            des usages jeux vidéo (non-cryptographiques).
+ *
+ *          Thread-safety :
+ *            Ce singleton n'est PAS thread-safe. Pour un usage multi-thread :
+ *            - Créer un générateur thread-local par thread
+ *            - Ou utiliser un mutex externe pour protéger les appels
+ *
+ *          Usage recommandé :
+ *            - Via le singleton : NkRandom::Instance().NextFloat32()
+ *            - Via l'alias global : NkRand.NextFloat32() (plus concis)
  * @ingroup NKMath
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -99,7 +89,7 @@ namespace nkentseu {
 					return singletonInstance;
 				}
 
-				// Suppression du constructeur de copie (singleton non copiable)
+				/** @brief Interdit la copie : le générateur est unique. */
 				NkRandom(const NkRandom &) = delete;
 
 				// Suppression de l'opérateur d'affectation (singleton non assignable)
@@ -475,6 +465,10 @@ namespace nkentseu {
 		 */
 		class NkLcg32 {
 			public:
+				/**
+				 * @brief Construit le générateur.
+				 * @param seed Graine de la suite.
+				 */
 				explicit NkLcg32(uint32 seed = 1u) noexcept : mState(seed) {
 				}
 

@@ -1,32 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkRectangle.h
-// =============================================================================
-// Description :
-//   Définition des classes NkRectangle (spécialisée float32) et NkRectT<T>
-//   (générique) représentant des rectangles axis-aligned (AABB) en 2D.
-//
-// Fonctionnalités principales :
-//   - NkRectangle : rectangle flottant avec opérations géométriques avancées
-//     (Clamp, Corner, SeparatingAxis, Enlarge, AABB, Center)
-//   - NkRectT<T> : template générique pour rectangles avec containment,
-//     centre, comparaison et sérialisation
-//
-// Conception :
-//   - NkRectangle : méthodes non-inline dans NkRectangle.cpp (règle projet)
-//   - NkRectT<T> : template inline dans le header pour instanciation
-//   - Union de membres pour accès flexible (x/y/width/height ou position/size)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkRectangle.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Rectangle 2D aligné sur les axes : géométrie, englobement et tests.
+ * @details Définition des classes NkRectangle (spécialisée float32) et NkRectT<T>
+ *            (générique) représentant des rectangles axis-aligned (AABB) en 2D.
+ *
+ *          Fonctionnalités principales :
+ *            - NkRectangle : rectangle flottant avec opérations géométriques avancées
+ *              (Clamp, Corner, SeparatingAxis, Enlarge, AABB, Center)
+ *            - NkRectT<T> : template générique pour rectangles avec containment,
+ *              centre, comparaison et sérialisation
+ *
+ *          Conception :
+ *            - NkRectangle : méthodes non-inline dans NkRectangle.cpp (règle projet)
+ *            - NkRectT<T> : template inline dans le header pour instanciation
+ *            - Union de membres pour accès flexible (x/y/width/height ou position/size)
  * @ingroup NKMath
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -90,19 +80,39 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sous-section : Constructeurs
 				// -----------------------------------------------------------------
-				// Constructeur par défaut : rectangle à l'origine de taille (1, 1)
+				/** @brief Constructeur par défaut : à l'origine, de taille (1, 1). */
 				NkRectangle();
 
-				// Constructeur par vecteurs : coin et taille explicites
+				/**
+				 * @brief Construit depuis un coin et une taille.
+				 * @param cornerPoint Coin.
+				 * @param dimensions Largeur et hauteur.
+				 */
 				NkRectangle(const NkVector2f &cornerPoint, const NkVector2f &dimensions);
 
-				// Constructeur par coordonnées scalaires : x, y, largeur, hauteur
+				/**
+				 * @brief Construit depuis quatre scalaires.
+				 * @param x Abscisse du coin.
+				 * @param y Ordonnée du coin.
+				 * @param width Largeur.
+				 * @param height Hauteur.
+				 */
 				NkRectangle(float32 x, float32 y, float32 width, float32 height);
 
-				// Constructeur mixte : coin vectoriel, taille scalaire
+				/**
+				 * @brief Construit depuis un coin et deux dimensions.
+				 * @param cornerPoint Coin.
+				 * @param width Largeur.
+				 * @param height Hauteur.
+				 */
 				NkRectangle(const NkVector2f &cornerPoint, float32 width, float32 height);
 
-				// Constructeur mixte : coin scalaire, taille vectorielle
+				/**
+				 * @brief Construit depuis les coordonnées du coin et une taille.
+				 * @param x Abscisse du coin.
+				 * @param y Ordonnée du coin.
+				 * @param dimensions Largeur et hauteur.
+				 */
 				NkRectangle(float32 x, float32 y, const NkVector2f &dimensions);
 
 				// -----------------------------------------------------------------
@@ -224,32 +234,32 @@ namespace nkentseu {
 								 * @brief Position X du rectangle, accessible sous les noms `x` et `left` (bord gauche)
 								 */
 								union {
-										T x;
-										T left;
+										T x;	///< Position X.
+										T left; ///< Bord gauche (même donnée que x).
 								}; ///< Position X ou bord gauche
 
 								/**
 								 * @brief Position Y du rectangle, accessible sous les noms `y` et `top` (bord haut)
 								 */
 								union {
-										T y;
-										T top;
+										T y;   ///< Position Y.
+										T top; ///< Bord haut (même donnée que y).
 								}; ///< Position Y ou bord haut
 
 								/**
 								 * @brief Largeur du rectangle, accessible sous les noms `width` et `w`
 								 */
 								union {
-										T width;
-										T w;
+										T width; ///< Largeur.
+										T w;	 ///< Largeur (même donnée que width).
 								}; ///< Largeur du rectangle
 
 								/**
 								 * @brief Hauteur du rectangle, accessible sous les noms `height` et `h`
 								 */
 								union {
-										T height;
-										T h;
+										T height; ///< Hauteur.
+										T h;	  ///< Hauteur (même donnée que height).
 								}; ///< Hauteur du rectangle
 						};
 
@@ -266,20 +276,33 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sous-section : Constructeurs
 				// -----------------------------------------------------------------
-				// Constructeur par défaut : rectangle nul à l'origine
+				/** @brief Constructeur par défaut : rectangle nul à l'origine. */
 				NkRectT() : position(T(0), T(0)), size(T(0), T(0)) {
 				}
 
-				// Constructeur par coordonnées scalaires
+				/**
+				 * @brief Construit depuis quatre scalaires.
+				 * @param posX Abscisse du coin.
+				 * @param posY Ordonnée du coin.
+				 * @param rectWidth Largeur.
+				 * @param rectHeight Hauteur.
+				 */
 				NkRectT(T posX, T posY, T rectWidth, T rectHeight) : position(posX, posY), size(rectWidth, rectHeight) {
 				}
 
-				// Constructeur par vecteurs de position et taille
+				/**
+				 * @brief Construit depuis une position et une taille.
+				 * @param rectPosition Position du coin.
+				 * @param rectSize Largeur et hauteur.
+				 */
 				NkRectT(const NkVec2T<T> &rectPosition, const NkVec2T<T> &rectSize)
 					: position(rectPosition), size(rectSize) {
 				}
 
-				// Constructeur de copie pour même type T
+				/**
+				 * @brief Constructeur de copie (même type).
+				 * @param source Rectangle copié.
+				 */
 				NkRectT(const NkRectT &source) : position(source.position), size(source.size) {
 				}
 

@@ -1,14 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_robustness.cpp
-// =============================================================================
-// Description :
-//   Les cas de robustesse de NKMath : chacun a d'abord échoué sur le code d'avant.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file test_robustness.cpp
+ * @brief Les cas de robustesse de NKMath : chacun a d'abord échoué sur le code d'avant.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 //
 // ROBUSTESSE DE NKMATH (08/10/2026). Cinq defauts trouves en confrontant le code aux
