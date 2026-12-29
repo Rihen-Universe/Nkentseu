@@ -192,11 +192,9 @@ Gabarit des modules `System`, à reprendre tel quel :
 // Algorithmes implémentés :
 //   - Ceux qui méritent d'être nommés
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -207,9 +205,21 @@ Gabarit des modules `System`, à reprendre tel quel :
 
 Le `#pragma once` **et** la garde nommée : les deux, pas l'un ou l'autre.
 
-Un fichier neuf commence par la ligne `// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen`, puis ce
+Un fichier neuf commence par la ligne `// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech`, puis ce
 gabarit (décision du 29/12/2026 : on garde les deux). Le nom s'écrit toujours en entier, le nom de famille
 d'abord : « TEUGUIA TADJUIDJE Rodolf Séderis ».
+
+Le copyright porte toujours ce nom (décision de Rodolf, 29/12/2026 : « le copyright normal c'est mon nom donc ne
+met jamais rihen seule c'est ma proprieter » ; « je garde tout les droit » ; « pas de tiret long et au lieux de dire
+rihen universe met juste rihen tech ») :
+
+- jamais « Rihen » seul : `Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.` suivi de
+  `Tous droits réservés.` ; pas de tiret long, et « Rihen Tech », pas « Rihen Universe » ;
+- aucune phrase n'accorde un droit (ni « utilisation autorisée », ni « modification autorisée ») : tous les droits
+  sont gardés, LICENSE fait foi ;
+- les variantes anciennes (« (c) 2024-2026 Rihen », « All rights reserved », « Licence Propriétaire - … ») se
+  remplacent par le bloc du gabarit ;
+- le copyright d'un tiers (code externe, bibliothèque importée) ne se touche jamais.
 
 ---
 
@@ -294,6 +304,38 @@ template <typename T> // @tparam T : sur un patron
 - Aucune bibliothèque standard (`std::`, en-têtes standard) dans le code Nkentseu ; les conteneurs, la
   mémoire et les chaînes viennent du noyau.
 - Zéro avertissement à la construction.
+
+### 5.5 Taille des fichiers — décision de Rodolf, 29/12/2026
+
+> « les fichier qui ont plus de 3000 [lignes] c'est pas normale car on dois pouvoir subdiviser en plusieurs
+> fichier pour facilement sy retrouver. »
+
+- Aucun fichier source ne dépasse **3 000 lignes**. Au-delà, on le découpe en plusieurs fichiers, chacun
+  avec une seule responsabilité. On vise 1 500 lignes au plus par morceau.
+- Un en-tête découpé garde son nom et inclut ses morceaux : le chemin que les autres modules incluent ne
+  change pas.
+- Un `.cpp` se découpe par groupe de fonctions, par exemple `NkPanels.cpp`, `NkPanelsLayout.cpp` et
+  `NkPanelsInput.cpp`. Le code ne change pas : on le déplace.
+- Aucun fichier n'est trop gros pour se découper (Rodolf, 29/12/2026 : « meme si c'est trop gros on dois trouver
+  comment decouper »). Un très gros fichier se découpe en plusieurs passes. Les données générées (polices, tables)
+  se découpent aussi : leur outil écrit plusieurs morceaux de 1 500 lignes au plus, et un en-tête les rassemble ;
+  preuve, les octets rassemblés sont identiques à ceux d'avant.
+- Les fichiers des tiers ne se touchent jamais (Rodolf, 29/12/2026 : « les fichier tier on ne les touches pas on ne
+  touche que nos fichiers ») : ni découpage, ni propreté, ni noms, ni documentation, ni en-tête. Est d'un tiers un
+  fichier rangé dans `Externals/`, `third_party/` ou `vendor/`, ou dont l'en-tête porte la licence d'un autre auteur
+  (BSD, MIT, zlib, Apache, domaine public). Dans le doute, on n'y touche pas. Du code d'un tiers collé dans un de nos
+  fichiers se déplace tel quel dans son propre fichier, avec sa licence.
+
+### 5.6 Le nom d'un fichier dit ce qu'il contient — décision de Rodolf, 29/12/2026
+
+> « comment dans likwat un fichier peut sappeler nkdemo3d? il doit avoir un nom identifable et correct »
+
+- Le nom d'un fichier se lit comme son contenu : on doit savoir, sans l'ouvrir, ce qu'on y trouve. Par
+  exemple, `NkViewportSceneRender.cpp` pour le rendu de la scène de la vue 3D.
+- Interdits dans le code d'un produit : un nom hérité d'une origine (`Demo`, `Port`, `Copy`, `Old`, `New`,
+  `V2`), un nom vague (`Common`, `Misc`, `Utils`, `Stuff`, `Helpers` sans objet) et un nom de banc (`Probe`,
+  `Test`) hors des dossiers de bancs.
+- Un fichier mal nommé se renomme avec tous ses `#include` et sa ligne dans le `.jenga`, comme un nom public.
 
 ---
 
