@@ -1,11 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKImageCodecTest — round-trip des codecs image NKImage, VÉRIFIÉ via ffmpeg.
-//   Génère un motif synthétique (dégradé, damier fin, barres saturées, « texte »),
-//   l'encode dans chaque format, écrit les fichiers + la référence brute RGBA.
-//   Un script ffmpeg décode chaque sortie et calcule le PSNR (lossless attendu
-//   BIT-EXACT pour PNG/BMP/TGA/QOI/PPM).
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NKImageCodecTest — round-trip des codecs image NKImage, VÉRIFIÉ via ffmpeg.
+ * @details Génère un motif synthétique (dégradé, damier fin, barres saturées, « texte »),
+ *          l'encode dans chaque format, écrit les fichiers + la référence brute RGBA.
+ *          Un script ffmpeg décode chaque sortie et calcule le PSNR (lossless attendu
+ *          BIT-EXACT pour PNG/BMP/TGA/QOI/PPM).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKImage/Codecs/WEBP/NkWebPCodec.h" // (25/09) webp/lossy-refuse : on interroge LE CODEC
 #include "NKImage/Core/NkImage.h"
 #include "NKMemory/NKMemory.h"
@@ -89,7 +92,7 @@ int main(int argc, char **argv) {
 				r = g = b = (((x / 4) + (y / 4)) & 1) ? 255 : 0;
 			} else if (y < 3 * H / 4) { // barres de couleur saturées
 				const int bar = x * 8 / W;
-				const nk_uint8 C[8][3] = {{255, 0, 0},   {0, 255, 0},	{0, 0, 255},   {255, 255, 0},
+				const nk_uint8 C[8][3] = {{255, 0, 0},	 {0, 255, 0},	{0, 0, 255},	 {255, 255, 0},
 										  {0, 255, 255}, {255, 0, 255}, {255, 255, 255}, {0, 0, 0}};
 				r = C[bar][0];
 				g = C[bar][1];
@@ -122,9 +125,11 @@ int main(int argc, char **argv) {
 			const char *file;
 			bool lossless;
 	};
+
 	const Fmt formats[] = {
-		{"ic_out.png", true}, {"ic_out.bmp", true}, {"ic_out.tga", true}, {"ic_out.qoi", true},
-		{"ic_out.ppm", true}, {"ic_out.gif", false}, {"ic_out.hdr", false}, {"ic_out.webp", true}, {"ic_out.exr", false},
+		{"ic_out.png", true},  {"ic_out.bmp", true},  {"ic_out.tga", true},
+		{"ic_out.qoi", true},  {"ic_out.ppm", true},  {"ic_out.gif", false},
+		{"ic_out.hdr", false}, {"ic_out.webp", true}, {"ic_out.exr", false},
 	};
 	for (const Fmt &f : formats) {
 		const bool ok = img.Save(f.file, 100);
@@ -164,7 +169,8 @@ int main(int argc, char **argv) {
 		for (int n = 0; n + 2 < (int)sizeof(kWebpSansPerte); ++n)
 			if (NkWebPCodec::Decode(kWebpSansPerte, (nkentseu::usize)n).IsValid())
 				++inventees;
-		printf("  webp/tronque-refuse         : %s (%d image(s) inventee(s))\n", inventees ? "ROUGE" : "VERT", inventees);
+		printf("  webp/tronque-refuse         : %s (%d image(s) inventee(s))\n", inventees ? "ROUGE" : "VERT",
+			   inventees);
 		rouges += (okP ? 0 : 1) + (okS ? 0 : 1) + (okG ? 0 : 1) + (okR ? 0 : 1) + (inventees ? 1 : 0);
 	}
 	{
@@ -173,15 +179,27 @@ int main(int argc, char **argv) {
 		// que lu sur le disque -- un banc qui depend d'un fichier du poste de
 		// quelqu'un n'est pas un banc.
 		nkentseu::uint8 buf[32] = {};
-		buf[0] = 'R'; buf[1] = 'I'; buf[2] = 'F'; buf[3] = 'F';
+		buf[0] = 'R';
+		buf[1] = 'I';
+		buf[2] = 'F';
+		buf[3] = 'F';
 		buf[4] = 24;
-		buf[8] = 'W'; buf[9] = 'E'; buf[10] = 'B'; buf[11] = 'P';
-		buf[12] = 'V'; buf[13] = 'P'; buf[14] = '8'; buf[15] = ' ';
+		buf[8] = 'W';
+		buf[9] = 'E';
+		buf[10] = 'B';
+		buf[11] = 'P';
+		buf[12] = 'V';
+		buf[13] = 'P';
+		buf[14] = '8';
+		buf[15] = ' ';
 		buf[16] = 12;
 		// En-tete de key frame VP8 : bit 0 a 0, signature 9D 01 2A, puis 16 x 16.
 		// C'est ce que l'ancienne version lisait pour fabriquer son gris.
-		buf[23] = 0x9D; buf[24] = 0x01; buf[25] = 0x2A;
-		buf[26] = 16; buf[28] = 16;
+		buf[23] = 0x9D;
+		buf[24] = 0x01;
+		buf[25] = 0x2A;
+		buf[26] = 16;
+		buf[28] = 16;
 		// ⚠️ ON APPELLE LE CODEC DIRECTEMENT, ET LA PREMIERE VERSION NE LE
 		//    FAISAIT PAS. Elle passait par `NkImage::LoadFromMemory` -- et elle est
 		//    restee VERTE sous mutation : avec le gris 128 REMIS, le critere ne
